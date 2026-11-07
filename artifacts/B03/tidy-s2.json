@@ -1,0 +1,1977 @@
+{
+  "srcJsCount": 36,
+  "exportCount": 98,
+  "corpusCount": 82,
+  "importCount": 475,
+  "namespaceImports": [
+    "tests/integration/identity/binding.test.js:17 from ../../../src/server/identity/binding.js"
+  ],
+  "namespaceTargets": [
+    "binding.js"
+  ],
+  "zeroExports": [],
+  "testOnlyExports": [
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 24,
+      "name": "cumulativeCheckDays",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/unit/account-health/probe-plan.test.js:14 | cumulativeCheckDays,",
+        "tests/unit/account-health/probe-plan.test.js:58 | assert.deepEqual(cumulativeCheckDays(5), [30, 90, 210, 330, 450]);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 61,
+      "name": "planAfterCatchup",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/unit/account-health/probe-plan.test.js:17 | planAfterCatchup,",
+        "tests/unit/account-health/probe-plan.test.js:64 | const next = planAfterCatchup(p0, { disabledAtMs: 0, catchupDoneMs: doneMs });",
+        "tests/unit/account-health/probe-plan.test.js:102 | const next = planAfterCatchup(initialPlan(0), { disabledAtMs: 0, catchupDoneMs: 240 * DAY_MS });",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 45,
+      "name": "registerArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 29,
+      "toolUsage": 0,
+      "importSpecifierHits": 5,
+      "evidence": [
+        "tests/integration/identity/_fixture.js:6 | import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';",
+        "tests/integration/identity/_fixture.js:46 | const meion = registerArtist(repo);",
+        "tests/integration/identity/_fixture.js:47 | const niliu = registerArtist(repo);",
+        "import tests/integration/identity/_fixture.js:6",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 55,
+      "name": "confirmArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/binding.test.js:10 | confirmArtist,",
+        "tests/integration/identity/binding.test.js:201 | const confirmed = confirmArtist(repo, artistId);",
+        "tests/integration/identity/repository.test.js:7 | confirmArtist,",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 156,
+      "name": "autoAssociate",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 25,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "tests/integration/identity/binding.test.js:9 | autoAssociate,",
+        "tests/integration/identity/binding.test.js:34 | const auto = autoAssociate(repo, {",
+        "tests/integration/identity/binding.test.js:57 | autoAssociate(repo, { artistId, platform: 'p', accountUid: 'p-1', evidence: STRONG });",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4",
+        "import tests/integration/identity/routes.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 22,
+      "name": "applyArtistNames",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 21,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "tests/integration/identity/names.test.js:5 | applyArtistNames,",
+        "tests/integration/identity/names.test.js:18 | applyArtistNames(repo, artistId, { y: 'Y名', d: 'D名', p: 'P名' });",
+        "tests/integration/identity/names.test.js:28 | applyArtistNames(repo, artistId, { y: '正确名' });",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/repository.test.js:14",
+        "import tests/integration/identity/routes.test.js:15"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 34,
+      "name": "renameArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "tests/integration/identity/_fixture.js:7 | import { renameArtist } from '../../../src/server/identity/names.js';",
+        "tests/integration/identity/_fixture.js:48 | renameArtist(repo, meion, 'meion');",
+        "tests/integration/identity/_fixture.js:49 | renameArtist(repo, niliu, 'niliu_chahui');",
+        "import tests/integration/identity/_fixture.js:7",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 68,
+      "name": "falsifyAlias",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/names.test.js:6 | falsifyAlias,",
+        "tests/integration/identity/names.test.js:32 | falsifyAlias(repo, wrongId);",
+        "tests/integration/identity/names.test.js:130 | falsifyAlias(repo, wrongId);",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 78,
+      "name": "restoreAlias",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/names.test.js:9 | restoreAlias,",
+        "tests/integration/identity/names.test.js:42 | restoreAlias(repo, wrongId);",
+        "tests/integration/identity/transaction.test.js:13 | restoreAlias,",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 22,
+      "name": "buildRepairPlan",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/integration/library/routes.test.js:9 | import { buildRepairPlan } from '../../../src/server/library/repair.js';",
+        "tests/integration/library/routes.test.js:114 | const plan = buildRepairPlan({",
+        "tests/integration/library/routes.test.js:150 | const plan = buildRepairPlan({",
+        "import tests/integration/library/routes.test.js:9"
+      ]
+    }
+  ],
+  "zeroFiles": [],
+  "allExports": [
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 6,
+      "name": "sharedIssueId",
+      "kind": "function",
+      "srcUsage": 10,
+      "testUsage": 6,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/account-health/faults.js:3 | // 172：画师列表错误文字入口与 F13 处理区通过同一 sharedIssueId 指向同一处理对象，",
+        "src/server/account-health/faults.js:15 | return sharedIssueId({ accountId, kind: HOMEPAGE_FAULT_KIND });",
+        "src/server/account-health/faults.js:26 | const issue = sharedIssueId({ accountId, kind });",
+        "tests/e2e/account-buttons.spec.js:388 | // 入口携带与域内同一份共享故障对象标识（faults.js sharedIssueId 唯一实现；r5 无此属性，此处真 FAIL）",
+        "tests/unit/account-health/faults.test.js:7 | sharedIssueId,",
+        "tests/unit/account-health/faults.test.js:22 | const issue1 = sharedIssueId(A1);",
+        "import src/server/account-health/probe-runner.js:8",
+        "import src/server/account-health/repository.js:5",
+        "import tests/unit/account-health/faults.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 12,
+      "name": "HOMEPAGE_FAULT_KIND",
+      "kind": "const/let",
+      "srcUsage": 4,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/faults.js:15 | return sharedIssueId({ accountId, kind: HOMEPAGE_FAULT_KIND });",
+        "src/server/account-health/probe-runner.js:13 | HOMEPAGE_FAULT_KIND,",
+        "src/server/account-health/probe-runner.js:24 | { accountId, version, verdict, at, kind = HOMEPAGE_FAULT_KIND, retryAfterMs = 0, observation },",
+        "import src/server/account-health/probe-runner.js:8"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 14,
+      "name": "homepageIssue",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/routes.js:8 | import { faultsForAccount, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';",
+        "src/server/account-health/routes.js:38 | const targetIssue = homepageIssue(accountId);",
+        "import src/server/account-health/routes.js:8"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 24,
+      "name": "recordTrusted404",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 20,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/faults.js:42 | // 不写永久白名单（日后新可信 404 仍经 recordTrusted404 重新进入处理区）。",
+        "src/server/account-health/probe-runner.js:9 | recordTrusted404,",
+        "src/server/account-health/probe-runner.js:51 | faults = recordTrusted404(faults, { accountId, kind, at: nowMs, trusted: true }).state;",
+        "tests/unit/account-health/faults.test.js:8 | recordTrusted404,",
+        "tests/unit/account-health/faults.test.js:27 | s = recordTrusted404(s, { ...A1, at: 100, trusted: true }).state;",
+        "tests/unit/account-health/faults.test.js:28 | s = recordTrusted404(s, { ...A2, at: 200, trusted: true }).state;",
+        "import src/server/account-health/probe-runner.js:8",
+        "import tests/unit/account-health/faults.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 43,
+      "name": "resolveIssue",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:10 | resolveIssue,",
+        "src/server/account-health/probe-runner.js:48 | faults = resolveIssue(faults, { issue: sharedIssueId({ accountId, kind }), at: nowMs });",
+        "src/server/account-health/routes.js:8 | import { faultsForAccount, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';",
+        "tests/unit/account-health/faults.test.js:9 | resolveIssue,",
+        "tests/unit/account-health/faults.test.js:78 | s = resolveIssue(s, { issue: issue1, at: 2 });",
+        "tests/unit/account-health/faults.test.js:106 | s = resolveIssue(s, { issue: issue1, at: 9 });",
+        "import src/server/account-health/probe-runner.js:8",
+        "import src/server/account-health/routes.js:8",
+        "import tests/unit/account-health/faults.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 53,
+      "name": "appendVoidedAudit",
+      "kind": "function",
+      "srcUsage": 4,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/human-actions.js:60 | // 由组合层交给 appendVoidedAudit 落库，不只留在本返回对象里。",
+        "src/server/account-health/probe-runner.js:11 | appendVoidedAudit,",
+        "src/server/account-health/probe-runner.js:38 | // 旧请求身份与时间由 applyProbeResult 的 audit 承载，经 appendVoidedAudit 落库（单一实现）。",
+        "tests/unit/account-health/faults.test.js:10 | appendVoidedAudit,",
+        "tests/unit/account-health/faults.test.js:44 | const s = appendVoidedAudit(empty(), {",
+        "tests/unit/account-health/faults.test.js:63 | const s = appendVoidedAudit(empty(), {",
+        "import src/server/account-health/probe-runner.js:8",
+        "import tests/unit/account-health/faults.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 69,
+      "name": "openIssuesFor",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 23,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/account-health/routes.js:8 | import { faultsForAccount, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';",
+        "src/server/account-health/routes.js:36 | const openIssues = openIssuesFor(faultState, accountId);",
+        "tests/integration/account-health/actions.test.js:6 | import { openIssuesFor, faultsForAccount } from '../../../src/server/account-health/faults.js';",
+        "tests/integration/account-health/actions.test.js:113 | assert.deepEqual(openIssuesFor(fx.services.repo.getFaultState(), acc.accountId), [issue]);",
+        "tests/integration/account-health/actions.test.js:124 | assert.deepEqual(openIssuesFor(after, acc.accountId), []);",
+        "import src/server/account-health/routes.js:8",
+        "import tests/integration/account-health/actions.test.js:6",
+        "import tests/integration/account-health/runner.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 74,
+      "name": "faultsForAccount",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 11,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/account-health/routes.js:8 | import { faultsForAccount, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';",
+        "src/server/account-health/routes.js:79 | return { faults: faultsForAccount(repo.getFaultState(), accountId) };",
+        "tests/integration/account-health/actions.test.js:6 | import { openIssuesFor, faultsForAccount } from '../../../src/server/account-health/faults.js';",
+        "tests/integration/account-health/actions.test.js:125 | assert.equal(faultsForAccount(after, acc.accountId).find((f) => f.issue === issue).state, 'resolved');",
+        "tests/integration/account-health/actions.test.js:266 | const home = faultsForAccount(after, acc.accountId).find((f) => f.issue === homeIssue);",
+        "import src/server/account-health/routes.js:8",
+        "import tests/integration/account-health/actions.test.js:6",
+        "import tests/unit/account-health/faults.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 7,
+      "name": "decideAction",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/human-actions.js:40 | const decided = decideAction(record, action, { nowMs, hasOpenFault });",
+        "tests/unit/account-health/human-actions.test.js:7 | decideAction,",
+        "tests/unit/account-health/human-actions.test.js:29 | const d = decideAction(rec(), 'disable', { nowMs: 1000 });",
+        "tests/unit/account-health/human-actions.test.js:42 | const d = decideAction(rec(), 'disable', { nowMs: 2000 });",
+        "import tests/unit/account-health/human-actions.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 39,
+      "name": "commitAction",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/routes.js:7 | import { commitAction } from './human-actions.js';",
+        "src/server/account-health/routes.js:39 | const result = commitAction(record, action, {",
+        "tests/unit/account-health/human-actions.test.js:8 | commitAction,",
+        "tests/unit/account-health/human-actions.test.js:92 | const ok = commitAction(r, 'disable', { nowMs: 1000, save: (n) => { saved = n; } });",
+        "tests/unit/account-health/human-actions.test.js:95 | const fail = commitAction(r, 'disable', { nowMs: 1000, save: () => { throw new Error('db down'); } });",
+        "import src/server/account-health/routes.js:7",
+        "import tests/unit/account-health/human-actions.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 54,
+      "name": "applyProbeResult",
+      "kind": "function",
+      "srcUsage": 9,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/faults.js:54 | // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒带 accountId/kind/at/版本，SR-M3-B10）；",
+        "src/server/account-health/faults.js:60 | // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传版本），版本身份无条件落账，",
+        "src/server/account-health/human-actions.js:33 | // 159/168：版本推进 + pending 清零使旧在途探活结果作废（见 applyProbeResult）。",
+        "tests/unit/account-health/human-actions.test.js:9 | applyProbeResult,",
+        "tests/unit/account-health/human-actions.test.js:53 | const a = applyProbeResult(r, { version: 1, verdict: 'success', at: 4000 }, { nowMs: 5000 });",
+        "tests/unit/account-health/human-actions.test.js:59 | const a = applyProbeResult(",
+        "import src/server/account-health/probe-runner.js:7",
+        "import tests/unit/account-health/human-actions.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 85,
+      "name": "recoverByProbe",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:7 | import { applyProbeResult, recoverByProbe, autoCheckPaused } from './human-actions.js';",
+        "src/server/account-health/probe-runner.js:47 | record = recoverByProbe(record); // 165/145：只关当次主页故障、恢复隐藏按钮、不写 normal",
+        "tests/unit/account-health/human-actions.test.js:10 | recoverByProbe,",
+        "tests/unit/account-health/human-actions.test.js:139 | const recovered = recoverByProbe(rec({ state: 'disabled', version: 3 }));",
+        "import src/server/account-health/probe-runner.js:7",
+        "import tests/unit/account-health/human-actions.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 94,
+      "name": "autoCheckPaused",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:7 | import { applyProbeResult, recoverByProbe, autoCheckPaused } from './human-actions.js';",
+        "src/server/account-health/probe-runner.js:68 | if (autoCheckPaused(record, sentAt)) {",
+        "tests/unit/account-health/human-actions.test.js:11 | autoCheckPaused,",
+        "tests/unit/account-health/human-actions.test.js:133 | assert.equal(autoCheckPaused(normal, START + 1000), true);",
+        "tests/unit/account-health/human-actions.test.js:134 | assert.equal(autoCheckPaused(rec({ state: 'active' }), START + 1000), false);",
+        "import src/server/account-health/probe-runner.js:7",
+        "import tests/unit/account-health/human-actions.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 5,
+      "name": "DAY_MS",
+      "kind": "const/let",
+      "srcUsage": 4,
+      "testUsage": 34,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:6 | export const MONTH_MS = 30 * DAY_MS;          // 147：每月单位固定 30 天，不按日历月",
+        "src/server/account-health/probe-plan.js:7 | export const RECHECK_MS = 7 * DAY_MS;         // 151：不确定结果每隔 7 天复检",
+        "src/server/account-health/probe-plan.js:13 | export const ARCHIVED_CHECK_INTERVAL_MS = 30 * DAY_MS; // 560：内置低频常量",
+        "tests/integration/account-health/actions.test.js:5 | import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';",
+        "tests/integration/account-health/actions.test.js:19 | assert.equal(r1.body.nextDueAt, fx.START_MS + 30 * DAY_MS);",
+        "tests/integration/account-health/runner.test.js:7 | import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';",
+        "import tests/integration/account-health/actions.test.js:5",
+        "import tests/integration/account-health/runner.test.js:7",
+        "import tests/unit/account-health/human-actions.test.js:13"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 6,
+      "name": "MONTH_MS",
+      "kind": "const/let",
+      "srcUsage": 1,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:20 | return months * MONTH_MS; // 147：30 / 60 / 120 天",
+        "tests/unit/account-health/probe-plan.test.js:9 | MONTH_MS,",
+        "tests/unit/account-health/probe-plan.test.js:47 | assert.equal(MONTH_MS, 30 * DAY_MS);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 7,
+      "name": "RECHECK_MS",
+      "kind": "const/let",
+      "srcUsage": 1,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:86 | return { ...plan, lastVerdict: verdict, nextDueAt: nowMs + Math.max(retryAfterMs, RECHECK_MS) };",
+        "tests/unit/account-health/probe-plan.test.js:10 | RECHECK_MS,",
+        "tests/unit/account-health/probe-plan.test.js:95 | assert.equal(RECHECK_MS, 7 * DAY_MS);",
+        "tests/unit/account-health/probe-plan.test.js:97 | assert.ok(p.nextDueAt - START >= RECHECK_MS);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 8,
+      "name": "COOLDOWN_MS",
+      "kind": "const/let",
+      "srcUsage": 1,
+      "testUsage": 9,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:104 | return plan.normalSince > 0 && nowMs - plan.normalSince < COOLDOWN_MS;",
+        "tests/unit/account-health/human-actions.test.js:13 | import { initialPlan, DAY_MS, COOLDOWN_MS } from '../../../src/server/account-health/probe-plan.js';",
+        "tests/unit/account-health/human-actions.test.js:146 | assert.equal(autoCheckPaused(persisted, START + COOLDOWN_MS - 1), true);",
+        "tests/unit/account-health/human-actions.test.js:147 | assert.equal(autoCheckPaused(persisted, START + COOLDOWN_MS), false);",
+        "import tests/unit/account-health/human-actions.test.js:13",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 13,
+      "name": "ARCHIVED_CHECK_INTERVAL_MS",
+      "kind": "const/let",
+      "srcUsage": 4,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:109 | return nowMs - lastAtMs >= ARCHIVED_CHECK_INTERVAL_MS;",
+        "src/server/account-health/probe-runner.js:15 | import { isArchivedCheckDue, ARCHIVED_CHECK_INTERVAL_MS, parseRetryAfterMs } from './probe-plan.js';",
+        "src/server/account-health/probe-runner.js:98 | // 周期用内置低频常量 ARCHIVED_CHECK_INTERVAL_MS，不暴露为用户可配项（notes[3](4)）；",
+        "tests/unit/account-health/probe-plan.test.js:12 | ARCHIVED_CHECK_INTERVAL_MS,",
+        "tests/unit/account-health/probe-plan.test.js:143 | assert.ok(ARCHIVED_CHECK_INTERVAL_MS >= 30 * DAY_MS);",
+        "tests/unit/account-health/probe-plan.test.js:144 | assert.equal(isArchivedCheckDue(0, ARCHIVED_CHECK_INTERVAL_MS - 1), false);",
+        "import src/server/account-health/probe-runner.js:15",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 18,
+      "name": "stageIntervalMs",
+      "kind": "function",
+      "srcUsage": 6,
+      "testUsage": 6,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:28 | t += stageIntervalMs(i) / DAY_MS;",
+        "src/server/account-health/probe-plan.js:40 | nextDueAt: confirmMs + stageIntervalMs(0),",
+        "src/server/account-health/probe-plan.js:52 | while (t + stageIntervalMs(stage) <= elapsedMs) {",
+        "tests/unit/account-health/probe-plan.test.js:13 | stageIntervalMs,",
+        "tests/unit/account-health/probe-plan.test.js:30 | const days = Array.from({ length: 7 }, (_, i) => stageIntervalMs(i) / DAY_MS);",
+        "tests/unit/account-health/probe-plan.test.js:48 | assert.equal(stageIntervalMs(0), 30 * DAY_MS);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 24,
+      "name": "cumulativeCheckDays",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/unit/account-health/probe-plan.test.js:14 | cumulativeCheckDays,",
+        "tests/unit/account-health/probe-plan.test.js:58 | assert.deepEqual(cumulativeCheckDays(5), [30, 90, 210, 330, 450]);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 35,
+      "name": "initialPlan",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 25,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/account-health/human-actions.js:4 | import { initialPlan, planAfterVerdict, withinCooldown } from './probe-plan.js';",
+        "src/server/account-health/human-actions.js:16 | plan: initialPlan(nowMs),",
+        "src/server/account-health/human-actions.js:18 | // 145：停用后隐藏该账号来源按钮、进入 1/2/4 个月探活（由 initialPlan 承载）。",
+        "tests/unit/account-health/human-actions.test.js:13 | import { initialPlan, DAY_MS, COOLDOWN_MS } from '../../../src/server/account-health/probe-plan.js';",
+        "tests/unit/account-health/human-actions.test.js:24 | plan: initialPlan(0),",
+        "tests/unit/account-health/human-actions.test.js:73 | const disabled = rec({ state: 'disabled', version: 2, plan: { ...initialPlan(1000), stage: 2 } });",
+        "import src/server/account-health/human-actions.js:4",
+        "import tests/unit/account-health/human-actions.test.js:13",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 49,
+      "name": "stageForElapsed",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-plan.js:62 | const stage = stageForElapsed(catchupDoneMs - disabledAtMs);",
+        "tests/unit/account-health/probe-plan.test.js:16 | stageForElapsed,",
+        "tests/unit/account-health/probe-plan.test.js:101 | assert.equal(stageForElapsed(240 * DAY_MS), 3);",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 61,
+      "name": "planAfterCatchup",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/unit/account-health/probe-plan.test.js:17 | planAfterCatchup,",
+        "tests/unit/account-health/probe-plan.test.js:64 | const next = planAfterCatchup(p0, { disabledAtMs: 0, catchupDoneMs: doneMs });",
+        "tests/unit/account-health/probe-plan.test.js:102 | const next = planAfterCatchup(initialPlan(0), { disabledAtMs: 0, catchupDoneMs: 240 * DAY_MS });",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 74,
+      "name": "parseRetryAfterMs",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:15 | import { isArchivedCheckDue, ARCHIVED_CHECK_INTERVAL_MS, parseRetryAfterMs } from './probe-plan.js';",
+        "src/server/account-health/probe-runner.js:78 | const retryAfterMs = parseRetryAfterMs(obs.headers.retryAfter, receivedAt);",
+        "import src/server/account-health/probe-runner.js:15"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 84,
+      "name": "planAfterVerdict",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/account-health/human-actions.js:4 | import { initialPlan, planAfterVerdict, withinCooldown } from './probe-plan.js';",
+        "src/server/account-health/human-actions.js:72 | plan: planAfterVerdict(record.plan, result.verdict, nowMs, result.retryAfterMs),",
+        "src/server/account-health/human-actions.js:86 | // 计划字段（lastVerdict/nextDueAt/pending）由 applyProbeResult → probe-plan.planAfterVerdict",
+        "tests/unit/account-health/probe-plan.test.js:18 | planAfterVerdict,",
+        "tests/unit/account-health/probe-plan.test.js:75 | const p1 = planAfterVerdict(p0, 'uncertain', now);",
+        "tests/unit/account-health/probe-plan.test.js:86 | p = planAfterVerdict(p, 'uncertain', now);",
+        "import src/server/account-health/human-actions.js:4",
+        "import tests/unit/account-health/probe-plan.test.js:7",
+        "import tests/unit/account-health/probe-verdict.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 103,
+      "name": "withinCooldown",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 6,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/human-actions.js:4 | import { initialPlan, planAfterVerdict, withinCooldown } from './probe-plan.js';",
+        "src/server/account-health/human-actions.js:95 | return record.state === 'normal' && withinCooldown(record.plan, nowMs);",
+        "tests/unit/account-health/probe-plan.test.js:19 | withinCooldown,",
+        "tests/unit/account-health/probe-plan.test.js:124 | assert.equal(withinCooldown(p, START + COOLDOWN_MS - 1), true);",
+        "tests/unit/account-health/probe-plan.test.js:125 | assert.equal(withinCooldown(p, START + COOLDOWN_MS), false);",
+        "import src/server/account-health/human-actions.js:4",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 108,
+      "name": "isArchivedCheckDue",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:15 | import { isArchivedCheckDue, ARCHIVED_CHECK_INTERVAL_MS, parseRetryAfterMs } from './probe-plan.js';",
+        "src/server/account-health/probe-runner.js:105 | if (!isArchivedCheckDue(acc.lastCheckedAt ?? 0, nowMs)) {",
+        "tests/unit/account-health/probe-plan.test.js:20 | isArchivedCheckDue,",
+        "tests/unit/account-health/probe-plan.test.js:144 | assert.equal(isArchivedCheckDue(0, ARCHIVED_CHECK_INTERVAL_MS - 1), false);",
+        "tests/unit/account-health/probe-plan.test.js:145 | assert.equal(isArchivedCheckDue(0, ARCHIVED_CHECK_INTERVAL_MS), true);",
+        "import src/server/account-health/probe-runner.js:15",
+        "import tests/unit/account-health/probe-plan.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 17,
+      "name": "createProbeRunner",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/routes.js:6 | import { createProbeRunner } from './probe-runner.js';",
+        "src/server/account-health/routes.js:12 | const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet });",
+        "import src/server/account-health/routes.js:6"
+      ]
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 10,
+      "name": "classifyObservation",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 26,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:6 | import { classifyObservation } from './probe-verdict.js';",
+        "src/server/account-health/probe-runner.js:77 | const { verdict, reason } = classifyObservation(obs, { platform, accountUid, baseUrl });",
+        "src/server/account-health/probe-runner.js:111 | const { verdict } = classifyObservation(obs, {",
+        "tests/unit/account-health/probe-verdict.test.js:7 | import { classifyObservation } from '../../../src/server/account-health/probe-verdict.js';",
+        "tests/unit/account-health/probe-verdict.test.js:51 | assert.notEqual(classifyObservation(o, expected).verdict, 'success');",
+        "tests/unit/account-health/probe-verdict.test.js:53 | assert.equal(classifyObservation(obs(), expected).verdict, 'success');",
+        "import src/server/account-health/probe-runner.js:6",
+        "import tests/unit/account-health/probe-verdict.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 19,
+      "name": "createAccountHealthRepository",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 6,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/routes.js:5 | import { createAccountHealthRepository } from './repository.js';",
+        "src/server/account-health/routes.js:11 | const repo = createAccountHealthRepository(db);",
+        "tests/integration/account-health/runner.test.js:5 | import { createAccountHealthRepository } from '../../../src/server/account-health/repository.js';",
+        "tests/integration/account-health/runner.test.js:56 | const reopened = createAccountHealthRepository(fx.db);",
+        "tests/integration/account-health/runner.test.js:186 | const readerA = createAccountHealthRepository(fx.db);",
+        "import src/server/account-health/routes.js:5",
+        "import tests/integration/account-health/runner.test.js:5"
+      ]
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 10,
+      "name": "createAccountHealthServices",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/main.js:10 | import { createAccountHealthServices, createAccountHealthRoutes } from './account-health/routes.js';",
+        "src/server/main.js:27 | const health = createAccountHealthServices({ db, clock, publish });",
+        "tests/e2e/fixtures/m3-env.js:14 | createAccountHealthServices,",
+        "tests/e2e/fixtures/m3-env.js:42 | const services = createAccountHealthServices({",
+        "tests/integration/account-health/_fixture.js:12 | createAccountHealthServices,",
+        "import src/server/main.js:10",
+        "import tests/e2e/fixtures/m3-env.js:13",
+        "import tests/integration/account-health/_fixture.js:11"
+      ]
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 22,
+      "name": "createAccountHealthRoutes",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/main.js:10 | import { createAccountHealthServices, createAccountHealthRoutes } from './account-health/routes.js';",
+        "src/server/main.js:40 | ...createAccountHealthRoutes({ services: health }),",
+        "tests/e2e/fixtures/m3-env.js:15 | createAccountHealthRoutes,",
+        "tests/e2e/fixtures/m3-env.js:53 | ...createAccountHealthRoutes({ services }),",
+        "tests/integration/account-health/_fixture.js:13 | createAccountHealthRoutes,",
+        "import src/server/main.js:10",
+        "import tests/e2e/fixtures/m3-env.js:13",
+        "import tests/integration/account-health/_fixture.js:11"
+      ]
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 10,
+      "name": "listArtistPanel",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 25,
+      "toolUsage": 0,
+      "importSpecifierHits": 8,
+      "evidence": [
+        "src/server/artist-panel/routes.js:4 | import { listArtistPanel } from './query.js';",
+        "src/server/artist-panel/routes.js:15 | listArtistPanel(repo, {",
+        "tests/integration/identity/names.test.js:12 | import { listArtistPanel } from '../../../src/server/artist-panel/query.js';",
+        "tests/integration/identity/names.test.js:110 | assert.deepEqual(listArtistPanel(repo, { q: 'Beta' }).artists.map((r) => r.artistId), [artistId]);",
+        "tests/integration/identity/names.test.js:111 | assert.deepEqual(listArtistPanel(repo, { q: 'betA' }).artists.map((r) => r.artistId), [artistId]);",
+        "import src/server/artist-panel/routes.js:4",
+        "import tests/integration/identity/names.test.js:12",
+        "import tests/integration/identity/repository.test.js:15"
+      ]
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 9,
+      "name": "createPanelRoutes",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/main.js:9 | import { createPanelRoutes } from './artist-panel/routes.js';",
+        "src/server/main.js:39 | ...createPanelRoutes({ repo, health: health.repo, stream }),",
+        "tests/e2e/fixtures/m3-env.js:17 | import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';",
+        "tests/e2e/fixtures/m3-env.js:52 | ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream }),",
+        "tests/integration/account-health/sse.test.js:9 | import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';",
+        "import src/server/main.js:9",
+        "import tests/e2e/fixtures/m3-env.js:17",
+        "import tests/integration/account-health/sse.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 8,
+      "name": "PANEL_CHANGED",
+      "kind": "const/let",
+      "srcUsage": 2,
+      "testUsage": 9,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/main.js:8 | import { createEventStream, PANEL_CHANGED } from './artist-panel/stream.js';",
+        "src/server/main.js:26 | const publish = (detail) => stream.publish(PANEL_CHANGED, detail);",
+        "tests/e2e/fixtures/m3-env.js:18 | import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';",
+        "tests/e2e/fixtures/m3-env.js:45 | publish: (detail) => stream.publish(PANEL_CHANGED, detail),",
+        "tests/integration/account-health/_fixture.js:15 | import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';",
+        "import src/server/main.js:8",
+        "import tests/e2e/fixtures/m3-env.js:18",
+        "import tests/integration/account-health/_fixture.js:15"
+      ]
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 10,
+      "name": "createEventStream",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/main.js:8 | import { createEventStream, PANEL_CHANGED } from './artist-panel/stream.js';",
+        "src/server/main.js:24 | const stream = createEventStream();",
+        "tests/e2e/fixtures/m3-env.js:18 | import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';",
+        "tests/e2e/fixtures/m3-env.js:41 | const stream = createEventStream();",
+        "tests/integration/account-health/_fixture.js:15 | import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';",
+        "import src/server/main.js:8",
+        "import tests/e2e/fixtures/m3-env.js:18",
+        "import tests/integration/account-health/_fixture.js:15"
+      ]
+    },
+    {
+      "file": "src/server/config.js",
+      "line": 24,
+      "name": "loadConfig",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/main.js:2 | import { loadConfig } from './config.js';",
+        "src/server/main.js:12 | const config = loadConfig();",
+        "tests/unit/account-health/probe-plan.test.js:146 | assert.doesNotMatch(SRC, /loadConfig|process\\.env|userConfig|settings/);",
+        "tests/unit/server/config.test.js:6 | import { loadConfig } from '../../../src/server/config.js';",
+        "tests/unit/server/config.test.js:9 | const config = loadConfig({});",
+        "import src/server/main.js:2",
+        "import tests/unit/server/config.test.js:6"
+      ]
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 12,
+      "name": "openDatabase",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 6,
+      "evidence": [
+        "src/server/main.js:3 | import { openDatabase, migrate } from './db.js';",
+        "src/server/main.js:13 | const db = openDatabase(config.dbFile);",
+        "tests/e2e/fixtures/m3-env.js:10 | import { openDatabase, migrate } from '../../../src/server/db.js';",
+        "tests/e2e/fixtures/m3-env.js:38 | const db = openDatabase(path.join(dir, 'e2e.db'));",
+        "tests/integration/account-health/_fixture.js:8 | import { openDatabase, migrate } from '../../../src/server/db.js';",
+        "import src/server/main.js:3",
+        "import tests/e2e/fixtures/m3-env.js:10",
+        "import tests/integration/account-health/_fixture.js:8"
+      ]
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 17,
+      "name": "getUserVersion",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/db.js:44 | const current = getUserVersion(db);",
+        "src/server/db.js:63 | return getUserVersion(db);",
+        "tests/integration/server/db.test.js:7 | import { openDatabase, migrate, getUserVersion } from '../../../src/server/db.js';",
+        "tests/integration/server/db.test.js:70 | assert.equal(getUserVersion(db), expectedVersion());",
+        "import tests/integration/server/db.test.js:7"
+      ]
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 24,
+      "name": "withTransaction",
+      "kind": "function",
+      "srcUsage": 10,
+      "testUsage": 1,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/account-health/repository.js:4 | import { withTransaction } from '../db.js';",
+        "src/server/account-health/repository.js:74 | withTransaction(db, () => {",
+        "src/server/account-health/repository.js:130 | // 复用全仓唯一的 withTransaction 实现（db.js）；嵌套的 putFaultState 走 SAVEPOINT，仍在同一事务内，",
+        "tests/integration/library/renamer.test.js:452 | // 向 repo.transaction 注入异常：事务内真实写入照常执行，随后抛错使 withTransaction ROLLBACK。",
+        "import src/server/account-health/repository.js:4",
+        "import src/server/identity/repository.js:4",
+        "import src/server/library/repository.js:4"
+      ]
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 43,
+      "name": "migrate",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 18,
+      "toolUsage": 0,
+      "importSpecifierHits": 6,
+      "evidence": [
+        "src/server/main.js:3 | import { openDatabase, migrate } from './db.js';",
+        "src/server/main.js:14 | migrate(db);",
+        "tests/e2e/fixtures/m3-env.js:1 | // M3 E2E 夹具（SR-M3-B06）：进程内真实服务——真实 API（createHandler）+ 临时真库（migrate 含 006）",
+        "tests/e2e/fixtures/m3-env.js:10 | import { openDatabase, migrate } from '../../../src/server/db.js';",
+        "tests/e2e/fixtures/m3-env.js:39 | migrate(db);",
+        "import src/server/main.js:3",
+        "import tests/e2e/fixtures/m3-env.js:10",
+        "import tests/integration/account-health/_fixture.js:8"
+      ]
+    },
+    {
+      "file": "src/server/errors.js",
+      "line": 2,
+      "name": "badRequest",
+      "kind": "function",
+      "srcUsage": 30,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 7,
+      "evidence": [
+        "src/server/account-health/routes.js:4 | import { badRequest } from '../errors.js';",
+        "src/server/account-health/routes.js:18 | if (!Number.isInteger(id) || id <= 0) throw badRequest('invalid_id');",
+        "src/server/account-health/routes.js:33 | if (action !== 'disable' && action !== 'normal') throw badRequest('invalid_action');",
+        "import src/server/account-health/routes.js:4",
+        "import src/server/identity/binding.js:4",
+        "import src/server/identity/routes.js:4"
+      ]
+    },
+    {
+      "file": "src/server/errors.js",
+      "line": 8,
+      "name": "notFound",
+      "kind": "function",
+      "srcUsage": 7,
+      "testUsage": 1,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/account-guard.js:2 | import { notFound } from '../errors.js';",
+        "src/server/identity/account-guard.js:6 | if (!account) throw notFound('account_not_found');",
+        "src/server/identity/account-guard.js:12 | if (!artist) throw notFound('artist_not_found');",
+        "tests/integration/identity/schema-negative.test.js:139 | const re = new RegExp(\"notFound\\\\('\" + code + \"_not_found'\\\\)\");",
+        "import src/server/identity/account-guard.js:2",
+        "import src/server/library/routes.js:5"
+      ]
+    },
+    {
+      "file": "src/server/http.js",
+      "line": 88,
+      "name": "createHandler",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 16,
+      "toolUsage": 0,
+      "importSpecifierHits": 7,
+      "evidence": [
+        "src/server/main.js:4 | import { createHandler } from './http.js';",
+        "src/server/main.js:43 | const server = http.createServer(createHandler({ routes, staticRoot: config.staticRoot }));",
+        "tests/e2e/fixtures/m3-env.js:1 | // M3 E2E 夹具（SR-M3-B06）：进程内真实服务——真实 API（createHandler）+ 临时真库（migrate 含 006）",
+        "tests/e2e/fixtures/m3-env.js:19 | import { createHandler } from '../../../src/server/http.js';",
+        "tests/e2e/fixtures/m3-env.js:55 | const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));",
+        "import src/server/main.js:4",
+        "import tests/e2e/fixtures/m3-env.js:19",
+        "import tests/integration/account-health/_fixture.js:16"
+      ]
+    },
+    {
+      "file": "src/server/identity/account-guard.js",
+      "line": 4,
+      "name": "requireAccount",
+      "kind": "function",
+      "srcUsage": 6,
+      "testUsage": 1,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/binding.js:5 | import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';",
+        "src/server/identity/binding.js:228 | const account = requireAccount(repo, accountId);",
+        "src/server/identity/binding.js:238 | const account = requireAccount(repo, accountId);",
+        "tests/integration/identity/routes.test.js:167 | // 1 次存在性检查（requireAccount）+ 1 次结果读取；路由层 0 次。",
+        "import src/server/identity/binding.js:5",
+        "import src/server/identity/names.js:3"
+      ]
+    },
+    {
+      "file": "src/server/identity/account-guard.js",
+      "line": 10,
+      "name": "requireArtist",
+      "kind": "function",
+      "srcUsage": 4,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/identity/binding.js:5 | import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';",
+        "src/server/identity/binding.js:20 | requireArtist(repo, artistId);",
+        "src/server/identity/binding.js:57 | requireArtist(repo, artistId);",
+        "import src/server/identity/binding.js:5"
+      ]
+    },
+    {
+      "file": "src/server/identity/account-guard.js",
+      "line": 16,
+      "name": "requireName",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/identity/names.js:3 | import { requireAccount, requireName } from './account-guard.js';",
+        "src/server/identity/names.js:70 | const row = requireName(repo, nameId);",
+        "src/server/identity/names.js:80 | const row = requireName(repo, nameId);",
+        "import src/server/identity/names.js:3"
+      ]
+    },
+    {
+      "file": "src/server/identity/account-guard.js",
+      "line": 22,
+      "name": "requireCandidate",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/identity/binding.js:5 | import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';",
+        "src/server/identity/binding.js:171 | const candidate = requireCandidate(repo, candidateId);",
+        "src/server/identity/binding.js:190 | const candidate = requireCandidate(repo, candidateId);",
+        "import src/server/identity/binding.js:5"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 19,
+      "name": "setArtistSelection",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/routes.js:9 | setArtistSelection,",
+        "src/server/identity/routes.js:26 | handler: ({ params, body }) => setArtistSelection(repo, requireId(params), body?.selected),",
+        "tests/integration/library/routes.test.js:8 | import { registerArtist, setArtistSelection } from '../../../src/server/identity/binding.js';",
+        "tests/integration/library/routes.test.js:21 | setArtistSelection(identityRepo, a, true);",
+        "tests/integration/library/routes.test.js:23 | setArtistSelection(identityRepo, a, false);",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/library/routes.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 45,
+      "name": "registerArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 29,
+      "toolUsage": 0,
+      "importSpecifierHits": 5,
+      "evidence": [
+        "tests/integration/identity/_fixture.js:6 | import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';",
+        "tests/integration/identity/_fixture.js:46 | const meion = registerArtist(repo);",
+        "tests/integration/identity/_fixture.js:47 | const niliu = registerArtist(repo);",
+        "import tests/integration/identity/_fixture.js:6",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 55,
+      "name": "confirmArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/binding.test.js:10 | confirmArtist,",
+        "tests/integration/identity/binding.test.js:201 | const confirmed = confirmArtist(repo, artistId);",
+        "tests/integration/identity/repository.test.js:7 | confirmArtist,",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 84,
+      "name": "writeBinding",
+      "kind": "function",
+      "srcUsage": 6,
+      "testUsage": 49,
+      "toolUsage": 0,
+      "importSpecifierHits": 8,
+      "evidence": [
+        "src/server/identity/binding.js:164 | ...writeBinding(repo, { artistId, platform, accountUid, displayName, evidence, origin: 'auto' }),",
+        "src/server/identity/binding.js:173 | const result = writeBinding(repo, {",
+        "src/server/identity/binding.js:196 | writeBinding(repo, {",
+        "tests/integration/identity/_fixture.js:6 | import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';",
+        "tests/integration/identity/_fixture.js:27 | return writeBinding(repo, { displayName: '', origin: 'manual', ...spec });",
+        "tests/integration/identity/binding.test.js:15 | writeBinding,",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/identity/_fixture.js:6",
+        "import tests/integration/identity/binding.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 156,
+      "name": "autoAssociate",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 25,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "tests/integration/identity/binding.test.js:9 | autoAssociate,",
+        "tests/integration/identity/binding.test.js:34 | const auto = autoAssociate(repo, {",
+        "tests/integration/identity/binding.test.js:57 | autoAssociate(repo, { artistId, platform: 'p', accountUid: 'p-1', evidence: STRONG });",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/repository.test.js:4",
+        "import tests/integration/identity/routes.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 169,
+      "name": "confirmCandidate",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/routes.js:7 | confirmCandidate,",
+        "src/server/identity/routes.js:31 | handler: ({ params }) => confirmCandidate(repo, requireId(params)),",
+        "tests/integration/identity/binding.test.js:11 | confirmCandidate,",
+        "tests/integration/identity/binding.test.js:167 | const confirmed = confirmCandidate(repo, weak.candidateId);",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/identity/binding.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 188,
+      "name": "denyCandidate",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/identity/routes.js:8 | denyCandidate,",
+        "src/server/identity/routes.js:37 | denyCandidate(repo, requireId(params), {",
+        "tests/integration/identity/binding.test.js:12 | denyCandidate,",
+        "tests/integration/identity/binding.test.js:182 | const denied = denyCandidate(repo, weak.candidateId);",
+        "tests/integration/identity/binding.test.js:189 | const independent = denyCandidate(repo, weakTwo.candidateId, { createIndependentArtist: true });",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/routes.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 209,
+      "name": "unbindAccount",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/identity/routes.js:10 | unbindAccount,",
+        "src/server/identity/routes.js:61 | handler: ({ params }) => unbindAccount(repo, requireId(params)),",
+        "tests/integration/identity/binding.test.js:14 | unbindAccount,",
+        "tests/integration/identity/binding.test.js:125 | const removedFirst = unbindAccount(repo, first.account.id);",
+        "tests/integration/identity/binding.test.js:129 | const removedLast = unbindAccount(repo, second.account.id);",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/identity/binding.test.js:8",
+        "import tests/integration/identity/conflicts.test.js:13"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 226,
+      "name": "requestArchive",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/binding.js:265 | ['pending_archive', (repo, accountId) => requestArchive(repo, accountId)],",
+        "tests/integration/identity/conflicts.test.js:13 | import { archiveAccount, requestArchive, unbindAccount, writeBinding } from '../../../src/server/identity/bind",
+        "tests/integration/identity/conflicts.test.js:135 | const pending = requestArchive(repo, bound.account.id);",
+        "tests/integration/identity/repository.test.js:9 | requestArchive,",
+        "import tests/integration/identity/conflicts.test.js:13",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 236,
+      "name": "archiveAccount",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/binding.js:267 | archiveAccount(repo, accountId, { confirmed: body?.confirmArchive === true })],",
+        "tests/integration/identity/conflicts.test.js:13 | import { archiveAccount, requestArchive, unbindAccount, writeBinding } from '../../../src/server/identity/bind",
+        "tests/integration/identity/conflicts.test.js:139 | const archived = archiveAccount(repo, bound.account.id, { confirmed: true });",
+        "tests/integration/identity/conflicts.test.js:148 | const archived = archiveAccount(repo, secondAccount, { confirmed: true });",
+        "import tests/integration/identity/conflicts.test.js:13",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 251,
+      "name": "restoreAccount",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/identity/binding.js:268 | ['active', (repo, accountId) => restoreAccount(repo, accountId)],",
+        "tests/integration/identity/repository.test.js:10 | restoreAccount,",
+        "tests/integration/identity/repository.test.js:179 | const restored = restoreAccount(repo, first.account.id);",
+        "tests/integration/identity/repository.test.js:196 | restoreAccount(repo, bound.account.id);",
+        "import tests/integration/identity/repository.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 271,
+      "name": "applyAccountChange",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/identity/routes.js:6 | applyAccountChange,",
+        "src/server/identity/routes.js:56 | handler: ({ params, body }) => applyAccountChange(repo, requireId(params), body),",
+        "tests/integration/identity/names.test.js:13 | import { applyAccountChange, writeBinding } from '../../../src/server/identity/binding.js';",
+        "tests/integration/identity/names.test.js:143 | applyAccountChange(repo, p, { displayName: 'P_NEW' });",
+        "tests/integration/identity/names.test.js:155 | applyAccountChange(repo, p, { displayName: 'P_NEW' });",
+        "import src/server/identity/routes.js:5",
+        "import tests/integration/identity/names.test.js:13"
+      ]
+    },
+    {
+      "file": "src/server/identity/conflicts.js",
+      "line": 5,
+      "name": "detectConflicts",
+      "kind": "function",
+      "srcUsage": 8,
+      "testUsage": 21,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "src/server/identity/binding.js:7 | import { detectConflicts } from './conflicts.js';",
+        "src/server/identity/binding.js:114 | conflicts: detectConflicts(repo, { platform, accountUid }),",
+        "src/server/identity/binding.js:136 | conflicts: detectConflicts(repo, { platform, accountUid }),",
+        "tests/integration/identity/conflicts.test.js:12 | import { detectConflicts } from '../../../src/server/identity/conflicts.js';",
+        "tests/integration/identity/conflicts.test.js:17 | const conflicts = detectConflicts(repo);",
+        "tests/integration/identity/conflicts.test.js:39 | assert.equal(detectConflicts(repo).length, 1);",
+        "import src/server/identity/binding.js:7",
+        "import src/server/identity/routes.js:13",
+        "import tests/integration/identity/conflicts.test.js:12"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 6,
+      "name": "resolveStandardName",
+      "kind": "function",
+      "srcUsage": 1,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/identity/names.js:16 | const standard = resolveStandardName(repo.currentSourceNames(artistId));",
+        "tests/unit/identity/names.test.js:3 | import { resolveStandardName } from '../../../src/server/identity/names.js';",
+        "tests/unit/identity/names.test.js:6 | assert.deepEqual(resolveStandardName({ y: 'Y名', d: 'D名', p: 'P名' }), { name: 'Y名', source: 'y' });",
+        "tests/unit/identity/names.test.js:8 | assert.deepEqual(resolveStandardName({ d: 'D名', p: 'P名' }), { name: 'D名', source: 'd' });",
+        "import tests/unit/identity/names.test.js:3"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 22,
+      "name": "applyArtistNames",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 21,
+      "toolUsage": 0,
+      "importSpecifierHits": 4,
+      "evidence": [
+        "tests/integration/identity/names.test.js:5 | applyArtistNames,",
+        "tests/integration/identity/names.test.js:18 | applyArtistNames(repo, artistId, { y: 'Y名', d: 'D名', p: 'P名' });",
+        "tests/integration/identity/names.test.js:28 | applyArtistNames(repo, artistId, { y: '正确名' });",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/repository.test.js:14",
+        "import tests/integration/identity/routes.test.js:15"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 34,
+      "name": "renameArtist",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "tests/integration/identity/_fixture.js:7 | import { renameArtist } from '../../../src/server/identity/names.js';",
+        "tests/integration/identity/_fixture.js:48 | renameArtist(repo, meion, 'meion');",
+        "tests/integration/identity/_fixture.js:49 | renameArtist(repo, niliu, 'niliu_chahui');",
+        "import tests/integration/identity/_fixture.js:7",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 42,
+      "name": "renamePlatformAccount",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/identity/binding.js:6 | import { renamePlatformAccount } from './names.js';",
+        "src/server/identity/binding.js:276 | if (hasDisplayName) return renamePlatformAccount(repo, accountId, body.displayName);",
+        "tests/integration/identity/repository.test.js:14 | import { applyArtistNames, renamePlatformAccount, searchArtists } from '../../../src/server/identity/names.js'",
+        "tests/integration/identity/repository.test.js:129 | const renamed = renamePlatformAccount(repo, bound.account.id, '新名');",
+        "tests/integration/identity/transaction.test.js:12 | renamePlatformAccount,",
+        "import src/server/identity/binding.js:6",
+        "import tests/integration/identity/repository.test.js:14",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 58,
+      "name": "searchArtists",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 17,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/artist-panel/query.js:8 | import { hoverNames, searchArtists } from '../identity/names.js';",
+        "src/server/artist-panel/query.js:65 | // R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；",
+        "src/server/artist-panel/query.js:69 | const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));",
+        "tests/integration/identity/names.test.js:10 | searchArtists,",
+        "tests/integration/identity/names.test.js:21 | assert.deepEqual(searchArtists(repo, name).map((r) => r.artistId), [artistId]);",
+        "tests/integration/identity/names.test.js:30 | assert.equal(searchArtists(repo, '错误名').length, 1);",
+        "import src/server/artist-panel/query.js:8",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/repository.test.js:14"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 68,
+      "name": "falsifyAlias",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 7,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/names.test.js:6 | falsifyAlias,",
+        "tests/integration/identity/names.test.js:32 | falsifyAlias(repo, wrongId);",
+        "tests/integration/identity/names.test.js:130 | falsifyAlias(repo, wrongId);",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 78,
+      "name": "restoreAlias",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "tests/integration/identity/names.test.js:9 | restoreAlias,",
+        "tests/integration/identity/names.test.js:42 | restoreAlias(repo, wrongId);",
+        "tests/integration/identity/transaction.test.js:13 | restoreAlias,",
+        "import tests/integration/identity/names.test.js:4",
+        "import tests/integration/identity/transaction.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 88,
+      "name": "hoverNames",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 6,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/artist-panel/query.js:8 | import { hoverNames, searchArtists } from '../identity/names.js';",
+        "src/server/artist-panel/query.js:32 | const names = hoverNames(repo, artist.id);",
+        "tests/integration/identity/names.test.js:7 | hoverNames,",
+        "tests/integration/identity/names.test.js:96 | assert.deepEqual(hoverNames(repo, artistId), {",
+        "tests/integration/identity/names.test.js:102 | assert.deepEqual(hoverNames(repo, emptyArtist), { formerNames: [], platformNames: [] });",
+        "import src/server/artist-panel/query.js:8",
+        "import tests/integration/identity/names.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 16,
+      "name": "createIdentityRepository",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 5,
+      "evidence": [
+        "src/server/main.js:5 | import { createIdentityRepository } from './identity/repository.js';",
+        "src/server/main.js:16 | const repo = createIdentityRepository(db);",
+        "tests/e2e/fixtures/m3-env.js:11 | import { createIdentityRepository } from '../../../src/server/identity/repository.js';",
+        "tests/e2e/fixtures/m3-env.js:40 | const identityRepo = createIdentityRepository(db);",
+        "tests/integration/account-health/_fixture.js:9 | import { createIdentityRepository } from '../../../src/server/identity/repository.js';",
+        "import src/server/main.js:5",
+        "import tests/e2e/fixtures/m3-env.js:11",
+        "import tests/integration/account-health/_fixture.js:9"
+      ]
+    },
+    {
+      "file": "src/server/identity/routes.js",
+      "line": 21,
+      "name": "createIdentityRoutes",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 20,
+      "toolUsage": 0,
+      "importSpecifierHits": 7,
+      "evidence": [
+        "src/server/main.js:6 | import { createIdentityRoutes } from './identity/routes.js';",
+        "src/server/main.js:35 | ...createIdentityRoutes({ repo }),",
+        "tests/e2e/fixtures/m3-env.js:12 | import { createIdentityRoutes } from '../../../src/server/identity/routes.js';",
+        "tests/e2e/fixtures/m3-env.js:49 | ...createIdentityRoutes({ repo: identityRepo }),",
+        "tests/integration/account-health/_fixture.js:10 | import { createIdentityRoutes } from '../../../src/server/identity/routes.js';",
+        "import src/server/main.js:6",
+        "import tests/e2e/fixtures/m3-env.js:12",
+        "import tests/integration/account-health/_fixture.js:10"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 12,
+      "name": "ILLEGAL_CHAR_MAP",
+      "kind": "const/let",
+      "srcUsage": 1,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/naming.js:34 | const mapped = ILLEGAL_CHAR_MAP[ch];",
+        "tests/unit/library/naming.test.js:5 | ILLEGAL_CHAR_MAP,",
+        "tests/unit/library/naming.test.js:22 | assert.equal(ILLEGAL_CHAR_MAP[rep.from], rep.to, '替换表是唯一出处，可核');",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 22,
+      "name": "isImageFileName",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/library/scanner.js:8 | import { parseImageName, isRotationSidecar, isImageFileName, rel } from './naming.js';",
+        "src/server/library/scanner.js:37 | if (isImageFileName(name)) result.unattributed.push(relPath);",
+        "tests/unit/library/naming.test.js:10 | isImageFileName,",
+        "tests/unit/library/naming.test.js:66 | assert.equal(isImageFileName('_name_history.md'), false);",
+        "tests/unit/library/naming.test.js:80 | assert.equal(isImageFileName('乱码.jpg'), true);",
+        "import src/server/library/scanner.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 28,
+      "name": "toFolderName",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/library/naming.js:86 | const { localName } = toFolderName(standardName);",
+        "src/server/library/renamer.js:9 | toFolderName, parseImageName, replaceArtistName, dedupeName,",
+        "src/server/library/renamer.js:210 | const { localName: newFolderName } = toFolderName(standardName);",
+        "tests/unit/library/naming.test.js:6 | toFolderName,",
+        "tests/unit/library/naming.test.js:17 | const r = toFolderName(source);",
+        "tests/unit/library/naming.test.js:27 | assert.equal(toFolderName('正常画师').localName, '正常画师');",
+        "import src/server/library/renamer.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 45,
+      "name": "isRotationSidecar",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/library/naming.js:56 | if (isRotationSidecar(fileName)) return null;",
+        "src/server/library/renamer.js:10 | isRotationSidecar, rotationSidecarOf, rel,",
+        "src/server/library/renamer.js:87 | if (isRotationSidecar(e.name)) continue;",
+        "tests/unit/library/naming.test.js:8 | isRotationSidecar,",
+        "tests/unit/library/naming.test.js:59 | assert.equal(isRotationSidecar(rotationSidecarOf(img)), true);",
+        "import src/server/library/renamer.js:8",
+        "import src/server/library/scanner.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 49,
+      "name": "rotationSidecarOf",
+      "kind": "function",
+      "srcUsage": 4,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/library/renamer.js:10 | isRotationSidecar, rotationSidecarOf, rel,",
+        "src/server/library/renamer.js:96 | if (present.has(rotationSidecarOf(e.name))) {",
+        "src/server/library/renamer.js:97 | const sidecarTo = dedupeName(rotationSidecarOf(to), taken);",
+        "tests/unit/library/naming.test.js:9 | rotationSidecarOf,",
+        "tests/unit/library/naming.test.js:59 | assert.equal(isRotationSidecar(rotationSidecarOf(img)), true);",
+        "tests/unit/library/naming.test.js:60 | assert.equal(rotationSidecarOf(img), '150385156 p0 OldName.jpg.rot');",
+        "import src/server/library/renamer.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 55,
+      "name": "parseImageName",
+      "kind": "function",
+      "srcUsage": 5,
+      "testUsage": 5,
+      "toolUsage": 0,
+      "importSpecifierHits": 3,
+      "evidence": [
+        "src/server/library/naming.js:84 | const parsed = parseImageName(fileName);",
+        "src/server/library/renamer.js:9 | toFolderName, parseImageName, replaceArtistName, dedupeName,",
+        "src/server/library/renamer.js:88 | const parsed = parseImageName(e.name);",
+        "tests/unit/library/naming.test.js:7 | parseImageName,",
+        "tests/unit/library/naming.test.js:70 | const good = parseImageName('144510338 p0 1s44c.jpg');",
+        "tests/unit/library/naming.test.js:75 | const danbooru = parseImageName('D_10704654 2gong_(9ujin_).png');",
+        "import src/server/library/renamer.js:8",
+        "import src/server/library/scanner.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 71,
+      "name": "dedupeName",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 4,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/library/renamer.js:9 | toFolderName, parseImageName, replaceArtistName, dedupeName,",
+        "src/server/library/renamer.js:93 | if (taken.has(to)) to = dedupeName(to, taken);",
+        "src/server/library/renamer.js:97 | const sidecarTo = dedupeName(rotationSidecarOf(to), taken);",
+        "tests/unit/library/naming.test.js:11 | dedupeName,",
+        "tests/unit/library/naming.test.js:87 | const unique = dedupeName('150385156 p0 标准名.jpg', taken);",
+        "tests/unit/library/naming.test.js:90 | assert.equal(dedupeName('a.jpg', new Set()), 'a.jpg');",
+        "import src/server/library/renamer.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 83,
+      "name": "replaceArtistName",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 8,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/library/renamer.js:9 | toFolderName, parseImageName, replaceArtistName, dedupeName,",
+        "src/server/library/renamer.js:89 | let to = parsed ? replaceArtistName(e.name, { oldNames, standardName }) : null;",
+        "tests/unit/library/naming.test.js:12 | replaceArtistName,",
+        "tests/unit/library/naming.test.js:34 | replaceArtistName('144510338 p0 OldName.jpg', { oldNames: ['OldName'], standardName: '标准名' }),",
+        "tests/unit/library/naming.test.js:38 | replaceArtistName('D_10704654 OldAlias.png', { oldNames: ['OldAlias'], standardName: '标准名' }),",
+        "import src/server/library/renamer.js:8",
+        "import tests/unit/library/naming.test.js:4"
+      ]
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 102,
+      "name": "rel",
+      "kind": "function",
+      "srcUsage": 11,
+      "testUsage": 17,
+      "toolUsage": 2,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/http.js:43 | const rel = pathname === '/' ? 'index.html' : pathname.slice(1);",
+        "src/server/http.js:44 | const filePath = path.resolve(staticRoot, rel);",
+        "src/server/library/renamer.js:10 | isRotationSidecar, rotationSidecarOf, rel,",
+        "tests/integration/library/_fixture.js:91 | const walk = (dir, rel) => {",
+        "tests/integration/library/_fixture.js:93 | const r = rel ? `${rel}/${e.name}` : e.name;",
+        "tests/integration/library/_fixture.js:95 | else out.push({ rel: r, hash: sha256(path.join(dir, e.name)) });",
+        "import src/server/library/renamer.js:8",
+        "import src/server/library/scanner.js:8"
+      ]
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 21,
+      "name": "createPathConfig",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:7 | import { createPathConfig } from './path-config.js';",
+        "src/server/library/routes.js:17 | const pathConfig = createPathConfig({ repo, initialRoot: config.libraryRoot, fsOps });",
+        "import src/server/library/routes.js:7"
+      ]
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 18,
+      "name": "createPresence",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:10 | import { createPresence } from './presence.js';",
+        "src/server/library/routes.js:21 | const presence = createPresence({ repo, pathConfig, fsOps });",
+        "import src/server/library/routes.js:10"
+      ]
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 7,
+      "name": "createRemoval",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:11 | import { createRemoval } from './removal.js';",
+        "src/server/library/routes.js:19 | const removal = createRemoval({ repo, identityRepo, renamer });",
+        "import src/server/library/routes.js:11"
+      ]
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 118,
+      "name": "createRenamer",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:9 | import { createRenamer } from './renamer.js';",
+        "src/server/library/routes.js:18 | const renamer = createRenamer({ repo, pathConfig, fsOps, schedule });",
+        "import src/server/library/routes.js:9"
+      ]
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 22,
+      "name": "buildRepairPlan",
+      "kind": "function",
+      "srcUsage": 0,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "tests/integration/library/routes.test.js:9 | import { buildRepairPlan } from '../../../src/server/library/repair.js';",
+        "tests/integration/library/routes.test.js:114 | const plan = buildRepairPlan({",
+        "tests/integration/library/routes.test.js:150 | const plan = buildRepairPlan({",
+        "import tests/integration/library/routes.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 54,
+      "name": "applyRepairPlan",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:12 | import { applyRepairPlan } from './repair.js';",
+        "src/server/library/routes.js:70 | const result = applyRepairPlan({",
+        "import src/server/library/routes.js:12"
+      ]
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 6,
+      "name": "createLibraryRepository",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:6 | import { createLibraryRepository } from './repository.js';",
+        "src/server/library/routes.js:16 | const repo = createLibraryRepository(db);",
+        "import src/server/library/routes.js:6"
+      ]
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 15,
+      "name": "createLibraryServices",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/main.js:7 | import { createLibraryServices, createLibraryRoutes } from './library/routes.js';",
+        "src/server/main.js:17 | const library = createLibraryServices({ db, identityRepo: repo, config });",
+        "tests/integration/library/_fixture.js:12 | import { createLibraryServices, createLibraryRoutes } from '../../../src/server/library/routes.js';",
+        "tests/integration/library/_fixture.js:39 | const services = createLibraryServices({",
+        "import src/server/main.js:7",
+        "import tests/integration/library/_fixture.js:12"
+      ]
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 25,
+      "name": "createLibraryRoutes",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/main.js:7 | import { createLibraryServices, createLibraryRoutes } from './library/routes.js';",
+        "src/server/main.js:36 | ...createLibraryRoutes({ services: library }),",
+        "tests/integration/library/_fixture.js:12 | import { createLibraryServices, createLibraryRoutes } from '../../../src/server/library/routes.js';",
+        "tests/integration/library/_fixture.js:47 | ...createLibraryRoutes({ services }),",
+        "import src/server/main.js:7",
+        "import tests/integration/library/_fixture.js:12"
+      ]
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 11,
+      "name": "listSubdirs",
+      "kind": "function",
+      "srcUsage": 6,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/renamer.js:7 | import { listSubdirs } from './scanner.js';",
+        "src/server/library/renamer.js:18 | return ['', ...listSubdirs(fsOps, dir)];",
+        "src/server/library/renamer.js:195 | for (const group of listSubdirs(fsOps, newDir)) {",
+        "import src/server/library/renamer.js:7"
+      ]
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 27,
+      "name": "createScanner",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/library/routes.js:8 | import { createScanner } from './scanner.js';",
+        "src/server/library/routes.js:20 | const scanner = createScanner({ repo, identityRepo, pathConfig, removal, fsOps });",
+        "import src/server/library/routes.js:8"
+      ]
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 5,
+      "name": "httpGet",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 10,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:4 | import { httpGet } from '../platform/http-get.js';",
+        "src/server/account-health/probe-runner.js:17 | export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = httpGet }) {",
+        "tests/integration/account-health/_fixture.js:116 | // fetchGet 仅测试注入（SR-M3-B09 耗时场景用注入 fetch 推进 clock）；缺省用真实 httpGet。",
+        "tests/integration/account-health/runner.test.js:8 | import { httpGet } from '../../../src/server/platform/http-get.js';",
+        "tests/integration/account-health/runner.test.js:268 | return httpGet(url);",
+        "import src/server/account-health/probe-runner.js:4",
+        "import tests/integration/account-health/runner.test.js:8"
+      ]
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 13,
+      "name": "homepageUrl",
+      "kind": "function",
+      "srcUsage": 3,
+      "testUsage": 3,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-runner.js:5 | import { homepageUrl } from '../platform/profile.js';",
+        "src/server/account-health/probe-runner.js:72 | const url = homepageUrl(platform, accountUid, baseUrl);",
+        "src/server/account-health/probe-runner.js:109 | const url = homepageUrl(acc.platform, acc.accountUid, baseUrl);",
+        "tests/unit/account-health/probe-verdict.test.js:9 | import { homepageUrl, parseHomepageUrl } from '../../../src/server/platform/profile.js';",
+        "tests/unit/account-health/probe-verdict.test.js:188 | assert.equal(homepageUrl('p', 'px-1', 'http://local.test'), 'http://local.test/profile/p/px-1');",
+        "tests/unit/account-health/probe-verdict.test.js:189 | assert.equal(homepageUrl('y', 'yd-2', 'http://local.test'), 'http://local.test/profile/y/yd-2');",
+        "import src/server/account-health/probe-runner.js:5",
+        "import tests/unit/account-health/probe-verdict.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 22,
+      "name": "parseHomepageUrl",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-verdict.js:3 | import { parseHomepageUrl, sameAccount } from '../platform/profile.js';",
+        "src/server/account-health/probe-verdict.js:28 | const parsed = parseHomepageUrl(obs.finalUrl, expected.baseUrl);",
+        "tests/unit/account-health/probe-verdict.test.js:9 | import { homepageUrl, parseHomepageUrl } from '../../../src/server/platform/profile.js';",
+        "tests/unit/account-health/probe-verdict.test.js:208 | assert.equal(parseHomepageUrl('/profile/a%zz/x', baseUrl), null);",
+        "import src/server/account-health/probe-verdict.js:3",
+        "import tests/unit/account-health/probe-verdict.test.js:9"
+      ]
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 36,
+      "name": "sameAccount",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/server/account-health/probe-verdict.js:3 | import { parseHomepageUrl, sameAccount } from '../platform/profile.js';",
+        "src/server/account-health/probe-verdict.js:29 | if (!sameAccount(parsed, expected)) return uncertain('identity_mismatch'); // 登录/错误/误重定向/他人页",
+        "import src/server/account-health/probe-verdict.js:3"
+      ]
+    },
+    {
+      "file": "src/server/platform/sessions.js",
+      "line": 5,
+      "name": "usableSession",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 2,
+      "toolUsage": 0,
+      "importSpecifierHits": 2,
+      "evidence": [
+        "src/server/account-health/probe-verdict.js:4 | import { usableSession } from '../platform/sessions.js';",
+        "src/server/account-health/probe-verdict.js:38 | if (obs.headers.requiresLogin && usableSession(expected.platform) === null) {",
+        "tests/unit/account-health/probe-verdict.test.js:10 | import { usableSession } from '../../../src/server/platform/sessions.js';",
+        "tests/unit/account-health/probe-verdict.test.js:168 | assert.equal(usableSession('p'), null);",
+        "import src/server/account-health/probe-verdict.js:4",
+        "import tests/unit/account-health/probe-verdict.test.js:10"
+      ]
+    },
+    {
+      "file": "src/web/shell/store.js",
+      "line": 8,
+      "name": "togglePanel",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/web/shell/AppBar.vue:2 | import { togglePanel } from '../shell/store.js';",
+        "src/web/shell/AppBar.vue:6 | methods: { togglePanel },",
+        "import src/web/shell/AppBar.vue:2"
+      ]
+    },
+    {
+      "file": "src/web/shell/theme.js",
+      "line": 18,
+      "name": "createVuetify",
+      "kind": "function",
+      "srcUsage": 2,
+      "testUsage": 0,
+      "toolUsage": 0,
+      "importSpecifierHits": 1,
+      "evidence": [
+        "src/web/main.js:3 | import { createVuetify } from './shell/theme.js';",
+        "src/web/main.js:13 | vuetify: createVuetify(),",
+        "import src/web/main.js:3"
+      ]
+    }
+  ]
+}

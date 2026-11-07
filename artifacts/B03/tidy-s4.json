@@ -1,0 +1,5417 @@
+{
+  "total": 914,
+  "whyCount": 653,
+  "restateCount": 246,
+  "why": [
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 1,
+      "text": "账号故障归并、主待办与事件历史的唯一实现点（方案 §3.2 纪律 2 / §11）。纯函数，",
+      "next": "// 以共享故障 ID 为键，operate on { faults, events }；不触库、不发请求。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 2,
+      "text": "以共享故障 ID 为键，operate on { faults, events }；不触库、不发请求。",
+      "next": "// 172：画师列表错误文字入口与 F13 处理区通过同一 sharedIssueId 指向同一处理对象，"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 4,
+      "text": "不建两套独立待办/归档状态；一侧成功处理后 state 更新，两侧读同一份即同步。",
+      "next": ""
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 10,
+      "text": "账号健康域自身负责的故障种类。人工「正常」与后台恢复都只处理这一个共享故障对象",
+      "next": "// （163/172）；同账号其它故障种类与尚未解决的 F13 事项继续保留。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 23,
+      "text": "不可信（作品 404、过期探活结果、不确定网络故障、未达可信条件的暂态异常）不建主待办、不混入历史。",
+      "next": "export function recordTrusted404(state, { accountId, kind, at, trusted }) {"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 40,
+      "text": "165 T03/A / 163 / 172 / 170：只关闭被证明确已解决的这一条主页故障；",
+      "next": "// 其它账号、其它来源、同账号不同故障与尚未解决的 F13 事项继续保留，不能一键清空画师全部异常；"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 41,
+      "text": "其它账号、其它来源、同账号不同故障与尚未解决的 F13 事项继续保留，不能一键清空画师全部异常；",
+      "next": "// 不写永久白名单（日后新可信 404 仍经 recordTrusted404 重新进入处理区）。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 42,
+      "text": "不写永久白名单（日后新可信 404 仍经 recordTrusted404 重新进入处理区）。",
+      "next": "export function resolveIssue(state, { issue, at }) {"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 51,
+      "text": "160 M02=A / 168 K01=A：旧轮次/旧状态迟到结果只追加「结果已作废」审计，",
+      "next": "// 不作为当前状态或新异常证据，不改按钮/隐藏/轮询/人工待办，不因旧 404 重新触发处理。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 52,
+      "text": "不作为当前状态或新异常证据，不改按钮/隐藏/轮询/人工待办，不因旧 404 重新触发处理。",
+      "next": "export function appendVoidedAudit(state, audit) {"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 54,
+      "text": "审计字段由调用方完整给出（产品路径 applyProbeResult 恒带 accountId/kind/at/版本，SR-M3-B10）；",
+      "next": "// 共享 ID 仍只经 sharedIssueId 一处计算，不设缺字段回退。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 55,
+      "text": "共享 ID 仍只经 sharedIssueId 一处计算，不设缺字段回退。",
+      "next": "const issue = sharedIssueId({ accountId: audit.accountId, kind: audit.kind });"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 57,
+      "text": "160/168 验(2)：006 的 detail 列登记为「账号关联与作废原因，可核查」。作废审计不依赖",
+      "next": "// 主待办外键即可核查（可能没有 open 故障、account_fault_id 为 0），故账号关联随 detail 落盘。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 61,
+      "text": "不为缺字段旧夹具保留另一格式分支（SR-M3-B10）。",
+      "next": "const identity = `｜reqVersion=${audit.fromVersion}｜curVersion=${audit.currentVersion}`;"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 68,
+      "text": "166：同账号同故障类型未解决时只有一个主待办（按 open 去重）。",
+      "next": "export function openIssuesFor(state, accountId) {"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 73,
+      "text": "144：故障归属具体账号，不染同画师其它账号。",
+      "next": "export function faultsForAccount(state, accountId) {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 1,
+      "text": "人工「正常 / 停用」处置的唯一实现点（方案 §3.2 纪律 2 / §11）：幂等、保存顺序、",
+      "next": "// 状态版本优先级、24 小时冷却只在此判。纯决策 + 注入的持久化边界，领域可脱离 UI 测试。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 2,
+      "text": "状态版本优先级、24 小时冷却只在此判。纯决策 + 注入的持久化边界，领域可脱离 UI 测试。",
+      "next": "// record: { accountId, state:'active'|'disabled'|'normal', version, plan }"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 6,
+      "text": "决定一次人工处置；不落库。返回 { next, event } 或 { noop }。",
+      "next": "export function decideAction(record, action, { nowMs, hasOpenFault = false } = {}) {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 9,
+      "text": "161 M03=C：已持久停用的同一账号不得再次提交，不重置停用时刻与 30→60→120 计划。",
+      "next": "if (record.state === 'disabled') return { noop: 'already_disabled' };"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 21,
+      "text": "170 K03=C：当前已持久正常且没有新的需人工处理故障待办时，不得再次成功提交「正常」，",
+      "next": "// 也不得借此刷新 24 小时冷却截止时间。出现新故障待办后允许重新裁决。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 22,
+      "text": "也不得借此刷新 24 小时冷却截止时间。出现新故障待办后允许重新裁决。",
+      "next": "// 路由（account-health/routes.js:33）已保证进入本函数的动作只有 disable/normal："
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 23,
+      "text": "路由（account-health/routes.js:33）已保证进入本函数的动作只有 disable/normal：",
+      "next": "// disable 在上方返回，剩余唯一合法路径即 normal，领域不再重复枚举判定（SR-M3-B20）。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 24,
+      "text": "disable 在上方返回，剩余唯一合法路径即 normal，领域不再重复枚举判定（SR-M3-B20）。",
+      "next": "if (record.state === 'normal' && !hasOpenFault) return { noop: 'already_normal' };"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 32,
+      "text": "163：只结束当次已解决故障与旧停用轮询，绝不写永久白名单；日后新可信 404 仍进处理区。",
+      "next": "// 159/168：版本推进 + pending 清零使旧在途探活结果作废（见 applyProbeResult）。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 38,
+      "text": "保存失败保持先前已持久状态、如实反馈、不启动新的停用计划。save 为注入的持久化边界，失败抛错。",
+      "next": "export function commitAction(record, action, { nowMs, hasOpenFault, save }) {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 51,
+      "text": "不改状态、按钮色、显隐、轮询或人工待办。164 T02=A：人工新停用优先于旧轮次自动恢复结果。",
+      "next": "// 审计输入（result.at / result.version）由调用方完整给出（产品路径 runProbe/deliverResult 恒传），"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 53,
+      "text": "不为缺字段调用保留回退（SR-M3-B10）。",
+      "next": "export function applyProbeResult(record, result, { nowMs } = {}) {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 60,
+      "text": "由组合层交给 appendVoidedAudit 落库，不只留在本返回对象里。",
+      "next": "audit: {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 74,
+      "text": "149：不确定结果的原观察随计划持久保留（状态码/分类原因/请求时间），重启后可读回（SR-M3-B11）；",
+      "next": "// 只在既有 plan 持久化职责内追加，不建第二套观察存储。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 75,
+      "text": "只在既有 plan 持久化职责内追加，不建第二套观察存储。",
+      "next": "if (result.verdict === 'uncertain') {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 82,
+      "text": "165 T03=A / 145：后台可靠探活确认原账号主页恢复，只关闭该次主页不可用故障、恢复隐藏按钮；",
+      "next": "// 不写 normal（不触发 167 的人工 24h 冷却，冷却不自动扩展到单纯后台探活恢复的账号），"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 83,
+      "text": "不写 normal（不触发 167 的人工 24h 冷却，冷却不自动扩展到单纯后台探活恢复的账号），",
+      "next": "// 不授予永久豁免（163）；其它独立来源归属/作品/人工待办由 faults.js 保持，不在此清理。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 84,
+      "text": "不授予永久豁免（163）；其它独立来源归属/作品/人工待办由 faults.js 保持，不在此清理。",
+      "next": "export function recoverByProbe(record) {"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 87,
+      "text": "统一计算，避免同一事实两处表示（第 3/5 项）；本函数只切状态与版本。",
+      "next": "return { ...record, state: 'active', version: record.version + 1 };"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 92,
+      "text": "（主页探活与账号级来源可用性/有效性核查共用这一道门）；不扩散到同画师其他账号/平台，",
+      "next": "// 也不暂停正常作品抓取、详情/列表读取、合法下载。24 小时到期只恢复检查资格，不强制到点立即探测。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 93,
+      "text": "也不暂停正常作品抓取、详情/列表读取、合法下载。24 小时到期只恢复检查资格，不强制到点立即探测。",
+      "next": "export function autoCheckPaused(record, nowMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 1,
+      "text": "探活时间策略唯一实现点（方案 §3.2 纪律 2 / §11）：改探活间隔、档位、锚点、离线补检重排、",
+      "next": "// 7 天复检节奏、24 小时冷却、归档复查周期只动本文件；纯函数，领域可脱离 UI/DB 测试。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 2,
+      "text": "7 天复检节奏、24 小时冷却、归档复查周期只动本文件；纯函数，领域可脱离 UI/DB 测试。",
+      "next": "// 判据回 02 与 rule-table 各行 plan，本文件不复述规则。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 3,
+      "text": "判据回 02 与 rule-table 各行 plan，本文件不复述规则。",
+      "next": ""
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 10,
+      "text": "[选择]（notes[3](4)）：归档恢复检查周期取内置低频常量、不暴露为用户可配项。",
+      "next": "//   理由：原件未给数值且未授权设置项（seq 560 验(2)）；调度落点在 B04，本批只裁检查对象与结果语义。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 11,
+      "text": "理由：原件未给数值且未授权设置项（seq 560 验(2)）；调度落点在 B04，本批只裁检查对象与结果语义。",
+      "next": "//   替代方案：暴露为用户可配（原件未授权，判据相同）。该常量是落地形态，不作验收条件。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 12,
+      "text": "替代方案：暴露为用户可配（原件未授权，判据相同）。该常量是落地形态，不作验收条件。",
+      "next": "export const ARCHIVED_CHECK_INTERVAL_MS = 30 * DAY_MS; // 560：内置低频常量"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 34,
+      "text": "154：首次 30 天从右键确认停用瞬间起算（不是写库成功时刻或后台首次扫描时刻）。",
+      "next": "export function initialPlan(confirmMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 47,
+      "text": "153：按「停用以来已经过的总时间」选档，不按已完成正式检查次数重走短间隔、不从 30 天重启。",
+      "next": "// 返回的是下一档档位；示例：停用 240 天 → 跨过 30/90/210 → 返回 3（下一档 120 天）。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 59,
+      "text": "150/153：离线错过多个节点后只补检一次；补检可信且仍未恢复时按停用以来总时长选档，",
+      "next": "// 新计时锚点为本次有效补检完成时刻（不确定结果不调用本函数，见 planAfterVerdict）。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 60,
+      "text": "新计时锚点为本次有效补检完成时刻（不确定结果不调用本函数，见 planAfterVerdict）。",
+      "next": "export function planAfterCatchup(plan, { disabledAtMs, catchupDoneMs }) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 73,
+      "text": "返回等待毫秒数；无明确头、不可解析或已过期时返回 0，调用方维持 7 天默认。",
+      "next": "export function parseRetryAfterMs(raw, nowMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 82,
+      "text": "149/151/156/152/148：不确定不推进阶段且 7 天复检；成功停止；仍未恢复推进档位。",
+      "next": "// 151：有明确 Retry-After 时按其排期；取其与 7 天默认的较大值，不为 7 天节奏缩短等待。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 83,
+      "text": "151：有明确 Retry-After 时按其排期；取其与 7 天默认的较大值，不为 7 天节奏缩短等待。",
+      "next": "export function planAfterVerdict(plan, verdict, nowMs, retryAfterMs = 0) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 102,
+      "text": "不对改时钟/时钟跳跃做额外校验、不引入网络校时（K02=B）。",
+      "next": "export function withinCooldown(plan, nowMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 107,
+      "text": "560：低频周期到点判定（B04 调度消费；本批只提供检查对象与结果语义）。",
+      "next": "export function isArchivedCheckDue(lastAtMs, nowMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 1,
+      "text": "探活调度执行、在途作废与审计（方案 §2.5 / §5.3）。本文件是 http-get.js 的白名单调用方之一，",
+      "next": "// 也是时段策略(probe-plan) / 分类(probe-verdict) / 处置(human-actions) / 归并(faults) 的编排层。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 3,
+      "text": "时间算法、成功/不确定/仍未恢复判定、人工处置优先级、主待办归并都不在本文件重写（第 3 项）。",
+      "next": "import { httpGet } from '../platform/http-get.js';"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 22,
+      "text": "result.observation（不确定结果的原观察）由 runProbe 组装、经 applyProbeResult 随计划持久保留（149）。",
+      "next": "function deliverResult("
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 37,
+      "text": "160 M02=A / 168 K01=A：旧响应不作当前状态或新异常证据，只留「结果已作废」审计。",
+      "next": "// 旧请求身份与时间由 applyProbeResult 的 audit 承载，经 appendVoidedAudit 落库（单一实现）。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 53,
+      "text": "149/151/173：不确定不建故障、不进人工处理；计划已排 7 天安全复检。",
+      "next": ""
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 57,
+      "text": "publish 由组合根注入并绑定 §5.2 的 panel-changed 事件名；域内不 import artist-panel，",
+      "next": "// 保持依赖单向（§3.1：account-health 只允许依赖 db / platform），事件名不在此重复。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 58,
+      "text": "保持依赖单向（§3.1：account-health 只允许依赖 db / platform），事件名不在此重复。",
+      "next": "publish({ kind: 'account-health', accountId, change: verdict, at: nowMs });"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 64,
+      "text": "测试时指向本地假平台服务的真实 socket）。人工正常后 24h 冷却期内不新发专门可用性核验（167/171）。",
+      "next": "async function runProbe({ accountId, platform, accountUid, kind = HOMEPAGE_FAULT_KIND }, ctx = {}) {"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 74,
+      "text": "151（SR-M3-B09）：请求发出时间只作旧请求审计（result.at）；Retry-After 秒数表示收到响应后",
+      "next": "// 应等待的时长，以响应接收时刻起算（RFC 9110）；时钟由注入的 clock 供耗时场景区分。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 79,
+      "text": "149（SR-M3-B11）：不确定结果的原观察（状态码/分类原因/请求时间，可区分 403 与 429 的最小集）",
+      "next": "// 随结果传递，由 applyProbeResult 随计划持久保留；不扩写 PENDING 的其他退避算法。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 80,
+      "text": "随结果传递，由 applyProbeResult 随计划持久保留；不扩写 PENDING 的其他退避算法。",
+      "next": "return deliverResult("
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 96,
+      "text": "本批只裁检查对象与结果语义（验收计划：调度落点在 B04）：archivedAccounts 由调用方从既有记录传入，",
+      "next": "// 本域不 import、不写 identity 域表；返回 { accountId, action:'unarchive' } 决策，实际状态写入归 B04/identity。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 97,
+      "text": "本域不 import、不写 identity 域表；返回 { accountId, action:'unarchive' } 决策，实际状态写入归 B04/identity。",
+      "next": "// 周期用内置低频常量 ARCHIVED_CHECK_INTERVAL_MS，不暴露为用户可配项（notes[3](4)）；"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 98,
+      "text": "周期用内置低频常量 ARCHIVED_CHECK_INTERVAL_MS，不暴露为用户可配项（notes[3](4)）；",
+      "next": "// 单个账号检查失败只留痕、不抛错、不影响主流程（验(3)）。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 99,
+      "text": "单个账号检查失败只留痕、不抛错、不影响主流程（验(3)）。",
+      "next": "async function checkArchivedAccounts(archivedAccounts, ctx = {}) {"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 1,
+      "text": "探活结果分类唯一实现点（方案 §3.2 纪律 2 / §11）：成功 / 不确定 / 仍未恢复只在此判。",
+      "next": "// 纯函数：输入 http-get 的观测 obs 与已保存账号身份 expected，输出分类；不触库、不发请求。"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 2,
+      "text": "纯函数：输入 http-get 的观测 obs 与已保存账号身份 expected，输出分类；不触库、不发请求。",
+      "next": "import { parseHomepageUrl, sameAccount } from '../platform/profile.js';"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 11,
+      "text": "149/156/173：超时、代理/连接失败、403/429、可疑重定向、身份不可确认一律「不确定」；",
+      "next": "// 暂态自动恢复阶段的异常（G181）也落在这里，不判成功、不判仍未恢复，故不进入人工故障处理。"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 12,
+      "text": "暂态自动恢复阶段的异常（G181）也落在这里，不判成功、不判仍未恢复，故不进入人工故障处理。",
+      "next": "if (obs.errorKind) return uncertain('transient_or_throttled');"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 15,
+      "text": "155 H01=B：跨域名/官方域名迁移未选 H01=C，不自动接受，保持不确定并走安全复检。",
+      "next": "if (obs.redirectedOffDomain) return uncertain('cross_domain_migration');"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 19,
+      "text": "作品 404 / 作者列表接口 404 不冒充主页 404（isHomepage 由请求目标给出）。",
+      "next": "if (obs.status === 404 || obs.status === 410) {"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 26,
+      "text": "148/155/162—165：成功不是单次 HTTP 200。最终响应须来自可信官方平台（与 baseUrl 同源）、",
+      "next": "// 最终网址反解出的账号标识与已保存值一致、页面为正常账号主页结构。"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 33,
+      "text": "（PENDING 细则，本批不填）headers.accountUid 为空，保持不确定，不以页面可访问/标签页 200 认定成功。",
+      "next": "if (obs.headers.accountUid !== expected.accountUid) return uncertain('uid_not_confirmable');"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 36,
+      "text": "157 H03=B：需登录时只复用应用已有、明确授权、当前合法的会话；无会话不因 200 恢复，",
+      "next": "// 不新增自动登录、不绕验证码/访问控制、不借用他人凭证。"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 37,
+      "text": "不新增自动登录、不绕验证码/访问控制、不借用他人凭证。",
+      "next": "if (obs.headers.requiresLogin && usableSession(expected.platform) === null) {"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 1,
+      "text": "账号健康域表唯一写者（方案 §3.2 纪律 1/2）：只读写 003 / 006 建立的 account_check、",
+      "next": "// account_fault、fault_event、account_action；身份域/图库域表一律不碰。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 2,
+      "text": "account_fault、fault_event、account_action；身份域/图库域表一律不碰。",
+      "next": "// 纯函数（probe-plan / probe-verdict / human-actions / faults）产出状态，本文件负责持久化。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 72,
+      "text": "只增不改证据（§4）：事件只追加，不回写历史。",
+      "next": "putFaultState(prev, next) {"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 98,
+      "text": "（G-CAND-170 末段不写永久白名单 / G-CAND-174 复发规则不把新故障永久吞掉）。",
+      "next": "// 复用本函数这一处落账实现，不新建清除/复发旁路；历史 404 与作废审计事件只追加、不删。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 99,
+      "text": "复用本函数这一处落账实现，不新建清除/复发旁路；历史 404 与作废审计事件只追加、不删。",
+      "next": "const prevResolved = new Set(prev.faults.filter((f) => f.state === 'resolved').map((f) => f.issue));"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 130,
+      "text": "复用全仓唯一的 withTransaction 实现（db.js）；嵌套的 putFaultState 走 SAVEPOINT，仍在同一事务内，",
+      "next": "// 任一写入失败则三处全回滚，不留下「状态已改但动作日志或故障清除缺失」的半持久化。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 131,
+      "text": "任一写入失败则三处全回滚，不留下「状态已改但动作日志或故障清除缺失」的半持久化。",
+      "next": "// 不新建第二套保存路径，也不改 003/006 与既有 putFaultState 落账实现。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 132,
+      "text": "不新建第二套保存路径，也不改 003/006 与既有 putFaultState 落账实现。",
+      "next": "commitHumanAction({ record, action, at, prevFaults, nextFaults }) {"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 157,
+      "text": "152/166 的「逐次有效 404 不重复建主待办」，供集成断言读取。",
+      "next": "countOpenFaults(accountId, kind) {"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 1,
+      "text": "/api/accounts/:id/action、/api/accounts/:id/faults 路由与账号健康域装配（方案 §2.5 / §5.1）。",
+      "next": "// 组合点放在本文件，main.js 只注入 db / clock / publish(绑定 SSE 事件名) / baseUrl。"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 2,
+      "text": "组合点放在本文件，main.js 只注入 db / clock / publish(绑定 SSE 事件名) / baseUrl。",
+      "next": "// 裁定三：本域写端点只改本地库；界面操作不触发网络请求（平台侧数据只来自既有记录与测试用本地假平台）。"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 3,
+      "text": "裁定三：本域写端点只改本地库；界面操作不触发网络请求（平台侧数据只来自既有记录与测试用本地假平台）。",
+      "next": "import { badRequest } from '../errors.js';"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 37,
+      "text": "163 G-CAND-170 / 172：本次人工处置只对应本域的主页故障这一个共享待办对象。",
+      "next": "const targetIssue = homepageIssue(accountId);"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 41,
+      "text": "170 K03=C：「新待办」只指本次处置对应的主页故障待办；同账号此前已存在且仍保留的",
+      "next": "// 独立问题（如身份待确认）不构成新待办，不得借其重复提交「正常」或刷新 24 小时冷却。"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 42,
+      "text": "独立问题（如身份待确认）不构成新待办，不得借其重复提交「正常」或刷新 24 小时冷却。",
+      "next": "hasOpenFault: openIssues.includes(targetIssue),"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 45,
+      "text": "163 G-CAND-170 / 172：人工合法标记正常成功保存后，仅解决本次处置对应的那一个共享",
+      "next": "// 故障对象（本域负责的主页故障），复用 faults.js 的 resolveIssue 单一权威实现；"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 47,
+      "text": "同账号不同故障与尚未解决的 F13 事项继续保留，不写永久白名单，日后新可信 404 仍进处理区。",
+      "next": "const nextFaults ="
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 62,
+      "text": "透传为 detail，前端据既有呈现路径显示，不 here 加工或吞掉（SR-M3-B15）。",
+      "next": "return {"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 73,
+      "text": "144/166/172：只读。故障归属具体账号，主待办与共享标识两处入口读同一份状态。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 1,
+      "text": "画师侧栏读模型：跨域只读组装，不写表（方案 §3.3）。",
+      "next": "// 身份域可读部分：画师行、名称、账号、勾选与待确认状态（M1/M2 既有消费面，形状不变）。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 2,
+      "text": "身份域可读部分：画师行、名称、账号、勾选与待确认状态（M1/M2 既有消费面，形状不变）。",
+      "next": "// 账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 3,
+      "text": "账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入",
+      "next": "// health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 4,
+      "text": "health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health",
+      "next": "// （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 6,
+      "text": "144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；",
+      "next": "// 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 7,
+      "text": "平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。",
+      "next": "import { hoverNames, searchArtists } from '../identity/names.js';"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 12,
+      "text": "（fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。",
+      "next": "const faultState = health === null ? null : health.getFaultState();"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 25,
+      "text": "172（B14 批内移交 M4）：open 故障携带共享标识 issue，右键入口经同一 sharedIssueId",
+      "next": "// 指向同一处理对象；M3 不自建第二套处理区，F13 宿主随 M4 建面即接。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 26,
+      "text": "指向同一处理对象；M3 不自建第二套处理区，F13 宿主随 M4 建面即接。",
+      "next": "list.push({ issue: f.issue, kind: f.kind, detail: detailByIssue.get(f.issue) ?? '' });"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 60,
+      "text": "558：账号待确认状态随画师行显示，不落独立页面。",
+      "next": "pendingArchive: accounts.some((account) => account.status === 'pending_archive'),"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 65,
+      "text": "R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；",
+      "next": "// 侧栏只消费命中 id 集合，不再自行按名称字段过滤。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 66,
+      "text": "侧栏只消费命中 id 集合，不再自行按名称字段过滤。",
+      "next": "let artists = rows;"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 1,
+      "text": "画师侧栏只读端点（§5.1 GET /artist-panel?mode=&q=）：跨域只读组装的 HTTP 面。",
+      "next": "// 路由只做解包与调用，不写判定（§3.2）；身份域 repo 与账号健康域仓储经组合根注入，"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 2,
+      "text": "路由只做解包与调用，不写判定（§3.2）；身份域 repo 与账号健康域仓储经组合根注入，",
+      "next": "// 本文件不 import identity / account-health（依赖单向）。裁定三：只读本地记录，不出网。"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 3,
+      "text": "本文件不 import identity / account-health（依赖单向）。裁定三：只读本地记录，不出网。",
+      "next": "import { listArtistPanel } from './query.js';"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 6,
+      "text": "repo = 身份域仓储；health = 账号健康域仓储（只读函数，经组合根注入，本文件不 import 它）；",
+      "next": "// stream = 既有 SSE 广播原语（artist-panel/stream.js，经组合根注入，本文件不 import 它）。"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 7,
+      "text": "stream = 既有 SSE 广播原语（artist-panel/stream.js，经组合根注入，本文件不 import 它）。",
+      "next": "// 144（B12 已登记移交）：读取面不再接收/拼装主页 URL；平台 origin 的消费接线归 B02 接缝。"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 8,
+      "text": "144（B12 已登记移交）：读取面不再接收/拼装主页 URL；平台 origin 的消费接线归 B02 接缝。",
+      "next": "export function createPanelRoutes({ repo, health, stream }) {"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 20,
+      "text": "§5.1 GET /artist-panel/stream：SSE 只读端点（§5.2：载荷是「变了什么」，不推全量；",
+      "next": "// 前端收到后重取 GET /artist-panel）。raw = 响应由 stream.subscribe 自管（写 SSE 头并保持"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 21,
+      "text": "前端收到后重取 GET /artist-panel）。raw = 响应由 stream.subscribe 自管（写 SSE 头并保持",
+      "next": "// 长连），不经 sendJson；首个消费面为本批前端来源按钮的变更消费（SR-M3-B13）。"
+    },
+    {
+      "file": "src/server/artist-panel/routes.js",
+      "line": 22,
+      "text": "长连），不经 sendJson；首个消费面为本批前端来源按钮的变更消费（SR-M3-B13）。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 1,
+      "text": "SSE：变更事件广播（方案 §2.5 / §5.2）。单条流，载荷是「变了什么」，不推全量；",
+      "next": "// 前端收到后重取 GET /artist-panel。本文件只提供进程内广播器：subscribe(res) 写 SSE 帧到真实"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 2,
+      "text": "前端收到后重取 GET /artist-panel。本文件只提供进程内广播器：subscribe(res) 写 SSE 帧到真实",
+      "next": "// ServerResponse，publish(type, detail) 推送事件；不与 http.js 的 JSON 路由耦合。"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 3,
+      "text": "ServerResponse，publish(type, detail) 推送事件；不与 http.js 的 JSON 路由耦合。",
+      "next": "//"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 5,
+      "text": "§5.2 定三类事件名：panel-changed / review-changed / library-changed。M3 只接出",
+      "next": "// panel-changed（account-health 是本批唯一发布方）；另两类待各自首个调用方（M4 审核、M2 库域）"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 6,
+      "text": "panel-changed（account-health 是本批唯一发布方）；另两类待各自首个调用方（M4 审核、M2 库域）",
+      "next": "// 建好再接，不在本批预置无调用方的发布函数（第 4 项）。"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 7,
+      "text": "建好再接，不在本批预置无调用方的发布函数（第 4 项）。",
+      "next": "export const PANEL_CHANGED = 'panel-changed';"
+    },
+    {
+      "file": "src/server/artist-panel/stream.js",
+      "line": 23,
+      "text": "detail = 变了什么（如 { kind:'account-health', accountId, change, at }），不推全量。",
+      "next": "publish(type, detail) {"
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 21,
+      "text": "§6.1：全仓唯一的事务实现。深度 0 用 BEGIN IMMEDIATE/COMMIT/ROLLBACK，",
+      "next": "// 嵌套用 SAVEPOINT/RELEASE/ROLLBACK TO；迁移与复合写入共用这一套边界。"
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 50,
+      "text": "S10：库比代码新时 fail-fast，避免静默跳过缺列。",
+      "next": "if (current > maxVersion) {"
+    },
+    {
+      "file": "src/server/errors.js",
+      "line": 1,
+      "text": "中性错误构造：与 http.js 的 err.status ?? 500 对齐，供身份域共用，避免各文件各写一份。",
+      "next": "export function badRequest(message) {"
+    },
+    {
+      "file": "src/server/http.js",
+      "line": 112,
+      "text": "raw 路由（如 §5.1 SSE /artist-panel/stream）：响应由 handler 自管",
+      "next": "// （stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。"
+    },
+    {
+      "file": "src/server/http.js",
+      "line": 113,
+      "text": "（stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。",
+      "next": "if (!route.raw) sendJson(res, 200, value);"
+    },
+    {
+      "file": "src/server/identity/account-guard.js",
+      "line": 1,
+      "text": "身份域存在性守卫：唯一实现，供 binding.js 与 names.js 复用，消除二者循环依赖。",
+      "next": "import { notFound } from '../errors.js';"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 1,
+      "text": "绑定仲裁与账号写入：人工绑定优先、自动关联只对未绑定账号、弱证据入候选队列、",
+      "next": "// 解绑/归档/恢复的状态机（537—549、551、557—559、561）。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 3,
+      "text": "所有写表调用都经 identity/repository.js；本文件是唯一的绑定写入实现点。",
+      "next": "import { badRequest } from '../errors.js';"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 9,
+      "text": "[选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：",
+      "next": "// 只有平台主页互链类证据视为强证据，其余（名称相似、同名等）一律弱证据。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 10,
+      "text": "只有平台主页互链类证据视为强证据，其余（名称相似、同名等）一律弱证据。",
+      "next": "// R10：策略模块私有且冻结数组，不导出、不可被进程内其它代码改写。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 11,
+      "text": "R10：策略模块私有且冻结数组，不导出、不可被进程内其它代码改写。",
+      "next": "const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link']);"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 18,
+      "text": "543 / 568：勾选集合独立于抓取集合；勾选只写选择，不触发抓取（裁定三）。",
+      "next": "export function setArtistSelection(repo, artistId, selected) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 26,
+      "text": "R07：绑定后置处理唯一函数。confirm 为真时置 confirmed；仅当 status === 'confirmed' 时入集合。",
+      "next": "function afterBind(repo, artistId, { confirm = false } = {}) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 32,
+      "text": "R08：账号离开画师后的重算唯一函数。按原状态分支，不按剩余数决定身份；不删画师行。",
+      "next": "function rebalanceArtist(repo, artistId, { restored = false } = {}) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 64,
+      "text": "R13a：字段有效性唯一实现。只归一化用户可填的四个业务字段，不做隐式类型转换；",
+      "next": "// evidence/origin 是服务端参数，不参与归一化、不取自请求体。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 65,
+      "text": "evidence/origin 是服务端参数，不参与归一化、不取自请求体。",
+      "next": "function normalizeBindingInput({ artistId, platform, accountUid, displayName }) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 82,
+      "text": "唯一绑定写入路径：人工入口①候选确认、入口②来源管理弹窗与强证据自动关联都走这里。",
+      "next": "// 537 人工优先；538 自动不得改写人工绑定；539 仅未绑定账号进入自动路径；543 绑定成功即入抓取集合。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 83,
+      "text": "537 人工优先；538 自动不得改写人工绑定；539 仅未绑定账号进入自动路径；543 绑定成功即入抓取集合。",
+      "next": "export function writeBinding(repo, input) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 95,
+      "text": "538 (3)：自动识别命中已绑定账号时跳过并留痕，不覆盖人工行。",
+      "next": "repo.addEvent('auto_skipped_manual', `account:${manual.id}`, `artist:${artistId}`);"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 121,
+      "text": "539 (1)：已进入自动绑定的账号不再进入自动写入路径。",
+      "next": "repo.addEvent('auto_skipped_bound', `account:${auto.id}`, `artist:${artistId}`);"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 142,
+      "text": "裁定五：写入完成即按本次键判定（addAccount 后、afterBind 之前），随响应返回。",
+      "next": "const keyConflicts = detectConflicts(repo, { platform, accountUid });"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 155,
+      "text": "539/540/548：强证据自动落库，弱证据只入候选队列（不写绑定表），同一账号对不重复处理。",
+      "next": "export function autoAssociate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 168,
+      "text": "548 / 入口①：人工确认弱证据候选后写绑定并留操作痕迹。",
+      "next": "export function confirmCandidate(repo, candidateId) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 187,
+      "text": "549：否认只清候选、不自动建新画师；独立建档由用户显式选择才发生。",
+      "next": "export function denyCandidate(repo, candidateId, { createIndependentArtist = false } = {}) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 208,
+      "text": "542：解绑后按同一重算函数处理原画师；不触碰任何本地文件。",
+      "next": "export function unbindAccount(repo, accountId) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 225,
+      "text": "557 (1)：永久注销只产生待确认提示，不自动归档；pending_archive 仍有效，不判定冲突。",
+      "next": "export function requestArchive(repo, accountId) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 250,
+      "text": "559/561/裁定七：恢复即取消归档、账号级全量标记重置，并按有效账号数重算画师状态。",
+      "next": "export function restoreAccount(repo, accountId) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 262,
+      "text": "R12：PATCH 变更分派的唯一实现（方案 L312）。状态与显示名同时出现即歧义；",
+      "next": "// 状态值到动作只在此映射表登记，路由只保留 requireId 后的一行调用。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 263,
+      "text": "状态值到动作只在此映射表登记，路由只保留 requireId 后的一行调用。",
+      "next": "const ACCOUNT_CHANGES = new Map(["
+    },
+    {
+      "file": "src/server/identity/conflicts.js",
+      "line": 1,
+      "text": "身份冲突检测：只读输出，不进入绑定写入路径（58）。",
+      "next": "// 判定键、有效集、阈值与分组边界只在 repository.listConflictRows 一处；"
+    },
+    {
+      "file": "src/server/identity/conflicts.js",
+      "line": 2,
+      "text": "判定键、有效集、阈值与分组边界只在 repository.listConflictRows 一处；",
+      "next": "// 本文件只把仓储已分好组的 members 组装成输出形状，不重算分组键、不自行分桶。"
+    },
+    {
+      "file": "src/server/identity/conflicts.js",
+      "line": 3,
+      "text": "本文件只把仓储已分好组的 members 组装成输出形状，不重算分组键、不自行分桶。",
+      "next": ""
+    },
+    {
+      "file": "src/server/identity/conflicts.js",
+      "line": 18,
+      "text": "58：客观归属证据取账号行落库的证据；无证据的账号为空数组，不编造。",
+      "next": "evidenceItems: m.bindingEvidence,"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 2,
+      "text": "只经 identity/repository.js 写表；本文件不做绑定判定。",
+      "next": "import { requireAccount, requireName } from './account-guard.js';"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 5,
+      "text": "562：YWiki 最新画师名第一优先；541：缺失时回退 Y>D>P。",
+      "next": "export function resolveStandardName({ ywiki = null, y = null, d = null, p = null } = {}) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 14,
+      "text": "R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。",
+      "next": "function recomputeStandardName(repo, artistId) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 33,
+      "text": "563：改名后旧名转曾用名，仍可检索；不新建画师记录。",
+      "next": "export function renameArtist(repo, artistId, newName, { source = 'manual' } = {}) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 41,
+      "text": "556：平台账号改名只改显示名与本平台来源名，绑定关系不变；标准名由单一权威重算。",
+      "next": "export function renamePlatformAccount(repo, accountId, newName) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 57,
+      "text": "550：当前名、曾用名与模糊匹配三路检索；只读，不写绑定、不建档。",
+      "next": "export function searchArtists(repo, term) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 67,
+      "text": "72：单条历史别名标为已证伪；原始来源、别名记录与操作留痕均不删除。",
+      "next": "export function falsifyAlias(repo, nameId) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 77,
+      "text": "72：撤销证伪；不删除原始历史、不合并/拆分画师。",
+      "next": "export function restoreAlias(repo, nameId) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 87,
+      "text": "564：悬停显示全部曾用名与其他平台名；曾用名取自别名表，平台名取自绑定表；空值不入结果。",
+      "next": "export function hoverNames(repo, artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 1,
+      "text": "身份域写表唯一入口：本文件是 artist / artist_name / account / binding_candidate /",
+      "next": "// artist_selection / artist_fetch_scope / identity_event 的唯一写者（AGENTS.md §4、方案 §3.2）。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 2,
+      "text": "artist_selection / artist_fetch_scope / identity_event 的唯一写者（AGENTS.md §4、方案 §3.2）。",
+      "next": "// 读函数也在此集中，供 conflicts.js、artist-panel/query.js 只读调用。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 3,
+      "text": "读函数也在此集中，供 conflicts.js、artist-panel/query.js 只读调用。",
+      "next": "import { withTransaction } from '../db.js';"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 6,
+      "text": "§7：账号行的唯一列清单与唯一映射；四条读路径只差 WHERE/ORDER BY。",
+      "next": "const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, status, binding_origin,"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 9,
+      "text": "R08/R11a：有效账号集的唯一判定常量，countEffectiveAccounts 与 listConflictRows 共用。",
+      "next": "const EFFECTIVE_ACCOUNT = \"status <> 'archived'\";"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 22,
+      "text": "R06：复合写入的原子边界，复用 db.js 的唯一 withTransaction 实现。",
+      "next": "transaction(fn) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 44,
+      "text": "R08：有效账号数（裁定六/七的重算依据）；判定条件只引用 EFFECTIVE_ACCOUNT。",
+      "next": "countEffectiveAccounts(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 78,
+      "text": "R2C-02：命中既有行即原样返回 id，绝不 UPDATE（不改 kind / source / is_falsified）；",
+      "next": "// 未命中才以 alias 新行落库，source 仅此一次写入（[选择] U1 不可变出处）。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 79,
+      "text": "未命中才以 alias 新行落库，source 仅此一次写入（[选择] U1 不可变出处）。",
+      "next": "ensureName(artistId, name, source) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 85,
+      "text": "[选择] U2：apply 路径 REPLACE 四键，快照缺席的键即清空为「该来源当前名为空」。",
+      "next": "setSourceNames(artistId, snapshot) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 93,
+      "text": "rename / writeBinding 共用：单键 MERGE，只覆盖该来源，其余键保持不变。",
+      "next": "setSourceName(artistId, source, name) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 99,
+      "text": "[选择] U2：唯一权威读取；排除证伪行、不排除 former；缺失/证伪为 null。",
+      "next": "currentSourceNames(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 122,
+      "text": "R17 / §8：名称检索唯一 SQL，只查 artist_name（全 kind、排除已证伪），不含账号字段。",
+      "next": "searchArtists(term) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 136,
+      "text": "58/539：证据数组的编解码只在仓储发生，四条读路径返回同一形状（§7）。",
+      "next": "addAccount({ artistId, platform, accountUid, displayName = '', origin = 'manual', evidence = [] }) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 166,
+      "text": "R11a / B1：冲突判定的唯一实现。有效集与阈值只在此一处；按 (platform, account_uid)",
+      "next": "// 返回已分好组的 members 形状，conflicts.js 只组装、不重算键或分组边界。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 167,
+      "text": "返回已分好组的 members 形状，conflicts.js 只组装、不重算键或分组边界。",
+      "next": "listConflictRows({ platform, accountUid } = {}) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 208,
+      "text": "---- artist_fetch_scope（543 绑定即入抓取集合 / 545 新画师首次全量 / 547 待识别不入集合）----",
+      "next": "addFetchScope(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 223,
+      "text": "---- artist_selection（543 勾选集合与抓取集合独立 / 12 单选与多选）----",
+      "next": "setSelection(artistId, selected) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 235,
+      "text": "§3.3 跨域调用点：library/scanner.js 建档时调用；身份表仍由本文件写。",
+      "next": "// 571：新文件夹收录 → 待识别（不抓取）、初始勾选；546：重新添加生成新画师记录。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 236,
+      "text": "571：新文件夹收录 → 待识别（不抓取）、初始勾选；546：重新添加生成新画师记录。",
+      "next": "ensureArtistFromFolder(folderName) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 246,
+      "text": "§3.3 跨域调用点：library/removal.js 移除画师时的分域清理；范围只限该画师。",
+      "next": "// 570：清除管理项与关联状态，不凭旧记录复活；546：旧 id 的别名与账号不被复活。"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 247,
+      "text": "570：清除管理项与关联状态，不凭旧记录复活；546：旧 id 的别名与账号不被复活。",
+      "next": "clearForArtist(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 257,
+      "text": "---- binding_candidate（548 弱证据队列 / 549 否认分支 / 540 不重复处理）----",
+      "next": "addCandidate({ artistId, platform, accountUid, displayName = '', evidence = [] }) {"
+    },
+    {
+      "file": "src/server/identity/routes.js",
+      "line": 1,
+      "text": "身份域路由：只做解包、校验与调用，不写判定（方案 §3.2）。",
+      "next": "// 绑定写入只有两条人工入口的端点：POST /api/binding-candidates/:id/confirm（入口①）"
+    },
+    {
+      "file": "src/server/identity/routes.js",
+      "line": 2,
+      "text": "绑定写入只有两条人工入口的端点：POST /api/binding-candidates/:id/confirm（入口①）",
+      "next": "// 与 POST /api/accounts（入口②）；没有第三条人工绑定路径。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 1,
+      "text": "本地命名纯函数（方案 §2.5 / §11「改本地目录名/图片名规则只动 naming.js」）。",
+      "next": "// 落地依据（seq 566/592/565/593）："
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 2,
+      "text": "落地依据（seq 566/592/565/593）：",
+      "next": "//   - 592：界面显示来源原名，本地目录名做非法字符替换，替换表可核、映射可追溯。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 5,
+      "text": "- 565/593：冲突命名保留原始编号、页码与格式；不覆盖、不丢图。",
+      "next": "// 真实数据约定（用户 2026-11-04 授权的 D:\\1an 只读样本）："
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 6,
+      "text": "真实数据约定（用户 2026-11-04 授权的 D:\\1an 只读样本）：",
+      "next": "//   目录名＝画师名；图片名＝「<作品编号>[ p<页码>] <画师名>.<格式>」；"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 8,
+      "text": "旋转记录＝同名「.rot」边车文件；「_name_history.md」等非图片文件不参与。",
+      "next": "// [选择] notes[3](6)：非法字符取最小可用替换集，不自行扩充完整替换表。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 9,
+      "text": "[选择] notes[3](6)：非法字符取最小可用替换集，不自行扩充完整替换表。",
+      "next": ""
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 11,
+      "text": "Windows 目录/文件名非法字符的最小替换集；键唯一出处，映射可核。",
+      "next": "export const ILLEGAL_CHAR_MAP = Object.freeze({"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 20,
+      "text": "图片文件识别的唯一出处：用于把「看起来是图片但无法可靠归属」的文件（573）",
+      "next": "// 与元数据文件（如 _name_history.md）区分开。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 27,
+      "text": "调用方展示时取 sourceName，文件系统取 localName，二者不混用。",
+      "next": "export function toFolderName(sourceName) {"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 53,
+      "text": "解析图片名；无法可靠解析返回 null（573 归属不确定分支）。",
+      "next": "// 旋转记录边车不是图片，返回 null，由调用方按「随图片改名」单独处理。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 54,
+      "text": "旋转记录边车不是图片，返回 null，由调用方按「随图片改名」单独处理。",
+      "next": "export function parseImageName(fileName) {"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 69,
+      "text": "同名冲突时以「原名 + -N」构造唯一名（N 递增），不覆盖既有文件。",
+      "next": "// 编号、页码、格式都在原名里，因而一并保留。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 81,
+      "text": "566：文件名中的画师名替换/追加。返回新文件名；返回 null 表示「其他文件不动」。",
+      "next": "// standardName 为来源标准名；本地文件名取其合法本地名（与 592 同一映射）。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 100,
+      "text": "记录内相对路径的唯一拼接处：空段表示「画师目录顶层」，不产生双斜杠。",
+      "next": "// 只拼接、不做规范化——盘上名字原样写入记录，两者始终对应。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 101,
+      "text": "只拼接、不做规范化——盘上名字原样写入记录，两者始终对应。",
+      "next": "export function rel(...parts) {"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 1,
+      "text": "图库根、备份目录派生、路径切换闸门（方案 §2.5；seq 578/579/580）。",
+      "next": "// 库域内唯一持有 library_config 写语义的地方；repository.js 只做 SQL。"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 2,
+      "text": "库域内唯一持有 library_config 写语义的地方；repository.js 只做 SQL。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 7,
+      "text": "579：默认管理备份目录的唯一派生规则（随图库位置更新）。",
+      "next": "function deriveBackupDir(root) {"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 25,
+      "text": "580/590/591：下载与文件保存闸门态。M2 只维护状态与自动恢复；",
+      "next": "// 受影响的正式图片下载执行面在 B06，改名期间的保存闸门由 renamer 复用同一 gate。"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 51,
+      "text": "577：库路径不可访问时 scanner 读此字段冻结同步，不触发批量删除。",
+      "next": "pathAvailable: isDirectory(fsOps, c.libraryRoot),"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 56,
+      "text": "578 [选择](12)：先暂存新目录关联，此时受影响的下载暂停。",
+      "next": "function stageRoot(newRoot) {"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 64,
+      "text": "578 [选择](12)：失败撤销未提交变更、把本迁移标记为未完成，维持提交前有效路径。",
+      "next": "function failRoot() {"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 71,
+      "text": "578 [选择](12)：验证配置与画师数据完整后一次提交切换；失败走 failRoot。",
+      "next": "function commitRoot() {"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 1,
+      "text": "本地正式原图存在性核查（方案 §2.5；seq 569/585/586）。",
+      "next": "// 585：时机只限于后端启动 / 手动刷新；不注册文件系统监听、浏览卡片路径不发起检查。"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 2,
+      "text": "585：时机只限于后端启动 / 手动刷新；不注册文件系统监听、浏览卡片路径不发起检查。",
+      "next": "// 586：核验放后台异步执行（setImmediate 让出事件循环），不阻塞前台；"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 3,
+      "text": "586：核验放后台异步执行（setImmediate 让出事件循环），不阻塞前台；",
+      "next": "//       只回写缺失状态，不改作品记录与下载历史。"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 4,
+      "text": "只回写缺失状态，不改作品记录与下载历史。",
+      "next": "// 本函数是 present 标志的唯一写入口；由组合根在启动、由 rescan 在手动刷新时调用。"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 5,
+      "text": "本函数是 present 标志的唯一写入口；由组合根在启动、由 rescan 在手动刷新时调用。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 26,
+      "text": "569：缺失只标状态，作品记录（local_file 行）与 owned/下载标记保留，不自动重下。",
+      "next": "repo.setFilePresent(f.id, present);"
+    },
+    {
+      "file": "src/server/library/presence.js",
+      "line": 34,
+      "text": "586(1)：后台执行，调用方可不 await；返回 Promise 以便手动刷新时等待结果。",
+      "next": "function verifyPresence() {"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 1,
+      "text": "画师移除编排（方案 §2.5 / §3.2 纪律 2「移除只经 library/removal.js」；seq 570/576/581/582/583/584）。",
+      "next": "// 用户已在盘上移除整个人物文件夹；本域只清在册记录，绝不删除任何本地正式原图文件"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 2,
+      "text": "用户已在盘上移除整个人物文件夹；本域只清在册记录，绝不删除任何本地正式原图文件",
+      "next": "//（576(2)/582(3)/587）。封面缓存、下载记录、相似关系、任务终止的执行证据分别在 B06/B05/B04，"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 3,
+      "text": "（576(2)/582(3)/587）。封面缓存、下载记录、相似关系、任务终止的执行证据分别在 B06/B05/B04，",
+      "next": "// 本批只裁「范围限于该画师」与「可重入」。"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 4,
+      "text": "本批只裁「范围限于该画师」与「可重入」。",
+      "next": "import { badRequest } from '../errors.js';"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 8,
+      "text": "§3.3 显式数组：域间只调用对方导出的 clearForArtist；B04/B05/B06 建好后各自加一行，不引入事件总线。",
+      "next": "const cleanups = ["
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 19,
+      "text": "583(3)：未确认前不提前移除。",
+      "next": "if (confirmed !== true) return { removed: false, reason: 'not_confirmed' };"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 21,
+      "text": "582(4)：清理可重入，重复移除不报错。",
+      "next": "if (!repo.getFolder(artistId)) return { removed: false, reason: 'already_removed' };"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 26,
+      "text": "570/581：确认移除后的显式收尾——按画师清除其关联改名任务（含失败终态），不留悬挂；",
+      "next": "// 只作用于该画师，其他画师的任务继续。改名任务生命周期的权威实现在 renamer 闭包，本域只调用其公开面。"
+    },
+    {
+      "file": "src/server/library/removal.js",
+      "line": 27,
+      "text": "只作用于该画师，其他画师的任务继续。改名任务生命周期的权威实现在 renamer 闭包，本域只调用其公开面。",
+      "next": "renamer.clearForArtist(artistId);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 1,
+      "text": "改名、合并、失败分支（方案 §2.5；seq 565/567/589/590/591/593）。",
+      "next": "// notes[4]：本地改名（目录名＋图片名＋路径同步）在 565/566/567/589/590/591/592/593 共用一个实现点。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 3,
+      "text": "标准名由调用方传入（身份域标准名的唯一权威实现是 identity/names.js，本域不改写身份表）。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 13,
+      "text": "[选择] notes[3](5)：改名失败重试取内置有界重试，不暴露为用户可配。",
+      "next": "const MAX_RENAME_RETRIES = 3;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 16,
+      "text": "一层子目录的分组枚举：'' 表示画师目录顶层。D019:36 子目录只作容器，不单独成组记录。",
+      "next": "function groupsOf(fsOps, dir) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 35,
+      "text": "回退失败的单一权威信号：undoMoves 内任一步失败统一包成此类型，携带首个错误；",
+      "next": "// 改名 / 合并的失败收敛处只认这一个类型，识别到即原样上抛，不做清理、不返回伪报结果。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 36,
+      "text": "改名 / 合并的失败收敛处只认这一个类型，识别到即原样上抛，不做清理、不返回伪报结果。",
+      "next": "class UndoFailure extends Error {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 45,
+      "text": "改名 / 合并流程唯一的回退实现：把 moves 的前 count 项按逆序搬回原位，并重建 dirs 中的来源目录。",
+      "next": "// 两类触发点共用同一份 moves 与同一套语义："
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 51,
+      "text": "任一步失败即统一抛 UndoFailure（携带首个错误），不吞掉后谎报「已回退」。",
+      "next": "function undoMoves(fsOps, moves, count, dirs = []) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 63,
+      "text": "逐文件移动 + 失败即回退已移动项（565(4) [选择](10)）。",
+      "next": "// 任一时刻每张图片都在盘上且内容逐字节一致。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 78,
+      "text": "目录内改名计划：图片按 566 替换/追加画师名，其他文件保持原名（566(4)）；",
+      "next": "// .rot 旋转记录随主文件同步改名（566(3)）；同名冲突按 565/593 [选择](10) 去重。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 79,
+      "text": ".rot 旋转记录随主文件同步改名（566(3)）；同名冲突按 565/593 [选择](10) 去重。",
+      "next": "// 只处理文件：一层子目录由调用方按组逐文件规划（D019:42）。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 80,
+      "text": "只处理文件：一层子目录由调用方按组逐文件规划（D019:42）。",
+      "next": "function filePlan(fsOps, dir, { standardName, oldNames, taken }) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 91,
+      "text": "565/593 [选择](10)：同名冲突以原始编号＋页码＋格式构造唯一名（新名去重），",
+      "next": "// 保留画师名替换结果，不覆盖既有文件。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 92,
+      "text": "保留画师名替换结果，不覆盖既有文件。",
+      "next": "if (taken.has(to)) to = dedupeName(to, taken);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 105,
+      "text": "doRename 专用：源目录各组各自规划；新目标目录为空，占用名从空集起，按组独立。",
+      "next": "function planSource(fsOps, srcDir, { standardName, oldNames }) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 126,
+      "text": "收敛为可观察的失败终态——错误写入 pending 可见、不再排队重试、任务仍留在 pending 不丢；",
+      "next": "// 不伪报成功、不重新吞成 continueOnOldDir:true 普通重试结果；默认调度（setTimeout）下进程存活。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 127,
+      "text": "不伪报成功、不重新吞成 continueOnOldDir:true 普通重试结果；默认调度（setTimeout）下进程存活。",
+      "next": "// 前台调用（renameArtistFolder / retryPendingRename 直接调用）语义不变，异常仍上抛给调用方。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 128,
+      "text": "前台调用（renameArtistFolder / retryPendingRename 直接调用）语义不变，异常仍上抛给调用方。",
+      "next": "function runBackgroundRetry() {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 137,
+      "text": "567 [选择](11) / 589 / 593：先建新名再切换，失败保留原名。",
+      "next": "function doRename({ artistId, folderRelPath, newFolderName, standardName, oldNames }) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 147,
+      "text": "目标目录是否由本次调用自建：只有自建且为空，收复时才允许删除；非自建 / 非空一律保留。",
+      "next": "let createdNewDir = false;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 151,
+      "text": "都进同一 catch，走既有失败语义，不为枚举失败另建第二套回退。",
+      "next": "fsOps.mkdirSync(newDir);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 155,
+      "text": "改名失败回退时按此重建旧目录（含一层空子目录），与合并回退的 sourceDirs 同一口径。",
+      "next": "oldDirs = groups.map((g) => groupDir(oldDir, g));"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 157,
+      "text": "每组在目标侧先建同名目录：空子目录随改名一并保留（D019:42 同一结构口径）。",
+      "next": "for (const group of groups) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 187,
+      "text": "与合并路径同契约：回退失败（UndoFailure）原样上抛，不清理、不收敛为普通重试结果。",
+      "next": "if (err instanceof UndoFailure) throw err;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 191,
+      "text": "continueOnOldDir:true 的承诺才成立；回退自身失败抛 UndoFailure 原样上抛（不清理、不返回）。",
+      "next": "if (moveCompleted) undoMoves(fsOps, moves, moves.length, oldDirs);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 224,
+      "text": "与合并路径同契约：回退失败信号原样上抛，不收成 continueOnOldDir:true 的普通重试结果。",
+      "next": "if (err instanceof UndoFailure) throw err;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 226,
+      "text": "591：改名失败 → 继续用旧目录，登记待重试；不中断后续操作。",
+      "next": "pendingRename = { artistId, standardName, oldNames, attempts: 0 };"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 240,
+      "text": "见到失败终态即不执行、不排队、不清空，返回值如实反映「任务处于失败终态」，",
+      "next": "// 不返回 continueOnOldDir:true 的普通重试结果；失败任务与 error 原因保留，不因后续回调清空。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 241,
+      "text": "不返回 continueOnOldDir:true 的普通重试结果；失败任务与 error 原因保留，不因后续回调清空。",
+      "next": "if (job.failed) return { retried: false, reason: 'pending_failed' };"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 258,
+      "text": "与合并路径同契约：回退失败信号原样上抛，不收成 continueOnOldDir:true 的普通重试结果。",
+      "next": "if (err instanceof UndoFailure) throw err;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 273,
+      "text": "与唯一名去重（565/GM-006、D019:33），不保留内部旧画师名。",
+      "next": "// D019:43：同名文件保留两份；规划期占用对后续来源可见，不得覆盖。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 274,
+      "text": "D019:43：同名文件保留两份；规划期占用对后续来源可见，不得覆盖。",
+      "next": "function mergeArtistFolders({ artistId, sourceFolders, standardName, oldNames = [] }) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 292,
+      "text": "目标本身即在来源中时不被移动，其文件（含子目录内）不改名、不与自己冲突。",
+      "next": "const merged = sourceFolders.filter((folder) => folder !== targetName);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 296,
+      "text": "所有来源共用它，后续来源能看到先前来源尚未落盘的规划名，覆盖不可能发生。",
+      "next": "const takenByGroup = new Map();"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 305,
+      "text": "来源存在、目标侧尚不存在的子目录：规划完统一建，空目录也随结构保留（D019:42）。",
+      "next": "const groupsToCreate = new Set();"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 347,
+      "text": "moveAll 内部回退失败：undoMoves 抛 UndoFailure，此处识别后原样上抛，不做",
+      "next": "// createdGroups / createdTarget 清理、不返回 moved:0；与外层回退失败路径同语义、同一信号。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 348,
+      "text": "createdGroups / createdTarget 清理、不返回 moved:0；与外层回退失败路径同语义、同一信号。",
+      "next": "if (err instanceof UndoFailure) throw err;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 351,
+      "text": "重建被删的源目录（含空子目录），文件系统回到合并前状态。回退自身失败抛 UndoFailure 原样上抛，",
+      "next": "// 不会走到下方 return 报 moved:0。moveAll 内部失败已由其自身回退，moveCompleted 为 false。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 352,
+      "text": "不会走到下方 return 报 moved:0。moveAll 内部失败已由其自身回退，moveCompleted 为 false。",
+      "next": "if (moveCompleted) undoMoves(fsOps, allMoves, allMoves.length, sourceDirs);"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 354,
+      "text": "createdGroups / createdTarget 两处清理不再各自用空 catch 吞错：清理异常捕获后进同一权威错误通道，",
+      "next": "// 首个清理失败成为返回 error；undoMoves 自身失败已在上方原样上抛（优先于清理、不会伪报 moved:0）；"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 355,
+      "text": "首个清理失败成为返回 error；undoMoves 自身失败已在上方原样上抛（优先于清理、不会伪报 moved:0）；",
+      "next": "// 收复全程无异常时 error 仍为触发失败的 err，回退成功路径行为不变。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 356,
+      "text": "收复全程无异常时 error 仍为触发失败的 err，回退成功路径行为不变。",
+      "next": "let firstFailure = null;"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 371,
+      "text": "570/581：移除收尾按画师清除其关联改名任务（含失败终态）；其他画师的任务不受影响。",
+      "next": "// 对象已确认移除后任务无承载，故此处不读 failed、不触碰失败闸门——失败终态的写入与读取"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 372,
+      "text": "对象已确认移除后任务无承载，故此处不读 failed、不触碰失败闸门——失败终态的写入与读取",
+      "next": "// 仍各只有一处（runBackgroundRetry 写、retryPendingRename 入口读）。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 373,
+      "text": "仍各只有一处（runBackgroundRetry 写、retryPendingRename 入口读）。",
+      "next": "function clearForArtist(artistId) {"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 1,
+      "text": "本地归档纠错（方案 §2.5：repair.js「本地归档纠错（批准后执行）」；§8 M2 交付清单）。",
+      "next": "// 本文件只做库域可独立运行的底层能力：待纠错清单生成 + 经批准后的安全迁移执行器。"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 2,
+      "text": "本文件只做库域可独立运行的底层能力：待纠错清单生成 + 经批准后的安全迁移执行器。",
+      "next": "// seq 497 的人工逐项批准工作流（attribution/review.js）、待纠错清单持久化与逐条验收属 M4，"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 3,
+      "text": "seq 497 的人工逐项批准工作流（attribution/review.js）、待纠错清单持久化与逐条验收属 M4，",
+      "next": "// 本批不写 497 的 status/ev、不列入 29 条逐条清单；此处只落库域内的安全移动语义。"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 4,
+      "text": "本批不写 497 的 status/ev、不列入 29 条逐条清单；此处只落库域内的安全移动语义。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 13,
+      "text": "目标路径安全校验：必须落在图库根内，且不与任何既有文件冲突。",
+      "next": "function targetIsSafe(fsOps, root, rel) {"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 20,
+      "text": "待纠错清单：含原真实路径、拟定唯一目标路径、文件身份、原/正确归属依据、",
+      "next": "// 预期大小/摘要、文件名与目标冲突风险（字段可核；不在此处执行）。"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 21,
+      "text": "预期大小/摘要、文件名与目标冲突风险（字段可核；不在此处执行）。",
+      "next": "export function buildRepairPlan({ root, corrections = [], fsOps = fs }) {"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 56,
+      "text": "备份快照放在图库根之外（与 579 的派生目录同侧），避免被 scanner 当作画师文件夹。",
+      "next": "const backupDir = path.join(path.dirname(root), `${path.basename(root)}_repair_backup`);"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 80,
+      "text": "登记数据一致性：记录路径随迁移同步，不只移图片而让登记库指向失效路径。",
+      "next": "repo.transaction(() => {"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 96,
+      "text": "备份文件保留为可恢复快照；只在从未写入备份时清理空目录。",
+      "next": "if (madeBackupDir && fsOps.existsSync(backupDir) && fsOps.readdirSync(backupDir).length === 0) {"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 1,
+      "text": "图库域表唯一写者（方案 §3.2 纪律 1/2：每张表只被其归属模块的 repository 写）。",
+      "next": "// 只读写 004_library.sql / 005_library_columns.sql 建立的 library 域表；"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 2,
+      "text": "只读写 004_library.sql / 005_library_columns.sql 建立的 library 域表；",
+      "next": "// 身份域表由 identity/repository.js 写，本文件不碰。"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 3,
+      "text": "身份域表由 identity/repository.js 写，本文件不碰。",
+      "next": "import { withTransaction } from '../db.js';"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 17,
+      "text": "初始图库根由组合根从 config.js 注入一次；此后切换只经 path-config.js。",
+      "next": "ensureConfig(libraryRoot, backupDir) {"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 1,
+      "text": "/api/library* 路由与库域装配（方案 §2.5 / §5.1）。",
+      "next": "// 组合点放在本文件：§2.5 的 9 个库域文件之外不再新建 services.js，main.js 只注入 db / 路径 / 调度。"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 2,
+      "text": "组合点放在本文件：§2.5 的 9 个库域文件之外不再新建 services.js，main.js 只注入 db / 路径 / 调度。",
+      "next": "// 裁定三：本域无任何网络逻辑；GET 只读本地记录，写端点只改本地库与本地文件。"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 3,
+      "text": "裁定三：本域无任何网络逻辑；GET 只读本地记录，写端点只改本地库与本地文件。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 14,
+      "text": "库域唯一装配入口：每个模块只在此接线，域内依赖单向。",
+      "next": "export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule }) {"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 28,
+      "text": "只读：图库根、备份目录、切换闸门态、路径可用性（§5.1 GET /library/status）。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 50,
+      "text": "588：缺失状态下主动点下载直接发起重下，无二次确认；执行与状态更新归 B06，本域只发触发。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 63,
+      "text": "seq 497 的库域执行面：清单与批准标记由 M4 的审核工作流提供，本批只落执行器。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 1,
+      "text": "文件夹级同步、启动/手动扫描、路径不可用冻结（方案 §2.5；seq 571/572/573/574/575/577）。",
+      "next": "// notes[4]：本地扫描与核查时机 = 574/575/585/586；本文件只做「扫描时」的文件夹级与文件级同步，"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 2,
+      "text": "notes[4]：本地扫描与核查时机 = 574/575/585/586；本文件只做「扫描时」的文件夹级与文件级同步，",
+      "next": "// 不注册任何文件系统监听（575(2)），不在浏览/卡片渲染路径发起检查（585(2)）。"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 3,
+      "text": "不注册任何文件系统监听（575(2)），不在浏览/卡片渲染路径发起检查（585(2)）。",
+      "next": "// §3.3：新画师文件夹建档只经 identity/repository.js#ensureArtistFromFolder；"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 4,
+      "text": "§3.3：新画师文件夹建档只经 identity/repository.js#ensureArtistFromFolder；",
+      "next": "//        文件夹缺席后的清除只经 library/removal.js（唯一删除入口）。"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 5,
+      "text": "文件夹缺席后的清除只经 library/removal.js（唯一删除入口）。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 10,
+      "text": "目录枚举的唯一出处：图库根下的画师目录与画师目录下的一层子目录都走这里。",
+      "next": "export function listSubdirs(fsOps, dir) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 34,
+      "text": "573：无法可靠归属的图片 → 不记录、不移动、不改名、不入瀑布流，只进人工核对清单。",
+      "next": "// 非图片元数据文件（如 _name_history.md）不列入。"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 35,
+      "text": "非图片元数据文件（如 _name_history.md）不列入。",
+      "next": "if (parsed === null) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 41,
+      "text": "子目录是按名分组的容器，不是画师身份，故子目录内文件仍与画师目录名比对。",
+      "next": "if (parsed.artist === null || parsed.artist !== relDir.split('/')[0]) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 61,
+      "text": "D019:36：一层子目录本身不产生图库记录、不是展示单位；只有其内文件入库。",
+      "next": "for (const sub of listSubdirs(fsOps, topDir)) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 69,
+      "text": "577：库路径不可访问 → 冻结同步，不触发批量删除，不报「画师已删除」。",
+      "next": "if (!status.pathAvailable) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 86,
+      "text": "571：新文件夹 → 收录、初始勾选、身份未确认保持待识别不抓取。",
+      "next": "const artistId = identityRepo.ensureArtistFromFolder(name);"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 19,
+      "text": "M3 账号健康：组合根只做接线，域内不反向 import artist-panel / identity（§3.1 单向依赖）。",
+      "next": "// clock = 系统时间（K02=B：不做额外校时）；publish 绑定 §5.2 的 panel-changed 事件名。"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 20,
+      "text": "clock = 系统时间（K02=B：不做额外校时）；publish 绑定 §5.2 的 panel-changed 事件名。",
+      "next": "// GET /api/artist-panel 与 §5.1 的 SSE 端点 GET /api/artist-panel/stream 随 M3 落地："
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 21,
+      "text": "GET /api/artist-panel 与 §5.1 的 SSE 端点 GET /api/artist-panel/stream 随 M3 落地：",
+      "next": "// 首个消费面为本批前端来源按钮（真实本地记录输入，SR-M3-B06）及其变更消费（SR-M3-B13："
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 22,
+      "text": "首个消费面为本批前端来源按钮（真实本地记录输入，SR-M3-B06）及其变更消费（SR-M3-B13：",
+      "next": "// panel-changed → 前端重取读取面）；完整画师侧栏面板壳仍归 M5。"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 37,
+      "text": "§5.1：画师侧栏只读取面（含账号健康状态归并）与 SSE 变更流。",
+      "next": "// 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 38,
+      "text": "144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。",
+      "next": "...createPanelRoutes({ repo, health: health.repo, stream }),"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 46,
+      "text": "585：后端启动时统一核查一次本地正式原图存在性（586：后台执行，不阻塞监听）。",
+      "next": "library.presence.verifyPresence().catch((err) => console.error('presence check failed', err));"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 1,
+      "text": "服务端唯一出网点（方案 §5.3）：调用方固定白名单＝account-health/probe-runner.js（本批）、",
+      "next": "// identity/identify.js（M5，未建）。除白名单外任何文件不得 import 本文件。"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 2,
+      "text": "identity/identify.js（M5，未建）。除白名单外任何文件不得 import 本文件。",
+      "next": "// 裁定三：前端不驱动抓取；本文件只由后台探活调用，且测试时 url 指向本地假平台服务（真实 socket，不 mock），"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 3,
+      "text": "裁定三：前端不驱动抓取；本文件只由后台探活调用，且测试时 url 指向本地假平台服务（真实 socket，不 mock），",
+      "next": "// 不连真实平台、不用生产凭据。"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 4,
+      "text": "不连真实平台、不用生产凭据。",
+      "next": "export async function httpGet(url, { timeoutMs = 5000 } = {}) {"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 7,
+      "text": "149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs",
+      "next": "// 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 8,
+      "text": "收口；完成后统一在 finally 清理，不在响应头返回处提前取消。",
+      "next": "const timer = setTimeout(() => controller.abort(), timeoutMs);"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 32,
+      "text": "abort 打断正文读取同属超时路径（timeout），不降级为 read_failed；其余读错误保持 read_failed。",
+      "next": "errorKind: err?.name === 'AbortError' ? 'timeout' : 'read_failed',"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 56,
+      "text": "151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。",
+      "next": "retryAfter: headers.get('retry-after') ?? '',"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 62,
+      "text": "可解析的绝对 URL（请求 URL 或 Response.url），解析不可达失败，不保留回退（SR-M3-B21）。",
+      "next": "function sameOrigin(a, b) {"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 1,
+      "text": "平台主页 URL 与身份标识解析（方案 §2.5 / seq 158）：仅实现已明确的主页/标识解析。",
+      "next": "// 各平台「允许何种具体稳定 ID / 网址 / 无账号页面的判定细则」为原件 PENDING 项，本批不填："
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 2,
+      "text": "各平台「允许何种具体稳定 ID / 网址 / 无账号页面的判定细则」为原件 PENDING 项，本批不填：",
+      "next": "// 本文件不臆造 Pixiv/Yande/Danbooru 的真实 URL 模板，只给出可注入 baseUrl 的通用主页形态。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 3,
+      "text": "本文件不臆造 Pixiv/Yande/Danbooru 的真实 URL 模板，只给出可注入 baseUrl 的通用主页形态。",
+      "next": "//"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 5,
+      "text": "[选择] 用「通用路径 + 注入 baseUrl」承载「已保存的同一平台同一账号主页」语义。",
+      "next": "//   理由：原件把各平台真实主页路径/稳定标识列为 PENDING（seq 158 正文末句），本批不得臆造；"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 6,
+      "text": "理由：原件把各平台真实主页路径/稳定标识列为 PENDING（seq 158 正文末句），本批不得臆造；",
+      "next": "//         baseUrl 由组合根注入（与 libraryRoot/schedule 同款注入风格），测试时指向本地假平台服务，"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 8,
+      "text": "生产时由后续批填入真实平台规则。通用路径只是本批内部契约，不宣称任何平台真实 URL 结构。",
+      "next": "//   替代方案：按各平台真实 URL 模板硬编码（越权，且 PENDING 未定，判据相同）。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 9,
+      "text": "替代方案：按各平台真实 URL 模板硬编码（越权，且 PENDING 未定，判据相同）。",
+      "next": "// 该 [选择] 是落地形态，不作验收条件；身份是否可信仍以 probe-verdict.js 的分类为准。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 10,
+      "text": "该 [选择] 是落地形态，不作验收条件；身份是否可信仍以 probe-verdict.js 的分类为准。",
+      "next": "//"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 12,
+      "text": "组件只做两件事：由 (platform, accountUid, baseUrl) 构造主页 URL；由最终 URL 反解稳定标识。",
+      "next": "export function homepageUrl(platform, accountUid, baseUrl) {"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 17,
+      "text": "反解最终 URL：不匹配通用主页形态（登录页/错误页/他人页/跨域页/无账号式页面）返回 null，",
+      "next": "// 由调用方据此保持「不确定」（seq 158：不能确认同一主体时不以页面可访问认定成功）。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 18,
+      "text": "由调用方据此保持「不确定」（seq 158：不能确认同一主体时不以页面可访问认定成功）。",
+      "next": "// finalUrl 是外部输入边界：res.url 的 pathname 可含任意百分号序列，new URL 可解析 ≠ 身份段"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 21,
+      "text": "（r10 恢复 r8 的 try/catch；r9 按「不可达」删除的依据被一审 FR-M3-01 实测推翻）。",
+      "next": "export function parseHomepageUrl(finalUrl, baseUrl) {"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 35,
+      "text": "同一平台同一账号：以最终 URL 反解出的稳定标识与已保存账号标识比对（seq 156 H02=A）。",
+      "next": "export function sameAccount(parsed, expected) {"
+    },
+    {
+      "file": "src/server/platform/sessions.js",
+      "line": 1,
+      "text": "已授权会话读取（方案 §2.5 / seq 157 H03=B / §13.1 B02→B03 接缝）。",
+      "next": "// 当前 B02 未施工：应用没有合法会话，返回「无可用会话」。"
+    },
+    {
+      "file": "src/server/platform/sessions.js",
+      "line": 3,
+      "text": "探活结果判定时：需登录且无可复用会话 → 不因 HTTP200 恢复，按不确定处理，不自行新增自动登录、",
+      "next": "// 不绕验证码/访问控制、不借用他人凭证、不新增网页渲染设施（H03=B）。"
+    },
+    {
+      "file": "src/server/platform/sessions.js",
+      "line": 4,
+      "text": "不绕验证码/访问控制、不借用他人凭证、不新增网页渲染设施（H03=B）。",
+      "next": "export function usableSession(/* platform */) {"
+    },
+    {
+      "file": "src/web/App.vue",
+      "line": 24,
+      "text": "账号记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。",
+      "next": "props: { accounts: { type: Array, default: () => [] } },"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 80,
+      "text": "故障类型的唯一文案映射（本地记录里的 kind → 展示文案）；原因等可核实文字取自故障事件 detail。",
+      "next": "const TYPE_LABEL = {"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 88,
+      "text": "真实账号记录输入（SR-M3-B06）：来自既有本地只读取面 GET /api/artist-panel 的 accounts，",
+      "next": "// 形状见 query.js；七态状态矩阵夹具在 tests/e2e/fixtures/，本组件不含任何固定数据。"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 89,
+      "text": "形状见 query.js；七态状态矩阵夹具在 tests/e2e/fixtures/，本组件不含任何固定数据。",
+      "next": "props: { accounts: { type: Array, default: () => [] } },"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 95,
+      "text": "颜色唯一出处 = tokens.json（§6.5）：组件经 CSS 变量只读 token，不写字面色值（SR-M3-B07）。",
+      "next": "cssVars() {"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 118,
+      "text": "记录形状由读取面保证（query.js）：health.state / health.faults 恒在，不重复校验（第 4 项）。",
+      "next": "const faults = a.health.faults;"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 155,
+      "text": "浅底 + 对应彩色边框 + 同色文字；暗色主题只换底色，不改主色 Hex。",
+      "next": "return { border: `${BORDER}px solid ${color}`, color, backgroundColor: this.background(item) };"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 169,
+      "text": "右键动作：经既有写端点持久化（POST /api/accounts/:id/action，只改本地库）；成功后整页重取",
+      "next": "// 既有读取面（单一事实源），失败如实反馈、不改状态（162）。平台侧零出网（裁定三）。"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 170,
+      "text": "既有读取面（单一事实源），失败如实反馈、不改状态（162）。平台侧零出网（裁定三）。",
+      "next": "act(action) {"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 184,
+      "text": "162（SR-M3-B15）：失败原因经既有返回（reason + detail=持久化真实失败）与既有呈现路径反馈，",
+      "next": "// 不再以通用内码代替真实原因；noop（如 already_disabled）无 detail，仍显示 reason。"
+    },
+    {
+      "file": "src/web/artist-panel/SourceButtons.vue",
+      "line": 185,
+      "text": "不再以通用内码代替真实原因；noop（如 already_disabled）无 detail，仍显示 reason。",
+      "next": "this.actionError = `未生效（${result.detail ?? result.reason ?? 'unknown'}）`;"
+    },
+    {
+      "file": "src/web/main.js",
+      "line": 8,
+      "text": "M3 最小面数据输入（SR-M3-B06）：账号记录取自既有本地只读取面（§5.3 自动档：只读本地 /api）。",
+      "next": "// 变更消费（SR-M3-B13）：订阅既有 §5.2 单条 SSE 流（panel-changed），收到后重取 GET /artist-panel"
+    },
+    {
+      "file": "src/web/main.js",
+      "line": 9,
+      "text": "变更消费（SR-M3-B13）：订阅既有 §5.2 单条 SSE 流（panel-changed），收到后重取 GET /artist-panel",
+      "next": "// ——后台探活恢复/停用等变更经既有推送面反映到当前按钮面，不刷新页面、不建第二套轮询/推送。"
+    },
+    {
+      "file": "src/web/main.js",
+      "line": 10,
+      "text": "——后台探活恢复/停用等变更经既有推送面反映到当前按钮面，不刷新页面、不建第二套轮询/推送。",
+      "next": "// 同源相对路径（CSP connect-src 'self'）；组件本身无网络逻辑，记录经 props 下发（App → SourceButtons）。"
+    },
+    {
+      "file": "src/web/shell/store.js",
+      "line": 3,
+      "text": "会话内 UI 状态：开合开关（持久数据一律在 sqlite，不在此）。",
+      "next": "const uiState = Vue.observable({"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 1,
+      "text": "M3 账号按钮 UI 规则端到端验收（construction-plan.md §8：M3 含 seq 144—184、560）。",
+      "next": "// 断言逐条对 02 原件 G_CURRENT_EFFECTIVE_CLEAN.json 的 G-CAND-182…192 正文；色值/尺寸按原件锁定值硬编码。"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 2,
+      "text": "断言逐条对 02 原件 G_CURRENT_EFFECTIVE_CLEAN.json 的 G-CAND-182…192 正文；色值/尺寸按原件锁定值硬编码。",
+      "next": "// r4（SR-M3-B06）：按钮渲染自真实本地记录（进程内真实服务 + 既有只读取面 GET /api/artist-panel），"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 3,
+      "text": "r4（SR-M3-B06）：按钮渲染自真实本地记录（进程内真实服务 + 既有只读取面 GET /api/artist-panel），",
+      "next": "// 七态状态矩阵在 tests/e2e/fixtures/m3-env.js（原组件内 LOCAL_ACCOUNTS 移入夹具文件）；"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 5,
+      "text": "新增 seq 144/145/162/184 实际交互用例（左键面、右键正常/停用、保存成功/失败/恢复后按钮变化）；",
+      "next": "// r6（B12/B14）：左键面不可跳转（主页待平台核实，B12 已登记移交）、详细记录入口带同一故障 ID"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 6,
+      "text": "r6（B12/B14）：左键面不可跳转（主页待平台核实，B12 已登记移交）、详细记录入口带同一故障 ID",
+      "next": "// 且诚实提示处理入口随审核工作台（M4）提供（B14 批内移交）。"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 7,
+      "text": "且诚实提示处理入口随审核工作台（M4）提供（B14 批内移交）。",
+      "next": "// 裁定三：界面操作不触发平台网络请求，页面只读本地 /api 记录；静态核验另见 egress-whitelist.test.js。"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 8,
+      "text": "裁定三：界面操作不触发平台网络请求，页面只读本地 /api 记录；静态核验另见 egress-whitelist.test.js。",
+      "next": "import { test, expect } from '@playwright/test';"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 78,
+      "text": "亮色浅底下状态色文字可读（对比度断言；暗底对比度验收为原件明示待决项，见 seq 180/183）",
+      "next": "expect(contrast(f.color, f.backgroundColor)).toBeGreaterThanOrEqual(4.5);"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 81,
+      "text": "不改变 G-CAND-127 整行淡红与扫描柔蓝：本面不设整行背景",
+      "next": "const rowBg = await page.getByTestId('artist-row').evaluate((el) => getComputedStyle(el).backgroundColor);"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 91,
+      "text": "G-CAND-181 同批：未完成多端口多次核验的暂态阶段不得标为已确认故障",
+      "next": "const t = await css(page.getByTestId(tid('transient')));"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 140,
+      "text": "179 / G-CAND-187：原件只锁定按钮状态边框，键盘焦点框具体展示另待 Grill（PENDING），",
+      "next": "// 不为未发生的焦点状态作验收（SR-M3-B18）；焦点呈现随 Grill 在原职责内另落。"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 141,
+      "text": "不为未发生的焦点状态作验收（SR-M3-B18）；焦点呈现随 Grill 在原职责内另落。",
+      "next": "});"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 153,
+      "text": "通过按钮底色适配暗色界面（具体背景色/对比度验收为原件明示待决项，本批不填）",
+      "next": "expect(f.backgroundColor).not.toBe(LIGHT_BG);"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 190,
+      "text": "不外溢遮盖邻近账号按钮",
+      "next": "const next = await page.getByTestId(tid('transient')).boundingBox();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 210,
+      "text": "低饱和暗底：亮度低于亮色浅底、两态底色不同（暗底具体 Hex 原件未锁定，本批不指定）",
+      "next": "expect(luminance(f.backgroundColor)).toBeLessThan(luminance(LIGHT_BG));"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 227,
+      "text": "r6（B14 批内移交 M4）：详细记录入口点击后诚实提示——处理入口随审核工作台（M4）提供，不冒充已进 F13",
+      "next": "await page.getByTestId('account-menu-entry').click();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 230,
+      "text": "原因缺失不编造",
+      "next": "await page.getByTestId(tid('noReason')).hover();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 235,
+      "text": "G-CAND-181 同批：暂态阶段不误标为已确认故障或人工待办",
+      "next": "await page.getByTestId(tid('transient')).hover();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 251,
+      "text": "右键只打开菜单（枚举/悬停/主题切换全程零新增请求，且全部同源本地）",
+      "next": "for (const url of requests) expect(url.startsWith(env.baseUrl), url).toBe(true);"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 255,
+      "text": "---- r4 整改轮：SR-M3-B06 实际交互（左键主页、右键正常/停用、保存成功/失败/恢复后按钮变化、入口可点击） ----",
+      "next": ""
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 262,
+      "text": "左键面（r6 / B12 已登记移交）：账号记录无权威主页字段 → 无 href、不渲染为链接，",
+      "next": "// 悬停提示说明「主页地址待平台核实」；平台主页路径核实的验收面移交 B02（候选 §2.4 / §5.3）"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 263,
+      "text": "悬停提示说明「主页地址待平台核实」；平台主页路径核实的验收面移交 B02（候选 §2.4 / §5.3）",
+      "next": "expect(await btn.getAttribute('href')).toBeNull();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 266,
+      "text": "右键菜单：动作项有且仅有「正常」「停用」两个真实按钮（seq 144 菜单项枚举）",
+      "next": "await btn.click({ button: 'right' });"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 316,
+      "text": "失败原因经既有返回（detail）与既有呈现路径可见，不再是通用内码 save_failed",
+      "next": "await expect(page.getByTestId('account-menu-error')).toContainText('未生效');"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 339,
+      "text": "无刷新标记：后台恢复后若页面发生 reload，该标记即消失（SR-M3-B13 判别断言）",
+      "next": "await page.evaluate(() => { window.__m3NoReload = 'alive'; });"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 345,
+      "text": "既有 §5.2 消费面：panel-changed → 前端重取读取面 → 按钮重现（全程无 reload）",
+      "next": "await expect(page.getByTestId(`account-button-${acc.accountId}`)).toBeVisible({ timeout: 5000 }); // 145 plan(3)"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 369,
+      "text": "---- r6 整改轮：主控裁定处置 B12/B14（登记移交 + 停止伪造）；B13/B15 闭合用例逐字未动 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 376,
+      "text": "无 href（r5 仍以探活模板拼本地 URL，此处真 FAIL）、不渲染为链接；悬停提示如实说明",
+      "next": "expect(await btn.getAttribute('href')).toBeNull();"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 379,
+      "text": "页面不输出伪造主页 URL：探活模板形状（/profile/…）不再进入 UI，含本机 origin 的假链接不存在",
+      "next": "expect(await page.content()).not.toContain('/profile/');"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 388,
+      "text": "入口携带与域内同一份共享故障对象标识（faults.js sharedIssueId 唯一实现；r5 无此属性，此处真 FAIL）",
+      "next": "expect(await entry.getAttribute('data-issue')).toBe(`acct:${ids.fault}:homepage_404`);"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 391,
+      "text": "诚实反馈：不静默、不假装已打开——提示处理入口随审核工作台（M4）提供",
+      "next": "await expect(page.getByTestId('account-menu-entry-note')).toContainText('处理入口随审核工作台（M4）提供');"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 393,
+      "text": "M3 不声称已打开 F13：无深链跳转、无 F13 宿主元素（宿主归 M4，不预置替身）",
+      "next": "expect(new URL(page.url()).hash).toBe('');"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 396,
+      "text": "本地故障记录如实显示（不隐藏事实）",
+      "next": "await expect(page.getByTestId('account-menu-detail')).toContainText('账号主页/存在性故障');"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 1,
+      "text": "M3 E2E 夹具（SR-M3-B06）：进程内真实服务——真实 API（createHandler）+ 临时真库（migrate 含 006）",
+      "next": "// + 本地假平台服务（真实 socket）+ dist/web 静态托管。与 tests/integration/account-health/_fixture.js"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 4,
+      "text": "仓储边界或真实端点），无一处直写 SQL；浏览器页面走完整读取面/写端点（裁定三：只读本地 /api）。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 50,
+      "text": "§5.1 画师侧栏只读取面（M3 首个消费面 = 前端来源按钮，SR-M3-B06）与 SSE 变更流（SR-M3-B13）",
+      "next": "// r6（B12 已登记移交）：读取面不再接收/拼装主页 URL，不传平台 origin。"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 51,
+      "text": "r6（B12 已登记移交）：读取面不再接收/拼装主页 URL，不传平台 origin。",
+      "next": "...createPanelRoutes({ repo: identityRepo, health: services.repo, stream }),"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 75,
+      "text": "七态状态矩阵（G-CAND-182…192 的判定对象，原组件内 LOCAL_ACCOUNTS 夹具移入本文件）：",
+      "next": "// 全部经真实健康域路径建立——可信 404 / 不确定结果走真实 runProbe，身份待确认走 deliverResult，"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 76,
+      "text": "全部经真实健康域路径建立——可信 404 / 不确定结果走真实 runProbe，身份待确认走 deliverResult，",
+      "next": "// 停用走真实写端点，「原因缺失」经仓储持久边界注入无事件 detail 的 open 故障。无一处直写 SQL。"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 86,
+      "text": "身份待确认：独立故障种类经 deliverResult 进入处理区",
+      "next": "const identity = await label('identity', 'Y · 身份待确认');"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 104,
+      "text": "暂态未核验：429 不确定结果，不建故障、不标色（G-CAND-181）",
+      "next": "const transient = await label('transient', 'D · 核验中');"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 109,
+      "text": "原因缺失：open 主页故障、无事件 detail（tooltip 不编造原因）",
+      "next": "const noReason = await label('no-reason', 'P · 原因缺失');"
+    },
+    {
+      "file": "tests/e2e/smoke.spec.js",
+      "line": 7,
+      "text": "内容槽/面板宿主/模态宿主在 M0 为空容器，只验存在",
+      "next": "await expect(page.getByTestId('content-slot')).toBeAttached();"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 1,
+      "text": "M3 集成夹具（§9.1）：临时库（真实文件，migrate 含 006）+ 本地假平台服务（真实 socket，不 mock）",
+      "next": "// + 真实 /api 服务（createHandler）。平台侧数据只来自既有记录（identity 域经真实 API 建档）"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 2,
+      "text": "+ 真实 /api 服务（createHandler）。平台侧数据只来自既有记录（identity 域经真实 API 建档）",
+      "next": "// 与本地假平台服务（测试专用，127.0.0.1 回环）；不连真实平台、不用生产凭据（裁定三 / 硬约束 1）。"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 3,
+      "text": "与本地假平台服务（测试专用，127.0.0.1 回环）；不连真实平台、不用生产凭据（裁定三 / 硬约束 1）。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 20,
+      "text": "本地假平台服务：真实 http.Server，按 pathname 返回可配置响应；响应头携带探活所需的身份证据。",
+      "next": "// 所有流量都在回环地址，不触任何外部域名。requests 供「请求计数 / 时间线」断言。"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 21,
+      "text": "所有流量都在回环地址，不触任何外部域名。requests 供「请求计数 / 时间线」断言。",
+      "next": "export function fakePlatform(t) {"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 36,
+      "text": "SR-M3-B19 反例能力：状态行+响应头+部分正文后保持连接不结束（正文停滞），",
+      "next": "// 供「响应头已到、正文读取超时」用例；不结束响应，由 releaseStalls/连接清理收尾。"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 37,
+      "text": "供「响应头已到、正文读取超时」用例；不结束响应，由 releaseStalls/连接清理收尾。",
+      "next": "if (r.stallBody) {"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 49,
+      "text": "SR-M3-B19 区分能力：正文读到一半被服务端切断（非 abort 的读失败，保持 read_failed 分类）。",
+      "next": "// 等首个分段真正刷出套接字后再切断，确保客户端先收到响应头（区分读失败与连接失败）。"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 50,
+      "text": "等首个分段真正刷出套接字后再切断，确保客户端先收到响应头（区分读失败与连接失败）。",
+      "next": "if (r.abortBody) {"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 88,
+      "text": "一份「正常账号主页」响应：最终 URL 的稳定标识、页面结构、账号式标识三项证据齐备。",
+      "next": "export function profileReply(accountUid, overrides = {}) {"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 116,
+      "text": "fetchGet 仅测试注入（SR-M3-B09 耗时场景用注入 fetch 推进 clock）；缺省用真实 httpGet。",
+      "next": "const services = createAccountHealthServices({ db, clock, publish, baseUrl: platform.baseUrl, fetchGet });"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 139,
+      "text": "账号夹具一律经真实 API 建立（§9.1）：画师建档走身份域仓储，账号绑定走 POST /api/accounts。",
+      "next": "// 返回该账号在假平台上的主页路径，供 runProbe 构造已保存的同一平台同一账号请求。"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 2,
+      "text": "裁定三：界面写/读操作不触发网络请求，只读本地记录（notes[13] 第 3 条）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 71,
+      "text": "publish 的是 panel-changed 状态变更事件（§5.2 供前端重取），不是恢复通知。",
+      "next": "assert.ok(fx.published.every((p) => p.type === 'panel-changed'));"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 103,
+      "text": "---- r2 裁定补丁轮：开放项 1（G-CAND-170 seq 163）闭合后的三组验收用例 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 123,
+      "text": "(a) 当次 open 故障清除：按同一共享故障 ID 落为已解决，不删除、不写白名单。",
+      "next": "assert.deepEqual(openIssuesFor(after, acc.accountId), []);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 126,
+      "text": "fault 状态按既有规则落账：追加 resolved 事件，历史 404 事件只增不改、不删。",
+      "next": "assert.equal(after.events.filter((e) => e.eventType === '404').length, 1);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 129,
+      "text": "旧停用轮询结束、人工处置日志只此一条。",
+      "next": "assert.equal(fx.services.repo.getRecord(acc.accountId).plan.nextDueAt, 0);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 154,
+      "text": "历史 404 / resolved 事件只追加、不删；故障状态仍为单一事实源，无白名单字段。",
+      "next": "assert.equal(st.events.filter((e) => e.eventType === '404').length, 2);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 177,
+      "text": "(c) 幂等：再次提交正常被拒；24h 冷却截止时间不刷新、状态版本不推进、无新处置日志。",
+      "next": "assert.equal(second.body.applied, false);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 186,
+      "text": "---- r4 整改轮：SR-M3-B08 区分新出现的待办与此前已存在且仍保留的独立问题 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 193,
+      "text": "同账号主页故障与身份待确认并存：首次「正常」解决主页故障、保留身份问题（163/172 同口径）。",
+      "next": "fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 212,
+      "text": "一小时后再次提交：无新出现的主页故障待办（身份问题是此前已存在且仍保留的独立问题），",
+      "next": "// 不得再次成功提交「正常」，也不得刷新 24 小时冷却截止时间（seq 170）。"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 213,
+      "text": "不得再次成功提交「正常」，也不得刷新 24 小时冷却截止时间（seq 170）。",
+      "next": "fx.setNow(fx.START_MS + 60 * 60 * 1000);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 228,
+      "text": "反例面：此后新的可信 404（按当前版本交付）重进处理区后，「正常」重新可用（seq 163 末段不破坏）。",
+      "next": "fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 248,
+      "text": "同账号两个 open 故障：本域当次主页故障 + 独立的账号关联/身份待确认。",
+      "next": "fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 285,
+      "text": "注入故障清除失败：账号状态、人工动作、当次故障解决必须同一事务回滚，不留半持久化。",
+      "next": "const original = fx.services.repo.putFaultState;"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 304,
+      "text": "---- r5 整改轮：SR-M3-B15 保存失败真实原因经既有返回路径可读 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 309,
+      "text": "注入持久化边界真实失败（与 SQLite RAISE 同语义的抛错）；回滚与视觉不变由 FR-M3-02 用例承载。",
+      "next": "const original = fx.services.repo.putRecord;"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 1,
+      "text": "M3 探活执行集成测试：临时真库（含 006）+ 本地假平台服务（真实 socket，不 mock）+ 真实域服务。",
+      "next": "// 平台侧数据只来自既有身份记录与本地假平台服务，不连真实平台、不用生产凭据（裁定三 / 硬约束 1）。"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 2,
+      "text": "平台侧数据只来自既有身份记录与本地假平台服务，不连真实平台、不用生产凭据（裁定三 / 硬约束 1）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 28,
+      "text": "另一独立故障不得被恢复吞掉",
+      "next": "fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 41,
+      "text": "panel-changed 是状态变更事件（供前端重取），不是恢复通知或新待办。",
+      "next": "assert.ok(fx.published.every((p) => p.type === 'panel-changed'));"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 119,
+      "text": "启动瞬间大量账号节流的具体计算为原件 PENDING（本批不填），只验「单次补检一次」。",
+      "next": "});"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 224,
+      "text": "数据库读回：不只查返回对象",
+      "next": "const rows = fx.db"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 261,
+      "text": "---- r4 整改轮：SR-M3-B09 / SR-M3-B11 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 300,
+      "text": "健康域四表读回：不确定不建故障、无人工动作；观察与计划都在 account_check。",
+      "next": "assert.equal(reopened.getFaultState().faults.length, 0);"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 307,
+      "text": "---- r7 整改轮：SR-M3-B19 响应头已返回、正文停滞时超时未生效 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 309,
+      "text": "看门狗：正文停滞缺陷下探活可能长期不收口，用它先失败并给出行内原因（修后不可达）。",
+      "next": "function settleGuard(ms = 5000) {"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 321,
+      "text": "真实 httpGet（唯一出网点）注入 timeoutMs:50；本地假平台真实 socket：头+部分正文后不结束。",
+      "next": "const fx = await m3Fixture(t, { fetchGet: (url) => httpGet(url, { timeoutMs: 50 }) });"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 332,
+      "text": "唯一出网点直接观测：请求在 timeoutMs 量级内收口，归类 timeout（非 read_failed）。",
+      "next": "const obsStart = Date.now();"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 343,
+      "text": "全链路：runProbe 收口 → uncertain → lastObservation 持久 → 7 天复检排期。",
+      "next": "const probeStart = Date.now();"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 365,
+      "text": "唯一出网点直接观测：非 abort 的读错误保持 read_failed，不冒充 timeout（SR-M3-B19 分类边界）。",
+      "next": "const obs = await httpGet(`${fx.platform.baseUrl}${acc.homepagePath}`, { timeoutMs: 5000 });"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 369,
+      "text": "全链路仍走 149/173 不确定路径：不建故障、不误判成功。",
+      "next": "const r = await fx.services.runner.runProbe({ ...acc });"
+    },
+    {
+      "file": "tests/integration/account-health/sse.test.js",
+      "line": 2,
+      "text": "r5（SR-M3-B13）：§5.1 端点 GET /api/artist-panel/stream 已随首个消费面（前端来源按钮变更消费）",
+      "next": "// 落地——raw 路由经真实 createHandler 路由面订阅；广播原语另以直连 subscribe(res) 宿主验证；"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 25,
+      "text": "夹具的绑定行一律经唯一绑定写入路径建立。",
+      "next": "export function seedBinding(repo, spec) {"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 30,
+      "text": "R14：绑定快照是纯测试助手，从产品域迁入夹具；只读，不参与产品判定。",
+      "next": "export function bindingSnapshot(repo) {"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 41,
+      "text": "R19 真实样本等价：P[MeioN] → meion | niliu_chahui，同平台同名、不同账号（不同 UID）。",
+      "next": "// 样本未提供 UID；uid-a / uid-b 为夹具本地标识，不代表真实值。按判定键不构成冲突。"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 42,
+      "text": "样本未提供 UID；uid-a / uid-b 为夹具本地标识，不代表真实值。按判定键不构成冲突。",
+      "next": "export function sameNameDifferentUidFixture(t) {"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 66,
+      "text": "R19 合成样本：**合成，不是用户样本**。同平台 + 同一 UID 挂在两个画师。",
+      "next": "// 第二条按裁定四允许的存量形态经仓储直写，不是绑定入口，不代表产品有导入能力。"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 67,
+      "text": "第二条按裁定四允许的存量形态经仓储直写，不是绑定入口，不代表产品有导入能力。",
+      "next": "export function syntheticSameUidFixture(t, { uid = 'u-1' } = {}) {"
+    },
+    {
+      "file": "tests/integration/identity/_fixture.js",
+      "line": 92,
+      "text": "B1：两个互不相同的冲突键同时存在，各自挂两名画师；验证两组不互相吞并。",
+      "next": "export function syntheticDoubleKeyFixture(t) {"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 43,
+      "text": "R09：537 改为对真实写入路径取值，不再消费不存在的人工优先解析入口。",
+      "next": "const rows = repo.listAccountsByPlatformUid('p', 'p-1');"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 89,
+      "text": "无证据写入（人工入口②的常见形态）留空数组，不编造证据。",
+      "next": "const manual = writeBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: '甲' });"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 197,
+      "text": "来源恢复不改变识别状态：识别流程由 M5 的 identify.js 承担，本批只有「确认前不放开抓取」的写路径约束。",
+      "next": "assert.equal(repo.getArtist(artistId).status, 'pending_identity');"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 206,
+      "text": "R07：自动绑定后置只由 afterBind 一处决定，不再有第五份重复组合。",
+      "next": "test('自动绑定到已确认画师仍纳入抓取范围', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 224,
+      "text": "R10：证据强弱策略模块私有、冻结，不导出；未知证据仍判弱、只入候选。",
+      "next": "test('证据强弱策略不导出且未知证据判弱', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 37,
+      "text": "不同平台同名",
+      "next": "seedBinding(repo, { artistId: first, platform: 'y', accountUid: 'u-1', displayName: '同名账号' });"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 71,
+      "text": "R19：真实样本是同平台同名、不同 UID，按判定键不构成冲突。",
+      "next": "test('58 真实样本同平台同名不同 UID 不产生冲突', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 79,
+      "text": "R11a / B1：两个冲突键同时存在返回两组、各带各自 members，不互相吞并。",
+      "next": "test('58 两个冲突键同时存在时返回两条且各带 members', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 97,
+      "text": "R11b / R19：改判到已占有该键的画师撞 UNIQUE，整事务回滚、原行与事件不动。",
+      "next": "test('58 改判到已占有该键的画师撞 UNIQUE 回滚且原行不动', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 116,
+      "text": "R11b：人工解绑使该键 0 条且不复活，响应携带本次键判定结果。",
+      "next": "test('58 人工解绑后该键零条且不复活，响应携判定结果', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 105,
+      "text": "R17：两侧共用一份匹配语义（任意位置连续子串、拉丁字母大小写不敏感），各自按 02 的字段范围断言。",
+      "next": "test('550 侧栏筛选任意位置子串且拉丁字母大小写不敏感', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 114,
+      "text": "R17 / S7：侧栏字段范围不含账号 UID；账号显示名也不单独作为第二条通道。",
+      "next": "test('550 侧栏筛选不按账号 UID 命中', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 123,
+      "text": "R17：已证伪别名不命中侧栏筛选（与身份检索同一份 SQL）。",
+      "next": "test('550 已证伪别名不命中侧栏筛选', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 135,
+      "text": "R2C-01 E01a：WIKI_OLD→WIKI_NEW 后再改 P 显示名，标准名不回退。",
+      "next": "test('R2C-01 E01a 更新 YWiki 后再改平台名，标准名保持最新 WIKI_NEW', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 148,
+      "text": "R2C-01 E01b：已登记 Y_NAME（无 y 账号）时改 P 名，标准名不降级。",
+      "next": "test('R2C-01 E01b 来源名已登记但无账号时改平台名，标准名保持 Y_NAME', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 176,
+      "text": "R4SR-02 B01：绑定后不先调 applyArtistNames，直接改名仍取已知 Y 名。",
+      "next": "test('R4SR-02 B01 绑定后直接改名仍取已知 Y 名', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 46,
+      "text": "R03：545 只断言「收录即存在 scope 行」；完成位只在账号维度，画师级标记不存在。",
+      "next": "test('545 新画师首次收录即登记全量任务', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 50,
+      "text": "node:sqlite 的 get() 返回 null-prototype 行；先转普通对象再比，避免与对象字面量",
+      "next": "// deepEqual 因原型不同而失败（可比断言，不删任何断言）。"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 51,
+      "text": "deepEqual 因原型不同而失败（可比断言，不删任何断言）。",
+      "next": "const scopeRow = repo.getFetchScope(artistId);"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 168,
+      "text": "R08：559 用多账号画师，归档其一后仍有有效账号 → 保持已确认且仍在集合；恢复后不新建身份。",
+      "next": "test('559 恢复后自动取消归档、回到原画师、纳入抓取且不新建身份', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 186,
+      "text": "R08 / 裁定七：归零 → 归档 → 恢复，画师回 confirmed 并入集合；账号级标记重置；不重复加 scope。",
+      "next": "test('561 恢复按有效账号数重算画师状态并重置账号级全量标记', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 207,
+      "text": "R05：四条读路径键集一致、证据恒为已解码数组；幂等人工绑定返回同一形状。",
+      "next": "test('账号四读路径键集一致且证据恒为数组', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 1,
+      "text": "R18 / R13a：断言与产品事实解耦。不再冻结整张路由表，只定向断言人工绑定入口集合，",
+      "next": "// 并把字段有效性、origin 服务端指定、PATCH 读取次数、seq 56 能力清单逐项落到行为上。"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 2,
+      "text": "并把字段有效性、origin 服务端指定、PATCH 读取次数、seq 56 能力清单逐项落到行为上。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 44,
+      "text": "两条路径存在（按方法 + 路径定向断言，不冻结整张表）。",
+      "next": "for (const path of MANUAL_ENTRY_PATHS) {"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 52,
+      "text": "POST /api/identify 是自动路径（强证据自动关联），本批不作为人工入口、也不存在于人工写入端点。",
+      "next": "assert.equal(routes.some((r) => r.method === 'POST' && r.path === '/api/identify'), false);"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 55,
+      "text": "删掉一条无关路由不再误报：入口断言只依赖两处端点与平行路径枚举。",
+      "next": "const withoutUnrelated = routes.filter((r) => r.path !== '/api/artists/:id/selection');"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 141,
+      "text": "origin 由服务端指定，不受请求体左右。",
+      "next": "assert.equal(repo.listAccountsByPlatformUid('p', 'p-1')[0].binding_origin, 'manual');"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 211,
+      "text": "已存在端点 GET /api/identity/conflicts：seq 58 只读呈现。",
+      "next": "const conflicts = await call(base, '/api/identity/conflicts');"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 1,
+      "text": "否定型规则：只做结构/枚举断言，核验「不存在」；不新增正向实现。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 90,
+      "text": "子项 (2)：画师列表读模型仍在（领域读模型，不钉任何端点身份）；PATCH/GET 能力清单在 routes.test.js。",
+      "next": "const panel = listArtistPanel(repo);"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 95,
+      "text": "子项 (3)：不复用分类/重点标记/单图收藏——schema/身份域/web 静态枚举 0 命中。",
+      "next": "assert.deepEqual("
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 116,
+      "text": "R02（§9.2）：候选三列 NOT NULL 恢复，三键分别插 NULL 均抛错。",
+      "next": "test('候选三列 NOT NULL：三键分别插 NULL 均抛错', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 130,
+      "text": "R01（§9.2）：artist.status 与 account.status 两个值域不相交。",
+      "next": "test('artist.status 值域拒收 pending_archive', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 136,
+      "text": "R2C-03：四个存在性错误码各一处权威实现，且只在 account-guard.js（scan 目录契约）。",
+      "next": "test('R2C-03 四个存在性错误码权威实现各一处', () => {"
+    },
+    {
+      "file": "tests/integration/identity/transaction.test.js",
+      "line": 1,
+      "text": "R06 / §6.3：名称域五个复合写入函数各自整体包进同一个 repo.transaction。",
+      "next": "// 用临时库触发器注入「事件写失败 / 插名失败」，直接领域调用（不经 HTTP/路由层），"
+    },
+    {
+      "file": "tests/integration/identity/transaction.test.js",
+      "line": 2,
+      "text": "用临时库触发器注入「事件写失败 / 插名失败」，直接领域调用（不经 HTTP/路由层），",
+      "next": "// 断言状态、scope、名称、当前名、审计同步回滚，无半写入。用例结束即 DROP TRIGGER。"
+    },
+    {
+      "file": "tests/integration/library/_fixture.js",
+      "line": 2,
+      "text": "夹具一律经真实 API（scanner.scan / 域用例函数 / HTTP 路由）建立，不直接写库、不加测试专用开关。",
+      "next": "// 唯一注入项是调度函数（§2.5 组合根本就注入 clock/schedule），默认真实 setTimeout。"
+    },
+    {
+      "file": "tests/integration/library/_fixture.js",
+      "line": 3,
+      "text": "唯一注入项是调度函数（§2.5 组合根本就注入 clock/schedule），默认真实 setTimeout。",
+      "next": "import fs from 'node:fs';"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 43,
+      "text": "失败注入：目标目录不存在（或不可访问）",
+      "next": "services.pathConfig.stageRoot(path.join(dir, 'not-a-real-dir'));"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 65,
+      "text": "(3) 更新失败不覆盖旧配置",
+      "next": "const keep = services.pathConfig.status();"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 84,
+      "text": "(3) 暂停期间不产生半写文件（库域切换本身不写任何文件）",
+      "next": "assert.deepEqual(listTree(libraryRoot), before);"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 87,
+      "text": "(2) 路径安全切换后自动恢复，不需用户手动重启",
+      "next": "const done = services.pathConfig.status();"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 19,
+      "text": "用户在软件外删除/移动导致本地文件不存在",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲', '144510338 p0 画师甲.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 23,
+      "text": "(1) 保留作品记录与对应下载历史，不判「从未管理」",
+      "next": "assert.equal(after.length, 1);"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 27,
+      "text": "(2) 缺失只在核实后标记",
+      "next": "assert.equal(after[0].present, 0);"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 29,
+      "text": "(3) 记录保留不触发自动重下（库域无下载执行面，缺失标记未被清除）",
+      "next": "assert.equal(after[0].present, 0);"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 39,
+      "text": "浏览/列表渲染路径不发起存在性检查",
+      "next": "listArtistPanel(identityRepo);"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 42,
+      "text": "软件外删除文件后，不到刷新时机不检查、不自动变更状态",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲', '144510338 p0 画师甲.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 63,
+      "text": "(1) 后台执行、不阻塞（并发断言）：返回 Promise，同步微任务先完成",
+      "next": "const pending = services.presence.verifyPresence();"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 72,
+      "text": "(3) 核验期间不改变作品记录与下载历史",
+      "next": "const after = services.repo.listFiles(artistId);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 2,
+      "text": "库域只清在册登记；封面缓存/下载记录/相似关系/任务终止的执行证据分别在 B06/B05/B04（§13.1 移交）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 25,
+      "text": "旧记录证据：经真实 API 给画师甲加旧别名与旧账号",
+      "next": "identityRepo.addName({ artistId: a, name: '历史别名' });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 28,
+      "text": "未确认前不提前移除（583(3)）",
+      "next": "assert.equal(services.removal.removeArtist({ artistId: a, confirmed: false }).removed, false);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 41,
+      "text": "(3) 清除范围限于该画师，不波及其他画师",
+      "next": "assert.notEqual(services.repo.getFolder(b), null);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 44,
+      "text": "(2) 不凭旧记录自动复活：重新添加生成新画师记录，旧别名/旧账号不被复活",
+      "next": "makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 70,
+      "text": "(2) 不删除本地正式原图（文件哈希断言）",
+      "next": "assert.deepEqual(hashes(path.join(libraryRoot, '画师乙')), bHashes);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 72,
+      "text": "(3) 其他画师缓存与文件不受影响",
+      "next": "assert.deepEqual(services.repo.listFiles(b), bRows);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 84,
+      "text": "(1) 移除只作用于该画师（任务终止执行面归 B04）",
+      "next": "const r = services.removal.removeArtist({ artistId: a, confirmed: true });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 89,
+      "text": "(2) 其他画师任务继续运行不受影响",
+      "next": "assert.notEqual(services.repo.getFolder(b), null);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 92,
+      "text": "(3) 收敛终止，不留悬挂：重复移除不报错、无待重试残留",
+      "next": "const again = services.removal.removeArtist({ artistId: a, confirmed: true });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 107,
+      "text": "库外原图（不在图库根内）",
+      "next": "const outside = path.join(dir, 'outside');"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 116,
+      "text": "(2) 不清理其他画师任何记录",
+      "next": "assert.deepEqual(services.repo.listFiles(b), bRows);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 118,
+      "text": "(3) 不删除库外原图",
+      "next": "assert.equal(fs.existsSync(path.join(outside, 'keep.jpg')), true);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 121,
+      "text": "(4) 清理可重入，重复移除不报错",
+      "next": "assert.doesNotThrow(() => services.removal.removeArtist({ artistId: a, confirmed: true }));"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 133,
+      "text": "(3) 未确认前不提前移除",
+      "next": "services.removal.removeArtist({ artistId: a, confirmed: false });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 136,
+      "text": "(1)(2) 确认移除后当前会话内即从列表消失，不需重启或手动刷新",
+      "next": "services.removal.removeArtist({ artistId: a, confirmed: true });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 150,
+      "text": "预览生命周期沿用既有预览规则：移除编排只清登记，不自拟关闭时机",
+      "next": "assert.equal(services.removal.cleanupCount(), 2);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 27,
+      "text": "同一画师的第二个文件夹（历史遗留/旧别名目录）：含不同图片 + 一个同名副本。",
+      "next": "makeFolder(libraryRoot, '旧名_副本', {"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 48,
+      "text": "(1)(2) 合并前后不同图片一张不少、逐字节一致",
+      "next": "assert.deepEqual(hashSet(target), sourceHashes);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 55,
+      "text": "同名冲突不覆盖：两个 144510338 p0 各有唯一名",
+      "next": "assert.equal(names.filter((n) => n.startsWith('144510338 p0')).length, 2);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 57,
+      "text": "(4) 其他文件字节不变",
+      "next": "assert.equal(fs.readFileSync(path.join(target, '_name_history.md'), 'utf8'), '# 历史');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 110,
+      "text": "(2) 不会同时存在新旧两个都可用而内容不完整的目录",
+      "next": "assert.equal(fs.existsSync(path.join(libraryRoot, '人工命名')), false);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 150,
+      "text": "(2) 成功后自动恢复，无需用户操作",
+      "next": "assert.equal(services.pathConfig.status().paused, false);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 152,
+      "text": "(3) 暂停窗口内不产生写旧目录的新文件：旧目录已收敛删除，无半写/残留",
+      "next": "assert.equal(fs.existsSync(path.join(libraryRoot, '旧名')), false);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 205,
+      "text": "同名冲突样本：不同内容的同编号文件（来自另一来源，合并进同目录）",
+      "next": "'144510338 p0 旧名-1.jpg': C,"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 215,
+      "text": "(1)(2) 目录名与图片名同步替换；编号、格式与内容不变",
+      "next": "assert.ok(names.includes('144510338 p0 标准名.jpg'), '编号 p0 与 jpg 格式保留');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 221,
+      "text": "(4) 同名冲突沿用 565 路线：不覆盖既有文件、不丢图",
+      "next": "const p0 = names.filter((n) => n.startsWith('144510338 p0'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 236,
+      "text": "子目录不是画师、不是展示单位：画师数仍为 1",
+      "next": "assert.equal(services.repo.listFolders().length, 1);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 243,
+      "text": "子目录内文件仍按画师目录名校验，不按子目录名校验",
+      "next": "assert.ok(r.unattributed.includes('画师甲/144510338 p0 组.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 298,
+      "text": "同名同编号文件各保留一份，内容逐字节一致，整体一张不少",
+      "next": "const names = fs.readdirSync(path.join(target, '组')).sort();"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 341,
+      "text": "第二来源的同名子目录内是同名文件、不同字节（一审同款探针数据）。",
+      "next": "makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': C });"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 392,
+      "text": "---- GM-006 / seq 565「安全合并」+ GM-293 / seq 593「同步路径」：完成后失败的权威回退 ----",
+      "next": "// 三条用例覆盖 moveAll 之后的三个失败触发点：真实 SQLite UNIQUE(artist_id, rel_path) 冲突、"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 395,
+      "text": "夹具只经真实 API 建立；唯一注入是运行时替换 services.repo 方法 / fs.rmdirSync，产品代码不含测试开关。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 430,
+      "text": "预登记冲突路径：该 rel_path 与本次合并将写入的 newRel 相同，但盘上无名（不参与 takenFor 去重）；",
+      "next": "// repo.transaction 内 setFileRelPath 触发真实 SQLite UNIQUE(artist_id, rel_path) 冲突，事务 ROLLBACK。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 480,
+      "text": "删源目录阶段注入失败：子目录已删、顶层删除抛错 → 部分删除的半态也必须被同一次回退收复。",
+      "next": "const realRmdirSync = fs.rmdirSync;"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 502,
+      "text": "---- GM-006 / seq 565 双故障：失败收复的清理异常不再被空 catch 吞掉 ----",
+      "next": "// 事务失败 + 目标目录删除失败同时发生：undoMoves 成功，清理失败必须进入返回 error 的同一"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 515,
+      "text": "事务失败后才让注入二生效，保证删源目录阶段用的是真实 rmdirSync，双故障只落在「事务 + 清理」两处。",
+      "next": "const realTransaction = services.repo.transaction;"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 542,
+      "text": "收复序列里首个失败是清理失败，必须经同一权威错误通道进入返回 error，不再被原事务错误掩盖。",
+      "next": "assert.match(r.error, /injected_cleanup_failure/, '清理失败可见于返回 error，不再被空 catch 吞掉');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 555,
+      "text": "删除失败 → 残留目录如实保留（不静默删除），调用方由 error 知悉需人工处理。",
+      "next": "assert.equal(fs.existsSync(target), true, '目标残留目录如实暴露、不静默删除');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 560,
+      "text": "---- GM-006 / seq 565：正向移动失败 + moveAll 内部回退失败 → 原样上抛 UndoFailure ----",
+      "next": "// 两条回退路径同语义：moveAll 内部回退失败与外层回退失败都抛同一个 UndoFailure，调用方"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 561,
+      "text": "两条回退路径同语义：moveAll 内部回退失败与外层回退失败都抛同一个 UndoFailure，调用方",
+      "next": "// 收到上抛异常，而不是 ok:false / moved:0 的伪报；清理不执行、残留半态如实留给调用方处置。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 562,
+      "text": "收到上抛异常，而不是 ok:false / moved:0 的伪报；清理不执行、残留半态如实留给调用方处置。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 571,
+      "text": "回退方向（目标 → 来源）注入回退失败：undoMoves 抛 UndoFailure。",
+      "next": "if (from.startsWith(target + path.sep)) throw new Error('injected_moveAll_undo_failure');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 573,
+      "text": "正向移动先放行第一张，第二张注入失败，使 moveAll 带着已完成前缀进入回退。",
+      "next": "if (to.startsWith(target + path.sep)) {"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 593,
+      "text": "上抛路径不执行 createdGroups 清理：空组目录如实保留，调用方由异常知悉残留半态。",
+      "next": "assert.equal(fs.existsSync(path.join(target, '有图组')), true, '回退失败上抛路径不执行 createdGroups 清理');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 602,
+      "text": "---- GM-291/seq 591 + GM-293/seq 593：改名完成后的权威回退与回退失败上抛 ----",
+      "next": "// 与合并路径同一权威回退：doRename 搬移成功后的失败（删旧目录 / repo.transaction）按 moves"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 603,
+      "text": "与合并路径同一权威回退：doRename 搬移成功后的失败（删旧目录 / repo.transaction）按 moves",
+      "next": "// 逆序把文件搬回旧目录、重建一层空子目录，旧目录恢复可用后 continueOnOldDir:true 的承诺才成立；"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 605,
+      "text": "回退自身失败（UndoFailure）在首次改名与后台重试两个入口都原样上抛，不收成普通重试结果。",
+      "next": "// 夹具只经真实 API 建立；唯一注入是运行时替换 repo.transaction / fs.renameSync（均在 finally 还原）。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 606,
+      "text": "夹具只经真实 API 建立；唯一注入是运行时替换 repo.transaction / fs.renameSync（均在 finally 还原）。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 617,
+      "text": "预登记冲突路径：与本次改名将写入的 newRel 相同、盘上无名（不参与规划去重）；",
+      "next": "// repo.transaction 内 setFileRelPath 触发真实 SQLite UNIQUE(artist_id, rel_path) 冲突，事务 ROLLBACK。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 638,
+      "text": "注入器：repo.transaction 在真实写入后抛错以触发「搬移完成后」的权威回退；",
+      "next": "// fs.renameSync 只在回退方向（新目录 → 旧目录）抛错使 undoMoves 失败，正向 moveAll 放行。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 639,
+      "text": "fs.renameSync 只在回退方向（新目录 → 旧目录）抛错使 undoMoves 失败，正向 moveAll 放行。",
+      "next": "function install(services, libraryRoot) {"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 661,
+      "text": "[1] 首次改名入口：完成后回退失败 → assert.throws 收到上抛的 UndoFailure，不返回 continueOnOldDir:true。",
+      "next": "{"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 683,
+      "text": "[2] 后台重试入口同契约：先制造一次普通失败登记 pending，再让重试落到「完成后回退失败」。",
+      "next": "{"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 701,
+      "text": "assert.throws 断言式与验证目标逐字不变，后台边界的新行为由本版新增用例 (a) 覆盖。",
+      "next": "assert.throws("
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 714,
+      "text": "---- GM-291/seq 591 + GM-289/seq 589：后台重试异常接收边界 + 一次性枚举失败的收复 ----",
+      "next": "// (a) 默认调度（setTimeout）下后台定时器回调是异常的最终责任层：本版由后台回调承接逃逸的"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 716,
+      "text": "UndoFailure，收敛为「错误可见、pending/队列一致、后台重试停止但任务不丢」的失败终态，",
+      "next": "//     不伪报成功、不收成 continueOnOldDir:true。测试内等价断言：调用后台回调不抛未捕获异常。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 717,
+      "text": "不伪报成功、不收成 continueOnOldDir:true。测试内等价断言：调用后台回调不抛未捕获异常。",
+      "next": "// (b) 首次 groupsOf 枚举一次性失败（EBUSY 后恢复）：收复须删掉本次自建且为空的目标目录，"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 719,
+      "text": "旧目录完好、障碍消除后重试成功、扫描不新增第二个画师。",
+      "next": "// 两用例在上一轮代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 720,
+      "text": "两用例在上一轮代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 738,
+      "text": "注入：搬移完成后 repo.transaction 失败、回退（undoMoves）失败 → UndoFailure。",
+      "next": "services.repo.transaction = (fn) => realTransaction.call(services.repo, () => {"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 749,
+      "text": "测试内等价断言：调用后台回调不抛出未捕获异常（上一轮代码上 UndoFailure 直接逃逸）。",
+      "next": "assert.doesNotThrow("
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 754,
+      "text": "失败可观察（不静默）、N-02 pending 残留收敛、后台重试停止但任务不丢。",
+      "next": "const pending = services.renamer.pending();"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 802,
+      "text": "一次性故障已消失，后台重试成功；扫描不产生第二个画师。",
+      "next": "assert.equal(sched.size, 1, '后台重试已排队一次');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 814,
+      "text": "---- GM-291/seq 591 + GM-293/seq 593：失败终态是重试职责的统一闸门 ----",
+      "next": "// 上一轮失败终态（pendingRename.failed===true）只有写入、无执行路径消费：已排队的旧回调仍把"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 815,
+      "text": "上一轮失败终态（pendingRename.failed===true）只有写入、无执行路径消费：已排队的旧回调仍把",
+      "next": "// 失败终态当普通任务继续执行 / 排队 / 耗尽清空。本版在 retryPendingRename 入口单点拦截失败终态："
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 817,
+      "text": "后台回调（runBackgroundRetry）与直接重试都经此闸门，见到即不执行、不排队、不清空，返回值如实",
+      "next": "// 反映「任务处于失败终态」；失败任务与 error 原因保留，不因后续回调清空。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 818,
+      "text": "反映「任务处于失败终态」；失败任务与 error 原因保留，不因后续回调清空。",
+      "next": "// (a) 默认调度等价：预建障碍连续两次改名排队两个回调 → 清障碍 → 注入事务失败 + 回退失败 → flush 全部。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 819,
+      "text": "(a) 默认调度等价：预建障碍连续两次改名排队两个回调 → 清障碍 → 注入事务失败 + 回退失败 → flush 全部。",
+      "next": "// (b) 失败终态下直接调 retryPendingRename：返回值如实反映、不重排队、终态与失败原因保留。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 820,
+      "text": "(b) 失败终态下直接调 retryPendingRename：返回值如实反映、不重排队、终态与失败原因保留。",
+      "next": "// 两用例在上一轮代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 821,
+      "text": "两用例在上一轮代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 842,
+      "text": "清障碍后注入：搬移完成后 repo.transaction 失败、回退（undoMoves）失败 → UndoFailure。",
+      "next": "fs.rmdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 856,
+      "text": "flush 全部回调（含运行期新排队的）：后台回调是异常最终责任层，不逃逸未捕获异常。",
+      "next": "assert.doesNotThrow(() => {"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 861,
+      "text": "失败终态保留：未被后续回调清空（上一轮代码上 PENDING=null）。",
+      "next": "const pending = services.renamer.pending();"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 866,
+      "text": "失败终态不被重新排队：排队总数仍为 2（上一轮代码上后续回调会再排 1 个）。",
+      "next": "assert.equal(scheduled, 2, '失败终态不被重新排队：排队总数仍为 2');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 868,
+      "text": "数据库记录仍旧路径（事务从未成功，回退未伪造成功）。",
+      "next": "assert.equal(services.repo.getFolder(artistId).rel_path, '旧名', '数据库记录仍旧路径');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 888,
+      "text": "清障碍，注入事务失败 + 回退失败，flush 后台回调 → 失败终态。",
+      "next": "fs.rmdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 917,
+      "text": "不重新排队。",
+      "next": "assert.equal(sched.size, 0, '不重新排队');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 919,
+      "text": "终态与失败原因保留，attempts 不被当作普通任务递增。",
+      "next": "const after = services.renamer.pending();"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 932,
+      "text": "---- GM-061/seq 570 + GM-175/seq 581：确认移除后按画师清除失败改名任务，其他画师不受影响 ----",
+      "next": "// r26 回归：renamer.js 的失败终态闸门（if (job.failed) return pending_failed）拦住直接重试，"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 934,
+      "text": "且既有确认移除流程不清理闭包中的改名任务；画师移除后其失败改名任务永久滞留（pending 仍在、",
+      "next": "// reason=pending_failed）。r27 修法落在既有职责：移除收尾显式调用 renamer.clearForArtist(artistId)，"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 936,
+      "text": "对象仍存在时失败终态及原因原样保留（后台回调 / 直接重试的失败闸门语义不变）。",
+      "next": "// 两用例在 r26 代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 937,
+      "text": "两用例在 r26 代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 957,
+      "text": "3. 清除障碍，注入事务失败及回退方向移动失败，运行后台回调，建立 failed:true 终态。",
+      "next": "fs.rmdirSync(newDir);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 975,
+      "text": "对象仍存在：失败闸门语义保留，直接重试不执行 / 不排队 / 不清空。",
+      "next": "assert.deepEqual("
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 992,
+      "text": "任务随移除被清除（不依赖直接重试才清理）。",
+      "next": "assert.equal(services.renamer.pending(), null, '移除收尾已清除该画师的失败改名任务');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 997,
+      "text": "其他画师不受影响：登记、图片、身份记录原样。",
+      "next": "assert.equal(services.repo.getFolder(artistId), null);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 1014,
+      "text": "预建障碍：为 Old 登记一个普通待重试任务（非失败终态），后台回调不 flush，任务保持在 pending。",
+      "next": "const newDir = path.join(libraryRoot, 'New');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 1023,
+      "text": "移除 Other（其他画师）：Old 的改名任务不受影响，继续保留。",
+      "next": "const removedOther = services.removal.removeArtist({ artistId: otherId, confirmed: true });"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 1,
+      "text": "/api/library* 路由集成用例（587/588/568）+ §5.1 端点枚举 + repair 结构。",
+      "next": "// 路由 → 真库（临时文件）→ 真文件系统（临时目录）。"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 28,
+      "text": "展示集合与抓取集合各自独立存储：取消勾选不影响抓取集合",
+      "next": "assert.deepEqual(identityRepo.listSelection(), []);"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 46,
+      "text": "(2) 软件外删除：仅在核实缺失时标记，不自动重下",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲', '144510338 p0 画师甲.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 78,
+      "text": "(3) 既有下载历史继续保留（本批不清除、不改写状态）",
+      "next": "assert.equal(services.repo.listFiles(artistId)[0].owned, 1);"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 81,
+      "text": "非缺失文件不接受重下触发",
+      "next": "const bad = await call(base, '/api/library/redownload', {"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 103,
+      "text": "§5.1 没有的端点：删除本地原图 / 触发抓取 / 暂停取消任务 / 批量添加画师 / 分组关注 / 私人备注 / 识别请求队列",
+      "next": "const FORBIDDEN = /delete-original|delete-file|trigger-fetch|pause|cancel|batch-add|group|focus|note|identify-request/i;"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 138,
+      "text": "登记路径同步，不只移图片而让登记库指向失效路径",
+      "next": "const after = services.repo.listFiles(artistId);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 2,
+      "text": "夹具经真实 API（scanner.scan / presence.verifyPresence）建立，不直接写库。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 23,
+      "text": "(3) 身份未确认 → 待识别，不抓取（不在抓取集合）",
+      "next": "assert.equal(identityRepo.getArtist(artistId).status, 'pending_identity');"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 43,
+      "text": "(2) 匹配不确定不标记",
+      "next": "assert.equal(services.repo.getFile(artistId, '画师甲/99999 p0 别的画师.jpg'), null);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 47,
+      "text": "(3) 标记不触发重新下载：owned 置位、present 仍为 1，域内无下载执行面",
+      "next": "assert.ok(files.every((f) => f.present === 1));"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 61,
+      "text": "(1) 文件操作清单为空：目录树逐字节不变",
+      "next": "assert.deepEqual(listTree(folderDir), before);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 63,
+      "text": "(2) 不参与瀑布流展示：没有登记行（无展示数据基础）",
+      "next": "assert.equal(services.repo.getFile(artistId, '画师甲/99999 p0 不确定.jpg'), null);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 65,
+      "text": "(3) 保留原状并可在人工核对清单中被查看（服务端只读清单，UI 展示入口归 B08）",
+      "next": "assert.ok(r.unattributed.includes('画师甲/99999 p0 不确定.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 103,
+      "text": "(2) 不注册文件系统持续监听（静态扫描）",
+      "next": "const scannerSrc = fs.readFileSync("
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 117,
+      "text": "路径不可访问",
+      "next": "fs.renameSync(libraryRoot, `${libraryRoot}_hidden`);"
+    },
+    {
+      "file": "tests/integration/server/db.test.js",
+      "line": 20,
+      "text": "R18 / §3.4：迁移版本期望从目录内最大编号推导，产品侧不导出常量。",
+      "next": "function expectedVersion() {"
+    },
+    {
+      "file": "tests/integration/server/http.test.js",
+      "line": 24,
+      "text": "fetch 会按 WHATWG URL 归一化路径，写不出含 \"..\" 的原始请求行；穿越防御需绕开归一化",
+      "next": "function getRaw(base, rawPath) {"
+    },
+    {
+      "file": "tests/integration/server/http.test.js",
+      "line": 96,
+      "text": "R15：父路径是文件产生 ENOTDIR，应落 404；非 ENOENT/ENOTDIR 的失败不再被吞成 404。",
+      "next": "test('m0-http-static-parent-is-file-returns-404', async (t) => {"
+    },
+    {
+      "file": "tests/unit/account-health/dependency-direction.test.js",
+      "line": 1,
+      "text": "第 2/3/5 项结构性断言：依赖单向、职责分层、域可脱离 UI 测试。",
+      "next": "// account-health 只允许依赖 db / platform 基础面与域内；不得反向依赖 library/artist-panel/identity 上层。"
+    },
+    {
+      "file": "tests/unit/account-health/dependency-direction.test.js",
+      "line": 2,
+      "text": "account-health 只允许依赖 db / platform 基础面与域内；不得反向依赖 library/artist-panel/identity 上层。",
+      "next": "// artist-panel/stream.js 是 SSE 广播原语（无 import），由组合根 main.js 接线并把 publish 注入域内。"
+    },
+    {
+      "file": "tests/unit/account-health/dependency-direction.test.js",
+      "line": 78,
+      "text": "组合根 main.js 是唯一允许接线各域的装配点（§3.1），不属于上层域的反向依赖。",
+      "next": "if (f.startsWith(HEALTH) || f === MAIN) continue;"
+    },
+    {
+      "file": "tests/unit/account-health/dependency-direction.test.js",
+      "line": 88,
+      "text": "组合根接线：stream.js 只被 main.js 引用；域内不 import 它（publish 经注入传下）。",
+      "next": "const importers = [...graph.entries()].filter(([, deps]) => deps.includes(STREAM)).map(([f]) => f);"
+    },
+    {
+      "file": "tests/unit/account-health/faults.test.js",
+      "line": 2,
+      "text": "以共享故障 ID 为键操作单一 state { faults, events }；不触库、不发请求（第 2 项）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/account-health/faults.test.js",
+      "line": 170,
+      "text": "未发生合法处置（无可信 404、无 resolve）时状态不变。",
+      "next": "assert.equal(JSON.stringify(recordTrusted404(s, { ...A1, at: 2, trusted: false }).state.faults), before);"
+    },
+    {
+      "file": "tests/unit/account-health/faults.test.js",
+      "line": 187,
+      "text": "---- r4 整改轮：SR-M3-B10 作废审计格式唯一，不为缺字段旧夹具保留另一格式分支 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/unit/account-health/human-actions.test.js",
+      "line": 2,
+      "text": "纯决策 + 注入的持久化边界（save），领域可脱离 UI/DB 测试（第 2 项）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/account-health/human-actions.test.js",
+      "line": 189,
+      "text": "---- r4 整改轮：SR-M3-B10 审计输入与格式统一，不为旧夹具保留回退 ----",
+      "next": ""
+    },
+    {
+      "file": "tests/unit/account-health/human-actions.test.js",
+      "line": 199,
+      "text": "只在不确定分支保留；可信结论不写观察字段。",
+      "next": "const s = applyProbeResult(rec(), { version: 0, verdict: 'success', at: 1000 }, { nowMs: 1000 });"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 2,
+      "text": "纯函数，领域可脱离 UI/DB 测试（第 2 项）；用例名固定含 seq（§9.1）。",
+      "next": "// 判据回 02 原件与 rule-table 各行 plan，本文件不复述规则。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 3,
+      "text": "判据回 02 原件与 rule-table 各行 plan，本文件不复述规则。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 51,
+      "text": "闰年 2 月末起算，仍是固定 30 天毫秒，不因 2 月天数变化。",
+      "next": "const leapFeb = Date.UTC(2024, 1, 28);"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 67,
+      "text": "单次补检只产出一个新的 nextDueAt，不为每个过期节点各排一次。",
+      "next": "assert.equal(typeof next.nextDueAt, 'number');"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 93,
+      "text": "R05=A：平台 Retry-After/更长等待优先于 7 天节奏；本批不臆造「更长等待」的具体计算",
+      "next": "// （fill.json ev 自述待 Grill），可验面是不把不确定结果排成比 7 天更短的高频重试。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 94,
+      "text": "（fill.json ev 自述待 Grill），可验面是不把不确定结果排成比 7 天更短的高频重试。",
+      "next": "assert.equal(RECHECK_MS, 7 * DAY_MS);"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 132,
+      "text": "纯函数模块无任何 import / Date.now / fetch：时间只由注入的 nowMs 传入，不读网络校时或自取系统时钟。",
+      "next": "assert.doesNotMatch(SRC, /\\bimport\\b|Date\\.now\\(|fetch\\(|httpGet|ntpClient|timeSync/i);"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 2,
+      "text": "纯函数：输入 http-get 的观测 obs 与已保存账号身份 expected，输出三分类；不触库、不发请求。",
+      "next": "// 平台专有判定细则为原件 PENDING 项，本批不填；身份证据由本地假平台服务的响应头承载（见集成夹具）。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 3,
+      "text": "平台专有判定细则为原件 PENDING 项，本批不填；身份证据由本地假平台服务的响应头承载（见集成夹具）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 167,
+      "text": "B02 未施工：当前无合法会话；模块无任何 import，不存在自动登录/验证码绕过/他人凭证实现。",
+      "next": "assert.equal(usableSession('p'), null);"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 186,
+      "text": "各平台真实 URL/稳定标识判定细则为 PENDING，本批不臆造任一平台真实模板：",
+      "next": "// 主页形态只由注入的 baseUrl 派生，不含任何硬编码真实平台域名。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 187,
+      "text": "主页形态只由注入的 baseUrl 派生，不含任何硬编码真实平台域名。",
+      "next": "assert.equal(homepageUrl('p', 'px-1', 'http://local.test'), 'http://local.test/profile/p/px-1');"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 207,
+      "text": "直接契约：身份段含畸形百分号（new URL 可解析、decodeURIComponent 抛 URIError）→ null，不抛。",
+      "next": "assert.equal(parseHomepageUrl('/profile/a%zz/x', baseUrl), null);"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 209,
+      "text": "真实链形态：res.url 的 pathname 可含任意百分号序列，不可解码 = 不能确认同一主体，",
+      "next": "// 保持停用且判不确定（seq 158），不使 runProbe 中断。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 210,
+      "text": "保持停用且判不确定（seq 158），不使 runProbe 中断。",
+      "next": "const r = classifyObservation(obs({ finalUrl: `${baseUrl}/profile/p/uid-1%zz` }), expected);"
+    },
+    {
+      "file": "tests/unit/identity/import-graph.test.js",
+      "line": 1,
+      "text": "R13b / §9.2：身份域 import 图静态扫描——无环、names.js 不 import binding.js、",
+      "next": "// binding → conflicts 单向。只读源码，不改动产品结构。"
+    },
+    {
+      "file": "tests/unit/identity/import-graph.test.js",
+      "line": 2,
+      "text": "binding → conflicts 单向。只读源码，不改动产品结构。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/identity/names.test.js",
+      "line": 7,
+      "text": "反向断言：D 名存在时不得取 P 名",
+      "next": "assert.deepEqual(resolveStandardName({ d: 'D名', p: 'P名' }), { name: 'D名', source: 'd' });"
+    },
+    {
+      "file": "tests/unit/library/domain-boundary.test.js",
+      "line": 1,
+      "text": "静态结构断言：裁定三（library 域不得含任何网络逻辑）与 575(2)（不注册文件系统持续监听）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/library/domain-boundary.test.js",
+      "line": 24,
+      "text": "反向确认：扫描器确实覆盖到全部库域文件（防止空扫描空通过）。",
+      "next": "assert.ok(librarySources().length >= 9);"
+    },
+    {
+      "file": "tests/unit/library/domain-boundary.test.js",
+      "line": 36,
+      "text": "verifyPresence 的唯一调用方：组合根启动（main.js）与手动刷新端点（routes.js）。",
+      "next": "const main = fs.readFileSync(path.join(ROOT, 'src', 'server', 'main.js'), 'utf8');"
+    },
+    {
+      "file": "tests/unit/library/domain-boundary.test.js",
+      "line": 41,
+      "text": "web 展示层不得引用存在性核查。",
+      "next": "const webDir = path.join(ROOT, 'src', 'web');"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 1,
+      "text": "纯函数单元测试（§9.1 唯一例外：纯函数直接传参）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 46,
+      "text": "已是标准名 / 归属不确定 → 返回 null（调用方不动）",
+      "next": "assert.equal("
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 64,
+      "text": "(4) 非图片元数据文件不参与改名（返回 null）。",
+      "next": "assert.equal(replaceArtistName('_name_history.md', { oldNames: [], standardName: '标准名' }), null);"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 81,
+      "text": "旋转记录边车不是图片。",
+      "next": "assert.equal(parseImageName('150385156 p0 1s44c.jpg.rot'), null);"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 1,
+      "text": "§5.3 出网白名单守卫（工程守卫，只证模块依赖，不作裁定三的通过条件）。",
+      "next": "// 服务端唯一出网点 platform/http-get.js 的调用方固定：本批只有 account-health/probe-runner.js；"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 2,
+      "text": "服务端唯一出网点 platform/http-get.js 的调用方固定：本批只有 account-health/probe-runner.js；",
+      "next": "// identity/identify.js 属 M5、尚未落盘；B06 下载器在 B06 加入此表。"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 4,
+      "text": "非空扫描（防止「无文件时的空通过」），并顺带静态核验前端只允许同源 /api 相对请求（§5.3 档位表）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 50,
+      "text": "§5.3 档位表：自动行为只读本地 /api；来源主页外链是 <a href> 导航、不是抓取，URL 取自本地记录。",
+      "next": "// M3 前端首个消费者落地后，守卫从「无网络逻辑」收紧为「仅 fetch('/api/…') 相对路径字面量」："
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 52,
+      "text": "绝对 URL / XHR / WebSocket / http-get 一律禁止；fetch 首参必须是 '/api/' 开头的字符串字面量。",
+      "next": "// r5（SR-M3-B13）：新增既有 §5.2 SSE 消费（EventSource），同口径纳入守卫——首参必须是"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 53,
+      "text": "r5（SR-M3-B13）：新增既有 §5.2 SSE 消费（EventSource），同口径纳入守卫——首参必须是",
+      "next": "// '/api/' 开头的字符串字面量（同源相对路径，CSP connect-src 'self' 允许），不出现第二推送面。"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 54,
+      "text": "'/api/' 开头的字符串字面量（同源相对路径，CSP connect-src 'self' 允许），不出现第二推送面。",
+      "next": "const files = walk(WEB, ['.js', '.vue']);"
+    },
+    {
+      "file": "tests/unit/server/config.test.js",
+      "line": 57,
+      "text": "R15：只有「文件不存在」是合法缺省；目录等其它读失败不得静默回退为默认配置。",
+      "next": "test('配置路径是目录时不静默回退默认配置', (t) => {"
+    }
+  ],
+  "restate": [
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 3,
+      "text": "172：画师列表错误文字入口与 F13 处理区通过同一 sharedIssueId 指向同一处理对象，",
+      "next": "// 不建两套独立待办/归档状态；一侧成功处理后 state 更新，两侧读同一份即同步。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 11,
+      "text": "（163/172）；同账号其它故障种类与尚未解决的 F13 事项继续保留。",
+      "next": "export const HOMEPAGE_FAULT_KIND = 'homepage_404';"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 22,
+      "text": "166 T04=B / 144 / 173 / 152：一次可信账号主页 404 归并到同一主待办，并作为时间顺序事件附在其历史；",
+      "next": "// 不可信（作品 404、过期探活结果、不确定网络故障、未达可信条件的暂态异常）不建主待办、不混入历史。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 58,
+      "text": "主待办外键即可核查（可能没有 open 故障、account_fault_id 为 0），故账号关联随 detail 落盘。",
+      "next": "// 168：detail 承载可区分的旧请求身份（发出时/当前状态版本）；事件 at 列承载旧请求时间。"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 59,
+      "text": "168：detail 承载可区分的旧请求身份（发出时/当前状态版本）；事件 at 列承载旧请求时间。",
+      "next": "// 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传版本），版本身份无条件落账，"
+    },
+    {
+      "file": "src/server/account-health/faults.js",
+      "line": 60,
+      "text": "审计字段由调用方完整给出（产品路径 applyProbeResult 恒传版本），版本身份无条件落账，",
+      "next": "// 不为缺字段旧夹具保留另一格式分支（SR-M3-B10）。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 15,
+      "text": "154 R08=A：首次 30 天从右键确认停用瞬间起算（nowMs 即确认时刻，非写库成功时刻）。",
+      "next": "plan: initialPlan(nowMs),"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 18,
+      "text": "145：停用后隐藏该账号来源按钮、进入 1/2/4 个月探活（由 initialPlan 承载）。",
+      "next": "return { next, event: { action: 'disable' }, hideButton: true };"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 33,
+      "text": "159/168：版本推进 + pending 清零使旧在途探活结果作废（见 applyProbeResult）。",
+      "next": "return { next, event: { action: 'normal' }, hideButton: false };"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 37,
+      "text": "162 M04=B：先真实持久化，成功后才把新 record 作为已生效状态返回（调用方据此改按钮色/显隐）；",
+      "next": "// 保存失败保持先前已持久状态、如实反馈、不启动新的停用计划。save 为注入的持久化边界，失败抛错。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 50,
+      "text": "159/160/164/168：旧轮次/旧状态下启动的探活结果按状态版本作废，仅作审计，",
+      "next": "// 不改状态、按钮色、显隐、轮询或人工待办。164 T02=A：人工新停用优先于旧轮次自动恢复结果。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 59,
+      "text": "160 M02=A / 168 K01=A：审计带旧请求时间（result.at）与旧请求身份（发出时/当前状态版本），",
+      "next": "// 由组合层交给 appendVoidedAudit 落库，不只留在本返回对象里。"
+    },
+    {
+      "file": "src/server/account-health/human-actions.js",
+      "line": 91,
+      "text": "167/169/171/K04=B：人工正常后滚动 24 小时内，暂停该账号新发起的全部「专门账号可用性核验」",
+      "next": "// （主页探活与账号级来源可用性/有效性核查共用这一道门）；不扩散到同画师其他账号/平台，"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 15,
+      "text": "146：相邻间隔 1→2→4→4→4…，第四段起永久重复，非 1/2/4/8 指数递增。",
+      "next": "const STAGE_MONTHS = [1, 2, 4];"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 23,
+      "text": "147：无错过、无异常时累计检查点 30 / 90 / 210 / 330… 天。",
+      "next": "export function cumulativeCheckDays(count = 5) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 48,
+      "text": "返回的是下一档档位；示例：停用 240 天 → 跨过 30/90/210 → 返回 3（下一档 120 天）。",
+      "next": "export function stageForElapsed(elapsedMs) {"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 72,
+      "text": "151：平台 Retry-After / 明确更长等待优先于 7 天节奏；秒数与 HTTP 日期两种格式。",
+      "next": "// 返回等待毫秒数；无明确头、不可解析或已过期时返回 0，调用方维持 7 天默认。"
+    },
+    {
+      "file": "src/server/account-health/probe-plan.js",
+      "line": 101,
+      "text": "167/169/171：24 小时滚动冷却，用持久保存的生效时刻与电脑系统当前时间之差判定；",
+      "next": "// 不对改时钟/时钟跳跃做额外校验、不引入网络校时（K02=B）。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 20,
+      "text": "交回一次探活结果。version = 该请求启动时的账号状态版本；迟到结果版本落后即作废（159/160/164/168）。",
+      "next": "// 集成用例直接注入带旧 version 的结果来覆盖「人工状态已改变后才返回」的在途情形。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 21,
+      "text": "集成用例直接注入带旧 version 的结果来覆盖「人工状态已改变后才返回」的在途情形。",
+      "next": "// result.observation（不确定结果的原观察）由 runProbe 组装、经 applyProbeResult 随计划持久保留（149）。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 38,
+      "text": "旧请求身份与时间由 applyProbeResult 的 audit 承载，经 appendVoidedAudit 落库（单一实现）。",
+      "next": "const state = appendVoidedAudit(prevFaults, { ...applied.audit, kind });"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 50,
+      "text": "152/166：可信主页 404/410 归并到同一主待办并留逐次事件历史。",
+      "next": "faults = recordTrusted404(faults, { accountId, kind, at: nowMs, trusted: true }).state;"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 63,
+      "text": "对已保存的同一平台同一账号主页做一次真实探活（url 由 profile.js 用注入 baseUrl 构造；",
+      "next": "// 测试时指向本地假平台服务的真实 socket）。人工正常后 24h 冷却期内不新发专门可用性核验（167/171）。"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 75,
+      "text": "应等待的时长，以响应接收时刻起算（RFC 9110）；时钟由注入的 clock 供耗时场景区分。",
+      "next": "const receivedAt = now();"
+    },
+    {
+      "file": "src/server/account-health/probe-runner.js",
+      "line": 95,
+      "text": "560：后端低频检查已归档的可靠身份账号是否恢复，确认后「取消归档」。",
+      "next": "// 本批只裁检查对象与结果语义（验收计划：调度落点在 B04）：archivedAccounts 由调用方从既有记录传入，"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 9,
+      "text": "expected: { platform, accountUid, baseUrl }",
+      "next": "export function classifyObservation(obs, expected) {"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 18,
+      "text": "152：对保存的原平台原账号主页发出真实请求并得可信 404/410 → 本轮有效「仍未恢复」；",
+      "next": "// 作品 404 / 作者列表接口 404 不冒充主页 404（isHomepage 由请求目标给出）。"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 27,
+      "text": "最终网址反解出的账号标识与已保存值一致、页面为正常账号主页结构。",
+      "next": "const parsed = parseHomepageUrl(obs.finalUrl, expected.baseUrl);"
+    },
+    {
+      "file": "src/server/account-health/probe-verdict.js",
+      "line": 32,
+      "text": "156 H02=A：最终网址账号稳定标识与保存值一致；158 H04=B：无可靠账号式标识的平台",
+      "next": "// （PENDING 细则，本批不填）headers.accountUid 为空，保持不确定，不以页面可访问/标签页 200 认定成功。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 3,
+      "text": "纯函数（probe-plan / probe-verdict / human-actions / faults）产出状态，本文件负责持久化。",
+      "next": "import { withTransaction } from '../db.js';"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 25,
+      "text": "---- account_check：账号状态 / 版本 / 探活计划 ----",
+      "next": "getRecord(accountId) {"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 47,
+      "text": "---- account_fault + fault_event：主待办与事件历史（读成纯函数所需的 state） ----",
+      "next": "getFaultState() {"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 71,
+      "text": "把纯函数产出的 next 状态落到库（prev 是调用前的快照）：追加新主待办、改已解决态、追加事件。",
+      "next": "// 只增不改证据（§4）：事件只追加，不回写历史。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 97,
+      "text": "163/166：主待办已解决后再次出现新的可信 404，按同一共享故障 ID 重新进入处理区",
+      "next": "// （G-CAND-170 末段不写永久白名单 / G-CAND-174 复发规则不把新故障永久吞掉）。"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 129,
+      "text": "162/163：一次人工处置的三处写入（账号状态、人工动作、当次故障解决）共用同一持久事务，",
+      "next": "// 复用全仓唯一的 withTransaction 实现（db.js）；嵌套的 putFaultState 走 SAVEPOINT，仍在同一事务内，"
+    },
+    {
+      "file": "src/server/account-health/repository.js",
+      "line": 141,
+      "text": "---- account_action：人工处置日志（先持久化成功才记，162） ----",
+      "next": "addAction(event) {"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 26,
+      "text": "145/154/161/162/163/170：人工「正常 / 停用」。先持久化，成功后才发布变更（162 M04=B）。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 46,
+      "text": "故障对象（本域负责的主页故障），复用 faults.js 的 resolveIssue 单一权威实现；",
+      "next": "// 同账号不同故障与尚未解决的 F13 事项继续保留，不写永久白名单，日后新可信 404 仍进处理区。"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 52,
+      "text": "162：账号状态、人工动作、当次故障解决在同一持久事务中成功或回滚。",
+      "next": "repo.commitHumanAction({"
+    },
+    {
+      "file": "src/server/account-health/routes.js",
+      "line": 61,
+      "text": "162：保存失败如实反馈原因——result.error（持久化边界抛出的真实失败）经既有返回路径",
+      "next": "// 透传为 detail，前端据既有呈现路径显示，不 here 加工或吞掉（SR-M3-B15）。"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 5,
+      "text": "（状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。",
+      "next": "// 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；"
+    },
+    {
+      "file": "src/server/artist-panel/query.js",
+      "line": 11,
+      "text": "健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障",
+      "next": "// （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。"
+    },
+    {
+      "file": "src/server/db.js",
+      "line": 22,
+      "text": "嵌套用 SAVEPOINT/RELEASE/ROLLBACK TO；迁移与复合写入共用这一套边界。",
+      "next": "const depth = new WeakMap();"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 2,
+      "text": "解绑/归档/恢复的状态机（537—549、551、557—559、561）。",
+      "next": "// 所有写表调用都经 identity/repository.js；本文件是唯一的绑定写入实现点。"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 44,
+      "text": "545：新画师首次收录即登记全量任务（登记在抓取集合行；完成位在账号维度，见 account 表）。",
+      "next": "export function registerArtist(repo) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 54,
+      "text": "547 (3) / 554 (2)：人工确认身份后转正常并纳入抓取。",
+      "next": "export function confirmArtist(repo, artistId) {"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 103,
+      "text": "537 (3)：人工改判到另一画师；R11c 改判事件与冲突状态无关。",
+      "next": "const fromArtistId = manual.artist_id;"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 125,
+      "text": "538：仅人工操作可改写既有绑定（人工覆盖自动）。",
+      "next": "const fromArtistId = auto.artist_id;"
+    },
+    {
+      "file": "src/server/identity/binding.js",
+      "line": 235,
+      "text": "557 (2)(3)：归档需用户确认；归档后按同一重算函数处理原画师，并随响应返回本次键判定。",
+      "next": "export function archiveAccount(repo, accountId, { confirmed = false } = {}) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 1,
+      "text": "画师命名与别名：标准名解析、平台名保留、改名、检索、证伪（541/550/562/563/564/72）。",
+      "next": "// 只经 identity/repository.js 写表；本文件不做绑定判定。"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 21,
+      "text": "541 (3)：各平台名全部作为别名保留且可检索；来源快照 REPLACE 后由单一权威重算定标准名。",
+      "next": "export function applyArtistNames(repo, artistId, sources = {}) {"
+    },
+    {
+      "file": "src/server/identity/names.js",
+      "line": 48,
+      "text": "556 (2)：用户名改变后旧显示名转为历史别名保留。",
+      "next": "repo.addName({ artistId: account.artist_id, name: oldName, kind: 'former', source: account.platform });"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 27,
+      "text": "---- artist（546 重新收录 / 547 待识别 / 554 恢复识别）----",
+      "next": "createArtist({ status = 'pending_identity' } = {}) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 52,
+      "text": "---- artist_name（541/562 命名与别名 / 563 改名 / 564 悬停 / 72 证伪）----",
+      "next": "listNames(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 200,
+      "text": "537 人工绑定优先：人工确认把已存在的自动绑定改判到人工指定的画师。",
+      "next": "reassignAccount(id, artistId, origin) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 215,
+      "text": "R08/S11：归零回「待识别」时同步移出抓取集合。",
+      "next": "removeFetchScope(artistId) {"
+    },
+    {
+      "file": "src/server/identity/repository.js",
+      "line": 289,
+      "text": "---- identity_event（72/537/538/539/548 的追溯记录）----",
+      "next": "addEvent(kind, subject, detail = '') {"
+    },
+    {
+      "file": "src/server/identity/routes.js",
+      "line": 3,
+      "text": "与 POST /api/accounts（入口②）；没有第三条人工绑定路径。",
+      "next": "import { badRequest } from '../errors.js';"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 3,
+      "text": "- 592：界面显示来源原名，本地目录名做非法字符替换，替换表可核、映射可追溯。",
+      "next": "//   - 566：文件名含旧名/旧别名→标准名；无画师名→追加；旋转记录随改名同步。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 4,
+      "text": "- 566：文件名含旧名/旧别名→标准名；无画师名→追加；旋转记录随改名同步。",
+      "next": "//   - 565/593：冲突命名保留原始编号、页码与格式；不覆盖、不丢图。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 7,
+      "text": "目录名＝画师名；图片名＝「<作品编号>[ p<页码>] <画师名>.<格式>」；",
+      "next": "//   旋转记录＝同名「.rot」边车文件；「_name_history.md」等非图片文件不参与。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 21,
+      "text": "与元数据文件（如 _name_history.md）区分开。",
+      "next": "export function isImageFileName(name) {"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 26,
+      "text": "592：来源原名 → 本地目录名。返回替换明细，使「原名与本地名映射」可追溯；",
+      "next": "// 调用方展示时取 sourceName，文件系统取 localName，二者不混用。"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 70,
+      "text": "编号、页码、格式都在原名里，因而一并保留。",
+      "next": "export function dedupeName(name, taken) {"
+    },
+    {
+      "file": "src/server/library/naming.js",
+      "line": 82,
+      "text": "standardName 为来源标准名；本地文件名取其合法本地名（与 592 同一映射）。",
+      "next": "export function replaceArtistName(fileName, { oldNames = [], standardName }) {"
+    },
+    {
+      "file": "src/server/library/path-config.js",
+      "line": 26,
+      "text": "受影响的正式图片下载执行面在 B06，改名期间的保存闸门由 renamer 复用同一 gate。",
+      "next": "const pauses = new Set();"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 2,
+      "text": "notes[4]：本地改名（目录名＋图片名＋路径同步）在 565/566/567/589/590/591/592/593 共用一个实现点。",
+      "next": "// 标准名由调用方传入（身份域标准名的唯一权威实现是 identity/names.js，本域不改写身份表）。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 46,
+      "text": "两类触发点共用同一份 moves 与同一套语义：",
+      "next": "//   - moveAll 移动中断：count 为已完成前缀，dirs 为空（来源目录此时尚未删除）；"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 47,
+      "text": "- moveAll 移动中断：count 为已完成前缀，dirs 为空（来源目录此时尚未删除）；",
+      "next": "//   - moveAll 完成后的失败（改名 / 合并皆然）：count 为全部，dirs 为搬移前枚举到的来源目录"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 48,
+      "text": "- moveAll 完成后的失败（改名 / 合并皆然）：count 为全部，dirs 为搬移前枚举到的来源目录",
+      "next": "//     集合（含空子目录；改名为旧目录各组、合并为各来源各组）。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 49,
+      "text": "集合（含空子目录；改名为旧目录各组、合并为各来源各组）。",
+      "next": "// dirs 先以 recursive mkdir 重建（空目录也回到原位），逐文件搬回时其父目录必已存在。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 50,
+      "text": "dirs 先以 recursive mkdir 重建（空目录也回到原位），逐文件搬回时其父目录必已存在。",
+      "next": "// 任一步失败即统一抛 UndoFailure（携带首个错误），不吞掉后谎报「已回退」。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 64,
+      "text": "任一时刻每张图片都在盘上且内容逐字节一致。",
+      "next": "function moveAll(fsOps, moves) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 125,
+      "text": "后台重试的异常接收边界：定时器责任层承接 retryPendingRename 逃逸的异常（UndoFailure 等），",
+      "next": "// 收敛为可观察的失败终态——错误写入 pending 可见、不再排队重试、任务仍留在 pending 不丢；"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 143,
+      "text": "失败收复共用的状态：moves / oldDirs / moveCompleted 在 try 内填充，catch 按同一份状态收复。",
+      "next": "const moves = [];"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 150,
+      "text": "目标目录创建及其后的枚举纳入本次收复范围：mkdirSync 之后任一失败（含一次性枚举故障）",
+      "next": "// 都进同一 catch，走既有失败语义，不为枚举失败另建第二套回退。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 172,
+      "text": "旧目录各组此时已空；先删子目录再删顶层，完成「切换」。",
+      "next": "for (const group of groups) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 177,
+      "text": "593(3)：记录中的路径同步更新。",
+      "next": "repo.transaction(() => {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 189,
+      "text": "搬移完成后的失败（删旧目录 / repo.transaction）：按 moves 逆序把文件搬回旧目录、",
+      "next": "// 重建旧目录（含一层空子目录），文件系统回到改名前的「仍是原名」状态后，"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 190,
+      "text": "重建旧目录（含一层空子目录），文件系统回到改名前的「仍是原名」状态后，",
+      "next": "// continueOnOldDir:true 的承诺才成立；回退自身失败抛 UndoFailure 原样上抛（不清理、不返回）。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 194,
+      "text": "失败收敛为「仍是原名」：仅清掉本次自建且已空的目标目录（非空 / 非自建一律保留）。",
+      "next": "for (const group of listSubdirs(fsOps, newDir)) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 204,
+      "text": "590/591：改名期间暂停保存，成功后自动恢复；失败继续旧目录并后台有界重试。",
+      "next": "function renameArtistFolder({ artistId, standardName, oldNames = [] }) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 235,
+      "text": "591(2)(3)：后台有界重试；成功后切到新目录，已下载文件按 593 迁移/改名。",
+      "next": "function retryPendingRename() {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 239,
+      "text": "失败终态是重试职责的统一闸门：后台回调（runBackgroundRetry）与直接重试都经此入口，",
+      "next": "// 见到失败终态即不执行、不排队、不清空，返回值如实反映「任务处于失败终态」，"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 271,
+      "text": "565：同一画师多文件夹合并；按目标组维护内存占用名集合，全来源规划完再统一移动。",
+      "next": "// D019:42：来源存在的一层子目录（含空目录）在目标侧保留结构；组内文件一律走标准名替换"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 272,
+      "text": "D019:42：来源存在的一层子目录（含空目录）在目标侧保留结构；组内文件一律走标准名替换",
+      "next": "//   与唯一名去重（565/GM-006、D019:33），不保留内部旧画师名。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 289,
+      "text": "合并前枚举到的来源目录（含无文件的空子目录）：完成后失败时按此重建，回到合并前状态。",
+      "next": "const sourceDirs = [];"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 295,
+      "text": "目标组的占用名集合：初始为磁盘已有名，filePlan 每次产出即写入同一集合；",
+      "next": "// 所有来源共用它，后续来源能看到先前来源尚未落盘的规划名，覆盖不可能发生。"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 332,
+      "text": "源目录各组此时已空；先删空子目录，再删顶层目录。",
+      "next": "for (const folder of merged) {"
+    },
+    {
+      "file": "src/server/library/renamer.js",
+      "line": 350,
+      "text": "moveAll 之后的失败（删源目录 / repo.transaction）：按 allMoves 逆序把文件搬回原位、",
+      "next": "// 重建被删的源目录（含空子目录），文件系统回到合并前状态。回退自身失败抛 UndoFailure 原样上抛，"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 52,
+      "text": "批准后才允许执行：源文件存在性与 SHA256 核验、目标安全与存在保护、完整备份、",
+      "next": "// 迁移前后校验、记录路径一致性更新、中途失败回滚。未批准 0 文件操作。"
+    },
+    {
+      "file": "src/server/library/repair.js",
+      "line": 53,
+      "text": "迁移前后校验、记录路径一致性更新、中途失败回滚。未批准 0 文件操作。",
+      "next": "export function applyRepairPlan({ repo, root, plan, approved, fsOps = fs }) {"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 16,
+      "text": "---- library_config（单行；578/579/580）----",
+      "next": "// 初始图库根由组合根从 config.js 注入一次；此后切换只经 path-config.js。"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 44,
+      "text": "---- artist_folder（571/565/567/589/592/593/578/570）----",
+      "next": "upsertFolder({ artistId, relPath }) {"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 69,
+      "text": "---- local_file（569/572/573/585/586/587/588/593）----",
+      "next": "upsertFile({ artistId, relPath, present = 1, owned = 0 }) {"
+    },
+    {
+      "file": "src/server/library/repository.js",
+      "line": 109,
+      "text": "---- 供「配置与画师数据完整」快照断言（578(2)(3)）----",
+      "next": "countFolders() {"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 34,
+      "text": "578/580：路径切换（暂存—提交；失败如实呈现为未完成）。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/library/routes.js",
+      "line": 44,
+      "text": "575/585/586：手动刷新扫描 + 正式原图存在性核查（同一时机实现点）。",
+      "next": "{"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 28,
+      "text": "一个目录内的文件级同步；relDir 为该目录在记录中的相对路径。",
+      "next": "function scanDir(dir, relDir, artistId, result) {"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 40,
+      "text": "572：可靠匹配 = 文件名中的画师名与目录名（＝画师名＝真值）一致。",
+      "next": "// 子目录是按名分组的容器，不是画师身份，故子目录内文件仍与画师目录名比对。"
+    },
+    {
+      "file": "src/server/library/scanner.js",
+      "line": 94,
+      "text": "574/570/583：文件夹级移除在本次扫描确认盘上缺席后同步清除（确认＝盘上核实缺席）。",
+      "next": "for (const folder of repo.listFolders()) {"
+    },
+    {
+      "file": "src/server/main.js",
+      "line": 23,
+      "text": "panel-changed → 前端重取读取面）；完整画师侧栏面板壳仍归 M5。",
+      "next": "const stream = createEventStream();"
+    },
+    {
+      "file": "src/server/platform/http-get.js",
+      "line": 61,
+      "text": "调用前提由上游保证：仅在本文件 fetch 成功、正文读取成功后执行，两参均已是",
+      "next": "// 可解析的绝对 URL（请求 URL 或 Response.url），解析不可达失败，不保留回退（SR-M3-B21）。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 7,
+      "text": "baseUrl 由组合根注入（与 libraryRoot/schedule 同款注入风格），测试时指向本地假平台服务，",
+      "next": "//         生产时由后续批填入真实平台规则。通用路径只是本批内部契约，不宣称任何平台真实 URL 结构。"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 19,
+      "text": "finalUrl 是外部输入边界：res.url 的 pathname 可含任意百分号序列，new URL 可解析 ≠ 身份段",
+      "next": "// 可解码（decodeURIComponent 对畸形百分号抛 URIError），解析/解码失败统一并入 null 返回"
+    },
+    {
+      "file": "src/server/platform/profile.js",
+      "line": 20,
+      "text": "可解码（decodeURIComponent 对畸形百分号抛 URIError），解析/解码失败统一并入 null 返回",
+      "next": "// （r10 恢复 r8 的 try/catch；r9 按「不可达」删除的依据被一审 FR-M3-01 实测推翻）。"
+    },
+    {
+      "file": "src/server/platform/sessions.js",
+      "line": 2,
+      "text": "当前 B02 未施工：应用没有合法会话，返回「无可用会话」。",
+      "next": "// 探活结果判定时：需登录且无可复用会话 → 不因 HTTP200 恢复，按不确定处理，不自行新增自动登录、"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 4,
+      "text": "七态状态矩阵在 tests/e2e/fixtures/m3-env.js（原组件内 LOCAL_ACCOUNTS 移入夹具文件）；",
+      "next": "// 新增 seq 144/145/162/184 实际交互用例（左键面、右键正常/停用、保存成功/失败/恢复后按钮变化）；"
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 310,
+      "text": "真实持久化失败（非请求中断）：SQLite RAISE(ABORT) 使 account_check 首次 INSERT 失败。",
+      "next": "env.db.exec("
+    },
+    {
+      "file": "tests/e2e/account-buttons.spec.js",
+      "line": 341,
+      "text": "后台核验恢复（真实 runProbe：假平台转 200）→ 状态 active、当次故障解决",
+      "next": "env.platform.set(acc.homepagePath, profileReply(acc.accountUid));"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 3,
+      "text": "同一纪律：种子一律经真实路径建立（身份域仓储建档 → POST /api/accounts；健康状态经域内真实函数、",
+      "next": "// 仓储边界或真实端点），无一处直写 SQL；浏览器页面走完整读取面/写端点（裁定三：只读本地 /api）。"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 77,
+      "text": "停用走真实写端点，「原因缺失」经仓储持久边界注入无事件 detail 的 open 故障。无一处直写 SQL。",
+      "next": "export async function seedSevenStates(env) {"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 81,
+      "text": "故障：可信主页 404 → open 主页故障 + 事件 detail（tooltip 可核实原因）",
+      "next": "const fault = await label('fault', 'P · 主页故障');"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 93,
+      "text": "正常：无任何健康域记录（active 缺省）",
+      "next": "ids.normal = (await label('normal', 'D · 正常')).accountId;"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 95,
+      "text": "双问题：主页故障 + 身份待确认并存",
+      "next": "const dual = await label('dual', 'P · 双问题');"
+    },
+    {
+      "file": "tests/e2e/fixtures/m3-env.js",
+      "line": 125,
+      "text": "停用：真实写端点持久停用（G152 隐藏）",
+      "next": "const disabled = await label('disabled', 'X · 停用');"
+    },
+    {
+      "file": "tests/integration/account-health/_fixture.js",
+      "line": 140,
+      "text": "返回该账号在假平台上的主页路径，供 runProbe 构造已保存的同一平台同一账号请求。",
+      "next": "export async function seedAccount(fx, { platform = 'p', accountUid = 'uid-1', displayName } = {}) {"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 1,
+      "text": "M3 人工处置 HTTP 端点集成测试：真实 /api（createHandler）+ 临时真库。",
+      "next": "// 裁定三：界面写/读操作不触发网络请求，只读本地记录（notes[13] 第 3 条）。"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 109,
+      "text": "当次可信 404 故障：经既有 F13 路径进入处理区（版本 0）。",
+      "next": "fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 145,
+      "text": "此后新的可信 404：按当前账号状态版本交付（旧轮次结果作废另案），仍走既有 F13 路径。",
+      "next": "const version = fx.services.repo.getRecord(acc.accountId).version;"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 151,
+      "text": "(b) 反例：若此前正常裁决被当成永久白名单，此处应为空；实际重新进入处理区。",
+      "next": "assert.deepEqual(openIssuesFor(st, acc.accountId), [`acct:${acc.accountId}:homepage_404`]);"
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 241,
+      "text": "---- r3 整改轮：一审 FR-M3-01 / FR-M3-02 的区分能力反例（先在 r2 代码上真 FAIL） ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/actions.test.js",
+      "line": 297,
+      "text": "四者全回旧值（数据库读回）",
+      "next": "assert.equal(JSON.stringify(fx.services.repo.getRecord(acc.accountId)), before.record);"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 55,
+      "text": "重启后读回：新建 repository 指向同一 db 文件，计划仍持久保留。",
+      "next": "const reopened = createAccountHealthRepository(fx.db);"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 67,
+      "text": "启动时版本为 0 的旧探活，在人工停用后才返回 success。",
+      "next": "const r = fx.services.runner.deliverResult({"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 208,
+      "text": "---- r3 整改轮：一审 FR-M3-04 / FR-M3-05 的区分能力反例（先在 r2 代码上真 FAIL） ----",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 264,
+      "text": "注入 fetch 在返回前推进注入时钟 5000ms：模拟响应耗时（RFC 9110：秒数表示收到响应后等待的时长）。",
+      "next": "const fx = await m3Fixture(t, {"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 277,
+      "text": "排期 = 响应接收时刻（START+5000）+ 30 天；若仍从请求发出时刻起算则为 START + 30 天（缺陷行为）。",
+      "next": "assert.equal(rec.plan.nextDueAt, fx.START_MS + 5000 + THIRTY_DAYS_S * 1000);"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 290,
+      "text": "重启后读回：新建 repository 指向同一库；原观察（状态码/分类原因/请求时间）随计划持久保留。",
+      "next": "const reopened = createAccountHealthRepository(fx.db);"
+    },
+    {
+      "file": "tests/integration/account-health/runner.test.js",
+      "line": 354,
+      "text": "重启读回：原观察随计划持久保留（149）。",
+      "next": "const reopened = createAccountHealthRepository(fx.db);"
+    },
+    {
+      "file": "tests/integration/account-health/sse.test.js",
+      "line": 3,
+      "text": "落地——raw 路由经真实 createHandler 路由面订阅；广播原语另以直连 subscribe(res) 宿主验证；",
+      "next": "// 组合根 main.js 把 publish 注入 account-health 域。"
+    },
+    {
+      "file": "tests/integration/account-health/sse.test.js",
+      "line": 4,
+      "text": "组合根 main.js 把 publish 注入 account-health 域。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 142,
+      "text": "原画师经人工绑定取得账号；目标画师为默认待识别、绑定前无抓取范围。",
+      "next": "const fromArtist = repo.createArtist();"
+    },
+    {
+      "file": "tests/integration/identity/binding.test.js",
+      "line": 156,
+      "text": "R11c：改判留痕事件名与冲突状态无关。",
+      "next": "assert.equal(repo.listEvents('binding_reassigned').length, 1);"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 40,
+      "text": "同画师同平台合法多账号",
+      "next": "seedBinding(repo, { artistId: first, platform: 'p', accountUid: 'u-2', displayName: '同名账号' });"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 107,
+      "text": "R11b / R19：改判到尚未占有该键的第三画师，该键仍挂两画师、冲突数仍 1。",
+      "next": "test('58 改判到第三画师该键仍两画师且冲突数仍 1', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 127,
+      "text": "R11b：四个写入动作的响应形状与本次键判定结果。",
+      "next": "test('58 绑定与归档响应携带本次键判定结果', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/conflicts.test.js",
+      "line": 144,
+      "text": "R11a / S5：归档账号退出有效集后该键冲突解除。",
+      "next": "test('58 归档退出有效集后该键冲突解除', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/names.test.js",
+      "line": 159,
+      "text": "R2C-02 E02：Y 改名→P 临时采用其旧名→P 再改名，悬停仍保留曾用标准名。",
+      "next": "test('R2C-02 E02 三次改名序列后曾用标准名不被平台同名写入抹掉', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 229,
+      "text": "R08：三出口归零后回待识别、移出集合、画师行仍在。",
+      "next": "test('解绑归零后回待识别且画师行保留', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/repository.test.js",
+      "line": 240,
+      "text": "R08：自动绑定 + 待识别 + 解绑一个账号后仍待识别。",
+      "next": "test('自动绑定待识别画师解绑其一后仍待识别', (t) => {"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 48,
+      "text": "平行绑定路径 0 命中。",
+      "next": "assert.equal(routes.filter((r) => PARALLEL_BINDING.test(r.path)).length, 0);"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 50,
+      "text": "没有 POST /api/artists 这一第三条人工绑定入口。",
+      "next": "assert.equal(routes.filter((r) => r.method === 'POST' && r.path === '/api/artists').length, 0);"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 167,
+      "text": "1 次存在性检查（requireAccount）+ 1 次结果读取；路由层 0 次。",
+      "next": "assert.equal(count, 2);"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 185,
+      "text": "(2) 画师列表读模型：返回该画师行，含 name / status / accounts。",
+      "next": "const row = listArtistPanel(repo).artists.find((item) => item.artistId === artistId);"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 195,
+      "text": "已存在端点 PATCH /api/accounts/:id：改名 2xx 且读回生效。",
+      "next": "const renamed = await call(base, `/api/accounts/${bound.account.id}`, {"
+    },
+    {
+      "file": "tests/integration/identity/routes.test.js",
+      "line": 203,
+      "text": "已存在端点 PATCH /api/accounts/:id：待归档 2xx 且读回生效。",
+      "next": "const pending = await call(base, `/api/accounts/${bound.account.id}`, {"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 27,
+      "text": "静态枚举：对给定目录逐文件读文本，返回命中该模式的文件清单（正斜杠相对路径）。",
+      "next": "function scan(pattern, dirs) {"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 48,
+      "text": "写库调用点枚举：身份域仓库没有任何备注类写入口",
+      "next": "assert.equal(Object.keys(repo).filter((k) => NOTE_FIELD.test(k)).length, 0);"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 50,
+      "text": "入口枚举：没有任何备注类端点或设置项",
+      "next": "const paths = createIdentityRoutes({ repo }).map((r) => r.path);"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 81,
+      "text": "子项 (1)：schema/web 静态枚举 0 命中——无固定代表作品列与指定封面控件。",
+      "next": "for (const table of ['artist', 'artist_name', 'account']) {"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 109,
+      "text": "四类既有字段仍存在",
+      "next": "assert.ok(columns(db, 'artist_name').includes('name'));"
+    },
+    {
+      "file": "tests/integration/identity/schema-negative.test.js",
+      "line": 148,
+      "text": "R2C-04：src/web 无公开 uiState、无零消费者字段；tests 仅检查文本命中。",
+      "next": "test('R2C-04 src/web 公开面与死字段收窄', () => {"
+    },
+    {
+      "file": "tests/integration/identity/transaction.test.js",
+      "line": 3,
+      "text": "断言状态、scope、名称、当前名、审计同步回滚，无半写入。用例结束即 DROP TRIGGER。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/_fixture.js",
+      "line": 1,
+      "text": "M2 集成夹具：临时库（真实文件）+ 临时图库目录（真实文件 I/O）。",
+      "next": "// 夹具一律经真实 API（scanner.scan / 域用例函数 / HTTP 路由）建立，不直接写库、不加测试专用开关。"
+    },
+    {
+      "file": "tests/integration/library/_fixture.js",
+      "line": 75,
+      "text": "在临时图库里造一个画师文件夹（含若干图片、可选 .rot 边车与非图片元数据）。",
+      "next": "export function makeFolder(root, folderName, files) {"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 1,
+      "text": "图库路径配置 / 迁移 / 切换闸门集成用例（578/579/580）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 22,
+      "text": "用户已把整个图库搬到新目录（真实文件 I/O 模拟）",
+      "next": "const newRoot = migratedRoot(dir);"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 27,
+      "text": "(1) 关联路径指向新目录，图片可经该关联访问",
+      "next": "assert.equal(status.root, newRoot);"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 30,
+      "text": "(2) 配置与画师数据完整保留（记录数与内容断言）",
+      "next": "assert.deepEqual(services.repo.listFolders(), foldersBefore);"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 60,
+      "text": "(1) 默认管理备份目录随图库位置更新",
+      "next": "assert.notEqual(after.backupDir, oldBackup);"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 63,
+      "text": "(2) 既有备份记录保留可查",
+      "next": "assert.ok(after.backupHistory.includes(oldBackup));"
+    },
+    {
+      "file": "tests/integration/library/path-config.test.js",
+      "line": 80,
+      "text": "(1) 切换期间暂停受影响的正式图片下载任务",
+      "next": "const staged = services.pathConfig.status();"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 1,
+      "text": "本地正式原图存在性核查集成用例（569/585/586）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 45,
+      "text": "手动刷新（真实路由）统一核查一次",
+      "next": "const base = await startServer(t, routes);"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 51,
+      "text": "(2) 监听注册枚举为空（静态）",
+      "next": "const src = fs.readFileSync(path.join('src', 'server', 'library', 'presence.js'), 'utf8');"
+    },
+    {
+      "file": "tests/integration/library/presence.test.js",
+      "line": 70,
+      "text": "(2) 确认丢失后更新为缺失状态",
+      "next": "assert.equal(services.repo.listFiles(artistId)[0].present, 0);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 1,
+      "text": "画师移除编排集成用例（570/576/581/582/583/584）。",
+      "next": "// 库域只清在册登记；封面缓存/下载记录/相似关系/任务终止的执行证据分别在 B06/B05/B04（§13.1 移交）。"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 31,
+      "text": "用户移除画师甲的整个人物文件夹，扫描确认盘上缺席后清除",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲'), { recursive: true, force: true });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 35,
+      "text": "(1) 清除画师管理项与关联状态",
+      "next": "assert.equal(services.repo.getFolder(a), null);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 64,
+      "text": "移除画师甲",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲'), { recursive: true, force: true });"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 67,
+      "text": "(1) 该画师登记项清理（普通封面缓存条目实现归 B06）",
+      "next": "assert.deepEqual(services.repo.listFiles(a), []);"
+    },
+    {
+      "file": "tests/integration/library/removal.test.js",
+      "line": 114,
+      "text": "(1) 清除该画师登记（作品元数据/下载/相似记录执行面归 B05/B06）",
+      "next": "assert.deepEqual(services.repo.listFiles(a), []);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 1,
+      "text": "改名 / 合并 / 失败分支集成用例：临时图库目录上的真实文件 I/O。",
+      "next": "// 夹具先经真实 API（scanner.scan）建立画师与登记，再调用 renamer 域用例函数。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 2,
+      "text": "夹具先经真实 API（scanner.scan）建立画师与登记，再调用 renamer 域用例函数。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 51,
+      "text": "(3) 文件夹名与图片名中的画师名同步改为标准名，编号/页码/格式保留",
+      "next": "assert.ok(names.includes('144510338 p0 标准名.jpg'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 74,
+      "text": "失败注入：目标目录内预先占用一个目标文件名为目录，renameSync 抛错。",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '标准名'), { recursive: true });"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 85,
+      "text": "任一时刻每张在案图片均可取得且内容逐字节一致",
+      "next": "const after = ["
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 102,
+      "text": "(1) 覆盖人工命名，执行重命名",
+      "next": "const r = services.renamer.renameArtistFolder({"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 114,
+      "text": "(3) 下载路径与记录同步",
+      "next": "assert.equal(services.repo.getFolder(artistId).rel_path, '标准名');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 132,
+      "text": "(3) 后续下载落到新目录：登记路径指向新目录",
+      "next": "assert.equal(services.repo.getFolder(artistId).rel_path, '新名');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 147,
+      "text": "(1) 改名期间暂停：闸门历史出现 pause('rename')",
+      "next": "const actions = services.pathConfig.gate.history().filter((h) => h.reason === 'rename').map((h) => h.action);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 165,
+      "text": "制造失败：目标目录已存在",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 173,
+      "text": "(2) 后台按重试策略自动重试：调度队列登记一次",
+      "next": "assert.equal(sched.size, 1);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 175,
+      "text": "清除障碍，触发后台重试",
+      "next": "fs.rmdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 178,
+      "text": "(3) 重试成功后切到新目录，已下载文件按 593 迁移/改名",
+      "next": "assert.equal(services.renamer.pending(), null);"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 219,
+      "text": "(3) 记录中的路径同步更新",
+      "next": "assert.ok(services.repo.listFiles(artistId).every((f) => f.rel_path.startsWith('标准名/')));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 339,
+      "text": "目标侧同名子目录预先存在（为空），使两侧同名子目录都走逐文件并入。",
+      "next": "makeFolder(libraryRoot, '标准名/组', {});"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 393,
+      "text": "三条用例覆盖 moveAll 之后的三个失败触发点：真实 SQLite UNIQUE(artist_id, rel_path) 冲突、",
+      "next": "// repo.transaction 注入异常、删源目录阶段失败。r20 代码在三条上均残留半态，须 FAIL。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 394,
+      "text": "repo.transaction 注入异常、删源目录阶段失败。r20 代码在三条上均残留半态，须 FAIL。",
+      "next": "// 夹具只经真实 API 建立；唯一注入是运行时替换 services.repo 方法 / fs.rmdirSync，产品代码不含测试开关。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 452,
+      "text": "向 repo.transaction 注入异常：事务内真实写入照常执行，随后抛错使 withTransaction ROLLBACK。",
+      "next": "const realTransaction = services.repo.transaction;"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 503,
+      "text": "事务失败 + 目标目录删除失败同时发生：undoMoves 成功，清理失败必须进入返回 error 的同一",
+      "next": "// 权威错误通道（含 injected_cleanup_failure）；来源树完整、目标残留目录如实保留、调用方可知情。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 504,
+      "text": "权威错误通道（含 injected_cleanup_failure）；来源树完整、目标残留目录如实保留、调用方可知情。",
+      "next": ""
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 523,
+      "text": "注入二：本次新建的 createdTarget 删除时抛 injected_cleanup_failure。",
+      "next": "const realRmdirSync = fs.rmdirSync;"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 604,
+      "text": "逆序把文件搬回旧目录、重建一层空子目录，旧目录恢复可用后 continueOnOldDir:true 的承诺才成立；",
+      "next": "// 回退自身失败（UndoFailure）在首次改名与后台重试两个入口都原样上抛，不收成普通重试结果。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 625,
+      "text": "承诺为真的前提：旧目录真实存在、文件已搬回、含一层子目录结构完整",
+      "next": "assert.equal(fs.existsSync(path.join(libraryRoot, '旧名')), true, '旧目录恢复存在');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 690,
+      "text": "普通失败（目标目录已存在）：登记 pendingRename + 排队一次后台重试。",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 695,
+      "text": "清除障碍，使后台重试能走到「搬移完成后」。",
+      "next": "fs.rmdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 699,
+      "text": "后台回调已新增异常接收边界（runBackgroundRetry）：经调度器触发会收敛为失败终态而非上抛。",
+      "next": "// 本用例验证的「三入口上抛语义」是 retryPendingRename 直接调用时的契约，故改为直接调用；"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 700,
+      "text": "本用例验证的「三入口上抛语义」是 retryPendingRename 直接调用时的契约，故改为直接调用；",
+      "next": "// assert.throws 断言式与验证目标逐字不变，后台边界的新行为由本版新增用例 (a) 覆盖。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 715,
+      "text": "(a) 默认调度（setTimeout）下后台定时器回调是异常的最终责任层：本版由后台回调承接逃逸的",
+      "next": "//     UndoFailure，收敛为「错误可见、pending/队列一致、后台重试停止但任务不丢」的失败终态，"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 718,
+      "text": "(b) 首次 groupsOf 枚举一次性失败（EBUSY 后恢复）：收复须删掉本次自建且为空的目标目录，",
+      "next": "//     旧目录完好、障碍消除后重试成功、扫描不新增第二个画师。"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 728,
+      "text": "制造普通失败，登记后台待重试（默认调度场景的测试内等价：捕获其后台回调）。",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 777,
+      "text": "一次性故障：仅对旧目录的首次 readdirSync（groupsOf 枚举）注入 EBUSY，随后立即恢复。",
+      "next": "const realReaddirSync = fs.readdirSync;"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 798,
+      "text": "收复：本次自建且为空的目标目录被删除，旧目录完好、记录仍为旧路径。",
+      "next": "assert.equal(fs.existsSync(newDir), false, '收复删除本次自建且为空的目标目录，无残留');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 816,
+      "text": "失败终态当普通任务继续执行 / 排队 / 耗尽清空。本版在 retryPendingRename 入口单点拦截失败终态：",
+      "next": "// 后台回调（runBackgroundRetry）与直接重试都经此闸门，见到即不执行、不排队、不清空，返回值如实"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 832,
+      "text": "预建障碍（目标目录已存在）：连续两次改名各排队一个后台回调。",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 883,
+      "text": "先制造一次普通失败登记 pending（目标目录已存在），排队一次后台重试。",
+      "next": "fs.mkdirSync(path.join(libraryRoot, '新名'));"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 910,
+      "text": "对失败终态直接重试。",
+      "next": "const next = services.renamer.retryPendingRename();"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 912,
+      "text": "返回值如实反映失败终态：非 ok、非 continueOnOldDir:true 普通失败。",
+      "next": "assert.equal(next.retried, false, '返回 retried:false');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 942,
+      "text": "1. 经真实扫描建立 Old 与另一画师 Other。",
+      "next": "makeFolder(libraryRoot, 'Old', { '123 p0 Old.jpg': A });"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 950,
+      "text": "2. 预建 New 制造普通失败，登记一次后台重试。",
+      "next": "const newDir = path.join(libraryRoot, 'New');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 987,
+      "text": "4. 故障注入已还原；Old 此时为空，实际移除并调用既有确认移除流程，再直接重试。",
+      "next": "assert.deepEqual(listTree(path.join(libraryRoot, 'Old')), [], 'Old 目录此时已为空');"
+    },
+    {
+      "file": "tests/integration/library/renamer.test.js",
+      "line": 1027,
+      "text": "移除 Old（任务所属画师）：任务随移除被清除。",
+      "next": "const removedOld = services.removal.removeArtist({ artistId, confirmed: true });"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 2,
+      "text": "路由 → 真库（临时文件）→ 真文件系统（临时目录）。",
+      "next": "import test from 'node:test';"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 15,
+      "text": "经真实 API（M1 绑定域）建立两位已入抓取集合的画师",
+      "next": "const a = registerArtist(identityRepo);"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 20,
+      "text": "(1) 勾选或取消后，抓取任务集合与抓取记录前后快照差集为 0",
+      "next": "setArtistSelection(identityRepo, a, true);"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 25,
+      "text": "(2) 未勾选画师仍持续抓取（仍在抓取集合、可观察到）",
+      "next": "assert.notEqual(identityRepo.getFetchScope(a), null, '被取消勾选者仍在抓取');"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 38,
+      "text": "(1) 入口枚举为空：library 路由无删除本地原图端点，库域产品文件无删除文件操作",
+      "next": "const libRoutes = routes.filter((r) => r.path.startsWith('/api/library'));"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 52,
+      "text": "(3) 作品记录、下载历史保留",
+      "next": "assert.equal(after.length, 1);"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 55,
+      "text": "(4) 用户主动重新下载时按 588 直接执行（触发端点存在）",
+      "next": "assert.ok(libRoutes.some((r) => r.method === 'POST' && r.path === '/api/library/redownload'));"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 69,
+      "text": "(1) 缺失状态下点击下载直接发起重下，无二次确认弹窗",
+      "next": "const res = await call(base, '/api/library/redownload', {"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 131,
+      "text": "文件已迁移、内容逐字节一致、可恢复备份留存",
+      "next": "const target = path.join(libraryRoot, '画师乙', '144510338 p0 画师甲.jpg');"
+    },
+    {
+      "file": "tests/integration/library/routes.test.js",
+      "line": 162,
+      "text": "未批准：0 文件操作",
+      "next": "const res = await call(base, '/api/library/repair/1/apply', {"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 1,
+      "text": "本地目录扫描集成用例：临时库 + 临时图库目录（真实文件 I/O）。",
+      "next": "// 夹具经真实 API（scanner.scan / presence.verifyPresence）建立，不直接写库。"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 20,
+      "text": "(1) 收录为画师 + (2) 初始勾选",
+      "next": "assert.equal(identityRepo.isSelected(artistId), true);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 39,
+      "text": "(1) 可靠匹配 → 标记已拥有/已下载",
+      "next": "assert.equal(files.length, 2);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 76,
+      "text": "(1) 文件夹级新增同步",
+      "next": "makeFolder(libraryRoot, '画师丙', { '160000000 p0 画师丙.jpg': IMG });"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 81,
+      "text": "(1) 文件夹级移除同步（确认盘上缺席后清除）",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师乙'), { recursive: true, force: true });"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 94,
+      "text": "(1) 内部文件新增：手动刷新扫描发现",
+      "next": "fs.writeFileSync(path.join(libraryRoot, '画师甲', '150385156 p0 画师甲.png'), IMG);"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 98,
+      "text": "(3) 内部文件删除：刷新时机统一核查后标缺失",
+      "next": "fs.rmSync(path.join(libraryRoot, '画师甲', '150385156 p0 画师甲.png'));"
+    },
+    {
+      "file": "tests/integration/library/scanner.test.js",
+      "line": 125,
+      "text": "(2) 恢复可访问后正常同步",
+      "next": "fs.renameSync(`${libraryRoot}_hidden`, libraryRoot);"
+    },
+    {
+      "file": "tests/integration/server/db.test.js",
+      "line": 55,
+      "text": "同一钩子内先 close 再删目录；Windows 上句柄释放有延迟，交给 fs.rmSync 内置重试",
+      "next": "function tempDb(t) {"
+    },
+    {
+      "file": "tests/integration/server/http.test.js",
+      "line": 89,
+      "text": "原始请求行 \"/..//package.json\" 经 URL 解析得 pathname \"//package.json\"，",
+      "next": "// path.resolve 因此越出 staticRoot；fetch 无法构造该请求行（会被归一化）"
+    },
+    {
+      "file": "tests/integration/server/http.test.js",
+      "line": 90,
+      "text": "path.resolve 因此越出 staticRoot；fetch 无法构造该请求行（会被归一化）",
+      "next": "const traversal = await getRaw(base, '/..//package.json');"
+    },
+    {
+      "file": "tests/unit/account-health/faults.test.js",
+      "line": 1,
+      "text": "144/160/163/165/166/168/172/173 故障归并、主待办与事件历史的纯函数单元测试。",
+      "next": "// 以共享故障 ID 为键操作单一 state { faults, events }；不触库、不发请求（第 2 项）。"
+    },
+    {
+      "file": "tests/unit/account-health/human-actions.test.js",
+      "line": 1,
+      "text": "145/154/159/160/161/162/163/164/167/168/169/170/171 人工处置单元测试。",
+      "next": "// 纯决策 + 注入的持久化边界（save），领域可脱离 UI/DB 测试（第 2 项）。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-plan.test.js",
+      "line": 1,
+      "text": "146/147/150/151/153/154/167/169/171/560 探活时间策略单元测试。",
+      "next": "// 纯函数，领域可脱离 UI/DB 测试（第 2 项）；用例名固定含 seq（§9.1）。"
+    },
+    {
+      "file": "tests/unit/account-health/probe-verdict.test.js",
+      "line": 1,
+      "text": "148/149/152/155/156/157/158/173 探活结果分类单元测试。",
+      "next": "// 纯函数：输入 http-get 的观测 obs 与已保存账号身份 expected，输出三分类；不触库、不发请求。"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 24,
+      "text": "原名与本地名映射可追溯：逐项位置 + 字符 + 目标。",
+      "next": "assert.equal(r.replacements[0].from, '<');"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 32,
+      "text": "(1) 含旧名 / 已知旧别名 → 标准名",
+      "next": "assert.equal("
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 41,
+      "text": "(2) 无画师名 → 追加标准名",
+      "next": "assert.equal("
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 62,
+      "text": "旋转记录随主文件改名同步：新名 + 同一 .rot 边车。",
+      "next": "assert.equal(rotationSidecarOf(newImg), '150385156 p0 标准名.jpg.rot');"
+    },
+    {
+      "file": "tests/unit/library/naming.test.js",
+      "line": 78,
+      "text": "无法可靠解析的图片：parse 为 null，但仍被识别为图片（573 人工核对清单）。",
+      "next": "assert.equal(parseImageName('乱码.jpg'), null);"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 3,
+      "text": "identity/identify.js 属 M5、尚未落盘；B06 下载器在 B06 加入此表。",
+      "next": "// 非空扫描（防止「无文件时的空通过」），并顺带静态核验前端只允许同源 /api 相对请求（§5.3 档位表）。"
+    },
+    {
+      "file": "tests/unit/platform/egress-whitelist.test.js",
+      "line": 51,
+      "text": "M3 前端首个消费者落地后，守卫从「无网络逻辑」收紧为「仅 fetch('/api/…') 相对路径字面量」：",
+      "next": "// 绝对 URL / XHR / WebSocket / http-get 一律禁止；fetch 首参必须是 '/api/' 开头的字符串字面量。"
+    }
+  ],
+  "drafts": [
+    {
+      "file": "m03-r12-work.md",
+      "bytes": 298695
+    },
+    {
+      "file": "r15-draft.md",
+      "bytes": 332650
+    },
+    {
+      "file": "r17-snip-s65-old.txt",
+      "bytes": 410
+    }
+  ]
+}

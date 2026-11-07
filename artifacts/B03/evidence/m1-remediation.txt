@@ -1,0 +1,308 @@
+B03 / M0+M1 一审整改证据（r2）
+================================
+
+执行席：WB国内1 DS（编码执行席；未创建子代理、未调用其他模型、未联网）
+日期：2026-11-04
+依据：artifacts/B03/plan-first-review-m01.md §3.4、§5（M01-B01—B03）；主控派单要求逐字照做
+范围：B01 = seq 542 归属面收窄登记；B02 = seq 554 删空转函数与用例名收回；B03 = seq 58 客观归属证据 + seq 539 留痕
+未动：artifacts/B03/construction-plan.md、fill.json、rule-table.md（三份文本候选）；M2—M6；迁移 001—005；
+       npm 依赖（package.json / package-lock.json 字节未变，见 §5 末尾树哈希 a50b8a67… / de959f74…）。
+
+
+§1 前哈希
+----------
+
+1.1 三份文本候选（开工前后同值，本席自算核对）
+
+  artifacts/B03/construction-plan.md  59,636 B  4B5601EDFC35A7298F3D19EB64971962D2EF7CB3D05AED8E42F9EC6E367A785A
+  artifacts/B03/fill.json           193,005 B  24FF3038312EF3343472CE6AA0584DC1B50C41F05AD11245960FBDAE7A99B903
+  artifacts/B03/rule-table.md       363,663 B  FD68AC04F3C6BD35E2A98D1F951428CECC117128486E420D1D2B163A8DCD8253
+
+1.2 代码文件前哈希（取自 m01 附录 A；开工前状态无法再自算，佐证见 1.3）
+
+  src/server/identity/binding.js                        7E4CA7E96B6890000BD8DFB799C25CEE8DF1EB066FBF94FA58070B6DFEA1CA45
+  src/server/identity/conflicts.js                      7C84946DB21587AF36760F0720F042B8524693C2953A48EE19D3A5783F569B29
+  src/server/identity/repository.js                     5B9ACC406DFA798A7B97F9B13394AEF30579397DBEEA29F7D10A00833F985FA5
+  tests/integration/identity/_fixture.js                B8C9E7437094DD5CE6F7DCF9A6F91D67408B57FAA1A74F8FF94481FD83A8B01C
+  tests/integration/identity/binding.test.js            54CE0F893440386F183717C9100583A919A3963B6577D77AC4D5EC399936A7EA
+  tests/integration/identity/conflicts.test.js          9BCA62A32F2B339DB958942720FE3FEF2C58C20E627223F645E20018440179DF
+  tests/integration/server/db.test.js                   0A2F6DE2EABF2EBB70ADE042D12773AA71D4E69D363964FD520321BEC804BF34
+
+1.3 前哈希可信度佐证
+  本轮产物 m01-tree.txt 共 41 个文件；其中 31 个未改动文件与 m01 附录 A 的 38 行逐项 SHA-256 完全相同
+  （另有 package-lock.json、playwright.config.js、006 迁移为新增，附录 A 未列）。逐项比对脚本输出：
+    appendix=38 tree=41 same=31
+    changed=binding.js, conflicts.js, repository.js, _fixture.js, binding.test.js, conflicts.test.js, db.test.js（7 个）
+    missing=（无）  added=package-lock.json, playwright.config.js, 006_identity_evidence.sql
+
+
+§2 逐文件逐处改动（前 → 后）
+----------------------------
+
+2.1 [新增] src/server/db/migrations/006_identity_evidence.sql（4 行 / 367 B / 67b05263712b099c51a8a4fb3975691dfcde188f48a9fbba7eed96a10568dd8b）
+
+  前：文件不存在。
+  后（全文，见 §3）：只追加 account.binding_evidence 一列，行尾注释标 58/539。
+
+2.2 src/server/identity/repository.js（220 → 231 行，+11；9572 B / 0a2f338bef15874c29aee17497604f998694b77658bb6ff2d28376cff07e275e）
+
+  处 1（addAccount，现 :94-:113）——接受并写入 bindingEvidence，默认 '[]'
+  前：
+    addAccount({ artistId, platform, accountUid, displayName = '', origin = 'manual' }) {
+      const info = run(
+        'INSERT INTO account (artist_id, platform, account_uid, display_name, binding_origin) VALUES (?, ?, ?, ?, ?)',
+        artistId, platform, accountUid, displayName, origin,
+      );
+  后：
+    // 58/539：证据随账号行落库，读取时解成数组（与 binding_candidate.evidence 同口径）。
+    addAccount({
+      artistId, platform, accountUid, displayName = '', origin = 'manual', bindingEvidence = '[]',
+    }) {
+      const info = run(
+        `INSERT INTO account (artist_id, platform, account_uid, display_name, binding_origin, binding_evidence)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        artistId, platform, accountUid, displayName, origin, bindingEvidence,
+      );
+
+  处 2（getAccount，现 :114-:122）——读回证据
+  前：return ( one(`SELECT id, …, first_full_done FROM account WHERE id = ?`, id) ) ?? null
+  后：const row = one(`SELECT …, first_full_done, binding_evidence AS bindingEvidence FROM account WHERE id = ?`, id);
+      return row ? { ...row, bindingEvidence: JSON.parse(row.bindingEvidence) } : null;
+
+  处 3（listAllAccounts，现 :130-:136）——detectConflicts 的读口带证据
+  前：return all(`SELECT id, …, first_full_done FROM account ORDER BY id`);
+  后：return all(`SELECT id, …, first_full_done, binding_evidence AS bindingEvidence FROM account ORDER BY id`)
+        .map((row) => ({ ...row, bindingEvidence: JSON.parse(row.bindingEvidence) }));
+
+  写语句仍只在本文件：新增/变更的 INSERT…account 只有 addAccount 一处（:103-:112），无新写口。
+
+2.3 src/server/identity/binding.js（222 → 222 行，净 0；10444 B / 954bc7de2f2c5b8a9fffd23e4865a5edcd7f44f6181419908abe2a303d9572b0）
+
+  处 1（文件头 :2）——覆盖范围去掉 554
+  前：// 解绑/归档/恢复的状态机（537—549、551、554、557—559、561）。
+  后：// 解绑/归档/恢复的状态机（537—549、551、557—559、561）。
+
+  处 2（删除 resumeIdentification，原 :68-:74 及其注释、空行，共 -8 行）
+  前：
+    // 554 (1)(3)：来源恢复后重新进入识别；确认前保持待识别，不放开抓取。
+    export function resumeIdentification(repo, artistId) {
+      const artist = repo.getArtist(artistId);
+      if (!artist) throw notFound('artist_not_found');
+      repo.addEvent('identification_resumed', `artist:${artistId}`, artist.status);
+      return { artist: repo.getArtist(artistId), fetchScope: repo.getFetchScope(artistId) };
+    }
+  后：整段删除。全仓复检：`resumeIdentification` / `identification_resumed` 在 src/ 与 tests/ 下 0 命中
+      （整改前调用方也只有本文件与 binding.test.js，均无生产调用）。
+
+  处 3（writeBinding 落库处，现 :112-:120，+8 行）——证据序列化随账号行写入
+  前：
+    const accountId = repo.addAccount({ artistId, platform, accountUid, displayName, origin });
+  后：
+    const accountId = repo.addAccount({
+      artistId, platform, accountUid, displayName, origin,
+      // 58/539：入参证据随账号行落库，冲突提醒与留痕都以此为准，不再只靠事件常量。
+      bindingEvidence: JSON.stringify(evidence),
+    });
+  保留：else 分支的 repo.addEvent('binding_auto', `account:${accountId}`, 'strong_evidence')（现 :126）未改，
+      「强证据」事件仍是审计痕迹之一，但不再是唯一留痕载体（账号行另存证据本体）。
+
+2.4 src/server/identity/conflicts.js（36 → 38 行，+2；1576 B / 59388bcd78bb9cb34ef752b9a6935d9a61f83e255ce0008e85da3aa32a5f27c0）
+
+  处 1（detectConflicts 的 evidence 项，现 :21-:27）
+  前：
+      evidence: accounts.map((a) => ({
+        accountId: a.id, artistId: a.artist_id, displayName: a.display_name, origin: a.binding_origin,
+      })),
+  后：
+      evidence: accounts.map((a) => ({
+        accountId: a.id, artistId: a.artist_id, displayName: a.display_name, origin: a.binding_origin,
+        // 58：客观归属证据取账号行落库的证据；没有证据的账号给空数组，不编造。
+        evidenceItems: a.bindingEvidence,
+      })),
+  只读性未变：本文件仍无写表、无合并/拆分/改绑定。
+
+2.5 tests/integration/identity/_fixture.js（55 → 61 行，+6；2475 B / 4d3e537fa1d747b4318bb5dde5b139d703a022948f60823f95f5633bf22e0988）
+
+  处 1（conflictFixture）——首个绑定带强证据，供 58 断言「证据内容指向来源」；导入态行无证据（读回 []）
+  前：seedBinding(repo, { artistId: first, platform: 'p', accountUid: 'u-1', displayName: '同名账号' });
+  后：新增导出常量与传参：
+      export const CONFLICT_EVIDENCE = [
+        { kind: 'homepage_link', url: 'https://p.example.test/u-1', foundOn: 'https://y.example.test/artist-a' },
+      ];
+      seedBinding(repo, { …, evidence: CONFLICT_EVIDENCE });
+      并在注释补一句「首个绑定带强证据…导入态行无证据，读回为空数组」。
+  说明：首个绑定仍走 writeBinding（方案 §9.1），未改成直写仓储；第二个账号的导入态直写例外未扩大。
+
+2.6 tests/integration/identity/binding.test.js（176 → 182 行，+6；8397 B / 31aea52f0222eb7fbfd1476ad4fa19fb69e3d3830c06f7b1b85046ddcb203cf9）
+
+  处 1（import，-1 行）：删去 resumeIdentification 的导入。
+  处 2（新增 539 用例，+11 行，现 :81-:91）
+      test('539 强证据自动落库后可按账号读回当时的证据', …)
+        autoAssociate(… evidence: STRONG …) → assert.deepEqual(repo.getAccount(id).bindingEvidence, STRONG)
+        writeBinding(…无 evidence…)      → assert.deepEqual(repo.getAccount(id).bindingEvidence, [])
+  处 3（542 用例名，1→1，现 :110）
+      前：542 解除后按剩余绑定重算身份，本地文件不动，重复解除不产生重复记录
+      后：542 解除后按剩余绑定重算画师身份状态，原始图片文件不动（作品归属重算移交 M4）
+      用例体（文件哈希、目录清单、remaining、重复解除不新增事件）未改。
+  处 4（554 用例，15 → 11 行，现 :172-:182）
+      前：554 来源恢复后重新进入识别，确认前不放开抓取，失败保持待识别
+          （内含 resumeIdentification 调用与 3 条依赖该函数/事件的断言）
+      后：554 来源恢复后未确认前不放开抓取，识别失败保持待识别（识别流程移交 M5）
+          断言：pending_identity 且 fetchScope 为 null → confirmArtist 后 confirmed 且入集合。
+
+2.7 tests/integration/identity/conflicts.test.js（56 → 62 行，+6；3013 B / 0bab014d79fb9e64930d4a6a0e3630ecd3fd461ea9181a365ee3f33b1bc8d716）
+
+  处 1（import）：改 import { CONFLICT_EVIDENCE, conflictFixture, seedBinding }。
+  处 2（58 首例，+6 行，现 :19-:24）：保留「冲突条数 / 平台与账号 ID / 关联画师 / 证据项 2 条」，
+      新增：
+        const strong = conflicts[0].evidence.flatMap((i) => i.evidenceItems).filter((e) => e.kind === 'homepage_link');
+        assert.equal(strong.length, 1);
+        assert.deepEqual(strong, CONFLICT_EVIDENCE);
+        assert.equal(strong[0].url, 'https://p.example.test/u-1');
+        assert.equal(conflicts[0].evidence.filter((i) => i.evidenceItems.length === 0).length, 1);
+  未改：两类反例 0 命中、检测前后快照与事件数不变、撤销不复活、重复绑定不改快照（四条均原样）。
+
+2.8 tests/integration/server/db.test.js（82 → 82 行，净 0；2169 B / 85cdc80f9075f257f83927d6fdc96b6fad83f658d13178c9b8f421b79b5b9622）
+
+  处 1-2：user_version 期望 5 → 6（迁移 006 的必然结果），4 处数字，断言结构未变。
+  未改 EXPECTED_TABLES（006 只加列，不加表）。
+
+2.9 artifacts/B03/evidence/m1-deferred.md（56 → 76 行，+20；8729 B / a5fc47d36cb9d4d1cb2d97d86a5c1f5e29074496aa57f28d977b2e06b96e8ea0）
+
+  处 1：末尾新增「## 7. 542 作品归属重算移交」（:57-:76）。要点逐字对齐派单：
+    - 542 原文（GM-009）：「错误的人工跨平台画师绑定解除后，将该画师的身份及归属恢复正确，不破坏原始图片文件。」
+    - 本批只做 identity 面：deleteAccount + 按剩余绑定重算 status；作品归属重算与展示在 M4 的
+      attribution/ownership.js（与 552 同一落点）；542 端到端证据由 M4 补；M6 回填不得记成端到端完成。
+    - 554（同节追加）：「重新进入识别流程」归 M5（识别面 identify.js 与画师侧栏识别）；本批只有
+      「确认前不放开抓取」的写路径约束；resumeIdentification / identification_resumed 已删除，不得再作为 554 证据。
+  未改本节之外任何既有登记（§1—§6 逐字未动）。
+
+
+§3 迁移全文（src/server/db/migrations/006_identity_evidence.sql）
+------------------------------------------------------------------
+
+-- 006 身份绑定客观证据（B03 / M1）：只追加列，不改 001—005。
+-- 58 冲突提醒须显示两个或更多关联画师及客观归属证据，证据随账号行留存、不靠主观声明；
+-- 539 强证据自动关联后须能按账号读回当时的证据。
+ALTER TABLE account ADD COLUMN binding_evidence TEXT NOT NULL DEFAULT '[]'; -- 58/539
+
+（文件 4 行、367 B；utf8、LF、末行有换行。001—005 字节未变，见 §5 树哈希 b506ebcf… 等。）
+
+
+§4 自验（本席实跑，末行）
+--------------------------
+
+$ npm test
+  ℹ tests 48  ℹ suites 0  ℹ pass 48  ℹ fail 0  ℹ cancelled 0  ℹ skipped 0  ℹ todo 0
+  （整改前 47；新增 1 条 = seq 539「强证据自动落库后可按账号读回当时的证据」；其余 47 条全绿）
+
+$ npm run build
+  ✓ built in 9.73s    EXIT=0（重建 dist/web/，在 .gitignore 内，未入库）
+
+$ node tools/verify-batch-plan.mjs
+  PASS V1–V7
+$ node tools/verify-schedule.mjs
+  PASS S5 批次表与项数
+  PASS SCHEDULE（55 项 / 1120 条）
+$ node tools/verify-batch-table.mjs B03
+  PASS T7 fill 行对齐 — 已填行 id 全部对齐
+  统计：未实现 196
+  PASS BATCH-TABLE B03
+
+三份文本候选整改后自算：与 §1.1 逐项一致（59,636 / 193,005 / 363,663 B，哈希同前）。
+
+产物绑定物：artifacts/B03/candidates/m01-tree.txt
+  41 行 / 4,127 B / SHA256 F680A3175AAAEDA4A726B138F63B26AD6418D8B9D9FA906C71810ED7C215F945
+  （格式：`<相对路径> <字节> <sha256 小写>`，路径序、正斜杠、LF、UTF-8 无 BOM、末行不带换行、不添空行）
+
+
+§5 偏差与备注
+--------------
+
+1. 554 移交落点写法（与派单文字不同）：派单写 `platform/identify.js`，但方案 §7 的 M5 落点
+   （construction-plan.md:118、:583）与本文件 §6.3 均记 `src/server/identity/identify.js`。
+   m1-deferred.md §7 按方案落点写「`src/server/identity/identify.js` 与画师侧栏识别面」，未按派单路径字面写，
+   以免与方案/既有登记自相矛盾。若主控确认应为 platform/identify.js，改动仅此一处文字，请另行指派。
+
+2. 554 用例的「断言不变」边界：resumeIdentification 被删后，原用例中 3 条断言（resumed.artist.status、
+   resumed.fetchScope、identification_resumed 事件数）失去断言对象，随之删除；保留并可复跑的语义断言为
+   「确认前不放开抓取（fetchScope 为 null）」「识别失败保持待识别（status='pending_identity'）」以及
+   「确认后才入抓取集合」。这是删函数的必然结果，未借机放宽其它断言。
+
+3. db.test.js 的 user_version 5→6 属迁移 006 的必然后果（migrate() 以文件名号写 user_version），
+   只改期望值，未改用例结构、未改 EXPECTED_TABLES。
+
+4. 542 用例名按要求改写后不再含「重复解除不产生重复记录」字样，但该行为断言（repeat.removed=false、
+   binding_removed 事件数=2、文件哈希与目录清单不变）原样保留在用例体内。
+
+5. m1-deferred.md 新节标题按派单为「542 作品归属重算移交」，554 按「同节追加」写入同一节（标题不含 554）；
+   如需分节，属记录层文字改动，不涉本轮判定。
+
+6. 未改：三份文本候选、fill.json 任何判定字段、ledger/、tools/、02_、M2—M6 代码、npm 依赖与 lock 文件。
+   本轮无新增依赖，无出网调用，未起服务、未跑 Playwright。
+
+
+§6 r3 / SRM-B01（二审整改）
+----------------------------
+
+依据：artifacts/B03/plan-second-review-m01.md §3，本轮唯一阻断 SRM-B01（seq 543 / GM-010）。
+范围：只改 src/server/identity/binding.js 的人工改判分支、新增 1 条 543 用例、重出 candidates/m01-tree.txt。
+未动：三份文本候选、fill.json 判定字段、ledger/、tools/、M2—M6、542/554 的已改内容、自动路径、npm 依赖。
+
+6.1 改动前（src/server/identity/binding.js:91-94）
+
+    // 537 (3)：人工改判到另一画师时只记录冲突，交冲突检测只读呈现。
+    repo.addEvent('binding_conflict', `account:${manual.id}`, `from:${manual.artist_id} to:${artistId}`);
+    repo.reassignAccount(manual.id, artistId, 'manual');
+    return { skipped: false, account: repo.getAccount(manual.id), created: false };
+
+6.2 改动后（src/server/identity/binding.js:91-97）
+
+    // 537 (3)：人工改判到另一画师时记录冲突，交冲突检测只读呈现；
+    // 543：改判成功后与其他人工绑定分支同一后置条件——目标画师确认并登记抓取范围。
+    repo.addEvent('binding_conflict', `account:${manual.id}`, `from:${manual.artist_id} to:${artistId}`);
+    repo.reassignAccount(manual.id, artistId, 'manual');
+    repo.setArtistStatus(artistId, 'confirmed');
+    repo.addFetchScope(artistId);
+    return { skipped: false, account: repo.getAccount(manual.id), created: false };
+
+  说明：binding_conflict 事件保留（未删、未改内容）；新增两行与「新建人工绑定」:122-123 及
+  「人工覆盖自动绑定」:106-107 是同一后置条件；未新增分支，未动 537/538 的自动跳过分支，
+  未动 542/554。confirmCandidate 仍复用 writeBinding，随之取得同一后置条件。
+
+6.3 新增用例（tests/integration/identity/binding.test.js:138-156）
+
+  测试名：543 已有人工绑定的账号改判给另一画师后，目标画师确认并纳管抓取
+  断言：moved.account.artist_id=新画师；binding_origin 仍 manual；原画师 countAccounts=0；
+        新画师 countAccounts=1；新画师 status=confirmed；getFetchScope(新画师) 非空；
+        binding_conflict 事件数=1（改判痕迹保留）。
+  不预置条件：目标画师以 repo.createArtist() 默认建立，绑定前显式断言 status=pending_identity 且
+        getFetchScope=null；未改现有 543 用例（repository.test.js:19）或其它已有断言。
+
+6.4 自验（本席实跑，末行）
+
+  $ npm test
+    ℹ tests 49  ℹ suites 0  ℹ pass 49  ℹ fail 0  ℹ cancelled 0  ℹ skipped 0  ℹ todo 0
+    （整改前 48；新增 1 条 = 本条 543 人工改判用例）
+
+  $ npm run build
+    ✓ built in 5.62s   EXIT=0（末次实跑；首次 5.03s，均 exit 0）
+
+  $ node tools/verify-batch-plan.mjs       → PASS V1–V7
+  $ node tools/verify-schedule.mjs         → PASS SCHEDULE（55 项 / 1120 条）
+  $ node tools/verify-batch-table.mjs B03  → 统计：未实现 196 / PASS BATCH-TABLE B03
+
+6.5 绑定物与哈希
+
+  旧 m01-tree.txt：4,127 B  F680A3175AAAEDA4A726B138F63B26AD6418D8B9D9FA906C71810ED7C215F945（覆盖后作废）
+  新 m01-tree.txt：4,127 B  9BDDB0AAD52D6D971DC9F9B985564E16B439060DC1935B71FCCF2B2A852754BA
+    变更行 2 条：src/server/identity/binding.js 10444→10646 B、
+                 tests/integration/identity/binding.test.js 8397→9531 B；其余 39 行逐项不变。
+    总字节数与旧档巧合相同（两行增量的十进制位数未变），哈希不同。
+    取数核验：41/41 行大小与哈希相符；清单与磁盘 src/、tests/ 及四个根配置的文件集合相等（多 0、缺 0）；路径序。
+    格式：`<相对路径> <字节> <sha256 小写>`、正斜杠、LF、UTF-8 无 BOM、末行不带换行。
+
+  三份文本候选（开工前后同值，本席自算）：
+    construction-plan.md  59,636 B  4B5601EDFC35A7298F3D19EB64971962D2EF7CB3D05AED8E42F9EC6E367A785A
+    fill.json            193,005 B  24FF3038312EF3343472CE6AA0584DC1B50C41F05AD11245960FBDAE7A99B903
+    rule-table.md        363,663 B  FD68AC04F3C6BD35E2A98D1F951428CECC117128486E420D1D2B163A8DCD8253

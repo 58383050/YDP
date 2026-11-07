@@ -1,0 +1,73 @@
+// 画师侧栏读模型：跨域只读组装，不写表（方案 §3.3）。
+// 身份域可读部分：画师行、名称、账号、勾选与待确认状态（M1/M2 既有消费面，形状不变）。
+// 账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入
+// health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health
+// （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
+// 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；
+// 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
+import { hoverNames, searchArtists } from '../identity/names.js';
+
+export function listArtistPanel(repo, { q = '', health = null } = {}) {
+  // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
+  // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
+  const faultState = health === null ? null : health.getFaultState();
+  const openFaultsByAccount = new Map();
+  if (faultState !== null) {
+    const detailByIssue = new Map();
+    const issueByFaultId = new Map(faultState.faults.map((f) => [f.id, f.issue]));
+    for (const e of faultState.events) {
+      const issue = issueByFaultId.get(e.faultId);
+      if (issue !== undefined) detailByIssue.set(issue, e.detail);
+    }
+    for (const f of faultState.faults) {
+      if (f.state !== 'open') continue;
+      const list = openFaultsByAccount.get(f.accountId) ?? [];
+      // 172（B14 批内移交 M4）：open 故障携带共享标识 issue，右键入口经同一 sharedIssueId
+      // 指向同一处理对象；M3 不自建第二套处理区，F13 宿主随 M4 建面即接。
+      list.push({ issue: f.issue, kind: f.kind, detail: detailByIssue.get(f.issue) ?? '' });
+      openFaultsByAccount.set(f.accountId, list);
+    }
+  }
+  const rows = repo.listArtists().map((artist) => {
+    const names = hoverNames(repo, artist.id);
+    let accounts = repo.listAccounts(artist.id).map((account) => ({
+      id: account.id,
+      platform: account.platform,
+      accountUid: account.account_uid,
+      displayName: account.display_name,
+      status: account.status,
+    }));
+    if (health !== null) {
+      accounts = accounts.map((account) => {
+        const rec = health.getRecord(account.id);
+        return {
+          ...account,
+          health: {
+            state: rec.state,
+            faults: openFaultsByAccount.get(account.id) ?? [],
+          },
+        };
+      });
+    }
+    return {
+      artistId: artist.id,
+      name: repo.currentName(artist.id),
+      status: artist.status,
+      selected: repo.isSelected(artist.id),
+      formerNames: names.formerNames,
+      platformNames: names.platformNames,
+      accounts,
+      // 558：账号待确认状态随画师行显示，不落独立页面。
+      pendingArchive: accounts.some((account) => account.status === 'pending_archive'),
+    };
+  });
+  const needle = q.trim();
+  // R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；
+  // 侧栏只消费命中 id 集合，不再自行按名称字段过滤。
+  let artists = rows;
+  if (needle) {
+    const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));
+    artists = rows.filter((row) => hits.has(row.artistId));
+  }
+  return { artists, counts: { total: rows.length } };
+}

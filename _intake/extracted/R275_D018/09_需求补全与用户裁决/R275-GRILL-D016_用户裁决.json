@@ -1,0 +1,72 @@
+{
+  "decision_id": "R275-GRILL-D016",
+  "status": "LOCKED_USER_DECISION",
+  "decision_date": "2026-11-01",
+  "choice": "B",
+  "origin": "用户原话：“R275 Grill 第16题我选择 B。请先复核G196/G199/G201/G203及所有后发规则，确认不重复后，以D015最终精简ZIP为基底追加D016，保留全部有效规则和D001-D015历史裁决，清理已解决的冗余，更新索引和SHA256，交付完整ZIP并继续严格去重审查。”",
+  "subject": "F17异常筛选同批新增多位画师：点击合并人数提示后先列出本批真实新增画师，由用户选定一位再精确定位",
+  "duplicate_review": {
+    "conclusion": "CONFIRMED_NEW_LOCAL_PRODUCT_DECISION",
+    "rules_checked": [
+      "G-CAND-150",
+      "G-CAND-180",
+      "G-CAND-193..204",
+      "G-CAND-402..441",
+      "GENERAL_LOCKED G15/G19/G29/G30/N01..N16",
+      "PF_CURRENT",
+      "FS_CURRENT_EFFECTIVE",
+      "GM_F01..GM_F15",
+      "DO_NOT_REASK",
+      "R275-GRILL-D001..D015"
+    ],
+    "reason": "G196 E04=C已决定有新异常画师时短提示且不强制跳转；G199 E07=B已决定同批次新增的不同画师数，G201 E09=B只新增已有画师待办时不弹新增人数提示；G203 E11=B已决定点击才定位且明确将同批多位定位交互留作后续。G402..441为S04抓取成果的其他通知作用域，不能混淆。D001-D015中无针对F17同批多目标选择的裁决。",
+    "unresolved_independent": "F17该提示何时失效、点击弹出名单后原提示何时移除，未由本条授权决定，需后续查重。"
+  },
+  "effective_requirement": [
+    "仅当F17左侧500px画师列表的“需要人工确认”异常筛选已启用，且一次后台真实更新使至少两位不同画师首次进入当前异常筛选集合，按G199短提示显示本批新增不同画师人数。",
+    "用户主动点击该次“新增N位待确认画师”提示时，先展示本批真正新进入的画师列表供选择，不自动定位第一位、不连续轮转；每位画师只出现一条名单选项，同画师多待办不复制。",
+    "用户明确选择名单中某位后，定位左侧当前真实筛选集合内该画师并使其可见；按现行L02排序和G129滚动定位，不擅自改变勾选、名称搜索、其他筛选、任务或F13处理焦点。仅定位、不可自动执行人工决定或打开F13。",
+    "如果提示对应画师已被合法处理并退出筛选或已无法核实定位，不能冒充定位成功或跳转其他画师；可以如实显示不可定位，名单和定位始终基于真实当前状态。取消选择不得产生业务副作用。",
+    "与S04独立抓取成果G402—G441的每画师独立新加入提示完全隔离；其5秒倒计时、滚动容器和点击清除语义不因此套用于F17异常画师提示。",
+    "F17此人数提示的到期、关闭与名单呈现细节未由B决定；原G203对此仍保留真实未决的生命周期边界。"
+  ],
+  "references": [
+    "G-CAND-150",
+    "G-CAND-193",
+    "G-CAND-196",
+    "G-CAND-199",
+    "G-CAND-201",
+    "G-CAND-203",
+    "G-CAND-402",
+    "G-CAND-404",
+    "GENERAL_LOCKED G30"
+  ],
+  "previous_decisions_preserved": [
+    "R275-GRILL-D001",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003",
+    "R275-GRILL-D004",
+    "R275-GRILL-D005",
+    "R275-GRILL-D006",
+    "R275-GRILL-D007",
+    "R275-GRILL-D008",
+    "R275-GRILL-D009",
+    "R275-GRILL-D010",
+    "R275-GRILL-D011",
+    "R275-GRILL-D012",
+    "R275-GRILL-D013",
+    "R275-GRILL-D014",
+    "R275-GRILL-D015"
+  ],
+  "cleanup": {
+    "old_pending_resolved_in_G193": "草稿保留由G197+D002+D003锁定",
+    "old_pending_resolved_in_G196": "新增人数口径由G199、G201锁定",
+    "G203_partial": "已解决“多位同批”定位方式，仅提示生命周期仍未决",
+    "modified_rule_ids": [
+      "G-CAND-193",
+      "G-CAND-196",
+      "G-CAND-203"
+    ],
+    "stale_fragments_removed_or_narrowed": 3
+  }
+}

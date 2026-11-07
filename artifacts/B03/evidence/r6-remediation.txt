@@ -1,0 +1,55 @@
+B03 施工方案 一审 r5 整改记录（r6 候选）
+执行：B03 整改执行席（非审核席），2026-11-04
+范围：主控已裁定的 5 处改动。未动 src/、tests/、ledger/、tools/。
+
+一、候选字节与 SHA256（改动前 / 改动后）
+
+改动前（= 一审 r5 报告 §1 三行，已自算复核一致）
+  construction-plan.md  59277 B  9180B97B057D450EE17743CEDBC7CF3C49FE94D0C9F5010BBB865F607BC5A57E
+  fill.json            191976 B  DFABBDAA9B8757CFAD1918ABB3A04171D9A498FD116416EC96E24A5F229DD4D5
+  rule-table.md        362639 B  CCFD42F6FF8659BB60AA32E5D73268E9054C7E3B98776B7B420E006927873202
+
+改动后（r6 候选）
+  construction-plan.md  59325 B  A4957AAA940392695F0C9A0B0F3923047D297C33CFDBC0078C4C7647F8AF29F1
+  fill.json            192629 B  99D269826AD86B4EEEB9035E12A309A14B3D8B9501D48AD59D9F342BB409A3D4
+  rule-table.md        363292 B  F6BAF0F470C6D1610AEA4295FA5F0D954BBF2A7F2EDA667A2931A6416765122C
+
+行尾：三份均 LF-only（CR 0），末字节 0x0A。行数：方案 762 LF（761 行 + 末空段，较前 +1 行为 §13.2 新增行）。
+
+候选快照（artifacts/B03/candidates/）
+  改前：construction-plan.9180b97b.md / fill.DFABBDAA.json / rule-table.CCFD42F6.md
+  改后：construction-plan.a4957aaa.md / fill.99d26982.json / rule-table.f6baf0f4.md
+
+二、实际改动行（与改前快照逐行 diff，差异仅下列各项，无其他行变动）
+
+fill.json（Edit 定点替换，缩进/换行/键序未变，未用 sort_keys）
+  :147   rows["129"].plan 第 (3) 项整句替换（(1)(2)(4) 未动）
+  :1001  rows["558"].plan 第 (3) 项整句替换（(1)(2) 未动）
+  :1378  notes[0] 整条重写（notes 仍 15 条，rows 仍 196 键）
+
+construction-plan.md
+  :20    §0 表格「需回一审的内容层变更」格 → 「3 项：seq 129 的 plan(3)、seq 558 的 plan(3)、notes[0] 实测重写；均待一审 r6 结皇」
+  :730   §13.2 删去行首「- **无。** 」，保留 seq 588 登记句（源 seq 588｜目标 seq 738｜B06）其余逐字未改
+  :731   §13.2 末尾新增一行「- 【已授权】M0 基座经用户 2026-11-04「开工」授权，按追认处置。」
+         （§1.4 现文无「出口 0」条——grep「出口 ?0」0 命中，仅 :43 标题；按任务书回退路径落在 §13.2 末尾，未新开小节）
+
+rule-table.md
+  由 tools/export-batch-table.mjs B03 重新导出（tools 内存在规则表导出脚本，未手工改字）。
+  与改前快照逐行 diff：仅 3 行变化——:21（seq 129 plan 列）、:143（seq 558 plan 列）、表尾 notes[0] 说明行；
+  其余 223 行逐字不变。已用脚本逐字断言：两行 plan 列 === fill.json rows[seq].plan（IDENTICAL）。
+  命令输出：B03：196 条，已判定 196，未判定 0
+
+三、校验器末行（本会话实跑，均 exit 0）
+  node tools/verify-batch-plan.mjs      → PASS V1–V7
+  node tools/verify-schedule.mjs        → PASS SCHEDULE（55 项 / 1120 条）
+  node tools/verify-batch-table.mjs B03 → PASS BATCH-TABLE B03（T1—T7 全 PASS，统计：未实现 196）
+
+四、待主控确认（未自行改字）
+  construction-plan.md:20 的「均待一审 r6 结皇」按任务书逐字落地；「结皇」疑为「结案」笔误。
+  如需改为「结案」，属文字改动，请主控裁定后另派；本席未自行改写。
+
+五、无意外改动
+  本会话写入仅 7 个文件：3 份候选（fill.json / construction-plan.md / rule-table.md）、3 份快照（candidates/）、本证据文件。
+  git status 显示的其余 M/?? 项（AGENTS.md 13:18、ledger/* 11-03、tools/* 11-03、src/ 16:17—16:33、tests/ 16:20—16:37 等）
+  均为本会话开始前既有状态，mtime 均早于本次操作，本席未写入。
+  fill.json 与 rule-table.md 的差异经与改前快照逐行比对，全部落在上述 3 个判定字段内（各 3 行）。

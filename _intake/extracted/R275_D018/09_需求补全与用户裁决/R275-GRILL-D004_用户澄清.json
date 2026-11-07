@@ -1,0 +1,39 @@
+{
+  "decision_id": "R275-GRILL-D004",
+  "status": "USER_CLARIFICATION_LOCKED_EXISTING_REQUIREMENTS_REAFFIRMED",
+  "decision_date": "2026-11-01",
+  "origin": "用户在R275 Grill第4题指出：“相似度检索完成是针对当前已勾选画师的动态提醒，每次勾选都要重新进行核实，包括重启”。",
+  "decision_kind": "已有规则澄清与重复提问纠正，不把未选择的A/B/C冒充用户已选",
+  "subject": "A01 / F13 当前已勾选画师的相似度检索实时状态和完成提醒",
+  "effective_requirement": [
+    "“相似度检索完成”不能作为一条脱离当前勾选画师范围的跨重启固定成功标记；当前范围变化、真实后台状态变化以及程序重启后，都必须根据当前实际勾选范围及可信的必要相似度检索任务状态重新核实。",
+    "当前勾选范围内，只要有任一画师必要相似度检索处于待做、正在执行或失败重试，则现有数字提醒框按G-CAND-111为红底；仅当全部必要任务真实完成且无残留时为绿底；无勾选时沿用既有空态。任何历史完成条目、上次运行显示状态或缓存的UI颜色都不得代替真实重核。",
+    "勾选范围改变立即重评展示结论；取消勾选仅使该画师不属于当前聚合结果，不因而擅自取消其既有后台任务。后台任务本身及G14/G15每画师真实完成和重排时合并提示的语义不改变。",
+    "“每次勾选都要重新进行核实”按核实既有真实任务与实际完成状态的需求处理；本条不授权每次勾选、取消勾选或启动时无条件重跑已经完成的相似度计算，不新增未授权抓取。是否需要实际执行新任务仍由既有准入、相似度与重试规则判断。",
+    "跨重启的已处理通知历史依GENERAL_LOCKED G30（N02、N03、N04）办理：已解决/已完成历史在本次运行可保留到用户清理；后端/程序重启不恢复历史完成通知，而从实际进行中任务、登录状态及尚未处理人工待办重建活动通知。其余已Locked N系列不改。"
+  ],
+  "important_correction": "原Grill第4题“已经完成的通知是否跨重启保留”错误地把已由G30/N03-A解决的事项视为未决，故撤销该选择题；本D004记录用户对A01动态范围的明确澄清，不是选择该题的A/B/C。",
+  "scope": "ONLY_A01_CURRENT_SELECTED_ARTISTS_SIMILARITY_STATUS_REVALIDATION_AND_G30_NO_REASK",
+  "references": [
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-111",
+    "02_现行规则原件_已修正/DOMAIN_LOCKED.json#G-CAND-111",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G14",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G15",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G30",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G-N05-N08",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G-N09-N12",
+    "02_现行规则原件_已修正/GENERAL_LOCKED.json#G-N13-N16"
+  ],
+  "not_decided": [
+    "未将本轮讨论扩展为其他A02-A34类别的持久化或界面改动。",
+    "未以本次澄清批准每次切换勾选都无条件重跑已完成的相似度计算。",
+    "未修改历史真实任务结果、通知排序或旧项目实现。"
+  ],
+  "previous_decisions_preserved": [
+    "R275-GRILL-D001",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003"
+  ],
+  "original_rules_unchanged": true,
+  "new_G_number_created": false
+}

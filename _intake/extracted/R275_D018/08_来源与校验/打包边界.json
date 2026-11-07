@@ -1,0 +1,15 @@
+{
+  "business_code_files": [
+    "01_唯一授权代码基底/Yande.re 瀑布流浏览-0.37.5.user.js"
+  ],
+  "utility_code_files": [
+    "核查R275.py"
+  ],
+  "old_implementation_files": 0,
+  "byte_preserved_entries": 42,
+  "product_rules_changed": true,
+  "functional_tests_executed": false,
+  "old_source_candidate_columns_removed": true,
+  "engineering_wrappers_regenerated": true,
+  "rule_curation_note": "仅移除/更新已被后发规则或D001—D012裁决覆盖的过期待Grill句，不增删规则ID，不改有效行为"
+}

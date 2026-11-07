@@ -1,0 +1,406 @@
+{
+  "00_开发从这里开始.md": {
+    "sha256": "f2ef616f20fe517096bdcd28e131198497e8be58aa7e2b6f1e03266946c1f931",
+    "bytes": 4747
+  },
+  "01_唯一授权代码基底/Yande.re 瀑布流浏览-0.37.5.user.js": {
+    "sha256": "c2e1aee9f250f17069e2dda5e74b00f4c5da7d20fb88faea0ac4e42ea75696cc",
+    "bytes": 469175
+  },
+  "02_现行规则原件_已修正/DOMAIN_LOCKED.json": {
+    "sha256": "e811e262104441cf89fe30de36a01149cb8bd4e6e84919d9edbee64c40b1028b",
+    "bytes": 13858
+  },
+  "02_现行规则原件_已修正/DO_NOT_REASK.json": {
+    "sha256": "af8abe7bc9478db80df334e80192cd13c33c4455224c78689c6682325e690e9c",
+    "bytes": 26647
+  },
+  "02_现行规则原件_已修正/FS_CURRENT_EFFECTIVE.json": {
+    "sha256": "49993932caf518532e46fef1b7985888bcabb138ace61fadc25846ce880cdc49",
+    "bytes": 10839
+  },
+  "02_现行规则原件_已修正/GENERAL_LOCKED.json": {
+    "sha256": "9f034cfaf887556cb6ad43fc6604e4af9b47ba2805e075ef02196c11c5a9b3c4",
+    "bytes": 18832
+  },
+  "02_现行规则原件_已修正/GM_F01.json": {
+    "sha256": "1729a039bece3c8416c8cdf841708b77f55022784a70ed0d7f767866420222f9",
+    "bytes": 4252
+  },
+  "02_现行规则原件_已修正/GM_F02.json": {
+    "sha256": "23964eaf74c63f8bac6252053e9ca623eb81fab41e85dea9368ef767af9a064f",
+    "bytes": 4435
+  },
+  "02_现行规则原件_已修正/GM_F03.json": {
+    "sha256": "aba6ada53b2ddc3fbf8a71fe552b0458c925e432fd4bad8e56494913e942a31a",
+    "bytes": 4549
+  },
+  "02_现行规则原件_已修正/GM_F04.json": {
+    "sha256": "31df32deaa82319d9b2c52887198fc7ad881051334ad4f6d77a642cd58026c8e",
+    "bytes": 5203
+  },
+  "02_现行规则原件_已修正/GM_F05.json": {
+    "sha256": "331374a1ac82232676812449012633127e5fc2f251f60427aec89af4bdbaf3d5",
+    "bytes": 5567
+  },
+  "02_现行规则原件_已修正/GM_F06.json": {
+    "sha256": "b902a85de7889d3ecf657beb7935d810ff60bdc6c1713dd14849e238936de648",
+    "bytes": 2666
+  },
+  "02_现行规则原件_已修正/GM_F07.json": {
+    "sha256": "63228a5b28123d970d907c60681bc2bf1bedf6b54e6f224f78e306525b2e1904",
+    "bytes": 2634
+  },
+  "02_现行规则原件_已修正/GM_F08.json": {
+    "sha256": "bedc4a456ad58987f2648a5d766fa426fe359bd323a2707f76ce85e5fd2843fa",
+    "bytes": 5803
+  },
+  "02_现行规则原件_已修正/GM_F09.json": {
+    "sha256": "7e17f053b8295f645757f96ddf70c555333af920651dea7e0da647d95b1cafe7",
+    "bytes": 1879
+  },
+  "02_现行规则原件_已修正/GM_F10.json": {
+    "sha256": "951d62ad2a10817975288803282356e5719d1e8b352a6de1a16f76b68427fd2f",
+    "bytes": 1651
+  },
+  "02_现行规则原件_已修正/GM_F11.json": {
+    "sha256": "b600327da0a2499dcc6dc034af205f2621e737604b932ca1b3ad2a4a6cd20288",
+    "bytes": 5433
+  },
+  "02_现行规则原件_已修正/GM_F12.json": {
+    "sha256": "021fa0cef875faf6fda67e79c49e4502dff1c2b9cc3a8b7e91ec97210aab6fd1",
+    "bytes": 1740
+  },
+  "02_现行规则原件_已修正/GM_F13.json": {
+    "sha256": "9c3c3044ba462126e7bee21db79479f0f8f8846414b102ca2658795f69009841",
+    "bytes": 407
+  },
+  "02_现行规则原件_已修正/GM_F14.json": {
+    "sha256": "82743613bb775ef6040428d48ad9671dab3829adb923486d8cf22bf1892b2f5b",
+    "bytes": 2205
+  },
+  "02_现行规则原件_已修正/GM_F15.json": {
+    "sha256": "2712544e945c7b34c6c30f06593054af8f2b895acfc7f31c7fa084531078df00",
+    "bytes": 560
+  },
+  "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json": {
+    "sha256": "3aca24f7fccc50694f05921b86e4103fdace6b9aecee3ec3e95d8d429fdf8908",
+    "bytes": 925505
+  },
+  "02_现行规则原件_已修正/PF_CURRENT.json": {
+    "sha256": "9a703bc49731001451c7422e6fb6a36b127d7103d1217303535199b08ef16aa3",
+    "bytes": 24050
+  },
+  "02_现行规则原件_已修正/RULE_PRECEDENCE_G557.json": {
+    "sha256": "17b38210aafa64a2b8888c65bd1ee0ebdc50b56fe319d7afa5d3dc475974cb19",
+    "bytes": 2008
+  },
+  "02_现行规则原件_已修正/S_CURRENT.json": {
+    "sha256": "e32ed06ac8f171ab68f22d7c3fdd7a88283b11c87339d5b71584b4d18db743e5",
+    "bytes": 6853
+  },
+  "02_现行规则原件_已修正/UI_CHOICES_EFFECTIVE.json": {
+    "sha256": "c3343e1929033f4b6516562211a674419b67a4f7814e1ef69dc3fe884097807c",
+    "bytes": 9318
+  },
+  "03_按模块检索当前规则/M00_全局安全与禁复活.json": {
+    "sha256": "6c1ff923327da60911e29990b9563673ab8c699a5a71c5777da6bd279297dbde",
+    "bytes": 3704
+  },
+  "03_按模块检索当前规则/M00_全局安全与禁复活_README.md": {
+    "sha256": "657adb1ac72b3deb76706a46907c2c1e9e7172a87140c8a0c67a56ab7f6aaf33",
+    "bytes": 272
+  },
+  "03_按模块检索当前规则/M01_瀑布流与顶栏和分页.json": {
+    "sha256": "9f48b2a492bc79f04ed4413b6f3b169fb23420e86c065cc6fbbac7e78fa728d8",
+    "bytes": 70907
+  },
+  "03_按模块检索当前规则/M01_瀑布流与顶栏和分页_README.md": {
+    "sha256": "8abe0d9f1c95b9768a39b63d6a8a12b601e77176813dc70e12191e9b84d2b618",
+    "bytes": 279
+  },
+  "03_按模块检索当前规则/M02_画师列表与身份归属.json": {
+    "sha256": "1ca7fffeeeb620318f0fb38bf62dbf1800b63fd6d6b41a3cb1ceffc904fc5dd5",
+    "bytes": 174588
+  },
+  "03_按模块检索当前规则/M02_画师列表与身份归属_README.md": {
+    "sha256": "ba87155ebf474804151392fdca3fc640f00ca593958a9c09e0bfde55b24877e9",
+    "bytes": 280
+  },
+  "03_按模块检索当前规则/M03_来源适配与网络故障转移.json": {
+    "sha256": "2ad27e448e5d306997b4bc7084cab11831a07424c8db49e4bbb95909d93103e0",
+    "bytes": 24300
+  },
+  "03_按模块检索当前规则/M03_来源适配与网络故障转移_README.md": {
+    "sha256": "3d73f47c5df88aef2c9fd65d6c613d22c847cc82541afc21a654102ada7bbc09",
+    "bytes": 291
+  },
+  "03_按模块检索当前规则/M04_下载图片与缓存.json": {
+    "sha256": "30b2e3a4b168f6482d8f1d64f34d807969c9b08ff0b4bcea43c92f3cfb6f3e3c",
+    "bytes": 6629
+  },
+  "03_按模块检索当前规则/M04_下载图片与缓存_README.md": {
+    "sha256": "cefff61a527415bb7e49bd9967dd4c3bc817b113934b3bf44674039625cc68e0",
+    "bytes": 267
+  },
+  "03_按模块检索当前规则/M05_S04二级检索索引.csv": {
+    "sha256": "86a45f8c41268ca04cd889999e9b900803ce7a1c3c6e6a6871e4eed1b317a97f",
+    "bytes": 82504
+  },
+  "03_按模块检索当前规则/M05_S04仪表盘与抓取.json": {
+    "sha256": "62fbd9a8361d8604425b069164aebd2440c8aef80ef7b6732f4802ca787d7be7",
+    "bytes": 568339
+  },
+  "03_按模块检索当前规则/M05_S04仪表盘与抓取_README.md": {
+    "sha256": "4a23002f0bcf55572f3e81dc621cc8a47bb332f4301435d564e7937e2371b79a",
+    "bytes": 268
+  },
+  "03_按模块检索当前规则/M06_原版设置与扩展设置.json": {
+    "sha256": "f3d4395b5173ffe8f3938d8e48eff12f0694ec4ce081970a2606578914e50819",
+    "bytes": 38271
+  },
+  "03_按模块检索当前规则/M06_原版设置与扩展设置_README.md": {
+    "sha256": "83ed5a7dc29e4b60a0e97c96971aea75e0aef4b6ce8250550f6b885bf7c7cc12",
+    "bytes": 279
+  },
+  "03_按模块检索当前规则/M07_备份与迁移和数据安全.json": {
+    "sha256": "771684fd1a877fef6334fc460fc29767e3943ea43cc8ea3827afea84d5f3dd18",
+    "bytes": 18614
+  },
+  "03_按模块检索当前规则/M07_备份与迁移和数据安全_README.md": {
+    "sha256": "6afeb624c5d215d1dc0d1aedb86205a4c9981d76b5067dcb8f5c31de616f45c9",
+    "bytes": 285
+  },
+  "03_按模块检索当前规则/M08_杂图反向搜图.json": {
+    "sha256": "3693cf845ca50cb6b7a66b9866e64a2b4ad9709db70034602bf988c7a1fc9e55",
+    "bytes": 13755
+  },
+  "03_按模块检索当前规则/M08_杂图反向搜图_README.md": {
+    "sha256": "ea6ddc59ac205722c5884e794a17d570f36d47fecfb204fc6406ca83acee98b0",
+    "bytes": 260
+  },
+  "03_按模块检索当前规则/M09_通知与人工审核.json": {
+    "sha256": "2eb3d94c22145736beb901c52025559fe4d345ff4f0fe3d9bc8dd4476a0be675",
+    "bytes": 1967
+  },
+  "03_按模块检索当前规则/M09_通知与人工审核_README.md": {
+    "sha256": "791c6da8da28a4788bf5c6fe3fe5765cbf661f5a77c517f6f4533c9f5e86b0d7",
+    "bytes": 266
+  },
+  "03_按模块检索当前规则/M10_其他已锁定产品规则.json": {
+    "sha256": "9e9142ee60f990db426a544671c87ad7e693284fd19c104d43ee0adf2f011b5e",
+    "bytes": 4461
+  },
+  "03_按模块检索当前规则/M10_其他已锁定产品规则_README.md": {
+    "sha256": "13c73e55c8694ca422642db3488285b7e5ff2798855851cafdd81a5fc650e608",
+    "bytes": 279
+  },
+  "04_开发执行与验收/G_需求到新实现_验收矩阵.csv": {
+    "sha256": "85bbd370b8ea4c34040a4c5ab309e0a2e9d203970b4fd5c0ee7e7cceb54ec744",
+    "bytes": 207090
+  },
+  "04_开发执行与验收/不要重复提问与禁止恢复清单.md": {
+    "sha256": "59c9b6a6c1a10a78ebcb4804d5f90e9ba13a464e9a7ed2bcbba913202abc195e",
+    "bytes": 317
+  },
+  "04_开发执行与验收/施工与阶段边界.md": {
+    "sha256": "1832950c70be785ea19eec865bc05942297988ba2f504250ebffdbdacaaca993",
+    "bytes": 800
+  },
+  "04_开发执行与验收/质量与交付状态模板.md": {
+    "sha256": "c4e3f444644238fe23f6607f1d0e16f36139b0dd0c05c116ddfd0d84eaa56add",
+    "bytes": 334
+  },
+  "04_开发执行与验收/非G规则完整索引.csv": {
+    "sha256": "02903e4b85f750c30087936ca3cdfc5c7545925cd54df71a924d8b88b18f8cb5",
+    "bytes": 147626
+  },
+  "05_规则效力证据_非工程施工指令/00_阅读边界.md": {
+    "sha256": "6dbf79bdad309aea4f2af57edc1d328e1cbfef203a8c26b3eed1d707309b7d22",
+    "bytes": 341
+  },
+  "05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv": {
+    "sha256": "b4735dd52b6c594601a04dcdbc90aa70829e8dd5aace30adb68d9ca757bb9478",
+    "bytes": 1193
+  },
+  "05_规则效力证据_非工程施工指令/02_已清理历史阶段语句_统计.csv": {
+    "sha256": "bc3efa77a43fad413502239ec1e94abb97a36899d7c5db066c81ee7e4a47dc28",
+    "bytes": 2088
+  },
+  "05_规则效力证据_非工程施工指令/03_规则效力与模块校验索引.csv": {
+    "sha256": "3a09c60f29b86063f8eacb60be265552b3884dd2969d88f59b32e02025283af6",
+    "bytes": 130121
+  },
+  "05_规则效力证据_非工程施工指令/R270_原版设置23字段_最终决议与验收门控.csv": {
+    "sha256": "c48e7066127c19aa4c9946b45ee5749cc9173350215483f5fefcf8cdff661ffe",
+    "bytes": 6806
+  },
+  "05_规则效力证据_非工程施工指令/R270_原版设置专项实现与验收清单.csv": {
+    "sha256": "729ba1775649396a7807f4bef1fd587ea7275772402407bff941e34ccbf724cb",
+    "bytes": 1879
+  },
+  "05_规则效力证据_非工程施工指令/SETTINGS-ADAPT_R270_Q9B_Locked与设置适配专项决策结案.md": {
+    "sha256": "fcd180b790e268441a655ccfe7152a1f85ac2e15cd8101ea1cae1b125fa4293c",
+    "bytes": 8134
+  },
+  "05_规则效力证据_非工程施工指令/不能自动裁决的规则与后发覆盖.md": {
+    "sha256": "f23a94c705d49fbf3aa1de8c989a37edc225ae2595f67774bb99e52806577d40",
+    "bytes": 1436
+  },
+  "05_规则效力证据_非工程施工指令/已删除决议索引_仅编号和最终效力.csv": {
+    "sha256": "c8e521a767b3b11580e90d8cb391a58d717208a29cbe1fc2e9159129cb9d3ec7",
+    "bytes": 1018
+  },
+  "05_规则效力证据_非工程施工指令/确认删除与纠错决议.csv": {
+    "sha256": "86e8f16f687daecf937d1081c5777e0aff4e53c082bce44b44477e6e93fdf3b0",
+    "bytes": 2160
+  },
+  "05_规则效力证据_非工程施工指令/部分覆盖决议修正清单.csv": {
+    "sha256": "9bb99954082d7fcc101e2d063cd9bc2a5392052efd00d695f22fd137d53af809",
+    "bytes": 378
+  },
+  "06_后发工程决定与裁决/G557_规则效力裁决.md": {
+    "sha256": "9452f086faa6693aa8706ba3639eae5f25e842d0d37f20b4b8f0377964f81608",
+    "bytes": 2479
+  },
+  "06_后发工程决定与裁决/R275_后发工程决定.md": {
+    "sha256": "cae0f2f4d5de2fae2b4f4d5db495eadf091b8cec5945e0839a3cd06f7ef374ba",
+    "bytes": 1970
+  },
+  "07_工程规范与审核/00_快照适用边界.md": {
+    "sha256": "1314788ebe668ede25110887f92ebb075d8c03a014bd627452042e365c65befb",
+    "bytes": 774
+  },
+  "07_工程规范与审核/技能快照/SKILL.md": {
+    "sha256": "fccb305199cdc4a726374a53f6f1ed9abd8b4f61ab2f4c02d0adbbbc97cab202",
+    "bytes": 29560
+  },
+  "07_工程规范与审核/技能快照/references/first-review.md": {
+    "sha256": "95456e5acc87e9d3dbc9858428a0bc91ae39335caf22daf4e2b3e224b97e4aa1",
+    "bytes": 3591
+  },
+  "07_工程规范与审核/技能快照/references/stage-acceptance.md": {
+    "sha256": "1a4cbbf2f2d2670ebab3109453874f484669b2673adf4597c9ae68bb112fb54a",
+    "bytes": 23390
+  },
+  "07_工程规范与审核/来源约束规范审核.md": {
+    "sha256": "92a59e13bf9b4410f6e823979a5ed10bba721ac8c263a82304a599e45775977f",
+    "bytes": 2086
+  },
+  "08_来源与校验/R274_保留来源.json": {
+    "sha256": "201ff83c3ad1a6d269768c5e87dea1df250cb7fe6e2d327603c54da54c3dc2b9",
+    "bytes": 16388
+  },
+  "08_来源与校验/R274_排除条目.json": {
+    "sha256": "ef58c2f45dd2c620586ec1c68d00853ff6be367624ffb76a8e4d6f4b564da31d",
+    "bytes": 95542
+  },
+  "08_来源与校验/打包边界.json": {
+    "sha256": "7bf472d4294887fc89f2670537ebdf68e709e89e61fc62eaba3e987afc814339",
+    "bytes": 537
+  },
+  "08_来源与校验/来源身份.json": {
+    "sha256": "ae2b8907f2f49dd68564edb0f47d4cd4d55011efe01249fa06d00ca95b2f0d8a",
+    "bytes": 445
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D001_用户裁决.json": {
+    "sha256": "1d8b35b02c155dcc2eda0171cb5e02a736dc1332cc2d85cfb7c85884ea16839c",
+    "bytes": 2123
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D002_用户裁决.json": {
+    "sha256": "ff49a74666ce41f69d730de193c9cee428c9d286ce9ba179501f074e3fe1b2ae",
+    "bytes": 3855
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D003_用户裁决.json": {
+    "sha256": "5cc1a0ddc958bd6fe88b45ec0ef7afe6c6120c2a83136f737c7e17e410b3753e",
+    "bytes": 3292
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D004_用户澄清.json": {
+    "sha256": "1977c2544d60d7d4d26d7e349e2c04b45c414976c8bd6a84a313414f43041a39",
+    "bytes": 3500
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D005_用户裁决.json": {
+    "sha256": "df5c017fd747e3a6d9ab72239d53c86d2520364f9314c4a5a762e3d16738f65c",
+    "bytes": 4674
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D006_用户裁决.json": {
+    "sha256": "9afb1e375586662ca8f6f85f8d288b8f5ffba413f5910928849c7da833f9ffb3",
+    "bytes": 4717
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D007_用户裁决.json": {
+    "sha256": "1d50ec6a54cabbb14bd62401128184829458794db97597aa32c59309d87a45ed",
+    "bytes": 4912
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D008_用户裁决.json": {
+    "sha256": "897383efc49a5d272e175d123cffa5028b590e4a5684f277ae6a63ef38b441b2",
+    "bytes": 5255
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D009_用户裁决.json": {
+    "sha256": "e7f2867761d42d0f66d6bf243990076ddb90b286398badb28fa8fac6dc419122",
+    "bytes": 5654
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D010_用户裁决.json": {
+    "sha256": "96eae98c4db552e523c6783658147be01c237ab5414da3878c33d51a26ee0b27",
+    "bytes": 4829
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D011_用户裁决.json": {
+    "sha256": "69d1344653b73e56632e9375cef32d87d88125b614bbdff8a05deaf0dc60eb80",
+    "bytes": 4727
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D012_用户裁决.json": {
+    "sha256": "c6fee25d6cb3513c6d89892d9486b2f9eb0dae15335ade35ff5717806125efc4",
+    "bytes": 2624
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D013_用户裁决.json": {
+    "sha256": "8d79370b82b3e8333450809c126d9db468635f767864c9b129ae1731ecddd601",
+    "bytes": 2802
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D014_用户裁决及澄清.json": {
+    "sha256": "67c179f3e39568fa893ec70aafec0c5dac942d350057f9f746e2fc5db403c03a",
+    "bytes": 3014
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D015_用户裁决.json": {
+    "sha256": "fb3c670ef3c3d8e85bf36393d1ea6b80178cd8ca006b4afb5cee312097f4546c",
+    "bytes": 4322
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D016_用户裁决.json": {
+    "sha256": "5b4dd69ac6c62ed50a36d66025433b450a13c3b964b36064f22dcddd5692862e",
+    "bytes": 3956
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D017_用户澄清.json": {
+    "sha256": "dff7c8a4adfe5c9742c1a2508d9db07ce5ec7cdc1fe6f47b731138129cb3883a",
+    "bytes": 3910
+  },
+  "09_需求补全与用户裁决/R275-GRILL-D018_用户裁决及位置时限澄清.json": {
+    "sha256": "b5c01187988262eff0cdabe794b46846c917f5c98444303b401e2620fa09f1b6",
+    "bytes": 3480
+  },
+  "09_需求补全与用户裁决/README_按题追加裁决.md": {
+    "sha256": "624356879113a4606a901a3ab893ec6c2a0f93f6bece06ed37969ad69d71b8c5",
+    "bytes": 33219
+  },
+  "09_需求补全与用户裁决/当前仍待核实的需求缺口.md": {
+    "sha256": "bd0574078650bbad6556c6a134ec8595157f4a749f2f4948ef225187abe44b77",
+    "bytes": 4199
+  },
+  "10_待Grill过期清理_逐批确认/52项核查结果_非待Grill队列.csv": {
+    "sha256": "d2c6a0188521996ebc383e9b0a50e0b6f00f079bbb66402b9e5e13c204b678fb",
+    "bytes": 9671
+  },
+  "10_待Grill过期清理_逐批确认/待定收口_说明.md": {
+    "sha256": "f90e0aa1590dc2542117fb68cb9896500049872aa0a3b707dc981f8d724f980c",
+    "bytes": 3151
+  },
+  "AGENTS.md": {
+    "sha256": "6176c717aad34827fd5b90794b458fd79d90aec14acbd8a849ec61fabdb064b2",
+    "bytes": 14438
+  },
+  "INDEX.json": {
+    "sha256": "09698704cfc2e2b1cfad05a3aa4b596a4341d80bd3d8f858a0fb4e429f696461",
+    "bytes": 16705
+  },
+  "核查R275.py": {
+    "sha256": "1d5a32ca73bc84cd549d06ebe4f375173b99795d56089ff12f363f58a41a9f6a",
+    "bytes": 5601
+  }
+}

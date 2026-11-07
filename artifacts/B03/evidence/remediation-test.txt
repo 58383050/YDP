@@ -1,0 +1,205 @@
+B03 整改收尾验证证据 — npm test / R12 定向 / G4 承接测试装载
+时间: 2026-11-05 06:11:50
+工作目录: D:\program files\tools\codeg-YDP
+依据: artifacts/B03/remediation-plan-r3.md (SHA256 12C17ABE87BE002BB4D6D7753F2038DCB3FEC48559C1E9E2B0008B7B745DD11C)
+本轮范围: R12（L307—317）+ R14 web 三处公开面；前席产物其余不动；未改 fill.json / construction-plan.md / 未 commit、未 push。
+
+===== 命令: npm test =====
+
+
+> r275-browse@0.1.0 test
+> node --test "tests/unit/**/*.test.js" "tests/integration/**/*.test.js"
+
+✔ 537 人工绑定与自动结论并存时解析取人工，冲突只记录不丢弃 (41.133ms)
+✔ 538 自动识别重复运行不改写人工绑定，自动流程无解除/改写权限 (37.3064ms)
+✔ 539 仅未绑定账号进入自动关联，强证据落库、弱证据不落库 (39.388ms)
+✔ 539 强证据自动落库后可按账号读回当时的证据 (40.8995ms)
+✔ 540 强弱两路分流互斥，同一账号对不重复处理 (46.2994ms)
+✔ 542 解除后按剩余绑定重算画师身份状态，原始图片文件不动（作品归属重算移交 M4） (67.6613ms)
+✔ 543 已有人工绑定的账号改判给另一画师后，目标画师确认并纳管抓取 (50.8796ms)
+✔ 548 弱证据只入候选不写绑定，人工确认后写绑定并留痕 (58.5477ms)
+✔ 549 否认只清候选不自动建档，独立建档由用户选择触发 (79.071ms)
+✔ 554 来源恢复后未确认前不放开抓取，识别失败保持待识别（识别流程移交 M5） (40.2848ms)
+✔ 自动绑定到已确认画师仍纳入抓取范围 (38.3951ms)
+✔ 自动绑定到待识别画师不置确认也不纳入抓取范围 (30.8907ms)
+✔ 证据强弱策略不导出且未知证据判弱 (30.3182ms)
+✔ 58 同平台同账号 ID 挂在多个画师时产生只读冲突提醒 (56.372ms)
+✔ 58 不同平台同名与同画师同平台多账号不产生提醒 (63.1236ms)
+✔ 58 冲突提醒只读：检测前后绑定快照与事件数不变 (60.3127ms)
+✔ 58 已撤销的跨画师错误关联不复活 (69.7171ms)
+✔ 58 重复绑定同一账号不改变既有绑定快照 (77.357ms)
+✔ 58 真实样本同平台同名不同 UID 不产生冲突 (96.2265ms)
+✔ 58 两个冲突键同时存在时返回两条且各带 members (80.9437ms)
+✔ 58 改判到已占有该键的画师撞 UNIQUE 回滚且原行不动 (52.0833ms)
+✔ 58 改判到第三画师该键仍两画师且冲突数仍 1 (54.2225ms)
+✔ 58 人工解绑后该键零条且不复活，响应携判定结果 (59.4974ms)
+✔ 58 绑定与归档响应携带本次键判定结果 (37.7842ms)
+✔ 58 归档退出有效集后该键冲突解除 (48.4936ms)
+✔ 541 各平台名全部作为别名保留且可检索 (39.0268ms)
+✔ 72 别名证伪后退出检索与身份辅助判断，可撤销且原始记录留存 (50.4989ms)
+✔ 550 当前名、曾用名与模糊三路检索，且检索不写绑定 (52.02ms)
+✔ 563 旧名命中同一画师并显示当前名，不重复建档 (44.0542ms)
+✔ 564 悬停显示全部曾用名与其他平台名，无值时不显示空占位 (70.644ms)
+✔ 550 侧栏筛选任意位置子串且拉丁字母大小写不敏感 (61.3869ms)
+✔ 550 侧栏筛选不按账号 UID 命中 (60.0416ms)
+✔ 550 已证伪别名不命中侧栏筛选 (60.132ms)
+✔ 543 绑定成功即进入抓取集合，勾选集合与抓取集合相互独立 (48.8618ms)
+✔ 544 首次全量标记按账号维度建立，互不覆盖 (46.2503ms)
+✔ 545 新画师首次收录即登记全量任务 (32.5286ms)
+✔ 546 重新添加生成新画师记录，不复活旧记录 (53.9754ms)
+✔ 547 待识别画师不进抓取集合，自动识别不改状态，人工确认后转正常 (56.3811ms)
+✔ 551 同一画师同一平台多账号并存且统一管理 (78.1482ms)
+✔ 553 新增同平台账号补扫该账号全部历史，不受画师边界截断 (55.2489ms)
+✔ 556 平台账号改名不改绑定，显示名按命名优先级重算且旧名保留 (44.0713ms)
+✔ 557 永久注销只产生待确认提示，归档需用户确认且未确认期间保留绑定 (42.3976ms)
+✔ 558 账号待确认状态随画师行显示，不落独立页面 (40.5635ms)
+✔ 559 恢复后自动取消归档、回到原画师、纳入抓取且不新建身份 (49.4804ms)
+✔ 561 恢复按有效账号数重算画师状态并重置账号级全量标记 (46.0104ms)
+✔ 账号四读路径键集一致且证据恒为数组 (34.1981ms)
+✔ 解绑归零后回待识别且画师行保留 (35.3761ms)
+✔ 自动绑定待识别画师解绑其一后仍待识别 (38.0726ms)
+✔ 555 人工绑定入口恰为两处 HTTP 端点，平行绑定路径 0 命中 (32.3564ms)
+✔ 555 deny 独立建档不是第三条人工绑定入口 (48.0456ms)
+✔ 555 服务端入口：来源管理添加账号与候选确认都写同一绑定路径 (170.6625ms)
+✔ 555 缺字段 400 binding_fields_required；非法 JSON 400 invalid_json，不写库 (61.2066ms)
+✔ 555 POST /api/accounts 传 origin:auto 仍落 manual 且画师 confirmed (42.0647ms)
+✔ 555 成功 PATCH 的 getAccount 恰 2 次、404 路径 1 次（路由层 0 次） (54.1246ms)
+✔ 56 列表与身份管理仍存在：listArtistPanel + 已存在 PATCH/GET 能力 (62.8729ms)
+✔ 555 PATCH 无支持变更与归档未确认均按 400 返回 (46.6721ms)
+✔ R12 PATCH 分派：混合变更/未知状态/归档未确认均按 400 返回 (40.675ms)
+✔ 11 画师与作品实体均无独立私人备注可写字段，无旁路写入与入口 (34.7143ms)
+✔ 12 无分组表与重点关注标记，且列表、单选、多选、筛选四项能力存在 (71.1467ms)
+✔ 56 无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏 (51.4149ms)
+✔ 67 画师实体无人工纯文本备注字段，名称、别名、身份账号与来源证据仍在 (43.5772ms)
+✔ 候选三列 NOT NULL：三键分别插 NULL 均抛错 (40.1909ms)
+✔ artist.status 值域拒收 pending_archive (30.6486ms)
+✔ R06 事件写失败：writeBinding 的账号/状态/scope/事件/冲突全部回滚 (55.8535ms)
+✔ R06 插名失败：直接领域调用 renamePlatformAccount 名称/别名零残留 (68.9927ms)
+✔ R06 事件写失败：直接领域调用 falsifyAlias 状态与审计同步回滚（不分裂） (78.6411ms)
+✔ R06 事件写失败：直接领域调用 restoreAlias 状态与审计同步回滚（不分裂） (59.9463ms)
+✔ R06 插名失败：直接领域调用 renameArtist 后 currentName 保持旧值、无半写入别名 (45.3601ms)
+✔ R06 插名失败：直接领域调用 applyArtistNames 后 currentName 保持旧值、无半写入别名 (40.1668ms)
+✔ m0-db-migrate-applies-all-and-sets-user_version (39.7953ms)
+✔ m0-db-migrate-is-repeatable (37.9905ms)
+✔ m0-db-unique-constraints-enforced (56.944ms)
+✔ m0-http-json-route-404-and-csp (91.9748ms)
+✔ m0-http-static-serves-index-and-404s-unknown (53.8215ms)
+✔ m0-http-static-parent-is-file-returns-404 (14.5152ms)
+✔ R13b 身份域关键模块均已落盘 (1.1379ms)
+✔ R13b 身份域 import 图无环 (0.715ms)
+✔ R13b names.js 不 import binding.js (0.5002ms)
+✔ R13b binding → conflicts 单向（conflicts 不反向依赖 binding） (0.4926ms)
+✔ 541 标准名按 Y>D>P 取名，旧顺序 Y>P>D 不再生效 (2.264ms)
+✔ 562 YWiki 最新画师名第一优先，无记录时回退 541 的 Y>D>P (1.4198ms)
+✔ m0-config-defaults (3.7585ms)
+✔ m0-config-env-overrides (0.6832ms)
+✔ m0-config-file-loads-and-env-overrides (7.4047ms)
+✔ 配置路径是目录时不静默回退默认配置 (4.3963ms)
+ℹ tests 85
+ℹ suites 0
+ℹ pass 85
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 986.9989
+
+TEST_EXIT=0
+
+===== 命令: node --test tests/integration/identity/routes.test.js（R12 定向，新增 1 例）=====
+
+✔ 555 人工绑定入口恰为两处 HTTP 端点，平行绑定路径 0 命中 (23.3271ms)
+✔ 555 deny 独立建档不是第三条人工绑定入口 (30.3242ms)
+✔ 555 服务端入口：来源管理添加账号与候选确认都写同一绑定路径 (89.3803ms)
+✔ 555 缺字段 400 binding_fields_required；非法 JSON 400 invalid_json，不写库 (34.1185ms)
+✔ 555 POST /api/accounts 传 origin:auto 仍落 manual 且画师 confirmed (30.6388ms)
+✔ 555 成功 PATCH 的 getAccount 恰 2 次、404 路径 1 次（路由层 0 次） (38.5075ms)
+✔ 56 列表与身份管理仍存在：listArtistPanel + 已存在 PATCH/GET 能力 (48.7907ms)
+✔ 555 PATCH 无支持变更与归档未确认均按 400 返回 (36.345ms)
+✔ R12 PATCH 分派：混合变更/未知状态/归档未确认均按 400 返回 (34.1253ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 530.454
+
+ROUTES_TEST_EXIT=0
+
+===== G4 前置存在性检查 (§10.1 N09 / R2-N09) =====
+
+transaction.test.js EXISTS=True
+import-graph.test.js  EXISTS=True
+G4_EXISTENCE=PASS
+
+===== G4 完整命令: node --test tests/integration/identity/routes.test.js tests/unit/identity/names.test.js tests/integration/identity/transaction.test.js tests/unit/identity/import-graph.test.js =====
+
+✔ 555 人工绑定入口恰为两处 HTTP 端点，平行绑定路径 0 命中 (22.1805ms)
+✔ 555 deny 独立建档不是第三条人工绑定入口 (31.2927ms)
+✔ 555 服务端入口：来源管理添加账号与候选确认都写同一绑定路径 (91.8979ms)
+✔ 555 缺字段 400 binding_fields_required；非法 JSON 400 invalid_json，不写库 (34.1985ms)
+✔ 555 POST /api/accounts 传 origin:auto 仍落 manual 且画师 confirmed (31.5319ms)
+✔ 555 成功 PATCH 的 getAccount 恰 2 次、404 路径 1 次（路由层 0 次） (39.5178ms)
+✔ 56 列表与身份管理仍存在：listArtistPanel + 已存在 PATCH/GET 能力 (51.7628ms)
+✔ 555 PATCH 无支持变更与归档未确认均按 400 返回 (34.0895ms)
+✔ R12 PATCH 分派：混合变更/未知状态/归档未确认均按 400 返回 (35.3099ms)
+✔ R06 事件写失败：writeBinding 的账号/状态/scope/事件/冲突全部回滚 (35.3655ms)
+✔ R06 插名失败：直接领域调用 renamePlatformAccount 名称/别名零残留 (35.517ms)
+✔ R06 事件写失败：直接领域调用 falsifyAlias 状态与审计同步回滚（不分裂） (31.0003ms)
+✔ R06 事件写失败：直接领域调用 restoreAlias 状态与审计同步回滚（不分裂） (36.1977ms)
+✔ R06 插名失败：直接领域调用 renameArtist 后 currentName 保持旧值、无半写入别名 (32.9115ms)
+✔ R06 插名失败：直接领域调用 applyArtistNames 后 currentName 保持旧值、无半写入别名 (30.6209ms)
+✔ R13b 身份域关键模块均已落盘 (0.8741ms)
+✔ R13b 身份域 import 图无环 (0.311ms)
+✔ R13b names.js 不 import binding.js (0.1287ms)
+✔ R13b binding → conflicts 单向（conflicts 不反向依赖 binding） (0.1557ms)
+✔ 541 标准名按 Y>D>P 取名，旧顺序 Y>P>D 不再生效 (1.6643ms)
+✔ 562 YWiki 最新画师名第一优先，无记录时回退 541 的 Y>D>P (1.1221ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 544.8616
+
+G4_EXIT=0
+
+===== 按文件取证 A: node --test tests/integration/identity/transaction.test.js =====
+
+✔ R06 事件写失败：writeBinding 的账号/状态/scope/事件/冲突全部回滚 (35.4998ms)
+✔ R06 插名失败：直接领域调用 renamePlatformAccount 名称/别名零残留 (36.523ms)
+✔ R06 事件写失败：直接领域调用 falsifyAlias 状态与审计同步回滚（不分裂） (32.5909ms)
+✔ R06 事件写失败：直接领域调用 restoreAlias 状态与审计同步回滚（不分裂） (35.3926ms)
+✔ R06 插名失败：直接领域调用 renameArtist 后 currentName 保持旧值、无半写入别名 (33.9779ms)
+✔ R06 插名失败：直接领域调用 applyArtistNames 后 currentName 保持旧值、无半写入别名 (31.4228ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 336.6257
+
+TRANSACTION_TEST_EXIT=0
+
+===== 按文件取证 B: node --test tests/unit/identity/import-graph.test.js =====
+
+✔ R13b 身份域关键模块均已落盘 (0.8194ms)
+✔ R13b 身份域 import 图无环 (0.2351ms)
+✔ R13b names.js 不 import binding.js (0.1096ms)
+✔ R13b binding → conflicts 单向（conflicts 不反向依赖 binding） (0.1456ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.1954
+
+IMPORT_GRAPH_TEST_EXIT=0

@@ -1,0 +1,48 @@
+=== B03 G0 REAL-DB BACKUP (remediation-plan-r3 R:785-819; R:817 checkpoint route) ===
+TIMESTAMP=2026-11-05T04:14:30+08:00
+SRC=.data/r275.db DST_BASE=artifacts/B03/evidence/r275-v4-before-remediation.db
+ROUTE=checkpoint-alternative (R:817 / 2nd-review delivery cond.2): journal_mode=delete, no -wal/-shm/-journal, auto-checkpointed.
+NOTE: no 3-part backup is fabricated; only source parts that actually exist are copied.
+--- STEP 0: confirm app + all DB connections stopped / no in-flight writes ---
+NODE_PROC_COUNT=12 R275_APP_OR_DB_HOLDER_COUNT=0
+SIDECAR -wal EXISTS=False
+SIDECAR -shm EXISTS=False
+SIDECAR -journal EXISTS=False
+--- STEP 0b: copy-wal-fail pre-acceptance (TEMP sandbox; does NOT touch .data/) ---
+SANDBOX_TERMINATED=True
+SANDBOX_THROW=未能找到路径“D:\tmp\g0-copy-wal-fail\no-such-dir\r275-v4-before-remediation.db-wal”的一部分。
+SANDBOX_ORIGINALS_PRESENT=True
+SANDBOX_G0_DELETE_REACHED=False
+--- STEP 1: source metadata (readOnly PROBE) ---
+PROBE_NODE_EXIT=0
+PROBE journal_mode=delete user_version=4 integrity_check=ok table_count=21 nonzero_tables=[]
+--- STEP 2: canonical 3 parts existence (unified $dst base) ---
+PART MAIN FROM=.data/r275.db EXISTS=True TO=artifacts/B03/evidence/r275-v4-before-remediation.db
+PART WAL FROM=.data/r275.db-wal EXISTS=False TO=artifacts/B03/evidence/r275-v4-before-remediation.db-wal
+PART SHM FROM=.data/r275.db-shm EXISTS=False TO=artifacts/B03/evidence/r275-v4-before-remediation.db-shm
+MAIN_ROUTE_THREE_PART_PREMISE=False
+--- STEP 3: PRAGMA wal_checkpoint(TRUNCATE) on source (R:817) ---
+SRC_SHA256_BEFORE_CHECKPOINT=63E994AC332FF0974B3F0BDA9EF3AE4A6C013F17CB3790B457974DB6A8BF9029 BYTES=114688
+CHECKPOINT_NODE_EXIT=0
+CHECKPOINT wal_checkpoint(TRUNCATE)={"busy":0,"log":-1,"checkpointed":-1}
+SRC_SHA256_AFTER_CHECKPOINT=63E994AC332FF0974B3F0BDA9EF3AE4A6C013F17CB3790B457974DB6A8BF9029 BYTES=114688
+CHECKPOINT_DID_NOT_MODIFY_SOURCE=True
+NOTE: R:817 copies the POST-checkpoint main DB; a byte change here is legitimate (WAL merged), not a stop condition.
+SIDECAR_AFTER_CHECKPOINT -wal EXISTS=False
+SIDECAR_AFTER_CHECKPOINT -shm EXISTS=False
+SIDECAR_AFTER_CHECKPOINT -journal EXISTS=False
+--- STEP 4: per-part copy + byte/SHA256 source-vs-target compare (actual success list) ---
+PART MAIN TO=artifacts/B03/evidence/r275-v4-before-remediation.db SRC_BYTES=114688 TGT_BYTES=114688 SRC_SHA256=63E994AC332FF0974B3F0BDA9EF3AE4A6C013F17CB3790B457974DB6A8BF9029 TGT_SHA256=63E994AC332FF0974B3F0BDA9EF3AE4A6C013F17CB3790B457974DB6A8BF9029 BYTES_MATCH=True SHA_MATCH=True
+PART WAL SKIPPED (source absent; journal_mode=delete -> no such file; NOT fabricated)
+PART SHM SKIPPED (source absent; journal_mode=delete -> no such file; NOT fabricated)
+ACTUAL_BACKED_UP_COUNT=1 (checkpoint route: only parts that actually exist)
+MAIN_DB_BACKED_UP=True
+--- STEP 5: readOnly integrity_check=ok / user_version=4 on COPY ($dst), Node exit 0 ---
+VERIFY_NODE_EXIT=0
+VERIFY G0_CHECK_OK ok 4
+--- STEP 6: delete originals per ACTUAL success list ---
+DELETED_ORIGINAL=.data/r275.db
+SRC_EXISTS_AFTER_DELETE=False
+--- STEP 7: restore mapping (to -> from), same ACTUAL success list ---
+RESTORE artifacts/B03/evidence/r275-v4-before-remediation.db -> .data/r275.db
+=== G0_RESULT=PASS (R:817 checkpoint route; no 3-part backup fabricated) ===

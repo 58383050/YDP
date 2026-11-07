@@ -1,0 +1,71 @@
+{
+  "decision_id": "R275-GRILL-D017",
+  "status": "LOCKED_USER_CLARIFICATION",
+  "decision_date": "2026-11-01",
+  "choice": "右侧通知栏，遵循现行右侧通知规则（无新时限选项）",
+  "origin": "用户原话：“可以，就在右侧，按右侧的规矩来”。针对上一问“你希望这种‘新增异常画师’的变化提醒，也统一显示在右侧通知区域吗？”明确同意。",
+  "subject": "G196/G203新增N位异常画师变化提醒统一迁至现有右侧普通通知区，按已Locked的N系列规则运行；左侧不重复弹提醒",
+  "duplicate_review": {
+    "conclusion": "USER_CLARIFICATION_SUPERSEDES_D016_LOCATION_AND_G203_PENDING_LIFECYCLE",
+    "checked": [
+      "G-CAND-150",
+      "G-CAND-180",
+      "G-CAND-193..204",
+      "G-CAND-402..441",
+      "GENERAL G14/G15/G28/G29/G30",
+      "GENERAL G-N05-N19",
+      "R275-GRILL-D001..D016"
+    ],
+    "existing_rules": "G28/G29已固定重要区四类；G30及N01—N19已规定同类去重/折叠、已读、解决与清理、重启重建及侧栏显示行为；D016已决定同批多位新增画师点击后用户选定再定位。",
+    "change": "取消原G203和D016文本中“非右侧F13通知”及“F17专属时限待定”对本提醒的适用，以用户后发澄清覆盖；D016合法定位行为不撤销。",
+    "not_covered": "G204后台最后待办已解决时的一次性说明未被本次新增异常提醒放置决策覆盖；S04 G402—G441另有独立通知机制，保持不变。"
+  },
+  "effective_requirement": [
+    "F17异常筛选已开启、后台真实更新使一个或多个此前未在筛选中的不同画师进入真实人工待办集合时，按G199计算新增不同画师数量；本次新增提示只通过现有右侧通知栏的普通通知区呈现，不在左侧另外弹独立短提示。",
+    "新的右侧普通区通知依GENERAL G28—G30和N01—N19适用的同类合并/折叠、排序、可见已读、未读数、完成状态、清理及重启按真实待办重建规则处理；不添加本提醒的独立5秒/10秒倒计时或自动消失/点击后必清除规则。显示完成不等同人工事项处理完成。",
+    "不把“新增N位”事件伪造成N个新的独立人工待办；同一画师多待办只计一个新入列画师。若重启时已有待办依N04重建活动状态，不能将其伪称为本次刚新增事件。",
+    "用户点击该右侧通知后，按D016=B先展示本批真实新进入画师供用户选择，再按G150/G203当前有效性确认定位到F17左侧对应画师；不自动打开F13处置页、不勾选或更改过滤、无证据定位时不假称成功。",
+    "F17原有行内状态、异常筛选人数、排序、画师定位及G180同故障两端联动保持；只移走额外变化提醒，不取消任何真实待办及状态。",
+    "G204异常全部解决时的另一条说明，及S04抓取成果G402—G441的新增参与画师提示，均不属于此次迁移范围，需依各自现行规则。"
+  ],
+  "references": [
+    "G-CAND-150",
+    "G-CAND-180",
+    "G-CAND-196",
+    "G-CAND-199",
+    "G-CAND-201",
+    "G-CAND-203",
+    "G-CAND-204",
+    "GENERAL G28",
+    "GENERAL G29",
+    "GENERAL G30",
+    "GENERAL G-N05-N19",
+    "R275-GRILL-D016"
+  ],
+  "previous_decisions_preserved": [
+    "R275-GRILL-D001",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003",
+    "R275-GRILL-D004",
+    "R275-GRILL-D005",
+    "R275-GRILL-D006",
+    "R275-GRILL-D007",
+    "R275-GRILL-D008",
+    "R275-GRILL-D009",
+    "R275-GRILL-D010",
+    "R275-GRILL-D011",
+    "R275-GRILL-D012",
+    "R275-GRILL-D013",
+    "R275-GRILL-D014",
+    "R275-GRILL-D015",
+    "R275-GRILL-D016"
+  ],
+  "cleanup": {
+    "removed_open_candidate": "G-CAND-193/196/203 F17-exclusive reminder expiry",
+    "modified_rule_ids": [
+      "G-CAND-196",
+      "G-CAND-203"
+    ],
+    "no_extra_open_expiry_question": true
+  }
+}

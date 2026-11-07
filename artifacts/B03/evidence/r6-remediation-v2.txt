@@ -1,0 +1,67 @@
+B03 r6 修正（v2）执行证据
+生成时间：2026-11-04T09:26:00.664Z
+执行席：WB国际1 DS（deepseek-v4.1-flash）
+
+== 1. 回退（以 candidates 快照覆盖，哈希核对通过）==
+fill.json
+  回退前（主控临时改动版）：5ADBFB87B66831B005EB60EB69A1972BE6E86CC9CAF3295B55FEF837273B46C0  192587 B
+  回退源快照：candidates/fill.99d26982.json  99D269826AD86B4EEEB9035E12A309A14B3D8B9501D48AD59D9F342BB409A3D4  192629 B
+  回退后：99D269826AD86B4EEEB9035E12A309A14B3D8B9501D48AD59D9F342BB409A3D4  192629 B
+construction-plan.md
+  回退前（主控临时改动版）：BD6B06731B0F9E15B93C8812C5215D97FC440247E16AA1A93C6EB7475C105F8E  59541 B
+  回退源快照：candidates/construction-plan.a4957aaa.md  A4957AAA940392695F0C9A0B0F3923047D297C33CFDBC0078C4C7647F8AF29F1  59325 B
+  回退后：A4957AAA940392695F0C9A0B0F3923047D297C33CFDBC0078C4C7647F8AF29F1  59325 B
+rule-table.md
+  回退前（主控临时改动版）：7A3387343F8F95A0F3598BC19ECF93B156802BA771DA4AF05C6BA546799713BB  363250 B
+  回退源快照：candidates/rule-table.f6baf0f4.md  F6BAF0F470C6D1610AEA4295FA5F0D954BBF2A7F2EDA667A2931A6416765122C  363292 B
+  回退后：F6BAF0F470C6D1610AEA4295FA5F0D954BBF2A7F2EDA667A2931A6416765122C  363292 B
+说明：三份快照哈希与派单给定值逐一相符后才进入修正步骤。
+
+== 2. 修正 1：fill.json rows["129"].plan（G-CAND-136）==
+--- 改前全文 ---
+否定型验收：(1) 不存在独立左主导航容器、3px 触发热区、252px 展开浮层与菜单分组——DOM 与路由枚举 0 命中；(2) 左侧唯一侧栏为 500px 覆盖式画师列表（G-CAND-126 同批）；(3) S04（B04）、F13（B08）、S12（B10）、设置（B10）、迁移核对（B07）保留，按各目标批产物验收，本批不据此判不符；本批只判账号管理（B03 自建，seq 557—562 同批）经侧栏可达，且不因取消导航新开替代入口（原件：未定的入口另 Grill）；(4) 不因取消导航新开替代入口。判未实现
+--- 改后全文 ---
+否定型验收：(1) 不存在独立左主导航容器、3px 触发热区、252px 展开浮层与菜单分组——DOM 与路由枚举 0 命中；(2) 左侧唯一侧栏为 500px 覆盖式画师列表（G-CAND-126 同批）；(3) S04（B04）、F13（B08）、S12（B10）、设置（B10）、迁移核对（B07）保留，按各目标批产物验收，本批不据此判不符；本批只判账号管理（B03 自建，seq 557—562 同批）经侧栏可达；其余五类入口未定，另 Grill；(4) 不因取消导航新开替代入口。判未实现
+
+深比较（改前/改后 JSON 全量遍历）变更路径：仅 /rows/129/plan；其余 195 行与 notes 未变。
+
+== 3. 修正 2：construction-plan.md 第 20 行（表格行）==
+--- 改前全文 ---
+| 需回一审的内容层变更 | 3 项：seq 129 的 plan(3)、seq 558 的 plan(3)、notes[0] 实测重写；均待一审 r6 结皇 |
+--- 改后全文 ---
+| 需回一审的内容层变更 | 3 项：seq 129 的 plan(3)、seq 558 的 plan(3)、notes[0] 实测重写；均已改，待一审 r6 收口 |
+
+== 4. 修正 3：construction-plan.md 13.2 节 ==
+--- 改前全文（原 730—731 行）---
+- seq 588 的跨批登记已在 `fill.json` 该行 ev 内（源 seq 588｜目标 seq 738｜B06），本方案不改 `fill.json`、`rule-table.md` 或任何判定字段。
+- 【已授权】M0 基座经用户 2026-11-04「开工」授权，按追认处置。
+--- 改后全文（新 730—732 行）---
+- **3 项，本轮已改，待一审 r6 收口**：`fill.json` `rows["129"].plan(3)`（按目标批收窄）、`rows["558"].plan(3)`（改为条件式深链）、`notes[0]`（按 M0 已建成的实测重述）；`rule-table.md` 同步重导出。
+- seq 588 的跨批登记已在 `fill.json` 该行 ev 内（源 seq 588｜目标 seq 738｜B06），该行 ev 与 status 未改。
+- 【已授权】M0 基座经用户 2026-11-04「开工」授权，按追认处置。
+
+construction-plan.md 相对回退版差异：1 file changed, 3 insertions(+), 2 deletions(-)，仅上述两处。
+
+== 5. rule-table.md 重导出 ==
+$ node tools/export-batch-table.mjs B03
+B03：196 条，已判定 196，未判定 0 → artifacts/B03/rule-table.md
+
+rule-table.md 相对回退版差异：1 行改（seq 129 行的 plan 列），其余不变。
+
+== 6. 三支校验器末行 ==
+$ node tools/verify-batch-plan.mjs
+PASS V1–V7
+$ node tools/verify-schedule.mjs
+PASS SCHEDULE（55 项 / 1120 条）
+$ node tools/verify-batch-table.mjs B03
+PASS BATCH-TABLE B03
+
+== 7. 交付字节与 SHA256 ==
+fill.json  192587 B  5ADBFB87B66831B005EB60EB69A1972BE6E86CC9CAF3295B55FEF837273B46C0
+construction-plan.md  59541 B  BD6B06731B0F9E15B93C8812C5215D97FC440247E16AA1A93C6EB7475C105F8E
+rule-table.md  363250 B  7A3387343F8F95A0F3598BC19ECF93B156802BA771DA4AF05C6BA546799713BB
+
+== 8. 说明 ==
+- 本轮独立重做后的三份字节与 candidates 中主控临时改动版（fill.5ADBFB87.json / construction-plan.BD6B0673.md / rule-table.7A338734.md）逐字节一致，按新哈希前 8 位命名落盘时即覆盖同名文件，内容不变。
+- 未改动 evidence/r6-remediation.txt、evidence/r6-hash-errata.txt；未动 src/、tests/；未改其他 195 行与 notes。
+- 本证据只记录改动与校验事实，不作 PASS 结论。

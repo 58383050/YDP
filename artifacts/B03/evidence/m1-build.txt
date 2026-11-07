@@ -1,0 +1,564 @@
+﻿
+> r275-browse@0.1.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+npm.cmd : DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+所在位置 行:1 字符: 59
++ ... coding = [System.Text.Encoding]::UTF8; npm.cmd run build 2>&1 | Out-F ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (DEPRECATION WAR...art Sass 2.0.0.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+3 │ @import './tools/_index'
+  │         ^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 3:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+4 │ @import './settings/_index'
+  │         ^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 4:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+5 │ @import './generic/_index'
+  │         ^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 5:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import './elements/_index'
+  │         ^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 6:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import './utilities/_index'
+  │         ^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 7:9  root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($i == length($maps)): $value; else: $result)
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+33 │     $current-val: if($i == length($maps), $value, $result)
+   │                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 33:19  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($min != 0): $min)
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+47 │   @return if($min != 0, $min, null)
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 47:11  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass(breakpoint-min($name, $breakpoints) == null): ""; else: "-#{$name}")
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+50 │   @return if(breakpoint-min($name, $breakpoints) == null, "", "-#{$name}")
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 50:11  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($important): !important)
+
+More info: https://sass-lang.com/d/if-function
+
+  ╷
+2 │   box-shadow: map-get($shadow-key-umbra, $z), map-get($shadow-key-penumbra, $z), map-get($shadow-key-ambient, $z) i
+f($important, !important, null)
+  │                                                                                                                   ^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\tools\_elevation.sass 2:115  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 3:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($important): !important)
+
+More info: https://sass-lang.com/d/if-function
+
+  ╷
+4 │     border-radius: map-get($rounded, $r) if($important, !important, null)
+  │                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\tools\_radius.sass 4:42  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 4:9    @import
+    node_modules\vuetify\src\styles\main.sass 3:9            root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 
+2.0.0.
+
+Recommendation: math.div($border-radius-root, 2) or calc($border-radius-root / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+14 │     'sm': $border-radius-root / 2,
+   │           ^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 14:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use meta.type-of instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+29 │ @if (type-of($spacers) == list) {
+   │      ^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 29:6  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9       @import
+    node_modules\vuetify\src\styles\main.sass 4:9                  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.merge instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+31 │     $spacers: map-merge($spacers, ($i: $spacer * $i))
+   │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 31:15  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use meta.type-of instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+36 │ @if (type-of($negative-spacers) == list) {
+   │      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 36:6  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9       @import
+    node_modules\vuetify\src\styles\main.sass 4:9                  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.merge instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+38 │     $negative-spacers: map-merge($negative-spacers, ("n" + $i: -$spacer * $i))
+   │                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 38:24  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 
+2.0.0.
+
+Recommendation: math.div($grid-gutter, 2) or calc($grid-gutter / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+58 │ $container-padding-x: $grid-gutter / 2 !default;
+   │                       ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 58:23  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 
+2.0.0.
+
+Recommendation: math.div($grid-gutter, 12) or calc($grid-gutter / 12)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+63 │     'xs': $grid-gutter / 12,
+   │           ^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 63:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 
+2.0.0.
+
+Recommendation: math.div($grid-gutter, 6) or calc($grid-gutter / 6)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+64 │     'sm': $grid-gutter / 6,
+   │           ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 64:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 
+2.0.0.
+
+Recommendation: math.div($grid-gutter, 3) or calc($grid-gutter / 3)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+65 │     'md': $grid-gutter / 3,
+   │           ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 65:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.get instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+75 │     'md': map-get($grid-breakpoints, 'md') * 0.9375,
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 75:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+WARNING: 256 repetitive deprecation warnings omitted.
+
+[32m✓[39m 82 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.40 kB[22m[1m[22m[2m │ gzip:  0.30 kB[22m
+[2m../../dist/web/[22m[35massets/index-oEHSyXTx.css  [39m[1m[2m702.08 kB[22m[1m[22m[2m │ gzip: 83.28 kB[22m
+[2m../../dist/web/[22m[36massets/index-JT8V-47K.js   [39m[1m[2m 97.68 kB[22m[1m[22m[2m │ gzip: 35.46 kB[22m
+[32m✓ built in 3.96s[39m
+
+## precheck 后重跑（2026-11-04，整改后）
+
+命令：`npm run build`，EXIT=0。输出逐字，仅去除 ANSI 转义；sass 弃用告警与整改前同源（Vuetify 自带 SCSS）。
+
+> r275-browse@0.1.0 build
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 82 modules transformed.
+rendering chunks...
+computing gzip size...
+../../dist/web/index.html                   0.40 kB │ gzip:  0.30 kB
+../../dist/web/assets/index-oEHSyXTx.css  702.08 kB │ gzip: 83.28 kB
+../../dist/web/assets/index-JT8V-47K.js    97.68 kB │ gzip: 35.46 kB
+✓ built in 3.57s
+DEPRECATION WARNING [legacy-js-api]: The legacy JS API is deprecated and will be removed in Dart Sass 2.0.0.
+
+More info: https://sass-lang.com/d/legacy-js-api
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+3 │ @import './tools/_index'
+  │         ^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 3:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+4 │ @import './settings/_index'
+  │         ^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 4:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+5 │ @import './generic/_index'
+  │         ^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 5:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+6 │ @import './elements/_index'
+  │         ^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 6:9  root stylesheet
+
+DEPRECATION WARNING [import]: Sass @import rules are deprecated and will be removed in Dart Sass 3.0.0.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+  ╷
+7 │ @import './utilities/_index'
+  │         ^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\main.sass 7:9  root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($i == length($maps)): $value; else: $result)
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+33 │     $current-val: if($i == length($maps), $value, $result)
+   │                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 33:19  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($min != 0): $min)
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+47 │   @return if($min != 0, $min, null)
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 47:11  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass(breakpoint-min($name, $breakpoints) == null): ""; else: "-#{$name}")
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+50 │   @return if(breakpoint-min($name, $breakpoints) == null, "", "-#{$name}")
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\tools\_functions.sass 50:11  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($important): !important)
+
+More info: https://sass-lang.com/d/if-function
+
+  ╷
+2 │   box-shadow: map-get($shadow-key-umbra, $z), map-get($shadow-key-penumbra, $z), map-get($shadow-key-ambient, $z) if($important, !important, null)
+  │                                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\tools\_elevation.sass 2:115  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 3:9        @import
+    node_modules\vuetify\src\styles\main.sass 3:9                root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($important): !important)
+
+More info: https://sass-lang.com/d/if-function
+
+  ╷
+4 │     border-radius: map-get($rounded, $r) if($important, !important, null)
+  │                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  ╵
+    node_modules\vuetify\src\styles\tools\_radius.sass 4:42  @import
+    node_modules\vuetify\src\styles\tools\_index.sass 4:9    @import
+    node_modules\vuetify\src\styles\main.sass 3:9            root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($border-radius-root, 2) or calc($border-radius-root / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+14 │     'sm': $border-radius-root / 2,
+   │           ^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 14:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use meta.type-of instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+29 │ @if (type-of($spacers) == list) {
+   │      ^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 29:6  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9       @import
+    node_modules\vuetify\src\styles\main.sass 4:9                  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.merge instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+31 │     $spacers: map-merge($spacers, ($i: $spacer * $i))
+   │               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 31:15  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use meta.type-of instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+36 │ @if (type-of($negative-spacers) == list) {
+   │      ^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 36:6  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9       @import
+    node_modules\vuetify\src\styles\main.sass 4:9                  root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.merge instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+38 │     $negative-spacers: map-merge($negative-spacers, ("n" + $i: -$spacer * $i))
+   │                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 38:24  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($grid-gutter, 2) or calc($grid-gutter / 2)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+58 │ $container-padding-x: $grid-gutter / 2 !default;
+   │                       ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 58:23  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($grid-gutter, 12) or calc($grid-gutter / 12)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+63 │     'xs': $grid-gutter / 12,
+   │           ^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 63:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($grid-gutter, 6) or calc($grid-gutter / 6)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+64 │     'sm': $grid-gutter / 6,
+   │           ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 64:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [slash-div]: Using / for division outside of calc() is deprecated and will be removed in Dart Sass 2.0.0.
+
+Recommendation: math.div($grid-gutter, 3) or calc($grid-gutter / 3)
+
+More info and automated migrator: https://sass-lang.com/d/slash-div
+
+   ╷
+65 │     'md': $grid-gutter / 3,
+   │           ^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 65:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+DEPRECATION WARNING [global-builtin]: Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+Use map.get instead.
+
+More info and automated migrator: https://sass-lang.com/d/import
+
+   ╷
+75 │     'md': map-get($grid-breakpoints, 'md') * 0.9375,
+   │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    node_modules\vuetify\src\styles\settings\_variables.scss 75:11  @import
+    node_modules\vuetify\src\styles\settings\_index.sass 1:9        @import
+    node_modules\vuetify\src\styles\main.sass 4:9                   root stylesheet
+
+WARNING: 256 repetitive deprecation warnings omitted.

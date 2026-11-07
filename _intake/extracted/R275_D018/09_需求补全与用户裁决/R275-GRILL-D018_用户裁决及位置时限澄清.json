@@ -1,0 +1,78 @@
+{
+  "decision_id": "R275-GRILL-D018",
+  "status": "LOCKED_USER_DECISION_AND_CLARIFICATION",
+  "decision_date": "2026-11-01",
+  "choice": "A",
+  "latest_user_clarification": "“就在画师列表 中的当前可见画师列表的最上端，显示3秒”",
+  "choice_resolution": "用户先选择B，随后明确更改为A，再指定列表可见区顶部及3秒；最终只以A+位置+3秒生效，B不记录为正式有效选择。",
+  "subject": "F17异常筛选所有待办全部真实解决的G204一次性提示，锚定当前可见画师列表最上端显示3秒，右侧通知栏不显示",
+  "duplicate_review": {
+    "conclusion": "NOT_DUPLICATE__G204_TRIGGER_ALREADY_LOCKED__PLACEMENT_AND_DURATION_NEW",
+    "checked": [
+      "G-CAND-150",
+      "G-CAND-193",
+      "G-CAND-196",
+      "G-CAND-199",
+      "G-CAND-200",
+      "G-CAND-201",
+      "G-CAND-202",
+      "G-CAND-203",
+      "G-CAND-204",
+      "GENERAL G28",
+      "GENERAL G29",
+      "GENERAL G30",
+      "GENERAL N01—N19",
+      "R275-GRILL-D002",
+      "R275-GRILL-D003",
+      "R275-GRILL-D016",
+      "R275-GRILL-D017"
+    ],
+    "already_locked": "G204已定义后台真实清零一次性提示，G200定义手动/真实清零自动退出，D002/D003定义同次运行搜索恢复；D017定义“新增N位待确认画师”右侧通知。均未指定G204该条提示的左侧当前可见区域顶部和3秒。",
+    "new_scope": "仅为G204一次性说明确认位置与3秒生命周期；不重新选择是否提示、不覆盖D017新增画师通知。",
+    "no_reask": "不再以此问题提问右侧通知、5秒/10秒等不适用选项。"
+  },
+  "effective_requirement": [
+    "仅当满足G204后台合法处理最后有效待办、当前F17异常筛选真实归零的原触发条件，产生一次“待确认事项已全部解决”（或同义）提示。",
+    "提示显示在F17画师列表当前可见结果区域的最上端，3秒后自动消失；不要求滚动至列表起点，不抢焦点、不改变画师勾选、任务或筛选结果。",
+    "此提示不加入右侧F13通知栏、不作为真实人工审核待办、不会因消失而改变实际持久化业务事实。",
+    "G200异常筛选清零退出、D002恢复名称搜索、D003同次运行草稿约束全部保持有效，提示和恢复行为互不阻塞。",
+    "D017的“新增N位待确认画师”通知继续位于右侧普通通知区，按其既定生命周期；G204完成提示单独按本D018展示，不套用D017的N系列通知规则。",
+    "G204原文对后台真实清零单次说明有明确触发条件；不借D018单独新增手工清零消息类型或其他后发未批准行为。"
+  ],
+  "references": [
+    "G-CAND-200",
+    "G-CAND-203",
+    "G-CAND-204",
+    "GENERAL G30",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003",
+    "R275-GRILL-D016",
+    "R275-GRILL-D017"
+  ],
+  "previous_decisions_preserved": [
+    "R275-GRILL-D001",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003",
+    "R275-GRILL-D004",
+    "R275-GRILL-D005",
+    "R275-GRILL-D006",
+    "R275-GRILL-D007",
+    "R275-GRILL-D008",
+    "R275-GRILL-D009",
+    "R275-GRILL-D010",
+    "R275-GRILL-D011",
+    "R275-GRILL-D012",
+    "R275-GRILL-D013",
+    "R275-GRILL-D014",
+    "R275-GRILL-D015",
+    "R275-GRILL-D016",
+    "R275-GRILL-D017"
+  ],
+  "cleanup": {
+    "replaced_resolved_G204_placement_duration_boundary": true,
+    "modified_rule_ids": [
+      "G-CAND-204"
+    ],
+    "added_redundant_candidate": false
+  }
+}

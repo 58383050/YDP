@@ -1,0 +1,20 @@
+
+> r275-browse@0.1.0 test
+> node --test "tests/unit/**/*.test.js" "tests/integration/**/*.test.js"
+
+✔ m0-db-migrate-applies-all-and-sets-user_version (29.1043ms)
+✔ m0-db-migrate-is-repeatable (26.5402ms)
+✔ m0-db-unique-constraints-enforced (29.3195ms)
+✔ m0-http-json-route-404-and-csp (58.0518ms)
+✔ m0-http-static-serves-index-and-404s-unknown (37.9285ms)
+✔ m0-config-defaults (2.4102ms)
+✔ m0-config-env-overrides (0.5964ms)
+✔ m0-config-file-loads-and-env-overrides (6.3807ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.8287

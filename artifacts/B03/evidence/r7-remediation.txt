@@ -1,0 +1,116 @@
+B03 r7 整改证据
+================
+日期：2026-11-04
+执行席：WB国际1 DS（模型 deepseek-v4.1-flash，未切换模型）
+任务：按 artifacts/B03/plan-first-review-r6.md §3—§4 的 4 条阻断（R5-B01、R5-B04、R6-B01、R6-B02）落 5 处改动。
+未动 src/、tests/、ledger/、tools/、AGENTS.md、其他行、其他 notes。
+
+一、改动前基线（本会话自算，与任务书给值逐项一致）
+------------------------------------------------
+artifacts/B03/construction-plan.md   59,541 B  BD6B06731B0F9E15B93C8812C5215D97FC440247E16AA1A93C6EB7475C105F8E
+artifacts/B03/fill.json             192,587 B  5ADBFB87B66831B005EB60EB69A1972BE6E86CC9CAF3295B55FEF837273B46C0
+artifacts/B03/rule-table.md         363,250 B  7A3387343F8F95A0F3598BC19ECF93B156802BA771DA4AF05C6BA546799713BB
+
+二、回退点
+----------
+artifacts/B03/candidates/construction-plan.BD6B0673.md   （59,541 B / BD6B0673…）
+artifacts/B03/candidates/fill.5ADBFB87.json              （192,587 B / 5ADBFB87…）
+artifacts/B03/candidates/rule-table.7A338734.md          （363,250 B / 7A338734…）
+回退命令（三份同时回退）：
+  Copy-Item artifacts/B03/candidates/construction-plan.BD6B0673.md artifacts/B03/construction-plan.md -Force
+  Copy-Item artifacts/B03/candidates/fill.5ADBFB87.json artifacts/B03/fill.json -Force
+  Copy-Item artifacts/B03/candidates/rule-table.7A338734.md artifacts/B03/rule-table.md -Force
+
+三、逐处改动前后全文
+--------------------
+【改动 1｜fill.json:147  rows["129"].plan 的第 (3) 段】
+（同行 (1)(2)(4) 与 id/loc/ev/status 未动）
+
+前：
+(3) S04（B04）、F13（B08）、S12（B10）、设置（B10）、迁移核对（B07）保留，按各目标批产物验收，本批不据此判不符；本批只判账号管理（B03 自建，seq 557—562 同批）经侧栏可达；其余五类入口未定，另 Grill；
+
+后：
+(3) S04（B04）、F13（B08）、S12（B10）、设置（B10）、迁移核对（B07）保留，按各目标批产物验收，本批不据此判不符；账号管理入口（G-CAND-525/554/555/556，B10）与登录/重新授权（S08-3，B02）同样按目标批产物验收；本批只判 500px 侧栏与画师行账号归档/确认面（seq 126/505/555、557—562）经侧栏可达；其余入口未定，另 Grill；
+
+【改动 2｜fill.json:1378  notes[0] 整条】
+前：
+本批 196 条（M02 121 + GM_F01 28 + GM_F02 29 + UI 18）全部判「未实现」。M0 基座已于 2026-11-04 建成（16:17—16:37）：`src/` 16 个文件（config/db/http/main、001—004 迁移、web 空壳与 shell）、`tests/` 4 个文件、`package.json` 含 scripts 与依赖、`node_modules/` 与 `dist/web/` 存在；基座只含目录、迁移表与路由骨架，不包含任何一条 seq 的行为实现，因此 196 条状态不变。「未实现」的实测依据改为：本册 196 条 loc 指向的业务文件（identity/attribution/account-health/library/artist-panel/review 各域）均不存在，M0 仅建空框架。否定型规则（seq 129 与 1013 取消独立左主导航、seq 555 不新增平行绑定入口、seq 584 不新增强制关闭大图预览、seq 587 无软件内删除本地原图入口）的验收方式是验入口或调用不存在；M0 的空基座不得据此判已实现（出网白名单扫描在 M0 上空通过不计证据）。
+
+后：
+本批 196 条（M02 121 + GM_F01 28 + GM_F02 29 + UI 18）全部判「未实现」。M0 基座已于 2026-11-04 建成（16:17—16:37）：`src/` 17 个文件（16 个代码文件 + `web/shell/tokens.json`；服务端 config/db/http/main、001—004 迁移、web 空壳与 shell）、`tests/` 4 个文件、`package.json` 含 scripts 与依赖、`node_modules/` 与 `dist/web/` 存在。M0 只建目录、迁移表与路由骨架，不包含任何一条 seq 的行为实现。「未实现」的实测依据：各业务域实现文件（server/identity、server/attribution、server/account-health、server/library、web/artist-panel、审核工作台）均不存在；§7 的 44 个唯一 src 路径中 6 个已存在（db/migrations/001_identity.sql、web/App.vue、web/shell/{routes,store,theme,tokens}），覆盖 23 个 seq，但均为空壳或仅建表，未承载任何 seq 行为。否定型规则（seq 129 与 1013、555、584、587）的验收方式是验入口或调用不存在；M0 的空基座不得据此判已实现（出网白名单扫描在 M0 上空通过不计证据）。
+
+事实复核（本会话实跑，对应 R6-B01 要求）：
+  src/ 文件数 = 17（server/config.js、db.js、http.js、main.js；db/migrations/001_identity.sql—004_library.sql；web/App.vue、index.html、main.js；web/shell/api.js、AppBar.vue、routes.js、store.js、theme.js、tokens.json）
+  tests/ 文件数 = 4（e2e/smoke.spec.js、integration/server/db.test.js、integration/server/http.test.js、unit/server/config.test.js）
+  6 个已存在落点路径：src/server/db/migrations/001_identity.sql、src/web/App.vue、src/web/shell/routes.js、src/web/shell/store.js、src/web/shell/theme.js、src/web/shell/tokens.json —— 均存在
+
+【改动 3｜fill.json:1393  新增 notes[15]（原 notes 数组 15 条 → 16 条）】
+前：notes[14] 行尾 `…G4 标注（seq 1032 归 B04）未动。"` 后直接 `]`
+后：notes[14] 行尾加逗号，新增一行：
+【用户授权｜2026-11-04】原话：`开工`（B03 施工方案二审 r2 PASS 之后）。范围：按 artifacts/B03/construction-plan.md 已过审方案建 M0 基座并逐里程碑施工；M0 按追认处置，不视为绕过 AGENTS.md §7.3。本条为事实登记，不构成规则，不改变任何判定。
+
+【改动 4｜construction-plan.md:732  §13.2 第三行】
+前：
+- 【已授权】M0 基座经用户 2026-11-04「开工」授权，按追认处置。
+后：
+- 【已授权】见 `fill.json` `notes[15]`：用户 2026-11-04「开工」，M0 按追认处置。
+
+【改动 5a｜construction-plan.md:20  §0 表格「需回一审的内容层变更」行】
+前：
+| 需回一审的内容层变更 | 3 项：seq 129 的 plan(3)、seq 558 的 plan(3)、notes[0] 实测重写；均已改，待一审 r6 收口 |
+后：
+| 需回一审的内容层变更 | 4 项：seq 129 的 plan(3)、seq 558 的 plan(3)、notes[0] 实测重写、notes[15] 授权登记；均已改，待一审 r7 收口 |
+
+【改动 5b｜construction-plan.md:730  §13.2 首行】
+前：
+- **3 项，本轮已改，待一审 r6 收口**：`fill.json` `rows["129"].plan(3)`（按目标批收窄）、`rows["558"].plan(3)`（改为条件式深链）、`notes[0]`（按 M0 已建成的实测重述）；`rule-table.md` 同步重导出。
+后：
+- **4 项，本轮已改，待一审 r7 收口**：`fill.json` `rows["129"].plan(3)`（按目标批收窄）、`rows["558"].plan(3)`（改为条件式深链）、`notes[0]`（按 M0 实际产出重述）、`notes[15]`（用户「开工」授权登记）；`rule-table.md` 同步重导出。
+
+四、delta 统计（git diff --no-index，对回退点快照）
+--------------------------------------------------
+construction-plan.md  3 增 / 3 删  → 仅 :20、:730、:732 三行；763 LF 不变，CR 0
+fill.json             4 增 / 3 删  → 仅 :147（rows["129"].plan）、:1378（notes[0]）、:1393（notes[15] 新增，notes[14] 行尾加逗号）；1394→1395 LF，CR 0
+rule-table.md         3 增 / 2 删  → 仅 :32（seq 129 plan 列）、:211（notes[0] 行）、:226（notes[15] 行）；由 fill.json 派生重导出
+
+未改：rows["558"].plan（r6 已改，本轮未动，见下核对）、rows 其余 194 行、notes[1]—notes[14]、src/、tests/、ledger/、tools/。
+rows["558"].plan 本轮核对（未改，逐字保留）：
+验三点：(1) 「账号待确认」在画师列表对应画师行显示，不落独立页面；(2) 状态与画师名同行（seq 120 行级状态同批）；(3) 仅当相应已有 F13 待办可深链时才复用同类合法入口（G-CAND-128，seq 121 同批）；无该待办时只显示状态、不提供点击入口；深链目标随 B08，本批不据此判不符。判未实现
+
+五、重导出输出
+--------------
+$ node tools/export-batch-table.mjs B03
+B03：196 条，已判定 196，未判定 0 条 → artifacts/B03/rule-table.md
+（控制台受 GBK 代码页显示为乱码，导出结果以上述内容为准；rule-table.md 实际写入 363,826 B）
+
+六、三支校验器末行（本会话实跑）
+--------------------------------
+$ node tools/verify-batch-plan.mjs
+PASS V1–V7
+
+$ node tools/verify-schedule.mjs
+PASS S1 行格式 — 55 项 / PASS S2 项内无重复 / PASS S3 跨项/跨批重复 / PASS S4 覆盖完整 — 漏 0 条；多 0 条 / PASS S5 批次表与项数
+PASS SCHEDULE（55 项 / 1120 条）
+
+$ node tools/verify-batch-table.mjs B03
+PASS T5 状态与证据 / PASS T6 fill 键集 — 196 键全部命中 / PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：未实现 196
+PASS BATCH-TABLE B03
+
+七、改动后字节与哈希（本会话自算）
+----------------------------------
+artifacts/B03/construction-plan.md   59,625 B  2600EF49CA2FAAFFA54F48016E34A1E2BDE1BF8594EC951E3E30E9B20A3BF43F
+artifacts/B03/fill.json             193,168 B  B458946361DECC6583EF3621E6F091088EB2DD295077D89C0F3E6F8ACCEB6457
+artifacts/B03/rule-table.md         363,826 B  582308A5B1BB32153C296405F4EA46E4EE02704668621EF27FAA78FCB13CE0E7
+
+新候选快照：
+artifacts/B03/candidates/construction-plan.2600EF49.md
+artifacts/B03/candidates/fill.B4589463.json
+artifacts/B03/candidates/rule-table.582308A5.md
+（三份快照哈希与上表逐项一致）
+
+八、边界声明
+------------
+本轮只做上述 5 处文本改动与 rule-table 派生重导出；未运行 npm install/build/test/start，未打开浏览器，未联网，
+未连接生产实例，未读 git tag pre-redo-2026-11-03、旧工程或旧补丁链，未修改任何判定字段的 status。
+本证据不构成一审或二审结论；内容层改动须回一审 r7。

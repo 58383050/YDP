@@ -1,0 +1,368 @@
+{
+  "rows": [
+    {
+      "id": 1,
+      "rule": "592 本地目录名非法字符替换",
+      "file": "src/server/library/naming.js",
+      "func": "toFolderName",
+      "test": "tests/unit/library/naming.test.js",
+      "mutate": {
+        "line": 42,
+        "before": "{ sourceName: name, localName, replacements }",
+        "after": "null"
+      },
+      "rename": {
+        "name": "name",
+        "newName": "nameTidy",
+        "count": 4
+      },
+      "A": {
+        "exit": 1,
+        "fail": 3,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 135.3508"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 130.5068"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "d1bccc5b76194da2a653c1834557528ee605df4616f0dfa0667ce20478131a71"
+    },
+    {
+      "id": 2,
+      "rule": "566 文件名旧名→标准名解析",
+      "file": "src/server/library/naming.js",
+      "func": "parseImageName",
+      "test": "tests/unit/library/naming.test.js",
+      "mutate": {
+        "line": 60,
+        "before": "{\n    work,\n    page: page === undefined ? null : Number(page),\n    artist: artist ?? null",
+        "after": "null"
+      },
+      "rename": {
+        "name": "m",
+        "newName": "mTidy",
+        "count": 3
+      },
+      "A": {
+        "exit": 1,
+        "fail": 3,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 130.0927"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 133.8868"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "d1bccc5b76194da2a653c1834557528ee605df4616f0dfa0667ce20478131a71"
+    },
+    {
+      "id": 3,
+      "rule": "497 本地归档纠错待办清单",
+      "file": "src/server/library/repair.js",
+      "func": "buildRepairPlan",
+      "test": "tests/integration/library/routes.test.js",
+      "mutate": {
+        "line": 49,
+        "before": "{ items, count: items.length }",
+        "after": "null"
+      },
+      "rename": {
+        "name": "items",
+        "newName": "itemsTidy",
+        "count": 3
+      },
+      "A": {
+        "exit": 1,
+        "fail": 2,
+        "tail": "      at Test.run (node:internal/test_runner/test:1467:12) |       at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 611.8207"
+      },
+      "C": {
+        "exit": 1,
+        "fail": 2,
+        "tail": "      at Test.run (node:internal/test_runner/test:1467:12) |       at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "9f379e2cbc3ea4e34badf36d0109667bc8e120802a7366e0672f202f9217cf53"
+    },
+    {
+      "id": 4,
+      "rule": "M2 图库路径配置",
+      "file": "src/server/library/path-config.js",
+      "func": "createPathConfig",
+      "test": "tests/integration/library/path-config.test.js",
+      "mutate": {
+        "line": 94,
+        "before": "{\n    status,\n    root: () => repo.getConfig().libraryRoot,\n    gate,\n    stageRoot,\n    c",
+        "after": "null"
+      },
+      "rename": {
+        "name": "pauses",
+        "newName": "pausesTidy",
+        "count": 5
+      },
+      "A": {
+        "exit": 1,
+        "fail": 4,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 423.8367"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 477.1143"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "ff0a2e6433173e06e1642b52d12a6fa49485d01a004c57d5d14d3a9ef80d4870"
+    },
+    {
+      "id": 5,
+      "rule": "M2 图库扫描同步",
+      "file": "src/server/library/scanner.js",
+      "func": "createScanner",
+      "test": "tests/integration/library/scanner.test.js",
+      "mutate": {
+        "line": 104,
+        "before": "{ scan }",
+        "after": "null"
+      },
+      "rename": {
+        "name": "name",
+        "newName": "nameTidy",
+        "count": 11
+      },
+      "A": {
+        "exit": 1,
+        "fail": 6,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 587.2561"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 602.2509"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "bae42239faced66be48e3239eb81e73b239d3bfc2ea54565361c5344b7bc13f0"
+    },
+    {
+      "id": 6,
+      "rule": "M2 图库存在性同步",
+      "file": "src/server/library/presence.js",
+      "func": "createPresence",
+      "test": "tests/integration/library/presence.test.js",
+      "mutate": {
+        "line": 47,
+        "before": "{ verifyPresence }",
+        "after": "null"
+      },
+      "rename": {
+        "name": "root",
+        "newName": "rootTidy",
+        "count": 2
+      },
+      "A": {
+        "exit": 1,
+        "fail": 3,
+        "tail": "      at Test.run (node:internal/test_runner/test:1467:12) |       at process.processTicksAndRejections (node:internal/process/task_queues:104:5) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 392.9364"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 409.1385"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "fcefad95e14ccb64108603e9303d7bf1ebacc0dcca6b332443ae0d3e430afb95"
+    },
+    {
+      "id": 7,
+      "rule": "M2 图库移除清理",
+      "file": "src/server/library/removal.js",
+      "func": "createRemoval",
+      "test": "tests/integration/library/removal.test.js",
+      "mutate": {
+        "line": 32,
+        "before": "{\n    removeArtist,\n    cleanupCount: () => cleanups.length,\n  }",
+        "after": "null"
+      },
+      "rename": {
+        "name": "cleanups",
+        "newName": "cleanupsTidy",
+        "count": 4
+      },
+      "A": {
+        "exit": 1,
+        "fail": 6,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 592.7614"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 583.7211"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "e3e30542f1e79f7d494e9b49cc7d84d98e5ad0b2c068f9dd9c98ac0018648212"
+    },
+    {
+      "id": 8,
+      "rule": "537/538 人工绑定优先与写入",
+      "file": "src/server/identity/binding.js",
+      "func": "writeBinding",
+      "test": "tests/integration/identity/binding.test.js",
+      "mutate": {
+        "line": 85,
+        "before": "repo.transaction(() => {\n    const { artistId, platform, accountUid, displayName } = norma",
+        "after": "null"
+      },
+      "rename": {
+        "name": "rows",
+        "newName": "rowsTidy",
+        "count": 3
+      },
+      "A": {
+        "exit": 1,
+        "fail": 10,
+        "tail": "    operator: 'notStrictEqual', |     diff: 'simple' |   }"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 729.6688"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 761.4584"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "907862970d9250eaf6c4c924e785a49995a54f6143735f0e20621ac63aa51e6e"
+    },
+    {
+      "id": 9,
+      "rule": "537 身份冲突归组",
+      "file": "src/server/identity/conflicts.js",
+      "func": "detectConflicts",
+      "test": "tests/integration/identity/conflicts.test.js",
+      "mutate": {
+        "line": 6,
+        "before": "repo.listConflictRows(key).map((group) => ({\n    platform: group.platform,\n    accountUid:",
+        "after": "null"
+      },
+      "rename": {
+        "name": "repo",
+        "newName": "repoTidy",
+        "count": 3
+      },
+      "A": {
+        "exit": 1,
+        "fail": 10,
+        "tail": "      at Test.postRun (node:internal/test_runner/test:1542:19) |       at Test.run (node:internal/test_runner/test:1467:12) |       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)"
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 852.9041"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 816.879"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "d8b71db0126927fdae086b4b6249409bb7a5e3428ce69effa799408571df1c1e"
+    },
+    {
+      "id": 10,
+      "rule": "M0 HTTP 请求处理入口",
+      "file": "src/server/http.js",
+      "func": "createHandler",
+      "test": "tests/integration/server/http.test.js",
+      "mutate": {
+        "line": 89,
+        "before": "async function handle(req, res) {\n    try {\n      const url = new URL(req.url, `http://${r",
+        "after": "null"
+      },
+      "rename": {
+        "name": "url",
+        "newName": "urlTidy",
+        "count": 5
+      },
+      "A": {
+        "exit": null,
+        "fail": null,
+        "tail": ""
+      },
+      "A_all": null,
+      "B": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 276.8123"
+      },
+      "C": {
+        "exit": 0,
+        "fail": 0,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 273.3282"
+      },
+      "captured": true,
+      "restoredOk": true,
+      "origSha": "71b676c685d4d6e36aa1b5589a02bf7333b4dda8b13e3bc07565fb2968d44cf8"
+    }
+  ],
+  "captured": 10,
+  "bOk": 10,
+  "cOk": 9,
+  "restored": 10
+}

@@ -1,0 +1,9 @@
+PASS T1 行数 — 表 196 / 计划 196
+PASS T2 seq 序列 — 196 条顺序一致
+PASS T3 id/原件/条目
+PASS T4 原文逐字
+PASS T5 状态与证据
+PASS T6 fill 键集合 — 196 键全部命中
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：未实现 196
+PASS BATCH-TABLE B03

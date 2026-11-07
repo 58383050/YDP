@@ -1,0 +1,119 @@
+{
+  "record_version": 1,
+  "created_at": "2026-11-01",
+  "project": "R275 独立新工程",
+  "project_root": "D:/program files/tools/codeg-YDP",
+  "purpose": "登记本工程允许使用的全部需求与代码来源，及其身份校验方式；任何不在本记录内的来源不得作为需求或代码依据。",
+
+  "requirement_authority": {
+    "release": "R275",
+    "parent_release": "R274",
+    "package_title": "Grill-me R275 D018 需求收口局部纠错、G17恢复、D012跟进",
+    "kind": "CLEAN_NEW_PROJECT_INPUT",
+    "implementation_status_in_package": "NOT_IMPLEMENTED_NOT_RUNTIME_VERIFIED",
+    "received_from": "C:/Users/24964/Downloads",
+    "received_at": "2026-11-01",
+    "archive": {
+      "stored_as": "_intake/R275_D018_package.zip",
+      "original_filename": "Grill-me_R275_D018_需求收口局部纠错_G17恢复_D012跟进.zip",
+      "sha256": "7015faa2e05bcfa9e81d1739eb7e4615b8b870d8b2277df4334464b04b0558ec",
+      "bytes": 1037045
+    },
+    "extracted_root": "_intake/extracted/R275_D018",
+    "inventory": {
+      "files": 102,
+      "effective_G": 536,
+      "non_G_original_rows": 572,
+      "do_not_reask": 123,
+      "modules": ["M00", "M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09", "M10"],
+      "user_decisions": "R275-GRILL-D001 … D018（D004/D017 为用户澄清；D018 为最终 A 且含位置时限澄清）"
+    },
+    "authority_order": [
+      "用户当前明确指令",
+      "_intake/extracted/R275_D018/06_后发工程决定与裁决/R275_后发工程决定.md",
+      "_intake/extracted/R275_D018/06_后发工程决定与裁决/G557_规则效力裁决.md",
+      "_intake/extracted/R275_D018/09_需求补全与用户裁决/R275-GRILL-D001…D018",
+      "_intake/extracted/R275_D018/02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json（536 条现行 G 权威文本）",
+      "_intake/extracted/R275_D018/02_现行规则原件_已修正/ 其余非 G 原件",
+      "_intake/extracted/R275_D018/03_按模块检索当前规则/（G 与非 G 的模块副本，用于检索，权威文本以 02 为准）",
+      "_intake/extracted/R275_D018/04_开发执行与验收/G_需求到新实现_验收矩阵.csv"
+    ],
+    "open_items_file": "_intake/extracted/R275_D018/09_需求补全与用户裁决/当前仍待核实的需求缺口.md",
+    "non_authoritative_directories": {
+      "05_规则效力证据_非工程施工指令": "仅为规则效力证据；其中历史源码路径不是施工指令，不得据此读取或引用旧实现。",
+      "07_工程规范与审核": "工程审核规范快照；运行中仍须读取现行有效入口与 Skill，快照本身不代表工具已配置或会话已加载。",
+      "08_来源与校验": "打包来源与排除清单，用于证明边界，不作为实现依据。",
+      "10_待Grill过期清理_逐批确认": "收口说明与 52 项分类核查结论，用于确认无新增待 Grill 项。"
+    }
+  },
+
+  "code_authority": {
+    "scope": "唯一允许参考与复用的既有业务代码",
+    "kind": "userscript",
+    "original_filename": "Yande.re 瀑布流浏览-0.37.5.user.js",
+    "userscript_version": "0.37.5",
+    "upstream": "https://github.com/asadahimeka/yandere-masonry",
+    "license": "MIT",
+    "sha256": "c2e1aee9f250f17069e2dda5e74b00f4c5da7d20fb88faea0ac4e42ea75696cc",
+    "bytes": 469175,
+    "locations": {
+      "in_package": "_intake/extracted/R275_D018/01_唯一授权代码基底/Yande.re 瀑布流浏览-0.37.5.user.js",
+      "frozen_copy": "sources/frozen/Yande.re 瀑布流浏览-0.37.5.user.js"
+    },
+    "handling": "冻结副本只读保存，逐字节保留；新工程按需求拆分、调整其代码时另建源文件，不修改冻结副本。",
+    "permitted_use": "按现行需求拆分、重构、扩展该脚本的代码；允许使用正常第三方依赖。"
+  },
+
+  "user_engineering_decisions": {
+    "recorded_at": "2026-11-01",
+    "status": "ACCEPTED_BY_USER",
+    "scope": "只裁定工程形态、UI 策略、链 1 交付范围与运行环境位置；不新增、不改写任何 G/D 业务行为。与 02_现行规则原件 冲突时以规则原文为准。",
+    "items": [
+      {"id": "ED-01", "topic": "技术形态", "decision": "批准单进程本地 Node 服务（回环 HTTP + SQLite + 浏览器 UI）", "recorded_in": "docs/E1_CANDIDATE.md §2.1"},
+      {"id": "ED-02", "topic": "UI 层", "decision": "重建，以 E0 与 E0.5 量化规格验收；不复用原 469KB 压缩 bundle", "recorded_in": "docs/E1_CANDIDATE.md §2.4"},
+      {"id": "ED-03", "topic": "链 1 范围", "decision": "接受裁剪：单画师、单源 Y、受限发布（不满足准入即 held）、顶栏只显真实可用入口", "recorded_in": "docs/E1_CANDIDATE.md §8.3"},
+      {"id": "ED-04", "topic": "相似簇/相似度子系统", "decision": "单独立链，不并入链 1；链 1 不声称 GM-324/325 完成", "recorded_in": "docs/E1_CANDIDATE.md §8.3、§11 Q4"},
+      {"id": "ED-05", "topic": "数据根", "decision": "%LOCALAPPDATA%\\Grill-me-r275\\，可用配置覆盖；测试用临时目录", "recorded_in": "docs/E1_CANDIDATE.md §6"},
+      {"id": "ED-06", "topic": "顶栏入口呈现", "decision": "功能未就绪不显示按钮；G-117 本批登记为部分覆盖", "recorded_in": "docs/E1_CANDIDATE.md §8.3、§8.5"},
+      {"id": "ED-07", "topic": "一审 FR-01：链 1 发布边界", "decision": "最小必要相似度检索并入链 1：每张候选逐条完成检索才入流，未完成或失败一律 held；簇展示与合并（GM-031/032）仍独立成链。本条收窄 ED-04（发布前置门控前置，簇层不动）", "recorded_in": "docs/E1_CANDIDATE.md §8.3.1、§8.6 P13、§9 K3"},
+      {"id": "ED-08", "topic": "一审 FR-06：G-113 / G-123 / GM-052 归属", "decision": "排到后续批次，规则仍 Locked、不视为已满足；交付说明逐条登记未覆盖偏差。纠正 v0.2 把「批次推迟」误写为「用户裁决裁剪」", "recorded_in": "docs/E1_CANDIDATE.md §8.3、§8.5"}
+    ],
+    "still_open": "E1-D012-01/02/03（见 _intake/.../09_需求补全与用户裁决/当前仍待核实的需求缺口.md 与 docs/E1_CANDIDATE.md §10），未裁决，不得自行默认。"
+  },
+
+  "visual_reference": {
+    "kind": "SAVED_PAGE_SNAPSHOTS",
+    "authority": "只读参考：仅用于结构、类名、内联 CSS 变量与比例序列；不含计算样式，不得据此反推字号/颜色/交互/动效，也不得作为业务规则依据。",
+    "received_at": "2026-11-01",
+    "handling": "按需 grep 或读片段，不得作为附件整份发送（原会话即因整份内联导致上下文溢出）。",
+    "files": [
+      {"path": "_intake/visual-spec/settings-drawer.html", "bytes": 1229889, "sha256": "65fa3d259b1ad5013d61e5a2325ac64cd773fa81a42de8d9cde8fe16dd5571e9"},
+      {"path": "_intake/visual-spec/main-1440x900.html", "bytes": 1229846, "sha256": "c9734e7e9e3847b1e5c256620528fbd49c40e2df664c5183fe857bc9b09c95c6"},
+      {"path": "_intake/visual-spec/main-1920x1080.html", "bytes": 1229015, "sha256": "e8c2076fe175a69ba407073b349ed8914c6512df326687a4e6f0d89b030392f3"}
+    ],
+    "note": "三份信息量约等于一份（同一 CSS bundle、同一 40 张卡与比例序列）；列数差异不在 DOM 内，列数以 E0 Playwright 实测为准。"
+  },
+
+  "excluded_sources": {
+    "rule": "不读取、不参考、不复制、不迁入、不运行旧集成项目、旧补丁链、旧报告（含 D:/program files/tools/codex-yande-pixiv、D:/Tools/sec10-*、D:/program files/tools/wt-r274-e0e1 等）中的实现片段。",
+    "also_excluded": [
+      "旧工程 AGENTS.md / 旧治理文件 / 旧 E1 方案 / 旧 PASS 结论",
+      "旧 vendor 运行副本与旧哈希链",
+      "生产实例、生产数据库、Cookie、Token、账号凭据"
+    ],
+    "note": "本记录中出现的任何旧路径仅为禁止引用范围的标识，不构成访问授权。"
+  },
+
+  "verification": {
+    "commands": [
+      "python -B tools/verify_intake.py",
+      "python -B _intake/extracted/R275_D018/核查R275.py --zip _intake/R275_D018_package.zip"
+    ],
+    "evidence": [
+      "artifacts/e0/intake_verification.json",
+      "artifacts/e0/package_selfcheck.txt"
+    ],
+    "repeatable": true,
+    "network_required": false
+  }
+}

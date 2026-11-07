@@ -1,0 +1,25 @@
+
+Running 20 tests using 2 workers
+
+  ok  1 [chromium] › tests\e2e\account-buttons-visual.spec.js:59:1 › 174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182） (658ms)
+  ok  2 [chromium] › tests\e2e\account-buttons-interaction.spec.js:46:1 › 裁定三 界面操作零出网、只读本地记录 (780ms)
+  ok  3 [chromium] › tests\e2e\account-buttons-visual.spec.js:86:1 › 175 已确认主页故障按钮主色 #A54438、未核验阶段不提前标色（G-CAND-183） (365ms)
+  ok  4 [chromium] › tests\e2e\account-buttons-interaction.spec.js:63:1 › 144 真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4 / SR-M3-B06；r6 / B12 已登记移交） (488ms)
+  ok  5 [chromium] › tests\e2e\account-buttons-visual.spec.js:97:1 › 176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立（G-CAND-184） (338ms)
+  ok  7 [chromium] › tests\e2e\account-buttons-visual.spec.js:106:1 › 177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/实心填充（G-CAND-185） (372ms)
+  ok  6 [chromium] › tests\e2e\account-buttons-interaction.spec.js:90:1 › 144/145 右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4 / SR-M3-B06） (639ms)
+  ok  8 [chromium] › tests\e2e\account-buttons-visual.spec.js:118:1 › 178 双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186） (398ms)
+  ok  9 [chromium] › tests\e2e\account-buttons-interaction.spec.js:105:1 › 162 保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4 / SR-M3-B06） (566ms)
+  ok 10 [chromium] › tests\e2e\account-buttons-visual.spec.js:132:1 › 179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈现 PENDING 不作验收（G-CAND-187） (326ms)
+  ok 12 [chromium] › tests\e2e\account-buttons-visual.spec.js:144:1 › 180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188） (364ms)
+  ok 11 [chromium] › tests\e2e\account-buttons-interaction.spec.js:122:1 › 162 真实 DB 写失败反馈真实原因：SQLite RAISE 注入后旧状态与按钮保留、失败原因可见（r5 / SR-M3-B15） (516ms)
+  ok 13 [chromium] › tests\e2e\account-buttons-visual.spec.js:158:1 › 181 双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189） (430ms)
+  ok 14 [chromium] › tests\e2e\account-buttons-interaction.spec.js:146:1 › 145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13） (631ms)
+  ok 15 [chromium] › tests\e2e\account-buttons-visual.spec.js:179:1 › 182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190） (345ms)
+  ok 17 [chromium] › tests\e2e\account-buttons-visual.spec.js:199:1 › 183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字（G-CAND-191） (373ms)
+  ok 16 [chromium] › tests\e2e\account-buttons-interaction.spec.js:171:1 › 184 详细记录入口为真实可点控件、点击可见该账号故障记录（r4 / SR-M3-B06） (417ms)
+  ok 19 [chromium] › tests\e2e\account-buttons-interaction.spec.js:190:1 › 144 账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页 URL（r6 / B12 已登记移交） (414ms)
+  ok 18 [chromium] › tests\e2e\account-buttons-visual.spec.js:216:1 › 184 悬停提示含故障类型/原因/是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192） (558ms)
+  ok 20 [chromium] › tests\e2e\account-buttons-interaction.spec.js:202:1 › 184 详细记录入口携带同一故障 ID、点击诚实提示处理入口随 M4 提供、不冒充已进 F13（r6 / B14 批内移交） (398ms)
+
+  20 passed (7.7s)

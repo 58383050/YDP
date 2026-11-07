@@ -1,0 +1,114 @@
+{
+  "batch": "B00",
+  "rows": {
+    "1011": {
+      "loc": "—（无代码；左主导航已被 G-CAND-136 整体取消，无可实现对象）",
+      "plan": "无施工动作。若后续出现左侧主导航相关提案或入口，按 G-CAND-136 直接判「不符合」，不进入实现",
+      "ev": "UI_CHOICES_EFFECTIVE.json index=21（list[20]，id F17-UI01-NAVIGATION-REGRILL-01，choice=DEFERRED …）；同文件 index=23（list[22]，id F17-UI01-MAINNAV-CANCEL，decision_ref=G-CAND-136，choice=CANCEL）；G_CURRENT_EFFECTIVE_CLEAN.json G-CAND-136 choice=DIRECT_POSTERIOR_CANCEL_MAIN_NAV，supersedes 含 F17-UI01-NAVIGATION-REGRILL-01；G-CAND-117 rule 第 2 段「G136已取消独立左主导航…只能保留G126的500px覆盖式画师列表」",
+      "status": "不涉及"
+    },
+    "1075": {
+      "loc": "—（结案记录，无代码）",
+      "plan": "被引 5 个 PF 项交 B12 按各自 status 收口；本批只确认不重问",
+      "ev": "DOMAIN_LOCKED.json index=10（list[9]，id RUN-09）；G_CURRENT_EFFECTIVE_CLEAN.json G-CAND-01/02/03 choice=A；PF_CURRENT.json PF-002/027/028/063/064 status=LOCKED",
+      "status": "不涉及"
+    },
+    "1076": {
+      "loc": "—（结案记录，无代码）",
+      "plan": "核对 8 条现行 choice 与结案表述一致",
+      "ev": "DOMAIN_LOCKED.json index=11（list[10]，id RUN-10）；G_CURRENT_EFFECTIVE_CLEAN.json 实测 G-CAND-01/02/03/04 choice=A、G-CAND-05/06/07/08 choice=B（8 条无缺号）",
+      "status": "不涉及"
+    },
+    "1077": {
+      "loc": "—（结案记录，无代码）",
+      "plan": "确认被撤销条目不进入任何批次施工",
+      "ev": "DOMAIN_LOCKED.json index=12（list[11]，id RUN-11）；G_CURRENT_EFFECTIVE_CLEAN.json 536 条中 G-CAND-13、G-CAND-68 无记录；G-CAND-66 choice=B、G-CAND-28 choice=B",
+      "status": "不涉及"
+    },
+    "1101": {
+      "loc": "—（拆分登记，无代码）",
+      "plan": "S10-1 交 B04、S10-2 交 B08 分别收口；本批不裁决独立页面去留",
+      "ev": "S_CURRENT.json index=12（list[11]，id S10）；ledger/BATCH_PLAN.csv seq 1102 行 batch=B04、seq 1103 行 batch=B08",
+      "status": "不涉及"
+    },
+    "1109": {
+      "loc": "—（效力声明，无代码）",
+      "plan": "全工程执行时该权威指向 G-CAND-557 正文，不得另立并行裁决",
+      "ev": "RULE_PRECEDENCE_G557.json 第 1 键 authority=G-CAND-557；G_CURRENT_EFFECTIVE_CLEAN.json G-CAND-557 choice=R273-ARB-01=A__EVIDENCE_STRICT_NO_BLIND_PRUNING_GLOBAL_POSTERIOR_OVERRIDE；04_开发执行与验收/G_需求到新实现_验收矩阵.csv G-CAND-557 行 需求模块=M00",
+      "status": "不涉及"
+    },
+    "1110": {
+      "loc": "—（效力声明，无代码）",
+      "plan": "R273-ARB-01=A 为唯一有效选择；R273 A/B 草案不得作为可选项复现",
+      "ev": "RULE_PRECEDENCE_G557.json 第 2 键 user_final_choice=R273-ARB-01=A；06_后发工程决定与裁决/G557_规则效力裁决.md 第 1 行标题含「R273-ARB-01=A」、第 3 行「之前R273的A/B草案已失效，不再作为可选择内容保留」",
+      "status": "不涉及"
+    },
+    "1111": {
+      "loc": "—（效力声明，无代码）",
+      "plan": "仅作历史发布标识登记；本工程按 R275 D018 建设，不据此回退到 R274 工程步骤",
+      "ev": "RULE_PRECEDENCE_G557.json 第 3 键 release=R274；06_后发工程决定与裁决/R275_后发工程决定.md 第 3 行「不新增、删减或重新选择产品Locked」、第 8 行（第 4 项）「R274有效需求、G557、禁重问、撤销和部分覆盖继续生效…不能作为R275施工指令」",
+      "status": "不涉及"
+    },
+    "1112": {
+      "loc": "—（效力声明，无代码）",
+      "plan": "仅作生效日期登记，不派生任何施工动作",
+      "ev": "RULE_PRECEDENCE_G557.json 第 4 键 effective_date=2026-10-29；G_CURRENT_EFFECTIVE_CLEAN.json G-CAND-557 effective_date 同为 2026-10-29",
+      "status": "不涉及"
+    },
+    "1113": {
+      "loc": "—（策略声明，无代码）；四条口径分别落在：账本失效剔除、待取证队列、B12 的 PF LOCKED 96 条、AGENTS.md §2（不可作为施工指令清单）",
+      "plan": "施工期逐条可追：失效 G 不进 active set（见 seq 1115 的 13 条）；不猜 suppressed id（见 seq 1118）；未撤销原功能保护（B12）；历史阶段文字不阻断编码（AGENTS.md §2 禁施工清单）",
+      "ev": "RULE_PRECEDENCE_G557.json 第 5 键 policy 四段（evidence_strict_overrides_only / do_not_guess_suppressed_ids / protect_unrevoked_original_features / historic_stage_notes_do_not_block_coding）；06_后发工程决定与裁决/G557_规则效力裁决.md 第 7、8、10、9 行（六条原则第 1、2、4、3 条）与四段同序对应；ledger/BATCH_PLAN.md:222「PF status=LOCKED（96 条）」；AGENTS.md §2 第 33—34 行「不可作为施工指令：05_规则效力证据_非工程施工指令、07_工程规范与审核（快照）、08_来源与校验、10_待Grill过期清理_逐批确认」",
+      "status": "不涉及"
+    },
+    "1114": {
+      "loc": "—（指针字段，无代码）；所指 00_G557_ARBITRATION_LOCKED.md 已被 08_来源与校验/R274_排除条目.json 第 964 条登记为排除，同目录 01/02/03 三个 CSV 由 08_来源与校验/R274_保留来源.json 重映射到 05_规则效力证据_非工程施工指令/",
+      "plan": "以 05_规则效力证据_非工程施工指令/ 下 01/02/03 三个 byte_preserved 重映射件为准；被排除的 00_G557_ARBITRATION_LOCKED.md 与 04_R274_正式交接质量说明.md 不补建、不引用（08_来源与校验/R274_排除条目.json 第 964、965 条）；本批只登记路径与效力，不派生施工动作",
+      "ev": "RULE_PRECEDENCE_G557.json 第 6 键 latest_user_final_arbitration 指向 06_全局最终裁决与待核证据/00_G557_ARBITRATION_LOCKED.md；08_来源与校验/R274_排除条目.json 第 964 条（list[963]）逐字即「06_全局最终裁决与待核证据/00_G557_ARBITRATION_LOCKED.md」，第 965 条（list[964]）为「06_全局最终裁决与待核证据/04_R274_正式交接质量说明.md」；08_来源与校验/R274_保留来源.json 第 45、46、47 条（list[44..46]）把该目录 01_待取证队列_不重问全局政策.csv / 02_已清理历史阶段语句_统计.csv / 03_规则效力与模块校验索引.csv 逐条映射到 05_规则效力证据_非工程施工指令/ 同名件，mode=byte_preserved；按内容检索「全局最终裁决」实测命中 4 个文件 7 处（02_现行规则原件_已修正/RULE_PRECEDENCE_G557.json 1、05_规则效力证据_非工程施工指令/不能自动裁决的规则与后发覆盖.md 1、08_来源与校验/R274_保留来源.json 3、08_来源与校验/R274_排除条目.json 2），「ARBITRATION」命中 4 个文件各 1 处（另含 02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json、03_按模块检索当前规则/M00_全局安全与禁复活.json）；06_后发工程决定与裁决/G557_规则效力裁决.md 第 7—12 行六条原则与 G-CAND-557 rule 第 1—6 段同序对应，第 7 段【实施门控】无对应条",
+      "status": "不涉及"
+    },
+    "1115": {
+      "loc": "—（失效清单，无代码）",
+      "plan": "B12 回扫时只验这 13 个条款编号不再作为规则被引用或执行（不进 active set、不入施工与验收依据、不作禁重问来源）；不得据此判其主题功能或入口不存在。G-CAND-19 须显式处理：其库外图片禁令已被 G-CAND-543 首段撤销、杂图文件夹反向搜图现行有效，该功能按 G543—G547 各自原件验收，不得判为不该存在；其余 12 个编号如涉功能，各按其现行原件验收，本行不含任何功能删除断言",
+      "ev": "RULE_PRECEDENCE_G557.json 第 7 键 13 条（G-CAND-10/11/12/19/112/171/391/392/393/442/443/444/445）；逐条在 G_CURRENT_EFFECTIVE_CLEAN.json（536 条）检索，全部无记录，命中 0——仅证编号集合正确；G_CURRENT_EFFECTIVE_CLEAN.json index=522（list[521]，G-CAND-543）rule 首段撤销 G-CAND-19 的库外图片禁令、恢复杂图文件夹反向搜图（该文件 :4809），G-CAND-557 rule 第 7 段亦列此覆盖；故本行验收对象限于条款编号效力，不含功能删除",
+      "status": "不涉及"
+    },
+    "1116": {
+      "loc": "—（部分有效清单，无代码）；各条落在其模块批",
+      "plan": "「只保留兼容部分」逐条由承载模块批验收：G-CAND-115/117→M01→B05；G-CAND-126→M02→B03；G-CAND-428→M05→B04；G-CAND-550/554→M06→B10",
+      "ev": "RULE_PRECEDENCE_G557.json 第 8 键 6 条，均在 G_CURRENT_EFFECTIVE_CLEAN.json；04_开发执行与验收/G_需求到新实现_验收矩阵.csv 需求模块列 G-CAND-115/117=M01、126=M02、428=M05、550/554=M06；ledger/BATCH_PLAN.md:39 M01→B05、:37 M02→B03、:38 M05→B04、:44 M06→B10",
+      "status": "不涉及"
+    },
+    "1117": {
+      "loc": "—（来源清单，无代码）",
+      "plan": "账本覆盖度以此清单为准；B12 按册收口时可机械比对",
+      "ev": "RULE_PRECEDENCE_G557.json 第 9 键 21 项；02_现行规则原件_已修正/ 共 24 个 json，21 项逐名存在、缺件 0；不在清单的 3 个为 DO_NOT_REASK.json、G_CURRENT_EFFECTIVE_CLEAN.json、RULE_PRECEDENCE_G557.json；21 项全部落在 ledger/rules.jsonl 的 file 集合（23 册）内",
+      "status": "不涉及"
+    },
+    "1118": {
+      "loc": "—（待核登记，无代码；包内证据载体：05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv 第 2 行 R274-E01）",
+      "plan": "保持 NO_IDENTIFIED_CONFLICT; NON_EXECUTABLE；仅在出现可核验编号与原文时按 G-CAND-557 逐句核对；不得按数量猜删",
+      "ev": "RULE_PRECEDENCE_G557.json 第 10 键 unresolved_mismatch；05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv 第 2 行 R274-E01：「现有证据」=「缺少额外2条唯一编号、原文与后发来源」、「处理状态」=NO_IDENTIFIED_CONFLICT; NON_EXECUTABLE、「禁止动作」=「按数量猜删两条；再次向用户提问同类原则」",
+      "status": "不涉及"
+    },
+    "1119": {
+      "loc": "—（效力声明，无代码）",
+      "plan": "旧 GRILL_ONLY/NOT_RUN/NOT_TESTED 不作为停工或重问依据；真实未实现事实仍须如实保留",
+      "ev": "RULE_PRECEDENCE_G557.json 第 11 键 historical_GRILL_ONLY=non_binding_development_phase_note；05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv 第 3 行 R274-E02：「处理状态」=GLOBAL_OVERRIDE_BY_G557、「禁止动作」=「以旧阶段词汇停止编码、重问已锁问题、冒报测试成功」；AGENTS.md §2 第 33—34 行「不可作为施工指令」含 05/07/08/10",
+      "status": "不涉及"
+    },
+    "1120": {
+      "loc": "—（状态声明，无代码）",
+      "plan": "该字段是全工程实现状态声明：B01—B12 每批收口时更新证据，任何报告不得把静态校验写成已通过",
+      "ev": "RULE_PRECEDENCE_G557.json 第 12 键 implementation_state=NOT_VERIFIED_NOT_PASSED；05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv 第 3 行 R274-E02「禁止动作」含「冒报测试成功」；G_CURRENT_EFFECTIVE_CLEAN.json G-CAND-557 rule 第 3 段【阶段性旧文字不再阻断开发】末句「禁止把静态ZIP/哈希校验冒充功能验收」",
+      "status": "未实现"
+    }
+  },
+  "notes": [
+    "发现-1（已定案）：seq 1114 的 latest_user_final_arbitration 指向 06_全局最终裁决与待核证据/00_G557_ARBITRATION_LOCKED.md；该路径不是缺件，而是 08_来源与校验/R274_排除条目.json 第 964 条明列的排除项，同目录 01/02/03 三个 CSV 由 08_来源与校验/R274_保留来源.json 第 45—47 条重映射到 05_规则效力证据_非工程施工指令/（mode=byte_preserved）。故按「不涉及」登记，不补建、不引用被排除件。",
+    "出口判定：17 条中 16 条「不涉及」（均附包内文件名 + 索引/键名/行号）、0 条「不符」、1 条「未实现」（seq 1120，工程尚无产品代码与运行证据）。BATCH_PLAN §6 末段对 B00 的出口要求是「登记项逐条确认仍有效，未决项仍标记为未决」（ledger/BATCH_PLAN.md:219），本表按此填写，不要求产品代码。",
+    "可复跑统计（2026-11-03 实测）：RULE_PRECEDENCE_G557.json 第 7 键 13 条在 G_CURRENT_EFFECTIVE_CLEAN.json 命中 0；G-CAND-13、G-CAND-68 无记录，G-CAND-66/28 choice=B；G-CAND-01—04=A、05—08=B；第 9 键 21 项与 02_现行规则原件_已修正/ 的 24 个 json 逐名比对，缺件 0。",
+    "1011 状态变更依据：用户 2026-11-03 指令「左主导航已确认删除」，与 G-CAND-136（DIRECT_POSTERIOR_CANCEL_MAIN_NAV）同向；该条不再是待决项，ledger/BATCH_PLAN.md:244 已记 F17-UI01-NAVIGATION-REGRILL-01「已关闭」，不再列为未决。",
+    "未决登记（BATCH_PLAN.md:245-246）：E1-D012-01 同一实际批次、同一画师筛选范围内翻到其他画师分页再返回时，之前展开的画师组是否恢复；E1-D012-02 程序重启后独立成果页之前选中的画师页码是否恢复；E1-D012-03 可信当前批次变化致画师数量、筛选结果、最大页号改变时原选中画师页码如何处理。三项现状均「尚无直接裁决」，B04 出口条件须引用，不得默认实现。"
+  ]
+}

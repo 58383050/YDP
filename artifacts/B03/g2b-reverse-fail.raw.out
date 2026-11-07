@@ -1,0 +1,26 @@
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\smoke.spec.js:5:1 › m0-smoke-empty-shell (478ms)
+
+
+  1) [chromium] › tests\e2e\smoke.spec.js:5:1 › m0-smoke-empty-shell ───────────────────────────────
+
+    Error: 控制台/页面错误 1 条（URL: http://127.0.0.1:3199/）：
+      - g2b-reverse-probe
+
+       at fixtures\proof.js:41
+
+      39 |       if (errors.length > 0) {
+      40 |         const detail = errors.map((t) => `  - ${t}`).join('\n');
+    > 41 |         throw new Error(`控制台/页面错误 ${errors.length} 条（URL: ${page.url()}）：\n${detail}`);
+         |               ^
+      42 |       }
+      43 |     },
+      44 |     { auto: true },
+        at Object.base.extend.consoleGuard.auto (D:\program files\tools\codeg-YDP\tests\e2e\fixtures\proof.js:41:15)
+
+    Error Context: test-results\smoke-m0-smoke-empty-shell-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\smoke.spec.js:5:1 › m0-smoke-empty-shell ────────────────────────────────

@@ -1,0 +1,31 @@
+### GET /api/identity/conflicts（既有冲突样本：同一账号 ID 挂在画师 1/2）
+{"conflicts":[{"platform":"p","accountUid":"u-1","artists":[{"artistId":1,"name":"画师甲"},{"artistId":2,"name":"画师乙"}],"evidence":[{"accountId":1,"artistId":1,"displayName":"同名账号","origin":"manual"},{"accountId":2,"artistId":2,"displayName":"同名账号","origin":"manual"}]}]}
+HTTP 200
+
+### POST /api/accounts（入口②：来源管理弹窗添加账号）
+{"skipped":false,"account":{"id":3,"artist_id":1,"platform":"y","account_uid":"y-1","display_name":"甲Y站","status":"active","binding_origin":"manual","first_full_done":0},"created":true}
+HTTP 200
+
+### POST /api/artists/1/selection（勾选与抓取集合独立）
+{"artistId":1,"selected":true}
+HTTP 200
+
+### PATCH /api/accounts/3（改显示名，按命名优先级重算）
+{"account":{"id":3,"artist_id":1,"platform":"y","account_uid":"y-1","display_name":"新Y站名","status":"active","binding_origin":"manual","first_full_done":0},"standardName":"新Y站名"}
+HTTP 200
+
+### POST /api/accounts 缺字段（路由只做校验，不写库）
+{"error":"artistId_required"}
+HTTP 400
+
+### DELETE /api/accounts/2（解绑冲突一侧）
+{"removed":true,"artistId":2,"remaining":0}
+HTTP 200
+
+### GET /api/identity/conflicts 解绑后（不复活）
+{"conflicts":[]}
+HTTP 200
+
+### GET /api/health
+{"status":"ok"}
+HTTP 200

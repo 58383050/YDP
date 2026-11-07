@@ -1,0 +1,29 @@
+{
+  "decision_id": "R275-GRILL-D001",
+  "status": "LOCKED_BY_USER_IN_THIS_CONVERSATION",
+  "decision_date": "2026-11-01",
+  "question": "Pixiv多页作品，什么情况下算“成功取得有效详情”？",
+  "user_choice": "B",
+  "choice_text": "所有必需页面元数据完整才算成功。5页作品须取得全部5页的必需页面元数据，才计为1件；不要求实际下载图片。",
+  "effective_requirement": [
+    "S04 Pixiv“本轮成功取得有效详情的作品数”：同一不同PID只有在本轮实际联网取得详情、经现行规则验证有效，且该PID全部必需图片页元数据完整时，才计入1件。",
+    "任何一页必需页面元数据缺失或验证未完成，该PID不计入这一成功计数；即使其他页或作品基本信息有效，也不能以部分有效冒充完整成功。",
+    "此计数与实际图片下载、封面、网络尝试次数、缓存命中、候选游标、作品实际展示及最终合格作品数分离。",
+    "仅补充G-CAND-145与G-CAND-207所保留的多页/局部元数据统计口径，其他有效规则继续适用。"
+  ],
+  "scope": "ONLY_S04_PIXIV_VALID_DETAIL_SUCCESS_COUNT",
+  "references": [
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-145",
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-207",
+    "03_按模块检索当前规则/M05_S04仪表盘与抓取.json#G-CAND-145",
+    "03_按模块检索当前规则/M05_S04仪表盘与抓取.json#G-CAND-207"
+  ],
+  "not_decided": [
+    "“全部必需页面元数据”的字段清单/验证技术规则，本条没有自行新增字段定义；优先遵循其他已有有效规则。",
+    "部分有效资料的具体保存、显示、重试方式和最终合格计数，仍遵循现行有效规则；本条不新增方案。",
+    "历史数据是否回填及其他未决统计口径，不在此裁决范围内。"
+  ],
+  "origin": "用户在本对话明确回复“记录后要在压缩包中留痕 B”；对应上轮单选题B。",
+  "original_rules_unchanged": true,
+  "new_G_number_created": false
+}

@@ -1,0 +1,88 @@
+{
+  "decision_id": "R275-GRILL-D015",
+  "status": "LOCKED_USER_DECISION",
+  "decision_date": "2026-11-01",
+  "choice": "B",
+  "origin": "用户原话：“R275 Grill 第15题我选择 B。请先复核G150/G494/G496/G499及所有后发裁决，确认不重复后，以D014有效需求精简ZIP为基底追加D015，保留已有有效规则及D001-D014，清除失效待Grill冗余，更新索引与SHA256并提供最新完整ZIP，然后继续严格排重审查。”",
+  "subject": "可信合作作品的作品级“归属待核实”不因其参与关系自动映射为每位参与画师的F17异常筛选；作品待核仍留右侧重要区",
+  "duplicate_review": {
+    "conclusion": "CONFIRMED_NEW_LOCAL_PRODUCT_BOUNDARY",
+    "rules_checked": [
+      "G-CAND-150",
+      "G-CAND-151",
+      "G-CAND-170",
+      "G-CAND-193..204",
+      "G-CAND-494",
+      "G-CAND-496",
+      "G-CAND-499",
+      "G-CAND-500",
+      "G-CAND-501",
+      "G-CAND-502..520",
+      "G-CAND-531",
+      "GENERAL_LOCKED",
+      "GM_F01..GM_F15",
+      "FS_CURRENT_EFFECTIVE",
+      "PF_CURRENT",
+      "R275-GRILL-D001..D014"
+    ],
+    "reason": "G150将跨类别人工待办向画师级异常筛选的映射留待裁决；G496/499/520已确定作品级入口、位置及点击跳转，但未规定由合作作品参与关系导致的画师级异常归集。D001—D014无该特定选择。",
+    "limits": "若有某参与画师自身确实存在独立的人工账号/身份/审核待办，仍按已有F13/GM/G150条件进入异常筛选，不能误删其真实待办。可信社团归属作品按G500等特例另行保持。"
+  },
+  "effective_requirement": [
+    "合作作品已有可信多位参与画师，但主要作者及合法作品归属仍需人工核实：该作品只在G496/G499规定的右侧重要区“归属待核实”按原有真实证据展示或处理，不因为其涉及画师甲、乙就自动使甲、乙进入左侧500px画师级“需要人工确认”异常筛选。",
+    "同一作品待核是一项真实作品级审核事项，不因有两位或更多参与创作者而复制成多条人工待办，也不把作品归属争议误写成任何参与画师账号故障。",
+    "如果画师甲或乙本身另有可信、独立有效的账号、身份关联或人工审核待办，则该画师仍按现行F13/GM/G150进入异常筛选；本条只排除“仅由该合作作品待核自动推导画师级异常”的情况，不阻断其他真实状态。",
+    "保留G494可信主要作者归属、G496作品待核入口、G499右侧重要区位置及G520跳转原人工审核页；仅有证据并依法审批后才能修改归属，不额外授权自动推断作者、同步全库绑定、修改文件或跨来源无证据合并。",
+    "不为剩余未明确的其他类别待办设计统一自动映射，F13/GM对应已有的真实人工待办继续有效。"
+  ],
+  "references": [
+    "G-CAND-150",
+    "G-CAND-494",
+    "G-CAND-496",
+    "G-CAND-499",
+    "G-CAND-500",
+    "G-CAND-501",
+    "G-CAND-516",
+    "G-CAND-520"
+  ],
+  "previous_decisions_preserved": [
+    "R275-GRILL-D001",
+    "R275-GRILL-D002",
+    "R275-GRILL-D003",
+    "R275-GRILL-D004",
+    "R275-GRILL-D005",
+    "R275-GRILL-D006",
+    "R275-GRILL-D007",
+    "R275-GRILL-D008",
+    "R275-GRILL-D009",
+    "R275-GRILL-D010",
+    "R275-GRILL-D011",
+    "R275-GRILL-D012",
+    "R275-GRILL-D013",
+    "R275-GRILL-D014"
+  ],
+  "scope": "仅F17左侧画师级异常筛选与右侧作品级归属待核的归集边界，其他真实独立待办不受影响。",
+  "cleanup": {
+    "stale_fragments_removed": 18,
+    "modified_rule_ids": [
+      "G-CAND-150",
+      "G-CAND-199",
+      "G-CAND-204",
+      "G-CAND-255",
+      "G-CAND-380",
+      "G-CAND-452",
+      "G-CAND-453",
+      "G-CAND-466",
+      "G-CAND-494",
+      "G-CAND-495",
+      "G-CAND-496",
+      "G-CAND-517"
+    ],
+    "open_issues_removed_as_resolved": [
+      "G-CAND-255 by G-CAND-260",
+      "G-CAND-380 by G-CAND-395 and D012"
+    ],
+    "other_scope": "修正G199/G204/G494/G495/G496/G517/G452已被后发决定覆盖的过期或矛盾待定句，仅保留有效要求。",
+    "extra_confirmed_resolved": "G452/G453 old PG174-PG196 pending text superseded by G454-G476; G466 empty timestamp hint by G468. G452 title updated in both active CSV indices."
+  }
+}

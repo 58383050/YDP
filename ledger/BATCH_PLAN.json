@@ -1,0 +1,7846 @@
+{
+ "source": "ledger/rules.jsonl",
+ "records": 1120,
+ "assignments": [
+  {
+   "seq": 1,
+   "id": "G-CAND-01",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 2,
+   "id": "G-CAND-02",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 3,
+   "id": "G-CAND-03",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 4,
+   "id": "G-CAND-04",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 5,
+   "id": "G-CAND-05",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 6,
+   "id": "G-CAND-06",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 7,
+   "id": "G-CAND-07",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 8,
+   "id": "G-CAND-08",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 9,
+   "id": "G-CAND-09",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 10,
+   "id": "G-CAND-14",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 11,
+   "id": "G-CAND-15",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 12,
+   "id": "G-CAND-16",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 13,
+   "id": "G-CAND-17",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 14,
+   "id": "G-CAND-18",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 15,
+   "id": "G-CAND-20",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 16,
+   "id": "G-CAND-21",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 17,
+   "id": "G-CAND-22",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 18,
+   "id": "G-CAND-23",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 19,
+   "id": "G-CAND-24",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 20,
+   "id": "G-CAND-25",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 21,
+   "id": "G-CAND-26",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 22,
+   "id": "G-CAND-27",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 23,
+   "id": "G-CAND-28",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 24,
+   "id": "G-CAND-29",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 25,
+   "id": "G-CAND-30",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 26,
+   "id": "G-CAND-31",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 27,
+   "id": "G-CAND-32",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 28,
+   "id": "G-CAND-33",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 29,
+   "id": "G-CAND-34",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 30,
+   "id": "G-CAND-35",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 31,
+   "id": "G-CAND-36",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 32,
+   "id": "G-CAND-37",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 33,
+   "id": "G-CAND-38",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 34,
+   "id": "G-CAND-39",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 35,
+   "id": "G-CAND-40",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 36,
+   "id": "G-CAND-41",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 37,
+   "id": "G-CAND-42",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 38,
+   "id": "G-CAND-43",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 39,
+   "id": "G-CAND-44",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 40,
+   "id": "G-CAND-45",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 41,
+   "id": "G-CAND-46",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 42,
+   "id": "G-CAND-47",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 43,
+   "id": "G-CAND-48",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 44,
+   "id": "G-CAND-49",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 45,
+   "id": "G-CAND-50",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 46,
+   "id": "G-CAND-51",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 47,
+   "id": "G-CAND-52",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 48,
+   "id": "G-CAND-53",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 49,
+   "id": "G-CAND-54",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 50,
+   "id": "G-CAND-55",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 51,
+   "id": "G-CAND-56",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 52,
+   "id": "G-CAND-57",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 53,
+   "id": "G-CAND-58",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 54,
+   "id": "G-CAND-59",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 55,
+   "id": "G-CAND-60",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 56,
+   "id": "G-CAND-61",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 57,
+   "id": "G-CAND-62",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 58,
+   "id": "G-CAND-63",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 59,
+   "id": "G-CAND-64",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 60,
+   "id": "G-CAND-65",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 61,
+   "id": "G-CAND-66",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 62,
+   "id": "G-CAND-67",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 63,
+   "id": "G-CAND-69",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 64,
+   "id": "G-CAND-70",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 65,
+   "id": "G-CAND-71",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 66,
+   "id": "G-CAND-72",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 67,
+   "id": "G-CAND-73",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 68,
+   "id": "G-CAND-74",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 69,
+   "id": "G-CAND-75",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 70,
+   "id": "G-CAND-76",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 71,
+   "id": "G-CAND-77",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 72,
+   "id": "G-CAND-78",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 73,
+   "id": "G-CAND-79",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 74,
+   "id": "G-CAND-80",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 75,
+   "id": "G-CAND-81",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 76,
+   "id": "G-CAND-82",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 77,
+   "id": "G-CAND-83",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 78,
+   "id": "G-CAND-84",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 79,
+   "id": "G-CAND-85",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 80,
+   "id": "G-CAND-86",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 81,
+   "id": "G-CAND-87",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 82,
+   "id": "G-CAND-88",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B11",
+   "basis": "matrix:M10"
+  },
+  {
+   "seq": 83,
+   "id": "G-CAND-89",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 84,
+   "id": "G-CAND-90",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 85,
+   "id": "G-CAND-91",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 86,
+   "id": "G-CAND-92",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 87,
+   "id": "G-CAND-93",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 88,
+   "id": "G-CAND-94",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 89,
+   "id": "G-CAND-95",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B06",
+   "basis": "matrix:M04"
+  },
+  {
+   "seq": 90,
+   "id": "G-CAND-96",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 91,
+   "id": "G-CAND-97",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 92,
+   "id": "G-CAND-98",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 93,
+   "id": "G-CAND-99",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 94,
+   "id": "G-CAND-100",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 95,
+   "id": "G-CAND-101",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 96,
+   "id": "G-CAND-102",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 97,
+   "id": "G-CAND-103",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 98,
+   "id": "G-CAND-104",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 99,
+   "id": "G-CAND-105",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 100,
+   "id": "G-CAND-106",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 101,
+   "id": "G-CAND-107",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 102,
+   "id": "G-CAND-108",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 103,
+   "id": "G-CAND-109",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 104,
+   "id": "G-CAND-110",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 105,
+   "id": "G-CAND-111",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 106,
+   "id": "G-CAND-113",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 107,
+   "id": "G-CAND-114",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 108,
+   "id": "G-CAND-115",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 109,
+   "id": "G-CAND-116",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 110,
+   "id": "G-CAND-117",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 111,
+   "id": "G-CAND-118",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 112,
+   "id": "G-CAND-119",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 113,
+   "id": "G-CAND-120",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 114,
+   "id": "G-CAND-121",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 115,
+   "id": "G-CAND-122",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 116,
+   "id": "G-CAND-123",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 117,
+   "id": "G-CAND-124",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 118,
+   "id": "G-CAND-125",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 119,
+   "id": "G-CAND-126",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 120,
+   "id": "G-CAND-127",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 121,
+   "id": "G-CAND-128",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 122,
+   "id": "G-CAND-129",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 123,
+   "id": "G-CAND-130",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 124,
+   "id": "G-CAND-131",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 125,
+   "id": "G-CAND-132",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 126,
+   "id": "G-CAND-133",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 127,
+   "id": "G-CAND-134",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 128,
+   "id": "G-CAND-135",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 129,
+   "id": "G-CAND-136",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 130,
+   "id": "G-CAND-137",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 131,
+   "id": "G-CAND-138",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 132,
+   "id": "G-CAND-139",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 133,
+   "id": "G-CAND-140",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 134,
+   "id": "G-CAND-141",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 135,
+   "id": "G-CAND-142",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 136,
+   "id": "G-CAND-143",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 137,
+   "id": "G-CAND-144",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 138,
+   "id": "G-CAND-145",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 139,
+   "id": "G-CAND-146",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 140,
+   "id": "G-CAND-147",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 141,
+   "id": "G-CAND-148",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 142,
+   "id": "G-CAND-149",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 143,
+   "id": "G-CAND-150",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 144,
+   "id": "G-CAND-151",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 145,
+   "id": "G-CAND-152",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 146,
+   "id": "G-CAND-153",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 147,
+   "id": "G-CAND-154",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 148,
+   "id": "G-CAND-155",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 149,
+   "id": "G-CAND-156",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 150,
+   "id": "G-CAND-157",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 151,
+   "id": "G-CAND-158",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 152,
+   "id": "G-CAND-159",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 153,
+   "id": "G-CAND-160",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 154,
+   "id": "G-CAND-161",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 155,
+   "id": "G-CAND-162",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 156,
+   "id": "G-CAND-163",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 157,
+   "id": "G-CAND-164",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 158,
+   "id": "G-CAND-165",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 159,
+   "id": "G-CAND-166",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 160,
+   "id": "G-CAND-167",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 161,
+   "id": "G-CAND-168",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 162,
+   "id": "G-CAND-169",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 163,
+   "id": "G-CAND-170",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 164,
+   "id": "G-CAND-172",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 165,
+   "id": "G-CAND-173",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 166,
+   "id": "G-CAND-174",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 167,
+   "id": "G-CAND-175",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 168,
+   "id": "G-CAND-176",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 169,
+   "id": "G-CAND-177",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 170,
+   "id": "G-CAND-178",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 171,
+   "id": "G-CAND-179",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 172,
+   "id": "G-CAND-180",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 173,
+   "id": "G-CAND-181",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 174,
+   "id": "G-CAND-182",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 175,
+   "id": "G-CAND-183",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 176,
+   "id": "G-CAND-184",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 177,
+   "id": "G-CAND-185",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 178,
+   "id": "G-CAND-186",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 179,
+   "id": "G-CAND-187",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 180,
+   "id": "G-CAND-188",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 181,
+   "id": "G-CAND-189",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 182,
+   "id": "G-CAND-190",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 183,
+   "id": "G-CAND-191",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 184,
+   "id": "G-CAND-192",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 185,
+   "id": "G-CAND-193",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 186,
+   "id": "G-CAND-194",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 187,
+   "id": "G-CAND-195",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 188,
+   "id": "G-CAND-196",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 189,
+   "id": "G-CAND-197",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 190,
+   "id": "G-CAND-198",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 191,
+   "id": "G-CAND-199",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 192,
+   "id": "G-CAND-200",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 193,
+   "id": "G-CAND-201",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 194,
+   "id": "G-CAND-202",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 195,
+   "id": "G-CAND-203",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 196,
+   "id": "G-CAND-204",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 197,
+   "id": "G-CAND-205",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 198,
+   "id": "G-CAND-206",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 199,
+   "id": "G-CAND-207",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 200,
+   "id": "G-CAND-208",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 201,
+   "id": "G-CAND-209",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 202,
+   "id": "G-CAND-210",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 203,
+   "id": "G-CAND-211",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 204,
+   "id": "G-CAND-212",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 205,
+   "id": "G-CAND-213",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 206,
+   "id": "G-CAND-214",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 207,
+   "id": "G-CAND-215",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 208,
+   "id": "G-CAND-216",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 209,
+   "id": "G-CAND-217",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 210,
+   "id": "G-CAND-218",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 211,
+   "id": "G-CAND-219",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 212,
+   "id": "G-CAND-220",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 213,
+   "id": "G-CAND-221",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 214,
+   "id": "G-CAND-222",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 215,
+   "id": "G-CAND-223",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 216,
+   "id": "G-CAND-224",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 217,
+   "id": "G-CAND-225",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 218,
+   "id": "G-CAND-226",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 219,
+   "id": "G-CAND-227",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 220,
+   "id": "G-CAND-228",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 221,
+   "id": "G-CAND-229",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 222,
+   "id": "G-CAND-230",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 223,
+   "id": "G-CAND-231",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 224,
+   "id": "G-CAND-232",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 225,
+   "id": "G-CAND-233",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 226,
+   "id": "G-CAND-238",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 227,
+   "id": "G-CAND-239",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 228,
+   "id": "G-CAND-240",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 229,
+   "id": "G-CAND-241",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 230,
+   "id": "G-CAND-242",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 231,
+   "id": "G-CAND-243",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 232,
+   "id": "G-CAND-244",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 233,
+   "id": "G-CAND-245",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 234,
+   "id": "G-CAND-246",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 235,
+   "id": "G-CAND-247",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 236,
+   "id": "G-CAND-248",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 237,
+   "id": "G-CAND-249",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 238,
+   "id": "G-CAND-250",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 239,
+   "id": "G-CAND-251",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 240,
+   "id": "G-CAND-252",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 241,
+   "id": "G-CAND-253",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 242,
+   "id": "G-CAND-254",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 243,
+   "id": "G-CAND-255",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 244,
+   "id": "G-CAND-256",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 245,
+   "id": "G-CAND-257",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 246,
+   "id": "G-CAND-258",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 247,
+   "id": "G-CAND-259",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 248,
+   "id": "G-CAND-260",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 249,
+   "id": "G-CAND-261",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 250,
+   "id": "G-CAND-262",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 251,
+   "id": "G-CAND-263",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 252,
+   "id": "G-CAND-264",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 253,
+   "id": "G-CAND-266",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 254,
+   "id": "G-CAND-267",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 255,
+   "id": "G-CAND-268",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 256,
+   "id": "G-CAND-269",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 257,
+   "id": "G-CAND-270",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 258,
+   "id": "G-CAND-271",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 259,
+   "id": "G-CAND-273",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 260,
+   "id": "G-CAND-274",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 261,
+   "id": "G-CAND-275",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 262,
+   "id": "G-CAND-276",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 263,
+   "id": "G-CAND-277",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 264,
+   "id": "G-CAND-278",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 265,
+   "id": "G-CAND-279",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 266,
+   "id": "G-CAND-280",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 267,
+   "id": "G-CAND-281",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 268,
+   "id": "G-CAND-282",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 269,
+   "id": "G-CAND-283",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 270,
+   "id": "G-CAND-284",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 271,
+   "id": "G-CAND-285",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 272,
+   "id": "G-CAND-286",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 273,
+   "id": "G-CAND-287",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 274,
+   "id": "G-CAND-288",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 275,
+   "id": "G-CAND-289",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 276,
+   "id": "G-CAND-290",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 277,
+   "id": "G-CAND-291",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 278,
+   "id": "G-CAND-292",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 279,
+   "id": "G-CAND-293",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 280,
+   "id": "G-CAND-294",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 281,
+   "id": "G-CAND-295",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 282,
+   "id": "G-CAND-296",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 283,
+   "id": "G-CAND-297",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 284,
+   "id": "G-CAND-298",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 285,
+   "id": "G-CAND-299",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 286,
+   "id": "G-CAND-300",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 287,
+   "id": "G-CAND-301",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 288,
+   "id": "G-CAND-302",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 289,
+   "id": "G-CAND-303",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 290,
+   "id": "G-CAND-304",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 291,
+   "id": "G-CAND-305",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 292,
+   "id": "G-CAND-306",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 293,
+   "id": "G-CAND-307",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 294,
+   "id": "G-CAND-308",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 295,
+   "id": "G-CAND-309",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 296,
+   "id": "G-CAND-310",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 297,
+   "id": "G-CAND-311",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 298,
+   "id": "G-CAND-312",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 299,
+   "id": "G-CAND-313",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 300,
+   "id": "G-CAND-314",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 301,
+   "id": "G-CAND-315",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 302,
+   "id": "G-CAND-316",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 303,
+   "id": "G-CAND-317",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 304,
+   "id": "G-CAND-318",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 305,
+   "id": "G-CAND-319",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 306,
+   "id": "G-CAND-320",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 307,
+   "id": "G-CAND-321",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 308,
+   "id": "G-CAND-322",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 309,
+   "id": "G-CAND-323",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 310,
+   "id": "G-CAND-324",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 311,
+   "id": "G-CAND-325",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 312,
+   "id": "G-CAND-326",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 313,
+   "id": "G-CAND-327",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 314,
+   "id": "G-CAND-328",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 315,
+   "id": "G-CAND-329",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 316,
+   "id": "G-CAND-330",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 317,
+   "id": "G-CAND-331",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 318,
+   "id": "G-CAND-332",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 319,
+   "id": "G-CAND-333",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 320,
+   "id": "G-CAND-334",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 321,
+   "id": "G-CAND-335",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 322,
+   "id": "G-CAND-336",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 323,
+   "id": "G-CAND-337",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 324,
+   "id": "G-CAND-338",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 325,
+   "id": "G-CAND-339",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 326,
+   "id": "G-CAND-340",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 327,
+   "id": "G-CAND-341",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 328,
+   "id": "G-CAND-342",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 329,
+   "id": "G-CAND-343",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 330,
+   "id": "G-CAND-344",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 331,
+   "id": "G-CAND-345",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 332,
+   "id": "G-CAND-346",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 333,
+   "id": "G-CAND-347",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 334,
+   "id": "G-CAND-348",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 335,
+   "id": "G-CAND-349",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 336,
+   "id": "G-CAND-350",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 337,
+   "id": "G-CAND-351",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 338,
+   "id": "G-CAND-352",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 339,
+   "id": "G-CAND-353",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 340,
+   "id": "G-CAND-354",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 341,
+   "id": "G-CAND-355",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 342,
+   "id": "G-CAND-356",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 343,
+   "id": "G-CAND-357",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 344,
+   "id": "G-CAND-358",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 345,
+   "id": "G-CAND-359",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 346,
+   "id": "G-CAND-360",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 347,
+   "id": "G-CAND-361",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 348,
+   "id": "G-CAND-362",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 349,
+   "id": "G-CAND-363",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 350,
+   "id": "G-CAND-364",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 351,
+   "id": "G-CAND-365",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 352,
+   "id": "G-CAND-366",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 353,
+   "id": "G-CAND-367",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 354,
+   "id": "G-CAND-368",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 355,
+   "id": "G-CAND-369",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 356,
+   "id": "G-CAND-370",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 357,
+   "id": "G-CAND-371",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 358,
+   "id": "G-CAND-372",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 359,
+   "id": "G-CAND-373",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 360,
+   "id": "G-CAND-374",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 361,
+   "id": "G-CAND-375",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 362,
+   "id": "G-CAND-376",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 363,
+   "id": "G-CAND-377",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 364,
+   "id": "G-CAND-378",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 365,
+   "id": "G-CAND-379",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 366,
+   "id": "G-CAND-380",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 367,
+   "id": "G-CAND-381",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 368,
+   "id": "G-CAND-382",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 369,
+   "id": "G-CAND-383",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 370,
+   "id": "G-CAND-384",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 371,
+   "id": "G-CAND-385",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 372,
+   "id": "G-CAND-386",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 373,
+   "id": "G-CAND-387",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 374,
+   "id": "G-CAND-388",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 375,
+   "id": "G-CAND-389",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 376,
+   "id": "G-CAND-390",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 377,
+   "id": "G-CAND-394",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 378,
+   "id": "G-CAND-395",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 379,
+   "id": "G-CAND-396",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 380,
+   "id": "G-CAND-397",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 381,
+   "id": "G-CAND-398",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 382,
+   "id": "G-CAND-399",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 383,
+   "id": "G-CAND-400",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 384,
+   "id": "G-CAND-401",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 385,
+   "id": "G-CAND-402",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 386,
+   "id": "G-CAND-403",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 387,
+   "id": "G-CAND-404",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 388,
+   "id": "G-CAND-405",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 389,
+   "id": "G-CAND-406",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 390,
+   "id": "G-CAND-407",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 391,
+   "id": "G-CAND-408",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 392,
+   "id": "G-CAND-409",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 393,
+   "id": "G-CAND-410",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 394,
+   "id": "G-CAND-411",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 395,
+   "id": "G-CAND-412",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 396,
+   "id": "G-CAND-413",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 397,
+   "id": "G-CAND-414",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 398,
+   "id": "G-CAND-415",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 399,
+   "id": "G-CAND-416",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 400,
+   "id": "G-CAND-417",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 401,
+   "id": "G-CAND-418",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 402,
+   "id": "G-CAND-419",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 403,
+   "id": "G-CAND-420",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 404,
+   "id": "G-CAND-421",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 405,
+   "id": "G-CAND-422",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 406,
+   "id": "G-CAND-423",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 407,
+   "id": "G-CAND-424",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 408,
+   "id": "G-CAND-425",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 409,
+   "id": "G-CAND-426",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 410,
+   "id": "G-CAND-427",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 411,
+   "id": "G-CAND-428",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 412,
+   "id": "G-CAND-429",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 413,
+   "id": "G-CAND-430",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 414,
+   "id": "G-CAND-431",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 415,
+   "id": "G-CAND-432",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 416,
+   "id": "G-CAND-433",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 417,
+   "id": "G-CAND-434",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 418,
+   "id": "G-CAND-435",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 419,
+   "id": "G-CAND-436",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 420,
+   "id": "G-CAND-437",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 421,
+   "id": "G-CAND-438",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 422,
+   "id": "G-CAND-439",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 423,
+   "id": "G-CAND-440",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 424,
+   "id": "G-CAND-441",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 425,
+   "id": "G-CAND-446",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 426,
+   "id": "G-CAND-447",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 427,
+   "id": "G-CAND-448",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 428,
+   "id": "G-CAND-449",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 429,
+   "id": "G-CAND-450",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 430,
+   "id": "G-CAND-451",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 431,
+   "id": "G-CAND-452",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 432,
+   "id": "G-CAND-453",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 433,
+   "id": "G-CAND-454",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 434,
+   "id": "G-CAND-455",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 435,
+   "id": "G-CAND-456",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 436,
+   "id": "G-CAND-457",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 437,
+   "id": "G-CAND-458",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 438,
+   "id": "G-CAND-459",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 439,
+   "id": "G-CAND-460",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 440,
+   "id": "G-CAND-461",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 441,
+   "id": "G-CAND-462",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 442,
+   "id": "G-CAND-463",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 443,
+   "id": "G-CAND-464",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 444,
+   "id": "G-CAND-465",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 445,
+   "id": "G-CAND-466",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 446,
+   "id": "G-CAND-467",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 447,
+   "id": "G-CAND-468",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 448,
+   "id": "G-CAND-469",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 449,
+   "id": "G-CAND-470",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 450,
+   "id": "G-CAND-471",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 451,
+   "id": "G-CAND-472",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 452,
+   "id": "G-CAND-473",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 453,
+   "id": "G-CAND-474",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 454,
+   "id": "G-CAND-475",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 455,
+   "id": "G-CAND-476",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B04",
+   "basis": "matrix:M05"
+  },
+  {
+   "seq": 456,
+   "id": "G-CAND-477",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 457,
+   "id": "G-CAND-478",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 458,
+   "id": "G-CAND-479",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 459,
+   "id": "G-CAND-480",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 460,
+   "id": "G-CAND-481",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 461,
+   "id": "G-CAND-482",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 462,
+   "id": "G-CAND-483",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 463,
+   "id": "G-CAND-484",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 464,
+   "id": "G-CAND-485",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 465,
+   "id": "G-CAND-486",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 466,
+   "id": "G-CAND-487",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 467,
+   "id": "G-CAND-488",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 468,
+   "id": "G-CAND-489",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 469,
+   "id": "G-CAND-490",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 470,
+   "id": "G-CAND-491",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 471,
+   "id": "G-CAND-492",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 472,
+   "id": "G-CAND-493",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 473,
+   "id": "G-CAND-494",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 474,
+   "id": "G-CAND-495",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 475,
+   "id": "G-CAND-496",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 476,
+   "id": "G-CAND-497",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 477,
+   "id": "G-CAND-498",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 478,
+   "id": "G-CAND-499",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 479,
+   "id": "G-CAND-500",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 480,
+   "id": "G-CAND-501",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 481,
+   "id": "G-CAND-502",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 482,
+   "id": "G-CAND-503",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 483,
+   "id": "G-CAND-504",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 484,
+   "id": "G-CAND-505",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 485,
+   "id": "G-CAND-506",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 486,
+   "id": "G-CAND-507",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 487,
+   "id": "G-CAND-508",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 488,
+   "id": "G-CAND-509",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 489,
+   "id": "G-CAND-510",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 490,
+   "id": "G-CAND-511",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 491,
+   "id": "G-CAND-512",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 492,
+   "id": "G-CAND-513",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 493,
+   "id": "G-CAND-514",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 494,
+   "id": "G-CAND-515",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 495,
+   "id": "G-CAND-516",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 496,
+   "id": "G-CAND-517",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 497,
+   "id": "G-CAND-518",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 498,
+   "id": "G-CAND-519",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 499,
+   "id": "G-CAND-520",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 500,
+   "id": "G-CAND-521",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 501,
+   "id": "G-CAND-522",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 502,
+   "id": "G-CAND-523",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 503,
+   "id": "G-CAND-524",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 504,
+   "id": "G-CAND-525",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 505,
+   "id": "G-CAND-526",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 506,
+   "id": "G-CAND-527",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 507,
+   "id": "G-CAND-528",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 508,
+   "id": "G-CAND-529",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 509,
+   "id": "G-CAND-530",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 510,
+   "id": "G-CAND-531",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 511,
+   "id": "G-CAND-532",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 512,
+   "id": "G-CAND-533",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 513,
+   "id": "G-CAND-534",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 514,
+   "id": "G-CAND-535",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 515,
+   "id": "G-CAND-536",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 516,
+   "id": "G-CAND-537",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 517,
+   "id": "G-CAND-538",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 518,
+   "id": "G-CAND-539",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 519,
+   "id": "G-CAND-540",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 520,
+   "id": "G-CAND-541",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B07",
+   "basis": "matrix:M07"
+  },
+  {
+   "seq": 521,
+   "id": "G-CAND-542",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B05",
+   "basis": "matrix:M01"
+  },
+  {
+   "seq": 522,
+   "id": "G-CAND-543",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B09",
+   "basis": "matrix:M08"
+  },
+  {
+   "seq": 523,
+   "id": "G-CAND-544",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B09",
+   "basis": "matrix:M08"
+  },
+  {
+   "seq": 524,
+   "id": "G-CAND-545",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B09",
+   "basis": "matrix:M08"
+  },
+  {
+   "seq": 525,
+   "id": "G-CAND-546",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B09",
+   "basis": "matrix:M08"
+  },
+  {
+   "seq": 526,
+   "id": "G-CAND-547",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B09",
+   "basis": "matrix:M08"
+  },
+  {
+   "seq": 527,
+   "id": "G-CAND-548",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 528,
+   "id": "G-CAND-549",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 529,
+   "id": "G-CAND-550",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 530,
+   "id": "G-CAND-551",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 531,
+   "id": "G-CAND-552",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 532,
+   "id": "G-CAND-553",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 533,
+   "id": "G-CAND-554",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 534,
+   "id": "G-CAND-555",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 535,
+   "id": "G-CAND-556",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B10",
+   "basis": "matrix:M06"
+  },
+  {
+   "seq": 536,
+   "id": "G-CAND-557",
+   "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+   "batch": "B01",
+   "basis": "matrix:M00"
+  },
+  {
+   "seq": 537,
+   "id": "GM-001",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 538,
+   "id": "GM-002",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 539,
+   "id": "GM-003",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 540,
+   "id": "GM-004",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 541,
+   "id": "GM-005",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 542,
+   "id": "GM-009",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 543,
+   "id": "GM-010",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 544,
+   "id": "GM-011",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 545,
+   "id": "GM-027",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 546,
+   "id": "GM-065",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 547,
+   "id": "GM-073",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 548,
+   "id": "GM-074",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 549,
+   "id": "GM-075",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 550,
+   "id": "GM-090",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 551,
+   "id": "GM-130",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 552,
+   "id": "GM-131",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 553,
+   "id": "GM-132",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 554,
+   "id": "GM-168",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 555,
+   "id": "GM-170",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 556,
+   "id": "GM-213",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 557,
+   "id": "GM-236",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 558,
+   "id": "GM-237",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 559,
+   "id": "GM-238",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 560,
+   "id": "GM-239",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 561,
+   "id": "GM-240",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 562,
+   "id": "GM-243",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 563,
+   "id": "GM-294",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 564,
+   "id": "GM-295",
+   "file": "GM_F01.json",
+   "batch": "B03",
+   "basis": "file:GM_F01.json"
+  },
+  {
+   "seq": 565,
+   "id": "GM-006",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 566,
+   "id": "GM-007",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 567,
+   "id": "GM-008",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 568,
+   "id": "GM-014",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 569,
+   "id": "GM-025",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 570,
+   "id": "GM-061",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 571,
+   "id": "GM-062",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 572,
+   "id": "GM-063",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 573,
+   "id": "GM-064",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 574,
+   "id": "GM-079",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 575,
+   "id": "GM-080",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 576,
+   "id": "GM-142",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 577,
+   "id": "GM-143",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 578,
+   "id": "GM-171",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 579,
+   "id": "GM-172",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 580,
+   "id": "GM-173",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 581,
+   "id": "GM-175",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 582,
+   "id": "GM-226",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 583,
+   "id": "GM-227",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 584,
+   "id": "GM-228",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 585,
+   "id": "GM-251",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 586,
+   "id": "GM-252",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 587,
+   "id": "GM-272",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 588,
+   "id": "GM-288",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 589,
+   "id": "GM-289",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 590,
+   "id": "GM-290",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 591,
+   "id": "GM-291",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 592,
+   "id": "GM-292",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 593,
+   "id": "GM-293",
+   "file": "GM_F02.json",
+   "batch": "B03",
+   "basis": "file:GM_F02.json"
+  },
+  {
+   "seq": 594,
+   "id": "GM-012",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 595,
+   "id": "GM-060",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 596,
+   "id": "GM-068",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 597,
+   "id": "GM-069",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 598,
+   "id": "GM-076",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 599,
+   "id": "GM-082",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 600,
+   "id": "GM-084",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 601,
+   "id": "GM-086",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 602,
+   "id": "GM-087",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 603,
+   "id": "GM-208",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 604,
+   "id": "GM-209",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 605,
+   "id": "GM-210",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 606,
+   "id": "GM-216",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 607,
+   "id": "GM-231",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 608,
+   "id": "GM-296",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 609,
+   "id": "GM-309",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 610,
+   "id": "GM-310",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 611,
+   "id": "GM-311",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 612,
+   "id": "GM-312",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 613,
+   "id": "GM-329",
+   "file": "GM_F03.json",
+   "batch": "B02",
+   "basis": "file:GM_F03.json"
+  },
+  {
+   "seq": 614,
+   "id": "GM-048",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 615,
+   "id": "GM-050",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 616,
+   "id": "GM-058",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 617,
+   "id": "GM-059",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 618,
+   "id": "GM-091",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 619,
+   "id": "GM-126",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 620,
+   "id": "GM-138",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 621,
+   "id": "GM-144",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 622,
+   "id": "GM-145",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 623,
+   "id": "GM-146",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 624,
+   "id": "GM-218",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 625,
+   "id": "GM-219",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 626,
+   "id": "GM-220",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 627,
+   "id": "GM-221",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 628,
+   "id": "GM-222",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 629,
+   "id": "GM-223",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 630,
+   "id": "GM-232",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 631,
+   "id": "GM-233",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 632,
+   "id": "GM-234",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 633,
+   "id": "GM-241",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 634,
+   "id": "GM-242",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 635,
+   "id": "GM-315",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 636,
+   "id": "GM-324",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 637,
+   "id": "GM-325",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 638,
+   "id": "GM-326",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 639,
+   "id": "GM-327",
+   "file": "GM_F04.json",
+   "batch": "B04",
+   "basis": "file:GM_F04.json"
+  },
+  {
+   "seq": 640,
+   "id": "GM-016",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 641,
+   "id": "GM-017",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 642,
+   "id": "GM-018",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 643,
+   "id": "GM-019",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 644,
+   "id": "GM-020",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 645,
+   "id": "GM-026",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 646,
+   "id": "GM-029",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 647,
+   "id": "GM-030",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 648,
+   "id": "GM-043",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 649,
+   "id": "GM-047",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 650,
+   "id": "GM-051",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 651,
+   "id": "GM-052",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 652,
+   "id": "GM-053",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 653,
+   "id": "GM-071",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 654,
+   "id": "GM-081",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 655,
+   "id": "GM-083",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 656,
+   "id": "GM-115",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 657,
+   "id": "GM-118",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 658,
+   "id": "GM-128",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 659,
+   "id": "GM-133",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 660,
+   "id": "GM-137",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 661,
+   "id": "GM-148",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 662,
+   "id": "GM-191",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 663,
+   "id": "GM-194",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 664,
+   "id": "GM-197",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 665,
+   "id": "GM-198",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 666,
+   "id": "GM-199",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 667,
+   "id": "GM-200",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 668,
+   "id": "GM-217",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 669,
+   "id": "GM-224",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 670,
+   "id": "GM-244",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 671,
+   "id": "GM-245",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 672,
+   "id": "GM-250",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 673,
+   "id": "GM-298",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 674,
+   "id": "GM-323",
+   "file": "GM_F05.json",
+   "batch": "B05",
+   "basis": "file:GM_F05.json"
+  },
+  {
+   "seq": 675,
+   "id": "GM-015",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 676,
+   "id": "GM-031",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 677,
+   "id": "GM-032",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 678,
+   "id": "GM-033",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 679,
+   "id": "GM-034",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 680,
+   "id": "GM-070",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 681,
+   "id": "GM-085",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 682,
+   "id": "GM-136",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 683,
+   "id": "GM-300",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 684,
+   "id": "GM-301",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 685,
+   "id": "GM-302",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 686,
+   "id": "GM-303",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 687,
+   "id": "GM-304",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 688,
+   "id": "GM-319",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 689,
+   "id": "GM-320",
+   "file": "GM_F06.json",
+   "batch": "B05",
+   "basis": "file:GM_F06.json"
+  },
+  {
+   "seq": 690,
+   "id": "GM-035",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 691,
+   "id": "GM-036",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 692,
+   "id": "GM-037",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 693,
+   "id": "GM-038",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 694,
+   "id": "GM-039",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 695,
+   "id": "GM-067",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 696,
+   "id": "GM-114",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 697,
+   "id": "GM-116",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 698,
+   "id": "GM-117",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 699,
+   "id": "GM-125",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 700,
+   "id": "GM-127",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 701,
+   "id": "GM-140",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 702,
+   "id": "GM-162",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 703,
+   "id": "GM-195",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 704,
+   "id": "GM-203",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 705,
+   "id": "GM-204",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 706,
+   "id": "GM-205",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 707,
+   "id": "GM-225",
+   "file": "GM_F07.json",
+   "batch": "B05",
+   "basis": "file:GM_F07.json"
+  },
+  {
+   "seq": 708,
+   "id": "GM-022",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 709,
+   "id": "GM-023",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 710,
+   "id": "GM-024",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 711,
+   "id": "GM-028",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 712,
+   "id": "GM-054",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 713,
+   "id": "GM-055",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 714,
+   "id": "GM-056",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 715,
+   "id": "GM-057",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 716,
+   "id": "GM-066",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 717,
+   "id": "GM-077",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 718,
+   "id": "GM-078",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 719,
+   "id": "GM-088",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 720,
+   "id": "GM-089",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 721,
+   "id": "GM-141",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 722,
+   "id": "GM-163",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 723,
+   "id": "GM-201",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 724,
+   "id": "GM-202",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 725,
+   "id": "GM-206",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 726,
+   "id": "GM-207",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 727,
+   "id": "GM-235",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 728,
+   "id": "GM-279",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 729,
+   "id": "GM-280",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 730,
+   "id": "GM-281",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 731,
+   "id": "GM-282",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 732,
+   "id": "GM-284",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 733,
+   "id": "GM-285",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 734,
+   "id": "GM-286",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 735,
+   "id": "GM-287",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 736,
+   "id": "GM-299",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 737,
+   "id": "GM-316",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 738,
+   "id": "GM-317",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 739,
+   "id": "GM-318",
+   "file": "GM_F08.json",
+   "batch": "B06",
+   "basis": "file:GM_F08.json"
+  },
+  {
+   "seq": 740,
+   "id": "GM-120",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 741,
+   "id": "GM-139",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 742,
+   "id": "GM-147",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 743,
+   "id": "GM-149",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 744,
+   "id": "GM-211",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 745,
+   "id": "GM-229",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 746,
+   "id": "GM-230",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 747,
+   "id": "GM-305",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 748,
+   "id": "GM-306",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 749,
+   "id": "GM-307",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 750,
+   "id": "GM-313",
+   "file": "GM_F09.json",
+   "batch": "B06",
+   "basis": "file:GM_F09.json"
+  },
+  {
+   "seq": 751,
+   "id": "GM-013",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 752,
+   "id": "GM-040",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 753,
+   "id": "GM-045",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 754,
+   "id": "GM-046",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 755,
+   "id": "GM-092",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 756,
+   "id": "GM-093",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 757,
+   "id": "GM-121",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 758,
+   "id": "GM-122",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 759,
+   "id": "GM-123",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 760,
+   "id": "GM-184",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 761,
+   "id": "GM-185",
+   "file": "GM_F10.json",
+   "batch": "B05",
+   "basis": "file:GM_F10.json"
+  },
+  {
+   "seq": 762,
+   "id": "GM-150",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 763,
+   "id": "GM-151",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 764,
+   "id": "GM-152",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 765,
+   "id": "GM-153",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 766,
+   "id": "GM-154",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 767,
+   "id": "GM-156",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 768,
+   "id": "GM-157",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 769,
+   "id": "GM-158",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 770,
+   "id": "GM-159",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 771,
+   "id": "GM-160",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 772,
+   "id": "GM-161",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 773,
+   "id": "GM-169",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 774,
+   "id": "GM-176",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 775,
+   "id": "GM-181",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 776,
+   "id": "GM-182",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 777,
+   "id": "GM-183",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 778,
+   "id": "GM-193",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 779,
+   "id": "GM-246",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 780,
+   "id": "GM-247",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 781,
+   "id": "GM-248",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 782,
+   "id": "GM-249",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 783,
+   "id": "GM-253",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 784,
+   "id": "GM-254",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 785,
+   "id": "GM-255",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 786,
+   "id": "GM-256",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 787,
+   "id": "GM-257",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 788,
+   "id": "GM-258",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 789,
+   "id": "GM-259",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 790,
+   "id": "GM-260",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 791,
+   "id": "GM-261",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 792,
+   "id": "GM-262",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 793,
+   "id": "GM-308",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 794,
+   "id": "GM-328",
+   "file": "GM_F11.json",
+   "batch": "B07",
+   "basis": "file:GM_F11.json"
+  },
+  {
+   "seq": 795,
+   "id": "GM-263",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 796,
+   "id": "GM-264",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 797,
+   "id": "GM-265",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 798,
+   "id": "GM-266",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 799,
+   "id": "GM-267",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 800,
+   "id": "GM-268",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 801,
+   "id": "GM-269",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 802,
+   "id": "GM-270",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 803,
+   "id": "GM-271",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 804,
+   "id": "GM-273",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 805,
+   "id": "GM-274",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 806,
+   "id": "GM-275",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 807,
+   "id": "GM-276",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 808,
+   "id": "GM-277",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 809,
+   "id": "GM-278",
+   "file": "GM_F12.json",
+   "batch": "B06",
+   "basis": "file:GM_F12.json"
+  },
+  {
+   "seq": 810,
+   "id": "GM-321",
+   "file": "GM_F13.json",
+   "batch": "B08",
+   "basis": "file:GM_F13.json"
+  },
+  {
+   "seq": 811,
+   "id": "GM-119",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 812,
+   "id": "GM-134",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 813,
+   "id": "GM-135",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 814,
+   "id": "GM-174",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 815,
+   "id": "GM-178",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 816,
+   "id": "GM-179",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 817,
+   "id": "GM-180",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 818,
+   "id": "GM-188",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 819,
+   "id": "GM-189",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 820,
+   "id": "GM-192",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 821,
+   "id": "GM-196",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 822,
+   "id": "GM-212",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 823,
+   "id": "GM-214",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 824,
+   "id": "GM-215",
+   "file": "GM_F14.json",
+   "batch": "B02",
+   "basis": "file:GM_F14.json"
+  },
+  {
+   "seq": 825,
+   "id": "GM-164",
+   "file": "GM_F15.json",
+   "batch": "B04",
+   "basis": "file:GM_F15.json"
+  },
+  {
+   "seq": 826,
+   "id": "GM-165",
+   "file": "GM_F15.json",
+   "batch": "B04",
+   "basis": "file:GM_F15.json"
+  },
+  {
+   "seq": 827,
+   "id": "GM-166",
+   "file": "GM_F15.json",
+   "batch": "B04",
+   "basis": "file:GM_F15.json"
+  },
+  {
+   "seq": 828,
+   "id": "GM-167",
+   "file": "GM_F15.json",
+   "batch": "B04",
+   "basis": "file:GM_F15.json"
+  },
+  {
+   "seq": 829,
+   "id": "PF-001",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 830,
+   "id": "PF-002",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 831,
+   "id": "PF-003",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 832,
+   "id": "PF-004",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 833,
+   "id": "PF-005",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 834,
+   "id": "PF-006",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 835,
+   "id": "PF-007",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 836,
+   "id": "PF-008",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 837,
+   "id": "PF-009",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 838,
+   "id": "PF-010",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 839,
+   "id": "PF-011",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 840,
+   "id": "PF-012",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 841,
+   "id": "PF-013",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 842,
+   "id": "PF-014",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 843,
+   "id": "PF-015",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 844,
+   "id": "PF-016",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 845,
+   "id": "PF-017",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 846,
+   "id": "PF-018",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 847,
+   "id": "PF-019",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 848,
+   "id": "PF-020",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 849,
+   "id": "PF-021",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 850,
+   "id": "PF-022",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 851,
+   "id": "PF-023",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 852,
+   "id": "PF-024",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 853,
+   "id": "PF-025",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 854,
+   "id": "PF-026",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 855,
+   "id": "PF-027",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 856,
+   "id": "PF-028",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 857,
+   "id": "PF-029",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 858,
+   "id": "PF-030",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 859,
+   "id": "PF-031",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 860,
+   "id": "PF-032",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 861,
+   "id": "PF-033",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 862,
+   "id": "PF-034",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 863,
+   "id": "PF-035",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 864,
+   "id": "PF-036",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 865,
+   "id": "PF-037",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 866,
+   "id": "PF-038",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 867,
+   "id": "PF-039",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 868,
+   "id": "PF-040",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 869,
+   "id": "PF-041",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 870,
+   "id": "PF-042",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 871,
+   "id": "PF-043",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 872,
+   "id": "PF-044",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 873,
+   "id": "PF-045",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 874,
+   "id": "PF-046",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 875,
+   "id": "PF-047",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 876,
+   "id": "PF-048",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 877,
+   "id": "PF-049",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 878,
+   "id": "PF-050",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 879,
+   "id": "PF-051",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 880,
+   "id": "PF-052",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 881,
+   "id": "PF-053",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 882,
+   "id": "PF-054",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 883,
+   "id": "PF-055",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 884,
+   "id": "PF-056",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 885,
+   "id": "PF-057",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 886,
+   "id": "PF-058",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 887,
+   "id": "PF-059",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 888,
+   "id": "PF-060",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 889,
+   "id": "PF-061",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 890,
+   "id": "PF-062",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 891,
+   "id": "PF-063",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 892,
+   "id": "PF-064",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 893,
+   "id": "PF-065",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 894,
+   "id": "PF-066",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 895,
+   "id": "PF-067",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 896,
+   "id": "PF-068",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 897,
+   "id": "PF-069",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 898,
+   "id": "PF-070",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 899,
+   "id": "PF-071",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 900,
+   "id": "PF-072",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 901,
+   "id": "PF-073",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 902,
+   "id": "PF-074",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 903,
+   "id": "PF-075",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 904,
+   "id": "PF-076",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 905,
+   "id": "PF-077",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 906,
+   "id": "PF-078",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 907,
+   "id": "PF-079",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 908,
+   "id": "PF-080",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 909,
+   "id": "PF-081",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 910,
+   "id": "PF-082",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 911,
+   "id": "PF-083",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 912,
+   "id": "PF-084",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 913,
+   "id": "PF-085",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 914,
+   "id": "PF-086",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 915,
+   "id": "PF-087",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 916,
+   "id": "PF-088",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 917,
+   "id": "PF-089",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 918,
+   "id": "PF-090",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 919,
+   "id": "PF-091",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 920,
+   "id": "PF-092",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 921,
+   "id": "PF-093",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 922,
+   "id": "PF-094",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 923,
+   "id": "PF-095",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 924,
+   "id": "PF-096",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 925,
+   "id": "PF-097",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 926,
+   "id": "PF-098",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 927,
+   "id": "PF-099",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 928,
+   "id": "PF-100",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 929,
+   "id": "PF-101",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 930,
+   "id": "PF-102",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 931,
+   "id": "PF-103",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 932,
+   "id": "PF-104",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 933,
+   "id": "PF-105",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 934,
+   "id": "PF-106",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 935,
+   "id": "PF-107",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 936,
+   "id": "PF-108",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 937,
+   "id": "PF-109",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 938,
+   "id": "PF-110",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 939,
+   "id": "PF-111",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 940,
+   "id": "PF-112",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 941,
+   "id": "PF-113",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 942,
+   "id": "PF-114",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 943,
+   "id": "PF-115",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 944,
+   "id": "PF-116",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 945,
+   "id": "PF-117",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 946,
+   "id": "PF-118",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 947,
+   "id": "PF-119",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 948,
+   "id": "PF-120",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 949,
+   "id": "PF-121",
+   "file": "PF_CURRENT.json",
+   "batch": "B12",
+   "basis": "file:PF_CURRENT.json"
+  },
+  {
+   "seq": 950,
+   "id": "FS002",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 951,
+   "id": "FS003",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 952,
+   "id": "FS004",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 953,
+   "id": "FS005",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 954,
+   "id": "FS006",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 955,
+   "id": "FS007",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 956,
+   "id": "FS008",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 957,
+   "id": "FS009",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 958,
+   "id": "FS010",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 959,
+   "id": "FS011",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 960,
+   "id": "FS012",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 961,
+   "id": "FS013",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 962,
+   "id": "FS014",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 963,
+   "id": "FS015",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 964,
+   "id": "FS016",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 965,
+   "id": "FS017",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 966,
+   "id": "FS018",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 967,
+   "id": "FS019",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 968,
+   "id": "FS020",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 969,
+   "id": "FS021",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 970,
+   "id": "FS022",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 971,
+   "id": "FS023",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 972,
+   "id": "FS024",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 973,
+   "id": "FS025",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 974,
+   "id": "FS026",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 975,
+   "id": "FS027",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 976,
+   "id": "FS028",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 977,
+   "id": "FS029",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 978,
+   "id": "FS030",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 979,
+   "id": "FS031",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 980,
+   "id": "FS032",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 981,
+   "id": "FS033",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 982,
+   "id": "FS034",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 983,
+   "id": "FS035",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 984,
+   "id": "FS036",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 985,
+   "id": "FS037",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 986,
+   "id": "FS038",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 987,
+   "id": "FS039",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 988,
+   "id": "FS040",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 989,
+   "id": "FS041",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 990,
+   "id": "FS042",
+   "file": "FS_CURRENT_EFFECTIVE.json",
+   "batch": "B12",
+   "basis": "file:FS_CURRENT_EFFECTIVE.json"
+  },
+  {
+   "seq": 991,
+   "id": "F17-UI-02",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-113"
+  },
+  {
+   "seq": 992,
+   "id": "F17-UI-02-FUNC-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-114"
+  },
+  {
+   "seq": 993,
+   "id": "F17-UI-02-SHORTCUT-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-115"
+  },
+  {
+   "seq": 994,
+   "id": "F17-UI-02-EXIT-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-116"
+  },
+  {
+   "seq": 995,
+   "id": "F17-UI-02-LAYOUT-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-117"
+  },
+  {
+   "seq": 996,
+   "id": "F17-UI-02-PAGE-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-118"
+  },
+  {
+   "seq": 997,
+   "id": "F17-UI-02-PAGE-02",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-119"
+  },
+  {
+   "seq": 998,
+   "id": "F17-UI-02-PAGE-03",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-120"
+  },
+  {
+   "seq": 999,
+   "id": "F17-UI-02-PAGE-04",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-121"
+  },
+  {
+   "seq": 1000,
+   "id": "F17-UI-02-PAGE-05",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-122"
+  },
+  {
+   "seq": 1001,
+   "id": "F17-UI-02-PAGE-06-KEY-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-123"
+  },
+  {
+   "seq": 1002,
+   "id": "F17-UI-02-PAGE-06-INPUT-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-124"
+  },
+  {
+   "seq": 1003,
+   "id": "F17-UI-02-PAGE-06-FOCUS-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-125"
+  },
+  {
+   "seq": 1004,
+   "id": "G-CAND-126",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 1005,
+   "id": "G-CAND-127",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 1006,
+   "id": "G-CAND-128",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 1007,
+   "id": "G-CAND-129",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 1008,
+   "id": "G-CAND-130",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "matrix:M02"
+  },
+  {
+   "seq": 1009,
+   "id": "F17-UI04-SOURCE-UI01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-133"
+  },
+  {
+   "seq": 1010,
+   "id": "F17-UI04-CLOSE-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-134"
+  },
+  {
+   "seq": 1011,
+   "id": "F17-UI01-NAVIGATION-REGRILL-01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B00",
+   "basis": "record:UI_CHOICES_EFFECTIVE.json"
+  },
+  {
+   "seq": 1012,
+   "id": "F17-UI08-THEME-INIT01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-135"
+  },
+  {
+   "seq": 1013,
+   "id": "F17-UI01-MAINNAV-CANCEL",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-136"
+  },
+  {
+   "seq": 1014,
+   "id": "F17-UI02-S04-TOPBAR-ENTRY",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B05",
+   "basis": "ref:G-CAND-137"
+  },
+  {
+   "seq": 1015,
+   "id": "F17-S04-CONTENT-C01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B04",
+   "basis": "ref:G-CAND-138"
+  },
+  {
+   "seq": 1016,
+   "id": "F17-S04-CONTENT-C02",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B04",
+   "basis": "ref:G-CAND-139"
+  },
+  {
+   "seq": 1017,
+   "id": "F17-S04-CONTENT-C03",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B04",
+   "basis": "ref:G-CAND-140"
+  },
+  {
+   "seq": 1018,
+   "id": "F17-S04-CONTENT-C04",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B04",
+   "basis": "ref:G-CAND-141"
+  },
+  {
+   "seq": 1019,
+   "id": "F17-UI04-ACCOUNT-COLOR-V01",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-183"
+  },
+  {
+   "seq": 1020,
+   "id": "F17-UI04-ACCOUNT-COLOR-V02",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-184"
+  },
+  {
+   "seq": 1021,
+   "id": "F17-UI04-ACCOUNT-COLOR-V03",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-185"
+  },
+  {
+   "seq": 1022,
+   "id": "F17-UI04-ACCOUNT-COLOR-V04",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-186"
+  },
+  {
+   "seq": 1023,
+   "id": "F17-UI04-ACCOUNT-COLOR-V05",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-187"
+  },
+  {
+   "seq": 1024,
+   "id": "F17-UI04-ACCOUNT-COLOR-V06",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-188"
+  },
+  {
+   "seq": 1025,
+   "id": "F17-UI04-ACCOUNT-COLOR-V07",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-189"
+  },
+  {
+   "seq": 1026,
+   "id": "F17-UI04-ACCOUNT-COLOR-V09",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-190"
+  },
+  {
+   "seq": 1027,
+   "id": "F17-UI04-ACCOUNT-COLOR-V10",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-191"
+  },
+  {
+   "seq": 1028,
+   "id": "F17-UI04-ACCOUNT-COLOR-V11",
+   "file": "UI_CHOICES_EFFECTIVE.json",
+   "batch": "B03",
+   "basis": "ref:G-CAND-192"
+  },
+  {
+   "seq": 1029,
+   "id": "G01",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1030,
+   "id": "G02",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B06",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1031,
+   "id": "G03",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B06",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1032,
+   "id": "G04",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B04",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1033,
+   "id": "G05",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B04",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1034,
+   "id": "G06",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1035,
+   "id": "G07",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B06",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1036,
+   "id": "G09",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B02",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1037,
+   "id": "G10",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1038,
+   "id": "G11",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B04",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1039,
+   "id": "G12",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B11",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1040,
+   "id": "G13",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1041,
+   "id": "G14",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1042,
+   "id": "G04-SOURCE-AUDIT",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1043,
+   "id": "G15",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1044,
+   "id": "G16",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B02",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1045,
+   "id": "G17",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1046,
+   "id": "G19",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1047,
+   "id": "G22",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1048,
+   "id": "G24",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1049,
+   "id": "G25",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1050,
+   "id": "G26",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1051,
+   "id": "G27",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1052,
+   "id": "G28",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1053,
+   "id": "G29",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1054,
+   "id": "G30",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1055,
+   "id": "G-N05-N08",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1056,
+   "id": "G-N09-N12",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1057,
+   "id": "G-N13-N16",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1058,
+   "id": "G-N17-N19",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1059,
+   "id": "G-SIDEBAR-SCROLL",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B08",
+   "basis": "record:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1060,
+   "id": "G-FEAT-ARCHIVE-20261026",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1061,
+   "id": "G-GRILL-BATCH-DETAIL-20261026",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1062,
+   "id": "G-GRILL-BATCH-DETAIL-20261026-ADDENDUM",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1063,
+   "id": "G-GOV-ARCH-CODE-QUALITY-20261029",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1064,
+   "id": "G-GOV-UI-PREIMPLEMENTATION-20261029",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1065,
+   "id": "G-GOV-UI-ORIGINAL-WATERFALL-20261029",
+   "file": "GENERAL_LOCKED.json",
+   "batch": "B01",
+   "basis": "file:GENERAL_LOCKED.json"
+  },
+  {
+   "seq": 1066,
+   "id": "DL-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B06",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1067,
+   "id": "RUN-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B04",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1068,
+   "id": "RUN-02",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1069,
+   "id": "RUN-03",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1070,
+   "id": "RUN-04",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B06",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1071,
+   "id": "RUN-05",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B07",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1072,
+   "id": "RUN-06",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1073,
+   "id": "RUN-07",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B05",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1074,
+   "id": "RUN-08",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B11",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1075,
+   "id": "RUN-09",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B00",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1076,
+   "id": "RUN-10",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B00",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1077,
+   "id": "RUN-11",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B00",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1078,
+   "id": "RUN-12",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B04",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1079,
+   "id": "RUN-13",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B10",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1080,
+   "id": "RUN-14",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B11",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1081,
+   "id": "R09-FRESH-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "ref:G-CAND-96"
+  },
+  {
+   "seq": 1082,
+   "id": "R09-CACHE-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "record:DOMAIN_LOCKED.json"
+  },
+  {
+   "seq": 1083,
+   "id": "R09-PORT-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "ref:G-CAND-98"
+  },
+  {
+   "seq": 1084,
+   "id": "R09-IMAGE-SHARED-03",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "ref:G-CAND-99"
+  },
+  {
+   "seq": 1085,
+   "id": "R09-DETAIL-BG-01",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "ref:G-CAND-103"
+  },
+  {
+   "seq": 1086,
+   "id": "G-CAND-108",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 1087,
+   "id": "G-CAND-109",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 1088,
+   "id": "G-CAND-110",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B02",
+   "basis": "matrix:M03"
+  },
+  {
+   "seq": 1089,
+   "id": "G-CAND-111",
+   "file": "DOMAIN_LOCKED.json",
+   "batch": "B08",
+   "basis": "matrix:M09"
+  },
+  {
+   "seq": 1090,
+   "id": "S03-1",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1091,
+   "id": "S03-2",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1092,
+   "id": "S04",
+   "file": "S_CURRENT.json",
+   "batch": "B04",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1093,
+   "id": "S05",
+   "file": "S_CURRENT.json",
+   "batch": "B11",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1094,
+   "id": "S06",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1095,
+   "id": "S08",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1096,
+   "id": "S08-1",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1097,
+   "id": "S08-2",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1098,
+   "id": "S08-3/Pixiv",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1099,
+   "id": "S08-3",
+   "file": "S_CURRENT.json",
+   "batch": "B02",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1100,
+   "id": "S09",
+   "file": "S_CURRENT.json",
+   "batch": "B04",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1101,
+   "id": "S10",
+   "file": "S_CURRENT.json",
+   "batch": "B00",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1102,
+   "id": "S10-1",
+   "file": "S_CURRENT.json",
+   "batch": "B04",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1103,
+   "id": "S10-2",
+   "file": "S_CURRENT.json",
+   "batch": "B08",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1104,
+   "id": "S11",
+   "file": "S_CURRENT.json",
+   "batch": "B04",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1105,
+   "id": "S12",
+   "file": "S_CURRENT.json",
+   "batch": "B10",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1106,
+   "id": "S12-A",
+   "file": "S_CURRENT.json",
+   "batch": "B11",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1107,
+   "id": "S13",
+   "file": "S_CURRENT.json",
+   "batch": "B11",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1108,
+   "id": "S14",
+   "file": "S_CURRENT.json",
+   "batch": "B04",
+   "basis": "record:S_CURRENT.json"
+  },
+  {
+   "seq": 1109,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1110,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1111,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1112,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1113,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1114,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1115,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1116,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1117,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1118,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1119,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  },
+  {
+   "seq": 1120,
+   "id": null,
+   "file": "RULE_PRECEDENCE_G557.json",
+   "batch": "B00",
+   "basis": "file:RULE_PRECEDENCE_G557.json"
+  }
+ ]
+}

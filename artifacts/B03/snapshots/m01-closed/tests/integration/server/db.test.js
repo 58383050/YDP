@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDatabase, migrate, getUserVersion } from '../../../src/server/db.js';
+
+const MIGRATIONS_DIR = path.join(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  'src',
+  'server',
+  'db',
+  'migrations',
+);
+
+// R18 / §3.4：迁移版本期望从目录内最大编号推导，产品侧不导出常量。
+function expectedVersion() {
+  return Math.max(
+    ...fs
+      .readdirSync(MIGRATIONS_DIR)
+      .filter((f) => /^\d{3}_[a-z_]+\.sql$/.test(f))
+      .map((f) => Number(f.slice(0, 3))),
+  );
+}
+
+const EXPECTED_TABLES = [
+  'account',
+  'account_action',
+  'account_check',
+  'account_fault',
+  'ai_proposal',
+  'artist',
+  'artist_fetch_scope',
+  'artist_folder',
+  'artist_name',
+  'artist_selection',
+  'binding_candidate',
+  'fault_event',
+  'identity_event',
+  'library_config',
+  'library_repair',
+  'local_file',
+  'review_decision',
+  'review_item',
+  'society',
+  'society_relation',
+  'work_attribution',
+  'work_participant',
+];
+
+// 同一钩子内先 close 再删目录；Windows 上句柄释放有延迟，交给 fs.rmSync 内置重试
+function tempDb(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m0-db-'));
+  const db = openDatabase(path.join(dir, 'test.db'));
+  t.after(() => {
+    db.close();
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+  });
+  return db;
+}
+
+test('m0-db-migrate-applies-all-and-sets-user_version', (t) => {
+  const db = tempDb(t);
+  const version = migrate(db);
+  assert.equal(version, expectedVersion());
+  assert.equal(getUserVersion(db), expectedVersion());
+  const names = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+    .all()
+    .map((r) => r.name)
+    .filter((n) => !n.startsWith('sqlite_'));
+  assert.deepEqual(names, EXPECTED_TABLES);
+});
+
+test('m0-db-migrate-is-repeatable', (t) => {
+  const db = tempDb(t);
+  migrate(db);
+  const second = migrate(db);
+  assert.equal(second, expectedVersion());
+  const third = migrate(db);
+  assert.equal(third, expectedVersion());
+});
+
+test('m0-db-unique-constraints-enforced', (t) => {
+  const db = tempDb(t);
+  migrate(db);
+  db.prepare('INSERT INTO account (artist_id, platform, account_uid) VALUES (?, ?, ?)').run(
+    1,
+    'pixiv',
+    'u1',
+  );
+  assert.throws(() =>
+    db.prepare('INSERT INTO account (artist_id, platform, account_uid) VALUES (?, ?, ?)').run(
+      1,
+      'pixiv',
+      'u1',
+    ),
+  );
+  assert.throws(() => db.prepare('INSERT INTO library_config (id) VALUES (?)').run(2));
+});

@@ -1,0 +1,37 @@
+{
+  "decision_id": "R275-GRILL-D003",
+  "status": "LOCKED_BY_USER_IN_THIS_CONVERSATION",
+  "decision_date": "2026-11-01",
+  "question": "500px画师列表名称搜索关键词（含切换异常筛选后保留的非生效搜索草稿）是否跨程序重启保留？",
+  "user_choice": "A",
+  "choice_text": "仅本次运行期间保留名称搜索草稿；程序重启后清空搜索草稿。同次运行时仍遵守D002自动退出异常筛选后恢复并应用先前名称搜索的规定。",
+  "effective_requirement": [
+    "F17画师列表名称搜索关键词及在G197异常筛选期间暂存的不生效搜索草稿，均仅在当前程序运行期间保留；程序结束并重新启动时，不恢复上次运行的名称搜索关键词或搜索草稿，下一次运行开始时为空。",
+    "正常同一次运行中，普通搜索与异常筛选仍按照G193、G197互斥，进入异常筛选时保留已有关键词为非生效草稿；不得因本次选择A提前清除同次运行的草稿。",
+    "同一次运行期间，如真实有效待办全部解决导致G200/G204自动退出异常筛选，仍须按照D002自动恢复并立即应用此前保留的名称搜索；不能借D003否定D002。",
+    "程序重新启动时不自动应用上次运行的搜索关键词，也不将其作为不生效草稿恢复；不影响已有画师数据、勾选、人工待办或其他规则授权的持久数据。",
+    "本裁决仅规定F17名称搜索关键词与搜索草稿的跨程序重启生命周期，不扩大为其他列表筛选、搜索历史、其他UI状态或通知的持久化政策。"
+  ],
+  "scope": "ONLY_F17_ARTIST_NAME_SEARCH_QUERY_AND_INACTIVE_DRAFT_ACROSS_PROGRAM_RESTART",
+  "references": [
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-193",
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-197",
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-200",
+    "02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CLEAN.json#G-CAND-204",
+    "09_需求补全与用户裁决/R275-GRILL-D002_用户裁决.json"
+  ],
+  "limited_closure": {
+    "reference": "G-CAND-197",
+    "previously_unresolved": "草稿跨程序重启保存与否没有获授权。",
+    "resolution": "仅本次程序运行期间保留；程序重启后清空关键词和非生效草稿。",
+    "unaffected": "G193互斥、G197同次运行草稿保留、D002自动清零退出后恢复和应用原搜索、G200/G204退出条件。"
+  },
+  "not_decided": [
+    "本裁决没有单独定义浏览器页面刷新、窗口重载、进程崩溃后恢复和程序内部热重载是否等同于“程序重启”；在这些边界下不推导额外产品要求。",
+    "不改变其他画师列表状态、勾选、滚动位置、普通搜索算法、搜索历史或其他模块的持久化规则。",
+    "不涉及通知栏跨重启、清除和聚合策略。"
+  ],
+  "origin": "用户在本对话明确回复“R275 Grill 第3题我选择 A。请以D001_B_D002_A完整ZIP为基底，追加D003裁决，保持全部原规则和历史裁决，更新索引及SHA256，交付最新完整ZIP，再继续下一道真正未决的需求题。”",
+  "original_rules_unchanged": true,
+  "new_G_number_created": false
+}

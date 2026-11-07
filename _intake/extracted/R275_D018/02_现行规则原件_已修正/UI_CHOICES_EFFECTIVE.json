@@ -1,0 +1,246 @@
+[
+  {
+    "id": "F17-UI-02",
+    "decision_ref": "G-CAND-113",
+    "choice": "A",
+    "topic": "顶部工具栏滚动可见性与布局重构边界"
+  },
+  {
+    "id": "F17-UI-02-FUNC-01",
+    "decision_ref": "G-CAND-114",
+    "choice": "CUSTOM_KEEP_THEME_FULLSCREEN__REMOVE_UI_LANGUAGE_SWITCH",
+    "topic": "顶部工具栏关联辅助功能：明暗主题、瀑布流页面全屏、界面语言切换的保留与取消"
+  },
+  {
+    "id": "F17-UI-02-SHORTCUT-01",
+    "decision_ref": "G-CAND-115",
+    "choice": "CUSTOM_SIX_DIRECT__TWO_NOT_REQUIRED__BOTTOM_RIGHT_FILTER_CLARIFIED",
+    "topic": "顶栏六项现有合法功能直达 + 严格宽松筛选共用右下角原按钮",
+    "effective_status": "PARTIAL_SUPERSESSION_BY_G-CAND-137__ALL_SIX_ACTIONS_STILL_VALID"
+  },
+  {
+    "id": "F17-UI-02-EXIT-01",
+    "decision_ref": "G-CAND-116",
+    "choice": "B",
+    "topic": "顶栏第六项默认S12整个Grill-me安全退出，不是仅离开瀑布流"
+  },
+  {
+    "id": "F17-UI-02-LAYOUT-01",
+    "decision_ref": "G-CAND-117",
+    "choice": "B",
+    "topic": "顶栏左侧页面信息、右侧六项快捷统一集结",
+    "effective_status": "PARTIAL_SUPERSESSION_BY_G-CAND-137__RIGHT_CLUSTER_COUNT_UNFINALIZED"
+  },
+  {
+    "id": "F17-UI-02-PAGE-01",
+    "decision_ref": "G-CAND-118",
+    "choice": "A / PAGE_INPUT_AND_JUMP_PRESERVED",
+    "topic": "瀑布流保留可编辑页码输入框与合法页面跳转，页码映射另Grill"
+  },
+  {
+    "id": "F17-UI-02-PAGE-02",
+    "decision_ref": "G-CAND-119",
+    "choice": "B / CURRENT_FILTERED_LOGICAL_FIXED_SIZE_PAGES",
+    "topic": "当前筛选后合法已发布稳定结果的固定容量逻辑分页"
+  },
+  {
+    "id": "F17-UI-02-PAGE-03",
+    "decision_ref": "G-CAND-120",
+    "choice": "A / FIXED_40_NOT_CONFIGURABLE",
+    "topic": "当前筛后稳定已发布逻辑结果每页固定40张、不可配置"
+  },
+  {
+    "id": "F17-UI-02-PAGE-04",
+    "decision_ref": "G-CAND-121",
+    "choice": "A / AUTO_LEGAL_LOAD_ATOMIC_COMMIT_OVERSIZED_CLAMP_TRUE_LAST_PAGE",
+    "topic": "未加载目标页自动合法按需读取；超大正整数自动夹取到确知末页；末页未知时数字变动与跳转同步提交"
+  },
+  {
+    "id": "F17-UI-02-PAGE-05",
+    "decision_ref": "G-CAND-122",
+    "choice": "C / FREEZE_VIEW_PAGE_MAPPING_UNTIL_EXPLICIT_REFRESH",
+    "topic": "F17 UI-02-PAGE-05 C：冻结当前浏览页码映射，合法新作后台发布，主动刷新后采用新视图"
+  },
+  {
+    "id": "F17-UI-02-PAGE-06-KEY-01",
+    "decision_ref": "G-CAND-123",
+    "choice": "B / FOCUSED_UP_PREVIOUS_DOWN_NEXT_LEFT_RIGHT_CARET_ONLY",
+    "topic": "F17 UI-02-PAGE-06-KEY-01 B：页码框仅上下键翻页，左右键保留编辑光标"
+  },
+  {
+    "id": "F17-UI-02-PAGE-06-INPUT-01",
+    "decision_ref": "G-CAND-124",
+    "choice": "C / RESTRICT_TO_POSITIVE_INTEGER_INPUT__TEMPORARY_EMPTY_ALLOWED__NO_INVALID_SUBMIT",
+    "topic": "F17 UI-02-PAGE-06-INPUT-01 C：输入阶段限制非法文本、允许暂时清空且不得提交非法页码"
+  },
+  {
+    "id": "F17-UI-02-PAGE-06-FOCUS-01",
+    "decision_ref": "G-CAND-125",
+    "choice": "A / ESC_AND_BLUR_DISCARD_UNSUBMITTED_DRAFT_RESTORE_ACTUAL_PAGE",
+    "topic": "F17 UI-02-PAGE-06-FOCUS-01 A：Esc或失焦恢复实际页码，丢弃未提交草稿，不取消已提交合法跳页"
+  },
+  {
+    "id": "G-CAND-126",
+    "decision_ref": null,
+    "choice": "B / ARTIST_OVERLAY_500PX__ORIGINAL_PYD_LETTERS__SAME_SOURCE_MULTIPLE_ACCOUNT_NUMBERING",
+    "topic": "F17 UI-04-SIDEBAR-01=B：画师选择侧栏500px悬浮覆盖；保留PYD字母链接，同平台多账号P1/P2；其余行内细节继续Grill"
+  },
+  {
+    "id": "G-CAND-127",
+    "decision_ref": null,
+    "choice": "A / SAME_MAIN_ROW__ABNORMAL_PALE_RED__SCANNING_MUTED_BLUE__NO_COLOR_REGRILL",
+    "topic": "F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill"
+  },
+  {
+    "id": "G-CAND-128",
+    "decision_ref": "G-CAND-128",
+    "choice": "A / ALL_REAL_STATUSES_INLINE__CLICKABLE_ERROR_TEXT_TO_SAME_F13_HANDLING_DESTINATION",
+    "topic": "F17 UI-04-ROW-MULTISTATE-01 A：所有真实状态在主行直显；错误文字是可点击按钮，进入与F13右侧同报错完全一致的既有处理区"
+  },
+  {
+    "id": "G-CAND-129",
+    "decision_ref": "G-CAND-129",
+    "choice": "DIRECT / right-edge draggable-and-clickable quick-scroll; 40px min; 8px normal 12px hover; 14px hit; muted V5 colors; name-sort drag alphanumeric tooltip; full-rescan exact status naming",
+    "topic": "F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮窗；全量重扫状态文案规范"
+  },
+  {
+    "id": "G-CAND-130",
+    "decision_ref": "G-CAND-130",
+    "choice": "B / clickable non-error full-rescan statuses -> existing S04 EXACT artist/task detail; NO task actions",
+    "topic": "F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情"
+  },
+  {
+    "id": "F17-UI04-SOURCE-UI01",
+    "decision_ref": "G-CAND-133",
+    "choice": "B / CENTER_MODAL",
+    "topic": "画师来源管理独立居中弹窗，画师侧栏保持状态"
+  },
+  {
+    "id": "F17-UI04-CLOSE-01",
+    "decision_ref": "G-CAND-134",
+    "choice": "C / HOVER_LEAVE_DELAYED_CLOSE",
+    "topic": "画师侧栏鼠标移出短延迟自动收起，来源管理/聚焦编辑期间不触发"
+  },
+  {
+    "id": "F17-UI01-NAVIGATION-REGRILL-01",
+    "decision_ref": null,
+    "choice": "DEFERRED / USER_REQUIRES_DETAILED_LEFT_NAVIGATION_GRILL",
+    "topic": "用户未选第3项，原版左主导航混乱，先分组专项Grill，再决定两侧栏层叠"
+  },
+  {
+    "id": "F17-UI08-THEME-INIT01",
+    "decision_ref": "G-CAND-135",
+    "choice": "A / REMEMBER_LAST_EXPLICIT_THEME",
+    "topic": "启动沿用上次明确选择的亮暗主题；首次默认未锁定"
+  },
+  {
+    "id": "F17-UI01-MAINNAV-CANCEL",
+    "decision_ref": "G-CAND-136",
+    "choice": "CANCEL",
+    "topic": "删除独立左主导航只保留画师列表侧栏"
+  },
+  {
+    "id": "F17-UI02-S04-TOPBAR-ENTRY",
+    "decision_ref": "G-CAND-137",
+    "choice": "TOP",
+    "topic": "S04入口移至顶部工具栏，仪表盘内容排布待专项Grill"
+  },
+  {
+    "id": "F17-S04-CONTENT-C01",
+    "decision_ref": "G-CAND-138",
+    "choice": "C",
+    "topic": "默认任务范围：需要关注 + 最近完成",
+    "effective_status": "LOCKED__DETAIL_PRESENTATION_PENDING"
+  },
+  {
+    "id": "F17-S04-CONTENT-C02",
+    "decision_ref": "G-CAND-139",
+    "choice": "A",
+    "topic": "任务行基础信息",
+    "effective_status": "LOCKED__DETAIL_PRESENTATION_PENDING"
+  },
+  {
+    "id": "F17-S04-CONTENT-C03",
+    "decision_ref": "G-CAND-140",
+    "choice": "C",
+    "topic": "完整失败恢复记录",
+    "effective_status": "LOCKED__DETAIL_PRESENTATION_PENDING"
+  },
+  {
+    "id": "F17-S04-CONTENT-C04",
+    "decision_ref": "G-CAND-141",
+    "choice": "C",
+    "topic": "完整运行监控信息类型",
+    "effective_status": "LOCKED__DETAIL_PRESENTATION_PENDING"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V01",
+    "decision_ref": "G-CAND-183",
+    "choice": "A",
+    "topic": "主页故障陶土红#A54438",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V02",
+    "decision_ref": "G-CAND-184",
+    "choice": "B",
+    "topic": "关联待确认深紫#66509B",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V03",
+    "decision_ref": "G-CAND-185",
+    "choice": "B",
+    "topic": "浅底+各自彩色边框+同色文字",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V04",
+    "decision_ref": "G-CAND-186",
+    "choice": "A",
+    "topic": "双问题主体陶土红+第二紫色标记",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V05",
+    "decision_ref": "G-CAND-187",
+    "choice": "B",
+    "topic": "2px彩色状态边框",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V06",
+    "decision_ref": "G-CAND-188",
+    "choice": "A",
+    "topic": "暗色主题主色保持不变",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V07",
+    "decision_ref": "G-CAND-189",
+    "choice": "A",
+    "topic": "双问题第二紫色圆点右上角",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V09",
+    "decision_ref": "G-CAND-190",
+    "choice": "A",
+    "topic": "双问题按钮紫点固定6px并置于右上角内侧",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V10",
+    "decision_ref": "G-CAND-191",
+    "choice": "B",
+    "topic": "深色主题按钮采用低饱和状态相近暗底",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  },
+  {
+    "id": "F17-UI04-ACCOUNT-COLOR-V11",
+    "decision_ref": "G-CAND-192",
+    "choice": "B",
+    "topic": "账号按钮悬停显示故障类别、简要原因和人工处理必要性",
+    "effective_status": "LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED"
+  }
+]

@@ -1,0 +1,292 @@
+{
+  "source": "_intake/extracted/R275_D018/02_现行规则原件_已修正",
+  "files": [
+    {
+      "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+      "sha256": "3aca24f7fccc50694f05921b86e4103fdace6b9aecee3ec3e95d8d429fdf8908",
+      "records": 536,
+      "fields": [
+        "id",
+        "choice",
+        "topic",
+        "rule",
+        "effectiveness",
+        "supersedes",
+        "preserves",
+        "restated_under",
+        "authority",
+        "effective_date",
+        "applies_to",
+        "precedes"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F01.json",
+      "sha256": "1729a039bece3c8416c8cdf841708b77f55022784a70ed0d7f767866420222f9",
+      "records": 28,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F02.json",
+      "sha256": "23964eaf74c63f8bac6252053e9ca623eb81fab41e85dea9368ef767af9a064f",
+      "records": 29,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F03.json",
+      "sha256": "aba6ada53b2ddc3fbf8a71fe552b0458c925e432fd4bad8e56494913e942a31a",
+      "records": 20,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F04.json",
+      "sha256": "31df32deaa82319d9b2c52887198fc7ad881051334ad4f6d77a642cd58026c8e",
+      "records": 26,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F05.json",
+      "sha256": "331374a1ac82232676812449012633127e5fc2f251f60427aec89af4bdbaf3d5",
+      "records": 35,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F06.json",
+      "sha256": "b902a85de7889d3ecf657beb7935d810ff60bdc6c1713dd14849e238936de648",
+      "records": 15,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F07.json",
+      "sha256": "63228a5b28123d970d907c60681bc2bf1bedf6b54e6f224f78e306525b2e1904",
+      "records": 18,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F08.json",
+      "sha256": "bedc4a456ad58987f2648a5d766fa426fe359bd323a2707f76ce85e5fd2843fa",
+      "records": 32,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F09.json",
+      "sha256": "7e17f053b8295f645757f96ddf70c555333af920651dea7e0da647d95b1cafe7",
+      "records": 11,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F10.json",
+      "sha256": "951d62ad2a10817975288803282356e5719d1e8b352a6de1a16f76b68427fd2f",
+      "records": 11,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F11.json",
+      "sha256": "b600327da0a2499dcc6dc034af205f2621e737604b932ca1b3ad2a4a6cd20288",
+      "records": 33,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F12.json",
+      "sha256": "021fa0cef875faf6fda67e79c49e4502dff1c2b9cc3a8b7e91ec97210aab6fd1",
+      "records": 15,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F13.json",
+      "sha256": "9c3c3044ba462126e7bee21db79479f0f8f8846414b102ca2658795f69009841",
+      "records": 1,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F14.json",
+      "sha256": "82743613bb775ef6040428d48ad9671dab3829adb923486d8cf22bf1892b2f5b",
+      "records": 14,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GM_F15.json",
+      "sha256": "2712544e945c7b34c6c30f06593054af8f2b895acfc7f31c7fa084531078df00",
+      "records": 4,
+      "fields": [
+        "id",
+        "choice",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "PF_CURRENT.json",
+      "sha256": "9a703bc49731001451c7422e6fb6a36b127d7103d1217303535199b08ef16aa3",
+      "records": 121,
+      "fields": [
+        "id",
+        "feature",
+        "status",
+        "refs",
+        "note"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "FS_CURRENT_EFFECTIVE.json",
+      "sha256": "49993932caf518532e46fef1b7985888bcabb138ace61fadc25846ce880cdc49",
+      "records": 41,
+      "fields": [
+        "id",
+        "name",
+        "decision",
+        "links"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "UI_CHOICES_EFFECTIVE.json",
+      "sha256": "c3343e1929033f4b6516562211a674419b67a4f7814e1ef69dc3fe884097807c",
+      "records": 38,
+      "fields": [
+        "id",
+        "decision_ref",
+        "choice",
+        "topic",
+        "effective_status"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "GENERAL_LOCKED.json",
+      "sha256": "9f034cfaf887556cb6ad43fc6604e4af9b47ba2805e075ef02196c11c5a9b3c4",
+      "records": 37,
+      "fields": [
+        "id",
+        "rule"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "DOMAIN_LOCKED.json",
+      "sha256": "e811e262104441cf89fe30de36a01149cb8bd4e6e84919d9edbee64c40b1028b",
+      "records": 24,
+      "fields": [
+        "id",
+        "title",
+        "rule",
+        "refs",
+        "decision_ref",
+        "choice",
+        "status",
+        "supersedes",
+        "detail_document"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "S_CURRENT.json",
+      "sha256": "e32ed06ac8f171ab68f22d7c3fdd7a88283b11c87339d5b71584b4d18db743e5",
+      "records": 19,
+      "fields": [
+        "id",
+        "rule",
+        "name"
+      ],
+      "emptyText": 0
+    },
+    {
+      "file": "RULE_PRECEDENCE_G557.json",
+      "sha256": "17b38210aafa64a2b8888c65bd1ee0ebdc50b56fe319d7afa5d3dc475974cb19",
+      "records": 12,
+      "fields": [
+        "authority",
+        "user_final_choice",
+        "release",
+        "effective_date",
+        "policy",
+        "latest_user_final_arbitration",
+        "fully_invalid_G_not_in_active_set",
+        "partially_effective_examples",
+        "non_G_sources",
+        "unresolved_mismatch",
+        "historical_GRILL_ONLY",
+        "implementation_state"
+      ],
+      "emptyText": 0
+    }
+  ],
+  "records": 1120,
+  "uniqueIds": 1099,
+  "duplicates": 9,
+  "nullIds": 12,
+  "emptyText": 0,
+  "forbiddenRecords": 123
+}

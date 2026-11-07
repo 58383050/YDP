@@ -1,0 +1,22 @@
+B03 整改收尾验证证据 — §9.3 净 seq 覆盖不减
+时间: 2026-11-05 06:11:50
+依据: artifacts/B03/remediation-plan-r3.md §9.3
+
+===== 整改前基线（方案 §9.3 原文：50 用例 / 32 seq）=====
+seq 集合: 11 12 56 58 67 72 537 538 539 540 541 542 543 544 545 546 547 548 549 550 551 553 554 555 556 557 558 559 561 562 563 564
+用例数: 50
+
+===== 整改后重跑（同一口径；命令原文）=====
+命令1: (Get-ChildItem -Recurse tests -Filter *.js | Select-String -Pattern "test\('(\d{2,3})\b" -AllMatches).Matches | ForEach-Object { $_.Groups[1].Value } | Sort-Object -Unique
+命令2: (Get-ChildItem -Recurse tests -Filter *.js | Select-String -Pattern "^test\(").Count
+seq 集合(原始输出): 11 12 537 538 539 540 541 542 543 544 545 546 547 548 549 550 551 553 554 555 556 557 558 559 56 561 562 563 564 58 67 72
+SEQ_COUNT=32
+CASE_COUNT=86
+
+===== 比对 =====
+BASELINE_SEQ_COUNT=32  NOW_SEQ_COUNT=32
+MISSING_FROM_NOW=<none>
+SUPERSET=True
+CASE_COUNT: 50 -> 86 (DELTA=+36; >=50 → 不减)
+结论: §9.3 PASS — seq 集合为基线超集（本例恰相等），用例数 50→86 不减。
+注: 静态 ^test\\( 计 86 行含 tests/e2e/smoke.spec.js 的 1 行 Playwright test(（不参与 node --test，运行时 85 例）；整改前基线 50 同口径亦含该行，前后口径一致。
