@@ -24,6 +24,8 @@ const EGRESS_WHITELIST = new Set([
   // r5 B1：端口资格探测改经 login.verifySession（login.js 既有白名单）发起，组合根不再注入
   // http-get——main.js 移出白名单；出网调用方集合以扫描结果为准。
   // M4/M5：port-pool 消费方 refresh.js、works/backfill.js、works/metadata.js 经 refresh 接线后登记
+  // B04（方案 §2.4/§3.3）：抓取引擎登记（M1）。crawl/port-observer.js 属 M3、随其里程碑登记。
+  'src/server/crawl/engine.js',
 ]);
 
 function walk(dir, exts) {

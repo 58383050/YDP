@@ -31,6 +31,12 @@ import { LIMITS } from './platform/limits.js';
 import { createPixivClient } from './platform/adapters/pixiv.js';
 import { createMoebooruClient } from './platform/adapters/yandere.js';
 import { createDanbooruClient } from './platform/adapters/danbooru.js';
+import { createCrawlRepository } from './crawl/repository.js';
+import { createRounds } from './crawl/rounds.js';
+import { createScheduler } from './crawl/scheduler.js';
+import { createRescanQueue } from './crawl/queue.js';
+import { createCrawlRoutes } from './crawl/routes.js';
+import { decideFetchMode, isManaged } from './crawl/scope.js';
 
 const config = loadConfig();
 const db = openDatabase(config.dbFile);
@@ -187,6 +193,36 @@ library = createLibraryServices({
   repairApproval: review.repairApproval, // 497 批准/执行闭合：apply 端点按批准读取（§9.2-5）
 });
 
+// B04 M1 抓取轮次域装配（方案 §2.4）：010 五表唯一写者＝crawl/repository.js；
+// 轮次登记挂启动链（seq 614/1100：仅启动触发）；rescan 提交面＝POST /api/crawl/rescan（625）。
+// 执行编排（crawl/engine.js）的相似检索/封面缓存被调方属 B05/B06（§10.4 承担链），其生产
+// 接线随被调方落地里程碑进行——本 M 未构造 engine（功能欠账，见 artifacts/B04/m1-report.md
+// §5-1；接线随 B05/B06 组合根落地）。
+const crawlRepo = createCrawlRepository(db);
+const crawlRounds = createRounds({ repository: crawlRepo, clock });
+const crawlScheduler = createScheduler({
+  repository: crawlRepo,
+  isSelected: (artistId) => repo.isSelected(artistId),
+  clock,
+});
+const crawlQueue = createRescanQueue({ repository: crawlRepo, clock });
+const crawlStartup = {
+  // 614/616/248/619：启动轮登记——复用未关闭轮次批次身份、进行中任务不重复创建；
+  // 616/621：中断任务按已持久化进度回队；628/631：重扫队列恢复且顺序不变。
+  register() {
+    const round = crawlRounds.ensureStartupRound();
+    for (const row of db.prepare('SELECT artist_id FROM artist_fetch_scope').all()) {
+      const accounts = repo
+        .listAccounts(row.artist_id)
+        .map((a) => ({ platform: a.platform, accountUid: a.account_uid, firstFullDone: a.first_full_done }));
+      crawlScheduler.ensureTask({ roundId: round.id, artistId: row.artist_id, scope: decideFetchMode(accounts[0]) });
+    }
+    crawlScheduler.recover();
+    crawlQueue.recover();
+    return round;
+  },
+};
+
 const routes = [
   {
     method: 'GET',
@@ -200,6 +236,8 @@ const routes = [
   // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
   // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
   ...createPanelRoutes({ repo, health: health.repo, stream, societies }),
+  // B04 §5.1 POST /api/crawl/rescan（625/624）：经 rescan_queue 提交，无取消排队入口（627）。
+  ...createCrawlRoutes({ queue: crawlQueue, isManaged: (artistId) => isManaged(repo.getFetchScope(artistId)) }),
   ...createAccountHealthRoutes({ services: health }),
   // §4：归属与审核 11 端点（M4）。
   ...createAttributionRoutes({ review, ai, societies }),
@@ -225,10 +263,11 @@ server.listen(config.port, config.host, () => {
   library.presence.verifyPresence().catch((err) => console.error('presence check failed', err));
   // 90：每启动一轮启动查新（缓存先行展示、逐画师账号在线核验；先登记端口资格再开轮）。
   // 资格登记随授权身份（D4）：无授权凭据则不登记，核验照常发起并以 no_credential 如实落 pending。
+  // B04：crawl 轮次登记挂同一启动链（seq 614/1100——唯一开轮位，仅启动触发）。
   const auth = pixivAuthorization();
   const roundJob = auth
-    ? qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound())
-    : Promise.resolve(startupRefresh.startRound());
+    ? qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound()).then(() => crawlStartup.register())
+    : Promise.resolve(startupRefresh.startRound()).then(() => crawlStartup.register());
   roundJob.catch((err) => console.error('startup refresh failed', err));
   // 91：响应缓存安全整理＋数据库压缩（后台一次，不阻塞监听；无守护进程、无定时器）。
   // 托管集合＝account 表画师账号（D4）——与启动查新的缓存键同源，不取授权身份集合。

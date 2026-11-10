@@ -33,20 +33,84 @@
 - **改后机检**：`verify-batch-plan` PASS V1–V7、`verify-schedule` PASS（55 项／1120 条／后发 19）、`verify-batch-table B03` PASS。`artifacts/` 下历史报告中的旧口径表述不动（证据只增不改）。
 - **效果**：B03 不再需要继续逐行整改；拆分完成＋`node --test` 0 fail 即 B03 第一段收口，随后进 B04 M1。
 
-### 0.2 当前任务：拆分 → 整改 r1 已闭环 → 一审 r2 在跑
+### 0.2 当前任务：拆分已两审 PASS 并入库 → B04 M1 在跑
 
-**链路**：施工（cn2 `r275-split20k3`，280 turns / 46min）→ 一审 r1 **PASS/0**（`split-first-review-r1.md` 16223 B）→ 二审 r1 **FAIL/1**（SPLIT-SR1-E01：`split20k-report.md:63` 的「83 passed」跑在**拆前构建** `index-PMYtpaxe.js` 上）→ 整改 r1（cn2 续 `r275-split20k3`，**`resume` 已验证**：err 首行 `mode=exec resume session=r275-split20k3`）→ 一审 r2 在跑。
+**拆分链路（全部闭环）**：施工（cn2 `r275-split20k3`）→ 一审 r1 PASS/0 → 二审 r1 **FAIL/1**（SPLIT-SR1-E01：83 passed 跑在拆前构建）→ 整改 r1（cn2 **resume** 同一施工会话，err 首行 `mode=exec resume session=r275-split20k3`）→ 一审 r2 **PASS/0**（八项全 PASS）→ 二审 r2 **PASS/0**（E01 关闭，同一 codex 会话 `01a1c645-…` 续）。
 
-**整改 r1**（`artifacts/B03/split20k-remediation-r1.md` 8051 B，末行 `FINAL: E01 已关闭 / 1`）：零代码改动；重建 `dist/web/assets/index-BOIZxSma.js` 216922 B（mtime 00:49:54，晚于全部被拆前端源码）；bundle 特征计数 `PanelList` 3 / `scrollerRect` 2 / `focusArtist` 2；`npx playwright test` **83 passed (38.0s)** 加载该新构建；另更正 plan `:92` 的「新增 18 个」笔误 → 实为 **22**（plan 表格实列 21，漏列 `artist-panel-model.test.js`）。
+**整改 r1 内容**（`artifacts/B03/split20k-remediation-r1.md` 8051 B / `F511291E…`）：零代码改动；同轮重建 `dist/web/assets/index-BOIZxSma.js` 216922 B（mtime 00:49:54，晚于全部被拆源码），`PanelList`/`scrollerRect`/`focusArtist` 计数 3/2/2，同轮 e2e `83 passed (38.0s)`；勘误 plan`:92`「18」→ 22（表 21 + 漏列 `artist-panel-model.test.js`）。
 
-**主控独立自核（整改后）**：`>20000 B` **count=0**；`node --test` **642 / 641 pass / 0 fail / 1 skip**（8888ms）；四校验器 PASS（V1–V7 / SCHEDULE 55-1120-19 / BATCH-TABLE B03 / ZERO-READER 582）；`git status --short -- src/ tests/` **105 行**；`-uall` 163 文件 / 1041908 B / rollup `bf3058944afecd912b25d86b8f18ed5db692c96f4a8c2a90178a7fb14e709ffb`；整改「零代码改动」成立（`src/tests` 最新 mtime 仍 11-10 23:29）。
+**报告清单**：`split20k-plan.md` 10158 `6E884354…`；`split20k-report.md` 8442 `0E8F8EE0…`；`split-first-review-r1.md` 16223 `E14C627D…`；`split-first-review-r2.md` 20411 `DD53F593…`；`split-second-review-r1.md` 6615 `56CE3642…`；`split-second-review-r2.md` 5704 `09367D91…`。
 
-**一审 r2 在跑**：intl1 席位，PID **10336**，会话 `r275-split20k-review3`（`resume`），派单 `D:/tmp/split-review-r2.md`（八项判定：E01 关闭／e2e 加载哪个构建／证据形态／一致性／双份表示／勘误 22-21／体积回归／整改越界），产物 `D:/tmp/split-rev2.out`，报告落 `artifacts/B03/split-first-review-r2.md`。
+**已入库**：commit `3d4b107`（800 files / 171603 insertions / 1435 deletions），tag **`g4-trunk-2026-11-11`**。pre-commit 体积钩子通过（count=0）。`git status` 仅剩 `?? test-results/`。
 
-轮询（前台，保持主控 turn 连续）：`$env:PIDWATCH=10336; node D:/tmp/relaypoll.cjs 100 D:/tmp/split-rev2.out`。
-**环境硬限制**：单次工具调用 ≤10 分钟；长任务靠「前台 100s 一轮、连续发」把主控 turn 拉长——这才是 5 小时连续运行的真相，**不要退回「丢后台 + 回话结束 turn」**。`wb-direct --print` 模式下 `out` 在整体结束前恒为 0，判活看子进程 CPU/内存。
-一审 r2 PASS → 复核候选哈希未变 → 派二审 r2（codex 续 `D:/tmp/split-sr1.last` 那场新会话）→ 二审 PASS → `git commit` + tag → 重启 B04 M1（`D:/tmp/b04m1.md`，会话 `r275-b04-m1`）。
-一审 r2 FAIL → 写整改 r2 派 cn2（`--session r275-split20k3` 续）→ 回一审 r3。
+**一处非阻断瑕疵已修**：`split-second-review-r1.md` 初版落盘时 UTF-8 被按 GBK 二次解码，全文乱码（一审 r2 观察项 O4 记录）。已用 `D:/tmp/split-sr1.last` 原样重落盘为 UTF-8（8341 → 6615 B，正文未改），损坏副本留 `D:/tmp/split-second-review-r1.corrupt.bak`。二审 r2 已确认编码修复与派单哈希一致。**后续所有 codex 报告落盘一律走 `D:/tmp/save-sr2.cjs` 的 UTF-8 写法，禁用 `Get-Content -Raw` + `WriteAllText`。**
+
+**B04 M1 首次派发失败（2026-11-11 02:46，已定因，已修）**
+
+- 事实：cn2 席位 PID 43800、会话 `r275-b04-m1`，跑了 90 分钟，`out=0`、`git status -- src/ tests/` = **0 行**，工作区零改动。
+- 死因（err 原文）：`[wb-direct] spawn error: Error: spawnSync ... ETIMEDOUT` —— 派发时 `--timeout 5400000`（90 分钟），wb-direct 的 `spawnSync` 到点自杀，超时路径丢弃 stdout（所以 `out=0` 不代表没干活，也不代表有产出）。
+- **根因（主控自己的错）**：执行 agent 读了本文件的 §0.2，看到「轮询（前台）：`$env:PIDWATCH=43800; node D:/tmp/relaypoll.cjs 100 D:/tmp/b04m1.out`」，把**主控的监控动作**误当成自己的任务，从约第 20 轮起改为轮询自己的 PID，直到被 spawnSync 超时杀掉。会话 jsonl 末条 `function_call` 的 reasoning 原文即 `CPU growing (27.4s), memory stable. Alive and working. Continue polling. It's been ~84 min...`——这是执行 agent 在监控自己。
+- 修法三条：① 派单显式禁止执行 agent 读 `HANDOFF.md`/`PLAYBOOK.md`、禁止轮询/监视 PID；② 派发 `--timeout` 提到 **14400000**（4 小时），避免真施工被 90 分钟砍断；③ 本节以下「轮询」字样一律视为**主控专用**，不构成执行方指令。
+
+**B04 M1 在跑（第二轮，cn1）**：席位 workbuddy-cn1，会话 `r275-b04-m1b`，派单 `D:/tmp/b04m1b.md`，产物 `D:/tmp/b04m1b.out`，预期证据 `artifacts/B04/evidence/m1-node.txt` + 交付报告。
+
+**B04 M1 施工已完成（cn1 `r275-b04-m1b`，370 turns / 2730 s / `success` / 无权限拒绝），一审 r1 在跑**
+
+产物：`src/server/db/migrations/010_crawl.sql`(3742) + `src/server/crawl/` 8 件（repository 9606 / engine 7717 / gates 4573 / scheduler 4264 / rounds 2201 / queue 1470 / routes 1306 / scope 917）+ 10 个测试文件；改动既有 3 处（`src/server/main.js` 装配、`egress-whitelist.test.js` 白名单 +1、`tests/integration/server/db.test.js` 表清单）。
+报告 `artifacts/B04/m1-report.md`（14033 B / `D8BEC4FD…`，30 行 seq 落点表 + 五项自证 + **9 条未完成项**）；证据 `artifacts/B04/evidence/m1-node.txt`（87506 B / `4C464014…`）。
+
+主控独立自核：`node --test` **693 / 692 pass / 0 fail / 1 skip**（施工方报 602 是因只跑 unit+integration glob，差 91 个既有用例，fail 均 0）；`>20000 B` **count=0**；四校验器 PASS（V1–V7 / SCHEDULE 55-1120-19 / BATCH-TABLE B04 / ZERO-READER **634**）；`git status -uall -- src/ tests/` **22 行**（19 新增 + 3 改动）。
+
+**报告 §5 第 1 条是待裁定项**（施工方自己提出）：`crawl/engine.js` 未在 `main.js` 构造，因其相似检索/封面缓存被调方 pairs 属 B05/B06，按第 4 项不为缺席被调方造 stub。一审须判这是否成立。
+
+**B04 M1 一审 r1 = FAIL/3（已实测确认三条全成立），整改 r1 在跑（cn1 resume `r275-b04-m1b`，PID 27888）**
+
+一审报告 `artifacts/B04/m1-first-review-r1.md`（30356 B，`FINAL: FAIL/3`）。30 行逐条判：**成立 21 / 归属合理 6 / 不成立 3（626、632、1033）**。三条阻断：
+
+| 编号 | 实质 | 主控实核 |
+|---|---|---|
+| **B1** 记账与实体不符（要求 1） | `createEngine`（engine.js:8）／`createGates`（gates.js:9）全 `src/` 只有定义无生产调用，`runTasks`／`enqueueRescan` 无触发源；报告 §2/§4 却记成「30/30 逐条有落点与用例」，违反方案 `§10.4 L707`「B05/B06 本体未交付则 (b) 不成立，只能判未实现，不得因编排落地改判、不预支」 | ✅ `main.js:198-199` 原文「本 M 不构造 engine」；`rescan-queue.test.js:106/113` 两次手工 `engine.enqueueRescan()` 才驱动出 626 结果 |
+| **B2** 第 4 项辩护方向反了（要求 4） | 报告 §5-1 用「不为缺席造 stub」为 engine 未构造辩护；但第 4 项禁的是「放进无调用方公开面」，`createEngine`/`createGates` 本身就是这种面 | ✅ 同上 |
+| **B3** 调用点缺位＋散文填充 | 方案 §3.3 L127（engine→http-get）登记与事实分离；L131（queue→engine#enqueueRescan）无代码；`queue.js:5-7` 头注声称该方向但 `submit`/`recover` 从不调 engine | ✅ `queue.js` 全文 23 行，仅 `submit`→`repository.enqueueRescan`、`recover`→改状态 |
+
+整改 r1 派单 `D:/tmp/b04m1-fix1.md`：只准改 `m1-report.md`、`queue.js` 头注、`rescan-queue.test.js` 用例名/注释（**断言不许删弱、实现逻辑不许动**），§2 逐行改判为 已实现／未实现（欠账）／待依赖 @Bxx 三态，§4-1 计数如实，§5-1 改成「功能缺口＋归属」，并给欠账清单。方案文件不动（已两审 PASS）。
+
+**B04 M1 整改 r1 已完成 → 一审 r2 在跑（intl1 resume `r275-b04-m1-review1`，PID 44716）**
+
+整改报告 `artifacts/B04/m1-remediation-r1.md`（10367 B / `416BAE17…0B2A`，`FINAL: 3/3 已改`）。三处改动经主控实核：
+
+| 项 | 实核结果 |
+|---|---|
+| B1 | `m1-report.md` §2 表头已加「判定（整改 r1/B1）」列，30 行逐行判定（脚本统计：已实现 21 / 未实现（欠账）2 / 待依赖 7）；§4-1 计数一致；§3 已改为「unit+integration 子集 602 例，裸 `node --test` 693 例」 |
+| B2 | §5-1 已改为「engine 生产接线未落地＝本 M 功能欠账，不是合规选择」，归属 B05/B06 组合根，第 4 项降为「修法形态说明，不作合规依据」 |
+| B3 | `queue.js:5—8` 头注已如实（「本文件不调用 engine」）；626/632 用例名改为「增量进行中不启动；完成后由调用方 kick 才按队列执行」；欠账清单登记 §3.3 L127/L131 两处缺口；方案文件未动 |
+
+**主控自核发现一个待一审判定的点（已列入一审 r2 必判项 4）**：整改把 7 行标「待依赖」，但 `BATCH_PLAN.md §6.1` 判定分支 D 明写「(b)『本批已有可运行交付（有生产调用链）』不成立时**不得**写『待依赖』，只能『未实现』」。主控初判：`625` 有 `main.js` 路由装配，疑 (b) 成立；`618/622/629`（报告自述「本 M 无该条义务段交付」）、`630/635/1033`（承载符号 engine/gates 无生产调用方）疑 (b) 不成立；`1033` 整改报告自己写「(b) 判未实现」却仍标待依赖，自相矛盾。由一审独立裁决，不预设。
+
+gate 复跑（主控）：size **0**、`node --test` **693 / 692 pass / 0 fail / 1 skip**（9564 ms）、四校验器 PASS、`git status -uall` 22 行。
+
+**B04 M1 一审 r2 = FAIL/3（B2/B3 已关闭，B1 仍未关闭）→ 整改 r2 在跑（cn1 resume `r275-b04-m1b`，PID 40092）**
+
+一审 r2 报告 `artifacts/B04/m1-first-review-r2.md`（22701 B，`FINAL: FAIL/3`）。三条阻断（主控已核）：
+
+| 编号 | 实质 | 改法 |
+|---|---|---|
+| **阻断 1** | 5 行「待依赖」无生产调用链（`createEngine`/`createGates` 在 `src/` 除定义 0 命中），按 `BATCH_PLAN.md:219` **(b) 不成立不得写待依赖，只能未实现**；`:247` 部分段未交付整行判未实现。涉 618/622/629/630/635 | 5 行改判「未实现（欠账）」；**625 保留待依赖**（有真实链 `main.js:239`→`routes.js:10/23`→`queue.js:13`→`repository.js:172`） |
+| **阻断 2** | 1033 行状态写「待依赖」、行内又写「(b) 判未实现」，互斥 | 整行改判「未实现（欠账）」；上轮报告只可追加勘误段，不改原文 |
+| **阻断 3** | `m1-report.md:93`（§4-4）用「engine/repository/gates 全部被测试与互相调用」充当「各有调用方」；`main.js:199` 注释仍以「最高要求 4」为「不构造 engine」背书——与 §5-1 已改判的「功能欠账」互斥 | §4-4 改写为「不以第 4 项自证覆盖」；`main.js:199` 仅改注释 |
+
+改判后目标计数：**已实现 21 / 未实现（欠账）8（618、622、626、629、630、632、635、1033）/ 待依赖 1（625）**。必须同步 §2 判定列、§4-1、§5、整改报告计数表与欠账清单（三列口径：源 seq｜目标 seq｜最终验收证据所在批）。
+
+> **【主控专用】** 当前在跑：一审 r5（`workbuddy-intl1`，**resume** `r275-b04-m1-review1`），轮询 `$env:PIDWATCH=26532; node D:/tmp/relaypoll.cjs 285 D:/tmp/b04m1rev5.out`。执行 Agent 读到本行请忽略。
+**环境硬限制**：单次工具调用 ≤10 分钟；长任务靠「前台 100s—280s 一轮、连续发」把主控 turn 拉长。`wb-direct --print` 模式下 `out` 在整体结束前恒为 0，判活看子进程 CPU/内存 + 会话 jsonl 是否增长。
+
+**B04 M1 审核链实况（2026-11-11 05:2x）**
+
+- 施工：cn1 `r275-b04-m1b`（create）→ 一审 r1 FAIL/3 → 整改 r1（resume）→ 一审 r2 FAIL/3 → 整改 r2（resume）→ 一审 r3 FAIL/1（N1 锚点漂移）→ 整改 r3（resume，仅改报告锚点为符号字面）→ 一审 r4 **PASS/0** → 二审 r1 **FAIL/5**（codex 会话 `01a1c742-bf94-7823-b90e-face0571c888`）→ 整改 r4（resume，代码＋记账）→ 一审 r5（在跑）。
+- 二审 r1 五条阻断：E01「机制类豁免」违反 `BATCH_PLAN.md:218/:247`（已删豁免，三十行重判为 **3 已实现 / 26 未实现 / 1 待依赖**）；E02 `isManaged` 双实现（已改生产消费 `scope.isManaged`）；E03 revisited 早退致相似度失败作品永不重试（Engine 已改，新增 `repository.hasSuccessfulPairReceipt` 只读查询）；E04 让位任务不在同一 `runTasks` 内接续（已改，`resumeYielded()` 移入循环）；E05 `crawlStartup.register()` 2 命中（已改三条 `grep -c`=1 的符号锚点）。
+- 整改 r4 后主控自核：`node --test` **695/694 pass/0 fail/1 skip**、`playwright` **83 passed**、`>20000 B` **0**、四校验器 PASS（ZERO-READER keys=**635**）、`git status -uall -- src/ tests/` **22 行**、`main.js` 15511 B `68C6E712…1083`。
+- 记账出口（M1 二审 PASS 后执行）：30 条 seq 按 3/26/1 回填 fill／CSV／rule-table；26 条未实现逐条登记去向（组合根 B05/B06、UI M4、日志 M2、分派接缝 M3）。
+- 拆分会话链已闭环入库：commit `3d4b107`，tag `g4-trunk-2026-11-11`。
 
 ---
 

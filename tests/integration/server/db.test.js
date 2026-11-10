@@ -39,6 +39,11 @@ const EXPECTED_TABLES = [
   'artist_name',
   'artist_selection',
   'binding_candidate',
+  // B04（010_crawl）：抓取轮次域 5 表（按字典序归位）
+  'crawl_round',
+  'crawl_task',
+  'crawl_task_event',
+  'crawl_work',
   'fault_event',
   'identity_event',
   'library_config',
@@ -47,6 +52,7 @@ const EXPECTED_TABLES = [
   // B02（009_platform）：平台域 8 表（按字典序归位）
   'platform_account',
   'platform_credential',
+  'rescan_queue',
   'review_decision',
   'review_item',
   'society',
