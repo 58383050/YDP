@@ -1,0 +1,82 @@
+=== PER-SYMBOL PRODUCTION CALLER AUDIT (r6, requirement 2) ===
+src files=50  test files=62  symbols=10
+method: per-symbol call regex (?<![A-Za-z0-9_$])NAME\s*\( ; definition lines excluded; comments/strings stripped
+
+--- runProbe ---
+  definitions       : src/server/account-health/probe-runner.js:65
+  PROD callers      : 0  (none)
+  PROD refs (no ()): 1  src/server/account-health/probe-runner.js:125
+  TEST callers      : 24
+
+--- checkArchivedAccounts ---
+  definitions       : src/server/account-health/probe-runner.js:100
+  PROD callers      : 0  (none)
+  PROD refs (no ()): 1  src/server/account-health/probe-runner.js:125
+  TEST callers      : 1
+
+--- planAfterCatchup ---
+  definitions       : src/server/account-health/probe-plan.js:61
+  PROD callers      : 0  (none)
+  PROD refs (no ()): 0  (none)
+  TEST callers      : 2
+
+--- scan ---
+  definitions       : src/server/library/scanner.js:66
+  PROD callers      : 1  src/server/library/routes.js:49
+  PROD refs (no ()): 2  src/server/library/routes.js:49, src/server/library/scanner.js:103
+  TEST callers      : 65
+     @ src/server/library/routes.js:49  | handler: async () => ({ scan: scanner.scan(), presence: await presence.verifyPresence() }),
+
+--- verifyPresence ---
+  definitions       : src/server/library/presence.js:35
+  PROD callers      : 2  src/server/library/routes.js:49, src/server/main.js:75
+  PROD refs (no ()): 1  src/server/library/presence.js:47
+  TEST callers      : 5
+     @ src/server/library/routes.js:49  | handler: async () => ({ scan: scanner.scan(), presence: await presence.verifyPresence() }),
+     @ src/server/main.js:75  | library.presence.verifyPresence().catch((err) => console.error('', err));
+
+--- restoreAccount ---
+  definitions       : src/server/identity/binding.js:251
+  PROD callers      : 1  src/server/identity/binding.js:268
+  PROD refs (no ()): 0  (none)
+  TEST callers      : 3
+     @ src/server/identity/binding.js:268  | ['', (repo, accountId) => restoreAccount(repo, accountId)],
+
+--- autoAssociate ---
+  definitions       : src/server/identity/binding.js:156
+  PROD callers      : 0  (none)
+  PROD refs (no ()): 0  (none)
+  TEST callers      : 22
+
+--- mergeArtistFolders ---
+  definitions       : src/server/library/renamer.js:275
+  PROD callers      : 0  (none)
+  PROD refs (no ()): 1  src/server/library/renamer.js:381
+  TEST callers      : 12
+
+--- setArtistSelection ---
+  definitions       : src/server/identity/binding.js:19
+  PROD callers      : 1  src/server/identity/routes.js:26
+  PROD refs (no ()): 1  src/server/identity/routes.js:9
+  TEST callers      : 2
+     @ src/server/identity/routes.js:26  | handler: ({ params, body }) => setArtistSelection(repo, requireId(params), body?.selected),
+
+--- requestArchive ---
+  definitions       : src/server/identity/binding.js:226
+  PROD callers      : 1  src/server/identity/binding.js:265
+  PROD refs (no ()): 0  (none)
+  TEST callers      : 3
+     @ src/server/identity/binding.js:265  | ['', (repo, accountId) => requestArchive(repo, accountId)],
+
+=== SUMMARY TABLE (per-symbol, NOT module-aggregated) ===
+symbol|prod_callers|prod_refs|test_callers|defs_in_src
+runProbe|0|1|24|1
+checkArchivedAccounts|0|1|1|1
+planAfterCatchup|0|0|2|1
+scan|1|2|65|1
+verifyPresence|2|1|5|1
+restoreAccount|1|0|3|1
+autoAssociate|0|0|22|1
+mergeArtistFolders|0|1|12|1
+setArtistSelection|1|1|2|1
+requestArchive|1|0|3|1

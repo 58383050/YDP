@@ -1,0 +1,52 @@
+✔ SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历史除合法结项外零变更；读取面轮询零写入 (137.5536ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 329.9734
+
+## 整改 r1 重跑（追加于 2026-11-10T04:35:16+0800，M6S-E01/E02 处置后；不改上方旧段）
+
+### 1) node --test tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js
+```
+✔ SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历史除合法结项外零变更；读取面轮询零写入 (195.8527ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.6441
+```
+
+### 2) npx playwright test tests/e2e/artist-panel/exception-filter.spec.js（192/196 扩展：预置非空草稿→真实自动结项→提示可见期间断言恢复并应用）
+```
+
+Running 5 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:57:1 › 143/187 异常筛选只列真实待办画师：入口无计数、筛选内给人数、同画师多条只出现一次、无副作用 (594ms)
+  ok 2 [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:81:1 › 185/189 与名称搜索互斥：进入异常筛选即退出名称搜索并保留草稿；退出恢复并应用；新搜索自动退出筛选 (634ms)
+  ok 3 [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:114:1 › 193 反例：筛选内更新不出现「新增 N 位画师」类提示，明细不在左侧复制 (380ms)
+  ok 4 [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:125:1 › 186/194 待办集合未归零时：自动定位下一位相邻画师（无后继退前一位），不循环回顶、不触发处理 (1.4s)
+  ok 5 [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:167:1 › 192/196 集合真实归零：自动退出筛选并在结果区顶部给一次 3 秒说明，不滚动不抢焦点 (4.0s)
+
+  5 passed (9.9s)
+```
+
+### 3) npx playwright test tests/e2e/artist-panel（全域回归）
+```
+
+  40 passed (17.4s)
+```
+
+### 4) npm test（全量）末行统计
+```
+ℹ tests 550
+ℹ pass 549
+ℹ fail 0
+ℹ skipped 1
+```

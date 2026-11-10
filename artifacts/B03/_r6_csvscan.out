@@ -1,0 +1,127 @@
+TOTAL LINES (incl header): 556
+HEADER: ['规则ID', '需求模块', '模块名称', '主题', '权威规则文件', '适用规则与覆盖核验', '新工程实现位置', '验收计划', '实际证据', '状态']
+
+=== c[9] STATUS DISTRIBUTION ===
+'未设计/未实现/未验收' 512
+'已实现/已验收' 43
+
+=== TICKED ROWS (c[9]=已实现/已验收): 43 ===
+  line 12 G-CAND-15 M02 fillseq=11 fillstatus=已实现
+  line 13 G-CAND-16 M02 fillseq=12 fillstatus=已实现
+  line 57 G-CAND-61 M02 fillseq=56 fillstatus=已实现
+  line 59 G-CAND-63 M02 fillseq=58 fillstatus=已实现
+  line 68 G-CAND-73 M02 fillseq=67 fillstatus=已实现
+  line 73 G-CAND-78 M02 fillseq=72 fillstatus=已实现
+  line 146 G-CAND-152 M02 fillseq=145 fillstatus=已实现
+  line 147 G-CAND-153 M02 fillseq=146 fillstatus=已实现
+  line 148 G-CAND-154 M02 fillseq=147 fillstatus=已实现
+  line 149 G-CAND-155 M02 fillseq=148 fillstatus=已实现
+  line 150 G-CAND-156 M02 fillseq=149 fillstatus=已实现
+  line 151 G-CAND-157 M02 fillseq=150 fillstatus=已实现
+  line 152 G-CAND-158 M02 fillseq=151 fillstatus=已实现
+  line 153 G-CAND-159 M02 fillseq=152 fillstatus=已实现
+  line 154 G-CAND-160 M02 fillseq=153 fillstatus=已实现
+  line 155 G-CAND-161 M02 fillseq=154 fillstatus=已实现
+  line 156 G-CAND-162 M02 fillseq=155 fillstatus=已实现
+  line 157 G-CAND-163 M02 fillseq=156 fillstatus=已实现
+  line 158 G-CAND-164 M02 fillseq=157 fillstatus=已实现
+  line 160 G-CAND-166 M02 fillseq=159 fillstatus=已实现
+  line 161 G-CAND-167 M02 fillseq=160 fillstatus=已实现
+  line 162 G-CAND-168 M02 fillseq=161 fillstatus=已实现
+  line 163 G-CAND-169 M02 fillseq=162 fillstatus=已实现
+  line 164 G-CAND-170 M02 fillseq=163 fillstatus=已实现
+  line 165 G-CAND-172 M02 fillseq=164 fillstatus=已实现
+  line 166 G-CAND-173 M02 fillseq=165 fillstatus=已实现
+  line 168 G-CAND-175 M02 fillseq=167 fillstatus=已实现
+  line 169 G-CAND-176 M02 fillseq=168 fillstatus=已实现
+  line 170 G-CAND-177 M02 fillseq=169 fillstatus=已实现
+  line 171 G-CAND-178 M02 fillseq=170 fillstatus=已实现
+  line 172 G-CAND-179 M02 fillseq=171 fillstatus=已实现
+  line 175 G-CAND-182 M02 fillseq=174 fillstatus=已实现
+  line 176 G-CAND-183 M02 fillseq=175 fillstatus=已实现
+  line 177 G-CAND-184 M02 fillseq=176 fillstatus=已实现
+  line 178 G-CAND-185 M02 fillseq=177 fillstatus=已实现
+  line 179 G-CAND-186 M02 fillseq=178 fillstatus=已实现
+  line 180 G-CAND-187 M02 fillseq=179 fillstatus=已实现
+  line 181 G-CAND-188 M02 fillseq=180 fillstatus=已实现
+  line 182 G-CAND-189 M02 fillseq=181 fillstatus=已实现
+  line 183 G-CAND-190 M02 fillseq=182 fillstatus=已实现
+  line 184 G-CAND-191 M02 fillseq=183 fillstatus=已实现
+  line 554 REQ-D019-2 B03 fillseq=- fillstatus=-
+  line 555 REQ-D019-3 B03 fillseq=- fillstatus=-
+
+=== TICKED BY ID PREFIX (rough) ===
+   G 41
+   REQ 2
+
+=== NEIGHBORHOOD lines 138-162 (c0,c1,c6,c8,c9) ===
+L138 G-CAND-144 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L139 G-CAND-145 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L140 G-CAND-146 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L141 G-CAND-147 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L142 G-CAND-148 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L143 G-CAND-149 | M05 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L144 G-CAND-150 | M02 | c6='待新E1设计' | c8='未执行' | c9='未设计/未实现/未验收'
+L145 G-CAND-151 | M02 | c6='src/server/account-health/faults.js:22；src/web/artist-panel/SourceButtons.vue:5（局部）' | c8='回填整改 r2 回退：seq 144 r2 改判未实现：局部已完成单账号标色/右键两项/恢复/判定链（E2E）；(2) 左键打开真实主页随 B02（现实现与测试为不可跳转，与原文相反）；fill.json 对应 seq status=未实现' | c9='未设计/未实现/未验收'
+L146 G-CAND-152 | M02 | c6='src/server/account-health/human-actions.js:18' | c8="tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L147 G-CAND-153 | M02 | c6='src/server/account-health/probe-plan.js:15' | c8="tests/unit/account-health/probe-plan.test.js:29 '146 相邻探活间隔 1→2→4→4→4… 第四段起永久重复、非指数递增'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L148 G-CAND-154 | M02 | c6='src/server/account-health/probe-plan.js:23' | c8="tests/unit/account-health/probe-plan.test.js:46 '147 一个月固定 30 天、段长 30/60/120；跨 2 月与闰年边界不按日历月'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L149 G-CAND-155 | M02 | c6='src/server/account-health/probe-verdict.js:24' | c8="tests/integration/account-health/runner-core.test.js:22 '148/165 后台核验成功恢复隐藏按钮、只关当次主页故障、无额外通知或新待办'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L150 G-CAND-156 | M02 | c6='src/server/account-health/probe-verdict.js:9' | c8="tests/integration/account-health/runner-core.test.js:44 '149/151/173 不确定/暂态结果不推进阶段、不建故障、计划 7 天复检且重启可读回'（tests/ 内 seq 命名用例共 7 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L151 G-CAND-157 | M02 | c6='src/server/account-health/probe-plan.js:59' | c8="tests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L152 G-CAND-158 | M02 | c6='src/server/account-health/probe-plan.js:83' | c8="tests/integration/account-health/runner-evidence.test.js:36 '151 真实 429 + Retry-After 秒数按 30 天排期、请求时间线只一次（r3 / FR-M3-05）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L153 G-CAND-159 | M02 | c6='src/server/account-health/probe-verdict.js:16' | c8="tests/integration/account-health/runner-core.test.js:10 '152/166 可信主页 404 归并单一主待办并留逐次事件历史（本地假平台真实 socket）'（tests/ 内 seq 命名用例共 5 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L154 G-CAND-160 | M02 | c6='src/server/account-health/probe-plan.js:47' | c8="tests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L155 G-CAND-161 | M02 | c6='src/server/account-health/human-actions.js:15' | c8="tests/unit/account-health/human-actions.test.js:41 '154 首次 30 天从右键确认停用瞬间起算（注入延迟写入）'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L156 G-CAND-162 | M02 | c6='src/server/account-health/probe-verdict.js:13' | c8="tests/integration/account-health/runner-core.test.js:120 '155 同一官方域名内合法跳转允许，跨域名迁移保持不确定（真实 302）'（tests/ 内 seq 命名用例共 5 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L157 G-CAND-163 | M02 | c6='src/server/account-health/probe-verdict.js:30' | c8="tests/unit/account-health/probe-verdict.test.js:142 '156 三条件缺一即失败：官方平台 / 稳定标识 / 主页结构'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L158 G-CAND-164 | M02 | c6='src/server/account-health/probe-verdict.js:34' | c8="tests/unit/account-health/probe-verdict.test.js:162 '157 需登录且无可用会话判不确定，不新增自动登录/不绕验证码/不借他人凭证'；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L159 G-CAND-165 | M02 | c6='src/server/platform/profile.js:1（局部）' | c8='回填整改 r3 回退：seq 158 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-165 要求各平台按自身真实主页地址/官方 URL 结构识别，现 src/server/platform/profile.js:13 自造同一主页路径模板、:22 同构解析器套用全部平台、:8 注明真实平台规则待补，tests/integration/account-health/runner-core.test.js:140 仅证三平台协议复用（数据可注入不等于真实平台路径核实）；局部证据：三平台各自独立核验协议骨架与本地假平台夹具；fill.json 对应 seq status=未实现' | c9='未设计/未实现/未验收'
+L160 G-CAND-166 | M02 | c6='src/server/account-health/probe-runner.js:20' | c8="tests/integration/account-health/runner-core.test.js:60 '159/160/164/168 人工状态变更后旧在途结果作废、仅留含账号关联的作废审计'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L161 G-CAND-167 | M02 | c6='src/server/account-health/probe-runner.js:37' | c8="tests/integration/account-health/actions.test.js:34 '160/172 界面写/读操作不触发网络请求、只读本地记录（裁定三）'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+L162 G-CAND-168 | M02 | c6='src/server/account-health/human-actions.js:9' | c8="tests/unit/account-health/human-actions.test.js:72 '161 已停用不可重复提交、不重置停用时刻与 30→60→120 计划'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log" | c9='已实现/已验收'
+
+=== UNTICKED M02 SAMPLE ROWS (full) ===
+L4:
+    c[0]='G-CAND-03'
+    c[1]='M02'
+    c[2]='画师列表与身份归属'
+    c[3]='画师列表中已核实来源主页的快捷外链'
+    c[4]='03_按模块检索当前规则/M02_画师列表与身份归属.json'
+    c[5]='按现行规则及后发覆盖核验'
+    c[6]='待新E1设计'
+    c[7]='500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现'
+    c[8]='未执行'
+    c[9]='未设计/未实现/未验收'
+L11:
+    c[0]='G-CAND-14'
+    c[1]='M02'
+    c[2]='画师列表与身份归属'
+    c[3]=''
+    c[4]='03_按模块检索当前规则/M02_画师列表与身份归属.json'
+    c[5]='按现行规则及后发覆盖核验'
+    c[6]='待新E1设计'
+    c[7]='500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现'
+    c[8]='未执行'
+    c[9]='未设计/未实现/未验收'
+L27:
+    c[0]='G-CAND-31'
+    c[1]='M02'
+    c[2]='画师列表与身份归属'
+    c[3]=''
+    c[4]='03_按模块检索当前规则/M02_画师列表与身份归属.json'
+    c[5]='按现行规则及后发覆盖核验'
+    c[6]='待新E1设计'
+    c[7]='500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现'
+    c[8]='未执行'
+    c[9]='未设计/未实现/未验收'
+unticked M02 count printed: 3
+
+=== UNTICKED ROWS WITH c6 containing "src/" ===
+  L145 G-CAND-151 c6='src/server/account-health/faults.js:22；src/web/artist-panel/SourceButtons.vue:5（局部）' c8='回填整改 r2 回退：seq 144 r2 改判未实现：局部已完成单账号标色/右键两项/恢复/判定链（E2E）；(2) 左键打开真实主页随 B02（现实现与测试为不可跳转，与原文相反）；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+  L159 G-CAND-165 c6='src/server/platform/profile.js:1（局部）' c8='回填整改 r3 回退：seq 158 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-165 要求各平台按自身真实主页地址/官方 URL 结构识别，现 src/server/platform/profile.js:13 自造同一主页路径模板、:22 同构解析器套用全部平台、:8 注明真实平台规则待补，tests/integration/account-health/runner-core.test.js:140 仅证三平台协议复用（数据可注入不等于真实平台路径核实）；局部证据：三平台各自独立核验协议骨架与本地假平台夹具；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+  L167 G-CAND-174 c6='src/server/account-health/faults.js:68（局部）' c8='回填整改 r3 回退：seq 166 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-174 要求写入进入既有 F13 路径，现 src/server/account-health/faults.js:24/:69 仅故障归并/查询、tests/unit/account-health/faults.test.js:112 仅证主待办归并记账、src/web/artist-panel/SourceButtons.vue:52 仅有入口且 :55-57 自述处理入口随 M4；局部证据：同账号同故障类型主待办归并与逐次 404 事件历史；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+  L173 G-CAND-180 c6='src/server/account-health/faults.js:3（局部）' c8='回填整改 r2 回退：seq 172 r2 改判未实现：局部已完成同一故障 ID 指向同一对象、两侧同读一份状态；错误文案/标色/计数的跨侧同步展示随 M5（界面未建）；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+  L174 G-CAND-181 c6='src/server/account-health/probe-verdict.js:9（局部）' c8='回填整改 r2 回退：seq 173 r2 改判未实现：局部已完成暂时异常不进 F13/不标故障色/无新增阈值；达可信条件后的既有办理流程随其登记载体（不在本批）；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+  L185 G-CAND-192 c6='src/web/artist-panel/SourceButtons.vue:33（局部）' c8='回填整改 r2 回退：seq 184 r2 改判未实现：局部已完成悬停精简提示与不编造、右键入口为真实控件；详细记录进入既有 F13 处理入口随 M4（B14 批内移交）；fill.json 对应 seq status=未实现' c9='未设计/未实现/未验收'
+count: 6

@@ -25,11 +25,15 @@ export function loadConfig(env = process.env, { configFile = path.join(projectRo
   const file = readConfigFile(configFile);
   const dataDir = env.R275_DATA_DIR ?? file.dataDir ?? path.join(projectRoot, '.data');
   return {
+    // 822：仅回环绑定——host 恒定 127.0.0.1，不提供环境变量/配置文件覆盖入口（无局域网暴露开关）。
     host: '127.0.0.1',
     port: Number(env.R275_PORT ?? file.port ?? 3001),
     dataDir,
     dbFile: path.join(dataDir, 'r275.db'),
     libraryRoot: env.R275_LIBRARY_ROOT ?? file.libraryRoot ?? path.join(dataDir, 'library'),
     staticRoot: path.join(projectRoot, 'dist', 'web'),
+    // B02 §2.4（SR-B05）：凭据加密密钥——读取/覆盖职责唯一在此（env 覆盖文件键，与 port 同款次序）；
+    // 经 main.js 注入 accounts/login.js，login.js 以参数接收、不自读配置。
+    credentialKey: env.R275_CREDENTIAL_KEY ?? file.credentialKey,
   };
 }

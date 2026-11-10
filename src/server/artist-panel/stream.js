@@ -6,6 +6,9 @@
 // panel-changed（account-health 是本批唯一发布方）；另两类待各自首个调用方（M4 审核、M2 库域）
 // 建好再接，不在本批预置无调用方的发布函数（第 4 项）。
 export const PANEL_CHANGED = 'panel-changed';
+// §5.2 三事件之二：M4 审核域首个发布方（#2/#4/#5/#6/#7 变更后发布）；
+// 首个消费方＝前端工作台重取（web/main.js 订阅 → store.reviewRevision 自增）。
+export const REVIEW_CHANGED = 'review-changed';
 
 export function createEventStream() {
   const clients = new Set();

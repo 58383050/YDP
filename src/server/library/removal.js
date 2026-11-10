@@ -4,8 +4,9 @@
 // 本批只裁「范围限于该画师」与「可重入」。
 import { badRequest } from '../errors.js';
 
-export function createRemoval({ repo, identityRepo, renamer }) {
+export function createRemoval({ repo, identityRepo, renamer, attributionRepo }) {
   // §3.3 显式数组：域间只调用对方导出的 clearForArtist；B04/B05/B06 建好后各自加一行，不引入事件总线。
+  // M4（§10）：attributionRepo 经组合根注入；既有调用方未注入时本行不登记（清理由其职责域承接）。
   const cleanups = [
     (artistId) => identityRepo.clearForArtist(artistId),
     (artistId) => {
@@ -13,6 +14,7 @@ export function createRemoval({ repo, identityRepo, renamer }) {
       repo.deleteFolder(artistId);
     },
   ];
+  if (attributionRepo) cleanups.push((artistId) => attributionRepo.clearForArtist(artistId));
 
   function removeArtist({ artistId, confirmed }) {
     if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');

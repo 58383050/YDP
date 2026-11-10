@@ -5,14 +5,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../_listen.js';
 
 function startServer(t, routes, staticRoot) {
   const server = http.createServer(createHandler({ routes, staticRoot }));
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      t.after(() => server.close());
-      resolve(`http://127.0.0.1:${server.address().port}`);
-    });
+  return listenFree(server).then((port) => {
+    t.after(() => server.close());
+    return `http://127.0.0.1:${port}`;
   });
 }
 

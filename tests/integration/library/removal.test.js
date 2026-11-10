@@ -146,5 +146,6 @@ test('584 不新增强制关闭大图预览的行为，行为清单断言无新�
     assert.equal(CLOSE.test(fs.readFileSync(path.join(dir, f), 'utf8')), false, `${f} 不得新增关闭预览行为`);
   }
   // 预览生命周期沿用既有预览规则：移除编排只清登记，不自拟关闭时机
-  assert.equal(services.removal.cleanupCount(), 2);
+  // M4（§10）：attributionRepo 注入后 cleanups 增至 3（归属/参与/待核清理，clearForArtist）
+  assert.equal(services.removal.cleanupCount(), 3);
 });

@@ -1,0 +1,174 @@
+{
+  "beforeFillSha": "239760ba7994a978bab4b8423f55159b1dca4f6c0a4a5a0fa4e42754e0bbf841",
+  "afterFillSha": "c7d8d41be9ff5100fc585d2788009e4e023a5f50dad2750ced11c8891ecbd053",
+  "beforeCsvSha": "e237c998cc8788a974e4f5c90539d69a242d96eaecf1fdf030e80a563583dd0e",
+  "afterCsvSha": "a589ce6abdd00e3c3024766cab1fcd5e7e95e639216c175920a3bd527052e1c4",
+  "csvMtimeAtWrite": "2026-11-09T17:59:32.339Z",
+  "csvChangedIdx": [
+    93,
+    94
+  ],
+  "distributionAfter": {
+    "未实现": 41,
+    "已实现": 21,
+    "待依赖": 9,
+    "不涉及": 4
+  },
+  "writtenFiles": [
+    "artifacts/B02/fill.json",
+    "artifacts/acceptance/G_需求到新实现_验收矩阵.csv",
+    "artifacts/B02/fbfix-r8-changes.json"
+  ],
+  "srcTestsTouched": false,
+  "secondReviewReportExists": false,
+  "changeCount": 21,
+  "changes": [
+    {
+      "where": "rows.594",
+      "field": "status",
+      "kind": "SR3-E01 整行改判",
+      "from": "已实现",
+      "to": "未实现"
+    },
+    {
+      "where": "rows.594",
+      "field": "loc",
+      "kind": "SR3-E01 已交付段/缺段重写（含消除 main.js:45-46 裸行号）",
+      "from": "乙类生产链：绑定补捞作业——组合根注入触发位（main.js「onAccount…",
+      "to": "已交付段（绑定补捞骨架，实测）：账号绑定唯一写入路径 repo.addAccou…"
+    },
+    {
+      "where": "rows.594",
+      "field": "ev",
+      "kind": "SR3-E01 追加实测+改判说明（证据只增不改）",
+      "from": "（原三段证据保留）",
+      "to": "；r8 实测（SR3-E01，以源码为准，不据「应该有」判定）：src/serv…"
+    },
+    {
+      "where": "rows.93",
+      "field": "status",
+      "kind": "SR3-E02 待依赖→未实现",
+      "from": "待依赖",
+      "to": "未实现"
+    },
+    {
+      "where": "rows.93",
+      "field": "ev",
+      "kind": "SR3-E02 追加改判依据（证据只增不改）",
+      "from": "（原证据保留）",
+      "to": "；r8/SR3-E02 改判（证据只增不改）：实测本批可运行交付仅端口池槽位/仲…"
+    },
+    {
+      "where": "rows.94",
+      "field": "status",
+      "kind": "SR3-E02 待依赖→未实现",
+      "from": "待依赖",
+      "to": "未实现"
+    },
+    {
+      "where": "rows.94",
+      "field": "ev",
+      "kind": "SR3-E02 追加改判依据（证据只增不改）",
+      "from": "（原证据保留）",
+      "to": "；r8/SR3-E02 改判（证据只增不改）：实测本批可运行交付仅端口池槽位/仲…"
+    },
+    {
+      "where": "rows.818",
+      "field": "status",
+      "kind": "SR3-E02 待依赖→未实现",
+      "from": "待依赖",
+      "to": "未实现"
+    },
+    {
+      "where": "rows.818",
+      "field": "ev",
+      "kind": "SR3-E02 追加改判依据（证据只增不改）",
+      "from": "（原证据保留）",
+      "to": "；r8/SR3-E02 改判（证据只增不改）：实测本批可运行交付仅端口池槽位/仲…"
+    },
+    {
+      "where": "rows.1084",
+      "field": "status",
+      "kind": "SR3-E02 待依赖→未实现",
+      "from": "待依赖",
+      "to": "未实现"
+    },
+    {
+      "where": "rows.1084",
+      "field": "ev",
+      "kind": "SR3-E02 追加改判依据（证据只增不改）",
+      "from": "（原证据保留）",
+      "to": "；r8/SR3-E02 改判（证据只增不改）：实测本批可运行交付仅端口池槽位/仲…"
+    },
+    {
+      "where": "rows.606",
+      "field": "loc",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "main.js:69",
+      "to": "`src/server/main.js` 的「const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });」"
+    },
+    {
+      "where": "rows.606",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/server/main.js:69",
+      "to": "`src/server/main.js` 的「const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });」"
+    },
+    {
+      "where": "rows.815",
+      "field": "loc",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/web/main.js:27",
+      "to": "`src/web/main.js` 的「this.es = new EventSource('/api/artist-panel/stream');」"
+    },
+    {
+      "where": "rows.815",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/web/main.js:27",
+      "to": "`src/web/main.js` 的「this.es = new EventSource('/api/artist-panel/stream');」"
+    },
+    {
+      "where": "rows.819",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/server/main.js:102-104",
+      "to": "`src/server/main.js` 的「for (const port of LIMITS.PORT_CANDIDATES) {」"
+    },
+    {
+      "where": "rows.823",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/server/main.js:222-223",
+      "to": "`src/server/main.js` 的「const server = http.createServer(createHandler({ routes, staticRoot: config.staticRoot }));」"
+    },
+    {
+      "where": "rows.824",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/server/main.js:223",
+      "to": "`src/server/main.js` 的「console.log(`R275 访问地址: http://${config.host}:${config.port}/`);」"
+    },
+    {
+      "where": "rows.1099",
+      "field": "ev",
+      "kind": "SR3-E03 共享文件裸行号→唯一字面锚",
+      "from": "src/web/App.vue:10",
+      "to": "`src/web/App.vue` 的「<AccountPanel v-else-if=\"route.page === 'platform'\" />」"
+    },
+    {
+      "where": "CSV:G-CAND-99",
+      "field": "c7/c9/c10",
+      "kind": "SR3-E02 状态同步",
+      "from": "c10=待依赖 @B05/@B06（封面/预览/原图传输任务发起方；槽位机制随首个图片任务进入运行期）",
+      "to": "c7+=缺口 / c9+=改判依据 / c10=未实现（本批仅池内槽位机制与后台 Aja…"
+    },
+    {
+      "where": "CSV:G-CAND-100",
+      "field": "c7/c9/c10",
+      "kind": "SR3-E02 状态同步",
+      "from": "c10=待依赖 @B05/@B06（前台预览/下载任务发起方；仲裁随首个前台任务进入运行期）",
+      "to": "c7+=缺口 / c9+=改判依据 / c10=未实现（本批仅池内仲裁机制与后台 Aja…"
+    }
+  ]
+}

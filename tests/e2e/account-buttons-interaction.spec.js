@@ -3,8 +3,8 @@
 // r4（SR-M3-B06）：按钮渲染自真实本地记录（进程内真实服务 + 既有只读取面 GET /api/artist-panel），
 // 七态状态矩阵在 tests/e2e/fixtures/m3-env.js（原组件内 LOCAL_ACCOUNTS 移入夹具文件）；
 // 新增 seq 144/145/162/184 实际交互用例（左键面、右键正常/停用、保存成功/失败/恢复后按钮变化）；
-// r6（B12/B14）：左键面不可跳转（主页待平台核实，B12 已登记移交）、详细记录入口带同一故障 ID
-// 且诚实提示处理入口随审核工作台（M4）提供（B14 批内移交）。
+// r6（B12/B14）：左键面不可跳转（主页待平台核实，B12 已登记移交）、详细记录入口带同一故障 ID；
+// M4（184 接收）：入口改为进入审核工作台并携带同一 sharedIssueId（原「诚实提示」占位被真实路由取代）。
 // 裁定三：界面操作不触发平台网络请求，页面只读本地 /api 记录；静态核验另见 egress-whitelist.test.js。
 import { test, expect, shot } from './fixtures/proof.js';
 import { startM3Env, seedSevenStates, profileReply, seedAccount } from './fixtures/m3-env.js';
@@ -168,7 +168,7 @@ test('145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后�
   await shot(testInfo, page, 's6-恢复后按钮态'); // P2 步骤 6
 });
 
-test('184 详细记录入口为真实可点控件、点击可见该账号故障记录（r4 / SR-M3-B06）', async ({ page }) => {
+test('184 详细记录入口为真实可点控件、点击进入审核工作台（r4 控件性断言保留；行为随 M4 接收改造）', async ({ page }) => {
   await page.goto(env.baseUrl);
   await page.getByTestId(tid('fault')).click({ button: 'right' });
   const entry = page.getByTestId('account-menu-entry');
@@ -179,10 +179,9 @@ test('184 详细记录入口为真实可点控件、点击可见该账号故障�
   expect(info.tag).toBe('BUTTON');                 // 真实控件（原缺陷：pointer-events:none 的 DIV）
   expect(info.pointerEvents).not.toBe('none');
   await entry.click();                              // 可点击可用
-  const detail = page.getByTestId('account-menu-detail');
-  await expect(detail).toBeVisible();
-  await expect(detail).toContainText('账号主页/存在性故障'); // 本地记录中的真实故障记录
-  await expect(detail).toContainText('可信主页 404');
+  // 行为随接收改造（notes[18]，非回退）：点击即进入工作台路由并携带同一故障 ID
+  expect(new URL(page.url()).hash).toBe(`#/review/?issue=${encodeURIComponent(`acct:${ids.fault}:homepage_404`)}`);
+  await expect(page.getByTestId('review-workbench')).toBeVisible();
 });
 
 // ---- r6 整改轮：主控裁定处置 B12/B14（登记移交 + 停止伪造）；B13/B15 闭合用例逐字未动 ----
@@ -199,19 +198,24 @@ test('144 账号记录无权威主页字段时左键面不产生任何链接、�
   expect(await page.content()).not.toContain('/profile/');
 });
 
-test('184 详细记录入口携带同一故障 ID、点击诚实提示处理入口随 M4 提供、不冒充已进 F13（r6 / B14 批内移交）', async ({ page }) => {
+test('184 详细记录入口携带同一故障 ID、点击进入审核工作台并携带同一 issue（M4 接收，原占位提示被真实路由取代）', async ({ page }) => {
   await page.goto(env.baseUrl);
   await page.getByTestId(tid('fault')).click({ button: 'right' });
   const entry = page.getByTestId('account-menu-entry');
   await expect(entry).toBeVisible();
-  // 入口携带与域内同一份共享故障对象标识（faults.js sharedIssueId 唯一实现；r5 无此属性，此处真 FAIL）
+  // 入口携带与域内同一份共享故障对象标识（faults.js sharedIssueId 唯一实现）
   expect(await entry.getAttribute('data-issue')).toBe(`acct:${ids.fault}:homepage_404`);
   await entry.click();
-  // 诚实反馈：不静默、不假装已打开——提示处理入口随审核工作台（M4）提供
-  await expect(page.getByTestId('account-menu-entry-note')).toContainText('处理入口随审核工作台（M4）提供');
-  // M3 不声称已打开 F13：无深链跳转、无 F13 宿主元素（宿主归 M4，不预置替身）
-  expect(new URL(page.url()).hash).toBe('');
-  await expect(page.locator('[data-testid="review-workbench"]')).toHaveCount(0);
-  // 本地故障记录如实显示（不隐藏事实）
-  await expect(page.getByTestId('account-menu-detail')).toContainText('账号主页/存在性故障');
+  // 点击后 URL 进入 review 页且携带同一 issue（hash 精确形态，499 解析面）
+  expect(new URL(page.url()).hash).toBe(`#/review/?issue=${encodeURIComponent(`acct:${ids.fault}:homepage_404`)}`);
+  // 工作台宿主已挂载（不再是占位提示）
+  await expect(page.getByTestId('review-workbench')).toBeVisible();
+  await expect(page.getByTestId('account-menu-entry-note')).toHaveCount(0); // 占位提示已删除
+  // 同一 issue 的定位请求真实发出（精确 subject 查询，不猜测）
+  await expect(page.getByTestId('review-not-found')).toBeVisible(); // M3 环境无该 issue 对应事项 → 499(3) 未找到态如实呈现
+  await expect(page.getByTestId('review-not-found')).toContainText(`acct:${ids.fault}:homepage_404`);
+  // 列表退路保留（499(3)：未找到不静默、不默认作结论）
+  await expect(page.getByTestId('review-list')).toBeVisible();
+  await page.getByTestId('review-notfound-back').click();
+  expect(new URL(page.url()).hash).toBe('#/review'); // 退路＝回列表路由
 });

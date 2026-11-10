@@ -1,0 +1,71 @@
+// B02 E2E 夹具：进程内真实服务（createHandler + 临时真库 migrate 009 + 假 P/D 站点真实 socket）
+// + dist/web 静态托管 + 登录替身（打开假站点登录页、模拟用户完成登录）。
+// 与 m3-env.js 同一纪律：种子一律经真实路径建立；页面只访问 127.0.0.1 同源（裁定三）。
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
+import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
+import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
+import { createConnectionState } from '../../../src/server/platform/connection-state.js';
+import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../../integration/_listen.js';
+import { fakePixiv, fakeDanbooru, testLauncher, call } from '../../integration/platform/_fixture.js';
+
+export { call };
+
+const STATIC_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  'dist',
+  'web',
+);
+
+export async function startPlatformE2eEnv() {
+  const cleanups = [];
+  const t = { after: (fn) => cleanups.push(fn) };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-e2e-'));
+  const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t)]);
+  const db = openDatabase(path.join(dir, 'e2e.db'));
+  migrate(db);
+  for (const [source, origin] of [
+    ['P', fakeP.origin],
+    ['D', fakeD.origin],
+  ]) {
+    db.prepare('UPDATE source_adapter SET target_domain = ? WHERE source = ?').run(origin, source);
+  }
+  const repo = createAccountRepository(db);
+  const login = createAccountLogin({
+    db,
+    repo,
+    credentialKey: 'e2e-key',
+    publish: () => {},
+    now: () => Date.now(),
+    browserLauncher: testLauncher(fakeP, fakeD),
+    dataDir: dir,
+    pollMs: 30,
+  });
+  const routes = [
+    { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
+    ...createPlatformRoutes({ db, repo, login, connection: createConnectionState() }),
+  ];
+  const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
+  const port = await listenFree(server);
+  return {
+    db,
+    fakeP,
+    fakeD,
+    baseUrl: `http://127.0.0.1:${port}`,
+    async close() {
+      await new Promise((r) => server.close(r));
+      for (const fn of cleanups.reverse()) await fn();
+      db.close();
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    },
+  };
+}

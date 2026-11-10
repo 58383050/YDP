@@ -1,0 +1,608 @@
+{
+  "batch": "B02",
+  "rows": {
+    "9": {
+      "id": "G-CAND-09",
+      "loc": "已交付（甲段）：konachan.js 域名白名单单一常量 KONACHAN_ORIGIN='https://konachan.com'，正文解析复用 yandere.js 单一 Moebooru 实现（不建第二套）；迁移种子 K='pending_verification'（009_platform.sql:67-71，不冒充可用）；负向扫描实跑 PASS konachan-net hits=0（tools/scan-konachan-net.mjs：.net 作为抓取目标/站点入口在 src/ 出现次数恒 0——缺席可证）。未交付（乙缺链）：访问失败时「标识、重试/通知」的运行面——createKonachanClient 全仓 0 生产调用方，K 客户端未接线（main.js platformClient 按 P/D/其余组装且 K=pending_verification 不建客户端），失败处理无生产链。判据＝落盘生效状态，乙段不成立 → 未实现。",
+      "plan": "验五点：(1) K 适配器目标域只有 konachan.com——对源码与配置做静态断言，konachan.net 作为抓取目标或站点入口出现次数须为 0；(2) 手动与自动路径均不得以 .net 作备用/辅助源——故障注入分别模拟 .com 的 403、超时、限流、认证失败，判据=请求日志的目标域清单仅含 .com，且失败走标识/重试/通知既有流程、无自动回退 .net 行为；(3) UI 内不存在指向 .net 的 K 来源辅助抓取或站点入口（入口枚举扫描；程序不管用户系统外浏览，本条不设边界）；(4) 单次 403 或短暂失败不得改写作品永久删除、账户注销或身份关联字段——故障前后状态字段快照比对；(5) 本表不宣称 .com 已实机可用：K 可用性属今后真实联网验收（K403 未解决，见 RUN-06），验收证据须来自联网实测而非静态校验。工程零代码，判未实现",
+      "ev": "ev：src/server/platform/adapters/konachan.js:10-14（逐字：「export const KONACHAN_ORIGIN = 'https://konachan.com';」「return createMoebooruClient({ origin: KONACHAN_ORIGIN, headers });」）；src/server/db/migrations/009_platform.sql:71（逐字：「('K', 'pending_verification', 'https://konachan.com');」）；tools/scan-konachan-net.mjs 实跑输出「PASS konachan-net hits=0（K 目标域仅 konachan.com）」；grep -rn createKonachanClient src/ 仅 konachan.js:12 定义 1 命中。",
+      "status": "未实现"
+    },
+    "13": {
+      "id": "G-CAND-17",
+      "loc": "甲类（否定+保留，分支 D 甲——不要求生产调用链）。否定面缺席可证：「逐位画师手动停用/恢复今后自动查新」业务功能不存在——refresh.js managedAccounts 枚举 account 表全部 active P 画师账号、无逐账号开关位与过滤旁路；platform/routes.js 端点枚举仅账号列表/停用/login/flow/connection 五端点，无查新开关。保留面载体均在 BATCH_PLAN 指名 B02 且已交付：画师抓取/增量发现/后台自动＝启动查新作业（main.js 启动钩子唯一调用 startupRefresh.startRound()，生产运行）；调度优先级＝池内 tier 分级（refresh.js 任务 tier:'background' → port-pool.js rankOf 生产消费）。不据此建逐位开关的替代实现。",
+      "plan": "否定型验收，验「不存在」而非「可用」：(1) 画师卡片/详情/设置中不存在针对单个画师的「停用/恢复今后自动查新」开关或按钮——判据=前端控件枚举与后端可提交任务类型清单中该入口 0 命中；(2) 数据模式与任务调度器无按画师隔离的查新启停字段——画师记录字段清单逐项列举比对；(3) 画师抓取、增量发现、优先级、后台自动机制仍按既有 Locked 运行，本条不得反向成为「移除既有自动机制」的依据。当前无代码可验其不存在，状态判未实现（不因否定型而豁免）",
+      "ev": "ev：src/server/platform/refresh.js:44-51（逐字：「function managedAccounts() { return db.prepare(\\`SELECT account_uid, display_name FROM account WHERE platform = 'P' AND status = 'active' ORDER BY id\\`).all(); }」——无开关位）；src/server/main.js 启动钩子字面（全仓唯一 startRound 调用位）：「qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound())」；src/server/platform/refresh.js:65（逐字：「const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };」）。",
+      "status": "已实现"
+    },
+    "49": {
+      "id": "G-CAND-54",
+      "loc": "甲段缺席可证：「不新增对单个图源主动手动只读连通性测试」——platform/routes.js 端点枚举仅五类，文件头显式登记「不新增：『测连通』诊断入口（49）」（routes.js:9），全仓无连通性测试端点。保留段未全交付：S06-B 自动网络自愈的线路验证与切换（network-health.js verifyLine/pickHealthyLine）无生产调用方（verify-readers：TEST_ONLY），仅 isLineFault 经 port-pool.js:261 进入生产换口判定——「自动切换、失败安全回退」未接入运行期（见 seq 1094 同判）；S04-A 仪表盘在 B04（目标 seq 1092）、G-CAND-36 脱敏诊断包在 B08（目标 seq 31），三列登记保留（notes 4）。保留面不全 → 未实现。",
+      "plan": "否定型验收：(1) 不存在对单个图源的主动手动只读连通性测试——设置与来源管理界面的控件枚举、后端诊断类 API 路由清单中「测连通」类入口 0 命中，判据=枚举清单为空；(2) 四个既有替代能力存在且不缺失：S06 自动网络自愈与代理验证切换（本批 seq 1094）、S04-A 独立抓取仪表盘、G-CAND-36=A 脱敏诊断包、既定真实失败说明——各按其批次产物核验，本批登记引用未收口；(3) 403/429 不得绕过——故障注入后断言任何诊断或自愈路径都不产生绕过冷却/退避的请求（日志时间线与 GM-196 冷却窗比对）。当前无代码，判未实现",
+      "ev": "ev：src/server/platform/routes.js:1-9（逐字：「- GET  /api/platform/accounts …」「- POST /api/platform/accounts/:platform/:accountUid/disable …」「- POST /api/platform/login …」「- GET  /api/platform/login/:flowId …」「- GET  /api/platform/connection …」「不新增：『测连通』诊断入口（49）、独立登录浏览器导航/管理入口（1099）、优先级/适配器开关设置端点（B10）。」）；node tools/verify-readers.mjs 输出「TEST_ONLY pickHealthyLine.line (src/server/platform/network-health.js:34) src=0 tests=2」。",
+      "status": "未实现"
+    },
+    "60": {
+      "id": "G-CAND-65",
+      "loc": "已交付：source_adapter 状态载体（009_platform.sql:62-71，state ∈ active/pending_verification/disabled）与注册表动作（registry.js disable/enable：只动 state 不删任何记录，关-开往返数据不变）。未交付（乙缺链）：①验收后初始启用的运行面——registry.runVerification 全仓 0 生产调用方（无端点触发验收流水线）；②「用户单独关闭」运行面——disable/enable 0 生产调用方（设置入口属 B10，未建，routes.js 头显式不设适配器开关端点）；③「关闭仅阻止该新源后续合法来源发现/抓取」消费面——取数链（main.js platformClient、refresh、recordFetcher）均不读 source_adapter.state，关闭动作无运行效果。(b) 不成立 → 不得写待依赖，判未实现。",
+      "plan": "验五点：(1) 新适配器经正式内置与合法访问验收后初始态为启用，接入新源不需用户逐一翻转任何总开关——启动快照断言各适配器默认值；本条是逐源默认态，不是引入全局开关，也不与既有全局性开关混同（设置项语义注释比对）；(2) 关闭粒度＝单个未来新图源：关闭后仅该新源的后续合法来源发现与抓取停止，其它源任务日志无变化（故障对照用例）；(3) 关闭不删除既有管理数据：关-开往返后管理记录与本地文件哈希不变（前后快照比对）；(4) 关闭不代表自动绑定所有画师、不绕过限流/登录：对应字段与请求路径零副作用断言；(5) 适用边界：不得据此为现有 P/Y/D 等基础正式图源新增逐站暂停入口，也不对 49 个候选站点、K 403 或未授权站点宣称已实现或可用。判未实现",
+      "ev": "ev：src/server/platform/adapters/registry.js:41-47（逐字：「function disable(source) { withTransaction(db, () => { const row = getState(source); if (!row) throw Object.assign(new Error('unknown_source'), { status: 404 }); db.prepare(\"UPDATE source_adapter SET state = 'disabled' WHERE source = ?\").run(source); }); }」）；src/server/main.js platformClient 组装字面（全仓唯一取 origin 位）：「const origin = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?').get(source)?.target_domain;」——不读 state；node tools/verify-readers.mjs：「TEST_ONLY createAdapterRegistry.disable … src=0 tests=2」「TEST_ONLY createAdapterRegistry.runVerification … src=0 tests=4」。",
+      "status": "未实现"
+    },
+    "65": {
+      "id": "G-CAND-71",
+      "loc": "甲类（否定+保留，分支 D 甲——保留型不要求生产调用链）。①无标签历史版本记录：work_meta 为当前值容器（PRIMARY KEY work_id，009_platform.sql:40-45），迁移枚举 001—009 无任何标签历史/版本历史表，全仓无历史行写入路径；②「继续于正常再访问时按GM209/309更新当前标签」＝保留型，载体＝works/metadata.js 当前值覆盖实现（applyVisit 只写 work_meta 单表、无历史行；B02 方案卷一文件表指名交付）——该运行面的判定归 seq 604/609 行（单一事实单一表示），本行不重复表示；③保留必要任务日志＝platform-facts.jsonl 事实载体（fact-journal.js，生产落盘）；④不主动重访旧作品＝缺席可证（服务端无定时器/回访任务类型，扫描见 seq 605）。",
+      "plan": "验四点：(1) 管理资料模式中不存在以标签快照为行的历史版本表/修订表，也不存在逐次追加标签变更的写入路径——模式清单与写库调用点枚举，标签变更只产生当前值覆盖；(2) 标签更新只发生在该作品被后续正常抓取访问时——构造只读一次、不再访问的样本，断言库内保持旧值且无主动补抓请求；(3) 任务日志保留可追溯的访问与更新条目（条数大于 0，含作品与来源标识），日志本身不构成历史版本；(4) 调度器任务类型清单中不存在针对旧作品的回溯抓取类型——任务类型枚举断言。判未实现",
+      "ev": "ev：src/server/platform/works/metadata.js:1-5 头注（逐字：「work_meta 是当前值容器（PRIMARY KEY work_id），无历史表（65）；写入只在正常抓取再次访问时机（604 (5)/609 (1)），无批量回访入口（605 (1)」）；src/server/db/migrations/009_platform.sql:39-45（逐字：「-- 604/605/609/65/611：当前值覆盖，无历史表（65）、只落单源标签（611）。」「CREATE TABLE work_meta ( work_id INTEGER PRIMARY KEY REFERENCES work(id), tags_json TEXT, meta_source TEXT, updated_at INTEGER NOT NULL );」）。",
+      "status": "已实现"
+    },
+    "76": {
+      "id": "G-CAND-82",
+      "loc": "已交付：三序表种子（009_platform.sql:55-58：image=P,Y,D；name=Y,D,P；tag=Y,D,P）与解析器全量（priority.js：registerNewSource 三维队尾登记、assertPreservesBaseSubsequence 旧三源不可破坏子序校验违反即拒、availableSources 仅 active 源不冒充可用）。未交付（乙缺链）：解析器全仓 0 生产调用方（verify-readers：orderFor/availableSources/registerNewSource/reorder 均 TEST_ONLY src=0）——新源登记运行面（登记触发方未建）、用户调序运行面（设置入口 B10 未建）、正式面选源消费（图片维 B05、名称/标签维 B05/B08）均未接线。判据＝落盘生效序列在运行期被消费，乙不成立 → 未实现。",
+      "plan": "验五点：(1) 新验收图源接入后，图片来源序列与名称/标签来源序列两条独立序列中其初始位均在队尾——与接入前序列快照逐位比对；(2) 用户可在两条序列中分别调整该新源相对位置、可插入原有来源之间，两条序列的调整互不联动（改一条、读另一条不变）；(3) 旧三源不可逆序：图片来源维保持 P>Y>D、名称与标签维保持 Y>D>P 为不可破坏子序列——注入逆序配置断言被拒绝或被规范化，判据=落盘后的生效序列；(4) 候选或未验收站点不得出现在可选来源枚举；(5) 临时预览回退用例不改变正式下载来源、命名与优先级（与 seq 1072 共用判据）；G-CAND-65 的新源单独关闭例外（seq 60）与 K403 照旧待验在本组用例中保持。判未实现",
+      "ev": "ev：src/server/platform/priority.js:31-45 registerNewSource（逐字含「INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)」三维循环与「INSERT INTO source_adapter (source, state, target_domain) VALUES (?, 'pending_verification', NULL)」）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResolver.orderFor … src=0 tests=12」「TEST_ONLY createPriorityResolver.reorder … src=0 tests=4」。",
+      "status": "未实现"
+    },
+    "88": {
+      "id": "G-CAND-94",
+      "loc": "已交付：实例验收流水线状态机全量（registry.js validateInstanceInput：仅 Booru 家族实例域名/本地实例 origin，非 Booru 目标拒绝——无通用爬虫；runVerification 六阶段逐段推进，任一段失败即停如实返回 failedStage，全通过才置 active）。未交付（乙缺链）：「用户主动添加」的运行面——validateInstanceInput/runVerification 全仓 0 生产调用方（无添加实例端点；routes.js 头显式不预留 B10/B08 端点），验证通过与未通过与「显示为已支持/默认开启」的联动无运行链；「继续遵循…Locked」各面以对应行判定为准（画师人工确认/禁止错误跨源关联以 B03 既有产物为核对对象，notes 5）。乙不成立 → 未实现。",
+      "plan": "验四点：(1) 入口只接受 Grill-me 已正式支持、经协议验证的 Booru 站点实例域名——先做输入校验（格式/协议/域名白名单），再跑验收流水线：实例级合法访问、实际协议兼容性、身份与账号隔离、认证权限、原图获取、作品/画师信息与抓取下载全链路，逐项有测试用例名；全部通过才置为正式可用来源；(2) 未通过的实例不得显示为已支持或默认开启——断言未验收实例的状态字段保持待定且不进调度枚举；(3) 输入任意普通网页 URL 不得升级为通用爬虫——非 Booru 协议目标注入断言拒绝并有真实失败说明；(4) 验证通过接入后仍遵守既定 Locked：新源默认各序列末尾（与 seq 76 共用用例）、图源开关与独立关闭（seq 60）、三套独立优先级（seq 1091）、下载字节/命名与失败恢复按其所属批次。判未实现",
+      "ev": "ev：src/server/platform/adapters/registry.js:80-87（逐字：「async function runVerification(source, instanceOrigin) { const origin = validateInstanceInput(instanceOrigin); … let res = await httpGet(moe, { timeoutMs: 8000 }); let outcome = outcomeFromResponse(res); if (outcome !== 'ok') return { source, origin, passed: false, failedStage: STAGES.legalAccess, … }」）；node tools/verify-readers.mjs：「TEST_ONLY createAdapterRegistry.validateInstanceInput … src=0 tests=5」「TEST_ONLY createAdapterRegistry.runVerification … src=0 tests=4」。",
+      "status": "未实现"
+    },
+    "90": {
+      "id": "G-CAND-96",
+      "loc": "已交付生产链（本批可运行交付）：每启动一轮启动查新——main.js 启动钩子唯一调用位「startupRefresh.startRound()」（重复调用去重 refresh.js:141-143，页面 F5 不触发新轮；无手动查新/定时每日查新——甲段缺席可证）；缓存先行＝同步发布 refresh_cache_displayed 先于任何在线核验完成（refresh.js:144-152）；逐管理画师账号一次在线核验（managedAccounts＝account 表，6h TTL 无跳过判定）；同轮去重＋同轮单次重试（drain attempt<2）；新发现作品经记录获取面＋同一准入（refresh.js:76-81 → backfill/admission）；requires_login→login.markSessionInvalid（812 单点）；429→池登记 GM-196 冷却不换口；未完成核验落 fact-journal 可读载体（refresh.js:117-122）。完整功能依赖：缓存展示读取面（B05 瀑布流）、GM-324/325 门控上游拦截（B04 seq 636/637）、未完成核验的恢复消费（B06 RUN-04 seq 1070）。",
+      "plan": "验六点：(1) 启动时序：断言缓存展示完成点早于首次在线核验完成点，瀑布流不等在线作品列表检查；(2) 对本次启动所管理的每个 Pixiv 画师账号各做一次在线新鲜性核验，旧 profile/all 缓存仍在 6 小时 TTL 内不构成跳过理由（TTL 未过期用例断言核验照常发起）；(3) 同一启动内按稳定账号＋有效身份/授权上下文为键去重在途与已排队核验，禁止跨账号/出口复用请求（故障注入断言跨身份复用=0）；(4) 新发现作品先过 GM-324/325 相似度检索门控再入流，不得提前展示未过门控作品（门控本体在 B04，见 ev 三列登记）；(5) 注入断网/登录失效/429：旧缓存保持可浏览，未完成核验落未完成任务并交既有合规退避、持续重试、异常恢复；断言不存在任何把缓存展示当作在线核验成功的状态改写路径；(6) 否定与回归：失败重试属同一轮、页面 F5 不触发新轮、手动查新与定时每日查新保持禁用（关联 S09=B）、不新增性能设置或独立 UI（控件枚举 0 命中）。判未实现",
+      "ev": "ev：src/server/main.js 启动钩子字面（唯一触发位）：「const roundJob = auth ? qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound()) : Promise.resolve(startupRefresh.startRound());」；src/server/platform/refresh.js:144-152（逐字：「// 缓存先行（同步发布，先于任何在线核验完成）：旧缓存保持可浏览，这里只报告就绪事实。」「const withCache = accounts.filter((a) => governor.readResponse(CACHE_KIND, cacheKey(a.account_uid)) != null); publish({ type: 'refresh_cache_displayed', … });」）；src/server/platform/refresh.js:93-95（逐字：「if (r.outcome === 'requires_login') { login.markSessionInvalid('P'); // 812 失效事实（login 域单点）；本轮不再重试该账号 return { ok: false, reason: 'requires_login', retryable: false }; }」）。",
+      "status": "待依赖",
+      "depends": [
+        "B04",
+        "B05",
+        "B06"
+      ]
+    },
+    "91": {
+      "id": "G-CAND-97",
+      "loc": "乙类生产链：启动时后台一次安全整理＋压缩（main.js「cacheGovernor.sweep({ managedUids, inFlightKeys: () => startupRefresh.inFlightCacheKeys() })」→ compress；无定时器/守护进程/用户清理设置/磁盘预警/独立页面——甲段缺席可证：无配置读取、无路由）。三前置逐项回收（cache-governor.js:63-88：(a) 仅不可解析条目成候选、可解析条目无论多旧多大全保；(b) 在途/恢复依赖键排除；(c) 仅托管账号可重建条目回收，未托管一律保留——「不能可靠证明安全的一律保留」）；保护集无整体删除路径（无按文件较旧/占空间删除）；原子写（临时文件写全后改名，cache-governor.js:36-41）；压缩＝VACUUM 原子（cache-governor.js:91-93）。",
+      "plan": "验五点：(1) 回收候选仅限可重建的 Pixiv 网络响应缓存；画师与作品两类管理记录、保持原字节的正式图片、长期封面、任务状态、离线浏览所需的必需响应、缓存健康账本、恢复证据及 JSON 基准/last-good、SQLite 增量层均在保护集，任何按『文件较旧/占空间』的整体删除路径 0 命中；(2) 三前置缺一不可才删：该项冗余或失效已被逐项证实、无在途/恢复任务依赖、删除不破坏离线浏览且不引发历史全量重抓——不能可靠证明安全的一律保留（注入含在途依赖项删除，断言被拒）；(3) 回收与 DB 压缩的一致性/原子性/失败恢复：删除与压缩中途注入故障，重启后断言无半态、账实相符；(4) 否定：无新增用户清理设置、磁盘预警或独立页面（控件枚举 0 命中）；(5) 不动既有 Locked 与缓存/来源优先级：seq 90/1081（G-CAND-96=C 新鲜性核验）、GM-209/210（元数据正常更新）、GM-188/189/196、离线浏览链路（GM-119 同批）作回归对照。判未实现",
+      "ev": "ev：src/server/main.js 组合根字面（唯一生产调用位）：「Promise.resolve() .then(() => cacheGovernor.sweep({ managedUids, inFlightKeys: () => startupRefresh.inFlightCacheKeys() })) .then(() => cacheGovernor.compress()) .catch((err) => console.error('cache sweep failed', err));」；src/server/platform/cache-governor.js:77-84（逐字：「// (a) 失效已证实：仅不可解析条目成为候选；一切可解析条目（无论多旧多大）全保。」「if (entry) continue;」「// (b) 无在途/恢复依赖。」「if (inFlight.has(key)) continue;」「// (c) 可重建且不引发全量重抓：仅托管账号的 profile/all 条目（经合法授权请求重建）；未托管账号不可可靠重建——保留。」「if (!managed.has(key)) continue;」）。",
+      "status": "已实现"
+    },
+    "92": {
+      "id": "G-CAND-98",
+      "loc": "已交付生产链：8 候选口常量（limits.js:13，7911—7918；非候选口 portState 直接抛错 port-pool.js:49）；六项资格逐口实际核验（main.js「for (const port of LIMITS.PORT_CANDIDATES)」→ qualifyPort：监听 TCP 探测、有效 Cookie/目标资源授权/出口健康经既有权威会话校验按口 egress 发起、隔离读池内出口登记三态、429 归冷却；不能核验项如实置 null/false 不置 true）；请求链完整换口纪律（port-pool.js run：分配→传输→分类→仅出口侧线路故障按核验且当前可用依次换口（上限 4 备，已试口/共享受限出口排除）→429 登记 Retry-After 冷却不换口→401/403/404/登录态原样返回不伪装）；Ajax 每口 3 在途、>100 慢批 2 重叠/1.8s 间隔（eligible）。生产消费方＝启动查新与记录获取面（refresh.js:66、backfill.js:64/82 pool.run）。完整功能依赖：出口观测登记（setExitMapping 生产供给方＝B04 seq 239 G-CAND-251——未登记则隔离未核验、整口如实不合格并暂停，G-CAND-251 处置）；图片传输类别（cover/preview/original）消费方在 B05/B06。",
+      "plan": "验七点：(1) 候选上限＝最多 8 个专用代理端口（旧源码候选 7911～7918），实际可用可少于 8——断言候选枚举上限=8 且有『可用<候选』退化用例；(2) 覆盖四类流量：画师作品目录与详情 Ajax、后台封面、前台高清预览、正式原图传输；图片传输路径人为只取优先 3 口的旧参数清除——注入后断言图片请求可选中前 3 名之外的合格口；(3) 资格核验六项：监听、Cookie、目标资源访问授权、出口健康、独立 IP/账号隔离、冷却状态；禁跨账号借 Cookie（断言 0）；断言『端口数≠独立出口数』建模存在（共享受限出口不并列计数）；(4) 换口：仅可通过合法切换出口处理的失败才换，最多 4 个、按核验且当前可用依次试，资格未过或与故障口共享同一受限出口者不为凑数参与，不足 4 按实际数；(5) 429 与其他服务端限流不得靠换口绕过 GM-196 冷却/退避；401/403/404 保留权限、可见性与真实性核验，不伪装成普通换口可解故障；(6) 备用口成功后仍执行原有真实性及正式原图落盘校验（完成断言与落盘证据归 B06，见 ev 三列登记）；(7) 4 备用口耗尽或全部处于合规冷却：保留未完成任务交既有退避/重试，不虚报完成、不无限同轮齐射；不新增设置或独立页面。判未实现",
+      "ev": "ev：src/server/platform/port-qualification.js:52-61（逐字：「if (listener && cookies && accountUid) { try { const v = await verifySession({ accountUid, cookies, egress: { kind: 'port', port } }); probe = v.ok ? 'ok' : (v.reason ?? 'unknown'); … if (v.ok) { cookieAccountUid = accountUid; // 既有权威校验通过＝Cookie 有效（不以存在冒充有效） exitHealth = true; resourceAccess = true; cooldownClear = true; }」）；src/server/platform/port-pool.js:259-263（逐字：「function switchPort({ port, outcome, tried, accountUid }) { if (outcome === 'http_429') return { allowed: false, reason: 'rate_limit_cooldown_gm196' }; if (!isLineFault(outcome)) return { allowed: false, reason: 'not_a_switchable_failure' }; const used = tried ?? [port]; if (used.length - 1 >= LIMITS.MAX_ALTERNATE_PORTS) { return { allowed: true, next: null, reason: 'alternates_exhausted' }; }」）；src/server/platform/limits.js:13-15（逐字：「PORT_CANDIDATES: Object.freeze([7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918]),」「MAX_ALTERNATE_PORTS: 4,」）。",
+      "status": "待依赖",
+      "depends": [
+        "B04",
+        "B05",
+        "B06"
+      ]
+    },
+    "93": {
+      "id": "G-CAND-99",
+      "loc": "已交付（池内实现随池生产运行）：共享图片池每口合计 3 槽——limits.js:19 IMAGE_SLOTS_PER_PORT=3（注释即判据：封面/预览/原图共争总额，非各类各3）；port-pool.js:124-131 eligible 图片槽位判定＋>150 批次同口 1s 间隔；grant/release 计数（port-pool.js:142-162）；类别面收口（port-pool.js:217-224：image 仅 cover/preview/original，详情专属通道 category 归 B05-03 即抛错）。消费方缺口：当前生产流量仅 Ajax（refresh/backfill），图片传输任务的发起方＝B05（封面/预览）与 B06（正式原图）——槽位机制随首个图片任务进入运行期。",
+      "plan": "验五点：(1) 槽语义＝该口所有共享图片任务共争的总额 3：封面＋预览＋原图并发峰值按口断言 ≤3，且不得按类别各 3（混合并发用例）；(2) 八口候选上限与每口合计 3 槽下理论槽总上限 24——断言仅作上界，实现与文档均不承诺 24 路同时活动或吞吐量；(3) 尾句例外界：用户当前/已离开未完的高清详情不计入本池 3 槽（与 seq 96 共用判据），其余普通图片仍按 3 槽——两类计数分开断言；(4) 后发覆盖事实：旧共享池每口 2 槽不再是判据（GM-189 其余分支保持原值，判据以同批 seq 819 反向登记为准）；(5) 保留约束：>150 项大批次同口起始间隔至少 1 秒、GM-196 及 429 冷却与来源风控、账号隔离/故障恢复、G95 32MiB 文件选择（跨批，见 ev）、Ajax 与图片池分账且各自满足（常规 3 在途；慢批 2 并发、间隔 1.8 秒）。判未实现",
+      "ev": "ev：src/server/platform/limits.js:16-19（逐字：「// R09-IMAGE-SHARED-03（GM-189 后发例外，定点覆盖旧「每口2个传输槽」）：「每个经过身份、Cookie/权限、网络与冷却验证的端口，合计最多允许3个正在进行的图片传输」——封面/预览/原图共争总额，不是各类各3。」「IMAGE_SLOTS_PER_PORT: 3,」）；src/server/platform/port-pool.js:124-131（逐字：「if (task.kind === 'image') { if (s.imageSlots >= LIMITS.IMAGE_SLOTS_PER_PORT) return false; if ( task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE && now() - s.lastLargeImageStart < LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS ) { return false; } return true; }」）。",
+      "status": "待依赖",
+      "depends": [
+        "B05",
+        "B06"
+      ]
+    },
+    "94": {
+      "id": "G-CAND-100",
+      "loc": "已交付（池内仲裁随池生产运行）：只仲裁「下一次真正可授权的新释放槽」、绝不中止在途（无抢占 API——arbitrate 仅由 releaseSlot/setQualification 触发，port-pool.js:161/80）；仲裁序 rankOf（port-pool.js:178-184）：等待超阈值的正式下载（FAIRNESS_WAIT_MS=30000，[选择]3 已登记 note 12：原文禁定秒数，采内置常数＋队列等待观测收敛防饿死）→ 当前高清预览 → 正式下载 → 后台，同级 FIFO；每请求完成/失败/取消/超时共用同一条释放路径（run finally grant.release()，port-pool.js:303-304）。前台预览/下载任务的发起方在 B05/B06——前台类目进入运行期后本条完整成立。",
+      "plan": "验七点：(1) 仲裁场景唯一：当前正等待的高清预览与用户主动提交的正式原图下载争同一个合格端口下一个新释放的共享传输槽时，新空闲槽优先给当前预览；(2) 正式下载仍属高优先级且须有持续可检验的公平执行机会——判据用可观测队列状态与进度计数（排队时长分布断言），连续浏览/反复打开高清不得使其无限期排队饿死；(3) 层级：两类前台均高于普通后台封面与非紧急预读/缓存整理；可见/即将可见封面的现行内部顺序保留，不取消必要封面加载；(4) 只仲裁『下一次真正可授权使用的新释放槽』：已开始的合法安全后台封面/预览/原图不因新任务被强制中止（在途传输对照断言）；(5) 长期饥饿触发公平恢复的具体常数——本条原文明确不定秒数/预留口数/抢占阈值/强行停止参数，[选择] 采实现内置常量并以队列等待观测断言收敛，理由=原文禁止此刻规定死数值，替代方案=沿用可配置阈值（同样无原件依据且变相新增设置）；(6) 保留清单逐项回归：8 口（7911–7918）与 4 备口（seq 92）、每口 ≤3 槽与理论 24 路（seq 93）、GM-188/189 其余参数/196、>150 批次同口相邻启动 ≥1 秒、Ajax 常规 3、慢批 2 与 1.8 秒、账号出口隔离、S06 自愈、G-CAND-95 的 32MiB 选择（跨批 B06）、seq 90 启动核验、seq 91 安全回收；(7) 无合格端口或 429/登录限制/中断时按已 Locked 退避与任务恢复；完成必须验证正式文件真实落盘，不得因排队或 HTTP 成功提前标记完成（落盘判据证据在 B06）；每项请求完成/失败/取消/超时后共享占位释放，残留断言=0。判未实现",
+      "ev": "ev：src/server/platform/port-pool.js:176-184（逐字：「// 仲裁序（seq 94 (1)(2)(3) + GM-188）：0＝等待超阈值的正式下载（防饿死收敛）→ 1＝当前高清预览 → 2＝正式下载 → 3＝后台；同级 FIFO（后台内部顺序保留，封面不取消）。」「function rankOf(waiter, at) { const { tier } = waiter.task; if (tier === 'download' && at - waiter.enqueuedAt >= FAIRNESS_WAIT_MS) return 0; if (tier === 'preview') return 1; if (tier === 'download') return 2; return 3; }」）。",
+      "status": "待依赖",
+      "depends": [
+        "B05",
+        "B06"
+      ]
+    },
+    "95": {
+      "id": "G-CAND-101",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝直通入场与离开 LIFO 队列机制本体（旧四类队列豁免、准入门控不绕行）。跨批引用三列：源 seq 95 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验八点：(1) 当前前台打开的 Pixiv 详情页其实际呈现所需（页面元数据、高清图像、当前页资源）单独识别为详情工作，不入普通抓取/封面/正式下载/离开待处理四类旧队列，可立即请求调度入场；(2) 直通只绕旧业务队列、不绕准入门控：端口资源、Cookie、Ajax 限速、429 冷却逐项仍核验（注入绕权请求断言=0），且『直通』不等于同口第 4 路传输；(3) 详情请求可选全部最多 8 个合格 P 端口（7911–7918），优先该逻辑详情尚未用过且当前健康授权的口；全部用过则合规冷却与恢复后可重选已试口，不受 G98 的 4 备口上限——『八口可用』是候选资格而非健康承诺，亦非单图拆 8 路同传；禁轮换出口绕 429/认证/访问控制、禁跨身份借 Cookie；失败有界退避/任务级恢复，禁无限紧密轮询；(4) 退出或切换详情时仅『已打开且未完加载』的旧详情入离开队列，按入队时间严格 LIFO 先取最近离开者；已开始执行的队列任务不因更晚等待项加入而中断或回滚；(5) 在途保护与去重：切换瞬间已在合法执行网络/文件操作的旧详情继续安全完成，不强行取消再重复发起；按稳定键去重/合并；已完全成功的详情不入队；反复切换同一未完详情不得叠加重复等待项；(6) 重开复活：再次打开队列中的详情重获当前前台最高优先——旧工作若已在途则复用并升级其关注与等待状态；若未开始则按当前前台直通准入执行；不同部分不得重复下载；(7) 关系裁决：当前详情新请求入场优先高于 G100 的通用『当前预览优先』（本条为其具体化）；正式下载公平防饿不被连续切换详情无限期阻挡；LIFO 队列不冒充当前前台；普通封面低于真当前详情与正式下载，可见封面内部序不变；(8) 生效槽判据：本条文内『详情 ≤3 普通共享槽、等第 4 槽』表述已被尾句【后发 G102 唯一有效例外】废止——详情不占 3 槽、另走 seq 96 独立合法调度；普通 Pixiv Ajax、后台封面、正式原图与未特指图片传输仍受 G98 四备口约束；Ajax 每口常规 ≤3 与慢批节流、图片大批次与正常 HTTP 限制照旧（回归断言）；(9) 记录分离与失败：详情加载结果与正式原图下载记录严格分离，不得以详情完成标记正式原图已保存；离开队列可用可信原详情/预览缓存并在完成后复用；失败/异常退出保留未完成事实、释放槽位并交既有恢复与缓存安全规则。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=95（id 行 :615）choice=DIRECT，正文首行自述用户直接指定、2026-10-26 LOCKED；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 R09-DETAIL-DIRECT-01 或 G-CAND-101）；ledger/rules.jsonl seq 95 textSha256=47ad6a90…；缺件：尾句引用 01_现行需求/ 目录下 R09_HD_DETAIL_…_唯一现行规则.md（DEDICATED CHANNEL 名），整包 find 0 命中且包内无 01_现行需求 目录（01 目录实为唯一授权代码基底），按 AGENTS.md §1 只报告不补写，本行判据以正文为限；同批互指：seq 92/1083（4 备口上限及其豁免）、93/1084（3 槽计入关系经 G102 例外废止）、94（G100 具体化关系）、96/97/98/99/100/1085（详情簇单实现各侧面）；跨批引用登记：源 seq 95｜目标 seq 89（G95 32MiB 正式选择）｜B06；src/ 未建",
+      "status": "未实现"
+    },
+    "96": {
+      "id": "G-CAND-102",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝高清详情专属通道（端口选取八口候选、与普通 3 槽分账的独立登记主体）。跨批引用三列：源 seq 96 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 记账分离：当前打开与离开未完的高清详情均不计入也不受普通封面/正式下载等每口 3 共享槽限制——混合负载下断言详情传输不占用池槽、普通池按口峰值仍 ≤3（与 seq 93/1084 槽计数共用判据）；(2) 端口边界：仍最多从八个实际合法授权 Cookie 口中选择且优先未尝试口，429、授权、速率、出口安全全部遵守（绕权断言）；(3) 队列边界：当前详情最高优先且不排普通业务队列；离开未完进专用 LIFO（与 seq 95/98 共用实现）；已开始详情任务不被后来者打断；正式下载仍防饥饿（与 seq 94 共用判据）；(4) 并行上限：[选择]——原文只禁止把『不受普通 3 槽』解释为无限并发、未给数值，采『实现内置有限并发预算且不向用户提供设置项』，理由=同时满足『非无限』与『不新增设置』两条既有约束；替代方案=固定并发数或按口专属槽数，均系原文未规定的自造常量，且 seq 97/1085 明文『不预设固定后台并行数、每口专属槽数』进一步排除。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=96（id 行 :621）choice=DIRECT，topic 自标 R09-DETAIL-ISOLATION；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-102/R09-DETAIL-ISOLATION）；登记关系：seq 93 尾句【G102局部例外】与 seq 95 尾句【后发 G102 唯一有效例外】均指向本条，三行互认、生效例外判据以本条为准；ledger/rules.jsonl seq 96 textSha256=2313f110…；同批：seq 92/1083、93/1084、94、95、97/1085；本条不豁免普通任务的 3 槽与 4 备口约束（边界回指 seq 93/95）；src/ 未建",
+      "status": "未实现"
+    },
+    "97": {
+      "id": "G-CAND-103",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝离开队列受控并行预算（多未完详情并行、已开始不中断）。跨批引用三列：源 seq 97 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验五点：(1) 离开队列允许多个『已打开但未加载完』详情在独立、受控资源预算内并行执行——断言存在并发 >1 的合法详情并行且始终受预算约束；(2) LIFO 仅决定等待中待启动任务的选择顺序：已开始的合法详情任务不因后来者入队被中断（与 seq 98 的选择序裁决互指、不重复建判据）；(3) 当前详情最高优先保持（seq 95/96 判据回归）；(4) 保留：普通图片每口 3 槽不适用专属详情（隔离性出处 seq 96）；所有合格八口安全重试（seq 92 池＋seq 95 八口豁免）；正式原图下载公平（seq 94）；账号授权/429/合法限速均不变（回归断言）；(5) 三个『不预设』：无固定后台并行数、无每口专属槽数、非无限并发——断言配置与代码中不存在该三常量（与 seq 96 [选择] 的预算机制衔接：有界机制存在、固定数值不存在）。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=97（id 行 :627）choice=B；ledger/rules.jsonl seq 97 textSha256=d10729cf…；与 seq 1085（DOMAIN_LOCKED.json:1 list[19]，decision_ref=G-CAND-103、choice=B、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；缺件：两行并引『详见现行专属 MD 及 16 项验收』，1085 的 detail_document 字段给出路径 01_现行需求/ 目录下 R09_HD_DETAIL_BACKGROUND…CONTROLLED_PARALLEL_唯一现行规则.md——全包 find 0 命中，16 项验收清单不可核；按 AGENTS.md §1 只报告不补写，验收以本行正文五点为限；同批：seq 92、94、95、96、98、99、100；src/ 未建",
+      "status": "未实现"
+    },
+    "98": {
+      "id": "G-CAND-104",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝离开队列 LIFO 选择序（严格按最近入队时间，无防饿例外）。跨批引用三列：源 seq 98 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 选择序＝入队时间/序号的逆序，断言连续切换场景下出队序列与注入序严格 LIFO 一致；(2) 四类防饥饿例外一律不存在：等待年龄晋升、FIFO 轮转、时间阈值、旧任务保留名额——注入『新成员持续进入致老项长期等待』用例，断言老项仍不获任何晋升或保留；(3) 并行与在途保护沿用既有判据不重复计：允许多任务受控并行、已合法启动的不被后来者取消（同 seq 97 行 (1)(2)，互指）；(4) 保持面回归：当前页面最高独立直通、详情独立于普通每口 3 图片槽、8 个合格口安全全量重试、正式原图下载 G100 公平防饿死、身份授权、429 与合法 Ajax 限速、任务完整性恢复均不变。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=98（id 行 :633）choice=A，topic 自标 R09-DETAIL-STARVE-01；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-104）；ledger/rules.jsonl seq 98 textSha256=e49d69d7…；边界登记（防与缓存条目混写）：本条裁『队列选择序与例外禁止』，不涉缓存 TTL（seq 101/102/1086）、退场字节处置（seq 103/1087）、命中免验（seq 104/1088）；与 seq 97 分界：97 定并行受控与不中断已开始，本条定等待项无晋升例外；与 seq 94 分界：94 防饿对象是正式原图下载（公平机会存在），本条明确离开队列内部老详情不获防饿例外——两者并存不矛盾；同批：seq 95、96、97/1085；src/ 未建",
+      "status": "未实现"
+    },
+    "99": {
+      "id": "G-CAND-105",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝入队资格过滤与去重（实际打开过＋离开时未完；账号作用域+PID+页号键）。跨批引用三列：源 seq 99 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 未实际打开的多页作品其他图片页不入 G101–G104 专属高清详情 LIFO——用例：多页作品仅开第 1 页后离开，断言队列成员仅第 1 页未完项、第 2/3 页 0 命中；(2) 资格双要件：该具体页被用户真正打开过，且离开时尚有未完成工作，缺一不入队；(3) 普通预取≠已打开：已有的合法普通预取/封面不构成入队资格，保留其旧 Locked 路径且不转换为专属队列（注入预取标记断言不入队）；(4) 去重与回归：按账号授权＋PID＋页号精确去重（seq 95 的去重键含图片页/详情版本，本条细化到页号维度）；当前详情最高直通、严格 LIFO 后入先出、受控并行、普通图片 3 槽排除、8 个合格口重试、429 限速与正式下载公平全部不变。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=99（id 行 :639）choice=DIRECT_NO_UNOPENED_PAGES，topic 自标「R09-DETAIL-MULTIPAGE-SCOPE-01」；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-105）；ledger/rules.jsonl seq 99 textSha256=f4528b8f…；边界：本条只裁入队资格范围，不裁队列内选择序（seq 98）与生命周期（seq 100）；正文『G101-G104 专属』回指同批 seq 95–98；同批互指：seq 95（去重键）、96（3 槽排除）、92/1083（八口）、94（公平）、97/1085（受控并行）；src/ 未建",
+      "status": "未实现"
+    },
+    "100": {
+      "id": "G-CAND-106",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝进程内生命周期边界（退出即清空，无持久化）。跨批引用三列：源 seq 100 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验六点：(1) 三种终止路径（正常退出、异常终止、崩溃）后队列成员与排队次序全部清空——含强杀用例，重启后无队列残留；(2) 不写持久任务记录、不跨应用重启重建、不因历史打开过的页在下次启动自动续抓——持久化转储扫描断言无队列状态字段；(3) 重启后唯一触发：用户再次实际打开该具体页才产生新的当前详情请求（启动自动详情请求断言=0）；(4) 负边界：关闭单一详情页、或作品/页切换而进程仍存活，不构成程序退出，必须继续遵守 seq 95–99 的严格 LIFO 受控并行（该场景下断言队列未被清空、次序未重置）；(5) 不受本条影响面：已成功完成且可复用的文件缓存仍按独立 24 小时规则保留（本体即同批 seq 101/102，见 ev）；正式原图下载、画师抓取、持久管理数据及其已 Locked 恢复机制不受临时队列规则影响（回归对照）；(6) 退出纪律：退出时正确停止/释放详情在途工作，断言释放后占位=0；不得把已下载但未验证完整的临时文件当作缓存成功或正式文件（字节去向由 seq 103 裁，两行互指不混写）。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=100（id 行 :645）choice=DIRECT_PROCESS_ONLY，topic 自标「R09-DETAIL-QUEUE-PROCESS-ONLY」；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-106）；ledger/rules.jsonl seq 100 textSha256=5ab0a2fc…；正文『独立 24 小时规则』经核实指同批 seq 101（G-CAND-107）/102（G-CAND-108=1086 固定起点），本行不自建 TTL 判据；边界：本条裁队列状态的存在域，seq 103（G-CAND-109）裁未完字节的处置，seq 99 裁入队资格——同一触发（退出）下对象不同，互不吞并；同批：seq 95–99；src/ 未建",
+      "status": "未实现"
+    },
+    "101": {
+      "id": "G-CAND-107",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝详情临时缓存有效期与到期回收。跨批引用三列：源 seq 101 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验五点：(1) 窗口：成功保存并校验后 24 小时内可复用；窗口外断言不再作为可信高清详情命中，重新访问只能经合法授权网络请求或可用的经验证正式文件满足；(2) 到期处置：安全失效，并在不影响正在显示的图片/文件句柄时回收——句柄占用用例断言延期回收至释放后，不得强制中断显示；(3) 到期≠触发：缓存过期不得自动启动详情队列任务（启动关联断言=0）；不得把未完成半文件伪装成有效缓存（伪装命中路径 0 命中）；(4) 适用面：仅 Pixiv 高清详情的可再获取临时图片缓存——不改动正式下载的原始图像、长期封面、画师作品与标签等持久数据、离线浏览所必需的数据，及 seq 91（G-CAND-97）对 Pixiv 网络响应缓存的安全回收约束（该三类数据的回收判据回指 seq 91，不混池）；(5) 双限并存：容量上限与 24 小时有效期同时生效并共同限制实际可用缓存——联合约束＝GM-038 有限容量自动淘汰（跨批 B05，seq 693）＋ G-CAND-75（seq 69，B06）三项硬要求：最大容量由用户配置、容量缩小时合理安全淘汰、不强制关闭已打开的预览；本行只登记该联合约束，不另立第二套容量实现；起算方式依 seq 101/102（TTL 本体在 seq 102，G-CAND-108）：从成功写入校验完成起固定 24 小时、重复访问不续期（本体判据见 seq 102/1086）。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=101（id 行 :651）choice=DIRECT_24_HOURS，topic 自标 R09-DETAIL-CACHE-24H；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-107）；ledger/rules.jsonl seq 101 textSha256=8f706ab7…；正文『GM038/G75 已有高清临时缓存容量上限』的引用核实：GM-038 存在（GM_F07.json index=4，seq 693，B05）；G-CAND-75 存在（G_CURRENT_EFFECTIVE_CLEAN.json index=69，seq 69，B06），其正文要求最大容量由用户配置、容量缩小时合理安全淘汰、不强制关闭已打开预览，且 G-CAND-85（G_CURRENT_EFFECTIVE_CLEAN.json index=79，seq 79）明文『G-CAND-75=A最大容量可由用户设置仍有效』——两处引用均非悬空；跨批引用登记：源 seq 101｜目标 seq 693（GM-038）｜B05；源 seq 101｜目标 seq 69（G-CAND-75）｜B06；边界登记：与 seq 98 分属队列序与缓存有效期两域；同批：seq 91、102/1086、103/1087、104/1088；src/ 未建",
+      "status": "未实现"
+    },
+    "102": {
+      "id": "G-CAND-108",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝详情临时缓存 TTL 起点（24 小时自成功保存校验起算）。跨批引用三列：源 seq 102 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 起算点＝完整高清详情临时图成功保存且校验完成之刻，时长固定 24 小时——冻结时钟用例分别断言到期前 1 秒可命中、到期后不可命中；(2) 反复访问不续期：第 23 小时命中后到期时刻不变（访问前后到期时间戳比对相等）；(3) 合法完整替换是唯一起点重置：重新下载并完整校验通过后替换，新起点自替换起算；非完整/非法替换不得重置（与 seq 103 未完成丢弃、seq 101 半文件伪装共用负向用例）；(4) 使用中安全延期回收（显示句柄占用时延期，判据与 seq 101 行 (2) 同一实现）；适用面不含正式原图与长期封面（负向：这两类不受本 TTL 作用）。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=102（id 行 :657）choice=A，topic 自标 R09-DETAIL-CACHE-TTL-01；ledger/rules.jsonl seq 102 textSha256=ae980db1…；与 seq 1086（DOMAIN_LOCKED.json:1 list[20]，decision_ref=G-CAND-108、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界：本行裁 TTL 起点/续期/重置语义，seq 101 裁窗口使用与到期回收、seq 103 裁退出丢弃、seq 104 裁命中免验；24 小时数值与 seq 101/104 各取本文、彼此一致；src/ 未建",
+      "status": "未实现"
+    },
+    "103": {
+      "id": "G-CAND-109",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝退场清理钩子（未校验完成的临时字节丢弃）。跨批引用三列：源 seq 103 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 触发面唯一＝应用进程退出/崩溃，三种终止路径（正常/异常/强杀）覆盖，进程存活期间不触发本清理；(2) 处置＝对独立高清详情未校验完成的临时字节安全丢弃；下一次打开重新下载，断言无跨进程保留的片段或任务（重启后临时文件扫描=0、任务表无残留条目）；(3) 不受影响面：已完成缓存与持久正式下载断点原样可用（回归对照，与 seq 100 行 (5) 共用判据）；(4) 负边界：应用内仅切换页面不清理——切换场景断言当前进程在途/待处理详情临时文件未被删除。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=103（id 行 :663）choice=A，topic 自标 R09-DETAIL-PARTIAL-01；ledger/rules.jsonl seq 103 textSha256=26cf82cf…；与 seq 1087（DOMAIN_LOCKED.json:1 list[21]，decision_ref=G-CAND-109、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界登记：本行裁『未完字节是否跨进程保留』；『半文件不得伪装为有效缓存』的命中判据在 seq 101、免验命中在 seq 104——同一清理钩子，判据互不吞并；同批：seq 100（队列清空）、102/1086；src/ 未建",
+      "status": "未实现"
+    },
+    "104": {
+      "id": "G-CAND-110",
+      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝命中路径（四要件免额外联网复用）。跨批引用三列：源 seq 104 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "plan": "验四点：(1) 命中四要件并集：同账号作用域＋同 PID 页＋同版本＋24 小时内有效且完整可信——再次打开优先直接复用，断言图片本身的额外在线核验请求=0（请求日志判据）；(2) 要件不全走合法再取路径：过期命中断言不发生并回到网络或经验证正式文件路径（与 seq 101/102 判据衔接）；(3) 安全失效通道：其他正常流程已证实源变化/权限变化/损坏时，该缓存标记失效且不再免验（三类注入各断言一次），不得借免验例外续用坏缓存；(4) 元数据不受免验影响：GM-209/210 的正常访问元数据更新照常执行（同批 seq 604/605 回归断言）——免的是图片在线核验，不是全部请求。判未实现",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=104（id 行 :669）choice=A，topic 自标 R09-DETAIL-CACHE-VERIFY-01；ledger/rules.jsonl seq 104 textSha256=a1af7199…；与 seq 1088（DOMAIN_LOCKED.json:1 list[22]，decision_ref=G-CAND-110、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界：与 seq 101 分界——101 裁窗口有效期与到期回收、本行裁命中时免额外联网；与 seq 98 分界——98 禁的是队列选择的防饿例外、本行给的是免验复用资格，两域不同；同批引用：GM-209 seq 604、GM-210 seq 605、seq 102/1086；src/ 未建",
+      "status": "未实现"
+    },
+    "594": {
+      "id": "GM-012",
+      "loc": "乙类生产链：绑定补捞作业——组合根注入触发位（main.js「onAccountAdded: (fact) => onArtistAccountBound(fact)」，identity 域绑定写入唯一路径 repo.addAccount 触发；登录 onBound 不再触发补捞——授权身份≠画师目标，main.js:45-46 注释）→ onArtistAccountBound（main.js：P 经授权身份凭据＋端口池链 qualifyPixivPorts→recordFetcher.fetchAccountRecords，D/Y 直连取数）→ platformBackfill.runBackfill → admission.admitSourceRecord 逐条准入——「按既有准入和去重规则」＝与增量抓取同一权威实现（backfill.js:2「准入与去重调用 works/admission.js 同一权威实现（594 (1)，无第二套）」），补扫记录与增量记录同链同判，不因历史来源被拒；结果与失败都落 fact-journal（不虚报、不静默吞掉）。无独立「手工导入历史」通道（backfill.js:3，缺席可证）。「即使严格筛选也允许历史补扫发现的合格作品纳入」＝同一准入链承载（补扫发现走同一 admitSourceRecord）。",
+      "plan": "验五点：(1) 补扫与增量共用判定：新绑定平台账号后的历史作品回捞，其准入与去重调用作品候选侧同一权威实现，静态断言不存在第二套准入或去重函数（AGENTS.md §3 重复实现检查）；(2) 严格筛选不豁免补扫：以严格筛选开启为前置的用例中，历史补扫发现的合格作品仍应纳入候选——注入该类作品断言其进入候选而非被筛除外；(3) 两层结果一致性：同一数据集分别经严格筛选与补扫两层，产出集合中无重复候选（去重键冲突=0）、无仅因路径不同而产生的准入差异项；(4) 门控不绕过：相似度检索门控（GM-324/325，跨批 B04，见 ev）对补扫作品照常生效，断言补扫不产生未过门控的入流；(5) 不新增旁路入口：补扫由账号绑定动作触发（关联同批 S08-3 seq 1099/1098 的账号管理），不存在独立的「手工导入历史」通道（入口枚举）。判未实现",
+      "ev": "ev：src/server/main.js 组合根注入字面（唯一触发位）：「onAccountAdded: (fact) => onArtistAccountBound(fact),」；src/server/main.js onArtistAccountBound（逐字）：「function onArtistAccountBound({ platform, accountUid }) { const job = (async () => { if (platform === 'P') { const auth = pixivAuthorization(); if (!auth) throw new Error('no_credential'); await qualifyPixivPorts(auth.accountUid); return recordFetcher.fetchAccountRecords('P', accountUid, auth.accountUid); } return recordFetcher.fetchAccountRecords(platform, accountUid); })(); job .then((records) => platformBackfill.runBackfill(platform, async () => records)) .then((r) => factJournal.append({ type: 'backfill_completed', platform, accountUid, total: r.total })) .catch((err) => factJournal.append({ type: 'backfill_failed', platform, accountUid, reason: String(err?.message ?? err) }); }」（catch 行括号从源）；src/server/platform/works/backfill.js:14-16（逐字：「async function runBackfill(platform, fetchRecords) { const records = await fetchRecords(platform); const results = records.map((record) => admission.admitSourceRecord(record, { now: now() }));」）。",
+      "status": "已实现"
+    },
+    "595": {
+      "id": "GM-060",
+      "loc": "已交付（符号面）：确认门（failure.js isConfirmedDeletion：除 source_confirmed_deleted 外一切输入恒 false）与选源判定（priority.js pick：按维序取当前有效最高源）。未交付（乙缺链）：「原来源永久失效 → 按 P>Y>D 寻找可用来源」的换源运行链无生产调用方——availability.js（置失效状态机）与 priority.pick 均无生产消费方（verify-readers TEST_ONLY），换源触发方＝预览/下载取图链（B05/B06）未建。「不要删除已有正式本地原图」甲段缺席可证：全仓 work/work_source/work_version/work_meta 四表无任何 DELETE 语句（grep「DELETE FROM」仅 attribution/identity/library/platform_credential 域），原图删除防护本体在 B05/B06。乙段缺链 → 未实现。",
+      "plan": "验四点：(1) 触发与选源：原来源确认永久失效且另一有效来源可用时，图片维按 P>Y>D 重新寻找可用源——与 seq 1036/1072 共用序表判定用例，不重复建优先级；(2) 永久失效确认门：单次扫描未返回、临时 403/限流/网络/登录故障均不得触发本条换源——确认判据出处同批 seq 607（未返回≠永久删除）与 seq 598（临时故障仅允许预览回退），故障注入断言正式换源不触发；(3) 本地正式原图保全：换源前后既有正式文件字节与路径不变（哈希比对）、删除类调用=0；换源只改后续取源指向，不触发重下或清理（衔接 seq 603/608 的保留判据，不吞并其展示与失效标记职责）；(4) 维度隔离：图片维换源不改名称/标签维序（Y>D>P 由 seq 1036/610/611 裁），断言两序表读取互不污染。判未实现",
+      "ev": "ev：src/server/platform/failure.js:50-52（逐字：「export function isConfirmedDeletion(outcome) { return classifyOutcome(outcome) === 'permanent'; }」）；src/server/platform/priority.js:85-90（逐字：「function pick(dimension, isValid) { for (const source of orderFor(dimension)) { if (isValid(source)) return source; } return null; }」）；grep -rn \"DELETE FROM\" src/server → 命中仅 attribution/repository.js、identity/repository.js、library/repository.js、platform/accounts/repository.js:64（platform_credential），work* 四表 0 命中。",
+      "status": "未实现"
+    },
+    "596": {
+      "id": "GM-068",
+      "loc": "—（无独立实现位置；本条不承载可施工要求，实质内容由 seq 606（GM-216）行承载，判不涉及）",
+      "plan": "验收仅核转指事实本身，不验产品行为：(1) 转指目标 Q216 在现行册实存＝GM-216（seq 606，GM_F03.json index=13）；(2) Q 序号＝GM 序号的映射由包内同册先例固定：GM-076 正文自题 'Q76-C'、GM-312 引 'Q310'/'Q311-B'、GM-309 引 'Q209'/'Q210'；(3) 本条正文无主题遗留，原题内容与承接范围均不可从正文判定——此为原件状态，不脑补；本行不建第二验收点，产品行为随 seq 606 行按其正文独立判定收口。判不涉及",
+      "ev": "GM_F03.json index=3（seq 596）choice=B；ledger/rules.jsonl seq 596 textSha256=4c94d94e…；本条为转指声明，以 GM-216（seq 606）为准，不设第二验收点；与 seq 600 正文逐字相同（同哈希）但为独立编号登记；seq 606 尚未填写，「被转指」登记先记于本批 notes，待其填写时双向互指；旁证：RUN-08（seq 1074，归属 B11）refs 含 Q216——仅作 Q216 身份旁证，本行不依赖 B11 收口；src/ 未建",
+      "status": "不涉及"
+    },
+    "597": {
+      "id": "GM-069",
+      "loc": "—（无独立实现位置；本条不承载可施工要求，实质内容由 seq 606（GM-216）行承载，判不涉及）",
+      "plan": "验收仅核转指事实本身，不验产品行为：(1) 转指目标 Q216 在现行册实存＝GM-216（seq 606，GM_F03.json index=13）；(2) Q→GM 映射由包内同册先例固定（GM-076 自题 'Q76-C'、GM-312 引 'Q310'/'Q311-B'、GM-309 引 'Q209'/'Q210'）；(3) 本条正文无主题遗留，原题内容不可从正文判定——原件状态，不脑补；不建第二验收点，收口随 seq 606 行。判不涉及",
+      "ev": "GM_F03.json index=4（seq 597）choice=A；ledger/rules.jsonl seq 597 textSha256=3acbc6ec…；本条为转指声明，以 GM-216（seq 606）为准，不设第二验收点；choice 取值与 seq 596/600 不同（A vs B）系原件登记差异，不改转指判定；待 seq 606 填写时互指（notes）；src/ 未建",
+      "status": "不涉及"
+    },
+    "598": {
+      "id": "GM-076",
+      "loc": "已交付（符号面）：预览回退许可判定（failure.js previewFallbackPermitted：许可当且仅当跨源且同页——page_key 相等或 content_key 相等；待定行 page_key=NULL 不充当他页替身；恢复无粘滞——许可按行状态即时计算）。未交付（乙缺链）：previewFallbackPermitted 全仓 0 生产调用方（verify-readers TEST_ONLY）——消费方＝高清预览取图链（B05，移交登记 notes 16）与正式下载等待/按既定规则重试链（B06，notes 17），均未建；「只有可靠确认永久删除时正式下载才按 P>Y>D 采用备选」的运行面同链未建。乙不成立 → 未实现。",
+      "plan": "验六点：(1) 回退触发条件严格限定于「优先源暂时连接失败且尚未可靠确认下架」：注入临时故障（超时/403/网络错误），断言封面与高清预览可临时取较低优先级的可用 Y/D 源——回退判定与 seq 1072 plan (2) 共用用例；(2) 正式下载不因临时故障改用 Y/D：故障期间正式下载任务保持指向 P 并按既定规则重试退避（复用 GM-196 seq 821 既有链路，无旁路），断言此场景下正式产物来源字段不变；(3) 永久换源门：仅当 P 被可靠确认永久删除/下架后，正式下载才按图片维 P>Y>D 取仍有效备选源——该场景即 seq 595 行（同批、其 ev 已登记分工边界），共用同一判定实现；(4) 回退不改正式面：预览回退前后正式下载来源选择、原字节保全、文件命名三项均不变（哈希与记录字段比对），「临时回退」与「改正式来源」以字段与字节双断言区分；(5) 恢复与粘滞：P 恢复后预览按解析器现行序回切，不残留低优先粘滞状态（配置与快照比对）；(6) 边界：本条只裁同图跨源回退，不改各源自身风控/可见性处理；跨批产物证据（B05 预览、B06 正式下载）未收口前本批不得判已验。判未实现",
+      "ev": "ev：src/server/platform/failure.js:58-61（逐字：「export function previewFallbackPermitted(failedRow, candidateRow) { if (failedRow.source === candidateRow.source) return false; // 同源无回退意义 return samePage(failedRow, candidateRow); }」）；node tools/verify-readers.mjs 无 previewFallbackPermitted 生产命中（grep -rn previewFallbackPermitted src/ 仅 failure.js:58 定义、:60 内部调用）。",
+      "status": "未实现"
+    },
+    "599": {
+      "id": "GM-082",
+      "loc": "甲类缺席可证：src/ 全仓（server+web）无任何成人/R18 内容过滤判定——准入权威实现 admission.js 的归同/准入判据仅来源响应自带字段（content_key 对碰、pximg 页形态、P 反向指认，admission.js:4-15），无内容分级输入；展示与下载域尚未建成且无过滤符号（关键词 r18/成人/adult 全仓 0 命中）；「是否留存下载由用户自己决定」的对立面（自动排除/人工 AI 筛选）不存在。",
+      "plan": "否定型验收，验「不存在」与「同路径」：(1) 成人/R18 内容过滤开关或阈值在设置项与前端控件枚举中 0 命中（对照 B10 域产物清单，出现即不符；连「显示R18」类新开关也不得新增）；(2) R18 分流入口不存在：无独立过滤队列、隐藏标记分支或专属路由——任务类型与路由表枚举 0 命中；AI 内容维度不并入本条：其「不识别、不筛选」由 seq 606（GM-216，同批已填，互指见 ev）承载；(3) 同路径处理：含 R18 标记的模拟数据集与不含者走完全相同的候选、展示、下载路径，断言卡片数量与准入结果不因该标记减少、无额外分支；(4) 「额外」边界：本条禁止的是软件自身新增过滤，不豁免来源平台返回内容差异与各源既有登录/风控可见性处理，也不得反向要求为 R18 增设豁免通道；(5) 否定型不因无代码豁免：按同批 seq 13/49 先例判未实现。判未实现",
+      "ev": "ev：grep -rni \"r18|成人|adult\" src/server src/web → 0 命中；src/server/platform/works/admission.js:4-7 头注（逐字：「归同判据（准入函数 admitSourceRecord 事内判定顺序，返回枚举五值，无模糊分支）：(0) 同 (source, source_pid) 再发现…(1) work 级：①content_key（Y/D 原生 md5）与他源行相等，或 ②Y/D 原生 source 指回 P…」——判据集无内容分级项）。",
+      "status": "已实现"
+    },
+    "600": {
+      "id": "GM-084",
+      "loc": "—（无独立实现位置；本条不承载可施工要求，实质内容由 seq 606（GM-216）行承载，判不涉及）",
+      "plan": "验收仅核转指事实本身，不验产品行为：(1) 转指目标 Q216 在现行册实存＝GM-216（seq 606，GM_F03.json index=13）；(2) Q→GM 映射由包内同册先例固定（GM-076 自题 'Q76-C'、GM-312 引 'Q310'/'Q311-B'、GM-309 引 'Q209'/'Q210'）；(3) 本条正文无主题遗留，原题内容不可从正文判定——原件状态，不脑补；不建第二验收点，收口随 seq 606 行。判不涉及",
+      "ev": "GM_F03.json index=7（seq 600）choice=B；ledger/rules.jsonl seq 600 textSha256=4c94d94e…（与 seq 596 正文逐字相同、同哈希，独立编号各占一行）；本条为转指声明，以 GM-216（seq 606）为准，不设第二验收点；待 seq 606 填写时互指（notes）；src/ 未建",
+      "status": "不涉及"
+    },
+    "601": {
+      "id": "GM-086",
+      "loc": "乙类生产链：work—版本一对多载体（009_platform.sql:26-37 work_version：resolution 列、source/source_pid/source_work_id 来源关联列、同页多版本行并存且无表级 UNIQUE——「可保留独立版本及各自原始关联」）；插行链生产可达（main.js onArtistAccountBound → platformBackfill.runBackfill → admission.admitSourceRecord → insertVersionRows → versions.insertVersion，补扫与启动查新共用）；删除/更新一版不影响另一版＝按行读写面、无批量删除入口（versions.js:39-41 getVersion）。",
+      "plan": "验三点：(1) 管理资料中存在「作品—版本」一对多结构，版本记录含分辨率与来源关联字段，不强制同作品只留一条——模式枚举断言；(2) 两版并存时各自保留来源标识与来源侧作品 ID，任取一版不影响另一版——双版本构造用例，删除或更新一版后另一版关联完整；(3) 本条不推导正式原图选择，该取舍按 seq 89（G-CAND-95，B06）与来源优先级解析器（seq 1036 等）各自原文验收，避免同一事实两处判定。判未实现",
+      "ev": "ev：src/server/db/migrations/009_platform.sql:26-37（逐字：「CREATE TABLE work_version ( id INTEGER PRIMARY KEY AUTOINCREMENT, work_id INTEGER NOT NULL REFERENCES work(id), source TEXT NOT NULL, source_pid TEXT NOT NULL, resolution TEXT, content_key TEXT, source_work_id TEXT, page_key TEXT, page_basis TEXT CHECK (…), created_at INTEGER NOT NULL );」）；src/server/main.js 组合根字面（补扫触发链）：「.then((records) => platformBackfill.runBackfill(platform, async () => records))」；src/server/platform/works/versions.js:27-36 insertVersion（逐字含「INSERT INTO work_version (work_id, source, source_pid, resolution, content_key, source_work_id, page_key, page_basis, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)」）。",
+      "status": "已实现"
+    },
+    "602": {
+      "id": "GM-087",
+      "loc": "已交付生产链（准入面）：旧 PID 新内容的再发现路径——admission.js:133-151：同 (source,source_pid) 再发现按「对应页的版本事实」逐项比对（provenByFacts：content_key/resolution 实际事实，两者皆 null 不得证明未变化、按新版本处理）；有新版本事实即插 versioned 行、旧行不吞并不改；零插行回落 revisited 不虚报 versioned。生产消费＝backfill 链（同 601）。完整功能依赖：「进入瀑布流」的展示消费面在 B05（瀑布流未建）。",
+      "plan": "验三点：(1) 已收录 PID 下再出现新内容时，若该内容按既有准入判为有效，则作为新条目进入瀑布流候选——构造旧 PID 加新内容样本，断言产生新候选而非被同 PID 去重吞掉；(2) 判据不含本条未给的附加条件（如必须同分辨率、必须同来源），准入字段清单与 seq 594 行判据逐项对齐，多出即不符；(3) 新旧两条各自保留来源关联、互不覆盖——入库后关联快照比对。判未实现",
+      "ev": "ev：src/server/platform/works/admission.js:144-151（逐字：「// 旧 PID 新内容（602）：同一 work 下新版本行，各自保留分辨率与来源关联，不吞并、不改旧行。」「const versionIds = insertVersionRows(existing.work_id, existing.id, record, now, prior); if (versionIds.length === 0) { return { result: 'revisited', … }; } return { result: 'versioned', workId: existing.work_id, workSourceId: existing.id, versionIds };」）。",
+      "status": "待依赖",
+      "depends": [
+        "B05"
+      ]
+    },
+    "603": {
+      "id": "GM-208",
+      "loc": "已交付（符号面）：isWorkFullyUnavailable 判定（availability.js:54-57：全部 work_source 行 unavailable_confirmed 才成立、作品行不删、无作品级失效标记）。未交付（乙缺链）：availability.js 全仓 0 生产调用方（verify-readers TEST_ONLY）；「瀑布流仍保留卡片和已下载状态、封面/预览可用本地原图」的展示/本地取图消费面在 B05/B06，均未建。乙不成立 → 未实现（(b) 不成立不写待依赖）。",
+      "plan": "验四点：(1) 全部来源永久不可访问且本地已有正式原图时，作品状态不转为失效、已下载标记保持——四来源逐一置永久不可达后读状态字段；(2) 卡片仍在瀑布流可见，不因来源不可达被过滤——列表查询结果包含该作品；(3) 封面与预览取本地正式原图、不发起网络请求——断网用例下断言请求日志 0 条且图片可显示；(4) 「永久」的确认判据不在本条放宽：暂时性故障不得进入本场景（判据见 seq 598 与本批 seq 613），本条只裁全部来源确认永久失效后的保留结论。判未实现",
+      "ev": "ev：src/server/platform/works/availability.js:53-57（逐字：「// 603 (1)：全部来源确认永久失效的判定（消费方 B05/B06；作品行不删、无作品级失效标记）。」「function isWorkFullyUnavailable(workId) { const rows = listByWork(workId); return rows.length > 0 && rows.every((r) => r.status === 'unavailable_confirmed'); }」）；node tools/verify-readers.mjs：「TEST_ONLY createAvailability.isWorkFullyUnavailable … src=0 tests=4」。",
+      "status": "未实现"
+    },
+    "604": {
+      "id": "GM-209",
+      "loc": "已交付（符号面）：变则更新当前值实现（metadata.js applyVisit:20-35：只写 work_meta 单表——不触发原图重下、不新增重复作品行；缺 tags 的访问不写 tags_json——平台未提供的字段不清空不凭空补齐）。未交付（乙缺链）：再访问运行链不经过 metadata——生产再访问链 refresh→fetchIllustRecords→admission 全程无 applyVisit/applyTagsFromVisit 调用（verify-readers：两符号 TEST_ONLY src=0）；P 单图元数据取数面 fetchIllust 亦无生产调用方。「不做旧作品定期全量回访」甲段缺席可证（见 seq 605）。乙段缺链 → 未实现。",
+      "plan": "验五点：(1) 再次访问时若标签或其它真实存在的元数据与库内不同，库内值更新为新值——构造标签增删改样本逐字段比对；(2) 更新不触发原图重下、不新增重复作品行——更新前后下载任务计数与作品行数不变；(3) 平台未提供的字段不得被清空或凭空补齐——缺字段样本断言库内保留原值且无占位写入；(4) 不存在定期全量回访旧作品的调度——任务类型枚举无回溯或定期重访类任务，判据与 seq 605 同源；(5) 更新只发生于正常抓取再次访问的时机，不额外触发——只读一次不再访问的对照样本库内不变。判未实现",
+      "ev": "ev：src/server/platform/works/metadata.js:20-24（逐字：「function applyVisit({ workId, source, tags, now: at }) { return withTransaction(db, () => { const existing = getMeta(workId); const next = { tags_json: tags === undefined ? existing?.tags_json ?? null : JSON.stringify(tags), …」）；src/server/platform/refresh.js:76-79（逐字：「// 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。」「const newRecords = await records.fetchIllustRecords('P', uid, newIds, auth.accountUid); const result = await backfill.runBackfill('P', async () => newRecords);」——链上无 metadata 调用）；node tools/verify-readers.mjs：「TEST_ONLY createMetadata.applyVisit … src=0 tests=5」。",
+      "status": "未实现"
+    },
+    "605": {
+      "id": "GM-210",
+      "loc": "甲类（频度边界，缺席可证）：不额外定期全量回访——服务端无定时器/周期回访任务：setInterval 全仓仅 login.js:182 登录流程轮询（非作品回访）、setTimeout 仅 http-get 超时与 renamer 微任务调度；main.js 启动钩子仅三类动作（presence 核查、启动查新一轮、缓存整理一次），均非回访。「只在增量抓取正常再次访问时更新元数据」＝同一缺席证明的对偶面（不存在绕过正常再访问时机的更新入口——metadata 域当前无任何调用方，未来接线时其唯一触发位即正常抓取链）。",
+      "plan": "验三点：(1) 调度器任务类型清单中不存在针对历史已收录作品的定期全量回访或巡检类任务——枚举断言，0 命中；(2) 多年旧作品的元数据只在该作品被增量抓取正常再次访问时改写——构造两年旧样本，仅在增量路径命中时断言更新，其余时间库内不变；(3) 本条不禁止增量抓取本身，也不得据此删除既有增量机制——增量任务清单仍完整，本条不得被读成停止访问旧作品。判未实现",
+      "ev": "ev：grep -rn \"setInterval|setTimeout\" src/server → 仅 src/server/library/renamer.js:118（setTimeout(fn,0) 调度注入点）、src/server/platform/accounts/login.js:182（登录流程 poll）、src/server/platform/http-get.js:34（超时定时器）；src/server/platform/refresh.js:1-3 头注（逐字：「// - 每启动一轮（组合根 main.js 启动钩子调用一次；页面 F5 不触发新轮——轮次只在进程启动时开启，轮内去重使重复 startRound 返回同一轮）。无手动查新、无定时每日查新（S09=B）、无新增设置/UI。」）。",
+      "status": "已实现"
+    },
+    "606": {
+      "id": "GM-216",
+      "loc": "甲类缺席可证：全仓无对 AI 生成图片的特殊自动识别、排除或人工 AI 筛选——准入权威实现判据集不含内容来源类型（admission.js 归同判据仅 md5 对碰/页形态/来源反指），无模型调用；src/server/attribution/ai-proposals.js 是 B03 M4 归属审核域的 AI 提案门（createAiGate，对象＝画师归属提案的人工复核，main.js:69 装配），与 GM-216 的「AI 生成图片过滤」不同对象——不构成本条实现，也不违反本条（不作用于作品展示/留存判定）。",
+      "plan": "否定型验收，验不存在：(1) 候选准入与抓取链中无 AI 生成判别步骤、无按 AI 判定的排除或降权字段——处理管线枚举与作品字段清单 0 命中；(2) 界面无 AI 筛选或排除控件、无人工 AI 审核入口——控件枚举断言；(3) 是否留存下载由用户对具体作品自行决定，程序不预置 AI 相关默认排除——默认设置快照不含 AI 项；(4) 本条只否特殊处理，不得读成必须收录 AI 图，也不得反向删除既有准入条件——准入判据仍按 seq 594 原文；(5) 与 RUN-08（seq 1074，B11）的同类登记为同一事实的两处记录，登记互指、不各立验收点。判未实现",
+      "ev": "ev：src/server/platform/works/admission.js:4-7 头注（判据集逐字，同 seq 599 ev）；src/server/main.js:69（逐字：「const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });」——归属审核域装配，与作品准入/展示无调用关系；grep ai-gate 在 works/ 平台域 0 命中）。",
+      "status": "已实现"
+    },
+    "607": {
+      "id": "GM-231",
+      "loc": "甲类（否定+保留，缺席可证）：「画师全量重扫后，单因平台扫描结果没返回某旧作品不可视为永久删除」——①置失效唯一入口 availability.confirmSourceDeletion 拒绝一切非确认输入（非 source_confirmed_deleted 即抛 not_a_confirmed_deletion，availability.js:41-45）；②观测分类把 scan_missing 归临时（failure.js:28 TEMPORARY 集合显式含 'scan_missing'，注释「607：重扫缺项 ≠ 永久删除」）；③全仓无按扫描缺项标记/删除作品的路径：work/work_source/work_version/work_meta 四表 0 DELETE 语句（grep 证据同 seq 595）。保留面：元数据与本地正式原图无删除路径（同扫描）。",
+      "plan": "验三点：(1) 画师全量重扫结果中缺少某旧作品时，该作品状态不变、不被置失效——构造扫描返回缺项样本，读状态字段；(2) 该作品的元数据与本地正式原图保持可用——文件与记录双快照比对；(3) 扫描缺项不得被升级为永久删除判据：置失效只接受确认删除输入（seq 608），扫描缺项路径无置位调用——调用点枚举断言。判未实现",
+      "ev": "ev：src/server/platform/failure.js:19-31（逐字：「const TEMPORARY = new Set([ 'timeout', 'connection', 'read_failed', 'http_403', 'http_429', 'http_401', 'requires_login', 'scan_missing', // 607：重扫缺项 ≠ 永久删除 ]); if (outcome === 'source_confirmed_deleted') return 'permanent';」）；src/server/platform/works/availability.js:41-45（逐字：「function confirmSourceDeletion(workSourceId, { outcome, now }) { if (!isConfirmedDeletion(outcome)) { // 607 (3)：扫描缺项等不得被升级为永久删除判据——非确认输入到此即拒。 throw Object.assign(new Error('not_a_confirmed_deletion'), { status: 400 }); }」）。",
+      "status": "已实现"
+    },
+    "608": {
+      "id": "GM-296",
+      "loc": "两段分判：甲段「保留本地已下载图片及作品记录」缺席可证（全仓 work*/原图无删除路径，grep 证据同 seq 595；下载本体在 B06）；乙段「确认来源删除才标记失效」＝置失效动作须在生产发生——availability.confirmSourceDeletion 全仓 0 生产调用方（verify-readers TEST_ONLY），确认观测的产生方＝预览/下载链（B05/B06）未建。(b) 不成立 → 不写待依赖，判未实现。",
+      "plan": "验三点：(1) 失效标记只由来源确认删除这一输入置位，其余输入（扫描缺项、临时故障、全部来源不可达）不置位——置位调用点与输入枚举对照；(2) 置失效前后本地已下载图片文件与作品记录均不被删除——文件哈希与记录行数比对；(3) 失效是状态而非删除动作，不得据此清理本地字节或管理资料——清理任务清单中无失效即删路径。判未实现",
+      "ev": "ev：src/server/platform/works/availability.js:40-51（逐字：「// 唯一置失效入口（608 (1)）：只接受「来源确认删除」观测；确认门在 failure.js。」「function confirmSourceDeletion(workSourceId, { outcome, now }) { if (!isConfirmedDeletion(outcome)) { throw … } withTransaction(db, () => { db.prepare(\"UPDATE work_source SET status = 'unavailable_confirmed' WHERE id = ?\").run(workSourceId); }); }」）；node tools/verify-readers.mjs：「TEST_ONLY createAvailability.confirmSourceDeletion … src=0 tests=9」。",
+      "status": "未实现"
+    },
+    "609": {
+      "id": "GM-309",
+      "loc": "已交付（符号面）：标签再访问更新实现（metadata.js applyTagsFromVisit:40-55：写入前经 priority.pick('tag') 校验来源有效性，非最高源写入不生效、不另存不合并——611 同面）。未交付（乙缺链）：applyTagsFromVisit 全仓 0 生产调用方（verify-readers TEST_ONLY src=0）——生产再访问链（refresh→fetchIllustRecords→admission）无标签更新调用；P 标签取数面 fetchIllust 无生产调用方。乙段缺链 → 未实现（与 604 同判：判定＝运行链落点）。",
+      "plan": "验四点：(1) 标签变动后不立即改写，须在该作品被后续正常抓取访问时才覆盖——两个时点分别读库，第一次保持旧值、第二次为新值；(2) 覆盖后不重复下载图片、不新增重复作品记录——下载任务数与作品行数不变；(3) 标签来源按 seq 610/611 判据选取，本条不自行放宽为任取一源——同一作品多源标签样本对照；(4) 不额外全量重访旧作品（seq 605 继续有效）——任务类型枚举无回溯类。判未实现",
+      "ev": "ev：src/server/platform/works/metadata.js:49-55（逐字：「const top = priority.pick('tag', isValid); if (top !== source) { return { applied: false, topSource: top }; // 611：低优先来源标签不另存、不合并 } applyVisit({ workId, source, tags }); return { applied: true, topSource: top };」）；node tools/verify-readers.mjs：「TEST_ONLY createMetadata.applyTagsFromVisit … src=0 tests=8」「TEST_ONLY createPixivClient.fetchIllust (src/server/platform/adapters/pixiv.js:46) src=0 tests=2」。",
+      "status": "未实现"
+    },
+    "610": {
+      "id": "GM-310",
+      "loc": "已交付（符号面）：标签维序表（009_platform.sql:58 种子 tag=Y,D,P）与解析（priority.js pick('tag', isValid)：按序取当前有效最高源，序表数据仅此一处表示、与图片维 P,Y>D 分表分维）。未交付（乙缺链）：pick/orderFor 全仓 0 生产调用方（verify-readers TEST_ONLY）——标签维消费链（applyTagsFromVisit，本身亦未接线）与名称维消费链（B05/B08）均未建；「不混淆图片展示来源P>Y>D、画师名称来源Y>D>P」＝三维分表种子结构可证（009:55-58 三行维度互异）。乙不成立 → 未实现。",
+      "plan": "验四点：(1) 标签维序表为 Y>D>P，取该序中当前可用的最高一源，不作跨源混合——三源全有、缺 Y、缺 Y 与 D 三组样本各断言所选源；(2) 只采用选中来源的标签集合，另一源标签不并入——标签集合与来源逐一对照；(3) 三个维度各自独立取序（图片展示 P>Y>D、画师名称 Y>D>P、标签 Y>D>P），同一作品在三维可落到不同来源——构造三维不同来源样本断言互不影响，颗粒度以 seq 1091 为准；(4) 不新增第四种维度，也不得把三维合并为单一序表——解析器接口与配置项枚举断言。判未实现",
+      "ev": "ev：src/server/db/migrations/009_platform.sql:55-58（逐字：「INSERT INTO source_priority (dimension, source, position) VALUES ('image', 'P', 0), ('image', 'Y', 1), ('image', 'D', 2), ('name', 'Y', 0), ('name', 'D', 1), ('name', 'P', 2), ('tag', 'Y', 0), ('tag', 'D', 1), ('tag', 'P', 2);」）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResolver.orderFor … src=0 tests=12」。",
+      "status": "未实现"
+    },
+    "611": {
+      "id": "GM-311",
+      "loc": "已交付（符号面）：只落最高优先源标签的实现（metadata.js applyTagsFromVisit：isValid＝该 work 该源 work_source.status 未永久失效；top!==source 即不应用——不额外保存低优先平台标签、不合并各平台标签；来源关联与图片信息不因标签取舍改变——函数只写 work_meta 单表）。未交付（乙缺链）：同 609——applyTagsFromVisit 0 生产调用方，运行链未建。→ 未实现。",
+      "plan": "验三点：(1) 标签只落当前最高优先级可用来源那一套，低优先级来源的标签不另存于任何辅助表或字段——模式与写入点枚举，0 命中；(2) 不产生跨源合并结果：标签集合恒等于某一单源集合，不等于多源并集——多源样本集合相等性断言；(3) 标签取舍不改变来源关联与图片信息——取舍前后关联字段与图片标识快照比对。判未实现",
+      "ev": "ev：src/server/platform/works/metadata.js:37-48（逐字：「// 611 (1)(2)：只落当前最高优先级可用来源那一套标签（Y>D>P；P 为有效最高源时依序取用）。」「function applyTagsFromVisit({ workId, source, tags }) { const isValid = (candidate) => { … return row != null && row.status !== 'unavailable_confirmed'; };」）。",
+      "status": "未实现"
+    },
+    "612": {
+      "id": "GM-312",
+      "loc": "两段分判：「标签在界面上的展示方式完整沿用旧项目实际已有的行为」——核对对象（旧版标签展示位置/控件）包内不可核（原包不含旧项目，缺件登记 note 19 同源），且标签展示面本体在 B05（未建）；「标签来源优先级 Q310、只保留优先来源标签 Q311-B 及标签正常抓取更新 Q209/Q309 继续生效」＝指向 seq 610/611/604/609 同一运行面（均未接线）。两段均不成立 → 未实现（跨批：展示面 B05；来源判据运行面随 604/609/610/611 接线）。",
+      "plan": "验四点：(1) 展示侧只复刻旧版既有的标签显示位置，不新增卡片信息区、控件或独立标签面板——控件与布局清单同旧版实际 UI 逐项对照，多出即不符；(2) 旧版未显示标签之处不得新增显示——旧版 UI 实测清单为空的位置，新版对应位置标签元素 0 命中；(3) 还原依据须为旧代码或实际 UI 的只读实证记录，不得以推定补位；(4) 本条自述的三条既有判据（来源序、只留优先源、变动后更新）不在此重复验收，回 seq 610/611/604/609。判未实现",
+      "ev": "ev：node tools/verify-readers.mjs 平台段（metadata/priority 符号均 TEST_ONLY src=0，同 604/609/610 ev）；src/web 全仓无标签展示控件（grep tag 标签于 src/web 渲染层 0 命中——展示域未建）。",
+      "status": "未实现"
+    },
+    "613": {
+      "id": "GM-329",
+      "loc": "两段分判：甲段「保留作品、本地正式原图及既有标签，不额外发起历史标签补抓」缺席可证（全仓无标签补抓路径与 work* 删除路径，grep 证据同 seq 595；metadata 头注「永久失效后的标签保留与再访问整体替换（613）由既有值不动＋写入时按当时有效最高源自然成立」）。乙段「直到下一次正常抓取确实再访问该作品时，才按当时 Y>D>P 顺序取有效最高优先级来源的完整标签替换」＝替换动作须生产发生——载体 applyTagsFromVisit 0 生产调用方（同 609/611）；确认输入侧 isConfirmedDeletion 亦无生产消费链（availability 未接线）。乙段缺链 → 未实现。",
+      "plan": "验五点：(1) 原最高优先级来源被可靠确认永久删除或下架时，作品、本地正式原图、既有标签三者都保留——确认输入后读三处快照，均不变；(2) 不额外发起历史标签补抓——确认后请求日志中无该作品的标签补抓记录；(3) 只有该作品被后续正常抓取确实访问时，才按当时 Y>D>P 取有效最高源完整标签整体替换——两个时点分别读标签集合，替换为整体而非逐标签合并；(4) 暂时性 403、限流、网络或登录故障不进入本场景——故障注入后标签与状态均不变；(5) 不跨源拼接：替换后标签集合仍恒等于单一来源集合。判未实现",
+      "ev": "ev：src/server/platform/works/metadata.js:6-7 头注（逐字：「// 永久失效后的标签保留与再访问整体替换（613）由「既有值不动 + 写入时按当时有效最高源」自然成立。」）；src/server/platform/failure.js:48-52（逐字：「// 确认门（595/598/607/608 共用）：返回该观测是否构成「来源确认删除」。」「export function isConfirmedDeletion(outcome) { return classifyOutcome(outcome) === 'permanent'; }」）。",
+      "status": "未实现"
+    },
+    "811": {
+      "id": "GM-119",
+      "loc": "已交付生产链（缓存基座）：可重建响应缓存条目读写面（cache-governor.js writeResponse 原子写/readResponse 头校验读），生产消费＝启动查新差分基读取与缓存更新（refresh.js:64 governor.readResponse、:72 governor.writeResponse）——缓存条目即断网浏览的数据基，旧缓存保持可浏览（refresh.js:144-152 同步发布缓存就绪事实）。完整功能依赖：断网时瀑布流按缓存优先读取、不发网络请求的读取面与高清预览取本地/预览缓存的取图面在 B05（未建）。",
+      "plan": "验三点：(1) 断网状态下瀑布流仍可浏览已缓存内容——断网用例断言列表可渲染，请求失败不导致空白页；(2) 高清预览优先命中本地或预览缓存，不先发网络请求——请求日志中该次预览 0 网络调用且命中记录存在；(3) 本条不覆盖未缓存内容的兜底显示（属 B06 seq 740），也不得被读成断网可下载——下载路径在断网下仍失败并如实提示（见 seq 816）。判未实现",
+      "ev": "ev：src/server/platform/refresh.js:64（逐字：「const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）」）；src/server/platform/refresh.js:72（逐字：「governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds });」）；src/server/platform/cache-governor.js:45-48（逐字：「function readResponse(kind, key) { let raw; try { raw = fs.readFileSync(entryPath(key), 'utf8'); } catch { return null; }」）。",
+      "status": "待依赖",
+      "depends": [
+        "B05"
+      ]
+    },
+    "812": {
+      "id": "GM-134",
+      "loc": "已交付生产链（检测与事实层）：登录失效检测与失效事实单点——refresh 在线核验观察到 requires_login → login.markSessionInvalid（refresh.js:93-95 → login.js:342-345：invalidateSession＋publish）→ 组合根 publish 注入位落 platform-facts.jsonl（main.js「function publishLoginFact(detail) { factJournal.append(detail); }」，fact-journal.js 唯一落盘载体）；解密失败同样失效并发布（login.js:288-291 credential_unreadable → publish login_invalidated）。完整功能依赖：「以明显提示提醒用户重新登录」的展示面在 B08 通知域（未建；重要区固定顺序依 G29 seq 1053，notes 4 已登记）。",
+      "plan": "验三点：(1) 平台登录被确认过期后出现明显提示，用户无需主动查询即可看到——失效注入后断言提示元素可见且含平台标识；(2) 提示不是一条瞬时提示，而在可见位置持续到重新登录成功——时间推移后仍在，与 seq 1044 的持续显示同一实现；(3) 不新增独立弹窗或与 seq 1044 并行的第二套提示——提示组件实例枚举断言。判未实现",
+      "ev": "ev：src/server/platform/accounts/login.js:342-345（逐字：「function markSessionInvalid(platform) { invalidateSession(platform); publish({ type: 'login_invalidated', platform }); }」）；src/server/main.js 组合根字面（publish 唯一注入位）：「function publishLoginFact(detail) { factJournal.append(detail); }」；src/server/platform/fact-journal.js append 落盘 JSONL（src=1 生产命中：main.js 42 行创建）。",
+      "status": "待依赖",
+      "depends": [
+        "B08"
+      ]
+    },
+    "813": {
+      "id": "GM-135",
+      "loc": "已交付生产链（恢复事件位）：曾激活后失效的账号重新登录成功 → sessions.activateSession 返回 'recovered' 并触发注入的恢复消费位（sessions.js:25-39：wasLapsed 判据＝lapsed 集合）→ 组合根 setRecoveryConsumer 落 recovery_event 进 fact-journal（main.js「setRecoveryConsumer((event) => factJournal.append({ type: 'recovery_event', ...event }))」）；触发路径生产可达：routes POST /api/platform/login → startLogin → runFlow → completeLogin → activateSession（login.js:222-228）。完整功能依赖：未完成合法抓取/下载任务自动恢复的执行面＝B06 RUN-04（seq 1070，未建）。",
+      "plan": "验三点：(1) 登录恢复后，此前因登录失效而未完成的合法抓取与下载任务自动继续，无需用户重新发起——失效与恢复往返用例断言任务状态由阻塞转为完成；(2) 恢复不重复已完成的量：已完成条目不被重下、不产生重复记录——任务条目数与文件哈希比对；(3) 恢复只作用于合法未完成任务，非法或已取消任务不被复活——负样本断言。判未实现",
+      "ev": "ev：src/server/platform/sessions.js:25-38（逐字：「export function activateSession(session) { const wasLapsed = lapsed.has(session.platform); sessions.set(…); lapsed.delete(session.platform); if (wasLapsed && recoveryConsumer) { recoveryConsumer({ type: 'session_recovered', platform: session.platform }); } return wasLapsed ? 'recovered' : 'activated'; }」）；src/server/main.js 组合根字面（唯一消费位注入）：「setRecoveryConsumer((event) => factJournal.append({ type: 'recovery_event', ...event }));」。",
+      "status": "待依赖",
+      "depends": [
+        "B06"
+      ]
+    },
+    "814": {
+      "id": "GM-174",
+      "loc": "「软件多实例/多浏览器访问行为保持旧项目现有机制，不擅自更改」——核对对象（旧项目多实例/多浏览器既有机制）包内不可核：原包不含旧项目，冻结 userscript 不含本地服务与多实例处理逻辑（缺件登记 note 19：localhost/127.0.0.1/端口/监听/多实例/互斥/BroadcastChannel 在冻结原件 0 命中）。不新增多实例管理代码的缺席面已证（全仓无实例互斥/单实例锁代码），但「保持」无基线可比对、不可证 → 未实现（不冒充、不脑补取值；基线相关验收项待用户提供后执行）。",
+      "plan": "验两点：(1) 不新增「跨标签页同步管理状态」功能——相关入口枚举 0 命中；既有行为不因新版擅自改动；旧版对照基线未提供前不判已验；(2) 多实例/多浏览器并发行为与旧版一致——待基线后验收。判未实现",
+      "ev": "ev：grep -rn \"BroadcastChannel|requestSingleInstanceLock|singleton\" src/ → 0 命中（不新增面）；缺件登记依据＝fill.json note 19 与 _intake/extracted/R275_D018/09_需求补全与用户裁决/当前仍待核实的需求缺口.md:9「原包不含旧项目」（只报告不补写）。",
+      "status": "未实现"
+    },
+    "815": {
+      "id": "GM-178",
+      "loc": "乙类生产链（服务端＋前端）：服务侧 ping 端点语义（connection-state.js:7-13 可达即应答 {connected:true}，无第二套连接状态机、无定时器）经 routes.js GET /api/platform/connection 挂载（main.js 组合根「createPlatformRoutes({ …, connection: createConnectionState() })」）；前端横幅 ConnectionBanner.vue 挂载于 App.vue「<ConnectionBanner />」：5s 轮询 ping，失败置 disconnected 可见（role=alert 覆盖层——不清空/不改已渲染瀑布流），恢复后下次 ping 成功自动消隐；SSE EventSource 原生自动重连（src/web/main.js:27 new EventSource('/api/artist-panel/stream')），恢复后事件流续接、前端无任何任务重放逻辑（不重复任务）。断链期间已显示内容保留＝覆盖层实现（甲/乙面均落地）。",
+      "plan": "验四点：(1) 前后端连接中断时前端出现连接异常提示，且已渲染的瀑布流不被清空——断链用例断言提示可见、列表条目数不减；(2) 连接恢复后自动重连，无需用户操作——恢复用例断言状态回到正常；(3) 重连不重复任务：断链期间与重连后不产生重复的抓取或下载任务——任务 ID 与条数比对；(4) 不引入断网期间的指令排队重放（seq 816 的禁止面）——队列结构 0 命中。判未实现",
+      "ev": "ev：src/web/platform/ConnectionBanner.vue:2-6（逐字：「<!-- 815：连接异常横幅——断链可见、恢复自动消隐；覆盖层挂载，不清空/不改已渲染瀑布流。无重连任务（本组件只读 ping，不触发任何抓取/下载请求，816 无指令队列）。 -->」「<div v-if=\"disconnected\" data-testid=\"connection-banner\" class=\"connection-banner\" role=\"alert\">连接异常，自动重连中</div>」）；src/web/platform/ConnectionBanner.vue check 方法（逐字：「fetchConnection().then(() => { this.disconnected = false; }).catch(() => { this.disconnected = true; });」）；src/web/main.js:27（逐字：「this.es = new EventSource('/api/artist-panel/stream');」）。",
+      "status": "已实现"
+    },
+    "816": {
+      "id": "GM-179",
+      "loc": "乙+甲：按钮不置灰（AccountPanel 操作按钮为常可点 <a href>，无 disabled 绑定）；操作失败必须明示——api.js 共同失败明示路径 readOk（!res.ok 或非 JSON → throw 携带原因，不排队、不重放），AccountPanel 捕获后于 account-message 反馈区展示（「失败必须明示（§5 api.js）」模板注释）；不新增断网指令队列（甲段缺席可证：api.js 头注「无离线队列（816：断网指令队列禁止）、无重放」，全仓无离线队列结构；connection-state.js 头注「不缓存重放、不代判任务完成」）。生产链：AccountPanel.vue 挂载于 App.vue（route.page==='platform' 分支）。",
+      "plan": "验三点：(1) 后端断线时按钮仍可点击，不因连接状态置灰——断链用例断言控件可用；(2) 点击后必须明确告知操作失败（可见的失败反馈，非静默）——点击后断言失败提示出现，请求未被假装成功；(3) 不存在断网指令队列或离线指令缓存重放——队列与缓存结构枚举 0 命中，重连后不自动补发断网期间的点击。判未实现",
+      "ev": "ev：src/web/api.js:7-9（逐字：「// 共同的失败明示路径：不 ok 或非 JSON → throw（不排队、不重放）。」「async function readOk(res) {」+「if (!res.ok) { throw new Error(payload && payload.error ? payload.error : \\`HTTP ${res.status}\\`); }」）；src/web/platform/AccountPanel.vue:49（逐字：「<a href=\"#\" class=\"account-panel__btn\" data-testid=\"disable-ok\" @click.prevent=\"disableAccount\">确认停用</a>」——无 disabled）；src/web/api.js:50-53（逐字：「// 815/816（M7 接线）：连接 ping——失败明示（reject），不做离线队列。」）。",
+      "status": "已实现"
+    },
+    "817": {
+      "id": "GM-180",
+      "loc": "—（无独立实现位置；choice 逐字为「取消」，本条取消的是跨标签页同步管理状态这一功能议题，无可施工对象。其不新增专门同步机制、既有行为不擅自改动的否定面与 seq 814 的多实例边界同向，已在 seq 814 plan (1) 覆盖，本行不设第二验收点）",
+      "plan": "无施工动作。若后续出现跨标签页或跨浏览器管理状态同步的提案、开关或入口，按本条 choice=取消 直接判不符，不进入实现；本条不含功能删除断言，故也不作既有同步必须不存在的验收",
+      "ev": "GM_F14.json index=7（seq 817，choice 逐字为「取消」）rule 单句；不涉及依据＝原件自身的取消裁定（BATCH_PLAN.md §6.2 撤销类证据），正文明确取消该题讨论并否定新增专门同步机制；同向登记 seq 814（GM-174）的多实例不新增边界；src/ 未建，本条无可指向实现",
+      "status": "不涉及"
+    },
+    "818": {
+      "id": "GM-188",
+      "loc": "已交付（池内仲裁面随池生产运行）：前台两类高于后台——port-pool.js rankOf tier 分级（preview/download 高于 background）＋arbitrate 按 rank 授予；后台任务已在生产（refresh.js:65、backfill.js:65/83 任务 tier:'background' 经池分配/仲裁；后台被压后留队列不丢失不改判失败——acquire 入队留置语义）。完整功能依赖：前台高清预览/正式下载任务的发起方在 B05/B06——前台类目进入运行期后「前台优先于后台」整体成立。",
+      "plan": "验三点：(1) 前台高清预览与正式下载任务在排队时优先于后台缓存与分析任务——构造并发争用，断言前台任务先启动、后台任务延后；(2) 后台任务不因被压后而丢失或改判失败——压后期间后台任务仍留存并在空档继续；(3) 本条只定相对次序，不新增抢占式中断语义（是否中断在跑任务由 seq 94 原文裁）——调度动作枚举断言。判未实现",
+      "ev": "ev：src/server/platform/port-pool.js:176-184 rankOf（逐字同 seq 94 ev）；src/server/platform/refresh.js:65（逐字：「const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };」——后台任务经池仲裁）。",
+      "status": "待依赖",
+      "depends": [
+        "B05",
+        "B06"
+      ]
+    },
+    "819": {
+      "id": "GM-189",
+      "loc": "甲+乙：参数不另造——limits.js 每键逐项溯源注释（8 口/4 备/3 槽/24 上界/Ajax 3 在途/慢批 2 重叠/1.8s 间隔/>150 批 1s，全部标注 R09-PORT-01 seq 92/1083、R09-IMAGE-SHARED-03 seq 93/1084 条款；头注「不存在访谈新造数值——出处逐项写在本文件注释里」）；Object.freeze、无 setter、不进 loadConfig（无新配置项——tests/unit/platform/limits.test.js 键集枚举断言）；例外只覆盖两条例外所列域、不扩大（limits.js:4-5 头注）。乙面生产链：LIMITS 经 main.js「for (const port of LIMITS.PORT_CANDIDATES)」与 port-pool.js eligible/grant/switchPort 消费（生产运行）。",
+      "plan": "验四点：(1) 并发数与调度参数不存在访谈新造的取值，凡有取值处均能追到冻结原件或本条后发例外所列编号——参数表逐项溯源，无法溯源的取值即不符；(2) 后发例外按 seq 92/1083（Pixiv 全链路端口上限）与 seq 93/1084（共用图片池每口合计）原文取值，本条不另立第二套数值；(3) 例外之外的部分仍照旧，不因例外扩大适用范围——参数项枚举对照；(4) 本条不产生新的可配置项，也不得据此新增用户可见的并发设置——设置项清单 0 命中。判未实现",
+      "ev": "ev：src/server/platform/limits.js:11-32（逐字全表：Object.freeze 12 键，各键上方溯源注释——「PORT_CANDIDATES: Object.freeze([7911, …, 7918]),」「MAX_ALTERNATE_PORTS: 4,」「IMAGE_SLOTS_PER_PORT: 3,」「AJAX_CONCURRENCY_PER_PORT: 3,」「AJAX_SLOW_BATCH_MIN_INTERVAL_MS: 1800,」「IMAGE_LARGE_BATCH_MIN_INTERVAL_MS: 1000,」等）；src/server/main.js:102（逐字：「for (const port of LIMITS.PORT_CANDIDATES) { await portQualifier.qualifyPort({ port, accountUid, cookies }); }」）。",
+      "status": "已实现"
+    },
+    "820": {
+      "id": "GM-192",
+      "loc": "甲类缺席可证：F5 只重载前端页面——src/web 全仓无 beforeunload/unload 监听（grep 0 命中），无任何「页面重载→触发抓取」钩子；抓取轮次唯一触发位＝服务端进程启动（refresh.js 头注「轮次只在进程启动时开启」，main.js 启动钩子唯一 startRound 调用位）；前端既有轮询仅连接 ping（ConnectionBanner）与面板读取（EventSource/fetch /api/artist-panel），均不发起抓取。",
+      "plan": "验两点：(1) 浏览器刷新只重新加载前端与已有数据，不产生新一轮查新任务——刷新前后任务列表比对，无新增查新任务；(2) 本条不得被扩写为禁止一切刷新行为，也不得据此删除启动时的既定调度——启动触发仍按 S09 原文。判未实现",
+      "ev": "ev：grep -rn \"beforeunload|window.onunload\" src/web → 0 命中；src/server/platform/refresh.js:2-3 头注（逐字：「// - 每启动一轮（组合根 main.js 启动钩子调用一次；页面 F5 不触发新轮——轮次只在进程启动时开启，轮内去重使重复 startRound 返回同一轮）。」）；src/server/main.js 启动钩子字面（同 seq 90 ev——唯一触发位）。",
+      "status": "已实现"
+    },
+    "821": {
+      "id": "GM-196",
+      "loc": "乙+甲：限速/节流不另造数值——limits.js 无任何限速秒数/退避秒数（头注「冷却时长一律取平台 Retry-After（http-get 只采集不判定…），因此本表不含任何限速秒数/退避秒数（limits.test.js 以键集枚举断言 0 命中）」）；生产链：429 → pool.run 按响应 Retry-After 登记 GM-196 冷却（port-pool.js:306-310 markRateLimited），冷却期内该口不参与分配（port-pool.js:121 eligible now()<cooldownUntil）；http-get collectHeaders 仅采集 retryAfter 头（http-get.js:90-91「不做产品判定，只采集」）。「保持旧版本现有机制」＝保留型，载体＝http-get 唯一出网通道＋池冷却，无第二套限速实现。",
+      "plan": "验三点：(1) 请求限速与节流参数可追到冻结原件的既有取值，不存在访谈新造数值——参数溯源逐项；(2) 不存在新增的用户可配置限速或节流设置项——设置项枚举 0 命中；(3) 限速与退避在 403/429 下不被绕过（与 seq 49 同向）——故障注入断言请求间隔仍受约束。判未实现",
+      "ev": "ev：src/server/platform/port-pool.js:306-310（逐字：「const outcome = res?.outcome ?? 'ok'; if (outcome === 'http_429') { const retryAfter = Number(res?.retryAfter); if (Number.isFinite(retryAfter) && retryAfter > 0) markRateLimited(grant.port, retryAfter * 1000); return { ok: false, outcome, result: res, port: grant.port, tried }; }」）；src/server/platform/http-get.js:90-91（逐字：「// 151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。」「retryAfter: headers.get('retry-after') ?? '',」）。",
+      "status": "已实现"
+    },
+    "822": {
+      "id": "GM-212",
+      "loc": "两段分判：负向面「不额外开放局域网访问」已交付生产——config.js host 恒定 '127.0.0.1'、无环境变量/配置文件覆盖入口（无局域网暴露开关，缺席可证），listen 生产运行（main.js server.listen(config.port, config.host)）。保留面「监听地址和端口保持旧项目当前版本」不可核：旧版本地服务的监听地址与端口具体取值包内不可核（缺件登记 note 19——原包不含旧项目、冻结原件不含本地服务逻辑）。保留段无法证明「保持」→ 按段级最严判未实现；基线提供后仅补验地址/端口对照，负向面已落地。",
+      "plan": "验三点：(1) 可执行负向断言：服务只绑回环地址（127.0.0.1/::1）、不绑 0.0.0.0；不存在局域网访问开关；不存在开机自启注册项；不存在新增启动器或快捷方式——运行期 socket 绑定地址、设置项、启动项与快捷方式四处枚举，判据均为 0 命中；(2) 「监听地址与端口取值与旧版一致」待基线：包内无旧项目与本机配置文件、冻结原件无本地服务监听逻辑，旧版取值不可核，按 AGENTS.md §1 登记缺件（见 notes），用户提供基线前本项不作已验结论；(3) 不新增远程访问、鉴权或端口自定义等条目——设置项清单 0 命中。判未实现",
+      "ev": "ev：src/server/config.js:28-29（逐字：「// 822：仅回环绑定——host 恒定 127.0.0.1，不提供环境变量/配置文件覆盖入口（无局域网暴露开关）。」「host: '127.0.0.1',」）；src/server/main.js 监听字面（唯一监听位）：「server.listen(config.port, config.host, () => {」；缺件依据＝note 19（旧版监听地址/端口不可核，只报告不补写）。",
+      "status": "未实现"
+    },
+    "823": {
+      "id": "GM-214",
+      "loc": "甲类缺席可证：Windows 开机不自启——package.json scripts 仅 dev/build/start/test:e2e（无安装服务/注册表/计划任务代码），src/ 无自启动安装逻辑（grep 0 命中）；「必须用户主动启动程序」＝唯一启动路径为用户执行 npm start/node src/server/main.js；「浏览器标签关闭不等于停止后端」＝服务端无任何感知标签关闭而停止的逻辑（HTTP 服务无连接计数停机——server.listen 后常驻，缺席可证）。",
+      "plan": "验三点：(1) 系统启动项中不存在本应用后端的自启注册——启动项枚举 0 命中，且程序不自写自启项；(2) 后端只能由用户主动启动——无用户操作时无后端进程；(3) 关闭浏览器标签不停止后端：标签关闭后后端仍存活、任务不中断——进程与任务状态断言。判未实现",
+      "ev": "ev：package.json:9-15（逐字：「\"scripts\": { \"dev\": \"…\", \"build\": \"vite build\", \"start\": \"node src/server/main.js\", \"test\": \"…\", \"test:e2e\": \"playwright test\" }」——无自启项）；src/server/main.js:222-223（逐字：「const server = http.createServer(createHandler({ routes, staticRoot: config.staticRoot })); server.listen(config.port, config.host, () => {」——常驻监听，无停机逻辑）。",
+      "status": "已实现"
+    },
+    "824": {
+      "id": "GM-215",
+      "loc": "「手动启动后端时打开浏览器的方式保持旧版现有逻辑，不额外更改」——核对对象（旧版手动启动时打开浏览器的方式：是否自动打开、打开哪个地址、用哪个浏览器）包内不可核（缺件登记 note 19）；当前 src/ 无启动后打开浏览器的实现（main.js 启动仅 console.log 访问地址，package.json start 仅 node src/server/main.js）。既无法证明「保持」也无被锁定的具体行为可还原 → 未实现（不脑补；基线相关验收项待用户提供后执行）。",
+      "plan": "验三点：(1) 可执行负向断言：服务只绑回环地址（127.0.0.1/::1）、不绑 0.0.0.0；不存在局域网访问开关；不存在开机自启注册项；不存在新增启动器或快捷方式——运行期 socket 绑定地址、设置项、启动项与快捷方式四处枚举，判据均为 0 命中；(2) 「打开浏览器的方式（是否自动打开、打开哪个地址、用哪个浏览器）与旧版既有逻辑一致」待基线：包内无旧项目与本机配置文件、冻结原件无本地服务与启动后端逻辑，旧版取值不可核，按 AGENTS.md §1 登记缺件（见 notes），用户提供基线前本项不作已验结论；(3) 不新增第二种打开方式或可选浏览器设置项——设置与入口枚举 0 命中。判未实现",
+      "ev": "ev：src/server/main.js:223（逐字：「console.log(\\`R275 访问地址: http://${config.host}:${config.port}/\\`);」——无浏览器打开调用；grep -rn \"open|start .*http\" src/server 启动路径 0 命中）；package.json scripts（同 seq 823 ev，无浏览器打开步骤）。",
+      "status": "未实现"
+    },
+    "1036": {
+      "id": "G09",
+      "loc": "已交付：两套序表种子（009_platform.sql:55-58：image=P,Y,D；name=Y,D,P——两套优先级适用对象不同＝分维分表、同一 source_priority 表按 dimension 分行表示一次）与解析器（priority.js）。未交付（乙缺链）：解析器全仓 0 生产调用方（verify-readers TEST_ONLY）——图片维消费（瀑布流展示选源 B05）、名称维消费（画师名称解析 B05/B08）均未接线，「P>Y>D / Y>D>P」尚未在运行期约束任何选源。[选择] 保留（note 6）：优先级唯一实现的模块归属与 B10 设置入口分离。乙不成立 → 未实现。",
+      "plan": "验两套优先级适用对象不混用：(1) 造同一画师同作品在三源均有数据、且图片维与名称维首选源不同的模拟样例，断言图片展示取图片序列最高优先可用来源、画师名称取名称序列最高优先来源，两维结果互不污染；(2) 修改其一配置，另一维取源结果与落盘序表不变；(3) 序表内容方向判据：图片维 P>Y>D、名称维 Y>D>P（以更晚用户修订为准），以单元测试断言序号比较结果，不以文档比对冒充。判未实现（工程零代码）",
+      "ev": "ev：src/server/db/migrations/009_platform.sql:55-58（逐字同 seq 610 ev——image 维 P,Y,D 与 name 维 Y,D,P 分行）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResolver.orderFor … src=0 tests=12」（解析器 0 生产调用方）。",
+      "status": "未实现"
+    },
+    "1044": {
+      "id": "G16",
+      "loc": "已交付生产链（登录入口面＋检测面）：只有 P/D 有软件内登录——routes.js POST /api/platform/login → startLogin 拒绝无协议平台（login.js:146-150 no_login_for_platform 400；PROTOCOLS 仅 P/D 两键 login.js:20-76）；Y 无登录入口缺席可证（AccountPanel 模板「1044：P/D 登录入口在账号管理内（恰两处）；Y 永不出现」，Y 登录按钮永不渲染）；失效检测单点（refresh requires_login → markSessionInvalid，同 812 链；verifySession 身份头核对 login.js:336-338）；「不得为 Yande.re(Y) 新建登录入口」＝甲段（缺席可证：routes/login 无 Y 协议项）。完整功能依赖：「右侧栏上端重要提醒区持续显示失效的具体平台及需要重新登录、点击该提醒进入对应平台既有登录界面」的展示面在 B08（未建；重要区固定顺序依 G29 seq 1053，notes 4 已登记）。",
+      "plan": "验四点：(1) 覆盖关系：软件内登录功能与登录页面只存在 P 与 D 两平台——入口枚举断言 2 命中、Y 的登录入口与登录失效类提醒 0 命中（不得新建）；(2) 触发条件：仅当 P 或 D 实际登录状态失效时，右侧栏上端重要提醒区持续显示具体失效平台与重登提示——注入会话过期使提醒出现，恢复有效后断言提醒消失，显示期间逐帧可见不闪断；(3) 交互：点提醒直达对应平台既有登录界面，全程不出现新增独立弹窗（弹窗类型枚举比对）；(4) 平台登录流程本身不变（对照 S08-3 既有用例）；重要区固定顺序不在本批自验——跨批引用已登记 G29 目标批。判未实现",
+      "ev": "ev：src/server/platform/accounts/login.js:146-150（逐字：「const protocol = PROTOCOLS[platform]; if (!protocol) { const err = new Error('no_login_for_platform'); err.status = 400; throw err; }」）；src/web/platform/AccountPanel.vue:35-36（逐字：「<a href=\"#\" class=\"account-panel__btn\" data-testid=\"login-P\" @click.prevent=\"startLogin('P')\">Pixiv 登录（受控浏览器）</a>」「<a href=\"#\" class=\"account-panel__btn\" data-testid=\"login-D\" @click.prevent=\"startLogin('D')\">Danbooru 登录</a>」）。",
+      "status": "待依赖",
+      "depends": [
+        "B08"
+      ]
+    },
+    "1072": {
+      "id": "RUN-06",
+      "loc": "已交付：序表种子＋解析器（两套顺序的存储/解析面）＋预览回退许可判定（failure.js——「预览临时回退不改变正式图源/原字节/命名」＝正式面选源只经 priority.js、failure.js 不提供任何改变正式选源的入口，头注显式）。未交付（乙缺链）：正式原图选源消费（B06 下载链）、名称/标签维消费（B05/B08）均未接线（priority.pick 0 生产调用方）；「新站点须合法且通过验收才正式启用」的验收流水线运行面（registry.runVerification 0 调用方）；K403 未解决＝状态载体如实 pending_verification（009:71）✓。乙缺链 → 未实现（B05/B06 验收证据登记 notes 5/16/17）。",
+      "plan": "验四点：(1) 正式原图三源相对次序 P>Y>D、名称及标签 Y>D>P——与 seq 1036/1091 共用同一组用例，不重复建第二套判定；(2) 预览临时回退生效时（临时故障未确认下架场景允许低优先来源供预览，判据出处 GM-076=seq 598 同批），断言正式下载来源选择、原字节保全与命名均不因回退改变——回退前后落盘文件哈希与记录字段比对；(3) 新站点须合法且通过验收才正式启用——复用 seq 60/88 的验收门控用例；(4) K403 保持未解决事实，本表不据任何静态校验宣称 K 可用。判未实现",
+      "ev": "ev：src/server/platform/failure.js:8-9 头注（逐字：「// - 正式面不改（1072 (2)(4)）：本文件不提供任何改变正式选源的入口——正式面选源只经 priority.js。」「// - 恢复无粘滞（598 (5)）：许可按行状态即时计算，无粘滞状态存储。」）；src/server/db/migrations/009_platform.sql:67-71（逐字：「INSERT INTO source_adapter (source, state, target_domain) VALUES ('P', 'active', 'https://www.pixiv.net'), ('Y', 'active', 'https://yande.re'), ('D', 'active', 'https://danbooru.donmai.us'), ('K', 'pending_verification', 'https://konachan.com');」）。",
+      "status": "未实现"
+    },
+    "1081": {
+      "id": "R09-FRESH-01",
+      "loc": "与 seq 90 同一判定（双重登记逐字相同，note 7/9 单实现收敛）：启动查新作业生产链、缓存先行、逐账号核验、同轮去重、未完成落盘均见 seq 90 loc/ev（main.js 启动钩子 → startupRefresh.startRound；refresh.js）。完整功能依赖同 seq 90：B05（缓存展示读取面）、B04（GM-324/325 门控 seq 636/637）、B06（RUN-04 seq 1070 恢复消费）。",
+      "plan": "与 seq 90 同一组用例、不重复建第二套判定：其 plan (1)–(6)（缓存先行展示时序、每账号一次在线核验且 6 小时 TTL 不构成跳过、账号＋授权上下文去重、GM-324/325 门控、故障保持旧缓存且未完成事实不冒充成功、F5 不触发新轮与否定面）对本行同样适用；本行判据与 seq 90 互认，收口时以同一测试运行证据覆盖两行、不双计。判未实现",
+      "ev": "ev：互认 seq 90 行 loc/ev（同一实现点单一表示；src/server/main.js 启动钩子字面与 src/server/platform/refresh.js:144-152/93-95 原文见 seq 90 ev，此处不重复引文）。",
+      "status": "待依赖",
+      "depends": [
+        "B04",
+        "B05",
+        "B06"
+      ]
+    },
+    "1082": {
+      "id": "R09-CACHE-01",
+      "loc": "与 seq 91 同一判定（双重登记逐字相同，note 7/9 单实现收敛）：缓存治理组件生产链（main.js sweep→compress 组合根字面；cache-governor.js 三前置逐项回收/原子写/VACUUM）见 seq 91 loc/ev，此处不重复引文。",
+      "plan": "与 seq 91 同一组用例、不重复建第二套判定：其 plan (1)–(5)（保护集清单、三前置逐项证明、一致性/原子性/失败恢复、无新增清理 UI 的否定面、既有 Locked 回归）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "ev：互认 seq 91 行 loc/ev（同一实现点单一表示）。",
+      "status": "已实现"
+    },
+    "1083": {
+      "id": "R09-PORT-01",
+      "loc": "与 seq 92 同一判定（双重登记逐字相同，note 7/9 单实现收敛）：端口池与六项资格核验生产链（main.js LIMITS.PORT_CANDIDATES 循环 → portQualifier.qualifyPort；port-pool.js run 换口纪律；limits.js 8 口/4 备常量）见 seq 92 loc/ev。完整功能依赖同 seq 92：B04（seq 239 出口观测登记）、B05/B06（图片传输消费方）。",
+      "plan": "与 seq 92 同一组用例、不重复建第二套判定：其 plan (1)–(7)（候选 8 口 7911～7918、四类流量覆盖、六项资格、最多 4 备用口与受限出口不凑数、429/401/403/404 不得伪装、成功后落盘校验、耗尽交既有退避）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "ev：互认 seq 92 行 loc/ev（同一实现点单一表示）。",
+      "status": "待依赖",
+      "depends": [
+        "B04",
+        "B05",
+        "B06"
+      ]
+    },
+    "1084": {
+      "id": "R09-IMAGE-SHARED-03",
+      "loc": "与 seq 93 同一判定（双重登记 93/1084 同一规则、G102 局部例外归属 seq 96，note 7/9）：共享图片池每口 3 槽池内实现（limits.js:19、port-pool.js eligible/grant/release）见 seq 93 loc/ev。完整功能依赖同 seq 93：B05/B06（图片传输任务发起方）。",
+      "plan": "与 seq 93 同一组用例、不重复建第二套判定：其 plan (1)–(5)（类别总额 3 槽、24 理论上界、大批次 ≥1 秒间隔、旧每口 2 槽废止、Ajax 与图片池分账）对本行同样适用；高清详情不计入 3 槽的例外判据以 seq 96 为准并回指 seq 93 行 (3)——本行 DOMAIN 正文未附该尾句，不得据此建第二套槽规则。判未实现",
+      "ev": "ev：互认 seq 93 行 loc/ev（同一实现点单一表示）。",
+      "status": "待依赖",
+      "depends": [
+        "B05",
+        "B06"
+      ]
+    },
+    "1085": {
+      "id": "R09-DETAIL-BG-01",
+      "loc": "与 seq 97 同一行移交登记（逐字双重登记）：本批零实现，整簇移交 B05-03，登记全文见 seq 97 loc（跨批引用三列同源行；随 B05-03 收口取证）。",
+      "plan": "与 seq 97 同一组用例、不重复建第二套判定：其 plan (1)–(5)（受控并行、LIFO 仅裁待启动项、已开始不中断、三保留与三个不预设）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "DOMAIN_LOCKED.json:1 list[19]（index=20，seq 1085）decision_ref=G-CAND-103、choice=B、status=LOCKED，detail_document 指向 01_现行需求/ 目录下 R09_HD_DETAIL_BACKGROUND…CONTROLLED_PARALLEL_唯一现行规则.md；与 seq 97（G_CURRENT index=97，id 行 :627）rule 字段逐字比对 0 差异 → 同一规则；detail_document 与正文『16 项验收』在包内均不可核（find 0 命中、无 01_现行需求 目录），缺件只报告不补写，验收判据以正文为限；ledger/rules.jsonl seq 1085 textSha256=48f3a67e…；同批：seq 92、94、95、96、98、99、100；src/ 未建",
+      "status": "未实现"
+    },
+    "1086": {
+      "id": "G-CAND-108",
+      "loc": "与 seq 102 同一行移交登记（逐字双重登记）：本批零实现，整簇移交 B05-03，登记全文见 seq 102 loc（跨批引用三列同源行；随 B05-03 收口取证）。",
+      "plan": "与 seq 102 同一组用例、不重复建第二套判定：其 plan (1)–(4)（成功校验时刻起固定 24 小时、访问不续期、合法完整替换唯一重置、使用中延期回收且不含正式原图/长期封面）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "DOMAIN_LOCKED.json:1 list[20]（index=21，seq 1086）id 与 decision_ref 均为 G-CAND-108（域册沿用 G 编号登记）、status=LOCKED；与 seq 102（G_CURRENT index=102，id 行 :657）rule 字段逐字比对 0 差异 → 同一规则、同一实现；ledger/rules.jsonl seq 1086 textSha256=b36e58b1…；边界随 seq 102：起点/续期归本组，窗口回收归 seq 101、退场丢弃归 seq 103/1087、免验命中归 seq 104/1088；src/ 未建",
+      "status": "未实现"
+    },
+    "1087": {
+      "id": "G-CAND-109",
+      "loc": "与 seq 103 同一行移交登记（逐字双重登记）：本批零实现，整簇移交 B05-03，登记全文见 seq 103 loc（跨批引用三列同源行；随 B05-03 收口取证）。",
+      "plan": "与 seq 103 同一组用例、不重复建第二套判定：其 plan (1)–(4)（仅退出/崩溃触发、临时字节丢弃且下打开重下、已完成缓存与正式下载断点不受影响、应用内切换页面不清理）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "DOMAIN_LOCKED.json:1 list[21]（index=22，seq 1087）id 与 decision_ref 均为 G-CAND-109、status=LOCKED；与 seq 103（G_CURRENT index=103，id 行 :663）rule 字段逐字比对 0 差异 → 同一规则、同一实现；ledger/rules.jsonl seq 1087 textSha256=fb1bfa6d…；边界随 seq 103：字节处置归本组，队列状态清空归 seq 100、TTL 归 seq 102/1086；src/ 未建",
+      "status": "未实现"
+    },
+    "1088": {
+      "id": "G-CAND-110",
+      "loc": "与 seq 104 同一行移交登记（逐字双重登记）：本批零实现，整簇移交 B05-03，登记全文见 seq 104 loc（跨批引用三列同源行；随 B05-03 收口取证）。",
+      "plan": "与 seq 104 同一组用例、不重复建第二套判定：其 plan (1)–(4)（四要件命中直接复用且图片本身免额外联网、要件不全走合法再取、坏源/权限/损坏证实即失效、GM-209/210 元数据照常更新）对本行同样适用；两行收口共用同一测试运行证据、不双计。判未实现",
+      "ev": "DOMAIN_LOCKED.json:1 list[22]（index=23，seq 1088）id 与 decision_ref 均为 G-CAND-110、status=LOCKED；与 seq 104（G_CURRENT index=104，id 行 :669）rule 字段逐字比对 0 差异 → 同一规则、同一实现；ledger/rules.jsonl seq 1088 textSha256=3a365c9b…；同批引用：GM-209 seq 604、GM-210 seq 605、seq 102/1086；src/ 未建",
+      "status": "未实现"
+    },
+    "1090": {
+      "id": "S03-1",
+      "loc": "甲+乙：现状集合（P/Y/D 已站点级验收）默认启用在生产生效——迁移种子 active（009_platform.sql:67-70）＋组合根按 source_adapter.target_domain 组装客户端出网（main.js platformClient：origin 唯一来源＝source_adapter 登记，与 login.baseUrlFor 同源）；「新增来源不需要用户逐一打开总开关」缺席可证（注册表无总开关键、无开关端点——routes.js 头显式「优先级/适配器开关设置端点（B10）」不设）；K 未验收不冒充可用（pending_verification 种子、不建客户端——main.js 注释「K（pending_verification）不产生流量，不建客户端」）。未来新增源的「验收后默认启用」运行面随 seq 60 验收流水线（未接线，本行不重复判定）。",
+      "plan": "验两点，判据须与 seq 60 可区分：(1) 现状人群（本条独有）：已实现且已验收的适配器——P/Y/D 三源，及其它已按协议验收通过的 Booru/原创或社交平台/合法授权来源——启动时初始态全部为启用，接入它们不需逐一打开任何总开关；判据=适配器注册表默认值枚举＋首启快照；(2) 门控：K 在验收未通过前不得被本条置为默认启用，断言其状态保持待验收、不进调度、不冒充可用（当前 K403 未解决，见 seq 1072）；人群边界判据：本条以「已实现＋站点级验收通过」为入集合条件，seq 60 以「未来新增＋真实验收」为条件，同一用例数据不得互推。判未实现",
+      "ev": "ev：src/server/db/migrations/009_platform.sql:67-71（逐字同 seq 1072 ev——P/Y/D active、K pending_verification）；src/server/main.js platformClient 组装字面（唯一客户端组装位）：「function platformClient(source) { if (!platformClients.has(source)) { const origin = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?').get(source)?.target_domain; … platformClients.set(source, client); } return platformClients.get(source); }」。",
+      "status": "已实现"
+    },
+    "1091": {
+      "id": "S03-2",
+      "loc": "已交付：三序表种子（三维分行互异，009:55-58）＋解析器（orderFor 三维独立、assertPreservesBaseSubsequence 不可破坏子序校验、registerNewSource 新源三维队尾插入、availableSources 仅 active 不冒充）。未交付（乙缺链）：解析器 0 生产调用方——「可配置」的调整运行面（设置入口 B10 未建，reorder 无调用方）、「K 及其他新增来源可分别插入任意允许位置」的登记运行面（registerNewSource 无调用方）、三维序表在选源中的运行消费（B05/B08）均未接线。(b) 不成立 → 未实现。",
+      "plan": "验四点：(1) 三序列独立：图片展示来源、画师名称来源、标签来源三张序表分别存在且可独立调整——仅改名称序表后断言图片与标签两张序表及取源结果不变；(2) 不可破坏子序列：图片序表含 P>Y>D、名称与标签序表含 Y>D>P，逆序配置注入被拒绝或规范化——判据=落盘生效序表的序号比较；(3) K 及其它新增来源可在每张序表各自任意允许位置插入、设置中调整（与 seq 76 的队尾默认互补：默认在尾、允许手动插入原来源之间）；(4) 尚未实现或未验收来源不得冒充可用——可选枚举中仅出现已验收源。判未实现",
+      "ev": "ev：src/server/platform/priority.js:49-60 assertPreservesBaseSubsequence（逐字：「function assertPreservesBaseSubsequence(dimension, nextOrder) { const base = dimension === 'image' ? ['P', 'Y', 'D'] : ['Y', 'D', 'P']; const positions = base.map((s) => nextOrder.indexOf(s)); if (positions.includes(-1)) { throw Object.assign(new Error('missing_base_source'), { status: 400 }); } …」）；node tools/verify-readers.mjs（createPriorityResolver 四符号均 TEST_ONLY src=0）。",
+      "status": "未实现"
+    },
+    "1094": {
+      "id": "S06",
+      "loc": "四件能力分判：故障分类与健康判定已交付且部分进入生产——isLineFault 经 port-pool.js:261 switchPort 进入生产换口判定（仅出口侧线路故障可换口）；「无守护进程、无专属操作页面、无硬编码环境」甲段缺席可证（network-health.js 无定时器/无路由注册/模块内无写死主机端口）。未交付（乙缺链）：线路验证（verifyLine）与自动切换/安全回退（pickHealthyLine：取第一条健康线、全故障返回 null 不采用故障线）全仓 0 生产调用方（verify-readers TEST_ONLY）——「整合入主程序、既定网络请求/下载重试/任务恢复流程」的运行面未建（egress={kind:'proxy'} 线路族无消费方；端口池 {kind:'port'} 选口是另一规则族 R09-PORT-01，不代判本条）。乙段缺链 → 未实现。",
+      "plan": "验五点：(1) 四件能力在程序内存在且可追到同一子系统（健康判定、故障分类、线路验证与切换、安全回退），不是四个互不相干的散点——模块与调用关系枚举；(2) 不新增独立守护进程：进程清单中无第二个常驻进程——运行期进程枚举；(3) 不新增专属操作页面：路由与导航入口 0 命中，左主导航已整体取消（G-CAND-136，seq 129），也不得借此新开入口；(4) 无硬编码环境：线路与环境取值来自配置或探测结果，源码中无写死的主机或端口环境常量——静态扫描；(5) 与图片管理无关的线路管理不得迁入——功能清单不含该类条目。判未实现",
+      "ev": "ev：src/server/platform/network-health.js:27-35（逐字：「// 线路验证与切换：按候选顺序验证，取第一条健康线路；安全回退＝全部故障时不选任何线路（返回 null，调用方按直连/既有路径处理），不采用已验证故障的线路。」「export async function pickHealthyLine(lines, targetUrl, { verify = verifyLine } = {}) { for (const line of lines) { const verdict = await verify(line, targetUrl); if (verdict.ok) return { line, verdict }; } return { line: null, verdict: null }; }」）；grep -rn pickHealthyLine src/ 仅 network-health.js 定义（0 生产调用方）；src/server/platform/port-pool.js:261（逐字：「if (!isLineFault(outcome)) return { allowed: false, reason: 'not_a_switchable_failure' };」——isLineFault 生产消费位）。",
+      "status": "未实现"
+    },
+    "1095": {
+      "id": "S08",
+      "loc": "甲类（解释纪律的禁止面，缺席可证）：三个子功能各自独立落点、无互推实现——S08-1 展示白名单（repository.js listAccounts SELECT 列面）、S08-2 停用（routes disable 端点→repository.disableAccount）、S08-3 Pixiv 受控浏览器登录（login.js startLogin/runFlow）为三个独立代码路径，互不引用对方符号（grep：login.js 不 import S08-1/S08-2 面以外的判定，repository.js 无登录逻辑）；页面拆分未覆盖既有登录/账号安全 Locked——登录验证协议唯一实现在 login.js PROTOCOLS（P/D 各自 verify），无第二套会话判定（sessions.js 会话事实单点）。不将一次 D 选择解释为三个子功能同进退＝三行（1096/1097/1098/1099）各自独立判定。",
+      "plan": "无施工动作。判表纪律的核验动作（甲类）：(1) 核验 seq 1096/1097/1098/1099 四行 plan/ev 各自独立取证、互不以对方结论为证据（无相互推导）；(2) 核验无任何实现/方案以「页面拆分」为名改写既有登录与账号安全 Locked（1098 凭据密文、1097 停用确认等各自保留原判据）。核验通过即纪律当前成立；三个子功能本体交付后随各行收口复核",
+      "ev": "ev：src/server/platform/accounts/login.js:19-20（逐字：「// 站点登录/验证协议（登录域职责，与适配器取数协议分离；§11 行 1—3）。」「const PROTOCOLS = {」——唯一登录验证实现）；src/server/platform/sessions.js:6 头注（逐字：「// 会话有效事实只在这里存一份（§2.3 不落盘运行态）；凭据密文落 platform_credential（§2.4）。」——事实单点，无第二表示）。",
+      "status": "已实现"
+    },
+    "1096": {
+      "id": "S08-1",
+      "loc": "甲+乙：禁止面缺席可证——platform_account 表无备注/别名列（009_platform.sql:73-74 注释即判据：「恰为这些列…无备注/别名列（1096 禁止面）」），routes 无改名/备注端点（端点枚举仅五类），AccountPanel 无任何输入控件（模板注释「无备注/改名控件、无输入框」）；展示恰三字段生产链：repo.listAccounts SELECT 列面即白名单（repository.js:9-18 恰 platform/accountUid/platformUsername 三列）→ GET /api/platform/accounts（routes.js:14-17）→ AccountPanel 行渲染恰三 span（AccountPanel.vue:15-17）。生产消费：App.vue 挂载 + web/api.js fetchAccounts。",
+      "plan": "验三点：(1) 账号设置与管理界面不存在本地显示备注、人工改名的新增或编辑入口——控件与路由枚举 0 命中，且数据模式中无备注或别名类可写字段；(2) 账号信息展示字段恰为三项（平台、稳定身份标识、平台当前用户名），不多不少——展示字段清单比对；(3) 人工改名禁令不外延到平台自身用户名（后者是展示值，不是本地可编辑字段）——字段可写性断言。判未实现",
+      "ev": "ev：src/server/platform/accounts/repository.js:9-18（逐字：「// 展示白名单恰三项（1096 (2)）：SELECT 列面即白名单，无第四列出口。」「function listAccounts() { return db.prepare(\\`SELECT platform, account_uid AS accountUid, platform_username AS platformUsername FROM platform_account WHERE status = 'active' ORDER BY id\\`).all(); }」）；src/web/platform/AccountPanel.vue:15-17（逐字：「<span class=\"account-panel__platform\" :data-testid=\"'account-platform-' + acc.platform\">{{ acc.platform }}</span>」「<span :data-testid=\"'account-uid-' + acc.platform\">{{ acc.accountUid }}</span>」「<span :data-testid=\"'account-name-' + acc.platform\">{{ acc.platformUsername }}</span>」）。",
+      "status": "已实现"
+    },
+    "1097": {
+      "id": "S08-2",
+      "loc": "乙类生产链：选择账号（AccountPanel 行内「停用」按钮 confirmTarget=acc）→ 明确二次确认（对话框「确认停用」data-testid=disable-ok，未确认不发起请求）→ POST /api/platform/accounts/:platform/:accountUid/disable 携 confirm（api.js:28-34，稳定账号标识沿链传递）→ 服务端 confirm!==true 即 400 且无任何凭据删除动作（routes.js:21-27）→ repo.disableAccount 单事务 status='disabled'＋DELETE platform_credential（repository.js:61-66）→ login.sessionDisabled 同账号作用域失效本地会话（login.js:350-352：仅当前会话属于被停用账号才失效，同平台另一账号不牵连）＋cancelFlow 终止在途登录流程。「移除仅作用于本地身份验证状态，不触远端、不删项目历史资源」甲段：disableAccount 无任何出网调用、不触 work*/artist* 表。",
+      "plan": "验四点：(1) 可对指定平台的指定账号执行停用，且必须先经明确的二次确认——未确认时无凭据删除动作；(2) 停用后本地有效登录凭据与会话配置被移除，不再可复用——凭据存储与复用路径断言；(3) 停用不触达远端：不产生注销或解绑类远端请求，也不删除项目历史资源——请求日志与本地资源快照比对；(4) 停用不等于删除作品、画师或下载记录——记录与文件哈希不变。判未实现",
+      "ev": "ev：src/server/platform/routes.js:21-27（逐字：「// 1097 (1)：必须先经明确二次确认——缺 confirm:true 即 400，无任何凭据删除动作。」「if (!body || body.confirm !== true) { const err = new Error('confirm_required'); err.status = 400; throw err; }」）；src/server/platform/accounts/repository.js:61-66（逐字：「function disableAccount(accountId, { now }) { withTransaction(db, () => { db.prepare(\"UPDATE platform_account SET status = 'disabled' WHERE id = ?\").run(accountId); db.prepare('DELETE FROM platform_credential WHERE account_id = ?').run(accountId); }); }」）；src/server/platform/accounts/login.js:350-352（逐字：「function sessionDisabled(platform, accountUid) { if (sessionAccountUid(platform) === accountUid) invalidateSession(platform); }」）。",
+      "status": "已实现"
+    },
+    "1098": {
+      "id": "S08-3/Pixiv",
+      "loc": "乙类生产链：受控浏览器辅助登录（[选择]5 已登记：puppeteer-core 连本机已装 Chrome/Edge、专用 user-data-dir 开受控窗口，login.js puppeteerLauncher:86-114）→ POST /api/platform/login（routes.js:48-55）→ startLogin（同平台在途去重 login.js:151-152）→ runFlow 轮询窗口 Cookie 与落点 URL 自动提取并验证（login.js:182-204——全程无手贴 Cookie 步骤）→ 稳定 UID 校验（P：verify 取 /ajax/user/:uid/profile 且身份头与 uid 一致 login.js:34-46；D：/profile.json 身份核验）→ 加密保存仅密文（aes-256-gcm encryptCredential login.js:116-130；platform_credential 表仅 cipher/iv 列 009:85-91「仅密文落盘」）→ activateSession 激活并复用（sessions.js）。失效重新授权＝同入口再次登录（lapsed→recovered 恢复事件，同 813 链）；账号隔离＝凭据按 platform_account 行隔离存储、cookiesFor 按 accountUid 读取（login.js:316-331）。",
+      "plan": "验四点：(1) 选择 Pixiv 登录时启动受控浏览器窗口，用户在其中完成登录——启动行为断言；(2) 登录后程序自动提取并验证会话状态，不要求用户手工粘贴 Cookie——正常流程中无手工粘贴步骤，会话验证结果可见；(3) 会话加密保存并在后续请求中复用——存储介质与复用路径断言，明文落盘 0 命中；(4) 失效后走重新授权，稳定 UID 校验与账号隔离按既有 Locked，本条不新增第二套校验；且不得因入口整合而移除该流程（与 seq 1099 同一实现）。判未实现",
+      "ev": "ev：src/server/platform/accounts/login.js:188-196（逐字：「const cookies = await handle.cookies(); const uid = protocol.uidFromPath(await handle.pageUrl()); if (!cookies || (protocol === PROTOCOLS.P && !uid)) return; // 登录未完成，继续等 flow.status = 'verifying'; const verdict = await protocol.verify({ baseUrl, cookies, uid }); if (verdict.ok) { await completeLogin(flow, { cookies, uid: verdict.uid, username: verdict.username }); }」）；src/server/platform/accounts/login.js:220-221（逐字：「// 加密保存（1098 (3)）：仅密文落盘。」「repo.saveCredential(accountId, { ...encryptCredential(credentialKey, cookies), now: now() });」）；src/server/db/migrations/009_platform.sql:85-87（逐字：「-- 1097/1098：仅密文落盘（cipher/iv），无明文列。」「CREATE TABLE platform_credential (」）。",
+      "status": "已实现"
+    },
+    "1099": {
+      "id": "S08-3",
+      "loc": "乙+甲：登录/重新授权入口整合到平台账号管理——AccountPanel.vue 行内「重新登录」按钮（:35 区）＋页内 P/D 登录按钮恰两处（AccountPanel.vue:35-36，1044 面），组件挂载于 App.vue「<AccountPanel v-else-if=\"route.page === 'platform'\" />」；取消多余独立「登录浏览器」导航/管理入口＝甲段缺席可证（App.vue 路由页枚举无登录浏览器页，routes 无独立导航/管理端点——routes.js 端点枚举即证据）；Pixiv 专用浏览器辅助登录、自动验证会话、加密保存及复用保留＝同 seq 1098 生产链（不因整合移除原流程）。",
+      "plan": "验四点：(1) 登录与重新授权入口位于对应平台账号管理内，不在其它位置另设——入口枚举断言；(2) 独立的登录浏览器导航或管理入口不存在——导航项与路由枚举 0 命中；(3) Pixiv 辅助登录流程与验证会话仍可用（入口整合不等于移除流程）——按 seq 1098 判据抽样；(4) 不新增导航项或独立页面以承载登录——导航清单与 seq 129 的取消结论一致。判未实现",
+      "ev": "ev：src/web/App.vue:10（逐字：「<AccountPanel v-else-if=\"route.page === 'platform'\" />」）；src/web/platform/AccountPanel.vue:35-36（逐字同 seq 1044 ev——登录入口恰两处、均在账号管理面板内）；src/server/platform/routes.js:9（逐字：「不新增：…独立登录浏览器导航/管理入口（1099）…」）。",
+      "status": "已实现"
+    }
+  },
+  "notes": [
+    "回填轮（2026-11-09）改判基础：主控实跑 B02 域测试 177 tests / 176 pass / 0 fail / 1 skipped（skip＝本机 8 候选口被占用的环境自适应分支，tests/unit/platform + tests/integration/platform）；两次机械扫描（① 拟判「已实现」行最后一跳符号的 src/ 非定义命中 grep；② node tools/verify-readers.mjs：ZERO-READER 0 / TEST_ONLY 87 / 通过 455）全文见 fillback-report.md §2。改前基线 snapshots/fill-pre-fillback-r6.json（SHA-256 BDD50BF79DE728A90998D79D38AA9D81E8B0551C4E540277B5E5B4B449CE51F1，145020 B）逐字节复算一致后全量重写。终态：已实现 22 / 待依赖 13（depends 结构化数组） / 不符 0 / 未实现 36 / 不涉及 4。",
+    "单实现收敛：seq 1036（G09）、1072（RUN-06）、1091（S03-2）、76（G-CAND-82）是同一优先级业务规则的不同侧面，四行 loc 均指向将来 B02/M03 唯一来源优先级解析器，互指见各条 ev（AGENTS.md §3）。三序列颗粒度以 S03-2 为准（图片/名称/标签各自独立），G09/RUN-06/G-CAND-82 的两套或两条表述为同事实的并读，不据此建第二套。",
+    "人群切分：seq 1090（S03-1）与 seq 60（G-CAND-65）共用默认启用实现但覆盖人群不同——1090=已实现且已站点级验收的现状集合（含 K 验收后），60=未来新增且真实验收的图源并给单独关闭例外；两行验收计划各带人群边界判据，同一用例数据不得互推。",
+    "失效编号事实：seq 60 正文引用的 G-CAND-11 在现行 G 册实测 0 记录，且列于 RULE_PRECEDENCE_G557.json 第 7 键 13 条失效清单（artifacts/B00/fill.json seq 1115 行已登记）。本组只按 G-CAND-65 正文自身取判据（新源默认启用＋可单独关闭；现有基础图源不因此获得逐站暂停入口），不复活失效编号——避免把 G11 的可执行语义写入本工程，与 B00 seq 1115 的「不含功能删除断言」出口一致。",
+    "跨批引用登记（BATCH_PLAN.md §6 三列格式，均未收口）：源 seq 49｜目标 seq 1092（S04）｜B04；源 seq 49｜目标 seq 31（G-CAND-36）｜B08；源 seq 1044｜目标 seq 1053（G29 重要区固定顺序）｜B08。本批未自行实现上述规则，也未据此判不涉及。",
+    "移交：seq 1072 的「预览临时回退不改变正式图源/原字节/命名」——来源选择判定接口在 B02，回退行为与正式下载产物证据分别在 B05（预览）、B06（正式下载）收口，B02 不得当作已验；seq 88 的画师人工确认与禁止错误跨源关联以 B03 既有产物为核对对象。",
+    "[选择] 登记：seq 1036 loc（优先级唯一实现的模块归属与 B10 设置入口分离，原件未规定代码组织，替代方案被 AGENTS.md §3 排除）；seq 1044 loc（P/D 登录检测落 M03、失效提醒展示落侧栏通知域的分层，理由与替代方案见该 loc）。其余 9 条判据均直接可落条文与包内位置，未作原件未规定的取舍。",
+    "双重登记 8 组逐字核实结果：90/1081、91/1082、92/1083、97/1085、102/1086、103/1087、104/1088 七组 rule 正文 0 差异，判同一规则；93/1084 前 569 字一致，唯一差异为 seq 93（G 册版）末尾多 50 字【G102局部例外】，该例外主体由 seq 96（G-CAND-102）独立成条为准，故亦判同一规则、不建两套。八组均两边 loc 同指一处、ev 互认对方 seq＋原件位置。",
+    "无 DOMAIN 双重登记的 7 行（94/95/96/98/99/100/101）：DOMAIN_LOCKED.json 实测 24 条（list[0]～list[23]）逐条枚举不含其编号，判据以 G 册正文为准；1082 记录无 decision_ref/status 字段、1086–1088 的 id 沿用 G-CAND-108/109/110，均系域册登记格式差异、不改同一性判定。",
+    "单实现收敛（Pixiv R09 簇，AGENTS.md §3）：启动查新作业（90=1081）、缓存治理组件（91=1082）、端口池选择器（92=1083）、图片池槽计数（93=1084）、槽仲裁（94）、高清详情专属通道与 LIFO 队列（95/96/97=1085/98/99/100）、详情临时缓存管理器（101、102=1086、103=1087、104=1088）——共七个将来实现点，行间只裁各自侧面、互不吞并（边界见各 ev）。",
+    "缺件与悬空引用报告（只报告不补写，AGENTS.md §1）：seq 95 尾句所引 R09_HD_DETAIL_DEDICATED_CHANNEL_唯一现行规则.md、seq 97/1085 所引 R09_HD_DETAIL_BACKGROUND_LIFO_CONTROLLED_PARALLEL_唯一现行规则.md 及『16 项验收』清单全包检索 0 命中，包内亦无 01_现行需求 目录；seq 101 正文引用的 G75 即 G-CAND-75（G_CURRENT_EFFECTIVE_CLEAN.json index=69，seq 69，B06），存在且经 G-CAND-85（seq 79）确认仍有效（GM-038 存在，seq 693，B05）。相关行判据一律以条文正文为限。",
+    "本轮新增跨批引用登记（§6 三列，均未收口）：seq 90/1081｜GM-324 seq 636、GM-325 seq 637、S09 seq 1100｜B04；seq 91/1082｜GM-120 seq 740｜B06；seq 92/93/1083/1084/94/95｜G-CAND-95 seq 89（32MiB 正式下载与落盘验证）｜B06；seq 101｜GM-038 seq 693｜B05；seq 101｜G-CAND-75 seq 69｜B06。同批关联：GM-188/189/196（818/819/821）、GM-119（811）、GM-209/210（604/605）、S06（1094）。",
+    "[选择] 登记（本轮新增两处）：seq 94 plan (5)（仲裁实现参数：原文明确不定秒数/预留口数/抢占阈值，采内置常量＋队列观测收敛）；seq 96 plan (4)（详情专属通道并行上限：原文禁无限并发、未给数值且 seq 97/1085 明文『不预设固定并行数/每口专属槽数』，采内置有界预算不暴露设置项）。其余判据直接落条文与包内位置。",
+    "不涉及依据（BATCH_PLAN.md §6.2「须写明证据编号」）：seq 596/597/600 的撤销性证据即其正文自身（逐字『本题为旧规则；以Q216最新规则为准。』），出处 GM_F03.json index=3/4/7 与 ledger/rules.jsonl textSha256=4c94d94e…/3acbc6ec…/4c94d94e…（596 与 600 同文同哈希、独立编号各占一行）。Q→GM 映射由包内先例固定：GM-076 正文自题 'Q76-C'、GM-312 引 'Q310'/'Q311-B'、GM-309 引 'Q209'/'Q210'，故 Q216＝GM-216（seq 606，GM_F03.json index=13）。三条正文零主题遗留，原题内容不可考——按原件状态如实登记，不脑补。",
+    "互指登记（已收口）：① seq 606（GM-216）ev 已登记被 seq 596/597/600 转指，并按其正文独立判未实现，未因三条转指而豁免或吞并；② seq 603/607/608 已填写，与 seq 595/598 ev 中「换源 vs 保留/确认/失效标记」的对象分工边界见各条 ev；③ seq 606 与 seq 599 按 R18/AI 双主题互指（互不替代）；④ seq 602（GM-087）与 seq 594 共用候选纳入路径互指；⑤ seq 613（GM-329）与 seq 598 的标签侧纪律互指。",
+    "本轮跨批引用登记（§6 三列，均未收口）：源 seq 594｜目标 seq 636（GM-324，GM_F04.json index=23）｜B04；源 seq 594｜目标 seq 637（GM-325，GM_F04.json index=24）｜B04。RUN-08（seq 1074，B11）仅用于固定 Q216 身份的旁证，不构成对 B11 的验收依赖，故不登记为跨批引用。",
+    "移交：seq 598 —源 B02 → 验收证据在 B05（封面/预览展示）",
+    "移交：seq 598 —源 B02 → 验收证据在 B06（正式下载落盘）",
+    "seq 594 的 choice 字段逐字为「待核对」（GM_F03.json index=1）：02 现行册内该正文仍按 AGENTS.md §2 第 4 级生效；09_需求补全与用户裁决/当前仍待核实的需求缺口.md 实测不含 GM-012（该文件 'GM' 字面命中仅两行），故不按未决项处理、照常判未实现，该标注只入 ev 不入判据。",
+    "缺件登记（AGENTS.md §1 只报告不补写）：旧版行为对照基线缺件（seq 814/822/824）——原包不含旧项目与本机配置文件（09_需求补全与用户裁决/当前仍待核实的需求缺口.md:9「原包不含旧项目」）；冻结的 userscript sources/frozen/Yande.re 瀑布流浏览-0.37.5.user.js 中 localhost/127.0.0.1/0.0.0.0/端口/监听/listen( 与 多实例/单实例/互斥/BroadcastChannel 均 0 命中，不含本地服务与旧版多实例处理逻辑，不能作为旧行为基线。逐条不可核项：seq 814（GM-174）旧项目多实例/多浏览器并发访问的具体既有机制不可核；seq 822（GM-212）旧版本地服务的监听地址与端口具体取值不可核；seq 824（GM-215）旧版手动启动时打开浏览器的方式（是否自动打开、打开哪个地址、用哪个浏览器）不可核。本表不填任何猜测取值；三行 plan 只保留不依赖基线的可执行负向断言（不新增、不擅自改动），基线相关验收项待用户提供后执行。",
+    "一审 N-02…N-12 登记（不整改；用户 2026-11-03 裁定非阻断项只登记不整改）：N-02（seq 1036/1091）1036 loc 写「两张序表」与 1091/610 的「三张独立序表」口径不一致，该取舍未标 [选择]；N-03（seq 820）loc 写「与 seq 13 同一处」而 ev 写「互不替代」，13 为逐画师启停禁止面、主题不同；N-04（seq 602）原件「按原DPY新作品规则进入瀑布流」未落点，plan 只引 seq 594 的准入与去重，DPY 规则属 GM_F10 域（B05）未登记；N-05（seq 606）原件「覆盖此前AI专门规则」未验，plan 只验「不存在 AI 判别/筛选」，未处理被覆盖的旧规则；N-06（seq 813）loc/ev 把抓取与下载恢复整体挂 RUN-04（seq 1070，B06），RUN-04 只裁正式下载任务，抓取侧恢复在 GM-058（seq 616，B04）未登记；N-07（seq 1098）「失效时重新授权、稳定UID校验及账号隔离按既有 Locked」无目标 seq 与批；N-08（seq 612）plan 要求旧版实际 UI 逐项对照，而包内无旧项目（缺口 :9）、§3 禁止运行旧工程、visual-spec 快照不得作业务规则依据；N-09（seq 811、1072）跨批移交只写去向批次，未按 §6 三列登记目标 seq；N-10（seq 1095、1097）引 RUN-11 写 DOMAIN_LOCKED.json index=11，B00 同条为 index=12（list[11]）；N-11（seq 65、601、603、610、815、818 的 plan 指定项）轻量夹带：含作品与来源标识、来源侧作品 ID、不发起网络请求/四来源、不新增第四种维度、不引入断线队列、不丢失/不抢占等可测化断言超出原文用词；N-12（表尾缺件段）写「两个 MD 名及 16 项验收清单全包检索 0 命中」，实际缺的是对应文件，字符串本身见规则正文自引。",
+    "回填轮新增跨批引用登记（§6 三列，均未收口）：源 seq 92/1083｜目标 seq 239（G-CAND-251 出口观测登记生产供给方，setExitMapping 唯一登记口，port-pool.js:86）｜B04；源 seq 813｜目标 seq 1070（RUN-04 未完成任务恢复执行面）｜B06。既存登记（本表 notes 4/11/15/16/17）继续有效。",
+    "回填轮判定口径提示（分支 D 适用面，防「同一判据两套适用」）：乙类行（要发生的动作）以生产调用链为准——604/609/610/611/613/603/608/595/598 的符号面已交付但 0 生产调用方，判未实现（(b) 不成立不写待依赖）；甲/保留型行（13/65/599/605/606/607/820/823/1095 等）以缺席可证＋载体归属为准，不要求生产调用链（BATCH_PLAN.md §6 判定分支 D (甲) 原文）。乙类已判待依赖的行（90/92/93/94/602/811/812/813/818/1044 及双重登记 1081/1083/1084）均满足三条件 (a)(b)(c)。",
+    "回填轮新增跨批引用登记（§6 三列，均未收口）：源 seq 92/1083｜目标 seq 239（G-CAND-251 出口观测登记生产供给方，setExitMapping 唯一登记口，port-pool.js:86）｜B04；源 seq 813｜目标 seq 1070（RUN-04 未完成任务恢复执行面）｜B06。既存登记（本表 notes 4/11/15/16/17）继续有效。",
+    "回填轮判定口径提示（分支 D 适用面，防「同一判据两套适用」）：乙类行（要发生的动作）以生产调用链为准——604/609/610/611/613/603/608/595/598 的符号面已交付但 0 生产调用方，判未实现（(b) 不成立不写待依赖）；甲/保留型行（13/65/599/605/606/607/820/823/1095 等）以缺席可证＋载体归属为准，不要求生产调用链（BATCH_PLAN.md §6 判定分支 D (甲) 原文）。乙类已判待依赖的行（90/92/93/94/602/811/812/813/818/1044 及双重登记 1081/1083/1084）均满足三条件 (a)(b)(c)。"
+  ]
+}

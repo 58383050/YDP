@@ -1,13 +1,21 @@
 <template>
-  <div class="source-buttons" :class="{ 'source-buttons--dark': dark }" :style="cssVars" data-testid="account-buttons">
+  <div
+    class="source-buttons"
+    :class="{ 'source-buttons--dark': dark }"
+    :style="cssVars"
+    data-testid="account-buttons"
+    :data-mode="mode"
+  >
     <!-- 账号记录经 props 从既有本地读取面取得；界面只读这份本地数据，不抓取（裁定三）。
          左键（B12 已登记移交）：账号记录无权威主页字段，不渲染为链接、不发明 URL，
-         悬停提示说明「主页地址待平台核实」；右键 = 人工「正常 / 停用」两项动作（seq 144）。 -->
-    <div class="source-buttons__row" data-testid="artist-row">
+         悬停提示说明「主页地址待平台核实」；右键 = 人工「正常 / 停用」两项动作（seq 144）。
+         两种显示面共用本组件（不复制第二份实现）：list＝M3 独立账号按钮面（标签取记录显示名），
+         row＝画师行内 P/Y/D（同平台多账号 P1/P2，seq 119）。 -->
+    <div class="source-buttons__row" :data-testid="mode === 'list' ? 'artist-row' : 'artist-row-sources'">
       <a
         v-for="item in visibleAccounts"
         :key="item.id"
-        :title="'主页地址待平台核实'"
+        :title="item.title"
         :data-testid="'account-button-' + item.id"
         class="account-button"
         :class="'account-button--' + item.kind"
@@ -26,7 +34,12 @@
       </a>
     </div>
 
-    <button class="source-buttons__theme" data-testid="theme-toggle" @click="dark = !dark">
+    <button
+      v-if="mode === 'list'"
+      class="source-buttons__theme"
+      data-testid="theme-toggle"
+      @click="dark = !dark"
+    >
       {{ dark ? '亮色主题' : '暗色主题' }}
     </button>
 
@@ -49,19 +62,8 @@
         class="account-menu__entry"
         data-testid="account-menu-entry"
         :data-issue="menu.faults.map((f) => f.issue).join(' ')"
-        @click="detailOpen = !detailOpen"
+        @click="openReview"
       >详细记录</button>
-      <div v-if="detailOpen" class="account-menu__detail" data-testid="account-menu-detail">
-        <!-- B14 批内移交 M4：入口只携带同一故障对象标识（sharedIssueId），不冒充已进 F13；
-             F13 处理入口宿主（ReviewWorkbench，#/review/:itemId?）随 M4 建面提供。 -->
-        <div class="account-menu__entry-note" data-testid="account-menu-entry-note">处理入口随审核工作台（M4）提供</div>
-        <div
-          v-for="f in menu.faults"
-          :key="f.kind"
-          class="account-menu__detail-item"
-          data-testid="account-menu-detail-item"
-        >{{ faultRecordLine(f) }}</div>
-      </div>
       <div v-if="actionError" class="account-menu__error" data-testid="account-menu-error">{{ actionError }}</div>
     </div>
   </div>
@@ -72,6 +74,7 @@ import tokens from '../shell/tokens.json';
 
 const AB = tokens.accountButtons;
 const C = tokens.colors;
+const L = tokens.layout;
 const FAULT = AB.fault.main;                 // #A54438（G-CAND-183 / V01=A）
 const IDENTITY = AB.identityPending.main;    // #66509B（G-CAND-184 / V02=B）
 const BORDER = AB.stateBorderWidthPx;        // 2px（G-CAND-187 / V05=B）
@@ -84,13 +87,44 @@ const TYPE_LABEL = {
   [KIND.identityPending]: '账号关联/归属待确认',
 };
 
+const HOME_TITLE = '主页地址待平台核实';
+
+// seq 119：同一画师同一平台多个已确认独立账号，用平台字母＋稳定顺序编号（P1/P2、Y1/Y2、D1/D2），
+// 单账号保持原字母（不强加 1）。顺序＝读取面给出的账号记录顺序（身份域 ORDER BY id，稳定）。
+// 本函数是这条显示规则的唯一实现：画师行内主来源与「其他来源」浮层都只调用它。
+export function sourceLabels(accounts) {
+  const counts = new Map();
+  const letterOf = (platform) => String(platform).trim().charAt(0).toUpperCase();
+  for (const account of accounts) {
+    const letter = letterOf(account.platform);
+    counts.set(letter, (counts.get(letter) ?? 0) + 1);
+  }
+  const seen = new Map();
+  const labels = new Map();
+  for (const account of accounts) {
+    const letter = letterOf(account.platform);
+    if (counts.get(letter) > 1) {
+      const n = (seen.get(letter) ?? 0) + 1;
+      seen.set(letter, n);
+      labels.set(account.id, `${letter}${n}`);
+    } else {
+      labels.set(account.id, letter);
+    }
+  }
+  return labels;
+}
+
 export default {
   name: 'SourceButtons',
   // 真实账号记录输入（SR-M3-B06）：来自既有本地只读取面 GET /api/artist-panel 的 accounts，
   // 形状见 query.js；七态状态矩阵夹具在 tests/e2e/fixtures/，本组件不含任何固定数据。
-  props: { accounts: { type: Array, default: () => [] } },
+  // mode: 'list'＝M3 账号按钮面（标签＝记录显示名）；'row'＝画师行内来源按钮（标签＝P/Y/D 与编号）。
+  props: {
+    accounts: { type: Array, default: () => [] },
+    mode: { type: String, default: 'list' },
+  },
   data() {
-    return { dark: false, hoverId: null, menu: null, detailOpen: false, actionError: null };
+    return { dark: false, hoverId: null, menu: null, actionError: null };
   },
   computed: {
     // 颜色唯一出处 = tokens.json（§6.5）：组件经 CSS 变量只读 token，不写字面色值（SR-M3-B07）。
@@ -102,7 +136,12 @@ export default {
         '--sb-light-surface': C.light.surface,
         '--sb-border-light': C.light.border,
         '--sb-border-dark': C.dark.border,
+        '--sb-gap': `${L.gapPx}px`,
+        '--sb-radius': `${L.radiusPx}px`,
       };
+    },
+    labels() {
+      return this.mode === 'row' ? sourceLabels(this.accounts) : null;
     },
     viewModels() {
       return this.accounts.map((a) => this.toViewModel(a));
@@ -122,11 +161,14 @@ export default {
       const isFault = kinds.includes(KIND.homepageFault);
       const isIdentity = kinds.includes(KIND.identityPending);
       const primary = isFault ? KIND.homepageFault : isIdentity ? KIND.identityPending : null;
+      const label = this.labels === null ? a.displayName : this.labels.get(a.id);
       return {
         id: a.id,
         state: a.health.state,
         kind: isFault ? 'homepage_fault' : isIdentity ? KIND.identityPending : 'normal',
-        label: a.displayName,
+        // 行内标签只有字母/编号，可核实文字（显示名、待核实说明）进悬停提示。
+        label,
+        title: this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE,
         secondary: isFault && isIdentity,
         tooltip:
           primary === null
@@ -161,11 +203,12 @@ export default {
     },
     openMenu(item) {
       this.menu = item;
-      this.detailOpen = false;
       this.actionError = null;
     },
-    faultRecordLine(f) {
-      return f.detail ? `${TYPE_LABEL[f.kind]}｜${f.detail}` : TYPE_LABEL[f.kind];
+    // seq 184 接收（方案卷 1 §141）：入口改为路由跳转，携带同一故障对象标识（sharedIssueId），
+    // 打开审核工作台（#/review/?issue= 精确形态）；定位与未找到退路由工作台承担（499）。
+    openReview() {
+      location.hash = `#/review/?issue=${encodeURIComponent(this.menu.faults[0].issue)}`;
     },
     // 右键动作：经既有写端点持久化（POST /api/accounts/:id/action，只改本地库）；成功后整页重取
     // 既有读取面（单一事实源），失败如实反馈、不改状态（162）。平台侧零出网（裁定三）。
@@ -197,7 +240,7 @@ export default {
 <style scoped>
 .source-buttons {
   position: relative;
-  padding: 8px;
+  padding: var(--sb-gap);
   font-size: 14px;
 }
 .source-buttons--dark {
@@ -206,10 +249,16 @@ export default {
 }
 .source-buttons__row {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: var(--sb-gap);
   align-items: center;
-  padding: 8px;
+  padding: var(--sb-gap);
+}
+.source-buttons[data-mode='row'] {
+  padding: 0;
+}
+.source-buttons[data-mode='row'] .source-buttons__row {
+  padding: 0;
 }
 .account-button {
   position: relative;
@@ -221,6 +270,9 @@ export default {
   background: transparent;
   cursor: default;
   text-decoration: none;
+}
+.account-button__label {
+  white-space: nowrap;
 }
 .account-button--normal {
   border: 1px solid var(--sb-border-light);
@@ -237,7 +289,7 @@ export default {
   border-radius: 50%;
 }
 .source-buttons__theme {
-  margin: 8px;
+  margin: var(--sb-gap);
   padding: 4px 10px;
   font: inherit;
   border: 1px solid var(--sb-border-light);
@@ -247,22 +299,24 @@ export default {
 }
 .account-tooltip {
   position: absolute;
-  left: 8px;
-  top: 64px;
+  left: var(--sb-gap);
+  top: 100%;
+  z-index: 3;
   padding: 6px 10px;
   border: 1px solid var(--sb-border-light);
-  border-radius: 3px;
+  border-radius: var(--sb-radius);
   background: var(--sb-light-surface);
   color: var(--sb-light-text);
   pointer-events: none;
 }
 .account-menu {
   position: absolute;
-  left: 8px;
-  top: 120px;
+  left: var(--sb-gap);
+  top: 100%;
+  z-index: 4;
   padding: 6px 10px;
   border: 1px solid var(--sb-border-light);
-  border-radius: 3px;
+  border-radius: var(--sb-radius);
   background: var(--sb-light-surface);
   color: var(--sb-light-text);
 }
@@ -287,14 +341,6 @@ export default {
   opacity: 0.7;
   cursor: pointer;
   text-align: left;
-}
-.account-menu__entry-note {
-  margin-bottom: 2px;
-  opacity: 0.7;
-}
-.account-menu__detail-item {
-  margin-top: 2px;
-  opacity: 0.85;
 }
 .account-menu__error {
   margin-top: 4px;

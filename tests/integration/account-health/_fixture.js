@@ -14,6 +14,7 @@ import {
 } from '../../../src/server/account-health/routes.js';
 import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../_listen.js';
 
 const START_MS = 1_700_000_000_000; // 固定系统时间起点（K02=B：clock 注入，不做额外校时）
 
@@ -67,21 +68,19 @@ export function fakePlatform(t) {
     });
     res.end(r.body ?? '');
   });
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      t.after(() => {
-        for (const res of stalls.splice(0)) res.destroy();
-        server.closeAllConnections();
-        return server.close();
-      });
-      resolve({
-        baseUrl: `http://127.0.0.1:${server.address().port}`,
-        requests,
-        set(pathname, reply) {
-          replies.set(pathname, reply);
-        },
-      });
+  return listenFree(server).then((port) => {
+    t.after(() => {
+      for (const res of stalls.splice(0)) res.destroy();
+      server.closeAllConnections();
+      return server.close();
     });
+    return {
+      baseUrl: `http://127.0.0.1:${port}`,
+      requests,
+      set(pathname, reply) {
+        replies.set(pathname, reply);
+      },
+    };
   });
 }
 
@@ -160,11 +159,9 @@ export async function seedAccount(fx, { platform = 'p', accountUid = 'uid-1', di
 
 function startServer(t, routes) {
   const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      t.after(() => server.close());
-      resolve(`http://127.0.0.1:${server.address().port}`);
-    });
+  return listenFree(server).then((port) => {
+    t.after(() => server.close());
+    return `http://127.0.0.1:${port}`;
   });
 }
 

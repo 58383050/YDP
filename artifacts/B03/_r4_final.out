@@ -1,0 +1,103 @@
+=== BASELINE HASHES (full 64-hex) ===
+fill.json|ae97d0274b1153dafff547e5d021e19d44dd630b82cc2a7e5d822a1e5672aada
+G_需求到新实现_验收矩阵.csv|840541dd1c81973c0ef8aebfdf1e6e4bae112f59d0f3ade6bb653ee96e9802ab
+fillback-fix-report-r3.md|af4ff53c56d25c7ebaa518ce5a1054209a15370060e9e3535968f0c933dd28f1
+fillback-second-review-r3.md|1914ad0c29ae3822b7cf0427804ae45b0a720d41d79df76c19df16cd88db2690
+
+=== TARGET ROWS VERBATIM ===
+rows=196 notes=21
+status_dist={'未实现': 119, '已实现': 77}
+--- seq 555 id=GM-170 status=未实现
+LOC|src/server/identity/routes.js:2（服务端两入口已建；UI 展示面未建，随 M5）
+PLAN|验三点：(1) 人工画师身份绑定的操作入口只出现在裁定一所列两处（裁定一逐字对象为「绑定入口」，不含解绑；解绑入口的位置唯一性不是本条通过条件——二审 R2 SR2-B02 整改，旧文本把排他范围扩张为「绑定与解绑」）——seq 505 的画师列表内搜索框候选确认与 seq 126 的画师行「＋」来源管理弹窗，界面入口枚举中平行绑定界面 0 命中——入口枚举断言（GM-170 正文可直接核验的「不新增复杂的平行绑定入口」）；解绑、解除、标无效、删除等操作按其自身 02 正文验收：G63（seq 58，同批）既有人工绑定优先/解除规则、G133（seq 126，同批）添加、修改、标无效、删除及证据门槛（见 plan(3)，同批互指登记见 ev），本条不借裁定一为其增加位置限制，工程上若把解绑入口也仅置于两处，属实现组织取舍，不属本条判据；(2) 不新增第二套平行绑定入口或独立绑定页面，也不另做平行绑定界面——反例断言；(3) 旧项目绑定界面的具体形态仍按缺件处理：本行不宣称 seq 126 模态或 seq 119 侧栏即旧界面对应实现，也不因缺少旧基线判已实现；seq 126 的添加、修改、标无效、删除及证据门槛按其自身正文验收。
+EV|GM_F01.json:1 list[18]（index=19）choice=C，rule 单段；旧项目操作界面细节包内不可核，缺件登记保留（notes[8](1)），整改依据为二审 SR-B03：本行不再写「现有操作界面在 B03 内指 seq 126 与 seq 119」的等同关系；承载位置依用户 2026-11-04 裁定一登记（逐字见 notes[13] 第 1 条，并写入本行 loc/plan(1)）；同批唯一实现互指登记：源 seq 555｜目标 seq 505（G-CAND-526 候选确认，本批自验）｜B03；源 seq 555｜目标 seq 126（G-CAND-133 来源管理弹窗，本批自验）｜B03；源 seq 555｜目标 seq 58（G-CAND-63 既有人工绑定优先/解除规则，解绑判据按其自身正文验收，本批自验）｜B03（二审 R2 SR2-B02 整改新增）；裁定一逐字原文（用户 2026-11-04，对 SR-B03／seq 555）：人工画师身份绑定的「沿用现有操作界面」锚定为：画师列表内搜索框候选确认（G526，seq 505）＋画师行「＋」来源管理弹窗（G133，seq 126）；绑定入口只出现在这两处，不另做平行绑定界面。；回填核查(2026-11-08)：服务端入口面已实现 tests/integration/identity/routes.test.js:40（绿）；UI 展示面与入口枚举 E2E 未建随 M5（方案 §8 M1 出口登记）
+--- seq 560 id=GM-239 status=已实现
+LOC|src/server/account-health/probe-runner.js:95
+PLAN|验三点：(1) 后端按低频周期检查已归档可靠身份账号；(2) 检查频率不暴露为用户可配项（原件未给数值，见 notes [选择]）；(3) 检查失败不影响主流程，仅留痕。
+EV|GM_F01.json:1 list[23]（index=24）choice=B；调度落点在 B04（抓取轮次与后台任务），本批只裁检查对象与结果语义tests/integration/account-health/runner-core.test.js:159 '560 归档复查低频内置周期、检查失败只留痕不影响主流程'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log
+--- seq 579 id=GM-172 status=已实现
+LOC|src/server/library/path-config.js:7
+PLAN|验三点：(1) 默认管理备份目录随图库位置更新；(2) 既有备份记录保留可查；(3) 更新失败不覆盖旧配置。
+EV|GM_F02.json:1 list[14]（index=15）choice=A；越界条目（备份侧，B07 GM_F11）——移交：seq 579 的备份记录保留与目录导出证据在 B07，本批只裁路径派生tests/integration/library/path-config.test.js:53 '579 默认管理备份目录随图库位置更新，既有备份记录保留可查，更新失败不覆盖旧配置'；全量绿 artifacts/B03/fillback-r1-test.log
+
+notes[0]|本批 196 条（M02 121 + GM_F01 28 + GM_F02 29 + UI 18）全部判「未实现」。M0 基座已于 2026-11-04 建成（16:17—16:37），内容为：服务端 config/db/http/main 四条骨架、001—004 迁移（只建表与键）、web 空壳（AppBar 与内容/面板/模态空槽）与 shell（api/routes/store/theme/tokens）；不含任何业务域实现。判定依据：196 条 loc 指向的业务域实现（server/identity、server/attribution、server/account-health、server/library、web/artist-panel、审核工作台）均不存在；§7 里少数落在 shell 与迁移上的路径只有空壳或仅建表，未承载任何 seq 行为，不改变判定。否定型规则（seq 129 与 1013、555、584、587）按「验入口或调用不存在」验收；M0 的空基座不得据此判已实现（出网白名单扫描在 M0 上空通过不计证据）。
+notes[19]|回填整改 r2 判定计数（2026-11-08，权威现状，取代本表建立时 notes[0] 的「全部判未实现」计数）：rows 共 196 行，status=已实现 79 行、未实现 117 行；其中回填范围 M1/M2/M3 104 行为已实现 79 / 未实现 25（552/555/558/564 为 r1 已登记未实现，21 条为 r2 按 B-1 改判）；其余 92 行（M4/M5/M6）未实现。完成判定只由 status 承载。
+notes[20]|回填整改 r3 判定计数（2026-11-08，权威现状，取代 notes[19] 的 r2 计数；notes[0] 仍为本表建立时 M0 空基座的未实现快照，notes[19] 仍为 r2 整改后快照，二者均按当时状态登记、与本条不构成相反判定，权威链为 notes[0]→notes[19]→本条逐级取代）：rows 共 196 行，status=已实现 77 行、未实现 119 行；其中回填范围 M1/M2/M3 104 行为已实现 77 / 未实现 27（552/555/558/564 为 r1 已登记未实现，21 条为 r2 按 B-1 改判，158/166 共 2 条为 r3 按二审 B-1 改判）；其余 92 行（M4/M5/M6）未实现。完成判定只由 status 承载；plan 与 ev 已去除完成判定句，仅保留验收断言、落点与缺什么的事实描述。
+
+=== CSV STRUCTURE & GM-ROW CHECK ===
+BOM=True
+lines(text splitlines)=556
+CRLF=556 bareLF=0
+has_doublequote=False
+column_counts={10: 556}
+CSV rows whose col1 contains GM- : 0
+CSV lines containing GM-239: []
+CSV lines containing GM-172: []
+CSV lines containing GM-170: []
+CSV kw 归档时长: []
+CSV kw 取消归档: []
+CSV kw 备份目录: []
+CSV kw 备份记录: []
+CSV kw 图库位置: [(518, 'G-CAND-538')]
+status_col_dist={'未设计/未实现/未验收': 512, '已实现/已验收': 43}
+ticked_rows=0
+
+=== 0-CALLER FUNCTION INVENTORY (corrected: constants excluded; refs counted) ===
+format: name|kind|src_calls|src_refs|src_imports|test_calls|defs
+ZERO|applyArtistNames|function|calls=0|refs=0|imports=0|tests=15|defs=[('src/server/identity/names.js', 22)]
+ZERO|autoAssociate|function|calls=0|refs=0|imports=0|tests=22|defs=[('src/server/identity/binding.js', 156)]
+ZERO|checkArchivedAccounts|function|calls=0|refs=1|imports=0|tests=1|defs=[('src/server/account-health/probe-runner.js', 100)]
+ZERO|confirmArtist|function|calls=0|refs=0|imports=0|tests=2|defs=[('src/server/identity/binding.js', 55)]
+ZERO|cumulativeCheckDays|function|calls=0|refs=0|imports=0|tests=1|defs=[('src/server/account-health/probe-plan.js', 24)]
+ZERO|effectiveOwnership|function|calls=0|refs=0|imports=0|tests=4|defs=[('src/server/attribution/ownership.js', 72)]
+ZERO|falsifyAlias|function|calls=0|refs=0|imports=0|tests=4|defs=[('src/server/identity/names.js', 68)]
+ZERO|handle|function|calls=0|refs=0|imports=0|tests=0|defs=[('src/server/http.js', 89)]
+ZERO|httpGet|function|calls=0|refs=2|imports=1|tests=5|defs=[('src/server/platform/http-get.js', 5)]
+ZERO|membershipOf|function|calls=0|refs=0|imports=0|tests=5|defs=[('src/server/identity/societies.js', 91)]
+ZERO|mergeArtistFolders|function|calls=0|refs=1|imports=0|tests=12|defs=[('src/server/library/renamer.js', 275)]
+ZERO|planAfterCatchup|function|calls=0|refs=0|imports=0|tests=2|defs=[('src/server/account-health/probe-plan.js', 61)]
+ZERO|publishPanel|function|calls=0|refs=1|imports=0|tests=0|defs=[('src/server/main.js', 31)]
+ZERO|publishReview|function|calls=0|refs=2|imports=0|tests=0|defs=[('src/server/main.js', 32)]
+ZERO|registerArtist|function|calls=0|refs=0|imports=0|tests=61|defs=[('src/server/identity/binding.js', 45)]
+ZERO|renameArtist|function|calls=0|refs=0|imports=0|tests=7|defs=[('src/server/identity/names.js', 34)]
+ZERO|renameArtistFolder|function|calls=0|refs=1|imports=0|tests=16|defs=[('src/server/library/renamer.js', 205)]
+ZERO|resolveArchiveTarget|function|calls=0|refs=0|imports=0|tests=4|defs=[('src/server/attribution/ownership.js', 104)]
+ZERO|resolveMainSource|function|calls=0|refs=0|imports=0|tests=4|defs=[('src/server/attribution/ownership.js', 159)]
+ZERO|restoreAlias|function|calls=0|refs=0|imports=0|tests=2|defs=[('src/server/identity/names.js', 78)]
+ZERO|runProbe|function|calls=0|refs=1|imports=0|tests=26|defs=[('src/server/account-health/probe-runner.js', 65)]
+ZERO|societyWorksForArtist|function|calls=0|refs=0|imports=0|tests=3|defs=[('src/server/attribution/ownership.js', 118)]
+ZERO|sourceProjection|function|calls=0|refs=0|imports=0|tests=2|defs=[('src/server/attribution/ownership.js', 132)]
+ZERO|togglePanel|function|calls=0|refs=3|imports=1|tests=0|defs=[('src/web/shell/store.js', 15)]
+total_functions=200 zero_caller_functions=24
+zero_caller_names=applyArtistNames,autoAssociate,checkArchivedAccounts,confirmArtist,cumulativeCheckDays,effectiveOwnership,falsifyAlias,handle,httpGet,membershipOf,mergeArtistFolders,planAfterCatchup,publishPanel,publishReview,registerArtist,renameArtist,renameArtistFolder,resolveArchiveTarget,resolveMainSource,restoreAlias,runProbe,societyWorksForArtist,sourceProjection,togglePanel
+
+=== CONSTANTS with 0 NAME( call sites (NOT public surfaces / regex artifacts) ===
+count=280
+AB,ACCOUNT_CHANGES,ACCOUNT_FIELDS,ARCHIVED_CHECK_INTERVAL_MS,ATTRIBUTION_FIELDS,BORDER,C,CHECK_KIND,CONFLICT_GATED_KINDS,COOLDOWN_MS,DAY_MS,DOT,EFFECTIVE_ACCOUNT,FAULT,HOMEPAGE_FAULT_KIND,IDENTITY,ILLEGAL_CHAR_MAP,IMAGE_EXT,IMAGE_NAME,KIND,KINDS,KIND_BADGE,MAX_RENAME_RETRIES,MIME,MONTH_MS,OPERATOR,PANEL_CHANGED,PLATFORM_PRIORITY,RECHECK_MS,RELATION_KINDS,REVIEW_CHANGED,STAGE_MONTHS,STRONG_EVIDENCE_KINDS,TYPE_LABEL,VERDICTS,abs,accountId,accounts,action,active,after,ai,allMoves,applied,approved,args,artistId,artists,associated,atMs,attribution,attributionRepo,auto,backupAbs,backupDir,backups,base,before,body,bound,buf,byKey,c,candidate,candidateId,ch,chunks,cleanups,clients,color,config,controller,createdGroups,createdNewDir,createdTarget,current,d,dataDir,db,decided,decision,decisionId,decisions,depth,detail,detailByIssue,done,dot,dstAbs,dstGroup,earliest,effect,el,err,event,events,evidence,executed,existing,exists,ext,f,facts,fault,faultState,faults,fields,file,filePath,files,firstFailure,folder,folderNames,formerNames,frame,fromArtistId,fromDir,gate,gateHistory,groups,groupsToCreate,hasDisplayName,hasOpen,hasStatus,head,health,here,hit,hits,i,id,identity,ids,imported,info,isFault,isIdentity,isTargetSource,issue,issueByFaultId,item,items,job,keyConflicts,keyWhere,kinds,last,library,like,list,localName,m,madeBackupDir,main,mainArtist,mainPlatform,manual,mapped,maxVersion,merged,migrationsDir,months,moveCompleted,moves,n,name,names,needle,newDir,next,nextFaults,nowMs,obs,oldDir,oldDirs,oldName,olds,onDisk,openFaultsByAccount,openIssues,out,pa,params,parsed,participants,parts,patch,pathConfig,pauses,pb,pendingRename,pid,pids,plan,planEntry,platformNames,presence,present,prev,prevFaults,prevIssues,prevOpen,prevResolved,primary,projectRoot,proposal,qs,ranked,raw,rec,receivedAt,record,relPath,relUpdates,relation,relations,remaining,removal,renamer,repairApproval,replacements,repo,repository,result,retryAfterMs,review,reviewListeners,routes,row,rows,runner,s,scanner,sentAt,server,sidecarTo,size,societies,societyId,sourceDirs,sql,srcAbs,srcDir,srcGroup,stage,standard,startedAt,stat,state,stem,stream,strength,supersedes,t,taken,takenByGroup,target,targetDir,targetIssue,task,timer,to,toDir,topDir,topGroup,touched,traces,u,uiState,updates,url,v,value,values,verified,version,wasNew,where,wheres,withTime
+
+=== 77 IMPLEMENTED ROWS -> anchored public fns with zero callers ===
+format: seq|id|anchored files|zero-caller fns (among that file public fns)
+ROW|72|G-CAND-78|names.js|applyArtistNames@names.js,falsifyAlias@names.js,renameArtist@names.js,restoreAlias@names.js
+ROW|146|G-CAND-153|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|147|G-CAND-154|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|150|G-CAND-157|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|151|G-CAND-158|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|153|G-CAND-160|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|159|G-CAND-166|probe-runner.js|checkArchivedAccounts@probe-runner.js,runProbe@probe-runner.js
+ROW|160|G-CAND-167|probe-runner.js|checkArchivedAccounts@probe-runner.js,runProbe@probe-runner.js
+ROW|165|G-CAND-173|probe-runner.js|checkArchivedAccounts@probe-runner.js,runProbe@probe-runner.js
+ROW|168|G-CAND-176|probe-runner.js|checkArchivedAccounts@probe-runner.js,runProbe@probe-runner.js
+ROW|169|G-CAND-177|probe-plan.js|cumulativeCheckDays@probe-plan.js,planAfterCatchup@probe-plan.js
+ROW|537|GM-001|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|538|GM-002|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|539|GM-003|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|540|GM-004|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|541|GM-005|names.js|applyArtistNames@names.js,falsifyAlias@names.js,renameArtist@names.js,restoreAlias@names.js
+ROW|543|GM-010|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|548|GM-074|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|549|GM-075|binding.js|autoAssociate@binding.js,confirmArtist@binding.js,registerArtist@binding.js
+ROW|550|GM-090|names.js|applyArtistNames@names.js,falsifyAlias@names.js,renameArtist@names.js,restoreAlias@names.js
+ROW|560|GM-239|probe-runner.js|checkArchivedAccounts@probe-runner.js,runProbe@probe-runner.js
+ROW|562|GM-243|names.js|applyArtistNames@names.js,falsifyAlias@names.js,renameArtist@names.js,restoreAlias@names.js
+ROW|563|GM-294|names.js|applyArtistNames@names.js,falsifyAlias@names.js,renameArtist@names.js,restoreAlias@names.js
+flagged_rows=23

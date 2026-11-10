@@ -1,0 +1,8 @@
+ae97d0274b1153dafff547e5d021e19d44dd630b82cc2a7e5d822a1e5672aada  213557  artifacts/B03/fill.json
+840541dd1c81973c0ef8aebfdf1e6e4bae112f59d0f3ade6bb653ee96e9802ab  225366  artifacts/acceptance/G_需求到新实现_验收矩阵.csv
+bc2ff291a1c3c2d4a32610b48c5c91e65400872080451cebf7dace5fba22ffe5  45970  artifacts/B03/fillback-fix-report-r3.md
+section 2.2 table rows: 77; distinct seq: 77
+  verdicts: {'维持': 77, '改判': 0}
+section 2.3 table rows: 23; r2=21 r3=2
+report sections: ['1', '2', '3', '4', '5', '6', '7', '8']
+--- verifiers ---

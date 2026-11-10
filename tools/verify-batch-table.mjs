@@ -79,7 +79,7 @@ check('T3 id/原件/条目', bad3.length === 0, bad3.slice(0, 3).join('; '));
 check('T4 原文逐字', bad4.length === 0, bad4.slice(0, 3).join('; '));
 
 // T5 状态取值 + 证据非空
-const allowed = new Set(['已实现', '不符', '未实现', '不涉及', '（待填）']);
+const allowed = new Set(['已实现', '待依赖', '不符', '未实现', '不涉及', '（待填）']);
 const bad5 = [];
 parsed.forEach((c) => {
   const seq = c[1];
@@ -87,6 +87,7 @@ parsed.forEach((c) => {
   if (!allowed.has(status)) bad5.push(`seq ${seq} 状态「${status}」越界`);
   if (status !== '（待填）' && (c[8] === '（待填）' || !c[8])) bad5.push(`seq ${seq} 已判状态但证据为空`);
   if (status === '已实现' && !/[.:：]|用例/.test(c[6])) bad5.push(`seq ${seq} 已实现但实现位置无定位`);
+  if (status === '待依赖' && !/[.:：]|用例/.test(c[6])) bad5.push(`seq ${seq} 待依赖但实现位置无定位`);
 });
 check('T5 状态与证据', bad5.length === 0, bad5.slice(0, 3).join('; '));
 

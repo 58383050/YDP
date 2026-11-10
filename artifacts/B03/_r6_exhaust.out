@@ -1,0 +1,240 @@
+=== UNIFORM MEASUREMENT SUMMARY (all 196 rows, no keyword pre-screen) ===
+rows=196  status={'未实现': 122, '已实现': 74}  cls={'G': 121, 'GM_F01': 28, 'GM_F02': 29, 'UI': 18}
+cls_implemented(pre-r6)={'G': 41, 'GM_F01': 15, 'GM_F02': 18}
+scheduler primitive files=3 {'src/server/library/presence.js': 1, 'src/server/library/renamer.js': 3, 'src/server/platform/http-get.js': 1}
+
+=== 196-ROW MACHINE TABLE ===
+seq|id|cls|status|rule_items|rule_clauses|duty|duty_words|mods|fns|prod|prodrefs|testcalls|sched|zero|test_only|shifts
+3|G-CAND-03|G|未实现|4|8|2|自动|0|0|0|0|0|0|||
+10|G-CAND-14|G|未实现|1|3|0||0|0|0|0|0|0|||
+11|G-CAND-15|G|已实现|1|1|0||1|54|272|9|318|0|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+12|G-CAND-16|G|已实现|1|3|0||1|54|272|9|318|0|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+26|G-CAND-31|G|未实现|1|8|1|每次|0|0|0|0|0|0|||
+45|G-CAND-50|G|未实现|1|2|0||0|0|0|0|0|0|||B05
+56|G-CAND-61|G|已实现|1|3|0||1|3|14|1|16|0|||B03,B05
+58|G-CAND-63|G|已实现|1|8|2|自动|1|1|6|2|19|0|||B03,B08
+63|G-CAND-69|G|未实现|1|2|0||0|0|0|0|0|0|||B05,B06
+66|G-CAND-72|G|未实现|1|9|0||0|0|0|0|0|0|||B12
+67|G-CAND-73|G|已实现|1|3|0||1|54|272|9|318|0|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+72|G-CAND-78|G|已实现|1|9|3|自动|1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|B03,B12
+74|G-CAND-80|G|未实现|1|14|1|调度|0|0|0|0|0|0|||
+119|G-CAND-126|G|未实现|1|42|2|自动|0|0|0|0|0|0|||B05,B10
+120|G-CAND-127|G|未实现|1|43|1|自动|0|0|0|0|0|0|||B04,B05,B08
+121|G-CAND-128|G|未实现|1|54|5|后台/启动/自动|0|0|0|0|0|0|||B05,B08,B10,B12
+122|G-CAND-129|G|未实现|1|71|1|自动|0|0|0|0|0|0|||B04,B05,B12
+123|G-CAND-130|G|未实现|1|58|7|后台/启动/周期/每次/自动|0|0|0|0|0|0|||B04,B05,B06,B12
+126|G-CAND-133|G|未实现|1|21|4|后台/自动|0|0|0|0|0|0|||B04
+127|G-CAND-134|G|未实现|1|19|2|自动|0|0|0|0|0|0|||
+129|G-CAND-136|G|未实现|1|14|0||0|0|0|0|0|0|||B02,B04,B07,B08,B10
+143|G-CAND-150|G|未实现|1|14|3|自动|0|0|0|0|0|0|||
+144|G-CAND-151|G|未实现|1|16|2|自动|3|26|23|142|86|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B02,B03,B06,B12
+145|G-CAND-152|G|已实现|1|19|6|7天复检/周期/离线/自动/轮询/错过|2|18|8|102|25|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03,B12
+146|G-CAND-153|G|已实现|4|23|7|启动/定期/每次/自动/节流/错过|1|9|12|5|43|0|cumulativeCheckDays,planAfterCatchup|cumulativeCheckDays,planAfterCatchup|B03,B08,B12
+147|G-CAND-154|G|已实现|1|12|2|调度/错过|1|9|12|5|43|0|cumulativeCheckDays,planAfterCatchup|cumulativeCheckDays,planAfterCatchup|B03
+148|G-CAND-155|G|已实现|1|12|1|自动|5|37|189|53|276|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+149|G-CAND-156|G|已实现|1|9|3|每7天/轮询|5|37|189|53|276|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+150|G-CAND-157|G|已实现|1|13|7|启动/恢复运行/每7天/离线/节流/错过|4|35|178|52|252|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+151|G-CAND-158|G|已实现|1|11|6|7天复检/启动/每次/自动/节流/轮询|2|14|23|9|94|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe|B03
+152|G-CAND-159|G|已实现|1|13|1|轮询|5|37|189|53|276|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+153|G-CAND-160|G|已实现|1|14|4|离线/轮询/错过|1|9|12|5|43|0|cumulativeCheckDays,planAfterCatchup|cumulativeCheckDays,planAfterCatchup|B03
+154|G-CAND-161|G|已实现|1|9|3|后台/自动|1|5|5|4|25|0|||B03
+155|G-CAND-162|G|已实现|1|14|2|自动|5|37|189|53|276|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+156|G-CAND-163|G|已实现|1|14|0||1|2|11|1|24|0|||B03
+157|G-CAND-164|G|已实现|1|10|4|后台/自动|1|2|11|1|24|0|||B03
+158|G-CAND-165|G|未实现|1|13|1|自动|5|39|183|55|255|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B02,B03
+159|G-CAND-166|G|已实现|1|10|2|启动/轮询|4|35|178|52|252|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+160|G-CAND-167|G|已实现|1|9|2|启动/轮询|2|10|16|8|76|0|checkArchivedAccounts,runProbe|checkArchivedAccounts,runProbe|B03
+161|G-CAND-168|G|已实现|1|6|0||1|5|5|4|25|0|||B03
+162|G-CAND-169|G|已实现|1|12|1|启动|2|18|8|102|25|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03,B06
+163|G-CAND-170|G|已实现|1|23|6|后台/恢复后/自动/轮询|2|10|16|8|76|0|checkArchivedAccounts,runProbe|checkArchivedAccounts,runProbe|B03
+164|G-CAND-172|G|已实现|1|10|4|启动/自动|5|40|183|56|277|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+165|G-CAND-173|G|已实现|1|8|1|自动|2|13|26|44|112|0|checkArchivedAccounts,runProbe|checkArchivedAccounts,runProbe|B03
+166|G-CAND-174|G|未实现|1|11|2|每次|2|21|18|138|61|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03,B08
+167|G-CAND-175|G|已实现|1|25|6|后台/自动|5|40|183|56|277|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03
+168|G-CAND-176|G|已实现|1|12|1|自动|2|14|23|9|94|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe|B03
+169|G-CAND-177|G|已实现|1|10|0||2|14|17|9|68|0|cumulativeCheckDays,planAfterCatchup|cumulativeCheckDays,planAfterCatchup|B03
+170|G-CAND-178|G|已实现|1|11|0||2|10|16|8|76|0|checkArchivedAccounts,runProbe|checkArchivedAccounts,runProbe|B03
+171|G-CAND-179|G|已实现|1|11|4|自动|1|5|5|4|25|0|||B03
+172|G-CAND-180|G|未实现|1|28|1|自动|3|18|31|48|137|0|checkArchivedAccounts,runProbe|checkArchivedAccounts,runProbe|B03,B08
+173|G-CAND-181|G|未实现|1|10|1|自动|5|37|189|53|276|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03,B08
+174|G-CAND-182|G|已实现|1|12|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+175|G-CAND-183|G|已实现|1|4|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+176|G-CAND-184|G|已实现|1|4|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+177|G-CAND-185|G|已实现|1|5|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+178|G-CAND-186|G|已实现|1|4|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+179|G-CAND-187|G|已实现|1|8|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+180|G-CAND-188|G|已实现|1|5|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+181|G-CAND-189|G|已实现|1|8|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+182|G-CAND-190|G|已实现|1|7|0||2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+183|G-CAND-191|G|已实现|1|8|1|自动|2|15|6|99|0|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03
+184|G-CAND-192|G|未实现|1|7|1|自动|3|20|11|103|25|0|act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts||B03,B06
+185|G-CAND-193|G|未实现|1|9|2|自动|0|0|0|0|0|0|||
+186|G-CAND-194|G|未实现|1|14|3|自动|0|0|0|0|0|0|||
+187|G-CAND-195|G|未实现|1|9|1|启动|0|0|0|0|0|0|||
+188|G-CAND-196|G|未实现|1|17|1|后台|0|0|0|0|0|0|||B04,B08
+189|G-CAND-197|G|未实现|1|10|1|自动|0|0|0|0|0|0|||
+190|G-CAND-198|G|未实现|1|10|1|自动|0|0|0|0|0|0|||
+191|G-CAND-199|G|未实现|1|11|0||0|0|0|0|0|0|||
+192|G-CAND-200|G|未实现|1|10|2|自动|0|0|0|0|0|0|||
+193|G-CAND-201|G|未实现|1|9|0||0|0|0|0|0|0|||
+194|G-CAND-202|G|未实现|1|10|2|自动|0|0|0|0|0|0|||
+195|G-CAND-203|G|未实现|1|34|4|后台/启动/自动|0|0|0|0|0|0|||B04,B08
+196|G-CAND-204|G|未实现|1|23|6|后台/自动|0|0|0|0|0|0|||
+465|G-CAND-486|G|未实现|4|35|6|低频/自动|0|0|0|0|0|0|||B02,B04,B05
+466|G-CAND-487|G|未实现|3|30|8|低频/自动|0|0|0|0|0|0|||B04
+467|G-CAND-488|G|未实现|3|27|6|低频/自动|0|0|0|0|0|0|||B04,B05
+468|G-CAND-489|G|未实现|3|31|3|后台/自动|0|0|0|0|0|0|||B04,B05
+469|G-CAND-490|G|未实现|3|31|3|后台/启动/自动|0|0|0|0|0|0|||B05
+470|G-CAND-491|G|未实现|3|28|3|低频/后台/自动|0|0|0|0|0|0|||B04
+471|G-CAND-492|G|未实现|4|39|6|低频/后台/周期/自动|0|0|0|0|0|0|||B04
+472|G-CAND-493|G|未实现|3|26|5|低频/自动|0|0|0|0|0|0|||B02,B04
+473|G-CAND-494|G|未实现|3|28|4|自动|0|0|0|0|0|0|||B01,B03,B04
+474|G-CAND-495|G|未实现|3|23|1|自动|0|0|0|0|0|0|||B04
+475|G-CAND-496|G|未实现|3|22|1|自动|0|0|0|0|0|0|||B01,B03,B04
+476|G-CAND-497|G|未实现|3|20|2|自动|0|0|0|0|0|0|||
+477|G-CAND-498|G|未实现|4|24|2|自动|0|0|0|0|0|0|||B04
+478|G-CAND-499|G|未实现|2|12|3|后台/自动|0|0|0|0|0|0|||B04,B08
+479|G-CAND-500|G|未实现|3|20|0||0|0|0|0|0|0|||B04
+480|G-CAND-501|G|未实现|3|20|4|后台/自动|0|0|0|0|0|0|||
+481|G-CAND-502|G|未实现|3|16|1|自动|0|0|0|0|0|0|||
+482|G-CAND-503|G|未实现|3|14|2|自动|0|0|0|0|0|0|||
+483|G-CAND-504|G|未实现|3|11|2|自动|0|0|0|0|0|0|||
+484|G-CAND-505|G|未实现|3|12|4|自动|0|0|0|0|0|0|||
+485|G-CAND-506|G|未实现|3|16|1|自动|0|0|0|0|0|0|||
+486|G-CAND-507|G|未实现|3|9|0||0|0|0|0|0|0|||
+487|G-CAND-508|G|未实现|3|12|1|自动|0|0|0|0|0|0|||
+488|G-CAND-509|G|未实现|3|13|1|自动|0|0|0|0|0|0|||
+489|G-CAND-510|G|未实现|3|10|1|自动|0|0|0|0|0|0|||
+490|G-CAND-511|G|未实现|3|17|3|自动/调度|0|0|0|0|0|0|||
+491|G-CAND-512|G|未实现|4|18|3|自动/调度|0|0|0|0|0|0|||
+492|G-CAND-513|G|未实现|4|18|1|每次|0|0|0|0|0|0|||
+493|G-CAND-514|G|未实现|4|20|3|低频/自动|0|0|0|0|0|0|||B04
+494|G-CAND-515|G|未实现|3|15|1|自动|0|0|0|0|0|0|||
+495|G-CAND-516|G|未实现|4|15|1|自动|0|0|0|0|0|0|||
+496|G-CAND-517|G|未实现|4|21|2|自动|0|0|0|0|0|0|||
+497|G-CAND-518|G|未实现|4|21|2|自动|0|0|0|0|0|0|||
+498|G-CAND-519|G|未实现|4|16|0||0|0|0|0|0|0|||
+499|G-CAND-520|G|未实现|4|22|4|低频/启动/自动|0|0|0|0|0|0|||B04,B05,B08
+500|G-CAND-521|G|未实现|4|34|9|低频/后台/周期/自动|0|0|0|0|0|0|||B02,B04
+501|G-CAND-522|G|未实现|4|29|6|周期/自动|0|0|0|0|0|0|||B02,B04,B05
+505|G-CAND-526|G|未实现|5|30|3|自动|0|0|0|0|0|0|||B04
+506|G-CAND-527|G|未实现|5|34|1|后台|0|0|0|0|0|0|||B04,B05
+507|G-CAND-528|G|未实现|5|41|1|自动|0|0|0|0|0|0|||B04,B05
+508|G-CAND-529|G|未实现|5|43|1|自动|0|0|0|0|0|0|||B04,B05
+509|G-CAND-530|G|未实现|5|41|3|后台/自动|0|0|0|0|0|0|||B04,B05
+510|G-CAND-531|G|未实现|4|39|4|启动/自动|0|0|0|0|0|0|||B04
+511|G-CAND-532|G|未实现|5|48|1|周期|0|0|0|0|0|0|||B04,B05
+512|G-CAND-533|G|未实现|5|34|1|低频|0|0|0|0|0|0|||B05
+513|G-CAND-534|G|未实现|5|39|6|自动|0|0|0|0|0|0|||B04,B05
+537|GM-001|GM_F01|已实现|1|2|1|自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03
+538|GM-002|GM_F01|已实现|1|4|1|自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03
+539|GM-003|GM_F01|已实现|1|2|1|自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03
+540|GM-004|GM_F01|已实现|1|2|1|自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B02,B03
+541|GM-005|GM_F01|已实现|1|4|0||1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|B03
+542|GM-009|GM_F01|未实现|1|3|0||1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03,B05
+543|GM-010|GM_F01|已实现|1|4|2|后台/自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03,B04,B05
+544|GM-011|GM_F01|未实现|1|1|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04
+545|GM-027|GM_F01|未实现|1|2|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04
+546|GM-065|GM_F01|已实现|1|2|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B02,B03
+547|GM-073|GM_F01|已实现|1|3|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+548|GM-074|GM_F01|已实现|1|2|1|自动|1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03,B08
+549|GM-075|GM_F01|已实现|1|2|0||1|16|29|8|162|0|autoAssociate,confirmArtist,registerArtist|autoAssociate,confirmArtist,registerArtist|B03
+550|GM-090|GM_F01|已实现|1|2|1|自动|1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|B03
+551|GM-130|GM_F01|未实现|1|2|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04,B05
+552|GM-131|GM_F01|未实现|1|2|0||1|10|21|0|26|0|effectiveOwnership,resolveArchiveTarget,resolveMainSource,societyWorksForArtist,sourceProjection|effectiveOwnership,resolveArchiveTarget,resolveMainSource,societyWorksForArtist,sourceProjection|B02
+553|GM-132|GM_F01|未实现|1|1|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04,B05
+554|GM-168|GM_F01|未实现|1|2|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B02,B03
+555|GM-170|GM_F01|未实现|1|2|0||1|3|14|1|16|0|||B02,B03
+556|GM-213|GM_F01|已实现|1|4|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+557|GM-236|GM_F01|已实现|1|3|1|自动|2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03
+558|GM-237|GM_F01|未实现|1|2|0||2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B08
+559|GM-238|GM_F01|未实现|1|2|2|自动/重新参与|2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04
+560|GM-239|GM_F01|未实现|1|2|3|低频/定期/运行时|4|35|178|52|252|0|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions|B03,B04
+561|GM-240|GM_F01|未实现|1|2|3|全量补扫/恢复后/自动|2|70|301|17|480|0|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection|B03,B04,B05,B06
+562|GM-243|GM_F01|已实现|1|2|0||1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|B03
+563|GM-294|GM_F01|已实现|1|3|0||1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|B03
+564|GM-295|GM_F01|未实现|1|2|0||1|9|7|3|57|0|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|applyArtistNames,falsifyAlias,renameArtist,restoreAlias|
+565|GM-006|GM_F02|已实现|1|3|0||1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B01,B03
+566|GM-007|GM_F02|已实现|1|4|0||1|8|24|17|30|0|||B03
+567|GM-008|GM_F02|已实现|1|2|1|自动|1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B03
+568|GM-014|GM_F02|已实现|1|2|1|后台|1|3|3|2|4|0|||B03,B05
+569|GM-025|GM_F02|已实现|1|3|0||2|27|189|5|147|1|listFiles|listFiles|B03
+570|GM-061|GM_F02|已实现|1|3|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03
+571|GM-062|GM_F02|已实现|1|3|0||1|6|11|4|65|0|||B03,B05
+572|GM-063|GM_F02|已实现|1|2|0||1|6|11|4|65|0|||B03
+573|GM-064|GM_F02|已实现|1|2|0||1|6|11|4|65|0|||B03,B08
+574|GM-079|GM_F02|已实现|1|2|0||1|6|11|4|65|0|||B03
+575|GM-080|GM_F02|已实现|1|3|2|启动/持续监听|1|6|11|4|65|0|||B03
+576|GM-142|GM_F02|未实现|1|2|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03,B06
+577|GM-143|GM_F02|已实现|1|2|0||1|6|11|4|65|0|||B03
+578|GM-171|GM_F02|已实现|1|2|0||1|14|38|172|39|0|history|history|B01,B03
+579|GM-172|GM_F02|未实现|1|2|0||1|14|38|172|39|0|history|history|B03,B07
+580|GM-173|GM_F02|未实现|1|2|1|自动|1|14|38|172|39|0|history|history|B03,B06
+581|GM-175|GM_F02|已实现|1|2|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03,B04
+582|GM-226|GM_F02|未实现|1|2|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03,B05,B06
+583|GM-227|GM_F02|未实现|1|2|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03,B05
+584|GM-228|GM_F02|已实现|1|2|0||1|3|2|2|10|0|cleanupCount|cleanupCount|B03
+585|GM-251|GM_F02|已实现|1|2|1|启动|2|27|189|5|147|1|listFiles|listFiles|B03,B06
+586|GM-252|GM_F02|已实现|1|3|1|后台|2|27|189|5|147|1|listFiles|listFiles|B03,B06
+587|GM-272|GM_F02|未实现|1|5|0||3|10|15|6|21|1|cleanupCount|cleanupCount|B03,B06
+588|GM-288|GM_F02|未实现|1|2|0||1|3|3|2|4|0|||B03,B06
+589|GM-289|GM_F02|未实现|1|2|1|自动|1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B03,B06
+590|GM-290|GM_F02|未实现|1|2|1|自动|1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B03,B06
+591|GM-291|GM_F02|未实现|1|2|2|后台/自动|1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B03,B06
+592|GM-292|GM_F02|未实现|1|2|1|自动|1|8|24|17|30|0|||B03
+593|GM-293|GM_F02|已实现|1|2|0||1|19|52|40|47|3|mergeArtistFolders,pending,renameArtistFolder|mergeArtistFolders,pending,renameArtistFolder|B02,B03
+1004|G-CAND-126|UI|未实现|1|42|2|自动|0|0|0|0|0|0|||
+1005|G-CAND-127|UI|未实现|1|43|1|自动|0|0|0|0|0|0|||
+1006|G-CAND-128|UI|未实现|1|54|5|后台/启动/自动|0|0|0|0|0|0|||
+1007|G-CAND-129|UI|未实现|1|71|1|自动|0|0|0|0|0|0|||
+1008|G-CAND-130|UI|未实现|1|58|7|后台/启动/周期/每次/自动|0|0|0|0|0|0|||
+1009|F17-UI04-SOURCE-UI01|UI|未实现|1|21|4|后台/自动|0|0|0|0|0|0|||
+1010|F17-UI04-CLOSE-01|UI|未实现|1|19|2|自动|0|0|0|0|0|0|||
+1013|F17-UI01-MAINNAV-CANCEL|UI|未实现|1|14|0||0|0|0|0|0|0|||
+1019|F17-UI04-ACCOUNT-COLOR-V01|UI|未实现|1|4|0||0|0|0|0|0|0|||
+1020|F17-UI04-ACCOUNT-COLOR-V02|UI|未实现|1|4|0||0|0|0|0|0|0|||
+1021|F17-UI04-ACCOUNT-COLOR-V03|UI|未实现|1|5|0||0|0|0|0|0|0|||
+1022|F17-UI04-ACCOUNT-COLOR-V04|UI|未实现|1|4|0||0|0|0|0|0|0|||
+1023|F17-UI04-ACCOUNT-COLOR-V05|UI|未实现|1|8|0||0|0|0|0|0|0|||
+1024|F17-UI04-ACCOUNT-COLOR-V06|UI|未实现|1|5|0||0|0|0|0|0|0|||
+1025|F17-UI04-ACCOUNT-COLOR-V07|UI|未实现|1|8|0||0|0|0|0|0|0|||
+1026|F17-UI04-ACCOUNT-COLOR-V09|UI|未实现|1|7|0||0|0|0|0|0|0|||
+1027|F17-UI04-ACCOUNT-COLOR-V10|UI|未实现|1|8|1|自动|0|0|0|0|0|0|||
+1028|F17-UI04-ACCOUNT-COLOR-V11|UI|未实现|1|7|1|自动|0|0|0|0|0|0|||
+
+=== UNIFORM DUTY SIGNAL CANDIDATES (duty>0 AND sched_in_mods==0) — signal only, NOT conclusion ===
+count=34
+  seq=58 id=G-CAND-63 cls=G duty=2[自动] mods=1 prod=6 testcalls=19 zero=[] test_only=[] shifts=[B03,B08]
+  seq=72 id=G-CAND-78 cls=G duty=3[自动] mods=1 prod=7 testcalls=57 zero=[applyArtistNames,falsifyAlias,renameArtist,restoreAlias] test_only=[applyArtistNames,falsifyAlias,renameArtist,restoreAlias] shifts=[B03,B12]
+  seq=145 id=G-CAND-152 cls=G duty=6[7天复检/周期/离线/自动/轮询/错过] mods=2 prod=8 testcalls=25 zero=[act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts] test_only=[] shifts=[B03,B12]
+  seq=146 id=G-CAND-153 cls=G duty=7[启动/定期/每次/自动/节流/错过] mods=1 prod=12 testcalls=43 zero=[cumulativeCheckDays,planAfterCatchup] test_only=[cumulativeCheckDays,planAfterCatchup] shifts=[B03,B08,B12]
+  seq=147 id=G-CAND-154 cls=G duty=2[调度/错过] mods=1 prod=12 testcalls=43 zero=[cumulativeCheckDays,planAfterCatchup] test_only=[cumulativeCheckDays,planAfterCatchup] shifts=[B03]
+  seq=148 id=G-CAND-155 cls=G duty=1[自动] mods=5 prod=189 testcalls=276 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=149 id=G-CAND-156 cls=G duty=3[每7天/轮询] mods=5 prod=189 testcalls=276 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=150 id=G-CAND-157 cls=G duty=7[启动/恢复运行/每7天/离线/节流/错过] mods=4 prod=178 testcalls=252 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=151 id=G-CAND-158 cls=G duty=6[7天复检/启动/每次/自动/节流/轮询] mods=2 prod=23 testcalls=94 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe] shifts=[B03]
+  seq=152 id=G-CAND-159 cls=G duty=1[轮询] mods=5 prod=189 testcalls=276 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=153 id=G-CAND-160 cls=G duty=4[离线/轮询/错过] mods=1 prod=12 testcalls=43 zero=[cumulativeCheckDays,planAfterCatchup] test_only=[cumulativeCheckDays,planAfterCatchup] shifts=[B03]
+  seq=154 id=G-CAND-161 cls=G duty=3[后台/自动] mods=1 prod=5 testcalls=25 zero=[] test_only=[] shifts=[B03]
+  seq=155 id=G-CAND-162 cls=G duty=2[自动] mods=5 prod=189 testcalls=276 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=157 id=G-CAND-164 cls=G duty=4[后台/自动] mods=1 prod=11 testcalls=24 zero=[] test_only=[] shifts=[B03]
+  seq=159 id=G-CAND-166 cls=G duty=2[启动/轮询] mods=4 prod=178 testcalls=252 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=160 id=G-CAND-167 cls=G duty=2[启动/轮询] mods=2 prod=16 testcalls=76 zero=[checkArchivedAccounts,runProbe] test_only=[checkArchivedAccounts,runProbe] shifts=[B03]
+  seq=162 id=G-CAND-169 cls=G duty=1[启动] mods=2 prod=8 testcalls=25 zero=[act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts] test_only=[] shifts=[B03,B06]
+  seq=163 id=G-CAND-170 cls=G duty=6[后台/恢复后/自动/轮询] mods=2 prod=16 testcalls=76 zero=[checkArchivedAccounts,runProbe] test_only=[checkArchivedAccounts,runProbe] shifts=[B03]
+  seq=164 id=G-CAND-172 cls=G duty=4[启动/自动] mods=5 prod=183 testcalls=277 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=165 id=G-CAND-173 cls=G duty=1[自动] mods=2 prod=26 testcalls=112 zero=[checkArchivedAccounts,runProbe] test_only=[checkArchivedAccounts,runProbe] shifts=[B03]
+  seq=167 id=G-CAND-175 cls=G duty=6[后台/自动] mods=5 prod=183 testcalls=277 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe,countOpenFaults,listActions] shifts=[B03]
+  seq=168 id=G-CAND-176 cls=G duty=1[自动] mods=2 prod=23 testcalls=94 zero=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe] test_only=[cumulativeCheckDays,planAfterCatchup,checkArchivedAccounts,runProbe] shifts=[B03]
+  seq=171 id=G-CAND-179 cls=G duty=4[自动] mods=1 prod=5 testcalls=25 zero=[] test_only=[] shifts=[B03]
+  seq=183 id=G-CAND-191 cls=G duty=1[自动] mods=2 prod=6 testcalls=0 zero=[act,buttonStyle,cssVars,data,dotStyle,hoverAccount,openMenu,openReview,viewModels,visibleAccounts] test_only=[] shifts=[B03]
+  seq=537 id=GM-001 cls=GM_F01 duty=1[自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B03]
+  seq=538 id=GM-002 cls=GM_F01 duty=1[自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B03]
+  seq=539 id=GM-003 cls=GM_F01 duty=1[自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B03]
+  seq=540 id=GM-004 cls=GM_F01 duty=1[自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B02,B03]
+  seq=543 id=GM-010 cls=GM_F01 duty=2[后台/自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B03,B04,B05]
+  seq=548 id=GM-074 cls=GM_F01 duty=1[自动] mods=1 prod=29 testcalls=162 zero=[autoAssociate,confirmArtist,registerArtist] test_only=[autoAssociate,confirmArtist,registerArtist] shifts=[B03,B08]
+  seq=550 id=GM-090 cls=GM_F01 duty=1[自动] mods=1 prod=7 testcalls=57 zero=[applyArtistNames,falsifyAlias,renameArtist,restoreAlias] test_only=[applyArtistNames,falsifyAlias,renameArtist,restoreAlias] shifts=[B03]
+  seq=557 id=GM-236 cls=GM_F01 duty=1[自动] mods=2 prod=301 testcalls=480 zero=[autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection] test_only=[autoAssociate,confirmArtist,registerArtist,countAccounts,getFetchScope,listAllAccounts,listEvents,listSelection] shifts=[B03]
+  seq=568 id=GM-014 cls=GM_F02 duty=1[后台] mods=1 prod=3 testcalls=4 zero=[] test_only=[] shifts=[B03,B05]
+  seq=575 id=GM-080 cls=GM_F02 duty=2[启动/持续监听] mods=1 prod=11 testcalls=65 zero=[] test_only=[] shifts=[B03]

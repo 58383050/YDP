@@ -12,18 +12,19 @@ import { createRemoval } from './removal.js';
 import { applyRepairPlan } from './repair.js';
 
 // 库域唯一装配入口：每个模块只在此接线，域内依赖单向。
-export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule }) {
+export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval }) {
   const repo = createLibraryRepository(db);
   const pathConfig = createPathConfig({ repo, initialRoot: config.libraryRoot, fsOps });
   const renamer = createRenamer({ repo, pathConfig, fsOps, schedule });
-  const removal = createRemoval({ repo, identityRepo, renamer });
+  // §3.3 预留数组：移除画师须清归属/参与/待核；attributionRepo 经组合根注入（M4），不 import attribution。
+  const removal = createRemoval({ repo, identityRepo, renamer, attributionRepo });
   const scanner = createScanner({ repo, identityRepo, pathConfig, removal, fsOps });
   const presence = createPresence({ repo, pathConfig, fsOps });
-  return { repo, pathConfig, scanner, renamer, presence, removal };
+  return { repo, pathConfig, scanner, renamer, presence, removal, repairApproval };
 }
 
 export function createLibraryRoutes({ services }) {
-  const { repo, pathConfig, scanner, presence } = services;
+  const { repo, pathConfig, scanner, presence, repairApproval } = services;
   return [
     // 只读：图库根、备份目录、切换闸门态、路径可用性（§5.1 GET /library/status）。
     {
@@ -60,20 +61,26 @@ export function createLibraryRoutes({ services }) {
         return { triggered: true, pending: true, noConfirmation: true, relPath };
       },
     },
-    // seq 497 的库域执行面：清单与批准标记由 M4 的审核工作流提供，本批只落执行器。
+    // seq 497 的库域执行面（SR-B02 闭合，§9.2-5）：执行按批准读取与执行期出口——
+    // 经注入 repairApproval.read(:id) 取批准清单（:id＝批准 decision id），body.plan/approved 不作依据；
+    // 端点路径/方法零改动。失败按 reason 映射：内容变化→409 plan_changed；
+    // 前提状态变化（source_missing/target_unsafe）→409 原名透传；回滚中异常→500。
+    // 成败回执均经 recordExecution 关联 decisionId 追加进 review_item.evidence（append-only）。
     {
       method: 'POST',
       path: '/api/library/repair/:id/apply',
-      handler: ({ params, body }) => {
-        const plan = body?.plan;
-        if (!plan || !Array.isArray(plan.items)) throw badRequest('repair_plan_required');
-        const result = applyRepairPlan({
-          repo,
-          root: pathConfig.root(),
-          plan,
-          approved: body?.approved === true,
-        });
-        return { id: params.id, ...result };
+      handler: ({ params }) => {
+        const decisionId = Number(params.id);
+        if (!Number.isInteger(decisionId) || decisionId <= 0) throw badRequest('invalid_id');
+        const { plan } = repairApproval.read(decisionId); // 404/409（plan_not_approved / repair_already_executed）透传
+        const result = applyRepairPlan({ repo, root: pathConfig.root(), plan, approved: true });
+        repairApproval.recordExecution(decisionId, { applied: result.applied, reason: result.reason });
+        if (result.reason !== 'applied') {
+          const err = new Error(result.reason === 'source_digest_mismatch' ? 'plan_changed' : result.reason);
+          err.status = ['source_digest_mismatch', 'source_missing', 'target_unsafe'].includes(result.reason) ? 409 : 500;
+          throw err;
+        }
+        return { id: decisionId, decisionId, ...result };
       },
     },
   ];

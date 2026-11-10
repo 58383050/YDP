@@ -1,0 +1,23 @@
+LINE 159  ncols=10
+  [0] G-CAND-165
+  [1] M02
+  [2] 画师列表与身份归属
+  [3] Pixiv/Yande/Danbooru等不同来源采用独立的原平台同账号主页核验规则
+  [4] 03_按模块检索当前规则/M02_画师列表与身份归属.json
+  [5] 按现行规则及后发覆盖核验
+  [6] src/server/platform/profile.js:1（局部）
+  [7] 500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现
+  [8] 回填整改 r3 回退：seq 158 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-165 要求各平台按自身真实主页地址/官方 URL 结构识别，现 src/server/platform/profile.js:13 自造同一主页路径模板、:22 同构解析器套用全部平台、:8 注明真实平台规则待补，tests/integration/account-health/runner-core.test.js:140 仅证三平台协议复用（数据可注入不等于真实平台路径核实）；局部证据：三平台各自独立核验协议骨架与本地假平台夹具；fill.json 对应 seq status=未实现
+  [9] 未设计/未实现/未验收
+LINE 167  ncols=10
+  [0] G-CAND-174
+  [1] M02
+  [2] 画师列表与身份归属
+  [3] 同账号同类未解决404故障归并为一个主待办，逐次有效404留事件历史
+  [4] 03_按模块检索当前规则/M02_画师列表与身份归属.json
+  [5] 按现行规则及后发覆盖核验
+  [6] src/server/account-health/faults.js:68（局部）
+  [7] 500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现
+  [8] 回填整改 r3 回退：seq 166 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-174 要求写入进入既有 F13 路径，现 src/server/account-health/faults.js:24/:69 仅故障归并/查询、tests/unit/account-health/faults.test.js:112 仅证主待办归并记账、src/web/artist-panel/SourceButtons.vue:52 仅有入口且 :55-57 自述处理入口随 M4；局部证据：同账号同故障类型主待办归并与逐次 404 事件历史；fill.json 对应 seq status=未实现
+  [9] 未设计/未实现/未验收
+total lines 556

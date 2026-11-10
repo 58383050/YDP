@@ -1,0 +1,128 @@
+=== 6 个被锚定文件内全部函数定义 + src/ 调用方计数（非注释行）===
+格式 name|def@file:line|src_CALLS(NAME(...))|src_REFS(任意词)|test_CALLS
+stageIntervalMs|src/server/account-health/probe-plan.js:18|calls=6|refs=6|tests=5
+   SRCCALL|src/server/account-health/probe-plan.js:28, src/server/account-health/probe-plan.js:40, src/server/account-health/probe-plan.js:52, src/server/account-health/probe-plan.js:53, src/server/account-health/probe-plan.js:67, src/server/account-health/probe-plan.js:96
+cumulativeCheckDays|src/server/account-health/probe-plan.js:24|calls=0|refs=0|tests=1
+initialPlan|src/server/account-health/probe-plan.js:35|calls=1|refs=2|tests=22
+   SRCCALL|src/server/account-health/human-actions.js:16
+stageForElapsed|src/server/account-health/probe-plan.js:49|calls=1|refs=1|tests=1
+   SRCCALL|src/server/account-health/probe-plan.js:62
+planAfterCatchup|src/server/account-health/probe-plan.js:61|calls=0|refs=0|tests=2
+parseRetryAfterMs|src/server/account-health/probe-plan.js:74|calls=1|refs=2|tests=0
+   SRCCALL|src/server/account-health/probe-runner.js:78
+planAfterVerdict|src/server/account-health/probe-plan.js:84|calls=1|refs=2|tests=5
+   SRCCALL|src/server/account-health/human-actions.js:72
+withinCooldown|src/server/account-health/probe-plan.js:103|calls=1|refs=2|tests=5
+   SRCCALL|src/server/account-health/human-actions.js:95
+isArchivedCheckDue|src/server/account-health/probe-plan.js:108|calls=1|refs=2|tests=2
+   SRCCALL|src/server/account-health/probe-runner.js:105
+createProbeRunner|src/server/account-health/probe-runner.js:17|calls=1|refs=2|tests=0
+   SRCCALL|src/server/account-health/routes.js:12
+now|src/server/account-health/probe-runner.js:18|calls=10|refs=10|tests=9
+   SRCCALL|src/server/main.js:30, src/server/account-health/probe-runner.js:27, src/server/account-health/probe-runner.js:66, src/server/account-health/probe-runner.js:76, src/server/account-health/probe-runner.js:101, src/server/account-health/routes.js:24, src/server/account-health/routes.js:40, src/server/account-health/routes.js:50 …
+deliverResult|src/server/account-health/probe-runner.js:23|calls=1|refs=2|tests=18
+   SRCCALL|src/server/account-health/probe-runner.js:81
+runProbe|src/server/account-health/probe-runner.js:65|calls=0|refs=1|tests=26
+checkArchivedAccounts|src/server/account-health/probe-runner.js:100|calls=0|refs=1|tests=1
+applyOwnerDecision|src/server/attribution/ownership.js:11|calls=9|refs=9|tests=9
+   SRCCALL|src/server/attribution/review.js:160, src/server/attribution/review.js:175, src/server/attribution/review.js:186, src/server/attribution/review.js:209, src/server/attribution/review.js:210, src/server/attribution/review.js:215, src/server/attribution/review.js:219, src/server/attribution/review.js:223 …
+captureOwnershipSnapshot|src/server/attribution/ownership.js:31|calls=8|refs=8|tests=0
+   SRCCALL|src/server/attribution/review.js:159, src/server/attribution/review.js:174, src/server/attribution/review.js:184, src/server/attribution/review.js:208, src/server/attribution/review.js:214, src/server/attribution/review.js:218, src/server/attribution/review.js:222, src/server/attribution/review.js:247
+restoreOwnershipSnapshot|src/server/attribution/ownership.js:39|calls=1|refs=1|tests=0
+   SRCCALL|src/server/attribution/review.js:289
+assertNotConflictPaused|src/server/attribution/ownership.js:65|calls=1|refs=1|tests=0
+   SRCCALL|src/server/attribution/review.js:142
+effectiveOwnership|src/server/attribution/ownership.js:72|calls=0|refs=0|tests=4
+resolveArchiveTarget|src/server/attribution/ownership.js:104|calls=0|refs=0|tests=4
+societyWorksForArtist|src/server/attribution/ownership.js:118|calls=0|refs=0|tests=3
+sourceProjection|src/server/attribution/ownership.js:132|calls=0|refs=0|tests=2
+priorityOf|src/server/attribution/ownership.js:152|calls=2|refs=2|tests=0
+   SRCCALL|src/server/attribution/ownership.js:162, src/server/attribution/ownership.js:163
+resolveMainSource|src/server/attribution/ownership.js:159|calls=0|refs=0|tests=4
+classifyEvidence|src/server/identity/binding.js:14|calls=1|refs=1|tests=0
+   SRCCALL|src/server/identity/binding.js:157
+setArtistSelection|src/server/identity/binding.js:19|calls=1|refs=2|tests=2
+   SRCCALL|src/server/identity/routes.js:26
+afterBind|src/server/identity/binding.js:27|calls=7|refs=7|tests=0
+   SRCCALL|src/server/identity/binding.js:40, src/server/identity/binding.js:48, src/server/identity/binding.js:58, src/server/identity/binding.js:109, src/server/identity/binding.js:130, src/server/identity/binding.js:145, src/server/identity/binding.js:148
+rebalanceArtist|src/server/identity/binding.js:33|calls=5|refs=5|tests=0
+   SRCCALL|src/server/identity/binding.js:108, src/server/identity/binding.js:129, src/server/identity/binding.js:214, src/server/identity/binding.js:241, src/server/identity/binding.js:256
+registerArtist|src/server/identity/binding.js:45|calls=0|refs=0|tests=61
+confirmArtist|src/server/identity/binding.js:55|calls=0|refs=0|tests=2
+normalizeBindingInput|src/server/identity/binding.js:66|calls=1|refs=1|tests=0
+   SRCCALL|src/server/identity/binding.js:86
+writeBinding|src/server/identity/binding.js:84|calls=6|refs=8|tests=44
+   SRCCALL|src/server/attribution/review.js:237, src/server/attribution/review.js:301, src/server/identity/binding.js:164, src/server/identity/binding.js:173, src/server/identity/binding.js:196, src/server/identity/routes.js:45
+autoAssociate|src/server/identity/binding.js:156|calls=0|refs=0|tests=22
+confirmCandidate|src/server/identity/binding.js:169|calls=1|refs=2|tests=1
+   SRCCALL|src/server/identity/routes.js:31
+denyCandidate|src/server/identity/binding.js:188|calls=1|refs=2|tests=3
+   SRCCALL|src/server/identity/routes.js:37
+unbindAccount|src/server/identity/binding.js:209|calls=2|refs=4|tests=9
+   SRCCALL|src/server/attribution/review.js:296, src/server/identity/routes.js:61
+requestArchive|src/server/identity/binding.js:226|calls=1|refs=1|tests=3
+   SRCCALL|src/server/identity/binding.js:265
+archiveAccount|src/server/identity/binding.js:236|calls=1|refs=1|tests=6
+   SRCCALL|src/server/identity/binding.js:267
+restoreAccount|src/server/identity/binding.js:251|calls=1|refs=1|tests=3
+   SRCCALL|src/server/identity/binding.js:268
+applyAccountChange|src/server/identity/binding.js:271|calls=1|refs=2|tests=6
+   SRCCALL|src/server/identity/routes.js:56
+resolveStandardName|src/server/identity/names.js:6|calls=1|refs=1|tests=7
+   SRCCALL|src/server/identity/names.js:16
+recomputeStandardName|src/server/identity/names.js:15|calls=2|refs=2|tests=0
+   SRCCALL|src/server/identity/names.js:29, src/server/identity/names.js:52
+applyArtistNames|src/server/identity/names.js:22|calls=0|refs=0|tests=15
+renameArtist|src/server/identity/names.js:34|calls=0|refs=0|tests=7
+renamePlatformAccount|src/server/identity/names.js:42|calls=1|refs=2|tests=2
+   SRCCALL|src/server/identity/binding.js:276
+searchArtists|src/server/identity/names.js:58|calls=3|refs=4|tests=15
+   SRCCALL|src/server/artist-panel/query.js:69, src/server/identity/names.js:59, src/server/identity/repository.js:123
+falsifyAlias|src/server/identity/names.js:68|calls=0|refs=0|tests=4
+restoreAlias|src/server/identity/names.js:78|calls=0|refs=0|tests=2
+hoverNames|src/server/identity/names.js:88|calls=1|refs=2|tests=5
+   SRCCALL|src/server/artist-panel/query.js:32
+groupsOf|src/server/library/renamer.js:17|calls=3|refs=3|tests=0
+   SRCCALL|src/server/library/renamer.js:108, src/server/library/renamer.js:154, src/server/library/renamer.js:309
+groupDir|src/server/library/renamer.js:21|calls=13|refs=13|tests=0
+   SRCCALL|src/server/library/renamer.js:109, src/server/library/renamer.js:156, src/server/library/renamer.js:159, src/server/library/renamer.js:164, src/server/library/renamer.js:165, src/server/library/renamer.js:174, src/server/library/renamer.js:196, src/server/library/renamer.js:300 …
+fileNamesIn|src/server/library/renamer.js:25|calls=1|refs=1|tests=0
+   SRCCALL|src/server/library/renamer.js:301
+removeIfEmpty|src/server/library/renamer.js:31|calls=5|refs=5|tests=0
+   SRCCALL|src/server/library/renamer.js:174, src/server/library/renamer.js:196, src/server/library/renamer.js:335, src/server/library/renamer.js:336, src/server/library/renamer.js:362
+undoMoves|src/server/library/renamer.js:52|calls=3|refs=3|tests=0
+   SRCCALL|src/server/library/renamer.js:73, src/server/library/renamer.js:192, src/server/library/renamer.js:353
+moveAll|src/server/library/renamer.js:65|calls=2|refs=2|tests=0
+   SRCCALL|src/server/library/renamer.js:170, src/server/library/renamer.js:330
+filePlan|src/server/library/renamer.js:81|calls=2|refs=2|tests=0
+   SRCCALL|src/server/library/renamer.js:111, src/server/library/renamer.js:320
+planSource|src/server/library/renamer.js:106|calls=1|refs=1|tests=0
+   SRCCALL|src/server/library/renamer.js:162
+createRenamer|src/server/library/renamer.js:118|calls=1|refs=2|tests=0
+   SRCCALL|src/server/library/routes.js:18
+root|src/server/library/renamer.js:121|calls=9|refs=35|tests=0
+   SRCCALL|src/server/main.js:41, src/server/library/presence.js:20, src/server/library/renamer.js:122, src/server/library/renamer.js:139, src/server/library/renamer.js:140, src/server/library/renamer.js:279, src/server/library/renamer.js:308, src/server/library/renamer.js:334 …
+runBackgroundRetry|src/server/library/renamer.js:129|calls=2|refs=2|tests=0
+   SRCCALL|src/server/library/renamer.js:228, src/server/library/renamer.js:264
+doRename|src/server/library/renamer.js:138|calls=2|refs=2|tests=0
+   SRCCALL|src/server/library/renamer.js:214, src/server/library/renamer.js:248
+renameArtistFolder|src/server/library/renamer.js:205|calls=0|refs=1|tests=16
+retryPendingRename|src/server/library/renamer.js:236|calls=1|refs=2|tests=4
+   SRCCALL|src/server/library/renamer.js:131
+mergeArtistFolders|src/server/library/renamer.js:275|calls=0|refs=1|tests=12
+takenFor|src/server/library/renamer.js:298|calls=1|refs=1|tests=0
+   SRCCALL|src/server/library/renamer.js:320
+cleanup|src/server/library/renamer.js:358|calls=3|refs=3|tests=0
+   SRCCALL|src/server/library/removal.js:26, src/server/library/renamer.js:362, src/server/library/renamer.js:365
+clearForArtist|src/server/library/renamer.js:374|calls=5|refs=6|tests=0
+   SRCCALL|src/server/attribution/repository.js:273, src/server/identity/repository.js:248, src/server/library/removal.js:11, src/server/library/removal.js:17, src/server/library/removal.js:30
+
+=== probe-runner.js 工厂返回成员与生产引用 ===
+src/server/account-health/probe-runner.js:17|export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = httpGet }) {
+src/server/account-health/probe-runner.js:23|function deliverResult(
+src/server/account-health/probe-runner.js:65|async function runProbe({ accountId, platform, accountUid, kind = HOMEPAGE_FAULT_KIND }, ctx = {}) {
+src/server/account-health/probe-runner.js:81|return deliverResult(
+src/server/account-health/probe-runner.js:100|async function checkArchivedAccounts(archivedAccounts, ctx = {}) {
+src/server/account-health/probe-runner.js:125|return { runProbe, deliverResult, checkArchivedAccounts };
+src/server/account-health/routes.js:6|import { createProbeRunner } from './probe-runner.js';
+src/server/account-health/routes.js:12|const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet });

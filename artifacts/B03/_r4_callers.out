@@ -1,0 +1,155 @@
+=== TABLE: 77 implemented rows -> anchored src files -> public fns -> src/ caller counts ===
+format: seq|id|anchored .js files|public functions with src_calls count|MIN|0-caller?
+ROW|11|G-CAND-15|files=|fns=|MIN=-1|ZERO=False
+ROW|12|G-CAND-16|files=|fns=|MIN=-1|ZERO=False
+ROW|56|G-CAND-61|files=|fns=|MIN=-1|ZERO=False
+ROW|58|G-CAND-63|files=src/server/identity/conflicts.js|fns=detectConflicts:6/imp2/tst19|MIN=6|ZERO=False
+ROW|67|G-CAND-73|files=|fns=|MIN=-1|ZERO=False
+ROW|72|G-CAND-78|files=src/server/identity/names.js|fns=applyArtistNames:0/imp0/tst15;falsifyAlias:0/imp0/tst4;hoverNames:1/imp1/tst5;renameArtist:0/imp0/tst7;renamePlatformAccount:1/imp1/tst2;resolveStandardName:1/imp0/tst7;restoreAlias:0/imp0/tst2;searchArtists:3/imp1/tst15|MIN=0|ZERO=True
+ROW|145|G-CAND-152|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|146|G-CAND-153|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|147|G-CAND-154|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|148|G-CAND-155|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|149|G-CAND-156|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|150|G-CAND-157|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|151|G-CAND-158|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|152|G-CAND-159|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|153|G-CAND-160|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|154|G-CAND-161|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|155|G-CAND-162|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|156|G-CAND-163|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|157|G-CAND-164|files=src/server/account-health/probe-verdict.js|fns=classifyObservation:2/imp1/tst24|MIN=2|ZERO=False
+ROW|159|G-CAND-166|files=src/server/account-health/probe-runner.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;checkArchivedAccounts:0/imp0/tst1;createProbeRunner:1/imp1/tst0;deliverResult:1/imp0/tst18;runProbe:0/imp0/tst26|MIN=0|ZERO=True
+ROW|160|G-CAND-167|files=src/server/account-health/probe-runner.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;checkArchivedAccounts:0/imp0/tst1;createProbeRunner:1/imp1/tst0;deliverResult:1/imp0/tst18;runProbe:0/imp0/tst26|MIN=0|ZERO=True
+ROW|161|G-CAND-168|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|162|G-CAND-169|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|163|G-CAND-170|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|164|G-CAND-172|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|165|G-CAND-173|files=src/server/account-health/probe-runner.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;checkArchivedAccounts:0/imp0/tst1;createProbeRunner:1/imp1/tst0;deliverResult:1/imp0/tst18;runProbe:0/imp0/tst26|MIN=0|ZERO=True
+ROW|167|G-CAND-175|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|168|G-CAND-176|files=src/server/account-health/probe-runner.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;checkArchivedAccounts:0/imp0/tst1;createProbeRunner:1/imp1/tst0;deliverResult:1/imp0/tst18;runProbe:0/imp0/tst26|MIN=0|ZERO=True
+ROW|169|G-CAND-177|files=src/server/account-health/probe-plan.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;COOLDOWN_MS:0/imp0/tst0;DAY_MS:0/imp0/tst0;MONTH_MS:0/imp0/tst0;RECHECK_MS:0/imp0/tst0;cumulativeCheckDays:0/imp0/tst1;initialPlan:1/imp1/tst22;isArchivedCheckDue:1/imp1/tst2;parseRetryAfterMs:1/imp1/tst0;planAfterCatchup:0/imp0/tst2;planAfterVerdict:1/imp1/tst5;stageForElapsed:1/imp0/tst1;stageIntervalMs:6/imp0/tst5;withinCooldown:1/imp1/tst5|MIN=0|ZERO=True
+ROW|170|G-CAND-178|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|171|G-CAND-179|files=src/server/account-health/human-actions.js|fns=applyProbeResult:1/imp1/tst6;autoCheckPaused:1/imp1/tst8;commitAction:1/imp1/tst3;decideAction:1/imp0/tst7;recoverByProbe:1/imp1/tst1|MIN=1|ZERO=False
+ROW|174|G-CAND-182|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|175|G-CAND-183|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|176|G-CAND-184|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|177|G-CAND-185|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|178|G-CAND-186|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|179|G-CAND-187|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|180|G-CAND-188|files=|fns=|MIN=-1|ZERO=False
+ROW|181|G-CAND-189|files=src/web/artist-panel/SourceButtons.vue|fns=|MIN=-1|ZERO=False
+ROW|182|G-CAND-190|files=|fns=|MIN=-1|ZERO=False
+ROW|183|G-CAND-191|files=|fns=|MIN=-1|ZERO=False
+ROW|537|GM-001|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|538|GM-002|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|539|GM-003|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|540|GM-004|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|541|GM-005|files=src/server/identity/names.js|fns=applyArtistNames:0/imp0/tst15;falsifyAlias:0/imp0/tst4;hoverNames:1/imp1/tst5;renameArtist:0/imp0/tst7;renamePlatformAccount:1/imp1/tst2;resolveStandardName:1/imp0/tst7;restoreAlias:0/imp0/tst2;searchArtists:3/imp1/tst15|MIN=0|ZERO=True
+ROW|543|GM-010|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|546|GM-065|files=src/server/identity/repository.js|fns=createIdentityRepository:1/imp1/tst11|MIN=1|ZERO=False
+ROW|547|GM-073|files=src/server/identity/repository.js|fns=createIdentityRepository:1/imp1/tst11|MIN=1|ZERO=False
+ROW|548|GM-074|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|549|GM-075|files=src/server/identity/binding.js|fns=applyAccountChange:1/imp0/tst6;archiveAccount:1/imp0/tst6;autoAssociate:0/imp0/tst22;confirmArtist:0/imp0/tst2;confirmCandidate:1/imp0/tst1;denyCandidate:1/imp0/tst3;registerArtist:0/imp0/tst61;requestArchive:1/imp0/tst3;restoreAccount:1/imp0/tst3;setArtistSelection:1/imp0/tst2;unbindAccount:2/imp1/tst9;writeBinding:6/imp1/tst44|MIN=0|ZERO=True
+ROW|550|GM-090|files=src/server/identity/names.js|fns=applyArtistNames:0/imp0/tst15;falsifyAlias:0/imp0/tst4;hoverNames:1/imp1/tst5;renameArtist:0/imp0/tst7;renamePlatformAccount:1/imp1/tst2;resolveStandardName:1/imp0/tst7;restoreAlias:0/imp0/tst2;searchArtists:3/imp1/tst15|MIN=0|ZERO=True
+ROW|556|GM-213|files=src/server/identity/repository.js|fns=createIdentityRepository:1/imp1/tst11|MIN=1|ZERO=False
+ROW|557|GM-236|files=src/server/identity/repository.js|fns=createIdentityRepository:1/imp1/tst11|MIN=1|ZERO=False
+ROW|559|GM-238|files=src/server/identity/repository.js|fns=createIdentityRepository:1/imp1/tst11|MIN=1|ZERO=False
+ROW|560|GM-239|files=src/server/account-health/probe-runner.js|fns=ARCHIVED_CHECK_INTERVAL_MS:0/imp1/tst0;checkArchivedAccounts:0/imp0/tst1;createProbeRunner:1/imp1/tst0;deliverResult:1/imp0/tst18;runProbe:0/imp0/tst26|MIN=0|ZERO=True
+ROW|562|GM-243|files=src/server/identity/names.js|fns=applyArtistNames:0/imp0/tst15;falsifyAlias:0/imp0/tst4;hoverNames:1/imp1/tst5;renameArtist:0/imp0/tst7;renamePlatformAccount:1/imp1/tst2;resolveStandardName:1/imp0/tst7;restoreAlias:0/imp0/tst2;searchArtists:3/imp1/tst15|MIN=0|ZERO=True
+ROW|563|GM-294|files=src/server/identity/names.js|fns=applyArtistNames:0/imp0/tst15;falsifyAlias:0/imp0/tst4;hoverNames:1/imp1/tst5;renameArtist:0/imp0/tst7;renamePlatformAccount:1/imp1/tst2;resolveStandardName:1/imp0/tst7;restoreAlias:0/imp0/tst2;searchArtists:3/imp1/tst15|MIN=0|ZERO=True
+ROW|565|GM-006|files=src/server/library/renamer.js|fns=createRenamer:1/imp1/tst0|MIN=1|ZERO=False
+ROW|566|GM-007|files=src/server/library/naming.js|fns=ILLEGAL_CHAR_MAP:0/imp0/tst0;dedupeName:2/imp0/tst3;isImageFileName:1/imp1/tst2;isRotationSidecar:3/imp1/tst1;parseImageName:3/imp1/tst4;rel:5/imp1/tst10;replaceArtistName:1/imp0/tst7;rotationSidecarOf:3/imp0/tst3;toFolderName:5/imp1/tst3|MIN=0|ZERO=True
+ROW|567|GM-008|files=src/server/library/renamer.js|fns=createRenamer:1/imp1/tst0|MIN=1|ZERO=False
+ROW|568|GM-014|files=|fns=|MIN=-1|ZERO=False
+ROW|569|GM-025|files=src/server/library/presence.js|fns=createPresence:1/imp1/tst0;verifyPresence:2/imp0/tst5|MIN=1|ZERO=False
+ROW|570|GM-061|files=src/server/library/removal.js|fns=createRemoval:1/imp1/tst0|MIN=1|ZERO=False
+ROW|571|GM-062|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|572|GM-063|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|573|GM-064|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|574|GM-079|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|575|GM-080|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|577|GM-143|files=src/server/library/scanner.js|fns=createScanner:1/imp1/tst0;listSubdirs:5/imp1/tst0;scan:1/imp0/tst63|MIN=1|ZERO=False
+ROW|578|GM-171|files=src/server/library/path-config.js|fns=createPathConfig:1/imp1/tst0|MIN=1|ZERO=False
+ROW|579|GM-172|files=src/server/library/path-config.js|fns=createPathConfig:1/imp1/tst0|MIN=1|ZERO=False
+ROW|581|GM-175|files=src/server/library/removal.js|fns=createRemoval:1/imp1/tst0|MIN=1|ZERO=False
+ROW|584|GM-228|files=src/server/library/removal.js|fns=createRemoval:1/imp1/tst0|MIN=1|ZERO=False
+ROW|585|GM-251|files=src/server/library/presence.js|fns=createPresence:1/imp1/tst0;verifyPresence:2/imp0/tst5|MIN=1|ZERO=False
+ROW|586|GM-252|files=src/server/library/presence.js|fns=createPresence:1/imp1/tst0;verifyPresence:2/imp0/tst5|MIN=1|ZERO=False
+ROW|593|GM-293|files=src/server/library/renamer.js|fns=createRenamer:1/imp1/tst0|MIN=1|ZERO=False
+
+=== FLAGGED ROWS (any anchored public fn has 0 src/ callers) ===
+count: 24
+FLAG|72|G-CAND-78|zero=applyArtistNames(src/server/identity/names.js imp0 tst15),falsifyAlias(src/server/identity/names.js imp0 tst4),renameArtist(src/server/identity/names.js imp0 tst7),restoreAlias(src/server/identity/names.js imp0 tst2)
+FLAG|146|G-CAND-153|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|147|G-CAND-154|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|150|G-CAND-157|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|151|G-CAND-158|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|153|G-CAND-160|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|159|G-CAND-166|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-runner.js imp1 tst0),checkArchivedAccounts(src/server/account-health/probe-runner.js imp0 tst1),runProbe(src/server/account-health/probe-runner.js imp0 tst26)
+FLAG|160|G-CAND-167|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-runner.js imp1 tst0),checkArchivedAccounts(src/server/account-health/probe-runner.js imp0 tst1),runProbe(src/server/account-health/probe-runner.js imp0 tst26)
+FLAG|165|G-CAND-173|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-runner.js imp1 tst0),checkArchivedAccounts(src/server/account-health/probe-runner.js imp0 tst1),runProbe(src/server/account-health/probe-runner.js imp0 tst26)
+FLAG|168|G-CAND-176|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-runner.js imp1 tst0),checkArchivedAccounts(src/server/account-health/probe-runner.js imp0 tst1),runProbe(src/server/account-health/probe-runner.js imp0 tst26)
+FLAG|169|G-CAND-177|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-plan.js imp1 tst0),COOLDOWN_MS(src/server/account-health/probe-plan.js imp0 tst0),DAY_MS(src/server/account-health/probe-plan.js imp0 tst0),MONTH_MS(src/server/account-health/probe-plan.js imp0 tst0),RECHECK_MS(src/server/account-health/probe-plan.js imp0 tst0),cumulativeCheckDays(src/server/account-health/probe-plan.js imp0 tst1),planAfterCatchup(src/server/account-health/probe-plan.js imp0 tst2)
+FLAG|537|GM-001|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|538|GM-002|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|539|GM-003|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|540|GM-004|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|541|GM-005|zero=applyArtistNames(src/server/identity/names.js imp0 tst15),falsifyAlias(src/server/identity/names.js imp0 tst4),renameArtist(src/server/identity/names.js imp0 tst7),restoreAlias(src/server/identity/names.js imp0 tst2)
+FLAG|543|GM-010|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|548|GM-074|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|549|GM-075|zero=autoAssociate(src/server/identity/binding.js imp0 tst22),confirmArtist(src/server/identity/binding.js imp0 tst2),registerArtist(src/server/identity/binding.js imp0 tst61)
+FLAG|550|GM-090|zero=applyArtistNames(src/server/identity/names.js imp0 tst15),falsifyAlias(src/server/identity/names.js imp0 tst4),renameArtist(src/server/identity/names.js imp0 tst7),restoreAlias(src/server/identity/names.js imp0 tst2)
+FLAG|560|GM-239|zero=ARCHIVED_CHECK_INTERVAL_MS(src/server/account-health/probe-runner.js imp1 tst0),checkArchivedAccounts(src/server/account-health/probe-runner.js imp0 tst1),runProbe(src/server/account-health/probe-runner.js imp0 tst26)
+FLAG|562|GM-243|zero=applyArtistNames(src/server/identity/names.js imp0 tst15),falsifyAlias(src/server/identity/names.js imp0 tst4),renameArtist(src/server/identity/names.js imp0 tst7),restoreAlias(src/server/identity/names.js imp0 tst2)
+FLAG|563|GM-294|zero=applyArtistNames(src/server/identity/names.js imp0 tst15),falsifyAlias(src/server/identity/names.js imp0 tst4),renameArtist(src/server/identity/names.js imp0 tst7),restoreAlias(src/server/identity/names.js imp0 tst2)
+FLAG|566|GM-007|zero=ILLEGAL_CHAR_MAP(src/server/library/naming.js imp0 tst0)
+
+=== 0-caller function inventory in src/ (module-level exported + factory-returned) ===
+ZEROFN|ARCHIVED_CHECK_INTERVAL_MS|defs=[('src/server/account-health/probe-plan.js', 13)]|imports=1|tests_calls=0
+ZEROFN|COOLDOWN_MS|defs=[('src/server/account-health/probe-plan.js', 8)]|imports=0|tests_calls=0
+ZEROFN|DAY_MS|defs=[('src/server/account-health/probe-plan.js', 5)]|imports=0|tests_calls=0
+ZEROFN|HOMEPAGE_FAULT_KIND|defs=[('src/server/account-health/faults.js', 12)]|imports=0|tests_calls=0
+ZEROFN|ILLEGAL_CHAR_MAP|defs=[('src/server/library/naming.js', 12)]|imports=0|tests_calls=0
+ZEROFN|KINDS|defs=[('src/server/attribution/review.js', 14)]|imports=0|tests_calls=0
+ZEROFN|MONTH_MS|defs=[('src/server/account-health/probe-plan.js', 6)]|imports=0|tests_calls=0
+ZEROFN|PANEL_CHANGED|defs=[('src/server/artist-panel/stream.js', 8)]|imports=1|tests_calls=0
+ZEROFN|RECHECK_MS|defs=[('src/server/account-health/probe-plan.js', 7)]|imports=0|tests_calls=0
+ZEROFN|RELATION_KINDS|defs=[('src/server/identity/societies.js', 8)]|imports=0|tests_calls=0
+ZEROFN|REVIEW_CHANGED|defs=[('src/server/artist-panel/stream.js', 11)]|imports=1|tests_calls=0
+ZEROFN|VERDICTS|defs=[('src/server/attribution/review.js', 24)]|imports=0|tests_calls=0
+ZEROFN|applyArtistNames|defs=[('src/server/identity/names.js', 22)]|imports=0|tests_calls=15
+ZEROFN|autoAssociate|defs=[('src/server/identity/binding.js', 156)]|imports=0|tests_calls=22
+ZEROFN|checkArchivedAccounts|defs=[('src/server/account-health/probe-runner.js', 100)]|imports=0|tests_calls=1
+ZEROFN|confirmArtist|defs=[('src/server/identity/binding.js', 55)]|imports=0|tests_calls=2
+ZEROFN|cumulativeCheckDays|defs=[('src/server/account-health/probe-plan.js', 24)]|imports=0|tests_calls=1
+ZEROFN|effectiveOwnership|defs=[('src/server/attribution/ownership.js', 72)]|imports=0|tests_calls=4
+ZEROFN|falsifyAlias|defs=[('src/server/identity/names.js', 68)]|imports=0|tests_calls=4
+ZEROFN|handle|defs=[('src/server/http.js', 89)]|imports=0|tests_calls=0
+ZEROFN|httpGet|defs=[('src/server/platform/http-get.js', 5)]|imports=1|tests_calls=5
+ZEROFN|membershipOf|defs=[('src/server/identity/societies.js', 91)]|imports=0|tests_calls=5
+ZEROFN|mergeArtistFolders|defs=[('src/server/library/renamer.js', 275)]|imports=0|tests_calls=12
+ZEROFN|planAfterCatchup|defs=[('src/server/account-health/probe-plan.js', 61)]|imports=0|tests_calls=2
+ZEROFN|publishPanel|defs=[('src/server/main.js', 31)]|imports=0|tests_calls=0
+ZEROFN|publishReview|defs=[('src/server/main.js', 32)]|imports=0|tests_calls=0
+ZEROFN|registerArtist|defs=[('src/server/identity/binding.js', 45)]|imports=0|tests_calls=61
+ZEROFN|renameArtist|defs=[('src/server/identity/names.js', 34)]|imports=0|tests_calls=7
+ZEROFN|renameArtistFolder|defs=[('src/server/library/renamer.js', 205)]|imports=0|tests_calls=16
+ZEROFN|resolveArchiveTarget|defs=[('src/server/attribution/ownership.js', 104)]|imports=0|tests_calls=4
+ZEROFN|resolveMainSource|defs=[('src/server/attribution/ownership.js', 159)]|imports=0|tests_calls=4
+ZEROFN|restoreAlias|defs=[('src/server/identity/names.js', 78)]|imports=0|tests_calls=2
+ZEROFN|runProbe|defs=[('src/server/account-health/probe-runner.js', 65)]|imports=0|tests_calls=26
+ZEROFN|societyWorksForArtist|defs=[('src/server/attribution/ownership.js', 118)]|imports=0|tests_calls=3
+ZEROFN|sourceProjection|defs=[('src/server/attribution/ownership.js', 132)]|imports=0|tests_calls=2
+ZEROFN|togglePanel|defs=[('src/web/shell/store.js', 15)]|imports=1|tests_calls=0
+ZEROFN count: 36
+
+=== checkArchivedAccounts special ===
+checkArchivedAccounts|src_calls=0|src_imports=0|tests_calls=1|[]
+createProbeRunner|src_calls=1|src_imports=1|tests_calls=0|[('src/server/account-health/routes.js', 12)]
+runProbe|src_calls=0|src_imports=0|tests_calls=26|[]
+deliverResult|src_calls=1|src_imports=0|tests_calls=18|[('src/server/account-health/probe-runner.js', 81)]
+deriveBackupDir|src_calls=2|src_imports=0|tests_calls=0|[('src/server/library/path-config.js', 23), ('src/server/library/path-config.js', 82)]
+createPathConfig|src_calls=1|src_imports=1|tests_calls=0|[('src/server/library/routes.js', 17)]
+commitRoot|src_calls=1|src_imports=0|tests_calls=5|[('src/server/library/routes.js', 42)]
+listArtistPanel|src_calls=1|src_imports=1|tests_calls=17|[('src/server/artist-panel/routes.js', 15)]

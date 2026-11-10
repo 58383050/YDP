@@ -1,0 +1,28 @@
+=== 1. HASH / STAT RE-COMPUTATION vs GIVEN ===
+fill.json sha256 实测 0938ea849a3b7b09a6f91ac9a6493b1069772f92963f3f9d634289e02c4eca8c  == 给定 0938ea849a3b7b09a6f91ac9a6493b1069772f92963f3f9d634289e02c4eca8c : True
+CSV       sha256 实测 d0ef2d95ef38b28b77290133940353571927bf70f637ed847237bae6debae7e9  == 给定 d0ef2d95ef38b28b77290133940353571927bf70f637ed847237bae6debae7e9 : True
+fill.json: rows=196 notes=24 dist={'未实现': 126, '已实现': 70} | 给定 196/24/70-126 : True
+CSV: 已勾 40 = 38 G-CAND + 2 REQ-D019 | 给定 40=38+2 : True
+id: 196 行 / 191 个唯一值 / 重复 id {'G-CAND-126': 2, 'G-CAND-127': 2, 'G-CAND-128': 2, 'G-CAND-129': 2, 'G-CAND-130': 2}（引用记录行，与改前一致）
+
+=== 2. FOUR DOWNGRADES LANDED (disk vs pre-image) ===
+seq 145  id=G-CAND-152   status 已实现→未实现 | plan 判定词=无 | ev 旧文逐字前缀=True | 追加 623 字（；回填整改 r6(2026-11-08)：局部已实现 人工停用后隐藏…）| loc/id 未变=True
+seq 150  id=G-CAND-157   status 已实现→未实现 | plan 判定词=无 | ev 旧文逐字前缀=True | 追加 443 字（；回填整改 r6(2026-11-08)：局部已实现 离线错过多个节…）| loc/id 未变=True
+seq 153  id=G-CAND-160   status 已实现→未实现 | plan 判定词=无 | ev 旧文逐字前缀=True | 追加 419 字（；回填整改 r6(2026-11-08)：局部已实现 按停用以来总时…）| loc/id 未变=True
+seq 575  id=GM-080       status 已实现→未实现 | plan 判定词=无 | ev 旧文逐字前缀=True | 追加 391 字（；回填整改 r6(2026-11-08)：局部已实现 手动刷新时内部…）| loc/id 未变=True
+
+=== 3. CSV THREE ROWS REVERTED (disk vs pre-image) ===
+L146 G-CAND-152   status 已实现/已验收→未设计/未实现/未验收
+    c6 : 'src/server/account-health/human-actions.js:18'  →  'src/server/account-health/human-actions.js:18（局部）'
+    c8 : "tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号…"  →  '回填整改 r6 回退：seq 145 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-152 要求「停用账号…'
+    c7 未变=True  10 列=True
+L151 G-CAND-157   status 已实现/已验收→未设计/未实现/未验收
+    c6 : 'src/server/account-health/probe-plan.js:59'  →  'src/server/account-health/probe-plan.js:59（局部）'
+    c8 : "tests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后…"  →  '回填整改 r6 回退：seq 150 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-157 要求「恢复运行…'
+    c7 未变=True  10 列=True
+L154 G-CAND-160   status 已实现/已验收→未设计/未实现/未验收
+    c6 : 'src/server/account-health/probe-plan.js:47'  →  'src/server/account-health/probe-plan.js:47（局部）'
+    c8 : "tests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天…"  →  '回填整改 r6 回退：seq 153 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-160 要求「停用24…'
+    c7 未变=True  10 列=True
+
+G-CAND 应勾 38 / 实勾 38 / 多勾 0 / 少勾 0  [与给定一致]

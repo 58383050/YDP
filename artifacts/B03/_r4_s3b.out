@@ -1,0 +1,65 @@
+=== §三(b) SUMMARY ===
+current 已实现 = 75 | baseline77 = 77
+zero-caller public functions (excl. 280 constants) = 24
+Window A (dedicated anchored-module, has 0-caller fn) rows = 23
+Window B (literal src/server path, has 0-caller fn) rows   = 15
+Union rows = 26
+Rows in A2 not in B2 = ['146', '147', '150', '151', '153', '159', '160', '165', '168', '169', '560']
+Rows in B2 not in A2 = ['565', '567', '593']
+Window B rows whose anchored modules have NO 0-caller fn (out of scope) = 19
+baseline77 rows literally citing a zero-caller fn symbol = 1 [('560', 'GM-239', ['checkArchivedAccounts'])]
+
+=== §三(b) UNION TABLE (only rows anchoring a module w/ >=1 zero-caller fn) ===
+seq|id|win|anchored-mods|zero-caller-fns(src_calls/src_refs/test_calls)|disposition
+ROW|72|G-CAND-78|AB|names.js|applyArtistNames(0/0/15),falsifyAlias(0/0/4),renameArtist(0/0/7),restoreAlias(0/0/2)|保留
+ROW|146|G-CAND-153|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|147|G-CAND-154|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|150|G-CAND-157|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|151|G-CAND-158|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|153|G-CAND-160|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|159|G-CAND-166|A|probe-runner.js|checkArchivedAccounts(0/1/1),runProbe(0/1/26)|保留
+ROW|160|G-CAND-167|A|probe-runner.js|checkArchivedAccounts(0/1/1),runProbe(0/1/26)|保留
+ROW|165|G-CAND-173|A|probe-runner.js|checkArchivedAccounts(0/1/1),runProbe(0/1/26)|保留
+ROW|168|G-CAND-176|A|probe-runner.js|checkArchivedAccounts(0/1/1),runProbe(0/1/26)|保留
+ROW|169|G-CAND-177|A|probe-plan.js|cumulativeCheckDays(0/0/1),planAfterCatchup(0/0/2)|保留
+ROW|537|GM-001|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|538|GM-002|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|539|GM-003|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|540|GM-004|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|541|GM-005|AB|names.js|applyArtistNames(0/0/15),falsifyAlias(0/0/4),renameArtist(0/0/7),restoreAlias(0/0/2)|保留
+ROW|543|GM-010|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|548|GM-074|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|549|GM-075|AB|binding.js|autoAssociate(0/0/22),confirmArtist(0/0/2),registerArtist(0/0/61)|保留
+ROW|550|GM-090|AB|names.js|applyArtistNames(0/0/15),falsifyAlias(0/0/4),renameArtist(0/0/7),restoreAlias(0/0/2)|保留
+ROW|560|GM-239|A|probe-runner.js|checkArchivedAccounts(0/1/1),runProbe(0/1/26)|降级(B-1, 本轮 §二)
+ROW|562|GM-243|AB|names.js|applyArtistNames(0/0/15),falsifyAlias(0/0/4),renameArtist(0/0/7),restoreAlias(0/0/2)|保留
+ROW|563|GM-294|AB|names.js|applyArtistNames(0/0/15),falsifyAlias(0/0/4),renameArtist(0/0/7),restoreAlias(0/0/2)|保留
+ROW|565|GM-006|B|renamer.js|mergeArtistFolders(0/1/12),renameArtistFolder(0/1/16)|保留
+ROW|567|GM-008|B|renamer.js|mergeArtistFolders(0/1/12),renameArtistFolder(0/1/16)|保留
+ROW|593|GM-293|B|renamer.js|mergeArtistFolders(0/1/12),renameArtistFolder(0/1/16)|保留
+
+=== 24-FUNCTION FULL INVENTORY ===
+applyArtistNames|src/server/identity/names.js:22|src_calls=0|src_refs=0|test_calls=15
+autoAssociate|src/server/identity/binding.js:156|src_calls=0|src_refs=0|test_calls=22
+checkArchivedAccounts|src/server/account-health/probe-runner.js:100|src_calls=0|src_refs=1|test_calls=1
+confirmArtist|src/server/identity/binding.js:55|src_calls=0|src_refs=0|test_calls=2
+cumulativeCheckDays|src/server/account-health/probe-plan.js:24|src_calls=0|src_refs=0|test_calls=1
+effectiveOwnership|src/server/attribution/ownership.js:72|src_calls=0|src_refs=0|test_calls=4
+falsifyAlias|src/server/identity/names.js:68|src_calls=0|src_refs=0|test_calls=4
+handle|src/server/http.js:89|src_calls=0|src_refs=0|test_calls=0
+httpGet|src/server/platform/http-get.js:5|src_calls=0|src_refs=2|test_calls=5
+membershipOf|src/server/identity/societies.js:91|src_calls=0|src_refs=0|test_calls=5
+mergeArtistFolders|src/server/library/renamer.js:275|src_calls=0|src_refs=1|test_calls=12
+planAfterCatchup|src/server/account-health/probe-plan.js:61|src_calls=0|src_refs=0|test_calls=2
+publishPanel|src/server/main.js:31|src_calls=0|src_refs=1|test_calls=0
+publishReview|src/server/main.js:32|src_calls=0|src_refs=2|test_calls=0
+registerArtist|src/server/identity/binding.js:45|src_calls=0|src_refs=0|test_calls=61
+renameArtist|src/server/identity/names.js:34|src_calls=0|src_refs=0|test_calls=7
+renameArtistFolder|src/server/library/renamer.js:205|src_calls=0|src_refs=1|test_calls=16
+resolveArchiveTarget|src/server/attribution/ownership.js:104|src_calls=0|src_refs=0|test_calls=4
+resolveMainSource|src/server/attribution/ownership.js:159|src_calls=0|src_refs=0|test_calls=4
+restoreAlias|src/server/identity/names.js:78|src_calls=0|src_refs=0|test_calls=2
+runProbe|src/server/account-health/probe-runner.js:65|src_calls=0|src_refs=1|test_calls=26
+societyWorksForArtist|src/server/attribution/ownership.js:118|src_calls=0|src_refs=0|test_calls=3
+sourceProjection|src/server/attribution/ownership.js:132|src_calls=0|src_refs=0|test_calls=2
+togglePanel|src/web/shell/store.js:15|src_calls=0|src_refs=3|test_calls=0

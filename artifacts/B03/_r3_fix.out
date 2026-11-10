@@ -1,0 +1,26 @@
+CSV column-swap corrected lines: [(159, 'G-CAND-165'), (167, 'G-CAND-174')]
+lines changed by correction: [158, 166]
+CSV bytes 225366 lines 556 ncols {10} BOM True CRLF 556 bareLF 0
+rows 196 impl 77 notimpl 119
+PLAN judg (已实现/未实现): {'已实现': 0, '未实现': 0}
+EV   judg (已实现/未实现): {'已实现': 0, '未实现': 0}
+notes[20]: 回填整改 r3 判定计数（2026-11-08，权威现状，取代 notes[19] 的 r2 计数；notes[0] 仍为本表建立时 M0 空基座的未实现快照，notes[19] 仍为 r2 整改后快照，二者均按当时状态登记、与本条不构成相反判定，权威链为 notes[0]→notes[19]→本条逐级取代）：rows 共 196 行，status=已实现 77 行、未实现 119 行；其中回填范围 M1/M2/M3 104 行为已实现 77 / 未实现 27（552/555/558/564 为 r1 已登记未实现，21 条为 r2 按 B-1 改判，158/166 共 2 条为 r3 按二审 B-1 改判）；其余 92 行（M4/M5/M6）未实现。完成判定只由 status 承载；plan 与 ev 已去除完成判定句，仅保留验收断言、落点与缺什么的事实描述。
+G-CAND rows 536 later-decision rows 19
+should-tick 41 actual-tick 41 gaps [] wrong [] ticked-all 43
+=== FINAL HASHES ===
+fill.json ae97d0274b1153dafff547e5d021e19d44dd630b82cc2a7e5d822a1e5672aada
+matrix    840541dd1c81973c0ef8aebfdf1e6e4bae112f59d0f3ade6bb653ee96e9802ab
+=== OTHER NEW FILES ===
+51e32ea3573fb5a591b6952ac85b3753b05407ff0876da4661418d95dbedc21e  artifacts/B03/_fillback_analyze_r3.py
+efbd43c1bb2f37c30d957d61d54ff7d5be59f2cdca3fb53150c2a6b90640ced0  artifacts/B03/_r3_analyze.out
+00ea411dfa2657ba971d6794a1daab410600868a4c150507af325b26ff67d609  artifacts/B03/_fillback_recheck77.py
+427470aa4268ece91d616a89b75d2a6db901d3c58b6c99bb55de6d02a3b3d37e  artifacts/B03/_r3_recheck.out
+fdb61816d082912c95ca553b9d126cb6bb8f06ba95e2223256ca22a85ebd30b4  artifacts/B03/_fillback_fix_r3.py
+c0286d008ecdd3edb41542cd54b70aa4b564648650c3873a5dad57e766918202  artifacts/B03/_r3_verify_dump.py
+62a14db3b984fd3e8f59034df5b0f297748ad2220edd908b194d1b2da726fea3  artifacts/B03/_r3_verify.out
+96e3171e90d39014180da755ec5418ddad47e6952fd2df9e22e0db595ae20a02  artifacts/B03/_r3_csv_dump.py
+2d0be88d6851d323c2df9ea46270c3db2178caf0c017b8e88155e1d52495a5f8  artifacts/B03/_r3_finalize.py
+=== VERIFIERS (final state) ===
+tools/verify-schedule.mjs: rc=0 last=PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+tools/verify-batch-plan.mjs: rc=0 last=PASS V1–V7
+tools/verify-batch-table.mjs B03: rc=0 last=PASS BATCH-TABLE B03

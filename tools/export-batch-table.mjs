@@ -43,7 +43,7 @@ out.push(`- 原文来源：\`ledger/rules.jsonl\`（派生自 \`_intake/extracte
 out.push(`- 四列判定来源：\`${fillPath}\``);
 out.push(`- 复跑：\`node tools/export-batch-table.mjs ${batch}\`；校验：\`node tools/verify-batch-table.mjs ${batch}\``);
 out.push(`- 「原文」列由导出器逐字填入，不得手改；判定列只回答落点、判法、验法，不复述规则。`);
-out.push(`- 状态取值：已实现 / 不符 / 未实现 / 不涉及。「已实现」须附 \`文件:行\` 或用例名；「不涉及」须附包内证据编号。`);
+out.push(`- 状态取值：已实现 / 待依赖（须在 fill.json 写 depends 数组） / 不符 / 未实现 / 不涉及。「已实现」须附 \`文件:行\` 或用例名；「不涉及」须附包内证据编号。`);
 out.push('');
 out.push('| 序号 | seq | 规则ID | 原件 | 条目 | 原文（逐字，字段换行以 `<br>` 表示） | 实现位置 | 验收计划 | 证据 | 状态 |');
 out.push('|---:|---:|---|---|---:|---|---|---|---|---|');

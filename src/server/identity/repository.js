@@ -13,7 +13,7 @@ function toAccount(row) {
   return row ? { ...row, bindingEvidence: JSON.parse(row.bindingEvidence) } : null;
 }
 
-export function createIdentityRepository(db) {
+export function createIdentityRepository(db, { onAccountAdded } = {}) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
@@ -145,6 +145,10 @@ export function createIdentityRepository(db) {
         origin,
         JSON.stringify(evidence),
       );
+      // 绑定写入事实外泄位（二审 r4 D4：594 补捞触发＝identity 域真实绑定写入，不是登录 onBound）。
+      // 组合根注入；绑定语义唯一实现点 identity/binding.js 的 writeBinding 是本函数唯一调用方，
+      // 故触发面＝绑定写入面，无第二事实表示。回调只读事实、不得同步写库（事务内只调度异步作业）。
+      if (onAccountAdded) onAccountAdded({ platform, accountUid, artistId });
       return Number(info.lastInsertRowid);
     },
     getAccount(id) {
@@ -284,6 +288,80 @@ export function createIdentityRepository(db) {
     },
     setCandidateStatus(id, status) {
       run('UPDATE binding_candidate SET status = ? WHERE id = ?', status, id);
+    },
+
+    // ---- society / society_relation / society_account（472/474/476/477；M4 增）----
+    // identity 域表唯一写者纪律：三张社团表也只由本文件写（societies.js 只做语义）。
+    createSociety({ name, sourceUrl, evidence, status }) {
+      const info = run(
+        'INSERT INTO society (name, source_url, status) VALUES (?, ?, ?)',
+        name,
+        sourceUrl,
+        status,
+      );
+      const id = Number(info.lastInsertRowid);
+      return repository.getSociety(id);
+    },
+    getSociety(id) {
+      const row = one('SELECT id, name, source_url AS sourceUrl, status FROM society WHERE id = ?', id);
+      return row ?? null;
+    },
+    listSocieties({ status } = {}) {
+      const where = status ? 'WHERE status = ?' : '';
+      return all(
+        `SELECT id, name, source_url AS sourceUrl, status FROM society ${where} ORDER BY id`,
+        ...(status ? [status] : []),
+      );
+    },
+    addSocietyAccount({ societyId, platform, accountUid }) {
+      const info = run(
+        'INSERT INTO society_account (society_id, platform, account_uid) VALUES (?, ?, ?)',
+        societyId,
+        platform,
+        accountUid,
+      );
+      return one(
+        'SELECT id, society_id AS societyId, platform, account_uid AS accountUid FROM society_account WHERE id = ?',
+        Number(info.lastInsertRowid),
+      );
+    },
+    addSocietyRelation({ societyId, artistId, kind, evidence, startedAt }) {
+      const info = run(
+        `INSERT INTO society_relation (society_id, artist_id, kind, status, started_at, evidence)
+         VALUES (?, ?, ?, 'active', ?, ?)`,
+        societyId,
+        artistId,
+        kind,
+        startedAt,
+        JSON.stringify(evidence),
+      );
+      return repository.getSocietyRelation(Number(info.lastInsertRowid));
+    },
+    getSocietyRelation(id) {
+      const row = one(
+        `SELECT id, society_id AS societyId, artist_id AS artistId, kind, status,
+                started_at AS startedAt, ended_at AS endedAt, evidence
+           FROM society_relation WHERE id = ?`,
+        id,
+      );
+      return row ? { ...row, evidence: JSON.parse(row.evidence) } : null;
+    },
+    listSocietyRelations({ societyId, artistId } = {}) {
+      const wheres = [];
+      const args = [];
+      if (societyId !== undefined) { wheres.push('society_id = ?'); args.push(societyId); }
+      if (artistId !== undefined) { wheres.push('artist_id = ?'); args.push(artistId); }
+      const where = wheres.length ? `WHERE ${wheres.join(' AND ')}` : '';
+      return all(
+        `SELECT id, society_id AS societyId, artist_id AS artistId, kind, status,
+                started_at AS startedAt, ended_at AS endedAt, evidence
+           FROM society_relation ${where} ORDER BY id`,
+        ...args,
+      ).map((row) => ({ ...row, evidence: JSON.parse(row.evidence) }));
+    },
+    // 退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
+    setRelationEnded(id, endedAt) {
+      run("UPDATE society_relation SET status = 'ended', ended_at = ? WHERE id = ?", endedAt, id);
     },
 
     // ---- identity_event（72/537/538/539/548 的追溯记录）----

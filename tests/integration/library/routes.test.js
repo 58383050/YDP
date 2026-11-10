@@ -105,29 +105,37 @@ test('§5.1 library 端点恰为本批五条，负向端点 0 命中', (t) => {
   assert.equal(lib.filter((r) => FORBIDDEN.test(r.path)).length, 0);
 });
 
-test('repair 执行器批准后可在临时目录完成安全迁移并同步登记路径（seq 497 逐条验收归 M4）', async (t) => {
-  const { libraryRoot, services, routes } = libraryFixture(t);
+test('repair 执行器批准后可在临时目录完成安全迁移并同步登记路径（497 批准/执行闭合：按批准 decision id 执行，请求体不作依据）', async (t) => {
+  const { libraryRoot, services, routes, review } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = services.repo.listFiles(artistId)[0];
-  const plan = buildRepairPlan({
-    root: libraryRoot,
-    corrections: [
-      {
-        sourceRelPath: '画师甲/144510338 p0 画师甲.jpg',
-        targetRelPath: '画师乙/144510338 p0 画师甲.jpg',
-        workIdentity: '144510338',
-      },
-    ],
+  // 受理建清单 → 确认批准（快照+封印进 decision）→ 按批准 id 执行（新契约，§9.2-5）
+  const { item } = review.receiveItem({
+    kind: 'file_repair',
+    subjectKey: '144510338',
+    payload: {
+      corrections: [
+        {
+          sourceRelPath: '画师甲/144510338 p0 画师甲.jpg',
+          targetRelPath: '画师乙/144510338 p0 画师甲.jpg',
+          workIdentity: '144510338',
+        },
+      ],
+    },
   });
+  // G518：批准载荷携带界面所见清单摘要（测试经同一读面取摘要，不另算哈希）
+  const digest = review.listView({ kind: 'file_repair' }).items[0].item.repairPlan.digest;
+  const { decision } = review.applyDecision(item.id, { verdict: 'confirm', payload: { planDigest: digest } });
   const base = await startServer(t, routes);
-  const res = await call(base, '/api/library/repair/1/apply', {
+  const res = await call(base, `/api/library/repair/${decision.id}/apply`, {
     method: 'POST',
-    body: { plan, approved: true },
+    body: {},
   });
   assert.equal(res.status, 200);
   assert.equal(res.body.applied, 1);
+  assert.equal(res.body.decisionId, decision.id);
   // 文件已迁移、内容逐字节一致、可恢复备份留存
   const target = path.join(libraryRoot, '画师乙', '144510338 p0 画师甲.jpg');
   assert.equal(fs.existsSync(target), true);
@@ -142,8 +150,8 @@ test('repair 执行器批准后可在临时目录完成安全迁移并同步登�
   assert.equal(after[0].rel_path, '画师乙/144510338 p0 画师甲.jpg');
 });
 
-test('repair 模块与端点按 §2.5/§5.1 结构落盘，未批准零文件操作（seq 497 验收归 M4）', async (t) => {
-  const { libraryRoot, services, routes } = libraryFixture(t);
+test('repair 模块与端点按 §2.5/§5.1 结构落盘，未经批准零文件操作（497：只信批准记录，请求体清单不作依据）', async (t) => {
+  const { libraryRoot, services, routes, review } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   services.scanner.scan();
   const before = listTree(libraryRoot);
@@ -159,12 +167,22 @@ test('repair 模块与端点按 §2.5/§5.1 结构落盘，未批准零文件操
   assert.equal(plan.count, 1);
   assert.equal(plan.items[0].sourceExists, true);
   const base = await startServer(t, routes);
-  const res = await call(base, '/api/library/repair/1/apply', {
-    method: 'POST',
-    body: { plan, approved: false },
+  // 未批准（仅受理、无确认 decision）→ 执行面拒绝且文件树逐字节不变
+  const { item } = review.receiveItem({
+    kind: 'file_repair',
+    subjectKey: '144510338',
+    payload: {
+      corrections: [
+        {
+          sourceRelPath: '画师甲/144510338 p0 画师甲.jpg',
+          targetRelPath: '画师乙/144510338 p0 画师乙.jpg',
+        },
+      ],
+    },
   });
-  assert.equal(res.status, 200);
-  assert.equal(res.body.applied, 0);
-  assert.equal(res.body.reason, 'not_approved');
+  const res = await call(base, '/api/library/repair/999/apply', { method: 'POST' });
+  assert.equal(res.status, 404);
+  assert.equal(res.body.error, 'decision_not_found');
   assert.deepEqual(listTree(libraryRoot), before, '批准前文件树逐字节不变');
+  assert.equal(item.status, 'open'); // 未批准的事项保持待核
 });

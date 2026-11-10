@@ -1,0 +1,72 @@
+=== 1. 四个文件 sha256（全 64 hex）===
+artifacts/B03/fill.json|f6e3a3293ab9d39bc730efcbafeff99ad18613a952468269881bedfc8f3fde61
+artifacts/acceptance/G_需求到新实现_验收矩阵.csv|840541dd1c81973c0ef8aebfdf1e6e4bae112f59d0f3ade6bb653ee96e9802ab
+artifacts/B03/fillback-fix-report-r3.md|af4ff53c56d25c7ebaa518ce5a1054209a15370060e9e3535968f0c933dd28f1
+artifacts/B03/fillback-second-review-r3.md|1914ad0c29ae3822b7cf0427804ae45b0a720d41d79df76c19df16cd88db2690
+
+=== 2. CSV 结构 ===
+BOM=True
+lines=556
+CRLF=556 bareLF=0
+has_doublequote=False
+column_counts={10: 556}
+status_col_dist={'未执行': 506, "tests/integration/identity/schema-negative.test.js:43 '11 画师与作品实体均无独立私人备注可写字段，无旁路写入与入口'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/identity/schema-negative.test.js:56 '12 无分组表与重点关注标记，且列表、单选、多选、筛选四项能力存在'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/identity/routes.test.js:179 '56 列表与身份管理仍存在：listArtistPanel + 已存在 PATCH/GET 能力'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/identity/conflicts.test.js:15 '58 同平台同账号 ID 挂在多个画师时产生只读冲突提醒'（tests/ 内 seq 命名用例共 12 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/identity/schema-negative.test.js:106 '67 画师实体无人工纯文本备注字段，名称、别名、身份账号与来源证据仍在'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/identity/names.test.js:25 '72 别名证伪后退出检索与身份辅助判断，可撤销且原始记录留存'；全量绿 artifacts/B03/fillback-r1-test.log": 1, '回填整改 r2 回退：seq 144 r2 改判未实现：局部已完成单账号标色/右键两项/恢复/判定链（E2E）；(2) 左键打开真实主页随 B02（现实现与测试为不可跳转，与原文相反）；fill.json 对应 seq status=未实现': 1, "tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/probe-plan.test.js:29 '146 相邻探活间隔 1→2→4→4→4… 第四段起永久重复、非指数递增'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/probe-plan.test.js:46 '147 一个月固定 30 天、段长 30/60/120；跨 2 月与闰年边界不按日历月'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:22 '148/165 后台核验成功恢复隐藏按钮、只关当次主页故障、无额外通知或新待办'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:44 '149/151/173 不确定/暂态结果不推进阶段、不建故障、计划 7 天复检且重启可读回'（tests/ 内 seq 命名用例共 7 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-evidence.test.js:36 '151 真实 429 + Retry-After 秒数按 30 天排期、请求时间线只一次（r3 / FR-M3-05）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:10 '152/166 可信主页 404 归并单一主待办并留逐次事件历史（本地假平台真实 socket）'（tests/ 内 seq 命名用例共 5 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/human-actions.test.js:41 '154 首次 30 天从右键确认停用瞬间起算（注入延迟写入）'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:120 '155 同一官方域名内合法跳转允许，跨域名迁移保持不确定（真实 302）'（tests/ 内 seq 命名用例共 5 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/probe-verdict.test.js:142 '156 三条件缺一即失败：官方平台 / 稳定标识 / 主页结构'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/probe-verdict.test.js:162 '157 需登录且无可用会话判不确定，不新增自动登录/不绕验证码/不借他人凭证'；全量绿 artifacts/B03/fillback-r1-test.log": 1, '回填整改 r3 回退：seq 158 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-165 要求各平台按自身真实主页地址/官方 URL 结构识别，现 src/server/platform/profile.js:13 自造同一主页路径模板、:22 同构解析器套用全部平台、:8 注明真实平台规则待补，tests/integration/account-health/runner-core.test.js:140 仅证三平台协议复用（数据可注入不等于真实平台路径核实）；局部证据：三平台各自独立核验协议骨架与本地假平台夹具；fill.json 对应 seq status=未实现': 1, "tests/integration/account-health/runner-core.test.js:60 '159/160/164/168 人工状态变更后旧在途结果作废、仅留含账号关联的作废审计'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/actions.test.js:34 '160/172 界面写/读操作不触发网络请求、只读本地记录（裁定三）'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/human-actions.test.js:72 '161 已停用不可重复提交、不重置停用时刻与 30→60→120 计划'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-interaction.spec.js:105 '162 保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4 / SR-M3-B06）'（tests/ 内 seq 命名用例共 7 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/actions.test.js:105 '163 人工正常提交成功清除当次 open 故障、按既有规则落账（r2 / 172 同故障 ID）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-core.test.js:82 '164 旧轮次仍未恢复结果也不得覆盖新停用、不得新建 404 待办'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/faults.test.js:102 '165 恢复只把该次主页故障标已解决，其它账号/来源/故障保留'；全量绿 artifacts/B03/fillback-r1-test.log": 1, '回填整改 r3 回退：seq 166 按二审 B-1 回退勾选（status=未实现）；原件 G-CAND-174 要求写入进入既有 F13 路径，现 src/server/account-health/faults.js:24/:69 仅故障归并/查询、tests/unit/account-health/faults.test.js:112 仅证主待办归并记账、src/web/artist-panel/SourceButtons.vue:52 仅有入口且 :55-57 自述处理入口随 M4；局部证据：同账号同故障类型主待办归并与逐次 404 事件历史；fill.json 对应 seq status=未实现': 1, "tests/integration/account-health/runner-core.test.js:93 '167/169/171 人工正常后 24 小时滚动冷却暂停专门可用性核验，到期只恢复资格'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/runner-evidence.test.js:10 '168 作废审计落库保留旧请求身份与旧请求时间（数据库读回，r3 / FR-M3-04）'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/human-actions.test.js:144 '169 冷却重启后仍可按已存时间与系统时间判定，不引入校时'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/integration/account-health/actions.test.js:49 '170 已正常且无新待办不可重复提交正常、不刷新 24 小时冷却'（tests/ 内 seq 命名用例共 5 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/unit/account-health/human-actions.test.js:165 '171 24 小时保护覆盖同账号全部专门可用性核验（单一门），不跨账号'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log": 1, '回填整改 r2 回退：seq 172 r2 改判未实现：局部已完成同一故障 ID 指向同一对象、两侧同读一份状态；错误文案/标色/计数的跨侧同步展示随 M5（界面未建）；fill.json 对应 seq status=未实现': 1, '回填整改 r2 回退：seq 173 r2 改判未实现：局部已完成暂时异常不进 F13/不标故障色/无新增阈值；达可信条件后的既有办理流程随其登记载体（不在本批）；fill.json 对应 seq status=未实现': 1, "tests/e2e/account-buttons-visual.spec.js:59 '174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:86 '175 已确认主页故障按钮主色 #A54438、未核验阶段不提前标色（G-CAND-183）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:97 '176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立（G-CAND-184）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:106 '177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/实心填充（G-CAND-185）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:118 '178 双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:132 '179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈现 PENDING 不作验收（G-CAND-187）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:144 '180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:158 '181 双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:179 '182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, "tests/e2e/account-buttons-visual.spec.js:199 '183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字（G-CAND-191）'；全量绿 artifacts/B03/fillback-r1-test.log": 1, '回填整改 r2 回退：seq 184 r2 改判未实现：局部已完成悬停精简提示与不编造、右键入口为真实控件；详细记录进入既有 F13 处理入口随 M4（B14 批内移交）；fill.json 对应 seq status=未实现': 1, 'tests/integration/library/renamer-subdir.test.js「D019:36 一层子目录本身不产生记录，其内文件按画师目录名入库」node --test 6/6 PASS': 1, 'tests/integration/library/renamer-subdir.test.js「D019:42」「D019:43」共 5 用例 node --test 6/6 PASS': 1}
+ticked_rows=0
+G_ticked=0
+CSV rows whose col1 contains GM- = 0
+CSV lines containing GM-239 = []
+CSV lines containing GM-172 = []
+CSV lines containing GM-170 = []
+CSV lines containing 归档时长 = []
+CSV lines containing 取消归档 = []
+CSV lines containing 备份目录 = []
+CSV lines containing 备份记录 = []
+CSV kw 图库位置 lines = [(518, 'G-CAND-538')]
+
+=== 3. fill.json 结构 ===
+rows=196 notes=22
+status_dist={'未实现': 121, '已实现': 75}
+notes[21]=回填整改 r4 判定计数（2026-11-08，权威现状，取代 notes[20] 的 r3 计数；notes[0] 为本表建立时 M0 空基座的未实现快照、notes[19] 为 r2 整改后快照、notes[20] 为 r3 整改后快照，三者均按当时状态登记、与本条不构成相反判定，权威链为 notes[0]→notes[19]→notes[20]→本条逐级取代）：rows 共 196 行，status=已实现 75 行、未实现 121 行；其中回填范围 M1/M2/M3 104 行为已实现 75 / 未实现 29（552/555/558/564 为 r1 已登记未实现，21 条为 r2 按 B-1 改判，158/166 共 2 条为 r3 按二审 B-1 改判，560/579 共 2 条为 r4 按二审 B-1 改判）；其余 92 行（M4/M5/M6）未实现。完成判定只由 status 承载；plan 与 ev 已去除完成判定句，仅保留验收断言、落点与缺什么的事实描述。
+notes[20]=回填整改 r3 判定计数（2026-11-08，权威现状，取代 notes[19] 的 r2 计数；notes[0] 仍为本表建立时 M0 空基座的未实现快照，notes[19] 仍为 r2 整改后快照，二者均按当时状态登记、与本条不构成相反判定，权威链为 notes[0]→notes[19]→本条逐级取代）：rows 共 196 行，status=已实现 77 行、未实现 119 行；其中回填范围 M1/M2/M3 104 行为已实现 77 / 未实现 27（552/555/558/564 为 r1 已登记未实现，21 条为 r2 按 B-1 改判，158/166 共 2 条为 r3 按二审 B-1 改判）；其余 92 行（M4/M5/M6）未实现。完成判定只由 status 承载；plan 与 ev 已去除完成判定句，仅保留验收断言、落点与缺什么的事实描述。
+
+=== 4. 三处改后内容 ===
+--- seq 555 id=GM-170 status=未实现
+LOC|src/server/identity/routes.js:2（服务端两入口已建；UI 展示面未建，随 M5）
+PLAN|验三点：(1) 人工画师身份绑定的操作入口只出现在裁定一所列两处（裁定一逐字对象为「绑定入口」，不含解绑；解绑入口的位置唯一性不是本条通过条件——二审 R2 SR2-B02 整改，旧文本把排他范围扩张为「绑定与解绑」）——seq 505 的画师列表内搜索框候选确认与 seq 126 的画师行「＋」来源管理弹窗，界面入口枚举中平行绑定界面 0 命中——入口枚举断言（GM-170 正文可直接核验的「不新增复杂的平行绑定入口」）；解绑、解除、标无效、删除等操作按其自身 02 正文验收：G63（seq 58，同批）既有人工绑定优先/解除规则、G133（seq 126，同批）添加、修改、标无效、删除及证据门槛（见 plan(3)，同批互指登记见 ev），本条不借裁定一为其增加位置限制，工程上若把解绑入口也仅置于两处，属实现组织取舍，不属本条判据；(2) 不新增第二套平行绑定入口或独立绑定页面，也不另做平行绑定界面——反例断言；(3) 旧项目绑定界面的具体形态按缺件登记处理（包内不可核，见 notes[8](1)），验：人工画师身份绑定沿用现有操作界面，不新增复杂的平行绑定入口——界面入口枚举与文案比对断言，平行绑定界面 0 命中；seq 126 的添加、修改、标无效、删除及证据门槛按其自身正文逐条比对。
+EV|GM_F01.json:1 list[18]（index=19）choice=C，rule 单段；旧项目操作界面细节包内不可核，缺件登记保留（notes[8](1)），整改依据为二审 SR-B03：本行不再写「现有操作界面在 B03 内指 seq 126 与 seq 119」的等同关系；承载位置依用户 2026-11-04 裁定一登记（逐字见 notes[13] 第 1 条，并写入本行 loc/plan(1)）；同批唯一实现互指登记：源 seq 555｜目标 seq 505（G-CAND-526 候选确认，本批自验）｜B03；源 seq 555｜目标 seq 126（G-CAND-133 来源管理弹窗，本批自验）｜B03；源 seq 555｜目标 seq 58（G-CAND-63 既有人工绑定优先/解除规则，解绑判据按其自身正文验收，本批自验）｜B03（二审 R2 SR2-B02 整改新增）；裁定一逐字原文（用户 2026-11-04，对 SR-B03／seq 555）：人工画师身份绑定的「沿用现有操作界面」锚定为：画师列表内搜索框候选确认（G526，seq 505）＋画师行「＋」来源管理弹窗（G133，seq 126）；绑定入口只出现在这两处，不另做平行绑定界面。；回填核查(2026-11-08)：服务端入口面已实现 tests/integration/identity/routes.test.js:40（绿）；UI 展示面与入口枚举 E2E 未建随 M5（方案 §8 M1 出口登记）
+--- seq 560 id=GM-239 status=未实现
+LOC|src/server/account-health/probe-runner.js:95
+PLAN|验三点：(1) 恢复账号后归档时长内是否自动取消归档——恢复/确认账号夹具上比对归档标记与归档时长内状态；(2) 归档复查是否按低频内置周期触发、检查频率不暴露为用户可配项（原件未给数值，见 notes [选择]）——调度与配置面断言；(3) 检查失败不影响主流程，仅留痕——故障注入断言。
+EV|GM_F01.json:1 list[23]（index=24）choice=B；调度落点在 B04（抓取轮次与后台任务），本批只裁检查对象与结果语义tests/integration/account-health/runner-core.test.js:159 '560 归档复查低频内置周期、检查失败只留痕不影响主流程'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r4(2026-11-08)：局部已实现 外部恢复账号后的单次归档复查与 unarchive 决策（src/server/account-health/probe-runner.js:100 接收外部传入账号后执行一次检查、:116 仅生成 unarchive 决策、:122 返回决策与留痕；tests/integration/account-health/runner-core.test.js:159 为 seq 命名用例、:163 为手工调用、:172 只断言决策数组）；归档时长内取消归档未闭环，checkArchivedAccounts 生产调用方 0（src/server/account-health/probe-runner.js:125 仅在工厂返回对象暴露，src/ 内无定期调度与决策落库），移交 B04
+--- seq 579 id=GM-172 status=未实现
+LOC|src/server/library/path-config.js:7
+PLAN|验三点：(1) 图库位置变化后默认管理备份目录是否随之安全更新——切换前后配置与目录快照比对；(2) 既有备份记录是否保留可查——备份记录夹具在切换前后逐条比对；(3) 更新失败不覆盖旧配置——失败注入断言。
+EV|GM_F02.json:1 list[14]（index=15）choice=A；越界条目（备份侧，B07 GM_F11）——移交：seq 579 的备份记录保留与目录导出证据在 B07，本批只裁路径派生tests/integration/library/path-config.test.js:53 '579 默认管理备份目录随图库位置更新，既有备份记录保留可查，更新失败不覆盖旧配置'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r4(2026-11-08)：局部已实现 默认管理备份目录随图库位置派生与旧备份目录字符串留存（src/server/library/path-config.js:79 仅把旧 backupDir 字符串推入 backupHistory、:82 派生新备份目录；tests/integration/library/path-config.test.js:53 为 seq 命名用例、:64 仅断言 backupHistory 包含该旧路径）；备份记录工具逻辑切换前后的保留验证未落地，备份记录保留未闭环，移交 B07（GM_F11）
+
+=== 5. 硬约束复核 ===
+560 ev 保留旧 ev 逐字 = True
+579 ev 保留旧 ev 逐字 = True
+555 ev 未改 = True
+560 ev 含「归档时长内取消归档未闭环，移交 B04」= True
+579 ev 含「备份记录保留未闭环，移交 B07」= True
+560/579 plan 含判定词(已实现/未实现/已验收/未验收/判) = []
+555 plan(3) 含 已实现/未实现/验收/判已实现 = []
+555 plan 仍含 (1)(2) 两条 = True
+
+=== 6. 196 行 plan 重扫（改后：不带关键词先验，四套机制）===
+TOTAL_CLAUSES=765
+CANDIDATE_CLAUSES=120
+NOT_ASSERT(完成判定句)=0
+196 行 plan 含「判未实现/判已实现/判不符/已具备/已闭环/尚缺/未闭环」字面 = [('129', 3, '(3) S04（B04）、F13（B08）、S12（B10）、设置（B10）、迁'), ('558', 5, '深链目标随 B08，本批不据此判不符')]
+
+=== 7. 0-caller 重点自查结论复核（数据来自 _r4_final.out / _r4_refs.out / _r4_callers2.out）===
+零调用方函数数 = 24（见 _r4_final.out）；77 条已实现行中锚定文件含零调用方公开函数的行 = 23
+ev/loc 字面引用这 24 个函数符号的行数 = 0（见 _r4_planscan.out 末节）
+checkArchivedAccounts 生产调用方=0（src/server/account-health/probe-runner.js:125 仅工厂返回）
+deliverResult 有 src/ 调用方 1（probe-runner.js:81）+ 18 测试调用；runProbe 0 src/ 调用方 + 26 测试调用
+改后 77→75 已实现：本轮降级 2 行 = 560/579；其余 22 行保留，理由见报告
+
+=== 8. 三个校验器末行（本次实跑）===
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS V1–V7
+PASS BATCH-TABLE B03

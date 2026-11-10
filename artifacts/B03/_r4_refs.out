@@ -1,0 +1,84 @@
+===== applyArtistNames =====
+  DEF|src/server/identity/names.js:22|export function applyArtistNames(repo, artistId, sources = {}) {
+  TOTAL refs(non-comment)=1
+===== autoAssociate =====
+  DEF|src/server/identity/binding.js:156|export function autoAssociate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {
+  TOTAL refs(non-comment)=1
+===== checkArchivedAccounts =====
+  DEF|src/server/account-health/probe-runner.js:100|async function checkArchivedAccounts(archivedAccounts, ctx = {}) {
+  VALUE-REF|src/server/account-health/probe-runner.js:125|return { runProbe, deliverResult, checkArchivedAccounts };
+  TOTAL refs(non-comment)=2
+===== confirmArtist =====
+  DEF|src/server/identity/binding.js:55|export function confirmArtist(repo, artistId) {
+  TOTAL refs(non-comment)=1
+===== cumulativeCheckDays =====
+  DEF|src/server/account-health/probe-plan.js:24|export function cumulativeCheckDays(count = 5) {
+  TOTAL refs(non-comment)=1
+===== effectiveOwnership =====
+  DEF|src/server/attribution/ownership.js:72|export function effectiveOwnership(attributionRepo, identityRepo, pid) {
+  TOTAL refs(non-comment)=1
+===== falsifyAlias =====
+  DEF|src/server/identity/names.js:68|export function falsifyAlias(repo, nameId) {
+  TOTAL refs(non-comment)=1
+===== handle =====
+  DEF|src/server/http.js:89|return async function handle(req, res) {
+  TOTAL refs(non-comment)=1
+===== httpGet =====
+  VALUE-REF|src/server/account-health/probe-runner.js:4|import { httpGet } from '../platform/http-get.js';
+  VALUE-REF|src/server/account-health/probe-runner.js:17|export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = httpGet }) {
+  DEF|src/server/platform/http-get.js:5|export async function httpGet(url, { timeoutMs = 5000 } = {}) {
+  TOTAL refs(non-comment)=3
+===== membershipOf =====
+  DEF|src/server/identity/societies.js:91|export function membershipOf(repo, societyId, artistId) {
+  TOTAL refs(non-comment)=1
+===== mergeArtistFolders =====
+  DEF|src/server/library/renamer.js:275|function mergeArtistFolders({ artistId, sourceFolders, standardName, oldNames = [] }) {
+  VALUE-REF|src/server/library/renamer.js:381|mergeArtistFolders,
+  TOTAL refs(non-comment)=2
+===== planAfterCatchup =====
+  DEF|src/server/account-health/probe-plan.js:61|export function planAfterCatchup(plan, { disabledAtMs, catchupDoneMs }) {
+  TOTAL refs(non-comment)=1
+===== publishPanel =====
+  DEF|src/server/main.js:31|const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
+  VALUE-REF|src/server/main.js:33|const health = createAccountHealthServices({ db, clock, publish: publishPanel });
+  TOTAL refs(non-comment)=2
+===== publishReview =====
+  DEF|src/server/main.js:32|const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
+  VALUE-REF|src/server/main.js:39|publish: publishReview,
+  VALUE-REF|src/server/main.js:43|const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
+  TOTAL refs(non-comment)=3
+===== registerArtist =====
+  DEF|src/server/identity/binding.js:45|export function registerArtist(repo) {
+  TOTAL refs(non-comment)=1
+===== renameArtist =====
+  DEF|src/server/identity/names.js:34|export function renameArtist(repo, artistId, newName, { source = 'manual' } = {}) {
+  TOTAL refs(non-comment)=1
+===== renameArtistFolder =====
+  DEF|src/server/library/renamer.js:205|function renameArtistFolder({ artistId, standardName, oldNames = [] }) {
+  VALUE-REF|src/server/library/renamer.js:379|renameArtistFolder,
+  TOTAL refs(non-comment)=2
+===== resolveArchiveTarget =====
+  DEF|src/server/attribution/ownership.js:104|export function resolveArchiveTarget(attributionRepo, identityRepo, pid) {
+  TOTAL refs(non-comment)=1
+===== resolveMainSource =====
+  DEF|src/server/attribution/ownership.js:159|export function resolveMainSource(facts) {
+  TOTAL refs(non-comment)=1
+===== restoreAlias =====
+  DEF|src/server/identity/names.js:78|export function restoreAlias(repo, nameId) {
+  TOTAL refs(non-comment)=1
+===== runProbe =====
+  DEF|src/server/account-health/probe-runner.js:65|async function runProbe({ accountId, platform, accountUid, kind = HOMEPAGE_FAULT_KIND }, ctx = {}) {
+  VALUE-REF|src/server/account-health/probe-runner.js:125|return { runProbe, deliverResult, checkArchivedAccounts };
+  TOTAL refs(non-comment)=2
+===== societyWorksForArtist =====
+  DEF|src/server/attribution/ownership.js:118|export function societyWorksForArtist(attributionRepo, artistId) {
+  TOTAL refs(non-comment)=1
+===== sourceProjection =====
+  DEF|src/server/attribution/ownership.js:132|export function sourceProjection(attributionRepo, identityRepo, pid) {
+  TOTAL refs(non-comment)=1
+===== togglePanel =====
+  VALUE-REF|src/web/shell/AppBar.vue:3|<v-btn text data-testid="panel-toggle" @click="togglePanel">画师</v-btn>
+  VALUE-REF|src/web/shell/AppBar.vue:8|import { togglePanel } from '../shell/store.js';
+  VALUE-REF|src/web/shell/AppBar.vue:12|methods: { togglePanel },
+  DEF|src/web/shell/store.js:15|export function togglePanel() {
+  TOTAL refs(non-comment)=4

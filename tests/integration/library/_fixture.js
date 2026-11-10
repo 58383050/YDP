@@ -10,7 +10,12 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createLibraryServices, createLibraryRoutes } from '../../../src/server/library/routes.js';
+import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
+import { createReviewServices } from '../../../src/server/attribution/review.js';
+import { createAttributionRoutes } from '../../../src/server/attribution/routes.js';
+import { buildRepairPlan } from '../../../src/server/library/repair.js';
 import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../_listen.js';
 
 export function manualScheduler() {
   const queue = [];
@@ -36,30 +41,41 @@ export function libraryFixture(t, { schedule } = {}) {
   const db = openDatabase(path.join(dir, 'test.db'));
   migrate(db);
   const identityRepo = createIdentityRepository(db);
+  // M4（497 SR-B02）：repair apply 改为按批准 decision id 执行，夹具接入真实归属/审核服务，
+  // 修复用例经真实受理/批准路径取得 decision id（种子一律经真实路径，不直写库）。
+  const attributionRepo = createAttributionRepository(db);
+  const review = createReviewServices({
+    attributionRepo,
+    identityRepo,
+    publish: () => {},
+    buildRepairPlan,
+    getLibraryRoot: () => libraryRoot,
+  });
   const services = createLibraryServices({
     db,
     identityRepo,
     config: { libraryRoot },
     schedule: schedule ?? ((fn) => setTimeout(fn, 0)),
+    attributionRepo,
+    repairApproval: review.repairApproval,
   });
   const routes = [
     ...createIdentityRoutes({ repo: identityRepo }),
     ...createLibraryRoutes({ services }),
+    ...createAttributionRoutes({ review, ai: null, societies: null }),
   ];
   t.after(() => {
     db.close();
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
-  return { dir, libraryRoot, db, identityRepo, services, routes };
+  return { dir, libraryRoot, db, identityRepo, attributionRepo, review, services, routes };
 }
 
 export function startServer(t, routes) {
   const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      t.after(() => server.close());
-      resolve(`http://127.0.0.1:${server.address().port}`);
-    });
+  return listenFree(server).then((port) => {
+    t.after(() => server.close());
+    return `http://127.0.0.1:${port}`;
   });
 }
 

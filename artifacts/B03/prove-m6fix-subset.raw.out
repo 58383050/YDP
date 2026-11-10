@@ -1,0 +1,10 @@
+
+Running 5 tests using 2 workers
+
+  ok 1 [chromium] › tests\e2e\platform-accounts.spec.js:16:1 › 1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、无备注/改名控件、无新增导航项 (549ms)
+  ok 3 [chromium] › tests\e2e\platform-accounts.spec.js:33:1 › 1098 (1)(2)(3)：Pixiv 登录——受控窗口流程自动完成（无手贴）、账号恰三字段出现 (1.2s)
+  ok 4 [chromium] › tests\e2e\platform-accounts.spec.js:45:1 › 1097 (1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端 (1.3s)
+  ok 2 [chromium] › tests\e2e\platform-connection.spec.js:17:1 › 815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动消隐 (10.8s)
+  ok 5 [chromium] › tests\e2e\platform-connection.spec.js:36:1 › 816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默） (10.7s)
+
+  5 passed (24.8s)

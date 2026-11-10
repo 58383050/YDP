@@ -7,7 +7,7 @@
 // 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
 import { hoverNames, searchArtists } from '../identity/names.js';
 
-export function listArtistPanel(repo, { q = '', health = null } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null } = {}) {
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
@@ -69,5 +69,11 @@ export function listArtistPanel(repo, { q = '', health = null } = {}) {
     const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));
     artists = rows.filter((row) => hits.has(row.artistId));
   }
-  return { artists, counts: { total: rows.length } };
+  return {
+    artists,
+    counts: { total: rows.length },
+    // 474 plan(1) 混排读面（M4）：confirmed 且有证据的社团条目与个人画师同 payload 返回；
+    // societies 读面经组合根注入（identity/societies.js#listForPanel，本文件不 import identity/societies）。
+    societies: societies ? societies.listForPanel() : [],
+  };
 }

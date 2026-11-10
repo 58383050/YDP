@@ -1,0 +1,239 @@
+// M5 行级展示 e2e：seq 120/1005（状态与名称同行、整行底色、异常优先）、121/1006（多条状态直显、
+// 错误/进度入口可点且目标未注册时如实提示）、123/1008（只导航不发任务）、74（YY.MM.DD 抓取日期）、
+// 480/512（社团标签与「不列成员/不标归属」）、507/508（名称单行省略、来源组只在真实溢出时换行）。
+//
+// B04 接缝：tasks / lastSuccessAt 由 B04 产出，本批读取面不产出。用例经 fixtures/m5-env.js#seamPanel
+// 把这些字段并入真实响应（画师/账号 id 与名称全部取自真实记录），只验渲染侧；字段产出侧归 B04。
+import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, seamPanel, call } from '../fixtures/m5-env.js';
+
+const EXCEPTION_BG = 'rgb(252, 232, 230)'; // tokens.rowState.exceptionBackgroundLight #FCE8E6
+const SCANNING_BG = 'rgb(232, 240, 254)'; // tokens.rowState.scanningBackgroundLight #E8F0FE
+const TRANSPARENT = 'rgba(0, 0, 0, 0)';
+
+let env;
+let seeds = {};
+
+test.beforeAll(async () => {
+  env = await startM3Env();
+  seeds.scan = await seedArtist(env, { name: '甲 扫描中', accounts: [{ platform: 'p', accountUid: 'scan-1' }] });
+  seeds.fail = await seedArtist(env, { name: '乙 失败', accounts: [{ platform: 'p', accountUid: 'fail-1' }] });
+  seeds.queued = await seedArtist(env, { name: '丙 排队', accounts: [{ platform: 'y', accountUid: 'queue-1' }] });
+  seeds.pending = await seedArtist(env, { name: '丁 待确认', accounts: [{ platform: 'd', accountUid: 'pend-1' }] });
+  seeds.dated = await seedArtist(env, { name: '戊 有日期', accounts: [{ platform: 'p', accountUid: 'date-1' }] });
+  seeds.wide = await seedArtist(env, { name: '己 多账号', accounts: Array.from({ length: 8 }, (_, i) => ({ platform: 'p', accountUid: `wide-${i}` })) });
+  seeds.long = await seedArtist(env, { name: '庚'.repeat(60), accounts: [{ platform: 'p', accountUid: 'long-1' }] });
+  // 其他名称（seq 26）：同画师各平台显示名不同 → 悬停 title 列出，不改写当前名
+  seeds.aka = await seedArtist(env, {
+    name: '当前 名',
+    accounts: [
+      { platform: 'p', accountUid: 'aka-1', displayName: '当前 名' },
+      { platform: 'y', accountUid: 'aka-2', displayName: '旧 名' },
+    ],
+  });
+  // 账号待确认：走真实写端点置 pending_archive（558 行内显示，不落独立页）
+  const r = await call(env.baseUrl, `/api/accounts/${seeds.pending.accounts[0].id}`, {
+    method: 'PATCH',
+    body: { status: 'pending_archive' },
+  });
+  if (r.status !== 200) throw new Error(`pending_archive seed failed: ${r.status}`);
+  // 社团条目（474/512）：confirmed 且有证据，经仓储同一写路径建立
+  seeds.society = env.identityRepo.createSociety({
+    name: '社团甲',
+    sourceUrl: 'https://example.invalid/society/1',
+    evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/society/1' }],
+    status: 'confirmed',
+  });
+});
+
+test.afterAll(async () => {
+  await env.close();
+});
+
+// 接缝字段（B04 形状）：tasks=[{id,state}]、lastSuccessAt=成功终态时间。
+const extras = () => ({
+  [seeds.scan.artistId]: { tasks: [{ id: '9101', state: 'scanning' }] },
+  [seeds.fail.artistId]: { tasks: [{ id: '9102', state: 'failed' }, { id: '9103', state: 'scanning' }] },
+  [seeds.queued.artistId]: { tasks: [{ id: '9104', state: 'queued' }] },
+  [seeds.dated.artistId]: { lastSuccessAt: '2026-11-09T08:30:00' },
+});
+
+test('120/1005 状态与名称同行、整行底色三态；异常优先于扫描中；排队中不显示为扫描中', async ({ page }) => {
+  await useDesktop(page);
+  await seamPanel(page, extras());
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const rowOf = (seed) => page.getByTestId(`artist-row-${rowKey(seed.artistId)}`);
+  const bg = (seed) => rowOf(seed).evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  // (1) 状态在主行（与名称同一 .artist-row__main 容器内），不新增第二行
+  const mainBox = await rowOf(seeds.scan).locator('.artist-row__main').boundingBox();
+  const statusBox = await rowOf(seeds.scan).getByTestId('row-status').boundingBox();
+  expect(statusBox.y).toBeGreaterThanOrEqual(mainBox.y - 1);
+  expect(statusBox.y + statusBox.height).toBeLessThanOrEqual(mainBox.y + mainBox.height + 1);
+
+  // (3) 三态底色：扫描中柔蓝、异常淡红、正常透明；异常优先（failed+scanning → 淡红）
+  expect(await bg(seeds.scan)).toBe(SCANNING_BG);
+  expect(await bg(seeds.fail)).toBe(EXCEPTION_BG);
+  expect(await bg(seeds.queued)).toBe(TRANSPARENT);
+  expect(await bg(seeds.pending)).toBe(EXCEPTION_BG); // 账号待确认＝异常行
+
+  // (2)(4) 文案只由状态值映射：排队中≠扫描中；异常行两个状态文本都直显（不折叠、不「+N」）
+  await expect(rowOf(seeds.queued).locator('.row-status__action')).toHaveText(['全量重扫排队中']);
+  await expect(rowOf(seeds.fail).locator('.row-status__action')).toHaveText(['全量重扫失败', '全量重扫中']);
+  await expect(rowOf(seeds.pending).getByTestId('row-status-pending')).toHaveText('账号待确认');
+
+  // (5) 状态不遮挡名称/日期/来源按钮/管理＋：与各控件矩形不相交
+  const boxes = await rowOf(seeds.fail).evaluate((el) => {
+    const rect = (sel) => {
+      const node = el.querySelector(sel);
+      if (node === null) return null;
+      const r = node.getBoundingClientRect();
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    };
+    return { status: rect('[data-testid="row-status"]'), name: rect('.artist-row__name'), sources: rect('.artist-row__sources') };
+  });
+  const intersects = (a, b) => a !== null && b !== null && a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  expect(intersects(boxes.status, boxes.name)).toBe(false);
+  expect(intersects(boxes.status, boxes.sources)).toBe(false);
+});
+
+test('121/1006 多条真实状态全部直显；错误/进度文字可聚焦可点，目标未注册时如实提示、不假跳转', async ({ page }) => {
+  await useDesktop(page);
+  await seamPanel(page, extras());
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const row = page.getByTestId(`artist-row-${rowKey(seeds.fail.artistId)}`);
+  const failBtn = row.getByTestId('row-status-9102');
+  const scanBtn = row.getByTestId('row-status-9103');
+  await expect(failBtn).toBeVisible();
+  await expect(scanBtn).toBeVisible(); // (1) 两条状态同时在主行
+  // 可聚焦控件
+  await failBtn.focus();
+  expect(await failBtn.evaluate((el) => el === document.activeElement)).toBe(true);
+  // (2)(4) 目标未注册（F13/S04 归 B08/B04）→ 行内如实提示，hash 不变
+  const hash = await page.evaluate(() => location.hash);
+  await failBtn.click();
+  await expect(row.getByTestId('row-status-notice')).toHaveText('该报错暂不可处理');
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+  await scanBtn.click();
+  await expect(row.getByTestId('row-status-notice')).toHaveText('任务详情暂不可用');
+  expect(await page.evaluate(() => location.hash)).toBe(hash);
+  // (5) 与勾选互不冒泡：点状态不改复选框
+  expect(await page.getByTestId(`artist-select-${rowKey(seeds.fail.artistId)}`).isChecked()).toBe(false);
+  // (3) 点状态不发任何写请求（不重试、不消除、不裁决）
+  const writes = [];
+  page.on('request', (r) => {
+    if (r.method() !== 'GET' && r.url().includes('/api/')) writes.push(`${r.method()} ${r.url()}`);
+  });
+  await failBtn.click();
+  await scanBtn.click();
+  await page.waitForTimeout(100);
+  expect(writes).toEqual([]);
+});
+
+test('123/1008 非错误状态只导航/查看：不启动重扫、不改任务与勾选（目标在 B04 注册，本批如实提示）', async ({ page }) => {
+  await useDesktop(page);
+  await seamPanel(page, extras());
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const row = page.getByTestId(`artist-row-${rowKey(seeds.scan.artistId)}`);
+  const btn = row.getByTestId('row-status-9101');
+  await expect(btn).toHaveText('全量重扫中');
+  await btn.click();
+  await expect(row.getByTestId('row-status-notice')).toHaveText('任务详情暂不可用');
+  // 任务详情不可用时不误开其他任务、不改勾选、不新增写请求
+  expect(await page.getByTestId(`artist-select-${rowKey(seeds.scan.artistId)}`).isChecked()).toBe(false);
+  await expect(page.getByTestId('artist-panel')).toBeVisible();
+});
+
+test('74 最近一次成功抓取日期固定 YY.MM.DD；无可靠记录显示 --', async ({ page }) => {
+  await useDesktop(page);
+  await seamPanel(page, extras());
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const dated = page.getByTestId(`fetch-date-${rowKey(seeds.dated.artistId)}`);
+  await expect(dated).toHaveText('26.11.09'); // 两位年 + 月日补零，无时分
+  expect(await dated.getAttribute('title')).toBe('最近一次成功抓取：26.11.09');
+  const none = page.getByTestId(`fetch-date-${rowKey(seeds.scan.artistId)}`);
+  await expect(none).toHaveText('--');
+  expect(await none.getAttribute('title')).toBe('无可靠成功记录');
+});
+
+test('480/512 社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员/归属', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const societyRow = page.getByTestId(`artist-row-s${seeds.society.id}`);
+  await expect(societyRow).toHaveAttribute('data-kind', 'society');
+  await expect(societyRow.locator('.artist-row__society')).toHaveText('社团');
+  // (1) 先标签后名称（DOM 顺序）
+  const order = await societyRow.evaluate((el) => {
+    const tag = el.querySelector('.artist-row__society');
+    const name = el.querySelector('.artist-row__name');
+    return tag !== null && name !== null && (tag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  });
+  expect(order).toBe(true);
+  // 社团行无勾选、无账号、无「＋」；不展示成员/归属
+  await expect(societyRow.locator('input[type="checkbox"]')).toHaveCount(0);
+  await expect(societyRow.locator('.account-button')).toHaveCount(0);
+  await expect(societyRow.getByTestId(`manage-s${seeds.society.id}`)).toHaveCount(0);
+  expect(await page.getByText('成员', { exact: false }).count()).toBe(0);
+  // 个人画师行不加「社团」标签
+  await expect(page.getByTestId(`artist-row-${rowKey(seeds.scan.artistId)}`).locator('.artist-row__society')).toHaveCount(0);
+  // seq 45 否定项：行内无「打开画师根目录」类独立入口（原工程导航项不迁移）
+  expect(await page.getByText(/根目录/).count()).toBe(0);
+  const buttons = await page.getByTestId('artist-rows').locator('button').allTextContents();
+  expect(buttons.some((t) => t.includes('根目录') || t.includes('目录'))).toBe(false);
+});
+
+test('507 名称单行省略：超宽尾部省略、完整名经 title/aria 可读，不压掉状态与来源按钮', async ({ page }) => {
+  await useDesktop(page);
+  await seamPanel(page, extras());
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const name = page.getByTestId(`artist-name-${rowKey(seeds.long.artistId)}`);
+  const css = await name.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { overflow: s.overflow, textOverflow: s.textOverflow, whiteSpace: s.whiteSpace, clipped: el.scrollWidth > el.clientWidth };
+  });
+  expect(css).toMatchObject({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
+  expect(css.clipped).toBe(true);
+  expect(await name.getAttribute('title')).toContain('庚'.repeat(60)); // 完整真实名称
+  expect(await name.getAttribute('aria-label')).toBe('庚'.repeat(60));
+  await expect(page.getByTestId(`artist-row-${rowKey(seeds.long.artistId)}`).locator('.account-button')).toHaveCount(1);
+});
+
+test('508 来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const inline = await page.getByTestId(`artist-row-${rowKey(seeds.scan.artistId)}`).evaluate((el) => {
+    const main = el.querySelector('.artist-row__main').getBoundingClientRect();
+    const sources = el.querySelector('.artist-row__sources').getBoundingClientRect();
+    return { mainBottom: main.bottom, sourcesTop: sources.top };
+  });
+  expect(inline.sourcesTop).toBeLessThan(inline.mainBottom - 1); // 单账号：与主行同一行（垂直区间重叠）
+  const wrapped = await page.getByTestId(`artist-row-${rowKey(seeds.wide.artistId)}`).evaluate((el) => ({
+    mainBottom: el.querySelector('.artist-row__main').getBoundingClientRect().bottom,
+    sourcesTop: el.querySelector('.artist-row__sources').getBoundingClientRect().top,
+    buttons: [...el.querySelectorAll('.artist-row__sources .account-button')].length,
+  }));
+  expect(wrapped.sourcesTop).toBeGreaterThanOrEqual(wrapped.mainBottom - 1); // 真实溢出：整组换行
+  expect(wrapped.buttons).toBe(8); // 8 个按钮全在次行，未迁走个别按钮
+  // 次行仍完整：名称与状态留在主行，按钮无省略
+  await expect(page.getByTestId(`artist-row-${rowKey(seeds.wide.artistId)}`).locator('.account-button__label')).toHaveText([
+    'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8',
+  ]);
+});
+
+test('26 悬停显示已知其他名称：title 列出曾用/其他平台名，当前名与省略文本不被改写', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const name = page.getByTestId(`artist-name-${rowKey(seeds.aka.artistId)}`);
+  await expect(name).toHaveText('当前 名');
+  const title = await name.getAttribute('title');
+  expect(title).toContain('其他名称：旧 名');
+  expect(title).not.toContain('改名时间');
+  expect(await name.getAttribute('aria-label')).toBe('当前 名');
+});

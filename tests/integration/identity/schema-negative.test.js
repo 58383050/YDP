@@ -145,12 +145,16 @@ test('R2C-03 四个存在性错误码权威实现各一处', () => {
 });
 
 // R2C-04：src/web 无公开 uiState、无零消费者字段；tests 仅检查文本命中。
+// M5 收窄（2026-11-09）：`scroll` 一项原为「会话态死字段名」，改按字段/属性形态判定——
+// 侧栏监听列表容器的原生 scroll 事件并按 scrollTop 双向同步（seq 122）属正常 DOM 用法，
+// 事件名与 CSS 类名不是字段；字段名本身（obj.scroll / scroll:）仍被拦。
+const DEAD_FIELD = /\b(filterMode|searchDraft|overlay)\b|\.scroll\b|\bscroll\s*:/;
 test('R2C-04 src/web 公开面与死字段收窄', () => {
   assert.deepEqual(scan(/export\s+const\s+uiState/, ['src/web']), []);
-  assert.deepEqual(scan(/\b(filterMode|searchDraft|scroll|overlay)\b/, ['src/web']), []);
+  assert.deepEqual(scan(DEAD_FIELD, ['src/web']), []);
   assert.deepEqual(scan(/\buiState\b/, ['src/web']), ['src/web/shell/store.js']);
   assert.deepEqual(
-    scan(/\b(uiState|filterMode|searchDraft|scroll|overlay)\b/, ['tests']),
+    scan(/\b(uiState|filterMode|searchDraft|overlay)\b|\.scroll\b|\bscroll\s*:/, ['tests']),
     ['tests/integration/identity/schema-negative.test.js'],
   );
 });

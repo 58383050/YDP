@@ -224,10 +224,12 @@ test('184 悬停提示含故障类型/原因/是否需人工、详细记录走�
   await expect(tip).toContainText('人工处理');        // 是否已进入人工处理
   await expect(tip).not.toContainText('详细记录');    // 不在提示内展开
   await fault.click({ button: 'right' });
-  // r6（B14 批内移交 M4）：详细记录入口点击后诚实提示——处理入口随审核工作台（M4）提供，不冒充已进 F13
+  // M4 接收（原 r6 占位提示被真实路由取代）：详细记录入口点击后进入审核工作台并携带同一故障 ID
   await page.getByTestId('account-menu-entry').click();
-  await expect(page.getByTestId('account-menu-entry-note')).toContainText('处理入口');
+  expect(new URL(page.url()).hash).toBe(`#/review/?issue=${encodeURIComponent(`acct:${ids.fault}:homepage_404`)}`);
+  await expect(page.getByTestId('review-workbench')).toBeVisible();
   // 原因缺失不编造
+  await page.goto(env.baseUrl);
   await page.getByTestId(tid('noReason')).hover();
   await expect(page.getByTestId('account-tooltip')).toContainText('主页/存在性故障');
   await expect(page.getByTestId('account-tooltip')).toContainText('人工处理');

@@ -1,0 +1,255 @@
+{
+ "runProbe": {
+  "prod": [],
+  "prodref": [
+   "src/server/account-health/probe-runner.js:125"
+  ],
+  "tests": [
+   "tests/e2e/fixtures/m3-env.js:107",
+   "tests/e2e/fixtures/m3-env.js:121",
+   "tests/e2e/fixtures/m3-env.js:130",
+   "tests/integration/account-health/runner-core.test.js:14",
+   "tests/integration/account-health/runner-core.test.js:15",
+   "tests/integration/account-health/runner-core.test.js:26",
+   "tests/integration/account-health/runner-core.test.js:32",
+   "tests/integration/account-health/runner-core.test.js:48",
+   "tests/integration/account-health/runner-core.test.js:99",
+   "tests/integration/account-health/runner-core.test.js:103",
+   "tests/integration/account-health/runner-core.test.js:115",
+   "tests/integration/account-health/runner-core.test.js:128",
+   "tests/integration/account-health/runner-core.test.js:136",
+   "tests/integration/account-health/runner-core.test.js:145",
+   "tests/integration/account-health/runner-core.test.js:154",
+   "tests/integration/account-health/runner-core.test.js:188",
+   "tests/integration/account-health/runner-core.test.js:200",
+   "tests/integration/account-health/runner-evidence.test.js:42",
+   "tests/integration/account-health/runner-evidence.test.js:55",
+   "tests/integration/account-health/runner-evidence.test.js:74",
+   "tests/integration/account-health/runner-evidence.test.js:88",
+   "tests/integration/account-health/runner-evidence.test.js:89",
+   "tests/integration/account-health/runner-evidence.test.js:145",
+   "tests/integration/account-health/runner-evidence.test.js:170"
+  ],
+  "defs": [
+   "src/server/account-health/probe-runner.js:65"
+  ]
+ },
+ "checkArchivedAccounts": {
+  "prod": [],
+  "prodref": [
+   "src/server/account-health/probe-runner.js:125"
+  ],
+  "tests": [
+   "tests/integration/account-health/runner-core.test.js:163"
+  ],
+  "defs": [
+   "src/server/account-health/probe-runner.js:100"
+  ]
+ },
+ "planAfterCatchup": {
+  "prod": [],
+  "prodref": [],
+  "tests": [
+   "tests/unit/account-health/probe-plan.test.js:64",
+   "tests/unit/account-health/probe-plan.test.js:102"
+  ],
+  "defs": [
+   "src/server/account-health/probe-plan.js:61"
+  ]
+ },
+ "scan": {
+  "prod": [
+   "src/server/library/routes.js:49"
+  ],
+  "prodref": [
+   "src/server/library/routes.js:49",
+   "src/server/library/scanner.js:103"
+  ],
+  "tests": [
+   "tests/integration/identity/schema-negative.test.js:28",
+   "tests/integration/identity/schema-negative.test.js:86",
+   "tests/integration/identity/schema-negative.test.js:97",
+   "tests/integration/identity/schema-negative.test.js:140",
+   "tests/integration/identity/schema-negative.test.js:149",
+   "tests/integration/identity/schema-negative.test.js:150",
+   "tests/integration/identity/schema-negative.test.js:151",
+   "tests/integration/identity/schema-negative.test.js:153",
+   "tests/integration/library/path-config.test.js:19",
+   "tests/integration/library/path-config.test.js:39",
+   "tests/integration/library/path-config.test.js:76",
+   "tests/integration/library/presence.test.js:14",
+   "tests/integration/library/presence.test.js:37",
+   "tests/integration/library/presence.test.js:59",
+   "tests/integration/library/removal.test.js:22",
+   "tests/integration/library/removal.test.js:32",
+   "tests/integration/library/removal.test.js:45",
+   "tests/integration/library/removal.test.js:58",
+   "tests/integration/library/removal.test.js:64",
+   "tests/integration/library/removal.test.js:78",
+   "tests/integration/library/removal.test.js:101",
+   "tests/integration/library/removal.test.js:111",
+   "tests/integration/library/removal.test.js:127",
+   "tests/integration/library/renamer-core.test.js:17",
+   "tests/integration/library/renamer-core.test.js:59",
+   "tests/integration/library/renamer-core.test.js:91",
+   "tests/integration/library/renamer-core.test.js:117",
+   "tests/integration/library/renamer-core.test.js:135",
+   "tests/integration/library/renamer-core.test.js:154",
+   "tests/integration/library/renamer-core.test.js:179",
+   "tests/integration/library/renamer-core.test.js:198",
+   "tests/integration/library/renamer-removal.test.js:15",
+   "tests/integration/library/renamer-removal.test.js:81",
+   "tests/integration/library/renamer-rollback-terminal.test.js:13",
+   "tests/integration/library/renamer-rollback-terminal.test.js:58",
+   "tests/integration/library/renamer-rollback-terminal.test.js:96",
+   "tests/integration/library/renamer-rollback-terminal.test.js:117",
+   "tests/integration/library/renamer-rollback-terminal.test.js:167",
+   "tests/integration/library/renamer-rollback-undo.test.js:15",
+   "tests/integration/library/renamer-rollback-undo.test.js:67",
+   "tests/integration/library/renamer-rollback-undo.test.js:89",
+   "tests/integration/library/renamer-rollback-unique.test.js:18",
+   "tests/integration/library/renamer-subdir.test.js:16",
+   "tests/integration/library/renamer-subdir.test.js:33",
+   "tests/integration/library/renamer-subdir.test.js:62",
+   "tests/integration/library/renamer-subdir.test.js:93",
+   "tests/integration/library/renamer-subdir.test.js:119",
+   "tests/integration/library/renamer-subdir.test.js:155",
+   "tests/integration/library/routes.test.js:35",
+   "tests/integration/library/routes.test.js:62",
+   "tests/integration/library/routes.test.js:111",
+   "tests/integration/library/routes.test.js:154",
+   "tests/integration/library/scanner.test.js:15",
+   "tests/integration/library/scanner.test.js:36",
+   "tests/integration/library/scanner.test.js:59",
+   "tests/integration/library/scanner.test.js:74",
+   "tests/integration/library/scanner.test.js:78",
+   "tests/integration/library/scanner.test.js:83",
+   "tests/integration/library/scanner.test.js:91",
+   "tests/integration/library/scanner.test.js:96",
+   "tests/integration/library/scanner.test.js:115",
+   "tests/integration/library/scanner.test.js:119",
+   "tests/integration/library/scanner.test.js:127",
+   "tests/unit/attribution/reminder-type-negative.test.js:38",
+   "tests/unit/attribution/reminder-type-negative.test.js:40"
+  ],
+  "defs": [
+   "src/server/library/scanner.js:66"
+  ]
+ },
+ "verifyPresence": {
+  "prod": [
+   "src/server/library/routes.js:49",
+   "src/server/main.js:75"
+  ],
+  "prodref": [
+   "src/server/library/presence.js:47"
+  ],
+  "tests": [
+   "tests/integration/library/presence.test.js:21",
+   "tests/integration/library/presence.test.js:64",
+   "tests/integration/library/routes.test.js:48",
+   "tests/integration/library/routes.test.js:66",
+   "tests/integration/library/scanner.test.js:100"
+  ],
+  "defs": [
+   "src/server/library/presence.js:35"
+  ]
+ },
+ "restoreAccount": {
+  "prod": [
+   "src/server/identity/binding.js:268"
+  ],
+  "prodref": [],
+  "tests": [
+   "tests/integration/identity/repository.test.js:179",
+   "tests/integration/identity/repository.test.js:196",
+   "tests/integration/identity/repository.test.js:203"
+  ],
+  "defs": [
+   "src/server/identity/binding.js:251"
+  ]
+ },
+ "autoAssociate": {
+  "prod": [],
+  "prodref": [],
+  "tests": [
+   "tests/integration/identity/binding.test.js:34",
+   "tests/integration/identity/binding.test.js:57",
+   "tests/integration/identity/binding.test.js:58",
+   "tests/integration/identity/binding.test.js:68",
+   "tests/integration/identity/binding.test.js:73",
+   "tests/integration/identity/binding.test.js:77",
+   "tests/integration/identity/binding.test.js:86",
+   "tests/integration/identity/binding.test.js:97",
+   "tests/integration/identity/binding.test.js:101",
+   "tests/integration/identity/binding.test.js:102",
+   "tests/integration/identity/binding.test.js:107",
+   "tests/integration/identity/binding.test.js:162",
+   "tests/integration/identity/binding.test.js:180",
+   "tests/integration/identity/binding.test.js:187",
+   "tests/integration/identity/binding.test.js:210",
+   "tests/integration/identity/binding.test.js:218",
+   "tests/integration/identity/binding.test.js:229",
+   "tests/integration/identity/repository.test.js:81",
+   "tests/integration/identity/repository.test.js:244",
+   "tests/integration/identity/repository.test.js:245",
+   "tests/integration/identity/routes.test.js:65",
+   "tests/integration/identity/routes.test.js:92"
+  ],
+  "defs": [
+   "src/server/identity/binding.js:156"
+  ]
+ },
+ "mergeArtistFolders": {
+  "prod": [],
+  "prodref": [
+   "src/server/library/renamer.js:381"
+  ],
+  "tests": [
+   "tests/integration/library/renamer-core.test.js:29",
+   "tests/integration/library/renamer-core.test.js:70",
+   "tests/integration/library/renamer-rollback-unique.test.js:51",
+   "tests/integration/library/renamer-rollback-unique.test.js:77",
+   "tests/integration/library/renamer-rollback-unique.test.js:106",
+   "tests/integration/library/renamer-rollback-unique.test.js:148",
+   "tests/integration/library/renamer-rollback-unique.test.js:199",
+   "tests/integration/library/renamer-subdir.test.js:38",
+   "tests/integration/library/renamer-subdir.test.js:71",
+   "tests/integration/library/renamer-subdir.test.js:97",
+   "tests/integration/library/renamer-subdir.test.js:130",
+   "tests/integration/library/renamer-subdir.test.js:159"
+  ],
+  "defs": [
+   "src/server/library/renamer.js:275"
+  ]
+ },
+ "setArtistSelection": {
+  "prod": [
+   "src/server/identity/routes.js:26"
+  ],
+  "prodref": [
+   "src/server/identity/routes.js:9"
+  ],
+  "tests": [
+   "tests/integration/library/routes.test.js:21",
+   "tests/integration/library/routes.test.js:23"
+  ],
+  "defs": [
+   "src/server/identity/binding.js:19"
+  ]
+ },
+ "requestArchive": {
+  "prod": [
+   "src/server/identity/binding.js:265"
+  ],
+  "prodref": [],
+  "tests": [
+   "tests/integration/identity/conflicts.test.js:134",
+   "tests/integration/identity/repository.test.js:143",
+   "tests/integration/identity/repository.test.js:160"
+  ],
+  "defs": [
+   "src/server/identity/binding.js:226"
+  ]
+ }
+}

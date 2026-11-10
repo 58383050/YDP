@@ -1,0 +1,10 @@
+✔ SUP-06 同一合作作品受理两次仍一条：参与者并入不建第二条，读面计数不含参与画师、account_fault 0 行 (131.0046ms)
+✔ SUP-06 写失败路径：SQLite RAISE 注入受理写入失败被如实反馈、零半条记录、解除注入后重试成功 (80.7565ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.9377

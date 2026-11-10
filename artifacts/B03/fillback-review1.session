@@ -1,0 +1,8 @@
+B03 账目回填 · 一审会话登记
+
+r1（fillback-first-review-r1）：workbuddy-intl2 / r275-b03-fillback-review1（PASS）
+r2（fillback-first-review-r2）：同席同会话 resume（PASS，但漏 B-1/B-2，被二审驳回）
+r3（fillback-first-review-r3）：intl4 429（usage exceeds frequency limit，2026-11-09 00:30 重置），换 intl3 新开 r275-b03-fillback-review1c
+
+换席原因：429 限额，属「429 换席即新对话」例外；旧会话 r275-b03-fillback-review1 作废。
+后续 r4 起：若 intl3 仍可用，一律 resume r275-b03-fillback-review1c。

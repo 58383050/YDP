@@ -1,0 +1,72 @@
+
+=== seq 187 G-CAND-195 [已实现] depends=null
+LOC:
+已交付：artist-panel/ExceptionFilterBar.vue:7（`待人工确认 {{ count }} 位画师`，count 由父层真实交集集合给出，本组件不重算）+ artist-panel/ArtistPanel.vue:30-34 宿主（仅异常模式渲染）+ PanelHeader.vue:16-23（入口恒文案「异常筛选」，无数字计数）。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1217（index=187）choice=E03=C
+M5 回填(2026-11-09)：①「入口默认仅文字标识、不常驻数字计数」（乙）＝入口文本固定；②「启动筛选后在列表范围内显示真实画师数、同画师多待办只计一次」（乙）＝count 取去重集合长度；③「该数≠账号数/错误事件数/F13 未读数/通知卡数」（乙）＝count 源为画师集合；④「无符合画师如实空结果」（乙）＝EmptyState exception-empty。用例 exception-filter 143/187。
+
+=== seq 188 G-CAND-196 [待依赖] depends=["B08"]
+LOC:
+已交付（左侧）：artist-panel/ArtistPanel.vue:323-326（`onReviewChanged(() => this.fetchOpenItems())`）+ `src/web/main.js` 的 `new EventSource('/api/artist-panel/stream')` 装配行（SSE `review-changed` → `bumpReviewRevision`）+ shell/store.js:91-94 + ArtistPanel.vue:469-478 `fetchOpenItems` + :189-203 `exceptionIds`（集合随之重算，无滚动/无 focus 调用）。待依赖 @B08：「新增 N 位待确认画师」提示落右侧通知栏普通区（G28—G30/N01—N19）。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1223（index=188）choice=E04=C；D017 见 09_需求补全与用户裁决/R275-GRILL-D017_用户澄清.json；跨批引用登记：源 seq 188｜目标 seq 1052—1059（G28、G30、N01—N19）｜B08；源 seq 188｜目标 seq 1092（S04）｜B04
+M5 回填(2026-11-09)：①「新待办使相关画师实时加入或更新筛选结果」（乙）＝SSE→自增→重取 open 集合→集合重算；②「左侧只更新真实列表/筛选/行内状态/可定位结果，不另弹新增提醒」（甲）＝左侧 0 提示控件（`grep -E "新增[^\"]{0,4}位" src/web/artist-panel/*.vue src/web/shell/*.js` → 0 命中）；③④右侧通知不复制待办、人数按新入列不同画师计、不强制滚动/不抢焦点：右侧面归 B08。三条件：(a) 左侧实时更新已交付；(b) 生产链 `src/web/main.js` 的 `addEventListener('review-changed'` 监听行 → store.js:91-94 → ArtistPanel.vue:325 → :469-478 → :189-203；(c) B08 承接右侧普通通知区。用例 exception-filter 143/187（重取路径）。
+
+=== seq 190 G-CAND-198 [待依赖] depends=["B08"]
+LOC:
+已交付（左侧）：artist-panel/ArtistPanel.vue:612-621 `focusNextException` 只改左侧 scrollTop、不改右侧对象、不 focus；:305-313 观察集合变化。待依赖 @B08：右侧 F13 依 F04=B 在通知分组内切下一条未解决待办（G180 联动）。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1235（index=190）choice=E06=A
+M5 回填(2026-11-09)：①「左侧定位下一位、右侧切下一条，两者可对应不同画师、不强行同步」（乙，右半缺）＝左侧独立实现；②「共享主待办状态即时同步」（乙，缺）→ B08；③「单独定位不执行审核/停用/取消/重抓、不抢对方焦点」（甲）＝0 写请求、无 focus。三条件：(a) 左侧已交付；(b) 生产链 ArtistPanel.vue:305-313 → :612-621；(c) B08 承接右侧。用例 exception-filter 186/194。
+
+=== seq 192 G-CAND-200 [已实现] depends=null
+LOC:
+已交付：artist-panel/ArtistPanel.vue:305-313 `watch exceptionOrder`（`next.length === 0` → `leaveException(true)`）+ :491-496 `leaveException`（切 search、按 D002 恢复并应用草稿、measure）+ :204-210 集合来自真实 open 待办重算。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1247（index=192）choice=E08=C；D002=A、D003=A 见 09_需求补全与用户裁决 同编号裁决文件
+M5 回填(2026-11-09)：①「集合归零自动结束筛选回普通列表」（乙）＝watch 归零分支；②「不残留已解决画师或虚假数量」（乙）＝集合由真实 open 待办重算；③「不触发额外处置/抓取/扫描/改勾选」（甲）＝0 写请求；④「按 D002 恢复原搜索、草稿限同次运行」（乙）＝leaveException 内 applySearch（store.js:46）。用例 exception-filter 192/196。
+
+=== seq 193 G-CAND-201 [已实现] depends=null
+LOC:
+缺席证明：左侧无任何新增人数提示（`grep -E "新增[^\"]{0,4}位" src/web/artist-panel/*.vue src/web/shell/*.js` → 0 命中）；ExceptionFilterBar.vue:1-14 只显示真实待办画师数；已有画师新增待办由 `src/web/main.js` 的 `addEventListener('review-changed'` 监听行 → ArtistPanel.vue:325 → :469-478 触发状态与集合重算。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1253（index=193）choice=E09=B
+M5 回填(2026-11-09)：甲类：①「不出现新增画师数短提示、也不出现『新增0位画师』或替代弹窗」＝左侧 0 命中 + e2e 反例（正则 `/新增\s*\d+\s*位画师/` 与 `新增0位` 各 0 命中）；②「已有画师新增待办只更新状态、行内提醒」（乙）＝重取链在；排序 L02=B 在包内无记录（悬空引用，未自拟）；③「F13 原有通知各自处理、两侧同步不变」＝保留面 B08。用例 exception-filter 193。
+
+=== seq 196 G-CAND-204 [已实现] depends=null
+LOC:
+已交付：artist-panel/ArtistPanel.vue:305-313 归零 → :491-496 `leaveException(true)` → :493 `showExceptionNotice('待确认事项已全部解决')`；提示渲染 :43-44（sticky top，`data-testid="exception-notice"`）；3 秒清除 :284-289 `watch noticeText` + shell/store.js:77-87（seq 号防旧定时器）+ shell/tokens.json:53-55 `durationMs: 3000`。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:1271（index=196）choice=E12=C；D018 见 09_需求补全与用户裁决/R275-GRILL-D018_用户裁决及位置时限澄清.json；D002=A、D003=A 同目录
+M5 回填(2026-11-09)：①「后台清零自动退出并在可见结果区最上端显示一次说明、3 秒自动消失」（乙）＝sticky top + notice.durationMs；②「不滚动首行/不抢焦点/不改勾选、到期不改真实待办或审核历史」（甲）＝0 scroll/focus/写请求；③「不得放进右侧通知栏、不写成 F13 持久通知」（甲）＝左侧局部元素；④「按 D002 恢复并应用草稿」（乙）＝leaveException。用例 exception-filter 192/196。
+
+=== seq 481 G-CAND-502 [已实现] depends=null
+LOC:
+src/server/main.js 的 createAttributionRoutes({ review, ai, societies }) 装配 → 端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:170-191（kind=work_coop 整 PID 确认：:175 主作者必填 missing_main_artist、:177 身份核实 unknown_artist、:181 范围＝numericSubjectPid 同一 PID、:176 一页依据 page 留痕）→ :185 ownership.applyOwnerDecision
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:4346（index=481）choice=A，rule 3 段；G-CAND-508（seq 487，同批）正文明确「不保留 G502 必须全页证据覆盖才能批整 PID 的门槛」，属同批后发覆盖；按 G557 第 1 条只执行剩余有效内容，故不判不涉及（保留整 PID 审核能力仍为可施工要求）；M4 回填（2026-11-09）判已实现：乙——整 PID 审核能力保留（attribution 行按 pid 存取，范围限于同一 PID 与已核实身份），一页依据入 evidence 可审计；G502 全页证据门槛已被 487 后发反转（见上，按 G557 第 1 条只执行剩余有效内容）。测试：tests/integration/attribution/decisions.test.js:35（481 整 PID 范围与一页依据留痕）
+
+=== seq 485 G-CAND-506 [已实现] depends=null
+LOC:
+端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:137-149 other_note 分支（:140 备注非空校验 invalid_note、:142 setItemNote 即存；不转屏蔽/批准、status 保持 open 计入待核队列）
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:4386（index=485）choice=A，rule 3 段；正文所引 vendor/waterfall/_pixiv_source_conflicts.py 旧源码路径按 R275_后发工程决定 §4 只作来源记录；M4 回填（2026-11-09）判已实现：乙——备注非空校验与待核队列（status 保持 open）；旧证据保留＝append-only。测试：tests/unit/attribution/review.test.js:56（485 其他备注：空白 400；有意义文本保存且不转屏蔽/批准、不标完成、计入待核）、tests/integration/attribution/decisions.test.js:120（485 空白备注 400）
+
+=== seq 491 G-CAND-512 [已实现] depends=null
+LOC:
+端点 #6（src/server/attribution/routes.js:59）→ src/server/attribution/ai-proposals.js:20 submit（建议持久化、归属/绑定零写入）；端点 #7（routes.js:65）→ :43 decide（approve 经 :54 applyDecision 同一路径执行、reject 回待核、已决 409 already_decided）；可审计链＝ai_proposal 行＋decision 行＋:61 ai_gate evidence 条目；UI＝src/web/review/EvidencePanel.vue
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:4446（index=491）choice=B / AI_ONLY_ANALYSIS_PROPOSAL__HUMAN_CONFIRM_BEFORE_WRITE，rule 4 段；M4 回填（2026-11-09）判已实现：乙——任务原文/AI 建议/引用证据/确认者与处理结果可审计链（ai_proposal 表 008_attribution_columns.sql＋ai_gate evidence 条目）；建议永不自动写入（写入路径 0 命中静态断言）。测试：tests/integration/attribution/ai-gate.test.js:31（491 批准后才执行；拒绝回待核；任务建议证据结果审计链）、tests/unit/attribution/ai-proposals.test.js:43（491 闸门）、:78（491 输入校验）、tests/unit/attribution/dependency-direction.test.js:65（写入路径 0 命中）；e2e tests/e2e/review-workbench.spec.js:151（491 AI 闸门 UI）
+
+=== seq 492 G-CAND-513 [未实现] depends=null
+LOC:
+已交付：①选择即存（乙）＝ReviewItem.vue:246 verdict 变更即 POST ← 端点 #4（routes.js:43 applyDecision）；备注编辑与「保存」按钮可用＝端点 #3（routes.js:36 PATCH 即存）；②③结论侧交付（乙）＝可靠撤销 undoDecision（review.js:341 before 快照真实恢复、:345-347 not_undoable 真实反馈、:395 undo 审计行）＋保存/撤销审计（review_decision 表 before/supersedes/status，008_attribution_columns.sql）。未实现：②③的备注写入半边＝备注保存链 routes.js:36 → review.js:459-465 editNote → repository.js:162-164 setItemNote 直接 UPDATE review_item SET note：无保存前值留存、无审计记录、无对应撤销入口（ReviewItem.vue:178 canUndo 依赖 latestDecision，备注保存不产生 decision）——原件 :4462「每次实际写入都需提供明确可发现的撤销路径」「撤销操作同样纳入审核日志」对备注写入不成立。本批内部缺段（§6.1(c) 不成立）→ 未实现；结论侧交付如实保留。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:4460-4464（index=492）choice=B / SELECT_IMMEDIATELY_SAVES__RELIABLE_UNDO_AND_AUDIT，rule 4 段；整改 r7（M7S4-E03）撤销整行已实现：tests/integration/attribution/routes.test.js:49-57 只验证备注存入读回，结论撤销测试（decisions.test.js:209/:243）不证明备注可撤销；连续备注编辑旧值不留存。①②③结论侧维持已交付；缺段单处表示＝本行，seq 493 引用。正文所引 web/source-review.js 旧路径按后发工程决定 §4 只作来源记录。
+
+=== seq 493 G-CAND-514 [未实现] depends=null
+LOC:
+已交付：①②复用全局规范与功能清单（乙+甲）＝src/web/review/ReviewWorkbench.vue（筛选/刷新/导入导出/计数/列表）、ReviewItem.vue（卡片/结论下拉/备注/撤销/修复批准）、EvidencePanel.vue（作者 UID/Y/P 链接）；挂载 App.vue、路由 main.js+shell/routes.js；tokens.json/theme.js 既有键只读复用（零改动）；暗色可读性 .theme--dark 成对样式真实存在。未实现：③「结合G512的AI建议人工确认、G513的选择即存及可靠撤销」＝G513 备注保存缺撤销/审计（同一缺段传导，细节单处表示见 seq 492）：本段要求的「选择即存及可靠撤销」未完整成立。③为本批内部缺段 → 未实现；①②④交付如实保留。
+EV:
+G_CURRENT_EFFECTIVE_CLEAN.json:4472-4475（index=493）choice=USER_LATER_DIRECT / REVIEW_UI_LOW_FREQUENCY_REUSE_COMPATIBLE_EXISTING_LOCKED，rule 4 段；整改 r7（M7S4-E03 传导）：原件 :4474 第三段显式结合 G513 可靠撤销，G513 备注缺段即本条第三段缺段；暗色消费与功能清单（e2e :47/:87/:320/:174）只覆盖①②，不代验③。跨批引用登记：源 seq 493｜目标 seq 1092（S04）｜B04。

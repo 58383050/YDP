@@ -94,8 +94,34 @@ for (const [b, n] of planCount) {
 }
 check('S5 批次表与项数', badBatch.length === 0, badBatch.slice(0, 3).join('; '));
 
+// S6 后发需求：§6 的条目与勾选表工作副本的非 G 行一一对应，@批次与「需求模块」列一致。
+// 后发需求不入 1120，但同样是收口判据；漏登记或批次漂移即失败。
+const accPath = 'artifacts/acceptance/G_需求到新实现_验收矩阵.csv';
+const supLines = md.filter((l) => /^- \[[ x]\] (?:SUP|REQ-D019)-\d+ @B\d{2}(?:\/B\d{2})* /.test(l));
+const sup = [];
+const supBad = [];
+for (const line of supLines) {
+  const m = /^- \[[ x]\] ((?:SUP|REQ-D019)-\d+) @(B\d{2}(?:\/B\d{2})*) /.exec(line);
+  if (!m) { supBad.push(line.slice(0, 40)); continue; }
+  sup.push({ id: m[1], batches: m[2] });
+}
+const csv = readFileSync(accPath, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).slice(1);
+const csvSup = new Map();
+for (const row of csv) {
+  const c = row.split(',');
+  if (c[0].startsWith('G-CAND-')) continue;
+  csvSup.set(c[0], c[1]);
+}
+const supIdDup = sup.map((s) => s.id).filter((id, i, a) => a.indexOf(id) !== i);
+const onlyMd = [...sup.map((s) => s.id)].filter((id) => !csvSup.has(id));
+const onlyCsv = [...csvSup.keys()].filter((id) => !sup.some((s) => s.id === id));
+const supDrift = sup.filter((s) => csvSup.has(s.id) && csvSup.get(s.id) !== s.batches)
+  .map((s) => `${s.id} §6=${s.batches} 勾选表=${csvSup.get(s.id)}`);
+const supProblem = [...supBad, ...supIdDup.map((x) => `重复 ${x}`), ...onlyMd.map((x) => `§6 多 ${x}`), ...onlyCsv.map((x) => `§6 漏 ${x}`), ...supDrift];
+check('S6 后发需求对应', supProblem.length === 0, `${sup.length} 条${supProblem.length ? '；' + supProblem.slice(0, 3).join('; ') : ''}`);
+
 if (fail.length) {
   console.log(`FAIL SCHEDULE（${fail.length} 项）`);
   process.exit(1);
 }
-console.log(`PASS SCHEDULE（${parsed.length} 项 / ${got.size} 条）`);
+console.log(`PASS SCHEDULE（${parsed.length} 项 / ${got.size} 条 / 后发 ${sup.length}）`);

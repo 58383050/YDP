@@ -1,0 +1,116 @@
+=== 1. 报告 §1 哈希与当前文件实算比对 ===
+PASS  hash artifacts/B03/fill.json
+PASS  hash artifacts/acceptance/G_需求到新实现_验收矩阵.csv
+PASS  hash ledger/SCHEDULE.md
+PASS  hash artifacts/acceptance/README.md
+PASS  hash tools/verify-schedule.mjs
+PASS  hash artifacts/B03/fillback-second-review-r2.md
+PASS  hash artifacts/B03/fillback-first-review-r2.md
+PASS  hash artifacts/B03/_fillback_analyze_r3.py
+PASS  hash artifacts/B03/_r3_analyze.out
+PASS  hash artifacts/B03/_fillback_recheck77.py
+PASS  hash artifacts/B03/_r3_recheck.out
+PASS  hash artifacts/B03/_fillback_fix_r3.py
+PASS  hash artifacts/B03/_r3_verify_dump.py
+PASS  hash artifacts/B03/_r3_verify.out
+PASS  hash artifacts/B03/_r3_csv_dump.py
+PASS  hash artifacts/B03/_r3_finalize.py
+PASS  hash artifacts/B03/_r3_fix.out
+PASS  hash artifacts/B03/_r3_csv_dump.out
+
+REPORT CURRENT HASH (report declares self-hash N/A): af4ff53c56d25c7ebaa518ce5a1054209a15370060e9e3535968f0c933dd28f1
+REPORT SIZE: 46492
+
+=== 2. fill.json 当前态独立重算 ===
+PASS  rows = 196  | len=196
+PASS  status only 2 values  | others=[]
+PASS  已实现 77 / 未实现 119  | impl=77 unimpl=119
+PASS  plan 判定词 已实现=0  | count=0
+PASS  plan 判定词 未实现=0  | count=0
+PASS  ev   判定词 已实现=0  | count=0
+PASS  ev   判定词 未实现=0  | count=0
+PASS  全仓 plan/ev 判定词残留=0  | total=0
+PASS  158 status=未实现
+PASS  166 status=未实现
+PASS  158 loc 保留  | src/server/platform/profile.js:1
+PASS  166 loc 保留  | src/server/account-health/faults.js:68
+PASS  158 ev 无判定词
+PASS  166 ev 无判定词
+PASS  158 ev 含 r3 局部事实
+PASS  166 ev 含 r3 局部事实
+PASS  notes len = 21  | len=21
+PASS  notes[19] 载 79/117
+PASS  notes[20] 载 77/119
+PASS  notes[20] 声明取代 notes[19]
+PASS  158/166 plan 未引入判定词
+
+=== 3. CSV 当前态独立重算 ===
+PASS  UTF-8 BOM
+PASS  556 CRLF  | n=556
+PASS  0 bare LF  | n=0
+PASS  556 lines  | n=556
+PASS  恒 10 列  | cols={10}
+PASS  字段内无引号(即无内嵌逗号)
+PASS  已勾合计 43  | n=43
+PASS  G-CAND 已勾 41  | n=41
+PASS  G-CAND 总行 536  | n=536
+PASS  后发裁决行 19  | n=19
+PASS  line 159 = G-CAND-165 未设计/未实现/未验收  | G-CAND-165 / 未设计/未实现/未验收
+PASS  line 167 = G-CAND-174 未设计/未实现/未验收  | G-CAND-174 / 未设计/未实现/未验收
+PASS  159 [6] 局部锚点  | src/server/platform/profile.js:1（局部）
+PASS  167 [6] 局部锚点  | src/server/account-health/faults.js:68（局部）
+PASS  159 [8] 含 r3 回退理由
+PASS  167 [8] 含 r3 回退理由
+PASS  应勾=41  | n=41
+PASS  实勾=41  | n=41
+PASS  漏勾(应-实)=0  | []
+PASS  错勾(实-应)=0  | []
+
+=== 4. 报告结构 ===
+PASS  报告 8 节 [1..8]  | ['1', '2', '3', '4', '5', '6', '7', '8']
+PASS  §2.2 逐条表 77 行  | n=77
+PASS  §2.2 seq 互异 77
+PASS  §2.2 维持 77 / 改判 0
+PASS  §2.3 反向表 23 行  | n=23
+PASS  §2.3 r2=21 r3=2
+PASS  §2.3 结论 0 过判
+PASS  §7 对 587/568 明确表态
+PASS  §8 逐条自证第 2—5 项
+
+=== 5. 三条校验器（改动后最终态）===
+PASS  tools/verify-schedule.mjs -> PASS SCHEDULE（55 项 / 1120 条 / 后发 19）  | rc=0
+PASS  tools/verify-batch-plan.mjs -> PASS V1–V7  | rc=0
+PASS  tools/verify-batch-table.mjs B03 -> PASS BATCH-TABLE B03  | rc=0
+
+=== 6. git status（src/tests/ledger/tools）—— 信息项，§5 已说明为轮前既有 M ===
+M ledger/README.md
+ M ledger/SCHEDULE.md
+ M src/server/artist-panel/query.js
+ M src/server/artist-panel/routes.js
+ M src/server/artist-panel/stream.js
+ M src/server/errors.js
+ M src/server/identity/repository.js
+ M src/server/library/removal.js
+ M src/server/library/repair.js
+ M src/server/library/routes.js
+ M src/server/main.js
+ M src/web/App.vue
+ M src/web/main.js
+ M src/web/shell/store.js
+ M tests/integration/library/_fixture.js
+ M tests/integration/library/removal.test.js
+ M tests/integration/library/routes.test.js
+ M tests/integration/server/db.test.js
+ M tools/verify-schedule.mjs
+?? src/server/attribution/
+?? src/server/db/migrations/007_society_columns.sql
+?? src/server/db/migrations/008_attribution_columns.sql
+?? src/server/identity/societies.js
+?? src/web/review/
+?? src/web/shell/routes.js
+?? tests/integration/attribution/
+?? tests/unit/attribution/
+?? tests/unit/identity/societies.test.js
+?? tests/unit/web/
+
+=== CLOSEOUT OVERALL: ALL PASS ===

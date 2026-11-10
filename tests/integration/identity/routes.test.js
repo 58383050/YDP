@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { identityFixture } from './_fixture.js';
+import { listenFree } from '../_listen.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import {
@@ -17,11 +18,9 @@ import { listArtistPanel } from '../../../src/server/artist-panel/query.js';
 
 function startServer(t, routes) {
   const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  return new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => {
-      t.after(() => server.close());
-      resolve(`http://127.0.0.1:${server.address().port}`);
-    });
+  return listenFree(server).then((port) => {
+    t.after(() => server.close());
+    return `http://127.0.0.1:${port}`;
   });
 }
 

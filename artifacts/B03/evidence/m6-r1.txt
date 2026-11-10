@@ -1,0 +1,12 @@
+✔ B03-R1 弱证据候选不经确认不产生 account 记录；确认只经入口①写绑定 (101.3483ms)
+✔ B03-R1 入口② POST /accounts 人工建档；跨平台同 UID 无证据不合并 (82.2012ms)
+✔ B03-R1 同平台同账号 ID 挂两个画师：只产生只读冲突，自动路径不改写人工绑定 (78.269ms)
+✔ B03-R1 强证据自动关联只经 autoAssociate → writeBinding 同一写路径落库（seq 539，非第三入口） (52.248ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 598.0228

@@ -44,12 +44,22 @@ const EXPECTED_TABLES = [
   'library_config',
   'library_repair',
   'local_file',
+  // B02（009_platform）：平台域 8 表（按字典序归位）
+  'platform_account',
+  'platform_credential',
   'review_decision',
   'review_item',
   'society',
+  'society_account',
   'society_relation',
+  'source_adapter',
+  'source_priority',
+  'work',
   'work_attribution',
+  'work_meta',
   'work_participant',
+  'work_source',
+  'work_version',
 ];
 
 // 同一钩子内先 close 再删目录；Windows 上句柄释放有延迟，交给 fs.rmSync 内置重试

@@ -15,11 +15,18 @@ import {
   createAccountHealthRoutes,
 } from '../../../src/server/account-health/routes.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
+import { createReviewServices } from '../../../src/server/attribution/review.js';
+import { createAiGate } from '../../../src/server/attribution/ai-proposals.js';
+import { createAttributionRoutes } from '../../../src/server/attribution/routes.js';
+import { createSocietyServices } from '../../../src/server/identity/societies.js';
+import { buildRepairPlan } from '../../../src/server/library/repair.js';
 import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../../integration/_listen.js';
 import { fakePlatform, profileReply, seedAccount, call } from '../../integration/account-health/_fixture.js';
 
-export { profileReply, seedAccount };
+export { profileReply, seedAccount, call };
 
 const STATIC_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -39,6 +46,19 @@ export async function startM3Env() {
   migrate(db);
   const identityRepo = createIdentityRepository(db);
   const stream = createEventStream();
+  // M4：工作台数据面（184 接收后工作台 fetch /api/review/items 需真实端点）；
+  // 与 src/server/main.js 组合根同型装配（纯增量，M3 既有路由与断言零改动）。
+  const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
+  const attributionRepo = createAttributionRepository(db);
+  const review = createReviewServices({
+    attributionRepo,
+    identityRepo,
+    publish: publishReview,
+    buildRepairPlan,
+    getLibraryRoot: () => dir,
+  });
+  const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
+  const societies = createSocietyServices(identityRepo);
   const services = createAccountHealthServices({
     db,
     clock: () => Date.now(), // K02=B：系统时间，不做额外校时
@@ -49,13 +69,14 @@ export async function startM3Env() {
     ...createIdentityRoutes({ repo: identityRepo }),
     // §5.1 画师侧栏只读取面（M3 首个消费面 = 前端来源按钮，SR-M3-B06）与 SSE 变更流（SR-M3-B13）
     // r6（B12 已登记移交）：读取面不再接收/拼装主页 URL，不传平台 origin。
-    ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream }),
+    ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream, societies }),
     ...createAccountHealthRoutes({ services }),
+    // §4 端点 #1—#11（M4）：工作台与深链定位的数据面
+    ...createAttributionRoutes({ review, ai, societies }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
-  const baseUrl = await new Promise((resolve) => {
-    server.listen(0, '127.0.0.1', () => resolve(`http://127.0.0.1:${server.address().port}`));
-  });
+  const port = await listenFree(server); // 浏览器侧同理拒绝 unsafe port，命中换口
+  const baseUrl = `http://127.0.0.1:${port}`;
   return {
     api: baseUrl, // seedAccount/call 消费的 api 基址（与集成夹具同形）
     baseUrl,
@@ -63,6 +84,8 @@ export async function startM3Env() {
     identityRepo,
     services,
     platform,
+    review, // 工作台用例经真实服务面断言（不直写库）
+    attributionRepo,
     async close() {
       await new Promise((resolve) => server.close(resolve));
       db.close();

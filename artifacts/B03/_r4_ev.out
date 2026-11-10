@@ -1,0 +1,21 @@
+=== seq 159 G-CAND-166 status=已实现
+EV|G_CURRENT_EFFECTIVE_CLEAN.json:1049（index=159）choice=M01=Btests/integration/account-health/runner-core.test.js:60 '159/160/164/168 人工状态变更后旧在途结果作废、仅留含账号关联的作废审计'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 160 G-CAND-167 status=已实现
+EV|G_CURRENT_EFFECTIVE_CLEAN.json:1055（index=160）choice=M02=Atests/integration/account-health/actions.test.js:34 '160/172 界面写/读操作不触发网络请求、只读本地记录（裁定三）'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 165 G-CAND-173 status=已实现
+EV|G_CURRENT_EFFECTIVE_CLEAN.json:1085（index=165）choice=T03=Atests/unit/account-health/faults.test.js:102 '165 恢复只把该次主页故障标已解决，其它账号/来源/故障保留'；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 168 G-CAND-176 status=已实现
+EV|G_CURRENT_EFFECTIVE_CLEAN.json:1103（index=168）choice=K01=Atests/integration/account-health/runner-evidence.test.js:10 '168 作废审计落库保留旧请求身份与旧请求时间（数据库读回，r3 / FR-M3-04）'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 560 GM-239 status=已实现
+EV|GM_F01.json:1 list[23]（index=24）choice=B；调度落点在 B04（抓取轮次与后台任务），本批只裁检查对象与结果语义tests/integration/account-health/runner-core.test.js:159 '560 归档复查低频内置周期、检查失败只留痕不影响主流程'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 579 GM-172 status=已实现
+EV|GM_F02.json:1 list[14]（index=15）choice=A；越界条目（备份侧，B07 GM_F11）——移交：seq 579 的备份记录保留与目录导出证据在 B07，本批只裁路径派生tests/integration/library/path-config.test.js:53 '579 默认管理备份目录随图库位置更新，既有备份记录保留可查，更新失败不覆盖旧配置'；全量绿 artifacts/B03/fillback-r1-test.log
+
+=== seq 555 GM-170 status=未实现
+EV|GM_F01.json:1 list[18]（index=19）choice=C，rule 单段；旧项目操作界面细节包内不可核，缺件登记保留（notes[8](1)），整改依据为二审 SR-B03：本行不再写「现有操作界面在 B03 内指 seq 126 与 seq 119」的等同关系；承载位置依用户 2026-11-04 裁定一登记（逐字见 notes[13] 第 1 条，并写入本行 loc/plan(1)）；同批唯一实现互指登记：源 seq 555｜目标 seq 505（G-CAND-526 候选确认，本批自验）｜B03；源 seq 555｜目标 seq 126（G-CAND-133 来源管理弹窗，本批自验）｜B03；源 seq 555｜目标 seq 58（G-CAND-63 既有人工绑定优先/解除规则，解绑判据按其自身正文验收，本批自验）｜B03（二审 R2 SR2-B02 整改新增）；裁定一逐字原文（用户 2026-11-04，对 SR-B03／seq 555）：人工画师身份绑定的「沿用现有操作界面」锚定为：画师列表内搜索框候选确认（G526，seq 505）＋画师行「＋」来源管理弹窗（G133，seq 126）；绑定入口只出现在这两处，不另做平行绑定界面。；回填核查(2026-11-08)：服务端入口面已实现 tests/integration/identity/routes.test.js:40（绿）；UI 展示面与入口枚举 E2E 未建随 M5（方案 §8 M1 出口登记）
+

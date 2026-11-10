@@ -1,0 +1,7 @@
+top type: dict
+top keys: ['batch', 'rows', 'notes']
+rows type: dict
+rows len: 196
+first key: 3
+first row: {"id": "G-CAND-03", "loc": "—（无代码；将来落 B03/M02 画师身份域的只读来源链接出口：画师行渲染的链接取值自已核实的来源账号记录，不新增识别/绑定写入路径）", "plan": "验三点：(1) 已核实来源账号在画师行显示可点击外链，href 与该账号记录里的来源主页逐字一致——用例比对 href 与记录值；(2) 来源不明、证据不足、网址失效三类账号不生成链接，也不回退指向同画师其他账号或他人——三类样本渲染项计数为 0；(3) 点击仅打开外链，绑定表/账号表/任务表前后快照不变。", "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:21（index=3）choice=A，rule 4 段；同向登记 RUN-09（DOMAIN_LOCKED.json:1 list[9]）载该题已结案", "status": "未实现"}
+notes len: 21

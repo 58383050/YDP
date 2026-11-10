@@ -1,0 +1,44 @@
+=== 1. SELF-COMPUTED HASHES ===
+fill.json  222318  0938ea849a3b7b09a6f91ac9a6493b1069772f92963f3f9d634289e02c4eca8c
+CSV        226618  d0ef2d95ef38b28b77290133940353571927bf70f637ed847237bae6debae7e9
+
+=== 2. fill.json FORMAT INVARIANTS ===
+rows=196 notes=24 dist={'未实现': 126, '已实现': 70}
+UTF-8 no BOM=True  CR bytes=0  pure LF=True  indent=2 (all leading spaces even)=True  trailing NL=True
+json.dumps(indent=2)+LF round-trip byte-identical=True  id set unchanged vs pre-r6 snapshot=True (n=191)
+
+=== 3. CSV FORMAT INVARIANTS ===
+rows(incl header)=556 cols=10  BOM=True  CRLF=556  bare LF=0  quotes=0  in-field ASCII commas=0
+G-CAND id order identical to original grill checklist=True (orig G rows=536)
+
+=== 4. THREE-WAY CONSISTENCY ===
+(a) notes[23] 快照 = 已实现 70 / 未实现 126
+(b) fill.json 实算     = 已实现 70 / 未实现 126  [一致]
+(c) CSV: 应勾 38 / 实勾 38 / 多勾 0 / 少勾 0；REQ-D019 勾选 2（另行计数），总勾 40
+    fill G-CAND 已实现行 = 38，与「应勾 38」同源同数
+
+=== 5. JUDGMENT SINGLE-CARRIER (196 plan / ev / 24 notes) ===
+plan 完成判定词（判未实现/判为未实现/判已实现/未闭环/移交 B/判已验收）= 0
+plan 含「已验收」= 3 行 ['466', '470', '500']：均为原件合法来源准入条件描述，不判断本条完成
+ev 含「已实现」= 34 行；其中落在已实现行 = 1（['58']）
+ev 含「局部已实现」= 30 行，全部在未实现行（已实现行命中 0）
+ev 含「未闭环」= 7 行，全部在未实现行（已实现行命中 0）
+ev 含「移交 Bxx」= 5 行，全部在未实现行（已实现行命中 0）
+notes[23]（当前权威计数）逐行完成判定 = 0；其余含「判已实现/判未实现」字样的 6 条为建立时口径/规则归类/被取代快照的历史或方法性表述（notes 索引 [0, 1, 2, 9, 10, 19]），与 r5 二审 §4 一致
+
+=== 6. PER-SYMBOL PRODUCTION CALLERS (file:line) ===
+  runProbe                 prod=0 prodref=1 test=24 where=(none)
+  checkArchivedAccounts    prod=0 prodref=1 test=1 where=(none)
+  planAfterCatchup         prod=0 prodref=0 test=2 where=(none)
+  scan                     prod=1 prodref=2 test=65 where=src/server/library/routes.js:49
+  verifyPresence           prod=2 prodref=1 test=5 where=src/server/library/routes.js:49,src/server/main.js:75
+  restoreAccount           prod=1 prodref=0 test=3 where=src/server/identity/binding.js:268
+  autoAssociate            prod=0 prodref=0 test=22 where=(none)
+  mergeArtistFolders       prod=0 prodref=1 test=12 where=(none)
+  setArtistSelection       prod=1 prodref=1 test=2 where=src/server/identity/routes.js:26
+  requestArchive           prod=1 prodref=0 test=3 where=src/server/identity/binding.js:265
+
+=== 7. EXHAUSTION SAMPLE COVERAGE ===
+改后已实现 = 70 行；按类 {'G': 38, 'GM_F01': 15, 'GM_F02': 17}；UI 类已实现 = 0
+展开表 = 全部 70 已实现行 + 全部 18 行 UI 类（第四类，均为未实现）= 88 行 ≥ 40，覆盖 G/GM_F01/GM_F02/UI
+选择规则：位置全取（不做关键词预筛）；统一实测套用全部 196 行，duty 标记只作「需读原件」队列信号

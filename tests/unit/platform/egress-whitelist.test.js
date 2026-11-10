@@ -14,6 +14,16 @@ const WEB = path.join(ROOT, 'src', 'web');
 const EGRESS_WHITELIST = new Set([
   'src/server/account-health/probe-runner.js',
   'src/server/identity/identify.js', // M5 首个消费者，尚未落盘
+  // B02（方案卷一 §1.1 调用方列；随里程碑落盘逐批登记）：
+  'src/server/platform/accounts/login.js', // 登录会话验证（§11 行 1—3）
+  'src/server/platform/adapters/pixiv.js', // 取数面（§11 行 5/6/13）
+  'src/server/platform/adapters/yandere.js', // Moebooru 家族唯一解析（§11 行 7/9；konachan 经此复用）
+  'src/server/platform/adapters/danbooru.js', // 取数面（§11 行 8）
+  'src/server/platform/adapters/registry.js', // 验收流水线（§11 行 12）
+  'src/server/platform/network-health.js', // 线路验证（§11 行 11）
+  // r5 B1：端口资格探测改经 login.verifySession（login.js 既有白名单）发起，组合根不再注入
+  // http-get——main.js 移出白名单；出网调用方集合以扫描结果为准。
+  // M4/M5：port-pool 消费方 refresh.js、works/backfill.js、works/metadata.js 经 refresh 接线后登记
 ]);
 
 function walk(dir, exts) {

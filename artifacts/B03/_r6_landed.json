@@ -1,0 +1,107 @@
+{
+ "fill_hash": "0938ea849a3b7b09a6f91ac9a6493b1069772f92963f3f9d634289e02c4eca8c",
+ "csv_hash": "d0ef2d95ef38b28b77290133940353571927bf70f637ed847237bae6debae7e9",
+ "dist": {
+  "未实现": 126,
+  "已实现": 70
+ },
+ "rows": 196,
+ "notes": 24,
+ "ticked": 40,
+ "g_ticked": 38,
+ "req_ticked": 2,
+ "unique_ids": 191,
+ "dup_ids": {
+  "G-CAND-126": 2,
+  "G-CAND-127": 2,
+  "G-CAND-128": 2,
+  "G-CAND-129": 2,
+  "G-CAND-130": 2
+ },
+ "four": {
+  "145": {
+   "id": "G-CAND-152",
+   "status": "未实现",
+   "pre_status": "已实现",
+   "plan_badwords": [],
+   "ev_prefix_verbatim": true,
+   "appended_len": 623,
+   "appended_head": "；回填整改 r6(2026-11-08)：局部已实现 人工停用后隐藏来源按钮／恢复后按钮重现的界面与状态处理、1/2/4",
+   "plan": "验五点：(1) 人工标停用后是否仅隐藏该账号来源按钮、画师／UID／历史抓取与审核记录／同画师其他账号是否不受影响——前后快照比对；(2) 停用账号是否按用户指定的 1/2/4 个月间隔进入主页探活轮询、间隔是否按 G-CAND-153/154 同批——计划表与调度登记断言（检测驱动）；(3) 主页真实恢复可访问后同一账号按钮是否自动重现、是否不额外发恢复提示或新待办——恢复事件注入与通知计数断言；(4) 各阶段衔接是否按 G-CAND-156/157/158/159/160/161 同批；(5) 是否不自动删除身份绑定、不改画师归属——绑定与归属快照断言。",
+   "pre_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:960（index=145）choice=DIRECT；跨批引用登记：源 seq 145｜目标 seq 855（PF-027）｜B12；源 seq 145｜目标 seq 856（PF-028）｜B12tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:960（index=145）choice=DIRECT；跨批引用登记：源 seq 145｜目标 seq 855（PF-027）｜B12；源 seq 145｜目标 seq 856（PF-028）｜B12tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r6(2026-11-08)：局部已实现 人工停用后隐藏来源按钮／恢复后按钮重现的界面与状态处理、1/2/4 个月间隔算法（src/server/account-health/human-actions.js:18、src/server/account-health/probe-plan.js；tests/e2e/account-buttons-interaction.spec.js:146、tests/unit/account-health/probe-plan.test.js 为测试驱动）；停用账号进入定期主页探活轮询的运行期触发未闭环（runProbe 生产调用方 0，src/server/account-health/probe-runner.js:65 定义、:125 仅工厂返回公开面；src/server/account-health/routes.js:12 创建 runner 后 :23 只解构 {repo,clock,publish} 丢弃 runner；全 src/ 调度原语仅 presence.js/renamer.js/http-get.js 共 5 处且均为 setImmediate 让出／setTimeout 后台重试／请求超时，无 setInterval／cron 探活调度），运行期接入完成后再验收，调度落点随 B04（抓取轮次与后台任务，与 GM-239/560 已登记调度落点同组）"
+  },
+  "150": {
+   "id": "G-CAND-157",
+   "status": "未实现",
+   "pre_status": "已实现",
+   "plan_badwords": [],
+   "ev_prefix_verbatim": true,
+   "appended_len": 443,
+   "appended_head": "；回填整改 r6(2026-11-08)：局部已实现 离线错过多个节点后单次补检只发一个请求的算法与状态处理（src/s",
+   "plan": "验四点：(1) 软件离线错过一个或多个探活日期后恢复运行，是否只补检一次、不补发每个过期节点——启动后请求计数断言；(2) 补检有可靠结论但未恢复时，后续锚点是否改为本次有效补检完成时刻——计划表断言；(3) 补检结果为不确定时是否不推进阶段（G-CAND-156 同批）；(4) 启动瞬间大量账号检查是否节流、是否遵守 G-CAND-158 限流要求——并发时间线断言。",
+   "pre_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:995（index=150）choice=R04=Atests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:995（index=150）choice=R04=Atests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r6(2026-11-08)：局部已实现 离线错过多个节点后单次补检只发一个请求的算法与状态处理（src/server/account-health/probe-plan.js:59、:91；tests/integration/account-health/runner-core.test.js:108 为测试驱动）；恢复运行后仅做一次合法受限补检的运行期触发未闭环（planAfterCatchup 生产调用方 0，src/server/account-health/probe-plan.js:61 定义、仅测试直接驱动；src/server/account-health/human-actions.js:72 始终调 planAfterVerdict；probe-plan.js:91 按原阶段加一；runProbe 生产调用方 0，无启动／周期调度），运行期接入与补检结果重排完成后再验收，调度落点随 B04（抓取轮次与后台任务，与 GM-239/560 同组）"
+  },
+  "153": {
+   "id": "G-CAND-160",
+   "status": "未实现",
+   "pre_status": "已实现",
+   "plan_badwords": [],
+   "ev_prefix_verbatim": true,
+   "appended_len": 419,
+   "appended_head": "；回填整改 r6(2026-11-08)：局部已实现 按停用以来总时长选档算法（src/server/account-h",
+   "plan": "验三点：(1) 补检可信且仍未恢复时，是否按停用以来总时长选档、不按已完成检查次数重走短间隔、不从 30 天重启——240 天样本断言下一档 120 天、下次第 360 天；(2) 新锚点是否为本次有效补检完成时刻；(3) 补检不确定时是否不推进（G-CAND-156 优先）。",
+   "pre_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1013（index=153）choice=R07=Btests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1013（index=153）choice=R07=Btests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r6(2026-11-08)：局部已实现 按停用以来总时长选档算法（src/server/account-health/probe-plan.js:47；tests/unit/account-health/probe-plan.test.js:100 为测试驱动）；补检结果重排未闭环（实际调用链 applyProbeResult 输入「停用第240天、可信仍未恢复」输出 stage=1／nextDay=300（voided=false），与原件「下一次第360天」不符；仅单独调未接入的 planAfterCatchup 才得 stage=3／nextDay=360，planAfterCatchup 生产调用方 0；src/server/account-health/probe-plan.js:91 按原阶段加一），补检结果重排接入完成后再验收，调度落点随 B04（抓取轮次与后台任务，与 GM-239/560 同组）"
+  },
+  "575": {
+   "id": "GM-080",
+   "status": "未实现",
+   "pre_status": "已实现",
+   "plan_badwords": [],
+   "ev_prefix_verbatim": true,
+   "appended_len": 391,
+   "appended_head": "；回填整改 r6(2026-11-08)：局部已实现 手动刷新时内部图片文件增删扫描（src/server/librar",
+   "plan": "验三点：(1) 内部文件增删是否在程序启动与手动刷新时均被扫描——启动入口与刷新入口两路注入新增图片后比对已拥有／缺失标记；(2) 是否不注册文件系统持续监听（监听注册枚举为空）；(3) 扫描结果是否更新已拥有／缺失标记。",
+   "pre_ev": "GM_F02.json:1 list[10]（index=11）choice=B；与 seq 574 分工互指；与 seq 585（启动/刷新统一核查）同一时机实现点，本条裁内部文件、585 裁正式原图tests/integration/library/scanner.test.js:88 '575 内部文件增删在启动/手动刷新时扫描，不注册监听，结果更新已拥有/缺失标记'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_ev": "GM_F02.json:1 list[10]（index=11）choice=B；与 seq 574 分工互指；与 seq 585（启动/刷新统一核查）同一时机实现点，本条裁内部文件、585 裁正式原图tests/integration/library/scanner.test.js:88 '575 内部文件增删在启动/手动刷新时扫描，不注册监听，结果更新已拥有/缺失标记'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r6(2026-11-08)：局部已实现 手动刷新时内部图片文件增删扫描（src/server/library/scanner.js:66、src/server/library/routes.js:49 手动刷新 handler；tests/integration/library/scanner.test.js:88 为测试驱动）；程序启动时扫描缺口未闭环（全 src/ 中 scanner.scan() 生产调用方仅 1，即 src/server/library/routes.js:49 手动刷新；启动入口 src/server/main.js:75 只调 verifyPresence()，后者遍历已登记文件、不能发现新增图片；verifyPresence 生产调用方 2 为 routes.js:49 与 main.js:75），启动接入完成后补验新增图片发现"
+  }
+ },
+ "csv_three": {
+  "146": {
+   "id": "G-CAND-152",
+   "pre_c6": "src/server/account-health/human-actions.js:18",
+   "cur_c6": "src/server/account-health/human-actions.js:18（局部）",
+   "pre_c8": "tests/e2e/account-buttons-interaction.spec.js:146 '145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）'（tests/ 内 seq 命名用例共 6 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_c8": "回填整改 r6 回退：seq 145 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-152 要求「停用账号进入用户指定的1/2/4个月主页探活轮询」，现 runProbe 生产调用方 0（src/server/account-health/probe-runner.js:65 定义、:125 仅工厂返回公开面）、全 src/ 无 setInterval／cron 探活调度、src/server/account-health/routes.js:12 创建 runner 后 :23 丢弃；局部证据：人工停用后隐藏来源按钮／恢复后按钮重现的界面与状态处理、1/2/4 个月间隔算法（tests/e2e/account-buttons-interaction.spec.js:146、tests/unit/account-health/probe-plan.test.js 为测试驱动）；fill.json 对应 seq status=未实现",
+   "c7": "500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现",
+   "pre_c9": "已实现/已验收",
+   "cur_c9": "未设计/未实现/未验收"
+  },
+  "151": {
+   "id": "G-CAND-157",
+   "pre_c6": "src/server/account-health/probe-plan.js:59",
+   "cur_c6": "src/server/account-health/probe-plan.js:59（局部）",
+   "pre_c8": "tests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_c8": "回填整改 r6 回退：seq 150 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-157 要求「恢复运行后对该账号仅做一次合法受限补检」，现 planAfterCatchup 生产调用方 0（src/server/account-health/probe-plan.js:61 定义、仅测试直接驱动）、src/server/account-health/human-actions.js:72 始终调 planAfterVerdict、runProbe 生产调用方 0、无启动／周期调度；局部证据：离线错过多个节点后单次补检只发一个请求的算法与状态处理（tests/integration/account-health/runner-core.test.js:108 为测试驱动）；fill.json 对应 seq status=未实现",
+   "c7": "500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现",
+   "pre_c9": "已实现/已验收",
+   "cur_c9": "未设计/未实现/未验收"
+  },
+  "154": {
+   "id": "G-CAND-160",
+   "pre_c6": "src/server/account-health/probe-plan.js:47",
+   "cur_c6": "src/server/account-health/probe-plan.js:47（局部）",
+   "pre_c8": "tests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log",
+   "cur_c8": "回填整改 r6 回退：seq 153 按二审 B-1-r5-1 回退勾选（status=未实现）；原件 G-CAND-160 要求「停用240天后有效补检仍未恢复则下一次第360天」，现实际调用链 applyProbeResult 输入该样本输出 stage=1／nextDay=300（voided=false）与原件不符、仅单独调未接入的 planAfterCatchup 才得 stage=3／nextDay=360（planAfterCatchup 生产调用方 0）；局部证据：按停用以来总时长选档算法（tests/unit/account-health/probe-plan.test.js:100 为测试驱动）；fill.json 对应 seq status=未实现",
+   "c7": "500px覆盖、跨源身份证据、账号状态、列表搜索、人工审核写入/回滚；测试待实现",
+   "pre_c9": "已实现/已验收",
+   "cur_c9": "未设计/未实现/未验收"
+  }
+ },
+ "csv_ying": 38,
+ "csv_shi": 38,
+ "duo": 0,
+ "shao": 0
+}

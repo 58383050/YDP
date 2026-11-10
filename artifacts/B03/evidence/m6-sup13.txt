@@ -1,0 +1,9 @@
+✔ SUP-13 重启（关库重开同一文件）后勾选集与人工待办/审核历史快照不变；草稿不入库 (78.2823ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.247

@@ -90,9 +90,25 @@ test('第 3 项 artist-panel/stream.js 是 SSE 广播原语，无任何 import',
   assert.deepEqual(importers, [MAIN]);
 });
 
-test('第 3 项 platform 基础层无 import', () => {
+test('第 3 项 platform 基础层不依赖上层域（B02：platform 内部可依赖 db.js 与域内文件；§1.2 纪律 1）', () => {
+  // B03 时代 platform 仅两文件零 import；B02 起 platform 是完整域（accounts/works/adapters…），
+  // 守卫语义收紧为「禁上层域」：platform 不得 import identity/account-health/attribution/
+  // library/artist-panel；他域事实由组合根注入（方案卷一 §1.2）。
+  const FORBIDDEN = [
+    'src/server/identity/',
+    'src/server/account-health/',
+    'src/server/attribution/',
+    'src/server/library/',
+    'src/server/artist-panel/',
+  ];
   for (const f of [...graph.keys()].filter((x) => x.startsWith('src/server/platform/'))) {
-    assert.deepEqual(graph.get(f), [], `${f} 不应依赖任何上层模块`);
+    for (const dep of graph.get(f)) {
+      assert.equal(
+        FORBIDDEN.some((p) => dep.startsWith(p)),
+        false,
+        `${f} 不得反向依赖上层域 ${dep}`,
+      );
+    }
   }
 });
 

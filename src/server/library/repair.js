@@ -18,15 +18,19 @@ function targetIsSafe(fsOps, root, rel) {
 }
 
 // 待纠错清单：含原真实路径、拟定唯一目标路径、文件身份、原/正确归属依据、
-// 摘要、目标冲突风险（字段可核；不在此处执行）。
+// 摘要、预期大小、目标冲突风险（字段可核；不在此处执行）。
+// M4（497 SR-B02）：expectedSize 由清单生成权威提供——执行期同字节数改写（SHA256 变）
+// 也算内容变化（source_digest_mismatch），预期大小随摘要一并封印进批准快照。
 export function buildRepairPlan({ root, corrections = [], fsOps = fs }) {
   const items = corrections.map((c) => {
     const srcAbs = path.join(root, c.sourceRelPath);
     let digest = null;
     let exists = false;
+    let size = null;
     try {
       const buf = fsOps.readFileSync(srcAbs);
       digest = crypto.createHash('sha256').update(buf).digest('hex');
+      size = buf.length;
       exists = true;
     } catch (err) {
       if (!['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(err.code)) throw err;
@@ -38,6 +42,7 @@ export function buildRepairPlan({ root, corrections = [], fsOps = fs }) {
       originalBasis: c.originalBasis ?? null,
       correctBasis: c.correctBasis ?? null,
       expectedDigest: digest,
+      expectedSize: size,
       sourceExists: exists,
       targetConflict: !targetIsSafe(fsOps, root, c.targetRelPath),
     };

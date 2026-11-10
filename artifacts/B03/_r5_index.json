@@ -1,0 +1,6229 @@
+{
+ "rows": [
+  {
+   "name": "act",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:162"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "addAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:137"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:140"
+   ]
+  },
+  {
+   "name": "addAction",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:140"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:134"
+   ]
+  },
+  {
+   "name": "addCandidate",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:258"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:159"
+   ]
+  },
+  {
+   "name": "addDecision",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:175"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:118",
+    "src\\server\\attribution\\review.js:133",
+    "src\\server\\attribution\\review.js:268",
+    "src\\server\\attribution\\review.js:320"
+   ]
+  },
+  {
+   "name": "addEvent",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:364"
+   ],
+   "prod_calls": 17,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:49",
+    "src\\server\\identity\\binding.js:59",
+    "src\\server\\identity\\binding.js:96",
+    "src\\server\\identity\\binding.js:100",
+    "src\\server\\identity\\binding.js:105",
+    "src\\server\\identity\\binding.js:122",
+    "src\\server\\identity\\binding.js:131",
+    "src\\server\\identity\\binding.js:146"
+   ]
+  },
+  {
+   "name": "addFetchScope",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:209"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:29"
+   ]
+  },
+  {
+   "name": "addName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:68"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\identity\\names.js:49",
+    "src\\server\\identity\\repository.js:83"
+   ]
+  },
+  {
+   "name": "addParticipant",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:80"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:20",
+    "src\\server\\attribution\\ownership.js:56"
+   ]
+  },
+  {
+   "name": "addProposal",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:233"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:11",
+    "src\\server\\attribution\\ai-proposals.js:30"
+   ]
+  },
+  {
+   "name": "addSocietyAccount",
+   "kinds": [
+    "function",
+    "method",
+    "objarrow"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\repository.js:312",
+    "src\\server\\identity\\societies.js:19",
+    "src\\server\\identity\\societies.js:44"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:50"
+   ]
+  },
+  {
+   "name": "addSocietyRelation",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:324"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:63"
+   ]
+  },
+  {
+   "name": "afterBind",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\binding.js:27"
+   ],
+   "prod_calls": 7,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:40",
+    "src\\server\\identity\\binding.js:48",
+    "src\\server\\identity\\binding.js:58",
+    "src\\server\\identity\\binding.js:109",
+    "src\\server\\identity\\binding.js:130",
+    "src\\server\\identity\\binding.js:145",
+    "src\\server\\identity\\binding.js:148"
+   ]
+  },
+  {
+   "name": "aiStatus",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\EvidencePanel.vue:60"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "all",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:21",
+    "src\\server\\attribution\\repository.js:37",
+    "src\\server\\identity\\repository.js:18",
+    "src\\server\\library\\repository.js:8"
+   ],
+   "prod_calls": 25,
+   "prod_refs": 2,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:47",
+    "src\\server\\account-health\\repository.js:56",
+    "src\\server\\account-health\\repository.js:149",
+    "src\\server\\attribution\\repository.js:73",
+    "src\\server\\attribution\\repository.js:87",
+    "src\\server\\attribution\\repository.js:90",
+    "src\\server\\attribution\\repository.js:138",
+    "src\\server\\attribution\\repository.js:197"
+   ]
+  },
+  {
+   "name": "appendEvidence",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:152"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:61",
+    "src\\server\\attribution\\review.js:72",
+    "src\\server\\attribution\\review.js:75",
+    "src\\server\\attribution\\review.js:101",
+    "src\\server\\attribution\\review.js:353",
+    "src\\server\\attribution\\review.js:408"
+   ]
+  },
+  {
+   "name": "appendVoidedAudit",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:53"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:39"
+   ]
+  },
+  {
+   "name": "apply",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:124"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "applyAccountChange",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:271"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\identity\\routes.js:56"
+   ]
+  },
+  {
+   "name": "applyArtistNames",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:22"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 15,
+   "prod_where": []
+  },
+  {
+   "name": "applyDecision",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:108"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 4,
+   "test_calls": 16,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:54",
+    "src\\server\\attribution\\routes.js:43"
+   ]
+  },
+  {
+   "name": "applyOwnerDecision",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:11"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 0,
+   "test_calls": 9,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:161",
+    "src\\server\\attribution\\review.js:176",
+    "src\\server\\attribution\\review.js:187",
+    "src\\server\\attribution\\review.js:210",
+    "src\\server\\attribution\\review.js:211",
+    "src\\server\\attribution\\review.js:216",
+    "src\\server\\attribution\\review.js:220",
+    "src\\server\\attribution\\review.js:224"
+   ]
+  },
+  {
+   "name": "applyProbeResult",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\human-actions.js:54"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:31"
+   ]
+  },
+  {
+   "name": "applyRepair",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:172"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "applyRepairPlan",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\repair.js:55"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:76"
+   ]
+  },
+  {
+   "name": "archiveAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:236"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:267"
+   ]
+  },
+  {
+   "name": "assertNotConflictPaused",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:65"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:143"
+   ]
+  },
+  {
+   "name": "authorUidField",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\source-links.js:28"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:371"
+   ]
+  },
+  {
+   "name": "autoAssociate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:156"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 22,
+   "prod_where": []
+  },
+  {
+   "name": "autoCheckPaused",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\human-actions.js:94"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:68"
+   ]
+  },
+  {
+   "name": "backToList",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:160"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "background",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:137"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 27,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\artist-panel\\SourceButtons.vue:146"
+   ]
+  },
+  {
+   "name": "badRequest",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\errors.js:2"
+   ],
+   "prod_calls": 64,
+   "prod_refs": 11,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:18",
+    "src\\server\\account-health\\routes.js:33",
+    "src\\server\\attribution\\ai-proposals.js:10",
+    "src\\server\\attribution\\ai-proposals.js:21",
+    "src\\server\\attribution\\ai-proposals.js:23",
+    "src\\server\\attribution\\ai-proposals.js:25",
+    "src\\server\\attribution\\ai-proposals.js:28",
+    "src\\server\\attribution\\ai-proposals.js:44"
+   ]
+  },
+  {
+   "name": "badgeClass",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:113"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "beforeDestroy",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\main.js:28",
+    "src\\web\\review\\ReviewWorkbench.vue:94"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "buildRepairPlan",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\repair.js:24"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 3,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:96"
+   ]
+  },
+  {
+   "name": "bumpReviewRevision",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\store.js:21"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\main.js:26"
+   ]
+  },
+  {
+   "name": "buttonStyle",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:142"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "canRepair",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:102"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "canUndo",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:93"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "captureOwnershipSnapshot",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:31"
+   ],
+   "prod_calls": 8,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:160",
+    "src\\server\\attribution\\review.js:175",
+    "src\\server\\attribution\\review.js:185",
+    "src\\server\\attribution\\review.js:209",
+    "src\\server\\attribution\\review.js:215",
+    "src\\server\\attribution\\review.js:219",
+    "src\\server\\attribution\\review.js:223",
+    "src\\server\\attribution\\review.js:248"
+   ]
+  },
+  {
+   "name": "changed",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\ai-proposals.js:16",
+    "src\\server\\attribution\\review.js:54"
+   ],
+   "prod_calls": 12,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:37",
+    "src\\server\\attribution\\ai-proposals.js:50",
+    "src\\server\\attribution\\ai-proposals.js:64",
+    "src\\server\\attribution\\review.js:77",
+    "src\\server\\attribution\\review.js:103",
+    "src\\server\\attribution\\review.js:121",
+    "src\\server\\attribution\\review.js:136",
+    "src\\server\\attribution\\review.js:275"
+   ]
+  },
+  {
+   "name": "check",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\presence.js:19"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\presence.js:39"
+   ]
+  },
+  {
+   "name": "checkArchivedAccounts",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\probe-runner.js:100"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 1,
+   "prod_where": []
+  },
+  {
+   "name": "classifyEvidence",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\binding.js:14"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:157"
+   ]
+  },
+  {
+   "name": "classifyObservation",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-verdict.js:8"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 24,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:77",
+    "src\\server\\account-health\\probe-runner.js:111"
+   ]
+  },
+  {
+   "name": "cleanup",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:358"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\removal.js:26",
+    "src\\server\\library\\renamer.js:362",
+    "src\\server\\library\\renamer.js:365"
+   ]
+  },
+  {
+   "name": "cleanupCount",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\removal.js:36"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": []
+  },
+  {
+   "name": "clearForArtist",
+   "kinds": [
+    "function",
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:273",
+    "src\\server\\identity\\repository.js:248",
+    "src\\server\\library\\renamer.js:374"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\removal.js:11",
+    "src\\server\\library\\removal.js:17",
+    "src\\server\\library\\removal.js:30"
+   ]
+  },
+  {
+   "name": "clock",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\main.js:30"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 8,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:18",
+    "src\\server\\account-health\\routes.js:24"
+   ]
+  },
+  {
+   "name": "close",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\artist-panel\\stream.js:34"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 25,
+   "prod_where": [
+    "src\\web\\main.js:30"
+   ]
+  },
+  {
+   "name": "collectHeaders",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\platform\\http-get.js:50"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\platform\\http-get.js:34",
+    "src\\server\\platform\\http-get.js:43"
+   ]
+  },
+  {
+   "name": "commitAction",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\human-actions.js:39"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:39"
+   ]
+  },
+  {
+   "name": "commitHumanAction",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:131"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:53"
+   ]
+  },
+  {
+   "name": "commitRoot",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:72"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\library\\routes.js:42"
+   ]
+  },
+  {
+   "name": "confirmArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:55"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": []
+  },
+  {
+   "name": "confirmCandidate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:169"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\identity\\routes.js:31"
+   ]
+  },
+  {
+   "name": "conflict",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\errors.js:15"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 3,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:47",
+    "src\\server\\attribution\\ownership.js:12",
+    "src\\server\\attribution\\ownership.js:66",
+    "src\\server\\attribution\\review.js:284",
+    "src\\server\\attribution\\review.js:285",
+    "src\\server\\attribution\\review.js:286",
+    "src\\server\\attribution\\review.js:340",
+    "src\\server\\attribution\\review.js:342"
+   ]
+  },
+  {
+   "name": "countAccounts",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:41"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 18,
+   "prod_where": []
+  },
+  {
+   "name": "countEffectiveAccounts",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:45"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:34"
+   ]
+  },
+  {
+   "name": "countFiles",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:113"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:38",
+    "src\\server\\library\\presence.js:31"
+   ]
+  },
+  {
+   "name": "countFolders",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:110"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:38"
+   ]
+  },
+  {
+   "name": "countItems",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:144"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:375"
+   ]
+  },
+  {
+   "name": "countOpenFaults",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:156"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": []
+  },
+  {
+   "name": "createAccountHealthRepository",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\repository.js:19"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:11"
+   ]
+  },
+  {
+   "name": "createAccountHealthRoutes",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\routes.js:22"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\main.js:66"
+   ]
+  },
+  {
+   "name": "createAccountHealthServices",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\routes.js:10"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\main.js:33"
+   ]
+  },
+  {
+   "name": "createAiGate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ai-proposals.js:15"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\main.js:43"
+   ]
+  },
+  {
+   "name": "createArtist",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:28"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 46,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:47",
+    "src\\server\\identity\\binding.js:195",
+    "src\\server\\identity\\repository.js:239"
+   ]
+  },
+  {
+   "name": "createAttributionRepository",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\repository.js:35"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\main.js:35"
+   ]
+  },
+  {
+   "name": "createAttributionRoutes",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\routes.js:13"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\main.js:68"
+   ]
+  },
+  {
+   "name": "createEventStream",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\artist-panel\\stream.js:13"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\main.js:29"
+   ]
+  },
+  {
+   "name": "createHandler",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\http.js:88"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\main.js:71"
+   ]
+  },
+  {
+   "name": "createIdentityRepository",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\repository.js:16"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 11,
+   "prod_where": [
+    "src\\server\\main.js:22"
+   ]
+  },
+  {
+   "name": "createIdentityRoutes",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\routes.js:21"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 16,
+   "prod_where": [
+    "src\\server\\main.js:61"
+   ]
+  },
+  {
+   "name": "createItem",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:100"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:99",
+    "src\\server\\attribution\\review.js:415"
+   ]
+  },
+  {
+   "name": "createLibraryRepository",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\repository.js:6"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:16"
+   ]
+  },
+  {
+   "name": "createLibraryRoutes",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\routes.js:26"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\main.js:62"
+   ]
+  },
+  {
+   "name": "createLibraryServices",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\routes.js:15"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\main.js:47"
+   ]
+  },
+  {
+   "name": "createPanelRoutes",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\artist-panel\\routes.js:9"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\main.js:65"
+   ]
+  },
+  {
+   "name": "createPathConfig",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\path-config.js:21"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:17"
+   ]
+  },
+  {
+   "name": "createPresence",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\presence.js:18"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:22"
+   ]
+  },
+  {
+   "name": "createProbeRunner",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-runner.js:17"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:12"
+   ]
+  },
+  {
+   "name": "createRelation",
+   "kinds": [
+    "function",
+    "objarrow"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\societies.js:20",
+    "src\\server\\identity\\societies.js:55"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 10,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:89"
+   ]
+  },
+  {
+   "name": "createRemoval",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\removal.js:7"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:20"
+   ]
+  },
+  {
+   "name": "createRenamer",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\renamer.js:118"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:18"
+   ]
+  },
+  {
+   "name": "createReviewServices",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\review.js:53"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\main.js:36"
+   ]
+  },
+  {
+   "name": "createScanner",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\scanner.js:27"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:21"
+   ]
+  },
+  {
+   "name": "createSociety",
+   "kinds": [
+    "function",
+    "method",
+    "objarrow"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\repository.js:291",
+    "src\\server\\identity\\societies.js:18",
+    "src\\server\\identity\\societies.js:27"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 10,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:83",
+    "src\\server\\identity\\societies.js:33"
+   ]
+  },
+  {
+   "name": "createSocietyServices",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\societies.js:16"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\main.js:23"
+   ]
+  },
+  {
+   "name": "createTask",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ai-proposals.js:8"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:131"
+   ]
+  },
+  {
+   "name": "createVuetify",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\theme.js:18"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\main.js:19"
+   ]
+  },
+  {
+   "name": "created",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\main.js:21"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 13,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "cssVars",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:86"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "cumulativeCheckDays",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:24"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": []
+  },
+  {
+   "name": "currentName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:59"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 0,
+   "test_calls": 12,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:54",
+    "src\\server\\identity\\conflicts.js:11",
+    "src\\server\\identity\\names.js:37",
+    "src\\server\\identity\\names.js:53",
+    "src\\server\\identity\\names.js:63"
+   ]
+  },
+  {
+   "name": "currentSourceNames",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:100"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\names.js:16"
+   ]
+  },
+  {
+   "name": "d",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\source-links.js:13"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 18,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "data",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:81",
+    "src\\web\\review\\EvidencePanel.vue:56",
+    "src\\web\\review\\ReviewItem.vue:86",
+    "src\\web\\review\\ReviewWorkbench.vue:66"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 66,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "decide",
+   "kinds": [
+    "function",
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\ai-proposals.js:43",
+    "src\\web\\review\\EvidencePanel.vue:82"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 33,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:65"
+   ]
+  },
+  {
+   "name": "decideAction",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\human-actions.js:7"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\account-health\\human-actions.js:40"
+   ]
+  },
+  {
+   "name": "dedupeName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:71"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:93",
+    "src\\server\\library\\renamer.js:97"
+   ]
+  },
+  {
+   "name": "deleteAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:204"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:213"
+   ]
+  },
+  {
+   "name": "deleteAttribution",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:69"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:50"
+   ]
+  },
+  {
+   "name": "deleteFilesForArtist",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:105"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\removal.js:13"
+   ]
+  },
+  {
+   "name": "deleteFolder",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:65"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\removal.js:14"
+   ]
+  },
+  {
+   "name": "deleteProposal",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:268"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:315"
+   ]
+  },
+  {
+   "name": "deliverResult",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\probe-runner.js:23"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 18,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:81"
+   ]
+  },
+  {
+   "name": "denyCandidate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:188"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\identity\\routes.js:37"
+   ]
+  },
+  {
+   "name": "deriveBackupDir",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:8"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:23",
+    "src\\server\\library\\path-config.js:82"
+   ]
+  },
+  {
+   "name": "detectConflicts",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\conflicts.js:5"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 2,
+   "test_calls": 19,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:114",
+    "src\\server\\identity\\binding.js:136",
+    "src\\server\\identity\\binding.js:143",
+    "src\\server\\identity\\binding.js:220",
+    "src\\server\\identity\\binding.js:245",
+    "src\\server\\identity\\routes.js:66"
+   ]
+  },
+  {
+   "name": "doRename",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:138"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:214",
+    "src\\server\\library\\renamer.js:248"
+   ]
+  },
+  {
+   "name": "dotStyle",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:148"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "editNote",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:379"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:36"
+   ]
+  },
+  {
+   "name": "effectiveOwnership",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:72"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": []
+  },
+  {
+   "name": "emptyPlan",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:9"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:31",
+    "src\\server\\account-health\\repository.js:32"
+   ]
+  },
+  {
+   "name": "ensureArtistFromFolder",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:237"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:86"
+   ]
+  },
+  {
+   "name": "ensureConfig",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:18"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:23"
+   ]
+  },
+  {
+   "name": "ensureName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:80"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\repository.js:89",
+    "src\\server\\identity\\repository.js:96",
+    "src\\server\\identity\\repository.js:114"
+   ]
+  },
+  {
+   "name": "entry",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\faults.js:18"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 31,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\faults.js:28",
+    "src\\server\\account-health\\faults.js:47",
+    "src\\server\\account-health\\faults.js:64"
+   ]
+  },
+  {
+   "name": "entryLine",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\EvidencePanel.vue:67"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\EvidencePanel.vue:23",
+    "src\\web\\review\\EvidencePanel.vue:24"
+   ]
+  },
+  {
+   "name": "exportHref",
+   "kinds": [
+    "method"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:74"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "exportRecords",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:388"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:71"
+   ]
+  },
+  {
+   "name": "failRoot",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:65"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:75",
+    "src\\server\\library\\path-config.js:89"
+   ]
+  },
+  {
+   "name": "falsifyAlias",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:68"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": []
+  },
+  {
+   "name": "faultsForAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:74"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 10,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:79"
+   ]
+  },
+  {
+   "name": "fileNamesIn",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:25"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:301"
+   ]
+  },
+  {
+   "name": "filePlan",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:81"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:111",
+    "src\\server\\library\\renamer.js:320"
+   ]
+  },
+  {
+   "name": "findFolderByRelPath",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:56"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 15,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:83"
+   ]
+  },
+  {
+   "name": "findItem",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:112"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:67",
+    "src\\server\\attribution\\review.js:406"
+   ]
+  },
+  {
+   "name": "gatePid",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:46"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:141"
+   ]
+  },
+  {
+   "name": "getAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:150"
+   ],
+   "prod_calls": 10,
+   "prod_refs": 0,
+   "test_calls": 25,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:300",
+    "src\\server\\identity\\account-guard.js:5",
+    "src\\server\\identity\\binding.js:112",
+    "src\\server\\identity\\binding.js:134",
+    "src\\server\\identity\\binding.js:151",
+    "src\\server\\identity\\binding.js:211",
+    "src\\server\\identity\\binding.js:231",
+    "src\\server\\identity\\binding.js:244"
+   ]
+  },
+  {
+   "name": "getArtist",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:32"
+   ],
+   "prod_calls": 11,
+   "prod_refs": 0,
+   "test_calls": 28,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:75",
+    "src\\server\\attribution\\ownership.js:84",
+    "src\\server\\attribution\\review.js:156",
+    "src\\server\\attribution\\review.js:174",
+    "src\\server\\attribution\\review.js:184",
+    "src\\server\\attribution\\review.js:234",
+    "src\\server\\identity\\account-guard.js:11",
+    "src\\server\\identity\\binding.js:29"
+   ]
+  },
+  {
+   "name": "getAttribution",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:46"
+   ],
+   "prod_calls": 10,
+   "prod_refs": 0,
+   "test_calls": 35,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:23",
+    "src\\server\\attribution\\ownership.js:34",
+    "src\\server\\attribution\\ownership.js:58",
+    "src\\server\\attribution\\ownership.js:73",
+    "src\\server\\attribution\\ownership.js:105",
+    "src\\server\\attribution\\ownership.js:122",
+    "src\\server\\attribution\\repository.js:52",
+    "src\\server\\attribution\\repository.js:67"
+   ]
+  },
+  {
+   "name": "getCandidate",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:276"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\identity\\account-guard.js:23",
+    "src\\server\\identity\\binding.js:183"
+   ]
+  },
+  {
+   "name": "getConfig",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:26"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:42",
+    "src\\server\\library\\path-config.js:73",
+    "src\\server\\library\\path-config.js:96"
+   ]
+  },
+  {
+   "name": "getDecision",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:187"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:185",
+    "src\\server\\attribution\\review.js:282",
+    "src\\server\\attribution\\review.js:334",
+    "src\\server\\attribution\\review.js:351"
+   ]
+  },
+  {
+   "name": "getFaultState",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:46"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 33,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:29",
+    "src\\server\\account-health\\routes.js:35",
+    "src\\server\\account-health\\routes.js:79",
+    "src\\server\\artist-panel\\query.js:13"
+   ]
+  },
+  {
+   "name": "getFetchScope",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:212"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 31,
+   "prod_where": []
+  },
+  {
+   "name": "getFile",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:81"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 11,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:181",
+    "src\\server\\library\\renamer.js:341",
+    "src\\server\\library\\scanner.js:45"
+   ]
+  },
+  {
+   "name": "getFolder",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:53"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 18,
+   "prod_where": [
+    "src\\server\\library\\removal.js:24",
+    "src\\server\\library\\renamer.js:208",
+    "src\\server\\library\\renamer.js:244"
+   ]
+  },
+  {
+   "name": "getItem",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:109"
+   ],
+   "prod_calls": 15,
+   "prod_refs": 0,
+   "test_calls": 21,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:9",
+    "src\\server\\attribution\\ai-proposals.js:22",
+    "src\\server\\attribution\\ai-proposals.js:51",
+    "src\\server\\attribution\\repository.js:107",
+    "src\\server\\attribution\\repository.js:153",
+    "src\\server\\attribution\\repository.js:157",
+    "src\\server\\attribution\\review.js:58",
+    "src\\server\\attribution\\review.js:78"
+   ]
+  },
+  {
+   "name": "getLibraryRoot",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\main.js:41"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:96"
+   ]
+  },
+  {
+   "name": "getName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:63"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\identity\\account-guard.js:17",
+    "src\\server\\identity\\names.js:73",
+    "src\\server\\identity\\names.js:83",
+    "src\\server\\identity\\repository.js:106"
+   ]
+  },
+  {
+   "name": "getProposal",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:244"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:45",
+    "src\\server\\attribution\\ai-proposals.js:51",
+    "src\\server\\attribution\\ai-proposals.js:65",
+    "src\\server\\attribution\\repository.js:242"
+   ]
+  },
+  {
+   "name": "getRecord",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:25"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 37,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:28",
+    "src\\server\\account-health\\probe-runner.js:67",
+    "src\\server\\account-health\\routes.js:34",
+    "src\\server\\artist-panel\\query.js:42"
+   ]
+  },
+  {
+   "name": "getReviewFilter",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\store.js:33"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\ReviewWorkbench.vue:67"
+   ]
+  },
+  {
+   "name": "getSociety",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:301"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:108",
+    "src\\server\\attribution\\review.js:247",
+    "src\\server\\identity\\repository.js:299",
+    "src\\server\\identity\\societies.js:45",
+    "src\\server\\identity\\societies.js:56"
+   ]
+  },
+  {
+   "name": "getSocietyRelation",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:336"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\repository.js:334",
+    "src\\server\\identity\\societies.js:72"
+   ]
+  },
+  {
+   "name": "getUserVersion",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\db.js:17"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\db.js:44",
+    "src\\server\\db.js:63"
+   ]
+  },
+  {
+   "name": "groupDir",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:21"
+   ],
+   "prod_calls": 13,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:109",
+    "src\\server\\library\\renamer.js:156",
+    "src\\server\\library\\renamer.js:159",
+    "src\\server\\library\\renamer.js:164",
+    "src\\server\\library\\renamer.js:165",
+    "src\\server\\library\\renamer.js:174",
+    "src\\server\\library\\renamer.js:196",
+    "src\\server\\library\\renamer.js:300"
+   ]
+  },
+  {
+   "name": "groupsOf",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:17"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:108",
+    "src\\server\\library\\renamer.js:154",
+    "src\\server\\library\\renamer.js:309"
+   ]
+  },
+  {
+   "name": "handle",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\http.js:89"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "handler",
+   "kinds": [
+    "method",
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\routes.js:30",
+    "src\\server\\account-health\\routes.js:77",
+    "src\\server\\artist-panel\\routes.js:14",
+    "src\\server\\artist-panel\\routes.js:28",
+    "src\\server\\attribution\\routes.js:19",
+    "src\\server\\attribution\\routes.js:30",
+    "src\\server\\attribution\\routes.js:36",
+    "src\\server\\attribution\\routes.js:42",
+    "src\\server\\attribution\\routes.js:53",
+    "src\\server\\attribution\\routes.js:59",
+    "src\\server\\attribution\\routes.js:65",
+    "src\\server\\attribution\\routes.js:71",
+    "src\\server\\attribution\\routes.js:77",
+    "src\\server\\attribution\\routes.js:83",
+    "src\\server\\attribution\\routes.js:89",
+    "src\\server\\identity\\routes.js:26",
+    "src\\server\\identity\\routes.js:31",
+    "src\\server\\identity\\routes.js:36",
+    "src\\server\\identity\\routes.js:44",
+    "src\\server\\identity\\routes.js:56",
+    "src\\server\\identity\\routes.js:61",
+    "src\\server\\identity\\routes.js:66",
+    "src\\server\\library\\routes.js:33",
+    "src\\server\\library\\routes.js:39",
+    "src\\server\\library\\routes.js:49",
+    "src\\server\\library\\routes.js:55",
+    "src\\server\\library\\routes.js:72",
+    "src\\server\\main.js:59",
+    "src\\web\\review\\ReviewWorkbench.vue:82"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\http.js:111"
+   ]
+  },
+  {
+   "name": "hasAppliedSuccessor",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:219"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:286"
+   ]
+  },
+  {
+   "name": "hasOpenConflict",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:165"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:66",
+    "src\\server\\attribution\\ownership.js:124",
+    "src\\server\\attribution\\review.js:87"
+   ]
+  },
+  {
+   "name": "history",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:34"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 6,
+   "test_calls": 1,
+   "prod_where": []
+  },
+  {
+   "name": "homepageIssue",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:14"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:38"
+   ]
+  },
+  {
+   "name": "homepageUrl",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\platform\\profile.js:13"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:72",
+    "src\\server\\account-health\\probe-runner.js:109"
+   ]
+  },
+  {
+   "name": "hoverAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:102"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 3,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "hoverNames",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:88"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:32"
+   ]
+  },
+  {
+   "name": "httpGet",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\platform\\http-get.js:5"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 2,
+   "test_calls": 5,
+   "prod_where": []
+  },
+  {
+   "name": "importFile",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:165"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "importRecords",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:398"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:77"
+   ]
+  },
+  {
+   "name": "initialPlan",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:35"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 22,
+   "prod_where": [
+    "src\\server\\account-health\\human-actions.js:16"
+   ]
+  },
+  {
+   "name": "isArchivedCheckDue",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:108"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:105"
+   ]
+  },
+  {
+   "name": "isDirectory",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:12"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 0,
+   "test_calls": 10,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:14",
+    "src\\server\\library\\path-config.js:52",
+    "src\\server\\library\\path-config.js:75",
+    "src\\server\\library\\renamer.js:281",
+    "src\\server\\library\\renamer.js:315",
+    "src\\server\\library\\scanner.js:14"
+   ]
+  },
+  {
+   "name": "isFile",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\presence.js:9"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\http.js:56",
+    "src\\server\\library\\presence.js:11",
+    "src\\server\\library\\presence.js:23",
+    "src\\server\\library\\renamer.js:27",
+    "src\\server\\library\\renamer.js:86",
+    "src\\server\\library\\scanner.js:22"
+   ]
+  },
+  {
+   "name": "isImageFileName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:22"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:36"
+   ]
+  },
+  {
+   "name": "isPaused",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:33"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:49"
+   ]
+  },
+  {
+   "name": "isRotationSidecar",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:45"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 2,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\library\\naming.js:56",
+    "src\\server\\library\\renamer.js:87",
+    "src\\server\\library\\scanner.js:30"
+   ]
+  },
+  {
+   "name": "isSelected",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:228"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:56",
+    "src\\server\\identity\\binding.js:23"
+   ]
+  },
+  {
+   "name": "knownKinds",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:70"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "latestDecision",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:209"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 8,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:372"
+   ]
+  },
+  {
+   "name": "latestProposal",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:252"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:373"
+   ]
+  },
+  {
+   "name": "listAccounts",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:153"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:33",
+    "src\\server\\attribution\\ownership.js:79",
+    "src\\server\\attribution\\ownership.js:88",
+    "src\\server\\identity\\names.js:94"
+   ]
+  },
+  {
+   "name": "listAccountsByPlatformUid",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:159"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 13,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:138",
+    "src\\server\\attribution\\review.js:236",
+    "src\\server\\identity\\binding.js:90"
+   ]
+  },
+  {
+   "name": "listActions",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:148"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 9,
+   "prod_where": []
+  },
+  {
+   "name": "listAllAccounts",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:156"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 7,
+   "prod_where": []
+  },
+  {
+   "name": "listAllDecisions",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:203"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:391"
+   ]
+  },
+  {
+   "name": "listAllFiles",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:96"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\library\\presence.js:22",
+    "src\\server\\library\\repair.js:84",
+    "src\\server\\library\\routes.js:58"
+   ]
+  },
+  {
+   "name": "listAllProposals",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:260"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:392"
+   ]
+  },
+  {
+   "name": "listArtistPanel",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\artist-panel\\query.js:10"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 17,
+   "prod_where": [
+    "src\\server\\artist-panel\\routes.js:15"
+   ]
+  },
+  {
+   "name": "listArtists",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:35"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:31"
+   ]
+  },
+  {
+   "name": "listAttributionsByMainArtist",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:72"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": []
+  },
+  {
+   "name": "listConflictRows",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:168"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\identity\\conflicts.js:6"
+   ]
+  },
+  {
+   "name": "listDecisions",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:196"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:112"
+   ]
+  },
+  {
+   "name": "listEvents",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:368"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 22,
+   "prod_where": []
+  },
+  {
+   "name": "listFileNames",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\scanner.js:19"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:29"
+   ]
+  },
+  {
+   "name": "listFiles",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:90"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 35,
+   "prod_where": []
+  },
+  {
+   "name": "listFolders",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:59"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 44,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:94"
+   ]
+  },
+  {
+   "name": "listForPanel",
+   "kinds": [
+    "function",
+    "objarrow"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\societies.js:21",
+    "src\\server\\identity\\societies.js:80"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:77"
+   ]
+  },
+  {
+   "name": "listItems",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:122"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:133",
+    "src\\server\\attribution\\review.js:362",
+    "src\\server\\attribution\\review.js:390"
+   ]
+  },
+  {
+   "name": "listNames",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:53"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\identity\\names.js:47",
+    "src\\server\\identity\\names.js:90"
+   ]
+  },
+  {
+   "name": "listParticipantWorks",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:89"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:119"
+   ]
+  },
+  {
+   "name": "listParticipants",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:86"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:24",
+    "src\\server\\attribution\\ownership.js:35",
+    "src\\server\\attribution\\ownership.js:52",
+    "src\\server\\attribution\\ownership.js:74"
+   ]
+  },
+  {
+   "name": "listSelection",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:231"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": []
+  },
+  {
+   "name": "listSocieties",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:305"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:81"
+   ]
+  },
+  {
+   "name": "listSocietyRelations",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:345"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:64",
+    "src\\server\\identity\\societies.js:68",
+    "src\\server\\identity\\societies.js:72",
+    "src\\server\\identity\\societies.js:92"
+   ]
+  },
+  {
+   "name": "listSubdirs",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\scanner.js:11"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:18",
+    "src\\server\\library\\renamer.js:195",
+    "src\\server\\library\\renamer.js:335",
+    "src\\server\\library\\scanner.js:61",
+    "src\\server\\library\\scanner.js:76"
+   ]
+  },
+  {
+   "name": "listView",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:361"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:20"
+   ]
+  },
+  {
+   "name": "loadConfig",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\config.js:24"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 6,
+   "prod_where": [
+    "src\\server\\main.js:18"
+   ]
+  },
+  {
+   "name": "locate",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:126"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\ReviewWorkbench.vue:116"
+   ]
+  },
+  {
+   "name": "mainColor",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:132"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\artist-panel\\SourceButtons.vue:143"
+   ]
+  },
+  {
+   "name": "markDecisionUndone",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:228"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:319"
+   ]
+  },
+  {
+   "name": "matchRoute",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\http.js:18"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\http.js:108"
+   ]
+  },
+  {
+   "name": "membershipOf",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\societies.js:91"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": []
+  },
+  {
+   "name": "mergeArtistFolders",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:275"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 12,
+   "prod_where": []
+  },
+  {
+   "name": "migrate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\db.js:43"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 13,
+   "prod_where": [
+    "src\\server\\main.js:20"
+   ]
+  },
+  {
+   "name": "mounted",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:87"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "moveAll",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:65"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:170",
+    "src\\server\\library\\renamer.js:330"
+   ]
+  },
+  {
+   "name": "normalizeBindingInput",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\binding.js:66"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:86"
+   ]
+  },
+  {
+   "name": "notFound",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\errors.js:8"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 9,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:59",
+    "src\\server\\attribution\\review.js:283",
+    "src\\server\\attribution\\review.js:335",
+    "src\\server\\attribution\\review.js:352",
+    "src\\server\\identity\\account-guard.js:6",
+    "src\\server\\identity\\account-guard.js:12",
+    "src\\server\\identity\\account-guard.js:18",
+    "src\\server\\identity\\account-guard.js:24"
+   ]
+  },
+  {
+   "name": "now",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\probe-runner.js:18",
+    "src\\server\\account-health\\routes.js:24"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 0,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:27",
+    "src\\server\\account-health\\probe-runner.js:66",
+    "src\\server\\account-health\\probe-runner.js:76",
+    "src\\server\\account-health\\probe-runner.js:101",
+    "src\\server\\account-health\\routes.js:40",
+    "src\\server\\account-health\\routes.js:50",
+    "src\\server\\account-health\\routes.js:54",
+    "src\\server\\account-health\\routes.js:59"
+   ]
+  },
+  {
+   "name": "nowIso",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:33"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:54",
+    "src\\server\\attribution\\review.js:75",
+    "src\\server\\attribution\\review.js:97",
+    "src\\server\\attribution\\review.js:101",
+    "src\\server\\attribution\\review.js:354",
+    "src\\server\\attribution\\review.js:411"
+   ]
+  },
+  {
+   "name": "onHash",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\main.js:33"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "onReviewChanged",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\store.js:27"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\ReviewWorkbench.vue:89"
+   ]
+  },
+  {
+   "name": "one",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:20",
+    "src\\server\\attribution\\repository.js:36",
+    "src\\server\\identity\\repository.js:17",
+    "src\\server\\library\\repository.js:7"
+   ],
+   "prod_calls": 36,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:26",
+    "src\\server\\account-health\\repository.js:112",
+    "src\\server\\account-health\\repository.js:157",
+    "src\\server\\attribution\\repository.js:47",
+    "src\\server\\attribution\\repository.js:110",
+    "src\\server\\attribution\\repository.js:114",
+    "src\\server\\attribution\\repository.js:145",
+    "src\\server\\attribution\\repository.js:167"
+   ]
+  },
+  {
+   "name": "openDatabase",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\db.js:12"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 9,
+   "prod_where": [
+    "src\\server\\main.js:19"
+   ]
+  },
+  {
+   "name": "openIssuesFor",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:69"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 20,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:36"
+   ]
+  },
+  {
+   "name": "openMenu",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:151"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "openReview",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:157"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "p",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\source-links.js:12"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 39,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\naming.js:17"
+   ]
+  },
+  {
+   "name": "parseHash",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\routes.js:4"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 2,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\web\\main.js:20",
+    "src\\web\\main.js:34"
+   ]
+  },
+  {
+   "name": "parseHomepageUrl",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\platform\\profile.js:22"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\account-health\\probe-verdict.js:26"
+   ]
+  },
+  {
+   "name": "parseImageName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:55"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 2,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\library\\naming.js:84",
+    "src\\server\\library\\renamer.js:88",
+    "src\\server\\library\\scanner.js:32"
+   ]
+  },
+  {
+   "name": "parseJson",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:7"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:17",
+    "src\\server\\attribution\\repository.js:22",
+    "src\\server\\attribution\\repository.js:28"
+   ]
+  },
+  {
+   "name": "parseRetryAfterMs",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:74"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:78"
+   ]
+  },
+  {
+   "name": "pause",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:30"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:60",
+    "src\\server\\library\\renamer.js:212",
+    "src\\server\\library\\renamer.js:246"
+   ]
+  },
+  {
+   "name": "pending",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:383"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 5,
+   "test_calls": 15,
+   "prod_where": []
+  },
+  {
+   "name": "planAfterCatchup",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:61"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": []
+  },
+  {
+   "name": "planAfterVerdict",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:84"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\account-health\\human-actions.js:72"
+   ]
+  },
+  {
+   "name": "planSource",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:106"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:162"
+   ]
+  },
+  {
+   "name": "priorityOf",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:152"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:162",
+    "src\\server\\attribution\\ownership.js:163"
+   ]
+  },
+  {
+   "name": "publish",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\artist-panel\\stream.js:27"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 10,
+   "test_calls": 9,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:59",
+    "src\\server\\account-health\\routes.js:59",
+    "src\\server\\attribution\\ai-proposals.js:16",
+    "src\\server\\attribution\\review.js:54",
+    "src\\server\\main.js:31",
+    "src\\server\\main.js:32"
+   ]
+  },
+  {
+   "name": "publishPanel",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\main.js:31"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "publishReview",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\main.js:32"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "putFaultState",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:71"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:40",
+    "src\\server\\account-health\\probe-runner.js:56",
+    "src\\server\\account-health\\repository.js:135"
+   ]
+  },
+  {
+   "name": "putRecord",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:34"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:55",
+    "src\\server\\account-health\\repository.js:133"
+   ]
+  },
+  {
+   "name": "query",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:98"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 7,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "read",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:333"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\library\\routes.js:75"
+   ]
+  },
+  {
+   "name": "readBody",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\http.js:68"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\http.js:96"
+   ]
+  },
+  {
+   "name": "readConfigFile",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\config.js:8"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\config.js:25"
+   ]
+  },
+  {
+   "name": "reasons",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:32"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:50"
+   ]
+  },
+  {
+   "name": "reassignAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:201"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:106",
+    "src\\server\\identity\\binding.js:127"
+   ]
+  },
+  {
+   "name": "rebalanceArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\binding.js:33"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:108",
+    "src\\server\\identity\\binding.js:129",
+    "src\\server\\identity\\binding.js:214",
+    "src\\server\\identity\\binding.js:241",
+    "src\\server\\identity\\binding.js:256"
+   ]
+  },
+  {
+   "name": "receiveItem",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:64"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 26,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:30"
+   ]
+  },
+  {
+   "name": "recomputeStandardName",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\names.js:15"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\names.js:29",
+    "src\\server\\identity\\names.js:52"
+   ]
+  },
+  {
+   "name": "recordExecution",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:350"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\routes.js:77"
+   ]
+  },
+  {
+   "name": "recordTrusted404",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:24"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 18,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:51"
+   ]
+  },
+  {
+   "name": "recoverByProbe",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\human-actions.js:85"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:47"
+   ]
+  },
+  {
+   "name": "refresh",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\main.js:36"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\main.js:22",
+    "src\\web\\main.js:25"
+   ]
+  },
+  {
+   "name": "registerArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:45"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 61,
+   "prod_where": []
+  },
+  {
+   "name": "rel",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:102"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 7,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:166",
+    "src\\server\\library\\renamer.js:167",
+    "src\\server\\library\\renamer.js:322",
+    "src\\server\\library\\scanner.js:31",
+    "src\\server\\library\\scanner.js:62"
+   ]
+  },
+  {
+   "name": "reload",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:107"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\web\\artist-panel\\SourceButtons.vue:172",
+    "src\\web\\review\\ReviewWorkbench.vue:83",
+    "src\\web\\review\\ReviewWorkbench.vue:91"
+   ]
+  },
+  {
+   "name": "removeArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\removal.js:19"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 9,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:96"
+   ]
+  },
+  {
+   "name": "removeFetchScope",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:216"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:37"
+   ]
+  },
+  {
+   "name": "removeIfEmpty",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:31"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:174",
+    "src\\server\\library\\renamer.js:196",
+    "src\\server\\library\\renamer.js:335",
+    "src\\server\\library\\renamer.js:336",
+    "src\\server\\library\\renamer.js:362"
+   ]
+  },
+  {
+   "name": "removeMainArtistFromWorks",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:95"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:275"
+   ]
+  },
+  {
+   "name": "removeParticipant",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:83"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:21",
+    "src\\server\\attribution\\ownership.js:53"
+   ]
+  },
+  {
+   "name": "removeParticipantsOfArtist",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:92"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:274"
+   ]
+  },
+  {
+   "name": "renameArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:34"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 7,
+   "prod_where": []
+  },
+  {
+   "name": "renameArtistFolder",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:205"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 16,
+   "prod_where": []
+  },
+  {
+   "name": "renamePlatformAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:42"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:276"
+   ]
+  },
+  {
+   "name": "render",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\main.js:44"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "replaceArtistName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:83"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:89"
+   ]
+  },
+  {
+   "name": "requestArchive",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:226"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:265"
+   ]
+  },
+  {
+   "name": "requireAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\account-guard.js:4"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:228",
+    "src\\server\\identity\\binding.js:238",
+    "src\\server\\identity\\binding.js:253",
+    "src\\server\\identity\\names.js:44"
+   ]
+  },
+  {
+   "name": "requireArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\account-guard.js:10"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:20",
+    "src\\server\\identity\\binding.js:57",
+    "src\\server\\identity\\binding.js:88"
+   ]
+  },
+  {
+   "name": "requireCandidate",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\account-guard.js:22"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:171",
+    "src\\server\\identity\\binding.js:190"
+   ]
+  },
+  {
+   "name": "requireEvidence",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\societies.js:10"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:28",
+    "src\\server\\identity\\societies.js:59"
+   ]
+  },
+  {
+   "name": "requireId",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\routes.js:16",
+    "src\\server\\attribution\\routes.js:7",
+    "src\\server\\identity\\routes.js:15"
+   ],
+   "prod_calls": 12,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\routes.js:31",
+    "src\\server\\account-health\\routes.js:78",
+    "src\\server\\attribution\\routes.js:36",
+    "src\\server\\attribution\\routes.js:43",
+    "src\\server\\attribution\\routes.js:53",
+    "src\\server\\attribution\\routes.js:65",
+    "src\\server\\attribution\\routes.js:89",
+    "src\\server\\identity\\routes.js:26"
+   ]
+  },
+  {
+   "name": "requireItem",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:56"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:109",
+    "src\\server\\attribution\\review.js:287",
+    "src\\server\\attribution\\review.js:380"
+   ]
+  },
+  {
+   "name": "requireName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\account-guard.js:16"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\names.js:70",
+    "src\\server\\identity\\names.js:80"
+   ]
+  },
+  {
+   "name": "requireStringSubject",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:39"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:66"
+   ]
+  },
+  {
+   "name": "resolveArchiveTarget",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:104"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": []
+  },
+  {
+   "name": "resolveIssue",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:43"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 2,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\account-health\\probe-runner.js:48",
+    "src\\server\\account-health\\routes.js:50"
+   ]
+  },
+  {
+   "name": "resolveMainSource",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:159"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": []
+  },
+  {
+   "name": "resolveStandardName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:6"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\identity\\names.js:16"
+   ]
+  },
+  {
+   "name": "restoreAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:251"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:268"
+   ]
+  },
+  {
+   "name": "restoreAlias",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:78"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": []
+  },
+  {
+   "name": "restoreOwnershipSnapshot",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:39"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:290"
+   ]
+  },
+  {
+   "name": "resume",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:31"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:67",
+    "src\\server\\library\\path-config.js:90",
+    "src\\server\\library\\renamer.js:231",
+    "src\\server\\library\\renamer.js:267"
+   ]
+  },
+  {
+   "name": "retryPendingRename",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:236"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:131"
+   ]
+  },
+  {
+   "name": "root",
+   "kinds": [
+    "function",
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:96",
+    "src\\server\\library\\renamer.js:121"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 29,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\presence.js:20",
+    "src\\server\\library\\renamer.js:122",
+    "src\\server\\library\\renamer.js:139",
+    "src\\server\\library\\renamer.js:140",
+    "src\\server\\library\\renamer.js:279",
+    "src\\server\\library\\renamer.js:308",
+    "src\\server\\library\\renamer.js:334",
+    "src\\server\\library\\routes.js:76"
+   ]
+  },
+  {
+   "name": "rotationSidecarOf",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:49"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 1,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:96",
+    "src\\server\\library\\renamer.js:97",
+    "src\\server\\library\\renamer.js:99"
+   ]
+  },
+  {
+   "name": "run",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\repository.js:22",
+    "src\\server\\attribution\\repository.js:38",
+    "src\\server\\identity\\repository.js:19",
+    "src\\server\\library\\repository.js:9"
+   ],
+   "prod_calls": 61,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:35",
+    "src\\server\\account-health\\repository.js:76",
+    "src\\server\\account-health\\repository.js:87",
+    "src\\server\\account-health\\repository.js:101",
+    "src\\server\\account-health\\repository.js:114",
+    "src\\server\\account-health\\repository.js:141",
+    "src\\server\\attribution\\repository.js:55",
+    "src\\server\\attribution\\repository.js:70"
+   ]
+  },
+  {
+   "name": "runBackgroundRetry",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:129"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:228",
+    "src\\server\\library\\renamer.js:264"
+   ]
+  },
+  {
+   "name": "runProbe",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\probe-runner.js:65"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 24,
+   "prod_where": []
+  },
+  {
+   "name": "sameAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\platform\\profile.js:36"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\probe-verdict.js:27"
+   ]
+  },
+  {
+   "name": "sameOrigin",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\platform\\http-get.js:63"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\platform\\http-get.js:41"
+   ]
+  },
+  {
+   "name": "save",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\routes.js:44"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\human-actions.js:43"
+   ]
+  },
+  {
+   "name": "saveNote",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:142"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "say",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:118"
+   ],
+   "prod_calls": 12,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\ReviewItem.vue:126",
+    "src\\web\\review\\ReviewItem.vue:135",
+    "src\\web\\review\\ReviewItem.vue:139",
+    "src\\web\\review\\ReviewItem.vue:143",
+    "src\\web\\review\\ReviewItem.vue:152",
+    "src\\web\\review\\ReviewItem.vue:155",
+    "src\\web\\review\\ReviewItem.vue:160",
+    "src\\web\\review\\ReviewItem.vue:165"
+   ]
+  },
+  {
+   "name": "scan",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\scanner.js:66"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 2,
+   "test_calls": 65,
+   "prod_where": [
+    "src\\server\\library\\routes.js:49"
+   ]
+  },
+  {
+   "name": "scanDir",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\scanner.js:28"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:59",
+    "src\\server\\library\\scanner.js:62"
+   ]
+  },
+  {
+   "name": "scanFolderFiles",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\scanner.js:56"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:91"
+   ]
+  },
+  {
+   "name": "scrollSelected",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewWorkbench.vue:154"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\review\\ReviewWorkbench.vue:135",
+    "src\\web\\review\\ReviewWorkbench.vue:148"
+   ]
+  },
+  {
+   "name": "searchArtists",
+   "kinds": [
+    "function",
+    "method"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\names.js:58",
+    "src\\server\\identity\\repository.js:123"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 15,
+   "prod_where": [
+    "src\\server\\artist-panel\\query.js:69",
+    "src\\server\\identity\\names.js:59"
+   ]
+  },
+  {
+   "name": "sendJson",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\http.js:33"
+   ],
+   "prod_calls": 8,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\http.js:46",
+    "src\\server\\http.js:57",
+    "src\\server\\http.js:101",
+    "src\\server\\http.js:114",
+    "src\\server\\http.js:116",
+    "src\\server\\http.js:120",
+    "src\\server\\http.js:124",
+    "src\\server\\http.js:129"
+   ]
+  },
+  {
+   "name": "sendStatic",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\http.js:42"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\http.js:127"
+   ]
+  },
+  {
+   "name": "setAccountFirstFullDone",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:219"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:255"
+   ]
+  },
+  {
+   "name": "setAliasFalsified",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:119"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\names.js:71",
+    "src\\server\\identity\\names.js:81"
+   ]
+  },
+  {
+   "name": "setArtistSelection",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:19"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 2,
+   "prod_where": [
+    "src\\server\\identity\\routes.js:26"
+   ]
+  },
+  {
+   "name": "setArtistStatus",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:38"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:28",
+    "src\\server\\identity\\binding.js:36"
+   ]
+  },
+  {
+   "name": "setCandidateStatus",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:285"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:181",
+    "src\\server\\identity\\binding.js:192"
+   ]
+  },
+  {
+   "name": "setConfig",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:34"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:59",
+    "src\\server\\library\\path-config.js:66",
+    "src\\server\\library\\path-config.js:80"
+   ]
+  },
+  {
+   "name": "setCurrentName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:111"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\identity\\names.js:17",
+    "src\\server\\identity\\names.js:36",
+    "src\\server\\identity\\repository.js:240"
+   ]
+  },
+  {
+   "name": "setFilePresent",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:99"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\presence.js:27"
+   ]
+  },
+  {
+   "name": "setFileRelPath",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:102"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:182",
+    "src\\server\\library\\renamer.js:342",
+    "src\\server\\library\\repair.js:85"
+   ]
+  },
+  {
+   "name": "setFolderRelPath",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:62"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:179",
+    "src\\server\\library\\renamer.js:339"
+   ]
+  },
+  {
+   "name": "setItemNote",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:162"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:130",
+    "src\\server\\attribution\\review.js:314",
+    "src\\server\\attribution\\review.js:382"
+   ]
+  },
+  {
+   "name": "setItemStatus",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:159"
+   ],
+   "prod_calls": 10,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:166",
+    "src\\server\\attribution\\review.js:182",
+    "src\\server\\attribution\\review.js:193",
+    "src\\server\\attribution\\review.js:212",
+    "src\\server\\attribution\\review.js:217",
+    "src\\server\\attribution\\review.js:225",
+    "src\\server\\attribution\\review.js:240",
+    "src\\server\\attribution\\review.js:250"
+   ]
+  },
+  {
+   "name": "setProposalStatus",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:265"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ai-proposals.js:49",
+    "src\\server\\attribution\\ai-proposals.js:58"
+   ]
+  },
+  {
+   "name": "setRelationEnded",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:359"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\societies.js:71"
+   ]
+  },
+  {
+   "name": "setSelection",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:224"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:22",
+    "src\\server\\identity\\repository.js:241"
+   ]
+  },
+  {
+   "name": "setSourceName",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:94"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:107",
+    "src\\server\\identity\\binding.js:128",
+    "src\\server\\identity\\binding.js:141",
+    "src\\server\\identity\\names.js:51"
+   ]
+  },
+  {
+   "name": "setSourceNames",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:86"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\names.js:28"
+   ]
+  },
+  {
+   "name": "sha256",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repair.js:9"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\library\\repair.js:68",
+    "src\\server\\library\\repair.js:79"
+   ]
+  },
+  {
+   "name": "sha256Of",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:35"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:260",
+    "src\\server\\attribution\\review.js:342"
+   ]
+  },
+  {
+   "name": "sharedIssueId",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\faults.js:6"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 2,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\account-health\\faults.js:15",
+    "src\\server\\account-health\\faults.js:26",
+    "src\\server\\account-health\\faults.js:56",
+    "src\\server\\account-health\\probe-runner.js:48",
+    "src\\server\\account-health\\repository.js:51"
+   ]
+  },
+  {
+   "name": "snapshot",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:37"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 14,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:76",
+    "src\\server\\library\\path-config.js:88"
+   ]
+  },
+  {
+   "name": "societyWorksForArtist",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:118"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": []
+  },
+  {
+   "name": "sourceHref",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\source-links.js:17"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 8,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:369"
+   ]
+  },
+  {
+   "name": "sourceProjection",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\attribution\\ownership.js:132"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 2,
+   "prod_where": []
+  },
+  {
+   "name": "stageForElapsed",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:49"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\account-health\\probe-plan.js:62"
+   ]
+  },
+  {
+   "name": "stageIntervalMs",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:18"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 0,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\account-health\\probe-plan.js:28",
+    "src\\server\\account-health\\probe-plan.js:40",
+    "src\\server\\account-health\\probe-plan.js:52",
+    "src\\server\\account-health\\probe-plan.js:53",
+    "src\\server\\account-health\\probe-plan.js:67",
+    "src\\server\\account-health\\probe-plan.js:96"
+   ]
+  },
+  {
+   "name": "stageRoot",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:57"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\library\\routes.js:41"
+   ]
+  },
+  {
+   "name": "status",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\path-config.js:41"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 120,
+   "test_calls": 18,
+   "prod_where": [
+    "src\\server\\library\\path-config.js:61",
+    "src\\server\\library\\path-config.js:68",
+    "src\\server\\library\\path-config.js:91",
+    "src\\server\\library\\routes.js:33",
+    "src\\server\\library\\scanner.js:67"
+   ]
+  },
+  {
+   "name": "statusLabel",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:90"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "submit",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\ai-proposals.js:20"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 7,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:59"
+   ]
+  },
+  {
+   "name": "subscribe",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\artist-panel\\stream.js:16"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\artist-panel\\routes.js:28"
+   ]
+  },
+  {
+   "name": "takenFor",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:298"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:320"
+   ]
+  },
+  {
+   "name": "targetIsSafe",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repair.js:14"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\repair.js:47",
+    "src\\server\\library\\repair.js:66"
+   ]
+  },
+  {
+   "name": "themeOptions",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\shell\\theme.js:7"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\shell\\theme.js:22",
+    "src\\web\\shell\\theme.js:23"
+   ]
+  },
+  {
+   "name": "toAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:12"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 4,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\repository.js:151"
+   ]
+  },
+  {
+   "name": "toDecision",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:20"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:188",
+    "src\\server\\attribution\\repository.js:210"
+   ]
+  },
+  {
+   "name": "toFolderName",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\library\\naming.js:28"
+   ],
+   "prod_calls": 5,
+   "prod_refs": 2,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:110",
+    "src\\server\\library\\naming.js:86",
+    "src\\server\\library\\renamer.js:210",
+    "src\\server\\library\\renamer.js:245",
+    "src\\server\\library\\renamer.js:278"
+   ]
+  },
+  {
+   "name": "toItem",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:16"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:110",
+    "src\\server\\attribution\\repository.js:113"
+   ]
+  },
+  {
+   "name": "toProposal",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:26"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\repository.js:245",
+    "src\\server\\attribution\\repository.js:253"
+   ]
+  },
+  {
+   "name": "toViewModel",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:107"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\web\\artist-panel\\SourceButtons.vue:97"
+   ]
+  },
+  {
+   "name": "togglePanel",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\web\\shell\\store.js:15"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "transaction",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:41",
+    "src\\server\\identity\\repository.js:23",
+    "src\\server\\library\\repository.js:12"
+   ],
+   "prod_calls": 25,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:13",
+    "src\\server\\attribution\\ownership.js:40",
+    "src\\server\\identity\\binding.js:46",
+    "src\\server\\identity\\binding.js:56",
+    "src\\server\\identity\\binding.js:85",
+    "src\\server\\identity\\binding.js:170",
+    "src\\server\\identity\\binding.js:189",
+    "src\\server\\identity\\binding.js:210"
+   ]
+  },
+  {
+   "name": "trimSlash",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\platform\\profile.js:44"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\platform\\profile.js:25"
+   ]
+  },
+  {
+   "name": "unbindAccount",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:209"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 2,
+   "test_calls": 9,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:297",
+    "src\\server\\identity\\routes.js:61"
+   ]
+  },
+  {
+   "name": "uncertain",
+   "kinds": [
+    "arrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\account-health\\probe-verdict.js:6"
+   ],
+   "prod_calls": 9,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\probe-verdict.js:11",
+    "src\\server\\account-health\\probe-verdict.js:12",
+    "src\\server\\account-health\\probe-verdict.js:14",
+    "src\\server\\account-health\\probe-verdict.js:19",
+    "src\\server\\account-health\\probe-verdict.js:22",
+    "src\\server\\account-health\\probe-verdict.js:27",
+    "src\\server\\account-health\\probe-verdict.js:28",
+    "src\\server\\account-health\\probe-verdict.js:32"
+   ]
+  },
+  {
+   "name": "undo",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\review\\ReviewItem.vue:159"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "undoDecision",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\review.js:280"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 4,
+   "prod_where": [
+    "src\\server\\attribution\\routes.js:53"
+   ]
+  },
+  {
+   "name": "undoMoves",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\renamer.js:52"
+   ],
+   "prod_calls": 3,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\renamer.js:73",
+    "src\\server\\library\\renamer.js:192",
+    "src\\server\\library\\renamer.js:353"
+   ]
+  },
+  {
+   "name": "updateAccount",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\identity\\repository.js:196"
+   ],
+   "prod_calls": 4,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\identity\\binding.js:229",
+    "src\\server\\identity\\binding.js:240",
+    "src\\server\\identity\\binding.js:254",
+    "src\\server\\identity\\names.js:46"
+   ]
+  },
+  {
+   "name": "upsertAttribution",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\repository.js:51"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\attribution\\ownership.js:19",
+    "src\\server\\attribution\\ownership.js:43"
+   ]
+  },
+  {
+   "name": "upsertFile",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:70"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 3,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:46"
+   ]
+  },
+  {
+   "name": "upsertFolder",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\repository.js:45"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\library\\scanner.js:87"
+   ]
+  },
+  {
+   "name": "usableSession",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\platform\\sessions.js:5"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 1,
+   "prod_where": [
+    "src\\server\\account-health\\probe-verdict.js:36"
+   ]
+  },
+  {
+   "name": "verifyPresence",
+   "kinds": [
+    "function"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\library\\presence.js:35"
+   ],
+   "prod_calls": 2,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\library\\routes.js:49",
+    "src\\server\\main.js:75"
+   ]
+  },
+  {
+   "name": "viewModels",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:96"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 2,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "visibleAccounts",
+   "kinds": [
+    "method"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\web\\artist-panel\\SourceButtons.vue:99"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 0,
+   "test_calls": 0,
+   "prod_where": []
+  },
+  {
+   "name": "withTransaction",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\db.js:24"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 4,
+   "test_calls": 0,
+   "prod_where": [
+    "src\\server\\account-health\\repository.js:72",
+    "src\\server\\account-health\\repository.js:132",
+    "src\\server\\attribution\\repository.js:42",
+    "src\\server\\db.js:58",
+    "src\\server\\identity\\repository.js:24",
+    "src\\server\\library\\repository.js:13"
+   ]
+  },
+  {
+   "name": "withinCooldown",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\account-health\\probe-plan.js:103"
+   ],
+   "prod_calls": 1,
+   "prod_refs": 1,
+   "test_calls": 5,
+   "prod_where": [
+    "src\\server\\account-health\\human-actions.js:95"
+   ]
+  },
+  {
+   "name": "writeBinding",
+   "kinds": [
+    "function"
+   ],
+   "exported": true,
+   "defs": [
+    "src\\server\\identity\\binding.js:84"
+   ],
+   "prod_calls": 6,
+   "prod_refs": 2,
+   "test_calls": 44,
+   "prod_where": [
+    "src\\server\\attribution\\review.js:238",
+    "src\\server\\attribution\\review.js:302",
+    "src\\server\\identity\\binding.js:164",
+    "src\\server\\identity\\binding.js:173",
+    "src\\server\\identity\\binding.js:196",
+    "src\\server\\identity\\routes.js:45"
+   ]
+  },
+  {
+   "name": "y",
+   "kinds": [
+    "objarrow"
+   ],
+   "exported": false,
+   "defs": [
+    "src\\server\\attribution\\source-links.js:11"
+   ],
+   "prod_calls": 0,
+   "prod_refs": 4,
+   "test_calls": 0,
+   "prod_where": []
+  }
+ ],
+ "src": [
+  "src\\server\\account-health\\faults.js",
+  "src\\server\\account-health\\human-actions.js",
+  "src\\server\\account-health\\probe-plan.js",
+  "src\\server\\account-health\\probe-runner.js",
+  "src\\server\\account-health\\probe-verdict.js",
+  "src\\server\\account-health\\repository.js",
+  "src\\server\\account-health\\routes.js",
+  "src\\server\\artist-panel\\query.js",
+  "src\\server\\artist-panel\\routes.js",
+  "src\\server\\artist-panel\\stream.js",
+  "src\\server\\attribution\\ai-proposals.js",
+  "src\\server\\attribution\\ownership.js",
+  "src\\server\\attribution\\repository.js",
+  "src\\server\\attribution\\review.js",
+  "src\\server\\attribution\\routes.js",
+  "src\\server\\attribution\\source-links.js",
+  "src\\server\\config.js",
+  "src\\server\\db.js",
+  "src\\server\\errors.js",
+  "src\\server\\http.js",
+  "src\\server\\identity\\account-guard.js",
+  "src\\server\\identity\\binding.js",
+  "src\\server\\identity\\conflicts.js",
+  "src\\server\\identity\\names.js",
+  "src\\server\\identity\\repository.js",
+  "src\\server\\identity\\routes.js",
+  "src\\server\\identity\\societies.js",
+  "src\\server\\library\\naming.js",
+  "src\\server\\library\\path-config.js",
+  "src\\server\\library\\presence.js",
+  "src\\server\\library\\removal.js",
+  "src\\server\\library\\renamer.js",
+  "src\\server\\library\\repair.js",
+  "src\\server\\library\\repository.js",
+  "src\\server\\library\\routes.js",
+  "src\\server\\library\\scanner.js",
+  "src\\server\\main.js",
+  "src\\server\\platform\\http-get.js",
+  "src\\server\\platform\\profile.js",
+  "src\\server\\platform\\sessions.js",
+  "src\\web\\App.vue",
+  "src\\web\\artist-panel\\SourceButtons.vue",
+  "src\\web\\main.js",
+  "src\\web\\review\\EvidencePanel.vue",
+  "src\\web\\review\\ReviewItem.vue",
+  "src\\web\\review\\ReviewWorkbench.vue",
+  "src\\web\\shell\\AppBar.vue",
+  "src\\web\\shell\\routes.js",
+  "src\\web\\shell\\store.js",
+  "src\\web\\shell\\theme.js"
+ ],
+ "tst": [
+  "tests\\e2e\\account-buttons-interaction.spec.js",
+  "tests\\e2e\\account-buttons-visual.spec.js",
+  "tests\\e2e\\fixtures\\m3-env.js",
+  "tests\\e2e\\fixtures\\proof.js",
+  "tests\\e2e\\review-workbench.spec.js",
+  "tests\\e2e\\smoke.spec.js",
+  "tests\\integration\\_listen.js",
+  "tests\\integration\\account-health\\_fixture.js",
+  "tests\\integration\\account-health\\actions.test.js",
+  "tests\\integration\\account-health\\runner-core.test.js",
+  "tests\\integration\\account-health\\runner-evidence.test.js",
+  "tests\\integration\\account-health\\sse.test.js",
+  "tests\\integration\\attribution\\_fixture.js",
+  "tests\\integration\\attribution\\ai-gate.test.js",
+  "tests\\integration\\attribution\\decisions.test.js",
+  "tests\\integration\\attribution\\reception.test.js",
+  "tests\\integration\\attribution\\records-io.test.js",
+  "tests\\integration\\attribution\\repair-flow.test.js",
+  "tests\\integration\\attribution\\routes.test.js",
+  "tests\\integration\\attribution\\source-preference.test.js",
+  "tests\\integration\\attribution\\sup-06-coop-review-unique.test.js",
+  "tests\\integration\\identity\\_fixture.js",
+  "tests\\integration\\identity\\binding.test.js",
+  "tests\\integration\\identity\\conflicts.test.js",
+  "tests\\integration\\identity\\names.test.js",
+  "tests\\integration\\identity\\repository.test.js",
+  "tests\\integration\\identity\\routes.test.js",
+  "tests\\integration\\identity\\schema-negative.test.js",
+  "tests\\integration\\identity\\transaction.test.js",
+  "tests\\integration\\library\\_fixture.js",
+  "tests\\integration\\library\\path-config.test.js",
+  "tests\\integration\\library\\presence.test.js",
+  "tests\\integration\\library\\removal.test.js",
+  "tests\\integration\\library\\renamer-core.test.js",
+  "tests\\integration\\library\\renamer-removal.test.js",
+  "tests\\integration\\library\\renamer-rollback-terminal.test.js",
+  "tests\\integration\\library\\renamer-rollback-undo.test.js",
+  "tests\\integration\\library\\renamer-rollback-unique.test.js",
+  "tests\\integration\\library\\renamer-subdir.test.js",
+  "tests\\integration\\library\\routes.test.js",
+  "tests\\integration\\library\\scanner.test.js",
+  "tests\\integration\\server\\db.test.js",
+  "tests\\integration\\server\\http.test.js",
+  "tests\\unit\\account-health\\dependency-direction.test.js",
+  "tests\\unit\\account-health\\faults.test.js",
+  "tests\\unit\\account-health\\human-actions.test.js",
+  "tests\\unit\\account-health\\probe-plan.test.js",
+  "tests\\unit\\account-health\\probe-verdict.test.js",
+  "tests\\unit\\attribution\\ai-proposals.test.js",
+  "tests\\unit\\attribution\\dependency-direction.test.js",
+  "tests\\unit\\attribution\\ownership.test.js",
+  "tests\\unit\\attribution\\reminder-type-negative.test.js",
+  "tests\\unit\\attribution\\review.test.js",
+  "tests\\unit\\attribution\\source-links.test.js",
+  "tests\\unit\\identity\\import-graph.test.js",
+  "tests\\unit\\identity\\names.test.js",
+  "tests\\unit\\identity\\societies.test.js",
+  "tests\\unit\\library\\domain-boundary.test.js",
+  "tests\\unit\\library\\naming.test.js",
+  "tests\\unit\\platform\\egress-whitelist.test.js",
+  "tests\\unit\\server\\config.test.js",
+  "tests\\unit\\web\\routes.test.js"
+ ]
+}
