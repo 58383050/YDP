@@ -20,10 +20,17 @@ test('804 补回面板入口、外壳编排与双子组件职责拆分（缺图�
   assert.match(shell, /<RestorePendingReview/);
 
   const missing = read('src/web/restore/RestoreMissingList.vue');
+  const grid = read('src/web/restore/RestoreGrid.vue');
+  const card = read('src/web/restore/RestoreCard.vue');
+  // 503：清单主视图＝缩略图卡片网格；逐项展示在卡片，筛选与勾选操作仍在清单组件。
+  assert.match(missing, /<RestoreGrid /);
+  assert.match(grid, /<RestoreCard/);
+  assert.match(grid, /data-testid="restore-missing-list"/);
+  for (const id of ['restore-missing-item', 'restore-item-history', 'restore-item-source']) {
+    assert.match(card, new RegExp(`data-testid="${id}"`), id);
+  }
+  assert.match(card, /item\.recorded/);
   for (const id of [
-    'restore-missing-item',
-    'restore-item-history',
-    'restore-item-source',
     'restore-selected-count',
     'restore-select-visible',
     'restore-deselect-visible',
@@ -32,10 +39,9 @@ test('804 补回面板入口、外壳编排与双子组件职责拆分（缺图�
   ]) {
     assert.match(missing, new RegExp(`data-testid="${id}"`), id);
   }
-  assert.match(missing, /item\.recorded/);
   assert.match(missing, /summaryOf\(this\.selected, this\.visible\)/);
   assert.match(missing, /requestRestoreDownload\(downloadBody\(/);
-  assert.equal(/window\.confirm|[^a-zA-Z]confirm\(/.test(missing), false, '809 直接下载无二次确认');
+  assert.equal(/window\.confirm|[^a-zA-Z]confirm\(/.test(missing + grid + card), false, '809 直接下载无二次确认');
 
   const review = read('src/web/restore/RestorePendingReview.vue');
   for (const id of [

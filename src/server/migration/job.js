@@ -4,9 +4,11 @@
 // @state-holder migration-running — 本进程是否有作业在执行（持久事实在 checkpoint.js）。
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import path from 'node:path';
 import { badRequest, conflict } from '../errors.js';
 import { pathsOverlap } from '../library/path-config.js';
 import { identityOf } from './preflight.js';
+import { sha256File } from './tree.js';
 
 const DRAIN_POLL_MS = 100;
 const FS_CODES = Object.freeze({
@@ -32,9 +34,18 @@ export function assertChecked(report) {
 }
 
 export function createMigrationJob({
-  checkpoint, preflight, copier, switcher, clock, saversBusy, resumeSavers, onSwitched,
+  checkpoint, preflight, copier, switcher, saversBusy, resumeSavers, onSwitched,
 }) {
   let active = false;
+
+  // 切换前核实过的每个文件都在检查点里（受控复制的此时已在案，手动准备的在此记入）；
+  // 切换后重启一律据此复核。
+  async function recordVerified(root, target, files) {
+    const recorded = new Set(checkpoint.entries(root).map((entry) => entry.rel));
+    for (const rel of files) {
+      if (!recorded.has(rel)) checkpoint.record({ root, rel, sha256: await sha256File(path.join(target, rel)) });
+    }
+  }
 
   async function migrate(item, verified) {
     const { root, mode, source, target } = item;
@@ -55,38 +66,42 @@ export function createMigrationJob({
     }
     enter('verifying');
     // 切换前的最终核验与手动模式共用同一判定：目标须与源（或管理库索引）逐项一致。
-    const report = await preflight.check({ root, mode: 'manual', target });
+    const { report, files } = await preflight.inspect({ root, mode: 'manual', target });
     assertChecked(report);
     if (mode === 'copy' && !report.sourceAvailable) throw conflict('migration_source_unavailable');
-    enter('switching');
-    switcher.apply(item);
-    checkpoint.updateRoot(root, { phase: 'switched', switched: true });
+    await recordVerified(root, target, files);
+    switcher.apply(item, () => enter('switching'));
+    // phase==='switched' 是单根切换完成的唯一记录。
+    checkpoint.updateRoot(root, { phase: 'switched' });
     if (root === 'gallery') await onSwitched();
   }
 
   // prepare＝执行前复核，返回各根可跳过的已验证文件；保存闸门在任何异步步骤之前先关上。
   async function launch(prepare) {
     active = true;
-    const holdsGallery = checkpoint.snapshot().job.roots.some((r) => r.root === 'gallery' && !r.switched);
-    if (holdsGallery) switcher.holdSaves();
-    checkpoint.update({ state: 'verifying', error: null });
+    const unfinished = checkpoint.snapshot().job.roots
+      .filter((r) => r.phase !== 'switched')
+      .map((r) => r.root);
+    const holdsGallery = unfinished.includes('gallery');
+    switcher.holdSaves(unfinished);
     let outcome = { state: 'done', error: null };
     try {
+      checkpoint.update({ state: 'verifying', error: null });
       const verified = await prepare();
       // 等已在写盘的任务安全结束，之后源目录才不再变化。
       while (holdsGallery && saversBusy()) {
         await new Promise((resolve) => setTimeout(resolve, DRAIN_POLL_MS));
       }
       for (const item of checkpoint.snapshot().job.roots) {
-        if (!item.switched) await migrate(item, verified.get(item.root) ?? new Set());
+        if (item.phase !== 'switched') await migrate(item, verified.get(item.root) ?? new Set());
       }
     } catch (err) {
       outcome = outcomeOf(err);
     } finally {
       switcher.releaseSaves();
       active = false;
-      checkpoint.update(outcome);
       resumeSavers();
+      checkpoint.update(outcome);
     }
   }
 
@@ -113,16 +128,16 @@ export function createMigrationJob({
       }
       checkpoint.begin({
         jobId: crypto.randomUUID(),
-        createdAt: clock(),
         state: 'verifying',
         error: null,
-        roots: planned.map(({ root, mode, source, target, sourceAvailable }) => {
+        roots: planned.map(({ root, mode, configured, target, sourceAvailable }) => {
           if (mode === 'copy') fs.mkdirSync(target, { recursive: true });
+          const source = configured[root];
           return {
             root, mode, source, target,
             sourceIdentity: sourceAvailable ? identityOf(source) : null,
             targetIdentity: identityOf(target),
-            phase: 'pending', total: 0, switched: false,
+            phase: 'pending', total: 0,
           };
         }),
       });

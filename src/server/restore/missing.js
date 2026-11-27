@@ -13,6 +13,7 @@ export function createMissingList({ artistIdsOf, cardsOf }) {
       cards().map((card) => ({
         workId: card.workId,
         pageKey: card.pageKey,
+        artistId: card.artistId,
         sources: card.sources.map(({ source, sourcePid, originUrl }) => ({ source, sourcePid, originUrl })),
         recorded: card.owned !== null || card.relPath != null,
       })),

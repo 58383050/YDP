@@ -50,16 +50,22 @@
     </div>
 
     <div data-testid="migration-check-result">
-      <div v-for="report in reports" :key="report.root">
+      <div v-for="{ report } in validChecks" :key="report.root">
         <strong>{{ rootLabel(report.root) }}：{{ report.ok ? '核验通过' : '核验未通过' }}</strong>
+        <div data-testid="migration-report-target">
+          核查对象：<span class="dm__mono">{{ report.target }}</span>（{{ modeLabel(report.mode) }}）
+        </div>
         <ul>
           <li v-for="line in checkLines(report)" :key="line">{{ line }}</li>
-          <li v-for="risk in report.risks" :key="risk.code" role="alert">
+          <li v-for="risk in report.risks" :key="risk.code + risk.detail" role="alert">
             {{ riskLabel(risk.code) }} <span class="dm__mono">{{ risk.detail }}</span>
           </li>
         </ul>
       </div>
-      <div v-if="reports.length === 0" class="dm__empty">尚未核验</div>
+      <div v-if="validChecks.length < checks.length" role="alert" data-testid="migration-check-stale">
+        当前目录、目标或方式已改动，原核查结果已失效，请重新核查。
+      </div>
+      <div v-else-if="checks.length === 0" class="dm__empty">尚未核验</div>
     </div>
 
     <div role="status" data-testid="migration-status">
@@ -78,7 +84,8 @@
 
 <script>
 import {
-  MODES, ROOTS, checkLines, isRunning, progressLabel, riskLabel, rootLabel, selectedRoots, stateLabel,
+  MODES, ROOTS, checkLines, currentChecks, isRunning, modeLabel, progressLabel, riskLabel, rootLabel,
+  selectedRoots, stateLabel,
 } from './migration-model.js';
 
 async function readJson(response) {
@@ -105,7 +112,7 @@ export default {
       pathAvailable: true,
       packageDraft: '',
       drafts: { gallery: draft(true), package: draft(false) },
-      reports: [],
+      checks: [], // { request, report }
       status: { state: 'idle', roots: [], error: null },
       message: '',
       busy: false,
@@ -115,6 +122,9 @@ export default {
   computed: {
     running() {
       return isRunning(this.status.state);
+    },
+    validChecks() {
+      return currentChecks(this.checks, this.drafts, this.current);
     },
     ready() {
       const chosen = selectedRoots(this.drafts);
@@ -131,6 +141,7 @@ export default {
   },
   methods: {
     checkLines,
+    modeLabel,
     progressLabel,
     riskLabel,
     rootLabel,
@@ -151,7 +162,7 @@ export default {
         this.status = await readJson(await fetch('/api/migration/status'));
         if (isRunning(previous) && !this.running) {
           await this.loadCurrent();
-          this.$emit('switched');
+          this.$emit('finished');
         }
       } catch (error) {
         this.message = `读取迁移状态失败：${error.message}`;
@@ -170,10 +181,11 @@ export default {
     async check() {
       this.busy = true;
       this.message = '';
-      this.reports = [];
+      this.checks = [];
       try {
         for (const request of selectedRoots(this.drafts)) {
-          this.reports.push(await readJson(await fetch('/api/migration/check', post(request))));
+          const report = await readJson(await fetch('/api/migration/check', post(request)));
+          this.checks.push({ request, report });
         }
       } catch (error) {
         this.message = `核验失败：${riskLabel(error.message)}`;
@@ -184,14 +196,16 @@ export default {
     async start() {
       this.busy = true;
       this.message = '';
+      const roots = selectedRoots(this.drafts);
       try {
-        await readJson(await fetch('/api/migration/start', post({ roots: selectedRoots(this.drafts) })));
-        this.reports = [];
+        await readJson(await fetch('/api/migration/start', post({ roots })));
+        this.checks = [];
         // 小任务可能在下一次轮询前就结束：先记为核验中，轮询读到终态即刷新当前目录。
         this.status = { state: 'verifying', roots: [], error: null };
         await this.refresh();
       } catch (error) {
-        if (error.report) this.reports = [error.report];
+        const { report } = error;
+        if (report) this.checks = [{ request: roots.find((item) => item.root === report.root), report }];
         this.message = `未开始迁移：${riskLabel(error.message)}`;
       } finally {
         this.busy = false;

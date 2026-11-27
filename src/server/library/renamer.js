@@ -6,22 +6,12 @@ import path from 'node:path';
 import { badRequest } from '../errors.js';
 import { listSubdirs } from './directory.js';
 import { UndoFailure, undoMoves, moveAll } from './rename-undo.js';
-import {
-  toFolderName, parseImageName, replaceArtistName, dedupeName,
-  isRotationSidecar, rotationSidecarOf, rel,
-} from './naming.js';
+import { planPackageLink } from './package-link.js';
+import { groupsOf, groupDir, filePlan, planSource } from './rename-plan.js';
+import { toFolderName, rel } from './naming.js';
 
 // [选择] notes[3](5)：改名失败重试取内置有界重试，不暴露为用户可配。
 const MAX_RENAME_RETRIES = 3;
-
-// 一层子目录的分组枚举：'' 表示画师目录顶层。D019:36 子目录只作容器，不单独成组记录。
-function groupsOf(fsOps, dir) {
-  return ['', ...listSubdirs(fsOps, dir)];
-}
-
-function groupDir(dir, group) {
-  return group === '' ? dir : path.join(dir, group);
-}
 
 function fileNamesIn(fsOps, dir) {
   return new Set(
@@ -31,46 +21,6 @@ function fileNamesIn(fsOps, dir) {
 
 function removeIfEmpty(fsOps, dir) {
   if (fsOps.readdirSync(dir).length === 0) fsOps.rmdirSync(dir);
-}
-
-// 目录内改名计划：图片按 566 替换/追加画师名，其他文件保持原名（566(4)）；
-// .rot 旋转记录随主文件同步改名（566(3)）；同名冲突按 565/593 [选择](10) 去重。
-// 只处理文件：一层子目录由调用方按组逐文件规划（D019:42）。
-function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
-  const entries = fsOps.readdirSync(dir, { withFileTypes: true });
-  const present = new Set(entries.map((e) => e.name));
-  const plan = [];
-  for (const e of entries) {
-    if (!e.isFile()) continue;
-    if (isRotationSidecar(e.name)) continue;
-    const parsed = parseImageName(e.name);
-    let to = parsed ? replaceArtistName(e.name, { oldNames, standardName }) : null;
-    if (to === null) to = e.name;
-    // 565/593 [选择](10)：同名冲突以原始编号＋页码＋格式构造唯一名（新名去重），
-    // 保留画师名替换结果，不覆盖既有文件。
-    if (taken.has(to)) to = dedupeName(to, taken);
-    taken.add(to);
-    plan.push({ from: e.name, to });
-    if (present.has(rotationSidecarOf(e.name))) {
-      const sidecarTo = dedupeName(rotationSidecarOf(to), taken);
-      taken.add(sidecarTo);
-      plan.push({ from: rotationSidecarOf(e.name), to: sidecarTo });
-    }
-  }
-  return plan;
-}
-
-// doRename 专用：源目录各组各自规划；新目标目录为空，占用名从空集起，按组独立。
-function planSource(fsOps, srcDir, { standardName, oldNames }) {
-  const out = [];
-  for (const group of groupsOf(fsOps, srcDir)) {
-    const fromDir = groupDir(srcDir, group);
-    const taken = new Set();
-    for (const p of filePlan(fsOps, fromDir, { standardName, oldNames, taken })) {
-      out.push({ group, ...p });
-    }
-  }
-  return out;
 }
 
 export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) => setTimeout(fn, 0) }) {
@@ -99,7 +49,10 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     if (newDir === oldDir) return { renamed: false, files: [], from: folderRelPath, to: newFolderName };
     if (fsOps.existsSync(newDir)) throw new Error('target_folder_exists');
     // 失败收复共用的状态：moves / oldDirs / moveCompleted 在 try 内填充，catch 按同一份状态收复。
+    // 包根移动与图库移动同批执行、同批回退（allMoves），登记路径只随图库 moves 更新。
     const moves = [];
+    let allMoves = [];
+    let link = null;
     let oldDirs = [];
     let moveCompleted = false;
     // 目标目录是否由本次调用自建：只有自建且为空，收复时才允许删除；非自建 / 非空一律保留。
@@ -125,13 +78,20 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
           newRel: rel(newFolderName, p.group, p.to),
         });
       }
-      moveAll(fsOps, moves);
+      link = planPackageLink(fsOps, {
+        packageRoot: pathConfig.packageRoot(),
+        sourceFolders: [folderRelPath], targetName: newFolderName, standardName, oldNames, exclusive: true,
+      });
+      link.prepare();
+      allMoves = [...moves, ...link.moves];
+      moveAll(fsOps, allMoves);
       moveCompleted = true;
       // 旧目录各组此时已空；先删子目录再删顶层，完成「切换」。
       for (const group of groups) {
         if (group !== '') removeIfEmpty(fsOps, groupDir(oldDir, group));
       }
       fsOps.rmdirSync(oldDir);
+      link.finish();
       // 593(3)：记录中的路径同步更新。
       repo.transaction(() => {
         repo.setFolderRelPath(artistId, newFolderName);
@@ -147,7 +107,8 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
       // 搬移完成后的失败（删旧目录 / repo.transaction）：按 moves 逆序把文件搬回旧目录、
       // 重建旧目录（含一层空子目录），文件系统回到改名前的「仍是原名」状态后，
       // continueOnOldDir:true 的承诺才成立；回退自身失败抛 UndoFailure 原样上抛（不清理、不返回）。
-      if (moveCompleted) undoMoves(fsOps, moves, moves.length, oldDirs);
+      if (moveCompleted) undoMoves(fsOps, allMoves, allMoves.length, [...oldDirs, ...link.sourceDirs]);
+      link?.discard();
       if (createdNewDir && fsOps.existsSync(newDir)) {
         // 失败收敛为「仍是原名」：仅清掉本次自建且已空的目标目录（非空 / 非自建一律保留）。
         for (const group of listSubdirs(fsOps, newDir)) {
@@ -167,7 +128,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     if (!folder) throw badRequest('artist_folder_not_found');
     const { localName: newFolderName } = toFolderName(standardName);
     const { gate } = pathConfig;
-    gate.assertNotMigrating();
+    gate.assertRenameAllowed();
     gate.pause('rename');
     try {
       const result = doRename({
@@ -204,6 +165,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     const { localName: newFolderName } = toFolderName(job.standardName);
     pathConfig.gate.pause('rename');
     try {
+      pathConfig.gate.assertRenameAllowed(); // 后台重试与前台同一守卫
       const result = doRename({
         artistId: job.artistId,
         folderRelPath: folder.rel_path,
@@ -234,7 +196,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
   function mergeArtistFolders({ artistId, sourceFolders, standardName, oldNames = [] }) {
     if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
     if (!Array.isArray(sourceFolders) || sourceFolders.length < 2) throw badRequest('source_folders_required');
-    pathConfig.gate.assertNotMigrating();
+    pathConfig.gate.assertRenameAllowed();
     const { localName: targetName } = toFolderName(standardName);
     const targetDir = path.join(root(), targetName);
     const isTargetSource = sourceFolders.includes(targetName);
@@ -246,6 +208,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     const allMoves = [];
     const relUpdates = [];
     const createdGroups = [];
+    let link = null;
     // 合并前枚举到的来源目录（含无文件的空子目录）：完成后失败时按此重建，回到合并前状态。
     const sourceDirs = [];
     let moveCompleted = false;
@@ -283,10 +246,17 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
           }
         }
       }
+      link = planPackageLink(fsOps, {
+        packageRoot: pathConfig.packageRoot(),
+        sourceFolders: merged, targetName, standardName, oldNames, exclusive: false,
+      });
       for (const group of groupsToCreate) {
         fsOps.mkdirSync(groupDir(targetDir, group));
         createdGroups.push(group);
       }
+      link.prepare();
+      allMoves.push(...link.moves);
+      sourceDirs.push(...link.sourceDirs);
       moveAll(fsOps, allMoves);
       moveCompleted = true;
       // 源目录各组此时已空；先删空子目录，再删顶层目录。
@@ -295,6 +265,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
         for (const sub of listSubdirs(fsOps, srcDir)) removeIfEmpty(fsOps, groupDir(srcDir, sub));
         removeIfEmpty(fsOps, srcDir);
       }
+      link.finish();
       repo.transaction(() => {
         repo.setFolderRelPath(artistId, targetName);
         for (const u of relUpdates) {
@@ -318,6 +289,7 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
       const cleanup = (fn) => {
         try { fn(); } catch (e) { if (!firstFailure) firstFailure = e; }
       };
+      cleanup(() => link?.discard());
       for (const group of createdGroups) {
         cleanup(() => removeIfEmpty(fsOps, groupDir(targetDir, group)));
       }

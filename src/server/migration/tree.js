@@ -11,13 +11,27 @@ export async function sha256File(file) {
   return hash.digest('hex');
 }
 
+// 目标侧项按其自身判定（不跟随链接）：目标里的目录联接/符号链接会把写入引到别处，按冲突处理。
 async function statOf(file) {
   try {
-    return await fs.promises.stat(file);
+    return await fs.promises.lstat(file);
   } catch (err) {
     if (err.code === 'ENOENT' || err.code === 'ENOTDIR') return null;
     throw err;
   }
+}
+
+// root 之内按相对路径取一项：逐级按自身判定，任一级缺失或是目录联接/符号链接，
+// 该项就不算位于这个目录内（返回 null）。
+export function entryWithin(root, rel) {
+  let current = root;
+  let found = null;
+  for (const part of rel.split('/')) {
+    current = path.join(current, part);
+    found = fs.lstatSync(current, { throwIfNoEntry: false });
+    if (!found || found.isSymbolicLink()) return null;
+  }
+  return found;
 }
 
 // 目录与文件的相对路径清单（'/' 分隔、原名逐字保留，含空目录）。
@@ -54,7 +68,7 @@ export async function compareFile(source, target) {
 
 export async function diffTree(source, target) {
   const tree = await walkTree(source);
-  const diff = { total: tree.files.length, identical: 0, absent: [], different: [], missingDirs: [] };
+  const diff = { total: tree.files.length, identical: [], absent: [], different: [], missingDirs: [] };
   for (const dir of tree.dirs) {
     const found = await statOf(path.join(target, dir));
     if (!found) diff.missingDirs.push(dir);
@@ -62,7 +76,7 @@ export async function diffTree(source, target) {
   }
   for (const file of tree.files) {
     const state = await compareFile(path.join(source, file.rel), path.join(target, file.rel));
-    if (state === 'same') diff.identical += 1;
+    if (state === 'same') diff.identical.push(file.rel);
     else if (state === 'absent') diff.absent.push(file);
     else diff.different.push(file.rel);
   }

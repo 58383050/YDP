@@ -12,7 +12,7 @@ export function createCopier({ copyFile = fs.promises.copyFile } = {}) {
     onTotal(tree.files.length);
     await fs.promises.mkdir(target, { recursive: true });
     for (const dir of tree.dirs) await fs.promises.mkdir(path.join(target, dir), { recursive: true });
-    for (const { rel, size } of tree.files) {
+    for (const { rel } of tree.files) {
       if (verified.has(rel)) continue;
       const from = path.join(source, rel);
       const to = path.join(target, rel);
@@ -30,7 +30,7 @@ export function createCopier({ copyFile = fs.promises.copyFile } = {}) {
         if (fs.existsSync(to)) throw conflict('migration_conflict');
         await fs.promises.rename(part, to);
       }
-      onFile({ rel, size, sha256: digest });
+      onFile({ rel, sha256: digest });
     }
   }
 

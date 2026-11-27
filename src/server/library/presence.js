@@ -5,8 +5,10 @@
 // 本函数是 present 标志的唯一写入口；由组合根在启动、由 rescan 在手动刷新时调用。
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDirectory } from './path-config.js';
 
-function isFile(fsOps, abs) {
+// 在盘普通文件的唯一判定（目录或其他非文件项不算）。
+export function isFile(fsOps, abs) {
   try {
     return fsOps.statSync(abs).isFile();
   } catch (err) {
@@ -19,6 +21,8 @@ export function createPresence({ repo, pathConfig, fsOps = fs }) {
   function check() {
     const root = pathConfig.root();
     const updates = [];
+    // 整个图库根暂时不可访问（离线）不是逐图丢失：不改写任何记录。
+    if (!isDirectory(fsOps, root)) return { checked: 0, updates };
     for (const f of repo.listAllFiles()) {
       const present = isFile(fsOps, path.join(root, f.rel_path));
       const next = present ? 1 : 0;

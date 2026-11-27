@@ -11,7 +11,7 @@
       <ImportPanel :items="items" @updated="loadList" />
       <CheckPanel :items="items" />
       <DiffPanel :items="items" />
-      <MigrationPanel @switched="onSwitched" />
+      <MigrationPanel @finished="onMigrationFinished" />
     </div>
   </div>
 </template>
@@ -72,7 +72,7 @@ export default {
       }
     },
     // 图库迁移结束后默认备份目录可能已跟随新根：重读备份配置与列表。
-    onSwitched() {
+    onMigrationFinished() {
       this.rootRevision += 1;
       this.loadList();
     },

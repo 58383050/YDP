@@ -8,14 +8,33 @@ import { deriveBackupDir } from './backup-dir.js';
 // 4-6：闸门历史只服务测试读面（renamer-core.test.js），保留 200 条足够分析且不无界增长。
 const MAX_HISTORY = 200;
 
-// 两个目录相同或互为父子（Windows 下 path.relative 本身不分大小写）。
+// 路径上最近的已存在项（含自身）。
+export function existingAncestor(target) {
+  let current = path.resolve(target);
+  while (!fs.existsSync(current) && path.dirname(current) !== current) current = path.dirname(current);
+  return current;
+}
+
+// 实体位置：已存在部分按文件系统真实路径解析（目录联接/符号链接/短名归一），尚不存在的尾段原样接上。
+function physicalPathOf(target) {
+  const resolved = path.resolve(target);
+  const base = existingAncestor(resolved);
+  const real = fs.existsSync(base) ? fs.realpathSync.native(base) : base;
+  return path.join(real, path.relative(base, resolved));
+}
+
+// 两个目录实体上相同或互为父子（按实体位置而非路径拼写判定）。
 export function pathsOverlap(a, b) {
+  const [x, y] = [physicalPathOf(a), physicalPathOf(b)];
   const inside = (parent, child) => {
     const rel = path.relative(parent, child);
     return rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel);
   };
-  return inside(a, b) || inside(b, a);
+  return inside(x, y) || inside(y, x);
 }
+
+// 只迁包目录时持有：挡住会改写包根的改名/合并，不扣住图库的正式图片保存。
+export const PACKAGE_HOLD = 'migration:package';
 
 export function isDirectory(fsOps, target) {
   try {
@@ -54,9 +73,14 @@ export function createPathConfig({ repo, initialRoot, fsOps = fs }) {
     pause(reason) { pauses.add(reason); record('pause', reason); },
     resume(reason) { pauses.delete(reason); record('resume', reason); },
     reasons() { return [...pauses].sort(); },
-    isPaused() { return pauses.size > 0; },
-    // 519/GM-173：迁移持有闸门期间，会改写正式图库文件的动作如实拒绝，不排队、不假报成功。
+    // 正式图片保存是否暂停。
+    isPaused() { return [...pauses].some((reason) => reason !== PACKAGE_HOLD); },
+    // 519/GM-173：迁移期间受影响的写动作如实拒绝，不排队、不假报成功。
+    // 图库写入只受图库迁移影响；改名/合并同时改写两根，任一根在迁移都拒绝。
     assertNotMigrating() { if (pauses.has('migration')) throw conflict('file_save_paused'); },
+    assertRenameAllowed() {
+      if (pauses.has('migration') || pauses.has(PACKAGE_HOLD)) throw conflict('file_save_paused');
+    },
     history() { return gateHistory.map((h) => ({ ...h })); },
   };
 
@@ -173,6 +197,7 @@ export function createPathConfig({ repo, initialRoot, fsOps = fs }) {
   return {
     status,
     root: () => repo.getConfig().libraryRoot,
+    packageRoot: () => repo.getConfig().packageRoot,
     gate,
     stageRoot,
     commitRoot,

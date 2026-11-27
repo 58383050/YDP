@@ -4,11 +4,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { badRequest } from '../errors.js';
-import { isDirectory, isWritableDirectory, pathsOverlap } from '../library/path-config.js';
+import { existingAncestor, isDirectory, isWritableDirectory, pathsOverlap } from '../library/path-config.js';
 import { contentKeyOfFile } from '../library/content-key.js';
-import { diffTree } from './tree.js';
+import { isFile } from '../library/presence.js';
+import { diffTree, entryWithin } from './tree.js';
 
-export const MIGRATION_ROOTS = Object.freeze(['gallery', 'package']);
+const MIGRATION_ROOTS = Object.freeze(['gallery', 'package']);
 const MODES = Object.freeze(['copy', 'manual']);
 
 // 设备身份＝真实路径＋卷序号；盘符相同不代表同一卷。
@@ -17,13 +18,7 @@ export function identityOf(dir) {
 }
 
 export function rootPathOf(pathConfig, root) {
-  return root === 'gallery' ? pathConfig.root() : pathConfig.status().packageRoot;
-}
-
-function existingAncestor(dir) {
-  let current = dir;
-  while (!fs.existsSync(current) && path.dirname(current) !== current) current = path.dirname(current);
-  return current;
+  return root === 'gallery' ? pathConfig.root() : pathConfig.packageRoot();
 }
 
 function readable(dir) {
@@ -42,47 +37,54 @@ export function createPreflight({ pathConfig, libraryRepo, statfs = fs.promises.
       .filter((folder) => !isDirectory(fs, path.join(source, folder.rel_path)))
       .map((folder) => folder.rel_path);
     for (const file of libraryRepo.listAllFiles()) {
-      if (file.present === 1 && !fs.existsSync(path.join(source, file.rel_path))) missing.push(file.rel_path);
+      if (file.present === 1 && !isFile(fs, path.join(source, file.rel_path))) missing.push(file.rel_path);
     }
     return missing;
   }
 
   // 源已不在原处（用户在 Windows 里整体搬走）：只能凭管理库索引核对目标。
-  // 搬走后的启动核查会把 present 置 0，故已拥有与在盘登记都必须在目标逐条命中。
+  // 无从与源比对时从严：已拥有与在盘登记都必须在目标逐条命中实际文件，有内容键的还须一致。
   async function indexAgainstTarget(target) {
     const folders = libraryRepo.listFolders();
     const files = libraryRepo.listAllFiles().filter((file) => file.owned === 1 || file.present === 1);
+    // 登记项须实打实位于目标目录内：经联接借到别处（另一根或库外）的内容不作切换依据。
     const missing = folders
-      .filter((folder) => !isDirectory(fs, path.join(target, folder.rel_path)))
+      .filter((folder) => !entryWithin(target, folder.rel_path)?.isDirectory())
       .map((folder) => folder.rel_path);
+    const matched = [];
     for (const file of files) {
-      const abs = path.join(target, file.rel_path);
-      if (!fs.existsSync(abs) || (file.contentKey != null && contentKeyOfFile(abs) !== file.contentKey)) {
-        missing.push(file.rel_path);
-      }
+      const hit = entryWithin(target, file.rel_path)?.isFile()
+        && (file.contentKey == null || contentKeyOfFile(path.join(target, file.rel_path)) === file.contentKey);
+      (hit ? matched : missing).push(file.rel_path);
       await new Promise((resolve) => setImmediate(resolve));
     }
-    return { missing, indexed: folders.length + files.length };
+    return { missing, matched, indexed: folders.length + files.length };
   }
 
-  async function check({ root, mode, target } = {}) {
+  // report＝核查结果；files＝本次在目标里逐个核实过内容的相对路径。
+  async function inspect({ root, mode, target } = {}) {
     if (!MIGRATION_ROOTS.includes(root) || !MODES.includes(mode)) throw badRequest('migration_invalid_request');
     if (typeof target !== 'string' || !path.isAbsolute(target.trim())) throw badRequest('migration_target_required');
     const resolved = path.resolve(target.trim());
-    const source = rootPathOf(pathConfig, root);
+    // 本次核查依赖的两根当前配置一次取定，随结果给出：结果只对这组配置有效。
+    const configured = Object.fromEntries(MIGRATION_ROOTS.map((name) => [name, rootPathOf(pathConfig, name)]));
+    const source = configured[root];
     const risks = [];
     const risk = (code, detail) => risks.push({ code, detail });
     const sourceAvailable = source !== '' && isDirectory(fs, source);
     const targetExists = isDirectory(fs, resolved);
     const checks = { path: true, permissions: true, space: null, files: null, index: null, conflicts: [] };
+    let files = [];
     const result = () => ({
-      root, mode, source, target: resolved, sourceAvailable, ok: risks.length === 0, checks, risks,
+      report: { root, mode, configured, target: resolved, sourceAvailable, ok: risks.length === 0, checks, risks },
+      files,
     });
 
-    for (const configured of MIGRATION_ROOTS.map((name) => rootPathOf(pathConfig, name))) {
-      if (configured !== '' && pathsOverlap(configured, resolved)) {
-        risk('migration_target_inside_source', configured);
-      }
+    // 重叠按实体位置判定：目标不得与任一已配置根重叠，两根本身也不得经联接指到一处。
+    for (const [name, dir] of Object.entries(configured)) {
+      if (dir === '') continue;
+      if (pathsOverlap(dir, resolved)) risk('migration_target_inside_source', dir);
+      if (name !== root && source !== '' && pathsOverlap(dir, source)) risk('migration_roots_overlap', dir);
     }
     if (source === '') risk('migration_source_unavailable', '该目录尚未配置');
     else if (!sourceAvailable && mode === 'copy') risk('migration_source_unavailable', source);
@@ -101,7 +103,8 @@ export function createPreflight({ pathConfig, libraryRepo, statfs = fs.promises.
     if (sourceAvailable) {
       const diff = await diffTree(source, resolved);
       const bytes = diff.absent.reduce((sum, file) => sum + file.size, 0);
-      checks.files = { total: diff.total, identical: diff.identical, pending: diff.absent.length, bytes };
+      files = diff.identical;
+      checks.files = { total: diff.total, identical: files.length, pending: diff.absent.length };
       checks.conflicts = diff.different;
       if (diff.different.length > 0) risk('migration_conflict', diff.different[0]);
       if (mode === 'manual' && (diff.absent.length > 0 || diff.missingDirs.length > 0)) {
@@ -118,7 +121,8 @@ export function createPreflight({ pathConfig, libraryRepo, statfs = fs.promises.
         if (missing.length > 0) risk('migration_index_mismatch', missing[0]);
       }
     } else if (root === 'gallery') {
-      const { missing, indexed } = await indexAgainstTarget(resolved);
+      const { missing, matched, indexed } = await indexAgainstTarget(resolved);
+      files = matched;
       checks.index = { missing: missing.length };
       if (indexed === 0) risk('migration_source_unavailable', source);
       if (missing.length > 0) risk('migration_index_mismatch', missing[0]);
@@ -129,5 +133,6 @@ export function createPreflight({ pathConfig, libraryRepo, statfs = fs.promises.
     return result();
   }
 
-  return { check };
+  const check = async (request) => (await inspect(request)).report;
+  return { check, inspect };
 }

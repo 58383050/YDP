@@ -27,5 +27,6 @@ export function createCoverWiring({
     publish: publishCover,
     isImportPending,
   });
-  return { generator };
+  // 缓存实例只此一个：生成器写入它，localOnly 读取与补回清单的缓存事实也读它。
+  return { generator, cache };
 }

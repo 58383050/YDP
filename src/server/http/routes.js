@@ -28,7 +28,6 @@ import { createMiscSearchRoutes } from '../misc-search/routes.js';
 import { createDownloadRoutes } from '../download/routes.js';
 import { createRestoreRoutes } from '../restore/routes.js';
 import { createCoverRoutes } from '../cover/routes.js';
-import { createCoverCache } from '../cover/cache.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
 import {
@@ -101,8 +100,6 @@ export function createRoutes(services, hooks) {
         isImportPending: importDomain?.isImportPending,
       })
     : null;
-  // 503：补回清单只读既有封面缓存（磁盘事实；read 不触发生成或远程取图）。
-  const cachedCovers = dataDir ? createCoverCache({ dataDir }) : null;
   if (cover) {
     coverConnection?.connect({ getCover: cover.generator.getCover });
     const { busyCount, resume } = cover.generator;
@@ -173,7 +170,8 @@ export function createRoutes(services, hooks) {
       ? createRestoreRoutes({
           ...download.restore,
           artistNameOf: (artistId) => repo.currentName(artistId),
-          thumbnailAvailableOf: ({ workId, pageKey }) => cachedCovers?.read(workId, pageKey) != null,
+          // 503：只问既有缓存有没有，不触发生成或远程取图。
+          thumbnailAvailableOf: ({ workId, pageKey }) => cover?.cache.has(workId, pageKey) ?? false,
           assertSaveOpen: () => library.pathConfig.gate.assertNotMigrating(),
         })
       : []),
@@ -182,7 +180,7 @@ export function createRoutes(services, hooks) {
       ? createCoverRoutes({
           generator: cover.generator,
           viewItemsOf: waterfallDomain.view.itemsOf,
-          cache: cachedCovers,
+          cache: cover.cache,
         })
       : []),
     // B07 M1：备份生成、列表、导出、只读校验、双份只读比对与待恢复申请。

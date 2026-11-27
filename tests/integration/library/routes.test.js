@@ -98,7 +98,7 @@ test('588 缺失状态下点击下载直接发起重下、无二次确认，既�
   assert.equal(bad.status, 404);
 });
 
-test('§5.1 library 端点恰为本批与 B07 M1 七条，负向端点 0 命中', (t) => {
+test('§5.1 library 端点恰为本批与 B07 M1/M3 八条，负向端点 0 命中', (t) => {
   const { routes } = libraryFixture(t);
   const lib = routes.filter((r) => r.path.startsWith('/api/library'));
   const expected = [
@@ -106,6 +106,7 @@ test('§5.1 library 端点恰为本批与 B07 M1 七条，负向端点 0 命中'
     ['POST', '/api/library/root'],
     ['POST', '/api/library/backup-dir'],
     ['POST', '/api/library/backup-dir/reset'],
+    ['POST', '/api/library/package-root'],
     ['POST', '/api/library/rescan'],
     ['POST', '/api/library/redownload'],
     ['POST', '/api/library/repair/:id/apply'],

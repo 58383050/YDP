@@ -1,5 +1,6 @@
 // 迁移任务与逐文件检查点的唯一持久化处（seq 520）：dataDir/migration/job.json＋checkpoint-<jobId>.jsonl，
-// 独立于图库盘。job.json 带整体校验和；检查点行带链式校验和，改动、抽行、调序都会判为不可信。
+// 独立于图库盘。job.json 带整体校验和，并记下已提交的检查点条数与链尾；检查点行带链式校验和。
+// 改动、抽行、调序或丢失任何已提交记录都判为不可信。
 // 没有换行结尾的末行是中断时的半条记录，丢弃后该文件按复制规则重新核对。
 // @state-holder migration-job — 当前任务与已验证文件清单；只经本模块读写。
 import crypto from 'node:crypto';
@@ -19,21 +20,25 @@ export function createCheckpoint({ dataDir }) {
   let trusted = true;
 
   function writeJob() {
-    const body = JSON.stringify(job);
+    const body = JSON.stringify({ job, journal: { count: entries.length, tail: chain } });
     const tmp = `${jobFile}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify({ body, sum: digest(body) }));
     fs.renameSync(tmp, jobFile);
   }
 
-  function loadEntries() {
+  // journal＝job.json 记下的已提交凭据。日志可以多出追加后尚未记账的完整行，但不能少。
+  function loadEntries(journal) {
     const text = fs.readFileSync(logFile(job.jobId), 'utf8');
     const complete = text.slice(0, text.lastIndexOf('\n') + 1);
+    let committedTail = '';
     for (const line of complete.split('\n').filter(Boolean)) {
       const { body, sum } = JSON.parse(line);
       if (sum !== digest(chain + body)) throw untrusted();
       chain = sum;
       entries.push(JSON.parse(body));
+      if (entries.length === journal.count) committedTail = chain;
     }
+    if (entries.length < journal.count || committedTail !== journal.tail) throw untrusted();
     if (complete !== text) fs.writeFileSync(logFile(job.jobId), complete);
   }
 
@@ -42,8 +47,9 @@ export function createCheckpoint({ dataDir }) {
     try {
       const { body, sum } = JSON.parse(fs.readFileSync(jobFile, 'utf8'));
       if (sum !== digest(body)) throw untrusted();
-      job = JSON.parse(body);
-      loadEntries();
+      const saved = JSON.parse(body);
+      job = saved.job;
+      loadEntries(saved.journal);
     } catch {
       trusted = false;
     }
@@ -79,6 +85,7 @@ export function createCheckpoint({ dataDir }) {
       fs.appendFileSync(logFile(job.jobId), `${JSON.stringify({ body, sum })}\n`);
       chain = sum;
       entries.push(entry);
+      writeJob();
     },
   };
 }

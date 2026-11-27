@@ -204,7 +204,7 @@ const importDomain = createImportWiring({
   },
   onImported: () => library.presence.verifyPresence(),
 });
-const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain, clock });
+const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain });
 const download = createDownloadWiring({
   isImportPending: migration.isSaveHeld,
   registerImportActivity: migration.registerSaver,
@@ -388,6 +388,7 @@ const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
 server.listen(config.port, config.host, () => {
   console.log(`R275 访问地址: http://${config.host}:${config.port}/`);
+  library.verifyAtStartup();
   download.start();
   backupDomain.daily.start();
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });

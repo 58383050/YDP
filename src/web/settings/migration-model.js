@@ -23,6 +23,9 @@ const RISKS = Object.freeze({
   migration_source_unavailable: '原目录不可访问，无法核对',
   migration_target_unavailable: '目标目录不可用',
   migration_target_inside_source: '目标与现有目录或另一目标相同或互相嵌套',
+  migration_roots_overlap: '图库目录与包目录实际指向同一处或互相嵌套',
+  package_target_exists: '包目录中已有同名目标，不会覆盖',
+  package_root_unavailable: '包目录不可访问',
   migration_target_incomplete: '目标缺少原目录中的内容',
   migration_permission_denied: '目录权限不足',
   migration_no_space: '目标磁盘剩余容量不足',
@@ -51,6 +54,19 @@ export function selectedRoots(drafts) {
     mode: drafts[root.name].mode,
     target: drafts[root.name].target.trim(),
   }));
+}
+
+export const modeLabel = (mode) => MODES.find((item) => item.value === mode)?.label ?? mode;
+
+// 核查结果只对它实际核过的那组事实有效：两根任一当前目录、勾选、目标或方式改动
+//（含请求在途期间，迟到的旧响应同样）即失效。
+// entries＝[{ request, report }]；current＝页面上的真实当前目录 { gallery, package }。
+export function currentChecks(entries, drafts, current) {
+  return entries.filter(({ request, report }) => {
+    const draft = drafts[request.root];
+    return ROOTS.every(({ name }) => report.configured[name] === current[name])
+      && draft.selected && draft.mode === request.mode && draft.target.trim() === request.target;
+  });
 }
 
 export function checkLines(report) {

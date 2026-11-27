@@ -1,3 +1,9 @@
+**最新（2026-11-27 17:12，B07 全批次第一段正式收口 —— `STAGE1_CLOSEOUT: B07 PASS`，52/52 满齐：已实现 51 / 不涉及 1）**
+- **B07 M3 终局审核**：`artifacts/B07/review/B07-m3-build-second-r5.md`（首行 `SECOND_REVIEW_FULL: PASS/0`，末行 `B07_M3_BUILD_REVIEW_SECOND_R5: PASS 3 / FAIL 0`，执行席 CLI Claude Code Sonnet 5.5 High + 审核席 `codex/gpt-6.2-sol / ultra`）；M3 收口登记见 `artifacts/B07/m3-closeout.md`，B07 全批次收口登记见 `artifacts/B07/m4-stage1-closeout.md`。
+- **B07 全批 52 行账目**：M1（22）+ M2（22 + 闭环 `766`/`771` + B06 `795`）+ M3（8）全部收口；统计 **51 `已实现` / 1 `不涉及`（`seq 788` / GM-258）/ 0 `待依赖` / 0 `未实现`**。
+- **终态门禁**：M3 串行定向及跨层回归 **200 pass / 0 fail**、`npm run build` exit 0（705 modules）、`CODE_COUNT=0`（`src/server/main.js = 19,472 B`）、四条校验器全 PASS（`PASS BATCH-TABLE B07` 52/52、`PASS ZERO-READER keys=1670`）；终态候选指纹 `FILE=1068 BYTES=75256 SHA=ed6c54d60c369a705b1ba43861f3647a1932d1d9f6c7e6fbc50ee1c2ab46680f`。
+- **下一步**：进入 **B08（F13 右侧通知边栏与待办汇总）**。
+
 **最新（2026-11-27 15:46，B07 M2 正式收口 —— Codex 终审 r7 `PASS 3 / FAIL 0`，`B07_M2_CLOSEOUT: PASS`）**
 - **终局审核**：`artifacts/B07/review/B07-m2-build-second-r7.md`（首行 `SECOND_REVIEW_FULL: PASS/0`，末行 `B07_M2_BUILD_REVIEW_SECOND_R7: PASS 3 / FAIL 0`，模型 `codex/gpt-6.2-sol / ultra`）；收口登记见 `artifacts/B07/m2-closeout.md`。
 - **24 行账目（763–766, 770–771, 775–779, 783–794, 1071）+ B06 `seq 795` 联动**：23 `已实现`（含闭环 M1 遗留 `766`/`771`）/ 1 `不涉及`（`788`）；定向及跨层回归 **111 pass / 0 fail**、`npm run build` exit 0、`CODE_COUNT=0`（`main.js = 19,460 B`）、四条校验器全 PASS（`PASS ZERO-READER keys=1617`）、归属快照 `missing=0`；候选指纹 `FILE=1033 BYTES=72667 SHA=20f069346127812b136b9fe89d92e611fdeefe2cc4e7dff5922b78fcc0e96b3b`。

@@ -1,0 +1,120 @@
+{
+  "baseCount": 1034,
+  "curCount": 1069,
+  "same": 1016,
+  "addedCount": 35,
+  "modifiedCount": 18,
+  "removedCount": 0,
+  "added": {
+    "src\\server\\library\\package-link.js": "05d2dd37b2acb8874efe8ba0cbc364f98a53092edf81ef7511e7acfb8cc83f26",
+    "src\\server\\library\\rename-plan.js": "c2858b7e8df4deab223340295262d29d3e5bd4e2de23769d62fcf1cda2a1aebe",
+    "src\\server\\migration\\checkpoint.js": "2a34b323be8d52b26aafd15a491c933e7665421b58d5523745d9c902cf97b19f",
+    "src\\server\\migration\\copy.js": "921bb5c714e4eac17c263da05bfe1451f5e979049b9a5b5a049275eed90e2fd1",
+    "src\\server\\migration\\job.js": "a2e9c6695eb84a3ecb550792060f9169a5cd7daf853ee422ea528aa17a635f32",
+    "src\\server\\migration\\preflight.js": "101e4ef9f09375914645cfa01675915cd0b9096beb4d99c81cca4b8fd890bf1c",
+    "src\\server\\migration\\resume.js": "7893fd54e94183910bc20e7124de53e11aa02cdcefee7dfbbbf0d27f33c39b7a",
+    "src\\server\\migration\\routes.js": "ef24a673248d6d3a9d1efcc7e9dcfd3c990ffcb5b7894095a9f6d83b719bc185",
+    "src\\server\\migration\\switch.js": "1430fdcb81dddcf43731b90347d73ad7a5e64f1223337a947277d9284d86a5a2",
+    "src\\server\\migration\\tree.js": "5d8d674096f1b170733d4be5134b95f6a799411f318f366443310e9a216bff18",
+    "src\\server\\wiring\\migration-domain.js": "810327110d900ce339b218593b744d471b1a3b86f09b5b41d6a30b34ddb9682b",
+    "src\\web\\restore\\RestoreCard.vue": "9d339a4618e5e880c22ad524d9b65f9a386b1ae689bd014a575c5fff7c249882",
+    "src\\web\\restore\\RestoreGrid.vue": "f2e058669cb2d20a3b5a2e6a38b45b5867a8188a1d699b73b99c899aef0e6262",
+    "src\\web\\settings\\migration-model.js": "e785ae90801b53acdb230edf7f1e1ecef95bf06d0ebd6bd28020ec3718521645",
+    "src\\web\\settings\\MigrationPanel.vue": "d5d344bc6fc69a29da11d8b01986abf1ddccb9f9ddd599925b18ea6cf75c35b5",
+    "tests\\integration\\migration\\503-cached-thumbnail-only.test.js": "703e11a45330716c6d055deef604762f1bd2d6eb1e5e118935e9666efa71a6da",
+    "tests\\integration\\migration\\517-offline-startup-presence.test.js": "23c2766eef9b27d780f481164687040188493e0107a78a5aae56f5563f7d9224",
+    "tests\\integration\\migration\\518-source-change-invalidates-check.test.js": "de09519dc23d167e1bf298aba3ffb3c4d13c5e006ecce6831eaa4a3979389385",
+    "tests\\integration\\migration\\519-controlled-copy-and-manual-switch.test.js": "dcf844a64d70f8549774a98bd33bb6c4ae6ce493f6574ea152986bf8d7e8ea44",
+    "tests\\integration\\migration\\519-manual-target-junction.test.js": "02d85817f97056266884ad0ac88ef8e60cc7e3d9edd92d921d42979d42f03c71",
+    "tests\\integration\\migration\\519-package-linkage.test.js": "71afb6cdea4a8c4a9d38e2e2977eefad48e22cb1323798371ef024d6477a2a7e",
+    "tests\\integration\\migration\\519-package-rename-link.test.js": "2cdac64e06e9eb48881201d2fef380fac80c8c7541948ada1f9b123715510cdc",
+    "tests\\integration\\migration\\519-root-alias-and-index-type.test.js": "8475a76cbf54ac03bd2916c3a2dbbff420d6d7f084ac541455927768e5b547cc",
+    "tests\\integration\\migration\\520-restart-auto-resume.test.js": "6132131f423edaefc7bc8fdd892cfd6c77068628b153af80aca6567ba01c7d78",
+    "tests\\integration\\migration\\520-resume-all-roots.test.js": "f1542b9eeeccb8dae0e15d8b57eddc40c6da4a587dbd5196f0bd1de682319dc3",
+    "tests\\integration\\migration\\520-switch-state-resume.test.js": "5891508570936d561b7769eea1208c35d848e4e49d18c7ed211f093ba702fbbb",
+    "tests\\integration\\migration\\_fixture.js": "36f1080c6b9c81889acae12efba1b650de44ba0579e9814ad9ff72ecbd8b0391",
+    "tests\\unit\\migration\\37-no-portable-autostart.test.js": "c4246824efc59116ff30c12bb8c1385ac5d6f827992c0eefbea71f7418339931",
+    "tests\\unit\\migration\\503-missing-card-grid.test.js": "5710efda8ccd4a7ac4e8e0afcad34abc20eed07a6bef347157d36892d770d914",
+    "tests\\unit\\migration\\517-data-management-section.test.js": "39cbfb1096dfd3e1286c8db87b9f7e1bb7a6fd0bd5e3618b7934fd97dee97100",
+    "tests\\unit\\migration\\518-single-page-no-wizard.test.js": "d0f9a66c034185b73a1e1aa3f33522d205c495eff03f196cd3d542c05146e101",
+    "tests\\unit\\migration\\518-stale-check-result.test.js": "5fb0c4a49774343a94b1e83899a9854cbb49a6338f84123f1a37b4405b7d42bf",
+    "tests\\unit\\migration\\55-no-single-image-integrity-check.test.js": "cb6301d7c4628b107a6807d90c6e747dc836098ad5c901f5b23782d521e3e97d",
+    "tests\\unit\\migration\\59-no-single-image-relink.test.js": "30963c7ad8a6cd42647608a5b845f45424b44276b9ec401a816c5e103d77085d",
+    "tests\\unit\\migration\\_scan.js": "f9f8692ff39e7eb227c48035d117e6fff749d31df1f039aab505abdf32c95001"
+  },
+  "modified": {
+    "src\\server\\cover\\routes.js": {
+      "before": "5a54ae369100195fa04b30921604a297e39bc3b8a8aee516b0eb14a09e2f51ac",
+      "after": "16aa302014a326ec018fe00ab6c0b951224d2937bd7e9be38667a78dca2bcf77"
+    },
+    "src\\server\\http\\routes.js": {
+      "before": "a04eb7582f87f1a17d5eb45cff8a418eabddf67fbed2b793fffab23e01e16df5",
+      "after": "6bad6c9ae2a128f7262c999c21e6343e8d52bc6dfb2af46e6f487519c8f0f680"
+    },
+    "src\\server\\library\\path-config.js": {
+      "before": "7d11b93a4af81a311e1810b87186d938c1578e5a858e4cb9316fc6931db8103a",
+      "after": "93a56708980deb7add69b5d7e5defbfeb80be5d8bcf6cfed85d6f082984c6b1d"
+    },
+    "src\\server\\library\\presence.js": {
+      "before": "fcefad95e14ccb64108603e9303d7bf1ebacc0dcca6b332443ae0d3e430afb95",
+      "after": "983521cc299edacd8924bcc5b7c8706284cd648d5e4fef1e35846fbb39bc5d0c"
+    },
+    "src\\server\\library\\renamer.js": {
+      "before": "f0510964cd53c3865b65c6c767631d5f05d3b38b57fc9a4568081262e01a05d2",
+      "after": "85fa6d9c5087ba09a941752d3c3ce0c9169d15a726b8243beaed561ec9e2b519"
+    },
+    "src\\server\\library\\repository.js": {
+      "before": "103139da228aeec5307f1ba427ce52200d14bd2a47b3dc110efcb5034b422447",
+      "after": "a6a8c7871fa0e736b6604904fbf9f9512b8636f03267d20373a00e09826ccee8"
+    },
+    "src\\server\\library\\routes.js": {
+      "before": "6fff8a83c0523d9f313393d136399674f2d87cdd521e2e3a24c87ed3669bb0e2",
+      "after": "2196b2acf9ad5b64f5b688111f35b39fb1c8b63f439d19f4011bbc05e6451c26"
+    },
+    "src\\server\\main.js": {
+      "before": "77ed1d43d8a35e2abf43b5020cf5f44181c74fb202abbedb4fb97bd5dc605457",
+      "after": "e3fbfcd9bc3adfe662e99df656de28b3e8291ebfab5a3d3ae74752c6c5e3124c"
+    },
+    "src\\server\\restore\\missing.js": {
+      "before": "363d4f7da3ab849b4ae9e5139972906aef1a81f8ce95e75cde3efe1a474f8679",
+      "after": "7a10f8048eb64b8b04ef18f476aa81ef1c875da43afffd8db9499faf4e2a0bf0"
+    },
+    "src\\server\\restore\\routes.js": {
+      "before": "47b6d19359d2128d6444c65b6f90499f81d2e556a4a6e1f5964371aac483fc6f",
+      "after": "4e6cc750b9872e64bd8298526d9a69e30fc2809ca0c13a7853f0c1f40717a27b"
+    },
+    "src\\server\\wiring\\cover-domain.js": {
+      "before": "eefa59b84fdfe33f9b568bfa54591231f393ab440ac1cab705440078175ee71f",
+      "after": "f2bf1edc4254e9bd7a68eb523fabb6b2521b6adc0abad96d330d5eb5a3f353d5"
+    },
+    "src\\web\\restore\\RestoreMissingList.vue": {
+      "before": "ac0b62a9bfd3cc9762d32c24e9b886b3e061c105e8373454ff3e295fd2e2c34b",
+      "after": "4b6e71bfa450dfe0f7929cd37cc411cc4784a8e1ef75f2c50e24e20cadb80bba"
+    },
+    "src\\web\\settings\\DataManagementPage.vue": {
+      "before": "fa572219b192cf75df85b8ed07cd267203e8bc8189cf688000f0e1a3f01b7358",
+      "after": "632770b974fb30f6f253edadfd29a311d2e5d304f2e03f083b2f1186be8efdfe"
+    },
+    "tests\\integration\\library\\routes.test.js": {
+      "before": "1201a008deabaf0d34c7fcf34fd82095f1e3508e8af15409f4b7b674bccb813f",
+      "after": "322222f81b5d89b9013ca374056db9d83c4feb0d71840793637d668091e06456"
+    },
+    "tests\\integration\\restore\\795-missing-list.test.js": {
+      "before": "4fca388e07a320f04069e8e38a75e4069b21dd184cf52eeea55405cb9947602d",
+      "after": "5044a7a8131632833d22e2900b36c215a51cdab98a704fc7a31164eb18697514"
+    },
+    "tests\\unit\\platform\\m7-negatives.test.js": {
+      "before": "f90d255e746813792143f595b94135ba31e25a732c345188c47454bfb64b36da",
+      "after": "2cd92a06fbf3e6b8fc89ee916ee47db7631b0cc1cd61892464c0c298ccac1c9e"
+    },
+    "tests\\unit\\restore\\804-restore-panel-display.test.js": {
+      "before": "048d7d9eec3b78a5e68079e04b09320de80a6d4a46f0a04bb45f32509c50121f",
+      "after": "2ac054ee2cc56171c99631a73061c843a827f134c6960e0f66af016877390ef7"
+    },
+    "artifacts/B07/fill.json": {
+      "before": "c5ea09ea56a368d35b64638f447001a6b2bf9e0419753931bca0497e10330f74",
+      "after": "da7911d653f64b830ae52728297ad02f85811e13f1562345461bb068be424575"
+    }
+  },
+  "removed": []
+}

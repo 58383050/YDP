@@ -33,7 +33,13 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   const presence = createPresence({ repo, pathConfig, fsOps });
   // 当前图库根下某原图的旋转记录角度（根随迁移切换，故每次现取）。
   const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
-  return { repo, pathConfig, scanner, renamer, presence, removal, repairApproval, download, rotationAngleOf };
+  // 585：后端启动时的存在性核查（后台执行，失败只记日志）。
+  const verifyAtStartup = () =>
+    presence.verifyPresence().catch((err) => console.error('presence check failed', err));
+  return {
+    repo, pathConfig, scanner, renamer, presence, removal, repairApproval, download,
+    rotationAngleOf, verifyAtStartup,
+  };
 }
 
 export function createLibraryRoutes({ services }) {

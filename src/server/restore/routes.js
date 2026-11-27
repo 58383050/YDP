@@ -12,8 +12,6 @@ function idOf(params) {
   return id;
 }
 
-const identityKey = ({ workId, pageKey }) => `${workId}#${pageKey ?? ''}`;
-
 export function createRestoreRoutes({
   missing,
   service,
@@ -24,10 +22,9 @@ export function createRestoreRoutes({
 }) {
   // 503：清单事实之上补卡片展示字段（画师名、是否已有缓存封面）；二者不参与缺图判定。
   function missingItems() {
-    const artistIdOf = new Map(missing.cards().map((card) => [identityKey(card), card.artistId]));
     return missing.items().map((item) => ({
       ...item,
-      artistName: artistNameOf(artistIdOf.get(identityKey(item))),
+      artistName: artistNameOf(item.artistId),
       thumbnailAvailable: thumbnailAvailableOf(item),
     }));
   }
