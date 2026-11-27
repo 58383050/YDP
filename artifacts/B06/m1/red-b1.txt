@@ -1,0 +1,169 @@
+﻿node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\download\size-admission.js' imported from D:\program files\tools\codeg-YDP\tests\unit\download\720-obtained-size-admission.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/download/size-admission.js'
+}
+
+Node.js v24.21.0
+✖ tests\unit\download\720-obtained-size-admission.test.js (133.911ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 143.7777
+
+✖ failing tests:
+
+test at tests\unit\download\720-obtained-size-admission.test.js:1:1
+✖ tests\unit\download\720-obtained-size-admission.test.js (133.911ms)
+  'test failed'
+EXIT_CODE=1
+
+### SEQ 721 pre-implementation
+✖ 721 目标路径已有真实原始文件（未登记索引）时跳过建任务 (344.8761ms)
+✔ 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下 (161.2924ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1193.7463
+
+✖ failing tests:
+
+test at tests\unit\download\721-real-original-skip.test.js:15:1
+✖ 721 目标路径已有真实原始文件（未登记索引）时跳过建任务 (344.8761ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-real-original-skip.test.js:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1
+
+### SEQ 722 (negative rule: no implementation; first run)
+✔ 722 损坏本地原图不被自动检测/重下/修复，文件原样保留 (166.0175ms)
+✔ 722 下载域不提供自动损坏处理公开面 (124.958ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 863.2823
+EXIT_CODE=0
+
+### SEQ 723 pre-implementation
+✖ 723 重复点击沿用同一任务；同作品不同页各自建任务 (158.9801ms)
+✖ 723 等待自动重试的失败任务仍是有效任务，不会重复建 (181.1ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 942.1901
+
+✖ failing tests:
+
+test at tests\unit\download\723-single-valid-task.test.js:10:1
+✖ 723 重复点击沿用同一任务；同作品不同页各自建任务 (158.9801ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:15:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\download\723-single-valid-task.test.js:27:1
+✖ 723 等待自动重试的失败任务仍是有效任务，不会重复建 (181.1ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:40:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+EXIT_CODE=1
+
+### POST-IMPLEMENTATION targeted (all download tests)
+✔ 712 POST 批量请求返回 400 且不落任务，单张点击建立任务 (364.8475ms)
+✔ 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响 (367.3197ms)
+✔ 723 重复 POST 返回同一任务且只落一行，不同页各自建任务 (361.7855ms)
+✔ 708 无显式点击不建立任务，显式点击只建立被点的那一条 (253.813ms)
+✔ 709 相似簇请求只落选中成员，其余簇成员不建立任务 (210.8983ms)
+✔ 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变 (235.7586ms)
+✔ 711 多页作品只落被点页，其他页不建任务 (202.8904ms)
+✔ 712 批量请求被拒绝且不落任何任务，单张请求仍可用 (215.9313ms)
+✔ 713 进行中仍可建第二个独立任务，两条同时运行 (230.7941ms)
+✔ 714 失败自动重试且无暂停/取消公开面 (3394.6245ms)
+✔ 715 重启后未完成（pending/running）任务自动恢复并完成 (290.8724ms)
+✔ 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒 (285.431ms)
+✔ 717 进度面板带角标、可展开，失败任务保留并自动重试 (249.5135ms)
+✔ 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在 (230.1908ms)
+✔ 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史 (211.5042ms)
+✔ 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成 (262.7968ms)
+✔ 720 高度不足 770 视为错误规格：不落盘 (200.6453ms)
+✔ 720 宽高同时达到 1700x770 才完成并原字节落盘 (201.0985ms)
+✔ 721 目标路径已有真实原始文件（未登记索引）时跳过建任务 (171.6606ms)
+✔ 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下 (159.2269ms)
+✔ 722 损坏本地原图不被自动检测/重下/修复，文件原样保留 (180.2137ms)
+✔ 722 下载域不提供自动损坏处理公开面 (151.3366ms)
+✔ 723 重复点击沿用同一任务；同作品不同页各自建任务 (173.7912ms)
+✔ 723 等待自动重试的失败任务仍是有效任务，不会重复建 (203.7377ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4795.0627
+EXIT_CODE=0

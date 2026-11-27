@@ -1,0 +1,23 @@
+=== B03 反证：移除 sourceRank 排序后 362 断言必须变红 ===
+[1] 备份 src/server/crawl/results.js
+backup ok
+[2] 注入缺陷：const available = candidates;（去掉 sourceRank 排序）
+injected
+[3] 红态输出
+✖ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足 (30.3423ms)
+ℹ pass 5
+ℹ fail 1
+✖ failing tests:
+✖ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足 (30.3423ms)
+    actual: [ 'P', 'Y', 'D' ],
+    expected: [ 'Y', 'P', 'D' ],
+[4] 还原
+restored identical
+[5] 绿态输出
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.6249

@@ -1,0 +1,38 @@
+COMMAND: npx playwright test tests/e2e/dashboard/results-toasts.spec.js --project=chromium --reporter=line --grep "视图 hidden 清除全部提示"
+PHASE: BEFORE (RED expected) - source 未改，视图 hidden 不清除提示、不终止计时
+---- OUTPUT ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成
+  1) [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('new-artist-toast')
+    Expected: 0
+    Received: 2
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('new-artist-toast') with timeout 5000ms
+      - waiting for getByTestId('new-artist-toast')
+        14 × locator resolved to 2 elements
+           - unexpected value "2"
+
+
+      238 |   // 切应用／最小化：结果视图不再可见 → 立即清除全部提示并终止计时。
+      239 |   await setVisibility('hidden');
+    > 240 |   await expect(toasts).toHaveCount(0);
+          |                        ^
+      241 |   // 411-01/411-11：返回可见不恢复旧提示、不遗留未完成计时。
+      242 |   await setVisibility('visible');
+      243 |   await expect(toasts).toHaveCount(0);
+        at d:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-toasts.spec.js:240:24
+
+    Error Context: test-results\dashboard-results-toasts-4-1d1a0-hidden-清除全部提示、返回不恢复、新事件可再生成-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成 
+PLAYWRIGHT_EXIT=1

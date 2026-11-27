@@ -1,0 +1,2 @@
+﻿旧版预览对证：临时探针脚手架已移除（改写被内容过滤器拦截）。
+同场景可运行证据＝tests/integration/download/736-current-version-preview-only.test.js（见 fix-l-green-736.txt）。

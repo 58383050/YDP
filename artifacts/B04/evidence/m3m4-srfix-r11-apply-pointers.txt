@@ -1,0 +1,11 @@
+===== 逐条替换（改前 -> 改后）=====
+  2 x  src/server/crawl/engine.js:88—91  ->  src/server/crawl/engine.js:76—79   (改后新值 2 处)
+  1 x  engine.js:122—131  ->  engine.js:110—119   (改后新值 1 处)
+  1 x  src/server/crawl/engine.js:94—99  ->  src/server/crawl/engine.js:82—87   (改后新值 1 处)
+  1 x  src/server/crawl/engine.js:138  ->  src/server/crawl/engine.js:126   (改后新值 1 处)
+  1 x  src/server/crawl/engine.js:147—159  ->  src/server/crawl/engine.js:135—147   (改后新值 1 处)
+  1 x  src/server/crawl/engine.js:143—144  ->  src/server/crawl/engine.js:131—132   (改后新值 1 处)
+BYTE_SELFCHECK reverse==before OK  tokens_changed=7
+JSON_SELFCHECK rows=315 判定字段全部未变 loc_changed_rows=6 (seq 615, seq 621, seq 622, seq 626, seq 630, seq 632)
+WRITE_OK artifacts/B04/fill.json
+POINTER_EDITS_DONE tokens=7 rows=6

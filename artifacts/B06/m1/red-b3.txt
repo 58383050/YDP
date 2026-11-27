@@ -1,0 +1,21 @@
+﻿
+=== 728 实现前（用例已落，实现未落）===
+命令：node --test --test-timeout=60000 tests/unit/download/728-queue-dedupe.test.js
+实际：tests 2 / pass 1 / fail 1，EXIT=1
+失败断言：728 同一图片已在队列时不重复建任务 -> actual:true expected:false（contentKey 不同的作品页各建一任务）
+
+=== 728 实现后 ===
+命令：node --test --test-timeout=60000 tests/unit/download/728-queue-dedupe.test.js
+实际：tests 2 / pass 2 / fail 0，EXIT=0
+
+=== 729（实现前即绿：既有启动恢复已满足，负向断言）===
+命令：node --test --test-timeout=60000 tests/unit/download/729-restart-keeps-success.test.js
+实际：tests 1 / pass 1 / fail 0，EXIT=0
+
+=== 730（实现前即绿：整份取件+覆盖写，无断点状态）===
+命令：node --test --test-timeout=60000 tests/unit/download/730-restart-from-scratch.test.js
+实际：tests 1 / pass 1 / fail 0，EXIT=0
+
+=== 731（实现前即绿：失败留队+定时重试，无恢复期空转）===
+命令：node --test --test-timeout=60000 tests/unit/download/731-wait-network-recovery.test.js
+实际：tests 1 / pass 1 / fail 0，EXIT=0

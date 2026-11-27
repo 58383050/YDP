@@ -1,0 +1,159 @@
+<template>
+  <!-- B05 M2 多列布局（方案 §6.1/§8.1 [选择] P2：CSS Grid 比例跨度——L64 .mm-masonry 同式，
+       间距唯一权威 tokens.waterfall.cardGapPx=8（P12），列数单一设置（seq 697）。
+       GM-197：只渲染可见附近卡片——窗口外条目以同跨度占位元素保持滚动高度（不假窗口）。
+       放置与可见判定按列内实际累计偏移（layout-model:placeColumns/visibleFlags，L1197—1260 同口径）。 -->
+  <div ref="grid" class="wf-grid" :style="gridStyle" data-testid="waterfall-masonry">
+    <div
+      v-for="entry in layout"
+      :key="cardInstanceKey(entry.card)"
+      class="wf-grid__item"
+      :style="itemStyle(entry)"
+      :data-work-id="entry.card.workId"
+      :data-page-key="entry.card.pageKey ?? 'single'"
+      :data-resolution="entry.card.resolution ?? ''"
+      :data-cluster="entry.card.clusterId == null ? null : 'true'"
+      :data-testid="'waterfall-item-' + entry.card.workId"
+    >
+      <WaterfallCard
+        v-if="entry.rendered"
+        :card="entry.card"
+        :angle="angleOf(entry.card)"
+        :eager="entry.inViewport"
+        @reveal="$emit('reveal', entry.card)"
+        @ctx="$emit('ctx', $event, entry.card)"
+        @open="$emit('open', entry.card)"
+        @download="$emit('download', $event)"
+      />
+    </div>
+  </div>
+</template>
+
+<script>
+import WaterfallCard from './WaterfallCard.vue';
+import { cardInstanceKey } from './card-identity.js';
+import { columnCount, columnWidth, cardSpan, placeColumns, visibleFlags, viewportGroups } from './layout-model.js';
+import { rotationOf } from './rotation-model.js';
+import tokens from '../shell/tokens.json';
+
+const WF = tokens.waterfall;
+
+export default {
+  name: 'WaterfallMasonry',
+  components: { WaterfallCard },
+  props: {
+    items: { type: Array, required: true },
+    columns: { type: Number, default: null }, // null＝未设列数偏好（走断点表）
+  },
+  data() {
+    return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };
+  },
+  computed: {
+    gapPx() {
+      return WF.cardGapPx;
+    },
+    cols() {
+      return columnCount(this.columns, this.viewportWidth || window.innerWidth);
+    },
+    gridStyle() {
+      return {
+        display: 'grid',
+        gridTemplateColumns: `repeat(${this.cols}, 1fr)`,
+        columnGap: `${this.gapPx}px`,
+        gridAutoRows: '1px',
+        '--wf-radius': `${WF.cardRadiusPx}px`,
+        '--wf-card-bg': WF.cardBackground,
+        '--wf-mask': WF.maskBackground,
+        '--wf-mask-light': WF.maskBackgroundLight,
+        '--wf-mask-text': WF.maskTextColor,
+      };
+    },
+    // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），
+    // 1fr 分配后按列间距均分即真实列宽；首帧（mounted 前无元素可测）按窗口宽同式求，挂载后纠正。
+    colWidth() {
+      return columnWidth(this.gridWidth || window.innerWidth, this.cols, this.gapPx);
+    },
+    spans() {
+      return this.items.map((card) => cardSpan(card.resolution, this.colWidth, this.gapPx, WF.placeholderSpanPx));
+    },
+    // 每张卡的列号与列内实际上下沿（不按平均高度估算——长图跨屏也不会被误删）。
+    spaces() {
+      return placeColumns(this.spans, this.cols);
+    },
+    layout() {
+      const viewTop = this.scrollTop - this.gridTop;
+      const viewHeight = this.viewportHeight || window.innerHeight;
+      const flags = visibleFlags(this.spaces, { viewTop, viewHeight });
+      return this.items.map((card, i) => ({
+        card,
+        span: this.spans[i],
+        column: this.spaces[i].column,
+        top: this.spaces[i].top,
+        rendered: flags[i],
+        inViewport: this.spaces[i].bottom > viewTop && this.spaces[i].top < viewTop + viewHeight,
+      }));
+    },
+  },
+  watch: {
+    layout() {
+      this.emitViewport();
+    },
+  },
+  mounted() {
+    this.lastViewportSig = '';
+    this.measure();
+    this.emitViewport();
+    window.addEventListener('resize', this.measure);
+    window.addEventListener('scroll', this.measure, { passive: true });
+  },
+  beforeDestroy() {
+    window.removeEventListener('resize', this.measure);
+    window.removeEventListener('scroll', this.measure);
+  },
+  methods: {
+    cardInstanceKey,
+    measure() {
+      this.viewportWidth = window.innerWidth;
+      this.viewportHeight = window.innerHeight;
+      this.scrollTop = window.scrollY;
+      // 网格实宽＝比例基准（不含页面内边距）；网格顶在文档中的位置供可见判定用（同量纲）。
+      if (this.$refs.grid) {
+        const rect = this.$refs.grid.getBoundingClientRect();
+        this.gridWidth = rect.width;
+        this.gridTop = rect.top + window.scrollY;
+      }
+    },
+    // 显式放置：列＝placeColumns 的最短列，行起点＝列内累计偏移（1px 行高，偏移即行号）。
+    itemStyle(entry) {
+      return {
+        gridColumn: entry.column + 1,
+        gridRowStart: entry.top + 1,
+        gridRowEnd: `span ${entry.span}`,
+        marginBottom: this.gapPx + 'px',
+      };
+    },
+    angleOf(card) {
+      return rotationOf(card);
+    },
+    emitViewport() {
+      if (this.items.length === 0 || this.viewportHeight <= 0) return;
+      const groups = viewportGroups(this.items, this.spaces, {
+        viewTop: this.scrollTop - this.gridTop,
+        viewHeight: this.viewportHeight,
+        renderedFlags: this.layout.map((e) => e.rendered),
+      });
+      const sig = JSON.stringify(groups);
+      if (sig === this.lastViewportSig) return;
+      this.lastViewportSig = sig;
+      this.$emit('viewport', groups);
+    },
+  },
+};
+</script>
+
+<style scoped>
+.wf-grid__item {
+  overflow: hidden;
+  border-radius: var(--wf-radius); /* L66 .virtual-waterfall>[data-index] / .posts-image-card 4px */
+}
+</style>

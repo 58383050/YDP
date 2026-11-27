@@ -7,9 +7,11 @@
  *   （rows.map(r => ({…})) 等）。SpreadElement 不产出键。
  *   只走主体层 return 流与显式视图投影；fetch(url,{redirect}) / mkdir(...,{recursive}) /
  *   new Vuetify({theme}) 这类内部选项对象不算产出面（否则误报，违反「宁可漏不可吵」）。
- * 消费面：src/ 与 tests/ 的 .js 分开计数，按属性名全局计数、不归因对象：
+ * 消费面：src/ 与 tests/ 的 .js 与 .vue（仅 <script> 块）分开计数，按属性名全局计数、不归因对象：
  *   MemberExpression.property（含 obj['key'] 字符串下标）、OptionalMemberExpression、
  *   ObjectPattern 解构键。动态下标取不到名字则不计（只造成漏报，不造成误报）。
+ *   .vue 必须计入：S04 仪表盘等界面组件的真实读取点在组件脚本里，只看 .js 会把
+ *   只在界面上被消费的视图字段误判成零读者（B04 M3 E06/E07 实测）。
  * 判定三档：
  *   src 读点 0 / tests 读点 0 → ZERO_READER，阻断；
  *   src 读点 0 / tests 读点 >0 → TEST_ONLY，不阻断，登记；
@@ -37,7 +39,15 @@ function walkFiles(dir, exts, out = []) {
 }
 
 function astOf(file) {
-  return parse(fs.readFileSync(file, 'utf8'), { sourceType: 'module', plugins: [] });
+  return parse(sourceOf(file), { sourceType: 'module', plugins: [] });
+}
+
+// .vue 只取 <script> 块（模板与样式不是 JS）；.js 原样读。
+function sourceOf(file) {
+  const text = fs.readFileSync(file, 'utf8');
+  if (!file.endsWith('.vue')) return text;
+  const m = text.match(/<script>([\s\S]*?)<\/script>/);
+  return m ? m[1] : '';
 }
 
 const OMIT = new Set(['loc', 'start', 'end', 'extra', 'leadingComments', 'trailingComments',
@@ -278,7 +288,7 @@ function consumption(files) {
   }
   return map;
 }
-const srcCount = consumption(srcFiles);
+const srcCount = consumption(walkFiles(path.join(ROOT, 'src'), ['.js', '.vue']));
 const testCount = consumption(walkFiles(path.join(ROOT, 'tests'), ['.js']));
 
 // ---- 判定 ----
@@ -293,7 +303,7 @@ for (const k of produced) {
 
 const srcTotal = [...srcCount.values()].reduce((a, b) => a + b, 0);
 const testTotal = [...testCount.values()].reduce((a, b) => a + b, 0);
-console.log(`扫描 src .js ${srcFiles.length} 文件 / tests .js ${walkFiles(path.join(ROOT, 'tests'), ['.js']).length} 文件`);
+console.log(`扫描产出面 src .js ${srcFiles.length} 文件 / 消费面 src .js+.vue ${walkFiles(path.join(ROOT, 'src'), ['.js', '.vue']).length} 文件 / tests .js ${walkFiles(path.join(ROOT, 'tests'), ['.js']).length} 文件`);
 console.log(`产出键路径 ${produced.length} 条 / 唯一属性名 ${new Set(produced.map((k) => k.prop)).size} 个`);
 console.log(`消费读点 src ${srcTotal} / tests ${testTotal}（按属性名全局计数，不归因对象）`);
 console.log(`判定：ZERO_READER ${zero.length} / TEST_ONLY ${testOnly.length} / 通过 ${produced.length - zero.length - testOnly.length}`);

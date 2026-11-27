@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:189:1 › B04-R1 S04-A 独立抓取仪表盘入口可达、集中呈现可核信息（与 seq 1092 同一断言）
+[2/2] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:208:1 › B04-R5 浏览器刷新不产生新轮（与 seq 614/1100 同一判定、单一实现）
+  2 passed (4.3s)

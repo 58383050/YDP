@@ -1,0 +1,313 @@
+{
+  "batch": "B07",
+  "rows": {
+    "27": {
+      "id": "G-CAND-32",
+      "loc": "src/server/backup/routes.js:13; src/server/recovery/routes.js:7; src/web/settings/DataManagementPage.vue:17",
+      "plan": "B07 M1：负向规则——备份与恢复域零跨电脑同步端点、零后台同步器与零出网调用。",
+      "ev": "tests/unit/backup/27-no-cross-pc-sync.test.js",
+      "status": "已实现"
+    },
+    "29": {
+      "id": "G-CAND-34",
+      "loc": "src/server/backup/format.js:15; src/server/backup/create.js:55; src/web/settings/BackupPanel.vue:53",
+      "plan": "B07 M1：负向规则——备份元数据与界面无口令/加密字段，platform_credential 整表排除（0 行）。",
+      "ev": "tests/unit/backup/29-no-backup-password-encryption.test.js",
+      "status": "已实现"
+    },
+    "35": {
+      "id": "G-CAND-40",
+      "loc": "src/server/backup/format.js:15; src/server/backup/create.js:55; src/server/backup/routes.js:23",
+      "plan": "B07 M1：负向规则——备份仅复制受管表，不复制原图文件，图库增减未入库原图不改变备份内容。",
+      "ev": "tests/unit/backup/35-no-second-original-copy.test.js",
+      "status": "已实现"
+    },
+    "46": {
+      "id": "G-CAND-51",
+      "loc": "src/server/backup/check.js:67; src/server/backup/check.js:34; src/server/backup/routes.js:58; src/web/settings/CheckPanel.vue:62",
+      "plan": "B07 M1：用户主动单备份只读完整性/结构/读取兼容性检查（PRAGMA integrity_check + 全表全列真实迁移基准 + 版本兼容），不改主库。",
+      "ev": "tests/integration/backup/46-readonly-check.test.js",
+      "status": "已实现"
+    },
+    "50": {
+      "id": "G-CAND-55",
+      "loc": "src/server/backup/diff.js:173; src/server/backup/diff.js:20; src/server/backup/check.js:50; src/server/backup/routes.js:66; src/web/settings/DiffPanel.vue:80",
+      "plan": "B07 M1：用户主动选择两份兼容备份的只读差异比对（画师/来源关联/DPY/作品/本地文件增删改摘要，兼容旧版临时迁移视图与站点 PID 归属），不写主库、不自动合并、不比原图。",
+      "ev": "tests/integration/backup/50-readonly-diff.test.js",
+      "status": "已实现"
+    },
+    "53": {
+      "id": "G-CAND-58",
+      "loc": "src/server/platform/ui-pref-catalog.js:16; src/server/backup/retention.js:19; src/server/backup/daily.js:117; src/server/http/routes.js:130; src/web/settings/BackupPanel.vue:172",
+      "plan": "B07 M1：注册 managed_backup_keep_daily（1–365，默认 7，修改即触发超额清理）；清理前校验最新日常备份，保护在用/未完成/待恢复/导入快照与恢复迁移快照。",
+      "ev": "tests/integration/backup/53-daily-retention-config.test.js",
+      "status": "已实现"
+    },
+    "62": {
+      "id": "G-CAND-67",
+      "loc": "src/server/backup/routes.js:13; src/server/backup/create.js:55",
+      "plan": "B07 M1：负向规则——无按单画师独立导出/导入参数与路由，保留完整管理数据备份。",
+      "ev": "tests/unit/backup/62-no-per-artist-export.test.js",
+      "status": "已实现"
+    },
+    "64": {
+      "id": "G-CAND-70",
+      "loc": "src/server/backup/list.js:34; src/server/backup/daily.js:129; src/server/backup/routes.js:58",
+      "plan": "B07 M1：负向规则——listBackups 与 daily 调度不后台复核旧备份完整性，仅用户主动触发单份校验。",
+      "ev": "tests/unit/backup/64-no-background-health-recheck.test.js",
+      "status": "已实现"
+    },
+    "68": {
+      "id": "G-CAND-74",
+      "loc": "src/server/backup/diff.js:173; src/server/backup/routes.js:66; src/web/settings/DiffPanel.vue:80",
+      "plan": "B07 M1：负向规则——diff 仅返回软件内 JSON 摘要，无 diff 导出文件端点与按钮。",
+      "ev": "tests/unit/backup/68-no-diff-file-export.test.js",
+      "status": "已实现"
+    },
+    "70": {
+      "id": "G-CAND-76",
+      "loc": "src/server/backup/format.js:5; src/server/backup/list.js:34; src/web/settings/BackupPanel.vue:41",
+      "plan": "B07 M1：负向规则——_backup_meta、备份列表与界面无个人辨识备注字段与输入。",
+      "ev": "tests/unit/backup/70-no-backup-note.test.js",
+      "status": "已实现"
+    },
+    "762": {
+      "id": "GM-150",
+      "loc": "src/server/backup/format.js:15; src/server/backup/create.js:55; src/server/backup/list.js:64; src/server/backup/routes.js:28; src/web/settings/BackupPanel.vue:53",
+      "plan": "B07 M1：手动导出管理资料排除原图、缓存、凭据、UI 偏好与日志，保留完整管理记录；且禁止导出含凭据原始安全快照。",
+      "ev": "tests/integration/backup/762-manual-export-excludes.test.js",
+      "status": "已实现"
+    },
+    "763": {
+      "id": "GM-151",
+      "loc": "src/server/import/identities.js:3; src/server/import/dpy.js:1",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/763-conservative-identity.test.js; tests/integration/import/779-r1-roundtrip.test.js",
+      "status": "已实现"
+    },
+    "764": {
+      "id": "GM-152",
+      "loc": "src/server/wiring/import-domain.js:21",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/764-safety-snapshot.test.js",
+      "status": "已实现"
+    },
+    "765": {
+      "id": "GM-153",
+      "loc": "src/server/import/merge.js:82",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/765-transaction.test.js",
+      "status": "已实现"
+    },
+    "766": {
+      "id": "GM-154",
+      "loc": "src/server/backup/retention.js:28; src/server/wiring/import-domain.js:26",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/766-retention.test.js; tests/integration/backup/766-import-snapshot-retention.test.js",
+      "status": "已实现"
+    },
+    "767": {
+      "id": "GM-156",
+      "loc": "src/server/backup/format.js:15; src/server/backup/format.js:81; src/server/backup/create.js:55",
+      "plan": "B07 M1：排除 crawl_task/rescan_queue/download_task/restore_pending 等临时任务表；只保留已发布 settled 作品与对应 closed 轮。",
+      "ev": "tests/integration/backup/767-exclude-temp-tasks.test.js",
+      "status": "已实现"
+    },
+    "768": {
+      "id": "GM-157",
+      "loc": "src/server/backup/daily.js:13; src/server/backup/daily.js:62; src/server/backup/daily.js:74; src/server/backup/daily.js:160; src/server/backup/retention.js:19; src/server/backup/create.js:130",
+      "plan": "B07 M1：数据变化时每日至多成功自动备份 1 次（持久化最近成功日与 hash，跨备份目录切换不重复写），无变化不重复写，默认保留最近 7 份。",
+      "ev": "tests/integration/backup/768-daily-at-most-once.test.js",
+      "status": "已实现"
+    },
+    "769": {
+      "id": "GM-158",
+      "loc": "src/server/db/migrations/032_library_backup_columns.sql:3; src/server/library/backup-dir.js:5; src/server/library/path-config.js:73; src/server/library/path-config.js:91; src/server/library/path-config.js:122; src/server/library/routes.js:57; src/web/settings/BackupPanel.vue:132",
+      "plan": "B07 M1：默认同级备份目录、自定义设置/重置端点，且图库迁移后保留自定义目录。",
+      "ev": "tests/integration/backup/769-backup-dir-config.test.js",
+      "status": "已实现"
+    },
+    "770": {
+      "id": "GM-159",
+      "loc": "src/web/settings/ImportPanel.vue:37; src/server/import/merge.js:82",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/770-confirm-view.test.js",
+      "status": "已实现"
+    },
+    "771": {
+      "id": "GM-160",
+      "loc": "src/server/backup/daily.js:13; src/server/wiring/import-domain.js:21; src/server/import/queue.js:50",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/771-snapshot-failure.test.js; tests/integration/import/771-write-protection.test.js; tests/integration/backup/771-daily-failure-silent-log.test.js",
+      "status": "已实现"
+    },
+    "772": {
+      "id": "GM-161",
+      "loc": "src/server/backup/daily.js:13; src/server/backup/daily.js:92; src/server/backup/daily.js:62",
+      "plan": "B07 M1：当日自动备份失败后后台退避重试直到成功，仍保持每日成功不超过 1 次。",
+      "ev": "tests/integration/backup/772-daily-failure-retry.test.js",
+      "status": "已实现"
+    },
+    "773": {
+      "id": "GM-169",
+      "loc": "src/server/db-bootstrap.js:49; src/server/recovery/server.js:6; src/server/backup/restore.js:28; src/server/backup/restore.js:124; src/server/backup/restore.js:91; src/server/recovery/routes.js:7; src/web/recovery/RecoveryGate.vue:60; src/web/main.js:47; src/server/backup/restore.js:112; src/server/backup/restore.js:70",
+      "plan": "B07 M1：启动 quick_check 损坏切入 recovery 模式列出可用备份（不预选不自动恢复），用户选择后写 pending-restore.json，下次启动先 staging 整理校验再留 safety 并原子替换（目标失效时安全回退 recovery 模式）。",
+      "ev": "tests/integration/backup/773-corrupt-recovery-mode.test.js",
+      "status": "已实现"
+    },
+    "774": {
+      "id": "GM-176",
+      "loc": "src/server/backup/pre-migration.js:8; src/server/db-bootstrap.js:35; src/server/db-bootstrap.js:49",
+      "plan": "B07 M1：存在待迁移版本时启动先通过 db.serialize() 生成 migration 原始快照，迁移失败整体回滚且库仍可开（回滚清除 _backup_meta 并切回 WAL）。",
+      "ev": "tests/integration/backup/774-pre-migration-snapshot.test.js",
+      "status": "已实现"
+    },
+    "775": {
+      "id": "GM-181",
+      "loc": "src/server/import/retry.js:3",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/775-write-retry.test.js",
+      "status": "已实现"
+    },
+    "776": {
+      "id": "GM-182",
+      "loc": "src/server/import/queue.js:76; src/server/import/queue.js:84",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/776-real-restart-state.test.js",
+      "status": "已实现"
+    },
+    "777": {
+      "id": "GM-183",
+      "loc": "src/server/import/queue.js:12; src/server/import/queue.js:20",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/777-no-unsaved-coordination.test.js",
+      "status": "已实现"
+    },
+    "778": {
+      "id": "GM-193",
+      "loc": "src/server/import/plan.js:66; src/server/import/files.js:3",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/778-cross-machine.test.js",
+      "status": "已实现"
+    },
+    "779": {
+      "id": "GM-246",
+      "loc": "src/server/backup/format.js:54; src/server/backup/format.js:108; src/server/import/tables.js:39; src/server/import/version-match.js:4; src/server/import/review.js:24; src/server/import/similarity-round-match.js:45; src/server/import/tables.js:60; src/server/import/similarity-dependents.js:3",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/779-reference-remap.test.js; tests/integration/backup/781-daily-manual-same-coverage.test.js; tests/integration/import/779-r1-roundtrip.test.js; tests/integration/import/779-r2-roundtrip.test.js",
+      "status": "已实现"
+    },
+    "780": {
+      "id": "GM-247",
+      "loc": "src/server/db.js:12; src/server/backup/create.js:55",
+      "plan": "B07 M1：WAL + DEFERRED 读快照生成手动备份，不打断后台并发写入且不含开始后的新变化。",
+      "ev": "tests/integration/backup/780-manual-snapshot-consistency.test.js",
+      "status": "已实现"
+    },
+    "781": {
+      "id": "GM-248",
+      "loc": "src/server/backup/format.js:15; src/server/backup/create.js:55; src/server/backup/restore.js:91; src/server/backup/restore.js:124; src/server/backup/restore.js:112",
+      "plan": "B07 M1：daily 与 manual 共用同一 createBackup 生成器与表清单，同数据产出一致覆盖与 dataHash 并可各自完整恢复。",
+      "ev": "tests/integration/backup/781-daily-manual-same-coverage.test.js",
+      "status": "已实现"
+    },
+    "782": {
+      "id": "GM-249",
+      "loc": "src/server/backup/daily.js:13; src/server/backup/daily.js:135; src/server/wiring/backup-domain.js:17; src/server/download/read-model.js:7; src/server/lifecycle/routes.js:50; src/server/backup/daily.js:149",
+      "plan": "B07 M1：15 分钟轻量检查，活跃下载期间主动让位排入退避重试，在 WAL 快照下完成每日备份且不暂停、不取消运行中的下载任务。",
+      "ev": "tests/integration/backup/782-daily-no-download-pause.test.js",
+      "status": "已实现"
+    },
+    "783": {
+      "id": "GM-253",
+      "loc": "src/server/import/queue.js:69; src/server/main.js:201; src/server/wiring/import-domain.js:20",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/783-background-drain.test.js; tests/integration/import/783-cover-drain.test.js",
+      "status": "已实现"
+    },
+    "784": {
+      "id": "GM-254",
+      "loc": "src/server/crawl/engine.js:201; src/server/download/runner.js:26; src/server/cover/generator.js:163; src/server/similarity/runner.js:107",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/784-pending-admission.test.js",
+      "status": "已实现"
+    },
+    "785": {
+      "id": "GM-255",
+      "loc": "src/server/download/runner.js:24; src/server/download/deferred-request.js:17; src/server/cover/generator.js:163; src/server/similarity/drive.js:8",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/785-download-retry-yield.test.js",
+      "status": "已实现"
+    },
+    "786": {
+      "id": "GM-256",
+      "loc": "src/server/import/queue.js:32",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/786-cancel.test.js",
+      "status": "已实现"
+    },
+    "787": {
+      "id": "GM-257",
+      "loc": "src/server/import/queue.js:76; src/server/lifecycle/routes.js:50",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/787-stop-before-start.test.js",
+      "status": "已实现"
+    },
+    "788": {
+      "id": "GM-258",
+      "loc": "artifacts/B07/m2/obligations-m2.md:83",
+      "plan": "按 GM-258 原文保留 GM-257/GM-308/GM-328 基线，核对重启无额外请求。",
+      "ev": "tests/unit/import/788-no-extra-restart-behavior.test.js",
+      "status": "不涉及"
+    },
+    "789": {
+      "id": "GM-259",
+      "loc": "src/server/import/plan.js:14; src/server/import/queue.js:12; src/web/settings/ImportPanel.vue:16; src/server/backup/target.js:5",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/789-readonly-prepare.test.js; tests/unit/import/789-preview-contract.test.js; tests/unit/import/770-confirm-view.test.js",
+      "status": "已实现"
+    },
+    "790": {
+      "id": "GM-260",
+      "loc": "src/server/import/queue.js:12; src/web/settings/ImportPanel.vue:16; src/web/settings/import-model.js:3",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/790-replace-preview.test.js; tests/unit/import/770-confirm-view.test.js",
+      "status": "已实现"
+    },
+    "791": {
+      "id": "GM-261",
+      "loc": "src/server/import/queue.js:26; src/server/import/queue.js:47",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/791-stale-preview.test.js",
+      "status": "已实现"
+    },
+    "792": {
+      "id": "GM-262",
+      "loc": "src/server/import/merge.js:24; src/server/import/queue.js:60; src/server/backup/format.js:108",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/integration/import/792-bad-record.test.js; tests/integration/import/779-r1-roundtrip.test.js; tests/integration/import/779-r2-roundtrip.test.js",
+      "status": "已实现"
+    },
+    "793": {
+      "id": "GM-308",
+      "loc": "src/server/lifecycle/routes.js:50; src/server/import/queue.js:76",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/793-exit.test.js",
+      "status": "已实现"
+    },
+    "794": {
+      "id": "GM-328",
+      "loc": "src/server/import/queue.js:76; src/server/import/queue.js:12",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/794-reselect-after-restart.test.js",
+      "status": "已实现"
+    },
+    "1071": {
+      "id": "RUN-05",
+      "loc": "src/server/lifecycle/routes.js:50; src/server/import/queue.js:76",
+      "plan": "B07 M2 逐字义务与同编号可运行用例。",
+      "ev": "tests/unit/import/1071-running-exit.test.js",
+      "status": "已实现"
+    }
+  }
+}

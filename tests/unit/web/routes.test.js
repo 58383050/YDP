@@ -25,3 +25,31 @@ test('499 定位器不猜测匹配：非精确形态一律回 home，不按名�
     assert.deepEqual(parseHash(bad), { page: 'home' }, bad);
   }
 });
+
+// B04 M3（§5.4）：#/dashboard＝S04 抓取仪表盘唯一入口形态；非精确形态（尾随路径/查询、
+// 猜测形态）不解析——四内页切换是组件内页签（seq 271），不进入路由深链形态。
+test('M3 #/dashboard 精确形态解析；尾随路径与查询回 home', () => {
+  assert.deepEqual(parseHash('#/dashboard'), { page: 'dashboard' });
+  for (const bad of [
+    '#/dashboard/',        // 尾随斜杠不猜测
+    '#/dashboard/ports',   // 深链后缀不解析（页签切换不经 hash）
+    '#/dashboard/task/',   // 空任务标识不猜测（M4 精确形态见 routes-m4.test.js）
+    '#/dashboard?tab=x',   // 查询串不解析
+    '#/dashboardx',        // 前缀相似不匹配
+  ]) {
+    assert.deepEqual(parseHash(bad), { page: 'home' }, bad);
+  }
+});
+
+// B09 第三段（seq 524）：杂图反查结果页＝#/misc-search 精确形态；不做第二套路由表。
+test('B09 #/misc-search 精确形态解析；尾随路径/查询/前缀相似一律回 home', () => {
+  assert.deepEqual(parseHash('#/misc-search'), { page: 'misc-search' });
+  for (const bad of [
+    '#/misc-search/',
+    '#/misc-search?batch=7',
+    '#/misc-search/batches/7',
+    '#/misc-searchx',
+  ]) {
+    assert.deepEqual(parseHash(bad), { page: 'home' }, bad);
+  }
+});

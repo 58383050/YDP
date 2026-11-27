@@ -6,15 +6,15 @@
 // 确认类结论写入面拆至 confirm.js（各 kind 写入体：确认即绑定、账号级继承、relink 快照、
 // 495 闸门、497 封印）；kind→写入逻辑的分派点留在本文件（与 KINDS 权威同文件，无第二份 kind 表示）。
 // 台账导入导出拆至 transfer.js（文件契约两端）；本文件不持有它们的重复表示。
-// 跨域调用（§3.3 登记）：identity/binding.js#writeBinding·unbindAccount（绑定唯一写路径）、
+// 跨域调用（§3.3 登记）：attribution/undo.js→identity/binding.js#writeBinding·unbindAccount（绑定唯一写路径）、
 // library/repair.js#buildRepairPlan（经组合根注入，本文件不 import library）。
 import { badRequest, notFound, conflict } from '../errors.js';
-import { writeBinding, unbindAccount } from '../identity/binding.js';
 import * as ownership from './ownership.js';
 import { sourceHref, authorUidField } from './source-links.js';
 import { createTask } from './ai-proposals.js';
 import { confirmWorkOwner, confirmArtistLabel, confirmSourceLink, confirmAccountBinding, confirmSocietyRuling, confirmFileRepair, latestRepairPlan, sha256Of } from './confirm.js';
 import { exportRecords, importRecords } from './transfer.js';
+import { createUndo } from './undo.js';
 
 // [选择] S1：review_item.kind 的统一枚举（唯一权威）。八类＝本批受理面实际需要全集；
 // 63 负向断言由 tests/unit/attribution/reminder-type-negative.test.js 承载（清单外 0 命中）。
@@ -179,71 +179,6 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     return { decision, item: attributionRepo.getItem(item.id), ownership: effect.attribution ?? null };
   }
 
-  // ---- 撤销（端点 #5）：status 生命周期位＋before 真实恢复＋审计入链 ----
-  function undoDecision(decisionId) {
-    if (!Number.isInteger(decisionId) || decisionId <= 0) throw badRequest('invalid_id');
-    const decision = attributionRepo.getDecision(decisionId);
-    if (!decision) throw notFound('decision_not_found');
-    if (decision.status !== 'applied') throw conflict('not_undoable');        // 已撤销：真实反馈
-    if (decision.verdict === 'undo') throw conflict('not_undoable');           // 撤销记录自身无可恢复 before，不可再撤销
-    if (attributionRepo.hasAppliedSuccessor(decisionId)) throw conflict('not_undoable'); // 已被后继覆盖
-    const item = requireItem(decision.itemId);
-    // 497/G513(3)：已执行文件操作不可逆恢复 → 明确拒绝普通撤销、不返回假 restored；
-    // 合法安全纠错路径＝按 G518 重新受理并逐项批准新清单（执行回执在 evidence 可回查）。
-    if (item.kind === 'file_repair' && decision.verdict === 'confirm' && repairExecuted(item, decisionId)) {
-      throw conflict('repair_executed_not_undoable');
-    }
-
-    // 恢复写入同样统一事务（B03）：快照恢复+生命周期位+undo 审计行同生共死。
-    attributionRepo.transaction(() => {
-      if (decision.verdict === 'confirm' && Array.isArray(decision.before.ownership)) {
-        for (const snapshot of decision.before.ownership) {
-          ownership.restoreOwnershipSnapshot(attributionRepo, snapshot);
-        }
-      }
-      if (decision.verdict === 'confirm' && item.kind === 'account_ownership') {
-        // account_ownership：新建绑定→解绑恢复；改判→按 before 绑回原画师。
-        const touched = decision.payload.accountId;
-        if (Number.isInteger(touched)) {
-          const wasNew = !decision.before.accounts.some((a) => a.id === touched);
-          if (wasNew) unbindAccount(identityRepo, touched);
-          else {
-            const prev = decision.before.accounts.find((a) => a.id === touched);
-            const account = identityRepo.getAccount(touched);
-            if (account && prev && account.artist_id !== prev.artistId) {
-              writeBinding(identityRepo, {
-                artistId: prev.artistId,
-                platform: account.platform,
-                accountUid: account.account_uid,
-                displayName: account.display_name,
-                origin: 'manual',
-              });
-            }
-          }
-        }
-      }
-      if (decision.verdict === 'other_note') {
-        attributionRepo.setItemNote(item.id, decision.before.note);
-        if (Number.isInteger(decision.before.taskId)) attributionRepo.deleteProposal(decision.before.taskId);
-      }
-      if (Array.isArray(decision.before.conflictsClosed)) {
-        for (const c of decision.before.conflictsClosed) attributionRepo.setItemStatus(c.id, c.status);
-      }
-      if (decision.before.itemStatus) attributionRepo.setItemStatus(item.id, decision.before.itemStatus);
-
-      attributionRepo.markDecisionUndone(decisionId);
-      attributionRepo.addDecision({
-        itemId: item.id,
-        verdict: 'undo',
-        payload: { undoOf: decisionId, operator: OPERATOR },
-        before: {},
-        supersedes: decisionId,
-      });
-    });
-    changed();
-    return { restored: true, item: attributionRepo.getItem(item.id) };
-  }
-
   // 497 执行闭合判定（repairApproval.read 与 undoDecision 共用同一谓词，单一表示）
   function repairExecuted(item, decisionId) {
     return item.evidence.some(
@@ -306,10 +241,19 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     return { item: attributionRepo.getItem(itemId) };
   }
 
+  const undo = createUndo({
+    attributionRepo,
+    identityRepo,
+    requireItem,
+    repairExecuted,
+    changed,
+    operator: OPERATOR,
+  });
+
   return {
     receiveItem,
     applyDecision,
-    undoDecision,
+    undoDecision: undo.undoDecision,
     repairApproval,
     listView,
     editNote,

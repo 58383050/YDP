@@ -1,0 +1,38 @@
+﻿artifacts/B05/evidence/receipts.md:36:**本批 `listPairFailures` 的现行交付状态只在本节赋值一次；报告与机读结论只引用本节，不重述。**
+artifacts/B05/evidence/receipts.md:38:- **缺口项**：失败行的 gates 生产消费路径。店侧不再公开 `listPairFailures`（r45 撤除：无生产读者，
+artifacts/B05/m5/build/report-r44b.md:26:| `:8` | `B05_M5_FIX_G: DONE 3 / PARTIAL 1（未交付项＝listPairFailures 的生产消费路径／ports 键，归属 @B04；店侧函数与真库用例已由 r42-2 落地）` |
+artifacts/B05/m5/build/report-r44b.md:27:| `:11` | `R41-02 listPairFailures：店侧函数与真库用例已落地（r42-2）；未交付的是生产消费路径／ports 键，归属 @B04（原文与反证见 §3）；verify-readers.mjs PASS。` |
+artifacts/B05/m5/build/report-r44b.md:28:| `:87` | `## §3 R41-02 listPairFailures 交付状态（店侧已落地，生产消费路径挂 @B04）` |
+artifacts/B05/m5/build/report-r44b.md:30:| `:121—123` | `listPairFailures 店侧函数与真库用例已落地（r42-2），未交付的是生产消费路径／ports 键（@B04）；其特有的「necessaryPairs 同查询内联过滤」只在 gates 资格判定时才有意义，随消费方同批接入才不会形成第二套失败事实源。` |
+artifacts/B05/m5/build/report-r44b.md:31:| `:145—147` | `未交付项仅 listPairFailures 的生产消费路径（消费方 gates 未实现，@B04 归属，去向见 artifacts/B05/evidence/receipts.md「M5 缺口」节）；店侧函数与真库用例已由 r42-2 落地` |
+artifacts/B05/m5/build/report-r44b.md:32:| `:155—156` | `listPairFailures 店侧函数（r42-2）已落地，但其唯一生产消费方（gates 例外资格 (c)② 条件③）随 @B04 接入；真库用例只把「无人读」装饰成「有人读」，不构成生产消费方，故该读面的生产消费路径仍挂 @B04（见 §1）。` |
+artifacts/B05/m5/build/report-r45.md:8:| R18-02 无读者的公开面 | 撤除店侧 `listPairFailures` 公开键（`src` 内 `rg` 已 0 命中）；「失败可查回」改由唯一生产读面 `listPairFacts` 承担，`COLUMNS` 补 `reason` | `pair-store.js`（`COLUMNS`）、`683-pair-failure.test.js` |
+artifacts/B05/m5/build/report-r45.md:11:R18-02 的取舍理由：最高要求 1 与 4 在此冲突——「M5 已交付失败可查回」要保留，但「无调用方的公开面不得存在」禁止留 `listPairFailures`。
+artifacts/B05/m5/build/report-r45.md:13:它此前漏了 `reason` 列，补上即满足「失败可查回」；`listPairFailures` 特有的 `necessaryPairs` 内联过滤只服务 gates 的
+artifacts/B05/m5/build/report-r45.md:38:✖ 683 listPairFailures：只返回 workIds 内且页对键 ∈ necessaryPairs 的 failed 行
+artifacts/B05/m5/build/report-r45.md:39:✖ 683 listPairFailures：无序页对按规范化键命中，completed 行永不返回
+artifacts/B05/m5/build/report-r45.md:40:✖ 683 listPairFailures：cover_unavailable 行不冒充解码确定性，空入参恒空
+artifacts/B05/m5/build/report-r45.md:41:✖ 683 listPairFailures：多页作品按 pageKey 区分，不把同 workId 另一页并入
+artifacts/B05/m5/build/report-r45.md:52:`pair-store.js` 现在：写侧 `savePairFact` 用 `normalizePair` 定序后写四列；读侧 `listPairFailures` 已撤，
+artifacts/B05/m5/build/report-r45.md:60:✔ 683 店侧不公开无生产读者的失败读面：listPairFailures 不作为店侧键存在
+artifacts/B05/m5/build/report-r45.md:66:撤掉 `listPairFailures` 后跑全量：生产域（组合根端口、失败落账、一轮推进）全部仍绿，只有原先直调店侧的用例需要改写。
+artifacts/B05/m5/build/report-r45.md:72:PASS ZERO-READER keys=1214          # 明细中已无 createPairStore.listPairFailures
+artifacts/B05/m5/build/report-r45.md:74:$ rg -n "listPairFailures" src
+artifacts/B05/m5/build/report-r45.md:79:`TEST_ONLY` 里也不再有它（原为 `TEST_ONLY createPairStore.listPairFailures ... src=0 tests=9`）。
+artifacts/B05/m5/build/report-r44.md:11:扫描命令：`Select-String -LiteralPath artifacts/B05/m5/build/report-r41.md -Encoding utf8 -Pattern "listPairFailures|消费路径|消费方|待接入|同批接入|缺口|未交付|@B04|ports"`
+artifacts/B05/m5/build/report-r44.md:15:| 8 | 未交付项＝`listPairFailures` 的生产消费路径／ports 键，归属 `@B04`；店侧函数与真库用例已由 r42-2 落地 | 基准口径，不改 |
+artifacts/B05/m5/build/report-r44.md:16:| 11 | `- R41-02 `listPairFailures`：按「不该在无消费方时存在」处置，原文与反证见 §3；`verify-readers.mjs` PASS。` | 改前冲突①（已消除） |
+artifacts/B05/m5/build/report-r44.md:17:| 87 | `## §3 R41-02 listPairFailures 零读者处置` | 改前冲突②（已消除） |
+artifacts/B05/m5/build/report-r44.md:19:| 98 | `rg -c "listPairFailures" src tests -> 0 命中` | 改前冲突③（已消除：补时点标注） |
+artifacts/B05/m5/build/report-r44.md:25:| 121—122 | `listPairFailures` 特有的「`necessaryPairs` 同查询内联过滤」只在 gates 资格判定时才有意义，届时与判定同批引入才不会形成第二套失败事实源。 | 改前冲突⑥（已消除：补店侧已落地＋`@B04`） |
+artifacts/B05/m5/build/report-r44.md:27:| 144—147 | 未交付项仅 `listPairFailures` 的生产消费路径（消费方 gates 未实现，`@B04` 归属……） | 基准口径，不改 |
+artifacts/B05/m5/build/report-r44.md:43:| `:87` | `## §3 R41-02 listPairFailures 交付状态（只引用账目，不在此节赋值）` | 引用 |
+artifacts/B05/m5/build/report-r44.md:44:| `:98` | `rg -c "listPairFailures" src tests -> 0 命中（exit=1，r41 时点；r42-2 落地后见 §3.3）` | 时点已标注 |
+artifacts/B05/m5/build/report-r41.md:11:- R41-02 `listPairFailures`：交付状态不在本行赋值，见 `artifacts/B05/evidence/receipts.md`「M5 缺口」节（原文与反证见 §3）；`verify-readers.mjs` PASS。
+artifacts/B05/m5/build/report-r41.md:87:## §3 R41-02 `listPairFailures` 交付状态（只引用账目，不在此节赋值）
+artifacts/B05/m5/build/report-r41.md:93:> `listPairFailures({ workIds, necessaryPairs }) -> [{ workId, pageKey, peerWorkId, peerPageKey, reason }]`＝给定作品集合内的终态失败行（仅 `state='failed'`，且同一次查询内联过滤：页对键 ∈ `necessaryPairs`＝本次传入的该组当前必要页对集合——无临时映射、不二次查询；**唯一消费方＝gates 的【例外资格】(c)②形态 2**——解码确定性的在案表示……经组合根注入，不深引用本模块……）
+artifacts/B05/m5/build/report-r41.md:98:$ rg -c "listPairFailures" src tests      -> 0 命中（exit=1，r41 时点；r42-2 落地后见 §3.3）
+artifacts/B05/m5/build/report-r41.md:113:本批 `listPairFailures` 的现行交付状态、未交付段与 `@B04` 归属，唯一赋值点是
+artifacts/B05/m5/build/report-r41.md:122:与 `reason`（§2.5 在真实表上读回；r45 起 `COLUMNS` 含 `reason`）。`listPairFailures` 特有的
+artifacts/B05/m5/build/report-r41.md:145:   本批 `listPairFailures` 的未交付段与归属不在本节赋值，见 `artifacts/B05/evidence/receipts.md`
+artifacts/B05/m5/build/report-r41.md:153:   `listPairFailures` 店侧函数（r42-2）已落地，但其唯一生产消费方（gates 例外资格 (c)② 条件③）随 `@B04` 接入；

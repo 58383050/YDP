@@ -1,0 +1,99 @@
+✔ 131/260/272 默认清单与筛选/搜索：其余状态经 all 可查，不因默认筛选被删除 (1.7746ms)
+✔ 278/279/284 分栏比例：默认 35%，拖动按可读自适应上下界钳制，不写死像素 (0.1879ms)
+✔ 283/284 窄屏列表→详情二级视图：按两栏可读宽度自适应 (0.1264ms)
+✔ 287 主分组手风琴：单开、新开旧关、再点当前收起（允许全收起） (0.1307ms)
+✔ 288/289 跨任务继承组别类型：有展开组则沿用，无展开组保持全收起 (0.1254ms)
+✔ 290/291/295 Y>P>D 异常优先：只认可信异常，无异常则次级全收起 (0.1986ms)
+✔ 292/293/306/307/308 来源次级单开：点新替换旧、再点当前收起到零 (0.1296ms)
+✔ 294/295/308/309/310 运行中新可信异常：手动查看不抢占，全收起才按 Y>P>D 自动展开 (0.1236ms)
+✔ 297/298/311/312 切画师：新任务可信异常优先，其次沿用已开来源，都不满足全收起 (0.1827ms)
+✔ 306 来源进度面单开：Y/P/D 与低频来源共用同一展开键，跨任务不继承低频详情 (0.3004ms)
+✔ 299/306—312 时间线：外层真实时间倒序；已恢复故障链合并为一条、内部步骤正序 (0.35ms)
+✔ 300—305/314/315/318 事件详情单开：点新收旧开新、再点当前收起、新事件不抢占 (0.2228ms)
+✔ 313—319/331/332/333 最近一轮来源卡通栏详情：单开替换、再点收起、跨任务继承 (0.1102ms)
+✔ 326—330/328/329/D006/D007 历史轮次多开：再点同轮只收本轮，切任务/切页全收起 (0.1858ms)
+✔ 321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0 (0.2599ms)
+✔ 307 故障链展开状态继承：展开失败事件→同链恢复合并→合并条目仍按链身份展开 (0.3067ms)
+✖ 307-09 同链两条未恢复失败各自独立键：点A只展开A、点B只展开B（同一时刻最多一条） (1.1358ms)
+✖ 307-07 未展开(null)时同链恢复合并：不自动展开 (0.2331ms)
+✖ 307-08 展开链A的失败 → 无关链B恢复合并 → 链A仍展开 (0.236ms)
+✔ 307-10 合并条目再点一次收起（迁移后的链键可再点收起到零） (0.1338ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 17
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138.546
+
+✖ failing tests:
+
+test at tests\unit\web\task-state.test.js:213:1
+✖ 307-09 同链两条未恢复失败各自独立键：点A只展开A、点B只展开B（同一时刻最多一条） (1.1358ms)
+  AssertionError [ERR_ASSERTION]: 未合并失败按独立事件键，不按链共用一键
+  + actual - expected
+  
+  + 'chain:c9'
+  - 'event:3'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/task-state.test.js:223:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'chain:c9',
+    expected: 'event:3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\web\task-state.test.js:234:1
+✖ 307-07 未展开(null)时同链恢复合并：不自动展开 (0.2331ms)
+  AssertionError [ERR_ASSERTION]: 改前未合并失败为 chain:c9 → 本用例红
+  + actual - expected
+  
+  + 'chain:c9'
+  - 'event:3'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/task-state.test.js:236:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'chain:c9',
+    expected: 'event:3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\web\task-state.test.js:246:1
+✖ 307-08 展开链A的失败 → 无关链B恢复合并 → 链A仍展开 (0.236ms)
+  AssertionError [ERR_ASSERTION]: 链 A 失败按独立事件键展开（改前为 chain:a → 本用例红）
+  + actual - expected
+  
+  + 'chain:a'
+  - 'event:3'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/task-state.test.js:251:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'chain:a',
+    expected: 'event:3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

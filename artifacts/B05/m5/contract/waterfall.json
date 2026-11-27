@@ -1,0 +1,313 @@
+{
+  "domain": "waterfall",
+  "modules": [
+    {
+      "id": "waterfall/routes",
+      "path": "src/server/waterfall/routes.js",
+      "kind": "server",
+      "problem": "提供瀑布流首屏相似启动与手动刷新补扫入口",
+      "exports": [
+        "createWaterfallRoutes"
+      ],
+      "dependsOn": [
+        "similarity/runner#startForSelection",
+        "similarity/repository#getRoundById",
+        "similarity/repository#getLatestRound",
+        "similarity/repository#listCompletedRoundsAfter",
+        "crawl/queue#submit",
+        "crawl/drain#requestDrain"
+      ],
+      "changeReason": "GM-092/300 相似只读入口与手动刷新",
+      "seqs": [
+        683,
+        755
+      ],
+      "sourceRef": "§4:747, §1:21, §1:32, §2:471-474, §2:519-521",
+      "notes": "submitCacheRescan 仅在封面提供方就位后注入。"
+    },
+    {
+      "id": "waterfall/foundation",
+      "path": "src/server/waterfall/foundation.js",
+      "kind": "server",
+      "problem": "先构造瀑布流仓库与唯一全序投影供后续域消费",
+      "exports": [
+        "createWaterfallFoundation"
+      ],
+      "dependsOn": [
+        "waterfall/repository#createWaterfallRepository",
+        "waterfall/order#createWaterfallOrder",
+        "dpy/repository#listMarkers"
+      ],
+      "changeReason": "GM-031/319 瀑布流基础投影",
+      "seqs": [
+        676,
+        688
+      ],
+      "sourceRef": "§4:748, §1:14, §1:26, §2:114-116",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/order",
+      "path": "src/server/waterfall/order.js",
+      "kind": "server",
+      "problem": "生成唯一可见全序并放入连续簇块",
+      "exports": [
+        "createWaterfallOrder",
+        "orderKeys"
+      ],
+      "dependsOn": [
+        "waterfall/repository#cardsOf",
+        "waterfall/repository#postedAtOf",
+        "waterfall/repository#postedAtOfSource",
+        "waterfall/filter#applyDownloadFilter",
+        "waterfall/filter#applyBoundary",
+        "similarity/cluster#orderWithClusters"
+      ],
+      "changeReason": "GM-031/319 瀑布流可见全序唯一实现",
+      "seqs": [
+        676,
+        688
+      ],
+      "sourceRef": "§4:749, §1:14, §1:26, §2:336-350",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/domain",
+      "path": "src/server/waterfall/domain.js",
+      "kind": "server",
+      "problem": "装配唯一瀑布流视图并接入相似域只读面",
+      "exports": [
+        "createWaterfallDomain"
+      ],
+      "dependsOn": [
+        "waterfall/view#createWaterfallView"
+      ],
+      "changeReason": "GM-031 瀑布流域视图装配",
+      "seqs": [],
+      "sourceRef": "§4:750, §2:359-360",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/view",
+      "path": "src/server/waterfall/view.js",
+      "kind": "server",
+      "problem": "读卡片行并按唯一全序装配视图载荷",
+      "exports": [
+        "createWaterfallView"
+      ],
+      "dependsOn": [
+        "waterfall/order#orderKeys",
+        "similarity/repository#getLatestCompletedRound",
+        "similarity/repository#listClusters",
+        "similarity/cluster#clusterKey"
+      ],
+      "changeReason": "GM-031/032/033 可见全序装配与展开",
+      "seqs": [
+        676,
+        677,
+        678
+      ],
+      "sourceRef": "§4:751, §1:14, §1:15, §1:16, §2:353-369",
+      "notes": "§1:16 将 postedAtOf 记为 WF/VIEW，§2:382-384 归 WF/REPO；本表按 §2 将日期读面落在 waterfall/repository。"
+    },
+    {
+      "id": "waterfall/filter",
+      "path": "src/server/waterfall/filter.js",
+      "kind": "server",
+      "problem": "按下载谓词与 DPY 边界筛选卡片并放行合格补回",
+      "exports": [
+        "applyBlacklist",
+        "excludeDownloaded",
+        "onlyUndownloaded",
+        "downloadFilterOf",
+        "applyDownloadFilter",
+        "boundaryBreak",
+        "applyBoundary"
+      ],
+      "dependsOn": [
+        "dpy/marker#seenStateOf",
+        "waterfall/repository#recoveryOf",
+        "waterfall/repository#postedAtOfSource"
+      ],
+      "changeReason": "GM-013/092/093 DPY 边界与补回突破筛选",
+      "seqs": [
+        751,
+        755,
+        756
+      ],
+      "sourceRef": "§4:752, §1:28, §1:32, §1:33, §2:413-426",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/repository",
+      "path": "src/server/waterfall/repository.js",
+      "kind": "server",
+      "problem": "提供已发布页日期准入页与补回事实的只读面",
+      "exports": [
+        "createWaterfallRepository",
+        "artistOf",
+        "cardsOf",
+        "pagesOf",
+        "postedAtOf",
+        "postedAtOfSource",
+        "admittedPagesOf",
+        "recoveryOf"
+      ],
+      "dependsOn": [
+        "crawl/repository#latestTaskRoundForArtist",
+        "crawl/repository#listPublishedPages",
+        "crawl/repository#listPendingWorks"
+      ],
+      "changeReason": "GM-031/092/093 页日期与准入读面",
+      "seqs": [
+        678,
+        683,
+        751,
+        755,
+        756
+      ],
+      "sourceRef": "§4:753, §1:21, §1:28, §1:32, §1:33, §2:373-409",
+      "notes": "§1:16 与 §2:382-384 的日期读面归属差异见 waterfall/view 的 notes。"
+    },
+    {
+      "id": "waterfall/similarity-model-test",
+      "path": "tests/unit/waterfall/similarity-model.test.js",
+      "kind": "test",
+      "problem": "断言相似轮次 URL 游标推进与画师范围纯函数",
+      "exports": [],
+      "dependsOn": [
+        "web/similarity-model#similarityRoundUrl",
+        "web/similarity-model#similarityRoundsUrl",
+        "web/similarity-model#readSimilarityCursor",
+        "web/similarity-model#writeSimilarityCursor",
+        "web/similarity-model#isInScope"
+      ],
+      "changeReason": "GM-319/320 游标与范围纯函数",
+      "seqs": [
+        689
+      ],
+      "sourceRef": "§4:774, §1:27",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/dpy-model-test",
+      "path": "tests/unit/waterfall/dpy-model.test.js",
+      "kind": "test",
+      "problem": "断言卡片到 DPY 锚点的纯函数推导",
+      "exports": [],
+      "dependsOn": [
+        "web/dpy-model#dpyAnchor"
+      ],
+      "changeReason": "GM-040 锚点推导",
+      "seqs": [
+        752
+      ],
+      "sourceRef": "§4:775, §1:29",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/cluster-order-test",
+      "path": "tests/integration/waterfall/cluster-order.test.js",
+      "kind": "test",
+      "problem": "验证真实视图的页级簇排序与新轮运行期旧簇复用",
+      "exports": [],
+      "dependsOn": [
+        "waterfall/view#createWaterfallView",
+        "waterfall/order#orderKeys",
+        "similarity/repository#getLatestCompletedRound",
+        "similarity/repository#listClusters"
+      ],
+      "changeReason": "GM-031/033/034 视图簇排序",
+      "seqs": [
+        676,
+        678,
+        679
+      ],
+      "sourceRef": "§4:778, §1:14, §1:16, §1:17",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/dpy-filter-test",
+      "path": "tests/integration/waterfall/dpy-filter.test.js",
+      "kind": "test",
+      "problem": "验证真实视图与 HTTP 的 DPY 边界筛选和补回",
+      "exports": [],
+      "dependsOn": [
+        "waterfall/filter#applyBoundary",
+        "waterfall/filter#applyDownloadFilter",
+        "waterfall/filter#boundaryBreak",
+        "waterfall/repository#recoveryOf"
+      ],
+      "changeReason": "GM-013/092/093 边界筛选与补回突破",
+      "seqs": [
+        751,
+        755,
+        756
+      ],
+      "sourceRef": "§4:779, §1:28, §1:32, §1:33",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/cluster-spec",
+      "path": "tests/e2e/waterfall/cluster.spec.js",
+      "kind": "test",
+      "problem": "验证簇默认展开无组别标记与完成只消费一次",
+      "exports": [],
+      "dependsOn": [
+        "web/waterfall-page#default",
+        "web/similarity-session#createSimilaritySession",
+        "similarity/cluster#buildClusters"
+      ],
+      "changeReason": "GM-032/136/319/320/RUN-02 簇界面与完成消费",
+      "seqs": [
+        682,
+        688,
+        689,
+        1068,
+        677,
+        1041
+      ],
+      "sourceRef": "§4:782, §1:20, §1:26, §1:27, §1:40",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/dpy-spec",
+      "path": "tests/e2e/waterfall/dpy.spec.js",
+      "kind": "test",
+      "problem": "验证右键确认只提交锚点且不即时过滤",
+      "exports": [],
+      "dependsOn": [
+        "web/card-context-menu#default",
+        "web/dpy-confirm-dialog#default",
+        "web/waterfall-api#markDpy",
+        "web/dpy-confirm#createDpyConfirm"
+      ],
+      "changeReason": "GM-040/045/046 DPY 右键与确认",
+      "seqs": [
+        752,
+        753,
+        754,
+        757
+      ],
+      "sourceRef": "§4:783, §1:29, §1:30, §1:31",
+      "notes": ""
+    },
+    {
+      "id": "waterfall/admission-spec",
+      "path": "tests/e2e/waterfall/admission.spec.js",
+      "kind": "test",
+      "problem": "验证 DOM 按可见区域渲染且不跳过作品准入与发布门槛",
+      "exports": [],
+      "dependsOn": [
+        "web/waterfall-page#default",
+        "waterfall/routes#createWaterfallRoutes"
+      ],
+      "changeReason": "GM-300/324 DOM 可见区域与准入门槛",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§2:683, §6:683",
+      "notes": "B03 整改：683 第二句此前只有服务端断言。"
+    }
+  ]
+}

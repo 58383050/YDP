@@ -5,16 +5,9 @@
 //        文件夹缺席后的清除只经 library/removal.js（唯一删除入口）。
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseImageName, isRotationSidecar, isImageFileName, rel } from './naming.js';
-
-// 目录枚举的唯一出处：图库根下的画师目录与画师目录下的一层子目录都走这里。
-export function listSubdirs(fsOps, dir) {
-  return fsOps
-    .readdirSync(dir, { withFileTypes: true })
-    .filter((e) => e.isDirectory())
-    .map((e) => e.name)
-    .sort();
-}
+import { parseImageName, isRotationSidecar, isImageFileName, rel, identityOf } from './naming.js';
+import { contentKeyOfFile } from './content-key.js';
+import { listSubdirs } from './directory.js';
 
 function listFileNames(fsOps, dir) {
   return fsOps
@@ -24,7 +17,9 @@ function listFileNames(fsOps, dir) {
     .sort();
 }
 
-export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps = fs }) {
+// 版本归属唯一入口：attributeVersion 输入（来源站点/PID/页、文件实际内容键）→ 版本行 id 或 null。
+// 扫描不自行推断「当前版」；无法验证的字节不登记版本归属。
+export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps = fs, attributeVersion }) {
   function scanDir(dir, relDir, artistId, result) {
     for (const name of listFileNames(fsOps, dir)) {
       if (isRotationSidecar(name)) continue;
@@ -38,16 +33,31 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       }
       // 572：可靠匹配 = 文件名中的画师名与目录名（＝画师名＝真值）一致。
       // 子目录是按名分组的容器，不是画师身份，故子目录内文件仍与画师目录名比对。
-      if (parsed.artist === null || parsed.artist !== relDir.split('/')[0]) {
+      const folderName = relDir.split('/')[0];
+      // Y 文法（1030）：画师名是标签之一——有标签时按标签表核对画师/目录一致性（O-04 收敛）；
+      // 无标签时文件名不含画师信息、目录名承载归属，不构成矛盾。P/D 文法：画师名是独立段，按 artist 段核对。
+      const isYanderePrefixed = parsed.host === 'yande.re';
+      const matchesFolder = isYanderePrefixed || parsed.artist === folderName;
+      if (!matchesFolder) {
         result.unattributed.push(relPath);
         continue;
       }
       const existing = repo.getFile(artistId, relPath);
+      const identity = identityOf(parsed);
+      const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
+      const contentKey = contentKeyOfFile(path.join(dir, name));
+      // 字节未变时保留既有归属（它是对这批字节建立的事实）；字节变了才重新按内容核验。
+      const unchanged = existing != null && existing.contentKey === contentKey;
+      const versionId = unchanged
+        ? existing.versionId
+        : attributeVersion({ source: identity.source, sourcePid: identity.sourcePid, pageKey, contentKey });
       repo.upsertFile({
         artistId,
         relPath,
         present: existing ? existing.present : 1,
         owned: 1,
+        contentKey,
+        versionId,
       });
       result.updated.push(relPath);
     }

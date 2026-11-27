@@ -1,0 +1,96 @@
+=== 1030 red (naming.js missing) ===
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\download\naming.js' imported from D:\program files\tools\codeg-YDP\tests\unit\download\1030-site-naming.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js'
+}
+
+Node.js v24.21.0
+✖ tests\unit\download\1030-site-naming.test.js (138.1362ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.9327
+
+✖ failing tests:
+
+test at tests\unit\download\1030-site-naming.test.js:1:1
+✖ tests\unit\download\1030-site-naming.test.js (138.1362ms)
+  'test failed'
+
+=== 1031 first-run green (existing impl) ===
+✔ 1031 失败无限自动重试，成功后不重下，且无暂停取消入口 (997.9826ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1474.0406
+
+=== 1066 red (source-selection.js missing) ===
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\download\source-selection.js' imported from D:\program files\tools\codeg-YDP\tests\unit\download\1066-static-version-selection.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/download/source-selection.js'
+}
+
+Node.js v24.21.0
+✖ tests\unit\download\1066-static-version-selection.test.js (152.4048ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 169.4794
+
+✖ failing tests:
+
+test at tests\unit\download\1066-static-version-selection.test.js:1:1
+✖ tests\unit\download\1066-static-version-selection.test.js (152.4048ms)
+  'test failed'
+
+=== 1070 first-run green (existing impl) ===
+✔ 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口 (209.0483ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 692.0071
+

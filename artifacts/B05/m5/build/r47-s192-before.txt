@@ -1,0 +1,9 @@
+﻿src/server/similarity\comparator.js:162:export async function metricsOfPair(coverA, coverB) {
+src/server/similarity\comparator.js:164:    const err = new Error('cover_unavailable');
+src/server/similarity\comparator.js:165:    err.code = 'cover_unavailable';
+src/server/similarity\executor.js:23:        repository.recordPairFailure({ artistId, roundId, ...pair, pairOrigin: origin, reason: 'cover_unavailable' });
+src/server/similarity\executor.js:24:        const err = new Error('cover_unavailable');
+src/server/similarity\executor.js:25:        err.code = 'cover_unavailable';
+src/server/similarity\executor.js:28:      const metrics = await metricsOfPair(facts[0].cover, facts[1].cover);
+src/server/similarity\pair-store.js:66:    recordPairFailure(pair) {
+src/server/similarity\repository.js:24:      recordPairFailure: pairs.recordPairFailure,

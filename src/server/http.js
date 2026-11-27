@@ -86,7 +86,13 @@ function readBody(req) {
 }
 
 export function createHandler({ routes, staticRoot }) {
-  return async function handle(req, res) {
+  // 在途 /api 请求计数（B05 M3 seq 109）：入口 +1、finally −1，唯一读者＝POST /api/exit 的
+  // 排空判定（只读 inflight()）。静态资源不计：sendStatic 的 pipe 在 handler 返回后仍在写，
+  // 但退出时截断静态流不造成数据损失（本应用自带 bundle），把 pipe 纳入计数会牵动体积。
+  let inflight = 0;
+  async function handle(req, res) {
+    const isApi = typeof req.url === 'string' && req.url.startsWith('/api');
+    if (isApi) inflight += 1;
     try {
       const url = new URL(req.url, `http://${req.headers.host ?? '127.0.0.1'}`);
       res.setHeader('Content-Security-Policy', "connect-src 'self'");
@@ -113,7 +119,9 @@ export function createHandler({ routes, staticRoot }) {
             // （stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。
             if (!route.raw) sendJson(res, 200, value);
           } catch (err) {
-            sendJson(res, err.status ?? 500, { error: err.message ?? 'internal' });
+            // err.payload＝错误体需带原因/分类字段时由抛出方给出（如预览端点 reason／outcome）；
+            // 未给出时沿用既有「error＝message」形态。
+            sendJson(res, err.status ?? 500, err.payload ?? { error: err.message ?? 'internal' });
           }
           return;
         }
@@ -127,6 +135,11 @@ export function createHandler({ routes, staticRoot }) {
       sendStatic(res, staticRoot, url.pathname);
     } catch (err) {
       sendJson(res, err.status ?? 500, { error: err.message ?? 'internal' });
+    } finally {
+      if (isApi) inflight -= 1;
     }
-  };
+  }
+  // 只读口：唯一消费方＝lifecycle/routes.js 的排空等待（不清零、不重置、不按路由拆分）。
+  handle.inflight = () => inflight;
+  return handle;
 }

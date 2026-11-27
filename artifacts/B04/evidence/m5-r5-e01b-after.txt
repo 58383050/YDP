@@ -1,0 +1,6 @@
+﻿
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知 (651ms)
+
+  1 passed (2.5s)

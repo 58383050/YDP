@@ -1,0 +1,29 @@
+COMMAND: npx playwright test tests/e2e/dashboard/results-kpi.spec.js --project=chromium --reporter=line --grep "共享外框仅包围三 KPI"
+PHASE: BEFORE (RED expected) - source 未改，共享外框仍包围「最近核实」行
+---- OUTPUT ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:215:1 › 452-09/454-08 共享外框仅包围三 KPI，不包围「最近核实」行，且两者间不新增分隔线
+  1) [chromium] › tests\e2e\dashboard\results-kpi.spec.js:215:1 › 452-09/454-08 共享外框仅包围三 KPI，不包围「最近核实」行，且两者间不新增分隔线 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "1px"
+    Received: "0px"
+
+      231 |   });
+      232 |   // 452-09/454-08：1px 共享外框只落在三卡容器上；外层 section 不再是外框。
+    > 233 |   expect(box.cardsBorderTop).toBe('1px');
+          |                              ^
+      234 |   expect(box.sectionBorderTop).toBe('0px');
+      235 |   // 三卡外框底边即「最近核实」行顶边：时间行落在外框之外、下方（未被外框包围）。
+      236 |   expect(box.verifiedTop).toBeGreaterThanOrEqual(box.cardsBottom - 0.5);
+        at d:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-kpi.spec.js:233:30
+
+    Error Context: test-results\dashboard-results-kpi-452--58273-三-KPI，不包围「最近核实」行，且两者间不新增分隔线-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-kpi.spec.js:215:1 › 452-09/454-08 共享外框仅包围三 KPI，不包围「最近核实」行，且两者间不新增分隔线 
+PLAYWRIGHT_EXIT=1

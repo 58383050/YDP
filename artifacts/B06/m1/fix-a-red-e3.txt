@@ -1,0 +1,6 @@
+command: node --test --test-timeout=60000 "tests/integration/download/736-danbooru-prefix-match.test.js"
+state: pre-fix (E3 red)
+✖ 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+  AssertionError: null !== 1（D_ 前缀不得让该卡永不匹配）
+  parsed.work="D_10704654" 与 work_source.source_pid="10704654" 全等比较失败
+summary: tests 1 / pass 0 / fail 1

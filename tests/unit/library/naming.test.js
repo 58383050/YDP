@@ -90,3 +90,62 @@ test('565/593 同名冲突按原始编号＋页码＋格式构造唯一名，不
   assert.equal(dedupeName('a.jpg', new Set()), 'a.jpg');
   assert.equal(dedupeName('a.jpg', new Set(['a.jpg'])), 'a-1.jpg');
 });
+
+test('1030 Y 站多标签画师改名：替换匹配标签、保留前缀与其余标签', () => {
+  // (1) 多标签替换匹配标签，保留 yande.re <yid> 前缀与其余标签
+  assert.equal(
+    replaceArtistName(
+      'yande.re 1063243 utazumi_sakurako blue_archive halo.png',
+      { oldNames: ['utazumi_sakurako'], standardName: '标准名' },
+    ),
+    'yande.re 1063243 标准名 blue_archive halo.png',
+  );
+  // (2) 旧别名命中
+  assert.equal(
+    replaceArtistName(
+      'yande.re 1063243 old_alias blue_archive.png',
+      { oldNames: ['old_alias'], standardName: '标准名' },
+    ),
+    'yande.re 1063243 标准名 blue_archive.png',
+  );
+  // (3) 无匹配标签返回 null（不改名）
+  assert.equal(
+    replaceArtistName(
+      'yande.re 1063243 other_tag blue_archive.png',
+      { oldNames: ['old_name'], standardName: '标准名' },
+    ),
+    null,
+  );
+  // (4) 无标签 Y 名追加标准名
+  assert.equal(
+    replaceArtistName('yande.re 1063243.png', { oldNames: ['old_name'], standardName: '标准名' }),
+    'yande.re 1063243 标准名.png',
+  );
+  // (5) 合法独立标签即使带 -N 也不按去重后缀猜身份；没有精确画师标签就不改名。
+  assert.equal(
+    replaceArtistName(
+      'yande.re 1063243 blue_archive utazumi_sakurako-1.png',
+      { oldNames: ['utazumi_sakurako'], standardName: '标准名' },
+    ),
+    null,
+  );
+  // (6) 已是标准名不重复改
+  assert.equal(
+    replaceArtistName(
+      'yande.re 1063243 标准名 blue_archive.png',
+      { oldNames: ['old_name'], standardName: '标准名' },
+    ),
+    null,
+  );
+});
+
+test('1030 Y 站解析：<rest> 拆为标签表，artist 为 null', () => {
+  const parsed = parseImageName('yande.re 1063243 utazumi_sakurako blue_archive halo.png');
+  assert.equal(parsed.host, 'yande.re');
+  assert.equal(parsed.work, '1063243');
+  assert.equal(parsed.artist, null, 'Y 文法画师名是标签之一，artist 段为 null');
+  assert.deepEqual(parsed.tags, ['utazumi_sakurako', 'blue_archive', 'halo']);
+  const noRest = parseImageName('yande.re 1063243.png');
+  assert.equal(noRest.artist, null);
+  assert.deepEqual(noRest.tags, []);
+});

@@ -1,0 +1,707 @@
+[
+  {
+    "seq": 2,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 9,
+    "id": "G-CAND-02",
+    "topic": "图片详情的来源作品ID与作品标签原站直达链接",
+    "rule": [
+      "保留图片详情中点击来源作品ID后直接打开该ID对应来源平台上的原作品详情页。",
+      "保留图片详情中点击作品标签后直接打开该标签在相应来源站点的标签作品列表页面。",
+      "两个操作均属于外部原站页面直达，不在Grill-me内部新增作品ID搜索模块或基于作品标签的瀑布流搜索/筛选。",
+      "沿用已经存在的图片详情布局及标签展示规则，不为此外链功能新增不必要的作品卡片字段、额外标签区域。",
+      "外链只能基于有来源依据的原站作品ID和现行有效标签构造；点击外链不得自动认定/合并画师跨平台身份，也不能悄然改变用户绑定。"
+    ],
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "保留图片详情中点击来源作品ID后直接打开该ID对应来源平台上的原作品详情页。"
+      },
+      {
+        "paragraph": 2,
+        "sentence": 1,
+        "text": "保留图片详情中点击作品标签后直接打开该标签在相应来源站点的标签作品列表页面。"
+      },
+      {
+        "paragraph": 3,
+        "sentence": 1,
+        "text": "两个操作均属于外部原站页面直达，不在Grill-me内部新增作品ID搜索模块或基于作品标签的瀑布流搜索/筛选。"
+      },
+      {
+        "paragraph": 4,
+        "sentence": 1,
+        "text": "沿用已经存在的图片详情布局及标签展示规则，不为此外链功能新增不必要的作品卡片字段、额外标签区域。"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 1,
+        "text": "外链只能基于有来源依据的原站作品ID和现行有效标签构造；"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 2,
+        "text": "点击外链不得自动认定/合并画师跨平台身份，也不能悄然改变用户绑定。"
+      }
+    ]
+  },
+  {
+    "seq": 5,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 46,
+    "id": "G-CAND-05",
+    "topic": "瀑布流勾选多张图片后导出图片URL纯文本清单",
+    "rule": [
+      "取消瀑布流中用户勾选多张作品后，将这些图片对应的图片URL汇总、批量复制或批量导出为纯文本链接清单的独立功能。",
+      "该取消与GM-054禁止新增普通瀑布流批量下载一致，但二者不同：既不提供普通瀑布流多图批量下载，也不提供多图URL文本清单批量导出。",
+      "保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。",
+      "保留GM-150、GM-246既定的管理数据备份／导出，不以本决定取消管理数据库中现有作品元数据和来源关联的正常备份。"
+    ],
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "取消瀑布流中用户勾选多张作品后，将这些图片对应的图片URL汇总、批量复制或批量导出为纯文本链接清单的独立功能。"
+      },
+      {
+        "paragraph": 2,
+        "sentence": 1,
+        "text": "该取消与GM-054禁止新增普通瀑布流批量下载一致，但二者不同：既不提供普通瀑布流多图批量下载，也不提供多图URL文本清单批量导出。"
+      },
+      {
+        "paragraph": 3,
+        "sentence": 1,
+        "text": "保留GM-054已锁定的单张图片点击下载及其他有效单图操作；"
+      },
+      {
+        "paragraph": 3,
+        "sentence": 2,
+        "text": "不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。"
+      },
+      {
+        "paragraph": 4,
+        "sentence": 1,
+        "text": "保留GM-150、GM-246既定的管理数据备份／导出，不以本决定取消管理数据库中现有作品元数据和来源关联的正常备份。"
+      }
+    ]
+  },
+  {
+    "seq": 6,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 57,
+    "id": "G-CAND-06",
+    "topic": "独立复制／导出作品标签纯文本功能",
+    "rule": [
+      "取消在瀑布流或作品详情中，专门将单张/选定作品有效标签整理成纯文本并通过独立按钮或菜单复制／导出的功能。",
+      "不取消作品既有标签展示、标签抓取与更新，也不改变最高优先级来源Y＞D＞P只保留该来源有效标签的Locked规则。",
+      "不取消G-CAND-02=A已保留的详情标签点击打开对应原站标签列表的外部链接。",
+      "不取消G-CAND-04最终A已保留的标签黑名单过滤、黑名单名单本身的复制/导入/导出；黑名单条目与作品标签内容的专门导出是不同功能。",
+      "不改变GM-150/GM-246对管理数据库备份含作品元数据和标签相关现有记录的要求；管理资料备份不等于用户界面提供作品标签文本独立导出。",
+      "不因本决定限制操作系统或浏览器固有的普通文本选择/复制功能，也不删除已锁定的其他来源外链与合法单图操作。"
+    ],
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "取消在瀑布流或作品详情中，专门将单张/选定作品有效标签整理成纯文本并通过独立按钮或菜单复制／导出的功能。"
+      },
+      {
+        "paragraph": 2,
+        "sentence": 1,
+        "text": "不取消作品既有标签展示、标签抓取与更新，也不改变最高优先级来源Y＞D＞P只保留该来源有效标签的Locked规则。"
+      },
+      {
+        "paragraph": 3,
+        "sentence": 1,
+        "text": "不取消G-CAND-02=A已保留的详情标签点击打开对应原站标签列表的外部链接。"
+      },
+      {
+        "paragraph": 4,
+        "sentence": 1,
+        "text": "不取消G-CAND-04最终A已保留的标签黑名单过滤、黑名单名单本身的复制/导入/导出；"
+      },
+      {
+        "paragraph": 4,
+        "sentence": 2,
+        "text": "黑名单条目与作品标签内容的专门导出是不同功能。"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 1,
+        "text": "不改变GM-150/GM-246对管理数据库备份含作品元数据和标签相关现有记录的要求；"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 2,
+        "text": "管理资料备份不等于用户界面提供作品标签文本独立导出。"
+      },
+      {
+        "paragraph": 6,
+        "sentence": 1,
+        "text": "不因本决定限制操作系统或浏览器固有的普通文本选择/复制功能，也不删除已锁定的其他来源外链与合法单图操作。"
+      }
+    ]
+  },
+  {
+    "seq": 14,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 129,
+    "id": "G-CAND-18",
+    "topic": "",
+    "rule": "不新增已入库单张作品本地收藏/星标及收藏作品集中浏览",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增已入库单张作品本地收藏/星标及收藏作品集中浏览"
+      }
+    ]
+  },
+  {
+    "seq": 15,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 135,
+    "id": "G-CAND-20",
+    "topic": "",
+    "rule": "不新增对已入库作品的独立随机浏览/随机展示入口；不擅自扩展至禁止程序内部正常算法",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增对已入库作品的独立随机浏览/随机展示入口；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "不擅自扩展至禁止程序内部正常算法"
+      }
+    ]
+  },
+  {
+    "seq": 17,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 147,
+    "id": "G-CAND-22",
+    "topic": "",
+    "rule": "不新增已入库作品按横图/竖图或宽高比构图临时筛选的用户功能；现有瀑布流布局、封面比例显示和其他已Locked筛选保持。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增已入库作品按横图/竖图或宽高比构图临时筛选的用户功能；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "现有瀑布流布局、封面比例显示和其他已Locked筛选保持。"
+      }
+    ]
+  },
+  {
+    "seq": 18,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 153,
+    "id": "G-CAND-23",
+    "topic": "",
+    "rule": "不新增按作品发布时间区间/起止日期的浏览筛选功能；不据此取消或修改已生效的发布时间排序、作品排序、后台任务时间记录及其他已Locked的时间机制。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增按作品发布时间区间/起止日期的浏览筛选功能；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "不据此取消或修改已生效的发布时间排序、作品排序、后台任务时间记录及其他已Locked的时间机制。"
+      }
+    ]
+  },
+  {
+    "seq": 19,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 159,
+    "id": "G-CAND-24",
+    "topic": "",
+    "rule": "不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。"
+      }
+    ]
+  },
+  {
+    "seq": 20,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 165,
+    "id": "G-CAND-25",
+    "topic": "",
+    "rule": "不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；保留已有浏览、下载和原始格式规则。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "保留已有浏览、下载和原始格式规则。"
+      }
+    ]
+  },
+  {
+    "seq": 21,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 171,
+    "id": "G-CAND-26",
+    "topic": "",
+    "rule": "不新增已入库作品按宽高像素分辨率阈值或范围临时筛选；GM-089作品准入尺寸及GM-115封面比例继续有效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增已入库作品按宽高像素分辨率阈值或范围临时筛选；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "GM-089作品准入尺寸及GM-115封面比例继续有效。"
+      }
+    ]
+  },
+  {
+    "seq": 22,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 177,
+    "id": "G-CAND-27",
+    "topic": "",
+    "rule": "不新增已入库作品按来源站作品评分范围临时筛选；不改变各来源现有元数据、排序和G-CAND-07=B不向来源站互动的规则。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增已入库作品按来源站作品评分范围临时筛选；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "不改变各来源现有元数据、排序和G-CAND-07=B不向来源站互动的规则。"
+      }
+    ]
+  },
+  {
+    "seq": 24,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 189,
+    "id": "G-CAND-29",
+    "topic": "",
+    "rule": "确认保留 GM-114=A 已Locked的图片卡片在 Windows 资源管理器中定位已下载原始文件；不是新增功能、不是新增 FS；旧源码静态审计未发现明确的实现入口，后续实现与运行验收仍须符合原要求。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "确认保留 GM-114=A 已Locked的图片卡片在 Windows 资源管理器中定位已下载原始文件；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "不是新增功能、不是新增 FS；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "旧源码静态审计未发现明确的实现入口，后续实现与运行验收仍须符合原要求。"
+      }
+    ]
+  },
+  {
+    "seq": 25,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 195,
+    "id": "G-CAND-30",
+    "topic": "",
+    "rule": "不新增单独 EXIF 拍摄信息查看模块，不改动原作品元数据与预览。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增单独 EXIF 拍摄信息查看模块，不改动原作品元数据与预览。"
+      }
+    ]
+  },
+  {
+    "seq": 32,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 237,
+    "id": "G-CAND-37",
+    "topic": "",
+    "rule": "不新增单图一键复制来源作品页面URL；已存在来源外链、可靠身份和作品来源信息不变，仍不得恢复批量作品URL导出。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增单图一键复制来源作品页面URL；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "已存在来源外链、可靠身份和作品来源信息不变，仍不得恢复批量作品URL导出。"
+      }
+    ]
+  },
+  {
+    "seq": 36,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 261,
+    "id": "G-CAND-41",
+    "topic": "",
+    "rule": "不新增调用Windows默认外部图片程序打开已下载原图的快捷能力；GM-035～039内置预览和GM-114=A定位资源管理器原图继续有效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增调用Windows默认外部图片程序打开已下载原图的快捷能力；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "GM-035～039内置预览和GM-114=A定位资源管理器原图继续有效。"
+      }
+    ]
+  },
+  {
+    "seq": 38,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 273,
+    "id": "G-CAND-43",
+    "topic": "",
+    "rule": "不新增单图一键复制真实Windows原图路径到剪贴板；GM-114=A既定文件定位能力继续有效；G-CAND-37=B不复制来源网页地址继续有效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增单图一键复制真实Windows原图路径到剪贴板；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "GM-114=A既定文件定位能力继续有效；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "G-CAND-37=B不复制来源网页地址继续有效。"
+      }
+    ]
+  },
+  {
+    "seq": 41,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 291,
+    "id": "G-CAND-46",
+    "topic": "",
+    "rule": "A：需要中文辅助翻译；优先恢复与验证旧版已经存在的作品标签中文异步翻译。对旧版实际存在且显示的其他作品文本可提供只读中文译文并保留原文。；未来WorkBuddy+Codex只读调查旧翻译触发、翻译服务/映射可用性、异步渲染/缓存/异常提示及不同站点的真实输入，先做旧翻译行为实机复现；修复后以有真实标签、翻译成功、翻译失败、选择文本时不跳变的测试证据验收。仅当其他文本字段确认实际存在且已显示，再补相应只读译文验收；不能自动创建作品标题管理模块。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "A：需要中文辅助翻译；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "优先恢复与验证旧版已经存在的作品标签中文异步翻译。"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "对旧版实际存在且显示的其他作品文本可提供只读中文译文并保留原文。"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 4,
+        "text": "；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 5,
+        "text": "未来WorkBuddy+Codex只读调查旧翻译触发、翻译服务/映射可用性、异步渲染/缓存/异常提示及不同站点的真实输入，先做旧翻译行为实机复现；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 6,
+        "text": "修复后以有真实标签、翻译成功、翻译失败、选择文本时不跳变的测试证据验收。"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 7,
+        "text": "仅当其他文本字段确认实际存在且已显示，再补相应只读译文验收；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 8,
+        "text": "不能自动创建作品标题管理模块。"
+      }
+    ]
+  },
+  {
+    "seq": 42,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 297,
+    "id": "G-CAND-47",
+    "topic": "",
+    "rule": "不增设用户手动切换的低资源模式；正常性能优化、虚拟瀑布流、现有调度与任务安全恢复继续有效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不增设用户手动切换的低资源模式；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "正常性能优化、虚拟瀑布流、现有调度与任务安全恢复继续有效。"
+      }
+    ]
+  },
+  {
+    "seq": 43,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 303,
+    "id": "G-CAND-48",
+    "topic": "",
+    "rule": "不增加同一PID多页作品内部连续浏览的独立模式；保留原各页卡片与按当前瀑布流顺序的预览导航。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不增加同一PID多页作品内部连续浏览的独立模式；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "保留原各页卡片与按当前瀑布流顺序的预览导航。"
+      }
+    ]
+  },
+  {
+    "seq": 47,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 327,
+    "id": "G-CAND-52",
+    "topic": "",
+    "rule": "不新增独立最近浏览作品历史；保留GM-052重启位置恢复、GM-127滚动位置及GM-040的DPY历史标记；不以替代品恢复G-CAND-18已否决收藏。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增独立最近浏览作品历史；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "保留GM-052重启位置恢复、GM-127滚动位置及GM-040的DPY历史标记；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "不以替代品恢复G-CAND-18已否决收藏。"
+      }
+    ]
+  },
+  {
+    "seq": 48,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 333,
+    "id": "G-CAND-53",
+    "topic": "",
+    "rule": "不新增静态作品自动顺序播放；保留GM-037当前瀑布流手动前后导航，不恢复随机浏览、独立同PID局部模式或动态作品。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增静态作品自动顺序播放；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "保留GM-037当前瀑布流手动前后导航，不恢复随机浏览、独立同PID局部模式或动态作品。"
+      }
+    ]
+  },
+  {
+    "seq": 51,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 351,
+    "id": "G-CAND-56",
+    "topic": "",
+    "rule": "不新增用户自定义标签翻译纠错词典；G-CAND-46=A中文辅助翻译仍必须实际可用，PF-065/066源代码存在绝非运行验收，且旧标题/简介管理字段不得凭空新增。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增用户自定义标签翻译纠错词典；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "G-CAND-46=A中文辅助翻译仍必须实际可用，PF-065/066源代码存在绝非运行验收，且旧标题/简介管理字段不得凭空新增。"
+      }
+    ]
+  },
+  {
+    "seq": 57,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 387,
+    "id": "G-CAND-62",
+    "topic": "",
+    "rule": "不新增把当前高清预览图片的像素/图像数据复制到Windows剪贴板的专门功能；保留GM-035/036大图预览与GM-114在资源管理器定位已下载原图；G-CAND-37=B来源URL复制与G-CAND-43=B本地路径复制仍为否。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "不新增把当前高清预览图片的像素/图像数据复制到Windows剪贴板的专门功能；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "保留GM-035/036大图预览与GM-114在资源管理器定位已下载原图；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "G-CAND-37=B来源URL复制与G-CAND-43=B本地路径复制仍为否。"
+      }
+    ]
+  },
+  {
+    "seq": 75,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 495,
+    "id": "G-CAND-81",
+    "topic": "",
+    "rule": "保持GM-052/127/194已确定的瀑布流浏览位置/原有关闭预览恢复行为；应用重启后不自动恢复上次未关闭的高清预览；G-CAND-52=B无额外最近浏览历史、G-CAND-53=B无自动轮播仍有效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "保持GM-052/127/194已确定的瀑布流浏览位置/原有关闭预览恢复行为；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "应用重启后不自动恢复上次未关闭的高清预览；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "G-CAND-52=B无额外最近浏览历史、G-CAND-53=B无自动轮播仍有效。"
+      }
+    ]
+  },
+  {
+    "seq": 1040,
+    "file": "GENERAL_LOCKED.json",
+    "line": 47,
+    "id": "G13",
+    "rule": "标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能。标签来源优先级Q310（Y＞D＞P）、只保留优先来源标签Q311-B及标签正常抓取更新Q209/Q309继续生效。",
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 3,
+        "text": "须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能。"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 4,
+        "text": "标签来源优先级Q310（Y＞D＞P）、只保留优先来源标签Q311-B及标签正常抓取更新Q209/Q309继续生效。"
+      }
+    ]
+  },
+  {
+    "seq": 4,
+    "file": "G_CURRENT_EFFECTIVE_CLEAN.json",
+    "line": 32,
+    "id": "G-CAND-04",
+    "topic": "瀑布流标签黑名单过滤及名单复制、导入、导出",
+    "rule": [
+      "保留瀑布流在用户自行配置标签黑名单后，隐藏命中名单的作品的功能；用户不配置时不得默认屏蔽作品。",
+      "完整保留标签黑名单名单的复制、导入、导出能力，以及必要的增删配置能力。",
+      "黑名单只影响瀑布流中匹配作品的显示，不删除作品数据、磁盘原图，不自动停止抓取、下载、补源、重扫或改变正常作品准入规则。",
+      "仍遵守GM-082成人/R18默认正常显示：不擅自加入默认成人标签过滤，仅用户自主配置后才影响瀑布流。",
+      "仍遵守GM-244：不新增软件内部正向标签搜索、标签筛选能力；黑名单是用户主动隐藏命中作品的独立功能。",
+      "仍遵守GM-310/311：对同一作品有效标签来源选择Y>D>P中最高优先级可用来源，不合并其他来源标签。",
+      "仍遵守GM-312既有标签显示位置；G-CAND-02=A已锁的图片详情标签原站外链继续保留。"
+    ],
+    "sentences": [
+      {
+        "paragraph": 1,
+        "sentence": 1,
+        "text": "保留瀑布流在用户自行配置标签黑名单后，隐藏命中名单的作品的功能；"
+      },
+      {
+        "paragraph": 1,
+        "sentence": 2,
+        "text": "用户不配置时不得默认屏蔽作品。"
+      },
+      {
+        "paragraph": 2,
+        "sentence": 1,
+        "text": "完整保留标签黑名单名单的复制、导入、导出能力，以及必要的增删配置能力。"
+      },
+      {
+        "paragraph": 3,
+        "sentence": 1,
+        "text": "黑名单只影响瀑布流中匹配作品的显示，不删除作品数据、磁盘原图，不自动停止抓取、下载、补源、重扫或改变正常作品准入规则。"
+      },
+      {
+        "paragraph": 4,
+        "sentence": 1,
+        "text": "仍遵守GM-082成人/R18默认正常显示：不擅自加入默认成人标签过滤，仅用户自主配置后才影响瀑布流。"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 1,
+        "text": "仍遵守GM-244：不新增软件内部正向标签搜索、标签筛选能力；"
+      },
+      {
+        "paragraph": 5,
+        "sentence": 2,
+        "text": "黑名单是用户主动隐藏命中作品的独立功能。"
+      },
+      {
+        "paragraph": 6,
+        "sentence": 1,
+        "text": "仍遵守GM-310/311：对同一作品有效标签来源选择Y>D>P中最高优先级可用来源，不合并其他来源标签。"
+      },
+      {
+        "paragraph": 7,
+        "sentence": 1,
+        "text": "仍遵守GM-312既有标签显示位置；"
+      },
+      {
+        "paragraph": 7,
+        "sentence": 2,
+        "text": "G-CAND-02=A已锁的图片详情标签原站外链继续保留。"
+      }
+    ]
+  }
+]

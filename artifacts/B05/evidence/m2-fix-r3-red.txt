@@ -1,0 +1,38 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\waterfall\waterfall.spec.js:279:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+  1) [chromium] › tests\e2e\waterfall\waterfall.spec.js:279:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料） 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-testid^="waterfall-item-"]')
+    Expected: 45
+    Received: 50
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('[data-testid^="waterfall-item-"]') with timeout 5000ms
+      - waiting for locator('[data-testid^="waterfall-item-"]')
+        5 × locator resolved to 40 elements
+          - unexpected value "40"
+        9 × locator resolved to 50 elements
+          - unexpected value "50"
+
+
+      302 |     });
+      303 |     await more.dblclick();
+    > 304 |     await expect(items).toHaveCount(45);
+          |                         ^
+      305 |     expect(pageRequests).toBe(1); // 重复点击没有第二次发起
+      306 |     // 追加后无重复卡：同一 cardInstanceKey（workId＋pageKey）只出现一次
+      307 |     const unique = await page.evaluate(() => {
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\waterfall.spec.js:304:25
+
+    Error Context: ..\..\..\tmp\b05-r3-pw-red\waterfall-waterfall-118-11-c0e52-张＋加载更多取回-45-张（最终页数由服务端快照出料）-chromium\error-context.md
+
+    Error Context: ..\..\..\tmp\b05-r3-pw-red\waterfall-waterfall-118-11-c0e52-张＋加载更多取回-45-张（最终页数由服务端快照出料）-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\waterfall.spec.js:279:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料） 

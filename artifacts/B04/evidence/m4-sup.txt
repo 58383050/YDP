@@ -1,0 +1,80 @@
+$ node --test --test-name-pattern="SUP-(03|07|12|14|15)" tests/integration/crawl/sup-07-paging-no-side-effect.test.js tests/integration/crawl/task-routes.test.js tests/unit/web/task-state.test.js
+✔ SUP-07 历史翻页/直达/返回：请求计数、任务状态、轮次成果、整轮汇总四不变，往返10次 (152.8992ms)
+✔ SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变 (53.0848ms)
+✔ SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写 (47.2691ms)
+✔ SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言） (42.3697ms)
+✔ 326/SUP-03 历史轮次按真实开始时间倒序，最近一轮不重复进旧历史 (68.2051ms)
+✔ tests\unit\web\task-state.test.js (121.7666ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 481.0932
+EXIT=0
+
+$ npx playwright test tests/e2e/dashboard/task-sup.spec.js --reporter=line
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:24:1 › SUP-03 确证空历史：禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[2/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:49:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[3/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:74:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[4/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:102:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[5/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:121:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+  5 passed (5.8s)
+EXIT=0
+
+
+
+
+
+
+===== 整改 r1（2026-11-12，执行席 workbuddy-cn1 / 会话 r275-b04-m4fix2）=====
+整改内容：E01＝seq 272 补「切走再返回恢复/实时重取/不可访问如实提示」三条 e2e（task-page.spec.js:238/257/275）；E02＝删除 labels.js 零读者导出 EVENT_RESULT/HISTORY_PAGE_SIZE/EVENT_KIND，HISTORY_EMPTY 降为模块内常量（唯一消费者 HISTORY_TITLE_WITH_EMPTY）。全部命令实际输出如下。
+
+$ node --test "--test-name-pattern=SUP-(03|07|12|14|15)" tests/integration/crawl/sup-07-paging-no-side-effect.test.js tests/integration/crawl/task-routes.test.js tests/unit/web/task-state.test.js
+✔ SUP-07 历史翻页/直达/返回：请求计数、任务状态、轮次成果、整轮汇总四不变，往返10次 (150.0975ms)
+✔ SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变 (51.4269ms)
+✔ SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写 (48.4952ms)
+✔ SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言） (41.7648ms)
+✔ 326/SUP-03 历史轮次按真实开始时间倒序，最近一轮不重复进旧历史 (64.5421ms)
+✔ tests\unit\web\task-state.test.js (107.6683ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.77
+NODE_EXIT=0
+
+$ npx.cmd playwright test tests/e2e/dashboard/task-sup.spec.js --reporter=line
+
+Running 5 tests using 1 worker
+
+[1/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:24:1 › SUP-03 确证空历史：禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[2/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:49:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[3/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:74:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[4/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:102:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[5/5] [chromium] › tests\e2e\dashboard\task-sup.spec.js:121:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+  5 passed (5.7s)
+E2E_EXIT=0
+
+===== SR 整改 r1（2026-11-12，二审 fillback r1 FAIL/3 → E01/E02/E03 逐条整改）采集 2026-11-12T00:35:25.576Z
+
+----- SR 整改 r1 -----
+$ node --test --test-name-pattern=SUP-(03|07|12|14|15) tests/integration/crawl/sup-07-paging-no-side-effect.test.js tests/integration/crawl/task-routes.test.js tests/unit/web/task-state.test.js
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+ℹ skipped 0
+NODE_EXIT=0
+
+$ npx.cmd playwright test tests/e2e/dashboard/task-sup.spec.js --reporter=line
+  5 passed (5.7s)
+
+E2E_EXIT=0

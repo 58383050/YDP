@@ -1,0 +1,40 @@
+CHECK_ARRAY_REPAIR_SITES={"hits":["src/web/waterfall/waterfall-model.js:25:const first = (items ?? []).find((c) => c.workId != null);","src/web/waterfall/waterfall-model.js:35:return (card.sources ?? []).find(","src/web/waterfall/WaterfallMasonry.vue:40:items: { type: Array, default: () => [] },","src/server/waterfall/filter.js:13:const words = (blacklist ?? []).map((w) => String(w).toLowerCase());"],"ok":false}
+CHECK_SENTINEL_ANCHOR_MISSING_ARRAY={"null":{"value":null},"undefined":{"value":null},"ok":false}
+CHECK_SENTINEL_SOURCES_MISSING_ARRAY={"sourcesUndefined":{"value":null},"ok":false}
+CHECK_SENTINEL_BLACKLIST_MISSING_ARRAY={"null":{"value":[{"tags":["東方","scenery"]},{"tags":["touhou"]},{"tags":["landscape"]}]},"undefined":{"value":[{"tags":["東方","scenery"]},{"tags":["touhou"]},{"tags":["landscape"]}]},"ok":false}
+CHECK_MASONRY_ITEMS_PROP_NO_DEFAULT={"line":"items: { type: Array, default: () => [] },","ok":false}
+LEGAL_INPUTS={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"noDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","noBlacklistFiltering":3,"caseInsensitive":2,"uppercaseWord":2,"nonHitWord":3}
+CHECK_LEGAL_INPUTS_UNCHANGED={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"noDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","noBlacklistFiltering":3,"caseInsensitive":2,"uppercaseWord":2,"nonHitWord":3,"ok":true}
+CHECKS=[{"name":"ARRAY_REPAIR_SITES","ok":false},{"name":"SENTINEL_ANCHOR_MISSING_ARRAY","ok":false},{"name":"SENTINEL_SOURCES_MISSING_ARRAY","ok":false},{"name":"SENTINEL_BLACKLIST_MISSING_ARRAY","ok":false},{"name":"MASONRY_ITEMS_PROP_NO_DEFAULT","ok":false},{"name":"LEGAL_INPUTS_UNCHANGED","ok":true}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'ARRAY_REPAIR_SITES',
++   'SENTINEL_ANCHOR_MISSING_ARRAY',
++   'SENTINEL_SOURCES_MISSING_ARRAY',
++   'SENTINEL_BLACKLIST_MISSING_ARRAY',
++   'MASONRY_ITEMS_PROP_NO_DEFAULT'
++ ]
+- []
+
+    at file:///D:/tmp/m2s12-01-probe.mjs:96:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'ARRAY_REPAIR_SITES',
+    'SENTINEL_ANCHOR_MISSING_ARRAY',
+    'SENTINEL_SOURCES_MISSING_ARRAY',
+    'SENTINEL_BLACKLIST_MISSING_ARRAY',
+    'MASONRY_ITEMS_PROP_NO_DEFAULT'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

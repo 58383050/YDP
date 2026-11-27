@@ -1,0 +1,73 @@
+=== node --test (2026-11-14 01:19:51) ===
+✔ 409 提示区滚动期间全部提示暂停（含不可见条目） (0.5342ms)
+✔ 410 滚动输入连续 300ms 无新输入才认定结束；再滚则续冻结并重算 (0.2894ms)
+✔ 410 释放滑块只解除拖动暂停，不提前解除滚轮的 300ms 判定期 (0.2864ms)
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.3635ms)
+ℹ tests 859
+ℹ suites 0
+ℹ pass 858
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11527.0184
+
+=== verify-batch-plan ===
+PASS V1–V7
+=== verify-schedule ===
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+=== verify-batch-table B04 ===
+统计：已实现 106 / 未实现 205 / 待依赖 4
+PASS BATCH-TABLE B04
+=== verify-readers ===
+PASS ZERO-READER keys=816
+=== crawl integration ===
+ℹ suites 0
+ℹ pass 78
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7015.6639
+=== results-routes single ===
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 495.2882
+
+=== npm run build ===
+
+[32m✓[39m 579 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2m../../dist/web/[22m[35massets/index-CsnZyZ29.css  [39m[1m[2m752.35 kB[22m[1m[22m[2m │ gzip: 91.16 kB[22m
+[2m../../dist/web/[22m[36massets/index-C3CYPRfT.js   [39m[1m[2m296.64 kB[22m[1m[22m[2m │ gzip: 89.69 kB[22m
+[32m✓ built in 13.91s[39m
+
+=== npx playwright test ===
+  ok 207 [chromium] › tests\e2e\dashboard\results-toasts.spec.js:155:1 › 421/422/423/424 定位失败原位单行替换文案、不重置生命期、可再次点击重试 (5.9s)
+  ok 208 [chromium] › tests\e2e\dashboard\results-toasts.spec.js:183:1 › 425 提示正文悬停轻微背景高亮，离开恢复 (974ms)
+  ok 203 [chromium] › tests\e2e\platform-connection.spec.js:36:1 › 816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默） (10.7s)
+  ok 209 [chromium] › tests\e2e\dashboard\results-toasts.spec.js:196:1 › 423 失败态不重置生命期：剩余期从暂停点继续，不重新计满 5 秒 (6.1s)
+
+  209 passed (1.1m)
+
+=== npx playwright test tests/e2e/dashboard/results-source-filter.spec.js ===
+Running 6 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:17:1 › 366/376 首次进入默认「全部来源」：全部按钮选中、计数显示「全部来源」、请求不带 sources (562ms)
+  ok 2 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:26:1 › 367/373 具体来源与「全部」互斥，计数显示已选个数 (495ms)
+  ok 3 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:41:1 › 368 取消最后一个具体来源后自动回到「全部来源」 (481ms)
+  ok 4 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:52:1 › 374/369/370 计数在标题右侧、筛选在搜索框下一行、两者随滚动同步显隐 (493ms)
+  ok 5 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:73:1 › 371/375/372 窄屏来源按钮与计数自动换行，区域不限高、无内部滚动 (799ms)
+  ok 6 [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:120:1 › 377 不显示匹配画师数量或「匹配数/参与总数」提示 (427ms)
+
+  6 passed (5.3s)
+
+=== size scan (code extensions only) ===
+code_files=327
+code_over20000=0

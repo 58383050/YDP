@@ -1,0 +1,6281 @@
+{
+ "generatedBy": "tools/export-contract.mjs",
+ "seqNeed": [
+  124,
+  125,
+  675,
+  676,
+  677,
+  678,
+  679,
+  680,
+  681,
+  682,
+  683,
+  684,
+  685,
+  686,
+  687,
+  688,
+  689,
+  751,
+  752,
+  753,
+  754,
+  755,
+  756,
+  757,
+  758,
+  759,
+  760,
+  761,
+  1041,
+  1068
+ ],
+ "seqHave": [
+  522,
+  523,
+  524,
+  525,
+  526,
+  668,
+  675,
+  676,
+  677,
+  678,
+  679,
+  680,
+  681,
+  682,
+  683,
+  684,
+  685,
+  686,
+  687,
+  688,
+  689,
+  708,
+  709,
+  710,
+  711,
+  712,
+  713,
+  714,
+  715,
+  716,
+  717,
+  718,
+  719,
+  720,
+  721,
+  722,
+  723,
+  751,
+  752,
+  753,
+  754,
+  755,
+  756,
+  757,
+  758,
+  759,
+  760,
+  761,
+  1041,
+  1068
+ ],
+ "seqMissing": [
+  124,
+  125
+ ],
+ "seqExtra": [
+  522,
+  523,
+  524,
+  525,
+  526,
+  668,
+  708,
+  709,
+  710,
+  711,
+  712,
+  713,
+  714,
+  715,
+  716,
+  717,
+  718,
+  719,
+  720,
+  721,
+  722,
+  723
+ ],
+ "seqTests": {
+  "522": [
+   "tests/unit/misc-search/522-single-source-catalog.test.js",
+   "tests/unit/misc-search/522-source-order.test.js"
+  ],
+  "523": [
+   "tests/unit/misc-search/523-stop-on-verified.test.js"
+  ],
+  "524": [
+   "tests/unit/misc-search/524-group-by-artist.test.js",
+   "tests/unit/misc-search/524-verified-evidence.test.js",
+   "tests/unit/web/524-misc-search-conflict-authority.test.js",
+   "tests/unit/web/524-misc-search-page-wiring.test.js",
+   "tests/unit/web/524-misc-search-result-model.test.js",
+   "tests/unit/web/524-misc-search-ui-baseline.test.js"
+  ],
+  "525": [
+   "tests/integration/misc-search/525-view-artist.test.js",
+   "tests/unit/misc-search/525-view-artist.test.js",
+   "tests/unit/web/525-artist-focus.test.js",
+   "tests/unit/web/525-misc-search-view-artist.test.js"
+  ],
+  "526": [
+   "tests/integration/misc-search/526-batch-continue.test.js",
+   "tests/integration/misc-search/526-batch-persist.test.js",
+   "tests/integration/misc-search/526-batch-reopen.test.js",
+   "tests/integration/misc-search/526-can-continue-closeout.test.js",
+   "tests/integration/misc-search/526-create-routes-wiring.test.js",
+   "tests/integration/misc-search/526-query-authority.test.js",
+   "tests/integration/misc-search/526-restore-mode.test.js",
+   "tests/integration/misc-search/526-restore-undecided.test.js",
+   "tests/unit/misc-search/526-can-continue.test.js",
+   "tests/unit/misc-search/526-continue-batch.test.js",
+   "tests/unit/misc-search/526-persist-undecided.test.js",
+   "tests/unit/misc-search/526-repository-surface.test.js",
+   "tests/unit/misc-search/526-restore-plan.test.js",
+   "tests/unit/web/526-close-reload.test.js",
+   "tests/unit/web/526-misc-search-continue.test.js",
+   "tests/unit/web/526-misc-search-page-restore.test.js"
+  ],
+  "668": [
+   "tests/unit/waterfall/668-display-source-authority.test.js"
+  ],
+  "675": [
+   "tests/unit/web/675-artist-scope.test.js"
+  ],
+  "676": [
+   "tests/unit/similarity/676-cluster-pages.test.js",
+   "tests/unit/similarity/676-cluster-persist.test.js",
+   "tests/unit/similarity/676-repository-surface.test.js",
+   "tests/unit/similarity/676-round-view-commutual.test.js",
+   "tests/unit/similarity/676-store-commutual.test.js"
+  ],
+  "677": [
+   "tests/unit/similarity/677-cluster-time.test.js"
+  ],
+  "678": [
+   "tests/unit/similarity/678-cluster-old-only.test.js"
+  ],
+  "679": [
+   "tests/unit/similarity/679-cluster-visibility.test.js"
+  ],
+  "680": [
+   "tests/unit/similarity/680-cluster-order.test.js",
+   "tests/unit/similarity/680-cluster-placement.test.js"
+  ],
+  "681": [
+   "tests/unit/similarity/681-comparator-immutable.test.js",
+   "tests/unit/similarity/681-comparator-production.test.js",
+   "tests/unit/similarity/681-comparator-surface.test.js",
+   "tests/unit/web/681-comparator-constants.test.js",
+   "tests/unit/web/681-comparator-vectors.test.js"
+  ],
+  "682": [
+   "tests/unit/similarity/682-cluster-e2e.test.js"
+  ],
+  "683": [
+   "tests/integration/similarity/683-entry-drive.test.js",
+   "tests/integration/waterfall/683-admitted-pages-identity.test.js",
+   "tests/integration/waterfall/683-artist-of-crawl-work.test.js",
+   "tests/unit/similarity/683-admission-outcome.test.js",
+   "tests/unit/similarity/683-extension-settle.test.js",
+   "tests/unit/similarity/683-list-pair-failures.test.js",
+   "tests/unit/similarity/683-pair-failure.test.js",
+   "tests/unit/similarity/683-pair-key-single-source.test.js",
+   "tests/unit/similarity/683-runner-null.test.js",
+   "tests/unit/waterfall/683-start-no-poll.test.js"
+  ],
+  "684": [
+   "tests/integration/similarity/684-round-complete-once.test.js",
+   "tests/integration/waterfall/684-baseline-entry-points.test.js",
+   "tests/integration/waterfall/684-cold-start-baseline.test.js",
+   "tests/integration/waterfall/684-offpage-batch.test.js",
+   "tests/integration/waterfall/684-shared-cursor-broadcast.test.js",
+   "tests/integration/waterfall/684-single-waterfall-assembly.test.js",
+   "tests/unit/similarity/684-artist-settle.test.js",
+   "tests/unit/similarity/684-group-identity.test.js",
+   "tests/unit/similarity/684-live-cluster-projection.test.js",
+   "tests/unit/similarity/684-live-group-event.test.js",
+   "tests/unit/similarity/684-round-complete.test.js",
+   "tests/unit/similarity/684-run-pending-idempotent.test.js",
+   "tests/unit/waterfall/684-batch-continuation.test.js",
+   "tests/unit/waterfall/684-recovery-entry.test.js",
+   "tests/unit/waterfall/684-retry-slot.test.js",
+   "tests/unit/waterfall/684-single-broadcast.test.js"
+  ],
+  "685": [
+   "tests/unit/similarity/685-pair-reuse.test.js"
+  ],
+  "686": [
+   "tests/unit/similarity/686-crawl-settle-drive.test.js",
+   "tests/unit/similarity/686-round-admission.test.js",
+   "tests/unit/similarity/686-running-scope-single-source.test.js"
+  ],
+  "687": [
+   "tests/unit/similarity/687-resume-drive.test.js",
+   "tests/unit/similarity/687-round-resume.test.js"
+  ],
+  "688": [
+   "tests/e2e/waterfall/688-completion-rescroll.spec.js",
+   "tests/integration/similarity/688-order-projection.test.js",
+   "tests/unit/similarity/688-order-change.test.js",
+   "tests/unit/waterfall/688-page-identity.test.js",
+   "tests/unit/waterfall/688-s03-offpage-timer.test.js",
+   "tests/unit/waterfall/688-s03-timer-guard-single.test.js",
+   "tests/unit/waterfall/688-session-scope.test.js",
+   "tests/unit/web/688-completion-refresh-race.test.js",
+   "tests/unit/web/688-refresh-body.test.js"
+  ],
+  "689": [
+   "tests/integration/similarity/689-http-sse-contract.test.js",
+   "tests/integration/similarity/689-reorder-scope.test.js",
+   "tests/integration/similarity/689-stale-round-snapshot.test.js",
+   "tests/integration/waterfall/689-reorder-ignore-page.test.js",
+   "tests/unit/similarity/689-reordered-strict.test.js",
+   "tests/unit/similarity/689-round-reorder.test.js",
+   "tests/unit/waterfall/689-notify-before-view.test.js",
+   "tests/unit/waterfall/689-page-navigation.test.js",
+   "tests/unit/waterfall/689-reorder-fact.test.js",
+   "tests/unit/waterfall/689-similarity-read-face.test.js",
+   "tests/unit/web/689-document-reorder.test.js",
+   "tests/unit/web/689-notify-sink.test.js"
+  ],
+  "708": [
+   "tests/unit/download/708-explicit-click-only.test.js"
+  ],
+  "709": [
+   "tests/unit/download/709-cluster-single-member.test.js"
+  ],
+  "710": [
+   "tests/unit/download/710-local-complete-skip.test.js"
+  ],
+  "711": [
+   "tests/unit/download/711-pixiv-page-unit.test.js"
+  ],
+  "712": [
+   "tests/integration/download/712-batch-route.test.js",
+   "tests/unit/download/712-no-batch-download.test.js"
+  ],
+  "713": [
+   "tests/unit/download/713-parallel-independent.test.js"
+  ],
+  "714": [
+   "tests/unit/download/714-continuous-retry.test.js"
+  ],
+  "715": [
+   "tests/unit/download/715-restart-resume.test.js"
+  ],
+  "716": [
+   "tests/unit/download/716-original-format.test.js"
+  ],
+  "717": [
+   "tests/unit/download/717-panel-progress.test.js"
+  ],
+  "718": [
+   "tests/unit/download/718-completed-history.test.js"
+  ],
+  "719": [
+   "tests/integration/download/719-removal-terminates.test.js",
+   "tests/unit/download/719-remove-artist-terminates.test.js"
+  ],
+  "720": [
+   "tests/unit/download/720-obtained-size-admission.test.js"
+  ],
+  "721": [
+   "tests/unit/download/721-real-original-skip.test.js"
+  ],
+  "722": [
+   "tests/unit/download/722-no-automatic-corruption-handling.test.js"
+  ],
+  "723": [
+   "tests/integration/download/723-duplicate-request-route.test.js",
+   "tests/unit/download/723-single-valid-task.test.js"
+  ],
+  "751": [
+   "tests/unit/dpy/751-marker-boundary.test.js",
+   "tests/unit/dpy/751-new-platform-no-auto-mark.test.js"
+  ],
+  "752": [
+   "tests/integration/dpy/752-route-provider-unavailable.test.js",
+   "tests/unit/dpy/752-scroll-never-marks.test.js",
+   "tests/unit/web/752-dpy-model.test.js"
+  ],
+  "753": [
+   "tests/unit/dpy/753-mark-targets.test.js",
+   "tests/unit/dpy/753-multi-artist-retry.test.js",
+   "tests/unit/dpy/753-no-boundary-target-isolation.test.js"
+  ],
+  "754": [
+   "tests/integration/dpy/754-confirm-single-gate.test.js",
+   "tests/unit/dpy/754-confirm-gate.test.js",
+   "tests/unit/dpy/754-no-undo-surface.test.js",
+   "tests/unit/web/754-dpy-client-boundary.test.js"
+  ],
+  "755": [
+   "tests/unit/crawl/755-rescan-origin.test.js",
+   "tests/unit/dpy/755-marker-filter.test.js"
+  ],
+  "756": [
+   "tests/integration/waterfall/756-recovery-filter.test.js",
+   "tests/unit/dpy/756-recovery-break.test.js"
+  ],
+  "757": [
+   "tests/unit/dpy/757-no-refresh.test.js"
+  ],
+  "758": [
+   "tests/unit/dpy/758-resume-arbitration.test.js",
+   "tests/unit/dpy/758-resume-no-boundary-isolation.test.js"
+  ],
+  "759": [
+   "tests/unit/dpy/759-newer-wins.test.js",
+   "tests/unit/dpy/759-retry-newer-wins.test.js"
+  ],
+  "760": [
+   "tests/unit/dpy/760-account-gate.test.js",
+   "tests/unit/dpy/760-shared-marker.test.js"
+  ],
+  "761": [
+   "tests/unit/dpy/761-all-accounts-complete.test.js",
+   "tests/unit/dpy/761-platform-complete.test.js"
+  ],
+  "1041": [
+   "tests/unit/waterfall/1041-apply-result.test.js",
+   "tests/unit/waterfall/1041-complete-once.test.js",
+   "tests/unit/waterfall/1041-cursor-prefix.test.js",
+   "tests/unit/waterfall/1041-session-entry.test.js",
+   "tests/unit/waterfall/1041-slot-order.test.js",
+   "tests/unit/waterfall/1041-slot-shape.test.js",
+   "tests/unit/waterfall/1041-verify-retry.test.js",
+   "tests/unit/web/1041-stream-wiring.test.js"
+  ],
+  "1068": [
+   "tests/e2e/waterfall/1068-keep-position.spec.js",
+   "tests/integration/similarity/1068-domain-scope-projection.test.js",
+   "tests/unit/similarity/1068-cross-artist-reorder.test.js",
+   "tests/unit/similarity/1068-partial-not-complete.test.js",
+   "tests/unit/similarity/1068-scope-cluster-projection.test.js",
+   "tests/unit/waterfall/1068-merge-notify.test.js",
+   "tests/unit/waterfall/1068-out-of-scope.test.js",
+   "tests/unit/web/1068-selection-wiring.test.js"
+  ]
+ },
+ "unattributedTests": [
+  "tests/e2e/account-buttons-interaction.spec.js",
+  "tests/e2e/account-buttons-states.spec.js",
+  "tests/e2e/account-buttons-visual.spec.js",
+  "tests/e2e/artist-panel/exception-filter.spec.js",
+  "tests/e2e/artist-panel/fast-scroll.spec.js",
+  "tests/e2e/artist-panel/other-sources.spec.js",
+  "tests/e2e/artist-panel/panel-shell.spec.js",
+  "tests/e2e/artist-panel/row-state.spec.js",
+  "tests/e2e/artist-panel/selection.spec.js",
+  "tests/e2e/artist-panel/source-manager.spec.js",
+  "tests/e2e/dashboard/dashboard-shell.spec.js",
+  "tests/e2e/dashboard/logs-modal.spec.js",
+  "tests/e2e/dashboard/port-card-states.spec.js",
+  "tests/e2e/dashboard/port-live.spec.js",
+  "tests/e2e/dashboard/port-monitor.spec.js",
+  "tests/e2e/dashboard/results-artist-groups.spec.js",
+  "tests/e2e/dashboard/results-kpi.spec.js",
+  "tests/e2e/dashboard/results-paging.spec.js",
+  "tests/e2e/dashboard/results-restart.spec.js",
+  "tests/e2e/dashboard/results-search.spec.js",
+  "tests/e2e/dashboard/results-session.spec.js",
+  "tests/e2e/dashboard/results-source-filter.spec.js",
+  "tests/e2e/dashboard/results-toast-region.spec.js",
+  "tests/e2e/dashboard/results-toasts.spec.js",
+  "tests/e2e/dashboard/runtime-page.spec.js",
+  "tests/e2e/dashboard/task-identity.spec.js",
+  "tests/e2e/dashboard/task-last-round.spec.js",
+  "tests/e2e/dashboard/task-main-source-inherit.spec.js",
+  "tests/e2e/dashboard/task-notes.spec.js",
+  "tests/e2e/dashboard/task-other-source-scroll.spec.js",
+  "tests/e2e/dashboard/task-other-sources.spec.js",
+  "tests/e2e/dashboard/task-page.spec.js",
+  "tests/e2e/dashboard/task-scroll-edge.spec.js",
+  "tests/e2e/dashboard/task-scroll.spec.js",
+  "tests/e2e/dashboard/task-split-ratio.spec.js",
+  "tests/e2e/dashboard/task-sup.spec.js",
+  "tests/e2e/dashboard/_port-payload.js",
+  "tests/e2e/dashboard/_results-payload.js",
+  "tests/e2e/dashboard/_task-payload.js",
+  "tests/e2e/fixtures/m3-env.js",
+  "tests/e2e/fixtures/m5-env.js",
+  "tests/e2e/fixtures/platform-env.js",
+  "tests/e2e/fixtures/proof.js",
+  "tests/e2e/fixtures/waterfall-env.js",
+  "tests/e2e/fixtures/workbench-seed.js",
+  "tests/e2e/platform-accounts.spec.js",
+  "tests/e2e/platform-connection.spec.js",
+  "tests/e2e/review-workbench-decide.spec.js",
+  "tests/e2e/review-workbench-failure.spec.js",
+  "tests/e2e/review-workbench-list.spec.js",
+  "tests/e2e/shell/page-input.spec.js",
+  "tests/e2e/shell/theme.spec.js",
+  "tests/e2e/shell/topbar.spec.js",
+  "tests/e2e/smoke.spec.js",
+  "tests/e2e/waterfall/admission.spec.js",
+  "tests/e2e/waterfall/blacklist.spec.js",
+  "tests/e2e/waterfall/cluster.spec.js",
+  "tests/e2e/waterfall/dpy.spec.js",
+  "tests/e2e/waterfall/paging.spec.js",
+  "tests/e2e/waterfall/preview-keys.spec.js",
+  "tests/e2e/waterfall/preview.spec.js",
+  "tests/e2e/waterfall/restart-strict.spec.js",
+  "tests/e2e/waterfall/rotate-download.spec.js",
+  "tests/e2e/waterfall/similarity-subscription.spec.js",
+  "tests/e2e/waterfall/tag-display.spec.js",
+  "tests/e2e/waterfall/waterfall.spec.js",
+  "tests/integration/account-health/actions.test.js",
+  "tests/integration/account-health/runner-core.test.js",
+  "tests/integration/account-health/runner-evidence.test.js",
+  "tests/integration/account-health/sse.test.js",
+  "tests/integration/account-health/_fixture.js",
+  "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js",
+  "tests/integration/artist-panel/sup-13-restart-snapshot.test.js",
+  "tests/integration/attribution/ai-gate.test.js",
+  "tests/integration/attribution/decisions-confirm.test.js",
+  "tests/integration/attribution/decisions-correct.test.js",
+  "tests/integration/attribution/decisions-gate.test.js",
+  "tests/integration/attribution/decisions-undo.test.js",
+  "tests/integration/attribution/reception.test.js",
+  "tests/integration/attribution/records-io.test.js",
+  "tests/integration/attribution/repair-flow.test.js",
+  "tests/integration/attribution/routes.test.js",
+  "tests/integration/attribution/source-preference.test.js",
+  "tests/integration/attribution/sup-06-coop-review-unique.test.js",
+  "tests/integration/attribution/_decide-helpers.js",
+  "tests/integration/attribution/_fixture.js",
+  "tests/integration/crawl/b04-r2-seq90-gate.test.js",
+  "tests/integration/crawl/counters-settlement.test.js",
+  "tests/integration/crawl/dashboard-routes.test.js",
+  "tests/integration/crawl/engine-egress.test.js",
+  "tests/integration/crawl/failure-stage.test.js",
+  "tests/integration/crawl/gates-flow.test.js",
+  "tests/integration/crawl/page-facts-backfill.test.js",
+  "tests/integration/crawl/page-facts-pending.test.js",
+  "tests/integration/crawl/page-facts-recovery.test.js",
+  "tests/integration/crawl/pool-coexistence.test.js",
+  "tests/integration/crawl/port-observer.test.js",
+  "tests/integration/crawl/rescan-queue.test.js",
+  "tests/integration/crawl/results-routes.test.js",
+  "tests/integration/crawl/rounds.test.js",
+  "tests/integration/crawl/sup-07-paging-no-side-effect.test.js",
+  "tests/integration/crawl/task-other-sources.test.js",
+  "tests/integration/crawl/task-routes-round.test.js",
+  "tests/integration/crawl/task-routes.test.js",
+  "tests/integration/crawl/ui-prefs-restart.test.js",
+  "tests/integration/crawl/_results-fixture.js",
+  "tests/integration/crawl/_task-fixture.js",
+  "tests/integration/download/_fixture.js",
+  "tests/integration/dpy/mark.test.js",
+  "tests/integration/identity/b03-r1-seq88.test.js",
+  "tests/integration/identity/binding.test.js",
+  "tests/integration/identity/conflicts.test.js",
+  "tests/integration/identity/names.test.js",
+  "tests/integration/identity/repository.test.js",
+  "tests/integration/identity/routes.test.js",
+  "tests/integration/identity/schema-negative.test.js",
+  "tests/integration/identity/transaction.test.js",
+  "tests/integration/identity/_fixture.js",
+  "tests/integration/library/path-config.test.js",
+  "tests/integration/library/presence.test.js",
+  "tests/integration/library/removal.test.js",
+  "tests/integration/library/renamer-core.test.js",
+  "tests/integration/library/renamer-removal.test.js",
+  "tests/integration/library/renamer-rollback-terminal.test.js",
+  "tests/integration/library/renamer-rollback-undo.test.js",
+  "tests/integration/library/renamer-rollback-unique.test.js",
+  "tests/integration/library/renamer-subdir.test.js",
+  "tests/integration/library/routes.test.js",
+  "tests/integration/library/scanner.test.js",
+  "tests/integration/library/_fixture.js",
+  "tests/integration/logs/logs-domain.test.js",
+  "tests/integration/platform/accounts.test.js",
+  "tests/integration/platform/adapters.test.js",
+  "tests/integration/platform/network-health.test.js",
+  "tests/integration/platform/port-pool.test.js",
+  "tests/integration/platform/port-qualification.test.js",
+  "tests/integration/platform/refresh-verify.test.js",
+  "tests/integration/platform/refresh.test.js",
+  "tests/integration/platform/registry-verify.test.js",
+  "tests/integration/platform/row13-cross-source.test.js",
+  "tests/integration/platform/sessions.test.js",
+  "tests/integration/platform/works.test.js",
+  "tests/integration/platform/_fixture.js",
+  "tests/integration/platform/_refresh-helpers.js",
+  "tests/integration/preview/hd-fetch.test.js",
+  "tests/integration/preview/preview-cache.test.js",
+  "tests/integration/server/db.test.js",
+  "tests/integration/server/drive-single-holder.test.js",
+  "tests/integration/server/http.test.js",
+  "tests/integration/server/lifecycle.test.js",
+  "tests/integration/similarity/round.test.js",
+  "tests/integration/waterfall/binding.test.js",
+  "tests/integration/waterfall/cluster-order.test.js",
+  "tests/integration/waterfall/dpy-filter.test.js",
+  "tests/integration/waterfall/external-links.test.js",
+  "tests/integration/waterfall/prefs-restart.test.js",
+  "tests/integration/waterfall/routes.test.js",
+  "tests/integration/waterfall/snapshot-scope.test.js",
+  "tests/integration/waterfall/sort-key.test.js",
+  "tests/integration/waterfall/view.test.js",
+  "tests/integration/waterfall/_waterfall-fixture.js",
+  "tests/integration/_listen.js",
+  "tests/tools/scope-gate.test.mjs",
+  "tests/unit/account-health/dependency-direction.test.js",
+  "tests/unit/account-health/faults.test.js",
+  "tests/unit/account-health/human-actions.test.js",
+  "tests/unit/account-health/probe-plan.test.js",
+  "tests/unit/account-health/probe-verdict.test.js",
+  "tests/unit/attribution/ai-proposals.test.js",
+  "tests/unit/attribution/dependency-direction.test.js",
+  "tests/unit/attribution/ownership.test.js",
+  "tests/unit/attribution/reminder-type-negative.test.js",
+  "tests/unit/attribution/review.test.js",
+  "tests/unit/attribution/source-links.test.js",
+  "tests/unit/crawl/counters.test.js",
+  "tests/unit/crawl/engine.test.js",
+  "tests/unit/crawl/gates.test.js",
+  "tests/unit/crawl/port-observer-query.test.js",
+  "tests/unit/crawl/port-observer.test.js",
+  "tests/unit/crawl/queue.test.js",
+  "tests/unit/crawl/scheduler.test.js",
+  "tests/unit/crawl/scope.test.js",
+  "tests/unit/crawl/_crawl-fixture.js",
+  "tests/unit/download/_fixture.js",
+  "tests/unit/dpy/marker.test.js",
+  "tests/unit/identity/import-graph.test.js",
+  "tests/unit/identity/names.test.js",
+  "tests/unit/identity/societies.test.js",
+  "tests/unit/library/domain-boundary.test.js",
+  "tests/unit/library/naming.test.js",
+  "tests/unit/logs/journal.test.js",
+  "tests/unit/platform/accounts-repository.test.js",
+  "tests/unit/platform/adapters-registry.test.js",
+  "tests/unit/platform/cache-governor.test.js",
+  "tests/unit/platform/config-boundary.test.js",
+  "tests/unit/platform/connection-state.test.js",
+  "tests/unit/platform/egress-whitelist.test.js",
+  "tests/unit/platform/failure.test.js",
+  "tests/unit/platform/limits.test.js",
+  "tests/unit/platform/m7-negatives.test.js",
+  "tests/unit/platform/port-pool-dispatch.test.js",
+  "tests/unit/platform/port-pool-eligibility.test.js",
+  "tests/unit/platform/port-pool-helpers.js",
+  "tests/unit/platform/port-pool-slots.test.js",
+  "tests/unit/platform/port-pool-switch.test.js",
+  "tests/unit/platform/port-qualification.test.js",
+  "tests/unit/platform/priority.test.js",
+  "tests/unit/platform/sessions.test.js",
+  "tests/unit/platform/works-admission.test.js",
+  "tests/unit/platform/works-availability.test.js",
+  "tests/unit/platform/works-metadata.test.js",
+  "tests/unit/platform/works-versions.test.js",
+  "tests/unit/preview/preview-format.test.js",
+  "tests/unit/server/config.test.js",
+  "tests/unit/server/search-match.test.js",
+  "tests/unit/similarity/cluster.test.js",
+  "tests/unit/similarity/comparator.test.js",
+  "tests/unit/similarity/pairing.test.js",
+  "tests/unit/waterfall/boundary-filter.test.js",
+  "tests/unit/waterfall/external-links.test.js",
+  "tests/unit/waterfall/filter.test.js",
+  "tests/unit/waterfall/layout-model.test.js",
+  "tests/unit/waterfall/paging.test.js",
+  "tests/unit/waterfall/preview-model.test.js",
+  "tests/unit/waterfall/similarity-model.test.js",
+  "tests/unit/waterfall/similarity-session.test.js",
+  "tests/unit/waterfall/single-representation.test.js",
+  "tests/unit/waterfall/sort-key.test.js",
+  "tests/unit/waterfall/tag-cn.test.js",
+  "tests/unit/waterfall/waterfall-model.test.js",
+  "tests/unit/web/artist-panel-model.test.js",
+  "tests/unit/web/exit-flow.test.js",
+  "tests/unit/web/hotkeys.test.js",
+  "tests/unit/web/other-sources-state.test.js",
+  "tests/unit/web/page-input-model.test.js",
+  "tests/unit/web/panel-selection.test.js",
+  "tests/unit/web/panel-stream.test.js",
+  "tests/unit/web/results-format.test.js",
+  "tests/unit/web/review-feedback.test.js",
+  "tests/unit/web/routes-m4.test.js",
+  "tests/unit/web/routes.test.js",
+  "tests/unit/web/scroll-visibility.test.js",
+  "tests/unit/web/store.test.js",
+  "tests/unit/web/task-state.test.js",
+  "tests/unit/web/theme-state.test.js",
+  "tests/unit/web/toast-timers.test.js",
+  "tests/unit/web/topbar-model.test.js"
+ ],
+ "modules": [
+  {
+   "path": "src/server/account-health/faults.js",
+   "exports": [
+    "sharedIssueId",
+    "homepageIssue",
+    "recordTrusted404",
+    "resolveIssue",
+    "appendVoidedAudit",
+    "openIssuesFor",
+    "faultsForAccount",
+    "HOMEPAGE_FAULT_KIND"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4480
+  },
+  {
+   "path": "src/server/account-health/human-actions.js",
+   "exports": [
+    "decideAction",
+    "commitAction",
+    "applyProbeResult",
+    "recoverByProbe",
+    "autoCheckPaused"
+   ],
+   "imports": [
+    {
+     "spec": "./probe-plan.js",
+     "to": "src/server/account-health/probe-plan.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5678
+  },
+  {
+   "path": "src/server/account-health/probe-plan.js",
+   "exports": [
+    "stageIntervalMs",
+    "cumulativeCheckDays",
+    "initialPlan",
+    "stageForElapsed",
+    "planAfterCatchup",
+    "parseRetryAfterMs",
+    "planAfterVerdict",
+    "withinCooldown",
+    "isArchivedCheckDue",
+    "DAY_MS",
+    "MONTH_MS",
+    "RECHECK_MS",
+    "COOLDOWN_MS",
+    "ARCHIVED_CHECK_INTERVAL_MS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4752
+  },
+  {
+   "path": "src/server/account-health/probe-runner.js",
+   "exports": [
+    "createProbeRunner"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 4
+    },
+    {
+     "spec": "../platform/profile.js",
+     "to": "src/server/platform/profile.js",
+     "line": 5
+    },
+    {
+     "spec": "./probe-verdict.js",
+     "to": "src/server/account-health/probe-verdict.js",
+     "line": 6
+    },
+    {
+     "spec": "./human-actions.js",
+     "to": "src/server/account-health/human-actions.js",
+     "line": 7
+    },
+    {
+     "spec": "./faults.js",
+     "to": "src/server/account-health/faults.js",
+     "line": 8
+    },
+    {
+     "spec": "./probe-plan.js",
+     "to": "src/server/account-health/probe-plan.js",
+     "line": 15
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6665
+  },
+  {
+   "path": "src/server/account-health/probe-verdict.js",
+   "exports": [
+    "classifyObservation"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/profile.js",
+     "to": "src/server/platform/profile.js",
+     "line": 3
+    },
+    {
+     "spec": "../platform/sessions.js",
+     "to": "src/server/platform/sessions.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2855
+  },
+  {
+   "path": "src/server/account-health/repository.js",
+   "exports": [
+    "createAccountHealthRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 4
+    },
+    {
+     "spec": "./faults.js",
+     "to": "src/server/account-health/faults.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6480
+  },
+  {
+   "path": "src/server/account-health/routes.js",
+   "exports": [
+    "createAccountHealthServices",
+    "createAccountHealthRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    },
+    {
+     "spec": "./repository.js",
+     "to": "src/server/account-health/repository.js",
+     "line": 5
+    },
+    {
+     "spec": "./probe-runner.js",
+     "to": "src/server/account-health/probe-runner.js",
+     "line": 6
+    },
+    {
+     "spec": "./human-actions.js",
+     "to": "src/server/account-health/human-actions.js",
+     "line": 7
+    },
+    {
+     "spec": "./faults.js",
+     "to": "src/server/account-health/faults.js",
+     "line": 8
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4315
+  },
+  {
+   "path": "src/server/artist-panel/query.js",
+   "exports": [
+    "listArtistPanel"
+   ],
+   "imports": [
+    {
+     "spec": "../identity/names.js",
+     "to": "src/server/identity/names.js",
+     "line": 4
+    },
+    {
+     "spec": "../search-match.js",
+     "to": "src/server/search-match.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4494
+  },
+  {
+   "path": "src/server/artist-panel/routes.js",
+   "exports": [
+    "createPanelRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "./query.js",
+     "to": "src/server/artist-panel/query.js",
+     "line": 3
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1615
+  },
+  {
+   "path": "src/server/artist-panel/stream.js",
+   "exports": [
+    "createEventStream",
+    "PANEL_CHANGED",
+    "REVIEW_CHANGED",
+    "CRAWL_CHANGED",
+    "WATERFALL_CHANGED"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2776
+  },
+  {
+   "path": "src/server/attribution/ai-proposals.js",
+   "exports": [
+    "createTask",
+    "createAiGate"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3636
+  },
+  {
+   "path": "src/server/attribution/confirm.js",
+   "exports": [
+    "sha256Of",
+    "latestRepairPlan",
+    "confirmWorkOwner",
+    "confirmArtistLabel",
+    "confirmSourceLink",
+    "confirmAccountBinding",
+    "confirmSocietyRuling",
+    "confirmFileRepair"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 7
+    },
+    {
+     "spec": "../identity/binding.js",
+     "to": "src/server/identity/binding.js",
+     "line": 8
+    },
+    {
+     "spec": "./ownership.js",
+     "to": "src/server/attribution/ownership.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11243
+  },
+  {
+   "path": "src/server/attribution/ownership.js",
+   "exports": [
+    "applyOwnerDecision",
+    "captureOwnershipSnapshot",
+    "restoreOwnershipSnapshot",
+    "assertNotConflictPaused",
+    "effectiveOwnership",
+    "trustedSocietyAttribution",
+    "resolveArchiveTarget",
+    "societyWorksForArtist",
+    "sourceProjection",
+    "resolveMainSource"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 5
+    },
+    {
+     "spec": "../library/naming.js",
+     "to": "src/server/library/naming.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 10065
+  },
+  {
+   "path": "src/server/attribution/repository.js",
+   "exports": [
+    "createAttributionRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 10583
+  },
+  {
+   "path": "src/server/attribution/review.js",
+   "exports": [
+    "createReviewServices",
+    "KINDS",
+    "VERDICTS"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 10
+    },
+    {
+     "spec": "./ownership.js",
+     "to": "src/server/attribution/ownership.js",
+     "line": 12
+    },
+    {
+     "spec": "./source-links.js",
+     "to": "src/server/attribution/source-links.js",
+     "line": 13
+    },
+    {
+     "spec": "./ai-proposals.js",
+     "to": "src/server/attribution/ai-proposals.js",
+     "line": 14
+    },
+    {
+     "spec": "./confirm.js",
+     "to": "src/server/attribution/confirm.js",
+     "line": 15
+    },
+    {
+     "spec": "./transfer.js",
+     "to": "src/server/attribution/transfer.js",
+     "line": 16
+    },
+    {
+     "spec": "./undo.js",
+     "to": "src/server/attribution/undo.js",
+     "line": 17
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 13283
+  },
+  {
+   "path": "src/server/attribution/routes.js",
+   "exports": [
+    "createAttributionRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 3
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3534
+  },
+  {
+   "path": "src/server/attribution/source-links.js",
+   "exports": [
+    "sourceHref",
+    "authorUidField"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2325
+  },
+  {
+   "path": "src/server/attribution/transfer.js",
+   "exports": [
+    "exportRecords",
+    "importRecords"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 3
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3312
+  },
+  {
+   "path": "src/server/attribution/undo.js",
+   "exports": [
+    "createUndo"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 2
+    },
+    {
+     "spec": "./ownership.js",
+     "to": "src/server/attribution/ownership.js",
+     "line": 4
+    },
+    {
+     "spec": "../identity/binding.js",
+     "to": "src/server/identity/binding.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3920
+  },
+  {
+   "path": "src/server/config.js",
+   "exports": [
+    "loadConfig"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1645
+  },
+  {
+   "path": "src/server/crawl/artist-of-work-repository.js",
+   "exports": [
+    "createArtistOfWorkRepository"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 655
+  },
+  {
+   "path": "src/server/crawl/counters.js",
+   "exports": [
+    "checkedStat",
+    "retainedCount",
+    "createCounters"
+   ],
+   "imports": [
+    {
+     "spec": "./settlement.js",
+     "to": "src/server/crawl/settlement.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 14191
+  },
+  {
+   "path": "src/server/crawl/dashboard-services.js",
+   "exports": [
+    "createDashboardServices"
+   ],
+   "imports": [
+    {
+     "spec": "./task-routes.js",
+     "to": "src/server/crawl/task-routes.js",
+     "line": 3
+    },
+    {
+     "spec": "./results-routes.js",
+     "to": "src/server/crawl/results-routes.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 951
+  },
+  {
+   "path": "src/server/crawl/engine.js",
+   "exports": [
+    "createEngine"
+   ],
+   "imports": [
+    {
+     "spec": "./scheduler.js",
+     "to": "src/server/crawl/scheduler.js",
+     "line": 1
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 14757
+  },
+  {
+   "path": "src/server/crawl/gates.js",
+   "exports": [
+    "createGates"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4678
+  },
+  {
+   "path": "src/server/crawl/participation.js",
+   "exports": [
+    "createParticipation"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1165
+  },
+  {
+   "path": "src/server/crawl/port-observation-repository.js",
+   "exports": [
+    "createPortObservationRepository"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4857
+  },
+  {
+   "path": "src/server/crawl/port-observer-query.js",
+   "exports": [
+    "runScoped",
+    "summarizeWindow",
+    "summarizeRun",
+    "deriveCooldown",
+    "classifySwitch",
+    "deriveFrequency",
+    "deriveStates",
+    "deriveStatus",
+    "deriveLast429",
+    "portEvents",
+    "buildPortView",
+    "buildRuntimeView",
+    "WINDOW_MS"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/limits.js",
+     "to": "src/server/platform/limits.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 18285
+  },
+  {
+   "path": "src/server/crawl/port-observer.js",
+   "exports": [
+    "createPortObserver"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/limits.js",
+     "to": "src/server/platform/limits.js",
+     "line": 17
+    },
+    {
+     "spec": "../platform/http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 18
+    },
+    {
+     "spec": "./port-observer-query.js",
+     "to": "src/server/crawl/port-observer-query.js",
+     "line": 19
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 14184
+  },
+  {
+   "path": "src/server/crawl/queue.js",
+   "exports": [
+    "createRescanQueue"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1537
+  },
+  {
+   "path": "src/server/crawl/repository.js",
+   "exports": [
+    "createCrawlRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 6
+    },
+    {
+     "spec": "./task-event-repository.js",
+     "to": "src/server/crawl/task-event-repository.js",
+     "line": 7
+    },
+    {
+     "spec": "./participation.js",
+     "to": "src/server/crawl/participation.js",
+     "line": 8
+    },
+    {
+     "spec": "./artist-of-work-repository.js",
+     "to": "src/server/crawl/artist-of-work-repository.js",
+     "line": 9
+    },
+    {
+     "spec": "./round-read-repository.js",
+     "to": "src/server/crawl/round-read-repository.js",
+     "line": 10
+    },
+    {
+     "spec": "./port-observation-repository.js",
+     "to": "src/server/crawl/port-observation-repository.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 15781
+  },
+  {
+   "path": "src/server/crawl/results-routes.js",
+   "exports": [
+    "createResultsServices"
+   ],
+   "imports": [
+    {
+     "spec": "./results.js",
+     "to": "src/server/crawl/results.js",
+     "line": 4
+    },
+    {
+     "spec": "./settlement.js",
+     "to": "src/server/crawl/settlement.js",
+     "line": 5
+    },
+    {
+     "spec": "./counters.js",
+     "to": "src/server/crawl/counters.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2790
+  },
+  {
+   "path": "src/server/crawl/results.js",
+   "exports": [
+    "createResults"
+   ],
+   "imports": [
+    {
+     "spec": "../search-match.js",
+     "to": "src/server/search-match.js",
+     "line": 6
+    },
+    {
+     "spec": "./source-order.js",
+     "to": "src/server/crawl/source-order.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7966
+  },
+  {
+   "path": "src/server/crawl/round-read-repository.js",
+   "exports": [
+    "createRoundReadRepository"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3345
+  },
+  {
+   "path": "src/server/crawl/rounds.js",
+   "exports": [
+    "createRounds"
+   ],
+   "imports": [
+    {
+     "spec": "./settlement.js",
+     "to": "src/server/crawl/settlement.js",
+     "line": 10
+    },
+    {
+     "spec": "./counters.js",
+     "to": "src/server/crawl/counters.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3829
+  },
+  {
+   "path": "src/server/crawl/routes.js",
+   "exports": [
+    "createCrawlRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1995
+  },
+  {
+   "path": "src/server/crawl/scheduler.js",
+   "exports": [
+    "stage",
+    "createScheduler"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 6953
+  },
+  {
+   "path": "src/server/crawl/scope.js",
+   "exports": [
+    "decideFetchMode",
+    "isManaged"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1029
+  },
+  {
+   "path": "src/server/crawl/settlement.js",
+   "exports": [
+    "classifyPidPages",
+    "createSettlement"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 9942
+  },
+  {
+   "path": "src/server/crawl/source-order.js",
+   "exports": [
+    "isMainSource",
+    "orderSourceKeys",
+    "MAIN_SOURCE_KEYS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1535
+  },
+  {
+   "path": "src/server/crawl/startup.js",
+   "exports": [
+    "createCrawlStartup"
+   ],
+   "imports": [
+    {
+     "spec": "./scope.js",
+     "to": "src/server/crawl/scope.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1317
+  },
+  {
+   "path": "src/server/crawl/task-event-repository.js",
+   "exports": [
+    "createTaskEventRepository"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5206
+  },
+  {
+   "path": "src/server/crawl/task-routes.js",
+   "exports": [
+    "createTaskRoutes",
+    "createTaskServices"
+   ],
+   "imports": [
+    {
+     "spec": "./ui-prefs.js",
+     "to": "src/server/crawl/ui-prefs.js",
+     "line": 5
+    },
+    {
+     "spec": "./task-view.js",
+     "to": "src/server/crawl/task-view.js",
+     "line": 6
+    },
+    {
+     "spec": "./settlement.js",
+     "to": "src/server/crawl/settlement.js",
+     "line": 7
+    },
+    {
+     "spec": "./counters.js",
+     "to": "src/server/crawl/counters.js",
+     "line": 8
+    },
+    {
+     "spec": "../waterfall/prefs.js",
+     "to": "src/server/waterfall/prefs.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3409
+  },
+  {
+   "path": "src/server/crawl/task-view.js",
+   "exports": [
+    "createTaskView"
+   ],
+   "imports": [
+    {
+     "spec": "./source-order.js",
+     "to": "src/server/crawl/source-order.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11831
+  },
+  {
+   "path": "src/server/crawl/ui-prefs.js",
+   "exports": [
+    "createUiPrefs"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 734
+  },
+  {
+   "path": "src/server/db.js",
+   "exports": [
+    "openDatabase",
+    "getUserVersion",
+    "withTransaction",
+    "migrate"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1973
+  },
+  {
+   "path": "src/server/download/admission.js",
+   "exports": [
+    "admitDownload"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1215
+  },
+  {
+   "path": "src/server/download/panel.js",
+   "exports": [
+    "buildPanel"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 960
+  },
+  {
+   "path": "src/server/download/repository.js",
+   "exports": [
+    "createDownloadRepository"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3465
+  },
+  {
+   "path": "src/server/download/routes.js",
+   "exports": [
+    "createDownloadRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 728
+  },
+  {
+   "path": "src/server/download/runner.js",
+   "exports": [
+    "createRunner"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1397
+  },
+  {
+   "path": "src/server/download/service.js",
+   "exports": [
+    "createDownloadService",
+    "createDownloadDomain"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    },
+    {
+     "spec": "../library/naming.js",
+     "to": "src/server/library/naming.js",
+     "line": 5
+    },
+    {
+     "spec": "./repository.js",
+     "to": "src/server/download/repository.js",
+     "line": 6
+    },
+    {
+     "spec": "./admission.js",
+     "to": "src/server/download/admission.js",
+     "line": 7
+    },
+    {
+     "spec": "./writer.js",
+     "to": "src/server/download/writer.js",
+     "line": 8
+    },
+    {
+     "spec": "./runner.js",
+     "to": "src/server/download/runner.js",
+     "line": 9
+    },
+    {
+     "spec": "./panel.js",
+     "to": "src/server/download/panel.js",
+     "line": 10
+    },
+    {
+     "spec": "./transfer.js",
+     "to": "src/server/download/transfer.js",
+     "line": 11
+    },
+    {
+     "spec": "./size-admission.js",
+     "to": "src/server/download/size-admission.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4365
+  },
+  {
+   "path": "src/server/download/size-admission.js",
+   "exports": [
+    "assertOriginalAdmission"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 690
+  },
+  {
+   "path": "src/server/download/transfer.js",
+   "exports": [
+    "createHttpTransfer"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 583
+  },
+  {
+   "path": "src/server/download/writer.js",
+   "exports": [
+    "writeOriginal"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 664
+  },
+  {
+   "path": "src/server/dpy/computation.js",
+   "exports": [
+    "createDpyComputation"
+   ],
+   "imports": [
+    {
+     "spec": "./marker.js",
+     "to": "src/server/dpy/marker.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6202
+  },
+  {
+   "path": "src/server/dpy/marker.js",
+   "exports": [
+    "targetKey",
+    "boundaryOf",
+    "seenStateOf",
+    "shouldApplyComputation",
+    "allAccountsSucceeded"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 949
+  },
+  {
+   "path": "src/server/dpy/repository.js",
+   "exports": [
+    "createDpyRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 4
+    },
+    {
+     "spec": "./marker.js",
+     "to": "src/server/dpy/marker.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6562
+  },
+  {
+   "path": "src/server/dpy/routes.js",
+   "exports": [
+    "createDpyRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 697
+  },
+  {
+   "path": "src/server/errors.js",
+   "exports": [
+    "badRequest",
+    "notFound",
+    "conflict"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 571
+  },
+  {
+   "path": "src/server/http/routes.js",
+   "exports": [
+    "createRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../identity/routes.js",
+     "to": "src/server/identity/routes.js",
+     "line": 2
+    },
+    {
+     "spec": "../identity/identify.js",
+     "to": "src/server/identity/identify.js",
+     "line": 7
+    },
+    {
+     "spec": "../library/routes.js",
+     "to": "src/server/library/routes.js",
+     "line": 8
+    },
+    {
+     "spec": "../artist-panel/routes.js",
+     "to": "src/server/artist-panel/routes.js",
+     "line": 9
+    },
+    {
+     "spec": "../logs/routes.js",
+     "to": "src/server/logs/routes.js",
+     "line": 10
+    },
+    {
+     "spec": "../crawl/routes.js",
+     "to": "src/server/crawl/routes.js",
+     "line": 11
+    },
+    {
+     "spec": "../crawl/dashboard-services.js",
+     "to": "src/server/crawl/dashboard-services.js",
+     "line": 12
+    },
+    {
+     "spec": "../account-health/routes.js",
+     "to": "src/server/account-health/routes.js",
+     "line": 13
+    },
+    {
+     "spec": "../attribution/routes.js",
+     "to": "src/server/attribution/routes.js",
+     "line": 14
+    },
+    {
+     "spec": "../platform/routes.js",
+     "to": "src/server/platform/routes.js",
+     "line": 15
+    },
+    {
+     "spec": "../platform/connection-state.js",
+     "to": "src/server/platform/connection-state.js",
+     "line": 16
+    },
+    {
+     "spec": "../crawl/scope.js",
+     "to": "src/server/crawl/scope.js",
+     "line": 17
+    },
+    {
+     "spec": "../waterfall/routes.js",
+     "to": "src/server/waterfall/routes.js",
+     "line": 18
+    },
+    {
+     "spec": "../dpy/routes.js",
+     "to": "src/server/dpy/routes.js",
+     "line": 19
+    },
+    {
+     "spec": "../waterfall/reveal.js",
+     "to": "src/server/waterfall/reveal.js",
+     "line": 20
+    },
+    {
+     "spec": "../platform/priority.js",
+     "to": "src/server/platform/priority.js",
+     "line": 21
+    },
+    {
+     "spec": "../platform/sessions.js",
+     "to": "src/server/platform/sessions.js",
+     "line": 22
+    },
+    {
+     "spec": "../preview/hd.js",
+     "to": "src/server/preview/hd.js",
+     "line": 23
+    },
+    {
+     "spec": "../preview/cache.js",
+     "to": "src/server/preview/cache.js",
+     "line": 24
+    },
+    {
+     "spec": "../preview/routes.js",
+     "to": "src/server/preview/routes.js",
+     "line": 25
+    },
+    {
+     "spec": "../lifecycle/routes.js",
+     "to": "src/server/lifecycle/routes.js",
+     "line": 26
+    },
+    {
+     "spec": "../misc-search/routes.js",
+     "to": "src/server/misc-search/routes.js",
+     "line": 27
+    },
+    {
+     "spec": "../download/routes.js",
+     "to": "src/server/download/routes.js",
+     "line": 28
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6585
+  },
+  {
+   "path": "src/server/http.js",
+   "exports": [
+    "createHandler"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5061
+  },
+  {
+   "path": "src/server/identity/account-guard.js",
+   "exports": [
+    "requireAccount",
+    "requireArtist",
+    "requireName",
+    "requireCandidate"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 812
+  },
+  {
+   "path": "src/server/identity/binding.js",
+   "exports": [
+    "setArtistSelection",
+    "registerArtist",
+    "confirmArtist",
+    "writeBinding",
+    "autoAssociate",
+    "confirmCandidate",
+    "denyCandidate",
+    "unbindAccount",
+    "requestArchive",
+    "archiveAccount",
+    "restoreAccount",
+    "applyAccountChange"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    },
+    {
+     "spec": "./account-guard.js",
+     "to": "src/server/identity/account-guard.js",
+     "line": 5
+    },
+    {
+     "spec": "./names.js",
+     "to": "src/server/identity/names.js",
+     "line": 6
+    },
+    {
+     "spec": "./conflicts.js",
+     "to": "src/server/identity/conflicts.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 13645
+  },
+  {
+   "path": "src/server/identity/conflicts.js",
+   "exports": [
+    "detectConflicts"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 925
+  },
+  {
+   "path": "src/server/identity/identify.js",
+   "exports": [
+    "createIdentifyRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 7
+    },
+    {
+     "spec": "../platform/http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 8
+    },
+    {
+     "spec": "../platform/profile.js",
+     "to": "src/server/platform/profile.js",
+     "line": 9
+    },
+    {
+     "spec": "./account-guard.js",
+     "to": "src/server/identity/account-guard.js",
+     "line": 10
+    },
+    {
+     "spec": "./binding.js",
+     "to": "src/server/identity/binding.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5091
+  },
+  {
+   "path": "src/server/identity/names.js",
+   "exports": [
+    "resolveStandardName",
+    "applyArtistNames",
+    "renameArtist",
+    "renamePlatformAccount",
+    "searchArtists",
+    "falsifyAlias",
+    "restoreAlias",
+    "hoverNames"
+   ],
+   "imports": [
+    {
+     "spec": "./account-guard.js",
+     "to": "src/server/identity/account-guard.js",
+     "line": 3
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4268
+  },
+  {
+   "path": "src/server/identity/repository.js",
+   "exports": [
+    "createIdentityRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 17321
+  },
+  {
+   "path": "src/server/identity/routes.js",
+   "exports": [
+    "createIdentityRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    },
+    {
+     "spec": "./binding.js",
+     "to": "src/server/identity/binding.js",
+     "line": 5
+    },
+    {
+     "spec": "./conflicts.js",
+     "to": "src/server/identity/conflicts.js",
+     "line": 13
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2070
+  },
+  {
+   "path": "src/server/identity/societies.js",
+   "exports": [
+    "createSocietyServices",
+    "createSociety",
+    "addSocietyAccount",
+    "createRelation",
+    "membershipOf",
+    "RELATION_KINDS"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5239
+  },
+  {
+   "path": "src/server/library/naming.js",
+   "exports": [
+    "isImageFileName",
+    "toFolderName",
+    "isRotationSidecar",
+    "rotationSidecarOf",
+    "parseImageName",
+    "dedupeName",
+    "replaceArtistName",
+    "rel",
+    "ILLEGAL_CHAR_MAP"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4435
+  },
+  {
+   "path": "src/server/library/path-config.js",
+   "exports": [
+    "createPathConfig"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3985
+  },
+  {
+   "path": "src/server/library/presence.js",
+   "exports": [
+    "createPresence"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1712
+  },
+  {
+   "path": "src/server/library/removal.js",
+   "exports": [
+    "createRemoval"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2304
+  },
+  {
+   "path": "src/server/library/rename-undo.js",
+   "exports": [
+    "undoMoves",
+    "moveAll",
+    "UndoFailure"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2022
+  },
+  {
+   "path": "src/server/library/renamer.js",
+   "exports": [
+    "createRenamer"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 6
+    },
+    {
+     "spec": "./scanner.js",
+     "to": "src/server/library/scanner.js",
+     "line": 7
+    },
+    {
+     "spec": "./rename-undo.js",
+     "to": "src/server/library/rename-undo.js",
+     "line": 8
+    },
+    {
+     "spec": "./naming.js",
+     "to": "src/server/library/naming.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 17393
+  },
+  {
+   "path": "src/server/library/repair.js",
+   "exports": [
+    "buildRepairPlan",
+    "applyRepairPlan"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4936
+  },
+  {
+   "path": "src/server/library/repository.js",
+   "exports": [
+    "createLibraryRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4206
+  },
+  {
+   "path": "src/server/library/routes.js",
+   "exports": [
+    "createLibraryServices",
+    "createLibraryRoutes"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 5
+    },
+    {
+     "spec": "./repository.js",
+     "to": "src/server/library/repository.js",
+     "line": 6
+    },
+    {
+     "spec": "./path-config.js",
+     "to": "src/server/library/path-config.js",
+     "line": 7
+    },
+    {
+     "spec": "./scanner.js",
+     "to": "src/server/library/scanner.js",
+     "line": 8
+    },
+    {
+     "spec": "./renamer.js",
+     "to": "src/server/library/renamer.js",
+     "line": 9
+    },
+    {
+     "spec": "./presence.js",
+     "to": "src/server/library/presence.js",
+     "line": 10
+    },
+    {
+     "spec": "./removal.js",
+     "to": "src/server/library/removal.js",
+     "line": 11
+    },
+    {
+     "spec": "./repair.js",
+     "to": "src/server/library/repair.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4855
+  },
+  {
+   "path": "src/server/library/scanner.js",
+   "exports": [
+    "listSubdirs",
+    "createScanner"
+   ],
+   "imports": [
+    {
+     "spec": "./naming.js",
+     "to": "src/server/library/naming.js",
+     "line": 8
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4351
+  },
+  {
+   "path": "src/server/lifecycle/routes.js",
+   "exports": [
+    "createLifecycleRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2736
+  },
+  {
+   "path": "src/server/logs/diagnostics.js",
+   "exports": [
+    "createDiagnostics"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1326
+  },
+  {
+   "path": "src/server/logs/journal.js",
+   "exports": [
+    "redact",
+    "createJournal",
+    "RETENTION_MS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4803
+  },
+  {
+   "path": "src/server/logs/query.js",
+   "exports": [
+    "createLogQuery"
+   ],
+   "imports": [
+    {
+     "spec": "./journal.js",
+     "to": "src/server/logs/journal.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1633
+  },
+  {
+   "path": "src/server/logs/routes.js",
+   "exports": [
+    "createLogRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2353
+  },
+  {
+   "path": "src/server/main.js",
+   "exports": [],
+   "imports": [
+    {
+     "spec": "./config.js",
+     "to": "src/server/config.js",
+     "line": 3
+    },
+    {
+     "spec": "./db.js",
+     "to": "src/server/db.js",
+     "line": 4
+    },
+    {
+     "spec": "./http.js",
+     "to": "src/server/http.js",
+     "line": 5
+    },
+    {
+     "spec": "./http/routes.js",
+     "to": "src/server/http/routes.js",
+     "line": 6
+    },
+    {
+     "spec": "./identity/repository.js",
+     "to": "src/server/identity/repository.js",
+     "line": 7
+    },
+    {
+     "spec": "./identity/societies.js",
+     "to": "src/server/identity/societies.js",
+     "line": 8
+    },
+    {
+     "spec": "./account-health/routes.js",
+     "to": "src/server/account-health/routes.js",
+     "line": 9
+    },
+    {
+     "spec": "./artist-panel/stream.js",
+     "to": "src/server/artist-panel/stream.js",
+     "line": 10
+    },
+    {
+     "spec": "./library/routes.js",
+     "to": "src/server/library/routes.js",
+     "line": 11
+    },
+    {
+     "spec": "./attribution/repository.js",
+     "to": "src/server/attribution/repository.js",
+     "line": 12
+    },
+    {
+     "spec": "./attribution/review.js",
+     "to": "src/server/attribution/review.js",
+     "line": 13
+    },
+    {
+     "spec": "./attribution/ai-proposals.js",
+     "to": "src/server/attribution/ai-proposals.js",
+     "line": 14
+    },
+    {
+     "spec": "./library/repair.js",
+     "to": "src/server/library/repair.js",
+     "line": 15
+    },
+    {
+     "spec": "./platform/accounts/repository.js",
+     "to": "src/server/platform/accounts/repository.js",
+     "line": 16
+    },
+    {
+     "spec": "./platform/accounts/login.js",
+     "to": "src/server/platform/accounts/login.js",
+     "line": 17
+    },
+    {
+     "spec": "./platform/sessions.js",
+     "to": "src/server/platform/sessions.js",
+     "line": 18
+    },
+    {
+     "spec": "./platform/port-pool.js",
+     "to": "src/server/platform/port-pool.js",
+     "line": 19
+    },
+    {
+     "spec": "./platform/port-qualification.js",
+     "to": "src/server/platform/port-qualification.js",
+     "line": 20
+    },
+    {
+     "spec": "./platform/fact-journal.js",
+     "to": "src/server/platform/fact-journal.js",
+     "line": 21
+    },
+    {
+     "spec": "./platform/cache-governor.js",
+     "to": "src/server/platform/cache-governor.js",
+     "line": 22
+    },
+    {
+     "spec": "./platform/refresh.js",
+     "to": "src/server/platform/refresh.js",
+     "line": 23
+    },
+    {
+     "spec": "./platform/works/backfill.js",
+     "to": "src/server/platform/works/backfill.js",
+     "line": 24
+    },
+    {
+     "spec": "./platform/works/versions.js",
+     "to": "src/server/platform/works/versions.js",
+     "line": 25
+    },
+    {
+     "spec": "./platform/authorization.js",
+     "to": "src/server/platform/authorization.js",
+     "line": 26
+    },
+    {
+     "spec": "./platform/adapters/pixiv.js",
+     "to": "src/server/platform/adapters/pixiv.js",
+     "line": 27
+    },
+    {
+     "spec": "./platform/adapters/yandere.js",
+     "to": "src/server/platform/adapters/yandere.js",
+     "line": 28
+    },
+    {
+     "spec": "./platform/adapters/danbooru.js",
+     "to": "src/server/platform/adapters/danbooru.js",
+     "line": 29
+    },
+    {
+     "spec": "./crawl/repository.js",
+     "to": "src/server/crawl/repository.js",
+     "line": 30
+    },
+    {
+     "spec": "./crawl/rounds.js",
+     "to": "src/server/crawl/rounds.js",
+     "line": 31
+    },
+    {
+     "spec": "./crawl/scheduler.js",
+     "to": "src/server/crawl/scheduler.js",
+     "line": 32
+    },
+    {
+     "spec": "./crawl/queue.js",
+     "to": "src/server/crawl/queue.js",
+     "line": 33
+    },
+    {
+     "spec": "./crawl/port-observer.js",
+     "to": "src/server/crawl/port-observer.js",
+     "line": 34
+    },
+    {
+     "spec": "./crawl/startup.js",
+     "to": "src/server/crawl/startup.js",
+     "line": 35
+    },
+    {
+     "spec": "./wiring/dpy.js",
+     "to": "src/server/wiring/dpy.js",
+     "line": 36
+    },
+    {
+     "spec": "./wiring/similarity.js",
+     "to": "src/server/wiring/similarity.js",
+     "line": 37
+    },
+    {
+     "spec": "./wiring/crawl-engine.js",
+     "to": "src/server/wiring/crawl-engine.js",
+     "line": 38
+    },
+    {
+     "spec": "./waterfall/domain.js",
+     "to": "src/server/waterfall/domain.js",
+     "line": 39
+    },
+    {
+     "spec": "./platform/adapters/registry.js",
+     "to": "src/server/platform/adapters/registry.js",
+     "line": 40
+    },
+    {
+     "spec": "./logs/journal.js",
+     "to": "src/server/logs/journal.js",
+     "line": 41
+    },
+    {
+     "spec": "./logs/query.js",
+     "to": "src/server/logs/query.js",
+     "line": 42
+    },
+    {
+     "spec": "./logs/diagnostics.js",
+     "to": "src/server/logs/diagnostics.js",
+     "line": 43
+    },
+    {
+     "spec": "./wiring/misc-search.js",
+     "to": "src/server/wiring/misc-search.js",
+     "line": 44
+    },
+    {
+     "spec": "./download/service.js",
+     "to": "src/server/download/service.js",
+     "line": 45
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 19694
+  },
+  {
+   "path": "src/server/misc-search/advance-plan.js",
+   "exports": [
+    "orderForAdvance",
+    "planQuery"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1554
+  },
+  {
+   "path": "src/server/misc-search/advance.js",
+   "exports": [
+    "createAdvance"
+   ],
+   "imports": [
+    {
+     "spec": "./advance-plan.js",
+     "to": "src/server/misc-search/advance-plan.js",
+     "line": 4
+    },
+    {
+     "spec": "./image-bytes.js",
+     "to": "src/server/misc-search/image-bytes.js",
+     "line": 5
+    },
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3440
+  },
+  {
+   "path": "src/server/misc-search/enumerate.js",
+   "exports": [
+    "contentHashOrNull",
+    "enumerateImages"
+   ],
+   "imports": [
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 8
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2491
+  },
+  {
+   "path": "src/server/misc-search/group-results.js",
+   "exports": [
+    "groupByArtist"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1533
+  },
+  {
+   "path": "src/server/misc-search/image-bytes.js",
+   "exports": [
+    "absoluteImagePath",
+    "createImageReader"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1660
+  },
+  {
+   "path": "src/server/misc-search/repository.js",
+   "exports": [
+    "createMiscSearchRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 6
+    },
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 7
+    },
+    {
+     "spec": "./advance-plan.js",
+     "to": "src/server/misc-search/advance-plan.js",
+     "line": 8
+    },
+    {
+     "spec": "./restore-plan.js",
+     "to": "src/server/misc-search/restore-plan.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11006
+  },
+  {
+   "path": "src/server/misc-search/restore-plan.js",
+   "exports": [
+    "needsRestore",
+    "batchNeedsRestore"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1367
+  },
+  {
+   "path": "src/server/misc-search/routes.js",
+   "exports": [
+    "createMiscSearchRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1927
+  },
+  {
+   "path": "src/server/misc-search/search-image.js",
+   "exports": [
+    "searchImage"
+   ],
+   "imports": [
+    {
+     "spec": "./sources.js",
+     "to": "src/server/misc-search/sources.js",
+     "line": 5
+    },
+    {
+     "spec": "./verify.js",
+     "to": "src/server/misc-search/verify.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2532
+  },
+  {
+   "path": "src/server/misc-search/sources.js",
+   "exports": [
+    "createUnconnectedSources",
+    "SOURCE_ORDER",
+    "SOURCE_PLATFORM"
+   ],
+   "imports": [
+    {
+     "spec": "../../shared/misc-search-sources.js",
+     "to": "src/shared/misc-search-sources.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1113
+  },
+  {
+   "path": "src/server/misc-search/verify.js",
+   "exports": [
+    "judgeSourceResult"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1575
+  },
+  {
+   "path": "src/server/misc-search/view.js",
+   "exports": [
+    "createResultView"
+   ],
+   "imports": [
+    {
+     "spec": "./group-results.js",
+     "to": "src/server/misc-search/group-results.js",
+     "line": 6
+    },
+    {
+     "spec": "./sources.js",
+     "to": "src/server/misc-search/sources.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2687
+  },
+  {
+   "path": "src/server/platform/accounts/browser.js",
+   "exports": [
+    "puppeteerLauncher"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1584
+  },
+  {
+   "path": "src/server/platform/accounts/login.js",
+   "exports": [
+    "createAccountLogin"
+   ],
+   "imports": [
+    {
+     "spec": "../http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 15
+    },
+    {
+     "spec": "../sessions.js",
+     "to": "src/server/platform/sessions.js",
+     "line": 16
+    },
+    {
+     "spec": "./browser.js",
+     "to": "src/server/platform/accounts/browser.js",
+     "line": 17
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 14290
+  },
+  {
+   "path": "src/server/platform/accounts/repository.js",
+   "exports": [
+    "createAccountRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../../db.js",
+     "to": "src/server/db.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2858
+  },
+  {
+   "path": "src/server/platform/adapters/danbooru.js",
+   "exports": [
+    "createDanbooruClient"
+   ],
+   "imports": [
+    {
+     "spec": "../http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 5
+    },
+    {
+     "spec": "../failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 6
+    },
+    {
+     "spec": "./yandere.js",
+     "to": "src/server/platform/adapters/yandere.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2478
+  },
+  {
+   "path": "src/server/platform/adapters/konachan.js",
+   "exports": [
+    "createKonachanClient",
+    "KONACHAN_ORIGIN"
+   ],
+   "imports": [
+    {
+     "spec": "./yandere.js",
+     "to": "src/server/platform/adapters/yandere.js",
+     "line": 8
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 870
+  },
+  {
+   "path": "src/server/platform/adapters/pixiv.js",
+   "exports": [
+    "createPixivClient"
+   ],
+   "imports": [
+    {
+     "spec": "../http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 11
+    },
+    {
+     "spec": "../failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3752
+  },
+  {
+   "path": "src/server/platform/adapters/registry.js",
+   "exports": [
+    "createAdapterRegistry"
+   ],
+   "imports": [
+    {
+     "spec": "../../db.js",
+     "to": "src/server/db.js",
+     "line": 11
+    },
+    {
+     "spec": "../http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 12
+    },
+    {
+     "spec": "../failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 13
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 8112
+  },
+  {
+   "path": "src/server/platform/adapters/yandere.js",
+   "exports": [
+    "toPostedAtMs",
+    "createMoebooruClient"
+   ],
+   "imports": [
+    {
+     "spec": "../http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 8
+    },
+    {
+     "spec": "../failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4923
+  },
+  {
+   "path": "src/server/platform/authorization.js",
+   "exports": [
+    "createAuthorization"
+   ],
+   "imports": [
+    {
+     "spec": "./limits.js",
+     "to": "src/server/platform/limits.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2984
+  },
+  {
+   "path": "src/server/platform/cache-governor.js",
+   "exports": [
+    "createCacheGovernor"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5520
+  },
+  {
+   "path": "src/server/platform/connection-state.js",
+   "exports": [
+    "createConnectionState"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 673
+  },
+  {
+   "path": "src/server/platform/fact-journal.js",
+   "exports": [
+    "createFactJournal"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1091
+  },
+  {
+   "path": "src/server/platform/failure.js",
+   "exports": [
+    "samePage",
+    "classifyOutcome",
+    "outcomeFromResponse",
+    "isConfirmedDeletion",
+    "previewFallbackPermitted"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3538
+  },
+  {
+   "path": "src/server/platform/http-get.js",
+   "exports": [
+    "httpGet"
+   ],
+   "imports": [
+    {
+     "spec": "./limits.js",
+     "to": "src/server/platform/limits.js",
+     "line": 20
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6030
+  },
+  {
+   "path": "src/server/platform/limits.js",
+   "exports": [
+    "LIMITS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2433
+  },
+  {
+   "path": "src/server/platform/network-health.js",
+   "exports": [
+    "isLineFault",
+    "verifyLine",
+    "pickHealthyLine"
+   ],
+   "imports": [
+    {
+     "spec": "./http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 11
+    },
+    {
+     "spec": "./failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2349
+  },
+  {
+   "path": "src/server/platform/port-pool.js",
+   "exports": [
+    "createPortPool"
+   ],
+   "imports": [
+    {
+     "spec": "./limits.js",
+     "to": "src/server/platform/limits.js",
+     "line": 31
+    },
+    {
+     "spec": "./network-health.js",
+     "to": "src/server/platform/network-health.js",
+     "line": 32
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 17298
+  },
+  {
+   "path": "src/server/platform/port-qualification.js",
+   "exports": [
+    "createPortQualifier"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 6558
+  },
+  {
+   "path": "src/server/platform/priority.js",
+   "exports": [
+    "createPriorityResolver"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4196
+  },
+  {
+   "path": "src/server/platform/profile.js",
+   "exports": [
+    "homepageUrl",
+    "parseHomepageUrl",
+    "sameAccount"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2796
+  },
+  {
+   "path": "src/server/platform/refresh.js",
+   "exports": [
+    "createStartupRefresh"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 9298
+  },
+  {
+   "path": "src/server/platform/routes.js",
+   "exports": [
+    "createPlatformRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3346
+  },
+  {
+   "path": "src/server/platform/sessions.js",
+   "exports": [
+    "usableSession",
+    "sessionAccountUid",
+    "activateSession",
+    "invalidateSession",
+    "setRecoveryConsumer"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2492
+  },
+  {
+   "path": "src/server/platform/works/admission.js",
+   "exports": [
+    "createAdmission"
+   ],
+   "imports": [
+    {
+     "spec": "../../db.js",
+     "to": "src/server/db.js",
+     "line": 20
+    },
+    {
+     "spec": "./versions.js",
+     "to": "src/server/platform/works/versions.js",
+     "line": 21
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 13838
+  },
+  {
+   "path": "src/server/platform/works/availability.js",
+   "exports": [
+    "createAvailability"
+   ],
+   "imports": [
+    {
+     "spec": "../../db.js",
+     "to": "src/server/db.js",
+     "line": 7
+    },
+    {
+     "spec": "../failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 8
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2839
+  },
+  {
+   "path": "src/server/platform/works/backfill.js",
+   "exports": [
+    "createBackfill",
+    "createRecordFetcher"
+   ],
+   "imports": [
+    {
+     "spec": "./admission.js",
+     "to": "src/server/platform/works/admission.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7679
+  },
+  {
+   "path": "src/server/platform/works/metadata.js",
+   "exports": [
+    "createMetadata"
+   ],
+   "imports": [
+    {
+     "spec": "../../db.js",
+     "to": "src/server/db.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3504
+  },
+  {
+   "path": "src/server/platform/works/versions.js",
+   "exports": [
+    "createVersions"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2047
+  },
+  {
+   "path": "src/server/preview/cache.js",
+   "exports": [
+    "createPreviewCache"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2670
+  },
+  {
+   "path": "src/server/preview/hd.js",
+   "exports": [
+    "sniffContentType",
+    "isAnimatable",
+    "createHdFetcher"
+   ],
+   "imports": [
+    {
+     "spec": "../platform/failure.js",
+     "to": "src/server/platform/failure.js",
+     "line": 8
+    },
+    {
+     "spec": "../waterfall/sort-key.js",
+     "to": "src/server/waterfall/sort-key.js",
+     "line": 9
+    },
+    {
+     "spec": "../platform/http-get.js",
+     "to": "src/server/platform/http-get.js",
+     "line": 10
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 8860
+  },
+  {
+   "path": "src/server/preview/routes.js",
+   "exports": [
+    "createPreviewRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2604
+  },
+  {
+   "path": "src/server/search-match.js",
+   "exports": [
+    "foldText",
+    "splitTerms",
+    "pinyinMatches",
+    "matchesTerm",
+    "matchesTerms"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4190
+  },
+  {
+   "path": "src/server/similarity/admission.js",
+   "exports": [
+    "createSimilarityAdmission"
+   ],
+   "imports": [
+    {
+     "spec": "./pairing.js",
+     "to": "src/server/similarity/pairing.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1616
+  },
+  {
+   "path": "src/server/similarity/cluster-store.js",
+   "exports": [
+    "createClusterStore"
+   ],
+   "imports": [
+    {
+     "spec": "./cluster.js",
+     "to": "src/server/similarity/cluster.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3789
+  },
+  {
+   "path": "src/server/similarity/cluster.js",
+   "exports": [
+    "clusterKey",
+    "buildClusters",
+    "clusterTime",
+    "orderWithClusters",
+    "orderChanged",
+    "changedClusterOf"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 6501
+  },
+  {
+   "path": "src/server/similarity/commit.js",
+   "exports": [
+    "createSimilarityCommit"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1810
+  },
+  {
+   "path": "src/server/similarity/comparator.js",
+   "exports": [
+    "metricsOfPair",
+    "decideDirect",
+    "decideAligned",
+    "comparePair",
+    "CONSTANTS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 6995
+  },
+  {
+   "path": "src/server/similarity/drive.js",
+   "exports": [
+    "createSimilarityDrive"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1142
+  },
+  {
+   "path": "src/server/similarity/executor.js",
+   "exports": [
+    "createPairExecutor"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1881
+  },
+  {
+   "path": "src/server/similarity/pair-store.js",
+   "exports": [
+    "createPairStore"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 6
+    },
+    {
+     "spec": "./pairing.js",
+     "to": "src/server/similarity/pairing.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3048
+  },
+  {
+   "path": "src/server/similarity/pairing.js",
+   "exports": [
+    "canonicalPairKey",
+    "normalizePair",
+    "necessaryPairs",
+    "planPairs"
+   ],
+   "imports": [
+    {
+     "spec": "./cluster.js",
+     "to": "src/server/similarity/cluster.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3898
+  },
+  {
+   "path": "src/server/similarity/read.js",
+   "exports": [
+    "createSimilarityRead"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 642
+  },
+  {
+   "path": "src/server/similarity/repository.js",
+   "exports": [
+    "createSimilarityStores"
+   ],
+   "imports": [
+    {
+     "spec": "./round-store.js",
+     "to": "src/server/similarity/round-store.js",
+     "line": 6
+    },
+    {
+     "spec": "./cluster-store.js",
+     "to": "src/server/similarity/cluster-store.js",
+     "line": 7
+    },
+    {
+     "spec": "./pair-store.js",
+     "to": "src/server/similarity/pair-store.js",
+     "line": 8
+    },
+    {
+     "spec": "./commit.js",
+     "to": "src/server/similarity/commit.js",
+     "line": 9
+    },
+    {
+     "spec": "./round-view.js",
+     "to": "src/server/similarity/round-view.js",
+     "line": 10
+    },
+    {
+     "spec": "./read.js",
+     "to": "src/server/similarity/read.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2110
+  },
+  {
+   "path": "src/server/similarity/round-store.js",
+   "exports": [
+    "createRoundStore"
+   ],
+   "imports": [
+    {
+     "spec": "../db.js",
+     "to": "src/server/db.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6910
+  },
+  {
+   "path": "src/server/similarity/round-view.js",
+   "exports": [
+    "createRoundView"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 929
+  },
+  {
+   "path": "src/server/similarity/runner.js",
+   "exports": [
+    "createSimilarityRunner"
+   ],
+   "imports": [
+    {
+     "spec": "./pairing.js",
+     "to": "src/server/similarity/pairing.js",
+     "line": 8
+    },
+    {
+     "spec": "./cluster.js",
+     "to": "src/server/similarity/cluster.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 8162
+  },
+  {
+   "path": "src/server/waterfall/domain.js",
+   "exports": [
+    "createWaterfallDomain"
+   ],
+   "imports": [
+    {
+     "spec": "../crawl/gates.js",
+     "to": "src/server/crawl/gates.js",
+     "line": 8
+    },
+    {
+     "spec": "../platform/priority.js",
+     "to": "src/server/platform/priority.js",
+     "line": 9
+    },
+    {
+     "spec": "../crawl/ui-prefs.js",
+     "to": "src/server/crawl/ui-prefs.js",
+     "line": 10
+    },
+    {
+     "spec": "./repository.js",
+     "to": "src/server/waterfall/repository.js",
+     "line": 11
+    },
+    {
+     "spec": "./order.js",
+     "to": "src/server/waterfall/order.js",
+     "line": 12
+    },
+    {
+     "spec": "./view.js",
+     "to": "src/server/waterfall/view.js",
+     "line": 13
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2485
+  },
+  {
+   "path": "src/server/waterfall/filter.js",
+   "exports": [
+    "applyBlacklist",
+    "excludeDownloaded",
+    "onlyUndownloaded",
+    "downloadFilterOf",
+    "boundaryBreak",
+    "applyDownloadFilter",
+    "applyBoundary"
+   ],
+   "imports": [
+    {
+     "spec": "../dpy/marker.js",
+     "to": "src/server/dpy/marker.js",
+     "line": 2
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3978
+  },
+  {
+   "path": "src/server/waterfall/order.js",
+   "exports": [
+    "createWaterfallOrder"
+   ],
+   "imports": [
+    {
+     "spec": "./sort-key.js",
+     "to": "src/server/waterfall/sort-key.js",
+     "line": 6
+    },
+    {
+     "spec": "./filter.js",
+     "to": "src/server/waterfall/filter.js",
+     "line": 7
+    },
+    {
+     "spec": "./prefs.js",
+     "to": "src/server/waterfall/prefs.js",
+     "line": 8
+    },
+    {
+     "spec": "../similarity/cluster.js",
+     "to": "src/server/similarity/cluster.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2990
+  },
+  {
+   "path": "src/server/waterfall/paging.js",
+   "exports": [
+    "pageCountOf",
+    "pageBounds",
+    "slicePage",
+    "resolveTargetPage",
+    "PAGE_SIZE"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1564
+  },
+  {
+   "path": "src/server/waterfall/prefs.js",
+   "exports": [
+    "isWaterfallPref",
+    "validatePrefValue",
+    "importBlacklist",
+    "parseBlacklistPref",
+    "WATERFALL_THEME",
+    "WATERFALL_STRICT",
+    "WATERFALL_COLUMNS",
+    "WATERFALL_BLACKLIST",
+    "WATERFALL_ANCHOR",
+    "WATERFALL_HOTKEYS",
+    "WATERFALL_PREF_KEYS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5504
+  },
+  {
+   "path": "src/server/waterfall/repository.js",
+   "exports": [
+    "createWaterfallRepository"
+   ],
+   "imports": [
+    {
+     "spec": "../library/naming.js",
+     "to": "src/server/library/naming.js",
+     "line": 7
+    },
+    {
+     "spec": "../platform/works/availability.js",
+     "to": "src/server/platform/works/availability.js",
+     "line": 8
+    },
+    {
+     "spec": "../platform/works/metadata.js",
+     "to": "src/server/platform/works/metadata.js",
+     "line": 9
+    },
+    {
+     "spec": "../platform/works/versions.js",
+     "to": "src/server/platform/works/versions.js",
+     "line": 10
+    },
+    {
+     "spec": "./sort-key.js",
+     "to": "src/server/waterfall/sort-key.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 13252
+  },
+  {
+   "path": "src/server/waterfall/reveal.js",
+   "exports": [
+    "createReveal"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1474
+  },
+  {
+   "path": "src/server/waterfall/routes.js",
+   "exports": [
+    "createWaterfallRoutes"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 6043
+  },
+  {
+   "path": "src/server/waterfall/snapshot.js",
+   "exports": [
+    "createSnapshotStore"
+   ],
+   "imports": [
+    {
+     "spec": "./paging.js",
+     "to": "src/server/waterfall/paging.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5491
+  },
+  {
+   "path": "src/server/waterfall/sort-key.js",
+   "exports": [
+    "displaySourceOf",
+    "postedAtOf",
+    "sourcePidOf",
+    "sourceRankFor",
+    "pageRank",
+    "compareWorks"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4515
+  },
+  {
+   "path": "src/server/waterfall/view.js",
+   "exports": [
+    "createWaterfallView"
+   ],
+   "imports": [
+    {
+     "spec": "./snapshot.js",
+     "to": "src/server/waterfall/snapshot.js",
+     "line": 8
+    },
+    {
+     "spec": "../similarity/cluster.js",
+     "to": "src/server/similarity/cluster.js",
+     "line": 9
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4558
+  },
+  {
+   "path": "src/server/wiring/crawl-engine.js",
+   "exports": [
+    "createCrawlEngineWiring"
+   ],
+   "imports": [
+    {
+     "spec": "../crawl/engine.js",
+     "to": "src/server/crawl/engine.js",
+     "line": 1
+    },
+    {
+     "spec": "../crawl/gates.js",
+     "to": "src/server/crawl/gates.js",
+     "line": 2
+    },
+    {
+     "spec": "../platform/works/admission.js",
+     "to": "src/server/platform/works/admission.js",
+     "line": 3
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2264
+  },
+  {
+   "path": "src/server/wiring/dpy.js",
+   "exports": [
+    "createDpyFoundation"
+   ],
+   "imports": [
+    {
+     "spec": "../dpy/repository.js",
+     "to": "src/server/dpy/repository.js",
+     "line": 5
+    },
+    {
+     "spec": "../dpy/computation.js",
+     "to": "src/server/dpy/computation.js",
+     "line": 6
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 786
+  },
+  {
+   "path": "src/server/wiring/misc-search.js",
+   "exports": [
+    "createMiscSearchDomain"
+   ],
+   "imports": [
+    {
+     "spec": "../misc-search/repository.js",
+     "to": "src/server/misc-search/repository.js",
+     "line": 3
+    },
+    {
+     "spec": "../misc-search/enumerate.js",
+     "to": "src/server/misc-search/enumerate.js",
+     "line": 6
+    },
+    {
+     "spec": "../misc-search/view.js",
+     "to": "src/server/misc-search/view.js",
+     "line": 7
+    },
+    {
+     "spec": "../misc-search/search-image.js",
+     "to": "src/server/misc-search/search-image.js",
+     "line": 8
+    },
+    {
+     "spec": "../misc-search/sources.js",
+     "to": "src/server/misc-search/sources.js",
+     "line": 9
+    },
+    {
+     "spec": "../misc-search/advance.js",
+     "to": "src/server/misc-search/advance.js",
+     "line": 10
+    },
+    {
+     "spec": "../misc-search/image-bytes.js",
+     "to": "src/server/misc-search/image-bytes.js",
+     "line": 11
+    },
+    {
+     "spec": "../errors.js",
+     "to": "src/server/errors.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5257
+  },
+  {
+   "path": "src/server/wiring/similarity.js",
+   "exports": [
+    "createSimilarityDomain"
+   ],
+   "imports": [
+    {
+     "spec": "../similarity/repository.js",
+     "to": "src/server/similarity/repository.js",
+     "line": 6
+    },
+    {
+     "spec": "../similarity/executor.js",
+     "to": "src/server/similarity/executor.js",
+     "line": 7
+    },
+    {
+     "spec": "../similarity/admission.js",
+     "to": "src/server/similarity/admission.js",
+     "line": 8
+    },
+    {
+     "spec": "../similarity/runner.js",
+     "to": "src/server/similarity/runner.js",
+     "line": 9
+    },
+    {
+     "spec": "../similarity/drive.js",
+     "to": "src/server/similarity/drive.js",
+     "line": 10
+    },
+    {
+     "spec": "../similarity/comparator.js",
+     "to": "src/server/similarity/comparator.js",
+     "line": 11
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3778
+  },
+  {
+   "path": "src/shared/misc-search-sources.js",
+   "exports": [
+    "SOURCE_CATALOG",
+    "SOURCE_IDS",
+    "SOURCE_LABELS"
+   ],
+   "imports": [
+    {
+     "spec": "./misc-search-sources.json",
+     "to": "src/shared/misc-search-sources.json",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 796
+  },
+  {
+   "path": "src/web/api.js",
+   "exports": [
+    "fetchAccounts",
+    "requestDisable",
+    "requestLogin",
+    "requestLoginStatus",
+    "fetchConnection"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2194
+  },
+  {
+   "path": "src/web/App.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./shell/TopBar.vue",
+     "to": "src/web/shell/TopBar.vue",
+     "line": 52
+    },
+    {
+     "spec": "./waterfall/WaterfallPage.vue",
+     "to": "src/web/waterfall/WaterfallPage.vue",
+     "line": 53
+    },
+    {
+     "spec": "./artist-panel/ArtistPanel.vue",
+     "to": "src/web/artist-panel/ArtistPanel.vue",
+     "line": 54
+    },
+    {
+     "spec": "./artist-panel/SourceManagerModal.vue",
+     "to": "src/web/artist-panel/SourceManagerModal.vue",
+     "line": 55
+    },
+    {
+     "spec": "./review/ReviewWorkbench.vue",
+     "to": "src/web/review/ReviewWorkbench.vue",
+     "line": 56
+    },
+    {
+     "spec": "./platform/AccountPanel.vue",
+     "to": "src/web/platform/AccountPanel.vue",
+     "line": 57
+    },
+    {
+     "spec": "./platform/ConnectionBanner.vue",
+     "to": "src/web/platform/ConnectionBanner.vue",
+     "line": 58
+    },
+    {
+     "spec": "./dashboard/LogsModal.vue",
+     "to": "src/web/dashboard/LogsModal.vue",
+     "line": 59
+    },
+    {
+     "spec": "./dashboard/DashboardPage.vue",
+     "to": "src/web/dashboard/DashboardPage.vue",
+     "line": 60
+    },
+    {
+     "spec": "./misc-search/MiscSearchPage.vue",
+     "to": "src/web/misc-search/MiscSearchPage.vue",
+     "line": 61
+    },
+    {
+     "spec": "./shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 62
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4470
+  },
+  {
+   "path": "src/web/artist-panel/ArtistPanel.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 76
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 77
+    },
+    {
+     "spec": "./panel-model.js",
+     "to": "src/web/artist-panel/panel-model.js",
+     "line": 88
+    },
+    {
+     "spec": "./PanelHeader.vue",
+     "to": "src/web/artist-panel/PanelHeader.vue",
+     "line": 99
+    },
+    {
+     "spec": "./ExceptionFilterBar.vue",
+     "to": "src/web/artist-panel/ExceptionFilterBar.vue",
+     "line": 100
+    },
+    {
+     "spec": "./PanelList.vue",
+     "to": "src/web/artist-panel/PanelList.vue",
+     "line": 101
+    },
+    {
+     "spec": "./panel-selection.js",
+     "to": "src/web/artist-panel/panel-selection.js",
+     "line": 102
+    },
+    {
+     "spec": "./OtherSourcesPopover.vue",
+     "to": "src/web/artist-panel/OtherSourcesPopover.vue",
+     "line": 103
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 19926
+  },
+  {
+   "path": "src/web/artist-panel/ArtistRow.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./SourceButtons.vue",
+     "to": "src/web/artist-panel/SourceButtons.vue",
+     "line": 70
+    },
+    {
+     "spec": "./RowStatus.vue",
+     "to": "src/web/artist-panel/RowStatus.vue",
+     "line": 71
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7408
+  },
+  {
+   "path": "src/web/artist-panel/EmptyState.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 31
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3142
+  },
+  {
+   "path": "src/web/artist-panel/ExceptionFilterBar.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1429
+  },
+  {
+   "path": "src/web/artist-panel/FastScroll.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 33
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6781
+  },
+  {
+   "path": "src/web/artist-panel/OtherSourcesPopover.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 46
+    },
+    {
+     "spec": "./SourceButtons.vue",
+     "to": "src/web/artist-panel/SourceButtons.vue",
+     "line": 47
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5500
+  },
+  {
+   "path": "src/web/artist-panel/panel-model.js",
+   "exports": [
+    "asHttpUrl",
+    "uidMatchIds",
+    "mergeSearchIds",
+    "exceptionIdSet",
+    "filterRows",
+    "sortRows",
+    "buildEntries",
+    "popoverEntry",
+    "nextExceptionTarget"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5122
+  },
+  {
+   "path": "src/web/artist-panel/panel-selection.js",
+   "exports": [
+    "selectableIds",
+    "rangeIds",
+    "writeSelection"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1620
+  },
+  {
+   "path": "src/web/artist-panel/PanelHeader.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 5759
+  },
+  {
+   "path": "src/web/artist-panel/PanelList.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 70
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 71
+    },
+    {
+     "spec": "../shell/hotkeys.js",
+     "to": "src/web/shell/hotkeys.js",
+     "line": 72
+    },
+    {
+     "spec": "./panel-selection.js",
+     "to": "src/web/artist-panel/panel-selection.js",
+     "line": 73
+    },
+    {
+     "spec": "./ArtistRow.vue",
+     "to": "src/web/artist-panel/ArtistRow.vue",
+     "line": 74
+    },
+    {
+     "spec": "./EmptyState.vue",
+     "to": "src/web/artist-panel/EmptyState.vue",
+     "line": 75
+    },
+    {
+     "spec": "./FastScroll.vue",
+     "to": "src/web/artist-panel/FastScroll.vue",
+     "line": 76
+    },
+    {
+     "spec": "./SearchCandidates.vue",
+     "to": "src/web/artist-panel/SearchCandidates.vue",
+     "line": 77
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9063
+  },
+  {
+   "path": "src/web/artist-panel/RowStatus.vue",
+   "exports": [
+    "ERROR_STATES",
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/routes.js",
+     "to": "src/web/shell/routes.js",
+     "line": 24
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3614
+  },
+  {
+   "path": "src/web/artist-panel/SearchCandidates.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 51
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5876
+  },
+  {
+   "path": "src/web/artist-panel/SourceButtons.vue",
+   "exports": [
+    "sourceLabels",
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 64
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 12939
+  },
+  {
+   "path": "src/web/artist-panel/SourceManagerModal.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 68
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11681
+  },
+  {
+   "path": "src/web/dashboard/BatchKpiCards.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./KpiCard.vue",
+     "to": "src/web/dashboard/KpiCard.vue",
+     "line": 30
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 31
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 32
+    },
+    {
+     "spec": "./format.js",
+     "to": "src/web/dashboard/format.js",
+     "line": 33
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7419
+  },
+  {
+   "path": "src/web/dashboard/DashboardPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./DashboardTabs.vue",
+     "to": "src/web/dashboard/DashboardTabs.vue",
+     "line": 34
+    },
+    {
+     "spec": "./PortMonitorPage.vue",
+     "to": "src/web/dashboard/PortMonitorPage.vue",
+     "line": 35
+    },
+    {
+     "spec": "./RuntimePage.vue",
+     "to": "src/web/dashboard/RuntimePage.vue",
+     "line": 36
+    },
+    {
+     "spec": "./TasksPage.vue",
+     "to": "src/web/dashboard/TasksPage.vue",
+     "line": 37
+    },
+    {
+     "spec": "./ResultsPage.vue",
+     "to": "src/web/dashboard/ResultsPage.vue",
+     "line": 38
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 39
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 40
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9459
+  },
+  {
+   "path": "src/web/dashboard/DashboardTabs.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 30
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 31
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2742
+  },
+  {
+   "path": "src/web/dashboard/format.js",
+   "exports": [
+    "formatCount",
+    "formatWithUnit",
+    "formatVerifiedAt"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1373
+  },
+  {
+   "path": "src/web/dashboard/KpiCard.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./format.js",
+     "to": "src/web/dashboard/format.js",
+     "line": 16
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 17
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2013
+  },
+  {
+   "path": "src/web/dashboard/labels.js",
+   "exports": [
+    "cooldownRemainingText",
+    "formatTime",
+    "failureLabel",
+    "TABS",
+    "PORT_STATUS",
+    "NODE_STATE",
+    "PIXIV_STATE",
+    "NODE_UNKNOWN",
+    "nodeLastKnown",
+    "joinDualState",
+    "SWITCH_STAGE",
+    "switchOkText",
+    "switchFailedText",
+    "RECOVERED_429",
+    "SWITCH_RESULT_429",
+    "FREQUENCY_ABNORMAL",
+    "FREQUENCY_RECOVERED",
+    "ZERO_REQUEST",
+    "NO_SAMPLE",
+    "STALE",
+    "LAST_UPDATE",
+    "WINDOW_NOTE",
+    "RUN_NOTE",
+    "INFLIGHT_NOTE",
+    "QUEUED_NOTE",
+    "SECTION_NETWORK",
+    "SECTION_REQUESTS",
+    "SECTION_ERRORS",
+    "ENTRY_NOTE",
+    "EXIT_NOTE",
+    "ISOLATION_STATE",
+    "OTHER_GROUP",
+    "OTHER_EMPTY",
+    "RUNTIME_REQUESTS",
+    "RUNTIME_REQUESTS_NOTE",
+    "RUNTIME_SCHEDULING",
+    "RUNTIME_CACHE_COVER",
+    "RUNTIME_CACHE_RESPONSE",
+    "CACHE_UNKNOWN",
+    "CACHE_RESPONSE_ENTRIES",
+    "CACHE_RESPONSE_UNREADABLE",
+    "RUNTIME_TASK_STATE",
+    "ERROR_SUMMARY_NOTE",
+    "WINDOW_STAT",
+    "EVENT_TIME",
+    "EVENT_FILTER",
+    "EVENT_FILTER_ALL",
+    "EVENT_EMPTY",
+    "EVENT_KIND_REQUEST",
+    "EVENT_KIND_EXIT_CHECK",
+    "OUTCOME_STATE",
+    "REQUEST_KIND_NOTE",
+    "REQUEST_KIND",
+    "EXIT_UNKNOWN",
+    "LAST_OBSERVED",
+    "exitConflictText",
+    "TASK_TERMS",
+    "TASK_SHORT_NOTE",
+    "TECH_TERM_NOTE",
+    "TASK_STATUS",
+    "TASK_RECENT",
+    "TASK_UNKNOWN",
+    "TASK_NOT_PROVIDED",
+    "TASK_PAGES",
+    "TASK_CARDS",
+    "MAIN_GROUP_TITLES",
+    "SOURCE_LABELS",
+    "SOURCE_ID_LABEL",
+    "SOURCE_STATE_UNKNOWN",
+    "SOURCE_ANOMALY",
+    "EVENT_KIND_LABELS",
+    "EVENT_DETAIL_EMPTY",
+    "EVENT_TIME_LABEL",
+    "KPI_LABELS",
+    "SUMMARY_ROW_LABELS",
+    "HISTORY_TITLE_WITH_EMPTY",
+    "ROUND_DETAIL_OPEN",
+    "ROUND_DETAIL_CLOSE",
+    "TASK_SEARCH_PLACEHOLDER",
+    "TASK_FILTER_DEFAULT",
+    "TASK_FILTER_ALL",
+    "SPLIT_HANDLE_LABEL",
+    "NARROW_BACK",
+    "TASK_DETAIL_UNAVAILABLE",
+    "TASK_PICK_HINT",
+    "DASHBOARD_ENTRY",
+    "CRAWL_DOWNLOAD_NOTE",
+    "TASK_LIST_EMPTY",
+    "TASK_FILTER_LABEL",
+    "TASK_ID_LABEL",
+    "ROUND_ID_LABEL",
+    "SOURCE_FIELDS",
+    "SOURCE_UID_STATES",
+    "LAST_ROUND_METRICS",
+    "LAST_ROUND_DETAIL_FIELDS",
+    "EVENT_STEP_LABEL",
+    "SOURCE_SECTION_LABEL",
+    "TASK_TERM_LEGEND",
+    "TASK_SHORT_NOTE_LEGEND",
+    "SUMMARY_BOOL",
+    "ROUND_SUMMARY_TITLE",
+    "RESULTS_SEARCH_PLACEHOLDER",
+    "RESULTS_SEARCH_CLEAR",
+    "RESULTS_SEARCH_EMPTY",
+    "RESULTS_EMPTY",
+    "RESULTS_LOADING",
+    "RESULTS_SOURCE_TITLE",
+    "RESULTS_ALL_SOURCES",
+    "RESULTS_SELECTED_COUNT",
+    "RESULTS_VERIFIED_PREFIX",
+    "RESULTS_UNKNOWN",
+    "NEW_ARTIST_TOAST",
+    "TOAST_LOCATE_FAILED",
+    "RESULTS_META"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 18692
+  },
+  {
+   "path": "src/web/dashboard/LogsModal.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 37
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7162
+  },
+  {
+   "path": "src/web/dashboard/NewArtistToasts.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./toast/ToastItem.vue",
+     "to": "src/web/dashboard/toast/ToastItem.vue",
+     "line": 46
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 47
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9633
+  },
+  {
+   "path": "src/web/dashboard/other-sources-state.js",
+   "exports": [
+    "otherDetailsAfterSwitch",
+    "createOtherGroupOpen",
+    "createMainSourceOpen",
+    "createOtherSourcesState"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 14
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3718
+  },
+  {
+   "path": "src/web/dashboard/OtherSourcesGroup.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 49
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 50
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4590
+  },
+  {
+   "path": "src/web/dashboard/PortCard.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./PortCardStatus.vue",
+     "to": "src/web/dashboard/PortCardStatus.vue",
+     "line": 90
+    },
+    {
+     "spec": "./PortCardDetail.vue",
+     "to": "src/web/dashboard/PortCardDetail.vue",
+     "line": 91
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 92
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11094
+  },
+  {
+   "path": "src/web/dashboard/PortCardDetail.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 61
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5769
+  },
+  {
+   "path": "src/web/dashboard/PortCardStatus.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 31
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3936
+  },
+  {
+   "path": "src/web/dashboard/PortMonitorPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./PortCard.vue",
+     "to": "src/web/dashboard/PortCard.vue",
+     "line": 46
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 47
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 48
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5242
+  },
+  {
+   "path": "src/web/dashboard/ResultsArtistGroups.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./OtherSourcesGroup.vue",
+     "to": "src/web/dashboard/OtherSourcesGroup.vue",
+     "line": 59
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 60
+    },
+    {
+     "spec": "./format.js",
+     "to": "src/web/dashboard/format.js",
+     "line": 66
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5974
+  },
+  {
+   "path": "src/web/dashboard/ResultsPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./BatchKpiCards.vue",
+     "to": "src/web/dashboard/BatchKpiCards.vue",
+     "line": 76
+    },
+    {
+     "spec": "./ResultsSearchBar.vue",
+     "to": "src/web/dashboard/ResultsSearchBar.vue",
+     "line": 77
+    },
+    {
+     "spec": "./ResultsSourceFilter.vue",
+     "to": "src/web/dashboard/ResultsSourceFilter.vue",
+     "line": 78
+    },
+    {
+     "spec": "./ResultsArtistGroups.vue",
+     "to": "src/web/dashboard/ResultsArtistGroups.vue",
+     "line": 79
+    },
+    {
+     "spec": "./NewArtistToasts.vue",
+     "to": "src/web/dashboard/NewArtistToasts.vue",
+     "line": 80
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 81
+    },
+    {
+     "spec": "./useResultsToasts.js",
+     "to": "src/web/dashboard/useResultsToasts.js",
+     "line": 88
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 89
+    },
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 102
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 14827
+  },
+  {
+   "path": "src/web/dashboard/ResultsSearchBar.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 25
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1657
+  },
+  {
+   "path": "src/web/dashboard/ResultsSourceFilter.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 34
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2965
+  },
+  {
+   "path": "src/web/dashboard/RuntimePage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 52
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 66
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6628
+  },
+  {
+   "path": "src/web/dashboard/task-state.js",
+   "exports": [
+    "clampRatio",
+    "isNarrow",
+    "filterTasks",
+    "toggleMainGroup",
+    "mainGroupAfterTaskSwitch",
+    "firstAnomalySource",
+    "initialSourceOpen",
+    "toggleSource",
+    "sourceAfterTaskSwitch",
+    "progressSourceAfterTaskSwitch",
+    "sourceAfterNewAnomaly",
+    "orderTimeline",
+    "timelineKey",
+    "toggleEvent",
+    "eventAfterNewEvent",
+    "eventAfterTaskSwitch",
+    "toggleLastRoundSource",
+    "lastRoundSourceAfterTaskSwitch",
+    "toggleHistoryRound",
+    "historyAfterTaskSwitch",
+    "historyAfterPageChange",
+    "historyPageCount",
+    "historyPageRounds",
+    "historyPageAfterTaskSwitch",
+    "kpiDisplay",
+    "MAIN_GROUPS",
+    "SOURCE_PRIORITY",
+    "DEFAULT_SPLIT_RATIO",
+    "HISTORY_PAGE_SIZE"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 11615
+  },
+  {
+   "path": "src/web/dashboard/TaskDetail.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 89
+    },
+    {
+     "spec": "./TaskSourceProgress.vue",
+     "to": "src/web/dashboard/TaskSourceProgress.vue",
+     "line": 90
+    },
+    {
+     "spec": "./TaskFailureTimeline.vue",
+     "to": "src/web/dashboard/TaskFailureTimeline.vue",
+     "line": 91
+    },
+    {
+     "spec": "./TaskLastRound.vue",
+     "to": "src/web/dashboard/TaskLastRound.vue",
+     "line": 92
+    },
+    {
+     "spec": "./TaskHistory.vue",
+     "to": "src/web/dashboard/TaskHistory.vue",
+     "line": 93
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 94
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 95
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9299
+  },
+  {
+   "path": "src/web/dashboard/TaskFailureTimeline.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 67
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 70
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7396
+  },
+  {
+   "path": "src/web/dashboard/TaskGroups.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 64
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 65
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 68
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 69
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7080
+  },
+  {
+   "path": "src/web/dashboard/TaskHistory.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./OtherSourcesGroup.vue",
+     "to": "src/web/dashboard/OtherSourcesGroup.vue",
+     "line": 84
+    },
+    {
+     "spec": "./other-sources-state.js",
+     "to": "src/web/dashboard/other-sources-state.js",
+     "line": 85
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 86
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 87
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 91
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 11260
+  },
+  {
+   "path": "src/web/dashboard/TaskLastRound.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./OtherSourcesGroup.vue",
+     "to": "src/web/dashboard/OtherSourcesGroup.vue",
+     "line": 57
+    },
+    {
+     "spec": "./TaskRoundSummary.vue",
+     "to": "src/web/dashboard/TaskRoundSummary.vue",
+     "line": 58
+    },
+    {
+     "spec": "./other-sources-state.js",
+     "to": "src/web/dashboard/other-sources-state.js",
+     "line": 59
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 60
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 61
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7750
+  },
+  {
+   "path": "src/web/dashboard/TaskRoundSummary.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 36
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 37
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3934
+  },
+  {
+   "path": "src/web/dashboard/TaskSourceProgress.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./OtherSourcesGroup.vue",
+     "to": "src/web/dashboard/OtherSourcesGroup.vue",
+     "line": 54
+    },
+    {
+     "spec": "../shell/scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 55
+    },
+    {
+     "spec": "./other-sources-state.js",
+     "to": "src/web/dashboard/other-sources-state.js",
+     "line": 56
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 57
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 60
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9120
+  },
+  {
+   "path": "src/web/dashboard/TasksPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./TaskGroups.vue",
+     "to": "src/web/dashboard/TaskGroups.vue",
+     "line": 52
+    },
+    {
+     "spec": "./TaskDetail.vue",
+     "to": "src/web/dashboard/TaskDetail.vue",
+     "line": 53
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 54
+    },
+    {
+     "spec": "./task-state.js",
+     "to": "src/web/dashboard/task-state.js",
+     "line": 55
+    },
+    {
+     "spec": "./labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 56
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 12798
+  },
+  {
+   "path": "src/web/dashboard/toast/ToastItem.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../labels.js",
+     "to": "src/web/dashboard/labels.js",
+     "line": 21
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1821
+  },
+  {
+   "path": "src/web/dashboard/toast/useToastTimers.js",
+   "exports": [
+    "createToastTimers"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3810
+  },
+  {
+   "path": "src/web/dashboard/useResultsToasts.js",
+   "exports": [
+    "createResultsToasts"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 4
+    },
+    {
+     "spec": "./toast/useToastTimers.js",
+     "to": "src/web/dashboard/toast/useToastTimers.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3996
+  },
+  {
+   "path": "src/web/main.js",
+   "exports": [],
+   "imports": [
+    {
+     "spec": "./App.vue",
+     "to": "src/web/App.vue",
+     "line": 2
+    },
+    {
+     "spec": "./shell/theme.js",
+     "to": "src/web/shell/theme.js",
+     "line": 3
+    },
+    {
+     "spec": "./shell/theme-state.js",
+     "to": "src/web/shell/theme-state.js",
+     "line": 4
+    },
+    {
+     "spec": "./shell/hotkeys.js",
+     "to": "src/web/shell/hotkeys.js",
+     "line": 5
+    },
+    {
+     "spec": "./shell/panel-stream.js",
+     "to": "src/web/shell/panel-stream.js",
+     "line": 6
+    },
+    {
+     "spec": "./shell/stream-wiring.js",
+     "to": "src/web/shell/stream-wiring.js",
+     "line": 7
+    },
+    {
+     "spec": "./shell/routes.js",
+     "to": "src/web/shell/routes.js",
+     "line": 8
+    },
+    {
+     "spec": "./shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 9
+    },
+    {
+     "spec": "./shell/error-report.js",
+     "to": "src/web/shell/error-report.js",
+     "line": 10
+    },
+    {
+     "spec": "./waterfall/tag-cn.js",
+     "to": "src/web/waterfall/tag-cn.js",
+     "line": 11
+    },
+    {
+     "spec": "./waterfall/similarity-session.js",
+     "to": "src/web/waterfall/similarity-session.js",
+     "line": 12
+    },
+    {
+     "spec": "./waterfall/similarity-model.js",
+     "to": "src/web/waterfall/similarity-model.js",
+     "line": 13
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6336
+  },
+  {
+   "path": "src/web/misc-search/batch-close.js",
+   "exports": [
+    "closeAndReload"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 540
+  },
+  {
+   "path": "src/web/misc-search/misc-search-api.js",
+   "exports": [
+    "createBatch",
+    "listBatches",
+    "advanceBatch",
+    "readBatch",
+    "thumbUrlOf",
+    "closeBatch"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2066
+  },
+  {
+   "path": "src/web/misc-search/misc-search-labels.js",
+   "exports": [
+    "labelOf",
+    "VERDICT_LABELS",
+    "ATTEMPT_STATUS_LABELS",
+    "NOT_QUERIED_REASONS",
+    "REASON_LABELS",
+    "IMAGE_STATUS_LABELS",
+    "CANDIDATE_KIND_LABELS",
+    "ZONE_TITLES",
+    "VIEW_ARTIST_LABELS",
+    "VIEW_ARTIST_HINTS",
+    "VERIFY_ENTRY_LABEL"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2324
+  },
+  {
+   "path": "src/web/misc-search/MiscCandidateList.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2142
+  },
+  {
+   "path": "src/web/misc-search/MiscGroupPanel.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./MiscImageRow.vue",
+     "to": "src/web/misc-search/MiscImageRow.vue",
+     "line": 56
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3546
+  },
+  {
+   "path": "src/web/misc-search/MiscImageDetail.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./MiscThumb.vue",
+     "to": "src/web/misc-search/MiscThumb.vue",
+     "line": 48
+    },
+    {
+     "spec": "./MiscCandidateList.vue",
+     "to": "src/web/misc-search/MiscCandidateList.vue",
+     "line": 49
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4541
+  },
+  {
+   "path": "src/web/misc-search/MiscImageRow.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./MiscThumb.vue",
+     "to": "src/web/misc-search/MiscThumb.vue",
+     "line": 17
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1255
+  },
+  {
+   "path": "src/web/misc-search/MiscPendingZone.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./MiscImageRow.vue",
+     "to": "src/web/misc-search/MiscImageRow.vue",
+     "line": 22
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1600
+  },
+  {
+   "path": "src/web/misc-search/MiscSearchPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 85
+    },
+    {
+     "spec": "./misc-search-labels.js",
+     "to": "src/web/misc-search/misc-search-labels.js",
+     "line": 86
+    },
+    {
+     "spec": "./result-model.js",
+     "to": "src/web/misc-search/result-model.js",
+     "line": 87
+    },
+    {
+     "spec": "./page-restore.js",
+     "to": "src/web/misc-search/page-restore.js",
+     "line": 88
+    },
+    {
+     "spec": "./open-artist.js",
+     "to": "src/web/misc-search/open-artist.js",
+     "line": 89
+    },
+    {
+     "spec": "./batch-close.js",
+     "to": "src/web/misc-search/batch-close.js",
+     "line": 90
+    },
+    {
+     "spec": "./misc-search-api.js",
+     "to": "src/web/misc-search/misc-search-api.js",
+     "line": 91
+    },
+    {
+     "spec": "./MiscGroupPanel.vue",
+     "to": "src/web/misc-search/MiscGroupPanel.vue",
+     "line": 92
+    },
+    {
+     "spec": "./MiscUndecidedZone.vue",
+     "to": "src/web/misc-search/MiscUndecidedZone.vue",
+     "line": 93
+    },
+    {
+     "spec": "./MiscPendingZone.vue",
+     "to": "src/web/misc-search/MiscPendingZone.vue",
+     "line": 94
+    },
+    {
+     "spec": "./MiscImageDetail.vue",
+     "to": "src/web/misc-search/MiscImageDetail.vue",
+     "line": 95
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 10744
+  },
+  {
+   "path": "src/web/misc-search/MiscThumb.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./misc-search-api.js",
+     "to": "src/web/misc-search/misc-search-api.js",
+     "line": 18
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1826
+  },
+  {
+   "path": "src/web/misc-search/MiscUndecidedZone.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./MiscImageRow.vue",
+     "to": "src/web/misc-search/MiscImageRow.vue",
+     "line": 30
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2249
+  },
+  {
+   "path": "src/web/misc-search/open-artist.js",
+   "exports": [
+    "openArtistTarget"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 4
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1298
+  },
+  {
+   "path": "src/web/misc-search/page-restore.js",
+   "exports": [
+    "resumableBatchOf"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 528
+  },
+  {
+   "path": "src/web/misc-search/result-model.js",
+   "exports": [
+    "imageRowOf",
+    "resultZones",
+    "zoneTotals"
+   ],
+   "imports": [
+    {
+     "spec": "./misc-search-labels.js",
+     "to": "src/web/misc-search/misc-search-labels.js",
+     "line": 4
+    },
+    {
+     "spec": "../../shared/misc-search-sources.js",
+     "to": "src/shared/misc-search-sources.js",
+     "line": 15
+    },
+    {
+     "spec": "./view-artist.js",
+     "to": "src/web/misc-search/view-artist.js",
+     "line": 16
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5470
+  },
+  {
+   "path": "src/web/misc-search/view-artist.js",
+   "exports": [
+    "viewArtistAction"
+   ],
+   "imports": [
+    {
+     "spec": "./misc-search-labels.js",
+     "to": "src/web/misc-search/misc-search-labels.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2739
+  },
+  {
+   "path": "src/web/platform/AccountPanel.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../api.js",
+     "to": "src/web/api.js",
+     "line": 57
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 10642
+  },
+  {
+   "path": "src/web/platform/ConnectionBanner.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../api.js",
+     "to": "src/web/api.js",
+     "line": 10
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2217
+  },
+  {
+   "path": "src/web/review/EvidencePanel.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./feedback.js",
+     "to": "src/web/review/feedback.js",
+     "line": 75
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 13222
+  },
+  {
+   "path": "src/web/review/feedback.js",
+   "exports": [
+    "UNKNOWN_RESULT"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 447
+  },
+  {
+   "path": "src/web/review/item-model.js",
+   "exports": [
+    "badgeClass",
+    "paramGroupOf",
+    "statusLabelOf",
+    "canUndo",
+    "canRepair",
+    "buildDecisionPayload"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 3701
+  },
+  {
+   "path": "src/web/review/ReviewItem.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./EvidencePanel.vue",
+     "to": "src/web/review/EvidencePanel.vue",
+     "line": 122
+    },
+    {
+     "spec": "./feedback.js",
+     "to": "src/web/review/feedback.js",
+     "line": 123
+    },
+    {
+     "spec": "./item-model.js",
+     "to": "src/web/review/item-model.js",
+     "line": 124
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 18545
+  },
+  {
+   "path": "src/web/review/ReviewWorkbench.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./ReviewItem.vue",
+     "to": "src/web/review/ReviewItem.vue",
+     "line": 64
+    },
+    {
+     "spec": "./feedback.js",
+     "to": "src/web/review/feedback.js",
+     "line": 65
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 66
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 15981
+  },
+  {
+   "path": "src/web/shell/error-report.js",
+   "exports": [
+    "createErrorReport"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2343
+  },
+  {
+   "path": "src/web/shell/exit-flow.js",
+   "exports": [
+    "getExitState",
+    "requestExit",
+    "cancelExit",
+    "confirmExit"
+   ],
+   "imports": [
+    {
+     "spec": "./panel-stream.js",
+     "to": "src/web/shell/panel-stream.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2101
+  },
+  {
+   "path": "src/web/shell/ExitConfirmDialog.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 18
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2653
+  },
+  {
+   "path": "src/web/shell/hotkeys.js",
+   "exports": [
+    "tokenOf",
+    "getBindings",
+    "validateBinding",
+    "loadBindings",
+    "initBindings",
+    "saveBindings",
+    "resolveKey",
+    "DEFAULT_BINDINGS",
+    "FIXED_MOUSE_BINDINGS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 7138
+  },
+  {
+   "path": "src/web/shell/page-input-model.js",
+   "exports": [
+    "parseDraft"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1583
+  },
+  {
+   "path": "src/web/shell/PageInput.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 33
+    },
+    {
+     "spec": "../shell/page-input-model.js",
+     "to": "src/web/shell/page-input-model.js",
+     "line": 34
+    },
+    {
+     "spec": "../shell/hotkeys.js",
+     "to": "src/web/shell/hotkeys.js",
+     "line": 35
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5557
+  },
+  {
+   "path": "src/web/shell/panel-stream.js",
+   "exports": [
+    "stream",
+    "close"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1381
+  },
+  {
+   "path": "src/web/shell/routes.js",
+   "exports": [
+    "parseHash",
+    "openTarget"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2968
+  },
+  {
+   "path": "src/web/shell/scroll-visibility.js",
+   "exports": [
+    "scrollVisibility"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4856
+  },
+  {
+   "path": "src/web/shell/SettingsDialog.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 55
+    },
+    {
+     "spec": "./hotkeys.js",
+     "to": "src/web/shell/hotkeys.js",
+     "line": 56
+    },
+    {
+     "spec": "./store.js",
+     "to": "src/web/shell/store.js",
+     "line": 57
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 9438
+  },
+  {
+   "path": "src/web/shell/store.js",
+   "exports": [
+    "togglePanel",
+    "setPanelOpen",
+    "setLogsOpen",
+    "getPanelUi",
+    "setPanelMode",
+    "setPanelSearch",
+    "setPanelSort",
+    "setPanelScroll",
+    "setPanelPopover",
+    "setViewingArtist",
+    "showExceptionNotice",
+    "clearExceptionNotice",
+    "bumpReviewRevision",
+    "onReviewChanged",
+    "getReviewFilter",
+    "setDashboardScroll",
+    "togglePortExpanded",
+    "bumpCrawlRevision",
+    "onCrawlChanged",
+    "getTaskUi",
+    "setTaskSelection",
+    "setTaskSearch",
+    "setTaskStatusFilter",
+    "setTaskOtherOpen",
+    "setTaskMainSourceOpen",
+    "setTaskHistoryOtherOpen",
+    "getResultsUi",
+    "setResultsQuery",
+    "setResultsPage",
+    "toggleResultsSource",
+    "selectAllResultsSources",
+    "resetResultsExpanded",
+    "toggleResultsArtist",
+    "toggleResultsOther",
+    "getWaterfallUi",
+    "setWaterfallView",
+    "clearSeekRequest",
+    "setTopbarHidden",
+    "getShell",
+    "setWaterfallStrict",
+    "bumpColumnsRevision",
+    "onColumnsChanged"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 15633
+  },
+  {
+   "path": "src/web/shell/stream-wiring.js",
+   "exports": [
+    "createStreamHandlers"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1501
+  },
+  {
+   "path": "src/web/shell/theme-state.js",
+   "exports": [
+    "bindThemeTarget",
+    "loadTheme",
+    "saveTheme",
+    "applyTheme"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2103
+  },
+  {
+   "path": "src/web/shell/theme.js",
+   "exports": [
+    "createVuetify"
+   ],
+   "imports": [
+    {
+     "spec": "./tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 12
+    },
+    {
+     "spec": "./theme-state.js",
+     "to": "src/web/shell/theme-state.js",
+     "line": 13
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2231
+  },
+  {
+   "path": "src/web/shell/topbar-model.js",
+   "exports": [
+    "overflowOf",
+    "edges",
+    "snapTarget",
+    "shouldResetScroll",
+    "ACTIONS"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2573
+  },
+  {
+   "path": "src/web/shell/TopBar.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./TopBarInfo.vue",
+     "to": "src/web/shell/TopBarInfo.vue",
+     "line": 41
+    },
+    {
+     "spec": "./TopBarActions.vue",
+     "to": "src/web/shell/TopBarActions.vue",
+     "line": 42
+    },
+    {
+     "spec": "./SettingsDialog.vue",
+     "to": "src/web/shell/SettingsDialog.vue",
+     "line": 43
+    },
+    {
+     "spec": "./ExitConfirmDialog.vue",
+     "to": "src/web/shell/ExitConfirmDialog.vue",
+     "line": 44
+    },
+    {
+     "spec": "./scroll-visibility.js",
+     "to": "src/web/shell/scroll-visibility.js",
+     "line": 45
+    },
+    {
+     "spec": "./store.js",
+     "to": "src/web/shell/store.js",
+     "line": 46
+    },
+    {
+     "spec": "./theme-state.js",
+     "to": "src/web/shell/theme-state.js",
+     "line": 47
+    },
+    {
+     "spec": "./exit-flow.js",
+     "to": "src/web/shell/exit-flow.js",
+     "line": 48
+    },
+    {
+     "spec": "./tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 49
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7698
+  },
+  {
+   "path": "src/web/shell/TopBarActions.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./topbar-model.js",
+     "to": "src/web/shell/topbar-model.js",
+     "line": 32
+    },
+    {
+     "spec": "./tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 33
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5818
+  },
+  {
+   "path": "src/web/shell/TopBarInfo.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./PageInput.vue",
+     "to": "src/web/shell/PageInput.vue",
+     "line": 11
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 12
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1146
+  },
+  {
+   "path": "src/web/waterfall/BlacklistModal.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 48
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 8730
+  },
+  {
+   "path": "src/web/waterfall/CardActions.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./preview-model.js",
+     "to": "src/web/waterfall/preview-model.js",
+     "line": 34
+    },
+    {
+     "spec": "./external-links.js",
+     "to": "src/web/waterfall/external-links.js",
+     "line": 35
+    },
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 36
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 37
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4172
+  },
+  {
+   "path": "src/web/waterfall/CardContextMenu.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./external-links.js",
+     "to": "src/web/waterfall/external-links.js",
+     "line": 26
+    },
+    {
+     "spec": "./dpy-model.js",
+     "to": "src/web/waterfall/dpy-model.js",
+     "line": 27
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2898
+  },
+  {
+   "path": "src/web/waterfall/completion-refresh.js",
+   "exports": [
+    "runCompletionRefresh"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 977
+  },
+  {
+   "path": "src/web/waterfall/dpy-api.js",
+   "exports": [
+    "markDpy"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 830
+  },
+  {
+   "path": "src/web/waterfall/dpy-model.js",
+   "exports": [
+    "dpyAnchor"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 253
+  },
+  {
+   "path": "src/web/waterfall/DpyAction.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./DpyConfirmDialog.vue",
+     "to": "src/web/waterfall/DpyConfirmDialog.vue",
+     "line": 13
+    },
+    {
+     "spec": "./dpy-api.js",
+     "to": "src/web/waterfall/dpy-api.js",
+     "line": 14
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 1089
+  },
+  {
+   "path": "src/web/waterfall/DpyConfirmDialog.vue",
+   "exports": [],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1462
+  },
+  {
+   "path": "src/web/waterfall/external-links.js",
+   "exports": [
+    "tagHref",
+    "postPageHref",
+    "sourceWorkHref",
+    "openTagPage",
+    "openPostPage",
+    "openSourceWork"
+   ],
+   "imports": [
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 10
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2934
+  },
+  {
+   "path": "src/web/waterfall/layout-model.js",
+   "exports": [
+    "columnCount",
+    "columnWidth",
+    "cardSpan",
+    "placeColumns",
+    "visibleFlags"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4060
+  },
+  {
+   "path": "src/web/waterfall/page-navigation.js",
+   "exports": [
+    "createPageNavigator"
+   ],
+   "imports": [
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 4
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 5
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 3313
+  },
+  {
+   "path": "src/web/waterfall/preview-model.js",
+   "exports": [
+    "rotationOf",
+    "rotate90",
+    "resetAngle",
+    "buildSequence",
+    "indexOfCard",
+    "stepOf",
+    "keyIntent",
+    "canNavigate",
+    "scaleStyleOf",
+    "downloadRequest",
+    "hdUrlOf"
+   ],
+   "imports": [
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 7
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5058
+  },
+  {
+   "path": "src/web/waterfall/PreviewDialog.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./PreviewImage.vue",
+     "to": "src/web/waterfall/PreviewImage.vue",
+     "line": 46
+    },
+    {
+     "spec": "./PreviewToolbar.vue",
+     "to": "src/web/waterfall/PreviewToolbar.vue",
+     "line": 47
+    },
+    {
+     "spec": "../shell/hotkeys.js",
+     "to": "src/web/shell/hotkeys.js",
+     "line": 48
+    },
+    {
+     "spec": "./preview-model.js",
+     "to": "src/web/waterfall/preview-model.js",
+     "line": 49
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 50
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 10322
+  },
+  {
+   "path": "src/web/waterfall/PreviewImage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./preview-model.js",
+     "to": "src/web/waterfall/preview-model.js",
+     "line": 31
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 7812
+  },
+  {
+   "path": "src/web/waterfall/PreviewToolbar.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./external-links.js",
+     "to": "src/web/waterfall/external-links.js",
+     "line": 65
+    },
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 66
+    },
+    {
+     "spec": "./tag-cn.js",
+     "to": "src/web/waterfall/tag-cn.js",
+     "line": 67
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 6337
+  },
+  {
+   "path": "src/web/waterfall/refresh-channel.js",
+   "exports": [
+    "createRefreshChannel"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 2523
+  },
+  {
+   "path": "src/web/waterfall/similarity-api.js",
+   "exports": [
+    "fetchSimilarityRound",
+    "fetchCompletedRoundsSince"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1075
+  },
+  {
+   "path": "src/web/waterfall/similarity-model.js",
+   "exports": [
+    "similarityCursorKey",
+    "readSimilarityCursor",
+    "writeSimilarityCursor",
+    "isInScope",
+    "selectedArtistIdsOf"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 1298
+  },
+  {
+   "path": "src/web/waterfall/similarity-session.js",
+   "exports": [
+    "createSimilaritySession"
+   ],
+   "imports": [
+    {
+     "spec": "./similarity-model.js",
+     "to": "src/web/waterfall/similarity-model.js",
+     "line": 18
+    },
+    {
+     "spec": "./similarity-api.js",
+     "to": "src/web/waterfall/similarity-api.js",
+     "line": 19
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 19297
+  },
+  {
+   "path": "src/web/waterfall/tag-cn.js",
+   "exports": [
+    "translate",
+    "ensureTags"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 976
+  },
+  {
+   "path": "src/web/waterfall/view-anchor.js",
+   "exports": [
+    "visibleAnchorWorkId"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 762
+  },
+  {
+   "path": "src/web/waterfall/ViewFilterControl.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 28
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 2023
+  },
+  {
+   "path": "src/web/waterfall/waterfall-model.js",
+   "exports": [
+    "viewQuery",
+    "pageQuery",
+    "anchorWorkOf",
+    "displaySourceRow",
+    "cardInstanceKey",
+    "adaptiveForeground",
+    "sourceIdDisplay",
+    "statusBadge"
+   ],
+   "imports": [],
+   "stateHolders": [],
+   "bytes": 4665
+  },
+  {
+   "path": "src/web/waterfall/WaterfallCard.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./CardActions.vue",
+     "to": "src/web/waterfall/CardActions.vue",
+     "line": 19
+    },
+    {
+     "spec": "./external-links.js",
+     "to": "src/web/waterfall/external-links.js",
+     "line": 20
+    },
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 21
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 4022
+  },
+  {
+   "path": "src/web/waterfall/WaterfallMasonry.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./WaterfallCard.vue",
+     "to": "src/web/waterfall/WaterfallCard.vue",
+     "line": 31
+    },
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 32
+    },
+    {
+     "spec": "./layout-model.js",
+     "to": "src/web/waterfall/layout-model.js",
+     "line": 33
+    },
+    {
+     "spec": "./preview-model.js",
+     "to": "src/web/waterfall/preview-model.js",
+     "line": 34
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 35
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 5039
+  },
+  {
+   "path": "src/web/waterfall/WaterfallPage.vue",
+   "exports": [
+    "default"
+   ],
+   "imports": [
+    {
+     "spec": "./WaterfallMasonry.vue",
+     "to": "src/web/waterfall/WaterfallMasonry.vue",
+     "line": 75
+    },
+    {
+     "spec": "./ViewFilterControl.vue",
+     "to": "src/web/waterfall/ViewFilterControl.vue",
+     "line": 76
+    },
+    {
+     "spec": "./BlacklistModal.vue",
+     "to": "src/web/waterfall/BlacklistModal.vue",
+     "line": 77
+    },
+    {
+     "spec": "./CardContextMenu.vue",
+     "to": "src/web/waterfall/CardContextMenu.vue",
+     "line": 78
+    },
+    {
+     "spec": "./PreviewDialog.vue",
+     "to": "src/web/waterfall/PreviewDialog.vue",
+     "line": 79
+    },
+    {
+     "spec": "./DpyAction.vue",
+     "to": "src/web/waterfall/DpyAction.vue",
+     "line": 80
+    },
+    {
+     "spec": "../shell/store.js",
+     "to": "src/web/shell/store.js",
+     "line": 81
+    },
+    {
+     "spec": "../shell/tokens.json",
+     "to": "src/web/shell/tokens.json",
+     "line": 82
+    },
+    {
+     "spec": "./waterfall-model.js",
+     "to": "src/web/waterfall/waterfall-model.js",
+     "line": 83
+    },
+    {
+     "spec": "./view-anchor.js",
+     "to": "src/web/waterfall/view-anchor.js",
+     "line": 84
+    },
+    {
+     "spec": "./preview-model.js",
+     "to": "src/web/waterfall/preview-model.js",
+     "line": 85
+    },
+    {
+     "spec": "./page-navigation.js",
+     "to": "src/web/waterfall/page-navigation.js",
+     "line": 86
+    },
+    {
+     "spec": "./completion-refresh.js",
+     "to": "src/web/waterfall/completion-refresh.js",
+     "line": 87
+    },
+    {
+     "spec": "./refresh-channel.js",
+     "to": "src/web/waterfall/refresh-channel.js",
+     "line": 88
+    }
+   ],
+   "stateHolders": [],
+   "bytes": 18698
+  }
+ ],
+ "stateHolders": []
+}

@@ -1,0 +1,34 @@
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+  1) [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料） 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('waterfall-load-more')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('waterfall-load-more') with timeout 5000ms
+      - waiting for getByTestId('waterfall-load-more')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      38 |     });
+      39 |     expect(unique).toBe(45);
+    > 40 |     await expect(more).toHaveCount(0); // 末页（page === pageCount）→ 入口消失
+         |                        ^
+      41 |   } finally {
+      42 |     await multi.close();
+      43 |   }
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\paging.spec.js:40:24
+
+    Error Context: ..\..\..\tmp\b05-m2r14pw-red\waterfall-paging-118-119-首屏-40-张＋加载更多取回-45-张（最终页数由服务端快照出料）-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料） 

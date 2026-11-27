@@ -1,0 +1,42 @@
+# B05 M2 技术出口 gate（2026-11-15 执行 Agent 落）
+
+## 1. node --test 全量（npm test ＝ node --test "tests/unit/**/*.test.js" "tests/integration/**/*.test.js"）
+- 结果：tests 844 / pass 843 / fail 0 / skipped 1（既有 skip），exit=0
+- 全文见同目录 m2-node.txt（命令原文重跑落盘）
+
+## 2. Playwright（npx playwright test tests/e2e/waterfall）
+- 结果：28 passed / 0 failed（26.1s→17.5s 末次 14.8s），exit=0
+- 全文见同目录 m2-e2e.txt
+- 全仓 Playwright（npx playwright test，含既有 spec 适配后回归）：260 tests = 258 passed / 2 skipped
+  （skipped＝account-buttons-visual.spec.js 180/183 test.fixme，深色态触发面随 list 模式退役，
+  见 m2-report.md §3 波及登记）
+
+## 3. 单文件体积机检（最高要求 2）
+命令原文：
+```
+Get-ChildItem src,tests -Recurse -File | Where-Object { $_.Length -gt 20000 }
+```
+实测：count=2
+- `src/server/pinyin-table.json` 266981 B（B04 §11 P5 先例登记数据文件，先于本批存在）
+- `src/server/tag-cn.json` 388749 B（本批 seq 41 登记数据文件，sources/SOURCE_RECORD.json §tag_cn_dictionary）
+
+**钩子口径（pre-commit 机检本体，LIMIT=20000，扩展名 .js/.mjs/.cjs/.jsx/.ts/.tsx/.vue/.css/.scss/.sass/.less/.html）：**
+```
+Get-ChildItem src,tests -Recurse -File | Where-Object { $_.Length -gt 20000 -and @('.js','.mjs','.cjs','.jsx','.ts','.tsx','.vue','.css','.scss','.sass','.less','.html').Contains($_.Extension) }
+```
+实测：**count=0**。
+方案 §8.9 一致性依据明文：「映射数据文件沿用 B04 §11 P5 先例（仓内数据、登记数据源、不引入 npm 依赖、`.json` 不进 20 KB 钩子）」——两件均为登记数据文件，不在机检范围。M2 未产出任何超限代码文件。
+
+## 4. 四条校验器（末行原文）
+```
+node tools/verify-batch-plan.mjs    → PASS V1–V7
+node tools/verify-schedule.mjs      → PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+node tools/verify-batch-table.mjs B05 → PASS BATCH-TABLE B05
+node tools/verify-readers.mjs       → PASS ZERO-READER keys=867
+```
+
+## 5. 候选指纹（node D:/tmp/b05-fp.cjs，主控比对用；末次重算＝全部交付文件定稿后）
+```
+FILE=398 BYTES=26332
+SHA=8c76a485d90175d5f13b90cf692570ee47dc7cf0ca514bde2c61263857368f19
+```

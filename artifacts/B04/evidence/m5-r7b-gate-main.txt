@@ -1,0 +1,45 @@
+﻿# 主控独立 gate（r7b 交付后，真实环境，2026-11-14 13:13:43)
+
+$ node --test
+
+$ node tools/verify-batch-plan.mjs
+
+PASS V1鈥揤7
+exit=0
+
+$ node tools/verify-schedule.mjs
+PASS S4 瑕嗙洊瀹屾暣 鈥?婕?0 鏉★紱澶?0 鏉?PASS S5 鎵规琛ㄤ笌椤规暟
+PASS S6 鍚庡彂闇€姹傚搴?鈥?19 鏉?PASS SCHEDULE锛?5 椤?/ 1120 鏉?/ 鍚庡彂 19锛?
+exit=0
+
+$ node tools/verify-batch-table.mjs B04
+缁熻锛氬凡瀹炵幇 106 / 鏈疄鐜?205 / 寰呬緷璧?4
+PASS BATCH-TABLE B04
+exit=0
+
+$ node tools/verify-readers.mjs
+  TEST_ONLY  createErrorReport.capture  (src/web/shell/error-report.js:48)  src=0 tests=4
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=823
+exit=0
+
+>20000 B (code exts) count=0
+
+$ node --test   （主控重跑，原始输出 D:\tmp\m5-r7b-nodetest-raw.txt）
+tests 871 / pass 870 / fail 0 / skipped 1 / todo 0 / duration_ms 12945 / exit=0
+
+
+$ npm run build   （主控真实环境，原始输出 D:\tmp\m5-r7b-build.txt）
+    + FullyQualifiedErrorId : NativeCommandError
+[32m鉁?[39m 580 modules transformed.
+[32m鉁?built in 14.97s[39m
+BUILD_EXIT=0
+
+$ npx playwright test --project=chromium --reporter=line   （主控真实环境，原始输出 D:\tmp\m5-r7b-pw.txt）
+[212/220] [chromium] 鈥?tests\e2e\review-workbench-list.spec.js:127:1 鈥?499/520 娣遍摼瀹氫綅涓庣瓫閫夊崗璋冿細鐩爣琚瓫閫夐殣钘忔椂娓呯瓫閫夋樉鍑虹洰鏍囧崱锛屼笉璇姤涓嶅瓨鍦?[213/220] [chromium] 鈥?tests\e2e\review-workbench-failure.spec.js:93:1 鈥?492/513 鍧忓搷搴斿鍏ワ紙UI锛夛細瀵煎叆浜嬪姟宸叉彁浜や絾鍝嶅簲鏃犳硶瑙ｆ瀽 鈫?缁撴灉鏈煡闇€鏍稿锛屽埛鏂版牳瀵瑰悗鍙宸插鍏?[214/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:99:1 鈥?411/412 鍒囩鎴愭灉椤垫竻闄ゅ凡鏄剧ず鎻愮ず锛涚椤垫湡闂寸殑鏂板杩斿洖鏃朵笉琛ュ彂
+[215/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:114:1 鈥?392/394/395 鍙湪褰撳墠绛涢€夊彲瑙佹椂鎻愮ず锛涙敼绛涢€変笉琛ュ彂鍘嗗彶锛涘彉涓嶅彲瑙佺珛鍗崇Щ闄?[216/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:131:1 鈥?413/420 瓒呴暱鍚嶇О鍗曡鐪佺暐涓?title 鎻愪緵瀹屾暣鍚嶇О锛屾彁绀烘棤鍏抽棴鎸夐挳
+[217/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:155:1 鈥?421/422/423/424 瀹氫綅澶辫触鍘熶綅鍗曡鏇挎崲鏂囨銆佷笉閲嶇疆鐢熷懡鏈熴€佸彲鍐嶆鐐瑰嚮閲嶈瘯
+[218/220] [chromium] 鈥?tests\e2e\platform-connection.spec.js:36:1 鈥?816 (1)(2)锛氭柇閾炬椂鎸夐挳涓嶇疆鐏颁粛鍙偣锛涚偣鍑诲け璐ュ繀椤绘槑绀猴紙闈為潤榛橈級
+[219/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:183:1 鈥?425 鎻愮ず姝ｆ枃鎮仠杞诲井鑳屾櫙楂樹寒锛岀寮€鎭㈠
+[220/220] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:196:1 鈥?423 澶辫触鎬佷笉閲嶇疆鐢熷懡鏈燂細鍓╀綑鏈熶粠鏆傚仠鐐圭户缁紝涓嶉噸鏂拌婊?5 绉?  220 passed (1.1m)
+PLAYWRIGHT_EXIT=0

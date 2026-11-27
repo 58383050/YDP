@@ -1,0 +1,200 @@
+<template>
+  <!-- B05 M2 单卡（方案 §6.1 WaterfallCard.vue）：固有长宽比（跨度由 Masonry 计算）、状态角标、
+       已删除态、来源/ID 展示位（seq 668 沿用旧版位）；封面占位本体归 B06（§18-7），此处只
+       占同跨度色块。类名逐字沿用冻结原件 L66 同类构件；封面点击与 open 事件随 M4 真实预览
+       消费者同批建立（第 4 项：不留零读者公开面与无动作的可交互外观）。卡片无多选
+       （seq 85 甲段：瀑布流不接多选）→ 无 checkbox 构件。
+       层级同冻结原件 L9865：来源/状态/动作是 .posts-image-card 的直接子节点，与封面本体同层；
+       旋转 transform 只作用于封面本体（REQ-D019-1），覆盖层不随图转动、不被裁掉（G-CAND-37）。
+       B05 M4：封面单击 emit open(card)（seq 690 站内预览的唯一触发点）；右键与动作条行为不变。 -->
+  <div class="posts-image-card" data-testid="waterfall-card" @contextmenu.prevent="$emit('ctx', $event)">
+    <img
+      v-if="coverUrl"
+      class="post-image-v"
+      data-testid="card-cover"
+      :src="coverUrl"
+      :style="coverStyle"
+      alt=""
+      draggable="false"
+      @click="$emit('open', card)"
+    />
+    <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)"></div>
+    <div v-if="sourceId" class="posts-image-type" data-testid="card-source">{{ sourceId }}</div>
+    <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
+    <CardActions
+      :card="card"
+      @open-external="openExternal"
+      @reveal="$emit('reveal', card)"
+      @download="$emit('download', { card, tier: $event })"
+    />
+  </div>
+</template>
+
+<script>
+import CardActions from './CardActions.vue';
+import { openSourceWork } from './external-links.js';
+import { sourceIdDisplay } from './source-display.js';
+import { statusBadge } from './download-badge.js';
+import { fetchCoverBlob } from './cover-api.js';
+import { onCoverChanged } from '../shell/cover-events.js';
+
+export default {
+  name: 'WaterfallCard',
+  components: { CardActions },
+  props: {
+    card: { type: Object, required: true },
+    angle: { type: Number, default: 0 }, // REQ-D019-1 实时角度（单一事实 rotation-model rotationState）
+    eager: { type: Boolean, default: true },
+  },
+  data() {
+    return { coverUrl: null, coverSeq: 0, coverLoading: false, coverRetryPending: false };
+  },
+  watch: {
+    card(next, prev) {
+      if (next?.workId !== prev?.workId || (next?.pageKey ?? null) !== (prev?.pageKey ?? null)) {
+        this.coverRetryPending = false;
+        this.loadCover();
+      }
+    },
+    eager(next) {
+      if (next && !this.coverUrl && !this.coverLoading && !this._isDestroyed) {
+        this.loadCover();
+      }
+    },
+  },
+  mounted() {
+    if (this.eager !== false) this.loadCover();
+    this.offCover = onCoverChanged((detail) => this.onCoverEvent(detail));
+  },
+  beforeDestroy() {
+    this.coverSeq += 1;
+    this.coverRetryPending = false;
+    this.revokeCover();
+    if (this.offCover) this.offCover();
+  },
+  computed: {
+    sourceId() {
+      return sourceIdDisplay(this.card);
+    },
+    badge() {
+      return statusBadge(this.card);
+    },
+    coverStyle() {
+      return {
+        transform: this.angle ? `rotate(${this.angle}deg)` : null,
+        background: 'var(--wf-card-bg)',
+      };
+    },
+  },
+  methods: {
+    // seq 2 乙段（origin_url → href 生产链）：新标签打开来源作品页；无来源依据不动作。
+    // 动作本体唯一实现＝external-links.openSourceWork（右键菜单同源消费）。
+    openExternal() {
+      openSourceWork(this.card);
+    },
+    revokeCover() {
+      if (this.coverUrl) {
+        URL.revokeObjectURL(this.coverUrl);
+        this.coverUrl = null;
+      }
+    },
+    async loadCover() {
+      const seq = ++this.coverSeq;
+      this.coverLoading = true;
+      this.coverRetryPending = false;
+      let needRefetch = false;
+      try {
+        const blob = await fetchCoverBlob(this.card);
+        if (seq !== this.coverSeq || this._isDestroyed) return;
+        if (!blob) {
+          this.revokeCover();
+          needRefetch = this.coverRetryPending;
+        } else {
+          const nextUrl = URL.createObjectURL(blob);
+          this.revokeCover();
+          this.coverUrl = nextUrl;
+        }
+      } finally {
+        if (seq === this.coverSeq) this.coverLoading = false;
+      }
+      if (needRefetch && !this._isDestroyed) {
+        await this.loadCover();
+      }
+    },
+    onCoverEvent(detail) {
+      if (detail?.kind === 'ready') {
+        if (detail.workId === this.card.workId && (detail.pageKey ?? null) === (this.card.pageKey ?? null) && !this.coverUrl) {
+          if (this.coverLoading) this.coverRetryPending = true;
+          else if (!this._isDestroyed) this.loadCover();
+        }
+        return;
+      }
+      if (detail?.kind === 'reconnect') {
+        if (!this.coverUrl) {
+          if (this.coverLoading) this.coverRetryPending = true;
+          else if (!this._isDestroyed) this.loadCover();
+        }
+        return;
+      }
+      if (detail?.kind === 'artist-purged' && detail.artistId === this.card.artistId) {
+        this.coverSeq += 1;
+        this.coverLoading = false;
+        this.coverRetryPending = false;
+        this.revokeCover();
+        this.$nextTick(() => {
+          if (!this._isDestroyed && this.eager !== false) this.loadCover();
+        });
+      }
+    },
+  },
+};
+</script>
+
+<style scoped>
+.posts-image-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--wf-radius); /* L66 4px */
+  background: var(--wf-card-bg); /* L66 .virtual-waterfall .posts-image-card gainsboro */
+}
+/* L66 .posts-image-card:hover .posts-image-actions：悬停显隐（动作条在子组件内，
+   经 ::v-deep 穿透；规则取值与其余遮罩常量同源 tokens.waterfall）。 */
+.posts-image-card:hover ::v-deep .posts-image-actions {
+  opacity: 1;
+  visibility: visible;
+}
+.post-image-v {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--wf-radius); /* L66 .virtual-waterfall .post-image-v 4px */
+}
+.posts-image-type {
+  position: absolute !important;
+  top: 0;
+  right: 0;
+  padding: 2px 4px;
+  font-size: 12px;
+  background: var(--wf-mask); /* L66 .posts-image-type rgba(0,0,0,.4) */
+  border-bottom-left-radius: 4px;
+  backdrop-filter: blur(10px);
+}
+/* L66 `.theme--light .posts-image-type{background:rgba(255,255,255,.4)}`：浅色主题取白遮罩。
+   文字色原件该构件不设值（只继承主题文本色），故此处不设 color，也不新增原件没有的文字色令牌。 */
+.theme--light .posts-image-type {
+  background: var(--wf-mask-light);
+}
+.posts-image-wh {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0 8px;
+  font-size: 14px;
+  color: var(--wf-mask-text);
+  background: var(--wf-mask); /* L66 .posts-image-wh rgba(0,0,0,.4) */
+  border-top-right-radius: 4px;
+}
+</style>

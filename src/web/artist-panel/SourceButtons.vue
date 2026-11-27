@@ -34,15 +34,6 @@
       </a>
     </div>
 
-    <button
-      v-if="mode === 'list'"
-      class="source-buttons__theme"
-      data-testid="theme-toggle"
-      @click="dark = !dark"
-    >
-      {{ dark ? '亮色主题' : '暗色主题' }}
-    </button>
-
     <div v-if="hoverAccount && hoverAccount.tooltip" class="account-tooltip" data-testid="account-tooltip">
       <div data-testid="tooltip-type">{{ hoverAccount.tooltip.type }}</div>
       <div v-if="hoverAccount.tooltip.reason" data-testid="tooltip-reason">{{ hoverAccount.tooltip.reason }}</div>
@@ -124,18 +115,27 @@ export default {
     mode: { type: String, default: 'list' },
   },
   data() {
-    return { dark: false, hoverId: null, menu: null, actionError: null };
+    return { hoverId: null, menu: null, actionError: null };
   },
   computed: {
+    // 主题读取点唯一＝$vuetify.theme.dark（与 DashboardPage.vue:76 同一既有范式）；
+    // list 模式的旧 theme-toggle 已退役，全 UI 不设第二宿主（seq 107/128/464）。
+    dark() {
+      return this.$vuetify.theme.dark === true;
+    },
     // 颜色唯一出处 = tokens.json（§6.5）：组件经 CSS 变量只读 token，不写字面色值（SR-M3-B07）。
     cssVars() {
+      // 变量名保留（多处边框/tooltip 引用不动），值随模式取同一 token 组。
+      const palette = this.dark ? C.dark : C.light;
       return {
         '--sb-dark-bg': C.dark.background,
         '--sb-dark-text': C.dark.text,
-        '--sb-light-text': C.light.text,
-        '--sb-light-surface': C.light.surface,
-        '--sb-border-light': C.light.border,
+        '--sb-light-text': palette.text,
+        '--sb-light-surface': palette.surface,
+        '--sb-border-light': palette.border,
         '--sb-border-dark': C.dark.border,
+        '--sb-hover-bg': this.dark ? AB.hover.dark : AB.hover.light,
+        '--sb-active-bg': this.dark ? AB.active.dark : AB.active.light,
         '--sb-gap': `${L.gapPx}px`,
         '--sb-radius': `${L.radiusPx}px`,
       };
@@ -282,20 +282,19 @@ export default {
   border-color: var(--sb-border-dark);
   color: var(--sb-dark-text);
 }
+/* 悬停轻高亮 / 按住再深一档：只在正常按钮上（故障/待确认的内联底色优先，不被 CSS 覆盖）；
+   不写 selected 字段或样式，离开/松开即恢复真实状态（seq 461/463/464）。 */
+.account-button--normal:hover {
+  background: var(--sb-hover-bg);
+}
+.account-button--normal:active {
+  background: var(--sb-active-bg);
+}
 .account-button__secondary-dot {
   position: absolute;
   top: 2px;
   right: 2px;
   border-radius: 50%;
-}
-.source-buttons__theme {
-  margin: var(--sb-gap);
-  padding: 4px 10px;
-  font: inherit;
-  border: 1px solid var(--sb-border-light);
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
 }
 .account-tooltip {
   position: absolute;

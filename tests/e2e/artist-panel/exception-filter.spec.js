@@ -4,7 +4,7 @@
 // 预置非空草稿并断言「提示可见期间原草稿已恢复并应用」——M6S-E01）。
 // 数据全部经真实服务建立：账号健康域真实 runProbe 产生 open 故障 → 审核域 #2 受理同一 subjectKey；
 // 账号待确认走真实写端点 PATCH /api/accounts/:id。
-import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, call, seedAccount } from '../fixtures/m5-env.js';
+import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, call } from '../fixtures/m5-env.js';
 
 let env;
 let ids = {};

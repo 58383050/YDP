@@ -1,0 +1,32 @@
+﻿719_CRAWL_DURING=failed_terminal
+719_CRAWL_AFTER=failed_terminal FETCH_CALLS=1
+✔ 719 crawl: rejected in-flight fetch after termination (69.6001ms)
+719_STREAM_STATUS=aborted FINAL_FILE=false
+736_COLLISION=[["D","downloaded","artist/D_910 artist.jpg"],["Y","not_downloaded",null]]
+1066_SOURCE=https://yande.re/900.png HITS=P,Y 726_CONTENT_KEY=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+✔ 719 download: in-flight streaming commit after termination (479.1614ms)
+✔ 736 distinct Y and D works sharing a native PID (618.4594ms)
+✔ 1066 and 726 authoritative resolver with real source response shape (1.4494ms)
+720_REAL_VERIFY=download_size_rejected_24x12
+720_TRANSFER=still_pending PART_FILES=1
+1066_UNKNOWN_JPEG={"url":"https://yande.re/900.jpg","ext":"jpg","lossy":true,"stream":false}
+708_RAW={"resolverCalls":1,"reason":"card_source_unavailable","tasks":0}
+726_CARD_TASK={"created":false,"tasks":0}
+719_RESCAN_CALLS=1 TASKS=["failed_terminal"]
+✔ 720 and 1066: valid small PNG rejected by real size verifier after stream closes (790.3081ms)
+✔ 1066 unknown Y JPEG size cannot prove smaller (2.2929ms)
+✔ 708 raw request goes through card resolver (302.5129ms)
+✔ 726 resolver to task: exact Y digest and existing local D bytes (379.0909ms)
+✔ 719 rescan after removal resumes the same entry (65.2446ms)
+1066_TRUNCATED={"saved":"staged_not_committed","total":5982,"decoded":false}
+✔ 1066 truncated PNG header passes real metadata verifier (38.615ms)
+708_HTTP={"status":400,"error":"card_source_unavailable","resolverCalls":1,"tasks":0}
+✔ 708 registered HTTP download handler rejects raw unit (447.7514ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4326.3404

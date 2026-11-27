@@ -1,0 +1,20 @@
+B05 M2 · 整改 r6 行为探针（一审 r7 §2.2 探针 1 场景复跑；仓外临时脚本跑后删除，不落仓）
+==================================================================
+场景：45 张首屏 → 点「加载更多」（`page.route` 挂起真实响应）→ 点 `filter-strict`（真实 /refresh 提交 v2）
+      → 放行旧视图响应（v1/page=2）
+命令：$ node r6-probe.tmp.mjs（真实服务＋Chrome channel=chrome；临时库与浏览器 finally 关闭）
+
+REQ={"viewId":"wf-1-1700000000000","version":1,"page":"2"}
+RESP={"viewId":"wf-1-1700000000000","version":1,"page":2,"items":5}
+BEFORE_REFRESH={"version":1,"viewId":"wf-1-1700000000000","page":1,"pendingPage":2}
+FRESH={"version":2,"viewId":"wf-1-1700000000000","page":1}
+AFTER_OLD_PAGE_RESPONSE={"version":2,"viewId":"wf-1-1700000000000","page":1,"items":40}
+COND MISS  payload.viewId !== owner.viewId
+COND MISS  payload.version !== owner.version
+COND HIT   this.wf.version !== ownerVersion
+COND_HITS=1
+
+判读：
+- 三个条件里只有 `this.wf.version !== ownerVersion` 命中（COND_HITS=1）——另两条仍为 MISS，与一审 r7 结论一致，
+  说明它们在本契约下不可能为真；r6 已把这两条从代码中删除，探针保留三条只为对照「删掉的确实是恒假项」。
+- AFTER_OLD_PAGE_RESPONSE：version 仍 2、page 仍 1、items 仍 40——旧视图响应整份丢弃（G-CAND-122 功能面未回归）。

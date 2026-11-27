@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\waterfall\waterfall.spec.js:231:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 (795ms)
+
+  1 passed (4.5s)

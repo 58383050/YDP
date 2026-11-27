@@ -92,10 +92,12 @@ export default {
       return this.row === null ? [] : this.row.accounts;
     },
     cssVars() {
+      // 与侧栏/日志同一读取点：暗色冷启动与运行时切换都由 $vuetify.theme.dark 取值。
+      const palette = this.$vuetify.theme.dark === true ? tokens.colors.dark : tokens.colors.light;
       return {
-        '--sm-border': tokens.colors.light.border,
-        '--sm-bg': tokens.colors.light.background,
-        '--sm-mask': tokens.colors.light.text,
+        '--sm-border': palette.border,
+        '--sm-bg': palette.background,
+        '--sm-mask': palette.text,
         '--sm-radius': `${tokens.layout.radiusPx}px`,
         '--sm-gap': `${tokens.layout.gapPx}px`,
         // 模态宿主在 App 层，不在侧栏子树内：此处补齐同一组 token 变量（值仍只来自 tokens.json）。

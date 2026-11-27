@@ -1,0 +1,60 @@
+# B02 绿态证据（改后）——主来源详情跨任务继承在真实 detail=null 生命周期成立
+# 记录时间 2026-11-14；cwd = 仓库根；改后已执行 npm run build（built in 14.40s）
+# 用例：tests/e2e/dashboard/task-main-source-inherit.spec.js（两条，同一断言、未弱化）
+#   1) 进度面主来源 P 跨任务继承（1→3）+ 任务2 异常优先 Y 保留
+#   2) 最近一轮面主来源 P 跨任务继承（3→1）+ G352 低频子详情清空
+
+$ npx playwright test tests/e2e/dashboard/task-main-source-inherit.spec.js --project=chromium --reporter=line
+---- 实际输出 ----
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:36:1 › 338/339 R7B-B02 进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗）
+[2/2] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:58:1 › 338/339 R7B-B02 最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空
+  2 passed (3.7s)
+  PIPE_EXIT=0
+
+---- 改法落点（实际声明行，grep -n 实测；含本会话末段 r7b 收口复核后的最终态）----
+src/web/shell/store.js:45            mainSourceOpen: { progress: null, lastRound: null }（并入既有 taskUi 会话态，不新建第二套）
+src/web/shell/store.js:219           export function setTaskMainSourceOpen(surface, key)（唯一写入口：uiState.taskUi.mainSourceOpen[surface] = key）
+src/web/dashboard/other-sources-state.js:14   import { getTaskUi, setTaskOtherOpen, setTaskMainSourceOpen }
+src/web/dashboard/other-sources-state.js:48   export function createMainSourceOpen(surface)（共享 mixin：单一字面量 computed 名 expandedKey，get/set 读写会话态；只按 surface 分会话槽，不参数化键名）
+src/web/dashboard/TaskSourceProgress.vue:56   import { createOtherGroupOpen, createMainSourceOpen }
+src/web/dashboard/TaskSourceProgress.vue:71   mixins: [createOtherGroupOpen('progress'), createMainSourceOpen('progress')]（删去 data() 里本地 expandedKey: null）
+src/web/dashboard/TaskSourceProgress.vue:122  created()：previous===null → initialSourceOpen(this.sources)；否则 → progressSourceAfterTaskSwitch(previous, this.sources)（异常优先→同类继承→低频清空，判定仍在 task-state.js）
+src/web/dashboard/TaskLastRound.vue:59        import { createOtherSourcesState, createMainSourceOpen }
+src/web/dashboard/TaskLastRound.vue:70        mixins: [createOtherSourcesState('lastRound'), createMainSourceOpen('lastRound')]（删去本地 openSource: null，键名统一为 mixin 注入的 expandedKey）
+src/web/dashboard/TaskLastRound.vue:86        created()：lastRoundSourceAfterTaskSwitch(this.expandedKey, mainSources.map(s => s.key))
+src/web/dashboard/TasksPage.vue:136/182/200  detail = null 三处保持原样（272/278 旧任务详情不冒充当前选择；真实生命周期含加载空窗未被绕过）
+
+---- 红绿对照 ----
+改前：展开任务A的 P 详情 → 切到同样有 P 的任务B，TasksPage.selectTask 先 detail=null → TaskDetail.vue v-if="detail" 卸载来源子组件 → 重建时 created()/data() 把 expandedKey/openSource 置 null（旧实例 taskId watcher 已随实例消失），P 详情收起。二审实测 afterReconstruction=null，期望沿用 "P"。
+      红态输出：2 failed（两处 aria-expanded Expected "true" / Received "false"），见 m5-r7-b02-before.txt。
+改后：当前展开主来源键存既有会话态 taskUi.mainSourceOpen（按面 progress/lastRound 各一份，与 otherOpen/historyOtherOpen 同属单一会话态），组件重建后由 createMainSourceOpen 读会话初值，再交 task-state.js 统一判定重建详情；Y>P>D 异常优先（任务2）与 G352 低频子详情清空均在 e2e 中保留断言。
+      绿态输出：2 passed (3.7s)。
+
+---- 是否违反第 2—5 项 ----
+第2项 模块化：会话态落在既有 store.js/other-sources-state.js，依赖单向（组件→mixins→store→task-state 领域层），领域判定可脱离 UI 单测（task-state.js 已有 node --test 用例）。未新增层。
+第3项 禁止补丁套补丁：同一业务规则（当前展开主来源键）只有一个权威＝taskUi.mainSourceOpen，toggleSource 等判定仍只在 task-state.js；无覆写、无旁路、无兼容层、无「等新详情到达再重放旧组件」。detail=null 原样保留。
+第4项 禁止给不存在的东西加判定：createMainSourceOpen 只服务两个真实消费面（progress/lastRound），无公开面空挂；不重复校验上层已保证的不变量；无不可达分支、无「以后可能」回退。末段收口复核：verify-readers 曾因本改动引入的 `[keyName]` 动态对象键报 ZERO_READER（computed.keyName src=0 tests=0，唯一阻断命中）；
+      该动态键实为「键名参数化」造成的无读者幻影公开面，属第4项 smell，非校验器误报。已按 createOtherGroupOpen 同构改法收敛为单一字面量名 expandedKey（去掉 keyName 参数），幻影键消失，verify-readers 复跑 `PASS ZERO-READER keys=823`（ZERO_READER 0）。
+第5项 良好修改空间：两个组件共享一个 mixin、同一个键名 expandedKey，切换规则改 task-state.js 一处即可；同一事实（当前主来源键）不在多处重复表示；键名不再参数化，少一个可变轴。
+
+---- 本会话末段收口复核（键名收敛后实际输出，2026-11-14）----
+$ node tools/verify-readers.mjs
+  判定：ZERO_READER 0 / TEST_ONLY 92 / 通过 731
+  PASS ZERO-READER keys=823   （READERS_EXIT=0）
+
+$ npm run build
+  ✓ 580 modules transformed.  ✓ built in 14.36s   （BUILD_EXIT=0）
+
+$ npx playwright test tests/e2e/dashboard/task-main-source-inherit.spec.js --project=chromium --reporter=line
+  [1/2] …进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗）
+  [2/2] …最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空
+  2 passed (3.4s)   （PIPE_EXIT=0；键名 openSource→expandedKey 收敛后断言未弱化）
+
+$ npx playwright test --project=chromium --reporter=line   （全量）
+  220 passed (1.1m)   （PLAYWRIGHT_EXIT=0；含 B01 新增 1 例、B02 新增 2 例）
+
+说明：改前红态与首个绿态（2 passed 3.7s）系键名收敛之前采集，二者断言口径一致；
+      键名收敛只改内部标识、不动行为，末段重跑仍绿，故红绿对照结论不变。

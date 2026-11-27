@@ -1,0 +1,990 @@
+src/web/waterfall/waterfall-model.js:1:// B05 M2 瀑布流视图模型纯函数（方案 §6.1：筛选组合、排序键消费、视图版本、位置锚点计算）。
+src/web/waterfall/waterfall-model.js:2:// 只做视图侧推导；业务判定权威全在服务端（排序 WF/SK、筛选 WF/FLT、展示来源随卡片出料），
+src/web/waterfall/waterfall-model.js:3:// 本文件不复制任何业务规则（§3.2-2）。状态归属：冻结视图映射（viewId＋version）、当前页、
+src/web/waterfall/waterfall-model.js:4:// 筛选快照在 shell/store.js 会话态（§6.2）；位置锚点持久化走既有 /api/ui-prefs（§2.4 复用）。
+src/web/waterfall/waterfall-model.js:5:
+src/web/waterfall/waterfall-model.js:6:// 视图请求参数（§5.1 GET /api/waterfall / POST /refresh）：strict 当前筛选快照随会话态。
+src/web/waterfall/waterfall-model.js:7:export function viewQuery(strict) {
+src/web/waterfall/waterfall-model.js:8:  const params = new URLSearchParams();
+src/web/waterfall/waterfall-model.js:9:  if (strict) params.set('strict', strict);
+src/web/waterfall/waterfall-model.js:10:  return params;
+src/web/waterfall/waterfall-model.js:11:}
+src/web/waterfall/waterfall-model.js:12:
+src/web/waterfall/waterfall-model.js:13:// 页定位请求参数（§5.1 GET /api/waterfall/page）：viewId＋version 一致性前提（G122）。
+src/web/waterfall/waterfall-model.js:14:export function pageQuery(head, page) {
+src/web/waterfall/waterfall-model.js:15:  const params = new URLSearchParams();
+src/web/waterfall/waterfall-model.js:16:  params.set('viewId', head.viewId);
+src/web/waterfall/waterfall-model.js:17:  params.set('version', String(head.version));
+src/web/waterfall/waterfall-model.js:18:  params.set('page', String(page));
+src/web/waterfall/waterfall-model.js:19:  return params;
+src/web/waterfall/waterfall-model.js:20:}
+src/web/waterfall/waterfall-model.js:21:
+src/web/waterfall/waterfall-model.js:22:// 位置锚点（seq 651 服务端契约：重启优先回到上次浏览作品附近）：取当前页首张卡的作品 ID。
+src/web/waterfall/waterfall-model.js:23:// 页粒度＝「附近」语义（GM-052：不新增强制定位的过强约束）；空页不写锚点（空页＝[]，是真实结果，
+src/web/waterfall/waterfall-model.js:24:// 不是「数组缺失」）。
+src/web/waterfall/waterfall-model.js:25:export function anchorWorkOf(items) {
+src/web/waterfall/waterfall-model.js:26:  const first = items.find((c) => c.workId != null);
+src/web/waterfall/waterfall-model.js:27:  return first ? first.workId : null;
+src/web/waterfall/waterfall-model.js:28:}
+src/web/waterfall/waterfall-model.js:29:
+src/web/waterfall/waterfall-model.js:30:// 展示来源有效行（「哪一条 work_source 是展示来源」的唯一前端实现点，§3.2-2 / §12）：
+src/web/waterfall/waterfall-model.js:31:// 展示来源由服务端出料（view.js 附 displaySource，P>Y>D 判定不在前端复制），本函数只挑
+src/web/waterfall/waterfall-model.js:32:// 「该来源未永久失效」的那一行；无展示来源或无匹配行 → null。sourceIdDisplay 与
+src/web/waterfall/waterfall-model.js:33:// external-links.sourceWorkHref 共用本谓词，不得就地重写。
+src/web/waterfall/waterfall-model.js:34:export function displaySourceRow(card) {
+src/web/waterfall/waterfall-model.js:35:  if (card?.displaySource == null) return null;
+src/web/waterfall/waterfall-model.js:36:  return card.sources.find(
+src/web/waterfall/waterfall-model.js:37:    (s) => s.source === card.displaySource && s.status !== 'unavailable_confirmed',
+src/web/waterfall/waterfall-model.js:38:  ) ?? null;
+src/web/waterfall/waterfall-model.js:39:}
+src/web/waterfall/waterfall-model.js:40:
+src/web/waterfall/waterfall-model.js:41:// 卡片实例身份（seq 646 一页一卡：workId 相同的两页是两张卡；旋转角度等逐卡事实的键）：
+src/web/waterfall/waterfall-model.js:42:// 渲染 key（Masonry）与角度读写（preview-model）共用本函数，不得在各处另拼标识。
+src/web/waterfall/waterfall-model.js:43:export function cardInstanceKey(card) {
+src/web/waterfall/waterfall-model.js:44:  return `${card?.workId}#${card?.pageKey ?? ''}`;
+src/web/waterfall/waterfall-model.js:45:}
+src/web/waterfall/waterfall-model.js:46:
+src/web/waterfall/waterfall-model.js:47:// sRGB 相对亮度（WCAG 同式）：分量归一后线性化，0.2126/0.7152/0.0722 加权。
+src/web/waterfall/waterfall-model.js:48:// 输入边界＝tokens 实际写法（#rgb／#rrggbb）；模块内私有——外部只消费 adaptiveForeground，
+src/web/waterfall/waterfall-model.js:49:// 不为测试暴露中间步骤。
+src/web/waterfall/waterfall-model.js:50:function relativeLuminance(hex) {
+src/web/waterfall/waterfall-model.js:51:  const digits = String(hex).slice(1);
+src/web/waterfall/waterfall-model.js:52:  const full = digits.length === 3 ? [...digits].map((c) => c + c).join('') : digits;
+src/web/waterfall/waterfall-model.js:53:  const [r, g, b] = [0, 2, 4]
+src/web/waterfall/waterfall-model.js:54:    .map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255)
+src/web/waterfall/waterfall-model.js:55:    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+src/web/waterfall/waterfall-model.js:56:  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+src/web/waterfall/waterfall-model.js:57:}
+src/web/waterfall/waterfall-model.js:58:
+src/web/waterfall/waterfall-model.js:59:// 前景色按底色明暗自适应（REQ-D019-1 断言 7：封面旋转按钮「按封面图像明暗选择前景色」，
+src/web/waterfall/waterfall-model.js:60:// 具体色号 [选择]——本工程取既有原件取值：亮底用 actionButtonText、暗底用 maskTextColor，
+src/web/waterfall/waterfall-model.js:61:// 不新增原件没有的文字色）。阈值 0.5 为相对亮度的中位分界。
+src/web/waterfall/waterfall-model.js:62:export function adaptiveForeground(background, { onLightBackground, onDarkBackground, threshold = 0.5 } = {}) {
+src/web/waterfall/waterfall-model.js:63:  return relativeLuminance(background) > threshold ? onLightBackground : onDarkBackground;
+src/web/waterfall/waterfall-model.js:64:}
+src/web/waterfall/waterfall-model.js:65:
+src/web/waterfall/waterfall-model.js:66:// 来源/ID 展示位（seq 668 沿用旧版展示位；额外 P/Y/D 角标或专门字段缺席由 e2e 枚举守卫）。
+src/web/waterfall/waterfall-model.js:67:// 展示形态＝平台字母＋平台作品 ID。
+src/web/waterfall/waterfall-model.js:68:export function sourceIdDisplay(card) {
+src/web/waterfall/waterfall-model.js:69:  const row = displaySourceRow(card);
+src/web/waterfall/waterfall-model.js:70:  if (!row) return null;
+src/web/waterfall/waterfall-model.js:71:  return `${row.source} ${row.sourcePid}`;
+src/web/waterfall/waterfall-model.js:72:}
+src/web/waterfall/waterfall-model.js:73:
+src/web/waterfall/waterfall-model.js:74:// 状态角标（seq 645/652；判定权威＝M1 filter.js 口径的前端只读投影，不二次判定业务）：
+src/web/waterfall/waterfall-model.js:75:// 本地已删除（present=0）→「图片已删除」（GM-026 可辨识状态，不丢历史）；
+src/web/waterfall/waterfall-model.js:76:// 已取得原图（owned=1）→「已下载」。两态并存时删除态优先（文件已不在盘是更强事实）。
+src/web/waterfall/waterfall-model.js:77:// [选择] 「已下载」文案原件未锁定，取与「图片已删除」同构的直述形态（替代：仅图标）。
+src/web/waterfall/waterfall-model.js:78:export function statusBadge(card) {
+src/web/waterfall/waterfall-model.js:79:  if (card?.present === 0) return { label: '图片已删除', kind: 'deleted' };
+src/web/waterfall/waterfall-model.js:80:  if (card?.owned === 1) return { label: '已下载', kind: 'downloaded' };
+src/web/waterfall/waterfall-model.js:81:  return null;
+src/web/waterfall/waterfall-model.js:82:}
+src/web/waterfall/waterfall-model.js:83:
+src/web/waterfall/WaterfallMasonry.vue:1:<template>
+src/web/waterfall/WaterfallMasonry.vue:2:  <!-- B05 M2 多列布局（方案 §6.1/§8.1 [选择] P2：CSS Grid 比例跨度——L64 .mm-masonry 同式，
+src/web/waterfall/WaterfallMasonry.vue:3:       间距唯一权威 tokens.waterfall.cardGapPx=8（P12），列数单一设置（seq 697）。
+src/web/waterfall/WaterfallMasonry.vue:4:       GM-197：只渲染可见附近卡片——窗口外条目以同跨度占位元素保持滚动高度（不假窗口）。
+src/web/waterfall/WaterfallMasonry.vue:5:       放置与可见判定按列内实际累计偏移（layout-model:placeColumns/visibleFlags，L1197—1260 同口径）。 -->
+src/web/waterfall/WaterfallMasonry.vue:6:  <div ref="grid" class="wf-grid" :style="gridStyle" data-testid="waterfall-masonry">
+src/web/waterfall/WaterfallMasonry.vue:7:    <div
+src/web/waterfall/WaterfallMasonry.vue:8:      v-for="entry in layout"
+src/web/waterfall/WaterfallMasonry.vue:9:      :key="cardInstanceKey(entry.card)"
+src/web/waterfall/WaterfallMasonry.vue:10:      class="wf-grid__item"
+src/web/waterfall/WaterfallMasonry.vue:11:      :style="itemStyle(entry)"
+src/web/waterfall/WaterfallMasonry.vue:12:      :data-work-id="entry.card.workId"
+src/web/waterfall/WaterfallMasonry.vue:13:      :data-page-key="entry.card.pageKey ?? 'single'"
+src/web/waterfall/WaterfallMasonry.vue:14:      :data-testid="'waterfall-item-' + entry.card.workId"
+src/web/waterfall/WaterfallMasonry.vue:15:    >
+src/web/waterfall/WaterfallMasonry.vue:16:      <WaterfallCard
+src/web/waterfall/WaterfallMasonry.vue:17:        v-if="entry.rendered"
+src/web/waterfall/WaterfallMasonry.vue:18:        :card="entry.card"
+src/web/waterfall/WaterfallMasonry.vue:19:        :angle="angleOf(entry.card)"
+src/web/waterfall/WaterfallMasonry.vue:20:        @reveal="$emit('reveal', entry.card)"
+src/web/waterfall/WaterfallMasonry.vue:21:        @ctx="$emit('ctx', $event, entry.card)"
+src/web/waterfall/WaterfallMasonry.vue:22:      />
+src/web/waterfall/WaterfallMasonry.vue:23:    </div>
+src/web/waterfall/WaterfallMasonry.vue:24:  </div>
+src/web/waterfall/WaterfallMasonry.vue:25:</template>
+src/web/waterfall/WaterfallMasonry.vue:26:
+src/web/waterfall/WaterfallMasonry.vue:27:<script>
+src/web/waterfall/WaterfallMasonry.vue:28:import WaterfallCard from './WaterfallCard.vue';
+src/web/waterfall/WaterfallMasonry.vue:29:import { cardInstanceKey } from './waterfall-model.js';
+src/web/waterfall/WaterfallMasonry.vue:30:import { columnCount, columnWidth, cardSpan, placeColumns, visibleFlags } from './layout-model.js';
+src/web/waterfall/WaterfallMasonry.vue:31:import { rotationOf } from './preview-model.js';
+src/web/waterfall/WaterfallMasonry.vue:32:import tokens from '../shell/tokens.json';
+src/web/waterfall/WaterfallMasonry.vue:33:
+src/web/waterfall/WaterfallMasonry.vue:34:const WF = tokens.waterfall;
+src/web/waterfall/WaterfallMasonry.vue:35:
+src/web/waterfall/WaterfallMasonry.vue:36:export default {
+src/web/waterfall/WaterfallMasonry.vue:37:  name: 'WaterfallMasonry',
+src/web/waterfall/WaterfallMasonry.vue:38:  components: { WaterfallCard },
+src/web/waterfall/WaterfallMasonry.vue:39:  props: {
+src/web/waterfall/WaterfallMasonry.vue:40:    items: { type: Array, required: true },
+src/web/waterfall/WaterfallMasonry.vue:41:    columns: { type: Number, default: null }, // null＝未设列数偏好（走断点表）
+src/web/waterfall/WaterfallMasonry.vue:42:  },
+src/web/waterfall/WaterfallMasonry.vue:43:  data() {
+src/web/waterfall/WaterfallMasonry.vue:44:    return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };
+src/web/waterfall/WaterfallMasonry.vue:45:  },
+src/web/waterfall/WaterfallMasonry.vue:46:  computed: {
+src/web/waterfall/WaterfallMasonry.vue:47:    gapPx() {
+src/web/waterfall/WaterfallMasonry.vue:48:      return WF.cardGapPx;
+src/web/waterfall/WaterfallMasonry.vue:49:    },
+src/web/waterfall/WaterfallMasonry.vue:50:    cols() {
+src/web/waterfall/WaterfallMasonry.vue:51:      return columnCount(this.columns, this.viewportWidth || window.innerWidth);
+src/web/waterfall/WaterfallMasonry.vue:52:    },
+src/web/waterfall/WaterfallMasonry.vue:53:    gridStyle() {
+src/web/waterfall/WaterfallMasonry.vue:54:      return {
+src/web/waterfall/WaterfallMasonry.vue:55:        display: 'grid',
+src/web/waterfall/WaterfallMasonry.vue:56:        gridTemplateColumns: `repeat(${this.cols}, 1fr)`,
+src/web/waterfall/WaterfallMasonry.vue:57:        columnGap: `${this.gapPx}px`,
+src/web/waterfall/WaterfallMasonry.vue:58:        gridAutoRows: '1px',
+src/web/waterfall/WaterfallMasonry.vue:59:        '--wf-radius': `${WF.cardRadiusPx}px`,
+src/web/waterfall/WaterfallMasonry.vue:60:        '--wf-card-bg': WF.cardBackground,
+src/web/waterfall/WaterfallMasonry.vue:61:        '--wf-mask': WF.maskBackground,
+src/web/waterfall/WaterfallMasonry.vue:62:        '--wf-mask-light': WF.maskBackgroundLight,
+src/web/waterfall/WaterfallMasonry.vue:63:        '--wf-mask-text': WF.maskTextColor,
+src/web/waterfall/WaterfallMasonry.vue:64:      };
+src/web/waterfall/WaterfallMasonry.vue:65:    },
+src/web/waterfall/WaterfallMasonry.vue:66:    // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），
+src/web/waterfall/WaterfallMasonry.vue:67:    // 1fr 分配后按列间距均分即真实列宽；首帧（mounted 前无元素可测）按窗口宽同式求，挂载后纠正。
+src/web/waterfall/WaterfallMasonry.vue:68:    colWidth() {
+src/web/waterfall/WaterfallMasonry.vue:69:      return columnWidth(this.gridWidth || window.innerWidth, this.cols, this.gapPx);
+src/web/waterfall/WaterfallMasonry.vue:70:    },
+src/web/waterfall/WaterfallMasonry.vue:71:    spans() {
+src/web/waterfall/WaterfallMasonry.vue:72:      return this.items.map((card) => cardSpan(card.resolution, this.colWidth, this.gapPx, WF.placeholderSpanPx));
+src/web/waterfall/WaterfallMasonry.vue:73:    },
+src/web/waterfall/WaterfallMasonry.vue:74:    // 每张卡的列号与列内实际上下沿（不按平均高度估算——长图跨屏也不会被误删）。
+src/web/waterfall/WaterfallMasonry.vue:75:    spaces() {
+src/web/waterfall/WaterfallMasonry.vue:76:      return placeColumns(this.spans, this.cols);
+src/web/waterfall/WaterfallMasonry.vue:77:    },
+src/web/waterfall/WaterfallMasonry.vue:78:    layout() {
+src/web/waterfall/WaterfallMasonry.vue:79:      const flags = visibleFlags(this.spaces, {
+src/web/waterfall/WaterfallMasonry.vue:80:        viewTop: this.scrollTop - this.gridTop,
+src/web/waterfall/WaterfallMasonry.vue:81:        viewHeight: this.viewportHeight || window.innerHeight,
+src/web/waterfall/WaterfallMasonry.vue:82:      });
+src/web/waterfall/WaterfallMasonry.vue:83:      return this.items.map((card, i) => ({
+src/web/waterfall/WaterfallMasonry.vue:84:        card,
+src/web/waterfall/WaterfallMasonry.vue:85:        span: this.spans[i],
+src/web/waterfall/WaterfallMasonry.vue:86:        column: this.spaces[i].column,
+src/web/waterfall/WaterfallMasonry.vue:87:        top: this.spaces[i].top,
+src/web/waterfall/WaterfallMasonry.vue:88:        rendered: flags[i],
+src/web/waterfall/WaterfallMasonry.vue:89:      }));
+src/web/waterfall/WaterfallMasonry.vue:90:    },
+src/web/waterfall/WaterfallMasonry.vue:91:  },
+src/web/waterfall/WaterfallMasonry.vue:92:  mounted() {
+src/web/waterfall/WaterfallMasonry.vue:93:    this.measure();
+src/web/waterfall/WaterfallMasonry.vue:94:    window.addEventListener('resize', this.measure);
+src/web/waterfall/WaterfallMasonry.vue:95:    window.addEventListener('scroll', this.measure, { passive: true });
+src/web/waterfall/WaterfallMasonry.vue:96:  },
+src/web/waterfall/WaterfallMasonry.vue:97:  beforeDestroy() {
+src/web/waterfall/WaterfallMasonry.vue:98:    window.removeEventListener('resize', this.measure);
+src/web/waterfall/WaterfallMasonry.vue:99:    window.removeEventListener('scroll', this.measure);
+src/web/waterfall/WaterfallMasonry.vue:100:  },
+src/web/waterfall/WaterfallMasonry.vue:101:  methods: {
+src/web/waterfall/WaterfallMasonry.vue:102:    cardInstanceKey,
+src/web/waterfall/WaterfallMasonry.vue:103:    measure() {
+src/web/waterfall/WaterfallMasonry.vue:104:      this.viewportWidth = window.innerWidth;
+src/web/waterfall/WaterfallMasonry.vue:105:      this.viewportHeight = window.innerHeight;
+src/web/waterfall/WaterfallMasonry.vue:106:      this.scrollTop = window.scrollY;
+src/web/waterfall/WaterfallMasonry.vue:107:      // 网格实宽＝比例基准（不含页面内边距）；网格顶在文档中的位置供可见判定用（同量纲）。
+src/web/waterfall/WaterfallMasonry.vue:108:      if (this.$refs.grid) {
+src/web/waterfall/WaterfallMasonry.vue:109:        const rect = this.$refs.grid.getBoundingClientRect();
+src/web/waterfall/WaterfallMasonry.vue:110:        this.gridWidth = rect.width;
+src/web/waterfall/WaterfallMasonry.vue:111:        this.gridTop = rect.top + window.scrollY;
+src/web/waterfall/WaterfallMasonry.vue:112:      }
+src/web/waterfall/WaterfallMasonry.vue:113:    },
+src/web/waterfall/WaterfallMasonry.vue:114:    // 显式放置：列＝placeColumns 的最短列，行起点＝列内累计偏移（1px 行高，偏移即行号）。
+src/web/waterfall/WaterfallMasonry.vue:115:    itemStyle(entry) {
+src/web/waterfall/WaterfallMasonry.vue:116:      return {
+src/web/waterfall/WaterfallMasonry.vue:117:        gridColumn: entry.column + 1,
+src/web/waterfall/WaterfallMasonry.vue:118:        gridRowStart: entry.top + 1,
+src/web/waterfall/WaterfallMasonry.vue:119:        gridRowEnd: `span ${entry.span}`,
+src/web/waterfall/WaterfallMasonry.vue:120:        marginBottom: this.gapPx + 'px',
+src/web/waterfall/WaterfallMasonry.vue:121:      };
+src/web/waterfall/WaterfallMasonry.vue:122:    },
+src/web/waterfall/WaterfallMasonry.vue:123:    angleOf(card) {
+src/web/waterfall/WaterfallMasonry.vue:124:      return rotationOf(card);
+src/web/waterfall/WaterfallMasonry.vue:125:    },
+src/web/waterfall/WaterfallMasonry.vue:126:  },
+src/web/waterfall/WaterfallMasonry.vue:127:};
+src/web/waterfall/WaterfallMasonry.vue:128:</script>
+src/web/waterfall/WaterfallMasonry.vue:129:
+src/web/waterfall/WaterfallMasonry.vue:130:<style scoped>
+src/web/waterfall/WaterfallMasonry.vue:131:.wf-grid__item {
+src/web/waterfall/WaterfallMasonry.vue:132:  overflow: hidden;
+src/web/waterfall/WaterfallMasonry.vue:133:  border-radius: var(--wf-radius); /* L66 .virtual-waterfall>[data-index] / .posts-image-card 4px */
+src/web/waterfall/WaterfallMasonry.vue:134:}
+src/web/waterfall/WaterfallMasonry.vue:135:</style>
+src/web/waterfall/WaterfallMasonry.vue:136:
+src/web/waterfall/layout-model.js:1:// B05 M2 布局纯函数（方案 §6.1/§8.1；WW/LAYOUT:columnCount/cardSpan + WW/WM:placeColumns/visibleFlags）。
+src/web/waterfall/layout-model.js:2:// 一致性依据＝冻结原件：L64 `.mm-masonry` CSS Grid 比例跨度（`--img-proportional-height:
+src/web/waterfall/layout-model.js:3:// calc(var(--h)*var(--_col-width)/var(--w))`，`--_col-width` 即实际列宽）与
+src/web/waterfall/layout-model.js:4:// `repeat(auto-fill,minmax(...))`；L2376—2395 columnCount 断点（非 fit 表）；间距唯一权威＝
+src/web/waterfall/layout-model.js:5:// tokens.waterfall.cardGapPx=8（[选择] P12：L64 `--gap:24` 不采纳，seq 1065 明文约 8px）。
+src/web/waterfall/layout-model.js:6:// w/h 缺失不伪造比例（GM-115），落 L64 同款缺省内容高（tokens.waterfall.placeholderSpanPx，
+src/web/waterfall/layout-model.js:7:// 由调用方传值——视觉常量唯一出处 tokens.json，本文件持纯函数、不持常量，且可脱离 UI 直接
+src/web/waterfall/layout-model.js:8:// node --test）。
+src/web/waterfall/layout-model.js:9:
+src/web/waterfall/layout-model.js:10:// 列数（seq 697 单一列数设置）：ui_pref waterfall_columns（正整数）优先；未设走
+src/web/waterfall/layout-model.js:11:// L2376—2395 非 fit 断点表（键＝宽度阈值，取首个 ≥ 视口宽的键值；无键命中取 default 4）。
+src/web/waterfall/layout-model.js:12:// [选择]：原件两表取非 fit 表为默认，fit 表属原件另一模式。
+src/web/waterfall/layout-model.js:13:export function columnCount(pref, viewportWidth) {
+src/web/waterfall/layout-model.js:14:  const n = Number(pref);
+src/web/waterfall/layout-model.js:15:  if (Number.isInteger(n) && n >= 1) return n;
+src/web/waterfall/layout-model.js:16:  if (viewportWidth < 300) return 1;
+src/web/waterfall/layout-model.js:17:  if (viewportWidth < 1050) return 2;
+src/web/waterfall/layout-model.js:18:  if (viewportWidth < 1500) return 3;
+src/web/waterfall/layout-model.js:19:  return 4; // L2383 default: 4
+src/web/waterfall/layout-model.js:20:}
+src/web/waterfall/layout-model.js:21:
+src/web/waterfall/layout-model.js:22:// 容器内单列宽：宽度取**实测网格宽**（1fr 分配后扣除页面内边距的真实可用宽），列间 n-1 条 gap。
+src/web/waterfall/layout-model.js:23:export function columnWidth(gridWidth, columns, gapPx) {
+src/web/waterfall/layout-model.js:24:  return (gridWidth - (columns - 1) * gapPx) / columns;
+src/web/waterfall/layout-model.js:25:}
+src/web/waterfall/layout-model.js:26:
+src/web/waterfall/layout-model.js:27:// 比例跨度（seq 656，L64 同式）：内容高＝ceil(h × 列宽 / w)，列宽＝**实测卡宽**（网格 1fr
+src/web/waterfall/layout-model.js:28:// 分配后的真实列宽，已扣除页面内边距；不用窗口宽——那会把外壳留白算进比例）；
+src/web/waterfall/layout-model.js:29:// 跨度＝内容高＋一条卡间距——grid 行高 1px、卡片 marginBottom=gapPx 在跨度内扣除，故
+src/web/waterfall/layout-model.js:30:// 实际卡高＝跨度－间距＝ceil(h×列宽/w)，与 h/w 的误差只有 ceil 的 <1px。
+src/web/waterfall/layout-model.js:31:// w/h 缺失或非正 → L64 同款缺省跨度（调用方传 tokens.waterfall.placeholderSpanPx 作内容高；
+src/web/waterfall/layout-model.js:32:// 不伪造比例、不裁方图——GM-115；占位本体归 B06 740—750）。
+src/web/waterfall/layout-model.js:33:export function cardSpan(resolution, colWidthPx, gapPx, placeholderSpanPx) {
+src/web/waterfall/layout-model.js:34:  const m = /^(\d+)x(\d+)$/.exec(String(resolution ?? ''));
+src/web/waterfall/layout-model.js:35:  const content = (() => {
+src/web/waterfall/layout-model.js:36:    if (!m) return placeholderSpanPx;
+src/web/waterfall/layout-model.js:37:    const w = Number(m[1]);
+src/web/waterfall/layout-model.js:38:    const h = Number(m[2]);
+src/web/waterfall/layout-model.js:39:    if (!(w > 0) || !(h > 0)) return placeholderSpanPx;
+src/web/waterfall/layout-model.js:40:    return Math.max(1, Math.ceil((h * colWidthPx) / w));
+src/web/waterfall/layout-model.js:41:  })();
+src/web/waterfall/layout-model.js:42:  return content + gapPx;
+src/web/waterfall/layout-model.js:43:}
+src/web/waterfall/layout-model.js:44:
+src/web/waterfall/layout-model.js:45:// 列内放置（seq 646/664；L1197—1232 getColumnIndex 同口径＝每次放进当前最矮的列）：
+src/web/waterfall/layout-model.js:46:// 返回每张卡「所在列＋列内实际累计偏移」——top/bottom 是该卡列内上/下沿（px）。
+src/web/waterfall/layout-model.js:47:// 跨度已含卡片间距（grid 行高 1px，卡片 marginBottom＝gapPx 落在跨度内），故列顶按 span 累加。
+src/web/waterfall/layout-model.js:48:export function placeColumns(spans, columns) {
+src/web/waterfall/layout-model.js:49:  const tops = new Array(columns).fill(0);
+src/web/waterfall/layout-model.js:50:  return spans.map((span) => {
+src/web/waterfall/layout-model.js:51:    let column = 0;
+src/web/waterfall/layout-model.js:52:    for (let i = 1; i < columns; i += 1) {
+src/web/waterfall/layout-model.js:53:      if (tops[i] < tops[column]) column = i; // 并列取靠前列（indexOf(Math.min) 同语义）
+src/web/waterfall/layout-model.js:54:    }
+src/web/waterfall/layout-model.js:55:    const top = tops[column];
+src/web/waterfall/layout-model.js:56:    const bottom = top + span;
+src/web/waterfall/layout-model.js:57:    tops[column] = bottom;
+src/web/waterfall/layout-model.js:58:    return { column, top, bottom };
+src/web/waterfall/layout-model.js:59:  });
+src/web/waterfall/layout-model.js:60:}
+src/web/waterfall/layout-model.js:61:
+src/web/waterfall/layout-model.js:62:// 可见判定（seq 664，GM-197：只渲染当前可见附近的卡片）：以各卡实际 top/bottom 与滚动窗口
+src/web/waterfall/layout-model.js:63:// 求交，前后各外扩 bufferScreens 屏（L1247—1250 preloadScreenCount 同语义）。
+src/web/waterfall/layout-model.js:64:// 不用「平均高度×序号」估算——长图跨越整屏时仍必须渲染（可见即有卡）。
+src/web/waterfall/layout-model.js:65:export function visibleFlags(spaces, { viewTop, viewHeight, bufferScreens = 1 } = {}) {
+src/web/waterfall/layout-model.js:66:  const buffer = viewHeight * bufferScreens;
+src/web/waterfall/layout-model.js:67:  const min = viewTop - buffer;
+src/web/waterfall/layout-model.js:68:  const max = viewTop + viewHeight + buffer;
+src/web/waterfall/layout-model.js:69:  return spaces.map((space) => space.bottom > min && space.top < max);
+src/web/waterfall/layout-model.js:70:}
+src/web/waterfall/layout-model.js:71:
+src/server/waterfall/filter.js:1:// B05 M1 筛选谓词（方案 §8.3；seq 4/641/645 的唯一权威实现点，§3.2-2）。
+src/server/waterfall/filter.js:2:// 口径回规则原件：黑名单只隐藏命中（G-CAND-04 / GM-082 不默认屏蔽、不加成人过滤）；
+src/server/waterfall/filter.js:3:// 「排除已下载」与「只看未下载」是两个独立谓词（GM-017），语义分别断言、与 DPY 历史
+src/server/waterfall/filter.js:4:// 边界的映射不在此预置（§18-1，不猜测枚举）；已删除用可辨识状态（GM-026），不是丢历史——
+src/server/waterfall/filter.js:5:// 该状态的展示投影只在前端视图模型（web/waterfall/waterfall-model.js#statusBadge，随卡片
+src/server/waterfall/filter.js:6:// present 事实出料），本文件不另持一份判定与文案（第 3/5 项）。
+src/server/waterfall/filter.js:7:// 下载状态只读 local_file（§4 不建 per-work downloaded 列）：owned＝已取得（下载完成事实）、
+src/server/waterfall/filter.js:8:// present＝文件当前在盘（0＝本地已删除）。
+src/server/waterfall/filter.js:9:
+src/server/waterfall/filter.js:10:// 黑名单命中（冻结原件 L8038—8054 handleBlacklist 同口径：名单词小写后与标签全等比对）。
+src/server/waterfall/filter.js:11:// applyBlacklist 只隐藏命中卡：输入数组不被修改（不删数据、不停抓取、不改准入），返回未命中序列。
+src/server/waterfall/filter.js:12:export function applyBlacklist(cards, blacklist) {
+src/server/waterfall/filter.js:13:  const words = blacklist.map((w) => String(w).toLowerCase());
+src/server/waterfall/filter.js:14:  if (words.length === 0) return cards.slice();
+src/server/waterfall/filter.js:15:  return cards.filter((card) => !card.tags.some((tag) => words.includes(String(tag).toLowerCase())));
+src/server/waterfall/filter.js:16:}
+src/server/waterfall/filter.js:17:
+src/server/waterfall/filter.js:18:// seq 641 谓词一「排除已下载」：已取得且文件仍在盘的卡被隐藏；已删除的仍以「图片已删除」
+src/server/waterfall/filter.js:19:// 状态显示（GM-026），不因下载完成而丢历史。保留条件＝非「owned 且 present」。
+src/server/waterfall/filter.js:20:export function excludeDownloaded(card) {
+src/server/waterfall/filter.js:21:  return !(card.owned === 1 && card.present !== 0);
+src/server/waterfall/filter.js:22:}
+src/server/waterfall/filter.js:23:
+src/server/waterfall/filter.js:24:// seq 641 谓词二「只看未下载」：只保留从未取得的卡。与谓词一不等价：对「已取得但文件已删」
+src/server/waterfall/filter.js:25:// 的卡结论相反（本谓词隐藏、谓词一显示）——两谓词各自语义独立断言（§7 641）。
+src/server/waterfall/filter.js:26:export function onlyUndownloaded(card) {
+src/server/waterfall/filter.js:27:  return card.owned !== 1;
+src/server/waterfall/filter.js:28:}
+src/server/waterfall/filter.js:29:
+src/server/waterfall/repository.js:1:// B05 瀑布流读模型仓库（方案 §3.1/§5.2；seq 646/649/642 服务端事实装配的唯一出处）。
+src/server/waterfall/repository.js:2:// 已发布集合唯一入口＝crawl/gates.js#releaseSet（§3.3，B04 §14.1 登记的接缝），本文件
+src/server/waterfall/repository.js:3:// 逐轮枚举后去重合并，不复制发布判定；下载状态/本地文件只读 local_file（§4 不建
+src/server/waterfall/repository.js:4:// per-work downloaded 列）；画师勾选只读 artist_selection（seq 649，既有事实不复制）。
+src/server/waterfall/repository.js:5:// 卡片粒度＝seq 646：work_version.page_key 一页一卡；多页 PID 各页独立参与展示与下载状态。
+src/server/waterfall/repository.js:6:
+src/server/waterfall/repository.js:7:import { parseImageName } from '../library/naming.js';
+src/server/waterfall/repository.js:8:
+src/server/waterfall/repository.js:9:export function createWaterfallRepository({ db, gates, roundIds, listSelection, libraryRepo }) {
+src/server/waterfall/repository.js:10:  const all = (sql, ...args) => db.prepare(sql).all(...args);
+src/server/waterfall/repository.js:11:  const one = (sql, ...args) => db.prepare(sql).get(...args);
+src/server/waterfall/repository.js:12:
+src/server/waterfall/repository.js:13:  // 已合法发布集合（跨轮去重；只读，不复制「已发布」标志——§4）。
+src/server/waterfall/repository.js:14:  function listReleased() {
+src/server/waterfall/repository.js:15:    const seen = new Set();
+src/server/waterfall/repository.js:16:    const rows = [];
+src/server/waterfall/repository.js:17:    for (const roundId of roundIds()) {
+src/server/waterfall/repository.js:18:      for (const row of gates.releaseSet(roundId)) {
+src/server/waterfall/repository.js:19:        if (seen.has(row.work_id)) continue;
+src/server/waterfall/repository.js:20:        seen.add(row.work_id);
+src/server/waterfall/repository.js:21:        rows.push(row);
+src/server/waterfall/repository.js:22:      }
+src/server/waterfall/repository.js:23:    }
+src/server/waterfall/repository.js:24:    return rows;
+src/server/waterfall/repository.js:25:  }
+src/server/waterfall/repository.js:26:
+src/server/waterfall/repository.js:27:  // work 的来源侧事实（016 之后含 posted_at；status 供展示来源有效性判定）。
+src/server/waterfall/repository.js:28:  function sourcesOf(workId) {
+src/server/waterfall/repository.js:29:    return all(
+src/server/waterfall/repository.js:30:      `SELECT source, source_pid AS sourcePid, status, origin_url AS originUrl, posted_at AS postedAt
+src/server/waterfall/repository.js:31:         FROM work_source WHERE work_id = ? ORDER BY id`,
+src/server/waterfall/repository.js:32:      workId,
+src/server/waterfall/repository.js:33:    );
+src/server/waterfall/repository.js:34:  }
+src/server/waterfall/repository.js:35:
+src/server/waterfall/repository.js:36:  // 本地文件事实匹配（seq 641/645/696 的数据前提）：
+src/server/waterfall/repository.js:37:  // 文件名解析走 naming.js 唯一解析出处（「<作品编号>[ p<页码>] <画师名>.<格式>」真实约定）；
+src/server/waterfall/repository.js:38:  // 作品编号与该 work 任一来源的 source_pid 全等、页码与卡片页号一致才算同一张卡的事实。
+src/server/waterfall/repository.js:39:  // [方案未写匹配键，按 naming.js 既有约定推导；报告 §5 登记。]
+src/server/waterfall/repository.js:40:  function matchLocalFile(files, sourcePids, pageIndex) {
+src/server/waterfall/repository.js:41:    const pids = new Set(sourcePids.map((p) => String(p)));
+src/server/waterfall/repository.js:42:    for (const file of files) {
+src/server/waterfall/repository.js:43:      const parsed = parseImageName(file.rel_path.split('/').pop());
+src/server/waterfall/repository.js:44:      if (!parsed || !pids.has(parsed.work)) continue;
+src/server/waterfall/repository.js:45:      if (pageIndex == null ? parsed.page !== null : parsed.page !== pageIndex) continue;
+src/server/waterfall/repository.js:46:      return file;
+src/server/waterfall/repository.js:47:    }
+src/server/waterfall/repository.js:48:    return null;
+src/server/waterfall/repository.js:49:  }
+src/server/waterfall/repository.js:50:
+src/server/waterfall/repository.js:51:  function cardOf(row, filesByArtist) {
+src/server/waterfall/repository.js:52:    const workId = row.work_id;
+src/server/waterfall/repository.js:53:    const sources = sourcesOf(workId);
+src/server/waterfall/repository.js:54:    const versionRows = all(
+src/server/waterfall/repository.js:55:      'SELECT resolution, page_key AS pageKey FROM work_version WHERE work_id = ? ORDER BY id',
+src/server/waterfall/repository.js:56:      workId,
+src/server/waterfall/repository.js:57:    );
+src/server/waterfall/repository.js:58:    const meta = one('SELECT tags_json FROM work_meta WHERE work_id = ?', workId);
+src/server/waterfall/repository.js:59:    // 缺失（该作品无标签记录）＝空集；已有值必为 JSON.stringify 产物（work_meta 唯一写者
+src/server/waterfall/repository.js:60:    // = platform/works/metadata.js），读面不解析失败回空（第 4 项：不重复校验上游不变量）。
+src/server/waterfall/repository.js:61:    const tags = meta?.tags_json ? JSON.parse(meta.tags_json) : [];
+src/server/waterfall/repository.js:62:    const files = filesByArtist.get(row.artist_id) ?? [];
+src/server/waterfall/repository.js:63:    // 页集合：distinct page_key（NULL＝单页卡，seq 646）；每页分辨率取该页首条非空事实。
+src/server/waterfall/repository.js:64:    const pageKeys = [...new Set(versionRows.map((v) => v.pageKey))];
+src/server/waterfall/repository.js:65:    return pageKeys.map((pageKey) => {
+src/server/waterfall/repository.js:66:      const pageVersions = versionRows.filter((v) => v.pageKey === pageKey);
+src/server/waterfall/repository.js:67:      const resolution = pageVersions.map((v) => v.resolution).find((r) => r != null) ?? null;
+src/server/waterfall/repository.js:68:      const pageIndex = pageKey == null ? null : Number(/^p(\d+)$/.exec(pageKey)?.[1]);
+src/server/waterfall/repository.js:69:      const file = matchLocalFile(files, sources.map((s) => s.sourcePid), pageIndex);
+src/server/waterfall/repository.js:70:      return {
+src/server/waterfall/repository.js:71:        workId,
+src/server/waterfall/repository.js:72:        artistId: row.artist_id,
+src/server/waterfall/repository.js:73:        pageKey,
+src/server/waterfall/repository.js:74:        resolution,
+src/server/waterfall/repository.js:75:        sources,
+src/server/waterfall/repository.js:76:        tags,
+src/server/waterfall/repository.js:77:        relPath: file?.rel_path ?? null,
+src/server/waterfall/repository.js:78:        present: file ? file.present : null,
+src/server/waterfall/repository.js:79:        owned: file ? file.owned : null,
+src/server/waterfall/repository.js:80:      };
+src/server/waterfall/repository.js:81:    });
+src/server/waterfall/repository.js:82:  }
+src/server/waterfall/repository.js:83:
+src/server/waterfall/repository.js:84:  // 卡片序列输入（seq 649）：只装配当前勾选画师的已发布作品；排序/筛选由 view 与纯函数承担。
+src/server/waterfall/repository.js:85:  function listCards() {
+src/server/waterfall/repository.js:86:    const selection = new Set(listSelection());
+src/server/waterfall/repository.js:87:    const filesByArtist = new Map();
+src/server/waterfall/repository.js:88:    const cards = [];
+src/server/waterfall/repository.js:89:    for (const row of listReleased()) {
+src/server/waterfall/repository.js:90:      if (!selection.has(row.artist_id)) continue;
+src/server/waterfall/repository.js:91:      if (!filesByArtist.has(row.artist_id)) filesByArtist.set(row.artist_id, libraryRepo.listFiles(row.artist_id));
+src/server/waterfall/repository.js:92:      cards.push(...cardOf(row, filesByArtist));
+src/server/waterfall/repository.js:93:    }
+src/server/waterfall/repository.js:94:    return cards;
+src/server/waterfall/repository.js:95:  }
+src/server/waterfall/repository.js:96:
+src/server/waterfall/repository.js:97:  // seq 696 服务端事实：该 work「该图片页」已登记本地文件的 rel_path（单一构造点在 reveal.js）。
+src/server/waterfall/repository.js:98:  // pageKey 是页级唯一身份（seq 646 一页一卡；null＝单页卡）：只取该页自己的文件，
+src/server/waterfall/repository.js:99:  // 该页无文件就如实返回 null（端点 404）——不回退到同作品其他页的文件。
+src/server/waterfall/repository.js:100:  function revealTarget(workId, pageKey = null) {
+src/server/waterfall/repository.js:101:    for (const row of listReleased()) {
+src/server/waterfall/repository.js:102:      if (row.work_id !== workId) continue;
+src/server/waterfall/repository.js:103:      const files = libraryRepo.listFiles(row.artist_id);
+src/server/waterfall/repository.js:104:      const card = cardOf(row, new Map([[row.artist_id, files]])).find(
+src/server/waterfall/repository.js:105:        (c) => c.pageKey === pageKey && c.relPath != null,
+src/server/waterfall/repository.js:106:      );
+src/server/waterfall/repository.js:107:      return card ? { workId, relPath: card.relPath } : null;
+src/server/waterfall/repository.js:108:    }
+src/server/waterfall/repository.js:109:    return null;
+src/server/waterfall/repository.js:110:  }
+src/server/waterfall/repository.js:111:
+src/server/waterfall/repository.js:112:  return { listCards, revealTarget };
+src/server/waterfall/repository.js:113:}
+src/server/waterfall/repository.js:114:
+src/web/waterfall/BlacklistModal.vue:1:<template>
+src/web/waterfall/BlacklistModal.vue:2:  <!-- B05 M2 黑名单模态（方案 §6.1 BlacklistModal.vue；seq 4 UI 段：名单复制/导入/增删；
+src/web/waterfall/BlacklistModal.vue:3:       复用 SourceManagerModal 同类构件——自绘遮罩居中模态、Esc 只关模态）。过滤判定唯一
+src/web/waterfall/BlacklistModal.vue:4:       权威在服务端 WF/FLT:applyBlacklist（本面只读写名单）；导入文本经既有 PUT 端点由
+src/web/waterfall/BlacklistModal.vue:5:       WF/PREF:importBlacklist 唯一规范化（M2 seq 4 接线），前端不复制拆分逻辑。 -->
+src/web/waterfall/BlacklistModal.vue:6:  <div class="blacklist-modal" :style="cssVars" data-testid="blacklist-modal" role="dialog" aria-modal="true">
+src/web/waterfall/BlacklistModal.vue:7:    <div class="blacklist-modal__mask" data-testid="blacklist-mask" @click="$emit('close')"></div>
+src/web/waterfall/BlacklistModal.vue:8:    <div class="blacklist-modal__dialog">
+src/web/waterfall/BlacklistModal.vue:9:      <div class="blacklist-modal__head">
+src/web/waterfall/BlacklistModal.vue:10:        <span class="blacklist-modal__title" data-testid="blacklist-title">黑名单</span>
+src/web/waterfall/BlacklistModal.vue:11:        <button type="button" class="blacklist-modal__btn" data-testid="blacklist-close" @click="$emit('close')">关闭</button>
+src/web/waterfall/BlacklistModal.vue:12:      </div>
+src/web/waterfall/BlacklistModal.vue:13:      <div class="blacklist_combobox blacklist-modal__body">
+src/web/waterfall/BlacklistModal.vue:14:        <!-- 原件同类构件（冻结原件 :8810：v-chip label small outlined close）：条目＝可关闭的
+src/web/waterfall/BlacklistModal.vue:15:             描边标签 chip，本工程对它的定制只有 margin-bottom:4px（L66 对 blacklist chip 唯一覆写）。 -->
+src/web/waterfall/BlacklistModal.vue:16:        <v-chip
+src/web/waterfall/BlacklistModal.vue:17:          v-for="word in list"
+src/web/waterfall/BlacklistModal.vue:18:          :key="word"
+src/web/waterfall/BlacklistModal.vue:19:          class="blacklist-modal__chip"
+src/web/waterfall/BlacklistModal.vue:20:          data-testid="blacklist-chip"
+src/web/waterfall/BlacklistModal.vue:21:          label
+src/web/waterfall/BlacklistModal.vue:22:          small
+src/web/waterfall/BlacklistModal.vue:23:          outlined
+src/web/waterfall/BlacklistModal.vue:24:          close
+src/web/waterfall/BlacklistModal.vue:25:          close-icon="×"
+src/web/waterfall/BlacklistModal.vue:26:          @click:close="remove(word)"
+src/web/waterfall/BlacklistModal.vue:27:        >{{ word }}</v-chip>
+src/web/waterfall/BlacklistModal.vue:28:        <span v-if="list.length === 0" data-testid="blacklist-empty">名单为空：不隐藏任何标签</span>
+src/web/waterfall/BlacklistModal.vue:29:      </div>
+src/web/waterfall/BlacklistModal.vue:30:      <form class="blacklist-modal__form" data-testid="blacklist-form" @submit.prevent="add">
+src/web/waterfall/BlacklistModal.vue:31:        <input
+src/web/waterfall/BlacklistModal.vue:32:          v-model="draft"
+src/web/waterfall/BlacklistModal.vue:33:          class="blacklist-modal__input"
+src/web/waterfall/BlacklistModal.vue:34:          data-testid="blacklist-input"
+src/web/waterfall/BlacklistModal.vue:35:          aria-label="新增黑名单词"
+src/web/waterfall/BlacklistModal.vue:36:          placeholder="输入标签词后回车"
+src/web/waterfall/BlacklistModal.vue:37:        />
+src/web/waterfall/BlacklistModal.vue:38:        <button type="submit" class="blacklist-modal__btn" data-testid="blacklist-add">添加</button>
+src/web/waterfall/BlacklistModal.vue:39:        <button type="button" class="blacklist-modal__btn" data-testid="blacklist-copy" @click="copy">复制名单</button>
+src/web/waterfall/BlacklistModal.vue:40:        <button type="button" class="blacklist-modal__btn" data-testid="blacklist-import" @click="importClipboard">从剪贴板导入</button>
+src/web/waterfall/BlacklistModal.vue:41:      </form>
+src/web/waterfall/BlacklistModal.vue:42:      <div v-if="message" class="blacklist-modal__msg" data-testid="blacklist-message">{{ message }}</div>
+src/web/waterfall/BlacklistModal.vue:43:    </div>
+src/web/waterfall/BlacklistModal.vue:44:  </div>
+src/web/waterfall/BlacklistModal.vue:45:</template>
+src/web/waterfall/BlacklistModal.vue:46:
+src/web/waterfall/BlacklistModal.vue:47:<script>
+src/web/waterfall/BlacklistModal.vue:48:import tokens from '../shell/tokens.json';
+src/web/waterfall/BlacklistModal.vue:49:
+src/web/waterfall/BlacklistModal.vue:50:const WF = tokens.waterfall;
+src/web/waterfall/BlacklistModal.vue:51:
+src/web/waterfall/BlacklistModal.vue:52:export default {
+src/web/waterfall/BlacklistModal.vue:53:  name: 'BlacklistModal',
+src/web/waterfall/BlacklistModal.vue:54:  data() {
+src/web/waterfall/BlacklistModal.vue:55:    return { list: [], draft: '', message: '' };
+src/web/waterfall/BlacklistModal.vue:56:  },
+src/web/waterfall/BlacklistModal.vue:57:  computed: {
+src/web/waterfall/BlacklistModal.vue:58:    cssVars() {
+src/web/waterfall/BlacklistModal.vue:59:      return {
+src/web/waterfall/BlacklistModal.vue:60:        '--wf-action-bg': WF.actionButtonBackground,
+src/web/waterfall/BlacklistModal.vue:61:        '--wf-action-fg': WF.actionButtonText,
+src/web/waterfall/BlacklistModal.vue:62:        '--wf-radius': `${WF.cardRadiusPx}px`,
+src/web/waterfall/BlacklistModal.vue:63:        '--wf-mask': WF.maskBackground,
+src/web/waterfall/BlacklistModal.vue:64:        '--wf-modal-surface': WF.modalSurface,
+src/web/waterfall/BlacklistModal.vue:65:        '--wf-input-border': WF.inputBorder,
+src/web/waterfall/BlacklistModal.vue:66:      };
+src/web/waterfall/BlacklistModal.vue:67:    },
+src/web/waterfall/BlacklistModal.vue:68:  },
+src/web/waterfall/BlacklistModal.vue:69:  created() {
+src/web/waterfall/BlacklistModal.vue:70:    // 写入链尾：名单写入的唯一顺序载体（见 enqueue）。不在 data 里——它不参与渲染。
+src/web/waterfall/BlacklistModal.vue:71:    this.writes = Promise.resolve();
+src/web/waterfall/BlacklistModal.vue:72:    this.reload();
+src/web/waterfall/BlacklistModal.vue:73:    this.onKey = (e) => {
+src/web/waterfall/BlacklistModal.vue:74:      if (e.key === 'Escape') this.$emit('close'); // Esc 只关模态（同类构件一致）
+src/web/waterfall/BlacklistModal.vue:75:    };
+src/web/waterfall/BlacklistModal.vue:76:    document.addEventListener('keydown', this.onKey);
+src/web/waterfall/BlacklistModal.vue:77:  },
+src/web/waterfall/BlacklistModal.vue:78:  beforeDestroy() {
+src/web/waterfall/BlacklistModal.vue:79:    document.removeEventListener('keydown', this.onKey);
+src/web/waterfall/BlacklistModal.vue:80:  },
+src/web/waterfall/BlacklistModal.vue:81:  methods: {
+src/web/waterfall/BlacklistModal.vue:82:    async reload() {
+src/web/waterfall/BlacklistModal.vue:83:      const res = await fetch('/api/ui-prefs/waterfall_blacklist');
+src/web/waterfall/BlacklistModal.vue:84:      if (!res.ok) {
+src/web/waterfall/BlacklistModal.vue:85:        this.message = `读取失败（HTTP ${res.status}）`;
+src/web/waterfall/BlacklistModal.vue:86:        return;
+src/web/waterfall/BlacklistModal.vue:87:      }
+src/web/waterfall/BlacklistModal.vue:88:      const body = await res.json();
+src/web/waterfall/BlacklistModal.vue:89:      // 缺失值（从未配置）＝空名单；已有值必为 JSON 数组——生产写入全部经服务端
+src/web/waterfall/BlacklistModal.vue:90:      // WF/PREF:validatePrefValue 规范化后才落库（prefs.js 唯一写者），读取面不为上游
+src/web/waterfall/BlacklistModal.vue:91:      // 不可能产出的坏值预置回退（第 4 项：不写不可达分支）。
+src/web/waterfall/BlacklistModal.vue:92:      this.list = body.value ? JSON.parse(body.value) : [];
+src/web/waterfall/BlacklistModal.vue:93:    },
+src/web/waterfall/BlacklistModal.vue:94:    async put(value) {
+src/web/waterfall/BlacklistModal.vue:95:      let res;
+src/web/waterfall/BlacklistModal.vue:96:      try {
+src/web/waterfall/BlacklistModal.vue:97:        res = await fetch('/api/ui-prefs/waterfall_blacklist', {
+src/web/waterfall/BlacklistModal.vue:98:          method: 'PUT',
+src/web/waterfall/BlacklistModal.vue:99:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/BlacklistModal.vue:100:          body: JSON.stringify({ value }),
+src/web/waterfall/BlacklistModal.vue:101:        });
+src/web/waterfall/BlacklistModal.vue:102:      } catch {
+src/web/waterfall/BlacklistModal.vue:103:        // 网络层失败（服务不可达/重启）：只判这一次编辑，串行链继续——不因一次断网终止本模态的保存能力。
+src/web/waterfall/BlacklistModal.vue:104:        this.message = '保存失败（网络异常）';
+src/web/waterfall/BlacklistModal.vue:105:        return false;
+src/web/waterfall/BlacklistModal.vue:106:      }
+src/web/waterfall/BlacklistModal.vue:107:      if (!res.ok) {
+src/web/waterfall/BlacklistModal.vue:108:        this.message = `保存失败（HTTP ${res.status}）`; // 失败必须明示（§5 api.js 同口径）
+src/web/waterfall/BlacklistModal.vue:109:        return false;
+src/web/waterfall/BlacklistModal.vue:110:      }
+src/web/waterfall/BlacklistModal.vue:111:      this.message = '';
+src/web/waterfall/BlacklistModal.vue:112:      return true;
+src/web/waterfall/BlacklistModal.vue:113:    },
+src/web/waterfall/BlacklistModal.vue:114:    // 保存名单（编辑面的唯一提交入口）：写入串行——后一次提交排在前一次落库之后发出，
+src/web/waterfall/BlacklistModal.vue:115:    // 携带的是该次编辑当时的名单。交错的添加/删除因此不会被较早的请求覆盖；名单仍只有
+src/web/waterfall/BlacklistModal.vue:116:    // this.list 一份，不另存待生效副本、不新建通用队列层。
+src/web/waterfall/BlacklistModal.vue:117:    enqueue(value) {
+src/web/waterfall/BlacklistModal.vue:118:      this.writes = this.writes.then(async () => {
+src/web/waterfall/BlacklistModal.vue:119:        if (await this.put(value)) this.$emit('changed');
+src/web/waterfall/BlacklistModal.vue:120:      });
+src/web/waterfall/BlacklistModal.vue:121:      return this.writes;
+src/web/waterfall/BlacklistModal.vue:122:    },
+src/web/waterfall/BlacklistModal.vue:123:    persist() {
+src/web/waterfall/BlacklistModal.vue:124:      return this.enqueue(this.list.slice()); // 快照该次编辑的名单，避免后续 push 改写已排队的值
+src/web/waterfall/BlacklistModal.vue:125:    },
+src/web/waterfall/BlacklistModal.vue:126:    async add() {
+src/web/waterfall/BlacklistModal.vue:127:      const word = this.draft.trim();
+src/web/waterfall/BlacklistModal.vue:128:      if (word === '') return;
+src/web/waterfall/BlacklistModal.vue:129:      if (!this.list.includes(word)) this.list.push(word);
+src/web/waterfall/BlacklistModal.vue:130:      this.draft = '';
+src/web/waterfall/BlacklistModal.vue:131:      await this.persist();
+src/web/waterfall/BlacklistModal.vue:132:    },
+src/web/waterfall/BlacklistModal.vue:133:    async remove(word) {
+src/web/waterfall/BlacklistModal.vue:134:      this.list = this.list.filter((w) => w !== word);
+src/web/waterfall/BlacklistModal.vue:135:      await this.persist();
+src/web/waterfall/BlacklistModal.vue:136:    },
+src/web/waterfall/BlacklistModal.vue:137:    // 复制/导出（seq 4）：名单→多行文本（每行一词、保持顺序）——本方法即该格式的唯一实现。
+src/web/waterfall/BlacklistModal.vue:138:    async copy() {
+src/web/waterfall/BlacklistModal.vue:139:      await navigator.clipboard.writeText(this.list.map((w) => String(w)).join('\n'));
+src/web/waterfall/BlacklistModal.vue:140:      this.message = '名单已复制到剪贴板';
+src/web/waterfall/BlacklistModal.vue:141:    },
+src/web/waterfall/BlacklistModal.vue:142:    // 导入（seq 4）：剪贴板多行文本原样 PUT——按行拆分/去空白/去重保序的唯一实现 =
+src/web/waterfall/BlacklistModal.vue:143:    // WF/PREF:importBlacklist（服务端 validatePrefValue 字符串分支，M2 seq 4 接线）。
+src/web/waterfall/BlacklistModal.vue:144:    async importClipboard() {
+src/web/waterfall/BlacklistModal.vue:145:      const text = await navigator.clipboard.readText();
+src/web/waterfall/BlacklistModal.vue:146:      await this.enqueue(text); // 原文交服务端唯一规范化（成功时已发 changed）
+src/web/waterfall/BlacklistModal.vue:147:      await this.reload(); // 回读规范化后的名单
+src/web/waterfall/BlacklistModal.vue:148:    },
+src/web/waterfall/BlacklistModal.vue:149:  },
+src/web/waterfall/BlacklistModal.vue:150:};
+src/web/waterfall/BlacklistModal.vue:151:</script>
+src/web/waterfall/BlacklistModal.vue:152:
+src/web/waterfall/BlacklistModal.vue:153:<style scoped>
+src/web/waterfall/BlacklistModal.vue:154:.blacklist-modal {
+src/web/waterfall/BlacklistModal.vue:155:  position: fixed;
+src/web/waterfall/BlacklistModal.vue:156:  inset: 0;
+src/web/waterfall/BlacklistModal.vue:157:  z-index: 100;
+src/web/waterfall/BlacklistModal.vue:158:}
+src/web/waterfall/BlacklistModal.vue:159:.blacklist-modal__mask {
+src/web/waterfall/BlacklistModal.vue:160:  position: absolute;
+src/web/waterfall/BlacklistModal.vue:161:  inset: 0;
+src/web/waterfall/BlacklistModal.vue:162:  background: var(--wf-mask); /* L66 同款遮罩 rgba(0,0,0,.4) */
+src/web/waterfall/BlacklistModal.vue:163:}
+src/web/waterfall/BlacklistModal.vue:164:.blacklist-modal__dialog {
+src/web/waterfall/BlacklistModal.vue:165:  position: fixed;
+src/web/waterfall/BlacklistModal.vue:166:  top: 50%;
+src/web/waterfall/BlacklistModal.vue:167:  left: 50%;
+src/web/waterfall/BlacklistModal.vue:168:  transform: translate(-50%, -50%);
+src/web/waterfall/BlacklistModal.vue:169:  min-width: 360px;
+src/web/waterfall/BlacklistModal.vue:170:  max-width: 640px;
+src/web/waterfall/BlacklistModal.vue:171:  padding: 16px;
+src/web/waterfall/BlacklistModal.vue:172:  border-radius: var(--wf-radius);
+src/web/waterfall/BlacklistModal.vue:173:  background: var(--wf-modal-surface); /* 亮色面（主题随 M3 扩展） */
+src/web/waterfall/BlacklistModal.vue:174:  z-index: 101;
+src/web/waterfall/BlacklistModal.vue:175:}
+src/web/waterfall/BlacklistModal.vue:176:.blacklist-modal__head {
+src/web/waterfall/BlacklistModal.vue:177:  display: flex;
+src/web/waterfall/BlacklistModal.vue:178:  justify-content: space-between;
+src/web/waterfall/BlacklistModal.vue:179:  align-items: center;
+src/web/waterfall/BlacklistModal.vue:180:  margin-bottom: 8px;
+src/web/waterfall/BlacklistModal.vue:181:}
+src/web/waterfall/BlacklistModal.vue:182:.blacklist-modal__title {
+src/web/waterfall/BlacklistModal.vue:183:  font-size: 16px;
+src/web/waterfall/BlacklistModal.vue:184:  font-weight: 600;
+src/web/waterfall/BlacklistModal.vue:185:}
+src/web/waterfall/BlacklistModal.vue:186:.blacklist-modal__body {
+src/web/waterfall/BlacklistModal.vue:187:  display: flex;
+src/web/waterfall/BlacklistModal.vue:188:  flex-wrap: wrap;
+src/web/waterfall/BlacklistModal.vue:189:  gap: 4px;
+src/web/waterfall/BlacklistModal.vue:190:  min-height: 40px;
+src/web/waterfall/BlacklistModal.vue:191:  max-height: 240px;
+src/web/waterfall/BlacklistModal.vue:192:  overflow-y: auto;
+src/web/waterfall/BlacklistModal.vue:193:  margin-bottom: 8px;
+src/web/waterfall/BlacklistModal.vue:194:}
+src/web/waterfall/BlacklistModal.vue:195:.blacklist-modal__chip {
+src/web/waterfall/BlacklistModal.vue:196:  margin-bottom: 4px; /* L66 对 blacklist chip 的唯一覆写（外观全部来自 v-chip 构件） */
+src/web/waterfall/BlacklistModal.vue:197:}
+src/web/waterfall/BlacklistModal.vue:198:.blacklist-modal__form {
+src/web/waterfall/BlacklistModal.vue:199:  display: flex;
+src/web/waterfall/BlacklistModal.vue:200:  gap: 4px;
+src/web/waterfall/BlacklistModal.vue:201:}
+src/web/waterfall/BlacklistModal.vue:202:.blacklist-modal__input {
+src/web/waterfall/BlacklistModal.vue:203:  flex: 1;
+src/web/waterfall/BlacklistModal.vue:204:  padding: 4px 8px;
+src/web/waterfall/BlacklistModal.vue:205:  border: 1px solid var(--wf-input-border); /* L66 .preload_num 边框同款 */
+src/web/waterfall/BlacklistModal.vue:206:  border-radius: 4px;
+src/web/waterfall/BlacklistModal.vue:207:}
+src/web/waterfall/BlacklistModal.vue:208:.blacklist-modal__btn {
+src/web/waterfall/BlacklistModal.vue:209:  padding: 4px 12px;
+src/web/waterfall/BlacklistModal.vue:210:  border: 0;
+src/web/waterfall/BlacklistModal.vue:211:  border-radius: var(--wf-radius);
+src/web/waterfall/BlacklistModal.vue:212:  background: var(--wf-action-bg);
+src/web/waterfall/BlacklistModal.vue:213:  color: var(--wf-action-fg);
+src/web/waterfall/BlacklistModal.vue:214:  font-size: 13px;
+src/web/waterfall/BlacklistModal.vue:215:  cursor: pointer;
+src/web/waterfall/BlacklistModal.vue:216:}
+src/web/waterfall/BlacklistModal.vue:217:.blacklist-modal__msg {
+src/web/waterfall/BlacklistModal.vue:218:  margin-top: 8px;
+src/web/waterfall/BlacklistModal.vue:219:  font-size: 13px;
+src/web/waterfall/BlacklistModal.vue:220:}
+src/web/waterfall/BlacklistModal.vue:221:</style>
+src/web/waterfall/BlacklistModal.vue:222:
+src/web/waterfall/WaterfallPage.vue:1:<template>
+src/web/waterfall/WaterfallPage.vue:2:  <!-- B05 M2 home 壳（方案 §6.1 WaterfallPage.vue：初始加载/加载更多、位置恢复、筛选控件、
+src/web/waterfall/WaterfallPage.vue:3:       黑名单模态）。预览开合与 SSE 重取随 M4/M5 同槽扩展。会话态只经 store.js 命名导出
+src/web/waterfall/WaterfallPage.vue:4:       读写（§2.4）；网络取数在本壳集中（记录经 props 下发，组件不下探网络）。 -->
+src/web/waterfall/WaterfallPage.vue:5:  <div class="waterfall-page" :style="cssVars" data-testid="waterfall-page">
+src/web/waterfall/WaterfallPage.vue:6:    <div v-if="state === 'error'" class="waterfall-page__state" data-testid="waterfall-error">
+src/web/waterfall/WaterfallPage.vue:7:      瀑布流读取失败：{{ errorMessage }}
+src/web/waterfall/WaterfallPage.vue:8:    </div>
+src/web/waterfall/WaterfallPage.vue:9:    <div v-else-if="state === 'loading'" class="waterfall-page__state" data-testid="waterfall-loading">加载中…</div>
+src/web/waterfall/WaterfallPage.vue:10:    <template v-else>
+src/web/waterfall/WaterfallPage.vue:11:      <!-- G122：刷新失败不用局部结果覆盖旧快照——旧已提交页面继续渲染可交互，失败以
+src/web/waterfall/WaterfallPage.vue:12:           非阻塞提示条给出（沿用本页既有 state 文本构件，不新造提示样式/色值）。 -->
+src/web/waterfall/WaterfallPage.vue:13:      <div v-if="refreshError" class="waterfall-page__state" role="alert" data-testid="waterfall-refresh-error">
+src/web/waterfall/WaterfallPage.vue:14:        刷新失败：{{ refreshError }}（继续显示上次的页面）
+src/web/waterfall/WaterfallPage.vue:15:      </div>
+src/web/waterfall/WaterfallPage.vue:16:      <WaterfallMasonry
+src/web/waterfall/WaterfallPage.vue:17:        :items="items"
+src/web/waterfall/WaterfallPage.vue:18:        :columns="columns"
+src/web/waterfall/WaterfallPage.vue:19:        @ctx="openCtx"
+src/web/waterfall/WaterfallPage.vue:20:        @reveal="reveal"
+src/web/waterfall/WaterfallPage.vue:21:      />
+src/web/waterfall/WaterfallPage.vue:22:      <div v-if="pageCountKnown && page < pageCount" class="waterfall-page__more">
+src/web/waterfall/WaterfallPage.vue:23:        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
+src/web/waterfall/WaterfallPage.vue:24:          加载更多
+src/web/waterfall/WaterfallPage.vue:25:        </button>
+src/web/waterfall/WaterfallPage.vue:26:      </div>
+src/web/waterfall/WaterfallPage.vue:27:      <div v-else-if="pageCountKnown && items.length === 0" class="waterfall-page__state" data-testid="waterfall-empty">
+src/web/waterfall/WaterfallPage.vue:28:        当前勾选画师暂无已发布作品
+src/web/waterfall/WaterfallPage.vue:29:      </div>
+src/web/waterfall/WaterfallPage.vue:30:    </template>
+src/web/waterfall/WaterfallPage.vue:31:    <ViewFilterControl
+src/web/waterfall/WaterfallPage.vue:32:      :strict="wf.strict"
+src/web/waterfall/WaterfallPage.vue:33:      @change="onStrictChange"
+src/web/waterfall/WaterfallPage.vue:34:      @open-blacklist="blacklistOpen = true"
+src/web/waterfall/WaterfallPage.vue:35:    />
+src/web/waterfall/WaterfallPage.vue:36:    <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
+src/web/waterfall/WaterfallPage.vue:37:         卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
+src/web/waterfall/WaterfallPage.vue:38:    <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" />
+src/web/waterfall/WaterfallPage.vue:39:    <BlacklistModal v-if="blacklistOpen" @close="blacklistOpen = false" @changed="onBlacklistChanged" />
+src/web/waterfall/WaterfallPage.vue:40:  </div>
+src/web/waterfall/WaterfallPage.vue:41:</template>
+src/web/waterfall/WaterfallPage.vue:42:
+src/web/waterfall/WaterfallPage.vue:43:<script>
+src/web/waterfall/WaterfallPage.vue:44:import WaterfallMasonry from './WaterfallMasonry.vue';
+src/web/waterfall/WaterfallPage.vue:45:import ViewFilterControl from './ViewFilterControl.vue';
+src/web/waterfall/WaterfallPage.vue:46:import BlacklistModal from './BlacklistModal.vue';
+src/web/waterfall/WaterfallPage.vue:47:import CardContextMenu from './CardContextMenu.vue';
+src/web/waterfall/WaterfallPage.vue:48:import { getWaterfallUi, setWaterfallView, setWaterfallStrict } from '../shell/store.js';
+src/web/waterfall/WaterfallPage.vue:49:import tokens from '../shell/tokens.json';
+src/web/waterfall/WaterfallPage.vue:50:import { anchorWorkOf, viewQuery, pageQuery } from './waterfall-model.js';
+src/web/waterfall/WaterfallPage.vue:51:
+src/web/waterfall/WaterfallPage.vue:52:const WF = tokens.waterfall;
+src/web/waterfall/WaterfallPage.vue:53:
+src/web/waterfall/WaterfallPage.vue:54:export default {
+src/web/waterfall/WaterfallPage.vue:55:  name: 'WaterfallPage',
+src/web/waterfall/WaterfallPage.vue:56:  components: { WaterfallMasonry, ViewFilterControl, BlacklistModal, CardContextMenu },
+src/web/waterfall/WaterfallPage.vue:57:  data() {
+src/web/waterfall/WaterfallPage.vue:58:    return {
+src/web/waterfall/WaterfallPage.vue:59:      state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
+src/web/waterfall/WaterfallPage.vue:60:      errorMessage: '',
+src/web/waterfall/WaterfallPage.vue:61:      refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
+src/web/waterfall/WaterfallPage.vue:62:      items: [],
+src/web/waterfall/WaterfallPage.vue:63:      pageCount: 0,
+src/web/waterfall/WaterfallPage.vue:64:      pageCountKnown: false,
+src/web/waterfall/WaterfallPage.vue:65:      columns: null, // null＝未设偏好（Masonry 走断点表）
+src/web/waterfall/WaterfallPage.vue:66:      blacklistOpen: false,
+src/web/waterfall/WaterfallPage.vue:67:      ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
+src/web/waterfall/WaterfallPage.vue:68:      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
+src/web/waterfall/WaterfallPage.vue:69:    };
+src/web/waterfall/WaterfallPage.vue:70:  },
+src/web/waterfall/WaterfallPage.vue:71:  computed: {
+src/web/waterfall/WaterfallPage.vue:72:    wf() {
+src/web/waterfall/WaterfallPage.vue:73:      return getWaterfallUi();
+src/web/waterfall/WaterfallPage.vue:74:    },
+src/web/waterfall/WaterfallPage.vue:75:    cssVars() {
+src/web/waterfall/WaterfallPage.vue:76:      return {
+src/web/waterfall/WaterfallPage.vue:77:        '--wf-radius': `${WF.cardRadiusPx}px`,
+src/web/waterfall/WaterfallPage.vue:78:        '--wf-card-bg': WF.cardBackground,
+src/web/waterfall/WaterfallPage.vue:79:        '--wf-action-bg': WF.actionButtonBackground,
+src/web/waterfall/WaterfallPage.vue:80:        '--wf-action-fg': WF.actionButtonText,
+src/web/waterfall/WaterfallPage.vue:81:      };
+src/web/waterfall/WaterfallPage.vue:82:    },
+src/web/waterfall/WaterfallPage.vue:83:    page() {
+src/web/waterfall/WaterfallPage.vue:84:      return this.wf.page;
+src/web/waterfall/WaterfallPage.vue:85:    },
+src/web/waterfall/WaterfallPage.vue:86:  },
+src/web/waterfall/WaterfallPage.vue:87:  created() {
+src/web/waterfall/WaterfallPage.vue:88:    this.init();
+src/web/waterfall/WaterfallPage.vue:89:  },
+src/web/waterfall/WaterfallPage.vue:90:  methods: {
+src/web/waterfall/WaterfallPage.vue:91:    // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
+src/web/waterfall/WaterfallPage.vue:92:    async init() {
+src/web/waterfall/WaterfallPage.vue:93:      this.state = 'loading';
+src/web/waterfall/WaterfallPage.vue:94:      try {
+src/web/waterfall/WaterfallPage.vue:95:        // GM-043（seq 648/653）：启动恢复上次选择的筛选模式——经既有 setter 写入会话快照，
+src/web/waterfall/WaterfallPage.vue:96:        // 值原样使用（不猜模式→谓词映射，§18-1），随后同一请求链用它取首屏。
+src/web/waterfall/WaterfallPage.vue:97:        const [anchorPref, strictPref] = await Promise.all([
+src/web/waterfall/WaterfallPage.vue:98:          fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })),
+src/web/waterfall/WaterfallPage.vue:99:          fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
+src/web/waterfall/WaterfallPage.vue:100:        ]);
+src/web/waterfall/WaterfallPage.vue:101:        if (this._isDestroyed) return; // 已销毁：连会话筛选快照也不写（共享态）
+src/web/waterfall/WaterfallPage.vue:102:        setWaterfallStrict(strictPref.value);
+src/web/waterfall/WaterfallPage.vue:103:        const anchor = anchorPref.value ? Number(anchorPref.value) : null;
+src/web/waterfall/WaterfallPage.vue:104:        const qs = viewQuery(this.wf.strict);
+src/web/waterfall/WaterfallPage.vue:105:        if (anchor != null) qs.set('anchorWorkId', String(anchor));
+src/web/waterfall/WaterfallPage.vue:106:        const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
+src/web/waterfall/WaterfallPage.vue:107:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:108:          return r.json();
+src/web/waterfall/WaterfallPage.vue:109:        });
+src/web/waterfall/WaterfallPage.vue:110:        // 已销毁实例的迟到首屏响应：不写共享视图、不写锚点、不滚屏（提交点判活见 applyView）。
+src/web/waterfall/WaterfallPage.vue:111:        if (!this.applyView(payload)) return;
+src/web/waterfall/WaterfallPage.vue:112:        this.state = 'ready';
+src/web/waterfall/WaterfallPage.vue:113:        // seq 651：重启优先回到上次浏览作品附近——服务端已按锚点归属页出画面，这里把
+src/web/waterfall/WaterfallPage.vue:114:        // 锚点卡滚入视口；锚点不在当前视图（anchor=null 响应）时不强制定位。
+src/web/waterfall/WaterfallPage.vue:115:        const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
+src/web/waterfall/WaterfallPage.vue:116:        if (anchorWorkId != null) {
+src/web/waterfall/WaterfallPage.vue:117:          this.$nextTick(() => {
+src/web/waterfall/WaterfallPage.vue:118:            const el = document.querySelector(`[data-work-id="${anchorWorkId}"]`);
+src/web/waterfall/WaterfallPage.vue:119:            if (el) el.scrollIntoView({ block: 'center' });
+src/web/waterfall/WaterfallPage.vue:120:          });
+src/web/waterfall/WaterfallPage.vue:121:        }
+src/web/waterfall/WaterfallPage.vue:122:        this.fetchColumns();
+src/web/waterfall/WaterfallPage.vue:123:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:124:        this.errorMessage = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:125:        this.state = 'error';
+src/web/waterfall/WaterfallPage.vue:126:      }
+src/web/waterfall/WaterfallPage.vue:127:    },
+src/web/waterfall/WaterfallPage.vue:128:    async fetchColumns() {
+src/web/waterfall/WaterfallPage.vue:129:      try {
+src/web/waterfall/WaterfallPage.vue:130:        const pref = await fetch('/api/ui-prefs/waterfall_columns').then((r) => (r.ok ? r.json() : { value: null }));
+src/web/waterfall/WaterfallPage.vue:131:        const n = Number(pref.value);
+src/web/waterfall/WaterfallPage.vue:132:        this.columns = Number.isInteger(n) && n >= 1 ? n : null;
+src/web/waterfall/WaterfallPage.vue:133:      } catch {
+src/web/waterfall/WaterfallPage.vue:134:        this.columns = null; // 偏好缺失不是错误态：如实走断点表
+src/web/waterfall/WaterfallPage.vue:135:      }
+src/web/waterfall/WaterfallPage.vue:136:    },
+src/web/waterfall/WaterfallPage.vue:137:    // 视图提交的唯一入口（首屏/刷新/跳页/加载更多都经此写共享视图）：实例已销毁＝这批响应
+src/web/waterfall/WaterfallPage.vue:138:    // 不属于当前浏览文档，整体不提交（items 与 store 锚点都不写），返回 false 让调用方连随后的
+src/web/waterfall/WaterfallPage.vue:139:    // 滚动、提示一并跳过；判活只看这一处，不另存视图副本、不在错提交后回滚清洗。
+src/web/waterfall/WaterfallPage.vue:140:    applyView(payload, { append = false } = {}) {
+src/web/waterfall/WaterfallPage.vue:141:      if (this._isDestroyed) return false;
+src/web/waterfall/WaterfallPage.vue:142:      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
+src/web/waterfall/WaterfallPage.vue:143:      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
+src/web/waterfall/WaterfallPage.vue:144:      const pageItems = payload.items;
+src/web/waterfall/WaterfallPage.vue:145:      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
+src/web/waterfall/WaterfallPage.vue:146:      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
+src/web/waterfall/WaterfallPage.vue:147:      this.items = append ? [...this.items, ...pageItems] : pageItems;
+src/web/waterfall/WaterfallPage.vue:148:      this.pageCount = payload.pageCount;
+src/web/waterfall/WaterfallPage.vue:149:      this.pageCountKnown = payload.pageCountKnown === true;
+src/web/waterfall/WaterfallPage.vue:150:      setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });
+src/web/waterfall/WaterfallPage.vue:151:      this.writeAnchor();
+src/web/waterfall/WaterfallPage.vue:152:      return true;
+src/web/waterfall/WaterfallPage.vue:153:    },
+src/web/waterfall/WaterfallPage.vue:154:    // 位置锚点回写（seq 651 服务端契约：ui_pref waterfall_anchor；页首作品＝「附近」粒度）。
+src/web/waterfall/WaterfallPage.vue:155:    async writeAnchor() {
+src/web/waterfall/WaterfallPage.vue:156:      const workId = anchorWorkOf(this.items);
+src/web/waterfall/WaterfallPage.vue:157:      if (workId == null) return;
+src/web/waterfall/WaterfallPage.vue:158:      try {
+src/web/waterfall/WaterfallPage.vue:159:        await fetch('/api/ui-prefs/waterfall_anchor', {
+src/web/waterfall/WaterfallPage.vue:160:          method: 'PUT',
+src/web/waterfall/WaterfallPage.vue:161:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:162:          body: JSON.stringify({ value: String(workId) }),
+src/web/waterfall/WaterfallPage.vue:163:        });
+src/web/waterfall/WaterfallPage.vue:164:      } catch {
+src/web/waterfall/WaterfallPage.vue:165:        /* 锚点回写失败不打断浏览（会话内仍连续；下次浏览从上次成功锚点恢复） */
+src/web/waterfall/WaterfallPage.vue:166:      }
+src/web/waterfall/WaterfallPage.vue:167:    },
+src/web/waterfall/WaterfallPage.vue:168:    async seekTo(page, { append = false } = {}) {
+src/web/waterfall/WaterfallPage.vue:169:      // G121 原子提交：在途期由 pendingPage 拦下重复发起（不另存分页状态、不在追加后
+src/web/waterfall/WaterfallPage.vue:170:      // 清洗 items）；「已完成不重复追加」由模板末页入口保证——提交后 page 追上
+src/web/waterfall/WaterfallPage.vue:171:      // pageCount，按钮随 v-if="pageCountKnown && page < pageCount" 消失。
+src/web/waterfall/WaterfallPage.vue:172:      if (this.pendingPage !== null) return;
+src/web/waterfall/WaterfallPage.vue:173:      this.pendingPage = page;
+src/web/waterfall/WaterfallPage.vue:174:      // G-CAND-122：记下请求发起时的视图版本（setWaterfallView 是唯一写入点，不另存视图状态）。
+src/web/waterfall/WaterfallPage.vue:175:      const ownerVersion = this.wf.version;
+src/web/waterfall/WaterfallPage.vue:176:      try {
+src/web/waterfall/WaterfallPage.vue:177:        const qs = pageQuery(this.wf, page);
+src/web/waterfall/WaterfallPage.vue:178:        const payload = await fetch(`/api/waterfall/page?${qs}`).then((r) => {
+src/web/waterfall/WaterfallPage.vue:179:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:180:          return r.json();
+src/web/waterfall/WaterfallPage.vue:181:        });
+src/web/waterfall/WaterfallPage.vue:182:        // 请求发起后视图已换代（刷新/筛选重建）：旧结果与旧错误都不写进新视图
+src/web/waterfall/WaterfallPage.vue:183:        // （不提交画面与页码、不回写锚点、不滚屏）。
+src/web/waterfall/WaterfallPage.vue:184:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:185:        if (!this.applyView(payload, { append })) return;
+src/web/waterfall/WaterfallPage.vue:186:        this.refreshError = '';
+src/web/waterfall/WaterfallPage.vue:187:        if (!append) window.scrollTo(0, 0); // 加载更多保留当前滚动位置（连续浏览）
+src/web/waterfall/WaterfallPage.vue:188:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:189:        // G121/G122：失败保留旧页并给出原因——与刷新失败同一提示位（不建第二套错误状态机）。
+src/web/waterfall/WaterfallPage.vue:190:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:191:        this.refreshError = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:192:      } finally {
+src/web/waterfall/WaterfallPage.vue:193:        this.pendingPage = null;
+src/web/waterfall/WaterfallPage.vue:194:      }
+src/web/waterfall/WaterfallPage.vue:195:    },
+src/web/waterfall/WaterfallPage.vue:196:    loadMore() {
+src/web/waterfall/WaterfallPage.vue:197:      this.seekTo(this.page + 1, { append: true });
+src/web/waterfall/WaterfallPage.vue:198:    },
+src/web/waterfall/WaterfallPage.vue:199:    // seq 653：切换严格/宽松——持久化偏好＋重建视图＋回顶部（回顶义务段）。
+src/web/waterfall/WaterfallPage.vue:200:    async onStrictChange(value) {
+src/web/waterfall/WaterfallPage.vue:201:      setWaterfallStrict(value);
+src/web/waterfall/WaterfallPage.vue:202:      try {
+src/web/waterfall/WaterfallPage.vue:203:        await fetch('/api/ui-prefs/waterfall_strict', {
+src/web/waterfall/WaterfallPage.vue:204:          method: 'PUT',
+src/web/waterfall/WaterfallPage.vue:205:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:206:          body: JSON.stringify({ value }),
+src/web/waterfall/WaterfallPage.vue:207:        });
+src/web/waterfall/WaterfallPage.vue:208:      } catch {
+src/web/waterfall/WaterfallPage.vue:209:        /* 偏好写入失败不阻断重建：本次会话内筛选快照已切换 */
+src/web/waterfall/WaterfallPage.vue:210:      }
+src/web/waterfall/WaterfallPage.vue:211:      await this.refreshView();
+src/web/waterfall/WaterfallPage.vue:212:      window.scrollTo(0, 0);
+src/web/waterfall/WaterfallPage.vue:213:    },
+src/web/waterfall/WaterfallPage.vue:214:    // seq 4/115：名单变更后按当前筛选重建一致性快照、原子替换（GM-048 只读已有数据）。
+src/web/waterfall/WaterfallPage.vue:215:    // G122：失败或仅获不完整投影时不用局部结果覆盖完整旧快照——旧 items 原样保留渲染，
+src/web/waterfall/WaterfallPage.vue:216:    // 失败原因进非阻塞提示（无已提交数据时 state 才可能是 error，由首屏分支处理）。
+src/web/waterfall/WaterfallPage.vue:217:    async refreshView() {
+src/web/waterfall/WaterfallPage.vue:218:      // 归属＝发起时的版本（`setWaterfallView` 仍是唯一写入点）：期间已有更新的刷新提交，
+src/web/waterfall/WaterfallPage.vue:219:      // 本次的失败就不属于当前视图，不写进提示。
+src/web/waterfall/WaterfallPage.vue:220:      const ownerVersion = this.wf.version;
+src/web/waterfall/WaterfallPage.vue:221:      try {
+src/web/waterfall/WaterfallPage.vue:222:        const payload = await fetch('/api/waterfall/refresh', {
+src/web/waterfall/WaterfallPage.vue:223:          method: 'POST',
+src/web/waterfall/WaterfallPage.vue:224:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:225:          // 刷新只替换本页所属的浏览文档（服务端按 viewId 定位；另一页签的视图不受影响）。
+src/web/waterfall/WaterfallPage.vue:226:          body: JSON.stringify({ strict: this.wf.strict || null, viewId: this.wf.viewId }),
+src/web/waterfall/WaterfallPage.vue:227:        }).then((r) => {
+src/web/waterfall/WaterfallPage.vue:228:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:229:          return r.json();
+src/web/waterfall/WaterfallPage.vue:230:        });
+src/web/waterfall/WaterfallPage.vue:231:        // 快照版本由服务端单调分配（同一文档内）：小于已提交版本＝已被更新的刷新取代，
+src/web/waterfall/WaterfallPage.vue:232:        // 整份丢弃（不提交、不清提示——早退即不触碰 items/store/锚点）。
+src/web/waterfall/WaterfallPage.vue:233:        if (payload.version < this.wf.version) return;
+src/web/waterfall/WaterfallPage.vue:234:        if (!this.applyView(payload)) return;
+src/web/waterfall/WaterfallPage.vue:235:        this.state = 'ready';
+src/web/waterfall/WaterfallPage.vue:236:        this.refreshError = '';
+src/web/waterfall/WaterfallPage.vue:237:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:238:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:239:        this.refreshError = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:240:      }
+src/web/waterfall/WaterfallPage.vue:241:    },
+src/web/waterfall/WaterfallPage.vue:242:    onBlacklistChanged() {
+src/web/waterfall/WaterfallPage.vue:243:      this.refreshView();
+src/web/waterfall/WaterfallPage.vue:244:    },
+src/web/waterfall/WaterfallPage.vue:245:    // 右键菜单锚点（seq 2 右键「打开原站页面」；冻结原件 onCtxMenu 同型：先清锚再换坐标）。
+src/web/waterfall/WaterfallPage.vue:246:    openCtx(ev, card) {
+src/web/waterfall/WaterfallPage.vue:247:      this.ctx = { card, x: ev.clientX, y: ev.clientY };
+src/web/waterfall/WaterfallPage.vue:248:    },
+src/web/waterfall/WaterfallPage.vue:249:    // seq 24/696：卡片「定位」动作 → 既有 reveal 端点（服务端 spawn 数组参数，本壳不拼路径）。
+src/web/waterfall/WaterfallPage.vue:250:    // 页级唯一身份随请求下发（seq 646 一页一卡）：同作品的 p1 卡必须定位到 p1 的文件。
+src/web/waterfall/WaterfallPage.vue:251:    async reveal(card) {
+src/web/waterfall/WaterfallPage.vue:252:      try {
+src/web/waterfall/WaterfallPage.vue:253:        await fetch('/api/waterfall/reveal', {
+src/web/waterfall/WaterfallPage.vue:254:          method: 'POST',
+src/web/waterfall/WaterfallPage.vue:255:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:256:          body: JSON.stringify({ workId: card.workId, pageKey: card.pageKey ?? null }),
+src/web/waterfall/WaterfallPage.vue:257:        });
+src/web/waterfall/WaterfallPage.vue:258:      } catch {
+src/web/waterfall/WaterfallPage.vue:259:        /* 定位失败不打断浏览（404 未下载等由端点如实报，不猜路径） */
+src/web/waterfall/WaterfallPage.vue:260:      }
+src/web/waterfall/WaterfallPage.vue:261:    },
+src/web/waterfall/WaterfallPage.vue:262:  },
+src/web/waterfall/WaterfallPage.vue:263:};
+src/web/waterfall/WaterfallPage.vue:264:</script>
+src/web/waterfall/WaterfallPage.vue:265:
+src/web/waterfall/WaterfallPage.vue:266:<style scoped>
+src/web/waterfall/WaterfallPage.vue:267:.waterfall-page {
+src/web/waterfall/WaterfallPage.vue:268:  padding: 8px;
+src/web/waterfall/WaterfallPage.vue:269:}
+src/web/waterfall/WaterfallPage.vue:270:.waterfall-page__state {
+src/web/waterfall/WaterfallPage.vue:271:  padding: 24px;
+src/web/waterfall/WaterfallPage.vue:272:  font-size: 14px;
+src/web/waterfall/WaterfallPage.vue:273:  color: inherit;
+src/web/waterfall/WaterfallPage.vue:274:}
+src/web/waterfall/WaterfallPage.vue:275:.waterfall-page__more {
+src/web/waterfall/WaterfallPage.vue:276:  display: flex;
+src/web/waterfall/WaterfallPage.vue:277:  justify-content: center;
+src/web/waterfall/WaterfallPage.vue:278:  padding: 8px 0 16px;
+src/web/waterfall/WaterfallPage.vue:279:}
+src/web/waterfall/WaterfallPage.vue:280:.waterfall-page__more-btn {
+src/web/waterfall/WaterfallPage.vue:281:  padding: 4px 16px;
+src/web/waterfall/WaterfallPage.vue:282:  border: 0;
+src/web/waterfall/WaterfallPage.vue:283:  border-radius: 10px;
+src/web/waterfall/WaterfallPage.vue:284:  background: var(--wf-action-bg); /* 冻结原件 L66 .theme--light .v-btn 非 icon 同款 */
+src/web/waterfall/WaterfallPage.vue:285:  color: var(--wf-action-fg);
+src/web/waterfall/WaterfallPage.vue:286:  font-size: 14px;
+src/web/waterfall/WaterfallPage.vue:287:  cursor: pointer;
+src/web/waterfall/WaterfallPage.vue:288:}
+src/web/waterfall/WaterfallPage.vue:289:</style>
+src/web/waterfall/WaterfallPage.vue:290:
+tests/unit/waterfall/filter.test.js:1:// B05 M1 单元：筛选谓词（seq 4/641/645；判据＝§7 验法、G-CAND-04、GM-017、GM-026）。
+tests/unit/waterfall/filter.test.js:2:import { test } from 'node:test';
+tests/unit/waterfall/filter.test.js:3:import assert from 'node:assert/strict';
+tests/unit/waterfall/filter.test.js:4:import {
+tests/unit/waterfall/filter.test.js:5:  applyBlacklist,
+tests/unit/waterfall/filter.test.js:6:  excludeDownloaded,
+tests/unit/waterfall/filter.test.js:7:  onlyUndownloaded,
+tests/unit/waterfall/filter.test.js:8:} from '../../../src/server/waterfall/filter.js';
+tests/unit/waterfall/filter.test.js:9:
+tests/unit/waterfall/filter.test.js:10:const card = (tags, owned = null, present = null) => ({ tags, owned, present });
+tests/unit/waterfall/filter.test.js:11:
+tests/unit/waterfall/filter.test.js:12:test('4 黑名单只隐藏不删数据', () => {
+tests/unit/waterfall/filter.test.js:13:  // 命中隐藏、未命中保留（G-CAND-04）；输入数组不被修改——不删数据、不停抓取、不改准入。
+tests/unit/waterfall/filter.test.js:14:  const cards = [card(['東方', 'scenery']), card(['touhou']), card(['landscape'])];
+tests/unit/waterfall/filter.test.js:15:  const frozen = JSON.stringify(cards);
+tests/unit/waterfall/filter.test.js:16:  const kept = applyBlacklist(cards, ['東方']);
+tests/unit/waterfall/filter.test.js:17:  assert.deepEqual(kept.map((c) => c.tags), [['touhou'], ['landscape']]);
+tests/unit/waterfall/filter.test.js:18:  assert.equal(JSON.stringify(cards), frozen); // 原序列原样（只隐藏）
+tests/unit/waterfall/filter.test.js:19:  // 名单大小写不敏感（冻结原件 L8038 handleBlacklist 同口径：词小写后与标签全等比对）
+tests/unit/waterfall/filter.test.js:20:  assert.deepEqual(applyBlacklist(cards, ['SCENERY']).length, 2);
+tests/unit/waterfall/filter.test.js:21:  // 用户不配置时不默认屏蔽（GM-082）：空名单全保留（未配置偏好由 parseBlacklistPref 归一为 []）
+tests/unit/waterfall/filter.test.js:22:  assert.deepEqual(applyBlacklist(cards, []).length, 3);
+tests/unit/waterfall/filter.test.js:23:  assert.deepEqual(applyBlacklist(cards, []), cards);
+tests/unit/waterfall/filter.test.js:24:  // 不擅自加成人过滤：名单外的任何标签不因语义被过滤（只有显式名单词命中）
+tests/unit/waterfall/filter.test.js:25:  assert.deepEqual(applyBlacklist(cards, ['r18']).length, 3);
+tests/unit/waterfall/filter.test.js:26:});
+tests/unit/waterfall/filter.test.js:27:
+tests/unit/waterfall/filter.test.js:28:test('641 两谓词互不等价', () => {
+tests/unit/waterfall/filter.test.js:29:  // GM-017：「排除已下载」与「只看未下载」是两个独立谓词，各自语义分别断言；
+tests/unit/waterfall/filter.test.js:30:  // 下载状态排除不等同 DPY 历史边界（谓词输入只有 local_file 事实，无 DPY 输入）。
+tests/unit/waterfall/filter.test.js:31:  const neverOwned = card([], null, null); // 从未取得
+tests/unit/waterfall/filter.test.js:32:  const ownedPresent = card([], 1, 1); // 已取得且在盘
+tests/unit/waterfall/filter.test.js:33:  const ownedDeleted = card([], 1, 0); // 已取得但本地已删除
+tests/unit/waterfall/filter.test.js:34:  // 谓词一「排除已下载」（保留条件）：已取得且在盘 → 隐藏；已删除 → 仍显示（GM-026）
+tests/unit/waterfall/filter.test.js:35:  assert.equal(excludeDownloaded(neverOwned), true);
+tests/unit/waterfall/filter.test.js:36:  assert.equal(excludeDownloaded(ownedPresent), false);
+tests/unit/waterfall/filter.test.js:37:  assert.equal(excludeDownloaded(ownedDeleted), true);
+tests/unit/waterfall/filter.test.js:38:  // 谓词二「只看未下载」（保留条件）：只保留从未取得的卡
+tests/unit/waterfall/filter.test.js:39:  assert.equal(onlyUndownloaded(neverOwned), true);
+tests/unit/waterfall/filter.test.js:40:  assert.equal(onlyUndownloaded(ownedPresent), false);
+tests/unit/waterfall/filter.test.js:41:  assert.equal(onlyUndownloaded(ownedDeleted), false);
+tests/unit/waterfall/filter.test.js:42:  // 互不等价：对「已取得但文件已删」的卡结论相反
+tests/unit/waterfall/filter.test.js:43:  assert.notEqual(excludeDownloaded(ownedDeleted), onlyUndownloaded(ownedDeleted));
+tests/unit/waterfall/filter.test.js:44:});
+tests/unit/waterfall/filter.test.js:45:

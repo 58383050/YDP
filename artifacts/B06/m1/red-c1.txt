@@ -1,0 +1,23 @@
+﻿# B06 M1C1（732—735）首跑取证
+# 判据：既有实现已满足四条义务，首跑即绿；下列用例内含「义务被破坏即红」的反例断言。
+# 732 反例断言：取件未结束时 request 已返回、panel 即刻可见 running；若同步等待取件则首条断言红。
+# 733 反例断言：面板须同时含 running+failed、完成文件须仍在盘上、重启后面板 history=0 而 management history 仍含成功项。
+# 734 反例断言：新图插入后 nextPending 仍须为最旧任务、完成顺序须严格 A→B→C→D；失败重试超 40 次仍留队并复用同一行。
+# 735 反例断言：已有完整文件时不建任务不调取件、目标路径字节不变、目录树快照不变且不出现目标处副本。
+PS> node --test tests/unit/download/732-background-progress.test.js tests/unit/download/733-panel-history-visible.test.js tests/unit/download/734-queue-order-infinite-retry.test.js tests/unit/download/735-skip-without-copy.test.js
+✔ 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度 (614.0731ms)
+✔ 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史 (603.3318ms)
+✔ 734 新图排在旧队列后，前一张完成才逐张按序推进 (640.9497ms)
+✔ 734 已发任务失败后不限次数自动重试，任务行只有一条 (1179.8798ms)
+✔ 735 目标路径已有完整文件时跳过，不重下、不复制、不替换 (516.0597ms)
+✔ 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份 (180.7992ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2577.782
+EXIT=0
+

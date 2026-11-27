@@ -1,0 +1,18 @@
+E03 — seq 430 记账锚点（git diff 形式单行前后对照）
+
+记账缺陷，不是产品缺陷。m5-seq-table.md 未纳入 git 跟踪（git status 显示 ?? artifacts/B04/m5-seq-table.md），
+因此以下为 git diff 形式的单行 `-/+` 前后对照；锚点正确性由源文件实读核对。
+
+--- a/artifacts/B04/m5-seq-table.md
++++ b/artifacts/B04/m5-seq-table.md
+@@ seq 430 @@
+-| 430 | 当前批次总览随主页面自然滚走，不缩为常驻摘要 | `src/web/dashboard/ResultsPage.vue:16（rp__scroll 滚动容器）` | `tests/e2e/dashboard/results-artist-groups.spec.js:25 341/342/430` | in |
++| 430 | 当前批次总览随主页面自然滚走，不缩为常驻摘要 | `src/web/dashboard/ResultsPage.vue:17（rp__scroll 滚动容器）` | `tests/e2e/dashboard/results-artist-groups.spec.js:25 341/342/430` | in |
+
+只改这一处 loc（:16 → :17）；状态列仍 `in`，其余 120 行未动。
+
+实测核对（源文件逐行）：
+  src/web/dashboard/ResultsPage.vue:16      →  `>`  （根 div 的属性闭合，非滚动容器）
+  src/web/dashboard/ResultsPage.vue:17      →  `<div ref="scroller" class="rp__scroll" data-testid="results-scroll">`  ← 滚动容器
+
+结论：seq 430 义务「当前批次总览随主页面自然滚走」的滚动容器锚点应为 :17；:16 是根 div 闭合尖括号，不符。

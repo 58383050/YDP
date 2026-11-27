@@ -1,0 +1,6 @@
+CHECK_COLUMNS_REPAIR_SITES={"hits":[],"ok":true}
+CHECK_SENTINEL_COLUMNS_ZERO={"zero":{"value":[{"column":0,"bottom":null},{"column":0,"top":null,"bottom":null}]},"ok":true}
+LEGAL_GEOMETRY={"single":[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]],"three":[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]]}
+CHECK_LEGAL_GEOMETRY_UNCHANGED={"single":[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]],"three":[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]],"ok":true}
+CHECKS=[{"name":"COLUMNS_REPAIR_SITES","ok":true},{"name":"SENTINEL_COLUMNS_ZERO","ok":true},{"name":"LEGAL_GEOMETRY_UNCHANGED","ok":true}]
+M2S12_02_CONTRACT: PASS

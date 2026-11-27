@@ -1,0 +1,838 @@
+﻿ M AGENTS.md
+ M HANDOFF.md
+ M PLAYBOOK.md
+ M artifacts/B03/screenshots/account-buttons-interaction/01-144-账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页-URL（r6-B12-已登记移交）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/01-裁定三-界面操作零出网、只读本地记录.png
+ M artifacts/B03/screenshots/account-buttons-interaction/02-144-真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4-SR-M3-B06；r6-B12-已登记移交）-s1-左键点击后不可跳转.png
+ M artifacts/B03/screenshots/account-buttons-interaction/02-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/03-144-真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4-SR-M3-B06；r6-B12-已登记移交）-s2-右键菜单-正常态.png
+ M artifacts/B03/screenshots/account-buttons-interaction/04-144-真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4-SR-M3-B06；r6-B12-已登记移交）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/05-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）-s3-右键菜单-停用项待选.png
+ M artifacts/B03/screenshots/account-buttons-interaction/06-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）-s4-保存成功后按钮态.png
+ M artifacts/B03/screenshots/account-buttons-interaction/07-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/08-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）-s5-保存失败后按钮态.png
+ M artifacts/B03/screenshots/account-buttons-interaction/09-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/10-162-真实-DB-写失败反馈真实原因：SQLite-RAISE-注入后旧状态与按钮保留、失败原因可见（r5-SR-M3-B15）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/11-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）-s6-恢复后按钮态.png
+ M artifacts/B03/screenshots/account-buttons-interaction/12-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/13-184-详细记录入口为真实可点控件、点击进入审核工作台（r4-控件性断言保留；行为随-M4-接收改造）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/14-144-账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页-URL（r6-B12-已登记移交）.png
+ M artifacts/B03/screenshots/account-buttons-interaction/15-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+ M artifacts/B03/screenshots/account-buttons-visual/01-174-三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182）.png
+ M artifacts/B03/screenshots/account-buttons-visual/02-175-已确认主页故障按钮主色-#A54438、未核验阶段不提前标色（G-CAND-183）.png
+ M artifacts/B03/screenshots/account-buttons-visual/03-176-身份-归属待确认按钮主色-#66509B-且与主页故障色独立（G-CAND-184）.png
+ M artifacts/B03/screenshots/account-buttons-visual/04-177-两类按钮浅底＋彩色边框＋同色文字，不回退灰边框-实心填充（G-CAND-185）.png
+ M artifacts/B03/screenshots/account-buttons-visual/05-178-双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）.png
+ M artifacts/B03/screenshots/account-buttons-visual/06-179-状态边框固定-2px、solid、对应状态色；键盘焦点框呈现-PENDING-不作验收（G-CAND-187）.png
+ M artifacts/B03/screenshots/account-buttons-visual/07-180-深色主题保持-#A54438-与-#66509B-两主色不变（G-CAND-188）.png
+ M artifacts/B03/screenshots/account-buttons-visual/08-181-双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）.png
+ M artifacts/B03/screenshots/account-buttons-visual/09-182-紫点直径-6px-且位于按钮边框内侧、不外溢（G-CAND-190）.png
+ M artifacts/B03/screenshots/account-buttons-visual/10-183-深色主题低饱和暗底且保留主色-2px-边框-对应色文字（G-CAND-191）.png
+ M artifacts/B03/screenshots/account-buttons-visual/11-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+ M artifacts/B03/screenshots/exception-filter/01-143-187-异常筛选只列真实待办画师：入口无计数、筛选内给人数、同画师多条只出现一次、无副作用.png
+ M artifacts/B03/screenshots/exception-filter/02-185-189-与名称搜索互斥：进入异常筛选即退出名称搜索并保留草稿；退出恢复并应用；新搜索自动退出筛选.png
+ M artifacts/B03/screenshots/exception-filter/03-193-反例：筛选内更新不出现「新增-N-位画师」类提示，明细不在左侧复制.png
+ M artifacts/B03/screenshots/fast-scroll/01-122-1007-滑块几何：轨道命中区-14px、可视宽-8px、悬停-12px、长度按下限与比例计算.png
+ M artifacts/B03/screenshots/fast-scroll/01-122-拖动取消与销毁：pointercancel-结束拖动并注销监听；组件销毁后-window-无残留回调.png
+ M artifacts/B03/screenshots/fast-scroll/02-122-1007-拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示.png
+ M artifacts/B03/screenshots/fast-scroll/03-122-1007-点击轨道空白按比例定位；定位不改勾选、不重排、不触发抓取.png
+ M artifacts/B03/screenshots/fast-scroll/05-122-拖动取消与销毁：pointercancel-结束拖动并注销监听；组件销毁后-window-无残留回调.png
+ M artifacts/B03/screenshots/other-sources/01-465-466-468-入口只在有真实来源时出现；一源一条、同源多账号-Y1-Y2；浮层依入口摆放不脱出视口.png
+ M artifacts/B03/screenshots/other-sources/01-467-限高与内部滚动：上限取视口可用高度，滚到底可见最后一条来源，不牵动侧栏.png
+ M artifacts/B03/screenshots/other-sources/01-469-470-同入口再点关闭、外点关闭；同一时刻只开一个浮层，切到另一画师不串数据.png
+ M artifacts/B03/screenshots/other-sources/01-501-522-排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）.png
+ M artifacts/B03/screenshots/other-sources/02-469-470-同入口再点关闭、外点关闭；同一时刻只开一个浮层，切到另一画师不串数据.png
+ M artifacts/B03/screenshots/other-sources/02-471-列表滚动时按真实位置重定位；原行离开可视区即关闭（不保留悬空浮层）.png
+ M artifacts/B03/screenshots/other-sources/03-467-限高与内部滚动：上限取视口可用高度，滚到底可见最后一条来源，不牵动侧栏.png
+ M artifacts/B03/screenshots/other-sources/04-471-列表滚动时按真实位置重定位；原行离开可视区即关闭（不保留悬空浮层）.png
+ M artifacts/B03/screenshots/other-sources/05-500-501-原位刷新：来源增删后按稳定画师身份刷新；最后一个来源消失即关闭且入口消失；筛选排除即关闭.png
+ M artifacts/B03/screenshots/other-sources/06-501-522-过滤掉锚定画师后浮层随结果集关闭（不经外部点击），不转指相邻行.png
+ M artifacts/B03/screenshots/other-sources/07-501-522-排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）.png
+ M artifacts/B03/screenshots/panel-shell/01-119-1004-500px-覆盖式侧栏：展开不改-#app-顶栏宽度，P1-P2-Y-按稳定顺序，关闭不重置勾选与页面-侧栏开合与行内来源.png
+ M artifacts/B03/screenshots/panel-shell/01-506-输入法组合中的回车不提交检索；compositionend-后回车才提交（组合中不吞字符）.png
+ M artifacts/B03/screenshots/panel-shell/01-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+ M artifacts/B03/screenshots/panel-shell/02-119-1004-500px-覆盖式侧栏：展开不改-#app-顶栏宽度，P1-P2-Y-按稳定顺序，关闭不重置勾选与页面.png
+ M artifacts/B03/screenshots/panel-shell/03-127-离栏收起：指针真正离开经短延迟收起；延迟内回到侧栏取消；有焦点-编辑中不收起；Esc-明确关闭.png
+ M artifacts/B03/screenshots/panel-shell/04-129-否定项：不存在独立左主导航（无抽屉容器-无-252px-展开层），左侧唯一侧栏为-500px-覆盖式.png
+ M artifacts/B03/screenshots/panel-shell/05-506-头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起.png
+ M artifacts/B03/screenshots/panel-shell/06-506-输入法组合中的回车不提交检索；compositionend-后回车才提交（组合中不吞字符）.png
+ M artifacts/B03/screenshots/panel-shell/07-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+ M artifacts/B03/screenshots/panel-shell/09-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+ M artifacts/B03/screenshots/panel-shell/10-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+ M artifacts/B03/screenshots/panel-shell/11-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+ M artifacts/B03/screenshots/platform-accounts/01-1096-1044：面板渲染——P-D-登录入口恰两处、Y-无入口、无备注-改名控件、无新增导航项.png
+ M artifacts/B03/screenshots/platform-accounts/02-1098-(1)(2)(3)：Pixiv-登录——受控窗口流程自动完成（无手贴）、账号恰三字段出现.png
+ M artifacts/B03/screenshots/platform-accounts/03-1097-(1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端.png
+ M artifacts/B03/screenshots/platform-connection/01-815-(1)(2)：断链横幅可见、已渲染内容保留；恢复后自动消隐.png
+ M artifacts/B03/screenshots/platform-connection/02-816-(1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默）.png
+ M artifacts/B03/screenshots/review-workbench-decide/01-491-AI-闸门-UI：任务原文呈现、建议待闸门、批准-驳回动作与处理结果-AI-闸门.png
+ M artifacts/B03/screenshots/review-workbench-decide/02-491-AI-闸门-UI：任务原文呈现、建议待闸门、批准-驳回动作与处理结果.png
+ M artifacts/B03/screenshots/review-workbench-decide/03-493-Y-P-来源链接与作者-UID：真实来源域可点击链接、UID-逐条字段、缺失不可用不拼假链接-来源链接与作者UID.png
+ M artifacts/B03/screenshots/review-workbench-decide/04-493-Y-P-来源链接与作者-UID：真实来源域可点击链接、UID-逐条字段、缺失不可用不拼假链接.png
+ M artifacts/B03/screenshots/review-workbench-decide/05-473-496-空确认拒绝（UI）：缺主作者的确认-→-服务端-400-missing_main_artist-如实反馈，不虚假结项-空确认拒绝.png
+ M artifacts/B03/screenshots/review-workbench-decide/06-473-496-空确认拒绝（UI）：缺主作者的确认-→-服务端-400-missing_main_artist-如实反馈，不虚假结项.png
+ M artifacts/B03/screenshots/review-workbench-decide/07-473-496-真实参数提交（UI）：主作者+参与者确认-→-resolved、归属建立-真实参数确认.png
+ M artifacts/B03/screenshots/review-workbench-decide/08-473-496-真实参数提交（UI）：主作者+参与者确认-→-resolved、归属建立.png
+ M artifacts/B03/screenshots/review-workbench-decide/09-497-G518-批准预览（UI）：源-目标路径、身份、依据、风险与批准范围可见-批准预览.png
+ M artifacts/B03/screenshots/review-workbench-decide/10-497-G518-批准预览（UI）：源-目标路径、身份、依据、风险与批准范围可见.png
+ M artifacts/B03/screenshots/review-workbench-failure/01-485-491-492-网络失败反馈（UI）：写请求网络拒绝-→-真实反馈，未完成编辑保留，不自动重放-网络失败反馈.png
+ M artifacts/B03/screenshots/review-workbench-failure/02-485-491-492-网络失败反馈（UI）：写请求网络拒绝-→-真实反馈，未完成编辑保留，不自动重放.png
+ M artifacts/B03/screenshots/review-workbench-failure/03-485-492-坏响应反馈（UI）：服务端已提交但响应无法解析-→-结果未知需核对，提供刷新核对入口-坏响应结果未知.png
+ M artifacts/B03/screenshots/review-workbench-failure/04-485-492-坏响应反馈（UI）：服务端已提交但响应无法解析-→-结果未知需核对，提供刷新核对入口.png
+ M artifacts/B03/screenshots/review-workbench-failure/05-493-514-明暗成对（UI）：dark-主题下卡片底-文字成对适配，白底白字不复现-明暗成对.png
+ M artifacts/B03/screenshots/review-workbench-failure/06-493-514-明暗成对（UI）：dark-主题下卡片底-文字成对适配，白底白字不复现.png
+ M artifacts/B03/screenshots/review-workbench-failure/07-492-498-导出导入-round-trip（UI）：导出文件经导入控件原样导回-→-导入完成-导出导入round-trip.png
+ M artifacts/B03/screenshots/review-workbench-failure/08-492-498-导出导入-round-trip（UI）：导出文件经导入控件原样导回-→-导入完成.png
+ M artifacts/B03/screenshots/review-workbench-failure/09-492-513-坏响应导入（UI）：导入事务已提交但响应无法解析-→-结果未知需核对，刷新核对后可见已导入-坏响应导入结果未知.png
+ M artifacts/B03/screenshots/review-workbench-failure/10-492-513-坏响应导入（UI）：导入事务已提交但响应无法解析-→-结果未知需核对，刷新核对后可见已导入.png
+ M artifacts/B03/screenshots/review-workbench-list/01-493-工作台功能清单：列表-计数-筛选-备注保存-结论即存-撤销-不可撤销真实反馈-工作台功能清单.png
+ M artifacts/B03/screenshots/review-workbench-list/02-493-工作台功能清单：列表-计数-筛选-备注保存-结论即存-撤销-不可撤销真实反馈.png
+ M artifacts/B03/screenshots/review-workbench-list/03-493-主题复用：卡片圆角-4px、按钮-#c2e7ff、列表底-#e9eef6；反例不复用局部规则-主题复用核对.png
+ M artifacts/B03/screenshots/review-workbench-list/04-493-主题复用：卡片圆角-4px、按钮-#c2e7ff、列表底-#e9eef6；反例不复用局部规则.png
+ M artifacts/B03/screenshots/review-workbench-list/05-499-深链定位：#-review-itemId-精确选中该记录，不弹二次摘要页-深链-itemId.png
+ M artifacts/B03/screenshots/review-workbench-list/06-499-深链定位：#-review-itemId-精确选中该记录，不弹二次摘要页.png
+ M artifacts/B03/screenshots/review-workbench-list/07-499-深链定位：#-review-issue=-sharedIssueId-精确匹配同一事项-深链-issue.png
+ M artifacts/B03/screenshots/review-workbench-list/08-499-深链定位：#-review-issue=-sharedIssueId-精确匹配同一事项.png
+ M artifacts/B03/screenshots/review-workbench-list/09-499-未找到退路：issue-无对应事项-→-未找到态＋列表退路，不猜测定位-未找到退路.png
+ M artifacts/B03/screenshots/review-workbench-list/10-499-未找到退路：issue-无对应事项-→-未找到态＋列表退路，不猜测定位.png
+ M artifacts/B03/screenshots/review-workbench-list/11-493-review-changed-重取：另一客户端写入后列表无刷新更新-review-changed-重取.png
+ M artifacts/B03/screenshots/review-workbench-list/12-493-review-changed-重取：另一客户端写入后列表无刷新更新.png
+ M artifacts/B03/screenshots/review-workbench-list/13-499-520-深链定位与筛选协调：目标被筛选隐藏时清筛选显出目标卡，不误报不存在-深链与筛选协调.png
+ M artifacts/B03/screenshots/review-workbench-list/14-499-520-深链定位与筛选协调：目标被筛选隐藏时清筛选显出目标卡，不误报不存在.png
+ M artifacts/B03/screenshots/row-state/01-120-1005-状态与名称同行、整行底色三态；异常优先于扫描中；排队中不显示为扫描中.png
+ M artifacts/B03/screenshots/row-state/02-121-1006-多条真实状态全部直显；错误-进度文字可聚焦可点，目标未注册时如实提示、不假跳转.png
+ M artifacts/B03/screenshots/row-state/04-74-最近一次成功抓取日期固定-YY.MM.DD；无可靠记录显示---.png
+ M artifacts/B03/screenshots/row-state/05-480-512-社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员-归属.png
+ M artifacts/B03/screenshots/row-state/06-507-名称单行省略：超宽尾部省略、完整名经-title-aria-可读，不压掉状态与来源按钮.png
+ M artifacts/B03/screenshots/row-state/07-508-来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）.png
+ M artifacts/B03/screenshots/row-state/08-26-悬停显示已知其他名称：title-列出曾用-其他平台名，当前名与省略文本不被改写.png
+ M artifacts/B03/screenshots/smoke/01-m0-smoke-empty-shell.png
+ M artifacts/B03/screenshots/source-manager/01-126(5)-513-添加来源：真实写端点入库、回执不遮挡不滚动；仅「查看画师」定位，不可见如实提示.png
+ M artifacts/B03/screenshots/source-manager/01-126-叠加式模态：居中、侧栏保持、Esc-只关模态、焦点圈定在模态内、背景点击不生效.png
+ M artifacts/B03/screenshots/source-manager/02-126(5)-513-添加来源：真实写端点入库、回执不遮挡不滚动；仅「查看画师」定位，不可见如实提示.png
+ M artifacts/B03/screenshots/source-manager/03-126(5)-改名-标无效-恢复-删除：全部经真实-PATCH-DELETE-生效，失败不假成功.png
+ M artifacts/B03/screenshots/source-manager/04-505-候选摘要与依据展开：只显示基本信息、缺主页写未核实、弱证据空依据如实说明、无候选编号不假确认.png
+ M artifacts/B03/screenshots/source-manager/05-505-识别不确定-不可达：如实说明未产生候选，不伪造结论.png
+ M artifacts/B04/construction-plan.md
+ M artifacts/B04/fill.json
+ M artifacts/B04/m1-report.md
+ M artifacts/B04/rule-table.md
+ M ledger/README.md
+ M ledger/SCHEDULE.md
+ M sources/SOURCE_RECORD.json
+ M src/server/artist-panel/query.js
+ M src/server/artist-panel/stream.js
+ M src/server/crawl/engine.js
+ M src/server/crawl/repository.js
+ M src/server/crawl/rounds.js
+ M src/server/crawl/routes.js
+ M src/server/crawl/scheduler.js
+ M src/server/identity/binding.js
+ M src/server/identity/identify.js
+ M src/server/identity/societies.js
+ M src/server/main.js
+ M src/server/platform/adapters/danbooru.js
+ M src/server/platform/adapters/pixiv.js
+ M src/server/platform/adapters/yandere.js
+ M src/server/platform/cache-governor.js
+ M src/server/platform/port-pool.js
+ M src/server/platform/port-qualification.js
+ M src/server/platform/refresh.js
+ M src/server/platform/works/admission.js
+ M src/server/platform/works/backfill.js
+ M src/web/App.vue
+ M src/web/main.js
+ M src/web/shell/AppBar.vue
+ M src/web/shell/routes.js
+ M src/web/shell/store.js
+ M src/web/shell/theme.js
+ M src/web/shell/tokens.json
+ M tests/e2e/account-buttons-interaction.spec.js
+ M tests/e2e/account-buttons-visual.spec.js
+ M tests/e2e/artist-panel/exception-filter.spec.js
+ M tests/e2e/artist-panel/row-state.spec.js
+ M tests/e2e/fixtures/m5-env.js
+ M tests/e2e/fixtures/platform-env.js
+ M tests/integration/crawl/rescan-queue.test.js
+ M tests/integration/crawl/rounds.test.js
+ M tests/integration/identity/_fixture.js
+ M tests/integration/identity/schema-negative.test.js
+ M tests/integration/platform/port-qualification.test.js
+ M tests/integration/server/db.test.js
+ M tests/unit/crawl/_crawl-fixture.js
+ M tests/unit/platform/cache-governor.test.js
+ M tests/unit/platform/egress-whitelist.test.js
+ M tests/unit/platform/m7-negatives.test.js
+ M tests/unit/platform/port-pool-helpers.js
+ M tests/unit/platform/port-qualification.test.js
+ M tests/unit/web/routes.test.js
+ M tools/verify-readers.mjs
+?? artifacts/B03/screenshots/_diag-meta/
+?? artifacts/B03/screenshots/_tmp-m2f03-probe/
+?? artifacts/B03/screenshots/account-buttons-interaction/01-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）-s3-右键菜单-停用项待选.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-144-真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4-SR-M3-B06；r6-B12-已登记移交）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）-s6-恢复后按钮态.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）-s5-保存失败后按钮态.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-162-真实-DB-写失败反馈真实原因：SQLite-RAISE-注入后旧状态与按钮保留、失败原因可见（r5-SR-M3-B15）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-184-详细记录入口为真实可点控件、点击进入审核工作台（r4-控件性断言保留；行为随-M4-接收改造）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/01-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/02-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）-s4-保存成功后按钮态.png
+?? artifacts/B03/screenshots/account-buttons-interaction/02-144-真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4-SR-M3-B06；r6-B12-已登记移交）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/02-144-账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页-URL（r6-B12-已登记移交）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/02-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/02-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/03-144-145-右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4-SR-M3-B06）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/03-162-真实-DB-写失败反馈真实原因：SQLite-RAISE-注入后旧状态与按钮保留、失败原因可见（r5-SR-M3-B15）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/03-184-详细记录入口为真实可点控件、点击进入审核工作台（r4-控件性断言保留；行为随-M4-接收改造）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/03-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/04-144-账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页-URL（r6-B12-已登记移交）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/04-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）-s6-恢复后按钮态.png
+?? artifacts/B03/screenshots/account-buttons-interaction/04-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/04-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）-s5-保存失败后按钮态.png
+?? artifacts/B03/screenshots/account-buttons-interaction/05-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/05-162-保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4-SR-M3-B06）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/05-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/06-162-真实-DB-写失败反馈真实原因：SQLite-RAISE-注入后旧状态与按钮保留、失败原因可见（r5-SR-M3-B15）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/06-184-详细记录入口为真实可点控件、点击进入审核工作台（r4-控件性断言保留；行为随-M4-接收改造）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/07-144-账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页-URL（r6-B12-已登记移交）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/07-145-恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5-SR-M3-B13）.png
+?? artifacts/B03/screenshots/account-buttons-interaction/08-184-详细记录入口携带同一故障-ID、点击进入审核工作台并携带同一-issue（M4-接收，原占位提示被真实路由取代）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-175-已确认主页故障按钮主色-#A54438、未核验阶段不提前标色（G-CAND-183）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-176-身份-归属待确认按钮主色-#66509B-且与主页故障色独立（G-CAND-184）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-177-两类按钮浅底＋彩色边框＋同色文字，不回退灰边框-实心填充（G-CAND-185）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-178-双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-179-状态边框固定-2px、solid、对应状态色；键盘焦点框呈现-PENDING-不作验收（G-CAND-187）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-180-深色主题保持-#A54438-与-#66509B-两主色不变（G-CAND-188）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-181-双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-182-紫点直径-6px-且位于按钮边框内侧、不外溢（G-CAND-190）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-183-深色主题低饱和暗底且保留主色-2px-边框-对应色文字（G-CAND-191）.png
+?? artifacts/B03/screenshots/account-buttons-visual/01-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+?? artifacts/B03/screenshots/account-buttons-visual/02-176-身份-归属待确认按钮主色-#66509B-且与主页故障色独立（G-CAND-184）.png
+?? artifacts/B03/screenshots/account-buttons-visual/02-178-双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）.png
+?? artifacts/B03/screenshots/account-buttons-visual/02-179-状态边框固定-2px、solid、对应状态色；键盘焦点框呈现-PENDING-不作验收（G-CAND-187）.png
+?? artifacts/B03/screenshots/account-buttons-visual/02-181-双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）.png
+?? artifacts/B03/screenshots/account-buttons-visual/03-177-两类按钮浅底＋彩色边框＋同色文字，不回退灰边框-实心填充（G-CAND-185）.png
+?? artifacts/B03/screenshots/account-buttons-visual/03-179-状态边框固定-2px、solid、对应状态色；键盘焦点框呈现-PENDING-不作验收（G-CAND-187）.png
+?? artifacts/B03/screenshots/account-buttons-visual/03-182-紫点直径-6px-且位于按钮边框内侧、不外溢（G-CAND-190）.png
+?? artifacts/B03/screenshots/account-buttons-visual/04-178-双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）.png
+?? artifacts/B03/screenshots/account-buttons-visual/04-180-深色主题保持-#A54438-与-#66509B-两主色不变（G-CAND-188）.png
+?? artifacts/B03/screenshots/account-buttons-visual/04-183-深色主题低饱和暗底且保留主色-2px-边框-对应色文字（G-CAND-191）.png
+?? artifacts/B03/screenshots/account-buttons-visual/05-179-状态边框固定-2px、solid、对应状态色；键盘焦点框呈现-PENDING-不作验收（G-CAND-187）.png
+?? artifacts/B03/screenshots/account-buttons-visual/05-181-双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）.png
+?? artifacts/B03/screenshots/account-buttons-visual/05-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+?? artifacts/B03/screenshots/account-buttons-visual/06-180-深色主题保持-#A54438-与-#66509B-两主色不变（G-CAND-188）.png
+?? artifacts/B03/screenshots/account-buttons-visual/06-182-紫点直径-6px-且位于按钮边框内侧、不外溢（G-CAND-190）.png
+?? artifacts/B03/screenshots/account-buttons-visual/07-181-双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）.png
+?? artifacts/B03/screenshots/account-buttons-visual/07-183-深色主题低饱和暗底且保留主色-2px-边框-对应色文字（G-CAND-191）.png
+?? artifacts/B03/screenshots/account-buttons-visual/08-182-紫点直径-6px-且位于按钮边框内侧、不外溢（G-CAND-190）.png
+?? artifacts/B03/screenshots/account-buttons-visual/08-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+?? artifacts/B03/screenshots/account-buttons-visual/09-183-深色主题低饱和暗底且保留主色-2px-边框-对应色文字（G-CAND-191）.png
+?? artifacts/B03/screenshots/account-buttons-visual/09-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+?? artifacts/B03/screenshots/account-buttons-visual/10-184-悬停提示含故障类型-原因-是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）.png
+?? artifacts/B03/screenshots/blacklist/
+?? artifacts/B03/screenshots/dashboard-shell/
+?? artifacts/B03/screenshots/exception-filter/01-185-189-与名称搜索互斥：进入异常筛选即退出名称搜索并保留草稿；退出恢复并应用；新搜索自动退出筛选.png
+?? artifacts/B03/screenshots/exception-filter/01-192-196-集合真实归零：自动退出筛选并在结果区顶部给一次-3-秒说明，不滚动不抢焦点.png
+?? artifacts/B03/screenshots/exception-filter/01-193-反例：筛选内更新不出现「新增-N-位画师」类提示，明细不在左侧复制.png
+?? artifacts/B03/screenshots/exception-filter/02-186-194-待办集合未归零时：自动定位下一位相邻画师（无后继退前一位），不循环回顶、不触发处理.png
+?? artifacts/B03/screenshots/exception-filter/02-193-反例：筛选内更新不出现「新增-N-位画师」类提示，明细不在左侧复制.png
+?? artifacts/B03/screenshots/exception-filter/03-186-194-待办集合未归零时：自动定位下一位相邻画师（无后继退前一位），不循环回顶、不触发处理.png
+?? artifacts/B03/screenshots/exception-filter/03-192-196-集合真实归零：自动退出筛选并在结果区顶部给一次-3-秒说明，不滚动不抢焦点.png
+?? artifacts/B03/screenshots/fast-scroll/01-122-1007-拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示.png
+?? artifacts/B03/screenshots/fast-scroll/02-122-1007-点击轨道空白按比例定位；定位不改勾选、不重排、不触发抓取.png
+?? artifacts/B03/screenshots/fast-scroll/03-122-无溢出时不渲染滑块（不保留不可交互控件）.png
+?? artifacts/B03/screenshots/fast-scroll/04-122-拖动取消与销毁：pointercancel-结束拖动并注销监听；组件销毁后-window-无残留回调.png
+?? artifacts/B03/screenshots/logs-modal/
+?? artifacts/B03/screenshots/other-sources/02-467-限高与内部滚动：上限取视口可用高度，滚到底可见最后一条来源，不牵动侧栏.png
+?? artifacts/B03/screenshots/other-sources/03-471-列表滚动时按真实位置重定位；原行离开可视区即关闭（不保留悬空浮层）.png
+?? artifacts/B03/screenshots/other-sources/03-500-501-原位刷新：来源增删后按稳定画师身份刷新；最后一个来源消失即关闭且入口消失；筛选排除即关闭.png
+?? artifacts/B03/screenshots/other-sources/04-500-501-原位刷新：来源增删后按稳定画师身份刷新；最后一个来源消失即关闭且入口消失；筛选排除即关闭.png
+?? artifacts/B03/screenshots/other-sources/04-501-522-过滤掉锚定画师后浮层随结果集关闭（不经外部点击），不转指相邻行.png
+?? artifacts/B03/screenshots/other-sources/05-501-522-排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）.png
+?? artifacts/B03/screenshots/other-sources/05-501-522-过滤掉锚定画师后浮层随结果集关闭（不经外部点击），不转指相邻行.png
+?? artifacts/B03/screenshots/other-sources/06-501-522-排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）.png
+?? artifacts/B03/screenshots/paging/
+?? artifacts/B03/screenshots/panel-shell/01-127-离栏收起：指针真正离开经短延迟收起；延迟内回到侧栏取消；有焦点-编辑中不收起；Esc-明确关闭.png
+?? artifacts/B03/screenshots/panel-shell/01-129-否定项：不存在独立左主导航（无抽屉容器-无-252px-展开层），左侧唯一侧栏为-500px-覆盖式.png
+?? artifacts/B03/screenshots/panel-shell/01-506-头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起.png
+?? artifacts/B03/screenshots/panel-shell/01-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+?? artifacts/B03/screenshots/panel-shell/01-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/panel-shell/02-129-否定项：不存在独立左主导航（无抽屉容器-无-252px-展开层），左侧唯一侧栏为-500px-覆盖式.png
+?? artifacts/B03/screenshots/panel-shell/02-506-头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起.png
+?? artifacts/B03/screenshots/panel-shell/02-506-输入法组合中的回车不提交检索；compositionend-后回车才提交（组合中不吞字符）.png
+?? artifacts/B03/screenshots/panel-shell/02-509-空库与加载中：零数据给「用搜索框添加」，不冒充无匹配.png
+?? artifacts/B03/screenshots/panel-shell/02-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+?? artifacts/B03/screenshots/panel-shell/02-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/panel-shell/03-506-头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起.png
+?? artifacts/B03/screenshots/panel-shell/03-506-输入法组合中的回车不提交检索；compositionend-后回车才提交（组合中不吞字符）.png
+?? artifacts/B03/screenshots/panel-shell/03-509-空库与加载中：零数据给「用搜索框添加」，不冒充无匹配.png
+?? artifacts/B03/screenshots/panel-shell/03-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+?? artifacts/B03/screenshots/panel-shell/03-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+?? artifacts/B03/screenshots/panel-shell/04-506-输入法组合中的回车不提交检索；compositionend-后回车才提交（组合中不吞字符）.png
+?? artifacts/B03/screenshots/panel-shell/04-509-空库与加载中：零数据给「用搜索框添加」，不冒充无匹配.png
+?? artifacts/B03/screenshots/panel-shell/04-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+?? artifacts/B03/screenshots/panel-shell/04-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+?? artifacts/B03/screenshots/panel-shell/04-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+?? artifacts/B03/screenshots/panel-shell/05-509-空库与加载中：零数据给「用搜索框添加」，不冒充无匹配.png
+?? artifacts/B03/screenshots/panel-shell/05-509-空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试.png
+?? artifacts/B03/screenshots/panel-shell/05-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+?? artifacts/B03/screenshots/panel-shell/05-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/panel-shell/06-509-空库与加载中：零数据给「用搜索框添加」，不冒充无匹配.png
+?? artifacts/B03/screenshots/panel-shell/06-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+?? artifacts/B03/screenshots/panel-shell/06-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+?? artifacts/B03/screenshots/panel-shell/07-510-双计数：筛选生效显示「已选总数-N-·-当前筛选内已选-M」，无筛选只显示总数.png
+?? artifacts/B03/screenshots/panel-shell/07-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+?? artifacts/B03/screenshots/panel-shell/07-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/panel-shell/08-511-单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选.png
+?? artifacts/B03/screenshots/panel-shell/08-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/panel-shell/09-66-平台+稳定账号-UID-精确检索并定位：命中项与记录一致、无副作用（不写绑定-不建画师-不发任务）.png
+?? artifacts/B03/screenshots/port-card-states/
+?? artifacts/B03/screenshots/port-live/
+?? artifacts/B03/screenshots/port-monitor/
+?? artifacts/B03/screenshots/preview/
+?? artifacts/B03/screenshots/results-artist-groups/
+?? artifacts/B03/screenshots/results-kpi/
+?? artifacts/B03/screenshots/results-paging/
+?? artifacts/B03/screenshots/results-restart/
+?? artifacts/B03/screenshots/results-search/
+?? artifacts/B03/screenshots/results-session/
+?? artifacts/B03/screenshots/results-source-filter/
+?? artifacts/B03/screenshots/results-toast-region/
+?? artifacts/B03/screenshots/results-toasts/
+?? artifacts/B03/screenshots/review-workbench-decide/01-497-G518-批准预览（UI）：源-目标路径、身份、依据、风险与批准范围可见-批准预览.png
+?? artifacts/B03/screenshots/review-workbench-decide/02-497-G518-批准预览（UI）：源-目标路径、身份、依据、风险与批准范围可见.png
+?? artifacts/B03/screenshots/review-workbench-failure/01-493-514-明暗成对（UI）：dark-主题下卡片底-文字成对适配，白底白字不复现-明暗成对.png
+?? artifacts/B03/screenshots/review-workbench-failure/02-493-514-明暗成对（UI）：dark-主题下卡片底-文字成对适配，白底白字不复现.png
+?? artifacts/B03/screenshots/review-workbench-failure/03-492-498-导出导入-round-trip（UI）：导出文件经导入控件原样导回-→-导入完成-导出导入round-trip.png
+?? artifacts/B03/screenshots/review-workbench-failure/04-492-498-导出导入-round-trip（UI）：导出文件经导入控件原样导回-→-导入完成.png
+?? artifacts/B03/screenshots/review-workbench-failure/05-492-513-坏响应导入（UI）：导入事务已提交但响应无法解析-→-结果未知需核对，刷新核对后可见已导入-坏响应导入结果未知.png
+?? artifacts/B03/screenshots/review-workbench-failure/06-492-513-坏响应导入（UI）：导入事务已提交但响应无法解析-→-结果未知需核对，刷新核对后可见已导入.png
+?? artifacts/B03/screenshots/rotate-download/
+?? artifacts/B03/screenshots/row-state/01-123-1008-非错误状态只导航-查看：不启动重扫、不改任务与勾选（目标在-B04-注册，本批如实提示）.png
+?? artifacts/B03/screenshots/row-state/01-26-悬停显示已知其他名称：title-列出曾用-其他平台名，当前名与省略文本不被改写.png
+?? artifacts/B03/screenshots/row-state/01-480-512-社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员-归属.png
+?? artifacts/B03/screenshots/row-state/01-507-名称单行省略：超宽尾部省略、完整名经-title-aria-可读，不压掉状态与来源按钮.png
+?? artifacts/B03/screenshots/row-state/01-74-最近一次成功抓取日期固定-YY.MM.DD；无可靠记录显示---.png
+?? artifacts/B03/screenshots/row-state/02-121-1006-多条真实状态全部直显；错误-进度文字可聚焦可点，报错未注册如实提示、任务目标（B04-§5.4）真实导航、不假跳转.png
+?? artifacts/B03/screenshots/row-state/02-480-512-社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员-归属.png
+?? artifacts/B03/screenshots/row-state/02-507-名称单行省略：超宽尾部省略、完整名经-title-aria-可读，不压掉状态与来源按钮.png
+?? artifacts/B03/screenshots/row-state/02-508-来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）.png
+?? artifacts/B03/screenshots/row-state/03-123-1008-非错误状态只导航-查看：不启动重扫、不改任务与勾选（目标在-B04-§5.4-注册，落到真实任务深链）.png
+?? artifacts/B03/screenshots/row-state/03-26-悬停显示已知其他名称：title-列出曾用-其他平台名，当前名与省略文本不被改写.png
+?? artifacts/B03/screenshots/row-state/03-507-名称单行省略：超宽尾部省略、完整名经-title-aria-可读，不压掉状态与来源按钮.png
+?? artifacts/B03/screenshots/row-state/03-508-来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）.png
+?? artifacts/B03/screenshots/row-state/04-26-悬停显示已知其他名称：title-列出曾用-其他平台名，当前名与省略文本不被改写.png
+?? artifacts/B03/screenshots/row-state/04-508-来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）.png
+?? artifacts/B03/screenshots/row-state/05-26-悬停显示已知其他名称：title-列出曾用-其他平台名，当前名与省略文本不被改写.png
+?? artifacts/B03/screenshots/runtime-page/
+?? artifacts/B03/screenshots/source-manager/01-505-候选摘要与依据展开：只显示基本信息、缺主页写未核实、弱证据空依据如实说明、无候选编号不假确认.png
+?? artifacts/B03/screenshots/source-manager/02-126(5)-改名-标无效-恢复-删除：全部经真实-PATCH-DELETE-生效，失败不假成功.png
+?? artifacts/B03/screenshots/source-manager/02-505-识别不确定-不可达：如实说明未产生候选，不伪造结论.png
+?? artifacts/B03/screenshots/source-manager/03-505-候选摘要与依据展开：只显示基本信息、缺主页写未核实、弱证据空依据如实说明、无候选编号不假确认.png
+?? artifacts/B03/screenshots/source-manager/04-505-识别不确定-不可达：如实说明未产生候选，不伪造结论.png
+?? artifacts/B03/screenshots/tag-display/
+?? artifacts/B03/screenshots/task-identity/
+?? artifacts/B03/screenshots/task-last-round/
+?? artifacts/B03/screenshots/task-main-source-inherit/
+?? artifacts/B03/screenshots/task-notes/
+?? artifacts/B03/screenshots/task-other-source-scroll/
+?? artifacts/B03/screenshots/task-other-sources/
+?? artifacts/B03/screenshots/task-page/
+?? artifacts/B03/screenshots/task-scroll-edge/
+?? artifacts/B03/screenshots/task-scroll/
+?? artifacts/B03/screenshots/task-split-ratio/
+?? artifacts/B03/screenshots/task-sup/
+?? artifacts/B03/screenshots/waterfall/
+?? artifacts/B03/screenshots/zz-dbg/
+?? artifacts/B03/screenshots/zz-debug/
+?? artifacts/B04/evidence/m2-e2e.txt
+?? artifacts/B04/evidence/m2-migrate.txt
+?? artifacts/B04/evidence/m2-node.txt
+?? artifacts/B04/evidence/m2-r1b-grep.txt
+?? artifacts/B04/evidence/m3-e2e.txt
+?? artifacts/B04/evidence/m3-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r10-e01e02-baseline.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r10-e01e02-before-after.txt
+?? artifacts/B04/evidence/m3m4-srfix-r10-e02-gap.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r10-e02-timeline-diag.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r10-e02-timelines.txt
+?? artifacts/B04/evidence/m3m4-srfix-r10-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-apply-pointers.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r11-apply-pointers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-build.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-e2e-exit.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-fill-before.json
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointer-final.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointer-final.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointer-remap.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointer-remap.txt
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointers.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r11-pointers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r2-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r2-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r2-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r2-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-counterexample.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-e2e-target.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r3-probe.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r3-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-e01-before.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-e01-counter-a.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-e01-counter-b.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-e2e-target.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r4-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-candidate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-counter-e02.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-counter-e03.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-counter-e04.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-e01-before-after.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-e2e-edge.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-node-narrow.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-probe.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r5-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r5-unit-scroll.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-batch-table.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-candidate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-counter-e01-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-counter-e01-unit.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-counter-e02.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-e05-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-e2e-full.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-e2e-target.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-probe-grep.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-size.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-unit.txt
+?? artifacts/B04/evidence/m3m4-srfix-r6-verifiers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-batch-table.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-candidate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-e02-pointers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-e2e-full-rerun.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-e2e-full.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-e2e-target.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-integration.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-probe-after.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-probe-before.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-probe.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r7-size.txt
+?? artifacts/B04/evidence/m3m4-srfix-r7-verifiers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-before.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-build.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-pointers.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r8-pointers.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-probe-after.txt
+?? artifacts/B04/evidence/m3m4-srfix-r8-probe.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r9-build.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-e01-probe.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-e2e.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-gate.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-hanging-after.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-hanging-before.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-ndu.mjs
+?? artifacts/B04/evidence/m3m4-srfix-r9-ndu.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-node.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-repro-artifact.txt
+?? artifacts/B04/evidence/m3m4-srfix-r9-target.txt
+?? artifacts/B04/evidence/m4-anchor-scan.cjs
+?? artifacts/B04/evidence/m4-e2e.txt
+?? artifacts/B04/evidence/m4-node.txt
+?? artifacts/B04/evidence/m4-srfix-verify.txt
+?? artifacts/B04/evidence/m4-sup.txt
+?? artifacts/B04/evidence/m4fix-labels-scan.cjs
+?? artifacts/B04/evidence/m5-e2e.txt
+?? artifacts/B04/evidence/m5-gate-main.txt
+?? artifacts/B04/evidence/m5-gate.txt
+?? artifacts/B04/evidence/m5-node.txt
+?? artifacts/B04/evidence/m5-r1-e01.txt
+?? artifacts/B04/evidence/m5-r1-e02-after.txt
+?? artifacts/B04/evidence/m5-r1-e02-before.txt
+?? artifacts/B04/evidence/m5-r1-e03.txt
+?? artifacts/B04/evidence/m5-r1-e2e.txt
+?? artifacts/B04/evidence/m5-r1-gate.txt
+?? artifacts/B04/evidence/m5-r1-node.txt
+?? artifacts/B04/evidence/m5-r10-gate-main.txt
+?? artifacts/B04/evidence/m5-r10-seedaccount-after.txt
+?? artifacts/B04/evidence/m5-r10-seedaccount-before.txt
+?? artifacts/B04/evidence/m5-r2-after.txt
+?? artifacts/B04/evidence/m5-r2-b03-red.txt
+?? artifacts/B04/evidence/m5-r2-before.txt
+?? artifacts/B04/evidence/m5-r2-gate.txt
+?? artifacts/B04/evidence/m5-r2-loc.txt
+?? artifacts/B04/evidence/m5-r3-build.txt
+?? artifacts/B04/evidence/m5-r3-e01-after.txt
+?? artifacts/B04/evidence/m5-r3-e01-before.txt
+?? artifacts/B04/evidence/m5-r3-e01-ui.txt
+?? artifacts/B04/evidence/m5-r3-e02-after.txt
+?? artifacts/B04/evidence/m5-r3-e02-before.txt
+?? artifacts/B04/evidence/m5-r3-e02-probe.mjs
+?? artifacts/B04/evidence/m5-r3-e03-after.txt
+?? artifacts/B04/evidence/m5-r3-e03-before.txt
+?? artifacts/B04/evidence/m5-r3-e04-after.txt
+?? artifacts/B04/evidence/m5-r3-e04-before.txt
+?? artifacts/B04/evidence/m5-r3-e2e.txt
+?? artifacts/B04/evidence/m5-r3-gate.txt
+?? artifacts/B04/evidence/m5-r3-node.txt
+?? artifacts/B04/evidence/m5-r4-build.txt
+?? artifacts/B04/evidence/m5-r4-e01-after.txt
+?? artifacts/B04/evidence/m5-r4-e01-before.txt
+?? artifacts/B04/evidence/m5-r4-e2e.txt
+?? artifacts/B04/evidence/m5-r4-gate.txt
+?? artifacts/B04/evidence/m5-r4-node.txt
+?? artifacts/B04/evidence/m5-r5-e01a-after.txt
+?? artifacts/B04/evidence/m5-r5-e01a-before.txt
+?? artifacts/B04/evidence/m5-r5-e01b-after.txt
+?? artifacts/B04/evidence/m5-r5-e01b-before.txt
+?? artifacts/B04/evidence/m5-r5-e02-after.txt
+?? artifacts/B04/evidence/m5-r5-e02-before.txt
+?? artifacts/B04/evidence/m5-r5-e03-after.txt
+?? artifacts/B04/evidence/m5-r5-e03-before.txt
+?? artifacts/B04/evidence/m5-r5-e2e-other-sources.txt
+?? artifacts/B04/evidence/m5-r5-e2e.txt
+?? artifacts/B04/evidence/m5-r5-gate.txt
+?? artifacts/B04/evidence/m5-r6-b01-after.txt
+?? artifacts/B04/evidence/m5-r6-b01-before.txt
+?? artifacts/B04/evidence/m5-r6-e2e.txt
+?? artifacts/B04/evidence/m5-r6-gate.txt
+?? artifacts/B04/evidence/m5-r7-b01-after.txt
+?? artifacts/B04/evidence/m5-r7-b01-before.txt
+?? artifacts/B04/evidence/m5-r7-b02-after.txt
+?? artifacts/B04/evidence/m5-r7-b02-before.txt
+?? artifacts/B04/evidence/m5-r7-b03-after.txt
+?? artifacts/B04/evidence/m5-r7-b03-before.txt
+?? artifacts/B04/evidence/m5-r7b-gate-main.txt
+?? artifacts/B04/evidence/m5-r8-build.txt
+?? artifacts/B04/evidence/m5-r8-e01-after.txt
+?? artifacts/B04/evidence/m5-r8-e01-before.txt
+?? artifacts/B04/evidence/m5-r8-e02-after.txt
+?? artifacts/B04/evidence/m5-r8-e02-before.txt
+?? artifacts/B04/evidence/m5-r8-e03-diff.txt
+?? artifacts/B04/evidence/m5-r8-gate-main.txt
+?? artifacts/B04/evidence/m5-r8-gate.txt
+?? artifacts/B04/evidence/m5-r9-exports-after.txt
+?? artifacts/B04/evidence/m5-r9-exports-before.txt
+?? artifacts/B04/evidence/m5-r9-exports-call-after.txt
+?? artifacts/B04/evidence/m5-r9-gate-main.txt
+?? artifacts/B04/evidence/m5-sup.txt
+?? artifacts/B04/evidence/m6-b04-r-e2e.txt
+?? artifacts/B04/evidence/m6-b04-r-integration.txt
+?? artifacts/B04/evidence/m6-b04-r-red.txt
+?? artifacts/B04/evidence/m6-closeout.md
+?? artifacts/B04/evidence/m6-fillback-gate.txt
+?? artifacts/B04/evidence/m6-fix-r1-gate.txt
+?? artifacts/B04/evidence/m6-fix-r2b-gate.txt
+?? artifacts/B04/evidence/m6-fix-r3-gate.txt
+?? artifacts/B04/evidence/m6-fix-r4-gate.txt
+?? artifacts/B04/evidence/m6-fix-r5-gate.txt
+?? artifacts/B04/evidence/m6-fix-r6-gate.txt
+?? artifacts/B04/evidence/m6-gate-e2e.txt
+?? artifacts/B04/evidence/m6-gate-main.txt
+?? artifacts/B04/evidence/m6-gate-node.txt
+?? artifacts/B04/evidence/m6-gate-validators.txt
+?? artifacts/B04/evidence/m6-r2b-B01-after.txt
+?? artifacts/B04/evidence/m6-r2b-B01-before.txt
+?? artifacts/B04/evidence/m6-r2b-B02-after.txt
+?? artifacts/B04/evidence/m6-r2b-B02-before.txt
+?? artifacts/B04/evidence/m6-r2b-B03-after.txt
+?? artifacts/B04/evidence/m6-r2b-B03-before.txt
+?? artifacts/B04/evidence/m6-r2b-B04-after.txt
+?? artifacts/B04/evidence/m6-r2b-B04-before.txt
+?? artifacts/B04/evidence/m6-r2b-B05-after.txt
+?? artifacts/B04/evidence/m6-r2b-B05-before.txt
+?? artifacts/B04/evidence/m6-r2b-B06-after.txt
+?? artifacts/B04/evidence/m6-r2b-B06-before.txt
+?? artifacts/B04/evidence/m6-r2b-gate.txt
+?? artifacts/B04/evidence/m6-r3-E03-after.txt
+?? artifacts/B04/evidence/m6-r3-E03-before.txt
+?? artifacts/B04/evidence/m6-r3-E03-repro.mjs
+?? artifacts/B04/evidence/m6-r3-E06-after.txt
+?? artifacts/B04/evidence/m6-r3-E06-before.txt
+?? artifacts/B04/evidence/m6-r3-E06-measure.py
+?? artifacts/B04/evidence/m6-r3-E14-b-after.txt
+?? artifacts/B04/evidence/m6-r3-E14-b-before.txt
+?? artifacts/B04/evidence/m6-r3-E14-b-measure.py
+?? artifacts/B04/evidence/m6-r3-gate-batchplan.txt
+?? artifacts/B04/evidence/m6-r3-gate-batchtable.txt
+?? artifacts/B04/evidence/m6-r3-gate-build.txt
+?? artifacts/B04/evidence/m6-r3-gate-e2e-run1-flaky.txt
+?? artifacts/B04/evidence/m6-r3-gate-e2e.txt
+?? artifacts/B04/evidence/m6-r3-gate-node.txt
+?? artifacts/B04/evidence/m6-r3-gate-readers.txt
+?? artifacts/B04/evidence/m6-r3-gate-schedule.txt
+?? artifacts/B04/evidence/m6-r3b-gate-build.txt
+?? artifacts/B04/evidence/m6-r3b-gate-e2e.txt
+?? artifacts/B04/evidence/m6-r3b-gate-node.txt
+?? artifacts/B04/evidence/m6-r3b-gate-shell.txt
+?? artifacts/B04/evidence/m6-r3b-gate-validators.txt
+?? artifacts/B04/evidence/m6-r3b-poll-only.txt
+?? artifacts/B04/evidence/m6-r4-after.txt
+?? artifacts/B04/evidence/m6-r4-before.txt
+?? artifacts/B04/evidence/m6-r4-gate-build.txt
+?? artifacts/B04/evidence/m6-r4-gate-e2e.txt
+?? artifacts/B04/evidence/m6-r4-gate-node.txt
+?? artifacts/B04/evidence/m6-r4-gate-size.txt
+?? artifacts/B04/evidence/m6-r4-gate-validators.txt
+?? artifacts/B04/evidence/m6-r4-repro.mjs
+?? artifacts/B04/evidence/m6-r4-test-after.txt
+?? artifacts/B04/evidence/m6-r4-test-before.txt
+?? artifacts/B04/evidence/m6-r5-after.txt
+?? artifacts/B04/evidence/m6-r5-before.txt
+?? artifacts/B04/evidence/m6-r5-build.txt
+?? artifacts/B04/evidence/m6-r5-e2e.txt
+?? artifacts/B04/evidence/m6-r5-green.txt
+?? artifacts/B04/evidence/m6-r5-node-test.txt
+?? artifacts/B04/evidence/m6-r5-red.txt
+?? artifacts/B04/evidence/m6-r5-repro.mjs
+?? artifacts/B04/evidence/m6-sr5-session-reset.md
+?? artifacts/B04/evidence/m6-sr5-usage-limit.txt
+?? artifacts/B04/evidence/m6-sr6-session-switch.md
+?? artifacts/B04/evidence/open-deferred.md
+?? artifacts/B04/evidence/r9-e02-crossround-pre-r11.mjs
+?? artifacts/B04/evidence/r9-e02-ordering-pre-r11.mjs
+?? artifacts/B04/evidence/r9-e02-revisited-pre-r11.mjs
+?? artifacts/B04/fill.json.bak-m6
+?? artifacts/B04/gen-m5-seq-table.py
+?? artifacts/B04/m1-fillback-first-review-r1.md
+?? artifacts/B04/m1-fillback-remediation-r1.md
+?? artifacts/B04/m1-fillback-second-review-r1.md
+?? artifacts/B04/m1-fillback.md
+?? artifacts/B04/m2-fillback-first-review-r1.md
+?? artifacts/B04/m2-fillback.md
+?? artifacts/B04/m2-first-review-r1.md
+?? artifacts/B04/m2-first-review-r2.md
+?? artifacts/B04/m2-first-review-r3.md
+?? artifacts/B04/m2-first-review-r4.md
+?? artifacts/B04/m2-first-review-r5.md
+?? artifacts/B04/m2-first-review-r6.md
+?? artifacts/B04/m2-first-review-r7.md
+?? artifacts/B04/m2-remediation-r1.md
+?? artifacts/B04/m2-remediation-r2.md
+?? artifacts/B04/m2-remediation-r3.md
+?? artifacts/B04/m2-remediation-r4.md
+?? artifacts/B04/m2-remediation-r5.md
+?? artifacts/B04/m2-report.md
+?? artifacts/B04/m2-second-review-r1.md
+?? artifacts/B04/m2-second-review-r2.md
+?? artifacts/B04/m2-second-review-r3.md
+?? artifacts/B04/m2-second-review-r4.md
+?? artifacts/B04/m3-fillback-first-review-r1.md
+?? artifacts/B04/m3-fillback-first-review-r2.md
+?? artifacts/B04/m3-fillback.md
+?? artifacts/B04/m3-first-review-r1.md
+?? artifacts/B04/m3-report.md
+?? artifacts/B04/m3-second-review-fillback-r2.md
+?? artifacts/B04/m3-second-review-r1.md
+?? artifacts/B04/m3m4-fillback-first-review-r1.md
+?? artifacts/B04/m3m4-fillback-first-review-r2.md
+?? artifacts/B04/m3m4-fillback-first-review-r3.md
+?? artifacts/B04/m3m4-fillback-r2.md
+?? artifacts/B04/m3m4-fillback-r3.md
+?? artifacts/B04/m3m4-fillback-second-review-r1.md
+?? artifacts/B04/m3m4-fillback-second-review-r2.md
+?? artifacts/B04/m3m4-fillback.md
+?? artifacts/B04/m3m4-fix-review-r1.md
+?? artifacts/B04/m3m4-fix-review-r10.md
+?? artifacts/B04/m3m4-fix-review-r11.md
+?? artifacts/B04/m3m4-fix-review-r12.md
+?? artifacts/B04/m3m4-fix-review-r2.md
+?? artifacts/B04/m3m4-fix-review-r3.md
+?? artifacts/B04/m3m4-fix-review-r4.md
+?? artifacts/B04/m3m4-fix-review-r5.md
+?? artifacts/B04/m3m4-fix-review-r6.md
+?? artifacts/B04/m3m4-fix-review-r7.md
+?? artifacts/B04/m3m4-fix-review-r8.md
+?? artifacts/B04/m3m4-fix-review-r9.md
+?? artifacts/B04/m3m4-second-review-r1.md
+?? artifacts/B04/m3m4-second-review-r2.md
+?? artifacts/B04/m3m4-second-review-r3.md
+?? artifacts/B04/m3m4-second-review-r4.md
+?? artifacts/B04/m3m4-second-review-r5.md
+?? artifacts/B04/m3m4-second-review-r6.md
+?? artifacts/B04/m3m4-srfix-r1.md
+?? artifacts/B04/m3m4-srfix-r10.md
+?? artifacts/B04/m3m4-srfix-r11.md
+?? artifacts/B04/m3m4-srfix-r12.md
+?? artifacts/B04/m3m4-srfix-r2.md
+?? artifacts/B04/m3m4-srfix-r3.md
+?? artifacts/B04/m3m4-srfix-r4.md
+?? artifacts/B04/m3m4-srfix-r5.md
+?? artifacts/B04/m3m4-srfix-r6.md
+?? artifacts/B04/m3m4-srfix-r7.md
+?? artifacts/B04/m3m4-srfix-r8.md
+?? artifacts/B04/m3m4-srfix-r9.md
+?? artifacts/B04/m4-fillback-first-review-r1.md
+?? artifacts/B04/m4-fillback.md
+?? artifacts/B04/m4-first-review-r1.md
+?? artifacts/B04/m4-first-review-r2.md
+?? artifacts/B04/m4-report.md
+?? artifacts/B04/m4-second-review-fillback-r1.md
+?? artifacts/B04/m4-second-review-r1.md
+?? artifacts/B04/m4-srfix-r1.md
+?? artifacts/B04/m5-build.md
+?? artifacts/B04/m5-fillback.md
+?? artifacts/B04/m5-fix-review-r1.md
+?? artifacts/B04/m5-fix-review-r10.md
+?? artifacts/B04/m5-fix-review-r11.md
+?? artifacts/B04/m5-fix-review-r12.md
+?? artifacts/B04/m5-fix-review-r13.md
+?? artifacts/B04/m5-fix-review-r2.md
+?? artifacts/B04/m5-fix-review-r3.md
+?? artifacts/B04/m5-fix-review-r4.md
+?? artifacts/B04/m5-fix-review-r5.md
+?? artifacts/B04/m5-fix-review-r6.md
+?? artifacts/B04/m5-fix-review-r7.md
+?? artifacts/B04/m5-fix-review-r8.md
+?? artifacts/B04/m5-fix-review-r9.md
+?? artifacts/B04/m5-obligation-verdict-r8.md
+?? artifacts/B04/m5-progress.md
+?? artifacts/B04/m5-second-review-r1.md
+?? artifacts/B04/m5-second-review-r2.md
+?? artifacts/B04/m5-second-review-r3.md
+?? artifacts/B04/m5-second-review-r4.md
+?? artifacts/B04/m5-second-review-r5.md
+?? artifacts/B04/m5-second-review-r6.md
+?? artifacts/B04/m5-seq-obligations.json
+?? artifacts/B04/m5-seq-obligations.md
+?? artifacts/B04/m5-seq-table.md
+?? artifacts/B04/m5-srfix-r1.md
+?? artifacts/B04/m5-srfix-r10.md
+?? artifacts/B04/m5-srfix-r2.md
+?? artifacts/B04/m5-srfix-r3.md
+?? artifacts/B04/m5-srfix-r4.md
+?? artifacts/B04/m5-srfix-r5.md
+?? artifacts/B04/m5-srfix-r6.md
+?? artifacts/B04/m5-srfix-r7b.md
+?? artifacts/B04/m5-srfix-r8.md
+?? artifacts/B04/m5-srfix-r9.md
+?? artifacts/B04/m6-closeout-report.md
+?? artifacts/B04/m6-fillback-first-review-r1.md
+?? artifacts/B04/m6-fillback-first-review-r2.md
+?? artifacts/B04/m6-fillback-first-review-r3.md
+?? artifacts/B04/m6-fillback-first-review-r4.md
+?? artifacts/B04/m6-fillback-first-review-r5.md
+?? artifacts/B04/m6-fillback-first-review-r6.md
+?? artifacts/B04/m6-fillback-fix-r1.md
+?? artifacts/B04/m6-fillback-fix-r2.md
+?? artifacts/B04/m6-fillback-fix-r3.md
+?? artifacts/B04/m6-fillback-fix-r4.md
+?? artifacts/B04/m6-fillback-second-review-r1.md
+?? artifacts/B04/m6-fillback-second-review-r2.md
+?? artifacts/B04/m6-fillback-second-review-r3.md
+?? artifacts/B04/m6-fillback-second-review-r5.md
+?? artifacts/B04/m6-fillback.md
+?? artifacts/B04/m6-first-review-r1.md
+?? artifacts/B04/m6-first-review-r2.md
+?? artifacts/B04/m6-first-review-r3.md
+?? artifacts/B04/m6-first-review-r4.md
+?? artifacts/B04/m6-first-review-r5.md
+?? artifacts/B04/m6-first-review-r6.md
+?? artifacts/B04/m6-first-review-r7.md
+?? artifacts/B04/m6-fix-r1.md
+?? artifacts/B04/m6-fix-r2b-progress.md
+?? artifacts/B04/m6-fix-r2b.md
+?? artifacts/B04/m6-fix-r3-progress.md
+?? artifacts/B04/m6-fix-r3.md
+?? artifacts/B04/m6-fix-r3b.md
+?? artifacts/B04/m6-fix-r4.md
+?? artifacts/B04/m6-fix-r5.md
+?? artifacts/B04/m6-fix-r6.md
+?? artifacts/B04/m6-gap-01-ruling.md
+?? artifacts/B04/m6-obligation-verdict-r1.md
+?? artifacts/B04/m6-obligations-nong.md
+?? artifacts/B04/m6-obligations.json
+?? artifacts/B04/m6-obligations.md
+?? artifacts/B04/m6-r3b-D-after.txt
+?? artifacts/B04/m6-r3b-D-before.txt
+?? artifacts/B04/m6-review-r3-e07-ruling.md
+?? artifacts/B04/m6-review-sr3-b02-ruling.md
+?? artifacts/B04/m6-second-review-r1.md
+?? artifacts/B04/m6-second-review-r2.md
+?? artifacts/B04/m6-second-review-r4.md
+?? artifacts/B04/m6-second-review-r5.md
+?? artifacts/B04/m6-second-review-r6.md
+?? artifacts/B04/m6-stage1-closeout.md
+?? artifacts/B04/m6-sweep.md
+?? artifacts/B05/
+?? src/server/crawl/counters.js
+?? src/server/crawl/dashboard-services.js
+?? src/server/crawl/participation.js
+?? src/server/crawl/port-observer-query.js
+?? src/server/crawl/port-observer.js
+?? src/server/crawl/results-routes.js
+?? src/server/crawl/results.js
+?? src/server/crawl/settlement.js
+?? src/server/crawl/source-order.js
+?? src/server/crawl/startup.js
+?? src/server/crawl/task-event-repository.js
+?? src/server/crawl/task-routes.js
+?? src/server/crawl/task-view.js
+?? src/server/crawl/ui-prefs.js
+?? src/server/db/migrations/011_logs.sql
+?? src/server/db/migrations/012_crawl_settlement.sql
+?? src/server/db/migrations/013_port_observation.sql
+?? src/server/db/migrations/014_ui_pref.sql
+?? src/server/db/migrations/015_crawl_participation.sql
+?? src/server/db/migrations/016_waterfall_meta.sql
+?? src/server/logs/
+?? src/server/pinyin-table.json
+?? src/server/search-match.js
+?? src/server/tag-cn.json
+?? src/server/waterfall/
+?? src/web/dashboard/
+?? src/web/shell/error-report.js
+?? src/web/shell/scroll-visibility.js
+?? src/web/waterfall/
+?? test-results/
+?? tests/e2e/dashboard/
+?? tests/e2e/fixtures/waterfall-env.js
+?? tests/e2e/waterfall/
+?? tests/integration/crawl/_results-fixture.js
+?? tests/integration/crawl/_task-fixture.js
+?? tests/integration/crawl/b04-r2-seq90-gate.test.js
+?? tests/integration/crawl/counters-settlement.test.js
+?? tests/integration/crawl/dashboard-routes.test.js
+?? tests/integration/crawl/failure-stage.test.js
+?? tests/integration/crawl/page-facts-backfill.test.js
+?? tests/integration/crawl/page-facts-pending.test.js
+?? tests/integration/crawl/page-facts-recovery.test.js
+?? tests/integration/crawl/pool-coexistence.test.js
+?? tests/integration/crawl/port-observer.test.js
+?? tests/integration/crawl/results-routes.test.js
+?? tests/integration/crawl/sup-07-paging-no-side-effect.test.js
+?? tests/integration/crawl/task-other-sources.test.js
+?? tests/integration/crawl/task-routes-round.test.js
+?? tests/integration/crawl/task-routes.test.js
+?? tests/integration/crawl/ui-prefs-restart.test.js
+?? tests/integration/logs/
+?? tests/integration/waterfall/
+?? tests/unit/crawl/counters.test.js
+?? tests/unit/crawl/port-observer-query.test.js
+?? tests/unit/crawl/port-observer.test.js
+?? tests/unit/logs/
+?? tests/unit/server/search-match.test.js
+?? tests/unit/waterfall/
+?? tests/unit/web/other-sources-state.test.js
+?? tests/unit/web/results-format.test.js
+?? tests/unit/web/routes-m4.test.js
+?? tests/unit/web/scroll-visibility.test.js
+?? tests/unit/web/store.test.js
+?? tests/unit/web/task-state.test.js
+?? tests/unit/web/toast-timers.test.js
+?? tools/export-seq-obligations.mjs

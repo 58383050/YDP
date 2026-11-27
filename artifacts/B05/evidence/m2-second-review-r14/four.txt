@@ -1,0 +1,13 @@
+GET_WITH_OLD_ID={"asked":"wf-1-1700000000000","status":200,"viewId":"wf-2-1700000000000","version":1,"oldStillSeekable":true}
+POST_REFRESH={"status":200,"viewId":"wf-1-1700000000000","version":2,"oldSeek":409,"newSeek":200,"secondPage":5}
+GET_GHOST_IGNORED={"status":200,"viewId":"wf-3-1700000000000","version":1}
+POST_BAD_ID={"input":{},"status":409,"body":{"error":"stale_view"}}
+POST_BAD_ID={"input":{"strict":null},"status":409,"body":{"error":"stale_view"}}
+POST_BAD_ID={"input":{"viewId":"wf-ghost"},"status":409,"body":{"error":"stale_view"}}
+BLACKLIST_ROUNDTRIP={"accepted":[{"input":"","stored":"[]","read":[]},{"input":"[bad-json","stored":"[\"[bad-json\"]","read":["[bad-json"]},{"input":["touhou","[bad-json"],"stored":"[\"touhou\",\"[bad-json\"]","read":["touhou","[bad-json"]},{"input":[],"stored":"[]","read":[]}],"rejected":[{"input":3,"status":400},{"input":[3],"status":400},{"input":{},"status":400}],"badJsonThrows":"SyntaxError","missingNull":[],"missingUndefined":[]}
+TAG_ROUNDTRIP=[{"tags":["touhou"],"stored":"[\"touhou\"]","actual":["touhou"],"status":200},{"tags":[],"stored":"[]","actual":[],"status":200},{"tags":["[bad-json","touhou"],"stored":"[\"[bad-json\",\"touhou\"]","actual":["[bad-json","touhou"],"status":200}]
+FAILED_REFRESH_SEEK={"viewKeys":["buildView","seekPage","locateRevealTarget"],"storeKeys":["freeze","seek","anchorByCurrent"],"version":2,"ok":true,"before":[1,2],"after":[1,2]}
+ROTATION_BEFORE={"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":0,"coverTransform":"none","cardTransform":"none","sourceTransform":"none","actionsTransform":"none","card":{"width":628,"height":471},"source":{"x":588.09375,"y":0,"width":39.90625,"height":22,"visibleArea":877.9375},"actions":{"x":0,"y":442.5,"width":628,"height":28.5,"visibleArea":17898}}
+ROTATION_AFTER={"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":0,"coverTransform":"matrix(0, 1, -1, 0, 0, 0)","cardTransform":"none","sourceTransform":"none","actionsTransform":"none","card":{"width":628,"height":471},"source":{"x":588.09375,"y":0,"width":39.90625,"height":22,"visibleArea":877.9375},"actions":{"x":0,"y":442.5,"width":628,"height":28.5,"visibleArea":17898}}
+ANCHOR_ACTUAL={"before":"1","after":"1","beforeType":"string","afterType":"string","pageerror":[]}
+SR13_FOUR_CLOSURES: PASS/4

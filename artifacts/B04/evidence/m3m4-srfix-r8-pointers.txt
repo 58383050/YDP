@@ -1,0 +1,52 @@
+SEQ=135 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=136 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=137 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=138 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=139 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=140 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=141 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=142 PTR=src/web/dashboard/labels.js:212 TOTAL=328 OK LINE=export const TASK_RECENT = '最近完成';
+SEQ=197 PTR=src/server/crawl/counters.js:14 TOTAL=226 OK LINE=export function checkedStat({ ids, batchReliable }) {
+SEQ=197 PTR=counters.js:43 TOTAL=226 OK LINE=sources[source] = {
+SEQ=198 PTR=src/server/crawl/counters.js:22 TOTAL=226 OK LINE=export function retainedCount({ recorded, prior }) {
+SEQ=200 PTR=src/server/crawl/counters.js:22 TOTAL=226 OK LINE=export function retainedCount({ recorded, prior }) {
+SEQ=200 PTR=counters.js:10 TOTAL=226 OK LINE=const workOf = (row) => row.workId;
+SEQ=201 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=202 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=203 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=204 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=205 PTR=src/server/crawl/settlement.js:24 TOTAL=115 OK LINE=const PENDING = 'pending';
+SEQ=206 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=208 PTR=src/web/dashboard/labels.js:254 TOTAL=328 OK LINE=export const HISTORY_TITLE_WITH_EMPTY = (title) => `${title} · ${HISTORY_EMPTY}`;
+SEQ=209 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=210 PTR=src/server/crawl/counters.js:92 TOTAL=226 OK LINE=// 跨来源归同证据（page_basis∈{pximg_p_url,md5_equal}）＝G-CAND-212「已重复图片页」。
+SEQ=211 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=248 PTR=src/server/crawl/counters.js:141 TOTAL=226 OK LINE=pendingBySource[w.source] = (pendingBySource[w.source] ?? 0) + 1;
+SEQ=259 PTR=src/server/crawl/settlement.js:85 TOTAL=115 OK LINE=//   page_key 为 NULL 不建页行），不是数据缺失：按 crawl 域唯一可测事实取态——该作品在
+SEQ=261 PTR=src/web/dashboard/labels.js:171 TOTAL=328 OK LINE=// 239 冲突证据短句（exit ip 已被他口占用；本口未登记）。
+SEQ=264 PTR=src/web/dashboard/labels.js:171 TOTAL=328 OK LINE=// 239 冲突证据短句（exit ip 已被他口占用；本口未登记）。
+SEQ=267 PTR=src/web/dashboard/labels.js:7 TOTAL=328 OK LINE=export const TABS = [
+SEQ=301 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=302 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=303 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=304 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=305 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=307 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=311 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=312 PTR=labels.js:218 TOTAL=328 OK LINE=// 287：右侧四个主分组正式标题（顺序固定，不新增/重命名/重排）。
+SEQ=314 PTR=labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=315 PTR=tests/integration/crawl/task-routes-round.test.js:62 TOTAL=133 OK LINE=test('E08 最近一轮来源完整详情：未知集合不冒充 0，完整/部分作品数、待确认图片页与已重复图片页可查（不是摘要重复）', async (t) => {
+SEQ=315 PTR=tests/integration/crawl/task-routes-round.test.js:89 TOTAL=133 OK LINE=test('E09 G-CAND-212 三项互斥：跨来源去重证据轴产出 新增2／已重复2／待确认1；未知来源为 null', async (t) => {
+SEQ=315 PTR=tests/unit/crawl/counters.test.js:120 TOTAL=184 OK LINE=test('212/213 已重复页视为已收录但不冒充本轮新增：G-CAND-212 五页示例三项互斥', () => {
+SEQ=315 PTR=tests/unit/crawl/counters.test.js:131 TOTAL=184 OK LINE=test('213 已重复页参与「应收录页齐全」判定：全页已收录（含已重复）且无待确认 → 完整', () => {
+SEQ=315 PTR=tests/unit/crawl/counters.test.js:141 TOTAL=184 OK LINE=test('213 反例：纯旧／纯已重复 PID 全页齐全也不算本轮新增', () => {
+SEQ=318 PTR=labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=319 PTR=labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=320 PTR=src/server/crawl/counters.js:117 TOTAL=226 OK LINE=return {
+SEQ=322 PTR=src/web/dashboard/labels.js:224 TOTAL=328 OK LINE=});
+SEQ=323 PTR=src/web/dashboard/labels.js:224 TOTAL=328 OK LINE=});
+SEQ=324 PTR=src/web/dashboard/labels.js:224 TOTAL=328 OK LINE=});
+SEQ=325 PTR=labels.js:229 TOTAL=328 OK LINE=export const SOURCE_STATE_UNKNOWN = '当前未知';
+SEQ=433 PTR=src/web/dashboard/labels.js:213 TOTAL=328 OK LINE=export const TASK_UNKNOWN = '未知';
+SEQ=435 PTR=src/server/crawl/counters.js:141 TOTAL=226 OK LINE=pendingBySource[w.source] = (pendingBySource[w.source] ?? 0) + 1;
+POINTER_SCAN hits=51 over_eof=0

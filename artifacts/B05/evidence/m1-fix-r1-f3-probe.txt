@@ -1,0 +1,3 @@
+ADMITTED = 2
+P_ROWS = [{"source":"P","source_pid":"5","posted_at":null},{"source":"P","source_pid":"6","posted_at":null}]
+POSTED_AT_ALL_NULL = true

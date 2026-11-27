@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('task-history-detail-8').getByTestId('other-sources')
+    Expected: "1"
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('task-history-detail-8').getByTestId('other-sources') with timeout 5000ms
+      - waiting for getByTestId('task-history-detail-8').getByTestId('other-sources')
+        14 × locator resolved to <section class="osg" data-open="0" data-v-080e88b2="" data-v-1601c4ea="" data-testid="other-sources">…</section>
+           - unexpected value "0"
+
+
+      178 |   await page.getByTestId('task-history-head-8').click();
+      179 |   const reopened = page.getByTestId('task-history-detail-8').getByTestId('other-sources');
+    > 180 |   await expect(reopened).toHaveAttribute('data-open', '1');
+          |                          ^
+      181 |   await expect(reopened.getByTestId('other-sources-body')).toBeVisible();
+      182 |   // 338（G352）：子详情不继承，新画师数据需再次点击才展开。
+      183 |   await expect(reopened.getByTestId('other-source-detail')).toHaveCount(0);
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-sources.spec.js:180:26
+
+    Error Context: test-results\dashboard-task-other-sourc-b2791-打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置 

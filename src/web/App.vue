@@ -1,14 +1,20 @@
 <template>
   <v-app data-testid="app-shell">
-    <AppBar />
+    <!-- B05 M3：单条顶栏（左侧页面信息＋右侧七项）；旧 AppBar 已删除，不并存。 -->
+    <TopBar :page="route.page" />
     <v-main>
       <!-- 内容槽：按 page 切换组件（方案卷 1 §139）；布局骨架不动。
-           home＝M3 账号按钮面（B05 接入瀑布流时替换本槽内容，不改本骨架）；
-           review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）。 -->
+           home＝B05 瀑布流（M2 起为 home 内容；§2.4 注册的整行替换，SourceButtons 仍为
+           画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；
+           dashboard＝B04 S04 抓取仪表盘（#/dashboard，四内页页签在组件内部 seq 271）。 -->
       <div data-testid="content-slot">
         <ReviewWorkbench v-if="route.page === 'review'" :route="route" />
+        <!-- B04 M4 §5.4：任务深链 view:'task'+taskId 经 route 下发，TasksPage 左栏选中该任务。 -->
+        <DashboardPage v-else-if="route.page === 'dashboard'" :route="route" />
         <AccountPanel v-else-if="route.page === 'platform'" />
-        <SourceButtons v-else :accounts="accounts" :refresh="refresh" />
+        <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->
+        <MiscSearchPage v-else-if="route.page === 'misc-search'" />
+        <WaterfallPage v-else />
       </div>
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />
@@ -26,8 +32,13 @@
         @manage="openManager"
       />
     </div>
-    <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状） -->
+    <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状）；
+         日志模态（seq 827）同一挂载位——与同类构件一致，不落在工具栏内容盒内 -->
     <div data-testid="modal-host">
+      <LogsModal v-if="logsOpen" @close="closeLogs" />
+      <DownloadPanel v-if="downloadPanelOpen" @close="closeDownloads" />
+      <RestorePanel v-if="restorePanelOpen" @close="closeRestore" />
+      <DataManagementPage v-if="dataManagementOpen" @close="closeDataManagement" />
       <SourceManagerModal
         v-if="managerArtist"
         :artist-id="managerArtist.artistId"
@@ -41,23 +52,34 @@
 </template>
 
 <script>
-import AppBar from './shell/AppBar.vue';
-import SourceButtons from './artist-panel/SourceButtons.vue';
+import TopBar from './shell/TopBar.vue';
+import WaterfallPage from './waterfall/WaterfallPage.vue';
 import ArtistPanel from './artist-panel/ArtistPanel.vue';
 import SourceManagerModal from './artist-panel/SourceManagerModal.vue';
 import ReviewWorkbench from './review/ReviewWorkbench.vue';
 import AccountPanel from './platform/AccountPanel.vue';
 import ConnectionBanner from './platform/ConnectionBanner.vue';
-import { getPanelUi, setPanelOpen } from './shell/store.js';
+import LogsModal from './dashboard/LogsModal.vue';
+import DownloadPanel from './waterfall/DownloadPanel.vue';
+import RestorePanel from './restore/RestorePanel.vue';
+import DataManagementPage from './settings/DataManagementPage.vue';
+import DashboardPage from './dashboard/DashboardPage.vue';
+import MiscSearchPage from './misc-search/MiscSearchPage.vue';
+import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen, isDataManagementOpen, setDataManagementOpen } from './shell/store.js';
 
 export default {
   name: 'App',
   components: {
-    AppBar,
-    SourceButtons,
+    TopBar,
+    WaterfallPage,
     ArtistPanel,
     SourceManagerModal,
-    ReviewWorkbench,
+    LogsModal,
+    DownloadPanel,
+    RestorePanel,
+    DataManagementPage,
+    ReviewWorkbench,    DashboardPage,
+    MiscSearchPage,
     AccountPanel,
     ConnectionBanner,
   },
@@ -79,14 +101,34 @@ export default {
     panelOpen() {
       return getPanelUi().panelOpen;
     },
-    // 账号按钮面（M3）继续以同一读取面的账号集合为输入，行为不变。
-    accounts() {
-      return (this.panel.artists ?? []).flatMap((row) => row.accounts ?? []);
+    logsOpen() {
+      return getPanelUi().logsOpen;
+    },
+    downloadPanelOpen() {
+      return isDownloadPanelOpen();
+    },
+    restorePanelOpen() {
+      return isRestorePanelOpen();
+    },
+    dataManagementOpen() {
+      return isDataManagementOpen();
     },
   },
   methods: {
     closePanel() {
       setPanelOpen(false);
+    },
+    closeLogs() {
+      setLogsOpen(false);
+    },
+    closeDownloads() {
+      setDownloadPanelOpen(false);
+    },
+    closeRestore() {
+      setRestorePanelOpen(false);
+    },
+    closeDataManagement() {
+      setDataManagementOpen(false);
     },
     openManager(row) {
       this.managerArtist = { artistId: row.artistId, name: row.name };

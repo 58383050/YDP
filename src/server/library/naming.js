@@ -14,8 +14,24 @@ export const ILLEGAL_CHAR_MAP = Object.freeze({
   '|': '_', '?': '_', '*': '_', '\\': '_',
 });
 
+// 1030（G02 用户 2026-11-25 裁定）：Y 站正式下载名带「yande.re」主机前缀，
+// 与旧格式「<yid> <画师名>」并存；既有旧图库样本继续按旧文法识别。
+// Y 文法权威：yande.re <yid> <tags...>.<ext>，<rest> 是空格分隔的标签表，画师名是标签之一；
+// 下载构造（download/naming.js）与解析/改名（本文件）共用同一文法，不各持一套语义。
+const YANDERE_PREFIX = /^yande\.re (\d+)(?: (.*))?\.([A-Za-z0-9]+)$/;
+const YANDERE_ID_DEDUPE = /^yande\.re (\d+)(?:--dup-\d+|-\d+)?\.([A-Za-z0-9]+)$/;
 const IMAGE_NAME = /^([A-Za-z]?_?\d+)(?: p(\d+))?(?: (.+))?\.([A-Za-z0-9]+)$/;
-const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|bmp)$/i;
+const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|bmp|avif|jxl)$/i;
+// 1030：去重占用标记与合法标签末尾 -N 必须词法互斥。
+// P/D 旧格式的画师段仍按 -N 去重；Y 新格式用 --dup-N 标记，并从标签表剥离该标记。
+const DEDUPE_SUFFIX = /-(\d+)$/;
+const Y_DEDUPE_MARK = /--dup-(\d+)$/;
+
+// Y 站正式文件名的唯一构造处；下载命名、改名与解析均调用本处文法。
+export function buildYandereFileName({ work, tags = [], ext }) {
+  const rest = [String(work), ...tags.map((tag) => toFolderName(String(tag)).localName)].join(' ');
+  return `yande.re ${rest}.${String(ext).toLowerCase()}`;
+}
 
 // 图片文件识别的唯一出处：用于把「看起来是图片但无法可靠归属」的文件（573）
 // 与元数据文件（如 _name_history.md）区分开。
@@ -46,6 +62,28 @@ export function isRotationSidecar(fileName) {
   return fileName.endsWith('.rot');
 }
 
+// 来源站点身份的唯一解析出口（下载命名约定同一映射，读面与扫描写入方共用，不各判一套）：
+// P 带页号（p0…）、Y/D 单图无页；D_ 前缀在此归一，调用方只见平台 sourcePid。
+// 解析结果可直接复用（扫描先解析文件名再判画师名），同一输入不二次解析。
+export function identityOf(parsed) {
+  if (!parsed) return null;
+  if (parsed.host === 'yande.re') {
+    return { source: 'Y', sourcePid: parsed.work, pageIndex: null };
+  }
+  if (parsed.work.startsWith('D_')) {
+    return { source: 'D', sourcePid: parsed.work.slice(2), pageIndex: parsed.page };
+  }
+  return {
+    source: parsed.page === null ? 'Y' : 'P',
+    sourcePid: parsed.work,
+    pageIndex: parsed.page,
+  };
+}
+
+export function parseFileIdentity(fileName) {
+  return identityOf(parseImageName(fileName));
+}
+
 export function rotationSidecarOf(fileName) {
   return `${fileName}.rot`;
 }
@@ -54,13 +92,43 @@ export function rotationSidecarOf(fileName) {
 // 旋转记录边车不是图片，返回 null，由调用方按「随图片改名」单独处理。
 export function parseImageName(fileName) {
   if (isRotationSidecar(fileName)) return null;
+  const y = YANDERE_PREFIX.exec(fileName);
+  if (y) {
+    const [, work, rest, ext] = y;
+    // <rest> 是标签表（空格分隔）；Y 的占用标记是独立词法 --dup-N，
+    // 合法标签末尾 -N 保持原义，不从标签文本剥离。
+    const tags = rest == null || rest === '' ? [] : rest.split(' ');
+    if (tags.length !== 0) tags[tags.length - 1] = tags[tags.length - 1].replace(Y_DEDUPE_MARK, '');
+    return {
+      host: 'yande.re',
+      work,
+      page: null,
+      artist: null,
+      tags,
+      ext,
+      stem: fileName.slice(0, -(ext.length + 1)),
+    };
+  }
+  const yid = YANDERE_ID_DEDUPE.exec(fileName);
+  if (yid) {
+    const [, work, ext] = yid;
+    return {
+      host: 'yande.re',
+      work,
+      page: null,
+      artist: null,
+      tags: [],
+      ext,
+      stem: fileName.slice(0, -(ext.length + 1)),
+    };
+  }
   const m = IMAGE_NAME.exec(fileName);
   if (!m) return null;
   const [, work, page, artist, ext] = m;
   return {
     work,
     page: page === undefined ? null : Number(page),
-    artist: artist ?? null,
+    artist: artist == null ? null : artist.replace(DEDUPE_SUFFIX, ''),
     ext,
     stem: fileName.slice(0, -(ext.length + 1)),
   };
@@ -73,6 +141,11 @@ export function dedupeName(name, taken) {
   const dot = name.lastIndexOf('.');
   const stem = dot > 0 ? name.slice(0, dot) : name;
   const ext = dot > 0 ? name.slice(dot) : '';
+  if (/^yande\.re \d+(?: .+)?$/.test(stem)) {
+    let n = 1;
+    while (taken.has(`${stem}--dup-${n}${ext}`)) n += 1;
+    return `${stem}--dup-${n}${ext}`;
+  }
   let n = 1;
   while (taken.has(`${stem}-${n}${ext}`)) n += 1;
   return `${stem}-${n}${ext}`;
@@ -86,6 +159,26 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
   const { localName } = toFolderName(standardName);
   const olds = new Set(oldNames.map((n) => String(n)));
   olds.add(String(standardName));
+
+  if (parsed.host === 'yande.re') {
+    // Y 文法：画师名是标签之一；合法标签即使带 -N 也不能按去重后缀猜身份。
+    // 旧名只存在于目录、标签表未带旧名时，按目录身份把标准名补进标签表首位。
+    const tags = parsed.tags ?? [];
+    const suffix = Y_DEDUPE_MARK.exec(fileName)?.[0] ?? '';
+    const idx = tags.findIndex((tag) => olds.has(tag));
+    if (idx !== -1 && tags[idx] === localName) return null;
+    let next;
+    if (idx === -1) {
+      if (tags.length !== 0 || !olds.has(localName)) return null;
+      next = [localName, ...tags];
+    } else {
+      next = tags.slice();
+      next[idx] = localName;
+    }
+    return `${buildYandereFileName({ work: parsed.work, tags: next, ext: parsed.ext }).slice(0, -(parsed.ext.length + 1))}${suffix}.${parsed.ext}`;
+  }
+
+  const head = `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;
   if (parsed.artist === null) {
     return `${parsed.stem} ${localName}.${parsed.ext}`;
   }
@@ -93,7 +186,6 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
     return null;
   }
   if (parsed.artist === localName) return null;
-  const head = `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;
   return `${head} ${localName}.${parsed.ext}`;
 }
 

@@ -1,0 +1,69 @@
+== [A] start baseline (5 files) ==
+report-r41.md | 14546 B | F2B4C332090A58B5D6F8F8608649E105E255B86E911B1B0B34DF66079F3805D2 | BOM=no
+report-r44.md | 5335 B | 2478AA9E0D3463D8F96A160D8259AC86AABF824E54CA0BB3590E4BD17E66355E | BOM=yes
+report-r44b.md | 7651 B | 1189D6606EFDD1C19589791EDF4C64DA400F07D59BA98730A8988289DDF69080 | BOM=yes
+report-r45.md | 10492 B | 0B69332CB3D83E9B39C3082E36A97775FA2A8BF0E406A203CEA7271DBD0EF734 | BOM=yes
+report-r49.md | 10534 B | 72A8181399A3A7ED629A85060E48A62E0B228F124794D24EC374A627CE197A26 | BOM=yes
+
+== [B] r47-after.txt (full) ==
+﻿    1616 84E130A146E0C29EA3720EB99C47ACACE1A641013383D9F6E0D7A97107F2F93D src/server/similarity/admission.js
+    3789 D830587DCCA2E0545E4EDDB924A7AAD79DE192FEBA14C894D18DF508872F66A2 src/server/similarity/cluster-store.js
+    6501 807C48F187414DB315295F0EB574173CAF702B8B98786EBAD616FA2778349481 src/server/similarity/cluster.js
+    1810 A5CA704E0E089EB10F605FECD559749D85CD8CADAEB0A5E32C6956A22449D8D9 src/server/similarity/commit.js
+    6995 118B3EA0C60B70BCFDC0CCA6548C8A3F679EB5635BDBD3E7BB7D2C36707AD967 src/server/similarity/comparator.js
+    1142 6F63ED2DA9B56692A95076EE1DB2108FC39497A1C568A364C66FC52E914A4304 src/server/similarity/drive.js
+    1881 4257E9F16F8389713EC51A9476712463623285A7FAB1496BC9DB96C51562375E src/server/similarity/executor.js
+    3048 CBFBBF7037BE1D604E269395E7FE48F769B2A825FBCC5FC3E2817A31F2348AFC src/server/similarity/pair-store.js
+    3898 9C3602FE12C858A265D8934C76BF8362A15846F8FD8D183045B54920B300F3FD src/server/similarity/pairing.js
+     642 AC831A9D797C1BBE343F202364B739D8A3DD162BD73FAE849B196C8A9EB7A495 src/server/similarity/read.js
+    2110 361EEC6122474CBA89BA30CB3CA5C9D82147A78D70BF4DB47851CED796BE36DF src/server/similarity/repository.js
+    6910 6F322394BF17F5E137730DAA5911F0553377EADE1A5921F8C24FC00DA047CB3F src/server/similarity/round-store.js
+     929 25CE4F3E818238E8525873DBCF59CCAAD9C1CE37B1FDD25B628B8A3F12126C22 src/server/similarity/round-view.js
+    7657 5F6A1A88BF725D982222FDBE8858D6E025620BFF08EE3851067925CFCE33B01A src/server/similarity/runner.js
+    3579 3244B25261B7F2F712D058FC67E96242F6BB4AEB6F248B05386AFB9142B23040 src/server/wiring/similarity.js
+    1182 204F339A213E20DE72A5BA0E0F81AFC22811DDA77667EAB8738A479A42D9023C tests/unit/similarity/683-admission-outcome.test.js
+    4348 C4E15DC485ABA0798271B1B13AAE3E7B46A292B8638DC1993A99B927976E6100 tests/unit/similarity/683-extension-settle.test.js
+    3205 28A69C691C17F1CDEEAEB8CB30F4E1151B37755CF4A3CF54F368AFFC3528173B tests/unit/similarity/683-list-pair-failures.test.js
+    4711 32F66E8AC8D0A11813C9977623E535F76A8EC51EF2F708CE89B71506C250771C tests/unit/similarity/683-pair-failure.test.js
+    3023 3A0567DD6AED5B7BAC44DA197C64440AAA3A400BBD8A422FCB402CC80A8996FD tests/unit/similarity/683-pair-key-single-source.test.js
+    1762 FF9E18754212ED1DA594A896C34AFB99118A28A9791A85DCBD37E33134453F52 tests/unit/similarity/683-runner-null.test.js
+   12776 0F9C47A75FC2FB1FD2B2D5C1FF387BE003B1410D0F51B9CFC27DD750A8C764E7 artifacts/B05/m5/build/report-r41.md
+    5332 EEF21E360FFEFB1BD6C1F34F0D0F789937465AFC97A0E5F1E57F03107AAA61D2 artifacts/B05/m5/build/report-r44.md
+    7648 6EF0DB2CEAACC447DE345C266A4B0210132C378B6EEFFA42BDC23146EAB80471 artifacts/B05/m5/build/report-r44b.md
+   10489 6B2A03DBEF9DAC3157CC0C9C2EE7AB7FBEBCECAE9AF061908593079DD4508F71 artifacts/B05/m5/build/report-r45.md
+   15906 742E56243267CBB7265B2755D513B347E166F224FC753213C1B686EF8093D1E5 artifacts/B05/m5/build/report-r46.md
+
+== [C] executor.js lines 20-36 ==
+20:       }
+21:       const unavailable = facts.find((fact) => fact.coverState === 'unavailable');
+22:       if (unavailable) {
+23:         repository.recordPairFailure({ artistId, roundId, ...pair, pairOrigin: origin, reason: 'cover_unavailable' });
+24:         const err = new Error('cover_unavailable');
+25:         err.code = 'cover_unavailable';
+26:         throw err;
+27:       }
+28:       const metrics = await metricsOfPair(facts[0].cover, facts[1].cover);
+29:       const result = comparePair(metrics);
+30:       const fact = { artistId, roundId, ...pair, pairResult: result, pairState: 'completed', pairOrigin: origin };
+31:       repository.savePairFact(fact);
+32:       emit({ artistId, workId: pair.workId, pageKey: pair.pageKey, peerWorkId: pair.peerWorkId, peerPageKey: pair.peerPageKey });
+33:       return fact;
+34:     },
+35:     subscribePairCompleted(listener) {
+36:       listeners.add(listener);
+
+== [D] r41 boundary bytes (pre-fix) ==
+bytes 12494..12504: 80 82 0a 3e 20 72 34 37 20 e8 bf
+bytes 12770..12780: 80 82 0d 0a 3e 20 72 34 38 20 e8
+marker at 12497: "> r47 "
+anchor[0,12497) sha = FA3F683B49134C2F655CA8E321BC3FC478EBDAB61F523A926E6D7CA0BA7F7058
+
+== [E] r41 append lines (pre-fix) ==
+line 168: > r47 追加（2026-11-23）：§2.4 与 §3.3 中「店侧函数已落地／唯一生产消费方随 @B04 接入／真库用例装饰」诸句为 r41 时点的历史记录；r45 后现行交付状态唯一赋值点＝`artifacts/B05/evidence/receipts.md`「M5 缺口」节。
+line 169: > r48 追加（2026-11-23，S20-1 扩面；r49 更正章号）：本文件 §5「五项自证」第 4 条（`:152—154`）中「`listPairFailures` 店侧函数（r42-2）已落地／唯一生产消费方随 `@B04` 接入／真库用例只把『无人读』装饰成『有人读』／生产消费路径仍挂 `@B04`」为 r41 时点的历史记录，r45 起已被取代（店侧不再公开该键）；现行交付状态唯一赋值点＝`artifacts/B05/evidence/receipts.md`「M5 缺口」节（`:34`、`:38`）。本文件其余仍以现在时描述该键的句子按实测章号列于下，同按 r41 时点读取，一律以该节为准：§2.1（标题 `:16`）`:24`、`:33`、`:35`；§2.3（标题 `:44`）`:48`；§2.4（标题 `:55`）`:60`；§2.5（标题 `:65`）`:71`、`:82—83`；§3.1（标题 `:89`）`:93`；§3.3（标题 `:111`）`:117`、`:122—123`；§5（标题 `:141`）`:156`。
+line 170: > r48 追加（2026-11-23，r46 事实；r49 更正章号）：§2.1（`:33`、`:35`）、§2.3（`:48`）、§2.4（`:60`）、§2.5（`:71`、`:82—83`）、§5（`:156`）把「解码失败」当作落账终点或写点的表述已被 r46 撤销（`comparator.js` 不再造 `undecodable`；`executor.js` 只保留 `cover_unavailable` 一个确定性终点，写点 `executor.js:23`，比对抛错属在途、不落账）。原文保留作历史，不作现行依据。
+line 171: > r49 追加（2026-11-23）：§5 `:156—157` 的维护指引「后续改失败分类只动 `executor.js:22/33` 的 `reason` 与计划 `:98` 登记」所指写点已随 r46 收敛为唯一一处——现行 `executor.js:23` 的 `reason: 'cover_unavailable'`；`executor.js:33` 不再存在，`reason` 无第二处取值。该指引按 r41 时点读取，不得据其定位现行代码。
+
+== [F] r49 closeout r41 row (pre-fix) ==
+line 83: 14546 9D859A6FAE88CDB0482D9BE035067F35B8822A6993DB8C4C3B6992EF96A393CC BOM=no  report-r41.md
+EXIT=0

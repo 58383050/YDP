@@ -1,0 +1,47 @@
+tests\e2e\waterfall\1068-keep-position.spec.js | 6031 B | 2026-11-20T23:19:14 | 用例 1 条
+    - 1068 普通后台刷新保位：内容变化跨页后仍回到当前作品（删掉锚点即红）
+tests\integration\dpy\752-route-provider-unavailable.test.js | 1952 B | 2026-11-20T15:06:56 | 用例 1 条
+    - 752 组合根未接账号提供方：mark 端点 503，且零落账
+tests\integration\dpy\754-confirm-single-gate.test.js | 2194 B | 2026-11-20T14:55:49 | 用例 2 条
+    - 754 确认门槛只在路由：未确认拒绝且零写
+    - 754 编排不重复判定：路由放行后同一入参直达唯一执行链
+tests\integration\waterfall\756-recovery-filter.test.js | 6709 B | 2026-11-21T09:44:11 | 用例 2 条
+    - 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破
+    - 756 补回只依赖公开轮次投影：抽掉存储行读面不影响，抽掉公开面即失效
+tests\unit\dpy\751-marker-boundary.test.js | 497 B | 2026-11-20T08:03:22 | 用例 1 条
+    - 751 边界锚点无早于锚点的页时不定位；同日按已看
+tests\unit\dpy\753-mark-targets.test.js | 1571 B | 2026-11-20T15:03:57 | 用例 1 条
+    - 753 逐画师/平台独立 target；成功者保留，失败者不回滚
+tests\unit\dpy\753-multi-artist-retry.test.js | 2434 B | 2026-11-20T15:03:57 | 用例 1 条
+    - 753 两画师互不干扰：一画师失败不回滚另一画师，重试只补失败目标
+tests\unit\dpy\754-confirm-gate.test.js | 1173 B | 2026-11-20T15:03:39 | 用例 1 条
+    - 754 确认门槛只在路由：未确认拒绝，编排不再复判
+tests\unit\dpy\755-marker-filter.test.js | 1605 B | 2026-11-20T15:06:58 | 用例 1 条
+    - 755 marker 生效：与边界同日视为已看隐藏，边界作品本身保留
+tests\unit\dpy\756-recovery-break.test.js | 523 B | 2026-11-20T08:03:26 | 用例 1 条
+    - 756 无下载谓词时不筛选且返回新数组（不改输入）
+tests\unit\dpy\757-no-refresh.test.js | 1693 B | 2026-11-20T15:06:57 | 用例 1 条
+    - 757 DPY 成功后不触发瀑布流刷新：mark 期间不重建视图
+tests\unit\dpy\758-resume-arbitration.test.js | 5149 B | 2026-11-20T15:03:57 | 用例 5 条
+    - 758 恢复：running target 经 resume 仲裁
+    - 758 恢复：最新未完成 target 在 resume 时续跑并结算
+    - 758 恢复：补齐未落账号结果后结算，已成功账号不重跑
+    - 758 启动链调用 resume（RESUME_CALLER）
+    - 758 目标展开不复制账号全集（单一份事实）
+tests\unit\dpy\759-newer-wins.test.js | 406 B | 2026-11-20T08:03:29 | 用例 1 条
+    - 759 更新决定可覆盖已结束的旧决定（决定序更大即应用）
+tests\unit\dpy\759-retry-newer-wins.test.js | 2158 B | 2026-11-20T15:03:57 | 用例 1 条
+    - 759 C1 失败→C2 新决定→重试 C1 不得覆盖 C2
+tests\unit\dpy\760-account-gate.test.js | 462 B | 2026-11-20T08:03:31 | 用例 1 条
+    - 760 全账号成功门槛：单账号与缺失 ok 字段均按失败计
+tests\unit\dpy\761-platform-complete.test.js | 1214 B | 2026-11-20T15:03:57 | 用例 1 条
+    - 761 账号全集缺一成功即不判平台完成
+tests\unit\waterfall\1068-out-of-scope.test.js | 929 B | 2026-11-20T15:03:15 | 用例 1 条
+    - 1068 无关画师完成不消费（范围判据）
+tests\unit\web\1068-selection-wiring.test.js | 6389 B | 2026-11-22T06:43:28 | 用例 2 条
+    - 1068 会话范围取自当前勾选：未接视图不提交，接上后补取范围是活取值 [1,2]
+    - 1068 勾选变化真的影响补取：范围外不取轮，范围内每轮恰一次
+tests\unit\web\752-dpy-model.test.js | 465 B | 2026-11-20T08:03:38 | 用例 1 条
+    - 752-dpy-model: 仅正整数作品 ID 产生锚点，非整数/字符串/负数均拒绝
+tests\unit\web\754-dpy-client-boundary.test.js | 1368 B | 2026-11-20T15:06:08 | 用例 1 条
+    - 754 DPY 提交与相似事实读取分属两个客户端模块

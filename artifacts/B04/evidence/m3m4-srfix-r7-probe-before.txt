@@ -1,0 +1,7 @@
+WINDOW_STARTED_AT=1699999999000
+PREVIOUS_VERSION_ROWS=[{"page_key":"p0","source":"P","created_at":1699999995000}]
+P_SOURCE_KEYS=["checked","completeWorks","key","newCount","newPages","partialWorks","pendingPages"]
+P_DETAIL_FIELD_COUNT=6
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":1,"completeWorks":1,"partialWorks":0,"pendingPages":0}
+HAS_DUP_PAGES=false
+P_DUP_PAGES=ABSENT

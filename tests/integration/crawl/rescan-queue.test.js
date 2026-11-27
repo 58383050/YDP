@@ -192,3 +192,71 @@ test('633/634 自动恢复账号补扫与人工全量重扫共用 FIFO：同画�
   assert.equal(task.scope, 'full_history', '合并后不漏处理任务范围（全量范围不变）');
   assert.equal(task.status, 'done');
 });
+
+// 二审 r3 B01 / 整改 r4：失败隔离正式用例（真库 + 真 fetch 失败，不用 throw 冒充）。
+// 两画师排队，第一位「相似度取数」pairs.similarity 走真 fetch 到销毁 socket 的本地端口而失败。
+// 断言：调用方正常返回、visited 两位都到、failure 事件 2 条且按真实阶段分类（crawl）、
+// rescan_queue 无 running 残留、两位终态正确。改前异常冒出 enqueueRescan（visited 只 u1、
+// events=[]、entry 卡 running），改后通过。
+test('632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（双到／2 条 crawl 失败事件／无 running／双终态正确）', async (t) => {
+  const crawl = setupCrawl(t);
+  // 真 fetch 失败：accept 即销毁 socket → fetch 抛 TypeError: fetch failed（cause ECONNRESET）
+  const dead = http.createServer();
+  dead.on('connection', (socket) => socket.destroy());
+  await new Promise((resolve) => dead.listen(0, '127.0.0.1', resolve));
+  const deadPort = dead.address().port;
+  t.after(() => dead.close());
+
+  const visited = [];
+  const engine = createTestEngine(crawl, {
+    accountsOf: (artistId) => [{ platform: 'Y', accountUid: `u${artistId}`, firstFullDone: 1 }],
+    fetchRecords: async (_platform, uid) => {
+      visited.push(uid);
+      // 画师 1 → sourcePid '101'（相似度取数走真 fetch 必失败）；画师 2 → '202'（成功回执）
+      return [yRecord(uid === 'u1' ? 101 : 202)];
+    },
+    pairs: {
+      findRecord: () => null,
+      cover: async () => ({ ok: true }),
+      similarity: async (ref) => {
+        if (String(ref.sourcePid) === '101') {
+          await fetch(`http://127.0.0.1:${deadPort}/similarity`); // 真网络取数 → 抛错
+        }
+        return { ok: true };
+      },
+    },
+  });
+  crawl.queue.submit(1);
+  crawl.queue.submit(2);
+
+  // 任何异常都不得逃出 enqueueRescan；调用方能正常返回
+  let result = 'fulfilled';
+  try {
+    await engine.enqueueRescan();
+  } catch (err) {
+    result = String(err);
+  }
+
+  const queue = crawl.db.prepare('SELECT artist_id, status FROM rescan_queue ORDER BY id').all();
+  const running = crawl.db.prepare("SELECT COUNT(*) AS n FROM rescan_queue WHERE status = 'running'").get().n;
+  const tasks = crawl.db.prepare('SELECT artist_id, status, fail_count FROM crawl_task ORDER BY id').all();
+  const events = crawl.db
+    .prepare("SELECT detail_json FROM crawl_task_event WHERE kind = 'failure' ORDER BY id")
+    .all()
+    .map((r) => JSON.parse(r.detail_json).type ?? null);
+  t.diagnostic(`STATE ${JSON.stringify({ result, visited, queue, running, events, tasks })}`);
+
+  assert.equal(result, 'fulfilled', '任何异常都不逃出 enqueueRescan，调用方正常返回');
+  assert.deepEqual(visited, ['u1', 'u2', 'u1'], '两位画师都到，失败不中断队列且失败项独立重试');
+  assert.deepEqual(events, ['crawl', 'crawl'], '两次失败各经唯一写者落 1 条 failure 事件且按真实阶段分类');
+  assert.equal(running, 0, 'rescan_queue 无 running 残留');
+  const a1 = queue.find((r) => r.artist_id === 1);
+  const a2 = queue.find((r) => r.artist_id === 2);
+  assert.equal(a1.status, 'queued', '画师 1 失败可重试回队（非 done、非 running）');
+  assert.equal(a2.status, 'done', '画师 2 照常完成');
+  for (const task of tasks.filter((x) => x.artist_id === 1)) {
+    assert.equal(task.status, 'failed_retryable', '失败任务置 failed_retryable');
+    assert.equal(task.fail_count, 1, '失败计数 +1（615）');
+  }
+  assert.equal(tasks.find((x) => x.artist_id === 2).status, 'done', '画师 2 任务 done');
+});

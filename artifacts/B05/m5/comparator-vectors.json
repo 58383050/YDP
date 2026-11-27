@@ -1,0 +1,196 @@
+{
+  "schema": "gm085-comparator-vectors-v1",
+  "derivation": "期望值由 artifacts/B05/m5/legacy-similarity-spec.md §3.1／§3.2 与 legacy-similarity-constants.json 逐门推导，非新实现输出回填；新实现三列判定与 expected* 不相等即偏离规格。",
+  "legacyRefBasis": "legacyRef 的单行锚点取派单给定样例：app/visual_matches.py:88（直接判定入口）、app/aligned_similarity.py:62（对齐判定门）；完整判定行段见 spec §provenance（visual_matches.py:76-99、aligned_similarity.py:11-75）。本次未在授权范围内读取旧工程，故不把逐门结果细分到未登记行号。",
+  "fieldContract": {
+    "metricsA": "direct 分支度量：varianceMin=min(两侧方差)；phashDistance、dhashRate、correlation、colorDifference 为该对成对值。",
+    "metricsB": "aligned 分支度量：eligible=候选/粗筛/细化前置是否通过；correlation、edgeDifference、colorDifference 为细化后的判定值；coverage=(s/32)^2。",
+    "expectedDirect": "decideDirect= varianceMin>=100 && phashDistance<=10 && dhashRate<=0.20 && correlation>=0.94 && colorDifference<=0.12",
+    "expectedAligned": "decideAligned= varianceMin>=100 && eligible && correlation>=0.965 && edgeDifference<=0.18 && colorDifference<=0.08",
+    "expectedVerdict": "comparePair= direct OR aligned ? 'match' : 'no_match'",
+    "assembly": "测试按 { varianceMin: metricsA.varianceMin, direct: { phashDistance, dhashRate, correlation, colorDifference }, aligned: { eligible, correlation, edgeDifference, colorDifference, coverage } } 组装 §2.1 metrics，再以单参 comparePair(metrics) 调用。"
+  },
+  "boundary": "度量层输入，不做图像解码，绕开 sharp/PIL 数值差异；解码/重采样不承诺逐位相同，但规则层（阶段/常量/比较方向/判定顺序/作用域）等价由 expected* 断言。",
+  "vectors": [
+    {
+      "id": "dir-variance-in-100",
+      "metricsA": { "varianceMin": 100, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": true,
+      "expectedAligned": false,
+      "expectedVerdict": "match",
+      "gate": "direct.variance.in",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-variance-out-99",
+      "metricsA": { "varianceMin": 99, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "direct.variance.out",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-phash-in-10",
+      "metricsA": { "varianceMin": 200, "phashDistance": 10, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": true,
+      "expectedAligned": false,
+      "expectedVerdict": "match",
+      "gate": "direct.phash.in",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-phash-out-11",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "direct.phash.out",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-dhash-in-0200",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.2, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": true,
+      "expectedAligned": false,
+      "expectedVerdict": "match",
+      "gate": "direct.dhash.in",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-dhash-out-0201",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.201, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "direct.dhash.out",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-corr-in-0940",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.94, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": true,
+      "expectedAligned": false,
+      "expectedVerdict": "match",
+      "gate": "direct.correlation.in",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-corr-out-09399",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.9399, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "direct.correlation.out",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-color-in-0120",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.12 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": true,
+      "expectedAligned": false,
+      "expectedVerdict": "match",
+      "gate": "direct.color.in",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "dir-color-out-01201",
+      "metricsA": { "varianceMin": 200, "phashDistance": 0, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.1201 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "direct.color.out",
+      "legacyRef": "app/visual_matches.py:88"
+    },
+    {
+      "id": "aln-corr-in-0965",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.965, "edgeDifference": 0.1, "colorDifference": 0.01, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": true,
+      "expectedVerdict": "match",
+      "gate": "aligned.correlation.in",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "aln-corr-out-09649",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.9649, "edgeDifference": 0.1, "colorDifference": 0.01, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "aligned.correlation.out",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "aln-edge-in-0180",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.99, "edgeDifference": 0.18, "colorDifference": 0.01, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": true,
+      "expectedVerdict": "match",
+      "gate": "aligned.edge.in",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "aln-edge-out-01801",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.99, "edgeDifference": 0.1801, "colorDifference": 0.01, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "aligned.edge.out",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "aln-color-in-0080",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.99, "edgeDifference": 0.1, "colorDifference": 0.08, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": true,
+      "expectedVerdict": "match",
+      "gate": "aligned.color.in",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "aln-color-out-00801",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.99, "edgeDifference": 0.1, "colorDifference": 0.0801, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "aligned.color.out",
+      "legacyRef": "app/aligned_similarity.py:62"
+    },
+    {
+      "id": "chain-direct-miss-aligned-hit",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.99, "colorDifference": 0.01 },
+      "metricsB": { "eligible": true, "correlation": 0.99, "edgeDifference": 0.05, "colorDifference": 0.01, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": true,
+      "expectedVerdict": "match",
+      "gate": "chain.directMiss.alignedHit",
+      "legacyRef": "app/visual_matches.py:88; app/aligned_similarity.py:62"
+    },
+    {
+      "id": "chain-both-miss",
+      "metricsA": { "varianceMin": 200, "phashDistance": 11, "dhashRate": 0.05, "correlation": 0.9, "colorDifference": 0.2 },
+      "metricsB": { "eligible": true, "correlation": 0.5, "edgeDifference": 0.5, "colorDifference": 0.5, "coverage": 0.87890625 },
+      "expectedDirect": false,
+      "expectedAligned": false,
+      "expectedVerdict": "no_match",
+      "gate": "chain.directMiss.alignedMiss",
+      "legacyRef": "app/visual_matches.py:88; app/aligned_similarity.py:62"
+    }
+  ]
+}

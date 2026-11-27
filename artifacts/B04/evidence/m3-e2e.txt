@@ -1,0 +1,27 @@
+
+Running 22 tests using 4 workers
+
+  ok  1 [chromium] › tests\e2e\dashboard\runtime-page.spec.js:14:1 › 134 请求计数与调度状态：口径注明「请求次数不等于作品或图片数量」 (1.1s)
+  ok  2 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行 (1.1s)
+  ok  4 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:16:1 › 269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签 (1.0s)
+  ok  3 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面） (1.2s)
+  ok  5 [chromium] › tests\e2e\dashboard\runtime-page.spec.js:27:1 › 263 缓存健康：封面域无采集如实「未知（无采集）」（不以 0 代）；P AJAX 缓存统计在场 (709ms)
+  ok  6 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框） (811ms)
+  ok  7 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:26:1 › 250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页 (964ms)
+  ok  8 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:52:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录） (826ms)
+  ok  9 [chromium] › tests\e2e\dashboard\runtime-page.spec.js:34:1 › 268 内容归属：运行状态独立页承载缓存/调度健康，不并入端口监控页 (788ms)
+  ok 10 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟 (725ms)
+  ok 11 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:42:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶 (838ms)
+  ok 12 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:67:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中 (816ms)
+  ok 13 [chromium] › tests\e2e\dashboard\runtime-page.spec.js:44:1 › 263(3) 只读负向：无缓存清理/重建/管理入口；无探活/重试控件 (647ms)
+  ok 14 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0 (586ms)
+  ok 15 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:62:1 › 275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常可见 (565ms)
+  ok 16 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮 (604ms)
+  ok 17 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:87:1 › 252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件 (504ms)
+  ok 18 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用 (650ms)
+  ok 19 [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:112:1 › 251 S04 视觉走 tokens（S04_FOLLOW_ORIGINAL_WATERFALL_VISUAL）：cssVars 与 tokens.json 一致，不另起配色体系 (415ms)
+  ok 20 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情：本次运行口径注明＋事件列表内部滚动＋HTTP 状态类别筛选（筛选只改呈现） (443ms)
+  ok 21 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:153:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡 (377ms)
+  ok 22 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:162:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮 (345ms)
+
+  22 passed (8.2s)

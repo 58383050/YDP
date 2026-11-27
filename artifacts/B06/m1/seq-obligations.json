@@ -1,0 +1,640 @@
+{
+ "seqSpec": "708-739,1030-1031,1066,1070",
+ "source": "ledger/rules.jsonl",
+ "seqCount": 36,
+ "sentenceCount": 70,
+ "candidate": 39,
+ "missingIds": [],
+ "records": [
+  {
+   "seq": 708,
+   "ruleId": "GM-022",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "原始高清图片仅在用户明确点击下载时正式保存，不对整个瀑布流自动下载原图。",
+   "itemId": "708-0101"
+  },
+  {
+   "seq": 709,
+   "ruleId": "GM-023",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "相似簇中点哪张就只下载哪一张，不自动下载整组相似图。",
+   "itemId": "709-0101"
+  },
+  {
+   "seq": 710,
+   "ruleId": "GM-024",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "本地已有完整相同图片时跳过重复下载，保留已下载状态。",
+   "itemId": "710-0101"
+  },
+  {
+   "seq": 711,
+   "ruleId": "GM-028",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "Pixiv多页作品每一页单独作为下载单位；",
+   "itemId": "711-0101"
+  },
+  {
+   "seq": 711,
+   "ruleId": "GM-028",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "义务候选",
+   "text": "只下载点中的一页。",
+   "itemId": "711-0102"
+  },
+  {
+   "seq": 712,
+   "ruleId": "GM-054",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "瀑布流不增设批量下载图片功能，保留按单张图片点击下载。",
+   "itemId": "712-0101"
+  },
+  {
+   "seq": 713,
+   "ruleId": "GM-055",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "已有下载正在进行时仍可对其他图片点击下载，独立图片任务允许并行。",
+   "itemId": "713-0101"
+  },
+  {
+   "seq": 714,
+   "ruleId": "GM-056",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "旧软件正式原图下载无单张或整队的手动暂停/取消入口；",
+   "itemId": "714-0101"
+  },
+  {
+   "seq": 714,
+   "ruleId": "GM-056",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "正式发出的任务持续自动运行，失败持续重试，合法未完成任务重启后恢复。",
+   "itemId": "714-0102"
+  },
+  {
+   "seq": 715,
+   "ruleId": "GM-057",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "软件重启时原未完成的正式图片下载任务自动恢复执行。",
+   "itemId": "715-0101"
+  },
+  {
+   "seq": 716,
+   "ruleId": "GM-066",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "正式下载文件保持原始格式，不做自动图片格式转换；",
+   "itemId": "716-0101"
+  },
+  {
+   "seq": 716,
+   "ruleId": "GM-066",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "最终选择B→A。",
+   "itemId": "716-0102"
+  },
+  {
+   "seq": 717,
+   "ruleId": "GM-077",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "下载进度保留已有任务状态角标与可展开的批量任务面板，任务失败按无限自动重试机制处理。",
+   "itemId": "717-0101"
+  },
+  {
+   "seq": 718,
+   "ruleId": "GM-078",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "成功完成的任务从正在运行的任务面板自动整理出去，但保留历史结果。",
+   "itemId": "718-0101"
+  },
+  {
+   "seq": 718,
+   "ruleId": "GM-078",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "；",
+   "itemId": "718-0102"
+  },
+  {
+   "seq": 718,
+   "ruleId": "GM-078",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "义务候选",
+   "text": "依据Q318-B，这里的可展开“历史”仅显示本次程序运行中完成的任务，重启后不在面板内继续列出上次已完成的条目；",
+   "itemId": "718-0103"
+  },
+  {
+   "seq": 718,
+   "ruleId": "GM-078",
+   "paragraph": 1,
+   "sentence": 4,
+   "kind": "义务候选",
+   "text": "管理下载历史仍持久保留。",
+   "itemId": "718-0104"
+  },
+  {
+   "seq": 719,
+   "ruleId": "GM-088",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "移除一个画师文件夹时终止该画师有关的未完成抓取和下载任务。",
+   "itemId": "719-0101"
+  },
+  {
+   "seq": 720,
+   "ruleId": "GM-089",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "正式下载完成后，实际取得的图片尺寸须满足1700+770的准入标准，错误规格按任务机制重试。",
+   "itemId": "720-0101"
+  },
+  {
+   "seq": 721,
+   "ruleId": "GM-141",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "本地已有真实完整原始文件时跳过正式重复下载。",
+   "itemId": "721-0101"
+  },
+  {
+   "seq": 722,
+   "ruleId": "GM-163",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "本地已经下载的原图如果内容损坏，由用户自行检查处理；",
+   "itemId": "722-0101"
+  },
+  {
+   "seq": 722,
+   "ruleId": "GM-163",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "不新增自动损坏检测、自动重下、自动修复或强制替换本地原图的功能。",
+   "itemId": "722-0102"
+  },
+  {
+   "seq": 723,
+   "ruleId": "GM-201",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "同一图片只允许一个有效正式下载任务，多次点击不创建重复任务。",
+   "itemId": "723-0101"
+  },
+  {
+   "seq": 724,
+   "ruleId": "GM-202",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "保留旧项目已有的下载进度状态区域，不另外复制设计一套进度控件。",
+   "itemId": "724-0101"
+  },
+  {
+   "seq": 725,
+   "ruleId": "GM-206",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "正式下载失败后只按旧机制自动重试，不新增“立即重试”人工按钮。",
+   "itemId": "725-0101"
+  },
+  {
+   "seq": 726,
+   "ruleId": "GM-207",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "同画师跨平台来源的原始文件若可靠验证内容完全一致，则共享已下载状态；",
+   "itemId": "726-0101"
+  },
+  {
+   "seq": 726,
+   "ruleId": "GM-207",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "不同版本分别管理，不因视觉相似就认同一文件。",
+   "itemId": "726-0102"
+  },
+  {
+   "seq": 727,
+   "ruleId": "GM-235",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "不新增给单张图片标“忽略/不感兴趣”的独立功能，维持既有DPY边界、下载状态和筛选模式。",
+   "itemId": "727-0101"
+  },
+  {
+   "seq": 728,
+   "ruleId": "GM-279",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "当前队列已包含的相同图片不重复加入；",
+   "itemId": "728-0101"
+  },
+  {
+   "seq": 728,
+   "ruleId": "GM-279",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "新选择加入现有队列",
+   "itemId": "728-0102"
+  },
+  {
+   "seq": 729,
+   "ruleId": "GM-280",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "重新打开软件后，保留成功文件并自动继续原未完成任务",
+   "itemId": "729-0101"
+  },
+  {
+   "seq": 730,
+   "ruleId": "GM-281",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "单张未下载完整的图从头重新下载，不断点续传；",
+   "itemId": "730-0101"
+  },
+  {
+   "seq": 730,
+   "ruleId": "GM-281",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "已成功的不用重下",
+   "itemId": "730-0102"
+  },
+  {
+   "seq": 731,
+   "ruleId": "GM-282",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "保留任务安静等待网络恢复，恢复后自动继续",
+   "itemId": "731-0101"
+  },
+  {
+   "seq": 732,
+   "ruleId": "GM-284",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "下载继续在后台进行，可随时查看进度",
+   "itemId": "732-0101"
+  },
+  {
+   "seq": 733,
+   "ruleId": "GM-285",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "正在下载和失败的状态保持可见，成功任务收进可展开历史；",
+   "itemId": "733-0101"
+  },
+  {
+   "seq": 733,
+   "ruleId": "GM-285",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "不删文件；",
+   "itemId": "733-0102"
+  },
+  {
+   "seq": 733,
+   "ruleId": "GM-285",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "义务候选",
+   "text": "依据Q318-B，这里的可展开“历史”仅显示本次程序运行中完成的任务，重启后不在面板内继续列出上次已完成的条目；",
+   "itemId": "733-0103"
+  },
+  {
+   "seq": 733,
+   "ruleId": "GM-285",
+   "paragraph": 1,
+   "sentence": 4,
+   "kind": "义务候选",
+   "text": "管理下载历史仍持久保留。",
+   "itemId": "733-0104"
+  },
+  {
+   "seq": 734,
+   "ruleId": "GM-286",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "新图排在旧队列后，不抢先、不打乱；",
+   "itemId": "734-0101"
+  },
+  {
+   "seq": 734,
+   "ruleId": "GM-286",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "已发任务无限自动重试",
+   "itemId": "734-0102"
+  },
+  {
+   "seq": 735,
+   "ruleId": "GM-287",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "自动跳过，不重复下载、复制或替换",
+   "itemId": "735-0101"
+  },
+  {
+   "seq": 736,
+   "ruleId": "GM-299",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "每张独立显示已下载/未下载，而非整组统一状态",
+   "itemId": "736-0101"
+  },
+  {
+   "seq": 737,
+   "ruleId": "GM-316",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "正式原图下载不提供手动单图/整队暂停或取消；",
+   "itemId": "737-0101"
+  },
+  {
+   "seq": 737,
+   "ruleId": "GM-316",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "合法未完成任务重启恢复、失败持续自动重试、完成文件不重复下载。",
+   "itemId": "737-0102"
+  },
+  {
+   "seq": 738,
+   "ruleId": "GM-317",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "用户在Windows资源管理器等软件外删去某张本地原图后，作品管理记录与下载历史保留，在后端启动或手动刷新核实文件已缺失时可显示当前“已删除”状态。",
+   "itemId": "738-0101"
+  },
+  {
+   "seq": 738,
+   "ruleId": "GM-317",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "此后用户主动重新下载该张图片且正式保存成功，立即更新为“已下载”，清除当前“已删除”标记；",
+   "itemId": "738-0102"
+  },
+  {
+   "seq": 738,
+   "ruleId": "GM-317",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "义务候选",
+   "text": "既有下载历史记录继续保留，不新增“曾删除”专用提示或UI。",
+   "itemId": "738-0103"
+  },
+  {
+   "seq": 738,
+   "ruleId": "GM-317",
+   "paragraph": 1,
+   "sentence": 4,
+   "kind": "义务候选",
+   "text": "按Q53保留旧有筛选更新节奏，不强制因为这次状态变动重新排序/重筛整个瀑布流。",
+   "itemId": "738-0104"
+  },
+  {
+   "seq": 738,
+   "ruleId": "GM-317",
+   "paragraph": 1,
+   "sentence": 5,
+   "kind": "说明／背景",
+   "text": "不新增软件内删除功能、额外校验入口或自动补回。",
+   "itemId": "738-0105"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "下载进度面板的成功任务历史只显示当前程序运行期间的完成项：本次运行内成功任务按Q78/Q285从运行队列自动折叠到可展开历史；",
+   "itemId": "739-0101"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "义务候选",
+   "text": "后端重启后不再在面板里展示上一次运行已完成任务。",
+   "itemId": "739-0102"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "义务候选",
+   "text": "这个清空仅影响面板显示，不删除本地已保存原图、作品已下载状态、持久下载记录或管理数据备份中的下载记录（Q246）。",
+   "itemId": "739-0103"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 4,
+   "kind": "义务候选",
+   "text": "之前未完成的正式下载任务按Q57/Q280自动恢复，继续显示当前正在处理的任务；",
+   "itemId": "739-0104"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 5,
+   "kind": "义务候选",
+   "text": "若本次恢复后成功，则可计入本次运行已完成任务历史。",
+   "itemId": "739-0105"
+  },
+  {
+   "seq": 739,
+   "ruleId": "GM-318",
+   "paragraph": 1,
+   "sentence": 6,
+   "kind": "说明／背景",
+   "text": "无新增清空按钮或额外历史页。",
+   "itemId": "739-0106"
+  },
+  {
+   "seq": 1030,
+   "ruleId": "G02",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "义务候选",
+   "text": "Pixiv、Yande.re、Danbooru 的原文件/目录命名必须从旧代码或配置核实，不能臆造统一格式。",
+   "itemId": "1030-0101"
+  },
+  {
+   "seq": 1031,
+   "ruleId": "G03",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "正式发出下载任务后，失败持续自动无限重试；",
+   "itemId": "1031-0101"
+  },
+  {
+   "seq": 1031,
+   "ruleId": "G03",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "旧软件无单图或整队手动暂停，不新增暂停UI（Q316-A）。",
+   "itemId": "1031-0102"
+  },
+  {
+   "seq": 1031,
+   "ruleId": "G03",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "说明／背景",
+   "text": "完成成功的文件不重复下载。",
+   "itemId": "1031-0103"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "正式下载的优先来源仍依据P>Y>D及确认下架/临时失效规则。",
+   "itemId": "1066-0101"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "对同一作品、同一已确定正式来源的站点自带文件选项：原始文件≤32MiB时正常选原始文件；",
+   "itemId": "1066-0102"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 3,
+   "kind": "义务候选",
+   "text": "原始文件>32MiB时，如站点合法提供经验证为相同像素宽高、同一作品、文件实际更小的静态版本，优先选择该较小版本（可为站点现成JPEG等，需说明其可能为有损压缩版本）。",
+   "itemId": "1066-0103"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 4,
+   "kind": "义务候选",
+   "text": "不得人为重新压缩/转码，不得选更小分辨率的缩略图或sample冒充原图；",
+   "itemId": "1066-0104"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 5,
+   "kind": "义务候选",
+   "text": "选定后保留所下载版本原字节及真实扩展名。",
+   "itemId": "1066-0105"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 6,
+   "kind": "义务候选",
+   "text": "若无合格同尺寸较小版本，安全流式下载原始大文件：不以旧64MiB固定上限或30秒统一总超时造成永久失败，采用合理超时、资源约束、完整性/尺寸验证及错误恢复；",
+   "itemId": "1066-0106"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 7,
+   "kind": "义务候选",
+   "text": "不增加用户可配置下载大小阈值或带宽/进度UI。",
+   "itemId": "1066-0107"
+  },
+  {
+   "seq": 1066,
+   "ruleId": "DL-01",
+   "paragraph": 1,
+   "sentence": 8,
+   "kind": "说明／背景",
+   "text": "32MiB=33,554,432字节，是同尺寸小文件优先选择的触发阈值，不是硬下载大小上限。",
+   "itemId": "1066-0108"
+  },
+  {
+   "seq": 1070,
+   "ruleId": "RUN-04",
+   "paragraph": 1,
+   "sentence": 1,
+   "kind": "说明／背景",
+   "text": "正式下载无单张或整队手动暂停/取消；",
+   "itemId": "1070-0101"
+  },
+  {
+   "seq": 1070,
+   "ruleId": "RUN-04",
+   "paragraph": 1,
+   "sentence": 2,
+   "kind": "说明／背景",
+   "text": "合法未完成任务中断后恢复，失败持续重试。",
+   "itemId": "1070-0102"
+  }
+ ]
+}

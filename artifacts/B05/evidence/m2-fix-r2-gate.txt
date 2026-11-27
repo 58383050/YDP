@@ -1,0 +1,130 @@
+B05 M2 整改 r2 · gate 原文（全部为本机实跑；时间 2026-11-16）
+候选＝src + tests（未跟踪文件计入指纹）；本文件与临时探针不在候选内。
+
+==================================================================
+1. 构建（改动全部定稿后重跑）
+==================================================================
+$ npm.cmd run build
+✓ 597 modules transformed.
+../../dist/web/index.html                   0.44 kB │ gzip:  0.32 kB
+../../dist/web/assets/index-DswPxqr1.css  762.31 kB │ gzip: 92.88 kB
+../../dist/web/assets/index-BPqTe2RZ.js   354.25 kB │ gzip: 105.79 kB
+✓ built in 15.27s
+BUILD_EXIT=0
+
+==================================================================
+2. node --test（全量，裸命令）
+==================================================================
+$ node --test
+ℹ tests 936
+ℹ suites 0
+ℹ pass 935
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+EXIT=0
+（skip 1 为既有登记项，非本批新增）
+
+==================================================================
+3. Playwright：tests/e2e/waterfall
+==================================================================
+$ npx.cmd playwright test tests/e2e/waterfall --reporter=line
+  [34/35] … 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+  [35/35] … 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+  35 passed (21.6s)
+EXIT=0
+
+==================================================================
+4. Playwright：全量回归
+==================================================================
+$ npx.cmd playwright test --reporter=line
+  2 skipped
+  265 passed (1.3m)
+EXIT=0
+
+==================================================================
+5. 四条校验器（长清单略，保留各 PASS 行与末行原文）
+==================================================================
+$ node tools/verify-batch-plan.mjs
+…（判断性归属清单）
+PASS V1–V7
+EXIT=0
+
+$ node tools/verify-schedule.mjs
+PASS S1 行格式 — 55 项
+PASS S2 项内无重复
+PASS S3 跨项/跨批重复
+PASS S4 覆盖完整 — 漏 0 条；多 0 条
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+EXIT=0
+
+$ node tools/verify-batch-table.mjs B05
+PASS T1 行数 — 表 153 / 计划 153
+PASS T2 seq 序列 — 153 条顺序一致
+PASS T3 id/原件/条目
+PASS T4 原文逐字
+PASS T5 状态与证据
+PASS T6 fill 键集合 — 39 键全部命中
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+PASS BATCH-TABLE B05
+EXIT=0
+
+$ node tools/verify-readers.mjs
+…判定：ZERO_READER 0 / TEST_ONLY 89 / 通过 777
+PASS ZERO-READER keys=866
+EXIT=0
+
+==================================================================
+6. 单文件体积（pre-commit 口径）
+==================================================================
+388749  src\server\tag-cn.json
+266981  src\server\pinyin-table.json
+ALL_COUNT=2  CODE_COUNT=0
+（两件均为登记数据文件，非 12 种代码扩展名；方案 §8.9 明文豁免）
+
+==================================================================
+7. 候选指纹
+==================================================================
+$ node D:/tmp/b05-fp.cjs
+FILE=397 BYTES=26286
+SHA=db42c13b83dbbf3fed5eec696e76dbcdfe4431d9cb66950f018a3d55070238d4
+
+==================================================================
+8. 需求包完整性（离线）
+==================================================================
+$ python -B _intake/extracted/R275_D018/核查R275.py --zip _intake/R275_D018_package.zip
+{"status": "PASS_PACKAGE_CHECKS_ONLY", "files": 102, "G": 536, "nonG": 572, "do_not_reask": 123, "byte_preserved_entries": 38, "module_G_coverage": 536, "business_code_files": 1, "utility_scripts": 1, "old_implementation_payloads": 0, "source_archive_compared": false, "zip_compared": true, "functional_tests_executed": false}
+EXIT=0
+
+==================================================================
+9. 行为探针（12 条阻断项的改后实测；临时目录名以 … 略，全文见 m2-fix-r2-probe.txt）
+==================================================================
+原文：evidence/m2-fix-r2-probe.txt
+PAGING_FIRST={"page":1,"pageCount":2,"pageCountKnown":true,"items":40,"loadMore":1}
+PAGING_AFTER_MORE={"page":2,"pageCount":2,"pageCountKnown":true,"items":45,"loadMore":0,"cards":12}
+VIRTUAL_VISIBLE_UNRENDERED=[]
+SEEK_FAILED_STATUS=500
+SEEK_ERROR_UI={"refreshError":1,"refreshErrorText":"刷新失败：HTTP 500（继续显示上次的页面）","oldCardsKept":17,"state":2}
+CONTEXT_BEFORE={"rawMenuTags":0,"realMenus":0,"ctxItems":0}
+CONTEXT_AFTER={"realMenus":1,"itemVisible":true,"menuBox":{"x":38,"y":96,"width":128,"height":64},"clickXY":{"x":38,"y":96},"delta":{"dx":0,"dy":0}}
+CONTEXT_AFTER_ESC={"realMenus":0,"ctxItems":0}
+BLACKLIST_CHIP={"background":"rgba(0, 0, 0, 0)","borderWidth":"1px","borderStyle":"solid","marginBottom":"4px","classes":"blacklist-modal__chip v-chip v-chip--label v-chip--no-color v-chip--outlined v-chip--removable theme--light v-size--small","closeIcon":true}
+ROTATE_BUTTON={"tag":"svg","text":"","aria":"旋转","pathLen":416,"pathHead":"M16.89,15.5L18.31,16.89C","color":"rgb(0, 29, 53)"}
+ROTATION_AFTER_P0=["matrix(0, 1, -1, 0, 0, 0)","none"]
+REVEAL_P1={"expected":"D:\\tmp\\r275-wf-e2e-…\\lib-root\\artistA\\100 p1 artistA.png","calls":[["explorer",["/select,","D:\\tmp\\r275-wf-e2e-…\\lib-root\\artistA\\100 p1 artistA.png"],{"detached":true,"stdio":"ignore"}]]}
+
+==================================================================
+10. 零消费者公开面 / 双表示清理（grep 原文；全文见 m2-fix-r2-grep.txt）
+==================================================================
+原文：evidence/m2-fix-r2-grep.txt
+$ grep -rn "tagHref\|loadTagCN\|tagTextOf\|tagTextsOf" src    → 0 命中（EXIT=1）
+$ grep -rn "exportBlacklist" src                              → 0 命中（EXIT=1）
+$ grep -rn "DELETED_LABEL\|isDeleted\|deletedLabelOf" src     → 0 命中（EXIT=1）
+$ grep -rn "chipBackground" src                               → 0 命中（EXIT=1）
+
+==================================================================
+FIX_M2_R2: PASS
+FILE=397 BYTES=26286 SHA=db42c13b83dbbf3fed5eec696e76dbcdfe4431d9cb66950f018a3d55070238d4

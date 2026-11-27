@@ -1,0 +1,24 @@
+B05 M2 · 整改 r5 行为探针（真实服务＋Chrome channel=chrome；脚本经仓根临时文件执行后删除，不落仓）
+==================================================================
+$ node r5-probe.tmp.mjs
+SAME_VIEW_DOUBLE={"version":1,"page":2,"items":45,"unique":45,"pendingPage":null,"refreshError":""} REQS=1
+BEFORE_REFRESH={"version":1,"page":1,"items":40,"unique":40,"pendingPage":2,"refreshError":""}
+AFTER_REFRESH={"version":2,"items":40}
+AFTER_STALE_SUCCESS={"version":2,"page":1,"items":40,"unique":40,"pendingPage":null,"refreshError":""}
+SAME_VIEW_FAILURE={"version":1,"page":1,"items":40,"unique":40,"pendingPage":null,"refreshError":"HTTP 500"}
+AFTER_STALE_FAILURE={"version":3,"page":1,"items":40,"unique":40,"pendingPage":null,"refreshError":""}
+
+判读：
+- SAME_VIEW_DOUBLE：同视图双击仍只发起 1 次、只追加一页（在途守卫有效，G121 原义务不回归）。
+- BEFORE_REFRESH：旧视图分页在途（pendingPage=2，画面仍是 40 张第 1 页）。
+- AFTER_REFRESH：新筛选视图已提交（version 2，items 40）。
+- AFTER_STALE_SUCCESS：放行旧视图响应后 version 仍 2、page 仍 1、items 仍 40 —— 旧成功响应被整份丢弃（G-CAND-122）。
+- SAME_VIEW_FAILURE：未切视图时的失败仍按 G121/G122 写提示（refreshError=HTTP 500，页面不换）。
+- AFTER_STALE_FAILURE：旧视图失败（500）不写入新视图提示（refreshError 空，items 40，version 3＝reload 后新快照）。
+
+—— 归属判据落点 ——
+$ grep -n "const owner\|const stale\|if (stale) return\|if (this.wf.version !== owner.version) return" src/web/waterfall/WaterfallPage.vue
+162:      const owner = { viewId: this.wf.viewId, version: this.wf.version };
+171:        const stale =
+175:        if (stale) return;
+182:        if (this.wf.version !== owner.version) return;

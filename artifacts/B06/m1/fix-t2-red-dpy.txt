@@ -1,0 +1,55 @@
+﻿TAP version 13
+# DPY_READ {"before":[{"workId":1,"pageKey":"p0","postedAt":100},{"workId":1,"pageKey":"p1","postedAt":100}],"admittedAfter":2,"error":"local selection absent"}
+# Subtest: DPY page dates survive absence of local file selection
+not ok 1 - DPY page dates survive absence of local file selection
+  ---
+  duration_ms: 395.4633
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\review-r10\\dpy-co-death.test.mjs:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + undefined
+    - [
+    -   {
+    -     pageKey: 'p0',
+    -     postedAt: 100,
+    -     workId: 1
+    -   },
+    -   {
+    -     pageKey: 'p1',
+    -     postedAt: 100,
+    -     workId: 1
+    -   }
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      workId: 1
+      pageKey: 'p0'
+      postedAt: 100
+    1:
+      workId: 1
+      pageKey: 'p1'
+      postedAt: 100
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/b06-m1/review-r10/dpy-co-death.test.mjs:25:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 739.4327

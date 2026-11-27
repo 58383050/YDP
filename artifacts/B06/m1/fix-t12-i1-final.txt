@@ -1,0 +1,10 @@
+actual=118
+declared=118
+undeclared=0
+extra_declared=0
+size_mismatch=0
+uncovered_hunks=0
+no_iso=2
+NO_ISO artifacts/B06/fill.json
+NO_ISO artifacts/B06/m1/rows-b06-all.csv
+RESULT: PASS

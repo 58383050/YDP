@@ -1,0 +1,40 @@
+✔ 341/342/346/347 批次总览先于画师分组；只列真实参与画师、按既有画师列表顺序 (65.9975ms)
+✔ 350/351/353 搜索字段＝显示名＋合法账号＋有效别名，连续包含、拉丁大小写不敏感 (44.0079ms)
+✔ 354/355/361 中文显示名拼音全拼与逐字首字母；多关键词逐词 AND 可跨字段 (36.328ms)
+✔ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足 (28.494ms)
+✖ 340 来源完整排序单一权威：摘要与明细同序，来源键不限单字符（K1/K_1） (42.1301ms)
+✔ SUP-04/SUP-10 先筛后分页：20/页、末页真实剩余、任一页直达、越界钳到末页且无空白页 (68.6022ms)
+✔ 383 停留期间后台新增参与画师：下一次取数按稳定顺序入列，不改筛选条件 (27.0064ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 485.0098
+
+✖ failing tests:
+
+test at tests\integration\crawl\results-routes.test.js:131:1
+✖ 340 来源完整排序单一权威：摘要与明细同序，来源键不限单字符（K1/K_1） (42.1301ms)
+  AssertionError [ERR_ASSERTION]: 340：participated 走 source-order 完整比较
+  + actual - expected
+  
+    [
+  +   'K1',
+      'K_1',
+  -   'K1'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/results-routes.test.js:144:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'K1', 'K_1' ],
+    expected: [ 'K_1', 'K1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,7 @@
+# RED / BEFORE — B04 M5 r9 exports-before
+$ grep -rn "export { call }\|export function tempDb\|export function crawlClock" tests
+tests/e2e/fixtures/platform-env.js:18:export { call };
+tests/integration/attribution/_fixture.js:22:export function tempDb(t) {
+tests/integration/identity/_fixture.js:9:export function tempDb(t) {
+tests/unit/crawl/_crawl-fixture.js:13:export function crawlClock() {
+grep_exit=0

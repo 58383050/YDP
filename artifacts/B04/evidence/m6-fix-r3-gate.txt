@@ -1,0 +1,59 @@
+# B04 M6 整改 r3 ＋ r3b 主控 gate（2026-11-15 02:30）
+
+> 施工方报告：`artifacts/B04/m6-fix-r3.md`（18595 B，`FIX: 3/3`，exit=0 dur=3117.9s）、`artifacts/B04/m6-fix-r3b.md`（12471 B，`FIX: 1/1`，exit=0 dur=1282.9s）。
+> 本文件只记主控复跑结果。
+
+## 1. node --test
+
+```
+鉁?410 鏆傚仠鍚庢寜鍓╀綑鏃堕棿缁畻锛屼笉閲嶆柊璁℃弧 5 绉掞紙澶辫触鎬佸鐢ㄥ悓涓€璁℃椂鍣級 (0.2893ms)
+鈩?tests 882
+鈩?suites 0
+鈩?pass 881
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 1
+鈩?todo 0
+鈩?duration_ms 13016.7096
+```
+EXIT=0
+
+## 2. 四支校验器
+
+```
+tools/verify-batch-plan.mjs        => PASS V1–V7
+tools/verify-schedule.mjs          => PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+tools/verify-batch-table.mjs B04   => PASS BATCH-TABLE B04
+tools/verify-readers.mjs           => PASS ZERO-READER keys=823
+```
+
+## 3. 体积
+
+代码扩展名 `>20000 B`：count=0。
+
+## 4. 候选
+
+```
+FILES=355 MANIFEST=b75056ba6484781e…30c2ad928
+```
+
+## 5. build
+
+```
+built in 14.15s  BUILD_EXIT=0
+```
+
+## 6. 全量 e2e
+
+```
+  232 passed (1.1m)
+```
+E2E_EXIT=0
+
+## 7. 274 确定性（主控亲自复验，整改前 5/5 失败）
+
+```
+隔离跑 tests/e2e/dashboard/dashboard-shell.spec.js -g "274"
+整改前：run1..run5 全部 exit=1（:55 restored=0）
+整改后：run1..run5 全部 exit=0（1 passed 2.6—2.7s）
+```

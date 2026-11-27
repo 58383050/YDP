@@ -1,0 +1,5 @@
+﻿{"mode":"drop-clusters","viewKeys":["getLatestRound","getRoundById","listCompletedRoundsAfter"],"mergedLatestRound":{"err":"no such table: similarity_cluster"},"mergedByArtist":{"err":"no such table: similarity_cluster"},"readLatestCompleted":{"ok":{"roundId":1,"completedAt":1000,"completedSeq":1}},"readListClusters":{"err":"no such table: similarity_cluster"}}
+{"mode":"drop-rounds","viewKeys":["getLatestRound","getRoundById","listCompletedRoundsAfter"],"mergedLatestRound":{"err":"no such table: similarity_round"},"mergedByArtist":{"err":"no such table: similarity_round"},"readLatestCompleted":{"err":"no such table: similarity_round"},"readListClusters":{"ok":["c1"]}}
+{"mode":"repository-export","keys":["createSimilarityStores"]}
+{"mode":"wired-entry","completion":"completed","completedSeq":1,"clusters":1}
+{"mode":"ports","runner":10,"executor":3,"runnerKeys":["completeRound","expandRunningRound","getLatestCompletedRound","listClusters","listCompletedPairFacts","listPairFacts","listRunningRounds","materializeRunningClusters","readRunningRound","startRound"],"executorKeys":["getCompletedPairFact","recordPairFailure","savePairFact"]}

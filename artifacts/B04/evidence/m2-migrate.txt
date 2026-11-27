@@ -1,0 +1,21 @@
+[既有库 迁移前] PRAGMA user_version = 11
+[既有库 迁移前] crawl_work cols = id,round_id,source,work_id,artist_id,release_state,created_at
+[既有库 迁移前] tables = account,account_action,account_check,account_fault,ai_proposal,artist,artist_fetch_scope,artist_folder,artist_name,artist_selection,binding_candidate,crawl_round,crawl_task,crawl_task_event,crawl_work,fault_event,identity_event,library_config,library_repair,local_file,log_entry,platform_account,platform_credential,rescan_queue,review_decision,review_item,society,society_account,society_relation,source_adapter,source_priority,work,work_attribution,work_meta,work_participant,work_source,work_version
+[既有库] migrate() 返回 = 12
+[既有库 迁移后] PRAGMA user_version = 12
+[既有库 迁移后] crawl_work cols = id,round_id,source,work_id,artist_id,release_state,created_at,settlement
+[既有库 迁移后] tables = account,account_action,account_check,account_fault,ai_proposal,artist,artist_fetch_scope,artist_folder,artist_name,artist_selection,binding_candidate,crawl_round,crawl_round_stat,crawl_task,crawl_task_event,crawl_work,fault_event,identity_event,library_config,library_repair,local_file,log_entry,platform_account,platform_credential,rescan_queue,review_decision,review_item,society,society_account,society_relation,source_adapter,source_priority,work,work_attribution,work_meta,work_participant,work_source,work_version
+[既有库] repository.listSettledWorks(1) = []
+[既有库] appendRoundStat ok, row id = 1 (round_id = 1)
+[既有库] listRoundStats = [{"id":1,"round_id":1,"taken_at":1794360000001,"snapshot_json":"{\"probe\":\"m2-migrate\",\"newPages\":0}","snapshot":{"probe":"m2-migrate","newPages":0}}]
+[全新库 迁移前] PRAGMA user_version = 0
+[全新库 迁移前] crawl_work cols = 
+[全新库 迁移前] tables = 
+[全新库] migrate() 返回 = 12
+[全新库 迁移后] PRAGMA user_version = 12
+[全新库 迁移后] crawl_work cols = id,round_id,source,work_id,artist_id,release_state,created_at,settlement
+[全新库 迁移后] tables = account,account_action,account_check,account_fault,ai_proposal,artist,artist_fetch_scope,artist_folder,artist_name,artist_selection,binding_candidate,crawl_round,crawl_round_stat,crawl_task,crawl_task_event,crawl_work,fault_event,identity_event,library_config,library_repair,local_file,log_entry,platform_account,platform_credential,rescan_queue,review_decision,review_item,society,society_account,society_relation,source_adapter,source_priority,work,work_attribution,work_meta,work_participant,work_source,work_version
+[全新库] repository.listSettledWorks(1) = []
+[全新库] appendRoundStat ok, row id = 1 (round_id = 1)
+[全新库] listRoundStats = [{"id":1,"round_id":1,"taken_at":1794360000001,"snapshot_json":"{\"probe\":\"m2-migrate-fresh\",\"newPages\":0}","snapshot":{"probe":"m2-migrate-fresh","newPages":0}}]
+DONE both probes

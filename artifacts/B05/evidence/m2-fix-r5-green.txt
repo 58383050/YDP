@@ -1,0 +1,12 @@
+B05 M2 · 整改 r5 绿态（修后 WaterfallPage.vue:162/:171-175/:182，npm run build 后）
+==================================================================
+命令：node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/paging.spec.js -g "旧视图" --output=D:/tmp/b05-r5-pw-green
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+[2/2] [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+  2 passed (6.6s)
+
+EXIT=0

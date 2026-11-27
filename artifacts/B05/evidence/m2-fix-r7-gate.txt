@@ -1,0 +1,58 @@
+B05 M2 · 整改 r7 gate 证据（二审增量 r4 FAIL/1：M2S4-01）
+==================================================================
+生成时点：2026-11-16
+改动面：src/web/waterfall/WaterfallPage.vue（refreshView 成功/失败两分支按快照版本收口）、
+        tests/e2e/waterfall/paging.spec.js（尾部追加 1 例，原 6 例逐字未动）、
+        artifacts/B05/{m2-report.md（§13 改判＋新增 §14）,m2-fix-r7.md（新建）}、evidence/m2-fix-r7-*（本组）。
+        未动 m2-seq-table.md（25 行不含 118/119/121/122）、main.js、方案、fill.json、rule-table.md、
+        sources/frozen/、既有审核报告、waterfall.spec.js；dist/web 因 WaterfallPage.vue 改动已重建（index-Dx12Qgtr.js）。
+E2E 说明：test-results/ 的 ACL 只给 Users 读权限，故统一 --output=D:/tmp/b05-r7pw；未改 playwright.config.js。
+
+1. node --test（全量，EXIT=0）
+==================================================================
+ℹ tests 936
+ℹ suites 0
+ℹ pass 935
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 17238.2574
+
+2. waterfall E2E（全量 38 例，EXIT=0；原 6 例行号 7/46/69/97/137/178 不变，新例在 215）
+==================================================================
+$ node node_modules/@playwright/test/cli.js test tests/e2e/waterfall --output=D:/tmp/b05-r7pw
+[4/38] [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+[16/38] [chromium] › tests\e2e\waterfall\paging.spec.js:46:1 › 121 跳页失败保留旧页并给出原因（与刷新失败同一提示位）
+[22/38] [chromium] › tests\e2e\waterfall\paging.spec.js:69:1 › 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+[28/38] [chromium] › tests\e2e\waterfall\paging.spec.js:97:1 › 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+[30/38] [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+[35/38] [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+[38/38] [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用
+  38 passed (20.4s)
+
+3. 四校验器 + 体积 + 指纹（原文）
+==================================================================
+$ node tools/verify-batch-plan.mjs
+
+PASS V1–V7
+
+$ node tools/verify-schedule.mjs
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+
+$ node tools/verify-batch-table.mjs B05
+PASS BATCH-TABLE B05
+
+$ node tools/verify-readers.mjs
+PASS ZERO-READER keys=863
+
+$ node -e 体积机检（src,tests >20000 B）
+388749  src\server\tag-cn.json
+266981  src\server\pinyin-table.json
+ALL_COUNT=2  CODE_COUNT=0
+
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=0b91ceb51288ec070330e4a758b0a1dac4fdcbb2b6623626d18014f9d81f6762
+
+FIX_M2_R7: PASS

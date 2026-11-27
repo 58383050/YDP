@@ -1,0 +1,5 @@
+result="TypeError: fetch failed"
+visited=["u1"]
+queue=[{"artist_id":1,"status":"running"},{"artist_id":2,"status":"queued"}]
+tasks=[{"artist_id":1,"status":"queued","fail_count":0}]
+events=[]

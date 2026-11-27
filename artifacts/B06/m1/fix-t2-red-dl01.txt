@@ -1,0 +1,32 @@
+﻿TAP version 13
+# DL01_ALT {"url":"https://files.yande.re/jpeg/alternate/file.jpg","status":"completed","lossy":1,"actual":[1800,800],"declared":[2000,900],"panel":{"expandable":true,"running":[],"history":[{"id":1,"artistId":1,"workId":910,"pageIndex":0,"status":"completed","badge":"completed","attempts":0,"ext":"jpg","fileRelPath":"Audit/910 Audit.jpg"}],"badge":{"running":0,"failed":0,"completed":1}},"files":[{"id":1,"artist_id":1,"rel_path":"Audit/910 Audit.jpg","present":1,"owned":1,"contentKey":"e8b24eb4b539c94f076aa8589c7561e0","versionId":null}]}
+# Subtest: DL-01 verifies actual alternate resolution before completion
+not ok 1 - DL-01 verifies actual alternate resolution before completion
+  ---
+  duration_ms: 245.801
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\review-r10\\dl01-actual-variant.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected "actual" to be strictly unequal to:
+    
+    'completed'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'completed'
+  actual: 'completed'
+  operator: 'notStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/b06-m1/review-r10/dl01-actual-variant.test.mjs:40:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 504.9101

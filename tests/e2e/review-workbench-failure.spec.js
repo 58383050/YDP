@@ -8,6 +8,13 @@ import { test, expect, shot } from './fixtures/proof.js';
 import { startM3Env, call } from './fixtures/m3-env.js';
 import { seedReviewWorkbench } from './fixtures/workbench-seed.js';
 
+// 1.2-13：主题只走顶栏真实入口（topbar-theme），先读 aria-pressed 再点，不直写 $vuetify。
+async function ensureTheme(page, wantDark) {
+  const btn = page.getByTestId('topbar-theme');
+  if ((await btn.getAttribute('aria-pressed')) !== String(wantDark)) await btn.click();
+  await expect.poll(() => btn.getAttribute('aria-pressed')).toBe(String(wantDark));
+}
+
 let env;
 let ids; // { owner: 受理事项 A id, link: 已确认事项 B id, issue: '70001', artistId: 种子画师 }
 
@@ -65,13 +72,13 @@ test('493/514 明暗成对（UI）：dark 主题下卡片底/文字成对适配�
   await page.goto(`${env.baseUrl}#/review`);
   const card = page.getByTestId('review-item').first();
   await expect(card).toBeVisible();
-  // 切换到 Vuetify 暗色主题（theme.js 既有 dark 主题定义）
-  await page.evaluate(() => { document.querySelector('.v-application').__vue__.$vuetify.theme.dark = true; });
+  // 切换到 Vuetify 暗色主题（顶栏第四项真实入口，theme.js 既有 dark 主题定义）
+  await ensureTheme(page, true);
   // 卡片构件带 0.4s 过渡（原件 66 行 .posts-image-actions{transition:.4s}），轮询等待终值
   await expect(card).toHaveCSS('background-color', 'rgb(30, 30, 30)'); // tokens dark.surface（不再固定白底）
   await expect(card).toHaveCSS('color', 'rgb(255, 255, 255)');        // 暗色主题白字（成对，非白底白字）
   // 回到 light：原浅色底不变
-  await page.evaluate(() => { document.querySelector('.v-application').__vue__.$vuetify.theme.dark = false; });
+  await ensureTheme(page, false);
   await expect(card).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   await shot(testInfo, page, '明暗成对');
 });

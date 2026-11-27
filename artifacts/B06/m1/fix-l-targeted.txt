@@ -1,0 +1,2998 @@
+﻿TAP version 13
+# Subtest: 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+ok 1 - 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+  ---
+  duration_ms: 158.0865
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口无小版且超阈值：走分块流式
+ok 2 - 1066 卡片入口无小版且超阈值：走分块流式
+  ---
+  duration_ms: 117.0484
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口阈值内：不选小版也不流式
+ok 3 - 1066 卡片入口阈值内：不选小版也不流式
+  ---
+  duration_ms: 125.4684
+  type: 'test'
+  ...
+# Subtest: 1066 空响应：停在原来源，不换站、不建任务
+ok 4 - 1066 空响应：停在原来源，不换站、不建任务
+  ---
+  duration_ms: 145.503
+  type: 'test'
+  ...
+# Subtest: 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+ok 5 - 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+  ---
+  duration_ms: 126.3924
+  type: 'test'
+  ...
+# Subtest: 1066 正常响应：照常出原图任务（正例不退化）
+ok 6 - 1066 正常响应：照常出原图任务（正例不退化）
+  ---
+  duration_ms: 125.8721
+  type: 'test'
+  ...
+# Subtest: 1066 未知尺寸不得按小文件走 30s 全缓冲
+ok 7 - 1066 未知尺寸不得按小文件走 30s 全缓冲
+  ---
+  duration_ms: 1.5093
+  type: 'test'
+  ...
+# Subtest: 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+ok 8 - 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+  ---
+  duration_ms: 183.1901
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源临时失败：不换站，等同一正式源
+ok 9 - 1066 展示来源临时失败：不换站，等同一正式源
+  ---
+  duration_ms: 181.7553
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源确认失效：按有效源顺序换到下一站
+ok 10 - 1066 展示来源确认失效：按有效源顺序换到下一站
+  ---
+  duration_ms: 133.0663
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源可用时正常出任务（正例不退化）
+ok 11 - 1066 展示来源可用时正常出任务（正例不退化）
+  ---
+  duration_ms: 124.595
+  type: 'test'
+  ...
+# Subtest: 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+ok 12 - 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+  ---
+  duration_ms: 173.1852
+  type: 'test'
+  ...
+# Subtest: 588 同一缺失文件重复请求沿用既有任务，不重复入队
+ok 13 - 588 同一缺失文件重复请求沿用既有任务，不重复入队
+  ---
+  duration_ms: 140.1864
+  type: 'test'
+  ...
+# Subtest: 588 非缺失文件仍 404，且不产生任务
+ok 14 - 588 非缺失文件仍 404，且不产生任务
+  ---
+  duration_ms: 126.6176
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+ok 15 - 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+  ---
+  duration_ms: 170.3301
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+ok 16 - 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+  ---
+  duration_ms: 128.0999
+  type: 'test'
+  ...
+# Subtest: 708 解析不到来源时如实 400，不落任务
+ok 17 - 708 解析不到来源时如实 400，不落任务
+  ---
+  duration_ms: 115.6113
+  type: 'test'
+  ...
+# Subtest: 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+ok 18 - 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+  ---
+  duration_ms: 126.3485
+  type: 'test'
+  ...
+# Subtest: 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+ok 19 - 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+  ---
+  duration_ms: 140.2316
+  type: 'test'
+  ...
+# Subtest: 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+ok 20 - 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+  ---
+  duration_ms: 178.9735
+  type: 'test'
+  ...
+# Subtest: 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+ok 21 - 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+  ---
+  duration_ms: 30.8561
+  type: 'test'
+  ...
+# Subtest: 719 唯一记录收尾时任务已终止，complete 不再落 done
+ok 22 - 719 唯一记录收尾时任务已终止，complete 不再落 done
+  ---
+  duration_ms: 23.6725
+  type: 'test'
+  ...
+# Subtest: 719 终止后失败写点不得把任务复活为可重试
+ok 23 - 719 终止后失败写点不得把任务复活为可重试
+  ---
+  duration_ms: 22.5745
+  type: 'test'
+  ...
+# Subtest: 719 终止后重扫结算不得把已结清队列项改回可重试
+ok 24 - 719 终止后重扫结算不得把已结清队列项改回可重试
+  ---
+  duration_ms: 24.8626
+  type: 'test'
+  ...
+# Subtest: 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+ok 25 - 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+  ---
+  duration_ms: 28.1328
+  type: 'test'
+  ...
+# Subtest: 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+ok 26 - 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+  ---
+  duration_ms: 1.0899
+  type: 'test'
+  ...
+# Subtest: 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+ok 27 - 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+  ---
+  duration_ms: 161.2453
+  type: 'test'
+  ...
+# Subtest: 719 已终止的流式取件不提交正式文件
+ok 28 - 719 已终止的流式取件不提交正式文件
+  ---
+  duration_ms: 128.4417
+  type: 'test'
+  ...
+# Subtest: 719 流式取件只交付待提交结果，提交点唯一在执行器
+ok 29 - 719 流式取件只交付待提交结果，提交点唯一在执行器
+  ---
+  duration_ms: 7.2673
+  type: 'test'
+  ...
+# Subtest: 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+ok 30 - 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+  ---
+  duration_ms: 204.456
+  type: 'test'
+  ...
+# Subtest: 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+ok 31 - 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+  ---
+  duration_ms: 145.9299
+  type: 'test'
+  ...
+# Subtest: 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+ok 32 - 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+  ---
+  duration_ms: 127.2449
+  type: 'test'
+  ...
+# Subtest: 726 选中不同版本时不得借用原版内容摘要
+ok 33 - 726 选中不同版本时不得借用原版内容摘要
+  ---
+  duration_ms: 121.6674
+  type: 'test'
+  ...
+# Subtest: 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+ok 34 - 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+  ---
+  duration_ms: 167.1958
+  type: 'test'
+  ...
+# Subtest: 726 同号但无内容键证据：不共享已下载状态
+ok 35 - 726 同号但无内容键证据：不共享已下载状态
+  ---
+  duration_ms: 169.7216
+  type: 'test'
+  ...
+# Subtest: 726 内容键不同的版本：各自管理下载状态
+ok 36 - 726 内容键不同的版本：各自管理下载状态
+  ---
+  duration_ms: 169.8589
+  type: 'test'
+  ...
+# Subtest: 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+ok 37 - 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+  ---
+  duration_ms: 131.0014
+  type: 'test'
+  ...
+# Subtest: 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+ok 38 - 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+  ---
+  duration_ms: 178.6026
+  type: 'test'
+  ...
+# Subtest: 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+ok 39 - 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+  ---
+  duration_ms: 165.1668
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：新版本不得借用旧版本内容键共享状态
+ok 40 - 726 历史同键：新版本不得借用旧版本内容键共享状态
+  ---
+  duration_ms: 168.6083
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：本卡旧文件不得把新版本标为已下载
+ok 41 - 726 历史同键：本卡旧文件不得把新版本标为已下载
+  ---
+  duration_ms: 150.1199
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：当前版本无内容键时不得回认旧键文件
+ok 42 - 726 历史同键：当前版本无内容键时不得回认旧键文件
+  ---
+  duration_ms: 162.2207
+  type: 'test'
+  ...
+# Subtest: 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+ok 43 - 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+  ---
+  duration_ms: 177.6869
+  type: 'test'
+  ...
+# Subtest: 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+ok 44 - 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+  ---
+  duration_ms: 165.5061
+  type: 'test'
+  ...
+# Subtest: 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+ok 45 - 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+  ---
+  duration_ms: 144.6711
+  type: 'test'
+  ...
+# Subtest: 728 同内容键不重复入队；异键同作品同页另建自己的任务
+ok 46 - 728 同内容键不重复入队；异键同作品同页另建自己的任务
+  ---
+  duration_ms: 149.274
+  type: 'test'
+  ...
+# Subtest: 735 目标路径异键、他处同内容：跳过且不复制出新副本
+ok 47 - 735 目标路径异键、他处同内容：跳过且不复制出新副本
+  ---
+  duration_ms: 127.5238
+  type: 'test'
+  ...
+# Subtest: 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+ok 48 - 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+  ---
+  duration_ms: 171.7038
+  type: 'test'
+  ...
+# Subtest: 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+ok 49 - 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+  ---
+  duration_ms: 174.9637
+  type: 'test'
+  ...
+# Subtest: 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+ok 50 - 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+  ---
+  duration_ms: 169.1153
+  type: 'test'
+  ...
+# Subtest: 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+ok 51 - 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+  ---
+  duration_ms: 0.9386
+  type: 'test'
+  ...
+# Subtest: 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+ok 52 - 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+  ---
+  duration_ms: 184.0853
+  type: 'test'
+  ...
+# Subtest: 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+ok 53 - 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+  ---
+  duration_ms: 160.5703
+  type: 'test'
+  ...
+# Subtest: 736 同页两版并存：卡片路径、下载态、定位同指当前版
+ok 54 - 736 同页两版并存：卡片路径、下载态、定位同指当前版
+  ---
+  duration_ms: 192.6917
+  type: 'test'
+  ...
+# Subtest: 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+ok 55 - 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+  ---
+  duration_ms: 184.0773
+  type: 'test'
+  ...
+# Subtest: 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+ok 56 - 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+  ---
+  duration_ms: 180.5852
+  type: 'test'
+  ...
+# Subtest: 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+ok 57 - 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+  ---
+  duration_ms: 165.6995
+  type: 'test'
+  ...
+# Subtest: 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+ok 58 - 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+  ---
+  duration_ms: 214.4803
+  type: 'test'
+  ...
+# Subtest: 702 本地已有原图优先：直接读盘，一次上游都不发
+ok 59 - 702 本地已有原图优先：直接读盘，一次上游都不发
+  ---
+  duration_ms: 10.1152
+  type: 'test'
+  ...
+# Subtest: 702 本地读盘失败：如实失败，不改用远端（不悄悄换源）
+ok 60 - 702 本地读盘失败：如实失败，不改用远端（不悄悄换源）
+  ---
+  duration_ms: 4.3146
+  type: 'test'
+  ...
+# Subtest: 691 远端取到高清：返回原始字节与内容类型，标明来源
+ok 61 - 691 远端取到高清：返回原始字节与内容类型，标明来源
+  ---
+  duration_ms: 27.0804
+  type: 'test'
+  ...
+# Subtest: 695 远端动图：判 animatable_excluded，且不再尝试后续候选
+ok 62 - 695 远端动图：判 animatable_excluded，且不再尝试后续候选
+  ---
+  duration_ms: 9.5498
+  type: 'test'
+  ...
+# Subtest: 695 本地动图同样排除（按内容，不看扩展名）
+ok 63 - 695 本地动图同样排除（按内容，不看扩展名）
+  ---
+  duration_ms: 2.1451
+  type: 'test'
+  ...
+# Subtest: B05-R2 临时失败＋同页跨源：允许回退并成功
+ok 64 - B05-R2 临时失败＋同页跨源：允许回退并成功
+  ---
+  duration_ms: 6.9872
+  type: 'test'
+  ...
+# Subtest: B05-R2 临时失败但候选不同页：不许可跨页充替身
+ok 65 - B05-R2 临时失败但候选不同页：不许可跨页充替身
+  ---
+  duration_ms: 2.5773
+  type: 'test'
+  ...
+# Subtest: 永久失败 outcome（来源确认删除）阻断后续候选：一次失败即收口
+ok 66 - 永久失败 outcome（来源确认删除）阻断后续候选：一次失败即收口
+  ---
+  duration_ms: 2.6119
+  type: 'test'
+  ...
+# Subtest: 已确认失效的来源行不进入候选：只在可用行里取图
+ok 67 - 已确认失效的来源行不进入候选：只在可用行里取图
+  ---
+  duration_ms: 9.1405
+  type: 'test'
+  ...
+# Subtest: P 需授权会话：无会话时该候选不可用，不冒用他账号；仅 P 时判 no_source
+ok 68 - P 需授权会话：无会话时该候选不可用，不冒用他账号；仅 P 时判 no_source
+  ---
+  duration_ms: 2.0622
+  type: 'test'
+  ...
+# Subtest: 适配器解析为空＝候选不可用：不构造 URL，全空时判 no_source（不是失败）
+ok 69 - 适配器解析为空＝候选不可用：不构造 URL，全空时判 no_source（不是失败）
+  ---
+  duration_ms: 2.163
+  type: 'test'
+  ...
+# Subtest: 作品/页不存在 → not_found；有作品但无候选来源 → no_source
+ok 70 - 作品/页不存在 → not_found；有作品但无候选来源 → no_source
+  ---
+  duration_ms: 1.6207
+  type: 'test'
+  ...
+# Subtest: 展示来源优先：即使行序在前的是别的来源，首取仍是 displaySourceOf 选中的来源
+ok 71 - 展示来源优先：即使行序在前的是别的来源，首取仍是 displaySourceOf 选中的来源
+  ---
+  duration_ms: 6.7754
+  type: 'test'
+  ...
+# Subtest: 同一来源多行去重：不因同源多版本行重复取图
+ok 72 - 同一来源多行去重：不因同源多版本行重复取图
+  ---
+  duration_ms: 4.9772
+  type: 'test'
+  ...
+# Subtest: 691 目标页缺失不偷换 p0：p1 缺页＝候选不可用，不请求也不返回 p0
+ok 73 - 691 目标页缺失不偷换 p0：p1 缺页＝候选不可用，不请求也不返回 p0
+  ---
+  duration_ms: 5.1656
+  type: 'test'
+  ...
+# Subtest: 704 已取得即复用：第二次取图不再触上游，返回同一结果
+ok 74 - 704 已取得即复用：第二次取图不再触上游，返回同一结果
+  ---
+  duration_ms: 2.2467
+  type: 'test'
+  ...
+# Subtest: 694 预取＝同一 get 的普通取图：预取后真实取图命中，预取不返回结果给调用方
+ok 75 - 694 预取＝同一 get 的普通取图：预取后真实取图命中，预取不返回结果给调用方
+  ---
+  duration_ms: 0.3428
+  type: 'test'
+  ...
+# Subtest: 694 预取失败不产生可见状态、不入缓存，下次真实取图重试
+ok 76 - 694 预取失败不产生可见状态、不入缓存，下次真实取图重试
+  ---
+  duration_ms: 3.7754
+  type: 'test'
+  ...
+# Subtest: 705 在途共享：同一 (workId,pageKey) 并发两次只发一次上游
+ok 77 - 705 在途共享：同一 (workId,pageKey) 并发两次只发一次上游
+  ---
+  duration_ms: 0.4976
+  type: 'test'
+  ...
+# Subtest: 705 在途键含页身份：不同 pageKey 是两个上游请求
+ok 78 - 705 在途键含页身份：不同 pageKey 是两个上游请求
+  ---
+  duration_ms: 1.3781
+  type: 'test'
+  ...
+# Subtest: 所有格：pageKey 缺省与空串同指单页卡，不重复缓存两份
+ok 79 - 所有格：pageKey 缺省与空串同指单页卡，不重复缓存两份
+  ---
+  duration_ms: 0.2519
+  type: 'test'
+  ...
+# Subtest: 693 条目数限额：超出即逐出最久未用（LRU，非 FIFO）
+ok 80 - 693 条目数限额：超出即逐出最久未用（LRU，非 FIFO）
+  ---
+  duration_ms: 0.3227
+  type: 'test'
+  ...
+# Subtest: 693 字节限额：总字节超限即逐出，直到回到限额内
+ok 81 - 693 字节限额：总字节超限即逐出，直到回到限额内
+  ---
+  duration_ms: 1.3445
+  type: 'test'
+  ...
+# Subtest: B05-R1 TTL 24h：过期即视为未命中并重取；命中不续期
+ok 82 - B05-R1 TTL 24h：过期即视为未命中并重取；命中不续期
+  ---
+  duration_ms: 0.3749
+  type: 'test'
+  ...
+# Subtest: 703 无清理入口：模块只暴露 get／prefetch，无 clear/purge/delete/reset
+ok 83 - 703 无清理入口：模块只暴露 get／prefetch，无 clear/purge/delete/reset
+  ---
+  duration_ms: 0.2416
+  type: 'test'
+  ...
+# Subtest: 706 客户端断开不终止在途：丢弃结果仍在后台完成并入缓存
+ok 84 - 706 客户端断开不终止在途：丢弃结果仍在后台完成并入缓存
+  ---
+  duration_ms: 2.0905
+  type: 'test'
+  ...
+# Subtest: 失败不入缓存：上游失败原样返回，下一次调用重试
+ok 85 - 失败不入缓存：上游失败原样返回，下一次调用重试
+  ---
+  duration_ms: 0.3486
+  type: 'test'
+  ...
+# Subtest: 1068 生产装配下跨画师全流比较：无换序仅完成提示，其他画师簇保留
+ok 86 - 1068 生产装配下跨画师全流比较：无换序仅完成提示，其他画师簇保留
+  ---
+  duration_ms: 285.0222
+  type: 'test'
+  ...
+# Subtest: 683 进页驱动：真实路由请求即开轮并推进到完成
+ok 87 - 683 进页驱动：真实路由请求即开轮并推进到完成
+  ---
+  duration_ms: 46.4686
+  type: 'test'
+  ...
+# Subtest: 684/686 生产监听下 6 张卡只完成一次
+ok 88 - 684/686 生产监听下 6 张卡只完成一次
+  ---
+  duration_ms: 606.3021
+  type: 'test'
+  ...
+# Subtest: 684/686 生产监听下 4 张卡同样只完成一次
+ok 89 - 684/686 生产监听下 4 张卡同样只完成一次
+  ---
+  duration_ms: 371.6065
+  type: 'test'
+  ...
+# Subtest: 684/686 生产监听下 5 张卡同样只完成一次
+ok 90 - 684/686 生产监听下 5 张卡同样只完成一次
+  ---
+  duration_ms: 464.3397
+  type: 'test'
+  ...
+# Subtest: 686 重启路径：resume() 补跑同一轮只完成一次
+ok 91 - 686 重启路径：resume() 补跑同一轮只完成一次
+  ---
+  duration_ms: 1237.3553
+  type: 'test'
+  ...
+# Subtest: 684 完成迁移幂等：第二次 completeRound 不推进 completed_seq
+ok 92 - 684 完成迁移幂等：第二次 completeRound 不推进 completed_seq
+  ---
+  duration_ms: 24.4228
+  type: 'test'
+  ...
+# Subtest: 688 重排判定消费真实全序投影：条目带 card，键序列覆盖全部可见页
+ok 93 - 688 重排判定消费真实全序投影：条目带 card，键序列覆盖全部可见页
+  ---
+  duration_ms: 220.5753
+  type: 'test'
+  ...
+# Subtest: 688 排序工厂无 siteOriginOf 读取点：注入抛错函数也不参与出料
+ok 94 - 688 排序工厂无 siteOriginOf 读取点：注入抛错函数也不参与出料
+  ---
+  duration_ms: 136.9914
+  type: 'test'
+  ...
+# Subtest: 689 真实路由返回相似读面，DPY 无关 SSE 只发 waterfall-changed 详情
+ok 95 - 689 真实路由返回相似读面，DPY 无关 SSE 只发 waterfall-changed 详情
+  ---
+  duration_ms: 322.1791
+  type: 'test'
+  ...
+# Subtest: 689 零订阅者仍交付通知、游标照常推进；挂上订阅者后恰应用一次
+ok 96 - 689 零订阅者仍交付通知、游标照常推进；挂上订阅者后恰应用一次
+  ---
+  duration_ms: 0.8392
+  type: 'test'
+  ...
+# Subtest: 689 轮进行中取消勾选：本轮重排仍记 true（库／事件／补取通知）
+ok 97 - 689 轮进行中取消勾选：本轮重排仍记 true（库／事件／补取通知）
+  ---
+  duration_ms: 318.7366
+  type: 'test'
+  ...
+# Subtest: 689 保持勾选：本轮重排记 true（对照）
+ok 98 - 689 保持勾选：本轮重排记 true（对照）
+  ---
+  duration_ms: 277.9431
+  type: 'test'
+  ...
+# Subtest: 689 本轮无换序：取消勾选也不得恒真（反例）
+ok 99 - 689 本轮无换序：取消勾选也不得恒真（反例）
+  ---
+  duration_ms: 285.395
+  type: 'test'
+  ...
+# Subtest: 689 陈旧入口不再改写已完成轮的页集、簇、完成序与通知
+ok 100 - 689 陈旧入口不再改写已完成轮的页集、簇、完成序与通知
+  ---
+  duration_ms: 37.959
+  type: 'test'
+  ...
+# Subtest: 683/684 进入即启动：建轮、逐对落账、完成事件
+ok 101 - 683/684 进入即启动：建轮、逐对落账、完成事件
+  ---
+  duration_ms: 33.2925
+  type: 'test'
+  ...
+# Subtest: 685 复用已完成配对：第二轮不重复落账
+ok 102 - 685 复用已完成配对：第二轮不重复落账
+  ---
+  duration_ms: 28.0181
+  type: 'test'
+  ...
+# Subtest: 687/688 恢复与重排信号：resume 补齐 running 轮
+ok 103 - 687/688 恢复与重排信号：resume 补齐 running 轮
+  ---
+  duration_ms: 25.011
+  type: 'test'
+  ...
+# Subtest: 683 候选 P 源两页：页身份逐页为 p0/p1，必要对 peerPageKey 非 null
+ok 104 - 683 候选 P 源两页：页身份逐页为 p0/p1，必要对 peerPageKey 非 null
+  ---
+  duration_ms: 179.8504
+  type: 'test'
+  ...
+# Subtest: 683 候选 P 源页事实待定：身份不可得 → 准入 ok:false，不回落单页 null 成功
+ok 105 - 683 候选 P 源页事实待定：身份不可得 → 准入 ok:false，不回落单页 null 成功
+  ---
+  duration_ms: 139.2487
+  type: 'test'
+  ...
+# Subtest: 683 候选 Y 源单图帖：单页身份即 null，不被当成身份缺失
+ok 106 - 683 候选 Y 源单图帖：单页身份即 null，不被当成身份缺失
+  ---
+  duration_ms: 133.8226
+  type: 'test'
+  ...
+# Subtest: 683 已发布与候选同作品同页：每页一个身份，不重复也不压成 null
+ok 107 - 683 已发布与候选同作品同页：每页一个身份，不重复也不压成 null
+  ---
+  duration_ms: 144.2735
+  type: 'test'
+  ...
+# Subtest: 683 候选路径消费接口投影：存储行下划线列只在唯一解包点读取
+ok 108 - 683 候选路径消费接口投影：存储行下划线列只在唯一解包点读取
+  ---
+  duration_ms: 135.526
+  type: 'test'
+  ...
+# Subtest: 683 artistOfWork 未发布行：返回 crawl_work 登记的 artist_id（改前为 null）
+ok 109 - 683 artistOfWork 未发布行：返回 crawl_work 登记的 artist_id（改前为 null）
+  ---
+  duration_ms: 143.4319
+  type: 'test'
+  ...
+# Subtest: 683 artistOfWork 已发布行：仍返回原 artist_id，不回退
+ok 110 - 683 artistOfWork 已发布行：仍返回原 artist_id，不回退
+  ---
+  duration_ms: 155.3513
+  type: 'test'
+  ...
+# Subtest: 683 artistOfWork 跨轮多行同画师：仍返回该画师，不因后一轮登记行改变
+ok 111 - 683 artistOfWork 跨轮多行同画师：仍返回该画师，不因后一轮登记行改变
+  ---
+  duration_ms: 136.2162
+  type: 'test'
+  ...
+# Subtest: 683 候选阶段准入：未发布作品经真实归属读面解析画师，不再抛 artist_not_found
+ok 112 - 683 候选阶段准入：未发布作品经真实归属读面解析画师，不再抛 artist_not_found
+  ---
+  duration_ms: 155.2383
+  type: 'test'
+  ...
+# Subtest: 683 归属读面与轮次读面各只导出一个问题的输出：两模块导出面不重叠
+ok 113 - 683 归属读面与轮次读面各只导出一个问题的输出：两模块导出面不重叠
+  ---
+  duration_ms: 0.4218
+  type: 'test'
+  ...
+# Subtest: 683 拿掉轮次读面：作品归属输出仍成立
+ok 114 - 683 拿掉轮次读面：作品归属输出仍成立
+  ---
+  duration_ms: 134.9828
+  type: 'test'
+  ...
+# Subtest: 683 拿掉归属读面：轮次查询输出仍逐项成立
+ok 115 - 683 拿掉归属读面：轮次查询输出仍逐项成立
+  ---
+  duration_ms: 135.756
+  type: 'test'
+  ...
+# Subtest: 684 无游标挂载：mount flush 自建基线并按新游标交付断线期间的轮
+ok 116 - 684 无游标挂载：mount flush 自建基线并按新游标交付断线期间的轮
+  ---
+  duration_ms: 2.5631
+  type: 'test'
+  ...
+# Subtest: 684 无游标重连：open flush 走同一路径建基线
+ok 117 - 684 无游标重连：open flush 走同一路径建基线
+  ---
+  duration_ms: 0.5025
+  type: 'test'
+  ...
+# Subtest: 684 无游标选择变更：只经同一 flush 建基线（不另起基线路径）
+ok 118 - 684 无游标选择变更：只经同一 flush 建基线（不另起基线路径）
+  ---
+  duration_ms: 0.3652
+  type: 'test'
+  ...
+# Subtest: 684 无游标实时事件：携 roundId 直接核对待办，不被无游标短路
+ok 119 - 684 无游标实时事件：携 roundId 直接核对待办，不被无游标短路
+  ---
+  duration_ms: 0.4585
+  type: 'test'
+  ...
+# Subtest: 684 无游标并发入口只建一次基线：挂载与重连不重复取水位
+ok 120 - 684 无游标并发入口只建一次基线：挂载与重连不重复取水位
+  ---
+  duration_ms: 0.5963
+  type: 'test'
+  ...
+# Subtest: 684 跨画师基线：画师 2 挂起时画师 1 独立交付，随后的画师 2 不丢
+ok 121 - 684 跨画师基线：画师 2 挂起时画师 1 独立交付，随后的画师 2 不丢
+  ---
+  duration_ms: 7.0296
+  type: 'test'
+  ...
+# Subtest: 684 跨画师基线：挂起的是链上第一个画师，后面的画师仍独立交付
+ok 122 - 684 跨画师基线：挂起的是链上第一个画师，后面的画师仍独立交付
+  ---
+  duration_ms: 0.852
+  type: 'test'
+  ...
+# Subtest: 684 冷启动：挂载与首连都在选择为空时执行，首个面板基线到达即交付该轮
+ok 123 - 684 冷启动：挂载与首连都在选择为空时执行，首个面板基线到达即交付该轮
+  ---
+  duration_ms: 2.8153
+  type: 'test'
+  ...
+# Subtest: 684 冷启动：无游标时首个基线只写基线游标、不回放历史（原文 ① 不被本改法绕过）
+ok 124 - 684 冷启动：无游标时首个基线只写基线游标、不回放历史（原文 ① 不被本改法绕过）
+  ---
+  duration_ms: 0.3877
+  type: 'test'
+  ...
+# Subtest: 684 对照：选择在挂载前已就绪时行为不变（挂载入口交付一次、不重复交付）
+ok 125 - 684 对照：选择在挂载前已就绪时行为不变（挂载入口交付一次、不重复交付）
+  ---
+  duration_ms: 0.498
+  type: 'test'
+  ...
+# Subtest: 684 对照：同一份勾选重复到达不新增补取（只有真的变化才通知）
+ok 126 - 684 对照：同一份勾选重复到达不新增补取（只有真的变化才通知）
+  ---
+  duration_ms: 0.3514
+  type: 'test'
+  ...
+# Subtest: 684 D-01 无游标冷启动基线迟到：只送第 2 轮事件不得使第 1 轮永久漏交付
+ok 127 - 684 D-01 无游标冷启动基线迟到：只送第 2 轮事件不得使第 1 轮永久漏交付
+  ---
+  duration_ms: 5.9687
+  type: 'test'
+  ...
+# Subtest: 684 D-01 基线写入后无后续信号：待办轮仍交付
+ok 128 - 684 D-01 基线写入后无后续信号：待办轮仍交付
+  ---
+  duration_ms: 0.8404
+  type: 'test'
+  ...
+# Subtest: 684 D-01 无游标冷启动基线在轮完成后采样(采样N)：该轮不得被游标排除
+ok 129 - 684 D-01 无游标冷启动基线在轮完成后采样(采样N)：该轮不得被游标排除
+  ---
+  duration_ms: 0.7642
+  type: 'test'
+  ...
+# Subtest: 684 D-01 r20 夹具(生产语义采样N=2)：事件轮 2 不被水位排除，早于水位的历史轮不回放
+ok 130 - 684 D-01 r20 夹具(生产语义采样N=2)：事件轮 2 不被水位排除，早于水位的历史轮不回放
+  ---
+  duration_ms: 1.342
+  type: 'test'
+  ...
+# Subtest: N-01 离页两轮：R5、R6 都交付、水位到 6；回挂后两条 view 槽中各重放一次
+ok 131 - N-01 离页两轮：R5、R6 都交付、水位到 6；回挂后两条 view 槽中各重放一次
+  ---
+  duration_ms: 3.9749
+  type: 'test'
+  ...
+# Subtest: 684 两会话共享游标：串行到达各交付一次、无丢轮
+ok 132 - 684 两会话共享游标：串行到达各交付一次、无丢轮
+  ---
+  duration_ms: 36.0438
+  type: 'test'
+  ...
+# Subtest: 684 两会话共享游标：并发到达各应用一次、无重复应用
+ok 133 - 684 两会话共享游标：并发到达各应用一次、无重复应用
+  ---
+  duration_ms: 31.724
+  type: 'test'
+  ...
+# Subtest: 684 瀑布流域只装配一次：marker 经组合根注入同一投影
+ok 134 - 684 瀑布流域只装配一次：marker 经组合根注入同一投影
+  ---
+  duration_ms: 221.9851
+  type: 'test'
+  ...
+# Subtest: 689 页片回顶不算重排：真 HTTP 翻到第 2 页再回第 1 页，通知仍取本轮事实 false
+ok 135 - 689 页片回顶不算重排：真 HTTP 翻到第 2 页再回第 1 页，通知仍取本轮事实 false
+  ---
+  duration_ms: 924.376
+  type: 'test'
+  ...
+# Subtest: 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破
+ok 136 - 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破
+  ---
+  duration_ms: 349.6621
+  type: 'test'
+  ...
+# Subtest: 756 补回只依赖公开轮次投影：抽掉存储行读面不影响，抽掉公开面即失效
+ok 137 - 756 补回只依赖公开轮次投影：抽掉存储行读面不影响，抽掉公开面即失效
+  ---
+  duration_ms: 148.4577
+  type: 'test'
+  ...
+# Subtest: 640 否认后独立建档默认勾选
+ok 138 - 640 否认后独立建档默认勾选
+  ---
+  duration_ms: 125.7925
+  type: 'test'
+  ...
+# Subtest: 675/676 簇块优先于非簇条目（服务端全序消费簇投影）
+ok 139 - 675/676 簇块优先于非簇条目（服务端全序消费簇投影）
+  ---
+  duration_ms: 204.4487
+  type: 'test'
+  ...
+# Subtest: 675 跨画师两页直接 match 不合簇（不跨画师比较）
+ok 140 - 675 跨画师两页直接 match 不合簇（不跨画师比较）
+  ---
+  duration_ms: 176.6774
+  type: 'test'
+  ...
+# Subtest: 755 marker 生效：边界之前的卡片隐藏，之后保留
+ok 141 - 755 marker 生效：边界之前的卡片隐藏，之后保留
+  ---
+  duration_ms: 197.7556
+  type: 'test'
+  ...
+# Subtest: 757 DPY 成功后不触发瀑布流刷新（路由返回前无刷新副作用）
+ok 142 - 757 DPY 成功后不触发瀑布流刷新（路由返回前无刷新副作用）
+  ---
+  duration_ms: 158.4104
+  type: 'test'
+  ...
+# Subtest: Y 行：站点事实 yande.re 出料，内容回链指 Pixiv 原样保留
+ok 143 - Y 行：站点事实 yande.re 出料，内容回链指 Pixiv 原样保留
+  ---
+  duration_ms: 137.8526
+  type: 'test'
+  ...
+# Subtest: Y 行回链为空：站点事实仍在（有站点≠有回链），标签/作品页可点、原站链接不渲染
+ok 144 - Y 行回链为空：站点事实仍在（有站点≠有回链），标签/作品页可点、原站链接不渲染
+  ---
+  duration_ms: 147.4289
+  type: 'test'
+  ...
+# Subtest: D 行回链为空串：按无回链处理，不返回空串
+ok 145 - D 行回链为空串：按无回链处理，不返回空串
+  ---
+  duration_ms: 131.6872
+  type: 'test'
+  ...
+# Subtest: P 行：作品页走 /artworks/，无标签列表页分支；原站链接即回链
+ok 146 - P 行：作品页走 /artworks/，无标签列表页分支；原站链接即回链
+  ---
+  duration_ms: 144.1357
+  type: 'test'
+  ...
+# Subtest: 多来源卡：三类外链都按展示来源那一行取值（不跨行拼接）
+ok 147 - 多来源卡：三类外链都按展示来源那一行取值（不跨行拼接）
+  ---
+  duration_ms: 168.0856
+  type: 'test'
+  ...
+# Subtest: 648 重启恢复筛选模式与白名单按键值校验
+ok 148 - 648 重启恢复筛选模式与白名单按键值校验
+  ---
+  duration_ms: 141.4417
+  type: 'test'
+  ...
+# Subtest: 697 列数单一设置：0＝自动／固定值，重启原样恢复，非法值不落库
+ok 149 - 697 列数单一设置：0＝自动／固定值，重启原样恢复，非法值不落库
+  ---
+  duration_ms: 114.1642
+  type: 'test'
+  ...
+# Subtest: 651 位置锚点
+ok 150 - 651 位置锚点
+  ---
+  duration_ms: 114.2876
+  type: 'test'
+  ...
+# Subtest: 696 资源管理器定位
+ok 151 - 696 资源管理器定位
+  ---
+  duration_ms: 201.1025
+  type: 'test'
+  ...
+# Subtest: M1 端点：GET /api/waterfall、GET /page、POST /refresh
+ok 152 - M1 端点：GET /api/waterfall、GET /page、POST /refresh
+  ---
+  duration_ms: 1129.319
+  type: 'test'
+  ...
+# Subtest: 118/119 两浏览文档各自冻结：后建的文档不撤销前一文档仍合法的分页
+ok 153 - 118/119 两浏览文档各自冻结：后建的文档不撤销前一文档仍合法的分页
+  ---
+  duration_ms: 1235.4719
+  type: 'test'
+  ...
+# Subtest: 122 同一文档刷新后旧版本 seek 仍 409；不存在的文档不静默新建
+ok 154 - 122 同一文档刷新后旧版本 seek 仍 409；不存在的文档不静默新建
+  ---
+  duration_ms: 1469.0604
+  type: 'test'
+  ...
+# Subtest: 643 展示来源PYD（含 B05-R6）
+ok 155 - 643 展示来源PYD（含 B05-R6）
+  ---
+  duration_ms: 183.14
+  type: 'test'
+  ...
+# Subtest: 640 首次收录默认勾选
+ok 156 - 640 首次收录默认勾选
+  ---
+  duration_ms: 139.4069
+  type: 'test'
+  ...
+# Subtest: 642 posted_at 写入链
+ok 157 - 642 posted_at 写入链
+  ---
+  duration_ms: 194.5312
+  type: 'test'
+  ...
+# Subtest: 646 同PID各页独立卡片
+ok 158 - 646 同PID各页独立卡片
+  ---
+  duration_ms: 143.445
+  type: 'test'
+  ...
+# Subtest: 649 勾选名单持久
+ok 159 - 649 勾选名单持久
+  ---
+  duration_ms: 163.7772
+  type: 'test'
+  ...
+# Subtest: 667 生产调用链
+ok 160 - 667 生产调用链
+  ---
+  duration_ms: 192.3515
+  type: 'test'
+  ...
+# Subtest: 112 筛后逻辑分页边界
+ok 161 - 112 筛后逻辑分页边界
+  ---
+  duration_ms: 956.3064
+  type: 'test'
+  ...
+# Subtest: 114 超大页归末页原子提交
+ok 162 - 114 超大页归末页原子提交
+  ---
+  duration_ms: 1027.13
+  type: 'test'
+  ...
+# Subtest: 115 冻结与刷新替换
+ok 163 - 115 冻结与刷新替换
+  ---
+  duration_ms: 155.8427
+  type: 'test'
+  ...
+# Subtest: 4 黑名单经 ui_pref 生效（不删数据）
+ok 164 - 4 黑名单经 ui_pref 生效（不删数据）
+  ---
+  duration_ms: 167.3842
+  type: 'test'
+  ...
+# Subtest: 645 已删除态
+ok 165 - 645 已删除态
+  ---
+  duration_ms: 141.3747
+  type: 'test'
+  ...
+# Subtest: 650 后台更新保位
+ok 166 - 650 后台更新保位
+  ---
+  duration_ms: 1131.8502
+  type: 'test'
+  ...
+# Subtest: 642 再访问回填真实上传日期（R01：revisited／versioned／无日期不清空）
+ok 167 - 642 再访问回填真实上传日期（R01：revisited／versioned／无日期不清空）
+  ---
+  duration_ms: 139.0615
+  type: 'test'
+  ...
+# Subtest: R02 展示来源取值消费可用来源行（失效行不污染日期/ID）
+ok 168 - R02 展示来源取值消费可用来源行（失效行不污染日期/ID）
+  ---
+  duration_ms: 168.0846
+  type: 'test'
+  ...
+# Subtest: 672 普通批次更新保位（整轮重排例外随 688/M5）
+ok 169 - 672 普通批次更新保位（整轮重排例外随 688/M5）
+  ---
+  duration_ms: 167.8113
+  type: 'test'
+  ...
+# Subtest: 666 平台内ID序（入库顺序与平台ID序相反）
+ok 170 - 666 平台内ID序（入库顺序与平台ID序相反）
+  ---
+  duration_ms: 155.5367
+  type: 'test'
+  ...
+# Subtest: 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+ok 171 - 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  ---
+  duration_ms: 120.9333
+  type: 'test'
+  ...
+# Subtest: 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+ok 172 - 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+  ---
+  duration_ms: 831.6375
+  type: 'test'
+  ...
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 173 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 2.1915
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 174 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.3548
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 175 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.3348
+  type: 'test'
+  ...
+# Subtest: 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+ok 176 - 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+  ---
+  duration_ms: 2.6808
+  type: 'test'
+  ...
+# Subtest: 1066 注入的取件头进入流式请求
+ok 177 - 1066 注入的取件头进入流式请求
+  ---
+  duration_ms: 11.12
+  type: 'test'
+  ...
+# Subtest: 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+ok 178 - 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+  ---
+  duration_ms: 1.1482
+  type: 'test'
+  ...
+# Subtest: 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+ok 179 - 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+  ---
+  duration_ms: 2.1003
+  type: 'test'
+  ...
+# Subtest: 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+ok 180 - 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+  ---
+  duration_ms: 11.6015
+  type: 'test'
+  ...
+# Subtest: 1066 选中版本经服务落任务、保留原字节与扩展名
+ok 181 - 1066 选中版本经服务落任务、保留原字节与扩展名
+  ---
+  duration_ms: 142.0719
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的分块响应按实际字节接收
+ok 182 - 1066 无 Content-Length 的分块响应按实际字节接收
+  ---
+  duration_ms: 2.4641
+  type: 'test'
+  ...
+# Subtest: 1066 声明字节与实际不符仍失败
+ok 183 - 1066 声明字节与实际不符仍失败
+  ---
+  duration_ms: 0.8658
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+ok 184 - 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+  ---
+  duration_ms: 32.6078
+  type: 'test'
+  ...
+# Subtest: 1066 完整原图在同一路径上仍成功并可提交
+ok 185 - 1066 完整原图在同一路径上仍成功并可提交
+  ---
+  duration_ms: 70.0257
+  type: 'test'
+  ...
+# Subtest: 1066 取件逐块交付，不整份进内存
+ok 186 - 1066 取件逐块交付，不整份进内存
+  ---
+  duration_ms: 5.3422
+  type: 'test'
+  ...
+# Subtest: 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+ok 187 - 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+  ---
+  duration_ms: 30.7063
+  type: 'test'
+  ...
+# Subtest: 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+ok 188 - 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+  ---
+  duration_ms: 9.7999
+  type: 'test'
+  ...
+# Subtest: 1066 流式落盘经 transfer 返回真实尺寸与内容键
+ok 189 - 1066 流式落盘经 transfer 返回真实尺寸与内容键
+  ---
+  duration_ms: 9.8476
+  type: 'test'
+  ...
+# Subtest: 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+ok 190 - 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+  ---
+  duration_ms: 124.7968
+  type: 'test'
+  ...
+# Subtest: 1066 流式失败不留半份文件，按既有重试链恢复为成功
+ok 191 - 1066 流式失败不留半份文件，按既有重试链恢复为成功
+  ---
+  duration_ms: 8.11
+  type: 'test'
+  ...
+# Subtest: 1066 小版缺体积证据时不误选，按原图安全流式
+ok 192 - 1066 小版缺体积证据时不误选，按原图安全流式
+  ---
+  duration_ms: 1.0581
+  type: 'test'
+  ...
+# Subtest: 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+ok 193 - 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+  ---
+  duration_ms: 0.9317
+  type: 'test'
+  ...
+# Subtest: 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+ok 194 - 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+  ---
+  duration_ms: 0.1809
+  type: 'test'
+  ...
+# Subtest: 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+ok 195 - 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+  ---
+  duration_ms: 172.2611
+  type: 'test'
+  ...
+# Subtest: 708 无显式点击不建立任务，显式点击只建立被点的那一条
+ok 196 - 708 无显式点击不建立任务，显式点击只建立被点的那一条
+  ---
+  duration_ms: 112.6739
+  type: 'test'
+  ...
+# Subtest: 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+ok 197 - 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  ---
+  duration_ms: 1.3923
+  type: 'test'
+  ...
+# Subtest: 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+ok 198 - 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  ---
+  duration_ms: 119.7663
+  type: 'test'
+  ...
+# Subtest: 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+ok 199 - 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  ---
+  duration_ms: 103.0198
+  type: 'test'
+  ...
+# Subtest: 709 相似簇请求只落选中成员，其余簇成员不建立任务
+ok 200 - 709 相似簇请求只落选中成员，其余簇成员不建立任务
+  ---
+  duration_ms: 116.3292
+  type: 'test'
+  ...
+# Subtest: 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+ok 201 - 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+  ---
+  duration_ms: 119.1937
+  type: 'test'
+  ...
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 202 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 0.983
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 203 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 38.7498
+  type: 'test'
+  ...
+# Subtest: 711 多页作品只落被点页，其他页不建任务
+ok 204 - 711 多页作品只落被点页，其他页不建任务
+  ---
+  duration_ms: 116.8793
+  type: 'test'
+  ...
+# Subtest: 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+ok 205 - 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+  ---
+  duration_ms: 116.5331
+  type: 'test'
+  ...
+# Subtest: 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+ok 206 - 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+  ---
+  duration_ms: 131.5186
+  type: 'test'
+  ...
+# Subtest: 713 进行中仍可建第二个独立任务，两条同时运行
+ok 207 - 713 进行中仍可建第二个独立任务，两条同时运行
+  ---
+  duration_ms: 135.5294
+  type: 'test'
+  ...
+# Subtest: 714 失败自动重试且无暂停/取消公开面
+ok 208 - 714 失败自动重试且无暂停/取消公开面
+  ---
+  duration_ms: 2216.8551
+  type: 'test'
+  ...
+# Subtest: 715 重启后未完成（pending/running）任务自动恢复并完成
+ok 209 - 715 重启后未完成（pending/running）任务自动恢复并完成
+  ---
+  duration_ms: 148.1911
+  type: 'test'
+  ...
+# Subtest: 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+ok 210 - 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+  ---
+  duration_ms: 129.3942
+  type: 'test'
+  ...
+# Subtest: 717 进度面板带角标、可展开，失败任务保留并自动重试
+ok 211 - 717 进度面板带角标、可展开，失败任务保留并自动重试
+  ---
+  duration_ms: 152.5367
+  type: 'test'
+  ...
+# Subtest: 717 在办状态唯一：面板分类与仓储有效任务查询同源
+ok 212 - 717 在办状态唯一：面板分类与仓储有效任务查询同源
+  ---
+  duration_ms: 156.1445
+  type: 'test'
+  ...
+# Subtest: 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+ok 213 - 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+  ---
+  duration_ms: 134.2096
+  type: 'test'
+  ...
+# Subtest: 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+ok 214 - 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+  ---
+  duration_ms: 136.9173
+  type: 'test'
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+ok 215 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 232.5892
+  type: 'test'
+  ...
+# Subtest: 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+ok 216 - 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+  ---
+  duration_ms: 298.4356
+  type: 'test'
+  ...
+# Subtest: 720 高度不足 770 视为错误规格：不落盘
+ok 217 - 720 高度不足 770 视为错误规格：不落盘
+  ---
+  duration_ms: 221.437
+  type: 'test'
+  ...
+# Subtest: 720 宽高同时达到 1700x770 才完成并原字节落盘
+ok 218 - 720 宽高同时达到 1700x770 才完成并原字节落盘
+  ---
+  duration_ms: 206.4255
+  type: 'test'
+  ...
+# Subtest: 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+ok 219 - 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+  ---
+  duration_ms: 352.3636
+  type: 'test'
+  ...
+# Subtest: 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+ok 220 - 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+  ---
+  duration_ms: 119.8135
+  type: 'test'
+  ...
+# Subtest: 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+ok 221 - 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+  ---
+  duration_ms: 110.6399
+  type: 'test'
+  ...
+# Subtest: 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+ok 222 - 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+  ---
+  duration_ms: 113.4572
+  type: 'test'
+  ...
+# Subtest: 722 下载域不提供自动损坏处理公开面
+ok 223 - 722 下载域不提供自动损坏处理公开面
+  ---
+  duration_ms: 103.0583
+  type: 'test'
+  ...
+# Subtest: 723 重复点击沿用同一任务；同作品不同页各自建任务
+ok 224 - 723 重复点击沿用同一任务；同作品不同页各自建任务
+  ---
+  duration_ms: 124.5393
+  type: 'test'
+  ...
+# Subtest: 723 等待自动重试的失败任务仍是有效任务，不会重复建
+ok 225 - 723 等待自动重试的失败任务仍是有效任务，不会重复建
+  ---
+  duration_ms: 147.536
+  type: 'test'
+  ...
+# Subtest: 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+ok 226 - 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+  ---
+  duration_ms: 120.0843
+  type: 'test'
+  ...
+# Subtest: 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+ok 227 - 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+  ---
+  duration_ms: 150.8869
+  type: 'test'
+  ...
+# Subtest: 726 同画师跨平台内容键一致时共享已下载状态
+ok 228 - 726 同画师跨平台内容键一致时共享已下载状态
+  ---
+  duration_ms: 136.058
+  type: 'test'
+  ...
+# Subtest: 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+ok 229 - 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+  ---
+  duration_ms: 138.4695
+  type: 'test'
+  ...
+# Subtest: 726 既有本地文件按实际字节摘要验证一致后可共享状态
+ok 230 - 726 既有本地文件按实际字节摘要验证一致后可共享状态
+  ---
+  duration_ms: 112.5176
+  type: 'test'
+  ...
+# Subtest: 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+ok 231 - 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+  ---
+  duration_ms: 109.1289
+  type: 'test'
+  ...
+# Subtest: 728 同一图片已在队列时不重复建任务，沿用原任务
+ok 232 - 728 同一图片已在队列时不重复建任务，沿用原任务
+  ---
+  duration_ms: 116.3201
+  type: 'test'
+  ...
+# Subtest: 728 新选择加入现有队列，按序排在已排队任务之后
+ok 233 - 728 新选择加入现有队列，按序排在已排队任务之后
+  ---
+  duration_ms: 140.5738
+  type: 'test'
+  ...
+# Subtest: 729 重启保留成功文件，仅恢复未完成任务
+ok 234 - 729 重启保留成功文件，仅恢复未完成任务
+  ---
+  duration_ms: 148.8773
+  type: 'test'
+  ...
+# Subtest: 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+ok 235 - 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+  ---
+  duration_ms: 156.1058
+  type: 'test'
+  ...
+# Subtest: 731 断网期间不空转、任务留队，恢复后自动完成
+ok 236 - 731 断网期间不空转、任务留队，恢复后自动完成
+  ---
+  duration_ms: 164.0457
+  type: 'test'
+  ...
+# Subtest: 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+ok 237 - 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+  ---
+  duration_ms: 138.6455
+  type: 'test'
+  ...
+# Subtest: 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+ok 238 - 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+  ---
+  duration_ms: 154.5548
+  type: 'test'
+  ...
+# Subtest: 734 新图排在旧队列后，前一张完成才逐张按序推进
+ok 239 - 734 新图排在旧队列后，前一张完成才逐张按序推进
+  ---
+  duration_ms: 182.5061
+  type: 'test'
+  ...
+# Subtest: 734 已发任务失败后不限次数自动重试，任务行只有一条
+ok 240 - 734 已发任务失败后不限次数自动重试，任务行只有一条
+  ---
+  duration_ms: 794.4934
+  type: 'test'
+  ...
+# Subtest: 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+ok 241 - 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+  ---
+  duration_ms: 115.5923
+  type: 'test'
+  ...
+# Subtest: 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+ok 242 - 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+  ---
+  duration_ms: 109.276
+  type: 'test'
+  ...
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+ok 243 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 198.64
+  type: 'test'
+  ...
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+ok 244 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 152.2976
+  type: 'test'
+  ...
+# Subtest: 751 边界锚点无早于锚点的页时不定位；同日按已看
+ok 245 - 751 边界锚点无早于锚点的页时不定位；同日按已看
+  ---
+  duration_ms: 1.229
+  type: 'test'
+  ...
+# Subtest: 751 新绑定平台无 marker：历史作品全部保留，且不自动产生标记
+ok 246 - 751 新绑定平台无 marker：历史作品全部保留，且不自动产生标记
+  ---
+  duration_ms: 1.4799
+  type: 'test'
+  ...
+# Subtest: 751 对照：同平台 marker 生效时早于边界的作品被隐藏
+ok 247 - 751 对照：同平台 marker 生效时早于边界的作品被隐藏
+  ---
+  duration_ms: 0.2653
+  type: 'test'
+  ...
+# Subtest: 752 标记写入只有右键确认入口：路由仅 mark 一条，视图侧不写 marker
+ok 248 - 752 标记写入只有右键确认入口：路由仅 mark 一条，视图侧不写 marker
+  ---
+  duration_ms: 5.6965
+  type: 'test'
+  ...
+# Subtest: 753 逐画师/平台独立 target；成功者保留，失败者不回滚
+ok 249 - 753 逐画师/平台独立 target；成功者保留，失败者不回滚
+  ---
+  duration_ms: 26.4406
+  type: 'test'
+  ...
+# Subtest: 753 两画师互不干扰：一画师失败不回滚另一画师，重试只补失败目标
+ok 250 - 753 两画师互不干扰：一画师失败不回滚另一画师，重试只补失败目标
+  ---
+  duration_ms: 34.4783
+  type: 'test'
+  ...
+# Subtest: 753 前一目标无边界：不中断后一目标的首次执行，后者照常落 marker
+ok 251 - 753 前一目标无边界：不中断后一目标的首次执行，后者照常落 marker
+  ---
+  duration_ms: 27.5739
+  type: 'test'
+  ...
+# Subtest: 754 确认门槛只在路由：未确认拒绝，编排不再复判
+ok 252 - 754 确认门槛只在路由：未确认拒绝，编排不再复判
+  ---
+  duration_ms: 29.719
+  type: 'test'
+  ...
+# Subtest: 754 不额外构造撤销机制：端点与编排都只有 mark／resume
+ok 253 - 754 不额外构造撤销机制：端点与编排都只有 mark／resume
+  ---
+  duration_ms: 2.7137
+  type: 'test'
+  ...
+# Subtest: 755 marker 生效：与边界同日视为已看隐藏，边界作品本身保留
+ok 254 - 755 marker 生效：与边界同日视为已看隐藏，边界作品本身保留
+  ---
+  duration_ms: 206.3681
+  type: 'test'
+  ...
+# Subtest: 756 无下载谓词时不筛选且返回新数组（不改输入）
+ok 255 - 756 无下载谓词时不筛选且返回新数组（不改输入）
+  ---
+  duration_ms: 1.7367
+  type: 'test'
+  ...
+# Subtest: 757 DPY 成功后不触发瀑布流刷新：mark 期间不重建视图
+ok 256 - 757 DPY 成功后不触发瀑布流刷新：mark 期间不重建视图
+  ---
+  duration_ms: 176.0273
+  type: 'test'
+  ...
+# Subtest: 758 恢复：running target 经 resume 仲裁
+ok 257 - 758 恢复：running target 经 resume 仲裁
+  ---
+  duration_ms: 32.2006
+  type: 'test'
+  ...
+# Subtest: 758 恢复：最新未完成 target 在 resume 时续跑并结算
+ok 258 - 758 恢复：最新未完成 target 在 resume 时续跑并结算
+  ---
+  duration_ms: 26.2795
+  type: 'test'
+  ...
+# Subtest: 758 恢复：补齐未落账号结果后结算，已成功账号不重跑
+ok 259 - 758 恢复：补齐未落账号结果后结算，已成功账号不重跑
+  ---
+  duration_ms: 26.3407
+  type: 'test'
+  ...
+# Subtest: 758 启动链调用 resume（RESUME_CALLER）
+ok 260 - 758 启动链调用 resume（RESUME_CALLER）
+  ---
+  duration_ms: 4.8769
+  type: 'test'
+  ...
+# Subtest: 758 目标展开不复制账号全集（单一份事实）
+ok 261 - 758 目标展开不复制账号全集（单一份事实）
+  ---
+  duration_ms: 1.333
+  type: 'test'
+  ...
+# Subtest: 758 恢复：前一目标无边界不中断后续目标的恢复结算
+ok 262 - 758 恢复：前一目标无边界不中断后续目标的恢复结算
+  ---
+  duration_ms: 30.5462
+  type: 'test'
+  ...
+# Subtest: 759 更新决定可覆盖已结束的旧决定（决定序更大即应用）
+ok 263 - 759 更新决定可覆盖已结束的旧决定（决定序更大即应用）
+  ---
+  duration_ms: 0.8037
+  type: 'test'
+  ...
+# Subtest: 759 C1 失败→C2 新决定→重试 C1 不得覆盖 C2
+ok 264 - 759 C1 失败→C2 新决定→重试 C1 不得覆盖 C2
+  ---
+  duration_ms: 27.6084
+  type: 'test'
+  ...
+# Subtest: 760 全账号成功门槛：单账号与缺失 ok 字段均按失败计
+ok 265 - 760 全账号成功门槛：单账号与缺失 ok 字段均按失败计
+  ---
+  duration_ms: 0.8332
+  type: 'test'
+  ...
+# Subtest: 760 同画师同平台多账号共用一套标记：边界计算次数与账号数无关，marker 只一行
+ok 266 - 760 同画师同平台多账号共用一套标记：边界计算次数与账号数无关，marker 只一行
+  ---
+  duration_ms: 55.1473
+  type: 'test'
+  ...
+# Subtest: 761 全部已绑定账号成功才写 marker，且只写一行
+ok 267 - 761 全部已绑定账号成功才写 marker，且只写一行
+  ---
+  duration_ms: 28.5266
+  type: 'test'
+  ...
+# Subtest: 761 缺一账号成功即不完成：不写 marker，状态 partial 且报出失败账号
+ok 268 - 761 缺一账号成功即不完成：不写 marker，状态 partial 且报出失败账号
+  ---
+  duration_ms: 28.9327
+  type: 'test'
+  ...
+# Subtest: 761 账号全集缺一成功即不判平台完成
+ok 269 - 761 账号全集缺一成功即不判平台完成
+  ---
+  duration_ms: 30.0702
+  type: 'test'
+  ...
+# Subtest: 751/759 目标键与决定序门槛
+ok 270 - 751/759 目标键与决定序门槛
+  ---
+  duration_ms: 1.0481
+  type: 'test'
+  ...
+# Subtest: 752-02/751 边界取 postedAt<=锚点最新一页
+ok 271 - 752-02/751 边界取 postedAt<=锚点最新一页
+  ---
+  duration_ms: 0.9765
+  type: 'test'
+  ...
+# Subtest: 751 已看判定不自动标记
+ok 272 - 751 已看判定不自动标记
+  ---
+  duration_ms: 0.2711
+  type: 'test'
+  ...
+# Subtest: 760/761 全账号成功门槛：缺一不成功
+ok 273 - 760/761 全账号成功门槛：缺一不成功
+  ---
+  duration_ms: 1.1799
+  type: 'test'
+  ...
+# Subtest: 695 动画类排除：ugoira(.zip)、动态 GIF、动态 WebP 判为动图
+ok 274 - 695 动画类排除：ugoira(.zip)、动态 GIF、动态 WebP 判为动图
+  ---
+  duration_ms: 1.7894
+  type: 'test'
+  ...
+# Subtest: 695 静态图放行：单帧 GIF、无动画块的 WebP、PNG/JPEG 均非动图
+ok 275 - 695 静态图放行：单帧 GIF、无动画块的 WebP、PNG/JPEG 均非动图
+  ---
+  duration_ms: 0.3403
+  type: 'test'
+  ...
+# Subtest: 695 按内容判定：扩展名/声明类型与实际字节不一致时以字节为准
+ok 276 - 695 按内容判定：扩展名/声明类型与实际字节不一致时以字节为准
+  ---
+  duration_ms: 0.253
+  type: 'test'
+  ...
+# Subtest: 内容类型嗅探：四族图像＋zip，未知归 octet-stream
+ok 277 - 内容类型嗅探：四族图像＋zip，未知归 octet-stream
+  ---
+  duration_ms: 0.2823
+  type: 'test'
+  ...
+# Subtest: 695 内容权威：声明类型/扩展名与实际字节错配时一律按字节判定
+ok 278 - 695 内容权威：声明类型/扩展名与实际字节错配时一律按字节判定
+  ---
+  duration_ms: 0.3992
+  type: 'test'
+  ...
+# Subtest: 1068 跨画师实际重排：双画师全流前后比较报 reordered=true
+ok 279 - 1068 跨画师实际重排：双画师全流前后比较报 reordered=true
+  ---
+  duration_ms: 32.3248
+  type: 'test'
+  ...
+# Subtest: 1068 部分成功先发布不得宣称整轮完成
+ok 280 - 1068 部分成功先发布不得宣称整轮完成
+  ---
+  duration_ms: 38.217
+  type: 'test'
+  ...
+# Subtest: 1068 跨画师无换序不得误报：其他画师无簇时后投影不得重复本轮簇
+ok 281 - 1068 跨画师无换序不得误报：其他画师无簇时后投影不得重复本轮簇
+  ---
+  duration_ms: 38.6648
+  type: 'test'
+  ...
+# Subtest: 1068 其他画师已有簇仍保留：无换序且对方簇不被本轮投影覆盖
+ok 282 - 1068 其他画师已有簇仍保留：无换序且对方簇不被本轮投影覆盖
+  ---
+  duration_ms: 35.8967
+  type: 'test'
+  ...
+# Subtest: 676 页级簇身份：同 workId 不同页各自成簇而非按作品合并
+ok 283 - 676 页级簇身份：同 workId 不同页各自成簇而非按作品合并
+  ---
+  duration_ms: 2.1742
+  type: 'test'
+  ...
+# Subtest: 676/679/680 同轮多簇全部落账：整轮一次替换，不逐簇互相清除
+ok 284 - 676/679/680 同轮多簇全部落账：整轮一次替换，不逐簇互相清除
+  ---
+  duration_ms: 32.481
+  type: 'test'
+  ...
+# Subtest: 676/679/680 整轮替换语义：同一轮再存一次，旧簇整体消失且不残留成员
+ok 285 - 676/679/680 整轮替换语义：同一轮再存一次，旧簇整体消失且不残留成员
+  ---
+  duration_ms: 29.6761
+  type: 'test'
+  ...
+# Subtest: 676/R17-02 组合根不再导出旧平面仓库
+ok 286 - 676/R17-02 组合根不再导出旧平面仓库
+  ---
+  duration_ms: 1.4176
+  type: 'test'
+  ...
+# Subtest: 676/R17-02 src 内无旧平面仓库的消费方
+ok 287 - 676/R17-02 src 内无旧平面仓库的消费方
+  ---
+  duration_ms: 47.8188
+  type: 'test'
+  ...
+# Subtest: 676/R17-03 端口键集合＝消费方真实调用面
+ok 288 - 676/R17-03 端口键集合＝消费方真实调用面
+  ---
+  duration_ms: 29.7776
+  type: 'test'
+  ...
+# Subtest: 676/R17-03 裁剪后的端口仍能完成真实一轮
+ok 289 - 676/R17-03 裁剪后的端口仍能完成真实一轮
+  ---
+  duration_ms: 34.6264
+  type: 'test'
+  ...
+# Subtest: 676/R17-01 删簇两表：合并投影的全部输出一起失效
+ok 290 - 676/R17-01 删簇两表：合并投影的全部输出一起失效
+  ---
+  duration_ms: 34.3433
+  type: 'test'
+  ...
+# Subtest: 676/R17-01 删轮两表：合并投影的全部输出一起失效
+ok 291 - 676/R17-01 删轮两表：合并投影的全部输出一起失效
+  ---
+  duration_ms: 24.2206
+  type: 'test'
+  ...
+# Subtest: 676/R17-01 投影模块只导出合并问题：两类直转输出不寄生于此
+ok 292 - 676/R17-01 投影模块只导出合并问题：两类直转输出不寄生于此
+  ---
+  duration_ms: 0.8651
+  type: 'test'
+  ...
+# Subtest: 676/R17-01 导出面：投影只留合并三函数，读面另有五函数
+ok 293 - 676/R17-01 导出面：投影只留合并三函数，读面另有五函数
+  ---
+  duration_ms: 23.4669
+  type: 'test'
+  ...
+# Subtest: 676/R16-01 删簇两表：页对生产调用仍可用，簇相关调用如实报错
+ok 294 - 676/R16-01 删簇两表：页对生产调用仍可用，簇相关调用如实报错
+  ---
+  duration_ms: 33.5762
+  type: 'test'
+  ...
+# Subtest: 676/R16-01 反向只删页对表：簇读面仍可用，页对相关调用如实报错
+ok 295 - 676/R16-01 反向只删页对表：簇读面仍可用，页对相关调用如实报错
+  ---
+  duration_ms: 23.2354
+  type: 'test'
+  ...
+# Subtest: 677 簇定位时间只看合格新图：更晚的旧图不把簇拖走
+ok 296 - 677 簇定位时间只看合格新图：更晚的旧图不把簇拖走
+  ---
+  duration_ms: 1.2616
+  type: 'test'
+  ...
+# Subtest: 678 合格新图无日期时簇不定位（旧图日期不顶替）
+ok 297 - 678 合格新图无日期时簇不定位（旧图日期不顶替）
+  ---
+  duration_ms: 0.8835
+  type: 'test'
+  ...
+# Subtest: 679 簇块按定位时间插入所在位置，不固定回锚点原位
+ok 298 - 679 簇块按定位时间插入所在位置，不固定回锚点原位
+  ---
+  duration_ms: 1.8274
+  type: 'test'
+  ...
+# Subtest: 680 多个定位簇各自落到自身时间在非簇序列中的位置
+ok 299 - 680 多个定位簇各自落到自身时间在非簇序列中的位置
+  ---
+  duration_ms: 1.8836
+  type: 'test'
+  ...
+# Subtest: 676/678 无匹配单页不成簇，也不得改变既定时间序
+ok 300 - 676/678 无匹配单页不成簇，也不得改变既定时间序
+  ---
+  duration_ms: 2.6524
+  type: 'test'
+  ...
+# Subtest: 680 同间隙多簇按各自合格新图定位时间合并，不按枚举顺序
+ok 301 - 680 同间隙多簇按各自合格新图定位时间合并，不按枚举顺序
+  ---
+  duration_ms: 0.5088
+  type: 'test'
+  ...
+# Subtest: 680 同间隙同时间多簇按既定稳定顺位，跨 PID 簇整体优先于连页
+ok 302 - 680 同间隙同时间多簇按既定稳定顺位，跨 PID 簇整体优先于连页
+  ---
+  duration_ms: 1.0919
+  type: 'test'
+  ...
+# Subtest: 681 固定阈值不可变：CONSTANTS 各层冻结，外部改写抛错且不影响判定
+ok 303 - 681 固定阈值不可变：CONSTANTS 各层冻结，外部改写抛错且不影响判定
+  ---
+  duration_ms: 1.8038
+  type: 'test'
+  ...
+# Subtest: 681 生产注入：组合根用 comparator.js 判定，不向封面提供方取比较函数
+ok 304 - 681 生产注入：组合根用 comparator.js 判定，不向封面提供方取比较函数
+  ---
+  duration_ms: 98.6869
+  type: 'test'
+  ...
+# Subtest: 681 比较器无无调用公开面：alignedHitOf 已删除
+ok 305 - 681 比较器无无调用公开面：alignedHitOf 已删除
+  ---
+  duration_ms: 6.1513
+  type: 'test'
+  ...
+# Subtest: 682 簇投影不带组别标记字段（e2e 见 tests/e2e/waterfall/cluster.spec.js）
+ok 306 - 682 簇投影不带组别标记字段（e2e 见 tests/e2e/waterfall/cluster.spec.js）
+  ---
+  duration_ms: 1.2895
+  type: 'test'
+  ...
+# Subtest: 683 准入接缝的 ok 反映真实执行结果：executor 抛错即 false
+ok 307 - 683 准入接缝的 ok 反映真实执行结果：executor 抛错即 false
+  ---
+  duration_ms: 4.6856
+  type: 'test'
+  ...
+# Subtest: 683 准入接缝：全部落账才 ok=true
+ok 308 - 683 准入接缝：全部落账才 ok=true
+  ---
+  duration_ms: 0.3616
+  type: 'test'
+  ...
+# Subtest: 683/685 扩展成员后先完成新增必要对，再结算
+ok 309 - 683/685 扩展成员后先完成新增必要对，再结算
+  ---
+  duration_ms: 32.628
+  type: 'test'
+  ...
+# Subtest: 683 扩展成员的必要对未落账时不得结算（判定可能为假）
+ok 310 - 683 扩展成员的必要对未落账时不得结算（判定可能为假）
+  ---
+  duration_ms: 28.7309
+  type: 'test'
+  ...
+# Subtest: 683 失败行经生产读面读回：state/origin/reason 三列完整
+ok 311 - 683 失败行经生产读面读回：state/origin/reason 三列完整
+  ---
+  duration_ms: 25.4631
+  type: 'test'
+  ...
+# Subtest: 683 生产读面按轮隔离，且反向写入同键只留一行
+ok 312 - 683 生产读面按轮隔离，且反向写入同键只留一行
+  ---
+  duration_ms: 29.9248
+  type: 'test'
+  ...
+# Subtest: 683 生产读面按 pageKey 区分同 workId 的不同页
+ok 313 - 683 生产读面按 pageKey 区分同 workId 的不同页
+  ---
+  duration_ms: 22.5327
+  type: 'test'
+  ...
+# Subtest: 683 生产读面不返回 completed 行的 reason 残留，failed 与 completed 互不覆盖
+ok 314 - 683 生产读面不返回 completed 行的 reason 残留，failed 与 completed 互不覆盖
+  ---
+  duration_ms: 21.4927
+  type: 'test'
+  ...
+# Subtest: 683 cover_unavailable 终点：失败行落库（state failed／origin new／reason）并能读回
+ok 315 - 683 cover_unavailable 终点：失败行落库（state failed／origin new／reason）并能读回
+  ---
+  duration_ms: 24.6992
+  type: 'test'
+  ...
+# Subtest: 683 解码失败属在途错误：不落页对事实、原错误原样重抛
+ok 316 - 683 解码失败属在途错误：不落页对事实、原错误原样重抛
+  ---
+  duration_ms: 30.9136
+  type: 'test'
+  ...
+# Subtest: 683 cover_pending：在途不落事实、不改写旧行
+ok 317 - 683 cover_pending：在途不落事实、不改写旧行
+  ---
+  duration_ms: 25.0305
+  type: 'test'
+  ...
+# Subtest: 683 失败行不阻塞重试：同键成功后退回 completed
+ok 318 - 683 失败行不阻塞重试：同键成功后退回 completed
+  ---
+  duration_ms: 30.1882
+  type: 'test'
+  ...
+# Subtest: 683 页对键单一实现：pair-store 不另拼一份键，读写都经 normalizePair
+ok 319 - 683 页对键单一实现：pair-store 不另拼一份键，读写都经 normalizePair
+  ---
+  duration_ms: 1.7661
+  type: 'test'
+  ...
+# Subtest: 683 无序页对同键：反向写入正向命中，同键只留一份事实
+ok 320 - 683 无序页对同键：反向写入正向命中，同键只留一份事实
+  ---
+  duration_ms: 27.3378
+  type: 'test'
+  ...
+# Subtest: 683 店侧不公开无生产读者的失败读面：listPairFailures 不作为店侧键存在
+ok 321 - 683 店侧不公开无生产读者的失败读面：listPairFailures 不作为店侧键存在
+  ---
+  duration_ms: 26.0673
+  type: 'test'
+  ...
+# Subtest: 683 similarity wiring assembles its export shape once
+ok 322 - 683 similarity wiring assembles its export shape once
+  ---
+  duration_ms: 1.3336
+  type: 'test'
+  ...
+# Subtest: 683 未就位不构造相似域：coverProvider=null 时读面可取、驱动不推进
+ok 323 - 683 未就位不构造相似域：coverProvider=null 时读面可取、驱动不推进
+  ---
+  duration_ms: 24.6181
+  type: 'test'
+  ...
+# Subtest: 684/686 同轮他画师有待发布作品时本画师仍可完成
+ok 324 - 684/686 同轮他画师有待发布作品时本画师仍可完成
+  ---
+  duration_ms: 101.357
+  type: 'test'
+  ...
+# Subtest: G-01 重入：同一成员集合两次物化后 clusterId 不变且可解析
+ok 325 - G-01 重入：同一成员集合两次物化后 clusterId 不变且可解析
+  ---
+  duration_ms: 37.8426
+  type: 'test'
+  ...
+# Subtest: G-01 增量：第三次物化只发新增簇，旧簇 id 不变
+ok 326 - G-01 增量：第三次物化只发新增簇，旧簇 id 不变
+  ---
+  duration_ms: 25.4381
+  type: 'test'
+  ...
+# Subtest: 684 running 轮读面与物化面同源：簇集合逐字段相等
+ok 327 - 684 running 轮读面与物化面同源：簇集合逐字段相等
+  ---
+  duration_ms: 28.1091
+  type: 'test'
+  ...
+# Subtest: 684 逐组事件：running 轮首个簇出现恰发一条 similarity-group
+ok 328 - 684 逐组事件：running 轮首个簇出现恰发一条 similarity-group
+  ---
+  duration_ms: 29.704
+  type: 'test'
+  ...
+# Subtest: 684 逐组事件：同一投影重复物化不重复发
+ok 329 - 684 逐组事件：同一投影重复物化不重复发
+  ---
+  duration_ms: 22.4704
+  type: 'test'
+  ...
+# Subtest: 684 逐组事件：同一次回调多对只发一条
+ok 330 - 684 逐组事件：同一次回调多对只发一条
+  ---
+  duration_ms: 22.5799
+  type: 'test'
+  ...
+# Subtest: 684 逐组事件：零分组轮只有 started，clusterCount=0 合法
+ok 331 - 684 逐组事件：零分组轮只有 started，clusterCount=0 合法
+  ---
+  duration_ms: 25.1255
+  type: 'test'
+  ...
+# Subtest: 684 逐组事件：clusterCount 取当前簇集合大小，不累加配对或成员
+ok 332 - 684 逐组事件：clusterCount 取当前簇集合大小，不累加配对或成员
+  ---
+  duration_ms: 25.4254
+  type: 'test'
+  ...
+# Subtest: 684 完成事实：整轮页对终态后 completedSeq 推进
+ok 333 - 684 完成事实：整轮页对终态后 completedSeq 推进
+  ---
+  duration_ms: 25.8102
+  type: 'test'
+  ...
+# Subtest: 684/686 第二次 runPending 不推进 completedSeq、不重复发完成事件
+ok 334 - 684/686 第二次 runPending 不推进 completedSeq、不重复发完成事件
+  ---
+  duration_ms: 30.8782
+  type: 'test'
+  ...
+# Subtest: 685 跨轮复用：已完成的页对进入 reused 且不再排入 pending
+ok 335 - 685 跨轮复用：已完成的页对进入 reused 且不再排入 pending
+  ---
+  duration_ms: 1.9948
+  type: 'test'
+  ...
+# Subtest: 685 新图 × 多旧图：已完成的 1↔2 不吞掉未完成的 1↔3
+ok 336 - 685 新图 × 多旧图：已完成的 1↔2 不吞掉未完成的 1↔3
+  ---
+  duration_ms: 0.9523
+  type: 'test'
+  ...
+# Subtest: 686 抓取结算驱动：关轮后 running 轮续跑到完成
+ok 337 - 686 抓取结算驱动：关轮后 running 轮续跑到完成
+  ---
+  duration_ms: 42.7152
+  type: 'test'
+  ...
+# Subtest: 686 关轮唯一入口触发结算驱动
+ok 338 - 686 关轮唯一入口触发结算驱动
+  ---
+  duration_ms: 45.805
+  type: 'test'
+  ...
+# Subtest: 686 执行段：后台轮以 running 进入（前台让位由 @B06 封面链供应后补证）
+ok 339 - 686 执行段：后台轮以 running 进入（前台让位由 @B06 封面链供应后补证）
+  ---
+  duration_ms: 25.8331
+  type: 'test'
+  ...
+# Subtest: 686 running 范围查询在仓库内唯一：按画师＋抓取轮／抓取轮／画师各自只返回 running
+ok 340 - 686 running 范围查询在仓库内唯一：按画师＋抓取轮／抓取轮／画师各自只返回 running
+  ---
+  duration_ms: 26.523
+  type: 'test'
+  ...
+# Subtest: 686 runPending 两种入口同读 repository.listRunningRounds：不存在第二套过滤
+ok 341 - 686 runPending 两种入口同读 repository.listRunningRounds：不存在第二套过滤
+  ---
+  duration_ms: 0.5482
+  type: 'test'
+  ...
+# Subtest: 687 恢复驱动：未重开页面且不在当前勾选也续跑到完成
+ok 342 - 687 恢复驱动：未重开页面且不在当前勾选也续跑到完成
+  ---
+  duration_ms: 49.8617
+  type: 'test'
+  ...
+# Subtest: 687 恢复：resume 补齐 running 轮
+ok 343 - 687 恢复：resume 补齐 running 轮
+  ---
+  duration_ms: 27.5754
+  type: 'test'
+  ...
+# Subtest: 688 顺序变化判定：成员数变化也算变化
+ok 344 - 688 顺序变化判定：成员数变化也算变化
+  ---
+  duration_ms: 0.9036
+  type: 'test'
+  ...
+# Subtest: 688 经 runner：全序变化才 reordered，通知载荷同源
+ok 345 - 688 经 runner：全序变化才 reordered，通知载荷同源
+  ---
+  duration_ms: 31.2948
+  type: 'test'
+  ...
+# Subtest: 688 经 runner：全序未变则 reordered=false（判定可能为假）
+ok 346 - 688 经 runner：全序未变则 reordered=false（判定可能为假）
+  ---
+  duration_ms: 23.8021
+  type: 'test'
+  ...
+# Subtest: 688 经 runner：条目派生键变化不算重排（只比可见序列）
+ok 347 - 688 经 runner：条目派生键变化不算重排（只比可见序列）
+  ---
+  duration_ms: 27.6339
+  type: 'test'
+  ...
+# Subtest: 689 严格模式：隐藏作品参与成簇但可见序不变 → reordered=false
+ok 348 - 689 严格模式：隐藏作品参与成簇但可见序不变 → reordered=false
+  ---
+  duration_ms: 34.4519
+  type: 'test'
+  ...
+# Subtest: 689 严格模式：可见序真变化 → reordered=true
+ok 349 - 689 严格模式：可见序真变化 → reordered=true
+  ---
+  duration_ms: 25.5847
+  type: 'test'
+  ...
+# Subtest: 689 orderKeys 缺省按浏览模式取数：严格模式排除已下载
+ok 350 - 689 orderKeys 缺省按浏览模式取数：严格模式排除已下载
+  ---
+  duration_ms: 1.2304
+  type: 'test'
+  ...
+# Subtest: 689 视图显式 strict 与 runner 缺省取数得到同一可见序
+ok 351 - 689 视图显式 strict 与 runner 缺省取数得到同一可见序
+  ---
+  duration_ms: 1.307
+  type: 'test'
+  ...
+# Subtest: 689 reordered 只影响通知文本语义（payload 载荷一致）
+ok 352 - 689 reordered 只影响通知文本语义（payload 载荷一致）
+  ---
+  duration_ms: 2.5679
+  type: 'test'
+  ...
+# Subtest: 675 同画师约束：跨 artistId 的 match 不合并簇
+ok 353 - 675 同画师约束：跨 artistId 的 match 不合并簇
+  ---
+  duration_ms: 1.0121
+  type: 'test'
+  ...
+# Subtest: 676 页级簇身份：同 workId 不同页不成簇
+ok 354 - 676 页级簇身份：同 workId 不同页不成簇
+  ---
+  duration_ms: 1.2995
+  type: 'test'
+  ...
+# Subtest: 677/678/679 簇定位时间取合格新图最大日期
+ok 355 - 677/678/679 簇定位时间取合格新图最大日期
+  ---
+  duration_ms: 0.3741
+  type: 'test'
+  ...
+# Subtest: 678 簇内只有旧图时不定位
+ok 356 - 678 簇内只有旧图时不定位
+  ---
+  duration_ms: 0.191
+  type: 'test'
+  ...
+# Subtest: 676 簇优先于同 PID 连页：块先于非簇条目
+ok 357 - 676 簇优先于同 PID 连页：块先于非簇条目
+  ---
+  duration_ms: 1.1306
+  type: 'test'
+  ...
+# Subtest: 688 顺序变化判定
+ok 358 - 688 顺序变化判定
+  ---
+  duration_ms: 0.1724
+  type: 'test'
+  ...
+# Subtest: 681 常量一致：CONSTANTS 与常量 JSON 逐键相等
+ok 359 - 681 常量一致：CONSTANTS 与常量 JSON 逐键相等
+  ---
+  duration_ms: 2.3036
+  type: 'test'
+  ...
+# Subtest: 681 逐门边界：direct 与 aligned 阈值内/外各一例
+ok 360 - 681 逐门边界：direct 与 aligned 阈值内/外各一例
+  ---
+  duration_ms: 1.0427
+  type: 'test'
+  ...
+# Subtest: 681 度量确定：同 PNG 两次调用逐字段相等
+ok 361 - 681 度量确定：同 PNG 两次调用逐字段相等
+  ---
+  duration_ms: 63.0235
+  type: 'test'
+  ...
+# Subtest: 681 跨画师负向：不在候选集合内的页不入比较
+ok 362 - 681 跨画师负向：不在候选集合内的页不入比较
+  ---
+  duration_ms: 0.3186
+  type: 'test'
+  ...
+# Subtest: 675 同画师约束：necessaryPairs 只配对给定集合，不引入外部画师页
+ok 363 - 675 同画师约束：necessaryPairs 只配对给定集合，不引入外部画师页
+  ---
+  duration_ms: 2.5189
+  type: 'test'
+  ...
+# Subtest: 685 新图互配：required×required 也进入必要集合
+ok 364 - 685 新图互配：required×required 也进入必要集合
+  ---
+  duration_ms: 0.2501
+  type: 'test'
+  ...
+# Subtest: 675 跨画师不入比较：不在候选集合内的页不产生页对
+ok 365 - 675 跨画师不入比较：不在候选集合内的页不产生页对
+  ---
+  duration_ms: 0.2571
+  type: 'test'
+  ...
+# Subtest: 685 normalizePair 无序规范化
+ok 366 - 685 normalizePair 无序规范化
+  ---
+  duration_ms: 0.1991
+  type: 'test'
+  ...
+# Subtest: 675 同页自身不成对
+ok 367 - 675 同页自身不成对
+  ---
+  duration_ms: 0.1758
+  type: 'test'
+  ...
+# Subtest: 685 页对键由 clusterKey 组合：同页对去重、异页不合并
+ok 368 - 685 页对键由 clusterKey 组合：同页对去重、异页不合并
+  ---
+  duration_ms: 0.3069
+  type: 'test'
+  ...
+# Subtest: 1041 视图应用返回 Promise<false>：完成事实仍交付一次，游标按批次走查推进
+ok 369 - 1041 视图应用返回 Promise<false>：完成事实仍交付一次，游标按批次走查推进
+  ---
+  duration_ms: 4.2654
+  type: 'test'
+  ...
+# Subtest: 1041 视图应用抛错：完成事实仍交付一次
+ok 370 - 1041 视图应用抛错：完成事实仍交付一次
+  ---
+  duration_ms: 0.4144
+  type: 'test'
+  ...
+# Subtest: 1041 合并唯一通知：同轮只消费一次
+ok 371 - 1041 合并唯一通知：同轮只消费一次
+  ---
+  duration_ms: 2.782
+  type: 'test'
+  ...
+# Subtest: 1041 跨画师交替完成：游标追到本画师最新水位，重载补取为空
+ok 372 - 1041 跨画师交替完成：游标追到本画师最新水位，重载补取为空
+  ---
+  duration_ms: 3.147
+  type: 'test'
+  ...
+# Subtest: 1041 单画师缺口：视图失败的那轮留在待重放槽，后轮不越过，重载后只补交后轮
+ok 373 - 1041 单画师缺口：视图失败的那轮留在待重放槽，后轮不越过，重载后只补交后轮
+  ---
+  duration_ms: 0.803
+  type: 'test'
+  ...
+# Subtest: 1041 新完成只应用一次：游标已到 3，来 seq4 不得重放旧轮
+ok 374 - 1041 新完成只应用一次：游标已到 3，来 seq4 不得重放旧轮
+  ---
+  duration_ms: 0.3499
+  type: 'test'
+  ...
+# Subtest: 1041 真实补取路径：全局序跨画师跳号时游标仍到末轮，新会话补取为空
+ok 375 - 1041 真实补取路径：全局序跨画师跳号时游标仍到末轮，新会话补取为空
+  ---
+  duration_ms: 207.1134
+  type: 'test'
+  ...
+# Subtest: 1041 场景 X：早轮事件丢失时由补取批次按序交付，游标不越过早轮
+ok 376 - 1041 场景 X：早轮事件丢失时由补取批次按序交付，游标不越过早轮
+  ---
+  duration_ms: 1.6294
+  type: 'test'
+  ...
+# Subtest: 1041 场景 ①：补取批次早轮失败即停，后轮不交付、重载不重复
+ok 377 - 1041 场景 ①：补取批次早轮失败即停，后轮不交付、重载不重复
+  ---
+  duration_ms: 1.1034
+  type: 'test'
+  ...
+# Subtest: 1041 跨画师交替且事件缺失：批次只含本画师，游标仍到末轮
+ok 378 - 1041 跨画师交替且事件缺失：批次只含本画师，游标仍到末轮
+  ---
+  duration_ms: 0.6248
+  type: 'test'
+  ...
+# Subtest: 1041 S-02 待办交付不推水位：在途空快照之后仍交付更小序号的轮
+ok 379 - 1041 S-02 待办交付不推水位：在途空快照之后仍交付更小序号的轮
+  ---
+  duration_ms: 31.713
+  type: 'test'
+  ...
+# Subtest: 684 flush 是规则点名的生产入口，且与事件入口同一条推进链（无第二条路径）
+ok 380 - 684 flush 是规则点名的生产入口，且与事件入口同一条推进链（无第二条路径）
+  ---
+  duration_ms: 3.2553
+  type: 'test'
+  ...
+# Subtest: 1041 SSE 事件本身是可等待的消费入口
+ok 381 - 1041 SSE 事件本身是可等待的消费入口
+  ---
+  duration_ms: 1.2006
+  type: 'test'
+  ...
+# Subtest: 1041 勾选变化入口可等待，且从游标补取同一轮只消费一次
+ok 382 - 1041 勾选变化入口可等待，且从游标补取同一轮只消费一次
+  ---
+  duration_ms: 0.6991
+  type: 'test'
+  ...
+# Subtest: N-02 多槽按 roundId 升序：R2 先到、R1 后到，回挂后两条槽各重放一次
+ok 383 - N-02 多槽按 roundId 升序：R2 先到、R1 后到，回挂后两条槽各重放一次
+  ---
+  duration_ms: 3.6069
+  type: 'test'
+  ...
+# Subtest: N-02 槽内升序的唯一权威是入槽排序：删掉该行即回到到达序
+ok 384 - N-02 槽内升序的唯一权威是入槽排序：删掉该行即回到到达序
+  ---
+  duration_ms: 0.6514
+  type: 'test'
+  ...
+# Subtest: N-03 槽字段只有 roundId/attempts/phase：视图重放不重取完成事实
+ok 385 - N-03 槽字段只有 roundId/attempts/phase：视图重放不重取完成事实
+  ---
+  duration_ms: 3.3326
+  type: 'test'
+  ...
+# Subtest: N-03 入槽与槽更新都不携带 fact 字段
+ok 386 - N-03 入槽与槽更新都不携带 fact 字段
+  ---
+  duration_ms: 0.8026
+  type: 'test'
+  ...
+# Subtest: 1041 核证连续失败：任何路径都不触发视图应用，重试仍从核证开始
+ok 387 - 1041 核证连续失败：任何路径都不触发视图应用，重试仍从核证开始
+  ---
+  duration_ms: 3.0609
+  type: 'test'
+  ...
+# Subtest: 1041 补跑成功与同轮重放共用已消费判定：通知/游标各一次，视图按真实结果重放
+ok 388 - 1041 补跑成功与同轮重放共用已消费判定：通知/游标各一次，视图按真实结果重放
+  ---
+  duration_ms: 1.4122
+  type: 'test'
+  ...
+# Subtest: 1041 S-03 首次核证失败即登记定时器，恢复后自动交付
+ok 389 - 1041 S-03 首次核证失败即登记定时器，恢复后自动交付
+  ---
+  duration_ms: 33.392
+  type: 'test'
+  ...
+# Subtest: 1041 S-03 首次视图失败即登记定时器，恢复后自动交付
+ok 390 - 1041 S-03 首次视图失败即登记定时器，恢复后自动交付
+  ---
+  duration_ms: 26.8745
+  type: 'test'
+  ...
+# Subtest: 1068 真重排：重排事实与完成合并为同一条通知，不另发重排通知
+ok 391 - 1068 真重排：重排事实与完成合并为同一条通知，不另发重排通知
+  ---
+  duration_ms: 2.4581
+  type: 'test'
+  ...
+# Subtest: 1068 未重排：只有完成通知，载荷 reordered=false
+ok 392 - 1068 未重排：只有完成通知，载荷 reordered=false
+  ---
+  duration_ms: 0.3518
+  type: 'test'
+  ...
+# Subtest: 1068 无关画师完成不消费（范围判据）
+ok 393 - 1068 无关画师完成不消费（范围判据）
+  ---
+  duration_ms: 2.0194
+  type: 'test'
+  ...
+# Subtest: 646 卡片身份：同作品不同图片页是两张卡
+ok 394 - 646 卡片身份：同作品不同图片页是两张卡
+  ---
+  duration_ms: 0.9683
+  type: 'test'
+  ...
+# Subtest: 668 展示来源随卡片出料：view 只读 order 的判定，不复算第二套
+ok 395 - 668 展示来源随卡片出料：view 只读 order 的判定，不复算第二套
+  ---
+  duration_ms: 2.2927
+  type: 'test'
+  ...
+# Subtest: 683 启动不轮询：进页对已勾选画师也不发相似轮请求
+ok 396 - 683 启动不轮询：进页对已勾选画师也不发相似轮请求
+  ---
+  duration_ms: 2.2348
+  type: 'test'
+  ...
+# Subtest: 689 真实勾选变化仍是生产入口：变化后补取一次
+ok 397 - 689 真实勾选变化仍是生产入口：变化后补取一次
+  ---
+  duration_ms: 0.7821
+  type: 'test'
+  ...
+# Subtest: 684 整批成功后继续下一批：游标 0、25 轮、仅尾轮事件 ⇒ 1—25 全交付、游标 25、无未读
+ok 398 - 684 整批成功后继续下一批：游标 0、25 轮、仅尾轮事件 ⇒ 1—25 全交付、游标 25、无未读
+  ---
+  duration_ms: 4.1602
+  type: 'test'
+  ...
+# Subtest: 684 续批仍逐轮按序提交：第二批中途一轮未完成即停，游标停在最后成功者
+ok 399 - 684 续批仍逐轮按序提交：第二批中途一轮未完成即停，游标停在最后成功者
+  ---
+  duration_ms: 1.3019
+  type: 'test'
+  ...
+# Subtest: 684 续批不越过更小未提交 seq：seq21 失败后 seq22—25 一律不处理
+ok 400 - 684 续批不越过更小未提交 seq：seq21 失败后 seq22—25 一律不处理
+  ---
+  duration_ms: 1.6638
+  type: 'test'
+  ...
+# Subtest: 684 批次取不满不续取：只剩 3 个未读轮时只读一次
+ok 401 - 684 批次取不满不续取：只剩 3 个未读轮时只读一次
+  ---
+  duration_ms: 0.2856
+  type: 'test'
+  ...
+# Subtest: 684 续批以游标推进为终止条件：读面重复返回同一轮时不死循环
+ok 402 - 684 续批以游标推进为终止条件：读面重复返回同一轮时不死循环
+  ---
+  duration_ms: 0.5452
+  type: 'test'
+  ...
+# Subtest: 684 断线期间完成的轮：重连（open）补取并交付一次
+ok 403 - 684 断线期间完成的轮：重连（open）补取并交付一次
+  ---
+  duration_ms: 2.3605
+  type: 'test'
+  ...
+# Subtest: 684 断线期间完成的轮：回页（挂载）补取并交付一次
+ok 404 - 684 断线期间完成的轮：回页（挂载）补取并交付一次
+  ---
+  duration_ms: 0.3213
+  type: 'test'
+  ...
+# Subtest: 684 WaterfallPage 挂载确实调用该入口（页面侧接线不靠文本空转）
+ok 405 - 684 WaterfallPage 挂载确实调用该入口（页面侧接线不靠文本空转）
+  ---
+  duration_ms: 1.0597
+  type: 'test'
+  ...
+# Subtest: 684 两入口都汇入同一 flush：重复触发不重复交付同一轮
+ok 406 - 684 两入口都汇入同一 flush：重复触发不重复交付同一轮
+  ---
+  duration_ms: 0.4655
+  type: 'test'
+  ...
+# Subtest: 684 挂载补取不越界到 683 的「进页发起检索」：只读完成事实，不启动检索
+ok 407 - 684 挂载补取不越界到 683 的「进页发起检索」：只读完成事实，不启动检索
+  ---
+  duration_ms: 0.4881
+  type: 'test'
+  ...
+# Subtest: 684 重试槽只重放当前失败点：后到的更小 roundId 不插队，恢复后按失败点→待办推进
+ok 408 - 684 重试槽只重放当前失败点：后到的更小 roundId 不插队，恢复后按失败点→待办推进
+  ---
+  duration_ms: 3.2118
+  type: 'test'
+  ...
+# Subtest: 684 一次广播两会话共享游标：各会话各交付一次
+ok 409 - 684 一次广播两会话共享游标：各会话各交付一次
+  ---
+  duration_ms: 4.6596
+  type: 'test'
+  ...
+# Subtest: 684 同一会话收到同一帧两次：按 roundId 只交付一次
+ok 410 - 684 同一会话收到同一帧两次：按 roundId 只交付一次
+  ---
+  duration_ms: 0.6076
+  type: 'test'
+  ...
+# Subtest: 684 游标未覆盖的轮仍按事件身份交付一次（闸门不误杀）
+ok 411 - 684 游标未覆盖的轮仍按事件身份交付一次（闸门不误杀）
+  ---
+  duration_ms: 0.4405
+  type: 'test'
+  ...
+# Subtest: 684 迟到广播早于共享游标：本会话仍交付一次，水位不回退
+ok 412 - 684 迟到广播早于共享游标：本会话仍交付一次，水位不回退
+  ---
+  duration_ms: 0.3792
+  type: 'test'
+  ...
+# Subtest: 688 页身份唯一权威：order/view/cluster 不再各自拼 workId|pageKey
+ok 413 - 688 页身份唯一权威：order/view/cluster 不再各自拼 workId|pageKey
+  ---
+  duration_ms: 10.449
+  type: 'test'
+  ...
+# Subtest: 688 view 无第二套排序：不可达回退与 listCards 一并删除
+ok 414 - 688 view 无第二套排序：不可达回退与 listCards 一并删除
+  ---
+  duration_ms: 2.8611
+  type: 'test'
+  ...
+# Subtest: S-03 离页：核证失败不排定时器、槽保留；回挂后由 flush 重放恰一次
+ok 415 - S-03 离页：核证失败不排定时器、槽保留；回挂后由 flush 重放恰一次
+  ---
+  duration_ms: 3.2479
+  type: 'test'
+  ...
+# Subtest: S-03 已挂载失败后注销最后一位订阅者：定时器被清，不再定时重取
+ok 416 - S-03 已挂载失败后注销最后一位订阅者：定时器被清，不再定时重取
+  ---
+  duration_ms: 0.4359
+  type: 'test'
+  ...
+# Subtest: S-03 到期回调先出队再注销：离页后不得再发 GET
+ok 417 - S-03 到期回调先出队再注销：离页后不得再发 GET
+  ---
+  duration_ms: 4.5684
+  type: 'test'
+  ...
+# Subtest: R16-02 到期前注销：定时器被清、回调即使被调用也不再发 GET（共 2 次）
+ok 418 - R16-02 到期前注销：定时器被清、回调即使被调用也不再发 GET（共 2 次）
+  ---
+  duration_ms: 3.8172
+  type: 'test'
+  ...
+# Subtest: R16-02 到期后注销：timer 到期先入链、链上判零订阅者，仍停在 2 次 GET
+ok 419 - R16-02 到期后注销：timer 到期先入链、链上判零订阅者，仍停在 2 次 GET
+  ---
+  duration_ms: 1.0266
+  type: 'test'
+  ...
+# Subtest: R16-02 回调入口已无零订阅判定：只剩建 timer 与链上两处
+ok 420 - R16-02 回调入口已无零订阅判定：只剩建 timer 与链上两处
+  ---
+  duration_ms: 0.7859
+  type: 'test'
+  ...
+# Subtest: 688 读请求在途时切换勾选：旧画师不再消费、不写游标、不回调视图
+ok 421 - 688 读请求在途时切换勾选：旧画师不再消费、不写游标、不回调视图
+  ---
+  duration_ms: 3.3202
+  type: 'test'
+  ...
+# Subtest: 688 仍在范围内时照常消费（对照，证明上一条不是恒假）
+ok 422 - 688 仍在范围内时照常消费（对照，证明上一条不是恒假）
+  ---
+  duration_ms: 0.9847
+  type: 'test'
+  ...
+# Subtest: 689 view-ok：notify 早于 applied
+ok 423 - 689 view-ok：notify 早于 applied
+  ---
+  duration_ms: 3.3414
+  type: 'test'
+  ...
+# Subtest: 689 无订阅者：notify 仍交付一次，且不启动任何定时器
+ok 424 - 689 无订阅者：notify 仍交付一次，且不启动任何定时器
+  ---
+  duration_ms: 0.6501
+  type: 'test'
+  ...
+# Subtest: 689 视图失败：notify 已交付，首次重试 5000ms，重放成功不再通知
+ok 425 - 689 视图失败：notify 已交付，首次重试 5000ms，重放成功不再通知
+  ---
+  duration_ms: 5.2147
+  type: 'test'
+  ...
+# Subtest: 689 离页两轮完成：通知各一次，回挂后两次视图应用，游标推进到最大
+ok 426 - 689 离页两轮完成：通知各一次，回挂后两次视图应用，游标推进到最大
+  ---
+  duration_ms: 0.9469
+  type: 'test'
+  ...
+# Subtest: 689 视图失败后同轮被游标再次遇到：view 槽保留，定时器唤醒后重放一次、通知仍一条
+ok 427 - 689 视图失败后同轮被游标再次遇到：view 槽保留，定时器唤醒后重放一次、通知仍一条
+  ---
+  duration_ms: 0.9874
+  type: 'test'
+  ...
+# Subtest: 689 在途槽单飞：同一时刻只发一次取页，加载更多追加且保位
+ok 428 - 689 在途槽单飞：同一时刻只发一次取页，加载更多追加且保位
+  ---
+  duration_ms: 1.9866
+  type: 'test'
+  ...
+# Subtest: 689 跳页仍是当前意图：提交一次并回顶
+ok 429 - 689 跳页仍是当前意图：提交一次并回顶
+  ---
+  duration_ms: 0.4377
+  type: 'test'
+  ...
+# Subtest: 689 跨版本：迟到页响应不提交、不清当前意图以外的东西，并如实提示
+ok 430 - 689 跨版本：迟到页响应不提交、不清当前意图以外的东西，并如实提示
+  ---
+  duration_ms: 0.3118
+  type: 'test'
+  ...
+# Subtest: 689 空视图跳页：不发请求、如实提示、清槽
+ok 431 - 689 空视图跳页：不发请求、如实提示、清槽
+  ---
+  duration_ms: 0.1945
+  type: 'test'
+  ...
+# Subtest: 1068 跳页链单处实现：页面只装配 navigator，不再自持一份 runPage/pageQuery
+ok 432 - 1068 跳页链单处实现：页面只装配 navigator，不再自持一份 runPage/pageQuery
+  ---
+  duration_ms: 6.5805
+  type: 'test'
+  ...
+# Subtest: 689 视图回调收到零个参数（重排旗标不下发视图）
+ok 433 - 689 视图回调收到零个参数（重排旗标不下发视图）
+  ---
+  duration_ms: 3.1649
+  type: 'test'
+  ...
+# Subtest: 689 通知载荷 reordered 取本轮事实：true/false/缺省→false
+ok 434 - 689 通知载荷 reordered 取本轮事实：true/false/缺省→false
+  ---
+  duration_ms: 0.5356
+  type: 'test'
+  ...
+# Subtest: 689 核证响应 roundId 不一致：不发通知
+ok 435 - 689 核证响应 roundId 不一致：不发通知
+  ---
+  duration_ms: 0.3937
+  type: 'test'
+  ...
+# Subtest: 689 首次重试等待 5000ms
+ok 436 - 689 首次重试等待 5000ms
+  ---
+  duration_ms: 0.5427
+  type: 'test'
+  ...
+# Subtest: 689 相似域读面：域只收 read 面并原样交给视图
+ok 437 - 689 相似域读面：域只收 read 面并原样交给视图
+  ---
+  duration_ms: 108.1341
+  type: 'test'
+  ...
+# Subtest: 701 角度接口只在 rotation-model：预览模型不持角度状态
+ok 438 - 701 角度接口只在 rotation-model：预览模型不持角度状态
+  ---
+  duration_ms: 1.9636
+  type: 'test'
+  ...
+# Subtest: 701 卡面角度消费方只认 rotation-model
+ok 439 - 701 卡面角度消费方只认 rotation-model
+  ---
+  duration_ms: 1.01
+  type: 'test'
+  ...
+# Subtest: 726 徽标只读服务端 downloadState：跨站同内容共享结果直接呈现
+ok 440 - 726 徽标只读服务端 downloadState：跨站同内容共享结果直接呈现
+  ---
+  duration_ms: 1.6539
+  type: 'test'
+  ...
+# Subtest: 726 移走徽标输入：来源展示与三类外链仍各自可构造
+ok 441 - 726 移走徽标输入：来源展示与三类外链仍各自可构造
+  ---
+  duration_ms: 0.2817
+  type: 'test'
+  ...
+# Subtest: 726 来源展示只取服务端 displaySource 行：前端不重判行有效性
+ok 442 - 726 来源展示只取服务端 displaySource 行：前端不重判行有效性
+  ---
+  duration_ms: 0.147
+  type: 'test'
+  ...
+# Subtest: 726 同平台失效旧行在前：展示 ID／三类外链全取服务端选中的可用行
+ok 443 - 726 同平台失效旧行在前：展示 ID／三类外链全取服务端选中的可用行
+  ---
+  duration_ms: 1.3891
+  type: 'test'
+  ...
+# Subtest: 726 前端不自行选行：无服务端下标即无展示行，不按平台重选、不以首行兜底
+ok 444 - 726 前端不自行选行：无服务端下标即无展示行，不按平台重选、不以首行兜底
+  ---
+  duration_ms: 0.4144
+  type: 'test'
+  ...
+# Subtest: 726 下标指到哪行就出哪行（下标是唯一依据，不补选）
+ok 445 - 726 下标指到哪行就出哪行（下标是唯一依据，不补选）
+  ---
+  duration_ms: 0.3507
+  type: 'test'
+  ...
+# Subtest: 726 同源两行（旧失效＋新可用）：下标、排序键、准入页与页日期同取可用行
+ok 446 - 726 同源两行（旧失效＋新可用）：下标、排序键、准入页与页日期同取可用行
+  ---
+  duration_ms: 163.2389
+  type: 'test'
+  ...
+# Subtest: 756 补回与来源日期独立出料：无任何本地文件也成立
+ok 447 - 756 补回与来源日期独立出料：无任何本地文件也成立
+  ---
+  duration_ms: 151.0686
+  type: 'test'
+  ...
+# Subtest: 756 严格映射排除已下载、宽松映射只看未下载、其它不过滤
+ok 448 - 756 严格映射排除已下载、宽松映射只看未下载、其它不过滤
+  ---
+  duration_ms: 1.5338
+  type: 'test'
+  ...
+# Subtest: 756 合格补回突破两下载谓词（boundaryBreak 消费 recovery）
+ok 449 - 756 合格补回突破两下载谓词（boundaryBreak 消费 recovery）
+  ---
+  duration_ms: 0.8653
+  type: 'test'
+  ...
+# Subtest: 755 无 marker→保留；seen→隐藏；非 seen→保留
+ok 450 - 755 无 marker→保留；seen→隐藏；非 seen→保留
+  ---
+  duration_ms: 0.4957
+  type: 'test'
+  ...
+# Subtest: 755/756 合格补回突破历史边界（applyBoundary 的 recovery 侧）
+ok 451 - 755/756 合格补回突破历史边界（applyBoundary 的 recovery 侧）
+  ---
+  duration_ms: 0.3522
+  type: 'test'
+  ...
+# Subtest: seq 2 乙段/B05-R3 作品页：站别路径按来源行取，ID 转义
+ok 452 - seq 2 乙段/B05-R3 作品页：站别路径按来源行取，ID 转义
+  ---
+  duration_ms: 1.6805
+  type: 'test'
+  ...
+# Subtest: seq 2 乙段/B05-R3 作品页缺失事实：无 ID／无站点／无效来源行一律 null
+ok 453 - seq 2 乙段/B05-R3 作品页缺失事实：无 ID／无站点／无效来源行一律 null
+  ---
+  duration_ms: 0.3396
+  type: 'test'
+  ...
+# Subtest: B05-R3 标签页：Y/D 各按站别路径，标签按 URI 组件转义（空格/斜杠）
+ok 454 - B05-R3 标签页：Y/D 各按站别路径，标签按 URI 组件转义（空格/斜杠）
+  ---
+  duration_ms: 0.307
+  type: 'test'
+  ...
+# Subtest: B05-R3 标签页无该站分支：P 无标签列表页、空标签、无站点 → null（不猜 URL）
+ok 455 - B05-R3 标签页无该站分支：P 无标签列表页、空标签、无站点 → null（不猜 URL）
+  ---
+  duration_ms: 0.1821
+  type: 'test'
+  ...
+# Subtest: seq 2 甲段 原站链接：originUrl 原样，不按站点事实改写（Y 行指 Pixiv 也照原样）
+ok 456 - seq 2 甲段 原站链接：originUrl 原样，不按站点事实改写（Y 行指 Pixiv 也照原样）
+  ---
+  duration_ms: 0.1927
+  type: 'test'
+  ...
+# Subtest: 两个事实不互相顶替：同卡的标签页/作品页用站点事实，原站链接用内容回链
+ok 457 - 两个事实不互相顶替：同卡的标签页/作品页用站点事实，原站链接用内容回链
+  ---
+  duration_ms: 0.3033
+  type: 'test'
+  ...
+# Subtest: 动作面：href 为 null 不动作；有 href 新标签打开且带 noopener
+ok 458 - 动作面：href 为 null 不动作；有 href 新标签打开且带 noopener
+  ---
+  duration_ms: 0.8485
+  type: 'test'
+  ...
+# Subtest: 4 黑名单只隐藏不删数据
+ok 459 - 4 黑名单只隐藏不删数据
+  ---
+  duration_ms: 1.9988
+  type: 'test'
+  ...
+# Subtest: 641 两谓词互不等价
+ok 460 - 641 两谓词互不等价
+  ---
+  duration_ms: 0.352
+  type: 'test'
+  ...
+# Subtest: 656 固有比例跨度：实测卡宽为基准，卡高/卡宽对 h/w 的误差 ≤1px
+ok 461 - 656 固有比例跨度：实测卡宽为基准，卡高/卡宽对 h/w 的误差 ≤1px
+  ---
+  duration_ms: 1.0415
+  type: 'test'
+  ...
+# Subtest: 664 可见窗口
+ok 462 - 664 可见窗口
+  ---
+  duration_ms: 2.1478
+  type: 'test'
+  ...
+# Subtest: 697 单一列数设置（断点表与偏好覆盖）
+ok 463 - 697 单一列数设置（断点表与偏好覆盖）
+  ---
+  duration_ms: 0.2721
+  type: 'test'
+  ...
+# Subtest: 113 固定40与末页
+ok 464 - 113 固定40与末页
+  ---
+  duration_ms: 2.3503
+  type: 'test'
+  ...
+# Subtest: 112 筛后分页边界（纯函数面）
+ok 465 - 112 筛后分页边界（纯函数面）
+  ---
+  duration_ms: 0.312
+  type: 'test'
+  ...
+# Subtest: 114 超大页归末页（确证后）与未确证如实报
+ok 466 - 114 超大页归末页（确证后）与未确证如实报
+  ---
+  duration_ms: 0.449
+  type: 'test'
+  ...
+# Subtest: 692 步进严格按序列、首尾停住（不循环、不自动加载）
+ok 467 - 692 步进严格按序列、首尾停住（不循环、不自动加载）
+  ---
+  duration_ms: 0.9129
+  type: 'test'
+  ...
+# Subtest: 698 导航守卫：放大且档位≠FitToPage 不换图；其余放行
+ok 468 - 698 导航守卫：放大且档位≠FitToPage 不换图；其余放行
+  ---
+  duration_ms: 0.9786
+  type: 'test'
+  ...
+# Subtest: 698 键意图：可改键动作＋固定别名 a/A/d/D；f/F 收藏不实现；Esc 关闭
+ok 469 - 698 键意图：可改键动作＋固定别名 a/A/d/D；f/F 收藏不实现；Esc 关闭
+  ---
+  duration_ms: 0.3391
+  type: 'test'
+  ...
+# Subtest: 701 缩放样四档取值与原件 scaleImgStyleMap 一致
+ok 470 - 701 缩放样四档取值与原件 scaleImgStyleMap 一致
+  ---
+  duration_ms: 0.7942
+  type: 'test'
+  ...
+# Subtest: 707 序列快照：打开时浅拷贝，后台 items 变化不改当次顺序；重开取最新
+ok 471 - 707 序列快照：打开时浅拷贝，后台 items 变化不改当次顺序；重开取最新
+  ---
+  duration_ms: 0.2617
+  type: 'test'
+  ...
+# Subtest: 692/663 hdUrlOf：单页卡不带 pageKey，多页卡带页身份
+ok 472 - 692/663 hdUrlOf：单页卡不带 pageKey，多页卡带页身份
+  ---
+  duration_ms: 0.1649
+  type: 'test'
+  ...
+# Subtest: REQ-D019-1 前景自适应：亮底取深色、暗底取浅色（非固定单色）
+ok 473 - REQ-D019-1 前景自适应：亮底取深色、暗底取浅色（非固定单色）
+  ---
+  duration_ms: 1.7787
+  type: 'test'
+  ...
+# Subtest: 701 退出放大归零：resetAngle 是唯一写入口，封面/预览/下载同读同一事实
+ok 474 - 701 退出放大归零：resetAngle 是唯一写入口，封面/预览/下载同读同一事实
+  ---
+  duration_ms: 1.7111
+  type: 'test'
+  ...
+# Subtest: D019-4 下载时附着：点击瞬间读取实时角度（旋转两次＝180°）
+ok 475 - D019-4 下载时附着：点击瞬间读取实时角度（旋转两次＝180°）
+  ---
+  duration_ms: 0.9576
+  type: 'test'
+  ...
+# Subtest: 游标只增不减
+ok 476 - 游标只增不减
+  ---
+  duration_ms: 0.8997
+  type: 'test'
+  ...
+# Subtest: isInScope：范围判据唯一实现
+ok 477 - isInScope：范围判据唯一实现
+  ---
+  duration_ms: 0.2196
+  type: 'test'
+  ...
+# Subtest: 752 dpyAnchor 提取锚点作品
+ok 478 - 752 dpyAnchor 提取锚点作品
+  ---
+  duration_ms: 1.5421
+  type: 'test'
+  ...
+# Subtest: 688 同一轮只消费一次（SSE 与补取两路同过一登记）
+ok 479 - 688 同一轮只消费一次（SSE 与补取两路同过一登记）
+  ---
+  duration_ms: 2.479
+  type: 'test'
+  ...
+# Subtest: 689/1041 reordered 只影响通知文本语义（payload 载荷一致）
+ok 480 - 689/1041 reordered 只影响通知文本语义（payload 载荷一致）
+  ---
+  duration_ms: 0.4061
+  type: 'test'
+  ...
+# Subtest: 1068 无关画师完成不消费（范围判据）
+ok 481 - 1068 无关画师完成不消费（范围判据）
+  ---
+  duration_ms: 0.2727
+  type: 'test'
+  ...
+# Subtest: 688 零订阅者仍交付通知：视图留待重放，游标照常推进、不启动定时器
+ok 482 - 688 零订阅者仍交付通知：视图留待重放，游标照常推进、不启动定时器
+  ---
+  duration_ms: 1.6096
+  type: 'test'
+  ...
+# Subtest: M2 视觉常量单一表示：组件零字面色值，一律 tokens.waterfall.*
+ok 483 - M2 视觉常量单一表示：组件零字面色值，一律 tokens.waterfall.*
+  ---
+  duration_ms: 14.3191
+  type: 'test'
+  ...
+# Subtest: M2 卡片间距唯一权威：cardGapPx 唯一定义于 tokens，组件经变量消费
+ok 484 - M2 卡片间距唯一权威：cardGapPx 唯一定义于 tokens，组件经变量消费
+  ---
+  duration_ms: 5.961
+  type: 'test'
+  ...
+# Subtest: 642 上传日期非created_at
+ok 485 - 642 上传日期非created_at
+  ---
+  duration_ms: 2.4062
+  type: 'test'
+  ...
+# Subtest: 647 p0p1连续与簇优先
+ok 486 - 647 p0p1连续与簇优先
+  ---
+  duration_ms: 0.3203
+  type: 'test'
+  ...
+# Subtest: 659 补扫不置顶
+ok 487 - 659 补扫不置顶
+  ---
+  duration_ms: 0.1492
+  type: 'test'
+  ...
+# Subtest: 666 平台内ID序与PYD并列
+ok 488 - 666 平台内ID序与PYD并列
+  ---
+  duration_ms: 0.1649
+  type: 'test'
+  ...
+# Subtest: 667 全局旧到新PYD稳定ID
+ok 489 - 667 全局旧到新PYD稳定ID
+  ---
+  duration_ms: 0.8847
+  type: 'test'
+  ...
+# Subtest: R02 来源行选择：日期/ID 只消费展示来源的可用行
+ok 490 - R02 来源行选择：日期/ID 只消费展示来源的可用行
+  ---
+  duration_ms: 0.1795
+  type: 'test'
+  ...
+# Subtest: 674 不置顶
+ok 491 - 674 不置顶
+  ---
+  duration_ms: 0.129
+  type: 'test'
+  ...
+# Subtest: K5 每个模块级 Vue.observable 都有紧邻的 @state-holder 登记行
+ok 492 - K5 每个模块级 Vue.observable 都有紧邻的 @state-holder 登记行
+  ---
+  duration_ms: 7.1389
+  type: 'test'
+  ...
+# Subtest: K5 登记自报的读写方与代码实际触碰点完全相等（漏登记即红）
+ok 493 - K5 登记自报的读写方与代码实际触碰点完全相等（漏登记即红）
+  ---
+  duration_ms: 6.3016
+  type: 'test'
+  ...
+# Subtest: K5 归属快照 stateHolders 与代码登记行逐条对上（seq 726/736/1066）
+ok 494 - K5 归属快照 stateHolders 与代码登记行逐条对上（seq 726/736/1066）
+  ---
+  duration_ms: 244.8831
+  type: 'test'
+  ...
+# Subtest: B05-R3 映射命中：translate 返回译名；未映射返回 null（不伪造）
+ok 495 - B05-R3 映射命中：translate 返回译名；未映射返回 null（不伪造）
+  ---
+  duration_ms: 15.7938
+  type: 'test'
+  ...
+# Subtest: B05-R3 取表失败：非 2xx 保持空表，只显原文，不重试不抛错
+ok 496 - B05-R3 取表失败：非 2xx 保持空表，只显原文，不重试不抛错
+  ---
+  duration_ms: 2.487
+  type: 'test'
+  ...
+# Subtest: B05-R3 取表抛错（网络异常）：静默吞掉，保持空表
+ok 497 - B05-R3 取表抛错（网络异常）：静默吞掉，保持空表
+  ---
+  duration_ms: 1.8921
+  type: 'test'
+  ...
+# Subtest: B05-R3 表整体替换：新表里没有的旧键不得残留
+ok 498 - B05-R3 表整体替换：新表里没有的旧键不得残留
+  ---
+  duration_ms: 3.8932
+  type: 'test'
+  ...
+1..498
+# tests 498
+# suites 0
+# pass 498
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 39519.329

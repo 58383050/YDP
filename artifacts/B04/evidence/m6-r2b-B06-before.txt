@@ -1,0 +1,53 @@
+===== SR-B06 改前（results.js overview 只有 kpis/verifiedAt；BatchKpiCards 不透传范围/口径/来源）=====
+判据用例点名 243-05：改前新用例必失败（overview 无 scope/sources/caliber；batch-kpi 无范围/口径/来源紧凑行）。
+
+----- 改前输出 ①：真库集成（真实两来源夹具）-----
+命令：node --test tests/integration/crawl/results-routes.test.js
+EXIT=1
+✔ 341/342/346/347 批次总览先于画师分组；只列真实参与画师、按既有画师列表顺序 (62.1191ms)
+✔ 350/351/353 搜索字段＝显示名＋合法账号＋有效别名，连续包含、拉丁大小写不敏感 (39.0041ms)
+✔ 354/355/361 中文显示名拼音全拼与逐字首字母；多关键词逐词 AND 可跨字段 (39.8377ms)
+✔ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足 (29.9458ms)
+✔ 340 来源完整排序单一权威：摘要与明细同序，来源键不限单字符（K1/K_1） (34.1572ms)
+✔ SUP-04/SUP-10 先筛后分页：20/页、末页真实剩余、任一页直达、越界钳到末页且无空白页 (69.1185ms)
+✔ 383 停留期间后台新增参与画师：下一次取数按稳定顺序入列，不改筛选条件 (25.5431ms)
+✖ 243-05 汇总注明任务范围/统计口径/来源（真实两来源）：scope/sources/caliber 均为真实值 (22.5665ms)
+ℹ tests 8
+ℹ pass 7
+ℹ fail 1
+
+✖ failing tests:
+test at tests\integration\crawl\results-routes.test.js:205:1
+✖ 243-05 汇总注明任务范围/统计口径/来源（真实两来源）：scope/sources/caliber 均为真实值 (22.5665ms)
+  AssertionError [ERR_ASSERTION]: 243-05：overview 须给出真实任务范围 scope
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/results-routes.test.js:219:10) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+（对照：二审复现探针 artifacts/B04/m6-second-review-r1.md:184 实跑得
+ {"kpis":[{"key":"newPages","value":4},{"key":"completeWorks","value":1},{"key":"partialWorks","value":0}],"verifiedAt":null}
+ —— overview 无范围/口径/来源，243-05 不成立。）
+
+----- 改前输出 ②：DOM e2e（真实两来源载荷；空数据未知文案）-----
+命令：npm.cmd run build && npx.cmd playwright test tests/e2e/dashboard/results-kpi.spec.js --reporter=line
+BUILD_EXIT=0 / E2E_EXIT=1
+Running 11 tests using 1 worker
+[6/11] [chromium] › results-kpi.spec.js:141:1 › 444/445/446/448/451 有可信核实时间才显示右对齐绝对时间行…（444 不额外展示批次标识仍绿）
+[11/11] [chromium] › results-kpi.spec.js:242:1 › 243-05 汇总注明任务范围/统计口径/来源：真实两来源显示三项、空数据显示未知而非 0 冒充
+  1) [chromium] › results-kpi.spec.js:242:1 › 243-05 …
+    Error: 243-05：汇总须显示范围/口径/来源紧凑行
+    expect(received).toBe(expected) // Object.is equality
+    Expected: true
+    Received: false
+      246 |     return { has: !!node, text: node ? node.textContent.trim() : '' };
+      247 |   });
+    > 248 |   expect(live.has, '243-05：汇总须显示范围/口径/来源紧凑行').toBe(true);
+  1 failed
+  10 passed (7.7s)
+
+SR-B06-BEFORE: FAIL（scope/sources/caliber 缺位；UI 无紧凑行；空数据无未知文案）

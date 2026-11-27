@@ -1,0 +1,10 @@
+✔ B04-R2/B04-R3/B04-R6 启动查新新发现作品与补扫作品先过 GM-324/325 门控再入流；未过门槛样本不提前入流 (27.3321ms)
+✔ B04-R4 抓取轮次后台任务经池以 background tier 共存；被压留置不丢失 (3.9729ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.5557

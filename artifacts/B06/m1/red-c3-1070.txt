@@ -1,0 +1,9 @@
+✔ 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口 (209.0483ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 692.0071

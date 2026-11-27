@@ -1,0 +1,683 @@
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+
+const PLAN = 'artifacts/B05/m5-plan.md';
+const originalText = fs.readFileSync(PLAN, 'utf8');
+const originalBytes = Buffer.byteLength(originalText, 'utf8');
+const originalSha = crypto.createHash('sha256').update(originalText, 'utf8').digest('hex');
+const originalLines = originalText.split('\r\n');
+if (originalLines.length !== 948) {
+  throw new Error(`unexpected line parts: ${originalLines.length}`);
+}
+
+const lines = originalLines.slice();
+
+const globalReplacements = [
+  { id: 'G-ELIG-REF', old: ':419', new: ':566', expected: 38 },
+];
+
+const edits = [
+  {
+    id: 'F01-ROW755',
+    n: 32,
+    old: '定义位置＝§2.2 `DPY/REPO:listMarkers` 注释（F-11：`getMarker` 导出已删除，本行只引用、不重述边界码）；本批落点＝',
+    new: '唯一定义与归属＝§2.2 `DPY/REPO:listMarkers` 注释（F-11：`getMarker` 导出已删除，本行只引用、不重述边界码/归属；归属＝本批视图筛选＋refresh 入口、@B04 既有补扫执行，@B06 封面供货不改变本归属）；本批落点＝',
+  },
+  {
+    id: 'F07-ROW688-FILE',
+    n: 26,
+    old: 'src/web/waterfall/similarity-subscribe.js',
+    new: 'src/web/waterfall/similarity-session.js',
+  },
+  {
+    id: 'F03-ROW752-SHAPE',
+    n: 29,
+    old: '`accountBoundaryOf({ artistId, platform, accountUid, anchorPostedAt }) -> { ok:boolean, reason?:string }`',
+    new: '`accountBoundaryOf({ artistId, platform, accountUid, anchorPostedAt })`（返回值形状见 §2.2 步骤 5）',
+  },
+  {
+    id: 'F03-ROW752-PAREN',
+    n: 29,
+    old: '（返回值形状见 §2.2 步骤 5）（单独模块',
+    new: '（返回值形状见 §2.2 步骤 5；单独模块',
+  },
+  {
+    id: 'F04-STAGE0',
+    n: 112,
+    old: '// 阶段 A 瀑布流基础＝waterfall/foundation.js#createWaterfallFoundation({ db, identityRepo, crawlRepo,',
+    new: '// 阶段 0 DPY 基础＝wiring/similarity.js#createDpyFoundation({ db, clock }) → { repository }（018 repository，供 markers 注入；先于瀑布流基础）。',
+  },
+  {
+    id: 'F04-STAGEA',
+    n: 113,
+    old: '//   libraryRepo, adapterRegistry, clock }) → { repository, orderProjection }；orderProjection＝',
+    new: '// 阶段 A 瀑布流基础＝waterfall/foundation.js#createWaterfallFoundation({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, dpyRepository, clock })',
+  },
+  {
+    id: 'F04-ORDER-SIGREF',
+    n: 114,
+    old: '//   waterfall/order.js#createWaterfallOrder({ repository, priority, siteOriginOf })，只依赖 WF/REPO 与',
+    new: '//   → { repository, orderProjection }；orderProjection＝waterfall/order.js#createWaterfallOrder（签名唯一权威＝§2.1 WF/ORDER；foundation 一次构造并持有',
+  },
+  {
+    id: 'F04-ORDER-INPUTS',
+    n: 115,
+    old: '//   既有排序键，先于相似域与 view 构造，orderKeys 由本层持有；',
+    new: '//   prefs＝createUiPrefs(db)、priority＝createPriorityResolver(db)、siteOriginOf＝adapterRegistry 既有导出、markers＝dpyRepository.listMarkers），先于相似域与 view 构造，orderKeys 由本层持有；',
+  },
+  {
+    id: 'F04-DPY-DOMAIN',
+    n: 116,
+    old: '// 阶段 B 相似域＝wiring/similarity.js#createSimilarityDomain({ crawlFoundation, waterfallFoundation,',
+    new: '// 阶段 B 相似域＝wiring/similarity.js#createSimilarityDomain({ crawlFoundation, waterfallFoundation, dpyFoundation,',
+  },
+  {
+    id: 'F02-METRIC-POS',
+    n: 143,
+    old: '颜色门按 (s/2,x/2,y/2) 重采样 color≤0.08；',
+    new: '颜色门按 (s/2,x/2,y/2) 重采样 color≤0.08；最终选中的 source/window 写入 metrics.aligned（source/window 度量位置，coverage 由 alignedHitOf 派生、不预存）；',
+  },
+  {
+    id: 'F02-HIT-METRIC',
+    n: 144,
+    old: '//   命中产出 { algorithm:\'preview-aligned-content-v1\', correlation, edge_difference, color_difference, phash_distance,',
+    new: '//   命中度量 { algorithm:\'preview-aligned-content-v1\', correlation, edge_difference, color_difference, phash_distance, source:\'a\'|\'b\', window:[x,y,s,s] }。',
+  },
+  {
+    id: 'F02-HIT-STRUCT',
+    n: 145,
+    old: '//   alignment:{source:\'a\'|\'b\', window:[x,y,s,s], coverage:(s/32)^2} }（覆盖＝对齐窗口在归一化域的面积占比）。',
+    new: '//   `alignedHitOf(metrics) -> { hit:boolean, alignment:{ source, window, coverage:(s/32)^2 } | null }`——对齐命中的唯一具名导出结构：hit 为判定位，window 为窗口位置，coverage＝(s/32)^2；未命中 alignment=null。',
+  },
+  {
+    id: 'F02-COMPARE-ONLY-STRING',
+    n: 146,
+    old: 'comparePair(metrics)：direct 或 aligned 任一命中 → \'match\'，两者皆未命中 → \'no_match\'；',
+    new: 'comparePair(metrics)：direct 或 aligned 任一命中 → \'match\'，两者皆未命中 → \'no_match\'（只回字符串，不携带窗口/命中字段）；',
+  },
+  {
+    id: 'F02-EXPORT',
+    n: 147,
+    old: '导出面＝CONSTANTS／metricsOfPair／decideDirect／decideAligned／comparePair；',
+    new: '导出面＝CONSTANTS／metricsOfPair／decideDirect／decideAligned／alignedHitOf／comparePair；',
+  },
+  {
+    id: 'F02-ALIGNED-BOUNDARY',
+    n: 148,
+    old: '②decideDirect／decideAligned 逐门阈值内/外各 1 例；',
+    new: '②decideDirect／decideAligned(...).hit 逐门阈值内/外各 1 例；',
+  },
+  {
+    id: 'F02-VECTOR-COLUMN',
+    n: 150,
+    old: '每条向量的 decideDirect／decideAligned／comparePair 三列判定',
+    new: '每条向量的 decideDirect 判定／decideAligned(...).hit／comparePair 三列判定',
+  },
+  {
+    id: 'F02-METRICS-SHAPE',
+    n: 151,
+    old: 'aligned: { eligible, correlation, edgeDifference, colorDifference, coverage } }`；',
+    new: 'aligned: { eligible, correlation, edgeDifference, colorDifference, source, window } }`（source/window 在 eligible=false 时为 null；coverage 由 alignedHitOf 派生，不存 metrics）；',
+  },
+  {
+    id: 'F02-ALIGNED-RETURN',
+    n: 152,
+    old: 'decideAligned 读 varianceMin＋aligned（eligible=false 直接拒，再 corr／edge／color 三门）；comparePair＝direct OR aligned。',
+    new: 'decideAligned 读 varianceMin＋aligned（eligible=false 直接拒，再 corr／edge／color 三门）并返回 alignedHitOf 结构；comparePair＝direct OR decideAligned(...).hit。',
+  },
+  {
+    id: 'F04-SIG-AUTHORITY',
+    n: 333,
+    old: 'createWaterfallOrder({ repository, prefs, priority, siteOriginOf, markers }) -> { orderKeys }',
+    new: 'createWaterfallOrder({ repository, prefs, priority, siteOriginOf, markers }) -> { orderKeys }   // 唯一签名权威；§2.1 组合根只引用本行',
+  },
+  {
+    id: 'F04-INPUT-PROVIDERS',
+    n: 337,
+    old: '注入的 prefs 与 markers（DPY 边界只读面）；',
+    new: '注入的 prefs（createUiPrefs(db)）、priority（createPriorityResolver(db)）、siteOriginOf（adapterRegistry 既有导出）与 markers（dpyRepository.listMarkers，DPY 边界只读面）；',
+  },
+  {
+    id: 'F04-SINGLE-INSTANCE',
+    n: 345,
+    old: 'view 与 SIM/RUN 共用同一 orderProjection 实例。',
+    new: 'view 与 SIM/RUN 共用 foundation 构造的同一 orderProjection 实例；相似域不得另建无筛选排序，隐藏页只在本次 orderKeys 求值中消失。',
+  },
+  {
+    id: 'F04-557-FOUNDATION',
+    n: 557,
+    old: '`waterfall/foundation.js#createWaterfallFoundation({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, clock })` 构造 `{ repository, orderProjection }`（内部先 `createWaterfallRepository` 再 `createWaterfallOrder`，orderProjection 只依赖 WF/REPO 与既有排序键）；',
+    new: '`waterfall/foundation.js#createWaterfallFoundation({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, dpyRepository, clock })` 构造 `{ repository, orderProjection }`（内部先 `createWaterfallRepository` 再 `createWaterfallOrder`；foundation 一次构造并持有 prefs／priority／siteOriginOf／markers，orderProjection 的可见性输入不缺项）；',
+  },
+  {
+    id: 'F04-557-DPY-FOUNDATION',
+    n: 557,
+    old: '**调用入口／组合根归属（F-13 单向构造契约；F-10 两阶段抓取装配保留）**：`wiring/crawl.js` 分两阶段导出——',
+    new: '**调用入口／组合根归属（F-13 单向构造契约；F-10 两阶段抓取装配保留）**：`wiring/similarity.js#createDpyFoundation` 先于瀑布流基础构造 018 repository；`wiring/crawl.js` 分两阶段导出——',
+  },
+  {
+    id: 'F04-557-DOMAIN',
+    n: 557,
+    old: '`wiring/similarity.js#createSimilarityDomain({ crawlFoundation, waterfallFoundation, identityRepo, coverProvider, publish, clock })` 消费两者',
+    new: '`wiring/similarity.js#createSimilarityDomain({ crawlFoundation, waterfallFoundation, dpyFoundation, identityRepo, coverProvider, publish, clock })` 消费三者',
+  },
+  {
+    id: 'F04-557-VIEW',
+    n: 557,
+    old: '`createWaterfallView({ repository, orderProjection, prefs, priority, siteOriginOf, similarity: 相似域只读面, markers, clock })`',
+    new: '`createWaterfallView({ repository, orderProjection, similarity: 相似域只读面, clock })`',
+  },
+  {
+    id: 'F10-E-SET',
+    n: 394,
+    old: '//   E＝同画师、有 crawl_task 登记、started_at 最近且早于 R.started_at 的上一轮。',
+    new: '//   E＝同画师、有 crawl_task 登记、started_at 早于 R.started_at 的全部更早轮次集合（按 started_at 升序；不取最近一轮、不跳过任何未尝试段）。',
+  },
+  {
+    id: 'F10-ANY-E',
+    n: 395,
+    old: '//   true 的充要条件三条同时成立：①E 存在且该作品在 E 内**确有被尝试过的事实**（E 的 round_id 下存在该作品的',
+    new: '//   true 的充要条件三条同时成立：①E 集合中**至少存在一轮**使该作品在该轮确有被尝试过的事实（该轮 round_id 下存在该作品的',
+  },
+  {
+    id: 'F10-NO-RELEASED',
+    n: 397,
+    old: '//   source+workId 无 similarityOk=true）；②该 (source, work_id) 在 E 及更早任何轮无 released/partial_released 行；',
+    new: '//   source+workId 无 similarityOk=true）；②该 (source, work_id) 在 E 集合及更早任何轮无 released/partial_released 行；',
+  },
+  {
+    id: 'F10-TRIO',
+    n: 402,
+    old: '//   否则（无 E／E 内无该作品行／E 内已有成功回执／已发布过／未过硬准入）→ false。',
+    new: '//   否则（E 集合为空／E 内无任何该作品行／所有尝试轮均已有成功回执／已发布过／未过硬准入）→ false；E1 真实失败、E2 未尝试、R 达标 ⇒ true（未尝试段不覆盖 E1 的漏抓事实）。',
+  },
+  {
+    id: 'F01-AUTH-OWNERSHIP',
+    n: 458,
+    old: '**755 唯一定义（GM-092；边界码与筛选码同此一处，不在 §1/§6 重述）**',
+    new: '**755 唯一定义与归属（GM-092；边界码、筛选码与归属同此一处，不在 §1/§6 重述；归属＝本批视图筛选＋refresh 入口、@B04 既有补扫执行，@B06 封面供货不改变本归属）**',
+  },
+  {
+    id: 'F01-REFRESH-ALWAYS',
+    n: 465,
+    old: '// `POST /api/waterfall/refresh`（既有刷新入口）返回前，对勾选画师经组合根注入的',
+    new: '// `POST /api/waterfall/refresh`（既有刷新入口；**视图刷新恒走既有 viewId 路径并返回 200/视图结果，不因封面或引擎未供货而 503**）返回前，仅当 `submitCacheRescan` 已注入（createCrawlEngine 装配后）才对勾选画师经该注入',
+  },
+  {
+    id: 'F01-NOT-INJECTED',
+    n: 467,
+    old: '// 缓存补扫并 kick 同一 `requestDrain`（P2 同门）→重扫链 `executeRescanEntry`→同一',
+    new: '// 缓存补扫并 kick 同一 `requestDrain`（P2 同门）→重扫链 `executeRescanEntry`→',
+  },
+  {
+    id: 'F01-COVER-ONLY',
+    n: 468,
+    old: '// `submitCandidate`——单用手动刷新即可走通该链，不依赖 `POST /api/crawl/rescan`。两条都不读 marker，故不会因原 DPY 边界漏掉；',
+    new: '// `submitCandidate`（未注入时只完成既有刷新、零提交、零 kick）——单用手动刷新即可走通该链，不依赖 `POST /api/crawl/rescan`；未供货只影响封面字节获取与补扫追加，不影响 refresh 入口本身。两条都不读 marker，故不会因原 DPY 边界漏掉；',
+  },
+  {
+    id: 'F08-FAILFAST',
+    n: 550,
+    old: '// 不得越过发布门槛、不得当作已完成跳过；既有自动重试再入时 engine 重调 similarity，',
+    new: '// 不得越过发布门槛、不得当作已完成跳过；**多页作品 fail-fast 边界**：任一对抛错即停止后续工作；该作品只有在全部必要页对均 completed 时才可返回 ok，存在 failed 或未尝试对时整组不发布、不写成功回执，未尝试对留既有重试——要么全对终态（全部 completed）、要么整组不发布，不存在「末件失败但前件已放行」。既有自动重试再入时 engine 重调 similarity，',
+  },
+  {
+    id: 'F08-546-OK',
+    n: 546,
+    old: '// 全部页对终态则 ok=true。任一页对执行抛错时 similarity(ref)',
+    new: '// 全部页对终态且无 failed 则 ok=true；任一 failed 或抛错时 similarity(ref)',
+  },
+  {
+    id: 'F08-RECOVERY-AD',
+    n: 564,
+    old: '即 §2.4.1-b 持久分支只剩 (a)；',
+    new: '即 §2.4.1-b 持久分支为 (a)∨(d)；',
+  },
+  {
+    id: 'F08-621-BOUNDARY',
+    n: 621,
+    old: '（`:566`／`:566` 同一判定）',
+    new: '（`:566` 同一判定；`:419` 只是 boundary 筛选，不是资格判定）',
+  },
+  {
+    id: 'F09-WAKE-COND',
+    n: 569,
+    old: 'D2 结束后仍 failed_retryable 时不再「只等新 POST 或重启」',
+    new: 'D2 结束后仍有 failed_retryable 或可认领 queued 普通任务时不再「只等新 POST 或重启」',
+  },
+  {
+    id: 'F09-WAKE-COND2',
+    n: 569,
+    old: 'requestDrain` 链结束时若 `listRescanByStatus([\'failed_retryable\'])` 非空或仍有 failed_retryable 任务，则调度一次失败退避重入：',
+    new: 'requestDrain` 链结束时若 `listRescanByStatus([\'failed_retryable\'])` 非空、仍有 failed_retryable 任务、**或存在可认领的 queued 普通任务**（重试预算耗尽回队，经同一 `isClaimable` 过滤），则调度一次失败退避重入：',
+  },
+  {
+    id: 'F09-TERMINATE',
+    n: 569,
+    old: '终止条件＝链结束时无任何 failed_retryable（重扫与任务）即取消挂起定时器、计数清零，',
+    new: '终止条件＝链结束时无任何 failed_retryable（重扫与任务）且无可认领 queued 普通任务即取消挂起定时器、计数清零，',
+  },
+  {
+    id: 'F09-QUEUED-REENTRY',
+    n: 569,
+    old: '全程无用户回页、无新 POST、无重启。',
+    new: '全程无用户回页、无新 POST、无重启。**queued 自主再入（F09）**：普通任务重试预算耗尽回 queued 与 failed_retryable 同等触发同一退避定时器；定时器到点开新链，`claimNext` 认领该 queued 任务并执行；重启恢复不是常驻再入源。',
+  },
+  {
+    id: 'F01-F03-F10-628',
+    n: 628,
+    old: '`POST /api/waterfall/refresh` 的缓存补扫链同属显式撤出（`submitCacheRescan`→`queue.submit`→`requestDrain`→`executeRescanEntry`）；未就位时该路由仍挂载、返回 503 `crawl_engine_unavailable`（类型化、无副作用）；注入 `createCrawlEngine` 后才执行该链。保留交付＝不依赖封面/比较器的建轮/成员扩展/完成判定、DPY 确认→展开→边界值→target 落账、HTTP 只读面与前端消费段；',
+    new: '`POST /api/waterfall/refresh` 的**视图刷新不属于撤出范围**——只要有 `viewId` 就沿既有 refresh 返回 200 与视图结果，绝不因封面/引擎未就位返回 503（唯一权威＝§2.2 `listMarkers` 注释 755 段）；未就位时只跳过 `submitCacheRescan`→`queue.submit`→`requestDrain`→`executeRescanEntry` 的缓存补扫追加，`crawl_task` 零新增、`listMarkers` 零调用。缓存补扫资格不在本入口重判：唯一判定＝`WF/REPO:recoveryOf`（:392），提交只提交扫描，R 达标不跳过更早失败/未尝试段。保留交付＝不依赖封面/比较器的建轮/成员扩展/完成判定、**已注入 `accountBoundaryOf` 时**的 DPY 确认→展开→边界值→target 落账（未注入时按 §2.3 返回 503 `dpy_account_provider_unavailable`，零 computation／target／账号结果／marker 落账，F03）、HTTP 只读面与前端消费段；',
+  },
+  {
+    id: 'F06-EVENT-COUNT',
+    n: 677,
+    old: '动作＝服务端已按 §2.1 逐组物化**整体替换本轮簇行**，条目读取同一 group 事实并保持「相似度检索中」，已发现组数＝本次事件载荷 `clusterCount`（§2.3——由 buildClusters 结果重算的唯一组数来源，**禁止对事件累加计数**，F-12；同一 `clusterId` 重复事件不重复计数仅用于幂等）；',
+    new: '动作＝服务端已按 §2.1 逐组物化**整体替换本轮簇行**（物化只服务持久化与完成，不参与进度口径），条目读 `GET /api/waterfall/similarity/round` 的 `clusters`＝`SIM/REPO:listLiveClusters({roundId})`（运行中含未 settle 的 N）；`similarity-group` 只作触发，其 `clusterCount` 同源＝listLiveClusters 当前集合大小（§2.3——**禁止对事件累加计数**，F-12；同一 `clusterId` 重复事件不重复计数仅用于幂等）；',
+  },
+  {
+    id: 'F06-677-EVIDENCE',
+    n: 677,
+    old: '`clusterCount` 与当轮簇集合大小一致）',
+    new: '`clusterCount` 与 listLiveClusters 当前集合大小一致）',
+  },
+  {
+    id: 'F07-SCOPE',
+    n: 679,
+    old: '必须属于**动作执行时**的当前页画师集合（WaterfallPage 当前 selected）。唯一实现＝`similarity-model.isInScope(artistId, currentSelected)`；',
+    new: '必须属于**动作执行时**的应用当前选择（session 注入的 `selectedArtists()`，离开瀑布流页仍存在；不取页内局部状态）。唯一实现＝`similarity-model.isInScope(artistId, currentSelected)`；',
+  },
+  {
+    id: 'F07-SCOPE-SITE',
+    n: 679,
+    old: '落点＝`WaterfallPage.vue` 的 `handleSimilarityComplete`；',
+    new: '落点＝`similarity-session.js` 的 flush 内核（WaterfallPage 只在 applied 后刷新视图）；',
+  },
+  {
+    id: 'F07-SESSION-HEADER',
+    n: 670,
+    old: '// src/web/waterfall/similarity-subscribe.js（唯一 EventSource 仍是 shell/panel-stream.js）',
+    new: '// src/web/waterfall/similarity-session.js（唯一 EventSource 仍是 shell/panel-stream.js；会话级订阅与完成消费门）',
+  },
+  {
+    id: 'F07-SESSION-API',
+    n: 671,
+    old: 'publishWaterfallEvent(detail) -> void       // 唯一写方＝web/main.js 的 \'waterfall-changed\' 处理器',
+    new: 'createSimilaritySession({ fetchRound, fetchSince, storage, selectedArtists, notify }) -> { start, stop, flush, subscribeApplied }  // 仅 web/main.js 构造一次（应用会话）',
+  },
+  {
+    id: 'F07-SESSION-SUBSCRIBE',
+    n: 672,
+    old: 'subscribeWaterfallEvents(cb) -> unsubscribe // 读方＝WaterfallPage（mount 订阅 / beforeDestroy 退订）',
+    new: 'publishWaterfallEvent(detail) -> void；subscribeWaterfallEvents(cb) -> unsubscribe  // 写方＝web/main.js；读方＝session.start（一次），WaterfallPage 不直接订阅',
+  },
+  {
+    id: 'F05-F07-GATE',
+    n: 680,
+    old: '- **一次性消费的唯一身份＝持久游标**：某轮的完成动作一旦成功，其 completedSeq 已 ≤ 游标，任何后续事件或重连在同一 flushCompletedRounds 里读到的升序列表都不再包含它——离页再回页同样从游标起算，不重复执行完成动作（R7-07 断言）；不另设组件内去重表、不建第二份轮次权威。',
+    new: '- **一次性消费的唯一闸门＝session.flush 串行链＋持久游标**：`similarity-session.js` 的 `flushChain` 使 mount 补取与 SSE 触发在同一会话内串行——第二个 flush 必须等第一个完成并重读游标，故 `completedSeq=4` 的两个入口只有一个能处理 seq5；某轮完成动作成功后其 completedSeq 已 ≤ 游标，任何后续事件/重连都不再包含它，离页再回页同样从游标起算（R7-07）。不另设组件内去重表、不建第二份轮次权威；flushChain 是 §3 登记的会话状态，不是第二游标。',
+  },
+  {
+    id: 'F07-ACTION-SPLIT',
+    n: 681,
+    old: '- **动作（完成一律刷新重锚；reordered 只决定通知文本，语义唯一权威＝§2.1 completeRound）**：核对返回 `status===\'completed\'` 且动作时范围判据仍真 → `refreshView({ preserveAnchor:false })`＋回顶，**`reordered` 真/假同此动作**（false 时权威全序与完成前相同，无可见位移）；唯一通知文本按 `reordered`：true→合并提示「相似度检索完成，瀑布流顺序已重排」，false→仅「相似度检索完成」（渲染归 B08）。`refreshView` 落回既有刷新职责（`WaterfallPage.vue:317—344`，内部捕获失败、版本过期／applyView 未提交也正常 return）：M5 补 `preserveAnchor` 参数与「真实提交成功」可观察结果——完成动作的登记与回顶/通知只沿真实提交成功执行；GET 失败、刷新失败、未提交三分支均不登记、不先回顶/通知，沿既有 UI 错误链反馈（e2e 覆盖三分支，§6 688）；不建第二条刷新链。',
+    new: '- **动作（完成消费与视图刷新分离；reordered 只决定通知文本，语义唯一权威＝§2.1 completeRound）**：session 核对返回 `status===\'completed\'` 且动作时范围判据仍真 → 先写完成事实并调 `notify({artistId,roundId,reordered})`（唯一提示事实，B08 只渲染；离页也执行），再向已挂载页发 `applied`；有挂载页且范围仍真时该页 `refreshView({ preserveAnchor:false })`＋回顶，**`reordered` 真/假同此动作**（false 时权威全序与完成前相同，无可见位移）。通知文本按 `reordered`：true→合并提示「相似度检索完成，瀑布流顺序已重排」，false→仅「相似度检索完成」。`refreshView` 落回既有刷新职责（`WaterfallPage.vue:317—344`）：无挂载页/刷新失败/未提交只影响画面位置，不回滚完成事实与 notify（GET 未完成才不登记不通知）；e2e 覆盖分支，§6 688；不建第二条刷新链。',
+  },
+  {
+    id: 'F07-B08-RENDER',
+    n: 683,
+    old: '- **B08 渲染面**：按同一持久游标 `completedSeq` 消费（唯一通知的消费身份由本批给出，B08 不再造第二套判定）。',
+    new: '- **B08 渲染面**：只消费 session 的 `notify` 事实（`artistId/roundId/reordered`），按 `completedSeq` 幂等；不持游标、不订阅 SSE、不造第二套完成判定，也不承担离页消费。',
+  },
+  {
+    id: 'F07-FLUSH-PATH',
+    n: 684,
+    old: '唯一补取路径＝`flushCompletedRounds(artistId)`——mount、SSE 重连、任一 `similarity-complete` 事件都只调它，不设第二条推进路径。',
+    new: '唯一补取/消费路径＝`session.flush({artistId, roundId?})`——WaterfallPage mount、SSE 重连、任一 `similarity-complete` 事件都只调它，不设第二条推进路径；session 在应用会话内常驻，离开瀑布流页不退订、不停 flush。',
+  },
+  {
+    id: 'F05-PAGE-ROW',
+    n: 690,
+    old: '| `WaterfallPage.vue` | 订阅上述事件；完成事件经 GET 核对后按持久游标 `completedSeq` 一次性消费（游标已 ≥ 该轮 `completedSeq` 即不再执行）；不持组件内去重表，消费后执行「刷新＋重锚＋回顶」（reordered 不影响是否刷新，只影响通知文本）；装配 DPY 确认与 `markDpy`，把响应 `computationId` 透传给 `retry`；跨断线读游标并补取未读完成轮（§2.6） |',
+    new: '| `WaterfallPage.vue` | mount 时调 `session.flush(当前画师)` 并订阅 `session.subscribeApplied`；只在本页挂载且范围真时执行「刷新＋重锚＋回顶」（reordered 不影响是否刷新，只影响通知文本）；卸载只退 applied，不持游标、不去重、不停会话；装配 DPY 确认与 `markDpy`，把响应 `computationId` 透传给 `retry` |',
+  },
+  {
+    id: 'F07-MAIN-SESSION-691',
+    n: 691,
+    old: '| `web/main.js` | 新增 `\'waterfall-changed\': (event) => publishWaterfallEvent(JSON.parse(event.data))`；不新增第二条 SSE |',
+    new: '| `web/main.js` | 应用级创建一次 `similarity-session.js#createSimilaritySession` 并 `start()`（跨页面导航存活）；新增 `\'waterfall-changed\': (event) => publishWaterfallEvent(JSON.parse(event.data))`；不新增第二条 SSE |',
+  },
+  {
+    id: 'F07-MAIN-SESSION-751',
+    n: 751,
+    old: '| `src/web/main.js` | 根实例负责把既有 SSE 的 `waterfall-changed` 载荷交给唯一事件分发入口。 |',
+    new: '| `src/web/main.js` | 根实例负责创建并持有唯一 `similarity-session`（应用会话）与把既有 SSE 的 `waterfall-changed` 载荷交给唯一事件分发入口。 |',
+  },
+  {
+    id: 'F05-F07-STATE-ROW',
+    n: 701,
+    old: '| `src/web/waterfall/similarity-subscribe.js` → 事件监听器集合 | 完成/分组事件的分发名单（不存事件事实、不存轮次状态） | 仅 `publishWaterfallEvent()` 分发；`subscribeWaterfallEvents()` 增删 | 进程会话；WaterfallPage mount 订阅／beforeDestroy 退订；不落库、不重放 |',
+    new: '| `src/web/waterfall/similarity-session.js` → 会话状态（SSE 订阅句柄、flushChain 串行门、每画师 completedSeq 游标、applied 订阅者集合、notify sink） | 会话级完成消费与分发；不存轮状态、不存簇、不作第二完成权威 | session.start 订阅一次；flush 串行推进游标；subscribeApplied 增删；notify 只调 B08 sink | 应用会话（跨页面导航存活）；start 前无游标取基线不回放；不落库、不重放 |',
+  },
+  {
+    id: 'F09-STATE-DRAIN',
+    n: 704,
+    old: '与链结束时的失败退避重入调度（触发源/退避/终止条件＝§2.4 ③）',
+    new: '与链结束时的失败退避重入调度（触发源/退避/终止条件＝§2.4 ③；触发含 failed_retryable 与可认领 queued 普通任务）',
+  },
+  {
+    id: 'F07-CURSOR-ROW',
+    n: 705,
+    old: '| `src/web/waterfall/similarity-model.js` → 每画师 `completedSeq` 游标（localStorage） | 已完成轮的事实高水位，只用于跨断线补取；不存轮状态、不存簇、不作完成判据 | 仅 `WaterfallPage` 经 `writeSimilarityCursor` 单调推进；读方同组件 | 浏览器持久；首次无游标时取基线不回放；随画师键隔离；可由用户清空后重建，不影响 017 权威 |',
+    new: '| `src/web/waterfall/similarity-model.js` → 无状态纯函数（游标键/读写、isInScope） | 只提供 localStorage 游标的纯读写与画师范围判定；不持游标、不持 flush 链、不判完成 | 无（调用方传 storage；写方＝similarity-session.js） | 无状态；不落库、不跨进程 |',
+  },
+  {
+    id: 'F05-F07-NO-EXTRA-STATE',
+    n: 707,
+    old: '一次性消费身份由 similarity-model.js 的 completedSeq 游标承担（浏览器持久、每画师一键），WaterfallPage 不持任何组件内去重表；',
+    new: '一次性消费身份由 similarity-session.js 的 completedSeq 游标承担（浏览器持久、每画师一键），flushChain 为 §3 登记的会话串行门，WaterfallPage 不持任何游标或组件内去重表；',
+  },
+  {
+    id: 'F05-918-CHOICE',
+    n: 918,
+    old: '前端按持久游标 `completedSeq` 一次性消费（游标已 ≥ 该轮 `completedSeq` 即不再执行）；不持组件内去重表；',
+    new: '前端按 session.flush 串行链＋持久游标 `completedSeq` 一次性消费（§2.6 唯一闸门；游标已 ≥ 该轮 `completedSeq` 即不再执行）；不持组件内去重表；',
+  },
+  {
+    id: 'F01-ROUTES-ROW',
+    n: 739,
+    old: '| `src/server/waterfall/routes.js` | 瀑布流路由在既有入口后追加相似轮次只读查询并触发进入即启动；`POST /api/waterfall/refresh` 返回前经组合根注入的 `submitCacheRescan(artistIds)` 提交勾选画师缓存补扫并 kick `requestDrain`（755 路径②的具名提交点，§2.2，F-13）。 |',
+    new: '| `src/server/waterfall/routes.js` | 瀑布流路由在既有入口后追加相似轮次只读查询并触发进入即启动；`POST /api/waterfall/refresh` **恒执行既有 viewId 视图刷新并返回 200/视图结果**；仅当组合根注入 `submitCacheRescan(artistIds)`（createCrawlEngine 装配后）才在返回前追加勾选画师缓存补扫并 kick `requestDrain`（755 路径②的具名提交点，§2.2；未注入时零提交、绝不 503）。 |',
+  },
+  {
+    id: 'F04-MAIN-ORDER',
+    n: 747,
+    old: '按序调用 `wiring/crawl.js#createCrawlFoundation`→',
+    new: '按序调用 `wiring/similarity.js#createDpyFoundation`→`wiring/crawl.js#createCrawlFoundation`→',
+  },
+  {
+    id: 'F04-WIRING-ROW',
+    n: 749,
+    old: '| `src/server/wiring/similarity.js` | 相似/DPY 域装配（F-13）：消费 crawl foundation 与 waterfall foundation 的 `orderProjection.orderKeys`，组装 `relatedRoundOf`／`roundSettledOf`；构造 017/018 repository、`SIM/CMP`、`SIM/EXEC`、`SIM/ADMIT`、`SIM/RUN`（`warmAdmitted` 注入）、`pairs`；`onCrawlSettled`＝`runner.runPending` 绑定引用；另只订阅一次 `executor.subscribePairCompleted` 与 `coverProvider.subscribeCoverSettled`，均由本层持有（预估 5,500 B）。 |',
+    new: '| `src/server/wiring/similarity.js` | 相似/DPY 域装配（F-13）两阶段：`createDpyFoundation({db,clock})` 先构造 018 repository（供 markers 注入）；`createSimilarityDomain` 消费 crawl/waterfall/dpy foundation，组装 `relatedRoundOf`／`roundSettledOf`，构造 017 repository、`SIM/CMP`、`SIM/EXEC`、`SIM/ADMIT`、`SIM/RUN`（`warmAdmitted` 注入）、`pairs`；`onCrawlSettled`＝`runner.runPending` 绑定引用；只订阅一次 `executor.subscribePairCompleted` 与 `coverProvider.subscribeCoverSettled`（预估 5,500 B）。 |',
+  },
+  {
+    id: 'F07-FILE-ROW-SESSION',
+    n: 752,
+    old: '| `src/web/waterfall/similarity-subscribe.js` | 前端事件分发负责把 SSE 事实交给当前订阅者（无存储、无重放）。 |',
+    new: '| `src/web/waterfall/similarity-session.js` | 会话级唯一 SSE 订阅与完成消费门：一条 EventSource 订阅、flush 串行、游标推进、applied 分发与 notify（不存轮状态、不重放）。 |',
+  },
+  {
+    id: 'F07-FILE-ROW-MODEL',
+    n: 754,
+    old: '| `src/web/waterfall/similarity-model.js` | 纯函数负责相似轮次 URL、跨断线游标读写与画师范围判定（不判完成、不存轮状态）。 |',
+    new: '| `src/web/waterfall/similarity-model.js` | 纯函数负责相似轮次 URL、游标键/读写与画师范围判定（不持游标、不判完成、不存轮状态）。 |',
+  },
+  {
+    id: 'F07-HOST-ROW',
+    n: 758,
+    old: '| `src/web/waterfall/WaterfallPage.vue` | 瀑布流宿主负责装配 DPY 确认、订阅相似完成信号并执行「刷新＋重锚＋回顶」；reordered 只透传通知文本；施工前置预拆（F-15）——DPY 确认装配先拆 `dpy-confirm.js`、完成订阅经 `similarity-subscribe.js`，再动宿主文件。 |',
+    new: '| `src/web/waterfall/WaterfallPage.vue` | 瀑布流宿主负责装配 DPY 确认、mount 时经 session 补取/订阅 applied 并执行「刷新＋重锚＋回顶」；reordered 只透传通知文本；不持游标/SSE 订阅；施工前置预拆（F-15）——DPY 确认装配先拆 `dpy-confirm.js`、会话订阅经 `similarity-session.js`，再动宿主文件。 |',
+  },
+  {
+    id: 'F07-PRESPLIT-791',
+    n: 791,
+    old: '②相似完成订阅与重锚接线经既有新文件 `similarity-subscribe.js`＋`similarity-model.js` 承载',
+    new: '②相似完成订阅与重锚接线经既有新文件 `similarity-session.js`＋`similarity-model.js` 承载',
+  },
+  {
+    id: 'F04-816-DPY',
+    n: 816,
+    old: '再按 F-13 单向契约装配：`createCrawlFoundation`（crawl repository＋只读导出）→`createWaterfallFoundation`',
+    new: '再按 F-13 单向契约装配：`createDpyFoundation`（018 repository）→`createCrawlFoundation`（crawl repository＋只读导出）→`createWaterfallFoundation`',
+  },
+  {
+    id: 'F04-816-DOMAIN',
+    n: 816,
+    old: '→`createSimilarityDomain`（相似域＋`pairs`＋`onCrawlSettled`＋pair/cover 订阅，消费 `orderProjection.orderKeys`）',
+    new: '→`createSimilarityDomain`（相似域＋`pairs`＋`onCrawlSettled`＋pair/cover 订阅，消费 `dpyFoundation` 与 `orderProjection.orderKeys`）',
+  },
+  {
+    id: 'F06-PROGRESS-286',
+    n: 286,
+    old: '//   A/B 与 C/D 经 B×C 合并 → 新合并簇 id（旧簇身份被整体替换不再存在）；clusterCount＝本次演进后',
+    new: '//   A/B 与 C/D 经 B×C 合并 → 新合并簇 id（旧簇身份被整体替换不再存在）；clusterCount＝本次演进后**实时进度投影**',
+  },
+  {
+    id: 'F06-PROGRESS-287',
+    n: 287,
+    old: '//   本轮当前簇集合大小（组数唯一来源＝buildClusters 现集合重算，不累加事件计数，F-12）；事件 id 可在本轮当前',
+    new: '//   的簇集合大小（唯一进度源＝`SIM/REPO:listLiveClusters({roundId})`，与 GET running 同一读面；不读物化簇、不累加事件计数，F-12）；事件 id 可在本轮当前',
+  },
+  {
+    id: 'F06-PROGRESS-291',
+    n: 291,
+    old: '//   不等逐对触发；因此 admission 已落账的 match 在 running 期即有真实组数（clusterCount 由同一',
+    new: '//   不等逐对触发；因此 admission 已落账的 match 在 running 期即有真实组数（clusterCount 由同一 listLiveClusters',
+  },
+  {
+    id: 'F06-PROGRESS-292',
+    n: 292,
+    old: '//   buildClusters 现集合重算），完成时仍调用同一构簇函数，不另设计数权威；零 pending 不跳过本步。',
+    new: '//   现集合重算），物化簇只服务持久化与完成、不参与进度口径；完成时仍调用同一构簇函数，不另设计数权威；零 pending 不跳过本步。',
+  },
+  {
+    id: 'F06-GROUP-EVENT',
+    n: 516,
+    old: '**clusterCount＝本次演进后本轮当前簇集合大小——由 buildClusters 结果重算的唯一组数来源，禁止对事件累加计数，F-12**',
+    new: '**clusterCount＝本次演进后 `SIM/REPO:listLiveClusters({roundId})` 的当前集合大小——唯一进度源，与 GET running 同一读面；物化簇不参与进度口径，禁止对事件累加计数，F-12**',
+  },
+  {
+    id: 'F03-RESULT-SHAPE',
+    n: 515,
+    old: '**返回 `{ computationId, decisionSeq, results:[逐 target 独立结果] }`**',
+    new: '**返回 `{ computationId, decisionSeq, results:[{ artistId, platform, status, failedAccountUids }] }`**',
+  },
+  {
+    id: 'F03-PROVIDER-806',
+    n: 806,
+    old: '`accountBoundaryOf({artistId,platform,accountUid,anchorPostedAt}) -> {ok:boolean, reason?:string}`',
+    new: '`accountBoundaryOf({artistId,platform,accountUid,anchorPostedAt})`（返回值形状见 §2.2 步骤 5）',
+  },
+  {
+    id: 'F03-PROVIDER-836',
+    n: 836,
+    old: '`accountBoundaryOf({ artistId, platform, accountUid, anchorPostedAt }) -> { ok: boolean, reason?: string }`',
+    new: '`accountBoundaryOf({ artistId, platform, accountUid, anchorPostedAt })`（返回值形状见 §2.2 步骤 5）',
+  },
+  {
+    id: 'F03-PROVIDER-853',
+    n: 853,
+    old: '`accountBoundaryOf({artistId,platform,accountUid,anchorPostedAt}) -> {ok:boolean, reason?:string}`（单独模块',
+    new: '`accountBoundaryOf({artistId,platform,accountUid,anchorPostedAt})`（返回值形状见 §2.2 步骤 5；单独模块',
+  },
+  {
+    id: 'F02-COVERAGE-TEST',
+    n: 870,
+    old: 'direct 命中产出字段齐全、aligned 命中另带 `coverage=(s/32)^2`；',
+    new: 'direct 命中字段齐全；aligned 命中经具名导出 `alignedHitOf(metrics)` 断言 `hit=true`、`alignment.window=[x,y,s,s]`、`coverage=(s/32)^2`；未命中 `hit=false`、`alignment=null`；`comparePair` 只回字符串，不承担命中字段；',
+  },
+  {
+    id: 'F03-NO-LEDGER',
+    n: 889,
+    old: '不执行任何计算、不写任何 marker；注入后才返回计算成功，返回形状按 `{ok:boolean, reason?}` 校验 |',
+    new: '不执行任何计算、不写任何 marker（computation/target/账号结果/marker 落账计数均 0，F03）；注入后才返回计算成功，返回形状按 §2.3 `POST /api/waterfall/dpy/mark` 唯一定义 `{ computationId, decisionSeq, results:[{ artistId, platform, status, failedAccountUids }] }` 校验；`accountBoundaryOf` 的返回值仅是提供方内部返回（§2.2 步骤 5 唯一定义），不出现在 POST 响应断言 |',
+  },
+  {
+    id: 'F03-889-NO-DUP',
+    n: 889,
+    old: '返回形状按 §2.3 `POST /api/waterfall/dpy/mark` 唯一定义 `{ computationId, decisionSeq, results:[{ artistId, platform, status, failedAccountUids }] }` 校验；',
+    new: '返回形状逐字段按 §2.3 `POST /api/waterfall/dpy/mark` 唯一定义校验（不得混入提供方内层返回字段）；',
+  },
+  {
+    id: 'F01-892-AUTH',
+    n: 892,
+    old: '| 755 | 定义位置见 §2.2 `listMarkers` 注释（F-11：`getMarker` 导出已删除，本行不复述边界码）。',
+    new: '| 755 | 定义与归属唯一权威见 §2.2 `listMarkers` 注释（F-11：`getMarker` 导出已删除，本行只引用、不复述边界码/归属）。',
+  },
+  {
+    id: 'F01-892-REFRESH',
+    n: 892,
+    old: '**分段①（本批）**未就位时 `POST /api/waterfall/refresh` 仍挂载、返回 503 `crawl_engine_unavailable`（类型化、无副作用），`crawl_task` 零新增、`listMarkers` 零调用；',
+    new: '**分段①（本批）**未就位时 `POST /api/waterfall/refresh` 仍返回 200＋既有视图（有 viewId 时正常刷新），`crawl_task` 零新增、`listMarkers` 零调用、`submitCacheRescan` 未调用，绝不返回 503（该原因码不再是 refresh 的返回；`::\'755 无封面供货 refresh 仍可观测\'`）；',
+  },
+  {
+    id: 'F10-893-TRIO',
+    n: 893,
+    old: '作品 N 在 E 内**无任何行**（上轮从未尝试）⇒ recoveryOf=false、不获突破；',
+    new: '作品 N 在最近一轮 E2 **无任何行**（未尝试）但更早 E1 真实失败且无成功回执 ⇒ recoveryOf=true、获突破（遍历全部更早轮，E2 未尝试不覆盖 E1，F10）；仅当所有更早轮均无该作品行才 false；',
+  },
+  {
+    id: 'F09-883-TEST',
+    n: 883,
+    old: '（F-05；终止条件＝链结束时无 failed_retryable 即取消定时器并清零计数） |',
+    new: '（F-05；终止条件＝链结束时无 failed_retryable 且无可认领 queued 即取消定时器并清零计数）；`::\'686 queued 任务自主再入\'`（F09）：STATE=queued、RECURSE=false、TIMER=true（唯一退避定时器），无用户 POST/重启，定时器到点开链认领该 queued 任务并执行一次 |',
+  },
+  {
+    id: 'F06-881-TEST',
+    n: 881,
+    old: '事件载荷 `clusterCount=1`（非对事件累加得出的 3；组数唯一来源＝buildClusters 现集合，F-12）',
+    new: '事件载荷 `clusterCount=1`（非对事件累加得出的 3；唯一进度源＝listLiveClusters 现集合，物化簇不参与进度口径，F-12/F06）',
+  },
+  {
+    id: 'F06-877-TEST',
+    n: 877,
+    old: 'A01 状态条目在 running 期读到 1 而非 0；完成时 `completeRound` 复用同一 buildClusters 结果、组数一致；',
+    new: 'A01 状态条目在 running 期读到的簇成员含 O/N 两页（live 投影 listLiveClusters），不是物化簇的仅 O（F06）；完成时 `completeRound` 复用同一 buildClusters 结果、组数一致；',
+  },
+  {
+    id: 'F05-F07-880-TEST',
+    n: 880,
+    old: '既有「相关轮未 settle 不回顶、不报完成」负向断言保留。@B08 补证提示渲染 |',
+    new: '既有「相关轮未 settle 不回顶、不报完成」负向断言保留；`::\'684 离页完成提示\'`（F07）：WaterfallPage 卸载后 session 仍消费完成事件 → notify 恰 1 次、游标推进、无页面 refresh；重新进入不重放；`::\'684 双 flush 单次终局\'`（F05）：mount flush 与 SSE flush 同时从 completedSeq=4 起跑 → flushChain 串行，终局动作恰 1 次、notify 恰 1 次。@B08 补证提示渲染 |',
+  },
+  {
+    id: 'F08-872-TEST',
+    n: 872,
+    old: 'settle 后沿 §2.1 既有扩员路径把 N 写入成员。@B06 补证真实封面获取段 |',
+    new: 'settle 后沿 §2.1 既有扩员路径把 N 写入成员；`::\'683 恢复资格同一函数\'`（F08）：同一 (roundId,artistId) 组构造 (a)=false／(d)=true 的持久事实，入口 4 与 §2.4.1-b 同调 `partialReleaseEligible`，两者均判 true（不再出现「恢复只认 (a)」的第二判据）；:419 的 boundary 筛选不被引作资格。@B06 补证真实封面获取段 |',
+  },
+  {
+    id: 'F07-899-TEST',
+    n: 899,
+    old: '不产生第二次独立重排提醒。@B08 补证右侧栏渲染 |',
+    new: '不产生第二次独立重排提醒；离页时 session 仍消费完成并 notify 恰 1 次（不依赖页面挂载），回页不重放。@B08 补证右侧栏渲染 |',
+  },
+  {
+    id: 'F07-900-SCOPE',
+    n: 900,
+    old: '范围判据（§2.6，`isInScope` 进入时）直接忽略',
+    new: '范围判据（§2.6，session 的 `selectedArtists()` 进入时）直接忽略',
+  },
+  {
+    id: 'F07-885-REFRESH-SEM',
+    n: 885,
+    old: '失败／未提交不登记完成（e2e 分支保留：完成核对 GET 失败 → 不登记、不回顶、不通知，重试取得完成事实后仍消费一次；refreshView 刷新失败与版本过期/applyView 未提交 → 不登记、不先回顶/通知，沿既有 UI 错误链反馈）；',
+    new: 'e2e 分支保留（F07）：完成核对 GET 失败 → 不登记、不回顶、不通知，重试取得完成事实后仍消费一次；refreshView 刷新失败与版本过期/applyView 未提交 → 完成事实与 notify 已成立（各 1 次），仅画面位置不更新，沿既有 UI 错误链反馈；',
+  },
+  {
+    id: 'F04-885-HIDDEN',
+    n: 885,
+    old: '`reordered=false` 仍走完成刷新＋重锚一次（无可见位移），通知只出完成提示 |',
+    new: '`reordered=false` 仍走完成刷新＋重锚一次（无可见位移），通知只出完成提示；`::\'688 隐藏页不构成重排\'`（F04）：DPY marker 隐藏 B 时 orderKeys 前后均 [A,X]、orderChanged=false；移除 marker 后 B 进入序列且顺序变化，证明真实 markers 参与同一比较域 |',
+  },
+];
+
+// Phase 1: global line-reference correction (:419 -> :566).
+// Record per-line occurrence counts so the reverse proof restores exactly the
+// converted occurrences and leaves pre-existing :566 references untouched.
+let globalHits = 0;
+const globalBefore = lines.map((line) => ({
+  a: line.split(globalReplacements[0].old).length - 1,
+  b: line.split(globalReplacements[0].new).length - 1,
+}));
+for (let i = 0; i < lines.length; i += 1) {
+  for (const g of globalReplacements) {
+    const parts = lines[i].split(g.old);
+    if (parts.length > 1) {
+      globalHits += parts.length - 1;
+      lines[i] = parts.join(g.new);
+    }
+  }
+}
+for (const g of globalReplacements) {
+  if (globalHits !== g.expected) {
+    throw new Error(`global ${g.id}: expected ${g.expected}, got ${globalHits}`);
+  }
+}
+
+// Phase 2: line-scoped edits.
+const applied = [];
+for (const edit of edits) {
+  const idx = edit.n - 1;
+  const line = lines[idx];
+  const count = line.split(edit.old).length - 1;
+  if (count !== 1) {
+    throw new Error(`${edit.id} line ${edit.n}: expected 1 occurrence, got ${count}\nOLD=${edit.old}`);
+  }
+  lines[idx] = line.replace(edit.old, edit.new);
+  applied.push({ id: edit.id, line: edit.n, old: edit.old, new: edit.new });
+}
+
+const newTextWithoutFingerprint = lines.join('\r\n');
+const body = newTextWithoutFingerprint.slice(0, newTextWithoutFingerprint.lastIndexOf('\r\nM5_PLAN: '));
+const bodyBytes = Buffer.byteLength(body, 'utf8');
+const bodyLines = body.split('\r\n').length - 1;
+const bodySha = crypto.createHash('sha256').update(body, 'utf8').digest('hex');
+const fingerprint = `M5_PLAN: PASS-READY bytes=${bodyBytes} lines=${bodyLines} sha256=${bodySha}`;
+lines[lines.length - 2] = fingerprint;
+const newText = lines.join('\r\n');
+fs.writeFileSync(PLAN, newText, 'utf8');
+
+// Reverse proof: undo line edits in reverse order, then undo exactly the
+// converted :419 occurrences per line.
+const back = lines.slice(0, -1);
+back[back.length - 1] = originalLines[originalLines.length - 2];
+for (let k = applied.length - 1; k >= 0; k -= 1) {
+  const a = applied[k];
+  const idx = a.line - 1;
+  const count = back[idx].split(a.new).length - 1;
+  if (count !== 1) throw new Error(`reverse ${a.id}: expected 1 occurrence, got ${count}`);
+  back[idx] = back[idx].replace(a.new, a.old);
+}
+for (let i = 0; i < back.length; i += 1) {
+  let remaining = globalBefore[i].a;
+  let pos = 0;
+  while (remaining > 0) {
+    const hit = back[i].indexOf(globalReplacements[0].new, pos);
+    if (hit < 0) throw new Error(`reverse global line ${i + 1}: missing occurrence`);
+    back[i] = back[i].slice(0, hit)
+      + globalReplacements[0].old
+      + back[i].slice(hit + globalReplacements[0].new.length);
+    pos = hit + globalReplacements[0].old.length;
+    remaining -= 1;
+  }
+}
+const reconstructed = back.concat(originalLines[originalLines.length - 1]).join('\r\n');
+if (reconstructed !== originalText) {
+  fs.writeFileSync('artifacts/B05/m5/r8-reverse-failed.txt', reconstructed, 'utf8');
+  throw new Error('reverse substitution did not reproduce the original bytes');
+}
+
+const changedLines = [];
+for (let i = 0; i < originalLines.length; i += 1) {
+  if (originalLines[i] !== lines[i]) changedLines.push(i + 1);
+}
+const expectedChanged = [...new Set(edits.map((e) => e.n))].sort((a, b) => a - b);
+for (const n of expectedChanged) {
+  if (!changedLines.includes(n)) throw new Error(`expected line ${n} unchanged`);
+}
+
+const newBytes = Buffer.byteLength(newText, 'utf8');
+const newSha = crypto.createHash('sha256').update(newText, 'utf8').digest('hex');
+const manifest = {
+  before: { bytes: originalBytes, sha256: originalSha, lines: 947 },
+  after: { bytes: newBytes, sha256: newSha, bodyBytes, bodyLines, bodySha, fingerprint },
+  globalHits,
+  changedLines,
+  applied,
+};
+fs.writeFileSync('artifacts/B05/m5/r8-applied.json', JSON.stringify(manifest, null, 2), 'utf8');
+console.log(JSON.stringify(manifest.before));
+console.log(JSON.stringify(manifest.after));
+console.log(`changedLines=${changedLines.join(',')} globalHits=${globalHits}`);

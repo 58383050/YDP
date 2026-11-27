@@ -1,0 +1,17 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:28:1 › 261 用户可读短标签：TASK_TERMS 六词在 notes 内真实渲染、四类失败标签互斥不串位
+[2/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:43:1 › 264 防误读四提示：TASK_SHORT_NOTE 四条与 TASK_TERMS 六词原样均在 notes 渲染
+[3/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:58:1 › 261-09/261-10 四类失败按真实类型选标签：仅封面显示封面下载失败，写盘/原图/收录各显自身类型
+  3 passed (3.8s)
+
+===== 相关单测/集成回归（node --test，EXIT=0）=====
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 527.8021

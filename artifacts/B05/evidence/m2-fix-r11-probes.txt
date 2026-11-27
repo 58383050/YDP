@@ -1,0 +1,23 @@
+
+== M2S8-01 ==
+GET_FIRST={"status":200,"viewId":"wf-1-1700000000000","version":1}
+GET_WITH_VIEWID={"asked":"wf-1-1700000000000","status":200,"viewId":"wf-2-1700000000000","version":1}
+REFRESH_WITH_VIEWID={"status":200,"viewId":"wf-1-1700000000000","version":2}
+RESULT M2S8-01=PASS
+
+== M2S8-02 ==
+PARSE_BLACKLIST_BAD_JSON={"threw":"SyntaxError"}
+PARSE_BLACKLIST_MISSING={"null":[],"empty":[]}
+TAGS_BAD_JSON_READ={"status":500,"body":"{\"error\":\"Unexpected token 'b', \\\"[bad-json\\\" is not valid JSON\"}"}
+RESULT M2S8-02=PASS
+
+== M2S8-03 ==
+ACCESSOR_READS=[]
+RESULT M2S8-03=PASS
+
+== M2S8-04 ==
+ROTATE_OVERLAY_BEFORE={"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":0,"transform":"none","source":877.94,"actions":11856}
+ROTATE_OVERLAY_AFTER={"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":0,"transform":"matrix(0, 1, -1, 0, 0, 0)","source":877.94,"actions":11856}
+RESULT M2S8-04=PASS
+
+M2R8_PROBES: PASS 4/4

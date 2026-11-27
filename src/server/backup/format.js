@@ -1,0 +1,147 @@
+// 备份文件格式、版本、受管表清单、一致数据 hash 与文件命名（seq 29/35/70/762/767/779/781）。
+import crypto from 'node:crypto';
+
+export const BACKUP_FORMAT_VERSION = 1;
+export const BACKUP_META_TABLE = '_backup_meta';
+export const BACKUP_KINDS = Object.freeze(['daily', 'manual', 'import', 'restore', 'migration']);
+const LOGICAL_BACKUP_KINDS = new Set(['daily', 'manual', 'import']);
+
+export function isLogicalBackupKind(kind) {
+  return LOGICAL_BACKUP_KINDS.has(kind);
+}
+
+// 36 张受管表（唯一权威清单）：身份/社团/归属审核/作品/相似/DPY/图库本地文件与本机路径（仅 restore 使用，import 跳过）/已发布抓取记录。
+// 未列入本清单的表（凭据、登录账号、UI 偏好、本机种子、日志、端口观测、临时抓取/下载/补回/搜图任务）仅保留空表结构、不复制行。
+export const MANAGED_TABLES = Object.freeze([
+  'artist',
+  'artist_name',
+  'account',
+  'binding_candidate',
+  'artist_selection',
+  'artist_fetch_scope',
+  'society',
+  'society_account',
+  'society_relation',
+  'identity_event',
+  'work',
+  'work_source',
+  'work_version',
+  'work_meta',
+  'work_attribution',
+  'work_participant',
+  'review_item',
+  'review_decision',
+  'ai_proposal',
+  'similarity_round',
+  'similarity_round_page',
+  'similarity_pair',
+  'similarity_cluster',
+  'similarity_cluster_member',
+  'dpy_marker',
+  'dpy_computation',
+  'dpy_target',
+  'dpy_account_result',
+  'artist_folder',
+  'local_file',
+  'library_repair',
+  'crawl_round',
+  'crawl_work',
+  'crawl_participation',
+  'crawl_round_stat',
+  'library_config',
+]);
+
+const RETAINED_CRAWL_ROUNDS = `SELECT id, batch_id FROM crawl_round WHERE status = 'closed' AND id IN (
+  SELECT round_id FROM crawl_work WHERE release_state IN ('released', 'partial_released') AND settlement = 'settled'
+  UNION
+  SELECT related_round_id FROM similarity_round
+)`;
+
+export function formatBackupFilename({ kind, now }) {
+  const d = new Date(now);
+  const pad = (n, w = 2) => String(n).padStart(w, '0');
+  const stamp = [
+    d.getUTCFullYear(),
+    pad(d.getUTCMonth() + 1),
+    pad(d.getUTCDate()),
+    '-',
+    pad(d.getUTCHours()),
+    pad(d.getUTCMinutes()),
+    pad(d.getUTCSeconds()),
+    '-',
+    pad(d.getUTCMilliseconds(), 3),
+  ].join('');
+  return `${stamp}-${kind}.sqlite`;
+}
+
+export function dayKeyOf(ts) {
+  const d = new Date(ts);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+// 767 保留已发布 settled 作品，以及发布记录或相似轮引用的 closed 轮；library_config 归位稳定列。
+export function selectManagedRows(db, table) {
+  switch (table) {
+    case 'crawl_work':
+      return db
+        .prepare(
+          "SELECT * FROM crawl_work WHERE release_state IN ('released', 'partial_released') AND settlement = 'settled' ORDER BY id",
+        )
+        .all();
+    case 'crawl_round':
+      return db
+        .prepare(`SELECT * FROM crawl_round WHERE id IN (SELECT id FROM (${RETAINED_CRAWL_ROUNDS})) ORDER BY id`)
+        .all();
+    case 'crawl_participation':
+      return db
+        .prepare(
+          `SELECT * FROM crawl_participation WHERE batch_id IN (SELECT batch_id FROM (${RETAINED_CRAWL_ROUNDS})) ORDER BY batch_id, artist_id, source`,
+        )
+        .all();
+    case 'crawl_round_stat':
+      return db
+        .prepare(
+          `SELECT * FROM crawl_round_stat WHERE round_id IN (SELECT id FROM (${RETAINED_CRAWL_ROUNDS})) ORDER BY id`,
+        )
+        .all();
+    case 'similarity_round':
+      return db.prepare(`SELECT s.id, s.artist_id, s.status,
+        CASE WHEN c.status <> 'closed' THEN NULL ELSE s.related_round_id END AS related_round_id,
+        s.created_at, s.completed_at, s.completed_seq, s.reordered
+        FROM similarity_round s LEFT JOIN crawl_round c ON c.id = s.related_round_id ORDER BY s.id`).all();
+    case 'library_config':
+      return db
+        .prepare(
+          "SELECT id, library_root, backup_dir, '' AS pending_root, 'idle' AS migration_state, backup_history, backup_dir_source, package_root FROM library_config ORDER BY id",
+        )
+        .all();
+    default:
+      return db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all();
+  }
+}
+
+export function hashManagedData(rowsByTable) {
+  const h = crypto.createHash('sha256');
+  for (const table of [...MANAGED_TABLES].sort()) {
+    h.update(table);
+    h.update('\0');
+    h.update(JSON.stringify(rowsByTable[table] ?? []));
+    h.update('\n');
+  }
+  return h.digest('hex');
+}
+
+export function computeDataHashFromDb(db) {
+  const startedTx = !db.isTransaction;
+  if (startedTx) db.exec('BEGIN');
+  try {
+    const rowsByTable = {};
+    for (const table of MANAGED_TABLES) {
+      rowsByTable[table] = selectManagedRows(db, table);
+    }
+    return hashManagedData(rowsByTable);
+  } finally {
+    if (startedTx) db.exec('ROLLBACK');
+  }
+}

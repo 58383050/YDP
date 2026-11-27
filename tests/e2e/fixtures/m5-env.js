@@ -7,9 +7,9 @@
 // 字段——画师 id、账号 id、名称、平台全部取自真实记录，不新建账号、不发明链接；
 // 字段产出侧（B04）由目标批验收，本文件不冒充其产出。
 import { test, expect, shot } from './proof.js';
-import { startM3Env, seedAccount, call } from './m3-env.js';
+import { startM3Env, call } from './m3-env.js';
 
-export { test, expect, shot, startM3Env, seedAccount, call };
+export { test, expect, shot, startM3Env, call };
 
 // 画师建档（身份域仓储）＋账号经真实写端点（POST /api/accounts，人工入口②）。
 export async function seedArtist(env, { name, accounts = [] }) {

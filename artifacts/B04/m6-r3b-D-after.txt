@@ -1,0 +1,90 @@
+===== AFTER RUN 1 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.7s)
+EXIT=0
+
+===== AFTER RUN 2 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.6s)
+EXIT=0
+
+===== AFTER RUN 3 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.7s)
+EXIT=0
+
+===== AFTER RUN 4 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.6s)
+EXIT=0
+
+===== AFTER RUN 5 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.6s)
+EXIT=0
+
+===== AFTER RUN 6 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.6s)
+EXIT=0
+
+===== AFTER RUN 7 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.7s)
+EXIT=0
+
+===== AFTER RUN 8 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.7s)
+EXIT=0
+
+===== AFTER RUN 9 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.6s)
+EXIT=0
+
+===== AFTER RUN 10 / 10 =====
+$ npx.cmd playwright test tests/e2e/dashboard/dashboard-shell.spec.js -g "274" --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+  1 passed (2.7s)
+EXIT=0
+

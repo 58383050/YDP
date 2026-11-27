@@ -1,0 +1,10 @@
+SHARED={"mode":"deleted-own-present-shared","observations":[["D","independent","versioned",1],["Y","independent","versioned",2]],"actualHash":"df5eb8b8544127eb7473d9bc717cd1e7","cards":{"D":{"id":1,"state":"downloaded","path":"artist/D_301 artist.png","present":1,"owned":1,"badge":"downloaded","strictKeeps":false,"lenientKeeps":false,"keys":["df5eb8b8544127eb7473d9bc717cd1e7"]},"Y":{"id":2,"state":"downloaded","path":"artist/302 artist.png","present":1,"owned":1,"badge":"downloaded","strictKeeps":false,"lenientKeeps":false,"keys":["df5eb8b8544127eb7473d9bc717cd1e7"]}}}
+✔ deleted-own-present-shared (160.2001ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 471.5738

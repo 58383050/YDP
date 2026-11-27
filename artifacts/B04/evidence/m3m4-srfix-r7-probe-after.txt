@@ -1,0 +1,14 @@
+=== 改后探针（源码整改完成，真内存库 + 真实 taskDetail 投影，非 mock） ===
+$ node artifacts/B04/evidence/m3m4-srfix-r7-probe.mjs
+WINDOW_STARTED_AT=1699999999000
+PREVIOUS_VERSION_ROWS=[{"page_key":"p0","source":"P","created_at":1699999995000}]
+P_SOURCE_KEYS=["checked","completeWorks","dupPages","key","newCount","newPages","partialWorks","pendingPages"]
+P_DETAIL_FIELD_COUNT=7
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":1,"dupPages":1,"completeWorks":1,"partialWorks":0,"pendingPages":0}
+HAS_DUP_PAGES=true
+P_DUP_PAGES=1
+EXIT=0
+
+=== 对照：改前证据见 m3m4-srfix-r7-probe-before.txt（同一脚本、未动源码时运行） ===
+改前：P_DETAIL_FIELD_COUNT=6 / HAS_DUP_PAGES=false / P_DUP_PAGES=ABSENT / 7 键
+改后：见上（8 键含 dupPages，P_DUP_PAGES 为该来源 previous 页真实计数 1）

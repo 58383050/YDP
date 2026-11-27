@@ -1,0 +1,61 @@
+== RED 1) node --test tests/integration/waterfall/snapshot-scope.test.js ==
+✔ 118/119 两浏览文档各自冻结：后建的文档不撤销前一文档仍合法的分页 (1067.9683ms)
+✖ 122 同一文档刷新后旧版本 seek 仍 409；不存在的文档不静默新建 (1111.8351ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2350.2754
+
+✖ failing tests:
+
+test at tests\integration\waterfall\snapshot-scope.test.js:80:1
+✖ 122 同一文档刷新后旧版本 seek 仍 409；不存在的文档不静默新建 (1111.8351ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 409
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/snapshot-scope.test.js:106:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+== RED 2) playwright blacklist.spec.js -g 单次网络失败（dist=index-CM6QTi6m.js，r9 旧包）==
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('blacklist-message')
+    Expected substring: "保存失败（网络异常）"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('blacklist-message') with timeout 5000ms
+      - waiting for getByTestId('blacklist-message')
+
+
+      144 |   await page.getByTestId('blacklist-input').fill('foo');
+      145 |   await page.getByTestId('blacklist-add').click();
+    > 146 |   await expect(page.getByTestId('blacklist-message')).toContainText('保存失败（网络异常）');
+          |                                                       ^
+      147 |   // 第二次编辑必须真的发出：链保活，不再被上一次的失败终止
+      148 |   await page.getByTestId('blacklist-input').fill('bar');
+      149 |   await page.getByTestId('blacklist-add').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\blacklist.spec.js:146:55
+
+    Error Context: ..\..\..\tmp\b05-fix10pw-red\waterfall-blacklist-4-黑名单单次网络失败后仍可继续保存-chromium\error-context.md
+
+    Error Context: ..\..\..\tmp\b05-fix10pw-red\waterfall-blacklist-4-黑名单单次网络失败后仍可继续保存-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\blacklist.spec.js:126:1 › 4 黑名单单次网络失败后仍可继续保存 ──────────────────

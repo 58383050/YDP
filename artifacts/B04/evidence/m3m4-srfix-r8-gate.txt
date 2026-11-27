@@ -1,0 +1,25 @@
+# B04 M3+M4 整改 r8 · 全量 gate 实跑汇总（命令 + 实际输出）
+## node --test（全量单测/集成）
+ℹ tests 822
+ℹ pass 821
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 12855.2584
+## build（全文见 m3m4-srfix-r8-build.txt）
+[32m鉁?built in 16.62s[39m
+BUILD_EXIT=0
+## Playwright e2e --workers=1（全文见 m3m4-srfix-r8-e2e.txt）
+  153 passed (2.1m)
+E2E_EXIT=0
+## size: Get-ChildItem src,tests -Recurse -File 超 20000 B
+SIZE_GT_20000_COUNT=0
+## 校验器
+verify-batch-plan: PASS V1–V7
+verify-schedule: PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+verify-readers: PASS ZERO-READER keys=798
+verify-batch-table B04: PASS BATCH-TABLE B04
+export-batch-table B04: B04：315 条，已判定 315，未判定 0 → artifacts/B04/rule-table.md
+## 收尾候选哈希 srfixhash2
+TOTAL_BYTES=575485 FILES=75 MISSING=0

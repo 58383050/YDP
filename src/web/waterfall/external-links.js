@@ -1,0 +1,58 @@
+// B05 外链构造（方案 §5.5；seq 2／5／6 与 B05-R3 的唯一构造点，WW/LINK）。
+// 两个只读事实分开、不得互相顶替：
+//   siteOrigin      ＝卡片来源行的 siteOrigin（服务端由 source_adapter.target_domain 出料）——
+//                     标签列表页与平台作品页的站点事实；
+//   contentBacklink ＝该行 origin_url（内容回链，Y/D 常指 Pixiv，也可能为空）——只喂「原站链接」。
+// 本文件是三类外链的唯一实现；工具条/页面/卡片动作面都不拼 URL。无站点事实或无该站分支
+// （如 P 无标签列表页）→ null，调用方不渲染可点元素（不猜站点、不弹空窗）。
+// 展示来源行唯一实现＝source-display.displaySourceRow（本文件不重写取行）。
+
+import { displaySourceRow } from './source-display.js';
+
+// 站别路径（原件 :9284／:9287 标签页；:5744／:5789＋:6480 作品页）。
+const TAG_PATH = Object.freeze({ Y: '/post?tags=', D: '/posts?tags=' });
+const POST_PATH = Object.freeze({ P: '/artworks/', Y: '/post/show/', D: '/posts/' });
+
+// 平台站点 origin（展示来源行出料）；缺失 → null。
+function siteOriginOf(card) {
+  return displaySourceRow(card)?.siteOrigin ?? null;
+}
+
+// 标签列表页（B05-R3）：站点 origin＋站别路径＋转义后的标签（标签可能含空格/斜杠）。
+export function tagHref(card, tag) {
+  const row = displaySourceRow(card);
+  const path = TAG_PATH[row?.source];
+  if (!row || !path || tag == null || tag === '') return null;
+  return row.siteOrigin ? `${row.siteOrigin}${path}${encodeURIComponent(tag)}` : null;
+}
+
+// 平台作品页（seq 2 乙段 / B05-R3）：站点 origin＋站别路径＋平台作品 ID。
+export function postPageHref(card) {
+  const row = displaySourceRow(card);
+  const path = POST_PATH[row?.source];
+  if (!row || !path || row.sourcePid == null || row.sourcePid === '') return null;
+  return row.siteOrigin ? `${row.siteOrigin}${path}${encodeURIComponent(row.sourcePid)}` : null;
+}
+
+// 内容回链直达（原站链接）：展示来源那一条有效来源行的 origin_url 原样（M2 语义不变）；
+// 无回链（null/空串）一律 null——三类构造点对外只有「有 href／无 href」两态，不返回空串。
+export function sourceWorkHref(card) {
+  const href = displaySourceRow(card)?.originUrl ?? '';
+  return href === '' ? null : href;
+}
+
+// 三个动作本体（各自唯一实现）：新标签打开；href 为 null 不动作。
+export function openTagPage(card, tag) {
+  const href = tagHref(card, tag);
+  if (href) window.open(href, '_blank', 'noopener');
+}
+
+export function openPostPage(card) {
+  const href = postPageHref(card);
+  if (href) window.open(href, '_blank', 'noopener');
+}
+
+export function openSourceWork(card) {
+  const href = sourceWorkHref(card);
+  if (href) window.open(href, '_blank', 'noopener');
+}

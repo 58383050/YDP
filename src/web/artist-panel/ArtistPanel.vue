@@ -1,8 +1,4 @@
 <template>
-  <!-- seq 119/1004：左侧 500px 覆盖式画师侧栏，叠在内容槽与瀑布流之上，不改变 #app 与顶栏宽度，
-       不重算瀑布流列数/卡片列宽/视图锚点；关闭不跳页、不重置筛选与勾选。
-       seq 127/1010：指针真正离开侧栏（且不在合法子区域、无聚焦编辑、无模态）经短延迟收起；
-       关闭按钮与 Esc 明确关闭。 -->
   <aside
     class="artist-panel"
     :style="cssVars"
@@ -18,8 +14,8 @@
       :selected-in-filter="selectedInFilter"
       :filtering="filtering"
       :hidden="headerHidden"
-      :busy="busy"
-      :message="searchError"
+      :busy="search.busy"
+      :message="messageText"
       @input="onInput"
       @submit="onSubmit"
       @sort="onSort"
@@ -40,16 +36,17 @@
       :notice-text="noticeText"
       :added="added"
       :miss="addedMiss"
-      :identify="identify"
+      :identify="search.identify"
       :empty-state="emptyState"
       :has-artists="(panel.artists ?? []).length > 0"
-      :applied-term="appliedTerm"
+      :applied-term="search.term"
       :error-text="emptyErrorText"
       @scrolled="onScrolled"
       @view-added="viewAdded"
-      @close-candidates="identify = null"
+      @close-candidates="closeCandidates"
       @confirmed="onConfirmed"
       @select="onSelect"
+      @select-batch="onSelectBatch"
       @solo="onSolo"
       @manage="$emit('manage', $event)"
       @other="toggleOther"
@@ -68,10 +65,6 @@
 </template>
 
 <script>
-// 画师侧栏宿主（seq 119/1004/127/1010）：检索（seq 10/66/C12）、异常筛选（seq 143/185—196）、
-// 选择与单独查看、其他来源浮层宿主（seq 465—471/500/501）、关闭与离栏收起。
-// 行数据派生与筛选/分组在 panel-model.js（纯函数）；列表结果区渲染与滚动几何在 PanelList.vue；
-// 本文件不持有它们的重复表示。
 import tokens from '../shell/tokens.json';
 import {
   clearExceptionNotice,
@@ -85,7 +78,6 @@ import {
   showExceptionNotice,
 } from '../shell/store.js';
 import {
-  asHttpUrl,
   buildEntries,
   exceptionIdSet,
   filterRows,
@@ -98,7 +90,10 @@ import {
 import PanelHeader from './PanelHeader.vue';
 import ExceptionFilterBar from './ExceptionFilterBar.vue';
 import PanelList from './PanelList.vue';
+import { writeSelection } from './panel-selection.js';
 import OtherSourcesPopover from './OtherSourcesPopover.vue';
+import { onArtistFocus } from '../misc-search/artist-focus.js';
+import * as search from '../misc-search/artist-search.js';
 
 const C = tokens.colors;
 const L = tokens.layout;
@@ -115,16 +110,23 @@ export default {
     modalOpen: { type: Boolean, default: false },
   },
   data() {
+    // 检索会话必须在 watcher 建立之前就绪：Vue 2 在 created 之前创建 watcher，
+    // 列表投影（filtering/searchIds/entries/popoverRow/exceptionOrder）会立刻读 search.hits。
+    const session = search.createSearchSession({
+      uidMatchIds,
+      artists: () => this.artists,
+      searchIds: () => this.searchIds,
+      scrollToArtist: (artistId) => this.scrollToArtist(artistId),
+      nextTick: (callback) => this.$nextTick(callback),
+      refresh: () => this.refresh(),
+    });
+    this.session = session;
     return {
       ui: getPanelUi(),
-      hits: null, // 名称检索命中（server 查询面），null＝未检索
-      uidHits: null, // 平台+UID 等值命中（已入库账号），null＝未检索
-      appliedTerm: '',
-      searchError: '',
-      busy: false,
-      identify: null,
+      search: session.state, // 检索会话状态（由 artist-search 的会话持有，本组件只读渲染）
       openSubjects: [],
       headerHidden: false,
+      selectionError: '', // 勾选写入失败的独立反馈（不并入检索错误，避免污染重试语义）
       anchor: { top: 0, right: 0, bottom: 0, left: 0 },
       addedMiss: false,
     };
@@ -134,10 +136,10 @@ export default {
       return this.panel.artists ?? [];
     },
     filtering() {
-      return this.ui.panelMode === 'exception' || this.hits !== null || this.uidHits !== null;
+      return this.ui.panelMode === 'exception' || this.search.hits !== null || this.search.uidHits !== null;
     },
     searchIds() {
-      return mergeSearchIds(this.hits, this.uidHits);
+      return mergeSearchIds(this.search.hits, this.search.uidHits);
     },
     exceptionIds() {
       return exceptionIdSet(this.artists, this.openSubjects);
@@ -166,11 +168,15 @@ export default {
       return this.ui.exceptionNotice === null ? '' : this.ui.exceptionNotice.text;
     },
     emptyState() {
-      if (this.searchError !== '') return 'error';
+      if (this.search.error !== '') return 'error';
       return this.panelState === 'ready' ? 'ready' : this.panelState;
     },
     emptyErrorText() {
-      return this.searchError !== '' ? this.searchError : '画师记录读取失败';
+      return this.search.error !== '' ? this.search.error : '画师记录读取失败';
+    },
+    // 提示位只有一个：检索错误／检索提示／勾选失败各自独立成段，同时存在时一并显示。
+    messageText() {
+      return [this.search.error, this.search.note, this.selectionError].filter((text) => text !== '').join('；');
     },
     popoverRow() {
       return popoverEntry(this.entries, this.ui.panelPopover);
@@ -179,18 +185,21 @@ export default {
       return this.popoverRow === null ? [] : this.popoverRow.otherSources ?? [];
     },
     cssVars() {
+      // 暗色冷启动与运行时切换都走同一读取点（$vuetify.theme.dark），不再恒取 light 常量。
+      const dark = this.$vuetify.theme.dark === true;
+      const palette = dark ? C.dark : C.light;
       return {
         '--ap-width': `${L.panelWidthPx}px`,
         '--ap-top': `${L.appBarHeightPx}px`,
         '--ap-gap': `${L.gapPx}px`,
         '--ap-radius': `${L.radiusPx}px`,
         '--ap-motion': `${L.motionMs}ms`,
-        '--ap-border': C.light.border,
-        '--ap-bg': C.light.background,
-        '--ap-surface': C.light.surface,
-        '--ap-text': C.light.text,
-        '--ap-exception-bg': RS.exceptionBackgroundLight,
-        '--ap-scanning-bg': RS.scanningBackgroundLight,
+        '--ap-border': palette.border,
+        '--ap-bg': palette.background,
+        '--ap-surface': palette.surface,
+        '--ap-text': palette.text,
+        '--ap-exception-bg': dark ? RS.exceptionBackgroundDark : RS.exceptionBackgroundLight,
+        '--ap-scanning-bg': dark ? RS.scanningBackgroundDark : RS.scanningBackgroundLight,
         '--ap-title-size': `${L.titleFontSizePx}px`,
         '--ap-body-size': `${L.bodyFontSizePx}px`,
         '--ap-control-size': `${L.controlFontSizePx}px`,
@@ -204,8 +213,7 @@ export default {
       clearTimeout(this.noticeTimer);
       this.noticeTimer = setTimeout(() => clearExceptionNotice(seq), tokens.notice.durationMs);
     },
-    // seq 500/501/522：浮层合法性只跟随可见结果集——仍可见则按最新入口几何重定位，
-    // 被筛掉/排走或来源清空则走同一个 closePopover（与外部点击、关闭按钮同一条关闭路径）。
+    // seq 500/501/522：浮层只随可见结果集——仍可见则重定位，否则走同一个 closePopover。
     popoverRow(row) {
       if (this.ui.panelPopover === null) return;
       if (row === null || this.popoverSources.length === 0) {
@@ -217,8 +225,7 @@ export default {
     'entries.length'() {
       this.$nextTick(this.measure);
     },
-    // seq 186/192/194/196：待办集合变化——仍有待办则按相邻关系定位下一位（当前/被解决者之后优先，
-    // 无后继则退前一位）；真实归零则自动退出并回普通列表、给一次 3 秒说明。
+    // seq 186/192/194/196：待办变化时按相邻关系定位下一位；真实归零则退出并给一次说明。
     exceptionOrder(next, before) {
       if (this.ui.panelMode !== 'exception') return;
       if (before.length === 0 || next.length === before.length) return;
@@ -236,6 +243,7 @@ export default {
     this.popoverTrigger = null;
     this.leaveTimer = null;
     this.noticeTimer = null;
+    this.unwatchArtistFocus = onArtistFocus((request) => this.onFocusRequest(request));
   },
   mounted() {
     this.fetchOpenItems();
@@ -245,7 +253,7 @@ export default {
     document.addEventListener('mousedown', this.onDocumentDown);
     // 测量与会话态滚动位置恢复（§6.4）在 PanelList.mounted 内闭合；检索草稿恢复在此。
     this.$nextTick(() => {
-      this.restoreSearch();
+      this.restoreSearch(true);
     });
   },
   beforeDestroy() {
@@ -255,110 +263,42 @@ export default {
     document.removeEventListener('mousedown', this.onDocumentDown);
     clearTimeout(this.leaveTimer);
     clearTimeout(this.noticeTimer);
+    this.unwatchArtistFocus();
     setPanelPopover(null);
   },
   methods: {
-    // ---- 检索（seq 10 / 66 / C12）----
     onInput(text) {
       setPanelSearch(text);
-      this.searchError = '';
+      this.session.dismiss();
+      this.selectionError = '';
     },
     onSubmit(text) {
       if (this.ui.panelMode === 'exception') setPanelMode('search');
-      const term = String(text).trim();
-      if (asHttpUrl(term) !== null) {
-        this.searchError = '';
-        this.hits = null;
-        this.uidHits = null;
-        this.appliedTerm = term;
-        this.identifyByUrl(term);
-        return;
-      }
-      this.identify = null;
-      this.applySearch(term);
+      this.selectionError = '';
+      this.session.submit(text);
     },
-    // 一次提交只发一次；失败如实报错，不自动重试（§10.1 D3）。
-    identifyByUrl(url) {
-      this.busy = true;
-      this.identify = null;
-      fetch('/api/identify', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ url }),
-      })
-        .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
-        .then(({ ok, body }) => {
-          if (!ok) {
-            this.searchError = `识别失败（${body.error ?? 'unknown'}）`;
-            return;
-          }
-          this.identify = body;
-        })
-        .catch(() => {
-          this.searchError = '识别失败，请重试';
-        })
-        .then(() => {
-          this.busy = false;
-        });
+    onFocusRequest(request) {
+      return this.session.focus(request);
     },
-    applySearch(term) {
-      const text = String(term).trim();
-      this.searchError = '';
-      this.appliedTerm = text;
-      if (text === '') {
-        this.hits = null;
-        this.uidHits = null;
-        return Promise.resolve();
-      }
-      this.uidHits = uidMatchIds(this.artists, text);
-      this.busy = true;
-      // 名称匹配语义只有一份（服务端 names.js）：本面只取命中 id 集合，不复制匹配规则。
-      // 查询串独立拼接，fetch 首参仍是 '/api/artist-panel' 字面量（§5.3 守卫口径）。
-      const suffix = `?q=${encodeURIComponent(text)}`;
-      return fetch('/api/artist-panel' + suffix)
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json();
-        })
-        .then((data) => {
-          this.hits = new Set(data.artists.map((row) => row.artistId));
-          this.$nextTick(this.focusSingleHit);
-        })
-        .catch(() => {
-          this.hits = new Set();
-          this.searchError = '检索失败，请重试';
-        })
-        .then(() => {
-          this.busy = false;
-        });
-    },
-    focusSingleHit() {
-      if (this.searchIds === null || this.searchIds.size !== 1) return;
-      const [id] = [...this.searchIds];
-      this.scrollToArtist(id);
+    closeCandidates() {
+      this.session.closeCandidates();
     },
     clearSearch() {
       setPanelSearch('');
-      this.appliedTerm = '';
-      this.hits = null;
-      this.uidHits = null;
-      this.searchError = '';
-      this.identify = null;
+      this.session.clear();
     },
-    restoreSearch() {
-      // 重开面板时按 §6.4 的会话态恢复上次检索（同次运行有效；重启清空）。
-      if (this.ui.panelMode === 'search' && this.ui.panelSearch !== '') this.applySearch(this.ui.panelSearch);
+    restoreSearch(initial = false) {
+      this.session.restore(this.ui.panelSearch, this.ui.panelMode, initial);
     },
     retry() {
-      if (this.searchError !== '') this.applySearch(this.appliedTerm);
-      else this.refresh();
+      return this.session.retry();
     },
     focusSearch() {
       const input = this.$el.querySelector('[data-testid="panel-search"]');
       if (input) input.focus();
     },
     onConfirmed() {
-      this.identify = null;
+      this.session.closeCandidates();
       return this.refresh();
     },
     onSort(sort) {
@@ -378,9 +318,7 @@ export default {
     },
     enterException() {
       setPanelMode('exception');
-      this.hits = null;
-      this.uidHits = null;
-      this.identify = null;
+      this.session.cancel();
       this.$nextTick(this.measure);
     },
     exitException() {
@@ -391,25 +329,31 @@ export default {
     leaveException(notice) {
       setPanelMode('search');
       if (notice) showExceptionNotice('待确认事项已全部解决');
-      if (this.ui.panelSearch !== '') this.applySearch(this.ui.panelSearch);
+      this.restoreSearch(false);
       this.$nextTick(this.measure);
     },
     // ---- 选择 / 单独查看 / 来源管理 ----
+    // 勾选写失败的反馈只落在 selectionError，不进检索会话错误（不改变重试语义）。
+    selectionFeedback(result) {
+      this.selectionError = result.failed.length === 0 ? '' : '勾选未保存';
+    },
+    // 单项选择：写面在 panel-selection（逐条既有端点）；成功才重取（行勾选由服务端数据驱动）。
     onSelect({ artistId, selected, event }) {
-      fetch(`/api/artists/${artistId}/selection`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ selected }),
-      })
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return this.refresh();
-        })
-        .catch(() => {
-          // 保存失败如实回退控件并提示，不改持久状态（162 同口径）。
-          if (event && event.target) event.target.checked = !selected;
-          this.searchError = '勾选未保存';
-        });
+      writeSelection([artistId], selected).then((result) => {
+        this.selectionFeedback(result);
+        if (result.ok) return this.refresh();
+        // 保存失败如实回退控件并提示，不改持久状态（162 同口径）。
+        if (event && event.target) event.target.checked = !selected;
+        return null;
+      });
+    },
+    // 批量选择（Shift 连选 / Ctrl+A）：同一个写面与同一条提示；成功重取一次刷新全部勾选态。
+    onSelectBatch({ artistIds, selected }) {
+      writeSelection(artistIds, selected).then((result) => {
+        this.selectionFeedback(result);
+        if (result.ok) return this.refresh();
+        return null;
+      });
     },
     onSolo(artistId) {
       setViewingArtist(artistId);

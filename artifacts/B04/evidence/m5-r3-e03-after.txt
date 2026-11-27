@@ -1,0 +1,61 @@
+# E03 绿态（加固后，缺陷还原、重建后四条断言真实执行且通过）
+
+还原证明：三处产品文件 `cmp` 与注入前备份字节相同；`vite build` 产物文件名/大小与注入前一致
+（`index-CC_c36Gt.js 298.84 kB`、`index-Czin8n1l.css 752.35 kB`）。
+
+命令：
+- `npx playwright test tests/e2e/dashboard/results-artist-groups.spec.js tests/e2e/dashboard/results-toast-region.spec.js tests/e2e/dashboard/port-monitor.spec.js`
+- `node --test tests/unit/crawl/port-observer.test.js`
+
+## (a)(b)(c) e2e 实际输出
+
+Running 27 tests using 3 workers
+
+  ok  3 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行 (913ms)
+  ok  2 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:25:1 › 341/342/430 总览在最上、按画师分组在其次，总览随页面滚走不常驻 (995ms)
+  ok  4 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框） (454ms)
+  ok  1 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:36:1 › 398/399/406/416/417/418/419/429 限高最多完整 3 条、溢出常显细滑块、轨道恒预留 14px (1.6s)
+  ok  5 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:37:1 › 343 初次进入每组只显示可信摘要，点击标题才展开完整来源 (599ms)
+  ok  6 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟 (532ms)
+  ok  8 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:51:1 › 344/345 多画师同时展开；再次点击同一画师只收起自身 (705ms)
+  ok  9 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0 (411ms)
+  ok 10 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:63:1 › 346/347 顺序沿用载荷稳定顺序；只列真实参与画师，零新增者也保留 (493ms)
+  ok 11 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮 (536ms)
+  ok 12 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:72:1 › 331/332/333/334 其他来源组：有真实低频才出现、默认收起、无低频整组不渲染 (537ms)
+  ok 13 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用 (557ms)
+  ok 14 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:94:1 › 335/340 组内逐源纵向一行一个，按登记稳定顺序（D 先于 K/S） (535ms)
+  ok 15 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 (475ms)
+  ok 17 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:156:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡 (381ms)
+  ok 16 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:109:1 › 336/337/338 低频来源详情可同时展开，再次点击只收自身，子详情不跨画师继承 (642ms)
+  ok 18 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:165:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮 (421ms)
+  ok 19 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:126:1 › 339 父组开合跨画师继承（单一会话值），子详情仍各自收起 (543ms)
+  ok 20 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起 (551ms)
+  ok 21 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:157:1 › 384 已展开画师的可信成果在后台刷新后原位更新 (423ms)
+  ok  7 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:80:1 › 401/402/406 提示减少时高度随内容收缩，全部消失后整区隐藏并回收占位 (6.6s)
+  ok 22 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:92:1 › 400 追加新提示保留提示区当前内部滚动位置（不自动跳到底部） (477ms)
+  ok 23 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:106:1 › 407 上方旧提示被移除时，当前阅读的提示保持原可见位置 (685ms)
+  ok 24 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:122:1 › 408 当前阅读的提示自身移除后由下一条有效提示接替其位置 (705ms)
+  ok 25 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:137:1 › 414 提示区不随搜索/来源筛选滚动显隐联动，仍在列表内自然滚动 (465ms)
+  ok 26 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:149:1 › 415 到达边界后允许把同向滚动传递给主成果页（不设 overscroll 拦截） (451ms)
+  ok 27 [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:161:1 › 403/404/405/426/427/428 显隐/补位/淡入统一 150ms Ease-out，1→2→3 条高度平滑增长 (1.3s)
+
+  27 passed (14.5s)
+
+## (d) unit 实际输出
+✔ 221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据） (19.2173ms)
+✔ 246 脱敏收口：失败行只存错误类摘要，不含 Cookie/代理认证/令牌/完整代理 URL (16.088ms)
+✔ 236 L1→L3 翻转：网络错误也翻转为终态；done(null/无 token) 安全不落行 (16.07ms)
+✔ 221/233 portsView：事件列表本次运行倒序；publish 经 record 通知端口 (17.5012ms)
+✔ 134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面 (15.8164ms)
+✔ 239 冲突证据读面：latestVerifiedExitPerPort/latestConflictPerPort 与观测行对账 (15.6479ms)
+✔ E13 HTTP 分类：5xx 独立于 4xx；429/网络错误各自归类（分类与统计口径一致） (16.1953ms)
+✔ E11 出口登记：非法段值/IANA 特殊用途段全表都不登记（可验证不足 → 待确认并暂停） (17.8706ms)
+✔ E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限） (1322.7718ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1744.4863

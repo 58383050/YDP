@@ -1,0 +1,1354 @@
+TAP version 13
+# node:internal/modules/cjs/loader:1568
+#   throw err;
+#   ^
+# Error: Cannot find module 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download'
+#     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+#     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+#     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+#     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+#     at Module._load (node:internal/modules/cjs/loader:1341:5)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+#     at node:internal/main/run_main_module:33:47 {
+#   code: 'MODULE_NOT_FOUND',
+#   requireStack: []
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download
+not ok 1 - tests\\unit\\download
+  ---
+  duration_ms: 563.4655
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+not ok 2 - 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  ---
+  duration_ms: 150.0516
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-site-naming.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    https://i.pximg.net/img-original/img/2026/01/01/00/00/00/810001_p0.jpg
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-site-naming.test.js:38:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀" at tests\\unit\\download\\1030-site-naming.test.js:8:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+ok 3 - 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+  ---
+  duration_ms: 1.2235
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站无标签回退不留尾随空格
+ok 4 - 1030 Y 站无标签回退不留尾随空格
+  ---
+  duration_ms: 0.2131
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站标签非法字符经既有清洗
+ok 5 - 1030 Y 站标签非法字符经既有清洗
+  ---
+  duration_ms: 0.2031
+  type: 'test'
+  ...
+# Subtest: 1030 P/D 格式保持不变
+ok 6 - 1030 P/D 格式保持不变
+  ---
+  duration_ms: 0.1931
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站冲突去重保留编号与扩展名
+ok 7 - 1030 Y 站冲突去重保留编号与扩展名
+  ---
+  duration_ms: 0.4948
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+ok 8 - 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+  ---
+  duration_ms: 1.1085
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：冲突后缀 -N 识别为同一身份
+ok 9 - 1030 图库解析：冲突后缀 -N 识别为同一身份
+  ---
+  duration_ms: 0.3112
+  type: 'test'
+  ...
+# Subtest: 1030 旧格式解析不破（Y 旧名/D/P）
+ok 10 - 1030 旧格式解析不破（Y 旧名/D/P）
+  ---
+  duration_ms: 0.3596
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+ok 11 - 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+  ---
+  duration_ms: 0.4022
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名无匹配不改名
+ok 12 - 1030 replaceArtistName：新 Y 名无匹配不改名
+  ---
+  duration_ms: 0.2537
+  type: 'test'
+  ...
+# Subtest: 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+not ok 13 - 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+  ---
+  duration_ms: 157.2646
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1031-infinite-retry-no-pause.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1031-infinite-retry-no-pause.test.js:30:41
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1031-infinite-retry-no-pause.test.js:8:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1031-infinite-retry-no-pause.test.js:30:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "1031 失败无限自动重试，成功后不重下，且无暂停取消入口" at tests\\unit\\download\\1031-infinite-retry-no-pause.test.js:11:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 14 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 2.2608
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 15 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.3601
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 16 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.5878
+  type: 'test'
+  ...
+# Subtest: 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+ok 17 - 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+  ---
+  duration_ms: 2.9758
+  type: 'test'
+  ...
+# Subtest: 1066 注入的取件头进入流式请求
+ok 18 - 1066 注入的取件头进入流式请求
+  ---
+  duration_ms: 15.2626
+  type: 'test'
+  ...
+# Subtest: 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+ok 19 - 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+  ---
+  duration_ms: 1.6854
+  type: 'test'
+  ...
+# Subtest: 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+ok 20 - 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+  ---
+  duration_ms: 1.2088
+  type: 'test'
+  ...
+# Subtest: 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+ok 21 - 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+  ---
+  duration_ms: 17.02
+  type: 'test'
+  ...
+# Subtest: 1066 选中版本经服务落任务、保留原字节与扩展名
+not ok 22 - 1066 选中版本经服务落任务、保留原字节与扩展名
+  ---
+  duration_ms: 256.7256
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-static-version-selection.test.js:73:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1066-static-version-selection.test.js:97:36)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1066 无 Content-Length 的分块响应按实际字节接收
+ok 23 - 1066 无 Content-Length 的分块响应按实际字节接收
+  ---
+  duration_ms: 4.8356
+  type: 'test'
+  ...
+# Subtest: 1066 声明字节与实际不符仍失败
+ok 24 - 1066 声明字节与实际不符仍失败
+  ---
+  duration_ms: 1.7283
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+ok 25 - 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+  ---
+  duration_ms: 48.1732
+  type: 'test'
+  ...
+# Subtest: 1066 完整原图在同一路径上仍成功并可提交
+ok 26 - 1066 完整原图在同一路径上仍成功并可提交
+  ---
+  duration_ms: 107.8529
+  type: 'test'
+  ...
+# Subtest: 1066 取件逐块交付，不整份进内存
+ok 27 - 1066 取件逐块交付，不整份进内存
+  ---
+  duration_ms: 6.8079
+  type: 'test'
+  ...
+# Subtest: 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+ok 28 - 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+  ---
+  duration_ms: 23.6437
+  type: 'test'
+  ...
+# Subtest: 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+ok 29 - 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+  ---
+  duration_ms: 15.4872
+  type: 'test'
+  ...
+# Subtest: 1066 流式落盘经 transfer 返回真实尺寸与内容键
+ok 30 - 1066 流式落盘经 transfer 返回真实尺寸与内容键
+  ---
+  duration_ms: 13.5722
+  type: 'test'
+  ...
+# Subtest: 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+not ok 31 - 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+  ---
+  duration_ms: 253.2864
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-streaming-transfer.test.js:91:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    扩展名对齐后不得判 format_mismatch
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1066-streaming-transfer.test.js:112:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1066 流式失败不留半份文件，按既有重试链恢复为成功
+ok 32 - 1066 流式失败不留半份文件，按既有重试链恢复为成功
+  ---
+  duration_ms: 17.0547
+  type: 'test'
+  ...
+# Subtest: 1066 小版缺体积证据时不误选，按原图安全流式
+ok 33 - 1066 小版缺体积证据时不误选，按原图安全流式
+  ---
+  duration_ms: 1.2877
+  type: 'test'
+  ...
+# Subtest: 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+ok 34 - 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+  ---
+  duration_ms: 1.8303
+  type: 'test'
+  ...
+# Subtest: 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+ok 35 - 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+  ---
+  duration_ms: 0.329
+  type: 'test'
+  ...
+# Subtest: 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+not ok 36 - 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+  ---
+  duration_ms: 197.1142
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1070-unfinished-resume.test.js:7:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+ok 37 - 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+  ---
+  duration_ms: 56.3657
+  type: 'test'
+  ...
+# Subtest: 708 无显式点击不建立任务，显式点击只建立被点的那一条
+not ok 38 - 708 无显式点击不建立任务，显式点击只建立被点的那一条
+  ---
+  duration_ms: 217.8537
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-explicit-click-only.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-explicit-click-only.test.js:9:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "708 无显式点击不建立任务，显式点击只建立被点的那一条" at tests\\unit\\download\\708-explicit-click-only.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+ok 39 - 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  ---
+  duration_ms: 2.3068
+  type: 'test'
+  ...
+# Subtest: 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+not ok 40 - 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  ---
+  duration_ms: 206.4271
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-platform-identity.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-platform-identity.test.js:34:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+not ok 41 - 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  ---
+  duration_ms: 180.0824
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-platform-identity.test.js:40:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-platform-identity.test.js:42:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Error: Test "708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId" at tests\\unit\\download\\708-platform-identity.test.js:32:1 generated asynchronous activity after the test ended. This activity created the error "Error: invalid_request" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）" at tests\\unit\\download\\708-platform-identity.test.js:40:1 generated asynchronous activity after the test ended. This activity created the error "Error: invalid_request" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 709 相似簇请求只落选中成员，其余簇成员不建立任务
+not ok 42 - 709 相似簇请求只落选中成员，其余簇成员不建立任务
+  ---
+  duration_ms: 209.9153
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\709-cluster-single-member.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/709-cluster-single-member.test.js:20:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "709 相似簇请求只落选中成员，其余簇成员不建立任务" at tests\\unit\\download\\709-cluster-single-member.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+not ok 43 - 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+  ---
+  duration_ms: 199.021
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\710-local-complete-skip.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/710-local-complete-skip.test.js:13:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变" at tests\\unit\\download\\710-local-complete-skip.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 44 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 1.419
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 45 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 55.234
+  type: 'test'
+  ...
+# Subtest: 711 多页作品只落被点页，其他页不建任务
+not ok 46 - 711 多页作品只落被点页，其他页不建任务
+  ---
+  duration_ms: 192.0985
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\711-pixiv-page-unit.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/711-pixiv-page-unit.test.js:11:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "711 多页作品只落被点页，其他页不建任务" at tests\\unit\\download\\711-pixiv-page-unit.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+not ok 47 - 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+  ---
+  duration_ms: 204.0736
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-no-batch-download.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/712-no-batch-download.test.js:18:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "712 批量请求被拒绝且不落任何任务，单张请求仍可用" at tests\\unit\\download\\712-no-batch-download.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+not ok 48 - 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+  ---
+  duration_ms: 201.3707
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-single-batch-gate.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception: 已解析单位入口不再判批量形态'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/712-single-batch-gate.test.js:8:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 713 进行中仍可建第二个独立任务，两条同时运行
+not ok 49 - 713 进行中仍可建第二个独立任务，两条同时运行
+  ---
+  duration_ms: 205.0874
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\713-parallel-independent.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/713-parallel-independent.test.js:13:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "713 进行中仍可建第二个独立任务，两条同时运行" at tests\\unit\\download\\713-parallel-independent.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "713 进行中仍可建第二个独立任务，两条同时运行" at tests\\unit\\download\\713-parallel-independent.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 714 失败自动重试且无暂停/取消公开面
+not ok 50 - 714 失败自动重试且无暂停/取消公开面
+  ---
+  duration_ms: 201.2493
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\714-continuous-retry.test.js:6:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 715 重启后未完成（pending/running）任务自动恢复并完成
+not ok 51 - 715 重启后未完成（pending/running）任务自动恢复并完成
+  ---
+  duration_ms: 184.751
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\715-restart-resume.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/715-restart-resume.test.js:12:34)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "715 重启后未完成（pending/running）任务自动恢复并完成" at tests\\unit\\download\\715-restart-resume.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "715 重启后未完成（pending/running）任务自动恢复并完成" at tests\\unit\\download\\715-restart-resume.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+not ok 52 - 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+  ---
+  duration_ms: 183.0038
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\716-original-format.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/716-original-format.test.js:14:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒" at tests\\unit\\download\\716-original-format.test.js:8:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 717 进度面板带角标、可展开，失败任务保留并自动重试
+not ok 53 - 717 进度面板带角标、可展开，失败任务保留并自动重试
+  ---
+  duration_ms: 202.6024
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-panel-progress.test.js:6:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 717 在办状态唯一：面板分类与仓储有效任务查询同源
+not ok 54 - 717 在办状态唯一：面板分类与仓储有效任务查询同源
+  ---
+  duration_ms: 199.4328
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-task-status-authority.test.js:7:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/717-task-status-authority.test.js:13:87)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "717 在办状态唯一：面板分类与仓储有效任务查询同源" at tests\\unit\\download\\717-task-status-authority.test.js:7:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+not ok 55 - 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+  ---
+  duration_ms: 209.8049
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\718-completed-history.test.js:6:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+not ok 56 - 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+  ---
+  duration_ms: 208.7286
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\719-remove-artist-terminates.test.js:6:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+not ok 57 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 339.4888
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-file-read-error-retry.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-file-read-error-retry.test.js:60:57
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-file-read-error-retry.test.js:14:31)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-file-read-error-retry.test.js:60:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "720 验证读取故障进入失败终态并清理，不终止进程，重试后成功" at tests\\unit\\download\\720-file-read-error-retry.test.js:28:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+not ok 58 - 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+  ---
+  duration_ms: 253.5864
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:20:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'target_rel_path')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:30:48)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 高度不足 770 视为错误规格：不落盘
+not ok 59 - 720 高度不足 770 视为错误规格：不落盘
+  ---
+  duration_ms: 237.7331
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:46:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:53:41
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:11:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:53:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 宽高同时达到 1700x770 才完成并原字节落盘
+not ok 60 - 720 宽高同时达到 1700x770 才完成并原字节落盘
+  ---
+  duration_ms: 247.8386
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:60:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:68:41
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:11:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:68:9)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Error: Test "720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成" at tests\\unit\\download\\720-obtained-size-admission.test.js:20:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "720 高度不足 770 视为错误规格：不落盘" at tests\\unit\\download\\720-obtained-size-admission.test.js:46:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "720 宽高同时达到 1700x770 才完成并原字节落盘" at tests\\unit\\download\\720-obtained-size-admission.test.js:60:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+not ok 61 - 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+  ---
+  duration_ms: 342.4665
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-reject-release-retry.test.js:38:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'stream')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-reject-release-retry.test.js:76:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试" at tests\\unit\\download\\720-reject-release-retry.test.js:38:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+ok 62 - 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+  ---
+  duration_ms: 214.9069
+  type: 'test'
+  ...
+# Subtest: 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+not ok 63 - 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+  ---
+  duration_ms: 223.2009
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-real-original-skip.test.js:15:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-real-original-skip.test.js:23:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+not ok 64 - 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+  ---
+  duration_ms: 269.1019
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-real-original-skip.test.js:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-real-original-skip.test.js:35:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "721 目标路径已有真实原始文件（未登记索引）时跳过建任务" at tests\\unit\\download\\721-real-original-skip.test.js:15:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下" at tests\\unit\\download\\721-real-original-skip.test.js:29:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+not ok 65 - 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+  ---
+  duration_ms: 232.9314
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\722-no-automatic-corruption-handling.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/722-no-automatic-corruption-handling.test.js:18:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 722 下载域不提供自动损坏处理公开面
+ok 66 - 722 下载域不提供自动损坏处理公开面
+  ---
+  duration_ms: 244.3774
+  type: 'test'
+  ...
+# Error: Test "722 损坏本地原图不被自动检测/重下/修复，文件原样保留" at tests\\unit\\download\\722-no-automatic-corruption-handling.test.js:10:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 723 重复点击沿用同一任务；同作品不同页各自建任务
+not ok 67 - 723 重复点击沿用同一任务；同作品不同页各自建任务
+  ---
+  duration_ms: 251.9068
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\723-single-valid-task.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:14:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 723 等待自动重试的失败任务仍是有效任务，不会重复建
+not ok 68 - 723 等待自动重试的失败任务仍是有效任务，不会重复建
+  ---
+  duration_ms: 251.0057
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\723-single-valid-task.test.js:27:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:37:47
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:7:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:37:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "723 重复点击沿用同一任务；同作品不同页各自建任务" at tests\\unit\\download\\723-single-valid-task.test.js:10:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "723 重复点击沿用同一任务；同作品不同页各自建任务" at tests\\unit\\download\\723-single-valid-task.test.js:10:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "723 等待自动重试的失败任务仍是有效任务，不会重复建" at tests\\unit\\download\\723-single-valid-task.test.js:27:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+not ok 69 - 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+  ---
+  duration_ms: 234.7838
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\724-single-progress-panel.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/724-single-progress-panel.test.js:15:68)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点" at tests\\unit\\download\\724-single-progress-panel.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点" at tests\\unit\\download\\724-single-progress-panel.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+not ok 70 - 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+  ---
+  duration_ms: 293.1596
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\725-auto-retry-only.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/725-auto-retry-only.test.js:27:41
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/725-auto-retry-only.test.js:7:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/725-auto-retry-only.test.js:27:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口" at tests\\unit\\download\\725-auto-retry-only.test.js:10:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+ok 71 - F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+  ---
+  duration_ms: 3.9953
+  type: 'test'
+  ...
+# Subtest: F2 服务模块只导出请求准入公开面，不保留旧名别名
+ok 72 - F2 服务模块只导出请求准入公开面，不保留旧名别名
+  ---
+  duration_ms: 1.2201
+  type: 'test'
+  ...
+# Subtest: 726 同画师跨平台内容键一致时共享已下载状态
+not ok 73 - 726 同画师跨平台内容键一致时共享已下载状态
+  ---
+  duration_ms: 255.399
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:26:47
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:7:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:26:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+not ok 74 - 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+  ---
+  duration_ms: 211.6726
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:41:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:54:47
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:7:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:54:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 726 既有本地文件按实际字节摘要验证一致后可共享状态
+not ok 75 - 726 既有本地文件按实际字节摘要验证一致后可共享状态
+  ---
+  duration_ms: 209.2375
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:81:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Error: Test "726 同画师跨平台内容键一致时共享已下载状态" at tests\\unit\\download\\726-shared-content-status.test.js:14:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态" at tests\\unit\\download\\726-shared-content-status.test.js:41:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "726 既有本地文件按实际字节摘要验证一致后可共享状态" at tests\\unit\\download\\726-shared-content-status.test.js:68:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+ok 76 - 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+  ---
+  duration_ms: 229.3835
+  type: 'test'
+  ...
+# Subtest: 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+ok 77 - 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+  ---
+  duration_ms: 38.4125
+  type: 'test'
+  ...
+# Subtest: 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+ok 78 - 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+  ---
+  duration_ms: 5.5081
+  type: 'test'
+  ...
+# Subtest: 728 同一图片已在队列时不重复建任务，沿用原任务
+not ok 79 - 728 同一图片已在队列时不重复建任务，沿用原任务
+  ---
+  duration_ms: 209.6752
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\728-queue-dedupe.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/728-queue-dedupe.test.js:9:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 728 新选择加入现有队列，按序排在已排队任务之后
+not ok 80 - 728 新选择加入现有队列，按序排在已排队任务之后
+  ---
+  duration_ms: 208.5179
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\728-queue-dedupe.test.js:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/728-queue-dedupe.test.js:38:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "728 同一图片已在队列时不重复建任务，沿用原任务" at tests\\unit\\download\\728-queue-dedupe.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "728 新选择加入现有队列，按序排在已排队任务之后" at tests\\unit\\download\\728-queue-dedupe.test.js:26:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "728 新选择加入现有队列，按序排在已排队任务之后" at tests\\unit\\download\\728-queue-dedupe.test.js:26:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 729 重启保留成功文件，仅恢复未完成任务
+not ok 81 - 729 重启保留成功文件，仅恢复未完成任务
+  ---
+  duration_ms: 215.4327
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\729-restart-keeps-success.test.js:8:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Subtest: 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+not ok 82 - 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+  ---
+  duration_ms: 210.8367
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\730-restart-from-scratch.test.js:12:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/730-restart-from-scratch.test.js:24:41
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/730-restart-from-scratch.test.js:9:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/730-restart-from-scratch.test.js:24:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "730 失败后重试从头取整份并覆盖残留，成功后不再重下" at tests\\unit\\download\\730-restart-from-scratch.test.js:12:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 731 断网期间不空转、任务留队，恢复后自动完成
+not ok 83 - 731 断网期间不空转、任务留队，恢复后自动完成
+  ---
+  duration_ms: 220.321
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\731-wait-network-recovery.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/731-wait-network-recovery.test.js:22:47
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/731-wait-network-recovery.test.js:7:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/731-wait-network-recovery.test.js:22:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "731 断网期间不空转、任务留队，恢复后自动完成" at tests\\unit\\download\\731-wait-network-recovery.test.js:10:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+not ok 84 - 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+  ---
+  duration_ms: 208.0306
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\732-background-progress.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/732-background-progress.test.js:11:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "732 取件未结束时请求已返回，后台继续且可在任意时刻查进度" at tests\\unit\\download\\732-background-progress.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+not ok 85 - 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+  ---
+  duration_ms: 200.163
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\733-panel-history-visible.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/733-panel-history-visible.test.js:24:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史" at tests\\unit\\download\\733-panel-history-visible.test.js:8:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史" at tests\\unit\\download\\733-panel-history-visible.test.js:8:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 734 新图排在旧队列后，前一张完成才逐张按序推进
+not ok 86 - 734 新图排在旧队列后，前一张完成才逐张按序推进
+  ---
+  duration_ms: 184.0626
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\734-queue-order-infinite-retry.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/734-queue-order-infinite-retry.test.js:30:35)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 734 已发任务失败后不限次数自动重试，任务行只有一条
+not ok 87 - 734 已发任务失败后不限次数自动重试，任务行只有一条
+  ---
+  duration_ms: 140.5911
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\734-queue-order-infinite-retry.test.js:53:1'
+  failureType: 'unhandledRejection'
+  error: 'card_source_unknown'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    resolveCardUnit (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:123:46)
+    async Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:20)
+    async Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:161:22)
+  ...
+# Error: Test "734 新图排在旧队列后，前一张完成才逐张按序推进" at tests\\unit\\download\\734-queue-order-infinite-retry.test.js:14:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "734 新图排在旧队列后，前一张完成才逐张按序推进" at tests\\unit\\download\\734-queue-order-infinite-retry.test.js:14:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "734 新图排在旧队列后，前一张完成才逐张按序推进" at tests\\unit\\download\\734-queue-order-infinite-retry.test.js:14:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+not ok 88 - 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+  ---
+  duration_ms: 178.518
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\735-skip-without-copy.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/735-skip-without-copy.test.js:39:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+not ok 89 - 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+  ---
+  duration_ms: 146.9365
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\735-skip-without-copy.test.js:47:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/735-skip-without-copy.test.js:60:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "735 目标路径已有完整文件时跳过，不重下、不复制、不替换" at tests\\unit\\download\\735-skip-without-copy.test.js:31:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份" at tests\\unit\\download\\735-skip-without-copy.test.js:47:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+not ok 90 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 154.5797
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\737-no-pause-resume-retry.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:48:46
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:10:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:48:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下" at tests\\unit\\download\\737-no-pause-resume-retry.test.js:13:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下" at tests\\unit\\download\\737-no-pause-resume-retry.test.js:13:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+not ok 91 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 153.1687
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\739-session-history.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:26:45
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:10:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:26:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动" at tests\\unit\\download\\739-session-history.test.js:13:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: tests\\unit\\download\\_fixture.js
+ok 53 - tests\\unit\\download\\_fixture.js
+  ---
+  duration_ms: 181.0714
+  type: 'test'
+  ...
+1..92
+# tests 92
+# suites 0
+# pass 42
+# fail 50
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3305.0263

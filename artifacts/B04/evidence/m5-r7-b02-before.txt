@@ -1,0 +1,79 @@
+# B02 红态证据（改前）——切任务的 detail=null 加载空窗销毁组件，主来源详情继承失效
+# 记录时间 2026-11-14；cwd = 仓库根；改前已执行 npm run build（built in 14.55s）
+# 用例：tests/e2e/dashboard/task-main-source-inherit.spec.js（两条，均标 R7B-B02）
+#   1) 进度面主来源 P 跨任务继承（1→3）；2) 最近一轮面主来源 P 跨任务继承（3→1）
+# 载荷：任务 1/3 的详情经后注册路由清掉 Y 可信异常（二审复现口径 newP.hasAnomaly=false），
+#       任务 2 保留异常用于验 Y>P>D 异常优先。
+
+$ npx playwright test tests/e2e/dashboard/task-main-source-inherit.spec.js --project=chromium --reporter=line
+---- 实际输出 ----
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:36:1 › 338/339 R7B-B02 进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗）
+  1) [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:36:1 › 338/339 R7B-B02 进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗） 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('task-source-head-P')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('task-source-head-P') with timeout 5000ms
+      - waiting for getByTestId('task-source-head-P')
+        14 × locator resolved to <button type="button" class="tsp__head" data-v-1ff1af6a="" aria-expanded="false" data-testid="task-source-head-P">…</button>
+           - unexpected value "false"
+
+
+      47 |   await page.locator('[data-testid="task-row"][data-task-id="3"]').click();
+      48 |   await expect(page.getByTestId('task-detail-id')).toHaveText('任务 #3');
+    > 49 |   await expect(page.getByTestId('task-source-head-P')).toHaveAttribute('aria-expanded', 'true');
+         |                                                        ^
+      50 |   await expect(page.getByTestId('task-source-body-P')).toBeVisible();
+      51 |
+      52 |   // 新任务有可信异常时仍按 Y>P>D 异常优先（任务 2 未清异常，走 installTaskRoutes 原载荷）。
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-main-source-inherit.spec.js:49:56
+
+    Error Context: test-results\dashboard-task-main-source-5f1ef-情跨任务继承（真实-detail-null-加载空窗）-chromium\error-context.md
+
+
+[2/2] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:58:1 › 338/339 R7B-B02 最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空
+  2) [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:58:1 › 338/339 R7B-B02 最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('task-last-round').locator('[data-testid="task-last-round-source"][data-source="P"]')
+    Expected: "true"
+    Received: "false"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('task-last-round').locator('[data-testid="task-last-round-source"][data-source="P"]') with timeout 5000ms
+      - waiting for getByTestId('task-last-round').locator('[data-testid="task-last-round-source"][data-source="P"]')
+        14 × locator resolved to <button type="button" data-source="P" class="tlr__card" data-v-630c2018="" aria-expanded="false" data-testid="task-last-round-source">…</button>
+           - unexpected value "false"
+
+
+      75 |   await page.locator('[data-testid="task-row"][data-task-id="1"]').click();
+      76 |   await expect(page.getByTestId('task-detail-id')).toHaveText('任务 #1');
+    > 77 |   await expect(pCard).toHaveAttribute('aria-expanded', 'true');
+         |                       ^
+      78 |   await expect(tlr.getByTestId('task-last-round-detail')).toBeVisible();
+      79 |   // G348：任务 1 无真实低频来源，整组隐藏；父组开合是会话态，切回任务 3 仍展开。
+      80 |   await expect(tlr.getByTestId('other-sources')).toHaveCount(0);
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-main-source-inherit.spec.js:77:23
+
+    Error Context: test-results\dashboard-task-main-source-da0a9-：主来源-P-详情跨任务继承-G352-低频子详情清空-chromium\error-context.md
+
+
+  2 failed
+    [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:36:1 › 338/339 R7B-B02 进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗） 
+    [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:58:1 › 338/339 R7B-B02 最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空 
+
+进程退出码=1（RED）。进度面与最近一轮面切任务后 P 的 aria-expanded 均为 "false"：
+- TasksPage.selectTask:136 先 detail=null → TaskDetail.vue:17 的 v-if="detail" 卸载来源子组件；
+- 新详情到达后重建：进度面 created():124 按 initialSourceOpen（本载荷无异常＝null）初始化，
+  最近一轮面 data():83 openSource=null；原实例 taskId watcher 随实例消失，旧展开键无法传递。
+与二审 r3 R3-B02 实测 afterReconstruction=null / expected="P" 一致。

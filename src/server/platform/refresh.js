@@ -35,6 +35,8 @@ export function createStartupRefresh({
   records,
   publish,
   journal, // 平台事实日志（D5）：未完成核验事实的唯一可读落盘载体
+  observe = null, // 可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
+                  // 只记录观测事实，不改本文件判定与退避分支（§14.1）
   now = () => Date.now(),
 }) {
   let round = null; // 活动轮次状态；null＝无在途轮
@@ -63,7 +65,13 @@ export function createStartupRefresh({
     if (!auth || !auth.cookies) return { ok: false, reason: 'no_credential', retryable: false }; // 交重新授权
     const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
     const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
-    const r = await pool.run(task, (egress) => clients('P').fetchProfileAll(uid, { cookies: auth.cookies, egress }));
+    const rec = observe?.taskRecorder?.(task) ?? null;
+    const r = await pool.run(task, async (egress) => {
+      const token = rec != null ? rec.attempt(egress.port) : null; // 在途观测（B04 §3.3，不改请求行为）
+      const res = await clients('P').fetchProfileAll(uid, { cookies: auth.cookies, egress });
+      if (rec != null) rec.done(token, res);
+      return res;
+    });
     if (r.outcome === 'no_eligible_port' || r.outcome === 'cancelled' || r.outcome === 'error') {
       return { ok: false, reason: r.outcome, retryable: true };
     }

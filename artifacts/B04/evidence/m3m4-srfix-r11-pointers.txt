@@ -1,0 +1,52 @@
+SEQ=205 FIELD=loc PTR=src/server/crawl/settlement.js:24 PRELEN=153 CURLEN=146 IN_RANGE LINE_CHANGED
+   PRE[24]= let latest = null; // { kind, id, ts }
+   CUR[24]= let latest = null; // { kind, id }
+SEQ=259 FIELD=loc PTR=src/server/crawl/settlement.js:85 PRELEN=153 CURLEN=146 IN_RANGE LINE_SAME
+   PRE[85]= if (group.every((r) => r.content_key == null && r.resolution == null)) {
+   CUR[85]= if (group.every((r) => r.content_key == null && r.resolution == null)) {
+SEQ=615 FIELD=loc PTR=src/server/crawl/engine.js:88—91 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[88]= kind: 'pair',
+   CUR[88]= // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
+SEQ=615 FIELD=loc PTR=engine.js:122—131 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[122]= repository.updateTask(task.id, { progressJson: JSON.stringify({ account: a, record: r + 1 }) });
+   CUR[122]= if (!repository.roundHasUnsettledTasks(task.round_id)) gates.markScanComplete(task.round_id);
+SEQ=621 FIELD=loc PTR=src/server/crawl/engine.js:94—99 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[94]= similarityOk: Boolean(similarityReceipt?.ok),
+   CUR[94]= for (let a = progress.account; a < accounts.length; a += 1) {
+SEQ=622 FIELD=loc PTR=src/server/crawl/engine.js:88—91 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[88]= kind: 'pair',
+   CUR[88]= // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
+SEQ=624 FIELD=loc PTR=src/server/crawl/engine.js:34—40 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[34]= if (result.result === 'revisited') {
+   CUR[34]= if (result.result === 'revisited') {
+SEQ=625 FIELD=loc PTR=src/server/main.js:292—294 PRELEN=363 CURLEN=363 IN_RANGE LINE_SAME
+   PRE[292]= ...createIdentifyRoutes({ repo }),
+   CUR[292]= ...createIdentifyRoutes({ repo }),
+SEQ=626 FIELD=loc PTR=src/server/crawl/engine.js:138 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[138]= }
+   CUR[138]= }
+SEQ=630 FIELD=loc PTR=src/server/crawl/engine.js:147—159 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[147]= const task = scheduler.claimNext();
+   CUR[147]= async function enqueueRescan({ retryPass = false } = {}) {
+SEQ=632 FIELD=loc PTR=src/server/crawl/engine.js:143—144 PRELEN=187 CURLEN=175 IN_RANGE LINE_CHANGED
+   PRE[143]= // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
+   CUR[143]= }
+SEQ=635 FIELD=loc PTR=src/server/crawl/engine.js:47—50 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+   CUR[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+SEQ=637 FIELD=loc PTR=src/server/crawl/engine.js:34—40 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[34]= if (result.result === 'revisited') {
+   CUR[34]= if (result.result === 'revisited') {
+SEQ=825 FIELD=loc PTR=src/server/main.js:41—44 PRELEN=363 CURLEN=363 IN_RANGE LINE_SAME
+   PRE[41]= import { createPortObserver } from './crawl/port-observer.js';
+   CUR[41]= import { createPortObserver } from './crawl/port-observer.js';
+SEQ=827 FIELD=loc PTR=main.js:256 PRELEN=363 CURLEN=363 IN_RANGE LINE_SAME
+   PRE[256]= });
+   CUR[256]= });
+SEQ=1033 FIELD=loc PTR=src/server/crawl/engine.js:30—74 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[30]= // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
+   CUR[30]= // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
+SEQ=1038 FIELD=loc PTR=src/server/crawl/engine.js:47—50 PRELEN=187 CURLEN=175 IN_RANGE LINE_SAME
+   PRE[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+   CUR[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+POINTER_SCAN hits=17 over_eof=0 line_changed=7

@@ -1,0 +1,46 @@
+# r7 附录 A 复现脚本在 r9 候选上的复跑（据实登记，非产品回归）
+# 本文件是「证据诚实性」留档，不是改后验收证据；改后验收证据＝m3m4-srfix-r9-ndu.txt / page-facts-pending.test.js（真实 engine 链）。
+
+## 命令
+$ node D:/tmp/r8-fr7-repro.mjs        # 施工一审 r7 附录 A 原样脚本，未改一字
+
+## 该脚本在 r9 候选上的实际输出（exit=0）
+[N 无历史行（259 基准）] pend.result=work_linked_page_pending versionRows=0 totalKnown=false states=[]
+[N 无历史行（259 基准）] summary.kpis.newPages=null  (259 应为 null=未知)
+[D 有历史 P 行（读面扩开副作用）] pend.result=work_linked_page_pending versionRows=3 totalKnown=true states=["previous","previous","previous"]
+[D 有历史 P 行（读面扩开副作用）] summary.kpis.newPages=0  (259 应为 null=未知)
+
+## 为什么 D 仍显示 totalKnown=true（结构性说明，非缺陷）
+该脚本是「短路链」：
+  - 直接 createAdmission(f.db).admitSourceRecord(...) 造历史行与本轮 pending 结果；
+  - 直接 f.addWork(...)（测试夹具，repository.recordWork）伪造 crawl_work 行；
+  - 直接 createSettlement(...).workFacts(...) 读页事实；
+  - 全程没有调用 engine.processRecord（src/server/crawl/engine.js:32）。
+r9 的修复机制是「事件写在 engine.processRecord 与 crawl_work 行同一处」：
+  - src/server/crawl/engine.js:33  admission.admitSourceRecord
+  - src/server/crawl/engine.js:41  gates.submitCandidate -> crawl_work 行
+  - src/server/crawl/engine.js:53-60 if (record.pagesPending) appendTaskEvent(kind='page_facts_pending')
+短路脚本伪造了 crawl_work 行却没经过 engine，故库里「有 crawl_work 行、无 page_facts_pending 事件」——
+这是生产不可达状态（r8 时代没有事件概念，短链才与真实链同形；r9 后两者不再同形）。
+
+## 生产写入点唯一性核对（src 全仓 grep，非测试夹具）
+$ grep -rn "recordWork\|submitCandidate" src/server/crawl/*.js
+src/server/crawl/engine.js:41:    gates.submitCandidate({
+src/server/crawl/gates.js:12:    submitCandidate({ roundId, source, workId, artistId }) {
+src/server/crawl/gates.js:13:      return repository.recordWork({ roundId, source, workId, artistId, releaseState: 'candidate', now: clock() });
+src/server/crawl/repository.js:191:    recordWork({ roundId, source, workId, artistId, releaseState, now }) {
+=> 生产里 crawl_work 行的唯一写者＝engine.processRecord -> gates.submitCandidate -> repository.recordWork。
+   任何 pagesPending 记录要成为 workFacts 的输入（crawl_work 行），必过 engine.processRecord，
+   而该调用必写 page_facts_pending 事件；「有行无事件」在生产中无法构造。
+另：src/server/platform/works/backfill.js:14-27 的 runBackfill 虽也直接调 admission，
+   但它只汇总准入结果、不写 crawl_work 行（src/server/main.js:196 / refresh.js:87 两处调用），
+   因此不进 workFacts 读面，不构成第二条可达路径。
+
+## 改后权威复现（真实 engine->admission 链，派单硬要求 4）
+$ node artifacts/B04/evidence/m3m4-srfix-r9-ndu.mjs
+[N 无历史行 + 取页失败（259 基准）] chain=engine->admission versionRows=0 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[D 有历史 P 行 + 取页失败（E01 阻断）] chain=engine->admission versionRows=3 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[U 有历史 P 行 + 取页成功内容未变] chain=engine->admission versionRows=3 pageFactsPendingEvents=0 totalKnown=true states=["previous","previous","previous"] newPages=0
+NDU_ASSERT_OK=true
+NDU_EXIT=0
+=> D：totalKnown true->false、newPages 0->null（阻断已闭）；U 仍 true/0（未误判）；N 防回归。

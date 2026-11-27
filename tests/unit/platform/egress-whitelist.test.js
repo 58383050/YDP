@@ -26,6 +26,16 @@ const EGRESS_WHITELIST = new Set([
   // M4/M5：port-pool 消费方 refresh.js、works/backfill.js、works/metadata.js 经 refresh 接线后登记
   // B04（方案 §2.4/§3.3）：抓取引擎登记（M1）。crawl/port-observer.js 属 M3、随其里程碑登记。
   'src/server/crawl/engine.js',
+  // B04 M3（方案 §8.6/§11 P8）：端口出口观测（seq 239 登记链）——经既有 http-get 以
+  // egress:{kind:'port'} 逐候选口做一次公网出口回显（echoUrl 组合根注入）；每批登记同法。
+  'src/server/crawl/port-observer.js',
+  // B05 M4（方案 §5.2）：预览高清取图——候选 URL 只由适配器既有方法解析，字节只经本通道
+  // 出网（binary 读法）；不写库、不写盘、不改正式选源。
+  'src/server/preview/hd.js',
+  // B06 M1：正式原图取件（seq 716 原始字节），经唯一出网点 binary 读法；不写库、不改格式。
+  'src/server/download/transfer.js',
+  // B06 M3：普通封面缺失时远端取图（seq 742/750），经唯一出网点 binary 读法。
+  'src/server/cover/fetcher.js',
 ]);
 
 function walk(dir, exts) {
@@ -67,6 +77,11 @@ test('裁定三 前端展示层无绝对外部 URL 与其他网络 API；fetch/E
   const files = walk(WEB, ['.js', '.vue']);
   assert.ok(files.length > 0, '扫描非空');
   const BANNED = /XMLHttpRequest|WebSocket|http-get|https?:\/\//;
+  // 动态同源地址的唯一例外：预览取图的地址由 hdUrlOf 产出（'/api/preview/hd/…' 同源相对路径），
+  // 静态扫描改为「该文件唯一一次 fetch 的实参必须是 hdUrlOf(card) 的结果」，不放开其他动态地址。
+  const DYNAMIC_SAME_ORIGIN = new Map([
+    ['src/web/waterfall/PreviewImage.vue', 'const target = hdUrlOf(card);'],
+  ]);
   const FETCH_ALL = /\bfetch\s*\(/g;
   const FETCH_API_LITERAL = /\bfetch\s*\(\s*['"`]\/api\//g;
   const ES_ALL = /\bnew\s+EventSource\s*\(/g;
@@ -78,11 +93,21 @@ test('裁定三 前端展示层无绝对外部 URL 与其他网络 API；fetch/E
       false,
       `${rel(f)} 不得含绝对外部 URL 或其他网络 API（外链只能是 a[href] 导航）`,
     );
-    assert.equal(
-      (text.match(FETCH_ALL) ?? []).length,
-      (text.match(FETCH_API_LITERAL) ?? []).length,
-      `${rel(f)} 的 fetch 只允许以 '/api/…' 相对路径字面量发起（§5.3 只读本地 /api）`,
-    );
+    const fetchCount = (text.match(FETCH_ALL) ?? []).length;
+    const dynamicMarker = DYNAMIC_SAME_ORIGIN.get(rel(f));
+    if (dynamicMarker) {
+      assert.equal(fetchCount, 1, `${rel(f)} 只允许一次预览取图 fetch`);
+      assert.ok(
+        text.includes(dynamicMarker),
+        `${rel(f)} 唯一 fetch 的地址必须由 hdUrlOf 构造（同源 /api/preview/hd，§5.3）`,
+      );
+    } else {
+      assert.equal(
+        fetchCount,
+        (text.match(FETCH_API_LITERAL) ?? []).length,
+        `${rel(f)} 的 fetch 只允许以 '/api/…' 相对路径字面量发起（§5.3 只读本地 /api）`,
+      );
+    }
     assert.equal(
       (text.match(ES_ALL) ?? []).length,
       (text.match(ES_API_LITERAL) ?? []).length,

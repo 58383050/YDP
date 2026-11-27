@@ -1,0 +1,6 @@
+﻿
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承 (793ms)
+
+  1 passed (2.7s)

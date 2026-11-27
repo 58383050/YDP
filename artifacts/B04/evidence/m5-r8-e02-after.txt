@@ -1,0 +1,9 @@
+COMMAND: npx playwright test tests/e2e/dashboard/results-kpi.spec.js --project=chromium --reporter=line --grep "共享外框仅包围三 KPI"
+PHASE: AFTER (GREEN expected) - 外框三声明已迁到 .bkc__cards；npm run build 重建后取新 bundle
+---- OUTPUT ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:216:1 › 452-09/454-08 共享外框仅包围三 KPI，不包围「最近核实」行，且两者间不新增分隔线
+  1 passed (2.6s)
+PLAYWRIGHT_EXIT=0

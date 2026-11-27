@@ -1,0 +1,12 @@
+﻿
+Running 7 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:17:1 › 334 只有主来源的任务：进度/最近一轮/历史三面都不渲染空的「其他来源」组 (703ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:34:1 › 331/332/333 低频来源 K/Q：三面都进统一父组、默认收起、三主卡身份不变 (598ms)
+  ok 3 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知 (502ms)
+  ok 4 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承 (642ms)
+  ok 5 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:118:1 › 336/337 最近一轮面（无更具体局部 Locked）：多个低频来源详情可同时展开、再点只收自身 (574ms)
+  ok 6 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:136:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置 (552ms)
+  ok 7 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置 (585ms)
+
+  7 passed (6.7s)

@@ -1,0 +1,26 @@
+== fp (src+tests manifest) ==
+FILE=400 BYTES=26496
+SHA=7545990fe4da4245bbb28deedf0710bc8d6b9c3b42e6b24e3de8edd17bbab6d5
+
+== size ==
+ALL_COUNT=2
+CODE_COUNT=0
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json
+388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+
+== touched (find src tests -newermt 09:00) ==
+src/server/waterfall/prefs.js
+src/server/waterfall/repository.js
+src/server/waterfall/routes.js
+src/server/waterfall/snapshot.js
+src/server/waterfall/view.js
+src/web/waterfall/WaterfallCard.vue
+tests/e2e/waterfall/rotate-download.spec.js
+tests/integration/waterfall/snapshot-scope.test.js
+tests/integration/waterfall/view.test.js
+
+== dist newer than sources ==
+-rw-r--r-- 1 24964 197609 359863 09:37:55 dist/web/assets/index-mNRxUe5O.js
+
+== zero accessor ==
+0

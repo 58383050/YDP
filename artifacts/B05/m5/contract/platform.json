@@ -1,0 +1,25 @@
+{
+  "domain": "platform",
+  "modules": [
+    {
+      "id": "platform/artist-panel-stream",
+      "path": "src/server/artist-panel/stream.js",
+      "kind": "server",
+      "problem": "在既有 SSE 上发布瀑布流相似事件类",
+      "exports": [
+        "createEventStream",
+        "PANEL_CHANGED",
+        "REVIEW_CHANGED",
+        "CRAWL_CHANGED",
+        "WATERFALL_CHANGED"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-320 相似完成事件类",
+      "seqs": [
+        689
+      ],
+      "sourceRef": "§4:746, §1:27, §2:522",
+      "notes": ""
+    }
+  ]
+}

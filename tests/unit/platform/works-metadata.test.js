@@ -104,5 +104,15 @@ test('613 (1)(2)(4) 标签侧永久失效：既有标签保留、不补抓；暂
   assert.deepEqual(JSON.parse(row1.tags_json), ['y1'], '既有标签保留');
   // metadata 不提供批量回访/补抓入口（605 (1)/613 (2)）
   const meta = createMetadata(db, { priority: createPriorityResolver(db) });
-  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit']);
+  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit', 'tagsOf']);
+});
+
+test('tagsOf 对外投影：有标签返回数组、无记录返回 []', (t) => {
+  const db = freshDb(t);
+  const workId = seedWorkWithSources(db, [{ source: 'Y', sourcePid: '1', contentKey: 'a' }]);
+  const metadata = createMetadata(db, { priority: createPriorityResolver(db) });
+  assert.deepEqual(metadata.tagsOf(workId), [], '无记录＝空集');
+  metadata.applyVisit({ workId, source: 'Y', tags: ['风景', '天空'], now: 2 });
+  assert.deepEqual(metadata.tagsOf(workId), ['风景', '天空'], '有标签＝数组');
+  assert.deepEqual(metadata.tagsOf('no-such-work'), [], '未知作品＝空集');
 });

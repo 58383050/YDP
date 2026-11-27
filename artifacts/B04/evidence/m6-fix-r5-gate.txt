@@ -1,0 +1,39 @@
+# B04 M6 整改 r5 · 主控独立 gate（2026-11-15 05:09—05:12）
+# 执行方：主控（非整改方自报）；命令与末行原文
+
+## 1 node --test
+tests 885 / suites 0 / pass 884 / fail 0 / cancelled 0 / skipped 1 / todo 0
+duration_ms 20110.24
+EXIT=0
+
+## 2 校验器（末行）
+node tools/verify-batch-plan.mjs    -> PASS V1–V7
+node tools/verify-schedule.mjs      -> PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+node tools/verify-batch-table.mjs B04 -> PASS BATCH-TABLE B04（已实现 227 / 未实现 84 / 待依赖 4）
+node tools/verify-readers.mjs       -> PASS ZERO-READER keys=823
+
+## 3 单文件体积（代码扩展名 > 20000 B）
+GT20000_CODE=0
+
+## 4 build
+vite v* 580 modules transformed / built in 19.89s
+dist\web\index.html 445 B 05:09:47
+dist\web\assets\index-DPsdcWdv.js 307731 B 05:09:47
+dist\web\assets\index-DYp22z-n.css 753045 B 05:09:47
+
+## 5 e2e（吃掉上一段 dist）
+npx.cmd playwright test --reporter=line
+232 passed (1.5m)
+EXIT=0
+
+## 6 候选 manifest（src+tests 全文件，sha256[:16]+size右对齐8+'  '+path，\n 连接后追加 \n 再 sha256）
+COUNT=355
+BYTES=23570
+SHA=90417482a3cc758576ef97b935c32a19d41508c07836616fb4ef9f0b74730098
+
+## 7 改动范围（本轮 r5 只应触 2 文件）
+M src/server/crawl/engine.js
+M tests/integration/crawl/failure-stage.test.js
+（其余 M/?? 均为 M1—M6 未提交存量，与 r5 无关）
+
+GATE: PASS（7/7）

@@ -1,0 +1,47 @@
+# r12 自造红态记录（M2R11-01）与还原校验
+# 时间：2026-11-16 08:1x—08:20（本机）
+# 说明：本节为命令与输出节选（逐字保留判定行），完整过程见 r12 报告 §4.1。
+#       还原脚本 /d/tmp/r12-red.py 只做两处替换（删 409 判据行、恢复旧三元式），不触碰其他文件。
+
+## 1) 造红：临时把 routes.js 还原成 r11 时的形态
+$ python -B /d/tmp/r12-red.py
+RED_APPLIED 5347
+
+（原文件 5376 B → 红态 5347 B：-72 B 判据行 +43 B 旧三元式）
+
+## 2) 跑目标用例（红）
+$ node --test tests/integration/waterfall/snapshot-scope.test.js
+✖ 122 同一文档刷新后旧版本 seek 仍 409；不存在的文档不静默新建 (…ms)
+  AssertionError [ERR_ASSERTION]: 200 !== 409
+      at TestContext.<anonymous> (…\tests\integration\waterfall\snapshot-scope.test.js:106:12)
+RED_EXIT=1
+
+判读：失败点正是新加断言 `assert.equal(noDoc.status, 409)`（:106），
+即「缺 viewId 的 refresh 返回 200」——红态由被测代码造成，不由测试自身缺陷造成。
+
+## 3) 还原（按开轮字节）
+$ cp /d/tmp/routes-r12-orig.js "src/server/waterfall/routes.js"
+RESTORED_SHA 521493cbfe2d13816e54ab53b946943847e5f1cf1fb46885b26917c1e9aa2f2b
+MATCH True SIZE 5376
+
+## 4) 转绿复跑
+$ node --test tests/integration/waterfall/snapshot-scope.test.js
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+GREEN_EXIT=0
+
+## 5) 还原后指纹（与开轮一致）
+$ node /d/tmp/b05-fp.cjs
+FILE=400 BYTES=26496
+SHA=4a85a04f42a4188c09389ded76f24ed02df1e948a774621ae253e811fe607903
+
+## 6) 收尾再核（08:27）
+$ node -e "…sha256(routes.js)…"
+SIZE=5376
+SHA=521493cbfe2d13816e54ab53b946943847e5f1cf1fb46885b26917c1e9aa2f2b
+
+## 7) M2R11-02 红态未自造
+本轮未重建旧 bundle（黑名单 UI 的红态需回滚 .vue 并重建 dist，改动面远大于判据收益）。
+判据改用三条独立证据：整改红态失败行（blacklist.spec.js:146:55，与现行同一断言行）、
+机制（旧 put 无 catch ⇒ 网络失败时不存在设置 message 的代码路径）、r11 独立实测（puts 停在 1）。

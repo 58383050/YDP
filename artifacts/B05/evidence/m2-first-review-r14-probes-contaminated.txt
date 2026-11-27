@@ -1,0 +1,66 @@
+# 本轮归档重跑被并发还原污染的那一次（节选，仅收录当时实际捕获的行）
+# 时刻：2026-11-16 11:27—11:28（本机）
+# 背景：跑探针 B 期间工作树被仓外进程临时还原成 M2S10-01 未修状态；
+#       11:28:41 还原为修后状态后本席重跑，正式证据见 m2-first-review-r14-probes.txt。
+# 说明：本文件是节选而非完整重定向文件——完整输出被后续重跑覆盖，
+#       此处只保留当时确实打印并在会话中核对过的行，不做补写。
+
+== r14-a.mjs 段（同一次运行，11 项全 PASS）==
+RESULT A_INITIAL_CONTRACT=PASS
+RESULT A_LOAD_MORE_SAME_DOC=PASS
+RESULT A_LAST_PAGE_NO_ENTRY=PASS
+RESULT A_JUMP_REPLACE=PASS
+RESULT A_REFRESH_VERSION_MONOTONIC=PASS
+RESULT A_FAIL_409_NO_WRITE=PASS
+RESULT A_FAIL_500_NO_WRITE=PASS
+RESULT B_EMPTY_CONTRACT=PASS
+RESULT C_BOOT_500_NO_HALF_STATE=PASS
+RESULT D_STORE_INITIAL_BEFORE_COMMIT=PASS
+RESULT D_COMMIT_WRITES_ONCE=PASS
+R14A_FAILURES=0
+EXIT=0
+
+== r14-b.mjs 段（同一次运行，3 项 FAIL —— 被还原后的旧实现所致）==
+B_STORE_INITIAL={"viewId":null,"version":0,"page":1,"strict":""}
+RESULT B_STORE_INITIAL_USABLE=PASS
+B_SETTER_LEGAL={"viewId":"wf-9-1700000000000","version":7,"page":3,"strict":""}
+RESULT B_SETTER_LEGAL_IDENTITY=PASS
+B_SETTER_RAW_PASSTHROUGH={"viewId":"null","version":0,"page":1}
+RESULT B_SETTER_NO_REPAIR=FAIL Expected values to be strictly equal:
++ actual - expected
+
++ 'null'
+- 'undefined'
+
+B_SETTER_NO_ARGS={"viewId":"null","version":"0","page":"1"}
+RESULT B_SETTER_NO_DEFAULTS=FAIL Expected values to be strictly deep-equal:
++ actual - expected
+
+  {
++   page: '1',
++   version: '0',
++   viewId: 'null'
+-   page: 'undefined',
+-   version: 'undefined',
+-   viewId: 'undefined'
+  }
+
+B_STRICT_KEEP={"fromNumber":"","fromString":"strict"}
+RESULT B_STRICT_UNTOUCHED=PASS
+B_SOURCE_SCAN={"patterns":{"nullishArray":true,"nullishZero":true,"numberOr":true,"isInteger":true,"throwInApply":false,"devAssert":false,"defaultParam":false,"setterWrites":["wf.viewId =","wf.version =","wf.page ="]},"applyViewLen":1802,"setterLen":275}
+RESULT B_NO_SECOND_FALLBACK=FAIL Expected values to be strictly equal:
+
+true !== false
+
+B_SETTER_CALLERS=["src/web/waterfall/WaterfallPage.vue:150"]
+RESULT B_SINGLE_WRITE_ENTRY=PASS
+B_APPLYVIEW_LINES=["140:     applyView(payload, { append = false } = {}) {","141:       if (this._isDestroyed) return false;","142:       // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；","143:       // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。","144:       const pageItems = payload.items ?? [];","145:       // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；","146:       // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。","147:       this.items = append ? [...this.items, ...pageItems] : pageItems;","148:       this.pageCount = payload.pageCount ?? 0;","149:       this.pageCountKnown = payload.pageCountKnown === true;","150:       setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });","151:       this.writeAnchor();","152:       return true;","153:     },"]
+
+R14B_FAILURES=3
+EXIT=1
+
+== 判读 ==
+B 段三项 FAIL 的原因不是被测实现退步，而是那一刻工作树是 r10 判定的旧实现：
+:144 `payload.items ?? []`、:148 `payload.pageCount ?? 0`、setter 修补（setterLen 275）都在位。
+11:28:41 还原为修后状态（sha 6766aae6…／96ffcd79…）后重跑，B 段 8 项全 PASS，
+正式证据见 m2-first-review-r14-probes.txt。

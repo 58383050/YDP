@@ -1,0 +1,568 @@
+{
+  "batch": "B06",
+  "rows": {
+    "23": {
+      "id": "G-CAND-28",
+      "loc": "src/server/download/runner.js:60; src/server/download/repository.js:131",
+      "plan": "B06 M2：负向规则——不新增独立剩余磁盘空间保护，保留失败恢复与重试，不强行删除文件或任务。",
+      "ev": "tests/unit/download/23-no-disk-space-guard.test.js",
+      "status": "已实现"
+    },
+    "30": {
+      "id": "G-CAND-35",
+      "loc": "src/server/platform/limits.js:11; src/server/download/transfer.js:20",
+      "plan": "B06 M2：负向规则——不新增用户自定义原图下载带宽上限，不增加手动暂停能力。",
+      "ev": "tests/unit/download/30-no-bandwidth-limit.test.js",
+      "status": "已实现"
+    },
+    "54": {
+      "id": "G-CAND-59",
+      "loc": "src/server/download/writer.js:74",
+      "plan": "B06 M2：负向规则——不额外生成旁侧 JSON/文本元数据文件，原图字节不变。",
+      "ev": "tests/unit/download/54-no-sidecar-metadata.test.js",
+      "status": "已实现"
+    },
+    "61": {
+      "id": "G-CAND-66",
+      "loc": "src/server/download/service.js:239; src/web/waterfall/download-actions.js:11",
+      "plan": "B06 M2：负向规则——不新增保存前独立磁盘容量风险提醒。",
+      "ev": "tests/unit/download/61-no-disk-warning.test.js",
+      "status": "已实现"
+    },
+    "69": {
+      "id": "G-CAND-75",
+      "loc": "src/server/platform/ui-pref-catalog.js:14; src/server/crawl/task-routes.js:49; src/server/preview/cache.js:23; src/web/shell/SettingsDialog.vue:197",
+      "plan": "B06 M3：注册 hd_preview_cache_max_bytes 正整数偏好键，preview/cache 动态容量淘汰且不中断在途/已打开预览，SettingsDialog 接线（GM-195 无手动清空）。",
+      "ev": "tests/integration/preview/69-hd-cache-max-bytes.test.js; tests/integration/preview/preview-cache.test.js",
+      "status": "已实现"
+    },
+    "71": {
+      "id": "G-CAND-77",
+      "loc": "src/server/download/card-resolver.js:82; src/web/waterfall/PreviewDialog.vue:153",
+      "plan": "B06 M2：正式下载按 P>Y>D 及临时/永久判定执行，高清预览与下载面板不新增取图平台/临时回退可见状态。",
+      "ev": "tests/unit/download/71-source-priority-no-preview-fallback-state.test.js; tests/unit/download/r1-r7-fixes.test.js",
+      "status": "已实现"
+    },
+    "73": {
+      "id": "G-CAND-79",
+      "loc": "src/web/waterfall/CardActions.vue:28; src/web/waterfall/DownloadPanel.vue:6",
+      "plan": "B06 M2：负向规则——不新增下载前预计像素尺寸或预计文件大小展示。",
+      "ev": "tests/unit/download/73-no-estimated-size-display.test.js",
+      "status": "已实现"
+    },
+    "77": {
+      "id": "G-CAND-83",
+      "loc": "src/server/image/format.js:155; src/server/image/format.js:316; src/server/image/format.js:368; src/server/image/format.js:375; src/server/download/size-admission.js:24; src/server/download/writer.js:93; src/server/preview/hd.js:45; src/server/cover/fetcher.js:148; src/server/similarity/comparator.js:97; src/server/library/naming.js:24",
+      "plan": "B06 M5 整改 T2：统一 ByteSource 抽象（内存 Uint8Array 与磁盘文件 4 KiB 滑动窗偏移直读）彻底消除流式文件 64 KiB 前缀截断；静态 AVIF 经原字节保存、高清预览、封面缩放与相似度入簇全链验收。",
+      "ev": "tests/integration/image/77-static-avif-chain.test.js; tests/unit/preview/preview-format.test.js",
+      "status": "已实现"
+    },
+    "79": {
+      "id": "G-CAND-85",
+      "loc": "src/server/platform/ui-pref-catalog.js:17; src/server/cover/cache.js:33",
+      "plan": "B06 M3：负向规则——不新增自定义缓存目录或磁盘键，普通封面长期缓存默认置于 dataDir/cover，与高清临时缓存分开。",
+      "ev": "tests/unit/preview/79-no-custom-cache-dir.test.js",
+      "status": "已实现"
+    },
+    "80": {
+      "id": "G-CAND-86",
+      "loc": "src/server/image/format.js:155; src/server/image/format.js:316; src/server/image/format.js:368; src/server/image/format.js:375; src/server/download/size-admission.js:24; src/server/download/writer.js:93; src/server/preview/hd.js:45; src/server/cover/fetcher.js:148; src/server/similarity/comparator.js:97; src/server/library/naming.js:24",
+      "plan": "B06 M5 整改 T2：JPEG/PNG/静态 WebP/静态 AVIF 全链闭环且按完整块/箱偏移排除 APNG（含 >64 KiB 大元数据）与动画 JXL（含 >64 KiB 大容器）；静态 JXL 已交付嗅探/原字节保存/高清预览与运行期能力如实探测，缺口＝当前运行期 sharp@0.34.0（sharp-win32-x64 / libvips 8.16.1）未编入 libjxl 解码器，JXL 尺寸准入解码/本地封面缩放/相似度解码段按 BATCH_PLAN §6.1 标为未实现，待更换含 libjxl 的 sharp 构建后闭环。",
+      "ev": "tests/integration/image/80-static-formats-chain.test.js; tests/integration/image/77-static-avif-chain.test.js",
+      "status": "未实现"
+    },
+    "83": {
+      "id": "G-CAND-89",
+      "loc": "src/server/download/panel.js:29; src/web/waterfall/DownloadPanel.vue:19",
+      "plan": "B06 M2：负向规则——不新增下载任务 ETA/倒计时字段与展示。",
+      "ev": "tests/unit/download/83-no-eta-countdown.test.js",
+      "status": "已实现"
+    },
+    "87": {
+      "id": "G-CAND-93",
+      "loc": "src/web/waterfall/CardActions.vue:28; src/server/library/routes.js:63",
+      "plan": "B06 M2：负向规则——不新增复制到额外壁纸整理文件夹入口。",
+      "ev": "tests/unit/download/87-no-wallpaper-copy.test.js",
+      "status": "已实现"
+    },
+    "89": {
+      "id": "G-CAND-95",
+      "loc": "src/server/download/source-selection.js:35; src/server/download/panel.js:13; src/web/waterfall/DownloadPanel.vue:24",
+      "plan": "B06 M2：32MiB 同尺寸小版本优先（DownloadPanel 呈现「可能有损」），无合格小版则流式传输，无阈值/带宽 UI。",
+      "ev": "tests/unit/download/89-large-static-32mib-lossy-notice.test.js; tests/unit/download/1066-static-version-selection.test.js",
+      "status": "已实现"
+    },
+    "708": {
+      "id": "GM-022",
+      "loc": "src/server/download/service.js:239; src/server/download/routes.js:8; src/web/waterfall/download-actions.js:11; src/web/waterfall/DownloadTierMenu.vue:30; src/web/waterfall/WaterfallPage.vue:368; src/web/waterfall/PreviewDialog.vue:153",
+      "plan": "B06 M2：前端点击入口（CardActions 2/3/4、WaterfallPage、PreviewDialog）接线到 POST /api/download/request。",
+      "ev": "tests/unit/download/708-explicit-click-only.test.js; tests/integration/download/708-card-payload.test.js; tests/unit/download/708-frontend-download-wiring.test.js; tests/unit/download/r1-r7-fixes.test.js",
+      "status": "已实现"
+    },
+    "709": {
+      "id": "GM-023",
+      "loc": "src/server/download/service.js:173",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/709-cluster-single-member.test.js",
+      "status": "已实现"
+    },
+    "710": {
+      "id": "GM-024",
+      "loc": "src/server/download/service.js:84",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/unit/download/710-local-complete-skip.test.js; tests/integration/download/710-local-complete-library-scan.test.js",
+      "status": "已实现"
+    },
+    "711": {
+      "id": "GM-028",
+      "loc": "src/server/download/service.js:140; src/server/download/repository.js:36; src/server/download/repository.js:42; src/server/download/repository.js:47",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/711-pixiv-page-unit.test.js",
+      "status": "已实现"
+    },
+    "712": {
+      "id": "GM-054",
+      "loc": "src/server/download/service.js:197; src/server/download/routes.js:10",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/712-no-batch-download.test.js; tests/integration/download/712-batch-route.test.js",
+      "status": "已实现"
+    },
+    "713": {
+      "id": "GM-055",
+      "loc": "src/server/download/runner.js:22; src/server/download/runner.js:21",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/713-parallel-independent.test.js",
+      "status": "已实现"
+    },
+    "714": {
+      "id": "GM-056",
+      "loc": "src/server/download/runner.js:47; src/server/download/runner.js:45",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/714-continuous-retry.test.js",
+      "status": "已实现"
+    },
+    "715": {
+      "id": "GM-057",
+      "loc": "src/server/download/runner.js:65; src/server/download/runner.js:64",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/715-restart-resume.test.js",
+      "status": "已实现"
+    },
+    "716": {
+      "id": "GM-066",
+      "loc": "src/server/download/writer.js:20",
+      "plan": "B06 M1 整改 O（一审 r13 根因 R1／R3／R4）：本卡当前本地文件只在 waterfall/repository.js:65 一次裁决（:72 内容身份、:84 本卡在盘行、:92 下载态行），有键与无键同判定；内容摘要只在 library/content-key.js:5。",
+      "ev": "tests/unit/download/716-original-format.test.js; tests/unit/download/728-content-key-algorithm.test.js",
+      "status": "已实现"
+    },
+    "717": {
+      "id": "GM-077",
+      "loc": "src/server/download/panel.js:29; src/web/shell/TopBar.vue:148; src/web/App.vue:39; src/web/shell/store.js:106; src/web/waterfall/DownloadPanel.vue:6",
+      "plan": "B06 M2：TopBar downloads 打开挂载于 App.vue 的 DownloadPanel，消费 /api/download/panel 与角标。",
+      "ev": "tests/unit/download/717-panel-progress.test.js; tests/unit/download/717-download-panel-ui.test.js; tests/unit/download/r1-r7-fixes.test.js",
+      "status": "已实现"
+    },
+    "718": {
+      "id": "GM-078",
+      "loc": "src/server/download/panel.js:34; src/web/waterfall/DownloadPanel.vue:33",
+      "plan": "B06 M2：成功任务移出运行队列进本次运行可展开历史，重启不续列。",
+      "ev": "tests/unit/download/718-completed-history.test.js; tests/unit/download/718-733-739-panel-history-ui.test.js",
+      "status": "已实现"
+    },
+    "719": {
+      "id": "GM-088",
+      "loc": "src/server/library/removal.js:20; src/server/download/repository.js:155",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/719-remove-artist-terminates.test.js; tests/integration/download/719-removal-terminates.test.js; tests/integration/download/719-crawl-terminates.test.js",
+      "status": "已实现"
+    },
+    "720": {
+      "id": "GM-089",
+      "loc": "src/server/download/size-admission.js:14; src/server/download/runner.js:47",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/720-obtained-size-admission.test.js",
+      "status": "已实现"
+    },
+    "721": {
+      "id": "GM-141",
+      "loc": "src/server/download/service.js:84; src/server/download/service.js:102; src/server/download/service.js:198",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/unit/download/721-real-original-skip.test.js; tests/integration/download/721-keyless-version-local-complete.test.js; tests/integration/download/710-local-complete-library-scan.test.js; tests/unit/download/721-latest-vs-attribution.test.js",
+      "status": "已实现"
+    },
+    "722": {
+      "id": "GM-163",
+      "loc": "src/server/download/service.js:65; src/server/download/occupancy.js:8",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/722-no-automatic-corruption-handling.test.js",
+      "status": "已实现"
+    },
+    "723": {
+      "id": "GM-201",
+      "loc": "src/server/download/repository.js:82; src/server/download/service.js:169",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/723-single-valid-task.test.js; tests/integration/download/723-duplicate-request-route.test.js",
+      "status": "已实现"
+    },
+    "724": {
+      "id": "GM-202",
+      "loc": "src/server/download/routes.js:19; src/web/App.vue:39; src/web/waterfall/DownloadPanel.vue:6",
+      "plan": "B06 M2：单一可展开进度面板，不复制第二套进度控件。",
+      "ev": "tests/unit/download/724-single-progress-panel.test.js; tests/unit/download/724-single-progress-panel-ui.test.js",
+      "status": "已实现"
+    },
+    "725": {
+      "id": "GM-206",
+      "loc": "src/server/download/runner.js:48; src/server/download/runner.js:54; src/server/download/routes.js:5",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/725-auto-retry-only.test.js",
+      "status": "已实现"
+    },
+    "726": {
+      "id": "GM-207",
+      "loc": "src/server/download/occupancy.js:8; src/server/download/repository.js:84; src/server/download/writer.js:20; src/server/db/migrations/025_version_attribution.sql:3",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/unit/download/726-shared-content-status.test.js; tests/integration/download/726-shared-status-deleted-own.test.js; tests/integration/download/726-shared-owned-unowned.test.js; tests/integration/download/726-keyless-share-status.test.js; tests/integration/download/736-versioned-current-file.test.js; tests/integration/download/736-keyless-version-current-file.test.js; tests/integration/download/710-local-complete-library-scan.test.js; tests/unit/download/721-latest-vs-attribution.test.js",
+      "status": "已实现"
+    },
+    "727": {
+      "id": "GM-235",
+      "loc": "src/server/download/routes.js:5; src/server/library/download-state.js:3; src/server/waterfall/filter.js:21",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/727-no-single-image-ignore.test.js",
+      "status": "已实现"
+    },
+    "728": {
+      "id": "GM-279",
+      "loc": "src/server/download/repository.js:82; src/server/download/version-identity.js:12; src/server/db/migrations/023_download_task_content_key.sql:2",
+      "plan": "B06 M1 整改 O（一审 r13 根因 R1／R3／R4）：本卡当前本地文件只在 waterfall/repository.js:65 一次裁决（:72 内容身份、:84 本卡在盘行、:92 下载态行），有键与无键同判定；内容摘要只在 library/content-key.js:5。",
+      "ev": "tests/unit/download/728-queue-dedupe.test.js; tests/unit/download/728-content-key-algorithm.test.js; tests/integration/download/728-keyless-version-queue.test.js",
+      "status": "已实现"
+    },
+    "729": {
+      "id": "GM-280",
+      "loc": "src/server/download/runner.js:67; src/server/download/repository.js:162; src/server/download/repository.js:141",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/729-restart-keeps-success.test.js",
+      "status": "已实现"
+    },
+    "730": {
+      "id": "GM-281",
+      "loc": "src/server/download/writer.js:20; src/server/download/repository.js:112",
+      "plan": "B06 M1 整改 O（一审 r13 根因 R1／R3／R4）：本卡当前本地文件只在 waterfall/repository.js:65 一次裁决（:72 内容身份、:84 本卡在盘行、:92 下载态行），有键与无键同判定；内容摘要只在 library/content-key.js:5。",
+      "ev": "tests/unit/download/730-restart-from-scratch.test.js",
+      "status": "已实现"
+    },
+    "731": {
+      "id": "GM-282",
+      "loc": "src/server/download/runner.js:48; src/server/download/runner.js:45",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/731-wait-network-recovery.test.js",
+      "status": "已实现"
+    },
+    "732": {
+      "id": "GM-284",
+      "loc": "src/server/artist-panel/stream.js:24; src/web/shell/stream-wiring.js:14; src/web/shell/download-events.js:9; src/web/waterfall/WaterfallPage.vue:192",
+      "plan": "B06 M2：DOWNLOAD_CHANGED SSE 实时驱动面板与瀑布流角标重取，随时可查进度。",
+      "ev": "tests/unit/download/732-background-progress.test.js; tests/unit/download/732-background-progress-stream.test.js",
+      "status": "已实现"
+    },
+    "733": {
+      "id": "GM-285",
+      "loc": "src/server/download/panel.js:29; src/web/waterfall/DownloadPanel.vue:19; src/web/waterfall/DownloadPanel.vue:33",
+      "plan": "B06 M2：运行与失败常显，成功收进可展开历史。",
+      "ev": "tests/unit/download/733-panel-history-visible.test.js; tests/unit/download/718-733-739-panel-history-ui.test.js",
+      "status": "已实现"
+    },
+    "734": {
+      "id": "GM-286",
+      "loc": "src/server/download/repository.js:69; src/server/download/runner.js:47; src/server/download/runner.js:45",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/734-queue-order-infinite-retry.test.js",
+      "status": "已实现"
+    },
+    "735": {
+      "id": "GM-287",
+      "loc": "src/server/download/service.js:84",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/unit/download/735-skip-without-copy.test.js; tests/integration/download/710-local-complete-library-scan.test.js; tests/unit/download/721-latest-vs-attribution.test.js",
+      "status": "已实现"
+    },
+    "736": {
+      "id": "GM-299",
+      "loc": "src/server/library/download-state.js:3; src/server/waterfall/repository.js:111; src/web/waterfall/download-badge.js:8",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/integration/download/736-per-card-status.test.js; tests/integration/download/736-download-state.test.js; tests/integration/download/736-danbooru-prefix-match.test.js; tests/integration/download/736-versioned-current-file.test.js; tests/integration/download/736-current-version-preview-only.test.js; tests/integration/download/736-deleted-preview-premise.test.js; tests/integration/download/736-keyless-current-file.test.js; tests/integration/download/736-selection-parity.test.js; tests/integration/download/736-keyless-version-current-file.test.js; tests/integration/download/710-local-complete-library-scan.test.js; tests/integration/download/736-tagged-y-name-rescan.test.js",
+      "status": "已实现"
+    },
+    "737": {
+      "id": "GM-316",
+      "loc": "src/server/download/routes.js:5; src/server/download/runner.js:67; src/server/download/runner.js:47",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/737-no-pause-resume-retry.test.js",
+      "status": "已实现"
+    },
+    "738": {
+      "id": "GM-317",
+      "loc": "src/server/library/presence.js:35; src/server/library/routes.js:63; src/server/download/redownload.js:4; src/server/download/writer.js:42; src/web/waterfall/WaterfallPage.vue:373",
+      "plan": "B06 M2：缺失/已删除卡前端点击重下与 library redownload 闭环，支持 tier 子目录与 .rot 边车。",
+      "ev": "tests/integration/download/738-deleted-redownload.test.js; tests/integration/download/588-redownload-triggers.test.js; tests/integration/download/738-redownload-tier-angle-rot.test.js; tests/unit/download/r1-r7-fixes.test.js",
+      "status": "已实现"
+    },
+    "739": {
+      "id": "GM-318",
+      "loc": "src/server/download/panel.js:34; src/web/waterfall/DownloadPanel.vue:33",
+      "plan": "B06 M2：会话成功历史仅本次运行，无清空历史按钮或额外历史页。",
+      "ev": "tests/unit/download/739-session-history.test.js; tests/unit/download/718-733-739-panel-history-ui.test.js",
+      "status": "已实现"
+    },
+    "740": {
+      "id": "GM-120",
+      "loc": "src/server/cover/routes.js:27; src/web/waterfall/cover-api.js:4; src/web/waterfall/WaterfallCard.vue:21",
+      "plan": "B06 M3：断网且未缓存时 GET /api/cover 返回 404 cover_unavailable，卡片保持占位不清空。",
+      "ev": "tests/unit/cover/740-offline-placeholder-keeps-card.test.js",
+      "status": "已实现"
+    },
+    "741": {
+      "id": "GM-139",
+      "loc": "src/server/cover/cache.js:64; src/server/cover/cache.js:130; src/server/preview/cache.js:23",
+      "plan": "B06 M3：普通封面长期缓存原子落盘与按画师清理，与高清临时预览缓存完全独立。",
+      "ev": "tests/integration/cover/741-cover-long-term-cache.test.js",
+      "status": "已实现"
+    },
+    "742": {
+      "id": "GM-147",
+      "loc": "src/server/cover/fetcher.js:55; src/server/cover/fetcher.js:150; src/server/platform/adapters/pixiv.js:19",
+      "plan": "B06 M3：缺失优先本地完整原图保比例缩放重生（fit:inside, withoutEnlargement），无本地才远端取（P 站用原比例 coverUrl）。",
+      "ev": "tests/integration/cover/742-local-resize-and-pixiv-aspect.test.js",
+      "status": "已实现"
+    },
+    "743": {
+      "id": "GM-149",
+      "loc": "src/server/cover/routes.js:43; src/web/waterfall/CardContextMenu.vue:21; src/web/waterfall/cover-api.js:38",
+      "plan": "B06 M3：指定画师手动清理普通封面缓存（右键菜单 + POST /api/cover/purge-artist），无全站清空入口。",
+      "ev": "tests/integration/cover/743-purge-artist-only.test.js",
+      "status": "已实现"
+    },
+    "744": {
+      "id": "GM-211",
+      "loc": "src/web/waterfall/WaterfallCard.vue:11; src/web/waterfall/WaterfallCard.vue:168; src/web/waterfall/layout-model.js:33",
+      "plan": "B06 M3：封面占位与 img 替换保持同级 0 子节点结构与稳定布局跨度。",
+      "ev": "tests/unit/cover/744-masonry-layout-stability.test.js",
+      "status": "已实现"
+    },
+    "745": {
+      "id": "GM-229",
+      "loc": "src/server/cover/generator.js:229; src/server/cover/generator.js:179",
+      "plan": "B06 M3：清理画师封面后不立即批量重建，仅在实际展示或重开调度时按需生成。",
+      "ev": "tests/integration/cover/745-on-demand-after-purge.test.js",
+      "status": "已实现"
+    },
+    "746": {
+      "id": "GM-230",
+      "loc": "src/server/cover/fetcher.js:30; src/server/cover/generator.js:149; src/server/cover/generator.js:187; src/server/platform/port-pool.js:245; src/web/waterfall/layout-model.js:73",
+      "plan": "B06 M3：三组优先级排程 visible > imminent > rest，并按 port-pool preview/background tier 让位前台。",
+      "ev": "tests/integration/cover/746-visible-priority-and-pool-tier.test.js; tests/integration/cover/746-pool-promote-tier.test.js",
+      "status": "已实现"
+    },
+    "747": {
+      "id": "GM-305",
+      "loc": "src/server/cover/generator.js:63; src/server/cover/generator.js:149",
+      "plan": "B06 M3：单封面失败后台退避重试且让位前台，不阻塞其他封面缓存。",
+      "ev": "tests/unit/cover/747-failed-retry-yields.test.js",
+      "status": "已实现"
+    },
+    "748": {
+      "id": "GM-306",
+      "loc": "src/server/artist-panel/stream.js:26; src/web/shell/stream-wiring.js:16; src/web/shell/stream-wiring.js:20; src/web/shell/cover-events.js:9; src/web/waterfall/WaterfallCard.vue:124",
+      "plan": "B06 M3：同身份 GET 共享 promise，404 后不轮询，COVER_READY SSE 触发匹配卡单次重取原位替换。",
+      "ev": "tests/unit/cover/748-inplace-replace-cover-ready.test.js",
+      "status": "已实现"
+    },
+    "749": {
+      "id": "GM-307",
+      "loc": "src/web/waterfall/WaterfallCard.vue:21; src/web/waterfall/WaterfallCard.vue:22",
+      "plan": "B06 M3：占位态保留来源/角标元数据并可点击打开详情预览。",
+      "ev": "tests/unit/cover/749-placeholder-clickable-detail.test.js",
+      "status": "已实现"
+    },
+    "750": {
+      "id": "GM-313",
+      "loc": "src/server/cover/routes.js:55; src/server/cover/generator.js:187; src/web/waterfall/WaterfallMasonry.vue:138; src/web/waterfall/WaterfallPage.vue:224; src/web/waterfall/WaterfallPage.vue:248; src/web/waterfall/WaterfallPage.vue:273; src/web/waterfall/WaterfallPage.vue:377; src/web/waterfall/page-navigation.js:24; src/web/waterfall/refresh-channel.js:26",
+      "plan": "B06 M3：重开画师瀑布流发送三组 schedule 恢复全部作品封面，可见/即将可见优先、后台逐步恢复并自动重试失败项。",
+      "ev": "tests/integration/cover/750-reopen-artist-recovery.test.js",
+      "status": "已实现"
+    },
+    "795": {
+      "id": "GM-263",
+      "loc": "src/server/restore/missing.js:5; src/server/restore/routes.js:17",
+      "plan": "B06 M4：交付无本地文件读取面（保留编号/来源链接与可确定历史 recorded 标记），管理记录恢复/导入触发段归属 @B07。",
+      "ev": "tests/integration/restore/795-missing-list.test.js",
+      "status": "待依赖",
+      "depends": [
+        "@B07"
+      ]
+    },
+    "796": {
+      "id": "GM-264",
+      "loc": "src/server/restore/missing.js:5; src/server/restore/routes.js:17; src/web/waterfall/ViewFilterControl.vue:25; src/web/App.vue:40; src/web/restore/RestorePanel.vue:12",
+      "plan": "B06 M4：仅标记无本地文件项并提供面板勾选手动补回，读取清单不自动启动新下载。",
+      "ev": "tests/integration/restore/796-manual-restore-no-auto-download.test.js; tests/unit/restore/804-restore-panel-display.test.js",
+      "status": "已实现"
+    },
+    "797": {
+      "id": "GM-265",
+      "loc": "src/server/restore/service.js:16; src/server/download/runner.js:98; src/server/download/repository.js:125; src/server/download/panel.js:13; src/web/waterfall/DownloadPanel.vue:23",
+      "plan": "B06 M4 整改 T1：手动补回进入既有下载队列，持久化普通失败原因并在下载面板呈现，失败按既有无限重试继续，无「失败不再重试」选项。",
+      "ev": "tests/integration/restore/797-restore-queue-retry.test.js",
+      "status": "已实现"
+    },
+    "798": {
+      "id": "GM-266",
+      "loc": "src/server/restore/pending.js:169; src/server/restore/pending.js:189; src/server/restore/pending.js:227; src/server/restore/routes.js:22; src/server/download/repository.js:182; src/server/download/size-admission.js:26; src/server/download/unreadable.js:9; src/server/download/writer.js:99; src/web/restore/RestorePendingReview.vue:16",
+      "plan": "B06 M4 整改 T2：待确认登记提供候选内容读取与审核预览，人工确认前不计成功，确认后按命名规则与 .rot 入库并将原任务回写实际落盘路径后记入完成历史与统计。",
+      "ev": "tests/integration/restore/798-pending-confirm.test.js",
+      "status": "已实现"
+    },
+    "799": {
+      "id": "GM-267",
+      "loc": "src/server/restore/pending.js:85; src/server/restore/pending.js:149; src/server/restore/pending.js:162; src/server/restore/pending.js:189; src/server/download/service.js:228; src/server/restore/service.js:39; src/server/restore/routes.js:19; src/server/download/repository.js:201; src/server/download/runner.js:111; src/server/db/migrations/031_restore_pending.sql:21",
+      "plan": "B06 M4 整改 T5：以持久表 restore_batch_member（含真实 task_id）与下载域 isMemberInFlight 统一覆盖新建、同卡与跨作品复用在办及来源等待（含等待恢复转跨作品复用回写 task_id），经全部关联批次拦截至全批结算后集中呈现与发布。",
+      "ev": "tests/integration/restore/799-pending-nonblocking.test.js; tests/integration/restore/799-cross-work-reuse.test.js",
+      "status": "已实现"
+    },
+    "800": {
+      "id": "GM-268",
+      "loc": "src/server/db/migrations/030_download_task_request_identity.sql:3; src/server/db/migrations/031_restore_pending.sql:4; src/server/restore/pending.js:162",
+      "plan": "B06 M4 整改 T4：待确认表与批次成员表持久化原始请求字段、批次成员（含 task_id）与临时字节路径，重启后临时字节仍在并保持批次门槛与确认/删除/重试能力。",
+      "ev": "tests/integration/restore/800-pending-persist-restart.test.js",
+      "status": "已实现"
+    },
+    "801": {
+      "id": "GM-269",
+      "loc": "src/server/download/runner.js:59; src/server/download/repository.js:230; src/server/download/unreadable.js:9",
+      "plan": "B06 M4：转入待确认的任务置终态跳过重入执行，720 尺寸不符与无法证明完整的截断仍走既有失败重试。",
+      "ev": "tests/integration/restore/801-pending-terminal-no-retry.test.js",
+      "status": "已实现"
+    },
+    "802": {
+      "id": "GM-270",
+      "loc": "src/server/restore/pending.js:256; src/server/restore/pending.js:277; src/server/restore/routes.js:38",
+      "plan": "B06 M4：删除临时错误图仅删待确认临时产物并置终态，原作品保持未补回可后续处理状态。",
+      "ev": "tests/integration/restore/802-pending-discard.test.js",
+      "status": "已实现"
+    },
+    "803": {
+      "id": "GM-271",
+      "loc": "src/server/restore/pending.js:263; src/server/restore/routes.js:46; src/web/restore/RestorePendingReview.vue:14",
+      "plan": "B06 M4：待确认项默认跳过不自动重入，用户主动触发单图重试时由持久行重建原始请求入队。",
+      "ev": "tests/integration/restore/803-pending-single-retry.test.js",
+      "status": "已实现"
+    },
+    "804": {
+      "id": "GM-273",
+      "loc": "src/web/restore/RestoreMissingList.vue:24; src/web/restore/restore-api.js:20; src/server/restore/missing.js:12; src/server/restore/missing.js:17",
+      "plan": "B06 M4 整改 T1：补回清单展示无本地文件作品、可确定历史（含已知旧版记录）与来源链接，勾选后可下载并支持全选。",
+      "ev": "tests/unit/restore/804-restore-panel-display.test.js; tests/integration/restore/795-missing-list.test.js",
+      "status": "已实现"
+    },
+    "805": {
+      "id": "GM-274",
+      "loc": "src/web/shell/store.js:115; src/web/restore/restore-model.js:28",
+      "plan": "B06 M4：补回面板默认全部不勾选，交由用户主动选择。",
+      "ev": "tests/unit/restore/805-restore-default-unselected.test.js",
+      "status": "已实现"
+    },
+    "806": {
+      "id": "GM-275",
+      "loc": "src/web/restore/restore-model.js:13; src/web/restore/restore-model.js:17; src/web/restore/RestoreMissingList.vue:17",
+      "plan": "B06 M4：全选只选中当前筛选可见项，隐藏项不受影响。",
+      "ev": "tests/unit/restore/806-restore-select-visible-only.test.js",
+      "status": "已实现"
+    },
+    "807": {
+      "id": "GM-276",
+      "loc": "src/web/restore/restore-model.js:39; src/web/restore/RestoreMissingList.vue:78",
+      "plan": "B06 M4：切换筛选保留已选集合，跨筛选累计已选数量由同一已选集合派生。",
+      "ev": "tests/unit/restore/807-restore-keep-selection-cross-filter.test.js",
+      "status": "已实现"
+    },
+    "808": {
+      "id": "GM-277",
+      "loc": "src/web/restore/restore-model.js:23; src/web/restore/RestoreMissingList.vue:18; src/web/restore/RestoreMissingList.vue:94",
+      "plan": "B06 M4：取消全选仅取消当前筛选可见已选，并提供独立「清空所有选择」动作。",
+      "ev": "tests/unit/restore/808-restore-deselect-visible-and-clear.test.js",
+      "status": "已实现"
+    },
+    "809": {
+      "id": "GM-278",
+      "loc": "src/server/restore/service.js:18; src/server/restore/routes.js:18; src/web/restore/restore-model.js:45; src/web/restore/RestoreMissingList.vue:97",
+      "plan": "B06 M4：直接下载全部已勾选图片（无二次确认），服务端按复合身份校验当次清单并逐条推导档位与 .rot 角度入队。",
+      "ev": "tests/integration/restore/809-restore-composite-download.test.js; tests/unit/restore/804-restore-panel-display.test.js",
+      "status": "已实现"
+    },
+    "1030": {
+      "id": "G02",
+      "loc": "src/server/download/naming.js:15; src/server/library/naming.js:31; src/server/library/naming.js:139",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/1030-site-naming.test.js; tests/unit/download/1030-yandere-tags-naming.test.js; tests/integration/download/1030-tags-chain-e2e.test.js; tests/unit/download/708-platform-identity.test.js; tests/integration/download/1030-selected-y-tags-chain.test.js",
+      "status": "已实现"
+    },
+    "1031": {
+      "id": "G03",
+      "loc": "src/server/download/runner.js:47; src/server/download/runner.js:45; src/server/download/repository.js:141",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/1031-infinite-retry-no-pause.test.js",
+      "status": "已实现"
+    },
+    "1035": {
+      "id": "G07",
+      "loc": "src/server/restore/missing.js:5; src/server/restore/routes.js:17",
+      "plan": "B06 M4：无本地清单只按 owned/present 事实标记，不判定缺失原因（无恒空 missingKind），不强制自动补回。",
+      "ev": "tests/integration/restore/1035-missing-no-reason-judgement.test.js",
+      "status": "已实现"
+    },
+    "1066": {
+      "id": "DL-01",
+      "loc": "src/server/download/source-selection.js:35; src/server/download/source-selection.js:63; src/server/download/transfer.js:21; src/server/download/writer.js:29; src/server/download/size-admission.js:32; src/server/download/repository.js:117; src/server/db/migrations/026_download_task_expected_size.sql:3",
+      "plan": "B06 M1 整改 T2（2026-11-25）：按二审 r10 §7 根因归并修首扫版本归属（内容键对版）、最新判定单点、替代小版尺寸绑定、DPY 页日期脱离本地选档；loc/ev 与 rows-b06-all.csv 同一表示。",
+      "ev": "tests/unit/download/1066-static-version-selection.test.js; tests/unit/download/1066-unknown-version-size.test.js; tests/unit/download/1066-streaming-transfer.test.js; tests/integration/download/1066-pixiv-unknown-size.test.js; tests/integration/download/1066-alternate-size-binding.test.js; tests/integration/download/1066-fallback-path-collision.test.js; tests/integration/download/1066-fallback-occupied-library.test.js",
+      "status": "已实现"
+    },
+    "1070": {
+      "id": "RUN-04",
+      "loc": "src/server/download/runner.js:67; src/server/download/runner.js:47; src/server/download/repository.js:162",
+      "plan": "M1 账目对账（2026-11-24）：artifacts/B06/m1/rows-b06-all.csv 36 行逐行实测重核；一审增量 r5 PASS 10／FAIL 0（artifacts/B06/review/B06-m1-build-first-r5.md）。记录层只校正锚点与账目，不改产品代码。",
+      "ev": "tests/unit/download/1070-unfinished-resume.test.js",
+      "status": "已实现"
+    }
+  },
+  "notes": [
+    "M1 记账二次对账（2026-11-24，ledger3）：36 行 loc 逐行对当前源码重核；20 行成立未动，16 行校正（20 个锚点），原值→现值与行内容见 report-b06-m1-ledger3.md。",
+    "状态：已实现 28／待依赖 8。708、717、718、724、732、733、739 缺面板 UI／前端下载接线，738 缺用户点击消费（WaterfallPage.vue:361 空实现），均留 @B06-M2；736 服务端三态与 D_ 归一由三条集成用例覆盖。",
+    "id 口径：取 ledger/rules.jsonl 的规则编号（GM-022／G02 等），与 verify-batch-table T7 及既有 B05 fill.json 同构；G-CAND 行号按 seq 对应验收矩阵。",
+    "本轮校正点：712 批量判定 150→184；723 去重入口 57/166→62/165；736 每卡状态 124→151；739 run_epoch 116；1030 扩展名回写 162；1066 选版 151；其余为同一语句内落点校正（29→28、127→126、54→53、84→83、87→90、163→162 等）。",
+    "记录层边界：未跑 node --test／构建／e2e，未改 src/、tests/、ledger/ 与任何审核报告；仅跑 verify-batch-table B06 一次，末行原文见报告。",
+    "K4 回填（2026-11-24）：736 下载态锚点改到实际出料行 repository.js:168；726／738 补瀑布读面单点锚点；722 补承载锚点（service.js:59,62 非空文件判定＝无自动损坏处理）。",
+    "738 note 重写：服务端段在 K4 后成立（同一选择点→deleted→重下命中当前版）；用户点击段未交付，UI 消费仍归 @B06-M2。",
+    "整改 L（2026-11-24）：卡片本地文件唯一裁决改为 selectCardFile 一次出 relPath／localPath／statusFile；736 锚点 :63/:135/:25，726 :87/:132，738 :86。rows-b06-all.csv 与 fill 由同一脚本写出，FIELD_MISMATCHES 0。",
+    "整改 P（2026-11-24）：按 r9 §3 单一索引重锚；loc 随 version_id 改动后行号校正（service.js＋18 行等），721／728／736 补新用例；rows-b06-all.csv 与 fill 同源写出，FIELD_MISMATCHES 0。",
+    "B06 M2 施工（2026-11-26）：闭合 8 条 @B06-M2 待依赖（708,717,718,724,732,733,738,739）并交付 9 条新增下载域规则（23,30,54,61,71,73,83,87,89），全部 17 条为已实现。",
+    "B06 M2 整改 T1（2026-11-26）：按二审 r1 根因 R1—R7 闭环原地下载角标更新、面板序号防乱序与重连补取及流式字节进度、.rot 原子写入与冷启动读取及零角清理、200 业务回执与门面分离、共享 DownloadTierMenu 无间隙 2/3/4 菜单、store 开合独立与 payload 传递、priority 全序降级与临时限流保留重试。",
+    "B06 M2 整改 T2（2026-11-26）：按二审 r2 根因 R1—R7 闭环：R1 异步状态按当前版本与 cardInstanceKey 原地合并；R2 流式与缓冲下载统一上报进度；R3 原图与 .rot 边车原子提交且 runner 调 staged.discard()；R4 库重下 source_deferred 200 回执、删除退役 admission.js、拆分 download-states-api.js；R5 详情旋转复用 RotateIcon.vue；R6 拆分 download-events.js 与 service 撤销、清理冗余默认/载荷；R7 deferred 遇 503 持久保留重试并在面板可见。",
+    "B06 M3 施工（2026-11-26）：交付 13 条 seq（69,79,740-750）及 P 站原比例封面与本地保比例缩放重生硬要求，全部 13 条为已实现。",
+    "B06 M3 整改 T4（2026-11-27）：闭合二审 r4 F01（WaterfallPage viewEpoch + refresh-channel ownerViewId/viewTokenOf 并发竞态保护）与 F02（port-pool portAvailableForTask 共用判定＋handle.promote('preview') 及 fetcher/generator 在途升档）。",
+    "B06 M3 整改 T5（2026-11-27）：闭合二审 r5 F01（page-navigation ownerViewId/viewTokenOf 跨视图分页隔离＋WaterfallPage init expectEpoch 守卫＋样式外提 waterfall-page.css 守住 20 KB 上限）与 F02（port-pool handle.setTier 双向档位更新＋generator.schedule 随最新视口双向刷新全部 inflight 档位）。",
+    "B06 M3 整改 T6（2026-11-27）：闭合二审 r6 F01（WaterfallPage init 实例级 fetchColumns 独立于 viewEpoch 加载＋page-navigation 移除 viewTokenOf 测试默认分支）与 F02（port-pool setTier 经 queueMicrotask 去重微任务统一 arbitrate 避免批量改档半程抢授解冷槽位）。",
+    "B06 M3 整改 T7（2026-11-27）：闭合二审 r7 F01（WaterfallPage fetchColumns 单调 columnsSeq 防迟到旧响应覆盖已保存列数＋外提 revealWork 至 reveal-api.js 使 WaterfallPage.vue 回落至 19,623 B）与 F02（port-pool acquire() 取消旁路直授，全部入 waiters 经唯一权威 arbitrate() 授槽）。",
+    "B06 M4 施工（2026-11-27）：交付补回与待确认 16 条 seq（795—809, 1035）；15 条为已实现，795 交付无本地文件读取面与完整用例，管理记录恢复/导入触发段归属 @B07 故标为待依赖（depends: [\"@B07\"]）。",
+    "B06 M4 整改 T1（2026-11-27）：闭环二审 r1 全部 6 项根因（F-01 last_error 持久化与下载面板展示；F-02 GET /api/restore/pending/:id/content 候选内容预览 + 批次完成集中审核门槛 + 拆分 RestoreMissingList.vue / RestorePendingReview.vue；F-03 旧版已登记作品 recorded=true；F-04 确认保存转为 completed 计入成功统计与历史；F-05 runner 映射驼峰 DTO 切断补回域对下载表列名依赖；F-06 清理 FILTERS 导出与无消费投影字段）并校准 W-01 行锚（pending.js:241）。",
+    "B06 M4 整改 T2（2026-11-27）：闭环二审 r2 全部 3 项收口项（F-02 batch_id 落库且 isBatchActive 复用 ACTIVE_STATUSES 纳入 failed 自动重试退避与重启后批次拦截；F-04 completeConfirmed 同步回写碰撞改名后的实际 target_rel_path；F-06 清理 restore_pending 只写不读的 content_key/created_at 列、onTaskSettled 无参化及 pending/service 测试专用可选分支）。",
+    "B06 M4 整改 T3（2026-11-27）：触发 F-02 三轮熔断重构——移除 download_task.batch_id 耦合，改在 031_restore_pending.sql 建持久表 restore_batch_member 并在下载域只暴露只读布尔查询 isCardInFlight(workId, pageKey)，统一覆盖新建、复用在办（task_exists）与来源暂缓等待（source_deferred + deferred 400 释放）三类已受理成员，跨重启持久拦截未结算批次。",
+    "B06 M4 整改 T4（2026-11-27）：闭环 F-02 最后两条路径（CROSS_WORK_REUSE 与 OVERLAP_BATCHES）——restore_batch_member 增 task_id、download/repository 改为 isMemberInFlight({ workId, pageKey, taskId })、删除 restore_pending.batch_id 并由 pending.js 经全部关联批次统一拦截至全批结算后才集中展示。",
+    "B06 M4 整改 T5（2026-11-27）：闭环二审 r5 唯一 FAIL F-02 DEFERRED_CROSS_WORK_REUSE——pending.js 增 bindMemberTask({ workId, pageKey, taskId })，经 wiring/download-domain → download/domain → download/service 注入 onDeferredAdmitted，在 deferred.release 之前先回写恢复产出的实际 task.id；拆分 799-cross-work-reuse.test.js 守住 20 KB 上限并实证闭环。",
+    "B06 M5 施工（2026-11-27）：新建唯一格式权威 src/server/image/format.js（嗅探覆盖 JPEG/PNG/WebP/GIF/AVIF/JXL/ZIP，动图排除覆盖 ugoira/多帧 GIF/ANIM·ANMF WebP/avis·moov AVIF，sharp 解码能力检测与缓冲/流式解码探测），收口 preview/hd.js、download/size-admission.js、restore/pending.js、cover/fetcher.js、similarity/comparator.js、library/naming.js；77 静态 AVIF 全链已实现，80 因运行期 sharp-win32-x64/libvips 8.16.1 未编入 libjxl 解码器而如实标为未实现（JXL 嗅探/原字节保存/高清预览/能力检测已交付，JXL 像素解码准入/封面缩放/相似度解码待含 libjxl 构建闭环）。",
+    "B06 M5 整改 T1（2026-11-27）：闭环二审 r1 全部 3 项阻断（F1 流式文件传 sharp({animated:true}) 凭 pages>1 捕获 >64 KiB 大双帧 GIF 并抽取唯一 probeSharpImage 消除内存/流式探测重复；F2 补齐 PNG acTL(APNG) 与 JXL SizeHeader+ImageMetadata have_animation 动图判定；F3 移除仅测试读取的 isDecoderSupported/DECODER_UNAVAILABLE 导出与 decodeFileProbe 死可选分支）。",
+    "B06 M5 整改 T2（2026-11-27）：闭环终审 r2 唯一残余 F1——引入统一 ByteSource 抽象（内存 bufferSource 与磁盘 4 KiB 滑动窗 withFileSource）按块/箱偏移直读完整结构，彻底消除文件流 64 KiB 前缀截断；acTL 在 64 KiB 之后的大元数据 APNG 与 >64 KiB 大容器动画 JXL 在流式与缓冲路径均准确判 animatable_excluded。"
+  ]
+}

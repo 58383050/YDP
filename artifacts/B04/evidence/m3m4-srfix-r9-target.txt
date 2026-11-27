@@ -1,0 +1,33 @@
+===== 目标 spec/集成（4 文件，最终候选 fresh rerun）=====
+$ node --test tests/integration/crawl/task-routes-round.test.js tests/integration/crawl/counters-settlement.test.js tests/integration/crawl/page-facts-pending.test.js tests/unit/crawl/counters.test.js 2>&1 | tail -12
+✔ 213 反例：纯旧／纯已重复 PID 全页齐全也不算本轮新增 (0.1082ms)
+✔ 205 反例：需至少一页本轮真实新增才归本轮新增 PID；纯旧 PID 全页齐全不计 (0.1295ms)
+✔ 205 反例：无法核实全部应收录页齐全时不得宣称完整（未知不以 0/完整代） (0.0952ms)
+✔ 计数器反例矩阵：游标差值/请求次数/命中数/文件数不进计数（源码标识符枚举 0 命中） (1.9257ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 490.6082
+
+===== N/D/U 三场景（最终候选 fresh rerun）=====
+$ node artifacts/B04/evidence/m3m4-srfix-r9-ndu.mjs
+[N 无历史行 + 取页失败（259 基准）] chain=engine→admission versionRows=0 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[D 有历史 P 行 + 取页失败（E01 阻断）] chain=engine→admission versionRows=3 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[U 有历史 P 行 + 取页成功内容未变] chain=engine→admission versionRows=3 pageFactsPendingEvents=0 totalKnown=true states=["previous","previous","previous"] newPages=0
+NDU_ASSERT_OK=true
+NDU_EXIT=0
+
+===== E01 探针（最终候选 fresh rerun，tail）=====
+$ node artifacts/B04/evidence/m3m4-srfix-r8-probe.mjs | tail -8
+R7_TIMELINE_RECOMPUTE new=5 dup=0 pending=0
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":2,"dupPages":2,"completeWorks":0,"partialWorks":1,"pendingPages":1}
+Y_SOURCE={"key":"Y","newCount":null,"checked":null,"newPages":null,"dupPages":null,"completeWorks":null,"partialWorks":null,"pendingPages":null}
+D_SOURCE={"key":"D","newCount":null,"checked":null,"newPages":null,"dupPages":null,"completeWorks":null,"partialWorks":null,"pendingPages":null}
+G_CAND_212 new=2 dup=2 pending=1
+THREE_SUM=5
+MUTEX_OK=true
+PROBE_EXIT=0

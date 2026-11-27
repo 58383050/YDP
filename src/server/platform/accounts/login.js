@@ -11,10 +11,10 @@
 // 测试注入替身打开本地假站点（真实 socket）驱动同一条提取→校验→保存→激活链，不 mock http-get。
 
 import crypto from 'node:crypto';
-import fs from 'node:fs';
 import path from 'node:path';
 import { httpGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
+import { puppeteerLauncher } from './browser.js';
 
 // 站点登录/验证协议（登录域职责，与适配器取数协议分离；§11 行 1—3）。
 const PROTOCOLS = {
@@ -74,44 +74,6 @@ const PROTOCOLS = {
     },
   },
 };
-
-// [选择]5 生产缺省 launcher：本机已装 Chrome/Edge，专用 user-data-dir；返回 { cookies(), pageUrl(), close() }。
-const CHROME_CANDIDATES = [
-  String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`,
-  String.raw`C:\Program Files (x86)\Google\Chrome\Application\chrome.exe`,
-  String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`,
-  String.raw`C:\Program Files\Microsoft\Edge\Application\msedge.exe`,
-];
-
-async function puppeteerLauncher({ loginUrl, userDataDir }) {
-  const executablePath = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
-  if (!executablePath) {
-    const err = new Error('browser_not_found');
-    err.code = 'BROWSER_NOT_FOUND';
-    throw err;
-  }
-  const puppeteer = await import('puppeteer-core');
-  const browser = await puppeteer.launch({
-    executablePath,
-    headless: false,
-    userDataDir,
-    defaultViewport: null,
-  });
-  const pages = await browser.pages();
-  const page = pages[0] ?? (await browser.newPage());
-  await page.goto(loginUrl, { waitUntil: 'domcontentloaded' });
-  return {
-    async cookies() {
-      return (await page.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
-    },
-    async pageUrl() {
-      return page.url();
-    },
-    async close() {
-      await browser.close();
-    },
-  };
-}
 
 function encryptCredential(credentialKey, plaintext) {
   const key = crypto.createHash('sha256').update(credentialKey, 'utf8').digest();

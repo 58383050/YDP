@@ -1,0 +1,8 @@
+R6-B01 改前：sourceRank 全仓引用
+$ grep -rn "sourceRank" src tests
+src/server/crawl/source-order.js:8:export function sourceRank(key) {
+src/server/crawl/source-order.js:24:    (a, b) => sourceRank(a) - sourceRank(b) || String(a).localeCompare(String(b)),
+
+$ grep -rn "from .\/source-order.js" src
+src/server/crawl/results.js:7:import { orderSourceKeys, isMainSource } from './source-order.js';
+src/server/crawl/task-view.js:5:import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';

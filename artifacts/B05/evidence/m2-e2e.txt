@@ -1,0 +1,33 @@
+
+Running 28 tests using 5 workers
+
+[1/28] [chromium] › tests\e2e\waterfall\tag-display.spec.js:22:1 › 41 保留原文
+[2/28] [chromium] › tests\e2e\waterfall\blacklist.spec.js:19:1 › 4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动
+[3/28] [chromium] › tests\e2e\waterfall\rotate-download.spec.js:18:1 › REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘
+[4/28] [chromium] › tests\e2e\waterfall\preview.spec.js:33:1 › 43 无独立多页模式
+[5/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:45:1 › 2 无新增搜索模块
+[6/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:79:1 › 5 无多图URL导出
+[7/28] [chromium] › tests\e2e\waterfall\tag-display.spec.js:53:1 › 51 无纠错词典
+[8/28] [chromium] › tests\e2e\waterfall\preview.spec.js:45:1 › 48 无自动轮播
+[9/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:84:1 › 6 无标签文本导出
+[10/28] [chromium] › tests\e2e\waterfall\tag-display.spec.js:74:1 › 1040 标签展示位
+[11/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:93:1 › 14 无收藏星标
+[12/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:98:1 › 15 无随机入口
+[13/28] [chromium] › tests\e2e\waterfall\preview.spec.js:56:1 › 57 无图像复制
+[14/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:103:1 › 17 无构图筛选
+[15/28] [chromium] › tests\e2e\waterfall\preview.spec.js:64:1 › 75 重启不恢复未关闭预览
+[16/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:108:1 › 18 无时间区间筛选
+[17/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:116:1 › 19 无格式筛选
+[18/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:121:1 › 20 无大小筛选
+[19/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:126:1 › 21 无分辨率筛选
+[20/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:131:1 › 22 无评分筛选
+[21/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:136:1 › 25 无EXIF模块
+[22/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:141:1 › 32 无来源URL复制
+[23/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:150:1 › 36 无外部程序打开
+[24/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:159:1 › 38 无路径复制
+[25/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:164:1 › 42 无低资源模式
+[26/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:169:1 › 47 无最近浏览历史
+[27/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:174:1 › 24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）
+[28/28] [chromium] › tests\e2e\waterfall\waterfall.spec.js:186:1 › B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋rgba(0,0,0,.4) 遮罩（计算样式）
+  28 passed (15.0s)
+e2e-exit=0

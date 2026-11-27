@@ -1,0 +1,15 @@
+﻿src/server/waterfall\filter.js:12:export function applyBlacklist(cards, blacklist) {
+src/server/waterfall\repository.js:51:  function cardOf(row, filesByArtist) {
+src/server/waterfall\repository.js:62:    const files = filesByArtist.get(row.artist_id) ?? [];
+src/server/waterfall\repository.js:91:      if (!filesByArtist.has(row.artist_id)) filesByArtist.set(row.artist_id, libraryRepo.listFiles(row.artist_id));
+src/server/waterfall\repository.js:92:      cards.push(...cardOf(row, filesByArtist));
+src/server/waterfall\repository.js:104:      const card = cardOf(row, new Map([[row.artist_id, files]])).find(
+src/web/waterfall\external-links.js:14:  return displaySourceRow(card)?.originUrl ?? null;
+src/web/waterfall\waterfall-model.js:25:export function anchorWorkOf(items) {
+src/web/waterfall\waterfall-model.js:34:export function displaySourceRow(card) {
+src/web/waterfall\waterfall-model.js:69:  const row = displaySourceRow(card);
+src/web/waterfall\WaterfallPage.vue:16:      <WaterfallMasonry
+src/web/waterfall\WaterfallPage.vue:156:      const workId = anchorWorkOf(this.items);
+src/server/waterfall\snapshot.js:30:      items: slicePage(snapshot.items, page),
+src/server/waterfall\view.js:21:    return applyBlacklist(repository.listCards(), blacklist)
+src/server/waterfall\view.js:40:    return parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST));

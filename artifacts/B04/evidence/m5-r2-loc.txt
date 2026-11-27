@@ -1,0 +1,15 @@
+=== m5-check-loc.cjs ===
+rows parsed = 121
+loc with line numbers = 302
+issues = 0
+status = {"in":121}
+duplicate seq = []
+
+=== m5-check-symbol.cjs ===
+loc-with-note checked = 154  zero-token-hit = 0
+
+=== DB 无 ORDER BY 时的返回顺序（证明顺序只能来自 sourceRank）===
+db order without ORDER BY = ["P","Y","D"]
+
+=== 候选清单（src+tests）===
+FILES=344 TOTAL_BYTES=2481854 MANIFEST_SHA256=acd3f4cf7ff4ed59045ef6b43d09b8be66683c9b8b12ba576d0908d15e8e729c

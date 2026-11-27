@@ -1,0 +1,22 @@
+# B05 M2 记录层补正 r1c 核验（2026-11-16T00:48:52+08:00）
+
+$ node D:/tmp/b05-fp.cjs   # 只动 artifacts，指纹应仍为 d4cbf3af…021b
+FILE=398 BYTES=26332
+SHA=d4cbf3af4ff0cd4b55d3f3e6d0f058b5e85ca036e3cca76d270d98bdc824021b
+
+$ git status --porcelain -- src tests | wc -l
+109
+  （与 m2-first-review-r2.md §1 记录的基线 109 条一致：B05 在途相对 HEAD 的累计差，非本轮 delta）
+
+$ git status --porcelain -- src tests | sha256sum   # 清单指纹，供下轮比对是否漂移
+7a9a7183ebc88e64869258660e16524739c99fd8f12edc34007ff470d84786ff *-
+
+$ grep -rn -- "--wf-gap" src tests
+grep_exit=1
+  0 命中（exit=1），O-09 两处死声明已由 r1b 删除
+
+$ grep -n "export function" src/web/waterfall/external-links.js
+13:export function sourceWorkHref(card) {
+21:export function tagHref(tag, originUrl) {
+
+FIX_M2_R1C: PASS

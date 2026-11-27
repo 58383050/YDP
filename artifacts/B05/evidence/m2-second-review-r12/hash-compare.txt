@@ -1,0 +1,18 @@
+START_END_CHANGED=0
+FILES=400
+BASELINE_CHANGED=2
+TEST_CHANGED=0
+[
+  {
+    "path": "src/web/shell/store.js",
+    "sha": "96ffcd7953663c484a2ec288dbfaf78fd8498249518881b736787f1d85630082",
+    "bytes": 12453,
+    "mtime": "2026-11-16T03:28:41.338Z"
+  },
+  {
+    "path": "src/web/waterfall/WaterfallPage.vue",
+    "sha": "6766aae6402312c49e06fb0b3066f0ef32c19bab6f39c111c16ce95b4b447ad4",
+    "bytes": 13586,
+    "mtime": "2026-11-16T03:28:41.302Z"
+  }
+]

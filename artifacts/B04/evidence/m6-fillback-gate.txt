@@ -1,0 +1,64 @@
+=== B04 M6 fillback gate ===
+time=2026-11-15T05:43:08.346Z
+
+=== verify-batch-table ===
+PASS T6 fill 键集合 — 315 键全部命中
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：已实现 259 / 待依赖 50 / 未实现 6
+PASS BATCH-TABLE B04
+EXIT=0
+
+=== verify-batch-plan ===
+  B11  S12-A                              新版取消旧“重启当前瀑布流”的手动重启按钮和独立操作入口。保留已Locked的「退出 Gri
+  B11  S13                                取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的
+  B04  S14                                取消旧持久任务队列的独立用户导航/页面，将逐任务运行、排队、失败、重试、恢复的真实状态和详情
+PASS V1–V7
+EXIT=0
+
+=== verify-schedule ===
+PASS S4 覆盖完整 — 漏 0 条；多 0 条
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+EXIT=0
+
+=== verify-readers ===
+  TEST_ONLY  createOtherSourcesState.methods.toggleOtherItem  (src/web/dashboard/other-sources-state.js:74)  src=0 tests=3
+  TEST_ONLY  createErrorReport.capture  (src/web/shell/error-report.js:48)  src=0 tests=4
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=823
+EXIT=0
+
+=== git status --porcelain src tests ===
+entries=96 (all uncommitted B04 work predating this fillback; not a change signal)
+EXIT=0
+
+=== export-batch-table idempotent ===
+B04：315 条，已判定 315，未判定 0 → artifacts/B04/rule-table.md
+BEFORE=89615673c820742c
+AFTER=89615673c820742c
+IDEMPOTENT=true
+
+=== candidate sha (two reads, 1s apart) ===
+R1 2c6e3c587c734f0e  403470  artifacts/B04/fill.json
+R1 89615673c820742c  948027  artifacts/B04/rule-table.md
+R1 a1831751d22df99d   16722  ledger/SCHEDULE.md
+R1 1f7f6294d54cd702    7552  artifacts/B04/m6-fillback.md
+R1 1c6fa8f2ef9d942a   62032  artifacts/B04/m6-sweep.md
+R1 a74a5bfe788bcf28    7273  artifacts/B04/m6-fillback-fix-r1.md
+R2 2c6e3c587c734f0e  403470  artifacts/B04/fill.json
+R2 89615673c820742c  948027  artifacts/B04/rule-table.md
+R2 a1831751d22df99d   16722  ledger/SCHEDULE.md
+R2 1f7f6294d54cd702    7552  artifacts/B04/m6-fillback.md
+R2 1c6fa8f2ef9d942a   62032  artifacts/B04/m6-sweep.md
+R2 a74a5bfe788bcf28    7273  artifacts/B04/m6-fillback-fix-r1.md
+
+=== size count (code extensions only, per pre-commit whitelist) ===
+NOTE: an all-files scan also hits src/server/pinyin-table.json (266981 B, .json data file, outside the code whitelist)
+CODE_FILES=338
+COUNT_GT20K=0
+NEWEST=2026-11-15T01:02:30.754Z  src/server/crawl/engine.js
+CHANGED_SINCE_2026-11-15T09:50+08:00=0
+
+=== conclusion ===
+gate 4/4 PASS; export idempotent; candidate sha stable; newest src/tests mtime precedes the fillback window (10:00+08:00) => src/tests untouched by this fillback.

@@ -1,0 +1,28 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:68:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底） (673ms)
+
+
+  1) [chromium] › tests\e2e\dashboard\port-card-states.spec.js:68:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底） 
+
+    Error: 首行必须严格晚于次行
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 22380
+    Received:   22360
+
+      83 |   expect(times.every((n) => Number.isFinite(n))).toBe(true);
+      84 |   // 严格递减：两条时间必须不同，否则「后者不晚于前者」对相等值空转。
+    > 85 |   expect(times[0], '首行必须严格晚于次行').toBeGreaterThan(times[1]);
+         |                                  ^
+      86 |   for (let i = 1; i < times.length; i += 1) {
+      87 |     expect(times[i], `第 ${i} 行不得晚于第 ${i - 1} 行（默认倒序）`).toBeLessThanOrEqual(times[i - 1]);
+      88 |   }
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\port-card-states.spec.js:85:34
+
+    Error Context: test-results\dashboard-port-card-states-14f9b-后者不得晚于前者（注入-2-条同形事件，不设空态兜底）-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\port-card-states.spec.js:68:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底） 

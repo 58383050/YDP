@@ -11,6 +11,7 @@ import { createRounds } from '../../../src/server/crawl/rounds.js';
 import { createScheduler } from '../../../src/server/crawl/scheduler.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { decideFetchMode } from '../../../src/server/crawl/scope.js';
+import { createVersions } from '../../../src/server/platform/works/versions.js';
 
 const CRAWL_SRC = fileURLToPath(new URL('../../../src/server/crawl', import.meta.url));
 
@@ -18,7 +19,8 @@ function boot(db, clock) {
   const repository = createCrawlRepository(db);
   return {
     repository,
-    rounds: createRounds({ repository, clock }),
+    // listVersions 必填注入（与生产组合根同源：platform/works/versions.js 唯一查询实现）。
+    rounds: createRounds({ repository, clock, listVersions: createVersions(db).listByWork }),
     scheduler: createScheduler({ repository, isSelected: () => true, clock }),
     queue: createRescanQueue({ repository, clock }),
   };

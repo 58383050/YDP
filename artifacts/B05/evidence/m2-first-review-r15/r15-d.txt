@@ -1,0 +1,6 @@
+OLD_ANCHOR_NULL={"value":null}
+OLD_ANCHOR_UNDEF={"value":null}
+OLD_SOURCE_UNDEF={"value":null}
+OLD_BLACKLIST_NULL_KEPT={"value":2}
+OLD_COLUMNS_ZERO={"value":[{"column":0,"top":0,"bottom":10},{"column":0,"top":10,"bottom":30}]}
+OLD_COLUMNS_NEGATIVE={"value":[{"column":0,"top":0,"bottom":10},{"column":0,"top":10,"bottom":30}]}

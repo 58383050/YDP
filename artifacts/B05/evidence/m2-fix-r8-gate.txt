@@ -1,0 +1,16 @@
+== 1) node --test ==
+ℹ tests 936
+ℹ pass 935
+ℹ fail 0
+ℹ skipped 1
+
+== 2) playwright tests/e2e/waterfall ==
+  ok 38 [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用 (1.7s)
+
+  38 passed (20.2s)
+
+== 3) four validators ==
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=863

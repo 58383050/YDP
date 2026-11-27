@@ -1,0 +1,90 @@
+################ B04 M3+M4 整改 r10 —— 全量 gate 实跑输出 ################
+# 全部为 r10 候选收尾前实际执行；命令与实际输出照录，环境噪音见报告 §7。
+
+===== [1] node --test（全量）=====
+$ node --test
+  ...（829 条，含本轮新增 4 条 M3M4-SR4-E0*）
+  ✔ M3M4-SR4-E01 本轮仅 Y 登记 + 历史 P 页属主：结束处理不崩，三项数字按页属主归属
+  ✔ M3M4-SR4-E02 ① 只 pending：最新页事实＝取页失败 → totalKnown=false、newPages=null
+  ✔ M3M4-SR4-E02 ② pending 后同轮成功补页（versioned）：known、newPages 按真实新增
+  ✔ M3M4-SR4-E02 ③ pending 后 U 型成功（页集合与历史一致）：known、newPages=0
+ℹ tests 829
+ℹ pass 828
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11363.2353
+NODE_TEST_EXIT=0
+
+===== [2] 单文件体积机检（count=0）=====
+# 扫描 src,tests 下 .js/.mjs/.cjs/.jsx/.ts/.tsx/.vue/.css/.scss/.sass/.less/.html >20000 B
+COUNT_GT_20000=0
+# 拆分落点（按功能边界）：
+18592 B  src/server/crawl/repository.js
+ 2506 B  src/server/crawl/task-event-repository.js
+# 拆分前 repository.js=20252 B（超限 252 B）；改前基线 19946 B（余量 54 B）——见报告 §4.4。
+
+===== [3] 四条校验器 =====
+$ node tools/verify-batch-plan.mjs        -> PASS V1–V7
+$ node tools/verify-schedule.mjs          -> PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+$ node tools/verify-batch-table.mjs B04   -> PASS BATCH-TABLE B04
+$ node tools/verify-readers.mjs           -> PASS ZERO-READER keys=799
+# verify-batch-table B04 明细末三行：
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：已实现 98 / 未实现 214 / 待依赖 3
+PASS BATCH-TABLE B04
+
+===== [4] 导出器 + 批次表校验 =====
+$ node tools/export-batch-table.mjs B04
+B04：315 条，已判定 315，未判定 0 → artifacts/B04/rule-table.md
+$ node tools/verify-batch-table.mjs B04
+PASS BATCH-TABLE B04
+
+===== [5] E03.1 全表测试锚点核对 =====
+# 全表任意 `<file>.(test|spec).js:NN` 引用逐行核对实际内容是否为 test(/it(/describe( 声明
+ALL_TEST_POSITION_REFS=116 DISTINCT=43 MISMATCH=0
+# 本轮改正 6 处（二审列 5 + 全表扫描补 1）：
+#   :13 -> :15（seq 131/132/260，3 处）；:181 -> :244（seq 208）；:133 -> :196（seq 326）；:56 -> :58（seq 260）
+# 旧锚点 :13/:56/:133/:181 复查：grep 命中 6 条均为 `:132` 的前缀误匹配，实际是真实用例（task-routes.test.js:132），无残留失真。
+# 28 个 `tests/...test.js:NN` distinct 引用全部落到真实 test( 行（QUOTED_TEST_POSITION_REFS=72 DISTINCT=28 MISMATCH=0）。
+
+===== [6] E04 结构核对 =====
+$ grep -rn "TASK_STATUSES" src tests          -> (none)   # JS 六值全集已删净
+$ grep -rn "listAllTasks" src tests            ->
+  src/server/crawl/repository.js:120:    listAllTasks() {          # 定义
+  src/server/crawl/settlement.js:25:  for (const task of repository.listAllTasks()) {   # 调用方 1
+  src/server/crawl/task-view.js:58:  const rows = repository.listAllTasks().map(...)   # 调用方 2
+$ grep -rn "listTasksByStatus(\[" src/server    ->  仅 4 处部分状态过滤，无六值全集：
+  engine.js:152      ['failed_retryable']
+  scheduler.js:57    ['queued', 'yielding']
+  scheduler.js:70    ['queued']
+  scheduler.js:111   ['running', 'yielding']
+$ grep -n "CHECK (status IN" src/server/db/migrations/010_crawl.sql
+  28:    CHECK (status IN ('queued', 'running', 'yielding', 'failed_retryable', 'done', 'failed_terminal')),
+  # 六值只在 SQL schema CHECK 一处（权威），JS 不复写。
+$ grep -rn "createTaskEventRepository" src/server/crawl/repository.js
+  7:import ...
+  153:    ...createTaskEventRepository({ one, all, run }),   # 组合进既有 repository，有读者、不新造层
+
+===== [7] build + Playwright（PowerShell，先 build 后 e2e）=====
+$ npm.cmd run build *> build.txt ; node node_modules/@playwright/test/cli.js test --workers=1 *> e2e.txt
+BUILD_EXIT=0
+E2E_EXIT=0
+# build tail（ANSI 去除）：
+  559 modules transformed.
+  ../../dist/web/index.html                    0.44 kB
+  ../../dist/web/assets/index-DSwAGWrB.css  744.86 kB
+  ../../dist/web/assets/index-CGZ8FMWC.js  272.41 kB
+  built in 14.75s
+# e2e tail：
+  153 passed (2.0m)
+
+===== [8] 关联测试（受影响 spec / 集成，改后复跑）=====
+$ node artifacts/B04/evidence/m3m4-srfix-r10-e01e02-baseline.mjs
+RECOVERY_OBSERVED {"totalKnown":true,"newPages":1,"expectedTotalKnown":true,"expectedNewPages":1}
+tests 2 / pass 2 / fail 0
+$ node --test tests/integration/crawl/page-facts-recovery.test.js        -> 4 passed / 0 failed
+$ node --test tests/integration/crawl/page-facts-pending.test.js          -> 3 passed / 0 failed（r9 N/D/U 防回归）
+$ node --test artifacts/B04/evidence/m3m4-srfix-r10-e02-gap.mjs          -> 1 passed（缺口如实登记）
+# 详见 m3m4-srfix-r10-e01e02-before-after.txt / m3m4-srfix-r10-e02-timelines.txt

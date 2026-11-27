@@ -1,0 +1,44 @@
+{
+  "batch": "B09",
+  "rows": {
+    "522": {
+      "id": "G-CAND-543",
+      "loc": "src/server/misc-search/enumerate.js:41–61",
+      "plan": "B09 施工收口（2026-11-24），证据见 artifacts/B09/review/B09-build-second-r11.md §1 与 §5",
+      "ev": "tests/unit/misc-search/522-source-order.test.js（r11 §3：验 Yande/IQDB/SauceNAO 顺序、注入机会、缺省未接入及零外连）",
+      "status": "已实现"
+    },
+    "523": {
+      "id": "G-CAND-544",
+      "loc": "src/server/misc-search/search-image.js:47–80；src/server/misc-search/verify.js:8–35",
+      "plan": "B09 施工收口（2026-11-24），证据见 artifacts/B09/review/B09-build-second-r11.md §1 与 §5",
+      "ev": "tests/unit/misc-search/523-stop-on-verified.test.js（r11 §3：验转载继续、无证据与冲突不提前结束、异常叶分支留痕）",
+      "status": "已实现"
+    },
+    "524": {
+      "id": "G-CAND-545",
+      "loc": "src/server/misc-search/group-results.js:7–29；src/web/misc-search/result-model.js:18–129",
+      "plan": "B09 施工收口（2026-11-24），证据见 artifacts/B09/review/B09-build-second-r11.md §1 与 §5",
+      "ev": "r11 §3：真 HTTP 读取和 Web 的冻结样式守卫实跑通过；tests/unit/misc-search/524-group-by-artist.test.js；tests/unit/misc-search/524-verified-evidence.test.js；tests/unit/web/524-misc-search-result-model.test.js",
+      "status": "已实现"
+    },
+    "525": {
+      "id": "G-CAND-546",
+      "loc": "src/server/misc-search/view.js:13–64；src/web/misc-search/view-artist.js:7–50；src/web/misc-search/open-artist.js:6–17",
+      "plan": "B09 施工收口（2026-11-24），证据见 artifacts/B09/review/B09-build-second-r11.md §1 与 §5",
+      "ev": "r11 §3：恢复和提示反例见 §1；确认添加仍依 @B03 seq 505；tests/integration/misc-search/525-view-artist.test.js；tests/unit/web/525-misc-search-view-artist.test.js",
+      "status": "已实现"
+    },
+    "526": {
+      "id": "G-CAND-547",
+      "loc": "src/server/misc-search/repository.js:132–159,178–227",
+      "plan": "B09 施工收口（2026-11-24），证据见 artifacts/B09/review/B09-build-second-r11.md §1 与 §5",
+      "ev": "r11 §3：真实 SQLite 留未决证据、同批接管、恢复范围、关批拒旧代际写回；续跑只回读恢复范围与本会话新增，集成用例通过；tests/unit/web/526-misc-search-restore-advance.test.js；tests/integration/misc-search/526-batch-persist.test.js",
+      "status": "已实现"
+    }
+  },
+  "notes": [
+    "B09 第一段收口（2026-11-24）：5 行按二审全量 r11 §3 seq 表回填 522—526；id 取账本全称 G-CAND-543…547（派单简写 G543…G547）。",
+    "N22 记录层挂账 1 条；入口清单载体已按主控裁定撤回，不影响产品面判定。"
+  ]
+}

@@ -1,0 +1,24 @@
+=== BEFORE: createResultsRoutes ===
+src/server/crawl/results-routes.js:17:export function createResultsRoutes({ results }) {
+src/server/crawl/results-routes.js:61:  return createResultsRoutes({
+
+=== BEFORE: PAGE_SIZE ===
+src/server/crawl/results.js:9:export const PAGE_SIZE = 20;
+src/server/crawl/results.js:74:        pageSize: PAGE_SIZE,
+src/server/crawl/results.js:106:      const pageCount = Math.ceil(total / PAGE_SIZE);
+src/server/crawl/results.js:111:      const slice = ids.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+src/server/crawl/results.js:118:        pageSize: PAGE_SIZE,
+tests/e2e/dashboard/_results-payload.js:9:const PAGE_SIZE = 20;
+tests/e2e/dashboard/_results-payload.js:71:  const pageCount = Math.ceil(total / PAGE_SIZE);
+tests/e2e/dashboard/_results-payload.js:77:    pageSize: PAGE_SIZE,
+tests/e2e/dashboard/_results-payload.js:82:    groups: dataset.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).map(groupOf),
+
+=== BEFORE: source order authority ===
+src/server/crawl/results-routes.js:57:        ORDER BY CASE source WHEN 'Y' THEN 0 WHEN 'P' THEN 1 WHEN 'D' THEN 2 ELSE 3 END, source`,
+src/server/crawl/results.js:13:const REGISTERED_SOURCE_ORDER = ['Y', 'P', 'D'];
+src/server/crawl/results.js:15:function sourceRank(key) {
+src/server/crawl/results.js:38:      .sort((a, b) => sourceRank(a) - sourceRank(b) || String(a).localeCompare(String(b)))
+src/server/crawl/results.js:55:      participated: [...participated].sort((a, b) => sourceRank(a) - sourceRank(b)),
+src/server/crawl/task-view.js:9:const SOURCE_KEYS = ['Y', 'P', 'D'];
+src/web/dashboard/ResultsArtistGroups.vue:69:const MAIN_SOURCES = ['Y', 'P', 'D'];
+src/web/dashboard/task-state.js:8:export const SOURCE_PRIORITY = ['Y', 'P', 'D'];

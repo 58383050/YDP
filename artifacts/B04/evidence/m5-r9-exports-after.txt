@@ -1,0 +1,12 @@
+# GREEN / AFTER — B04 M5 r9 exports-after
+
+## (A) dispatch literal command (unchanged)
+$ grep -rn "export { call }\|export function tempDb\|export function crawlClock" tests
+tests/integration/attribution/_fixture.js:22:export function tempDb(t) {
+grep_exit=0
+# NOTE(A): the 1 residual hit tests/integration/attribution/_fixture.js:22 is a DIFFERENT tempDb WITH consumer (tests/integration/attribution/source-preference.test.js:9) — OUT OF SCOPE per 边界, correctly left exported.
+
+## (B) scoped to the 3 R4-B01 files — authoritative 0-hit / exit=1
+$ grep -rn "export { call }\|export function tempDb\|export function crawlClock" tests/e2e/fixtures/platform-env.js tests/integration/identity/_fixture.js tests/unit/crawl/_crawl-fixture.js
+grep_exit=1
+# ==> 3 target zero-consumer exports: before 3 -> after 0

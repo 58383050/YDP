@@ -1,0 +1,127 @@
+B05 M5 出口复跑 r12 —— 沙箱清理 dist/web 残留 + 门禁复跑取证
+执行身份：laptop-1d4dka43\codexsandboxoffline
+执行时间：2026-11-21 13:44—13:46（本机时间）
+结论：门禁 PASS。SCRIPT_EXIT=0，vite exit 0，settled by summary-complete，
+      summary passed=3 failed=0 skipped=0 flaky=0 (spec tests=3)。
+未改任何文件：src/、tests/、artifacts/B05/m5/build/run-e2e-1068.ps1 全部原样。
+
+================================================================================
+第 1 步 端口 15199
+================================================================================
+命令：
+  netstat -ano | Select-String ":15199"
+输出：
+  （无输出 —— 端口 15199 无监听/占用，故未执行 Stop-Process）
+
+复跑前复核（同一命令，见第 2 步命令中的 netstat_done 前段）仍为空。
+
+================================================================================
+第 2 步 删除沙箱残留
+================================================================================
+【删除前】
+命令：
+  Test-Path "dist\web\assets"
+  Get-ChildItem "dist\web" -Force | Select-Object Mode,Length,Name | Format-Table -AutoSize
+输出：
+  True
+
+  Mode   Length Name
+  ----   ------ ----
+  d-----        assets
+  -a----    445 index.html
+
+归属确认（证明确为沙箱所有）：
+命令：
+  icacls "dist\web\index.html"
+输出（节选）：
+  LAPTOP-1D4DKA43\CodexSandboxUsers:(I)(M)
+  LAPTOP-1D4DKA43\CodexSandboxOffline:(I)(F)
+
+目标内容（删除前递归清点，2 个文件，均落在 dist\web\assets 内）：
+  D:\program files\tools\codeg-YDP\dist\web\assets\index-B6sGW_RM.css  770748
+  D:\program files\tools\codeg-YDP\dist\web\assets\index-D6aBYVfu.js   416688
+
+删除命令（先用 Resolve-Path 核绝对路径，再按字面前缀守卫确认仍在工作区内）：
+  $target = "D:\program files\tools\codeg-YDP\dist\web\assets"
+  if (-not $target.StartsWith("D:\program files\tools\codeg-YDP\")) { throw "OUT_OF_WORKSPACE" }
+  Remove-Item -LiteralPath $target -Recurse -Force
+输出：
+  delete_exit=True
+
+同法删除 dist\web 下另一处沙箱主写残留 index.html（同为沙箱 ACL 主写、vite 重建对象）：
+  $target = "D:\program files\tools\codeg-YDP\dist\web\index.html"
+  ...（同一工作区前缀守卫）...
+  Remove-Item -LiteralPath $target -Force
+输出：
+  removed=True
+
+【删除后】
+命令：
+  Test-Path "dist\web\assets"
+  Test-Path "dist\web"
+  Get-ChildItem "dist\web" -Recurse -Force | Select-Object FullName,Length
+输出：
+  False
+  True
+  （dist\web 存在但已空，无任何文件/子目录）
+
+================================================================================
+第 3 步 门禁复跑（完整输出）
+================================================================================
+命令：
+  powershell -NoProfile -ExecutionPolicy Bypass -File artifacts/B05/m5/build/run-e2e-1068.ps1 ; "SCRIPT_EXIT=$LASTEXITCODE"
+本次为取证加了 Tee 落盘（不改脚本）：
+  powershell -NoProfile -ExecutionPolicy Bypass -File artifacts/B05/m5/build/run-e2e-1068.ps1 2>&1 | Tee-Object -FilePath "D:\tmp\r275-e2e-1068\r12-stdout.txt" ; "SCRIPT_EXIT=$LASTEXITCODE"
+
+完整输出（逐行，取自 D:\tmp\r275-e2e-1068\r12-stdout.txt）：
+  === stale cleanup: skipped (拒绝访问 ) ===
+  === vite build ===
+  ../../dist/web/assets/index-B6sGW_RM.css  770.74 kB │ gzip:  94.41 kB
+  ../../dist/web/assets/index-D6aBYVfu.js   410.46 kB │ gzip: 121.99 kB
+  ✓ built in 16.61s
+  === vite exit: 0 ===
+  === expected tests: 3 ===
+  === playwright: 688-completion-rescroll + 1068-keep-position ===
+  === teardown: released port 15199 after all expected results reported ===
+  === stale cleanup: skipped (拒绝访问 ) ===
+  === settled by: summary-complete ===
+  === summary: passed=3 failed=0 skipped=0 flaky=0 (spec tests=3) ===
+  SCRIPT_EXIT=0
+
+说明：两行 `stale cleanup: skipped (拒绝访问 )` 是脚本既有行为 —— Stop-StaleServers 在建前（第 73 行）
+与收尾汇总前（第 188 行）各调一次；受限环境 CIM 拒绝访问，按脚本注释只记一行并继续，不阻断。
+
+Playwright 结果原文（取自 D:\tmp\r275-e2e-1068\e2e.out.log 末段）：
+  Running 3 tests using 1 worker
+
+    ok 1 [chromium] › tests\e2e\waterfall\1068-keep-position.spec.js:27:1 › 1068 普通后台刷新保位：内容变化跨页后仍回到当前作品（删掉锚点即红） (1.6s)
+    ok 2 [chromium] › tests\e2e\waterfall\688-completion-rescroll.spec.js:34:1 › 688 整轮完成一律回顶：reordered 为 false 与 true 都不保位（GM-319、RUN-02） (599ms)
+    ok 3 [chromium] › tests\e2e\waterfall\688-completion-rescroll.spec.js:92:1 › 688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anchorWorkId、响应第 1 页无锚、回顶 (729ms)
+
+    3 passed (7.6s)
+
+================================================================================
+第 4 步 失败日志（仅在非 0 时需要）
+================================================================================
+不适用：第 3 步 SCRIPT_EXIT=0，未取失败日志。
+（同时复核：D:\tmp\r275-e2e-1068\vite-build.err.log 共 1334950 B，对其全文 grep
+  `EPERM|Permission denied|error`（不区分大小写）命中 0 行，即本次构建无权限类失败。）
+
+================================================================================
+与期望值对照
+================================================================================
+  === vite exit: 0 ===                                  命中
+  === settled by: summary-complete ===                  命中
+  === summary: passed=3 failed=0 skipped=0 flaky=0 (spec tests=3) ===   命中
+  SCRIPT_EXIT=0                                         命中
+
+================================================================================
+附：重建结果（删除后由门禁脚本重新生成）
+================================================================================
+  dist\web\index.html                445 B   2026/11/21 13:45:01
+  dist\web\assets\index-B6sGW_RM.css 770748 B 2026/11/21 13:45:01
+  dist\web\assets\index-D6aBYVfu.js  416688 B 2026/11/21 13:45:01
+与删除前同名同哈希（同一源码产物），证明确实是重建而非沿用旧目录。
+
+本次会话内 src/、tests/、run-e2e-1068.ps1 的 mtime 均未变化（最近一次 src/tests 改动为
+13:33，早于本会话 13:44 的首个动作；脚本 mtime 仍为 13:38:52），未做任何代码或判据改动。

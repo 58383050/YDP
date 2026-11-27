@@ -118,7 +118,8 @@ test('r5 B1 集成：无凭据端口不合格、不出网；池拒绝授予（no
   for (const port of LIMITS.PORT_CANDIDATES) {
     const r = await qualifier.qualifyPort({ port, accountUid: '777', cookies: null });
     assert.equal(r.qualified, false, `端口 ${port} 无凭据不得合格`);
-    assert.deepEqual(r.failedItems, ['cookie', 'resource_access', 'exit_health', 'isolation']);
+    // 239/E12：节点互异是独立资格项——无节点身份证据同样不合格。
+    assert.deepEqual(r.failedItems, ['cookie', 'resource_access', 'exit_health', 'isolation', 'node_isolation']);
   }
   assert.equal(fakeP.requests.length, hitsBefore, '无凭据不产生出网探测');
   const out = await pool.run(

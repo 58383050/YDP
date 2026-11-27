@@ -1,0 +1,26 @@
+== 1) node --test ==
+ℹ tests 938
+ℹ pass 937
+ℹ fail 0
+ℹ skipped 1
+
+== 2) playwright tests/e2e/waterfall ==
+  ok 42 [chromium] › tests\e2e\waterfall\paging.spec.js:332:1 › 118/119 两页签各自冻结分页：第二页签首次加载不使第一页签分页过期 (1.8s)
+
+  42 passed (26.0s)
+
+== 3) four validators ==
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=863
+
+== 4) size (Get-ChildItem src,tests -Recurse -File | ? Length -gt 20000) ==
+ALL_COUNT=2
+CODE_COUNT=0
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json
+388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+
+== 5) fingerprint ==
+FILE=400 BYTES=26496
+SHA=842ede6e50eb8000ee01ec9686779bb2cba3b906b218d84b52843f9cc31b527e

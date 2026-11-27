@@ -1,0 +1,46 @@
+
+== M2S8-01 ==
+GET_FIRST={"status":200,"viewId":"wf-1-1700000000000","version":1}
+GET_WITH_VIEWID={"asked":"wf-1-1700000000000","status":200,"viewId":"wf-1-1700000000000","version":2}
+RESULT M2S8-01=FAIL Expected "actual" to be strictly unequal to:
+
+'wf-1-1700000000000'
+
+== M2S8-02 ==
+PARSE_BLACKLIST_BAD_JSON={"returned":[]}
+PARSE_BLACKLIST_MISSING={"null":[],"empty":[]}
+RESULT M2S8-02=FAIL 坏 JSON 仍被回空
+
+== M2S8-03 ==
+ACCESSOR_READS=["src/server/waterfall/snapshot.js:19","src/server/waterfall/snapshot.js:90","src/server/waterfall/snapshot.js:94","src/server/waterfall/view.js:66","src/server/waterfall/view.js:67","src/server/waterfall/view.js:78","tests/integration/waterfall/view.test.js:171","tests/integration/waterfall/view.test.js:178"]
+RESULT M2S8-03=FAIL Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'src/server/waterfall/snapshot.js:19',
++   'src/server/waterfall/snapshot.js:90',
++   'src/server/waterfall/snapshot.js:94',
++   'src/server/waterfall/view.js:66',
++   'src/server/waterfall/view.js:67',
++   'src/server/waterfall/view.js:78',
++   'tests/integration/waterfall/view.test.js:171',
++   'tests/integration/waterfall/view.test.js:178'
++ ]
+- []
+
+
+== M2S8-04 ==
+ROTATE_OVERLAY_BEFORE={"cardChildren":["post-image-v"],"coverChildren":3,"transform":"none","source":877.94,"actions":11856}
+ROTATE_OVERLAY_AFTER={"cardChildren":["post-image-v"],"coverChildren":3,"transform":"matrix(0, 1, -1, 0, 0, 0)","source":0,"actions":8892}
+RESULT M2S8-04=FAIL Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'post-image-v',
+-   'posts-image-type',
+-   'posts-image-wh',
+-   'posts-image-actions'
+  ]
+
+
+M2R8_PROBES: FAIL 0/4

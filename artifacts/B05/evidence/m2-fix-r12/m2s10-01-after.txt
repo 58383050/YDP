@@ -1,0 +1,10 @@
+# 改后绿：M2S10-01 四处修补已删（源码 sha256 与还原前一致）
+$ node D:/tmp/m2s10-01-contract.mjs
+REAL_SNAPSHOT_CONTRACT=[{"name":"empty","status":200,"items":0,"pageCount":1,"viewId":"wf-1-1700000000000","version":1,"page":1},{"name":"initial","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":1,"page":1},{"name":"refresh","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":1},{"name":"page","status":200,"items":5,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":2}]
+CHECK_EMPTY_SET_CONTRACT={"items":0,"pageCount":1,"ok":true}
+CHECK_PAYLOAD_REPAIR_EXPRESSIONS={"hits":[],"ok":true}
+CHECK_SETTER_LEGAL={"viewId":"wf-2-1700000000000","version":2,"page":1,"ok":true}
+CHECK_SETTER_SYNTHETIC_INVALID_PASSTHROUGH={"viewId":"undefined","version":"bad","page":0,"ok":true}
+CHECKS=[{"name":"EMPTY_SET_CONTRACT","ok":true},{"name":"PAYLOAD_REPAIR_EXPRESSIONS","ok":true},{"name":"SETTER_LEGAL","ok":true},{"name":"SETTER_SYNTHETIC_INVALID_PASSTHROUGH","ok":true}]
+M2S10_01_CONTRACT: PASS
+EXIT=0

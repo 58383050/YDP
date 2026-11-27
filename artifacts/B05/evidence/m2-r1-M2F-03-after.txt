@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+ACTUAL_LIGHT_BG=rgba(255, 255, 255, 0.4)
+  ok 1 [chromium] › tests\e2e\waterfall\_tmp-m2f03-probe.spec.js:15:1 › probe M2F-03: light 主题 card-source 背景＝rgba(255,255,255,0.4)（原件 L66） (679ms)
+
+  1 passed (4.3s)

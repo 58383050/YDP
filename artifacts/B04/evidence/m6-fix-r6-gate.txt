@@ -1,0 +1,42 @@
+# B04 M6 整改 r6 · 主控独立 gate（2026-11-15 09:10—09:16）
+# 执行方：主控（非整改方自报）；命令与末行原文
+
+## 1 node --test
+tests 894 / suites 0 / pass 893 / fail 0 / cancelled 0 / skipped 1 / todo 0
+duration_ms 13843.8466
+EXIT=0
+
+## 2 校验器（末行）
+node tools/verify-batch-plan.mjs    -> PASS V1–V7
+node tools/verify-schedule.mjs      -> PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+node tools/verify-batch-table.mjs B04 -> PASS BATCH-TABLE B04
+node tools/verify-readers.mjs       -> PASS ZERO-READER keys=823
+
+## 3 单文件体积（代码扩展名 > 20000 B）
+GT20000_CODE=0
+
+## 4 build
+npm.cmd run build -> vite v5.4.21 / transforming 580 modules / built in 14.92s
+dist/web/index.html 0.44 kB  dist/web/assets/index-DYp22z-n.css 753.04 kB  dist/web/assets/index-DPsdcWdv.js 302.68 kB
+EXIT=0（*>&1 重定向下取 $LASTEXITCODE；此前 2>&1 报 exit 1 为 PS 5.1 对原生 stderr 的 DEPRECATION WARNING 误报，非构建失败）
+
+## 5 e2e（吃掉上一段 dist）
+npx.cmd playwright test --reporter=line
+232 passed (1.2m)
+
+## 6 候选 manifest（src+tests 全文件，sha256[:16]+size右对齐8+'  '+path，\n 连接后追加 \n 再 sha256）
+COUNT=355
+BYTES=23570
+SHA=de68bdd92492252b7aa3fe3c679823dd84e921af8ac1d2523fc10572a36b60fe
+
+## 7 改动范围（本轮 r6 只应触 3 文件；时间窗 08:55 起）
+M src/server/crawl/engine.js            14757 B  09:02:30
+M src/server/crawl/scheduler.js          6953 B  09:01:36
+M tests/integration/crawl/failure-stage.test.js 11497 B 08:59:33
+ledger/** 零改动（窗口内仅 artifacts/B04/m6-fix-r6.md）
+
+## 8 结构抽查（主控自查，不替代审核）
+stage 定义：grep "function stage" src/server/crawl -> 仅 scheduler.js:4 `export function stage`
+engine.js:1 `import { stage } from './scheduler.js'`（单向依赖，无第二份实现）
+
+GATE: PASS（8/8）

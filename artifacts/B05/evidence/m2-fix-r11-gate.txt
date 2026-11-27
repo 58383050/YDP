@@ -1,0 +1,21 @@
+== 1) node --test ==
+ℹ tests 938
+ℹ suites 0
+ℹ pass 937
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 14882.8651
+
+== 2) playwright tests/e2e/waterfall ==
+  ok 43 [chromium] › tests\e2e\waterfall\paging.spec.js:274:1 › 118/119 已销毁首屏实例的迟到响应不回写共享视图，加载更多仍可用 (1.6s)
+  ok 44 [chromium] › tests\e2e\waterfall\paging.spec.js:332:1 › 118/119 两页签各自冻结分页：第二页签首次加载不使第一页签分页过期 (1.6s)
+
+  44 passed (22.0s)
+
+== 3) four validators ==
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=861

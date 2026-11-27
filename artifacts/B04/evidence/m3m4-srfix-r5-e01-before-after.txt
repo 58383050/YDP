@@ -1,0 +1,13 @@
+=== E01 改前（counters.js 恢复 deduped: rows.length - checked）===
+$ node artifacts/B04/evidence/m3m4-srfix-r5-probe.mjs
+DUPLICATE_REGISTRATION submit=3 rows_for_work=1 total_rows=3
+METRICS_SOURCES {"P":{"checked":2,"deduped":0,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"deduped":0,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+SNAPSHOT_SOURCES {"P":{"checked":2,"deduped":0,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"deduped":0,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+WORK_COUNTS {"completeWorks":null,"partialWorks":null} newPages=null unknown=1
+
+=== E01 改后（删除该字段，当前候选）===
+$ node artifacts/B04/evidence/m3m4-srfix-r5-probe.mjs
+DUPLICATE_REGISTRATION submit=3 rows_for_work=1 total_rows=3
+METRICS_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+SNAPSHOT_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+WORK_COUNTS {"completeWorks":null,"partialWorks":null} newPages=null unknown=1

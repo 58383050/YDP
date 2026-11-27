@@ -1,0 +1,35 @@
+﻿COMMAND=rg -n viewId src/server/waterfall/routes.js
+58:        const viewId = query.get('viewId');
+61:        if (viewId == null || !Number.isInteger(version) || !Number.isInteger(page)) {
+64:        const result = view.seekPage({ viewId, version, page });
+76:        if (body?.viewId == null) fail(409, 'stale_view');
+80:          viewId: String(body.viewId),
+COMMAND=rg -n buildView src
+src\server\waterfall\view.js:48:  function buildView({ strict, anchorWorkId, viewId = null } = {}) {
+src\server\waterfall\routes.js:49:        view.buildView({
+src\server\waterfall\routes.js:77:        const result = view.buildView({
+ACCESSOR_HITS=0
+SNAPSHOT_LAST_HITS=0
+COMMAND=rg catch/Array.isArray/typeof in prefs/repository
+src/server/waterfall/prefs.js:39:      if (typeof value !== 'string' || value.trim() === '') throw invalid('invalid_pref_value');
+src/server/waterfall/prefs.js:49:      if (typeof value === 'string') return JSON.stringify(importBlacklist(value));
+src/server/waterfall/prefs.js:50:      if (!Array.isArray(value) || value.some((w) => typeof w !== 'string')) {
+src/server/waterfall/prefs.js:56:      if (typeof value !== 'string' || !/^\d*$/.test(value)) throw invalid('invalid_pref_value');
+src/server/waterfall/prefs.js:60:      if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+src/server/waterfall/prefs.js:66:        if (typeof keyToken !== 'string' || !/^[A-Za-z0-9]+(\+[A-Za-z0-9]+)*$/.test(keyToken)) {
+WORK_META_WRITER
+src/server\platform\works\metadata.js:29:        `INSERT INTO work_meta (work_id, tags_json, meta_source, updated_at) VALUES (?, ?, ?, ?)
+src/server\platform\works\metadata.js:31:           tags_json = excluded.tags_json, meta_source = excluded.meta_source, updated_at = excluded.updated_at`,
+UI_PREF_WRITER
+src\server\crawl\ui-prefs.js:12:        'INSERT INTO ui_pref (key, value) VALUES (?, ?) '
+D:\program files\tools\codeg-YDP\src\server\pinyin-table.json 266981
+D:\program files\tools\codeg-YDP\src\server\tag-cn.json 388749
+ALL_COUNT=2
+CODE_COUNT=0
+CODE_TOP=src\server\main.js 19923
+CODE_TOP=src\server\crawl\repository.js 19819
+CODE_TOP=tests\integration\waterfall\view.test.js 19732
+CODE_TOP=tests\integration\crawl\counters-settlement.test.js 19506
+CODE_TOP=src\server\library\renamer.js 19133
+5:LIMIT=20000
+35:  echo "Split by feature before committing. Do not compress or generate around this limit."

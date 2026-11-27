@@ -1,0 +1,71 @@
+## A) r10 新增真库回归用例（E01 + E02 三时序）
+# 命令：node --test tests/integration/crawl/page-facts-recovery.test.js
+
+✔ M3M4-SR4-E01 本轮仅 Y 登记 + 历史 P 页属主：结束处理不崩，三项数字按页属主归属 (23.3279ms)
+✔ M3M4-SR4-E02 ① 只 pending：最新页事实＝取页失败 → totalKnown=false、newPages=null (17.3017ms)
+✔ M3M4-SR4-E02 ② pending 后同轮成功补页（versioned）：known、newPages 按真实新增 (17.8853ms)
+✔ M3M4-SR4-E02 ③ pending 后 U 型成功（页集合与历史一致）：known、newPages=0 (16.9978ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.5679
+
+## B) r9 N/D/U 防回归（确认 E02 改法未破坏取页失败/未变化基线）
+# 命令：node --test tests/integration/crawl/page-facts-pending.test.js
+
+✔ 259/E01 N：无历史行 + 本轮取页失败 → totalKnown=false、newPages=null（防回归） (21.6745ms)
+✔ 259/E01 D：有历史 P 行 + 本轮取页失败 → totalKnown=false、newPages=null（历史行不冒充可核实） (17.246ms)
+✔ 259/E01 U：有历史 P 行 + 本轮取页成功内容未变（不插新行）→ totalKnown=true、newPages=0 (21.1128ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 204.1047
+
+## C) E02 时序口径「缺口与归属」诊断（backfill revisited 无持久事实）
+# 命令：node --test artifacts/B04/evidence/m3m4-srfix-r10-e02-gap.mjs
+
+EVENTS=[{"id":1,"ts":1700000000000,"kind":"page_facts_pending","detail_json":"{\"workId\":1}"}]
+WORK_VERSION=[{"id":1,"work_id":1,"source":"P","page_key":"p0","created_at":1699999995000}]
+ROUND={"id":1,"status":"settling","started_at":1700000000000,"ended_at":null}
+BACKFILL_RESULT={"revisited":1,"versioned":0}
+WORKFACTS={"totalKnown":false,"newPages":null}
+GAP_CONCLUSION=un-orderable-from-existing-facts; attribution=work-scoped page-fact fact on admission/backfill path (see r10 report §E02 时序口径/归属)
+✔ E02-GAP backfill revisited 成功不落新持久事实 → 无法定序 → totalKnown=false（缺口如实登记） (22.9258ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.1199
+
+## D) E02 时序持久事实诊断（三场景：只 pending / pending+versioned / pending+revisited）
+# 命令：node artifacts/B04/evidence/m3m4-srfix-r10-e02-timeline-diag.mjs
+
+
+===== ① 只 pending (D) =====
+EVENTS=[{"id":1,"task_id":1,"ts":1700000000000,"kind":"page_facts_pending","detail_json":"{\"workId\":1}"}]
+CRAWL_WORK=[{"id":1,"round_id":1,"source":"P","work_id":1,"settlement":"pending_settle"}]
+WORK_VERSION=[{"id":1,"work_id":1,"source":"P","page_key":"p0","page_basis":"pages_response","content_key":"h0","created_at":1699999995000}]
+ROUND={"id":1,"status":"settling","started_at":1700000000000,"ended_at":null}
+
+===== ② pending + versioned 成功补页 [backfill results: versioned=1 revisited=0 pagePending=0] =====
+EVENTS=[{"id":1,"task_id":1,"ts":1700000000000,"kind":"page_facts_pending","detail_json":"{\"workId\":1}"}]
+CRAWL_WORK=[{"id":1,"round_id":1,"source":"P","work_id":1,"settlement":"pending_settle"}]
+WORK_VERSION=[{"id":1,"work_id":1,"source":"P","page_key":"p0","page_basis":"pages_response","content_key":"h0","created_at":1699999995000},{"id":2,"work_id":1,"source":"P","page_key":"p1","page_basis":"pages_response","content_key":"h1","created_at":1700000000100}]
+ROUND={"id":1,"status":"settling","started_at":1700000000000,"ended_at":null}
+
+===== ③ pending + revisited 成功（页集合与历史一致） [backfill results: versioned=0 revisited=1 pagePending=0] =====
+EVENTS=[{"id":1,"task_id":1,"ts":1700000000000,"kind":"page_facts_pending","detail_json":"{\"workId\":1}"}]
+CRAWL_WORK=[{"id":1,"round_id":1,"source":"P","work_id":1,"settlement":"pending_settle"}]
+WORK_VERSION=[{"id":1,"work_id":1,"source":"P","page_key":"p0","page_basis":"pages_response","content_key":"h0","created_at":1699999995000}]
+ROUND={"id":1,"status":"settling","started_at":1700000000000,"ended_at":null}

@@ -1,0 +1,13 @@
+
+== M2R11-01 refresh 缺 viewId → 409，且不新建文档 ==
+P1_FIRST_GET={"viewId":"wf-1-1700000000000","version":1}
+P1_REFRESH_EMPTY_BODY={"status":409,"error":"stale_view"}
+P1_REFRESH_NO_VIEWID={"status":409,"error":"stale_view"}
+P1_NEXT_GET={"viewId":"wf-2-1700000000000","version":1}
+P1_REFRESH_WITH_VIEWID={"status":200,"viewId":"wf-1-1700000000000","version":2}
+
+== M2R11-02 单次 fetch 失败后第二次编辑仍发出 PUT ==
+P2_AFTER_FAILED_WRITE={"puts":1,"chips":1,"message":"保存失败（网络异常）"}
+P2_AFTER_SECOND_EDIT={"puts":2,"stored":"[\"touhou\",\"hakurei_reimu\"]","chips":["touhou","hakurei_reimu"]}
+
+M2R11_PROBES: PASS 2/2

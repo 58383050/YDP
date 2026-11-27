@@ -1,0 +1,216 @@
+## SEQ 708 | GM-022 | GM_F08.json#1
+TOPIC: undefined
+CHOICE: A
+
+原始高清图片仅在用户明确点击下载时正式保存，不对整个瀑布流自动下载原图。
+
+## SEQ 709 | GM-023 | GM_F08.json#2
+TOPIC: undefined
+CHOICE: A
+
+相似簇中点哪张就只下载哪一张，不自动下载整组相似图。
+
+## SEQ 710 | GM-024 | GM_F08.json#3
+TOPIC: undefined
+CHOICE: A
+
+本地已有完整相同图片时跳过重复下载，保留已下载状态。
+
+## SEQ 711 | GM-028 | GM_F08.json#4
+TOPIC: undefined
+CHOICE: A
+
+Pixiv多页作品每一页单独作为下载单位；只下载点中的一页。
+
+## SEQ 712 | GM-054 | GM_F08.json#5
+TOPIC: undefined
+CHOICE: B
+
+瀑布流不增设批量下载图片功能，保留按单张图片点击下载。
+
+## SEQ 713 | GM-055 | GM_F08.json#6
+TOPIC: undefined
+CHOICE: B
+
+已有下载正在进行时仍可对其他图片点击下载，独立图片任务允许并行。
+
+## SEQ 714 | GM-056 | GM_F08.json#7
+TOPIC: undefined
+CHOICE: B
+
+旧软件正式原图下载无单张或整队的手动暂停/取消入口；正式发出的任务持续自动运行，失败持续重试，合法未完成任务重启后恢复。
+
+## SEQ 715 | GM-057 | GM_F08.json#8
+TOPIC: undefined
+CHOICE: A
+
+软件重启时原未完成的正式图片下载任务自动恢复执行。
+
+## SEQ 716 | GM-066 | GM_F08.json#9
+TOPIC: undefined
+CHOICE: A（B→A）
+
+正式下载文件保持原始格式，不做自动图片格式转换；最终选择B→A。
+
+## SEQ 717 | GM-077 | GM_F08.json#10
+TOPIC: undefined
+CHOICE: B
+
+下载进度保留已有任务状态角标与可展开的批量任务面板，任务失败按无限自动重试机制处理。
+
+## SEQ 718 | GM-078 | GM_F08.json#11
+TOPIC: undefined
+CHOICE: A
+
+成功完成的任务从正在运行的任务面板自动整理出去，但保留历史结果。；依据Q318-B，这里的可展开“历史”仅显示本次程序运行中完成的任务，重启后不在面板内继续列出上次已完成的条目；管理下载历史仍持久保留。
+
+## SEQ 719 | GM-088 | GM_F08.json#12
+TOPIC: undefined
+CHOICE: A
+
+移除一个画师文件夹时终止该画师有关的未完成抓取和下载任务。
+
+## SEQ 720 | GM-089 | GM_F08.json#13
+TOPIC: undefined
+CHOICE: A
+
+正式下载完成后，实际取得的图片尺寸须满足1700+770的准入标准，错误规格按任务机制重试。
+
+## SEQ 721 | GM-141 | GM_F08.json#14
+TOPIC: undefined
+CHOICE: A
+
+本地已有真实完整原始文件时跳过正式重复下载。
+
+## SEQ 722 | GM-163 | GM_F08.json#15
+TOPIC: undefined
+CHOICE: 我自己处理
+
+本地已经下载的原图如果内容损坏，由用户自行检查处理；不新增自动损坏检测、自动重下、自动修复或强制替换本地原图的功能。
+
+## SEQ 723 | GM-201 | GM_F08.json#16
+TOPIC: undefined
+CHOICE: A
+
+同一图片只允许一个有效正式下载任务，多次点击不创建重复任务。
+
+## SEQ 724 | GM-202 | GM_F08.json#17
+TOPIC: undefined
+CHOICE: C
+
+保留旧项目已有的下载进度状态区域，不另外复制设计一套进度控件。
+
+## SEQ 725 | GM-206 | GM_F08.json#18
+TOPIC: undefined
+CHOICE: B
+
+正式下载失败后只按旧机制自动重试，不新增“立即重试”人工按钮。
+
+## SEQ 726 | GM-207 | GM_F08.json#19
+TOPIC: undefined
+CHOICE: A
+
+同画师跨平台来源的原始文件若可靠验证内容完全一致，则共享已下载状态；不同版本分别管理，不因视觉相似就认同一文件。
+
+## SEQ 727 | GM-235 | GM_F08.json#20
+TOPIC: undefined
+CHOICE: C
+
+不新增给单张图片标“忽略/不感兴趣”的独立功能，维持既有DPY边界、下载状态和筛选模式。
+
+## SEQ 728 | GM-279 | GM_F08.json#21
+TOPIC: undefined
+CHOICE: A
+
+当前队列已包含的相同图片不重复加入；新选择加入现有队列
+
+## SEQ 729 | GM-280 | GM_F08.json#22
+TOPIC: undefined
+CHOICE: A
+
+重新打开软件后，保留成功文件并自动继续原未完成任务
+
+## SEQ 730 | GM-281 | GM_F08.json#23
+TOPIC: undefined
+CHOICE: B
+
+单张未下载完整的图从头重新下载，不断点续传；已成功的不用重下
+
+## SEQ 731 | GM-282 | GM_F08.json#24
+TOPIC: undefined
+CHOICE: A
+
+保留任务安静等待网络恢复，恢复后自动继续
+
+## SEQ 732 | GM-284 | GM_F08.json#25
+TOPIC: undefined
+CHOICE: A
+
+下载继续在后台进行，可随时查看进度
+
+## SEQ 733 | GM-285 | GM_F08.json#26
+TOPIC: undefined
+CHOICE: B
+
+正在下载和失败的状态保持可见，成功任务收进可展开历史；不删文件；依据Q318-B，这里的可展开“历史”仅显示本次程序运行中完成的任务，重启后不在面板内继续列出上次已完成的条目；管理下载历史仍持久保留。
+
+## SEQ 734 | GM-286 | GM_F08.json#27
+TOPIC: undefined
+CHOICE: A
+
+新图排在旧队列后，不抢先、不打乱；已发任务无限自动重试
+
+## SEQ 735 | GM-287 | GM_F08.json#28
+TOPIC: undefined
+CHOICE: A
+
+自动跳过，不重复下载、复制或替换
+
+## SEQ 736 | GM-299 | GM_F08.json#29
+TOPIC: undefined
+CHOICE: A
+
+每张独立显示已下载/未下载，而非整组统一状态
+
+## SEQ 737 | GM-316 | GM_F08.json#30
+TOPIC: undefined
+CHOICE: A
+
+正式原图下载不提供手动单图/整队暂停或取消；合法未完成任务重启恢复、失败持续自动重试、完成文件不重复下载。
+
+## SEQ 738 | GM-317 | GM_F08.json#31
+TOPIC: undefined
+CHOICE: A
+
+用户在Windows资源管理器等软件外删去某张本地原图后，作品管理记录与下载历史保留，在后端启动或手动刷新核实文件已缺失时可显示当前“已删除”状态。此后用户主动重新下载该张图片且正式保存成功，立即更新为“已下载”，清除当前“已删除”标记；既有下载历史记录继续保留，不新增“曾删除”专用提示或UI。按Q53保留旧有筛选更新节奏，不强制因为这次状态变动重新排序/重筛整个瀑布流。不新增软件内删除功能、额外校验入口或自动补回。
+
+## SEQ 739 | GM-318 | GM_F08.json#32
+TOPIC: undefined
+CHOICE: B
+
+下载进度面板的成功任务历史只显示当前程序运行期间的完成项：本次运行内成功任务按Q78/Q285从运行队列自动折叠到可展开历史；后端重启后不再在面板里展示上一次运行已完成任务。这个清空仅影响面板显示，不删除本地已保存原图、作品已下载状态、持久下载记录或管理数据备份中的下载记录（Q246）。之前未完成的正式下载任务按Q57/Q280自动恢复，继续显示当前正在处理的任务；若本次恢复后成功，则可计入本次运行已完成任务历史。无新增清空按钮或额外历史页。
+
+## SEQ 1030 | G02 | GENERAL_LOCKED.json#2
+TOPIC: undefined
+CHOICE: undefined
+
+Pixiv、Yande.re、Danbooru 的原文件/目录命名必须从旧代码或配置核实，不能臆造统一格式。
+
+## SEQ 1031 | G03 | GENERAL_LOCKED.json#3
+TOPIC: undefined
+CHOICE: undefined
+
+正式发出下载任务后，失败持续自动无限重试；旧软件无单图或整队手动暂停，不新增暂停UI（Q316-A）。完成成功的文件不重复下载。
+
+## SEQ 1066 | DL-01 | DOMAIN_LOCKED.json#1
+TOPIC: undefined
+CHOICE: undefined
+
+正式下载的优先来源仍依据P>Y>D及确认下架/临时失效规则。对同一作品、同一已确定正式来源的站点自带文件选项：原始文件≤32MiB时正常选原始文件；原始文件>32MiB时，如站点合法提供经验证为相同像素宽高、同一作品、文件实际更小的静态版本，优先选择该较小版本（可为站点现成JPEG等，需说明其可能为有损压缩版本）。不得人为重新压缩/转码，不得选更小分辨率的缩略图或sample冒充原图；选定后保留所下载版本原字节及真实扩展名。若无合格同尺寸较小版本，安全流式下载原始大文件：不以旧64MiB固定上限或30秒统一总超时造成永久失败，采用合理超时、资源约束、完整性/尺寸验证及错误恢复；不增加用户可配置下载大小阈值或带宽/进度UI。32MiB=33,554,432字节，是同尺寸小文件优先选择的触发阈值，不是硬下载大小上限。
+
+## SEQ 1070 | RUN-04 | DOMAIN_LOCKED.json#5
+TOPIC: undefined
+CHOICE: undefined
+
+正式下载无单张或整队手动暂停/取消；合法未完成任务中断后恢复，失败持续重试。
+

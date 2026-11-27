@@ -17,3 +17,11 @@ dist/
 
 # ---- 本机运行时数据（默认数据目录，可重建）----
 .data/
+
+# ---- 临时与散落文件（本机工作残留，不入库）----
+.tmp-*/
+.tmp-*.txt
+test-results/
+/1
+/advance.js
+/page-restore.js

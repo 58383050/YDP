@@ -18,7 +18,7 @@
 // 画师归属，本批 work.id 做作品聚合，两键并存互不引用改写。
 
 import { withTransaction } from '../../db.js';
-import { createVersions } from './versions.js';
+import { createVersions, latestVersionRows, versionFacts } from './versions.js';
 
 // pximg 页形态（冻结原件 L6368—6374）：img-original/…/<pid>_p<N>.<ext>（页级依据 a）。
 const PXIMG_PAGE_RE = /\/(\d+)_p(\d+)(?:\.[a-z]+)?$/i;
@@ -43,12 +43,12 @@ function pximgPageFromOrigin(originUrl) {
 export function createAdmission(db) {
   const versions = createVersions(db);
 
-  function insertWorkSource({ workId, source, sourcePid, originUrl, now }) {
+  function insertWorkSource({ workId, source, sourcePid, originUrl, postedAt, now }) {
     const result = db
       .prepare(
-        'INSERT INTO work_source (work_id, source, source_pid, status, origin_url) VALUES (?, ?, ?, ?, ?)',
+        'INSERT INTO work_source (work_id, source, source_pid, status, origin_url, posted_at) VALUES (?, ?, ?, ?, ?, ?)',
       )
-      .run(workId, source, sourcePid, 'available', originUrl ?? null);
+      .run(workId, source, sourcePid, 'available', originUrl ?? null, postedAt ?? null);
     return result.lastInsertRowid;
   }
 
@@ -98,17 +98,25 @@ export function createAdmission(db) {
   // resolution 逐项比对；记录未提供任何区分事实（两者皆 null）时不得证明「未变化」，
   // contentKey == null 不自动成立 unchanged——按新版本处理（旧行不吞并、不改）。
   const provenByFacts = (row, facts) => {
-    if (facts.contentKey != null && row?.content_key !== facts.contentKey) return false;
+    if (facts.contentKey != null && row?.contentKey !== facts.contentKey) return false;
     if (facts.resolution != null && row?.resolution !== facts.resolution) return false;
     return facts.contentKey != null || facts.resolution != null; // 至少一项实际事实参与比对
   };
   // 对应页的最新版本行（r5 B5）：同 page_key（p0…pN-1）的历史版本行可能累计，取最新一行
-  // 参与比较与插行判定——不得用全表行数/按序号直取。
-  const latestPageRow = (prior, index) => prior.filter((row) => row.page_key === `p${index}`).at(-1) ?? null;
+  // 参与比较与插行判定——不得用全表行数/按序号直取；「最新」只认 versions.js 单一实现。
+  const latestPageRow = (prior, index) =>
+    latestVersionRows(prior.map(versionFacts)).find((row) => row.pageKey === `p${index}`) ?? null;
 
   function admitSourceRecord(record, { now } = {}) {
     return withTransaction(db, () => {
       const existing = findWorkSource(record.source, record.sourcePid);
+      // 真实上传日期回填（R01，GM-018/642）：既有行可能成立于无日期响应（016 加列后的存量
+      // 行同型 posted_at=null）——本响应实际取得且非 null 的 postedAt 在同一事务内回填同一行，
+      // 覆盖 revisited／versioned／pagesPending 全部共同入口；无日期的响应保留既有值
+      // （缺失是事实不是清空指令），不另开写者、不用默认日期、不做后置迁移。
+      if (existing && record.postedAt != null) {
+        db.prepare('UPDATE work_source SET posted_at = ? WHERE id = ?').run(record.postedAt, existing.id);
+      }
 
       // 页事实待定（r6 R3-B03）：取页失败的记录不参与版本比较、不插版本行、不计 versioned——
       // 「没取到」不是「取到 0 页」，更不是「内容变化」。既有登记事实（work 在册）保留。
@@ -124,6 +132,7 @@ export function createAdmission(db) {
           source: record.source,
           sourcePid: record.sourcePid,
           originUrl: record.originUrl,
+          postedAt: record.postedAt,
           now,
         });
         return { result: 'work_linked_page_pending', workId: pendingWorkId, workSourceId: pendingSourceId, versionIds: [] };
@@ -137,7 +146,7 @@ export function createAdmission(db) {
         const unchanged = record.pages
           ? new Set(prior.map((row) => row.page_key)).size === record.pages.length &&
             record.pages.every((p, i) => provenByFacts(latestPageRow(prior, i), p))
-          : prior.some((row) => provenByFacts(row, record));
+          : prior.map(versionFacts).some((row) => provenByFacts(row, record));
         if (unchanged) {
           return { result: 'revisited', workId: existing.work_id, workSourceId: existing.id };
         }
@@ -165,6 +174,7 @@ export function createAdmission(db) {
           source: record.source,
           sourcePid: record.sourcePid,
           originUrl: record.originUrl,
+          postedAt: record.postedAt,
           now,
         });
         const versionIds = insertVersionRows(workId, workSourceId, record, now, []);
@@ -177,6 +187,7 @@ export function createAdmission(db) {
         source: record.source,
         sourcePid: record.sourcePid,
         originUrl: record.originUrl,
+        postedAt: record.postedAt,
         now,
       });
       let pageKey = null;

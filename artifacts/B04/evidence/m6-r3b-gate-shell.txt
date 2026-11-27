@@ -1,0 +1,13 @@
+
+Running 9 tests using 1 worker
+
+[1/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:17:1 › 269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签
+[2/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:27:1 › 250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页
+[3/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+[4/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:86:1 › 277 同次运行关闭 S04 再打开：滚动位置与会话态保留，激活页归位端口监控
+[5/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:103:1 › 275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常可见
+[6/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:128:1 › 252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件
+[7/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:153:1 › 251 S04 视觉走 tokens（S04_FOLLOW_ORIGINAL_WATERFALL_VISUAL）：cssVars 与 tokens.json 一致，不另起配色体系
+[8/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:205:1 › B04-R1 S04-A 独立抓取仪表盘入口可达、集中呈现可核信息（与 seq 1092 同一断言）
+[9/9] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:224:1 › B04-R5 浏览器刷新不产生新轮（与 seq 614/1100 同一判定、单一实现）
+  9 passed (6.1s)

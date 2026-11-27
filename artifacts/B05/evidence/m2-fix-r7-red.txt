@@ -1,0 +1,39 @@
+B05 M2 · 整改 r7 红态（未修；dist 仍为 r6 构建产物，源码已修但未重建）
+==================================================================
+命令：node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/paging.spec.js -g "乱序刷新" --output=D:/tmp/b05-r7pw-red
+预期：旧刷新响应把已提交的新筛选写回旧版本（v3 → v2）
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用
+  1) [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用 ────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+        "items": 40,
+        "strict": "lenient",
+    -   "version": 3,
+    +   "version": 2,
+      }
+
+      252 |       return { version: vm.wf.version, strict: vm.wf.strict, items: vm.items.length };
+      253 |     });
+    > 254 |     expect(afterOld).toEqual({ version: fresh.version, strict: 'lenient', items: 40 });
+          |                      ^
+      255 |     // 直接反证：此后正常加载更多必须 200 且读到 45 张（旧响应若回滚版本，这里会是 409）
+      256 |     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
+      257 |     await page.getByTestId('waterfall-load-more').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\paging.spec.js:254:22
+
+    Error Context: ..\..\..\tmp\b05-r7pw-red\waterfall-paging-118-119-乱序刷新不得回滚视图，加载更多仍可用-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用 ─────────────
+
+EXIT=1

@@ -1,0 +1,20 @@
+# E04 绿态：删掉客户端 KPI_ORDER，三卡按服务端下发序列渲染
+
+还原证明：`cmp` 与注入前备份字节相同；`vite build` 产物 `index-CC_c36Gt.js 298.84 kB` / `index-Czin8n1l.css 752.35 kB`。
+
+命令：`npx playwright test tests/e2e/dashboard/results-kpi.spec.js`
+
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:20:1 › 431/442/438 三卡固定顺序、数值与单位在上标题在下、宽屏等宽零间距 (595ms)
+  ok 2 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:40:1 › 431/435 三卡顺序唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排 (438ms)
+  ok 3 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:58:1 › 436/449 窄屏三卡按固定顺序纵向三行，超长整数缩字号仍完整显示 (446ms)
+  ok 4 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:80:1 › 439/440/443 数值与单位同行紧邻、内容水平居中、千分位精确展示 (446ms)
+  ok 5 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:96:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口 (916ms)
+  ok 6 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:141:1 › 444/445/446/448/451 有可信核实时间才显示右对齐绝对时间行，且与三卡间无分隔线 (433ms)
+  ok 7 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:157:1 › 447 缺少可靠核实时间时整条辅助行隐藏、不占空间 (445ms)
+  ok 8 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:168:1 › 437 三卡只展示统计：无点击下钻、无链接、无按钮 (428ms)
+  ok 9 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:177:1 › 452/453/454/455 仅一圈共享外边框、内部 1px 低对比线、外角沿用卡片圆角、外框略明显 (432ms)
+
+  9 passed (6.6s)

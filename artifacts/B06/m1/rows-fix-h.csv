@@ -1,0 +1,2 @@
+seq,id,loc,test,status,depends,note
+738,GM-317,src/server/library/presence.js:23; src/server/library/routes.js:54; src/server/download/redownload.js:8; src/server/waterfall/repository.js:58,tests/integration/download/738-deleted-redownload.test.js; tests/integration/download/588-redownload-triggers.test.js,待依赖,@B06-M2,"服务端段已落地并有证据（588 三条 HTTP 用例：建任务/去重/404；738 用例：外部删除→已删除、主动重下→已下载、历史保留）；用户点击段未交付：PreviewDialog.vue:31,153 已产出 downloadRequest 并 $emit，但 WaterfallPage.vue:361 download() {} 为空实现、无 api 调用。UI 消费在 src/web（本单只读），按最高要求 1 判待依赖，不写已实现"

@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail')
+    Expected substring: "逐 UID 访问状态"
+    Received string:    "实际检查3筛选后保留1当前游标当前未知本轮边界当前未知候选总数当前未知已处理当前未知完成数当前未知来源可用状态当前未知可证实原因当前未知证据当前未知核对时间当前未知"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail') with timeout 5000ms
+      - waiting for getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail')
+        14 × locator resolved to <dl data-v-080e88b2="" class="osg__detail" data-testid="other-source-detail">…</dl>
+           - unexpected value "实际检查3筛选后保留1当前游标当前未知本轮边界当前未知候选总数当前未知已处理当前未知完成数当前未知来源可用状态当前未知可证实原因当前未知证据当前未知核对时间当前未知"
+
+
+      74 |   await expect(detail).toHaveCount(1);
+      75 |   // G304[1]：每个来源（不限 Y/P/D）都保留 UID 状态；无真实项如实显示未知，不省略字段位置。
+    > 76 |   await expect(detail).toContainText('逐 UID 访问状态');
+         |                        ^
+      77 |   await expect(detail).toContainText('当前未知');
+      78 | });
+      79 |
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-sources.spec.js:76:24
+
+    Error Context: test-results\dashboard-task-other-sourc-cb19b-源同一字段集，逐-UID-访问状态无真实项显示当前未知-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知 

@@ -1,0 +1,19 @@
+# E01 绿态：任务三面与成果页共用同一「主/其他」判定，低频来源不丢
+
+改法：判定与排序收敛到唯一权威 `src/server/crawl/source-order.js`；
+`task-view.js` 三面统一投影 `{ key, main, fields }`；UI 只按 `main` 分区，不再自带 Y/P/D 白名单。
+
+命令：`node --test tests/integration/crawl/task-other-sources.test.js`
+
+✔ 331 当前任务进度：真实低频来源 K/Q 不得被丢弃，三主卡保持身份 (35.3553ms)
+✔ 332 最近一轮成果：低频来源归入统一其他来源组，不与三主卡混同 (17.0379ms)
+✔ 332 更早抓取历史：每轮来源投影带 main 标记，低频来源同样归入其他组 (17.5956ms)
+✔ 334 无真实低频时不给空条目：只有主来源的任务三面都只含 Y/P/D (17.1684ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 259.738

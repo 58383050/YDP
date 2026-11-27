@@ -4,8 +4,9 @@
 
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
+import { toPostedAtMs } from './yandere.js';
 
-export const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
+const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
 export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {}) {
   async function getJson(path) {
@@ -37,6 +38,14 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
           originUrl: p.source ?? null,
           tags: typeof p.tag_string === 'string' ? p.tag_string.split(/\s+/).filter(Boolean) : [],
           fileUrl: p.file_url ?? null,
+          // 1066：原始尺寸与字节数，供下载域判 32MiB 与流式分支。
+          fileSize: p.file_size ?? null,
+          width: p.image_width ?? null,
+          height: p.image_height ?? null,
+          // 原站上传日期（GM-018 排序键事实）：Danbooru created_at 为 ISO 8601，单位与转换
+          // 只在适配器输出侧单点定义（yandere.js#toPostedAtMs，观察项 B05-N7；宿主说明见该处）；
+          // 缺失/无法解析为 null。
+          postedAt: toPostedAtMs(p.created_at, 'iso'),
         })),
       };
     },

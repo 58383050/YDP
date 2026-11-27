@@ -1,0 +1,29 @@
+===== 四校验器 =====
+$ node tools/verify-batch-plan.mjs | tail -1
+PASS V1–V7
+$ node tools/verify-schedule.mjs | tail -1
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+$ node tools/verify-readers.mjs | tail -1
+PASS ZERO-READER keys=798
+$ node tools/verify-batch-table.mjs B04 | tail -1
+PASS BATCH-TABLE B04
+
+===== 导出器 + 批次表校验 =====
+$ node tools/export-batch-table.mjs B04
+B04：315 条，已判定 315，未判定 0 → artifacts/B04/rule-table.md
+$ node tools/verify-batch-table.mjs B04 | tail -2
+统计：已实现 98 / 未实现 214 / 待依赖 3
+PASS BATCH-TABLE B04
+
+===== 需求包完整性校验 =====
+$ python -B _intake/extracted/R275_D018/核查R275.py --zip _intake/R275_D018_package.zip | tail -2
+{"status": "PASS_PACKAGE_CHECKS_ONLY", "files": 102, "G": 536, "nonG": 572, "do_not_reask": 123, "byte_preserved_entries": 38, "module_G_coverage": 536, "business_code_files": 1, "utility_scripts": 1, "old_implementation_payloads": 0, "source_archive_compared": false, "zip_compared": true, "functional_tests_executed": false}
+
+===== 单文件体积机检（专用工具执行）=====
+$ Get-ChildItem src,tests -Recurse -File | Where-Object { $_.Length -gt 20000 } | Measure-Object
+SIZE_GT_20000_COUNT=0
+
+===== build（先 build 再 Playwright）=====
+BUILD_EXIT=0 ; vite built in 14.54s  (full: artifacts/B04/evidence/m3m4-srfix-r9-build.txt)
+===== Playwright 全量（--workers=1）=====
+153 passed (2.0m) ; E2E_EXIT=0  (full: artifacts/B04/evidence/m3m4-srfix-r9-e2e.txt)

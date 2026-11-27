@@ -1,0 +1,24 @@
+﻿== node --test (tail) ==
+✔ 462 重显/重进入回首位判定：enter 恒真、reveal 只在反转时真、普通渲染恒假 (0.432ms)
+ℹ tests 1681
+ℹ suites 0
+ℹ pass 1680
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 41328.6088
+== CODE_COUNT ==
+CODE_COUNT=0
+== verify-batch-plan ==
+PASS V1–V7
+== verify-schedule ==
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+== verify-batch-table B06 ==
+PASS BATCH-TABLE B06
+== verify-readers ==
+PASS ZERO-READER keys=1349
+== package ==
+{"status": "PASS_PACKAGE_CHECKS_ONLY", "files": 102, "G": 536, "nonG": 572, "do_not_reask": 123, "byte_preserved_entries": 38, "module_G_coverage": 536, "business_code_files": 1, "utility_scripts": 1, "old_implementation_payloads": 0, "source_archive_compared": false, "zip_compared": true, "functional_tests_executed": false}
+== ledger tests（36 行用例并集） ==
+TEST_FILES=63 / tests 105 / pass 105 / fail 0

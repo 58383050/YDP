@@ -1,0 +1,43 @@
+===== SR 整改 r1 后主控独立复跑（2026-11-12）=====
+派单事故记录：本轮整改原派 workbuddy-cn1 未带 --model，实际落到 enabled=0 的「WB国内1 DS」；
+产出按实测复核、不采信自报。复核中另修 E03 未改净的 35 处锚点（fill 34 + TaskGroups.vue 1）与扫描器盲区。
+
+$ node --test
+✔ 321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0 (0.3916ms)
+ℹ tests 800
+ℹ suites 0
+ℹ pass 799
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11939.7538
+
+$ node artifacts/B04/evidence/m4-anchor-scan.cjs artifacts/B04/fill.json artifacts/B04/m4-report.md artifacts/B04/rule-table.md
+scanned=190 anchors against src/web/dashboard/labels.js (148 symbols)
+ANCHORS OK n=190
+
+$ node --test tests/integration/crawl/task-routes.test.js tests/unit/web/task-state.test.js
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 453.2017
+
+$ npx playwright test tests/e2e/dashboard/ --reporter=line（build 先行）
+39 passed (13.9s)  BUILD_EXIT=0
+
+$ 四条结构校验器
+verify-batch-plan.mjs -> PASS V1–V7
+verify-schedule.mjs -> PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+verify-readers.mjs -> PASS ZERO-READER keys=788
+verify-batch-table.mjs B04 -> PASS BATCH-TABLE B04
+
+$ 单文件体积（>20000 B）
+count=0
+
+$ 全量 file:line+符号抽查（fill/report/rule-table）
+checked=113 skipped=476 bad=0

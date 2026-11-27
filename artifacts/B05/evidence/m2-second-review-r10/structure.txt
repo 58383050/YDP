@@ -1,0 +1,61 @@
+﻿58:        const viewId = query.get('viewId');
+61:        if (viewId == null || !Number.isInteger(version) || !Number.isInteger(page)) {
+64:        const result = view.seekPage({ viewId, version, page });
+76:        if (body?.viewId == null) fail(409, 'stale_view');
+80:          viewId: String(body.viewId),
+2:// 冻结视图是会话内存态（viewId＋version），不落表（§4），与 crawl_round_stat.snapshot_json
+6:// 作用域＝**单个浏览文档**（G-CAND-118/119/122；方案 §5.1 把 viewId 列为 GET 与 /page 入参）：
+10:import { PAGE_SIZE, pageCountOf, slicePage, resolveTargetPage } from './paging.js';
+18:  const documents = new Map(); // viewId → 该文档当前快照（插入顺序＝最近建立/刷新）
+22:      viewId: snapshot.viewId,
+26:      pageCount: snapshot.pageCount, // 最终页数随载荷出料（seq 118/119：前端不按当前页长度猜末页）
+28:      pageCountKnown: snapshot.pageCountKnown,
+29:      pageCountConfirmed: snapshot.pageCountConfirmed,
+30:      items: slicePage(snapshot.items, page),
+35:  // viewId：刷新＝发起刷新的文档（必须已存在，否则 stale_view——不猜文档身份）；
+37:  // 画面同源出自同一 head()（F1 整改：调用方不得另行覆写页码）。锚点页由锚点在序列中的索引推出，必 ≤ pageCount。
+38:  // totalKnown/pageCountConfirmed＝已合法发布集合在本地（gates.releaseSet），如实为真、不冒充。
+39:  function freeze(sortedCards, filter, initialPage = 1, { viewId = null } = {}) {
+40:    const existing = viewId == null ? null : documents.get(viewId);
+41:    if (viewId != null && !existing) return null; // 该浏览文档已不存在（过期/被替换）
+42:    const docId = existing ? existing.viewId : `wf-${nextId}-${clock()}`; // 首次加载新文档
+45:      viewId: docId,
+50:      pageCount: pageCountOf(sortedCards.length),
+51:      pageCountKnown: true,
+52:      pageCountConfirmed: true,
+53:      items: sortedCards, // 冻结成员与顺序（seq 115）；页画面 seek 时按页切片
+63:  // viewId/version 不匹配该文档当前版本一律拒绝（G122 不拼不同版本；另一文档的快照不在此列）；
+65:  function seek({ viewId, version, page }) {
+66:    const snapshot = viewId == null ? null : documents.get(viewId);
+71:      pageCount: snapshot.pageCount,
+72:      pageCountConfirmed: snapshot.pageCountConfirmed,
+48:import { getWaterfallUi, setWaterfallView, setWaterfallStrict } from '../shell/store.js';
+143:      const pageItems = payload.items ?? [];
+147:      this.pageCount = payload.pageCount ?? 0;
+148:      this.pageCountKnown = payload.pageCountKnown === true;
+149:      setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });
+173:      // G-CAND-122：记下请求发起时的视图版本（setWaterfallView 是唯一写入点，不另存视图状态）。
+217:      // 归属＝发起时的版本（`setWaterfallView` 仍是唯一写入点）：期间已有更新的刷新提交，
+260:  wf.viewId = viewId ?? null;
+261:  wf.version = Number(version) || 0;
+262:  wf.page = Number.isInteger(page) && page >= 1 ? page : 1;
+ACCESSOR_HITS=0
+SNAPSHOT_LAST_HITS=0
+src/server/waterfall/prefs.js:39:      if (typeof value !== 'string' || value.trim() === '') throw invalid('invalid_pref_value');
+src/server/waterfall/prefs.js:49:      if (typeof value === 'string') return JSON.stringify(importBlacklist(value));
+src/server/waterfall/prefs.js:50:      if (!Array.isArray(value) || value.some((w) => typeof w !== 'string')) {
+src/server/waterfall/prefs.js:56:      if (typeof value !== 'string' || !/^\d*$/.test(value)) throw invalid('invalid_pref_value');
+src/server/waterfall/prefs.js:60:      if (value == null || typeof value !== 'object' || Array.isArray(value)) {
+src/server/waterfall/prefs.js:66:        if (typeof keyToken !== 'string' || !/^[A-Za-z0-9]+(\+[A-Za-z0-9]+)*$/.test(keyToken)) {
+src/server\platform\works\metadata.js:29:        `INSERT INTO work_meta (work_id, tags_json, meta_source, updated_at) VALUES (?, ?, ?, ?)
+src/server\platform\works\metadata.js:31:           tags_json = excluded.tags_json, meta_source = excluded.meta_source, updated_at = excluded.updated_at`,
+src\server\crawl\ui-prefs.js:12:        'INSERT INTO ui_pref (key, value) VALUES (?, ?) '
+D:\program files\tools\codeg-YDP\src\server\pinyin-table.json 266981
+D:\program files\tools\codeg-YDP\src\server\tag-cn.json 388749
+ALL_COUNT=2
+CODE_COUNT=0
+CODE_TOP=src\server\main.js 19923
+CODE_TOP=src\server\crawl\repository.js 19819
+CODE_TOP=tests\integration\waterfall\view.test.js 19732
+5:LIMIT=20000
+35:  echo "Split by feature before committing. Do not compress or generate around this limit."

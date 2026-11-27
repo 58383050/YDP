@@ -1,0 +1,36 @@
+=== AFTER: createResultsRoutes（export 0，调用仍在）===
+src/server/crawl/results-routes.js:17:function createResultsRoutes({ results }) {
+src/server/crawl/results-routes.js:60:  return createResultsRoutes({
+
+=== AFTER: PAGE_SIZE（export 0，四处使用仍在）===
+src/server/crawl/results.js:9:const PAGE_SIZE = 20;
+src/server/crawl/results.js:76:        pageSize: PAGE_SIZE,
+src/server/crawl/results.js:108:      const pageCount = Math.ceil(total / PAGE_SIZE);
+src/server/crawl/results.js:113:      const slice = ids.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+src/server/crawl/results.js:120:        pageSize: PAGE_SIZE,
+tests/e2e/dashboard/_results-payload.js:9:const PAGE_SIZE = 20;
+tests/e2e/dashboard/_results-payload.js:71:  const pageCount = Math.ceil(total / PAGE_SIZE);
+tests/e2e/dashboard/_results-payload.js:77:    pageSize: PAGE_SIZE,
+tests/e2e/dashboard/_results-payload.js:82:    groups: dataset.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).map(groupOf),
+
+=== AFTER: 来源先后定义 ===
+src/server/crawl/results.js:13:const REGISTERED_SOURCE_ORDER = ['Y', 'P', 'D'];
+src/server/crawl/results.js:15:function sourceRank(key) {
+src/server/crawl/results.js:38:      .sort((a, b) => sourceRank(a) - sourceRank(b) || String(a).localeCompare(String(b)))
+src/server/crawl/results.js:55:      participated: [...participated].sort((a, b) => sourceRank(a) - sourceRank(b)),
+src/server/crawl/results.js:71:      // 340：候选顺序的唯一权威＝sourceRank（登记序，未登记按来源键）；路由不再自带排序。
+src/server/crawl/results.js:72:      const available = candidates.slice().sort((a, b) => sourceRank(a.key) - sourceRank(b.key) || a.key.localeCompare(b.key));
+src/server/crawl/task-view.js:9:const SOURCE_KEYS = ['Y', 'P', 'D'];
+src/web/dashboard/ResultsArtistGroups.vue:69:const MAIN_SOURCES = ['Y', 'P', 'D'];
+src/web/dashboard/task-state.js:8:export const SOURCE_PRIORITY = ['Y', 'P', 'D'];
+
+=== AFTER: DB 无 ORDER BY 时的行序（证明排序载荷在 results.js）===
+db order without ORDER BY = ["P","Y","D"]
+
+=== AFTER: grep -rn "WHEN 'Y'\|'Y','P'\|sourceRank" src ===
+src/server/crawl/results.js:15:function sourceRank(key) {
+src/server/crawl/results.js:38:      .sort((a, b) => sourceRank(a) - sourceRank(b) || String(a).localeCompare(String(b)))
+src/server/crawl/results.js:55:      participated: [...participated].sort((a, b) => sourceRank(a) - sourceRank(b)),
+src/server/crawl/results.js:71:      // 340：候选顺序的唯一权威＝sourceRank（登记序，未登记按来源键）；路由不再自带排序。
+src/server/crawl/results.js:72:      const available = candidates.slice().sort((a, b) => sourceRank(a.key) - sourceRank(b.key) || a.key.localeCompare(b.key));
+[exit=0]

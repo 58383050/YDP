@@ -1,0 +1,25 @@
+REAL_SNAPSHOT_CONTRACT=[{"name":"empty","status":200,"items":0,"pageCount":1,"viewId":"wf-1-1700000000000","version":1,"page":1},{"name":"initial","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":1,"page":1},{"name":"refresh","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":1},{"name":"page","status":200,"items":5,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":2}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ []
+- [
+-   'payload.items ?? []',
+-   'payload.pageCount ?? 0'
+- ]
+
+    at file:///D:/program%20files/tools/codeg-YDP/artifacts/B05/evidence/m2-second-review-r10/contract.mjs:21:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [],
+  expected: [ 'payload.items ?? []', 'payload.pageCount ?? 0' ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,17 @@
+=== 绿态（改后）：同一断言跑在还原后的正确实现上 ===
+
+--- 450 ---
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:78:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口 (1.3s)
+
+  1 passed (3.2s)
+
+--- 423 ---
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\results-toasts.spec.js:196:1 › 423 失败态不重置生命期：剩余期从暂停点继续，不重新计满 5 秒 (6.3s)
+
+  1 passed (8.2s)

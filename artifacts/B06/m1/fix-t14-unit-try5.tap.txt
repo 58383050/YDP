@@ -1,0 +1,1134 @@
+TAP version 13
+# Subtest: 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+not ok 1 - 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  ---
+  duration_ms: 151.7891
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-site-naming.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    https://i.pximg.net/img-original/img/2026/01/01/00/00/00/810001_p0.jpg
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-site-naming.test.js:38:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀" at tests\\unit\\download\\1030-site-naming.test.js:8:1 generated asynchronous activity after the test ended. This activity created the error "Error: invalid_request" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+ok 2 - 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+  ---
+  duration_ms: 1.1847
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站无标签回退不留尾随空格
+ok 3 - 1030 Y 站无标签回退不留尾随空格
+  ---
+  duration_ms: 0.1981
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站标签非法字符经既有清洗
+ok 4 - 1030 Y 站标签非法字符经既有清洗
+  ---
+  duration_ms: 0.1491
+  type: 'test'
+  ...
+# Subtest: 1030 P/D 格式保持不变
+ok 5 - 1030 P/D 格式保持不变
+  ---
+  duration_ms: 0.1527
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站冲突去重保留编号与扩展名
+ok 6 - 1030 Y 站冲突去重保留编号与扩展名
+  ---
+  duration_ms: 0.3026
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+ok 7 - 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+  ---
+  duration_ms: 1.6635
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：冲突后缀 -N 识别为同一身份
+ok 8 - 1030 图库解析：冲突后缀 -N 识别为同一身份
+  ---
+  duration_ms: 0.4565
+  type: 'test'
+  ...
+# Subtest: 1030 旧格式解析不破（Y 旧名/D/P）
+ok 9 - 1030 旧格式解析不破（Y 旧名/D/P）
+  ---
+  duration_ms: 0.4114
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+ok 10 - 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+  ---
+  duration_ms: 0.694
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名无匹配不改名
+ok 11 - 1030 replaceArtistName：新 Y 名无匹配不改名
+  ---
+  duration_ms: 0.4184
+  type: 'test'
+  ...
+# Subtest: 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+not ok 12 - 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+  ---
+  duration_ms: 165.5738
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1031-infinite-retry-no-pause.test.js:11:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1031-infinite-retry-no-pause.test.js:29:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 13 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 2.1055
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 14 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.3765
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 15 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.3587
+  type: 'test'
+  ...
+# Subtest: 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+ok 16 - 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+  ---
+  duration_ms: 2.8253
+  type: 'test'
+  ...
+# Subtest: 1066 注入的取件头进入流式请求
+ok 17 - 1066 注入的取件头进入流式请求
+  ---
+  duration_ms: 16.619
+  type: 'test'
+  ...
+# Subtest: 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+ok 18 - 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+  ---
+  duration_ms: 2.4206
+  type: 'test'
+  ...
+# Subtest: 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+ok 19 - 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+  ---
+  duration_ms: 1.5534
+  type: 'test'
+  ...
+# Subtest: 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+ok 20 - 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+  ---
+  duration_ms: 17.3416
+  type: 'test'
+  ...
+# Subtest: 1066 选中版本经服务落任务、保留原字节与扩展名
+not ok 21 - 1066 选中版本经服务落任务、保留原字节与扩展名
+  ---
+  duration_ms: 215.7721
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-static-version-selection.test.js:73:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1066-static-version-selection.test.js:82:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1066 无 Content-Length 的分块响应按实际字节接收
+ok 22 - 1066 无 Content-Length 的分块响应按实际字节接收
+  ---
+  duration_ms: 4.4867
+  type: 'test'
+  ...
+# Subtest: 1066 声明字节与实际不符仍失败
+ok 23 - 1066 声明字节与实际不符仍失败
+  ---
+  duration_ms: 1.917
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+ok 24 - 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+  ---
+  duration_ms: 52.655
+  type: 'test'
+  ...
+# Subtest: 1066 完整原图在同一路径上仍成功并可提交
+ok 25 - 1066 完整原图在同一路径上仍成功并可提交
+  ---
+  duration_ms: 98.0304
+  type: 'test'
+  ...
+# Subtest: 1066 取件逐块交付，不整份进内存
+ok 26 - 1066 取件逐块交付，不整份进内存
+  ---
+  duration_ms: 5.6139
+  type: 'test'
+  ...
+# Subtest: 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+ok 27 - 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+  ---
+  duration_ms: 35.1639
+  type: 'test'
+  ...
+# Subtest: 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+ok 28 - 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+  ---
+  duration_ms: 15.1453
+  type: 'test'
+  ...
+# Subtest: 1066 流式落盘经 transfer 返回真实尺寸与内容键
+ok 29 - 1066 流式落盘经 transfer 返回真实尺寸与内容键
+  ---
+  duration_ms: 16.4584
+  type: 'test'
+  ...
+# Subtest: 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+not ok 30 - 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+  ---
+  duration_ms: 209.5196
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-streaming-transfer.test.js:91:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1066-streaming-transfer.test.js:98:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1066 流式失败不留半份文件，按既有重试链恢复为成功
+ok 31 - 1066 流式失败不留半份文件，按既有重试链恢复为成功
+  ---
+  duration_ms: 20.6407
+  type: 'test'
+  ...
+# Subtest: 1066 小版缺体积证据时不误选，按原图安全流式
+ok 32 - 1066 小版缺体积证据时不误选，按原图安全流式
+  ---
+  duration_ms: 2.4937
+  type: 'test'
+  ...
+# Subtest: 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+ok 33 - 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+  ---
+  duration_ms: 2.0131
+  type: 'test'
+  ...
+# Subtest: 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+ok 34 - 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+  ---
+  duration_ms: 0.327
+  type: 'test'
+  ...
+# Subtest: 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+not ok 35 - 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+  ---
+  duration_ms: 214.1178
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1070-unfinished-resume.test.js:7:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1070-unfinished-resume.test.js:28:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+ok 36 - 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+  ---
+  duration_ms: 75.6076
+  type: 'test'
+  ...
+# Subtest: 708 无显式点击不建立任务，显式点击只建立被点的那一条
+not ok 37 - 708 无显式点击不建立任务，显式点击只建立被点的那一条
+  ---
+  duration_ms: 233.3474
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-explicit-click-only.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-explicit-click-only.test.js:8:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+ok 38 - 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  ---
+  duration_ms: 2.4126
+  type: 'test'
+  ...
+# Subtest: 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+not ok 39 - 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  ---
+  duration_ms: 216.4978
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-platform-identity.test.js:32:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-platform-identity.test.js:35:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+ok 40 - 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  ---
+  duration_ms: 173.8725
+  type: 'test'
+  ...
+# Subtest: 709 相似簇请求只落选中成员，其余簇成员不建立任务
+not ok 41 - 709 相似簇请求只落选中成员，其余簇成员不建立任务
+  ---
+  duration_ms: 203.5657
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\709-cluster-single-member.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/709-cluster-single-member.test.js:8:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+not ok 42 - 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+  ---
+  duration_ms: 189.7436
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\710-local-complete-skip.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/710-local-complete-skip.test.js:12:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 43 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 1.7583
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 44 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 55.1088
+  type: 'test'
+  ...
+# Subtest: 711 多页作品只落被点页，其他页不建任务
+not ok 45 - 711 多页作品只落被点页，其他页不建任务
+  ---
+  duration_ms: 177.8257
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\711-pixiv-page-unit.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/711-pixiv-page-unit.test.js:8:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+not ok 46 - 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+  ---
+  duration_ms: 184.239
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-no-batch-download.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/712-no-batch-download.test.js:17:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+not ok 47 - 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+  ---
+  duration_ms: 191.4219
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-single-batch-gate.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception: 已解析单位入口不再判批量形态'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/712-single-batch-gate.test.js:8:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Error: Test "712 已解析单位入口无批量词汇，批量判定只在请求面一处" at tests\\unit\\download\\712-single-batch-gate.test.js:6:1 generated asynchronous activity after the test ended. This activity created the error "Error: card_source_unknown" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 713 进行中仍可建第二个独立任务，两条同时运行
+not ok 48 - 713 进行中仍可建第二个独立任务，两条同时运行
+  ---
+  duration_ms: 197.6128
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\713-parallel-independent.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/713-parallel-independent.test.js:9:13)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 714 失败自动重试且无暂停/取消公开面
+not ok 49 - 714 失败自动重试且无暂停/取消公开面
+  ---
+  duration_ms: 194.9951
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\714-continuous-retry.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/714-continuous-retry.test.js:11:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 715 重启后未完成（pending/running）任务自动恢复并完成
+not ok 50 - 715 重启后未完成（pending/running）任务自动恢复并完成
+  ---
+  duration_ms: 184.8819
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\715-restart-resume.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/715-restart-resume.test.js:8:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+not ok 51 - 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+  ---
+  duration_ms: 184.0639
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\716-original-format.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/716-original-format.test.js:11:19)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 717 进度面板带角标、可展开，失败任务保留并自动重试
+not ok 52 - 717 进度面板带角标、可展开，失败任务保留并自动重试
+  ---
+  duration_ms: 179.8463
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-panel-progress.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/717-panel-progress.test.js:15:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 717 在办状态唯一：面板分类与仓储有效任务查询同源
+not ok 53 - 717 在办状态唯一：面板分类与仓储有效任务查询同源
+  ---
+  duration_ms: 191.5407
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-task-status-authority.test.js:7:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/717-task-status-authority.test.js:12:22)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+not ok 54 - 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+  ---
+  duration_ms: 191.9535
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\718-completed-history.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/718-completed-history.test.js:9:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+not ok 55 - 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+  ---
+  duration_ms: 195.9819
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\719-remove-artist-terminates.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/719-remove-artist-terminates.test.js:9:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+not ok 56 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 280.4073
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-file-read-error-retry.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-file-read-error-retry.test.js:59:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+not ok 57 - 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+  ---
+  duration_ms: 274.9256
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:20:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:29:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 高度不足 770 视为错误规格：不落盘
+not ok 58 - 720 高度不足 770 视为错误规格：不落盘
+  ---
+  duration_ms: 236.8975
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:46:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:52:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 720 宽高同时达到 1700x770 才完成并原字节落盘
+not ok 59 - 720 宽高同时达到 1700x770 才完成并原字节落盘
+  ---
+  duration_ms: 234.5411
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:60:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-obtained-size-admission.test.js:67:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+not ok 60 - 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+  ---
+  duration_ms: 298.7124
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-reject-release-retry.test.js:38:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'stream')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-reject-release-retry.test.js:76:21)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试" at tests\\unit\\download\\720-reject-release-retry.test.js:38:1 generated asynchronous activity after the test ended. This activity created the error "Error: invalid_request" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+ok 61 - 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+  ---
+  duration_ms: 233.5431
+  type: 'test'
+  ...
+# Subtest: 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+not ok 62 - 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+  ---
+  duration_ms: 214.4623
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-real-original-skip.test.js:15:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-real-original-skip.test.js:22:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+not ok 63 - 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+  ---
+  duration_ms: 240.1406
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-real-original-skip.test.js:29:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-real-original-skip.test.js:34:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+not ok 64 - 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+  ---
+  duration_ms: 228.7212
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\722-no-automatic-corruption-handling.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/722-no-automatic-corruption-handling.test.js:17:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 722 下载域不提供自动损坏处理公开面
+ok 65 - 722 下载域不提供自动损坏处理公开面
+  ---
+  duration_ms: 246.4379
+  type: 'test'
+  ...
+# Subtest: 723 重复点击沿用同一任务；同作品不同页各自建任务
+not ok 66 - 723 重复点击沿用同一任务；同作品不同页各自建任务
+  ---
+  duration_ms: 230.1373
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\723-single-valid-task.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:12:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 723 等待自动重试的失败任务仍是有效任务，不会重复建
+not ok 67 - 723 等待自动重试的失败任务仍是有效任务，不会重复建
+  ---
+  duration_ms: 247.2348
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\723-single-valid-task.test.js:27:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/723-single-valid-task.test.js:36:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+not ok 68 - 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+  ---
+  duration_ms: 246.2096
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\724-single-progress-panel.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/724-single-progress-panel.test.js:8:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+not ok 69 - 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+  ---
+  duration_ms: 247.0139
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\725-auto-retry-only.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/725-auto-retry-only.test.js:26:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+ok 70 - F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+  ---
+  duration_ms: 4.5471
+  type: 'test'
+  ...
+# Subtest: F2 服务模块只导出请求准入公开面，不保留旧名别名
+ok 71 - F2 服务模块只导出请求准入公开面，不保留旧名别名
+  ---
+  duration_ms: 1.0009
+  type: 'test'
+  ...
+# Subtest: 726 同画师跨平台内容键一致时共享已下载状态
+not ok 72 - 726 同画师跨平台内容键一致时共享已下载状态
+  ---
+  duration_ms: 242.9185
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:25:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+not ok 73 - 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+  ---
+  duration_ms: 201.1745
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:41:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:53:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 726 既有本地文件按实际字节摘要验证一致后可共享状态
+not ok 74 - 726 既有本地文件按实际字节摘要验证一致后可共享状态
+  ---
+  duration_ms: 208.1959
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:68:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/726-shared-content-status.test.js:74:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+ok 75 - 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+  ---
+  duration_ms: 227.0068
+  type: 'test'
+  ...
+# Subtest: 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+ok 76 - 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+  ---
+  duration_ms: 31.4745
+  type: 'test'
+  ...
+# Subtest: 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+ok 77 - 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+  ---
+  duration_ms: 4.0603
+  type: 'test'
+  ...
+# Subtest: 728 同一图片已在队列时不重复建任务，沿用原任务
+not ok 78 - 728 同一图片已在队列时不重复建任务，沿用原任务
+  ---
+  duration_ms: 221.6263
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\728-queue-dedupe.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/728-queue-dedupe.test.js:8:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 728 新选择加入现有队列，按序排在已排队任务之后
+not ok 79 - 728 新选择加入现有队列，按序排在已排队任务之后
+  ---
+  duration_ms: 198.2032
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\728-queue-dedupe.test.js:26:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/728-queue-dedupe.test.js:29:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 729 重启保留成功文件，仅恢复未完成任务
+not ok 80 - 729 重启保留成功文件，仅恢复未完成任务
+  ---
+  duration_ms: 226.7471
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\729-restart-keeps-success.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/729-restart-keeps-success.test.js:11:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+not ok 81 - 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+  ---
+  duration_ms: 220.8958
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\730-restart-from-scratch.test.js:12:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/730-restart-from-scratch.test.js:23:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 731 断网期间不空转、任务留队，恢复后自动完成
+not ok 82 - 731 断网期间不空转、任务留队，恢复后自动完成
+  ---
+  duration_ms: 222.0268
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\731-wait-network-recovery.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/731-wait-network-recovery.test.js:21:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+not ok 83 - 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+  ---
+  duration_ms: 209.2462
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\732-background-progress.test.js:6:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/732-background-progress.test.js:10:17)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+not ok 84 - 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+  ---
+  duration_ms: 194.507
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\733-panel-history-visible.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/733-panel-history-visible.test.js:16:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 734 新图排在旧队列后，前一张完成才逐张按序推进
+not ok 85 - 734 新图排在旧队列后，前一张完成才逐张按序推进
+  ---
+  duration_ms: 184.8739
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\734-queue-order-infinite-retry.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/734-queue-order-infinite-retry.test.js:27:13)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 734 已发任务失败后不限次数自动重试，任务行只有一条
+not ok 86 - 734 已发任务失败后不限次数自动重试，任务行只有一条
+  ---
+  duration_ms: 151.8335
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\734-queue-order-infinite-retry.test.js:53:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/734-queue-order-infinite-retry.test.js:63:20)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+not ok 87 - 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+  ---
+  duration_ms: 176.8192
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\735-skip-without-copy.test.js:31:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/735-skip-without-copy.test.js:38:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+not ok 88 - 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+  ---
+  duration_ms: 153.6118
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\735-skip-without-copy.test.js:47:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/735-skip-without-copy.test.js:57:18)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+not ok 89 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 162.1695
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\737-no-pause-resume-retry.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:41:16)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+not ok 90 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 159.5884
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\739-session-history.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: 'invalid_request'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+    validate (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:40:18)
+    request (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:155:18)
+    Object.requestCard (file:///D:/program%20files/tools/codeg-YDP/src/server/download/service.js:205:12)
+    async TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:23:15)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..90
+# tests 90
+# suites 0
+# pass 42
+# fail 48
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3273.7122

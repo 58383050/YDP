@@ -1,33 +1,32 @@
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
-import { openDatabase, migrate } from './db.js';
+import { bootstrapDatabase } from './db-bootstrap.js';
+import { startRecoveryServer } from './recovery/server.js';
+import { startCacheMaintenance } from './platform/cache-maintenance.js';
 import { createHandler } from './http.js';
+import { createRoutes } from './http/routes.js';
 import { createIdentityRepository } from './identity/repository.js';
-import { createIdentityRoutes } from './identity/routes.js';
-import { createIdentifyRoutes } from './identity/identify.js';
 import { createSocietyServices } from './identity/societies.js';
-import { createLibraryServices, createLibraryRoutes } from './library/routes.js';
-import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED } from './artist-panel/stream.js';
-import { createPanelRoutes } from './artist-panel/routes.js';
-import { createAccountHealthServices, createAccountHealthRoutes } from './account-health/routes.js';
+import { createAccountHealthServices } from './account-health/routes.js';
+import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY } from './artist-panel/stream.js';
+import { createLibraryServices } from './library/routes.js';
+import { createMigrationWiring } from './wiring/migration-domain.js';
 import { createAttributionRepository } from './attribution/repository.js';
 import { createReviewServices } from './attribution/review.js';
 import { createAiGate } from './attribution/ai-proposals.js';
-import { createAttributionRoutes } from './attribution/routes.js';
 import { buildRepairPlan } from './library/repair.js';
 import { createAccountRepository } from './platform/accounts/repository.js';
 import { createAccountLogin } from './platform/accounts/login.js';
 import { setRecoveryConsumer } from './platform/sessions.js';
-import { createPlatformRoutes } from './platform/routes.js';
-import { createConnectionState } from './platform/connection-state.js';
 import { createPortPool } from './platform/port-pool.js';
 import { createPortQualifier } from './platform/port-qualification.js';
 import { createFactJournal } from './platform/fact-journal.js';
 import { createCacheGovernor } from './platform/cache-governor.js';
 import { createStartupRefresh } from './platform/refresh.js';
 import { createBackfill, createRecordFetcher } from './platform/works/backfill.js';
-import { LIMITS } from './platform/limits.js';
+import { createVersions } from './platform/works/versions.js';
+import { createAuthorization } from './platform/authorization.js';
 import { createPixivClient } from './platform/adapters/pixiv.js';
 import { createMoebooruClient } from './platform/adapters/yandere.js';
 import { createDanbooruClient } from './platform/adapters/danbooru.js';
@@ -35,22 +34,42 @@ import { createCrawlRepository } from './crawl/repository.js';
 import { createRounds } from './crawl/rounds.js';
 import { createScheduler } from './crawl/scheduler.js';
 import { createRescanQueue } from './crawl/queue.js';
-import { createCrawlRoutes } from './crawl/routes.js';
-import { decideFetchMode, isManaged } from './crawl/scope.js';
+import { createPortObserver } from './crawl/port-observer.js';
+import { createCrawlStartup } from './crawl/startup.js';
+import { createDpyFoundation } from './wiring/dpy.js';
+import { createSimilarityDomain } from './wiring/similarity.js';
+import { createCrawlEngineWiring } from './wiring/crawl-engine.js';
+import { createWaterfallDomain } from './waterfall/domain.js';
+import { createAdapterRegistry } from './platform/adapters/registry.js';
+import { createJournal } from './logs/journal.js';
+import { createLogQuery } from './logs/query.js';
+import { createDiagnostics } from './logs/diagnostics.js';
+import { createMiscSearchDomain } from './wiring/misc-search.js';
+import { createDownloadWiring } from './wiring/download-domain.js';
+import { createBackupWiring } from './wiring/backup-domain.js';
+import { createImportWiring } from './wiring/import-domain.js';
+import { createCoverConnection } from './cover/similarity-provider.js';
 
 const config = loadConfig();
-const db = openDatabase(config.dbFile);
-migrate(db);
+const boot = bootstrapDatabase({ config });
+if (boot.mode === 'recovery') {
+  startRecoveryServer({ config, backupDir: boot.backupDir });
+} else {
+  startNormalServer(boot.db);
+}
 
-// D5（二审 r4）：平台事实日志——812 登录失效/恢复、813 恢复事件、90 查新未完成核验（pending）
-// 与 594 补捞结果的唯一可读落盘载体（JSONL，子系统按行读文件消费：B06 RUN-04、B08 提示面；r5 B2 消费侧未建，读取面随承接方落盘）。
-// publishLoginFact/setRecoveryConsumer 不再是空函数/恒等函数——都落这里，无第二事实表示。
+function startNormalServer(db) {
+
+// D5：平台事实日志——812/813、90 pending、594 补捞的唯一落盘载体（JSONL），消费侧按行读文件。
+// @state-holder 组合根槽：library／authorization／recordFetcher／portObserver（单次赋值）、platformClients（有界缓存）；构造序见 legacy-remediation-plan.md §2.1 S-13。
 const factJournal = createFactJournal({ file: path.join(config.dataDir, 'platform-facts.jsonl') });
 
+// 授权面在 repo 之前声明：onAccountAdded 是惰性包装，运行时才取值（与 observeSeam 同型）。
+let authorization;
 const repo = createIdentityRepository(db, {
   // 594 绑定补捞触发位（二审 r4 D4）：画师账号绑定写入（binding.js 唯一写入路径经 repo.addAccount）
   // → 历史回捞；登录 onBound 不再触发补捞（授权身份≠画师目标）。回调实现在文件尾（函数声明提升）。
-  onAccountAdded: (fact) => onArtistAccountBound(fact),
+  onAccountAdded: (fact) => authorization.onArtistAccountBound(fact),
 });
 const societies = createSocietyServices(repo);
 
@@ -60,9 +79,9 @@ const societies = createSocietyServices(repo);
 let library = null;
 const stream = createEventStream();
 const clock = () => Date.now();
-const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
 const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
-const health = createAccountHealthServices({ db, clock, publish: publishPanel });
+const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
+const health = createAccountHealthServices({ db, clock, publish: (detail) => stream.publish(PANEL_CHANGED, detail) });
 
 const attributionRepo = createAttributionRepository(db);
 const review = createReviewServices({
@@ -96,19 +115,19 @@ function platformClient(source) {
   return platformClients.get(source);
 }
 
-const platformBackfill = createBackfill(db);
-let recordFetcher; // 构造序：login 的 onBound 闭包运行时才触达；赋值后单点接线
+const platformBackfill = createBackfill(db, { recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
+let recordFetcher; // 运行时惰性赋值（同 crawlRepo／observeSeam）
 
-// R09-PORT-01 六项资格逐口实际核验（二审 r4 D1 去常量化、r5 B1 真实证据、r6 R3-B01 读链）：
-// 核验动作在 port-qualification.js——探测＝login 既有权威会话校验经该口 egress 发起；隔离＝
-// 读池内出口登记事实（未登记→isolation=null 未核验，整口如实不合格并暂停该口请求，G-CAND-251）；
-// 出口观测登记的生产供给方＝B04 seq 239 承接（本批不造出口事实、不为能跑置 true）。
-async function qualifyPixivPorts(accountUid) {
-  const cookies = platformLogin.cookiesFor('P', accountUid);
-  for (const port of LIMITS.PORT_CANDIDATES) {
-    await portQualifier.qualifyPort({ port, accountUid, cookies });
-  }
-}
+// B04 M3（seq 239 §8.6）：出口观测登记的生产供给方＝crawl/port-observer.js；登记走池既有
+// setExitMapping（唯一登记口），隔离三态读 exitSharedWithOtherAccount（不新增池读取面）。
+// 观测目标＝公网出口回显端点（[选择] §11 P8：取得可验证出口事实＝真实出口公网 IP）。
+// 构造序：依赖下方 M1 块的 crawlRepo——记录器经惰性取用接线（请求时刻已赋值，
+// 同 recordFetcher 模式）。
+const EXIT_ECHO_URL = 'https://api.ipify.org';
+let portObserver = null;
+const observeSeam = {
+  taskRecorder: (task) => portObserver.taskRecorder(task),
+};
 
 const platformLogin = createAccountLogin({
   db,
@@ -120,7 +139,7 @@ const platformLogin = createAccountLogin({
   // 历史补捞不再在此触发——补捞对象是画师账号（account 表），触发位是绑定写入（repo.onAccountAdded）。
   onBound: (detail) => {
     if (detail.platform !== 'P') return;
-    qualifyPixivPorts(detail.accountUid).catch((err) =>
+    authorization.qualifyPixivPorts(detail.accountUid).catch((err) =>
       factJournal.append({
         type: 'port_qualification_failed',
         platform: detail.platform,
@@ -130,50 +149,33 @@ const platformLogin = createAccountLogin({
     );
   },
 });
-recordFetcher = createRecordFetcher({ login: platformLogin, clients: platformClient, pool: platformPool });
+recordFetcher = createRecordFetcher({ login: platformLogin, clients: platformClient, pool: platformPool, observe: observeSeam });
 
 // r5 B1：六项端口资格实际核验的唯一实现（port-qualification.js）；组合根只注入既有权威
 // 会话校验（login.verifySession，探测经该口 egress）与池——无常量、无第二出网注入点。
-const portQualifier = createPortQualifier({ pool: platformPool, verifySession: platformLogin.verifySession });
+const portQualifier = createPortQualifier({
+  pool: platformPool,
+  verifySession: platformLogin.verifySession,
+  // 239 节点互异证据：唯一事实源＝port_observation.node_ref（下方 M1 块建立 crawlRepo，
+  // 调用发生在启动/绑定后的核验时刻，惰性取用避免构造序耦合）。
+  nodeRefs: () => crawlRepo.latestNodeRefPerPort(),
+});
 
-// 授权身份分辨点（二审 r4 D4，唯一实现）：核验目标＝account 表管理记录；授权＝platform_account
-// 活动行的已存凭据（解密经 login 域单点 cookiesFor）。凭据只用于授权与池账号隔离，不决定目标。
-function pixivAuthorization() {
-  for (const row of db
-    .prepare("SELECT account_uid FROM platform_account WHERE platform = 'P' AND status = 'active' ORDER BY id")
-    .all()) {
-    const cookies = platformLogin.cookiesFor('P', row.account_uid);
-    if (cookies) return { accountUid: row.account_uid, cookies };
-  }
-  return null;
-}
-
-// 594 绑定补捞（二审 r4 D4）：identity 域绑定写入事实 → 该画师账号历史回捞。P 走授权身份
-// 凭据＋端口池链；D/Y 直连取数（与登录 onBound 时代的取数链同型，仅触发源改为绑定写入）。
-// 结果与失败都落事实日志（D5）：不虚报、不静默吞掉。
-function onArtistAccountBound({ platform, accountUid }) {
-  const job = (async () => {
-    if (platform === 'P') {
-      const auth = pixivAuthorization();
-      if (!auth) throw new Error('no_credential');
-      await qualifyPixivPorts(auth.accountUid);
-      return recordFetcher.fetchAccountRecords('P', accountUid, auth.accountUid);
-    }
-    return recordFetcher.fetchAccountRecords(platform, accountUid);
-  })();
-  job
-    .then((records) => platformBackfill.runBackfill(platform, async () => records))
-    .then((r) => factJournal.append({ type: 'backfill_completed', platform, accountUid, total: r.total }))
-    .catch((err) =>
-      factJournal.append({ type: 'backfill_failed', platform, accountUid, reason: String(err?.message ?? err) }),
-    );
-}
+// 授权/补捞面（存量整改 2-1）：依赖全经参数注入，构造序在本行之后。
+authorization = createAuthorization({
+  db,
+  login: platformLogin,
+  journal: factJournal,
+  records: recordFetcher,
+  backfill: platformBackfill,
+  ports: portQualifier,
+});
 
 // 90 启动查新（每启动一轮；缓存先行、逐画师账号核验、同轮去重）。
 const startupRefresh = createStartupRefresh({
   db,
   login: platformLogin,
-  authorization: pixivAuthorization,
+  authorization: authorization.pixivAuthorization,
   clients: platformClient,
   pool: platformPool,
   governor: cacheGovernor,
@@ -181,70 +183,138 @@ const startupRefresh = createStartupRefresh({
   records: recordFetcher,
   publish: publishLoginFact,
   journal: factJournal,
+  observe: observeSeam, // B04 §3.3 可选观测回调接缝（不改判定与退避分支，§14.1）
 });
 
-// M3 账号健康：组合根只做接线（既有模式）。
-// GET /api/artist-panel 与 SSE 端点随 M3 落地；M4 起 payload 增 societies 混排读面（474）。
+const isImportPending = () => importDomain.isImportPending();
 library = createLibraryServices({
   db,
   identityRepo: repo,
   config,
   attributionRepo,
-  repairApproval: review.repairApproval, // 497 批准/执行闭合：apply 端点按批准读取（§9.2-5）
+  repairApproval: review.repairApproval,
+  download: { abortForArtist: (artistId) => download.abortForArtist(artistId), redownload: (args) => download.redownload(args) },
+  crawl: { abortForArtist: (artistId) => crawlWiring.engine.abortForArtist(artistId) },
+});
+const importDomain = createImportWiring({
+  db, dataDir: config.dataDir, pathConfig: library.pathConfig, clock,
+  isBusy: () => crawlRepo.hasRunningWork(),
+  resume: () => {
+    crawlWiring.engine.runTasks().then(crawlWiring.pump).catch(console.error);
+  },
+  onImported: () => library.presence.verifyPresence(),
+});
+const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain, clock });
+const download = createDownloadWiring({
+  isImportPending: migration.isSaveHeld,
+  registerImportActivity: migration.registerSaver,
+  db,
+  dataDir: config.dataDir,
+  library,
+  identityRepo: repo,
+  waterfallOf: () => waterfallDomain.repository,
+  clients: platformClient,
+  clock,
+  publish: (detail) => stream.publish(DOWNLOAD_CHANGED, detail),
 });
 
 // B04 M1 抓取轮次域装配（方案 §2.4）：010 五表唯一写者＝crawl/repository.js；
 // 轮次登记挂启动链（seq 614/1100：仅启动触发）；rescan 提交面＝POST /api/crawl/rescan（625）。
-// 执行编排（crawl/engine.js）的相似检索/封面缓存被调方属 B05/B06（§10.4 承担链），其生产
-// 接线随被调方落地里程碑进行——本 M 未构造 engine（功能欠账，见 artifacts/B04/m1-report.md
-// §5-1；接线随 B05/B06 组合根落地）。
 const crawlRepo = createCrawlRepository(db);
-const crawlRounds = createRounds({ repository: crawlRepo, clock });
+// 页事实测量面（205/259：应收录页全集实测）＝platform/works/versions.js 的唯一查询实现
+const crawlVersions = createVersions(db);
 const crawlScheduler = createScheduler({
   repository: crawlRepo,
   isSelected: (artistId) => repo.isSelected(artistId),
   clock,
 });
 const crawlQueue = createRescanQueue({ repository: crawlRepo, clock });
-const crawlStartup = {
-  // 614/616/248/619：启动轮登记——复用未关闭轮次批次身份、进行中任务不重复创建；
-  // 616/621：中断任务按已持久化进度回队；628/631：重扫队列恢复且顺序不变。
-  register() {
-    const round = crawlRounds.ensureStartupRound();
-    for (const row of db.prepare('SELECT artist_id FROM artist_fetch_scope').all()) {
-      const accounts = repo
-        .listAccounts(row.artist_id)
-        .map((a) => ({ platform: a.platform, accountUid: a.account_uid, firstFullDone: a.first_full_done }));
-      crawlScheduler.ensureTask({ roundId: round.id, artistId: row.artist_id, scope: decideFetchMode(accounts[0]) });
-    }
-    crawlScheduler.recover();
-    crawlQueue.recover();
-    return round;
-  },
-};
 
-const routes = [
-  {
-    method: 'GET',
-    path: '/api/health',
-    handler: () => ({ status: 'ok' }),
+// B05 M5 组合根装配（§2.1 F-13 单向）：DPY 基础 → 瀑布流域（唯一装配，R2-B08）→
+// 相似域（coverProvider 未就位时 runner=null，不构造 executor／admission）。
+// DPY 编排的逐账号历史事实提供方（accountBoundaryOf）属 @B06 供货，未就位＝null：
+// 端点据 state 返回 503 dpy_account_provider_unavailable，不构造半截计算、不写伪 marker。
+const dpyFoundation = createDpyFoundation({
+  db,
+  identityRepo: repo,
+  pagesOf: (query) => waterfallDomain.pageDates.pagesOf(query),
+  postedAtOf: (workId) => waterfallDomain.postedAt.postedAtOf(workId),
+  accountBoundaryOf: null,
+  clock,
+});
+// 读面延迟取值注入，两域构造顺序不敏感（R2-B03）；相似域取瀑布流域导出面。
+const waterfallDomain = createWaterfallDomain({
+  db,
+  identityRepo: repo,
+  crawlRepo,
+  libraryRepo: library.repo,
+  adapterRegistry: createAdapterRegistry(db),
+  similarityRead: () => similarityDomain.read,
+  markers: () => dpyFoundation.repository.listMarkers(repo.listSelection()),
+  rotAngleOf: library.rotationAngleOf,
+  clock,
+});
+const coverConnection = createCoverConnection();
+const similarityDomain = createSimilarityDomain({
+  isImportPending,
+  registerImportActivity: importDomain.registerWorker,
+  db,
+  crawlRepo,
+  waterfallFoundation: {
+    repository: waterfallDomain.repository,
+    orderProjection: waterfallDomain.orderProjection,
   },
-  ...createIdentityRoutes({ repo }),
-  // §5.1 POST /api/identify（seq 10）：单条 URL/编号提交时同步一次检索，返回候选（C12）。
-  ...createIdentifyRoutes({ repo }),
-  ...createLibraryRoutes({ services: library }),
-  // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
-  // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
-  ...createPanelRoutes({ repo, health: health.repo, stream, societies }),
-  // B04 §5.1 POST /api/crawl/rescan（625/624）：经 rescan_queue 提交，无取消排队入口（627）。
-  ...createCrawlRoutes({ queue: crawlQueue, isManaged: (artistId) => isManaged(repo.getFetchScope(artistId)) }),
-  ...createAccountHealthRoutes({ services: health }),
-  // §4：归属与审核 11 端点（M4）。
-  ...createAttributionRoutes({ review, ai, societies }),
-  // B02 平台域（§1.3 跨域调用点）：credentialKey 与 publish 注入 login.js（§2.4 / 812）；
-  // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
-  ...createPlatformRoutes({ db, repo: platformRepo, login: platformLogin, connection: createConnectionState() }),
-];
+  identityRepo: repo,
+  coverProvider: coverConnection.provider,
+  publish: (detail) => stream.publish(WATERFALL_CHANGED, detail),
+  clock,
+});
+// B09 第二段（seq 525/526）：杂图搜图域。三站来源不注入实现＝生产默认 createUnconnectedSources()，
+// 零外连；目录枚举与逐图编排只读用户给定目录，不改图库、不写原图。
+const miscSearchDomain = createMiscSearchDomain({ db, identityRepo: repo, clock });
+const crawlRounds = createRounds({
+  repository: crawlRepo,
+  clock,
+  listVersions: crawlVersions.listByWork,
+  onRoundClosed: (roundId) => similarityDomain.drive.onRoundClosed(roundId),
+});
+
+// B04 M3 端口观测装配（方案 §8.6）：观测发布挂既有单条 SSE（crawl-changed）；隔离比对账号
+// ＝活动授权账号（activePixivAccountUids 唯一查询）；263 缓存健康＝cache-governor 只读统计。
+portObserver = createPortObserver({
+  repository: crawlRepo,
+  pool: platformPool,
+  clock,
+  echoUrl: EXIT_ECHO_URL,
+  publish: publishCrawl,
+  isolationAccountUid: authorization.isolationAccountUid,
+  cacheStats: () => cacheGovernor.stats(),
+});
+
+// B04 M2 日志域装配（方案 §2.4/§8.7）：011 唯一写者＝logs/journal.js；825 保留 30 天——
+// 进程启动清理一次（惰性清理随每次写入），无定时器（§11 P6）。
+const logJournal = createJournal({ db, clock });
+logJournal.purge({ now: clock() });
+const logQuery = createLogQuery({ db, clock }); // 825：查询同保留窗口径（E3）
+const logDiagnostics = createDiagnostics({ journal: logJournal, query: logQuery, clock });
+const backupDomain = createBackupWiring({
+  db,
+  dataDir: config.dataDir,
+  pathConfig: library.pathConfig,
+  logJournal,
+  clock,
+  isBackendBusy: () => download.panel().running.some((item) => item.status === 'running'),
+});
+// 启动轮登记与恢复编排（B04 seq 614/616/621/628/631）：组合根字节已满，经 R03 字节测算
+// 折回不可行，保留域内文件 crawl/startup.js（方案范围变更见 artifacts/B05/construction-plan.md §3.1）。
+const crawlStartup = createCrawlStartup({
+  db,
+  rounds: crawlRounds,
+  identityRepo: repo,
+  scheduler: crawlScheduler,
+  queue: crawlQueue,
+  publish: publishCrawl,
+});
 
 // 813 恢复事件消费位（二审 r4 D5 接真）：消费方 B06 RUN-04 未建成，恢复事实落可读载体
 // factJournal——消费侧 B06 RUN-04 按行读文件（r5 B2：读取面随消费者落盘，本批不设无读者公开面）。
@@ -256,27 +326,90 @@ function publishLoginFact(detail) {
   factJournal.append(detail);
 }
 
-const server = http.createServer(createHandler({ routes, staticRoot: config.staticRoot }));
+// 抓取执行驱动（engine 实例 + 重扫单飞 + 进页提交）由 wiring/crawl-engine.js 承载；
+// 组合根只注入既有依赖，不在装配层保留第二份执行逻辑。
+const crawlWiring = createCrawlEngineWiring({
+  isImportPending,
+  db,
+  crawlRepo,
+  crawlRounds,
+  crawlScheduler,
+  crawlQueue,
+  clock,
+  accountRecordsOf: (platform, accountUid, authUid) => recordFetcher.fetchAccountRecords(platform, accountUid, authUid),
+  authorizationOf: () => authorization.pixivAuthorization(),
+  accountsOf: (artistId) => repo.listAccounts(artistId).map((a) => ({ platform: a.platform, accountUid: a.account_uid })),
+});
+
+// hooks 两个闭包在装配时只创建不求值——server 与 handle 在下方才初始化，/api/exit 执行时已就绪。
+const services = {
+  importDomain,
+  coverConnection,
+  dataDir: config.dataDir,
+  repo,
+  publishCover: (detail) => stream.publish(COVER_READY, detail),
+  library,
+  health,
+  stream,
+  societies,
+  logJournal,
+  logQuery,
+  logDiagnostics,
+  // 进页链只交出「提交即执行」的队列面，engine 留在组合根。
+  crawlQueue: crawlWiring.rescanQueue,
+  portObserver,
+  crawlRepo,
+  crawlVersions,
+  db,
+  clock,
+  review,
+  ai,
+  platformRepo,
+  platformLogin,
+  platformPool,
+  // B05 M4：预览取图的单作品 URL 解析＝同一客户端工厂（既有单点，不新建客户端）。
+  platformClient,
+  dpyComputation: dpyFoundation.computation,
+  // R2-B08：瀑布流域已由组合根装配一次（marker 在其内注入），HTTP 域只收这一个实例。
+  waterfallDomain,
+  // R2-B03：HTTP 只认相似域导出的驱动面；读面唯一通路是 waterfallDomain.similarity。
+  similarityDrive: similarityDomain.drive,
+  miscSearch: miscSearchDomain,
+  download,
+  backupDomain,
+  migration,
+};
+const routes = createRoutes(services, {
+  getServer: () => server,
+  getInflight: () => handle.inflight(),
+});
+// createHandler 的返回值先绑定：/api/exit 的排空判定消费 handle.inflight()（v13 B-1）。
+const handle = createHandler({ routes, staticRoot: config.staticRoot });
+const server = http.createServer(handle);
 server.listen(config.port, config.host, () => {
   console.log(`R275 访问地址: http://${config.host}:${config.port}/`);
-  // 585：后端启动时统一核查一次本地正式原图存在性（586：后台执行，不阻塞监听）。
-  library.presence.verifyPresence().catch((err) => console.error('presence check failed', err));
-  // 90：每启动一轮启动查新（缓存先行展示、逐画师账号在线核验；先登记端口资格再开轮）。
-  // 资格登记随授权身份（D4）：无授权凭据则不登记，核验照常发起并以 no_credential 如实落 pending。
-  // B04：crawl 轮次登记挂同一启动链（seq 614/1100——唯一开轮位，仅启动触发）。
-  const auth = pixivAuthorization();
+  download.start();
+  backupDomain.daily.start();
+  startCacheMaintenance({ db, cacheGovernor, startupRefresh });
+  const auth = authorization.pixivAuthorization();
   const roundJob = auth
-    ? qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound()).then(() => crawlStartup.register())
-    : Promise.resolve(startupRefresh.startRound()).then(() => crawlStartup.register());
-  roundJob.catch((err) => console.error('startup refresh failed', err));
-  // 91：响应缓存安全整理＋数据库压缩（后台一次，不阻塞监听；无守护进程、无定时器）。
-  // 托管集合＝account 表画师账号（D4）——与启动查新的缓存键同源，不取授权身份集合。
-  const managedUids = db
-    .prepare("SELECT account_uid FROM account WHERE platform = 'P' AND status = 'active'")
-    .all()
-    .map((r) => r.account_uid);
-  Promise.resolve()
-    .then(() => cacheGovernor.sweep({ managedUids, inFlightKeys: () => startupRefresh.inFlightCacheKeys() }))
-    .then(() => cacheGovernor.compress())
-    .catch((err) => console.error('cache sweep failed', err));
+    ? portObserver
+        .observeExits()
+        .then(() => authorization.qualifyPixivPorts(auth.accountUid))
+        .then(() => startupRefresh.startRound())
+        .then(() => crawlStartup.register())
+        .then(() => crawlWiring.engine.runTasks())
+        .then(() => crawlWiring.pump())
+    : Promise.resolve(startupRefresh.startRound())
+        .then(() => crawlStartup.register())
+        .then(() => crawlWiring.engine.runTasks())
+        .then(() => crawlWiring.pump());
+  // GM-122：重启时未完成的 DPY 计算在启动链上续跑——按决定序仲裁掉已被新决定取代的
+  // target，最新决定留给账号提供方就位后续跑（未就位时无可续跑步骤，不写伪事实）。
+  roundJob
+    .then(() => dpyFoundation.computation.resume())
+    // GM-304：相似轮恢复同样走启动链（持久层 running 轮），不依赖页面重开。
+    .then(() => similarityDomain.drive.resume())
+    .catch((err) => console.error('startup refresh failed', err));
 });
+}

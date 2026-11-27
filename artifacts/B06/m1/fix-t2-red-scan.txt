@@ -1,0 +1,98 @@
+﻿TAP version 13
+# SCAN_AFTER_UPDATE {"source":"P","versions":[{"id":1,"resolution":"1800x800","content_key":null},{"id":2,"resolution":"2000x900","content_key":null}],"scan":["Audit/910 p0 Audit.jpg"],"scannedVersionId":2,"scannedHash":"fb5fc5ff1ac39a49486c6d1697d139a2","firstHash":"fb5fc5ff1ac39a49486c6d1697d139a2","secondHash":"bcf8d295bcfc5b421e99979afdb4095c","card":"downloaded","preview":"Audit/910 p0 Audit.jpg","previewHash":"fb5fc5ff1ac39a49486c6d1697d139a2","reveal":"Audit/910 p0 Audit.jpg","revealHash":"fb5fc5ff1ac39a49486c6d1697d139a2","created":false,"reason":"local_complete","tasks":0,"stateAfterDeletingOnlyOldBytes":"deleted"}
+# Subtest: first scan after confirmed version change: P
+not ok 1 - first scan after confirmed version change: P
+  ---
+  duration_ms: 219.6505
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\review-r10\\scan-first-after-update.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+    +   created: false,
+    +   preview: 'fb5fc5ff1ac39a49486c6d1697d139a2',
+    +   reveal: 'fb5fc5ff1ac39a49486c6d1697d139a2',
+    +   state: 'downloaded',
+    +   tasks: 0
+    -   created: true,
+    -   preview: null,
+    -   reveal: null,
+    -   state: 'not_downloaded',
+    -   tasks: 1
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    state: 'not_downloaded'
+    preview: ~
+    reveal: ~
+    created: true
+    tasks: 1
+  actual:
+    state: 'downloaded'
+    preview: 'fb5fc5ff1ac39a49486c6d1697d139a2'
+    reveal: 'fb5fc5ff1ac39a49486c6d1697d139a2'
+    created: false
+    tasks: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/b06-m1/review-r10/scan-first-after-update.test.mjs:84:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# SCAN_AFTER_UPDATE {"source":"Y","versions":[{"id":1,"resolution":"1800x800","content_key":"fb5fc5ff1ac39a49486c6d1697d139a2"},{"id":2,"resolution":"2000x900","content_key":"bcf8d295bcfc5b421e99979afdb4095c"}],"scan":["Audit/910 Audit.jpg"],"scannedVersionId":2,"scannedHash":"fb5fc5ff1ac39a49486c6d1697d139a2","firstHash":"fb5fc5ff1ac39a49486c6d1697d139a2","secondHash":"bcf8d295bcfc5b421e99979afdb4095c","card":"downloaded","preview":"Audit/910 Audit.jpg","previewHash":"fb5fc5ff1ac39a49486c6d1697d139a2","reveal":"Audit/910 Audit.jpg","revealHash":"fb5fc5ff1ac39a49486c6d1697d139a2","created":true,"reason":null,"tasks":1}
+# Subtest: first scan after confirmed version change: Y
+not ok 2 - first scan after confirmed version change: Y
+  ---
+  duration_ms: 203.6375
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\review-r10\\scan-first-after-update.test.mjs:23:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      {
+        created: true,
+    +   preview: 'fb5fc5ff1ac39a49486c6d1697d139a2',
+    +   reveal: 'fb5fc5ff1ac39a49486c6d1697d139a2',
+    +   state: 'downloaded',
+    -   preview: null,
+    -   reveal: null,
+    -   state: 'not_downloaded',
+        tasks: 1
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    state: 'not_downloaded'
+    preview: ~
+    reveal: ~
+    created: true
+    tasks: 1
+  actual:
+    state: 'downloaded'
+    preview: 'fb5fc5ff1ac39a49486c6d1697d139a2'
+    reveal: 'fb5fc5ff1ac39a49486c6d1697d139a2'
+    created: true
+    tasks: 1
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/b06-m1/review-r10/scan-first-after-update.test.mjs:84:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 852.7049

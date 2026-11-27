@@ -1,0 +1,16 @@
+# B04 M5 整改 r10 — RED（改前）证据：m5-env 转导 seedAccount 无真实消费者
+# 缺陷 R5-B01：有公开面（转导出）但 exception-filter.spec.js 无任何读取。
+
+===== 命令 A（存在性，改前）=====
+$ grep -n "seedAccount" tests/e2e/fixtures/m5-env.js tests/e2e/artist-panel/exception-filter.spec.js
+tests/e2e/fixtures/m5-env.js:10:import { startM3Env, seedAccount, call } from './m3-env.js';
+tests/e2e/fixtures/m5-env.js:12:export { test, expect, shot, startM3Env, seedAccount, call };
+tests/e2e/artist-panel/exception-filter.spec.js:7:import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, call, seedAccount } from '../fixtures/m5-env.js';
+A_EXIT=0
+# 命中：m5-env.js 2 行（:10 导入 / :12 转导出），spec 1 行（:7 导入）。
+
+===== 命令 B（AST 引用计数，排除 import 语句自身，改前）=====
+$ node -e "const fs=require('fs'),p=require('@babel/parser');const f='tests/e2e/artist-panel/exception-filter.spec.js';const a=p.parse(fs.readFileSync(f,'utf8'),{sourceType:'module'});const w=(n,cb)=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(x=>w(x,cb));return}if(n.type)cb(n);for(const k in n){if(['loc','start','end','extra'].includes(k))continue;w(n[k],cb)}};let all=0,imp=0;w(a.program,n=>{if(n.type==='Identifier'&&n.name==='seedAccount')all++});for(const s of a.program.body)if(s.type==='ImportDeclaration')w(s,n=>{if(n.type==='Identifier'&&n.name==='seedAccount')imp++});console.log('USES='+(all-imp))"
+USES=0
+B_EXIT=0
+# USES=0 正是缺陷：spec 导入了 seedAccount 却零次读取（公开面无调用方）。

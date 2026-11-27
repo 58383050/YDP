@@ -1,0 +1,4 @@
+BUNDLE=dist/web/assets/index-Elbc0esc.js
+SHA=036603e80fa05cd48e844163a5c80196ec671b7ff00ce04f25fc62a6918ce5ed
+function Zd({viewId:e,version:t,page:s}){const i=$.waterfallUi;i.viewId=e,i.version=t,i.page=s}function un(e){$.waterfallUi.strict=typeof e=="string"?e:""}const Xd=[{key:"ports",label:"端口监控"},{key:"tasks",label:"抓取任务"},{
+troyed)return!1;const s=e.items;return this.items=t?[...this.items,...s]:s,this.pageCount=e.pageCount,this.pageCountKnown=e.pageCountKnown===!0,Zd({viewId:e.viewId,version:e.version,page:e.page}),this.writeAnchor(),!0},async writeAnchor(){const e=Nf(this.items);if(e!=null)try{await fetch("

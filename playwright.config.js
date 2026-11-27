@@ -12,6 +12,15 @@ export default defineConfig({
   //   理由：本环境已装 Chrome 且无 playwright 浏览器缓存；页面只访问 127.0.0.1 同源，通道与判定无关。
   //   替代方案：npx playwright install chromium 下载内置浏览器后去掉本行（验收断言相同）。
   //   该 [选择] 是运行形态，不作验收条件。
+  // [选择] workers: 4 —— 显式固定 e2e 并发为 4，不用 Playwright 默认（核数/2＝7）。
+  //   事实 1：本机 227 例 e2e 每例都起真实 Chrome 页 + 打真服务端；7 并发时页面主线程被争抢，
+  //     DOM 回调延迟实测 166—213ms（artifacts/B05/legacy-remediation-build-remediation-r1.md §2.2 第 2、3 轮）。
+  //   事实 2：该延迟会打穿 results-kpi.spec.js「第二次赋值落 150ms 窗口内」的前提，与产品行为无关
+  //     （trace 显示产品两次高亮的窗口仍为 ~150ms，产品按规则另起一次高亮，产品没错）。
+  //   事实 3：4 并发下 9 轮全量 7 绿（2 红为与本行无关的用例零等待竞态，另账；7 并发 5 轮仅 2 绿）；本行未改任何断言阈值、未用 retries／skip／test.slow()。
+  //   替代方案：npx playwright test --workers=4 每次手传（会漏进不带参数的 gate 调用，故取配置固定）。
+  //   该 [选择] 是运行形态，不作验收条件（与上方 channel: 'chrome' 同性质）。
+  workers: 4,
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], channel: 'chrome' } }],
   webServer: {
     command: 'node src/server/main.js',

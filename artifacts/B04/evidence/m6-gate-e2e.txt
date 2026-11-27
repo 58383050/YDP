@@ -1,0 +1,228 @@
+
+Running 224 tests using 7 workers
+
+[1/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:46:1 › 裁定三 界面操作零出网、只读本地记录
+[2/224] [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:57:1 › 143/187 异常筛选只列真实待办画师：入口无计数、筛选内给人数、同画师多条只出现一次、无副作用
+[3/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:59:1 › 174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182）
+[4/224] [chromium] › tests\e2e\artist-panel\fast-scroll.spec.js:36:1 › 122/1007 滑块几何：轨道命中区 14px、可视宽 8px、悬停 12px、长度按下限与比例计算
+[5/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:71:1 › 465/466/468 入口只在有真实来源时出现；一源一条、同源多账号 Y1/Y2；浮层依入口摆放不脱出视口
+[6/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:37:1 › 119/1004 500px 覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 按稳定顺序，关闭不重置勾选与页面
+[7/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:60:1 › 120/1005 状态与名称同行、整行底色三态；异常优先于扫描中；排队中不显示为扫描中
+[8/224] [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:81:1 › 185/189 与名称搜索互斥：进入异常筛选即退出名称搜索并保留草稿；退出恢复并应用；新搜索自动退出筛选
+[9/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:63:1 › 144 真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4 / SR-M3-B06；r6 / B12 已登记移交）
+[10/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:86:1 › 175 已确认主页故障按钮主色 #A54438、未核验阶段不提前标色（G-CAND-183）
+[11/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:100:1 › 121/1006 多条真实状态全部直显；错误/进度文字可聚焦可点，报错未注册如实提示、任务目标（B04 §5.4）真实导航、不假跳转
+[12/224] [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:114:1 › 193 反例：筛选内更新不出现「新增 N 位画师」类提示，明细不在左侧复制
+[13/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:90:1 › 144/145 右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4 / SR-M3-B06）
+[14/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:97:1 › 176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立（G-CAND-184）
+[15/224] [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:125:1 › 186/194 待办集合未归零时：自动定位下一位相邻画师（无后继退前一位），不循环回顶、不触发处理
+[16/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:137:1 › 123/1008 非错误状态只导航/查看：不启动重扫、不改任务与勾选（目标在 B04 §5.4 注册，落到真实任务深链）
+[17/224] [chromium] › tests\e2e\artist-panel\fast-scroll.spec.js:74:1 › 122/1007 拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示
+[18/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:106:1 › 177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/实心填充（G-CAND-185）
+[19/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:105:1 › 162 保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4 / SR-M3-B06）
+[20/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:111:1 › 469/470 同入口再点关闭、外点关闭；同一时刻只开一个浮层，切到另一画师不串数据
+[21/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:118:1 › 178 双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）
+[22/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:155:1 › 74 最近一次成功抓取日期固定 YY.MM.DD；无可靠记录显示 --
+[23/224] [chromium] › tests\e2e\artist-panel\fast-scroll.spec.js:104:1 › 122/1007 点击轨道空白按比例定位；定位不改勾选、不重排、不触发抓取
+[24/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:132:1 › 179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈现 PENDING 不作验收（G-CAND-187）
+[25/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:122:1 › 162 真实 DB 写失败反馈真实原因：SQLite RAISE 注入后旧状态与按钮保留、失败原因可见（r5 / SR-M3-B15）
+[26/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:81:1 › 127 离栏收起：指针真正离开经短延迟收起；延迟内回到侧栏取消；有焦点/编辑中不收起；Esc 明确关闭
+[27/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:168:1 › 480/512 社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员/归属
+[28/224] [chromium] › tests\e2e\artist-panel\exception-filter.spec.js:167:1 › 192/196 集合真实归零：自动退出筛选并在结果区顶部给一次 3 秒说明，不滚动不抢焦点
+[29/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:142:1 › 467 限高与内部滚动：上限取视口可用高度，滚到底可见最后一条来源，不牵动侧栏
+[30/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:144:1 › 180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188）
+[31/224] [chromium] › tests\e2e\artist-panel\fast-scroll.spec.js:128:1 › 122 无溢出时不渲染滑块（不保留不可交互控件）
+[32/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:195:1 › 507 名称单行省略：超宽尾部省略、完整名经 title/aria 可读，不压掉状态与来源按钮
+[33/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:146:1 › 145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）
+[34/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:158:1 › 181 双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）
+[35/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:172:1 › 471 列表滚动时按真实位置重定位；原行离开可视区即关闭（不保留悬空浮层）
+[36/224] [chromium] › tests\e2e\artist-panel\fast-scroll.spec.js:146:1 › 122 拖动取消与销毁：pointercancel 结束拖动并注销监听；组件销毁后 window 无残留回调
+[37/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:212:1 › 508 来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）
+[38/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:179:1 › 182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190）
+[39/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:171:1 › 184 详细记录入口为真实可点控件、点击进入审核工作台（r4 控件性断言保留；行为随 M4 接收改造）
+[40/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:197:1 › 500/501 原位刷新：来源增删后按稳定画师身份刷新；最后一个来源消失即关闭且入口消失；筛选排除即关闭
+[41/224] [chromium] › tests\e2e\artist-panel\row-state.spec.js:235:1 › 26 悬停显示已知其他名称：title 列出曾用/其他平台名，当前名与省略文本不被改写
+[42/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:199:1 › 183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字（G-CAND-191）
+[43/224] [chromium] › tests\e2e\artist-panel\source-manager.spec.js:28:1 › 126 叠加式模态：居中、侧栏保持、Esc 只关模态、焦点圈定在模态内、背景点击不生效
+[44/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:17:1 › 269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签
+[45/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:189:1 › 144 账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页 URL（r6 / B12 已登记移交）
+[46/224] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面）
+[47/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:109:1 › 129 否定项：不存在独立左主导航（无抽屉容器/无 252px 展开层），左侧唯一侧栏为 500px 覆盖式
+[48/224] [chromium] › tests\e2e\account-buttons-visual.spec.js:216:1 › 184 悬停提示含故障类型/原因/是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）
+[49/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:27:1 › 250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页
+[50/224] [chromium] › tests\e2e\account-buttons-interaction.spec.js:201:1 › 184 详细记录入口携带同一故障 ID、点击进入审核工作台并携带同一 issue（M4 接收，原占位提示被真实路由取代）
+[51/224] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:52:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录）
+[52/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:234:1 › 501/522 过滤掉锚定画师后浮层随结果集关闭（不经外部点击），不转指相邻行
+[53/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:43:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+[54/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:119:1 › 506 头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起
+[55/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:17:1 › 215 请求类型在主卡首层直接可读：有请求证据显真实类别，无证据显未知（不猜端口/空闲）
+[56/224] [chromium] › tests\e2e\dashboard\port-live.spec.js:44:1 › 218 页面可见时 crawl-changed 触发重取：只读 GET 重取并渲染最新观测
+[57/224] [chromium] › tests\e2e\artist-panel\other-sources.spec.js:270:1 › 501/522 排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）
+[58/224] [chromium] › tests\e2e\artist-panel\source-manager.spec.js:69:1 › 126(5)/513 添加来源：真实写端点入库、回执不遮挡不滚动；仅「查看画师」定位，不可见如实提示
+[59/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:24:1 › 219/227 最后更新时间与最后可靠观测时间各自呈现：无观测不显示时间、不代 0
+[60/224] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:67:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中
+[61/224] [chromium] › tests\e2e\dashboard\port-live.spec.js:65:1 › 218/272 不可见时暂停重取、恢复可见时取最新：变更不丢也不重复请求
+[62/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:70:1 › 277 同次运行关闭 S04 再打开：滚动位置与会话态保留，激活页归位端口监控
+[63/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:35:1 › 226/227/228 双事实并列：无观测＝节点与 Pixiv 访问均未知，不用端口号或空闲臆断
+[64/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行
+[65/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:25:1 › 341/342/430 总览在最上、按画师分组在其次，总览随页面滚走不常驻
+[66/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:20:1 › 431/442/438 三卡固定顺序、数值与单位在上标题在下、宽屏等宽零间距
+[67/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:156:1 › 506 输入法组合中的回车不提交检索；compositionend 后回车才提交（组合中不吞字符）
+[68/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:87:1 › 275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常可见
+[69/224] [chromium] › tests\e2e\artist-panel\source-manager.spec.js:108:1 › 126(5) 改名/标无效/恢复/删除：全部经真实 PATCH/DELETE 生效，失败不假成功
+[70/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:42:1 › 229/230 频率异常只在受影响卡显示，恢复后转「已恢复」
+[71/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框）
+[72/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:37:1 › 343 初次进入每组只显示可信摘要，点击标题才展开完整来源
+[73/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:112:1 › 252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件
+[74/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:40:1 › 431/435 三卡顺序唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排
+[75/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:52:1 › 235 节点身份三态：当前未知 / 最后已知（数据已过期）互不冒充
+[76/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟
+[77/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:137:1 › 251 S04 视觉走 tokens（S04_FOLLOW_ORIGINAL_WATERFALL_VISUAL）：cssVars 与 tokens.json 一致，不另起配色体系
+[78/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:51:1 › 344/345 多画师同时展开；再次点击同一画师只收起自身
+[79/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0
+[80/224] [chromium] › tests\e2e\artist-panel\source-manager.spec.js:133:1 › 505 候选摘要与依据展开：只显示基本信息、缺主页写未核实、弱证据空依据如实说明、无候选编号不假确认
+[81/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:59:1 › 234 429 恢复只依据本口事实：7911 显示已恢复＋切换成功，7912 无恢复历史
+[82/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:58:1 › 436/449 窄屏三卡按固定顺序纵向三行，超长整数缩字号仍完整显示
+[83/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:189:1 › B04-R1 S04-A 独立抓取仪表盘入口可达、集中呈现可核信息（与 seq 1092 同一断言）
+[84/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮
+[85/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:63:1 › 346/347 顺序沿用载荷稳定顺序；只列真实参与画师，零新增者也保留
+[86/224] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:208:1 › B04-R5 浏览器刷新不产生新轮（与 seq 614/1100 同一判定、单一实现）
+[87/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:177:1 › 509 空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试
+[88/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:68:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底）
+[89/224] [chromium] › tests\e2e\artist-panel\source-manager.spec.js:205:1 › 505 识别不确定/不可达：如实说明未产生候选，不伪造结论
+[90/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:80:1 › 439/440/443 数值与单位同行紧邻、内容水平居中、千分位精确展示
+[91/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用
+[92/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:72:1 › 331/332/333/334 其他来源组：有真实低频才出现、默认收起、无低频整组不渲染
+[93/224] [chromium] › tests\e2e\dashboard\results-paging.spec.js:19:1 › SUP-04 45 位画师分 3 页：点第 3 页一次直达，只发一次 page=3，渲染末页 5 位
+[94/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:88:1 › 215/220/241 HTTP 5xx 独立成类：窗口、运行累计、筛选三处同一口径
+[95/224] [chromium] › tests\e2e\dashboard\results-restart.spec.js:8:1 › SUP-09 翻到第 3 页后重启回第 1 页，页码不落 ui_pref
+[96/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:96:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口
+[97/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备
+[98/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:94:1 › 335/340 组内逐源纵向一行一个，按登记稳定顺序（D 先于 K/S）
+[99/224] [chromium] › tests\e2e\dashboard\port-card-states.spec.js:104:1 › 222/246 冷却剩余与最近错误摘要：主卡单行截断、详情保留完整原文，不泄露凭据
+[100/224] [chromium] › tests\e2e\dashboard\results-paging.spec.js:36:1 › SUP-10 批次缩小后原第 3 页被钳到末页：显示第 1 页、只 1 个页号、无空白页与假画师
+[101/224] [chromium] › tests\e2e\dashboard\results-search.spec.js:18:1 › 357 搜索栏在总览下方、画师分组上方并独占一行可用宽度
+[102/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:156:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡
+[103/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:109:1 › 336/337/338 低频来源详情可同时展开，再次点击只收自身，子详情不跨画师继承
+[104/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:141:1 › 444/445/446/448/451 有可信核实时间才显示右对齐绝对时间行，且与三卡间无分隔线
+[105/224] [chromium] › tests\e2e\dashboard\results-paging.spec.js:55:1 › SUP-04/SUP-10 回到第 1 页：重新请求 page=1 并恢复 20 位，页号集合始终与载荷一致
+[106/224] [chromium] › tests\e2e\dashboard\results-session.spec.js:37:1 › 378/379 切走再回来保留来源选择与滚动位置（按画师身份恢复）
+[107/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:201:1 › 509 空库与加载中：零数据给「用搜索框添加」，不冒充无匹配
+[108/224] [chromium] › tests\e2e\dashboard\results-search.spec.js:30:1 › 348/349 键入即时筛选（无回车）、清空即时恢复、总览口径不变
+[109/224] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:165:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮
+[110/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:126:1 › 339 父组开合跨画师继承（单一会话值），子详情仍各自收起
+[111/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:157:1 › 447 缺少可靠核实时间时整条辅助行隐藏、不占空间
+[112/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:17:1 › 366/376 首次进入默认「全部来源」：全部按钮选中、计数显示「全部来源」、请求不带 sources
+[113/224] [chromium] › tests\e2e\dashboard\results-search.spec.js:52:1 › 356 无匹配时在结果列表位置给空态与可操作清空入口（不冒充批次无参与）
+[114/224] [chromium] › tests\e2e\dashboard\results-session.spec.js:55:1 › 380 列表变化后仍优先定位离开前正在浏览的画师（不按旧像素偏移）
+[115/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:36:1 › 398/399/406/416/417/418/419/429 限高最多完整 3 条、溢出常显细滑块、轨道恒预留 14px
+[116/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:26:1 › 367/373 具体来源与「全部」互斥，计数显示已选个数
+[117/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起
+[118/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:168:1 › 437 三卡只展示统计：无点击下钻、无链接、无按钮
+[119/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:219:1 › 510 双计数：筛选生效显示「已选总数 N · 当前筛选内已选 M」，无筛选只显示总数
+[120/224] [chromium] › tests\e2e\dashboard\results-search.spec.js:66:1 › 359 被搜索过滤暂时隐藏的画师再次出现时保留原展开态
+[121/224] [chromium] › tests\e2e\dashboard\results-session.spec.js:73:1 › 381 原画师不在当前结果时回到最接近原位置（不跳顶）
+[122/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:41:1 › 368 取消最后一个具体来源后自动回到「全部来源」
+[123/224] [chromium] › tests\e2e\dashboard\results-search.spec.js:80:1 › 360/361 多词查询原样发出（AND 由服务端执行）、不显示匹配画师数量
+[124/224] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:157:1 › 384 已展开画师的可信成果在后台刷新后原位更新
+[125/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:177:1 › 452/453/454/455 仅一圈共享外边框、内部 1px 低对比线、外角沿用卡片圆角、外框略明显
+[126/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:80:1 › 401/402/406 提示减少时高度随内容收缩，全部消失后整区隐藏并回收占位
+[127/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:52:1 › 374/369/370 计数在标题右侧、筛选在搜索框下一行、两者随滚动同步显隐
+[128/224] [chromium] › tests\e2e\dashboard\results-session.spec.js:85:1 › 382 返回后先显示加载提示，列表加载完成才恢复原位置
+[129/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:28:1 › 385/387/397 后台新增两位画师各出一条提示，按加入先后自上而下，不打断当前阅读
+[130/224] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:14:1 › 134 请求计数与调度状态：口径注明「请求次数不等于作品或图片数量」
+[131/224] [chromium] › tests\e2e\dashboard\results-kpi.spec.js:216:1 › 452-09/454-08 共享外框仅包围三 KPI，不包围「最近核实」行，且两者间不新增分隔线
+[132/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:243:1 › 511 单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选
+[133/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:73:1 › 371/375/372 窄屏来源按钮与计数自动换行，区域不限高、无内部滚动
+[134/224] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:27:1 › 263 缓存健康：封面域无采集如实「未知（无采集）」（不以 0 代）；P AJAX 缓存统计在场
+[135/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:48:1 › 386/391 点击提示定位到该画师分组并只移除这一条，不改筛选
+[136/224] [chromium] › tests\e2e\dashboard\task-identity.spec.js:17:1 › 272/278 过期响应不覆盖后来的选择：先发的旧任务响应后到即丢弃
+[137/224] [chromium] › tests\e2e\dashboard\task-last-round.spec.js:17:1 › 313/315/316/317/321/322/325/432 最近一轮与整轮汇总：三来源卡、通栏单开、三KPI未知不填0
+[138/224] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:34:1 › 268 内容归属：运行状态独立页承载缓存/调度健康，不并入端口监控页
+[139/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:75:1 › 389 逐人提示 5 秒后自动消失（不是 10 秒、不需手动关闭）
+[140/224] [chromium] › tests\e2e\dashboard\results-source-filter.spec.js:120:1 › 377 不显示匹配画师数量或「匹配数/参与总数」提示
+[141/224] [chromium] › tests\e2e\artist-panel\panel-shell.spec.js:270:1 › 66 平台+稳定账号 UID 精确检索并定位：命中项与记录一致、无副作用（不写绑定/不建画师/不发任务）
+[142/224] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:44:1 › 134/263 E05 未加载／缺失／读取失败一律未知：不以 0 冒充真实计数
+[143/224] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:36:1 › 338/339 R7B-B02 进度面：主来源 P 详情跨任务继承（真实 detail=null 加载空窗）
+[144/224] [chromium] › tests\e2e\dashboard\task-other-source-scroll.spec.js:22:1 › G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响
+[145/224] [chromium] › tests\e2e\dashboard\task-identity.spec.js:33:1 › 272/278 同一任务再次选中（1→2→1）：最早请求后到的失败不得清掉最新详情
+[146/224] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:66:1 › 263(3) 只读负向：无缓存清理/重建/管理入口；无探活/重试控件
+[147/224] [chromium] › tests\e2e\dashboard\task-main-source-inherit.spec.js:58:1 › 338/339 R7B-B02 最近一轮面：主来源 P 详情跨任务继承 + G352 低频子详情清空
+[148/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:17:1 › 334 只有主来源的任务：进度/最近一轮/历史三面都不渲染空的「其他来源」组
+[149/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:24:1 › 278/279/280/281/282 宽屏双栏骨架＋可拖分隔线：比例钳制、持久化与重开恢复
+[150/224] [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:36:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回
+[151/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:92:1 › 400 追加新提示保留提示区当前内部滚动位置（不自动跳到底部）
+[152/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:42:1 › 287 纵向内容分组：四组标题与正文自上而下排列，不是右栏横向子页签
+[153/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:61:1 › 283 窄屏二级视图：先列表→点任务进详情→返回列表，不上下堆叠
+[154/224] [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:73:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态
+[155/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:34:1 › 331/332/333 低频来源 K/Q：三面都进统一父组、默认收起、三主卡身份不变
+[156/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:106:1 › 407 上方旧提示被移除时，当前阅读的提示保持原可见位置
+[157/224] [chromium] › tests\e2e\dashboard\task-identity.spec.js:57:1 › 272/278 详情读取失败：如实提示不可用，不保留上一个任务的详情冒充
+[158/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:59:1 › 286 左栏搜索筛选栏随列表下滑隐藏、上滑立即重现，且不改输入与筛选
+[159/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:77:1 › 131/260/132/286/208 左栏默认集合、24h最近完成、全部可查、搜索筛选显隐、无下载指标
+[160/224] [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:97:1 › 275/290 E03 右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题
+[161/224] [chromium] › tests\e2e\dashboard\task-split-ratio.spec.js:37:1 › 281 同次切页保持：切走再回任务页，拖动后的分栏比例不变（不重载页面）
+[162/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:122:1 › 408 当前阅读的提示自身移除后由下一条有效提示接替其位置
+[163/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:86:1 › 390 悬停暂停该条倒计时，移开后按剩余时间续计
+[164/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 304 进度面低频来源详情：与主来源同一字段集，逐 UID 访问状态无真实项显示当前未知
+[165/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:102:1 › 287/288/289/278 右侧主分组手风琴：单开、新开旧关、再点收起、跨任务继承组别、真实任务身份
+[166/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:73:1 › 280 两栏独立滚动：左栏滚动不改右栏位置，右栏滚动不改左栏
+[167/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:137:1 › 414 提示区不随搜索/来源筛选滚动显隐联动，仍在列表内自然滚动
+[168/224] [chromium] › tests\e2e\dashboard\task-split-ratio.spec.js:49:1 › 281/282 关闭 S04 重开保持：离开仪表盘再从顶栏入口打开，分栏比例仍为拖动后的值
+[169/224] [chromium] › tests\e2e\dashboard\task-sup.spec.js:24:1 › SUP-03 确证空历史：分组标题本身禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[170/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:126:1 › 290/262/292/293 来源进度：Y>P>D 纵排、可信异常自动展开Y、未知不填0、次级单开
+[171/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承
+[172/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:82:1 › 287/290 当前组标题与当前来源标题随右栏下滑隐藏、上滑重现（各自独立作用域）
+[173/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:149:1 › 415 到达边界后允许把同向滚动传递给主成果页（不设 overscroll 拦截）
+[174/224] [chromium] › tests\e2e\dashboard\task-sup.spec.js:51:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[175/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:149:1 › 299/300/306/308/309/310 失败恢复时间线：倒序、恢复合并、内部步骤正序、单开
+[176/224] [chromium] › tests\e2e\platform-accounts.spec.js:16:1 › 1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、无备注/改名控件、无新增导航项
+[177/224] [chromium] › tests\e2e\dashboard\results-toast-region.spec.js:161:1 › 403/404/405/426/427/428 显隐/补位/淡入统一 150ms Ease-out，1→2→3 条高度平滑增长
+[178/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:96:1 › 275 任务页内滚动驱动四页签显隐：方向按容器分别判定，左栏停在中部时右栏下滑同样隐藏
+[179/224] [chromium] › tests\e2e\dashboard\task-sup.spec.js:76:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[180/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:118:1 › 336/337 最近一轮面（无更具体局部 Locked）：多个低频来源详情可同时展开、再点只收自身
+[181/224] [chromium] › tests\e2e\platform-accounts.spec.js:33:1 › 1098 (1)(2)(3)：Pixiv 登录——受控窗口流程自动完成（无手贴）、账号恰三字段出现
+[182/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:180:1 › 326/327/328/329/330 历史轮次：倒序、默认摘要、多开、按来源分区、末尾整轮汇总
+[183/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:114:1 › 274/277 任务页两栏滚动位置：切走再返回各自恢复原位，不跳页顶
+[184/224] [chromium] › tests\e2e\platform-connection.spec.js:17:1 › 815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动消隐
+[185/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:205:1 › §5.4 深链 #/dashboard/task/:id 与 openTarget：落到真实任务详情；不可用任务如实提示
+[186/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:136:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置
+[187/224] [chromium] › tests\e2e\dashboard\task-sup.spec.js:104:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[188/224] [chromium] › tests\e2e\platform-accounts.spec.js:45:1 › 1097 (1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端
+[189/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:132:1 › 274/E09 仅浏览左栏、未选任务：恢复一次性结束，后续刷新不把位置拉回旧值
+[190/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:220:1 › 272 切走再返回任务页：恢复所选任务、搜索与筛选，不自动跳转不换选
+[191/224] [chromium] › tests\e2e\dashboard\task-sup.spec.js:123:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+[192/224] [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置
+[193/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:239:1 › 272 返回后呈现真实最新状态：按当前数据重取，非离开前视觉残留
+[194/224] [chromium] › tests\e2e\review-workbench-decide.spec.js:23:1 › 491 AI 闸门 UI：任务原文呈现、建议待闸门、批准/驳回动作与处理结果
+[195/224] [chromium] › tests\e2e\review-workbench-failure.spec.js:23:1 › 485/491/492 网络失败反馈（UI）：写请求网络拒绝 → 真实反馈，未完成编辑保留，不自动重放
+[196/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:155:1 › 274/E09 详情不可用（404）：右栏待恢复结束，恢复可用后不再被旧位置拉回
+[197/224] [chromium] › tests\e2e\review-workbench-list.spec.js:23:1 › 493 工作台功能清单：列表/计数/筛选/备注保存/结论即存/撤销/不可撤销真实反馈
+[198/224] [chromium] › tests\e2e\dashboard\task-page.spec.js:257:1 › 272 返回时任务已不可访问：如实提示不可用，不冒充成功
+[199/224] [chromium] › tests\e2e\review-workbench-failure.spec.js:42:1 › 485/492 坏响应反馈（UI）：服务端已提交但响应无法解析 → 结果未知需核对，提供刷新核对入口
+[200/224] [chromium] › tests\e2e\review-workbench-decide.spec.js:46:1 › 493 Y/P 来源链接与作者 UID：真实来源域可点击链接、UID 逐条字段、缺失不可用不拼假链接
+[201/224] [chromium] › tests\e2e\smoke.spec.js:5:1 › m0-smoke-empty-shell
+[202/224] [chromium] › tests\e2e\review-workbench-list.spec.js:63:1 › 493 主题复用：卡片圆角 4px、按钮 #c2e7ff、列表底 #e9eef6；反例不复用局部规则
+[203/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:174:1 › 316 通栏完整详情：位于三张来源卡下方、横跨整行，再下才是整轮汇总
+[204/224] [chromium] › tests\e2e\review-workbench-decide.spec.js:74:1 › 473/496 空确认拒绝（UI）：缺主作者的确认 → 服务端 400 missing_main_artist 如实反馈，不虚假结项
+[205/224] [chromium] › tests\e2e\review-workbench-failure.spec.js:64:1 › 493/514 明暗成对（UI）：dark 主题下卡片底/文字成对适配，白底白字不复现
+[206/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:99:1 › 411/412 切离成果页清除已显示提示；离页期间的新增返回时不补发
+[207/224] [chromium] › tests\e2e\review-workbench-list.spec.js:85:1 › 499 深链定位：#/review/:itemId 精确选中该记录，不弹二次摘要页
+[208/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:185:1 › 432 窄栏三 KPI 纵排：每卡独占一行、顺序固定
+[209/224] [chromium] › tests\e2e\review-workbench-decide.spec.js:85:1 › 473/496 真实参数提交（UI）：主作者+参与者确认 → resolved、归属建立
+[210/224] [chromium] › tests\e2e\review-workbench-failure.spec.js:79:1 › 492/498 导出导入 round-trip（UI）：导出文件经导入控件原样导回 → 导入完成
+[211/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:114:1 › 392/394/395 只在当前筛选可见时提示；改筛选不补发历史；变不可见立即移除
+[212/224] [chromium] › tests\e2e\review-workbench-list.spec.js:94:1 › 499 深链定位：#/review/?issue=<sharedIssueId> 精确匹配同一事项
+[213/224] [chromium] › tests\e2e\review-workbench-decide.spec.js:102:1 › 497/G518 批准预览（UI）：源/目标路径、身份、依据、风险与批准范围可见
+[214/224] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:199:1 › 324 右侧可用区域变窄（宽视口拖窄右栏）触发三 KPI 纵排：逐张占满一行、顺序不变、分隔改上边框；宽屏默认比例仍横排
+[215/224] [chromium] › tests\e2e\review-workbench-failure.spec.js:93:1 › 492/513 坏响应导入（UI）：导入事务已提交但响应无法解析 → 结果未知需核对，刷新核对后可见已导入
+[216/224] [chromium] › tests\e2e\review-workbench-list.spec.js:101:1 › 499 未找到退路：issue 无对应事项 → 未找到态＋列表退路，不猜测定位
+[217/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:131:1 › 413/420 超长名称单行省略且 title 提供完整名称，提示无关闭按钮
+[218/224] [chromium] › tests\e2e\review-workbench-list.spec.js:112:1 › 493 review-changed 重取：另一客户端写入后列表无刷新更新
+[219/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:155:1 › 421/422/423/424 定位失败原位单行替换文案、不重置生命期、可再次点击重试
+[220/224] [chromium] › tests\e2e\review-workbench-list.spec.js:127:1 › 499/520 深链定位与筛选协调：目标被筛选隐藏时清筛选显出目标卡，不误报不存在
+[221/224] [chromium] › tests\e2e\platform-connection.spec.js:36:1 › 816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默）
+[222/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:183:1 › 425 提示正文悬停轻微背景高亮，离开恢复
+[223/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:196:1 › 423 失败态不重置生命期：剩余期从暂停点继续，不重新计满 5 秒
+[224/224] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成
+  224 passed (1.4m)

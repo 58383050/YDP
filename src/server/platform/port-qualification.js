@@ -22,12 +22,18 @@
 //  （登记点 pool.setExitMapping），本批不造出口事实、不以端口号冒充（r5 B1-3）。
 // 探测仅在监听成立且凭据解密可得时发起——明显不合格的口不产生出网流量；探测异常＝不能核验，
 // 该口不合格（不是回退，是核验结果）。
+// 节点互异（seq 239）：节点身份唯一事实源＝port_observation.node_ref（去敏别名）；注入
+// nodeRefs() 取「每口最近一条带别名的观测」。无别名＝节点身份未核验（null）→ 整口不合格并
+// 暂停（239「节点数不足须待确认并暂停」）；有别名且与他口同名＝共享上游节点（false）→ 同样
+// 不合格。不同出口 IP 不能证明节点不同，故 IP 互异不能替代本项。
 import net from 'node:net';
 
 // status_NNN 形态（login PROTOCOLS.verify 对非 200 整数状态响应的归因）。
 const STATUS_REASON_RE = /^status_(\d+)$/;
 
-export function createPortQualifier({ pool, verifySession, now = () => Date.now() }) {
+export function createPortQualifier({
+  pool, verifySession, nodeRefs = () => new Map(), now = () => Date.now(),
+}) {
   function tcpListener(port) {
     return new Promise((resolve) => {
       const s = net.connect({ port, host: '127.0.0.1', timeout: 1000 });
@@ -81,6 +87,12 @@ export function createPortQualifier({ pool, verifySession, now = () => Date.now(
     // null（未登记）＝未核验 → 整口不合格（暂停），与 G-CAND-251 的待确认处置一致。
     const exitShared = pool.exitSharedWithOtherAccount(port, accountUid);
     const isolation = exitShared == null ? null : !exitShared;
+    // 节点互异（239）：有别名才可判；与他口同名＝共享节点；无别名＝未核验。
+    const refs = nodeRefs();
+    const nodeRef = refs.get(port) ?? null;
+    const nodeIsolation = nodeRef == null
+      ? null
+      : ![...refs].some(([other, ref]) => other !== port && ref === nodeRef);
     const evidence = {
       listener,
       cookieAccountUid,
@@ -88,6 +100,7 @@ export function createPortQualifier({ pool, verifySession, now = () => Date.now(
       exitHealth,
       isolation,
       cooldownClear,
+      nodeIsolation,
     };
     const result = pool.setQualification(port, evidence);
     return { ...result, probe, at: now() };

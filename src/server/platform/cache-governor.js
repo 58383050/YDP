@@ -92,5 +92,23 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
     db.exec('VACUUM');
   }
 
-  return { writeResponse, readResponse, sweep, compress };
+  // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。
+  // 不删除、不改写：entries＝可解析条目数，unreadable＝不可解析条目数（失效候选的证据计数）。
+  function stats() {
+    let entries = 0;
+    let unreadable = 0;
+    for (const name of fs.readdirSync(dir)) {
+      if (!name.endsWith('.json')) continue; // 临时文件等非条目不计
+      try {
+        const entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+        if (entry?.kind == null || entry?.key == null) throw new Error('bad_entry');
+        entries += 1;
+      } catch {
+        unreadable += 1;
+      }
+    }
+    return { entries, unreadable };
+  }
+
+  return { writeResponse, readResponse, sweep, compress, stats };
 }

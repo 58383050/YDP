@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail') with timeout 5000ms
+      - waiting for getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-detail')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      90 |   await expect(detailOf('K')).toHaveCount(1);
+      91 |   await rows.nth(1).click();
+    > 92 |   await expect(detailOf('K')).toHaveCount(0);
+         |                               ^
+      93 |   await expect(detailOf('Q')).toHaveCount(1);
+      94 |   // 306：主来源与低频来源共用同一展开键——点 Y 后 Q 收起，再点 Q 后 Y 收起。
+      95 |   await page.getByTestId('task-source-head-Y').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-sources.spec.js:92:31
+
+    Error Context: test-results\dashboard-task-other-sourc-d089a-频来源共用展开键；切换对象后子详情重置、父组展开态继承-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:80:1 › 306/338/339 进度面单开：Y/P/D 与低频来源共用展开键；切换对象后子详情重置、父组展开态继承 

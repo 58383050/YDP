@@ -1,0 +1,240 @@
+// S04 抓取任务内页只读视图（§5.1 GET /api/dashboard/tasks、/tasks/:id）。
+// 只做行组装与只读投影，不写任何表；统计口径只经注入的 counters.js（§3.2-2 单一权威）。
+// 136/138/139/203/209/322 等「原版无可靠事实」的指标一律 null＝未知，不以 0／估算／游标差填充。
+// 面向用户的固定用词不在本文件表示——载荷只回状态键与数值，文案归 web/dashboard/labels.js。
+import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';
+
+const ATTENTION_STATUSES = ['queued', 'running', 'yielding', 'failed_retryable'];
+// 内部常量：无跨模块消费者，不对外导出（E12：公开面必须有调用方）。
+const RECENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+// 131/260：默认清单＝需关注任务 ＋ 过去连续 24h 内真实完成的任务。
+// 完成时刻取任务状态最后一次变更为 done 的真实 updated_at（不伪造完成记录，不按日历日/零点）。
+function isRecentCompleted(task, now, windowMs = RECENT_WINDOW_MS) {
+  if (task.status !== 'done') return false;
+  const at = task.updatedAt ?? task.updated_at;
+  return Number.isFinite(at) && at <= now && now - at < windowMs;
+}
+
+function defaultTaskRows(rows, now, windowMs = RECENT_WINDOW_MS) {
+  return rows.filter((r) => ATTENTION_STATUSES.includes(r.status) || isRecentCompleted(r, now, windowMs));
+}
+
+// 326：旧轮次按真实开始时间倒序（最近在前），同刻以轮次 id 兜底；不按编号字符串猜序。
+function sortHistoryRounds(rows) {
+  return [...rows].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0) || b.roundId - a.roundId);
+}
+
+export function createTaskView({ db, repository, counters, artistName, clock }) {
+  // 132 卡片数量＝本轮该画师真实在册的 crawl_work 行数；同轮只读一次后按画师过滤。
+  const worksOf = (cache, roundId, artistId) => {
+    if (!cache.has(roundId)) cache.set(roundId, repository.listWorksByRound(roundId));
+    return cache.get(roundId).filter((w) => w.artist_id === artistId);
+  };
+
+  const rowOf = (task, cache, now) => ({
+    id: task.id,
+    artistId: task.artist_id,
+    artistName: artistName(task.artist_id),
+    roundId: task.round_id,
+    status: task.status,
+    tier: task.tier,
+    scope: task.scope,
+    failCount: task.fail_count,
+    // 132：无可靠页数事实源 → 如实未知；卡片数取真实在册登记行。
+    pagesCompleted: null,
+    cardCount: worksOf(cache, task.round_id, task.artist_id).length,
+    createdAt: task.created_at,
+    updatedAt: task.updated_at,
+    completedAt: task.status === 'done' ? task.updated_at : null,
+    progress: task.progress_json ? JSON.parse(task.progress_json) : null,
+    recentCompleted: isRecentCompleted(task, now),
+  });
+
+  return {
+    listTasks() {
+      const now = clock();
+      const cache = new Map();
+      const rows = repository.listAllTasks().map((t) => rowOf(t, cache, now));
+      return {
+        tasks: defaultTaskRows(rows, now),
+        allTasks: rows, // 131：其余状态仍可经筛选/详情查询，不因默认筛选被删除
+        now,
+        windowMs: RECENT_WINDOW_MS,
+      };
+    },
+
+    taskDetail(id) {
+      const task = repository.getTask(id);
+      if (task == null) return null; // 272：任务确已不可用 → 如实不可用，不伪造成功
+      const now = clock();
+      const round = repository.getRound(task.round_id);
+      const events = repository.listTaskEvents(id);
+      // 136/138/313（E02）：单画师任务只消费本画师在本轮的真实统计，不串入其他画师成果。
+      const metrics = counters.roundMetrics(task.round_id, { artistId: task.artist_id });
+      const snapshot = counters.roundSnapshot(task.round_id, { now, artistId: task.artist_id });
+
+      // 133/299：失败与恢复事件。逐对回执 kind='pair' 与本轮 P 页事实流
+      // kind='page_facts_pending'／'page_facts_known' 都是后台事实，不是用户可点的失败/恢复
+      // 时间线条目（同排除）。保留原始 detail 全量，不以摘要代替详细事件；无恢复记录不臆造
+      // 恢复结果。chainId＝同一故障链的可验证关联（调度层写入 detail，投影提升到顶层供合并消费）。
+      const timeline = events
+        .filter((e) => e.kind !== 'pair' && e.kind !== 'page_facts_pending' && e.kind !== 'page_facts_known')
+        .map((e) => ({
+          id: e.id,
+          ts: e.ts,
+          kind: e.kind,
+          chainId: e.detail?.chainId ?? null,
+          // 261-09/10：真实失败类型由唯一写者写入 detail.type，提升到顶层供时间线选标签
+          //（与 chainId 同法）；无类型如实 null，不按 reason 猜。
+          type: e.detail?.type ?? null,
+          source: e.detail?.source ?? null,
+          summary: e.detail?.reason ?? null,
+          detail: e.detail,
+        }))
+        .sort((a, b) => b.ts - a.ts || b.id - a.id);
+
+      // 135—142/262/290—298/331/332：来源进度。三主来源固定保留身份（Y→P→D），本轮真实
+      // 登记到的低频来源按登记顺序追加，统一由 source-order 判定 main／其他（UI 不再过滤）。
+      // checked/newPages 取 counters 快照（本轮在册登记行，136/138「新增统计需求」由 M2
+      // counters 交付）；retained 只取已结算行的可信新增口径（210/259：待结算不冒充真实新增）。
+      // 其余原版无可靠事实一律 null＝未知。
+      const snapSource = (key) => snapshot?.sources?.[key] ?? null;
+      const metSource = (key) => metrics?.sources?.[key] ?? null;
+      const sourceKeys = orderSourceKeys([
+        ...MAIN_SOURCE_KEYS,
+        ...Object.keys(snapshot?.sources ?? {}),
+        ...Object.keys(metrics?.sources ?? {}),
+      ]);
+      // 290（E07）：已确认恢复的故障链集合（recovery 事件携带同链 chainId）。
+      const recoveredChains = new Set(
+        timeline.filter((e) => e.kind === 'recovery' && e.chainId != null).map((e) => e.chainId),
+      );
+      const sourceProgress = sourceKeys.map((key) => ({
+        key,
+        main: isMainSource(key),
+        checked: snapSource(key)?.checked ?? null,
+        retained: metSource(key)?.retained ?? null,
+        cursor: null,
+        boundary: null,
+        candidates: null,
+        processed: null,
+        done: null,
+        aggregateState: 'unknown',
+        reason: null,
+        evidence: null,
+        checkedAt: null,
+        uidStates: [],
+        // 290/294/295（E07）：只有「未确认恢复」的真实失败才算当前异常——同链已有恢复事件时
+        // 旧采样不得继续冒充当前确证异常；无 chainId 的失败无法配对恢复，仍如实计为未恢复。
+        hasAnomaly: timeline.some((e) => e.kind === 'failure' && e.source === key
+          && (e.chainId == null || !recoveredChains.has(e.chainId))),
+      }));
+
+      // 313—319/433（E08/315）：来源卡＝三项摘要；完整详情另带来源级完整/部分作品数、
+      // 已重复图片页与待确认图片页数（同一 counters 判定），使「完整来源详情」不再只是
+      // 摘要的重复。未知不以 0 代：来源含不可核实作品时 counters 已给 null。
+      const lastRoundSources = sourceKeys.map((key) => ({
+        key,
+        main: isMainSource(key),
+        newCount: metSource(key)?.retained ?? null,
+        checked: snapSource(key)?.checked ?? null,
+        newPages: snapSource(key)?.newPages ?? null,
+        dupPages: metSource(key)?.dupPages ?? null,
+        completeWorks: metSource(key)?.completeWorks ?? null,
+        partialWorks: metSource(key)?.partialWorks ?? null,
+        pendingPages: metSource(key)?.pendingPages ?? null,
+      }));
+
+      // 321—325/432：整轮三固定重点指标（缺可信数据保留卡位＝前端显示未知/待核实，不填 0）。
+      const summary = {
+        kpis: [
+          { key: 'newPages', value: snapshot?.newPages ?? null },
+          { key: 'completeWorks', value: snapshot?.workCounts?.completeWorks ?? null },
+          { key: 'partialWorks', value: snapshot?.workCounts?.partialWorks ?? null },
+        ],
+        rows: [
+          { key: 'checked', value: sumSources(metrics?.sources, 'checked') },
+          { key: 'retained', value: sumSources(metrics?.sources, 'retained') },
+          { key: 'pending', value: pendingTotal(metrics?.pendingCounts) },
+          { key: 'summaryFinal', value: metrics?.summaryFinal ?? false },
+          { key: 'unknown', value: (snapshot?.unknown ?? []).length },
+        ],
+      };
+
+      // 244/249/326—330/SUP-03：该画师其余真实轮次（排除本任务所在轮＝最近一轮，不重复）。
+      // 只读 SQL；同一画师同轮多任务用 Map 去重。确证无其他轮次才 confirmedEmpty=true。
+      // E03：只列「早于当前轮次」的真实旧轮次（started_at 严格更早；同刻以轮次 id 兜底），
+      // 更晚轮次不得出现在「更早抓取历史」。
+      const currentStartedAt = round?.started_at ?? now;
+      const seen = new Set();
+      const historyRounds = [];
+      for (const r of db.prepare(
+        `SELECT r.id AS round_id, r.batch_id, r.kind, r.status, r.started_at, r.ended_at,
+                s.snapshot_json, s.taken_at
+           FROM crawl_round r
+           JOIN crawl_task t ON t.round_id = r.id
+           LEFT JOIN crawl_round_stat s ON s.round_id = r.id
+          WHERE t.artist_id = ?
+            AND (r.started_at < ? OR (r.started_at = ? AND r.id < ?))
+          ORDER BY r.started_at DESC, r.id DESC`,
+      ).all(task.artist_id, currentStartedAt, currentStartedAt, task.round_id)) {
+        if (seen.has(r.round_id)) continue;
+        seen.add(r.round_id);
+        const rawSnapshot = r.snapshot_json == null ? null : JSON.parse(r.snapshot_json);
+        // E02：历史轮快照只取本画师切片（整轮汇总留在顶层，供批次/整轮口径使用）。
+        // 331/332：来源按 source-order 投影为有序数组并带 main 标记——历史面与进度/最近一轮
+        // 共用同一判定，UI 不再自己按 Y/P/D 白名单分流。
+        const artistSnapshot = rawSnapshot?.artists?.[task.artist_id] ?? null;
+        historyRounds.push({
+          roundId: r.round_id,
+          batchId: r.batch_id,
+          kind: r.kind,
+          status: r.status,
+          startedAt: r.started_at,
+          endedAt: r.ended_at,
+          takenAt: r.taken_at,
+          snapshot: artistSnapshot == null ? null : {
+            ...artistSnapshot,
+            sources: orderSourceKeys(Object.keys(artistSnapshot.sources ?? {})).map((key) => ({
+              key,
+              main: isMainSource(key),
+              fields: artistSnapshot.sources[key],
+            })),
+          },
+        });
+      }
+
+      return {
+        task: rowOf(task, new Map(), now),
+        round: round == null ? null : {
+          id: round.id,
+          batchId: round.batch_id,
+          kind: round.kind,
+          status: round.status,
+          startedAt: round.started_at,
+          endedAt: round.ended_at,
+        },
+        sourceProgress,
+        events: timeline,
+        lastRound: { sources: lastRoundSources, summary },
+        history: {
+          confirmedEmpty: historyRounds.length === 0,
+          rounds: sortHistoryRounds(historyRounds),
+        },
+      };
+    },
+  };
+}
+
+function sumSources(sources, field) {
+  if (sources == null) return null;
+  const vals = Object.values(sources).map((s) => s[field]).filter((v) => v != null);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) : null;
+}
+
+function pendingTotal(counts) {
+  if (counts == null) return null;
+  const vals = Object.values(counts);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) : 0;
+}

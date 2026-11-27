@@ -1,0 +1,13 @@
+import { chromium } from 'file:///D:/program%20files/tools/codeg-YDP/node_modules/playwright/index.mjs';
+import { startWaterfallEnv } from 'file:///D:/program%20files/tools/codeg-YDP/tests/e2e/fixtures/waterfall-env.js';
+const env = await startWaterfallEnv();
+env.seed.artist();
+const browser = await chromium.launch({ channel: 'chrome', headless: true });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const bad = [];
+page.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+await page.goto(env.baseUrl);
+await page.waitForFunction('document.querySelector(".waterfall-page") && document.querySelector(".waterfall-page").__vue__ && document.querySelector(".waterfall-page").__vue__.state === "ready"');
+console.log('HTTP_ERRORS=' + JSON.stringify(bad));
+await browser.close();
+await env.close();

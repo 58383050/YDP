@@ -1,0 +1,5 @@
+[N 无历史行 + 取页失败（259 基准）] chain=engine→admission versionRows=0 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[D 有历史 P 行 + 取页失败（E01 阻断）] chain=engine→admission versionRows=3 pageFactsPendingEvents=1 totalKnown=false states=[] newPages=null
+[U 有历史 P 行 + 取页成功内容未变] chain=engine→admission versionRows=3 pageFactsPendingEvents=0 totalKnown=true states=["previous","previous","previous"] newPages=0
+NDU_ASSERT_OK=true
+NDU_EXIT=0

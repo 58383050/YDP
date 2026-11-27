@@ -1,0 +1,76 @@
+B05 M2 · 整改 r3 gate 证据（二审增量 r2 FAIL/3）
+==================================================================
+生成时点：2026-11-16
+改动面：WaterfallPage.vue（分页在途/已完成提交）、waterfall/routes.js（删零消费端点）、
+        waterfall-model.js（亮度收私、去非法输入回退）、paging.spec.js（规则 2 拆分）、
+        tag-display.spec.js / waterfall-model.test.js / m7-negatives.test.js / main.js（注释与断言同步）、
+        tests/e2e/waterfall/waterfall.spec.js（拆分源 20753 → 14284 B，用例迁 paging.spec.js）。
+E2E 说明：test-results/ 的 ACL 只给 Users 读权限（二审沙箱写入后本机无法删写 .last-run.json），
+        故统一 --output=D:/tmp/…；只改输出目录，不改测试与配置。
+
+1. node --test（EXIT=0）
+==================================================================
+ℹ tests 936
+ℹ suites 0
+ℹ pass 935
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 17165.1098
+
+2. waterfall E2E（node node_modules/@playwright/test/cli.js test tests/e2e/waterfall --output=D:/tmp/…）
+==================================================================
+  35 passed (17.2s)
+
+3. 全量 E2E（同上，无 filter）
+==================================================================
+  265 passed (1.3m)
+
+4. 红/绿对照（M2S2-01：临时移除 WaterfallPage.vue:158-159 两行守卫并重建 → 跑 118/119 → 复原重建）
+==================================================================
+[红] 
+    Expected: 45
+    Received: 50
+  1 failed
+
+[绿] 118/119 用例回滚后：1 passed (5.9s)（原文 m2-fix-r3-green.txt）
+
+5. 行为探针（真实服务＋Chrome；脚本经仓根临时文件执行后删除，不落仓）
+==================================================================
+DOUBLE_MORE={"items":45,"unique":45,"page":2,"pageCount":2,"pendingPage":null}
+PAGE_REQUESTS=1
+TAG_ENDPOINT=404
+DICT_FILE_KEYS=11790
+MODEL_EXPORTS=["adaptiveForeground","anchorWorkOf","cardInstanceKey","displaySourceRow","pageQuery","sourceIdDisplay","statusBadge","viewQuery"]
+FOREGROUND={"light":"#001d35","dark":"#fff"}
+
+6. 四校验器 + 体积 + 指纹
+==================================================================
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=863
+
+$ 体积（src,tests，>20000 B）
+388749  src\server\tag-cn.json
+266981  src\server\pinyin-table.json
+GREATER=[["src\server\pinyin-table.json",266981],["src\server\tag-cn.json",388749]]
+ALL_COUNT=2  CODE_COUNT=0
+
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=f0f711597520e616ec40dca1f5cd277f862b1a55b28b874c53f805cbccfd80ab
+
+- 改前（r2b 收工）：FILE=397 / SHA=6016dd1ff3a16b2d56beca143ba641362ec591c03ef0fcb55d5421cb19c55de8
+- 变化原因：+1 文件＝按功能边界拆出的 tests/e2e/waterfall/paging.spec.js；其余为三条整改与同步改动。
+
+7. 端点删除核对
+==================================================================
+$ grep -rn "tag-cn" src/server/waterfall src/web
+src/server/waterfall/routes.js:6:// 标签中文映射端点随 M4 详情标签区（与 web/waterfall/tag-cn.js 同批，seq 41）；similarity/round
+
+$ TAG_ENDPOINT（探针 page.request.get）
+404
+
+FIX_M2_R3: PASS

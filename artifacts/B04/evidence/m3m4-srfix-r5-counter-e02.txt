@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:35:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 (5.8s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:35:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 
+
+    Error: expect(locator).toHaveJSProperty(expected) failed
+
+    Locator:  getByTestId('task-list-scroll')
+    Expected: 239
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveJSProperty" getByTestId('task-list-scroll') with timeout 5000ms
+      - waiting for getByTestId('task-list-scroll')
+        14 × locator resolved to <div class="tg__list" data-v-a4c1e32e="" data-testid="task-list-scroll">…</div>
+           - unexpected value "0"
+
+
+      61 |   await page.getByTestId('dashboard-tab-tasks').click();
+      62 |   await expect(page.getByTestId('task-row')).toHaveCount(50);
+    > 63 |   await expect(page.getByTestId('task-list-scroll')).toHaveJSProperty('scrollTop', 239);
+         |                                                      ^
+      64 |
+      65 |   // 用户继续滚到 500；默认集合此时新增一条（触发一次真实重取），位置不得被旧待恢复值拉回。
+      66 |   await scrollTo(page, 'task-list-scroll', 500);
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-scroll-edge.spec.js:63:54
+
+    Error Context: test-results\dashboard-task-scroll-edge-d7cd7-9-全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:35:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 

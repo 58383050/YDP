@@ -1,0 +1,101 @@
+708	src/server/download/admission.js:19	if (input.explicitClick !== true) return { created: false, reason: 'explicit_click_required' };
+708	src/server/download/service.js:168	url: version.url,
+708	src/server/download/routes.js:10	const result = await service.requestCard(body ?? {});
+709	src/server/download/admission.js:19	if (input.explicitClick !== true) return { created: false, reason: 'explicit_click_required' };
+709	src/server/download/service.js:175	if (!decision.created) return decision;
+710	src/server/download/service.js:80	const candidates = [unit.targetRelPath];
+710	src/server/download/admission.js:41	if (localComplete) return { created: false, reason: 'local_complete' };
+711	src/server/download/service.js:158	const version = selectDownloadVersion({
+711	src/server/download/repository.js:36	(artist_id, work_id, page_index, url, ext, target_rel_path, content_key, version_id,
+711	src/server/download/repository.js:42	pageIndex,
+711	src/server/download/repository.js:47	versionId ?? null,
+712	src/server/download/service.js:211	request,
+712	src/server/download/service.js:212	requestCard,
+713	src/server/download/runner.js:22	while (active < concurrency) {
+713	src/server/download/runner.js:28	run(task);
+714	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+714	src/server/download/runner.js:56	}, retryDelayMs);
+715	src/server/download/runner.js:65	start() {
+715	src/server/download/runner.js:67	repo.resumeUnfinished(clock(), runEpoch);
+716	src/server/download/admission.js:22	return { created: false, reason: 'format_conversion_not_allowed' };
+716	src/server/download/writer.js:20	fs.writeFileSync(abs, bytes);
+717	src/server/download/panel.js:20	const running = tasks.filter((task) => isActiveStatus(task.status)).map(view);
+717	src/server/download/panel.js:24	const badge = { running: 0, failed: 0, completed: history.length };
+717	src/server/download/read-model.js:8	return buildPanel({ tasks: repo.listTasks(), runEpoch });
+718	src/server/download/panel.js:22	.filter((task) => task.status === 'completed' && task.run_epoch === runEpoch)
+718	src/server/download/panel.js:23	.map(view);
+718	src/server/download/repository.js:168	listHistory() {
+719	src/server/library/removal.js:20	if (download) cleanups.push((artistId) => download.abortForArtist(artistId));
+719	src/server/download/repository.js:155	WHERE artist_id = ? AND status IN ${ACTIVE}`,
+720	src/server/download/size-admission.js:14	if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1700 || height < 770) {
+720	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+721	src/server/download/service.js:80	const candidates = [unit.targetRelPath];
+721	src/server/download/service.js:97	return fileComplete(root, unit.targetRelPath);
+721	src/server/download/service.js:202	workId: card.workId,
+722	src/server/download/admission.js:41	if (localComplete) return { created: false, reason: 'local_complete' };
+722	src/server/download/service.js:55	try {
+723	src/server/download/repository.js:82	findActive(unit) {
+723	src/server/download/service.js:200	if (Array.isArray(card.items)) return { created: false, reason: 'batch_not_supported' };
+724	src/server/download/routes.js:17	path: '/api/download/panel',
+724	src/server/download/panel.js:29	return { expandable: true, running, history, badge };
+725	src/server/download/runner.js:48	schedule(() => {
+725	src/server/download/runner.js:54	repo.retry(task.id, clock());
+725	src/server/download/routes.js:5	return [
+726	src/server/download/naming.js:50	export function freeNameOf({ root, relPath, repo, libraryRepo, fsOps = fs, exceptTaskId = null }) {
+726	src/server/download/repository.js:84	all(`SELECT * FROM download_task WHERE status IN ${ACTIVE} ORDER BY id`).find((task) =>
+726	src/server/download/writer.js:20	fs.writeFileSync(abs, bytes);
+726	src/server/db/migrations/025_version_attribution.sql:3	ALTER TABLE download_task ADD COLUMN version_id INTEGER;
+727	src/server/download/routes.js:5	return [
+727	src/server/library/download-state.js:3	export function downloadStateOf(file) {
+727	src/server/waterfall/filter.js:21	export function excludeDownloaded(card) {
+728	src/server/download/repository.js:82	findActive(unit) {
+728	src/server/download/version-identity.js:12	export function sameVersion(left, right) {
+728	src/server/db/migrations/023_download_task_content_key.sql:2	ALTER TABLE download_task ADD COLUMN content_key TEXT;
+729	src/server/download/runner.js:67	repo.resumeUnfinished(clock(), runEpoch);
+729	src/server/download/repository.js:162	`UPDATE download_task SET status = 'pending', run_epoch = ?, updated_at = ?
+729	src/server/download/repository.js:141	complete(id, { fileSize, now }) {
+730	src/server/download/writer.js:20	fs.writeFileSync(abs, bytes);
+730	src/server/download/repository.js:112	retry(id, now) {
+731	src/server/download/runner.js:48	schedule(() => {
+731	src/server/download/runner.js:56	}, retryDelayMs);
+732	src/server/download/service.js:212	requestCard,
+732	src/server/download/routes.js:10	const result = await service.requestCard(body ?? {});
+732	src/server/download/read-model.js:8	return buildPanel({ tasks: repo.listTasks(), runEpoch });
+733	src/server/download/panel.js:20	const running = tasks.filter((task) => isActiveStatus(task.status)).map(view);
+733	src/server/download/panel.js:22	.filter((task) => task.status === 'completed' && task.run_epoch === runEpoch)
+733	src/server/download/repository.js:168	listHistory() {
+734	src/server/download/repository.js:69	return one("SELECT * FROM download_task WHERE status = 'pending' ORDER BY id LIMIT 1") ?? null;
+734	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+734	src/server/download/runner.js:56	}, retryDelayMs);
+735	src/server/download/admission.js:41	if (localComplete) return { created: false, reason: 'local_complete' };
+735	src/server/download/service.js:80	const candidates = [unit.targetRelPath];
+736	src/server/library/download-state.js:3	export function downloadStateOf(file) {
+736	src/server/waterfall/repository.js:111	downloadState: downloadStateOf(statusFile),
+736	src/web/waterfall/download-badge.js:8	export function statusBadge(card) {
+737	src/server/download/routes.js:5	return [
+737	src/server/download/runner.js:67	repo.resumeUnfinished(clock(), runEpoch);
+737	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+738	src/server/library/presence.js:27	repo.setFilePresent(f.id, present);
+738	src/server/download/routes.js:23	handler: () => ({ items: service.history() }),
+738	src/server/library/download-state.js:5	if (file.present === 0) return 'deleted';
+738	src/server/download/redownload.js:6	const card = cardsOf(artistId).find((entry) => entry.relPath === relPath);
+739	src/server/download/panel.js:22	.filter((task) => task.status === 'completed' && task.run_epoch === runEpoch)
+739	src/server/download/runner.js:67	repo.resumeUnfinished(clock(), runEpoch);
+739	src/server/download/repository.js:168	listHistory() {
+1030	src/server/download/naming.js:15	import { isActiveStatus } from './task-status.js';
+1030	src/server/library/naming.js:31	export function buildYandereFileName({ work, tags = [], ext }) {
+1030	src/server/library/naming.js:139	export function dedupeName(name, taken) {
+1031	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+1031	src/server/download/runner.js:56	}, retryDelayMs);
+1031	src/server/download/repository.js:141	complete(id, { fileSize, now }) {
+1066	src/server/download/source-selection.js:35	export function selectDownloadVersion({ candidates = [], url, ext = null, originalSize = null } = {}) {
+1066	src/server/download/source-selection.js:63	originalSize: originalBytes,
+1066	src/server/download/transfer.js:21	if (task.stream) {
+1066	src/server/download/writer.js:29	export function createOriginalSink({ root, relPath }) {
+1066	src/server/download/size-admission.js:32	export async function assertOriginalAdmission(bytes, expected = null) {
+1066	src/server/download/repository.js:117	if (current?.status !== 'failed' || current.lossy !== 1 || current.original_url == null || current.url === current.original_url) {
+1066	src/server/db/migrations/026_download_task_expected_size.sql:3	ALTER TABLE download_task ADD COLUMN expected_width INTEGER;
+1070	src/server/download/runner.js:67	repo.resumeUnfinished(clock(), runEpoch);
+1070	src/server/download/runner.js:47	if (repo.recordFailure(task.id, clock())) {
+1070	src/server/download/repository.js:162	`UPDATE download_task SET status = 'pending', run_epoch = ?, updated_at = ?
+ANCHORS=100 LOC_BAD=0

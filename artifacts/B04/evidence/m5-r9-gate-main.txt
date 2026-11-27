@@ -1,0 +1,39 @@
+﻿# 主控独立 gate（整改 r9 交付后，真实环境，2026-11-14 16:32:49)
+
+$ node --test
+鈩?tests 871
+鈩?pass 870
+鈩?fail 0
+鈩?skipped 1
+NODE_TEST_EXIT=0
+
+$ node tools/verify-batch-plan.mjs
+PASS V1鈥揤7
+exit=0
+
+$ node tools/verify-schedule.mjs
+PASS S6 鍚庡彂闇€姹傚搴?鈥?19 鏉?PASS SCHEDULE锛?5 椤?/ 1120 鏉?/ 鍚庡彂 19锛?
+exit=0
+
+$ node tools/verify-readers.mjs
+PASS ZERO-READER keys=823
+exit=0
+
+$ node tools/verify-batch-table.mjs B04
+缁熻锛氬凡瀹炵幇 106 / 鏈疄鐜?205 / 寰呬緷璧?4
+PASS BATCH-TABLE B04
+exit=0
+
+>20000 B (code exts) count=0
+
+候选：FILES=351 / TOTAL_BYTES=2537870 / MANIFEST_SHA256=ebb900f1bc655994104f58e1d080783ae8ff57f97b2748f115730e46b62c7340
+
+$ npm run build
+[32m鉁?[39m 580 modules transformed.
+[32m鉁?built in 14.88s[39m
+BUILD_EXIT=0
+
+$ npx playwright test --project=chromium --reporter=line
+[221/222] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:196:1 鈥?423 澶辫触鎬佷笉閲嶇疆鐢熷懡鏈燂細鍓╀綑鏈熶粠鏆傚仠鐐圭户缁紝涓嶉噸鏂拌婊?5 绉?[222/222] [chromium] 鈥?tests\e2e\dashboard\results-toasts.spec.js:226:1 鈥?411-01/411-02/411-11 瑙嗗浘 hidden 娓呴櫎鍏ㄩ儴鎻愮ず銆佽繑鍥炰笉鎭㈠銆佹柊浜嬩欢鍙啀鐢熸垚
+  222 passed (1.2m)
+PLAYWRIGHT_EXIT=0

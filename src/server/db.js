@@ -10,12 +10,52 @@ const migrationsDir = path.join(
 );
 
 export function openDatabase(dbPath) {
-  fs.mkdirSync(path.dirname(dbPath), { recursive: true });
-  return new DatabaseSync(dbPath);
+  if (dbPath !== ':memory:') {
+    fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+  }
+  const db = new DatabaseSync(dbPath);
+  try {
+    // 780：WAL 并发读快照 + 忙等超时，保证备份不长时间阻塞后台写。
+    db.exec('PRAGMA busy_timeout = 5000');
+    if (dbPath !== ':memory:') {
+      db.exec('PRAGMA journal_mode = WAL');
+    }
+    return db;
+  } catch (err) {
+    try { db.close(); } catch { /* ignore */ }
+    throw err;
+  }
 }
 
 export function getUserVersion(db) {
   return Number(db.prepare('PRAGMA user_version').get().user_version);
+}
+
+function listMigrationFiles() {
+  return fs
+    .readdirSync(migrationsDir)
+    .filter((f) => /^\d{3}_[a-z_]+\.sql$/.test(f))
+    .sort();
+}
+
+export function latestSchemaVersion() {
+  const files = listMigrationFiles();
+  return files.length ? Number(files[files.length - 1].slice(0, 3)) : 0;
+}
+
+export function hasPendingMigrations(db) {
+  return getUserVersion(db) < latestSchemaVersion();
+}
+
+// 恢复空排除表时从唯一权威 009_platform.sql 补齐来源优先级与适配器种子（不复制第二份字面量）。
+export function ensurePlatformSeeds(db) {
+  const sql = fs.readFileSync(path.join(migrationsDir, '009_platform.sql'), 'utf8');
+  for (const stmt of sql.split(';')) {
+    const trimmed = stmt.trim();
+    if (/^INSERT\s+INTO\s+source_/i.test(trimmed)) {
+      db.exec(trimmed.replace(/^INSERT\s+INTO/i, 'INSERT OR IGNORE INTO'));
+    }
+  }
 }
 
 // §6.1：全仓唯一的事务实现。深度 0 用 BEGIN IMMEDIATE/COMMIT/ROLLBACK，
@@ -42,10 +82,7 @@ export function withTransaction(db, fn) {
 
 export function migrate(db) {
   const current = getUserVersion(db);
-  const files = fs
-    .readdirSync(migrationsDir)
-    .filter((f) => /^\d{3}_[a-z_]+\.sql$/.test(f))
-    .sort();
+  const files = listMigrationFiles();
   const maxVersion = files.length ? Number(files[files.length - 1].slice(0, 3)) : 0;
   // S10：库比代码新时 fail-fast，避免静默跳过缺列。
   if (current > maxVersion) {

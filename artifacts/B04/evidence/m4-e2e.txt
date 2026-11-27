@@ -1,0 +1,133 @@
+$ npm run build
+[32m✓[39m 559 modules transformed.
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2m../../dist/web/[22m[35massets/index-D7HQGxta.css  [39m[1m[2m744.94 kB[22m[1m[22m[2m │ gzip: 90.08 kB[22m
+[2m../../dist/web/[22m[36massets/index-DKZmP086.js   [39m[1m[2m267.58 kB[22m[1m[22m[2m │ gzip: 82.44 kB[22m
+[32m✓ built in 14.30s[39m
+BUILD_EXIT=0
+
+$ npx playwright test tests/e2e/dashboard/ --reporter=line
+
+Running 36 tests using 6 workers
+
+[1/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:16:1 › 269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签
+[2/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行
+[3/36] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:14:1 › 134 请求计数与调度状态：口径注明「请求次数不等于作品或图片数量」
+[4/36] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面）
+[5/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:24:1 › 278/279/280/281/282 宽屏双栏骨架＋可拖分隔线：比例钳制、持久化与重开恢复
+[6/36] [chromium] › tests\e2e\dashboard\task-sup.spec.js:24:1 › SUP-03 确证空历史：禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[7/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:26:1 › 250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页
+[8/36] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:27:1 › 263 缓存健康：封面域无采集如实「未知（无采集）」（不以 0 代）；P AJAX 缓存统计在场
+[9/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框）
+[10/36] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:34:1 › 268 内容归属：运行状态独立页承载缓存/调度健康，不并入端口监控页
+[11/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:42:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+[12/36] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:52:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录）
+[13/36] [chromium] › tests\e2e\dashboard\task-sup.spec.js:49:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[14/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟
+[15/36] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:44:1 › 263(3) 只读负向：无缓存清理/重建/管理入口；无探活/重试控件
+[16/36] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:67:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中
+[17/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:61:1 › 283 窄屏二级视图：先列表→点任务进详情→返回列表，不上下堆叠
+[18/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:62:1 › 275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常可见
+[19/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0
+[20/36] [chromium] › tests\e2e\dashboard\task-sup.spec.js:74:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[21/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:87:1 › 252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件
+[22/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮
+[23/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:77:1 › 131/260/132/286/208 左栏默认集合、24h最近完成、全部可查、搜索筛选显隐、无下载指标
+[24/36] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:112:1 › 251 S04 视觉走 tokens（S04_FOLLOW_ORIGINAL_WATERFALL_VISUAL）：cssVars 与 tokens.json 一致，不另起配色体系
+[25/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用
+[26/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:102:1 › 287/288/289/278 右侧主分组手风琴：单开、新开旧关、再点收起、跨任务继承组别、真实任务身份
+[27/36] [chromium] › tests\e2e\dashboard\task-sup.spec.js:102:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[28/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情：本次运行口径注明＋事件列表内部滚动＋HTTP 状态类别筛选（筛选只改呈现）
+[29/36] [chromium] › tests\e2e\dashboard\task-sup.spec.js:121:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+[30/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:126:1 › 290/262/292/293 来源进度：Y>P>D 纵排、可信异常自动展开Y、未知不填0、次级单开
+[31/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:153:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡
+[32/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:149:1 › 299/300/306/308/309/310 失败恢复时间线：倒序、恢复合并、内部步骤正序、单开
+[33/36] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:162:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮
+[34/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:176:1 › 313/315/316/317/321/322/325/432 最近一轮与整轮汇总：三来源卡、通栏单开、三KPI未知不填0
+[35/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:198:1 › 326/327/328/329/330 历史轮次：倒序、默认摘要、多开、按来源分区、末尾整轮汇总
+[36/36] [chromium] › tests\e2e\dashboard\task-page.spec.js:223:1 › §5.4 深链 #/dashboard/task/:id 与 openTarget：落到真实任务详情；不可用任务如实提示
+  36 passed (12.9s)
+E2E_EXIT=0
+
+
+
+===== 整改 r1（2026-11-12，执行席 workbuddy-cn1 / 会话 r275-b04-m4fix2）=====
+整改内容：E01＝seq 272 补「切走再返回恢复/实时重取/不可访问如实提示」三条 e2e（task-page.spec.js:238/257/275）；E02＝删除 labels.js 零读者导出 EVENT_RESULT/HISTORY_PAGE_SIZE/EVENT_KIND，HISTORY_EMPTY 降为模块内常量（唯一消费者 HISTORY_TITLE_WITH_EMPTY）。全部命令实际输出如下。
+
+$ npm.cmd run build
+
+> r275-browse@0.1.0 build
+> vite build
+
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 559 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2m../../dist/web/[22m[35massets/index-D7HQGxta.css  [39m[1m[2m744.94 kB[22m[1m[22m[2m │ gzip: 90.08 kB[22m
+[2m../../dist/web/[22m[36massets/index-DKZmP086.js   [39m[1m[2m267.58 kB[22m[1m[22m[2m │ gzip: 82.44 kB[22m
+[32m✓ built in 14.27s[39m
+[stderr 折叠] vuetify/sass 弃用警告共 1425 处（deprecation 噪声，与本次整改无关，未逐条保留；stdout 未折叠）
+BUILD_EXIT=0
+
+$ npx.cmd playwright test tests/e2e/dashboard/ --reporter=line
+
+Running 39 tests using 6 workers
+
+[1/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:16:1 › 269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签
+[2/39] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面）
+[3/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行
+[4/39] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:14:1 › 134 请求计数与调度状态：口径注明「请求次数不等于作品或图片数量」
+[5/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:24:1 › 278/279/280/281/282 宽屏双栏骨架＋可拖分隔线：比例钳制、持久化与重开恢复
+[6/39] [chromium] › tests\e2e\dashboard\task-sup.spec.js:24:1 › SUP-03 确证空历史：禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[7/39] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:27:1 › 263 缓存健康：封面域无采集如实「未知（无采集）」（不以 0 代）；P AJAX 缓存统计在场
+[8/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框）
+[9/39] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:52:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录）
+[10/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:26:1 › 250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页
+[11/39] [chromium] › tests\e2e\dashboard\task-sup.spec.js:49:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[12/39] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:34:1 › 268 内容归属：运行状态独立页承载缓存/调度健康，不并入端口监控页
+[13/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟
+[14/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:61:1 › 283 窄屏二级视图：先列表→点任务进详情→返回列表，不上下堆叠
+[15/39] [chromium] › tests\e2e\dashboard\logs-modal.spec.js:67:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中
+[16/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:42:1 › 274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶
+[17/39] [chromium] › tests\e2e\dashboard\runtime-page.spec.js:44:1 › 263(3) 只读负向：无缓存清理/重建/管理入口；无探活/重试控件
+[18/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0
+[19/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:77:1 › 131/260/132/286/208 左栏默认集合、24h最近完成、全部可查、搜索筛选显隐、无下载指标
+[20/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮
+[21/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:62:1 › 275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常可见
+[22/39] [chromium] › tests\e2e\dashboard\task-sup.spec.js:74:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[23/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:87:1 › 252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件
+[24/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:102:1 › 287/288/289/278 右侧主分组手风琴：单开、新开旧关、再点收起、跨任务继承组别、真实任务身份
+[25/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用
+[26/39] [chromium] › tests\e2e\dashboard\dashboard-shell.spec.js:112:1 › 251 S04 视觉走 tokens（S04_FOLLOW_ORIGINAL_WATERFALL_VISUAL）：cssVars 与 tokens.json 一致，不另起配色体系
+[27/39] [chromium] › tests\e2e\dashboard\task-sup.spec.js:102:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[28/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:126:1 › 290/262/292/293 来源进度：Y>P>D 纵排、可信异常自动展开Y、未知不填0、次级单开
+[29/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情：本次运行口径注明＋事件列表内部滚动＋HTTP 状态类别筛选（筛选只改呈现）
+[30/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:153:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡
+[31/39] [chromium] › tests\e2e\dashboard\task-sup.spec.js:121:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+[32/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:149:1 › 299/300/306/308/309/310 失败恢复时间线：倒序、恢复合并、内部步骤正序、单开
+[33/39] [chromium] › tests\e2e\dashboard\port-monitor.spec.js:162:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮
+[34/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:176:1 › 313/315/316/317/321/322/325/432 最近一轮与整轮汇总：三来源卡、通栏单开、三KPI未知不填0
+[35/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:198:1 › 326/327/328/329/330 历史轮次：倒序、默认摘要、多开、按来源分区、末尾整轮汇总
+[36/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:223:1 › §5.4 深链 #/dashboard/task/:id 与 openTarget：落到真实任务详情；不可用任务如实提示
+[37/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:238:1 › 272 切走再返回任务页：恢复所选任务、搜索与筛选，不自动跳转不换选
+[38/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:257:1 › 272 返回后呈现真实最新状态：按当前数据重取，非离开前视觉残留
+[39/39] [chromium] › tests\e2e\dashboard\task-page.spec.js:275:1 › 272 返回时任务已不可访问：如实提示不可用，不冒充成功
+  39 passed (14.4s)
+E2E_EXIT=0
+
+===== SR 整改 r1（2026-11-12，二审 fillback r1 FAIL/3 → E01/E02/E03 逐条整改）采集 2026-11-12T00:35:25.576Z
+
+----- SR 整改 r1 -----
+$ npm.cmd run build
+[2m../../dist/web/[22m[35massets/index-D7HQGxta.css  [39m[1m[2m744.94 kB[22m[1m[22m[2m │ gzip: 90.08 kB[22m
+[2m../../dist/web/[22m[36massets/index-wXwaCBmf.js   [39m[1m[2m267.64 kB[22m[1m[22m[2m │ gzip: 82.46 kB[22m
+[32m✓ built in 14.43s[39m
+[stderr 折叠] vuetify/sass 弃用警告共 1425 处（deprecation 噪声，与本次整改无关，未逐条保留；stdout 未折叠）
+BUILD_EXIT=0
+
+$ npx.cmd playwright test tests/e2e/dashboard/ --reporter=line
+  39 passed (14.2s)
+
+E2E_EXIT=0

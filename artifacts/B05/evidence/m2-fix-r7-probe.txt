@@ -1,0 +1,23 @@
+B05 M2 · 整改 r7 顺序性探针（仓外临时脚本跑后删除，不落仓；真实服务＋Chrome channel=chrome）
+==================================================================
+三组：A＝按序两次刷新（R1 提交后再 R2）；B＝乱序（R1 挂起、R2 先提交、放行 R1）；C＝乱序后正常「加载更多」。
+每场景独立环境、45 张；临时库与浏览器 finally 关闭。
+
+【红：dist 仍为 r6 构建（refreshView 无归属判）】
+ORDER_A_AFTER_R1={"v":2,"version":2,"strict":"strict","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_A_FINAL={"v2":2,"v3":3,"version":3,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_B_NEW_COMMITTED={"v1":2,"v2":3,"version":3,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_B_OLD_ARRIVED={"v1":2,"version":2,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+LOAD_AFTER_REFRESH_RACE={"status":409,"version":2,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":"HTTP 409"} REFRESH_CALLS=2
+
+【绿：npm run build 后同脚本同场景】
+ORDER_A_AFTER_R1={"v":2,"version":2,"strict":"strict","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_A_FINAL={"v2":2,"v3":3,"version":3,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_B_NEW_COMMITTED={"v1":2,"v2":3,"version":3,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+ORDER_B_OLD_ARRIVED={"v1":2,"version":3,"strict":"lenient","page":1,"items":40,"pendingPage":null,"error":""}
+LOAD_AFTER_REFRESH_RACE={"status":200,"version":3,"strict":"lenient","page":2,"items":45,"pendingPage":null,"error":""} REFRESH_CALLS=2
+
+判读：
+- ORDER_A：两组到达序都提交，终态 v3（按序不误杀）。
+- ORDER_B_OLD_ARRIVED：红态 version 2（回滚）／绿态 version 3（旧响应整份丢弃）。
+- LOAD_AFTER_REFRESH_RACE：红态 status=409（服务端判 stale_view，即二审 r4 §5.1 的缺陷）／绿态 status=200、items=45。

@@ -1,0 +1,35 @@
+C_READ {"surface":["admittedPagesOf","cardsOf","previewFacts","revealTarget"],"hasPageDatesModule":true,"before":[{"workId":1,"pageKey":"p0","postedAt":100},{"workId":1,"pageKey":"p1","postedAt":100}],"after":[{"workId":1,"pageKey":"p0","postedAt":100},{"workId":1,"pageKey":"p1","postedAt":100}],"legacyAfter":null,"admitted":2}
+✔ C: page dates live outside card selection and survive its removal (543.2127ms)
+Q3_1 {"versions":[{"id":1,"content_key":null},{"id":2,"content_key":null}],"first":1,"second":{"created":true,"id":2},"firstVersionId":1,"secondVersionId":2,"taskCount":2,"files":["画师甲/910 p0 画师甲.jpg|present=1","画师甲/910 p0 画师甲-1.jpg|present=1"],"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"secondBytes":"q3-1-p-original-v2"}
+✔ Q3-1 / 721 / P 双无键换版：第二次请求不得 local_complete (376.5291ms)
+Q3_2A {"versions":[1,2],"oldBytesOnDisk":"q3-2-old-original","card":{"downloadState":"not_downloaded","present":null,"owned":null,"relPath":"画师甲/910 p0 画师甲.jpg"},"preview":null,"reveal":null}
+Q3_2B {"sharedBytesOnDisk":"q3-2-shared","card":{"downloadState":"downloaded","present":1,"relPath":null},"preview":"画师甲/302 画师甲.jpg","reveal":"画师甲/302 画师甲.jpg"}
+✔ Q3-2a / 726 GM-207 后段：P 双无键换版后旧档不得冒充当前版 (573.0308ms)
+✔ Q3-2b / 726 GM-207 前段：等键跨站仍共享已下载状态 (252.9558ms)
+Q3_3 {"first":1,"second":{"created":true,"id":2},"firstVersionId":1,"secondVersionId":2}
+Q3_3_AFTER {"taskCount":2,"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"bytesByPath":{"画师甲/910 p0 画师甲-1.jpg":"q3-3-p-original-v2","画师甲/910 p0 画师甲.jpg":"q3-3-p-original-v1"}}
+✔ Q3-3 / 728 / P 双无键在办：新版必须获得独立任务 (369.2961ms)
+Q3_4_ADMIT {"result":"versioned","workId":1,"workSourceId":1,"versionIds":[2]}
+Q3_4 {"second":{"created":true,"id":2},"taskCount":2,"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"files":["画师甲/910 p0 画师甲.jpg|present=1","画师甲/910 p0 画师甲-1.jpg|present=1"]}
+✔ Q3-4 / 735 / 已准入双无键新版：任务数与在盘文件数各 2 (358.1879ms)
+Q3_5_ADMIT {"result":"versioned","workId":1,"workSourceId":1,"versionIds":[2]}
+Q3_5 {"card":{"downloadState":"not_downloaded","present":null,"owned":null,"relPath":"画师甲/910 p0 画师甲.jpg"},"preview":null,"previewBytes":null,"reveal":null,"revealBytes":null,"v1":"q3-5-p-original-1800x800","v2":"q3-5-p-original-2000x900"}
+✔ Q3-5 / 736 / 已准入新版而本地只有旧原图：三消费者字节对账 (618.2665ms)
+Q3_6 {"verdict":[{"object":"waterfallDomain","key":"recovery","present":false,"prodReaders":0,"testReaders":1,"verdict":"ABSENT"},{"object":"downloadDomain","key":"stop","present":false,"prodReaders":0,"testReaders":0,"verdict":"ABSENT"}],"prodHits":[],"testHits":[{"file":"D:\\program files\\tools\\codeg-YDP\\tests\\unit\\waterfall\\756-recovery-fact-boundary.test.js","line":20,"object":"waterfallDomain","key":"recovery"}]}
+✔ Q3-6 / 公开面 / recovery 与 stop 不得只由测试消费 (1090.2067ms)
+R19_1030 {"r":{"created":true,"task":{"id":1,"artist_id":1,"work_id":1,"page_index":0,"url":"https://files.yande.re/image/1063243.png","ext":"png","target_rel_path":"画师甲/yande.re 1063243 banana_oekaki blue_archive halo utazumi_sakurako wet.png","status":"pending","attempts":0,"run_epoch":1,"file_size":null,"created_at":1795658312930,"updated_at":1795658312930,"completed_at":null,"content_key":null,"lossy":0,"stream":1,"version_id":1,"expected_width":null,"expected_height":null,"original_url":null,"original_ext":null,"original_rel_path":null,"original_size":null}},"target":"画师甲/yande.re 1063243 banana_oekaki blue_archive halo utazumi_sakurako wet.png"}
+✔ R19-1030 Y 卡片带标签：任务目标路径含完整标签表 (306.2115ms)
+R12_FALLBACK {"aReserved":"Audit/yande.re 910.png","aPath":"Audit/yande.re 910--dup-1.png","bPath":"Audit/yande.re 910.png","before":"ce46318d5388588c9bbae68cb8ce435b","after":"ce46318d5388588c9bbae68cb8ce435b","dataVersion":2,"firstVersion":1,"secondVersion":2,"files":["yande.re 910--dup-1.png","yande.re 910.png"],"transfers":[{"url":"https://files.yande.re/jpeg/v1.jpg","stream":0,"target":"Audit/yande.re 910.jpg"},{"url":"https://files.yande.re/image/original/v2.png","stream":0,"target":"Audit/yande.re 910.png"},{"url":"https://files.yande.re/image/original/v1.png","stream":1,"target":"Audit/yande.re 910--dup-1.png"}]}
+✔ R12: disproved download alternative cannot overwrite another version (615.4935ms)
+R12_FALLBACK {"aReserved":"Audit/yande.re 910.png","aPath":"Audit/yande.re 910--dup-1.png","bPath":"Audit/yande.re 910.png","before":"ce46318d5388588c9bbae68cb8ce435b","after":"ce46318d5388588c9bbae68cb8ce435b","dataVersion":3,"firstVersion":1,"secondVersion":3,"files":["yande.re 910--dup-1.png","yande.re 910-1.png","yande.re 910.png"],"transfers":[{"url":"https://files.yande.re/jpeg/v1.jpg","stream":0,"target":"Audit/yande.re 910.jpg"},{"url":"https://files.yande.re/image/original/v2.png","stream":0,"target":"Audit/yande.re 910.png"},{"url":"https://files.yande.re/image/original/v1.png","stream":1,"target":"Audit/yande.re 910--dup-1.png"}],"sharedBefore":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"sharedAfter":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"importedBefore":"f1e80e6d6db9b417e631769900452d4d","importedAfter":"f1e80e6d6db9b417e631769900452d4d","libraryRow":{"id":1,"artist_id":1,"rel_path":"Audit/yande.re 910-1.png","present":1,"owned":1,"contentKey":"f1e80e6d6db9b417e631769900452d4d","versionId":null}}
+✔ R12: disproved download alternative cannot overwrite another version (677.3045ms)
+R15_REVERSE_RESPONSE {"versions":[{"id":1,"pageKey":"p0","resolution":"1800x800","source":"P","sourcePid":"910","contentKey":null},{"id":2,"pageKey":"p0","resolution":"2000x900","source":"P","sourcePid":"910","contentKey":null}],"oldDisk":"r15-old-original","oldFileVersion":1,"response":{"url":"https://i.pximg.net/img-original/new/910_p0.jpg","width":2000,"height":900},"raced":{"created":true,"version":2},"control":{"created":false,"reason":"task_exists","url":"https://i.pximg.net/img-original/new/910_p0.jpg","version":2},"queue":[[1,"https://i.pximg.net/img-original/old/910_p0.jpg",1],[2,"https://i.pximg.net/img-original/new/910_p0.jpg",2]],"card":"not_downloaded","preview":null}
+✔ production requestCard: the P response is v2 even though it started before v2 admission (348.4736ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1744.2792

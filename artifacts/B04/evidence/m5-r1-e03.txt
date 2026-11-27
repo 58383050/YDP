@@ -1,0 +1,19 @@
+=== E03 证据：5 个文案常量 0 残留 ===
+RESULTS_BATCH_TITLE 0
+RESULTS_GROUP_OPEN 0
+RESULTS_GROUP_CLOSE 0
+RESULTS_GROUP_SUMMARY 0
+NEW_ARTIST_TOAST_HINT 0
+
+=== E03 证据：夹具 3 个导出 0 外部消费者 ===
+(above empty = no external consumer)
+
+=== 定义处确认已删 ===
+none
+
+=== 夹具内部仍为私有 ===
+7:const NOW = 1700000000000;
+13:const OVERVIEW = {
+24:export function makeDataset(count = 45) {
+64:function buildPayload({
+88:export async function installResultsRoutes(page, options = {}) {

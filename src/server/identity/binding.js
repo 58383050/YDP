@@ -201,6 +201,9 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
       evidence: candidate.evidence,
       origin: 'manual',
     });
+    // B05 seq 640（§7）：独立建档分支与 ensureArtistFromFolder 同一义务——首次收录默认勾选，
+    // 落既有写者 repo.setSelection，不新建写者、不改否认判定本身。
+    repo.setSelection(artistId, true);
     return { denied: true, artistId };
   });
 }

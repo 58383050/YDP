@@ -1,0 +1,61 @@
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\waterfall\blacklist.spec.js:19:1 › 4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动 (877ms)
+  x  2 [chromium] › tests\e2e\waterfall\blacklist.spec.js:81:1 › 4 黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02） (5.4s)
+  ok 3 [chromium] › tests\e2e\waterfall\blacklist.spec.js:129:1 › 4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发的删除） (819ms)
+  x  4 [chromium] › tests\e2e\waterfall\blacklist.spec.js:175:1 › 4 黑名单单次网络失败后仍可继续保存 (563ms)
+
+
+  1) [chromium] › tests\e2e\waterfall\blacklist.spec.js:81:1 › 4 黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02） 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-testid^="waterfall-item-"]')
+    Expected: 12
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('[data-testid^="waterfall-item-"]') with timeout 5000ms
+      - waiting for locator('[data-testid^="waterfall-item-"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      120 |   release(); // 放行真实成功响应
+      121 |   await delivered;
+    > 122 |   await expect(items).toHaveCount(12); // 视图仍按新名单重建（不是停在 0 张）
+          |                       ^
+      123 |   expect(refreshes).toBe(1); // 一次保存成功 = 一次重建，没有第二订阅点
+      124 |   await page.unroute('**/api/ui-prefs/waterfall_blacklist');
+      125 | });
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\blacklist.spec.js:122:23
+
+    Error Context: ..\..\..\tmp\b05-fix14pw-red\waterfall-blacklist-4-黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02）-chromium\error-context.md
+
+    Error Context: ..\..\..\tmp\b05-fix14pw-red\waterfall-blacklist-4-黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02）-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\waterfall\blacklist.spec.js:175:1 › 4 黑名单单次网络失败后仍可继续保存 ─────────────────
+
+    Error: EPERM: operation not permitted, open 'D:\program files\tools\codeg-YDP\artifacts\B03\screenshots\blacklist\02-4-黑名单单次网络失败后仍可继续保存.png'
+
+       at fixtures\proof.js:51
+
+      49 |     async ({ page }, use, testInfo) => {
+      50 |       await use();
+    > 51 |       await shot(testInfo, page);
+         |       ^
+      52 |     },
+      53 |     { auto: true },
+      54 |   ],
+        at Object.base.extend.shotAfterEach.auto (D:\program files\tools\codeg-YDP\tests\e2e\fixtures\proof.js:51:7)
+
+    Error Context: ..\..\..\tmp\b05-fix14pw-red\waterfall-blacklist-4-黑名单单次网络失败后仍可继续保存-chromium\error-context.md
+
+    Error Context: ..\..\..\tmp\b05-fix14pw-red\waterfall-blacklist-4-黑名单单次网络失败后仍可继续保存-chromium\error-context.md
+
+  2 failed
+    [chromium] › tests\e2e\waterfall\blacklist.spec.js:81:1 › 4 黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02） 
+    [chromium] › tests\e2e\waterfall\blacklist.spec.js:175:1 › 4 黑名单单次网络失败后仍可继续保存 ──────────────────
+  2 passed (12.5s)

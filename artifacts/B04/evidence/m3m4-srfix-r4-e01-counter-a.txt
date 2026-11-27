@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events') with timeout 5000ms
+      - waiting for getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events')
+        14 × locator resolved to <ul data-v-d82d9ef0="" class="pcd__events" data-testid="port-card-detail-events">…</ul>
+           - unexpected value "hidden"
+
+
+      130 |   // 事件列表容器内部滚动（221）：不靠页面滚动，容器自带 max-height＋overflow-y
+      131 |   const events = detail.getByTestId('port-card-detail-events');
+    > 132 |   await expect(events).toBeVisible();
+          |                        ^
+      133 |   const box = await events.evaluate((el) => {
+      134 |     const s = getComputedStyle(el);
+      135 |     return { overflowY: s.overflowY, maxHeight: s.maxHeight };
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\port-monitor.spec.js:132:24
+
+    Error Context: test-results\dashboard-port-monitor-221-80c7c-在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 

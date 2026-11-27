@@ -1,0 +1,2402 @@
+[
+  {
+    "path": "src/server/account-health/faults.js",
+    "sha": "2c6d4e3a3b9d9dfcc5c83306731d12c80b420da6a665efb8ed3098ed8628bd30",
+    "bytes": 4480,
+    "mtime": "2026-11-06T19:50:12.084Z"
+  },
+  {
+    "path": "src/server/account-health/human-actions.js",
+    "sha": "87d728e37886d927548e69575950a8406efac6f2f859367c8a02e91733c44b14",
+    "bytes": 5678,
+    "mtime": "2026-11-07T02:59:54.315Z"
+  },
+  {
+    "path": "src/server/account-health/probe-plan.js",
+    "sha": "c14b2f4b50c062af2394cf00ccb1a80814760b05259e8dfba0231896e51aafb6",
+    "bytes": 4752,
+    "mtime": "2026-11-06T19:50:12.086Z"
+  },
+  {
+    "path": "src/server/account-health/probe-runner.js",
+    "sha": "2e7d6e9a29549a5b4e5939e4c23120fb7a68d5f2e1091b5e0c2ba6a7e21d7d17",
+    "bytes": 6665,
+    "mtime": "2026-11-07T02:59:46.718Z"
+  },
+  {
+    "path": "src/server/account-health/probe-verdict.js",
+    "sha": "e6beece649220974d09867059936b0a22fe954b05c131a259d7e24622e28847d",
+    "bytes": 2855,
+    "mtime": "2026-11-07T14:03:09.054Z"
+  },
+  {
+    "path": "src/server/account-health/repository.js",
+    "sha": "a4e8c0afd03d0565f801be8d5d695da5da6c3175762978034128f8ee1a25120f",
+    "bytes": 6480,
+    "mtime": "2026-11-07T14:03:09.055Z"
+  },
+  {
+    "path": "src/server/account-health/routes.js",
+    "sha": "3bf1db90fb314e110123ca9fd14aaf99762034d832e8a5e9f9e8d482fb6a4423",
+    "bytes": 4315,
+    "mtime": "2026-11-06T19:50:12.090Z"
+  },
+  {
+    "path": "src/server/artist-panel/query.js",
+    "sha": "a57e8f948f04bdcbcb0891f321bbfc6a69ce797e72ca5d135ef7bcc5f379eb78",
+    "bytes": 4494,
+    "mtime": "2026-11-13T18:07:41.455Z"
+  },
+  {
+    "path": "src/server/artist-panel/routes.js",
+    "sha": "aabbf14535183d3c5558a843ff4247e029b673ad689c520fe9e9b6a156a304b8",
+    "bytes": 1615,
+    "mtime": "2026-11-08T07:41:34.774Z"
+  },
+  {
+    "path": "src/server/artist-panel/stream.js",
+    "sha": "da6a5b45191d9f0377369ebb4ae9a7249321b53571855b04ef8616f7fbc17b0b",
+    "bytes": 2434,
+    "mtime": "2026-11-11T18:05:57.512Z"
+  },
+  {
+    "path": "src/server/attribution/ai-proposals.js",
+    "sha": "822aa7847756973f34ebb18860313fdb27bc75c75aec64022f9df5dae0517951",
+    "bytes": 3636,
+    "mtime": "2026-11-08T07:38:30.024Z"
+  },
+  {
+    "path": "src/server/attribution/confirm.js",
+    "sha": "e1062facb8ea5a4adb86513c8e4b86df9ad47f930eb9835476c62fab787999dc",
+    "bytes": 11243,
+    "mtime": "2026-11-10T14:59:02.199Z"
+  },
+  {
+    "path": "src/server/attribution/ownership.js",
+    "sha": "f44659a3d7802de22eabf9b323a84206d8fbfd9edeb3a7e7426273e15a0b5f67",
+    "bytes": 10065,
+    "mtime": "2026-11-08T17:41:13.331Z"
+  },
+  {
+    "path": "src/server/attribution/repository.js",
+    "sha": "c69d95daa6525a3d8ed12c2699b99163601c204bcd10ca0b699c957329ac6f83",
+    "bytes": 10583,
+    "mtime": "2026-11-08T10:01:23.948Z"
+  },
+  {
+    "path": "src/server/attribution/review.js",
+    "sha": "6fc3496d99a0db77ce3f2ede44afcd50932a86f8d99d55d5566a62b928f1a664",
+    "bytes": 16514,
+    "mtime": "2026-11-10T14:59:24.698Z"
+  },
+  {
+    "path": "src/server/attribution/routes.js",
+    "sha": "9b47c11fc03ab06b4f8c6ff9151f61077104699722b5673d35d192a1c7d3723b",
+    "bytes": 3534,
+    "mtime": "2026-11-08T14:35:03.620Z"
+  },
+  {
+    "path": "src/server/attribution/source-links.js",
+    "sha": "003c15bb193c90ad820acf846ca73a333bdcaa2270eaf603c568b14c0c7f76ca",
+    "bytes": 2325,
+    "mtime": "2026-11-08T14:35:12.745Z"
+  },
+  {
+    "path": "src/server/attribution/transfer.js",
+    "sha": "6366c038edd5167e7d2d9e6eb3a03f436409fcc0938638fa3797440edd1548cf",
+    "bytes": 3312,
+    "mtime": "2026-11-10T14:53:34.652Z"
+  },
+  {
+    "path": "src/server/config.js",
+    "sha": "a69324e1ac5b9b2ab1d8ee48bce1415e8bd1f6d80b2cda0a7e50e766ddef9ddb",
+    "bytes": 1645,
+    "mtime": "2026-11-09T01:23:34.051Z"
+  },
+  {
+    "path": "src/server/crawl/counters.js",
+    "sha": "e91ed61d6c7d5f1006f6b8acbff7a2d0dc0c590d4e6d7c0cfcc08628b4f548ca",
+    "bytes": 14191,
+    "mtime": "2026-11-13T15:22:26.624Z"
+  },
+  {
+    "path": "src/server/crawl/dashboard-services.js",
+    "sha": "348e97f1ba0c08f7dddec789f71e6df27cbacf5aba916a108f0ead56b2e71de6",
+    "bytes": 951,
+    "mtime": "2026-11-13T15:59:30.928Z"
+  },
+  {
+    "path": "src/server/crawl/engine.js",
+    "sha": "fa0f0be39b2e22ad63bddd207836b1da88a3342549eabe91436e5868a5a4645c",
+    "bytes": 14757,
+    "mtime": "2026-11-15T01:02:30.755Z"
+  },
+  {
+    "path": "src/server/crawl/gates.js",
+    "sha": "6695a20e492043639c8111384fece51f270d75f46196eb73a942fa7c43ca4bf3",
+    "bytes": 4678,
+    "mtime": "2026-11-10T22:02:04.516Z"
+  },
+  {
+    "path": "src/server/crawl/participation.js",
+    "sha": "579c2a43d39f3529d3a2c9be6b9eb2e043566656135cd52372a77906df217af4",
+    "bytes": 1165,
+    "mtime": "2026-11-13T15:58:52.122Z"
+  },
+  {
+    "path": "src/server/crawl/port-observer-query.js",
+    "sha": "783c6cd639795cfce2e600cfc4380ecf716332b9d5e7ea8a14f8bec1e6c82dce",
+    "bytes": 18285,
+    "mtime": "2026-11-12T04:19:51.325Z"
+  },
+  {
+    "path": "src/server/crawl/port-observer.js",
+    "sha": "c11b4cb89ed16ab0587eadce2d0ada4f0c44b1b31f5faa4d4b427bf377123b4e",
+    "bytes": 14184,
+    "mtime": "2026-11-12T04:32:49.589Z"
+  },
+  {
+    "path": "src/server/crawl/queue.js",
+    "sha": "13ed035ccccc816c3fdc8f6e6e7b2f927963425106eb06111c0c0a2d8f5051c6",
+    "bytes": 1537,
+    "mtime": "2026-11-10T20:03:11.596Z"
+  },
+  {
+    "path": "src/server/crawl/repository.js",
+    "sha": "e6688debc1cb6c05282b1358bc94f1f8002e99ba3fc466a9fb7de7444172a94a",
+    "bytes": 19819,
+    "mtime": "2026-11-15T09:41:17.570Z"
+  },
+  {
+    "path": "src/server/crawl/results-routes.js",
+    "sha": "209cf53323643e18a7228b2cb04a3defe89b8e9347b7aeac921144eb0ebaec7c",
+    "bytes": 2790,
+    "mtime": "2026-11-13T17:14:53.092Z"
+  },
+  {
+    "path": "src/server/crawl/results.js",
+    "sha": "a2b77a8cbef821aebc3710fe476592b9a3d77cffb7787b46c5542df4a2308865",
+    "bytes": 7966,
+    "mtime": "2026-11-14T15:49:01.960Z"
+  },
+  {
+    "path": "src/server/crawl/rounds.js",
+    "sha": "54fb638f61be20a4e8b9fde774f89fc59a32f9ecd84563a45caf2564c52b15d9",
+    "bytes": 3637,
+    "mtime": "2026-11-15T12:01:17.972Z"
+  },
+  {
+    "path": "src/server/crawl/routes.js",
+    "sha": "b5b060772f91d8b99813c8dc311682fef87a5a3555433dd230d761d427a09bc5",
+    "bytes": 1995,
+    "mtime": "2026-11-11T08:55:52.752Z"
+  },
+  {
+    "path": "src/server/crawl/scheduler.js",
+    "sha": "a1ccf9d4ec6e6d535e7d2370ea9aaffd693af8683f9c412b882b7ba1deaf6c2d",
+    "bytes": 6953,
+    "mtime": "2026-11-15T01:01:36.156Z"
+  },
+  {
+    "path": "src/server/crawl/scope.js",
+    "sha": "11ffb338957876bcf832bb7a0877069526d43f715b6c4eaaa8550372f258c791",
+    "bytes": 1029,
+    "mtime": "2026-11-10T21:14:51.869Z"
+  },
+  {
+    "path": "src/server/crawl/settlement.js",
+    "sha": "1f1d78dd4870aab99b758a22a74403530d1b9c371fbd4df654a9fec8635689f9",
+    "bytes": 9942,
+    "mtime": "2026-11-12T23:41:54.144Z"
+  },
+  {
+    "path": "src/server/crawl/source-order.js",
+    "sha": "bf5f3ac387a2c85c6548b6b4bc1bea936d77ef03a7e9b28ad440c01f9ffcfe2e",
+    "bytes": 1535,
+    "mtime": "2026-11-13T21:01:14.245Z"
+  },
+  {
+    "path": "src/server/crawl/startup.js",
+    "sha": "99bb74fd58853738cac7cacdb6d7cb7e1c732cfcd72fff4d21c4bc4abdade193",
+    "bytes": 1317,
+    "mtime": "2026-11-15T11:19:55.875Z"
+  },
+  {
+    "path": "src/server/crawl/task-event-repository.js",
+    "sha": "7dce804d596b699ee6a70f3b9b812d1c664ff86d2807a34870791af7c4e26b08",
+    "bytes": 4409,
+    "mtime": "2026-11-13T03:58:10.166Z"
+  },
+  {
+    "path": "src/server/crawl/task-routes.js",
+    "sha": "b7fa651e8e71f04c2de33ab5669508158edbc28f38f016f519304c7a2b368630",
+    "bytes": 3409,
+    "mtime": "2026-11-15T09:48:19.655Z"
+  },
+  {
+    "path": "src/server/crawl/task-view.js",
+    "sha": "07a27b59a23184e65d12a9499b584b98c6fc7ae650789cdf89db2f95aedbfe2f",
+    "bytes": 11831,
+    "mtime": "2026-11-14T14:23:26.193Z"
+  },
+  {
+    "path": "src/server/crawl/ui-prefs.js",
+    "sha": "795a3e6c90bb15208df695012af020132061f95d89f0ff1016549948686abcd8",
+    "bytes": 734,
+    "mtime": "2026-11-11T14:38:58.683Z"
+  },
+  {
+    "path": "src/server/db/migrations/001_identity.sql",
+    "sha": "32da7085e0f9e682436af3cd45629623f31fe9771d3965e57aa690efb1dfaf76",
+    "bytes": 3093,
+    "mtime": "2026-11-06T19:50:13.111Z"
+  },
+  {
+    "path": "src/server/db/migrations/002_attribution.sql",
+    "sha": "a8e88fd562899ebf3f9918af358b34503d5c1011e975776da456ce17061963f7",
+    "bytes": 543,
+    "mtime": "2026-11-06T19:50:13.113Z"
+  },
+  {
+    "path": "src/server/db/migrations/003_account_health.sql",
+    "sha": "ac3d06febf0e49da1450fa22c7b483fb42dc29919ae5e80f6c47484d7e49e598",
+    "bytes": 397,
+    "mtime": "2026-11-06T19:50:13.115Z"
+  },
+  {
+    "path": "src/server/db/migrations/004_library.sql",
+    "sha": "5afe19bc7b080bbcb4e83695a19293996c789ca624f32c858ee199b936816832",
+    "bytes": 446,
+    "mtime": "2026-11-06T19:50:13.117Z"
+  },
+  {
+    "path": "src/server/db/migrations/005_library_columns.sql",
+    "sha": "16e5068f7598e5f66787ee37c8d3e20083ba7bb93c93f4a5cd0e063467e06948",
+    "bytes": 1207,
+    "mtime": "2026-11-06T19:50:13.119Z"
+  },
+  {
+    "path": "src/server/db/migrations/006_account_health_columns.sql",
+    "sha": "0190b2fa521bd7c9aeef617503402df0f01d55b4032428689704a12878dcdcb3",
+    "bytes": 2347,
+    "mtime": "2026-11-06T19:50:12.098Z"
+  },
+  {
+    "path": "src/server/db/migrations/007_society_columns.sql",
+    "sha": "d351a6b531956fee8e0f2ec24a4eb453d66a93cc59d3da73d8a4043b8d67f91a",
+    "bytes": 1763,
+    "mtime": "2026-11-08T07:31:01.139Z"
+  },
+  {
+    "path": "src/server/db/migrations/008_attribution_columns.sql",
+    "sha": "b982a93f1cc077540d4f715c0be8b4b9b5a542307bcf2e93178aa26d93f88399",
+    "bytes": 2390,
+    "mtime": "2026-11-08T07:31:01.167Z"
+  },
+  {
+    "path": "src/server/db/migrations/009_platform.sql",
+    "sha": "bb17cbfdc34d54c4734211db5115d499d407f7ed578f52c302b48f99609e1c21",
+    "bytes": 3951,
+    "mtime": "2026-11-09T01:43:13.555Z"
+  },
+  {
+    "path": "src/server/db/migrations/010_crawl.sql",
+    "sha": "b7afe1e6ea08fabfc79e4345e17ea2fa265cee3cc10266c7c45b32677282462c",
+    "bytes": 3742,
+    "mtime": "2026-11-11T02:12:00.934Z"
+  },
+  {
+    "path": "src/server/db/migrations/011_logs.sql",
+    "sha": "ab01edf1893e85a3943aa646fa0847a4f2d09c102fc1ff89c348ff78344c9784",
+    "bytes": 850,
+    "mtime": "2026-11-11T00:15:11.541Z"
+  },
+  {
+    "path": "src/server/db/migrations/012_crawl_settlement.sql",
+    "sha": "d98c939fd93fb52cdbf63fa7807274c7ff93afd2cd272200c5559f38bd1b00a9",
+    "bytes": 1550,
+    "mtime": "2026-11-11T02:12:12.512Z"
+  },
+  {
+    "path": "src/server/db/migrations/013_port_observation.sql",
+    "sha": "e86cfefc6ce99c041ec76022347511688fb82cacf32e6f1356a2eccc7b91c9a7",
+    "bytes": 1531,
+    "mtime": "2026-11-12T02:14:09.572Z"
+  },
+  {
+    "path": "src/server/db/migrations/014_ui_pref.sql",
+    "sha": "6eef199268e276192d32324a905f63aafd86564104515cf825f8fe13ae401577",
+    "bytes": 539,
+    "mtime": "2026-11-11T14:38:51.886Z"
+  },
+  {
+    "path": "src/server/db/migrations/015_crawl_participation.sql",
+    "sha": "12be9e48bef4b10d543718d519063bf10d8d3598f5385db26b7283dffcfee901",
+    "bytes": 942,
+    "mtime": "2026-11-13T15:22:00.398Z"
+  },
+  {
+    "path": "src/server/db/migrations/016_waterfall_meta.sql",
+    "sha": "fbeb1447f02339ab61dc5d9c77caf62d8abb42bab544144478028573c64191d3",
+    "bytes": 858,
+    "mtime": "2026-11-15T09:27:59.063Z"
+  },
+  {
+    "path": "src/server/db.js",
+    "sha": "4b103d28eb1e3bef2a688e61af7bbabb1a385f856cf9120d54314ff3072192cb",
+    "bytes": 1973,
+    "mtime": "2026-11-06T19:50:13.109Z"
+  },
+  {
+    "path": "src/server/errors.js",
+    "sha": "1e9cf71763d72d9009f30476b89bd9042eb6325bc5eba7fbf5087946da58395c",
+    "bytes": 571,
+    "mtime": "2026-11-08T07:33:04.540Z"
+  },
+  {
+    "path": "src/server/http.js",
+    "sha": "71b676c685d4d6e36aa1b5589a02bf7333b4dda8b13e3bc07565fb2968d44cf8",
+    "bytes": 4153,
+    "mtime": "2026-11-06T19:50:12.096Z"
+  },
+  {
+    "path": "src/server/identity/account-guard.js",
+    "sha": "7460fba035e302a9b5a4c68bb348fa60cdd8b84dd3a267ae28f3d851ac69f7a0",
+    "bytes": 812,
+    "mtime": "2026-11-06T19:50:13.123Z"
+  },
+  {
+    "path": "src/server/identity/binding.js",
+    "sha": "7877a793ba7071bc6010e06af8eb25cc35d78562e0c452a740b59b615bbd042f",
+    "bytes": 13645,
+    "mtime": "2026-11-15T09:41:17.520Z"
+  },
+  {
+    "path": "src/server/identity/conflicts.js",
+    "sha": "d8b71db0126927fdae086b4b6249409bb7a5e3428ce69effa799408571df1c1e",
+    "bytes": 925,
+    "mtime": "2026-11-06T19:50:13.127Z"
+  },
+  {
+    "path": "src/server/identity/identify.js",
+    "sha": "75e57726bde63a1df83e18ae6f3616bc423325a24d4ca89698a7eb3cd1a12e90",
+    "bytes": 5091,
+    "mtime": "2026-11-14T04:00:23.101Z"
+  },
+  {
+    "path": "src/server/identity/names.js",
+    "sha": "06ed59667d8369e51a1702c2765e83cfeacc4beaa7ebc65d39a183bd403989ee",
+    "bytes": 4268,
+    "mtime": "2026-11-06T19:50:13.129Z"
+  },
+  {
+    "path": "src/server/identity/repository.js",
+    "sha": "41af8468923c2119f09a823d6ffbe18b23c273f045841fab20b4615c9e593b87",
+    "bytes": 17292,
+    "mtime": "2026-11-09T09:55:53.765Z"
+  },
+  {
+    "path": "src/server/identity/routes.js",
+    "sha": "5450cedbbff60320fa78831e80409338e22333583f63bc10676f6f4bfa23a65e",
+    "bytes": 2070,
+    "mtime": "2026-11-06T19:50:13.133Z"
+  },
+  {
+    "path": "src/server/identity/societies.js",
+    "sha": "c2815f56a07ad432b9ac719af8533b49c05e579b63d62b883b6d40121cb2241c",
+    "bytes": 5239,
+    "mtime": "2026-11-14T04:00:28.840Z"
+  },
+  {
+    "path": "src/server/library/naming.js",
+    "sha": "d1bccc5b76194da2a653c1834557528ee605df4616f0dfa0667ce20478131a71",
+    "bytes": 4435,
+    "mtime": "2026-11-06T19:50:13.135Z"
+  },
+  {
+    "path": "src/server/library/path-config.js",
+    "sha": "ff0a2e6433173e06e1642b52d12a6fa49485d01a004c57d5d14d3a9ef80d4870",
+    "bytes": 3739,
+    "mtime": "2026-11-06T19:50:13.137Z"
+  },
+  {
+    "path": "src/server/library/presence.js",
+    "sha": "fcefad95e14ccb64108603e9303d7bf1ebacc0dcca6b332443ae0d3e430afb95",
+    "bytes": 1712,
+    "mtime": "2026-11-06T19:50:13.139Z"
+  },
+  {
+    "path": "src/server/library/removal.js",
+    "sha": "377fbebd0a4bfd7ac06b003ed4677c028c81b8b1f74fe3022684e39f867d93e1",
+    "bytes": 2101,
+    "mtime": "2026-11-08T07:40:54.408Z"
+  },
+  {
+    "path": "src/server/library/renamer.js",
+    "sha": "827ca350b8bc10e41ac0a8b9403f32c9cc803cc30d9307b1a22fbbdd291f6f68",
+    "bytes": 19133,
+    "mtime": "2026-11-07T15:26:09.364Z"
+  },
+  {
+    "path": "src/server/library/repair.js",
+    "sha": "2294745ce2e2a2477564482e1d81671d188b7b4c270ef913c1b3c3870ccdbb86",
+    "bytes": 4936,
+    "mtime": "2026-11-08T07:40:15.912Z"
+  },
+  {
+    "path": "src/server/library/repository.js",
+    "sha": "67d82f7bab508512ddece2670a76cb21d2f93a41dca0650a6732d03d512667bb",
+    "bytes": 4206,
+    "mtime": "2026-11-06T19:50:13.147Z"
+  },
+  {
+    "path": "src/server/library/routes.js",
+    "sha": "8cd58f3873ca01ca31c2085c241841da09691f92d9de59d5f71fa23aa0430428",
+    "bytes": 4835,
+    "mtime": "2026-11-08T07:40:54.366Z"
+  },
+  {
+    "path": "src/server/library/scanner.js",
+    "sha": "ff7ab99f4b7b229ecca6b06a49005fd0f5d6d872e8e90099251de0aad2505614",
+    "bytes": 4351,
+    "mtime": "2026-11-07T14:03:09.056Z"
+  },
+  {
+    "path": "src/server/logs/diagnostics.js",
+    "sha": "06570b6cd14ef4b28671a6f696a01671789c4c8c4c500d89577c67bf29644da9",
+    "bytes": 1326,
+    "mtime": "2026-11-11T04:16:38.408Z"
+  },
+  {
+    "path": "src/server/logs/journal.js",
+    "sha": "6aecdf57090c1c6462cd22e514852fe7dd0268a3a4dfc8b7d4d89e6d31212c83",
+    "bytes": 4803,
+    "mtime": "2026-11-11T06:13:30.039Z"
+  },
+  {
+    "path": "src/server/logs/query.js",
+    "sha": "90bf650b41081e969926e5e412f4125570cf5bfa1120ff9e7d841ef1107ae8d8",
+    "bytes": 1633,
+    "mtime": "2026-11-11T04:16:38.359Z"
+  },
+  {
+    "path": "src/server/logs/routes.js",
+    "sha": "83becfc70fb324894bbd9b7fe2be47da4eaf4fca56be5ad96d22b09d293685ec",
+    "bytes": 2353,
+    "mtime": "2026-11-11T04:16:48.164Z"
+  },
+  {
+    "path": "src/server/main.js",
+    "sha": "8a049b55ed0ecd75d331f2ec331e1ee91c20cf30dafe2e33424fb9e1cb1c8346",
+    "bytes": 19923,
+    "mtime": "2026-11-15T18:50:06.067Z"
+  },
+  {
+    "path": "src/server/pinyin-table.json",
+    "sha": "9a6b2b32144f14e662574fd408e03d36dfdfd68bf7e5b583530dbad9fb7157b2",
+    "bytes": 266981,
+    "mtime": "2026-11-13T15:22:31.144Z"
+  },
+  {
+    "path": "src/server/platform/accounts/login.js",
+    "sha": "dc8012b95d5c893ea1fe36fd58497067c7cf95e5d5569f27349a750ae8c73214",
+    "bytes": 15567,
+    "mtime": "2026-11-09T10:51:43.929Z"
+  },
+  {
+    "path": "src/server/platform/accounts/repository.js",
+    "sha": "e3e3e475f7a3dce32860aaf39dabdc43f6f891c23f0a7b6613799642ce1bef3b",
+    "bytes": 2858,
+    "mtime": "2026-11-09T01:24:43.896Z"
+  },
+  {
+    "path": "src/server/platform/adapters/danbooru.js",
+    "sha": "c9c1e51bf00d0c352883fb18417573ab086059afb7aebf59df45757cf351894d",
+    "bytes": 2478,
+    "mtime": "2026-11-15T11:18:21.459Z"
+  },
+  {
+    "path": "src/server/platform/adapters/konachan.js",
+    "sha": "df6324bd1b871dae1bb5b9b2c3f89891632ee4c6afd05126a673f27ead9a4285",
+    "bytes": 870,
+    "mtime": "2026-11-09T02:21:22.752Z"
+  },
+  {
+    "path": "src/server/platform/adapters/pixiv.js",
+    "sha": "ee781fdb4456e2154551e1671e3db8f98cb0da1a83d5b601526655d9da59574c",
+    "bytes": 3752,
+    "mtime": "2026-11-14T04:00:14.151Z"
+  },
+  {
+    "path": "src/server/platform/adapters/registry.js",
+    "sha": "7a00f526d84b7ff3432dc4f7f832dc616dd06e1a1b584a653b4abfb600c14ae2",
+    "bytes": 8112,
+    "mtime": "2026-11-09T02:31:58.666Z"
+  },
+  {
+    "path": "src/server/platform/adapters/yandere.js",
+    "sha": "a7100aad84fad246642f1e94172bbbe9923d3503538fffa5bf0fc4c3076b3ffa",
+    "bytes": 4923,
+    "mtime": "2026-11-15T11:18:21.373Z"
+  },
+  {
+    "path": "src/server/platform/cache-governor.js",
+    "sha": "6dd7a414cdf4d17b02d9acaeb27d545e38bb420b65d43bc7ce5ff8d9fb48916a",
+    "bytes": 5520,
+    "mtime": "2026-11-11T08:56:08.780Z"
+  },
+  {
+    "path": "src/server/platform/connection-state.js",
+    "sha": "b83b4914513fc6da8d76ea9ded822f1d99e65efce05d8462d86f294dd979dc73",
+    "bytes": 673,
+    "mtime": "2026-11-09T05:03:53.221Z"
+  },
+  {
+    "path": "src/server/platform/fact-journal.js",
+    "sha": "1b3bbf071ec62563158c0b62196c96538ef1748d7d5f125140191af47fab0bef",
+    "bytes": 1091,
+    "mtime": "2026-11-09T10:52:13.325Z"
+  },
+  {
+    "path": "src/server/platform/failure.js",
+    "sha": "c01961f174e3dfaf430223b24110a9309a40eb312bcb6e99310fee50d19acac9",
+    "bytes": 3538,
+    "mtime": "2026-11-09T02:18:29.112Z"
+  },
+  {
+    "path": "src/server/platform/http-get.js",
+    "sha": "461d2c450b85ca2d45c60a793d85f59006ebefe81068e2e2c0dfd5390aff4d6f",
+    "bytes": 4739,
+    "mtime": "2026-11-09T02:17:37.237Z"
+  },
+  {
+    "path": "src/server/platform/limits.js",
+    "sha": "4abef6a86c04fe55cddcae01105cace3214d1c485175d57e67fcc3c7d9366b1a",
+    "bytes": 2433,
+    "mtime": "2026-11-09T02:46:21.708Z"
+  },
+  {
+    "path": "src/server/platform/network-health.js",
+    "sha": "2f500e7c2105d09e19569ca1c21018e6d9148d3c507a45f807a090011510b5f3",
+    "bytes": 2349,
+    "mtime": "2026-11-09T02:20:38.776Z"
+  },
+  {
+    "path": "src/server/platform/port-pool.js",
+    "sha": "4afcb9df6838255bb771faab44df8b6b4b7505182df5f2b6d56aa9140ba204c3",
+    "bytes": 17298,
+    "mtime": "2026-11-12T02:05:34.713Z"
+  },
+  {
+    "path": "src/server/platform/port-qualification.js",
+    "sha": "67ce636d332e91ba62487ae909a224941f3cb02064bd958bf01cfab4bc5c9f21",
+    "bytes": 6558,
+    "mtime": "2026-11-12T02:05:34.670Z"
+  },
+  {
+    "path": "src/server/platform/priority.js",
+    "sha": "3efd553faa51fec390909de555e1657edfacdd0763feca00d05d3b57f08b73c5",
+    "bytes": 4196,
+    "mtime": "2026-11-09T02:01:53.845Z"
+  },
+  {
+    "path": "src/server/platform/profile.js",
+    "sha": "6abf2d35f230ff22a2f4520c6510f45ba775ef97ff3b8f84c43c38ce1fab0bec",
+    "bytes": 2796,
+    "mtime": "2026-11-06T22:33:27.538Z"
+  },
+  {
+    "path": "src/server/platform/refresh.js",
+    "sha": "13fc715afd3a56951b663d4c8108fa9d56d631882052c986fe57274d62301131",
+    "bytes": 9298,
+    "mtime": "2026-11-11T08:56:22.835Z"
+  },
+  {
+    "path": "src/server/platform/routes.js",
+    "sha": "1bc2218b8501750ec3b9c8687131adc8b48d06de78c5781492cfebc725055c21",
+    "bytes": 3346,
+    "mtime": "2026-11-09T09:38:08.893Z"
+  },
+  {
+    "path": "src/server/platform/sessions.js",
+    "sha": "0ed9e9c5c5a40743a565b8cb6ca96d1a8d07739aab84d9276877a26653c43b63",
+    "bytes": 2492,
+    "mtime": "2026-11-09T09:37:55.421Z"
+  },
+  {
+    "path": "src/server/platform/works/admission.js",
+    "sha": "5254d060cf684f9038d907cd078554ade03097ca8044fa80142e64915eebb1d7",
+    "bytes": 13838,
+    "mtime": "2026-11-15T11:17:24.656Z"
+  },
+  {
+    "path": "src/server/platform/works/availability.js",
+    "sha": "040f1cc089330166fd60000cdf1645ea914589b849bdeb9b817b443d6b07b004",
+    "bytes": 2839,
+    "mtime": "2026-11-09T02:10:44.141Z"
+  },
+  {
+    "path": "src/server/platform/works/backfill.js",
+    "sha": "3fe06145bc465b773a79566b31e3556caf610194be6220901ec9ac6a017e5d8c",
+    "bytes": 7679,
+    "mtime": "2026-11-15T09:41:06.029Z"
+  },
+  {
+    "path": "src/server/platform/works/metadata.js",
+    "sha": "a1290ca9c13a17c2147b2264194126c6cad87cad938cdbd023c222b8e0498001",
+    "bytes": 3274,
+    "mtime": "2026-11-09T02:14:21.303Z"
+  },
+  {
+    "path": "src/server/platform/works/versions.js",
+    "sha": "20ca4d698fc63950d0aa3e0535f9993339cae521ac1d15a6ba4d98e27cdc8ef5",
+    "bytes": 2047,
+    "mtime": "2026-11-09T02:14:43.240Z"
+  },
+  {
+    "path": "src/server/search-match.js",
+    "sha": "76afcf539b9084e3a46835b0f8f678de880ff3d6ba7a5349bdf1b83564df10cc",
+    "bytes": 4190,
+    "mtime": "2026-11-13T18:07:37.260Z"
+  },
+  {
+    "path": "src/server/tag-cn.json",
+    "sha": "d67f7126b3197c3579c7503ad0899bbd4356283601302957fda1c25bd916a4c7",
+    "bytes": 388749,
+    "mtime": "2026-11-15T14:26:16.944Z"
+  },
+  {
+    "path": "src/server/waterfall/filter.js",
+    "sha": "54d8182848e85dbb74707e2a869683e7cd9ba539119bc7dc695d4a5f88626c1f",
+    "bytes": 2029,
+    "mtime": "2026-11-15T17:19:40.953Z"
+  },
+  {
+    "path": "src/server/waterfall/paging.js",
+    "sha": "8a8f91978fa93b368d28b93cf0080ac6d825930d4d9c4e3603cf23d0e6bb7596",
+    "bytes": 1564,
+    "mtime": "2026-11-15T09:46:16.026Z"
+  },
+  {
+    "path": "src/server/waterfall/prefs.js",
+    "sha": "4e54c1b690cc7544d439e2526a9c2dc4744637011163635feef65541aa80c635",
+    "bytes": 5419,
+    "mtime": "2026-11-16T01:35:27.828Z"
+  },
+  {
+    "path": "src/server/waterfall/repository.js",
+    "sha": "998428c3e011723a3fd32dcc2750eb0b3c226ba05f25435012e932f05cafe021",
+    "bytes": 5315,
+    "mtime": "2026-11-16T01:35:27.860Z"
+  },
+  {
+    "path": "src/server/waterfall/reveal.js",
+    "sha": "32b8e4580222143ff68275b0ac60fd28d726cc9ee9f60b1b0991f19557d83099",
+    "bytes": 1189,
+    "mtime": "2026-11-15T09:47:42.238Z"
+  },
+  {
+    "path": "src/server/waterfall/routes.js",
+    "sha": "26d3264cfccf6554d19b45987fd74374dfcfbae040d879716ff4caf295bc29e1",
+    "bytes": 5040,
+    "mtime": "2026-11-16T01:35:11.678Z"
+  },
+  {
+    "path": "src/server/waterfall/snapshot.js",
+    "sha": "1196c8ee8ae79e7b0d18a9f8c6534b11007eac34e614edb6b30435a63eba5546",
+    "bytes": 5269,
+    "mtime": "2026-11-16T01:35:22.590Z"
+  },
+  {
+    "path": "src/server/waterfall/sort-key.js",
+    "sha": "c895497bf89703a9a0795632a85c6ff8abea758124b8d66d588fb2cff7e3287b",
+    "bytes": 4515,
+    "mtime": "2026-11-15T11:17:24.685Z"
+  },
+  {
+    "path": "src/server/waterfall/view.js",
+    "sha": "7999b09a851ee9e743300e5c6354d11388dffb8cba1f65a6cead44ff40c37cc9",
+    "bytes": 3872,
+    "mtime": "2026-11-16T01:35:15.749Z"
+  },
+  {
+    "path": "src/web/api.js",
+    "sha": "51cbd4be38206642a6c18484a6b329e12addeadb1eb67a729809fefaa9097df3",
+    "bytes": 2194,
+    "mtime": "2026-11-09T10:08:07.794Z"
+  },
+  {
+    "path": "src/web/App.vue",
+    "sha": "9c9f921b742b874a4809f9bd5887d087f4169fe7ad40450f13e7089667065f4f",
+    "bytes": 4086,
+    "mtime": "2026-11-15T14:35:39.248Z"
+  },
+  {
+    "path": "src/web/artist-panel/ArtistPanel.vue",
+    "sha": "7da1289ffe7bf5a2a683c70caabc0ac3eda554cd606fdfc9baf237792915b22c",
+    "bytes": 18700,
+    "mtime": "2026-11-10T15:13:18.824Z"
+  },
+  {
+    "path": "src/web/artist-panel/ArtistRow.vue",
+    "sha": "8ade71d6de8d3eeff9b7a2379dd8d709d85aaf09e3f08830f45ad698f3b7aea4",
+    "bytes": 7302,
+    "mtime": "2026-11-09T11:48:32.115Z"
+  },
+  {
+    "path": "src/web/artist-panel/EmptyState.vue",
+    "sha": "c8aec42ceff50abda4867b53e3fb75b93a67e28e8f2d8a85e7645f69390bcfd2",
+    "bytes": 3142,
+    "mtime": "2026-11-09T10:48:42.090Z"
+  },
+  {
+    "path": "src/web/artist-panel/ExceptionFilterBar.vue",
+    "sha": "3a5c6f731d0c1ed41c0082d3f4bd6e7814f5cd3664939f4c0e651fbc289942f8",
+    "bytes": 1429,
+    "mtime": "2026-11-09T10:46:08.766Z"
+  },
+  {
+    "path": "src/web/artist-panel/FastScroll.vue",
+    "sha": "ccbc508a553a05bfc558ebe5177e1b096b38dac8a955da7a5bd79f15202a6165",
+    "bytes": 6781,
+    "mtime": "2026-11-09T12:47:27.736Z"
+  },
+  {
+    "path": "src/web/artist-panel/OtherSourcesPopover.vue",
+    "sha": "161f5fa24d270cbf8febb9f98d0b0be05385ef4b12819446ceac0381d7708564",
+    "bytes": 5500,
+    "mtime": "2026-11-09T10:46:40.379Z"
+  },
+  {
+    "path": "src/web/artist-panel/panel-model.js",
+    "sha": "e8e62f25d47461cd2ef2c118dacf87b85df6c52c95e5e1a13f6a9909dab9a920",
+    "bytes": 5122,
+    "mtime": "2026-11-10T15:11:14.366Z"
+  },
+  {
+    "path": "src/web/artist-panel/PanelHeader.vue",
+    "sha": "6690ea1e7c974506b88da5c38f3997675347e89e579074d537ae2fb50d4a63ae",
+    "bytes": 5759,
+    "mtime": "2026-11-09T11:49:56.298Z"
+  },
+  {
+    "path": "src/web/artist-panel/PanelList.vue",
+    "sha": "fcdfd8af6c8b5a4d315516a4d70c1c9930ba0bc6df67d68188903d8e2b8de4b2",
+    "bytes": 7361,
+    "mtime": "2026-11-10T15:11:44.087Z"
+  },
+  {
+    "path": "src/web/artist-panel/RowStatus.vue",
+    "sha": "f546412a3600cfc93676d41be5b8586b7e5a306008345f511c4bc2548b14325f",
+    "bytes": 3614,
+    "mtime": "2026-11-09T11:48:17.761Z"
+  },
+  {
+    "path": "src/web/artist-panel/SearchCandidates.vue",
+    "sha": "984c50c08b059255af24189365ab51979a9cf4945f677499eef0c9cd5a649ef5",
+    "bytes": 5876,
+    "mtime": "2026-11-09T10:46:19.664Z"
+  },
+  {
+    "path": "src/web/artist-panel/SourceButtons.vue",
+    "sha": "50db851b787f2304d16bcadba560f086b895625f9b46b9c9d9f22a67c6e19f48",
+    "bytes": 12431,
+    "mtime": "2026-11-09T10:44:31.298Z"
+  },
+  {
+    "path": "src/web/artist-panel/SourceManagerModal.vue",
+    "sha": "9ce4bf02e5048adb3fd27d95070dc7de5071088821b28b3a0549080e920266da",
+    "bytes": 11819,
+    "mtime": "2026-11-09T10:49:59.510Z"
+  },
+  {
+    "path": "src/web/dashboard/BatchKpiCards.vue",
+    "sha": "6e46c2b76572a18839346fa98a0bf42051780226a38f8f096909d152136401df",
+    "bytes": 7419,
+    "mtime": "2026-11-14T16:05:06.564Z"
+  },
+  {
+    "path": "src/web/dashboard/DashboardPage.vue",
+    "sha": "956048299cad93e8b6c0908e4debf0e68d8d794b2f6f64abb426c99a217ca5b3",
+    "bytes": 9459,
+    "mtime": "2026-11-13T15:28:12.618Z"
+  },
+  {
+    "path": "src/web/dashboard/DashboardTabs.vue",
+    "sha": "239f9cd702770b1d057705b808690f669949553b10cc7af9b8768eb3ef156f68",
+    "bytes": 2742,
+    "mtime": "2026-11-11T09:50:22.671Z"
+  },
+  {
+    "path": "src/web/dashboard/format.js",
+    "sha": "69c7cf360288cf905452e25ea4ca38dc65d27f1ea1b634b50c1f6ff18b2faf18",
+    "bytes": 1373,
+    "mtime": "2026-11-13T15:24:36.289Z"
+  },
+  {
+    "path": "src/web/dashboard/KpiCard.vue",
+    "sha": "414bddd7028acb07c7080c766db9488ce9d90e8fd48886b34a9d816fc026e7ac",
+    "bytes": 2013,
+    "mtime": "2026-11-13T15:25:16.220Z"
+  },
+  {
+    "path": "src/web/dashboard/labels.js",
+    "sha": "3398531217f8c3c6a9d12c98cbc03e3744fbeff70963bada0fc09bbd9d8a31f1",
+    "bytes": 18692,
+    "mtime": "2026-11-14T17:38:30.003Z"
+  },
+  {
+    "path": "src/web/dashboard/LogsModal.vue",
+    "sha": "e55f066aa458503b503141a4fa53f000192c0295aa5dd61042954e89003dc138",
+    "bytes": 6979,
+    "mtime": "2026-11-11T00:56:29.906Z"
+  },
+  {
+    "path": "src/web/dashboard/NewArtistToasts.vue",
+    "sha": "dcd10cae5d74f02d5535544c720aeb0d67ae00706bf0c8c0a1f712626372e012",
+    "bytes": 9633,
+    "mtime": "2026-11-13T18:15:39.943Z"
+  },
+  {
+    "path": "src/web/dashboard/other-sources-state.js",
+    "sha": "f52eca675ada6662b2d60f635f90e764a585b3eca6a0ee7acd1f8184151bd2c3",
+    "bytes": 3718,
+    "mtime": "2026-11-14T05:05:09.489Z"
+  },
+  {
+    "path": "src/web/dashboard/OtherSourcesGroup.vue",
+    "sha": "bc4261c913d57e7637337bf42a0ef722f9af75b211ca292df26d46468f192dc5",
+    "bytes": 4590,
+    "mtime": "2026-11-14T04:13:14.378Z"
+  },
+  {
+    "path": "src/web/dashboard/PortCard.vue",
+    "sha": "e4f7f2664c898d1f65d6af447dfa7c3d31adfbc1f3266199afa0d78af2d6d3f9",
+    "bytes": 11094,
+    "mtime": "2026-11-12T02:14:40.412Z"
+  },
+  {
+    "path": "src/web/dashboard/PortCardDetail.vue",
+    "sha": "55744b6f70d2bbd4119d4cad16c341886acb8b58f35465002bc4bf3bc7656067",
+    "bytes": 5769,
+    "mtime": "2026-11-12T06:14:20.994Z"
+  },
+  {
+    "path": "src/web/dashboard/PortCardStatus.vue",
+    "sha": "4c4f7b9ac95747079348335089a69453dd887253d2211eca8ce7aeca21694baf",
+    "bytes": 3936,
+    "mtime": "2026-11-12T02:14:47.018Z"
+  },
+  {
+    "path": "src/web/dashboard/PortMonitorPage.vue",
+    "sha": "96fb5d40ab9f951e200199aeaaa61ed7706f54b93efe7a11aa3c54709365c968",
+    "bytes": 5242,
+    "mtime": "2026-11-13T18:28:22.376Z"
+  },
+  {
+    "path": "src/web/dashboard/ResultsArtistGroups.vue",
+    "sha": "f234571828a81000270a471e474bf4ef338ba63d94790378f0b99972797e71d5",
+    "bytes": 5974,
+    "mtime": "2026-11-13T18:08:31.297Z"
+  },
+  {
+    "path": "src/web/dashboard/ResultsPage.vue",
+    "sha": "3cfdc1324a321743fc767b12ebd5a25e84db228f411558a4e390bba8e60ac9ff",
+    "bytes": 17667,
+    "mtime": "2026-11-14T15:49:50.051Z"
+  },
+  {
+    "path": "src/web/dashboard/ResultsSearchBar.vue",
+    "sha": "4878b18f74d79c563a11e40e46b734a10e9145cd6a868053592c48a4a5fa4c12",
+    "bytes": 1657,
+    "mtime": "2026-11-13T15:26:04.492Z"
+  },
+  {
+    "path": "src/web/dashboard/ResultsSourceFilter.vue",
+    "sha": "805bb27a011c7b0648ff6d15e8783c42f1d2ccc53b78163b2ad3090583b1f16c",
+    "bytes": 2965,
+    "mtime": "2026-11-13T15:26:10.449Z"
+  },
+  {
+    "path": "src/web/dashboard/RuntimePage.vue",
+    "sha": "194b3414a2a350e2e462a5ca864e556f6a228b6b1673a5a585dc5f509e91cc55",
+    "bytes": 6628,
+    "mtime": "2026-11-12T02:14:57.409Z"
+  },
+  {
+    "path": "src/web/dashboard/task-state.js",
+    "sha": "48f8ac7a6663d7abce437f19164c0c8cb8652e90a932f3cab69fff5ac6d6eecb",
+    "bytes": 11615,
+    "mtime": "2026-11-14T14:27:41.155Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskDetail.vue",
+    "sha": "5deee713ddd0ea998b545c3aae49c882647eee68d4da736578bfc110123f6e35",
+    "bytes": 9299,
+    "mtime": "2026-11-12T02:16:49.586Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskFailureTimeline.vue",
+    "sha": "43070c69246ec9e6a239e69fcdb1def5c0f1a4d92781ec2b455bd02b1cb142dc",
+    "bytes": 7396,
+    "mtime": "2026-11-14T14:23:40.840Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskGroups.vue",
+    "sha": "ce1ae1d32db9b42bf3b4797a65b477c130b8e19fc8090acca895691fd3599ea8",
+    "bytes": 7080,
+    "mtime": "2026-11-11T18:19:58.355Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskHistory.vue",
+    "sha": "c67b9160c52eb58d7a6a4c62b4787e7ca6f71add55bedb294b7e2af4aa44cde1",
+    "bytes": 11260,
+    "mtime": "2026-11-14T14:37:42.845Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskLastRound.vue",
+    "sha": "e6f6e1464c1aba1bf54bcaa56be71601277dfdbe764f74678e1d9c5f33204fc4",
+    "bytes": 7750,
+    "mtime": "2026-11-14T05:05:45.374Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskRoundSummary.vue",
+    "sha": "ea0b6e95e5fd1393fee4ab7cabc9ba70225d505a823cd4199ef522a229a2875f",
+    "bytes": 3934,
+    "mtime": "2026-11-13T12:03:00.042Z"
+  },
+  {
+    "path": "src/web/dashboard/TaskSourceProgress.vue",
+    "sha": "d9f6da268e286bf6470dfde53e113a7d2392965227f0f6cea6555e189e80ca4f",
+    "bytes": 9120,
+    "mtime": "2026-11-14T05:05:33.623Z"
+  },
+  {
+    "path": "src/web/dashboard/TasksPage.vue",
+    "sha": "12777bf9a4e76d0f0e25d994b35fe3687552b126ffdf0eacfdeeb7bbc4f9606a",
+    "bytes": 12798,
+    "mtime": "2026-11-12T07:39:41.599Z"
+  },
+  {
+    "path": "src/web/dashboard/toast/ToastItem.vue",
+    "sha": "b1c1bc75b12d4d8338dc2ba58208065e65c0a8489db5f4eb737c0e9c2ceeb3a1",
+    "bytes": 1821,
+    "mtime": "2026-11-13T15:32:36.850Z"
+  },
+  {
+    "path": "src/web/dashboard/toast/useToastTimers.js",
+    "sha": "994a37a63acffa8072866cf9e1512238a903c455eb004a064797897d7663ff89",
+    "bytes": 3810,
+    "mtime": "2026-11-13T15:58:18.230Z"
+  },
+  {
+    "path": "src/web/index.html",
+    "sha": "7cfed8b46191511166fbb83a90076514e95c4aef847ae2b4493cfa55f13f9316",
+    "bytes": 342,
+    "mtime": "2026-11-07T14:49:59.297Z"
+  },
+  {
+    "path": "src/web/main.js",
+    "sha": "b7c5e153ab3fa23196c18ce0a4843deb8779cedb3d16b7d5ea790db216c8125e",
+    "bytes": 3519,
+    "mtime": "2026-11-11T18:06:24.899Z"
+  },
+  {
+    "path": "src/web/platform/AccountPanel.vue",
+    "sha": "6116a802839ada01468c787535323c9ef4ac89b27b347e7c01e219f35f85797b",
+    "bytes": 10642,
+    "mtime": "2026-11-09T10:08:07.826Z"
+  },
+  {
+    "path": "src/web/platform/ConnectionBanner.vue",
+    "sha": "2114cb6599628138929a423dfcb9d5b11e765d21700071218c0f63cf7c83bf0c",
+    "bytes": 2217,
+    "mtime": "2026-11-09T05:04:20.743Z"
+  },
+  {
+    "path": "src/web/review/EvidencePanel.vue",
+    "sha": "bc162756a4cffae03189a9233f35002275fa2596e6c19dfc1676654e82b1a0dd",
+    "bytes": 13222,
+    "mtime": "2026-11-09T00:47:20.667Z"
+  },
+  {
+    "path": "src/web/review/feedback.js",
+    "sha": "bfe1cf3af2cb3999965bf321d92d52897495dda84846815d1da1cd6ef91a66f6",
+    "bytes": 447,
+    "mtime": "2026-11-09T00:44:00.639Z"
+  },
+  {
+    "path": "src/web/review/item-model.js",
+    "sha": "bca3edfcd4e12f6292141a73ae12256ef08ebbfa0ac5f8353f4ee6da55e7c314",
+    "bytes": 3701,
+    "mtime": "2026-11-10T15:25:40.831Z"
+  },
+  {
+    "path": "src/web/review/ReviewItem.vue",
+    "sha": "3998ae264b30ee2a0586a0a9a41b62c04b19b53c595d14680d1b9619eedde59c",
+    "bytes": 18545,
+    "mtime": "2026-11-10T15:26:05.919Z"
+  },
+  {
+    "path": "src/web/review/ReviewWorkbench.vue",
+    "sha": "a901e90877b105479f1ff308a73fb19f419875389834effc3f4e523aab381942",
+    "bytes": 15981,
+    "mtime": "2026-11-09T00:47:20.710Z"
+  },
+  {
+    "path": "src/web/shell/AppBar.vue",
+    "sha": "bc23191a62aada13efce779c46e26a6b60e7e0c1d5d1db0592a2e2d4f51efbc5",
+    "bytes": 1320,
+    "mtime": "2026-11-12T02:14:47.019Z"
+  },
+  {
+    "path": "src/web/shell/error-report.js",
+    "sha": "b3f1bc6e43b5530f7ccef9347a55bb65310031af96ca599af1258d4cd6a46403",
+    "bytes": 2343,
+    "mtime": "2026-11-11T04:16:48.123Z"
+  },
+  {
+    "path": "src/web/shell/routes.js",
+    "sha": "7144f64e7064bca2fbefbb7e9f43edc9e7273a3f510c2280c43699d59214b328",
+    "bytes": 2712,
+    "mtime": "2026-11-11T14:51:47.432Z"
+  },
+  {
+    "path": "src/web/shell/scroll-visibility.js",
+    "sha": "9535bdd0aa89d4f33c8754f778475210e2937d2833d568af96bbc8fe024e0973",
+    "bytes": 3963,
+    "mtime": "2026-11-12T07:59:45.850Z"
+  },
+  {
+    "path": "src/web/shell/store.js",
+    "sha": "96ffcd7953663c484a2ec288dbfaf78fd8498249518881b736787f1d85630082",
+    "bytes": 12453,
+    "mtime": "2026-11-16T03:28:41.338Z"
+  },
+  {
+    "path": "src/web/shell/theme.js",
+    "sha": "431470d92f16ffc9f64ee3cdf3108e5755807cb11cf71099c1e6d0e36078bd0f",
+    "bytes": 1646,
+    "mtime": "2026-11-15T17:17:11.018Z"
+  },
+  {
+    "path": "src/web/shell/tokens.json",
+    "sha": "e4960ce0b67781fc37540104706abec8fde70b3c53b7478a3849f731cfd6a720",
+    "bytes": 2369,
+    "mtime": "2026-11-15T17:17:44.932Z"
+  },
+  {
+    "path": "src/web/waterfall/BlacklistModal.vue",
+    "sha": "80bdffa5278c72242b578bb8321f1088430926184dcb46cb92526483fe762eeb",
+    "bytes": 8144,
+    "mtime": "2026-11-16T00:12:25.196Z"
+  },
+  {
+    "path": "src/web/waterfall/CardActions.vue",
+    "sha": "246eb26bade78739c1e16015749c40310f55534cc3a2c724c1ec8398e5135acd",
+    "bytes": 4172,
+    "mtime": "2026-11-15T17:17:51.567Z"
+  },
+  {
+    "path": "src/web/waterfall/CardContextMenu.vue",
+    "sha": "685726f8534ccae59866e908f3f76a29eac74b9d7f1aa75b2ff02ea77dd0625a",
+    "bytes": 2459,
+    "mtime": "2026-11-15T17:43:20.511Z"
+  },
+  {
+    "path": "src/web/waterfall/external-links.js",
+    "sha": "8bc072d1f41b010476b1e40c730759d47ece64641f1aedfee1ea360258c8a5f2",
+    "bytes": 1403,
+    "mtime": "2026-11-15T17:18:39.204Z"
+  },
+  {
+    "path": "src/web/waterfall/layout-model.js",
+    "sha": "99e62c15dac67841ac493d123f643a48fd39ef31e91db28169cf85991f4e5933",
+    "bytes": 4098,
+    "mtime": "2026-11-15T23:42:50.630Z"
+  },
+  {
+    "path": "src/web/waterfall/preview-model.js",
+    "sha": "bb3ed8d7b822fd75b9ff607bbe764f3f686a56ce5ce75578d43f68d3a25425da",
+    "bytes": 1511,
+    "mtime": "2026-11-15T17:18:05.615Z"
+  },
+  {
+    "path": "src/web/waterfall/ViewFilterControl.vue",
+    "sha": "dabc5b90b768fdfe3ab6708f0bb53b8b4ef52718c1a9cce5ad8d4156da98fb8b",
+    "bytes": 2023,
+    "mtime": "2026-11-15T14:35:04.150Z"
+  },
+  {
+    "path": "src/web/waterfall/waterfall-model.js",
+    "sha": "bbeaca37221abad4b4ff0f5793ae4136df6ecb8ecdadec684017cb3ce8af9ecb",
+    "bytes": 4615,
+    "mtime": "2026-11-15T18:50:10.687Z"
+  },
+  {
+    "path": "src/web/waterfall/WaterfallCard.vue",
+    "sha": "1efb1f6265c9eec271f345d885455230a14f9972a687f458890206981857fa0f",
+    "bytes": 3868,
+    "mtime": "2026-11-16T01:37:40.959Z"
+  },
+  {
+    "path": "src/web/waterfall/WaterfallMasonry.vue",
+    "sha": "1551bf127abb54215d88fb49079659e53cd31d42e00d2360db509231633520ac",
+    "bytes": 4880,
+    "mtime": "2026-11-15T23:43:07.665Z"
+  },
+  {
+    "path": "src/web/waterfall/WaterfallPage.vue",
+    "sha": "6766aae6402312c49e06fb0b3066f0ef32c19bab6f39c111c16ce95b4b447ad4",
+    "bytes": 13586,
+    "mtime": "2026-11-16T03:28:41.302Z"
+  },
+  {
+    "path": "tests/e2e/account-buttons-interaction.spec.js",
+    "sha": "2c69b342659b9fbc9f6ea1a101a854d8c2b9294b086e74ddd0570b075e2a3531",
+    "bytes": 16171,
+    "mtime": "2026-11-15T15:23:13.270Z"
+  },
+  {
+    "path": "tests/e2e/account-buttons-visual.spec.js",
+    "sha": "93bd30629cb8adfdbc4a9742c459b43380bf83990ca87dcc8ed7fa7e9149790a",
+    "bytes": 13906,
+    "mtime": "2026-11-15T14:56:00.815Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/exception-filter.spec.js",
+    "sha": "3922d5e99e0ab3753108f0e7f54d939ec35acfdbaf411c2de9481a7ba2d11647",
+    "bytes": 13876,
+    "mtime": "2026-11-14T09:00:55.305Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/fast-scroll.spec.js",
+    "sha": "d21a47d1815c28d5543255c7b5fe4e529a08c54088bd9e37a8b8559047f56f33",
+    "bytes": 10407,
+    "mtime": "2026-11-09T12:36:28.493Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/other-sources.spec.js",
+    "sha": "3bd64ef176e07c8dc33e1f610becdf6b5cb2a4055dbf6eb5abfabc6cd6c630b7",
+    "bytes": 16490,
+    "mtime": "2026-11-09T12:46:52.913Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/panel-shell.spec.js",
+    "sha": "214d8e3cd49d55b2b6acacba8bca50e08082a45cea826ab160fae5daf00ae0a1",
+    "bytes": 15179,
+    "mtime": "2026-11-09T11:48:50.911Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/row-state.spec.js",
+    "sha": "cd8a00cdac166ae3ad356bb0b8d56f4ac85217a6cb60df30b46326195f9db7cc",
+    "bytes": 14827,
+    "mtime": "2026-11-11T18:57:35.485Z"
+  },
+  {
+    "path": "tests/e2e/artist-panel/source-manager.spec.js",
+    "sha": "8af6d83ac193b5741ee241bf513acf9816e7f9b2c1652d60c7e2136e1b782338",
+    "bytes": 13259,
+    "mtime": "2026-11-09T11:17:40.727Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/dashboard-shell.spec.js",
+    "sha": "34d8695641198d9a69f3259d3f555319f9f31616b649116f0b1c966c5b019231",
+    "bytes": 15209,
+    "mtime": "2026-11-14T18:04:03.840Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/logs-modal.spec.js",
+    "sha": "bced78040bec3b8bffeb9e63fe4a38087f74309cde594d8c2cffbd556c3977db",
+    "bytes": 4599,
+    "mtime": "2026-11-11T01:10:21.614Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/port-card-states.spec.js",
+    "sha": "9f9a889e7d422277b9a6cfc22921e04cfed52a9fcdde9d4978ff3b0123b70343",
+    "bytes": 7932,
+    "mtime": "2026-11-12T05:55:35.044Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/port-live.spec.js",
+    "sha": "f54efabad7a78e6d3ee184d7043338c6d2f15645026c817ae9efd62d4bfb14b4",
+    "bytes": 3909,
+    "mtime": "2026-11-12T04:27:38.644Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/port-monitor.spec.js",
+    "sha": "e416e19c6da1de36d2c8f9cf35fddeb2869e5a5dea39c5de8f1e77a3d3ece518",
+    "bytes": 10652,
+    "mtime": "2026-11-13T18:16:30.229Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-artist-groups.spec.js",
+    "sha": "6d83cda257e5ab325ec572c6a3f513f2cbec48104bdaad31a5abfbd0b3685d0e",
+    "bytes": 10529,
+    "mtime": "2026-11-14T14:49:03.170Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-kpi.spec.js",
+    "sha": "8c8a2dcadc15a245916b50ce7823564914a0a1f61b62197f6da77439cca22a16",
+    "bytes": 14758,
+    "mtime": "2026-11-14T15:45:38.851Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-paging.spec.js",
+    "sha": "e17b378303317a9ae597f9ddb555cb4c1cc14ad79f599aca3e0a1598adfbb6b2",
+    "bytes": 3895,
+    "mtime": "2026-11-13T15:34:56.508Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-restart.spec.js",
+    "sha": "217246c1bedd35475fbf1c33ee173ab16578949468a6efc4830c3f1b4de149a8",
+    "bytes": 1710,
+    "mtime": "2026-11-13T15:45:21.631Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-search.spec.js",
+    "sha": "934ff9699d6a63f93d2b3d7c1b2a6d8654badcc4e4b2ea58983904b2780e086d",
+    "bytes": 4991,
+    "mtime": "2026-11-13T15:36:57.729Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-session.spec.js",
+    "sha": "2dd5325455c0a869e39f36be80322934e1ca0941e5acfbfe1066b5be0e5280ed",
+    "bytes": 5700,
+    "mtime": "2026-11-13T15:44:41.207Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-source-filter.spec.js",
+    "sha": "84af7b2fdb5a1877ece2ce74589a9708337f6200e9ac842868f3f85333d1f27d",
+    "bytes": 7275,
+    "mtime": "2026-11-13T15:36:34.218Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-toast-region.spec.js",
+    "sha": "6a6f7ab69d4c838f16960eea314f75d6cc4571bc13872734f081f8eced18dda3",
+    "bytes": 11842,
+    "mtime": "2026-11-13T18:14:23.548Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/results-toasts.spec.js",
+    "sha": "c2fea3876458f6c317a6e3efd033ce5c14306b62a3c84b339b2778fa8bb454b5",
+    "bytes": 13460,
+    "mtime": "2026-11-14T07:07:30.906Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/runtime-page.spec.js",
+    "sha": "70696c80d1889f607565ef60d2e380c50990be70aaf12705c4896fd2af066eb7",
+    "bytes": 4678,
+    "mtime": "2026-11-12T04:00:22.306Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-identity.spec.js",
+    "sha": "656753fe88059d2568e67a2349c67e03c764c932b47593fbeefd0675f5f12322",
+    "bytes": 3691,
+    "mtime": "2026-11-12T04:29:38.510Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-last-round.spec.js",
+    "sha": "45e2cbb22122fbe4ab566edb8797ad5ae27992eca357228962ac2153aa581339",
+    "bytes": 3282,
+    "mtime": "2026-11-12T10:40:47.891Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-main-source-inherit.spec.js",
+    "sha": "6b3728cad7f780e7d4e5eeb537d559126ae3f0b38475b63f7fd2441b6bb558dc",
+    "bytes": 5425,
+    "mtime": "2026-11-14T04:16:23.907Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-notes.spec.js",
+    "sha": "caed357def06433c16a1548adb2a9a9747f7262810c08c447cc3afc3a4943e64",
+    "bytes": 7296,
+    "mtime": "2026-11-14T17:37:18.854Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-other-source-scroll.spec.js",
+    "sha": "4059bab956eddf670388da7e2138dcf9dfc851e0d2eb59217ee159742cd059b3",
+    "bytes": 2989,
+    "mtime": "2026-11-14T04:11:34.916Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-other-sources.spec.js",
+    "sha": "1dc446c283dc3b7b1ec4a9d480d5920f83c7a8cdcc4a29cdfb2b718486a5505a",
+    "bytes": 11727,
+    "mtime": "2026-11-13T20:05:10.981Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-page.spec.js",
+    "sha": "b52ce6a0e6f5b63341bfdc5499351df7e3592a13972e8d4a7cd5c7cc67d46567",
+    "bytes": 18677,
+    "mtime": "2026-11-14T12:40:05.258Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-scroll-edge.spec.js",
+    "sha": "6b602db8a33cfef2c528c3b9e1d8b76c879ab44298a39ddb0d13a8aa8b343025",
+    "bytes": 6575,
+    "mtime": "2026-11-12T07:56:00.264Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-scroll.spec.js",
+    "sha": "7120d12461297cf36ce5648c323dbd7cf88a1b8a1787cfcbdd7e68860f3bbb71",
+    "bytes": 16141,
+    "mtime": "2026-11-14T12:40:12.163Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-split-ratio.spec.js",
+    "sha": "204255c7e05467d9d7eb1f41792b13e6242c437de63a5b65c5b231ae830c4f3f",
+    "bytes": 3272,
+    "mtime": "2026-11-12T04:29:33.695Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/task-sup.spec.js",
+    "sha": "0fedc2c89d1eac2fc975260ee57e736189d7692d2a4c8175186cf904c77b4a03",
+    "bytes": 11761,
+    "mtime": "2026-11-14T14:36:44.060Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/_port-payload.js",
+    "sha": "b9def1a8a5603f80d42d344f9ca26e0ba468763b809eaa8312e6b9ddb3430a21",
+    "bytes": 4343,
+    "mtime": "2026-11-13T18:16:15.524Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/_results-payload.js",
+    "sha": "930acdb1b225e15032227fbdb02c473d75177dc568c63aac7133f72a5b95aaec",
+    "bytes": 4766,
+    "mtime": "2026-11-14T15:47:36.525Z"
+  },
+  {
+    "path": "tests/e2e/dashboard/_task-payload.js",
+    "sha": "d2d2e057b418d92e08f74a0c0034e79237a90783a3b182e2838fb34ed62981f8",
+    "bytes": 10910,
+    "mtime": "2026-11-14T14:29:41.959Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/m3-env.js",
+    "sha": "8e3477c91aff244dae99df16925f212d4660e228958f9aa21d7ce88e23837edc",
+    "bytes": 7785,
+    "mtime": "2026-11-08T10:51:35.268Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/m5-env.js",
+    "sha": "33b40e3077284a396033a82d3939fc7659386851e9ed1dbd06e2de341dffdbee",
+    "bytes": 3971,
+    "mtime": "2026-11-14T09:00:51.636Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/platform-env.js",
+    "sha": "0de710064e359275aef3e8cc54b9c73c1faabd57e8c3c989ab25c50b8362e277",
+    "bytes": 2698,
+    "mtime": "2026-11-14T08:25:05.732Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/proof.js",
+    "sha": "880ef12587bd817e47a0e71c64cb9160c6d7fe895e568426ee4c0c66c11eaf7d",
+    "bytes": 2686,
+    "mtime": "2026-11-09T21:41:44.680Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/waterfall-env.js",
+    "sha": "4500e4de2847550b67eb431649755b98514eeeca92e6569e884bc7b7899e8a2b",
+    "bytes": 7757,
+    "mtime": "2026-11-15T17:38:58.118Z"
+  },
+  {
+    "path": "tests/e2e/fixtures/workbench-seed.js",
+    "sha": "78176fdd8b4f16b2ea8631ff5a71954e78d74f99559cf252795a8269c4f5cefb",
+    "bytes": 2005,
+    "mtime": "2026-11-10T15:20:30.760Z"
+  },
+  {
+    "path": "tests/e2e/platform-accounts.spec.js",
+    "sha": "65d6b8efb6f64363248c9b678c0a94968132620efadcb16297c5b03184a25233",
+    "bytes": 4008,
+    "mtime": "2026-11-09T20:58:01.978Z"
+  },
+  {
+    "path": "tests/e2e/platform-connection.spec.js",
+    "sha": "584f854891ab58c4430275d1f19f090e0a0c49e72bb1158bfc9bf9ae484d35d2",
+    "bytes": 2774,
+    "mtime": "2026-11-09T20:58:02.009Z"
+  },
+  {
+    "path": "tests/e2e/review-workbench-decide.spec.js",
+    "sha": "728c28ceed861321e0c721a54b0d224b2933d4762ff5538daea2d4c4b45a8418",
+    "bytes": 8482,
+    "mtime": "2026-11-10T15:21:46.204Z"
+  },
+  {
+    "path": "tests/e2e/review-workbench-failure.spec.js",
+    "sha": "f0436358271b450439205502e74c1a265582af52750305a9d2eaa28cc820e7d7",
+    "bytes": 8035,
+    "mtime": "2026-11-10T15:22:52.385Z"
+  },
+  {
+    "path": "tests/e2e/review-workbench-list.spec.js",
+    "sha": "b3f05defc4dc9de866b4975fa4490b19539468a78ba902fa36bf66e2bf611905",
+    "bytes": 8927,
+    "mtime": "2026-11-10T15:21:46.166Z"
+  },
+  {
+    "path": "tests/e2e/smoke.spec.js",
+    "sha": "a9fc64bde39b121860bc8f73cf31cc7a8f97cc00a01214dc77c55a26644c6202",
+    "bytes": 631,
+    "mtime": "2026-11-07T20:02:31.137Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/blacklist.spec.js",
+    "sha": "6423e6d8518e4d78e6107ce5a0399912d8cf64cc7f7d38feac277195accd0ce9",
+    "bytes": 8823,
+    "mtime": "2026-11-16T00:10:05.796Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/paging.spec.js",
+    "sha": "252eea60c925808d207cc625e999570dbaf4cfe9561a27a979118dba5a60db5d",
+    "bytes": 18323,
+    "mtime": "2026-11-15T23:49:27.940Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/preview.spec.js",
+    "sha": "5d09daadc6b7c34acdebb084b571f2c604bf0857001002934dc0854fe4239154",
+    "bytes": 3241,
+    "mtime": "2026-11-15T14:45:16.998Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/restart-strict.spec.js",
+    "sha": "c6a6a1d53f7885ce5467e27939139005d5250b3d57160cd80dd76f9d26cba0f2",
+    "bytes": 4923,
+    "mtime": "2026-11-15T23:46:18.197Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/rotate-download.spec.js",
+    "sha": "e9d7cf037e56ca85d8994b9d4b913359fade160967d21c358c93ae52d08934fd",
+    "bytes": 7963,
+    "mtime": "2026-11-16T01:36:57.147Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/tag-display.spec.js",
+    "sha": "1b559141dc2b1b6e1012b54dda5d4183c934ca2bce583de55eecc1efe7316bce",
+    "bytes": 4515,
+    "mtime": "2026-11-15T18:50:23.812Z"
+  },
+  {
+    "path": "tests/e2e/waterfall/waterfall.spec.js",
+    "sha": "1cc9921cd2361b235e5c97b9aea7c046095a7d49ee96c5c95a397ab2e86f1999",
+    "bytes": 16259,
+    "mtime": "2026-11-15T23:46:05.545Z"
+  },
+  {
+    "path": "tests/integration/account-health/actions.test.js",
+    "sha": "6902c29434b29ae4087dff29394c28c2340afd184ce7f27c55e9276981a6548e",
+    "bytes": 17287,
+    "mtime": "2026-11-06T19:50:12.121Z"
+  },
+  {
+    "path": "tests/integration/account-health/runner-core.test.js",
+    "sha": "bbaf55844c89084f9cc506d88fe2f0d911bf2840b68eb2295b1bd439e21cbd68",
+    "bytes": 11310,
+    "mtime": "2026-11-07T14:27:02.168Z"
+  },
+  {
+    "path": "tests/integration/account-health/runner-evidence.test.js",
+    "sha": "90dddc24f74002b378112c75e61ab6cf24bc7e6b9c76bad04b2626d77644dfcc",
+    "bytes": 9492,
+    "mtime": "2026-11-07T14:27:02.170Z"
+  },
+  {
+    "path": "tests/integration/account-health/sse.test.js",
+    "sha": "b5a47f6dc56178915eafeb751468cd3e32198aa701131dddbfcf4baa2e408524",
+    "bytes": 3377,
+    "mtime": "2026-11-07T09:18:08.961Z"
+  },
+  {
+    "path": "tests/integration/account-health/_fixture.js",
+    "sha": "641e5ceebc97aec70c8729d100da579f21c2fe5415e66e857bb466e32566eca7",
+    "bytes": 6799,
+    "mtime": "2026-11-08T10:51:58.544Z"
+  },
+  {
+    "path": "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js",
+    "sha": "13eba57040125ed5dcc890cf43c00cd7e7ffca33c3bf60c17bc160c7d1cdaa98",
+    "bytes": 8344,
+    "mtime": "2026-11-09T20:33:38.257Z"
+  },
+  {
+    "path": "tests/integration/artist-panel/sup-13-restart-snapshot.test.js",
+    "sha": "a2d768d7c8102041562bee2330054e49db2fad4170bbf6ab705117ae00bb72c4",
+    "bytes": 5190,
+    "mtime": "2026-11-09T19:56:05.807Z"
+  },
+  {
+    "path": "tests/integration/attribution/ai-gate.test.js",
+    "sha": "1ecdf47babd90e6462afbcae042336bf6383e0dd41a5cbfd0d924f8f59d523c1",
+    "bytes": 4612,
+    "mtime": "2026-11-08T08:07:59.518Z"
+  },
+  {
+    "path": "tests/integration/attribution/decisions-confirm.test.js",
+    "sha": "5ea0c182c781e5c45eb2da501eec546e2cf05e6dd8e01782564b34a161b46783",
+    "bytes": 9426,
+    "mtime": "2026-11-10T15:01:08.750Z"
+  },
+  {
+    "path": "tests/integration/attribution/decisions-correct.test.js",
+    "sha": "4b9b051ffb2dab9642482f95bf1c78d026f895fa317f9a39f85df8780d8f6e4c",
+    "bytes": 7004,
+    "mtime": "2026-11-10T15:01:35.329Z"
+  },
+  {
+    "path": "tests/integration/attribution/decisions-gate.test.js",
+    "sha": "e0b4fb0f55e53df80aecb83d3bb305d29b9a6dbb4e66613dfa4745f0cf6c6bdf",
+    "bytes": 7625,
+    "mtime": "2026-11-10T15:02:32.266Z"
+  },
+  {
+    "path": "tests/integration/attribution/decisions-undo.test.js",
+    "sha": "fd8ddef8ff354b500a8b2a17ef136c15afab187103834cb0a2f20a340f06fe47",
+    "bytes": 5967,
+    "mtime": "2026-11-10T15:02:59.764Z"
+  },
+  {
+    "path": "tests/integration/attribution/reception.test.js",
+    "sha": "1987e7e61296e8694b0db9edd0c91eb56ecdfa1bd906534bad6c920b988714e2",
+    "bytes": 7771,
+    "mtime": "2026-11-08T09:59:00.821Z"
+  },
+  {
+    "path": "tests/integration/attribution/records-io.test.js",
+    "sha": "99bd4f3e7d48f5af8286cad52021ac3b4f171de585795f8b6328583b447ccd83",
+    "bytes": 13781,
+    "mtime": "2026-11-09T00:45:29.629Z"
+  },
+  {
+    "path": "tests/integration/attribution/repair-flow.test.js",
+    "sha": "975751a8db5d8c397ae7f2121a5ca79ad66221de4bb55d037e7495d8c1571e65",
+    "bytes": 13699,
+    "mtime": "2026-11-08T17:44:49.789Z"
+  },
+  {
+    "path": "tests/integration/attribution/routes.test.js",
+    "sha": "66098bb9c9fa9d5f7aec8a3106250d68cb3f1b5cd38213ae7484e3b0c27331b8",
+    "bytes": 4292,
+    "mtime": "2026-11-08T07:56:21.714Z"
+  },
+  {
+    "path": "tests/integration/attribution/source-preference.test.js",
+    "sha": "4ee1c6661d60279258bcb732a180c950eb556c343858b13d856da9c0a24459ea",
+    "bytes": 7262,
+    "mtime": "2026-11-08T09:59:36.564Z"
+  },
+  {
+    "path": "tests/integration/attribution/sup-06-coop-review-unique.test.js",
+    "sha": "e43ebd9461437698b4fb34d16c0a3f06db9f1a483b8db793a741940fe510ad64",
+    "bytes": 5019,
+    "mtime": "2026-11-08T10:25:22.207Z"
+  },
+  {
+    "path": "tests/integration/attribution/_decide-helpers.js",
+    "sha": "33604e7045bc54325b315a57b8cdbff5dbd9c402809196e7b9ed2bb0c2f1a267",
+    "bytes": 678,
+    "mtime": "2026-11-10T15:00:38.265Z"
+  },
+  {
+    "path": "tests/integration/attribution/_fixture.js",
+    "sha": "c1fd2c31c3dc2102b2f0536705846015a30052aa942f3b8bf3eb65906ec59fcb",
+    "bytes": 4215,
+    "mtime": "2026-11-08T10:52:44.272Z"
+  },
+  {
+    "path": "tests/integration/crawl/b04-r2-seq90-gate.test.js",
+    "sha": "e9cd59b5d59752f1642defd477b44813b643d1887e2405dbf7253edcf107cb70",
+    "bytes": 4045,
+    "mtime": "2026-11-14T10:06:59.963Z"
+  },
+  {
+    "path": "tests/integration/crawl/counters-settlement.test.js",
+    "sha": "288f353297f5345adfd80e87919f038a2af6664999f0bd440bc80fce2749aeff",
+    "bytes": 19506,
+    "mtime": "2026-11-12T13:16:19.894Z"
+  },
+  {
+    "path": "tests/integration/crawl/dashboard-routes.test.js",
+    "sha": "234faa5f2e196f0f87664c88f99786d09dea775241ba9c830277abb620b61227",
+    "bytes": 4785,
+    "mtime": "2026-11-11T10:17:23.829Z"
+  },
+  {
+    "path": "tests/integration/crawl/engine-egress.test.js",
+    "sha": "d38f2ecb158b8fc158cb758a2143eeaa0208301aebf97a0322ed5868aeb6148d",
+    "bytes": 4676,
+    "mtime": "2026-11-10T19:24:46.875Z"
+  },
+  {
+    "path": "tests/integration/crawl/failure-stage.test.js",
+    "sha": "6c3db3f811fc98bf3ab09d87911024793fc3b7c54a611e9117481351fa6ea6f9",
+    "bytes": 11497,
+    "mtime": "2026-11-15T00:59:33.389Z"
+  },
+  {
+    "path": "tests/integration/crawl/gates-flow.test.js",
+    "sha": "a4c545030e3a16dc0248ec3ebf9f0e24ab45c8dd1f6c0fc930353e38ae1169bd",
+    "bytes": 14444,
+    "mtime": "2026-11-10T22:36:42.499Z"
+  },
+  {
+    "path": "tests/integration/crawl/page-facts-backfill.test.js",
+    "sha": "d5c45516f7998fd28d5cee1e90039f4520993d8185159c96cb1dc13f48e5256b",
+    "bytes": 17242,
+    "mtime": "2026-11-13T04:00:41.234Z"
+  },
+  {
+    "path": "tests/integration/crawl/page-facts-pending.test.js",
+    "sha": "e58e8ccf12284b0944799b590a01832bd283461b8dd64fc2de87d2587bee5f60",
+    "bytes": 4583,
+    "mtime": "2026-11-12T15:41:49.773Z"
+  },
+  {
+    "path": "tests/integration/crawl/page-facts-recovery.test.js",
+    "sha": "c0c15b0951a9f5602ec9f88cc61a839b260d6093147a2ebc6479d237a41db3c4",
+    "bytes": 7422,
+    "mtime": "2026-11-12T20:14:47.801Z"
+  },
+  {
+    "path": "tests/integration/crawl/pool-coexistence.test.js",
+    "sha": "fc2fa9b9271b51c586f22cf63f5f1cc43290a484ccb1e71641dc37c115abc59f",
+    "bytes": 2729,
+    "mtime": "2026-11-14T09:52:10.182Z"
+  },
+  {
+    "path": "tests/integration/crawl/port-observer.test.js",
+    "sha": "e384ed0918e081269a93c14f2d8a1da9eda082564edf70372207af8beb3d87b3",
+    "bytes": 9321,
+    "mtime": "2026-11-12T04:34:57.229Z"
+  },
+  {
+    "path": "tests/integration/crawl/rescan-queue.test.js",
+    "sha": "fb0ba76cb857a5f5228d48001512af9e6c323117720ced017eea07d820e3aed4",
+    "bytes": 13435,
+    "mtime": "2026-11-14T19:38:22.023Z"
+  },
+  {
+    "path": "tests/integration/crawl/results-routes.test.js",
+    "sha": "d9ec9f6d5fcc91c3013b391845f225829e0002b50d34727f8e015e04ea07bb5a",
+    "bytes": 12536,
+    "mtime": "2026-11-14T15:47:31.041Z"
+  },
+  {
+    "path": "tests/integration/crawl/rounds.test.js",
+    "sha": "2d50e49e2b6bffb016800341bef0febb28c5a55407c6ae37d3208adcbfcd8cf7",
+    "bytes": 7467,
+    "mtime": "2026-11-11T02:13:04.249Z"
+  },
+  {
+    "path": "tests/integration/crawl/sup-07-paging-no-side-effect.test.js",
+    "sha": "22f324d8d5e1694dd949183cabf727770b3e4125eaed49c747a25b696d0aa372",
+    "bytes": 9908,
+    "mtime": "2026-11-14T14:33:45.354Z"
+  },
+  {
+    "path": "tests/integration/crawl/task-other-sources.test.js",
+    "sha": "d9ff8c70989b180d882842737f4248e6d5e7657357e0819dfb0332d8a18e218d",
+    "bytes": 3865,
+    "mtime": "2026-11-13T18:07:00.786Z"
+  },
+  {
+    "path": "tests/integration/crawl/task-routes-round.test.js",
+    "sha": "90feb8ae39b7d762067a2ab5ed772f584206b43e72b9f21a2ce553cdb958942f",
+    "bytes": 9821,
+    "mtime": "2026-11-13T18:11:07.972Z"
+  },
+  {
+    "path": "tests/integration/crawl/task-routes.test.js",
+    "sha": "46550bf2043df574b45e02c92b7bc7bee8a0ab25a2f056810c5343f05c41605e",
+    "bytes": 16180,
+    "mtime": "2026-11-14T14:24:23.237Z"
+  },
+  {
+    "path": "tests/integration/crawl/ui-prefs-restart.test.js",
+    "sha": "9ac6ce6d4ecbb2bf3dfa53b9997eb969631431b6d877d6b5c404a5c3e9350026",
+    "bytes": 4771,
+    "mtime": "2026-11-12T05:11:06.863Z"
+  },
+  {
+    "path": "tests/integration/crawl/_results-fixture.js",
+    "sha": "007b9cc9ce69aa8955697df8ab0c38816bce9cab81c658bb970438d8d5ce6ad3",
+    "bytes": 2767,
+    "mtime": "2026-11-13T16:01:01.037Z"
+  },
+  {
+    "path": "tests/integration/crawl/_task-fixture.js",
+    "sha": "9e974d846157d4f214cab24ba75bfc7ab000332f6b8482544acbee313534da43",
+    "bytes": 4258,
+    "mtime": "2026-11-13T15:54:48.413Z"
+  },
+  {
+    "path": "tests/integration/identity/b03-r1-seq88.test.js",
+    "sha": "bbf2a5b57feecdd87c43f79dd02d5e45f0b2bb6dfd8b6a03fe6ffc712e4d11ed",
+    "bytes": 7423,
+    "mtime": "2026-11-09T19:53:46.996Z"
+  },
+  {
+    "path": "tests/integration/identity/binding.test.js",
+    "sha": "f184b6ae77badf6a03039ff17e8c5f8df391695295a59196902a792a61a98f9d",
+    "bytes": 11134,
+    "mtime": "2026-11-07T14:03:09.059Z"
+  },
+  {
+    "path": "tests/integration/identity/conflicts.test.js",
+    "sha": "e0e71fcccdae1c5382afe76f2346ba5028e53363a89fafab647ece199981e55f",
+    "bytes": 6738,
+    "mtime": "2026-11-07T14:03:09.060Z"
+  },
+  {
+    "path": "tests/integration/identity/names.test.js",
+    "sha": "a03ec463c0c9c668a0483f89130cd33aaa0efa937ce2e18e5440f9f13fd9ec96",
+    "bytes": 9192,
+    "mtime": "2026-11-06T19:50:13.170Z"
+  },
+  {
+    "path": "tests/integration/identity/repository.test.js",
+    "sha": "8eb60c1608a2bdf558c333c7a0474f7a91ced78844fd365dde5ae806ae2da88c",
+    "bytes": 11967,
+    "mtime": "2026-11-06T19:50:13.172Z"
+  },
+  {
+    "path": "tests/integration/identity/routes.test.js",
+    "sha": "4f5f4183962e0152f1be5e7c8b1291364c25a26eaa019075e5583a0fd12ddb37",
+    "bytes": 10662,
+    "mtime": "2026-11-08T10:53:12.108Z"
+  },
+  {
+    "path": "tests/integration/identity/schema-negative.test.js",
+    "sha": "f21d03702063205f54bb7797cbfc6f28665f1f5775b57aff95431e7e4c9ee1d5",
+    "bytes": 9210,
+    "mtime": "2026-11-15T15:35:04.771Z"
+  },
+  {
+    "path": "tests/integration/identity/transaction.test.js",
+    "sha": "b870f24e1f4a73b7cc4a7243ccdc8ca31a7f9352c0300a6c2a8d11fc9e6014da",
+    "bytes": 5208,
+    "mtime": "2026-11-06T19:50:13.178Z"
+  },
+  {
+    "path": "tests/integration/identity/_fixture.js",
+    "sha": "d45ab95bb7771a07a1698f9282cdb70ee84795b90637570dc2c0ee2c7a538755",
+    "bytes": 3909,
+    "mtime": "2026-11-14T08:25:05.769Z"
+  },
+  {
+    "path": "tests/integration/library/path-config.test.js",
+    "sha": "715943b20ce6ad45331e2acc43adadf3fbedb40b7ac4daafdbebfe9565881e4b",
+    "bytes": 4648,
+    "mtime": "2026-11-06T19:50:13.183Z"
+  },
+  {
+    "path": "tests/integration/library/presence.test.js",
+    "sha": "085b472197a6ec61062bef5b2d97480f3f63a01bc0044a73a91f9ae4f77a93b4",
+    "bytes": 4197,
+    "mtime": "2026-11-06T19:50:13.185Z"
+  },
+  {
+    "path": "tests/integration/library/removal.test.js",
+    "sha": "b199d258074124cc228ef9fb37da3078265c6be2111584382251c60e91e2ca2b",
+    "bytes": 8705,
+    "mtime": "2026-11-08T07:47:00.917Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-core.test.js",
+    "sha": "bc46980e573a44d4cae611b106c9302b4fd52988a7eb742741122c9d492751cc",
+    "bytes": 11201,
+    "mtime": "2026-11-07T14:27:02.155Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-removal.test.js",
+    "sha": "17ae01bb7b4c7e1ac1be93132a89e2a23f6f9f87c43f2b1610fb3873b3ce3fa9",
+    "bytes": 5931,
+    "mtime": "2026-11-07T14:27:02.165Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-rollback-terminal.test.js",
+    "sha": "bd68e12a78ef7d6a122f0eabf881f7410923cdbef0fc803af72656a3eb370cba",
+    "bytes": 13145,
+    "mtime": "2026-11-07T14:27:02.164Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-rollback-undo.test.js",
+    "sha": "262b2c62113882ab2241e7130d7e76e537b6f2d9c83bc7f150cf82aabdc8b5ad",
+    "bytes": 7444,
+    "mtime": "2026-11-07T14:27:02.162Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-rollback-unique.test.js",
+    "sha": "03f7aba16c7929b14ba0e9fd731a66511373a9697416cc7b89b65df8b7ff919c",
+    "bytes": 12142,
+    "mtime": "2026-11-07T14:30:57.977Z"
+  },
+  {
+    "path": "tests/integration/library/renamer-subdir.test.js",
+    "sha": "8c7c58b02cf407a3fa87fc40c370fa2d7de1583867b855937bfa574cc6dd50f7",
+    "bytes": 8232,
+    "mtime": "2026-11-07T14:30:35.318Z"
+  },
+  {
+    "path": "tests/integration/library/routes.test.js",
+    "sha": "0cf0c6a8f0be9a0cd030940459fa507dbd32f773a5d370756f60ac1c952d7a9a",
+    "bytes": 9632,
+    "mtime": "2026-11-08T17:44:53.302Z"
+  },
+  {
+    "path": "tests/integration/library/scanner.test.js",
+    "sha": "858137b39ef33d8ddd5ccfa01c047972925394a439214164f0b0fa329b370f4f",
+    "bytes": 7021,
+    "mtime": "2026-11-06T19:50:13.194Z"
+  },
+  {
+    "path": "tests/integration/library/_fixture.js",
+    "sha": "c9883e175cc6f23de17541ddca4128a4a4517ad7c7ec1fe2bea8bae6d628c268",
+    "bytes": 4597,
+    "mtime": "2026-11-08T10:51:58.569Z"
+  },
+  {
+    "path": "tests/integration/logs/logs-domain.test.js",
+    "sha": "ebf9dd9c14eb7e45d7ae85907628b567a5192cb8dbe7ef4c3cee2fecf0400dc1",
+    "bytes": 13193,
+    "mtime": "2026-11-11T06:15:06.462Z"
+  },
+  {
+    "path": "tests/integration/platform/accounts.test.js",
+    "sha": "fe8fde0d69d5100b6491c4a72220be6bff6e3d3bf41ef640edc2ac6cc87277f1",
+    "bytes": 6000,
+    "mtime": "2026-11-09T10:07:18.083Z"
+  },
+  {
+    "path": "tests/integration/platform/adapters.test.js",
+    "sha": "97b2ec66bb200dc1b91e7c6b90fb4fae77d0ceb157c92f0cfe1d3bb7d64c723d",
+    "bytes": 7312,
+    "mtime": "2026-11-09T02:23:35.807Z"
+  },
+  {
+    "path": "tests/integration/platform/network-health.test.js",
+    "sha": "0df42abd4631152d348ff0d0bd3dd0939c1fa4a148139e84559c4651d6470551",
+    "bytes": 4607,
+    "mtime": "2026-11-09T02:27:54.362Z"
+  },
+  {
+    "path": "tests/integration/platform/port-pool.test.js",
+    "sha": "36c0c6d9f9cc0f06ca3a84f7288f177a791a1bfe91aae2514eead84f74fa4ae7",
+    "bytes": 11914,
+    "mtime": "2026-11-09T03:26:03.047Z"
+  },
+  {
+    "path": "tests/integration/platform/port-qualification.test.js",
+    "sha": "89d04b1c45277a2a3c5d6ef46d74121031ddce2da58eadef1b29ec321d3a773c",
+    "bytes": 10623,
+    "mtime": "2026-11-12T03:13:14.601Z"
+  },
+  {
+    "path": "tests/integration/platform/refresh-verify.test.js",
+    "sha": "46b65c3497b9712fc67d4714e3e1c4f9dcf8086d78dc1484490e3261ccba02e6",
+    "bytes": 4095,
+    "mtime": "2026-11-10T15:28:09.007Z"
+  },
+  {
+    "path": "tests/integration/platform/refresh.test.js",
+    "sha": "579838a90cdc1b1a961f1cd94751b1f42d54cd11087fb3c5cb621b8fe784fc79",
+    "bytes": 12836,
+    "mtime": "2026-11-10T15:29:00.073Z"
+  },
+  {
+    "path": "tests/integration/platform/registry-verify.test.js",
+    "sha": "d1857d7310a19a999a1081d295f63e66276971cc6af3253241f1a4648c97c8e3",
+    "bytes": 5181,
+    "mtime": "2026-11-09T02:32:37.731Z"
+  },
+  {
+    "path": "tests/integration/platform/row13-cross-source.test.js",
+    "sha": "a950087b453208f497c367d679f647fb845945607a78da1519a49f87f5ebc353",
+    "bytes": 17988,
+    "mtime": "2026-11-09T11:30:02.833Z"
+  },
+  {
+    "path": "tests/integration/platform/sessions.test.js",
+    "sha": "fcd78d37aea3fb4ce63e70bb67c831a9328cd7be0510df0f0f53e5aefe59a782",
+    "bytes": 7156,
+    "mtime": "2026-11-09T01:46:37.247Z"
+  },
+  {
+    "path": "tests/integration/platform/works.test.js",
+    "sha": "4b02b5a440134c79eafe698504446c20ecded3b3d8e2ff225b85f2e530bc15f4",
+    "bytes": 6738,
+    "mtime": "2026-11-09T02:14:43.242Z"
+  },
+  {
+    "path": "tests/integration/platform/_fixture.js",
+    "sha": "474f2336a9c6a864142ef39e9793b6bb59dcce30a7ee443501e1c95ac9e90a44",
+    "bytes": 14989,
+    "mtime": "2026-11-09T10:54:36.295Z"
+  },
+  {
+    "path": "tests/integration/platform/_refresh-helpers.js",
+    "sha": "cab104727c9deda3abf5143c6cd5983e5b31ee28f605564645fd90b988599171",
+    "bytes": 5098,
+    "mtime": "2026-11-10T15:27:39.807Z"
+  },
+  {
+    "path": "tests/integration/server/db.test.js",
+    "sha": "6fdd29454af4098c581a81b4c6dcba2895d6dc66b618ccdd0f8187880352c41a",
+    "bytes": 3599,
+    "mtime": "2026-11-13T15:55:09.706Z"
+  },
+  {
+    "path": "tests/integration/server/http.test.js",
+    "sha": "322f383c313e41e223c8b3f095a84641664fecc28815b2c1f60c0dfd3e990ca1",
+    "bytes": 4104,
+    "mtime": "2026-11-08T10:53:12.133Z"
+  },
+  {
+    "path": "tests/integration/waterfall/binding.test.js",
+    "sha": "f4340b1d1f240cec403c89b0fc6d77843cc6b5e3d2b9a49f5bde036a61ff78a5",
+    "bytes": 1985,
+    "mtime": "2026-11-15T09:53:41.168Z"
+  },
+  {
+    "path": "tests/integration/waterfall/prefs-restart.test.js",
+    "sha": "00efc2d8f0d28e0e5fd878f0e7dad539e1a18a6a20bb4a8ef3f4e825bb67d577",
+    "bytes": 4673,
+    "mtime": "2026-11-15T17:19:57.148Z"
+  },
+  {
+    "path": "tests/integration/waterfall/routes.test.js",
+    "sha": "6a0c63241fefa9fdd1e763bffa25f7a146d7b81c827125a3a4366d819cad300c",
+    "bytes": 5335,
+    "mtime": "2026-11-15T23:44:23.276Z"
+  },
+  {
+    "path": "tests/integration/waterfall/snapshot-scope.test.js",
+    "sha": "5ec2122bbce200c264b8e64892a47ddf2c9f0e3f66d585daab9d95fa5cc30787",
+    "bytes": 6981,
+    "mtime": "2026-11-16T01:35:56.475Z"
+  },
+  {
+    "path": "tests/integration/waterfall/sort-key.test.js",
+    "sha": "9b6ec99af54fe2f2fff4cd45010f565840c6d05842ddfc9f4cd171338e7daf1a",
+    "bytes": 2457,
+    "mtime": "2026-11-15T10:01:30.322Z"
+  },
+  {
+    "path": "tests/integration/waterfall/view.test.js",
+    "sha": "9054feb4629a7f4c59955998d9b9755a4b569db46df1d067afe1e9403c85c862",
+    "bytes": 19732,
+    "mtime": "2026-11-16T01:35:56.506Z"
+  },
+  {
+    "path": "tests/integration/waterfall/_waterfall-fixture.js",
+    "sha": "3f1011a4f7501bacccd6303b47a86fb1d7fde15b19a459db5ddbae27c0dd2b91",
+    "bytes": 4631,
+    "mtime": "2026-11-15T09:55:30.078Z"
+  },
+  {
+    "path": "tests/integration/_listen.js",
+    "sha": "c15fe6125c6ad26eac1d5aa4a7b7aaeb8b98c5330c68252e765ec4b9083ea4d2",
+    "bytes": 1865,
+    "mtime": "2026-11-08T11:56:45.061Z"
+  },
+  {
+    "path": "tests/unit/account-health/dependency-direction.test.js",
+    "sha": "d0b35b3d51931acf25c37eb815ce5f5cc6bfb12b06bd495e8c96444a04a9787d",
+    "bytes": 5422,
+    "mtime": "2026-11-09T01:53:23.343Z"
+  },
+  {
+    "path": "tests/unit/account-health/faults.test.js",
+    "sha": "ef6807028e81995b0c7173b64ea4abfc9da5894d8db494135d0b01d34d8db388",
+    "bytes": 7943,
+    "mtime": "2026-11-06T19:50:12.113Z"
+  },
+  {
+    "path": "tests/unit/account-health/human-actions.test.js",
+    "sha": "87170b7b8fbf4e7c4393639cd603ec442561a3475b39d331663f38e4f2271c69",
+    "bytes": 9338,
+    "mtime": "2026-11-06T19:50:12.115Z"
+  },
+  {
+    "path": "tests/unit/account-health/probe-plan.test.js",
+    "sha": "fa3a3c2b36f1d53c6cf1416f086a43889d85cc20d020f6140d3f6ac5523c6980",
+    "bytes": 6326,
+    "mtime": "2026-11-06T19:50:12.111Z"
+  },
+  {
+    "path": "tests/unit/account-health/probe-verdict.test.js",
+    "sha": "190fd27ac85e16412be2cd32bdb9b49f78258ad30b2b5781c958e5e05cd8b6d1",
+    "bytes": 10570,
+    "mtime": "2026-11-06T22:33:05.572Z"
+  },
+  {
+    "path": "tests/unit/attribution/ai-proposals.test.js",
+    "sha": "0b133e068cd165ba20598c743f893cc38ab6f9dcce96026a58ed8da8e08058e1",
+    "bytes": 5594,
+    "mtime": "2026-11-08T07:52:57.365Z"
+  },
+  {
+    "path": "tests/unit/attribution/dependency-direction.test.js",
+    "sha": "905cfb0495ab2df8e5fe42ac751a7c1916bdd6d474b7a94f6d02232cb3e1720b",
+    "bytes": 4368,
+    "mtime": "2026-11-08T07:53:22.104Z"
+  },
+  {
+    "path": "tests/unit/attribution/ownership.test.js",
+    "sha": "429e8aa5fbe8e0c2489dafa59a2fc84818d979e9be49d6c64b2797be1adc137e",
+    "bytes": 10885,
+    "mtime": "2026-11-08T17:39:06.078Z"
+  },
+  {
+    "path": "tests/unit/attribution/reminder-type-negative.test.js",
+    "sha": "ce09f45cc3b10d45add1348faec3c4efbbaa06c333471a03f73fc11c20fe0804",
+    "bytes": 2318,
+    "mtime": "2026-11-08T07:55:23.388Z"
+  },
+  {
+    "path": "tests/unit/attribution/review.test.js",
+    "sha": "130165988f9cf0f6595121211be9c7fd4896c9634256a748d94337ffdfdc24a3",
+    "bytes": 8257,
+    "mtime": "2026-11-08T14:41:13.788Z"
+  },
+  {
+    "path": "tests/unit/attribution/source-links.test.js",
+    "sha": "4c4b5887bdeb4e12e574b34923ba37252f17031beacc0e1398d90c2e14e36883",
+    "bytes": 2655,
+    "mtime": "2026-11-08T15:04:09.118Z"
+  },
+  {
+    "path": "tests/unit/crawl/counters.test.js",
+    "sha": "30fdb26aac6092dc90fa4019283f11e7c84d79cb8243a8752952687fd1dca2f3",
+    "bytes": 8833,
+    "mtime": "2026-11-12T13:16:19.940Z"
+  },
+  {
+    "path": "tests/unit/crawl/engine.test.js",
+    "sha": "1eb0b95bf1c9b6bb4af7abaaf188588379119d9f555bce153a64709c7af6b3ec",
+    "bytes": 15939,
+    "mtime": "2026-11-10T22:02:36.087Z"
+  },
+  {
+    "path": "tests/unit/crawl/gates.test.js",
+    "sha": "7c5fc01530f03262dac7c0784ddb55c0afe69ce24b07ea5d58f7d3205b9748a3",
+    "bytes": 10269,
+    "mtime": "2026-11-10T19:21:13.182Z"
+  },
+  {
+    "path": "tests/unit/crawl/port-observer-query.test.js",
+    "sha": "11ef94c9dfe7fa329572d100442a670218b663db449300e44cb1fdf0535edb79",
+    "bytes": 17983,
+    "mtime": "2026-11-12T04:19:51.357Z"
+  },
+  {
+    "path": "tests/unit/crawl/port-observer.test.js",
+    "sha": "410c859ea1bc10f5654e5e3107726584793b5dbcd0b1d05456fdad1c85894fa7",
+    "bytes": 11541,
+    "mtime": "2026-11-13T18:27:18.190Z"
+  },
+  {
+    "path": "tests/unit/crawl/queue.test.js",
+    "sha": "9d2b8fb883a4b239f82cdf7c9acda04ea26f45b39484965e134d5dc2b46331f6",
+    "bytes": 4474,
+    "mtime": "2026-11-10T19:13:13.621Z"
+  },
+  {
+    "path": "tests/unit/crawl/scheduler.test.js",
+    "sha": "3d7fb1a422e75c5249f2d2da5825e4a0a6b4ef423d1ea60f74af2bcc0cfb9326",
+    "bytes": 6015,
+    "mtime": "2026-11-10T22:02:14.460Z"
+  },
+  {
+    "path": "tests/unit/crawl/scope.test.js",
+    "sha": "6240d4a1c2d64d122ecb31cb5e9c79a0782964b43f2b9cb1bd0787d4470143e3",
+    "bytes": 1627,
+    "mtime": "2026-11-10T19:12:58.317Z"
+  },
+  {
+    "path": "tests/unit/crawl/_crawl-fixture.js",
+    "sha": "cabda2c481a4150816527d4ef5c318348f032e4811fb92e7e15c8ed5db2679d5",
+    "bytes": 2833,
+    "mtime": "2026-11-14T08:25:05.804Z"
+  },
+  {
+    "path": "tests/unit/identity/import-graph.test.js",
+    "sha": "c58207f23a58704902173917b0d0388cfb98ce654bcf13f0a923f78b1cde5fec",
+    "bytes": 2961,
+    "mtime": "2026-11-06T19:50:13.201Z"
+  },
+  {
+    "path": "tests/unit/identity/names.test.js",
+    "sha": "08fc3bcbb74fea88361d683b5e87e3c56a8ac0586f32d0a506d60e8ba59419a1",
+    "bytes": 1078,
+    "mtime": "2026-11-06T19:50:13.203Z"
+  },
+  {
+    "path": "tests/unit/identity/societies.test.js",
+    "sha": "e1939910a9e9f376b639cab6f5587baebcd127f9e60eb87419106f067029766b",
+    "bytes": 7246,
+    "mtime": "2026-11-08T07:56:00.018Z"
+  },
+  {
+    "path": "tests/unit/library/domain-boundary.test.js",
+    "sha": "b5fd0d1865b843ab5b78fb99e71353a38ab962cffcb451f69e9cc93e476ff5a8",
+    "bytes": 2354,
+    "mtime": "2026-11-06T19:50:13.206Z"
+  },
+  {
+    "path": "tests/unit/library/naming.test.js",
+    "sha": "8668e305a2072d748a652adedd374edbf3eb8e7a08a0d0c3803b13b3783e103f",
+    "bytes": 4290,
+    "mtime": "2026-11-06T19:50:13.207Z"
+  },
+  {
+    "path": "tests/unit/logs/journal.test.js",
+    "sha": "3f37e08baccf48bcc1a8220d7120923f38d6714f4893cf25e9bfa3b8ba6dfb8b",
+    "bytes": 9386,
+    "mtime": "2026-11-11T06:14:42.587Z"
+  },
+  {
+    "path": "tests/unit/platform/accounts-repository.test.js",
+    "sha": "b663aa5fa800c57c669921ed40edc162adf2e81fc77282220b61ca4437c427eb",
+    "bytes": 3684,
+    "mtime": "2026-11-09T01:41:51.548Z"
+  },
+  {
+    "path": "tests/unit/platform/adapters-registry.test.js",
+    "sha": "0e325ea7cab182998cb5565b32b20c9d972398b7176aff37f4518c8225a037cf",
+    "bytes": 3150,
+    "mtime": "2026-11-09T02:31:15.515Z"
+  },
+  {
+    "path": "tests/unit/platform/cache-governor.test.js",
+    "sha": "c4cc2cbcc224a27d4683bebdba54d03e4daff0e1db4fdca6f49ffde28155eab8",
+    "bytes": 4742,
+    "mtime": "2026-11-11T09:49:39.255Z"
+  },
+  {
+    "path": "tests/unit/platform/config-boundary.test.js",
+    "sha": "3dc6b67ec6b6e9691208cf2866e9117639cb38462f5144caa6224349796e5bfd",
+    "bytes": 4113,
+    "mtime": "2026-11-09T01:41:15.570Z"
+  },
+  {
+    "path": "tests/unit/platform/connection-state.test.js",
+    "sha": "1290cda7f02bd9a2fc69c43a37357ead816e504ce0d4e2c587cdb6e5180cf137",
+    "bytes": 2017,
+    "mtime": "2026-11-09T05:04:42.905Z"
+  },
+  {
+    "path": "tests/unit/platform/egress-whitelist.test.js",
+    "sha": "4acd07fc197088c326f2adf63a2227be79a86fbe5add2f3c42def011111b121c",
+    "bytes": 5493,
+    "mtime": "2026-11-11T09:21:12.886Z"
+  },
+  {
+    "path": "tests/unit/platform/failure.test.js",
+    "sha": "68d45a1e4d9a45fa0ca1589c5a6200b8cfe1e7863fd9d02dfc5d8555a0da2d53",
+    "bytes": 3086,
+    "mtime": "2026-11-09T02:06:03.784Z"
+  },
+  {
+    "path": "tests/unit/platform/limits.test.js",
+    "sha": "4e38d417cd1a3ec1f4f004a94498c002a63e6f3947489fbb77af94cfb4c7a3f9",
+    "bytes": 3635,
+    "mtime": "2026-11-09T02:57:09.665Z"
+  },
+  {
+    "path": "tests/unit/platform/m7-negatives.test.js",
+    "sha": "53d4c7a1cbb6fc29ad1e106779cd57dc2cdb896e2e499e1ba415220513baedf2",
+    "bytes": 10089,
+    "mtime": "2026-11-15T18:50:06.104Z"
+  },
+  {
+    "path": "tests/unit/platform/port-pool-dispatch.test.js",
+    "sha": "7837165e4936456556f336ae30ec74e167c5718cf10d393ec85c7371f2c0cf47",
+    "bytes": 6540,
+    "mtime": "2026-11-10T15:17:34.815Z"
+  },
+  {
+    "path": "tests/unit/platform/port-pool-eligibility.test.js",
+    "sha": "786f0dd78cb95ef9816b139ddccd8669195dc450168ec1b88c6bcb37090c4447",
+    "bytes": 7121,
+    "mtime": "2026-11-10T15:15:52.089Z"
+  },
+  {
+    "path": "tests/unit/platform/port-pool-helpers.js",
+    "sha": "7de00095f525f836f7965601e2ddc5b63be8ef52d2012383942bfaa7f767861b",
+    "bytes": 1381,
+    "mtime": "2026-11-12T03:54:04.132Z"
+  },
+  {
+    "path": "tests/unit/platform/port-pool-slots.test.js",
+    "sha": "0b6acc868158e1994002e36ff953ed924a88b2b1dc05b78564dac22525a684dd",
+    "bytes": 6499,
+    "mtime": "2026-11-10T15:17:00.843Z"
+  },
+  {
+    "path": "tests/unit/platform/port-pool-switch.test.js",
+    "sha": "1a2ce45e069df5d986952d2f69f58d4486399ab24e70fee0a6eb3b154ed7d9cc",
+    "bytes": 5919,
+    "mtime": "2026-11-10T15:16:32.383Z"
+  },
+  {
+    "path": "tests/unit/platform/port-qualification.test.js",
+    "sha": "1fc3ca80dbaeab846d2e4ffdd46810df81e193ac13679906487f5ea335206262",
+    "bytes": 12766,
+    "mtime": "2026-11-12T02:13:26.581Z"
+  },
+  {
+    "path": "tests/unit/platform/priority.test.js",
+    "sha": "0fe58fbb3352c327c9a5f59f4df094e2f526e2ea9538953d06bd7978073be374",
+    "bytes": 3986,
+    "mtime": "2026-11-09T02:06:03.755Z"
+  },
+  {
+    "path": "tests/unit/platform/sessions.test.js",
+    "sha": "46a1a32a99c99bc65a59c6a2204d5239605229a474e9183bd4a898a8f20012de",
+    "bytes": 2763,
+    "mtime": "2026-11-09T01:36:09.646Z"
+  },
+  {
+    "path": "tests/unit/platform/works-admission.test.js",
+    "sha": "6c36a592e97daf44a641f8d019fcd820c647b4079f950e19371ef965de2d5b23",
+    "bytes": 18080,
+    "mtime": "2026-11-09T11:31:36.272Z"
+  },
+  {
+    "path": "tests/unit/platform/works-availability.test.js",
+    "sha": "3204c1e388989e1250e6e7146365d651547a551c9948b26bd5b83b945c211a67",
+    "bytes": 4677,
+    "mtime": "2026-11-09T02:07:13.122Z"
+  },
+  {
+    "path": "tests/unit/platform/works-metadata.test.js",
+    "sha": "450c004fd23bf357f5351f88d92e330ddb3ff6db11add347410ae83e97014c4f",
+    "bytes": 5998,
+    "mtime": "2026-11-09T02:14:43.241Z"
+  },
+  {
+    "path": "tests/unit/platform/works-versions.test.js",
+    "sha": "edf5152c789059bff7747f0b47d00f1adbe910a613cb26ef8f44918eec0b8a3e",
+    "bytes": 2227,
+    "mtime": "2026-11-09T02:07:59.461Z"
+  },
+  {
+    "path": "tests/unit/server/config.test.js",
+    "sha": "36c7ad2884c3a2592a9346423edfffdb009482490038d4fa399f41d363f146a1",
+    "bytes": 2482,
+    "mtime": "2026-11-06T20:13:32.126Z"
+  },
+  {
+    "path": "tests/unit/server/search-match.test.js",
+    "sha": "1a20acab7e71a8b748891a9d9e34147401cad4b7ae32fe6a100c0ab384ed866b",
+    "bytes": 4287,
+    "mtime": "2026-11-13T18:07:50.967Z"
+  },
+  {
+    "path": "tests/unit/waterfall/external-links.test.js",
+    "sha": "bea2815a0929e3eebd09c97bc654fdafb56805c771b06a45b0b2c6ccdc5ff161",
+    "bytes": 1466,
+    "mtime": "2026-11-15T17:19:32.862Z"
+  },
+  {
+    "path": "tests/unit/waterfall/filter.test.js",
+    "sha": "89c3682986b2375cf60020287ea95e4b3b790998b63ead55f2731c0de27ebba1",
+    "bytes": 2588,
+    "mtime": "2026-11-15T17:19:40.954Z"
+  },
+  {
+    "path": "tests/unit/waterfall/layout-model.test.js",
+    "sha": "f769e8f88489a945c4dd7214040209acce1607c1984fca2c0e9a4bebb7ddec37",
+    "bytes": 4515,
+    "mtime": "2026-11-15T23:44:32.287Z"
+  },
+  {
+    "path": "tests/unit/waterfall/paging.test.js",
+    "sha": "4f576c41438a30ed398392d5ac96f999ff84f6107f273c81c51b90500716f269",
+    "bytes": 2378,
+    "mtime": "2026-11-15T09:51:23.593Z"
+  },
+  {
+    "path": "tests/unit/waterfall/single-representation.test.js",
+    "sha": "d2b298136274f8f9f46e538fb097b135f45b99dae95178d26f6c3921811ed969",
+    "bytes": 2475,
+    "mtime": "2026-11-15T14:38:04.000Z"
+  },
+  {
+    "path": "tests/unit/waterfall/sort-key.test.js",
+    "sha": "5dc70f336b9924ccaeb1f3857a4002928ba4e57786c2f06e87cb650a3599731c",
+    "bytes": 6423,
+    "mtime": "2026-11-15T11:17:47.511Z"
+  },
+  {
+    "path": "tests/unit/waterfall/waterfall-model.test.js",
+    "sha": "8f128343032b6f5c14873f250e34bb4b08be1b15e21c1b19048b002221358b42",
+    "bytes": 2518,
+    "mtime": "2026-11-15T18:50:14.627Z"
+  },
+  {
+    "path": "tests/unit/web/artist-panel-model.test.js",
+    "sha": "cc5dd61dfbac23778cdac2ba82e866adaf467467a6492390615aecd77340a86a",
+    "bytes": 2523,
+    "mtime": "2026-11-10T15:14:01.363Z"
+  },
+  {
+    "path": "tests/unit/web/other-sources-state.test.js",
+    "sha": "b31e6057cc3d45bb53f8ea4a92081d817522f4d2e29297b779f44f4151d25b72",
+    "bytes": 3302,
+    "mtime": "2026-11-13T20:04:36.787Z"
+  },
+  {
+    "path": "tests/unit/web/results-format.test.js",
+    "sha": "cff21d5d0835d106d5e615f816ba39ba725a251831592974d25739664c9b27f8",
+    "bytes": 1304,
+    "mtime": "2026-11-13T15:30:08.609Z"
+  },
+  {
+    "path": "tests/unit/web/review-feedback.test.js",
+    "sha": "2f903f0a73916bc6257f124f060e4e67bfdb570ff6eedc92298d701da35b70f4",
+    "bytes": 1162,
+    "mtime": "2026-11-09T00:46:39.712Z"
+  },
+  {
+    "path": "tests/unit/web/routes-m4.test.js",
+    "sha": "ae4aecc427fd2eeca60125682ebb227dc75b180048378026c5f72476903a0a4f",
+    "bytes": 2000,
+    "mtime": "2026-11-11T14:52:20.868Z"
+  },
+  {
+    "path": "tests/unit/web/routes.test.js",
+    "sha": "3968c5cd157c940231b5b75e5ab3f436b2f7e46e7eb2beb6c5b74b974019de87",
+    "bytes": 2046,
+    "mtime": "2026-11-11T14:52:02.489Z"
+  },
+  {
+    "path": "tests/unit/web/scroll-visibility.test.js",
+    "sha": "c64d912d8ef8a85630ebad483046866633fa1f5588292f645ff44a5d1dcfe0bb",
+    "bytes": 5263,
+    "mtime": "2026-11-12T07:55:08.606Z"
+  },
+  {
+    "path": "tests/unit/web/store.test.js",
+    "sha": "e0ac8db223860df7db6f2aff2efe3449bd5e4d3406b975f63e1bb9156aea85e2",
+    "bytes": 3051,
+    "mtime": "2026-11-12T02:20:59.595Z"
+  },
+  {
+    "path": "tests/unit/web/task-state.test.js",
+    "sha": "1b76e58c83b3d8cbe1149446092e31effda0c20455e77789aa81cd4a73f7aa4a",
+    "bytes": 18738,
+    "mtime": "2026-11-14T14:29:58.169Z"
+  },
+  {
+    "path": "tests/unit/web/toast-timers.test.js",
+    "sha": "685b9b5873ec81ba70130bc66944b83890a3bc07d02d09077d71ef712e064d3c",
+    "bytes": 5194,
+    "mtime": "2026-11-13T16:43:38.899Z"
+  }
+]

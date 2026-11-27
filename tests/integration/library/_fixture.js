@@ -34,7 +34,7 @@ export function manualScheduler() {
   };
 }
 
-export function libraryFixture(t, { schedule } = {}) {
+export function libraryFixture(t, { schedule, download } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m2-'));
   const libraryRoot = path.join(dir, 'library');
   fs.mkdirSync(libraryRoot);
@@ -58,6 +58,8 @@ export function libraryFixture(t, { schedule } = {}) {
     schedule: schedule ?? ((fn) => setTimeout(fn, 0)),
     attributionRepo,
     repairApproval: review.repairApproval,
+    // 588: redownload endpoint executor injected by the case that needs it.
+    download,
   });
   const routes = [
     ...createIdentityRoutes({ repo: identityRepo }),

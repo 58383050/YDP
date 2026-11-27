@@ -1,0 +1,4 @@
+# GREEN — call residue in platform-env.js
+$ grep -rn "\bcall\b" tests/e2e/fixtures/platform-env.js
+grep_exit=1
+# NOTE: before had 2 hits (:16 import, :18 export); now 0.

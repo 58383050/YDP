@@ -1,0 +1,77 @@
+# E01 红态：任务切换无条件收起「其他来源」父组（338/339 反例）
+
+注入（跑完即还原，还原后 cmp 字节相同）：把 r4 前的旧实现放回两个任务面——
+组件内 data 持有 otherOpen，`taskId()` 里无条件 `this.otherOpen = false`。
+
+场景：任务 3（真实低频 K/Q）展开父组并展开子详情 → 切到任务 1（无低频，整组隐藏）→ 切回任务 3。
+G353 要求父组仍展开（data-open=1）；旧实现为 0。
+
+命令：`npx playwright test tests/e2e/dashboard/task-other-sources.spec.js`
+
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:17:1 › 334 只有主来源的任务：进度/最近一轮/历史三面都不渲染空的「其他来源」组 (686ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:34:1 › 331/332/333 低频来源 K/Q：三面都进统一父组、默认收起、三主卡身份不变 (593ms)
+  x  3 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 336/337/338/339 低频子详情可同时展开；切换对象后子详情重置、父组展开态继承 (5.7s)
+  x  4 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:99:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 336/337/338/339 低频子详情可同时展开；切换对象后子详情重置、父组展开态继承 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('task-source-progress').getByTestId('other-sources')
+    Expected: "1"
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('task-source-progress').getByTestId('other-sources') with timeout 5000ms
+      - waiting for getByTestId('task-source-progress').getByTestId('other-sources')
+        14 × locator resolved to <section class="osg" data-open="0" data-v-080e88b2="" data-v-72de7426="" data-testid="other-sources">…</section>
+           - unexpected value "0"
+
+
+      92 |   await expect(page.getByTestId('task-detail-id')).toHaveText('任务 #3');
+      93 |   const reopened = page.getByTestId('task-source-progress').getByTestId('other-sources');
+    > 94 |   await expect(reopened).toHaveAttribute('data-open', '1');
+         |                          ^
+      95 |   await expect(reopened.getByTestId('other-sources-body')).toBeVisible();
+      96 |   await expect(reopened.getByTestId('other-source-detail')).toHaveCount(0);
+      97 | });
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-sources.spec.js:94:26
+
+    Error Context: test-results\dashboard-task-other-sourc-dec19-子详情可同时展开；切换对象后子详情重置、父组展开态继承-chromium\error-context.md
+
+  2) [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:99:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置 
+
+    Error: expect(locator).toHaveAttribute(expected) failed
+
+    Locator:  getByTestId('task-last-round').getByTestId('other-sources')
+    Expected: "1"
+    Received: "0"
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveAttribute" getByTestId('task-last-round').getByTestId('other-sources') with timeout 5000ms
+      - waiting for getByTestId('task-last-round').getByTestId('other-sources')
+        14 × locator resolved to <section class="osg" data-open="0" data-v-080e88b2="" data-v-effc1497="" data-testid="other-sources">…</section>
+           - unexpected value "0"
+
+
+      116 |   await expect(page.getByTestId('task-detail-id')).toHaveText('任务 #3');
+      117 |   const reopened = page.getByTestId('task-last-round').getByTestId('other-sources');
+    > 118 |   await expect(reopened).toHaveAttribute('data-open', '1');
+          |                          ^
+      119 |   await expect(reopened.getByTestId('other-sources-body')).toBeVisible();
+      120 |   await expect(reopened.getByTestId('other-source-detail')).toHaveCount(0);
+      121 | });
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-sources.spec.js:118:26
+
+    Error Context: test-results\dashboard-task-other-sourc-cca31-轮面：切到无低频任务再切回，父组展开态继承、子详情重置-chromium\error-context.md
+
+  2 failed
+    [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 336/337/338/339 低频子详情可同时展开；切换对象后子详情重置、父组展开态继承 
+    [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:99:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置 
+  2 passed (15.9s)

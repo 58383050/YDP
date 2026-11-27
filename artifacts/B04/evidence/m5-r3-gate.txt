@@ -1,0 +1,99 @@
+# B04 M5 整改 r3 · gate 实际输出（2026-11-14）
+
+环境：Node v24.21.0 / Windows 10 / Chrome 通道 e2e。
+说明：`npm.cmd run build` 与 `npx.cmd playwright test` 在 Git Bash 下会因 cmd.exe 不继承 PATH 报
+`'node' 不是内部或外部命令`（环境问题，与代码无关）；因此 build 以
+`node node_modules/vite/bin/vite.js build` 执行、e2e 在 PowerShell 下以 `npx.cmd playwright test` 执行，
+二者与实际脚本同一条命令链。
+
+## 1) node --test
+命令：`node --test`（完整输出 artifacts/B04/evidence/m5-r3-node.txt）
+```
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.2626ms)
+ℹ tests 864
+ℹ suites 0
+ℹ pass 863
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11325.8138
+```
+
+## 2) node tools/verify-batch-plan.mjs
+```
+
+PASS V1–V7
+```
+
+## 3) node tools/verify-schedule.mjs
+```
+PASS S4 覆盖完整 — 漏 0 条；多 0 条
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+```
+
+## 4) node tools/verify-batch-table.mjs B04
+```
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：已实现 106 / 未实现 205 / 待依赖 4
+PASS BATCH-TABLE B04
+```
+
+## 5) node tools/verify-readers.mjs
+```
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=816
+```
+
+## 6) 单文件体积（代码扩展名，>20000 B）
+命令（PowerShell）：
+```powershell
+$ext = @('.js','.mjs','.cjs','.jsx','.ts','.tsx','.vue','.css','.scss','.sass','.less','.html')
+Get-ChildItem src,tests -Recurse -File | Where-Object { $ext -contains $_.Extension.ToLower() -and $_.Length -gt 20000 }
+```
+```text
+code-ext count=0
+all-file over 20000:
+266981 pinyin-table.json ext=.json
+```
+（`pinyin-table.json` 是拼音读音数据字典，非代码扩展名，`pre-commit` 不拦；见 r1/r2 报告同一说明。）
+
+## 7) vite build
+命令：`node node_modules/vite/bin/vite.js build`（完整输出 artifacts/B04/evidence/m5-r3-build.txt）
+```
+[32m✓[39m 579 modules transformed.
+rendering chunks...
+computing gzip size...
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.31 kB[22m
+[2m../../dist/web/[22m[35massets/index-Czin8n1l.css  [39m[1m[2m752.35 kB[22m[1m[22m[2m │ gzip: 91.17 kB[22m
+[2m../../dist/web/[22m[36massets/index-CC_c36Gt.js   [39m[1m[2m298.84 kB[22m[1m[22m[2m │ gzip: 89.92 kB[22m
+[32m✓ built in 14.41s[39m
+```
+
+## 8) npx playwright test
+命令：`npx.cmd playwright test`（完整输出 artifacts/B04/evidence/m5-r3-e2e.txt）
+```
+  ok 213 [chromium] › tests\e2e\dashboard\results-toasts.spec.js:196:1 › 423 失败态不重置生命期：剩余期从暂停点继续，不重新计满 5 秒 (6.1s)
+
+  213 passed (1.1m)
+```
+
+## 9) 顺序表指针自检（证据表本身）
+命令：`node D:/tmp/m5-check-loc.cjs` / `node D:/tmp/m5-check-symbol.cjs`
+```text
+rows parsed = 121
+loc with line numbers = 302
+issues = 0
+status = {"in":121}
+duplicate seq = []
+loc-with-note checked = 154  zero-token-hit = 0
+```
+
+## 10) 工作树清单哈希（候选指纹）
+```text
+FILES=347 TOTAL_BYTES=2504612 MANIFEST_SHA256=80ece86947df8fbceb3215133e8ace7c5587d80029fa13c60f1c23d4e2ac3b0b
+```
+基线（r3 派单给出）：`FILES=344 TOTAL_BYTES=2481854 MANIFEST_SHA256=acd3f4cf7ff4ed59045ef6b43d09b8be66683c9b8b12ba576d0908d15e8e729c`
+差异：+3 文件（`src/server/crawl/source-order.js`、`tests/integration/crawl/task-other-sources.test.js`、`tests/e2e/dashboard/task-other-sources.spec.js`）。

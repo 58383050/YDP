@@ -1,0 +1,119 @@
+{
+  "domain": "wiring",
+  "modules": [
+    {
+      "id": "wiring/http-routes",
+      "path": "src/server/http/routes.js",
+      "kind": "server",
+      "problem": "把相似只读查询与 DPY 端点挂到既有路由表",
+      "exports": [
+        "createRoutes"
+      ],
+      "dependsOn": [
+        "waterfall/routes#createWaterfallRoutes",
+        "dpy/routes#createDpyRoutes"
+      ],
+      "changeReason": "GM-040/092 HTTP 路由装配",
+      "seqs": [
+        752,
+        755
+      ],
+      "sourceRef": "§4:754, §1:29, §1:32, §2:515-521",
+      "notes": ""
+    },
+    {
+      "id": "wiring/main",
+      "path": "src/server/main.js",
+      "kind": "server",
+      "problem": "按单向顺序装配各域并启动 HTTP 服务",
+      "exports": [
+        "entrypoint"
+      ],
+      "dependsOn": [
+        "wiring/similarity#createDpyFoundation",
+        "wiring/similarity#createSimilarityDomain",
+        "wiring/crawl#createCrawlFoundation",
+        "wiring/crawl#createCrawlEngine",
+        "waterfall/foundation#createWaterfallFoundation",
+        "waterfall/domain#createWaterfallDomain",
+        "wiring/http#createHttp"
+      ],
+      "changeReason": "GM-300/325 组合根单向装配与启动恢复",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:755, §1:21, §2:112-124, §2:564",
+      "notes": "§4:755 为入口文件，无导入消费方；entrypoint 仅标记进程入口，不构成可导入公开面。"
+    },
+    {
+      "id": "wiring/crawl",
+      "path": "src/server/wiring/crawl.js",
+      "kind": "server",
+      "problem": "两阶段装配抓取基础与执行引擎",
+      "exports": [
+        "createCrawlFoundation",
+        "createCrawlEngine"
+      ],
+      "dependsOn": [
+        "crawl/repository#createCrawlRepository",
+        "crawl/scheduler#createScheduler",
+        "crawl/queue#createRescanQueue",
+        "crawl/gates-release#createGates",
+        "crawl/engine#createEngine",
+        "crawl/drain#requestDrain",
+        "crawl/rescan-execution#executeRescanEntry"
+      ],
+      "changeReason": "GM-300/325 抓取域两阶段装配",
+      "seqs": [
+        683,
+        755
+      ],
+      "sourceRef": "§4:756, §1:21, §1:32, §2:564",
+      "notes": "pairs 与 onCrawlSettled 由相似域注入，待依赖 @B06 的封面段不在此层构造。"
+    },
+    {
+      "id": "wiring/similarity",
+      "path": "src/server/wiring/similarity.js",
+      "kind": "server",
+      "problem": "装配相似域并各订阅一次配对完成与封面就绪事件",
+      "exports": [
+        "createDpyFoundation",
+        "createSimilarityDomain"
+      ],
+      "dependsOn": [
+        "dpy/repository#createDpyRepository",
+        "similarity/repository#createSimilarityRepository",
+        "similarity/comparator#comparePair",
+        "similarity/executor#createPairExecutor",
+        "similarity/admission#createSimilarityAdmission",
+        "similarity/runner#createSimilarityRunner",
+        "waterfall/foundation#createWaterfallFoundation",
+        "similarity/executor#subscribePairCompleted"
+      ],
+      "changeReason": "GM-300/319/320 相似域装配与唯一订阅",
+      "seqs": [
+        683,
+        688,
+        689
+      ],
+      "sourceRef": "§4:757, §1:21, §1:26, §1:27, §2:564-565, §3:710-711",
+      "notes": "coverProvider.subscribeCoverSettled 待依赖 @B06，本层只订阅一次。"
+    },
+    {
+      "id": "wiring/http",
+      "path": "src/server/wiring/http.js",
+      "kind": "server",
+      "problem": "组装 HTTP 服务路由与处理器",
+      "exports": [
+        "createHttp"
+      ],
+      "dependsOn": [
+        "wiring/http-routes#createRoutes"
+      ],
+      "changeReason": "GM-040/092 HTTP 装配",
+      "seqs": [],
+      "sourceRef": "§4:758, §2:564",
+      "notes": ""
+    }
+  ]
+}

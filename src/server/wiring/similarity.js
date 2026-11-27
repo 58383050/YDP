@@ -1,0 +1,74 @@
+// B05 M5 相似域组合装配（§2.1 F-13 单向构造）：coverProvider／comparator 就位才构造相似域；
+// 未就位不构造 runner／admission，不写伪事实（§2.4 唯一门）。DPY 域装配归 wiring/dpy.js。
+// 对外只交出两个生产消费面：read（HTTP／瀑布流视图读）与 drive（进页／结算／恢复三处驱动）。
+// runner／admission／executor 是域内构造物，无生产读取方，不外露（最高要求 4）。
+
+import { createSimilarityStores } from '../similarity/repository.js';
+import { createPairExecutor } from '../similarity/executor.js';
+import { createSimilarityAdmission } from '../similarity/admission.js';
+import { createSimilarityRunner } from '../similarity/runner.js';
+import { createSimilarityDrive } from '../similarity/drive.js';
+import { metricsOfPair, comparePair } from '../similarity/comparator.js';
+
+export function createSimilarityDomain({
+  db,
+  crawlRepo,
+  waterfallFoundation,
+  identityRepo,
+  coverProvider,
+  publish,
+  clock,
+  isImportPending,
+  registerImportActivity,
+}) {
+  // 三店各自只回答一个问题（轮／簇／页对），跨店原子提交只在 commit.js。
+  // 组合根按消费方分别注入：executor 只拿页对店，read 只拿轮＋簇读面，runner 拿推进所需面。
+  const stores = createSimilarityStores(db, { clock });
+  const listSelection = () => identityRepo.listSelection();
+  // 相似域对外读面：HTTP 与瀑布流视图只认这里的函数，不拿域包裹对象去猜仓库方法。
+  const read = stores.ports.read;
+  // 封面供货（字节／优先级）归 @B06：未就位不构造执行链，驱动随之空转（不写伪事实）。
+  // 两条分支只在 runner 是否存在分叉，出口由同一处组装（最高要求 5：单一表示）。
+  let runner = null;
+  if (coverProvider) {
+    const executor = createPairExecutor({
+      repository: stores.ports.executor,
+      metricsOfPair,
+      comparePair,
+      factsOf: coverProvider.factsOf,
+    });
+    const admission = createSimilarityAdmission({
+      executor,
+      // 候选识别走已准入公开读面（瀑布流页身份模块导出）；作品归属直接取抓取域归属读面
+      // （不经瀑布流转发）；封面字节与优先级仍归 @B06 供货。
+      admittedPagesOf: waterfallFoundation.repository.admittedPagesOf,
+      artistOf: crawlRepo.artistOfWork,
+      coverOf: coverProvider.coverOf,
+    });
+    const roundSettledOf = ({ artistId, crawlRoundId }) =>
+      crawlRoundId == null ||
+      (crawlRepo.countUnsettledTasksForArtist(crawlRoundId, artistId) === 0 &&
+        crawlRepo.countPendingWorksForArtist(crawlRoundId, artistId) === 0 &&
+        !crawlRepo.hasUnsettledRescanForArtistRound(artistId, crawlRoundId));
+    runner = createSimilarityRunner({
+      // 推进一轮所需面：轮次状态与页集、页对事实读、簇写入与联合提交；不含任何别的问题。
+      repository: stores.ports.runner,
+      executor,
+      publish,
+      cardsOf: waterfallFoundation.repository.cardsOf,
+      // 轮级判定＝可见全流（当前勾选∪本轮画师）在持久偏好模式下是否重排
+      // （唯一事实；前端只透传，不自行比较可见序）。
+      orderOf: waterfallFoundation.orderProjection.orderKeys,
+      // 名单读面与 760/761 同源：完成判定的投影范围取当前勾选，不另立第二份名单。
+      visibleArtistIdsOf: listSelection,
+      relatedRoundOf: (artistId) => crawlRepo.latestTaskRoundForArtist(artistId),
+      roundSettledOf,
+      warmAdmitted: admission.warmAdmitted,
+      isImportPending,
+    });
+    executor.subscribePairCompleted((event) => runner.runPending({ artistId: event.artistId }));
+  }
+  const drive = createSimilarityDrive({ runner, listSelection, isImportPending });
+  if (runner) registerImportActivity?.({ busyCount: runner.busyCount, resume: drive.resume });
+  return { read, drive };
+}

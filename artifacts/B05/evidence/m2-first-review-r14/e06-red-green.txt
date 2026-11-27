@@ -1,0 +1,38 @@
+# E06 红→绿（同一探针 e06-probe.mjs；红态＝临时补回 r10 指出的五处修补）
+# 2026-11-16 11:28:35
+
+## 1) 绿态基线
+E06_CHECK store-invalid-passthrough=PASS {"version":"bad","page":0}
+E06_CHECK store-legal-passthrough=PASS {"viewId":"wf-9-1","version":3,"page":2}
+E06_CHECK component-no-repair-expressions=PASS []
+E06_CHECK component-direct-mapping=PASS 
+E06_RESULT=PASS
+GREEN_EXIT=0
+
+## 2) 造红（red.py：五处修补补回）
+RED_APPLIED D:/program files/tools/codeg-YDP/src/web/waterfall/WaterfallPage.vue 13597
+RED_APPLIED D:/program files/tools/codeg-YDP/src/web/shell/store.js 12516
+
+## 3) 红态跑同一探针
+E06_CHECK store-invalid-passthrough=FAIL {"viewId":null,"version":0,"page":1}
+E06_CHECK store-legal-passthrough=PASS {"viewId":"wf-9-1","version":3,"page":2}
+E06_CHECK component-no-repair-expressions=FAIL ["payload.items ??","payload.pageCount ??"]
+E06_CHECK component-direct-mapping=FAIL 
+E06_RESULT=FAIL/3
+RED_EXIT=1
+
+## 4) 按备份还原并复核哈希
+RESTORED src/web/waterfall/WaterfallPage.vue 13586 6766aae6402312c49e06fb0b3066f0ef32c19bab6f39c111c16ce95b4b447ad4 MATCH
+RESTORED src/web/shell/store.js 12453 96ffcd7953663c484a2ec288dbfaf78fd8498249518881b736787f1d85630082 MATCH
+
+## 5) 还原后同一探针转绿
+E06_CHECK store-invalid-passthrough=PASS {"version":"bad","page":0}
+E06_CHECK store-legal-passthrough=PASS {"viewId":"wf-9-1","version":3,"page":2}
+E06_CHECK component-no-repair-expressions=PASS []
+E06_CHECK component-direct-mapping=PASS 
+E06_RESULT=PASS
+GREEN_EXIT=0
+
+## 6) 收尾指纹
+FILE=400 BYTES=26496
+SHA=3a4bc2b2b5c0d259846fe6ffc0d7f57ee45dc7fccbf96c9c43ba412d3396c02d

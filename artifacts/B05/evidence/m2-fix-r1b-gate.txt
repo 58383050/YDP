@@ -1,0 +1,46 @@
+# B05 M2 整改 r1b gate（O-09 补做，2026-11-16T00:41:54+08:00）
+
+$ npm run build（.vue 改动后重建 dist/web 供 e2e）
+✓ built in 15.75s（dist/web/assets/index-DI6K00Ax.js 318.81 kB │ gzip: 95.78 kB）
+
+$ node --test
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.5359ms)
+ℹ tests 935
+ℹ suites 0
+ℹ pass 934
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 18507.9266
+
+$ node node_modules/@playwright/test/cli.js test tests/e2e/waterfall
+  ok 28 [chromium] › tests\e2e\waterfall\waterfall.spec.js:186:1 › B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式） (548ms)
+  ok 29 [chromium] › tests\e2e\waterfall\waterfall.spec.js:231:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 (586ms)
+
+  29 passed (16.8s)
+
+$ node tools/verify-batch-plan.mjs
+PASS V1–V7
+
+$ node tools/verify-schedule.mjs
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+
+$ node tools/verify-batch-table.mjs B05
+PASS BATCH-TABLE B05
+
+$ node tools/verify-readers.mjs
+PASS ZERO-READER keys=867
+
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26332
+SHA=d4cbf3af4ff0cd4b55d3f3e6d0f058b5e85ca036e3cca76d270d98bdc824021b
+
+$ Get-ChildItem src,tests -Recurse -File | Where-Object { $_.Length -gt 20000 }
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json
+388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+ALL_COUNT=2
+CODE_COUNT=0  # 钩子口径（20 KB 机检扩展名清单）
+
+FIX_M2_R1B: PASS
+新指纹：FILE=398 BYTES=26332 SHA=d4cbf3af4ff0cd4b55d3f3e6d0f058b5e85ca036e3cca76d270d98bdc824021b

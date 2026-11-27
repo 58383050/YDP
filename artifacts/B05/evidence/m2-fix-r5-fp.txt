@@ -1,0 +1,13 @@
+B05 M2 · 整改 r5 指纹
+==================================================================
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=1e5589cb18de82a3c4a6f6e58786c69eaf67bc111d695dfddf6c51828542eabf
+
+改前（二审 r3 记录 / r4 收工）：
+FILE=398 BYTES=26348
+SHA=53d0105a98e6e9e47b98984539a4958995fe0db6b417036154112312d01e9615
+
+变化来源：src/web/waterfall/WaterfallPage.vue 11160 → 11906 B（归属判据）；
+          tests/e2e/waterfall/paging.spec.js 6790 → 10408 B（两条交错用例，追加在文件尾）。
+          文件数 398 与清单字节 26348 未变（无增删文件）。

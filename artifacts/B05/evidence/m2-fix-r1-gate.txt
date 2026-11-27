@@ -1,0 +1,38 @@
+# B05 M2 整改 r1 gate（补正版执行，2026-11-16T00:30:47+08:00）
+
+$ node --test
+✔ 410 释放滑块只解除拖动暂停，不提前解除滚轮的 300ms 判定期 (0.5755ms)
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.648ms)
+ℹ tests 935
+ℹ suites 0
+ℹ pass 934
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 18379.6461
+
+$ npx playwright test tests/e2e/waterfall
+  ok 28 [chromium] › tests\e2e\waterfall\waterfall.spec.js:186:1 › B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式） (512ms)
+  ok 29 [chromium] › tests\e2e\waterfall\waterfall.spec.js:231:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 (587ms)
+
+  29 passed (16.8s)
+$ node tools/verify-batch-plan.mjs
+$ node tools/verify-schedule.mjs
+$ node tools/verify-batch-table.mjs B05
+$ node tools/verify-readers.mjs
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=867
+FILE=398 BYTES=26332
+SHA=7ef1c3bb1c03edda20e6c8b780d118f0734556c1e2aa0361e845fe624361e951
+
+$ Get-ChildItem src,tests -Recurse -File | Where-Object { $_.Length -gt 20000 }
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json
+388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+ALL_COUNT=2
+CODE_COUNT=0  # 钩子口径（20 KB 机检扩展名清单）必须为 0
+
+FIX: 6/6
+新指纹：FILE=398 BYTES=26332 SHA=7ef1c3bb1c03edda20e6c8b780d118f0734556c1e2aa0361e845fe624361e951

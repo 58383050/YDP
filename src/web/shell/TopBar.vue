@@ -1,0 +1,233 @@
+<template>
+  <!-- 单条顶栏（seq 106/108/110/991/995）：左页面信息区 ＋ 右七项快捷区；下滚收起、上滑/回顶/
+       聚焦/操作期间恢复。显隐载体＝scroll-visibility 指令（唯一滚动监听），显隐位存 store.shell。 -->
+  <!-- 弹层必须是工具条的兄弟节点：v-app-bar 自带内联 transform（fixed 定位的包含块），
+       放在栏内的 position:fixed 会被裁到 48px 高，弹层落到视口外。 -->
+  <div class="topbar-root">
+    <v-app-bar
+      v-scroll-visibility="scrollBinding"
+      app
+      flat
+      dense
+      color="appBar"
+      class="topbar"
+      :style="cssVars"
+      data-testid="topbar"
+    >
+      <div class="topbar__inner">
+        <TopBarInfo />
+        <TopBarActions
+          ref="actions"
+          :visible="!hidden"
+          :dark="dark"
+          :fullscreen="fullscreen"
+          @action="onAction"
+        />
+      </div>
+      <span v-if="notice !== ''" class="topbar__notice" data-testid="topbar-notice" role="status">{{ notice }}</span>
+    </v-app-bar>
+    <SettingsDialog v-if="settingsOpen" @close="settingsOpen = false" />
+    <ExitConfirmDialog
+      v-if="exitState.confirmOpen"
+      :busy="exitState.phase === 'exiting'"
+      :error="exitState.error"
+      @confirm="onConfirmExit"
+      @cancel="onCancelExit"
+    />
+  </div>
+</template>
+
+<script>
+import TopBarInfo from './TopBarInfo.vue';
+import TopBarActions from './TopBarActions.vue';
+import SettingsDialog from './SettingsDialog.vue';
+import ExitConfirmDialog from './ExitConfirmDialog.vue';
+import { scrollVisibility } from './scroll-visibility.js';
+import { getShell, setTopbarHidden, togglePanel, toggleDownloadPanel } from './store.js';
+import { applyTheme, saveTheme } from './theme-state.js';
+import { requestExit, cancelExit, confirmExit, getExitState } from './exit-flow.js';
+import tokens from './tokens.json';
+
+const T = tokens.topbar;
+const C = tokens.colors;
+
+// 页面滚动适配器：视口滚动事件派发在 window/document 上，元素形态适配为指令认得的容器
+// （scrollTop/scrollSource/addEventListener）——不构成第二套滚动监听，方向判定仍只在指令内。
+const PAGE_SCROLL = {
+  get scrollTop() {
+    return window.scrollY;
+  },
+  scrollSource: window,
+  addEventListener(type, cb) {
+    window.addEventListener(type, cb, { passive: true });
+  },
+  removeEventListener(type, cb) {
+    window.removeEventListener(type, cb);
+  },
+};
+
+export default {
+  name: 'TopBar',
+  components: { TopBarInfo, TopBarActions, SettingsDialog, ExitConfirmDialog },
+  directives: { scrollVisibility },
+  props: {
+    page: { type: String, default: 'home' },
+  },
+  data() {
+    return {
+      settingsOpen: false,
+      exitState: getExitState(),
+      notice: '',
+      fullscreen: false,
+      pointerIn: false,
+    };
+  },
+  computed: {
+    hidden() {
+      return getShell().topbarHidden;
+    },
+    dark() {
+      return this.$vuetify.theme.dark === true;
+    },
+    // 指令值：容器＋「聚焦/按压期间不收起」守卫＋显隐反转通知（写入 store 唯一显隐位）。
+    scrollBinding() {
+      return {
+        getContainer: () => PAGE_SCROLL,
+        shouldHold: () => this.pointerIn || this.$el.contains(document.activeElement),
+        onToggle: (hidden) => setTopbarHidden(hidden),
+      };
+    },
+    cssVars() {
+      const palette = this.dark ? C.dark : C.light;
+      return {
+        '--tb-height': `${T.heightPx}px`,
+        '--tb-gap': `${T.gapPx}px`,
+        '--tb-radius': `${tokens.layout.radiusPx}px`,
+        '--tb-control-size': `${tokens.layout.controlFontSizePx}px`,
+        '--tb-bg': palette.appBar,
+        '--tb-border': palette.border,
+        '--tb-fade-width': `${T.fadeWidthPx}px`,
+        '--tb-hover-bg': this.dark ? T.hoverBackground.dark : T.hoverBackground.light,
+        '--tb-active-bg': this.dark ? T.activeBackground.dark : T.activeBackground.light,
+      };
+    },
+  },
+  watch: {
+    // 路由重新进入瀑布流界面：右区横滚回到首个入口（seq 462；同界面渲染不重置）。
+    page(next, prev) {
+      if (next === 'home' && prev !== 'home' && this.$refs.actions) {
+        this.$refs.actions.resetScrollToStart();
+      }
+    },
+  },
+  mounted() {
+    this.$el.addEventListener('pointerdown', this.onPointerDown);
+    window.addEventListener('pointerup', this.onPointerUp);
+    window.addEventListener('pointercancel', this.onPointerUp);
+    document.addEventListener('fullscreenchange', this.syncFullscreen);
+    document.addEventListener('fullscreenerror', this.onFullscreenError);
+    this.syncFullscreen();
+  },
+  beforeDestroy() {
+    this.$el.removeEventListener('pointerdown', this.onPointerDown);
+    window.removeEventListener('pointerup', this.onPointerUp);
+    window.removeEventListener('pointercancel', this.onPointerUp);
+    document.removeEventListener('fullscreenchange', this.syncFullscreen);
+    document.removeEventListener('fullscreenerror', this.onFullscreenError);
+    clearTimeout(this.noticeTimer);
+  },
+  methods: {
+    onPointerDown() {
+      this.pointerIn = true;
+    },
+    onPointerUp() {
+      this.pointerIn = false;
+    },
+    onAction(action) {
+      if (action === 'artists') togglePanel();
+      else if (action === 'downloads') toggleDownloadPanel();
+      else if (action === 's04') this.openDashboard();
+      else if (action === 'theme') this.toggleTheme();
+      else if (action === 'fullscreen') this.toggleFullscreen();
+      else if (action === 'settings') this.settingsOpen = true;
+      else if (action === 'exit') requestExit();
+    },
+    openDashboard() {
+      location.hash = '#/dashboard'; // 只导航，不触发抓取（seq 130）
+    },
+    toggleTheme() {
+      const next = this.dark ? 'light' : 'dark';
+      applyTheme(next); // 唯一渲染出口
+      saveTheme(next); // 持久化沿用既有 ui-prefs 键
+    },
+    async toggleFullscreen() {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch {
+        this.onFullscreenError();
+      }
+      this.syncFullscreen();
+    },
+    syncFullscreen() {
+      this.fullscreen = document.fullscreenElement != null;
+    },
+    onFullscreenError() {
+      this.fullscreen = document.fullscreenElement != null;
+      this.showNotice('全屏请求被拒绝或当前环境不支持');
+    },
+    showNotice(text) {
+      this.notice = text;
+      clearTimeout(this.noticeTimer);
+      this.noticeTimer = setTimeout(() => {
+        this.notice = '';
+      }, tokens.notice.durationMs);
+    },
+    onConfirmExit() {
+      return confirmExit();
+    },
+    onCancelExit() {
+      return cancelExit();
+    },
+  },
+};
+</script>
+
+<style scoped>
+.topbar {
+  /* 显隐只位移、不改文档流：作品位置与页面锚点不动（seq 106）。
+     v-app-bar 以行内 style 固定 transform/margin，故本类必须带 !important 才生效。 */
+  transition: transform 150ms ease-out;
+}
+.topbar.sv-hidden {
+  transform: translateY(-100%) !important;
+}
+/* 正在聚焦/输入时不收起（键盘可达）。 */
+.topbar.sv-hidden:focus-within {
+  transform: none !important;
+}
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--tb-gap);
+  width: 100%;
+  min-width: 0;
+  height: var(--tb-height);
+}
+.topbar__notice {
+  position: absolute;
+  top: 100%;
+  left: 8px;
+  padding: 2px 8px;
+  font-size: var(--tb-control-size);
+  color: inherit;
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius);
+  background: var(--tb-bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar {
+    transition: none;
+  }
+}
+</style>

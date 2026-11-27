@@ -1,0 +1,59 @@
+===== (1) 7 条改动指针：改前落点 vs 改后落点（逐字一致核对）=====
+seq 615 src/server/crawl/engine.js:88—91 -> :76—79  START_EQ=true END_EQ=true OK
+   PRE[88]= kind: 'pair',
+   CUR[76]= kind: 'pair',
+   PRE[91]= source: record.source,
+   CUR[79]= source: record.source,
+seq 615 src/server/crawl/engine.js:122—131 -> :110—119  START_EQ=true END_EQ=true OK
+   PRE[122]= repository.updateTask(task.id, { progressJson: JSON.stringify({ account:
+   CUR[110]= repository.updateTask(task.id, { progressJson: JSON.stringify({ account:
+   PRE[131]= // 他轮重试成功（GM-325）也要在本轮发布判定中兑现旧轮残留（不能只跳过不兑现）；
+   CUR[119]= // 他轮重试成功（GM-325）也要在本轮发布判定中兑现旧轮残留（不能只跳过不兑现）；
+seq 621 src/server/crawl/engine.js:94—99 -> :82—87  START_EQ=true END_EQ=true OK
+   PRE[94]= similarityOk: Boolean(similarityReceipt?.ok),
+   CUR[82]= similarityOk: Boolean(similarityReceipt?.ok),
+   PRE[99]= // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
+   CUR[87]= // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
+seq 622 src/server/crawl/engine.js:88—91 -> :76—79  START_EQ=true END_EQ=true OK
+   PRE[88]= kind: 'pair',
+   CUR[76]= kind: 'pair',
+   PRE[91]= source: record.source,
+   CUR[79]= source: record.source,
+seq 626 src/server/crawl/engine.js:138 -> :126  START_EQ=true END_EQ=true OK
+   PRE[138]= }
+   CUR[126]= }
+seq 630 src/server/crawl/engine.js:147—159 -> :135—147  START_EQ=true END_EQ=true OK
+   PRE[147]= const task = scheduler.claimNext();
+   CUR[135]= const task = scheduler.claimNext();
+   PRE[159]= async function enqueueRescan({ retryPass = false } = {}) {
+   CUR[147]= async function enqueueRescan({ retryPass = false } = {}) {
+seq 632 src/server/crawl/engine.js:143—144 -> :131—132  START_EQ=true END_EQ=true OK
+   PRE[143]= // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
+   CUR[131]= // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
+   PRE[144]= // 失败任务独立自动重试一次（615——每次 drain 触发重试一次，持续失败随后续触发继续重试）。
+   CUR[132]= // 失败任务独立自动重试一次（615——每次 drain 触发重试一次，持续失败随后续触发继续重试）。
+BYTE_IDENTICAL 7/7
+
+===== (2) 改后全部 17 个改动文件指针 in-range =====
+seq 205 src/server/crawl/settlement.js:24  CUR_TOTAL=146 IN_RANGE
+seq 259 src/server/crawl/settlement.js:85  CUR_TOTAL=146 IN_RANGE
+seq 615 src/server/crawl/engine.js:76—79  CUR_TOTAL=175 IN_RANGE
+seq 615 engine.js:110—119  CUR_TOTAL=175 IN_RANGE
+seq 621 src/server/crawl/engine.js:82—87  CUR_TOTAL=175 IN_RANGE
+seq 622 src/server/crawl/engine.js:76—79  CUR_TOTAL=175 IN_RANGE
+seq 624 src/server/crawl/engine.js:34—40  CUR_TOTAL=175 IN_RANGE
+seq 625 src/server/main.js:292—294  CUR_TOTAL=363 IN_RANGE
+seq 626 src/server/crawl/engine.js:126  CUR_TOTAL=175 IN_RANGE
+seq 630 src/server/crawl/engine.js:135—147  CUR_TOTAL=175 IN_RANGE
+seq 632 src/server/crawl/engine.js:131—132  CUR_TOTAL=175 IN_RANGE
+seq 635 src/server/crawl/engine.js:47—50  CUR_TOTAL=175 IN_RANGE
+seq 637 src/server/crawl/engine.js:34—40  CUR_TOTAL=175 IN_RANGE
+seq 825 src/server/main.js:41—44  CUR_TOTAL=363 IN_RANGE
+seq 827 main.js:256  CUR_TOTAL=363 IN_RANGE
+seq 1033 src/server/crawl/engine.js:30—74  CUR_TOTAL=175 IN_RANGE
+seq 1038 src/server/crawl/engine.js:47—50  CUR_TOTAL=175 IN_RANGE
+IN_RANGE_CHECK checked=17 over_eof=0
+
+===== (3) 判定字段守恒（改前快照 vs 改后 fill.json）=====
+judge_field_diffs=0 notes_equal=true loc_changed_rows=6 rows=315
+POINTER_FINAL PASS

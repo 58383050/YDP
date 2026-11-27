@@ -13,7 +13,7 @@
 |---|---|
 | 交付形态 | 继承 B03 已定形态（本机 Node + 回环 Web、`node:sqlite`、Vue 2.7.16 + Vuetify 2.7.2），**零新增运行时依赖**（拼音表为仓内数据文件，见 §11 P5） |
 | 规则落点 | 315 / 315 条各有一处主落点，见 §7；引用/汇总行（1015—1018、1067、1078）跟随被引行，不建第二套判定 |
-| 模块数 | 服务端新增 2 域（`crawl` 12 文件、`logs` 4 文件）+ 服务端共用 `search-match.js`（拼音派生）与数据文件 `pinyin-table.json` + 3 份迁移；前端新增 `web/dashboard` 基表 22 文件（§6.1）＋随 M2 补登 `LogsModal.vue` 1＋§14.2 预拆派生文件（落地时补登）+ `shell` 2 模块（`scroll-visibility.js`、`error-report.js`）；既有文件增量接线 11 处（§2.4，其中 1 处为测试白名单登记表） |
+| 模块数 | 服务端新增 2 域（`crawl` 12 文件、`logs` 4 文件）+ 服务端共用 `search-match.js`（拼音派生）与数据文件 `pinyin-table.json` + 6 份迁移（010—015，分配见 §4）；前端新增 `web/dashboard` 基表 22 文件（§6.1）＋随 M2 补登 `LogsModal.vue` 1＋§14.2 预拆派生文件（落地时补登）+ `shell` 2 模块（`scroll-visibility.js`、`error-report.js`）；既有文件增量接线 11 处（§2.4，其中 1 处为测试白名单登记表） |
 | 需你裁定 | 0 项功能未决；`[选择]` 11 项（§11）自决供否决（拼音表数据文件不受 20 KB 钩子拦截，实核见 §18-1） |
 | 待依赖预期 | seq 636—639（入流下游=瀑布流 B05，依赖点 seq 674；1067 汇总行跟随同判不独立登记）、seq 635（封面自动重试补齐=B06，依赖点 seq 747—749）；seq 1033 与 622 不设待依赖——承担链与断言全在本批，回填按 (a)(b)(c) 对实际产物判未实现/已实现（§10.4 承担链）；依赖批收口后由本批改判，不由他批代改 |
 | 他批接缝 | B02（启动轮/准入/端口池/出网白名单）、B03（勾选集/右键菜单/行内状态/SSE/路由）、B05（瀑布流/发布排序 674/主题）、B06（下载两链分离/封面缓存）、B08（导出门控 seq 31）——§14.1 |
@@ -66,7 +66,7 @@ B03 形态（`artifacts/B03/construction-plan.md` §2）全部沿用：本机 No
     ├─ （既有）http / identity / attribution / account-health / library / artist-panel / platform
     ├─ crawl/   抓取轮次域：轮次、调度、队列、门槛入流、结算、统计、端口观测（新）
     ├─ logs/    日志域：保留 30 天、脱敏、查询、诊断包导出（新）
-    └─ node:sqlite 增 010/011/012 三份迁移
+    └─ node:sqlite 增 010—015 六份迁移（012＝M2 结算增量；013＝port_observation（M3）、014＝ui_pref（M4）、015＝crawl_participation（M5），按 §4 显式分配表）
 [浏览器]
     └─ #/dashboard  S04 独立抓取仪表盘（四内页：端口监控/抓取任务/抓取成果/运行状态）＋顶栏专属入口（新）
 ```
@@ -114,7 +114,7 @@ B03 形态（`artifacts/B03/construction-plan.md` §2）全部沿用：本机 No
 
 ### 3.2 硬纪律（沿 B03 §3.2，三条不变）
 
-1. **表只有一个写者**：010 三域表只由 `crawl/repository.js` 写、011 只由 `logs/journal.js` 写、012 只由组合根注入的 prefs 读写器写；跨域只读走查询函数。
+1. **表只有一个写者**：010 三域表只由 `crawl/repository.js` 写、011 只由 `logs/journal.js` 写、014 只由组合根注入的 prefs 读写器写；跨域只读走查询函数。
 2. **同一规则只有一个实现点**：门槛入流只经 `crawl/gates.js`（seq 636 唯一权威，B02 的 90/594 与本批 1067 只引用）；统计口径只经 `crawl/counters.js`；PID 结算只经 `crawl/settlement.js`；端口分配只属 `platform/port-pool.js`（seq 239 的出口登记供给链在 `crawl/port-observer.js`，登记走池既有 `setExitMapping`，不建第二套资格判定）；调度三档只经 `crawl/scheduler.js`；拼音派生只经 `server/search-match.js`；成果页先筛后分页只经 `crawl/results.js`；画师列表名称匹配只经既有 `artist-panel/query.js` 链（`searchArtists` SQL 为包含执行体，拼音命中由 query.js 并集，多词 AND 不引入画师列表）；滚动显隐只经 `shell/scroll-visibility.js`；S04 状态短标签只经 `dashboard/labels.js`；千分位/单位同行只经 `dashboard/format.js`；配色尺寸只经 `tokens.json`。§7 表是这一点的逐条版本。
 3. **依赖单向**：`web → /api → routes → 服务/纯函数 → repository → db`；域间只调用对方导出的用例函数；禁反向 import。
 
@@ -135,7 +135,21 @@ B03 形态（`artifacts/B03/construction-plan.md` §2）全部沿用：本机 No
 
 ## 4. 数据所有权与表
 
-只列表、键、归属；非键列由具体 seq 推出，**不预置没有 seq 支撑的列**。迁移只追加 `010/011/012`，不改 001—009（D2 沿用）。
+只列表、键、归属；非键列由具体 seq 推出，**不预置没有 seq 支撑的列**。本批已落 `010/011/012`；`013/014/015` 按 §4 显式分配表预留（M3/M4/M5 各一号，且号序＝落地序），不改 001—009（D2 沿用）。
+
+**编号硬约束（2026-11-11 主控裁定，M2 一审 r2 P4 触发；二审 r1 E4 修订为显式分配）**：`src/server/db.js:55—56` 为 `if (version <= current) continue`，**同一 `user_version` 只能有一份迁移文件**——后加的同号文件在任何已到该版本的库上被静默跳过（`:51` 的 fail-fast 不触发，故障静默）。已落：`010_crawl.sql`（M1 五表）→ `011_logs.sql`（M2 日志域）→ `012_crawl_settlement.sql`（M2 结算增量：`crawl_work.settlement` 列 ＋ `crawl_round_stat` 表）。
+
+**迁移号显式分配表（唯一权威表示；按里程碑顺序预先分配、互不占用）**：
+
+| 迁移号 | 文件 | 归属里程碑 |
+|---|---|---|
+| 013 | `013_port_observation.sql` | M3（端口观测表） |
+| 014 | `014_ui_pref.sql` | M4（UI 偏好） |
+| 015 | `015_crawl_participation.sql` | M5（成果页参与表） |
+
+**号序必须与落地序严格一致，且严格递增**（不是「只要唯一即可」）。理由在 `src/server/db.js:43—64` 的 `migrate()` 四步：①`:44` `const current = getUserVersion(db)` 读库的 `user_version`；②`:45—49` 扫目录、`:49` `maxVersion` ＝**文件名最大号**；③`:51—53` `current > maxVersion` 才 fail-fast（**目录最大号不因后补低号而变小，所以这条不会触发**）；④`:54—61` 逐份应用，`:56` `if (version <= current) continue`、`:60` 每份应用后 `PRAGMA user_version = ${version}`——即 `user_version` 恒等于**已应用的最大号**。因此后落地的低号文件满足 `version <= current` 被**静默跳过**。由此得两条：① 同一号只归一个里程碑；② **后施工的里程碑只能取比先前已落号更大的号**，不得插号、不得回头补低号（二审 r1 E4 与一审 r5 候选阻断同因：把 014 分给 M5、015 分给 M4 时，M4 先落地推进到 15，M5 后加 014 即被跳过，`crawl_participation` 永不建表）。原「新增迁移一律取当前最大号 + 1」规则作废——它与本表冲突时以本表为准，本表已把后续号一次排定。
+
+本节的**取代效力**：`010_crawl.sql` 头注「`crawl_round_stat` 属 M2、`port_observation` 属 M3、`crawl_participation` 属 M5，随其里程碑追加」是 M1 期的历史记录，已被本节取代——该迁移此后**不再追加任何新表**；原文保留不改，以保证已应用迁移的字节不变（改注释会让「010 与 HEAD 逐字节一致」的证据失效）。
 
 | 迁移 | 表 | 主键 / 唯一 | 归属 | 服务的规则组（seq 例） |
 |---|---|---|---|---|
@@ -143,12 +157,12 @@ B03 形态（`artifacts/B03/construction-plan.md` §2）全部沿用：本机 No
 | | `crawl_task` | id；idx(artist_id,round_id)、idx(status) | crawl | 任务行 131/132、三档 SUP-05、行级状态（B03 只渲染） |
 | | `crawl_task_event` | id；idx(task_id,ts) | crawl | 失败/恢复事件 133/299—312 |
 | | `crawl_work` | id；唯一(round_id,source,work_id) | crawl | 候选/收录/去重/发布 136—142、197—211、636—639 |
-| | `crawl_round_stat` | id；idx(round_id,taken_at) | crawl | 轮次快照 207/244/249（不追溯改写） |
-| | `crawl_participation` | PK(batch_id,artist_id,source) | crawl | 成果页参与 341—347、362—364、383 |
+| | `crawl_participation` | PK(batch_id,artist_id,source) | crawl | 成果页参与 341—347、362—364、383（**M5 建 `015_crawl_participation.sql`（预留号），不追加进 010**） |
 | | `rescan_queue` | id；idx(artist_id,status) | crawl | 重扫队列 624—634 |
-| | `port_observation` | id；idx(port,ts) | crawl | 端口监控 215—247、seq 239 出口登记与冲突证据（exit_ip/verified 列支撑可验证出口互异） |
+| | `port_observation` | id；idx(port,ts) | crawl | 端口监控 215—247、seq 239 出口登记与冲突证据（exit_ip/verified 列支撑可验证出口互异）（**M3 建 `013_port_observation.sql`（预留号），不追加进 010**） |
 | 011_logs.sql | `log_entry` | id；idx(ts) | logs | 825—828、630、1104（后台持久化载体） |
-| 012_ui_pref.sql | `ui_pref` | key PK | crawl（组合根注入读写器） | 282 分栏比例跨重启；SUP-11/13 五类之「UI 偏好」承载；B05 明暗主题（seq 128）届时加自身 key 行 |
+| 012_crawl_settlement.sql | `crawl_round_stat` | id；idx(round_id,taken_at) | crawl | 轮次快照 207/244/249（只追加不改写）；同迁移 `ALTER TABLE crawl_work ADD COLUMN settlement`（259 结算状态机） |
+| 014_ui_pref.sql | `ui_pref` | key PK | crawl（组合根注入读写器） | 282 分栏比例跨重启；SUP-11/13 五类之「UI 偏好」承载；B05 明暗主题（seq 128）届时加自身 key 行 |
 
 ## 5. 接口面与界面边界
 
@@ -222,8 +236,8 @@ S04 内**永不**出现：探活、重试按钮、端口切换、缓存清理、
 
 | 状态 | 存哪 | 生命周期 |
 |---|---|---|
-| 轮次/任务/事件/候选/参与/重扫队列/端口观测/日志 | sqlite 010/011 | 持久 |
-| 分栏比例 | sqlite `ui_pref`（012） | 跨刷新/重启（282） |
+| 轮次/任务/事件/候选/参与/重扫队列/端口观测/日志 | sqlite（迁移归属见 §4 分配表：010 轮次·任务·事件·候选·重扫队列、011 日志、012 结算状态·轮次快照、013 端口观测（M3）、015 参与表（M5）；不在此重复列举） | 持久 |
+| 分栏比例 | sqlite `ui_pref`（014） | 跨刷新/重启（282） |
 | 选中内页、端口展开、四页滚动、筛选与搜索词、成果页页码与来源选择、提示区 | `shell/store.js` | 同次运行（重启清空：SUP-09 页码回 1、D014 任务不恢复） |
 | 提示计时/暂停/锚点 | 组件内 | 提示生命周期（388—412） |
 
@@ -234,7 +248,7 @@ S04 内**永不**出现：探活、重试按钮、端口切换、缓存清理、
 ## 7. 逐条落点表（315 条）
 
 用法：按 seq 回 `artifacts/B04/rule-table.md` 读该行 loc/plan；本表只给落点与层，不重复判定。
-缩写（前缀 `src/server/`）：`R`=crawl/rounds.js、`S`=crawl/scheduler.js、`SC`=crawl/scope.js、`Q`=crawl/queue.js、`G`=crawl/gates.js、`E`=crawl/engine.js、`C`=crawl/counters.js、`ST`=crawl/settlement.js、`RS`=crawl/results.js、`PO`=crawl/port-observer.js、`REPO`=crawl/repository.js、`CR`=crawl/routes.js、`LJ`=logs/journal.js、`LQ`=logs/query.js、`LD`=logs/diagnostics.js、`LR`=logs/routes.js、`SM`=search-match.js（拼音派生，数据文件 pinyin-table.json 同附）、`AQP`=artist-panel/query.js、`M10/11/12`=db/migrations/010_crawl.sql/011_logs.sql/012_ui_pref.sql。
+缩写（前缀 `src/server/`）：`R`=crawl/rounds.js、`S`=crawl/scheduler.js、`SC`=crawl/scope.js、`Q`=crawl/queue.js、`G`=crawl/gates.js、`E`=crawl/engine.js、`C`=crawl/counters.js、`ST`=crawl/settlement.js、`RS`=crawl/results.js、`PO`=crawl/port-observer.js、`REPO`=crawl/repository.js、`CR`=crawl/routes.js、`LJ`=logs/journal.js、`LQ`=logs/query.js、`LD`=logs/diagnostics.js、`LR`=logs/routes.js、`SM`=search-match.js（拼音派生，数据文件 pinyin-table.json 同附）、`AQP`=artist-panel/query.js、`M10/11/12/13/14/15`=db/migrations/010_crawl.sql/011_logs.sql/012_crawl_settlement.sql/013_port_observation.sql/014_ui_pref.sql/015_crawl_participation.sql。
 （前缀 `src/web/`）：`DP`=dashboard/DashboardPage.vue、`PM`=dashboard/PortMonitorPage.vue、`PC`=dashboard/PortCard.vue、`PD`=dashboard/PortCardDetail.vue、`RT`=dashboard/RuntimePage.vue、`TP`=dashboard/TasksPage.vue、`TD`=dashboard/TaskDetail.vue、`TG`=dashboard/TaskGroups.vue、`TSP`=dashboard/TaskSourceProgress.vue、`TFT`=dashboard/TaskFailureTimeline.vue、`TLR`=dashboard/TaskLastRound.vue、`TRS`=dashboard/TaskRoundSummary.vue、`TH`=dashboard/TaskHistory.vue、`RSP`=dashboard/ResultsPage.vue、`RAG`=dashboard/ResultsArtistGroups.vue、`RSB`=dashboard/ResultsSearchBar.vue、`RSF`=dashboard/ResultsSourceFilter.vue、`NAT`=dashboard/NewArtistToasts.vue、`BKC`=dashboard/BatchKpiCards.vue、`OSG`=dashboard/OtherSourcesGroup.vue、`LM`=dashboard/LogsModal.vue、`LAB`=dashboard/labels.js、`FMT`=dashboard/format.js、`SV`=shell/scroll-visibility.js、`ERP`=shell/error-report.js、`STORE`=shell/store.js、`RTE`=shell/routes.js、`TOK`=shell/tokens.json、`AR`=artist-panel/ArtistRow.vue、`ROWST`=artist-panel/RowStatus.vue。
 `EV`=`artifacts/B04/`（登记型/负向枚举的证据载体）。`负向`=只验不存在；`跟随`=不单独实现、验收跟随被引 seq。一条规则只认定第一个文件为主落点。
 
@@ -337,7 +351,7 @@ S04 内**永不**出现：探活、重试按钮、端口切换、缓存清理、
 | 279 | G-CAND-293 | TP | — | UI |
 | 280 | G-CAND-294 | TP | — | UI |
 | 281 | G-CAND-295 | TP | STORE | UI |
-| 282 | G-CAND-296 | TP | M12/CR | UI/DB |
+| 282 | G-CAND-296 | TP | M14/CR | UI/DB |
 | 283 | G-CAND-297 | TP | — | UI |
 | 284 | G-CAND-298 | TP | — | UI |
 | 285 | G-CAND-299 | TP | — | UI |
@@ -648,9 +662,9 @@ S04 内**永不**出现：探活、重试按钮、端口切换、缓存清理、
 |---|---|---:|---|---|---|
 | M1 引擎与队列 | 614—639、1032、1033、1038、1067 | 30 | crawl 域核心（rounds/scheduler/scope/queue/gates/engine/repository）、M10 迁移、`POST /crawl/rescan`、出网白名单 +1 | 三档与插队、FIFO 与合并、门槛入流、重启恢复的 unit+integration 绿；engine 出网守卫测试绿 | `artifacts/B04/evidence/m1-node.txt` |
 | M2 统计口径与日志 | 197—200、205、207、210、248、259、320、435、825—828、1078、1104 | 17 | counters/settlement、轮次快照、logs 域（M11）、日志模态端点、`web/shell/error-report.js` 采集装配（1104） | 计数器反例矩阵、结算时序、30 天保留与脱敏扫描绿；前端异常采集→持久化链 integration 绿（§8.7） | `evidence/m2-node.txt` |
-| M3 S04 壳＋端口监控＋运行状态 | 134、212—243、245—247、251、252、254、255、258、263、268—271、273—277、434、1092、1100、1102、1108 | 56 | `web/dashboard` 壳与四页签、PortMonitorPage/PortCard/PortCardDetail、RuntimePage、M10 观测表接线、PO、SSE `crawl-changed`、顶栏入口与 `#/dashboard` 路由 | 端口卡字段/排序/双卡上限/显隐/脱敏 e2e 绿；239 出口观测登记链 integration 绿（§8.6）；S04 只读探针 0 命中；S09/S10-1/S11/S14 负向枚举 0 命中 | `evidence/m3-e2e.txt`、`m3-node.txt` |
+| M3 S04 壳＋端口监控＋运行状态 | 134、212—243、245—247、251、252、254、255、258、263、268—271、273—277、434、1092、1100、1102、1108 | 56 | `web/dashboard` 壳与四页签、PortMonitorPage/PortCard/PortCardDetail、RuntimePage、端口观测表（`013_port_observation.sql`，M3 预留号独立迁移，**不追加进 010**）接线、PO、SSE `crawl-changed`、顶栏入口与 `#/dashboard` 路由 | 端口卡字段/排序/双卡上限/显隐/脱敏 e2e 绿；239 出口观测登记链 integration 绿（§8.6）；S04 只读探针 0 命中；S09/S10-1/S11/S14 负向枚举 0 命中 | `evidence/m3-e2e.txt`、`m3-node.txt` |
 | M4 S04 抓取任务内页 | 131—133、135—142、201—204、206、208—209、211、244、249、250、260—262、264、267、272、278—319、321—330、432、433、1015—1018 | 86 | TasksPage/TaskDetail/TaskGroups/TaskSourceProgress/TaskFailureTimeline/TaskLastRound/TaskRoundSummary/TaskHistory、labels.js、SV、AR 右键与 ROWST 行内状态 | 双栏/手风琴/时间线/历史全部 e2e 绿；SUP-03/07/12/14/15 断言绿；ROWST 行级状态读写链 integration 绿 | `evidence/m4-e2e.txt`、`m4-sup.txt` |
-| M5 S04 抓取成果内页 | 331—340、341—377、378—431、436—455 | 121 | ResultsPage/RAG/RSB/RSF/NAT/BKC/OSG、SM（+拼音表，服务端）、FMT、M12 | 分页/钳制/直达/搜索族/来源筛选族/提示区全族/三卡全族 e2e+unit 绿；先筛后分页链（§8.9）unit+integration 绿；SUP-04/08/09/10 断言绿 | `evidence/m5-e2e.txt`、`m5-sup.txt` |
+| M5 S04 抓取成果内页 | 331—340、341—377、378—431、436—455 | 121 | ResultsPage/RAG/RSB/RSF/NAT/BKC/OSG、SM（+拼音表，服务端）、FMT、M15 | 分页/钳制/直达/搜索族/来源筛选族/提示区全族/三卡全族 e2e+unit 绿；先筛后分页链（§8.9）unit+integration 绿；SUP-04/08/09/10 断言绿 | `evidence/m5-e2e.txt`、`m5-sup.txt` |
 | M6 收口 | 253、256、257、265、266 | 5 | OPEN_DEFERRED 登记区、门控顺序登记、交付物负向清单、阶段确认登记；B04-R1…R6 与 SUP 十项汇总复核；`fill.json` 回填（内容层→一审） | §1.4 三条同时成立 | `evidence/m6-closeout.md` |
 
 覆盖自检（可复算）：六段范围两两不交——seq 210（主落点 C，counters）计入 M2，M4 为 208—209、211，不含 210；30+17+56+86+121+5 = 315，与 §7 行数相等，无遗漏、无重复（同一 seq 只在主落点里程碑计入；次落点随该里程碑一并交付验证，如 243 的 web 半区随 M5、364 的 RS 出口随 M5、622/635 的引擎半区随 M1）。

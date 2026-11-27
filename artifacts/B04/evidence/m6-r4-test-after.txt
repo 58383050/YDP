@@ -1,0 +1,10 @@
+✔ 632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（双到／2 条 crawl 失败事件／无 running／双终态正确） (61.4265ms)
+ℹ STATE {"result":"fulfilled","visited":["u1","u2","u1"],"queue":[{"artist_id":1,"status":"queued"},{"artist_id":2,"status":"done"}],"running":0,"events":["crawl","crawl"],"tasks":[{"artist_id":1,"status":"failed_retryable","fail_count":1},{"artist_id":2,"status":"done","fail_count":0},{"artist_id":1,"status":"failed_retryable","fail_count":1}]}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226.0848

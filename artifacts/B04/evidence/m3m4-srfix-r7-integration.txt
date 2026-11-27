@@ -1,0 +1,16 @@
+=== 目标集成证据：task-routes-round.test.js（含新增 E09 previous 页夹具） ===
+$ node --test tests/integration/crawl/task-routes-round.test.js
+✔ E02 单画师任务只统计本画师：同轮两画师互不串数（来源进度与最近一轮同口径） (64.4321ms)
+✔ E03 更早历史只含早于当前轮次的轮次：更晚轮次不得混入 (31.7161ms)
+✔ E07 已确认恢复的历史失败不再判当前异常；未恢复失败仍为异常 (24.1174ms)
+✔ E08 最近一轮来源完整详情：未知集合不冒充 0，完整/部分作品数、待确认图片页与已重复图片页可查（不是摘要重复） (24.2763ms)
+✔ E09 已重复图片页＝页级 previous 事实的真实计数：与 newPages 同源，不可核实来源为 null (24.6383ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.9625
+EXIT=0

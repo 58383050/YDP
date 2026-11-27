@@ -1,0 +1,193 @@
+✔ 640 首次收录默认勾选 (103.0449ms)
+✔ 642 posted_at 写入链 (163.9289ms)
+✔ 646 同PID各页独立卡片 (107.3379ms)
+✔ 649 勾选名单持久 (118.5813ms)
+✔ 667 生产调用链 (139.6175ms)
+✔ 112 筛后逻辑分页边界 (859.6928ms)
+✔ 114 超大页归末页原子提交 (933.0739ms)
+✔ 115 冻结与刷新替换 (127.6532ms)
+✔ 4 黑名单经 ui_pref 生效（不删数据） (130.9592ms)
+✔ 645 已删除态 (100.0133ms)
+✖ 650 后台更新保位 (927.4333ms)
+✔ 672 普通批次更新保位（整轮重排例外随 688/M5） (130.7915ms)
+✖ 666 平台内ID序（入库顺序与平台ID序相反） (119.4213ms)
+✔ 642 上传日期非created_at (1.0958ms)
+✔ 647 p0p1连续与簇优先 (0.3626ms)
+✔ 659 补扫不置顶 (1.0354ms)
+✖ 666 平台内ID序与PYD并列 (0.9995ms)
+✖ 667 全局旧到新PYD稳定ID (1.5267ms)
+✔ 674 不置顶 (0.1622ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 15
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4300.7901
+
+✖ failing tests:
+
+test at tests\integration\waterfall\view.test.js:211:1
+✖ 650 后台更新保位 (927.4333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+  +   2,
+  +   3,
+  +   4,
+  +   5,
+  +   6,
+  +   7,
+  +   8,
+  +   9,
+  +   10,
+  +   11,
+  +   12,
+  +   13,
+  +   14,
+  +   15,
+  +   16,
+  +   17,
+  +   18,
+  +   19,
+  +   20,
+  +   21,
+  +   22,
+  +   23,
+  +   24,
+  +   25,
+  +   26,
+  +   27,
+  +   28,
+  +   29,
+  +   30,
+  +   31,
+  +   32,
+  +   33,
+  +   34,
+  +   35,
+  +   36,
+  +   37,
+  +   38,
+  +   39,
+  +   40
+  -   41,
+  -   42,
+  -   43,
+  -   44,
+  -   45
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/view.test.js:222:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+       1,  2,  3,  4,  5,  6,  7,  8,  9, 10,
+      11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+      21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+      31, 32, 33, 34, 35, 36, 37, 38, 39, 40
+    ],
+    expected: [ 41, 42, 43, 44, 45 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\waterfall\view.test.js:251:1
+✖ 666 平台内ID序（入库顺序与平台ID序相反） (119.4213ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+      2,
+  -   1
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/view.test.js:262:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 2 ],
+    expected: [ 2, 1 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\waterfall\sort-key.test.js:65:1
+✖ 666 平台内ID序与PYD并列 (0.9995ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/waterfall/sort-key.test.js:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\waterfall\sort-key.test.js:76:1
+✖ 667 全局旧到新PYD稳定ID (1.5267ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        10,
+        1,
+        '8'
+  ...
+        0,
+  +     '9'
+  -     '3'
+      ],
+      [
+        20,
+        0,
+  +     '3'
+  -     '9'
+      ],
+      [
+        20,
+        2,
+        '2'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/waterfall/sort-key.test.js:86:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 10, 1, '8' ], [ 20, 0, '9' ], [ 20, 0, '3' ], [ 20, 2, '2' ], [ 30, 1, '5' ] ],
+    expected: [ [ 10, 1, '8' ], [ 20, 0, '3' ], [ 20, 0, '9' ], [ 20, 2, '2' ], [ 30, 1, '5' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

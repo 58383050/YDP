@@ -1,0 +1,30 @@
+SUP03 { openGroup: null, titleDisabled: true, titleText: '更早抓取历史 · 暂无记录' }
+TASK_IDENTITY { selectedTaskId: 2, renderedDetailId: null, unavailable: true }
+TASK_IDENTITY_OUT_OF_ORDER { requested: 3, renderedDetailId: null }
+SCROLL_MEMORY { left: 240, right: 460, stored: { left: 240, right: 460 } }
+TABS left true
+TABS right true
+TABS up true
+GROUP_LAYOUT display: flex; flex-direction: column; gap: var(--dash-gap);
+SOURCE_SCROLL true true
+DETAIL_KEYS 6 3 1
+SCROLL_TEST_REFERENCES { 'task-page.spec.js': 0, 'task-scroll.spec.js': 52 }
+UNUSED_LABEL_TEMPLATE_READ false false
+
+=== M3 服务端反例复跑（R1—R5/R11/R12/R14，node D:/tmp/b04m3-server-probe.mjs）===
+R1 [{"port":7911,"last429":{"at":100,"recovered":true,"switchResult":"none"},"events":2},{"port":7912,"last429":null,"events":0}]
+R2 {"nodeState":"unknown","pixivState":"unknown","observedAt":900}
+R3 {"stored":5001,"actualWindow":5001,"covered":true,"runtime":5001,"portRun":5001,"portWindow":5001,"detailEvents":5001}
+R4 {"abnormal":true,"recovered":false,"cleared":false}
+R5 {"stale":true,"nodeRef":"safe-node-B","nodeStale":true}
+R11-registration [{"port":7911,"registered":false,"ip":null},{"port":7912,"registered":false,"ip":null},{"port":7913,"registered":true,"ip":"203.0.113.3"}]
+R11-facts [{"port":7911,"exit":null,"nodeRef":null,"isolation":"unknown"},{"port":7912,"exit":null,"nodeRef":null,"isolation":"unknown"},{"port":7913,"exit":{"ip":"203.0.113.3","at":1000},"nodeRef":null,"isolation":"unique"}]
+R12-status [{"kind":"request","outcome":"5xx","status":503},{"kind":"exit-check","outcome":"ok","status":null}]
+R14 [{"port":7911,"nodeRef":null,"qualification":{"qualified":false,"failedItems":["node_isolation"]}},{"port":7912,"nodeRef":null,"qualification":{"qualified":false,"failedItems":["node_isolation"]}}]
+
+=== M4 服务端反例复跑（R1，node D:/tmp/b04m4-server-probe.mjs）===
+{ artistId: 1, cardCount: 1, Ychecked: 1, lastRoundYchecked: 1 }
+{ artistId: 2, cardCount: 2, Ychecked: 2, lastRoundYchecked: 2 }
+{ oldRoundId: 1, newerRoundId: 2, oldTaskHistoryIds: [] }
+oldSnapshotYchecked 1
+RECOVERED_ANOMALY [ [ 'Y', false ], [ 'P', false ], [ 'D', false ] ]

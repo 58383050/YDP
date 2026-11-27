@@ -1,0 +1,1069 @@
+TAP version 13
+# node:internal/modules/cjs/loader:1568
+#   throw err;
+#   ^
+# Error: Cannot find module 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download'
+#     at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+#     at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+#     at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+#     at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+#     at Module._load (node:internal/modules/cjs/loader:1341:5)
+#     at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+#     at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+#     at node:internal/main/run_main_module:33:47 {
+#   code: 'MODULE_NOT_FOUND',
+#   requireStack: []
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download
+not ok 1 - tests\\unit\\download
+  ---
+  duration_ms: 535.4087
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1030-site-naming.test.js
+not ok 2 - tests\\unit\\download\\1030-site-naming.test.js
+  ---
+  duration_ms: 542.1436
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-site-naming.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1030-yandere-tags-naming.test.js
+not ok 3 - tests\\unit\\download\\1030-yandere-tags-naming.test.js
+  ---
+  duration_ms: 547.7707
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1031-infinite-retry-no-pause.test.js
+not ok 4 - tests\\unit\\download\\1031-infinite-retry-no-pause.test.js
+  ---
+  duration_ms: 551.5756
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1031-infinite-retry-no-pause.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 5 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 2.3263
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 6 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.337
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 7 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.2983
+  type: 'test'
+  ...
+# Subtest: 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+ok 8 - 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+  ---
+  duration_ms: 1.8071
+  type: 'test'
+  ...
+# Subtest: 1066 注入的取件头进入流式请求
+ok 9 - 1066 注入的取件头进入流式请求
+  ---
+  duration_ms: 14.5606
+  type: 'test'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-static-version-selection.test.js
+not ok 7 - tests\\unit\\download\\1066-static-version-selection.test.js
+  ---
+  duration_ms: 481.8417
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-static-version-selection.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 1066 无 Content-Length 的分块响应按实际字节接收
+ok 11 - 1066 无 Content-Length 的分块响应按实际字节接收
+  ---
+  duration_ms: 4.2632
+  type: 'test'
+  ...
+# Subtest: 1066 声明字节与实际不符仍失败
+ok 12 - 1066 声明字节与实际不符仍失败
+  ---
+  duration_ms: 1.5459
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+ok 13 - 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+  ---
+  duration_ms: 37.1693
+  type: 'test'
+  ...
+# Subtest: 1066 完整原图在同一路径上仍成功并可提交
+ok 14 - 1066 完整原图在同一路径上仍成功并可提交
+  ---
+  duration_ms: 96.7202
+  type: 'test'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-streaming-transfer.test.js
+not ok 10 - tests\\unit\\download\\1066-streaming-transfer.test.js
+  ---
+  duration_ms: 470.0068
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-streaming-transfer.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-unknown-version-size.test.js
+not ok 11 - tests\\unit\\download\\1066-unknown-version-size.test.js
+  ---
+  duration_ms: 377.6809
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1066-unknown-version-size.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1070-unfinished-resume.test.js
+not ok 12 - tests\\unit\\download\\1070-unfinished-resume.test.js
+  ---
+  duration_ms: 486.06
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1070-unfinished-resume.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\708-download-boundaries.test.js
+not ok 13 - tests\\unit\\download\\708-download-boundaries.test.js
+  ---
+  duration_ms: 480.3673
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-download-boundaries.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\708-explicit-click-only.test.js
+not ok 14 - tests\\unit\\download\\708-explicit-click-only.test.js
+  ---
+  duration_ms: 455.2503
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-explicit-click-only.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\708-platform-identity.test.js
+not ok 15 - tests\\unit\\download\\708-platform-identity.test.js
+  ---
+  duration_ms: 441.0662
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\708-platform-identity.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\709-cluster-single-member.test.js
+not ok 16 - tests\\unit\\download\\709-cluster-single-member.test.js
+  ---
+  duration_ms: 436.7276
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\709-cluster-single-member.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\710-local-complete-skip.test.js
+not ok 17 - tests\\unit\\download\\710-local-complete-skip.test.js
+  ---
+  duration_ms: 443.4807
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\710-local-complete-skip.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 23 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 1.1602
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 24 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 49.6844
+  type: 'test'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\711-pixiv-page-unit.test.js
+not ok 19 - tests\\unit\\download\\711-pixiv-page-unit.test.js
+  ---
+  duration_ms: 517.896
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\711-pixiv-page-unit.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\712-no-batch-download.test.js
+not ok 20 - tests\\unit\\download\\712-no-batch-download.test.js
+  ---
+  duration_ms: 505.7392
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-no-batch-download.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\712-single-batch-gate.test.js
+not ok 21 - tests\\unit\\download\\712-single-batch-gate.test.js
+  ---
+  duration_ms: 492.1313
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\712-single-batch-gate.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\713-parallel-independent.test.js
+not ok 22 - tests\\unit\\download\\713-parallel-independent.test.js
+  ---
+  duration_ms: 488.2697
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\713-parallel-independent.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\714-continuous-retry.test.js
+not ok 23 - tests\\unit\\download\\714-continuous-retry.test.js
+  ---
+  duration_ms: 488.4747
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\714-continuous-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\715-restart-resume.test.js
+not ok 24 - tests\\unit\\download\\715-restart-resume.test.js
+  ---
+  duration_ms: 492.1338
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\715-restart-resume.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\716-original-format.test.js
+not ok 25 - tests\\unit\\download\\716-original-format.test.js
+  ---
+  duration_ms: 493.2914
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\716-original-format.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\717-panel-progress.test.js
+not ok 26 - tests\\unit\\download\\717-panel-progress.test.js
+  ---
+  duration_ms: 496.0244
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-panel-progress.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\717-task-status-authority.test.js
+not ok 27 - tests\\unit\\download\\717-task-status-authority.test.js
+  ---
+  duration_ms: 493.7042
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\717-task-status-authority.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\718-completed-history.test.js
+not ok 28 - tests\\unit\\download\\718-completed-history.test.js
+  ---
+  duration_ms: 549.9707
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\718-completed-history.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\719-remove-artist-terminates.test.js
+not ok 29 - tests\\unit\\download\\719-remove-artist-terminates.test.js
+  ---
+  duration_ms: 548.391
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\719-remove-artist-terminates.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-file-read-error-retry.test.js
+not ok 30 - tests\\unit\\download\\720-file-read-error-retry.test.js
+  ---
+  duration_ms: 545.8601
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-file-read-error-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-obtained-size-admission.test.js
+not ok 31 - tests\\unit\\download\\720-obtained-size-admission.test.js
+  ---
+  duration_ms: 535.727
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-obtained-size-admission.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-reject-release-retry.test.js
+not ok 32 - tests\\unit\\download\\720-reject-release-retry.test.js
+  ---
+  duration_ms: 541.658
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-reject-release-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+not ok 39 - 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+  ---
+  duration_ms: 165.1984
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-latest-vs-attribution.test.js:23:1'
+  failureType: 'testCodeFailure'
+  error: 'versions.versionIdBefore is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/721-latest-vs-attribution.test.js:34:25)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\721-real-original-skip.test.js
+not ok 34 - tests\\unit\\download\\721-real-original-skip.test.js
+  ---
+  duration_ms: 505.4112
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\721-real-original-skip.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\722-no-automatic-corruption-handling.test.js
+not ok 35 - tests\\unit\\download\\722-no-automatic-corruption-handling.test.js
+  ---
+  duration_ms: 504.4627
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\722-no-automatic-corruption-handling.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\723-single-valid-task.test.js
+not ok 36 - tests\\unit\\download\\723-single-valid-task.test.js
+  ---
+  duration_ms: 504.6131
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\723-single-valid-task.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\724-single-progress-panel.test.js
+not ok 37 - tests\\unit\\download\\724-single-progress-panel.test.js
+  ---
+  duration_ms: 502.1626
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\724-single-progress-panel.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\725-auto-retry-only.test.js
+not ok 38 - tests\\unit\\download\\725-auto-retry-only.test.js
+  ---
+  duration_ms: 539.7831
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\725-auto-retry-only.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+ok 45 - F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+  ---
+  duration_ms: 3.2892
+  type: 'test'
+  ...
+# Subtest: F2 服务模块只导出请求准入公开面，不保留旧名别名
+ok 46 - F2 服务模块只导出请求准入公开面，不保留旧名别名
+  ---
+  duration_ms: 0.9415
+  type: 'test'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\726-shared-content-status.test.js
+not ok 40 - tests\\unit\\download\\726-shared-content-status.test.js
+  ---
+  duration_ms: 482.2991
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\726-shared-content-status.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\727-no-single-image-ignore.test.js
+not ok 41 - tests\\unit\\download\\727-no-single-image-ignore.test.js
+  ---
+  duration_ms: 480.0412
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\727-no-single-image-ignore.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+ok 49 - 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+  ---
+  duration_ms: 21.2066
+  type: 'test'
+  ...
+# Subtest: 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+ok 50 - 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+  ---
+  duration_ms: 3.7622
+  type: 'test'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\728-queue-dedupe.test.js
+not ok 43 - tests\\unit\\download\\728-queue-dedupe.test.js
+  ---
+  duration_ms: 441.9619
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\728-queue-dedupe.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\729-restart-keeps-success.test.js
+not ok 44 - tests\\unit\\download\\729-restart-keeps-success.test.js
+  ---
+  duration_ms: 404.6615
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\729-restart-keeps-success.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\730-restart-from-scratch.test.js
+not ok 45 - tests\\unit\\download\\730-restart-from-scratch.test.js
+  ---
+  duration_ms: 358.9481
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\730-restart-from-scratch.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\731-wait-network-recovery.test.js
+not ok 46 - tests\\unit\\download\\731-wait-network-recovery.test.js
+  ---
+  duration_ms: 316.6753
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\731-wait-network-recovery.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\732-background-progress.test.js
+not ok 47 - tests\\unit\\download\\732-background-progress.test.js
+  ---
+  duration_ms: 278.2928
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\732-background-progress.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\733-panel-history-visible.test.js
+not ok 48 - tests\\unit\\download\\733-panel-history-visible.test.js
+  ---
+  duration_ms: 242.5445
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\733-panel-history-visible.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\734-queue-order-infinite-retry.test.js
+not ok 49 - tests\\unit\\download\\734-queue-order-infinite-retry.test.js
+  ---
+  duration_ms: 204.207
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\734-queue-order-infinite-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\735-skip-without-copy.test.js
+not ok 50 - tests\\unit\\download\\735-skip-without-copy.test.js
+  ---
+  duration_ms: 167.3194
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\735-skip-without-copy.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\737-no-pause-resume-retry.test.js
+not ok 51 - tests\\unit\\download\\737-no-pause-resume-retry.test.js
+  ---
+  duration_ms: 134.5687
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\737-no-pause-resume-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\739-session-history.test.js
+not ok 52 - tests\\unit\\download\\739-session-history.test.js
+  ---
+  duration_ms: 126.8837
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\739-session-history.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# file:///D:/program%20files/tools/codeg-YDP/src/server/download/naming.js:11
+#   buildYandereFileName, dedupeName, toFolderName,
+#   ^^^^^^^^^^^^^^^^^^^^
+# SyntaxError: The requested module '../library/naming.js' does not provide an export named 'buildYandereFileName'
+#     at \#asyncInstantiate (node:internal/modules/esm/module_job:455:21)
+#     at async ModuleJob.run (node:internal/modules/esm/module_job:553:5)
+#     at async node:internal/modules/esm/loader:647:26
+#     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\_fixture.js
+not ok 53 - tests\\unit\\download\\_fixture.js
+  ---
+  duration_ms: 113.5339
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\_fixture.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 15
+# fail 46
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2314.4219

@@ -1,0 +1,37 @@
+﻿
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:36:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 (820ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:73:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 (689ms)
+  x  3 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:97:1 › 275/290 E03 右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题 (5.6s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:97:1 › 275/290 E03 右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题 
+
+    Error: expect(locator).not.toHaveClass(expected) failed
+
+    Locator: getByTestId('task-source-head-P')
+    Expected pattern: not /sv-hidden/
+    Received string: "tsp__head sv-hidden"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toHaveClass" getByTestId('task-source-head-P') with timeout 5000ms
+      - waiting for getByTestId('task-source-head-P')
+        14 × locator resolved to <button type="button" data-v-567d38d0="" aria-expanded="true" class="tsp__head sv-hidden" data-testid="task-source-head-P">…</button>
+           - unexpected value "tsp__head sv-hidden"
+
+
+      109 |   await scrollTo(page, 'task-detail-scroll', top - 60);
+      110 |   expect(await scrollTopOf(page, 'task-detail-scroll')).toBe(top - 60); // 上滑真发生
+    > 111 |   await expect(page.getByTestId('task-source-head-P')).not.toHaveClass(/sv-hidden/);
+          |                                                            ^
+      112 | });
+      113 |
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-scroll-edge.spec.js:111:60
+
+    Error Context: test-results\dashboard-task-scroll-edge-2b041-3-右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:97:1 › 275/290 E03 右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题 
+  2 passed (9.4s)

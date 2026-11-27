@@ -1,0 +1,11 @@
+B05 M2 · 整改 r7 绿态（修后，npm run build 重建 dist 后）
+==================================================================
+命令：node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/paging.spec.js -g "乱序刷新" --output=D:/tmp/b05-r7pw-green
+
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用
+  1 passed (4.9s)
+
+EXIT=0

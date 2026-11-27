@@ -1,0 +1,347 @@
+src/web/waterfall/WaterfallPage.vue:58:    return {
+src/web/waterfall/WaterfallPage.vue:59:      state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
+src/web/waterfall/WaterfallPage.vue:60:      errorMessage: '',
+src/web/waterfall/WaterfallPage.vue:61:      refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
+src/web/waterfall/WaterfallPage.vue:62:      items: [],
+src/web/waterfall/WaterfallPage.vue:63:      pageCount: 0,
+src/web/waterfall/WaterfallPage.vue:64:      pageCountKnown: false,
+src/web/waterfall/WaterfallPage.vue:65:      columns: null, // null＝未设偏好（Masonry 走断点表）
+src/web/waterfall/WaterfallPage.vue:66:      blacklistOpen: false,
+src/web/waterfall/WaterfallPage.vue:67:      ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
+src/web/waterfall/WaterfallPage.vue:68:      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
+src/web/waterfall/WaterfallPage.vue:69:    };
+src/web/waterfall/WaterfallPage.vue:70:  },
+src/web/waterfall/WaterfallPage.vue:92:    async init() {
+src/web/waterfall/WaterfallPage.vue:93:      this.state = 'loading';
+src/web/waterfall/WaterfallPage.vue:94:      try {
+src/web/waterfall/WaterfallPage.vue:95:        // GM-043（seq 648/653）：启动恢复上次选择的筛选模式——经既有 setter 写入会话快照，
+src/web/waterfall/WaterfallPage.vue:96:        // 值原样使用（不猜模式→谓词映射，§18-1），随后同一请求链用它取首屏。
+src/web/waterfall/WaterfallPage.vue:97:        const [anchorPref, strictPref] = await Promise.all([
+src/web/waterfall/WaterfallPage.vue:98:          fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })),
+src/web/waterfall/WaterfallPage.vue:99:          fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
+src/web/waterfall/WaterfallPage.vue:100:        ]);
+src/web/waterfall/WaterfallPage.vue:101:        if (this._isDestroyed) return; // 已销毁：连会话筛选快照也不写（共享态）
+src/web/waterfall/WaterfallPage.vue:102:        setWaterfallStrict(strictPref.value);
+src/web/waterfall/WaterfallPage.vue:103:        const anchor = anchorPref.value ? Number(anchorPref.value) : null;
+src/web/waterfall/WaterfallPage.vue:104:        const qs = viewQuery(this.wf.strict);
+src/web/waterfall/WaterfallPage.vue:105:        if (anchor != null) qs.set('anchorWorkId', String(anchor));
+src/web/waterfall/WaterfallPage.vue:106:        const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
+src/web/waterfall/WaterfallPage.vue:107:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:108:          return r.json();
+src/web/waterfall/WaterfallPage.vue:109:        });
+src/web/waterfall/WaterfallPage.vue:110:        // 已销毁实例的迟到首屏响应：不写共享视图、不写锚点、不滚屏（提交点判活见 applyView）。
+src/web/waterfall/WaterfallPage.vue:111:        if (!this.applyView(payload)) return;
+src/web/waterfall/WaterfallPage.vue:112:        this.state = 'ready';
+src/web/waterfall/WaterfallPage.vue:113:        // seq 651：重启优先回到上次浏览作品附近——服务端已按锚点归属页出画面，这里把
+src/web/waterfall/WaterfallPage.vue:114:        // 锚点卡滚入视口；锚点不在当前视图（anchor=null 响应）时不强制定位。
+src/web/waterfall/WaterfallPage.vue:115:        const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
+src/web/waterfall/WaterfallPage.vue:116:        if (anchorWorkId != null) {
+src/web/waterfall/WaterfallPage.vue:117:          this.$nextTick(() => {
+src/web/waterfall/WaterfallPage.vue:118:            const el = document.querySelector(`[data-work-id="${anchorWorkId}"]`);
+src/web/waterfall/WaterfallPage.vue:119:            if (el) el.scrollIntoView({ block: 'center' });
+src/web/waterfall/WaterfallPage.vue:120:          });
+src/web/waterfall/WaterfallPage.vue:121:        }
+src/web/waterfall/WaterfallPage.vue:122:        this.fetchColumns();
+src/web/waterfall/WaterfallPage.vue:123:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:124:        this.errorMessage = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:125:        this.state = 'error';
+src/web/waterfall/WaterfallPage.vue:126:      }
+src/web/waterfall/WaterfallPage.vue:127:    },
+src/web/waterfall/WaterfallPage.vue:128:    async fetchColumns() {
+src/web/waterfall/WaterfallPage.vue:129:      try {
+src/web/waterfall/WaterfallPage.vue:130:        const pref = await fetch('/api/ui-prefs/waterfall_columns').then((r) => (r.ok ? r.json() : { value: null }));
+src/web/waterfall/WaterfallPage.vue:131:        const n = Number(pref.value);
+src/web/waterfall/WaterfallPage.vue:132:        this.columns = Number.isInteger(n) && n >= 1 ? n : null;
+src/web/waterfall/WaterfallPage.vue:133:      } catch {
+src/web/waterfall/WaterfallPage.vue:134:        this.columns = null; // 偏好缺失不是错误态：如实走断点表
+src/web/waterfall/WaterfallPage.vue:135:      }
+src/web/waterfall/WaterfallPage.vue:136:    },
+src/web/waterfall/WaterfallPage.vue:137:    // 视图提交的唯一入口（首屏/刷新/跳页/加载更多都经此写共享视图）：实例已销毁＝这批响应
+src/web/waterfall/WaterfallPage.vue:138:    // 不属于当前浏览文档，整体不提交（items 与 store 锚点都不写），返回 false 让调用方连随后的
+src/web/waterfall/WaterfallPage.vue:139:    // 滚动、提示一并跳过；判活只看这一处，不另存视图副本、不在错提交后回滚清洗。
+src/web/waterfall/WaterfallPage.vue:140:    applyView(payload, { append = false } = {}) {
+src/web/waterfall/WaterfallPage.vue:141:      if (this._isDestroyed) return false;
+src/web/waterfall/WaterfallPage.vue:142:      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
+src/web/waterfall/WaterfallPage.vue:143:      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
+src/web/waterfall/WaterfallPage.vue:144:      const pageItems = payload.items;
+src/web/waterfall/WaterfallPage.vue:145:      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
+src/web/waterfall/WaterfallPage.vue:146:      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
+src/web/waterfall/WaterfallPage.vue:147:      this.items = append ? [...this.items, ...pageItems] : pageItems;
+src/web/waterfall/WaterfallPage.vue:148:      this.pageCount = payload.pageCount;
+src/web/waterfall/WaterfallPage.vue:149:      this.pageCountKnown = payload.pageCountKnown === true;
+src/web/waterfall/WaterfallPage.vue:150:      setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });
+src/web/waterfall/WaterfallPage.vue:151:      this.writeAnchor();
+src/web/waterfall/WaterfallPage.vue:152:      return true;
+src/web/waterfall/WaterfallPage.vue:153:    },
+src/web/waterfall/WaterfallPage.vue:168:    async seekTo(page, { append = false } = {}) {
+src/web/waterfall/WaterfallPage.vue:169:      // G121 原子提交：在途期由 pendingPage 拦下重复发起（不另存分页状态、不在追加后
+src/web/waterfall/WaterfallPage.vue:170:      // 清洗 items）；「已完成不重复追加」由模板末页入口保证——提交后 page 追上
+src/web/waterfall/WaterfallPage.vue:171:      // pageCount，按钮随 v-if="pageCountKnown && page < pageCount" 消失。
+src/web/waterfall/WaterfallPage.vue:172:      if (this.pendingPage !== null) return;
+src/web/waterfall/WaterfallPage.vue:173:      this.pendingPage = page;
+src/web/waterfall/WaterfallPage.vue:174:      // G-CAND-122：记下请求发起时的视图版本（setWaterfallView 是唯一写入点，不另存视图状态）。
+src/web/waterfall/WaterfallPage.vue:175:      const ownerVersion = this.wf.version;
+src/web/waterfall/WaterfallPage.vue:176:      try {
+src/web/waterfall/WaterfallPage.vue:177:        const qs = pageQuery(this.wf, page);
+src/web/waterfall/WaterfallPage.vue:178:        const payload = await fetch(`/api/waterfall/page?${qs}`).then((r) => {
+src/web/waterfall/WaterfallPage.vue:179:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:180:          return r.json();
+src/web/waterfall/WaterfallPage.vue:181:        });
+src/web/waterfall/WaterfallPage.vue:182:        // 请求发起后视图已换代（刷新/筛选重建）：旧结果与旧错误都不写进新视图
+src/web/waterfall/WaterfallPage.vue:183:        // （不提交画面与页码、不回写锚点、不滚屏）。
+src/web/waterfall/WaterfallPage.vue:184:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:185:        if (!this.applyView(payload, { append })) return;
+src/web/waterfall/WaterfallPage.vue:186:        this.refreshError = '';
+src/web/waterfall/WaterfallPage.vue:187:        if (!append) window.scrollTo(0, 0); // 加载更多保留当前滚动位置（连续浏览）
+src/web/waterfall/WaterfallPage.vue:188:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:189:        // G121/G122：失败保留旧页并给出原因——与刷新失败同一提示位（不建第二套错误状态机）。
+src/web/waterfall/WaterfallPage.vue:190:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:191:        this.refreshError = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:192:      } finally {
+src/web/waterfall/WaterfallPage.vue:193:        this.pendingPage = null;
+src/web/waterfall/WaterfallPage.vue:194:      }
+src/web/waterfall/WaterfallPage.vue:195:    },
+src/web/waterfall/WaterfallPage.vue:196:    loadMore() {
+src/web/waterfall/WaterfallPage.vue:197:      this.seekTo(this.page + 1, { append: true });
+src/web/waterfall/WaterfallPage.vue:198:    },
+src/web/waterfall/WaterfallPage.vue:199:    // seq 653：切换严格/宽松——持久化偏好＋重建视图＋回顶部（回顶义务段）。
+src/web/waterfall/WaterfallPage.vue:200:    async onStrictChange(value) {
+src/web/waterfall/WaterfallPage.vue:201:      setWaterfallStrict(value);
+src/web/waterfall/WaterfallPage.vue:202:      try {
+src/web/waterfall/WaterfallPage.vue:203:        await fetch('/api/ui-prefs/waterfall_strict', {
+src/web/waterfall/WaterfallPage.vue:204:          method: 'PUT',
+src/web/waterfall/WaterfallPage.vue:205:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:206:          body: JSON.stringify({ value }),
+src/web/waterfall/WaterfallPage.vue:207:        });
+src/web/waterfall/WaterfallPage.vue:208:      } catch {
+src/web/waterfall/WaterfallPage.vue:209:        /* 偏好写入失败不阻断重建：本次会话内筛选快照已切换 */
+src/web/waterfall/WaterfallPage.vue:210:      }
+src/web/waterfall/WaterfallPage.vue:211:      await this.refreshView();
+src/web/waterfall/WaterfallPage.vue:212:      window.scrollTo(0, 0);
+src/web/waterfall/WaterfallPage.vue:213:    },
+src/web/waterfall/WaterfallPage.vue:214:    // seq 4/115：名单变更后按当前筛选重建一致性快照、原子替换（GM-048 只读已有数据）。
+src/web/waterfall/WaterfallPage.vue:215:    // G122：失败或仅获不完整投影时不用局部结果覆盖完整旧快照——旧 items 原样保留渲染，
+src/web/waterfall/WaterfallPage.vue:216:    // 失败原因进非阻塞提示（无已提交数据时 state 才可能是 error，由首屏分支处理）。
+src/web/waterfall/WaterfallPage.vue:217:    async refreshView() {
+src/web/waterfall/WaterfallPage.vue:218:      // 归属＝发起时的版本（`setWaterfallView` 仍是唯一写入点）：期间已有更新的刷新提交，
+src/web/waterfall/WaterfallPage.vue:219:      // 本次的失败就不属于当前视图，不写进提示。
+src/web/waterfall/WaterfallPage.vue:220:      const ownerVersion = this.wf.version;
+src/web/waterfall/WaterfallPage.vue:221:      try {
+src/web/waterfall/WaterfallPage.vue:222:        const payload = await fetch('/api/waterfall/refresh', {
+src/web/waterfall/WaterfallPage.vue:223:          method: 'POST',
+src/web/waterfall/WaterfallPage.vue:224:          headers: { 'Content-Type': 'application/json' },
+src/web/waterfall/WaterfallPage.vue:225:          // 刷新只替换本页所属的浏览文档（服务端按 viewId 定位；另一页签的视图不受影响）。
+src/web/waterfall/WaterfallPage.vue:226:          body: JSON.stringify({ strict: this.wf.strict || null, viewId: this.wf.viewId }),
+src/web/waterfall/WaterfallPage.vue:227:        }).then((r) => {
+src/web/waterfall/WaterfallPage.vue:228:          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+src/web/waterfall/WaterfallPage.vue:229:          return r.json();
+src/web/waterfall/WaterfallPage.vue:230:        });
+src/web/waterfall/WaterfallPage.vue:231:        // 快照版本由服务端单调分配（同一文档内）：小于已提交版本＝已被更新的刷新取代，
+src/web/waterfall/WaterfallPage.vue:232:        // 整份丢弃（不提交、不清提示——早退即不触碰 items/store/锚点）。
+src/web/waterfall/WaterfallPage.vue:233:        if (payload.version < this.wf.version) return;
+src/web/waterfall/WaterfallPage.vue:234:        if (!this.applyView(payload)) return;
+src/web/waterfall/WaterfallPage.vue:235:        this.state = 'ready';
+src/web/waterfall/WaterfallPage.vue:236:        this.refreshError = '';
+src/web/waterfall/WaterfallPage.vue:237:      } catch (err) {
+src/web/waterfall/WaterfallPage.vue:238:        if (this.wf.version !== ownerVersion) return;
+src/web/waterfall/WaterfallPage.vue:239:        this.refreshError = String(err?.message ?? err);
+src/web/waterfall/WaterfallPage.vue:240:      }
+src/web/waterfall/WaterfallPage.vue:241:    },
+src/web/waterfall/WaterfallPage.vue:242:    onBlacklistChanged() {
+src/web/shell/store.js:62:  // 冻结视图映射（viewId＋version）、当前页、筛选快照（strict）。页码草稿/预览导航序列/
+src/web/shell/store.js:63:  // 七入口横向滚动位分别随 M3/M4 同一对象扩展；位置锚点持久化不在会话态（走既有
+src/web/shell/store.js:64:  // /api/ui-prefs waterfall_anchor，§2.4 复用——SUP-09/10 页码回第 1 页由进程重建保证）。
+src/web/shell/store.js:65:  waterfallUi: {
+src/web/shell/store.js:66:    viewId: null,
+src/web/shell/store.js:67:    version: 0,
+src/web/shell/store.js:68:    page: 1,
+src/web/shell/store.js:69:    strict: '', // 筛选快照（严格/宽松值；枚举映射不预置，§18-1）
+src/web/shell/store.js:70:  },
+src/web/shell/store.js:71:});
+src/web/shell/store.js:252:// 瀑布流唯一读取入口（返回 observable 内嵌对象本体；组件直改即响应式）。
+src/web/shell/store.js:253:export function getWaterfallUi() {
+src/web/shell/store.js:254:  return uiState.waterfallUi;
+src/web/shell/store.js:255:}
+src/web/shell/store.js:256:
+src/web/shell/store.js:257:// 冻结视图提交（首次加载/刷新/跳页成功后原子写入；页码与画面同源出自响应载荷——
+src/web/shell/store.js:258:// 字段由服务端快照 head 保证，此处按值直传，不做类型/范围修补）。
+src/web/shell/store.js:259:export function setWaterfallView({ viewId, version, page }) {
+src/web/shell/store.js:260:  const wf = uiState.waterfallUi;
+src/web/shell/store.js:261:  wf.viewId = viewId;
+src/web/shell/store.js:262:  wf.version = version;
+src/web/shell/store.js:263:  wf.page = page;
+src/web/shell/store.js:264:}
+src/web/shell/store.js:265:
+src/web/shell/store.js:266:// 筛选快照（严格/宽松）；切换时由 ViewFilterControl 写入并触发视图重建。
+src/web/shell/store.js:267:export function setWaterfallStrict(strict) {
+src/web/shell/store.js:268:  uiState.waterfallUi.strict = typeof strict === 'string' ? strict : '';
+src/web/shell/store.js:269:}
+src/web/shell/store.js:270:
+src/server/waterfall/snapshot.js:19:
+src/server/waterfall/snapshot.js:20:  function head(snapshot, page) {
+src/server/waterfall/snapshot.js:21:    return {
+src/server/waterfall/snapshot.js:22:      viewId: snapshot.viewId,
+src/server/waterfall/snapshot.js:23:      version: snapshot.version,
+src/server/waterfall/snapshot.js:24:      page,
+src/server/waterfall/snapshot.js:25:      pageSize: PAGE_SIZE,
+src/server/waterfall/snapshot.js:26:      pageCount: snapshot.pageCount, // 最终页数随载荷出料（seq 118/119：前端不按当前页长度猜末页）
+src/server/waterfall/snapshot.js:27:      totalKnown: snapshot.totalKnown,
+src/server/waterfall/snapshot.js:28:      pageCountKnown: snapshot.pageCountKnown,
+src/server/waterfall/snapshot.js:29:      pageCountConfirmed: snapshot.pageCountConfirmed,
+src/server/waterfall/snapshot.js:30:      items: slicePage(snapshot.items, page),
+src/server/waterfall/snapshot.js:31:    };
+src/server/waterfall/snapshot.js:32:  }
+src/server/waterfall/snapshot.js:33:
+src/server/waterfall/snapshot.js:34:  // 建立冻结视图（首次加载与刷新共用）：对已排序全序列登记版本，原子替换该文档的快照。
+src/server/waterfall/snapshot.js:35:  // viewId：刷新＝发起刷新的文档（必须已存在，否则 stale_view——不猜文档身份）；
+src/server/waterfall/snapshot.js:36:  // 缺省＝首次加载，新建文档。initialPage：首屏页码——无锚点＝1；有锚点＝锚点归属页，页码与
+src/server/waterfall/snapshot.js:37:  // 画面同源出自同一 head()（F1 整改：调用方不得另行覆写页码）。锚点页由锚点在序列中的索引推出，必 ≤ pageCount。
+src/server/waterfall/snapshot.js:38:  // totalKnown/pageCountConfirmed＝已合法发布集合在本地（gates.releaseSet），如实为真、不冒充。
+src/server/waterfall/snapshot.js:39:  function freeze(sortedCards, filter, initialPage = 1, { viewId = null } = {}) {
+src/server/waterfall/snapshot.js:40:    const existing = viewId == null ? null : documents.get(viewId);
+src/server/waterfall/snapshot.js:41:    if (viewId != null && !existing) return null; // 该浏览文档已不存在（过期/被替换）
+src/server/waterfall/snapshot.js:42:    const docId = existing ? existing.viewId : `wf-${nextId}-${clock()}`; // 首次加载新文档
+src/server/waterfall/snapshot.js:43:    if (!existing) nextId += 1;
+src/server/waterfall/snapshot.js:44:    const snapshot = {
+src/server/waterfall/snapshot.js:45:      viewId: docId,
+src/server/waterfall/snapshot.js:46:      version: (existing?.version ?? 0) + 1,
+src/server/waterfall/snapshot.js:47:      filter,
+src/server/waterfall/snapshot.js:48:      total: sortedCards.length,
+src/server/waterfall/snapshot.js:49:      totalKnown: true,
+src/server/waterfall/snapshot.js:50:      pageCount: pageCountOf(sortedCards.length),
+src/server/waterfall/snapshot.js:51:      pageCountKnown: true,
+src/server/waterfall/snapshot.js:52:      pageCountConfirmed: true,
+src/server/waterfall/snapshot.js:53:      items: sortedCards, // 冻结成员与顺序（seq 115）；页画面 seek 时按页切片
+src/server/waterfall/snapshot.js:54:      createdAt: clock(),
+src/server/waterfall/snapshot.js:55:    };
+src/server/waterfall/snapshot.js:56:    documents.delete(docId); // 重新插入到队尾：Map 顺序＝最近建立/刷新
+src/server/waterfall/snapshot.js:57:    documents.set(docId, snapshot); // 原子切换点：此前任何一步抛错都不会走到这里（旧快照保留）
+src/server/waterfall/snapshot.js:58:    if (documents.size > MAX_DOCUMENTS) documents.delete(documents.keys().next().value);
+src/server/waterfall/snapshot.js:59:    return head(snapshot, initialPage);
+src/server/waterfall/snapshot.js:60:  }
+src/server/waterfall/snapshot.js:61:
+src/server/waterfall/snapshot.js:62:  // 目标逻辑页（seq 114）：页码与画面原子提交——返回载荷同时携带已提交页码与该页画面；
+src/server/waterfall/snapshot.js:63:  // viewId/version 不匹配该文档当前版本一律拒绝（G122 不拼不同版本；另一文档的快照不在此列）；
+src/server/waterfall/snapshot.js:64:  // 超界按 resolveTargetPage 夹取或如实报失败（失败时不改当前页，调用方保留旧页并给原因）。
+src/server/waterfall/snapshot.js:65:  function seek({ viewId, version, page }) {
+src/server/waterfall/snapshot.js:66:    const snapshot = viewId == null ? null : documents.get(viewId);
+src/server/waterfall/snapshot.js:67:    if (!snapshot || version !== snapshot.version) {
+src/server/waterfall/snapshot.js:68:      return { ok: false, reason: 'stale_view' };
+src/server/waterfall/snapshot.js:69:    }
+src/server/waterfall/snapshot.js:70:    const target = resolveTargetPage(page, {
+src/server/waterfall/snapshot.js:71:      pageCount: snapshot.pageCount,
+src/server/waterfall/snapshot.js:72:      pageCountConfirmed: snapshot.pageCountConfirmed,
+src/server/waterfall/snapshot.js:73:    });
+src/server/waterfall/snapshot.js:74:    if (target.page == null) return { ok: false, reason: target.reason };
+src/server/waterfall/snapshot.js:75:    return { ok: true, ...head(snapshot, target.page) };
+src/server/waterfall/snapshot.js:76:  }
+src/server/waterfall/paging.js:6:export const PAGE_SIZE = 40;
+src/server/waterfall/paging.js:7:
+src/server/waterfall/paging.js:8:export function pageCountOf(total) {
+src/server/waterfall/paging.js:9:  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+src/server/waterfall/paging.js:10:}
+src/server/waterfall/paging.js:11:
+src/server/waterfall/paging.js:12:// 页边界：[(p-1)*40, min(p*40, len))；末页不足 40 正常显示（seq 113）。
+src/server/waterfall/paging.js:13:export function pageBounds(page, total) {
+src/server/waterfall/paging.js:14:  const start = (page - 1) * PAGE_SIZE;
+src/server/waterfall/paging.js:15:  return { start, end: Math.min(start + PAGE_SIZE, total) };
+src/server/waterfall/paging.js:16:}
+src/server/waterfall/paging.js:17:
+src/server/waterfall/paging.js:18:export function slicePage(items, page) {
+src/server/waterfall/paging.js:19:  const { start, end } = pageBounds(page, items.length);
+src/server/waterfall/paging.js:20:  return items.slice(start, end);
+src/server/waterfall/paging.js:21:}
+src/server/waterfall/paging.js:22:
+src/server/waterfall/paging.js:23:// 目标页解析（seq 114 前半）：合法页原样；超界且真实末页已确证 → 夹取到真正末页（G121）；
+src/server/waterfall/paging.js:24:// 末页未确证 → 不夹取、如实报「末页暂不可确认」，不把已加载页/批次号冒充末页（§14.3）。
+src/server/waterfall/paging.js:25:export function resolveTargetPage(requested, { pageCount, pageCountConfirmed }) {
+src/server/waterfall/paging.js:26:  if (!Number.isInteger(requested) || requested < 1) return { page: null, reason: 'invalid_page' };
+src/server/waterfall/paging.js:27:  if (requested <= pageCount) return { page: requested };
+src/server/waterfall/paging.js:28:  if (pageCountConfirmed) return { page: pageCount };
+src/server/waterfall/paging.js:29:  return { page: null, reason: 'last_page_unconfirmed' };
+src/server/waterfall/paging.js:30:}
+src/server/waterfall/paging.js:31:
+src/server/waterfall/view.js:18:  // 事实——前端不得自行复制 P>Y>D 判定，§3.2-2）。
+src/server/waterfall/view.js:19:  function sortedCards(blacklist) {
+src/server/waterfall/view.js:20:    const rankOf = sourceRankFor(priority.orderFor('image'));
+src/server/waterfall/view.js:21:    return applyBlacklist(repository.listCards(), blacklist)
+src/server/waterfall/view.js:22:      .map((card) => {
+src/server/waterfall/view.js:23:        const displaySource = displaySourceOf(card.sources, priority.pick);
+src/server/waterfall/view.js:24:        return {
+src/server/waterfall/view.js:25:          card: { ...card, displaySource },
+src/server/waterfall/view.js:26:          key: {
+src/server/waterfall/view.js:27:            postedAt: postedAtOf(card.sources, displaySource),
+src/server/waterfall/view.js:28:            sourceRank: displaySource == null ? Number.MAX_SAFE_INTEGER : rankOf(displaySource),
+src/server/waterfall/view.js:29:            // 并列打破键＝展示来源的平台作品 ID（seq 666/667；非本地自增 work.id，F2）。
+src/server/waterfall/view.js:30:            sourcePid: sourcePidOf(card.sources, displaySource),
+src/server/waterfall/view.js:31:            pageKey: card.pageKey,
+src/server/waterfall/view.js:32:          },
+src/server/waterfall/view.js:33:        };
+src/server/waterfall/view.js:34:      })
+src/server/waterfall/view.js:35:      .sort((x, y) => compareWorks(x.key, y.key))
+src/server/waterfall/view.js:36:      .map((entry) => entry.card);
+src/server/waterfall/view.js:37:  }
+src/server/waterfall/view.js:38:
+src/server/waterfall/view.js:39:  function currentBlacklist() {
+src/server/waterfall/view.js:40:    return parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST));
+src/server/waterfall/view.js:41:  }
+src/server/waterfall/view.js:42:
+src/server/waterfall/view.js:43:  // 建立冻结视图（GET 首次加载与 POST /refresh 共用同一编排；GM-048 只读已有数据）。
+src/server/waterfall/view.js:44:  // viewId：刷新＝发起刷新的浏览文档（该文档已不存在时返回 null，由调用方如实拒绝——不猜文档
+src/server/waterfall/view.js:45:  // 身份、不静默新建）；缺省＝GET 首次加载，新建文档。anchorWorkId：后台更新/重启恢复的锚点
+src/server/waterfall/view.js:46:  //（seq 650/651 服务端事实）——有锚点时按锚点归属页切首屏，页码与画面同源出自同一 head()
+src/server/waterfall/view.js:47:  //（F1 整改：不在返回处覆写页码）。
+src/server/waterfall/view.js:48:  function buildView({ strict, anchorWorkId, viewId = null } = {}) {
+src/server/waterfall/view.js:49:    const cards = sortedCards(currentBlacklist());
+src/server/waterfall/view.js:50:    const anchor = store.anchorByCurrent(cards, anchorWorkId);
+src/server/waterfall/view.js:51:    const result = store.freeze(cards, { strict: strict ?? null }, anchor?.page ?? 1, { viewId });
+src/server/waterfall/view.js:52:    return result && { ...result, anchor };
+src/server/waterfall/view.js:53:  }
+src/server/waterfall/view.js:54:
+src/server/waterfall/view.js:55:  // 目标逻辑页（seq 114）：原子提交的「页码＋画面」载荷，或失败原因（旧页保留由调用方执行）。
+src/server/waterfall/view.js:56:  function seekPage({ viewId, version, page }) {
+src/server/waterfall/view.js:57:    return store.seek({ viewId, version, page });
+src/server/waterfall/view.js:58:  }
+src/server/waterfall/routes.js:46:      method: 'GET',
+src/server/waterfall/routes.js:47:      path: '/api/waterfall',
+src/server/waterfall/routes.js:48:      handler: ({ query }) =>
+src/server/waterfall/routes.js:49:        view.buildView({
+src/server/waterfall/routes.js:50:          strict: query.get('strict'),
+src/server/waterfall/routes.js:51:          anchorWorkId: query.get('anchorWorkId') == null ? null : Number(query.get('anchorWorkId')),
+src/server/waterfall/routes.js:52:        }),
+src/server/waterfall/routes.js:53:    },
+src/server/waterfall/routes.js:54:    {
+src/server/waterfall/routes.js:55:      method: 'GET',
+src/server/waterfall/routes.js:56:      path: '/api/waterfall/page',
+src/server/waterfall/routes.js:57:      handler: ({ query }) => {
+src/server/waterfall/routes.js:58:        const viewId = query.get('viewId');
+src/server/waterfall/routes.js:59:        const version = Number(query.get('version'));
+src/server/waterfall/routes.js:60:        const page = Number(query.get('page'));
+src/server/waterfall/routes.js:61:        if (viewId == null || !Number.isInteger(version) || !Number.isInteger(page)) {
+src/server/waterfall/routes.js:62:          fail(400, 'invalid_seek');
+src/server/waterfall/routes.js:63:        }
+src/server/waterfall/routes.js:64:        const result = view.seekPage({ viewId, version, page });
+src/server/waterfall/routes.js:65:        if (!result.ok) fail(409, result.reason); // 失败保留旧页并给原因（G121/G122）
+src/server/waterfall/routes.js:66:        return result;
+src/server/waterfall/routes.js:67:      },
+src/server/waterfall/routes.js:68:    },
+src/server/waterfall/routes.js:69:    {
+src/server/waterfall/routes.js:70:      method: 'POST',
+src/server/waterfall/routes.js:71:      path: '/api/waterfall/refresh',
+src/server/waterfall/routes.js:72:      handler: ({ body }) => {
+src/server/waterfall/routes.js:73:        // 刷新必须指出所属浏览文档（协议入口的唯一判据；缺省＝GET 首次加载的语义，不适用于刷新）。
+src/server/waterfall/routes.js:74:        // 缺失与「文档不存在」同一原因码：不静默新建文档——否则调用方被悄悄挪到另一份快照，
+src/server/waterfall/routes.js:75:        // 还占掉文档配额。文档真假只由 store 判，本层不重复查。
+src/server/waterfall/routes.js:76:        if (body?.viewId == null) fail(409, 'stale_view');
+src/server/waterfall/routes.js:77:        const result = view.buildView({
+src/server/waterfall/routes.js:78:          strict: body?.strict ?? null,
+src/server/waterfall/routes.js:79:          anchorWorkId: body?.anchorWorkId == null ? null : Number(body.anchorWorkId),
+src/server/waterfall/routes.js:80:          viewId: String(body.viewId),
+src/server/waterfall/routes.js:81:        });
+src/server/waterfall/routes.js:82:        if (!result) fail(409, 'stale_view'); // 文档已过期：如实拒绝，客户端保留旧页面并给原因
+src/server/waterfall/routes.js:83:        return result;
+src/server/waterfall/routes.js:84:      },
+src/server/waterfall/routes.js:85:    },
+src/server/waterfall/routes.js:86:    {
+src/server/waterfall/routes.js:87:      method: 'POST',
+src/server/waterfall/routes.js:88:      path: '/api/waterfall/reveal',

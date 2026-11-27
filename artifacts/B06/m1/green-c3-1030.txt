@@ -1,0 +1,9 @@
+✔ 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀 (152.7672ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 715.1353

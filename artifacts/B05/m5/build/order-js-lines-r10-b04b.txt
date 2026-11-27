@@ -1,0 +1,18 @@
+  1| // B05 M5 瀑布流可见全序唯一实现（§2.1 WF/ORDER）：可见性判定与排序在同一函数、同一次求值内完成。
+  2| // 消费方唯一两名：① WF/VIEW:sortedCards（渲染顺序直接取本序列）；② SIM/RUN 完成前后两次求值。
+  3| // 被筛选隐藏的页不在序列中（隐藏页之间的换位不产生顺序差异）；只读 WF/REPO 与注入面，
+  4| // 不读相似域/running 轮/017 内部表；无模块级状态。
+  5| 
+  6| import { displaySourceOf, postedAtOf, sourcePidOf, sourceRankFor, compareWorks } from './sort-key.js';
+  7| import { applyBlacklist, applyDownloadFilter, applyBoundary } from './filter.js';
+  8| import { parseBlacklistPref, WATERFALL_BLACKLIST, WATERFALL_STRICT } from './prefs.js';
+  9| import { clusterKey, orderWithClusters } from '../similarity/cluster.js';
+ 10| 
+ 16| 
+ 17|   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
+ 18|   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
+ 19|   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
+ 20|   function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) }) {
+ 21|     const cards = [];
+ 22|     for (const artistId of artistIds) {
+ 23|       for (const card of repository.cardsOf(artistId)) {

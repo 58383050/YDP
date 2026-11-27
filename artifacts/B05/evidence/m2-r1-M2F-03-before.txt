@@ -1,0 +1,28 @@
+
+Running 1 test using 1 worker
+
+ACTUAL_LIGHT_BG=rgba(0, 0, 0, 0.4)
+  x  1 [chromium] › tests\e2e\waterfall\_tmp-m2f03-probe.spec.js:15:1 › probe M2F-03: light 主题 card-source 背景＝rgba(255,255,255,0.4)（原件 L66） (682ms)
+
+
+  1) [chromium] › tests\e2e\waterfall\_tmp-m2f03-probe.spec.js:15:1 › probe M2F-03: light 主题 card-source 背景＝rgba(255,255,255,0.4)（原件 L66） 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "rgba(255, 255, 255, 0.4)"
+    Received: "rgba(0, 0, 0, 0.4)"
+
+      21 |     .evaluate((el) => getComputedStyle(el).backgroundColor);
+      22 |   console.log('ACTUAL_LIGHT_BG=' + bg);
+    > 23 |   expect(bg).toBe('rgba(255, 255, 255, 0.4)');
+         |              ^
+      24 | });
+      25 |
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\_tmp-m2f03-probe.spec.js:23:14
+
+    Error Context: test-results\waterfall-_tmp-m2f03-probe-92349-ba-255-255-255-0-4-（原件-L66）-chromium\error-context.md
+
+    Error Context: test-results\waterfall-_tmp-m2f03-probe-92349-ba-255-255-255-0-4-（原件-L66）-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\_tmp-m2f03-probe.spec.js:15:1 › probe M2F-03: light 主题 card-source 背景＝rgba(255,255,255,0.4)（原件 L66） 

@@ -1,0 +1,73 @@
+﻿✖ 683 artistOfWork 未发布行：返回 crawl_work 登记的 artist_id（改前为 null） (155.8531ms)
+✖ 683 artistOfWork 已发布行：仍返回原 artist_id，不回退 (150.1674ms)
+✖ 683 artistOfWork 跨轮多行同画师：仍返回该画师，不因后一轮登记行改变 (140.4572ms)
+✖ 683 候选阶段准入：未发布作品经真实归属读面解析画师，不再抛 artist_not_found (154.5652ms)
+✔ 683 归属读面与轮次读面各只导出一个问题的输出：两模块导出面不重叠 (1.4075ms)
+✖ 683 拿掉轮次读面：作品归属输出仍成立 (158.3312ms)
+✔ 683 拿掉归属读面：轮次查询输出仍逐项成立 (129.2001ms)
+✔ 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破 (379.6651ms)
+✔ 756 补回只依赖公开轮次投影：换掉存储列名不影响，抽掉公开面即失效 (162.7255ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 4
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1308.864
+
+✖ failing tests:
+
+test at tests\integration\waterfall\683-artist-of-crawl-work.test.js:11:1
+✖ 683 artistOfWork 未发布行：返回 crawl_work 登记的 artist_id（改前为 null） (155.8531ms)
+  TypeError: env.crawlRepo.artistOfWork is not a function
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-s03a-165315/tests/integration/waterfall/683-artist-of-crawl-work.test.js:25:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests\integration\waterfall\683-artist-of-crawl-work.test.js:28:1
+✖ 683 artistOfWork 已发布行：仍返回原 artist_id，不回退 (150.1674ms)
+  TypeError: env.crawlRepo.artistOfWork is not a function
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-s03a-165315/tests/integration/waterfall/683-artist-of-crawl-work.test.js:37:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\waterfall\683-artist-of-crawl-work.test.js:41:1
+✖ 683 artistOfWork 跨轮多行同画师：仍返回该画师，不因后一轮登记行改变 (140.4572ms)
+  TypeError: env.crawlRepo.artistOfWork is not a function
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-s03a-165315/tests/integration/waterfall/683-artist-of-crawl-work.test.js:56:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\integration\waterfall\683-artist-of-crawl-work.test.js:59:1
+✖ 683 候选阶段准入：未发布作品经真实归属读面解析画师，不再抛 artist_not_found (154.5652ms)
+  TypeError: artistOf is not a function
+      at Object.similarity (file:///D:/tmp/r1604-mut-s03a-165315/src/server/similarity/admission.js:26:24)
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-s03a-165315/tests/integration/waterfall/683-artist-of-crawl-work.test.js:89:36)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\integration\waterfall\683-artist-of-crawl-work.test.js:122:1
+✖ 683 拿掉轮次读面：作品归属输出仍成立 (158.3312ms)
+  TypeError: env.crawlRepo.artistOfWork is not a function
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-s03a-165315/tests/integration/waterfall/683-artist-of-crawl-work.test.js:125:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

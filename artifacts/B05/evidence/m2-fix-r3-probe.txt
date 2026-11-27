@@ -1,0 +1,6 @@
+DOUBLE_MORE={"items":45,"unique":45,"page":2,"pageCount":2,"pendingPage":null}
+PAGE_REQUESTS=1
+TAG_ENDPOINT=404
+DICT_FILE_KEYS=11790
+MODEL_EXPORTS=["adaptiveForeground","anchorWorkOf","cardInstanceKey","displaySourceRow","pageQuery","sourceIdDisplay","statusBadge","viewQuery"]
+FOREGROUND={"light":"#001d35","dark":"#fff"}

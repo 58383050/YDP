@@ -1,0 +1,21 @@
+===== SR-B04 改后（goPage 仅「未访问页」置顶；load 数据重渲染后在 $nextTick 恢复离开位置）=====
+命令：npm.cmd run build && npx.cmd playwright test tests/e2e/dashboard/results-artist-groups.spec.js tests/e2e/dashboard/results-paging.spec.js tests/e2e/dashboard/results-restart.spec.js --reporter=line
+BUILD_EXIT=0 / TEST_EXIT=0
+
+Running 14 tests using 3 workers
+
+[1/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:25:1 › 341/342/430 总览在最上、按画师分组在其次，总览随页面滚走不常驻
+[2/14] [chromium] › tests\e2e\dashboard\results-restart.spec.js:8:1 › SUP-09 翻到第 3 页后重启回第 1 页，页码不落 ui_pref
+[3/14] [chromium] › tests\e2e\dashboard\results-paging.spec.js:19:1 › SUP-04 45 位画师分 3 页：点第 3 页一次直达，只发一次 page=3，渲染末页 5 位
+[4/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:37:1 › 343 初次进入每组只显示可信摘要，点击标题才展开完整来源
+[5/14] [chromium] › tests\e2e\dashboard\results-paging.spec.js:36:1 › SUP-10 批次缩小后原第 3 页被钳到末页：显示第 1 页、只 1 个页号、无空白页与假画师
+[6/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:51:1 › 344/345 多画师同时展开；再次点击同一画师只收起自身
+[7/14] [chromium] › tests\e2e\dashboard\results-paging.spec.js:55:1 › SUP-04/SUP-10 回到第 1 页：重新请求 page=1 并恢复 20 位，页号集合始终与载荷一致
+[8/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:63:1 › 346/347 顺序沿用载荷稳定顺序；只列真实参与画师，零新增者也保留
+[9/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:72:1 › 331/332/333/334 其他来源组：有真实低频才出现、默认收起、无低频整组不渲染
+[10/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:94:1 › 335/340 组内逐源纵向一行一个，按登记稳定顺序（D 先于 K/S）
+[11/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:109:1 › 336/337/338 低频来源详情可同时展开，再次点击只收自身，子详情不跨画师继承
+[12/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:126:1 › 339 父组开合跨画师继承（单一会话值），子详情仍各自收起
+[13/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起
+[14/14] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:167:1 › 384 已展开画师的可信成果在后台刷新后原位更新
+  14 passed (7.7s)

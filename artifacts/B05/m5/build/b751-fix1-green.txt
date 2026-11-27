@@ -1,0 +1,11 @@
+﻿✔ 753 前一目标无边界：不中断后一目标的首次执行，后者照常落 marker (28.1767ms)
+✔ 758 恢复：前一目标无边界不中断后续目标的恢复结算 (24.2254ms)
+✔ 1068 跨画师实际重排：双画师全流前后比较报 reordered=true (27.7939ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.4779

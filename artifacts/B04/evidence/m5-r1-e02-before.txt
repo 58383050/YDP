@@ -1,0 +1,55 @@
+=== 红态（改前）：同一断言跑在「被禁止的实现」上 —— 450 重启高亮窗口 / 423 失败态重置生命期 ===
+注入方式：BatchKpiCards 在二次改值时 clearTimeout 并重设 150ms；ResultsPage 失败分支 remove+add 重新计满 5s。
+注入仅用于证明断言可判别，随后整文件还原（备份 D:/tmp/r1-*.bak）。
+
+--- 450 输出 ---
+  1) [chromium] › tests\e2e\dashboard\results-kpi.spec.js:78:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口 
+
+    Error: 窗口不得被第二次赋值重启
+
+    expect(received).toBeLessThan(expected)
+
+    Expected: < 200
+    Received:   242.69999998807907
+
+      112 |   expect(assign2.t - on.t, '第二次赋值须落在原 150ms 窗口内').toBeLessThan(150);
+      113 |   // 不重启：熄灭发生在首闪后 ~150ms；若重启则为 80+150≈230ms。
+    > 114 |   expect(off.t - on.t, '窗口不得被第二次赋值重启').toBeLessThan(200);
+          |                                        ^
+      115 |   await expect(first.getByTestId('batch-kpi-value')).toHaveText('12,347 页');
+      116 |   // 只变 completeWorks 时不得牵连 newPages。
+      117 |   routes.setOverview({ kpis: [{ key: 'newPages', value: 12347 }, { key: 'completeWorks', value: 679 }, { key: 'partialWorks', value: 90 }], verifiedAt: null });
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-kpi.spec.js:114:40
+
+    Error Context: test-results\dashboard-results-kpi-441--efdef-发-150ms-高亮；窗口内连续更新只换值、不重启窗口-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-kpi.spec.js:78:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口 
+
+--- 423 输出 ---
+    Received: 1
+    Timeout:  500ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('new-artist-toast') with timeout 500ms
+      - waiting for getByTestId('new-artist-toast')
+        6 × locator resolved to 1 element
+          - unexpected value "1"
+
+
+      221 |   // 原剩余期已过：消失。若失败态把生命期重置为 5s，此刻（≈tA+4.1s）仍在 → 断言失败。
+      222 |   await page.waitForTimeout(1300);
+    > 223 |   await expect(toast).toHaveCount(0, { timeout: 500 });
+          |                       ^
+      224 | });
+      225 |
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-toasts.spec.js:223:23
+
+    Error Context: test-results\dashboard-results-toasts-423-失败态不重置生命期：剩余期从暂停点继续，不重新计满-5-秒-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-toasts.spec.js:196:1 › 423 失败态不重置生命期：剩余期从暂停点继续，不重新计满 5 秒 
+
+--- 汇总 ---
+450 failed：off-on=247.1ms ≥ 200ms（重启窗口）
+423 failed：原剩余期已过仍剩 1 条（重置为 5s）

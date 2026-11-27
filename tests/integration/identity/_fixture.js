@@ -6,7 +6,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';
 import { renameArtist } from '../../../src/server/identity/names.js';
 
-export function tempDb(t) {
+function tempDb(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m1-db-'));
   const db = openDatabase(path.join(dir, 'test.db'));
   migrate(db);

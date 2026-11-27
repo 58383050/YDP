@@ -1,0 +1,156 @@
+{
+  "baseCount": 980,
+  "curCount": 1035,
+  "same": 958,
+  "addedCount": 55,
+  "modifiedCount": 22,
+  "removedCount": 0,
+  "added": {
+    "src\\server\\backup\\target.js": "d65626ccc447224d91d6d0a7e898f7bd753aa1275523b0679e94348f029c88bb",
+    "src\\server\\cover\\similarity-provider.js": "c969242c039f5f88b2965704ed3440eddf242991ec944655f483840f42f96b8e",
+    "src\\server\\import\\crawl.js": "43f404b7c4dd784576cf2265f59f43b7d784b4b3d93742a7f35293cb815fb6ef",
+    "src\\server\\import\\dpy.js": "4bf6f6a6021a9c959a49bf0c6ad26a65883045073da8846d75dfe32f00aba0f0",
+    "src\\server\\import\\files.js": "56bb35c39e8a79b9f18a4cb43250cea160950c6d3df2f486cb10b04768a7c2bd",
+    "src\\server\\import\\identities.js": "b6489e3d1cd5c5161905461bb4e212ac202e709664317e4d770448801339d3d6",
+    "src\\server\\import\\merge.js": "de55fd6d1276005cd94f55e82bfcb8c85e474e5578e53de26379501926d2da64",
+    "src\\server\\import\\plan.js": "6fa0f3f7925c27048eba181149143f7634c4b27f3c028bba3edbed403f82931d",
+    "src\\server\\import\\queue.js": "51338dfcfa2ef94fda1b74d9203975b51b3204f599da3de435973c18018c62a0",
+    "src\\server\\import\\retry.js": "c357160029b37fea5604dee8245bbe309927b88c483f9461f757d19262c2277d",
+    "src\\server\\import\\review.js": "40713129e113bd209fcfcf09513c1c91a8dd6404930e2e390b56353cf5b36a89",
+    "src\\server\\import\\routes.js": "dcea585197d566361a740119ef86d5df4a91d01cb82296eac25c53af3b082002",
+    "src\\server\\import\\similarity-dependents.js": "e747d76818d7b1004cc2e4dfac0fd4f9b36a6b39766ab912f0d695d8f8a73cc2",
+    "src\\server\\import\\similarity-round-match.js": "405e94280eff63f71699553f7393e40f6ec8d3adbbd4d3184d031e187ac6bd9b",
+    "src\\server\\import\\similarity.js": "0f40ca1974eb93e2635d98eec3b1724910ac4a86e3741db81d581137b8fa2db0",
+    "src\\server\\import\\tables.js": "1befb05d490e6a7801f36d2ff12c98fcb75a742d6d2aaf6f2ee9a3ab3f97cb7c",
+    "src\\server\\import\\version-match.js": "95b4c45cc5c8fcdbe602cf3f45b49726a629e7a9802bc1b62d7834628bffd17e",
+    "src\\server\\import\\works.js": "fffa4eb6084fc4a226950b57e893775706b7fbbb4c8f16e67f9c1e8ea37b6f89",
+    "src\\server\\wiring\\import-domain.js": "f90c9e8c85e6ddf657bbe99f21112444ff49d4cc0c69472ff3030307e3ed07df",
+    "src\\web\\settings\\import-model.js": "5d2ff95c97940e8d3cace9f6f4eb12162569d0a4455aad8701bf8da59cd6fbfc",
+    "src\\web\\settings\\ImportPanel.vue": "f9cff7bd0cb7ada1f8b82d566772aaa2dfa035ab9382d04765bacaa620d92fe9",
+    "tests\\integration\\import\\763-conservative-identity.test.js": "08de84ab074443c193c5c3953f72162e6d50ebe37258554709747705509e04d8",
+    "tests\\integration\\import\\764-safety-snapshot.test.js": "408f11330ce406e3fc9eb3e034b339e1eb20f55cec859fc308bbe99a067ce207",
+    "tests\\integration\\import\\765-transaction.test.js": "690a82df1496993d070fbb339721585c8253da84faee32f826b0933e62cf0226",
+    "tests\\integration\\import\\766-retention.test.js": "1d1cf7461a4bc3acac569c8c68c3f85b38fc89844686884774cd178c30b5e247",
+    "tests\\integration\\import\\771-write-protection.test.js": "ccf585013f2a1e7a801828f58baffc4d7394a048a96c4013852553adfff4ec68",
+    "tests\\integration\\import\\778-cross-machine.test.js": "20c2f797ab3dbb632ec2ba733275a2d9c3b444a99b8d90769f2b6032d85540b8",
+    "tests\\integration\\import\\779-r1-roundtrip.test.js": "fd6fe6fa48c0264d03fb16b05fabdf4121af18097380e5c817a3bfa273863695",
+    "tests\\integration\\import\\779-r2-roundtrip.test.js": "4d334d05d641dc3e1b856ac89b29c4f8a7bfc45297a9251104dd2bb1d1f1f1d5",
+    "tests\\integration\\import\\779-reference-remap.test.js": "24690c404fb23ec4414085f7228be244bda20e82ac0b6a9c1546a9c37d0fffe9",
+    "tests\\integration\\import\\783-cover-drain.test.js": "f127c5c2ed30470c633c7edf417a82ca621e93ffb87395adc94e49e09098a95f",
+    "tests\\integration\\import\\789-readonly-prepare.test.js": "69412353cd165fdb654849d1a10e3de77800059b9b4ea8111da8019c843de4c7",
+    "tests\\integration\\import\\792-bad-record.test.js": "0857da74d4c8469697cdfc63e466a51a6815dfb61c8ba3a38bb3379460944d95",
+    "tests\\integration\\import\\792-stale-child-bad-record.test.js": "e27ff8d98e3a1652e7fc82d233b60c01a511c779dfeccce0aa62ce010517a6d2",
+    "tests\\integration\\import\\795-presence-refresh.test.js": "8907f8f2d16e73d5a268779049a1db983351469b62ed83ff8348396ab745efeb",
+    "tests\\integration\\import\\_backup-import.js": "2de8cfd86bbf0da1d649ad3c28615b352bf82ca0ff22c9a09d788f5744835bac",
+    "tests\\integration\\import\\_database.js": "cfa927e7e8310b905ce0a5e8a57e464632f0eadbbf5179d6c3cec9f9f1da2f01",
+    "tests\\unit\\import\\1071-running-exit.test.js": "5303f98d846b4adb65910e1513974eb2e7c23e0341905af7871d9ec8c6f3292e",
+    "tests\\unit\\import\\770-confirm-view.test.js": "2b1076bd255b85593a2432d31ed917f263cb1eadbf8a96ae259ec4616514d1b8",
+    "tests\\unit\\import\\771-snapshot-failure.test.js": "230938681bea4f565e7d70d9447aa11a58bcf10d1bb7f1fab560d81281a3f593",
+    "tests\\unit\\import\\775-write-retry.test.js": "f98e486908e0da1e047acfe49c9695da1d0f9ddc662b6c3261a4be50f506a466",
+    "tests\\unit\\import\\776-real-restart-state.test.js": "81a7c51403a5b9ce309350eb7cf424f724892b4aa0b1808ac90e316d79ea913a",
+    "tests\\unit\\import\\777-no-unsaved-coordination.test.js": "d462bc4a7139eb5c47a9c68293ae147ee5af6413cb59349a47a066a238dd5b07",
+    "tests\\unit\\import\\783-background-drain.test.js": "cd26c1336cecaebe156c738d3e2cd1a10960776695b545bc6ce48178e6767f50",
+    "tests\\unit\\import\\784-pending-admission.test.js": "737f8e3af30d4dca9cdc004a05b46b65a3cdb2c739220d04da16225715fb1389",
+    "tests\\unit\\import\\785-download-retry-yield.test.js": "fc2316ad31300c1d219abac23fcae53f381eac40ce0182ceac4725e05b118ef6",
+    "tests\\unit\\import\\786-cancel.test.js": "0670ae051a7194ce45631f0a3528e421cc848ba69ed68654bb8c0f15a7566004",
+    "tests\\unit\\import\\787-stop-before-start.test.js": "c7b7fc748d0ec4ed7bec770bcae8b4ccbc4c186f7cf60d6502aa1312cea2b812",
+    "tests\\unit\\import\\788-no-extra-restart-behavior.test.js": "7b62fcb3888363b31d5b13e2471e4e6bd57354e2d66f0ff28d46fece042fb5d9",
+    "tests\\unit\\import\\789-preview-contract.test.js": "519857a7f28d57e0c0f8d5ec8f4027e17e2a84c2355961e95b4d9194d5c985a1",
+    "tests\\unit\\import\\790-replace-preview.test.js": "3e3310170aa2a87c06990ae2b1d008725a873e11cbc145b5c70e1373b26ab8a2",
+    "tests\\unit\\import\\791-stale-preview.test.js": "07f6ddbbbff85f27b30320bf1eadc063b6e7b99732d445061c643b74f0286630",
+    "tests\\unit\\import\\793-exit.test.js": "f91fb648a67acc4db8f2f925b636ed3e7424675e0a60ac22bf76f6f42c6f3e43",
+    "tests\\unit\\import\\794-reselect-after-restart.test.js": "888a460ac3a93f26f43e4556116845ec7dd3c632b3a6f2643836151f3387eb3b",
+    "tests\\unit\\import\\_queue-fixture.js": "d0c7b19d2cf21ecaf8977d019d33d211dfc594a3e6002bc5744901e343a743f2"
+  },
+  "modified": {
+    "src\\server\\backup\\format.js": {
+      "before": "41d5b789f3dfda7d34264f1517ccc6370f43f82f0b801633edc469b57a2c309a",
+      "after": "d723ea4443f4151b2d6ae37c03e8464bd525de7f35c6d383ee14416e1035c46a"
+    },
+    "src\\server\\backup\\retention.js": {
+      "before": "e8f3b1f44b8ab95fbda3206ddf740a089f2f3b4396af2145e4c16da5bdb77183",
+      "after": "20393d6415d4c957ef93d4306e38dc9ec46651676929126cad49f191bfc43c31"
+    },
+    "src\\server\\backup\\routes.js": {
+      "before": "c5019afd605bf792bee4ced10251a8367c47dff3c7abcd9feca39c48bbb48869",
+      "after": "c5ccbf402cf50b790b2e45b0ae73cbc10c8b7c38a61e3f18d7da4d30ba30a6f8"
+    },
+    "src\\server\\cover\\generator.js": {
+      "before": "ffbead201861b4aa3e3b20ccd18872f6e7a13a0e296235b5352b699343d202a7",
+      "after": "bdc20253a612b242797387fe0fb8430aeeec2616b0e90fae688c9de96119393d"
+    },
+    "src\\server\\crawl\\engine.js": {
+      "before": "600862c4c59d4f9655c244b36bfc818249030930688a964e008e8953baa4d03f",
+      "after": "11eae26e17d5d595d21419f3c7f30129adbc3491bec27a265b5d23dd49ca5964"
+    },
+    "src\\server\\crawl\\repository.js": {
+      "before": "bb9d040ad3cbae1b9c80eac93950de7d94a53433a6c8f7e088c4af27978dd0fe",
+      "after": "05c6b9f9d8f62d24fd22bf8e043f2b74e7da131d18cecda1d405a56779da1726"
+    },
+    "src\\server\\download\\deferred-request.js": {
+      "before": "10bcea3919fd7bea1aa7aa061162204f330010dc163a7e7c63a7dd1da9a1a7bf",
+      "after": "efb323d85cc0efefd7c266950edc78a1fe517b93066e037935a3fc441e38dbb6"
+    },
+    "src\\server\\download\\domain.js": {
+      "before": "a75502c17c0f7040b2c0cdfee9b2973f3729a1a58799af169dd8ba21f8c01947",
+      "after": "9e0cf71fe3b7ce467a957a8848ed6dd3609b4c8470aba2cde54ec045621b5c05"
+    },
+    "src\\server\\download\\runner.js": {
+      "before": "cf0eb3a179be829ced6ef4e98e408d64cc54d3fc4d6b7c177d87410910f709ce",
+      "after": "4d28956c1f4ff55afc5d05bed3d7dbe1b95c68a673b74e05a3a176842fb222b2"
+    },
+    "src\\server\\download\\worker.js": {
+      "before": "8a5176349cadd50aa66547f5430b58dc526ad71875d54d3c052ce6d18c9be949",
+      "after": "3a4a053d670220268b858aeef4e53ffb6b437d20afa17844353264ddea620066"
+    },
+    "src\\server\\http\\routes.js": {
+      "before": "f1b9b9f99d59e88e64caf2e2e470db619c8dc5ac5b469ecccc59d8b5203f979c",
+      "after": "a04eb7582f87f1a17d5eb45cff8a418eabddf67fbed2b793fffab23e01e16df5"
+    },
+    "src\\server\\lifecycle\\routes.js": {
+      "before": "ead385b58112ecb1713793736877f0e6e806fea5751f9bc2ca3642b706ac724b",
+      "after": "ae4951b4d641d91c96a03d846250ca48b6481bc951d6e2c752af6ac91f772d7b"
+    },
+    "src\\server\\main.js": {
+      "before": "1d11d98427a7ea8dcd895de704e8457701a55d6235921b423751590f31c9bd69",
+      "after": "77ed1d43d8a35e2abf43b5020cf5f44181c74fb202abbedb4fb97bd5dc605457"
+    },
+    "src\\server\\similarity\\drive.js": {
+      "before": "6f63ed2da9b56692a95076ee1db2108fc39497a1c568a364c66fc52e914a4304",
+      "after": "1a669ca0c5febb0ba3b7e4945f365b146f1e632b5ccccb60dfe615eb4328ded6"
+    },
+    "src\\server\\similarity\\runner.js": {
+      "before": "560136f7a3b5a04c17c3472d5fcfe5ce5c37ef33c461fa565a1fc73b12ca484e",
+      "after": "fa6dbdd82accc423ea3988b452de788964148e35e527fd1cc31e91e5aecaca08"
+    },
+    "src\\server\\wiring\\cover-domain.js": {
+      "before": "6e101229c7ebc737026bb2e2898740f453563c10281c9a928bbefee498e72f2d",
+      "after": "eefa59b84fdfe33f9b568bfa54591231f393ab440ac1cab705440078175ee71f"
+    },
+    "src\\server\\wiring\\crawl-engine.js": {
+      "before": "c3769b7e14a8b98fe42672f3f9edd0fcc0eafbb5c65b43d12f2cb83b7ab9598b",
+      "after": "76e3ff2076980d5e747b4a183a59349b4b3f52f82e6f7508a078c172ef017d21"
+    },
+    "src\\server\\wiring\\download-domain.js": {
+      "before": "2ceb87687838893a45a316ecd90fd68fa122983c0e76d8c33b5be74929d1336f",
+      "after": "3ae1b34df9a1c1f417facb493f316d7148c179f02ea63ed38548ece762362124"
+    },
+    "src\\server\\wiring\\similarity.js": {
+      "before": "d3b2abd6ef846100da2438ecd0ccff0b76900ae71de9291f8971f8d8a03bfa4c",
+      "after": "c1f0febbd61e81d807784c1c20214b0258b68d42258136765db74bdab927b8e3"
+    },
+    "src\\web\\settings\\DataManagementPage.vue": {
+      "before": "428c7f0b28ad084a3d0fc04c55da05aee0a4aa58ec57d02dc4476cd4c62f511f",
+      "after": "fa572219b192cf75df85b8ed07cd267203e8bc8189cf688000f0e1a3f01b7358"
+    },
+    "tests\\unit\\platform\\m7-negatives.test.js": {
+      "before": "b5c1205de88036f77ad31864fe5dbf2628c62e6525a9b8be46d5c0fc78858fd2",
+      "after": "f90d255e746813792143f595b94135ba31e25a732c345188c47454bfb64b36da"
+    },
+    "artifacts/B07/fill.json": {
+      "before": "cf5c75d2954c22aaad29533c3c630fff585d7f85d73e9634513c84220e75da01",
+      "after": "c5ea09ea56a368d35b64638f447001a6b2bf9e0419753931bca0497e10330f74"
+    }
+  },
+  "removed": []
+}

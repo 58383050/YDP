@@ -1,0 +1,3 @@
+{"injectedStage":"crawl","persistedType":"crawl","timelineLabel":"抓取收录失败","failureEvents":1}
+{"injectedStage":"cover","persistedType":"cover","timelineLabel":"封面下载失败","failureEvents":1}
+{"injectedStage":"save","persistedType":"save","timelineLabel":"写盘/保存失败","failureEvents":1}

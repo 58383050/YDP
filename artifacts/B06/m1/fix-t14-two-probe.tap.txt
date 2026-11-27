@@ -1,0 +1,56 @@
+TAP version 13
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+not ok 1 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 272.7944
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\737-no-pause-resume-retry.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    失败后由自动重试再次执行
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:52:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+not ok 2 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 162.8979
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\739-session-history.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'running'
+    - 'pending'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'pending'
+  actual: 'running'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:37:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 437.3214

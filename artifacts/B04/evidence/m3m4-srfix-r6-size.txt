@@ -1,0 +1,2 @@
+﻿=== Get-ChildItem src,tests -Recurse -File | ? Length -gt 20000 ===
+SIZE_OVER_20000=0

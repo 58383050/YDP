@@ -1,0 +1,11 @@
+# M2F-06 红态：展示来源有效行谓词在前端两处重复（改前基线）
+
+$ grep -rn "status !== 'unavailable_confirmed'" src/web
+src/web/waterfall/external-links.js:13:    (s) => s.source === card.displaySource && s.status !== 'unavailable_confirmed',
+src/web/waterfall/waterfall-model.js:34:    (s) => s.source === card.displaySource && s.status !== 'unavailable_confirmed',
+MATCHES=2（external-links.js 与 waterfall-model.js 各一处同一谓词）
+
+$ grep -rn "selectedRowOf" src/server（跨进程边界，本单不动）
+src/server/waterfall/sort-key.js:18:function selectedRowOf(sources, displaySource) {
+src/server/waterfall/sort-key.js:26:  return selectedRowOf(sources, displaySource)?.postedAt ?? null;
+src/server/waterfall/sort-key.js:34:  return selectedRowOf(sources, displaySource)?.sourcePid ?? null;

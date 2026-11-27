@@ -1,0 +1,43 @@
+{
+  "schema": "gm085-legacy-similarity-v1",
+  "provenance": {
+    "source": "D:/program files/tools/codex-yande-pixiv (read-only, user-authorized 2026-11-19)",
+    "files": [
+      "app/visual_matches.py:21-36 (fingerprint)",
+      "app/visual_matches.py:76-99 (similarity/direct_similarity)",
+      "app/aligned_similarity.py:11-75 (aligned match, coverage)"
+    ],
+    "spec": "artifacts/B05/m5/legacy-similarity-spec.md"
+  },
+  "fingerprint": {
+    "greySize": 32,
+    "resample": "lanczos",
+    "dctSize": 8,
+    "phashBits": 63,
+    "phashMedianIndex": 31,
+    "dhashWidth": 17,
+    "dhashHeight": 16,
+    "dhashBits": 256,
+    "colorSize": 16,
+    "colorBytes": 768
+  },
+  "decision": {
+    "minVariance": 100
+  },
+  "direct": {
+    "maxPhashDistance": 10,
+    "maxDhashRate": 0.2,
+    "minCorrelation": 0.94,
+    "maxColorError": 0.12
+  },
+  "aligned": {
+    "windowSizes": [28, 30, 32],
+    "candidatesPerDirection": 2,
+    "maxDescriptorDistance": 62,
+    "minInitialCorrelation": 0.75,
+    "refinements": [[1, 2], [0.5, 1], [0.25, 1]],
+    "minAlignedCorrelation": 0.965,
+    "maxEdgeDifference": 0.18,
+    "maxColorDifference": 0.08
+  }
+}

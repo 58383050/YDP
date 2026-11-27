@@ -1,0 +1,13 @@
+PAGING_FIRST={"page":1,"pageCount":2,"pageCountKnown":true,"items":40,"loadMore":1}
+PAGING_AFTER_MORE={"page":2,"pageCount":2,"pageCountKnown":true,"items":45,"loadMore":0,"cards":12}
+VIRTUAL_VISIBLE_UNRENDERED=[]
+SEEK_FAILED_STATUS=500
+SEEK_ERROR_UI={"refreshError":1,"refreshErrorText":"刷新失败：HTTP 500（继续显示上次的页面）","oldCardsKept":17,"state":2}
+CONTEXT_BEFORE={"rawMenuTags":0,"realMenus":0,"ctxItems":0}
+CONTEXT_AFTER={"realMenus":1,"itemVisible":true,"menuBox":{"x":38,"y":96,"width":128,"height":64},"clickXY":{"x":38,"y":96},"delta":{"dx":0,"dy":0}}
+CONTEXT_AFTER_ESC={"realMenus":0,"ctxItems":0}
+BLACKLIST_CHIP={"background":"rgba(0, 0, 0, 0)","borderWidth":"1px","borderStyle":"solid","marginBottom":"4px","classes":"blacklist-modal__chip v-chip v-chip--label v-chip--no-color v-chip--outlined v-chip--removable theme--light v-size--small","closeIcon":true}
+ROTATE_BUTTON={"tag":"svg","text":"","aria":"旋转","pathLen":416,"pathHead":"M16.89,15.5L18.31,16.89C","color":"rgb(0, 29, 53)"}
+ROTATION_AFTER_P0=["matrix(0, 1, -1, 0, 0, 0)","none"]
+REVEAL_P1={"expected":"D:\\tmp\\r275-wf-e2e-1hPmul\\lib-root\\artistA\\100 p1 artistA.png","calls":[["explorer",["/select,","D:\\tmp\\r275-wf-e2e-1hPmul\\lib-root\\artistA\\100 p1 artistA.png"],{"detached":true,"stdio":"ignore"}]]}
+PROBE_DONE

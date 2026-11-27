@@ -1,0 +1,7 @@
+﻿
+Running 2 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:35:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 (755ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:72:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 (586ms)
+
+  2 passed (3.5s)

@@ -1,0 +1,36 @@
+== B05 M2 一审增量 r11 亲跑探针（脚本同目录 r11-{a,b,c,d,e}.mjs，仓根 node 运行）==
+
+---- r11-a ----
+A_1280=[{"workId":1,"resolution":"800x600","innerWidth":1280,"gridWidth":1264,"cols":3,"colWidth":416,"cardWidth":416,"cardHeight":312,"expectedHeight":312,"errorPx":0,"span":"span 320","gap":"8px"},{"workId":2,"resolution":"600x900","innerWidth":1280,"gridWidth":1264,"cols":3,"colWidth":416,"cardWidth":416,"cardHeight":624,"expectedHeight":624,"errorPx":0,"span":"span 632","gap":"8px"},{"workId":3,"resolution":"800x16000","innerWidth":1280,"gridWidth":1264,"cols":3,"colWidth":416,"cardWidth":416,"cardHeight":8320,"expectedHeight":8320,"errorPx":0,"span":"span 8328","gap":"8px"}]
+A_1280_MAX_ABS_ERROR=0
+A_SPAN_MINUS=[0,0,0]
+B_1000=[{"workId":1,"resolution":"800x600","innerWidth":1000,"gridWidth":984,"cols":2,"colWidth":488,"cardWidth":488,"cardHeight":366,"expectedHeight":366,"errorPx":0,"span":"span 374","gap":"8px"},{"workId":2,"resolution":"600x900","innerWidth":1000,"gridWidth":984,"cols":2,"colWidth":488,"cardWidth":488,"cardHeight":732,"expectedHeight":732,"errorPx":0,"span":"span 740","gap":"8px"},{"workId":3,"resolution":"800x16000","innerWidth":1000,"gridWidth":984,"cols":2,"colWidth":488,"cardWidth":488,"cardHeight":9760,"expectedHeight":9760,"errorPx":0,"span":"span 9768","gap":"8px"}]
+B_1000_MAX_ABS_ERROR=0
+
+---- r11-b ----
+B_NEW={"oldView":{"viewId":"wf-1-1700000000000","version":1},"freshView":{"viewId":"wf-2-1700000000000","version":1},"now":{"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pendingPage":null,"error":""}}
+B_OLD_ARRIVED={"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pendingPage":null,"error":""}
+B_LOAD={"status":200,"viewId":"wf-2-1700000000000","version":1,"page":2,"items":46,"pendingPage":null,"error":""}
+
+---- r11-c ----
+C_TAB_ONE={"viewId":"wf-1-1700000000000","version":1,"page":1,"items":40,"error":""}
+C_TAB_TWO={"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"error":""}
+C_TAB_ONE_LOAD={"status":200,"server":{"ok":true,"viewId":"wf-1-1700000000000","version":1,"page":2,"pageSize":40,"pageCount":2,"totalKnown":true,"pageCountKnown":true,"pageCountConfirmed":true,"items":[{"workId":41,"artistId":1,"pageKey":null,"resolution":"600x900","sources":[{"source":"Y","sourcePid":"140","status":"available","originUrl":"https://yande.re/post/show/140","postedAt":1700002400000}],"tags":["touhou","hakurei_reimu","tag_0"],"relPath":null,"present":null,"owned":null,"displaySource":"Y"},{"workId":42,"artistId":1,"pageKey":null,"resolution":"900x500","sources":[{"source":"Y","sourcePid":"141","status":"available","originUrl":"https://yande.re/post/show/141","postedAt":1700002460000}],"tags":["touhou","hakurei_reimu","tag_1"],"relPath":null,"present":null,"owned":null,"displaySource":"Y"},{"workId":43,"artistId":1,"pageKey":null,"resolution":"800x600","sources":[{"source":"Y","sourcePid":"142","status":"available","originUrl":"https://yande.re/post/show/142","postedAt":1700002520000}],"tags":["touhou","hakurei_reimu","tag_2"],"relPath":null,"present":null,"owned":null,"displaySource":"Y"},{"workId":44,"artistId":1,"pageKey":null,"resolution":"600x900","sources":[{"source":"Y","sourcePid":"143","status":"available","originUrl":"https://yande.re/post/show/143","postedAt":1700002580000}],"tags":["touhou","hakurei_reimu","tag_3"],"relPath":null,"present":null,"owned":null,"displaySource":"Y"},{"workId":45,"artistId":1,"pageKey":null,"resolution":"900x500","sources":[{"source":"Y","sourcePid":"144","status":"available","originUrl":"https://yande.re/post/show/144","postedAt":1700002640000}],"tags":["touhou","hakurei_reimu","tag_0"],"relPath":null,"present":null,"owned":null,"displaySource":"Y"}]},"page":{"viewId":"wf-1-1700000000000","version":1,"page":2,"items":45,"error":""}}
+C_TAB_ONE_REFRESH={"viewId":"wf-1-1700000000000","version":2}
+C_TAB_TWO_LOAD_AFTER={"status":200,"page":{"viewId":"wf-2-1700000000000","version":1,"page":2,"items":45,"error":""}}
+C_SAME_DOC_OLD_VERSION={"status":409,"body":{"error":"stale_view"}}
+
+---- r11-d ----
+D_DOM={"coverTag":"DIV","coverChildren":["posts-image-type","posts-image-wh","posts-image-actions"],"cardChildren":["post-image-v"],"typeInsideCover":true}
+D_AFTER_FAILED_WRITE={"puts":1,"chips":1,"message":0,"msgText":null}
+D_AFTER_SECOND_EDIT={"puts":1,"stored":null,"chips":2}
+D_PAGE_ERRORS=[]
+
+---- r11-e ----
+E_FIRST_GET={"status":200,"viewId":"wf-1-1700000000000","version":1,"error":null}
+E_REFRESH_EMPTY_BODY={"status":200,"viewId":"wf-2-1700000000000","version":1,"items":40,"error":null}
+E_REFRESH_NO_VIEWID={"status":200,"viewId":"wf-3-1700000000000","version":1,"items":40,"error":null}
+E_REFRESH_GHOST={"status":409,"viewId":null,"version":null,"items":null,"error":"stale_view"}
+E_REFRESH_OK={"status":200,"viewId":"wf-1-1700000000000","version":2,"items":40,"error":null}
+E_GET_GHOST={"status":409,"viewId":null,"version":null,"error":"stale_view"}
+E_REFRESH_TWICE_NO_ID={"a":{"status":200,"viewId":"wf-4-1700000000000","version":1,"items":40,"error":null},"b":{"status":200,"viewId":"wf-5-1700000000000","version":1,"items":40,"error":null},"distinct":true}

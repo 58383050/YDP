@@ -1,0 +1,15 @@
+# M2F-04 绿态：resetRotation 删除后零引用
+
+$ grep -rn "resetRotation" src tests
+grep exit=1（1＝无命中：src/tests 零引用）
+
+$ node --test tests/unit/waterfall/*.test.js（含 preview-model 消费面的模型层仍绿）
+✔ 41 翻译四态与选文不跳变 (5.3764ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 393.9869

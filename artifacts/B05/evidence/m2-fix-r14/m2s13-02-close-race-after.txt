@@ -1,0 +1,4 @@
+BEFORE_DELETE={"items":0,"viewId":"wf-1-1700000000000","version":2,"blacklistOpen":true,"error":"","stored":"[\"touhou\"]"}
+CLOSE_WHILE_TRUE_RESPONSE_HELD={"items":0,"viewId":"wf-1-1700000000000","version":2,"blacklistOpen":false,"error":"","stored":"[]"}
+AFTER_TRUE_SAVE_RESPONSE={"items":12,"viewId":"wf-1-1700000000000","version":3,"blacklistOpen":false,"error":"","stored":"[]","refreshAfterClear":1,"freshServerItems":12,"pageerrors":[]}
+CLOSE_PENDING_SAVE_RECOVERY=PASS

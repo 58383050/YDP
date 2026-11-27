@@ -1,0 +1,24 @@
+# B01 绿态证据（改后）——低频来源当前标题接入滚动显隐指令
+# 记录时间 2026-11-14；cwd = 仓库根；改后已执行 npm run build（built in 14.76s）
+# 用例：tests/e2e/dashboard/task-other-source-scroll.spec.js
+#        'G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响'
+
+$ npx playwright test tests/e2e/dashboard/task-other-source-scroll.spec.js --project=chromium --reporter=line
+---- 实际输出 ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\task-other-source-scroll.spec.js:22:1 › G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响
+  1 passed (2.8s)
+
+进程退出码=0（GREEN）。同一用例同一断言，改前 RED（class 仅 "osg__row"）→ 改后 GREEN：
+K 标题下滚获得 sv-hidden、Q 不受牵连、上滑移除、回页顶常显。
+
+改法落点（真实声明行）：
+- src/web/dashboard/OtherSourcesGroup.vue:27  .osg__row 绑定 v-scroll-visibility="rowScrollGetter(item.key)"
+- src/web/dashboard/OtherSourcesGroup.vue:54  directives:{scrollVisibility}（复用 shell/scroll-visibility.js 单一实现）
+- src/web/dashboard/OtherSourcesGroup.vue:62  headScrollGetter 函数 prop（不存当前来源状态）
+- src/web/dashboard/OtherSourcesGroup.vue:70  rowScrollGetter(key) 按 item.key 调用
+- src/web/dashboard/OtherSourcesGroup.vue:119 .osg__row.sv-hidden 隐藏样式
+- src/web/dashboard/TaskSourceProgress.vue:46  :head-scroll-getter="headScrollGetter"（复用既有 headScrollGetter，定义 :150-154）
+单一权威不变：当前展开来源仍只由 TaskSourceProgress.expandedKey（headScrollGetter 的 expandedKey===key 判定）决定。

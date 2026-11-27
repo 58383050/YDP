@@ -39,27 +39,58 @@ const EXPECTED_TABLES = [
   'artist_name',
   'artist_selection',
   'binding_candidate',
-  // B04（010_crawl）：抓取轮次域 5 表（按字典序归位）
+  // B04（015_crawl_participation）：批次参与身份（M5；唯一写者 crawl/repository.js）
+  'crawl_participation',
+  // B04（010_crawl 五表；crawl_round_stat 属 012_crawl_settlement，M2 独立编号迁移）
   'crawl_round',
+  'crawl_round_stat',
   'crawl_task',
   'crawl_task_event',
   'crawl_work',
+  // B06 M1/M2（021/029）：下载任务与暂不可达保留点击；唯一写者 download/repository.js
+  'download_deferred',
+  'download_task',
+  // B05 M5（018_dpy）：DPY 标记与计算批次
+  'dpy_account_result',
+  'dpy_computation',
+  'dpy_marker',
+  'dpy_target',
   'fault_event',
   'identity_event',
   'library_config',
   'library_repair',
   'local_file',
+  // B04（011_logs）：日志域（M2；唯一写者 logs/journal.js）
+  'log_entry',
+  // B09 第二段（020_misc_search）：杂图搜图批次与逐图结果；唯一写者 misc-search/repository.js
+  'misc_search_batch',
+  'misc_search_image',
   // B02（009_platform）：平台域 8 表（按字典序归位）
   'platform_account',
   'platform_credential',
+  // B04（013_port_observation）：端口观测表（M3；唯一写者 crawl/repository.js）
+  'port_observation',
+  // B05 M5 019_rescan_origin：重扫执行轮次（origin_round_id 归属，runner 恢复用）
+  'rescan_execution_round',
   'rescan_queue',
+  // B06 M4（031_restore_pending）：补回批次成员表与待确认图片持久表；唯一写者 restore/pending.js
+  'restore_batch_member',
+  'restore_pending',
   'review_decision',
   'review_item',
+  // B05 M5（017_similarity）：相似轮次／页成员／页对／簇
+  'similarity_cluster',
+  'similarity_cluster_member',
+  'similarity_pair',
+  'similarity_round',
+  'similarity_round_page',
   'society',
   'society_account',
   'society_relation',
   'source_adapter',
   'source_priority',
+  // B04（014_ui_pref）：UI 偏好表（M4；唯一写者 crawl/ui-prefs.js）
+  'ui_pref',
   'work',
   'work_attribution',
   'work_meta',

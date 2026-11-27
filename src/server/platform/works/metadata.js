@@ -13,6 +13,12 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return db.prepare('SELECT * FROM work_meta WHERE work_id = ?').get(workId);
   }
 
+  // 对外投影：标签只以数组出料，存储列名与序列化方式留在本域内。
+  function tagsOf(workId) {
+    const row = getMeta(workId);
+    return row?.tags_json ? JSON.parse(row.tags_json) : [];
+  }
+
   // 再访问覆盖（604 (1)）：标签或其它真实存在的元数据与库内不同 → 库内值更新为新值。
   // 604 (3)：平台未提供的字段不得被清空或凭空补齐——缺 tags 的访问不写 tags_json；
   // 缺 resolution 侧字段本表不承载（分辨率在 work_version，601）。
@@ -54,5 +60,5 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return { applied: true, topSource: top };
   }
 
-  return { applyVisit, applyTagsFromVisit };
+  return { tagsOf, applyVisit, applyTagsFromVisit };
 }

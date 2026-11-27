@@ -1,0 +1,392 @@
+{
+  "domain": "similarity",
+  "modules": [
+    {
+      "id": "similarity/cluster",
+      "path": "src/server/similarity/cluster.js",
+      "kind": "server",
+      "problem": "把同画师页级配对事实组织成连续可排序簇并判定顺序变化",
+      "exports": [
+        "clusterKey",
+        "buildClusters",
+        "clusterTime",
+        "orderWithClusters",
+        "orderChanged"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-015/031/032/033/034/070/136/319 簇构建与重排",
+      "seqs": [
+        675,
+        676,
+        677,
+        678,
+        679,
+        688
+      ],
+      "sourceRef": "§4:720, §1:13, §1:15, §1:16, §1:17, §1:18, §1:26, §2:173-195",
+      "notes": ""
+    },
+    {
+      "id": "similarity/pairing",
+      "path": "src/server/similarity/pairing.js",
+      "kind": "server",
+      "problem": "按同画师范围生成页对配对清单与跨轮复用结果",
+      "exports": [
+        "normalizePair",
+        "necessaryPairs",
+        "planPairs"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-015/302 同画师页级配对与跨轮复用",
+      "seqs": [
+        685,
+        675
+      ],
+      "sourceRef": "§4:721, §1:23, §2:197-213",
+      "notes": ""
+    },
+    {
+      "id": "similarity/cover-state",
+      "path": "src/server/similarity/cover-state.js",
+      "kind": "server",
+      "problem": "把封面事实投影成页对两端或作品级当前现态",
+      "exports": [
+        "createCoverStateReader",
+        "coverStatesOfPair",
+        "coverStatesOf"
+      ],
+      "dependsOn": [
+        "similarity/pairing#normalizePair"
+      ],
+      "changeReason": "GM-325 形态 2 条件②现态证据",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:722, §2:159, §3:710",
+      "notes": "§4:722 只列两个读面，§2:159 另列 createCoverStateReader，本表导出以 §2 为准；B06 factsOf 待依赖 @B06。"
+    },
+    {
+      "id": "similarity/executor",
+      "path": "src/server/similarity/executor.js",
+      "kind": "server",
+      "problem": "统一执行页对比较并在确定性完成后发出唯一增量通知",
+      "exports": [
+        "createPairExecutor",
+        "ensure",
+        "subscribePairCompleted"
+      ],
+      "dependsOn": [
+        "similarity/repository#getCompletedPairFact",
+        "similarity/repository#savePairFact",
+        "similarity/repository#recordPairFailure",
+        "similarity/pairing#normalizePair",
+        "similarity/comparator#metricsOfPair",
+        "similarity/comparator#comparePair"
+      ],
+      "changeReason": "GM-085/300/301 逐对执行、复用与落账",
+      "seqs": [
+        683,
+        684,
+        675
+      ],
+      "sourceRef": "§4:723, §1:19, §1:21, §1:22, §2:163-171",
+      "notes": "封面 factsOf 待依赖 @B06。"
+    },
+    {
+      "id": "similarity/comparator",
+      "path": "src/server/similarity/comparator.js",
+      "kind": "server",
+      "problem": "解码封面并按固定阈值门判定两张图片是否相似",
+      "exports": [
+        "CONSTANTS",
+        "metricsOfPair",
+        "decideDirect",
+        "decideAligned",
+        "alignedHitOf",
+        "comparePair"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-085 比较算法阶段、常量与判定顺序",
+      "seqs": [
+        681
+      ],
+      "sourceRef": "§4:724, §1:19, §2:134-158",
+      "notes": "§4:724 未列 alignedHitOf，§2:148 将其列为顶层导出；sharp 为唯一解码依赖，批次归属 external。"
+    },
+    {
+      "id": "similarity/repository",
+      "path": "src/server/similarity/repository.js",
+      "kind": "server",
+      "problem": "持久化相似轮次、页对事实、簇结果与完成序读面",
+      "exports": [
+        "createSimilarityRepository",
+        "startRound",
+        "ensureRoundPages",
+        "getRoundById",
+        "getLatestRound",
+        "getLatestCompletedRound",
+        "listCompletedRoundsAfter",
+        "listRoundPages",
+        "listPairFacts",
+        "listClusters",
+        "listLiveClusters",
+        "listCompletedPairFacts",
+        "getCompletedPairFact",
+        "listPairFailures",
+        "savePairFact",
+        "recordPairFailure",
+        "saveCluster",
+        "completeRound"
+      ],
+      "dependsOn": [
+        "similarity/pairing#normalizePair"
+      ],
+      "changeReason": "GM-015/031/300/301/302/304/319/320 轮次与页对持久事实",
+      "seqs": [
+        676,
+        683,
+        684,
+        685,
+        687,
+        688,
+        1041
+      ],
+      "sourceRef": "§4:725, §1:13, §1:14, §1:21, §1:23, §1:25, §1:26, §2:47-110",
+      "notes": ""
+    },
+    {
+      "id": "similarity/runner",
+      "path": "src/server/similarity/runner.js",
+      "kind": "server",
+      "problem": "编排建轮扩展执行恢复并在页对终态后唯一完成整轮",
+      "exports": [
+        "createSimilarityRunner",
+        "startForSelection",
+        "resume",
+        "runPending"
+      ],
+      "dependsOn": [
+        "similarity/repository#startRound",
+        "similarity/repository#ensureRoundPages",
+        "similarity/repository#listRoundPages",
+        "similarity/repository#listPairFacts",
+        "similarity/repository#listClusters",
+        "similarity/repository#listLiveClusters",
+        "similarity/repository#listCompletedPairFacts",
+        "similarity/repository#saveCluster",
+        "similarity/repository#completeRound",
+        "similarity/pairing#planPairs",
+        "similarity/cluster#buildClusters",
+        "similarity/cluster#orderChanged",
+        "similarity/executor#ensure",
+        "similarity/admission#warmAdmitted",
+        "waterfall/repository#cardsOf",
+        "waterfall/order#orderKeys",
+        "crawl/repository#latestTaskRoundForArtist",
+        "crawl/repository#roundHasUnsettledTasksForArtist",
+        "crawl/repository#countPendingWorksForArtist",
+        "crawl/repository#hasUnsettledRescanForArtistRound"
+      ],
+      "changeReason": "GM-300/301/302/303/304/319/320 轮次编排与完成判据",
+      "seqs": [
+        683,
+        684,
+        686,
+        687,
+        688,
+        689,
+        1041
+      ],
+      "sourceRef": "§4:726, §1:21, §1:22, §1:24, §1:25, §1:26, §1:27, §1:39, §2:215-332",
+      "notes": "683 生产封面路径待依赖 @B06；684/689/1041 渲染待依赖 @B08；identity selection 注入不在本表另立模块。"
+    },
+    {
+      "id": "similarity/admission",
+      "path": "src/server/similarity/admission.js",
+      "kind": "server",
+      "problem": "在发布前完成必要页对检索并预热已准入页面",
+      "exports": [
+        "createSimilarityAdmission",
+        "warmAdmitted",
+        "similarity"
+      ],
+      "dependsOn": [
+        "similarity/executor#ensure",
+        "similarity/pairing#necessaryPairs",
+        "waterfall/repository#artistOf",
+        "waterfall/repository#admittedPagesOf"
+      ],
+      "changeReason": "GM-300 发布前相似接缝与已准入预热",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:727, §1:21, §2:529-561",
+      "notes": "coverOf 待依赖 @B06，组合根未就位时不构造本模块。"
+    },
+    {
+      "id": "similarity/cluster-test",
+      "path": "tests/unit/similarity/cluster.test.js",
+      "kind": "test",
+      "problem": "断言簇构建定位放置与顺序变化的纯函数行为",
+      "exports": [],
+      "dependsOn": [
+        "similarity/cluster#buildClusters",
+        "similarity/cluster#clusterTime",
+        "similarity/cluster#orderWithClusters",
+        "similarity/cluster#orderChanged"
+      ],
+      "changeReason": "GM-070 簇负向缺席与纯函数断言",
+      "seqs": [
+        680
+      ],
+      "sourceRef": "§4:767, §1:18, §1:19",
+      "notes": ""
+    },
+    {
+      "id": "similarity/pairing-test",
+      "path": "tests/unit/similarity/pairing.test.js",
+      "kind": "test",
+      "problem": "断言配对清单与跨轮复用的纯函数行为",
+      "exports": [],
+      "dependsOn": [
+        "similarity/pairing#normalizePair",
+        "similarity/pairing#necessaryPairs",
+        "similarity/pairing#planPairs"
+      ],
+      "changeReason": "GM-302 配对清单与跨轮复用",
+      "seqs": [
+        685
+      ],
+      "sourceRef": "§4:768, §1:23",
+      "notes": ""
+    },
+    {
+      "id": "similarity/comparator-test",
+      "path": "tests/unit/similarity/comparator.test.js",
+      "kind": "test",
+      "problem": "断言比较器逐门阈值确定性与无用户阈值入口",
+      "exports": [],
+      "dependsOn": [
+        "similarity/comparator#decideDirect",
+        "similarity/comparator#decideAligned",
+        "similarity/comparator#metricsOfPair",
+        "similarity/comparator#comparePair",
+        "similarity/comparator#alignedHitOf"
+      ],
+      "changeReason": "GM-085 比较器规则层等价判据",
+      "seqs": [
+        681
+      ],
+      "sourceRef": "§4:769, §1:19",
+      "notes": ""
+    },
+    {
+      "id": "similarity/comparator-vectors",
+      "path": "artifacts/B05/m5/comparator-vectors.json",
+      "kind": "evidence",
+      "problem": "保存比较器固定向量与期望判定供旧实现输出对比",
+      "exports": [],
+      "dependsOn": [],
+      "changeReason": "GM-085 固定向量与规格推导期望",
+      "seqs": [
+        681
+      ],
+      "sourceRef": "§4:770, §1:19, §2:149-151",
+      "notes": ""
+    },
+    {
+      "id": "similarity/comparator-fixtures",
+      "path": "tests/unit/similarity/comparator.fixtures.json",
+      "kind": "test",
+      "problem": "保存可选比较器回归样例并冻结摘要",
+      "exports": [],
+      "dependsOn": [],
+      "changeReason": "GM-085 补充回归样例",
+      "seqs": [
+        681
+      ],
+      "sourceRef": "§4:771, §1:19",
+      "notes": ""
+    },
+    {
+      "id": "similarity/comparator-constants-test",
+      "path": "tests/unit/similarity/comparator.constants.test.js",
+      "kind": "test",
+      "problem": "断言比较器常量与机读常量文件逐键严格相等",
+      "exports": [],
+      "dependsOn": [
+        "similarity/comparator#CONSTANTS"
+      ],
+      "changeReason": "GM-085 常量口径等价",
+      "seqs": [
+        681
+      ],
+      "sourceRef": "§4:772, §1:19",
+      "notes": ""
+    },
+    {
+      "id": "similarity/round-test",
+      "path": "tests/integration/similarity/round.test.js",
+      "kind": "test",
+      "problem": "验证真库轮次配对完成重排恢复与资源让位链",
+      "exports": [],
+      "dependsOn": [
+        "similarity/runner#startForSelection",
+        "similarity/runner#runPending",
+        "similarity/runner#resume",
+        "similarity/repository#completeRound",
+        "similarity/cluster#orderChanged",
+        "web/similarity-session#createSimilaritySession"
+      ],
+      "changeReason": "GM-300/301/302/303/304/319/320 轮次链断言",
+      "seqs": [
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689
+      ],
+      "sourceRef": "§4:776, §1:21, §1:22, §1:23, §1:24, §1:25, §1:26, §1:27",
+      "notes": ""
+    },
+    {
+      "id": "similarity/admission-test",
+      "path": "tests/integration/similarity/admission.test.js",
+      "kind": "test",
+      "problem": "验证发布前相似接缝与已准入预热链",
+      "exports": [],
+      "dependsOn": [
+        "similarity/admission#warmAdmitted",
+        "similarity/admission#similarity"
+      ],
+      "changeReason": "GM-300 发布前相似接缝",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:777, §1:21",
+      "notes": "B06 供货前用测试替身，不驱动生产链。"
+    },
+    {
+      "id": "similarity/artist-scope-test",
+      "path": "tests/unit/similarity/artist-scope.test.js",
+      "kind": "test",
+      "problem": "断言跨画师作品既不并簇也不进入比较配对",
+      "exports": [],
+      "dependsOn": [
+        "similarity/cluster#buildClusters",
+        "similarity/pairing#planPairs",
+        "similarity/executor#ensure",
+        "similarity/repository#getCompletedPairFact",
+        "waterfall/repository#cardsOf"
+      ],
+      "changeReason": "GM-015 同画师约束同源",
+      "seqs": [
+        675
+      ],
+      "sourceRef": "§1:13, §4:767",
+      "notes": ""
+    }
+  ]
+}

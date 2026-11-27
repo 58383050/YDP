@@ -1,0 +1,49 @@
+﻿✖ 1041 跨画师交替完成：游标追到本画师最新水位，重载补取为空 (3.9418ms)
+✔ 1041 单画师缺口：游标停在缺口前，重载后两轮各交付一次 (0.9729ms)
+✔ 1041 新完成只应用一次：游标已到 3，来 seq4 不得重放旧轮 (0.3471ms)
+✖ 1041 真实补取路径：全局序跨画师跳号时游标仍到末轮，新会话补取为空 (185.1426ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 583.4484
+
+✖ failing tests:
+
+test at tests\unit\waterfall\1041-cursor-prefix.test.js:75:1
+✖ 1041 跨画师交替完成：游标追到本画师最新水位，重载补取为空 (3.9418ms)
+  AssertionError [ERR_ASSERTION]: 画师 1 的游标＝已交付水位 3，不因缺全局序 2 冻结
+  
+  '1' !== '3'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/waterfall/1041-cursor-prefix.test.js:89:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '1',
+    expected: '3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\waterfall\1041-cursor-prefix.test.js:163:1
+✖ 1041 真实补取路径：全局序跨画师跳号时游标仍到末轮，新会话补取为空 (185.1426ms)
+  AssertionError [ERR_ASSERTION]: 游标＝该画师已交付水位（全局序 3）
+  
+  '1' !== '3'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/waterfall/1041-cursor-prefix.test.js:240:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '1',
+    expected: '3',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

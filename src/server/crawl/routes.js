@@ -2,9 +2,27 @@
 // 画师列表右键确认后提交全量重扫：只写 rescan_queue（唯一队列存储），无取消排队入口
 // （627 负向——本文件无取消端点，取消语义也不存在任何路由形态）。
 // 范围门槛（624）：只允许对已管理的画师（绑定即入抓取集合，identity 只读经组合根注入）。
+// B04 M3 §5.1 增两 GET 只读端点（212—247 / 134/263/268）：取数唯一出处＝port-observer
+// 聚合视图（port-observer-query.js）；S04 只读纪律（§5.3）——本文件 dashboard 端点全部
+// GET、无探活/重试/切换/清理任何写路径（集成断言枚举 0 命中）。
 // 路由只做解包与调用，不写判定（§3.2）；本文件不做任何出网与轮次/调度判定。
-export function createCrawlRoutes({ queue, isManaged }) {
+export function createCrawlRoutes({ queue, isManaged, observer = null }) {
+  const dashboardRoutes = observer == null
+    ? []
+    : [
+        {
+          method: 'GET',
+          path: '/api/dashboard/ports',
+          handler: () => observer.portsView(),
+        },
+        {
+          method: 'GET',
+          path: '/api/dashboard/runtime',
+          handler: () => observer.runtimeView(),
+        },
+      ];
   return [
+    ...dashboardRoutes,
     {
       method: 'POST',
       path: '/api/crawl/rescan',

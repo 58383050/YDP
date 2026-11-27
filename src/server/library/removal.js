@@ -4,7 +4,7 @@
 // 本批只裁「范围限于该画师」与「可重入」。
 import { badRequest } from '../errors.js';
 
-export function createRemoval({ repo, identityRepo, renamer, attributionRepo }) {
+export function createRemoval({ repo, identityRepo, renamer, attributionRepo, download, crawl }) {
   // §3.3 显式数组：域间只调用对方导出的 clearForArtist；B04/B05/B06 建好后各自加一行，不引入事件总线。
   // M4（§10）：attributionRepo 经组合根注入；既有调用方未注入时本行不登记（清理由其职责域承接）。
   const cleanups = [
@@ -15,6 +15,10 @@ export function createRemoval({ repo, identityRepo, renamer, attributionRepo }) 
     },
   ];
   if (attributionRepo) cleanups.push((artistId) => attributionRepo.clearForArtist(artistId));
+  // 719：移除画师时终止其未完成下载任务（抓取任务终止由 B06 后续里程碑承接）。
+  // 719/GM-088：移除画师同时终止下载侧与抓取侧的未完成任务；两域各走各自唯一入口。
+  if (download) cleanups.push((artistId) => download.abortForArtist(artistId));
+  if (crawl) cleanups.push((artistId) => crawl.abortForArtist(artistId));
 
   function removeArtist({ artistId, confirmed }) {
     if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');

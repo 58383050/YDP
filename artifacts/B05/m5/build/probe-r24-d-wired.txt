@@ -1,0 +1,2 @@
+﻿{"mode":"wired","changed":true,"reads":[[1,0]],"notice":[1],"cursor":"1","stillUnread":[]}
+GREEN

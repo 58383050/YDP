@@ -1,0 +1,17 @@
+﻿TAP version 13
+# DUPLICATE_REVEAL={"sameKey":true,"relPath":"X/910 X-1.png","present":1,"state":"downloaded","previewPath":"X/910 X-1.png","target":"X/910 X-1.png","exists":true,"spawn":["explorer","/select,",true],"ok":true}
+# Subtest: 696 locates its surviving same-digest original
+ok 1 - 696 locates its surviving same-digest original
+  ---
+  duration_ms: 190.202
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 638.5881

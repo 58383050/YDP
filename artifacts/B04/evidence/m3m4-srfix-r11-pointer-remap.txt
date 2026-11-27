@@ -1,0 +1,65 @@
+===== r11 逐行 diff：hunk 与平移量来源 =====
+src/server/crawl/settlement.js: pre=153 cur=146 对齐行=132 hunk后末段delta=-7
+   old[18—22] -> new[18—22] (net=0)
+   old[24—24] -> new[24—24] (net=0)
+   old[30—30] -> new[30—30] (net=0)
+   old[103—105] -> new[103—105] (net=0)
+   old[119—129] -> new[119—122] (net=-7)
+src/server/crawl/engine.js: pre=187 cur=175 对齐行=169 hunk后末段delta=-12
+   old[49—54] -> new[49—52] (net=-2)
+   old[56—61] -> new[54—54] (net=-7)
+   old[63—68] -> new[56—56] (net=-12)
+src/server/platform/works/backfill.js: pre=118 cur=129 对齐行=117 hunk后末段delta=11
+   old[9—9] -> new[9—9] (net=0)
+src/server/main.js: pre=363 cur=363 对齐行=361 hunk后末段delta=0
+   old[107—108] -> new[107—108] (net=0)
+src/server/crawl/task-event-repository.js: pre=51 cur=67 对齐行=51 hunk后末段delta=16
+
+===== fill.json 指针逐条 before -> after（区间两端各自求 delta）=====
+SEQ=205 FIELD=loc KEEP src/server/crawl/settlement.js:24 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=259 FIELD=loc KEEP src/server/crawl/settlement.js:85 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=615 FIELD=loc SHIFT src/server/crawl/engine.js:88—91 -> src/server/crawl/engine.js:76—79 delta=-12
+   PRE[88]= kind: 'pair',
+   CUR[76]= kind: 'pair',  (同一行内容，行号平移)
+SEQ=615 FIELD=loc SHIFT engine.js:122—131 -> engine.js:110—119 delta=-12
+   PRE[122]= repository.updateTask(task.id, { progressJson: JSON.stringif
+   CUR[110]= repository.updateTask(task.id, { progressJson: JSON.stringif  (同一行内容，行号平移)
+SEQ=621 FIELD=loc SHIFT src/server/crawl/engine.js:94—99 -> src/server/crawl/engine.js:82—87 delta=-12
+   PRE[94]= similarityOk: Boolean(similarityReceipt?.ok),
+   CUR[82]= similarityOk: Boolean(similarityReceipt?.ok),  (同一行内容，行号平移)
+SEQ=622 FIELD=loc SHIFT src/server/crawl/engine.js:88—91 -> src/server/crawl/engine.js:76—79 delta=-12
+   PRE[88]= kind: 'pair',
+   CUR[76]= kind: 'pair',  (同一行内容，行号平移)
+SEQ=624 FIELD=loc KEEP src/server/crawl/engine.js:34—40 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=625 FIELD=loc KEEP src/server/main.js:292—294 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=626 FIELD=loc SHIFT src/server/crawl/engine.js:138 -> src/server/crawl/engine.js:126 delta=-12
+   PRE[138]= }
+   CUR[126]= }  (同一行内容，行号平移)
+SEQ=630 FIELD=loc SHIFT src/server/crawl/engine.js:147—159 -> src/server/crawl/engine.js:135—147 delta=-12
+   PRE[147]= const task = scheduler.claimNext();
+   CUR[135]= const task = scheduler.claimNext();  (同一行内容，行号平移)
+SEQ=632 FIELD=loc SHIFT src/server/crawl/engine.js:143—144 -> src/server/crawl/engine.js:131—132 delta=-12
+   PRE[143]= // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
+   CUR[131]= // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；  (同一行内容，行号平移)
+SEQ=635 FIELD=loc SPAN src/server/crawl/engine.js:47—50 delta_start=0 delta_end=null -> 起止跨改动 hunk，起点锚定行不动，不改（登记考察）
+   起点 PRE[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+   终点 PRE[50]= //   P 来源成功取得页全集（record.pages 为数组）→ 'page_facts_known'（含 rev / CUR 同内容落点需人工按原件判
+SEQ=637 FIELD=loc KEEP src/server/crawl/engine.js:34—40 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=825 FIELD=loc KEEP src/server/main.js:41—44 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=827 FIELD=loc KEEP main.js:256 delta=0 (原位编辑或 hunk 之前，行号不变)
+SEQ=1033 FIELD=loc SPAN src/server/crawl/engine.js:30—74 delta_start=0 delta_end=-12 -> 起止跨改动 hunk，起点锚定行不动，不改（登记考察）
+   起点 PRE[30]= // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
+   终点 PRE[74]= const ref = { / CUR 同内容落点需人工按原件判
+SEQ=1038 FIELD=loc SPAN src/server/crawl/engine.js:47—50 delta_start=0 delta_end=null -> 起止跨改动 hunk，起点锚定行不动，不改（登记考察）
+   起点 PRE[47]= // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
+   终点 PRE[50]= //   P 来源成功取得页全集（record.pages 为数组）→ 'page_facts_known'（含 rev / CUR 同内容落点需人工按原件判
+
+POINTER_REMAP total=17 shift=7 keep=7 span=3
+===== 需改指针清单（只改 loc/ev 的行号 token，判定字段不动）=====
+  seq 615 loc: src/server/crawl/engine.js:88—91 -> src/server/crawl/engine.js:76—79
+  seq 615 loc: engine.js:122—131 -> engine.js:110—119
+  seq 621 loc: src/server/crawl/engine.js:94—99 -> src/server/crawl/engine.js:82—87
+  seq 622 loc: src/server/crawl/engine.js:88—91 -> src/server/crawl/engine.js:76—79
+  seq 626 loc: src/server/crawl/engine.js:138 -> src/server/crawl/engine.js:126
+  seq 630 loc: src/server/crawl/engine.js:147—159 -> src/server/crawl/engine.js:135—147
+  seq 632 loc: src/server/crawl/engine.js:143—144 -> src/server/crawl/engine.js:131—132

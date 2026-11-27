@@ -1,0 +1,2 @@
+ALL_COUNT=400  CODE_COUNT=381  OVER=0
+TOP5=[[19923,"src\\server\\main.js"],[19819,"src\\server\\crawl\\repository.js"],[19732,"tests\\integration\\waterfall\\view.test.js"],[19506,"tests\\integration\\crawl\\counters-settlement.test.js"],[19133,"src\\server\\library\\renamer.js"]]

@@ -75,6 +75,33 @@ test('12 无分组表与重点关注标记，且列表、单选、多选、筛�
   assert.deepEqual(filtered.artists.map((row) => row.artistId), [a]);
 });
 
+// B04 M3 登记：seq 263(C07=B)「封面缓存健康可查」与 seq 230/234 恢复（recovered）语义落 S04
+// web/dashboard——词面 'cover' 命中为缓存域（cache cover）与恢复态（re-covered），与画师
+// 固定代表作品/指定封面无关；以下文件豁免本条词面扫描（同下方 LOG_CATEGORY_FILES 先例）。
+const M3_CACHE_COVER_FILES = [
+  'src/web/dashboard/labels.js',
+  'src/web/dashboard/PortCard.vue',
+  'src/web/dashboard/RuntimePage.vue',
+  // B04 M4 登记（§7 M4 行 / §6.1）：S04 抓取任务内页纯状态机 task-state.js 的 'cover' 命中
+  // 全部来自 'recovery'（失败恢复时间线，seq 299—312 恢复态），即上方注释已列明的
+  // 「恢复态（re-covered）」同义命中，与画师固定代表作品/指定封面无关，按同一枚举登记豁免。
+  'src/web/dashboard/task-state.js',
+  // B05 M2 登记（§6.1 WaterfallCard.vue）：'cover' 命中全部来自卡片封面占位构件
+  // （data-testid/class card-cover，瀑布流卡片本体封面位），与画师固定代表作品/指定封面
+  // 无关，按同一枚举登记豁免。
+  'src/web/waterfall/WaterfallCard.vue',
+  // B06 M3 登记（seq 740-750 封面缓存、事件与按画师清理）：命中全部来自封面缓存/事件/清理 API，
+  // 与画师固定代表作品/指定封面无关，按同一枚举登记豁免。
+  'src/web/main.js',
+  'src/web/shell/cover-events.js',
+  'src/web/shell/stream-wiring.js',
+  'src/web/waterfall/CardContextMenu.vue',
+  'src/web/waterfall/cover-api.js',
+  'src/web/waterfall/WaterfallPage.vue',
+  // B07 M1 登记（seq 773 损坏恢复门）：文件名与组件名含 recovery（匹配 /cover/i），与画师代表作品无关。
+  'src/web/recovery/RecoveryGate.vue',
+];
+
 test('56 无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏', (t) => {
   const { db, repo } = identityFixture(t);
 
@@ -83,7 +110,9 @@ test('56 无画师固定代表作品/指定封面，列表与身份管理仍在�
     assert.equal(columns(db, table).filter((c) => COVER_FIELD.test(c)).length, 0, table);
   }
   assert.deepEqual(
-    scan(/cover|representative|代表作品|指定封面/i, ['src/server/db/migrations', 'src/web']),
+    scan(/cover|representative|代表作品|指定封面/i, ['src/server/db/migrations', 'src/web']).filter(
+      (f) => !M3_CACHE_COVER_FILES.includes(f),
+    ),
     [],
   );
 
@@ -93,12 +122,18 @@ test('56 无画师固定代表作品/指定封面，列表与身份管理仍在�
   assert.equal(panel.counts.total, 0);
 
   // 子项 (3)：不复用分类/重点标记/单图收藏——schema/身份域/web 静态枚举 0 命中。
+  // 日志域登记（B04 M2）：seq 825/827 规定 log_entry.category 列与 GET /logs?q=&category=，
+  // 该域「category」指日志分类而非画师分类，以下文件豁免本条词面扫描。
+  const LOG_CATEGORY_FILES = [
+    'src/server/db/migrations/011_logs.sql',
+    'src/web/dashboard/LogsModal.vue',
+  ];
   assert.deepEqual(
     scan(/category|featured|favorite|分类|重点标记|单图收藏/i, [
       'src/server/db/migrations',
       'src/server/identity',
       'src/web',
-    ]),
+    ]).filter((f) => !LOG_CATEGORY_FILES.includes(f)),
     [],
   );
 });
@@ -155,6 +190,12 @@ test('R2C-04 src/web 公开面与死字段收窄', () => {
   assert.deepEqual(scan(/\buiState\b/, ['src/web']), ['src/web/shell/store.js']);
   assert.deepEqual(
     scan(/\b(uiState|filterMode|searchDraft|overlay)\b|\.scroll\b|\bscroll\s*:/, ['tests']),
-    ['tests/integration/identity/schema-negative.test.js'],
+    [
+      // B05 M2 登记：preview.spec.js 的 'overlay' 命中全部来自缺席枚举探针（.v-overlay--active
+      // 构件 0 命中断言，seq 43/48/75 预览缺席族）——否定型用例自带被禁词面，与
+      // schema-negative.test.js 自引用同先例。
+      'tests/e2e/waterfall/preview.spec.js',
+      'tests/integration/identity/schema-negative.test.js',
+    ],
   );
 });

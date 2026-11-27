@@ -1,0 +1,34 @@
+# B03 红态证据（改前）——五项无外部消费者的模块导出
+# 记录时间 2026-11-14；cwd = 仓库根
+
+## 1) 派单字面命令（原样照抄）
+$ grep -rn "export const DANBOORU_ORIGIN\|export const PIXIV_ORIGIN\|export const YANDE_ORIGIN\|export function identify\|export function listForPanel" src tests
+src/server/identity/societies.js:80:export function listForPanel(repo) {
+src/server/platform/adapters/danbooru.js:8:export const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
+src/server/platform/adapters/pixiv.js:14:export const PIXIV_ORIGIN = 'https://www.pixiv.net';
+src/server/platform/adapters/yandere.js:11:export const YANDE_ORIGIN = 'https://yande.re';
+
+命中 4 行。字面模式 "export function identify" 未命中 identify——它是 `export async function identify`，
+故字面命令只覆盖 4/5。为不遗漏第 5 项，补跑下列校正命令（把 async 一并纳入）：
+
+## 2) 校正命令（覆盖全部五项）
+$ grep -rnE "export (const (DANBOORU_ORIGIN|PIXIV_ORIGIN|YANDE_ORIGIN)|async function identify|function listForPanel)" src tests
+src/server/identity/societies.js:80:export function listForPanel(repo) {
+src/server/identity/identify.js:47:export async function identify(repo, input = {}) {
+src/server/platform/adapters/danbooru.js:8:export const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
+src/server/platform/adapters/pixiv.js:14:export const PIXIV_ORIGIN = 'https://www.pixiv.net';
+src/server/platform/adapters/yandere.js:11:export const YANDE_ORIGIN = 'https://yande.re';
+
+命中 5 行，五项模块级 export 全部在列。
+
+## 3) 外部消费者核验（证明"无外部消费者"属实）
+$ grep -rn "createIdentifyRoutes\|createSocietyServices" src/server/main.js
+src/server/main.js:8:import { createIdentifyRoutes } from './identity/identify.js';
+src/server/main.js:9:import { createSocietyServices } from './identity/societies.js';
+# identify.js 对外只被 import createIdentifyRoutes；identify 本体仅 identify.js:119 同文件调用。
+# societies.js 对外只被 import createSocietyServices / membershipOf / RELATION_KINDS；
+#   listForPanel 模块级导出仅 societies.js:21（createSocietyServices 内）同文件调用；
+#   query.js:85 的 societies.listForPanel() 是注入对象的方法，不是本模块级导出的消费者。
+# 三个 *_ORIGIN 常量：danbooru/pixiv 仅同文件默认参数，yandere 同文件亦零使用。
+
+结论：五项均确无外部消费者，符合 R3-B03 判定，可去 export。

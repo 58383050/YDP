@@ -1,0 +1,42 @@
+# E01 修补表达式全仓清点（src/ + tests/）
+$ grep -rn 'payload\.items[[:space:]]*??' src tests
+EXIT=1
+
+$ grep -rn 'payload\.pageCount[[:space:]]*??' src tests
+EXIT=1
+
+$ grep -rn 'viewId[[:space:]]*??' src tests
+EXIT=1
+
+$ grep -rnE 'Number\([^)]*\)[[:space:]]*\|\|[[:space:]]*0' src tests
+EXIT=1
+
+$ grep -rn 'Number.isInteger(page)' src tests
+src/server/waterfall/routes.js:61:        if (viewId == null || !Number.isInteger(version) || !Number.isInteger(page)) {
+EXIT=0
+
+# 现值（提交点）
+    applyView(payload, { append = false } = {}) {
+      if (this._isDestroyed) return false;
+      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
+      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
+      const pageItems = payload.items;
+      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
+      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
+      this.items = append ? [...this.items, ...pageItems] : pageItems;
+      this.pageCount = payload.pageCount;
+      this.pageCountKnown = payload.pageCountKnown === true;
+      setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });
+      this.writeAnchor();
+      return true;
+---
+// 冻结视图提交（首次加载/刷新/跳页成功后原子写入；页码与画面同源出自响应载荷——
+// 字段由服务端快照 head 保证，此处按值直传，不做类型/范围修补）。
+export function setWaterfallView({ viewId, version, page }) {
+  const wf = uiState.waterfallUi;
+  wf.viewId = viewId;
+  wf.version = version;
+  wf.page = page;
+}
+
+// 筛选快照（严格/宽松）；切换时由 ViewFilterControl 写入并触发视图重建。

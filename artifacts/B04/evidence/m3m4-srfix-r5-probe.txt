@@ -1,0 +1,14 @@
+=== BEFORE（保留不可达分支） ===
+DUPLICATE_REGISTRATION submit=3 rows_for_work=1 total_rows=3
+METRICS_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+SNAPSHOT_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+WORK_COUNTS {"completeWorks":null,"partialWorks":null} newPages=null unknown=1
+
+=== AFTER（删除不可达分支后） ===
+DUPLICATE_REGISTRATION submit=3 rows_for_work=1 total_rows=3
+METRICS_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+SNAPSHOT_SOURCES {"P":{"checked":2,"retained":2,"completeWorks":null,"partialWorks":null,"pendingPages":null,"newPages":2},"Y":{"checked":1,"retained":1,"completeWorks":1,"partialWorks":0,"pendingPages":0,"newPages":1}}
+WORK_COUNTS {"completeWorks":null,"partialWorks":null} newPages=null unknown=1
+
+=== 差异（BEFORE vs AFTER 数据行） ===
+IDENTICAL=yes

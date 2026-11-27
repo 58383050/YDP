@@ -77,7 +77,7 @@ export function createRelation(repo, societyId, { artistId, kind, action = 'join
 
 // 474(1)(3)：混排读面——confirmed 且有证据的社团条目与个人画师同列表返回（不新增独立分组）；
 // 条目带 type:'society' 标识（行内渲染留 M5）；不合并成员或来源账号（条目不含成员账号数据）。
-export function listForPanel(repo) {
+function listForPanel(repo) {
   return repo.listSocieties({ status: 'confirmed' }).map((society) => ({
     id: society.id,
     type: 'society',

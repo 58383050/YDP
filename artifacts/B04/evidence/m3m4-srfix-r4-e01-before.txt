@@ -1,0 +1,5 @@
+### 改前（r3 收尾状态，本轮修复前）
+$ grep -rn "port-card-detail-events-empty" tests/
+(无输出) EXIT=1
+$ grep -rn "本次运行暂无已记录事件" tests/
+(无输出) EXIT=1

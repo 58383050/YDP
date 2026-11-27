@@ -26,6 +26,7 @@ export function createLibraryRepository(db) {
     getConfig() {
       return one(
         `SELECT id, library_root AS libraryRoot, backup_dir AS backupDir,
+                backup_dir_source AS backupDirSource, package_root AS packageRoot,
                 pending_root AS pendingRoot, migration_state AS migrationState,
                 backup_history AS backupHistory
            FROM library_config WHERE id = 1`,
@@ -67,21 +68,28 @@ export function createLibraryRepository(db) {
     },
 
     // ---- local_file（569/572/573/585/586/587/588/593）----
-    upsertFile({ artistId, relPath, present = 1, owned = 0 }) {
+    upsertFile({ artistId, relPath, present = 1, owned = 0, contentKey = null, versionId = null }) {
       run(
-        `INSERT INTO local_file (artist_id, rel_path, present, owned) VALUES (?, ?, ?, ?)
+        `INSERT INTO local_file (artist_id, rel_path, present, owned, content_key, version_id)
+         VALUES (?, ?, ?, ?, ?, ?)
          ON CONFLICT(artist_id, rel_path) DO UPDATE SET
-           present = excluded.present, owned = excluded.owned`,
+           present = excluded.present, owned = excluded.owned,
+           content_key = COALESCE(excluded.content_key, local_file.content_key),
+           version_id = excluded.version_id`,
         artistId,
         relPath,
         present,
         owned,
+        contentKey,
+        versionId,
       );
     },
     getFile(artistId, relPath) {
       return (
         one(
-          'SELECT id, artist_id, rel_path, present, owned FROM local_file WHERE artist_id = ? AND rel_path = ?',
+          `SELECT id, artist_id, rel_path, present, owned, content_key AS contentKey,
+                  version_id AS versionId
+             FROM local_file WHERE artist_id = ? AND rel_path = ?`,
           artistId,
           relPath,
         ) ?? null
@@ -89,12 +97,18 @@ export function createLibraryRepository(db) {
     },
     listFiles(artistId) {
       return all(
-        'SELECT id, artist_id, rel_path, present, owned FROM local_file WHERE artist_id = ? ORDER BY id',
+        `SELECT id, artist_id, rel_path, present, owned, content_key AS contentKey,
+                version_id AS versionId
+           FROM local_file WHERE artist_id = ? ORDER BY id`,
         artistId,
       );
     },
     listAllFiles() {
-      return all('SELECT id, artist_id, rel_path, present, owned FROM local_file ORDER BY id');
+      return all(
+        `SELECT id, artist_id, rel_path, present, owned, content_key AS contentKey,
+                version_id AS versionId
+           FROM local_file ORDER BY id`,
+      );
     },
     setFilePresent(id, present) {
       run('UPDATE local_file SET present = ? WHERE id = ?', present ? 1 : 0, id);

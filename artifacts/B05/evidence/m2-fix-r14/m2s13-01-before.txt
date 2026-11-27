@@ -1,0 +1,26 @@
+CHECK_REPOSITORY_MAP_REPAIR_SITES={"hits":[{"line":65,"text":"const files = filesByArtist.get(row.artist_id) ?? [];"}],"ok":false}
+CHECK_MAP_VALUE_ALWAYS_PRESENT_ARRAY={"observed":[{"phase":"listCards-no-file","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-no-file","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-wrong-page","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-with-file","key":1,"present":true,"array":true,"length":1}],"ok":true}
+CHECK_LEGAL_NO_FILE_AND_WITH_FILE={"cards":1,"tags":[],"relPath":null,"present":null,"noFileTarget":null,"wrongPageTarget":null,"withFileTarget":{"workId":1,"relPath":"artistA/500 artistA.png"},"ok":true}
+CHECKS=[{"name":"REPOSITORY_MAP_REPAIR_SITES","ok":false},{"name":"MAP_VALUE_ALWAYS_PRESENT_ARRAY","ok":true},{"name":"LEGAL_NO_FILE_AND_WITH_FILE","ok":true}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'REPOSITORY_MAP_REPAIR_SITES'
++ ]
+- []
+
+    at file:///D:/tmp/m2s13-01-probe.mjs:93:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 'REPOSITORY_MAP_REPAIR_SITES' ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

@@ -1,0 +1,48 @@
+
+Running 45 tests using 7 workers
+
+  x   6 [chromium] › tests\e2e\waterfall\waterfall.spec.js:45:1 › 2 无新增搜索模块 (4ms)
+
+<--- Last few GCs --->
+
+[4820:0000019CD0067000]      561 ms: Mark-Compact 51.3 (73.7) -> 44.6 (80.2) MB, pooled: 0 MB, 6.29 / 0.00 ms  (+ 0.3 ms in 7 steps since start of marking, biggest step 0.1 ms, walltime since start of marking 32 ms) (average mu = 0.988, current mu = 0.988[4820:0000019CD0067000]      982 ms: Scavenge 64.4 (83.6) -> 55.1 (115.2) MB, pooled: 0 MB, 4.99 / 0.06 ms  (average mu = 0.988, current mu = 0.988) task; 
+
+FATAL ERROR: Zone Allocation failed - process out of memory
+----- Native stack trace -----
+
+ 1: 00007FF6125E90C6 
+ 2: 00007FF6125E9604 
+ 3: 00007FF6111F3617 
+ 4: 00007FF610B6B506 
+ 5: 00007FF610CABAC9 
+ 6: 00007FF610CAE0FB 
+ 7: 00007FF610CAD2CE 
+ 8: 00007FF610CACF89 
+ 9: 00007FF610CB5750 
+10: 00007FF610CAC9F6 
+11: 00007FF610CAE0FB 
+12: 00007FF610CAD2CE 
+13: 00007FF610CB3B32 
+14: 00007FF610CB0553 
+15: 00007FF610CAFD1D 
+16: 00007FF610CAE0E1 
+17: 00007FF610CAD2CE 
+18: 00007FF610CB2C94 
+19: 00007FF610CBE0AF 
+20: 00007FF610CB7D18 
+21: 00007FF610CB8BAA 
+22: 00007FF610CA787B 
+23: 00007FF610C9D2BA 
+24: 00007FF610C9C4E0 
+25: 00007FF610C9B1EA 
+26: 00007FF610C93E8E 
+27: 00007FF61116E490 
+28: 00007FF61116EF8C 
+29: 00007FF610BF02FB 
+30: 0000019C9FE775FA 
+  x   5 [chromium] › tests\e2e\waterfall\rotate-download.spec.js:18:1 › REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘 (3ms)
+  x   7 [chromium] › tests\e2e\waterfall\tag-display.spec.js:23:1 › 41 保留原文 (0ms)
+  x   3 [chromium] › tests\e2e\waterfall\restart-strict.spec.js:14:1 › 648/653 真实重启后恢复上次筛选模式并用于首屏取数 (2.6s)
+  ok  2 [chromium] › tests\e2e\waterfall\preview.spec.js:33:1 › 43 无独立多页模式 (1.8s)
+  x   8 [chromium] › tests\e2e\waterfall\waterfall.spec.js:100:1 › 5 无多图URL导出 (0ms)
+  ok 10 [chromium] › tests\e2e\waterfall\preview.spec.js:45:1 › 48 无自动轮播 (2.3s)

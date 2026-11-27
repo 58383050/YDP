@@ -1,0 +1,9 @@
+# M2F-04 红态：resetRotation 零消费者（改前基线）
+
+$ grep -rn "resetRotation" src tests
+src/web/waterfall/preview-model.js:25:export function resetRotation(workId) {
+MATCHES=1（恰 1 处＝定义行本身；src/tests 无任何调用/引用）
+
+$ grep -rn "rotationOf\|rotate90" src tests | grep -v preview-model.js（真实消费者的对照）
+src/web/waterfall/CardActions.vue:39:      rotate90(this.card.workId);
+src/web/waterfall/WaterfallMasonry.vue:105:      return rotationOf(card.workId);

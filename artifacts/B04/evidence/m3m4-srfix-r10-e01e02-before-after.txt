@@ -1,0 +1,47 @@
+# B04 · M3+M4 整改 r10 —— E01/E02 改前（r9 候选）与改后（r10 候选）实跑输出
+# 复现脚本（原样转录二审 r4 §③，逻辑未改）：artifacts/B04/evidence/m3m4-srfix-r10-e01e02-baseline.mjs
+# 命令：node artifacts/B04/evidence/m3m4-srfix-r10-e01e02-baseline.mjs
+
+## 改前（r10 开工，r9 候选字节 TOTAL_BYTES=644347，尚未落任何 r10 改动）
+# 来源：会话 r275-b04-m3m4fix-cn1.jsonl 第 672 行 function_call_result（r10 开工基线复现的 stdout 原文）；
+# 该轮在任何产品代码改动之前实跑，属「改前实跑输出」，非事后构造。
+
+Stdout: ℹ duration_ms 182.8636
+
+✖ failing tests:
+
+test at artifacts\B04\evidence\m3m4-srfix-r10-e01e02-baseline.mjs:37:1
+✖ M3M4-SR4-E01: historical P + current Y must not crash (23.9413ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection.
+  Actual message: "Cannot set properties of undefined (setting 'dupPages')"
+      at async TestContext.<anonymous> (.../m3m4-srfix-r10-e01e02-baseline.mjs:47:3)
+    actual: TypeError: Cannot set properties of undefined (setting 'dupPages')
+        at metricsFor (file:///D:/program%20files/tools/codeg-YDP/src/server/crawl/counters.js:111:74)
+        at Object.roundSnapshot (file:///D:/program%20files/tools/codeg-YDP/src/server/crawl/counters.js:173:62)
+        at Object.closeIfIdle (file:///D:/program%20files/tools/codeg-YDP/src/server/crawl/rounds.js:48:64)
+        at afterTask (file:///D:/program%20files/tools/codeg-YDP/src/server/crawl/engine.js:128:14)
+        at Object.executeTask (file:///D:/program%20files/tools/codeg-YDP/src/server/crawl/engine.js:117:5)
+    operator: 'doesNotReject'
+
+test at artifacts\B04\evidence\m3m4-srfix-r10-e01e02-baseline.mjs:50:1
+✖ M3M4-SR4-E02: successful backfill resolves pending facts in open round (17.6575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  false !== true
+      at TestContext.<anonymous> (.../m3m4-srfix-r10-e01e02-baseline.mjs:72:10)
+    actual: false, expected: true, operator: 'strictEqual'
+
+结论（改前）：2 tests / 0 passed / 2 failed。
+- E01：engine.executeTask 结束处理 closeIfIdle → roundSnapshot → metricsFor 抛 TypeError（counters.js:111 向未登记的 P 属主写 dupPages）。
+- E02：backfill versioned 成功补页后 workFacts 仍 totalKnown=false（pendingPageFactsWorkIds「曾 pending」不清）。
+
+## 改后（r10 候选，本报告收尾前复跑同一脚本）
+# 命令：node artifacts/B04/evidence/m3m4-srfix-r10-e01e02-baseline.mjs
+
+RECOVERY_OBSERVED {"totalKnown":true,"newPages":1,"expectedTotalKnown":true,"expectedNewPages":1}
+✔ M3M4-SR4-E01: historical P + current Y must not crash (23.7185ms)
+✔ M3M4-SR4-E02: successful backfill resolves pending facts in open round (17.7228ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+结论（改后）：E01 不崩、E02 成功补页后 totalKnown=true / newPages=1。两条阻断关闭。

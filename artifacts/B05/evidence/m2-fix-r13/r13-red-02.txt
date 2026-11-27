@@ -1,0 +1,28 @@
+CHECK_COLUMNS_REPAIR_SITES={"hits":[{"line":49,"text":"const count = Math.max(1, columns | 0);"}],"ok":false}
+CHECK_SENTINEL_COLUMNS_ZERO={"zero":{"value":[{"column":0,"top":0,"bottom":10},{"column":0,"top":10,"bottom":20}]},"ok":false}
+LEGAL_GEOMETRY={"single":[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]],"three":[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]]}
+CHECK_LEGAL_GEOMETRY_UNCHANGED={"single":[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]],"three":[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]],"ok":true}
+CHECKS=[{"name":"COLUMNS_REPAIR_SITES","ok":false},{"name":"SENTINEL_COLUMNS_ZERO","ok":false},{"name":"LEGAL_GEOMETRY_UNCHANGED","ok":true}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'COLUMNS_REPAIR_SITES',
++   'SENTINEL_COLUMNS_ZERO'
++ ]
+- []
+
+    at file:///D:/tmp/m2s12-02-probe.mjs:60:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [ 'COLUMNS_REPAIR_SITES', 'SENTINEL_COLUMNS_ZERO' ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

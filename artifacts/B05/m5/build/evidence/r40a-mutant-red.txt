@@ -1,0 +1,150 @@
+﻿✖ 676/R17-02 组合根不再导出旧平面仓库 (3.4186ms)
+✖ 676/R17-02 src 内无旧平面仓库的消费方 (50.2442ms)
+✖ 676/R17-03 端口键集合＝消费方真实调用面 (33.2198ms)
+✔ 676/R17-03 裁剪后的端口仍能完成真实一轮 (37.2747ms)
+✔ 676/R17-01 删簇两表：合并投影的全部输出一起失效 (37.5ms)
+✔ 676/R17-01 删轮两表：合并投影的全部输出一起失效 (30.9554ms)
+✖ 676/R17-01 投影模块只导出合并问题：两类直转输出不寄生于此 (2.6217ms)
+✖ 676/R17-01 导出面：投影只留合并三函数，读面另有五函数 (28.3365ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 3
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 356.5923
+
+✖ failing tests:
+
+test at tests\unit\similarity\676-repository-surface.test.js:15:1
+✖ 676/R17-02 组合根不再导出旧平面仓库 (3.4186ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'createSimilarityRepository',
+      'createSimilarityStores'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r40a/iso1/tests/unit/similarity/676-repository-surface.test.js:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'createSimilarityRepository', 'createSimilarityStores' ],
+    expected: [ 'createSimilarityStores' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\similarity\676-repository-surface.test.js:20:1
+✖ 676/R17-02 src 内无旧平面仓库的消费方 (50.2442ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'src/server/similarity/repository.js'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r40a/iso1/tests/unit/similarity/676-repository-surface.test.js:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/server/similarity/repository.js' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\similarity\676-repository-surface.test.js:35:1
+✖ 676/R17-03 端口键集合＝消费方真实调用面 (33.2198ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'getCompletedPairFact',
+  +   'listCompletedPairFacts',
+  +   'listPairFacts',
+      'recordPairFailure',
+      'savePairFact'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r40a/iso1/tests/unit/similarity/676-repository-surface.test.js:40:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'getCompletedPairFact', 'listCompletedPairFacts', 'listPairFacts', 'recordPairFailure', 'savePairFact' ],
+    expected: [ 'getCompletedPairFact', 'recordPairFailure', 'savePairFact' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\similarity\676-round-view-commutual.test.js:54:1
+✖ 676/R17-01 投影模块只导出合并问题：两类直转输出不寄生于此 (2.6217ms)
+  AssertionError [ERR_ASSERTION]: 移走「一轮对外长什么样」，本模块必须无剩余可用输出
+  + actual - expected
+  
+    [
+  +   'getLatestCompletedRound',
+      'getLatestRound',
+      'getRoundById',
+  +   'listClusters',
+      'listCompletedRoundsAfter'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r40a/iso1/tests/unit/similarity/676-round-view-commutual.test.js:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'getLatestCompletedRound', 'getLatestRound', 'getRoundById', 'listClusters', 'listCompletedRoundsAfter' ],
+    expected: [ 'getLatestRound', 'getRoundById', 'listCompletedRoundsAfter' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\similarity\676-round-view-commutual.test.js:65:1
+✖ 676/R17-01 导出面：投影只留合并三函数，读面另有五函数 (28.3365ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'getLatestCompletedRound',
+      'getLatestRound',
+      'getRoundById',
+  +   'listClusters',
+      'listCompletedRoundsAfter'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r40a/iso1/tests/unit/similarity/676-round-view-commutual.test.js:70:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'getLatestCompletedRound', 'getLatestRound', 'getRoundById', 'listClusters', 'listCompletedRoundsAfter' ],
+    expected: [ 'getLatestRound', 'getRoundById', 'listCompletedRoundsAfter' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

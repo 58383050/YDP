@@ -1,0 +1,6 @@
+﻿
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:160:1 › 339 历史面：跨画师重新打开同一旧轮次，内层「其他来源」父组仍展开、子详情重置 (753ms)
+
+  1 passed (2.7s)

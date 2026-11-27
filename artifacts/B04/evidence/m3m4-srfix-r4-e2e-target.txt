@@ -1,0 +1,23 @@
+﻿
+Running 18 tests using 1 worker
+
+  ok  1 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:17:1 › 215 请求类型在主卡首层直接可读：有请求证据显真实类别，无证据显未知（不猜端口/空闲） (554ms)
+  ok  2 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:24:1 › 219/227 最后更新时间与最后可靠观测时间各自呈现：无观测不显示时间、不代 0 (429ms)
+  ok  3 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:35:1 › 226/227/228 双事实并列：无观测＝节点与 Pixiv 访问均未知，不用端口号或空闲臆断 (428ms)
+  ok  4 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:42:1 › 229/230 频率异常只在受影响卡显示，恢复后转「已恢复」 (547ms)
+  ok  5 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:52:1 › 235 节点身份三态：当前未知 / 最后已知（数据已过期）互不冒充 (457ms)
+  ok  6 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:59:1 › 234 429 恢复只依据本口事实：7911 显示已恢复＋切换成功，7912 无恢复历史 (459ms)
+  ok  7 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:68:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底） (533ms)
+  ok  8 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:88:1 › 215/220/241 HTTP 5xx 独立成类：窗口、运行累计、筛选三处同一口径 (492ms)
+  ok  9 [chromium] › tests\e2e\dashboard\port-card-states.spec.js:104:1 › 222/246 冷却剩余与最近错误摘要：主卡单行截断、详情保留完整原文，不泄露凭据 (567ms)
+  ok 10 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行 (566ms)
+  ok 11 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框） (498ms)
+  ok 12 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟 (546ms)
+  ok 13 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 未知／未采集 / 分类计数，未知不伪装 0 (409ms)
+  ok 14 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮 (569ms)
+  ok 15 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:109:1 › 273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用 (574ms)
+  ok 16 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 (483ms)
+  ok 17 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:156:1 › 247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡 (417ms)
+  ok 18 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:165:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮 (424ms)
+
+  18 passed (11.6s)

@@ -1,0 +1,12 @@
+== fp (src+tests manifest) ==
+FILE=398 BYTES=26348
+SHA=05e58b2e2948bd16c3a26442d884f8e688bbedabdd3fd32bc6dfafb8d2f63aca
+
+== code lines (grep -n) ==
+218:        if (payload.version < this.wf.version) return;
+
+== stale wording gone ==
+(no match: 相等/幂等 已无)
+
+== file bytes ==
+12133

@@ -1,0 +1,30 @@
+﻿TAP version 13
+# R11_RESCAN {"first":"Audit/yande.re 910.jpg","second":"Audit/yande.re 910-1.jpg","oldKey":"125ea0cdd6c6b2e2c99cdb14e4078a67","newKey":"4a5f07878df60992190c0362e697f90b","updated":["Audit/yande.re 910-1.jpg","Audit/yande.re 910.jpg"],"unattributed":[],"registeredKey":"125ea0cdd6c6b2e2c99cdb14e4078a67","registeredVersion":1,"actualKey":"125ea0cdd6c6b2e2c99cdb14e4078a67","card":"not_downloaded","preview":null,"reveal":null,"created":true}
+# Subtest: R11: a registered collision filename uses the same scan authority as the normal filename
+ok 1 - R11: a registered collision filename uses the same scan authority as the normal filename
+  ---
+  duration_ms: 450.6814
+  type: 'test'
+  ...
+# Error: Test "R11: a registered collision filename uses the same scan authority as the normal filename" at ..\\..\\..\\tmp\\b06-m1\\review-r11\\official-filename-rescan.test.mjs:32:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: D:\\tmp\\b06-m1\\review-r11\\official-filename-rescan.test.mjs
+not ok 1 - D:\\tmp\\b06-m1\\review-r11\\official-filename-rescan.test.mjs
+  ---
+  duration_ms: 997.8909
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\review-r11\\official-filename-rescan.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1009.7303

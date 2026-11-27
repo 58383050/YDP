@@ -1,0 +1,8 @@
+== fp (src+tests manifest) ==
+FILE=400 BYTES=26496
+SHA=842ede6e50eb8000ee01ec9686779bb2cba3b906b218d84b52843f9cc31b527e
+
+== size ==
+﻿ALL_COUNT=2
+CODE_COUNT=0
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json

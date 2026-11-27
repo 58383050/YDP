@@ -1,0 +1,9 @@
+COMMAND: npx playwright test tests/e2e/dashboard/results-toasts.spec.js --project=chromium --reporter=line --grep "视图 hidden 清除全部提示"
+PHASE: AFTER (GREEN expected) - clearToasts 已抽出；npm run build 重建后取新 bundle
+---- OUTPUT ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成
+  1 passed (2.8s)
+PLAYWRIGHT_EXIT=0

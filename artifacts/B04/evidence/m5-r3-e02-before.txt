@@ -1,0 +1,16 @@
+# E02 红态：拼音派生越界到别名与合法账号（354/355 反例）
+
+反例（真实内存库 + 真实 HTTP 路由 + 真实 artist-panel 查询）：
+- 画师1 显示名 `Actual`、有效别名 `小明`、账号显示名 `星空猫`
+- 画师2 显示名 `小明`
+- 期望：`q=xiaoming → [2]`、`q=xm → [2]`、`q=xingkongmao → []`、`q=xkm → []`
+
+命令：`node artifacts/B04/evidence/m5-r3-e02-probe.mjs`（探针，输出如下）
+
+surface=results q=xiaoming expected=[2] actual=[1,2] FAIL
+surface=results q=xm expected=[2] actual=[1,2] FAIL
+surface=results q=xingkongmao expected=[] actual=[1] FAIL
+surface=results q=xkm expected=[] actual=[1] FAIL
+surface=artist-panel q=xingkongmao expected=[] actual=[1] FAIL
+surface=artist-panel q=xkm expected=[] actual=[1] FAIL
+cases=6 fail=6

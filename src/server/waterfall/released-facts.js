@@ -1,0 +1,47 @@
+// 已发布／候选集合与作品来源事实的唯一读取投影。
+// 问题＝把抓取域存储行投影成瀑布流可消费的 camelCase 事实（解包只在此处做一次）；
+// 卡片仓储、来源日期、补回判据共用本面，各自不读对方实现、不复制投影。
+// 移走本问题，卡片、日期、补回三处读面同时失效（共灭）。
+
+import { createAvailability } from '../platform/works/availability.js';
+
+export function createReleasedFacts({ db, gates, roundIds }) {
+  const availabilityRepo = createAvailability(db);
+
+  // 候选／已发布集合的统一接口投影（唯一解包点：抓取域存储行 → camelCase 接口键）。
+  function crawlRowOf(row) {
+    return { workId: row.work_id, artistId: row.artist_id, source: row.source };
+  }
+
+  // 已合法发布集合（跨轮去重；只读，不复制「已发布」标志——§4）。
+  // gates.releaseSet 出料＝crawl_work 存储行（下划线列），先去重键前投影成 camelCase，
+  // 否则 row.workId 恒为 undefined、跨轮去重退化为「只留第一条」（消费方读的是 camel 键）。
+  function listReleased() {
+    const seen = new Set();
+    const rows = [];
+    for (const roundId of roundIds()) {
+      for (const raw of gates.releaseSet(roundId)) {
+        // 轮次身份即本层循环轮次（releaseSet(roundId) 已按 round_id 过滤），不另读存储列。
+        const row = { ...crawlRowOf(raw), roundId };
+        if (seen.has(row.workId)) continue;
+        seen.add(row.workId);
+        rows.push(row);
+      }
+    }
+    return rows;
+  }
+
+  // work 的来源侧事实（016 之后含 posted_at；status 供展示来源有效性判定）。
+  // 平台读面 listByWork 出料是 work_source 存储行（下划线列），解包只在此处做一次。
+  function sourcesOf(workId) {
+    return availabilityRepo.listByWork(workId).map((row) => ({
+      source: row.source,
+      sourcePid: row.source_pid,
+      status: row.status,
+      originUrl: row.origin_url,
+      postedAt: row.posted_at,
+    }));
+  }
+
+  return { crawlRowOf, listReleased, sourcesOf };
+}

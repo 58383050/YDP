@@ -1,0 +1,11 @@
+command: node --test --test-timeout=60000 "tests/unit/download/708-platform-identity.test.js" "tests/unit/download/1030-site-naming.test.js"
+state: pre-fix (E2 red)
+✖ 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  AssertionError: expected true, actual false（admission 仍用 input.workId 命名，sourcePid 命名被拒）
+✖ 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  AssertionError: Missing expected exception (/invalid_request/)（validate 不看 sourcePid）
+✖ 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  AssertionError: Missing expected exception (/invalid_request/)（validate 不看 pageKey）
+✖ 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  AssertionError: created=false（workId=1 与 sourcePid=810001 不同，旧实现按 workId 期望命名）
+summary: tests 4 / pass 0 / fail 4

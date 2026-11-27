@@ -8,6 +8,7 @@
       class="artist-panel__body"
       data-testid="panel-list"
       @scroll.passive="onScroll"
+      @keydown="onKeydown"
     >
       <!-- seq 196：一次性清零提示固定在当前可见结果区最上端，3 秒后自动消失；不滚动到首行、不抢焦点。 -->
       <div v-if="noticeText" class="artist-panel__notice" data-testid="exception-notice" role="status">{{ noticeText }}</div>
@@ -31,7 +32,7 @@
           :selected="entry.selected === true"
           :solo="entry.type === 'artist' && entry.artistId === ui.viewingArtistId"
           :popover-open="entry.type === 'artist' && entry.artistId === ui.panelPopover"
-          @select="$emit('select', $event)"
+          @select="onRowSelect"
           @solo="$emit('solo', $event)"
           @manage="$emit('manage', $event)"
           @other="$emit('other', $event)"
@@ -68,6 +69,8 @@
 // 行数据派生在 panel-model.js；本组件只持有滚动几何这一项职责。
 import tokens from '../shell/tokens.json';
 import { getPanelUi, setPanelScroll } from '../shell/store.js';
+import { resolveKey } from '../shell/hotkeys.js';
+import { rangeIds, selectableIds } from './panel-selection.js';
 import ArtistRow from './ArtistRow.vue';
 import EmptyState from './EmptyState.vue';
 import FastScroll from './FastScroll.vue';
@@ -103,6 +106,10 @@ export default {
       return this.scrollHeight > this.clientHeight + 1;
     },
   },
+  created() {
+    // 连选锚点在本组件内唯一持有（不放进 store：只有本列表消费）。
+    this.anchorId = null;
+  },
   mounted() {
     this.$nextTick(() => {
       this.measure();
@@ -112,6 +119,35 @@ export default {
     });
   },
   methods: {
+    // Ctrl+A 全选当前筛选结果（entries 中全部可选画师行，不限视口内已渲染行）。
+    onKeydown(event) {
+      const { action, handled } = resolveKey('list', event);
+      if (!handled || action !== 'list.selectAll') return;
+      event.preventDefault();
+      const artistIds = selectableIds(this.entries);
+      if (artistIds.length === 0) return;
+      this.$emit('select-batch', { artistIds, selected: true });
+    },
+    // 唯一分流：Shift＝锚点连选；Ctrl＝单项切换；其余（含键盘 Space）＝单项原行为。
+    // 每次动作结束后锚点前移到本次目标行（seq 85「连选两次第二次起点＝第一次目标」）。
+    onRowSelect(payload) {
+      if (payload.shiftKey) {
+        const range = rangeIds(selectableIds(this.entries), this.anchorId, payload.artistId);
+        this.anchorId = payload.artistId;
+        if (range.length === 0) return;
+        this.$emit('select-batch', { artistIds: range, selected: true });
+        return;
+      }
+      if (payload.ctrlKey) {
+        const entry = this.entries.find((row) => row.type === 'artist' && row.artistId === payload.artistId);
+        this.anchorId = payload.artistId;
+        if (entry === undefined) return;
+        this.$emit('select', { ...payload, selected: entry.selected !== true });
+        return;
+      }
+      this.anchorId = payload.artistId;
+      this.$emit('select', payload);
+    },
     measure() {
       const el = this.$refs.scroller;
       if (!el) return;

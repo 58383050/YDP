@@ -18,6 +18,8 @@ export const FULL = {
   resourceAccess: true,
   exitHealth: true,
   isolation: true,
+  // 239/E12：节点身份已核验且与他口互异（第七项资格；缺证据即不合格并暂停）。
+  nodeIsolation: true,
   cooldownClear: true,
 };
 

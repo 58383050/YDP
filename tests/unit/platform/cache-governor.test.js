@@ -61,8 +61,10 @@ test('91(1) 保护集负向：有效条目无论多旧多大一律保留，无�
   const r = gov.sweep({ managedUids: ['777'], inFlightKeys: () => [] });
   assert.deepEqual(r.removed, []);
   assert.equal(gov.readResponse('pixiv-profile-all', 'pixiv-profile-all-777').value.illustIds.length, 5000);
-  // 调度面枚举：只有读写/回收/压缩四动作，无按龄/按量删除入口、无磁盘预警
-  assert.deepEqual(Object.keys(gov).sort(), ['compress', 'readResponse', 'sweep', 'writeResponse']);
+  // 调度面枚举：只有读写/回收/压缩四动作，无按龄/按量删除入口、无磁盘预警。
+  // B04 M3 登记（seq 263/C07=B）：stats 为只读统计视图（条目/不可读计数，供 S04 运行状态页
+  // 缓存健康摘要），不是动作面、无删除路径——枚举仍验证无按龄/按量删除入口。
+  assert.deepEqual(Object.keys(gov).sort(), ['compress', 'readResponse', 'stats', 'sweep', 'writeResponse']);
 });
 
 test('91(3) 压缩原子执行：VACUUM 后数据库完整可用（账实相符）', (t) => {

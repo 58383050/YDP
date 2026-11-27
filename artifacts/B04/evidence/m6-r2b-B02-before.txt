@@ -1,0 +1,30 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:28:1 › 261 用户可读短标签：TASK_TERMS 六词在 notes 内真实渲染、四类失败标签互斥不串位
+[2/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:43:1 › 264 防误读四提示：TASK_SHORT_NOTE 四条与 TASK_TERMS 六词原样均在 notes 渲染
+[3/3] [chromium] › tests\e2e\dashboard\task-notes.spec.js:58:1 › 261-09/261-10 四类失败按真实类型选标签：仅封面显示封面下载失败，写盘/原图/收录各显自身类型
+  1) [chromium] › tests\e2e\dashboard\task-notes.spec.js:58:1 › 261-09/261-10 四类失败按真实类型选标签：仅封面显示封面下载失败，写盘/原图/收录各显自身类型 
+
+    Error: 261-09/10：真实错误类型→标签唯一映射须存在
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "function"
+    Received: "undefined"
+
+      57 | // 不得按 reason 字符串正则猜类型。改前映射不存在（或恒返回封面标签）→ 四条断言必失败。
+      58 | test('261-09/261-10 四类失败按真实类型选标签：仅封面显示封面下载失败，写盘/原图/收录各显自身类型', async ({ page }) => {
+    > 59 |   expect(typeof dashboardLabels.failureLabel, '261-09/10：真实错误类型→标签唯一映射须存在').toBe('function');
+         |                                                                             ^
+      60 |   expect(dashboardLabels.failureLabel('cover'), '261-09：封面获取失败才显示封面下载失败').toBe(TASK_TERMS.coverDownloadFailed);
+      61 |   for (const type of ['save', 'original', 'crawl']) {
+      62 |     expect(dashboardLabels.failureLabel(type), `261-10：${type} 不得混报封面标签`).not.toBe(TASK_TERMS.coverDownloadFailed);
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-notes.spec.js:59:77
+
+    Error Context: test-results\dashboard-task-notes-261-0-7589d-：仅封面显示封面下载失败，写盘-原图-收录各显自身类型-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-notes.spec.js:58:1 › 261-09/261-10 四类失败按真实类型选标签：仅封面显示封面下载失败，写盘/原图/收录各显自身类型 
+  2 passed (3.6s)

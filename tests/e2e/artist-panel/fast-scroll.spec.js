@@ -157,10 +157,11 @@ test('122 拖动取消与销毁：pointercancel 结束拖动并注销监听；�
       if (live.has(type)) live.get(type).delete(fn);
       return remove(type, fn, options);
     };
-    // 只数本组件注册的 window 回调：Vue 绑定方法名为 `bound onDragMove/onDragEnd`；
-    // 浏览器/框架自带的匿名 pointerup `listener` 不计入（也不负责拖动状态）。
+    // 只数本组件注册的 window 回调：Vue 绑定方法名为 `bound onDragMove/onDragEnd`。
+    // B05 M3 起 shell 顶栏也常驻 pointerup/pointercancel 监听（下拉/按压守卫），故过滤器收窄到
+    // 拖动回调本身（bound onDrag*），与本用例「FastScroll 不留残留回调」的判定面一致。
     window.__winCount = (type) =>
-      live.has(type) ? [...live.get(type)].filter((fn) => fn.name.startsWith('bound on')).length : -1;
+      live.has(type) ? [...live.get(type)].filter((fn) => fn.name.startsWith('bound onDrag')).length : -1;
   });
   const list = await openWithList(page);
   const thumb = page.getByTestId('fast-track-thumb');

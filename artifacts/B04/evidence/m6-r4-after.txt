@@ -1,0 +1,5 @@
+result="fulfilled"
+visited=["u1","u2","u1"]
+queue=[{"artist_id":1,"status":"queued"},{"artist_id":2,"status":"done"}]
+tasks=[{"artist_id":1,"status":"failed_retryable","fail_count":1},{"artist_id":2,"status":"done","fail_count":0},{"artist_id":1,"status":"failed_retryable","fail_count":1}]
+events=[{"type":"crawl"},{"type":"crawl"}]

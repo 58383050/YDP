@@ -1,0 +1,19 @@
+# B04 M6 二审 r5 · 配额阻断记录（2026-11-15 05:47）
+
+## 事实
+- 05:36 派发二审 r5：codex `gpt-6.1-sol / ultra`，read-only 沙箱，resume 同一会话 `01a1d602-1ed0-77b2-a10e-62ab849f808a`，prompt `D:/tmp/b04-m6-review-sr5.md`（8793 B）。
+- 05:47 进程退出，`b04m6sr5.out` / `.last` 均 0 字节，结论未产出。
+- `b04m6sr5.err` 末段原文：
+  ERROR: You've hit your usage limit. Upgrade to Pro ... or try again at 8:04 AM.
+  tokens used 1,735,725
+
+## 判定
+- 属**证据出口阻断**，不是产品实测失败，也不是审核 FAIL。不得据此判 PASS 或 FAIL。
+- 会话已消耗 1,735,725 tokens 且已开始读候选、跑 gate 复核（err 中可见 `GATE: PASS（7/7）` 与改动范围输出），说明恢复后 resume 同一会话可继续，不需重开。
+
+## 处置
+- 保持「同一任务同一审核会话」：不换模型、不新开会话。
+- 到 08:04 配额恢复后，用同一 sid、同一 prompt、同一 out/err/last 路径重跑 `D:/tmp/codex-resume.cjs`。
+- 期间不做任何账目回填（二审未 PASS，账不得动）。
+
+STATUS: BLOCKED（配额）— 等待 2026-11-15 08:04

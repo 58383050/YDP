@@ -2,7 +2,9 @@
 // 组合点放在本文件：§2.5 的 9 个库域文件之外不再新建 services.js，main.js 只注入 db / 路径 / 调度。
 // 裁定三：本域无任何网络逻辑；GET 只读本地记录，写端点只改本地库与本地文件。
 import fs from 'node:fs';
+import path from 'node:path';
 import { badRequest, notFound } from '../errors.js';
+import { readRotationAngle } from './rotations.js';
 import { createLibraryRepository } from './repository.js';
 import { createPathConfig } from './path-config.js';
 import { createScanner } from './scanner.js';
@@ -10,21 +12,32 @@ import { createRenamer } from './renamer.js';
 import { createPresence } from './presence.js';
 import { createRemoval } from './removal.js';
 import { applyRepairPlan } from './repair.js';
+import { createVersions } from '../platform/works/versions.js';
 
 // 库域唯一装配入口：每个模块只在此接线，域内依赖单向。
-export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval }) {
+export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval, download, crawl }) {
   const repo = createLibraryRepository(db);
   const pathConfig = createPathConfig({ repo, initialRoot: config.libraryRoot, fsOps });
   const renamer = createRenamer({ repo, pathConfig, fsOps, schedule });
   // §3.3 预留数组：移除画师须清归属/参与/待核；attributionRepo 经组合根注入（M4），不 import attribution。
-  const removal = createRemoval({ repo, identityRepo, renamer, attributionRepo });
-  const scanner = createScanner({ repo, identityRepo, pathConfig, removal, fsOps });
+  const removal = createRemoval({ repo, identityRepo, renamer, attributionRepo, download, crawl });
+  const versions = createVersions(db);
+  const scanner = createScanner({
+    repo,
+    identityRepo,
+    pathConfig,
+    removal,
+    fsOps,
+    attributeVersion: versions.versionIdOfContent,
+  });
   const presence = createPresence({ repo, pathConfig, fsOps });
-  return { repo, pathConfig, scanner, renamer, presence, removal, repairApproval };
+  // 当前图库根下某原图的旋转记录角度（根随迁移切换，故每次现取）。
+  const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
+  return { repo, pathConfig, scanner, renamer, presence, removal, repairApproval, download, rotationAngleOf };
 }
 
 export function createLibraryRoutes({ services }) {
-  const { repo, pathConfig, scanner, presence, repairApproval } = services;
+  const { repo, pathConfig, scanner, presence, repairApproval, download } = services;
   return [
     // 只读：图库根、备份目录、切换闸门态、路径可用性（§5.1 GET /library/status）。
     {
@@ -42,6 +55,23 @@ export function createLibraryRoutes({ services }) {
         return { status: pathConfig.commitRoot() };
       },
     },
+    // 769：自定义备份目录与恢复默认同级目录。
+    {
+      method: 'POST',
+      path: '/api/library/backup-dir',
+      handler: ({ body }) => ({ status: pathConfig.setBackupDir(body?.dir) }),
+    },
+    {
+      method: 'POST',
+      path: '/api/library/backup-dir/reset',
+      handler: () => ({ status: pathConfig.resetBackupDir() }),
+    },
+    // 519：可选包目录（第二根），供迁移独立选择。
+    {
+      method: 'POST',
+      path: '/api/library/package-root',
+      handler: ({ body }) => ({ status: pathConfig.setPackageRoot(body?.dir) }),
+    },
     // 575/585/586：手动刷新扫描 + 正式原图存在性核查（同一时机实现点）。
     {
       method: 'POST',
@@ -52,13 +82,23 @@ export function createLibraryRoutes({ services }) {
     {
       method: 'POST',
       path: '/api/library/redownload',
-      handler: ({ body }) => {
+      handler: async ({ body }) => {
         const relPath = body?.relPath;
         if (typeof relPath !== 'string' || relPath === '') throw badRequest('rel_path_required');
         const target = repo.listAllFiles().find((f) => f.rel_path === relPath);
         if (!target) throw notFound('local_file_not_found');
         if (target.present !== 0) throw badRequest('file_not_missing');
-        return { triggered: true, pending: true, noConfirmation: true, relPath };
+        const result = await download.redownload({ artistId: target.artist_id, relPath: target.rel_path });
+        if (!result) throw notFound('redownload_source_unavailable');
+        return {
+          triggered: Boolean(result.task),
+          deferred: result.reason === 'source_deferred',
+          pending: result.task ? (result.task.status === 'pending' || result.task.status === 'running') : false,
+          noConfirmation: true,
+          relPath,
+          taskId: result.task?.id ?? null,
+          created: result.created,
+        };
       },
     },
     // seq 497 的库域执行面（SR-B02 闭合，§9.2-5）：执行按批准读取与执行期出口——
@@ -72,6 +112,7 @@ export function createLibraryRoutes({ services }) {
       handler: ({ params }) => {
         const decisionId = Number(params.id);
         if (!Number.isInteger(decisionId) || decisionId <= 0) throw badRequest('invalid_id');
+        pathConfig.gate.assertNotMigrating();
         const { plan } = repairApproval.read(decisionId); // 404/409（plan_not_approved / repair_already_executed）透传
         const result = applyRepairPlan({ repo, root: pathConfig.root(), plan, approved: true });
         repairApproval.recordExecution(decisionId, { applied: result.applied, reason: result.reason });

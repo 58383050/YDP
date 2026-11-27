@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:72:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 (5.9s)
+
+
+  1) [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:72:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 
+
+    Error: expect(locator).not.toHaveClass(expected) failed
+
+    Locator: getByTestId('task-source-head-Y')
+    Expected pattern: not /sv-hidden/
+    Received string: "tsp__head sv-hidden"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "not toHaveClass" getByTestId('task-source-head-Y') with timeout 5000ms
+      - waiting for getByTestId('task-source-head-Y')
+        14 × locator resolved to <button type="button" data-v-567d38d0="" aria-expanded="false" class="tsp__head sv-hidden" data-testid="task-source-head-Y">…</button>
+           - unexpected value "tsp__head sv-hidden"
+
+
+      79 |   await page.getByTestId('task-source-head-P').click();
+      80 |   await expect(page.getByTestId('task-source-head-P')).toHaveAttribute('aria-expanded', 'true');
+    > 81 |   await expect(page.getByTestId('task-source-head-Y')).not.toHaveClass(/sv-hidden/);
+         |                                                            ^
+      82 |   await expect(page.getByTestId('task-source-head-Y')).toHaveCSS('pointer-events', 'auto');
+      83 |   // 旧标题仍可作为折叠/展开入口：点它重新展开 Y。
+      84 |   await page.getByTestId('task-source-head-Y').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-scroll-edge.spec.js:81:60
+
+    Error Context: test-results\dashboard-task-scroll-edge-290-E04-切换来源后旧来源标题回到可见可点，不保留半隐藏态-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:72:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 

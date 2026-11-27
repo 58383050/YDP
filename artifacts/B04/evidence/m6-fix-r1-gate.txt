@@ -1,0 +1,78 @@
+# M6 整改 r1 主控 gate（2026-11-14 21:05，主控实跑）
+
+对象：整改 r1（`artifacts/B04/m6-fix-r1.md`，`FIX: 4/4 已关闭`）后的工作树。
+命令与输出均为主控本机实跑，未转述执行方。
+
+## 1. node --test
+
+首跑（`node --test`，EXIT=1）：
+
+```
+ℹ tests 874
+ℹ pass 871
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+failing tests:
+test at tests\integration\crawl\port-observer.test.js:81:1  ✖ 239 登记链① … actual [ { port: 7911, registered: false, ip: null } ]
+test at tests\integration\crawl\port-observer.test.js:110:1 ✖ 239 登记链② … actual false !== true
+```
+
+判定（主控）：与本轮改动无关的并发抖动。证据：
+- 单跑 `node --test tests/integration/crawl/port-observer.test.js` → `tests 4 / pass 4 / fail 0`，EXIT=0；
+- 复跑全量 → 见下。
+
+复跑（`node --test`，EXIT=0）：
+
+```
+ℹ tests 874
+ℹ pass 873
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+```
+
+（874 = A—D 的 873 + 本轮新增 1 条 unit「307 故障链展开状态继承」。）
+
+## 2. 四校验器
+
+```
+node tools/verify-batch-plan.mjs      → PASS V1–V7
+node tools/verify-schedule.mjs        → PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+node tools/verify-batch-table.mjs B04 → PASS BATCH-TABLE B04
+node tools/verify-readers.mjs         → PASS ZERO-READER keys=823
+```
+
+## 3. 单文件体积（代码扩展名）
+
+```
+count=0
+```
+
+## 4. 候选 manifest（口径同前批：src+tests 全文件，sha256[:16]+size(8)+相对路径）
+
+```
+FILES=354 BYTES=23497 MANIFEST=f73bd75a4ebeceb8…cce8d3d0e
+```
+
+（A—D 收工为 353 / 23431 / `9536fe63…7ba407a12`；本轮 +1 文件 `tests/e2e/dashboard/task-notes.spec.js`。）
+
+## 5. build
+
+```
+✓ built in 13.95s     BUILD_EXIT=0
+```
+
+## 6. 全量 e2e
+
+```
+228 passed (1.1m)     E2E_EXIT=0
+```
+
+（基线 224 → +4：`task-notes.spec.js:25` 261、`:40` 264、`task-page.spec.js:272` 307、`task-scroll.spec.js:255` 285。）
+
+## 7. 结论
+
+gate 成立（`node --test` 0 fail、体积 count=0、四校验器 PASS、build/e2e 绿）。首跑 port-observer 两例抖动单独记录，不作为整改缺陷，也不据以判 PASS——复跑与单跑两次均为 0 fail。

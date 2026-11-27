@@ -64,8 +64,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return s;
   }
 
-  // 资格核验六项（seq 92 (3)）：任一项不过→该口不参与分配。
+  // 资格核验七项（seq 92 (3) 六项＋seq 239 节点互异）：任一项不过→该口不参与分配。
   // cookieAccountUid 必填非空（无 Cookie→资格不过，§11 行 10）；跨账号借用被 eligible 拒绝。
+  // nodeIsolation（239）：true＝节点身份已核验且与他口互异；false＝共享同一上游节点；
+  // null＝无节点证据（未核验）——两者都不合格并暂停（不同出口 IP 不能证明节点不同）。
   function setQualification(port, evidence) {
     const s = portState(port);
     const failedItems = [];
@@ -75,6 +77,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (!evidence.exitHealth) failedItems.push('exit_health');
     if (!evidence.isolation) failedItems.push('isolation');
     if (evidence.cooldownClear === false) failedItems.push('cooldown');
+    if (evidence.nodeIsolation !== true) failedItems.push('node_isolation');
     s.qualified = failedItems.length === 0;
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     arbitrate(); // 资格恢复可能放行队首
@@ -116,16 +119,22 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return s.cooldownUntil;
   }
 
-  function eligible(s, task) {
+  function portAvailableForTask(s, task, at = now()) {
     if (!s.qualified) return false;
-    if (now() < s.cooldownUntil) return false;
+    if (at < s.cooldownUntil) return false;
     // 禁跨账号借 Cookie：任务账号必须与该口资格 Cookie 账号一致（seq 92 (3)）
     if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) return false;
+    return true;
+  }
+
+  function eligible(s, task) {
+    const at = now();
+    if (!portAvailableForTask(s, task, at)) return false;
     if (task.kind === 'image') {
       if (s.imageSlots >= LIMITS.IMAGE_SLOTS_PER_PORT) return false;
       if (
         task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE &&
-        now() - s.lastLargeImageStart < LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS
+        at - s.lastLargeImageStart < LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS
       ) {
         return false;
       }
@@ -134,7 +143,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (s.ajaxInFlight >= LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
     if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
       if (s.ajaxSlowInFlight >= LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP) return false;
-      if (now() - s.lastSlowAjaxStart < LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS) return false;
+      if (at - s.lastSlowAjaxStart < LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS) return false;
     }
     return true;
   }
@@ -183,6 +192,16 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return 3;
   }
 
+  let arbitrateQueued = false;
+  function scheduleArbitrate() {
+    if (arbitrateQueued) return;
+    arbitrateQueued = true;
+    queueMicrotask(() => {
+      arbitrateQueued = false;
+      arbitrate();
+    });
+  }
+
   function arbitrate() {
     for (;;) {
       if (waiters.length === 0) return;
@@ -214,6 +233,15 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   //         accountUid, batchCount }
   // 返回 { wait, cancel }：wait 兑现 { port, release }；cancel 仅对仍在队列的任务生效，
   // 已授予的占用一律经 release() 收口（完成/失败/取消/超时共用同一条释放路径）。
+  function hasEligiblePort(task, onlyPort) {
+    const at = now();
+    for (const s of ports.values()) {
+      if (onlyPort != null && s.port !== onlyPort) continue;
+      if (portAvailableForTask(s, task, at)) return true;
+    }
+    return false;
+  }
+
   function acquire(task, { onlyPort = null } = {}) {
     // 类别面（seq 93 (3) 例外边界）：图片仅三类；详情专属通道不归本池（移交 B05-03，卷三 §7）。
     if (task.kind === 'image' && !IMAGE_CATEGORIES.has(task.category)) {
@@ -230,6 +258,15 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     });
     const handle = {
       wait,
+      hasEligible: hasEligiblePort(task, onlyPort),
+      setTier(tier) {
+        if (!TIERS.has(tier) || !waiters.includes(waiter)) return false;
+        if (waiter.task.tier === tier) return false;
+        waiter.task = { ...waiter.task, tier };
+        // 同轮视口批量改档全部落定后再统一仲裁，防止只降完前一项就误把已解冷槽授给旧高档（F02）。
+        scheduleArbitrate();
+        return true;
+      },
       cancel() {
         const i = waiters.indexOf(waiter);
         if (i === -1) return false; // 已授予：占用由 release() 收口
@@ -240,13 +277,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         return true;
       },
     };
-    const s = pickPort(task, onlyPort);
-    if (s) {
-      grant(task, s);
-      waiter.resolve({ port: s.port, release: () => releaseSlot(task, s) });
-      return handle;
-    }
+    // 唯一授槽权威 arbitrate()：即使当前有可用空槽也须入队后按 rankOf 统一仲裁，
+    // 禁止新后台请求绕过队列中已升档的前台等待者直接抢槽（F02）。
     waiters.push(waiter);
+    arbitrate();
     return handle;
   }
 

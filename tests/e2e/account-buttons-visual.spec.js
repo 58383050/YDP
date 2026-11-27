@@ -28,6 +28,15 @@ test.afterAll(async () => {
 
 const tid = (name) => `account-button-${ids[name]}`;
 
+// B05 M2 波及适配（§2.4 home 槽整行替换，登记 artifacts/B05/m2-report.md）：账号按钮面
+// 现居画师侧栏行内（SourceButtons mode='row'），经 panel-toggle 打开侧栏访问；
+// 色值/边框/圆点/菜单断言本体不变，仅文案承载位（按钮文字→悬停提示）与相邻几何（横排→纵排）随面适配。
+async function openPanel(page) {
+  await page.getByTestId('panel-toggle').click();
+  await expect(page.getByTestId('artist-panel')).toBeVisible();
+  await expect(page.getByTestId('account-buttons').first()).toBeVisible();
+}
+
 async function css(locator) {
   return locator.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -58,6 +67,7 @@ function contrast(a, b) {
 
 test('174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const fault = page.getByTestId(tid('fault'));
   const identity = page.getByTestId(tid('identity'));
   const normal = page.getByTestId(tid('normal'));
@@ -73,18 +83,22 @@ test('174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行�
   expect(f.borderTopColor).not.toBe(i.borderTopColor);
   expect(n.borderTopColor).not.toBe(FAULT);      // 正常账号保持既有风格
   expect(n.borderTopColor).not.toBe(IDENTITY);
-  await expect(fault).toContainText('主页故障');   // 不只靠颜色表达状态
-  await expect(identity).toContainText('身份待确认');
+  // 不只靠颜色表达状态（row 面承载位＝悬停提示；TYPE_LABEL 文案）
+  await fault.hover();
+  await expect(page.getByTestId('account-tooltip')).toContainText('主页/存在性故障');
+  await identity.hover();
+  await expect(page.getByTestId('account-tooltip')).toContainText('关联/归属待确认');
   // 亮色浅底下状态色文字可读（对比度断言；暗底对比度验收为原件明示待决项，见 seq 180/183）
   expect(contrast(f.color, f.backgroundColor)).toBeGreaterThanOrEqual(4.5);
   expect(contrast(i.color, i.backgroundColor)).toBeGreaterThanOrEqual(4.5);
-  // 不改变 G-CAND-127 整行淡红与扫描柔蓝：本面不设整行背景
-  const rowBg = await page.getByTestId('artist-row').evaluate((el) => getComputedStyle(el).backgroundColor);
+  // 不改变 G-CAND-127 整行淡红与扫描柔蓝：本面不设整行背景（row 面＝侧栏行容器）
+  const rowBg = await page.getByTestId('artist-row-sources').first().evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(rowBg).toBe('rgba(0, 0, 0, 0)');
 });
 
 test('175 已确认主页故障按钮主色 #A54438、未核验阶段不提前标色（G-CAND-183）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const f = await css(page.getByTestId(tid('fault')));
   expect(f.color).toBe(FAULT);
   expect(f.borderTopColor).toBe(FAULT);
@@ -96,6 +110,7 @@ test('175 已确认主页故障按钮主色 #A54438、未核验阶段不提前�
 
 test('176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立（G-CAND-184）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const i = await css(page.getByTestId(tid('identity')));
   const f = await css(page.getByTestId(tid('fault')));
   expect(i.color).toBe(IDENTITY);
@@ -105,6 +120,7 @@ test('176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立
 
 test('177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/实心填充（G-CAND-185）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   for (const [name, main] of [['fault', FAULT], ['identity', IDENTITY]]) {
     const s = await css(page.getByTestId(tid(name)));
     expect(s.borderTopColor).toBe(main);            // 对应彩色边框
@@ -117,6 +133,7 @@ test('177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/
 
 test('178 双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const dual = page.getByTestId(tid('dual'));
   const s = await css(dual);
   expect(s.borderTopColor).toBe(FAULT); // 主体边框
@@ -131,6 +148,7 @@ test('178 双问题并存时主页故障为主体＋独立紫色次标记、右�
 
 test('179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈现 PENDING 不作验收（G-CAND-187）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   for (const name of ['fault', 'identity']) {
     const s = await css(page.getByTestId(tid(name)));
     expect(s.borderTopWidth).toBe('2px'); // 非 1.5px 或 3px
@@ -141,9 +159,11 @@ test('179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈�
   // 不为未发生的焦点状态作验收（SR-M3-B18）；焦点呈现随 Grill 在原职责内另落。
 });
 
+// B05 M3 恢复（seq 128）：深色态触发面由顶栏第四项（topbar-theme）承担，原断言不变。
 test('180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188）', async ({ page }) => {
   await page.goto(env.baseUrl);
-  await page.getByTestId('theme-toggle').click();
+  await page.getByTestId('topbar-theme').click();
+  await openPanel(page);
   const f = await css(page.getByTestId(tid('fault')));
   const i = await css(page.getByTestId(tid('identity')));
   expect(f.borderTopColor).toBe(FAULT);  // 不改写 Hex、不擅自提亮
@@ -153,10 +173,12 @@ test('180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188）
   // 通过按钮底色适配暗色界面（具体背景色/对比度验收为原件明示待决项，本批不填）
   expect(f.backgroundColor).not.toBe(LIGHT_BG);
   expect(i.backgroundColor).not.toBe(LIGHT_BG);
+  await page.getByTestId('topbar-theme').click(); // 复位亮色，避免污染后续用例
 });
 
 test('181 双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const dual = page.getByTestId(tid('dual'));
   const s = await css(dual);
   expect(s.borderTopColor).toBe(FAULT);      // 主体仍为主页故障样式
@@ -178,6 +200,7 @@ test('181 双问题按钮右上角紫色小圆点、右键保留两项真实待�
 
 test('182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const dual = page.getByTestId(tid('dual'));
   const box = await dual.getByTestId('secondary-dot').boundingBox();
   expect(box.width).toBe(6);
@@ -187,18 +210,20 @@ test('182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190�
   expect(box.y).toBeGreaterThanOrEqual(btn.y);
   expect(box.x + box.width).toBeLessThanOrEqual(btn.x + btn.width);
   expect(box.y + box.height).toBeLessThanOrEqual(btn.y + btn.height);
-  // 不外溢遮盖邻近账号按钮
+  // 不外溢遮盖邻近账号按钮（row 面＝侧栏行纵排，邻位在下方）
   const next = await page.getByTestId(tid('transient')).boundingBox();
-  expect(box.x + box.width).toBeLessThanOrEqual(next.x);
+  expect(box.y + box.height).toBeLessThanOrEqual(next.y);
   const s = await css(dual);
   expect(s.borderTopWidth).toBe('2px');
   expect(s.borderTopColor).toBe(FAULT);
   expect(s.color).toBe(FAULT);
 });
 
+// B05 M3 恢复（seq 128/1012）：触发面＝顶栏第四项，断言不变。
 test('183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字（G-CAND-191）', async ({ page }) => {
   await page.goto(env.baseUrl);
-  await page.getByTestId('theme-toggle').click();
+  await page.getByTestId('topbar-theme').click();
+  await openPanel(page);
   const f = await css(page.getByTestId(tid('fault')));
   const i = await css(page.getByTestId(tid('identity')));
   expect(f.borderTopColor).toBe(FAULT);
@@ -211,10 +236,12 @@ test('183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字�
   expect(luminance(f.backgroundColor)).toBeLessThan(luminance(LIGHT_BG));
   expect(luminance(i.backgroundColor)).toBeLessThan(luminance(LIGHT_BG));
   expect(f.backgroundColor).not.toBe(i.backgroundColor);
+  await page.getByTestId('topbar-theme').click(); // 复位亮色，避免污染后续用例
 });
 
 test('184 悬停提示含故障类型/原因/是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const fault = page.getByTestId(tid('fault'));
   await fault.hover();
   const tip = page.getByTestId('account-tooltip');
@@ -230,6 +257,7 @@ test('184 悬停提示含故障类型/原因/是否需人工、详细记录走�
   await expect(page.getByTestId('review-workbench')).toBeVisible();
   // 原因缺失不编造
   await page.goto(env.baseUrl);
+  await openPanel(page);
   await page.getByTestId(tid('noReason')).hover();
   await expect(page.getByTestId('account-tooltip')).toContainText('主页/存在性故障');
   await expect(page.getByTestId('account-tooltip')).toContainText('人工处理');

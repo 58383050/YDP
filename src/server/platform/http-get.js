@@ -8,26 +8,43 @@
 //    选口/换线判定分别归 port-pool.js 与 network-health.js，不进通道。
 // 3. 返回值新增 body（文本体）：业务 JSON/图像由调用方解析，通道不做业务解析；
 //    图像中途断开仍走 read_failed/timeout 分类（errorKind 语义不变）。
+// 3a. B05 M4：options.binary 为真时以 arrayBuffer 读正文并返回 Uint8Array（图像字节不得按
+//    UTF-8 解成文本）；缺省路径仍 text()、body:string——既有调用面零改动。headers 采集增
+//    contentType（预览端点按实际响应头出 Content-Type）。
 // 4. B03 消费者契约保持：既有签名形态（url＋timeoutMs）与既有返回字段不变——probe-runner 零改动。
 // 5. 受控浏览器边界：登录窗口内页面请求不经本通道（§1.4 第 5 点）。
 // 调用方白名单见 tests/unit/platform/egress-whitelist.test.js（每批登记）。
 // egress 的隧道实现用 undici ProxyAgent（HTTP CONNECT，支持 https 目标）——传输层选型属
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
 import { ProxyAgent, fetch as undiciFetch } from 'undici';
+import { LIMITS } from './limits.js';
 
+// 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]（当前无 proxy 生产线路，端口 Agent 不会被淘汰）。
+const K_CAP = LIMITS.PORT_CANDIDATES.length + 4;
 const proxyAgents = new Map(); // egress 标识 -> ProxyAgent（同一出口复用同一 Agent，避免每次建连开销）
 function agentFor(egress) {
   const key = egress.kind === 'proxy' ? `p:${egress.url}` : `port:${egress.port}`;
-  let agent = proxyAgents.get(key);
-  if (!agent) {
-    const uri = egress.kind === 'proxy' ? egress.url : `http://127.0.0.1:${egress.port}`;
-    agent = new ProxyAgent(uri);
-    proxyAgents.set(key, agent);
+  const hit = proxyAgents.get(key);
+  if (hit) {
+    // 命中即续期：Map 插入序即最近使用序。
+    proxyAgents.delete(key);
+    proxyAgents.set(key, hit);
+    return hit;
+  }
+  const uri = egress.kind === 'proxy' ? egress.url : `http://127.0.0.1:${egress.port}`;
+  const agent = new ProxyAgent(uri);
+  proxyAgents.set(key, agent);
+  if (proxyAgents.size > K_CAP) {
+    // 淘汰最早键；close() 等在途请求完成后再释放连接（不是 destroy）。
+    const oldest = proxyAgents.keys().next().value;
+    const evicted = proxyAgents.get(oldest);
+    proxyAgents.delete(oldest);
+    evicted.close?.();
   }
   return agent;
 }
 
-export async function httpGet(url, { timeoutMs = 5000, headers, egress } = {}) {
+export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk } = {}) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
@@ -48,13 +65,29 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress } = {}) {
         finalUrl: url,
         redirectedOffDomain: false,
         errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
-        headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '' },
+        headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '', contentType: '' },
         body: '',
       };
     }
     let body = '';
     try {
-      body = await res.text();
+      // binary 路径按原始字节读（图像）；仅 2xx 成功响应传 onChunk 上报字节进度，非 2xx 错误正文不计入进度（R2）。
+      if (binary && onChunk && res.ok && res.body) {
+        const declared = res.headers.get('content-length');
+        const expected = declared == null || declared === '' ? null : Number(declared);
+        const total = Number.isFinite(expected) && expected >= 0 ? expected : null;
+        const reader = res.body.getReader();
+        const chunks = [];
+        for (;;) {
+          const part = await reader.read();
+          if (part.done) break;
+          chunks.push(part.value);
+          await onChunk(part.value, total);
+        }
+        body = new Uint8Array(Buffer.concat(chunks));
+      } else {
+        body = binary ? new Uint8Array(await res.arrayBuffer()) : await res.text();
+      }
     } catch (err) {
       return {
         ok: false,
@@ -81,6 +114,95 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress } = {}) {
   }
 }
 
+// DL-01/1066：大文件流式取件——逐块交给调用方落盘；块间停滞立即失败；总时限另计。
+export async function httpStream(
+  url,
+  { timeoutMs = 30000, idleTimeoutMs = 30000, headers, egress, onChunk, fetchImpl = fetch } = {},
+) {
+  const controller = new AbortController();
+  let totalExpired = false;
+  const timer = setTimeout(() => {
+    totalExpired = true;
+    controller.abort();
+  }, timeoutMs);
+  const dispatcher = egress && egress.kind !== 'direct' ? agentFor(egress) : undefined;
+  try {
+    let res;
+    try {
+      if (dispatcher) {
+        res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
+      } else {
+        res = await fetchImpl(url, { signal: controller.signal, redirect: 'follow', headers });
+      }
+    } catch {
+      throw new Error(totalExpired ? 'download_timeout' : 'download_connection');
+    }
+    if (!res.ok || res.status < 200 || res.status >= 300) {
+      throw new Error(`download_http_${res.status}`);
+    }
+    if (!res.body) throw new Error('download_read_failed');
+    // 缺声明或声明不可解析＝无依据；不得把缺失折算成 0 再判尺寸不符（1066）。
+    const declared = res.headers.get('content-length');
+    const expected = declared == null || declared === '' ? null : Number(declared);
+    const expectedBytes = Number.isFinite(expected) && expected >= 0 ? expected : null;
+    const reader = res.body.getReader();
+    let received = 0;
+    for (;;) {
+      let part;
+      try {
+        part = await readWithIdle(reader, idleTimeoutMs, () => controller.abort());
+      } catch (err) {
+        if (err.message === 'download_idle_timeout') throw err;
+        throw new Error(totalExpired ? 'download_timeout' : 'download_read_failed');
+      }
+      if (part.done) break;
+      received += part.value.length;
+      await onChunk?.(part.value, expectedBytes);
+    }
+    if (expectedBytes !== null && received !== expectedBytes) {
+      throw new Error('download_size_mismatch');
+    }
+    return {
+      ok: true,
+      status: res.status,
+      finalUrl: res.url,
+      headers: collectHeaders(res.headers),
+      bytes: received,
+      contentLength: expectedBytes,
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 块间停滞与总时限分开计时：停滞以竞速方式判负，不等下一次字节。
+function readWithIdle(reader, idleTimeoutMs, onIdle) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      onIdle();
+      reader.cancel().catch(() => {});
+      reject(new Error('download_idle_timeout'));
+    }, idleTimeoutMs);
+    reader.read().then(
+      (part) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(part);
+      },
+      (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
+
 function collectHeaders(headers) {
   return {
     accountUid: headers.get('x-account-uid') ?? '',
@@ -89,6 +211,8 @@ function collectHeaders(headers) {
     requiresLogin: headers.get('x-requires-login') === '1',
     // 151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。
     retryAfter: headers.get('retry-after') ?? '',
+    // B05 M4：响应声明的正文类型（预览端点出 Content-Type 的唯一采集点）。
+    contentType: headers.get('content-type') ?? '',
   };
 }
 

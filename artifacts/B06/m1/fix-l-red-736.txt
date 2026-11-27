@@ -1,0 +1,30 @@
+﻿✖ 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版 (184.1843ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 526.0062
+
+✖ failing tests:
+
+test at tests\integration\download\736-current-version-preview-only.test.js:23:1
+✖ 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版 (184.1843ms)
+  AssertionError [ERR_ASSERTION]: 预览事实不得指向旧版
+  + actual - expected
+  
+  + '画师甲/910 画师甲.jpg'
+  - null
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/736-current-version-preview-only.test.js:66:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '画师甲/910 画师甲.jpg',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

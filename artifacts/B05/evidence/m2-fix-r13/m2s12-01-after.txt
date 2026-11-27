@@ -1,0 +1,9 @@
+CHECK_ARRAY_REPAIR_SITES={"hits":[],"ok":true}
+CHECK_SENTINEL_ANCHOR_MISSING_ARRAY={"null":{"threw":"TypeError"},"undefined":{"threw":"TypeError"},"ok":true}
+CHECK_SENTINEL_SOURCES_MISSING_ARRAY={"sourcesUndefined":{"threw":"TypeError"},"ok":true}
+CHECK_SENTINEL_BLACKLIST_MISSING_ARRAY={"null":{"threw":"TypeError"},"undefined":{"threw":"TypeError"},"ok":true}
+CHECK_MASONRY_ITEMS_PROP_NO_DEFAULT={"line":"items: { type: Array, required: true },","ok":true}
+LEGAL_INPUTS={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"noDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","noBlacklistFiltering":3,"caseInsensitive":2,"uppercaseWord":2,"nonHitWord":3}
+CHECK_LEGAL_INPUTS_UNCHANGED={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"noDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","noBlacklistFiltering":3,"caseInsensitive":2,"uppercaseWord":2,"nonHitWord":3,"ok":true}
+CHECKS=[{"name":"ARRAY_REPAIR_SITES","ok":true},{"name":"SENTINEL_ANCHOR_MISSING_ARRAY","ok":true},{"name":"SENTINEL_SOURCES_MISSING_ARRAY","ok":true},{"name":"SENTINEL_BLACKLIST_MISSING_ARRAY","ok":true},{"name":"MASONRY_ITEMS_PROP_NO_DEFAULT","ok":true},{"name":"LEGAL_INPUTS_UNCHANGED","ok":true}]
+M2S12_01_CONTRACT: PASS

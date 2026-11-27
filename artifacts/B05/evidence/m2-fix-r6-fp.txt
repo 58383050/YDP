@@ -1,0 +1,12 @@
+B05 M2 · 整改 r6 指纹
+==================================================================
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=4238a67ddc71cf98fce49766d4c33ee5f2656e25d0e5b6b3efef3136c7f00132
+
+改前（r5 收工 / 一审 r7 记录）：
+FILE=398 BYTES=26348
+SHA=1e5589cb18de82a3c4a6f6e58786c69eaf67bc111d695dfddf6c51828542eabf
+
+变化来源：仅 src/web/waterfall/WaterfallPage.vue 11906 → 11626 B（删两条析取项与半句注释、
+          收窄 `owner` 为 `ownerVersion`）；tests/ 零写入，文件数 398 与清单字节 26348 未变。

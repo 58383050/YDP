@@ -1,0 +1,114 @@
+# E01 红态：任务三面丢弃真实低频来源（331/332/334 反例）
+
+反例构造（真实内存库，非 mock）：`createTaskFixture` + `recordWork` 写入 Y/K/Q 三个来源，
+`taskDetail` 返回 `storedSources=[Y,K,Q]`，而 `sourceProgress` / `lastRoundSources` 只有 `[Y,P,D]`。
+
+命令：`node --test tests/integration/crawl/task-other-sources.test.js`
+
+✖ 331 当前任务进度：真实低频来源 K/Q 不得被丢弃，三主卡保持身份 (24.7912ms)
+✖ 332 最近一轮成果：低频来源归入统一其他来源组，不与三主卡混同 (17.9797ms)
+✖ 332 更早抓取历史：每轮来源投影带 main 标记，低频来源同样归入其他组 (18.4567ms)
+✖ 334 无真实低频时不给空条目：只有主来源的任务三面都只含 Y/P/D (17.149ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.186
+
+✖ failing tests:
+
+test at tests\integration\crawl\task-other-sources.test.js:35:1
+✖ 331 当前任务进度：真实低频来源 K/Q 不得被丢弃，三主卡保持身份 (24.7912ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Y',
+      'P',
+      'D',
+  -   'K',
+  -   'Q'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/task-other-sources.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Y', 'P', 'D' ],
+    expected: [ 'Y', 'P', 'D', 'K', 'Q' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\crawl\task-other-sources.test.js:45:1
+✖ 332 最近一轮成果：低频来源归入统一其他来源组，不与三主卡混同 (17.9797ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'Y',
+      'P',
+      'D',
+  -   'K',
+  -   'Q'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/task-other-sources.test.js:49:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'Y', 'P', 'D' ],
+    expected: [ 'Y', 'P', 'D', 'K', 'Q' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\crawl\task-other-sources.test.js:54:1
+✖ 332 更早抓取历史：每轮来源投影带 main 标记，低频来源同样归入其他组 (18.4567ms)
+  AssertionError [ERR_ASSERTION]: 历史轮次来源须为带 main 的投影数组
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/task-other-sources.test.js:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\integration\crawl\task-other-sources.test.js:65:1
+✖ 334 无真实低频时不给空条目：只有主来源的任务三面都只含 Y/P/D (17.149ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/task-other-sources.test.js:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

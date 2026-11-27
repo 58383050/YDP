@@ -1,0 +1,12 @@
+✔ 261-09/261-10 真实失败阶段分类：取数/封面/落库三类注入各落 crawl/cover/save，时间线三标签互不相同 (110.4202ms)
+✔ 261-09/261-10 分类只由代码位置/阶段决定：crawl 域源码无按 reason 字符串猜类型 (7.9966ms)
+✔ 261-10 / R4-B01 准入事务真实保存失败：TEMP TRIGGER 拒绝 work 插入仍落 save / 写盘保存失败，不丢类型 (35.5925ms)
+✔ 261-10 / R4-B01 负向：无阶段意外错误仍诚实落 null / 未知，不硬塞 save (28.8378ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 389.7235

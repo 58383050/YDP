@@ -1,0 +1,128 @@
+{
+  "batch": "B05M5",
+  "source": "artifacts/B05/m5-plan.md",
+  "notApplicable": [
+    124,
+    125
+  ],
+  "stateHolders": [
+    {
+      "path": "src/server/db/migrations/017_similarity.sql",
+      "state": "轮次状态：`running/completed`、`completedAt`、`completedSeq`（完成序，`completeRound` 一次写入 MAX+1）、`reordered`、建轮冻结的相关抓取轮身份（完成判定的只读输入）；同画师可并存多轮 `running`（各绑不同相关轮，互不迁移）",
+      "writer": "仅 `SIM/REPO`",
+      "lifecycle": "进入瀑布流或重启恢复时开始；自身页对终态且自身冻结相关轮 settle 并算出 `orderChanged` 后终止（旧轮不被新轮身份取代）",
+      "sourceRef": "§3:704"
+    },
+    {
+      "path": "src/server/db/migrations/017_similarity.sql",
+      "state": "轮次成员范围（建轮冻结＋相关轮 settle 后扩展增量，页行写入单一实现）、逐对终态事实（页身份＋`pair_origin`；`state='completed'` 带结果、`state='failed'` 带确定性 reason（017 新增列，列变更登记见 §7）——唯一写者 `SIM/REPO`，解码形态 2 的在案表示，资格证据现态绑定（:566））与页级簇成员",
+      "writer": "仅 `SIM/REPO`（`listRoundPages`／`listClusters` 只读派生）",
+      "lifecycle": "建轮冻结成员；扩展页在 settle 后增量入表（幂等）；配对事实随配对落账；簇按同一物化协议落账——逐组路径每对落账后经同一纯函数重算并整体替换、完成时对最终成员再物化一次（同一权威，演进收敛，结果确定性）；不存定位时间（按权威日期派生）；不因视图刷新重建",
+      "sourceRef": "§3:705"
+    },
+    {
+      "path": "src/server/db/migrations/018_dpy.sql",
+      "state": "画师＋平台唯一历史边界",
+      "writer": "仅 `DPY/REPO`",
+      "lifecycle": "`settleTarget` 判最新且全账号成功后与 target completed 同事务写入；后续请求只覆盖同一键，不建撤销态",
+      "sourceRef": "§3:706"
+    },
+    {
+      "path": "src/server/db/migrations/018_dpy.sql",
+      "state": "计算批次状态（running/completed/partial/failed）、逐 target 状态（running/partial/failed/superseded/completed）、`decision_seq`（用户决定先后；重试继承源决定、初算 MAX+1）与逐账号结果；`latestDecisionOf` 由 `dpy_target.decision_seq` 最大值派生，`arbitrate` 是唯一仲裁",
+      "writer": "仅 `DPY/REPO`",
+      "lifecycle": "提交即持久（先落决定再执行）；重启只续 running target；partial/failed 属 target/computation 终态，不因整批部分失败而自动重跑",
+      "sourceRef": "§3:707"
+    },
+    {
+      "path": "src/server/db/migrations/019_rescan_origin.sql",
+      "state": "提交轮＝该重扫提交时该画师的登记活动轮（NULL＝无登记活动）；执行轮＝该队列项每次实际执行任务所属轮（复用既有 H1 时仍是 H1；同项可多 H，全部保留）",
+      "writer": "提交轮仅 `crawl/repository.enqueueRescan` 写；执行轮仅 `crawl/repository.ensureTask({...,rescanId})` 在任务事务内以 INSERT OR IGNORE 追加；`hasUnsettledRescanForArtistRound` 只读",
+      "lifecycle": "提交时 origin 一次写入、之后不改；每次 executeRescanEntry 以 ensureTask 返回的 task.round_id 追加 execution（可复用既有 H1）；queue.recover/失败重试回队不改两事实；供 GM-325 同一前提按提交轮或执行轮求值",
+      "sourceRef": "§3:708"
+    },
+    {
+      "path": "src/web/waterfall/similarity-session.js",
+      "state": "会话状态（SSE 订阅句柄、selection 订阅句柄、flushChain 串行门、每画师 completedSeq 游标、每画师 `consumedRounds`（本会话已消费 roundId 集合，`consumeCompletion` 入口判重）、每画师 `pendingCompletions` 到达待办集合、每画师 `pendingRefresh`（按 artistId 的有序待重放列表：`{roundId, attempts, phase:'verify'|'view'}`，按 roundId 升序、同一 roundId 不重复入列）与其唯一 `refreshRetryTimer`、applied 订阅者集合、notify sink）",
+      "writer": "会话级完成消费与分发；`consumeCompletion` 是唯一消费步（`consumedRounds` 入口判重；通知／applied／刷新／删除同一次调用，不写游标）、`advanceCursor` 是唯一游标推进点（已解决集合＝新消费∪已消费命中）；applied 订阅者只是下游渲染消费者，页面 `roundId` 判据只用于重挂载重复应用幂等，不是 session 去重的补偿层；不存轮状态、不存簇、不作第二完成权威",
+      "lifecycle": "session.start 各订阅一次（SSE／selection）；SSE 完成事件到达按 roundId 写 pendingCompletions（到达即待办，重复 roundId 不重复入队）、flush 先消费待办且不受游标过滤、`consumeCompletion` 一次完成 notify／applied／写入 consumedRounds／按 roundId 删除；selection 变更时对无游标的新增画师写基线（只登记历史高水位，不消费待办）；`advanceCursor` 只按升序未读列表位置推进，待办分支不直接赋值游标；核对 GET 失败把元素按 roundId 升序插入 `pendingRefresh[artistId]` 列表（`phase:'verify'`）、刷新失败把该元素转 `phase:'view'`，同一 timer（回调经 flushChain 串行）／`replayPending` 重放成功后该元素出队；subscribeApplied 增删；notify 只调 B08 sink | 应用会话（跨页面导航存活）；无游标且无事件 roundId 取基线不回放；pendingCompletions 的消费与游标无关，成功消费后删除；pendingRefresh 元素随成功出队、stop 或离开选中整列表清除并停 `refreshRetryTimer`；consumedRounds 随应用会话存活、stop 时丢弃；不落库、不重放轮事实",
+      "sourceRef": "§3:709"
+    },
+    {
+      "path": "src/server/wiring/similarity.js",
+      "state": "`coverProvider.subscribeCoverSettled` 订阅句柄：B06 封面就绪事件的一个消费者句柄（F-04）；不存事件事实、不缓存页状态",
+      "writer": "仅 wiring/similarity 订阅一次、进程退出时退订",
+      "lifecycle": "进程会话；句柄随域销毁；事件幂等由 executor/complete 去重承担",
+      "sourceRef": "§3:710"
+    },
+    {
+      "path": "src/server/wiring/similarity.js",
+      "state": "`executor.subscribePairCompleted` 订阅句柄：相似对 completed 落账后的增量投影通知（F-06）；只调 `runner.runPending({artistId, completedPairs:[event]})`，不存事实",
+      "writer": "仅 wiring/similarity 订阅一次、退订",
+      "lifecycle": "进程会话；事件不重放，投影幂等由 buildClusters/complete 去重承担",
+      "sourceRef": "§3:711"
+    },
+    {
+      "path": "src/server/crawl/drain.js",
+      "state": "`requestDrain` 串行门（draining／wake／autoBudget／启动链承诺引用／失败退避定时器句柄＋连续失败链计数，F-05）：进程内 drain 串行化、一次自动续跑预算、恢复前导等待（F14-03：门内首段 await 组合根注入的启动链承诺，先于本进程任何 pass）与链结束时的失败退避重入调度（触发源/退避/终止条件＝§2.4 ③；触发含 failed_retryable、queued 重扫项与可认领 queued 普通任务）；不存业务事实、不缓存轮/队列/映射",
+      "writer": "仅 `requestDrain` 读写；`runTasks` 不读写该门；承诺引用由组合根注入、只读 await——恢复状态真值仍只在持久表",
+      "lifecycle": "进程会话；drain 链结束即复位、退避定时器触发或链成功清零即复位；不落库、不跨进程",
+      "sourceRef": "§3:712"
+    }
+  ],
+  "domains": [
+    {
+      "domain": "crawl",
+      "file": "crawl.json",
+      "modules": 12,
+      "bytes": 8244
+    },
+    {
+      "domain": "db",
+      "file": "db.json",
+      "modules": 3,
+      "bytes": 1732
+    },
+    {
+      "domain": "dpy",
+      "file": "dpy.json",
+      "modules": 6,
+      "bytes": 4520
+    },
+    {
+      "domain": "platform",
+      "file": "platform.json",
+      "modules": 1,
+      "bytes": 586
+    },
+    {
+      "domain": "similarity",
+      "file": "similarity.json",
+      "modules": 17,
+      "bytes": 12303
+    },
+    {
+      "domain": "waterfall",
+      "file": "waterfall.json",
+      "modules": 14,
+      "bytes": 9482
+    },
+    {
+      "domain": "web",
+      "file": "web.json",
+      "modules": 9,
+      "bytes": 5844
+    },
+    {
+      "domain": "wiring",
+      "file": "wiring.json",
+      "modules": 5,
+      "bytes": 3800
+    }
+  ],
+  "totals": {
+    "modules": 67,
+    "deps": 214,
+    "seqs": 28
+  }
+}

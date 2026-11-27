@@ -1,0 +1,656 @@
+TAP version 13
+# Subtest: 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+ok 1 - 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  ---
+  duration_ms: 174.6673
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+ok 2 - 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+  ---
+  duration_ms: 3.3014
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站无标签回退不留尾随空格
+ok 3 - 1030 Y 站无标签回退不留尾随空格
+  ---
+  duration_ms: 0.234
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站标签非法字符经既有清洗
+ok 4 - 1030 Y 站标签非法字符经既有清洗
+  ---
+  duration_ms: 0.2066
+  type: 'test'
+  ...
+# Subtest: 1030 P/D 格式保持不变
+ok 5 - 1030 P/D 格式保持不变
+  ---
+  duration_ms: 0.1859
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站冲突去重保留编号与扩展名
+ok 6 - 1030 Y 站冲突去重保留编号与扩展名
+  ---
+  duration_ms: 0.4363
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+ok 7 - 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+  ---
+  duration_ms: 1.2386
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：冲突后缀 -N 识别为同一身份
+ok 8 - 1030 图库解析：冲突后缀 -N 识别为同一身份
+  ---
+  duration_ms: 0.4493
+  type: 'test'
+  ...
+# Subtest: 1030 旧格式解析不破（Y 旧名/D/P）
+ok 9 - 1030 旧格式解析不破（Y 旧名/D/P）
+  ---
+  duration_ms: 0.4664
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+ok 10 - 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+  ---
+  duration_ms: 0.4599
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名无匹配不改名
+ok 11 - 1030 replaceArtistName：新 Y 名无匹配不改名
+  ---
+  duration_ms: 0.6986
+  type: 'test'
+  ...
+# Subtest: 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+ok 12 - 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+  ---
+  duration_ms: 1343.8683
+  type: 'test'
+  ...
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 13 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 3.1137
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 14 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.4532
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 15 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.4955
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'undici' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\src\\server\\platform\\http-get.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-headers.test.js
+not ok 5 - tests\\unit\\download\\1066-headers.test.js
+  ---
+  duration_ms: 396.7977
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-headers.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'undici' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\src\\server\\platform\\http-get.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-static-version-selection.test.js
+not ok 6 - tests\\unit\\download\\1066-static-version-selection.test.js
+  ---
+  duration_ms: 408.7195
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-static-version-selection.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'undici' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\src\\server\\platform\\http-get.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-stream-no-content-length.test.js
+not ok 7 - tests\\unit\\download\\1066-stream-no-content-length.test.js
+  ---
+  duration_ms: 419.2566
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-stream-no-content-length.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-stream-truncated-admission.test.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-stream-truncated-admission.test.js
+not ok 8 - tests\\unit\\download\\1066-stream-truncated-admission.test.js
+  ---
+  duration_ms: 423.6023
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-stream-truncated-admission.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'undici' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\src\\server\\platform\\http-get.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\1066-streaming-transfer.test.js
+not ok 9 - tests\\unit\\download\\1066-streaming-transfer.test.js
+  ---
+  duration_ms: 436.1825
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\1066-streaming-transfer.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 1066 小版缺体积证据时不误选，按原图安全流式
+ok 21 - 1066 小版缺体积证据时不误选，按原图安全流式
+  ---
+  duration_ms: 1.0536
+  type: 'test'
+  ...
+# Subtest: 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+ok 22 - 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+  ---
+  duration_ms: 1.0697
+  type: 'test'
+  ...
+# Subtest: 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+ok 23 - 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+  ---
+  duration_ms: 0.2284
+  type: 'test'
+  ...
+# Subtest: 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+ok 24 - 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+  ---
+  duration_ms: 312.1143
+  type: 'test'
+  ...
+# Subtest: 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+ok 25 - 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+  ---
+  duration_ms: 57.1615
+  type: 'test'
+  ...
+# Subtest: 708 无显式点击不建立任务，显式点击只建立被点的那一条
+ok 26 - 708 无显式点击不建立任务，显式点击只建立被点的那一条
+  ---
+  duration_ms: 219.5791
+  type: 'test'
+  ...
+# Subtest: 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+ok 27 - 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  ---
+  duration_ms: 2.565
+  type: 'test'
+  ...
+# Subtest: 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+ok 28 - 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  ---
+  duration_ms: 219.6432
+  type: 'test'
+  ...
+# Subtest: 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+ok 29 - 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  ---
+  duration_ms: 198.4668
+  type: 'test'
+  ...
+# Subtest: 709 相似簇请求只落选中成员，其余簇成员不建立任务
+ok 30 - 709 相似簇请求只落选中成员，其余簇成员不建立任务
+  ---
+  duration_ms: 219.3455
+  type: 'test'
+  ...
+# Subtest: 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+ok 31 - 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+  ---
+  duration_ms: 221.0568
+  type: 'test'
+  ...
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 32 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 1.642
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 33 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 74.7174
+  type: 'test'
+  ...
+# Subtest: 711 多页作品只落被点页，其他页不建任务
+ok 34 - 711 多页作品只落被点页，其他页不建任务
+  ---
+  duration_ms: 214.8113
+  type: 'test'
+  ...
+# Subtest: 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+ok 35 - 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+  ---
+  duration_ms: 201.9939
+  type: 'test'
+  ...
+# Subtest: 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+ok 36 - 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+  ---
+  duration_ms: 197.5218
+  type: 'test'
+  ...
+# Subtest: 713 进行中仍可建第二个独立任务，两条同时运行
+ok 37 - 713 进行中仍可建第二个独立任务，两条同时运行
+  ---
+  duration_ms: 231.2992
+  type: 'test'
+  ...
+# Subtest: 714 失败自动重试且无暂停/取消公开面
+ok 38 - 714 失败自动重试且无暂停/取消公开面
+  ---
+  duration_ms: 3063.1338
+  type: 'test'
+  ...
+# Subtest: 715 重启后未完成（pending/running）任务自动恢复并完成
+ok 39 - 715 重启后未完成（pending/running）任务自动恢复并完成
+  ---
+  duration_ms: 262.5398
+  type: 'test'
+  ...
+# Subtest: 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+ok 40 - 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+  ---
+  duration_ms: 224.8374
+  type: 'test'
+  ...
+# Subtest: 717 进度面板带角标、可展开，失败任务保留并自动重试
+ok 41 - 717 进度面板带角标、可展开，失败任务保留并自动重试
+  ---
+  duration_ms: 251.4102
+  type: 'test'
+  ...
+# Subtest: 717 在办状态唯一：面板分类与仓储有效任务查询同源
+ok 42 - 717 在办状态唯一：面板分类与仓储有效任务查询同源
+  ---
+  duration_ms: 250.1503
+  type: 'test'
+  ...
+# Subtest: 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+ok 43 - 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+  ---
+  duration_ms: 227.4434
+  type: 'test'
+  ...
+# Subtest: 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+ok 44 - 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+  ---
+  duration_ms: 217.1581
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-file-read-error-retry.test.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-file-read-error-retry.test.js
+not ok 29 - tests\\unit\\download\\720-file-read-error-retry.test.js
+  ---
+  duration_ms: 164.514
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-file-read-error-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-obtained-size-admission.test.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-obtained-size-admission.test.js
+not ok 30 - tests\\unit\\download\\720-obtained-size-admission.test.js
+  ---
+  duration_ms: 278.9177
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-obtained-size-admission.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:331
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'sharp' imported from D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-reject-release-retry.test.js
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+#     at packageResolve (node:internal/modules/esm/resolve:784:25)
+#     at moduleResolve (node:internal/modules/esm/resolve:873:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+#     at \#resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+#     at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+#     at \#resolve (node:internal/modules/esm/loader:687:17)
+#     at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+#     at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v24.21.0
+# Subtest: tests\\unit\\download\\720-reject-release-retry.test.js
+not ok 31 - tests\\unit\\download\\720-reject-release-retry.test.js
+  ---
+  duration_ms: 279.524
+  type: 'test'
+  location: 'D:\\tmp\\b06-m1\\fix-t14-cdeath2\\tests\\unit\\download\\720-reject-release-retry.test.js:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+ok 48 - 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+  ---
+  duration_ms: 191.7443
+  type: 'test'
+  ...
+# Subtest: 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+ok 49 - 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+  ---
+  duration_ms: 211.4553
+  type: 'test'
+  ...
+# Subtest: 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+ok 50 - 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+  ---
+  duration_ms: 203.3646
+  type: 'test'
+  ...
+# Subtest: 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+ok 51 - 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+  ---
+  duration_ms: 216.698
+  type: 'test'
+  ...
+# Subtest: 722 下载域不提供自动损坏处理公开面
+ok 52 - 722 下载域不提供自动损坏处理公开面
+  ---
+  duration_ms: 195.0969
+  type: 'test'
+  ...
+# Subtest: 723 重复点击沿用同一任务；同作品不同页各自建任务
+ok 53 - 723 重复点击沿用同一任务；同作品不同页各自建任务
+  ---
+  duration_ms: 206.6886
+  type: 'test'
+  ...
+# Subtest: 723 等待自动重试的失败任务仍是有效任务，不会重复建
+ok 54 - 723 等待自动重试的失败任务仍是有效任务，不会重复建
+  ---
+  duration_ms: 262.004
+  type: 'test'
+  ...
+# Subtest: 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+ok 55 - 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+  ---
+  duration_ms: 212.2847
+  type: 'test'
+  ...
+# Subtest: 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+ok 56 - 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+  ---
+  duration_ms: 261.1779
+  type: 'test'
+  ...
+# Subtest: F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+ok 57 - F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+  ---
+  duration_ms: 4.0524
+  type: 'test'
+  ...
+# Subtest: F2 服务模块只导出请求准入公开面，不保留旧名别名
+ok 58 - F2 服务模块只导出请求准入公开面，不保留旧名别名
+  ---
+  duration_ms: 1.2147
+  type: 'test'
+  ...
+# Subtest: 726 同画师跨平台内容键一致时共享已下载状态
+ok 59 - 726 同画师跨平台内容键一致时共享已下载状态
+  ---
+  duration_ms: 249.4597
+  type: 'test'
+  ...
+# Subtest: 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+ok 60 - 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+  ---
+  duration_ms: 276.8426
+  type: 'test'
+  ...
+# Subtest: 726 既有本地文件按实际字节摘要验证一致后可共享状态
+ok 61 - 726 既有本地文件按实际字节摘要验证一致后可共享状态
+  ---
+  duration_ms: 214.1412
+  type: 'test'
+  ...
+# Subtest: 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+ok 62 - 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+  ---
+  duration_ms: 201.2517
+  type: 'test'
+  ...
+# Subtest: 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+ok 63 - 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+  ---
+  duration_ms: 26.6262
+  type: 'test'
+  ...
+# Subtest: 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+ok 64 - 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+  ---
+  duration_ms: 3.8821
+  type: 'test'
+  ...
+# Subtest: 728 同一图片已在队列时不重复建任务，沿用原任务
+ok 65 - 728 同一图片已在队列时不重复建任务，沿用原任务
+  ---
+  duration_ms: 214.3879
+  type: 'test'
+  ...
+# Subtest: 728 新选择加入现有队列，按序排在已排队任务之后
+ok 66 - 728 新选择加入现有队列，按序排在已排队任务之后
+  ---
+  duration_ms: 279.0759
+  type: 'test'
+  ...
+# Subtest: 729 重启保留成功文件，仅恢复未完成任务
+ok 67 - 729 重启保留成功文件，仅恢复未完成任务
+  ---
+  duration_ms: 321.4539
+  type: 'test'
+  ...
+# Subtest: 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+ok 68 - 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+  ---
+  duration_ms: 293.0877
+  type: 'test'
+  ...
+# Subtest: 731 断网期间不空转、任务留队，恢复后自动完成
+ok 69 - 731 断网期间不空转、任务留队，恢复后自动完成
+  ---
+  duration_ms: 286.4161
+  type: 'test'
+  ...
+# Subtest: 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+ok 70 - 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+  ---
+  duration_ms: 271.4575
+  type: 'test'
+  ...
+# Subtest: 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+ok 71 - 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+  ---
+  duration_ms: 256.152
+  type: 'test'
+  ...
+# Subtest: 734 新图排在旧队列后，前一张完成才逐张按序推进
+ok 72 - 734 新图排在旧队列后，前一张完成才逐张按序推进
+  ---
+  duration_ms: 283.2225
+  type: 'test'
+  ...
+# Subtest: 734 已发任务失败后不限次数自动重试，任务行只有一条
+ok 73 - 734 已发任务失败后不限次数自动重试，任务行只有一条
+  ---
+  duration_ms: 927.5886
+  type: 'test'
+  ...
+# Subtest: 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+ok 74 - 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+  ---
+  duration_ms: 185.596
+  type: 'test'
+  ...
+# Subtest: 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+ok 75 - 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+  ---
+  duration_ms: 160.9368
+  type: 'test'
+  ...
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+ok 76 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 274.4743
+  type: 'test'
+  ...
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+ok 77 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 222.6936
+  type: 'test'
+  ...
+1..77
+# tests 77
+# suites 0
+# pass 69
+# fail 8
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4346.804

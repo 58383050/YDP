@@ -44,7 +44,7 @@ function candidateResult(parsed, { homepageUrl, evidence, displayName = '' }) {
 
 // 一次提交一个目标：有 url 走「取一次页面 + 反解稳定标识」，只有平台+UID 时没有可核实的
 // URL 结构（profile.js 不臆造平台模板），返回候选待人工，不发请求、不写绑定。
-export async function identify(repo, input = {}) {
+async function identify(repo, input = {}) {
   if (input.url !== undefined) {
     const url = asCandidateUrl(input.url);
     // 一次提交一次出网（C12）；失败如实返回 unreachable，不重试。

@@ -1,0 +1,55 @@
+===== SR-B06 改后（results.js overview 增 scope/caliber/sources；BatchKpiCards 紧凑一行显示；空数据给未知）=====
+实现：src/server/crawl/results.js:12-14（RESULTS_CALIBER 单一权威口径文字）、:81（empty 三项未知态）、:86-104（真实 scope/sources 派生）、:138-147（overview 落三字段）；
+src/web/dashboard/labels.js:365-375（RESULTS_META 固定用词唯一出处）；
+src/web/dashboard/BatchKpiCards.vue:18-25（范围/口径/来源 与「最近核实」共占一条紧凑辅助行 bkc__aux）、:32（import RESULTS_META）、:42-48（props）、:65-78（metaText）、:165-190（同类构件样式，辅助行不新增整行高度）；
+src/web/dashboard/ResultsPage.vue:18-24（透传三字段）、:107（首屏空数据未知态）。
+用例：tests/integration/crawl/results-routes.test.js:205（243-05 真实两来源夹具）、tests/e2e/dashboard/results-kpi.spec.js:242（243-05 UI 三项/空数据未知）。
+夹具：tests/e2e/dashboard/_results-payload.js:20-26（OVERVIEW 与生产同形）。
+
+设计要点（守结构、不回退既有行为）：
+- 444/G465：scope.batchId 只在载荷，UI 范围文案不含批次标识（「当前批次第 N 轮 · 覆盖 M 项画师/来源任务」）；
+  results-kpi.spec.js:141 的「不额外展示批次标识」断言保持绿。
+- 「紧凑一行」落地为：范围/口径/来源 与「最近核实」并入同一条既有辅助行（bkc__aux flex），
+  整行高度仍由「最近核实」既有 padding 撑起——实测 batch-kpi 高度 97.39 B 与改前完全一致，
+  画师组 offsetTop 不变（results-session.spec.js:55 的 380 按身份定位、447 核实时间缺席时行变矮均保持绿）。
+  meta 单行不换行、超长省略，完整文案在 title；不新造视觉体系。
+
+----- 改后输出 ①：真库集成（真实两来源夹具：batch-243，Y/P 两来源，单轮 2 条参与）-----
+命令：node --test tests/integration/crawl/results-routes.test.js
+EXIT=0
+✔ 341/342/346/347 批次总览先于画师分组；只列真实参与画师、按既有画师列表顺序
+✔ 350/351/353 搜索字段＝显示名＋合法账号＋有效别名，连续包含、拉丁大小写不敏感
+✔ 354/355/361 中文显示名拼音全拼与逐字首字母；多关键词逐词 AND 可跨字段
+✔ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足
+✔ 340 来源完整排序单一权威：摘要与明细同序，来源键不限单字符（K1/K_1）
+✔ SUP-04/SUP-10 先筛后分页：20/页、末页真实剩余、任一页直达、越界钳到末页且无空白页
+✔ 383 停留期间后台新增参与画师：下一次取数按稳定顺序入列，不改筛选条件
+✔ 243-05 汇总注明任务范围/统计口径/来源（真实两来源）：scope/sources/caliber 均为真实值 (20.6928ms)
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+
+断言落地：scope.batchId === 'batch-243'（与真实批次一致）；scope.roundId === round.id（该批次唯一真实轮次）；
+scope.taskScopes === 2（真实参与记录数）；sources deepEqual ['Y','P']（真实参与来源，按 source-order）；
+caliber 为字符串且含「新增/去重/不含原图下载量/请求次数/缓存使用数」。范围全部取自真库，非常量谎称。
+
+----- 改后输出 ②：DOM e2e（含 444/447/452 等十条既有用例回归）-----
+命令：npm.cmd run build && npx.cmd playwright test tests/e2e/dashboard/results-kpi.spec.js --reporter=line
+BUILD_EXIT=0 / E2E_EXIT=0
+Running 11 tests using 1 worker
+[6/11] … 444/445/446/448/451 …（444「不额外展示批次标识」仍绿）
+[7/11] … 447 缺少可靠核实时间时整条辅助行隐藏、不占空间（仍绿）
+[10/11] … 452-09/454-08 共享外框仅包围三 KPI…（仍绿）
+[11/11] … 243-05 汇总注明任务范围/统计口径/来源：真实两来源显示三项、空数据显示未知而非 0 冒充
+  11 passed (7.7s)
+
+243-05 e2e 断言落地：
+  真实两来源载荷 → batch-kpi-meta 在场，文本含「范围/口径/来源」「不含原图下载量」「Y」「P」；
+  空数据载荷（setOverview 去掉三项）→ 文本含「统计范围不足/未知」「统计口径未知」「未知/无参与」，
+  非空且不含 '0'（不以 0 冒充可信合计）。
+
+----- 全套回归（同一最终实现，见 artifacts/B04/evidence/m6-r2b-gate.txt）-----
+node --test 880/879/0(skip1)；四条校验器 PASS；build ✓；体积 count=0；
+定向 e2e 44 passed；全量 e2e 232 passed（含 results-session 380/381/382、dashboard-shell 274 等）。
+
+SR-B06-AFTER: PASS（scope/caliber/sources 真实落地；UI 紧凑行显示；空数据未知；444/447/380 等既有用例不回退）

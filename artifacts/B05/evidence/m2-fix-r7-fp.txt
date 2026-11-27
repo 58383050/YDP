@@ -1,0 +1,13 @@
+B05 M2 · 整改 r7 指纹
+==================================================================
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=0b91ceb51288ec070330e4a758b0a1dac4fdcbb2b6623626d18014f9d81f6762
+
+改前（r6 收工 / 二审 r4 记录）：
+FILE=398 BYTES=26348
+SHA=4238a67ddc71cf98fce49766d4c33ee5f2656e25d0e5b6b3efef3136c7f00132
+
+变化来源：src/web/waterfall/WaterfallPage.vue 11626 → 12238 B（refreshView 归属判）；
+          tests/e2e/waterfall/paging.spec.js 10408 → 13403 B（追加一例）。
+          文件数 398 与清单字节 26348 未变（无增删文件）。

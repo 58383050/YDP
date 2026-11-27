@@ -1,0 +1,14 @@
+# E02 绿态：拼音派生只对真实中文显示名；别名与合法账号只走普通包含
+
+改法：字段类别在 `results.js:16-24` 保留为 `{ texts, pinyinNames }` 传到
+`search-match.js:75-85 matchesTerm`；`artist-panel/query.js:75-76` 只对 `row.name` 派生。
+
+命令：`node artifacts/B04/evidence/m5-r3-e02-probe.mjs`（探针，输出如下）
+
+surface=results q=xiaoming expected=[2] actual=[2] OK
+surface=results q=xm expected=[2] actual=[2] OK
+surface=results q=xingkongmao expected=[] actual=[] OK
+surface=results q=xkm expected=[] actual=[] OK
+surface=artist-panel q=xingkongmao expected=[] actual=[] OK
+surface=artist-panel q=xkm expected=[] actual=[] OK
+cases=6 fail=0

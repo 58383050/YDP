@@ -1,0 +1,50 @@
+# E04 红态：客户端重新引入 KPI_ORDER 重排后，顺序断言必须变红
+
+注入：`src/web/dashboard/BatchKpiCards.vue` 的 `cards()` 内加回
+`const KPI_ORDER = ['newPages','completeWorks','partialWorks']` 并按其排序（还原后 cmp 字节相同、重建产物一致）。
+
+命令：`npx playwright test tests/e2e/dashboard/results-kpi.spec.js`
+
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:20:1 › 431/442/438 三卡固定顺序、数值与单位在上标题在下、宽屏等宽零间距 (569ms)
+  x  2 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:40:1 › 431/435 三卡顺序唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排 (455ms)
+  ok 3 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:58:1 › 436/449 窄屏三卡按固定顺序纵向三行，超长整数缩字号仍完整显示 (575ms)
+  ok 4 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:80:1 › 439/440/443 数值与单位同行紧邻、内容水平居中、千分位精确展示 (441ms)
+  ok 5 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:96:1 › 441/450 真实值变化触发 150ms 高亮；窗口内连续更新只换值、不重启窗口 (933ms)
+  ok 6 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:141:1 › 444/445/446/448/451 有可信核实时间才显示右对齐绝对时间行，且与三卡间无分隔线 (424ms)
+  ok 7 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:157:1 › 447 缺少可靠核实时间时整条辅助行隐藏、不占空间 (435ms)
+  ok 8 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:168:1 › 437 三卡只展示统计：无点击下钻、无链接、无按钮 (439ms)
+  ok 9 [chromium] › tests\e2e\dashboard\results-kpi.spec.js:177:1 › 452/453/454/455 仅一圈共享外边框、内部 1px 低对比线、外角沿用卡片圆角、外框略明显 (437ms)
+
+
+  1) [chromium] › tests\e2e\dashboard\results-kpi.spec.js:40:1 › 431/435 三卡顺序唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Array [
+    -   "partialWorks",
+    -   "completeWorks",
+        "newPages",
+    +   "completeWorks",
+    +   "partialWorks",
+      ]
+
+      53 |   await expect(cards).toHaveCount(3);
+      54 |   const keys = await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.key));
+    > 55 |   expect(keys).toEqual(['partialWorks', 'completeWorks', 'newPages']);
+         |                ^
+      56 | });
+      57 |
+      58 | test('436/449 窄屏三卡按固定顺序纵向三行，超长整数缩字号仍完整显示', async ({ page }) => {
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-kpi.spec.js:55:16
+
+    Error Context: test-results\dashboard-results-kpi-431--a1d37-唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-kpi.spec.js:40:1 › 431/435 三卡顺序唯一权威＝服务端下发序列：客户端按到达顺序渲染、不重排 
+  8 passed (8.0s)

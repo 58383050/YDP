@@ -1,0 +1,211 @@
+﻿TAP version 13
+# Subtest: 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+not ok 1 - 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+  ---
+  duration_ms: 2.8002
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:10:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1063243 ignored.png'
+    - 'yande.re 1063243 banana_oekaki blue_archive halo leotard nun thighhighs utazumi_sakurako wet.png'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'yande.re 1063243 banana_oekaki blue_archive halo leotard nun thighhighs utazumi_sakurako wet.png'
+  actual: '1063243 ignored.png'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:11:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 1030 Y 站无标签回退不留尾随空格
+not ok 2 - 1030 Y 站无标签回退不留尾随空格
+  ---
+  duration_ms: 0.2655
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:21:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1063243 x.png'
+    - 'yande.re 1063243.png'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'yande.re 1063243.png'
+  actual: '1063243 x.png'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:22:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 1030 Y 站标签非法字符经既有清洗
+not ok 3 - 1030 Y 站标签非法字符经既有清洗
+  ---
+  duration_ms: 0.1803
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + '1063243 x.png'
+    - 'yande.re 1063243 blue_archive.png'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'yande.re 1063243 blue_archive.png'
+  actual: '1063243 x.png'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:27:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1030 P/D 格式保持不变
+ok 4 - 1030 P/D 格式保持不变
+  ---
+  duration_ms: 0.237
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站冲突去重保留编号与扩展名
+not ok 5 - 1030 Y 站冲突去重保留编号与扩展名
+  ---
+  duration_ms: 0.2983
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Audit/yande.re 1063243 tags.png'
+    - 'Audit/yande.re 1063243 tags-1.png'
+                                  ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Audit/yande.re 1063243 tags-1.png'
+  actual: 'Audit/yande.re 1063243 tags.png'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:49:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+not ok 6 - 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+  ---
+  duration_ms: 0.3665
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:52:1'
+  failureType: 'testCodeFailure'
+  error: '新 Y 名可解析'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:54:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1030 图库解析：冲突后缀 -N 识别为同一身份
+not ok 7 - 1030 图库解析：冲突后缀 -N 识别为同一身份
+  ---
+  duration_ms: 0.2776
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:60:1'
+  failureType: 'testCodeFailure'
+  error: '冲突名可解析'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:62:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1030 旧格式解析不破（Y 旧名/D/P）
+ok 8 - 1030 旧格式解析不破（Y 旧名/D/P）
+  ---
+  duration_ms: 0.2336
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+not ok 9 - 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+  ---
+  duration_ms: 0.3881
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\1030-yandere-tags-naming.test.js:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + null
+    - 'yande.re 1063243 标准名 tag2.png'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'yande.re 1063243 标准名 tag2.png'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-yandere-tags-naming.test.js:73:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名无匹配不改名
+ok 10 - 1030 replaceArtistName：新 Y 名无匹配不改名
+  ---
+  duration_ms: 0.247
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 3
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 149.7472

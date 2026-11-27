@@ -1,0 +1,9 @@
+
+FullName                                                      Length
+--------                                                      ------
+D:\program files\tools\codeg-YDP\src\server\pinyin-table.json 266981
+D:\program files\tools\codeg-YDP\src\server\tag-cn.json       388749
+
+
+ALL_COUNT=2
+CODE_COUNT=0

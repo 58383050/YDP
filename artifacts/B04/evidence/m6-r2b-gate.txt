@@ -1,0 +1,40 @@
+================ B04 M6 整改 r2b 全套 gate ================
+----- [1] node --test -----
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.7278ms)
+ℹ tests 880
+ℹ suites 0
+ℹ pass 879
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 12660.3929
+EXIT=0
+----- [2] node tools/verify-batch-plan.mjs -----
+PASS V1–V7
+EXIT=0
+----- [3] node tools/verify-schedule.mjs -----
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+EXIT=0
+----- [4] node tools/verify-batch-table.mjs B04 -----
+PASS BATCH-TABLE B04
+EXIT=0
+----- [5] node tools/verify-readers.mjs -----
+PASS ZERO-READER keys=823
+EXIT=0
+----- [6] npm.cmd run build -----
+[2m../../dist/web/[22m[35massets/index-DYp22z-n.css  [39m[1m[2m753.04 kB[22m[1m[22m[2m │ gzip: 91.24 kB[22m
+[2m../../dist/web/[22m[36massets/index-CBUGzmK_.js   [39m[1m[2m302.69 kB[22m[1m[22m[2m │ gzip: 91.22 kB[22m
+[32m✓ built in 13.93s[39m
+EXIT=0
+----- [7] 体积机检：代码扩展名 >20000 B -----
+count=0
+----- [8] 定向 e2e（task-scroll/task-page/task-sup/task-notes/results-artist-groups）-----
+[44/44] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:255:1 › 285 两栏高度占用：各栏 ≥0.9×S04 可用高度、底部留白 ≤0.1×视口高（比例抗抖动）
+  44 passed (15.1s)
+EXIT=0
+----- [9] 全量 e2e：npx.cmd playwright test --reporter=line -----
+[232/232] [chromium] › tests\e2e\dashboard\results-toasts.spec.js:226:1 › 411-01/411-02/411-11 视图 hidden 清除全部提示、返回不恢复、新事件可再生成
+  232 passed (1.1m)
+EXIT=0
+================ gate 完 ================

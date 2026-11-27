@@ -1,0 +1,31 @@
+✖ 632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（双到／2 条 crawl 失败事件／无 running／双终态正确） (51.5905ms)
+ℹ STATE {"result":"TypeError: fetch failed","visited":["u1"],"queue":[{"artist_id":1,"status":"running"},{"artist_id":2,"status":"queued"}],"running":1,"events":[],"tasks":[{"artist_id":1,"status":"queued","fail_count":0}]}
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 220.0426
+
+✖ failing tests:
+
+test at tests\integration\crawl\rescan-queue.test.js:201:1
+✖ 632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（双到／2 条 crawl 失败事件／无 running／双终态正确） (51.5905ms)
+  AssertionError [ERR_ASSERTION]: 任何异常都不逃出 enqueueRescan，调用方正常返回
+  + actual - expected
+  
+  + 'TypeError: fetch failed'
+  - 'fulfilled'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/crawl/rescan-queue.test.js:249:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'TypeError: fetch failed',
+    expected: 'fulfilled',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

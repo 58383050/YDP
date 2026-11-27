@@ -1,0 +1,54 @@
+✖ E03 首次移动与挂接基线比较：上滑显示、下滑隐藏、回顶可见 (1.5325ms)
+✔ E10 跨容器：方向按各自容器采样，不跨栏比较绝对位置 (0.2479ms)
+✖ E04 取值函数变空：解除旧监听并清除隐藏态 (1.3899ms)
+✔ unbind 解除监听 (0.4161ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.666
+
+✖ failing tests:
+
+test at tests\unit\web\scroll-visibility.test.js:45:1
+✖ E03 首次移动与挂接基线比较：上滑显示、下滑隐藏、回顶可见 (1.5325ms)
+  AssertionError [ERR_ASSERTION]: 首次上滑必须显示（不得按首次采样判下滑）
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/scroll-visibility.test.js:51:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\web\scroll-visibility.test.js:83:1
+✖ E04 取值函数变空：解除旧监听并清除隐藏态 (1.3899ms)
+  AssertionError [ERR_ASSERTION]: 取值函数变空必须回到可见
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/scroll-visibility.test.js:95:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

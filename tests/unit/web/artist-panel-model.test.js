@@ -3,8 +3,8 @@
 // 此处不加业务规则。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { asHttpUrl } from '../../../src/web/misc-search/artist-search.js';
 import {
-  asHttpUrl,
   buildEntries,
   exceptionIdSet,
   filterRows,

@@ -1,0 +1,12 @@
+# M2F-06 绿态：有效行谓词前端唯一
+
+$ grep -rn "status !== 'unavailable_confirmed'" src/web
+src/web/waterfall/waterfall-model.js:36:    (s) => s.source === card.displaySource && s.status !== 'unavailable_confirmed',
+MATCHES=1（唯一实现点 waterfall-model.js displaySourceRow；external-links.js 经 import 消费）
+
+$ grep -rn "displaySourceRow" src/web
+src/web/waterfall/external-links.js:8:import { displaySourceRow } from './waterfall-model.js';
+src/web/waterfall/external-links.js:11:// 「有效行」判定唯一实现＝waterfall-model.displaySourceRow（不在本文件重写谓词）。
+src/web/waterfall/external-links.js:14:  return displaySourceRow(card)?.originUrl ?? null;
+src/web/waterfall/waterfall-model.js:33:export function displaySourceRow(card) {
+src/web/waterfall/waterfall-model.js:43:  const row = displaySourceRow(card);

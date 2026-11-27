@@ -1,0 +1,57 @@
+✖ 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破 (326.0843ms)
+✖ 756 补回只依赖公开轮次投影：换掉存储列名不影响，抽掉公开面即失效 (136.2359ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 904.4425
+
+✖ failing tests:
+
+test at tests\integration\waterfall\756-recovery-filter.test.js:29:1
+✖ 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破 (326.0843ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 200
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-20261121165149/tests/integration/waterfall/756-recovery-filter.test.js:93:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\waterfall\756-recovery-filter.test.js:101:1
+✖ 756 补回只依赖公开轮次投影：换掉存储列名不影响，抽掉公开面即失效 (136.2359ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'beganAt',
+      'kind',
+  -   'startedAt'
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/tmp/r1604-mut-20261121165149/tests/integration/waterfall/756-recovery-filter.test.js:111:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'beganAt', 'kind' ],
+    expected: [ 'kind', 'startedAt' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

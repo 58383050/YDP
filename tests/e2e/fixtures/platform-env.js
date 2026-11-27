@@ -13,9 +13,7 @@ import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createConnectionState } from '../../../src/server/platform/connection-state.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../../integration/_listen.js';
-import { fakePixiv, fakeDanbooru, testLauncher, call } from '../../integration/platform/_fixture.js';
-
-export { call };
+import { fakePixiv, fakeDanbooru, testLauncher } from '../../integration/platform/_fixture.js';
 
 const STATIC_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),

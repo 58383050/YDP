@@ -1,0 +1,7 @@
+command: node --test --test-timeout=60000 "tests/integration/download/719-crawl-terminates.test.js"
+state: pre-fix (E5 red)
+✖ 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+  TypeError: engine.abortForArtist is not a function（crawl 域无终止入口）
+✖ 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+  AssertionError: actual [] / expected ['crawl:1']（removal.js 只接 download，未接 crawl）
+summary: tests 2 / pass 0 / fail 2

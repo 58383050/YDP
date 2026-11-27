@@ -1,0 +1,5 @@
+# 失败路径：首屏 500 仍走既有失败处理，不写半截视图
+$ node D:/tmp/m2s10-01-failure.mjs
+FAILURE_PATH={"status":500,"state":"error","items":0,"pageCount":0,"viewId":null,"version":0,"page":1,"errorText":"瀑布流读取失败：HTTP 500","anchorPref":null}
+M2S10_01_FAILURE_PATH: PASS
+EXIT=0

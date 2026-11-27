@@ -1,0 +1,45 @@
+M5 施工二审 r2 整改 r5 · gate 实际输出
+time=2026-11-14 04:15:56
+
+== node --test ==
+ℹ tests 871
+ℹ suites 0
+ℹ pass 870
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11588.3671
+
+== node tools/verify-batch-plan.mjs ==
+
+PASS V1–V7
+
+== node tools/verify-schedule.mjs ==
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+
+== node tools/verify-batch-table.mjs B04 ==
+统计：已实现 106 / 未实现 205 / 待依赖 4
+PASS BATCH-TABLE B04
+
+== node tools/verify-readers.mjs ==
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=827
+
+== 代码扩展名体积扫描（Get-ChildItem src,tests）==
+code_files=332
+over20000=0
+max=19946 B D:\program files\tools\codeg-YDP\src\server\main.js
+
+== npm run build (vite build) ==
+rendering chunks...
+computing gzip size...
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2m../../dist/web/[22m[35massets/index-CtKug0nR.css  [39m[1m[2m752.35 kB[22m[1m[22m[2m │ gzip: 91.16 kB[22m
+[2m../../dist/web/[22m[36massets/index-CuT9_g5X.js   [39m[1m[2m299.34 kB[22m[1m[22m[2m │ gzip: 90.18 kB[22m
+[32m✓ built in 13.97s[39m
+
+== npx playwright test ==
+
+  217 passed (1.1m)

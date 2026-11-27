@@ -1,0 +1,9 @@
+﻿SIZE_OVER_20000=0
+--- verify-batch-plan
+PASS V1–V7
+--- verify-schedule
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+--- verify-batch-table B04
+PASS BATCH-TABLE B04
+--- verify-readers
+PASS ZERO-READER keys=798

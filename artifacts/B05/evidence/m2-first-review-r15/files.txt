@@ -1,0 +1,14 @@
+== changed files (src/tests, mtime > 2026-11-16 12:00) ==
+      2021 2026-11-16T12:42:28.4272126000 src/server/waterfall/filter.js
+      4877 2026-11-16T12:42:28.3865559000 src/web/waterfall/WaterfallMasonry.vue
+      4060 2026-11-16T12:42:28.4659227000 src/web/waterfall/layout-model.js
+      4665 2026-11-16T12:42:28.3480910000 src/web/waterfall/waterfall-model.js
+      2639 2026-11-16T12:35:39.8525880000 tests/unit/waterfall/filter.test.js
+== sha256 ==
+9fee53372220d64ccad82f5eb319a1d64fad80373e280906b2c895eebfcd465c *src/web/waterfall/waterfall-model.js
+04ce79d5544664281ec2e22811b6e6d8fd27bbfcc34c4e57e77e89c4e9b73b5e *src/web/waterfall/WaterfallMasonry.vue
+8159288a6c2ac7fd3ab7013ea29653f9fb673c099f0be5e2c82ee2a273e64304 *src/web/waterfall/layout-model.js
+04f8772760f8d93ce31e04e0c2067e633b91fe1554b0ca0bf0f1b7c5e85b56c5 *src/server/waterfall/filter.js
+0f6e29256ca2599653d6563138e32488014cd2af2ac28445b025af4bba47384b *tests/unit/waterfall/filter.test.js
+== screenshot side effect (artifacts/B03/screenshots, mtime > 2026-11-16 12:00) ==
+43

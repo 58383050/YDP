@@ -1,0 +1,25 @@
+﻿$ node --test    # 末八行（tests/pass/fail/skipped 即判据四项）
+ℹ tests 1216
+ℹ suites 0
+ℹ pass 1215
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 35931.0374
+
+$ node tools/verify-batch-plan.mjs
+PASS V1–V7
+$ node tools/verify-schedule.mjs
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+$ node tools/verify-batch-table.mjs B05
+统计：未实现 41 / 已实现 66 / 待依赖 15 / （待填） 30 / 不涉及 1
+PASS BATCH-TABLE B05
+$ node tools/verify-readers.mjs
+PASS ZERO-READER keys=1095
+$ node tools/export-contract.mjs
+SNAPSHOT modules=231 seq=29/30 missing=2 state=0 out=artifacts/B05/m5/build/contract-snapshot.json
+  missing seq: 124,125
+
+$ Get-ChildItem src,tests -Recurse -File | ? { 钩子扩展名 -and Length -gt 20000 }
+CODE_COUNT=0

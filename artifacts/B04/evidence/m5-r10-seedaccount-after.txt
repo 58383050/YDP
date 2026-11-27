@@ -1,0 +1,24 @@
+# B04 M5 整改 r10 — GREEN（改后）证据：三行改法已消除零消费者公开面
+# 三处改动：m5-env.js:10 去掉 seedAccount 导入、m5-env.js:12 去掉 seedAccount 转导出、
+# exception-filter.spec.js:7 去掉 seedAccount 导入。
+
+===== 命令 A（存在性，改后）=====
+$ grep -n "seedAccount" tests/e2e/fixtures/m5-env.js tests/e2e/artist-panel/exception-filter.spec.js
+（无任何输出：两文件 0 命中）
+A_EXIT=1
+# grep exit=1 一并记下：改后两文件内已无 seedAccount 字样，转导链彻底移除。
+
+===== 命令 B（AST 引用计数，排除 import 语句自身，改后）=====
+$ node -e "const fs=require('fs'),p=require('@babel/parser');const f='tests/e2e/artist-panel/exception-filter.spec.js';const a=p.parse(fs.readFileSync(f,'utf8'),{sourceType:'module'});const w=(n,cb)=>{if(!n||typeof n!=='object')return;if(Array.isArray(n)){n.forEach(x=>w(x,cb));return}if(n.type)cb(n);for(const k in n){if(['loc','start','end','extra'].includes(k))continue;w(n[k],cb)}};let all=0,imp=0;w(a.program,n=>{if(n.type==='Identifier'&&n.name==='seedAccount')all++});for(const s of a.program.body)if(s.type==='ImportDeclaration')w(s,n=>{if(n.type==='Identifier'&&n.name==='seedAccount')imp++});console.log('USES='+(all-imp))"
+USES=0
+# USES=0 且公开面已不存在：标识符总数 all=0、导入内引用 imp=0，无悬挂导入。
+
+===== 上游 m3-env.js 仍导出/消费 seedAccount（证明未误删上游）=====
+$ grep -n "seedAccount" tests/e2e/fixtures/m3-env.js
+27:import { fakePlatform, profileReply, seedAccount, call } from '../../integration/account-health/_fixture.js';
+29:export { profileReply, seedAccount, call };
+81:    api: baseUrl, // seedAccount/call 消费的 api 基址（与集成夹具同形）
+103:  const label = (uid, text) => seedAccount(env, { accountUid: `uid-${uid}`, displayName: text });
+M3_EXIT=0
+# :27/:29 上游导出保持不动；:103 是 m3-env.js 内真实消费者（另 account-buttons-interaction.spec.js 亦消费），
+# 证明 m3-env.js 的 seedAccount 有真实消费者，本单删除的只是 m5-env.js 那层零消费者的转导公开面。

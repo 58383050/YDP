@@ -1,0 +1,21 @@
+== fp (src+tests manifest) ==
+FILE=400 BYTES=26496
+SHA=3a4bc2b2b5c0d259846fe6ffc0d7f57ee45dc7fccbf96c9c43ba412d3396c02d
+
+== size ==
+ALL_COUNT=2
+CODE_COUNT=0
+266981 D:\program files\tools\codeg-YDP\src\server\pinyin-table.json
+388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+
+== touched (find src tests -newermt 11:00) ==
+src/web/shell/store.js
+src/web/waterfall/WaterfallPage.vue
+
+== file bytes ==
+13586 src/web/waterfall/WaterfallPage.vue
+12453 src/web/shell/store.js
+26039 total
+
+== dist ==
+-rw-r--r-- 1 24964 197609 359811 11:13:41 dist/web/assets/index-Elbc0esc.js

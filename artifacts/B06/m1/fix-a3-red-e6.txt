@@ -1,0 +1,10 @@
+command: node --test --test-timeout=60000 "tests/integration/download/736-download-state.test.js"
+state: pre-fix (E6 red)
+✖ tests/integration/download/736-download-state.test.js
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'src/server/library/download-state.js'
+  （服务端读面无单卡下载态：卡片只有 present/owned，null 兼表「无文件」与「未下载」）
+summary: tests 1 / pass 0 / fail 1
+
+mutation-proof (删掉 cardOf 的 downloadState 赋值后重跑):
+✖ 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+summary: tests 1 / pass 0 / fail 1  → 用例能杀变异

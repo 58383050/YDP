@@ -1,0 +1,199 @@
+{
+  "domain": "web",
+  "modules": [
+    {
+      "id": "web/main",
+      "path": "src/web/main.js",
+      "kind": "web",
+      "problem": "创建应用会话并把瀑布流事件交给唯一分发入口",
+      "exports": [
+        "bootstrap"
+      ],
+      "dependsOn": [
+        "web/similarity-session#createSimilaritySession",
+        "web/similarity-session#publishWaterfallEvent"
+      ],
+      "changeReason": "GM-319/320 应用会话与事件分发",
+      "seqs": [
+        689
+      ],
+      "sourceRef": "§4:759, §1:27, §2:680, §2:699",
+      "notes": "§4:759 为入口文件，无导入消费方；bootstrap 为入口内顶层函数，不构成可导入公开面。"
+    },
+    {
+      "id": "web/similarity-session",
+      "path": "src/web/waterfall/similarity-session.js",
+      "kind": "web",
+      "problem": "串行消费相似完成事实并分发通知刷新与重放",
+      "exports": [
+        "createSimilaritySession",
+        "publishWaterfallEvent",
+        "subscribeWaterfallEvents"
+      ],
+      "dependsOn": [
+        "web/waterfall-api#fetchSimilarityRound",
+        "web/waterfall-api#fetchCompletedRoundsSince",
+        "web/similarity-model#isInScope",
+        "web/similarity-model#similarityCursorKey",
+        "web/similarity-model#readSimilarityCursor",
+        "web/similarity-model#writeSimilarityCursor"
+      ],
+      "changeReason": "GM-319/320/301/G14/RUN-02 完成消费与待重放",
+      "seqs": [
+        688,
+        689,
+        1041,
+        1068
+      ],
+      "sourceRef": "§4:760, §1:26, §1:27, §1:39, §1:40, §2:678-692, §3:709",
+      "notes": "notify 文案渲染待依赖 @B08；本模块只交付事实载荷。"
+    },
+    {
+      "id": "web/waterfall-api",
+      "path": "src/web/waterfall/waterfall-api.js",
+      "kind": "web",
+      "problem": "封装相似轮次补取与 DPY 标记的本地请求",
+      "exports": [
+        "fetchSimilarityRound",
+        "fetchCompletedRoundsSince",
+        "markDpy"
+      ],
+      "dependsOn": [
+        "web/similarity-model#similarityRoundUrl",
+        "web/similarity-model#similarityRoundsUrl"
+      ],
+      "changeReason": "GM-320/040 前端只读请求与标记提交",
+      "seqs": [
+        689,
+        752
+      ],
+      "sourceRef": "§4:761, §1:27, §1:29, §2:657-664",
+      "notes": ""
+    },
+    {
+      "id": "web/similarity-model",
+      "path": "src/web/waterfall/similarity-model.js",
+      "kind": "web",
+      "problem": "生成相似轮次 URL 并读写游标与画师范围",
+      "exports": [
+        "similarityRoundUrl",
+        "similarityRoundsUrl",
+        "similarityCursorKey",
+        "readSimilarityCursor",
+        "writeSimilarityCursor",
+        "isInScope"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-319/320 游标与画师范围纯函数",
+      "seqs": [
+        688,
+        689,
+        1068
+      ],
+      "sourceRef": "§4:762, §1:26, §1:27, §1:40, §2:667-673, §3:713",
+      "notes": ""
+    },
+    {
+      "id": "web/dpy-model",
+      "path": "src/web/waterfall/dpy-model.js",
+      "kind": "web",
+      "problem": "从被点卡片推导 DPY 锚点作品身份",
+      "exports": [
+        "dpyAnchor"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-040 卡片锚点纯函数",
+      "seqs": [
+        752
+      ],
+      "sourceRef": "§4:763, §1:29, §2:674-675",
+      "notes": ""
+    },
+    {
+      "id": "web/dpy-confirm-dialog",
+      "path": "src/web/waterfall/DpyConfirmDialog.vue",
+      "kind": "web",
+      "problem": "让用户显式确认 DPY 标记并展示逐 target 结果",
+      "exports": [
+        "default"
+      ],
+      "dependsOn": [
+        "web/dpy-model#dpyAnchor"
+      ],
+      "changeReason": "GM-040/045/046 DPY 确认与失败集合重试",
+      "seqs": [
+        752,
+        753,
+        754
+      ],
+      "sourceRef": "§4:764, §1:29, §1:30, §1:31, §2:694-697",
+      "notes": ""
+    },
+    {
+      "id": "web/card-context-menu",
+      "path": "src/web/waterfall/CardContextMenu.vue",
+      "kind": "web",
+      "problem": "在既有右键菜单中增加 DPY 标记项",
+      "exports": [
+        "default"
+      ],
+      "dependsOn": [
+        "web/dpy-model#dpyAnchor"
+      ],
+      "changeReason": "GM-040 右键 DPY 入口",
+      "seqs": [
+        752
+      ],
+      "sourceRef": "§4:765, §1:29, §2:696",
+      "notes": ""
+    },
+    {
+      "id": "web/waterfall-page",
+      "path": "src/web/waterfall/WaterfallPage.vue",
+      "kind": "web",
+      "problem": "渲染瀑布流页面并在完成事实后刷新重锚回顶",
+      "exports": [
+        "default"
+      ],
+      "dependsOn": [
+        "web/similarity-session#createSimilaritySession",
+        "web/similarity-session#subscribeWaterfallEvents",
+        "web/dpy-confirm#createDpyConfirm",
+        "web/dpy-confirm-dialog#default",
+        "web/card-context-menu#default"
+      ],
+      "changeReason": "GM-032/319/320/RUN-02 展开与完成刷新",
+      "seqs": [
+        677,
+        688,
+        689,
+        1068
+      ],
+      "sourceRef": "§4:766, §1:15, §1:26, §1:27, §1:40, §2:694-698",
+      "notes": ""
+    },
+    {
+      "id": "web/dpy-confirm",
+      "path": "src/web/waterfall/dpy-confirm.js",
+      "kind": "web",
+      "problem": "装配 DPY 确认对话框与右键入口并提交标记",
+      "exports": [
+        "createDpyConfirm"
+      ],
+      "dependsOn": [
+        "web/waterfall-api#markDpy",
+        "web/dpy-model#dpyAnchor",
+        "web/dpy-confirm-dialog#default",
+        "web/card-context-menu#default"
+      ],
+      "changeReason": "GM-040/045/046 DPY 确认装配",
+      "seqs": [
+        752,
+        753,
+        754
+      ],
+      "sourceRef": "§4:766, §7:799, §7:930",
+      "notes": "计划 §7 预拆文件，体积预算 ≈1600 B（≤20000 B）；B04/B05 整改。"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+PASS S1 行格式 — 55 项
+PASS S2 项内无重复
+PASS S3 跨项/跨批重复
+PASS S4 覆盖完整 — 漏 0 条；多 0 条
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）

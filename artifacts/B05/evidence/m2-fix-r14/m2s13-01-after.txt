@@ -1,0 +1,5 @@
+CHECK_REPOSITORY_MAP_REPAIR_SITES={"hits":[],"ok":true}
+CHECK_MAP_VALUE_ALWAYS_PRESENT_ARRAY={"observed":[{"phase":"listCards-no-file","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-no-file","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-wrong-page","key":1,"present":true,"array":true,"length":0},{"phase":"reveal-with-file","key":1,"present":true,"array":true,"length":1}],"ok":true}
+CHECK_LEGAL_NO_FILE_AND_WITH_FILE={"cards":1,"tags":[],"relPath":null,"present":null,"noFileTarget":null,"wrongPageTarget":null,"withFileTarget":{"workId":1,"relPath":"artistA/500 artistA.png"},"ok":true}
+CHECKS=[{"name":"REPOSITORY_MAP_REPAIR_SITES","ok":true},{"name":"MAP_VALUE_ALWAYS_PRESENT_ARRAY","ok":true},{"name":"LEGAL_NO_FILE_AND_WITH_FILE","ok":true}]
+M2S13_01_CONTRACT: PASS

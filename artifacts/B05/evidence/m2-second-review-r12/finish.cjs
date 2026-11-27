@@ -1,0 +1,20 @@
+const fs=require('fs'),path=require('path'),crypto=require('crypto'),cp=require('child_process'),assert=require('assert/strict');
+const prefix='D:/tmp/b05-sr11',root=process.cwd();
+const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const all=[];function walk(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else all.push({path:p.replaceAll('\\','/'),sha:hash(p),bytes:fs.statSync(p).size,mtime:fs.statSync(p).mtime.toISOString()});}}for(const d of ['src','tests'])walk(d);
+fs.writeFileSync(prefix+'-after.json',JSON.stringify(all,null,2));
+const before=JSON.parse(fs.readFileSync(prefix+'-before.json','utf8'));const map=new Map(before.map(r=>[r.path,r.sha]));const changed=all.filter(r=>map.get(r.path)!==r.sha);assert.equal(changed.length,0);assert.equal(before.length,all.length);
+const baseline=JSON.parse(fs.readFileSync('artifacts/B05/evidence/m2-second-review-r10/after.json','utf8').replace(/^\uFEFF/,''));const oldmap=new Map(baseline.map(r=>[r.path,r.sha.toLowerCase()]));const delta=all.filter(r=>oldmap.get(r.path)!==r.sha);assert.deepEqual(delta.map(r=>r.path).sort(),['src/web/shell/store.js','src/web/waterfall/WaterfallPage.vue']);
+const text='START_END_CHANGED='+changed.length+'\nFILES='+all.length+'\nBASELINE_CHANGED='+delta.length+'\nTEST_CHANGED='+delta.filter(r=>r.path.startsWith('tests/')).length+'\n'+JSON.stringify(delta,null,2)+'\n';fs.writeFileSync(prefix+'-hash-compare.txt',text);console.log(text);
+const bundle='dist/web/assets/index-Elbc0esc.js',b=fs.readFileSync(bundle,'utf8');const i=b.indexOf('function Zd(');assert.ok(i>=0);const excerpt=b.slice(i,i+220);assert.match(excerpt,/\.viewId=\w+,\w+\.version=\w+,\w+\.page=\w+/);const apply=b.slice(b.indexOf('applyView('),b.indexOf('async writeAnchor()'));assert.doesNotMatch(apply,/\.items\?\?|\.pageCount\?\?/);
+fs.writeFileSync(prefix+'-bundle.txt','BUNDLE='+bundle+'\nSHA='+hash(bundle)+'\n'+excerpt+'\n'+b.slice(b.indexOf('this.pageCount=' )-75,b.indexOf('this.pageCount=')+215)+'\n');
+const fp=cp.execFileSync(process.execPath,['D:/tmp/b05-fp.cjs'],{encoding:'utf8'});fs.writeFileSync(prefix+'-fp-end.txt',fp);console.log(fp);
+fs.writeFileSync(prefix+'-status-end.txt',cp.execFileSync('git',['status','--short'],{encoding:'utf8'}));
+const structure=[];for(const p of ['src/web/waterfall/WaterfallPage.vue','src/web/shell/store.js','src/server/waterfall/snapshot.js','src/server/waterfall/paging.js','src/server/waterfall/view.js','src/server/waterfall/routes.js']){const lines=fs.readFileSync(p,'utf8').split(/\r?\n/);const ranges=p.endsWith('WaterfallPage.vue')?[[58,70],[92,153],[168,242]]:p.endsWith('store.js')?[[62,71],[252,270]]:p.endsWith('snapshot.js')?[[19,76]]:p.endsWith('paging.js')?[[6,38]]:p.endsWith('view.js')?[[18,58]]:[[46,88]];for(const [a,z] of ranges)for(let n=a;n<=Math.min(z,lines.length);n++)structure.push(p+':'+n+':'+lines[n-1]);}
+fs.writeFileSync(prefix+'-structure.txt',structure.join('\n')+'\n');
+const dest='artifacts/B05/evidence/m2-second-review-r12';assert.ok(!fs.existsSync(dest),'new evidence dir must not overwrite');fs.mkdirSync(dest);
+const names=['before.json','after.json','hash-compare.txt','diff.json','watch.txt','status-start.txt','status-end.txt','node.txt','node-exit.txt','e2e.txt','e2e-exit.txt','cleanup.txt','size.txt','plan.txt','plan-exit.txt','schedule.txt','schedule-exit.txt','table.txt','table-exit.txt','readers.txt','readers-exit.txt','probe.txt','probe-attempt1.txt','probe-exit.txt','bundle.txt','fp-end.txt','structure.txt'];
+for(const name of names)fs.copyFileSync(prefix+'-'+name,dest+'/'+name);
+fs.copyFileSync(prefix+'-probe.mjs',dest+'/probe.mjs');fs.copyFileSync(prefix+'-run.cjs',dest+'/run.cjs');fs.copyFileSync(prefix+'-finish.cjs',dest+'/finish.cjs');
+fs.writeFileSync(dest+'/fp-start.txt','FILE=400 BYTES=26496\nSHA=3a4bc2b2b5c0d259846fe6ffc0d7f57ee45dc7fccbf96c9c43ba412d3396c02d\n');
+console.log('ARCHIVED='+dest);

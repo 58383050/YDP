@@ -1,0 +1,10 @@
+﻿✔ 688 重排判定消费真实全序投影：条目带 card，键序列覆盖全部可见页 (431.7667ms)
+✔ 688 排序工厂无 siteOriginOf 读取点：注入抛错函数也不参与出料 (262.5921ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1823.2182

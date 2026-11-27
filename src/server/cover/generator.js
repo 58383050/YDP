@@ -1,0 +1,257 @@
+// B06 M3 封面按需调度器（seq 742/745/746/747/748/750）：
+// 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
+// 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
+import { createCoverFetcher } from './fetcher.js';
+
+function keyOf(workId, pageKey = null) {
+  return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}`;
+}
+
+function normPageKey(pageKey) {
+  return pageKey == null || pageKey === '' ? null : String(pageKey);
+}
+
+export function createCoverGenerator({
+  cache,
+  factsOf,
+  priority,
+  clients,
+  session,
+  readBytes,
+  pool = null,
+  fetchRemote,
+  scheduleTimer = (fn, ms) => {
+    const t = setTimeout(fn, ms);
+    t?.unref?.();
+    return t;
+  },
+  clearScheduledTimer = (t) => clearTimeout(t),
+  publish = () => {},
+  maxCoverPx,
+  concurrency = 2,
+  retryDelayMs = 5000,
+  isImportPending = () => false,
+}) {
+  const fetcher = createCoverFetcher({
+    priority,
+    clients,
+    session,
+    readBytes,
+    pool,
+    fetchRemote,
+    maxCoverPx,
+  });
+  const inflight = new Map(); // key -> { promise, artistId, epoch }
+  const artistEpoch = new Map(); // artistId -> number（清理画师时自增，拦截过时在途写盘与重试）
+  const retryEntries = new Map(); // key -> { workId, pageKey, artistId, timer, ready }
+  let visibleQueue = [];
+  let imminentQueue = [];
+  let restQueue = [];
+  let activeBg = 0;
+  let activeForeground = 0;
+
+  function epochOf(artistId) {
+    return artistEpoch.get(artistId) ?? 0;
+  }
+
+  function clearRetry(key) {
+    const entry = retryEntries.get(key);
+    if (!entry) return;
+    if (entry.timer != null) clearScheduledTimer(entry.timer);
+    retryEntries.delete(key);
+  }
+
+  function scheduleRetry(workId, pageKey, artistId, expectedEpoch) {
+    if (epochOf(artistId) !== expectedEpoch) return;
+    const key = keyOf(workId, pageKey);
+    if (retryEntries.has(key) || cache.has(workId, pageKey)) return;
+    const entry = { workId, pageKey: normPageKey(pageKey), artistId, timer: null, ready: false };
+    retryEntries.set(key, entry);
+    entry.timer = scheduleTimer(() => {
+      if (retryEntries.get(key) !== entry) return;
+      entry.timer = null;
+      entry.ready = true;
+      pump();
+    }, retryDelayMs);
+  }
+
+  async function generateAndCache(workId, pageKey, poolTier, onWaiter) {
+    const pk = normPageKey(pageKey);
+    const cached = cache.read(workId, pk);
+    if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+
+    const facts = factsOf(workId, pk);
+    if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: false };
+    const startEpoch = epochOf(facts.artistId);
+
+    const produced = await fetcher.fetchCover(facts, poolTier, onWaiter);
+    if (epochOf(facts.artistId) !== startEpoch) {
+      return { ok: false, reason: 'cover_unavailable' };
+    }
+    if (!produced.ok) {
+      if (produced.retryable) scheduleRetry(workId, pk, facts.artistId, startEpoch);
+      return { ok: false, reason: 'cover_unavailable', retryable: produced.retryable };
+    }
+    try {
+      cache.write({
+        workId: facts.workId,
+        pageKey: pk,
+        artistId: facts.artistId,
+        contentType: produced.contentType,
+        bytes: produced.bytes,
+      });
+    } catch {
+      scheduleRetry(workId, pk, facts.artistId, startEpoch);
+      return { ok: false, reason: 'cover_unavailable' };
+    }
+    clearRetry(keyOf(workId, pk));
+    publish({ workId: facts.workId, pageKey: pk });
+    return { ok: true, bytes: produced.bytes, contentType: produced.contentType };
+  }
+
+  function setEntryTier(entry, nextTier) {
+    if ((nextTier !== 'preview' && nextTier !== 'background') || entry.poolTier === nextTier) return;
+    entry.poolTier = nextTier;
+    entry.setTier?.(nextTier);
+  }
+
+  function runSingle(workId, pageKey, poolTier, { foreground = false } = {}) {
+    const pk = normPageKey(pageKey);
+    const key = keyOf(workId, pk);
+    const existing = inflight.get(key);
+    if (existing) {
+      if (poolTier === 'preview') setEntryTier(existing, 'preview');
+      return existing.promise;
+    }
+
+    // 前台请求直接脱离队列占位并进入共享 promise（不清除已有退避定时器，F03）
+    visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+    imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+    restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+
+    const facts = factsOf(workId, pk);
+    const artistId = facts?.artistId ?? null;
+    const epoch = artistId != null ? epochOf(artistId) : 0;
+
+    if (foreground) activeForeground += 1;
+    const entry = { promise: null, artistId, epoch, poolTier, setTier: null };
+    entry.promise = generateAndCache(workId, pk, poolTier, (fn) => {
+      entry.setTier = fn;
+      if (entry.poolTier !== poolTier) fn(entry.poolTier);
+    }).finally(() => {
+      if (inflight.get(key) === entry) inflight.delete(key);
+      if (foreground) activeForeground -= 1;
+      pump();
+    });
+    inflight.set(key, entry);
+    return entry.promise;
+  }
+
+  function nextScheduled() {
+    if (visibleQueue.length > 0) return { item: visibleQueue.shift(), poolTier: 'preview' };
+    if (imminentQueue.length > 0) return { item: imminentQueue.shift(), poolTier: 'preview' };
+    if (activeForeground > 0) return null; // 前台优先让位
+    if (restQueue.length > 0) return { item: restQueue.shift(), poolTier: 'background' };
+    for (const [key, entry] of retryEntries.entries()) {
+      if (!entry.ready) continue;
+      retryEntries.delete(key);
+      return { item: { workId: entry.workId, pageKey: entry.pageKey }, poolTier: 'background' };
+    }
+    return null;
+  }
+
+  function pump() {
+    while (activeBg < concurrency && !isImportPending()) {
+      const next = nextScheduled();
+      if (!next) break;
+      const { item, poolTier } = next;
+      const key = keyOf(item.workId, item.pageKey);
+      if (cache.has(item.workId, item.pageKey) || inflight.has(key) || retryEntries.has(key)) continue;
+      activeBg += 1;
+      runSingle(item.workId, item.pageKey, poolTier)
+        .catch(() => {})
+        .finally(() => {
+          activeBg -= 1;
+          pump();
+        });
+    }
+  }
+
+  async function getCover({ workId, pageKey = null }) {
+    const pk = normPageKey(pageKey);
+    const cached = cache.read(workId, pk);
+    if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+    const running = inflight.get(keyOf(workId, pk));
+    if (!running && isImportPending()) {
+      const key = keyOf(workId, pk);
+      if (!visibleQueue.some(item => keyOf(item.workId, item.pageKey) === key)) {
+        visibleQueue.push({ workId, pageKey: pk });
+      }
+      return { ok: false, reason: 'cover_unavailable' };
+    }
+    if (retryEntries.has(keyOf(workId, pk))) return { ok: false, reason: 'cover_unavailable' };
+    return runSingle(workId, pk, 'preview', { foreground: true });
+  }
+
+  function schedule({ visible = [], imminent = [], rest = [] } = {}) {
+    const seen = new Set();
+    const normalizeList = (list) => {
+      const out = [];
+      for (const raw of list) {
+        const workId = Number(raw?.workId);
+        if (!Number.isInteger(workId) || workId <= 0) continue;
+        const pageKey = normPageKey(raw?.pageKey);
+        const key = keyOf(workId, pageKey);
+        if (seen.has(key) || cache.has(workId, pageKey) || retryEntries.has(key)) continue;
+        seen.add(key);
+        out.push({ workId, pageKey });
+      }
+      return out;
+    };
+    const prevPending = rest.length > 0 ? [] : [...visibleQueue, ...imminentQueue, ...restQueue];
+    visibleQueue = normalizeList(visible);
+    imminentQueue = normalizeList(imminent);
+    // 随最新视口双向刷新所有在途任务的端口池档位：仍在可见/即将可见区设为 preview，离开则降回 background
+    const foregroundKeys = new Set(
+      [...visibleQueue, ...imminentQueue].map((item) => keyOf(item.workId, item.pageKey)),
+    );
+    for (const [key, entry] of inflight.entries()) {
+      setEntryTier(entry, foregroundKeys.has(key) ? 'preview' : 'background');
+    }
+    if (rest.length > 0) {
+      restQueue = normalizeList(rest);
+    } else {
+      const kept = [];
+      for (const item of prevPending) {
+        const k = keyOf(item.workId, item.pageKey);
+        if (seen.has(k) || cache.has(item.workId, item.pageKey) || retryEntries.has(k)) continue;
+        seen.add(k);
+        kept.push(item);
+      }
+      restQueue = kept;
+    }
+    const scheduled = visibleQueue.length + imminentQueue.length + (rest.length > 0 ? restQueue.length : 0);
+    pump();
+    return { scheduled };
+  }
+
+  function purgeArtist(artistId) {
+    const nextEpoch = epochOf(artistId) + 1;
+    artistEpoch.set(artistId, nextEpoch);
+    for (const [key, entry] of [...inflight.entries()]) {
+      if (entry.artistId === artistId && entry.epoch < nextEpoch) {
+        inflight.delete(key);
+      }
+    }
+    const belongsToArtist = (item) => factsOf(item.workId, item.pageKey)?.artistId === artistId;
+    visibleQueue = visibleQueue.filter((item) => !belongsToArtist(item));
+    imminentQueue = imminentQueue.filter((item) => !belongsToArtist(item));
+    restQueue = restQueue.filter((item) => !belongsToArtist(item));
+    for (const [key, entry] of [...retryEntries.entries()]) {
+      if (entry.artistId === artistId) clearRetry(key);
+    }
+    cache.purgeArtist(artistId);
+  }
+
+  return { getCover, schedule, purgeArtist, busyCount: () => activeBg + activeForeground, resume: pump };
+}

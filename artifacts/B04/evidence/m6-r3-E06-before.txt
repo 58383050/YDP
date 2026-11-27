@@ -1,0 +1,23 @@
+E06 整改前（据二审 r2 §E06 统计 + 反向构造：r3 唯一改动是追加「；依赖点＝…」，去掉即复现前态）
+===== 二审 r2 独立统计（逐字）=====
+DEPENDENT_ROWS=50
+CONCRETE_FOREIGN_TARGET_ROWS=6
+NO_CONCRETE_FOREIGN_TARGET=44
+结论：50 行待依赖中 44 行只写批次、缺具体外批目标/落点。
+===== 反向构造的整改前代表行（判定依据单元格末无「；依赖点＝…」）=====
+[seq 135 整改前]
+| 135 | 未实现（depends=@B05/B06,@M4） | src/web/dashboard/labels.js:227；src/web/dashboard/task-state.js:8 | 缺口：labels.js 仅定义词汇、无真实指标承载；去向 UI 段 @M4（成果事实载体）＋服务段 @B05/B06（组合根接线，§5 第2组） | 待依赖 @B05/B06 | 本批仅 labels.js:227—229 词汇半区（无真实指标承载）；M4/M5 已补 TaskSourceProgress.vue/ResultsPage.vue UI 半区，真实指标仍待 @B05/B06 组合根|
+
+[seq 197 整改前]
+| 197 | 未实现（depends=@B05/B06） | src/server/crawl/counters.js:14 | 缺口：聚合器在 src/ 无生产调用方（engine 未接线，roundMetrics/batchMetrics 全 src 零读者）；去向 @B05/B06 | 待依赖 @B05/B06 | tests/unit/crawl/counters.test.js:21/30/39「197 …按本轮不同 Y 作品 ID 去重」；counters.js:14 checkedStat。交叉核：roundMetrics 现由 task-view.js:74 读（loc「零读者」已过时），但完整真实数据仍待 engine 组装|
+
+[seq 635 整改前]
+| 635 | 未实现 | src/server/crawl/engine.js:47；src/server/crawl/gates.js:30 | 缺口：封面失败可点击占位＋重试成功后原位补齐的执行本体＝seq 747—749（B06）未交付＋gates 无生产调用方；去向 @B06 | 待依赖 @B05/B06 | tests/integration/crawl/gates-flow.test.js:72「635 服务器半区：入流时机遵守 GM-324/325…枚举 0 命中」；缺口＝封面失败可点击占位＋重试成功原位补齐的执行本体 seq 747—749（B06）＋gates 无生产调用方；loc 去向 @B06（本表按组合根统一记 @B05/B06，见差异说明）|
+
+===== 整改前计数 =====
+主表行数=88
+建议终态=待依赖 @B05/B06 的行数=50
+含「依赖点＝」的待依赖行数=0
+
+- **已实现 34 / 待依赖 50 / 未实现 4**（合计 88；SR-B05 整改：199／622／625／1033 四行由「待依赖」如实改判「未实现」本批欠账，其余 84 行分类不动）。
+FINAL: 88/88 已判（已实现 34 / 待依赖 50 / 未实现 4）

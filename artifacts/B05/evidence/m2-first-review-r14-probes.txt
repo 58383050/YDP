@@ -1,0 +1,46 @@
+== r14-a.mjs (M2S10-01 契约与三态) 2026-11-16 11:28:58 ==
+A_INITIAL={"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""}
+A_LOAD_MORE={"wf":{"viewId":"wf-1-1700000000000","version":1,"page":2,"strict":""},"items":45,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""}
+A_LAST_PAGE_ENTRY={"loadMoreButtons":0,"cards":45}
+A_JUMP={"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""}
+A_REFRESH={"wf":{"viewId":"wf-1-1700000000000","version":2,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""}
+RESULT A_INITIAL_CONTRACT=PASS
+RESULT A_LOAD_MORE_SAME_DOC=PASS
+RESULT A_LAST_PAGE_NO_ENTRY=PASS
+RESULT A_JUMP_REPLACE=PASS
+RESULT A_REFRESH_VERSION_MONOTONIC=PASS
+A_FAIL_409={"serverVersion":3,"before":{"wf":{"viewId":"wf-1-1700000000000","version":2,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""},"after":{"wf":{"viewId":"wf-1-1700000000000","version":2,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"HTTP 409","errorMessage":""}}
+RESULT A_FAIL_409_NO_WRITE=PASS
+A_FAIL_500={"before":{"wf":{"viewId":"wf-1-1700000000000","version":2,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"HTTP 409","errorMessage":""},"after":{"wf":{"viewId":"wf-1-1700000000000","version":2,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"HTTP 500","errorMessage":""}}
+RESULT A_FAIL_500_NO_WRITE=PASS
+B_EMPTY={"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1,"strict":""},"items":0,"pageCount":1,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":"","emptyState":1}
+RESULT B_EMPTY_CONTRACT=PASS
+C_BOOT_500={"wf":{"viewId":null,"version":0,"page":1,"strict":""},"items":0,"pageCount":0,"pageCountKnown":false,"state":"error","refreshError":"","errorMessage":"HTTP 500","anchorPref":null}
+RESULT C_BOOT_500_NO_HALF_STATE=PASS
+D_IN_FLIGHT={"wf":{"viewId":null,"version":0,"page":1,"strict":""},"items":0,"pageCount":0,"pageCountKnown":false,"state":"loading","refreshError":"","errorMessage":""}
+RESULT D_STORE_INITIAL_BEFORE_COMMIT=PASS
+D_AFTER_COMMIT={"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1,"strict":""},"items":40,"pageCount":2,"pageCountKnown":true,"state":"ready","refreshError":"","errorMessage":""}
+RESULT D_COMMIT_WRITES_ONCE=PASS
+
+R14A_FAILURES=0
+EXIT=0
+
+== r14-b.mjs (store 初值/直传/无第二兜底) 2026-11-16 11:29:05 ==
+B_STORE_INITIAL={"viewId":null,"version":0,"page":1,"strict":""}
+RESULT B_STORE_INITIAL_USABLE=PASS
+B_SETTER_LEGAL={"viewId":"wf-9-1700000000000","version":7,"page":3,"strict":""}
+RESULT B_SETTER_LEGAL_IDENTITY=PASS
+B_SETTER_RAW_PASSTHROUGH={"viewId":"undefined","version":"bad","page":0}
+RESULT B_SETTER_NO_REPAIR=PASS
+B_SETTER_NO_ARGS={"viewId":"undefined","version":"undefined","page":"undefined"}
+RESULT B_SETTER_NO_DEFAULTS=PASS
+B_STRICT_KEEP={"fromNumber":"","fromString":"strict"}
+RESULT B_STRICT_UNTOUCHED=PASS
+B_SOURCE_SCAN={"patterns":{"nullishArray":false,"nullishZero":false,"numberOr":false,"isInteger":false,"throwInApply":false,"devAssert":false,"defaultParam":false,"setterWrites":["wf.viewId =","wf.version =","wf.page ="]},"applyViewLen":1791,"setterLen":212}
+RESULT B_NO_SECOND_FALLBACK=PASS
+B_SETTER_CALLERS=["src/web/waterfall/WaterfallPage.vue:150"]
+RESULT B_SINGLE_WRITE_ENTRY=PASS
+B_APPLYVIEW_LINES=["140:     applyView(payload, { append = false } = {}) {","141:       if (this._isDestroyed) return false;","142:       // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；","143:       // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。","144:       const pageItems = payload.items;","145:       // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；","146:       // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。","147:       this.items = append ? [...this.items, ...pageItems] : pageItems;","148:       this.pageCount = payload.pageCount;","149:       this.pageCountKnown = payload.pageCountKnown === true;","150:       setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });","151:       this.writeAnchor();","152:       return true;","153:     },"]
+
+R14B_FAILURES=0
+EXIT=0

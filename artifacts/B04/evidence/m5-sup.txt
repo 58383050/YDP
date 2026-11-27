@@ -1,0 +1,24 @@
+=== node --test tests/integration/crawl/results-routes.test.js ===
+✔ 341/342/346/347 批次总览先于画师分组；只列真实参与画师、按既有画师列表顺序 (66.6722ms)
+✔ 350/351/353 搜索字段＝显示名＋合法账号＋有效别名，连续包含、拉丁大小写不敏感 (43.1006ms)
+✔ 354/355/361 中文显示名拼音全拼与逐字首字母；多关键词逐词 AND 可跨字段 (39.9627ms)
+✔ 362/364/365 来源多选 OR × 文本 AND：任一选中来源参与即保留，文本条件仍须满足 (42.3718ms)
+✔ SUP-04/SUP-10 先筛后分页：20/页、末页真实剩余、任一页直达、越界钳到末页且无空白页 (69.658ms)
+✔ 383 停留期间后台新增参与画师：下一次取数按稳定顺序入列，不改筛选条件 (26.2222ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+
+=== node --test tests/integration/crawl/task-routes.test.js (SUP-09 页码不落 ui_pref) ===
+✔ 282 GET/PUT /api/ui-prefs/task_split_ratio：跨 reader 持久化；页码不入 ui_pref（SUP-09/10） (44.1948ms)
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+
+=== npx playwright test results-paging / results-artist-groups / results-restart ===
+  ok  1 [chromium] › tests\e2e\dashboard\results-paging.spec.js:19:1 › SUP-04 45 位画师分 3 页：点第 3 页一次直达，只发一次 page=3，渲染末页 5 位 (1.2s)
+  ok  2 [chromium] › tests\e2e\dashboard\results-restart.spec.js:8:1 › SUP-09 翻到第 3 页后重启回第 1 页，页码不落 ui_pref (1.4s)
+  ok  4 [chromium] › tests\e2e\dashboard\results-paging.spec.js:36:1 › SUP-10 批次缩小后原第 3 页被钳到末页：显示第 1 页、只 1 个页号、无空白页与假画师 (768ms)
+  ok  6 [chromium] › tests\e2e\dashboard\results-paging.spec.js:55:1 › SUP-04/SUP-10 回到第 1 页：重新请求 page=1 并恢复 20 位，页号集合始终与载荷一致 (651ms)
+  ok 13 [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:131:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起 (621ms)
+  14 passed (8.9s)

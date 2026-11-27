@@ -1,0 +1,17 @@
+# 改前反例实跑输出（一审 r6 对真实 r7 代码的自建真库反例）
+# 来源：artifacts/B04/m3m4-fix-review-r6.md §2.1(c) :213-224；附录 A :166-208 为自包含脚本，
+#       一审实跑命令 `node D:/tmp/r6-counterexample.mjs`（真 :memory: 库 + 真实 taskDetail 投影）。
+# 本轮 r8 未改该报告、未跑旧代码（用户禁止回退 / git stash）；以下为一审 r6 已实跑并记入
+# 报告的输出，原样转录，作为「改前」证据。改后实跑见 m3m4-srfix-r8-probe-after.txt。
+WINDOW_STARTED_AT=1699999999000
+VERSION_ROWS=[{"page_key":"p0","source":"P","page_basis":"pages_response","created_at":1700000000000},
+ {"page_key":"p0","source":"Y","page_basis":"md5_equal","created_at":1700000000000},
+ {"page_key":"p1","source":"P","page_basis":"pages_response","created_at":1700000000000},
+ {"page_key":"p1","source":"Y","page_basis":"md5_equal","created_at":1700000000000},
+ {"page_key":"p2","source":"P","page_basis":"pages_response","created_at":1700000000000},
+ {"page_key":"p3","source":"P","page_basis":"pages_response","created_at":1700000000000}]
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":2,"dupPages":0,"completeWorks":1,"partialWorks":0,"pendingPages":0}
+Y_SOURCE={"key":"Y","newCount":1,"checked":1,"newPages":2,"dupPages":0,"completeWorks":1,"partialWorks":0,"pendingPages":0}
+G-CAND-212 要求：已重复 2 张 / 新增 2 张
+r7 实产：P.newPages=2 P.dupPages=0 / Y.newPages=2 Y.dupPages=0
+跨来源重复证据（md5_equal）在库=2

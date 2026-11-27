@@ -1,0 +1,44 @@
+# B01 红态证据（改前）——进度面低频来源「当前标题」未接滚动显隐指令
+# 记录时间 2026-11-14；cwd = 仓库根；改前已执行 npm run build（built in 15.15s）
+# 用例：tests/e2e/dashboard/task-other-source-scroll.spec.js
+#        'G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响'
+
+$ npx playwright test tests/e2e/dashboard/task-other-source-scroll.spec.js --project=chromium --reporter=line
+---- 实际输出 ----
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\task-other-source-scroll.spec.js:22:1 › G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响
+  1) [chromium] › tests\e2e\dashboard\task-other-source-scroll.spec.js:22:1 › G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响 
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-row')
+    Expected pattern: /sv-hidden/
+    Received string:  "osg__row"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toHaveClass" getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-row') with timeout 5000ms
+      - waiting for getByTestId('task-source-progress').getByTestId('other-sources').locator('[data-source="K"]').getByTestId('other-source-row')
+        14 × locator resolved to <button type="button" class="osg__row" data-v-080e88b2="" aria-expanded="true" data-testid="other-source-row">…</button>
+           - unexpected value "osg__row"
+
+
+      41 |   await scrollTo(page, 'task-detail-scroll', down);
+      42 |   // 当前来源 K 标题获得 sv-hidden；非当前来源 Q 不受牵连（各来源互不影响）。
+    > 43 |   await expect(kRow).toHaveClass(/sv-hidden/);
+         |                      ^
+      44 |   await expect(qRow).not.toHaveClass(/sv-hidden/);
+      45 |   // 上滑立即重现；回到页顶正常可见。
+      46 |   await scrollTo(page, 'task-detail-scroll', Math.max(0, down - 40));
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-other-source-scroll.spec.js:43:22
+
+    Error Context: test-results\dashboard-task-other-sourc-d98b4-源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-other-source-scroll.spec.js:22:1 › G304[2] R7B-B01 低频来源当前标题随右栏下滚隐藏、上滚立即重现、各来源互不影响 
+
+进程退出码=1（RED）。K 标题 class 仅 "osg__row"，下滚 200 后未获得 sv-hidden：
+低频来源行没有绑定 v-scroll-visibility，符合 R3-B01「实际功能未接入」判定。

@@ -1,0 +1,100 @@
+✔ 640 首次收录默认勾选 (108.5944ms)
+✔ 642 posted_at 写入链 (179.5979ms)
+✔ 646 同PID各页独立卡片 (120.3287ms)
+✔ 649 勾选名单持久 (126.7291ms)
+✔ 667 生产调用链 (150.6328ms)
+✔ 112 筛后逻辑分页边界 (898.4937ms)
+✔ 114 超大页归末页原子提交 (1017.2955ms)
+✔ 115 冻结与刷新替换 (131.6507ms)
+✔ 4 黑名单经 ui_pref 生效（不删数据） (145.9952ms)
+✔ 645 已删除态 (110.0314ms)
+✔ 650 后台更新保位 (1088.2276ms)
+✖ 642 再访问回填真实上传日期（R01：revisited／versioned／无日期不清空） (98.5948ms)
+✖ R02 展示来源取值消费可用来源行（失效行不污染日期/ID） (141.2616ms)
+✔ 672 普通批次更新保位（整轮重排例外随 688/M5） (128.3944ms)
+✔ 666 平台内ID序（入库顺序与平台ID序相反） (123.357ms)
+✔ 642 上传日期非created_at (1.2334ms)
+✔ 647 p0p1连续与簇优先 (0.9329ms)
+✔ 659 补扫不置顶 (0.1661ms)
+✔ 666 平台内ID序与PYD并列 (0.1632ms)
+✔ 667 全局旧到新PYD稳定ID (0.8336ms)
+✖ R02 来源行选择：日期/ID 只消费展示来源的可用行 (1.3275ms)
+✔ 674 不置顶 (0.2311ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 19
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4919.792
+
+✖ failing tests:
+
+test at tests\integration\waterfall\view.test.js:236:1
+✖ 642 再访问回填真实上传日期（R01：revisited／versioned／无日期不清空） (98.5948ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 1700000100000
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/view.test.js:258:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 1700000100000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\waterfall\view.test.js:271:1
+✖ R02 展示来源取值消费可用来源行（失效行不污染日期/ID） (141.2616ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   2,
+      1,
+  -   2
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/waterfall/view.test.js:287:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 1 ],
+    expected: [ 1, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\waterfall\sort-key.test.js:105:1
+✖ R02 来源行选择：日期/ID 只消费展示来源的可用行 (1.3275ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  100 !== 50
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/waterfall/sort-key.test.js:113:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100,
+    expected: 50,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

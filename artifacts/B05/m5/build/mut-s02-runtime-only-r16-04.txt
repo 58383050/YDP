@@ -1,0 +1,14 @@
+✔ 688 重排判定消费真实全序投影：条目带 card，键序列覆盖全部可见页 (199.4763ms)
+✔ 688 排序工厂签名不含 siteOriginOf：该键无读取方，注入也不参与出料 (145.5718ms)
+✔ 756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破 (372.3249ms)
+✔ 756 补回只依赖公开轮次投影：换掉存储列名不影响，抽掉公开面即失效 (138.7818ms)
+✔ 696 资源管理器定位 (206.5846ms)
+✔ M1 端点：GET /api/waterfall、GET /page、POST /refresh (1208.5132ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1920.2502

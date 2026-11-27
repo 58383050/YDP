@@ -1,0 +1,1073 @@
+TAP version 13
+# Subtest: 1030 正式 Y 名取所选站方响应标签而非卡片旧展示元数据
+ok 1 - 1030 正式 Y 名取所选站方响应标签而非卡片旧展示元数据
+  ---
+  duration_ms: 737.8619
+  type: 'test'
+  ...
+# Subtest: 1030 tags 参数链端到端：card→service→admission→task 目标路径含完整标签表
+ok 2 - 1030 tags 参数链端到端：card→service→admission→task 目标路径含完整标签表
+  ---
+  duration_ms: 242.845
+  type: 'test'
+  ...
+# Subtest: 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+ok 3 - 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+  ---
+  duration_ms: 537.431
+  type: 'test'
+  ...
+# Subtest: 1066 实得字节不小于原件：同尺寸也不得登记完成
+ok 4 - 1066 实得字节不小于原件：同尺寸也不得登记完成
+  ---
+  duration_ms: 610.8027
+  type: 'test'
+  ...
+# Subtest: 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+ok 5 - 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+  ---
+  duration_ms: 924.5817
+  type: 'test'
+  ...
+# Subtest: 1066 替代小版实得尺寸与承诺不符：不完成、不登记本地文件
+ok 6 - 1066 替代小版实得尺寸与承诺不符：不完成、不登记本地文件
+  ---
+  duration_ms: 443.4199
+  type: 'test'
+  ...
+# Subtest: 1066 替代小版实得尺寸与承诺一致：完成并登记本地文件
+ok 7 - 1066 替代小版实得尺寸与承诺一致：完成并登记本地文件
+  ---
+  duration_ms: 484.4601
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+ok 8 - 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+  ---
+  duration_ms: 506.6488
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口无小版且超阈值：走分块流式
+ok 9 - 1066 卡片入口无小版且超阈值：走分块流式
+  ---
+  duration_ms: 412.2231
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口阈值内：不选小版也不流式
+ok 10 - 1066 卡片入口阈值内：不选小版也不流式
+  ---
+  duration_ms: 380.4198
+  type: 'test'
+  ...
+# Subtest: 1066 空响应：停在原来源，不换站、不建任务
+ok 11 - 1066 空响应：停在原来源，不换站、不建任务
+  ---
+  duration_ms: 405.1697
+  type: 'test'
+  ...
+# Subtest: 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+ok 12 - 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+  ---
+  duration_ms: 376.8834
+  type: 'test'
+  ...
+# Subtest: 1066 正常响应：照常出原图任务（正例不退化）
+ok 13 - 1066 正常响应：照常出原图任务（正例不退化）
+  ---
+  duration_ms: 431.9824
+  type: 'test'
+  ...
+# R12_FALLBACK {"aReserved":"Audit/yande.re 910.png","aPath":"Audit/yande.re 910--dup-1.png","bPath":"Audit/yande.re 910.png","before":"ce46318d5388588c9bbae68cb8ce435b","after":"ce46318d5388588c9bbae68cb8ce435b","dataVersion":3,"firstVersion":1,"secondVersion":3,"files":["yande.re 910--dup-1.png","yande.re 910-1.png","yande.re 910.png"],"transfers":[{"url":"https://files.yande.re/jpeg/v1.jpg","stream":0,"target":"Audit/yande.re 910.jpg"},{"url":"https://files.yande.re/image/original/v2.png","stream":0,"target":"Audit/yande.re 910.png"},{"url":"https://files.yande.re/image/original/v1.png","stream":1,"target":"Audit/yande.re 910--dup-1.png"}],"sharedBefore":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"sharedAfter":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"importedBefore":"f1e80e6d6db9b417e631769900452d4d","importedAfter":"f1e80e6d6db9b417e631769900452d4d","libraryRow":{"id":1,"artist_id":1,"rel_path":"Audit/yande.re 910-1.png","present":1,"owned":1,"contentKey":"f1e80e6d6db9b417e631769900452d4d","versionId":null}}
+# Subtest: R12: disproved download alternative cannot overwrite another version
+ok 14 - R12: disproved download alternative cannot overwrite another version
+  ---
+  duration_ms: 1320.5958
+  type: 'test'
+  ...
+# Subtest: 1066 替代版证伪回落不得覆写另一版本的已完成文件
+ok 15 - 1066 替代版证伪回落不得覆写另一版本的已完成文件
+  ---
+  duration_ms: 963.8719
+  type: 'test'
+  ...
+# Subtest: 1066 未知尺寸不得按小文件走 30s 全缓冲
+ok 16 - 1066 未知尺寸不得按小文件走 30s 全缓冲
+  ---
+  duration_ms: 5.5475
+  type: 'test'
+  ...
+# Subtest: 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+ok 17 - 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+  ---
+  duration_ms: 408.733
+  type: 'test'
+  ...
+# Subtest: 1066 选源响应晚于新版准入时，响应携带的新尺寸仍绑定新版任务
+ok 18 - 1066 选源响应晚于新版准入时，响应携带的新尺寸仍绑定新版任务
+  ---
+  duration_ms: 545.027
+  type: 'test'
+  ...
+# Subtest: 1066 响应仍指向旧原图时，旧版在盘按本地完成跳过
+ok 19 - 1066 响应仍指向旧原图时，旧版在盘按本地完成跳过
+  ---
+  duration_ms: 551.8242
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源临时失败：不换站，等同一正式源
+ok 20 - 1066 展示来源临时失败：不换站，等同一正式源
+  ---
+  duration_ms: 406.4415
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源确认失效：按有效源顺序换到下一站
+ok 21 - 1066 展示来源确认失效：按有效源顺序换到下一站
+  ---
+  duration_ms: 413.9299
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源可用时正常出任务（正例不退化）
+ok 22 - 1066 展示来源可用时正常出任务（正例不退化）
+  ---
+  duration_ms: 362.8007
+  type: 'test'
+  ...
+# Subtest: 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+ok 23 - 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+  ---
+  duration_ms: 436.4516
+  type: 'test'
+  ...
+# Subtest: 588 同一缺失文件重复请求沿用既有任务，不重复入队
+ok 24 - 588 同一缺失文件重复请求沿用既有任务，不重复入队
+  ---
+  duration_ms: 415.5609
+  type: 'test'
+  ...
+# Subtest: 588 非缺失文件仍 404，且不产生任务
+ok 25 - 588 非缺失文件仍 404，且不产生任务
+  ---
+  duration_ms: 414.6793
+  type: 'test'
+  ...
+# Subtest: 696 同键两行：卡片、预览与定位同指仍在盘的原图
+ok 26 - 696 同键两行：卡片、预览与定位同指仍在盘的原图
+  ---
+  duration_ms: 603.8357
+  type: 'test'
+  ...
+# Subtest: 696 只剩已删行：不定位已删路径，如实无目标
+ok 27 - 696 只剩已删行：不定位已删路径，如实无目标
+  ---
+  duration_ms: 408.1726
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+ok 28 - 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+  ---
+  duration_ms: 430.3522
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+ok 29 - 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+  ---
+  duration_ms: 437.9086
+  type: 'test'
+  ...
+# Subtest: 708 解析不到来源时如实 400，不落任务
+ok 30 - 708 解析不到来源时如实 400，不落任务
+  ---
+  duration_ms: 367.4994
+  type: 'test'
+  ...
+# Subtest: 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+ok 31 - 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+  ---
+  duration_ms: 283.6372
+  type: 'test'
+  ...
+# Subtest: 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+ok 32 - 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+  ---
+  duration_ms: 264.5325
+  type: 'test'
+  ...
+# Subtest: 710/721 扫描入库无内容键 P 版本：字节无法验证归版，不冒充当前版
+ok 33 - 710/721 扫描入库无内容键 P 版本：字节无法验证归版，不冒充当前版
+  ---
+  duration_ms: 335.8451
+  type: 'test'
+  ...
+# Subtest: 710/726 扫描入库：有原生摘要的站点按实测字节归版，无键 P 版本不冒充当前版
+ok 34 - 710/726 扫描入库：有原生摘要的站点按实测字节归版，无键 P 版本不冒充当前版
+  ---
+  duration_ms: 436.0597
+  type: 'test'
+  ...
+# Subtest: 710/738 扫描入库可验证当前版被外部删除：归属保留，deleted 且预览定位不回退
+ok 35 - 710/738 扫描入库可验证当前版被外部删除：归属保留，deleted 且预览定位不回退
+  ---
+  duration_ms: 487.4476
+  type: 'test'
+  ...
+# Subtest: 710/726 重扫：字节不变保留已验证归属，字节替换按实测摘要重新对版
+ok 36 - 710/726 重扫：字节不变保留已验证归属，字节替换按实测摘要重新对版
+  ---
+  duration_ms: 410.4988
+  type: 'test'
+  ...
+# Subtest: 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+ok 37 - 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+  ---
+  duration_ms: 509.978
+  type: 'test'
+  ...
+# Subtest: 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+ok 38 - 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+  ---
+  duration_ms: 87.2197
+  type: 'test'
+  ...
+# Subtest: 719 唯一记录收尾时任务已终止，complete 不再落 done
+ok 39 - 719 唯一记录收尾时任务已终止，complete 不再落 done
+  ---
+  duration_ms: 69.0817
+  type: 'test'
+  ...
+# Subtest: 719 终止后失败写点不得把任务复活为可重试
+ok 40 - 719 终止后失败写点不得把任务复活为可重试
+  ---
+  duration_ms: 57.3032
+  type: 'test'
+  ...
+# Subtest: 719 终止后重扫结算不得把已结清队列项改回可重试
+ok 41 - 719 终止后重扫结算不得把已结清队列项改回可重试
+  ---
+  duration_ms: 84.4771
+  type: 'test'
+  ...
+# Subtest: 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+ok 42 - 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+  ---
+  duration_ms: 71.5814
+  type: 'test'
+  ...
+# Subtest: 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+ok 43 - 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+  ---
+  duration_ms: 2.4588
+  type: 'test'
+  ...
+# Subtest: 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+ok 44 - 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+  ---
+  duration_ms: 318.3106
+  type: 'test'
+  ...
+# Subtest: 719 已终止的流式取件不提交正式文件
+ok 45 - 719 已终止的流式取件不提交正式文件
+  ---
+  duration_ms: 318.2899
+  type: 'test'
+  ...
+# Subtest: 719 流式取件只交付待提交结果，提交点唯一在执行器
+ok 46 - 719 流式取件只交付待提交结果，提交点唯一在执行器
+  ---
+  duration_ms: 23.4911
+  type: 'test'
+  ...
+# Subtest: 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+ok 47 - 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+  ---
+  duration_ms: 799.106
+  type: 'test'
+  ...
+# Subtest: 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+ok 48 - 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+  ---
+  duration_ms: 386.7865
+  type: 'test'
+  ...
+# Subtest: 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+ok 49 - 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+  ---
+  duration_ms: 410.4146
+  type: 'test'
+  ...
+# Subtest: 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+ok 50 - 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+  ---
+  duration_ms: 411.7922
+  type: 'test'
+  ...
+# Subtest: 726 选中不同版本时不得借用原版内容摘要
+ok 51 - 726 选中不同版本时不得借用原版内容摘要
+  ---
+  duration_ms: 410.3875
+  type: 'test'
+  ...
+# Subtest: 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+ok 52 - 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+  ---
+  duration_ms: 463.3048
+  type: 'test'
+  ...
+# Subtest: 726 同号但无内容键证据：不共享已下载状态
+ok 53 - 726 同号但无内容键证据：不共享已下载状态
+  ---
+  duration_ms: 415.3609
+  type: 'test'
+  ...
+# Subtest: 726 内容键不同的版本：各自管理下载状态
+ok 54 - 726 内容键不同的版本：各自管理下载状态
+  ---
+  duration_ms: 436.4705
+  type: 'test'
+  ...
+# Subtest: 726 P 版本行无内容键：本卡字节摘要与他站等键文件全等即共享已下载状态
+ok 55 - 726 P 版本行无内容键：本卡字节摘要与他站等键文件全等即共享已下载状态
+  ---
+  duration_ms: 476.9247
+  type: 'test'
+  ...
+# Subtest: 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+ok 56 - 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+  ---
+  duration_ms: 323.3431
+  type: 'test'
+  ...
+# Subtest: 726 等键本卡在盘未取得：下载态与两筛选随等键已下载事实
+ok 57 - 726 等键本卡在盘未取得：下载态与两筛选随等键已下载事实
+  ---
+  duration_ms: 564.1911
+  type: 'test'
+  ...
+# Subtest: 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+ok 58 - 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+  ---
+  duration_ms: 446.1925
+  type: 'test'
+  ...
+# Subtest: 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+ok 59 - 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+  ---
+  duration_ms: 446.5533
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：新版本不得借用旧版本内容键共享状态
+ok 60 - 726 历史同键：新版本不得借用旧版本内容键共享状态
+  ---
+  duration_ms: 454.3511
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：本卡旧文件不得把新版本标为已下载
+ok 61 - 726 历史同键：本卡旧文件不得把新版本标为已下载
+  ---
+  duration_ms: 324.3375
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：当前版本无内容键时不得回认旧键文件
+ok 62 - 726 历史同键：当前版本无内容键时不得回认旧键文件
+  ---
+  duration_ms: 297.8551
+  type: 'test'
+  ...
+# Subtest: 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+ok 63 - 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+  ---
+  duration_ms: 539.0984
+  type: 'test'
+  ...
+# Subtest: 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+ok 64 - 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+  ---
+  duration_ms: 413.5092
+  type: 'test'
+  ...
+# Subtest: 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+ok 65 - 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+  ---
+  duration_ms: 345.9562
+  type: 'test'
+  ...
+# Subtest: 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+ok 66 - 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+  ---
+  duration_ms: 736.418
+  type: 'test'
+  ...
+# Subtest: 728 同内容键不重复入队；异键同作品同页另建自己的任务
+ok 67 - 728 同内容键不重复入队；异键同作品同页另建自己的任务
+  ---
+  duration_ms: 293.7849
+  type: 'test'
+  ...
+# Subtest: 735 目标路径异键、他处同内容：跳过且不复制出新副本
+ok 68 - 735 目标路径异键、他处同内容：跳过且不复制出新副本
+  ---
+  duration_ms: 398.9588
+  type: 'test'
+  ...
+# Subtest: 736 冲突名重扫按实得字节归版：卡片/预览/定位与下载入口一致
+ok 69 - 736 冲突名重扫按实得字节归版：卡片/预览/定位与下载入口一致
+  ---
+  duration_ms: 805.5745
+  type: 'test'
+  ...
+# Subtest: 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+ok 70 - 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+  ---
+  duration_ms: 493.7945
+  type: 'test'
+  ...
+# Subtest: 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+ok 71 - 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+  ---
+  duration_ms: 447.4826
+  type: 'test'
+  ...
+# Subtest: 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+ok 72 - 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+  ---
+  duration_ms: 307.2624
+  type: 'test'
+  ...
+# Subtest: 736 已删行（无内容键）不是可用文件：预览走远端且不读盘
+ok 73 - 736 已删行（无内容键）不是可用文件：预览走远端且不读盘
+  ---
+  duration_ms: 391.9379
+  type: 'test'
+  ...
+# Subtest: 736 已删行（有内容键）不是可用文件：预览走远端且不读盘
+ok 74 - 736 已删行（有内容键）不是可用文件：预览走远端且不读盘
+  ---
+  duration_ms: 286.0466
+  type: 'test'
+  ...
+# Subtest: 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+ok 75 - 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+  ---
+  duration_ms: 1.5506
+  type: 'test'
+  ...
+# Subtest: 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+ok 76 - 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+  ---
+  duration_ms: 328.0598
+  type: 'test'
+  ...
+# Subtest: 736 无内容键两行并存：卡片、预览与定位同取在盘行
+ok 77 - 736 无内容键两行并存：卡片、预览与定位同取在盘行
+  ---
+  duration_ms: 296.2706
+  type: 'test'
+  ...
+# Subtest: 736 无内容键：外部删除后重新下载成功，立即回到已下载并指向新文件
+ok 78 - 736 无内容键：外部删除后重新下载成功，立即回到已下载并指向新文件
+  ---
+  duration_ms: 371.2838
+  type: 'test'
+  ...
+# Subtest: 736 无内容键换版：旧版归属行不进当前选择，当前版文件才供预览与定位
+ok 79 - 736 无内容键换版：旧版归属行不进当前选择，当前版文件才供预览与定位
+  ---
+  duration_ms: 320.6787
+  type: 'test'
+  ...
+# Subtest: 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+ok 80 - 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+  ---
+  duration_ms: 311.3365
+  type: 'test'
+  ...
+# Subtest: 736 有键与无键两条路径对当前本地文件给出同一判定
+ok 81 - 736 有键与无键两条路径对当前本地文件给出同一判定
+  ---
+  duration_ms: 594.9546
+  type: 'test'
+  ...
+# Subtest: 736 带标签 Y 名（含 -N）按所在画师目录重扫并回到真实字节版本
+ok 82 - 736 带标签 Y 名（含 -N）按所在画师目录重扫并回到真实字节版本
+  ---
+  duration_ms: 703.7284
+  type: 'test'
+  ...
+# Subtest: 736 同页两版并存：卡片路径、下载态、定位同指当前版
+ok 83 - 736 同页两版并存：卡片路径、下载态、定位同指当前版
+  ---
+  duration_ms: 382.5476
+  type: 'test'
+  ...
+# Subtest: 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+ok 84 - 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+  ---
+  duration_ms: 445.825
+  type: 'test'
+  ...
+# Subtest: 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+ok 85 - 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+  ---
+  duration_ms: 461.2011
+  type: 'test'
+  ...
+# Subtest: 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+ok 86 - 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+  ---
+  duration_ms: 318.2356
+  type: 'test'
+  ...
+# Subtest: 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+ok 87 - 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+  ---
+  duration_ms: 468.8839
+  type: 'test'
+  ...
+# Subtest: 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+ok 88 - 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀
+  ---
+  duration_ms: 246.9383
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+ok 89 - 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>
+  ---
+  duration_ms: 3.0022
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站无标签回退不留尾随空格
+ok 90 - 1030 Y 站无标签回退不留尾随空格
+  ---
+  duration_ms: 0.6276
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站标签非法字符经既有清洗
+ok 91 - 1030 Y 站标签非法字符经既有清洗
+  ---
+  duration_ms: 0.689
+  type: 'test'
+  ...
+# Subtest: 1030 P/D 格式保持不变
+ok 92 - 1030 P/D 格式保持不变
+  ---
+  duration_ms: 0.6157
+  type: 'test'
+  ...
+# Subtest: 1030 Y 站冲突去重保留编号与扩展名
+ok 93 - 1030 Y 站冲突去重保留编号与扩展名
+  ---
+  duration_ms: 0.9839
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+ok 94 - 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null
+  ---
+  duration_ms: 2.2371
+  type: 'test'
+  ...
+# Subtest: 1030 图库解析：冲突后缀 -N 识别为同一身份
+ok 95 - 1030 图库解析：冲突后缀 -N 识别为同一身份
+  ---
+  duration_ms: 0.8646
+  type: 'test'
+  ...
+# Subtest: 1030 旧格式解析不破（Y 旧名/D/P）
+ok 96 - 1030 旧格式解析不破（Y 旧名/D/P）
+  ---
+  duration_ms: 0.9136
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+ok 97 - 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签
+  ---
+  duration_ms: 1.0265
+  type: 'test'
+  ...
+# Subtest: 1030 replaceArtistName：新 Y 名无匹配不改名
+ok 98 - 1030 replaceArtistName：新 Y 名无匹配不改名
+  ---
+  duration_ms: 0.874
+  type: 'test'
+  ...
+# Subtest: 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+ok 99 - 1031 失败无限自动重试，成功后不重下，且无暂停取消入口
+  ---
+  duration_ms: 1759.7217
+  type: 'test'
+  ...
+# Subtest: 1066 缺登录会话时停在原来源，不跨站取图
+ok 100 - 1066 缺登录会话时停在原来源，不跨站取图
+  ---
+  duration_ms: 5.3027
+  type: 'test'
+  ...
+# Subtest: 1066 对照：有会话而源站 429 时同样停在 P，不换站
+ok 101 - 1066 对照：有会话而源站 429 时同样停在 P，不换站
+  ---
+  duration_ms: 0.6225
+  type: 'test'
+  ...
+# Subtest: 1066 对照：会话可用时正常返回 P 站原图
+ok 102 - 1066 对照：会话可用时正常返回 P 站原图
+  ---
+  duration_ms: 0.7141
+  type: 'test'
+  ...
+# Subtest: 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+ok 103 - 1066 P 原图取件头为 Pixiv 站点；其他来源不附加
+  ---
+  duration_ms: 2.7522
+  type: 'test'
+  ...
+# Subtest: 1066 注入的取件头进入流式请求
+ok 104 - 1066 注入的取件头进入流式请求
+  ---
+  duration_ms: 33.2613
+  type: 'test'
+  ...
+# Subtest: 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+ok 105 - 1066 32MiB 是同尺寸小版触发阈值，不是下载上限
+  ---
+  duration_ms: 2.1568
+  type: 'test'
+  ...
+# Subtest: 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+ok 106 - 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图
+  ---
+  duration_ms: 1.6791
+  type: 'test'
+  ...
+# Subtest: 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+ok 107 - 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定
+  ---
+  duration_ms: 26.3315
+  type: 'test'
+  ...
+# Subtest: 1066 选中版本经服务落任务、保留原字节与扩展名
+ok 108 - 1066 选中版本经服务落任务、保留原字节与扩展名
+  ---
+  duration_ms: 355.818
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的分块响应按实际字节接收
+ok 109 - 1066 无 Content-Length 的分块响应按实际字节接收
+  ---
+  duration_ms: 4.7285
+  type: 'test'
+  ...
+# Subtest: 1066 声明字节与实际不符仍失败
+ok 110 - 1066 声明字节与实际不符仍失败
+  ---
+  duration_ms: 1.6309
+  type: 'test'
+  ...
+# Subtest: 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+ok 111 - 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除
+  ---
+  duration_ms: 81.4042
+  type: 'test'
+  ...
+# Subtest: 1066 完整原图在同一路径上仍成功并可提交
+ok 112 - 1066 完整原图在同一路径上仍成功并可提交
+  ---
+  duration_ms: 126.6813
+  type: 'test'
+  ...
+# Subtest: 1066 取件逐块交付，不整份进内存
+ok 113 - 1066 取件逐块交付，不整份进内存
+  ---
+  duration_ms: 6.4949
+  type: 'test'
+  ...
+# Subtest: 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+ok 114 - 1066 块间停滞按 idle 时限失败，且错误可区分于总超时
+  ---
+  duration_ms: 30.2378
+  type: 'test'
+  ...
+# Subtest: 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+ok 115 - 1066 实际字节与 Content-Length 不符即失败，不落半份文件
+  ---
+  duration_ms: 20.0091
+  type: 'test'
+  ...
+# Subtest: 1066 流式落盘经 transfer 返回真实尺寸与内容键
+ok 116 - 1066 流式落盘经 transfer 返回真实尺寸与内容键
+  ---
+  duration_ms: 44.7871
+  type: 'test'
+  ...
+# Subtest: 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+ok 117 - 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch
+  ---
+  duration_ms: 280.5125
+  type: 'test'
+  ...
+# Subtest: 1066 流式失败不留半份文件，按既有重试链恢复为成功
+ok 118 - 1066 流式失败不留半份文件，按既有重试链恢复为成功
+  ---
+  duration_ms: 20.9774
+  type: 'test'
+  ...
+# Subtest: 1066 小版缺体积证据时不误选，按原图安全流式
+ok 119 - 1066 小版缺体积证据时不误选，按原图安全流式
+  ---
+  duration_ms: 2.7116
+  type: 'test'
+  ...
+# Subtest: 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+ok 120 - 1066 小版体积缺失（空串/NaN）同样不构成更小依据
+  ---
+  duration_ms: 4.2296
+  type: 'test'
+  ...
+# Subtest: 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+ok 121 - 1066 有体积证据的同尺寸小版仍优先（正例不退化）
+  ---
+  duration_ms: 0.7591
+  type: 'test'
+  ...
+# Subtest: 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+ok 122 - 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口
+  ---
+  duration_ms: 479.0782
+  type: 'test'
+  ...
+# Subtest: 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+ok 123 - 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员
+  ---
+  duration_ms: 96.8355
+  type: 'test'
+  ...
+# Subtest: 708 无显式点击不建立任务，显式点击只建立被点的那一条
+ok 124 - 708 无显式点击不建立任务，显式点击只建立被点的那一条
+  ---
+  duration_ms: 323.0469
+  type: 'test'
+  ...
+# Subtest: 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+ok 125 - 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用
+  ---
+  duration_ms: 2.5546
+  type: 'test'
+  ...
+# Subtest: 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+ok 126 - 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId
+  ---
+  duration_ms: 323.5955
+  type: 'test'
+  ...
+# Subtest: 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+ok 127 - 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写）
+  ---
+  duration_ms: 217.3538
+  type: 'test'
+  ...
+# Subtest: 709 相似簇请求只落选中成员，其余簇成员不建立任务
+ok 128 - 709 相似簇请求只落选中成员，其余簇成员不建立任务
+  ---
+  duration_ms: 308.1378
+  type: 'test'
+  ...
+# Subtest: 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+ok 129 - 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变
+  ---
+  duration_ms: 260.3156
+  type: 'test'
+  ...
+# Subtest: 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+ok 130 - 711 页键解释唯一：具名 p<n> 取序号，其余为 null
+  ---
+  duration_ms: 2.2212
+  type: 'test'
+  ...
+# Subtest: 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+ok 131 - 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析
+  ---
+  duration_ms: 88.3367
+  type: 'test'
+  ...
+# Subtest: 711 多页作品只落被点页，其他页不建任务
+ok 132 - 711 多页作品只落被点页，其他页不建任务
+  ---
+  duration_ms: 224.7266
+  type: 'test'
+  ...
+# Subtest: 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+ok 133 - 712 批量请求被拒绝且不落任何任务，单张请求仍可用
+  ---
+  duration_ms: 248.409
+  type: 'test'
+  ...
+# Subtest: 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+ok 134 - 712 已解析单位入口无批量词汇，批量判定只在请求面一处
+  ---
+  duration_ms: 208.6805
+  type: 'test'
+  ...
+# Subtest: 713 进行中仍可建第二个独立任务，两条同时运行
+ok 135 - 713 进行中仍可建第二个独立任务，两条同时运行
+  ---
+  duration_ms: 277.1694
+  type: 'test'
+  ...
+# Subtest: 714 失败自动重试且无暂停/取消公开面
+ok 136 - 714 失败自动重试且无暂停/取消公开面
+  ---
+  duration_ms: 3518.2652
+  type: 'test'
+  ...
+# Subtest: 715 重启后未完成（pending/running）任务自动恢复并完成
+ok 137 - 715 重启后未完成（pending/running）任务自动恢复并完成
+  ---
+  duration_ms: 314.3452
+  type: 'test'
+  ...
+# Subtest: 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+ok 138 - 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒
+  ---
+  duration_ms: 262.5602
+  type: 'test'
+  ...
+# Subtest: 717 进度面板带角标、可展开，失败任务保留并自动重试
+ok 139 - 717 进度面板带角标、可展开，失败任务保留并自动重试
+  ---
+  duration_ms: 284.5666
+  type: 'test'
+  ...
+# Subtest: 717 在办状态唯一：面板分类与仓储有效任务查询同源
+ok 140 - 717 在办状态唯一：面板分类与仓储有效任务查询同源
+  ---
+  duration_ms: 288.3346
+  type: 'test'
+  ...
+# Subtest: 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+ok 141 - 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在
+  ---
+  duration_ms: 261.4747
+  type: 'test'
+  ...
+# Subtest: 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+ok 142 - 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史
+  ---
+  duration_ms: 271.0965
+  type: 'test'
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+ok 143 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 520.4843
+  type: 'test'
+  ...
+# Subtest: 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+ok 144 - 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+  ---
+  duration_ms: 531.8316
+  type: 'test'
+  ...
+# Subtest: 720 高度不足 770 视为错误规格：不落盘
+ok 145 - 720 高度不足 770 视为错误规格：不落盘
+  ---
+  duration_ms: 415.0466
+  type: 'test'
+  ...
+# Subtest: 720 宽高同时达到 1700x770 才完成并原字节落盘
+ok 146 - 720 宽高同时达到 1700x770 才完成并原字节落盘
+  ---
+  duration_ms: 394.1717
+  type: 'test'
+  ...
+# Subtest: 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+ok 147 - 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试
+  ---
+  duration_ms: 606.6728
+  type: 'test'
+  ...
+# Subtest: 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+ok 148 - 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行
+  ---
+  duration_ms: 250.1943
+  type: 'test'
+  ...
+# Subtest: 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+ok 149 - 721 目标路径已有真实原始文件（未登记索引）时跳过建任务
+  ---
+  duration_ms: 255.1742
+  type: 'test'
+  ...
+# Subtest: 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+ok 150 - 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下
+  ---
+  duration_ms: 318.7526
+  type: 'test'
+  ...
+# Subtest: 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+ok 151 - 722 损坏本地原图不被自动检测/重下/修复，文件原样保留
+  ---
+  duration_ms: 311.86
+  type: 'test'
+  ...
+# Subtest: 722 下载域不提供自动损坏处理公开面
+ok 152 - 722 下载域不提供自动损坏处理公开面
+  ---
+  duration_ms: 268.6318
+  type: 'test'
+  ...
+# Subtest: 723 重复点击沿用同一任务；同作品不同页各自建任务
+ok 153 - 723 重复点击沿用同一任务；同作品不同页各自建任务
+  ---
+  duration_ms: 359.6693
+  type: 'test'
+  ...
+# Subtest: 723 等待自动重试的失败任务仍是有效任务，不会重复建
+ok 154 - 723 等待自动重试的失败任务仍是有效任务，不会重复建
+  ---
+  duration_ms: 401.4816
+  type: 'test'
+  ...
+# Subtest: 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+ok 155 - 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点
+  ---
+  duration_ms: 304.0212
+  type: 'test'
+  ...
+# Subtest: 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+ok 156 - 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口
+  ---
+  duration_ms: 363.4599
+  type: 'test'
+  ...
+# Subtest: F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+ok 157 - F3 目标目录占用名只有一份实现，准入与回落路径共同消费
+  ---
+  duration_ms: 4.6662
+  type: 'test'
+  ...
+# Subtest: F2 服务模块只导出请求准入公开面，不保留旧名别名
+ok 158 - F2 服务模块只导出请求准入公开面，不保留旧名别名
+  ---
+  duration_ms: 0.8917
+  type: 'test'
+  ...
+# Subtest: 726 同画师跨平台内容键一致时共享已下载状态
+ok 159 - 726 同画师跨平台内容键一致时共享已下载状态
+  ---
+  duration_ms: 346.2952
+  type: 'test'
+  ...
+# Subtest: 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+ok 160 - 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态
+  ---
+  duration_ms: 356.9863
+  type: 'test'
+  ...
+# Subtest: 726 既有本地文件按实际字节摘要验证一致后可共享状态
+ok 161 - 726 既有本地文件按实际字节摘要验证一致后可共享状态
+  ---
+  duration_ms: 227.4521
+  type: 'test'
+  ...
+# Subtest: 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+ok 162 - 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变
+  ---
+  duration_ms: 285.3626
+  type: 'test'
+  ...
+# Subtest: 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+ok 163 - 728 内容摘要算法唯一：md5 值固定，流式与整包同键
+  ---
+  duration_ms: 33.9161
+  type: 'test'
+  ...
+# Subtest: 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+ok 164 - 728 writer 不另写哈希：摘要工厂只从 content-key.js 取
+  ---
+  duration_ms: 6.2426
+  type: 'test'
+  ...
+# Subtest: 728 同一图片已在队列时不重复建任务，沿用原任务
+ok 165 - 728 同一图片已在队列时不重复建任务，沿用原任务
+  ---
+  duration_ms: 354.7519
+  type: 'test'
+  ...
+# Subtest: 728 新选择加入现有队列，按序排在已排队任务之后
+ok 166 - 728 新选择加入现有队列，按序排在已排队任务之后
+  ---
+  duration_ms: 316.6766
+  type: 'test'
+  ...
+# Subtest: 729 重启保留成功文件，仅恢复未完成任务
+ok 167 - 729 重启保留成功文件，仅恢复未完成任务
+  ---
+  duration_ms: 360.1775
+  type: 'test'
+  ...
+# Subtest: 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+ok 168 - 730 失败后重试从头取整份并覆盖残留，成功后不再重下
+  ---
+  duration_ms: 337.6564
+  type: 'test'
+  ...
+# Subtest: 731 断网期间不空转、任务留队，恢复后自动完成
+ok 169 - 731 断网期间不空转、任务留队，恢复后自动完成
+  ---
+  duration_ms: 313.8318
+  type: 'test'
+  ...
+# Subtest: 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+ok 170 - 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度
+  ---
+  duration_ms: 303.3303
+  type: 'test'
+  ...
+# Subtest: 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+ok 171 - 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史
+  ---
+  duration_ms: 291.5708
+  type: 'test'
+  ...
+# Subtest: 734 新图排在旧队列后，前一张完成才逐张按序推进
+ok 172 - 734 新图排在旧队列后，前一张完成才逐张按序推进
+  ---
+  duration_ms: 317.0946
+  type: 'test'
+  ...
+# Subtest: 734 已发任务失败后不限次数自动重试，任务行只有一条
+ok 173 - 734 已发任务失败后不限次数自动重试，任务行只有一条
+  ---
+  duration_ms: 988.3405
+  type: 'test'
+  ...
+# Subtest: 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+ok 174 - 735 目标路径已有完整文件时跳过，不重下、不复制、不替换
+  ---
+  duration_ms: 218.6996
+  type: 'test'
+  ...
+# Subtest: 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+ok 175 - 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份
+  ---
+  duration_ms: 155.6636
+  type: 'test'
+  ...
+# Subtest: 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+ok 176 - 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下
+  ---
+  duration_ms: 284.797
+  type: 'test'
+  ...
+# Subtest: 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+ok 177 - 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动
+  ---
+  duration_ms: 229.4508
+  type: 'test'
+  ...
+1..177
+# tests 177
+# suites 0
+# pass 177
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10398.682

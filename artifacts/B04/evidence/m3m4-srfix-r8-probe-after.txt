@@ -1,0 +1,25 @@
+--- S1 P+Y 本轮均登记（对齐一审 r6 反例） ---
+REGISTER_Y=true
+WINDOW_STARTED_AT=1699999999000
+VERSION_ROWS=[{"page_key":"p0","source":"P","page_basis":"pages_response","content_key":"ck-p0","resolution":"800x600","created_at":1700000000000},{"page_key":"p0","source":"Y","page_basis":"md5_equal","content_key":"ck-p0","resolution":"800x600","created_at":1700000000000},{"page_key":"p1","source":"P","page_basis":"pages_response","content_key":"ck-p1","resolution":"800x600","created_at":1700000000000},{"page_key":"p1","source":"Y","page_basis":"md5_equal","content_key":"ck-p1","resolution":"800x600","created_at":1700000000000},{"page_key":"p2","source":"P","page_basis":"pages_response","content_key":"ck-p2","resolution":"800x600","created_at":1700000000000},{"page_key":"p3","source":"P","page_basis":"pages_response","content_key":"ck-p3","resolution":"800x600","created_at":1700000000000},{"page_key":"p4","source":"P","page_basis":"pages_response","content_key":null,"resolution":null,"created_at":1700000000000}]
+CROSS_SOURCE_EVIDENCE_ROWS=2
+R7_TIMELINE_RECOMPUTE new=5 dup=0 pending=0
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":2,"dupPages":2,"completeWorks":0,"partialWorks":1,"pendingPages":1}
+Y_SOURCE={"key":"Y","newCount":1,"checked":1,"newPages":null,"dupPages":0,"completeWorks":0,"partialWorks":1,"pendingPages":1}
+D_SOURCE={"key":"D","newCount":null,"checked":null,"newPages":null,"dupPages":null,"completeWorks":null,"partialWorks":null,"pendingPages":null}
+G_CAND_212 new=2 dup=2 pending=1
+THREE_SUM=5
+MUTEX_OK=true
+--- S2 仅 P 本轮登记（Y 为更早轮次收录） ---
+REGISTER_Y=false
+WINDOW_STARTED_AT=1699999999000
+VERSION_ROWS=[{"page_key":"p0","source":"P","page_basis":"pages_response","content_key":"ck-p0","resolution":"800x600","created_at":1700000000000},{"page_key":"p0","source":"Y","page_basis":"md5_equal","content_key":"ck-p0","resolution":"800x600","created_at":1700000000000},{"page_key":"p1","source":"P","page_basis":"pages_response","content_key":"ck-p1","resolution":"800x600","created_at":1700000000000},{"page_key":"p1","source":"Y","page_basis":"md5_equal","content_key":"ck-p1","resolution":"800x600","created_at":1700000000000},{"page_key":"p2","source":"P","page_basis":"pages_response","content_key":"ck-p2","resolution":"800x600","created_at":1700000000000},{"page_key":"p3","source":"P","page_basis":"pages_response","content_key":"ck-p3","resolution":"800x600","created_at":1700000000000},{"page_key":"p4","source":"P","page_basis":"pages_response","content_key":null,"resolution":null,"created_at":1700000000000}]
+CROSS_SOURCE_EVIDENCE_ROWS=2
+R7_TIMELINE_RECOMPUTE new=5 dup=0 pending=0
+P_SOURCE={"key":"P","newCount":1,"checked":1,"newPages":2,"dupPages":2,"completeWorks":0,"partialWorks":1,"pendingPages":1}
+Y_SOURCE={"key":"Y","newCount":null,"checked":null,"newPages":null,"dupPages":null,"completeWorks":null,"partialWorks":null,"pendingPages":null}
+D_SOURCE={"key":"D","newCount":null,"checked":null,"newPages":null,"dupPages":null,"completeWorks":null,"partialWorks":null,"pendingPages":null}
+G_CAND_212 new=2 dup=2 pending=1
+THREE_SUM=5
+MUTEX_OK=true
+PROBE_EXIT=0

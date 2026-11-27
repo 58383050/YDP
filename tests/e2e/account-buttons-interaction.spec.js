@@ -30,6 +30,14 @@ test.afterAll(async () => {
 
 const tid = (name) => `account-button-${ids[name]}`;
 
+// B05 M2 波及适配（§2.4 home 槽整行替换，登记 artifacts/B05/m2-report.md）：账号按钮面
+// 现居画师侧栏行内（SourceButtons mode='row'），经 panel-toggle 打开侧栏访问；断言本体不变。
+async function openPanel(page) {
+  await page.getByTestId('panel-toggle').click();
+  await expect(page.getByTestId('artist-panel')).toBeVisible();
+  await expect(page.getByTestId('account-buttons').first()).toBeVisible();
+}
+
 async function css(locator) {
   return locator.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -47,12 +55,13 @@ test('裁定三 界面操作零出网、只读本地记录', async ({ page }) =>
   const requests = [];
   page.on('request', (r) => requests.push(r.url()));
   await page.goto(env.baseUrl);
-  await expect(page.getByTestId('account-buttons')).toBeVisible();
+  await openPanel(page);
   const baseline = requests.length;
   await page.getByTestId(tid('fault')).hover();
   await page.getByTestId(tid('dual')).click({ button: 'right' });
   await page.getByTestId(tid('identity')).hover();
-  await page.getByTestId('theme-toggle').click();
+  // theme-toggle 步骤随 list 模式退役（row 模式无此构件，深色触发面待 M3 主题体系 seq 128/521 重建）；
+  // 零出网枚举口径不变：仍覆盖悬停/右键/悬停三类交互。
   expect(requests.length).toBe(baseline);
   // 右键只打开菜单（枚举/悬停/主题切换全程零新增请求，且全部同源本地）
   for (const url of requests) expect(url.startsWith(env.baseUrl), url).toBe(true);
@@ -65,12 +74,14 @@ test('144 真实记录输入：按钮渲染自本地读取面、左键面不可�
   page.on('request', (r) => requests.push(r.url()));
   const acc = await seedAccount(env, { accountUid: uid('plain') });
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible(); // 记录来自真实身份建档 + 既有读取面
   // 左键不可跳转（r6 / B12 已登记移交）：账号记录无权威主页字段 → 无 href、不渲染为链接，
   // 悬停提示说明「主页地址待平台核实」；真实主页打开的验收面移交 B02（候选 §2.4 / §5.3）
   expect(await btn.getAttribute('href')).toBeNull();
-  expect(await btn.getAttribute('title')).toBe('主页地址待平台核实');
+  // row 模式 title＝「显示名 · 主页地址待平台核实」（提示文字随显示名并置，口径不变）
+  expect(await btn.getAttribute('title')).toContain('主页地址待平台核实');
   const urlBefore = page.url();
   const reqBefore = requests.length;
   await btn.click(); // 真实左键动作
@@ -90,6 +101,7 @@ test('144 真实记录输入：按钮渲染自本地读取面、左键面不可�
 test('144/145 右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4 / SR-M3-B06）', async ({ page }, testInfo) => {
   const acc = await seedAccount(env, { accountUid: uid('disable') });
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible();
   await btn.click({ button: 'right' });
@@ -105,6 +117,7 @@ test('144/145 右键「停用」保存成功后按钮隐藏、刷新后仍隐藏
 test('162 保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4 / SR-M3-B06）', async ({ page }, testInfo) => {
   const acc = await seedAccount(env, { accountUid: uid('fail') });
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible();
   await btn.click({ button: 'right' });
@@ -122,6 +135,7 @@ test('162 保存失败如实反馈：动作请求失败时按钮状态不变、�
 test('162 真实 DB 写失败反馈真实原因：SQLite RAISE 注入后旧状态与按钮保留、失败原因可见（r5 / SR-M3-B15）', async ({ page }) => {
   const acc = await seedAccount(env, { accountUid: uid('dbfail') });
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible();
   await btn.click({ button: 'right' });
@@ -138,6 +152,15 @@ test('162 真实 DB 写失败反馈真实原因：SQLite RAISE 注入后旧状�
   expect(env.services.repo.getRecord(acc.accountId).version).toBe(0);
   await expect(btn).toBeVisible(); // 视觉不变（162：保存失败保持先前已持久状态）
   env.db.exec('DROP TRIGGER m3_disk_failure');
+  // 确定性重试（B05 M2 适配，登记 m2-report）：失败路径的 DOM 变更可能已触发 seq 127 离栏
+  // 收起计时，面板可能正处于收起动画中（按钮持续位移，点击稳定性检查不过）——Esc 明确关闭
+  // （seq 127：菜单先关、面板后关），待面板卸载后重开、重右键，再重试，不假设菜单仍在原位。
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('artist-panel')).toHaveCount(0, { timeout: 5000 });
+  await openPanel(page);
+  await page.getByTestId(`account-button-${acc.accountId}`).click({ button: 'right' });
   await page.getByTestId('account-menu-disable').click(); // 解除注入后重试成功
   await expect(btn).toHaveCount(0);
   expect(env.services.repo.getRecord(acc.accountId).state).toBe('disabled');
@@ -148,12 +171,18 @@ test('145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后�
   env.platform.set(acc.homepagePath, { status: 404, isHomepage: true });
   await env.services.runner.runProbe({ ...acc }); // 真实可信 404 → 故障态
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible();
   await btn.click({ button: 'right' });
   await page.getByTestId('account-menu-disable').click();
   await expect(btn).toHaveCount(0); // 停用隐藏
-  await page.waitForLoadState('load'); // 右键成功路径自带的整页重取（S10）先落定，再打无刷新标记
+  await page.waitForLoadState('load'); // 右键成功路径自带的整页重取（S10＝reload）先落定
+  // row 面适配（登记 m2-report）：面板开合是会话态，reload 后复位——重开面板并继续在本会话内验收
+  // 「后台恢复不刷新即生效」；指针停到面板持久区（头部），避免恢复重取移除行时 Chromium 重算
+  // hover 触发 seq 127 离栏自动收起。
+  await openPanel(page);
+  await page.getByTestId('artist-panel').hover({ position: { x: 250, y: 16 } });
   // 无刷新标记：后台恢复后若页面发生 reload，该标记即消失（SR-M3-B13 判别断言）
   await page.evaluate(() => { window.__m3NoReload = 'alive'; });
   // 后台核验恢复（真实 runProbe：假平台转 200）→ 状态 active、当次故障解决
@@ -170,6 +199,7 @@ test('145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后�
 
 test('184 详细记录入口为真实可点控件、点击进入审核工作台（r4 控件性断言保留；行为随 M4 接收改造）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   await page.getByTestId(tid('fault')).click({ button: 'right' });
   const entry = page.getByTestId('account-menu-entry');
   const info = await entry.evaluate((el) => ({
@@ -189,17 +219,19 @@ test('184 详细记录入口为真实可点控件、点击进入审核工作台�
 test('144 账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页 URL（r6 / B12 已登记移交）', async ({ page }) => {
   const acc = await seedAccount(env, { accountUid: uid('nohome') });
   await page.goto(env.baseUrl);
+  await openPanel(page);
   const btn = page.getByTestId(`account-button-${acc.accountId}`);
   await expect(btn).toBeVisible();
   // 无 href（r5 仍以探活模板拼本地 URL，此处真 FAIL）、不渲染为链接；悬停提示如实说明
   expect(await btn.getAttribute('href')).toBeNull();
-  expect(await btn.getAttribute('title')).toBe('主页地址待平台核实');
+  expect(await btn.getAttribute('title')).toContain('主页地址待平台核实');
   // 页面不输出伪造主页 URL：探活模板形状（/profile/…）不再进入 UI，含本机 origin 的假链接不存在
   expect(await page.content()).not.toContain('/profile/');
 });
 
 test('184 详细记录入口携带同一故障 ID、点击进入审核工作台并携带同一 issue（M4 接收，原占位提示被真实路由取代）', async ({ page }) => {
   await page.goto(env.baseUrl);
+  await openPanel(page);
   await page.getByTestId(tid('fault')).click({ button: 'right' });
   const entry = page.getByTestId('account-menu-entry');
   await expect(entry).toBeVisible();

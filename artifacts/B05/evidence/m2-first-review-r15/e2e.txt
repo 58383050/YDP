@@ -1,0 +1,48 @@
+
+Running 44 tests using 7 workers
+
+[1/44] [chromium] › tests\e2e\waterfall\blacklist.spec.js:19:1 › 4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动
+[2/44] [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+[3/44] [chromium] › tests\e2e\waterfall\restart-strict.spec.js:14:1 › 648/653 真实重启后恢复上次筛选模式并用于首屏取数
+[4/44] [chromium] › tests\e2e\waterfall\rotate-download.spec.js:18:1 › REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘
+[5/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:45:1 › 2 无新增搜索模块
+[6/44] [chromium] › tests\e2e\waterfall\preview.spec.js:33:1 › 43 无独立多页模式
+[7/44] [chromium] › tests\e2e\waterfall\tag-display.spec.js:23:1 › 41 保留原文
+[8/44] [chromium] › tests\e2e\waterfall\rotate-download.spec.js:46:1 › REQ-D019-1 断言7：旋转按钮为原件同形图标＋亮底取深色前景（暗底分支见单测；M2 无真实图像明暗输入）
+[9/44] [chromium] › tests\e2e\waterfall\preview.spec.js:45:1 › 48 无自动轮播
+[10/44] [chromium] › tests\e2e\waterfall\tag-display.spec.js:46:1 › 51 无纠错词典
+[11/44] [chromium] › tests\e2e\waterfall\rotate-download.spec.js:63:1 › REQ-D019-1 多页：p0 旋转后 p0 为 90°、p1 仍 0°（角度按卡片身份）
+[12/44] [chromium] › tests\e2e\waterfall\blacklist.spec.js:80:1 › 4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发的删除）
+[13/44] [chromium] › tests\e2e\waterfall\tag-display.spec.js:67:1 › 1040 标签展示位
+[14/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:100:1 › 5 无多图URL导出
+[15/44] [chromium] › tests\e2e\waterfall\paging.spec.js:46:1 › 121 跳页失败保留旧页并给出原因（与刷新失败同一提示位）
+[16/44] [chromium] › tests\e2e\waterfall\preview.spec.js:56:1 › 57 无图像复制
+[17/44] [chromium] › tests\e2e\waterfall\rotate-download.spec.js:106:1 › 32 旋转后来源信息与动作条仍可见（覆盖层不随封面旋转）
+[18/44] [chromium] › tests\e2e\waterfall\preview.spec.js:64:1 › 75 重启不恢复未关闭预览
+[19/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:105:1 › 6 无标签文本导出
+[20/44] [chromium] › tests\e2e\waterfall\blacklist.spec.js:126:1 › 4 黑名单单次网络失败后仍可继续保存
+[21/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:114:1 › 14 无收藏星标
+[22/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:119:1 › 15 无随机入口
+[23/44] [chromium] › tests\e2e\waterfall\paging.spec.js:69:1 › 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+[24/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:124:1 › 17 无构图筛选
+[25/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:129:1 › 18 无时间区间筛选
+[26/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:137:1 › 19 无格式筛选
+[27/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:142:1 › 20 无大小筛选
+[28/44] [chromium] › tests\e2e\waterfall\paging.spec.js:97:1 › 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+[29/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:147:1 › 21 无分辨率筛选
+[30/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:152:1 › 22 无评分筛选
+[31/44] [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+[32/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:157:1 › 25 无EXIF模块
+[33/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:162:1 › 32 无来源URL复制
+[34/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:171:1 › 36 无外部程序打开
+[35/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:180:1 › 38 无路径复制
+[36/44] [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+[37/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:185:1 › 42 无低资源模式
+[38/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:190:1 › 47 无最近浏览历史
+[39/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:195:1 › 24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）
+[40/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:207:1 › B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式）
+[41/44] [chromium] › tests\e2e\waterfall\paging.spec.js:215:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用
+[42/44] [chromium] › tests\e2e\waterfall\waterfall.spec.js:287:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示
+[43/44] [chromium] › tests\e2e\waterfall\paging.spec.js:274:1 › 118/119 已销毁首屏实例的迟到响应不回写共享视图，加载更多仍可用
+[44/44] [chromium] › tests\e2e\waterfall\paging.spec.js:332:1 › 118/119 两页签各自冻结分页：第二页签首次加载不使第一页签分页过期
+  44 passed (29.7s)

@@ -19,7 +19,7 @@
         :checked="selected"
         :data-testid="'artist-select-' + entry.rowKey"
         :aria-label="'勾选 ' + entry.name"
-        @change="toggle"
+        @click="toggle"
       />
     </label>
 
@@ -124,8 +124,16 @@ export default {
     },
   },
   methods: {
+    // 修饰键只在事件产生点可取：change 是普通 Event（无 shiftKey/ctrlKey），click 由鼠标与
+    // 键盘 Space 共同触发，一次动作仍只发一次 select（seq 85；v11 B-01）。
     toggle(event) {
-      this.$emit('select', { artistId: this.entry.artistId, selected: event.target.checked, event });
+      this.$emit('select', {
+        artistId: this.entry.artistId,
+        selected: event.target.checked,
+        event,
+        shiftKey: event.shiftKey === true,
+        ctrlKey: event.ctrlKey === true,
+      });
     },
   },
 };

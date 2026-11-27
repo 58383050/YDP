@@ -1,0 +1,34 @@
+===== POLL-ONLY RUN 1 / 2 =====
+$ npx.cmd playwright test tests/e2e/dashboard/_r3b-pollonly.spec.js --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待
+  1) [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待 ───
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\dashboard-_r3b-pollonly-274-POLL-ONLY-复核探针：仅可滚动轮询、无帧等待-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待 ────
+EXIT=1
+
+===== POLL-ONLY RUN 2 / 2 =====
+$ npx.cmd playwright test tests/e2e/dashboard/_r3b-pollonly.spec.js --reporter=line
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待
+  1) [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待 ───
+
+    Test timeout of 30000ms exceeded.
+
+    Error Context: test-results\dashboard-_r3b-pollonly-274-POLL-ONLY-复核探针：仅可滚动轮询、无帧等待-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\_r3b-pollonly.spec.js:8:1 › 274 POLL-ONLY 复核探针：仅可滚动轮询、无帧等待 ────
+EXIT=1
+

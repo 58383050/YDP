@@ -1,0 +1,20 @@
+A_LAYOUT={"cols":3,"gridWidth":1264,"colWidth":416,"spans":[320,632,8328,240,320,320],"layout":[{"workId":1,"column":0,"top":0,"span":320,"rendered":true},{"workId":2,"column":1,"top":0,"span":632,"rendered":true},{"workId":3,"column":2,"top":0,"span":8328,"rendered":true},{"workId":4,"column":0,"top":320,"span":240,"rendered":true},{"workId":5,"column":0,"top":560,"span":320,"rendered":true},{"workId":6,"column":1,"top":632,"span":320,"rendered":true}]}
+A_DOM=[{"workId":"1","columnStart":"1","rowStart":"1","rowEnd":"span 320","height":312,"sourceText":"Y 201"},{"workId":"2","columnStart":"2","rowStart":"1","rowEnd":"span 632","height":624,"sourceText":"Y 202"},{"workId":"3","columnStart":"3","rowStart":"1","rowEnd":"span 8328","height":8320,"sourceText":"Y 203"},{"workId":"4","columnStart":"1","rowStart":"321","rowEnd":"span 240","height":232,"sourceText":"Y 204"},{"workId":"5","columnStart":"1","rowStart":"561","rowEnd":"span 320","height":312,"sourceText":"Y 205"},{"workId":"6","columnStart":"2","rowStart":"633","rowEnd":"span 320","height":312,"sourceText":null}]
+A_CONSOLE=["error:Failed to load resource: the server responded with a status of 404 (Not Found)"]
+A_PAGE_ERRORS=[]
+A_ANCHOR_PUTS=["{\"value\":\"1\"}"]
+RESULT A_REAL_COLUMNS=PASS
+RESULT A_REAL_SPANS=PASS
+RESULT A_DOM_GEOMETRY=PASS
+RESULT A_LONG_IMAGE_RENDERED=PASS
+RESULT A_NO_DISPLAY_SOURCE_CARD=PASS
+RESULT A_ANCHOR_FIRST_CARD=PASS
+RESULT A_NO_VUE_REQUIRED_WARNING=PASS
+RESULT A_NO_PAGE_ERROR=PASS
+B_BLACKLIST={"put1":{"status":200,"body":"{\"key\":\"waterfall_blacklist\",\"value\":\"[\\\"touhou\\\"]\"}"},"afterArray":5,"put2":{"status":200,"body":"{\"key\":\"waterfall_blacklist\",\"value\":\"[\\\"touhou\\\",\\\"d\\\"]\"}"},"afterText":4,"put3":{"status":200,"body":"{\"key\":\"waterfall_blacklist\",\"value\":\"[]\"}"},"afterEmpty":6}
+RESULT B_BLACKLIST_REAL_PATH=PASS
+B_BLACKLIST_BAD={"bad1":{"status":400,"body":"{\"error\":\"invalid_pref_value\"}"},"bad2":{"status":400,"body":"{\"error\":\"invalid_pref_value\"}"}}
+RESULT B_BLACKLIST_BAD_400=PASS
+C_EMPTY={"emptySnap":{"items":0,"pageCount":1,"pageCountKnown":true,"state":"ready"},"emptyState":1,"gridItems":0,"anchorPuts2":[],"errors2":[]}
+RESULT C_EMPTY_LIST_LEGAL=PASS
+R15B_BROWSER: PASS

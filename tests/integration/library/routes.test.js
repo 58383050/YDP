@@ -57,7 +57,15 @@ test('587 软件内不存在删除本地原图入口，软件外删除仅核实�
 });
 
 test('588 缺失状态下点击下载直接发起重下、无二次确认，既有下载历史保留（执行归 B06）', async (t) => {
-  const { libraryRoot, services, routes } = libraryFixture(t);
+  const redownloadCalls = [];
+  const { libraryRoot, services, routes } = libraryFixture(t, {
+    download: {
+      redownload: async (args) => {
+        redownloadCalls.push(args);
+        return { accepted: true, created: true, task: { id: 7, status: 'pending' } };
+      },
+    },
+  });
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
@@ -74,7 +82,11 @@ test('588 缺失状态下点击下载直接发起重下、无二次确认，既�
   assert.equal(res.status, 200);
   assert.equal(res.body.triggered, true);
   assert.equal(res.body.noConfirmation, true);
-  assert.equal(res.body.pending, true, '执行归 B06，不伪报完成');
+  // 同一义务：pending 不再固定回执，而由真实入队结果决定；执行器必须被真实调用。
+  assert.equal(res.body.pending, true, '任务真实处于 pending，非固定回执');
+  assert.equal(res.body.taskId, 7, '回执携带真实任务行 id');
+  assert.equal(redownloadCalls.length, 1, '下载执行器被真实调用一次');
+  assert.deepEqual(redownloadCalls[0], { artistId, relPath: row.rel_path });
   // (3) 既有下载历史继续保留（本批不清除、不改写状态）
   assert.equal(services.repo.listFiles(artistId)[0].owned, 1);
   assert.equal(services.repo.listFiles(artistId)[0].id, row.id);
@@ -86,12 +98,14 @@ test('588 缺失状态下点击下载直接发起重下、无二次确认，既�
   assert.equal(bad.status, 404);
 });
 
-test('§5.1 library 端点恰为本批五条，负向端点 0 命中', (t) => {
+test('§5.1 library 端点恰为本批与 B07 M1 七条，负向端点 0 命中', (t) => {
   const { routes } = libraryFixture(t);
   const lib = routes.filter((r) => r.path.startsWith('/api/library'));
   const expected = [
     ['GET', '/api/library/status'],
     ['POST', '/api/library/root'],
+    ['POST', '/api/library/backup-dir'],
+    ['POST', '/api/library/backup-dir/reset'],
     ['POST', '/api/library/rescan'],
     ['POST', '/api/library/redownload'],
     ['POST', '/api/library/repair/:id/apply'],

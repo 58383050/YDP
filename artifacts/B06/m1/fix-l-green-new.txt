@@ -1,0 +1,46 @@
+﻿TAP version 13
+# Subtest: 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+ok 1 - 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+  ---
+  duration_ms: 179.352
+  type: 'test'
+  ...
+# Subtest: 701 角度接口只在 rotation-model：预览模型不持角度状态
+ok 2 - 701 角度接口只在 rotation-model：预览模型不持角度状态
+  ---
+  duration_ms: 1.5132
+  type: 'test'
+  ...
+# Subtest: 701 卡面角度消费方只认 rotation-model
+ok 3 - 701 卡面角度消费方只认 rotation-model
+  ---
+  duration_ms: 1.1778
+  type: 'test'
+  ...
+# Subtest: 756 补回与来源日期独立出料：无任何本地文件也成立
+ok 4 - 756 补回与来源日期独立出料：无任何本地文件也成立
+  ---
+  duration_ms: 152.0235
+  type: 'test'
+  ...
+# Subtest: 701 退出放大归零：resetAngle 是唯一写入口，封面/预览/下载同读同一事实
+ok 5 - 701 退出放大归零：resetAngle 是唯一写入口，封面/预览/下载同读同一事实
+  ---
+  duration_ms: 1.1291
+  type: 'test'
+  ...
+# Subtest: D019-4 下载时附着：点击瞬间读取实时角度（旋转两次＝180°）
+ok 6 - D019-4 下载时附着：点击瞬间读取实时角度（旋转两次＝180°）
+  ---
+  duration_ms: 0.8491
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 584.6505

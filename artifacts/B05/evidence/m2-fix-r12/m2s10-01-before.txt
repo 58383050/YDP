@@ -1,0 +1,36 @@
+# 改前红：M2S10-01 四处修补在位时的探针实跑（源码已临时还原为 r11 末态）
+$ node D:/tmp/m2s10-01-contract.mjs
+REAL_SNAPSHOT_CONTRACT=[{"name":"empty","status":200,"items":0,"pageCount":1,"viewId":"wf-1-1700000000000","version":1,"page":1},{"name":"initial","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":1,"page":1},{"name":"refresh","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":1},{"name":"page","status":200,"items":5,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":2}]
+CHECK_EMPTY_SET_CONTRACT={"items":0,"pageCount":1,"ok":true}
+CHECK_PAYLOAD_REPAIR_EXPRESSIONS={"hits":["payload.items ?? []","payload.pageCount ?? 0"],"ok":false}
+CHECK_SETTER_LEGAL={"viewId":"wf-2-1700000000000","version":2,"page":1,"ok":true}
+CHECK_SETTER_SYNTHETIC_INVALID_PASSTHROUGH={"viewId":"null","version":0,"page":1,"ok":false}
+CHECKS=[{"name":"EMPTY_SET_CONTRACT","ok":true},{"name":"PAYLOAD_REPAIR_EXPRESSIONS","ok":false},{"name":"SETTER_LEGAL","ok":true},{"name":"SETTER_SYNTHETIC_INVALID_PASSTHROUGH","ok":false}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'PAYLOAD_REPAIR_EXPRESSIONS',
++   'SETTER_SYNTHETIC_INVALID_PASSTHROUGH'
++ ]
+- []
+
+    at file:///D:/tmp/m2s10-01-contract.mjs:83:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'PAYLOAD_REPAIR_EXPRESSIONS',
+    'SETTER_SYNTHETIC_INVALID_PASSTHROUGH'
+  ],
+  expected: [],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0
+EXIT=1

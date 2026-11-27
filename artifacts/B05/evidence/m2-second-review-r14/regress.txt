@@ -1,0 +1,14 @@
+RATIO_3=[{"workId":1,"resolution":"800x600","width":416,"height":312,"expected":312,"error":0},{"workId":2,"resolution":"600x900","width":416,"height":624,"expected":624,"error":0},{"workId":3,"resolution":"800x16000","width":416,"height":8320,"expected":8320,"error":0}]
+RATIO_2=[{"workId":1,"resolution":"800x600","width":628,"height":471,"expected":471,"error":0},{"workId":2,"resolution":"600x900","width":628,"height":942,"expected":942,"error":0},{"workId":3,"resolution":"800x16000","width":628,"height":12560,"expected":12560,"error":0}]
+ROTATE_OVERLAY_BEFORE={"coverChildren":[],"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"transform":"none","card":{"width":628,"height":471},"source":{"x":588.09375,"y":0,"width":39.90625,"height":22,"visibleArea":877.9375},"actions":{"x":0,"y":442.5,"width":628,"height":28.5,"visibleArea":17898}}
+ROTATE_OVERLAY_AFTER={"coverChildren":[],"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"transform":"matrix(0, 1, -1, 0, 0, 0)","card":{"width":628,"height":471},"source":{"x":588.09375,"y":0,"width":39.90625,"height":22,"visibleArea":877.9375},"actions":{"x":0,"y":442.5,"width":628,"height":28.5,"visibleArea":17898}}
+DESTROY_LATE={"oldId":"wf-1-1700000000000","newId":"wf-2-1700000000000","viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pending":null,"error":"","strict":""}
+DESTROY_MORE={"status":200,"viewId":"wf-2-1700000000000","version":1,"page":2,"items":46,"pending":null,"error":"","strict":""}
+LIST_HELD={"puts":1,"chips":0}
+LIST_FINAL={"writes":[["touhou"],[]],"stored":"[]","chips":0,"viewId":"wf-1-1700000000000","version":3,"page":1,"items":12,"pending":null,"error":"","strict":""}
+RESTART_FRESH_PROCESS={"query":"strict","prefRequests":["GET"],"active":1,"viewId":"wf-1-1794805796251","version":1,"page":1,"items":40,"pending":null,"error":"","strict":"strict"}
+OPEN_REMOVAL={"cardListeners":["reveal","ctx"],"masonryListeners":["ctx","reveal"],"role":null,"tabindex":null,"cursor":"auto"}
+DOC_A_MORE={"status":200,"one":{"viewId":"wf-1-1700000000000","version":1,"page":1,"items":40,"pending":null,"error":"","strict":""},"two":{"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pending":null,"error":"","strict":""},"final":{"viewId":"wf-1-1700000000000","version":1,"page":2,"items":45,"pending":null,"error":"","strict":""}}
+DOC_B_AFTER_A_REFRESH={"status":200,"final":{"viewId":"wf-2-1700000000000","version":1,"page":2,"items":45,"pending":null,"error":"","strict":""}}
+UI_GET_QUERIES=["","?anchorWorkId=1"]
+SR13_REGRESSION_PROBES: completed

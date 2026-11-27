@@ -1,0 +1,29 @@
+===== SR-B04 改前（旧实现：goPage 无条件 el.scrollTop = 0；无 pageScrollTop/pendingPageScroll）=====
+命令：npm.cmd run build && npx.cmd playwright test tests/e2e/dashboard/results-artist-groups.spec.js --reporter=line -g "SUP-08"
+BUILD_EXIT=0 / TEST_EXIT=1
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起
+  1) [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起
+
+    Error: SUP-08：返回不强制定位到顶部
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not 0
+
+      154 |   // 返回已访问过的原页不强制置顶：恢复离开时的滚动位置（≠0）。
+      155 |   const backAt = await scroller.evaluate((el) => el.scrollTop);
+    > 156 |   expect(backAt, 'SUP-08：返回不强制定位到顶部').not.toBe(0);
+          |                                           ^
+      157 |   expect(backAt, 'SUP-08：＝离开该页时的值').toBe(leftAt);
+      158 |   await expect(groups.nth(0)).toHaveAttribute('data-open', '0');
+      159 |   await expect(groups.nth(1)).toHaveAttribute('data-open', '0');
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\results-artist-groups.spec.js:156:43
+
+    Error Context: test-results\dashboard-results-artist-g-2f708-P-08-翻页后返回原页，该页此前展开的画师组全部收起-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\results-artist-groups.spec.js:138:1 › SUP-08 翻页后返回原页，该页此前展开的画师组全部收起

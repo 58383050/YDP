@@ -32,6 +32,10 @@ function scan(relDirs, regex) {
   const hits = [];
   for (const dir of relDirs) {
     for (const f of walk(path.join(SRC, dir))) {
+      // 登记数据文件豁免（B05 M2 登记，sources/SOURCE_RECORD.json §tag_cn_dictionary）：
+      // tag-cn.json 是标签中文词典数据，词条原形含被禁词形（如 adult_* 标签）属数据事实，
+      // 非设置键/控件/路由判定面；代码面扫描不读词典内容。
+      if (path.basename(f) === 'tag-cn.json' && path.dirname(f) === path.join(SRC, 'server')) continue;
       const rel = path.relative(ROOT, f);
       if (regex.test(path.basename(f))) hits.push(`${rel}（文件名）`);
       const text = stripComments(fs.readFileSync(f, 'utf8'), path.extname(f));
@@ -46,8 +50,11 @@ test('13 (1)(2)：无按画师隔离的查新启停入口——前端控件、�
   // 前端控件枚举：无「停用/恢复今后自动查新」类开关或按钮文案
   const ui = scan(['web'], /查新(启停|开关)|停用查新|恢复查新|暂停查新|auto[-_]?refresh/i);
   assert.deepEqual(ui, []);
-  // 任务提交路由表：无画师级 refresh/查新端点（既有自动查新机制在服务内部，无此类路由）
-  const routes = scan(['server'], /path:\s*['"`][^'"`]*(refresh|查新)[^'"`]*['"`]/i);
+  // 任务提交路由表：无画师级 refresh/查新端点（既有自动查新机制在服务内部，无此类路由）。
+  // B05 §5.1 /api/waterfall/refresh 例外（内容层增量，随 B05 M1 回一审）：GM-048 只读已有
+  // 数据的「视图刷新」，非查新/抓取触发——本行否定的对象是画师级查新启停路由，正则据此
+  // 排除 waterfall 视图刷新路径，否定语义不变。
+  const routes = scan(['server'], /path:\s*['"`][^'"`]*(?:(?<!waterfall\/)refresh|查新)[^'"`]*['"`]/i);
   assert.deepEqual(routes, []);
   // 数据模式：迁移列清单无按画师隔离的查新启停字段
   const cols = scan(['server/db'], /refresh|查新/i);
@@ -110,6 +117,42 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     '/api/identify', // seq 10 / C12：搜索框提交单条 URL 的一次检索（用户提交，非自动查新）
     '/api/binding-candidates', // §5.5 绑定入口①：候选确认（人工点击）
     '/api/artists', // seq 12/568：画师勾选（POST /api/artists/:id/selection，只写选择集合）
+    // B04 M2 登记（均非加载期触发；日志域 §5.1）：
+    '/api/logs', // 827 可搜索查询（GET 只读）/ 828 导出（POST 用户操作）/ 1104 前端异常批量上报
+    // B04 M3 登记（只读 GET，S04 打开期间被动读取；§5.1 端点表）：
+    '/api/dashboard', // 212—247 端口监控 / 134/263/268 运行状态 / 278—330 抓取任务（SSE crawl-changed 触发重取，无触发语义）
+    // B04 M4 登记（§5.1 端点表）：UI 偏好持久化，非加载期查新触发——GET 只读展示偏好，
+    // PUT 仅在用户拖动分栏时写回比例，不触发抓取/下载/探活/调度。
+    '/api/ui-prefs', // 281/282 task_split_ratio 比例记忆与持久化（014），页码不入表
+    // B05 M2 登记（§5.1 端点表）：瀑布流读面——GET /api/waterfall、/page 均只读
+    // 展示数据；POST /refresh＝GM-048 只读已有数据的视图重建（与 13(1)(2) 的 waterfall/refresh
+    // 豁免同口径，非查新/抓取触发）；POST /reveal 为用户点击定位动作。
+    '/api/waterfall',
+    // B05 M3 登记（seq 109）：S12 安全退出——只在用户确认后发一次，非加载期触发、不查新。
+    '/api/exit',
+    // B05 M4 登记（§5.1 端点表）：预览高清取图与下一张预取——同一条缓存取图链，只读已入库作品的
+    // 图像字节（本地优先，远端仅按适配器解析的 URL 取图）；不抓取作品、不查新、不写库。
+    '/api/preview/hd',
+    '/api/preview/prefetch',
+    // B09 第三段登记（§5.1 端点表，seq 524/525）：杂图反查结果页的四个既有端点。
+    // 建批次/推进/关闭都是用户点击发起（不随加载自动跑、不查新、不抓取正式库），
+    // GET 读面只读本批次结果；页面不提供改名/移动/删除原图或批量导入入口。
+    '/api/misc-search/batches',
+    // B06 M2 登记（708/717/732）：显式点击下载与下载面板只读，不随加载触发。
+    '/api/download',
+    // B06 M3 登记（740–750）：普通封面按需读取、视口排程与按画师手动清理，不触发抓取/查新。
+    '/api/cover',
+    // B06 M4 登记（795—809）：无本地文件清单读面、勾选手动补回与待确认处理，均由用户点击发起，
+    // 不随加载触发抓取/查新；补回只入既有下载队列。
+    '/api/restore',
+    // B07 M1 登记（seq 46/50/53/762/769/773）：数据管理备份/校验/比对/目录配置、健康检查与损坏恢复。
+    '/api/backup',
+    '/api/import',
+    '/api/library',
+    '/api/health',
+    '/api/recovery',
+    // B07 M3 登记（517—520）：图库迁移预检/启动由用户点击发起，状态只读；不随加载触发迁移。
+    '/api/migration',
   ];
   const calls = [];
   for (const f of walk(path.join(SRC, 'web'), ['.js', '.vue'])) {
@@ -117,14 +160,21 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     for (const m of text.matchAll(/['"`](\/api\/[^'"`$]*)/g)) calls.push(m[1]);
   }
   assert.ok(calls.length > 0, '请求字面量枚举不得为空（守卫自身有效性）');
-  for (const c of calls) {
+  // 出口面＝路径判定：查询串（模板字面量的 ?${…}）不构成新出口，剥离后比对
+  const paths = calls.map((c) => c.split('?')[0]);
+  for (const c of paths) {
     assert.ok(
       allowed.some((a) => c === a || c.startsWith(a + '/')),
       `未登记的前端请求出口：${c}（加载零查新：新增触发型端点必须先入此清单并过审）`
     );
   }
-  // 无任何前端调用指向抓取/查新触发语义
-  const triggers = calls.filter((c) => /refresh|crawl|scan|查新|start/i.test(c));
+  // 无任何前端调用指向抓取/查新触发语义（/api/waterfall/refresh 豁免：GM-048 只读视图重建，
+  // 与 13(1)(2) 路由扫描的 waterfall/refresh 排除同口径；/api/migration/start 豁免：519 用户点击
+  // 启动的本地图库迁移，不抓取、不查新）
+  const triggers = paths.filter(
+    (c) => /refresh|crawl|scan|查新|start/i.test(c)
+      && !/^\/api\/(waterfall\/refresh|migration\/start)$/.test(c),
+  );
   assert.deepEqual(triggers, []);
 });
 

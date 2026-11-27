@@ -1,0 +1,32 @@
+﻿A {"version":"r16","fetchRound":[1,2],"applies":3,"notice":[],"cursor":"0","assertion":"FAIL"}
+A {"version":"r11","fetchRound":[1],"applies":2,"notice":[],"cursor":"0","assertion":"PASS"}
+B {"version":"r17","delivered":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],"since":[[1,0,20]],"cursor":"20","unread":[21,22,23,24,25]}
+B {"version":"r11","delivered":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],"since":[[1,0,20],[1,20,20]],"cursor":"25","unread":[]}
+C {"mode":"old-serial","publish":1,"frames":[1,1],"views":[1,1],"notice":[[1],[1]],"cursor":"1","writes":1}
+C {"mode":"serial","publish":1,"frames":[1,1],"views":[1,0],"notice":[[1],[]],"cursor":"1","writes":1}
+C-before-completion {"mode":"overlap","views":[1,1],"cursor":"0","writes":0}
+C {"mode":"overlap","publish":1,"frames":[1,1],"views":[1,1],"notice":[[1],[1]],"cursor":"1","writes":1}
+D {"version":"r18","mode":"cold","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"after":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"signals":0}
+D {"version":"r18","mode":"no-cursor","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":null,"writes":0,"unread":[]},"after":{"since":[],"round":[],"notice":[],"cursor":null,"writes":0,"unread":[]},"signals":0}
+D {"version":"r18","mode":"known-exact","route":"home","baseline":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"before":{"since":[[1,0,20],[1,1,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"after":{"since":[[1,0,20],[1,1,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":0}
+D {"version":"r18","mode":"same","route":"home","baseline":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"after":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"signals":0}
+D {"version":"r18","mode":"known-real","route":"review","baseline":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"navigation":"home","after":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":0}
+D {"version":"r18","mode":"empty","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"empty":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"emptySignals":0,"repeated":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"after":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+I2 {"version":"r18","pass":1,"fail":3}
+D {"version":"r11","mode":"cold","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"after":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+D {"version":"r11","mode":"no-cursor","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":null,"writes":0,"unread":[]},"after":{"since":[[1,null,1],[1,1,20]],"round":[],"notice":[],"cursor":"1","writes":1,"unread":[]},"signals":1}
+D {"version":"r11","mode":"known-exact","route":"home","baseline":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"before":{"since":[[1,0,20],[1,1,20],[1,1,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"after":{"since":[[1,0,20],[1,1,20],[1,1,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+D {"version":"r11","mode":"same","route":"home","baseline":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"after":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+D {"version":"r11","mode":"known-real","route":"review","baseline":{"since":[[1,0,20]],"round":[1],"notice":[],"cursor":"0","writes":0,"unread":[1]},"navigation":"home","after":{"since":[[1,0,20],[1,1,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+D {"version":"r11","mode":"empty","route":"home","before":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"empty":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"emptySignals":0,"repeated":{"since":[],"round":[],"notice":[],"cursor":"0","writes":0,"unread":[1]},"after":{"since":[[1,0,20]],"round":[1],"notice":[1],"cursor":"1","writes":1,"unread":[]},"signals":1}
+I2 {"version":"r11","pass":4,"fail":0}
+file:///D:/program%20files/tools/codeg-YDP/[eval1]:133
+    if(chunk.split(term).length!==2) throw Error('wrong source');
+                                           ^
+System.Management.Automation.RemoteException
+Error: wrong source
+    at rootScope (file:///D:/program%20files/tools/codeg-YDP/[eval1]:133:44)
+    at cold (file:///D:/program%20files/tools/codeg-YDP/[eval1]:143:15)
+    at file:///D:/program%20files/tools/codeg-YDP/[eval1]:212:43
+System.Management.Automation.RemoteException
+Node.js v24.21.0

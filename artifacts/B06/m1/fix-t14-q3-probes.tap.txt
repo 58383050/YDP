@@ -1,0 +1,62 @@
+TAP version 13
+# Q3_1 {"versions":[{"id":1,"content_key":null},{"id":2,"content_key":null}],"first":1,"second":{"created":true,"id":2},"firstVersionId":1,"secondVersionId":2,"taskCount":2,"files":["画师甲/910 p0 画师甲.jpg|present=1","画师甲/910 p0 画师甲-1.jpg|present=1"],"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"secondBytes":"q3-1-p-original-v2"}
+# Subtest: Q3-1 / 721 / P 双无键换版：第二次请求不得 local_complete
+ok 1 - Q3-1 / 721 / P 双无键换版：第二次请求不得 local_complete
+  ---
+  duration_ms: 293.0855
+  type: 'test'
+  ...
+# Q3_2A {"versions":[1,2],"oldBytesOnDisk":"q3-2-old-original","card":{"downloadState":"not_downloaded","present":null,"owned":null,"relPath":"画师甲/910 p0 画师甲.jpg"},"preview":null,"reveal":null}
+# Q3_2B {"sharedBytesOnDisk":"q3-2-shared","card":{"downloadState":"downloaded","present":1,"relPath":null},"preview":"画师甲/302 画师甲.jpg","reveal":"画师甲/302 画师甲.jpg"}
+# Subtest: Q3-2a / 726 GM-207 后段：P 双无键换版后旧档不得冒充当前版
+ok 2 - Q3-2a / 726 GM-207 后段：P 双无键换版后旧档不得冒充当前版
+  ---
+  duration_ms: 430.644
+  type: 'test'
+  ...
+# Subtest: Q3-2b / 726 GM-207 前段：等键跨站仍共享已下载状态
+ok 3 - Q3-2b / 726 GM-207 前段：等键跨站仍共享已下载状态
+  ---
+  duration_ms: 189.4296
+  type: 'test'
+  ...
+# Q3_3 {"first":1,"second":{"created":true,"id":2},"firstVersionId":1,"secondVersionId":2}
+# Q3_3_AFTER {"taskCount":2,"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"bytesByPath":{"画师甲/910 p0 画师甲-1.jpg":"q3-3-p-original-v2","画师甲/910 p0 画师甲.jpg":"q3-3-p-original-v1"}}
+# Subtest: Q3-3 / 728 / P 双无键在办：新版必须获得独立任务
+ok 4 - Q3-3 / 728 / P 双无键在办：新版必须获得独立任务
+  ---
+  duration_ms: 286.1742
+  type: 'test'
+  ...
+# Q3_4_ADMIT {"result":"versioned","workId":1,"workSourceId":1,"versionIds":[2]}
+# Q3_4 {"second":{"created":true,"id":2},"taskCount":2,"onDisk":["910 p0 画师甲-1.jpg","910 p0 画师甲.jpg"],"files":["画师甲/910 p0 画师甲.jpg|present=1","画师甲/910 p0 画师甲-1.jpg|present=1"]}
+# Subtest: Q3-4 / 735 / 已准入双无键新版：任务数与在盘文件数各 2
+ok 5 - Q3-4 / 735 / 已准入双无键新版：任务数与在盘文件数各 2
+  ---
+  duration_ms: 275.6507
+  type: 'test'
+  ...
+# Q3_5_ADMIT {"result":"versioned","workId":1,"workSourceId":1,"versionIds":[2]}
+# Q3_5 {"card":{"downloadState":"not_downloaded","present":null,"owned":null,"relPath":"画师甲/910 p0 画师甲.jpg"},"preview":null,"previewBytes":null,"reveal":null,"revealBytes":null,"v1":"q3-5-p-original-1800x800","v2":"q3-5-p-original-2000x900"}
+# Subtest: Q3-5 / 736 / 已准入新版而本地只有旧原图：三消费者字节对账
+ok 6 - Q3-5 / 736 / 已准入新版而本地只有旧原图：三消费者字节对账
+  ---
+  duration_ms: 439.0106
+  type: 'test'
+  ...
+# Q3_6 {"verdict":[{"object":"waterfallDomain","key":"recovery","present":false,"prodReaders":0,"testReaders":1,"verdict":"ABSENT"},{"object":"downloadDomain","key":"stop","present":false,"prodReaders":0,"testReaders":0,"verdict":"ABSENT"}],"prodHits":[],"testHits":[{"file":"D:\\\\program files\\\\tools\\\\codeg-YDP\\\\tests\\\\unit\\\\waterfall\\\\756-recovery-fact-boundary.test.js","line":20,"object":"waterfallDomain","key":"recovery"}]}
+# Subtest: Q3-6 / 公开面 / recovery 与 stop 不得只由测试消费
+ok 7 - Q3-6 / 公开面 / recovery 与 stop 不得只由测试消费
+  ---
+  duration_ms: 720.4467
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1231.1136

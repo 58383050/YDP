@@ -1,0 +1,35 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 (5.7s)
+
+
+  1) [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events-empty')
+    Expected: "本次运行暂无已记录事件"
+    Received: " 本次运行暂无记录 "
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events-empty') with timeout 5000ms
+      - waiting for getByTestId('port-monitor-pixiv').getByTestId('port-card').first().getByTestId('port-card-detail').getByTestId('port-card-detail-events-empty')
+        14 × locator resolved to <li data-v-f3a9e4e7="" class="pcd__empty" data-testid="port-card-detail-events-empty"> 本次运行暂无记录 </li>
+           - unexpected value " 本次运行暂无记录 "
+
+
+      147 |   const empty = detail.getByTestId('port-card-detail-events-empty');
+      148 |   await expect(empty).toBeVisible();
+    > 149 |   await expect(empty).toHaveText('本次运行暂无已记录事件');
+          |                       ^
+      150 |   // 义务段归属：事件「默认倒序」需要 ≥2 条确定性事件，由 port-card-states.spec.js
+      151 |   // 「221/233 事件默认倒序」在注入载荷（7917 两条同形事件）上执行；「筛选只改呈现」由同文件
+      152 |   // 「215/220/241 HTTP 5xx 独立成类」执行。本用例只覆盖真实服务下不依赖观测行的结构
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\port-monitor.spec.js:149:23
+
+    Error Context: test-results\dashboard-port-monitor-221-80c7c-在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备 

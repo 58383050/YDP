@@ -1,0 +1,11 @@
+# B04 M2 r5 整改后 e2e（2026-11-11 实跑原文；本轮无 src/web/* 改动，dist/web 沿用现有构建）
+# $ npx playwright test tests/e2e/dashboard/logs-modal.spec.js
+
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面） (602ms)
+  ok 2 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:52:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录） (400ms)
+  ok 3 [chromium] › tests\e2e\dashboard\logs-modal.spec.js:67:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中 (451ms)
+
+  3 passed (3.7s)

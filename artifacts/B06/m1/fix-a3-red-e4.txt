@@ -1,0 +1,14 @@
+command: node --test --test-timeout=60000 "tests/unit/download/1066-streaming-transfer.test.js" "tests/unit/download/1066-static-version-selection.test.js"
+state: pre-fix (E4 red)
+✖ 1066 取件逐块交付，不整份进内存 -> TypeError: httpStream is not a function（无流式入口，只有 arrayBuffer 全量缓冲）
+✖ 1066 块间停滞按 idle 时限失败 -> 同上（无块间停滞计时）
+✖ 1066 实际字节与 Content-Length 不符即失败 -> 同上（无完整性/尺寸校验）
+✖ 1066 流式落盘经 transfer 返回真实尺寸与内容键 -> TypeError: openSink is not a function
+✖ 1066 选定版本真实扩展名回写目标路径 -> AssertionError: created=false reason=format_mismatch（ext 变 jpg、targetRelPath 仍 .png）
+summary: tests 9 / pass 3 / fail 6
+
+mutation-proof (实现临时退回全量 + 清掉扩展名对齐后重跑):
+✖ 1066 无合格同尺寸小版时走流式取件 (2.02ms)
+✖ 1066 流式落盘经 transfer 返回真实尺寸与内容键 (50.6ms)
+✖ 1066 选定版本真实扩展名回写目标路径 (2.43ms)
+summary: tests 9 / pass 6 / fail 3  → 用例能杀变异

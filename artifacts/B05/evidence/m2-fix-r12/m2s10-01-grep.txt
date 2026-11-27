@@ -1,0 +1,17 @@
+# 修补表达式清点（目标：四处 0 命中）
+$ grep -nE "\?\? \[\]|\?\? 0|Number\(.*\) \|\| 0|\?\? 1" src/web/waterfall/WaterfallPage.vue src/web/shell/store.js
+EXIT=1
+
+# 实际写入点（按值直传）
+144:      const pageItems = payload.items;
+148:      this.pageCount = payload.pageCount;
+150:      setWaterfallView({ viewId: payload.viewId, version: payload.version, page: payload.page });
+
+261:  wf.viewId = viewId;
+262:  wf.version = version;
+263:  wf.page = page;
+
+# 文件字节
+13586 src/web/waterfall/WaterfallPage.vue
+12453 src/web/shell/store.js
+26039 total

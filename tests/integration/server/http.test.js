@@ -103,3 +103,44 @@ test('m0-http-static-parent-is-file-returns-404', async (t) => {
   assert.equal(res.status, 404);
   assert.equal(res.body, '{"error":"not_found"}');
 });
+
+// B05 M3 seq 109：在途 /api 请求计数供退出排空判定；静态资源不计。
+test('m3-http-inflight counts api requests only and exposes read-only handle.inflight', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m3-inflight-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, 'index.html'), 'shell');
+
+  let release;
+  const routes = [
+    {
+      method: 'GET',
+      path: '/api/hold',
+      handler: () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    },
+  ];
+  const handler = createHandler({ routes, staticRoot: dir });
+  const server = http.createServer(handler);
+  const port = await listenFree(server);
+  t.after(() => {
+    server.closeAllConnections?.();
+    server.close();
+  });
+  const base = `http://127.0.0.1:${port}`;
+  assert.equal(typeof handler.inflight, 'function');
+  assert.equal(handler.inflight(), 0);
+
+  const pending = fetch(`${base}/api/hold`);
+  while (handler.inflight() < 1) await new Promise((r) => setTimeout(r, 10));
+  assert.equal(handler.inflight(), 1, '在途 /api 请求计入');
+
+  await fetch(`${base}/`);
+  assert.equal(handler.inflight(), 1, '静态资源不计入排空判据');
+
+  release('{"ok":true}');
+  await pending;
+  await new Promise((r) => setTimeout(r, 10));
+  assert.equal(handler.inflight(), 0, 'finally 减一');
+});

@@ -1,0 +1,80 @@
+B05 M2 · 整改 r5 gate 证据（闭合二审增量 r3 FAIL/1：M2S3-01）
+==================================================================
+生成时点：2026-11-16
+改动面：src/web/waterfall/WaterfallPage.vue（seekTo 请求归属＋失效丢弃）、
+        tests/e2e/waterfall/paging.spec.js（追加 2 例，原 4 例逐字未动）、
+        artifacts/B05/{m2-report.md,m2-fix-r5.md}（记录层）、evidence/*（本组）。
+        未动 main.js／方案／fill.json／rule-table.md／sources/frozen/；dist/web 已按新源码重建。
+E2E 说明：test-results/ 的 ACL 只给 Users 读权限，故统一 --output=D:/tmp/…；未改 playwright.config.js。
+
+1. node --test（全量，EXIT=0）
+==================================================================
+ℹ tests 936
+ℹ suites 0
+ℹ pass 935
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 17095.9826
+
+2. waterfall E2E（全量 37 例，EXIT=0）
+==================================================================
+$ node node_modules/@playwright/test/cli.js test tests/e2e/waterfall --output=D:/tmp/b05-r5-pw
+[3/37] [chromium] › tests\e2e\waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+[17/37] [chromium] › tests\e2e\waterfall\paging.spec.js:46:1 › 121 跳页失败保留旧页并给出原因（与刷新失败同一提示位）
+[23/37] [chromium] › tests\e2e\waterfall\paging.spec.js:69:1 › 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+[28/37] [chromium] › tests\e2e\waterfall\paging.spec.js:97:1 › 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+[31/37] [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+[36/37] [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+  37 passed (18.6s)
+
+3. 既有 4 例零改动证明（--list：行号与 r3/r4 记录逐字相同 7/46/69/97，新例只在 137/178）
+==================================================================
+$ node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/paging.spec.js --list
+Listing tests:
+  [chromium] › waterfall\paging.spec.js:7:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+  [chromium] › waterfall\paging.spec.js:46:1 › 121 跳页失败保留旧页并给出原因（与刷新失败同一提示位）
+  [chromium] › waterfall\paging.spec.js:69:1 › 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+  [chromium] › waterfall\paging.spec.js:97:1 › 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+  [chromium] › waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+  [chromium] › waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+Total: 6 tests in 1 file
+$ ls -l --time-style=+%m-%d_%H:%M tests/e2e/waterfall/waterfall.spec.js tests/e2e/waterfall/paging.spec.js
+11-16_03:43 10408 tests/e2e/waterfall/paging.spec.js
+11-16_02:57 14284 tests/e2e/waterfall/waterfall.spec.js
+（waterfall.spec.js mtime 仍为 r3 的 02:57＝本轮未写；paging.spec.js 03:43＝追加两例）
+
+4. 四校验器 + 体积 + 指纹
+==================================================================
+$ node tools/verify-batch-plan.mjs
+
+PASS V1–V7
+
+$ node tools/verify-schedule.mjs
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+
+$ node tools/verify-batch-table.mjs B05
+PASS BATCH-TABLE B05
+
+$ node tools/verify-readers.mjs
+PASS ZERO-READER keys=863
+
+$ node -e 体积机检（src,tests >20000 B）
+388749  src\server\tag-cn.json
+266981  src\server\pinyin-table.json
+ALL_COUNT=2  CODE_COUNT=0
+
+$ node D:/tmp/b05-fp.cjs
+FILE=398 BYTES=26348
+SHA=1e5589cb18de82a3c4a6f6e58786c69eaf67bc111d695dfddf6c51828542eabf
+
+5. 构建
+==================================================================
+$ npm.cmd run build
+../../dist/web/index.html                   0.44 kB │ gzip:   0.32 kB
+../../dist/web/assets/index-CBXHy58t.css  762.31 kB │ gzip:  92.88 kB
+../../dist/web/assets/index-CE7Dowom.js   354.20 kB │ gzip: 105.76 kB
+✓ built in 15.10s
+
+FIX_M2_R5: PASS

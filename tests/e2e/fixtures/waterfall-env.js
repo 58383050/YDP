@@ -1,0 +1,233 @@
+// B05 M2 E2E 夹具（方案 §2.3/§14.2 waterfall-env.js）：进程内真实服务——真实 API
+// （createHandler）+ 临时真库（migrate 全量至 016）+ dist/web 静态托管。装配与组合根
+// main.js 同型（identity/panel/waterfall/dashboard-prefs/crawl 路由真装配）；播种经既有
+// 域内真实写者（与 _waterfall-fixture 同口径，无一处直写 SQL 语义旁路）。reveal 的 spawn
+// 为注入桩（本机动作不真开资源管理器），调用记录暴露给用例断言（seq 24 次落点）。
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
+import { createSocietyServices } from '../../../src/server/identity/societies.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
+import { createVersions } from '../../../src/server/platform/works/versions.js';
+import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
+import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
+import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createAccountHealthServices, createAccountHealthRoutes } from '../../../src/server/account-health/routes.js';
+import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
+import { createSimilarityStores } from '../../../src/server/similarity/repository.js';
+import { buildClusters } from '../../../src/server/similarity/cluster.js';
+import { createWaterfallRoutes } from '../../../src/server/waterfall/routes.js';
+import { createReveal } from '../../../src/server/waterfall/reveal.js';
+import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
+import { createPriorityResolver } from '../../../src/server/platform/priority.js';
+import { usableSession } from '../../../src/server/platform/sessions.js';
+import { createHdFetcher } from '../../../src/server/preview/hd.js';
+import { createPreviewCache } from '../../../src/server/preview/cache.js';
+import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
+import { createHandler } from '../../../src/server/http.js';
+import { listenFree } from '../../integration/_listen.js';
+
+// 有效 PNG（2×2，RGB；测试侧常量，供 /api/preview/hd 返回真实可解码字节）。
+export const PNG_2PX = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4YaNxwkaDAUIBACNeBLHVZQG1AAAAAElFTkSuQmCC',
+  'base64',
+);
+
+const STATIC_ROOT = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  'dist',
+  'web',
+);
+
+export async function startWaterfallEnv({ now = 1700000000000 } = {}) {
+  const clock = () => now;
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-wf-e2e-'));
+  const db = openDatabase(path.join(dir, 'e2e.db'));
+  migrate(db);
+  const identityRepo = createIdentityRepository(db);
+  const libraryRepo = createLibraryRepository(db);
+  libraryRepo.ensureConfig(path.join(dir, 'lib-root'), path.join(dir, 'lib-backup'));
+  const crawlRepo = createCrawlRepository(db);
+  const stream = createEventStream();
+  const health = createAccountHealthServices({
+    db,
+    clock,
+    publish: (detail) => stream.publish(PANEL_CHANGED, detail),
+    baseUrl: 'http://127.0.0.1:9', // 本面无平台出网路径（只读本地 /api），占位基址不被消费
+  });
+  // seq 24/696：spawn 注入桩——本机动作不真开资源管理器，调用记录供用例断言
+  const spawnCalls = [];
+  const spawn = (...args) => spawnCalls.push(args);
+  const crawlVersions = createVersions(db);
+  // B05 M4：域与 reveal 各构造一次（与组合根 §4.1 同型）；预览取图链 routes→cache→hd，
+  // 远端适配器注入「离线如实失败」桩（本 env 只验本地原图与失败面，不触外网）。
+  const libRoot = path.join(dir, 'lib-root');
+  // 相似域读面（簇成员随卡片出料）：与组合根同型——域只收 read 面，不把仓库对象当读面。
+  const similarityRepo = createSimilarityStores(db, { clock });
+  const waterfallDomain = createWaterfallDomain({
+    db,
+    identityRepo,
+    crawlRepo,
+    libraryRepo,
+    adapterRegistry: createAdapterRegistry(db),
+    similarityRead: similarityRepo.ports.read,
+    clock,
+  });
+  const reveal = createReveal({ libraryRoot: () => libRoot, spawn });
+  const offlineClients = () => ({
+    fetchPosts: async () => ({ ok: false, outcome: 'connection', works: [] }),
+    fetchIllustPages: async () => ({ ok: false, outcome: 'connection', pages: [] }),
+  });
+  const previewCache = createPreviewCache({
+    fetchPreview: createHdFetcher({
+      factsOf: waterfallDomain.repository.previewFacts,
+      priority: createPriorityResolver(db),
+      clients: offlineClients,
+      session: usableSession,
+      readBytes: (relPath) => fs.readFileSync(path.join(libRoot, relPath)),
+    }).fetchPreview,
+  });
+  const routes = [
+    { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
+    ...createIdentityRoutes({ repo: identityRepo }),
+    ...createPanelRoutes({ repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo) }),
+    ...createAccountHealthRoutes({ services: health }),
+    ...createDashboardServices({ db, repository: crawlRepo, listVersions: crawlVersions.listByWork, identity: identityRepo, clock }),
+    ...createWaterfallRoutes({ domain: waterfallDomain, reveal }),
+    ...createPreviewRoutes({ cache: previewCache }),
+  ];
+  const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
+  const port = await listenFree(server);
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  let batchSeq = 0;
+  function writeLib(relPath, bytes) {
+    const target = path.join(libRoot, relPath);
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, bytes);
+  }
+  const seed = {
+    artist({ selected = true } = {}) {
+      const artistId = identityRepo.createArtist({ status: 'confirmed' });
+      if (selected) identityRepo.setSelection(artistId, true);
+      return artistId;
+    },
+    round() {
+      batchSeq += 1;
+      return crawlRepo.createRound({ batchId: `batch-${batchSeq}`, kind: 'incremental', startedAt: clock() });
+    },
+    release({ roundId, artistId, source, workId }) {
+      const row = crawlRepo.recordWork({ roundId, source, workId, artistId, releaseState: 'candidate', now: clock() });
+      crawlRepo.setWorkReleaseState(row.id, 'released');
+      return row.id;
+    },
+    work({ source = 'Y', sourcePid, originUrl = null, postedAt = null, tags = null, resolution = '800x600', pages = null }) {
+      const workId = db.prepare('INSERT INTO work (created_at) VALUES (?)').run(clock()).lastInsertRowid;
+      db.prepare(
+        'INSERT INTO work_source (work_id, source, source_pid, status, origin_url, posted_at) VALUES (?, ?, ?, ?, ?, ?)',
+      ).run(workId, source, String(sourcePid), 'available', originUrl, postedAt);
+      // pages＝多页作品（seq 646 一页一卡）：逐页登记版本行；缺省＝单页卡（page_key NULL）。
+      const versions = pages ?? [{ pageKey: null, resolution }];
+      for (const page of versions) {
+        db.prepare(
+          'INSERT INTO work_version (work_id, source, source_pid, resolution, page_key, page_basis, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        ).run(workId, source, String(sourcePid), page.resolution ?? resolution, page.pageKey, null, clock());
+      }
+      if (tags) {
+        db.prepare('INSERT INTO work_meta (work_id, tags_json, meta_source, updated_at) VALUES (?, ?, ?, ?)').run(
+          workId,
+          JSON.stringify(tags),
+          source,
+          clock(),
+        );
+      }
+      return workId;
+    },
+    localFile({ artistId, relPath, present = 1, owned = 0, bytes = null }) {
+      libraryRepo.upsertFile({ artistId, relPath, present, owned });
+      if (bytes) writeLib(relPath, bytes); // 记录与盘上文件同源播种（预览读字节的真实前提）
+    },
+    // 相似簇：经 017 域唯一写者落一轮已完成事实（同轮全部成员一簇，成员两两 match）。
+    cluster({ artistId, workIds }) {
+      const cards = workIds.map((workId) => ({ workId, pageKey: null, qualifiedNew: 0 }));
+      const { roundId } = similarityRepo.rounds.startRound({ artistId, cards, relatedRoundId: null });
+      for (let i = 1; i < cards.length; i += 1) {
+        similarityRepo.pairs.savePairFact({
+          artistId,
+          roundId,
+          workId: cards[0].workId,
+          pageKey: null,
+          peerWorkId: cards[i].workId,
+          peerPageKey: null,
+          pairResult: 'match',
+          pairState: 'completed',
+          pairOrigin: 'new',
+        });
+      }
+      const facts = similarityRepo.pairs.listPairFacts(roundId);
+      const clusters = buildClusters({ artistId, pages: cards, pairFacts: facts });
+      similarityRepo.commit.materializeRunningClusters({ roundId, build: () => clusters });
+      similarityRepo.commit.completeRound({ roundId, build: () => clusters, decide: () => false });
+      return { roundId, clusterId: clusters[0]?.id ?? null };
+    },
+    // 盘上文件单独播种（不经 local_file 记录的场景，如命名不匹配的文件）
+    writeLib,
+  };
+
+  return {
+    baseUrl,
+    db,
+    dir,
+    libRoot, // seq 24 断言面：reveal 目标＝library_root＋rel_path 唯一解析
+    identityRepo,
+    libraryRepo,
+    crawlRepo,
+    seed,
+    spawnCalls, // seq 24 断言面（服务端 spawn 注入桩的调用记录）
+    async close() {
+      // 浏览器 keep-alive 连接会让 server.close 一直等：主动断开现存连接后再收尾。
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections?.();
+      });
+      db.close();
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    },
+  };
+}
+
+// 标准播种：1 位勾选画师 + 1 轮 + N 张已发布作品（比例/标签/下载态/来源直达覆盖 M2 断言面）。
+// postedAt 递增（旧→新排序可见）；sourcePid 递增（同时间并列打破可见）。
+export async function seedWaterfall(env, { count = 12 } = {}) {
+  const artistId = env.seed.artist();
+  const round = env.seed.round();
+  const workIds = [];
+  for (let i = 0; i < count; i += 1) {
+    const resolution = i % 3 === 0 ? '800x600' : i % 3 === 1 ? '600x900' : '900x500';
+    const tags = ['touhou', 'hakurei_reimu', `tag_${i % 4}`];
+    const workId = env.seed.work({
+      source: 'Y',
+      sourcePid: 100 + i,
+      originUrl: `https://yande.re/post/show/${100 + i}`,
+      postedAt: 1700000000000 + i * 60000,
+      tags,
+      resolution,
+    });
+    env.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
+    workIds.push(workId);
+  }
+  // 下载态两态：第 0 张已取得在盘（真实 PNG 字节，供预览本地优先/替换断言）；第 1 张已取得但
+  // 本地已删除（GM-026 可辨识状态；不落盘上文件）。
+  env.seed.localFile({ artistId, relPath: 'artistA/100 artistA.png', present: 1, owned: 1, bytes: PNG_2PX });
+  env.seed.localFile({ artistId, relPath: 'artistA/101 artistA.png', present: 0, owned: 1 });
+  return { artistId, roundId: round.id, workIds };
+}

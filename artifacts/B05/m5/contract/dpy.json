@@ -1,0 +1,163 @@
+{
+  "domain": "dpy",
+  "modules": [
+    {
+      "id": "dpy/marker",
+      "path": "src/server/dpy/marker.js",
+      "kind": "server",
+      "problem": "计算 DPY 目标键边界已看状态与全账号门槛",
+      "exports": [
+        "targetKey",
+        "boundaryOf",
+        "seenStateOf",
+        "shouldApplyComputation",
+        "allAccountsSucceeded"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-013/123/185 DPY 纯函数边界与门槛",
+      "seqs": [
+        751,
+        759,
+        761
+      ],
+      "sourceRef": "§4:728, §1:28, §1:36, §1:38, §2:477-485",
+      "notes": ""
+    },
+    {
+      "id": "dpy/computation",
+      "path": "src/server/dpy/computation.js",
+      "kind": "server",
+      "problem": "展开 DPY 勾选集并逐 target 协调计算与恢复",
+      "exports": [
+        "createDpyComputation",
+        "mark",
+        "resume"
+      ],
+      "dependsOn": [
+        "dpy/repository#startComputation",
+        "dpy/repository#getComputation",
+        "dpy/repository#listRecoverable",
+        "dpy/repository#recordAccountResult",
+        "dpy/repository#arbitrate",
+        "dpy/repository#settleTarget",
+        "dpy/marker#boundaryOf",
+        "dpy/marker#allAccountsSucceeded",
+        "waterfall/repository#pagesOf",
+        "waterfall/repository#postedAtOf",
+        "dpy/repository#latestDecisionOf"
+      ],
+      "changeReason": "GM-040/045/122/123/185 DPY 确认后的计算编排",
+      "seqs": [
+        752,
+        753,
+        758,
+        759,
+        761
+      ],
+      "sourceRef": "§4:729, §1:29, §1:30, §1:35, §1:36, §1:38, §2:487-513",
+      "notes": "accountBoundaryOf 与 identity 账号名单为外部注入，752/761 逐账号成功事实本批不交付。"
+    },
+    {
+      "id": "dpy/repository",
+      "path": "src/server/dpy/repository.js",
+      "kind": "server",
+      "problem": "持久化 DPY 标记计算进度与决定序列仲裁",
+      "exports": [
+        "createDpyRepository",
+        "startComputation",
+        "getComputation",
+        "listRecoverable",
+        "recordAccountResult",
+        "latestDecisionOf",
+        "arbitrate",
+        "settleTarget",
+        "listMarkers"
+      ],
+      "dependsOn": [
+        "dpy/marker#targetKey",
+        "dpy/marker#shouldApplyComputation"
+      ],
+      "changeReason": "GM-092/123/184/185 DPY 持久化与唯一仲裁",
+      "seqs": [
+        752,
+        753,
+        755,
+        759,
+        761
+      ],
+      "sourceRef": "§4:730, §1:29, §1:30, §1:32, §1:36, §1:38, §2:434-475",
+      "notes": ""
+    },
+    {
+      "id": "dpy/routes",
+      "path": "src/server/dpy/routes.js",
+      "kind": "server",
+      "problem": "提供 DPY 标记端点并校验确认门槛与返回形状",
+      "exports": [
+        "createDpyRoutes"
+      ],
+      "dependsOn": [
+        "dpy/computation#mark",
+        "dpy/computation#createDpyComputation"
+      ],
+      "changeReason": "GM-040/046/121 DPY 端点与成功返回",
+      "seqs": [
+        752,
+        753,
+        754,
+        757
+      ],
+      "sourceRef": "§4:731, §1:29, §1:30, §1:31, §1:34, §2:521",
+      "notes": ""
+    },
+    {
+      "id": "dpy/marker-test",
+      "path": "tests/unit/dpy/marker.test.js",
+      "kind": "test",
+      "problem": "断言 DPY 目标边界已看决定与门槛纯函数",
+      "exports": [],
+      "dependsOn": [
+        "dpy/marker#targetKey",
+        "dpy/marker#boundaryOf",
+        "dpy/marker#seenStateOf",
+        "dpy/marker#shouldApplyComputation",
+        "dpy/marker#allAccountsSucceeded"
+      ],
+      "changeReason": "GM-013/123/185 DPY 纯函数断言",
+      "seqs": [
+        751,
+        759,
+        761
+      ],
+      "sourceRef": "§4:773, §1:28, §1:36, §1:38",
+      "notes": ""
+    },
+    {
+      "id": "dpy/mark-test",
+      "path": "tests/integration/dpy/mark.test.js",
+      "kind": "test",
+      "problem": "验证真库 DPY 确认展开独立成败仲裁与恢复",
+      "exports": [],
+      "dependsOn": [
+        "dpy/computation#mark",
+        "dpy/computation#resume",
+        "dpy/repository#arbitrate",
+        "dpy/repository#settleTarget",
+        "dpy/routes#createDpyRoutes",
+        "dpy/marker#allAccountsSucceeded"
+      ],
+      "changeReason": "GM-040/045/122/123/185 DPY 全链断言",
+      "seqs": [
+        752,
+        753,
+        754,
+        758,
+        759,
+        761,
+        760
+      ],
+      "sourceRef": "§4:780, §1:29, §1:30, §1:31, §1:35, §1:36, §1:38",
+      "notes": ""
+    }
+  ]
+}

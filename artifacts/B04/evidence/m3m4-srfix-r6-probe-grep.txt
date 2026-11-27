@@ -1,0 +1,2 @@
+﻿=== Select-String -Path tests/e2e/dashboard/*.js -Pattern 'PROBE|zz-r6' ===
+HITS=0

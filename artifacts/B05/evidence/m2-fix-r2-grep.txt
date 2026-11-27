@@ -1,0 +1,11 @@
+$ grep -rn "tagHref\|loadTagCN\|tagTextOf\|tagTextsOf" src
+EXIT=1
+
+$ grep -rn "exportBlacklist" src
+EXIT=1
+
+$ grep -rn "DELETED_LABEL\|isDeleted\|deletedLabelOf" src
+EXIT=1
+
+$ grep -rn "chipBackground" src
+EXIT=1

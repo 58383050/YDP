@@ -1,0 +1,18 @@
+R6-B01 改后：sourceRank 全仓引用
+$ grep -rn "sourceRank" src tests
+src/server/crawl/source-order.js:8:function sourceRank(key) {
+src/server/crawl/source-order.js:24:    (a, b) => sourceRank(a) - sourceRank(b) || String(a).localeCompare(String(b)),
+
+$ grep -rn "from .\/source-order.js" src
+src/server/crawl/results.js:7:import { orderSourceKeys, isMainSource } from './source-order.js';
+src/server/crawl/task-view.js:5:import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';
+
+$ grep -rn "orderSourceKeys" src
+src/server/crawl/results.js:7:import { orderSourceKeys, isMainSource } from './source-order.js';
+src/server/crawl/results.js:31:    const sources = orderSourceKeys([...sourceKeys])
+src/server/crawl/results.js:51:      participated: orderSourceKeys(participated),
+src/server/crawl/results.js:68:      const available = orderSourceKeys([...optionByKey.keys()]).map((key) => optionByKey.get(key));
+src/server/crawl/source-order.js:22:export function orderSourceKeys(keys) {
+src/server/crawl/task-view.js:5:import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';
+src/server/crawl/task-view.js:101:      const sourceKeys = orderSourceKeys([
+src/server/crawl/task-view.js:196:            sources: orderSourceKeys(Object.keys(artistSnapshot.sources ?? {})).map((key) => ({

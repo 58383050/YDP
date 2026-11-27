@@ -1,0 +1,25 @@
+
+Running 7 tests using 1 worker
+
+[1/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:30:1 › SUP-03 确证空历史：分组标题本身禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[2/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:58:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+[3/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:90:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+[4/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:124:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[5/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:144:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+[6/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页
+[7/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:194:1 › 244/249 页数≤1不渲染页码条（不产生无数据页码）
+  7 passed (7.1s)
+
+===== 244/249 纯函数单测 + SUP-07/12/15 真库集成（node --test，EXIT=0）=====
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.804
+
+===== 任务页/滚动/其他来源 e2e 回归（EXIT=0）=====
+[31/31] [chromium] › tests\e2e\dashboard\task-scroll.spec.js:255:1 › 285 两栏高度占用：各栏 ≥0.9×S04 可用高度、底部留白 ≤0.1×视口高（比例抗抖动）
+  31 passed (12.3s)

@@ -1,0 +1,50 @@
+== r13-a.mjs (M2S8-01/02/03) 2026-11-16 10:13:38 ==
+P1_GET_FIRST={"status":200,"viewId":"wf-1-1700000000000","version":1,"items":3}
+P1_GET_WITH_ID={"asked":"wf-1-1700000000000","status":200,"viewId":"wf-2-1700000000000","version":1,"sameId":false}
+P1_REFRESH_WITH_ID={"status":200,"viewId":"wf-1-1700000000000","version":2,"sameId":true}
+P1_OLD_SEEK={"status":409,"error":"stale_view"}
+P1_NEW_DOC_SEEK={"status":200,"viewId":"wf-2-1700000000000","version":1}
+RESULT P1_GET_IGNORES_VIEWID=PASS
+RESULT P1_REFRESH_SAME_DOC=PASS
+RESULT P1_OLD_VERSION_409=PASS
+RESULT P1_NEW_DOC_USABLE=PASS
+P2_PUT_STRING_BADJSON={"status":200,"stored":"[\"[bad-json\"]"}
+P2_PUT_ARRAY_BADJSON={"status":200,"stored":"[\"touhou\",\"[bad-json\"]"}
+P2_PARSE_BAD_JSON={"threw":"SyntaxError","missingNull":[],"missingUndefined":[]}
+RESULT P2_ROUNDTRIP_BADJSON_AS_TAG=PASS
+RESULT P2_BAD_JSON_THROWS=PASS
+P2_TAGS_FROM_WRITER={"status":200,"items":4,"workIds":[1,2,3,4],"tags":["[bad-json","touhou"]}
+RESULT P2_TAGS_ROUNDTRIP=PASS
+P2_TAGS_BAD_DB={"status":500,"body":{"error":"Unexpected token 'b', \"[bad-json\" is not valid JSON"}}
+RESULT P2_BAD_DB_500=PASS
+P3_STORE_KEYS=["freeze","seek","anchorByCurrent"]
+P3_VIEW_KEYS=["buildView","seekPage","locateRevealTarget"]
+P3_TYPEOF={"currentSnapshot":"undefined","currentHead":"undefined"}
+RESULT P3_ACCESSORS_GONE=PASS
+P3_FREEZE_V1={"viewId":"wf-1-1700000000000","version":1,"items":2}
+P3_SEEK_AFTER_REFRESH={"ok":true,"workIds":[1,2,3]}
+RESULT P3_SEEK_BY_DOC_ID=PASS
+
+R13A_FAILURES=0
+EXIT=0
+
+== r13-b.mjs (M2S8-04) ==
+P4_BEFORE={"card":{"width":416,"height":312},"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":[],"coverCount":0,"coverTransform":"none","cardTransform":"none","sourceTransform":"none","source":{"x":384.09,"y":56,"width":39.91,"height":22,"visibleArea":877.94},"actions":{"x":8,"y":339.5,"width":416,"height":28.5,"visibleArea":11856}}
+P4_AFTER={"card":{"width":416,"height":312},"cardChildren":["post-image-v","posts-image-type","posts-image-wh","posts-image-actions"],"coverChildren":[],"coverCount":0,"coverTransform":"matrix(0, 1, -1, 0, 0, 0)","cardTransform":"none","sourceTransform":"none","source":{"x":384.09,"y":56,"width":39.91,"height":22,"visibleArea":877.94},"actions":{"x":8,"y":339.5,"width":416,"height":28.5,"visibleArea":11856}}
+RESULT P4_CARD_CHILDREN_FLAT=PASS
+RESULT P4_COVER_EMPTY=PASS
+RESULT P4_TRANSFORM_ONLY_COVER=PASS
+RESULT P4_SOURCE_VISIBLE_AFTER=PASS
+RESULT P4_SOURCE_GEOMETRY_SAME=PASS
+RESULT P4_ACTIONS_GEOMETRY_SAME=PASS
+
+R13B_FAILURES=0
+EXIT=0
+
+== r13-c.mjs (锚点断言) ==
+C_ANCHOR_BEFORE="1"
+C_ANCHOR_AFTER="1"
+C_ANCHOR_TYPES={"before":"string","after":"string"}
+C_OLD_EXPR_WOULD_BE={}
+RESULT C_ANCHOR_REAL_VALUE=PASS
+EXIT=0

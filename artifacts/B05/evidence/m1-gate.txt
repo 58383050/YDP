@@ -1,0 +1,39 @@
+== E02 迁移幂等（同一库连跑两次 migrate，v1/v2 须相等且不报错；列/索引与方案 §4 一致） ==
+MIGRATE_RUN1 user_version = 16
+MIGRATE_RUN2 user_version = 16
+WORK_SOURCE_COLS = id,work_id,source,source_pid,status,origin_url,posted_at
+INDEXES = sqlite_autoindex_work_source_1,idx_work_source_posted_at
+HAS_POSTED_AT = true  HAS_IDX_POSTED_AT = true
+
+== E07 体积出口（12 种代码扩展名，>20000 B 计数必须为 0） ==
+CODE_FILES=359
+COUNT_GT20K=0
+
+== 四校验器末行 ==
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=858
+
+== git status --porcelain -- src tests 条数 ==
+104
+
+== 本批新增/修改文件（git status 过滤 B05 相关） ==
+ M src/server/crawl/repository.js
+ M src/server/identity/binding.js
+ M src/server/main.js
+ M src/server/platform/adapters/danbooru.js
+ M src/server/platform/adapters/yandere.js
+ M src/server/platform/works/admission.js
+ M src/server/platform/works/backfill.js
+ M src/web/main.js
+ M tests/unit/platform/m7-negatives.test.js
+?? src/server/crawl/startup.js
+?? src/server/crawl/task-routes.js
+?? src/server/db/migrations/016_waterfall_meta.sql
+?? src/server/waterfall/
+?? tests/integration/crawl/page-facts-backfill.test.js
+?? tests/integration/crawl/task-routes-round.test.js
+?? tests/integration/crawl/task-routes.test.js
+?? tests/integration/waterfall/
+?? tests/unit/waterfall/

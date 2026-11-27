@@ -1,0 +1,28 @@
+﻿M5 主控 gate 实跑记录（非作者输出）
+time=2026-11-14 05:18:07
+candidate: FILES=349 TOTAL_BYTES=2522218 MANIFEST_SHA256=1ae8b33e23d9fbcf30127159f49074a5c4918d9de568c2f17241ed6cf21ec5d0
+
+== node --test ==
+
+鈩?tests 871
+鈩?pass 870
+鈩?fail 0
+鈩?skipped 1
+
+
+
+== size (code ext) ==
+code_over20000=0
+== validators ==
+PASS V1鈥揤7
+PASS S6 鍚庡彂闇€姹傚搴?鈥?19 鏉?PASS SCHEDULE锛?5 椤?/ 1120 鏉?/ 鍚庡彂 19锛?
+PASS BATCH-TABLE B04
+PASS ZERO-READER keys=827
+
+== build ==
+[32m鉁?built in 14.01s[39m
+
+== playwright ==
+
+  217 passed (1.1m)
+

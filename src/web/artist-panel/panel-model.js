@@ -1,18 +1,7 @@
 // 画师侧栏的行数据派生与筛选/分组纯函数（seq 143/186/474/512）：无 Vue 依赖、无 DOM 依赖、
 // 无网络依赖，领域判定可在 node --test 下脱离 UI 执行（tests/unit/web/artist-panel-model.test.js）。
-// 组件（ArtistPanel.vue）只做渲染与事件接线；检索/异常/浮层宿主语义仍在组件，本文件只承载
+// 组件只做渲染与事件接线；检索由 misc-search/artist-search.js 承载，本文件只承载
 // 「从行数据到可见条目」的派生规则。
-
-// 检索输入的两种提交形态：完整 URL 走 POST /identify（C12：一次提交一次出网）；
-// 其余按本地只读检索处理（名称经既有查询面、平台+UID 精确等值），输入过程不发请求。
-export function asHttpUrl(text) {
-  try {
-    const url = new URL(text);
-    return url.protocol === 'http:' || url.protocol === 'https:' ? url : null;
-  } catch {
-    return null;
-  }
-}
 
 // [选择] UID 输入允许带单字母平台前缀（P:123 / Y/123），不带前缀时按账号 UID 等值匹配；
 // 两种形态都只与已入库账号记录做等值比较（不模糊、不推断平台）。

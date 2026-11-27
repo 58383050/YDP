@@ -1,0 +1,30 @@
+
+== M2S6-01 GEOMETRY ==
+GEOMETRY=[{"workId":1,"resolution":"800x600","gridWidth":1264,"cols":3,"cardWidth":416,"cardHeight":312,"expectedHeight":312,"errorPx":0,"span":"span 320","gap":"8px"},{"workId":2,"resolution":"600x900","gridWidth":1264,"cols":3,"cardWidth":416,"cardHeight":624,"expectedHeight":624,"errorPx":0,"span":"span 632","gap":"8px"},{"workId":3,"resolution":"800x16000","gridWidth":1264,"cols":3,"cardWidth":416,"cardHeight":8320,"expectedHeight":8320,"errorPx":0,"span":"span 8328","gap":"8px"}]
+GEOMETRY_MAX_ABS_ERROR=0
+
+== M2S6-02 REMOUNT ==
+REMOUNT_NEW={"oldVersion":1,"freshVersion":1,"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pendingPage":null,"error":""}
+REMOUNT_OLD_ARRIVED={"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"pendingPage":null,"error":""}
+REMOUNT_LOAD={"status":200,"viewId":"wf-2-1700000000000","version":1,"page":2,"items":46,"pendingPage":null,"error":""}
+
+== M2S6-03 BLACKLIST ==
+BLACKLIST_REMOVE_COMMITTED={"chips":0,"items":12,"writes":1}
+BLACKLIST_LATE_ADD={"writes":[{"order":1,"value":["touhou"]},{"order":2,"value":[]}],"uiChips":0,"stored":"[]","items":12,"message":0}
+
+== M2S6-04 RESTART ==
+BEFORE_RESTART={"stored":"strict","strict":"strict"}
+NEW_PROCESS_NEW_BROWSER={"stored":"strict","queryStrict":"strict","browserPreferenceRequests":["GET"],"strict":"strict","active":1,"items":40}
+
+== M2S6-05 TABS ==
+TAB_ONE={"viewId":"wf-1-1700000000000","version":1,"page":1,"items":40,"error":""}
+TAB_TWO={"viewId":"wf-2-1700000000000","version":1,"page":1,"items":40,"error":""}
+TAB_ONE_LOAD={"status":200,"server":{"viewId":"wf-1-1700000000000","page":2,"items":5},"viewId":"wf-1-1700000000000","version":1,"page":2,"items":45,"error":""}
+
+== M2S6-06 OPEN ==
+OPEN_EVENT_CONSUMERS={"cardListeners":["reveal","ctx"],"masonryListeners":["ctx","reveal"],"coverRole":null,"coverTabindex":null,"coverCursor":"auto"}
+
+== M2S6-07 PREF ==
+PREF_WRITER={"accepted":[{"input":"","stored":"[]"},{"input":"not-json","stored":"[\"not-json\"]"},{"input":"[bad-json","stored":"[\"[bad-json\"]"},{"input":["touhou","hakurei_reimu"],"stored":"[\"touhou\",\"hakurei_reimu\"]"},{"input":[],"stored":"[]"}],"rejected":[{"input":3,"status":400},{"input":[3],"status":400},{"input":{},"status":400}],"malformedJsonFromAcceptedWrites":0,"uiBadJsonFallbackPresent":false,"missingValueBranchPresent":true}
+
+M2S6_PROBES: PASS 7/7

@@ -1,0 +1,10 @@
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+const local=p=>import(pathToFileURL(path.resolve(p)).href);
+const {parseBlacklistPref}=await local('src/server/waterfall/prefs.js');const {applyBlacklist}=await local('src/server/waterfall/filter.js');
+const f=fs.readFileSync('src/server/waterfall/filter.js','utf8'),v=fs.readFileSync('src/server/waterfall/view.js','utf8');
+assert.ok(f.includes('(blacklist ?? []).map'));assert.ok(v.includes('return parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST));'));
+const cards=[{workId:1,tags:['touhou']},{workId:2,tags:['foo']}];
+console.log('BLACKLIST_PRODUCER='+JSON.stringify([null,undefined,'[]','["touhou"]'].map(x=>{const a=parseBlacklistPref(x);assert.ok(Array.isArray(a));return {stored:x===undefined?'<undefined>':x,array:Array.isArray(a),value:a,kept:applyBlacklist(cards,a).map(c=>c.workId)};})));
+console.log('BLACKLIST_REPAIR_SITE='+JSON.stringify(f.split(/\r?\n/).filter(l=>l.includes('(blacklist ?? [])'))));
+console.log('BLACKLIST_NO_PRODUCER_INPUT='+JSON.stringify({nullKept:applyBlacklist(cards,null).map(c=>c.workId),undefinedKept:applyBlacklist(cards,undefined).map(c=>c.workId)}));
+console.log('BLACKLIST_BOUNDARY_COMPLETED');

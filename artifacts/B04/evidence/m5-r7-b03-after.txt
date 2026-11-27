@@ -1,0 +1,38 @@
+# B03 绿态证据（改后）——五项无外部消费者的模块导出已去 export
+# 记录时间 2026-11-14；cwd = 仓库根
+
+## 1) 派单字面命令（原样照抄）
+$ grep -rn "export const DANBOORU_ORIGIN\|export const PIXIV_ORIGIN\|export const YANDE_ORIGIN\|export function identify\|export function listForPanel" src tests
+（无输出）
+grep exit=1，命中 0 行。
+
+## 2) 校正命令（覆盖全部五项，含 async function identify）
+$ grep -rnE "export (const (DANBOORU_ORIGIN|PIXIV_ORIGIN|YANDE_ORIGIN)|async function identify|function listForPanel)" src tests
+（无输出）
+grep exit=1，命中 0 行。
+
+## 3) 改后落点（符号仍存在、仅去 export / 删死常量）
+$ grep -rn "DANBOORU_ORIGIN\|PIXIV_ORIGIN\|YANDE_ORIGIN\|async function identify\|listForPanel" src
+src/server/artist-panel/query.js:84:    // societies 读面经组合根注入（identity/societies.js#listForPanel，本文件不 import identity/societies）。
+src/server/artist-panel/query.js:85:    societies: societies ? societies.listForPanel() : [],
+src/server/identity/identify.js:47:async function identify(repo, input = {}) {
+src/server/identity/societies.js:21:    listForPanel: () => listForPanel(repo),
+src/server/identity/societies.js:80:function listForPanel(repo) {
+src/server/platform/adapters/danbooru.js:8:const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
+src/server/platform/adapters/danbooru.js:10:export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {}) {
+src/server/platform/adapters/pixiv.js:14:const PIXIV_ORIGIN = 'https://www.pixiv.net';
+src/server/platform/adapters/pixiv.js:16:export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
+# 全仓已无 YANDE_ORIGIN 符号（yandere.js 第 11 行死常量整行删除，同文件零使用，不留死常量）。
+# query.js:85 的 societies.listForPanel() 是注入对象的方法，非本模块级导出消费者。
+
+$ node --input-type=module -e "import {createIdentifyRoutes} from './src/server/identity/identify.js'; import {createSocietyServices} from './src/server/identity/societies.js'; import {createDanbooruClient} from './src/server/platform/adapters/danbooru.js'; import {createPixivClient} from './src/server/platform/adapters/pixiv.js'; import {createMoebooruClient} from './src/server/platform/adapters/yandere.js'; console.log('SMOKE OK', [createIdentifyRoutes,createSocietyServices,createDanbooruClient,createPixivClient,createMoebooruClient].every(f=>typeof f==='function'));"
+SMOKE OK true
+
+## 4) 未用禁止手法核验
+# 未新增任何调用点；未使用 export *；未新建文件/兼容层。
+$ grep -rn "export \*" src/server/platform/adapters src/server/identity
+（无输出）
+
+结论：五项模块级 export 全部消除；danbooru/pixiv 常量降为文件内私有并仍作默认参数，
+identify/listForPanel 降为文件内私有函数并保留同文件调用，YANDE_ORIGIN 死常量删除。
+红态 5 命中（字面 4 + 校正补 1）→ 绿态 0 命中。

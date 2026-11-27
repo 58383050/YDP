@@ -11,6 +11,8 @@ const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const SERVER = path.join(ROOT, 'src', 'server');
 const ATTRIBUTION = 'src/server/attribution/';
 const MAIN = 'src/server/main.js';
+// B05 M3：装配段下沉后的第二组合根（只接线，不承载域语义）。
+const ROUTES = 'src/server/http/routes.js';
 
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 
@@ -55,7 +57,7 @@ test('第 3 项 attribution 只依赖 db / errors / 域内 / §3.3 登记的两�
 
 test('第 3 项 无反向依赖：library / artist-panel / identity / account-health 均不 import attribution', () => {
   for (const [f, deps] of graph) {
-    if (f.startsWith(ATTRIBUTION) || f === MAIN) continue;
+    if (f.startsWith(ATTRIBUTION) || f === MAIN || f === ROUTES) continue;
     for (const dep of deps) {
       assert.equal(dep.startsWith(ATTRIBUTION), false, `${f} 不得反向依赖 ${dep}`);
     }

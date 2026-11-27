@@ -1,0 +1,37 @@
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\waterfall\waterfall.spec.js:218:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 (5.6s)
+
+
+  1) [chromium] › tests\e2e\waterfall\waterfall.spec.js:218:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 ──────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('[data-testid^="waterfall-item-"]')
+    Expected: 12
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('[data-testid^="waterfall-item-"]') with timeout 5000ms
+      - waiting for locator('[data-testid^="waterfall-item-"]')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      223 |   await page.getByTestId('filter-strict').click(); // onStrictChange → refreshView
+      224 |   // 旧已提交页面不得被顶掉：卡片仍在、仍可交互（hover 动作条），且没有整页错误块
+    > 225 |   await expect(items).toHaveCount(12);
+          |                       ^
+      226 |   const firstCard = items.first();
+      227 |   await expect(firstCard.getByTestId('card-cover')).toBeVisible();
+      228 |   await firstCard.hover();
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\waterfall.spec.js:225:23
+
+    Error Context: test-results\waterfall-waterfall-122-刷新失败保留旧已提交页面可用并给出错误提示-chromium\error-context.md
+
+    Error Context: test-results\waterfall-waterfall-122-刷新失败保留旧已提交页面可用并给出错误提示-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\waterfall\waterfall.spec.js:218:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示 ───────────

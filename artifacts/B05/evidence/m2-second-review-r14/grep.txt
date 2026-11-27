@@ -1,0 +1,6 @@
+﻿src/web/waterfall/layout-model.js:49:  const tops = new Array(columns).fill(0);
+src/web/waterfall/layout-model.js:52:    for (let i = 1; i < columns; i += 1) {
+src/server/waterfall/filter.js:13:  const words = blacklist.map((w) => String(w).toLowerCase());
+src/web/waterfall/WaterfallMasonry.vue:40:    items: { type: Array, required: true },
+src/web/waterfall/waterfall-model.js:26:  const first = items.find((c) => c.workId != null);
+src/web/waterfall/waterfall-model.js:36:  return card.sources.find(

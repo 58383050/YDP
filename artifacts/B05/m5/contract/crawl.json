@@ -1,0 +1,273 @@
+{
+  "domain": "crawl",
+  "modules": [
+    {
+      "id": "crawl/engine",
+      "path": "src/server/crawl/engine.js",
+      "kind": "server",
+      "problem": "执行抓取任务并在既有流程中接相似与封面阶段",
+      "exports": [
+        "createEngine",
+        "executeTask",
+        "runTasks"
+      ],
+      "dependsOn": [
+        "crawl/scheduler#complete",
+        "crawl/scheduler#failRetryable",
+        "crawl/scheduler#claimNext",
+        "crawl/scheduler#atBoundary",
+        "crawl/gates-release#submitCandidate",
+        "similarity/admission#similarity",
+        "crawl/task-steps#processRecord",
+        "crawl/task-steps#afterTask"
+      ],
+      "changeReason": "GM-300/303/325 抓取执行循环的相似接缝",
+      "seqs": [
+        683,
+        686
+      ],
+      "sourceRef": "§4:735, §1:21, §1:24, §2:526, §2:634-635",
+      "notes": "pairs.similarity 与 pairs.cover 待依赖 @B06；未供货时本模块仍构造但跳过两段。"
+    },
+    {
+      "id": "crawl/task-steps",
+      "path": "src/server/crawl/task-steps.js",
+      "kind": "server",
+      "problem": "执行单记录流水线并在收尾触发部分发布推进",
+      "exports": [
+        "processRecord",
+        "afterTask"
+      ],
+      "dependsOn": [
+        "crawl/gates-release#advancePartialRelease",
+        "crawl/repository#markScanExhausted"
+      ],
+      "changeReason": "GM-325 部分发布推进与扫描取尽事实",
+      "seqs": [],
+      "sourceRef": "§4:736, §2:567-570, §2:631",
+      "notes": ""
+    },
+    {
+      "id": "crawl/drain",
+      "path": "src/server/crawl/drain.js",
+      "kind": "server",
+      "problem": "串行化抓取任务与重扫 kick 并只在链内续跑",
+      "exports": [
+        "requestDrain"
+      ],
+      "dependsOn": [
+        "crawl/scheduler#claimNext",
+        "crawl/scheduler#countClaimableIncrementalTasks"
+      ],
+      "changeReason": "GM-303/325 唯一 drain 编排与退避重入",
+      "seqs": [
+        686,
+        755
+      ],
+      "sourceRef": "§4:737, §1:24, §1:32, §2:576, §3:712",
+      "notes": ""
+    },
+    {
+      "id": "crawl/rescan-execution",
+      "path": "src/server/crawl/rescan-execution.js",
+      "kind": "server",
+      "problem": "认领执行重扫队列项并关联每次执行所属轮",
+      "exports": [
+        "promoteFailedRescan",
+        "claimNextRescan",
+        "executeRescanEntry"
+      ],
+      "dependsOn": [
+        "crawl/repository#promoteFailedRescan",
+        "crawl/repository#claimNextRescan",
+        "crawl/repository#ensureTask",
+        "crawl/repository#rescanRoundsOf",
+        "crawl/drain#requestDrain"
+      ],
+      "changeReason": "GM-325 重扫执行与执行轮关联",
+      "seqs": [
+        755
+      ],
+      "sourceRef": "§4:738, §1:32, §2:570, §2:576",
+      "notes": ""
+    },
+    {
+      "id": "crawl/scheduler",
+      "path": "src/server/crawl/scheduler.js",
+      "kind": "server",
+      "problem": "按档位认领任务并排除被重扫持有的排队任务",
+      "exports": [
+        "createScheduler",
+        "stage",
+        "complete",
+        "failRetryable",
+        "ensureTask",
+        "claimNext",
+        "atBoundary",
+        "countClaimableIncrementalTasks",
+        "isClaimable"
+      ],
+      "dependsOn": [
+        "crawl/repository#ensureTask"
+      ],
+      "changeReason": "GM-325/326 认领守卫与执行轮关联",
+      "seqs": [],
+      "sourceRef": "§4:739, §2:574-576",
+      "notes": ""
+    },
+    {
+      "id": "crawl/gates-release",
+      "path": "src/server/crawl/gates.js",
+      "kind": "server",
+      "problem": "判定已扫描完成组并把候选迁入唯一发布判定",
+      "exports": [
+        "createGates",
+        "submitCandidate",
+        "advancePartialRelease",
+        "partialReleaseEligible",
+        "markScanComplete",
+        "applySimilarity"
+      ],
+      "dependsOn": [
+        "crawl/repository#listWorksByState",
+        "crawl/repository#roundHasUnsettledTasksForArtist",
+        "crawl/repository#countPendingWorksForArtist",
+        "crawl/repository#hasUnsettledRescanForArtistRound",
+        "crawl/repository#hasUnfinishedRescanScanForArtistRound",
+        "similarity/repository#listPairFailures",
+        "similarity/cover-state#createCoverStateReader"
+      ],
+      "changeReason": "GM-324/325/326 部分发布推进与唯一入流",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:740, §1:21, §2:567-575",
+      "notes": "coverStatesOf 与 coverStatesOfPair 经组合根注入，待依赖 @B06。"
+    },
+    {
+      "id": "crawl/gates-recovery",
+      "path": "src/server/crawl/gates.js",
+      "kind": "server",
+      "problem": "启动时按同一资格判定恢复未关轮的待发布组",
+      "exports": [
+        "recoverPartialRelease"
+      ],
+      "dependsOn": [
+        "crawl/gates-release#partialReleaseEligible",
+        "crawl/repository#listRoundsByStatus",
+        "crawl/repository#listWorksByState"
+      ],
+      "changeReason": "GM-325 启动恢复推进",
+      "seqs": [
+        683
+      ],
+      "sourceRef": "§4:741, §1:21, §2:571-575",
+      "notes": ""
+    },
+    {
+      "id": "crawl/repository",
+      "path": "src/server/crawl/repository.js",
+      "kind": "server",
+      "problem": "维护抓取持久事实并提供画师维度只读查询",
+      "exports": [
+        "createCrawlRepository",
+        "latestTaskRoundForArtist",
+        "roundHasUnsettledTasksForArtist",
+        "countPendingWorksForArtist",
+        "hasUnsettledRescanForArtistRound",
+        "hasUnfinishedRescanScanForArtistRound",
+        "markScanExhausted",
+        "listWorksByState",
+        "listRoundsByStatus",
+        "listPublishedPages",
+        "listPendingWorks",
+        "claimNextRescan",
+        "rescanRoundsOf",
+        "enqueueRescan",
+        "ensureTask",
+        "promoteFailedRescan"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-325/326 画师维度只读查询与重扫事实",
+      "seqs": [
+        683,
+        687,
+        755
+      ],
+      "sourceRef": "§4:742, §1:21, §1:25, §1:32, §2:806",
+      "notes": ""
+    },
+    {
+      "id": "crawl/routes",
+      "path": "src/server/crawl/routes.js",
+      "kind": "server",
+      "problem": "提交重扫队列后触发同一 drain 入口",
+      "exports": [
+        "createCrawlRoutes"
+      ],
+      "dependsOn": [
+        "crawl/queue#submit",
+        "crawl/drain#requestDrain"
+      ],
+      "changeReason": "GM-325 重扫提交后 kick",
+      "seqs": [
+        755
+      ],
+      "sourceRef": "§4:743, §1:32, §2:576",
+      "notes": ""
+    },
+    {
+      "id": "crawl/queue",
+      "path": "src/server/crawl/queue.js",
+      "kind": "server",
+      "problem": "合并重扫提交并恢复排队状态",
+      "exports": [
+        "createRescanQueue",
+        "submit",
+        "recover"
+      ],
+      "dependsOn": [
+        "crawl/repository#enqueueRescan"
+      ],
+      "changeReason": "GM-325 重扫队列提交与恢复",
+      "seqs": [
+        755
+      ],
+      "sourceRef": "§4:744, §1:32, §2:576",
+      "notes": ""
+    },
+    {
+      "id": "crawl/port-observation-repository",
+      "path": "src/server/crawl/port-observation-repository.js",
+      "kind": "server",
+      "problem": "承载抓取仓库拆分出的端口观测读写面",
+      "exports": [
+        "createPortObservationRepository"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-325 抓取仓库按功能边界拆分",
+      "seqs": [],
+      "sourceRef": "§4:745, §4:742, §4:797",
+      "notes": ""
+    },
+    {
+      "id": "crawl/rescan-partial-release-test",
+      "path": "tests/integration/crawl/rescan-partial-release.test.js",
+      "kind": "test",
+      "problem": "验证重扫取尽后成功项先入流且失败项继续重试",
+      "exports": [],
+      "dependsOn": [
+        "crawl/gates-release#advancePartialRelease",
+        "crawl/gates-release#partialReleaseEligible",
+        "crawl/repository#markScanExhausted",
+        "crawl/repository#rescanRoundsOf"
+      ],
+      "changeReason": "GM-325 部分发布与扫描取尽",
+      "seqs": [
+        755
+      ],
+      "sourceRef": "§4:781, §1:32, §1:33, §2:628",
+      "notes": ""
+    }
+  ]
+}

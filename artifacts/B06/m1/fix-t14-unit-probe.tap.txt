@@ -1,0 +1,183 @@
+✖ 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀 (187.2982ms)
+✔ 1030 Y 站命名输出 yande.re <yid> <tags...>.<ext> (1.5021ms)
+✔ 1030 Y 站无标签回退不留尾随空格 (0.2158ms)
+✔ 1030 Y 站标签非法字符经既有清洗 (0.1498ms)
+✔ 1030 P/D 格式保持不变 (0.1253ms)
+✔ 1030 Y 站冲突去重保留编号与扩展名 (0.3324ms)
+✔ 1030 图库解析：新 Y 名 identityOf → Y/yid/pageIndex=null (1.028ms)
+✔ 1030 图库解析：冲突后缀 -N 识别为同一身份 (0.322ms)
+✔ 1030 旧格式解析不破（Y 旧名/D/P） (0.3135ms)
+✔ 1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其余标签 (0.4178ms)
+✔ 1030 replaceArtistName：新 Y 名无匹配不改名 (0.3316ms)
+✔ 1031 失败无限自动重试，成功后不重下，且无暂停取消入口 (1667.3102ms)
+✔ 1066 缺登录会话时停在原来源，不跨站取图 (2.0752ms)
+✔ 1066 对照：有会话而源站 429 时同样停在 P，不换站 (0.3366ms)
+✔ 1066 对照：会话可用时正常返回 P 站原图 (0.2883ms)
+✔ 1066 P 原图取件头为 Pixiv 站点；其他来源不附加 (3.1108ms)
+✔ 1066 注入的取件头进入流式请求 (20.3623ms)
+✔ 1066 32MiB 是同尺寸小版触发阈值，不是下载上限 (1.6848ms)
+✔ 1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图 (1.5422ms)
+✔ 1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定 (29.0262ms)
+✔ 1066 选中版本经服务落任务、保留原字节与扩展名 (370.7797ms)
+✔ 1066 无 Content-Length 的分块响应按实际字节接收 (6.6804ms)
+✔ 1066 声明字节与实际不符仍失败 (1.852ms)
+✔ 1066 无 Content-Length 的截断原图不得结为完整，临时文件一并清除 (47.8706ms)
+✔ 1066 完整原图在同一路径上仍成功并可提交 (141.0451ms)
+✔ 1066 取件逐块交付，不整份进内存 (8.7752ms)
+✔ 1066 块间停滞按 idle 时限失败，且错误可区分于总超时 (25.5621ms)
+✔ 1066 实际字节与 Content-Length 不符即失败，不落半份文件 (26.3047ms)
+✔ 1066 流式落盘经 transfer 返回真实尺寸与内容键 (24.4892ms)
+✔ 1066 选定版本真实扩展名回写目标路径，不再触发 format_mismatch (335.2825ms)
+✔ 1066 流式失败不留半份文件，按既有重试链恢复为成功 (24.9212ms)
+✔ 1066 小版缺体积证据时不误选，按原图安全流式 (4.2103ms)
+✔ 1066 小版体积缺失（空串/NaN）同样不构成更小依据 (1.4843ms)
+✔ 1066 有体积证据的同尺寸小版仍优先（正例不退化） (0.6069ms)
+✔ 1070 未完成与失败任务重启后恢复，已完成不重下，且无暂停取消入口 (461.2569ms)
+✔ 708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员 (99.0294ms)
+✔ 708 无显式点击不建立任务，显式点击只建立被点的那一条 (291.4318ms)
+✔ 708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用 (5.4554ms)
+✖ 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId (326.1602ms)
+✖ 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写） (250.5072ms)
+✔ 709 相似簇请求只落选中成员，其余簇成员不建立任务 (330.2543ms)
+✔ 710 本地同作品同页完整文件存在则跳过建任务，已下载状态不变 (299.5663ms)
+✔ 711 页键解释唯一：具名 p<n> 取序号，其余为 null (2.1524ms)
+✔ 711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\d+)$ 解析 (130.381ms)
+✔ 711 多页作品只落被点页，其他页不建任务 (278.265ms)
+✔ 712 批量请求被拒绝且不落任何任务，单张请求仍可用 (291.7805ms)
+✔ 712 已解析单位入口无批量词汇，批量判定只在请求面一处 (235.9369ms)
+✔ 713 进行中仍可建第二个独立任务，两条同时运行 (272.5474ms)
+✔ 714 失败自动重试且无暂停/取消公开面 (3446.3074ms)
+✔ 715 重启后未完成（pending/running）任务自动恢复并完成 (292.3202ms)
+✔ 716 落盘字节与来源一致、扩展名保持原格式，显式转换被拒 (249.3226ms)
+✔ 717 进度面板带角标、可展开，失败任务保留并自动重试 (273.2423ms)
+✔ 717 在办状态唯一：面板分类与仓储有效任务查询同源 (305.266ms)
+✔ 718 完成后移出运行面板、本次运行历史可见，重启后面板不续列但管理历史仍在 (267.2168ms)
+✔ 719 终止该画师未完成任务，其他画师不受影响，已成任务不落历史 (271.535ms)
+✔ 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功 (464.6316ms)
+✔ 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成 (517.9429ms)
+✔ 720 高度不足 770 视为错误规格：不落盘 (348.9159ms)
+✔ 720 宽高同时达到 1700x770 才完成并原字节落盘 (404.7757ms)
+✔ 720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语义重试 (599.2555ms)
+✔ 721/726/735 最新版与首扫归版是两个问题：最新只答当前行，归版只答字节属于哪行 (248.1419ms)
+✔ 721 目标路径已有真实原始文件（未登记索引）时跳过建任务 (260.0048ms)
+✔ 721 只有索引记录而磁盘文件缺失时不算真实完整，仍建任务重下 (297.2529ms)
+✔ 722 损坏本地原图不被自动检测/重下/修复，文件原样保留 (313.4069ms)
+✔ 722 下载域不提供自动损坏处理公开面 (236.8327ms)
+✔ 723 重复点击沿用同一任务；同作品不同页各自建任务 (303.7307ms)
+✔ 723 等待自动重试的失败任务仍是有效任务，不会重复建 (324.4243ms)
+✔ 724 下载进度只复用既有可展开面板，不复制第二套进度控件或端点 (316.16ms)
+✔ 725 失败后仅由既有自动重试机制再次执行，无立即重试人工入口 (335.8406ms)
+✔ F3 目标目录占用名只有一份实现，准入与回落路径共同消费 (2.5233ms)
+✔ F2 服务模块只导出请求准入公开面，不保留旧名别名 (1.6479ms)
+✔ 726 同画师跨平台内容键一致时共享已下载状态 (335.32ms)
+✔ 726 同作品同页的不同内容版本分别管理，不因视觉相似共享状态 (309.2314ms)
+✔ 726 既有本地文件按实际字节摘要验证一致后可共享状态 (238.973ms)
+✔ 727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY 筛选不变 (267.2403ms)
+✔ 728 内容摘要算法唯一：md5 值固定，流式与整包同键 (22.8598ms)
+✔ 728 writer 不另写哈希：摘要工厂只从 content-key.js 取 (4.7397ms)
+✔ 728 同一图片已在队列时不重复建任务，沿用原任务 (317.2372ms)
+✔ 728 新选择加入现有队列，按序排在已排队任务之后 (298.3743ms)
+✔ 729 重启保留成功文件，仅恢复未完成任务 (350.0305ms)
+✔ 730 失败后重试从头取整份并覆盖残留，成功后不再重下 (304.306ms)
+✔ 731 断网期间不空转、任务留队，恢复后自动完成 (296.8662ms)
+✔ 732 取件未结束时请求已返回，后台继续且可在任意时刻查进度 (305.2388ms)
+✔ 733 下载与失败保持可见，成功进可展开历史且不删文件，重启只清面板历史 (279.6923ms)
+✔ 734 新图排在旧队列后，前一张完成才逐张按序推进 (319.2648ms)
+✔ 734 已发任务失败后不限次数自动重试，任务行只有一条 (966.031ms)
+✔ 735 目标路径已有完整文件时跳过，不重下、不复制、不替换 (198.6248ms)
+✔ 735 内容完全一致的本地文件在别处时跳过，不在目标路径复制一份 (157.944ms)
+✖ 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下 (401.1294ms)
+✖ 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动 (216.637ms)
+ℹ tests 90
+ℹ suites 0
+ℹ pass 85
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4947.5788
+
+✖ failing tests:
+
+test at tests\unit\download\1030-site-naming.test.js:8:1
+✖ 1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀 (187.2982ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/1030-site-naming.test.js:43:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\download\708-platform-identity.test.js:32:1
+✖ 708/1030 已知来源缺平台身份即拒绝建任务，不退回 workId (326.1602ms)
+  Error: invalid_request
+      at badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+      at Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:109:35)
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-platform-identity.test.js:34:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    status: 400
+  }
+
+test at tests\unit\download\708-platform-identity.test.js:40:1
+✖ 708/1030 pageKey 与 pageIndex 不一致即拒绝（同一事实不得两写） (250.5072ms)
+  Error: invalid_request
+      at badRequest (file:///D:/program%20files/tools/codeg-YDP/src/server/errors.js:3:15)
+      at Object.request (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/_fixture.js:115:79)
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/708-platform-identity.test.js:42:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    status: 400
+  }
+
+test at tests\unit\download\737-no-pause-resume-retry.test.js:13:1
+✖ 737 无暂停取消入口；重启恢复未完成任务；失败自动重试；已完成不重下 (401.1294ms)
+  AssertionError [ERR_ASSERTION]: 失败后由自动重试再次执行
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/737-no-pause-resume-retry.test.js:52:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\download\739-session-history.test.js:13:1
+✖ 739 面板历史仅本次运行；重启恢复任务成功后计入本次历史，持久记录与文件不动 (216.637ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'running'
+  - 'pending'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/739-session-history.test.js:37:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'running',
+    expected: 'pending',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

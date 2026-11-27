@@ -94,6 +94,41 @@
     "note": "三份信息量约等于一份（同一 CSS bundle、同一 40 张卡与比例序列）；列数差异不在 DOM 内，列数以 E0 Playwright 实测为准。"
   },
 
+  "pinyin_dictionary": {
+    "kind": "OPEN_SOURCE_DATA_FILE",
+    "purpose": "354/355 拼音派生数据：汉字→标准读音（去声调、ü→v，多音字保留全部读音），供 src/server/search-match.js 单一消费；不引入 npm 运行时依赖。",
+    "package": "pinyin-pro@3.29.5",
+    "upstream": "https://github.com/zh-lx/pinyin-pro",
+    "license": "MIT",
+    "derived_from": "dist/esm/data/dict1.mjs（读音→汉字表，反转为 字→读音集合）",
+    "stored_as": "src/server/pinyin-table.json",
+    "bytes": 266981,
+    "coverage": {
+      "chars": 21132,
+      "note": "数据源 dict1 全部单字条目（CJK 基本区与扩展区凡数据源含标准读音者均在表内，不人为限定区段）；无标准读音的字不产生拼音字母，名称仍可经普通文本包含命中。"
+    },
+    "received_at": "2026-11-13",
+    "handling": "只读数据文件；派生表示不落库、不写别名/账号、不改身份数据。"
+  },
+
+  "tag_cn_dictionary": {
+    "kind": "OPEN_SOURCE_DATA_FILE",
+    "purpose": "seq 41 标签中文辅助翻译映射：英文标签→中文译名，供 src/server/waterfall/routes.js 的 GET /api/waterfall/tag-cn 只读取数与 src/web/waterfall/tag-cn.js 单一消费；不引入 npm 运行时依赖。数据源＝冻结原件 L289 运行时取数的同一上游数据文件（[选择] P5，沿 B04 §11 pinyin_dictionary 先例）。（该端点与 `src/web/waterfall/tag-cn.js` 随 M4 建）",
+    "package": "yandere-masonry（asadahimeka）",
+    "upstream": "https://cdn.jsdelivr.net/gh/asadahimeka/yandere-masonry@main/src/data/all_tags_cn.min.json",
+    "fetched_via": "https://fastly.jsdelivr.net/gh/asadahimeka/yandere-masonry@main/src/data/all_tags_cn.min.json（2026-11-15 施工取数；jsdelivr 主域本机不可达，fastly 为同一 CDN 官方域）",
+    "license": "MIT（随上游仓库）",
+    "stored_as": "src/server/tag-cn.json",
+    "bytes": 388749,
+    "sha256": "d67f7126b3197c3579c7503ad0899bbd4356283601302957fda1c25bd916a4c7",
+    "coverage": {
+      "keys": 11790,
+      "key_form": "下划线形态为主（如 hakurei_reimu），个别条目两形并存；消费端查找顺序＝原形键→空格形键（旧复现 evidence/old-translation-repro.md §2）"
+    },
+    "received_at": "2026-11-15",
+    "handling": "只读数据文件（.json 不进 20 KB 钩子白名单，§14.2 实核口径）；不派生第二份映射、不写别名/账号、不改身份与元数据。"
+  },
+
   "excluded_sources": {
     "rule": "不读取、不参考、不复制、不迁入、不运行旧集成项目、旧补丁链、旧报告（含 D:/program files/tools/codex-yande-pixiv、D:/Tools/sec10-*、D:/program files/tools/wt-r274-e0e1 等）中的实现片段。",
     "also_excluded": [

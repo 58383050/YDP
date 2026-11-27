@@ -1,0 +1,2 @@
+ADMISSION_SAVE {"result":"fulfilled","events":[{"reason":"work_write_rejected","type":null,"label":"未知"},{"reason":"work_write_rejected","type":null,"label":"未知"}],"running":0}
+UNEXPECTED_NULL {"result":"fulfilled","events":[{"reason":"unexpected_at_boundary","type":null,"label":"未知"},{"reason":"unexpected_at_boundary","type":null,"label":"未知"}],"running":0}

@@ -1,0 +1,148 @@
+
+Running 7 tests using 1 worker
+
+[1/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:30:1 › SUP-03 确证空历史：分组标题本身禁用/低强调＋「暂无记录」；点击键盘均不展开；无假轮次/空白卡/无数据页码
+[2/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:58:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变
+  1) [chromium] › tests\e2e\dashboard\task-sup.spec.js:58:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('task-history-pager')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('task-history-pager') with timeout 5000ms
+      - waiting for getByTestId('task-history-pager')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      59 |   await open(page, { rounds: 45 });
+      60 |   await page.getByTestId('task-group-head-history').click();
+    > 61 |   await expect(page.getByTestId('task-history-pager')).toHaveCount(1); // 真的有页码条才谈得上翻页
+         |                                                        ^
+      62 |   const base = await page.getByTestId('task-history-round').count(); // 第 1 页＝20 轮
+      63 |   expect(base).toBe(20);
+      64 |   const summaryBefore = await page.getByTestId('task-group-body-lastRound').count(); // 0（当前打开历史组）
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-sup.spec.js:61:56
+
+    Error Context: test-results\dashboard-task-sup-SUP-07--caaa1-返10次：请求计数、任务状态、轮次成果、整轮汇总四不变-chromium\error-context.md
+
+
+[3/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:90:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变
+  2) [chromium] › tests\e2e\dashboard\task-sup.spec.js:90:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('task-history-page-3')
+
+
+       98 |   for (let i = 0; i < 5; i += 1) {
+       99 |     await page.getByTestId('task-group-head-history').click();
+    > 100 |     await page.getByTestId('task-history-page-3').click();
+          |                                                   ^
+      101 |     await expect(page.getByTestId('task-history-round')).toHaveCount(5);
+      102 |     await page.getByTestId('task-history-page-2').click();
+      103 |     await page.getByTestId('task-history-page-1').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-sup.spec.js:100:51
+
+    Error Context: test-results\dashboard-task-sup-SUP-12--cc1ff-抓取-下载-探活计数、后台任务、身份、成果统计四组不变-chromium\error-context.md
+
+
+[4/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:124:1 › SUP-14 切画师/任务：计数不增、任务快照逐项相等、旧轮次不因切换被改写
+[5/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:144:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言）
+  3) [chromium] › tests\e2e\dashboard\task-sup.spec.js:144:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言） 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('task-history-page-3')
+
+
+      153 |   // 切到另一真实任务再切回。
+      154 |   await page.getByTestId('task-group-head-history').click();
+    > 155 |   await page.getByTestId('task-history-page-3').click();
+          |                                                 ^
+      156 |   await expect(page.getByTestId('task-history-round')).toHaveCount(5);
+      157 |   await page.getByTestId('task-history-page-1').click();
+      158 |   await expect(page.getByTestId('task-history-round')).toHaveCount(20);
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-sup.spec.js:155:49
+
+    Error Context: test-results\dashboard-task-sup-SUP-15--695b9-务快照逐项不变（与-SUP-12-14-各自独立断言）-chromium\error-context.md
+
+
+[6/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页
+  4) [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('task-history-pager')
+    Expected: 1
+    Received: 0
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('task-history-pager') with timeout 5000ms
+      - waiting for getByTestId('task-history-pager')
+        14 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      177 |   await open(page, { rounds: 45 });
+      178 |   await page.getByTestId('task-group-head-history').click();
+    > 179 |   await expect(page.getByTestId('task-history-pager')).toHaveCount(1);
+          |                                                        ^
+      180 |   await expect(page.locator('[data-testid^="task-history-page-"]')).toHaveCount(3);
+      181 |   await expect(page.getByTestId('task-history-round')).toHaveCount(20);
+      182 |   await page.getByTestId('task-history-page-3').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-sup.spec.js:179:56
+
+    Error Context: test-results\dashboard-task-sup-244-249-历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页-chromium\error-context.md
+
+
+[7/7] [chromium] › tests\e2e\dashboard\task-sup.spec.js:193:1 › 244/249 页数≤1不渲染页码条（不产生无数据页码）
+  4 failed
+    [chromium] › tests\e2e\dashboard\task-sup.spec.js:58:1 › SUP-07 历史翻页/直达/返回往返10次：请求计数、任务状态、轮次成果、整轮汇总四不变 
+    [chromium] › tests\e2e\dashboard\task-sup.spec.js:90:1 › SUP-12 页码切换/开合重置重复5次：抓取/下载/探活计数、后台任务、身份、成果统计四组不变 
+    [chromium] › tests\e2e\dashboard\task-sup.spec.js:144:1 › SUP-15 切页/切画师前后后台任务快照逐项不变（与 SUP-12/14 各自独立断言） 
+    [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页 
+  3 passed (1.3m)
+
+Running 1 test using 1 worker
+
+[1/1] [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页
+  1) [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('task-history-round')
+    Expected: 20
+    Received: 45
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('task-history-round') with timeout 5000ms
+      - waiting for getByTestId('task-history-round')
+        14 × locator resolved to 45 elements
+           - unexpected value "45"
+
+
+      178 |   await page.getByTestId('task-group-head-history').click();
+      179 |   // 改前是 45 轮全渲染、无页码条：先断渲染条数（改前 Received: 45），再断页码条（改前 0）。
+    > 180 |   await expect(page.getByTestId('task-history-round')).toHaveCount(20);
+          |                                                        ^
+      181 |   await expect(page.getByTestId('task-history-pager')).toHaveCount(1);
+      182 |   await expect(page.locator('[data-testid^="task-history-page-"]')).toHaveCount(3);
+      183 |   await page.getByTestId('task-history-page-3').click();
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\task-sup.spec.js:180:56
+
+    Error Context: test-results\dashboard-task-sup-244-249-历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页-chromium\error-context.md
+
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\task-sup.spec.js:176:1 › 244/249 历史轮次分页：45轮→3页、第3页直达一次到位、切任务回第1页 

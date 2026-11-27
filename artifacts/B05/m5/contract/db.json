@@ -1,0 +1,62 @@
+{
+  "domain": "db",
+  "modules": [
+    {
+      "id": "db/similarity-migration",
+      "path": "src/server/db/migrations/017_similarity.sql",
+      "kind": "server",
+      "problem": "定义相似轮次页对簇成员与完成序的持久结构",
+      "exports": [
+        "similarity_round",
+        "similarity_round_page",
+        "similarity_pair",
+        "similarity_cluster",
+        "similarity_cluster_member"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-304/319 轮次完成事实与簇结构",
+      "seqs": [
+        687
+      ],
+      "sourceRef": "§4:732, §1:25, §2:101, §3:704-705",
+      "notes": ""
+    },
+    {
+      "id": "db/dpy-migration",
+      "path": "src/server/db/migrations/018_dpy.sql",
+      "kind": "server",
+      "problem": "定义 DPY 标记计算批次目标与账号结果的持久结构",
+      "exports": [
+        "dpy_marker",
+        "dpy_computation",
+        "dpy_target",
+        "dpy_account_result"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-122/184 DPY 标记与计算进度结构",
+      "seqs": [
+        758,
+        760
+      ],
+      "sourceRef": "§4:733, §1:35, §1:37, §2:509-512, §3:706-707",
+      "notes": ""
+    },
+    {
+      "id": "db/rescan-origin-migration",
+      "path": "src/server/db/migrations/019_rescan_origin.sql",
+      "kind": "server",
+      "problem": "记录重扫提交轮与实际执行轮的关联事实",
+      "exports": [
+        "rescan_queue.origin_round_id",
+        "rescan_execution_round"
+      ],
+      "dependsOn": [],
+      "changeReason": "GM-325 重扫提交轮与执行轮关联",
+      "seqs": [
+        755
+      ],
+      "sourceRef": "§4:734, §1:32, §2:564, §3:708",
+      "notes": ""
+    }
+  ]
+}

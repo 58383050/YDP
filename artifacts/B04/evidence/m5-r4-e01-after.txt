@@ -1,0 +1,17 @@
+# E01 绿态：父组开合存会话态，切换对象后继承；子详情仍重置
+
+改法：父组开合移入 `store.taskUi.otherOpen`（按面各持一份），切换任务/组件重挂载都不改写（G353）；
+子详情按 G352 由 `other-sources-state.js:44-46` 统一清空。
+还原证明：注入文件 cmp 与注入前备份字节相同；重建产物一致。
+
+命令：`npx playwright test tests/e2e/dashboard/task-other-sources.spec.js`
+
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:17:1 › 334 只有主来源的任务：进度/最近一轮/历史三面都不渲染空的「其他来源」组 (680ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:34:1 › 331/332/333 低频来源 K/Q：三面都进统一父组、默认收起、三主卡身份不变 (607ms)
+  ok 3 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:66:1 › 336/337/338/339 低频子详情可同时展开；切换对象后子详情重置、父组展开态继承 (648ms)
+  ok 4 [chromium] › tests\e2e\dashboard\task-other-sources.spec.js:99:1 › 339 最近一轮面：切到无低频任务再切回，父组展开态继承、子详情重置 (564ms)
+
+  4 passed (4.5s)

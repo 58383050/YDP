@@ -1,0 +1,9 @@
+=== node D:/tmp/m5-check-loc.cjs ===
+rows parsed = 121
+loc with line numbers = 302
+issues = 0
+status = {"in":121}
+duplicate seq = []
+
+=== node D:/tmp/m5-check-symbol.cjs ===
+loc-with-note checked = 154  zero-token-hit = 0

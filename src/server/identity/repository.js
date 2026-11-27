@@ -10,7 +10,7 @@ const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, stat
 const EFFECTIVE_ACCOUNT = "status <> 'archived'";
 
 function toAccount(row) {
-  return row ? { ...row, bindingEvidence: JSON.parse(row.bindingEvidence) } : null;
+  return row ? { ...row, accountUid: row.account_uid, bindingEvidence: JSON.parse(row.bindingEvidence) } : null;
 }
 
 export function createIdentityRepository(db, { onAccountAdded } = {}) {

@@ -1,0 +1,20 @@
+=== node tools/verify-batch-plan.mjs ===
+  B04  S14                                取消旧持久任务队列的独立用户导航/页面，将逐任务运行、排队、失败、重试、恢复的真实状态和详情
+
+PASS V1–V7
+
+=== node tools/verify-schedule.mjs ===
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+
+=== node tools/verify-batch-table.mjs B04 ===
+PASS T6 fill 键集合 — 315 键全部命中
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：已实现 227 / 未实现 84 / 待依赖 4
+PASS BATCH-TABLE B04
+
+=== node tools/verify-readers.mjs ===
+  TEST_ONLY  createErrorReport.capture  (src/web/shell/error-report.js:48)  src=0 tests=4
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=823

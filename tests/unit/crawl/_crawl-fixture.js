@@ -8,8 +8,9 @@ import { createGates } from '../../../src/server/crawl/gates.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createEngine } from '../../../src/server/crawl/engine.js';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
+import { createVersions } from '../../../src/server/platform/works/versions.js';
 
-export function crawlClock() {
+function crawlClock() {
   let n = 1700000000000;
   return () => (n += 1);
 }
@@ -19,7 +20,8 @@ export function setupCrawl(t, { isSelected = () => true, clock = crawlClock() } 
   const db = openDatabase(':memory:');
   migrate(db);
   const repository = createCrawlRepository(db);
-  const rounds = createRounds({ repository, clock });
+  // listVersions 必填注入（与生产组合根同源：platform/works/versions.js 唯一查询实现）。
+  const rounds = createRounds({ repository, clock, listVersions: createVersions(db).listByWork });
   const scheduler = createScheduler({ repository, isSelected, clock });
   const gates = createGates({ repository, clock });
   const queue = createRescanQueue({ repository, clock });

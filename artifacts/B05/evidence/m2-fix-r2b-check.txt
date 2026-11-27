@@ -1,0 +1,136 @@
+B05 M2 · 记录层补正 r2b 证据（PC2-08 悬空引用）
+==================================================================
+生成时点：2026-11-16
+改动范围：tests/e2e/waterfall/tag-display.spec.js 第 1—7 行注释（0 行测试逻辑）；
+          artifacts/B05/construction-plan.md 四处「随 M4」标注（+152 B）；
+          artifacts/B05/m2-fix-r2b.md（新建）。src/ 与 tests/ 的断言、代码行为零改动。
+
+1. node --test 全量（EXIT=0；原样摘要行）
+==================================================================
+ℹ tests 936
+ℹ suites 0
+ℹ pass 935
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 18019.7035
+
+2. 悬空引用核对原文（派单指定命令逐字执行；逐条判定见 m2-fix-r2b.md）
+==================================================================
+
+$ grep -rn "tag-cn.test\|tag-cn\.js" src tests artifacts/B05/*.md
+src/server/waterfall/routes.js:6://   GET  /api/waterfall/tag-cn  标签中文映射（seq 41 随 M2 数据文件 tag-cn.json；失败如实报错，
+src/server/waterfall/routes.js:45:  // seq 41（M2）：标签中文映射只读取数——数据文件单一来源（§3.1 server/tag-cn.json，
+src/server/waterfall/routes.js:51:      tagCN = JSON.parse(readFileSync(new URL('../tag-cn.json', import.meta.url), 'utf8'));
+tests/e2e/waterfall/tag-display.spec.js:6:// M2 期不建 `tag-cn.js` 与四态单测，避免零消费者公开面。旧翻译行为运行复现另见
+tests/unit/platform/m7-negatives.test.js:36:      // tag-cn.json 是标签中文词典数据，词条原形含被禁词形（如 adult_* 标签）属数据事实，
+tests/unit/platform/m7-negatives.test.js:38:      if (path.basename(f) === 'tag-cn.json' && path.dirname(f) === path.join(SRC, 'server')) continue;
+artifacts/B05/construction-plan.md:14:| 交付形态 | 继承 B03/B04 已定形态（本机 Node + 同端口静态前端与 `/api`、`node:sqlite` 单文件库、Vue 2.7.16 + Vuetify 2.7.2、`platform/http-get.js` 唯一出网点），**零新增运行时依赖**（标签中文映射为仓内数据文件 `tag-cn.json`，沿 B04 §11 P5 先例，见 §11 P5） |
+artifacts/B05/construction-plan.md:157:| `server/tag-cn.json` | 标签中文映射数据文件（**非代码**，不进 20 KB 钩子 `case` 白名单，沿 B04 §18-1 实核） | 数据 | `web/waterfall/tag-cn.js`（**M4 建，变更 r2**；经 `GET /api/waterfall/tag-cn` 只读取，§5.1） |
+artifacts/B05/construction-plan.md:227:| GET | `/api/waterfall/tag-cn` | waterfall | 只读 JSON：`server/tag-cn.json` 的中文映射（`WW/TAGCN` 唯一数据源；失败如实报错，前端保留原文不跳变） |
+artifacts/B05/construction-plan.md:285:| `tag-cn.js` | 纯函数：经 `GET /api/waterfall/tag-cn`（§5.1）异步取 `tag-cn.json`、缓存、只读中文译文渲染（保留原文）、失败不跳变。**M4 建，变更 r2**（M2 不建，避免零消费者公开面） | 3100 | 组件内缓存 | 不拆 |
+artifacts/B05/construction-plan.md:336:| 41 | `WW/TAGCN:translateTags` + `tag-cn.json`（数据源登记 `sources/SOURCE_RECORD.json`） | 乙：施工前仅使用授权冻结原件完成旧翻译行为运行复现，记录真实标签输入、映射可用性、触发、缓存及异常提示证据（M2 登记对应证据文件）；标签中文异步翻译有生产链（真实标签/成功/失败/选文不跳变四态）；标题/简介管理模块缺席可证；只译标签（其他字段实际存在才补，不预建） | `T/E/tag-display.spec.js::'41 保留原文'`（含 `/api/waterfall/tag-cn` 实取）；`artifacts/B05/evidence/old-translation-repro.md`（旧翻译行为运行复现证据）。**变更 r2：M2 交付词典数据、端点与旧行为复现；`tag-cn.js` 纯函数与译文四态 e2e 随 B05-R3 归 M4（M2 期不建，避免零消费者公开面），对应单测同随 M4 重建。** |
+artifacts/B05/construction-plan.md:519:- **输入**：`work_meta.tags_json`（单源标签）、`tag-cn.json` 映射、异步取图状态、选择文本事件。**输出**：`标签原文 [ 中文译文 ]` 只读渲染。**边界**：保留原文、不覆盖、不改写元数据；翻译失败/映射缺失时只显示原文、不跳变；选择文本时不触发重渲染跳变；只译标签（其他文本字段确认实际存在且已显示才补，不预建）；不新增标题管理模块、不新增用户纠错词典（G-CAND-51）。
+artifacts/B05/construction-plan.md:527:| M2 瀑布流本体（卡片/布局/外链/黑名单/翻译/负向） | 2、5、6、14、15、17—22、24、25、32、36、38、41—43、47、48、51、57、75、1040 | 25 | `WaterfallPage/Masonry/Card/CardActions/CardContextMenu/ViewFilterControl/BlacklistModal`、`waterfall-model.js`、`layout-model.js`、`external-links.js`、`tag-cn.js`＋`tag-cn.json`、`App.vue` home 槽替换、`SourceButtons` 增量、REQ-D019-1 旋转按钮（卡片）、负向枚举族 | 卡片比例/8px 节奏/hover/右键/外链/黑名单/翻译词典与端点可用性＋旧行为复现可跑；甲族 0 命中；B05-R5 断言；标签展示位缺席反证；单文件 count=0。**（变更 r2：译文四态 e2e 与 B05-R3 展示面实体随 M4 详情标签区交付，本条件不列入 M2 出口。）** | `evidence/m2-node.txt`、`m2-e2e.txt`、`evidence/old-translation-repro.md`（41 旧翻译运行复现：真实标签输入／映射可用性／触发／缓存／异常提示证据） |
+artifacts/B05/construction-plan.md:602:| P5 | 标签中文映射数据来源 | 仓内数据文件 `tag-cn.json`，新来源登记 `sources/SOURCE_RECORD.json`，不引入 npm 运行时依赖；`.json` 不进 20 KB 钩子 | 沿 B04 §11 P5 已裁定先例；冻结原件 L288—302 用 `all_tags_cn.min.json` 数据文件 | npm 翻译库（运行时依赖、体积/许可另审）；硬编码少量映射（功能降级） | `WW/TAGCN`＋数据文件 |
+artifacts/B05/construction-plan.md:666:| `tag-cn.json`（数据） | 数据体量以数据源实测为准 | **数据文件，非代码**；实核 `.git/hooks/pre-commit` 的 `case` 白名单仅含代码后缀、`*.json` 走 `*) continue` 兜底，不被 size-check（沿 B04 §18-1），无需裁定 |
+artifacts/B05/construction-plan.md:695:| T/U | `tests/unit/waterfall/tag-cn.test.js` | 9000 | **M4 建，变更 r2**；不拆；超按用例族拆 |
+artifacts/B05/construction-plan.md:723:**迁移表**：016—018 三份 `.sql` 为迁移脚本，`*.sql` 不在 `.git/hooks/pre-commit` 的 `case` 代码后缀白名单（同 §14.2 `tag-cn.json` 实核口径、`*) continue` 兜底），行数预估见 §3.1，不进代码面 size count、无需字节预算。
+artifacts/B05/construction-plan.md:758:4. **禁止给不存在的东西加判定、校验：满足** — §5.1 端点表带「没有端点」清单、§13 负向清单逐条对应甲族 seq 的 0 命中枚举；无调用方的公开面不建（无第二套偏好端点/无配对表/无视图快照表/无 HD 缓存表/无第八顶栏项/无未接入来源占位卡）；不对上层已保证的不变量重复校验（尺寸准入用 B02、发布门槛用 B04 `releaseSet`、下载状态用 B03 `local_file`）；未知如实标未知（`pageCountConfirmed=false`、末页不可确认、翻译失败显原文、缺证不伪造），不以 0 代未知（§14.3）；不写不可达分支、不为「以后可能」加回退；`tag-cn.json` 不被 20 KB 钩子拦截为实核事实（§14.2），全文无为其预留的裁定分支。
+artifacts/B05/construction-plan.md:773:9. **迁移号占用**：016—018 归 B05，B06 须取 ≥019（§4）。**影响**：若后续批次并行占用 016 会触发 `db.js` 静默跳过。**默认**：预先登记、按批次顺序施工、不插号不回头补低号；`tag-cn.json` 数据文件不受 20 KB 钩子拦截为实核（§14.2），非未决、无需裁定。
+artifacts/B05/m1-first-review-r4.md:158:GROUPS={"waterfall":9,"crawl":1,"similarity":4,"dpy":4,"preview":3,"db":3,"tag-cn.json…":1}
+artifacts/B05/m2-first-review-r1.md:17:  与 `m2-report.md` §2 一致；`src/server/tag-cn.json` sha256=`d67f7126…a4c7`，与 `sources/SOURCE_RECORD.json` §tag_cn_dictionary 一致。
+artifacts/B05/m2-first-review-r1.md:54:388749 D:\program files\tools\codeg-YDP\src\server\tag-cn.json
+artifacts/B05/m2-first-review-r1.md:81:| 41 | **partial** | `src/web/waterfall/tag-cn.js:14/28/35`（仅 `tests/unit/waterfall/tag-cn.test.js:5` 消费）；端点 `routes.js:91`；`tests/e2e/waterfall/tag-display.spec.js:22 '41 保留原文'` 断言页面无 `[ 译文 ]`、无 `.img_detail_tag`；`artifacts/B05/evidence/old-translation-repro.md` 有旧行为复现 | 数据链/四态单测/端点有；**无 UI 生产消费者**，e2e 反证译文未渲染。缺段＝译文展示消费，去向 `@B05/M4`。**M2F-02** |
+artifacts/B05/m2-first-review-r1.md:105:- 四个领域模块零 DOM 依赖、`node --test` 独立可测：`waterfall-model.js`、`layout-model.js`、`external-links.js`、`tag-cn.js`。
+artifacts/B05/m2-first-review-r1.md:119:- `external-links.js:22 tagHref`、`tag-cn.js:14/28/35` 均为 src 零消费者（仅单测），属预置未来消费面；与 seq 2/41 的 partial 同源（M2F-01/02）。
+artifacts/B05/m2-first-review-r1.md:141:- 位置：`src/web/waterfall/tag-cn.js:14/28/35`；消费仅 `tests/unit/waterfall/tag-cn.test.js:5`；`tests/e2e/waterfall/tag-display.spec.js:33-38` 明确断言页面无 `[ 译文 ]`、无 `.img_detail_tag`；`m2-seq-table.md` seq 41 判 `in`。
+artifacts/B05/m2-first-review-r1.md:179:**O-02** seq 41 四态（真实标签／成功／失败／选文不跳变）目前只在 `tests/unit/waterfall/tag-cn.test.js` 内用模块实例隔离（`?case=fail`／`?case=ok`）＋ stub `globalThis.fetch` 构造，属「测试内造态」，不是生产链四态。即使将来接上消费方，四态仍需 E2E 级证据（页面文字在四态下的实际表现），单元级不能替代。与 M2F-02 同源，单列以记录证据等级。
+artifacts/B05/m2-first-review-r1.md:211:**O-18** `src/server/tag-cn.json` 实测 388749 B、11790 个顶层键，sha256 `d67f7126…a4c7` 与 `sources/SOURCE_RECORD.json` 登记一致；但登记项 `keys: 11790` 未写明口径（顶层键数 vs 词条总数）。登记，建议在 `SOURCE_RECORD.json` 补口径字段。
+artifacts/B05/m2-first-review-r1.md:233:- 6 条阻断项每条都有 `文件:行`：M2F-01 `external-links.js:22-25`、M2F-02 `tag-cn.js:14/28/35`、M2F-03 `WaterfallCard.vue:80-90` 与 `tokens.json:97`、M2F-04 `preview-model.js:25`、M2F-05 `WaterfallPage.vue:171-189` 与 `:6-10`、M2F-06 `external-links.js:12-14` 与 `waterfall-model.js:33-35`。
+artifacts/B05/m2-first-review-r2.md:98:- **partial 前提未变（本席 live 复核）**：`grep -rn -E "tagHref|loadTagCN|tagTextOf|tagTextsOf|tagChips|translateTags" src/` → 仅 `external-links.js:1/:21`（注释＋定义）、`tag-cn.js:1/:14/:27/:28/:35/:36`（注释＋定义＋内部 `:36` 自调用），**零 UI 消费**；`tagChips`、`translateTags`（作为符号）0 命中。诚实 partial 成立。
+artifacts/B05/m2-first-review-r2.md:162:              388749 .json src\server\tag-cn.json   （登记数据，钩子 case 白名单不含 .json）
+artifacts/B05/m2-first-review-r2.md:207:7. **`.json` 两件超 20 KB**（`pinyin-table.json` 266981、`tag-cn.json` 388749）为登记数据，钩子 `case` 白名单不含 `.json`（方案 §14.2:666），`CODE_COUNT=0`（O-18 口径沿用）。
+artifacts/B05/m2-first-review-r3.md:36:   9+ 产品文件 01:17—01:25 重写、tag-cn.js／tag-cn.test.js 删除、多条测试新增）
+artifacts/B05/m2-first-review-r3.md:66:| M2F-01/02（seq 2/41 判 partial） | 命名候选 `tagHref`／`tag-cn` 仍零 UI 消费（§3 M2S-08 前提取证）；本轮 25 行表独立重判仍为 partial | **成立，前提未变**（live 树删 `tag-cn.js`／改 `tagHref` 属并发整改，不纳入） |
+artifacts/B05/m2-first-review-r3.md:96:| 41 | `src/web/waterfall/tag-cn.js:14 loadTagCN／:28 tagTextOf／:35 tagTextsOf`（**零生产消费**）；服务端 `GET /api/waterfall/tag-cn` | `T/U/tag-cn.test.js::'41 翻译四态与选文不跳变'`；`T/E/tag-display.spec.js::'41 保留原文'`；`artifacts/B05/evidence/old-translation-repro.md` | **partial**：四态仅单测造态、端点由 E2E `page.evaluate` 手取一次，**译文展示无生产消费链**（§3 M2S-08 / R3F-07）；标题/简介管理模块缺席可证。缺段＝真实标签渲染位 → `@B05/M4` |
+artifacts/B05/m2-first-review-r3.md:162:- 独立证据：`external-links.js @v1`（`158004ffa6451a66@v1`, 01:18:34）`:21 export function tagHref(tag, originUrl)`、`:23 return new URL(`/post?tags=${...}`, originUrl)`——对所有来源硬拼 `/post?tags=`；`tag-cn.js:14/28/35` 的 `loadTagCN/tagTextOf/tagTextsOf` 与 `tagChips` 在 `src/` 零生产消费（全 src 非注释引用仅在定义／该死子图内部；`tagTextOf` 被 `tagTextsOf` 调用不算生产链）。违反第 4 项（「不放无调用方的公开面」「不为以后可能写回退」），亦使 seq 2/41/1040 的正向段只能判 partial。
+artifacts/B05/m2-first-review-r3.md:214:| `tagText: ${tag} [ ${tagCN} ]`（L66） | 标签中文括注形态 | `tag-cn.js` 译文函数零生产消费（R3F-07） | **未交付** → `@B05/M4` |
+artifacts/B05/m2-first-review-r3.md:248:  388749 .json src\server\tag-cn.json
+artifacts/B05/m2-first-review-r3.md:275:- **O-PROC（本轮核心过程异常）**：开工 `d4cbf3af…021b` ×2 与主控命名候选一致；窗口内来源未授权的会话外并发整改改写 9+ 产品文件、`plan-change-r2.md`/`construction-plan.md`、删 `tag-cn.js`/`tag-cn.test.js`、新增测试，指纹经多个中途态漂移到收工 `2015554af…c8e2`（FILE=397）；port 15199 上并发 webServer 仍在启停。按派单 §2（未授权产物结论不作数）＋r2 §1.3 先例，未纳入判定；收口判定对象仍为命名候选。开工≠收工按 r2 已接受的「两端各自自稳＋全 delta 可解释＋本席零改动」口径列观察，不倒推 FAIL。
+artifacts/B05/m2-first-review-r3.md:296:**第 2 项 模块化 — 成立（PASS）**。代码扩展名 `CODE_FILES=378 COUNT_GT20K=0`（超限仅 2 件登记数据 `.json`）；领域可脱离 UI 测试——本席直接导入纯 `@v1 layout-model.js` 复现 R3F-02 反例即证；`waterfall-model.js`/`layout-model.js`/`tag-cn.js` 无 UI 反向依赖，`external-links.js` 仅依赖 `./waterfall-model.js`，`src/web/waterfall` 无反向 import server。依赖单向、职责分层成立。**但按「功能完整与第 2—5 项并列」，本项 PASS 不能补第 1 项的缺，也不豁免第 3/4/5 项的 FAIL。**
+artifacts/B05/m2-fix-r1.md:25:- 支撑证据：一审 r1 §2 seq 41 行结论＋一审 §5 O-02；`tag-cn.js:14/28/35` 无组件消费者未变。**未改 `tag-display.spec.js` 的「无译文」断言**：该断言是 M2 的缺席反证，改它即伪造展示能力。
+artifacts/B05/m2-fix-r1b.md:40:| 体积（`src,tests`） | 裸命令 `ALL_COUNT=2`（`pinyin-table.json`、`tag-cn.json` 登记数据）；钩子口径 `CODE_COUNT=0` |
+artifacts/B05/m2-fix-r2.md:110:- **改前**：`external-links.js:21 tagHref`、`tag-cn.js:14 loadTagCN/:28 tagTextOf/:35 tagTextsOf` 仅被单测/死子图/探针消费。
+artifacts/B05/m2-fix-r2.md:111:- **改后**：删除 `tagHref`（`src/web/waterfall/external-links.js` 现只有 `sourceWorkHref:13` 与 `openSourceWork:19`）；整份删除 `src/web/waterfall/tag-cn.js` 与其单测 `tests/unit/waterfall/tag-cn.test.js`。词典数据 `src/server/tag-cn.json` 与端点 `GET /api/waterfall/tag-cn`（`routes.js:91`）保留（端点有 e2e 直取，属数据可用性证据）。seq 表 2/41/51 写明「函数随详情标签区在 `@B05/M4` 重建，并按冻结原件 `:9283/:9287` 区分 Y `/post?tags=` 与 D `/posts?tags=`」。
+artifacts/B05/m2-fix-r2.md:174:源码：`src/web/shell/theme.js`、`src/web/shell/tokens.json`、`src/web/waterfall/CardContextMenu.vue`、`WaterfallPage.vue`、`WaterfallMasonry.vue`、`WaterfallCard.vue`、`CardActions.vue`、`layout-model.js`、`waterfall-model.js`、`preview-model.js`、`external-links.js`、`BlacklistModal.vue`、`src/server/waterfall/snapshot.js`、`routes.js`、`view.js`、`repository.js`、`prefs.js`、`filter.js`；删除 `src/web/waterfall/tag-cn.js`。
+artifacts/B05/m2-fix-r2.md:176:测试：`tests/unit/waterfall/layout-model.test.js`、`tests/unit/waterfall/waterfall-model.test.js`（新建）、`external-links.test.js`、`filter.test.js`；`tests/integration/waterfall/routes.test.js`、`prefs-restart.test.js`；`tests/e2e/fixtures/waterfall-env.js`、`tests/e2e/waterfall/waterfall.spec.js`、`rotate-download.spec.js`、`blacklist.spec.js`；删除 `tests/unit/waterfall/tag-cn.test.js`。
+artifacts/B05/m2-fix-r2.md:184:- 删除的断言只针对被删除的代码：`tag-cn.test.js` 整体（函数已按第 4 项删除）、`filter.test.js` 对三个已删声明的 import/断言、`prefs-restart.test.js` 对 `exportBlacklist` 的断言。删除理由＝被测对象不存在，保留即「给不存在的东西加判定」。
+artifacts/B05/m2-report.md:9:- 模型纯函数：`waterfall-model.js`（viewQuery/pageQuery/anchorWorkOf/sourceIdDisplay/statusBadge/cardInstanceKey/adaptiveForeground）、`layout-model.js`（columnCount/columnWidth/rowSpanOf/placeColumns/visibleFlags）、`external-links.js`（sourceWorkHref/openSourceWork）、`preview-model.js`（REQ-D019-1 旋转角度单一事实）。**（交付时列出的 `tagHref` 与整个 `tag-cn.js` 已在 r2 按第 4 项删除——零生产消费者；见 §10 M2S-08。`virtualWindow` 亦已被 `placeColumns/visibleFlags` 取代，见 M2S-03。）**
+artifacts/B05/m2-report.md:10:- 数据与接线：`App.vue` home 槽整行替换（`<WaterfallPage v-else />`，App.vue:14）；`shell/store.js` waterfallUi 会话态（getWaterfallUi/setWaterfallView/setWaterfallStrict）；`shell/tokens.json:91` `waterfall` 视觉常量组；`src/server/tag-cn.json`＋`routes.js` GET /api/waterfall/tag-cn；`prefs.js:49` 黑名单导入原文字符串 PUT 接线；`view.js:25` displaySource 随卡片出料；`sources/SOURCE_RECORD.json:114` §tag_cn_dictionary 数据源登记。
+artifacts/B05/m2-report.md:22:| 单文件 ≤20 KB | 钩子口径（代码扩展名）**count=0**；无扩展名过滤的命令原文 count=2，两件均为登记数据文件（`pinyin-table.json` 为 B04 P5 先例、`tag-cn.json` 为本批 seq 41 登记数据；方案 §8.9 明文 `.json` 不进 20 KB 钩子）→ `evidence/m2-gate.txt` §3 |
+artifacts/B05/m2-report.md:31:| `src/server/waterfall/routes.js` | +GET /api/waterfall/tag-cn（readFileSync tag-cn.json，失败如实 500） | seq 41 端点是 M2 交付面（方案 §5.1 表标 M2） |
+artifacts/B05/m2-report.md:39:| `tests/unit/platform/m7-negatives.test.js` | ①820 出口清单 +`/api/waterfall`（refresh 触发豁免同 13(1)(2) 口径）＋路径判定剥离查询串；②599 词扫描豁免登记数据文件 tag-cn.json | B02 否定型守卫的登记表增量：前端出口面与词典数据文件为 M2 新事实；豁免均注明理由 |
+artifacts/B05/m2-report.md:47:1. `routes.js` tag-cn.json 读取路径差一级（`./`→`../`），e2e 实测 500 后修正；失败如实 500 的口径未变。
+artifacts/B05/m2-report.md:110:- **公开面（M2S-08）**：删除 `external-links.tagHref` 与整份 `tag-cn.js`（`loadTagCN/tagTextOf/tagTextsOf`）及其单测；词典数据与 `GET /api/waterfall/tag-cn` 端点保留（端点有 e2e 直取，属数据可用性证据）。`grep -rn "tagHref\|loadTagCN\|tagTextOf\|tagTextsOf" src`＝0；seq 2/41/51 缺段写明「随详情标签区在 @B05/M4 重建，并按冻结原件 :9283/:9287 区分 Y `/post?tags=` 与 D `/posts?tags=`」。
+artifacts/B05/m2-second-review-r1.md:46:| 41 | partial | `tag-cn.test.js:9`；`routes.js:91`；`tag-display.spec.js:22`；旧翻译复现亲跑 | 词典与端点可用，四态单测绿；没有页面消费者，更没有选文/异步换字的浏览器四态验收。缺详情标签译文消费与四态，去 `@B05/M4`。不能将函数同输入自等证明为选文稳定。 |
+artifacts/B05/m2-second-review-r1.md:51:| 51 | partial | `tag-display.spec.js:53`；G-CAND-56；`tag-cn.js:14` | 纠错词典入口/偏好键缺席；本行要求“中文辅助翻译仍必须实际可用”，当前无 UI 消费，随 41 去 `@B05/M4`。仅源码存在在原件中已明确不得充作验收。 |
+artifacts/B05/m2-second-review-r1.md:85:   体积亲核：钩子列出的 12 种代码扩展名 `CODE_COUNT=0`；裸命令 `ALL_COUNT=2`，pinyin-table.json 266981 B、tag-cn.json 388749 B。最大 M2 组件为 WaterfallPage.vue 9207 B，非报告所称 BlacklistModal 约 8.5 KB。
+artifacts/B05/m2-second-review-r1.md:87:   **tag-cn.json 的 §8.9 豁免成立；“绕过体积限制的代码生成”不成立。** 文件是 11790 个顶层键、全部值均为字符串的只读词典，无可执行代码；SOURCE_RECORD.json `:114`—`:129` 登记上游、许可、字节、hash、键形/处理方式；实测完整 SHA 为 `d67f7126b3197c3579c7503ad0899bbd4356283601302957fda1c25bd916a4c7`，与登记一致。方案 §8.9/§11 P5/§14.2 明示数据文件口径，钩子 *.json 不进入代码 case，未压缩或生成产品代码来逃避 20 KB。**词典获豁免不等于翻译已有生产消费者**，后者仍失败。
+artifacts/B05/m2-second-review-r1.md:142:D:\program files\tools\codeg-YDP\src\server\tag-cn.json       388749
+artifacts/B05/m2-second-review-r1.md:324:- 位置：`external-links.js:21 tagHref`；`tag-cn.js:14 loadTagCN`、`:28 tagTextOf`、`:35 tagTextsOf`。
+artifacts/B05/m2-seq-table.md:29:| 41 | 词典端点 `routes.js:91`（GET /api/waterfall/tag-cn）＋数据 `src/server/tag-cn.json`（388749 B，登记 `sources/SOURCE_RECORD.json:114` §tag_cn_dictionary） | `T/E/waterfall/tag-display.spec.js::'41 保留原文'`（端点 200＋`hakurei_reimu` 有译文＋无 `[ 译 ]` 形态/展示位）；`artifacts/B05/evidence/old-translation-repro.md`（旧翻译运行复现） | partial | 缺段：① 译文**展示消费**（详情标签区真实渲染位 `WW/PVTB:tagChips`）→ `@B05/M4`；② 四态（真实标签/成功/失败/选文不跳变）的**浏览器级**验收随同一消费端；`loadTagCN`/`tagTextOf`/`tagTextsOf` 已按第 4 项删除（M2S-08），随该区重建。**分工差异（方案 §9:527 把翻译四态列为 M2 出口、§10.3:577 把 B05-R3 标签展示列为 M2）待方案变更 r2 裁定**，本表不自称方案已延期。 |
+artifacts/B05/plan-change-r2-review-r1.md:87:| 词典数据／端点可用性 | 同 spec `:27-32` 断言 `GET /api/waterfall/tag-cn` 200＋真实键形；端点 `src/server/waterfall/routes.js:91`；数据 `src/server/tag-cn.json` | 在位 |
+artifacts/B05/plan-change-r2-review-r1.md:89:| 四态（unit） | `§7:336` 证据列仍列 `T/U/tag-cn.test.js::'41 翻译四态与选文不跳变'`；`§10.1:550` 单元层仍含「翻译四态」；M2 出口「产物测试绿」＋`§1.4:64` gate `node --test` 0 fail 兜住 | **实树 01:19 起缺失**（PC2-08） |
+artifacts/B05/plan-change-r2-review-r1.md:137:| PC2-08 | `src/web/waterfall/tag-cn.js`、`tests/unit/waterfall/tag-cn.test.js` | `§7:336` 仍列 `T/U/tag-cn.test.js::'41 翻译四态与选文不跳变'`；`§9:527` 产物仍列 `tag-cn.js` | **审查窗口内（01:17—01:19）并行整改把这两个文件从树中移除**（`ls` 实列 `src/web/waterfall/` 11 件、`tests/unit/waterfall/` 6 件；`grep -rn "loadTagCN\|tagTextOf" src/ tests/` 0 命中）；`tag-display.spec.js:5` 注释仍指向该 unit 文件，`§7:336` 证据指针因此空转。属 M2 施工面（并行整改 r2 在跑），非本变更引入 | 否（对**本变更**不阻断；**M2 收口前必须恢复或按内容层改登记**，否则 seq 41 的四态证据只剩 M4 e2e） |
+artifacts/B05/plan-change-r2-review-r1.md:167:- **并发改动**：审查窗口内 `src/`／`tests/` 有并行整改写入（01:17—01:19，含 `tag-cn.js` 与 unit 用例移除），本报告对代码侧的陈述均标时点（PC2-08），不代表该树状态稳定。
+artifacts/B05/plan-first-review-r1.md:373:### B05P-E07 — `tag-cn.json` 声明「经 /api 只读」，但 §5.1 没有该端点
+artifacts/B05/plan-first-review-r1.md:378:  - §3.1：`server/tag-cn.json`「`web/waterfall/tag-cn.js`（经 `/api` 只读取）」；§6.1 `tag-cn.js`「异步取 `tag-cn.json`」。
+artifacts/B05/plan-first-review-r1.md:380:  - `src/server/http.js:42-45` 的 `sendStatic` 只服务 `config.staticRoot`（构建产物 `dist`），不服务 `src/server/tag-cn.json`；Vite 也不把 `src/server` 暴露为静态目录。按方案字面，`WW/TAGCN` 的异步取数无 URL 可打，seq 41 的「翻译四态」生产链断在取数。
+artifacts/B05/plan-first-review-r1.md:388:+| GET | `/api/waterfall/tag-cn` | waterfall | 只读 JSON：`server/tag-cn.json` 的中文映射（`WW/TAGCN` 唯一数据源；失败如实报错，前端保留原文不跳变） |
+artifacts/B05/plan-first-review-r1.md:416:-| M2 瀑布流本体（卡片/布局/外链/黑名单/翻译/负向） | 2、5、6、14、15、17—22、24、25、32、36、38、41—43、47、48、51、57、75、1040 | 25 | `WaterfallPage/Masonry/Card/CardActions/CardContextMenu/ViewFilterControl/BlacklistModal`、`layout-model.js`、`external-links.js`、`tag-cn.js`＋`tag-cn.json`、`App.vue` home 槽替换、`SourceButtons` 增量、REQ-D019-1 旋转按钮（卡片）、负向枚举族 | … |
+artifacts/B05/plan-first-review-r1.md:417:+| M2 瀑布流本体（卡片/布局/外链/黑名单/翻译/负向） | 2、5、6、14、15、17—22、24、25、32、36、38、41—43、47、48、51、57、75、1040 | 25 | `WaterfallPage/Masonry/Card/CardActions/CardContextMenu/ViewFilterControl/BlacklistModal`、`waterfall-model.js`、`layout-model.js`、`external-links.js`、`tag-cn.js`＋`tag-cn.json`、`App.vue` home 槽替换、`SourceButtons` 增量、REQ-D019-1 旋转按钮（卡片）、负向枚举族 | … |
+artifacts/B05/plan-first-review-r1.md:440:1. **功能完整：不成立** — §7 覆盖与 §9 里程碑计数成立（153/153、39+25+41+18+28+2），但 seq 640 无生产调用方（E03）、seq 41 的 `tag-cn.json` 无端点（E07）、seq 128/521 的启动恢复无可行启动顺序（E06）；`ui-prefs` PUT 与出网白名单两处按方案施工会直接红（E01/E02），「本批交付项有可运行证据」在第一段即不成立。
+artifacts/B05/plan-first-review-r1.md:443:4. **禁止给不存在的东西加判定、校验：成立** — §13 负向清单与 25 个甲族 seq 一一对应；未发现无调用方公开面、对上层不变量的重复校验、不可达分支或「以后可能」回退。`tag-cn.json` 不被钩子拦的前提已实核；`hd-cache` 无 B05 调用方属明登记跨批读面（N09），不构成元判定套娃。
+artifacts/B05/plan-first-review-r2.md:85:### E07 `tag-cn.json` 无端点 — **绿**
+artifacts/B05/plan-remediation-r1.md:23:| E07 | §5.1 / §3.1 / §6.1 | 3 | ①§5.1 **增 1 行** `GET /api/waterfall/tag-cn`（只读 JSON、`WW/TAGCN` 唯一数据源、失败如实报错）；②§3.1 `tag-cn.json` `（经 `/api` 只读取）` → `（经 `GET /api/waterfall/tag-cn` 只读取，§5.1）`；③§6.1 `tag-cn.js` `异步取 `tag-cn.json`` → `经 `GET /api/waterfall/tag-cn`（§5.1）异步取 `tag-cn.json`` |
+artifacts/B05/plan-remediation-r1.md:42:- `src/server/http.js:42-45` — `sendStatic` 只服务 `config.staticRoot`（`dist`），不服务 `src/server/tag-cn.json`。
+artifacts/B05/plan-remediation-r1.md:64:### E07 — `tag-cn.json` 声明「经 /api 只读」但 §5.1 无该端点
+artifacts/B05/plan-remediation-r1.md:66:- **改前**：§5.1 无该端点；§3.1 `tag-cn.json` 被谁调用 `（经 `/api` 只读取）`；§6.1 `tag-cn.js`「异步取 `tag-cn.json`、缓存…」。
+artifacts/B05/plan-remediation-r1.md:67:- **改后**：§5.1 **增行** `| GET | `/api/waterfall/tag-cn` | waterfall | 只读 JSON：`server/tag-cn.json` 的中文映射（`WW/TAGCN` 唯一数据源；失败如实报错，前端保留原文不跳变） |`；§3.1 `（经 `GET /api/waterfall/tag-cn` 只读取，§5.1）`；§6.1 `经 `GET /api/waterfall/tag-cn`（§5.1）异步取 `tag-cn.json``。
+artifacts/B05/plan-remediation-r1.md:68:- **消红**：`http.js:42-45` 服务不到的 `src/server/tag-cn.json` 改由 `waterfall/routes.js` 的既有 `/api/waterfall*` 路由（§3.1:137 `createWaterfallRoutes`）读回，取数有唯一 URL；三处「tag-cn 怎么取」统一指向该端点，不再有「泛指 /api」与「具体端点」两处表示。§8.9 一致性依据讲映射数据来源（B04 §11 P5 先例）、§7 41 落点是翻译符号，均不涉及取数 URL，不改。
+artifacts/B05/plan-remediation-r4.md:25:- **改前**：判法仅「乙：标签中文异步翻译有生产链（真实标签/成功/失败/选文不跳变四态）；标题/简介管理模块缺席可证；只译标签…」；验法仅 `T/U/tag-cn.test.js::'41 翻译四态与选文不跳变'`／`T/E/tag-display.spec.js::'41 保留原文'`；M2 证据文件仅 `evidence/m2-node.txt`、`m2-e2e.txt`。
+artifacts/B05/plan-remediation-r4.md:106:- **改后**：§14.2 补两张逐文件清单＋迁移说明，共 `+56 行`：①**六件服务端新文件**逐件给「职责／字节预算／预拆边界」（`5200/7600/3400/7100/6800/4200`，均 <20000 B，各有「若超按功能边界拆」的具体拆法）并说明其余服务端文件已在上表「拆后清单」逐件给字节、不重复登记；②**§7 已命名测试与 fixture 逐文件清单**：T/U 12 件（各 9000）、T/I 9 件（各 11000）、T/E 11 件（各 11000）＋后发 `rotate-download.spec.js`（11000）＋`waterfall-env.js`（6400）＋既有 `proof.js`／`egress-whitelist.test.js`（既有、接线不改），每件独立给预算与「单件 >20000 B 才按用例族/功能边界拆」；③**迁移表**说明 016—018 三份 `.sql` 不在 pre-commit `case` 代码后缀白名单（同 `tag-cn.json` 实核口径）、行数预估见 §3.1、不进代码面 size count；④「全部预估在方案阶段给出」句补「含本补齐的两张逐文件清单」。
+artifacts/B05/plan-report-r1.md:116:| `tag-cn.json` | 数据（以数据源实测为准） | 否 | **数据文件非代码**；实核 `pre-commit` 的 `case` 白名单只含代码后缀、`.json` 走 `*) continue` 兜底，不被 size-check（沿 B04 §18-1），无需裁定 |
+artifacts/B05/plan-report-r1.md:142:| `waterfall/tag-cn.js` | 3100 | 否 | 异步翻译/缓存/失败不跳变 |
+artifacts/B05/plan-report-r1.md:173:| P5 | 仓内数据文件 `tag-cn.json`＋登记 `SOURCE_RECORD.json`，不引 npm 依赖 | 沿 B04 §11 P5 已裁定先例；冻结原件 L288—302 用数据文件；`.json` 不进钩子 | npm 翻译库（依赖/体积/许可另审）；硬编码少量映射（功能降级） |
+artifacts/B05/plan-report-r1.md:191:**第 4 项 禁止给不存在的东西加判定/校验（不违反）**：§5.1 端点表带「没有端点」清单、§13 负向清单逐条对应甲族 seq 的 0 命中枚举；无调用方的公开面不建（无第二套偏好端点/配对表/视图快照表/HD 缓存表/第八顶栏项/未接入来源占位卡）；不对上层已保证的不变量重复校验（尺寸准用 B02、发布门槛用 B04 `releaseSet`、下载状态用 B03 `local_file`）；未知如实标未知（`pageCountConfirmed=false`、末页不可确认、翻译失败显原文），不以 0 代未知（§14.3）；不写不可达分支、不为「以后可能」加回退；`tag-cn.json` 不被钩子拦截为实核事实，全文无为其预留的裁定分支或停工条件。
+artifacts/B05/plan-report-r1.md:213:| 9 | 迁移号占用（016—018 归 B05） | 预先登记、按批次顺序施工、B06 取 ≥019、不插号不回头补低号；`tag-cn.json` 不受钩子拦截为实核、非未决 | 若后续批次并行占用 016 会触发 `db.js` 静默跳过 |
+artifacts/B05/plan-report-r1.md:219:1. **未写任何产品代码**：`src/`、`tests/` 零新增、零修改（含未新建测试文件、夹具、`.vue`、`.js`、迁移 `.sql`、数据文件 `tag-cn.json`）。
+artifacts/B05/plan-second-review-r4.md:618:| `src/web/waterfall/tag-cn.js` | 3100 |
+artifacts/B05/plan-second-review-r4.md:655:| `tests/unit/waterfall/tag-cn.test.js` | 9000 |
+EXIT=0
+
+3. 指纹（node D:/tmp/b05-fp.cjs）
+==================================================================
+FILE=397 BYTES=26286
+SHA=6016dd1ff3a16b2d56beca143ba641362ec591c03ef0fcb55d5421cb19c55de8
+
+- 改前（r2 收工）：SHA=db42c13b83dbbf3fed5eec696e76dbcdfe4431d9cb66950f018a3d55070238d4
+- 变化原因：仅 tests/e2e/waterfall/tag-display.spec.js 前 7 行注释改写（4924 B）；
+  文件数 397 与清单字节 26286 均未变（清单每行定长前缀只改 1 行哈希 → 总字节同长）。
+- src/ 零改动（本轮未写 src/），测试断言与代码行为零改动。
+
+4. 四校验器（方案四处标注后复跑）
+==================================================================
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B05
+PASS ZERO-READER keys=866
+
+5. 方案字节
+==================================================================
+artifacts/B05/construction-plan.md：145322 B → 145474 B（+152 B，四处 M4 标注；无行增删）
+
+FIX_M2_R2B: PASS

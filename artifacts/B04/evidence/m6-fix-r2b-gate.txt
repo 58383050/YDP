@@ -1,0 +1,65 @@
+# B04 M6 整改 r2b 主控 gate（主控实跑，2026-11-15 00:35）
+
+> 施工方报告：`artifacts/B04/m6-fix-r2b.md`（22774 B，`FIX: 6/6 已关闭`，exit=0 dur=7659.6s）
+> 本文件只记主控自己的复跑结果，不引用施工方输出。
+
+## 1. node --test（全量单测）
+
+```
+鉁?410 閲婃斁婊戝潡鍙В闄ゆ嫋鍔ㄦ殏鍋滐紝涓嶆彁鍓嶈В闄ゆ粴杞殑 300ms 鍒ゅ畾鏈?(0.1929ms)
+鉁?410 鏆傚仠鍚庢寜鍓╀綑鏃堕棿缁畻锛屼笉閲嶆柊璁℃弧 5 绉掞紙澶辫触鎬佸鐢ㄥ悓涓€璁℃椂鍣級 (0.2322ms)
+鈩?tests 880
+鈩?suites 0
+鈩?pass 879
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 1
+鈩?todo 0
+鈩?duration_ms 12569.7455
+```
+EXIT=0
+
+## 2. 四支校验器
+
+```
+tools/verify-batch-plan.mjs        => PASS V1–V7
+tools/verify-schedule.mjs          => PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+tools/verify-batch-table.mjs B04   => PASS BATCH-TABLE B04
+tools/verify-readers.mjs           => PASS ZERO-READER keys=823
+```
+
+## 3. 单文件体积（代码扩展名 >20000 B）
+
+```
+count=0
+```
+
+## 4. 候选 manifest
+
+```
+FILES=354 BYTES=23497 MANIFEST=7e3bf87338f4315d…0ea4c3f39
+```
+口径：`src` ＋ `tests` 全文件升序，每行 `sha256[:16] + ' ' + size.padStart(8) + '  ' + 相对路径`，`\n` 连接后加尾 `\n` 取 sha256。
+
+## 5. build
+
+```
+built in 13.80s   BUILD_EXIT=0
+```
+
+## 6. e2e（全量）
+
+```
+  232 passed (1.1m)
+```
+E2E_EXIT=0
+
+## 7. 未改核对（主控核时间戳）
+
+```
+fill.json            367673 B  2026-11-14 17:34:32   （回填时点，未动）
+rule-table.md        912349 B  2026-11-14 17:34:32   （未动）
+m6-obligations.md    144220 B  2026-11-14 19:12:21   （未动）
+m6-sweep.md           49968 B  2026-11-14 23:23:21   （本轮只改 4 行 + 说明）
+FINAL: 88/88 已判（已实现 34 / 待依赖 50 / 未实现 4）
+```

@@ -1,0 +1,571 @@
+TAP version 13
+# Subtest: 1030 正式 Y 名取所选站方响应标签而非卡片旧展示元数据
+ok 1 - 1030 正式 Y 名取所选站方响应标签而非卡片旧展示元数据
+  ---
+  duration_ms: 582.9304
+  type: 'test'
+  ...
+# Subtest: 1030 tags 参数链端到端：card→service→admission→task 目标路径含完整标签表
+ok 2 - 1030 tags 参数链端到端：card→service→admission→task 目标路径含完整标签表
+  ---
+  duration_ms: 249.639
+  type: 'test'
+  ...
+# Subtest: 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+ok 3 - 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+  ---
+  duration_ms: 496.5709
+  type: 'test'
+  ...
+# Subtest: 1066 实得字节不小于原件：同尺寸也不得登记完成
+ok 4 - 1066 实得字节不小于原件：同尺寸也不得登记完成
+  ---
+  duration_ms: 643.093
+  type: 'test'
+  ...
+# Subtest: 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+ok 5 - 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+  ---
+  duration_ms: 899.4306
+  type: 'test'
+  ...
+# Subtest: 1066 替代小版实得尺寸与承诺不符：不完成、不登记本地文件
+ok 6 - 1066 替代小版实得尺寸与承诺不符：不完成、不登记本地文件
+  ---
+  duration_ms: 404.4173
+  type: 'test'
+  ...
+# Subtest: 1066 替代小版实得尺寸与承诺一致：完成并登记本地文件
+ok 7 - 1066 替代小版实得尺寸与承诺一致：完成并登记本地文件
+  ---
+  duration_ms: 466.928
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+ok 8 - 1066 卡片入口产出小版候选：选中小版并回写真实扩展名
+  ---
+  duration_ms: 527.1118
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口无小版且超阈值：走分块流式
+ok 9 - 1066 卡片入口无小版且超阈值：走分块流式
+  ---
+  duration_ms: 394.703
+  type: 'test'
+  ...
+# Subtest: 1066 卡片入口阈值内：不选小版也不流式
+ok 10 - 1066 卡片入口阈值内：不选小版也不流式
+  ---
+  duration_ms: 474.0752
+  type: 'test'
+  ...
+# Subtest: 1066 空响应：停在原来源，不换站、不建任务
+ok 11 - 1066 空响应：停在原来源，不换站、不建任务
+  ---
+  duration_ms: 359.3376
+  type: 'test'
+  ...
+# Subtest: 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+ok 12 - 1066 确认下架：按有效源顺序换到下一站（与空响应可分辨）
+  ---
+  duration_ms: 444.7337
+  type: 'test'
+  ...
+# Subtest: 1066 正常响应：照常出原图任务（正例不退化）
+ok 13 - 1066 正常响应：照常出原图任务（正例不退化）
+  ---
+  duration_ms: 409.7868
+  type: 'test'
+  ...
+# R12_FALLBACK {"aReserved":"Audit/yande.re 910.png","aPath":"Audit/yande.re 910--dup-1.png","bPath":"Audit/yande.re 910.png","before":"ce46318d5388588c9bbae68cb8ce435b","after":"ce46318d5388588c9bbae68cb8ce435b","dataVersion":3,"firstVersion":1,"secondVersion":3,"files":["yande.re 910--dup-1.png","yande.re 910-1.png","yande.re 910.png"],"transfers":[{"url":"https://files.yande.re/jpeg/v1.jpg","stream":0,"target":"Audit/yande.re 910.jpg"},{"url":"https://files.yande.re/image/original/v2.png","stream":0,"target":"Audit/yande.re 910.png"},{"url":"https://files.yande.re/image/original/v1.png","stream":1,"target":"Audit/yande.re 910--dup-1.png"}],"sharedBefore":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"sharedAfter":{"status":"downloaded","preview":"Audit/yande.re 910-1.png","reveal":"Audit/yande.re 910-1.png"},"importedBefore":"f1e80e6d6db9b417e631769900452d4d","importedAfter":"f1e80e6d6db9b417e631769900452d4d","libraryRow":{"id":1,"artist_id":1,"rel_path":"Audit/yande.re 910-1.png","present":1,"owned":1,"contentKey":"f1e80e6d6db9b417e631769900452d4d","versionId":null}}
+# Subtest: R12: disproved download alternative cannot overwrite another version
+ok 14 - R12: disproved download alternative cannot overwrite another version
+  ---
+  duration_ms: 1237.8948
+  type: 'test'
+  ...
+# Subtest: 1066 替代版证伪回落不得覆写另一版本的已完成文件
+ok 15 - 1066 替代版证伪回落不得覆写另一版本的已完成文件
+  ---
+  duration_ms: 976.824
+  type: 'test'
+  ...
+# Subtest: 1066 未知尺寸不得按小文件走 30s 全缓冲
+ok 16 - 1066 未知尺寸不得按小文件走 30s 全缓冲
+  ---
+  duration_ms: 4.3725
+  type: 'test'
+  ...
+# Subtest: 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+ok 17 - 1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带 Pixiv Referer
+  ---
+  duration_ms: 415.8789
+  type: 'test'
+  ...
+# Subtest: 1066 选源响应晚于新版准入时，响应携带的新尺寸仍绑定新版任务
+ok 18 - 1066 选源响应晚于新版准入时，响应携带的新尺寸仍绑定新版任务
+  ---
+  duration_ms: 599.7907
+  type: 'test'
+  ...
+# Subtest: 1066 响应仍指向旧原图时，旧版在盘按本地完成跳过
+ok 19 - 1066 响应仍指向旧原图时，旧版在盘按本地完成跳过
+  ---
+  duration_ms: 489.5619
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源临时失败：不换站，等同一正式源
+ok 20 - 1066 展示来源临时失败：不换站，等同一正式源
+  ---
+  duration_ms: 513.215
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源确认失效：按有效源顺序换到下一站
+ok 21 - 1066 展示来源确认失效：按有效源顺序换到下一站
+  ---
+  duration_ms: 480.9874
+  type: 'test'
+  ...
+# Subtest: 1066 展示来源可用时正常出任务（正例不退化）
+ok 22 - 1066 展示来源可用时正常出任务（正例不退化）
+  ---
+  duration_ms: 386.1303
+  type: 'test'
+  ...
+# Subtest: 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+ok 23 - 588 缺失文件重下真实落任务行，回执 taskId 取自该行
+  ---
+  duration_ms: 474.8458
+  type: 'test'
+  ...
+# Subtest: 588 同一缺失文件重复请求沿用既有任务，不重复入队
+ok 24 - 588 同一缺失文件重复请求沿用既有任务，不重复入队
+  ---
+  duration_ms: 451.8399
+  type: 'test'
+  ...
+# Subtest: 588 非缺失文件仍 404，且不产生任务
+ok 25 - 588 非缺失文件仍 404，且不产生任务
+  ---
+  duration_ms: 379.0409
+  type: 'test'
+  ...
+# Subtest: 696 同键两行：卡片、预览与定位同指仍在盘的原图
+ok 26 - 696 同键两行：卡片、预览与定位同指仍在盘的原图
+  ---
+  duration_ms: 541.8831
+  type: 'test'
+  ...
+# Subtest: 696 只剩已删行：不定位已删路径，如实无目标
+ok 27 - 696 只剩已删行：不定位已删路径，如实无目标
+  ---
+  duration_ms: 555.7733
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+ok 28 - 708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workId
+  ---
+  duration_ms: 471.6024
+  type: 'test'
+  ...
+# Subtest: 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+ok 29 - 708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致
+  ---
+  duration_ms: 398.8475
+  type: 'test'
+  ...
+# Subtest: 708 解析不到来源时如实 400，不落任务
+ok 30 - 708 解析不到来源时如实 400，不落任务
+  ---
+  duration_ms: 376.7089
+  type: 'test'
+  ...
+# Subtest: 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+ok 31 - 708 HTTP 直接提交已解析单位不得绕过服务端查卡
+  ---
+  duration_ms: 333.4954
+  type: 'test'
+  ...
+# Subtest: 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+ok 32 - 710 目标路径异键、图库他处同内容：不重复下载，已下载状态原样保留
+  ---
+  duration_ms: 475.8237
+  type: 'test'
+  ...
+# Subtest: 710/721 扫描入库无内容键 P 版本：字节无法验证归版，不冒充当前版
+ok 33 - 710/721 扫描入库无内容键 P 版本：字节无法验证归版，不冒充当前版
+  ---
+  duration_ms: 313.6197
+  type: 'test'
+  ...
+# Subtest: 710/726 扫描入库：有原生摘要的站点按实测字节归版，无键 P 版本不冒充当前版
+ok 34 - 710/726 扫描入库：有原生摘要的站点按实测字节归版，无键 P 版本不冒充当前版
+  ---
+  duration_ms: 367.7213
+  type: 'test'
+  ...
+# Subtest: 710/738 扫描入库可验证当前版被外部删除：归属保留，deleted 且预览定位不回退
+ok 35 - 710/738 扫描入库可验证当前版被外部删除：归属保留，deleted 且预览定位不回退
+  ---
+  duration_ms: 372.5999
+  type: 'test'
+  ...
+# Subtest: 710/726 重扫：字节不变保留已验证归属，字节替换按实测摘要重新对版
+ok 36 - 710/726 重扫：字节不变保留已验证归属，字节替换按实测摘要重新对版
+  ---
+  duration_ms: 369.8485
+  type: 'test'
+  ...
+# Subtest: 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+ok 37 - 712 POST 批量请求返回 400 且不落任务，单张点击建立任务
+  ---
+  duration_ms: 589.0958
+  type: 'test'
+  ...
+# Subtest: 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+ok 38 - 719 终止后在飞任务在下一观测点退出，余下记录不再处理
+  ---
+  duration_ms: 91.686
+  type: 'test'
+  ...
+# Subtest: 719 唯一记录收尾时任务已终止，complete 不再落 done
+ok 39 - 719 唯一记录收尾时任务已终止，complete 不再落 done
+  ---
+  duration_ms: 100.2775
+  type: 'test'
+  ...
+# Subtest: 719 终止后失败写点不得把任务复活为可重试
+ok 40 - 719 终止后失败写点不得把任务复活为可重试
+  ---
+  duration_ms: 64.5437
+  type: 'test'
+  ...
+# Subtest: 719 终止后重扫结算不得把已结清队列项改回可重试
+ok 41 - 719 终止后重扫结算不得把已结清队列项改回可重试
+  ---
+  duration_ms: 73.0068
+  type: 'test'
+  ...
+# Subtest: 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+ok 42 - 719 抓取域终止该画师未完成任务，其他画师与已完成任务不受影响
+  ---
+  duration_ms: 85.3499
+  type: 'test'
+  ...
+# Subtest: 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+ok 43 - 719 库域移除编排接线抓取域终止入口，与下载侧同一次移除一并执行
+  ---
+  duration_ms: 1.9994
+  type: 'test'
+  ...
+# Subtest: 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+not ok 44 - 719 移除画师文件夹后该画师未完成下载任务终止，其他画师不受影响
+  ---
+  duration_ms: 359.0378
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\download\\719-removal-terminates.test.js:8:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/719-removal-terminates.test.js:36:40)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 719 已终止的流式取件不提交正式文件
+not ok 45 - 719 已终止的流式取件不提交正式文件
+  ---
+  duration_ms: 346.6694
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\download\\719-stream-abort-no-commit.test.js:14:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/719-stream-abort-no-commit.test.js:44:56
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/719-stream-abort-no-commit.test.js:11:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/719-stream-abort-no-commit.test.js:43:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 719 流式取件只交付待提交结果，提交点唯一在执行器
+ok 46 - 719 流式取件只交付待提交结果，提交点唯一在执行器
+  ---
+  duration_ms: 114.039
+  type: 'test'
+  ...
+# Error: Test "719 已终止的流式取件不提交正式文件" at tests\\integration\\download\\719-stream-abort-no-commit.test.js:14:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+ok 47 - 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+  ---
+  duration_ms: 739.2372
+  type: 'test'
+  ...
+# Subtest: 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+ok 48 - 723 重复 POST 返回同一任务且只落一行，不同页各自建任务
+  ---
+  duration_ms: 406.3949
+  type: 'test'
+  ...
+# Subtest: 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+ok 49 - 726 站点内容键经卡片入口命中同内容本地文件，不重复建任务
+  ---
+  duration_ms: 383.4262
+  type: 'test'
+  ...
+# Subtest: 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+ok 50 - 726/728 同内容跨作品经卡片入口去重，队列只保留一行
+  ---
+  duration_ms: 377.8351
+  type: 'test'
+  ...
+# Subtest: 726 选中不同版本时不得借用原版内容摘要
+ok 51 - 726 选中不同版本时不得借用原版内容摘要
+  ---
+  duration_ms: 341.8078
+  type: 'test'
+  ...
+# Subtest: 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+ok 52 - 726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍归本卡
+  ---
+  duration_ms: 450.4421
+  type: 'test'
+  ...
+# Subtest: 726 同号但无内容键证据：不共享已下载状态
+ok 53 - 726 同号但无内容键证据：不共享已下载状态
+  ---
+  duration_ms: 403.6388
+  type: 'test'
+  ...
+# Subtest: 726 内容键不同的版本：各自管理下载状态
+ok 54 - 726 内容键不同的版本：各自管理下载状态
+  ---
+  duration_ms: 375.1676
+  type: 'test'
+  ...
+# Subtest: 726 P 版本行无内容键：本卡字节摘要与他站等键文件全等即共享已下载状态
+ok 55 - 726 P 版本行无内容键：本卡字节摘要与他站等键文件全等即共享已下载状态
+  ---
+  duration_ms: 464.0639
+  type: 'test'
+  ...
+# Subtest: 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+ok 56 - 726 同路径同内容跳过；同路径异内容（新旧两版）必须建任务
+  ---
+  duration_ms: 334.6125
+  type: 'test'
+  ...
+# Subtest: 726 等键本卡在盘未取得：下载态与两筛选随等键已下载事实
+ok 57 - 726 等键本卡在盘未取得：下载态与两筛选随等键已下载事实
+  ---
+  duration_ms: 467.6284
+  type: 'test'
+  ...
+# Subtest: 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+ok 58 - 726 同内容跨站共享：两卡的徽标与两筛选都消费共享状态
+  ---
+  duration_ms: 462.2513
+  type: 'test'
+  ...
+# Subtest: 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+ok 59 - 726 内容不同：Y 卡徽标与筛选仍按未下载处理
+  ---
+  duration_ms: 365.0008
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：新版本不得借用旧版本内容键共享状态
+ok 60 - 726 历史同键：新版本不得借用旧版本内容键共享状态
+  ---
+  duration_ms: 466.6676
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：本卡旧文件不得把新版本标为已下载
+ok 61 - 726 历史同键：本卡旧文件不得把新版本标为已下载
+  ---
+  duration_ms: 350.9897
+  type: 'test'
+  ...
+# Subtest: 726 历史同键：当前版本无内容键时不得回认旧键文件
+ok 62 - 726 历史同键：当前版本无内容键时不得回认旧键文件
+  ---
+  duration_ms: 230.4517
+  type: 'test'
+  ...
+# Subtest: 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+ok 63 - 726 本卡已删但等键文件在盘：两卡同出已下载，本卡路径不借他卡
+  ---
+  duration_ms: 495.5262
+  type: 'test'
+  ...
+# Subtest: 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+ok 64 - 726 旧任务在队列 + 异键新版本：新版本得到自己的任务、自己的文件
+  ---
+  duration_ms: 415.2022
+  type: 'test'
+  ...
+# Subtest: 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+ok 65 - 726 同路径已落旧版字节 + 异键新版本：新版本另起文件，旧版字节不被覆盖
+  ---
+  duration_ms: 426.4449
+  type: 'test'
+  ...
+# Subtest: 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+ok 66 - 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+  ---
+  duration_ms: 683.8144
+  type: 'test'
+  ...
+# Subtest: 728 同内容键不重复入队；异键同作品同页另建自己的任务
+ok 67 - 728 同内容键不重复入队；异键同作品同页另建自己的任务
+  ---
+  duration_ms: 362.9584
+  type: 'test'
+  ...
+# Subtest: 735 目标路径异键、他处同内容：跳过且不复制出新副本
+ok 68 - 735 目标路径异键、他处同内容：跳过且不复制出新副本
+  ---
+  duration_ms: 388.3435
+  type: 'test'
+  ...
+# Subtest: 736 冲突名重扫按实得字节归版：卡片/预览/定位与下载入口一致
+ok 69 - 736 冲突名重扫按实得字节归版：卡片/预览/定位与下载入口一致
+  ---
+  duration_ms: 797.185
+  type: 'test'
+  ...
+# Subtest: 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+ok 70 - 736 盘上只有旧版：卡片保留旧路径展示，预览与下载态都不认旧版
+  ---
+  duration_ms: 492.7847
+  type: 'test'
+  ...
+# Subtest: 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+ok 71 - 736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成立
+  ---
+  duration_ms: 450.379
+  type: 'test'
+  ...
+# Subtest: 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+ok 72 - 736 同画师同 PID 的 D/Y 独立作品各按真实文件归属
+  ---
+  duration_ms: 260.8183
+  type: 'test'
+  ...
+# Subtest: 736 已删行（无内容键）不是可用文件：预览走远端且不读盘
+ok 73 - 736 已删行（无内容键）不是可用文件：预览走远端且不读盘
+  ---
+  duration_ms: 375.1501
+  type: 'test'
+  ...
+# Subtest: 736 已删行（有内容键）不是可用文件：预览走远端且不读盘
+ok 74 - 736 已删行（有内容键）不是可用文件：预览走远端且不读盘
+  ---
+  duration_ms: 215.0163
+  type: 'test'
+  ...
+# Subtest: 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+ok 75 - 736 单卡下载态只由本地文件事实推出，三态互斥且无 null
+  ---
+  duration_ms: 1.5982
+  type: 'test'
+  ...
+# Subtest: 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+ok 76 - 736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡
+  ---
+  duration_ms: 400.7877
+  type: 'test'
+  ...
+# Subtest: 736 无内容键两行并存：卡片、预览与定位同取在盘行
+ok 77 - 736 无内容键两行并存：卡片、预览与定位同取在盘行
+  ---
+  duration_ms: 296.2835
+  type: 'test'
+  ...
+# Subtest: 736 无内容键：外部删除后重新下载成功，立即回到已下载并指向新文件
+ok 78 - 736 无内容键：外部删除后重新下载成功，立即回到已下载并指向新文件
+  ---
+  duration_ms: 273.644
+  type: 'test'
+  ...
+# Subtest: 736 无内容键换版：旧版归属行不进当前选择，当前版文件才供预览与定位
+ok 79 - 736 无内容键换版：旧版归属行不进当前选择，当前版文件才供预览与定位
+  ---
+  duration_ms: 356.4189
+  type: 'test'
+  ...
+# Subtest: 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+ok 80 - 736 同作品 p0 已下载、p1 未下载时两张卡状态各异
+  ---
+  duration_ms: 281.726
+  type: 'test'
+  ...
+# Subtest: 736 有键与无键两条路径对当前本地文件给出同一判定
+ok 81 - 736 有键与无键两条路径对当前本地文件给出同一判定
+  ---
+  duration_ms: 506.0176
+  type: 'test'
+  ...
+# Subtest: 736 带标签 Y 名（含 -N）按所在画师目录重扫并回到真实字节版本
+ok 82 - 736 带标签 Y 名（含 -N）按所在画师目录重扫并回到真实字节版本
+  ---
+  duration_ms: 461.2604
+  type: 'test'
+  ...
+# Subtest: 736 同页两版并存：卡片路径、下载态、定位同指当前版
+ok 83 - 736 同页两版并存：卡片路径、下载态、定位同指当前版
+  ---
+  duration_ms: 281.9267
+  type: 'test'
+  ...
+# Subtest: 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+ok 84 - 738 外部删除当前版：卡片出「已删除」，重下入口仍能定位当前版
+  ---
+  duration_ms: 276.527
+  type: 'test'
+  ...
+# Subtest: 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+ok 85 - 736 旧版仍在盘时不得冒充当前版：删除当前版后状态不是 downloaded
+  ---
+  duration_ms: 203.8291
+  type: 'test'
+  ...
+# Subtest: 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+not ok 86 - 738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留
+  ---
+  duration_ms: 209.7028
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\download\\738-deleted-redownload.test.js:22:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'id')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/738-deleted-redownload.test.js:37:47
+    until (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/738-deleted-redownload.test.js:19:31)
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/738-deleted-redownload.test.js:37:9)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+ok 87 - 738 删除/恢复只改状态，不强制重排或重筛现有顺序
+  ---
+  duration_ms: 263.5926
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 84
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5958.1912

@@ -1,0 +1,32 @@
+✔ E03 首次移动与挂接基线比较：上滑显示、下滑隐藏、回顶可见 (5.0697ms)
+✖ E03 基线采于 DOM 更新结束后：patch 中途的瞬时钳位不进基线 (16.1182ms)
+✔ E10 跨容器：方向按各自容器采样，不跨栏比较绝对位置 (1.6262ms)
+✔ E04 取值函数变空：解除旧监听并清除隐藏态 (2.7705ms)
+✔ unbind 解除监听 (0.4722ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.0026
+
+✖ failing tests:
+
+test at tests\unit\web\scroll-visibility.test.js:68:1
+✖ E03 基线采于 DOM 更新结束后：patch 中途的瞬时钳位不进基线 (16.1182ms)
+  AssertionError [ERR_ASSERTION]: 钳位值 50 不得成为基线（否则 240 > 50 被判下滑）
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/scroll-visibility.test.js:82:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

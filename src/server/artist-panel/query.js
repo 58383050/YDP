@@ -6,6 +6,7 @@
 // 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；
 // 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
 import { hoverNames, searchArtists } from '../identity/names.js';
+import { pinyinMatches } from '../search-match.js';
 
 export function listArtistPanel(repo, { q = '', health = null, societies = null } = {}) {
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
@@ -67,6 +68,13 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null 
   let artists = rows;
   if (needle) {
     const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));
+    // 354/355 列表面：拼音派生只对真实中文显示名称（row.name）生效；有效别名/平台名
+    // 已在 searchArtists 的普通文本包含里命中，不再派生拼音（授权边界，不扩大语义）。
+    // 派生表示不落库、不改身份数据。多词 AND 不引入画师列表（361 仅成果页）。
+    for (const row of rows) {
+      if (hits.has(row.artistId)) continue;
+      if (pinyinMatches(row.name, needle)) hits.add(row.artistId);
+    }
     artists = rows.filter((row) => hits.has(row.artistId));
   }
   return {

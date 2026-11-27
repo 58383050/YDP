@@ -1,0 +1,6 @@
+﻿CASE card-selection red=[736-versioned-current-file.test.js:0/3, 738-deleted-redownload.test.js:1/1, 736-current-version-preview-only.test.js:0/1] green=[756-recovery-fact-boundary.test.js:1/0] RESTORED=true
+CASE recovery red=[756-recovery-filter.test.js:0/2, 756-recovery-fact-boundary.test.js:0/1] green=[736-versioned-current-file.test.js:3/0] RESTORED=true
+CASE posted-at red=[726-display-row-single-point.test.js:3/1, dpy-filter.test.js:1/1] green=[736-versioned-current-file.test.js:3/0] RESTORED=true
+CASE rotation red=[rotation-model.test.js:0/2] green=[preview-model.test.js:6/0] RESTORED=true
+CASE preview-navigation red=[preview-model.test.js:5/1] green=[rotation-model.test.js:2/0] RESTORED=true
+COMMUTATION_L: PASS bad=0

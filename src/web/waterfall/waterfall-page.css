@@ -1,0 +1,22 @@
+.waterfall-page {
+  padding: 8px;
+}
+.waterfall-page__state {
+  padding: 24px;
+  font-size: 14px;
+  color: inherit;
+}
+.waterfall-page__more {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0 16px;
+}
+.waterfall-page__more-btn {
+  padding: 4px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--wf-action-bg); /* 冻结原件 L66 .theme--light .v-btn 非 icon 同款 */
+  color: var(--wf-action-fg);
+  font-size: 14px;
+  cursor: pointer;
+}

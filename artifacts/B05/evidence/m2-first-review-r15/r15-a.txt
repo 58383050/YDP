@@ -1,0 +1,25 @@
+SITE_ANCHOR_LINE="26:  const first = items.find((c) => c.workId != null);"
+SITE_SOURCES_LINE="36:  return card.sources.find("
+SITE_PROP_LINE="40:    items: { type: Array, required: true },"
+SITE_BLACKLIST_LINE="13:  const words = blacklist.map((w) => String(w).toLowerCase());"
+SITE_COLUMNS_LINE="49:  const tops = new Array(columns).fill(0);"
+SITE_COLUMNS_LOOP_LINE="52:    for (let i = 1; i < columns; i += 1) {"
+CHECK_NO_REPAIR_EXPRESSIONS={"hits":[],"ok":true}
+CHECK_NO_RELOCATED_FALLBACK={"altHits":[],"ok":true}
+SENTINEL={"anchorNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'find')"},"anchorUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'find')"},"sourcesUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'find')"},"sourcesNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'find')"},"blacklistNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'map')"},"blacklistUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'map')"},"columnsZero":{"value":[{"column":0,"bottom":null},{"column":0,"top":null,"bottom":null}]},"columnsNegative":{"threw":"RangeError","message":"Invalid array length"}}
+CHECK_SENTINEL_ALL_NOT_SILENT={"anchorNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'find')"},"anchorUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'find')"},"sourcesUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'find')"},"sourcesNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'find')"},"blacklistNull":{"threw":"TypeError","message":"Cannot read properties of null (reading 'map')"},"blacklistUndefined":{"threw":"TypeError","message":"Cannot read properties of undefined (reading 'map')"},"columnsZero":{"value":[{"column":0,"bottom":null},{"column":0,"top":null,"bottom":null}]},"columnsNegative":{"threw":"RangeError","message":"Invalid array length"},"ok":true}
+LEGAL={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"allNullWorkId":null,"noDisplaySource":null,"undefinedDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","emptyBlacklistKeeps":3,"emptyBlacklistIdentity":true,"caseInsensitive":2,"upperWord":2,"nonHit":3}
+CHECK_LEGAL_UNCHANGED={"emptyPage":null,"firstCard":7,"skipNullWorkId":9,"allNullWorkId":null,"noDisplaySource":null,"undefinedDisplaySource":null,"noMatchingRow":null,"confirmedUnavailable":null,"pickedRow":"Y","emptyBlacklistKeeps":3,"emptyBlacklistIdentity":true,"caseInsensitive":2,"upperWord":2,"nonHit":3,"ok":true}
+GEOM_ONE_COLUMN=[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]]
+GEOM_THREE_COLUMN=[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]]
+CHECK_GEOMETRY_HANDWRITTEN={"one":[[0,0,16000],[0,16000,16300],[0,16300,16600],[0,16600,16900]],"three":[[0,0,1000],[1,0,300],[2,0,300],[1,300,600]],"ok":true}
+GEOM_ROTATION=[0,1,2,0]
+CHECK_SHORTEST_COLUMN_ALGO={"rotate":[0,1,2,0],"ok":true}
+COLUMN_PRODUCER=[1,2,4,4,6,4,2]
+CHECK_COLUMN_PRODUCER_SEMANTICS={"prod":[1,2,4,4,6,4,2],"ok":true}
+BLACKLIST_PRODUCER={"missing":[],"undefinedPref":[],"stored":["touhou"],"storedEmpty":[],"putArray":"[\"touhou\"]","putText":"[\"touhou\",\"東方\"]","putNumber":{"threw":"Error","message":"invalid_pref_value"},"putObject":{"threw":"Error","message":"invalid_pref_value"},"putBadElem":{"threw":"Error","message":"invalid_pref_value"}}
+CHECK_BLACKLIST_PRODUCER_ARRAY_ALWAYS={"missing":[],"undefinedPref":[],"stored":["touhou"],"storedEmpty":[],"putArray":"[\"touhou\"]","putText":"[\"touhou\",\"東方\"]","putNumber":{"threw":"Error","message":"invalid_pref_value"},"putObject":{"threw":"Error","message":"invalid_pref_value"},"putBadElem":{"threw":"Error","message":"invalid_pref_value"},"ok":true}
+MASONRY_ITEMS_PROP={"line":"    items: { type: Array, required: true },","required":true,"hasDefault":false}
+CHECK_MASONRY_PROP_CONTRACT={"line":"    items: { type: Array, required: true },","required":true,"hasDefault":false,"ok":true}
+MASONRY_HOST_BINDING=":items=\"items\""
+R15A_CONTRACT: PASS

@@ -1,0 +1,194 @@
+===== node tools/verify-batch-plan.mjs =====
+记录 1120｜批次 13｜判断性归属 64
+逐条归属指纹（sha256）：BATCH_PLAN.csv eb7d997dd5fe601dbe0edd3385aee661456142956548ceb5890a0db073725ef9
+判断性归属清单（需人工核对每条主题与批次是否匹配）：
+  B00  F17-UI01-NAVIGATION-REGRILL-01     用户未选第3项，原版左主导航混乱，先分组专项Grill，再决定两侧栏层叠
+  B06  G02                                Pixiv、Yande.re、Danbooru 的原文件/目录命名必须从旧代码或配置核实，不
+  B06  G03                                正式发出下载任务后，失败持续自动无限重试；旧软件无单图或整队手动暂停，不新增暂停UI（Q31
+  B04  G04                                所有前台加载、下载、排列、检索最高优先；抓取资料后封面缓存与相似检索后台持续进行。
+  B04  G05                                按旧项目准入机制获取画师作品资料，封面缓存与相似度匹配逐对进行；旧作品已完成配对可复用。
+  B05  G06                                同PID不同页独立展示和下载、下载状态逐页独立、同PID页序归组；保存图片不等同瀑布流新增作
+  B06  G07                                无本地图片可能是从未下载、主动删除或意外丢失，不能自行统一判定缺失并强制补回。
+  B02  G09                                图片瀑布流来源优先级P>Y>D；画师名称来源优先级以更晚用户修订为Y>D>P。两套优先级适用
+  B04  G11                                在确认作品真实尺寸并通过统一准入后才处理其封面候选及封面缓存，不为封面重复维护不同阈值。
+  B11  G12                                用户明确旧项目没有作品标题内容。Q312原题已取消；Q297标题功能不适用；Q209仅就标签
+  B05  G13                                标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧
+  B05  G14                                同一画师一轮相似度检索全部完成后，按Q319最终Locked规则统一更新该画师瀑布流全体卡片
+  B08  G15                                A01 已二次筛选选择A，按用户连续补充进一步Locked：同一画师相似度检索任务自开始起，
+  B02  G16                                A02最终补充（覆盖先前P/Y/D均有登录的错误假设）：只有Pixiv(P)及Danboor
+  B08  G17                                A03用户明确选择“普通区”，Locked：所有画师关联的平台账号被可靠确认永久注销、尚待人
+  B08  G19                                A04 选择B（Locked），追加明确可点击进入处理：疑似同一画师的不同平台账号关联证据较
+  B08  G22                                A06选择B，Locked：对主动补回原图时发现的疑似下载错图，遵守Q266人工判断、Q26
+  B08  G24                                B01/B02/B03/B05/B06不额外进入侧栏；不是承诺有一个旧界面，必须核对旧版实况
+  B08  G25                                B07不进入侧栏，不能由此推断旧项目存在专用本地缺失界面；B08—B12右侧普通区，业务安全
+  B08  G26                                不额外加入右侧通知栏。此前用户明确Locked要求的任务处理、下载标记、占位、来源失效或必要
+  B08  G27                                C01常规抓取完成、C02历史重扫完成、C03日常自动备份失败、D01设置历史标记点前确认、
+  B08  G28                                34项中A01/A02/A09/A15置重要区，其余入普通区18项，不加入侧栏12项。重要区
+  B08  G29                                重要提醒区自上而下固定按A02（仅Pixiv/Danbooru登录失效）>A01（相似度检索
+  B08  G30                                N01-A同一对象同一错误类型合并更新次数/时间/真实状态（A03全体注销待办统一汇总为既有
+  B08  G-N05-N08                          N05-A收起时显示未读数字、展开后未读标记；N06-B展开时仅当前真正可见条目标记为已读；
+  B08  G-N09-N12                          N09-A新通知排普通区顶部，旧卡片状态更新不跳动；N10-B同类多对象折叠分组，具体对象状
+  B08  G-N13-N16                          N13-A重要的状态改变重新变未读（进度百分比不算）；N14-A右侧浮层覆盖而不挤压瀑布流；
+  B08  G-N17-N19                          N17=A 可见区域内的重要更新直接已读；N18=A 分组标题可见即整组已读；N19=A 未
+  B08  G-SIDEBAR-SCROLL                   重要提醒只是在同一右侧通知内容流中排列在普通通知之前；重要区自身按A02＞A01＞A15＞A
+  B06  DL-01                              安全下载大静态原图与32MiB版本选择
+  B04  RUN-01                             新图/历史重扫入流批次
+  B05  RUN-02                             相似结果全流重排及通知
+  B05  RUN-03                             漏抓补录临时置顶
+  B06  RUN-04                             手动暂停与自动任务恢复
+  B07  RUN-05                             重启前待确认管理导入
+  B02  RUN-06                             原图源与名称/标签源
+  B05  RUN-07                             流加载与位置
+  B11  RUN-08                             撤销旧错误前提
+  B00  RUN-09                             旧审计Pending结案
+  B00  RUN-10                             原脚本八组候选结案
+  B00  RUN-11                             重复与撤销
+  B04  RUN-12                             脱敏诊断包导出与日志页面
+  B10  RUN-13                             个人自用与设置/快捷键
+  B11  RUN-14                             作品标题伪概念
+  B02  R09-CACHE-01                       Pixiv网络响应缓存安全回收
+  B02  S03-1                              新版所有已实现且通过站点级实际验收的来源适配器默认处于启用状态，包括P/Y/D、K在验收通过
+  B02  S03-2                              为图片展示来源、画师名称来源、标签来源维护三个彼此独立的可配置图源优先级。P/Y/D已有Lo
+  B04  S04                                保留原项目独立抓取仪表盘和专属入口，用于集中查看画师抓取整体统计、当前抓取、等待/队列、失败
+  B11  S05                                新版移除原项目独立的、可选的完整图片版本对照工具与用户入口，不再保留其叠图、左右并排对比模式
+  B02  S06                                保留程序级网络健康监测、故障分类、可供本应用使用的代理线路验证与自动切换、失败安全回退功能，
+  B02  S08                                不得将一次 D 选择解释为三个子功能都保留、取消或整合，也不得因页面拆分而覆盖现有登录/账号
+  B02  S08-1                              不允许用户添加、修改登录账号的本地显示备注和人工改名；对应设置、按钮、编辑入口从新版移除。账
+  B02  S08-2                              允许用户选择特定登录平台账号，经明确二次确认后停用该账号并安全移除本地有效登录凭据/会话配置
+  B02  S08-3/Pixiv                        保留旧Pixiv专用浏览器辅助登录的用户体验：按平台选择登录时启动可控浏览器窗口，用户登录后
+  B02  S08-3                              登录/重新授权入口整合到相应平台账号管理；取消多余的独立“登录浏览器”导航/管理入口。Pix
+  B04  S09                                取消旧每日北京时间06:00可选新作品检查调度；取消用户手动触发新一轮增量查新及重新计算轮次
+  B00  S10                                将“多来源核对进度/覆盖统计展示”和“必要人工核对、确认操作入口”分成 S10-1、S10-
+  B04  S10-1                              撤销原来源核对页面中面向用户的独立进度/覆盖统计展示与单独统计导航；多来源检查与覆盖判定继续
+  B08  S10-2                              将系统检测到、需要用户人工审核/裁决的待办统一汇入已有F13右侧通知边栏；通知为集中入口，点
+  B04  S11                                不保留独立运行错误日志/技术诊断页面。完整错误日志、结构化抓取结果与排除原因、请求诊断、前端
+  B10  S12                                新版须提供明确的「退出 Grill-me」操作。用户确认主动退出后，安全停止属于该应用的前端
+  B11  S12-A                              新版取消旧“重启当前瀑布流”的手动重启按钮和独立操作入口。保留已Locked的「退出 Gri
+  B11  S13                                取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的
+  B04  S14                                取消旧持久任务队列的独立用户导航/页面，将逐任务运行、排队、失败、重试、恢复的真实状态和详情
+
+PASS V1–V7
+EXIT=0
+
+===== node tools/verify-schedule.mjs =====
+PASS S1 行格式 — 55 项
+PASS S2 项内无重复
+PASS S3 跨项/跨批重复
+PASS S4 覆盖完整 — 漏 0 条；多 0 条
+PASS S5 批次表与项数
+PASS S6 后发需求对应 — 19 条
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+EXIT=0
+
+===== node tools/verify-batch-table.mjs B04 =====
+PASS T1 行数 — 表 315 / 计划 315
+PASS T2 seq 序列 — 315 条顺序一致
+PASS T3 id/原件/条目
+PASS T4 原文逐字
+PASS T5 状态与证据
+PASS T6 fill 键集合 — 315 键全部命中
+PASS T7 fill 行对齐 — 已填行 id 全部对齐
+统计：已实现 227 / 未实现 84 / 待依赖 4
+PASS BATCH-TABLE B04
+EXIT=0
+
+===== node tools/verify-readers.mjs =====
+扫描产出面 src .js 107 文件 / 消费面 src .js+.vue 151 文件 / tests .js 186 文件
+产出键路径 823 条 / 唯一属性名 503 个
+消费读点 src 7531 / tests 23784（按属性名全局计数，不归因对象）
+判定：ZERO_READER 0 / TEST_ONLY 92 / 通过 731
+  TEST_ONLY  decideAction.hideButton  (src/server/account-health/human-actions.js:34)  src=0 tests=1
+  TEST_ONLY  decideAction.hideButton  (src/server/account-health/human-actions.js:19)  src=0 tests=1
+  TEST_ONLY  initialPlan.anchorAt  (src/server/account-health/probe-plan.js:39)  src=0 tests=12
+  TEST_ONLY  initialPlan.lastVerdict  (src/server/account-health/probe-plan.js:41)  src=0 tests=16
+  TEST_ONLY  planAfterCatchup.anchorAt  (src/server/account-health/probe-plan.js:66)  src=0 tests=12
+  TEST_ONLY  planAfterCatchup.lastVerdict  (src/server/account-health/probe-plan.js:68)  src=0 tests=16
+  TEST_ONLY  planAfterVerdict.anchorAt  (src/server/account-health/probe-plan.js:95)  src=0 tests=12
+  TEST_ONLY  planAfterVerdict.lastVerdict  (src/server/account-health/probe-plan.js:97)  src=0 tests=16
+  TEST_ONLY  planAfterVerdict.lastVerdict  (src/server/account-health/probe-plan.js:89)  src=0 tests=16
+  TEST_ONLY  planAfterVerdict.lastVerdict  (src/server/account-health/probe-plan.js:86)  src=0 tests=16
+  TEST_ONLY  createProbeRunner.runProbe  (src/server/account-health/probe-runner.js:125)  src=0 tests=27
+  TEST_ONLY  createProbeRunner.deliverResult  (src/server/account-health/probe-runner.js:125)  src=0 tests=18
+  TEST_ONLY  createProbeRunner.checkArchivedAccounts  (src/server/account-health/probe-runner.js:125)  src=0 tests=1
+  TEST_ONLY  createAccountHealthRepository.listActions  (src/server/account-health/repository.js:148)  src=0 tests=9
+  TEST_ONLY  createAccountHealthRepository.countOpenFaults  (src/server/account-health/repository.js:156)  src=0 tests=1
+  TEST_ONLY  createAccountHealthServices.runner  (src/server/account-health/routes.js:13)  src=0 tests=46
+  TEST_ONLY  createEventStream.subscriberCount  (src/server/artist-panel/stream.js:37)  src=0 tests=1
+  TEST_ONLY  effectiveOwnership.mainArtist  (src/server/attribution/ownership.js:95)  src=0 tests=8
+  TEST_ONLY  effectiveOwnership.boundAccounts  (src/server/attribution/ownership.js:79)  src=0 tests=3
+  TEST_ONLY  resolveMainSource.mainPlatform  (src/server/attribution/ownership.js:193)  src=0 tests=1
+  TEST_ONLY  resolveMainSource.associated  (src/server/attribution/ownership.js:193)  src=0 tests=4
+  TEST_ONLY  resolveMainSource.mainPlatform  (src/server/attribution/ownership.js:169)  src=0 tests=1
+  TEST_ONLY  resolveMainSource.associated  (src/server/attribution/ownership.js:169)  src=0 tests=4
+  TEST_ONLY  createAttributionRepository.listAttributionsByMainArtist  (src/server/attribution/repository.js:72)  src=0 tests=3
+  TEST_ONLY  exportRecords.proposals  (src/server/attribution/transfer.js:12)  src=0 tests=1
+  TEST_ONLY  checkedStat.reliable  (src/server/crawl/counters.js:16)  src=0 tests=1
+  TEST_ONLY  checkedStat.reliable  (src/server/crawl/counters.js:15)  src=0 tests=1
+  TEST_ONLY  createEngine.executeTask  (src/server/crawl/engine.js:205)  src=0 tests=38
+  TEST_ONLY  createEngine.runTasks  (src/server/crawl/engine.js:205)  src=0 tests=4
+  TEST_ONLY  createGates.releaseSet  (src/server/crawl/gates.js:51)  src=0 tests=24
+  TEST_ONLY  createGates.pendingSet  (src/server/crawl/gates.js:54)  src=0 tests=17
+  TEST_ONLY  createGates.routeDiscovery  (src/server/crawl/gates.js:63)  src=0 tests=7
+  TEST_ONLY  summarizeWindow.lastError  (src/server/crawl/port-observer-query.js:56)  src=0 tests=1
+  TEST_ONLY  summarizeRun.last404At  (src/server/crawl/port-observer-query.js:78)  src=0 tests=2
+  TEST_ONLY  deriveLast429.switchResult  (src/server/crawl/port-observer-query.js:240)  src=0 tests=3
+  TEST_ONLY  buildPortView.lastUpdateAt  (src/server/crawl/port-observer-query.js:285)  src=0 tests=1
+  TEST_ONLY  buildPortView.entryPort  (src/server/crawl/port-observer-query.js:287)  src=0 tests=1
+  TEST_ONLY  buildPortView.last429  (src/server/crawl/port-observer-query.js:301)  src=0 tests=2
+  TEST_ONLY  buildRuntimeView.asOf  (src/server/crawl/port-observer-query.js:312)  src=0 tests=1
+  TEST_ONLY  buildRuntimeView.scheduling.failedRetryable  (src/server/crawl/port-observer-query.js:318)  src=0 tests=1
+  TEST_ONLY  createCrawlRepository.listRoundStats  (src/server/crawl/repository.js:251)  src=0 tests=5
+  TEST_ONLY  autoAssociate.strength  (src/server/identity/binding.js:163)  src=0 tests=3
+  TEST_ONLY  autoAssociate.strength  (src/server/identity/binding.js:160)  src=0 tests=3
+  TEST_ONLY  createIdentityRepository.countAccounts  (src/server/identity/repository.js:41)  src=0 tests=18
+  TEST_ONLY  createIdentityRepository.listAllAccounts  (src/server/identity/repository.js:160)  src=0 tests=11
+  TEST_ONLY  createIdentityRepository.listSelection  (src/server/identity/repository.js:235)  src=0 tests=5
+  TEST_ONLY  createIdentityRepository.listEvents  (src/server/identity/repository.js:372)  src=0 tests=22
+  TEST_ONLY  membershipOf.currentMember  (src/server/identity/societies.js:95)  src=0 tests=4
+  TEST_ONLY  membershipOf.formerMember  (src/server/identity/societies.js:96)  src=0 tests=4
+  TEST_ONLY  toFolderName.sourceName  (src/server/library/naming.js:42)  src=0 tests=1
+  TEST_ONLY  toFolderName.replacements  (src/server/library/naming.js:42)  src=0 tests=5
+  TEST_ONLY  createRemoval.cleanupCount  (src/server/library/removal.js:36)  src=0 tests=1
+  TEST_ONLY  createRenamer.renameArtistFolder  (src/server/library/renamer.js:379)  src=0 tests=16
+  TEST_ONLY  createRenamer.retryPendingRename  (src/server/library/renamer.js:380)  src=0 tests=4
+  TEST_ONLY  createRenamer.mergeArtistFolders  (src/server/library/renamer.js:381)  src=0 tests=12
+  TEST_ONLY  buildRepairPlan.expectedSize  (src/server/library/repair.js:45)  src=0 tests=1
+  TEST_ONLY  createLibraryRepository.listFiles  (src/server/library/repository.js:90)  src=0 tests=35
+  TEST_ONLY  createAccountLogin.verifyStored  (src/server/platform/accounts/login.js:360)  src=0 tests=3
+  TEST_ONLY  createDanbooruClient.fetchArtist  (src/server/platform/adapters/danbooru.js:43)  src=0 tests=2
+  TEST_ONLY  createPixivClient.fetchIllust  (src/server/platform/adapters/pixiv.js:46)  src=0 tests=2
+  TEST_ONLY  createAdapterRegistry.getState  (src/server/platform/adapters/registry.js:145)  src=0 tests=8
+  TEST_ONLY  createAdapterRegistry.listStates  (src/server/platform/adapters/registry.js:145)  src=0 tests=1
+  TEST_ONLY  createAdapterRegistry.disable  (src/server/platform/adapters/registry.js:145)  src=0 tests=2
+  TEST_ONLY  createAdapterRegistry.enable  (src/server/platform/adapters/registry.js:145)  src=0 tests=2
+  TEST_ONLY  createAdapterRegistry.validateInstanceInput  (src/server/platform/adapters/registry.js:145)  src=0 tests=5
+  TEST_ONLY  createAdapterRegistry.runVerification  (src/server/platform/adapters/registry.js:145)  src=0 tests=4
+  TEST_ONLY  createMoebooruClient.fetchArtist  (src/server/platform/adapters/yandere.js:52)  src=0 tests=2
+  TEST_ONLY  createMoebooruClient.fetchTag  (src/server/platform/adapters/yandere.js:59)  src=0 tests=1
+  TEST_ONLY  verifyLine.lineFault  (src/server/platform/network-health.js:24)  src=0 tests=3
+  TEST_ONLY  pickHealthyLine.line  (src/server/platform/network-health.js:34)  src=0 tests=2
+  TEST_ONLY  pickHealthyLine.line  (src/server/platform/network-health.js:32)  src=0 tests=2
+  TEST_ONLY  createPortPool.markRateLimited  (src/server/platform/port-pool.js:326)  src=0 tests=4
+  TEST_ONLY  createPortPool.acquire  (src/server/platform/port-pool.js:326)  src=0 tests=63
+  TEST_ONLY  createPortPool.switchPort  (src/server/platform/port-pool.js:326)  src=0 tests=15
+  TEST_ONLY  createPriorityResolver.orderFor  (src/server/platform/priority.js:92)  src=0 tests=12
+  TEST_ONLY  createPriorityResolver.availableSources  (src/server/platform/priority.js:92)  src=0 tests=1
+  TEST_ONLY  createPriorityResolver.registerNewSource  (src/server/platform/priority.js:92)  src=0 tests=3
+  TEST_ONLY  createPriorityResolver.reorder  (src/server/platform/priority.js:92)  src=0 tests=4
+  TEST_ONLY  createAvailability.getSource  (src/server/platform/works/availability.js:60)  src=0 tests=4
+  TEST_ONLY  createAvailability.markTemporaryFailure  (src/server/platform/works/availability.js:62)  src=0 tests=4
+  TEST_ONLY  createAvailability.markRecovered  (src/server/platform/works/availability.js:63)  src=0 tests=2
+  TEST_ONLY  createAvailability.confirmSourceDeletion  (src/server/platform/works/availability.js:64)  src=0 tests=9
+  TEST_ONLY  createAvailability.isWorkFullyUnavailable  (src/server/platform/works/availability.js:65)  src=0 tests=4
+  TEST_ONLY  createMetadata.applyVisit  (src/server/platform/works/metadata.js:57)  src=0 tests=5
+  TEST_ONLY  createMetadata.applyTagsFromVisit  (src/server/platform/works/metadata.js:57)  src=0 tests=8
+  TEST_ONLY  createVersions.getVersion  (src/server/platform/works/versions.js:43)  src=0 tests=1
+  TEST_ONLY  buildEntries.rowKey  (src/web/artist-panel/panel-model.js:83)  src=0 tests=3
+  TEST_ONLY  buildEntries.rowKey  (src/web/artist-panel/panel-model.js:88)  src=0 tests=3
+  TEST_ONLY  createOtherGroupOpen.methods.toggleOther  (src/web/dashboard/other-sources-state.js:36)  src=0 tests=2
+  TEST_ONLY  createOtherSourcesState.methods.toggleOtherItem  (src/web/dashboard/other-sources-state.js:74)  src=0 tests=3
+  TEST_ONLY  createErrorReport.capture  (src/web/shell/error-report.js:48)  src=0 tests=4
+  TEST_ONLY  createErrorReport.flush  (src/web/shell/error-report.js:48)  src=0 tests=5
+PASS ZERO-READER keys=823
+EXIT=0
+

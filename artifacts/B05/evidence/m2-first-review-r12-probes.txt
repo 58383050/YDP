@@ -1,0 +1,16 @@
+== r12-a.mjs (M2R11-01) 2026-11-16 08:27:23 ==
+A_FIRST_GET={"status":200,"viewId":"wf-1-1700000000000","version":1}
+A_REFRESH_EMPTY={"status":409,"error":"stale_view"}
+A_REFRESH_NULL_STRICT={"status":409,"error":"stale_view"}
+A_NEXT_GET={"status":200,"viewId":"wf-2-1700000000000","version":1}
+A_REFRESH_OK={"status":200,"viewId":"wf-1-1700000000000","version":2}
+A_NON_STRING_VIEWID=[{"status":409,"error":"stale_view"},{"status":409,"error":"stale_view"},{"status":409,"error":"stale_view"}]
+A_QUOTA_SEEK={"status":200}
+EXIT=0
+
+== r12-b.mjs (M2R11-02) ==
+B_AFTER_NET_FAIL={"puts":1,"message":"保存失败（网络异常）","chips":1}
+B_AFTER_SECOND_EDIT={"puts":2,"stored":"[\"touhou\",\"hakurei\"]","chips":2}
+B_HTTP_BRANCH={"puts":4,"httpMsg":"保存失败（HTTP 500）","stored":"[\"touhou\",\"hakurei\",\"marisa\",\"sakuya\"]","chips":4}
+B_PAGE_ERRORS=[]
+EXIT=0

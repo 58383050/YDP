@@ -1,0 +1,56 @@
+== E02 setter 直传 2026-11-16 11:28:22 ==
+E02_INITIAL={"value":{"viewId":null,"version":0,"page":1},"types":{"viewId":"object","version":"number","page":"number"}}
+E02_INVALID_PASSTHROUGH={"value":{"version":"bad","page":0},"types":{"viewId":"undefined","version":"string","page":"number"}}
+E02_LEGAL={"value":{"viewId":"wf-2-1700000000000","version":2,"page":2},"types":{"viewId":"string","version":"number","page":"number"}}
+E02_EMPTY_ARGS={"value":{},"types":{"viewId":"undefined","version":"undefined","page":"undefined"}}
+E02_RESULT=PASS
+E02_SAME_OBSERVABLE=true
+EXIT=0
+
+== E03 成功契约 ==
+E03_REAL_SNAPSHOT_CONTRACT=[{"name":"empty","status":200,"items":0,"pageCount":1,"viewId":"wf-1-1700000000000","version":1,"page":1},{"name":"initial","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":1,"page":1},{"name":"refresh","status":200,"items":40,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":1},{"name":"page","status":200,"items":5,"pageCount":2,"viewId":"wf-2-1700000000000","version":2,"page":2}]
+E03_TYPES=[{"name":"empty","items":"array","pageCount":"number","viewId":"string","version":"number","page":"number","pageCountKnown":"boolean"},{"name":"initial","items":"array","pageCount":"number","viewId":"string","version":"number","page":"number","pageCountKnown":"boolean"},{"name":"refresh","items":"array","pageCount":"number","viewId":"string","version":"number","page":"number","pageCountKnown":"boolean"},{"name":"page","items":"array","pageCount":"number","viewId":"string","version":"number","page":"number","pageCountKnown":"boolean"}]
+E03_KEYS=["anchor","items","page","pageCount","pageCountConfirmed","pageCountKnown","pageSize","totalKnown","version","viewId"]
+E03_CHECK_empty=PASS
+E03_CHECK_initial=PASS
+E03_CHECK_refresh=PASS
+E03_CHECK_page=PASS
+E03_RESULT=PASS
+EXIT=0
+
+== E04 失败路径（真浏览器 500） ==
+E04_CONTROL={"state":"ready","items":12,"pageCount":1,"pageCountKnown":true,"viewId":"wf-1-1700000000000","version":1,"page":1,"errorMessage":"","refreshError":""}
+E04_INTERCEPTED=1
+E04_FAILURE={"state":"error","errorMessage":"HTTP 500","refreshError":"","items":0,"pageCount":0,"pageCountKnown":false,"wf":{"viewId":null,"version":0,"page":1},"cards":0,"emptyState":false,"errorText":"瀑布流读取失败：HTTP 500"}
+E04_ANCHOR={"before":"","after":""}
+E04_CHECK state error=PASS
+E04_CHECK items not committed=PASS
+E04_CHECK pageCount not committed=PASS
+E04_CHECK wf untouched=PASS
+E04_CHECK no empty-success frame=PASS
+E04_CHECK error text from existing handler=PASS
+E04_CHECK anchor not written=PASS
+E04_CHECK control is ready=PASS
+E04_RESULT=PASS
+EXIT=0
+
+== E05 三态（空列表/首屏/末页） ==
+E05S_EMPTY={"state":"ready","items":0,"pageCount":1,"pageCountKnown":true,"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1},"emptyVisible":true,"moreVisible":false,"emptyText":"当前勾选画师暂无已发布作品"}
+E05S_CHECK empty-items=PASS 
+E05S_CHECK empty-pageCount-1=PASS 
+E05S_CHECK empty-state-visible=PASS 
+E05S_CHECK empty-no-load-more=PASS 
+E05S_CHECK empty-wf-committed=PASS 
+E05S_INITIAL={"state":"ready","items":12,"pageCount":1,"cards":12,"more":false,"wf":{"viewId":"wf-1-1700000000000","version":1,"page":1}}
+E05S_CHECK initial-12=PASS 
+E05S_CHECK initial-pageCount-1=PASS 
+E05S_CHECK initial-no-load-more=PASS 
+E05S_CHECK initial-wf-committed=PASS 
+E05S_LAST_BEFORE={"items":40,"pageCount":2,"page":1,"more":true}
+E05S_LAST_AFTER={"items":45,"pageCount":2,"page":2,"more":false,"version":1}
+E05S_CHECK last-before-40=PASS 
+E05S_CHECK last-after-45=PASS 
+E05S_CHECK last-no-load-more=PASS 
+E05S_CHECK last-same-version=PASS 
+E05S_RESULT=PASS
+EXIT=0

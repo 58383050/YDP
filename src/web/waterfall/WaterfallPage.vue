@@ -1,0 +1,394 @@
+﻿<template>
+  <!-- B05 M2 home 壳（方案 §6.1 WaterfallPage.vue：初始加载/加载更多、位置恢复、筛选控件、
+        黑名单模态）。预览开合与 SSE 重取随 M4/M5 同槽扩展。会话态只经 store.js 命名导出
+        读写（§2.4）；网络取数在本壳集中（记录经 props 下发，组件不下探网络）。
+        data-wf-* 是 e2e 只读观测面（B05 存量整改 1.2-10）：只作快照输出，组件不据此回读。 -->
+  <div
+    class="waterfall-page"
+    :style="cssVars"
+    data-testid="waterfall-page"
+    :data-wf-state="state"
+    :data-wf-version="wf.version"
+    :data-wf-view="wf.viewId ?? ''"
+    :data-wf-page="wf.page"
+    :data-wf-pending="pendingPage === null ? '0' : '1'"
+  >
+    <div v-if="state === 'error'" class="waterfall-page__state" data-testid="waterfall-error">
+      瀑布流读取失败：{{ errorMessage }}
+    </div>
+    <div v-else-if="state === 'loading'" class="waterfall-page__state" data-testid="waterfall-loading">加载中…</div>
+    <template v-else>
+      <!-- G122：刷新失败不用局部结果覆盖旧快照——旧已提交页面继续渲染可交互，失败以
+           非阻塞提示条给出（沿用本页既有 state 文本构件，不新造提示样式/色值）。 -->
+      <div v-if="refreshError" class="waterfall-page__state" role="alert" data-testid="waterfall-refresh-error">
+        刷新失败：{{ refreshError }}（继续显示上次的页面）
+      </div>
+      <!-- 跳页意图被取消/不可执行时的如实提示（seq 114/118：不落页、不改数字、不发请求）。 -->
+      <div v-if="seekNotice !== ''" class="waterfall-page__state" role="status" data-testid="waterfall-seek-notice">
+        {{ seekNotice }}
+      </div>
+      <WaterfallMasonry
+        :items="items"
+        :columns="columns"
+        @ctx="openCtx"
+        @reveal="reveal"
+        @open="openPreview"
+        @download="downloadCard"
+        @viewport="scheduleCovers"
+      />
+      <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
+        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
+          加载更多
+        </button>
+      </div>
+      <div v-else-if="isEmptyView" class="waterfall-page__state" data-testid="waterfall-empty">
+        当前勾选画师暂无已发布作品
+      </div>
+    </template>
+    <ViewFilterControl
+      :strict="wf.strict"
+      @change="onStrictChange"
+      @open-blacklist="blacklistOpen = true"
+    />
+    <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
+         卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
+    <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy" />
+    <DpyAction ref="dpy" />
+    <!-- 保存成功回执由本页（关闭模态后仍存活的一方）持有：模态销毁不丢在途保存的完成通知
+         （M2S13-02），通知通道只有这一条，不加第二订阅点。 -->
+    <BlacklistModal
+      v-if="blacklistOpen"
+      :on-saved="onBlacklistChanged"
+      @close="blacklistOpen = false"
+    />
+    <!-- seq 690/707 预览宿主：导航序列＝打开时的 items 浅拷贝（后台更新不改当次顺序）；
+         关闭即置 null（组件销毁＝序列失效唯一路径，角度/缩放随组件消失，不新增滚动调用）。 -->
+    <PreviewDialog
+      v-if="preview"
+      :cards="preview.cards"
+      :start="preview.start"
+      @close="closePreview"
+    />
+  </div>
+</template>
+
+<script>
+import WaterfallMasonry from './WaterfallMasonry.vue';
+import ViewFilterControl from './ViewFilterControl.vue';
+import BlacklistModal from './BlacklistModal.vue';
+import CardContextMenu from './CardContextMenu.vue';
+import PreviewDialog from './PreviewDialog.vue';
+import DpyAction from './DpyAction.vue';
+import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged } from '../shell/store.js';
+import { onDownloadChanged } from '../shell/download-events.js';
+import tokens from '../shell/tokens.json';
+import { viewQuery } from './request-query.js';
+import { visibleAnchorWorkId } from './view-anchor.js';
+import { persistAnchor } from './view-anchor.js';
+import { buildSequence, indexOfCard, downloadRequest } from './preview-model.js';
+import { rotationOf } from './rotation-model.js';
+import { submitDownload } from './download-actions.js';
+import { createCoverScheduler } from './cover-api.js';
+import { createDownloadStateSync } from './download-states-api.js';
+import { createPageNavigator } from './page-navigation.js';
+import { runCompletionRefresh } from './completion-refresh.js';
+import { createRefreshChannel } from './refresh-channel.js';
+import { revealWork } from './reveal-api.js';
+
+const WF = tokens.waterfall;
+
+export default {
+  name: 'WaterfallPage',
+  components: { WaterfallMasonry, ViewFilterControl, BlacklistModal, CardContextMenu, PreviewDialog, DpyAction },
+  data() {
+    return {
+      state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
+      errorMessage: '',
+      refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
+      items: [],
+      columns: null, // null＝未设偏好（Masonry 走断点表）
+      blacklistOpen: false,
+      ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
+      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
+      seekNotice: '', // 跳页被取消/不可执行的提示（非阻塞，不替代错误态）
+      preview: null, // { cards, start } | null（seq 707：打开时的序列快照与起点）
+      viewEpoch: 0, // 视图请求单调代次：丢弃已过时画师/首屏的迟到响应
+      columnsSeq: 0, // 列数偏好单调请求序号：防止迟到启动响应覆盖已保存的新列数
+    };
+  },
+  computed: {
+    wf() {
+      return getWaterfallUi();
+    },
+    viewingArtistId() {
+      return getPanelUi().viewingArtistId;
+    },
+    cssVars() {
+      return {
+        '--wf-radius': `${WF.cardRadiusPx}px`,
+        '--wf-card-bg': WF.cardBackground,
+        '--wf-action-bg': WF.actionButtonBackground,
+        '--wf-action-fg': WF.actionButtonText,
+      };
+    },
+    page() {
+      return this.wf.page;
+    },
+    pageCount() {
+      return this.wf.pageCount;
+    },
+    // 空集合视图的单一谓词：watch 与模板同读这一处（不各写一遍）。pageCountOf(0)=1 使协议
+    // 无法区分「0 项」与「1—40 项」，故空集合只能由唯一持有 items 的本组件判定（seq 114/118）。
+    isEmptyView() {
+      return this.state === 'ready' && this.wf.page === 1 && this.items.length === 0;
+    },
+  },
+  watch: {
+    // 非 immediate：只在 PageInput 写入新意图时触发（首屏残留由 init 清除）。
+    'wf.seekRequest.seq'(seq) {
+      if (seq != null) this.nav.consumeSeek();
+    },
+    // 在途加载结束（loadMore/上一跳页）→ 重走三道判定并执行当前意图（排队不累积）。
+    pendingPage(next, prev) {
+      if (next === null && prev !== null) this.nav.consumeSeek();
+    },
+    viewingArtistId() {
+      const epoch = this.viewEpoch + 1;
+      this.loadView().catch((err) => {
+        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
+      });
+    },
+  },
+  created() {
+    // 翻页通道（跳页意图＋加载更多）的唯一执行链在 page-navigation.js：本页只装配视图快照、
+    // 在途槽、视图提交面与两处提示位；取页仍在本档直写 '/api/' 字面量（egress 逐文件守卫）。
+    this.nav = createPageNavigator({
+      view: () => this.wf,
+      pendingOf: () => this.pendingPage,
+      setPending: (value) => {
+        this.pendingPage = value;
+      },
+      isEmptyView: () => this.isEmptyView,
+      applyView: (payload, opts) => this.applyView(payload, opts),
+      setNotice: (text) => {
+        this.seekNotice = text;
+      },
+      setError: (text) => {
+        this.refreshError = text;
+      },
+      scrollTop: () => window.scrollTo(0, 0),
+      viewTokenOf: () => this.viewEpoch,
+      fetchPage: (qs) =>
+        fetch(`/api/waterfall/page?${qs}`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        }),
+    });
+    // 刷新通道（请求体构造、版本归属、提交结果）的唯一实现在 refresh-channel.js：
+    // 本页只装配视图快照、提交面、提示位与视口锚，三个入口共用这一份。
+    this.refreshView = createRefreshChannel({
+      view: () => this.wf,
+      applyView: (payload) => this.applyView(payload),
+      clearSeekIntent: (seq) => this.nav.clearIntent(seq),
+      onReady: () => {
+        this.state = 'ready';
+      },
+      setError: (text) => {
+        this.refreshError = text;
+      },
+      visibleAnchor: () => this.visibleAnchorWorkId(),
+      artistIdOf: () => this.viewingArtistId,
+      viewTokenOf: () => this.viewEpoch,
+    });
+    this.stateSync = createDownloadStateSync();
+    this.coverSched = createCoverScheduler({ viewIdOf: () => this.wf.viewId });
+    this.init();
+  },
+  mounted() {
+    // §5.6：设置面保存成功 → 无值信号 → 重读同一偏好（列数值不在信号里，也不在本页之外存第二份）。
+    this.offColumns = onColumnsChanged(() => this.fetchColumns());
+    this.offDownload = onDownloadChanged((detail) => this.syncDownloadStates(detail));
+    // R2-B06：完成事实的应用走同一条刷新链；整轮完成一律不保位（GM-319、RUN-02）。
+    // 回调返回真实 Promise 结果：会话按它决定是否写游标／发完成通知（失败会在正常入口重试）。
+    this.offApplied = this.$similarity?.subscribeApplied(() => this.applySimilarityCompletion());
+    // §2.6 第 684 行：回页（挂载）也是补取入口——断线或离页期间完成的轮只由这次 flush 交付。
+    this.$similarity?.flush();
+  },
+  beforeDestroy() {
+    if (this.offColumns) this.offColumns();
+    if (this.offDownload) this.offDownload();
+    if (this.offApplied) this.offApplied();
+  },
+  methods: {
+    // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
+    async init() {
+      let expectEpoch = this.viewEpoch;
+      this.state = 'loading';
+      // 列数偏好属页面实例，不随旧首屏被取代跳过（init-columns）。
+      this.fetchColumns();
+      try {
+        // GM-043（seq 648/653）：启动恢复上次选择的筛选模式——经既有 setter 写入会话快照，
+        // 值原样使用（不猜模式→谓词映射，§18-1），随后同一请求链用它取首屏。
+        const [anchorPref, strictPref] = await Promise.all([
+          fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })),
+          fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
+        ]);
+        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return; // 已销毁或已切画师：连会话筛选快照也不写
+        setWaterfallStrict(strictPref.value);
+        const anchor = anchorPref.value ? Number(anchorPref.value) : null;
+        expectEpoch += 1;
+        await this.loadView({ anchor });
+      } catch (err) {
+        // 启动请求在途期间若已切到其他画师视图，过期首屏失败绝不覆盖已就绪画面（F01 init-race）。
+        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return;
+        this.errorMessage = String(err?.message ?? err);
+        this.state = 'error';
+      }
+    },
+    async loadView({ anchor = null } = {}) {
+      const epoch = ++this.viewEpoch;
+      const qs = viewQuery(this.wf.strict, this.viewingArtistId);
+      if (anchor != null) qs.set('anchorWorkId', String(anchor));
+      const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      });
+      // 已销毁或已有更新切画师/首屏代次：丢弃迟到响应（不写视图、不回写旧锚点）。
+      if (epoch !== this.viewEpoch || !this.applyView(payload)) return;
+      this.state = 'ready';
+      // 同一组件生命周期内新文档 version 从 1 起：旧文档残留的跳页意图必须在这里清掉，
+      // 否则会被 watch 以同号 version 重放（r7 O-05）。
+      const leftover = this.wf.seekRequest;
+      if (leftover !== null) this.nav.clearIntent(leftover.seq);
+      // seq 651：重启优先回到上次浏览作品附近——服务端已按锚点归属页出画面，这里把
+      // 锚点卡滚入视口；锚点不在当前视图（anchor=null 响应）时不强制定位。
+      const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
+      if (anchorWorkId != null) {
+        this.$nextTick(() => {
+          const el = document.querySelector(`[data-work-id="${anchorWorkId}"]`);
+          if (el) el.scrollIntoView({ block: 'center' });
+        });
+      }
+    },
+    async fetchColumns() {
+      const seq = ++this.columnsSeq;
+      try {
+        const pref = await fetch('/api/ui-prefs/waterfall_columns').then((r) => (r.ok ? r.json() : { value: null }));
+        if (this._isDestroyed || seq !== this.columnsSeq) return;
+        const n = Number(pref.value);
+        this.columns = Number.isInteger(n) && n >= 1 ? n : null;
+      } catch {
+        if (!this._isDestroyed && seq === this.columnsSeq) this.columns = null; // 偏好缺失不是错误态：如实走断点表
+      }
+    },
+    // 视图提交的唯一入口（首屏/刷新/跳页/加载更多都经此写共享视图）：实例已销毁＝这批响应
+    // 不属于当前浏览文档，整体不提交（items 与 store 锚点都不写），返回 false 让调用方连随后的
+    // 滚动、提示一并跳过；判活只看这一处，不另存视图副本、不在错提交后回滚清洗。
+    applyView(payload, { append = false } = {}) {
+      if (this._isDestroyed) return false;
+      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
+      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
+      const pageItems = payload.items;
+      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
+      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
+      this.items = append ? [...this.items, ...pageItems] : pageItems;
+      // 页码/页数/画面同源出自同一响应：唯一写入方写共享视图（不再维护局部 pageCount）。
+      setWaterfallView({
+        viewId: payload.viewId,
+        version: payload.version,
+        page: payload.page,
+        pageCount: payload.pageCount,
+      });
+      persistAnchor(this.items);
+      return true;
+    },
+    loadMore() {
+      this.nav.loadMore();
+    },
+    // seq 653：切换严格/宽松——持久化偏好＋重建视图＋回顶部（回顶义务段）。
+    async onStrictChange(value) {
+      setWaterfallStrict(value);
+      try {
+        await fetch('/api/ui-prefs/waterfall_strict', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value }),
+        });
+      } catch {
+        /* 偏好写入失败不阻断重建：本次会话内筛选快照已切换 */
+      }
+      await this.refreshView({ keepPosition: false });
+      window.scrollTo(0, 0);
+    },
+    // seq 4/115：名单变更后按当前筛选重建一致性快照、原子替换（GM-048 只读已有数据）。
+    // G122：失败或仅获不完整投影时不用局部结果覆盖完整旧快照——旧 items 原样保留渲染，
+    // 失败原因进非阻塞提示（无已提交数据时 state 才可能是 error，由首屏分支处理）。
+    // 相似整轮完成的应用入口：整轮完成一律回顶、明确不保位（GM-319、RUN-02）。
+    // reordered 只决定完成通知文案（GM-320），不参与滚动判定——完成即回顶，与是否重排无关。
+    // 「已被更新的刷新取代」不等于「本次完成已应用」（r9 F-01：保位刷新抢先落地会停在 page=2），
+    // 故被取代即重发无锚刷新，直到本次完成自己提交；提交后才回顶，且只调一次。
+    // 返回刷新真实结果（Promise<boolean>）：会话只认 true 才算已应用。
+    async applySimilarityCompletion() {
+      const viewId = this.wf.viewId;
+      const applied = await runCompletionRefresh({
+        refresh: () => this.refreshView({ keepPosition: false }),
+        stillOurs: () => !this._isDestroyed && this.wf.viewId === viewId,
+      });
+      if (applied) window.scrollTo(0, 0);
+      return applied;
+    },
+    // 保位刷新（名单变更／后台更新）不滚动，位置由浏览器与既有 651 锚点路径保持。
+    // seq 650/651：视口锚点求取见 view-anchor.js（纯 DOM 读），此处只转调。
+    visibleAnchorWorkId() {
+      return visibleAnchorWorkId(this.$el);
+    },
+    // seq 4/115：名单保存成功 → 重建一致性快照（模态只是回执的发起方，刷新义务在本页，
+    // 故模态已因关闭被销毁时这次重建照样发生；每次保存成功只重建一次）。
+    onBlacklistChanged() {
+      this.refreshView();
+    },
+    // 右键菜单锚点（seq 2 右键「打开原站页面」；冻结原件 onCtxMenu 同型：先清锚再换坐标）。
+    // DPY 确认框由本页持有的单一实例（ref="dpy"）承载，菜单只上报锚点，不自行开框。
+    openCtx(ev, card) {
+      this.ctx = { card, x: ev.clientX, y: ev.clientY };
+    },
+    openDpy(anchor) {
+      this.$refs.dpy.openDpy(anchor);
+    },
+    reveal(card) {
+      return revealWork(card);
+    },
+    // seq 690/707：封面单击 → 软件内预览。序列＝当次 items 的浅拷贝（不复用 items 本体、
+    // 不改写卡片），起点＝被点卡的实例身份；关闭后重新打开取最新 items。
+    openPreview(card) {
+      const cards = buildSequence(this.items);
+      this.preview = { cards, start: indexOfCard(cards, card) };
+    },
+    // seq 700：关闭只置 null（不 scrollTo／不 scrollIntoView／不写 scrollTop）——滚动位置与
+    // 锚点由浏览器与既有 651 路径自行保持，不新增任何定位策略。
+    closePreview() {
+      this.preview = null;
+    },
+    // seq 708/REQ-D019-1：卡片悬停菜单下载（载荷＝workId/pageKey/tier/实时角度）。
+    async downloadCard({ card, tier }) {
+      const outcome = await submitDownload(downloadRequest(card, tier, rotationOf));
+      this.seekNotice = outcome.notice;
+    },
+    scheduleCovers(groups) {
+      return this.coverSched.onViewport(groups);
+    },
+    // R1：下载状态变更或 SSE 重连时按版本与单调请求序号合并状态，丢弃同版本迟到旧响应。
+    async syncDownloadStates(detail) {
+      if (detail?.kind === 'progress') return;
+      await this.stateSync({
+        getItems: () => this.items,
+        getVersion: () => this.wf.version,
+        isDestroyed: () => this._isDestroyed,
+        applyItems: (items) => { this.items = items; },
+      });
+    },
+  },
+};
+</script>
+
+<style scoped src="./waterfall-page.css"></style>

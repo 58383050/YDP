@@ -1,0 +1,59 @@
+# B04 M6 整改 r4 主控 gate（2026-11-15 04:05）
+
+> 施工方报告：`artifacts/B04/m6-fix-r4.md`（14293 B，`FIX: 1/1`，exit=0 dur=1835.3s）。
+
+## 1. node --test
+
+```
+883 tests / 882 pass / 0 fail / 1 skipped   EXIT=0
+```
+
+## 2. 四校验器
+
+```
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+PASS BATCH-TABLE B04
+PASS ZERO-READER keys=823
+```
+
+## 3. 体积
+
+代码扩展名 `>20000 B`：count=0
+
+## 4. 候选
+
+```
+FILES=355  MANIFEST=a5a71166f8b71f08…948878c75
+```
+
+## 5. build / e2e
+
+```
+built in 14.01s   BUILD_EXIT=0
+232 passed (1.1m)  E2E_EXIT=0
+```
+
+## 6. 二审 B01 场景主控复现（整改前 → 整改后）
+
+二审 r3 原脚本（两画师、第一位 `pairs.similarity` 真 `fetch` 失败），主控用同一夹具复跑：
+
+```
+整改前（r3）：
+result="TypeError: fetch failed"
+visited=["u1"]
+queue=[{artist_id:1,status:"running"},{artist_id:2,status:"queued"}]
+tasks=[{artist_id:1,status:"queued",fail_count:0}]
+failureEvents=[]
+
+整改后（r4）：
+result="fulfilled"
+visited=["u1","u2","u1"]
+queue=[{artist_id:1,status:"queued"},{artist_id:2,status:"done"}]
+tasks=[{artist_id:1,status:"failed_retryable",fail_count:1},
+       {artist_id:2,status:"done",fail_count:0},
+       {artist_id:1,status:"failed_retryable",fail_count:1}]
+failureEvents=2 条，detail={"reason":"fetch failed","type":"crawl",...}
+```
+
+结论：entry 级失败隔离恢复，失败仍按真实阶段落 `crawl`，队列无 `running` 残留。

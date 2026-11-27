@@ -1,0 +1,19 @@
+﻿=== npm.cmd run build (EXIT=0) ===
+[36mvite v5.4.21 [32mbuilding for production...[36m[39m
+[32m✓[39m 559 modules transformed.
+[2m../../dist/web/[22m[32mindex.html                 [39m[1m[2m  0.44 kB[22m[1m[22m[2m │ gzip:  0.32 kB[22m
+[2m../../dist/web/[22m[35massets/index-WrSC4DUl.css  [39m[1m[2m744.86 kB[22m[1m[22m[2m │ gzip: 90.08 kB[22m
+[2m../../dist/web/[22m[36massets/index-B4cbnJCs.js   [39m[1m[2m272.39 kB[22m[1m[22m[2m │ gzip: 83.52 kB[22m
+[32m✓ built in 14.36s[39m
+=== playwright target specs (--workers=1) ===
+
+Running 4 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e\dashboard\task-last-round.spec.js:17:1 › 313/315/316/317/321/322/325/432 最近一轮与整轮汇总：三来源卡、通栏单开、三KPI未知不填0 (740ms)
+  ok 2 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:36:1 › 274/277 E09 全量筛选有记录时左栏立即恢复，后续刷新不把位置拉回 (531ms)
+  ok 3 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:73:1 › 290 E04 切换来源后旧来源标题回到可见可点，不保留半隐藏态 (596ms)
+  ok 4 [chromium] › tests\e2e\dashboard\task-scroll-edge.spec.js:97:1 › 275/290 E03 右栏已滚动时切换来源，第一次上滑不隐藏当前来源标题 (543ms)
+
+  4 passed (4.5s)
+
+PLAYWRIGHT_EXIT=0

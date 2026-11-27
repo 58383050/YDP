@@ -1,0 +1,793 @@
+{
+ "batch": "B10",
+ "part": 3,
+ "parts": 3,
+ "seqCount": 4,
+ "seqs": [
+  534,
+  535,
+  1079,
+  1105
+ ],
+ "sentenceCount": 54,
+ "candidateCount": 35,
+ "slotCount": 54,
+ "itemCount": 12,
+ "sourceHash": "ea8b2b877775992714c5416777afa9e1e84b9b1b795ce643e0ec64c46c8b85ce",
+ "bodyHash": "647a9c86b9940af623654e7a518622be1ad49c00719d02ddb7462bb96da6beee",
+ "missing": [],
+ "items": [
+  "C01",
+  "C02",
+  "C03",
+  "C04",
+  "C05",
+  "C06",
+  "C07",
+  "C08",
+  "C09",
+  "C10",
+  "C11",
+  "C12"
+ ],
+ "slots": [
+  {
+   "slotId": "X-534-01",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/1",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-534-02",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-534-03",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/3",
+   "kind": "边界／唯一性"
+  },
+  {
+   "slotId": "X-534-04",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/4",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-05",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/1",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-06",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/2",
+   "kind": "默认值"
+  },
+  {
+   "slotId": "X-534-07",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/3",
+   "kind": "边界／唯一性"
+  },
+  {
+   "slotId": "X-534-08",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/4",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-09",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/1",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-10",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/2",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-11",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/3",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-534-12",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/4",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-534-13",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/1",
+   "kind": "失败路径"
+  },
+  {
+   "slotId": "X-534-14",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-534-15",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/3",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-534-16",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/4",
+   "kind": "扰动不变"
+  },
+  {
+   "slotId": "X-534-17",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-534-18",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/2",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-534-19",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/3",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-534-20",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/4",
+   "kind": "边界／唯一性"
+  },
+  {
+   "slotId": "X-534-21",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/5",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-01",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/1",
+   "kind": "顺序"
+  },
+  {
+   "slotId": "X-535-02",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-03",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/3",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-04",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/4",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-05",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/5",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-535-06",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-07",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/2",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-535-08",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/3",
+   "kind": "顺序"
+  },
+  {
+   "slotId": "X-535-09",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/4",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-10",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/5",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-11",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-12",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/2",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-535-13",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/3",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-535-14",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/4",
+   "kind": "边界／唯一性"
+  },
+  {
+   "slotId": "X-535-15",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/5",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-16",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/6",
+   "kind": "顺序"
+  },
+  {
+   "slotId": "X-535-17",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-18",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-19",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/3",
+   "kind": "顺序"
+  },
+  {
+   "slotId": "X-535-20",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/4",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-21",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-22",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-23",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/3",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-535-24",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/4",
+   "kind": "禁令反向"
+  },
+  {
+   "slotId": "X-535-25",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/5",
+   "kind": "既有行为保持"
+  },
+  {
+   "slotId": "X-1079-01",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-1079-02",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/2",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-1079-03",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/3",
+   "kind": "默认值"
+  },
+  {
+   "slotId": "X-1079-04",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/4",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-1079-05",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/5",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-1105-01",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/1",
+   "kind": "正例"
+  },
+  {
+   "slotId": "X-1105-02",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/2",
+   "kind": "边界／唯一性"
+  },
+  {
+   "slotId": "X-1105-03",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/3",
+   "kind": "禁令反向"
+  }
+ ],
+ "obligations": [
+  {
+   "itemId": "534-01",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-02",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/2",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "534-03",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-04",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule1/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-05",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-06",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-07",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-08",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule2/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-09",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-10",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-11",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-12",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule3/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-13",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-14",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/2",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "534-15",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-16",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule4/4",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "534-17",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/1",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "534-18",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-19",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-20",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "534-21",
+   "seq": 534,
+   "ruleId": "G-CAND-555",
+   "pos": "rule5/5",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-01",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/1",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-02",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-03",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/3",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-04",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-05",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule1/5",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-06",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/1",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-07",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-08",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-09",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/4",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-10",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule2/5",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-11",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/1",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-12",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-13",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/3",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-14",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-15",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/5",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-16",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule3/6",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-17",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-18",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/2",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-19",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/3",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-20",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule4/4",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "535-21",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-22",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-23",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-24",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/4",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "535-25",
+   "seq": 535,
+   "ruleId": "G-CAND-556",
+   "pos": "rule5/5",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "1079-01",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "1079-02",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/2",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "1079-03",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/3",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "1079-04",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/4",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "1079-05",
+   "seq": 1079,
+   "ruleId": "RUN-13",
+   "pos": "rule/5",
+   "kind": "说明／背景"
+  },
+  {
+   "itemId": "1105-01",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/1",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "1105-02",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/2",
+   "kind": "义务候选"
+  },
+  {
+   "itemId": "1105-03",
+   "seq": 1105,
+   "ruleId": "S12",
+   "pos": "rule/3",
+   "kind": "义务候选"
+  }
+ ]
+}

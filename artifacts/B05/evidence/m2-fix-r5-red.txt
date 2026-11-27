@@ -1,0 +1,72 @@
+B05 M2 · 整改 r5 红态（未修代码，dist 仍为 r4 构建产物）
+==================================================================
+命令：node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/paging.spec.js -g "旧视图" --output=D:/tmp/b05-r5-pw-red
+预期：两条新用例失败（旧页响应覆盖新筛选视图 / 旧失败写入新提示）
+
+
+Running 2 tests using 1 worker
+
+[1/2] [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+  1) [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122） ─────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "items": 40,
+    -   "page": 1,
+    -   "version": 2,
+    +   "items": 45,
+    +   "page": 2,
+    +   "version": 1,
+        "viewId": "wf-1-1700000000000",
+      }
+
+      169 |       return { version: vm.wf.version, viewId: vm.wf.viewId, page: vm.page, items: vm.items.length };
+      170 |     });
+    > 171 |     expect(after).toEqual({ version: fresh.version, viewId: fresh.viewId, page: 1, items: 40 });
+          |                   ^
+      172 |     await expect(items).toHaveCount(40); // 旧页的 5 张未追加进新视图
+      173 |   } finally {
+      174 |     await multi.close();
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\paging.spec.js:171:19
+
+    Error Context: ..\..\..\tmp\b05-r5-pw-red\waterfall-paging-121-122-旧视图在途页不得回滚新筛选（G-CAND-122）-chromium\error-context.md
+
+
+[2/2] [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+  2) [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122） ──
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByTestId('waterfall-refresh-error')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByTestId('waterfall-refresh-error') with timeout 5000ms
+      - waiting for getByTestId('waterfall-refresh-error')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      203 |     release(); // 旧视图失败：与当前视图无关
+      204 |     await page.waitForFunction(() => document.querySelector('.waterfall-page').__vue__.pendingPage === null);
+    > 205 |     await expect(page.getByTestId('waterfall-refresh-error')).toHaveCount(0);
+          |                                                               ^
+      206 |     await expect(items).toHaveCount(40); // 新视图画面未被旧失败影响
+      207 |   } finally {
+      208 |     await multi.close();
+        at D:\program files\tools\codeg-YDP\tests\e2e\waterfall\paging.spec.js:205:63
+
+    Error Context: ..\..\..\tmp\b05-r5-pw-red\waterfall-paging-121-122-旧视图在途页失败不写入新视图提示（G-CAND-122）-chromium\error-context.md
+
+
+  2 failed
+    [chromium] › tests\e2e\waterfall\paging.spec.js:137:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122） ──────
+    [chromium] › tests\e2e\waterfall\paging.spec.js:178:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122） ───
+
+EXIT=1

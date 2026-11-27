@@ -1,0 +1,24 @@
+B05 M2 · 整改 r4 行为探针（真实服务＋Chrome channel=chrome；脚本经仓根临时文件执行后删除，不落仓）
+==================================================================
+$ node r4-probe.tmp.mjs
+BEFORE_BTN=1
+DOUBLE_MORE={"items":45,"unique":45,"page":2,"pageCount":2,"pendingPage":null,"moreBtn":0}
+PAGE_REQUESTS=1
+
+—— 调用方唯一性 ——
+$ grep -rn "seekTo" src tests
+src/web/waterfall/WaterfallPage.vue:154:    async seekTo(page, { append = false } = {}) {
+src/web/waterfall/WaterfallPage.vue:177:      this.seekTo(this.page + 1, { append: true });
+
+—— pendingPage 读写点（删行后）——
+$ grep -rn "pendingPage" src/web/waterfall/WaterfallPage.vue
+68:      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
+155:      // G121 原子提交：在途期由 pendingPage 拦下重复发起（不另存分页状态、不在追加后
+158:      if (this.pendingPage !== null) return;
+159:      this.pendingPage = page;
+173:        this.pendingPage = null;
+
+—— 末页入口唯一绑定 ——
+$ grep -n "waterfall-load-more\|@click=\"loadMore\"\|loadMore()" src/web/waterfall/WaterfallPage.vue
+23:        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
+176:    loadMore() {

@@ -1,0 +1,23 @@
+﻿
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e\dashboard\zz-r6-probe.spec.js:12:1 › zz probe FR4-E02 old末步 (813ms)
+
+
+  1) [chromium] › tests\e2e\dashboard\zz-r6-probe.spec.js:12:1 › zz probe FR4-E02 old末步 ────────────
+
+    Error: Q3_TOP_BEFORE_UP 0 Q4_TOP_AFTER_UP 0 Q5_Y_HIDDEN false SCROLL_MOVED false OLD_ASSERT_PASSES true
+
+      27 |   const q4 = await scrollTopOf(page, 'task-detail-scroll');
+      28 |   const q5 = await page.getByTestId('task-source-head-Y').evaluate((el) => el.classList.contains('sv-hidden'));
+    > 29 |   throw new Error(`Q3_TOP_BEFORE_UP ${q3} Q4_TOP_AFTER_UP ${q4} Q5_Y_HIDDEN ${q5} `
+         |         ^
+      30 |     + `SCROLL_MOVED ${q3 !== q4} OLD_ASSERT_PASSES ${!q5}`);
+      31 | });
+      32 |
+        at D:\program files\tools\codeg-YDP\tests\e2e\dashboard\zz-r6-probe.spec.js:29:9
+
+    Error Context: test-results\dashboard-zz-r6-probe-zz-probe-FR4-E02-old末步-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e\dashboard\zz-r6-probe.spec.js:12:1 › zz probe FR4-E02 old末步 ─────────────

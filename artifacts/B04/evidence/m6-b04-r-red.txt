@@ -1,0 +1,5 @@
+=== 改前：grep -rn "B04-R" tests （仅注释，无用例名含 B04-R*）===
+tests/integration/crawl/engine-egress.test.js:1:// 抓取出网链集成（seq 1032/1033/615/818-B04-R4 供给面；真假站 socket + 池替身，替身契约与真池一致）。
+=== 改前：grep 用例名含 B04-R 的 test( 行 ===
+(0 命中)
+=== 改前结论：B04-R1..R6 无可运行证据（功能缺漏），需补齐 ===

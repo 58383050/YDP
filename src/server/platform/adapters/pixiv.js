@@ -11,7 +11,20 @@
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 
-export const PIXIV_ORIGIN = 'https://www.pixiv.net';
+const PIXIV_ORIGIN = 'https://www.pixiv.net';
+const DISALLOWED_COVER_URL_RE = /(?:thumb_mini|square1200|custom-thumb)/i;
+
+// 2026-11-26 硬要求：P 站封面必须保持原图比例（优先 urls.small 即 c/540x540_70/img-master/..._master1200.jpg，
+// 回退 regular → original，绝不使用 square1200 / thumb_mini / custom-thumb 1:1 裁切图）。
+function pickProportionalCoverUrl(urls) {
+  if (!urls || typeof urls !== 'object') return null;
+  for (const candidate of [urls.small, urls.regular, urls.original]) {
+    if (typeof candidate === 'string' && candidate !== '' && !DISALLOWED_COVER_URL_RE.test(candidate)) {
+      return candidate;
+    }
+  }
+  return null;
+}
 
 export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
   async function getJson(path, { cookies, egress } = {}) {
@@ -67,6 +80,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
         outcome: res.outcome,
         pages: list.map((p) => ({
           originUrl: p.urls?.original ?? null,
+          coverUrl: pickProportionalCoverUrl(p.urls),
           width: p.width ?? null,
           height: p.height ?? null,
         })),
