@@ -21,6 +21,8 @@
     <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)"></div>
     <div v-if="sourceId" class="posts-image-type" data-testid="card-source">{{ sourceId }}</div>
     <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
+    <div v-if="showResolution && card.resolution" class="posts-image-wh" :class="{ 'above-status': badge }"
+      data-testid="card-resolution">{{ card.resolution }}</div>
     <CardActions
       :card="card"
       @open-external="openExternal"
@@ -45,6 +47,7 @@ export default {
     card: { type: Object, required: true },
     angle: { type: Number, default: 0 }, // REQ-D019-1 实时角度（单一事实 rotation-model rotationState）
     eager: { type: Boolean, default: true },
+    showResolution: Boolean,
   },
   data() {
     return { coverUrl: null, coverSeq: 0, coverLoading: false, coverRetryPending: false };
@@ -196,5 +199,8 @@ export default {
   color: var(--wf-mask-text);
   background: var(--wf-mask); /* L66 .posts-image-wh rgba(0,0,0,.4) */
   border-top-right-radius: 4px;
+}
+.posts-image-wh.above-status {
+  bottom: 1lh;
 }
 </style>

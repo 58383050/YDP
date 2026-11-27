@@ -188,7 +188,7 @@ test('109/994 第七项一次点击进确认；取消不动任何状态；失败
 test('107/992 无界面语言切换入口；全屏入口存在且失败/退出如实反馈', async ({ page }) => {
   await page.goto(env.baseUrl);
   const text = `${await page.locator('header').innerText()}\n${await page.getByTestId('topbar-settings').click().then(async () => {
-    const t = await page.getByTestId('settings-dialog').innerText();
+    const t = await page.getByTestId('settings-drawer').innerText();
     await page.getByTestId('settings-close').click();
     return t;
   })}`;
@@ -214,7 +214,7 @@ test('107/992 无界面语言切换入口；全屏入口存在且失败/退出�
 test('85 顶栏设置面：只有日志入口与键位配置，不含主题/语言第二入口', async ({ page }) => {
   await page.goto(env.baseUrl);
   await page.getByTestId('topbar-settings').click();
-  const dialog = page.getByTestId('settings-dialog');
+  const dialog = page.getByTestId('settings-drawer');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId('logs-toggle')).toBeVisible();
   await expect(dialog.getByTestId('binding-list.selectAll')).toHaveValue('Ctrl+A');

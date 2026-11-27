@@ -60,6 +60,7 @@ export default {
   props: {
     cards: { type: Array, required: true }, // 导航序列快照（seq 707：打开时的浅拷贝，不随 items 更新）
     start: { type: Number, required: true }, // 起始索引（按卡片实例身份定位，宿主算好）
+    preloadCount: { type: Number, required: true },
   },
   data() {
     return {
@@ -97,6 +98,11 @@ export default {
         '--pv-notice-text': tokens.waterfall.maskTextColor,
         '--pv-notice-bg': tokens.waterfall.maskBackground,
       };
+    },
+  },
+  watch: {
+    preloadCount() {
+      this.prefetchNext();
     },
   },
   mounted() {
@@ -192,18 +198,17 @@ export default {
       if (!canNavigate({ zoomed: this.scaleOn, mode: this.scaleMode })) return;
       this.dispatch(event.deltaY > 0 ? 'next' : 'prev');
     },
-    // 694：打开/切图时为下一张登记预取（同一 get；末张不预取）。
+    // 694/532：只登记当前预览序列中位于后方、且落在偏好张数内的作品页。
     prefetchNext() {
-      const next = stepOf(this.cards, this.index, 'next');
-      if (next === this.index) return;
-      const target = this.cards[next];
-      fetch('/api/preview/prefetch', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ workId: target.workId, pageKey: target.pageKey ?? null }),
-      }).catch(() => {
-        /* 预取失败不打扰浏览（真实取图仍会在打开该张时如实报错） */
-      });
+      for (const target of this.cards.slice(this.index + 1, this.index + 1 + this.preloadCount)) {
+        fetch('/api/preview/prefetch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ workId: target.workId, pageKey: target.pageKey ?? null }),
+        }).catch(() => {
+          /* 预取失败不打扰浏览（真实取图仍会在打开该张时如实报错） */
+        });
+      }
     },
   },
 };

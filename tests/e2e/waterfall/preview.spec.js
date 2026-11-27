@@ -159,7 +159,11 @@ test('691 关闭后迟到的解码失败不污染下一次打开', async ({ page
   expect(await page.getByTestId('preview-notice').count()).toBe(0);
   await page.unroute('**/api/preview/hd/**');
 });
-test('694 打开预览即预取下一张（末张不预取）', async ({ page }) => {
+test('694 开启预取后打开预览即预取下一张（末张不预取）', async ({ page }) => {
+  for (const [key, value] of [['waterfall_full_img_preload', true], ['waterfall_preload_num', 1]]) {
+    const response = await page.request.put(`${env.baseUrl}/api/ui-prefs/${key}`, { data: { value } });
+    expect(response.ok()).toBe(true);
+  }
   await openHome(page);
   const prefetch = page.waitForRequest((req) => req.url().endsWith('/api/preview/prefetch') && req.method() === 'POST');
   await openPreview(page, ids.workIds[0]);

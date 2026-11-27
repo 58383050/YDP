@@ -152,9 +152,12 @@ export async function startWaterfallEnv({ now = 1700000000000 } = {}) {
       }
       return workId;
     },
-    localFile({ artistId, relPath, present = 1, owned = 0, bytes = null }) {
-      libraryRepo.upsertFile({ artistId, relPath, present, owned });
+    localFile({ artistId, relPath, present = 1, owned = 0, bytes = null, versionId = null }) {
+      libraryRepo.upsertFile({ artistId, relPath, present, owned, versionId });
       if (bytes) writeLib(relPath, bytes); // 记录与盘上文件同源播种（预览读字节的真实前提）
+    },
+    versionIdOf(workId) {
+      return crawlVersions.listByWork(workId)[0].id;
     },
     // 相似簇：经 017 域唯一写者落一轮已完成事实（同轮全部成员一簇，成员两两 match）。
     cluster({ artistId, workIds }) {

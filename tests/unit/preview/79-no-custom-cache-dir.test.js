@@ -10,7 +10,7 @@ import { createCoverCache } from '../../../src/server/cover/cache.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
-test('79 ui_pref 白名单、config 与 SettingsDialog 均不含自定义缓存目录/磁盘键', () => {
+test('79 ui_pref 白名单、config 与 SettingsDrawer 均不含自定义缓存目录/磁盘键', () => {
   const dirKeyPattern = /cache[-_]?dir|cache[-_]?path|preview[-_]?dir|cover[-_]?dir|cache[-_]?disk/i;
   for (const key of WATERFALL_PREF_KEYS) {
     assert.equal(dirKeyPattern.test(key), false, `禁止存在自定义缓存目录键：${key}`);
@@ -19,7 +19,7 @@ test('79 ui_pref 白名单、config 与 SettingsDialog 均不含自定义缓存�
   for (const key of Object.keys(cfg)) {
     assert.equal(dirKeyPattern.test(key), false, `config 不得含缓存目录覆写键：${key}`);
   }
-  const settings = fs.readFileSync(path.join(ROOT, 'src/web/shell/SettingsDialog.vue'), 'utf8');
+  const settings = fs.readFileSync(path.join(ROOT, 'src/web/shell/SettingsDrawer.vue'), 'utf8');
   assert.doesNotMatch(settings, /缓存目录|缓存路径|存放目录|cacheDir|previewDir|coverDir/i);
 });
 

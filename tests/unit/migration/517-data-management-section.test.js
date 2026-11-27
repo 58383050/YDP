@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { hits, read, stripComments } from './_scan.js';
 
 test('517 设置→数据管理页内挂载迁移分区，与备份/导入/检查/比较同页', () => {
-  assert.match(read('src/web/shell/SettingsDialog.vue'), /data-testid="data-management-toggle"[^>]*>数据管理</);
+  assert.match(read('src/web/shell/SettingsDrawer.vue'), /data-testid="data-management-toggle"[^>]*>数据管理</);
   const page = stripComments(read('src/web/settings/DataManagementPage.vue'));
   for (const panel of ['BackupPanel', 'ImportPanel', 'CheckPanel', 'DiffPanel', 'MigrationPanel']) {
     assert.match(page, new RegExp(`<${panel}[\\s/>]`), panel);

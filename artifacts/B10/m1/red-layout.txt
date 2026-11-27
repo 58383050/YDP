@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: 532 横向布局按原顺序铺满已换行的行，末行保持基准宽度和比例
+not ok 1 - 532 横向布局按原顺序铺满已换行的行，末行保持基准宽度和比例
+  ---
+  duration_ms: 0.9456
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\web\\532-justified-layout.test.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: 'layout.placeJustified is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/532-justified-layout.test.mjs:6:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 532 窄屏不溢出，未知尺寸使用占位高度
+not ok 2 - 532 窄屏不溢出，未知尺寸使用占位高度
+  ---
+  duration_ms: 0.2032
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\web\\532-justified-layout.test.mjs:17:1'
+  failureType: 'testCodeFailure'
+  error: 'layout.placeJustified is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/532-justified-layout.test.mjs:18:24)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 0
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.8395

@@ -41,7 +41,7 @@ test('128/1012 首次亮色 → 切换暗色后顶栏/侧栏/来源管理/日志
   // 首次无偏好＝亮色（不跟随系统、无首次选择向导）。
   expect(await isDark(page)).toBe(false);
   await expect(page.getByTestId('topbar')).toHaveCSS('background-color', LIGHT_BAR);
-  await expect(page.getByTestId('settings-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
 
   await page.getByTestId('topbar-theme').click();
   await expect.poll(() => isDark(page)).toBe(true);
@@ -58,7 +58,7 @@ test('128/1012 首次亮色 → 切换暗色后顶栏/侧栏/来源管理/日志
   await page.getByTestId('source-manager-close').click();
 
   await page.getByTestId('topbar-settings').click();
-  await page.getByTestId('settings-dialog').getByTestId('logs-toggle').click();
+  await page.getByTestId('settings-drawer').getByTestId('logs-toggle').click();
   await expect(page.locator('.logs-modal__dialog')).toHaveCSS('background-color', DARK_BG);
   await page.getByTestId('logs-close').click();
 
@@ -79,7 +79,7 @@ test('521 已有深色不被覆盖；不增首次选择向导、不恢复语言�
   const header = await page.locator('header').innerText();
   expect(/语言|language/i.test(header)).toBe(false);
   await page.getByTestId('topbar-settings').click();
-  const dialog = page.getByTestId('settings-dialog');
+  const dialog = page.getByTestId('settings-drawer');
   await expect(dialog).toBeVisible();
   await expect(dialog).not.toContainText('主题'); // 主题只有顶栏第四项一个入口
   await expect(dialog).not.toContainText('语言');

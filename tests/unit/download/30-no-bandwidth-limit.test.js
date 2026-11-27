@@ -14,7 +14,7 @@ test('30 偏好键、限流配置、下载域与前端设置无用户自定义�
     'src/server/platform/limits.js',
     'src/server/download/transfer.js',
     'src/server/download/runner.js',
-    'src/web/shell/SettingsDialog.vue',
+    'src/web/shell/SettingsDrawer.vue',
   ];
   for (const rel of files) {
     const text = fs.readFileSync(path.join(ROOT, rel), 'utf8');

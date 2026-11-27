@@ -1,29 +1,64 @@
 <template>
   <!-- 设置面（seq 108/458/85；方案 §4.1）：日志入口 ＋ 键位配置。
        主题切换只在顶栏第四项，不在此重复；不含语言切换。 -->
-  <div class="settings" :style="cssVars" data-testid="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <div class="settings__mask" @click="$emit('close')"></div>
-    <div ref="dialog" class="settings__dialog">
+  <v-navigation-drawer
+    :value="true"
+    width="400"
+    app
+    temporary
+    right
+    class="nav_drawer settings_drawer"
+    :style="cssVars"
+    data-testid="settings-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-title"
+    @input="onDrawerInput"
+  >
+    <div ref="content" class="settings__content">
       <div class="settings__head">
         <span id="settings-title" class="settings__title">设置</span>
         <button type="button" class="settings__btn" data-testid="data-management-toggle" @click="openDataManagement">数据管理</button>
         <button type="button" class="settings__btn" data-testid="logs-toggle" @click="openLogs">日志</button>
+        <button type="button" class="settings__btn" data-testid="settings-blacklist" @click="openBlacklist">黑名单</button>
         <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
       </div>
 
-      <div class="settings__section">
-        <div class="settings__label">瀑布流列数（自动／固定）</div>
-        <label v-for="opt in columnOptions" :key="opt.value" class="settings__row">
-          <input
-            type="radio"
-            name="wf-columns"
-            :data-testid="'columns-' + opt.value"
-            :value="opt.value"
-            :checked="columnsDraft === opt.value"
-            @change="onColumnsPick(opt.value)"
-          />
-          <span class="settings__name">{{ opt.label }}</span>
+      <div v-if="displayDraft" class="settings__section" aria-label="瀑布流显示偏好">
+        <div data-testid="waterfall_masonry_layout">
+          <v-select v-model="displayDraft.layoutMode" :items="layoutOptions" label="瀑布流布局" dense hide-details />
+        </div>
+        <div v-if="displayDraft.layoutMode === 'justified'" class="settings__row">
+          <span class="settings__name">横向排版基准宽度</span>
+          <v-slider v-model="displayDraft.justifiedBaseWidth" v-bind="justifiedWidthRange" step="1"
+            thumb-label hide-details class="settings__width-slider" aria-label="横向排版基准宽度"
+            data-testid="waterfall_justified_base_width" />
+        </div>
+        <div data-testid="waterfall_thumb_sample">样本图：待封面样本变体供货接入</div>
+        <div data-testid="waterfall_show_reso">
+          <v-switch v-model="displayDraft.showResolution" inset dense hide-details label="显示图片尺寸" />
+        </div>
+        <div data-testid="waterfall_full_img_preload">
+          <v-switch v-model="displayDraft.fullImagePreload" inset dense hide-details label="详情页预加载" />
+        </div>
+        <label v-if="displayDraft.fullImagePreload" class="settings__row">
+          <span class="settings__name">预加载张数</span>
+          <input v-model.number="displayDraft.preloadCount" v-bind="preloadCountRange"
+            class="settings__input preload_num" type="number" step="1" data-testid="waterfall_preload_num" />
         </label>
+        <div class="settings__actions">
+          <button type="button" class="settings__btn" data-testid="display-prefs-save"
+            :disabled="displaySaving" @click="saveDisplayPrefs">保存显示偏好</button>
+        </div>
+      </div>
+      <p v-if="displayMessage" data-testid="display-prefs-message" role="status">{{ displayMessage }}</p>
+
+      <div v-if="!displayDraft || displayDraft.layoutMode === 'masonry'" class="settings__section">
+        <div data-testid="settings-columns">
+        <v-select :value="columnsDraft" :items="columnOptions" item-text="label"
+          label="瀑布流列数（自动／固定）" dense hide-details
+          @input="onColumnsPick" />
+        </div>
         <div class="settings__actions">
           <button type="button" class="settings__btn" data-testid="columns-save" @click="saveColumns">保存列数</button>
           <span v-if="columnsMessage !== ''" class="settings__message" data-testid="columns-message" role="alert">
@@ -70,13 +105,21 @@
         </div>
       </div>
     </div>
-  </div>
+  </v-navigation-drawer>
 </template>
 
 <script>
 import tokens from './tokens.json';
+import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
 import { getBindings, saveBindings } from './hotkeys.js';
-import { bumpColumnsRevision, setDataManagementOpen, setLogsOpen } from './store.js';
+import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setDataManagementOpen, setLogsOpen } from './store.js';
+import { JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
+import { readDisplayPrefs, writeDisplayPref } from '../waterfall/display-prefs-api.js';
+
+const LAYOUT_OPTIONS = [
+  { value: 'masonry', text: '瀑布流' },
+  { value: 'justified', text: '横向排版' },
+];
 
 // 只列真实生效的键盘动作（preview 三项随 M4 预览面接面后列出）。
 const ROWS = [
@@ -110,12 +153,19 @@ const CONFLICT_LABEL = {
 };
 
 export default {
-  name: 'SettingsDialog',
+  name: 'SettingsDrawer',
+  components: { VNavigationDrawer, VSelect, VSlider, VSwitch },
   data() {
     return {
       rows: ROWS,
       draft: getBindings(),
       message: '',
+      displayDraft: null,
+      displaySaving: false,
+      displayMessage: '',
+      layoutOptions: LAYOUT_OPTIONS,
+      justifiedWidthRange: JUSTIFIED_WIDTH_RANGE,
+      preloadCountRange: PRELOAD_COUNT_RANGE,
       columnOptions: COLUMN_OPTIONS,
       columnsDraft: 0, // 打开时以 GET 同一偏好回填（唯一读取点＝本组件 + 瀑布流页重读）
       columnsMessage: '',
@@ -128,9 +178,7 @@ export default {
       const c = this.$vuetify.theme.dark ? tokens.colors.dark : tokens.colors.light;
       return {
         '--st-border': c.border,
-        '--st-bg': c.background,
         '--st-text': c.text,
-        '--st-mask': c.text,
         '--st-radius': `${tokens.layout.radiusPx}px`,
         '--st-gap': `${tokens.layout.gapPx}px`,
         '--st-control-size': `${tokens.layout.controlFontSizePx}px`,
@@ -140,14 +188,43 @@ export default {
   mounted() {
     window.addEventListener('keydown', this.onKeydown);
     this.loadColumns();
+    this.loadDisplayPrefs();
     this.loadHdCacheLimit();
-    const first = this.$refs.dialog.querySelector('button, input');
-    if (first) first.focus();
+    this.restoreFocus = document.activeElement;
+    this.$refs.content.querySelector('[data-testid="settings-close"]').focus();
   },
   beforeDestroy() {
     window.removeEventListener('keydown', this.onKeydown);
+    this.restoreFocus?.focus();
   },
   methods: {
+    async loadDisplayPrefs() {
+      try {
+        this.displaySaved = await readDisplayPrefs();
+        this.displayDraft = { ...this.displaySaved };
+      } catch {
+        this.displayMessage = '显示偏好读取失败';
+      }
+    },
+    async saveDisplayPrefs() {
+      this.displaySaving = true;
+      const changes = Object.entries(this.displayDraft).filter(([field, value]) => value !== this.displaySaved[field]);
+      const outcomes = await Promise.allSettled(changes.map(async ([field, value]) => {
+        this.displaySaved[field] = await writeDisplayPref(field, value);
+      }));
+      const saved = outcomes.filter(({ status }) => status === 'fulfilled').length;
+      if (saved > 0) bumpDisplayPrefsRevision();
+      this.displaySaving = false;
+      this.displayMessage = saved === changes.length ? '显示偏好已保存'
+        : saved > 0 ? `已保存 ${saved} 项，其余保存失败` : '显示偏好保存失败';
+    },
+    onDrawerInput(open) {
+      if (!open) this.$emit('close');
+    },
+    openBlacklist() {
+      this.$emit('close');
+      setBlacklistOpen(true);
+    },
     openLogs() {
       this.$emit('close');
       setLogsOpen(true);
@@ -227,7 +304,7 @@ export default {
         this.message = CONFLICT_LABEL[result.conflict] ?? `保存失败（${result.conflict}）`;
       });
     },
-    // Esc 只关本对话框；焦点圈定在对话框内（与 LogsModal 同法）。
+    // Esc 关闭抽屉，Tab 在设置控件内循环。
     onKeydown(event) {
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -236,7 +313,8 @@ export default {
         return;
       }
       if (event.key !== 'Tab') return;
-      const items = [...this.$refs.dialog.querySelectorAll('button, input')].filter((el) => !el.disabled);
+      const focusable = this.$refs.content.querySelectorAll('button, input, [tabindex]');
+      const items = [...focusable].filter((el) => el.tabIndex >= 0 && !el.disabled);
       if (items.length === 0) return;
       const first = items[0];
       const last = items[items.length - 1];
@@ -253,33 +331,20 @@ export default {
 </script>
 
 <style scoped>
-.settings {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.settings__width-slider {
+  min-width: 200px;
 }
-.settings__mask {
-  position: absolute;
-  inset: 0;
-  background: var(--st-mask);
-  opacity: 0.35;
+.settings_drawer {
+  max-width: 100vw;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
 }
-.settings__dialog {
-  position: relative;
+.settings__content {
   display: flex;
   flex-direction: column;
   gap: var(--st-gap);
-  width: min(90vw, 34em);
-  max-height: 80vh;
-  overflow-y: auto;
   padding: var(--st-gap);
   color: var(--st-text);
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius);
-  background: var(--st-bg);
   font-size: var(--st-control-size);
 }
 .settings__head,

@@ -1,8 +1,4 @@
 ﻿<template>
-  <!-- B05 M2 home 壳（方案 §6.1 WaterfallPage.vue：初始加载/加载更多、位置恢复、筛选控件、
-        黑名单模态）。预览开合与 SSE 重取随 M4/M5 同槽扩展。会话态只经 store.js 命名导出
-        读写（§2.4）；网络取数在本壳集中（记录经 props 下发，组件不下探网络）。
-        data-wf-* 是 e2e 只读观测面（B05 存量整改 1.2-10）：只作快照输出，组件不据此回读。 -->
   <div
     class="waterfall-page"
     :style="cssVars"
@@ -30,6 +26,7 @@
       <WaterfallMasonry
         :items="items"
         :columns="columns"
+        v-bind="displayPrefs"
         @ctx="openCtx"
         @reveal="reveal"
         @open="openPreview"
@@ -48,25 +45,17 @@
     <ViewFilterControl
       :strict="wf.strict"
       @change="onStrictChange"
-      @open-blacklist="blacklistOpen = true"
+      @open-blacklist="openBlacklist"
     />
     <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
          卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
     <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy" />
     <DpyAction ref="dpy" />
-    <!-- 保存成功回执由本页（关闭模态后仍存活的一方）持有：模态销毁不丢在途保存的完成通知
-         （M2S13-02），通知通道只有这一条，不加第二订阅点。 -->
-    <BlacklistModal
-      v-if="blacklistOpen"
-      :on-saved="onBlacklistChanged"
-      @close="blacklistOpen = false"
-    />
-    <!-- seq 690/707 预览宿主：导航序列＝打开时的 items 浅拷贝（后台更新不改当次顺序）；
-         关闭即置 null（组件销毁＝序列失效唯一路径，角度/缩放随组件消失，不新增滚动调用）。 -->
     <PreviewDialog
       v-if="preview"
       :cards="preview.cards"
       :start="preview.start"
+      :preload-count="preloadCount"
       @close="closePreview"
     />
   </div>
@@ -75,11 +64,10 @@
 <script>
 import WaterfallMasonry from './WaterfallMasonry.vue';
 import ViewFilterControl from './ViewFilterControl.vue';
-import BlacklistModal from './BlacklistModal.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
 import DpyAction from './DpyAction.vue';
-import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged } from '../shell/store.js';
+import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, setBlacklistOpen, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
 import { onDownloadChanged } from '../shell/download-events.js';
 import tokens from '../shell/tokens.json';
 import { viewQuery } from './request-query.js';
@@ -94,12 +82,13 @@ import { createPageNavigator } from './page-navigation.js';
 import { runCompletionRefresh } from './completion-refresh.js';
 import { createRefreshChannel } from './refresh-channel.js';
 import { revealWork } from './reveal-api.js';
+import { readDisplayPrefs } from './display-prefs-api.js';
 
 const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallPage',
-  components: { WaterfallMasonry, ViewFilterControl, BlacklistModal, CardContextMenu, PreviewDialog, DpyAction },
+  components: { WaterfallMasonry, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
   data() {
     return {
       state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
@@ -107,7 +96,8 @@ export default {
       refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
       items: [],
       columns: null, // null＝未设偏好（Masonry 走断点表）
-      blacklistOpen: false,
+      displayPrefs: {},
+      preloadCount: 0,
       ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
       pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
       seekNotice: '', // 跳页被取消/不可执行的提示（非阻塞，不替代错误态）
@@ -205,6 +195,8 @@ export default {
     this.init();
   },
   mounted() {
+    this.$watch(getBlacklistRevision, () => this.refreshView());
+    this.$watch(getDisplayPrefsRevision, this.fetchDisplayPrefs, { immediate: true });
     // §5.6：设置面保存成功 → 无值信号 → 重读同一偏好（列数值不在信号里，也不在本页之外存第二份）。
     this.offColumns = onColumnsChanged(() => this.fetchColumns());
     this.offDownload = onDownloadChanged((detail) => this.syncDownloadStates(detail));
@@ -220,6 +212,21 @@ export default {
     if (this.offApplied) this.offApplied();
   },
   methods: {
+    async fetchDisplayPrefs() {
+      const request = {};
+      this.displayRequest = request;
+      try {
+        const { fullImagePreload, preloadCount, ...layout } = await readDisplayPrefs();
+        if (this._isDestroyed || request !== this.displayRequest) return;
+        this.displayPrefs = layout;
+        this.preloadCount = fullImagePreload ? preloadCount : 0;
+      } catch {
+        // 保留上次成功读取的显示配置。
+      }
+    },
+    openBlacklist() {
+      setBlacklistOpen(true);
+    },
     // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
     async init() {
       let expectEpoch = this.viewEpoch;
@@ -341,11 +348,6 @@ export default {
     // seq 650/651：视口锚点求取见 view-anchor.js（纯 DOM 读），此处只转调。
     visibleAnchorWorkId() {
       return visibleAnchorWorkId(this.$el);
-    },
-    // seq 4/115：名单保存成功 → 重建一致性快照（模态只是回执的发起方，刷新义务在本页，
-    // 故模态已因关闭被销毁时这次重建照样发生；每次保存成功只重建一次）。
-    onBlacklistChanged() {
-      this.refreshView();
     },
     // 右键菜单锚点（seq 2 右键「打开原站页面」；冻结原件 onCtxMenu 同型：先清锚再换坐标）。
     // DPY 确认框由本页持有的单一实例（ref="dpy"）承载，菜单只上报锚点，不自行开框。

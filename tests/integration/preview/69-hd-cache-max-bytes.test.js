@@ -90,8 +90,8 @@ test('69 容量缩小时安全淘汰最久未用条目，且不中止在途预�
   assert.equal(calls, 4, '1 已按新上限淘汰');
 });
 
-test('69 GM-195 SettingsDialog 提供上限配置项且不硬编码默认值、不提供清空高清缓存按钮', () => {
-  const settings = fs.readFileSync(path.join(ROOT, 'src/web/shell/SettingsDialog.vue'), 'utf8');
+test('69 GM-195 SettingsDrawer 提供上限配置项且不硬编码默认值、不提供清空高清缓存按钮', () => {
+  const settings = fs.readFileSync(path.join(ROOT, 'src/web/shell/SettingsDrawer.vue'), 'utf8');
   const toolbar = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/PreviewToolbar.vue'), 'utf8');
   assert.match(settings, /hd_preview_cache_max_bytes/);
   assert.doesNotMatch(settings, /hdCacheMibDraft:\s*128|\b:\s*128\b/);

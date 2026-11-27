@@ -213,6 +213,15 @@ test('24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn �
 });
 
 test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式）', async ({ page }) => {
+  for (const [index, present] of [[0, 1], [1, 0]]) {
+    env.seed.localFile({
+      artistId: ids.artistId,
+      relPath: `artistA/10${index} artistA.png`,
+      present,
+      owned: 1,
+      versionId: env.seed.versionIdOf(ids.workIds[index]),
+    });
+  }
   await page.setViewportSize({ width: 1280, height: 900 }); // 断点表 → 3 列（<1500）
   await openHome(page);
   const grid = page.getByTestId('waterfall-masonry');
@@ -278,8 +287,8 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
       cursor: getComputedStyle(cover).cursor,
     };
   });
-  expect(surface.card.sort()).toEqual(['ctx', 'open', 'reveal']);
-  expect(surface.masonry.sort()).toEqual(['ctx', 'open', 'reveal']);
+  expect(surface.card.sort()).toEqual(['ctx', 'download', 'open', 'reveal']);
+  expect(surface.masonry.sort()).toEqual(['ctx', 'download', 'open', 'reveal', 'viewport']);
   expect(surface.role).toBeNull();
   expect(surface.tabindex).toBeNull();
   expect(surface.cursor).toBe('auto');
@@ -333,40 +342,4 @@ test('663 F5 位置恢复沿用锚点路径（history.scrollRestoration 未被�
     { timeout: 5000 },
   );
   expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto');
-});
-
-// seq 697：单一列数控件；选项集＝冻结原件 :8751 allColList（保存→即时变列→刷新保持→自动回断点表）。
-const COLUMN_VALUES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20];
-
-test('697 列数单一设置：全档可选、>8 档生效并刷新保持、自动回断点表', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 }); // 断点表 → 3 列
-  await openHome(page);
-  const grid = page.getByTestId('waterfall-masonry');
-  const tracks = () => grid.evaluate((el) => el.style.gridTemplateColumns);
-  expect(await tracks()).toBe('repeat(3, 1fr)');
-
-  await page.getByTestId('topbar-settings').click();
-  await expect(page.getByTestId('settings-dialog')).toBeVisible();
-  // 同名单选组逐档等于原件 allColList（含自动与 >8 档），不出现第二组列数/布局设置
-  expect(await page.locator('input[name="wf-columns"]').evaluateAll((els) => els.map((el) => Number(el.value)))).toEqual(
-    COLUMN_VALUES,
-  );
-  await page.getByTestId('columns-12').check(); // >8 原有合法档
-  await page.getByTestId('columns-save').click();
-  await expect(page.getByTestId('columns-message')).toHaveText('列数已保存');
-  await page.getByTestId('settings-close').click();
-  await expect(grid).toBeVisible();
-  expect(await tracks()).toBe('repeat(12, 1fr)'); // 即时变列（无值信号 → 重读同一偏好）
-
-  await page.reload();
-  await expect(grid).toBeVisible();
-  expect(await tracks()).toBe('repeat(12, 1fr)'); // 刷新保持
-
-  await page.getByTestId('topbar-settings').click();
-  await expect(page.getByTestId('columns-12')).toBeChecked(); // 打开回填 >8 当前值
-  await page.getByTestId('columns-0').check();
-  await page.getByTestId('columns-save').click();
-  await expect(page.getByTestId('columns-message')).toHaveText('列数已保存');
-  await page.getByTestId('settings-close').click();
-  expect(await tracks()).toBe('repeat(3, 1fr)'); // 自动档回断点表
 });

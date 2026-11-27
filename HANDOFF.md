@@ -1,3 +1,8 @@
+**最新（2026-11-28 01:06，B10 M1 正式收口 —— Codex `xhigh` 二审 r2 `PASS 6 / FAIL 0`，`B10_M1_CLOSEOUT: PASS`）**
+- **终局审核**：`artifacts/B10/review/B10-m1-build-second-r2.md`（首行 `SECOND_REVIEW_FULL: PASS/0`，末行 `B10_M1_BUILD_REVIEW_SECOND_R2: PASS 6 / FAIL 0`）；收口登记见 `artifacts/B10/m1-closeout.md`。
+- **4 行账目（`527, 528, 531, 532`）**：3 `已实现`（`527/528/531`）/ 1 `待依赖`（`532` `@B06/@B12` 封面样本变体供货，其余 5 项显示偏好全链闭环）；`npm.cmd run build` exit 0（731 modules）、Node 556/0 + Chrome 7/0、`CODE_COUNT=0`、四校验器全 PASS（`PASS BATCH-TABLE B10`、`PASS ZERO-READER keys=1733`）、归属快照 `missing=0`；指纹 `FILE=1158 BYTES=82111 SHA=20c520199c706b102e8364df3eeebe8748971c5f4443743a5c01b6fe9618f019`。
+- **下一步**：进入 **B10 M2（扩展覆盖层、三标签、平台账号分组与三套来源优先级，10 seq：`52, 504, 514, 515, 516, 529, 530, 533, 534, 535`）** → **B10 M3（数据入口与偏好包，最后 5 seq：`84, 86, 502, 1079, 1105`）** → **B10 全批次第一段收口（19/19）**。
+
 **最新（2026-11-27 23:57，B08 全批次第一段正式收口 —— `STAGE1_CLOSEOUT: B08 PASS`，24/24 满齐：20 已实现 / 4 待依赖 / 0 未实现）**
 - **B08 M3 终局审核与分诊**：执行席 `codex/gpt-6.2-sol / medium` + 审核席 `codex/gpt-6.2-sol / xhigh` 经 r1→r3 复审，`F01`/`F04`/`F05`、r2 全部四条探针与最高要求 2–5 全 PASS；r3 两条新造三故障叠加边缘场景依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账；M3 收口登记见 `artifacts/B08/m3-closeout.md`，B08 全批次收口登记见 `artifacts/B08/m4-stage1-closeout.md`。
 - **B08 全批 24 行账目**：M1（11）+ M2（9 + 3 UI 闭环）+ M3（4 + A01 联动）全部收口；统计 **20 `已实现` / 4 `待依赖`（`105/1089`→`@B05`、`1053/1054`→`@B05/@B07/@B12`）/ 0 `未实现` / 0 `未判定`**。

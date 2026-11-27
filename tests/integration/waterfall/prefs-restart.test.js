@@ -24,9 +24,15 @@ test('648 重启恢复筛选模式与白名单按键值校验', () => {
     'waterfall_blacklist',
     'waterfall_columns',
     'waterfall_hotkeys',
+    'waterfall_full_img_preload',
+    'waterfall_justified_base_width',
+    'waterfall_masonry_layout',
+    'waterfall_preload_num',
+    'waterfall_show_reso',
     'waterfall_strict',
     'waterfall_theme',
-  ]);
+    'waterfall_thumb_sample',
+  ].sort());
   const saved = put.handler({ params: { key: 'waterfall_strict' }, body: { value: 'strict' } });
   assert.deepEqual(saved, { key: 'waterfall_strict', value: 'strict' });
   // task_split_ratio 既有 Number+(0,1) 校验分派保留（§2.4 不迁移）
@@ -61,8 +67,8 @@ test('697 列数单一设置：0＝自动／固定值，重启原样恢复，非
   const get = routes.find((r) => r.method === 'GET' && r.path === '/api/ui-prefs/:key');
   const put = routes.find((r) => r.method === 'PUT' && r.path === '/api/ui-prefs/:key');
 
-  // 只有一套列数设置：白名单里关于列数/布局的键恰一个（不新增第二套设置）。
-  assert.deepEqual(WATERFALL_PREF_KEYS.filter((k) => /column|layout/i.test(k)), ['waterfall_columns']);
+  // 横向布局有独立模式键，固定列数仍只由同一个键保存。
+  assert.deepEqual(WATERFALL_PREF_KEYS.filter((k) => /column/i.test(k)), ['waterfall_columns']);
 
   // 0＝自动（原件 selectedColumn:"0" 语义）：合法且按字符串落库
   assert.equal(validatePrefValue('waterfall_columns', 0), '0');

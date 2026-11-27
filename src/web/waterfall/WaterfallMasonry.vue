@@ -3,7 +3,7 @@
        间距唯一权威 tokens.waterfall.cardGapPx=8（P12），列数单一设置（seq 697）。
        GM-197：只渲染可见附近卡片——窗口外条目以同跨度占位元素保持滚动高度（不假窗口）。
        放置与可见判定按列内实际累计偏移（layout-model:placeColumns/visibleFlags，L1197—1260 同口径）。 -->
-  <div ref="grid" class="wf-grid" :style="gridStyle" data-testid="waterfall-masonry">
+  <div ref="grid" class="wf-grid" :class="{ 'justified-container': justified }" :style="gridStyle" data-testid="waterfall-masonry">
     <div
       v-for="entry in layout"
       :key="cardInstanceKey(entry.card)"
@@ -20,6 +20,7 @@
         :card="entry.card"
         :angle="angleOf(entry.card)"
         :eager="entry.inViewport"
+        :show-resolution="showResolution"
         @reveal="$emit('reveal', entry.card)"
         @ctx="$emit('ctx', $event, entry.card)"
         @open="$emit('open', entry.card)"
@@ -32,7 +33,7 @@
 <script>
 import WaterfallCard from './WaterfallCard.vue';
 import { cardInstanceKey } from './card-identity.js';
-import { columnCount, columnWidth, cardSpan, placeColumns, visibleFlags, viewportGroups } from './layout-model.js';
+import { columnCount, columnWidth, cardSpan, placeColumns, placeJustified, visibleFlags, viewportGroups } from './layout-model.js';
 import { rotationOf } from './rotation-model.js';
 import tokens from '../shell/tokens.json';
 
@@ -44,6 +45,9 @@ export default {
   props: {
     items: { type: Array, required: true },
     columns: { type: Number, default: null }, // null＝未设列数偏好（走断点表）
+    layoutMode: { type: String, default: 'masonry' },
+    justifiedBaseWidth: Number,
+    showResolution: Boolean,
   },
   data() {
     return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };
@@ -55,12 +59,23 @@ export default {
     cols() {
       return columnCount(this.columns, this.viewportWidth || window.innerWidth);
     },
+    justified() {
+      return this.layoutMode === 'justified';
+    },
+    layoutPreference() {
+      return this.justified ? `justified:${this.justifiedBaseWidth}` : `masonry:${this.columns}`;
+    },
     gridStyle() {
+      const geometry = this.justified
+        ? { '--jstf-w': this.justifiedBaseWidth, gap: `${this.gapPx}px` }
+        : {
+            display: 'grid',
+            gridTemplateColumns: `repeat(${this.cols}, 1fr)`,
+            columnGap: `${this.gapPx}px`,
+            gridAutoRows: '1px',
+          };
       return {
-        display: 'grid',
-        gridTemplateColumns: `repeat(${this.cols}, 1fr)`,
-        columnGap: `${this.gapPx}px`,
-        gridAutoRows: '1px',
+        ...geometry,
         '--wf-radius': `${WF.cardRadiusPx}px`,
         '--wf-card-bg': WF.cardBackground,
         '--wf-mask': WF.maskBackground,
@@ -78,6 +93,10 @@ export default {
     },
     // 每张卡的列号与列内实际上下沿（不按平均高度估算——长图跨屏也不会被误删）。
     spaces() {
+      if (this.justified) {
+        return placeJustified(this.items.map(({ resolution }) => resolution),
+          this.gridWidth || window.innerWidth, this.justifiedBaseWidth, this.gapPx, WF.placeholderSpanPx);
+      }
       return placeColumns(this.spans, this.cols);
     },
     layout() {
@@ -86,15 +105,16 @@ export default {
       const flags = visibleFlags(this.spaces, { viewTop, viewHeight });
       return this.items.map((card, i) => ({
         card,
-        span: this.spans[i],
-        column: this.spaces[i].column,
-        top: this.spaces[i].top,
+        box: this.spaces[i],
         rendered: flags[i],
         inViewport: this.spaces[i].bottom > viewTop && this.spaces[i].top < viewTop + viewHeight,
       }));
     },
   },
   watch: {
+    layoutPreference() {
+      this.keepViewportAnchor();
+    },
     layout() {
       this.emitViewport();
     },
@@ -112,6 +132,28 @@ export default {
   },
   methods: {
     cardInstanceKey,
+    keepViewportAnchor() {
+      if (window.scrollY === 0) return;
+      let anchor;
+      let previous;
+      for (const child of this.$refs.grid.children) {
+        const box = child.getBoundingClientRect();
+        if (box.bottom <= 0 || box.top >= window.innerHeight || (previous && box.top >= previous.top)) continue;
+        anchor = child;
+        previous = box;
+        if (box.top <= 0) break;
+      }
+      if (!anchor) return;
+      this.$nextTick(() => {
+        if (!anchor.isConnected) return;
+        const current = anchor.getBoundingClientRect();
+        // 跨过视口顶边时保留卡片内的相对位置，避免缩短后的卡片被完全滚出。
+        const targetTop = previous.top < 0
+          ? Math.max(1 - current.height, previous.top * current.height / previous.height)
+          : Math.min(previous.top, window.innerHeight - 1);
+        window.scrollBy(0, current.top - targetTop);
+      });
+    },
     measure() {
       this.viewportWidth = window.innerWidth;
       this.viewportHeight = window.innerHeight;
@@ -125,10 +167,17 @@ export default {
     },
     // 显式放置：列＝placeColumns 的最短列，行起点＝列内累计偏移（1px 行高，偏移即行号）。
     itemStyle(entry) {
+      const { width, height, column, top, bottom } = entry.box;
+      if (this.justified) {
+        return {
+          '--jstf-width-ratio': (Math.floor(width * 64) / 64) / this.justifiedBaseWidth,
+          '--jstf-height-ratio': height / this.justifiedBaseWidth,
+        };
+      }
       return {
-        gridColumn: entry.column + 1,
-        gridRowStart: entry.top + 1,
-        gridRowEnd: `span ${entry.span}`,
+        gridColumn: column + 1,
+        gridRowStart: top + 1,
+        gridRowEnd: `span ${bottom - top}`,
         marginBottom: this.gapPx + 'px',
       };
     },
@@ -152,6 +201,15 @@ export default {
 </script>
 
 <style scoped>
+.justified-container {
+  display: flex;
+  flex-wrap: wrap;
+}
+.justified-container > .wf-grid__item {
+  flex: none;
+  width: calc(1px * var(--jstf-w) * var(--jstf-width-ratio));
+  height: calc(1px * var(--jstf-w) * var(--jstf-height-ratio));
+}
 .wf-grid__item {
   overflow: hidden;
   border-radius: var(--wf-radius); /* L66 .virtual-waterfall>[data-index] / .posts-image-card 4px */

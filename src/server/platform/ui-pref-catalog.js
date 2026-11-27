@@ -5,6 +5,8 @@
 // 严格/宽松的值枚举不预置（§18-1：按旧状态代码核验的手段在本工程不可用，不猜测映射）——
 // 校验只拒绝非字符串；重启恢复（seq 648）只断言「上次值原样回来」。
 
+import { JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
+
 const WATERFALL_THEME = 'waterfall_theme'; // seq 128/521：主题偏好（src/web/main.js bootstrap 消费）
 export const WATERFALL_STRICT = 'waterfall_strict'; // seq 648：严格/宽松（枚举待允许来源证据，§18-1）
 const WATERFALL_COLUMNS = 'waterfall_columns'; // seq 697：列数（单一列数设置）
@@ -16,6 +18,34 @@ const DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES = 128 * 1024 * 1024;
 export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 7）
 const DEFAULT_MANAGED_BACKUP_KEEP_DAILY = 7;
 
+function integerPref(defaultValue, { min, max }) {
+  return {
+    defaultValue,
+    accepts: (value) => Number.isInteger(value) && value >= min && value <= max,
+    decode: Number,
+  };
+}
+
+const BOOLEAN_PREF = Object.freeze({
+  defaultValue: false,
+  accepts: (value) => typeof value === 'boolean',
+  decode: (stored) => stored === 'true',
+});
+
+const DISPLAY_PREFS = Object.freeze({
+  __proto__: null,
+  waterfall_masonry_layout: {
+    defaultValue: 'masonry',
+    accepts: (value) => value === 'masonry' || value === 'justified',
+    decode: String,
+  },
+  waterfall_justified_base_width: integerPref(340, JUSTIFIED_WIDTH_RANGE),
+  waterfall_thumb_sample: BOOLEAN_PREF,
+  waterfall_show_reso: BOOLEAN_PREF,
+  waterfall_full_img_preload: BOOLEAN_PREF,
+  waterfall_preload_num: integerPref(1, PRELOAD_COUNT_RANGE),
+});
+
 export const WATERFALL_PREF_KEYS = Object.freeze([
   WATERFALL_THEME,
   WATERFALL_STRICT,
@@ -25,6 +55,7 @@ export const WATERFALL_PREF_KEYS = Object.freeze([
   WATERFALL_HOTKEYS,
   HD_PREVIEW_CACHE_MAX_BYTES,
   MANAGED_BACKUP_KEEP_DAILY,
+  ...Object.keys(DISPLAY_PREFS),
 ]);
 
 export function isWaterfallPref(key) {
@@ -39,6 +70,11 @@ function invalid(message) {
 // task_split_ratio 的 Number 校验保留在 task-routes.js，不迁移）。
 // 返回规范化后的落库字符串；非法值抛 400，不落库（第 4 项：不为非法输入造成功态）。
 export function validatePrefValue(key, value) {
+  const display = DISPLAY_PREFS[key];
+  if (display) {
+    if (!display.accepts(value)) throw invalid('invalid_pref_value');
+    return String(value);
+  }
   switch (key) {
     case WATERFALL_THEME:
     case WATERFALL_STRICT:
@@ -113,6 +149,7 @@ export function parseBlacklistPref(stored) {
 }
 
 export function readPrefValue(key, stored) {
+  if (DISPLAY_PREFS[key]) return parseDisplayPrefValue(key, stored);
   if (key === HD_PREVIEW_CACHE_MAX_BYTES && stored == null) {
     return String(DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES);
   }
@@ -120,6 +157,12 @@ export function readPrefValue(key, stored) {
     return String(DEFAULT_MANAGED_BACKUP_KEEP_DAILY);
   }
   return stored;
+}
+
+// 六项显示偏好在接口与偏好包中共用同一组类型与缺省值。
+function parseDisplayPrefValue(key, stored) {
+  const { defaultValue, decode } = DISPLAY_PREFS[key];
+  return stored == null ? defaultValue : decode(stored);
 }
 
 export function parseHdPreviewCacheMaxBytes(stored) {

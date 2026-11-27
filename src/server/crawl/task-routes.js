@@ -65,7 +65,7 @@ export function createTaskRoutes({ view, prefs, onPrefUpdated = () => {} }) {
         }
         const saved = prefs.set(params.key, validatePrefValue(params.key, body?.value));
         onPrefUpdated(params.key, saved);
-        return { key: params.key, value: saved };
+        return { key: params.key, value: readPrefValue(params.key, saved) };
       },
     },
   ];

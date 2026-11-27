@@ -135,13 +135,13 @@ test('85 改键生效：保存后两消费端立即按新键响应、旧键失�
   await page.request.post(`${env.baseUrl}/api/artists/${ownerId}/selection`, { data: { selected: true } });
   await panel(page);
   await page.getByTestId('topbar-settings').click();
-  const dialog = page.getByTestId('settings-dialog');
+  const dialog = page.getByTestId('settings-drawer');
   await dialog.getByTestId('binding-pageInput.prev').fill('PageUp');
   await dialog.getByTestId('binding-list.selectAll').fill('Ctrl+Shift+A');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();
-  await expect(page.getByTestId('settings-dialog')).toHaveCount(0);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
 
   // 作用域一：页码框。先到第 2 页，再验旧键无效、新键生效。
   console.log('PROBE-a cards', await page.locator('[data-work-id]').count(), 'state', await page.getByTestId('topbar-page-state').textContent());
@@ -168,7 +168,7 @@ test('85 改键生效：保存后两消费端立即按新键响应、旧键失�
   // 重启恢复已存绑定（同一写点：initBindings 在根实例前完成）。
   await page.reload();
   await page.getByTestId('topbar-settings').click();
-  await expect(page.getByTestId('settings-dialog').getByTestId('binding-pageInput.prev')).toHaveValue('PageUp');
+  await expect(page.getByTestId('settings-drawer').getByTestId('binding-pageInput.prev')).toHaveValue('PageUp');
 });
 
 test('85 启动竞态④：首次 GET 未返回前无可交互根实例；释放后按已存绑定启动', async ({ page }) => {
@@ -203,17 +203,17 @@ test('85 启动竞态④：首次 GET 未返回前无可交互根实例；释放
   release();
   await expect(page.getByTestId('topbar')).toBeVisible();
   await page.getByTestId('topbar-settings').click();
-  await expect(page.getByTestId('settings-dialog').getByTestId('binding-pageInput.prev')).toHaveValue('PageUp');
+  await expect(page.getByTestId('settings-drawer').getByTestId('binding-pageInput.prev')).toHaveValue('PageUp');
 
   // 释放后保存 B：current 立即为 B，再重载仍是 B（启动加载不会迟到回滚）。
-  const dialog = page.getByTestId('settings-dialog');
+  const dialog = page.getByTestId('settings-drawer');
   await dialog.getByTestId('binding-pageInput.prev').fill('Home');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();
   await page.reload();
   await page.getByTestId('topbar-settings').click();
-  await expect(page.getByTestId('settings-dialog').getByTestId('binding-pageInput.prev')).toHaveValue('Home');
+  await expect(page.getByTestId('settings-drawer').getByTestId('binding-pageInput.prev')).toHaveValue('Home');
 });
 
 test('85 瀑布流内三种组合键均不产生多选/批量下载；预览键只在预览作用域生效', async ({ page }) => {
@@ -247,6 +247,6 @@ test('85 瀑布流内三种组合键均不产生多选/批量下载；预览键�
 
   // 预览三项已登记在改键表（M4 生效），但只在预览作用域解析
   await page.getByTestId('topbar-settings').click();
-  const dialog = page.getByTestId('settings-dialog');
+  const dialog = page.getByTestId('settings-drawer');
   await expect(dialog.locator('[data-testid^="binding-preview."]')).toHaveCount(3);
 });

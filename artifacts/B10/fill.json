@@ -1,0 +1,34 @@
+{
+  "batch": "B10",
+  "rows": {
+    "527": {
+      "id": "G-CAND-548",
+      "loc": "src/web/shell/TopBar.vue:29; src/web/shell/SettingsDrawer.vue:4; src/web/shell/SettingsDrawer.vue:28",
+      "plan": "顶栏第六入口打开 400px 右侧临时抽屉，以 Vuetify 下拉、滑杆和 inset 开关呈现显示偏好，保留键位、缓存、数据管理、黑名单和日志。样本图显示供货待接入，扩展入口组归 B10 M2。",
+      "ev": "tests/unit/web/527-settings-drawer.test.mjs; tests/e2e/settings/527-settings-drawer.spec.js; tests/e2e/settings/532-display-prefs.spec.js",
+      "status": "已实现"
+    },
+    "528": {
+      "id": "G-CAND-549",
+      "loc": "src/web/shell/SettingsDrawer.vue:4; src/web/waterfall/download-actions.js:11",
+      "plan": "设置抽屉缺席旧下载方式、旧子目录、批量打包及限速项，单图仍进入 B06 正式下载请求与任务状态链。",
+      "ev": "tests/unit/web/528-no-batch-download-settings.test.mjs; tests/unit/download/708-frontend-download-wiring.test.js; tests/unit/download/717-task-status-authority.test.js",
+      "status": "已实现"
+    },
+    "531": {
+      "id": "G-CAND-552",
+      "loc": "src/web/shell/SettingsDrawer.vue:4; src/server/platform/adapters/registry.js:31; src/server/platform/http-get.js:47",
+      "plan": "抽屉缺席原脚本和站点兼容开关，来源适配与网络仍经正式模块。",
+      "ev": "tests/unit/web/531-no-legacy-compat-settings.test.mjs; tests/unit/platform/adapters-registry.test.js; tests/integration/platform/adapters.test.js",
+      "status": "已实现"
+    },
+    "532": {
+      "id": "G-CAND-553",
+      "loc": "src/server/platform/ui-pref-catalog.js:35; src/web/shell/SettingsDrawer.vue:37; src/web/waterfall/display-prefs-api.js:14; src/web/waterfall/WaterfallPage.vue:219; src/web/waterfall/WaterfallMasonry.vue:135; src/web/waterfall/WaterfallMasonry.vue:210; src/web/waterfall/WaterfallCard.vue:24; src/web/waterfall/PreviewDialog.vue:202",
+      "plan": "六键服务端持久化已交付。五项现役偏好经同一读面生效，切列后保留原可视锚点，横向基准宽驱动卡片 CSS。样本图实际取图待 @B06/@B12 封面样本变体供货，抽屉仅显示待接入态。",
+      "ev": "tests/integration/settings/532-display-prefs.test.mjs; tests/unit/web/532-display-pref-contract.test.mjs; tests/unit/web/532-justified-layout.test.mjs; tests/e2e/settings/532-display-prefs.spec.js; tests/e2e/settings/532-layout-remediation.spec.js; tests/e2e/waterfall/preview.spec.js（694）",
+      "status": "待依赖",
+      "depends": ["B06", "B12"]
+    }
+  }
+}

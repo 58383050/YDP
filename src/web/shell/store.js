@@ -74,6 +74,9 @@ const uiState = Vue.observable({
     // B05 M4（§5.6）：列数变更信号——**无值**，只作「重读同一偏好」的触发（列数值本身只在
     // ui_pref.waterfall_columns 与 WaterfallPage.columns，不在此存第二份、不落表）。
     columnsRevision: 0,
+    displayPrefsRevision: 0,
+    blacklistOpen: false,
+    blacklistRevision: 0,
   },
   // ---- B05 M3 顶栏显隐位（seq 106/991；唯一键，组件内不另存 hidden）----
   shell: {
@@ -400,7 +403,31 @@ export function setWaterfallStrict(strict) {
   uiState.waterfallUi.strict = typeof strict === 'string' ? strict : '';
 }
 
-// 列数变更信号（§5.6，与 bumpCrawlRevision 同法）：SettingsDialog 保存成功后自增，不携带列数
+export function bumpDisplayPrefsRevision() {
+  uiState.waterfallUi.displayPrefsRevision += 1;
+}
+
+export function getDisplayPrefsRevision() {
+  return uiState.waterfallUi.displayPrefsRevision;
+}
+
+export function isBlacklistOpen() {
+  return uiState.waterfallUi.blacklistOpen;
+}
+
+export function setBlacklistOpen(open) {
+  uiState.waterfallUi.blacklistOpen = open;
+}
+
+export function bumpBlacklistRevision() {
+  uiState.waterfallUi.blacklistRevision += 1;
+}
+
+export function getBlacklistRevision() {
+  return uiState.waterfallUi.blacklistRevision;
+}
+
+// 列数变更信号（§5.6，与 bumpCrawlRevision 同法）：SettingsDrawer 保存成功后自增，不携带列数
 // 值（列数事实仍只在 ui_pref ＋ WaterfallPage.columns）；消费方收到后重读同一偏好。
 const columnsListeners = new Set();
 

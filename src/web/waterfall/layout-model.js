@@ -31,15 +31,42 @@ export function columnWidth(gridWidth, columns, gapPx) {
 // w/h 缺失或非正 → L64 同款缺省跨度（调用方传 tokens.waterfall.placeholderSpanPx 作内容高；
 // 不伪造比例、不裁方图——GM-115；占位本体归 B06 740—750）。
 export function cardSpan(resolution, colWidthPx, gapPx, placeholderSpanPx) {
-  const m = /^(\d+)x(\d+)$/.exec(String(resolution ?? ''));
-  const content = (() => {
-    if (!m) return placeholderSpanPx;
-    const w = Number(m[1]);
-    const h = Number(m[2]);
-    if (!(w > 0) || !(h > 0)) return placeholderSpanPx;
-    return Math.max(1, Math.ceil((h * colWidthPx) / w));
-  })();
+  const ratio = aspectRatio(resolution);
+  const content = ratio ? Math.max(1, Math.ceil(colWidthPx / ratio)) : placeholderSpanPx;
   return content + gapPx;
+}
+
+function aspectRatio(resolution) {
+  const match = /^(\d+)x(\d+)$/.exec(String(resolution ?? ''));
+  if (!match || Number(match[1]) === 0 || Number(match[2]) === 0) return null;
+  return Number(match[1]) / Number(match[2]);
+}
+
+// L66 justified：按基准宽度与作品比例换行，填满已折行的行，保留末行基准尺寸。
+export function placeJustified(resolutions, containerWidth, baseWidth, gap, placeholderHeight) {
+  const boxes = [];
+  let row = [];
+  let rowWidth = 0;
+  let top = 0;
+
+  function appendRow(last) {
+    const available = containerWidth - gap * (row.length - 1);
+    const height = baseWidth * (last ? Math.min(1, available / rowWidth) : available / rowWidth);
+    for (const ratio of row) boxes.push({ width: ratio * height, height, top, bottom: top + height });
+    top += height + gap;
+    row = [];
+    rowWidth = 0;
+  }
+
+  for (const resolution of resolutions) {
+    const ratio = aspectRatio(resolution) ?? Math.min(baseWidth, containerWidth) / placeholderHeight;
+    const width = ratio * baseWidth;
+    if (row.length && rowWidth + row.length * gap + width > containerWidth) appendRow(false);
+    row.push(ratio);
+    rowWidth += width;
+  }
+  if (row.length) appendRow(true);
+  return boxes;
 }
 
 // 列内放置（seq 646/664；L1197—1232 getColumnIndex 同口径＝每次放进当前最矮的列）：

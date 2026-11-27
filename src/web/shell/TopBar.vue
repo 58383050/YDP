@@ -26,7 +26,12 @@
       </div>
       <span v-if="notice !== ''" class="topbar__notice" data-testid="topbar-notice" role="status">{{ notice }}</span>
     </v-app-bar>
-    <SettingsDialog v-if="settingsOpen" @close="settingsOpen = false" />
+    <SettingsDrawer v-if="settingsOpen" @close="settingsOpen = false" />
+    <BlacklistModal
+      v-if="blacklistOpen"
+      :on-saved="bumpBlacklistRevision"
+      @close="setBlacklistOpen(false)"
+    />
     <ExitConfirmDialog
       v-if="exitState.confirmOpen"
       :busy="exitState.phase === 'exiting'"
@@ -40,10 +45,14 @@
 <script>
 import TopBarInfo from './TopBarInfo.vue';
 import TopBarActions from './TopBarActions.vue';
-import SettingsDialog from './SettingsDialog.vue';
+import SettingsDrawer from './SettingsDrawer.vue';
+import BlacklistModal from '../waterfall/BlacklistModal.vue';
 import ExitConfirmDialog from './ExitConfirmDialog.vue';
 import { scrollVisibility } from './scroll-visibility.js';
-import { getShell, setTopbarHidden, togglePanel, toggleDownloadPanel } from './store.js';
+import {
+  getShell, setTopbarHidden, togglePanel, toggleDownloadPanel,
+  isBlacklistOpen, setBlacklistOpen, bumpBlacklistRevision,
+} from './store.js';
 import { applyTheme, saveTheme } from './theme-state.js';
 import { requestExit, cancelExit, confirmExit, getExitState } from './exit-flow.js';
 import tokens from './tokens.json';
@@ -68,7 +77,7 @@ const PAGE_SCROLL = {
 
 export default {
   name: 'TopBar',
-  components: { TopBarInfo, TopBarActions, SettingsDialog, ExitConfirmDialog },
+  components: { TopBarInfo, TopBarActions, SettingsDrawer, BlacklistModal, ExitConfirmDialog },
   directives: { scrollVisibility },
   props: {
     page: { type: String, default: 'home' },
@@ -83,6 +92,7 @@ export default {
     };
   },
   computed: {
+    blacklistOpen: isBlacklistOpen,
     hidden() {
       return getShell().topbarHidden;
     },
@@ -137,6 +147,8 @@ export default {
     clearTimeout(this.noticeTimer);
   },
   methods: {
+    setBlacklistOpen,
+    bumpBlacklistRevision,
     onPointerDown() {
       this.pointerIn = true;
     },
