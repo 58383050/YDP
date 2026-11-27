@@ -141,6 +141,21 @@ export function setDataManagementOpen(open) {
   dataManagementState.open = open === true;
 }
 
+// B08 通知侧栏会话态（N03/N04：仅本次运行，重启即空、按活体事实重建）；revision＝SSE 重取触发器。
+const notificationsUi = Vue.observable({ expanded: false, runId: null, model: { units: [] }, visibleKeys: [], revision: 0 });
+
+export function getNotificationsUi() {
+  return notificationsUi;
+}
+
+export function setNotificationsUi(patch) {
+  Object.assign(notificationsUi, patch);
+}
+
+export function bumpNotificationsRevision() {
+  notificationsUi.revision += 1;
+}
+
 // 侧栏会话态的唯一读取入口（返回 observable 本体；组件只读/经下方函数改）。
 export function getPanelUi() {
   return uiState;

@@ -1,16 +1,18 @@
 // /api/accounts/:id/action、/api/accounts/:id/faults 路由与账号健康域装配（方案 §2.5 / §5.1）。
 // 组合点放在本文件，main.js 只注入 db / clock / publish(绑定 SSE 事件名) / baseUrl。
 // 裁定三：本域写端点只改本地库；界面操作不触发网络请求（平台侧数据只来自既有记录与测试用本地假平台）。
-import { badRequest } from '../errors.js';
+import { badRequest, notFound } from '../errors.js';
 import { createAccountHealthRepository } from './repository.js';
 import { createProbeRunner } from './probe-runner.js';
 import { commitAction } from './human-actions.js';
-import { faultsForAccount, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';
+import { faultsForAccount, faultByIssue, openFaultNotices, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';
 
-export function createAccountHealthServices({ db, clock, publish, baseUrl = '', fetchGet }) {
+// accountOf：组合根注入的身份域账号只读面（本域不 import identity）。
+export function createAccountHealthServices({ db, clock, publish, baseUrl = '', fetchGet, accountOf }) {
   const repo = createAccountHealthRepository(db);
   const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet });
-  return { repo, runner, clock, publish };
+  const faultNotices = () => openFaultNotices(repo.getFaultState());
+  return { repo, runner, clock, publish, accountOf, faultNotices };
 }
 
 function requireId(params) {
@@ -20,7 +22,7 @@ function requireId(params) {
 }
 
 export function createAccountHealthRoutes({ services }) {
-  const { repo, clock, publish } = services;
+  const { repo, clock, publish, accountOf } = services;
   const now = () => (clock ? clock() : Date.now());
   return [
     // 145/154/161/162/163/170：人工「正常 / 停用」。先持久化，成功后才发布变更（162 M04=B）。
@@ -77,6 +79,24 @@ export function createAccountHealthRoutes({ services }) {
       handler: ({ params }) => {
         const accountId = requireId(params);
         return { faults: faultsForAccount(repo.getFaultState(), accountId) };
+      },
+    },
+    // S10-2：按共享故障标识读主待办与原证据（F13 与账号按钮「详细记录」两入口同一标识）。
+    {
+      method: 'GET',
+      path: '/api/accounts/faults/:issue',
+      handler: ({ params }) => {
+        const fault = faultByIssue(repo.getFaultState(), params.issue);
+        const account = fault && accountOf(fault.accountId);
+        if (!account) throw notFound('fault_not_found');
+        return {
+          issue: fault.issue,
+          state: fault.state,
+          platform: account.platform,
+          accountUid: account.accountUid,
+          displayName: account.display_name,
+          events: fault.events.map(({ id, eventType, at, detail }) => ({ id, eventType, at, detail })),
+        };
       },
     },
   ];

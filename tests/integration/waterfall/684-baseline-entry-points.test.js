@@ -75,6 +75,7 @@ const handlersOf = (session) => createStreamHandlers({
   refresh: () => {},
   bumpReviewRevision: () => {},
   bumpCrawlRevision: () => {},
+  bumpNotificationsRevision() {},
   onDownload: () => {},
 });
 

@@ -153,6 +153,8 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     '/api/recovery',
     // B07 M3 登记（517—520）：图库迁移预检/启动由用户点击发起，状态只读；不随加载触发迁移。
     '/api/migration',
+    // B08 M2 登记（seq 1/1045/1046/1055）：F13 通知只读面与用户点击的补源提醒暂缓，不触发抓取/查新。
+    '/api/notifications',
   ];
   const calls = [];
   for (const f of walk(path.join(SRC, 'web'), ['.js', '.vue'])) {

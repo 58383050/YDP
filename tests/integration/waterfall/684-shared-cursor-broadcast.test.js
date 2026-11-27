@@ -47,6 +47,7 @@ function bench() {
       refresh: () => {},
       bumpReviewRevision: () => {},
       bumpCrawlRevision: () => {},
+      bumpNotificationsRevision() {},
       onDownload: () => {},
     });
     session.start();

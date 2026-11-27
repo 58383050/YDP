@@ -1,7 +1,7 @@
-// 通知卡聚合（seq 1047—1054）：把只读提供方的活体事实归成通知卡。无 IO、无缓存、无状态——
+// 通知卡聚合（seq 1047—1054/1103）：把只读提供方的活体事实归成通知卡。无 IO、无缓存、无状态——
 // 每次按当下事实现算（N04：重启后按真实任务与待办重建），不改提供方任何业务数据。
 // 缺提供方＝该参数不传＝该码零卡。移走本问题：卡片合并、真实计数与排序一起失效。
-import { zoneOf, labelOf, IMPORTANT_ORDER, REVIEW_CODE } from './zone-registry.js';
+import { zoneOf, labelOf, reviewCodeOf, IMPORTANT_ORDER, ACCOUNT_FAULT_CODE } from './zone-registry.js';
 
 // C04（G27「无网络时」）：只认下载面板错误码里的网络类——连接失败、超时、读正文中断
 //（缓冲取件读正文中断时错误码带 2xx 状态）。写盘、验图、尺寸与 HTTP 拒绝不属此类。
@@ -13,7 +13,8 @@ function latest(a, b) {
 }
 
 // N01：同一对象同一错误类型（同 key）合并更新次数／时间／真实状态。
-function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, target = null }) {
+// aggregate＝全体对象汇成一张的汇总卡（计数增加即有新对象加入）；key 只用于合并与复发识别。
+function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, target = null, aggregate = false }) {
   const key = `${code}:${objectKey}`;
   const existing = cards.get(key);
   if (existing) {
@@ -22,7 +23,7 @@ function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, t
     existing.state = state;
     return;
   }
-  cards.set(key, { code, zone: zoneOf(code), label: labelOf(code), key, count, lastAt, state, target });
+  cards.set(key, { code, zone: zoneOf(code), label: labelOf(code), key, count, lastAt, state, target, aggregate });
 }
 
 // B04：对象＝画师，错误类型＝失败事件的 detail.type；只计仍开放的故障链＝最后一次 recovery
@@ -34,9 +35,11 @@ function putCrawlFailure(cards, { artistId, status, events }) {
   }
 }
 
-// G29：重要区按固定顺序排在普通区之前；同位次按最近发生时间在前。
+// G29：重要区按固定顺序排在普通区之前，专项待核排在固定四项之后；同位次按最近发生时间在前。
 function rankOf(card) {
-  return card.zone === 'important' ? IMPORTANT_ORDER.indexOf(card.code) : IMPORTANT_ORDER.length;
+  if (card.zone !== 'important') return IMPORTANT_ORDER.length + 1;
+  const fixed = IMPORTANT_ORDER.indexOf(card.code);
+  return fixed < 0 ? IMPORTANT_ORDER.length : fixed;
 }
 
 export function buildCards({
@@ -45,6 +48,7 @@ export function buildCards({
   bindingCandidates = [],
   reviewOpenItems = [],
   restorePending = [],
+  accountFaults = [],
   crawlFailures = [],
   downloadRows = [],
   dpyFailures = [],
@@ -56,17 +60,21 @@ export function buildCards({
   }
   // N01 特例（G17）：全部注销待归档账号汇成一张卡。
   for (const _ of pendingArchives) {
-    put(cards, 'A03', 'all', { target: { kind: 'pending-archives' } });
+    put(cards, 'A03', 'all', { target: { kind: 'pending-archives' }, aggregate: true });
   }
   for (const candidate of bindingCandidates) {
     put(cards, 'A04', candidate.id, { target: { kind: 'binding-candidate', id: candidate.id } });
   }
   for (const item of reviewOpenItems) {
-    put(cards, REVIEW_CODE, item.id, { target: { kind: 'review', id: item.id } });
+    put(cards, reviewCodeOf(item.kind), item.id, { target: { kind: 'review', id: item.id } });
   }
   // G22：按真实待审件数显示；点击只进集中审核，不在此批准。
   for (const _ of restorePending) {
-    put(cards, 'A06', 'all', { target: { kind: 'restore-pending' } });
+    put(cards, 'A06', 'all', { target: { kind: 'restore-pending' }, aggregate: true });
+  }
+  // G174：一个未解决的账号故障一张卡，使用健康域的可信事件计数。
+  for (const { issue, count, lastAt } of accountFaults) {
+    put(cards, ACCOUNT_FAULT_CODE, issue, { count, lastAt, target: { kind: 'account-fault', issue } });
   }
   // N11：原件未要求处理入口的卡 target 为 null（不可点击）。
   for (const failure of crawlFailures) {
@@ -80,5 +88,8 @@ export function buildCards({
   for (const failure of dpyFailures) {
     put(cards, 'A15', `${failure.artistId}|${failure.platform}`, { state: failure.status });
   }
-  return [...cards.values()].sort((a, b) => rankOf(a) - rankOf(b) || (b.lastAt ?? 0) - (a.lastAt ?? 0));
+  // 重要卡带固定位次出料：前端会话序保位（N09）时仍按同一次序排重要区。
+  return [...cards.values()]
+    .sort((a, b) => rankOf(a) - rankOf(b) || (b.lastAt ?? 0) - (a.lastAt ?? 0))
+    .map((card) => (card.zone === 'important' ? { ...card, rank: rankOf(card) } : card));
 }

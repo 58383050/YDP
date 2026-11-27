@@ -12,7 +12,7 @@ test('§8 S1 KINDS 恰八类且冻结：枚举即受理唯一权威', () => {
     'work_owner_pending', 'work_coop', 'source_link', 'artist_label',
     'account_ownership', 'source_conflict', 'society_tag_conflict', 'file_repair',
   ]);
-  assert.deepEqual([...VERDICTS], ['confirm', 'pause', 'other_note']);
+  assert.deepEqual([...VERDICTS], ['confirm', 'reject', 'pause', 'other_note']);
 });
 
 test('受理校验：清单外 kind 400 invalid_kind、空 subject 400 invalid_subject', (t) => {

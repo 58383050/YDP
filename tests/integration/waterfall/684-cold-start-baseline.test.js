@@ -54,6 +54,7 @@ function bench({ cursor = '0' } = {}) {
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
   });
   // main.js refresh().then(panel => { this.panel = panel; syncSelection(panel) }) 的 syncSelection。
@@ -198,6 +199,7 @@ function lateBaselineBench({ sampleAt = 'issue' } = {}) {
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
   });
 

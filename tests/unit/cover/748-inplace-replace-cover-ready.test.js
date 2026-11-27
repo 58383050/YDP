@@ -67,6 +67,7 @@ test('748 COVER_READY SSE 经 stream-wiring → cover-events 触发匹配卡单�
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
     onCover: publishCoverEvent,
   });
@@ -123,6 +124,7 @@ test('748 F06 SSE 重连 open 派发 reconnect 通知已挂载占位卡单次补
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
     onCover: publishCoverEvent,
   });
@@ -174,6 +176,7 @@ test('748 F06 在途 GET 尚未结束时收到重连或 COVER_READY，旧请求�
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
     onCover: publishCoverEvent,
   });

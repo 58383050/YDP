@@ -40,6 +40,7 @@
           >
             <option value="">选择结论…</option>
             <option value="confirm">确认</option>
+            <option value="reject">拒绝</option>
             <option value="pause">暂不处理</option>
             <option value="other_note">其他，见备注</option>
           </select>
@@ -195,7 +196,7 @@ export default {
       fetch(`/api/review/items/${this.entry.item.id}/decision`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ verdict: this.verdict, payload: this.buildPayload(), note: this.note }),
+        body: JSON.stringify({ verdict: this.verdict, payload: this.verdict === 'reject' ? {} : this.buildPayload(), note: this.note }),
       })
         .then(async (res) => ({ ok: res.ok, body: await res.json() }))
         .then(({ ok, body }) => {

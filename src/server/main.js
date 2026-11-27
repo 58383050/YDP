@@ -8,7 +8,7 @@ import { createRoutes } from './http/routes.js';
 import { createIdentityRepository } from './identity/repository.js';
 import { createSocietyServices } from './identity/societies.js';
 import { createAccountHealthServices } from './account-health/routes.js';
-import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY } from './artist-panel/stream.js';
+import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY, IDENTITY_CHANGED, NOTIFICATIONS_CHANGED } from './artist-panel/stream.js';
 import { createLibraryServices } from './library/routes.js';
 import { createMigrationWiring } from './wiring/migration-domain.js';
 import { createAttributionRepository } from './attribution/repository.js';
@@ -79,7 +79,7 @@ const stream = createEventStream();
 const clock = () => Date.now();
 const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
 const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
-const health = createAccountHealthServices({ db, clock, publish: (detail) => stream.publish(PANEL_CHANGED, detail) });
+const health = createAccountHealthServices({ db, clock, publish: (detail) => stream.publish(PANEL_CHANGED, detail), accountOf: (id) => repo.getAccount(id) });
 
 const attributionRepo = createAttributionRepository(db);
 const review = createReviewServices({
@@ -338,13 +338,15 @@ const crawlWiring = createCrawlEngineWiring({
   accountsOf: (artistId) => repo.listAccounts(artistId).map((a) => ({ platform: a.platform, accountUid: a.account_uid })),
 });
 
-// hooks 两个闭包在装配时只创建不求值——server 与 handle 在下方才初始化，/api/exit 执行时已就绪。
+// /api/exit 执行时才读取 server 与 handle。
 const services = {
   importDomain,
   coverConnection,
   dataDir: config.dataDir,
   repo,
   publishCover: (detail) => stream.publish(COVER_READY, detail),
+  publishIdentity: (detail) => stream.publish(IDENTITY_CHANGED, detail),
+  publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   library,
   health,
   stream,

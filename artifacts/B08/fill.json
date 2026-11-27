@@ -1,6 +1,13 @@
 {
   "batch": "B08",
   "rows": {
+    "1": {
+      "id": "G-CAND-01",
+      "loc": "src/server/notifications/snooze.js:28; src/server/notifications/routes.js:27; src/web/artist-panel/SourceReminders.vue:48; src/web/artist-panel/SourceReminders.vue:54; src/web/artist-panel/source-reminder-api.js:8",
+      "plan": "来源管理的新增来源区列出缺失主来源的「暂无来源」提醒与暂缓动作；暂缓按1、2、4、4自然月持久推进，期内隐藏、到期重显，来源已找到或已处理不制造提醒。打开的来源管理视图按最近待到期限自动重取；自然月长延时分段等待，卸载清理计时器。；到期读取失败时同屏重试，销毁后暂缓回执不再触发读取。",
+      "ev": "tests/unit/notifications/1-supplement-snooze.test.js; tests/integration/notifications/1-snooze-endpoint.test.js; tests/integration/notifications/1-source-reminders.test.js; tests/unit/web/1-source-reminder-snooze-ui.test.js",
+      "status": "已实现"
+    },
     "31": {
       "id": "G-CAND-36",
       "loc": "src/server/logs/diagnostics.js:22; src/server/wiring/log-domain.js:9",
@@ -10,37 +17,45 @@
     },
     "34": {
       "id": "G-CAND-39",
-      "loc": "src/server/notifications/routes.js:8",
+      "loc": "src/server/notifications/routes.js:10",
       "plan": "全仓零音频提示且不恢复重复弹窗",
       "ev": "tests/unit/notifications/34-no-audio-prompt.test.js",
       "status": "已实现"
     },
     "39": {
       "id": "G-CAND-44",
-      "loc": "src/server/notifications/routes.js:8",
+      "loc": "src/server/notifications/routes.js:10",
       "plan": "除既有审核记录导出外无第二决定清单导出入口",
       "ev": "tests/unit/notifications/39-no-decision-list-export.test.js",
       "status": "已实现"
     },
+    "1045": {
+      "id": "G17",
+      "loc": "src/server/notifications/cards.js:63; src/server/notifications/routes.js:67; src/web/shell/ArchivePendingDialog.vue:1",
+      "plan": "A03普通区单卡显示待处理数量，点击进集中处理页逐项核对画师与来源账号，二次确认后经既有账号端点归档或不归档；无自动归档",
+      "ev": "tests/integration/notifications/1045-pending-archive-entry.test.js; tests/integration/notifications/1046-binding-candidate-view.test.js; tests/unit/web/1045-archive-pending-dialog.test.js",
+      "status": "已实现"
+    },
+    "1046": {
+      "id": "G19",
+      "loc": "src/server/notifications/routes.js:34; src/web/shell/BindingCandidateDialog.vue:1; src/web/shell/NotificationSidebar.vue:134",
+      "plan": "A04普通区待办点击直达该候选的人工确认入口，接受或否认经身份域既有端点，否认时由用户决定是否独立建档；打开只读、不自动合并，与A03入口互不冒充。断线同代际保留已解决历史，重启按真实待办重建。",
+      "ev": "tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications/1046-binding-candidate-view.test.js; tests/unit/web/1046-binding-candidate-entry.test.js; tests/integration/notifications/1046-notification-run-history.test.js",
+      "status": "已实现"
+    },
     "1047": {
       "id": "G22",
-      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:68; src/server/wiring/notification-domain.js:40",
-      "plan": "A06登记普通区并接入B06补回待审只读提供方；侧栏点击入口随M2",
-      "ev": "tests/unit/notifications/1047-suspect-image-card.test.js; tests/integration/notifications/1047-restore-pending-provider.test.js",
-      "status": "待依赖",
-      "depends": [
-        "B08 M2（F13 侧栏宿主与点击跳转入口）"
-      ]
+      "loc": "src/server/notifications/cards.js:73; src/web/shell/notification-targets.js:11; src/web/shell/NotificationSidebar.vue:134",
+      "plan": "A06普通区按真实待审件数显示，点击只打开既有补回面板的集中人工审核，不批准、删除或替换。断线同代际保留已解决历史，重启按真实待审项重建。",
+      "ev": "tests/unit/notifications/1047-suspect-image-card.test.js; tests/integration/notifications/1047-restore-pending-provider.test.js; tests/unit/web/1047-restore-pending-entry.test.js; tests/integration/notifications/1046-notification-run-history.test.js",
+      "status": "已实现"
     },
     "1048": {
       "id": "G24",
-      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:30; src/server/wiring/notification-domain.js:28",
-      "plan": "B01-B03/B05/B06不入栏、B04普通抓取失败按画师与错误类型合并、故障链开放期间保留于普通区；侧栏展示随M2",
-      "ev": "tests/unit/notifications/1048-crawl-failure-partition.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js",
-      "status": "待依赖",
-      "depends": [
-        "B08 M2（F13 侧栏宿主展示）"
-      ]
+      "loc": "src/server/notifications/cards.js:31; src/web/shell/notification-model.js:21; src/web/shell/NotificationUnit.vue:1",
+      "plan": "B01-B03/B05/B06不入栏、B04普通抓取失败按画师与错误类型合并并在侧栏普通区呈现",
+      "ev": "tests/unit/notifications/1048-crawl-failure-partition.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js; tests/unit/web/1048-crawl-failure-card.test.js",
+      "status": "已实现"
     },
     "1049": {
       "id": "G25",
@@ -58,13 +73,10 @@
     },
     "1051": {
       "id": "G27",
-      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:8; src/server/notifications/cards.js:76; src/server/wiring/notification-domain.js:42; src/server/download/card-resolver.js:23; src/server/download/panel.js:28",
-      "plan": "C01-C03/D01-D03不入栏、C04取已受理下载的网络类等待恢复态入普通区（任务失败待重试与取源断网等待项；写盘等本地错误、限流与缺登录等待不出卡）；侧栏展示随M2",
-      "ev": "tests/unit/notifications/1051-cd-partition-download-waiting.test.js; tests/integration/notifications/1051-download-waiting-provider.test.js; tests/integration/notifications/1051-offline-source-wait.test.js",
-      "status": "待依赖",
-      "depends": [
-        "B08 M2（F13 侧栏宿主展示）"
-      ]
+      "loc": "src/server/notifications/cards.js:84; src/web/shell/notification-text.js:31; src/server/download/card-resolver.js:41",
+      "plan": "C01-C03/D01-D03不入栏、C04取已受理下载的网络类等待恢复态在侧栏普通区呈现（任务失败待重试与取源断网等待项；写盘等本地错误、限流与缺登录等待不出卡），网络恢复后由既有任务自动继续",
+      "ev": "tests/unit/notifications/1051-cd-partition-download-waiting.test.js; tests/integration/notifications/1051-download-waiting-provider.test.js; tests/integration/notifications/1051-offline-source-wait.test.js; tests/unit/web/1051-download-waiting-card.test.js",
+      "status": "已实现"
     },
     "1052": {
       "id": "G28",
@@ -75,27 +87,67 @@
     },
     "1053": {
       "id": "G29",
-      "loc": "src/server/notifications/zone-registry.js:16; src/server/notifications/cards.js:38; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:36; src/server/wiring/notification-domain.js:44",
-      "plan": "重要区固定排序A02>A01>A15>A09且不为未发生事件预留空白；A02（P/D登录失效）与A15（DPY失败目标）已接真实事实；A01条目、A09事实与前端渲染未交付",
-      "ev": "tests/unit/notifications/1053-important-order.test.js; tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications/1054-login-restart.test.js",
+      "loc": "src/server/notifications/zone-registry.js:16; src/server/notifications/cards.js:38; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:36; src/server/wiring/notification-domain.js:44; src/web/shell/notification-model.js:62; src/web/shell/NotificationSidebar.vue:87",
+      "plan": "重要区固定排序A02>A01>A15>A09且不为未发生事件预留空白，侧栏重要区按此渲染；A02与A15已接真实事实；A01条目与A09事实未交付",
+      "ev": "tests/unit/notifications/1053-important-order.test.js; tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/unit/web/1056-notification-order-grouping.test.js; tests/unit/web/1059-sidebar-single-scroll.test.js",
       "status": "待依赖",
       "depends": [
-        "B08 M2（F13 侧栏重要区渲染）",
         "B08 M3（A01 相似检索条目）",
         "A09 提供面（损坏恢复门在恢复模式运行，常规服务无该事实；本批仅登记分区）"
       ]
     },
     "1054": {
       "id": "G30",
-      "loc": "src/server/notifications/cards.js:16; src/server/notifications/cards.js:30; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:10",
-      "plan": "N01按同对象同错误类型合并与A03单卡汇总、N04重启按真实任务／P/D登录状态／数据库待办重建；N02/N03会话标记与A01、A09事实未交付",
-      "ev": "tests/unit/notifications/1054-merge-and-snooze.test.js; tests/integration/notifications/1054-rebuild-after-restart.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js",
+      "loc": "src/server/notifications/cards.js:16; src/server/notifications/cards.js:30; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:10; src/web/shell/notification-model.js:15; src/web/shell/store.js:145",
+      "plan": "N01同对象同错误类型合并与A03单卡汇总、N02已解决原位保留至手动清理、N03会话态仅本次运行、N04重启按活体事实重建；A01、A09事实未交付",
+      "ev": "tests/unit/notifications/1054-merge-and-snooze.test.js; tests/integration/notifications/1054-rebuild-after-restart.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js; tests/unit/web/1055-notification-unread-lifecycle.test.js; tests/unit/web/1058-notification-visible-read.test.js",
       "status": "待依赖",
       "depends": [
-        "B08 M2（notification-model N02/N03 会话标记）",
         "B08 M3（A01 相似检索任务重建）",
         "A09 提供面（损坏恢复门在恢复模式运行，常规服务无该事实）"
       ]
+    },
+    "1055": {
+      "id": "G-N05-N08",
+      "loc": "src/web/shell/notification-model.js:65; src/web/shell/notification-model.js:72; src/web/shell/NotificationSidebar.vue:9",
+      "plan": "收起把手显示未读数字、展开卡片显示未读标记、仅可见卡已读、未解决禁清理、已解决逐条或一键清理、进度刷新不造未读",
+      "ev": "tests/unit/web/1055-notification-unread-lifecycle.test.js; tests/unit/web/1059-sidebar-single-scroll.test.js",
+      "status": "已实现"
+    },
+    "1056": {
+      "id": "G-N09-N12",
+      "loc": "src/web/shell/notification-model.js:40; src/web/shell/notification-targets.js:15; src/web/shell/NotificationUnit.vue:1",
+      "plan": "新卡置顶旧卡不跳动、同类折叠分组且对象状态独立、仅有处理入口的对象可点击、未读按卡片计数",
+      "ev": "tests/unit/web/1056-notification-order-grouping.test.js",
+      "status": "已实现"
+    },
+    "1057": {
+      "id": "G-N13-N16",
+      "loc": "src/web/shell/notification-model.js:13; src/web/shell/stream-wiring.js:5; src/web/App.vue:36",
+      "plan": "重要状态改变复发未读、分组新对象整卡未读计1、人工待办经既有单条SSE实时递减并原地显示已解决、浮层覆盖不挤压瀑布流。普通和重要区的关键状态更新按可见性更新未读；普通自动重试进度和次数、时间刷新不重新计未读。",
+      "ev": "tests/unit/web/1057-notification-recurrence-realtime.test.js; tests/unit/web/1041-stream-wiring.test.js",
+      "status": "已实现"
+    },
+    "1058": {
+      "id": "G-N17-N19",
+      "loc": "src/web/shell/notification-model.js:26; src/web/shell/notification-visibility.js:5; src/web/shell/NotificationSidebar.vue:143",
+      "plan": "可见区域内重要更新直接已读、分组标题可见整组已读、未清理的已解决卡同对象复发原位激活",
+      "ev": "tests/unit/web/1058-notification-visible-read.test.js",
+      "status": "已实现"
+    },
+    "1059": {
+      "id": "G-SIDEBAR-SCROLL",
+      "loc": "src/web/shell/NotificationSidebar.vue:33",
+      "plan": "重要区与普通区在同一滚动内容流自然滚动、区内无sticky或fixed与固定高度、整个侧栏为临时浮层",
+      "ev": "tests/unit/web/1059-sidebar-single-scroll.test.js",
+      "status": "已实现"
+    },
+    "1103": {
+      "id": "S10-2",
+      "loc": "src/server/notifications/zone-registry.js:28; src/server/attribution/review.js:100; src/server/account-health/routes.js:87; src/web/review/ReviewWorkbench.vue:190; src/web/review/ReviewWorkbench.vue:122; src/web/review/ReviewWorkbench.vue:223; src/web/review/AccountFaultDetail.vue:2; src/web/review/ReviewItem.vue:43",
+      "plan": "人工审核待办统一进F13侧栏，点击经既有#/review深链定位到对应记录的证据与结论操作；无审核主导航与第二个待办聚合入口。归属和来源冲突入重要区；普通人工待办保留普通区；确认、拒绝、暂缓沿原审核裁决链。可信账号故障和行内详细记录用同一标识读取持久证据。；过期拒绝返回 409 而保留原裁决撤销面，可信主页故障可在工作台按原账号动作处置并随 panel-changed 更新详情。",
+      "ev": "tests/integration/notifications/1103-review-open-provider.test.js; tests/unit/web/1103-review-deeplink.test.js; tests/integration/notifications/1103-account-fault-evidence.test.js; tests/e2e/account-buttons-interaction.spec.js",
+      "status": "已实现"
     }
   }
 }

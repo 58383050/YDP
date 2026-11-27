@@ -21,6 +21,7 @@ test('732/736 SSE DOWNLOAD_CHANGED 常量、stream-wiring 与 download-events �
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: publishDownloadEvent,
   });
   handlers[DOWNLOAD_CHANGED]({ data: '{"kind":"task"}' });

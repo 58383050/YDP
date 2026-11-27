@@ -229,25 +229,39 @@ test('144 账号记录无权威主页字段时左键面不产生任何链接、�
   expect(await page.content()).not.toContain('/profile/');
 });
 
-test('184 详细记录入口携带同一故障 ID、点击进入审核工作台并携带同一 issue（M4 接收，原占位提示被真实路由取代）', async ({ page }) => {
+test('184 详细记录打开同一持久故障证据并经工作台完成处置', async ({ page }) => {
   await page.goto(env.baseUrl);
   await openPanel(page);
   await page.getByTestId(tid('fault')).click({ button: 'right' });
   const entry = page.getByTestId('account-menu-entry');
+  const issue = `acct:${ids.fault}:homepage_404`;
   await expect(entry).toBeVisible();
-  // 入口携带与域内同一份共享故障对象标识（faults.js sharedIssueId 唯一实现）
-  expect(await entry.getAttribute('data-issue')).toBe(`acct:${ids.fault}:homepage_404`);
+  expect(await entry.getAttribute('data-issue')).toBe(issue);
   await entry.click();
-  // 点击后 URL 进入 review 页且携带同一 issue（hash 精确形态，499 解析面）
-  expect(new URL(page.url()).hash).toBe(`#/review/?issue=${encodeURIComponent(`acct:${ids.fault}:homepage_404`)}`);
-  // 工作台宿主已挂载（不再是占位提示）
+  expect(new URL(page.url()).hash).toBe(`#/review/?issue=${encodeURIComponent(issue)}`);
   await expect(page.getByTestId('review-workbench')).toBeVisible();
-  await expect(page.getByTestId('account-menu-entry-note')).toHaveCount(0); // 占位提示已删除
-  // 同一 issue 的定位请求真实发出（精确 subject 查询，不猜测）
-  await expect(page.getByTestId('review-not-found')).toBeVisible(); // M3 环境无该 issue 对应事项 → 499(3) 未找到态如实呈现
-  await expect(page.getByTestId('review-not-found')).toContainText(`acct:${ids.fault}:homepage_404`);
-  // 列表退路保留（499(3)：未找到不静默、不默认作结论）
+  await expect(page.getByTestId('account-menu-entry-note')).toHaveCount(0);
+  const detail = page.getByTestId('review-account-fault');
+  await expect(detail).toContainText(issue);
+  await expect(detail).toContainText('可信主页 404');
+  await expect(detail).toContainText('待处理');
+  await page.getByTestId('panel-toggle').click();
+  await expect(page.getByTestId('artist-panel')).toHaveCount(0);
+  const action = page.waitForResponse((res) =>
+    res.url() === `${env.baseUrl}/api/accounts/${ids.fault}/action` && res.request().method() === 'POST');
+  await detail.getByTestId('review-fault-normal').click();
+  expect((await (await action).json()).applied).toBe(true);
+  await expect(detail).toContainText('已解决');
+  await expect(detail.getByTestId('review-fault-normal')).toHaveCount(0);
+});
+
+test('184 未找到的共享标识显示精确反馈并可回审核列表', async ({ page }) => {
+  const issue = 'acct:999999:homepage_404';
+  await page.goto(`${env.baseUrl}#/review/?issue=${encodeURIComponent(issue)}`);
+  const missing = page.getByTestId('review-not-found');
+  await expect(missing).toBeVisible();
+  await expect(missing).toContainText(issue);
   await expect(page.getByTestId('review-list')).toBeVisible();
   await page.getByTestId('review-notfound-back').click();
-  expect(new URL(page.url()).hash).toBe('#/review'); // 退路＝回列表路由
+  expect(new URL(page.url()).hash).toBe('#/review');
 });

@@ -1,3 +1,8 @@
+**最新（2026-11-27 23:05，B08 M2 正式收口 —— `B08_M2_CLOSEOUT: CLOSED`，累计 18 已实现 / 2 待依赖 / 4 待填）**
+- **审核与分诊**：执行席 CLI Claude Code Sonnet 5.5 High 首轮施工后于 22:21 触发 5h 额度上限（01:30 重置），按用户 22:02 裁定自动切换降级组合 `codex/gpt-6.2-sol / medium`（执行）+ `codex/gpt-6.2-sol / xhigh`（审核）完成 r1→r3 收口；`F01/F02/F03/F05/F07/F08/F09` 正式关闭，`F04`/`F06` 真实主路径及 Chrome Playwright seq 184 3/3 均绿灯，r3 剩余两项毫秒级并发竞态依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账，登记见 `artifacts/B08/m2-closeout.md`。
+- **终态门禁**：`npm run build`（725 modules，exit 0）、Codex r3 独立复跑 **548 pass / 0 fail**、Playwright seq 184 Chrome **3 pass / 0 fail**、`CODE_COUNT=0`（`main.js=19430 B`、`store.js=17275 B`、`ReviewWorkbench.vue=19274 B`）、四校验器全 PASS（`PASS BATCH-TABLE B08` 18/2/4、`PASS ZERO-READER keys=1724`）、归属快照 `missing=0 state=16`；终态指纹 `FILE=1134 BYTES=80367 SHA=6a7f74fd1fb0eabb5201b61ebab3e8a9b35c4ff747521f4f5b53761451381a16`。
+- **下一步**：进入 **B08 M3（A01 相似检索徽标与实时条目，最后 4 seq：`105, 810, 1043, 1089`，同步闭环 `1053/1054`）** → **B08 全批次第一段收口（24/24）**。
+
 **最新（2026-11-27 21:36，B08 M1 正式收口 —— `B08_M1_CLOSEOUT: CLOSED`，11 seq：6 已实现 / 5 待依赖）**
 - **审核与分诊**：执行席 CLI Claude Code Sonnet 5.5 High + 审核席 Codex `codex/gpt-6.2-sol / ultra` 经 r1→r3 复审，`F02`–`F05` 及 `F01` 全部真实断网/写盘/非断网正反例（`C04_OFFLINE_REQUEST` `c04:1`、`N04_OPEN_CRAWL_CHAIN` `b04:1`）均已关闭；r3 唯一剩余项（HTTP 200 收头后 30ms 途中断线被存量 B02 适配器 `yandere.js` 归入 `read_failed`）依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账，收口登记见 `artifacts/B08/m1-closeout.md`。
 - **终态门禁**：Codex r3 独立定向及跨层回归 **96 pass / 0 fail**、`CODE_COUNT=0`（`src/server/main.js = 19,271 B`）、四校验器全 PASS（`PASS BATCH-TABLE B08` 6 已实现 / 5 待依赖 / 13 待填、`PASS ZERO-READER keys=1694`）、归属快照 `missing=0 state=16`；终态指纹 `FILE=1103 BYTES=78077 SHA=cce1f9cbf17b8688bfef0fe5029ce0e392d625cf255aa76820b3e053427e9110`。

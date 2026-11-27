@@ -23,3 +23,19 @@ export function nextSnooze(previousCount, fromMs) {
 export function isSnoozed(row, nowMs) {
   return row !== null && nowMs < row.until;
 }
+
+// 缺失来源里此刻该提醒的项，以及离下一个暂缓到期还有多久（给停留在原视图的界面重取用）。
+export function dueReminders(missing, rowOf, nowMs) {
+  const items = [];
+  let nextDueInMs = null;
+  for (const platform of missing) {
+    const row = rowOf(platform);
+    if (!isSnoozed(row, nowMs)) {
+      items.push({ platform });
+      continue;
+    }
+    const remaining = row.until - nowMs;
+    nextDueInMs = nextDueInMs === null ? remaining : Math.min(nextDueInMs, remaining);
+  }
+  return { items, nextDueInMs };
+}

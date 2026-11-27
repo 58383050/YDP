@@ -2,7 +2,6 @@
 import { createNotificationRoutes } from '../notifications/routes.js';
 import { createSnoozeRepository } from '../notifications/repository.js';
 import { buildCards } from '../notifications/cards.js';
-import { NOTIFICATIONS_CHANGED } from '../artist-panel/stream.js';
 import { MAIN_SOURCE_KEYS } from '../crawl/source-order.js';
 import { createCandidateReads } from '../identity/candidate-reads.js';
 import { createLoginLapses, platformFactsFile } from './login-facts.js';
@@ -16,11 +15,15 @@ export function createNotificationWiring({
   dpyRepository,
   platformRepo,
   dataDir,
-  stream,
+  faultNotices,
+  publish,
   clock,
 }) {
   const pendingArchives = () => repo.listAllAccounts().filter((account) => account.status === 'pending_archive');
   const candidates = createCandidateReads(db);
+  // 账号解绑不清故障记录：账号已不存在的故障没有可处理对象。
+  const accountFaults = () =>
+    faultNotices().filter((fault) => repo.getAccount(fault.accountId));
   const loginLapses = dataDir
     ? createLoginLapses({ file: platformFactsFile(dataDir), activeAccounts: () => platformRepo.listAccounts() })
     : undefined;
@@ -38,6 +41,7 @@ export function createNotificationWiring({
       bindingCandidates: candidates.listPending(),
       reviewOpenItems: review.listView({ status: 'open' }).items.map((view) => view.item),
       restorePending: download?.restore.pending.list(),
+      accountFaults: accountFaults(),
       crawlFailures: crawlFailures(),
       downloadRows: download?.panel().running,
       // 画师移除不清 DPY 记录：已不存在的画师没有可处理的失败。
@@ -49,7 +53,10 @@ export function createNotificationWiring({
     snoozeRepo: createSnoozeRepository(db),
     platforms: MAIN_SOURCE_KEYS,
     artistOf: (artistId) => repo.getArtist(artistId),
+    artistNameOf: (artistId) => repo.currentName(artistId),
+    accountsOf: (artistId) => repo.listAccounts(artistId),
+    candidateOf: (candidateId) => repo.getCandidate(candidateId),
     clock,
-    publish: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
+    publish,
   });
 }

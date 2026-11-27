@@ -27,7 +27,9 @@ test('B08-1054 重启后 GET 按活体事实重建出同一组卡，业务数据
   first.db.close();
 
   const second = await env.boot();
-  assert.deepEqual(await second.get('/api/notifications'), before);
+  const after = await second.get('/api/notifications');
+  assert.notEqual(after.runId, before.runId);
+  assert.deepEqual(after.cards, before.cards);
   assert.deepEqual(snapshot(second.db), data);
   const tables = second.db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all();
   assert.deepEqual(tables.filter((row) => /notification/i.test(row.name)), []);

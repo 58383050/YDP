@@ -35,6 +35,7 @@ function bench() {
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: () => {},
   });
   return { session, handlers, reads, notified, cursor: () => store.get('similarity_cursor_1') };

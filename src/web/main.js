@@ -7,7 +7,7 @@ import { initBindings } from './shell/hotkeys.js';
 import { stream, close as closeStream } from './shell/panel-stream.js';
 import { createStreamHandlers } from './shell/stream-wiring.js';
 import { parseHash } from './shell/routes.js';
-import { bumpReviewRevision, bumpCrawlRevision } from './shell/store.js';
+import { bumpReviewRevision, bumpCrawlRevision, bumpNotificationsRevision } from './shell/store.js';
 import { publishDownloadEvent } from './shell/download-events.js';
 import { publishCoverEvent } from './shell/cover-events.js';
 import { createErrorReport } from './shell/error-report.js';
@@ -108,6 +108,7 @@ async function bootstrap() {
           refresh: () => this.refresh(),
           bumpReviewRevision,
           bumpCrawlRevision,
+          bumpNotificationsRevision,
           onDownload: publishDownloadEvent,
           onCover: publishCoverEvent,
         }),

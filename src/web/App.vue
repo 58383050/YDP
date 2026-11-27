@@ -32,6 +32,8 @@
         @manage="openManager"
       />
     </div>
+    <!-- F13 右侧通知边栏（seq 1055—1059/1103）：内容区之外的临时浮层，自持开合，不挤压图库。 -->
+    <NotificationSidebar />
     <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状）；
          日志模态（seq 827）同一挂载位——与同类构件一致，不落在工具栏内容盒内 -->
     <div data-testid="modal-host">
@@ -65,6 +67,7 @@ import RestorePanel from './restore/RestorePanel.vue';
 import DataManagementPage from './settings/DataManagementPage.vue';
 import DashboardPage from './dashboard/DashboardPage.vue';
 import MiscSearchPage from './misc-search/MiscSearchPage.vue';
+import NotificationSidebar from './shell/NotificationSidebar.vue';
 import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen, isDataManagementOpen, setDataManagementOpen } from './shell/store.js';
 
 export default {
@@ -82,6 +85,7 @@ export default {
     MiscSearchPage,
     AccountPanel,
     ConnectionBanner,
+    NotificationSidebar,
   },
   // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。
   // route 由挂载入口（web/main.js hashchange）下发，本组件只做组件切换，不做路由判定。

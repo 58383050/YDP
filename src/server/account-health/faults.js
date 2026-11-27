@@ -70,6 +70,32 @@ export function openIssuesFor(state, accountId) {
   return state.faults.filter((f) => f.accountId === accountId && f.state === 'open').map((f) => f.issue);
 }
 
+// 172／S10-2 只读面：持久故障状态（带行 id）→ 单个主待办及其事件史；两处入口读同一份。
+function withHistory(state, fault) {
+  return {
+    issue: fault.issue,
+    accountId: fault.accountId,
+    state: fault.state,
+    events: state.events.filter((event) => event.faultId === fault.id),
+  };
+}
+
+export function openFaultNotices(state) {
+  const notices = [];
+  for (const fault of state.faults) {
+    if (fault.state !== 'open') continue;
+    const hits = withHistory(state, fault).events.filter((event) => event.eventType === '404' && !event.voided);
+    if (hits.length === 0) continue;
+    notices.push({ issue: fault.issue, accountId: fault.accountId, count: hits.length, lastAt: hits.at(-1).at });
+  }
+  return notices;
+}
+
+export function faultByIssue(state, issue) {
+  const fault = state.faults.find((item) => item.issue === issue);
+  return fault ? withHistory(state, fault) : null;
+}
+
 // 144：故障归属具体账号，不染同画师其它账号。
 export function faultsForAccount(state, accountId) {
   return state.faults.filter((f) => f.accountId === accountId);

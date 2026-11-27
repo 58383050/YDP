@@ -24,11 +24,11 @@ export const KINDS = Object.freeze([
   'source_link',          // 498 新来源记录受理；482/488 Y→P 纠错/解除、486 争议位的作用对象
   'artist_label',         // 483
   'account_ownership',    // 484/489
-  'source_conflict',      // 495 冲突闸门前提；confirm＝人工裁决关闭（唯一合法关闭路径）
+  'source_conflict',      // 495 冲突闸门前提；明确人工裁决才关闭
   'society_tag_conflict', // 496 冲突社团指定
   'file_repair',          // 497 纠错清单
 ]);
-export const VERDICTS = Object.freeze(['confirm', 'pause', 'other_note']);
+export const VERDICTS = Object.freeze(['confirm', 'reject', 'pause', 'other_note']);
 
 const OPERATOR = 'local'; // 本工程无多用户/鉴权（construction-plan §12），操作者以常量记入 payload。
 const nowIso = () => new Date().toISOString();
@@ -96,6 +96,8 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
   function applyDecision(itemId, { verdict, payload = {}, note }) {
     const item = requireItem(itemId);
     if (!VERDICTS.includes(verdict)) throw badRequest('invalid_verdict');
+    // 已结案拒绝为过期提交，保留实际结案决定供工作台撤销。
+    if (verdict === 'reject' && item.status === 'resolved') throw conflict('item_resolved');
     const applied = attributionRepo
       .listDecisions(itemId)
       .filter((d) => d.status === 'applied');
@@ -110,7 +112,7 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
       return { decision, item: attributionRepo.getItem(itemId) };
     }
 
-    // confirm/other_note：全部业务写入与决策审计在同一事务（B03：审计写失败→整体回滚，
+    // confirm/reject/other_note：全部业务写入与决策审计在同一事务（B03：审计写失败→整体回滚，
     // 不留「归属已写入、审计丢失」的部分提交）；事务提交成功后才发变更事件。
     const outcome = attributionRepo.transaction(() => {
       if (verdict === 'other_note') {
@@ -126,57 +128,45 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
         });
         return { decision, item: attributionRepo.getItem(itemId) };
       }
-      return applyConfirm(item, payload, verdict, supersedes);
+      const dismissal = verdict === 'reject';
+      const { before, effect } = dismissal || item.kind === 'source_conflict'
+        ? closeWithoutRepair(item)
+        : confirmByKind(item, payload);
+      const decision = attributionRepo.addDecision({
+        itemId, verdict, payload: { ...(dismissal ? {} : payload), ...effect, operator: OPERATOR }, before, supersedes,
+      });
+      return { decision, item: attributionRepo.getItem(itemId), ownership: effect.attribution ?? null };
     });
     changed();
     return outcome;
   }
 
-  // verdict === 'confirm'：kind→写入逻辑分派（分派点与 KINDS 权威同文件，无第二份 kind 表示）；
-  // 各 kind 写入体在 confirm.js。before/effect 组装与决策审计行由本门面统一收口。
-  function applyConfirm(item, payload, verdict, supersedes) {
-    let before = {};
-    let effect = {};
+  // 拒绝当前事项，或明确裁决来源冲突已关闭。保留证据，实际归属修复走各自的原记录。
+  function closeWithoutRepair(item) {
+    attributionRepo.setItemStatus(item.id, 'resolved');
+    return { before: { itemStatus: item.status }, effect: {} };
+  }
+
+  // 确认时按事项类型调用实际写入面。
+  function confirmByKind(item, payload) {
     const ctx = { attributionRepo, identityRepo };
     switch (item.kind) {
       case 'work_owner_pending':
       case 'work_coop':
-        ({ before, effect } = confirmWorkOwner(ctx, item, payload));
-        break;
+        return confirmWorkOwner(ctx, item, payload);
       case 'artist_label':
-        ({ before, effect } = confirmArtistLabel(ctx, item, payload));
-        break;
+        return confirmArtistLabel(ctx, item, payload);
       case 'source_link':
-        ({ before, effect } = confirmSourceLink(ctx, item, payload));
-        break;
+        return confirmSourceLink(ctx, item, payload);
       case 'account_ownership':
-        ({ before, effect } = confirmAccountBinding(ctx, item, payload));
-        break;
+        return confirmAccountBinding(ctx, item, payload);
       case 'society_tag_conflict':
-        ({ before, effect } = confirmSocietyRuling(ctx, item, payload));
-        break;
-      case 'source_conflict':
-        // 495/G516：confirm＝人工核查完成、明确裁决的关闭动作（唯一合法关闭路径）；
-        // 实际归属修复仍按 G509/G504/G510 经各自记录执行。无归属写入。
-        before = { itemStatus: item.status };
-        effect = {};
-        attributionRepo.setItemStatus(item.id, 'resolved');
-        break;
+        return confirmSocietyRuling(ctx, item, payload);
       case 'file_repair':
-        ({ before, effect } = confirmFileRepair(ctx, item, payload));
-        break;
+        return confirmFileRepair(ctx, item, payload);
       default:
         throw badRequest('invalid_kind');
     }
-
-    const decision = attributionRepo.addDecision({
-      itemId: item.id,
-      verdict,
-      payload: { ...payload, ...effect, operator: OPERATOR },
-      before,
-      supersedes,
-    });
-    return { decision, item: attributionRepo.getItem(item.id), ownership: effect.attribution ?? null };
   }
 
   // 497 执行闭合判定（repairApproval.read 与 undoDecision 共用同一谓词，单一表示）

@@ -21,6 +21,7 @@ function deps() {
     bumpCrawlRevision: () => {
       calls.crawl += 1;
     },
+    bumpNotificationsRevision() {},
     onDownload: (detail) => {
       calls.downloads.push(detail);
     },
@@ -56,9 +57,10 @@ test('1041 panel/review/crawl/download/cover-ready 五类事件各自恰好一�
   assert.equal(calls.events.length, 0, '不误触会话');
 });
 
-test('1041 返回对象＝六类已知事件名＋重连 open，未知事件名不在其中', () => {
+test('1041 返回对象＝八类已知事件名＋重连 open，未知事件名不在其中', () => {
   const { handlers } = deps();
-  assert.deepEqual(Object.keys(handlers).sort(), ['cover-ready', 'crawl-changed', 'download-changed', 'open', 'panel-changed', 'review-changed', 'waterfall-changed']);
+  // B08 M2：增 identity-changed、notifications-changed 两类（通知重取触发器）。
+  assert.deepEqual(Object.keys(handlers).sort(), ['cover-ready', 'crawl-changed', 'download-changed', 'identity-changed', 'notifications-changed', 'open', 'panel-changed', 'review-changed', 'waterfall-changed']);
   assert.equal(handlers['unknown-changed'], undefined, '未知事件名不提供处理器');
 });
 
@@ -71,6 +73,7 @@ test('684 SSE 重连（open）同时调 flush、下载重连与封面重连', ()
     refresh: () => {},
     bumpReviewRevision: () => {},
     bumpCrawlRevision: () => {},
+    bumpNotificationsRevision() {},
     onDownload: (d) => downloads.push(d),
     onCover: (d) => covers.push(d),
   });

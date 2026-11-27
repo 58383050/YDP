@@ -44,6 +44,17 @@
       <span>没有与「{{ notFound }}」精确对应的审核记录。</span>
       <button class="review-workbench__btn" data-testid="review-notfound-back" @click="backToList">返回列表</button>
     </div>
+    <AccountFaultDetail
+      v-if="accountFault"
+      :account-fault="accountFault"
+    >
+      <template v-if="faultActionAccountId">
+        <button class="review-workbench__btn" data-testid="review-fault-normal" :disabled="faultActionPending" @click="applyFaultAction('normal')">正常</button>
+        <button class="review-workbench__btn" data-testid="review-fault-disable" :disabled="faultActionPending" @click="applyFaultAction('disable')">停用</button>
+      </template>
+      <div v-if="faultActionFeedback" role="status">{{ faultActionFeedback }}</div>
+      <div v-if="faultReadError" role="alert">{{ faultReadError }}</div>
+    </AccountFaultDetail>
     <div class="review-workbench__list" data-testid="review-list">
       <ReviewItem
         v-for="entry in entries"
@@ -62,22 +73,33 @@
 
 <script>
 import ReviewItem from './ReviewItem.vue';
+import AccountFaultDetail from './AccountFaultDetail.vue';
 import { UNKNOWN_RESULT } from './feedback.js';
-import { getReviewFilter, onReviewChanged } from '../shell/store.js';
+import { getNotificationsUi, getReviewFilter, onReviewChanged } from '../shell/store.js';
 
 // 列表数据＝组件内 fetch（持久态在 sqlite）；筛选态＝shell/store.js#reviewFilter（§6.4 会话态）。
-// 重取唯一触发：route 变化（hashchange）与 reviewRevision 自增（SSE review-changed，main.js 唯一订阅）。
+// 审核列表消费 review-changed；账号故障详情消费既有通知 revision（含 panel-changed）。
 export default {
   name: 'ReviewWorkbench',
-  components: { ReviewItem },
+  components: { ReviewItem, AccountFaultDetail },
   props: {
     // parseHash 的产物：{page:'review', itemId?, issue?}——定位只认精确形态，不猜测（499）。
     route: { type: Object, default: () => ({ page: 'home' }) },
   },
   data() {
-    return { entries: [], counts: { total: 0, open: 0 }, loading: false, notFound: null, selectedId: null, feedback: null, needsVerify: false, revisionSeen: 0, filter: getReviewFilter() };
+    return {
+      entries: [], counts: { total: 0, open: 0 }, loading: false, notFound: null, selectedId: null,
+      feedback: null, needsVerify: false, revisionSeen: 0, filter: getReviewFilter(),
+      notificationUi: getNotificationsUi(), accountFault: null, faultRequest: 0,
+      faultActionPending: false, faultActionFeedback: '', faultReadError: '',
+    };
   },
   computed: {
+    faultActionAccountId() {
+      if (this.accountFault?.state !== 'open') return null;
+      // 通过已核对的共享标识提取账号；既有「正常」动作只裁决主页故障。
+      return /^acct:([1-9]\d*):homepage_404$/.exec(this.accountFault.issue)?.[1] ?? null;
+    },
     knownKinds() {
       // kind 筛选选项从当前列表数据聚合（不复制服务端枚举，避免第二份枚举表示）。
       return [...new Set(this.entries.map((e) => e.item.kind))].sort();
@@ -91,8 +113,14 @@ export default {
     route: {
       immediate: true,
       handler() {
+        this.accountFault = null;
+        this.faultActionFeedback = '';
+        this.faultReadError = '';
         this.reload();
       },
+    },
+    'notificationUi.revision'() {
+      if (this.accountFault) this.refreshAccountFault();
     },
   },
   mounted() {
@@ -103,6 +131,7 @@ export default {
     });
   },
   beforeDestroy() {
+    this.faultRequest += 1;
     if (this.unwatchRevision) this.unwatchRevision();
   },
   methods: {
@@ -157,9 +186,22 @@ export default {
       this.selectedId = itemId;
       this.scrollSelected();
     },
-    // sharedIssueId 精确查询（#1 subject 过滤＝精确匹配，不猜测 PID/显示名称）。
+    // 共享标识先查账号故障原记录；归属审核继续按精确 subject 定位。
     async locateByIssue(issue) {
+      const request = ++this.faultRequest;
+      const res = await fetch(`/api/accounts/faults/${encodeURIComponent(issue)}`);
+      const detail = await res.json();
+      if (request !== this.faultRequest || this.route.issue !== issue) return;
+      if (res.ok) {
+        this.selectedId = null;
+        this.accountFault = detail;
+        this.faultReadError = '';
+        return;
+      }
+      if (detail.error !== 'fault_not_found' && detail.error !== 'not_found') throw new Error(detail.error);
+      this.accountFault = null;
       const data = await this.fetchUnfiltered(`subject=${encodeURIComponent(issue)}`);
+      if (request !== this.faultRequest || this.route.issue !== issue) return;
       if (data.items.length === 0) {
         this.notFound = issue; // 未找到态＋列表退路（499(3)）
         this.selectedId = null;
@@ -169,6 +211,39 @@ export default {
       if (!this.entries.some((e) => e.item.id === target)) await this.clearFilterAndReload();
       this.selectedId = target;
       this.scrollSelected();
+    },
+    async refreshAccountFault() {
+      const issue = this.route.issue;
+      try {
+        await this.locateByIssue(issue);
+      } catch {
+        if (this.route.issue === issue) this.faultReadError = '账号故障记录读取失败，请重试。';
+      }
+    },
+    async applyFaultAction(action) {
+      const route = this.route;
+      const accountId = this.faultActionAccountId;
+      this.faultActionPending = true;
+      this.faultActionFeedback = '';
+      try {
+        const res = await fetch(`/api/accounts/${accountId}/action`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+        const result = await res.json();
+        if (this.route !== route) return;
+        if (!result.applied) {
+          this.faultActionFeedback = `未生效（${result.detail ?? result.reason ?? result.error}）`;
+          return;
+        }
+        this.faultActionFeedback = action === 'disable' ? '已停用账号。' : '已标记正常。';
+        await this.refreshAccountFault();
+      } catch {
+        if (this.route === route) this.faultActionFeedback = UNKNOWN_RESULT;
+      } finally {
+        this.faultActionPending = false;
+      }
     },
     fetchUnfiltered(extraQuery = '') {
       const qs = extraQuery ? `?${extraQuery}` : '';

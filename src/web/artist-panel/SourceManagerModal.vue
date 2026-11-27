@@ -47,6 +47,9 @@
         <li v-if="accounts.length === 0" class="source-modal__empty" data-testid="source-manager-empty">该画师暂无已绑定账号</li>
       </ul>
 
+      <!-- seq 1：缺失来源提醒与暂缓，紧邻「新增来源」。 -->
+      <SourceReminders :artist-id="artistId" :accounts="accounts" />
+
       <form class="source-modal__form" data-testid="source-manager-form" @submit.prevent="add">
         <span class="source-modal__label">新增来源</span>
         <select v-model="form.platform" class="source-modal__input" data-testid="source-manager-new-platform" aria-label="平台">
@@ -66,12 +69,14 @@
 
 <script>
 import tokens from '../shell/tokens.json';
+import SourceReminders from './SourceReminders.vue';
 
 const STATUS = { active: '正常', pending_archive: '待归档确认', archived: '已归档' };
 const FOCUSABLE = 'button, input, select, textarea, a[href]';
 
 export default {
   name: 'SourceManagerModal',
+  components: { SourceReminders },
   props: {
     artistId: { type: Number, required: true },
     // 侧栏读取面（同一份数据源，不另建本地副本）。

@@ -37,8 +37,11 @@ const TARGETS = {
   review: (id) => (id ? `#/review/?issue=${encodeURIComponent(id)}` : '#/review'),
   // B04 M4 §5.4：B03 RowStatus.vue 的 openTarget('task', task.id) 由此从 null 变为可达
   // （B03 账目 seq 123/1008 待依赖闭合）；id 为 S04 任务数值 id，不用 encodeURIComponent。
-  // notification 不注册（归 B08，seq 558），其 null→「该报错暂不可处理」反馈保持不变。
+  // notification 不注册（行内任务报错没有可定位的通知对象），其 null→「该报错暂不可处理」反馈保持不变。
   task: (id) => `#/dashboard/task/${id}`,
+  // B08 M2 通知点击去向：按审核记录 id 定位（seq 1103）；登录失效进账号管理面板（G16）。
+  'review-item': (id) => `#/review/${id}`,
+  'platform-login': () => '#/platform',
 };
 
 export function openTarget(kind, id) {

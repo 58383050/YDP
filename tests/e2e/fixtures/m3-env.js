@@ -64,6 +64,7 @@ export async function startM3Env() {
     clock: () => Date.now(), // K02=B：系统时间，不做额外校时
     publish: (detail) => stream.publish(PANEL_CHANGED, detail),
     baseUrl: platform.baseUrl,
+    accountOf: (id) => identityRepo.getAccount(id),
   });
   const routes = [
     ...createIdentityRoutes({ repo: identityRepo }),

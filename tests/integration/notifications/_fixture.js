@@ -6,12 +6,15 @@ import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import { createAttributionRoutes } from '../../../src/server/attribution/routes.js';
+import { NOTIFICATIONS_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
 import { createReviewServices } from '../../../src/server/attribution/review.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createDpyRepository } from '../../../src/server/dpy/repository.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
+import { createAccountHealthServices, createAccountHealthRoutes } from '../../../src/server/account-health/routes.js';
 import { listenFree } from '../_listen.js';
 
 export function notificationEnv(t) {
@@ -48,11 +51,13 @@ export function notificationEnv(t) {
     const dpyRepository = createDpyRepository(db, { clock });
     const platformRepo = createAccountRepository(db);
     const events = [];
-    const stream = { publish: (type, detail) => events.push({ type, detail }) };
+    const health = createAccountHealthServices({ db, clock, publish: (detail) => events.push({ type: PANEL_CHANGED, detail }), accountOf: (id) => repo.getAccount(id) });
     const routes = createNotificationWiring({
       db, repo, review, crawlRepo, download: downloadOf?.(db), dpyRepository, platformRepo,
-      dataDir: dir, stream, clock,
+      dataDir: dir, clock, faultNotices: health.faultNotices,
+      publish: (detail) => events.push({ type: NOTIFICATIONS_CHANGED, detail }),
     });
+    routes.push(...createAccountHealthRoutes({ services: health }), ...createAttributionRoutes({ review }));
     const server = http.createServer(createHandler({ routes, staticRoot: null }));
     servers.push(server);
     const base = `http://127.0.0.1:${await listenFree(server)}`;
@@ -65,7 +70,7 @@ export function notificationEnv(t) {
       });
       return { status: res.status, body: await res.json() };
     };
-    return { db, repo, review, crawlRepo, dpyRepository, platformRepo, events, get, post };
+    return { db, repo, review, health, crawlRepo, dpyRepository, platformRepo, events, get, post };
   }
 
   return { dir, boot };
