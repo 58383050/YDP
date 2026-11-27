@@ -196,10 +196,12 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  older.exec(`ALTER TABLE library_config DROP COLUMN backup_dir_source;
+  // 降到 031：撤销 032 的两列与 033 的暂缓表。
+  older.exec(`DROP TABLE source_reminder_snooze;
+    ALTER TABLE library_config DROP COLUMN backup_dir_source;
     ALTER TABLE library_config DROP COLUMN package_root;
-    PRAGMA user_version = ${schemaVersion - 1}`);
-  older.prepare("UPDATE _backup_meta SET value = ? WHERE key = 'schema_version'").run(String(schemaVersion - 1));
+    PRAGMA user_version = 31`);
+  older.prepare("UPDATE _backup_meta SET value = '31' WHERE key = 'schema_version'").run();
   older.close();
   const originalHash = sha256File(backup.file);
   fs.writeFileSync(path.join(dataDir, 'pending-restore.json'), JSON.stringify({ file: backup.file }));

@@ -111,6 +111,20 @@ export function createDpyRepository(db, { clock = Date.now } = {}) {
       });
     },
 
+    // 通知读面（A15）：每个 画师×平台 只看当前决定（决定序最大；重试同序取后建批次），
+    // 回仍为部分失败／失败的目标。
+    listUnresolvedTargets() {
+      return all(
+        `SELECT artist_id AS artistId, platform, status FROM dpy_target AS t
+          WHERE status IN ('partial', 'failed') AND NOT EXISTS (
+            SELECT 1 FROM dpy_target AS n
+             WHERE n.artist_id = t.artist_id AND n.platform = t.platform
+               AND (n.decision_seq > t.decision_seq
+                 OR (n.decision_seq = t.decision_seq AND n.computation_id > t.computation_id)))
+          ORDER BY id`,
+      );
+    },
+
     listMarkers(artistIds) {
       const marks = artistIds.map(() => '?').join(', ');
       return all(

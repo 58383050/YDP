@@ -24,6 +24,8 @@ function deferredView(row) {
     workId: row.workId,
     pageIndex: pageIndexOf(row.pageKey) ?? 0,
     status: 'waiting',
+    // 断网等待与取件阶段的连接失败同一错误码；其他原因的等待不带 error。
+    ...(row.offline && { error: 'download_connection' }),
   };
 }
 

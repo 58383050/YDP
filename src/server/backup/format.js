@@ -10,7 +10,7 @@ export function isLogicalBackupKind(kind) {
   return LOGICAL_BACKUP_KINDS.has(kind);
 }
 
-// 36 张受管表（唯一权威清单）：身份/社团/归属审核/作品/相似/DPY/图库本地文件与本机路径（仅 restore 使用，import 跳过）/已发布抓取记录。
+// 37 张受管表（唯一权威清单）：身份/社团/归属审核/作品/相似/DPY/图库本地文件与本机路径（仅 restore 使用，import 跳过）/已发布抓取记录/补源提醒暂缓。
 // 未列入本清单的表（凭据、登录账号、UI 偏好、本机种子、日志、端口观测、临时抓取/下载/补回/搜图任务）仅保留空表结构、不复制行。
 export const MANAGED_TABLES = Object.freeze([
   'artist',
@@ -49,6 +49,7 @@ export const MANAGED_TABLES = Object.freeze([
   'crawl_participation',
   'crawl_round_stat',
   'library_config',
+  'source_reminder_snooze',
 ]);
 
 const RETAINED_CRAWL_ROUNDS = `SELECT id, batch_id FROM crawl_round WHERE status = 'closed' AND id IN (
@@ -81,7 +82,10 @@ export function dayKeyOf(ts) {
 }
 
 // 767 保留已发布 settled 作品，以及发布记录或相似轮引用的 closed 轮；library_config 归位稳定列。
+// 773：恢复前的安全副本读的是尚未迁移的主库——后续版本才建的受管表在该库中不存在，按零行
+// 处理（副本结构取自源库本身，日后恢复时由迁移建表）。
 export function selectManagedRows(db, table) {
+  if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)) return [];
   switch (table) {
     case 'crawl_work':
       return db

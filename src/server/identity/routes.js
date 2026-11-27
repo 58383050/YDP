@@ -18,7 +18,12 @@ function requireId(params) {
   return id;
 }
 
-export function createIdentityRoutes({ repo }) {
+export function createIdentityRoutes({ repo, publish = () => {} }) {
+  // 人工待办事实变化的唯一发布点（N16）：只在写入成功返回后发布，载荷只说变了什么。
+  const changed = (result) => {
+    publish({ kind: 'identity' });
+    return result;
+  };
   return [
     {
       method: 'POST',
@@ -28,15 +33,17 @@ export function createIdentityRoutes({ repo }) {
     {
       method: 'POST',
       path: '/api/binding-candidates/:id/confirm',
-      handler: ({ params }) => confirmCandidate(repo, requireId(params)),
+      handler: ({ params }) => changed(confirmCandidate(repo, requireId(params))),
     },
     {
       method: 'POST',
       path: '/api/binding-candidates/:id/deny',
       handler: ({ params, body }) =>
-        denyCandidate(repo, requireId(params), {
-          createIndependentArtist: body?.createIndependentArtist === true,
-        }),
+        changed(
+          denyCandidate(repo, requireId(params), {
+            createIndependentArtist: body?.createIndependentArtist === true,
+          }),
+        ),
     },
     {
       method: 'POST',
@@ -53,12 +60,20 @@ export function createIdentityRoutes({ repo }) {
     {
       method: 'PATCH',
       path: '/api/accounts/:id',
-      handler: ({ params, body }) => applyAccountChange(repo, requireId(params), body),
+      handler: ({ params, body }) => {
+        const result = applyAccountChange(repo, requireId(params), body);
+        // 只有归档状态变更影响待办；改显示名不发布。
+        return body.status === undefined ? result : changed(result);
+      },
     },
     {
       method: 'DELETE',
       path: '/api/accounts/:id',
-      handler: ({ params }) => unbindAccount(repo, requireId(params)),
+      // [选择] 解绑会移走待归档账号（待办数随之变化），实际删到行才发布。
+      handler: ({ params }) => {
+        const result = unbindAccount(repo, requireId(params));
+        return result.removed ? changed(result) : result;
+      },
     },
     {
       method: 'GET',

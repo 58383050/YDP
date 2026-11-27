@@ -7,6 +7,7 @@ import { mapCrawlBatch } from './crawl.js';
 import { advanceImportedBoundary } from './dpy.js';
 import { matchFileBackedVersions } from './version-match.js';
 import { matchDetachedSimilarityRounds } from './similarity-round-match.js';
+import { advanceImportedSnooze } from './snooze.js';
 
 const artist = { artist_id: 'artist' };
 const work = { work_id: 'work' };
@@ -94,4 +95,5 @@ export const importTables = Object.freeze({
     transform: normalizeImportedPath, merge: mergeLocalFile,
   },
   library_repair: { key: ['id'] },
+  source_reminder_snooze: { refs: artist, key: ['artist_id', 'platform'], merge: advanceImportedSnooze },
 });

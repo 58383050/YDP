@@ -30,6 +30,8 @@ import { createRestoreRoutes } from '../restore/routes.js';
 import { createCoverRoutes } from '../cover/routes.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
+import { createNotificationWiring } from '../wiring/notification-domain.js';
+import { IDENTITY_CHANGED } from '../artist-panel/stream.js';
 import {
   HD_PREVIEW_CACHE_MAX_BYTES,
   MANAGED_BACKUP_KEEP_DAILY,
@@ -60,6 +62,7 @@ export function createRoutes(services, hooks) {
     platformLogin,
     platformClient,
     dpyComputation,
+    dpyRepository,
     waterfallDomain,
     similarityDrive,
     miscSearch,
@@ -111,7 +114,7 @@ export function createRoutes(services, hooks) {
       path: '/api/health',
       handler: () => ({ status: 'ok' }),
     },
-    ...createIdentityRoutes({ repo }),
+    ...createIdentityRoutes({ repo, publish: (detail) => stream.publish(IDENTITY_CHANGED, detail) }),
     // §5.1 POST /api/identify（seq 10）：单条 URL/编号提交时同步一次检索，返回候选（C12）。
     ...createIdentifyRoutes({ repo }),
     ...createLibraryRoutes({ services: library }),
@@ -188,5 +191,9 @@ export function createRoutes(services, hooks) {
     ...(importDomain?.routes ?? []),
     // B07 M3：图库迁移预检、启动与状态（517—520）。
     ...(migration?.routes ?? []),
+    // B08 M1：通知卡、待归档清单与补源提醒暂缓；提供方接线在 wiring/notification-domain.js。
+    ...createNotificationWiring({
+      db, repo, review, crawlRepo, download, dpyRepository, platformRepo, dataDir, stream, clock,
+    }),
   ];
 }

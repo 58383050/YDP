@@ -29,12 +29,13 @@ test('preparation previews a real backup without modifying either database', t =
   assert.equal(current.isTransaction, false);
 
   const legacy = new DatabaseSync(file);
-  const version = legacy.prepare('PRAGMA user_version').get().user_version;
+  // 降到 031：撤销 032 的两列与 033 的暂缓表。
   legacy.exec(`
+    DROP TABLE source_reminder_snooze;
     ALTER TABLE library_config DROP COLUMN package_root;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
-    PRAGMA user_version = ${version - 1};
-    UPDATE _backup_meta SET value = '${version - 1}' WHERE key = 'schema_version';
+    PRAGMA user_version = 31;
+    UPDATE _backup_meta SET value = '31' WHERE key = 'schema_version';
   `);
   legacy.close();
   const beforeUpgrade = fs.readFileSync(file);

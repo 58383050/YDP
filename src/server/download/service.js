@@ -222,6 +222,7 @@ export function createDownloadUnitService({
           pageKey: card.pageKey ?? null,
           tier: card.tier ?? null,
           angle: card.angle ?? 0,
+          ...(unit.offline && { offline: true }),
         });
       }
       const result = request(unit);

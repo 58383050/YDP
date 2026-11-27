@@ -1,0 +1,101 @@
+{
+  "batch": "B08",
+  "rows": {
+    "31": {
+      "id": "G-CAND-36",
+      "loc": "src/server/logs/diagnostics.js:22; src/server/wiring/log-domain.js:9",
+      "plan": "主动导出30天脱敏诊断包与任务状态集、无自动触发与技术日志页",
+      "ev": "tests/integration/logs/31-diagnostic-package.test.js; tests/integration/logs/logs-domain.test.js",
+      "status": "已实现"
+    },
+    "34": {
+      "id": "G-CAND-39",
+      "loc": "src/server/notifications/routes.js:8",
+      "plan": "全仓零音频提示且不恢复重复弹窗",
+      "ev": "tests/unit/notifications/34-no-audio-prompt.test.js",
+      "status": "已实现"
+    },
+    "39": {
+      "id": "G-CAND-44",
+      "loc": "src/server/notifications/routes.js:8",
+      "plan": "除既有审核记录导出外无第二决定清单导出入口",
+      "ev": "tests/unit/notifications/39-no-decision-list-export.test.js",
+      "status": "已实现"
+    },
+    "1047": {
+      "id": "G22",
+      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:68; src/server/wiring/notification-domain.js:40",
+      "plan": "A06登记普通区并接入B06补回待审只读提供方；侧栏点击入口随M2",
+      "ev": "tests/unit/notifications/1047-suspect-image-card.test.js; tests/integration/notifications/1047-restore-pending-provider.test.js",
+      "status": "待依赖",
+      "depends": [
+        "B08 M2（F13 侧栏宿主与点击跳转入口）"
+      ]
+    },
+    "1048": {
+      "id": "G24",
+      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:30; src/server/wiring/notification-domain.js:28",
+      "plan": "B01-B03/B05/B06不入栏、B04普通抓取失败按画师与错误类型合并、故障链开放期间保留于普通区；侧栏展示随M2",
+      "ev": "tests/unit/notifications/1048-crawl-failure-partition.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js",
+      "status": "待依赖",
+      "depends": [
+        "B08 M2（F13 侧栏宿主展示）"
+      ]
+    },
+    "1049": {
+      "id": "G25",
+      "loc": "src/server/notifications/zone-registry.js:5",
+      "plan": "B07不入栏且无专用本地缺失界面、B08-B12登记普通区",
+      "ev": "tests/unit/notifications/1049-b07-b12-partition.test.js",
+      "status": "已实现"
+    },
+    "1050": {
+      "id": "G26",
+      "loc": "src/server/notifications/zone-registry.js:34; src/server/notifications/cards.js:42",
+      "plan": "聚合器输出码严格归属已登记码、12个不入栏码零产出",
+      "ev": "tests/unit/notifications/1050-no-extra-sidebar-entries.test.js",
+      "status": "已实现"
+    },
+    "1051": {
+      "id": "G27",
+      "loc": "src/server/notifications/zone-registry.js:5; src/server/notifications/cards.js:8; src/server/notifications/cards.js:76; src/server/wiring/notification-domain.js:42; src/server/download/card-resolver.js:23; src/server/download/panel.js:28",
+      "plan": "C01-C03/D01-D03不入栏、C04取已受理下载的网络类等待恢复态入普通区（任务失败待重试与取源断网等待项；写盘等本地错误、限流与缺登录等待不出卡）；侧栏展示随M2",
+      "ev": "tests/unit/notifications/1051-cd-partition-download-waiting.test.js; tests/integration/notifications/1051-download-waiting-provider.test.js; tests/integration/notifications/1051-offline-source-wait.test.js",
+      "status": "待依赖",
+      "depends": [
+        "B08 M2（F13 侧栏宿主展示）"
+      ]
+    },
+    "1052": {
+      "id": "G28",
+      "loc": "src/server/notifications/zone-registry.js:5",
+      "plan": "34项分区权威登记：重要区4、普通区18、不入栏12",
+      "ev": "tests/unit/notifications/1052-zone-partition.test.js",
+      "status": "已实现"
+    },
+    "1053": {
+      "id": "G29",
+      "loc": "src/server/notifications/zone-registry.js:16; src/server/notifications/cards.js:38; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:36; src/server/wiring/notification-domain.js:44",
+      "plan": "重要区固定排序A02>A01>A15>A09且不为未发生事件预留空白；A02（P/D登录失效）与A15（DPY失败目标）已接真实事实；A01条目、A09事实与前端渲染未交付",
+      "ev": "tests/unit/notifications/1053-important-order.test.js; tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications/1054-login-restart.test.js",
+      "status": "待依赖",
+      "depends": [
+        "B08 M2（F13 侧栏重要区渲染）",
+        "B08 M3（A01 相似检索条目）",
+        "A09 提供面（损坏恢复门在恢复模式运行，常规服务无该事实；本批仅登记分区）"
+      ]
+    },
+    "1054": {
+      "id": "G30",
+      "loc": "src/server/notifications/cards.js:16; src/server/notifications/cards.js:30; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:10",
+      "plan": "N01按同对象同错误类型合并与A03单卡汇总、N04重启按真实任务／P/D登录状态／数据库待办重建；N02/N03会话标记与A01、A09事实未交付",
+      "ev": "tests/unit/notifications/1054-merge-and-snooze.test.js; tests/integration/notifications/1054-rebuild-after-restart.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js",
+      "status": "待依赖",
+      "depends": [
+        "B08 M2（notification-model N02/N03 会话标记）",
+        "B08 M3（A01 相似检索任务重建）",
+        "A09 提供面（损坏恢复门在恢复模式运行，常规服务无该事实）"
+      ]
+    }
+  }
+}

@@ -24,6 +24,10 @@ export const WATERFALL_CHANGED = 'waterfall-changed';
 export const DOWNLOAD_CHANGED = 'download-changed';
 // B06 M3（748/750）：普通封面缓存就绪事件（载荷＝{workId, pageKey}），同一单条 SSE 流。
 export const COVER_READY = 'cover-ready';
+// B08 M1（1045/1046）：账号归档与绑定候选决定已落库（发布点＝identity/routes.js 成功写点）。
+export const IDENTITY_CHANGED = 'identity-changed';
+// B08 M1：通知域自身写入（补源提醒暂缓）；消费方收到后重取 GET /api/notifications。
+export const NOTIFICATIONS_CHANGED = 'notifications-changed';
 
 export function createEventStream() {
   const clients = new Set();

@@ -1,5 +1,4 @@
 import http from 'node:http';
-import path from 'node:path';
 import { loadConfig } from './config.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
 import { startRecoveryServer } from './recovery/server.js';
@@ -41,9 +40,8 @@ import { createSimilarityDomain } from './wiring/similarity.js';
 import { createCrawlEngineWiring } from './wiring/crawl-engine.js';
 import { createWaterfallDomain } from './waterfall/domain.js';
 import { createAdapterRegistry } from './platform/adapters/registry.js';
-import { createJournal } from './logs/journal.js';
-import { createLogQuery } from './logs/query.js';
-import { createDiagnostics } from './logs/diagnostics.js';
+import { createLogWiring } from './wiring/log-domain.js';
+import { platformFactsFile, loginBoundFact } from './wiring/login-facts.js';
 import { createMiscSearchDomain } from './wiring/misc-search.js';
 import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
@@ -62,7 +60,7 @@ function startNormalServer(db) {
 
 // D5：平台事实日志——812/813、90 pending、594 补捞的唯一落盘载体（JSONL），消费侧按行读文件。
 // @state-holder 组合根槽：library／authorization／recordFetcher／portObserver（单次赋值）、platformClients（有界缓存）；构造序见 legacy-remediation-plan.md §2.1 S-13。
-const factJournal = createFactJournal({ file: path.join(config.dataDir, 'platform-facts.jsonl') });
+const factJournal = createFactJournal({ file: platformFactsFile(config.dataDir) });
 
 // 授权面在 repo 之前声明：onAccountAdded 是惰性包装，运行时才取值（与 observeSeam 同型）。
 let authorization;
@@ -138,6 +136,7 @@ const platformLogin = createAccountLogin({
   // 登录完成＝授权身份确立（二审 r4 D4）：只做端口资格登记（Cookie 归属授权账号）。
   // 历史补捞不再在此触发——补捞对象是画师账号（account 表），触发位是绑定写入（repo.onAccountAdded）。
   onBound: (detail) => {
+    factJournal.append(loginBoundFact(detail.platform));
     if (detail.platform !== 'P') return;
     authorization.qualifyPixivPorts(detail.accountUid).catch((err) =>
       factJournal.append({
@@ -291,12 +290,10 @@ portObserver = createPortObserver({
   cacheStats: () => cacheGovernor.stats(),
 });
 
-// B04 M2 日志域装配（方案 §2.4/§8.7）：011 唯一写者＝logs/journal.js；825 保留 30 天——
-// 进程启动清理一次（惰性清理随每次写入），无定时器（§11 P6）。
-const logJournal = createJournal({ db, clock });
-logJournal.purge({ now: clock() });
-const logQuery = createLogQuery({ db, clock }); // 825：查询同保留窗口径（E3）
-const logDiagnostics = createDiagnostics({ journal: logJournal, query: logQuery, clock });
+// 日志域装配在 wiring/log-domain.js（011 唯一写者＝logs/journal.js）。
+const { logJournal, logQuery, logDiagnostics } = createLogWiring({
+  db, clock, crawlRepo, listVersions: crawlVersions.listByWork, identityRepo: repo,
+});
 const backupDomain = createBackupWiring({
   db,
   dataDir: config.dataDir,
@@ -370,6 +367,7 @@ const services = {
   // B05 M4：预览取图的单作品 URL 解析＝同一客户端工厂（既有单点，不新建客户端）。
   platformClient,
   dpyComputation: dpyFoundation.computation,
+  dpyRepository: dpyFoundation.repository,
   // R2-B08：瀑布流域已由组合根装配一次（marker 在其内注入），HTTP 域只收这一个实例。
   waterfallDomain,
   // R2-B03：HTTP 只认相似域导出的驱动面；读面唯一通路是 waterfallDomain.similarity。

@@ -17,6 +17,10 @@ export function createDownloadRepository(db, publish = () => {}) {
     publish({ kind: 'task' });
     return true;
   };
+  // @state-holder 本次运行内因断网而等待的取源等待项（键＝作品#页）。是实时观测、不落库：重启后由
+  // 续跑重试重新观测。写者＝holdDeferred／dropDeferred，读者＝listDeferred。
+  const offlineWaits = new Set();
+  const waitKey = (workId, pageKey) => `${workId}#${pageKey ?? ''}`;
 
   return {
     createTask({
@@ -243,7 +247,9 @@ export function createDownloadRepository(db, publish = () => {}) {
       return changes;
     },
     // 来源暂不可达时保留的显式点击（029）；page_key 空串＝单页卡；revision 单调递增且释放后不复位。
-    holdDeferred({ workId, pageKey, tier, angle }) {
+    holdDeferred({ workId, pageKey, tier, angle, offline = false }) {
+      if (offline) offlineWaits.add(waitKey(workId, pageKey));
+      else offlineWaits.delete(waitKey(workId, pageKey));
       run(
         `INSERT INTO download_deferred (work_id, page_key, tier, angle, revision, active) VALUES (?, ?, ?, ?, 1, 1)
          ON CONFLICT (work_id, page_key) DO UPDATE SET
@@ -259,6 +265,7 @@ export function createDownloadRepository(db, publish = () => {}) {
       publish({ kind: 'task' });
     },
     dropDeferred({ workId, pageKey }) {
+      offlineWaits.delete(waitKey(workId, pageKey));
       const { changes } = run(
         'UPDATE download_deferred SET active = 0 WHERE work_id = ? AND page_key = ? AND active = 1',
         workId,
@@ -289,6 +296,7 @@ export function createDownloadRepository(db, publish = () => {}) {
         pageKey: row.page_key === '' ? null : row.page_key,
         tier: row.tier,
         angle: row.angle,
+        ...(offlineWaits.has(waitKey(row.work_id, row.page_key)) && { offline: true }),
       }));
     },
     resumeUnfinished(now, runEpoch) {

@@ -1,3 +1,8 @@
+**最新（2026-11-27 21:36，B08 M1 正式收口 —— `B08_M1_CLOSEOUT: CLOSED`，11 seq：6 已实现 / 5 待依赖）**
+- **审核与分诊**：执行席 CLI Claude Code Sonnet 5.5 High + 审核席 Codex `codex/gpt-6.2-sol / ultra` 经 r1→r3 复审，`F02`–`F05` 及 `F01` 全部真实断网/写盘/非断网正反例（`C04_OFFLINE_REQUEST` `c04:1`、`N04_OPEN_CRAWL_CHAIN` `b04:1`）均已关闭；r3 唯一剩余项（HTTP 200 收头后 30ms 途中断线被存量 B02 适配器 `yandere.js` 归入 `read_failed`）依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账，收口登记见 `artifacts/B08/m1-closeout.md`。
+- **终态门禁**：Codex r3 独立定向及跨层回归 **96 pass / 0 fail**、`CODE_COUNT=0`（`src/server/main.js = 19,271 B`）、四校验器全 PASS（`PASS BATCH-TABLE B08` 6 已实现 / 5 待依赖 / 13 待填、`PASS ZERO-READER keys=1694`）、归属快照 `missing=0 state=16`；终态指纹 `FILE=1103 BYTES=78077 SHA=cce1f9cbf17b8688bfef0fe5029ce0e392d625cf255aa76820b3e053427e9110`。
+- **下一步**：进入 **B08 M2（F13 右侧边栏 UI、待归档弹窗、A04/S10-2 跳转与 seq 1 暂缓 UI，9 seq：`1, 1045, 1046, 1055, 1056, 1057, 1058, 1059, 1103`，同步闭环 M1 `1047/1048/1051` UI 展示）** → **B08 M3（4 seq：`105, 810, 1043, 1089`）** → **B08 批次第一段收口（24/24）**。
+
 **最新（2026-11-27 17:12，B07 全批次第一段正式收口 —— `STAGE1_CLOSEOUT: B07 PASS`，52/52 满齐：已实现 51 / 不涉及 1）**
 - **B07 M3 终局审核**：`artifacts/B07/review/B07-m3-build-second-r5.md`（首行 `SECOND_REVIEW_FULL: PASS/0`，末行 `B07_M3_BUILD_REVIEW_SECOND_R5: PASS 3 / FAIL 0`，执行席 CLI Claude Code Sonnet 5.5 High + 审核席 `codex/gpt-6.2-sol / ultra`）；M3 收口登记见 `artifacts/B07/m3-closeout.md`，B07 全批次收口登记见 `artifacts/B07/m4-stage1-closeout.md`。
 - **B07 全批 52 行账目**：M1（22）+ M2（22 + 闭环 `766`/`771` + B06 `795`）+ M3（8）全部收口；统计 **51 `已实现` / 1 `不涉及`（`seq 788` / GM-258）/ 0 `待依赖` / 0 `未实现`**。

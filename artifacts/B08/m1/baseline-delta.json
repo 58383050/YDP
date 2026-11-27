@@ -1,0 +1,87 @@
+{
+  "baseCount": 1069,
+  "curCount": 1103,
+  "same": 1059,
+  "addedCount": 34,
+  "modifiedCount": 10,
+  "removedCount": 0,
+  "added": {
+    "src\\server\\db\\migrations\\033_source_reminder_snooze.sql": "eedcb71d4f154efd75a1bb95529aa8cfa18dead9fe6c7de1d21da92718b76017",
+    "src\\server\\identity\\candidate-reads.js": "075992f81b1afd350f0563c587f84bbed796794a51337e9fe0851a04847eb61e",
+    "src\\server\\import\\snooze.js": "9c746339ac412ce8abe2ed7dd9b344b782b0eb62da8d481cc78b631a3b177f4f",
+    "src\\server\\notifications\\cards.js": "ad50cdaf088bdf34d3b55d56679bf56577ce4e0452b5d5562786b7050867c9dd",
+    "src\\server\\notifications\\repository.js": "69c95c809dd2596d661c9c8c8adf222217c768a2a317886f4b46971598ab12d7",
+    "src\\server\\notifications\\routes.js": "7851fe2fc3d86e51582d2614b9e8bd2fed11768499b1938ca509e4d7f77b1300",
+    "src\\server\\notifications\\snooze.js": "40ec05d6e43ee2408382527e01e4f7eb8e88e336361dd770c5f62c4b4e868bf0",
+    "src\\server\\notifications\\zone-registry.js": "97fa40c9770376a9127eaa90e784920ef7f141593056b9755724475641c77207",
+    "src\\server\\wiring\\log-domain.js": "2ec69cc4759cc57e045abf55fc37f49120bfe096d33091e3fa698d0fa4e58442",
+    "src\\server\\wiring\\login-facts.js": "44f010190343022ec344b43138b706e5ab0efbe8dd07bff0946a862d254cc851",
+    "src\\server\\wiring\\notification-domain.js": "78aebb526e8b652c2f1b62d53aead6f951306c5f594be8dca4fe17936dcd9fff",
+    "tests\\integration\\logs\\31-diagnostic-package.test.js": "4757ce2c8c75e821fa5349c636441cc3ee837093a7607bb0daed318b8bce30aa",
+    "tests\\integration\\notifications\\1-snooze-endpoint.test.js": "5230fb89170057fac8e171730abc6b14b3797e2ca4fe978cdc77e1557ae4d5a9",
+    "tests\\integration\\notifications\\1-snooze-restore-and-import.test.js": "2678913464c2f9155eb4fda84e54a578bcff3b10a14974b64d9b0955213b3853",
+    "tests\\integration\\notifications\\1045-pending-archive-entry.test.js": "49d389d6b65923e4720c7af6f8e36a397ecbc040e7cb44fbcb0e4be3bbf5a270",
+    "tests\\integration\\notifications\\1047-restore-pending-provider.test.js": "f5ebb8de08f180f2f3f1addd4606e222e56dfcc6c41fa83c03f9cc32d80f5730",
+    "tests\\integration\\notifications\\1048-crawl-failure-provider.test.js": "4d45fd44e41ccc0a6ff814e98e361edeb6f8041f9a11a9aa5039ef0863ca5cda",
+    "tests\\integration\\notifications\\1051-download-waiting-provider.test.js": "79b43be6f3767cc29cb826de48297c5a4179972179b8ab3328ae0d001d9165ee",
+    "tests\\integration\\notifications\\1053-dpy-and-candidate-providers.test.js": "a5f8551ae84d8d1b2779227a75cb80cb60a5bb0c96dc882e6c56ec3a76931770",
+    "tests\\integration\\notifications\\1054-login-restart.test.js": "e0e2fc95fe4eabe383f366aaab27793a7c206c32358d38411d1598aebc821ee1",
+    "tests\\integration\\notifications\\1054-rebuild-after-restart.test.js": "9ae563b83b99c1df2549529d86caa32cf1238d23b0bcc40d121f126858481821",
+    "tests\\integration\\notifications\\1103-review-open-provider.test.js": "c1a349bd9a1fb5d4b6da655e914f3ade2743b3edf8c32bb657656fabe0725710",
+    "tests\\integration\\notifications\\_fixture.js": "5dacc373e95d655f8aadb6440fd33bd53350e19143a82c97811f8100743764da",
+    "tests\\unit\\notifications\\1-supplement-snooze.test.js": "4c0db209bda8b4628afaf99d12bc6cf92436714d62ad9b8ba7156a68dde450fe",
+    "tests\\unit\\notifications\\1047-suspect-image-card.test.js": "008feae96f319936779a6c0565504e28ece41febe169714db3a19e11158d0120",
+    "tests\\unit\\notifications\\1048-crawl-failure-partition.test.js": "d0941644c158fed1fda903227392dff7956ffcd460890e6feb7714acdda996ea",
+    "tests\\unit\\notifications\\1049-b07-b12-partition.test.js": "70f523d319cabd5ceab72dd72c7f21398469164a128a1023d5e7c6bf4182af1f",
+    "tests\\unit\\notifications\\1050-no-extra-sidebar-entries.test.js": "e67f4851e21a17a488d0b83dad55ebba4aedc0677d180670317fcbd599cb4b94",
+    "tests\\unit\\notifications\\1051-cd-partition-download-waiting.test.js": "f3abd58cb844cf11f685c74215cd2930eca63d3301c87863c1931d692fb08386",
+    "tests\\unit\\notifications\\1052-zone-partition.test.js": "20b2728660c61d3b7f0f9d8ec4083ab98128a92069b041bb193fc04b96c691e8",
+    "tests\\unit\\notifications\\1053-important-order.test.js": "a33e19d5dfd238d1c75cbab828a6e7366e64bcc131f0e6e736449dfe01f25539",
+    "tests\\unit\\notifications\\1054-merge-and-snooze.test.js": "cba44daf7f5c2b4042b075bc56c3f3113db9eece801e6a19fe1429dd84683e76",
+    "tests\\unit\\notifications\\34-no-audio-prompt.test.js": "3284c0df32f6946579783a919bbbacee31d0478a5e2b8d9d7c046275437ae0d8",
+    "tests\\unit\\notifications\\39-no-decision-list-export.test.js": "3914d3e56710945bd767f5ca7990ecd9bb7db66eee6c5e832f3f673f1e72c668"
+  },
+  "modified": {
+    "src\\server\\artist-panel\\stream.js": {
+      "before": "2731fc39fb9dd34300f23da7daf5821dae57c0f7ac8117f86e065483723d8626",
+      "after": "6633997e1e5cc522cb85f078be1cccfa51e4c6eccb806ea3dd6dd26b44b65c56"
+    },
+    "src\\server\\backup\\format.js": {
+      "before": "d723ea4443f4151b2d6ae37c03e8464bd525de7f35c6d383ee14416e1035c46a",
+      "after": "2f118309955aef5c31c920fe5a4818eba5b9d2fea74b948febde992e091aff32"
+    },
+    "src\\server\\dpy\\repository.js": {
+      "before": "34e3ee291b5b8147c421383b017979ec36a1068a85d2f0db122c9b44fe4697db",
+      "after": "ff988b17ffd09e98050c6beaeadab13695b9c9e7daeb41d7f4d05dc77b569776"
+    },
+    "src\\server\\http\\routes.js": {
+      "before": "6bad6c9ae2a128f7262c999c21e6343e8d52bc6dfb2af46e6f487519c8f0f680",
+      "after": "d543d0285f17b543178b53186462a94629de06b05f454c7df0dbf23e114dd7f8"
+    },
+    "src\\server\\identity\\routes.js": {
+      "before": "5450cedbbff60320fa78831e80409338e22333583f63bc10676f6f4bfa23a65e",
+      "after": "8ba051ffabeda437fe6178ee10e6d7d978940172fe64162f5b55a52e473bc3ad"
+    },
+    "src\\server\\import\\tables.js": {
+      "before": "1befb05d490e6a7801f36d2ff12c98fcb75a742d6d2aaf6f2ee9a3ab3f97cb7c",
+      "after": "ee3834cf279cb166edab79da6453ba8bc0df0a9043c1cbcbf9752e8e5831a512"
+    },
+    "src\\server\\logs\\diagnostics.js": {
+      "before": "06570b6cd14ef4b28671a6f696a01671789c4c8c4c500d89577c67bf29644da9",
+      "after": "5c197d9ebab92acd16f6026d45333c1b53785902c9cfb284c5ea203e43657baa"
+    },
+    "src\\server\\main.js": {
+      "before": "e3fbfcd9bc3adfe662e99df656de28b3e8291ebfab5a3d3ae74752c6c5e3124c",
+      "after": "f62d811bc13f23adb451254f7b287ba9c4cea91b2073acdb22f312233a3927c1"
+    },
+    "tests\\integration\\logs\\logs-domain.test.js": {
+      "before": "ebf9dd9c14eb7e45d7ae85907628b567a5192cb8dbe7ef4c3cee2fecf0400dc1",
+      "after": "c9db30eac12e496d18faf7a759a45f8e9a6aebc992ef0564ca949f925f80af02"
+    },
+    "artifacts/B08/fill.json": {
+      "before": "762e38ee1e640dc0ab64cfa363a48428413899b8c0da16013593922dd8855bc3",
+      "after": "cf5a36ad50b8a2829cc2981b81f3faa2c16c9c7bcc37465c3fd21cbc8eebdc17"
+    }
+  },
+  "removed": []
+}

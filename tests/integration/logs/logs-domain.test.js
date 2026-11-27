@@ -28,7 +28,7 @@ async function setup(t) {
   const journal = createJournal({ db, clock });
   // 825/E3：查询同保留窗口径（时钟注入与生产组合根同源）。
   const query = createLogQuery({ db, clock });
-  const diagnostics = createDiagnostics({ journal, query, clock });
+  const diagnostics = createDiagnostics({ journal, query, clock, taskStatusOf: () => [] });
   const routes = createLogRoutes({ journal, query, diagnostics });
   const server = http.createServer(createHandler({ routes, staticRoot: null }));
   const port = await listenFree(server);
