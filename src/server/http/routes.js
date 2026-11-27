@@ -4,6 +4,9 @@
 // services 字段与 main.js 局部变量一一对应（22 个）；hooks 只有两个惰性形参：
 // getServer＝/api/exit 停监听，getInflight＝排空判定（装配时只创建闭包、不求值）。
 import { createIdentityRoutes } from '../identity/routes.js';
+import { applyNameOrder } from '../identity/names.js';
+import { PANEL_CHANGED } from '../artist-panel/stream.js';
+import { createLapseOf, platformFactsFile } from '../wiring/login-facts.js';
 import { createIdentifyRoutes } from '../identity/identify.js';
 import { createLibraryRoutes } from '../library/routes.js';
 import { createPanelRoutes } from '../artist-panel/routes.js';
@@ -13,6 +16,7 @@ import { createDashboardServices } from '../crawl/dashboard-services.js';
 import { createAccountHealthRoutes } from '../account-health/routes.js';
 import { createAttributionRoutes } from '../attribution/routes.js';
 import { createPlatformRoutes } from '../platform/routes.js';
+import { createSettingsRoutes } from '../settings/routes.js';
 import { createConnectionState } from '../platform/connection-state.js';
 import { isManaged } from '../crawl/scope.js';
 import { createWaterfallRoutes } from '../waterfall/routes.js';
@@ -77,9 +81,15 @@ export function createRoutes(services, hooks) {
   // repository/view（否则第二套装配即第二套事实，且丢 marker 注入）。预览取图链
   // routes→cache→hd 单向；hd 的注入面全在此给出（factsOf／priority／adapters／session／读字节）。
   const reveal = createReveal({ libraryRoot: () => library.pathConfig.root() });
+  // 515：名称来源序保存即重算受影响画师的标准名（同事务），有换名才发面板变更。
+  const priority = createPriorityResolver(db, {
+    onNameOrder: (previous, next) => {
+      if (applyNameOrder(repo, previous, next) > 0) stream.publish(PANEL_CHANGED, { kind: 'name-priority' });
+    },
+  });
   const hdFetcher = createHdFetcher({
     factsOf: waterfallDomain.repository.previewFacts,
-    priority: createPriorityResolver(db),
+    priority,
     clients: platformClient,
     session: usableSession,
     // 本地原图字节经 reveal.absolutePathOf 唯一路径构造点读盘（不另写 path.resolve）。
@@ -146,7 +156,15 @@ export function createRoutes(services, hooks) {
     ...createAttributionRoutes({ review, ai, societies }),
     // B02 平台域（§1.3 跨域调用点）：credentialKey 与 publish 注入 login.js（§2.4 / 812）；
     // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
-    ...createPlatformRoutes({ db, repo: platformRepo, login: platformLogin, connection: createConnectionState() }),
+    ...createPlatformRoutes({
+      db,
+      repo: platformRepo,
+      login: platformLogin,
+      connection: createConnectionState(),
+      // 504：账号状态与 A02 读同一事实日志；无数据目录的装配没有该日志。
+      lapseOf: dataDir ? createLapseOf(platformFactsFile(dataDir)) : undefined,
+    }),
+    ...createSettingsRoutes({ priority }),
     // B05 §5.1 瀑布流读模型端点（M1）：/api/waterfall*（含 M4 的标签中文映射端点；similarity/round 随 M5）；
     // 域装配在 createWaterfallDomain 内（§4.1），组合根只传域外依赖。
     ...createWaterfallRoutes({ domain: waterfallDomain, reveal, drive: similarityDrive }),

@@ -10,7 +10,14 @@
 
 import { withTransaction } from '../db.js';
 
-export function createPriorityResolver(db) {
+const DIMENSIONS = Object.freeze(['image', 'name', 'tag']);
+
+export function baseOrder(dimension) {
+  return dimension === 'image' ? ['P', 'Y', 'D'] : ['Y', 'D', 'P'];
+}
+
+// onNameOrder(previous, next)：组合根注入的名称序消费方，在保存三序的同一事务内执行。
+export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
   // 落盘生效序列（dimension 内按 position 升序）。
   function orderFor(dimension) {
     return db
@@ -27,19 +34,26 @@ export function createPriorityResolver(db) {
       .map((r) => r.source);
   }
 
-  // 76 (1)：新来源登记——默认追加到三条序列队尾。
-  function registerNewSource(source, { now } = {}) {
+  // 76 (3)/537：可移动来源＝已验收且不属旧三源。提交校验与设置读面出料同取此处。
+  function movableSources() {
+    const base = baseOrder('image');
+    return availableSources().filter((source) => !base.includes(source));
+  }
+
+  // 76 (1)：新来源登记——默认追加到三条序列队尾。既有适配器状态与既有序位原样保留
+  // （验收通过时适配器行已在册；种子源与重复验收不改变用户已排的位置）。
+  function registerNewSource(source) {
     withTransaction(db, () => {
-      for (const dimension of ['image', 'name', 'tag']) {
-        const max = db
-          .prepare('SELECT MAX(position) AS m FROM source_priority WHERE dimension = ?')
-          .get(dimension).m;
+      for (const dimension of DIMENSIONS) {
         db.prepare(
-          'INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)',
-        ).run(dimension, source, (max ?? -1) + 1);
+          `INSERT INTO source_priority (dimension, source, position)
+           SELECT ?, ?, COALESCE(MAX(position), -1) + 1 FROM source_priority WHERE dimension = ?
+           ON CONFLICT (dimension, source) DO NOTHING`,
+        ).run(dimension, source, dimension);
       }
       db.prepare(
-        "INSERT INTO source_adapter (source, state, target_domain) VALUES (?, 'pending_verification', NULL)",
+        `INSERT INTO source_adapter (source, state, target_domain) VALUES (?, 'pending_verification', NULL)
+         ON CONFLICT (source) DO NOTHING`,
       ).run(source);
     });
   }
@@ -47,8 +61,7 @@ export function createPriorityResolver(db) {
   // 76 (3)/1091 (2)：调序校验——旧三源相对次序为不可破坏子序列；违反即拒绝（不静默规范化）。
   // image 维：P>Y>D；name/tag 维：Y>D>P。
   function assertPreservesBaseSubsequence(dimension, nextOrder) {
-    const base = dimension === 'image' ? ['P', 'Y', 'D'] : ['Y', 'D', 'P'];
-    const positions = base.map((s) => nextOrder.indexOf(s));
+    const positions = baseOrder(dimension).map((s) => nextOrder.indexOf(s));
     if (positions.includes(-1)) {
       throw Object.assign(new Error('missing_base_source'), { status: 400 });
     }
@@ -60,23 +73,45 @@ export function createPriorityResolver(db) {
   }
 
   // 调序（B10 将来接线；76 (2)：各维独立调整，互不联动——只写传入的 dimension）。
-  function reorder(dimension, nextOrder) {
-    assertPreservesBaseSubsequence(dimension, nextOrder);
-    const rows = db
-      .prepare('SELECT source FROM source_priority WHERE dimension = ?')
-      .all(dimension)
-      .map((r) => r.source);
-    if (rows.length !== nextOrder.length || [...nextOrder].sort().join() !== [...rows].sort().join()) {
-      throw Object.assign(new Error('order_must_cover_same_sources'), { status: 400 });
+  function assertOrder(dimension, nextOrder, current) {
+    if (!Array.isArray(nextOrder)) {
+      throw Object.assign(new Error(`invalid_order:${dimension}`), { status: 400 });
     }
+    assertPreservesBaseSubsequence(dimension, nextOrder);
+    if (current.length !== nextOrder.length || !current.every((source) => nextOrder.includes(source))) {
+      throw Object.assign(new Error('source_set_mismatch'), { status: 400 });
+    }
+  }
+
+  function writeOrder(dimension, nextOrder) {
+    const update = db.prepare('UPDATE source_priority SET position = ? WHERE dimension = ? AND source = ?');
+    nextOrder.forEach((source, index) => update.run(index, dimension, source));
+  }
+
+  function reorder(dimension, nextOrder) {
     withTransaction(db, () => {
-      nextOrder.forEach((source, index) => {
-        db.prepare('UPDATE source_priority SET position = ? WHERE dimension = ? AND source = ?').run(
-          index,
-          dimension,
-          source,
-        );
-      });
+      assertOrder(dimension, nextOrder, orderFor(dimension));
+      writeOrder(dimension, nextOrder);
+    });
+  }
+
+  function reorderAll(orders) {
+    return withTransaction(db, () => {
+      const previousNames = orderFor('name');
+      const movable = movableSources();
+      const fixed = (source) => !movable.includes(source);
+      for (const dimension of DIMENSIONS) {
+        const current = orderFor(dimension);
+        const next = orders?.[dimension];
+        assertOrder(dimension, next, current);
+        const existingFixed = current.filter(fixed);
+        if (next.filter(fixed).some((source, index) => source !== existingFixed[index])) {
+          throw Object.assign(new Error(`unavailable_source_moved:${dimension}`), { status: 400 });
+        }
+      }
+      for (const dimension of DIMENSIONS) writeOrder(dimension, orders[dimension]);
+      onNameOrder(previousNames, orderFor('name'));
+      return Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, orderFor(dimension)]));
     });
   }
 
@@ -89,5 +124,5 @@ export function createPriorityResolver(db) {
     return null;
   }
 
-  return { orderFor, availableSources, registerNewSource, reorder, pick };
+  return { orderFor, availableSources, movableSources, registerNewSource, reorder, reorderAll, pick };
 }

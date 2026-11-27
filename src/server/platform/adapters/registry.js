@@ -11,6 +11,7 @@
 import { withTransaction } from '../../db.js';
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
+import { createPriorityResolver } from '../priority.js';
 
 // 验收流水线阶段（§11 行 12：合法访问→协议兼容→身份/账号隔离→认证→原图→全流程）。
 // 逐段推进，任一段失败即停；不导出阶段清单常量（无第二读者——阶段名经验证结果断言）。
@@ -29,6 +30,8 @@ const BOORU_HOST_RE = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 const LOCAL_HOST_RE = /^(localhost|127\.\d+\.\d+\.\d+|\d+\.\d+\.\d+\.\d+)$/;
 
 export function createAdapterRegistry(db, { now = Date.now } = {}) {
+  const priority = createPriorityResolver(db);
+
   function getState(source) {
     return db.prepare('SELECT * FROM source_adapter WHERE source = ?').get(source);
   }
@@ -127,12 +130,13 @@ export function createAdapterRegistry(db, { now = Date.now } = {}) {
     }
     mark(failed, STAGES.fullPipeline, 'ok');
 
-    // 全通过 → 正式可用（60 (1)：新适配器验收后初始态启用）
+    // 全通过 → 正式可用（60 (1)：新适配器验收后初始态启用），同事务进三套排序队尾（76 (1)）
     withTransaction(db, () => {
       db.prepare(
         `INSERT INTO source_adapter (source, state, target_domain) VALUES (?, 'active', ?)
          ON CONFLICT (source) DO UPDATE SET state = 'active', target_domain = excluded.target_domain`,
       ).run(source, origin);
+      priority.registerNewSource(source);
     });
     return { source, origin, passed: true, failedStage: null, failed };
   }

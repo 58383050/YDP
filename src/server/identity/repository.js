@@ -2,6 +2,7 @@
 // artist_selection / artist_fetch_scope / identity_event 的唯一写者（AGENTS.md §4、方案 §3.2）。
 // 读函数也在此集中，供 conflicts.js、artist-panel/query.js 只读调用。
 import { withTransaction } from '../db.js';
+import { createPriorityResolver } from '../platform/priority.js';
 
 // §7：账号行的唯一列清单与唯一映射；四条读路径只差 WHERE/ORDER BY。
 const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, status, binding_origin,
@@ -17,6 +18,18 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const priority = createPriorityResolver(db);
+
+  // 来源名 id 映射，键统一小写；存量大小写共存时取小写键（现行写法的键）。读写两侧同经此处。
+  function sourceNameIds(artistId) {
+    const stored = JSON.parse(one('SELECT source_names FROM artist WHERE id = ?', artistId).source_names);
+    const ids = {};
+    for (const [key, id] of Object.entries(stored)) {
+      const lower = key.toLowerCase();
+      if (key === lower || !Object.hasOwn(stored, lower)) ids[lower] = id;
+    }
+    return ids;
+  }
 
   const repository = {
     // R06：复合写入的原子边界，复用 db.js 的唯一 withTransaction 实现。
@@ -82,31 +95,33 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
       if (existing) return existing.id;
       return repository.addName({ artistId, name, source });
     },
-    // [选择] U2：apply 路径 REPLACE 四键，快照缺席的键即清空为「该来源当前名为空」。
+    // 来源名键一律小写（绑定入口提交的平台值是大写）；别名行的 source 出处保持原值。
+    // [选择] U2：apply 路径 REPLACE 全部键，快照缺席的键即清空为「该来源当前名为空」。
     setSourceNames(artistId, snapshot) {
       const next = {};
       for (const [key, name] of Object.entries(snapshot)) {
-        next[key] = repository.ensureName(artistId, name, key);
+        next[key.toLowerCase()] = repository.ensureName(artistId, name, key);
       }
       run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(next), artistId);
     },
     // rename / writeBinding 共用：单键 MERGE，只覆盖该来源，其余键保持不变。
     setSourceName(artistId, source, name) {
-      const current = JSON.parse(one('SELECT source_names FROM artist WHERE id = ?', artistId).source_names);
-      current[source] = repository.ensureName(artistId, name, source);
+      const current = sourceNameIds(artistId);
+      current[source.toLowerCase()] = repository.ensureName(artistId, name, source);
       run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(current), artistId);
     },
     // [选择] U2：唯一权威读取；排除证伪行、不排除 former；缺失/证伪为 null。
     currentSourceNames(artistId) {
-      const ids = JSON.parse(one('SELECT source_names FROM artist WHERE id = ?', artistId).source_names);
       const out = { ywiki: null, y: null, d: null, p: null };
-      for (const key of ['ywiki', 'y', 'd', 'p']) {
-        const id = ids[key];
-        if (id === undefined) continue;
+      for (const [key, id] of Object.entries(sourceNameIds(artistId))) {
         const row = repository.getName(id);
         if (row && !row.is_falsified) out[key] = row.name;
       }
       return out;
+    },
+    // 515/541：标准名取名所依的名称来源序。
+    nameSourceOrder() {
+      return priority.orderFor('name');
     },
     setCurrentName(artistId, name, source) {
       const current = one("SELECT id, name FROM artist_name WHERE artist_id = ? AND kind = 'current'", artistId);

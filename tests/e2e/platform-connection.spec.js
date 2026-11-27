@@ -2,7 +2,7 @@
 // 进程内真实服务 + 真 UI（dist/web）；断链用 page.route 客户端拦截模拟（不杀真实服务进程）。
 // 815 (1) 断链横幅可见且已渲染内容不清空；(2) 恢复自动消隐；
 // 816 (1) 断链时按钮不置灰仍可点；(2) 点击失败必须明示；(3) 无指令队列（重连后无补发动作）。
-import { test, expect } from './fixtures/proof.js';
+import { platformTest as test, expect } from './settings/_extension-fixture.js';
 import { startPlatformE2eEnv } from './fixtures/platform-env.js';
 
 let env;
@@ -15,10 +15,11 @@ test.afterAll(async () => {
 });
 
 test('815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动消隐', async ({ page }) => {
-  await page.goto(`${env.baseUrl}/#/platform`);
+  await page.goto(`${env.baseUrl}/#/settings/account`);
   const panel = page.getByTestId('account-panel');
   await expect(panel).toBeVisible();
-  const emptyText = await panel.getByText('尚未登录任何平台账号').textContent();
+  const emptyGroup = panel.getByRole('region', { name: 'Pixiv' });
+  await expect(emptyGroup.getByText('尚未登录')).toBeVisible();
 
   await page.route('**/api/platform/connection', (route) => route.abort());
   // 首个轮询周期失败 → 横幅出现
@@ -26,7 +27,7 @@ test('815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动�
   await expect(banner).toBeVisible({ timeout: 10000 });
   // 已渲染内容不被清空：面板与断链前同一文案仍在
   await expect(panel).toBeVisible();
-  await expect(panel.getByText('尚未登录任何平台账号')).toHaveText(emptyText);
+  await expect(emptyGroup.getByText('尚未登录')).toBeVisible();
 
   // 恢复（解除拦截）→ 自动消隐，无需用户操作
   await page.unroute('**/api/platform/connection');
@@ -34,7 +35,7 @@ test('815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动�
 });
 
 test('816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默）', async ({ page }) => {
-  await page.goto(`${env.baseUrl}/#/platform`);
+  await page.goto(`${env.baseUrl}/#/settings/account`);
   await expect(page.getByTestId('account-panel')).toBeVisible();
 
   await page.route('**/api/platform/connection', (route) => route.abort());

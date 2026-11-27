@@ -1,0 +1,10 @@
+{"status": "PASS_PACKAGE_CHECKS_ONLY", "files": 102, "G": 536, "nonG": 572, "do_not_reask": 123, "byte_preserved_entries": 38, "module_G_coverage": 536, "business_code_files": 1, "utility_scripts": 1, "old_implementation_payloads": 0, "source_archive_compared": false, "zip_compared": true, "functional_tests_executed": false}
+B10：19 条，已判定 14，未判定 5 → artifacts/B10/rule-table.md
+PASS V1–V7
+PASS SCHEDULE（55 项 / 1120 条 / 后发 19）
+统计：已实现 13 / （待填） 5 / 待依赖 1
+PASS BATCH-TABLE B10
+PASS ZERO-READER keys=1740
+CODE_COUNT=0
+SNAPSHOT modules=428 seq=205/10 missing=0 state=16 out=artifacts/B10/m2/contract-snapshot.json
+DIFF_CHECK_EXIT=0

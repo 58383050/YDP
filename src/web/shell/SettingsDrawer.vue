@@ -7,6 +7,7 @@
     app
     temporary
     right
+    :stateless="extensionOpen"
     class="nav_drawer settings_drawer"
     :style="cssVars"
     data-testid="settings-drawer"
@@ -18,7 +19,6 @@
     <div ref="content" class="settings__content">
       <div class="settings__head">
         <span id="settings-title" class="settings__title">设置</span>
-        <button type="button" class="settings__btn" data-testid="data-management-toggle" @click="openDataManagement">数据管理</button>
         <button type="button" class="settings__btn" data-testid="logs-toggle" @click="openLogs">日志</button>
         <button type="button" class="settings__btn" data-testid="settings-blacklist" @click="openBlacklist">黑名单</button>
         <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
@@ -104,6 +104,15 @@
           <span v-if="message !== ''" class="settings__message" data-testid="settings-message" role="alert">{{ message }}</span>
         </div>
       </div>
+      <div class="settings__section" role="group" aria-label="扩展设置">
+        <div class="settings__label">扩展设置</div>
+        <div class="settings__extension-actions">
+          <button v-for="item in otherExtensionTabs" :key="item.id" type="button" class="settings__btn"
+            @click="$emit('open-extension', item.id)">{{ item.label }}</button>
+          <button type="button" class="settings__btn" data-testid="data-management-toggle"
+            @click="$emit('open-extension', 'data')">数据管理</button>
+        </div>
+      </div>
     </div>
   </v-navigation-drawer>
 </template>
@@ -112,7 +121,8 @@
 import tokens from './tokens.json';
 import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
 import { getBindings, saveBindings } from './hotkeys.js';
-import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setDataManagementOpen, setLogsOpen } from './store.js';
+import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setLogsOpen } from './store.js';
+import { EXTENSION_TABS } from './settings-extension/ExtensionOverlay.vue';
 import { JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
 import { readDisplayPrefs, writeDisplayPref } from '../waterfall/display-prefs-api.js';
 
@@ -155,6 +165,7 @@ const CONFLICT_LABEL = {
 export default {
   name: 'SettingsDrawer',
   components: { VNavigationDrawer, VSelect, VSlider, VSwitch },
+  props: { extensionOpen: Boolean },
   data() {
     return {
       rows: ROWS,
@@ -174,6 +185,9 @@ export default {
     };
   },
   computed: {
+    otherExtensionTabs() {
+      return EXTENSION_TABS.filter(({ id }) => id !== 'data');
+    },
     cssVars() {
       const c = this.$vuetify.theme.dark ? tokens.colors.dark : tokens.colors.light;
       return {
@@ -228,10 +242,6 @@ export default {
     openLogs() {
       this.$emit('close');
       setLogsOpen(true);
-    },
-    openDataManagement() {
-      this.$emit('close');
-      setDataManagementOpen(true);
     },
     // 打开时回填当前列数（同一偏好键的唯一读取映射：0／缺失＝自动）。
     async loadColumns() {
@@ -306,6 +316,7 @@ export default {
     },
     // Esc 关闭抽屉，Tab 在设置控件内循环。
     onKeydown(event) {
+      if (this.extensionOpen) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
@@ -348,6 +359,11 @@ export default {
   font-size: var(--st-control-size);
 }
 .settings__head,
+.settings__extension-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .settings__actions {
   display: flex;
   align-items: center;

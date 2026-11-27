@@ -1,3 +1,8 @@
+**最新（2026-11-28 02:17，B10 M2 正式收口 —— `B10_M2_CLOSEOUT: CLOSED`，累计 10 已实现 / 4 待依赖 / 5 待填）**
+- **审核与分诊**：01:30 起已切回主组合（**CLI Claude Code Sonnet 5.5 High + Codex `codex/gpt-6.2-sol / ultra`**）；经 r1→r3 复审，`F01`/`F03`/`F04`/`F05`/`F06`/`F07` 及最高要求 2–5 全部关闭，r3 唯一剩余项（存量 B02 `src/server/platform/refresh.js:101-103` 调用 `markSessionInvalid('P')` 未透传已知 `auth.accountUid`）依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账（在 B10 M3 顺带 1 行修复），收口登记见 `artifacts/B10/m2-closeout.md`。
+- **终态门禁**：`npm.cmd run build` exit 0（739 modules）、定向与跨层回归 **560 pass / 0 fail**、Codex `ultra` r3 独立复跑 51 条 Node + Chrome 探针全绿、`CODE_COUNT=0`（`src/server/main.js = 19,449 B`）、四校验器全 PASS（`PASS BATCH-TABLE B10` 10 已实现 / 4 待依赖 / 5 待填、`PASS ZERO-READER keys=1736`）、归属快照 `missing=0`；指纹 `FILE=1192 BYTES=84724 SHA=7865fc04aa9e7f60e35842d6d96704840574674ab5473f9a17d894e76fec7ed6`。
+- **下一步**：进入 **B10 M3（数据入口与偏好包，最后 5 seq：`84, 86, 502, 1079, 1105`，顺带 1 行修复 `src/server/platform/refresh.js:101` `markSessionInvalid` 透传 `auth.accountUid`）** → **B10 全批次第一段收口（19/19）** → **B11（16 seq）** → **B12**。
+
 **最新（2026-11-28 01:06，B10 M1 正式收口 —— Codex `xhigh` 二审 r2 `PASS 6 / FAIL 0`，`B10_M1_CLOSEOUT: PASS`）**
 - **终局审核**：`artifacts/B10/review/B10-m1-build-second-r2.md`（首行 `SECOND_REVIEW_FULL: PASS/0`，末行 `B10_M1_BUILD_REVIEW_SECOND_R2: PASS 6 / FAIL 0`）；收口登记见 `artifacts/B10/m1-closeout.md`。
 - **4 行账目（`527, 528, 531, 532`）**：3 `已实现`（`527/528/531`）/ 1 `待依赖`（`532` `@B06/@B12` 封面样本变体供货，其余 5 项显示偏好全链闭环）；`npm.cmd run build` exit 0（731 modules）、Node 556/0 + Chrome 7/0、`CODE_COUNT=0`、四校验器全 PASS（`PASS BATCH-TABLE B10`、`PASS ZERO-READER keys=1733`）、归属快照 `missing=0`；指纹 `FILE=1158 BYTES=82111 SHA=20c520199c706b102e8364df3eeebe8748971c5f4443743a5c01b6fe9618f019`。

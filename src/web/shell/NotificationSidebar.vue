@@ -66,6 +66,7 @@
 <script>
 import tokens from './tokens.json';
 import './notification.css';
+import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
 import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi } from './store.js';
 import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
@@ -253,8 +254,12 @@ export default {
     },
     // 点击只跳转或打开处理面，任何决定都在对应处理面里由用户作出。
     activate(action) {
-      if (action.kind === 'hash') location.hash = action.hash;
-      else if (action.kind === 'pending-archives') this.archivesOpen = true;
+      if (action.kind === 'hash') {
+        // 扩展设置覆盖在当前内容上，直接打开对应标签，不产生历史条目。
+        const { extension } = parseHash(action.hash);
+        if (extension) this.$emit('open-extension', extension);
+        else location.hash = action.hash;
+      } else if (action.kind === 'pending-archives') this.archivesOpen = true;
       else if (action.kind === 'binding-candidate') this.candidateId = action.id;
       else setRestorePanelOpen(true);
     },

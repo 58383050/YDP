@@ -1,39 +1,34 @@
 <template>
   <div data-testid="account-panel" class="account-panel">
     <!-- B02 账号管理（seq 1096/1097/1098/1099/1044）：
-         - 列表恰三字段：登录平台、稳定身份标识、平台当前用户名（1096，无备注/改名控件、无输入框）；
+         - 身份恰三字段：登录平台、稳定身份标识、平台当前用户名（1096，无备注/改名控件、无输入框），
+           另示逐账号真实登录状态（504）；
          - P/D 登录按钮（1044：只有 P 与 D 有软件内登录）；Y 无登录入口（永不渲染）；
          - Pixiv 登录走受控浏览器（1098），提示文案只说明流程，不提供手贴 Cookie 入口；
          - 停用需二次确认（1097），失败必须明示（§5 api.js）。
          网络逻辑全部在 web/api.js（fetch /api 相对路径），本组件只调 api 函数（裁定三）。
          样式逐条取冻结原件 63/66 行构件（与 ReviewWorkbench 同型），不新造视觉体系。 -->
-    <div class="account-panel__head">平台账号</div>
     <div data-testid="account-list" class="account-panel__list">
-      <div v-for="acc in accounts" :key="acc.platform + acc.accountUid" data-testid="account-row" class="account-panel__row">
-        <span class="account-panel__platform" :data-testid="'account-platform-' + acc.platform">{{ acc.platform }}</span>
-        <span :data-testid="'account-uid-' + acc.platform">{{ acc.accountUid }}</span>
-        <span :data-testid="'account-name-' + acc.platform">{{ acc.platformUsername }}</span>
-        <span class="account-panel__actions">
-          <a
-            href="#"
-            class="account-panel__btn"
-            :data-testid="'account-login-' + acc.platform"
-            @click.prevent="startLogin(acc.platform)"
-          >{{ acc.platform === 'P' ? '重新登录（受控浏览器）' : '重新登录' }}</a>
-          <a
-            href="#"
-            class="account-panel__btn"
-            :data-testid="'account-disable-' + acc.platform"
-            @click.prevent="confirmTarget = acc"
-          >停用</a>
-        </span>
-      </div>
-      <div v-if="accounts.length === 0" class="account-panel__empty">尚未登录任何平台账号</div>
-    </div>
-    <!-- 1044：P/D 登录入口在账号管理内（恰两处）；Y 永不出现 -->
-    <div class="account-panel__start">
-      <a href="#" class="account-panel__btn" data-testid="login-P" @click.prevent="startLogin('P')">Pixiv 登录（受控浏览器）</a>
-      <a href="#" class="account-panel__btn" data-testid="login-D" @click.prevent="startLogin('D')">Danbooru 登录</a>
+      <section v-for="group in groups" :key="group.platform" :aria-labelledby="'account-group-' + group.platform">
+        <h3 :id="'account-group-' + group.platform" class="account-panel__head">{{ group.name }}</h3>
+        <div v-for="acc in group.accounts" :key="acc.accountUid" data-testid="account-row" class="account-panel__row">
+          <span class="account-panel__platform" :data-testid="'account-platform-' + acc.platform">{{ group.name }}</span>
+          <span :data-testid="'account-uid-' + acc.platform">{{ acc.accountUid || '未知' }}</span>
+          <span :data-testid="'account-name-' + acc.platform">{{ acc.platformUsername || '未知' }}</span>
+          <span class="account-panel__badge" data-testid="account-state">{{ stateLabels[acc.loginState] }}</span>
+          <span class="account-panel__actions">
+            <a href="#" class="account-panel__btn" :data-testid="'account-login-' + acc.platform"
+              @click.prevent="startLogin(acc.platform)">{{ group.controlled ? '重新登录（受控浏览器）' : '重新登录' }}</a>
+            <a href="#" class="account-panel__btn" :data-testid="'account-disable-' + acc.platform"
+              @click.prevent="confirmTarget = acc">停用</a>
+          </span>
+        </div>
+        <div v-if="group.accounts && group.accounts.length === 0" class="account-panel__empty">尚未登录</div>
+        <div class="account-panel__start">
+          <a href="#" class="account-panel__btn" :data-testid="'login-' + group.platform"
+            @click.prevent="startLogin(group.platform)">{{ group.name }} {{ group.controlled ? '登录（受控浏览器）' : '登录' }}</a>
+        </div>
+      </section>
     </div>
     <div v-if="message" data-testid="account-message" class="account-panel__feedback">{{ message }}</div>
 
@@ -56,13 +51,28 @@
 <script>
 import { fetchAccounts, requestDisable, requestLogin, requestLoginStatus } from '../api.js';
 
+const PLATFORMS = Object.freeze([
+  { platform: 'P', name: 'Pixiv', controlled: true },
+  { platform: 'D', name: 'Danbooru', controlled: false },
+]);
+const STATE_LABELS = Object.freeze({ valid: '登录有效', lapsed: '登录已失效', unknown: '暂无可信状态' });
+
 export default {
   name: 'AccountPanel',
   data: () => ({
-    accounts: [],
+    stateLabels: STATE_LABELS,
+    accounts: null,
     confirmTarget: null,
     message: '',
   }),
+  computed: {
+    groups() {
+      return PLATFORMS.map((group) => ({
+        ...group,
+        accounts: this.accounts?.filter((account) => account.platform === group.platform),
+      }));
+    },
+  },
   created() {
     this.refresh();
   },
@@ -160,6 +170,7 @@ export default {
 }
 .account-panel__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px; /* 原件 66 行 `.justified-container{gap:8px}` */
   padding: 6px 10px; /* 原件 63 行 prepareStyle `#enter-masonry{padding:6px 10px}`（行内构件） */
@@ -174,6 +185,11 @@ export default {
   min-width: 24px;
   font-weight: 500;
 }
+.account-panel__badge {
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  padding: 0 8px;
+}
 .account-panel__empty {
   padding: 6px 10px;
   font-size: 13px;
@@ -185,6 +201,7 @@ export default {
 .account-panel__actions {
   margin-left: auto;
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .account-panel__start {
@@ -234,8 +251,7 @@ export default {
   z-index: 1000;
 }
 .account-panel__dialog {
-  min-width: 300px;
-  max-width: 360px;
+  width: min(calc(100% - 16px), 360px);
   padding: 8px;
   border-radius: 4px; /* 构件圆角 */
   background: #eaf1fb;

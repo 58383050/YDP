@@ -1,6 +1,44 @@
 {
   "batch": "B10",
   "rows": {
+    "52": {
+      "id": "G-CAND-57",
+      "loc": "src/web/platform/AccountPanel.vue:12",
+      "plan": "保留受控登录与账号级动作，账号呈现无默认首选、备注、改名、凭据录入及画师 UID 映射。",
+      "ev": "tests/e2e/settings/52-account-fields.spec.js; tests/e2e/platform-accounts.spec.js",
+      "status": "已实现"
+    },
+    "504": {
+      "id": "G-CAND-525",
+      "loc": "src/server/platform/routes.js:14; src/web/platform/AccountPanel.vue:18; src/web/shell/NotificationSidebar.vue:260; src/web/App.vue:145",
+      "plan": "扩展设置同页按 Pixiv 与 Danbooru 分组，保留身份字段、登录与二次确认停用；逐账号显示登录有效／已失效／暂无可信状态，与 A02 读同一事实日志；A02 直达账号标签且不叠加历史。",
+      "ev": "tests/integration/platform/504-account-login-state.test.mjs; tests/integration/platform/accounts.test.js; tests/unit/web/504-platform-target.test.mjs; tests/unit/web/504-history-position.test.mjs; tests/e2e/settings/515-same-url-history.spec.js;tests/e2e/settings/504-notification-history.spec.js; tests/e2e/settings/504-notification-account-tab.spec.js; tests/e2e/settings/52-account-fields.spec.js",
+      "status": "已实现"
+    },
+    "514": {
+      "id": "G-CAND-535",
+      "loc": "src/server/settings/routes.js:7; src/web/shell/settings-extension/SourcePrioritySection.vue:7",
+      "plan": "三维顺序、已验收与可移动来源读面及同页三组编辑已交付，验收通过的来源自动入三序队尾；图片序与名称序保存后端到端生效。标签访问写入链（正常抓取访问调用 applyTagsFromVisit）待依赖 @B04、@B12，消费点本身已按标签序取舍。",
+      "ev": "tests/integration/settings/514-source-priorities.test.mjs; tests/integration/settings/515-save-takes-effect.test.mjs; tests/integration/settings/516-verified-source-joins-orders.test.mjs; tests/e2e/settings/516-priority-input.spec.js",
+      "status": "待依赖",
+      "depends": ["@B04", "@B12"]
+    },
+    "515": {
+      "id": "G-CAND-536",
+      "loc": "src/server/platform/priority.js:98; src/server/identity/names.js:25; src/web/shell/settings-extension/SourcePrioritySection.vue:154; src/web/shell/settings-extension/ExtensionOverlay.vue:62",
+      "plan": "草稿离开提示、取消／保存后清除旧确认、三维原子提交与失败反馈已交付；图片序与名称序保存后端到端生效（名称重算同事务）。标签访问写入链待依赖 @B04、@B12：保存不改已存标签，下一次访问写入按新序取舍。",
+      "ev": "tests/integration/settings/515-priority-transaction.test.mjs; tests/integration/settings/515-save-takes-effect.test.mjs; tests/integration/settings/515-legacy-source-keys.test.mjs; tests/e2e/settings/515-priority-save.spec.js; tests/e2e/settings/515-stale-confirm.spec.js; tests/e2e/settings/515-guarded-history.spec.js; tests/e2e/settings/515-same-url-history.spec.js",
+      "status": "待依赖",
+      "depends": ["@B04", "@B12"]
+    },
+    "516": {
+      "id": "G-CAND-537",
+      "loc": "src/web/shell/settings-extension/source-priority-model.js:2; src/web/shell/settings-extension/SourcePrioritySection.vue:108; src/server/platform/priority.js:37",
+      "plan": "拖拽与方向键编辑、可移动资格单一出料、验收后入队尾已交付；排序变更后图片序与名称序端到端生效。标签访问写入链待依赖 @B04、@B12。",
+      "ev": "tests/unit/web/516-source-priority-moves.test.mjs; tests/integration/settings/516-verified-source-joins-orders.test.mjs; tests/integration/settings/515-save-takes-effect.test.mjs; tests/e2e/settings/516-priority-input.spec.js; tests/integration/settings/515-priority-transaction.test.mjs",
+      "status": "待依赖",
+      "depends": ["@B04", "@B12"]
+    },
     "527": {
       "id": "G-CAND-548",
       "loc": "src/web/shell/TopBar.vue:29; src/web/shell/SettingsDrawer.vue:4; src/web/shell/SettingsDrawer.vue:28",
@@ -13,6 +51,20 @@
       "loc": "src/web/shell/SettingsDrawer.vue:4; src/web/waterfall/download-actions.js:11",
       "plan": "设置抽屉缺席旧下载方式、旧子目录、批量打包及限速项，单图仍进入 B06 正式下载请求与任务状态链。",
       "ev": "tests/unit/web/528-no-batch-download-settings.test.mjs; tests/unit/download/708-frontend-download-wiring.test.js; tests/unit/download/717-task-status-authority.test.js",
+      "status": "已实现"
+    },
+    "529": {
+      "id": "G-CAND-550",
+      "loc": "src/web/shell/TopBar.vue:29; src/web/shell/SettingsDrawer.vue:11",
+      "plan": "扩展层打开期间保留原右抽屉挂载、偏好草稿、滚动和焦点，按 G551 隔离交互。",
+      "ev": "tests/e2e/settings/529-extension-overlay.spec.js; tests/e2e/settings/530-modal-restore.spec.js",
+      "status": "已实现"
+    },
+    "530": {
+      "id": "G-CAND-551",
+      "loc": "src/web/shell/settings-extension/ExtensionOverlay.vue:2; src/web/shell/settings-extension/ExtensionOverlay.vue:75",
+      "plan": "原生顶层模态隔离底层，支持窄屏、独立滚动、关闭按钮、遮罩和键盘逐层退出。",
+      "ev": "tests/e2e/settings/529-extension-overlay.spec.js; tests/e2e/settings/530-modal-restore.spec.js; tests/e2e/settings/530-nested-escape.spec.js; tests/e2e/settings/504-notification-account-tab.spec.js",
       "status": "已实现"
     },
     "531": {
@@ -29,6 +81,27 @@
       "ev": "tests/integration/settings/532-display-prefs.test.mjs; tests/unit/web/532-display-pref-contract.test.mjs; tests/unit/web/532-justified-layout.test.mjs; tests/e2e/settings/532-display-prefs.spec.js; tests/e2e/settings/532-layout-remediation.spec.js; tests/e2e/waterfall/preview.spec.js（694）",
       "status": "待依赖",
       "depends": ["B06", "B12"]
+    },
+    "533": {
+      "id": "G-CAND-554",
+      "loc": "src/web/shell/settings-extension/ExtensionOverlay.vue:11; src/web/shell/settings-extension/DataSection.vue:3",
+      "plan": "顶部固定三个标签，切换仅变更可见分区。数据标签从现有 B07 页面进入业务操作。",
+      "ev": "tests/e2e/settings/533-extension-tabs.spec.js; tests/e2e/settings/515-priority-save.spec.js; tests/e2e/settings/515-stale-confirm.spec.js; tests/e2e/settings/530-nested-escape.spec.js",
+      "status": "已实现"
+    },
+    "534": {
+      "id": "G-CAND-555",
+      "loc": "src/web/shell/SettingsDrawer.vue:107; src/web/shell/TopBar.vue:156; src/web/shell/settings-extension/ExtensionOverlay.vue:82",
+      "plan": "每个具体入口发送目标标签，进入时按显式目标选中，来源优先级离开复用同一草稿保护。",
+      "ev": "tests/e2e/settings/534-explicit-tab.spec.js; tests/e2e/settings/515-priority-save.spec.js; tests/e2e/settings/515-stale-confirm.spec.js",
+      "status": "已实现"
+    },
+    "535": {
+      "id": "G-CAND-556",
+      "loc": "src/web/shell/SettingsDrawer.vue:107",
+      "plan": "在合法原设置项之后追加独立扩展设置组，数据管理入口从标题区迁入底部。",
+      "ev": "tests/e2e/settings/535-drawer-entry-order.spec.js",
+      "status": "已实现"
     }
   }
 }

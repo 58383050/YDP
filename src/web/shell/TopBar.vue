@@ -26,7 +26,9 @@
       </div>
       <span v-if="notice !== ''" class="topbar__notice" data-testid="topbar-notice" role="status">{{ notice }}</span>
     </v-app-bar>
-    <SettingsDrawer v-if="settingsOpen" @close="settingsOpen = false" />
+    <SettingsDrawer v-if="settingsOpen" :extension-open="extensionTab !== null"
+      @close="settingsOpen = false" @open-extension="openExtension" />
+    <ExtensionOverlay ref="extension" :tab="extensionTab" @select="extensionTab = $event" @close="extensionTab = null" />
     <BlacklistModal
       v-if="blacklistOpen"
       :on-saved="bumpBlacklistRevision"
@@ -46,6 +48,7 @@
 import TopBarInfo from './TopBarInfo.vue';
 import TopBarActions from './TopBarActions.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
+import ExtensionOverlay from './settings-extension/ExtensionOverlay.vue';
 import BlacklistModal from '../waterfall/BlacklistModal.vue';
 import ExitConfirmDialog from './ExitConfirmDialog.vue';
 import { scrollVisibility } from './scroll-visibility.js';
@@ -77,7 +80,7 @@ const PAGE_SCROLL = {
 
 export default {
   name: 'TopBar',
-  components: { TopBarInfo, TopBarActions, SettingsDrawer, BlacklistModal, ExitConfirmDialog },
+  components: { TopBarInfo, TopBarActions, SettingsDrawer, ExtensionOverlay, BlacklistModal, ExitConfirmDialog },
   directives: { scrollVisibility },
   props: {
     page: { type: String, default: 'home' },
@@ -85,6 +88,7 @@ export default {
   data() {
     return {
       settingsOpen: false,
+      extensionTab: null,
       exitState: getExitState(),
       notice: '',
       fullscreen: false,
@@ -149,6 +153,20 @@ export default {
   methods: {
     setBlacklistOpen,
     bumpBlacklistRevision,
+    openExtension(tab) {
+      if (this.extensionTab === null) this.extensionTab = tab;
+      else this.$refs.extension.selectTab(tab);
+    },
+    navigateFromExtension(navigate) {
+      if (this.extensionTab === null) {
+        navigate();
+        return true;
+      }
+      return this.$refs.extension.requestLeave(() => {
+        this.extensionTab = null;
+        navigate();
+      });
+    },
     onPointerDown() {
       this.pointerIn = true;
     },

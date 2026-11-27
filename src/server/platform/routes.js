@@ -1,5 +1,5 @@
 // B02 /api/platform/* 端点装配（方案卷一 §3.1；只有本批已有调用方，不为 B10/B08 预留）：
-// - GET  /api/platform/accounts                账号列表，恰三字段白名单（1096）
+// - GET  /api/platform/accounts                账号列表：身份恰三字段白名单（1096）＋登录状态（504）
 // - POST /api/platform/accounts/:platform/:accountUid/disable
 //                                              停用账号（稳定账号标识沿链传递）；缺 confirm:true
 //                                              即 400、无凭据删除动作（1097；二审 r4 D3）
@@ -8,12 +8,25 @@
 // - GET  /api/platform/connection              连接 ping（815/816，M7 接线 connection-state）
 // 不新增：「测连通」诊断入口（49）、独立登录浏览器导航/管理入口（1099）、优先级/适配器开关设置端点（B10）。
 
-export function createPlatformRoutes({ db, repo, login, connection }) {
+export function createPlatformRoutes({ db, repo, login, connection, lapseOf = () => null }) {
+  // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
+  // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
+  function loginStateOf(account, accounts) {
+    const lapse = lapseOf(account.platform, account.accountUid);
+    const concerned = lapse && (lapse.accountUid
+      || accounts.filter((other) => other.platform === account.platform).length === 1);
+    if (concerned) return 'lapsed';
+    return login.holdsSession(account.platform, account.accountUid) ? 'valid' : 'unknown';
+  }
+
   return [
     {
       method: 'GET',
       path: '/api/platform/accounts',
-      handler: () => repo.listAccounts(), // SELECT 列面即三字段白名单（1096 (2)）
+      handler: () => {
+        const accounts = repo.listAccounts(); // SELECT 列面即身份三字段白名单（1096 (2)）
+        return accounts.map((account) => ({ ...account, loginState: loginStateOf(account, accounts) }));
+      },
     },
     {
       method: 'POST',

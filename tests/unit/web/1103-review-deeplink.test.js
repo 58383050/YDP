@@ -25,10 +25,10 @@ test('B08-1103 审核待办卡点击定位到对应记录', () => {
   assert.deepEqual(parseHash(action.hash), { page: 'review', itemId: 12 });
 });
 
-test('B08-1103 登录失效卡指向既有账号面板；已解决的卡不再可点击', () => {
+test('B08-1103 登录失效卡打开扩展设置的账号标签；已解决的卡不再可点击', () => {
   const [card] = buildCards({ loginLapses: [{ platform: 'P', at: 1 }] });
   const action = entryActionOf({ ...card, solved: false });
-  assert.deepEqual(parseHash(action.hash), { page: 'platform' });
+  assert.deepEqual(parseHash(action.hash), { extension: 'account' });
   assert.equal(entryActionOf({ ...card, solved: true }), null);
 });
 

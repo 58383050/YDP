@@ -136,7 +136,7 @@ const platformLogin = createAccountLogin({
   // 登录完成＝授权身份确立（二审 r4 D4）：只做端口资格登记（Cookie 归属授权账号）。
   // 历史补捞不再在此触发——补捞对象是画师账号（account 表），触发位是绑定写入（repo.onAccountAdded）。
   onBound: (detail) => {
-    factJournal.append(loginBoundFact(detail.platform));
+    factJournal.append(loginBoundFact(detail.platform, detail.accountUid));
     if (detail.platform !== 'P') return;
     authorization.qualifyPixivPorts(detail.accountUid).catch((err) =>
       factJournal.append({

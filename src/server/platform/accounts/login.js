@@ -195,16 +195,17 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     flow.status = 'success';
     flow.reason = null;
     inflightByPlatform.delete(flow.platform);
-    if (flow.handle) {
-      await flow.handle.close();
-      flow.handle = null;
-    }
     // 594 绑定完成回调（组合根注入）：触发历史补捞；错误由注入方自理，不回写流程状态
     //（登录已成功，补捞失败交既有退避/重试，不虚报也不阻断登录结果）。
+    // 排在关窗之前：登录成功事实须先于任何读到 success 的请求落盘（504 账号状态）。
     if (onBound) {
       void Promise.resolve()
         .then(() => onBound({ platform: flow.platform, accountUid: uid, username }))
         .catch(() => {});
+    }
+    if (flow.handle) {
+      await flow.handle.close();
+      flow.handle = null;
     }
   }
 
@@ -249,7 +250,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       cookies = decryptCredential(credentialKey, cred);
     } catch {
       invalidateSession(platform);
-      publish({ type: 'login_invalidated', platform });
+      publish({ type: 'login_invalidated', platform, accountUid: account.account_uid });
       return { ok: false, reason: 'credential_unreadable' };
     }
     const protocol = PROTOCOLS[platform];
@@ -268,7 +269,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (verdict.reason === 'requires_login') {
       // 812：实际登录状态失效→失效事实；展示面 B08（接缝，本批只落事实层）。
       invalidateSession(platform);
-      publish({ type: 'login_invalidated', platform });
+      publish({ type: 'login_invalidated', platform, accountUid: account.account_uid });
     }
     return { ok: false, reason: verdict.reason };
   }
@@ -310,7 +311,12 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 账号作用域（二审 r4 D3）：仅当当前会话正属于被停用账号时才失效——同平台另一账号的
   // 会话不受牵连；无会话时无需动作（无凭据可失效）。
   function sessionDisabled(platform, accountUid) {
-    if (sessionAccountUid(platform) === accountUid) invalidateSession(platform);
+    if (holdsSession(platform, accountUid)) invalidateSession(platform);
+  }
+
+  // 当前会话是否正属于该账号（停用作用域与账号状态读面共用）。
+  function holdsSession(platform, accountUid) {
+    return sessionAccountUid(platform) === accountUid;
   }
 
   // 停用时终止该平台在途登录流程（本地动作，不触远端）。
@@ -319,5 +325,5 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (flowId) failFlow(flows.get(flowId), 'account_disabled');
   }
 
-  return { startLogin, getFlow, verifyStored, sessionDisabled, cancelFlow, cookiesFor, markSessionInvalid, verifySession };
+  return { startLogin, getFlow, verifyStored, sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession };
 }

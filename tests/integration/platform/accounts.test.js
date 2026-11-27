@@ -25,17 +25,18 @@ async function loginAndWait(env, platform) {
   return flow.json.flowId;
 }
 
-test('1096 (2) GET /api/platform/accounts 恰三字段白名单；空库先为空表', async (t) => {
+test('1096 (2)／504 GET /api/platform/accounts 身份恰三字段白名单＋登录状态；空库先为空表', async (t) => {
   const env = await startPlatformEnv(t);
   let res = await call(env.origin, 'GET', '/api/platform/accounts');
   assert.equal(res.status, 200);
   assert.deepEqual(res.json, []);
-  // 登录建档后恰三字段
+  // 登录建档后身份恰三字段，另有会话事实得出的登录状态
   await loginAndWait(env, 'P');
   res = await call(env.origin, 'GET', '/api/platform/accounts');
   assert.equal(res.status, 200);
   assert.equal(res.json.length, 1);
-  assert.deepEqual(Object.keys(res.json[0]).sort(), ['accountUid', 'platform', 'platformUsername']);
+  assert.deepEqual(Object.keys(res.json[0]).sort(), ['accountUid', 'loginState', 'platform', 'platformUsername']);
+  assert.equal(res.json[0].loginState, 'valid');
 });
 
 test('1097 (1) 停用缺 confirm:true 即 400、无凭据删除动作', async (t) => {

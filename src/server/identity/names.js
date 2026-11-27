@@ -1,28 +1,44 @@
 // 画师命名与别名：标准名解析、平台名保留、改名、检索、证伪（541/550/562/563/564/72）。
 // 只经 identity/repository.js 写表；本文件不做绑定判定。
 import { requireAccount, requireName } from './account-guard.js';
+import { baseOrder } from '../platform/priority.js';
 
-// 562：YWiki 最新画师名第一优先；541：缺失时回退 Y>D>P。
-export function resolveStandardName({ ywiki = null, y = null, d = null, p = null } = {}) {
-  if (ywiki) return { name: ywiki, source: 'ywiki' };
-  if (y) return { name: y, source: 'y' };
-  if (d) return { name: d, source: 'd' };
-  if (p) return { name: p, source: 'p' };
+const nameKeys = (order) => ['ywiki', ...order.map((source) => source.toLowerCase())];
+
+// 562：YWiki 最新画师名第一优先；541/515：缺失时按名称来源序回退（未调序时即 Y>D>P）。
+export function resolveStandardName(names = {}, order = baseOrder('name')) {
+  for (const key of nameKeys(order)) {
+    if (names[key]) return { name: names[key], source: key };
+  }
   return { name: null, source: null };
 }
 
 // R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。
 function recomputeStandardName(repo, artistId) {
-  const standard = resolveStandardName(repo.currentSourceNames(artistId));
+  const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());
   if (standard.name) repo.setCurrentName(artistId, standard.name, standard.source);
   return standard;
+}
+
+// 515：名称来源序变更时，胜出来源因此改变的画师随之换标准名，其余画师的现用名不动。
+// 返回换名的画师数。
+export function applyNameOrder(repo, previous, next) {
+  let renamed = 0;
+  for (const { id } of repo.listArtists()) {
+    const names = repo.currentSourceNames(id);
+    const standard = resolveStandardName(names, next);
+    if (standard.source === resolveStandardName(names, previous).source) continue;
+    repo.setCurrentName(id, standard.name, standard.source);
+    renamed += 1;
+  }
+  return renamed;
 }
 
 // 541 (3)：各平台名全部作为别名保留且可检索；来源快照 REPLACE 后由单一权威重算定标准名。
 export function applyArtistNames(repo, artistId, sources = {}) {
   return repo.transaction(() => {
     const snapshot = {};
-    for (const key of ['ywiki', 'y', 'd', 'p']) {
+    for (const key of nameKeys(repo.nameSourceOrder())) {
       if (sources[key]) snapshot[key] = sources[key];
     }
     repo.setSourceNames(artistId, snapshot);
