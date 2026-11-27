@@ -1,0 +1,81 @@
+TAP version 13
+# Subtest: 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+not ok 1 - 721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行
+  ---
+  duration_ms: 382.6296
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\download\\721-keyless-version-local-complete.test.js:34:1'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'versionId')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/download/721-keyless-version-local-complete.test.js:89:27)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "721 无内容键换版：旧版在盘不得触发 local_complete，新版本落盘归新版本行" at tests\\integration\\download\\721-keyless-version-local-complete.test.js:34:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+ok 2 - 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+  ---
+  duration_ms: 329.9972
+  type: 'test'
+  ...
+# Subtest: 798 非图像字节：登记待确认、任务终止、确认前库内无任何成功记录
+ok 3 - 798 非图像字节：登记待确认、任务终止、确认前库内无任何成功记录
+  ---
+  duration_ms: 161.8149
+  type: 'test'
+  ...
+# Subtest: 798 确认：临时字节按命名规则与 .rot 边车移入正式库，upsertFile 计成功且原任务转为 completed 计入历史
+ok 4 - 798 确认：临时字节按命名规则与 .rot 边车移入正式库，upsertFile 计成功且原任务转为 completed 计入历史
+  ---
+  duration_ms: 131.6802
+  type: 'test'
+  ...
+# Subtest: 798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id
+ok 5 - 798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id
+  ---
+  duration_ms: 303.2098
+  type: 'test'
+  ...
+# Subtest: 798 同名碰撞改名确认：-1 落盘后下载历史与面板显示实际保存路径与字节数
+ok 6 - 798 同名碰撞改名确认：-1 落盘后下载历史与面板显示实际保存路径与字节数
+  ---
+  duration_ms: 228.2624
+  type: 'test'
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+not ok 7 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 248.4476
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\720-file-read-error-retry.test.js:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    按既有语义重试至成功
+    + actual - expected
+    
+    + 'running'
+    - 'completed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'completed'
+  actual: 'running'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/download/720-file-read-error-retry.test.js:74:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Error: Test "720 验证读取故障进入失败终态并清理，不终止进程，重试后成功" at tests\\unit\\download\\720-file-read-error-retry.test.js:28:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+1..7
+# tests 7
+# suites 0
+# pass 5
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1378.4081

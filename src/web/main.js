@@ -13,6 +13,7 @@ import { publishCoverEvent } from './shell/cover-events.js';
 import { createErrorReport } from './shell/error-report.js';
 import { ensureTags } from './waterfall/tag-cn.js';
 import { createSimilaritySession } from './waterfall/similarity-session.js';
+import { createSimilarityEventChannel } from './waterfall/similarity-subscribe.js';
 import { selectedArtistIdsOf } from './waterfall/similarity-model.js';
 import 'vuetify/dist/vuetify.min.css';
 
@@ -90,6 +91,7 @@ async function bootstrap() {
   // 完成事实才不会既没被应用、又被当成已应用而静默丢弃。
   similaritySession.start();
   Vue.prototype.$similarity = similaritySession;
+  const similarityEvents = createSimilarityEventChannel();
 
   new Vue({
     vuetify: createVuetify(theme),
@@ -111,6 +113,7 @@ async function bootstrap() {
           bumpNotificationsRevision,
           onDownload: publishDownloadEvent,
           onCover: publishCoverEvent,
+          onSimilarityEvent: similarityEvents.publish,
         }),
       );
     },
@@ -147,6 +150,7 @@ async function bootstrap() {
           panelState: this.panelState,
           route: this.route,
           refresh: this.refresh,
+          subscribeSimilarity: similarityEvents.subscribe,
         },
       });
     },

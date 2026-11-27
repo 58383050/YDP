@@ -1,0 +1,558 @@
+TAP version 13
+# Subtest: 780 WAL 模式下手动导出期间并发写入成功且不阻塞，备份仅包含快照开始前已提交数据
+not ok 1 - 780 WAL 模式下手动导出期间并发写入成功且不阻塞，备份仅包含快照开始前已提交数据
+  ---
+  duration_ms: 123.3107
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\integration\\backup\\780-manual-snapshot-consistency.test.js:9:1'
+  failureType: 'testCodeFailure'
+  error: 'backup_write_failed'
+  code: 'backup_write_failed'
+  stack: |-
+    createBackup (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/src/server/backup/create.js:154:25)
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/integration/backup/780-manual-snapshot-consistency.test.js:35:15)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+ok 2 - 728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件
+  ---
+  duration_ms: 273.8125
+  type: 'test'
+  ...
+# Subtest: 11 画师与作品实体均无独立私人备注可写字段，无旁路写入与入口
+ok 3 - 11 画师与作品实体均无独立私人备注可写字段，无旁路写入与入口
+  ---
+  duration_ms: 80.5259
+  type: 'test'
+  ...
+# Subtest: 12 无分组表与重点关注标记，且列表、单选、多选、筛选四项能力存在
+ok 4 - 12 无分组表与重点关注标记，且列表、单选、多选、筛选四项能力存在
+  ---
+  duration_ms: 78.7839
+  type: 'test'
+  ...
+# Subtest: 56 无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏
+not ok 5 - 56 无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏
+  ---
+  duration_ms: 123.9733
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\integration\\identity\\schema-negative.test.js:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   'src/web/restore/RestoreCard.vue'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'src/web/restore/RestoreCard.vue'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/integration/identity/schema-negative.test.js:112:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 67 画师实体无人工纯文本备注字段，名称、别名、身份账号与来源证据仍在
+ok 6 - 67 画师实体无人工纯文本备注字段，名称、别名、身份账号与来源证据仍在
+  ---
+  duration_ms: 77.5004
+  type: 'test'
+  ...
+# Subtest: 候选三列 NOT NULL：三键分别插 NULL 均抛错
+ok 7 - 候选三列 NOT NULL：三键分别插 NULL 均抛错
+  ---
+  duration_ms: 76.8172
+  type: 'test'
+  ...
+# Subtest: artist.status 值域拒收 pending_archive
+ok 8 - artist.status 值域拒收 pending_archive
+  ---
+  duration_ms: 74.6325
+  type: 'test'
+  ...
+# Subtest: R2C-03 四个存在性错误码权威实现各一处
+ok 9 - R2C-03 四个存在性错误码权威实现各一处
+  ---
+  duration_ms: 6.9161
+  type: 'test'
+  ...
+# Subtest: R2C-04 src/web 公开面与死字段收窄
+ok 10 - R2C-04 src/web 公开面与死字段收窄
+  ---
+  duration_ms: 204.7065
+  type: 'test'
+  ...
+# Subtest: m0-db-migrate-applies-all-and-sets-user_version
+not ok 11 - m0-db-migrate-applies-all-and-sets-user_version
+  ---
+  duration_ms: 81.1146
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\integration\\server\\db.test.js:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+    
+      [
+        'account',
+        'account_action',
+        'account_check',
+        'account_fault',
+    ...
+        'source_priority',
+    +   'source_reminder_snooze',
+        'ui_pref',
+        'work',
+        'work_attribution',
+        'work_meta',
+        'work_participant',
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'account'
+    1: 'account_action'
+    2: 'account_check'
+    3: 'account_fault'
+    4: 'ai_proposal'
+    5: 'artist'
+    6: 'artist_fetch_scope'
+    7: 'artist_folder'
+    8: 'artist_name'
+    9: 'artist_selection'
+    10: 'binding_candidate'
+    11: 'crawl_participation'
+    12: 'crawl_round'
+    13: 'crawl_round_stat'
+    14: 'crawl_task'
+    15: 'crawl_task_event'
+    16: 'crawl_work'
+    17: 'download_deferred'
+    18: 'download_task'
+    19: 'dpy_account_result'
+    20: 'dpy_computation'
+    21: 'dpy_marker'
+    22: 'dpy_target'
+    23: 'fault_event'
+    24: 'identity_event'
+    25: 'library_config'
+    26: 'library_repair'
+    27: 'local_file'
+    28: 'log_entry'
+    29: 'misc_search_batch'
+    30: 'misc_search_image'
+    31: 'platform_account'
+    32: 'platform_credential'
+    33: 'port_observation'
+    34: 'rescan_execution_round'
+    35: 'rescan_queue'
+    36: 'restore_batch_member'
+    37: 'restore_pending'
+    38: 'review_decision'
+    39: 'review_item'
+    40: 'similarity_cluster'
+    41: 'similarity_cluster_member'
+    42: 'similarity_pair'
+    43: 'similarity_round'
+    44: 'similarity_round_page'
+    45: 'society'
+    46: 'society_account'
+    47: 'society_relation'
+    48: 'source_adapter'
+    49: 'source_priority'
+    50: 'ui_pref'
+    51: 'work'
+    52: 'work_attribution'
+    53: 'work_meta'
+    54: 'work_participant'
+    55: 'work_source'
+    56: 'work_version'
+  actual:
+    0: 'account'
+    1: 'account_action'
+    2: 'account_check'
+    3: 'account_fault'
+    4: 'ai_proposal'
+    5: 'artist'
+    6: 'artist_fetch_scope'
+    7: 'artist_folder'
+    8: 'artist_name'
+    9: 'artist_selection'
+    10: 'binding_candidate'
+    11: 'crawl_participation'
+    12: 'crawl_round'
+    13: 'crawl_round_stat'
+    14: 'crawl_task'
+    15: 'crawl_task_event'
+    16: 'crawl_work'
+    17: 'download_deferred'
+    18: 'download_task'
+    19: 'dpy_account_result'
+    20: 'dpy_computation'
+    21: 'dpy_marker'
+    22: 'dpy_target'
+    23: 'fault_event'
+    24: 'identity_event'
+    25: 'library_config'
+    26: 'library_repair'
+    27: 'local_file'
+    28: 'log_entry'
+    29: 'misc_search_batch'
+    30: 'misc_search_image'
+    31: 'platform_account'
+    32: 'platform_credential'
+    33: 'port_observation'
+    34: 'rescan_execution_round'
+    35: 'rescan_queue'
+    36: 'restore_batch_member'
+    37: 'restore_pending'
+    38: 'review_decision'
+    39: 'review_item'
+    40: 'similarity_cluster'
+    41: 'similarity_cluster_member'
+    42: 'similarity_pair'
+    43: 'similarity_round'
+    44: 'similarity_round_page'
+    45: 'society'
+    46: 'society_account'
+    47: 'society_relation'
+    48: 'source_adapter'
+    49: 'source_priority'
+    50: 'source_reminder_snooze'
+    51: 'ui_pref'
+    52: 'work'
+    53: 'work_attribution'
+    54: 'work_meta'
+    55: 'work_participant'
+    56: 'work_source'
+    57: 'work_version'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/integration/server/db.test.js:123:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: m0-db-migrate-is-repeatable
+ok 12 - m0-db-migrate-is-repeatable
+  ---
+  duration_ms: 78.255
+  type: 'test'
+  ...
+# Subtest: m0-db-unique-constraints-enforced
+ok 13 - m0-db-unique-constraints-enforced
+  ---
+  duration_ms: 74.7606
+  type: 'test'
+  ...
+# Subtest: scope-gate: src 合法路径仍判归属批次
+not ok 14 - scope-gate: src 合法路径仍判归属批次
+  ---
+  duration_ms: 2.3101
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\tools\\scope-gate.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    该路径跨批：B05/B06/B07（含 B06/B07）
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/tools/scope-gate.test.mjs:14:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: scope-gate: src 跨批路径 FAIL 且指出真实归属
+ok 15 - scope-gate: src 跨批路径 FAIL 且指出真实归属
+  ---
+  duration_ms: 0.4603
+  type: 'test'
+  ...
+# Subtest: scope-gate: src 下无用例引用的文件 FAIL
+ok 16 - scope-gate: src 下无用例引用的文件 FAIL
+  ---
+  duration_ms: 0.2124
+  type: 'test'
+  ...
+# Subtest: scope-gate: tools/ 是批外公共面，任何批次都放行且说明理由
+ok 17 - scope-gate: tools/ 是批外公共面，任何批次都放行且说明理由
+  ---
+  duration_ms: 0.283
+  type: 'test'
+  ...
+# Subtest: scope-gate: tests/ ledger/ 与仓库根文档是批外公共面
+ok 18 - scope-gate: tests/ ledger/ 与仓库根文档是批外公共面
+  ---
+  duration_ms: 0.3116
+  type: 'test'
+  ...
+# Subtest: scope-gate: artifacts 非 B<NN> 目录是批外公共面
+ok 19 - scope-gate: artifacts 非 B<NN> 目录是批外公共面
+  ---
+  duration_ms: 0.3362
+  type: 'test'
+  ...
+# Subtest: scope-gate: artifacts/B<NN> 仍按目录名判批次，跨批 FAIL
+ok 20 - scope-gate: artifacts/B<NN> 仍按目录名判批次，跨批 FAIL
+  ---
+  duration_ms: 0.221
+  type: 'test'
+  ...
+# Subtest: scope-gate: 仓库外路径不是批外公共面，须 FAIL
+ok 21 - scope-gate: 仓库外路径不是批外公共面，须 FAIL
+  ---
+  duration_ms: 0.2132
+  type: 'test'
+  ...
+# Subtest: scope-gate: 批外公共面分类里不含任何路径→批次映射
+ok 22 - scope-gate: 批外公共面分类里不含任何路径→批次映射
+  ---
+  duration_ms: 0.929
+  type: 'test'
+  ...
+# Subtest: scope-gate: 纯基建单可不带 SEQ（SEQ 留空仍 PASS）
+ok 23 - scope-gate: 纯基建单可不带 SEQ（SEQ 留空仍 PASS）
+  ---
+  duration_ms: 181.5894
+  type: 'test'
+  ...
+# Subtest: scope-gate: 只要有一条 src 路径，SEQ 就仍强制
+not ok 24 - scope-gate: 只要有一条 src 路径，SEQ 就仍强制
+  ---
+  duration_ms: 164.5153
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\tools\\scope-gate.test.mjs:89:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    2 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/tools/scope-gate.test.mjs:91:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: scope-gate: 缺 SEQ 且 MUTATE 跨批，仍报跨批而不是被空 SEQ 掩护
+ok 25 - scope-gate: 缺 SEQ 且 MUTATE 跨批，仍报跨批而不是被空 SEQ 掩护
+  ---
+  duration_ms: 153.5966
+  type: 'test'
+  ...
+# Subtest: scope-gate: 纯基建单的 MUTATE 含只读分区仍 FAIL
+ok 26 - scope-gate: 纯基建单的 MUTATE 含只读分区仍 FAIL
+  ---
+  duration_ms: 149.1579
+  type: 'test'
+  ...
+# Subtest: scope-gate: 空 SEQ= 的块可解析、算有块、且判 PASS
+ok 27 - scope-gate: 空 SEQ= 的块可解析、算有块、且判 PASS
+  ---
+  duration_ms: 138.2818
+  type: 'test'
+  ...
+# Subtest: scope-gate: 缺 MUTATE 的块仍算无块
+ok 28 - scope-gate: 缺 MUTATE 的块仍算无块
+  ---
+  duration_ms: 0.1791
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: 裸通配 ** 覆盖整仓，必须 FAIL
+ok 29 - scope-gate r2: 裸通配 ** 覆盖整仓，必须 FAIL
+  ---
+  duration_ms: 0.1596
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: 裸通配 * 覆盖顶层（含 src/），必须 FAIL
+ok 30 - scope-gate r2: 裸通配 * 覆盖顶层（含 src/），必须 FAIL
+  ---
+  duration_ms: 0.1549
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: tools/../src/... 消解后指向 B04，必须 FAIL 并指出 B04
+ok 31 - scope-gate r2: tools/../src/... 消解后指向 B04，必须 FAIL 并指出 B04
+  ---
+  duration_ms: 0.1653
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: tests/../src/... 同样消解到 src，必须 FAIL 并指出 B04
+ok 32 - scope-gate r2: tests/../src/... 同样消解到 src，必须 FAIL 并指出 B04
+  ---
+  duration_ms: 0.3169
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: 带 .. 的 src 通配与直接写同判同理由
+ok 33 - scope-gate r2: 带 .. 的 src 通配与直接写同判同理由
+  ---
+  duration_ms: 0.6214
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: 大小写不造成分叉（SRC/ 与 src/ 同判）
+ok 34 - scope-gate r2: 大小写不造成分叉（SRC/ 与 src/ 同判）
+  ---
+  duration_ms: 0.3015
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: src/../tools/x 与 tools/x 同判
+ok 35 - scope-gate r2: src/../tools/x 与 tools/x 同判
+  ---
+  duration_ms: 0.1428
+  type: 'test'
+  ...
+# Subtest: scope-gate r2: 上跳越界的 .. 仍判仓库外
+ok 36 - scope-gate r2: 上跳越界的 .. 仍判仓库外
+  ---
+  duration_ms: 0.1008
+  type: 'test'
+  ...
+# Subtest: 29 F08 备份格式、待恢复标记和每日调度只暴露有生产消费者的接口
+not ok 37 - 29 F08 备份格式、待恢复标记和每日调度只暴露有生产消费者的接口
+  ---
+  duration_ms: 39.8085
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\unit\\backup\\29-no-backup-password-encryption.test.js:18:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/unit/backup/29-no-backup-password-encryption.test.js:28:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: 29 备份格式、生成文件与 UI 均无密码/口令加密字段，platform_credential 排除为 0 行
+ok 38 - 29 备份格式、生成文件与 UI 均无密码/口令加密字段，platform_credential 排除为 0 行
+  ---
+  duration_ms: 53.7184
+  type: 'test'
+  ...
+# Subtest: 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+ok 39 - 720 验证读取故障进入失败终态并清理，不终止进程，重试后成功
+  ---
+  duration_ms: 196.5537
+  type: 'test'
+  ...
+# Subtest: 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+not ok 40 - 720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成
+  ---
+  duration_ms: 244.7259
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\unit\\download\\720-obtained-size-admission.test.js:20:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    重试取得达标尺寸后完成
+    + actual - expected
+    
+    + 'running'
+    - 'completed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'completed'
+  actual: 'running'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/unit/download/720-obtained-size-admission.test.js:42:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 720 高度不足 770 视为错误规格：不落盘
+not ok 41 - 720 高度不足 770 视为错误规格：不落盘
+  ---
+  duration_ms: 150.0545
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\unit\\download\\720-obtained-size-admission.test.js:46:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'running'
+    - 'failed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'failed'
+  actual: 'running'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/unit/download/720-obtained-size-admission.test.js:55:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 720 宽高同时达到 1700x770 才完成并原字节落盘
+not ok 42 - 720 宽高同时达到 1700x770 才完成并原字节落盘
+  ---
+  duration_ms: 171.7483
+  type: 'test'
+  location: 'D:\\tmp\\r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4\\head\\tests\\unit\\download\\720-obtained-size-admission.test.js:60:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'running'
+    - 'completed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'completed'
+  actual: 'running'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-m3-baseline-59b7ae11613d44c9aeef868f791752a4/head/tests/unit/download/720-obtained-size-admission.test.js:70:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Error: Test "720 宽度不足 1700 视为错误规格：不落盘并走任务重试，换达标字节后完成" at tests\\unit\\download\\720-obtained-size-admission.test.js:20:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "720 高度不足 770 视为错误规格：不落盘" at tests\\unit\\download\\720-obtained-size-admission.test.js:46:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Error: Test "720 宽高同时达到 1700x770 才完成并原字节落盘" at tests\\unit\\download\\720-obtained-size-admission.test.js:60:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+1..42
+# tests 42
+# suites 0
+# pass 33
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5043.2534

@@ -30,3 +30,13 @@
   background-color: #ba68c8b3;
   color: #ffffff; /* 原件 66 行 `color:#fff` */
 }
+.nf-badge.nf-badge--red,
+.theme--dark .nf-badge.nf-badge--red {
+  background-color: #ffaaae; /* 原件 64 行 Yande.re 已访问缩略图边框色 */
+  color: #232322; /* 原件 64 行深色文字值 */
+}
+.nf-badge.nf-badge--green,
+.theme--dark .nf-badge.nf-badge--green {
+  background-color: #c4ffc7; /* 原件 66 行绿色按钮底色 */
+  color: #0c9312; /* 原件 66 行同一绿色按钮文字值 */
+}

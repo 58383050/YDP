@@ -75,7 +75,7 @@ test('B08-1057 侧栏是浮层：挂在内容区之外，不用 Vuetify 布局�
   const app = readWeb('App.vue');
   const main = app.slice(app.indexOf('<v-main>'), app.indexOf('</v-main>'));
   assert.doesNotMatch(main, /NotificationSidebar/);
-  assert.match(app, /<NotificationSidebar \/>/);
+  assert.match(app, /<NotificationSidebar\b[^>]*\/>/);
   assert.doesNotMatch(readWeb('shell/NotificationSidebar.vue'), /<v-navigation-drawer|\sapp[\s>]/);
 });
 

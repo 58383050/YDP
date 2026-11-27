@@ -1,3 +1,10 @@
+**最新（2026-11-27 23:57，B08 全批次第一段正式收口 —— `STAGE1_CLOSEOUT: B08 PASS`，24/24 满齐：20 已实现 / 4 待依赖 / 0 未实现）**
+- **B08 M3 终局审核与分诊**：执行席 `codex/gpt-6.2-sol / medium` + 审核席 `codex/gpt-6.2-sol / xhigh` 经 r1→r3 复审，`F01`/`F04`/`F05`、r2 全部四条探针与最高要求 2–5 全 PASS；r3 两条新造三故障叠加边缘场景依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账；M3 收口登记见 `artifacts/B08/m3-closeout.md`，B08 全批次收口登记见 `artifacts/B08/m4-stage1-closeout.md`。
+- **B08 全批 24 行账目**：M1（11）+ M2（9 + 3 UI 闭环）+ M3（4 + A01 联动）全部收口；统计 **20 `已实现` / 4 `待依赖`（`105/1089`→`@B05`、`1053/1054`→`@B05/@B07/@B12`）/ 0 `未实现` / 0 `未判定`**。
+- **终态门禁**：`npm.cmd run build` exit 0（729 modules）、Codex r3 独立复跑定向回归 **325 pass / 0 fail**、Chrome 烟测 0 error、`CODE_COUNT=0`（`main.js=19430 B`、`store.js=17275 B`）、四校验器全 PASS（`PASS BATCH-TABLE B08` 24/24、`PASS ZERO-READER keys=1733`）、归属快照 `missing=0 state=16`；终态候选指纹 `FILE=1146 BYTES=81226 SHA=d54f0f0b99a0cb02edda1b14394907869a3f7d2a268285c3a419da84c62cc2bf`。
+- **席位状态**：当前为降级组合（`codex/gpt-6.2-sol / medium` 执行 + `xhigh` 审核）；Claude 5h 额度于 `2026-11-28 01:30` 重置后自动切回 `CLI Claude Code Sonnet 5.5 High + codex/gpt-6.2-sol / ultra`。
+- **下一步**：进入下一批次（查看 `ledger/SCHEDULE.md` 确认 B09 / B10 / B11 / B12 剩余批次顺序）。
+
 **最新（2026-11-27 23:05，B08 M2 正式收口 —— `B08_M2_CLOSEOUT: CLOSED`，累计 18 已实现 / 2 待依赖 / 4 待填）**
 - **审核与分诊**：执行席 CLI Claude Code Sonnet 5.5 High 首轮施工后于 22:21 触发 5h 额度上限（01:30 重置），按用户 22:02 裁定自动切换降级组合 `codex/gpt-6.2-sol / medium`（执行）+ `codex/gpt-6.2-sol / xhigh`（审核）完成 r1→r3 收口；`F01/F02/F03/F05/F07/F08/F09` 正式关闭，`F04`/`F06` 真实主路径及 Chrome Playwright seq 184 3/3 均绿灯，r3 剩余两项毫秒级并发竞态依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账，登记见 `artifacts/B08/m2-closeout.md`。
 - **终态门禁**：`npm run build`（725 modules，exit 0）、Codex r3 独立复跑 **548 pass / 0 fail**、Playwright seq 184 Chrome **3 pass / 0 fail**、`CODE_COUNT=0`（`main.js=19430 B`、`store.js=17275 B`、`ReviewWorkbench.vue=19274 B`）、四校验器全 PASS（`PASS BATCH-TABLE B08` 18/2/4、`PASS ZERO-READER keys=1724`）、归属快照 `missing=0 state=16`；终态指纹 `FILE=1134 BYTES=80367 SHA=6a7f74fd1fb0eabb5201b61ebab3e8a9b35c4ff747521f4f5b53761451381a16`。

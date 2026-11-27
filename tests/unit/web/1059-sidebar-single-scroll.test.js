@@ -9,6 +9,7 @@ import {
 import { loadSfc, renderSfc, byTestId, componentsOf, textOf, styleRules } from './_notification-sfc.js';
 
 const tokens = { layout: { panelWidthPx: 500, appBarHeightPx: 48, autoCloseDelayMs: 400 } };
+const props = { panel: { artists: [] }, subscribeSimilarity: () => {} };
 
 function sidebar(ui) {
   const stub = (name) => ({ name, render: (h) => h('div') });
@@ -22,6 +23,8 @@ function sidebar(ui) {
     createVisibilityTracker: () => null,
     fetchNotifications: () => new Promise(() => {}),
     getNotificationsUi: () => ui,
+    selectedArtistIdsOf: () => [],
+    getPanelUi: () => ({ viewingArtistId: null }),
     setNotificationsUi: (patch) => Object.assign(ui, patch),
     setRestorePanelOpen: () => {},
     NotificationUnit: stub('NotificationUnit'),
@@ -42,7 +45,7 @@ const model = () => applyCards(
 const uiOf = (patch) => ({ expanded: false, model: model(), visibleKeys: [], revision: 0, ...patch });
 
 test('B08-1059 重要区与普通区同在一个滚动容器内，重要区在前', () => {
-  const { tree } = renderSfc(sidebar(uiOf({ expanded: true })));
+  const { tree } = renderSfc(sidebar(uiOf({ expanded: true })), props);
   const scrollers = byTestId(tree, 'notification-scroll');
   assert.equal(scrollers.length, 1);
   const zones = byTestId(scrollers[0], 'notification-zone');
@@ -52,15 +55,15 @@ test('B08-1059 重要区与普通区同在一个滚动容器内，重要区在�
 
 test('B08-1059 没有重要事项时不渲染重要区、不预留空白', () => {
   const only = applyCards({ units: [] }, buildCards({ restorePending: [{ id: 2 }] }), { visibleKeys: [] });
-  const { tree } = renderSfc(sidebar(uiOf({ expanded: true, model: only })));
+  const { tree } = renderSfc(sidebar(uiOf({ expanded: true, model: only })), props);
   assert.deepEqual(byTestId(tree, 'notification-zone').map((zone) => zone.data.attrs['data-zone']), ['normal']);
 });
 
 test('B08-1055 收起时把手显示按卡片计的未读数字；展开后改由卡片未读标记表达', () => {
-  const closed = renderSfc(sidebar(uiOf())).tree;
+  const closed = renderSfc(sidebar(uiOf()), props).tree;
   assert.equal(textOf(byTestId(closed, 'notification-unread-count')[0]).trim(), '3');
   assert.equal(byTestId(closed, 'notification-panel').length, 0);
-  const opened = renderSfc(sidebar(uiOf({ expanded: true }))).tree;
+  const opened = renderSfc(sidebar(uiOf({ expanded: true })), props).tree;
   assert.equal(byTestId(opened, 'notification-unread-count').length, 0);
   assert.equal(byTestId(opened, 'notification-panel').length, 1);
 });

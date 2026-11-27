@@ -10,6 +10,7 @@ export function createStreamHandlers({
   bumpNotificationsRevision,
   onDownload,
   onCover = () => {},
+  onSimilarityEvent = () => {},
 }) {
   const withNotifications = (handle) => (event) => {
     bumpNotificationsRevision();
@@ -28,7 +29,12 @@ export function createStreamHandlers({
     // B06 M3：普通封面就绪事件 cover-ready → 通知匹配占位卡单次重取。
     'cover-ready': (event) => onCover({ kind: 'ready', ...JSON.parse(event.data) }),
     // B05 M5 §2.3：waterfall-changed 事实由同一 SSE 转发；M5 消费 similarity-complete。
-    'waterfall-changed': (event) => session.handleWaterfallEvent(JSON.parse(event.data)),
+    'waterfall-changed': (event) => {
+      const detail = JSON.parse(event.data);
+      const result = session.handleWaterfallEvent(detail);
+      const notifications = onSimilarityEvent(detail);
+      return notifications ? Promise.all([result, notifications]) : result;
+    },
     // 账号归档与绑定候选决定同时改变画师行与待办。
     'identity-changed': withNotifications(() => refresh()),
     'notifications-changed': () => bumpNotificationsRevision(),
@@ -36,7 +42,9 @@ export function createStreamHandlers({
     open: withNotifications(() => {
       onDownload({ kind: 'reconnect' });
       onCover({ kind: 'reconnect' });
-      return session.flush();
+      const notifications = onSimilarityEvent({ kind: 'reconnect' });
+      const result = session.flush();
+      return notifications ? Promise.all([result, notifications]) : result;
     }),
   };
 }

@@ -1,0 +1,512 @@
+✔ B08-1 暂缓落库并跨重启；期内重复提交不推进，到期后按下一档 (160.6615ms)
+✔ B08-1 非法画师、来源拒绝且不落库 (89.5155ms)
+✔ B08-1 暂缓状态进入管理数据备份，画师移除时随行清除 (107.7466ms)
+✔ B08-1 B07_TO_B08_RESTORE 对 v32 健康主库提交恢复：安全副本生成成功并完成替换 (391.3834ms)
+✔ B08-1 B08_BACKUP_IMPORT 备份中的暂缓记录进入预览并随单事务导入 (275.3755ms)
+✔ B08-1 导入合并只前进：本机更靠后的暂缓不被较旧备份拉回 (326.9918ms)
+✔ B08-1 缺失来源提醒：暂缓隐藏、到期重显、期间找到来源则不再提醒 (150.7061ms)
+✔ B08-1 已归档的来源账号视为已处理，不再制造提醒；未知画师 404 (95.7691ms)
+✔ B08-1045 待归档账号汇总一卡；清单列真实账号；确认归档后递减 (166.3546ms)
+✔ B08-1046 绑定候选确认与否认成功后发布，失败不发布 (91.2626ms)
+✔ B08-1046 候选详情只读：返回待确认事实，不合并、不改身份 (130.4312ms)
+✔ B08-1045 待归档清单带画师名供逐项核对 (88.2209ms)
+✔ B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后仅按活动待办重建 (161.1482ms)
+✔ B08-1047 真实 restore_pending 行出 A06 卡并按件数计数，重启仍在 (152.5855ms)
+✔ B08-1047 补回提供方未装配时零 A06 卡 (88.3785ms)
+✔ B08-1048 抓取失败任务出普通区 B04 卡，次数与时间取实况，任务完成后不再出卡 (139.4287ms)
+✔ B08-1054 N04_OPEN_CRAWL_CHAIN 生产引擎连续失败回队后 B04 仍在，恢复后消失 (100.5366ms)
+✔ B08-1054 N01_DISTINCT_TYPES 真实调度器写入的 fetch 与 save 失败分卡 (79.6211ms)
+✔ B08-1051 真实连接失败的下载任务出 C04 卡 (134.4417ms)
+✔ B08-1051 C04_DISK_ERROR 真实执行器的写盘 ENOSPC 不出 C04 (81.4602ms)
+✔ B08-1051 C04_OFFLINE_REQUEST 断网点击被受理为来源等待并出 C04；恢复建单后消失 (149.0516ms)
+✔ B08-1051 重启后续跑重试重新观测到断网，C04 重建 (87.0072ms)
+✔ B08-1051 限流、服务端错误的来源等待不出 C04；断网转为限流后卡片撤下 (242.3476ms)
+✔ B08-1051 缺登录的来源等待不出 C04 (78.9413ms)
+✔ B08-1053 DPY 部分失败出 A15 重要卡，跨重启保留；同序重试成功后消失 (149.5521ms)
+✔ B08-1053 更新决定取代旧失败；画师移除后不再提示 (104.0635ms)
+✔ B08-1046 弱证据候选出 A04 卡，确认后消失 (104.4788ms)
+✔ B08-1054 N04_LOGIN_RESTART 失效后重开同库仍有 P、D 两张 A02 重要卡 (140.9227ms)
+✔ B08-1054 重启后重新登录成功或账号停用，A02 消失 (106.2727ms)
+✔ B08-1054 重启后 GET 按活体事实重建出同一组卡，业务数据零删改 (140.8726ms)
+✔ B08-1103 可信账号404归并进入F13，行内和通知共享标识读取同一原证据 (173.6109ms)
+✔ B08-1103 行内处置的 panel-changed 自动更新工作台，工作台按钮提交同一账号动作 (107.7527ms)
+✔ B08-1103 open 审核事项出卡，resolved 后消失 (124.3499ms)
+✔ B08-1103 拒绝保存为原审核结论，待办消失；撤销恢复待办与原证据 (95.7643ms)
+✔ B08-1103 重复拒绝返回冲突，工作台仍可撤回原拒绝并恢复待核 (96.2497ms)
+✔ B08-1 暂缓期限按自然月 1、2、4、4 推进 (2.6132ms)
+✔ B08-1 月末按目标月最后一天收口 (0.2341ms)
+✔ B08-1 到达期限即不再暂缓；没有记录不算暂缓 (0.2937ms)
+✔ B08-1047 A06 归普通区；待审事实合成一张按真实件数计数的卡 (2.0068ms)
+✔ B08-1047 提供方未注入时零卡，不造占位事实 (0.2186ms)
+✔ B08-1048 B01/B02/B03/B05/B06 不入栏，B04 入普通区 (0.8411ms)
+✔ B08-1048 抓取失败事实成为 B04 普通区卡，无事实无卡，不臆造处理入口 (1.1541ms)
+✔ B08-1049 B07 不入栏，B08—B12 入普通区 (0.9626ms)
+✔ B08-1049 通知域不为 B07 或尚无提供方的 B08—B12 预置卡片文案 (1.256ms)
+✔ B08-1050 出卡码全部是入栏码且带唯一源文案 (2.9042ms)
+✔ B08-1050 12 个不入栏码在聚合输出中零出现 (1.6977ms)
+✔ B08-1051 C01—C03、D01—D03 不入栏，C04 入普通区 (0.915ms)
+✔ B08-1051 网络类错误的失败待重试行出 C04 (1.2679ms)
+✔ B08-1051 C04_DISK_ERROR 写盘、验图、尺寸与 HTTP 拒绝不投影为 C04 (0.2021ms)
+✔ B08-1051 断网的来源等待行出 C04，无尝试次数按一次计 (0.1711ms)
+✔ B08-1051 在传、排队与非断网的来源等待行不出卡 (0.1446ms)
+✔ B08-1052 34 码全登记，分区计数 4／18／12 (1.4759ms)
+✔ B08-1052 普通区 18 项逐码 (0.2246ms)
+✔ B08-1053 固定顺序为 A02、A01、A15、A09 且四项都在重要区 (1.3456ms)
+✔ B08-1053 A02 在 A15 前，两者都在普通区之前（与发生时间无关） (1.4141ms)
+✔ B08-1053 没有发生的事件不预留条目 (0.2181ms)
+✔ B08-1054 同画师同类型合并：次数相加、时间取最近、状态取实况 (1.7693ms)
+✔ B08-1054 N01_DISTINCT_TYPES 同画师不同错误类型分卡、各自计数 (0.5699ms)
+✔ B08-1054 已恢复的旧故障链不计入当前卡 (0.3233ms)
+✔ B08-1054 A03 全体待归档账号汇总为单卡 (0.3026ms)
+✔ B08-1054 每次按活体事实现算：事实消失卡即消失，入参不被改写 (0.1961ms)
+✔ B08-34 src/ 无音频构造、播放调用与音频资源 (81.3675ms)
+✔ B08-39 审核与决定相关的导出端点只有既有 /api/review/records/export (78.2821ms)
+✔ B08-39 界面无「决定清单」导出入口，通知域无任何导出面 (73.2727ms)
+✔ 13 (1)(2)：无按画师隔离的查新启停入口——前端控件、路由 path、迁移列三面 0 命中 (108.5349ms)
+✔ 13 (3)：既有自动查新机制保留——启动查新装配仍在组合根（不因否定型反向删除） (0.8633ms)
+✔ 599 (1)(2)：无 R18/成人过滤开关与分流入口——设置键、前端控件、路由三面 0 命中 (147.2313ms)
+✔ 606 (1)(2)(3)：无 AI 判别/排除/筛选——平台域管线、前端控件、默认设置三面 0 命中 (39.6224ms)
+✔ 612：本批不新增标签展示位——B02 前端组件（platform 面）无标签渲染结构 (1.3095ms)
+✔ 820 (1)：前端加载请求面封闭——启动只读展示数据与 ping，无抓取/查新触发调用 (33.1085ms)
+✔ 816 (3)+815 (4)：无断网指令队列——前端无离线队列/重放结构，api.js 出口函数面封闭 (30.9845ms)
+✔ 815 (3)：横幅不触发任务——ConnectionBanner 的 api 消费仅 fetchConnection 一处 (0.7154ms)
+✔ B08-1 暂缓后重取提醒并说明暂缓到哪天 (10.4885ms)
+✔ B08-1 每个缺失来源一条「暂无来源」与暂缓按钮；没有缺失时整块不出 (4.2822ms)
+✔ B08-1 挂在来源管理的新增来源区，账号变化即重取；不进通知侧栏 (2.0304ms)
+✔ B08-1 原视图到期自动重取，卸载时取消后续重取 (2.4244ms)
+✔ B08-1 跨自然月的期限分段等待，不溢出浏览器计时器 (1.5211ms)
+✔ B08-1 卸载后在途暂缓回执不重读、不重新登记计时器 (1.3828ms)
+✔ B08-1 到期读取短暂失败后在原视图重试并重显 (1.5733ms)
+✔ 1041 waterfall-changed 事件体解析后恰好一次交给会话（kind/roundId 对得上） (0.9971ms)
+✔ 1041 panel/review/crawl/download/cover-ready 五类事件各自恰好一次触发对应依赖 (1.0018ms)
+✔ 1041 返回对象＝八类已知事件名＋重连 open，未知事件名不在其中 (0.7908ms)
+✔ 684 SSE 重连（open）同时调 flush、下载重连与封面重连 (0.3474ms)
+✔ 1043 开始、真实分组进度及完成按同一条目更新，区分重排并可手动清理 (3.3503ms)
+✔ B08-1045 汇总为普通区单卡、显示未处理数量、入口指向集中处理页 (1.9221ms)
+✔ B08-1045 打开与选择决定都不写入；确认后才执行一次并通知重取 (8.4996ms)
+✔ B08-1045 清单逐项列出画师与来源账号，确认钮只在选定决定后出现 (4.6132ms)
+✔ B08-1045 决定只经既有账号端点，归档请求携带显式确认 (0.9832ms)
+✔ B08-1046 A03 与 A04 入口标识互不冒充 (2.2657ms)
+✔ B08-1046 打开入口只读取；接受与否认各经既有决定端点 (8.7313ms)
+✔ B08-1046 请求路径：读取走通知域，决定走身份域既有端点 (1.0507ms)
+✔ B08-1047 待审件数如实显示，卡在普通区 (2.1359ms)
+✔ B08-1047 点击只打开补回面板（待确认集中审核），不发任何请求 (10.385ms)
+✔ B08-1048 抓取失败卡在普通区显示对象、次数与任务状态，不可点击 (36.619ms)
+✔ 105 A01 徽标仅计算待办、执行和失败重试，部分发布和残留仍阻止绿底 (1.7415ms)
+✔ B08-1051 下载等待卡在普通区显示作品页与等待状态，无点击入口 (2.9015ms)
+✔ 1053 A01 实况卡插入既有重要区位次，服务器重取保留 A01，缺卡无空位 (3.3321ms)
+✔ 1054 新运行从单画师 GET 重建活跃 A01，不恢复完成历史或采纳旧运行的迟到响应 (2.2644ms)
+✔ B08-1055 新卡未读计数；只有真正可见的卡变已读 (2.0346ms)
+✔ B08-1055 已读不等于已处理；未解决卡拒绝清理 (0.3814ms)
+✔ B08-1055 已解决可逐条清理或一键清理全部 (0.4956ms)
+✔ B08-1055 次数与时间刷新（进度类）不制造新未读 (0.4214ms)
+✔ B08-1055 会话态初始为空（重启即空），首次读取按活体事实重建且不带历史已解决 (1.2403ms)
+✔ B08-1056 新通知排普通区顶部，旧卡状态更新不跳动 (2.176ms)
+✔ B08-1056 重要区固定顺序不受到达先后影响，始终在普通区之前 (0.3764ms)
+✔ B08-1056 同类多对象折叠为一张卡、默认收起、各对象状态独立、未读按卡片数 (14.0984ms)
+✔ B08-1056 无处理入口的卡不可点击；有入口的卡渲染为按钮 (1.8967ms)
+✔ B08-1057 重要卡状态改变重新变未读；状态未变的刷新不触发 (2.527ms)
+✔ B08-1057 分组有新对象整卡重新未读，未读数量计 1 (0.3949ms)
+✔ B08-1057 汇总卡（注销账号）有新账号加入时重新未读 (0.4492ms)
+✔ B08-1057 人工待办逐项确认后实时递减，全部完成原地显示已解决 (1.1341ms)
+✔ B08-1057 后台事实变化经既有单条 SSE 触发通知重取 (1.2643ms)
+✖ B08-1057 侧栏是浮层：挂在内容区之外，不用 Vuetify 布局占位 (2.0017ms)
+✔ B08-1057 B04 再次失败、C04 等待结束均按可见性更新未读 (0.7336ms)
+✔ B08-1057 汇总身份由出料字段决定，稳定键变更不影响未读 (0.2984ms)
+✔ B08-1058 可见区域内的重要更新直接已读 (1.4025ms)
+✔ B08-1058 分组标题可见即整组已读 (0.2723ms)
+✔ B08-1058 未清理的已解决卡同对象复发：原卡原位激活并重新未读 (0.9512ms)
+✔ B08-1058 清理过的已解决卡再出现按新卡处理 (0.2724ms)
+✔ B08-1058 可见键只由交叉观察产出：过半可见才计入，移除与停止即撤销 (0.404ms)
+[Vue warn]: Missing required prop: "panel"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "subscribeSimilarity"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "panel"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "subscribeSimilarity"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "panel"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "subscribeSimilarity"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "panel"
+
+(found in <Root>)
+[Vue warn]: Missing required prop: "subscribeSimilarity"
+
+(found in <Root>)
+✔ B08-1059 重要区与普通区同在一个滚动容器内，重要区在前 (25.1485ms)
+✔ B08-1059 没有重要事项时不渲染重要区、不预留空白 (2.108ms)
+✔ B08-1055 收起时把手显示按卡片计的未读数字；展开后改由卡片未读标记表达 (2.4848ms)
+✔ B08-1059 样式无 sticky；fixed 只用于浮层外壳与把手；内容区无固定高度 (2.1382ms)
+✔ 1068 会话范围取自当前勾选：未接视图不提交，接上后补取范围是活取值 [1,2] (3.5965ms)
+✔ 1068 勾选变化真的影响补取：范围外不取轮，范围内每轮恰一次 (0.7105ms)
+✔ 1089 与 105 共用判定，勾选切换和后台完成实时重算 (2.8367ms)
+✔ B08-1103 审核待办卡点击定位到对应记录 (1.7501ms)
+✔ B08-1103 登录失效卡指向既有账号面板；已解决的卡不再可点击 (0.2434ms)
+✔ B08-1103 顶栏无审核主导航，通知读面只有一个前端消费者 (27.7769ms)
+✔ B08-1103 归属与来源冲突入重要区，精确定位且保留普通审核与固定优先级 (0.3046ms)
+✔ B08-1103 原审核卡提供拒绝并提交原裁决端点 (17.613ms)
+✔ 524 冲突单一权威：服务端判 verified 时前端不重算出冲突 (1.5627ms)
+✔ 524 冲突单一权威：服务端判 conflict 时逐条标冲突 (0.1945ms)
+✔ 524 冲突单一权威：两个可核实作者但服务端给 verified，前端不另判 (0.1671ms)
+✔ 524 冲突文案：详情只在服务端判 conflict 时提示未指认 (0.6161ms)
+✔ 524 绑定冲突可见：页面读取 target.candidates 并给出候选画师 (0.7465ms)
+✔ 524 页面分组 key 与展开状态都用来源限定 rowKey：同 ID 两来源互不影响 (2.0765ms)
+✔ 524 新元素样式只取原件同类值：不出现自造透明度与间距组合 (1.7507ms)
+✔ 524 新元素每个间距/圆角/透明度取值都能在冻结原件样式里找到同值 (5.0292ms)
+✔ 524 页面不再含 !action.enabled 死分支（r2a 移交项） (2.8467ms)
+✔ 524 图行与详情都渲染逐图缩略图，失败态可区分且地址只来自 thumbUrlOf (1.1763ms)
+✔ 524 四区互斥独立：已核实分组不进未知/冲突/失败，反之亦然 (2.0677ms)
+✔ 524 分组数量只取返回载荷：组内 images.length，区总数取 counts (0.4487ms)
+✔ 524 逐图证据按来源返回顺序呈现：已查询在前、未查询带原因，链接只取 originalUrl (0.3367ms)
+✔ 524 只有已核实分组带「查看画师」动作；未核实区行不携带任何画师动作 (0.3037ms)
+✔ 524 状态与原因只经一张词表：limited/deadline_exceeded/not_connected 不直出英文 (0.2557ms)
+✔ 524 候选数组逐条可读：来源站、候选链接、作者候选与冲突标记都来自真实载荷 (0.3735ms)
+✔ 524 未核实区都有进入既有核实的入口；没有候选作者时只开空检索，不预设身份 (0.3199ms)
+✔ 524 分组键带来源限定：同 ID 两来源在页面 key 互异 (0.3605ms)
+✔ 524 缩略图地址只由 batch+image 定位：同源相对路径，无外链 (0.263ms)
+✔ 524 详情模板真正读候选数组：逐条渲染来源/链接/作者，不是只读长度 (1.8485ms)
+✔ 524 详情来源行的候选与页面候选行同一形状：作者/来源/类型/冲突不丢 (0.3171ms)
+✔ F10 死声明与不可追溯深色值不进入杂图页 (5.2845ms)
+✔ F10 悬停只作用于原件的按钮档，不把整行/静态文字变暗 (4.8007ms)
+✔ 525 草稿：重开侧栏恢复未提交链接草稿不外连识别 (4.5539ms)
+✔ 525 草稿：异常筛选回普通模式恢复链接草稿不外连识别 (1.0386ms)
+✔ 525 草稿：名称交接中的链接形状姓名不做主页识别 (1.365ms)
+✔ 525 草稿：显式提交链接仍走识别，失败重试仍是识别 (1.6729ms)
+✔ 525 入口：关闭态未登记点击只在事件或挂载恢复一侧检索一次 (7.1357ms)
+✔ 525 入口：URL 未返回时提交空词，旧识别不得写回候选 (1.3167ms)
+✔ 525 入口：并发 URL 与新检索时旧 URL 失败不得写回错误/忙态 (1.2915ms)
+✔ 525 生命周期：面板已开时同一 flush 前两次点击各自交付，普通重开读不到旧意图 (3.2664ms)
+✔ 525 定位：UID 命中 1 位而名称另命中时，按稳定 ID 定位并如实说明 (3.2201ms)
+✔ 525 定位：只有名称单命中时仍定位到该位 (0.3679ms)
+✔ 525 定位：零命中属正常无匹配，不落读取失败空态 (0.513ms)
+✔ 525 定位：目标在当前结果中不可见时如实反馈 (0.2664ms)
+✔ 525 定位：点击携带的画师 ID 不在当前侧栏快照且同名命中他人时，不静默改指 (0.4059ms)
+✔ 525 定位：首次读取失败后重试保持点击目标，不滚到名称命中 (0.9223ms)
+✔ 525 定位：普通 UID 检索重开只按本次检索命中，不读长期查看对象 (4.7385ms)
+✔ 525 定位：B09 点击入口发布的定位请求在下一 tick 交付给已挂载侧栏 (1.1952ms)
+✔ 525 归属：旧请求失败不得覆盖新检索的命中与提示 (2.6245ms)
+✔ 525 归属：已开面板切未登记画师后当前检索与重试都指向新词 (4.7099ms)
+✔ 525 归属：清空后旧请求返回不得写回已清空的面 (0.405ms)
+✔ 525 归属：清空立即复位在途请求的忙态 (0.2543ms)
+✔ 525 形态：URL 识别失败后重试仍走链接识别 (4.507ms)
+✔ 525 形态：名称／UID 检索失败后重试仍走原形态 (1.4226ms)
+✔ 525 形态：URL 与名称检索交错失败，各自重试不串形态 (0.8848ms)
+✔ 525 已登记：按内部稳定画师 ID 定位既有侧栏，不按重名 (1.8959ms)
+✔ 525 未登记：可点进入既有画师侧栏检索，预填平台限定的可信来源 UID，并注明仍需人工确认 (1.3038ms)
+✔ 525 未登记且无平台身份：只用画师名作检索提示，不伪造 UID (0.3232ms)
+✔ 525 存疑：只给查看证据，不提供任何确认身份的落点 (0.3753ms)
+✔ 525 三态语义唯一权威：三态都存在且落点正确，不存在第四态、也不输出禁用字段 (0.4047ms)
+✔ 525 打开既有侧栏：写同一份会话态（面板开、检索词、查看画师），不新建画师页 (0.5905ms)
+✔ 525 点未登记入口：写三处既有会话态并清掉旧查看画师，不新增画师记录 (0.255ms)
+✔ 525 面板已开：定位请求不重挂载，按点击边界直接交付并替换检索词 (0.2422ms)
+✔ 525 只读面：本域 api 只有五个读/推进端点与一个缩略图地址构造，无改名/移动/删除/导入/建画师入口 (0.1827ms)
+✔ 525 N18：本地动作失败后重试仍是本地检索，不因词形像链接转识别 (3.4643ms)
+✔ 525 N18：显式提交链接失败后重试仍是识别 (1.0213ms)
+✔ 525 N19：点击后异常筛选清零恢复仍执行普通名称检索 (1.8281ms)
+✔ 525 N19：关闭态点击时事件与挂载恢复只发起一次检索 (0.3946ms)
+✔ 525 N20：检索模块不读写宿主私有字段，只导出会话工厂 (0.8503ms)
+✔ 525 N20：会话状态由模块持有，侧栏只读同一份状态 (1.2089ms)
+✔ 525 检索 note 与勾选失败同时出现时，提示位两者都可见 (1.0841ms)
+✔ 525 检索失败与勾选失败同时出现时，两类事实都不被吞掉 (0.3239ms)
+✔ 525 单个事实出现时提示位保持原文，不产生多余分隔 (0.3296ms)
+✔ 525 PanelHeader 模板把提示文本原样渲染为可见状态行 (11.4145ms)
+✔ 526 关闭全部已决批次后不再发 GET：直接回空态且无错误态 (1.4091ms)
+✔ 526 批次保留时才回读：未决项仍在同一批次进度里 (0.2713ms)
+✔ 526 恢复目标：只选服务端判定可恢复的批次，最近优先，且不按 status 另算一遍 (0.8005ms)
+✔ 526 继续按钮：可继续即可推进，只有 data 为空才禁用；不再按 status !== open 禁用 (1.3321ms)
+✔ 526 继续动作：页面继续只调 advanceBatch，不新建批次 (0.5325ms)
+✔ 526 恢复：优先最近 open 且仍有未决项，其次保留待办的 closed 批次 (0.9289ms)
+✔ 526 恢复：只剩 no_match／conflict 的批次仍属待恢复（恢复不看 canContinue） (1.0619ms)
+✔ 526 页面挂载即发现批次并回读，不依赖用户记住 batchId (0.928ms)
+✔ 526 pending 是独立未完区：未处理项可见且不带核实入口 (0.71ms)
+✔ 526 续跑：恢复页继续后按恢复范围＋推进会处理 id 回读 (1.7197ms)
+✔ 526 续跑：普通会话继续仍回读完整结果页 (0.5634ms)
+✔ 526 续跑：恢复首帧记下服务端交出的范围，普通读面清空范围 (0.4283ms)
+✔ 675-artist-scope: 跨画师配对事实不并簇，配对计划不产出跨画师页对 (2.2854ms)
+✔ 675-artist-scope: executor.ensure 对同画师页对完成落账并通知 (4.4965ms)
+✔ 681-comparator-constants: 契约常量与机读常量文件逐键严格相等 (2.2925ms)
+✔ 681-comparator-vectors: 固定向量逐条与期望判定一致 (0.9962ms)
+✔ 688 完成响应晚于保位刷新到达：重发无锚刷新并回第 1 页，回顶只一次 (2.1849ms)
+✔ 688 完成刷新一次即成功（无交错）：行为不变，第 1 页且回顶一次 (0.3042ms)
+✔ 688 被取代后组件销毁：停止重取，返回未应用，不回顶 (0.2492ms)
+✔ 688 被取代后浏览范围变化：停止重取，返回未应用，不回顶 (0.1944ms)
+✔ 688 保位刷新被取代仍按既有早退：不重取、不回顶 (0.1894ms)
+✔ 688 完成入口只有一个提交点与一处回顶 (0.221ms)
+✔ 688 保位刷新（普通后台更新／名单回执）请求体带视口锚 (2.1929ms)
+✔ 688 回全流首屏（整轮完成／筛选切换）请求体不带 anchorWorkId 键 (0.3618ms)
+✔ 688 两个回全流首屏入口都走 keepPosition: false，且只有它们不带锚 (0.3548ms)
+✔ 688 视口锚的求取只有一处实现：定义在 view-anchor.js，组件只 import＋转调 (0.3032ms)
+✔ 689 轮级 reordered=true → 通知一次、载荷 true (2.9473ms)
+✔ 689 轮级 reordered=false → false；会话无任何可见序入口（R7-02） (0.2963ms)
+✔ 689 两轮并发：核证晚到也各取本轮事实，互不覆盖（R7-03 原始复现） (4.0917ms)
+✔ 689 丢响应：第一次应用失败仍通知一次，重试成功不重复通知，值取本轮事实 (1.1266ms)
+✔ 689 轮事实缺 reordered（null）→ false，不猜 (0.4691ms)
+✔ 689 组合根通知出口：不写 window，通知经会话回调下发 (4.6518ms)
+✔ 752-dpy-model: 仅正整数作品 ID 产生锚点，非整数/字符串/负数均拒绝 (1.5289ms)
+✔ 754 DPY 提交与相似事实读取分属两个客户端模块 (6.9304ms)
+✔ 810 全局 SSE 在离开画师后仍按事件轮次 GET 核实，并立即发出 A01 更新 (3.1456ms)
+✔ panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI） (12.5274ms)
+✔ 109 确认退出：POST 前先关 EventSource；收到 {ok:true} 才进入已退出态 (2.0745ms)
+✔ 109 失败如实回传且不判成功：重开推送（按登记表重放）、界面可继续操作 (0.4903ms)
+✔ 109 防重入：在途时第二次确认直接回 exit_in_progress，不重复清理/发请求 (0.3677ms)
+✔ 85 默认键位含侧栏 Ctrl+A、页码 ↑/↓/←/→/Ctrl+A/Enter、预览项仅登记；鼠标语义固定不参与改键 (1.5771ms)
+✔ 85 作用域解析：list 只认 Ctrl+A；pageInput 的 ↑/↓/←/→/Enter 各归其位；preview 由默认表前缀推导（M4 生效） (1.8893ms)
+✔ 85 启动载入：有合法记录整体替换 current；无记录/失败保持默认 (2.6388ms)
+✔ 85 保存成功同一写点更新 current：新键生效、旧键立即失效；重启后恢复已存绑定 (1.3462ms)
+✔ 85 冲突/失败不改有效配置：同作用域重键拒绝，current 逐键不变 (0.7906ms)
+✔ 333/334 默认状态：父组收起、子详情为空 (1.4851ms)
+✔ 339 父组开合存会话态：组件重建（切换任务）后仍保留，且两面各持一份 (0.3091ms)
+✔ 338 切换对象：子详情一律清空（G352），父组值不受影响（G353） (0.2391ms)
+✔ 338 历史面：子详情容器按原类型清空（数组／轮次映射） (0.1382ms)
+✔ 333/336/337 父组与子详情开合：无更具体局部 Locked 的面可多开 (0.3289ms)
+✔ 117 空串＝empty（可编辑不可提交）；全零＝invalid（页码从 1 起） (1.3926ms)
+✔ 117 阶段一整串白名单：任何非 ASCII 数字字符整段拒绝，不抽取数字 (0.3899ms)
+✔ 117 合法整数：前导零不参与计数，长前导零 + 小值仍 valid(1) (0.9997ms)
+✔ 117/114 有界数值转换边界：15 位、16 位安全整数有效，超出判 overflow（非非法） (0.2951ms)
+✔ 117 不因位数把合法大页码判非法：overflow 映射由提交侧交服务端夹取 (0.196ms)
+✔ 85 可选集合＝当前筛选结果全部画师行（数值 ID，按列表顺序，不含社团行） (1.3631ms)
+✔ 85 锚点连选＝闭区间，反向点击同区间；锚点不在集合内退化为只选目标项 (0.1967ms)
+✔ 85 写入逐条走既有端点：顺序执行、单项失败不中断、失败项如实回传 (2.1842ms)
+✔ 109 连续两次 stream() 只构造 1 个 EventSource（构造计数=1），handler 按事件名幂等登记 (0.9656ms)
+✔ 109 close() 后浏览器不再持有实例；再次 stream() 按登记表重放监听（失败重开可用） (0.2038ms)
+✔ 443 已核实整数英文逗号千分位；真实 0 显 0；不足千位原样；无可信值 null (0.9307ms)
+✔ 439 数值与单位同一行紧邻（42 页 / 12 个）；未知不附单位 (0.2412ms)
+✔ 446 绝对日期与时分 YYYY-MM-DD HH:mm（不输出相对时间） (1.1859ms)
+✔ B07 未知结果文案唯一定义：feedback.js 一处定义，三组件 import 共用、不本地复制 (3.1041ms)
+✔ §5.4 #/dashboard/task/:id 精确形态解析（四条断言） (1.5501ms)
+✔ §5.4 TARGETS.task：B03 RowStatus.vue 的 openTarget(task) 由 null 变为可达 (0.21ms)
+✔ §5.4 深链与 S04 入口形态互不影响；parseHash 不猜测 (0.2085ms)
+✔ 499 三种精确形态解析：列表、按 itemId 深链、按 sharedIssueId 深链 (1.7918ms)
+✔ 499 定位器不猜测匹配：非精确形态一律回 home，不按名称/前缀/部分匹配定位 (0.3075ms)
+✔ M3 #/dashboard 精确形态解析；尾随路径与查询回 home (0.1474ms)
+✔ B09 #/misc-search 精确形态解析；尾随路径/查询/前缀相似一律回 home (0.2251ms)
+✔ E03 首次移动与挂接基线比较：上滑显示、下滑隐藏、回顶可见 (4.1342ms)
+✔ E03 基线采于 DOM 更新结束后：patch 中途的瞬时钳位不进基线 (5.8166ms)
+✔ E10 跨容器：方向按各自容器采样，不跨栏比较绝对位置 (1.6562ms)
+✔ E04 取值函数变空：解除旧监听并清除隐藏态 (13.9301ms)
+✔ unbind 解除监听 (0.7249ms)
+✔ 274 各内页滚动记忆独立保存：键限四内页、不串用、非法键不落账 (1.7726ms)
+✔ 273/231 端口卡展开上限两张：第三张自动收起最早展开者，收起＝移除，跨页共用同一持有者 (0.3817ms)
+✔ 218 crawl-changed 订阅链：bump 通知全部订阅者并携带计数；退订函数生效；不携带业务载荷 (0.2767ms)
+✔ 131/260/272 默认清单与筛选/搜索：其余状态经 all 可查，不因默认筛选被删除 (2.0787ms)
+✔ 278/279/284 分栏比例：默认 35%，拖动按可读自适应上下界钳制，不写死像素 (0.2217ms)
+✔ 283/284 窄屏列表→详情二级视图：按两栏可读宽度自适应 (0.138ms)
+✔ 287 主分组手风琴：单开、新开旧关、再点当前收起（允许全收起） (0.1446ms)
+✔ 288/289 跨任务继承组别类型：有展开组则沿用，无展开组保持全收起 (0.1313ms)
+✔ 290/291/295 Y>P>D 异常优先：只认可信异常，无异常则次级全收起 (0.2204ms)
+✔ 292/293/306/307/308 来源次级单开：点新替换旧、再点当前收起到零 (0.1346ms)
+✔ 294/295/308/309/310 运行中新可信异常：手动查看不抢占，全收起才按 Y>P>D 自动展开 (0.1325ms)
+✔ 297/298/311/312 切画师：新任务可信异常优先，其次沿用已开来源，都不满足全收起 (0.2406ms)
+✔ 306 来源进度面单开：Y/P/D 与低频来源共用同一展开键，跨任务不继承低频详情 (0.3055ms)
+✔ 299/306—312 时间线：外层真实时间倒序；已恢复故障链合并为一条、内部步骤正序 (1.1648ms)
+✔ 300—305/314/315/318 事件详情单开：点新收旧开新、再点当前收起、新事件不抢占 (0.2437ms)
+✔ 313—319/331/332/333 最近一轮来源卡通栏详情：单开替换、再点收起、跨任务继承 (0.1555ms)
+✔ 326—330/328/329/D006/D007 历史轮次多开：再点同轮只收本轮，切任务/切页全收起 (0.1995ms)
+✔ 321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0 (0.2094ms)
+✔ 307 故障链展开状态继承：展开失败事件→同链恢复合并→合并条目仍按链身份展开 (0.2629ms)
+✔ 307-09 同链两条未恢复失败各自独立键：点A只展开A、点B只展开B（同一时刻最多一条） (0.1684ms)
+✔ 307-07 未展开(null)时同链恢复合并：不自动展开 (0.2366ms)
+✔ 307-08 展开链A的失败 → 无关链B恢复合并 → 链A仍展开 (0.1856ms)
+✔ 244/249 历史轮次分页：每页20轮、45轮→3页、第3页直达、切任务回第1页、页数1不渲染页码条 (0.1941ms)
+✔ 307-10 合并条目再点一次收起（迁移后的链键可再点收起到零） (0.1571ms)
+✔ 521 首次无偏好＝亮色；读取失败/非法值也不伪造深色 (2.2413ms)
+✔ 128 已有深色记录启动恢复深色，不被默认亮色覆盖 (0.3598ms)
+✔ 107 applyTheme 只写 Vuetify 的模式布尔（唯一渲染出口） (0.1501ms)
+✔ 128 saveTheme 只写既有 ui-prefs 键（PUT waterfall_theme），失败如实返回 false (1.8729ms)
+✔ 389 每条提示 5 秒后自动消失（非 10 秒、不需手动关闭） (1.697ms)
+✔ 390 悬停暂停该条、移开从剩余时间续算（余 2 秒→再 2 秒）；不冻结其他条 (1.2081ms)
+✔ 393 倒计时从界面显示（add 调用）起算，不从后台事件时刻扣减 (0.2286ms)
+✔ 409 提示区滚动期间全部提示暂停（含不可见条目） (0.432ms)
+✔ 410 滚动输入连续 300ms 无新输入才认定结束；再滚则续冻结并重算 (0.2057ms)
+✔ 410 释放滑块只解除拖动暂停，不提前解除滚轮的 300ms 判定期 (0.1791ms)
+✔ 410 暂停后按剩余时间续算，不重新计满 5 秒（失败态复用同一计时器） (0.2108ms)
+✔ 458/108 七项全序固定：画师→下载→S04→主题→全屏→设置→退出，运行时不可变 (1.8537ms)
+✔ 459 溢出与两端渐隐：无溢出不显示；左端/右端按真实位置各自消失 (0.3242ms)
+✔ 460 吸附停在按钮起始边界（含两端），不越过可滚上限 (0.9043ms)
+✔ 462 重显/重进入回首位判定：enter 恒真、reveal 只在反转时真、普通渲染恒假 (0.3173ms)
+ℹ tests 311
+ℹ suites 0
+ℹ pass 310
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20618.3448
+
+✖ failing tests:
+
+test at tests\unit\web\1057-notification-recurrence-realtime.test.js:74:1
+✖ B08-1057 侧栏是浮层：挂在内容区之外，不用 Vuetify 布局占位 (2.0017ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<NotificationSidebar \/>/. Input:
+  
+  '<template>\n' +
+    '  <v-app data-testid="app-shell">\n' +
+    '    <!-- B05 M3：单条顶栏（左侧页面信息＋右侧七项）；旧 AppBar 已删除，不并存。 -->\n' +
+    '    <TopBar :page="route.page" />\n' +
+    '    <v-main>\n' +
+    '      <!-- 内容槽：按 page 切换组件（方案卷 1 §139）；布局骨架不动。\n' +
+    '           home＝B05 瀑布流（M2 起为 home 内容；§2.4 注册的整行替换，SourceButtons 仍为\n' +
+    '           画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；\n' +
+    '           dashboard＝B04 S04 抓取仪表盘（#/dashboard，四内页页签在组件内部 seq 271）。 -->\n' +
+    '      <div data-testid="content-slot">\n' +
+    `        <ReviewWorkbench v-if="route.page === 'review'" :route="route" />\n` +
+    "        <!-- B04 M4 §5.4：任务深链 view:'task'+taskId 经 route 下发，TasksPage 左栏选中该任务。 -->\n" +
+    `        <DashboardPage v-else-if="route.page === 'dashboard'" :route="route" />\n` +
+    `        <AccountPanel v-else-if="route.page === 'platform'" />\n` +
+    '        <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->\n' +
+    `        <MiscSearchPage v-else-if="route.page === 'misc-search'" />\n` +
+    '        <WaterfallPage v-else />\n' +
+    '      </div>\n' +
+    '      <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->\n' +
+    '      <ConnectionBanner />\n' +
+    '    </v-main>\n' +
+    '    <!-- 面板宿主：500px 覆盖式画师侧栏（§6.1；展开不改变内容槽与顶栏宽度） -->\n' +
+    '    <div data-testid="panel-host">\n' +
+    '      <ArtistPanel\n' +
+    '        v-if="panelOpen"\n' +
+    '        :panel="panel"\n' +
+    '        :panel-state="panelState"\n' +
+    '        :refresh="refresh"\n' +
+    '        :added="added"\n' +
+    '        :modal-open="managerArtist !== null"\n' +
+    '        @close="closePanel"\n' +
+    '        @manage="openManager"\n' +
+    '      />\n' +
+    '    </div>\n' +
+    '    <!-- F13 右侧通知边栏（seq 1055—1059/1103）：内容区之外的临时浮层，自持开合，不挤压图库。 -->\n' +
+    '    <NotificationSidebar :panel="panel" :subscribe-similarity="subscribeSimilarity" />\n' +
+    '    <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状）；\n' +
+    '         日志模态（seq 827）同一挂载位——与同类构件一致，不落在工具栏内容盒内 -->\n' +
+    '    <div data-testid="modal-host">\n' +
+    '      <LogsModal v-if="logsOpen" @close="closeLogs" />\n' +
+    '      <DownloadPanel v-if="downloadPanelOpen" @close="closeDownloads" />\n' +
+    '      <RestorePanel v-if="restorePanelOpen" @close="closeRestore" />\n' +
+    '      <DataManagementPage v-if="dataManagementOpen" @close="closeDataManagement" />\n' +
+    '      <SourceManagerModal\n' +
+    '        v-if="managerArtist"\n' +
+    '        :artist-id="managerArtist.artistId"\n' +
+    '        :panel="panel"\n' +
+    '        :refresh="refresh"\n' +
+    '        @close="managerArtist = null"\n' +
+    '        @added="onAdded"\n' +
+    '      />\n' +
+    '    </div>\n' +
+    '  </v-app>\n' +
+    '</template>\n' +
+    '\n' +
+    '<script>\n' +
+    "import TopBar from './shell/TopBar.vue';\n" +
+    "import WaterfallPage from './waterfall/WaterfallPage.vue';\n" +
+    "import ArtistPanel from './artist-panel/ArtistPanel.vue';\n" +
+    "import SourceManagerModal from './artist-panel/SourceManagerModal.vue';\n" +
+    "import ReviewWorkbench from './review/ReviewWorkbench.vue';\n" +
+    "import AccountPanel from './platform/AccountPanel.vue';\n" +
+    "import ConnectionBanner from './platform/ConnectionBanner.vue';\n" +
+    "import LogsModal from './dashboard/LogsModal.vue';\n" +
+    "import DownloadPanel from './waterfall/DownloadPanel.vue';\n" +
+    "import RestorePanel from './restore/RestorePanel.vue';\n" +
+    "import DataManagementPage from './settings/DataManagementPage.vue';\n" +
+    "import DashboardPage from './dashboard/DashboardPage.vue';\n" +
+    "import MiscSearchPage from './misc-search/MiscSearchPage.vue';\n" +
+    "import NotificationSidebar from './shell/NotificationSidebar.vue';\n" +
+    "import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen, isDataManagementOpen, setDataManagementOpen } from './shell/store.js';\n" +
+    '\n' +
+    'export default {\n' +
+    "  name: 'App',\n" +
+    '  components: {\n' +
+    '    TopBar,\n' +
+    '    WaterfallPage,\n' +
+    '    ArtistPanel,\n' +
+    '    SourceManagerModal,\n' +
+    '    LogsModal,\n' +
+    '    DownloadPanel,\n' +
+    '    RestorePanel,\n' +
+    '    DataManagementPage,\n' +
+    '    ReviewWorkbench,    DashboardPage,\n' +
+    '    MiscSearchPage,\n' +
+    '    AccountPanel,\n' +
+    '    ConnectionBanner,\n' +
+    '    NotificationSidebar,\n' +
+    '  },\n' +
+    '  // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。\n' +
+    '  // route 由挂载入口（web/main.js hashchange）下发，本组件只做组件切换，不做路由判定。\n' +
+    '  props: {\n' +
+    '    panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },\n' +
+    "    panelState: { type: String, default: 'ready' },\n" +
+    "    route: { type: Object, default: () => ({ page: 'home' }) },\n" +
+    '    refresh: { type: Function, default: () => Promise.resolve() },\n' +
+    '    subscribeSimilarity: { type: Function, required: true },\n' +
+    '  },\n' +
+    '  data() {\n' +
+    '    return {\n' +
+    '      managerArtist: null,\n' +
+    '      added: null, // 最近一次成功入库/加来源的回执（seq 513）\n' +
+    '    };\n' +
+    '  },\n' +
+    '  computed: {\n' +
+    '    panelOpen() {\n' +
+    '      return getPanelUi().panelOpen;\n' +
+    '    },\n' +
+    '    logsOpen() {\n' +
+    '      return getPanelUi().logsOpen;\n' +
+    '    },\n' +
+    '    downloadPanelOpen() {\n' +
+    '      return isDownloadPanelOpen();\n' +
+    '    },\n' +
+    '    restorePanelOpen() {\n' +
+    '      return isRestorePanelOpen();\n' +
+    '    },\n' +
+    '    dataManagementOpen() {\n' +
+    '      return isDataManagementOpen();\n' +
+    '    },\n' +
+    '  },\n' +
+    '  methods: {\n' +
+    '    closePanel() {\n' +
+    '      setPanelOpen(false);\n' +
+    '    },\n' +
+    '    closeLogs() {\n' +
+    '      setLogsOpen(false);\n' +
+    '    },\n' +
+    '    closeDownloads() {\n' +
+    '      setDownloadPanelOpen(false);\n' +
+    '    },\n' +
+    '    closeRestore() {\n' +
+    '      setRestorePanelOpen(false);\n' +
+    '    },\n' +
+    '    closeDataManagement() {\n' +
+    '      setDataManagementOpen(false);\n' +
+    '    },\n' +
+    '    openManager(row) {\n' +
+    '      this.managerArtist = { artistId: row.artistId, name: row.name };\n' +
+    '    },\n' +
+    '    onAdded(payload) {\n' +
+    '      this.added = { ...payload, at: Date.now() };\n' +
+    '      return this.refresh(); // 单一事实源：写成功即重取既有读取面\n' +
+    '    },\n' +
+    '  },\n' +
+    '};\n' +
+    '</script>\n'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/web/1057-notification-recurrence-realtime.test.js:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `<template>\n  <v-app data-testid="app-shell">\n    <!-- B05 M3：单条顶栏（左侧页面信息＋右侧七项）；旧 AppBar 已删除，不并存。 -->\n    <TopBar :page="route.page" />\n    <v-main>\n      <!-- 内容槽：按 page 切换组件（方案卷 1 §139）；布局骨架不动。\n           home＝B05 瀑布流（M2 起为 home 内容；§2.4 注册的整行替换，SourceButtons 仍为\n           画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；\n           dashboard＝B04 S04 抓取仪表盘（#/dashboard，四内页页签在组件内部 seq 271）。 -->\n      <div data-testid="content-slot">\n        <ReviewWorkbench v-if="route.page === 'review'" :route="route" />\n        <!-- B04 M4 §5.4：任务深链 view:'task'+taskId 经 route 下发，TasksPage 左栏选中该任务。 -->\n        <DashboardPage v-else-if="route.page === 'dashboard'" :route="route" />\n        <AccountPanel v-else-if="route.page === 'platform'" />\n        <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->\n        <MiscSearchPage v-else-if="route.page === 'misc-search'" />\n        <WaterfallPage v-else />\n      </div>\n      <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->\n      <ConnectionBanner />\n    </v-main>\n    <!-- 面板宿主：500px 覆盖式画师侧栏（§6.1；展开不改变内容槽与顶栏宽度） -->\n    <div data-testid="panel-host">\n      <ArtistPanel\n        v-if="panelOpen"\n        :panel="panel"\n        :panel-state="panelState"\n        :refresh="refresh"\n        :added="added"\n        :modal-open="managerArtist !== null"\n        @close="closePanel"\n        @manage="openManager"\n      />\n    </div>\n    <!-- F13 右侧通知边栏（seq 1055—1059/1103）：内容区之外的临时浮层，自持开合，不挤压图库。 -->\n    <NotificationSidebar :panel="panel" :subscribe-similarity="subscribeSimilarity" />\n    <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状）；\n         日志模态（seq 827）同一挂载位——与同类构件一致，不落在工具栏内容盒内 -->\n    <div data-testid="modal-host">\n      <LogsModal v-if="logsOpen" @close="closeLogs" />\n      <DownloadPanel v-if="downloadPanelOpen" @close="closeDownloads" />\n      <RestorePanel v-if="restorePanelOpen" @close="closeRestore" />\n      <DataManagementPage v-if="dataManagementOpen" @close="closeDataManagement" />\n      <SourceManagerModal\n        v-if="managerArtist"\n        :artist-id="managerArtist.artistId"\n        :panel="panel"\n        :refresh="refresh"\n        @close="managerArtist = null"\n        @added="onAdded"\n      />\n    </div>\n  </v-app>\n</template>\n\n<script>\nimport TopBar from './shell/TopBar.vue';\nimport WaterfallPage from './waterfall/WaterfallPage.vue';\nimport ArtistPanel from './artist-panel/ArtistPanel.vue';\nimport SourceManagerModal from './artist-panel/SourceManagerModal.vue';\nimport ReviewWorkbench from './review/ReviewWorkbench.vue';\nimport AccountPanel from './platform/AccountPanel.vue';\nimport ConnectionBanner from './platform/ConnectionBanner.vue';\nimport LogsModal from './dashboard/LogsModal.vue';\nimport DownloadPanel from './waterfall/DownloadPanel.vue';\nimport RestorePanel from './restore/RestorePanel.vue';\nimport DataManagementPage from './settings/DataManagementPage.vue';\nimport DashboardPage from './dashboard/DashboardPage.vue';\nimport MiscSearchPage from './misc-search/MiscSearchPage.vue';\nimport NotificationSidebar from './shell/NotificationSidebar.vue';\nimport { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen, isDataManagementOpen, setDataManagementOpen } from './shell/store.js';\n\nexport default {\n  name: 'App',\n  components: {\n    TopBar,\n    WaterfallPage,\n    ArtistPanel,\n    SourceManagerModal,\n    LogsModal,\n    DownloadPanel,\n    RestorePanel,\n    DataManagementPage,\n    ReviewWorkbench,    DashboardPage,\n    MiscSearchPage,\n    AccountPanel,\n    ConnectionBanner,\n    NotificationSidebar,\n  },\n  // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。\n  // route 由挂载入口（web/main.js hashchange）下发，本组件只做组件切换，不做路由判定。\n  props: {\n    panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },\n    panelState: { type: String, default: 'ready' },\n    route: { type: Object, default: () => ({ page: 'home' }) },\n    refresh: { type: Function, default: () => Promise.resolve() },\n    subscribeSimilarity: { type: Function, required: true },\n  },\n  data() {\n    return {\n      managerArtist: null,\n      added: null, // 最近一次成功入库/加来源的回执（seq 513）\n    };\n  },\n  computed: {\n    panelOpen() {\n      return getPanelUi().panelOpen;\n    },\n    logsOpen() {\n      return getPanelUi().logsOpen;\n    },\n    downloadPanelOpen() {\n      return isDownloadPanelOpen();\n    },\n    restorePanelOpen() {\n      return isRestorePanelOpen();\n    },\n    dataManagementOpen() {\n      return isDataManagementOpen();\n    },\n  },\n  methods: {\n    closePanel() {\n      setPanelOpen(false);\n    },\n    closeLogs() {\n      setLogsOpen(false);\n    },\n    closeDownloads() {\n      setDownloadPanelOpen(false);\n    },\n    closeRestore() {\n      setRestorePanelOpen(false);\n    },\n    closeDataManagement() {\n      setDataManagementOpen(false);\n    },\n    openManager(row) {\n      this.managerArtist = { artistId: row.artistId, name: row.name };\n    },\n    onAdded(payload) {\n      this.added = { ...payload, at: Date.now() };\n      return this.refresh(); // 单一事实源：写成功即重取既有读取面\n    },\n  },\n};\n</script>\n`,
+    expected: /<NotificationSidebar \/>/,
+    operator: 'match',
+    diff: 'simple'
+  }

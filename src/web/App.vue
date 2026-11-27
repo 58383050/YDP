@@ -33,7 +33,7 @@
       />
     </div>
     <!-- F13 右侧通知边栏（seq 1055—1059/1103）：内容区之外的临时浮层，自持开合，不挤压图库。 -->
-    <NotificationSidebar />
+    <NotificationSidebar :panel="panel" :subscribe-similarity="subscribeSimilarity" />
     <!-- 模态宿主：来源管理居中模态（seq 126；打开时侧栏保留原状）；
          日志模态（seq 827）同一挂载位——与同类构件一致，不落在工具栏内容盒内 -->
     <div data-testid="modal-host">
@@ -94,6 +94,7 @@ export default {
     panelState: { type: String, default: 'ready' },
     route: { type: Object, default: () => ({ page: 'home' }) },
     refresh: { type: Function, default: () => Promise.resolve() },
+    subscribeSimilarity: { type: Function, required: true },
   },
   data() {
     return {

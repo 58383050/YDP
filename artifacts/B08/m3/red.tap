@@ -1,0 +1,160 @@
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\shell\similarity-notifications.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\1043-similarity-entry.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/shell/similarity-notifications.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1043-similarity-entry.test.js (268.7338ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\shell\similarity-badge.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\105-similarity-badge.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/shell/similarity-badge.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\105-similarity-badge.test.js (215.2596ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\shell\similarity-notifications.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\1053-similarity-important-order.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/shell/similarity-notifications.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1053-similarity-important-order.test.js (172.7709ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\shell\similarity-notifications.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\1054-similarity-restart.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/shell/similarity-notifications.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1054-similarity-restart.test.js (134.9171ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\shell\similarity-notifications.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\1089-similarity-badge-scope.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/shell/similarity-notifications.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1089-similarity-badge-scope.test.js (108.5424ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\web\waterfall\similarity-subscribe.js' imported from D:\program files\tools\codeg-YDP\tests\unit\web\810-similarity-background.test.js
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/web/waterfall/similarity-subscribe.js'
+}
+
+Node.js v24.21.0
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\810-similarity-background.test.js (107.0466ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 342.3743
+
+✖ failing tests:
+
+test at tests\unit\web\1043-similarity-entry.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1043-similarity-entry.test.js (268.7338ms)
+  'test failed'
+
+test at tests\unit\web\105-similarity-badge.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\105-similarity-badge.test.js (215.2596ms)
+  'test failed'
+
+test at tests\unit\web\1053-similarity-important-order.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1053-similarity-important-order.test.js (172.7709ms)
+  'test failed'
+
+test at tests\unit\web\1054-similarity-restart.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1054-similarity-restart.test.js (134.9171ms)
+  'test failed'
+
+test at tests\unit\web\1089-similarity-badge-scope.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\1089-similarity-badge-scope.test.js (108.5424ms)
+  'test failed'
+
+test at tests\unit\web\810-similarity-background.test.js:1:1
+✖ D:\program files\tools\codeg-YDP\tests\unit\web\810-similarity-background.test.js (107.0466ms)
+  'test failed'

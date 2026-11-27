@@ -5,6 +5,7 @@ const split = (objectKey, mark) => objectKey.split(mark);
 
 // 对象键的格式由服务端 cards.js 给出；汇总卡（A03/A06）与此外的码没有单独对象说明。
 const SUBJECTS = {
+  A01: (objectKey) => `画师 #${objectKey}`,
   A02: (objectKey) => `${objectKey} 平台`,
   A04: (objectKey) => `候选 #${objectKey}`,
   A15: (objectKey) => {
@@ -39,6 +40,10 @@ export function subjectOf(entry) {
 }
 
 export function detailOf(entry) {
+  if (entry.code === 'A01') {
+    if (entry.solved) return entry.reordered ? '相似度检索完成，瀑布流顺序已重排' : '相似度检索完成';
+    return entry.groups > 0 ? `相似度检索中 · 已发布 ${entry.groups} 组` : '相似度检索中';
+  }
   if (entry.solved) return '已解决';
   const parts = [];
   if (entry.aggregate) parts.push(`待处理 ${entry.count} 项`);

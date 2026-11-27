@@ -31,6 +31,7 @@ export function reviewCodeOf(kind) {
 
 // 文案唯一源。只给聚合器会出卡的码；原件未给出含义或尚无提供方的码不预置文案。
 const LABELS = Object.freeze({
+  A01: '相似度检索',
   A02: '登录已失效，需要重新登录',
   A03: '有待处理的注销账号',
   A04: '账号关联待确认',
@@ -49,4 +50,10 @@ export function zoneOf(code) {
 
 export function labelOf(code) {
   return LABELS[code];
+}
+
+export function notificationRank(code) {
+  if (zoneOf(code) !== 'important') return IMPORTANT_ORDER.length + 1;
+  const fixed = IMPORTANT_ORDER.indexOf(code);
+  return fixed < 0 ? IMPORTANT_ORDER.length : fixed;
 }

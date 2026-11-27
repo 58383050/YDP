@@ -26,6 +26,13 @@
     >
       <div class="nf__head">
         <span class="nf__title">通知</span>
+        <span
+          v-if="similarityBadge && similarityBadge.state !== 'empty'"
+          class="nf-badge"
+          :class="'nf-badge--' + similarityBadge.state"
+          :aria-label="'相似度检索未完成任务：' + similarityBadge.count"
+          data-testid="notification-similarity-count"
+        >{{ similarityBadge.count }}</span>
         <button v-if="hasSolved" type="button" class="nf-btn" data-testid="notification-clear-all" @click="clear('all')">清理全部已解决</button>
         <button type="button" class="nf-btn" data-testid="notification-close" @click="collapse">关闭</button>
       </div>
@@ -60,7 +67,10 @@
 import tokens from './tokens.json';
 import './notification.css';
 import { fetchNotifications } from './notification-api.js';
-import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen } from './store.js';
+import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi } from './store.js';
+import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
+import { fetchCompletedRoundsSince, fetchSimilarityRound } from '../waterfall/similarity-api.js';
+import { createSimilarityNotifications } from './similarity-notifications.js';
 import { applyCards, markVisibleRead, clearSolved, toggleGroup, unreadCardCount } from './notification-model.js';
 import { createVisibilityTracker } from './notification-visibility.js';
 import NotificationUnit from './NotificationUnit.vue';
@@ -76,10 +86,20 @@ const ZONES = [
 export default {
   name: 'NotificationSidebar',
   components: { NotificationUnit, ArchivePendingDialog, BindingCandidateDialog },
+  props: {
+    panel: { type: Object, required: true },
+    subscribeSimilarity: { type: Function, required: true },
+  },
   data() {
-    return { ui: getNotificationsUi(), error: '', archivesOpen: false, candidateId: null };
+    return { ui: getNotificationsUi(), error: '', archivesOpen: false, candidateId: null, similarityBadge: null };
   },
   computed: {
+    selectedArtists() {
+      return selectedArtistIdsOf(this.panel);
+    },
+    viewedArtist() {
+      return getPanelUi().viewingArtistId;
+    },
     unread() {
       return unreadCardCount(this.ui.model);
     },
@@ -96,6 +116,12 @@ export default {
     },
   },
   watch: {
+    selectedArtists() {
+      this.syncSimilarity();
+    },
+    viewedArtist() {
+      this.syncSimilarity();
+    },
     // SSE 事件只作触发器：事实一律重取。
     'ui.revision'() {
       return this.load();
@@ -108,10 +134,18 @@ export default {
     this.requested = 0;
     this.applied = 0;
     this.leaveTimer = null;
-    this.load();
   },
   mounted() {
     this.tracker = createVisibilityTracker({ Observer: window.IntersectionObserver, onChange: this.onVisible });
+    this.similarity = createSimilarityNotifications({
+      readRound: fetchSimilarityRound,
+      readCompleted: fetchCompletedRoundsSince,
+      onBadge: (badge) => { this.similarityBadge = badge; },
+      onCard: this.applySimilarityCard,
+    });
+    this.similarityConnection = { events: [], check: null };
+    this.unsubscribeSimilarity = this.subscribeSimilarity(this.onSimilarityEvent);
+    this.load();
   },
   updated() {
     if (this.ui.expanded) {
@@ -119,27 +153,79 @@ export default {
     }
   },
   beforeDestroy() {
+    this.unsubscribeSimilarity();
+    this.similarityConnection = null;
+    this.similarity.invalidateReads();
     clearTimeout(this.leaveTimer);
     this.tracker.stop();
   },
   methods: {
+    syncSimilarity(options) {
+      if (!this.similarityConnection.events) {
+        return this.similarity.refresh(this.selectedArtists, this.viewedArtist, options);
+      }
+    },
+    onSimilarityEvent(event) {
+      if (event.kind === 'reconnect') {
+        this.similarity.invalidateReads();
+        const queued = this.similarityConnection.events ?? [];
+        this.similarityConnection = { events: queued.filter(({ kind }) => kind !== 'reconnect'), check: null };
+      }
+      const { events } = this.similarityConnection;
+      if (!events) return this.similarity.onEvent(event);
+      events.push(event);
+      return this.load();
+    },
+    applySimilarityCard(card) {
+      setNotificationsUi({
+        model: applyCards(this.ui.model, [card], {
+          visibleKeys: this.ui.visibleKeys,
+          ownsEntry: (entry) => entry.key === card.key,
+        }),
+      });
+    },
     // 读取失败保留上一次模型（不能把「没读到」当成「已解决」）；晚到的旧响应丢弃。
     load() {
+      const connection = this.similarityConnection;
+      if (connection?.check) return connection.check;
       const seq = ++this.requested;
-      return fetchNotifications()
+      const revision = this.ui.revision;
+      const handshaking = Boolean(connection?.events);
+      const request = fetchNotifications()
         .then(({ runId, cards }) => {
-          if (seq < this.applied) return;
+          if (connection !== this.similarityConnection || seq < this.applied) return;
           this.applied = seq;
           this.error = '';
           const sameRun = this.ui.runId === runId;
+          const restarted = this.ui.runId !== null && !sameRun;
           if (!sameRun && this.ui.expanded) this.tracker.stop();
-          const previous = sameRun ? this.ui.model : { units: [] };
-          setNotificationsUi({ runId, model: applyCards(previous, cards, { visibleKeys: this.ui.visibleKeys }) });
+          const previous = restarted ? { units: [] } : this.ui.model;
+          setNotificationsUi({
+            runId,
+            model: applyCards(previous, cards, {
+              visibleKeys: this.ui.visibleKeys,
+              ownsEntry: (entry) => entry.code !== 'A01',
+            }),
+          });
+          // 快照读取也可独立于已挂载的 A01 订阅运行。
+          if (!connection) return;
+          const events = connection.events;
+          connection.events = null;
+          const scope = restarted || events ? this.syncSimilarity({ reset: restarted }) : undefined;
+          const replay = (events ?? []).filter(({ kind }) => !restarted || kind !== 'reconnect');
+          return Promise.all([scope, ...replay.map(this.similarity.onEvent)]);
         })
         .catch((err) => {
-          if (seq < this.applied) return;
+          if (connection !== this.similarityConnection || seq < this.applied) return;
           this.error = `通知读取失败：${err.message}`;
+        })
+        .finally(() => {
+          if (!handshaking) return;
+          connection.check = null;
+          if (connection === this.similarityConnection && this.ui.revision !== revision) return this.load();
         });
+      if (handshaking) connection.check = request;
+      return request;
     },
     onVisible(visibleKeys) {
       setNotificationsUi({ visibleKeys, model: markVisibleRead(this.ui.model, visibleKeys) });

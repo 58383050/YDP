@@ -1,7 +1,7 @@
 // 通知卡聚合（seq 1047—1054/1103）：把只读提供方的活体事实归成通知卡。无 IO、无缓存、无状态——
 // 每次按当下事实现算（N04：重启后按真实任务与待办重建），不改提供方任何业务数据。
 // 缺提供方＝该参数不传＝该码零卡。移走本问题：卡片合并、真实计数与排序一起失效。
-import { zoneOf, labelOf, reviewCodeOf, IMPORTANT_ORDER, ACCOUNT_FAULT_CODE } from './zone-registry.js';
+import { zoneOf, labelOf, reviewCodeOf, notificationRank, ACCOUNT_FAULT_CODE } from './zone-registry.js';
 
 // C04（G27「无网络时」）：只认下载面板错误码里的网络类——连接失败、超时、读正文中断
 //（缓冲取件读正文中断时错误码带 2xx 状态）。写盘、验图、尺寸与 HTTP 拒绝不属此类。
@@ -36,12 +36,6 @@ function putCrawlFailure(cards, { artistId, status, events }) {
 }
 
 // G29：重要区按固定顺序排在普通区之前，专项待核排在固定四项之后；同位次按最近发生时间在前。
-function rankOf(card) {
-  if (card.zone !== 'important') return IMPORTANT_ORDER.length + 1;
-  const fixed = IMPORTANT_ORDER.indexOf(card.code);
-  return fixed < 0 ? IMPORTANT_ORDER.length : fixed;
-}
-
 export function buildCards({
   loginLapses = [],
   pendingArchives = [],
@@ -90,6 +84,6 @@ export function buildCards({
   }
   // 重要卡带固定位次出料：前端会话序保位（N09）时仍按同一次序排重要区。
   return [...cards.values()]
-    .sort((a, b) => rankOf(a) - rankOf(b) || (b.lastAt ?? 0) - (a.lastAt ?? 0))
-    .map((card) => (card.zone === 'important' ? { ...card, rank: rankOf(card) } : card));
+    .sort((a, b) => notificationRank(a.code) - notificationRank(b.code) || (b.lastAt ?? 0) - (a.lastAt ?? 0))
+    .map((card) => (card.zone === 'important' ? { ...card, rank: notificationRank(card.code) } : card));
 }

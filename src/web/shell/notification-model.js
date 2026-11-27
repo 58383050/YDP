@@ -7,7 +7,7 @@ const NORMAL_PLACE = Number.MAX_SAFE_INTEGER;
 // 重要区位次由服务端随卡给出（G29 唯一来源在 zone-registry）；普通区保持会话内既有顺序。
 const placeOf = (unit) => unit.rank ?? NORMAL_PLACE;
 
-const present = (card) => ({ ...card, solved: false });
+const present = (card) => ({ ...card, solved: card.solved ?? false });
 
 // 返回对象的新状态与「是否构成需要重新未读的变化」。次数、时间等进度类刷新不算（N07/N13）。
 function mergeEntry(entry, card) {
@@ -17,15 +17,17 @@ function mergeEntry(entry, card) {
   }
   // B04 的自动回队、开跑与让位是重试进度；再次进失败态才重新提醒。
   const changed =
-    entry.solved || // N19：未清理的已解决对象复发
+    entry.solved !== (card.solved ?? false) || // N19：未清理的已解决对象复发
     (card.state !== entry.state && (card.code !== 'B04' || card.state === 'failed_retryable')) ||
     (card.aggregate && card.count > entry.count);
   return { entry: present(card), changed };
 }
 
-function mergeUnit(unit, cards, visible) {
+function mergeUnit(unit, cards, visible, ownsEntry) {
   const incoming = new Map(cards.map((card) => [card.key, card]));
-  const merged = unit.entries.map((entry) => mergeEntry(entry, incoming.get(entry.key)));
+  const merged = unit.entries.map((entry) => ownsEntry(entry)
+    ? mergeEntry(entry, incoming.get(entry.key))
+    : { entry, changed: false });
   const known = new Set(unit.entries.map((entry) => entry.key));
   const added = cards.filter((card) => !known.has(card.key)).map(present);
   const changed = added.length > 0 || merged.some((item) => item.changed);
@@ -37,14 +39,15 @@ function mergeUnit(unit, cards, visible) {
   };
 }
 
-export function applyCards(prevModel, nextCards, { visibleKeys }) {
+// 每个事实源只更新其负责的条目，缺失条目的已解决判定也限于该来源。
+export function applyCards(prevModel, nextCards, { visibleKeys, ownsEntry = () => true }) {
   const visible = new Set(visibleKeys);
   const byCode = new Map();
   for (const card of nextCards) {
     if (!byCode.has(card.code)) byCode.set(card.code, []);
     byCode.get(card.code).push(card);
   }
-  const kept = prevModel.units.map((unit) => mergeUnit(unit, byCode.get(unit.key) ?? [], visible));
+  const kept = prevModel.units.map((unit) => mergeUnit(unit, byCode.get(unit.key) ?? [], visible, ownsEntry));
   const known = new Set(prevModel.units.map((unit) => unit.key));
   // N09：新卡置顶，旧卡原位。
   const fresh = [...byCode]
