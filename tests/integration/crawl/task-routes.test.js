@@ -255,7 +255,7 @@ test('§5.3 S04 只读纪律：dashboard 面全部 GET，无探活/重试/切换
   }
 });
 
-test('组合根装配面 createTaskServices：真库上四端点齐备且可服务', async (t) => {
+test('组合根装配面 createTaskServices：真库上六端点齐备且可服务', async (t) => {
   const db = openDatabase(':memory:');
   migrate(db);
   t.after(() => db.close());
@@ -272,5 +272,8 @@ test('组合根装配面 createTaskServices：真库上四端点齐备且可服�
     'GET /api/dashboard/tasks/:id',
     'GET /api/ui-prefs/:key',
     'PUT /api/ui-prefs/:key',
+    // B10 seq 84：只有这两个集合型偏好开增量写入。
+    'PATCH /api/ui-prefs/waterfall_hotkeys',
+    'PATCH /api/ui-prefs/waterfall_blacklist',
   ]);
 });

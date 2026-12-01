@@ -40,7 +40,7 @@ test('515 PUT returns 400 for a malformed or illegal dimension and reads back th
   const db = openDatabase(':memory:');
   migrate(db);
   const priority = createPriorityResolver(db);
-  const server = await startPriorityServer(priority);
+  const server = await startPriorityServer(priority, db);
   t.after(async () => {
     await server.close();
     db.close();

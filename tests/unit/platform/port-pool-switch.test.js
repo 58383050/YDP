@@ -94,7 +94,9 @@ test('92(6)(7)+818(3) 调度面枚举：资格/冷却/申请/换口/请求链五
   const pool = createPortPool();
   assert.deepEqual(Object.keys(pool).sort(), [
     'acquire',
+    'existencePorts',
     'exitSharedWithOtherAccount',
+    'hasSuccessSince',
     'markRateLimited',
     'run',
     'setExitMapping',

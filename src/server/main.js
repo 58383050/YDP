@@ -26,9 +26,6 @@ import { createStartupRefresh } from './platform/refresh.js';
 import { createBackfill, createRecordFetcher } from './platform/works/backfill.js';
 import { createVersions } from './platform/works/versions.js';
 import { createAuthorization } from './platform/authorization.js';
-import { createPixivClient } from './platform/adapters/pixiv.js';
-import { createMoebooruClient } from './platform/adapters/yandere.js';
-import { createDanbooruClient } from './platform/adapters/danbooru.js';
 import { createCrawlRepository } from './crawl/repository.js';
 import { createRounds } from './crawl/rounds.js';
 import { createScheduler } from './crawl/scheduler.js';
@@ -47,6 +44,8 @@ import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
 import { createImportWiring } from './wiring/import-domain.js';
 import { createCoverConnection } from './cover/similarity-provider.js';
+import { createStartupArtistRenameWiring } from './wiring/startup-artist-rename.js';
+import { createPlatformClientFactory } from './wiring/platform-clients.js';
 
 const config = loadConfig();
 const boot = bootstrapDatabase({ config });
@@ -79,7 +78,15 @@ const stream = createEventStream();
 const clock = () => Date.now();
 const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
 const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
-const health = createAccountHealthServices({ db, clock, publish: (detail) => stream.publish(PANEL_CHANGED, detail), accountOf: (id) => repo.getAccount(id) });
+const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
+const health = createAccountHealthServices({
+  db,
+  clock,
+  publish: (detail) => publishPanel(detail),
+  accountOf: (id) => repo.getAccount(id),
+  identityAccounts: () => repo.listAllAccounts(),
+  archiveConfirmedOf: (id) => repo.listEvents('archive_confirmed').some((event) => event.subject === `account:${id}`),
+});
 
 const attributionRepo = createAttributionRepository(db);
 const review = createReviewServices({
@@ -98,20 +105,8 @@ const platformRepo = createAccountRepository(db);
 const platformPool = createPortPool();
 const cacheGovernor = createCacheGovernor({ db, dataDir: config.dataDir });
 
-// 平台客户端单点组装（origin 唯一来源＝source_adapter.target_domain 登记，与 login.baseUrlFor 同源）；
-// K（pending_verification）不产生流量，不建客户端。
-const platformClients = new Map();
-function platformClient(source) {
-  if (!platformClients.has(source)) {
-    const origin = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?').get(source)?.target_domain;
-    let client;
-    if (source === 'P') client = createPixivClient(origin ? { origin } : {});
-    else if (source === 'D') client = createDanbooruClient(origin ? { origin } : {});
-    else client = createMoebooruClient(origin ? { origin } : {}); // Y（及将来同族）
-    platformClients.set(source, client);
-  }
-  return platformClients.get(source);
-}
+// 平台客户端单点组装＝wiring/platform-clients.js；组合根只保留工厂实例。
+const platformClient = createPlatformClientFactory(db);
 
 const platformBackfill = createBackfill(db, { recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
 let recordFetcher; // 运行时惰性赋值（同 crawlRepo／observeSeam）
@@ -214,6 +209,7 @@ const download = createDownloadWiring({
   waterfallOf: () => waterfallDomain.repository,
   clients: platformClient,
   clock,
+  pool: platformPool,
   publish: (detail) => stream.publish(DOWNLOAD_CHANGED, detail),
 });
 
@@ -344,6 +340,7 @@ const services = {
   coverConnection,
   dataDir: config.dataDir,
   repo,
+  publishPanel,
   publishCover: (detail) => stream.publish(COVER_READY, detail),
   publishIdentity: (detail) => stream.publish(IDENTITY_CHANGED, detail),
   publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
@@ -363,6 +360,7 @@ const services = {
   clock,
   review,
   ai,
+  identifyBaseUrl: config.platformBaseUrl,
   platformRepo,
   platformLogin,
   platformPool,
@@ -392,16 +390,31 @@ server.listen(config.port, config.host, () => {
   download.start();
   backupDomain.daily.start();
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
+  const artistRenameJob = createStartupArtistRenameWiring({
+    db,
+    identityRepo: repo,
+    attributionRepo,
+    library,
+    clientFor: platformClient,
+    pool: platformPool,
+    publishPanel,
+    logger: (line) => console.log(line),
+  });
   const auth = authorization.pixivAuthorization();
   const roundJob = auth
     ? portObserver
         .observeExits()
         .then(() => authorization.qualifyPixivPorts(auth.accountUid))
+        .then(() => artistRenameJob.run())
+        .catch((err) => console.error('artist rename startup failed', err))
         .then(() => startupRefresh.startRound())
         .then(() => crawlStartup.register())
         .then(() => crawlWiring.engine.runTasks())
         .then(() => crawlWiring.pump())
-    : Promise.resolve(startupRefresh.startRound())
+    : Promise.resolve()
+        .then(() => artistRenameJob.run())
+        .catch((err) => console.error('artist rename startup failed', err))
+        .then(() => startupRefresh.startRound())
         .then(() => crawlStartup.register())
         .then(() => crawlWiring.engine.runTasks())
         .then(() => crawlWiring.pump());

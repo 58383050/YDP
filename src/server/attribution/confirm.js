@@ -24,6 +24,32 @@ function numericSubjectPid(item) {
   return /^\d+$/.test(item.subjectKey) ? Number(item.subjectKey) : null;
 }
 
+// PF-005：明确证据只读事项自身 append-only evidence，不看决策历史或最近一条结论。
+// 能证明身份修正的只有来源事实本身：type 只认 source（历史条目可省略 type），且必须携带
+// sourceId／authorUid 这类可回查的来源标识；participant_update 等审计元数据不构成证据。
+const CORRECTION_EVIDENCE_TYPE = 'source';
+
+function correctionSourceFacts(entry) {
+  if (!entry || typeof entry !== 'object') return null;
+  if (entry.type !== undefined && entry.type !== CORRECTION_EVIDENCE_TYPE) return null;
+  const sourceId = typeof entry.sourceId === 'string' ? entry.sourceId.trim() : '';
+  const authorUid = typeof entry.authorUid === 'string' ? entry.authorUid.trim() : '';
+  return sourceId === '' && authorUid === '' ? null : { sourceId, authorUid };
+}
+
+export function hasExplicitCorrectionEvidence(item) {
+  return item.evidence.some((entry) => correctionSourceFacts(entry) !== null);
+}
+
+// PF-005 的修正对象是来源账号 P UID 与其 D 标签；两条路径共用这一识别面。
+// account_ownership 的 P UID 修正用 p:<id>／u-(p|d)-；artist_label 的 D 标签修正用 u-d-。
+// 作品 PID 上的 artist_label 是普通建关联，不属于人工修正，不能误拦。
+export function isCorrectionItem(item) {
+  if (item.kind === 'artist_label') return /^u-d-/i.test(item.subjectKey);
+  if (item.kind !== 'account_ownership') return false;
+  return /^p:\d+$/.test(item.subjectKey) || /^u-(p|d)-/i.test(item.subjectKey);
+}
+
 // 495/G516 闸门唯一口径：只拦「新增可信归属」的 confirm；人工解除/裁决（unlink、dispute、
 // 社团指定、source_conflict 裁决关闭）是冲突的合法出口，不拦（G509 解除与替换分开、
 // G517 社团指定即裁决、G516 裁决不永久挂起）。闸门覆盖本次写入的全部受影响 pid（482 目标也查）。
@@ -77,20 +103,35 @@ export function confirmWorkOwner({ attributionRepo, identityRepo }, item, payloa
 export function confirmArtistLabel({ attributionRepo, identityRepo }, item, payload) {
   const { snap, taken } = makeSnaps(attributionRepo);
   const { action, correctArtistId, wrongArtistId } = payload;
+  const correction = isCorrectionItem(item);
   const pid = numericSubjectPid(item);
   let before;
   let effect;
   if (action === 'confirm_artist') {
     if (!identityRepo.getArtist(correctArtistId)) throw badRequest('unknown_artist');
-    assertNotGated(attributionRepo, pid);
-    snap(pid);
-    before = { ownership: taken(), itemStatus: item.status };
-    effect = ownership.applyOwnerDecision(attributionRepo, {
-      pid,
-      setMainArtist: correctArtistId,
-      addParticipants: [correctArtistId],
-      removeParticipants: wrongArtistId ? [wrongArtistId] : [],
-    });
+    if (correction) {
+      const accountUid = item.subjectKey.slice('u-d-'.length);
+      const accounts = identityRepo.listAccountsByPlatformUid('d', accountUid)
+        .map((account) => ({ id: account.id, artistId: account.artist_id }));
+      before = { accounts, itemStatus: item.status };
+      const result = writeBinding(identityRepo, {
+        artistId: correctArtistId,
+        platform: 'd',
+        accountUid,
+        origin: 'manual',
+      });
+      effect = { accountId: result.account.id, created: result.created === true };
+    } else {
+      assertNotGated(attributionRepo, pid);
+      snap(pid);
+      before = { ownership: taken(), itemStatus: item.status };
+      effect = ownership.applyOwnerDecision(attributionRepo, {
+        pid,
+        setMainArtist: correctArtistId,
+        addParticipants: [correctArtistId],
+        removeParticipants: wrongArtistId ? [wrongArtistId] : [],
+      });
+    }
     attributionRepo.setItemStatus(item.id, 'resolved');
   } else if (action === 'block') {
     if (!identityRepo.getArtist(wrongArtistId)) throw badRequest('unknown_artist');

@@ -37,7 +37,7 @@ test('GM-291/seq 591 改名遇真实 UNIQUE 冲突致事务失败后权威回退
 
 test('GM-291/seq 591 改名链回退失败原样上抛 UndoFailure，不收成 continueOnOldDir:true 普通重试结果', (t) => {
   // 注入器：repo.transaction 在真实写入后抛错以触发「搬移完成后」的权威回退；
-  // fs.renameSync 只在回退方向（新目录 → 旧目录）抛错使 undoMoves 失败，正向 moveAll 放行。
+  // fs.renameSync 只在回退方向（新目录 → 旧目录）抛错使操作日志回退失败，正向移动放行。
   function install(services, libraryRoot) {
     const newDir = path.join(libraryRoot, '新名');
     const realTransaction = services.repo.transaction;

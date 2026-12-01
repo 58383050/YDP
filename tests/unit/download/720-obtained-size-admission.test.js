@@ -4,12 +4,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { downloadFixture, request, tick } from './_fixture.js';
+import { downloadFixture, request } from './_fixture.js';
+import { reach } from '../../_download-task-wait.mjs';
 import { assertOriginalAdmission } from '../../../src/server/download/size-admission.js';
-
-async function until(done) {
-  for (let i = 0; i < 500 && !done(); i += 1) await tick();
-}
 
 function pngOf(width, height) {
   return sharp({ create: { width, height, channels: 3, background: { r: 1, g: 2, b: 3 } } })
@@ -29,7 +26,7 @@ test('720 宽度不足 1700 视为错误规格：不落盘并走任务重试，�
   const { task } = await f.controls.request(request());
   const target = path.join(f.libraryRoot, task.target_rel_path);
 
-  await until(() => f.repo.getTask(task.id).status !== 'running');
+  await reach(f.repo, task.id, 'failed');
   const rejected = f.repo.getTask(task.id);
   assert.equal(rejected.status, 'failed', '1699x770 不合格');
   assert.equal(rejected.attempts, 1);
@@ -38,7 +35,7 @@ test('720 宽度不足 1700 视为错误规格：不落盘并走任务重试，�
 
   bytes = ok;
   await f.schedule.flush();
-  await until(() => f.repo.getTask(task.id).status === 'completed');
+  await reach(f.repo, task.id, 'completed');
   assert.equal(f.repo.getTask(task.id).status, 'completed', '重试取得达标尺寸后完成');
   assert.equal(fs.statSync(target).size, ok.length);
 });
@@ -50,7 +47,7 @@ test('720 高度不足 770 视为错误规格：不落盘', async (t) => {
   });
   f.service.start();
   const { task } = await f.controls.request(request());
-  await until(() => f.repo.getTask(task.id).status !== 'running');
+  await reach(f.repo, task.id, 'failed');
   const row = f.repo.getTask(task.id);
   assert.equal(row.status, 'failed');
   assert.ok(row.attempts >= 1);
@@ -65,7 +62,7 @@ test('720 宽高同时达到 1700x770 才完成并原字节落盘', async (t) =>
   });
   f.service.start();
   const { task } = await f.controls.request(request());
-  await until(() => f.repo.getTask(task.id).status === 'completed');
+  await reach(f.repo, task.id, 'completed');
   const row = f.repo.getTask(task.id);
   assert.equal(row.status, 'completed');
   assert.deepEqual(fs.readFileSync(path.join(f.libraryRoot, row.target_rel_path)), ok);

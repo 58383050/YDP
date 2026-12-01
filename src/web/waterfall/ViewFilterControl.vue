@@ -7,16 +7,16 @@
     <button
       type="button"
       class="wf-filter__mode"
-      :class="{ 'wf-filter__mode--active': strict === 'strict' }"
+      :class="{ 'wf-filter__mode--active': strict === mode.strict }"
       data-testid="filter-strict"
-      @click="$emit('change', 'strict')"
+      @click="$emit('change', mode.strict)"
     >严格</button>
     <button
       type="button"
       class="wf-filter__mode"
-      :class="{ 'wf-filter__mode--active': strict === 'lenient' }"
+      :class="{ 'wf-filter__mode--active': strict === mode.lenient }"
       data-testid="filter-lenient"
-      @click="$emit('change', 'lenient')"
+      @click="$emit('change', mode.lenient)"
     >宽松</button>
     <button type="button" class="wf-filter__mode" data-testid="filter-blacklist" @click="$emit('open-blacklist')">
       黑名单
@@ -29,6 +29,7 @@
 <script>
 import tokens from '../shell/tokens.json';
 import { setRestorePanelOpen } from '../shell/store.js';
+import { STRICT_MODE } from '../../shared/display-prefs.js';
 
 const WF = tokens.waterfall;
 
@@ -37,6 +38,7 @@ export default {
   props: {
     strict: { type: String, default: '' },
   },
+  data: () => ({ mode: STRICT_MODE }),
   methods: {
     openRestore() {
       setRestorePanelOpen(true);

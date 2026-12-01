@@ -1,0 +1,130 @@
+{
+  "batch": "B11",
+  "rows": {
+    "7": {
+      "id": "G-CAND-07",
+      "loc": "tests/unit/b11/7-no-source-write.test.mjs",
+      "plan": "不提供向来源站登录账户收藏、点赞或投票的写入操作；不改变本地单张图片下载、画师与作品管理、原图路径保护与已锁定的外部原站直达链接。",
+      "ev": "tests/unit/b11/7-no-source-write.test.mjs",
+      "status": "已实现"
+    },
+    "8": {
+      "id": "G-CAND-08",
+      "loc": "tests/unit/b11/8-no-popular-pool.test.mjs",
+      "plan": "不提供来源站全站热门榜与作品池（Pool）列表／详情的独立浏览入口，也不另作后台抓取来源；保留段中的「画师来源主页直达链接」属 seq 830，已移交 @B12。",
+      "ev": "tests/unit/b11/8-no-popular-pool.test.mjs",
+      "status": "待依赖",
+      "depends": [
+        "@B12"
+      ]
+    },
+    "16": {
+      "id": "G-CAND-21",
+      "loc": "tests/integration/b11/16-no-library-scale.test.mjs",
+      "plan": "不新增图库数量／规模统计（不新增已入库作品总数、按图源作品数量、按画师作品数量的独立汇总入口与视图）；保留既有抓取任务进度、状态、必要运行计数与错误诊断。证据为禁止面扫描守卫；二审 r2 指出其夹具以桩件供方替代真实响应，真实出面证据待 B12 库面收敛后补强（观察项，用户 2026-11-29 裁定不阻断）。",
+      "ev": "tests/integration/b11/16-no-library-scale.test.mjs",
+      "status": "已实现"
+    },
+    "28": {
+      "id": "G-CAND-33",
+      "loc": "tests/unit/b11/28-no-auto-hibernate.test.mjs",
+      "plan": "不新增所有任务完成后自动让 Windows 休眠；S12 安全退出与 Q316-A 失败持续重试不变。",
+      "ev": "tests/unit/b11/28-no-auto-hibernate.test.mjs",
+      "status": "已实现"
+    },
+    "33": {
+      "id": "G-CAND-38",
+      "loc": "tests/unit/b11/33-no-version-check.test.mjs",
+      "plan": "不新增正式版本的主动检查与提醒；维持手动查看发布记录、现有应用启动与运行健康管理。",
+      "ev": "tests/unit/b11/33-no-version-check.test.mjs",
+      "status": "已实现"
+    },
+    "40": {
+      "id": "G-CAND-45",
+      "loc": "tests/unit/b11/40-no-sleep-prevention.test.mjs",
+      "plan": "不新增批量下载期间阻止 Windows 自动进入睡眠的系统级唤醒申请；用户设置与 Q280 意外中断恢复、Q316-A 失败持续重试均不受影响。",
+      "ev": "tests/unit/b11/40-no-sleep-prevention.test.mjs",
+      "status": "已实现"
+    },
+    "44": {
+      "id": "G-CAND-49",
+      "loc": "tests/unit/b11/44-localhost-only.test.mjs",
+      "plan": "不增加手机经局域网浏览器只读查看电脑图库的功能；不影响本机管理及已锁定的备份与迁移。",
+      "ev": "tests/unit/b11/44-localhost-only.test.mjs",
+      "status": "已实现"
+    },
+    "78": {
+      "id": "G-CAND-84",
+      "loc": "tests/unit/b11/78-no-tray-autostart.test.mjs",
+      "plan": "不增加 Windows 系统托盘驻留与托盘恢复窗口入口；继续使用既有浏览器窗口与软件自有后端。GM-214 开机自启禁令不变，S12 安全退出须停止本应用前后端并安全保存任务状态；「无托盘」不推导后端须随标签关闭或取消后台任务。",
+      "ev": "tests/unit/b11/78-no-tray-autostart.test.mjs",
+      "status": "已实现"
+    },
+    "81": {
+      "id": "G-CAND-87",
+      "loc": "tests/integration/b11/81-no-rights-fields.test.mjs",
+      "plan": "不新增为每张作品另设许可类型、再分发／商用条件、署名要求及来源证明等独立权利管理字段、视图或索引；保留来源平台、画师归属、作品身份等既有资料，不重新加入 G-CAND-59 已否决的原图旁侧元数据文件；不存储权利字段不等于取得再分发许可。",
+      "ev": "tests/integration/b11/81-no-rights-fields.test.mjs",
+      "status": "已实现"
+    },
+    "82": {
+      "id": "G-CAND-88",
+      "loc": "tests/integration/b11/82-migration-rollback.test.mjs",
+      "plan": "不新增版本检查、自动检测、官方发布提醒或自动升级；用户自行查看正式发布渠道。GM-176 数据升级与旧管理数据迁移前的强制安全快照与整体回滚仍保持，不影响用户主动升级。",
+      "ev": "tests/integration/b11/82-migration-rollback.test.mjs",
+      "status": "已实现"
+    },
+    "1039": {
+      "id": "G12",
+      "loc": "tests/unit/b11/1039-no-work-title.test.mjs",
+      "plan": "旧项目没有作品标题内容：不假设存在标题字段或页面；元数据同步只覆盖标签等网站实际存在的字段（缺席段已由守卫用例证明）。正向「标签同步生效」依赖 @B02 的标签写入链（B02 fill 604/609/610/611 未实现，\u0007pplyTagsFromVisit 无生产调用方）。",
+      "ev": "tests/unit/b11/1039-no-work-title.test.mjs",
+      "status": "待依赖",
+      "depends": [
+        "@B02"
+      ]
+    },
+    "1074": {
+      "id": "RUN-08",
+      "loc": "tests/unit/b11/1074-no-legacy-premises.test.mjs",
+      "plan": "不实施已撤销的跨画师共享专项、不做 AI 图片特殊分类、不新增软件内删除原图；外部删除原图后主动重下成功须更新已下载状态。",
+      "ev": "tests/unit/b11/1074-no-legacy-premises.test.mjs",
+      "status": "已实现"
+    },
+    "1080": {
+      "id": "RUN-14",
+      "loc": "tests/unit/b11/1080-no-title-sync.test.mjs",
+      "plan": "不创建作品标题字段或标题同步功能（缺席段已由 SQLite schema 与适配器守卫证明）；「标签及现有真实元数据正常更新」依赖 @B02 的标签写入链（B02 fill 604/609/610/611 未实现）。",
+      "ev": "tests/unit/b11/1080-no-title-sync.test.mjs",
+      "status": "待依赖",
+      "depends": [
+        "@B02"
+      ]
+    },
+    "1093": {
+      "id": "S05",
+      "loc": "tests/unit/b11/1093-no-version-compare.test.mjs",
+      "plan": "移除独立的完整图片版本对照工具与用户入口（叠图、左右并排、闪烁切换、对比专用对齐控件、独立对比页）；保留相似簇与错图审核所需的人工判断查看与证据路径，不借此重建对照工具。",
+      "ev": "tests/unit/b11/1093-no-version-compare.test.mjs",
+      "status": "已实现"
+    },
+    "1106": {
+      "id": "S12-A",
+      "loc": "tests/unit/b11/1106-no-manual-restart.test.mjs",
+      "plan": "取消「重启当前瀑布流」的手动重启按钮与独立入口；保留「退出 Grill-me」的安全停止，异常自动恢复、失败重试与下次启动续接继续有效，主动退出后不自动拉起，内部故障自愈的受控恢复不受影响。",
+      "ev": "tests/unit/b11/1106-no-manual-restart.test.mjs",
+      "status": "已实现"
+    },
+    "1107": {
+      "id": "S13",
+      "loc": "tests/unit/b11/1107-no-manual-supplement.test.mjs",
+      "plan": "取消「检查此画师的补充源」单画师手动触发与手动排队入口，不再经 u-supp-start 提交人工 supplement-crawl（缺席段已证明）；保留段「手动历史全量重扫」当前只有服务端 POST /api/crawl/rescan，src/web 无调用方、用户入口待 @B04；账号范围段依赖 @B02 标签/元数据写入链收敛。",
+      "ev": "tests/unit/b11/1107-no-manual-supplement.test.mjs",
+      "status": "待依赖",
+      "depends": [
+        "@B02",
+        "@B04"
+      ]
+    }
+  }
+}

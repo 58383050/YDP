@@ -1,8 +1,8 @@
 <template>
   <!-- B05 M2 黑名单模态（方案 §6.1 BlacklistModal.vue；seq 4 UI 段：名单复制/导入/增删；
        复用 SourceManagerModal 同类构件——自绘遮罩居中模态、Esc 只关模态）。过滤判定唯一
-       权威在服务端 WF/FLT:applyBlacklist（本面只读写名单）；导入文本经既有 PUT 端点由
-       WF/PREF:importBlacklist 唯一规范化（M2 seq 4 接线），前端不复制拆分逻辑。 -->
+       权威在服务端 WF/FLT:applyBlacklist（本面只读写名单）；增删只提交改过的词（PATCH），
+       剪贴板导入整份替换（PUT），由 WF/PREF:importBlacklist 唯一规范化，前端不复制拆分逻辑。 -->
   <div class="blacklist-modal" :style="cssVars" data-testid="blacklist-modal" role="dialog" aria-modal="true">
     <div class="blacklist-modal__mask" data-testid="blacklist-mask" @click="$emit('close')"></div>
     <div class="blacklist-modal__dialog">
@@ -74,8 +74,12 @@ export default {
     },
   },
   created() {
-    // 写入链尾：名单写入的唯一顺序载体（见 enqueue）。不在 data 里——它不参与渲染。
+    // 写入链尾：名单写入的唯一顺序载体（见 enqueue）。以下各项不参与渲染，不放 data。
     this.writes = Promise.resolve();
+    // 增删意图为 [词, true＝加入／false＝移除]。
+    this.queued = []; // 已操作、其写入尚未完成的意图，按操作次序
+    this.failed = new Map(); // 发送失败、随下一次增删重发的意图
+    this.reads = 0; // 读取序号：成功写入后，写入前发出的读取作废
     this.reload();
     this.onKey = (e) => {
       if (e.key === 'Escape') this.$emit('close'); // Esc 只关模态（同类构件一致）
@@ -86,72 +90,104 @@ export default {
     document.removeEventListener('keydown', this.onKey);
   },
   methods: {
+    // 界面名单＝已存名单叠上尚未落库的增删。缺失值（从未配置）＝空名单；已有值必为 JSON
+    // 数组（写入全部经服务端规范化），不为不可能的坏值预置回退。
+    show(stored) {
+      const saved = stored ? JSON.parse(stored) : [];
+      const unsaved = new Map([...this.failed, ...this.queued]);
+      this.list = [
+        ...saved.filter((word) => unsaved.get(word) !== false),
+        ...[...unsaved].filter(([word, add]) => add && !saved.includes(word)).map(([word]) => word),
+      ];
+    },
     async reload() {
+      const request = ++this.reads;
       const res = await fetch('/api/ui-prefs/waterfall_blacklist');
       if (!res.ok) {
         this.message = `读取失败（HTTP ${res.status}）`;
         return;
       }
       const body = await res.json();
-      // 缺失值（从未配置）＝空名单；已有值必为 JSON 数组——生产写入全部经服务端
-      // WF/PREF:validatePrefValue 规范化后才落库（prefs.js 唯一写者），读取面不为上游
-      // 不可能产出的坏值预置回退（第 4 项：不写不可达分支）。
-      this.list = body.value ? JSON.parse(body.value) : [];
+      if (request === this.reads) this.show(body.value);
     },
-    async put(value) {
+    // 返回写入后的已存值；失败明示并返回 null。
+    async send(method, payload) {
       let res;
       try {
         res = await fetch('/api/ui-prefs/waterfall_blacklist', {
-          method: 'PUT',
+          method,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value }),
+          body: JSON.stringify(payload),
         });
       } catch {
         // 网络层失败（服务不可达/重启）：只判这一次编辑，串行链继续——不因一次断网终止本模态的保存能力。
         this.message = '保存失败（网络异常）';
-        return false;
+        return null;
       }
       if (!res.ok) {
         this.message = `保存失败（HTTP ${res.status}）`; // 失败必须明示（§5 api.js 同口径）
-        return false;
+        return null;
       }
       this.message = '';
-      return true;
+      return (await res.json()).value;
     },
-    // 保存名单（编辑面的唯一提交入口）：写入串行——后一次提交排在前一次落库之后发出，
-    // 携带的是该次编辑当时的名单。交错的添加/删除因此不会被较早的请求覆盖；名单仍只有
-    // this.list 一份，不另存待生效副本、不新建通用队列层。
-    enqueue(value) {
-      this.writes = this.writes.then(async () => {
-        if (await this.put(value)) this.onSaved();
-      });
+    // 写入串行：后一次提交排在前一次落库之后发出。
+    enqueue(write) {
+      this.writes = this.writes.then(write);
       return this.writes;
     },
-    persist() {
-      return this.enqueue(this.list.slice()); // 快照该次编辑的名单，避免后续 push 改写已排队的值
+    // 写入成功：按返回值重画并通知视图重建。
+    settle(stored) {
+      this.reads += 1;
+      this.show(stored);
+      this.onSaved();
+    },
+    // 一次增删只带自己的意图，外加排在它之前发送失败的；之后的操作归它们自己的写入。
+    // 服务端把改动并入当前名单。
+    submit(word, add) {
+      const intent = [word, add];
+      this.queued.push(intent);
+      return this.enqueue(async () => {
+        const changes = new Map([...this.failed, intent]);
+        const words = (added) => [...changes].filter(([, value]) => value === added).map(([key]) => key);
+        const stored = await this.send('PATCH', { changes: { add: words(true), remove: words(false) } });
+        this.queued.shift(); // 写入串行，队首就是本次意图
+        this.failed = stored === null ? changes : new Map();
+        if (stored !== null) this.settle(stored);
+      });
     },
     async add() {
       const word = this.draft.trim();
       if (word === '') return;
       if (!this.list.includes(word)) this.list.push(word);
       this.draft = '';
-      await this.persist();
+      await this.submit(word, true);
     },
     async remove(word) {
       this.list = this.list.filter((w) => w !== word);
-      await this.persist();
+      await this.submit(word, false);
     },
     // 复制/导出（seq 4）：名单→多行文本（每行一词、保持顺序）——本方法即该格式的唯一实现。
     async copy() {
       await navigator.clipboard.writeText(this.list.map((w) => String(w)).join('\n'));
       this.message = '名单已复制到剪贴板';
     },
-    // 导入（seq 4）：剪贴板多行文本原样 PUT——按行拆分/去空白/去重保序的唯一实现 =
-    // WF/PREF:importBlacklist（服务端 validatePrefValue 字符串分支，M2 seq 4 接线）。
-    async importClipboard() {
-      const text = await navigator.clipboard.readText();
-      await this.enqueue(text); // 原文交服务端唯一规范化（成功时已回调 onSaved）
-      await this.reload(); // 回读规范化后的名单
+    // 导入（seq 4）：用户明确整份替换——剪贴板原文 PUT，按行拆分/去空白/去重保序的唯一实现＝
+    // 服务端 importBlacklist。点击时即排队（读剪贴板的耗时不改变操作次序）；成功后，排在它
+    // 之前而未落库的增删作废。
+    importClipboard() {
+      const reading = navigator.clipboard.readText().catch(() => null);
+      return this.enqueue(async () => {
+        const text = await reading;
+        if (text === null) {
+          this.message = '读取剪贴板失败';
+          return;
+        }
+        const stored = await this.send('PUT', { value: text });
+        if (stored === null) return;
+        this.failed = new Map();
+        this.settle(stored);
+      });
     },
   },
 };

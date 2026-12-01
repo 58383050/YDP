@@ -89,6 +89,8 @@ const EXPECTED_TABLES = [
   'society_relation',
   'source_adapter',
   'source_priority',
+  // B08（seq 1 / G-CAND-01）：普通补源提醒暂缓
+  'source_reminder_snooze',
   // B04（014_ui_pref）：UI 偏好表（M4；唯一写者 crawl/ui-prefs.js）
   'ui_pref',
   'work',

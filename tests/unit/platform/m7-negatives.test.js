@@ -110,6 +110,8 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     '/api/platform/login', // 1098 发起与状态轮询
     '/api/platform/connection', // 815/816 ping
     '/api/settings/source-priorities', // B10：读取，或显式保存三套排序
+    // B10 登记（seq 84）：偏好设置包——仅用户点击导出、选文件预览、点击应用时触发，不随加载发起。
+    '/api/settings/preference-package',
     '/api/accounts', // 既有出口（B03 画面板右键动作 POST /api/accounts/:id/action，非抓取触发）
     '/api/ai-proposals', // 既有出口（B03 审核工作台 AI 闸门裁决）
     '/api/review', // 既有出口（B03 审核工作台清单/裁决/撤销/导入导出）

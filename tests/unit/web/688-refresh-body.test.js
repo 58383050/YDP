@@ -51,8 +51,11 @@ test('688 两个回全流首屏入口都走 keepPosition: false，且只有它�
   assert.equal(withoutAnchor.length, 2, '整轮完成与筛选切换各一处');
   const owners = withoutAnchor
     .map((call) => pageSource.slice(Math.max(0, call.index - 400), call.index))
-    .map((before) => (before.match(/applySimilarityCompletion|onStrictChange/g) ?? []).pop());
-  assert.deepEqual(owners.sort(), ['applySimilarityCompletion', 'onStrictChange'], '两处须分别属于这两个入口');
+    .map((before) => (before.match(/applySimilarityCompletion|rebuildFromTop/g) ?? []).pop());
+  assert.deepEqual(owners.sort(), ['applySimilarityCompletion', 'rebuildFromTop'], '两处须分别属于这两个入口');
+  // 筛选切换的两条来路（手动点击与偏好包导入）都经同一个回顶重建。
+  assert.match(pageSource, /async onStrictChange\(value\)(?:(?!\n    async )[\s\S])*await this\.rebuildFromTop\(\);/);
+  assert.match(pageSource, /'wf\.strictRevision': 'rebuildFromTop'/);
   // 其余 refreshView 调用一律保位（缺省 true）：名单变更回执走这条。定义本身已移入
   // refresh-channel.js，故本页出现数＝2 个回顶入口＋1 个保位入口。
   assert.equal([...pageSource.matchAll(/refreshView\(/g)].length, withoutAnchor.length + 1, '2 个回顶入口＋1 个保位入口');

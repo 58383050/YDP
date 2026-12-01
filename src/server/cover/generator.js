@@ -2,6 +2,7 @@
 // 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
 // 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
 import { createCoverFetcher } from './fetcher.js';
+import { decodeProbe } from '../image/format.js';
 
 function keyOf(workId, pageKey = null) {
   return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}`;
@@ -54,6 +55,19 @@ export function createCoverGenerator({
     return artistEpoch.get(artistId) ?? 0;
   }
 
+  // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
+  // metadata() 仍成功，必须做整像素解码（stats）才能识别；损坏即返回 null 走单次重建。
+  async function readUsableCache(workId, pageKey) {
+    const cached = cache.read(workId, pageKey);
+    if (!cached) return null;
+    try {
+      await decodeProbe(cached.bytes, { full: true });
+      return cached;
+    } catch {
+      return null;
+    }
+  }
+
   function clearRetry(key) {
     const entry = retryEntries.get(key);
     if (!entry) return;
@@ -77,8 +91,10 @@ export function createCoverGenerator({
 
   async function generateAndCache(workId, pageKey, poolTier, onWaiter) {
     const pk = normPageKey(pageKey);
-    const cached = cache.read(workId, pk);
-    if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+    const cached = await readUsableCache(workId, pk);
+    if (cached) {
+      return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+    }
 
     const facts = factsOf(workId, pk);
     if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: false };
@@ -179,13 +195,17 @@ export function createCoverGenerator({
 
   async function getCover({ workId, pageKey = null }) {
     const pk = normPageKey(pageKey);
-    const cached = cache.read(workId, pk);
-    if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
     const running = inflight.get(keyOf(workId, pk));
     if (!running && isImportPending()) {
+      // PF-056：等待期先同步占位，避免缓存解码期间重复入队；命中后撤销占位。
       const key = keyOf(workId, pk);
-      if (!visibleQueue.some(item => keyOf(item.workId, item.pageKey) === key)) {
+      if (!visibleQueue.some((item) => keyOf(item.workId, item.pageKey) === key)) {
         visibleQueue.push({ workId, pageKey: pk });
+      }
+      const cached = await readUsableCache(workId, pk);
+      if (cached) {
+        visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+        return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
       }
       return { ok: false, reason: 'cover_unavailable' };
     }

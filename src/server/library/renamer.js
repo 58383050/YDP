@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { badRequest } from '../errors.js';
 import { listSubdirs } from './directory.js';
-import { UndoFailure, undoMoves, moveAll } from './rename-undo.js';
+import { UndoFailure, applyOperation, undoOperations } from './rename-undo.js';
 import { planPackageLink } from './package-link.js';
 import { groupsOf, groupDir, filePlan, planSource } from './rename-plan.js';
 import { toFolderName, rel } from './naming.js';
@@ -19,21 +19,18 @@ function fileNamesIn(fsOps, dir) {
   );
 }
 
-function removeIfEmpty(fsOps, dir) {
-  if (fsOps.readdirSync(dir).length === 0) fsOps.rmdirSync(dir);
-}
-
-export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) => setTimeout(fn, 0) }) {
+export function createRenamer({
+  repo,
+  pathConfig,
+  fsOps = fs,
+  schedule = (fn) => setTimeout(fn, 0),
+}) {
   let pendingRename = null;
 
   function root() {
     return pathConfig.root();
   }
 
-  // 后台重试的异常接收边界：定时器责任层承接 retryPendingRename 逃逸的异常（UndoFailure 等），
-  // 收敛为可观察的失败终态——错误写入 pending 可见、不再排队重试、任务仍留在 pending 不丢；
-  // 不伪报成功、不重新吞成 continueOnOldDir:true 普通重试结果；默认调度（setTimeout）下进程存活。
-  // 前台调用（renameArtistFolder / retryPendingRename 直接调用）语义不变，异常仍上抛给调用方。
   function runBackgroundRetry() {
     try {
       return retryPendingRename();
@@ -42,86 +39,101 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     }
   }
 
-  // 567 [选择](11) / 589 / 593：先建新名再切换，失败保留原名。
-  function doRename({ artistId, folderRelPath, newFolderName, standardName, oldNames }) {
+  function doRename({
+    artistId, folderRelPath, newFolderName, standardName, oldNames, operations = [], commitDb = true,
+    replayLog = true,
+  }) {
     const oldDir = path.join(root(), folderRelPath);
     const newDir = path.join(root(), newFolderName);
-    if (newDir === oldDir) return { renamed: false, files: [], from: folderRelPath, to: newFolderName };
+    if (newFolderName === folderRelPath) return { renamed: false, files: [], from: folderRelPath, to: newFolderName, operations };
     if (fsOps.existsSync(newDir)) throw new Error('target_folder_exists');
-    // 失败收复共用的状态：moves / oldDirs / moveCompleted 在 try 内填充，catch 按同一份状态收复。
-    // 包根移动与图库移动同批执行、同批回退（allMoves），登记路径只随图库 moves 更新。
-    const moves = [];
-    let allMoves = [];
-    let link = null;
-    let oldDirs = [];
-    let moveCompleted = false;
-    // 目标目录是否由本次调用自建：只有自建且为空，收复时才允许删除；非自建 / 非空一律保留。
-    let createdNewDir = false;
     try {
-      // 目标目录创建及其后的枚举纳入本次收复范围：mkdirSync 之后任一失败（含一次性枚举故障）
-      // 都进同一 catch，走既有失败语义，不为枚举失败另建第二套回退。
-      fsOps.mkdirSync(newDir);
-      createdNewDir = true;
       const groups = groupsOf(fsOps, oldDir);
-      // 改名失败回退时按此重建旧目录（含一层空子目录），与合并回退的 sourceDirs 同一口径。
-      oldDirs = groups.map((g) => groupDir(oldDir, g));
-      // 每组在目标侧先建同名目录：空子目录随改名一并保留（D019:42 同一结构口径）。
-      for (const group of groups) {
-        const toDir = groupDir(newDir, group);
-        if (group !== '') fsOps.mkdirSync(toDir);
-      }
-      for (const p of planSource(fsOps, oldDir, { standardName, oldNames })) {
-        moves.push({
-          from: path.join(groupDir(oldDir, p.group), p.from),
-          to: path.join(groupDir(newDir, p.group), p.to),
-          oldRel: rel(folderRelPath, p.group, p.from),
-          newRel: rel(newFolderName, p.group, p.to),
-        });
-      }
-      link = planPackageLink(fsOps, {
+      const galleryMoves = planSource(fsOps, oldDir, { standardName, oldNames }).map((p) => ({
+        from: path.join(groupDir(oldDir, p.group), p.from),
+        to: path.join(groupDir(newDir, p.group), p.to),
+        oldRel: rel(folderRelPath, p.group, p.from),
+        newRel: rel(newFolderName, p.group, p.to),
+      }));
+      const galleryFrom = new Set(galleryMoves.map((move) => path.resolve(move.from)));
+      // 一层子目录已由 groups 规划（建目录＋删旧目录），残料遍历不再重复登记同一层。
+      const groupDirs = new Set(groups.filter((group) => group !== ''));
+      const residualDirs = [];
+      const residualMoves = [];
+      const collectResidual = (relative) => {
+        for (const entry of fsOps.readdirSync(path.join(oldDir, relative), { withFileTypes: true })) {
+          const child = path.join(relative, entry.name);
+          if (entry.isDirectory()) {
+            if (!groupDirs.has(child)) residualDirs.push(child);
+            collectResidual(child);
+          } else if (!galleryFrom.has(path.resolve(path.join(oldDir, child)))) {
+            residualMoves.push({ from: path.join(oldDir, child), to: path.join(newDir, child) });
+          }
+        }
+      };
+      collectResidual('');
+      const link = planPackageLink(fsOps, {
         packageRoot: pathConfig.packageRoot(),
         sourceFolders: [folderRelPath], targetName: newFolderName, standardName, oldNames, exclusive: true,
       });
-      link.prepare();
-      allMoves = [...moves, ...link.moves];
-      moveAll(fsOps, allMoves);
-      moveCompleted = true;
-      // 旧目录各组此时已空；先删子目录再删顶层，完成「切换」。
+      applyOperation(fsOps, operations, { from: '', to: newDir, kind: 'mkdir' });
       for (const group of groups) {
-        if (group !== '') removeIfEmpty(fsOps, groupDir(oldDir, group));
+        if (group !== '') applyOperation(fsOps, operations, { from: '', to: groupDir(newDir, group), kind: 'mkdir' });
       }
-      fsOps.rmdirSync(oldDir);
-      link.finish();
-      // 593(3)：记录中的路径同步更新。
-      repo.transaction(() => {
+      for (const dir of link.targetDirs) applyOperation(fsOps, operations, { from: '', to: dir, kind: 'mkdir' });
+      for (const move of galleryMoves) applyOperation(fsOps, operations, { ...move, kind: 'move' });
+      for (const dir of residualDirs) applyOperation(fsOps, operations, { from: '', to: path.join(newDir, dir), kind: 'mkdir' });
+      for (const move of residualMoves) applyOperation(fsOps, operations, { ...move, kind: 'move' });
+      for (const move of link.moves) applyOperation(fsOps, operations, { ...move, kind: 'move' });
+      for (const dir of [...residualDirs].sort((a, b) => b.length - a.length)) {
+        applyOperation(fsOps, operations, {
+          from: path.join(oldDir, dir), to: '', kind: 'rmdir-source', mustEmpty: true,
+        });
+      }
+      for (const dir of [...link.sourceDirs].reverse()) {
+        applyOperation(fsOps, operations, { from: dir, to: '', kind: 'rmdir-source', mustEmpty: true });
+      }
+      for (const group of [...groups].reverse()) {
+        if (group !== '') {
+          applyOperation(fsOps, operations, {
+            from: groupDir(oldDir, group), to: '', kind: 'rmdir-source', mustEmpty: true,
+          });
+        }
+      }
+      applyOperation(fsOps, operations, { from: oldDir, to: '', kind: 'rmdir-source', mustEmpty: true });
+      const commitPaths = () => {
         repo.setFolderRelPath(artistId, newFolderName);
-        for (const m of moves) {
-          const f = repo.getFile(artistId, m.oldRel);
-          if (f) repo.setFileRelPath(f.id, m.newRel);
+        for (const move of galleryMoves) {
+          const f = repo.getFile(artistId, move.oldRel);
+          if (f) repo.setFileRelPath(f.id, move.newRel);
         }
-      });
-      return { renamed: true, files: moves.length, from: folderRelPath, to: newFolderName };
+      };
+      if (commitDb) repo.transaction(commitPaths);
+      else commitPaths();
+      return {
+        renamed: true,
+        files: galleryMoves.length,
+        from: folderRelPath,
+        to: newFolderName,
+        operations,
+      };
     } catch (err) {
-      // 与合并路径同契约：回退失败（UndoFailure）原样上抛，不清理、不收敛为普通重试结果。
       if (err instanceof UndoFailure) throw err;
-      // 搬移完成后的失败（删旧目录 / repo.transaction）：按 moves 逆序把文件搬回旧目录、
-      // 重建旧目录（含一层空子目录），文件系统回到改名前的「仍是原名」状态后，
-      // continueOnOldDir:true 的承诺才成立；回退自身失败抛 UndoFailure 原样上抛（不清理、不返回）。
-      if (moveCompleted) undoMoves(fsOps, allMoves, allMoves.length, [...oldDirs, ...link.sourceDirs]);
-      link?.discard();
-      if (createdNewDir && fsOps.existsSync(newDir)) {
-        // 失败收敛为「仍是原名」：仅清掉本次自建且已空的目标目录（非空 / 非自建一律保留）。
-        for (const group of listSubdirs(fsOps, newDir)) {
-          try { removeIfEmpty(fsOps, groupDir(newDir, group)); } catch { /* 非空则保留 */ }
-        }
-        try { fsOps.rmdirSync(newDir); } catch { /* 非空则保留，由重试/人工处理 */ }
-      }
+      if (replayLog) undoOperations(fsOps, operations);
       throw err;
     }
   }
 
-  // 590/591：改名期间暂停保存，成功后自动恢复；失败继续旧目录并后台有界重试。
-  function renameArtistFolder({ artistId, standardName, oldNames = [] }) {
+  function renameArtistFolder(request) {
+    const result = renameArtistFolderOnce(request);
+    if (result.ok) return result;
+    const { artistId, standardName, oldNames = [] } = request;
+    pendingRename = { artistId, standardName, oldNames, attempts: 0 };
+    schedule(() => runBackgroundRetry());
+    return { ...result, pending: true };
+  }
+
+  function renameArtistFolderOnce({ artistId, standardName, oldNames = [] }) {
     if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
     if (typeof standardName !== 'string' || standardName === '') throw badRequest('standard_name_required');
     const folder = repo.getFolder(artistId);
@@ -141,31 +153,89 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
       pendingRename = null;
       return { ok: true, ...result };
     } catch (err) {
-      // 与合并路径同契约：回退失败信号原样上抛，不收成 continueOnOldDir:true 的普通重试结果。
       if (err instanceof UndoFailure) throw err;
-      // 591：改名失败 → 继续用旧目录，登记待重试；不中断后续操作。
-      pendingRename = { artistId, standardName, oldNames, attempts: 0 };
-      schedule(() => runBackgroundRetry());
-      return { ok: false, continueOnOldDir: true, pending: true, error: err.message };
+      return { ok: false, continueOnOldDir: true, error: err.message };
     } finally {
       gate.resume('rename');
     }
   }
 
-  // 591(2)(3)：后台有界重试；成功后切到新目录，已下载文件按 593 迁移/改名。
+  function renameArtistFolderWithIdentity({ artistId, standardName, oldNames = [], applyIdentity }) {
+    if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
+    if (typeof standardName !== 'string' || standardName === '') throw badRequest('standard_name_required');
+    const folder = repo.getFolder(artistId);
+    if (!folder) throw badRequest('artist_folder_not_found');
+    const { localName: newFolderName } = toFolderName(standardName);
+    const { gate } = pathConfig;
+    gate.assertRenameAllowed();
+    gate.pause('rename');
+    const operations = [];
+    try {
+      let result;
+      try {
+        repo.transaction(() => {
+          result = doRename({
+            artistId,
+            folderRelPath: folder.rel_path,
+            newFolderName,
+            standardName,
+            oldNames,
+            operations,
+            commitDb: false,
+            replayLog: false,
+          });
+          if (result.renamed) applyIdentity();
+        });
+      } catch (err) {
+        undoOperations(fsOps, operations);
+        throw err;
+      }
+      pendingRename = null;
+      return { ok: true, ...result };
+    } catch (err) {
+      if (err instanceof UndoFailure) throw err;
+      return { ok: false, continueOnOldDir: true, error: err.message };
+    } finally {
+      gate.resume('rename');
+    }
+  }
+
+  function applyNameOrderRenames(renames, renameArtist, nameSnapshots) {
+    const completed = [];
+    try {
+      for (const [index, rename] of renames.entries()) {
+        const result = renameArtist(rename);
+        if (!result?.ok) throw new Error(result?.error || 'artist_folder_rename_failed');
+        if (result.renamed === false) continue;
+        const { oldName } = nameSnapshots[index];
+        completed.push({ ...rename, oldName, operations: result.operations });
+      }
+    } catch (err) {
+      for (const prior of completed.reverse()) {
+        undoOperations(fsOps, prior.operations);
+        repo.transaction(() => {
+          repo.setFolderRelPath(prior.artistId, prior.oldName);
+          for (const move of prior.operations) {
+            if (typeof move.oldRel !== 'string' || typeof move.newRel !== 'string') continue;
+            const file = repo.getFile(prior.artistId, move.newRel);
+            if (file) repo.setFileRelPath(file.id, move.oldRel);
+          }
+        });
+      }
+      throw err;
+    }
+  }
+
   function retryPendingRename() {
     if (!pendingRename) return { retried: false, reason: 'no_pending_rename' };
     const job = pendingRename;
-    // 失败终态是重试职责的统一闸门：后台回调（runBackgroundRetry）与直接重试都经此入口，
-    // 见到失败终态即不执行、不排队、不清空，返回值如实反映「任务处于失败终态」，
-    // 不返回 continueOnOldDir:true 的普通重试结果；失败任务与 error 原因保留，不因后续回调清空。
     if (job.failed) return { retried: false, reason: 'pending_failed' };
     job.attempts += 1;
     const folder = repo.getFolder(job.artistId);
     const { localName: newFolderName } = toFolderName(job.standardName);
     pathConfig.gate.pause('rename');
     try {
-      pathConfig.gate.assertRenameAllowed(); // 后台重试与前台同一守卫
+      pathConfig.gate.assertRenameAllowed();
       const result = doRename({
         artistId: job.artistId,
         folderRelPath: folder.rel_path,
@@ -176,7 +246,6 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
       pendingRename = null;
       return { ok: true, attempts: job.attempts, ...result };
     } catch (err) {
-      // 与合并路径同契约：回退失败信号原样上抛，不收成 continueOnOldDir:true 的普通重试结果。
       if (err instanceof UndoFailure) throw err;
       if (job.attempts >= MAX_RENAME_RETRIES) {
         pendingRename = null;
@@ -189,34 +258,20 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
     }
   }
 
-  // 565：同一画师多文件夹合并；按目标组维护内存占用名集合，全来源规划完再统一移动。
-  // D019:42：来源存在的一层子目录（含空目录）在目标侧保留结构；组内文件一律走标准名替换
-  //   与唯一名去重（565/GM-006、D019:33），不保留内部旧画师名。
-  // D019:43：同名文件保留两份；规划期占用对后续来源可见，不得覆盖。
   function mergeArtistFolders({ artistId, sourceFolders, standardName, oldNames = [] }) {
     if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
     if (!Array.isArray(sourceFolders) || sourceFolders.length < 2) throw badRequest('source_folders_required');
     pathConfig.gate.assertRenameAllowed();
     const { localName: targetName } = toFolderName(standardName);
     const targetDir = path.join(root(), targetName);
-    const isTargetSource = sourceFolders.includes(targetName);
     if (fsOps.existsSync(targetDir) && !fsOps.statSync(targetDir).isDirectory()) {
       throw new Error('target_is_not_directory');
     }
-    const createdTarget = !fsOps.existsSync(targetDir);
-    if (createdTarget) fsOps.mkdirSync(targetDir);
-    const allMoves = [];
+    const targetExisted = fsOps.existsSync(targetDir);
+    const operations = [];
     const relUpdates = [];
-    const createdGroups = [];
-    let link = null;
-    // 合并前枚举到的来源目录（含无文件的空子目录）：完成后失败时按此重建，回到合并前状态。
-    const sourceDirs = [];
-    let moveCompleted = false;
-    // 目标本身即在来源中时不被移动，其文件（含子目录内）不改名、不与自己冲突。
     const merged = sourceFolders.filter((folder) => folder !== targetName);
     try {
-      // 目标组的占用名集合：初始为磁盘已有名，filePlan 每次产出即写入同一集合；
-      // 所有来源共用它，后续来源能看到先前来源尚未落盘的规划名，覆盖不可能发生。
       const takenByGroup = new Map();
       const takenFor = (group) => {
         if (!takenByGroup.has(group)) {
@@ -225,47 +280,53 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
         }
         return takenByGroup.get(group);
       };
-      // 来源存在、目标侧尚不存在的子目录：规划完统一建，空目录也随结构保留（D019:42）。
       const groupsToCreate = new Set();
+      const plannedMoves = [];
       for (const folder of merged) {
         const srcDir = path.join(root(), folder);
         for (const group of groupsOf(fsOps, srcDir)) {
           const srcGroup = groupDir(srcDir, group);
-          sourceDirs.push(srcGroup);
           const dstGroup = groupDir(targetDir, group);
           if (group !== '') {
             if (fsOps.existsSync(dstGroup)) {
               if (!fsOps.statSync(dstGroup).isDirectory()) throw new Error('target_group_is_not_directory');
-            } else {
-              groupsToCreate.add(group);
             }
+            groupsToCreate.add(group);
           }
           for (const p of filePlan(fsOps, srcGroup, { standardName, oldNames, taken: takenFor(group) })) {
-            allMoves.push({ from: path.join(srcGroup, p.from), to: path.join(dstGroup, p.to) });
+            const move = {
+              from: path.join(srcGroup, p.from),
+              to: path.join(dstGroup, p.to),
+              kind: 'move',
+            };
+            plannedMoves.push(move);
             relUpdates.push({ oldRel: rel(folder, group, p.from), newRel: rel(targetName, group, p.to) });
           }
         }
       }
-      link = planPackageLink(fsOps, {
+      const link = planPackageLink(fsOps, {
         packageRoot: pathConfig.packageRoot(),
         sourceFolders: merged, targetName, standardName, oldNames, exclusive: false,
       });
-      for (const group of groupsToCreate) {
-        fsOps.mkdirSync(groupDir(targetDir, group));
-        createdGroups.push(group);
+      if (!targetExisted) groupsToCreate.add('');
+      for (const group of [...groupsToCreate].reverse()) {
+        applyOperation(fsOps, operations, { from: '', to: groupDir(targetDir, group), kind: 'mkdir' });
       }
-      link.prepare();
-      allMoves.push(...link.moves);
-      sourceDirs.push(...link.sourceDirs);
-      moveAll(fsOps, allMoves);
-      moveCompleted = true;
-      // 源目录各组此时已空；先删空子目录，再删顶层目录。
+      for (const dir of link.targetDirs) applyOperation(fsOps, operations, { from: '', to: dir, kind: 'mkdir' });
+      for (const move of plannedMoves) applyOperation(fsOps, operations, move);
+      operations.push({ from: '', to: '', kind: 'barrier' });
+      for (const move of link.moves) applyOperation(fsOps, operations, { ...move, kind: 'move' });
+      for (const dir of [...link.sourceDirs].reverse()) {
+        applyOperation(fsOps, operations, { from: dir, to: '', kind: 'rmdir-source' });
+      }
       for (const folder of merged) {
         const srcDir = path.join(root(), folder);
-        for (const sub of listSubdirs(fsOps, srcDir)) removeIfEmpty(fsOps, groupDir(srcDir, sub));
-        removeIfEmpty(fsOps, srcDir);
+        for (const sub of listSubdirs(fsOps, srcDir)) {
+          const dir = groupDir(srcDir, sub);
+          if (fsOps.existsSync(dir)) applyOperation(fsOps, operations, { from: dir, to: '', kind: 'rmdir-source' });
+        }
+        if (fsOps.existsSync(srcDir)) applyOperation(fsOps, operations, { from: srcDir, to: '', kind: 'rmdir-source' });
       }
-      link.finish();
       repo.transaction(() => {
         repo.setFolderRelPath(artistId, targetName);
         for (const u of relUpdates) {
@@ -273,42 +334,23 @@ export function createRenamer({ repo, pathConfig, fsOps = fs, schedule = (fn) =>
           if (f) repo.setFileRelPath(f.id, u.newRel);
         }
       });
-      return { ok: true, moved: relUpdates.length, target: targetName, isTargetSource, conflicts: [] };
+      return { ok: true, moved: relUpdates.length, target: targetName };
     } catch (err) {
-      // moveAll 内部回退失败：undoMoves 抛 UndoFailure，此处识别后原样上抛，不做
-      // createdGroups / createdTarget 清理、不返回 moved:0；与外层回退失败路径同语义、同一信号。
       if (err instanceof UndoFailure) throw err;
-      // moveAll 之后的失败（删源目录 / repo.transaction）：按 allMoves 逆序把文件搬回原位、
-      // 重建被删的源目录（含空子目录），文件系统回到合并前状态。回退自身失败抛 UndoFailure 原样上抛，
-      // 不会走到下方 return 报 moved:0。moveAll 内部失败已由其自身回退，moveCompleted 为 false。
-      if (moveCompleted) undoMoves(fsOps, allMoves, allMoves.length, sourceDirs);
-      // createdGroups / createdTarget 两处清理不再各自用空 catch 吞错：清理异常捕获后进同一权威错误通道，
-      // 首个清理失败成为返回 error；undoMoves 自身失败已在上方原样上抛（优先于清理、不会伪报 moved:0）；
-      // 收复全程无异常时 error 仍为触发失败的 err，回退成功路径行为不变。
-      let firstFailure = null;
-      const cleanup = (fn) => {
-        try { fn(); } catch (e) { if (!firstFailure) firstFailure = e; }
-      };
-      cleanup(() => link?.discard());
-      for (const group of createdGroups) {
-        cleanup(() => removeIfEmpty(fsOps, groupDir(targetDir, group)));
-      }
-      if (createdTarget && fsOps.existsSync(targetDir) && fsOps.readdirSync(targetDir).length === 0) {
-        cleanup(() => fsOps.rmdirSync(targetDir));
-      }
-      return { ok: false, moved: 0, error: (firstFailure ?? err).message };
+      undoOperations(fsOps, operations);
+      return { ok: false, moved: 0, error: err.message };
     }
   }
 
-  // 570/581：移除收尾按画师清除其关联改名任务（含失败终态）；其他画师的任务不受影响。
-  // 对象已确认移除后任务无承载，故此处不读 failed、不触碰失败闸门——失败终态的写入与读取
-  // 仍各只有一处（runBackgroundRetry 写、retryPendingRename 入口读）。
   function clearForArtist(artistId) {
     if (pendingRename && pendingRename.artistId === artistId) pendingRename = null;
   }
 
   return {
     renameArtistFolder,
+    renameArtistFolderOnce,
+    renameArtistFolderWithIdentity,
+    applyNameOrderRenames,
     retryPendingRename,
     mergeArtistFolders,
     clearForArtist,

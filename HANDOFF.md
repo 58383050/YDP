@@ -1,3 +1,51 @@
+**最新（2026-12-01 19:08，B12 M5 收口 —— `M5_CLOSEOUT: PASS`，946 作品级状态机 / 960 G 缺席 / 857 暂缓照抓落地）**
+- **交付**：新增 `src/server/platform/works/work-status.js`（作品级三态状态机，P 真实 envelope 严格 PID 匹配、Y/D `200+[]` 多口确认、15 分钟同时段同账号成功窗口）；`port-pool.js` 新增运行内成功记录与 `orderExistencePorts`（原口始终置首，作品级与画师级共用）；`admission.js` 正常重访经 `availability.markRecovered` 自动恢复 `available`；`platform-clients.js` 显式白名单对 G 返回 `null`；补齐 `960`/`857` 可运行守卫。
+- **链**：r1→一审 FAIL/2→r2→一审 PASS 2/2→二审 FAIL/5→r3→一审 PASS 5/5→二审 r2 FAIL/2→r4→一审 PASS 2/2→二审 r3 `B12_M5_R4_SECOND_END: closed=2/2 fail=1 warn=0`（F-01/F-02 全部闭合，新增 F-06 按 `REVIEW.md` §4.4/§5 分诊为观察，记录 `artifacts/review-dispatch/B12-m5-r4-second-triage.md`）。
+- **门禁**：定向 152/152、B12 288/288、全量串行 **2533 tests / 2532 pass / 0 fail / 1 skip**、四校验器 PASS（`ZERO-READER keys=1830`）、`CODE_COUNT=0`（`main.js = 19,596 B`）、`missing=0 state=20`、指纹 `SHA=915a0627...`。
+- **账目**：`946`/`960`/`857` 转 `已实现`，`PASS BATCH-TABLE B12`（**156 已实现 / 3 待依赖 / 3 未实现**）。收口登记 `artifacts/B12/m5-closeout.md`。
+- **下一步**：B12 剩余 3 条未实现（`835`、`920`、画师存在性）按 `debt.md` 排 M6。
+
+**最新（2026-12-01 15:30，B12 M4 收口 —— `M4_CLOSEOUT: PASS`，940／831 回链解析落地）**
+- **交付**：新增 `src/server/platform/source-url.js`（source URL → 身份唯一解析点，覆盖 R-10 补充九类）；`profile.js` 支持本地化／`member.php`／`/u/`／`/illustrations`；`identify.js` 先判终点可信再解析，`member.php` 跳转后仍核 P 接口。
+- **链**：一审 8/8 PASS → 二审 `FAIL/4` → 整改 r1 → 一审 4/4 → 二审 `FAIL/3` → 整改 r2 → 一审 3/3 → 二审 `closed=2/3 fail=1`（F-02／F-03 闭）。
+- **分诊（§4.4）**：F-04（MD5 变体 `source` 分支无读点）判观察——同字段在别名变体有生产读点，按 §1.4 立法目的不整改；口径回填 `REVIEW.md` §5，记录 `artifacts/review-dispatch/B12-m4-r2-second-triage.md`。
+- **门禁**：定向 46/46、B12 252/252、全量 2496/2496/0/1、四校验器 PASS、`CODE_COUNT=0`、`missing=0`。
+- **账目**：940／831 保持已实现，`loc`／`ev` 补 M4 证据；`PASS BATCH-TABLE B12`（153/3/6）。收口登记 `artifacts/B12/m4-closeout.md`。
+- **下一步**：B12 剩余 6 条未实现（960、835、920、857、946、画师存在性），按 `debt.md` 排 M5。
+
+**最新（2026-12-01 11:30，B12 M3 收口 —— `M3_CLOSEOUT: PASS`，六条阻断全闭）**
+- **范围**：`SEQ=946,832`（R-07 画师存在性、R-08 启动改名）。
+- **链**：一审 r17 `PASS 5/5` → 二审 r6 `FAIL/3` → 一审 r18 `PASS 3/3` → 二审 r7 `FAIL/6` → 一审 r19 `PASS 6/6` → 二审 r8 `PASS closed=6/6 fail=0`（`artifacts/B12/review/m3-second-r8.md`）。
+- **分诊（`REVIEW.md` §4.5 首次执行）**：F-06a 判观察（r18 W-01/W-03 已放行）；W-01 登录受限守卫在两处，实测一致，挂账不阻断。分诊表 `artifacts/review-dispatch/B12-m3-second-r7-triage.md`。
+- **门禁**：定向 215/215、全量串行 2451/2450/0/1、四校验器 PASS、`CODE_COUNT=0`、指纹 `23a74c42…947712`（r19 与 r8 两次独立重算一致）。
+- **账目**：832 保持已实现；946 仍为未实现（R-06 作品级属 `B12-DEBT-10` 剩余）。收口登记 `artifacts/B12/m3-closeout.md`。
+- **REVIEW.md 本轮更新**：新增 §4.5 分诊块、§4.2 增量基线＝上一次同席位报告、§5 四条反例、§6 修订机制、§7 变更表。
+- **下一步**：M4（Y/D `source` 回链解析＋Pixiv 画师 UID 解析，派单 `artifacts/dispatch/B12-m4-source-backlink.md` 机检 PASS，含 R-10 补充）。
+
+
+- **性质**：B11 全批为「不提供／不新增 X」类禁止与保留条款（GRILL 副产物），`src/` 零改动；验收载体是按 seq 命名的十六份守卫用例。
+- **审核链**：M1 十轮（含 §4.1 熔断重设计一次，单张 (path, field) 白名单 `paths=0`；最后 一审 r7 `PASS 3/0`、二审 r2 `PASS 9/1`）；M2 五轮（一审 r2 `PASS 4/0`、二审 `FAIL/3` → 用例整改 → 一审 r3 指出缺口其实在 B02／B04）。
+- **用户裁定**：「对于功能没意义就直接过了」——M2 不再追加轮次，三条按审核给出的真实归属转 `待依赖`（`1039`／`1080` → `@B02` 标签写入链；`1107` → `@B02`＋`@B04` 重扫入口），seq16 保留 `已实现` 并挂观察。
+- **账目**：`fill.json` 与 `rule-table.md` 同步 12/4/0，`PASS BATCH-TABLE B11`；登记 `artifacts/B11/stage1-closeout.md`、`artifacts/B11/m1-closeout.md`。
+- **门禁**：施工侧最后全绿 2237 项 / 2236 pass / 0 fail / 1 skip，`CODE_COUNT=0`，`missing=0`。
+- **规则更新**：`REVIEW.md` §2 新增禁止类守卫强度（一条真实守卫＋观测真实出面，不做变异反证）。
+- **下一步**：**B12**（主页接入 830、勾选重建 951、全产品回扫），B12 起需同时补齐 `@B02` 标签写入链相关待依赖。
+
+**最新（2026-11-29 01:10，B10 批次第一段收口 —— `B10_STAGE1_CLOSEOUT: PASS`，19 行＝15 已实现 / 4 待依赖 / 0 待填）**
+- **链路**：W3 基线二审 `PASS 4 / FAIL 0`（`artifacts/B10/review/project-baseline-w3-r2-first.md`，用户裁定按二审采信）→ M3 施工取证（`artifacts/B10/m3-closeout-build.md`）→ 一审 r1 `FAIL/2` → 整改＋主控回填 → 一审 r2 `FAIL/1`（主控 §4.4 分诊降 WARNING）→ **二审全量 `PASS 0 / FAIL 0`**（`artifacts/B10/review/B10-m3-closeout-second.md`）。
+- **门禁**：`node --test` 2226 项 / 2225 pass / **0 fail** / 1 skip；`vite build` exit 0；`CODE_COUNT=0`（最大 19,912 B）；包核查 PASS；四校验器全 PASS；归属快照 `modules=434 seq=211/19 missing=0`。
+- **账目**：`fill.json` 与 `rule-table.md` 同步 15/4/0，`PASS BATCH-TABLE B10`；4 条待依赖去向 `514/515/516 → @B04+@B12`、`532 → @B06+@B12`。
+- **收口登记**：`artifacts/B10/m3-closeout.md`、`artifacts/B10/stage1-closeout.md`。观察挂账 W-01/W-02/W-03（非阻断）。
+- **席位链路（2026-11-29 裁定）**：执行+一审 = codeg「编码+审核组」；二审 = `codex/gpt-6.2-sol`（各写 `*-first.md` / `*-second.md`）。
+- **下一步**：**B11（16 seq）** → **B12**。
+
+**最新（2026-11-29 00:0x，B10 M3 全量门禁基线 W3 复审进行中 —— 审核链已恢复一审二审）**
+- **席位链路（用户 2026-11-29 裁定，见 `AGENTS.md` §5）**：执行 + 一审 = codeg「编码+审核组」（`D:/tmp/codex-group.cjs`，`model=group/group`）；二审 = `codex/gpt-6.2-sol`（`codex-magpie-xhigh-nohook.cjs` / `-ultra-`），各写独立报告（`*-first.md` / `*-second.md`），一审不删、二审不引用一审结论。2026-11-28「取消一审」作废。
+- **在跑**：pid 60320（`gpt-6.2-sol / xhigh`，23:56 启动）按用户裁定**当作 W3 r2 的二审**采信，报告 `artifacts/B10/review/project-baseline-w3-r2-first.md`（文件名沿用首发派单，内容按二审口径读）。派单：`artifacts/review-dispatch/project-baseline-w3-r2-first.md`。
+- **W3 待判事项**：F01（seq 515 同名跨来源误发 `panel-changed`，`REVIEW.md` §1.2）、F02（`tests/unit/download/720-*.test.js` 固定轮次等待致全量门禁红）；整改已落 `artifacts/B10/m3/baseline-w3-fix.md`（作者自报红绿均未跑）。
+- **候选**：`FILE=1223 BYTES=87131 SHA=9a196e4840c19fb9402c370fcd0d9c4828ce0bb88608ba3e78ac0c06fe03967b`。
+- **下一步**：等该报告落盘 → FAIL 则派组席整改 → 组席一审 → `gpt-6.2-sol` 二审；PASS 则转 B10 M3 收口（5 seq 回填 `84, 86, 502, 1079, 1105`）→ B10 批次第一段收口（19/19）。
+
 **最新（2026-11-28 02:17，B10 M2 正式收口 —— `B10_M2_CLOSEOUT: CLOSED`，累计 10 已实现 / 4 待依赖 / 5 待填）**
 - **审核与分诊**：01:30 起已切回主组合（**CLI Claude Code Sonnet 5.5 High + Codex `codex/gpt-6.2-sol / ultra`**）；经 r1→r3 复审，`F01`/`F03`/`F04`/`F05`/`F06`/`F07` 及最高要求 2–5 全部关闭，r3 唯一剩余项（存量 B02 `src/server/platform/refresh.js:101-103` 调用 `markSessionInvalid('P')` 未透传已知 `auth.accountUid`）依 `REVIEW.md` §2 & §4.4 降级为非阻断 `WARNING` 挂账（在 B10 M3 顺带 1 行修复），收口登记见 `artifacts/B10/m2-closeout.md`。
 - **终态门禁**：`npm.cmd run build` exit 0（739 modules）、定向与跨层回归 **560 pass / 0 fail**、Codex `ultra` r3 独立复跑 51 条 Node + Chrome 探针全绿、`CODE_COUNT=0`（`src/server/main.js = 19,449 B`）、四校验器全 PASS（`PASS BATCH-TABLE B10` 10 已实现 / 4 待依赖 / 5 待填、`PASS ZERO-READER keys=1736`）、归属快照 `missing=0`；指纹 `FILE=1192 BYTES=84724 SHA=7865fc04aa9e7f60e35842d6d96704840574674ab5473f9a17d894e76fec7ed6`。

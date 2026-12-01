@@ -93,8 +93,11 @@ export function createLibraryRoutes({ services }) {
         if (typeof relPath !== 'string' || relPath === '') throw badRequest('rel_path_required');
         const target = repo.listAllFiles().find((f) => f.rel_path === relPath);
         if (!target) throw notFound('local_file_not_found');
-        if (target.present !== 0) throw badRequest('file_not_missing');
-        const result = await download.redownload({ artistId: target.artist_id, relPath: target.rel_path });
+        const force = body?.force === true;
+        if (target.present !== 0 && !force) throw badRequest('file_not_missing');
+        const args = { artistId: target.artist_id, relPath: target.rel_path };
+        if (force) args.force = true;
+        const result = await download.redownload(args);
         if (!result) throw notFound('redownload_source_unavailable');
         return {
           triggered: Boolean(result.task),

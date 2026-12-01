@@ -58,7 +58,6 @@
           >
             导出下载
           </button>
-          <button type="button" class="dm__btn" data-testid="backup-restore-btn" @click="restoreBackup(item)">恢复此备份</button>
         </div>
       </li>
       <li v-if="items.length === 0" class="dm__empty">暂无备份记录</li>
@@ -206,24 +205,6 @@ export default {
         URL.revokeObjectURL(url);
       } catch {
         this.message = '备份导出下载失败';
-      }
-    },
-    async restoreBackup(item) {
-      this.message = '';
-      try {
-        const res = await fetch('/api/backup/restore', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ file: item.file }),
-        });
-        const body = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          this.message = `恢复申请失败：${body.error ?? res.status}`;
-          return;
-        }
-        this.message = '已登记待恢复请求，请重启后端以完成安全替换';
-      } catch {
-        this.message = '恢复申请失败';
       }
     },
   },

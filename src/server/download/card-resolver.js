@@ -4,6 +4,8 @@
 // ②200 空响应只说明「这次没给条目」，两者都须等同一正式源（换站会把未确认的空白写成跨站改写）；
 // ③来源确认失效才按有效源顺序换下一站。
 // 判定沿用平台既有分类器（failure.classifyOutcome），本文件不另立一套故障表。
+// 946：workStatus 为可选注入——有它时把作品来源行的失败/恢复交给作品级状态机
+// （platform/works/work-status.js），无它时行为与 1066 完全一致（单次 404 只推迟）。
 import { displaySourceOf } from '../waterfall/display-source.js';
 import { classifyOutcome } from '../platform/failure.js';
 import { pageIndexOf } from '../platform/page-key.js';
@@ -27,7 +29,22 @@ function failedAs(outcome) {
   return OFFLINE_OUTCOMES.has(outcome) ? 'offline' : 'deferred';
 }
 
-export function createCardResolver({ cardOf, priority, clients, session, artistNameOf, versionIdOf = () => null, versionIdOfResponse = null }) {
+export function createCardResolver({
+  cardOf, priority, clients, session, artistNameOf,
+  versionIdOf = () => null, versionIdOfResponse = null, workStatus = null, withEgress = null,
+}) {
+  // 946：取件失败交给状态机判定（确认缺失／暂时失败）；无注入时按 1066 原口径推迟。
+  async function settleFailure(row, observation) {
+    if (!workStatus) return 'temporary';
+    return workStatus.settle(row, observation);
+  }
+
+  // F-02：初查走端口池中与已核验身份匹配的口；无可用口时退回直连（确认侧仍因无口/无成功证据不置失效）。
+  async function fetchWithEgress(identity, fn) {
+    if (!withEgress) return { result: await fn(undefined), port: null };
+    return withEgress(identity, fn);
+  }
+
   // 1066：版本候选与原始尺寸必须来自适配器既有解析面；缺失即如实为 null，不伪造。
   // 返回 'offline'／'deferred'（临时失败，停在原来源）| 'empty'（200 无条目，无下架证据，同样停在
   // 原来源）| 'gone'（该来源确认无此作品，换下一站）| {choice}（正常）。
@@ -38,12 +55,23 @@ export function createCardResolver({ cardOf, priority, clients, session, artistN
       // 登录态缺失＝临时取不到（failure.classifyOutcome 的 requires_login 口径），
       // 不是「该源无候选」：停在原来源等同一源恢复，绝不落到下一站取图。
       if (!s?.cookies) return 'deferred';
-      const res = await client.fetchIllustPages(row.sourcePid, { cookies: s.cookies });
-      if (!res.ok) return failedAs(res.outcome);
+      // F-02：初查与复核共用同一已核验身份（Cookie + accountUid）与初查实际出口。
+      const identity = { accountUid: s.accountUid ?? null, cookies: s.cookies };
+      const fetched = await fetchWithEgress(identity, (egress) =>
+        client.fetchIllustPages(row.sourcePid, { cookies: s.cookies, egress }));
+      const res = fetched.result;
+      if (!res.ok) {
+        const settled = await settleFailure(row, {
+          outcome: res.outcome, port: fetched.port, identity,
+        });
+        if (settled === 'absent') return 'gone';
+        return failedAs(res.outcome);
+      }
       // 200 而 pages 为空（或该页无原图地址）＝这一次没给条目，不构成下架证据。
       if (!Array.isArray(res.pages) || res.pages.length === 0) return 'empty';
       const page = res.pages[pageIndexOf(pageKey) ?? 0];
       if (!page?.originUrl) return 'empty';
+      workStatus?.recover(row);
       return {
         choice: {
           url: page.originUrl,
@@ -61,10 +89,20 @@ export function createCardResolver({ cardOf, priority, clients, session, artistN
       };
     }
     const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1 });
-    if (!res.ok) return failedAs(res.outcome);
-    if (!Array.isArray(res.works) || res.works.length === 0) return 'empty';
+    if (!res.ok) {
+      const settled = await settleFailure(row, { outcome: res.outcome });
+      if (settled === 'absent') return 'gone';
+      return failedAs(res.outcome);
+    }
+    if (!Array.isArray(res.works) || res.works.length === 0) {
+      // 946/R-06：Y 的 200+[] 是站点缺失信号，不是 ok；多口一致才换站。
+      const settled = await settleFailure(row, { outcome: res.outcome, works: res.works });
+      if (settled === 'absent') return 'gone';
+      return 'empty';
+    }
     const work = res.works[0];
     if (!work?.fileUrl) return 'empty';
+    workStatus?.recover(row);
     const officialTags = Array.isArray(work.tags)
       ? work.tags.filter((tag) => typeof tag === 'string' && tag.trim() !== '')
       : null;

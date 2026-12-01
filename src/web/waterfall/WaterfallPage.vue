@@ -31,6 +31,7 @@
         @reveal="reveal"
         @open="openPreview"
         @download="downloadCard"
+        @redownload="redownloadCard"
         @viewport="scheduleCovers"
       />
       <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
@@ -75,7 +76,7 @@ import { visibleAnchorWorkId } from './view-anchor.js';
 import { persistAnchor } from './view-anchor.js';
 import { buildSequence, indexOfCard, downloadRequest } from './preview-model.js';
 import { rotationOf } from './rotation-model.js';
-import { submitDownload } from './download-actions.js';
+import { submitDownload, submitRedownload } from './download-actions.js';
 import { createCoverScheduler } from './cover-api.js';
 import { createDownloadStateSync } from './download-states-api.js';
 import { createPageNavigator } from './page-navigation.js';
@@ -134,6 +135,7 @@ export default {
     },
   },
   watch: {
+    'wf.strictRevision': 'rebuildFromTop',
     // 非 immediate：只在 PageInput 写入新意图时触发（首屏残留由 init 清除）。
     'wf.seekRequest.seq'(seq) {
       if (seq != null) this.nav.consumeSeek();
@@ -324,6 +326,9 @@ export default {
       } catch {
         /* 偏好写入失败不阻断重建：本次会话内筛选快照已切换 */
       }
+      await this.rebuildFromTop();
+    },
+    async rebuildFromTop() {
       await this.refreshView({ keepPosition: false });
       window.scrollTo(0, 0);
     },
@@ -374,6 +379,11 @@ export default {
     // seq 708/REQ-D019-1：卡片悬停菜单下载（载荷＝workId/pageKey/tier/实时角度）。
     async downloadCard({ card, tier }) {
       const outcome = await submitDownload(downloadRequest(card, tier, rotationOf));
+      this.seekNotice = outcome.notice;
+    },
+    // PF-079/907：已拥有作品的显式人工重下，同一 /api/library/redownload 语义。
+    async redownloadCard(card) {
+      const outcome = await submitRedownload(card?.relPath);
       this.seekNotice = outcome.notice;
     },
     scheduleCovers(groups) {

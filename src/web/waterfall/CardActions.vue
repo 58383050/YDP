@@ -31,6 +31,14 @@
       button-class="card-act"
       @select="$emit('download', $event)"
     />
+    <!-- PF-079/907：已拥有作品的人工重下入口；自动路径仍走上面的档位下载（local_complete 跳过）。 -->
+    <button
+      v-if="card.relPath"
+      type="button"
+      class="card-act"
+      data-testid="card-redownload"
+      @click="$emit('redownload')"
+    >重下</button>
   </div>
 </template>
 

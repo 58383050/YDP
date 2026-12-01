@@ -42,6 +42,14 @@
         button-class="pt_btn"
         @select="$emit('download', $event)"
       />
+      <!-- PF-079/907：已拥有作品的人工重下入口（详情页与卡片共用同一重下语义）。 -->
+      <button
+        v-if="card.relPath"
+        type="button"
+        class="pt_btn"
+        data-testid="preview-redownload"
+        @click.stop="$emit('redownload')"
+      >重下</button>
       <button type="button" class="pt_btn" data-testid="preview-close" @click.stop="$emit('close')">关闭</button>
     </div>
     <!-- B05-R3 标签区：文本只读（不可编辑、原文不被译文覆盖）；点击＝平台站点标签列表页；

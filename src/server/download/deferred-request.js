@@ -5,6 +5,8 @@ const RETRY_DELAY_MS = 3000;
 
 export function createDeferredRequests({ repo, schedule, request, isImportPending = () => false }) {
   const armed = new Set();
+  const timers = new Map();
+  let stopped = false;
   let active = 0;
   const keyOf = (card) => `${card.workId}#${card.pageKey ?? ''}`;
 
@@ -12,11 +14,15 @@ export function createDeferredRequests({ repo, schedule, request, isImportPendin
     const key = keyOf(card);
     if (armed.has(key)) return;
     armed.add(key);
-    schedule(async () => {
+    const handle = schedule(async () => {
+      if (stopped || !armed.has(key)) return;
+      timers.delete(key);
       armed.delete(key);
       if (isImportPending()) return;
       const row = repo.getDeferred(card);
-      if (!row) return;
+      if (!row) {
+        return;
+      }
       const snapRev = repo.getDeferredRevision(card);
       active += 1;
       try {
@@ -32,17 +38,27 @@ export function createDeferredRequests({ repo, schedule, request, isImportPendin
         active -= 1;
       }
     }, RETRY_DELAY_MS);
+    if (handle != null) timers.set(key, handle);
   }
 
   return {
     busyCount: () => active,
-    release: (card) => repo.dropDeferred({ workId: card.workId, pageKey: card.pageKey ?? null }),
+    stop() {
+      stopped = true;
+      for (const handle of timers.values()) clearTimeout(handle);
+      timers.clear();
+      armed.clear();
+    },
+    release(card) {
+      return repo.dropDeferred({ workId: card.workId, pageKey: card.pageKey ?? null });
+    },
     hold(card) {
       repo.holdDeferred(card);
       arm(card);
       return { accepted: true, created: false, reason: 'source_deferred' };
     },
     resume() {
+      stopped = false;
       for (const row of repo.listDeferred()) arm(row);
     },
   };

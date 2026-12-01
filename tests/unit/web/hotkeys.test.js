@@ -67,18 +67,19 @@ test('85 启动载入：有合法记录整体替换 current；无记录/失败�
 });
 
 test('85 保存成功同一写点更新 current：新键生效、旧键立即失效；重启后恢复已存绑定', async (t) => {
-  let written = null;
+  // 服务端替身：改动并入已存表，返回整表。
+  let written = { ...DEFAULT_BINDINGS };
+  const sent = [];
   stubFetch(t, async (url, options) => {
-    if (options?.method === 'PUT') {
-      written = JSON.parse(options.body).value;
-      return { ok: true, json: async () => ({}) };
+    if (options?.method === 'PATCH') {
+      sent.push(JSON.parse(options.body));
+      written = { ...written, ...sent.at(-1).changes };
     }
     return { ok: true, json: async () => ({ value: JSON.stringify(written) }) };
   });
-  const next = { ...getBindings(), 'pageInput.next': 'PageDown' };
-  const saved = await saveBindings(next);
+  const saved = await saveBindings({ 'pageInput.next': 'PageDown' });
   assert.deepEqual(saved, { ok: true });
-  assert.equal(written['pageInput.next'], 'PageDown');
+  assert.deepEqual(sent, [{ changes: { 'pageInput.next': 'PageDown' } }]);
   assert.equal(resolveKey('pageInput', key('PageDown')).action, 'pageInput.next');
   assert.equal(resolveKey('pageInput', key('ArrowDown')).handled, false, '旧键不再触发');
 
@@ -88,18 +89,17 @@ test('85 保存成功同一写点更新 current：新键生效、旧键立即失
   assert.equal(resolveKey('pageInput', key('PageDown')).action, 'pageInput.next');
 });
 
-test('85 冲突/失败不改有效配置：同作用域重键拒绝，current 逐键不变', async (t) => {
-  stubFetch(t, async () => {
-    throw new Error('不应发出请求');
-  });
+test('85 冲突/失败不改有效配置：服务端的拒绝原因原样回报，current 逐键不变', async (t) => {
   const before = getBindings();
-  const conflict = { ...before, 'pageInput.next': before['pageInput.prev'] };
-  const result = await saveBindings(conflict);
-  assert.equal(result.ok, false);
-  assert.equal(result.conflict, 'duplicate_key');
-  assert.deepEqual(getBindings(), before, '冲突时 current 逐键不变');
+  for (const conflict of ['duplicate_key', 'invalid_key']) {
+    stubFetch(t, async () => ({ ok: false, json: async () => ({ error: 'invalid_pref_value', conflict }) }));
+    assert.deepEqual(await saveBindings({ 'pageInput.next': before['pageInput.prev'] }), { ok: false, conflict });
+    assert.deepEqual(getBindings(), before, '冲突时 current 逐键不变');
+  }
 
-  const bad = { ...before, 'pageInput.prev': 'Ctrl+Q+Z' };
-  assert.equal((await saveBindings(bad)).conflict, 'invalid_key');
+  stubFetch(t, async () => {
+    throw new Error('offline');
+  });
+  assert.deepEqual(await saveBindings({ 'pageInput.next': 'PageDown' }), { ok: false, conflict: 'save_failed' });
   assert.deepEqual(getBindings(), before);
 });

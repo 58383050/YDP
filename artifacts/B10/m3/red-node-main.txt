@@ -1,0 +1,126 @@
+✔ 1105 确认退出后真实后端进程结束、前端推送流断开，且不被自动拉起 (2504.0939ms)
+✖ 1105 退出时登录域关闭自建受控浏览器并结束在途登录 (43.6633ms)
+✖ 1105 浏览器仍在启动时退出，清理须等启动完成并关闭它 (42.3218ms)
+✖ 1105 组合根把登录域清理接入 /api/exit 的完成前步骤 (1.1068ms)
+✔ 1079 画师侧栏保留 Windows 多选习惯：全选、连选与单项切换 (4.1428ms)
+✔ 1079 瀑布流不提供多选 (1.1298ms)
+✔ 1079 界面没有壁纸文件夹复制、图片导入同步或版本检查入口 (87.9248ms)
+✔ 1079 后端没有壁纸复制、图片导入同步或版本检查端点 (99.9628ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\settings\preference-package.js' imported from D:\program files\tools\codeg-YDP\tests\integration\settings\84-preference-package.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/settings/preference-package.js'
+}
+
+Node.js v24.21.0
+✖ tests\integration\settings\84-preference-package.test.mjs (184.3133ms)
+✔ 86 既有设置逐项更改保留：改一项不改动其他项 (72.2881ms)
+✔ 86 偏好与设置端点没有整体重置或恢复默认动作 (70.4549ms)
+✔ 86 设置抽屉与扩展设置界面没有一键恢复全部默认入口 (1.8481ms)
+✔ 1105 只有确认后才发退出请求；成功后前端推送会话关闭且不自行重连 (36.4567ms)
+✔ 502 顶栏仍为七项，数据管理不占第八个快捷入口 (1.3403ms)
+✔ 502 数据管理页只由扩展设置的数据管理分区挂载 (63.616ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 11
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3013.7146
+
+✖ failing tests:
+
+test at tests\integration\lifecycle\1105-exit.test.mjs:88:1
+✖ 1105 退出时登录域关闭自建受控浏览器并结束在途登录 (43.6633ms)
+  AssertionError [ERR_ASSERTION]: 登录域没有退出清理口
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/lifecycle/1105-exit.test.mjs:91:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\lifecycle\1105-exit.test.mjs:99:1
+✖ 1105 浏览器仍在启动时退出，清理须等启动完成并关闭它 (42.3218ms)
+  AssertionError [ERR_ASSERTION]: 登录域没有退出清理口
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/lifecycle/1105-exit.test.mjs:103:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\integration\lifecycle\1105-exit.test.mjs:115:1
+✖ 1105 组合根把登录域清理接入 /api/exit 的完成前步骤 (1.1068ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /platformLogin\??\.shutdown\(\)/. Input:
+  
+  '...createLifecycleRoutes({\n' +
+    '      stream,\n' +
+    '      onExit: () => {\n' +
+    '        backupDomain?.daily?.stop();\n' +
+    '        return importDomain?.shutdown();\n' +
+    '      },\n' +
+    '    '
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/lifecycle/1105-exit.test.mjs:118:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '...createLifecycleRoutes({\n      stream,\n      onExit: () => {\n        backupDomain?.daily?.stop();\n        return importDomain?.shutdown();\n      },\n    ',
+    expected: /platformLogin\??\.shutdown\(\)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\integration\settings\84-preference-package.test.mjs:1:1
+✖ tests\integration\settings\84-preference-package.test.mjs (184.3133ms)
+  'test failed'
+EXIT=1

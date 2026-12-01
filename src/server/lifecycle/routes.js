@@ -18,9 +18,13 @@ function writeJson(res, status, payload) {
 }
 
 // services.stream＝artist-panel/stream.js（close() 结束全部订阅）；
+// services.registerWorker＝导入域的忙碌登记口（装了导入域才有）；
 // hooks.getServer/getInflight＝组合根闭包（装配时只创建不求值：server/handle 在路由装配之后才初始化）。
 export function createLifecycleRoutes(services, hooks) {
-  let exiting = false; // 模块内防重入（不依赖请求携带的幂等键）
+  // @state-holder exit-lock — 防重入（不依赖请求携带的幂等键）；仅排空超时与清理失败时解锁。
+  let exiting = false;
+  // 退出途中按「忙」登记：排队导入不开跑；解锁即恢复，请求本身不动。
+  services.registerWorker?.({ busyCount: () => Number(exiting), resume: () => {} });
   return [
     {
       method: 'POST',
@@ -47,7 +51,13 @@ export function createLifecycleRoutes(services, hooks) {
           return;
         }
         // 3. 排空成功后停后台定时任务与监听。
-        await services.onExit?.();
+        try {
+          await services.onExit?.();
+        } catch (err) {
+          exiting = false; // 清理未完成：如实报失败，不停监听、不退进程，可再次退出
+          writeJson(res, 500, { ok: false, error: err.message });
+          return;
+        }
         hooks.getServer().close();
         // 4. 报完成 → 5. 响应写完后退出进程（退出由 finish 触发，不由响应内容承担）。
         writeJson(res, 200, { ok: true });

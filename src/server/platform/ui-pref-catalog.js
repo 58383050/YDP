@@ -2,17 +2,19 @@
 // ui_pref 表（014）的存储读写器仍是 crawl/ui-prefs.js#createUiPrefs（不改）；本层只承载
 // 「哪些键允许、值如何规范化落库/读出」这一事实，供 crawl 的 /api/ui-prefs 端点与 waterfall
 // 排序投影共同消费。放在 platform 以免 crawl 反向依赖 waterfall（域环）。
-// 严格/宽松的值枚举不预置（§18-1：按旧状态代码核验的手段在本工程不可用，不猜测映射）——
-// 校验只拒绝非字符串；重启恢复（seq 648）只断言「上次值原样回来」。
+// 写入端只接受消费面能原样生效的值（取值域与键位判定在 shared）；读出不改写已存值。
 
-import { JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
+import {
+  COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE, STRICT_MODE, THEME_VALUES,
+} from '../../shared/display-prefs.js';
+import { DEFAULT_BINDINGS, checkBindings } from '../../shared/hotkey-bindings.js';
 
 const WATERFALL_THEME = 'waterfall_theme'; // seq 128/521：主题偏好（src/web/main.js bootstrap 消费）
-export const WATERFALL_STRICT = 'waterfall_strict'; // seq 648：严格/宽松（枚举待允许来源证据，§18-1）
+export const WATERFALL_STRICT = 'waterfall_strict'; // seq 648：严格/宽松
 const WATERFALL_COLUMNS = 'waterfall_columns'; // seq 697：列数（单一列数设置）
 export const WATERFALL_BLACKLIST = 'waterfall_blacklist'; // seq 4：黑名单名单（JSON 数组）
 const WATERFALL_ANCHOR = 'waterfall_anchor'; // seq 651：位置锚点（上次浏览作品 ID）
-const WATERFALL_HOTKEYS = 'waterfall_hotkeys'; // seq 85：键位（按键值合法性校验）
+export const WATERFALL_HOTKEYS = 'waterfall_hotkeys'; // seq 85：键位（按键值合法性校验）
 export const HD_PREVIEW_CACHE_MAX_BYTES = 'hd_preview_cache_max_bytes'; // seq 69：高清临时预览缓存上限（字节）
 const DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES = 128 * 1024 * 1024;
 export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 7）
@@ -77,13 +79,13 @@ export function validatePrefValue(key, value) {
   }
   switch (key) {
     case WATERFALL_THEME:
+      if (!THEME_VALUES.includes(value)) throw invalid('invalid_pref_value');
+      return value;
     case WATERFALL_STRICT:
-      // 主题/模式：非空字符串（strict 具体枚举待允许来源证据，§18-1，不猜测映射）。
-      if (typeof value !== 'string' || value.trim() === '') throw invalid('invalid_pref_value');
+      if (!Object.values(STRICT_MODE).includes(value)) throw invalid('invalid_pref_value');
       return value;
     case WATERFALL_COLUMNS:
-      // 列数：0＝「自动」（随窗口断点，原件 selectedColumn:"0" 语义）；1..n＝固定列数。
-      if (!Number.isInteger(value) || value < 0) throw invalid('invalid_pref_value');
+      if (!COLUMN_VALUES.includes(value)) throw invalid('invalid_pref_value');
       return String(value);
     case WATERFALL_BLACKLIST:
       // 黑名单名单（seq 4 接线 M2）：数组直接校验落库；多行文本（剪贴板导入原文）经
@@ -99,18 +101,19 @@ export function validatePrefValue(key, value) {
       if (typeof value !== 'string' || !/^\d*$/.test(value)) throw invalid('invalid_pref_value');
       return value;
     case WATERFALL_HOTKEYS: {
-      // 键位：{ 动作: 按键值 } 对象；按键值为非空键位记号（字母/数字/组合键记号）。
+      // 键位：整表须可用且不含界面不认的动作；按规范记号落库（动作次序保持原样）。
       if (value == null || typeof value !== 'object' || Array.isArray(value)) {
         throw invalid('invalid_pref_value');
       }
-      for (const [action, keyToken] of Object.entries(value)) {
-        // action 由 Object.entries 保证为字符串（R04：不重复上层已保证的不变量）；只校验空动作名。
-        if (action.trim() === '') throw invalid('invalid_pref_value');
-        if (typeof keyToken !== 'string' || !/^[A-Za-z0-9]+(\+[A-Za-z0-9]+)*$/.test(keyToken)) {
-          throw invalid('invalid_pref_value');
-        }
+      const checked = checkBindings(value);
+      const actions = Object.keys(value);
+      if (!checked.ok || actions.length !== Object.keys(checked.bindings).length) {
+        // conflict 随响应带回，界面据此说明原因（键位能否保存只在这里判定）。
+        throw Object.assign(invalid('invalid_pref_value'), {
+          payload: { error: 'invalid_pref_value', conflict: checked.conflict },
+        });
       }
-      return JSON.stringify(value);
+      return JSON.stringify(Object.fromEntries(actions.map((action) => [action, checked.bindings[action]])));
     }
     case HD_PREVIEW_CACHE_MAX_BYTES:
       if (!Number.isInteger(value) || value <= 0) throw invalid('invalid_pref_value');
@@ -121,6 +124,23 @@ export function validatePrefValue(key, value) {
     // 无 default 分支（R04）：键域由调用链上游 checkKey 白名单唯一保证（未知键已拦为 404），
     // 此处不再重复键域判定、不为未来键预建回退。
   }
+}
+
+// 键位增量提交（seq 84／85）：以当前已存表为底并入改过的动作，再按整表规则校验。底表取法与
+// 界面载入一致：无记录或记录不可用按默认表。返回规范化后的落库字符串。
+export function mergeHotkeys(stored, changes) {
+  if (changes === null || typeof changes !== 'object') throw invalid('invalid_pref_value');
+  const saved = stored == null ? null : checkBindings(JSON.parse(stored));
+  return validatePrefValue(WATERFALL_HOTKEYS, { ...(saved?.ok ? saved.bindings : DEFAULT_BINDINGS), ...changes });
+}
+
+// 黑名单增删（seq 4／84）：以当前已存名单为底，去掉 remove 的词、追加 add 里尚不在名单的词。
+export function mergeBlacklist(stored, changes) {
+  if (changes === null || typeof changes !== 'object') throw invalid('invalid_pref_value');
+  const { add = [], remove = [] } = changes;
+  if (!Array.isArray(add) || !Array.isArray(remove)) throw invalid('invalid_pref_value');
+  const kept = parseBlacklistPref(stored).filter((word) => !remove.includes(word));
+  return validatePrefValue(WATERFALL_BLACKLIST, [...kept, ...add.filter((word) => !kept.includes(word))]);
 }
 
 // ---- 黑名单名单纯函数（seq 4：导入规范化；冻结原件 L8692—8704 剪贴板导入同型）----

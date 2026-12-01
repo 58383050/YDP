@@ -8,11 +8,8 @@ import sharp from 'sharp';
 import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { createOriginalSink } from '../../../src/server/download/writer.js';
 import { assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
-import { downloadFixture, request, tick } from './_fixture.js';
-
-async function until(done) {
-  for (let i = 0; i < 500 && !done(); i += 1) await tick();
-}
+import { downloadFixture, request } from './_fixture.js';
+import { reach } from '../../_download-task-wait.mjs';
 
 function streamRequest() {
   return request({
@@ -57,7 +54,7 @@ test('720 验证读取故障进入失败终态并清理，不终止进程，重�
   f.service.start();
 
   const { task } = await f.controls.request(streamRequest());
-  await until(() => verifies > 0 && f.repo.getTask(task.id).status !== 'running');
+  await reach(f.repo, task.id, 'failed');
   const failed = f.repo.getTask(task.id);
   assert.equal(failed.status, 'failed', '读取故障是可观测的失败终态');
   assert.equal(failed.attempts, 1, '失败按既有计数写入');
@@ -69,7 +66,7 @@ test('720 验证读取故障进入失败终态并清理，不终止进程，重�
   assert.deepEqual(leftovers, [], '失败后不留临时文件');
 
   for (let i = 0; i < 3; i += 1) await f.schedule.flush();
-  await until(() => f.repo.getTask(task.id).status === 'completed');
+  await reach(f.repo, task.id, 'completed');
   const done = f.repo.getTask(task.id);
   assert.equal(done.status, 'completed', '按既有语义重试至成功');
   assert.equal(done.attempts, 1, 'attempts 只记失败次数，成功不清零也不虚增');

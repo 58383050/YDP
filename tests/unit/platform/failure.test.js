@@ -20,13 +20,15 @@ test('同页唯一谓词：page_key 相等或 content_key 相等；两者皆无�
   assert.equal(samePage(row({ page_key: 'p1' }), row({ content_key: 'md5x' })), false);
 });
 
-test('classifyOutcome：临时故障族 vs 来源确认删除；未知观测显式报错（不静默）', () => {
-  for (const o of ['timeout', 'connection', 'read_failed', 'http_403', 'http_429', 'http_401', 'requires_login', 'scan_missing']) {
+test('classifyOutcome：临时故障族 vs 永久失效族；未知观测显式报错（不静默）', () => {
+  for (const o of ['timeout', 'connection', 'read_failed', 'wrong_endpoint', 'http_403', 'http_429', 'http_401', 'requires_login', 'scan_missing']) {
     assert.equal(classifyOutcome(o), 'temporary', o);
     assert.equal(isConfirmedDeletion(o), false, o);
   }
-  assert.equal(classifyOutcome('source_confirmed_deleted'), 'permanent');
-  assert.equal(isConfirmedDeletion('source_confirmed_deleted'), true);
+  for (const o of ['source_confirmed_deleted', 'artist_confirmed_absent']) {
+    assert.equal(classifyOutcome(o), 'permanent', o);
+    assert.equal(isConfirmedDeletion(o), true, o);
+  }
   assert.throws(() => classifyOutcome('something_else'));
 });
 

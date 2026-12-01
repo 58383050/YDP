@@ -25,6 +25,7 @@
         @ctx="$emit('ctx', $event, entry.card)"
         @open="$emit('open', entry.card)"
         @download="$emit('download', $event)"
+        @redownload="$emit('redownload', $event)"
       />
     </div>
   </div>

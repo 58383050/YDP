@@ -144,6 +144,7 @@ export function createDownloadUnitService({
       workId: card.workId,
       sourcePid: resolved.sourcePid,
       pageKey: card.pageKey,
+      force: card.force === true,
       pageIndex,
       url: resolved.url,
       ext,
@@ -176,7 +177,9 @@ export function createDownloadUnitService({
     };
     const existing = repo.findActive(selected);
     if (existing) return { accepted: true, created: false, reason: 'task_exists', task: existing };
-    if (localCompleteOf(selected)) return { accepted: true, created: false, reason: 'local_complete' };
+    if (!unit.force && localCompleteOf(selected)) {
+      return { accepted: true, created: false, reason: 'local_complete' };
+    }
     const task = repo.createTask({
       ...selected,
       targetRelPath: freeNameFor(selected.targetRelPath),
@@ -222,6 +225,7 @@ export function createDownloadUnitService({
           pageKey: card.pageKey ?? null,
           tier: card.tier ?? null,
           angle: card.angle ?? 0,
+          force: card.force === true,
           ...(unit.offline && { offline: true }),
         });
       }

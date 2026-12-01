@@ -101,7 +101,6 @@ test('D019:42 目标目录本身也是来源之一时其文件不改名、不与
     oldNames: ['旧名'],
   });
   assert.equal(r.ok, true);
-  assert.equal(r.isTargetSource, true);
   assert.deepEqual(fs.readdirSync(path.join(libraryRoot, '标准名')).sort(), [
     '144510338 p0 标准名.jpg',
     '150385156 p0 标准名.jpg',

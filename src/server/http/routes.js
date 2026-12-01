@@ -4,8 +4,8 @@
 // services 字段与 main.js 局部变量一一对应（22 个）；hooks 只有两个惰性形参：
 // getServer＝/api/exit 停监听，getInflight＝排空判定（装配时只创建闭包、不求值）。
 import { createIdentityRoutes } from '../identity/routes.js';
-import { applyNameOrder } from '../identity/names.js';
-import { PANEL_CHANGED } from '../artist-panel/stream.js';
+import { applyNameOrder, nameOrderRenames } from '../identity/names.js';
+import { withTransaction } from '../db.js';
 import { createLapseOf, platformFactsFile } from '../wiring/login-facts.js';
 import { createIdentifyRoutes } from '../identity/identify.js';
 import { createLibraryRoutes } from '../library/routes.js';
@@ -35,6 +35,7 @@ import { createCoverRoutes } from '../cover/routes.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
 import { createNotificationWiring } from '../wiring/notification-domain.js';
+import { badRequest, notFound } from '../errors.js';
 import {
   HD_PREVIEW_CACHE_MAX_BYTES,
   MANAGED_BACKUP_KEEP_DAILY,
@@ -84,7 +85,26 @@ export function createRoutes(services, hooks) {
   // 515：名称来源序保存即重算受影响画师的标准名（同事务），有换名才发面板变更。
   const priority = createPriorityResolver(db, {
     onNameOrder: (previous, next) => {
-      if (applyNameOrder(repo, previous, next) > 0) stream.publish(PANEL_CHANGED, { kind: 'name-priority' });
+      // PF-004：换名清单由身份域唯一枚举点给出；搬盘前先预检整批目标。
+      const renames = nameOrderRenames(repo, previous, next);
+      const actuallyRenamed = renames.filter(({ artistId, standardName }) =>
+        repo.currentName(artistId) !== standardName);
+      const folderRenames = renames.filter(({ artistId }) => library?.repo.getFolder(artistId));
+      // 名称序、当前名与全部目录搬移属于同一批事实：任一画师任何阶段失败时
+      // 整批磁盘变更回退，再由外层事务回滚库；不能先落库、后逐项搬盘。
+      const commitRenames = () => {
+        if (folderRenames.length === 0) {
+          applyNameOrder(repo, previous, next);
+        } else {
+          applyNameOrder(repo, previous, next);
+          library.renamer.applyNameOrderRenames(folderRenames, (rename) =>
+            library.renamer.renameArtistFolderOnce(rename), folderRenames.map(({ artistId }) => ({
+            oldName: library.repo.getFolder(artistId)?.rel_path,
+          })));
+        }
+      };
+      withTransaction(db, commitRenames);
+      if (actuallyRenamed.length > 0) services.publishPanel?.({ kind: 'name-priority' });
     },
   });
   const hdFetcher = createHdFetcher({
@@ -125,7 +145,7 @@ export function createRoutes(services, hooks) {
     },
     ...createIdentityRoutes({ repo, publish: services.publishIdentity }),
     // §5.1 POST /api/identify（seq 10）：单条 URL/编号提交时同步一次检索，返回候选（C12）。
-    ...createIdentifyRoutes({ repo }),
+    ...createIdentifyRoutes({ repo, baseUrl: services.identifyBaseUrl }),
     ...createLibraryRoutes({ services: library }),
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
     // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
@@ -164,7 +184,7 @@ export function createRoutes(services, hooks) {
       // 504：账号状态与 A02 读同一事实日志；无数据目录的装配没有该日志。
       lapseOf: dataDir ? createLapseOf(platformFactsFile(dataDir)) : undefined,
     }),
-    ...createSettingsRoutes({ priority }),
+    ...createSettingsRoutes({ priority, db, prefs: uiPrefs }),
     // B05 §5.1 瀑布流读模型端点（M1）：/api/waterfall*（含 M4 的标签中文映射端点；similarity/round 随 M5）；
     // 域装配在 createWaterfallDomain 内（§4.1），组合根只传域外依赖。
     ...createWaterfallRoutes({ domain: waterfallDomain, reveal, drive: similarityDrive }),
@@ -175,9 +195,12 @@ export function createRoutes(services, hooks) {
     // B05 §5.1 POST /api/exit（seq 109）：raw 路由，响应由生命周期路由自写。
     ...createLifecycleRoutes({
       stream,
-      onExit: () => {
+      registerWorker: importDomain?.registerWorker,
+      onExit: async () => {
+        // seq 1105：只有关受控浏览器会失败，先等它；失败时日备与导入原样未动。
+        await platformLogin.shutdown();
         backupDomain?.daily?.stop();
-        return importDomain?.shutdown();
+        await importDomain?.shutdown();
       },
     }, hooks),
     // B09 第二段（seq 525/526）：杂图搜图批次与四区读面。域装配在 wiring/misc-search.js，

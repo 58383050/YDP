@@ -11,6 +11,7 @@ import * as backupFormat from '../../../src/server/backup/format.js';
 import * as restore from '../../../src/server/backup/restore.js';
 import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { createPathConfig } from '../../../src/server/library/path-config.js';
 import { BACKUP_META_TABLE, MANAGED_TABLES } from '../../../src/server/backup/format.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -25,7 +26,10 @@ test('29 F08 备份格式、待恢复标记和每日调度只暴露有生产消�
     assert.deepEqual(Object.keys(daily).sort(), ['pruneExisting', 'start', 'stop']);
     const repository = createLibraryRepository(db);
     repository.ensureConfig('library', 'library_backup');
-    assert.equal('packageRoot' in repository.getConfig(), false);
+    // 包目录有生产消费者：GET /api/library/status 经 pathConfig.status() 出料。
+    repository.setConfig({ package_root: 'packages' });
+    const pathConfig = createPathConfig({ repo: repository, initialRoot: 'library' });
+    assert.equal(pathConfig.status().packageRoot, 'packages');
   } finally {
     db.close();
   }

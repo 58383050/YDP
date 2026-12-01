@@ -8,7 +8,7 @@ import { replaceArtistName } from './naming.js';
 
 const PACKAGE_FILE = /\.(?:mpkg|bin)$/i;
 
-// 父目录先于子目录；非目录项一律按文件移动。
+// 父目录先于子目录，供调用方按同一顺序建目录；非目录项一律按文件移动。
 function walk(fsOps, base, rel = '') {
   const found = { dirs: [rel], files: [] };
   for (const entry of fsOps.readdirSync(path.join(base, rel), { withFileTypes: true })) {
@@ -27,8 +27,8 @@ function walk(fsOps, base, rel = '') {
 // exclusive＝改名：目标画师目录必须尚不存在（与图库改名同一安全口径）；合并允许并入既有目录。
 export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName, standardName, oldNames, exclusive }) {
   const moves = [];
-  const sourceDirs = [];
   const targetDirs = [];
+  const sourceDirs = [];
   // 已配置却不可访问时拒绝整次改名：只改图库会丢掉联动。
   if (packageRoot !== '' && !isDirectory(fsOps, packageRoot)) throw conflict('package_root_unavailable');
   const taken = new Set();
@@ -38,11 +38,14 @@ export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName,
     const to = path.join(packageRoot, targetName);
     if (exclusive && fsOps.existsSync(to)) throw conflict('package_target_exists');
     const { dirs, files } = walk(fsOps, from);
-    sourceDirs.push(...dirs.map((dir) => path.join(from, dir)));
     targetDirs.push(...dirs.map((dir) => path.join(to, dir)));
+    sourceDirs.push(...dirs.map((dir) => path.join(from, dir)));
     for (const file of files) {
       const name = path.basename(file);
-      const next = (PACKAGE_FILE.test(name) && replaceArtistName(name, { oldNames, standardName })) || name;
+      // R-08：改名范围只到画师目录顶层；深层内容搬入新根但内部名不变。
+      const topLevel = file === name;
+      const next = (topLevel && PACKAGE_FILE.test(name)
+        && replaceArtistName(name, { oldNames, standardName })) || name;
       const target = path.join(to, path.dirname(file), next);
       if (taken.has(target) || fsOps.existsSync(target)) throw conflict('package_target_exists');
       taken.add(target);
@@ -50,23 +53,9 @@ export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName,
     }
   }
 
-  const created = [];
-  const dropIfEmpty = (dirs) => {
-    for (const dir of [...dirs].reverse()) {
-      if (fsOps.existsSync(dir) && fsOps.readdirSync(dir).length === 0) fsOps.rmdirSync(dir);
-    }
-  };
   return {
     moves,
+    targetDirs,
     sourceDirs,
-    prepare() {
-      for (const dir of targetDirs) {
-        if (fsOps.existsSync(dir)) continue;
-        fsOps.mkdirSync(dir);
-        created.push(dir);
-      }
-    },
-    finish: () => dropIfEmpty(sourceDirs),
-    discard: () => dropIfEmpty(created),
   };
 }

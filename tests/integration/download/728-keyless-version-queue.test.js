@@ -4,17 +4,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { downloadIntegrationFixture, tick } from './_fixture.js';
+import { downloadIntegrationFixture } from './_fixture.js';
+import { reach } from '../../_download-task-wait.mjs';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { assertOriginalAdmission } from '../../../src/server/download/size-admission.js';
 
 const clock = () => 1700000000000;
-
-async function until(done) {
-  for (let i = 0; i < 800 && !done(); i += 1) await tick();
-  return done();
-}
 
 test('728 无内容键换版：在跑旧版 + 新版请求各得自己的任务与文件', async (t) => {
   const v1 = await sharp({ create: { width: 1800, height: 800, channels: 3, background: '#612233' } })
@@ -84,11 +80,8 @@ test('728 无内容键换版：在跑旧版 + 新版请求各得自己的任务�
   assert.notEqual(secondCard.task.target_rel_path, firstCard.task.target_rel_path);
 
   releaseTransfer();
-  await until(
-    () =>
-      f.repo.getTask(firstCard.task.id).status === 'completed' &&
-      f.repo.getTask(secondCard.task.id).status === 'completed',
-  );
+  await reach(f.repo, firstCard.task.id, 'completed');
+  await reach(f.repo, secondCard.task.id, 'completed');
   f.controls.stop();
 
   assert.deepEqual(

@@ -21,7 +21,8 @@ test('780 WAL 模式下手动导出期间并发写入成功且不阻塞，备份
     exec: (sql) => db.exec(sql),
     prepare(sql) {
       const statement = db.prepare(sql);
-      if (!sql.includes('FROM sqlite_master')) return statement;
+      // 只拦生成器读全库结构的那一条；其他系统表查询照常走真实语句。
+      if (!sql.startsWith('SELECT type, name, sql FROM sqlite_master')) return statement;
       return {
         all() {
           const schema = statement.all();

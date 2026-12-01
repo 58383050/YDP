@@ -8,8 +8,21 @@
 //   node tools/check-dispatch.mjs --strict <派单.md>  五项 + 范围块三判 + 非引用行改法词（R1/R2/R4）
 // 只做结构比对，不解析散文含义（守 2026-11-03 裁定）。
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { requiredLines, dispatchHead, normLines } from './lib/highest.mjs';
-import { deriveSeq, emitScope, hasScope, judgeScope, parseScope } from './lib/scope.mjs';
+import { ROOT, deriveSeq, emitScope, hasScope, judgeScope, parseScope } from './lib/scope.mjs';
+
+const APPROVAL_RECORDS = [
+  'artifacts/B10/m3/shared-routes-change-declaration.md',
+  'artifacts/B02/refresh-account-uid/shared-login-change-declaration.md',
+  'artifacts/B10/m3/shared-login-change-declaration.md',
+  'artifacts/B10/m3/exit-chain-remediation-declaration.md',
+  'artifacts/B10/m3/ui-change-declaration.md',
+  'artifacts/B10/m3/settings-remediation-declaration.md',
+  'artifacts/B10/m3/settings-commit-boundary-declaration.md',
+  'artifacts/B10/m3/baseline-sse-declaration.md',
+  'artifacts/B10/m3/baseline-name-event-declaration.md',
+];
 
 const args = process.argv.slice(2);
 if (args.length === 0) {
@@ -98,9 +111,16 @@ for (const file of files) {
     bad += 1;
     console.log(`FAIL ${file} 缺范围块（BATCH=／SEQ=／MUTATE=），无块即拒`);
   } else {
-    const { problems } = judgeScope(scope);
+    const lines = text.split(/\r?\n/);
+    const approvals = APPROVAL_RECORDS
+      .filter((record) => lines.includes(`APPROVAL=${record}`))
+      .map((record) => ({ ...parseScope(readFileSync(resolve(ROOT, record), 'utf8')), record }));
+    const { problems, usedApprovals } = judgeScope(scope, approvals);
     if (problems.length === 0) {
       console.log(`PASS ${file} scope BATCH=${scope.BATCH} SEQ=${scope.SEQ.join(',')} MUTATE=${scope.MUTATE.length} 条`);
+      for (const { path, record } of usedApprovals) {
+        console.log(`PASS ${file} approval ${path} — ${record}`);
+      }
     } else {
       bad += 1;
       console.log(`FAIL ${file} scope ${problems.length} 条`);

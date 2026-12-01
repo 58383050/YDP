@@ -21,17 +21,32 @@ function recomputeStandardName(repo, artistId) {
 }
 
 // 515：名称来源序变更时，胜出来源因此改变的画师随之换标准名，其余画师的现用名不动。
-// 返回换名的画师数。
-export function applyNameOrder(repo, previous, next) {
-  let renamed = 0;
+// 本函数是「哪些画师会换名」的唯一枚举点：批量改名搬盘前先取清单做预检，再落库。
+export function nameOrderRenames(repo, previous, next) {
+  const renames = [];
   for (const { id } of repo.listArtists()) {
     const names = repo.currentSourceNames(id);
     const standard = resolveStandardName(names, next);
     if (standard.source === resolveStandardName(names, previous).source) continue;
-    repo.setCurrentName(id, standard.name, standard.source);
-    renamed += 1;
+    const before = repo.currentName(id);
+    if (!standard.name || standard.name === before) continue;
+    renames.push({
+      artistId: id,
+      standardName: standard.name,
+      source: standard.source,
+      oldNames: [...new Set(Object.values(names).filter((name) => name && name !== standard.name))],
+    });
   }
-  return renamed;
+  return renames;
+}
+
+// 返回换名的画师数；枚举与判定复用 nameOrderRenames，不保留第二份名称序规则。
+export function applyNameOrder(repo, previous, next) {
+  const renames = nameOrderRenames(repo, previous, next);
+  for (const rename of renames) {
+    repo.setCurrentName(rename.artistId, rename.standardName, rename.source);
+  }
+  return renames.length;
 }
 
 // 541 (3)：各平台名全部作为别名保留且可检索；来源快照 REPLACE 后由单一权威重算定标准名。

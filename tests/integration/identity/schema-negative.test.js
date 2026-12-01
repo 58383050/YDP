@@ -25,14 +25,20 @@ function columns(db, table) {
 }
 
 // 静态枚举：对给定目录逐文件读文本，返回命中该模式的文件清单（正斜杠相对路径）。
-function scan(pattern, dirs) {
+// benign：按文件剔除已核明的同形词后再匹配，该文件其余内容仍受扫描。
+function scan(pattern, dirs, benign = {}) {
   const hits = [];
   const walk = (dir) => {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && pattern.test(fs.readFileSync(full, 'utf8'))) {
-        hits.push(path.relative(ROOT, full).split(path.sep).join('/'));
+      else if (entry.isFile()) {
+        const file = path.relative(ROOT, full).split(path.sep).join('/');
+        const text = (benign[file] ?? []).reduce(
+          (rest, token) => rest.replaceAll(token, ''),
+          fs.readFileSync(full, 'utf8'),
+        );
+        if (pattern.test(text)) hits.push(file);
       }
     }
   };
@@ -102,7 +108,13 @@ const M3_CACHE_COVER_FILES = [
   'src/web/recovery/RecoveryGate.vue',
 ];
 
-test('56 无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏', (t) => {
+// seq 503 补回卡片读作品缓存缩略图的端点；seq 105/810 相似完成轮的断线补读（re-covered）。
+const BENIGN_COVER_TOKENS = {
+  'src/web/restore/RestoreCard.vue': ['/api/cover/'],
+  'src/web/shell/similarity-notifications.js': ['recoverCompleted'],
+};
+
+test('56无画师固定代表作品/指定封面，列表与身份管理仍在，不复用分类/重点/收藏', (t) => {
   const { db, repo } = identityFixture(t);
 
   // 子项 (1)：schema/web 静态枚举 0 命中——无固定代表作品列与指定封面控件。
@@ -110,9 +122,11 @@ test('56 无画师固定代表作品/指定封面，列表与身份管理仍在�
     assert.equal(columns(db, table).filter((c) => COVER_FIELD.test(c)).length, 0, table);
   }
   assert.deepEqual(
-    scan(/cover|representative|代表作品|指定封面/i, ['src/server/db/migrations', 'src/web']).filter(
-      (f) => !M3_CACHE_COVER_FILES.includes(f),
-    ),
+    scan(
+      /cover|representative|代表作品|指定封面/i,
+      ['src/server/db/migrations', 'src/web'],
+      BENIGN_COVER_TOKENS,
+    ).filter((f) => !M3_CACHE_COVER_FILES.includes(f)),
     [],
   );
 

@@ -8,11 +8,8 @@ import sharp from 'sharp';
 import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { createOriginalSink } from '../../../src/server/download/writer.js';
 import { assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
-import { downloadFixture, request, tick } from './_fixture.js';
-
-async function until(done) {
-  for (let i = 0; i < 800 && !done(); i += 1) await tick();
-}
+import { downloadFixture, request } from './_fixture.js';
+import { reach } from '../../_download-task-wait.mjs';
 
 function responseOf(bytes) {
   let sent = false;
@@ -75,7 +72,7 @@ test('720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语�
   );
   assert.equal(task.stream, 1, '超阈值无小版必须走流式');
 
-  await until(() => f.repo.getTask(task.id).status === 'failed');
+  await reach(f.repo, task.id, 'failed');
   const rejected = f.repo.getTask(task.id);
   assert.equal(rejected.status, 'failed', '尺寸拒绝必须收尾为失败，不得停在 running');
   assert.equal(rejected.attempts, 1);
@@ -90,7 +87,7 @@ test('720 流式尺寸拒绝：清临时文件、释放执行槽、按既有语�
 
   served = ok;
   await f.schedule.flush();
-  await until(() => f.repo.getTask(task.id).status === 'completed');
+  await reach(f.repo, task.id, 'completed');
   assert.equal(f.repo.getTask(task.id).status, 'completed', '重试取到达标尺寸后完成');
   assert.equal(fs.statSync(path.join(f.libraryRoot, task.target_rel_path)).size, ok.length);
   assert.equal(fetchCalls, 2);

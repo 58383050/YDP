@@ -9,7 +9,7 @@ test('514 GET reads all three persisted orders and only lists accepted sources a
   migrate(db);
   const priority = createPriorityResolver(db);
   priority.registerNewSource('X');
-  const server = await startPriorityServer(priority);
+  const server = await startPriorityServer(priority, db);
   t.after(async () => {
     await server.close();
     db.close();

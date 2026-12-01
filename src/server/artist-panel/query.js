@@ -12,6 +12,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null 
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
+  const archiveConfirmedSubjects = new Set(repo.listEvents('archive_confirmed').map((event) => event.subject));
   const openFaultsByAccount = new Map();
   if (faultState !== null) {
     const detailByIssue = new Map();
@@ -43,6 +44,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null 
         const rec = health.getRecord(account.id);
         return {
           ...account,
+          archiveConfirmed: archiveConfirmedSubjects.has(`account:${account.id}`),
           health: {
             state: rec.state,
             faults: openFaultsByAccount.get(account.id) ?? [],

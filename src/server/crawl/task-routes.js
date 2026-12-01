@@ -6,9 +6,15 @@ import { createUiPrefs } from './ui-prefs.js';
 import { createTaskView } from './task-view.js';
 import { createSettlement } from './settlement.js';
 import { createCounters } from './counters.js';
-import { isWaterfallPref, validatePrefValue, readPrefValue } from '../platform/ui-pref-catalog.js';
+import { withTransaction } from '../db.js';
+import {
+  WATERFALL_BLACKLIST, WATERFALL_HOTKEYS, isWaterfallPref, mergeBlacklist, mergeHotkeys,
+  validatePrefValue, readPrefValue,
+} from '../platform/ui-pref-catalog.js';
 
 const TASK_SPLIT_RATIO = 'task_split_ratio';
+// 集合型偏好的增量写入：键 → 把改动并入当前已存值的规则。
+const MERGES = Object.freeze({ [WATERFALL_HOTKEYS]: mergeHotkeys, [WATERFALL_BLACKLIST]: mergeBlacklist });
 
 function fail(status, message) {
   const err = new Error(message);
@@ -23,7 +29,7 @@ function checkKey(key) {
   if (key !== TASK_SPLIT_RATIO && !isWaterfallPref(key)) fail(404, 'pref_not_found');
 }
 
-export function createTaskRoutes({ view, prefs, onPrefUpdated = () => {} }) {
+export function createTaskRoutes({ view, prefs, db, onPrefUpdated = () => {} }) {
   return [
     {
       method: 'GET',
@@ -68,6 +74,15 @@ export function createTaskRoutes({ view, prefs, onPrefUpdated = () => {} }) {
         return { key: params.key, value: readPrefValue(params.key, saved) };
       },
     },
+    // 只提交用户改过的单元 { changes }：读当前值、并入、落库在同一事务内，未提交部分不受旧基线影响。
+    ...Object.entries(MERGES).map(([key, merge]) => ({
+      method: 'PATCH',
+      path: `/api/ui-prefs/${key}`,
+      handler: ({ body }) => {
+        const saved = withTransaction(db, () => prefs.set(key, merge(prefs.get(key), body?.changes)));
+        return { key, value: readPrefValue(key, saved) };
+      },
+    })),
   ];
 }
 
@@ -79,6 +94,7 @@ export function createTaskServices({ db, repository, listVersions, artistName, c
   return createTaskRoutes({
     view: createTaskView({ db, repository, counters, artistName, clock }),
     prefs: createUiPrefs(db),
+    db,
     onPrefUpdated,
   });
 }

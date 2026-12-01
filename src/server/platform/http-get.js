@@ -11,7 +11,7 @@
 // 3a. B05 M4：options.binary 为真时以 arrayBuffer 读正文并返回 Uint8Array（图像字节不得按
 //    UTF-8 解成文本）；缺省路径仍 text()、body:string——既有调用面零改动。headers 采集增
 //    contentType（预览端点按实际响应头出 Content-Type）。
-// 4. B03 消费者契约保持：既有签名形态（url＋timeoutMs）与既有返回字段不变——probe-runner 零改动。
+// 4. 调用面不变；增采 cf-mitigated
 // 5. 受控浏览器边界：登录窗口内页面请求不经本通道（§1.4 第 5 点）。
 // 调用方白名单见 tests/unit/platform/egress-whitelist.test.js（每批登记）。
 // egress 的隧道实现用 undici ProxyAgent（HTTP CONNECT，支持 https 目标）——传输层选型属
@@ -64,6 +64,7 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
         status: 0,
         finalUrl: url,
         redirectedOffDomain: false,
+        wrongEndpoint: false,
         errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
         headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '', contentType: '' },
         body: '',
@@ -94,6 +95,7 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
         status: res.status,
         finalUrl: res.url,
         redirectedOffDomain: false,
+        wrongEndpoint: !sameEndpoint(url, res.url),
         // abort 打断正文读取同属超时路径（timeout），不降级为 read_failed；其余读错误保持 read_failed。
         errorKind: err?.name === 'AbortError' ? 'timeout' : 'read_failed',
         headers: collectHeaders(res.headers),
@@ -105,6 +107,7 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
       status: res.status,
       finalUrl: res.url,
       redirectedOffDomain: !sameOrigin(url, res.url),
+      wrongEndpoint: !sameEndpoint(url, res.url),
       errorKind: null,
       headers: collectHeaders(res.headers),
       body,
@@ -209,6 +212,7 @@ function collectHeaders(headers) {
     pageKind: headers.get('x-page-kind') ?? '',
     isHomepage: headers.get('x-homepage') === '1',
     requiresLogin: headers.get('x-requires-login') === '1',
+    cfMitigated: headers.get('cf-mitigated') ?? '',
     // 151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。
     retryAfter: headers.get('retry-after') ?? '',
     // B05 M4：响应声明的正文类型（预览端点出 Content-Type 的唯一采集点）。
@@ -220,4 +224,19 @@ function collectHeaders(headers) {
 // 可解析的绝对 URL（请求 URL 或 Response.url），解析不可达失败，不保留回退（SR-M3-B21）。
 function sameOrigin(a, b) {
   return new URL(a).origin === new URL(b).origin;
+}
+
+// R-07：身份观测只认调用方请求的那个端点。同 origin 跳到别的 pathname 不是该端点的正文；
+// 查询串里承载身份语义的参数（P 的 full、Y/D 的名字、Y 作品的 tags／分类开关）被改写，
+// 同样不是该端点的正文。其余查询参数不参与身份判定。
+const IDENTITY_QUERY_PARAMS = ['full', 'name', 'search[name]', 'tags', 'api_version', 'include_tags'];
+
+function sameEndpoint(a, b) {
+  if (!sameOrigin(a, b)) return false;
+  const left = new URL(a);
+  const right = new URL(b);
+  if (left.pathname !== right.pathname) return false;
+  return IDENTITY_QUERY_PARAMS.every(
+    (param) => left.searchParams.get(param) === right.searchParams.get(param),
+  );
 }

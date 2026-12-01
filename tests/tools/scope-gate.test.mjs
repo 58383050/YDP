@@ -9,10 +9,44 @@ const { seqBatch } = loadPlan();
 const pathSeqs = loadPathSeqs();
 const judge = (pattern, batch = 'B05') => judgeMutate(pattern, batch, { seqBatch, pathSeqs });
 
+test('scope-gate: B10 M3 approval covers the declared literal path and seq only', () => {
+  const path = 'src/server/http/routes.js';
+  const approved = { BATCH: 'B10', SEQ: ['84', '1105'], MUTATE: [path] };
+
+  assert.deepEqual(judgeScope(approved, [approved]).problems, []);
+  assert.ok(judgeScope(approved).problems.length > 0);
+  assert.ok(judgeScope({ ...approved, SEQ: ['84'] }, [approved]).problems.length > 0);
+  assert.ok(judgeScope({ ...approved, MUTATE: ['src/server/http/**'] }, [approved]).problems.length > 0);
+  const otherPath = 'src/server/platform/refresh.js';
+  const result = judgeScope({ ...approved, MUTATE: [path, otherPath] }, [approved]);
+  assert.deepEqual(result.usedApprovals.map(({ path }) => path), [path]);
+  assert.equal(result.problems.length, 1);
+  assert.ok(result.problems[0].includes(otherPath));
+});
+
+// 单批样本按现行用例引用现取：后续批次引用某目录会让它变跨批，写死目录名会随之失效。
+function singleBatchSample() {
+  const batchesByDir = new Map();
+  for (const [file, seqs] of pathSeqs) {
+    const segs = file.split('/');
+    for (let depth = 2; depth < segs.length; depth += 1) {
+      const dir = segs.slice(0, depth).join('/');
+      if (!batchesByDir.has(dir)) batchesByDir.set(dir, new Set());
+      for (const seq of seqs) batchesByDir.get(dir).add(seqBatch.get(seq));
+    }
+  }
+  const found = [...batchesByDir.keys()].sort()
+    .map((dir) => ({ glob: `${dir}/**`, batches: [...batchesByDir.get(dir)] }))
+    .find(({ batches }) => batches.length === 1 && batches[0]);
+  assert.ok(found, '现行用例引用里没有单批 src 目录');
+  return { glob: found.glob, batch: found.batches[0] };
+}
+
 test('scope-gate: src 合法路径仍判归属批次', () => {
-  const r = judge('src/server/similarity/**');
+  const { glob, batch } = singleBatchSample();
+  const r = judge(glob, batch);
   assert.equal(r.ok, true, r.reason);
-  assert.deepEqual(r.batches, ['B05']);
+  assert.deepEqual(r.batches, [batch]);
 });
 
 test('scope-gate: src 跨批路径 FAIL 且指出真实归属', () => {
@@ -87,8 +121,9 @@ test('scope-gate: 纯基建单可不带 SEQ（SEQ 留空仍 PASS）', () => {
 });
 
 test('scope-gate: 只要有一条 src 路径，SEQ 就仍强制', () => {
-  const r = judgeScope({ BATCH: 'B05', SEQ: [], MUTATE: ['tools/lib/scope.mjs', 'src/server/similarity/**'] });
-  assert.equal(r.problems.length, 1);
+  const { glob, batch } = singleBatchSample();
+  const r = judgeScope({ BATCH: batch, SEQ: [], MUTATE: ['tools/lib/scope.mjs', glob] });
+  assert.equal(r.problems.length, 1, r.problems.join(' / '));
   assert.match(r.problems[0], /缺 SEQ/);
 });
 

@@ -247,20 +247,22 @@ export function createDownloadRepository(db, publish = () => {}) {
       return changes;
     },
     // 来源暂不可达时保留的显式点击（029）；page_key 空串＝单页卡；revision 单调递增且释放后不复位。
-    holdDeferred({ workId, pageKey, tier, angle, offline = false }) {
+    holdDeferred({ workId, pageKey, tier, angle, force = false, offline = false }) {
       if (offline) offlineWaits.add(waitKey(workId, pageKey));
       else offlineWaits.delete(waitKey(workId, pageKey));
       run(
-        `INSERT INTO download_deferred (work_id, page_key, tier, angle, revision, active) VALUES (?, ?, ?, ?, 1, 1)
+        `INSERT INTO download_deferred (work_id, page_key, tier, angle, force, revision, active) VALUES (?, ?, ?, ?, ?, 1, 1)
          ON CONFLICT (work_id, page_key) DO UPDATE SET
            tier = excluded.tier,
            angle = excluded.angle,
+            force = excluded.force,
            revision = download_deferred.revision + 1,
            active = 1`,
         workId,
         pageKey ?? '',
         tier ?? null,
         angle ?? 0,
+        force ? 1 : 0,
       );
       publish({ kind: 'task' });
     },
@@ -276,11 +278,17 @@ export function createDownloadRepository(db, publish = () => {}) {
     },
     getDeferred({ workId, pageKey }) {
       const row = one(
-        'SELECT work_id, page_key, tier, angle FROM download_deferred WHERE work_id = ? AND page_key = ? AND active = 1',
+        'SELECT work_id, page_key, tier, angle, force FROM download_deferred WHERE work_id = ? AND page_key = ? AND active = 1',
         workId,
         pageKey ?? '',
       );
-      return row ? { workId: row.work_id, pageKey: row.page_key === '' ? null : row.page_key, tier: row.tier, angle: row.angle } : null;
+      return row ? {
+        workId: row.work_id,
+        pageKey: row.page_key === '' ? null : row.page_key,
+        tier: row.tier,
+        angle: row.angle,
+        force: row.force === 1,
+      } : null;
     },
     getDeferredRevision({ workId, pageKey }) {
       const row = one(
@@ -291,11 +299,12 @@ export function createDownloadRepository(db, publish = () => {}) {
       return row ? row.revision : null;
     },
     listDeferred() {
-      return all('SELECT work_id, page_key, tier, angle FROM download_deferred WHERE active = 1 ORDER BY rowid').map((row) => ({
+      return all('SELECT work_id, page_key, tier, angle, force FROM download_deferred WHERE active = 1 ORDER BY rowid').map((row) => ({
         workId: row.work_id,
         pageKey: row.page_key === '' ? null : row.page_key,
         tier: row.tier,
         angle: row.angle,
+        force: row.force === 1,
         ...(offlineWaits.has(waitKey(row.work_id, row.page_key)) && { offline: true }),
       }));
     },

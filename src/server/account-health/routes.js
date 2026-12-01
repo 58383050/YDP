@@ -6,13 +6,67 @@ import { createAccountHealthRepository } from './repository.js';
 import { createProbeRunner } from './probe-runner.js';
 import { commitAction } from './human-actions.js';
 import { faultsForAccount, faultByIssue, openFaultNotices, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';
+import { isArchivedCheckDue } from './probe-plan.js';
 
 // accountOf：组合根注入的身份域账号只读面（本域不 import identity）。
-export function createAccountHealthServices({ db, clock, publish, baseUrl = '', fetchGet, accountOf }) {
+export function createAccountHealthServices({
+  db, clock, publish, baseUrl = '', fetchGet, accountOf,
+  identityAccounts = () => [], archiveConfirmedOf = () => false,
+}) {
   const repo = createAccountHealthRepository(db);
   const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet });
   const faultNotices = () => openFaultNotices(repo.getFaultState());
-  return { repo, runner, clock, publish, accountOf, faultNotices };
+  // @state-holder archived-review — 后端复查节流时间戳，唯一读写方在本工厂闭包内。
+  const archivedCheckState = { lastAt: 0 };
+  const nowMs = () => (clock ? clock() : Date.now());
+  // 已确认归档（archive_confirmed 事件）由用户显式确认，永久退出复查；
+  // pending_archive + disabled 尚未确认归档，仍按 GM-238 复查恢复。
+  const isArchiveConfirmed = (accountId) => archiveConfirmedOf(accountId);
+  const reviewableAccounts = () => identityAccounts()
+    .filter((account) => repo.getRecord(account.id).state === 'disabled')
+    .map((account) => ({
+      accountId: account.id,
+      platform: account.platform,
+      accountUid: account.accountUid,
+      lastCheckedAt: 0,
+    }));
+  const isSettledDuringReview = (accountId) => isArchiveConfirmed(accountId);
+  const reviewOne = async (account) => {
+    if (repo.getRecord(account.id).state !== 'disabled' || isArchiveConfirmed(account.id)) {
+      return { checked: 0, restored: 0 };
+    }
+    const at = nowMs();
+    const result = await runner.checkArchivedAccounts([
+      { accountId: account.id, platform: account.platform, accountUid: account.accountUid, lastCheckedAt: 0 },
+    ], {
+      nowMs: at,
+      isVoided: (accountId) => isSettledDuringReview(accountId),
+    });
+    const restored = result.decisions.length;
+    publish?.({ kind: 'archived-review', at, restored });
+    return { checked: 1, restored };
+  };
+  const reviewArchivedAccounts = async () => {
+    const at = nowMs();
+    if (!isArchivedCheckDue(archivedCheckState.lastAt, at)) return { checked: 0 };
+    const reviewable = reviewableAccounts()
+      .filter((account) => !isSettledDuringReview(account.accountId));
+    if (reviewable.length === 0) return { checked: 0, restored: 0 };
+    archivedCheckState.lastAt = at;
+    const result = await runner.checkArchivedAccounts(reviewable, {
+      nowMs: at,
+      batch: true,
+      isVoided: (accountId) => isSettledDuringReview(accountId),
+    });
+    const restored = result.decisions.length;
+    publish?.({ kind: 'archived-review', at, restored });
+    return { checked: reviewable.length, restored };
+  };
+  return {
+    repo, runner, clock, publish, accountOf, faultNotices,
+    reviewOne,
+    reviewArchivedAccounts,
+  };
 }
 
 function requireId(params) {
@@ -22,9 +76,24 @@ function requireId(params) {
 }
 
 export function createAccountHealthRoutes({ services }) {
-  const { repo, clock, publish, accountOf } = services;
+  const { repo, clock, publish, accountOf, reviewOne, reviewArchivedAccounts } = services;
   const now = () => (clock ? clock() : Date.now());
   return [
+    {
+      method: 'POST',
+      path: '/api/account-health/archived-review',
+      handler: () => reviewArchivedAccounts(),
+    },
+    {
+      method: 'POST',
+      path: '/api/accounts/:id/archived-review',
+      handler: async ({ params }) => {
+        const id = requireId(params);
+        const account = accountOf(id);
+        if (!account) throw notFound('account_not_found');
+        return reviewOne(account);
+      },
+    },
     // 145/154/161/162/163/170：人工「正常 / 停用」。先持久化，成功后才发布变更（162 M04=B）。
     {
       method: 'POST',

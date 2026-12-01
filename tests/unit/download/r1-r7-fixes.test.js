@@ -250,11 +250,11 @@ test('R7 旧重试回填不得覆盖更新的用户点击档位与角度', async
   assert.equal((await service.requestCard(old)).reason, 'source_deferred');
   const pending = timers.shift()();
   assert.equal((await service.requestCard(newer)).reason, 'source_deferred');
-  assert.deepEqual(f.repo.getDeferred(old), newer);
+  assert.deepEqual(f.repo.getDeferred(old), { ...newer, force: false });
 
   releaseOld();
   await pending;
-  assert.deepEqual(f.repo.getDeferred(old), newer, '旧重试回填不得覆盖新档位与角度');
+  assert.deepEqual(f.repo.getDeferred(old), { ...newer, force: false }, '旧重试回填不得覆盖新档位与角度');
 
   await timers.shift()();
   const task = f.repo.listTasks()[0];
@@ -413,7 +413,7 @@ test('R7 迟到首次点击与重建等待行后的旧 400 重试均不覆盖或
   rejectRetry(Object.assign(new Error('card_source_unavailable'), { status: 400 }));
   await inFlight;
   await timers2.shift()();
-  assert.deepEqual(f.repo.getDeferred(kNew), kNew);
+  assert.deepEqual(f.repo.getDeferred(kNew), { ...kNew, force: false });
 });
 
 test('R7 后台等待自动重试不得凭定时器触发时间抢占在途的新用户点击', async (t) => {

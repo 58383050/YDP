@@ -95,24 +95,35 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     });
   }
 
-  function reorderAll(orders) {
-    return withTransaction(db, () => {
-      const previousNames = orderFor('name');
-      const movable = movableSources();
-      const fixed = (source) => !movable.includes(source);
-      for (const dimension of DIMENSIONS) {
-        const current = orderFor(dimension);
-        const next = orders?.[dimension];
-        assertOrder(dimension, next, current);
-        const existingFixed = current.filter(fixed);
-        if (next.filter(fixed).some((source, index) => source !== existingFixed[index])) {
-          throw Object.assign(new Error(`unavailable_source_moved:${dimension}`), { status: 400 });
-        }
+  // 三序整批的唯一合法性判定（本步只读）：返回将落盘的三序与提交动作。写入只能经由通过判定
+  // 后拿到的 commit，每批判定一次；调用方须在得到它的同一同步过程（同一事务）内提交。
+  function prepareReorder(orders) {
+    const movable = movableSources();
+    const fixed = (source) => !movable.includes(source);
+    for (const dimension of DIMENSIONS) {
+      const current = orderFor(dimension);
+      const next = orders?.[dimension];
+      assertOrder(dimension, next, current);
+      const existingFixed = current.filter(fixed);
+      if (next.filter(fixed).some((source, index) => source !== existingFixed[index])) {
+        throw Object.assign(new Error(`unavailable_source_moved:${dimension}`), { status: 400 });
       }
-      for (const dimension of DIMENSIONS) writeOrder(dimension, orders[dimension]);
-      onNameOrder(previousNames, orderFor('name'));
-      return Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, orderFor(dimension)]));
-    });
+    }
+    const copy = () => Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, [...orders[dimension]]]));
+    const checked = copy();
+    return {
+      orders: copy(),
+      commit: () => withTransaction(db, () => {
+        const previousNames = orderFor('name');
+        for (const dimension of DIMENSIONS) writeOrder(dimension, checked[dimension]);
+        onNameOrder(previousNames, orderFor('name'));
+        return Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, orderFor(dimension)]));
+      }),
+    };
+  }
+
+  function reorderAll(orders) {
+    return withTransaction(db, () => prepareReorder(orders).commit());
   }
 
   // 按维取「当前有效」的最高优先源（610 (1)：取序中当前可用的最高一源）。
@@ -124,5 +135,5 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     return null;
   }
 
-  return { orderFor, availableSources, movableSources, registerNewSource, reorder, reorderAll, pick };
+  return { orderFor, availableSources, movableSources, registerNewSource, reorder, prepareReorder, reorderAll, pick };
 }

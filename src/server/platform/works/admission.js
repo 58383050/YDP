@@ -18,30 +18,29 @@
 // 画师归属，本批 work.id 做作品聚合，两键并存互不引用改写。
 
 import { withTransaction } from '../../db.js';
+import { sourceWorkOf } from '../source-url.js';
 import { createVersions, latestVersionRows, versionFacts } from './versions.js';
+import { createAvailability } from './availability.js';
 
-// pximg 页形态（冻结原件 L6368—6374）：img-original/…/<pid>_p<N>.<ext>（页级依据 a）。
-const PXIMG_PAGE_RE = /\/(\d+)_p(\d+)(?:\.[a-z]+)?$/i;
-// Y/D 原生 source 指回 Pixiv 作品（work 级依据 ②）：artworks 转写链接或 pximg 原图（都含 illust id）。
-const PIXIV_ARTWORK_RE = /pixiv\.net\/(?:en\/)?artworks\/(\d+)/i;
-const PIXIV_IMG_RE = /pximg\.net\/.*\/(\d+)_p\d+/i;
-
-function pixivIllustIdFromOrigin(originUrl) {
-  if (!originUrl) return null;
-  let m = PIXIV_ARTWORK_RE.exec(originUrl);
-  if (m) return m[1];
-  m = PIXIV_IMG_RE.exec(originUrl);
-  if (m) return m[1];
-  return null;
-}
-
-function pximgPageFromOrigin(originUrl) {
-  const m = PXIMG_PAGE_RE.exec(originUrl ?? '');
-  return m ? { pid: m[1], page: `p${m[2]}` } : null;
+// Y/D 原生 source 指回 Pixiv 作品（work 级依据 ②）：作品页/旧式 member_illust/旧图片域名/
+// CDN 带哈希/缩略图与尺寸变体统一由 source-url.js 按 URL 结构解析（R-10 / R-10 补充）。
+// 只有可信全路径（lead=false）是归同证据；/i/<PID> 短链与裸文件名只是待核线索（F-03），
+// 工程内没有允许出网的短链解析入口，线索不参与归同——短链记录始终为独立 work。
+function pixivBacklinkOf(record) {
+  const work = sourceWorkOf(record.originUrl);
+  if (work === null || work.lead === true) return null;
+  return work.source === 'P' ? work : null;
 }
 
 export function createAdmission(db) {
   const versions = createVersions(db);
+  const availability = createAvailability(db);
+
+  // R-05 第 6 点／R-06 第 5 步：正常抓取再次完整识别同一来源行（revisited／versioned）即恢复可用。
+  // 写侧仍只经 availability.markRecovered，不在本文件直接改 work_source.status。
+  function recoverIfNeeded(row) {
+    if (row?.status !== 'available') availability.markRecovered(row.id);
+  }
 
   function insertWorkSource({ workId, source, sourcePid, originUrl, postedAt, now }) {
     const result = db
@@ -70,8 +69,8 @@ export function createAdmission(db) {
   }
 
   // (1)② Y/D 原生 source 指回 P：illust_id 与某 P work_source.source_pid 相等。
-  function findWorkByPixivBacklink(originUrl) {
-    const illustId = pixivIllustIdFromOrigin(originUrl);
+  function findWorkByPixivBacklink(record) {
+    const illustId = pixivBacklinkOf(record)?.sourcePid ?? null;
     if (!illustId) return null;
     return db
       .prepare('SELECT work_id FROM work_source WHERE source = ? AND source_pid = ? ORDER BY id LIMIT 1')
@@ -91,7 +90,8 @@ export function createAdmission(db) {
 
   // 准入单一入口（594 (1)：补扫与增量共用本判定，无第二套）。
   // record：来源响应自带字段——{ source, sourcePid, contentKey?, resolution?, sourceWorkId?,
-  //          originUrl?, pages?: [{ contentKey?, resolution? }], pagesPending? }（pages 仅 P 多页源；
+  //          originUrl?, pages?: [{ contentKey?, resolution? }], pagesPending? }
+  //          （pages 仅 P 多页源；originUrl 是来源原串，也是唯一的归同解析输入；
   //          pagesPending（r6 R3-B03）＝页取数失败待定，与「取到 0 页」（pages=[]）严格区分）。
   // 返回 { result, workId, workSourceId, versionIds }；result ∈ 五值枚举。
   // unchanged 必须由实际取得的版本事实证明（602；二审 r4 D6、r5 B5）：content_key 与/或
@@ -148,6 +148,7 @@ export function createAdmission(db) {
             record.pages.every((p, i) => provenByFacts(latestPageRow(prior, i), p))
           : prior.map(versionFacts).some((row) => provenByFacts(row, record));
         if (unchanged) {
+          recoverIfNeeded(existing);
           return { result: 'revisited', workId: existing.work_id, workSourceId: existing.id };
         }
         // 旧 PID 新内容（602）：同一 work 下新版本行，各自保留分辨率与来源关联，不吞并、不改旧行。
@@ -155,15 +156,17 @@ export function createAdmission(db) {
         //（如提交页均为已证未变页），此时按再发现未变化处理（不触旧行）。
         const versionIds = insertVersionRows(existing.work_id, existing.id, record, now, prior);
         if (versionIds.length === 0) {
+          recoverIfNeeded(existing);
           return { result: 'revisited', workId: existing.work_id, workSourceId: existing.id };
         }
+        recoverIfNeeded(existing);
         return { result: 'versioned', workId: existing.work_id, workSourceId: existing.id, versionIds };
       }
 
       // (1) work 级：①md5 对碰 ②P 反向指认。
       let workId = findWorkByContentKey(record.contentKey, record.source)?.work_id ?? null;
       if (workId == null && (record.source === 'Y' || record.source === 'D')) {
-        workId = findWorkByPixivBacklink(record.originUrl)?.work_id ?? null;
+        workId = findWorkByPixivBacklink(record)?.work_id ?? null;
       }
 
       if (workId == null) {
@@ -194,8 +197,8 @@ export function createAdmission(db) {
       let pageBasis = null;
       if (record.source === 'Y' || record.source === 'D') {
         // a. pximg <pid>_p<N> 页形态 → 权威页号（P 多页源定页号，GM-028 seq 711）。
-        const px = pximgPageFromOrigin(record.originUrl);
-        if (px) {
+        const px = pixivBacklinkOf(record);
+        if (px?.page) {
           pageKey = px.page;
           pageBasis = 'pximg_p_url';
         } else {

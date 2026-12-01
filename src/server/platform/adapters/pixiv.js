@@ -9,6 +9,7 @@
 // egress 由调用方传入（refresh/记录获取面经端口池选定口；缺省直连）。
 
 import { httpGet } from '../http-get.js';
+import { pixivUserVerdict } from '../pixiv-user-verdict.js';
 import { outcomeFromResponse } from '../failure.js';
 
 const PIXIV_ORIGIN = 'https://www.pixiv.net';
@@ -34,14 +35,43 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
       egress,
     });
     const outcome = outcomeFromResponse(res);
-    if (outcome !== 'ok') {
-      return { ok: false, outcome, retryAfter: res.headers.retryAfter || null };
+    // R-07：非请求端点的正文不是本站证据（含 404 专属缺失正文），一律丢弃，只留故障类别。
+    if (outcome === 'wrong_endpoint') {
+      return {
+        ok: false, outcome, status: res.status, retryAfter: null, body: null, error: null, message: null, headers: res.headers,
+      };
     }
+    let parsed = null;
     try {
-      return { ok: true, outcome, body: JSON.parse(res.body).body };
+      parsed = res.body ? JSON.parse(res.body) : null;
     } catch {
-      return { ok: false, outcome: 'read_failed' };
+      parsed = null;
     }
+    if (outcome !== 'ok') {
+      // 404 的站点专属正文仍需交给判定方（P 查无画师是 404 + error:true + 专属 message）。
+      return {
+        ok: false,
+        outcome,
+        status: res.status,
+        retryAfter: res.headers.retryAfter || null,
+        body: parsed?.body,
+        error: parsed?.error,
+        message: parsed?.message,
+        headers: res.headers,
+      };
+    }
+    if (parsed === null) {
+      return { ok: false, outcome: 'read_failed', status: res.status };
+    }
+    return {
+      ok: true,
+      outcome,
+      status: res.status,
+      body: parsed?.body,
+      error: parsed?.error,
+      message: parsed?.message,
+      headers: res.headers,
+    };
   }
 
   return {
@@ -66,9 +96,36 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
         illust: {
           sourcePid: String(b.id ?? illustId),
           sourceWorkId: String(b.userId ?? ''),
+          artistName: String(b.userName ?? ''),
           tags: Array.isArray(b.tags?.tags) ? b.tags.tags.map((t) => t.tag).filter(Boolean) : [],
         },
       };
+    },
+    // R-07：画师存在性只认 /ajax/user/<uid>?full=1；body.userId 精确匹配，专属 404 正文判查无。
+    async fetchUser(uid, { cookies, egress } = {}) {
+      const res = await getJson(`/ajax/user/${encodeURIComponent(uid)}?full=1`, { cookies, egress });
+      if (res.status === 0 || res.outcome === 'read_failed') {
+        return { ok: false, outcome: res.outcome, user: null };
+      }
+      const verdict = pixivUserVerdict({
+        uid,
+        status: res.status,
+        error: res.error,
+        message: res.message,
+        userId: res.body?.userId,
+        body: res.body,
+        headers: res.headers,
+      });
+      if (verdict.verdict === 'present') {
+        return {
+          ok: true,
+          outcome: res.outcome,
+          user: { uid: String(uid), name: String(res.body?.name ?? '') },
+        };
+      }
+      if (verdict.reason === 'pixiv_missing_user') return { ok: false, outcome: 'user_missing', user: null };
+      if (verdict.reason === 'challenge') return { ok: false, outcome: 'http_403', user: null };
+      return { ok: false, outcome: res.ok ? 'identity_mismatch' : res.outcome, user: null };
     },
     // 页列表（§2.2(b)：P 取 pages 响应逐页建行，page_key=p0…pN-1）。
     async fetchIllustPages(illustId, { cookies, egress } = {}) {

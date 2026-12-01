@@ -27,6 +27,9 @@ export function createDownloadDomain({
   headersOf,
   concurrency,
   pending,
+  transfer: transferOverride,
+  workStatus = null,
+  withEgress = null,
   onDeferredAdmitted = () => {},
   publish = () => {},
   isImportPending,
@@ -50,6 +53,15 @@ export function createDownloadDomain({
   const readModel = createDownloadReadModel({ repo, runEpoch, progressOf: progress.of });
   let wake = () => {};
   let deferred = null;
+  const timers = new Set();
+  const schedule = (fn, ms) => {
+    const handle = setTimeout(() => {
+      timers.delete(handle);
+      fn();
+    }, ms);
+    timers.add(handle);
+    return handle;
+  };
   const service = createDownloadUnitService({
     repo,
     libraryRepo: library.repo,
@@ -64,6 +76,8 @@ export function createDownloadDomain({
       versions.versionIdBefore({ workId, source, sourcePid, pageKey }),
       versionIdOfResponse: ({ workId, source, sourcePid, pageKey, width, height }) =>
         versions.versionIdOfResponse({ workId, source, sourcePid, pageKey, width, height }),
+      workStatus,
+      withEgress,
     }),
     clock,
     runEpoch,
@@ -82,11 +96,11 @@ export function createDownloadDomain({
   });
   deferred = createDeferredRequests({
     repo,
-    schedule: (fn, ms) => setTimeout(fn, ms),
+    schedule,
     request: service.retryDeferred,
     isImportPending,
   });
-  const transfer = createHttpTransfer({
+  const transfer = transferOverride ?? createHttpTransfer({
     headersOf,
     openSink: (task) =>
       createOriginalSink({ root: library.pathConfig.root(), relPath: task.target_rel_path, angle: task.angle ?? 0 }),
@@ -100,7 +114,7 @@ export function createDownloadDomain({
     libraryRepo: library.repo,
     transfer,
     verifyOriginal: assertOriginalAdmission,
-    schedule: (fn, ms) => setTimeout(fn, ms),
+    schedule,
     clock,
     runEpoch,
     concurrency,
@@ -127,6 +141,11 @@ export function createDownloadDomain({
     start() {
       runner.start();
       deferred.resume();
+    },
+    stop() {
+      deferred.stop();
+      for (const handle of timers) clearTimeout(handle);
+      timers.clear();
     },
     abortForArtist: (artistId) => {
       pending.discardForArtist(artistId);

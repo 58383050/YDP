@@ -13,7 +13,7 @@ test('an active cover can finish while a new cover waits for import to release t
     cache: {
       read: workId => generated.get(workId),
       has: workId => generated.has(workId),
-      write: entry => generated.set(entry.workId, entry),
+      write: entry => generated.set(entry.workId, { ...entry, bytes: entry.bytes ?? image }),
     },
     factsOf: workId => ({ workId, pageKey: null, artistId: 1, relPath: 'image' }),
     priority: {},

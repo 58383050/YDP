@@ -10,7 +10,7 @@ export const test = base.extend({
     priority.registerNewSource('X');
     priority.registerNewSource('Z');
     env.db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-    const server = await startPriorityServer(priority);
+    const server = await startPriorityServer(priority, env.db);
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {

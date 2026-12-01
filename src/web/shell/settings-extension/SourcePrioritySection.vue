@@ -34,6 +34,7 @@
 
 <script>
 import { hasPriorityChanges, movePriority } from './source-priority-model.js';
+import { getSourcePriorityRevision } from '../store.js';
 
 const SAVING_WARNING = Object.freeze({ message: '正在保存来源优先级，请等待保存完成。', canContinue: false });
 const DIRTY_WARNING = Object.freeze({
@@ -58,6 +59,7 @@ export default {
     error: '', status: '',
   }),
   computed: {
+    importRevision: getSourcePriorityRevision,
     dirty() {
       return this.saved !== null && hasPriorityChanges(this.saved, this.draft);
     },
@@ -68,6 +70,7 @@ export default {
     },
   },
   watch: {
+    importRevision: 'load',
     warning() {
       this.$emit('warning-change');
     },
@@ -75,6 +78,9 @@ export default {
       if (value) window.addEventListener('beforeunload', this.onBeforeUnload);
       else window.removeEventListener('beforeunload', this.onBeforeUnload);
     },
+  },
+  created() {
+    this.reads = 0; // 读取序号：只采用最后一次发起的读取
   },
   mounted() {
     this.load();
@@ -91,18 +97,31 @@ export default {
       event.preventDefault();
       event.returnValue = true;
     },
+    // 草稿里相对已保存值改过的组。
+    editedGroups() {
+      return this.saved === null ? [] : Object.keys(this.saved).filter((dimension) =>
+        hasPriorityChanges({ [dimension]: this.saved[dimension] }, this.draft));
+    },
+    // 只采用最后一次发起的读取。
     async load() {
+      const request = ++this.reads;
       this.error = '';
       try {
         const response = await priorityRequest();
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const { available, movable, ...saved } = await response.json();
+        if (request !== this.reads) return;
+        // G536：用户改过的组保留草稿，未改的组跟随新的已保存值。
+        const edited = this.editedGroups();
+        const draft = { ...saved };
+        for (const dimension of edited) draft[dimension] = this.draft[dimension];
         this.available = available;
         this.movable = movable;
         this.saved = saved;
-        this.draft = { ...saved };
+        this.draft = draft;
+        this.status = edited.length ? '已读取新的来源排序；改过的组保留草稿，其余组已更新。' : '';
       } catch (error) {
-        this.error = `读取来源优先级失败（${error.message}）`;
+        if (request === this.reads) this.error = `读取来源优先级失败（${error.message}）`;
       }
     },
     move(dimension, source, index, focus) {
@@ -156,10 +175,13 @@ export default {
       this.error = '';
       this.status = '正在保存来源优先级…';
       try {
+        // 只提交改过的组；服务端在事务内并入当前已存排序。
         const response = await priorityRequest({
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(this.draft),
+          body: JSON.stringify(Object.fromEntries(
+            this.editedGroups().map((dimension) => [dimension, this.draft[dimension]]),
+          )),
         });
         const result = await response.json();
         if (!response.ok) {
@@ -168,6 +190,7 @@ export default {
         }
         this.saved = result;
         this.draft = { ...result };
+        await this.load(); // 以最新读取为准：保存与导入的响应可能乱序到达
         this.status = '来源优先级已保存。';
       } catch (error) {
         this.status = '';

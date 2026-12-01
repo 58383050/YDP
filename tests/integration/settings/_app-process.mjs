@@ -47,13 +47,14 @@ export async function startApp(t) {
     child.once('exit', (code) => reject(new Error(`app exited ${code}: ${output}`)));
   });
   db = openDatabase(path.join(dir, 'r275.db'));
+  const baseUrl = `http://127.0.0.1:${port}`;
   const request = async (method, url, body) => {
-    const response = await fetch(`http://127.0.0.1:${port}${url}`, {
+    const response = await fetch(`${baseUrl}${url}`, {
       method,
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
     return { status: response.status, body: await response.json() };
   };
-  return { dir, db, request };
+  return { dir, db, baseUrl, request };
 }

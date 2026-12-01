@@ -32,6 +32,7 @@ test('preparation previews a real backup without modifying either database', t =
   // 降到 031：撤销 032 的两列与 033 的暂缓表。
   legacy.exec(`
     DROP TABLE source_reminder_snooze;
+    ALTER TABLE download_deferred DROP COLUMN force;
     ALTER TABLE library_config DROP COLUMN package_root;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
     PRAGMA user_version = 31;

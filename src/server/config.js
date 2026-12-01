@@ -30,6 +30,8 @@ export function loadConfig(env = process.env, { configFile = path.join(projectRo
     port: Number(env.R275_PORT ?? file.port ?? 3001),
     dataDir,
     dbFile: path.join(dataDir, 'r275.db'),
+    // R-07：生产主页探活/反解的 baseUrl 唯一来源；缺省取真实 Pixiv 站点。
+    platformBaseUrl: env.R275_PLATFORM_BASE_URL ?? file.platformBaseUrl ?? 'https://www.pixiv.net',
     libraryRoot: env.R275_LIBRARY_ROOT ?? file.libraryRoot ?? path.join(dataDir, 'library'),
     staticRoot: path.join(projectRoot, 'dist', 'web'),
     // B02 §2.4（SR-B05）：凭据加密密钥——读取/覆盖职责唯一在此（env 覆盖文件键，与 port 同款次序）；

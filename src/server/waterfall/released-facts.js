@@ -35,6 +35,8 @@ export function createReleasedFacts({ db, gates, roundIds }) {
   // 平台读面 listByWork 出料是 work_source 存储行（下划线列），解包只在此处做一次。
   function sourcesOf(workId) {
     return availabilityRepo.listByWork(workId).map((row) => ({
+      // 946：状态机写侧要按行定位（唯一标识），读面只多带一个既有列，不复制状态事实。
+      workSourceId: row.id,
       source: row.source,
       sourcePid: row.source_pid,
       status: row.status,

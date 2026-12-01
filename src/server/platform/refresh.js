@@ -99,7 +99,7 @@ export function createStartupRefresh({
       return { ok: true, total: illustIds.length, newWorks: newIds.length };
     }
     if (r.outcome === 'requires_login') {
-      login.markSessionInvalid('P'); // 812 失效事实（login 域单点）；本轮不再重试该账号
+      login.markSessionInvalid('P', auth.accountUid); // 812 失效事实（login 域单点）；本轮不再重试该账号
       return { ok: false, reason: 'requires_login', retryable: false };
     }
     if (r.outcome === 'http_429') {

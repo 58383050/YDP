@@ -8,7 +8,11 @@
       </div>
       <div v-if="loadError" class="dm__message" role="alert">{{ loadError }}</div>
       <BackupPanel :key="rootRevision" :items="items" @updated="loadList" />
-      <ImportPanel :items="items" @updated="loadList" />
+      <section class="dm__section" aria-labelledby="import-title">
+        <h3 id="import-title" class="dm__section-title">导入与恢复</h3>
+        <ImportPanel :items="items" @updated="loadList" />
+        <BackupRestoreList :items="items" />
+      </section>
       <CheckPanel :items="items" />
       <DiffPanel :items="items" />
       <MigrationPanel @finished="onMigrationFinished" />
@@ -20,13 +24,14 @@
 import tokens from '../shell/tokens.json';
 import BackupPanel from './BackupPanel.vue';
 import ImportPanel from './ImportPanel.vue';
+import BackupRestoreList from './BackupRestoreList.vue';
 import CheckPanel from './CheckPanel.vue';
 import DiffPanel from './DiffPanel.vue';
 import MigrationPanel from './MigrationPanel.vue';
 
 export default {
   name: 'DataManagementPage',
-  components: { BackupPanel, ImportPanel, CheckPanel, DiffPanel, MigrationPanel },
+  components: { BackupPanel, ImportPanel, BackupRestoreList, CheckPanel, DiffPanel, MigrationPanel },
   data() {
     return {
       items: [],
@@ -131,6 +136,11 @@ export default {
   font-size: var(--dm-body-size);
   font-weight: 600;
   margin-right: auto;
+}
+.dm__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--dm-gap);
 }
 .dm__section {
   display: flex;

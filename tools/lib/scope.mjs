@@ -264,7 +264,7 @@ export function hasScope(text) {
 }
 
 // 三判：BATCH 存在 / SEQ 属 BATCH / MUTATE 归属 == BATCH。
-export function judgeScope(scope) {
+export function judgeScope(scope, approvals = []) {
   const { seqBatch, batches } = loadPlan();
   const pathSeqs = loadPathSeqs();
   const problems = [];
@@ -291,8 +291,17 @@ export function judgeScope(scope) {
       }
     }
   }
-  for (const r of mutates) if (!r.ok) problems.push(`MUTATE ${r.pattern}：${r.reason}`);
-  return { problems, mutates };
+  const sequences = scope.SEQ.flatMap(expandSeq);
+  const applicableApprovals = approvals.filter((approval) => approval.BATCH === scope.BATCH
+    && approval.SEQ.every((seq) => sequences.includes(Number(seq))));
+  const usedApprovals = [];
+  for (const r of mutates) {
+    if (r.ok) continue;
+    const approval = applicableApprovals.find(({ MUTATE }) => MUTATE.includes(r.pattern));
+    if (approval) usedApprovals.push({ path: r.pattern, record: approval.record });
+    else problems.push(`MUTATE ${r.pattern}：${r.reason}`);
+  }
+  return { problems, mutates, usedApprovals };
 }
 
 // 由 BATCH／SEQ／MUTATE 直接产出可粘贴的块（R7：主控不必记格式）。

@@ -29,6 +29,7 @@
         @rotate="dispatch('rotate')"
         @close="dispatch('close')"
         @download="dispatch('download', $event)"
+        @redownload="dispatch('redownload')"
       />
       <!-- 侧边上一张/下一张（原件 :9683/:9686 的 .poa_left_center/.poa_right_center 同层构件；
            显式点击动作，不套键/轮前导门） -->
@@ -48,7 +49,7 @@ import PreviewToolbar from './PreviewToolbar.vue';
 import { resolveKey } from '../shell/hotkeys.js';
 import { rotationOf, rotate90, resetAngle } from './rotation-model.js';
 import { stepOf, keyIntent, canNavigate, downloadRequest } from './preview-model.js';
-import { submitDownload } from './download-actions.js';
+import { submitDownload, submitRedownload } from './download-actions.js';
 import tokens from '../shell/tokens.json';
 
 // 前导门窗口（原件 :9535 onWheel／:9556 onKeyup 各自 debounce(...,500,true)）。
@@ -145,6 +146,9 @@ export default {
           return;
         case 'download':
           this.onDownload(payload);
+          return;
+        case 'redownload':
+          this.onRedownload();
       }
     },
     step(dir) {
@@ -160,6 +164,10 @@ export default {
       const req = downloadRequest(this.card, tier, rotationOf);
       const outcome = await submitDownload(req);
       this.notice = outcome.notice; // 699：不前进、不关闭、如实回执
+    },
+    async onRedownload() {
+      const outcome = await submitRedownload(this.card?.relPath);
+      this.notice = outcome.notice;
     },
     // 691/695 的提示唯一写点（PreviewImage.error(reason) 映射）；关闭即随组件销毁。
     onImageError(reason) {

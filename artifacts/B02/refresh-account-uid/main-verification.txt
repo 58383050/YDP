@@ -1,0 +1,23 @@
+node --test tests/integration/platform/812-startup-refresh-lapse-account.test.mjs tests/integration/platform/refresh-verify.test.js tests/integration/platform/refresh.test.js
+✔ 812 startup refresh lapse names the authorization account, not the checked artist (165.8927ms)
+✔ 90 requires_login checks each artist once in the round and leaves both pending (143.5822ms)
+✔ 812 another account re-login keeps the startup refresh lapse and its notice (130.2568ms)
+✔ D4（二审 r4）启动核验枚举画师账号：两画师账号同一登录身份各核验一次；解绑后不再发起 (202.3007ms)
+✔ D5（二审 r4）无可用端口：未完成核验事实落可读载体 fact-journal，能被子系统读到 (128.3755ms)
+✔ 594 绑定写入触发历史补捞：identity/binding.js 绑定写入→记录获取面→backfill→admission（同一准入，无第二套；二审 r4 D4） (192.3579ms)
+✔ 90(1)(2) 缓存先行事实早于首次在线核验完成；TTL 内旧缓存不构成跳过理由 (145.1571ms)
+✔ 90(4) 新发现作品经 admission 唯一准入；未过门控不提前入流的门控本体归 B04（登记） (124.6501ms)
+✔ 90(3) 同轮去重：轮次在途时重复 startRound 返回同一轮、不重复齐射 (129.3274ms)
+✔ 90(5)a 登录失效：requires_login→812 失效事实＋会话失效；旧缓存保持可浏览、不改写核验状态 (127.2444ms)
+✔ 90(5)b 429：GM-196 冷却登记、不重发他口不齐射；未完成任务交退避 (124.2155ms)
+✔ 90(5)c 线路故障：同轮一次重试后交既有退避（不无限齐射） (120.2466ms)
+✔ 90(6)+91(4) 否定面：无手动/定时查新入口、无清理设置端点；refresh 调度面枚举 (92.2792ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1604.274
+EXIT=0

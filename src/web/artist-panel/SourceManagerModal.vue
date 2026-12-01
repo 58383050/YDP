@@ -23,7 +23,7 @@
             aria-label="显示名"
           />
           <span v-else class="source-modal__field" data-testid="source-manager-name">{{ account.displayName || '（无显示名）' }}</span>
-          <span class="source-modal__field" data-testid="source-manager-status">{{ statusLabel(account.status) }}</span>
+          <span class="source-modal__field" data-testid="source-manager-status">{{ statusLabel(account) }}</span>
           <div class="source-modal__actions">
             <button v-if="editingId === account.id" type="button" class="source-modal__btn" data-testid="source-manager-rename-save" @click="rename(account.id)">保存</button>
             <button v-else type="button" class="source-modal__btn" data-testid="source-manager-rename" @click="startRename(account)">修改显示名</button>
@@ -35,12 +35,19 @@
               @click="changeStatus(account.id, 'pending_archive')"
             >标无效</button>
             <button
-              v-else
+              v-if="account.status === 'pending_archive'"
               type="button"
               class="source-modal__btn"
               data-testid="source-manager-restore"
               @click="changeStatus(account.id, 'active')"
             >恢复</button>
+            <button
+              v-if="isReviewable(account)"
+              type="button"
+              class="source-modal__btn"
+              data-testid="source-manager-review"
+              @click="reviewArchived(account.id)"
+            >复查恢复</button>
             <button type="button" class="source-modal__btn" data-testid="source-manager-delete" @click="remove(account.id)">删除</button>
           </div>
         </li>
@@ -122,8 +129,11 @@ export default {
     window.removeEventListener('keydown', this.onKeydown);
   },
   methods: {
-    statusLabel(status) {
-      return STATUS[status] ?? status;
+    statusLabel(account) {
+      return this.isReviewable(account) ? STATUS.archived : STATUS[account.status] ?? account.status;
+    },
+    isReviewable(account) {
+      return account.health?.state === 'disabled' && account.archiveConfirmed !== true;
     },
     // Esc 只关本模态；侧栏的延迟收起由 ArtistPanel 在 modalOpen 时暂停（seq 126/127）。
     onKeydown(event) {
@@ -193,6 +203,15 @@ export default {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ status }),
         }),
+      );
+    },
+    // PF-117/945：归档账号的恢复入口经账号健康域复查决策，不再直写 active。
+    reviewArchived(accountId) {
+      this.send(
+        () => fetch(`/api/accounts/${accountId}/archived-review`, { method: 'POST' }),
+        (body) => {
+          if (body !== null && body.restored === 0) this.error = '复查未确认恢复，账号保持归档。';
+        },
       );
     },
     remove(accountId) {

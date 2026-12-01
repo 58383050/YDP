@@ -135,3 +135,25 @@ test('588 非缺失文件仍 404，且不产生任务', async (t) => {
   assert.equal((await res.json()).error, 'file_not_missing');
   assert.equal(f.repo.listTasks().length, 0);
 });
+
+test('588 已存在文件显式 force 经生产适配器建新任务，不改变原文件', async (t) => {
+  const f = fixture(t);
+  const original = Buffer.from('original-588-force');
+  const originalPath = path.join(f.library.pathConfig.root(), REL);
+  fs.mkdirSync(path.dirname(originalPath), { recursive: true });
+  fs.writeFileSync(originalPath, original);
+  const base = await start(t, f.library);
+  const res = await fetch(`${base}/api/library/redownload`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ relPath: REL, force: true }),
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.created, true);
+  assert.equal(typeof body.taskId, 'number');
+  const tasks = f.repo.listTasks();
+  assert.equal(tasks.length, 1);
+  assert.notEqual(tasks[0].target_rel_path, REL);
+  assert.deepEqual(fs.readFileSync(originalPath), original);
+});

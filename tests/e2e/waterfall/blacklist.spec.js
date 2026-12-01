@@ -98,11 +98,11 @@ test('4 黑名单保存响应在途时关闭模态，响应到达后视图仍重
     if (clearing && new URL(req.url()).pathname === '/api/waterfall/refresh') refreshes += 1;
   });
   await page.route('**/api/ui-prefs/waterfall_blacklist', async (route) => {
-    if (route.request().method() !== 'PUT') {
+    if (route.request().method() !== 'PATCH') {
       await route.continue();
       return;
     }
-    const response = await route.fetch(); // 真 PUT 已在服务端成功落库
+    const response = await route.fetch(); // 真增量写入已在服务端成功落库
     clearing = true;
     atServer();
     await held; // 响应暂不交付浏览器
@@ -141,7 +141,7 @@ test('4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发
   const firstDone = new Promise((resolve) => { released = resolve; });
   let writes = 0;
   await page.route('**/api/ui-prefs/waterfall_blacklist', async (route) => {
-    if (route.request().method() !== 'PUT') {
+    if (route.request().method() !== 'PATCH') {
       await route.continue();
       return;
     }
@@ -170,6 +170,126 @@ test('4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发
   await page.unroute('**/api/ui-prefs/waterfall_blacklist');
 });
 
+// R5-01：增删与剪贴板整份替换按操作先后落库，每次写入只带自己的操作。
+const LIST_URL = '**/api/ui-prefs/waterfall_blacklist';
+const patch = (add, remove = []) => ['PATCH', { changes: { add, remove } }];
+
+async function openList(page, seed) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: env.baseUrl });
+  await page.request.put(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`, { data: { value: seed } });
+  await page.goto(env.baseUrl);
+  await page.getByTestId('filter-blacklist').click();
+  await expect(page.getByTestId('blacklist-chip')).toHaveCount(seed.length);
+}
+
+// 记录写请求；第 fail 次序（从 1 起）的请求按网络失败处理，holdFirst 时第一条停在到达服务端之前。
+async function recordWrites(page, { holdFirst = false, fail = [] } = {}) {
+  const writes = [];
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  await page.route(LIST_URL, async (route) => {
+    const method = route.request().method();
+    if (method === 'GET') {
+      await route.continue();
+      return;
+    }
+    const body = route.request().postDataJSON();
+    // Windows 剪贴板以 CRLF 回读；只归一记录用的副本，请求原样发出。
+    if (typeof body.value === 'string') body.value = body.value.replace(/\r\n/g, '\n');
+    const order = writes.push([method, body]);
+    if (holdFirst && order === 1) await gate;
+    if (fail.includes(order)) await route.abort('failed');
+    else await route.continue();
+  });
+  return { writes, release };
+}
+
+async function addWord(page, word) {
+  await page.getByTestId('blacklist-input').fill(word);
+  await page.getByTestId('blacklist-add').click();
+}
+const importText = async (page, text) => {
+  await page.evaluate((value) => navigator.clipboard.writeText(value), text);
+  await page.getByTestId('blacklist-import').click();
+};
+const removeWord = (page, word) =>
+  page.getByTestId('blacklist-chip').filter({ hasText: word }).locator('.v-chip__close').click();
+const storedList = async (page) => JSON.parse(
+  (await (await page.request.get(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`)).json()).value,
+);
+const chipWords = async (page) =>
+  (await page.getByTestId('blacklist-chip').allInnerTexts()).map((text) => text.replace('×', '').trim());
+
+test('4 黑名单排队的添加跨剪贴板替换：先后语义保持，替换后的添加不丢', async ({ page }) => {
+  await openList(page, []);
+  const { writes, release } = await recordWrites(page, { holdFirst: true });
+  await addWord(page, 'first');
+  await addWord(page, 'before_import');
+  await importText(page, 'replacement');
+  await addWord(page, 'after_import');
+  release();
+
+  await expect.poll(() => writes.length).toBe(4);
+  expect(writes).toEqual([
+    patch(['first']), patch(['before_import']), ['PUT', { value: 'replacement' }], patch(['after_import']),
+  ]);
+  await expect.poll(() => storedList(page)).toEqual(['replacement', 'after_import']);
+  await expect.poll(() => chipWords(page)).toEqual(['replacement', 'after_import']);
+});
+
+test('4 黑名单排队的删除跨剪贴板替换：替换后的删除作用于替换结果', async ({ page }) => {
+  await openList(page, ['keep', 'drop']);
+  const { writes, release } = await recordWrites(page, { holdFirst: true });
+  await removeWord(page, 'keep');
+  await importText(page, 'drop\nnew');
+  await removeWord(page, 'drop');
+  release();
+
+  await expect.poll(() => writes.length).toBe(3);
+  expect(writes).toEqual([patch([], ['keep']), ['PUT', { value: 'drop\nnew' }], patch([], ['drop'])]);
+  await expect.poll(() => storedList(page)).toEqual(['new']);
+  await expect.poll(() => chipWords(page)).toEqual(['new']);
+});
+
+test('4 黑名单添加失败后整份替换成功：失败的添加作废，不随后续重发', async ({ page }) => {
+  await openList(page, []);
+  const { writes } = await recordWrites(page, { fail: [1] });
+  await addWord(page, 'foo');
+  await expect(page.getByTestId('blacklist-message')).toContainText('保存失败（网络异常）');
+  await importText(page, 'replacement');
+  await expect.poll(() => chipWords(page)).toEqual(['replacement']);
+  await addWord(page, 'bar');
+
+  await expect.poll(() => storedList(page)).toEqual(['replacement', 'bar']);
+  expect(writes.at(-1)).toEqual(patch(['bar']));
+});
+
+test('4 黑名单整份替换失败：此前失败的添加仍随下一次重发', async ({ page }) => {
+  await openList(page, []);
+  const { writes } = await recordWrites(page, { fail: [1, 2] });
+  await addWord(page, 'foo');
+  await expect.poll(() => writes.length).toBe(1);
+  await importText(page, 'replacement');
+  await expect.poll(() => writes.length).toBe(2);
+  await addWord(page, 'bar');
+
+  await expect.poll(() => storedList(page)).toEqual(['foo', 'bar']);
+  expect(writes.at(-1)).toEqual(patch(['foo', 'bar']));
+  await expect(page.getByTestId('blacklist-message')).toHaveCount(0);
+});
+
+test('4 黑名单剪贴板读取失败只作废那次导入，后续编辑照常保存', async ({ page }) => {
+  await page.addInitScript(() => {
+    navigator.clipboard.readText = () => Promise.reject(new Error('denied'));
+  });
+  await openList(page, []);
+  await page.getByTestId('blacklist-import').click();
+  await expect(page.getByTestId('blacklist-message')).toContainText('读取剪贴板失败');
+  await addWord(page, 'foo');
+
+  await expect.poll(() => storedList(page)).toEqual(['foo']);
+});
+
 // M2R11-02（seq 4）：一次网络层失败只影响那一次编辑。串行链若被单次 fetch 抛错掐断，后续编辑
 // 就再也不发 PUT（实测：第二次编辑 puts 停在 1、持久值不变、UI 却已改）。判据＝第二次 PUT 真发出。
 test('4 黑名单单次网络失败后仍可继续保存', async ({ page }) => {
@@ -179,7 +299,7 @@ test('4 黑名单单次网络失败后仍可继续保存', async ({ page }) => {
   await expect(page.getByTestId('blacklist-empty')).toBeVisible();
   let puts = 0;
   await page.route('**/api/ui-prefs/waterfall_blacklist', async (route) => {
-    if (route.request().method() !== 'PUT') {
+    if (route.request().method() !== 'PATCH') {
       await route.continue();
       return;
     }

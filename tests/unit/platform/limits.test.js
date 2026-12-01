@@ -60,6 +60,7 @@ test('819(4)+821(2) 无新增可配置项：LIMITS 冻结、loadConfig 键集不
     'dbFile',
     'host',
     'libraryRoot',
+    'platformBaseUrl',
     'port',
     'staticRoot',
   ]);

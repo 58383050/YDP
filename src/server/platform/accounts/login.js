@@ -92,8 +92,10 @@ function decryptCredential(credentialKey, { cipher, iv }) {
 }
 
 export function createAccountLogin({ db, repo, credentialKey, publish, now = Date.now, browserLauncher = puppeteerLauncher, dataDir, pollMs = 1500, onBound } = { }) {
+  // @state-holder login-flows — 本进程拉起的受控登录流程、同平台在途去重与退出标志。
   const flows = new Map(); // flowId -> flow（在途流程；成功/失败后保留供查询）
   const inflightByPlatform = new Map(); // platform -> flowId（§3.1 同平台在途去重）
+  let exiting = false; // 1105：退出清理期间及完成后不再拉起窗口；清理失败即复位
 
   function baseUrlFor(platform) {
     // target_domain 存完整 origin（含 scheme），直接拼路径。
@@ -110,6 +112,8 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       err.status = 400;
       throw err;
     }
+    // 退出清理等待窗口关闭期间服务仍在监听，此时的发起请求须拒绝。
+    if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
     const existing = inflightByPlatform.get(platform);
     if (existing) return getFlow(existing);
     if (!credentialKey) {
@@ -133,12 +137,14 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const baseUrl = baseUrlFor(flow.platform);
     const userDataDir = path.join(dataDir, 'browser', flow.platform);
     try {
-      const handle = await browserLauncher({
+      flow.launch = browserLauncher({
         platform: flow.platform,
         loginUrl: `${baseUrl}${protocol.loginPath}`,
         userDataDir,
       });
-      flow.handle = handle;
+      const handle = await flow.launch;
+      // 启动期间流程已收口（停用/退出）：窗口由收口方关闭，不再轮询。
+      if (flow.status !== 'awaiting') return;
       // 自动提取并验证（1098 (2)）：轮询窗口 Cookie 与落点 URL，提取到稳定身份即校验；
       // 全程无手贴 Cookie 步骤。
       const poll = setInterval(async () => {
@@ -149,9 +155,12 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
         try {
           const cookies = await handle.cookies();
           const uid = protocol.uidFromPath(await handle.pageUrl());
+          // 流程已收口（停用/退出）：迟到的读取与校验结果一律丢弃。
+          if (flow.status === 'failed') return;
           if (!cookies || (protocol === PROTOCOLS.P && !uid)) return; // 登录未完成，继续等
           flow.status = 'verifying';
           const verdict = await protocol.verify({ baseUrl, cookies, uid });
+          if (flow.status === 'failed') return;
           if (verdict.ok) {
             await completeLogin(flow, { cookies, uid: verdict.uid, username: verdict.username });
           } else if (verdict.reason === 'requires_login' || verdict.reason === 'identity_mismatch') {
@@ -203,10 +212,21 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
         .then(() => onBound({ platform: flow.platform, accountUid: uid, username }))
         .catch(() => {});
     }
-    if (flow.handle) {
-      await flow.handle.close();
-      flow.handle = null;
-    }
+    await closeBrowser(flow);
+  }
+
+  // 一个流程的受控窗口同时只有一次关闭在途，成功、失败、停用与退出清理等同一个完成事实；
+  // 关闭失败不留作结果，下一次收口（含再次退出）重新关。
+  // 启动中的窗口等启动完成再关；启动器取得浏览器后才失败的，错误带回可关闭的 handle。
+  function closeBrowser(flow) {
+    flow.closing ??= (async () => {
+      const handle = await Promise.resolve(flow.launch).catch((err) => err.handle);
+      await handle?.close();
+    })().catch((err) => {
+      flow.closing = null;
+      throw err;
+    });
+    return flow.closing;
   }
 
   function failFlow(flow, reason) {
@@ -216,11 +236,9 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     }
     flow.status = 'failed';
     flow.reason = reason;
-    inflightByPlatform.delete(flow.platform);
-    if (flow.handle) {
-      flow.handle.close().catch(() => {});
-      flow.handle = null;
-    }
+    // 已收口流程迟到的失败不得摘掉同平台的新流程。
+    if (inflightByPlatform.get(flow.platform) === flow.flowId) inflightByPlatform.delete(flow.platform);
+    closeBrowser(flow).catch(() => {});
   }
 
   function getFlow(flowId) {
@@ -302,9 +320,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   // 812 失效事实单点（M5）：refresh 在线核验观察到 requires_login 时经此登记——
   // 会话失效与失效事实只在 login 域发布（refresh 不自发布 812）。
-  function markSessionInvalid(platform) {
+  // accountUid＝发出请求的授权账号；调用方未知时省略，落盘后即平台级失效事实。
+  function markSessionInvalid(platform, accountUid) {
     invalidateSession(platform);
-    publish({ type: 'login_invalidated', platform });
+    publish({ type: 'login_invalidated', platform, accountUid });
   }
 
   // 1097：停用账号的本地会话失效（凭据/状态移除在 repository；不触远端）。
@@ -325,5 +344,18 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (flowId) failFlow(flows.get(flowId), 'account_disabled');
   }
 
-  return { startLogin, getFlow, verifyStored, sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession };
+  // 1105/S12：退出时结束在途登录，并等本应用拉起的受控浏览器全部关闭完成。
+  // 关闭失败向上抛，退出链不报完成；本域回到可发起登录的状态。
+  async function shutdown() {
+    exiting = true;
+    for (const flowId of inflightByPlatform.values()) failFlow(flows.get(flowId), 'app_exit');
+    try {
+      await Promise.all([...flows.values()].map(closeBrowser));
+    } catch (err) {
+      exiting = false;
+      throw err;
+    }
+  }
+
+  return { startLogin, getFlow, verifyStored, sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown };
 }

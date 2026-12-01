@@ -1,6 +1,5 @@
 <template>
-  <section class="dm__section" aria-labelledby="import-title">
-    <h3 id="import-title" class="dm__section-title">导入</h3>
+  <div class="dm__group">
     <div class="dm__row">
       <label for="import-file">备份文件</label>
       <input id="import-file" v-model="file" class="dm__input dm__input--wide" list="import-backups"
@@ -42,7 +41,7 @@
       {{ error || importErrorMessage(status.error) }} {{ status.detail }}
       <span v-if="status.badRecord">{{ status.badRecord.table }} {{ status.badRecord.key }}</span>
     </div>
-  </section>
+  </div>
 </template>
 
 <script>

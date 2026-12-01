@@ -28,6 +28,7 @@
       @open-external="openExternal"
       @reveal="$emit('reveal', card)"
       @download="$emit('download', { card, tier: $event })"
+      @redownload="$emit('redownload', card)"
     />
   </div>
 </template>

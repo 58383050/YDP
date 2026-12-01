@@ -15,6 +15,8 @@ export function groupDir(dir, group) {
   return group === '' ? dir : path.join(dir, group);
 }
 
+// 目录改名计划：目录自建与目标侧各组创建全部返回操作描述（from/to/kind），
+// 与文件移动共用同一份操作日志；只有实际执行的操作才会被回滚。
 // 目录内改名计划：图片按 566 替换/追加画师名，其他文件保持原名（566(4)）；
 // .rot 旋转记录随主文件同步改名（566(3)）；同名冲突按 565/593 [选择](10) 去重。
 // 只处理文件：一层子目录由调用方按组逐文件规划（D019:42）。
@@ -30,7 +32,7 @@ export function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
     if (to === null) to = e.name;
     // 565/593 [选择](10)：同名冲突以原始编号＋页码＋格式构造唯一名（新名去重），
     // 保留画师名替换结果，不覆盖既有文件。
-    if (taken.has(to)) to = dedupeName(to, taken);
+    to = dedupeName(to, taken);
     taken.add(to);
     plan.push({ from: e.name, to });
     if (present.has(rotationSidecarOf(e.name))) {

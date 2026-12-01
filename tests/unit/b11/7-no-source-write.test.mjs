@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createSurfaceScan } from '../../helper/b11-surface-scan.mjs';
+
+const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
+const scan = createSurfaceScan(ROOT);
+
+test('B11-seq7 无源站收藏写入且保留本地下载与外链', () => {
+  const writeRoutes = scan.pathHits('(favorite|bookmark|vote|like)').filter((entry) => {
+    const file = entry.split(':')[0];
+    const routePath = entry.slice(file.length + 1);
+    return scan.writeRouteNearPath(file, routePath);
+  });
+  assert.deepEqual(writeRoutes, [], '不得注册写收藏/点赞/投票/收藏夹路由');
+
+  const adapterDir = 'src/server/platform/adapters';
+  const clients = ['yandere', 'danbooru', 'pixiv'].map((name) => `${adapterDir}/${name}.js`);
+  for (const file of clients) {
+    for (const key of scan.adapterKeys(file)) {
+      assert.match(key, /^fetch[A-Z]/, `${file} 只导出 fetch* 读方法：${key}`);
+    }
+  }
+
+  const httpGet = scan.read('src/server/platform/http-get.js');
+  const signature = httpGet.match(/export async function httpGet\(([^)]*)\)/)?.[1] ?? '';
+  assert.equal(/method/.test(signature), false, '统一出网函数不提供 method 参数');
+  const functionBody = httpGet.slice(httpGet.indexOf('export async function httpGet'), httpGet.indexOf('export async function httpStream'));
+  assert.equal(/\bmethod\s*:/.test(scan.stripComments(functionBody)), false);
+
+  const external = scan.read('src/web/waterfall/external-links.js');
+  for (const name of ['postPageHref', 'sourceWorkHref', 'tagHref', 'openPostPage', 'openSourceWork', 'openTagPage']) {
+    assert.equal(new RegExp(`export function ${name}\\b`).test(external), true, `保留外链导出 ${name}`);
+  }
+  assert.equal(scan.pathHits('/api/library/redownload').length > 0, true, '保留本地重下端点');
+});

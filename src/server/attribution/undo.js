@@ -4,6 +4,14 @@ import { badRequest, notFound, conflict } from '../errors.js';
 import * as ownership from './ownership.js';
 import { writeBinding, unbindAccount } from '../identity/binding.js';
 
+// 绑定确认撤销的同一语义：新建→解绑；改判→按 before 绑回原画师。只复用既有写路径。
+function shouldRestoreBinding(decision, item) {
+  return decision.verdict === 'confirm'
+    && Array.isArray(decision.before.accounts)
+    && (item.kind === 'account_ownership'
+      || (item.kind === 'artist_label' && /^u-d-/i.test(item.subjectKey)));
+}
+
 export function createUndo({ attributionRepo, identityRepo, requireItem, repairExecuted, changed, operator }) {
   // ---- 撤销（端点 #5）：status 生命周期位＋before 真实恢复＋审计入链 ----
   function undoDecision(decisionId) {
@@ -27,8 +35,8 @@ export function createUndo({ attributionRepo, identityRepo, requireItem, repairE
           ownership.restoreOwnershipSnapshot(attributionRepo, snapshot);
         }
       }
-      if (decision.verdict === 'confirm' && item.kind === 'account_ownership') {
-        // account_ownership：新建绑定→解绑恢复；改判→按 before 绑回原画师。
+      if (shouldRestoreBinding(decision, item)) {
+        // 新建绑定→解绑恢复；改判→按 before 绑回原画师。
         const touched = decision.payload.accountId;
         if (Number.isInteger(touched)) {
           const wasNew = !decision.before.accounts.some((a) => a.id === touched);

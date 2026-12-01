@@ -27,7 +27,7 @@ test('516 a pending source joins all three orders when verification passes and c
   const origin = await startBooru(t);
   const db = openDatabase(':memory:');
   migrate(db);
-  const api = await startPriorityServer(createPriorityResolver(db));
+  const api = await startPriorityServer(createPriorityResolver(db), db);
   t.after(async () => {
     await api.close();
     db.close();

@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { downloadIntegrationFixture, tick } from './_fixture.js';
+import { downloadIntegrationFixture } from './_fixture.js';
+import { reach } from '../../_download-task-wait.mjs';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
@@ -13,11 +14,6 @@ import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
 import { assertOriginalAdmission } from '../../../src/server/download/size-admission.js';
 
 const clock = () => 1700000000000;
-
-async function until(done) {
-  for (let i = 0; i < 800 && !done(); i += 1) await tick();
-  return done();
-}
 
 function released(workId, crawlRepo, roundId) {
   const row = crawlRepo.recordWork({
@@ -64,7 +60,7 @@ test('721 无内容键换版：旧版在盘不得触发 local_complete，新版�
   f.service.start();
   const firstCard = await f.service.requestCard({ workId: first.workId, pageKey: 'p0' });
   assert.equal(firstCard.created, true);
-  await until(() => f.repo.getTask(firstCard.task.id).status === 'completed');
+  await reach(f.repo, firstCard.task.id, 'completed');
 
   const firstFile = f.library.repo
     .listFiles(1)
@@ -80,7 +76,7 @@ test('721 无内容键换版：旧版在盘不得触发 local_complete，新版�
   const secondCard = await f.service.requestCard({ workId: first.workId, pageKey: 'p0' });
   assert.equal(secondCard.created, true, '换版不得被旧版在盘文件短路');
   assert.notEqual(secondCard.reason, 'local_complete');
-  await until(() => f.repo.getTask(secondCard.task.id).status === 'completed');
+  await reach(f.repo, secondCard.task.id, 'completed');
   f.controls.stop();
 
   const secondFile = f.library.repo

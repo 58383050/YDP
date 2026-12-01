@@ -12,7 +12,7 @@ import { badRequest, notFound, conflict } from '../errors.js';
 import * as ownership from './ownership.js';
 import { sourceHref, authorUidField } from './source-links.js';
 import { createTask } from './ai-proposals.js';
-import { confirmWorkOwner, confirmArtistLabel, confirmSourceLink, confirmAccountBinding, confirmSocietyRuling, confirmFileRepair, latestRepairPlan, sha256Of } from './confirm.js';
+import { confirmWorkOwner, confirmArtistLabel, confirmSourceLink, confirmAccountBinding, confirmSocietyRuling, confirmFileRepair, isCorrectionItem, hasExplicitCorrectionEvidence, latestRepairPlan, sha256Of } from './confirm.js';
 import { exportRecords, importRecords } from './transfer.js';
 import { createUndo } from './undo.js';
 
@@ -149,6 +149,9 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
 
   // 确认时按事项类型调用实际写入面。
   function confirmByKind(item, payload) {
+    if (isCorrectionItem(item)) {
+      if (!hasExplicitCorrectionEvidence(item)) throw badRequest('correction_evidence_required');
+    }
     const ctx = { attributionRepo, identityRepo };
     switch (item.kind) {
       case 'work_owner_pending':

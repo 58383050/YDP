@@ -2,41 +2,13 @@
 // current＝当前有效绑定，本模块唯一持有：DEFAULT_BINDINGS 是默认事实、current 是生效事实；
 // 载入/保存成功都整体替换 current，resolveKey 解析时读 current。组件只经 resolveKey 消费，
 // 不持绑定副本；持久键沿用既有 ui-prefs 白名单 waterfall_hotkeys，不新增端点。
-export const DEFAULT_BINDINGS = Object.freeze({
-  'list.selectAll': 'Ctrl+A',
-  'pageInput.prev': 'ArrowUp',
-  'pageInput.next': 'ArrowDown',
-  'pageInput.caretLeft': 'ArrowLeft',
-  'pageInput.caretRight': 'ArrowRight',
-  'pageInput.selectText': 'Ctrl+A',
-  'pageInput.submit': 'Enter',
-  // 预览项（M4 接面：PreviewDialog 窗口 keyup → keyIntent；箭头/Esc 可改，a/A/d/D 为固定别名）。
-  'preview.prev': 'ArrowLeft',
-  'preview.next': 'ArrowRight',
-  'preview.close': 'Escape',
-});
+import { DEFAULT_BINDINGS, checkBindings, normalizeToken } from '../../shared/hotkey-bindings.js';
+
+// 默认表是本模块既有接口的一部分，定义在 shared（服务端写入校验同用）。
+export { DEFAULT_BINDINGS };
 
 // Shift/Ctrl+点击是固定鼠标语义（事件产生点在 ArtistRow），不参与改键，故不放进可编辑绑定表。
 export const FIXED_MOUSE_BINDINGS = Object.freeze({ range: 'Shift+Click', toggle: 'Ctrl+Click' });
-
-const BASE = /^(?:[A-Z0-9]|Arrow(?:Up|Down|Left|Right)|Enter|Escape|Space|Home|End|PageUp|PageDown|F(?:[1-9]|1[0-2]))$/;
-const MODIFIER = /^(?:Ctrl|Alt|Shift)$/;
-
-// 键位记号规范化：修饰键固定为 Ctrl → Alt → Shift 次序，单字母转大写；非法记号返回 null。
-function normalizeToken(token) {
-  if (typeof token !== 'string') return null;
-  const parts = token.split('+');
-  if (parts.some((p) => p === '')) return null;
-  const base = parts.pop();
-  if (!BASE.test(base)) return null;
-  const mods = new Set();
-  for (const part of parts) {
-    if (!MODIFIER.test(part) || mods.has(part)) return null;
-    mods.add(part);
-  }
-  const ordered = ['Ctrl', 'Alt', 'Shift'].filter((m) => mods.has(m));
-  return [...ordered, base].join('+');
-}
 
 // 事件 → 键位记号（与 normalizeToken 同口径；纯修饰键按下不产出记号）。
 export function tokenOf(event) {
@@ -50,53 +22,32 @@ export function tokenOf(event) {
   return [...mods, normalizedBase].join('+');
 }
 
+// @state-holder current＝生效键位；reads＝读取序号，只有最后一次读取（且其后无保存）可改写 current。
 let current = { ...DEFAULT_BINDINGS };
+let reads = 0;
 
 // 唯一读取口（SettingsDialog 展示当前生效键位；返回副本，外部不得直改模块状态）。
 export function getBindings() {
   return { ...current };
 }
 
-// 冲突校验：键位合法且不与同作用域其他动作重键。current 形参＝本模块 current（默认表不参与
-// 比较目标集）。成功返回规范化后的键位。
-export function validateBinding(action, key, bindings) {
-  if (!(action in DEFAULT_BINDINGS)) return { ok: false, conflict: 'unknown_action' };
-  const token = normalizeToken(key);
-  if (token === null) return { ok: false, conflict: 'invalid_key' };
-  const scope = action.slice(0, action.indexOf('.'));
-  for (const [other, value] of Object.entries(bindings)) {
-    if (other === action || other.slice(0, other.indexOf('.')) !== scope) continue;
-    if (normalizeToken(value) === token) return { ok: false, conflict: 'duplicate_key' };
-  }
-  return { ok: true, token };
-}
-
 // 启动载入（web/main.js 在创建根实例前 await；成功载入或失败保持默认，不 fire-and-forget）。
 export async function loadBindings() {
+  const request = ++reads;
   try {
     const res = await fetch('/api/ui-prefs/waterfall_hotkeys');
     if (!res.ok) return { ok: false, source: 'default' };
     const { value } = await res.json();
+    if (request !== reads) return { ok: false, source: 'superseded' };
     const stored = typeof value === 'string' && value !== '' ? JSON.parse(value) : null;
     if (stored == null || typeof stored !== 'object') {
       current = { ...DEFAULT_BINDINGS }; // 无记录：保持默认事实
       return { ok: true, source: 'default' };
     }
-    const next = {};
-    for (const action of Object.keys(DEFAULT_BINDINGS)) {
-      if (!(action in stored)) {
-        current = { ...DEFAULT_BINDINGS }; // 记录不完整：按默认启动，不部分采用
-        return { ok: true, source: 'default' };
-      }
-      const check = validateBinding(action, stored[action], next);
-      if (!check.ok) {
-        current = { ...DEFAULT_BINDINGS };
-        return { ok: true, source: 'default' };
-      }
-      next[action] = check.token;
-    }
-    current = next; // 唯一写点：整体替换（不逐键改写、不保留旧值）
-    return { ok: true, source: 'stored' };
+    const checked = checkBindings(stored);
+    // 不可用的记录按默认启动，不部分采用；两种情形都整体替换（不逐键改写、不保留旧值）。
+    current = checked.ok ? checked.bindings : { ...DEFAULT_BINDINGS };
+    return { ok: true, source: checked.ok ? 'stored' : 'default' };
   } catch {
     return { ok: false, source: 'default' }; // 失败保持 DEFAULT_BINDINGS 并照常启动
   }
@@ -107,24 +58,19 @@ export function initBindings() {
   return loadBindings();
 }
 
-// 保存：全表校验 → PUT → 成功回执后同一写点整体替换 current；冲突/失败不改有效配置。
-export async function saveBindings(next) {
-  if (next == null || typeof next !== 'object') return { ok: false, conflict: 'invalid_bindings' };
-  const normalized = {};
-  for (const action of Object.keys(DEFAULT_BINDINGS)) {
-    if (!(action in next)) return { ok: false, conflict: 'incomplete' };
-    const check = validateBinding(action, next[action], normalized);
-    if (!check.ok) return { ok: false, conflict: check.conflict };
-    normalized[action] = check.token;
-  }
+// 保存：只提交改过的动作 changes。能否保存由服务端按当前已存表判定（本地生效表可能偏旧，
+// 不据它提前拒绝）；成功以返回的整表替换 current，拒绝带回原因，失败不改有效配置。
+export async function saveBindings(changes) {
   try {
     const res = await fetch('/api/ui-prefs/waterfall_hotkeys', {
-      method: 'PUT',
+      method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ value: normalized }),
+      body: JSON.stringify({ changes }),
     });
-    if (!res.ok) return { ok: false, conflict: 'save_failed' };
-    current = normalized;
+    const body = await res.json();
+    if (!res.ok) return { ok: false, conflict: body.conflict ?? 'save_failed' };
+    reads += 1; // 保存前发出的读取已过期
+    current = JSON.parse(body.value);
     return { ok: true };
   } catch {
     return { ok: false, conflict: 'save_failed' };

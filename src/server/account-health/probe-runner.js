@@ -92,20 +92,25 @@ export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = ht
     );
   }
 
-  // 560：后端低频检查已归档的可靠身份账号是否恢复，确认后「取消归档」。
-  // 本批只裁检查对象与结果语义（验收计划：调度落点在 B04）：archivedAccounts 由调用方从既有记录传入，
-  // 本域不 import、不写 identity 域表；返回 { accountId, action:'unarchive' } 决策，实际状态写入归 B04/identity。
+  // 560/PF-117：后端低频检查人工停用（health state=disabled）的账号是否恢复，确认后取消停用。
+  // 检查对象由调用方从既有记录筛出（本域不 import identity）；恢复走本域 deliverResult 同一条
+  // 状态写回路径（recoverByProbe），返回 { accountId, action:'unarchive' } 供调用方决定是否
+  // 一并取消身份归档。永久注销归档不在此列（调用方只传人工停用账号）。
   // 周期用内置低频常量 ARCHIVED_CHECK_INTERVAL_MS，不暴露为用户可配项（notes[3](4)）；
   // 单个账号检查失败只留痕、不抛错、不影响主流程（验(3)）。
+  // batch=true：响应按原批顺序探测，健康写回统一留到所有响应收齐后结算；
+  // 结算前仍逐账号向调用方复核归档，命中即整条跳过（写回与 decision 都不产生）。
   async function checkArchivedAccounts(archivedAccounts, ctx = {}) {
     const nowMs = ctx.nowMs ?? now();
     const decisions = [];
     const traces = [];
+    const pendingWrites = [];
     for (const acc of archivedAccounts) {
       if (!isArchivedCheckDue(acc.lastCheckedAt ?? 0, nowMs)) {
         continue;
       }
       try {
+        const record = repo.getRecord(acc.accountId);
         const url = homepageUrl(acc.platform, acc.accountUid, baseUrl);
         const obs = await fetchGet(url);
         const { verdict } = classifyObservation(obs, {
@@ -113,11 +118,33 @@ export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = ht
           accountUid: acc.accountUid,
           baseUrl,
         });
-        if (verdict === 'success') decisions.push({ accountId: acc.accountId, action: 'unarchive' });
-        else traces.push({ accountId: acc.accountId, verdict });
+        if (ctx.isVoided?.(acc.accountId)) {
+          traces.push({ accountId: acc.accountId, verdict: 'voided' });
+          continue;
+        }
+        if (verdict === 'success' && ctx.batch) {
+          pendingWrites.push({ accountId: acc.accountId, version: record.version });
+        } else if (verdict === 'success') {
+          const applied = deliverResult(
+            { accountId: acc.accountId, version: record.version, verdict: 'success', at: nowMs },
+            { nowMs },
+          );
+          if (!applied.voided) decisions.push({ accountId: acc.accountId, action: 'unarchive' });
+        } else traces.push({ accountId: acc.accountId, verdict });
       } catch (err) {
         traces.push({ accountId: acc.accountId, error: String(err?.message ?? err) });
       }
+    }
+    for (const pending of pendingWrites) {
+      if (ctx.isVoided?.(pending.accountId)) {
+        traces.push({ accountId: pending.accountId, verdict: 'voided' });
+        continue;
+      }
+      const applied = deliverResult(
+        { accountId: pending.accountId, version: pending.version, verdict: 'success', at: nowMs },
+        { nowMs },
+      );
+      if (!applied.voided) decisions.push({ accountId: pending.accountId, action: 'unarchive' });
     }
     return { decisions, traces, intervalMs: ARCHIVED_CHECK_INTERVAL_MS };
   }

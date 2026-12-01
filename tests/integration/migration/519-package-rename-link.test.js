@@ -34,8 +34,9 @@ test('519 PACKAGE_RENAME_AFTER_SWITCH：两根一起改名，包文件字节不�
 
   assert.equal(fx.rename().ok, true);
 
+  // R-08：深层子目录不在改名范围——搬入新根但内部名不变。
   assert.deepEqual(names(fx.packageRoot), [
-    'alicia/101 alicia.mpkg', 'alicia/102 alicia.bin', 'alicia/note.txt', 'alicia/sub/103 alicia.mpkg',
+    'alicia/101 alicia.mpkg', 'alicia/102 alicia.bin', 'alicia/note.txt', 'alicia/sub/103 alice.mpkg',
   ]);
   assert.deepEqual(hashSet(fx.packageRoot), bytes);
   assert.equal(fs.existsSync(path.join(fx.packageRoot, 'alice')), false);

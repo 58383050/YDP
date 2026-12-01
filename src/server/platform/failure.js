@@ -15,19 +15,30 @@ export function samePage(a, b) {
   return false;
 }
 
-// 观测结果分类：临时故障（可退避重试，不置失效、不换正式面）/ 来源确认删除（唯一永久输入）。
+// 观测结果分类：临时故障（可退避重试，不置失效、不换正式面）/ 确认永久失效（唯一永久输入）。
+// 永久输入有两个产出方，各自对应一条已成立的确认链：
+// - source_confirmed_deleted：作品端点自身的来源确认删除（R-06 三条件）。
+// - artist_confirmed_absent：画师存在性确认缺失（R-07 三条件：多口一致＋对照正常＋专属缺失信号已完成）。
 export function classifyOutcome(outcome) {
   const TEMPORARY = new Set([
     'timeout',
     'connection',
     'read_failed',
+    // 响应不是请求端点的正文（跨站或同站换路径）：按线路故障处理（R-07 第 1 步「先看网络」）。
+    'wrong_endpoint',
     'http_403',
     'http_429',
     'http_401',
+    // 946：单次 404 与单口缺失信号都只是「这一次取不到」，不构成永久失效；
+    // 确认缺失须经多口一致后由调用方显式改传 source_confirmed_deleted。
+    'http_404',
+    'source_not_found',
+    // 946/R-05 第 1 点：同批／同运行没有真实成功请求，确认前置条件不成立——按暂时失败等复查。
+    'no_batch_success',
     'requires_login',
     'scan_missing', // 607：重扫缺项 ≠ 永久删除
   ]);
-  if (outcome === 'source_confirmed_deleted') return 'permanent';
+  if (outcome === 'source_confirmed_deleted' || outcome === 'artist_confirmed_absent') return 'permanent';
   if (TEMPORARY.has(outcome) || /^http_5\d\d$/.test(outcome)) return 'temporary';
   throw new Error(`unknown_outcome:${outcome}`);
 }
@@ -36,6 +47,8 @@ export function classifyOutcome(outcome) {
 // 传输错误沿用 errorKind（timeout/connection/read_failed）；源站授权/限流（403/429/401）、
 // 登录态（x-requires-login）与出口故障在消费侧由此区分（行 11：源站资源授权 vs 出口故障可区分）。
 export function outcomeFromResponse(res) {
+  // 只接受正确端点的响应：跟随重定向落到别的端点（origin 或 pathname 变了）即不产业务结论。
+  if (res.wrongEndpoint) return 'wrong_endpoint';
   if (res.errorKind) return res.errorKind;
   if (res.headers.requiresLogin) return 'requires_login';
   if (res.status === 403) return 'http_403';
@@ -45,8 +58,8 @@ export function outcomeFromResponse(res) {
   return `http_${res.status}`;
 }
 
-// 确认门（595/598/607/608 共用）：返回该观测是否构成「来源确认删除」。
-// 除 source_confirmed_deleted 外一切输入恒 false——置失效入口（availability.js）据此拒绝。
+// 确认门（595/598/607/608 共用）：返回该观测是否构成「确认永久失效」。
+// 只有 classifyOutcome 判 permanent 的两类输入为真——置失效入口（availability.js）据此拒绝其余输入。
 export function isConfirmedDeletion(outcome) {
   return classifyOutcome(outcome) === 'permanent';
 }

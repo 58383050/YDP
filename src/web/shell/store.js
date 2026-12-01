@@ -18,6 +18,7 @@ const uiState = Vue.observable({
   exceptionNotice: null, // { text, seq } 一次性提示（seq 196）
   reviewFilter: { status: '', kind: '', subject: '' },
   reviewRevision: 0,
+  sourcePriorityRevision: 0, // 偏好包写入来源排序后的无值重读信号（seq 84）
   logsOpen: false, // seq 827：日志模态开合（顶栏按钮开，Esc/关闭钮收）；模态宿主在 App.vue
   // ---- S04 抓取仪表盘会话态（B04 M3；§6.2：会话内不持久，重启清空）----
   // 激活页不在此存：seq 276 规定每次重开激活页归位端口监控，DashboardPage 以本地 data 承载
@@ -75,6 +76,7 @@ const uiState = Vue.observable({
     // ui_pref.waterfall_columns 与 WaterfallPage.columns，不在此存第二份、不落表）。
     columnsRevision: 0,
     displayPrefsRevision: 0,
+    strictRevision: 0, // 偏好包写入筛选值后的重建信号（seq 84）
     blacklistOpen: false,
     blacklistRevision: 0,
   },
@@ -401,6 +403,18 @@ export function getShell() {
 // 筛选快照（严格/宽松）；切换时由 ViewFilterControl 写入并触发视图重建。
 export function setWaterfallStrict(strict) {
   uiState.waterfallUi.strict = typeof strict === 'string' ? strict : '';
+}
+
+export function bumpStrictRevision() {
+  uiState.waterfallUi.strictRevision += 1;
+}
+
+export function bumpSourcePriorityRevision() {
+  uiState.sourcePriorityRevision += 1;
+}
+
+export function getSourcePriorityRevision() {
+  return uiState.sourcePriorityRevision;
 }
 
 export function bumpDisplayPrefsRevision() {

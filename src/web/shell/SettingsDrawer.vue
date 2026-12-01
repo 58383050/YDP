@@ -104,6 +104,9 @@
           <span v-if="message !== ''" class="settings__message" data-testid="settings-message" role="alert">{{ message }}</span>
         </div>
       </div>
+      <PreferencePackagePanel :reread="{
+        hotkeys: reloadHotkeys, columns: loadColumns, displayPrefs: loadDisplayPrefs, hdCache: loadHdCacheLimit,
+      }" />
       <div class="settings__section" role="group" aria-label="扩展设置">
         <div class="settings__label">扩展设置</div>
         <div class="settings__extension-actions">
@@ -120,10 +123,11 @@
 <script>
 import tokens from './tokens.json';
 import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
-import { getBindings, saveBindings } from './hotkeys.js';
+import { getBindings, loadBindings, saveBindings } from './hotkeys.js';
 import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setLogsOpen } from './store.js';
+import PreferencePackagePanel from './PreferencePackagePanel.vue';
 import { EXTENSION_TABS } from './settings-extension/ExtensionOverlay.vue';
-import { JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
+import { COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
 import { readDisplayPrefs, writeDisplayPref } from '../waterfall/display-prefs-api.js';
 
 const LAYOUT_OPTIONS = [
@@ -145,10 +149,7 @@ const ROWS = [
   { action: 'preview.close', label: '关闭预览' },
 ];
 
-// 列数选项（seq 697：单一列数控件）：0＝自动（随窗口断点，原件 selectedColumn:"0"），
-// 其余档位逐字取自冻结原件 :8751 allColList=[0,1,2,3,4,5,6,7,8,9,10,12,14,16,18,20]；
-// :8752 的窗口过滤只属于 virtual 布局，本工程单一 Grid 布局不适用，故全部固定档保留。
-const COLUMN_VALUES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20];
+// 列数选项（seq 697：单一列数控件）。
 const COLUMN_OPTIONS = COLUMN_VALUES.map((n) => ({
   value: n,
   label: n === 0 ? '自动（随窗口宽度）' : `${n} 列`,
@@ -157,19 +158,34 @@ const COLUMN_OPTIONS = COLUMN_VALUES.map((n) => ({
 const CONFLICT_LABEL = {
   invalid_key: '键位格式无效',
   duplicate_key: '与同作用域其他动作冲突',
-  unknown_action: '未知动作',
-  incomplete: '键位表不完整',
   save_failed: '保存失败',
 };
 
+// 单值控件没改过就没有可提交的内容。
+const UNCHANGED = '没有需要保存的改动';
+
+// 重读已保存值时本抽屉各控件的唯一取舍：改过未保存的值保留，其余换成新的已保存值。
+// 按字符串比较：输入框回写的是字符串，读取面给的是数字。
+function keepEdit(draft, previous, next) {
+  return String(draft) === String(previous) ? next : draft;
+}
+
+// ui-prefs 读面请求 → 已存值；非 2xx 视为读取失败。
+async function prefValue(request) {
+  const res = await request;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json()).value;
+}
+
 export default {
   name: 'SettingsDrawer',
-  components: { VNavigationDrawer, VSelect, VSlider, VSwitch },
+  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel },
   props: { extensionOpen: Boolean },
   data() {
     return {
       rows: ROWS,
       draft: getBindings(),
+      hotkeysSaved: getBindings(), // 草稿所基于的已存键位
       message: '',
       displayDraft: null,
       displaySaving: false,
@@ -179,8 +195,10 @@ export default {
       preloadCountRange: PRELOAD_COUNT_RANGE,
       columnOptions: COLUMN_OPTIONS,
       columnsDraft: 0, // 打开时以 GET 同一偏好回填（唯一读取点＝本组件 + 瀑布流页重读）
+      columnsSaved: 0,
       columnsMessage: '',
       hdCacheMibDraft: '',
+      hdCacheSaved: '',
       hdCacheMessage: '',
     };
   },
@@ -199,6 +217,9 @@ export default {
       };
     },
   },
+  created() {
+    this.reads = { display: 0, columns: 0, hdCache: 0 }; // 读取序号
+  },
   mounted() {
     window.addEventListener('keydown', this.onKeydown);
     this.loadColumns();
@@ -212,13 +233,37 @@ export default {
     this.restoreFocus?.focus();
   },
   methods: {
+    // 各读面共用：只采用最后一次发起的读取；返回 true＝已采用。
+    async readSaved(name, read, adopt) {
+      const request = ++this.reads[name];
+      const value = await read().catch(() => undefined);
+      if (request !== this.reads[name] || value === undefined) return false;
+      adopt(value);
+      return true;
+    },
+    // 首次读取与偏好包导入后的重读共用。
     async loadDisplayPrefs() {
-      try {
-        this.displaySaved = await readDisplayPrefs();
-        this.displayDraft = { ...this.displaySaved };
-      } catch {
-        this.displayMessage = '显示偏好读取失败';
-      }
+      const request = this.reads.display + 1;
+      const adopted = await this.readSaved('display', readDisplayPrefs, (saved) => {
+        const previous = this.displaySaved;
+        this.displayDraft = previous
+          ? Object.fromEntries(Object.entries(saved).map(([field, value]) =>
+            [field, keepEdit(this.displayDraft[field], previous[field], value)]))
+          : { ...saved };
+        this.displaySaved = saved;
+      });
+      if (!adopted && request === this.reads.display) this.displayMessage = '显示偏好读取失败';
+    },
+    // 生效键位成为草稿新基线：相对 base 又改过的动作保留草稿，其余换新值。
+    adoptHotkeys(base) {
+      const saved = getBindings();
+      this.draft = Object.fromEntries(Object.entries(saved).map(([action, key]) =>
+        [action, keepEdit(this.draft[action], base[action], key)]));
+      this.hotkeysSaved = saved;
+    },
+    async reloadHotkeys() {
+      const { ok } = await loadBindings();
+      if (ok) this.adoptHotkeys(this.hotkeysSaved);
     },
     async saveDisplayPrefs() {
       this.displaySaving = true;
@@ -227,7 +272,10 @@ export default {
         this.displaySaved[field] = await writeDisplayPref(field, value);
       }));
       const saved = outcomes.filter(({ status }) => status === 'fulfilled').length;
-      if (saved > 0) bumpDisplayPrefsRevision();
+      if (saved > 0) {
+        bumpDisplayPrefsRevision();
+        this.loadDisplayPrefs(); // 以最新读取为准：保存与导入的响应可能乱序到达
+      }
       this.displaySaving = false;
       this.displayMessage = saved === changes.length ? '显示偏好已保存'
         : saved > 0 ? `已保存 ${saved} 项，其余保存失败` : '显示偏好保存失败';
@@ -244,15 +292,13 @@ export default {
       setLogsOpen(true);
     },
     // 打开时回填当前列数（同一偏好键的唯一读取映射：0／缺失＝自动）。
-    async loadColumns() {
-      try {
-        const res = await fetch('/api/ui-prefs/waterfall_columns');
-        const { value } = res.ok ? await res.json() : { value: null };
+    loadColumns() {
+      return this.readSaved('columns', () => prefValue(fetch('/api/ui-prefs/waterfall_columns')), (value) => {
         const n = Number(value);
-        this.columnsDraft = Number.isInteger(n) && n >= 0 ? n : 0;
-      } catch {
-        this.columnsDraft = 0; // 读取失败＝按自动显示（保存仍需显式点击）
-      }
+        const saved = Number.isInteger(n) && n >= 0 ? n : 0;
+        this.columnsDraft = keepEdit(this.columnsDraft, this.columnsSaved, saved);
+        this.columnsSaved = saved;
+      });
     },
     onColumnsPick(value) {
       this.columnsDraft = value;
@@ -260,41 +306,55 @@ export default {
     },
     // 保存＝PUT 既有键 → 成功后发无值信号（瀑布流页重读同一偏好）；失败如实显示、不发信号。
     async saveColumns() {
+      const picked = this.columnsDraft;
+      if (String(picked) === String(this.columnsSaved)) {
+        this.columnsMessage = UNCHANGED;
+        return;
+      }
       try {
         const res = await fetch('/api/ui-prefs/waterfall_columns', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ value: this.columnsDraft }),
+          body: JSON.stringify({ value: picked }),
         });
         if (!res.ok) {
           this.columnsMessage = '列数保存失败';
           return;
         }
+        this.columnsSaved = picked;
         this.columnsMessage = '列数已保存';
         bumpColumnsRevision();
+        this.loadColumns();
       } catch {
         this.columnsMessage = '列数保存失败';
       }
     },
-    async loadHdCacheLimit() {
-      try {
-        const res = await fetch('/api/ui-prefs/hd_preview_cache_max_bytes');
-        if (!res.ok) return;
-        const { value } = await res.json();
-        this.hdCacheMibDraft = Math.max(1, Math.round(Number(value) / (1024 * 1024)));
-      } catch {
-        /* 读取失败保持未回填态，不复制服务端默认值 */
-      }
+    // 读取失败保持现值（首次即未回填），不复制服务端默认值。
+    loadHdCacheLimit() {
+      return this.readSaved('hdCache', () => prefValue(fetch('/api/ui-prefs/hd_preview_cache_max_bytes')), (value) => {
+        const saved = Math.max(1, Math.round(Number(value) / (1024 * 1024)));
+        this.hdCacheMibDraft = keepEdit(this.hdCacheMibDraft, this.hdCacheSaved, saved);
+        this.hdCacheSaved = saved;
+      });
     },
     async saveHdCacheLimit() {
-      const mib = Number(this.hdCacheMibDraft);
-      const value = Number.isInteger(mib) && mib > 0 ? mib * 1024 * 1024 : this.hdCacheMibDraft;
+      const draft = this.hdCacheMibDraft;
+      if (String(draft) === String(this.hdCacheSaved)) {
+        this.hdCacheMessage = UNCHANGED;
+        return;
+      }
+      const mib = Number(draft);
+      const value = Number.isInteger(mib) && mib > 0 ? mib * 1024 * 1024 : draft;
       try {
         const res = await fetch('/api/ui-prefs/hd_preview_cache_max_bytes', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ value }),
         });
+        if (res.ok) {
+          this.hdCacheSaved = draft;
+          this.loadHdCacheLimit();
+        }
         this.hdCacheMessage = res.ok ? '缓存上限已保存' : '缓存上限保存失败';
       } catch {
         this.hdCacheMessage = '缓存上限保存失败';
@@ -304,15 +364,19 @@ export default {
       this.draft = { ...this.draft, [action]: value };
       this.message = '';
     },
-    save() {
-      return saveBindings(this.draft).then((result) => {
-        if (result.ok) {
-          this.draft = getBindings();
-          this.message = '键位已保存';
-          return;
-        }
+    // 只提交相对草稿基线改过的动作；保存在途期间又改过的动作留作草稿。
+    async save() {
+      const submitted = { ...this.draft };
+      const result = await saveBindings(Object.fromEntries(
+        Object.entries(submitted).filter(([action, key]) => key !== this.hotkeysSaved[action]),
+      ));
+      if (!result.ok) {
         this.message = CONFLICT_LABEL[result.conflict] ?? `保存失败（${result.conflict}）`;
-      });
+        return;
+      }
+      this.adoptHotkeys(submitted);
+      this.message = '键位已保存';
+      this.reloadHotkeys(); // 以最新读取为准：保存与导入的响应可能乱序到达
     },
     // Esc 关闭抽屉，Tab 在设置控件内循环。
     onKeydown(event) {
@@ -364,7 +428,8 @@ export default {
   gap: 8px;
   flex-wrap: wrap;
 }
-.settings__actions {
+/* >>>：同一套抽屉构件也供子组件（偏好设置包）内部使用。 */
+.settings__content >>> .settings__actions {
   display: flex;
   align-items: center;
   gap: var(--st-gap);
@@ -372,17 +437,17 @@ export default {
 .settings__title {
   margin-right: auto;
 }
-.settings__section {
+.settings__content >>> .settings__section {
   display: flex;
   flex-direction: column;
   gap: var(--st-gap);
 }
-.settings__row {
+.settings__content >>> .settings__row {
   display: flex;
   align-items: center;
   gap: var(--st-gap);
 }
-.settings__name {
+.settings__content >>> .settings__name {
   flex: 1 1 auto;
 }
 .settings__input {
@@ -394,7 +459,7 @@ export default {
   border-radius: var(--st-radius);
   background: transparent;
 }
-.settings__btn {
+.settings__content >>> .settings__btn {
   padding: 2px 8px;
   font: inherit;
   color: inherit;
