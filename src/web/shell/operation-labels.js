@@ -5,6 +5,8 @@ const OPERATION_MESSAGES = Object.freeze({
   coverPurgeFailed: Object.freeze({ text: '清理封面缓存失败', type: 'error' }),
   dpyMarked: Object.freeze({ text: 'DPY 标记已提交', type: 'success' }),
   dpyMarkFailed: Object.freeze({ text: 'DPY 标记提交失败', type: 'error' }),
+  rescanQueued: Object.freeze({ text: '全量重扫已提交', type: 'success' }),
+  rescanFailed: Object.freeze({ text: '全量重扫提交失败', type: 'error' }),
 });
 
 // 唯一生产消费方是 operation-notice.js；文案表本身不再对外导出。

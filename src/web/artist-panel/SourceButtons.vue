@@ -22,7 +22,7 @@
         :style="buttonStyle(item)"
         @mouseenter="hoverId = item.id"
         @mouseleave="hoverId = null"
-        @contextmenu.prevent="openMenu(item)"
+        @contextmenu.stop.prevent="openMenu(item)"
       >
         <span class="account-button__label">{{ item.label }}</span>
         <span

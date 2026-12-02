@@ -77,6 +77,7 @@ const uiState = Vue.observable({
     columnsRevision: 0,
     displayPrefsRevision: 0,
     strictRevision: 0, // 偏好包写入筛选值后的重建信号（seq 84）
+    selectionRevision: 0,
     blacklistOpen: false,
     blacklistRevision: 0,
   },
@@ -407,6 +408,10 @@ export function setWaterfallStrict(strict) {
 
 export function bumpStrictRevision() {
   uiState.waterfallUi.strictRevision += 1;
+}
+
+export function bumpSelectionRevision() {
+  uiState.waterfallUi.selectionRevision += 1;
 }
 
 export function bumpSourcePriorityRevision() {

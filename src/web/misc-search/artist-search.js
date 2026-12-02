@@ -3,7 +3,8 @@
 // 滚动定位、下一 tick、刷新）以函数注入，模块不读取组件实例的任何字段。
 // 行数据投影在 artist-panel/panel-model.js，本模块不反向依赖组件。
 
-// 检索输入的两种提交形态：完整 URL 走 POST /identify；其余按本地只读检索处理。
+import { parseIdentifyId } from '../../shared/identify-id.js';
+
 export function asHttpUrl(text) {
   try {
     const url = new URL(text);
@@ -105,19 +106,19 @@ export function createSearchSession(deps) {
       });
   }
 
-  function identify(url, own) {
+  function identify(term, body, own) {
     state.error = '';
     state.note = '';
     state.hits = null;
     state.uidHits = null;
     state.focusId = null;
-    state.term = url;
+    state.term = term;
     state.identify = null;
     state.busy = true;
     return fetch('/api/identify', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url }),
+      body: JSON.stringify(body),
     })
       .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
       .then(({ ok, body }) => {
@@ -127,6 +128,7 @@ export function createSearchSession(deps) {
           return;
         }
         state.identify = body;
+        if (body.candidates.some((candidate) => candidate.account)) refresh();
       })
       .catch(() => {
         if (!fresh(own)) return;
@@ -145,19 +147,34 @@ export function createSearchSession(deps) {
 
   const trim = (text) => String(text).trim();
 
+  function submit(text, focusId = null) {
+    const term = trim(text);
+    if (asHttpUrl(term) !== null) return identifyTerm(term, { url: term });
+    const id = parseIdentifyId(term);
+    if (id && (!id.bare || uidMatchIds(artists(), term).size === 0)) return identifyTerm(term, { text: term });
+    return run(null, (own) => local(term, focusId, own));
+  }
+
+  function identifyTerm(term, input) {
+    return remote(term, artists().length === 0 ? { ...input, createArtist: true } : input);
+  }
+
+  function remote(term, body) {
+    return run(body, (own) => identify(term, body, own));
+  }
+
   return {
     state,
     // 用户显式提交：形态判定只在此处产生一次，并随该次请求保存供重试沿用。
-    submit(text, focusId = null) {
-      const term = trim(text);
-      return asHttpUrl(term) === null
-        ? run('local', (own) => local(term, focusId, own))
-        : run('identify', (own) => identify(term, own));
+    submit,
+    associate(artistId) {
+      const target = artistId === null ? { createArtist: true } : { artistId };
+      return remote(state.term, { ...form, ...target });
     },
     // 点击交接：本地动作，不按词形改判形态；并宣告本次挂载的初始请求已由本入口完成。
     focus(request) {
       initialPending = false;
-      return run('local', (own) => local(trim(request.term), request.artistId, own));
+      return run(null, (own) => local(trim(request.term), request.artistId, own));
     },
     // initial=true 为挂载恢复（每挂载至多一次，且已被点击交接占用时跳过）；
     // initial=false 为异常清零等会话内恢复，不受本次挂载判重影响。
@@ -167,7 +184,7 @@ export function createSearchSession(deps) {
         initialPending = false;
       }
       if (mode !== 'search' || draft === '') return undefined;
-      return run('local', (own) => local(trim(draft), null, own));
+      return run(null, (own) => local(trim(draft), null, own));
     },
     // 取消/清空同样是一次归属宣告：在途响应与忙态一并失效。
     cancel() {
@@ -195,9 +212,9 @@ export function createSearchSession(deps) {
     // 重试沿用该次请求的来源（形态），不重新解析词形。
     retry() {
       if (state.error === '') return refresh();
-      return form === 'identify'
-        ? run('identify', (own) => identify(state.term, own))
-        : run('local', (own) => local(state.term, state.focusId, own));
+      return form === null
+        ? run(null, (own) => local(state.term, state.focusId, own))
+        : remote(state.term, form);
     },
   };
 }

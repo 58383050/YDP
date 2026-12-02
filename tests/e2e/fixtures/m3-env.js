@@ -29,12 +29,7 @@ import { fakePlatform, profileReply, seedAccount, call } from '../../integration
 export { profileReply, seedAccount, call };
 
 const STATIC_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-  'dist',
-  'web',
+  process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
 export async function startM3Env() {
@@ -82,6 +77,7 @@ export async function startM3Env() {
     api: baseUrl, // seedAccount/call 消费的 api 基址（与集成夹具同形）
     baseUrl,
     db,
+    dir,
     identityRepo,
     services,
     platform,

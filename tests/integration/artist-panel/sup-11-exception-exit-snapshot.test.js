@@ -1,14 +1,12 @@
-// SUP-11（D020-4 后发裁决）集成用例：触发 G200 真实清零自动退出前后，已建成两类持久数据
-// 快照完全相同——画师勾选集（artist_selection）与人工待办与审核历史（review_item/review_decision）。
-// 其余三类（抓取任务与历史成果、下载任务与已下载文件、UI 偏好）本批未建，按方案 §9.4 跨批登记
-// （1092→B04、738→B06、282/128→B04/B05），本文件不代验、不产生这三类证据。
+// SUP-11：真实结项写入与随后触发自动退出的读取分开取五类持久快照。
 // 归零自动退出的 UI 行为（自动退出、草稿恢复、3 秒提示出现与消失）由 e2e seq 192/196
 // 承载（整改 r1 起 192/196 预置非空草稿并断言「提示可见期间原草稿已恢复并应用」——
 // 集成测试不运行 UI，草稿是会话态，该分支的运行证据只能在 e2e 层产生）；本文件在集成层
 // 断言：触发归零的领域事实（最后一条 open 待办经真实决策端点结项，review-changed 已发布）
-// 之外，两类持久数据逐字段零变更，且后续读取面轮询（自动退出的数据来源）不产生任何写入。
+// 之外，五类持久数据逐字段零变更，后续读取面轮询不产生写入。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { attributionFixture, startServer, call } from '../attribution/_fixture.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
@@ -17,6 +15,7 @@ import { createEventStream } from '../../../src/server/artist-panel/stream.js';
 import { createAccountHealthRepository } from '../../../src/server/account-health/repository.js';
 import { recordTrusted404 } from '../../../src/server/account-health/faults.js';
 import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';
+import { persistentSnapshot, seedCrawlDownloadAndPrefs } from './_persistent-snapshot.js';
 
 function m6ServerFixture(t) {
   const fixture = attributionFixture(t);
@@ -30,36 +29,9 @@ function m6ServerFixture(t) {
   return { ...fixture, health, routes };
 }
 
-// ---- 两类持久数据快照（只读助手，一律经仓储公开面）----
-
-function selectionSnapshot(repo) {
-  return repo.listSelection().join(',');
-}
-
-function reviewSnapshot(attributionRepo) {
-  return attributionRepo.listItems().map((item) => ({
-    id: item.id,
-    kind: item.kind,
-    subjectKey: item.subjectKey,
-    status: item.status,
-    note: item.note,
-    evidence: JSON.stringify(item.evidence),
-    decisions: attributionRepo.listDecisions(item.id).map((d) => ({
-      id: d.id,
-      itemId: d.itemId,
-      verdict: d.verdict,
-      payload: JSON.stringify(d.payload),
-      before: JSON.stringify(d.before),
-      supersedes: d.supersedes,
-      status: d.status,
-      at: d.at,
-    })),
-  }));
-}
-
-test('SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历史除合法结项外零变更；读取面轮询零写入', async (t) => {
+test('SUP-11 归零自动退出触发前后五类持久快照零变更（仅排除主动结项）', async (t) => {
   const fixture = m6ServerFixture(t);
-  const { routes, identityRepo, attributionRepo, health, events } = fixture;
+  const { db, dir, routes, identityRepo, attributionRepo, health, events } = fixture;
   const base = await startServer(t, routes);
 
   // 种子：画师（初始勾选）+ 勾选集置位 + 账号 + 可信 404 主待办（共享故障 ID）
@@ -89,8 +61,9 @@ test('SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历
   assert.ok(row.accounts.some((a) => a.health.faults.some((f) => f.issue === issue)), 'open 故障应在读取面可见');
   assert.equal(attributionRepo.listItems({ status: 'open' }).some((i) => i.subjectKey === issue), true);
 
-  const selectionBefore = selectionSnapshot(identityRepo);
-  const reviewBefore = reviewSnapshot(attributionRepo);
+  const root = path.join(dir, 'library');
+  seedCrawlDownloadAndPrefs(db, root, artistId);
+  const before = persistentSnapshot(db, root);
 
   // 触发 G200 归零：最后一条有效待办经真实决策端点成功处理并持久保存
   const decision = await call(base, `/api/review/items/${item.body.item.id}/decision`, {
@@ -103,33 +76,19 @@ test('SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历
   // 归零成立：open 待办中不再有该 issue（自动退出触发条件成立；UI 退出由 e2e seq 192 承载）
   assert.equal(attributionRepo.listItems({ status: 'open' }).some((i) => i.subjectKey === issue), false);
 
-  // 两类快照比对：勾选集完全相同；待办/审核历史 diff 恰＝本次合法结项（逐字段：
-  // 仅 status 变更 + 新增一条决策审计；kind/subjectKey/note/evidence 等全部持久字段逐一相同）
-  assert.equal(selectionSnapshot(identityRepo), selectionBefore, '画师勾选集不得因归零自动退出而变更');
-  const reviewAfter = reviewSnapshot(attributionRepo);
-  assert.equal(reviewAfter.length, reviewBefore.length, '不得新增/删除待办事项');
-  const beforeById = new Map(reviewBefore.map((r) => [r.id, r]));
-  let changedItems = 0;
-  for (const after of reviewAfter) {
-    const before = beforeById.get(after.id);
-    if (JSON.stringify(before) === JSON.stringify(after)) continue;
-    changedItems += 1;
-    assert.equal(after.id, item.body.item.id);
-    // 合法结项只允许 status 与新增决策审计两类变化，其余持久字段逐字段相同（M6S-E02）
-    assert.equal(after.kind, before.kind, 'kind 不得被结项改写');
-    assert.equal(after.subjectKey, before.subjectKey, 'subjectKey 不得被结项改写');
-    assert.equal(after.note, before.note, 'note 不得被结项改写');
-    assert.equal(after.evidence, before.evidence, 'evidence 不得被结项改写');
-    assert.equal(before.status, 'open');
-    assert.equal(after.status, 'resolved');
-    assert.deepEqual(before.decisions, []);
-    assert.equal(after.decisions.length, 1);
-    assert.equal(after.decisions[0].verdict, 'confirm');
-    assert.equal(after.decisions[0].itemId, after.id);
-    assert.equal(after.decisions[0].supersedes, null);
-    assert.equal(after.decisions[0].status, 'applied');
-  }
-  assert.equal(changedItems, 1, '审核历史变更恰为操作者本次结项');
+  const afterDecision = persistentSnapshot(db, root);
+  const { review, ...otherData } = afterDecision;
+  const itemId = item.body.item.id;
+  assert.deepEqual({ ...otherData, review: before.review }, before);
+  const { verdict, status, itemId: reviewedId, supersedes } = attributionRepo.listDecisions(itemId)[0];
+  assert.deepEqual({ verdict, status, reviewedId, supersedes }, {
+    verdict: 'confirm', status: 'applied', reviewedId: itemId, supersedes: null,
+  });
+  assert.equal(review.decisions.length, before.review.decisions.length + 1);
+  assert.deepEqual(review.decisions.slice(0, -1), before.review.decisions);
+  assert.deepEqual(review.items, before.review.items.map((entry) => entry.id === itemId
+    ? { ...entry, status: 'resolved' }
+    : entry));
 
   // 自动退出触发链的领域侧事实（M6S-E01 集成层可断言部分）：真实决策端点成功后，
   // review 域事件已发布——客户端（SSE → 重取 → 集合空 → 自动退出并恢复草稿）的唯一触发源。
@@ -137,11 +96,11 @@ test('SUP-11 归零自动退出触发前后：勾选集与人工待办/审核历
 
   // 读取面轮询（自动退出的数据来源）零写入：连续两次 GET 不产生新事件、快照稳定
   const eventsAfterDecision = events.length;
-  await call(base, '/api/artist-panel');
-  await call(base, '/api/artist-panel');
+  assert.equal((await call(base, '/api/review/items?status=open')).status, 200);
+  assert.equal((await call(base, '/api/artist-panel')).status, 200);
+  assert.equal((await call(base, '/api/artist-panel?q=甲')).status, 200);
   assert.equal(events.length, eventsAfterDecision, '读取面不得产生任何领域写入事件');
-  assert.equal(selectionSnapshot(identityRepo), selectionBefore);
-  assert.deepEqual(reviewSnapshot(attributionRepo), reviewAfter);
+  assert.deepEqual(persistentSnapshot(db, root), afterDecision);
 
   // 3 秒提示（G204）：会话级 UI 状态（shell/store.js），无服务端持久表示——
   // 提示出现与消失不触及任何持久域：结项后无进一步领域事件即为本断言的集成层证据。

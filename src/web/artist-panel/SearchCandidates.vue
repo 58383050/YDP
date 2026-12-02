@@ -9,6 +9,20 @@
       <button type="button" class="candidates__btn" data-testid="candidates-close" @click="$emit('close')">关闭</button>
     </div>
     <p v-if="result.outcome !== 'ok'" class="candidates__note" data-testid="candidates-outcome">{{ outcomeText }}</p>
+    <div v-if="canChooseTarget" class="candidates__head">
+      <label>
+        目标画师
+        <select v-model.number="targetId" data-testid="candidate-target">
+          <option disabled :value="null">请选择</option>
+          <option value="new">新建画师</option>
+          <option v-for="artist in targets" :key="artist.artistId" :value="artist.artistId">
+            {{ artist.name }} #{{ artist.artistId }}
+          </option>
+        </select>
+      </label>
+      <button type="button" class="candidates__btn" data-testid="candidate-associate"
+        :disabled="targetId === null" @click="$emit('associate', targetId === 'new' ? null : targetId)">关联至画师</button>
+    </div>
     <ul class="candidates__list">
       <li v-for="(c, i) in result.candidates" :key="i" class="candidates__item" data-testid="candidate-item">
         <div class="candidates__summary">
@@ -39,7 +53,9 @@
             :disabled="busy"
             @click="confirm(c.candidateId)"
           >确认绑定</button>
-          <span v-else class="candidates__hint" data-testid="candidate-no-queue">未产生待确认候选（无目标画师）</span>
+          <span v-else-if="c.account" data-testid="candidate-associated">已关联至画师 #{{ c.account.artist_id }}</span>
+          <span v-else-if="c.skipped" class="candidates__hint">账号已绑定，跳过自动关联</span>
+          <span v-else-if="!canChooseTarget" class="candidates__hint" data-testid="candidate-no-queue">未产生待确认候选（无目标画师）</span>
         </div>
       </li>
     </ul>
@@ -59,11 +75,16 @@ export default {
   name: 'SearchCandidates',
   props: {
     result: { type: Object, required: true },
+    targets: { type: Array, required: true },
   },
   data() {
-    return { expanded: {}, busy: false, error: '' };
+    return { expanded: {}, busy: false, error: '', targetId: null };
   },
   computed: {
+    canChooseTarget() {
+      const { candidates } = this.result;
+      return this.targets.length > 0 && candidates.length > 0 && candidates.every((c) => c.queued === undefined);
+    },
     outcomeText() {
       return OUTCOME_TEXT[this.result.outcome] ?? '未产生候选。';
     },

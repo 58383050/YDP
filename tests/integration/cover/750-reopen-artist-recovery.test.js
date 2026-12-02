@@ -232,7 +232,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     'getWaterfallUi', 'getPanelUi', 'setWaterfallView', 'setWaterfallStrict', 'onColumnsChanged',
     'onDownloadChanged', 'tokens', 'viewQuery', 'visibleAnchorWorkId', 'persistAnchor',
     'buildSequence', 'indexOfCard', 'downloadRequest', 'rotationOf', 'submitDownload',
-    'createCoverScheduler', 'createDownloadStateSync', 'createPageNavigator', 'runCompletionRefresh', 'createRefreshChannel', 'revealWork',
+    'createCoverScheduler', 'createDownloadStateSync', 'createPageNavigator', 'createRefreshChannel', 'revealWork',
     script,
   )(
     {}, {}, {}, {}, {}, {},
@@ -242,7 +242,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     viewQuery, () => null, (items) => { persisted.push(items.map((x) => String(x.workId)).join(',')); },
     () => [], () => 0, () => ({}), () => 0, async () => ({ notice: '' }),
     () => ({ onViewport() {} }), () => async () => {}, () => ({ clearIntent() {}, consumeSeek() {}, loadMore() {} }),
-    async () => true, createRefreshChannel, async () => {},
+    createRefreshChannel, async () => {},
   );
 
   let currentArtist = 2;
@@ -298,7 +298,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     viewTokenOf: () => vm.viewEpoch,
     fetchRefresh: () => new Promise((resolve, reject) => pending.push({ resolve, reject })),
   });
-  const oldRefresh = channel({ keepPosition: false });
+  const oldRefresh = channel.refresh();
   currentArtist = 4;
   const p4 = vm.loadView();
   pending.at(-1).resolve(new Response(JSON.stringify({
@@ -316,7 +316,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
   assert.deepEqual(persisted, ['33', '44']);
 
   // 旧视图在途 refresh 失败同样不得污染当前新视图错误提示
-  const oldFailRefresh = channel({ keepPosition: false });
+  const oldFailRefresh = channel.refresh();
   currentArtist = 5;
   vm.viewEpoch += 1;
   setWaterfallView({ viewId: 'wf-5', version: 1, page: 1, pageCount: 1 });

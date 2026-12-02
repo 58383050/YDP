@@ -11,6 +11,7 @@
     }"
     :data-testid="'artist-row-' + entry.rowKey"
     :data-kind="entry.type || 'artist'"
+    @contextmenu="openRescanMenu"
   >
     <label v-if="isArtist" class="artist-row__select">
       <input
@@ -124,6 +125,16 @@ export default {
     },
   },
   methods: {
+    openRescanMenu(event) {
+      if (!this.isArtist) return;
+      event.preventDefault();
+      this.$emit('rescan-menu', {
+        artistId: this.entry.artistId,
+        name: this.entry.name,
+        x: event.clientX,
+        y: event.clientY,
+      });
+    },
     // 修饰键只在事件产生点可取：change 是普通 Event（无 shiftKey/ctrlKey），click 由鼠标与
     // 键盘 Space 共同触发，一次动作仍只发一次 select（seq 85；v11 B-01）。
     toggle(event) {

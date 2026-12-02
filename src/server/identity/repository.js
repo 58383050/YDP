@@ -9,6 +9,9 @@ const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, stat
            first_full_done, binding_evidence AS bindingEvidence`;
 // R08/R11a：有效账号集的唯一判定常量，countEffectiveAccounts 与 listConflictRows 共用。
 const EFFECTIVE_ACCOUNT = "status <> 'archived'";
+const IDENTIFICATION_STARTED = 'artist_identification_started';
+const SEARCH_IDENTIFICATION = `EXISTS (SELECT 1 FROM identity_event e
+  WHERE e.kind = '${IDENTIFICATION_STARTED}' AND e.subject = 'artist:' || a.id)`;
 
 function catalogTagOf(evidence) {
   return evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
@@ -44,9 +47,11 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     },
 
     // ---- artist（546 重新收录 / 547 待识别 / 554 恢复识别）----
-    createArtist({ status = 'pending_identity' } = {}) {
+    createArtist({ status = 'pending_identity', selected = false } = {}) {
       const info = run('INSERT INTO artist (status) VALUES (?)', status);
-      return Number(info.lastInsertRowid);
+      const id = Number(info.lastInsertRowid);
+      if (selected) repository.setSelection(id, true);
+      return id;
     },
     getArtist(id) {
       return one('SELECT id, status FROM artist WHERE id = ?', id) ?? null;
@@ -264,16 +269,15 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     // 571：新文件夹收录 → 待识别（不抓取）、初始勾选；546：重新添加生成新画师记录。
     ensureArtistFromFolder(folderName) {
       return repository.transaction(() => {
-        const artistId = repository.createArtist({ status: 'pending_identity' });
+        const artistId = repository.createArtist({ selected: true });
         repository.setCurrentName(artistId, folderName, 'manual');
-        repository.setSelection(artistId, true);
         return artistId;
       });
     },
 
-    // §3.3 跨域调用点：library/removal.js 移除画师时的分域清理；范围只限该画师。
     // 570：清除管理项与关联状态，不凭旧记录复活；546：旧 id 的别名与账号不被复活。
     clearForArtist(artistId) {
+      run('DELETE FROM identity_event WHERE kind = ? AND subject = ?', IDENTIFICATION_STARTED, `artist:${artistId}`);
       run('DELETE FROM artist_selection WHERE artist_id = ?', artistId);
       run('DELETE FROM artist_fetch_scope WHERE artist_id = ?', artistId);
       run('DELETE FROM binding_candidate WHERE artist_id = ?', artistId);
@@ -283,6 +287,36 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     },
 
     // ---- binding_candidate（548 弱证据队列 / 549 否认分支 / 540 不重复处理）----
+    startIdentification() {
+      const id = repository.createArtist();
+      repository.addEvent(IDENTIFICATION_STARTED, `artist:${id}`);
+      return id;
+    },
+    finishIdentification(artistId) {
+      return run(`UPDATE identity_event SET detail = 'confirmed'
+        WHERE kind = ? AND detail = '' AND subject = 'artist:' || (
+        SELECT id FROM artist WHERE id = ? AND status = 'pending_identity'
+          AND NOT EXISTS (SELECT 1 FROM binding_candidate WHERE artist_id = artist.id AND status = 'confirmed')
+      )`, IDENTIFICATION_STARTED, artistId).changes > 0;
+    },
+    findPendingIdentification(candidates) {
+      const keys = JSON.stringify(candidates.map(({ platform, accountUid }) => [platform, accountUid]));
+      const row = one(
+        `SELECT c.artist_id
+           FROM binding_candidate c
+           JOIN artist a ON a.id = c.artist_id AND a.status = 'pending_identity'
+          WHERE ${SEARCH_IDENTIFICATION}
+          GROUP BY c.artist_id
+         HAVING count(*) = json_array_length(?)
+            AND count(*) = count(CASE WHEN c.status = 'pending' AND EXISTS (
+              SELECT 1 FROM json_each(?) k
+               WHERE json_extract(k.value, '$[0]') = c.platform AND json_extract(k.value, '$[1]') = c.account_uid
+            ) THEN 1 END)
+          ORDER BY c.artist_id LIMIT 1`,
+        keys, keys,
+      );
+      return row?.artist_id ?? null;
+    },
     addCandidate({ artistId, platform, accountUid, displayName = '', evidence = [] }) {
       const existing = one(
         "SELECT id FROM binding_candidate WHERE artist_id = ? AND platform = ? AND account_uid = ? AND status = 'pending'",

@@ -2,7 +2,7 @@
 // 从 WaterfallPage.vue 按功能边界移出（单文件 20 KB 上限）；页面只装配依赖并转调。
 // 请求体只在此构造：带不带 anchorWorkId 即语义（无锚＝第 1 页）。
 // 返回 'applied' | 'superseded' | 'failed'：是否已应用只由 applyView 的提交结果回答，
-// 不另存已应用标记；'superseded'＝本份已被更新的刷新取代，由调用方决定是否重取。
+// 'superseded'＝响应已不归当前文档、版本或视口。
 export function createRefreshChannel({
   view,
   applyView,
@@ -10,8 +10,10 @@ export function createRefreshChannel({
   onReady,
   setError,
   visibleAnchor,
+  onIdle = () => {},
   artistIdOf = () => null,
   viewTokenOf = () => 0,
+  isActive = () => true,
   fetchRefresh = (body) =>
     fetch('/api/waterfall/refresh', {
       method: 'POST',
@@ -23,23 +25,38 @@ export function createRefreshChannel({
       return r.json();
     }),
 }) {
-  return async function refresh({ keepPosition = true } = {}) {
-    // 归属＝发起时的文档 viewId/代次与版本（`setWaterfallView` 仍是唯一写入点）：期间已切画师
-    // 或已有更新的刷新提交，本次结果/失败就不属于当前视图，整体丢弃。
-    const ownerViewId = view().viewId;
+  let activeScope;
+  const belongsTo = ({ viewId, token }) => isActive() && view().viewId === viewId && viewTokenOf() === token;
+
+  function scopeForRequest() {
+    if (!activeScope || !belongsTo(activeScope)) {
+      activeScope = { viewId: view().viewId, token: viewTokenOf(), inFlight: 0, serverVersion: view().version, top: null };
+    }
+    return activeScope;
+  }
+
+  async function request(scope, { rebuild } = {}) {
     const ownerVersion = view().version;
-    const ownerToken = viewTokenOf();
+    const topAtStart = scope.top;
+    const awaitingTop = Boolean(topAtStart?.done);
+    const superseded = () => rebuild ? scope.top !== rebuild : awaitingTop || scope.top !== topAtStart;
     try {
       const artistId = artistIdOf();
       const payload = await fetchRefresh({
         strict: view().strict || null,
-        viewId: ownerViewId,
+        viewId: scope.viewId,
         ...(Number.isInteger(artistId) && artistId > 0 ? { artistId } : {}),
-        ...(keepPosition ? { anchorWorkId: visibleAnchor() } : {}),
+        ...(!rebuild ? { anchorWorkId: visibleAnchor() } : {}),
       });
-      if (view().viewId !== ownerViewId || viewTokenOf() !== ownerToken || payload.version < view().version) {
+      if (!belongsTo(scope)) return 'superseded';
+      scope.serverVersion = Math.max(scope.serverVersion, payload.version);
+      if (superseded()) {
+        // 任何刷新都可能已替换服务端快照。等最新回顶落定，再用当前视口和筛选重取。
+        while (scope.top?.done && belongsTo(scope)) await scope.top.done;
+        if (belongsTo(scope) && needsReconciliation(scope)) return request(scope);
         return 'superseded';
       }
+      if (payload.version < view().version) return 'superseded';
       if (!applyView(payload)) return 'failed'; // 实例已销毁：本批响应不属于当前文档
       onReady();
       // 同一组件生命周期内新文档 version 从 1 起：旧文档残留的跳页意图必须在这里清掉，
@@ -49,11 +66,52 @@ export function createRefreshChannel({
       setError('');
       return 'applied';
     } catch (err) {
-      if (view().viewId !== ownerViewId || viewTokenOf() !== ownerToken || view().version !== ownerVersion) {
+      if (!belongsTo(scope) || superseded() || view().version !== ownerVersion) {
         return 'superseded'; // 失败已属旧视图，当前视图不受影响
       }
       setError(String(err?.message ?? err));
       return 'failed';
     }
+  }
+
+  function needsReconciliation(scope) {
+    return view().version < scope.serverVersion;
+  }
+
+  function isPageBlocked() {
+    return Boolean(activeScope && belongsTo(activeScope) && activeScope.inFlight > 0);
+  }
+
+  async function track(scope, refresh) {
+    scope.inFlight += 1;
+    try {
+      return await refresh();
+    } finally {
+      scope.inFlight -= 1;
+      if (belongsTo(scope) && scope.inFlight === 0) onIdle();
+    }
+  }
+
+  return {
+    isPageBlocked,
+    refresh() {
+      const scope = scopeForRequest();
+      return track(scope, () => request(scope));
+    },
+    rebuildFromTop(onApplied) {
+      const scope = scopeForRequest();
+      const rebuild = {};
+      scope.top = rebuild;
+      return track(scope, () => {
+        rebuild.done = request(scope, { rebuild }).then((result) => {
+          if (result !== 'applied' || scope.top !== rebuild || !belongsTo(scope)) return false;
+          onApplied();
+          return true;
+        }).finally(() => {
+          rebuild.done = null;
+        });
+        return rebuild.done;
+      });
+    },
   };
 }

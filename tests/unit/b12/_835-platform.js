@@ -4,6 +4,7 @@ import http from 'node:http';
 import { listenFree } from '../../integration/_listen.js';
 import { identityFixture } from '../../integration/identity/_fixture.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
+import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 
@@ -100,12 +101,12 @@ export async function identifyApp(t, { mode = 'ok', data, adapterOrigin, fetchGe
   pointAdaptersAt(db, adapterOrigin ?? platform.origin);
   const server = http.createServer(
     createHandler({
-      routes: createIdentifyRoutes({
+      routes: [...createIdentifyRoutes({
         repo,
         baseUrl: platform.origin,
         clientFor: createPlatformClientFactory(db),
         fetchGet,
-      }),
+      }), ...createIdentityRoutes({ repo })],
       staticRoot: null,
     }),
   );

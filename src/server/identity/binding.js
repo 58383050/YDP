@@ -25,7 +25,10 @@ export function setArtistSelection(repo, artistId, selected) {
 
 // R07：绑定后置处理唯一函数。confirm 为真时置 confirmed；仅当 status === 'confirmed' 时入集合。
 function afterBind(repo, artistId, { confirm = false } = {}) {
-  if (confirm) repo.setArtistStatus(artistId, 'confirmed');
+  if (confirm) {
+    if (repo.finishIdentification(artistId)) repo.setSelection(artistId, true);
+    repo.setArtistStatus(artistId, 'confirmed');
+  }
   if (repo.getArtist(artistId).status === 'confirmed') repo.addFetchScope(artistId);
 }
 
@@ -42,9 +45,9 @@ function rebalanceArtist(repo, artistId, { restored = false } = {}) {
 }
 
 // 545：新画师首次收录即登记全量任务（登记在抓取集合行；完成位在账号维度，见 account 表）。
-export function registerArtist(repo) {
+export function registerArtist(repo, { selected = false } = {}) {
   return repo.transaction(() => {
-    const artistId = repo.createArtist({ status: 'confirmed' });
+    const artistId = repo.createArtist({ status: 'confirmed', selected });
     afterBind(repo, artistId);
     repo.addEvent('artist_registered', `artist:${artistId}`, 'first_full_pending');
     return artistId;
@@ -165,6 +168,21 @@ export function autoAssociate(repo, { artistId, platform, accountUid, displayNam
   };
 }
 
+export function createArtistFromIdentification(repo, candidates) {
+  return repo.transaction(() => {
+    const [first] = candidates;
+    let artistId;
+    if (candidates.length === 1 && classifyEvidence(first.evidence) === 'strong') {
+      // 命中已绑定账号时，由原自动绑定路径记录跳过，无需新建画师。
+      artistId = repo.listAccountsByPlatformUid(first.platform, first.accountUid)[0]?.artist_id
+        ?? registerArtist(repo, { selected: true });
+    } else {
+      artistId = repo.findPendingIdentification(candidates) ?? repo.startIdentification();
+    }
+    return candidates.map((candidate) => autoAssociate(repo, { ...candidate, artistId }));
+  });
+}
+
 // 548 / 入口①：人工确认弱证据候选后写绑定并留操作痕迹。
 export function confirmCandidate(repo, candidateId) {
   return repo.transaction(() => {
@@ -192,7 +210,7 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
     repo.setCandidateStatus(candidateId, 'denied');
     repo.addEvent('candidate_denied', `binding_candidate:${candidateId}`, '');
     if (!createIndependentArtist) return { denied: true, artistId: null };
-    const artistId = repo.createArtist({ status: 'pending_identity' });
+    const artistId = repo.createArtist({ selected: true });
     writeBinding(repo, {
       artistId,
       platform: candidate.platform,
@@ -201,9 +219,6 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
       evidence: candidate.evidence,
       origin: 'manual',
     });
-    // B05 seq 640（§7）：独立建档分支与 ensureArtistFromFolder 同一义务——首次收录默认勾选，
-    // 落既有写者 repo.setSelection，不新建写者、不改否认判定本身。
-    repo.setSelection(artistId, true);
     return { denied: true, artistId };
   });
 }

@@ -21,6 +21,8 @@
       <SearchCandidates
         v-if="identify"
         :result="identify"
+        :targets="bindingTargets"
+        @associate="$emit('associate', $event)"
         @close="$emit('close-candidates')"
         @confirmed="$emit('confirmed')"
       />
@@ -36,6 +38,7 @@
           @solo="$emit('solo', $event)"
           @manage="$emit('manage', $event)"
           @other="$emit('other', $event)"
+          @rescan-menu="$emit('rescan-menu', $event)"
         />
       </div>
     </div>
@@ -88,6 +91,7 @@ export default {
     added: { type: Object, default: null },
     miss: { type: Boolean, default: false },
     identify: { type: Object, default: null },
+    bindingTargets: { type: Array, required: true },
     emptyState: { type: String, default: 'ready' },
     hasArtists: { type: Boolean, default: false },
     appliedTerm: { type: String, default: '' },

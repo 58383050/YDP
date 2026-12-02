@@ -80,7 +80,6 @@ import { submitDownload, submitRedownload } from './download-actions.js';
 import { createCoverScheduler } from './cover-api.js';
 import { createDownloadStateSync } from './download-states-api.js';
 import { createPageNavigator } from './page-navigation.js';
-import { runCompletionRefresh } from './completion-refresh.js';
 import { createRefreshChannel } from './refresh-channel.js';
 import { revealWork } from './reveal-api.js';
 import { readDisplayPrefs } from './display-prefs-api.js';
@@ -136,6 +135,7 @@ export default {
   },
   watch: {
     'wf.strictRevision': 'rebuildFromTop',
+    'wf.selectionRevision': 'rebuildFromTop',
     // 非 immediate：只在 PageInput 写入新意图时触发（首屏残留由 init 清除）。
     'wf.seekRequest.seq'(seq) {
       if (seq != null) this.nav.consumeSeek();
@@ -157,6 +157,7 @@ export default {
     this.nav = createPageNavigator({
       view: () => this.wf,
       pendingOf: () => this.pendingPage,
+      isPageBlocked: () => this.refreshChannel.isPageBlocked(),
       setPending: (value) => {
         this.pendingPage = value;
       },
@@ -171,14 +172,18 @@ export default {
       scrollTop: () => window.scrollTo(0, 0),
       viewTokenOf: () => this.viewEpoch,
       fetchPage: (qs) =>
-        fetch(`/api/waterfall/page?${qs}`).then((r) => {
+        fetch(`/api/waterfall/page?${qs}`).then(async (r) => {
+          if (r.status === 409) {
+            const { error } = await r.json();
+            throw new Error(error === 'stale_view' ? '冻结视图已失效（HTTP 409）' : `HTTP 409 (${error})`);
+          }
           if (!r.ok) throw new Error(`HTTP ${r.status}`);
           return r.json();
         }),
     });
     // 刷新通道（请求体构造、版本归属、提交结果）的唯一实现在 refresh-channel.js：
     // 本页只装配视图快照、提交面、提示位与视口锚，三个入口共用这一份。
-    this.refreshView = createRefreshChannel({
+    this.refreshChannel = createRefreshChannel({
       view: () => this.wf,
       applyView: (payload) => this.applyView(payload),
       clearSeekIntent: (seq) => this.nav.clearIntent(seq),
@@ -189,22 +194,24 @@ export default {
         this.refreshError = text;
       },
       visibleAnchor: () => this.visibleAnchorWorkId(),
+      onIdle: () => this.nav.consumeSeek(),
       artistIdOf: () => this.viewingArtistId,
       viewTokenOf: () => this.viewEpoch,
+      isActive: () => !this._isDestroyed,
     });
     this.stateSync = createDownloadStateSync();
     this.coverSched = createCoverScheduler({ viewIdOf: () => this.wf.viewId });
     this.init();
   },
   mounted() {
-    this.$watch(getBlacklistRevision, () => this.refreshView());
+    this.$watch(getBlacklistRevision, () => this.refreshChannel.refresh());
     this.$watch(getDisplayPrefsRevision, this.fetchDisplayPrefs, { immediate: true });
     // §5.6：设置面保存成功 → 无值信号 → 重读同一偏好（列数值不在信号里，也不在本页之外存第二份）。
     this.offColumns = onColumnsChanged(() => this.fetchColumns());
     this.offDownload = onDownloadChanged((detail) => this.syncDownloadStates(detail));
     // R2-B06：完成事实的应用走同一条刷新链；整轮完成一律不保位（GM-319、RUN-02）。
     // 回调返回真实 Promise 结果：会话按它决定是否写游标／发完成通知（失败会在正常入口重试）。
-    this.offApplied = this.$similarity?.subscribeApplied(() => this.applySimilarityCompletion());
+    this.offApplied = this.$similarity?.subscribeApplied(() => this.rebuildFromTop());
     // §2.6 第 684 行：回页（挂载）也是补取入口——断线或离页期间完成的轮只由这次 flush 交付。
     this.$similarity?.flush();
   },
@@ -328,26 +335,9 @@ export default {
       }
       await this.rebuildFromTop();
     },
-    async rebuildFromTop() {
-      await this.refreshView({ keepPosition: false });
-      window.scrollTo(0, 0);
-    },
-    // seq 4/115：名单变更后按当前筛选重建一致性快照、原子替换（GM-048 只读已有数据）。
-    // G122：失败或仅获不完整投影时不用局部结果覆盖完整旧快照——旧 items 原样保留渲染，
-    // 失败原因进非阻塞提示（无已提交数据时 state 才可能是 error，由首屏分支处理）。
-    // 相似整轮完成的应用入口：整轮完成一律回顶、明确不保位（GM-319、RUN-02）。
-    // reordered 只决定完成通知文案（GM-320），不参与滚动判定——完成即回顶，与是否重排无关。
-    // 「已被更新的刷新取代」不等于「本次完成已应用」（r9 F-01：保位刷新抢先落地会停在 page=2），
-    // 故被取代即重发无锚刷新，直到本次完成自己提交；提交后才回顶，且只调一次。
-    // 返回刷新真实结果（Promise<boolean>）：会话只认 true 才算已应用。
-    async applySimilarityCompletion() {
-      const viewId = this.wf.viewId;
-      const applied = await runCompletionRefresh({
-        refresh: () => this.refreshView({ keepPosition: false }),
-        stillOurs: () => !this._isDestroyed && this.wf.viewId === viewId,
-      });
-      if (applied) window.scrollTo(0, 0);
-      return applied;
+    // 勾选、严格切换与相似整轮完成共用无锚重建，提交后回顶。
+    rebuildFromTop() {
+      return this.refreshChannel.rebuildFromTop(() => window.scrollTo(0, 0));
     },
     // 保位刷新（名单变更／后台更新）不滚动，位置由浏览器与既有 651 锚点路径保持。
     // seq 650/651：视口锚点求取见 view-anchor.js（纯 DOM 读），此处只转调。

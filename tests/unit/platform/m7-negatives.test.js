@@ -103,6 +103,8 @@ test('612：本批不新增标签展示位——B02 前端组件（platform 面�
 });
 
 test('820 (1)：前端加载请求面封闭——启动只读展示数据与 ping，无抓取/查新触发调用', () => {
+  // seq 625：仅画师行确认后 POST，625-rescan-context-menu.spec.js 覆盖加载、菜单和取消均无请求。
+  const confirmedRescan = '/api/crawl/rescan';
   // 请求出口唯一（api.js + 挂载入口既有读取面）：枚举全部 '/api/…' 字面量与模板前缀
   const allowed = [
     '/api/artist-panel', // 挂载入口既有只读面（含 /stream SSE，EventSource 同前缀）
@@ -169,15 +171,16 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
   const paths = calls.map((c) => c.split('?')[0]);
   for (const c of paths) {
     assert.ok(
-      allowed.some((a) => c === a || c.startsWith(a + '/')),
+      c === confirmedRescan || allowed.some((a) => c === a || c.startsWith(a + '/')),
       `未登记的前端请求出口：${c}（加载零查新：新增触发型端点必须先入此清单并过审）`
     );
   }
-  // 无任何前端调用指向抓取/查新触发语义（/api/waterfall/refresh 豁免：GM-048 只读视图重建，
+  // 显式确认重扫外，无前端调用指向抓取/查新触发语义（/api/waterfall/refresh 豁免：GM-048 只读视图重建，
   // 与 13(1)(2) 路由扫描的 waterfall/refresh 排除同口径；/api/migration/start 豁免：519 用户点击
   // 启动的本地图库迁移，不抓取、不查新）
   const triggers = paths.filter(
     (c) => /refresh|crawl|scan|查新|start/i.test(c)
+      && c !== confirmedRescan
       && !/^\/api\/(waterfall\/refresh|migration\/start)$/.test(c),
   );
   assert.deepEqual(triggers, []);

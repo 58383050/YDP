@@ -1,7 +1,7 @@
 <template>
   <!-- B05 M2 单卡（方案 §6.1 WaterfallCard.vue）：固有长宽比（跨度由 Masonry 计算）、状态角标、
-       已删除态、来源/ID 展示位（seq 668 沿用旧版位）；封面占位本体归 B06（§18-7），此处只
-       占同跨度色块。类名逐字沿用冻结原件 L66 同类构件；封面点击与 open 事件随 M4 真实预览
+       已删除态、来源/ID 展示位（seq 668 沿用旧版位）；封面占位保持同跨度。
+       类名逐字沿用冻结原件 L66 同类构件；封面点击与 open 事件随 M4 真实预览
        消费者同批建立（第 4 项：不留零读者公开面与无动作的可交互外观）。卡片无多选
        （seq 85 甲段：瀑布流不接多选）→ 无 checkbox 构件。
        层级同冻结原件 L9865：来源/状态/动作是 .posts-image-card 的直接子节点，与封面本体同层；
@@ -18,7 +18,11 @@
       draggable="false"
       @click="$emit('open', card)"
     />
-    <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)"></div>
+    <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)">
+      <button v-if="coverFailed" type="button" class="cover-retry" :disabled="coverLoading" @click.stop="loadCover">
+        封面加载失败 · 重试
+      </button>
+    </div>
     <div v-if="sourceId" class="posts-image-type" data-testid="card-source">{{ sourceId }}</div>
     <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
     <div v-if="showResolution && card.resolution" class="posts-image-wh" :class="{ 'above-status': badge }"
@@ -51,12 +55,12 @@ export default {
     showResolution: Boolean,
   },
   data() {
-    return { coverUrl: null, coverSeq: 0, coverLoading: false, coverRetryPending: false };
+    return { coverUrl: null, coverSeq: 0, coverLoading: false, coverFailed: false, coverRetryPending: false };
   },
   watch: {
     card(next, prev) {
       if (next?.workId !== prev?.workId || (next?.pageKey ?? null) !== (prev?.pageKey ?? null)) {
-        this.coverRetryPending = false;
+        this.coverFailed = false;
         this.loadCover();
       }
     },
@@ -110,6 +114,7 @@ export default {
       try {
         const blob = await fetchCoverBlob(this.card);
         if (seq !== this.coverSeq || this._isDestroyed) return;
+        this.coverFailed = !blob;
         if (!blob) {
           this.revokeCover();
           needRefetch = this.coverRetryPending;
@@ -143,6 +148,7 @@ export default {
       if (detail?.kind === 'artist-purged' && detail.artistId === this.card.artistId) {
         this.coverSeq += 1;
         this.coverLoading = false;
+        this.coverFailed = false;
         this.coverRetryPending = false;
         this.revokeCover();
         this.$nextTick(() => {
@@ -175,6 +181,19 @@ export default {
   height: 100%;
   object-fit: contain;
   border-radius: var(--wf-radius); /* L66 .virtual-waterfall .post-image-v 4px */
+}
+.cover-retry {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cover-retry:disabled {
+  cursor: wait;
 }
 .posts-image-type {
   position: absolute !important;

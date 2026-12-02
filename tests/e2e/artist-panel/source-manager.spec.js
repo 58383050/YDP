@@ -140,6 +140,7 @@ test('505 候选摘要与依据展开：只显示基本信息、缺主页写未�
       homepageUrl: 'https://example.invalid/profile/p/55501',
       strength: 'strong',
       evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/profile/p/55501' }],
+      queued: true,
       candidateId: 42,
       conflicts: ['y:55501'],
     },

@@ -3,15 +3,20 @@
 // 组件只做渲染与事件接线；检索由 misc-search/artist-search.js 承载，本文件只承载
 // 「从行数据到可见条目」的派生规则。
 
-// [选择] UID 输入允许带单字母平台前缀（P:123 / Y/123），不带前缀时按账号 UID 等值匹配；
+import { parseIdentifyId } from '../../shared/identify-id.js';
+
+// UID 输入允许带单字母平台前缀（P:123 / Y/123），不带前缀时按账号 UID 等值匹配；
 // 两种形态都只与已入库账号记录做等值比较（不模糊、不推断平台）。
 const UID_QUERY = /^([A-Za-z])[:/](.+)$/;
 
 export function uidMatchIds(artists, text) {
   const found = new Set();
+  const compact = parseIdentifyId(text);
+  if (compact && !compact.bare && compact.kind !== 'account') return found;
   const prefixed = UID_QUERY.exec(text);
-  const uid = prefixed === null ? text : prefixed[2];
-  const platform = prefixed === null ? null : prefixed[1].toLowerCase();
+  const account = compact?.kind === 'account' ? compact : null;
+  const uid = account?.id ?? prefixed?.[2] ?? text;
+  const platform = (account?.source ?? prefixed?.[1])?.toLowerCase() ?? null;
   for (const row of artists) {
     for (const account of row.accounts ?? []) {
       if (account.accountUid !== uid) continue;

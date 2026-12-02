@@ -6,7 +6,8 @@ export async function fetchCoverBlob(card) {
   try {
     const res = await fetch(`/api/cover/${card.workId}${qs}`);
     if (!res.ok) return null;
-    return await res.blob();
+    const blob = await res.blob();
+    return blob.size > 0 ? blob : null;
   } catch {
     return null;
   }

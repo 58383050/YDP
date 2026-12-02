@@ -150,6 +150,7 @@ export default {
 
 <style scoped>
 .tlr {
+  container: last-round / inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--dash-gap);
@@ -175,6 +176,7 @@ export default {
   padding: var(--dash-gap);
   cursor: pointer;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 .tlr__card + .tlr__card {
   border-left: 1px solid var(--dash-border);
@@ -219,7 +221,7 @@ export default {
   min-width: 128px;
 }
 /* 314：窄屏来源卡自适应纵排；竖线改横线。 */
-@media (max-width: 640px) {
+@container last-round (width < 30em) {
   .tlr__cards {
     flex-direction: column;
   }

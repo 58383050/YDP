@@ -1,202 +1,218 @@
-// B05 M5 整改 r16-b01（二审 r9 F-01）：整轮完成的刷新若被并发的保位刷新抢先，
-// 完成响应只是「已被更新的视图取代」，不等于「本次完成已应用」。完成路径必须重发无锚刷新，
-// 直到本次完成真正提交到视图（page=1）后才回顶，且只回顶一次。
-// 夹具按派单钉死：可控 Promise 的假 fetch、假 applyView、scrollTo 计数器；
-// 不起服务、不碰 SQLite。组件方法从 .vue 源码取出装配，不加载整份依赖图。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { runCompletionRefresh } from '../../../src/web/waterfall/completion-refresh.js';
 import { createRefreshChannel } from '../../../src/web/waterfall/refresh-channel.js';
+import { createPageNavigator } from '../../../src/web/waterfall/page-navigation.js';
+import { getWaterfallUi } from '../../../src/web/shell/store.js';
+import { createSnapshotStore } from '../../../src/server/waterfall/snapshot.js';
 
-const pagePath = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../../src/web/waterfall/WaterfallPage.vue',
-);
-const source = fs.readFileSync(pagePath, 'utf8');
-
-// 按括号配对取出方法原文（签名里可能有默认值对象，先跳过参数括号，再取方法体）：
-// 取原文而非重写，保证测的是仓库里那一份。刷新通道本身在 refresh-channel.js，直接用其导出装配。
-function methodSource(name) {
-  const at = source.indexOf(`async ${name}(`);
-  assert.ok(at > 0, `${name} 必须存在于 WaterfallPage.vue`);
-  let i = source.indexOf('(', at);
-  let depth = 0;
-  for (; i < source.length; i += 1) {
-    if (source[i] === '(') depth += 1;
-    else if (source[i] === ')') {
-      depth -= 1;
-      if (depth === 0) {
-        i += 1;
-        break;
-      }
-    }
-  }
-  while (source[i] !== '{') i += 1;
-  depth = 0;
-  for (; i < source.length; i += 1) {
-    if (source[i] === '{') depth += 1;
-    else if (source[i] === '}') {
-      depth -= 1;
-      if (depth === 0) return source.slice(at, i + 1);
-    }
-  }
-  throw new Error(`${name} 方法体未闭合`);
-}
-
-const applySrc = methodSource('applySimilarityCompletion');
-
-// 用字符串拼接构造函数体：方法原文里有模板字面量（HTTP ${r.status}），不能塞进外层模板字符串。
-const buildCompletion = (win) =>
-  // eslint-disable-next-line no-new-func
-  new Function(
-    'runCompletionRefresh',
-    'window',
-    'return {' + applySrc + '};',
-  )(runCompletionRefresh, win);
-
-function deferred() {
-  let resolve;
-  const promise = new Promise((r) => {
-    resolve = r;
-  });
-  return { promise, resolve };
-}
-
-async function until(predicate, label) {
-  for (let i = 0; i < 200; i += 1) {
-    if (predicate()) return;
-    await Promise.resolve();
-  }
-  assert.fail(`等待超时：${label}`);
-}
-
-function harness({ version = 1, page = 1, viewId = 'v-1' } = {}) {
-  const seen = { applied: [], requests: [], scrolls: 0 };
+function harness(version = 1, view = {}, onIdle) {
+  const applied = [];
   const calls = [];
-  const wf = { viewId, version, page, pageCount: 3, strict: null, seekRequest: null };
-  const win = {
-    scrollTo: () => {
-      seen.scrolls += 1;
-    },
-  };
-  const inst = {
-    wf,
-    _isDestroyed: false,
-    state: 'ready',
-    refreshError: '',
-    items: [],
-    nav: { clearIntent: () => {} },
-    visibleAnchorWorkId: () => 41,
+  const errors = [];
+  Object.assign(view, { viewId: 'document', version, page: 2, strict: null, seekRequest: null });
+  const owner = { active: true, token: 0 };
+  const channel = createRefreshChannel({
+    view: () => view,
+    viewTokenOf: () => owner.token,
+    isActive: () => owner.active,
     applyView(payload) {
-      if (this._isDestroyed) return false;
-      seen.applied.push({ version: payload.version, page: payload.page });
-      this.items = payload.items;
-      wf.version = payload.version;
-      wf.page = payload.page;
+      applied.push(payload);
+      Object.assign(view, payload);
       return true;
     },
-    ...buildCompletion(win),
-  };
-  inst.refreshView = createRefreshChannel({
-    view: () => wf,
-    applyView: (payload) => inst.applyView(payload),
-    clearSeekIntent: (seq) => inst.nav.clearIntent(seq),
-    onReady: () => {
-      inst.state = 'ready';
-    },
-    setError: (text) => {
-      inst.refreshError = text;
-    },
-    visibleAnchor: () => inst.visibleAnchorWorkId(),
-    fetchRefresh: (requestBody) => {
-      const d = deferred();
-      calls.push({ url: '/api/waterfall/refresh', body: requestBody, resolve: d.resolve });
-      return d.promise;
-    },
+    clearSeekIntent() {},
+    onReady() {},
+    setError: (error) => errors.push(error),
+    onIdle,
+    visibleAnchor: () => view.page === 1 ? 1 : 41,
+    fetchRefresh: (body) => new Promise((resolve, reject) => calls.push({ body, resolve, reject })),
   });
-  // 刷新通道的取数口已注入（不经过真 fetch），故这里直接回载荷本身。
-  const reply = (index, payload) => calls[index].resolve(payload);
-  return { inst, seen, calls, wf, reply };
+  let scrolls = 0;
+  const rebuild = () => channel.rebuildFromTop(() => { scrolls += 1; });
+  const reply = (index, version, page) => calls[index].resolve({ version, page });
+  return { channel, owner, view, applied, calls, errors, rebuild, reply, scrolls: () => scrolls };
 }
 
-const body = (version, page, items) => ({ viewId: 'v-1', version, page, pageCount: 3, items });
-
-test('688 完成响应晚于保位刷新到达：重发无锚刷新并回第 1 页，回顶只一次', async () => {
-  const { inst, seen, calls, wf, reply } = harness();
-  const completion = inst.applySimilarityCompletion(); // 第 1 次：完成的无锚刷新
-  const keep = inst.refreshView(); // 第 2 次：并发保位刷新（锚＝作品 41）
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0].body.anchorWorkId, undefined, '完成刷新不带锚');
-  assert.equal(calls[1].body.anchorWorkId, 41, '保位刷新带视口锚');
-
-  reply(1, body(3, 2, [41])); // 保位刷新先落地：v3 / page=2
-  await keep;
-  assert.equal(wf.page, 2);
-
-  reply(0, body(2, 1, [1])); // 完成响应 v2 迟到：已被 v3 取代
-  await until(() => calls.length === 3, '完成路径重发无锚刷新');
-  assert.equal(calls[2].body.anchorWorkId, undefined, '重取仍是无锚刷新（回第 1 页）');
-
-  reply(2, body(4, 1, [1]));
-  assert.equal(await completion, true, '提交成功才算已应用');
-  assert.equal(wf.page, 1, 'GM-319：整轮完成回到第 1 页');
-  assert.deepEqual(seen.applied.at(-1), { version: 4, page: 1 });
-  assert.equal(seen.scrolls, 1, '提交成功后才回顶，且只一次');
+test('654/672 回顶请求逆序抵达服务端后仍可跳至第 2 页', async () => {
+  const { channel, rebuild, calls, view, scrolls } = harness();
+  const server = createSnapshotStore();
+  const cards = Array.from({ length: 90 }, (_, i) => ({ workId: i + 1 }));
+  Object.assign(view, server.freeze(cards, 2));
+  const older = rebuild();
+  const newer = rebuild();
+  const finish = (index) => {
+    const { body, resolve } = calls[index];
+    resolve(server.freeze(cards, 1, { viewId: body.viewId }));
+  };
+  finish(1);
+  assert.equal(await newer, true);
+  finish(0);
+  await new Promise(setImmediate);
+  if (calls[2]) finish(2);
+  await older;
+  const page = server.seek({ ...view, page: 2 });
+  assert.equal(page.ok, true, page.reason);
+  assert.equal(page.page, 2);
+  assert.equal(page.items[0].workId, 41);
+  assert.equal(scrolls(), 1);
+  assert.equal(channel.isPageBlocked(), false);
 });
 
-test('688 完成刷新一次即成功（无交错）：行为不变，第 1 页且回顶一次', async () => {
-  const { inst, seen, calls, wf, reply } = harness();
-  const completion = inst.applySimilarityCompletion();
-  assert.equal(calls.length, 1);
-  reply(0, body(2, 1, [1]));
+for (const [action, error, queued] of [
+  ['consumeSeek', 'stale_view'],
+  ['loadMore', 'stale_view'],
+  ['consumeSeek', 'HTTP 503'],
+  ['loadMore', 'HTTP 503'],
+  ['consumeSeek', 'stale_view', true],
+]) {
+  const scenario = queued ? '对账在途已排队的跳页在断线后自动收尾' : `对账断线后 ${action}`;
+  test(`688 ${scenario}，遇到 ${error} 保留冻结画面`, async (t) => {
+    const state = getWaterfallUi();
+    const previousSeek = state.seekRequest;
+    t.after(() => { state.seekRequest = previousSeek; });
+    const viewWithSeek = {
+      get seekRequest() { return state.seekRequest; },
+      set seekRequest(value) { state.seekRequest = value; },
+    };
+    let navigator;
+    let resumedSeek;
+    const { channel, rebuild, calls, view, errors } = harness(1, viewWithSeek, () => {
+      resumedSeek = navigator?.consumeSeek();
+    });
+    const server = createSnapshotStore();
+    const cards = Array.from({ length: 90 }, (_, i) => ({ workId: i + 1 }));
+    Object.assign(view, server.freeze(cards, 2));
+    const older = rebuild();
+    const newer = rebuild();
+    const finish = (index) => calls[index].resolve(server.freeze(cards, 1, { viewId: view.viewId }));
+    finish(1);
+    await newer;
+    finish(0);
+    await new Promise(setImmediate);
+    assert.equal(view.version, 2);
+    assert.equal(view.page, 1);
+
+    const publishedLater = Array.from({ length: 40 }, (_, i) => ({ workId: 91 + i }));
+    assert.equal(server.seek({ viewId: view.viewId, version: 3, page: 2 }).items[0].workId, 41);
+    let pending = null;
+    let pageRequest;
+    let scrolls = 0;
+    navigator = createPageNavigator({
+      view: () => view,
+      pendingOf: () => pending,
+      setPending: (value) => { pending = value; },
+      isPageBlocked: () => channel.isPageBlocked(),
+      isEmptyView: () => false,
+      viewTokenOf: () => 0,
+      fetchPage: async (qs) => {
+        pageRequest = { viewId: qs.get('viewId'), version: Number(qs.get('version')), page: Number(qs.get('page')) };
+        if (error === 'HTTP 503') throw new Error(error);
+        const result = server.seek(pageRequest);
+        if (!result.ok) throw new Error(result.reason);
+        return result;
+      },
+      applyView(payload, { append } = {}) {
+        const items = append ? [...view.items, ...payload.items] : payload.items;
+        Object.assign(view, payload, { items });
+        return true;
+      },
+      setNotice() {},
+      setError: (error) => errors.push(error),
+      scrollTop() { scrolls += 1; },
+    });
+    const target = action === 'consumeSeek' && error === 'HTTP 503' ? 3 : 2;
+    const intent = { seq: 1, target, version: view.version };
+    if (queued) {
+      assert.equal(channel.isPageBlocked(), true);
+      view.seekRequest = intent;
+      await navigator.consumeSeek();
+      assert.equal(pageRequest, undefined);
+      assert.equal(view.seekRequest, intent);
+      assert.equal(pending, null);
+    }
+    calls[2].reject(new Error('connection reset'));
+    await older;
+    assert.equal(channel.isPageBlocked(), false);
+    if (queued) {
+      await resumedSeek;
+    } else {
+      assert.deepEqual(errors, ['', 'connection reset']);
+      if (action === 'consumeSeek') view.seekRequest = intent;
+      const paged = navigator[action]();
+      if (calls[3]) calls[3].resolve(server.freeze([...publishedLater, ...cards], 2, { viewId: view.viewId }));
+      await paged;
+    }
+    assert.deepEqual({ version: view.version, page: view.page }, { version: 2, page: 1 });
+    assert.deepEqual(view.items, cards.slice(0, 40));
+    assert.deepEqual(pageRequest, { viewId: view.viewId, version: 2, page: target });
+    assert.equal(calls.length, 3);
+    assert.equal(view.seekRequest, null);
+    assert.deepEqual(errors, ['', 'connection reset', error]);
+    assert.equal(pending, null);
+    assert.equal(scrolls, 0);
+  });
+}
+
+for (const topFirst of [false, true]) {
+  test(`688 回顶${topFirst ? '先提交' : '待提交'}时，忽略同视图的旧锚并按新视口恢复最新快照`, async () => {
+    const { channel, rebuild, reply, calls, applied, scrolls } = harness();
+    const keep = channel.refresh();
+    const completion = rebuild();
+    assert.equal(calls[0].body.anchorWorkId, 41);
+    assert.ok(!('anchorWorkId' in calls[1].body));
+    if (topFirst) {
+      reply(1, 2, 1);
+      assert.equal(await completion, true);
+      reply(0, 3, 2);
+    } else {
+      reply(0, 3, 2);
+      await Promise.resolve();
+      assert.deepEqual(applied, []);
+      reply(1, 2, 1);
+      assert.equal(await completion, true);
+    }
+    await new Promise(setImmediate);
+    assert.equal(calls[2].body.anchorWorkId, 1);
+    reply(2, 4, 1);
+    assert.equal(await keep, 'applied');
+    assert.deepEqual(applied, [{ version: 2, page: 1 }, { version: 4, page: 1 }]);
+    assert.equal(scrolls(), 1);
+  });
+}
+
+test('688 整轮完成回第 1 页并只滚动一次', async () => {
+  const { rebuild, reply, calls, view, scrolls } = harness();
+  const completion = rebuild();
+  reply(0, 2, 1);
   assert.equal(await completion, true);
-  assert.equal(calls.length, 1, '无交错不重取');
-  assert.equal(wf.page, 1);
-  assert.equal(seen.scrolls, 1);
+  assert.equal(calls.length, 1);
+  assert.equal(view.page, 1);
+  assert.equal(scrolls(), 1);
 });
 
-test('688 被取代后组件销毁：停止重取，返回未应用，不回顶', async () => {
-  const { inst, seen, calls, wf, reply } = harness();
-  const completion = inst.applySimilarityCompletion();
-  const keep = inst.refreshView();
-  reply(1, body(3, 2, [41]));
-  await keep;
-  inst._isDestroyed = true;
-  reply(0, body(2, 1, [1]));
-  assert.equal(await completion, false, '销毁即停止，未提交');
-  assert.equal(calls.length, 2, '不再发第二次刷新');
-  assert.equal(wf.page, 2);
-  assert.equal(seen.scrolls, 0);
-});
+for (const change of ['destroy', 'scope']) {
+  test(`688 回顶在途遇到${change === 'scope' ? '范围切换' : '组件销毁'}，响应不再提交`, async () => {
+    const { owner, rebuild, reply, calls, applied, scrolls } = harness();
+    const completion = rebuild();
+    if (change === 'scope') owner.token += 1;
+    else owner.active = false;
+    reply(0, 2, 1);
+    assert.equal(await completion, false);
+    assert.equal(calls.length, 1);
+    assert.deepEqual(applied, []);
+    assert.equal(scrolls(), 0);
+  });
+}
 
-test('688 被取代后浏览范围变化：停止重取，返回未应用，不回顶', async () => {
-  const { inst, seen, calls, wf, reply } = harness();
-  const completion = inst.applySimilarityCompletion();
-  const keep = inst.refreshView();
-  reply(1, body(3, 2, [41]));
-  await keep;
-  wf.viewId = 'v-2'; // 范围变化：本次完成不再属于当前文档
-  reply(0, body(2, 1, [1]));
-  assert.equal(await completion, false);
+test('688 普通保位刷新提交当前作品页，迟到旧版本不重取', async () => {
+  const { channel, applied, reply, calls, scrolls } = harness(5);
+  const old = channel.refresh();
+  const fresh = channel.refresh();
+  reply(1, 6, 3);
+  assert.equal(await fresh, 'applied');
+  reply(0, 5, 2);
+  assert.equal(await old, 'superseded');
+  assert.deepEqual(applied, [{ version: 6, page: 3 }]);
   assert.equal(calls.length, 2);
-  assert.equal(wf.page, 2);
-  assert.equal(seen.scrolls, 0);
-});
-
-test('688 保位刷新被取代仍按既有早退：不重取、不回顶', async () => {
-  const { inst, seen, calls, reply } = harness({ version: 5 });
-  const keep = inst.refreshView();
-  reply(0, body(4, 2, [41]));
-  assert.equal(await keep, 'superseded');
-  assert.equal(calls.length, 1, '普通保位刷新不进入重取');
-  assert.equal(seen.scrolls, 0);
-});
-
-test('688 完成入口只有一个提交点与一处回顶', () => {
-  assert.equal([...applySrc.matchAll(/scrollTo\(/g)].length, 1, '回顶只在完成入口一处');
-  assert.equal([...applySrc.matchAll(/refreshView\(/g)].length, 1, '完成入口只经一次刷新调用装配');
-  assert.match(applySrc, /runCompletionRefresh\(/, '重取由完成刷新驱动承担，不散在本方法里');
+  assert.equal(scrolls(), 0);
 });

@@ -22,7 +22,7 @@ export function shot(testInfo, page, tag) {
   const sn = (SN.get(testInfo.file) ?? 0) + 1;
   SN.set(testInfo.file, sn);
   return page.screenshot({
-    path: `artifacts/B03/screenshots/${specName(testInfo)}/${String(sn).padStart(2, '0')}-${testInfo.title.replace(/[\\/:*?"<>|\s]+/g, '-')}${tag ? `-${tag}` : ''}.png`,
+    path: `${process.env.R275_E2E_SCREENSHOTS ?? 'artifacts/B03/screenshots'}/${specName(testInfo)}/${String(sn).padStart(2, '0')}-${testInfo.title.replace(/[\\/:*?"<>|\s]+/g, '-')}${tag ? `-${tag}` : ''}.png`,
     fullPage: true,
   });
 }

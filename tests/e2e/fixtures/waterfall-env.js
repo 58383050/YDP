@@ -11,13 +11,19 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
+import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
+import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createSocietyServices } from '../../../src/server/identity/societies.js';
 import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createEventStream, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createEventStream, COVER_READY, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
+import { createRescanQueue } from '../../../src/server/crawl/queue.js';
+import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
+import { isManaged } from '../../../src/server/crawl/scope.js';
 import { createAccountHealthServices, createAccountHealthRoutes } from '../../../src/server/account-health/routes.js';
 import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
 import { createSimilarityStores } from '../../../src/server/similarity/repository.js';
@@ -30,6 +36,7 @@ import { usableSession } from '../../../src/server/platform/sessions.js';
 import { createHdFetcher } from '../../../src/server/preview/hd.js';
 import { createPreviewCache } from '../../../src/server/preview/cache.js';
 import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
+import { createCoverRoutes } from '../../../src/server/cover/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../../integration/_listen.js';
 
@@ -40,15 +47,10 @@ export const PNG_2PX = Buffer.from(
 );
 
 const STATIC_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-  'dist',
-  'web',
+  process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startWaterfallEnv({ now = 1700000000000 } = {}) {
+export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl } = {}) {
   const clock = () => now;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-wf-e2e-'));
   const db = openDatabase(path.join(dir, 'e2e.db'));
@@ -99,10 +101,25 @@ export async function startWaterfallEnv({ now = 1700000000000 } = {}) {
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
     ...createIdentityRoutes({ repo: identityRepo }),
-    ...createPanelRoutes({ repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo) }),
+    ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
+    ...createPanelRoutes({
+      repo: identityRepo, health: health.repo, stream,
+      societies: createSocietyServices(identityRepo), crawlOf: createArtistCrawlRead(db),
+    }),
+    ...createCrawlRoutes({
+      queue: createRescanQueue({ repository: crawlRepo, clock }),
+      isManaged: (artistId) => isManaged(identityRepo.getFetchScope(artistId)),
+    }),
     ...createAccountHealthRoutes({ services: health }),
     ...createDashboardServices({ db, repository: crawlRepo, listVersions: crawlVersions.listByWork, identity: identityRepo, clock }),
     ...createWaterfallRoutes({ domain: waterfallDomain, reveal }),
+    ...createCoverRoutes({
+      generator: {
+        getCover: () => ({ contentType: 'image/png', bytes: PNG_2PX }),
+        schedule: () => ({ scheduled: 0 }),
+      },
+      viewItemsOf: () => [],
+    }),
     ...createPreviewRoutes({ cache: previewCache }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
@@ -195,6 +212,7 @@ export async function startWaterfallEnv({ now = 1700000000000 } = {}) {
     libraryRepo,
     crawlRepo,
     seed,
+    coverReady: (detail) => stream.publish(COVER_READY, detail),
     spawnCalls, // seq 24 断言面（服务端 spawn 注入桩的调用记录）
     async close() {
       // 浏览器 keep-alive 连接会让 server.close 一直等：主动断开现存连接后再收尾。

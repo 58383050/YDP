@@ -4,6 +4,8 @@
 // 预置非空草稿并断言「提示可见期间原草稿已恢复并应用」——M6S-E01）。
 // 数据全部经真实服务建立：账号健康域真实 runProbe 产生 open 故障 → 审核域 #2 受理同一 subjectKey；
 // 账号待确认走真实写端点 PATCH /api/accounts/:id。
+import path from 'node:path';
+import { persistentSnapshot, seedCrawlDownloadAndPrefs } from '../../integration/artist-panel/_persistent-snapshot.js';
 import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, call } from '../fixtures/m5-env.js';
 
 let env;
@@ -185,12 +187,31 @@ test('192/196 集合真实归零：自动退出筛选并在结果区顶部给一
     await expect(search).toHaveValue('');
     await expect(page.getByTestId('exception-count')).toHaveText('待人工确认 1 位画师');
     const scrollBefore = await page.getByTestId('panel-list').evaluate((el) => el.scrollTop);
+    const library = path.join(solo.dir, 'snapshot-library');
+    solo.identityRepo.setSelection(seed.artistId, true);
+    seedCrawlDownloadAndPrefs(solo.db, library, seed.artistId);
+    let releaseReads;
+    const beforeAutoExit = new Promise((resolve) => { releaseReads = resolve; });
+    await page.route(
+      (url) => ['/api/artist-panel', '/api/review/items'].includes(url.pathname),
+      async (route) => {
+        await beforeAutoExit;
+        await route.continue();
+      },
+    );
     // 后台合法处理（真实人工「正常」端点：解决该主页故障并发布 panel-changed）
-    const done = await call(solo.baseUrl, `/api/accounts/${seed.accounts[0].id}/action`, {
-      method: 'POST',
-      body: { action: 'normal' },
-    });
-    if (done.status !== 200 || done.body.applied !== true) throw new Error(`resolve failed: ${done.status} ${JSON.stringify(done.body)}`);
+    let persisted;
+    try {
+      const done = await call(solo.baseUrl, `/api/accounts/${seed.accounts[0].id}/action`, {
+        method: 'POST',
+        body: { action: 'normal' },
+      });
+      expect(done.status).toBe(200);
+      expect(done.body.applied).toBe(true);
+      persisted = persistentSnapshot(solo.db, library);
+    } finally {
+      releaseReads();
+    }
     // 自动退出筛选并回普通列表
     await expect(page.getByTestId('exception-bar')).toHaveCount(0);
     await expect(page.getByTestId(`artist-row-${rowKey(seed.artistId)}`)).toBeVisible();
@@ -214,6 +235,7 @@ test('192/196 集合真实归零：自动退出筛选并在结果区顶部给一
     // 3 秒后自动消失，且不改真实待办/审核历史
     await expect(notice).toHaveCount(0, { timeout: 5000 });
     await expect(page.getByTestId(`artist-row-${rowKey(seed.artistId)}`)).toBeVisible();
+    expect(persistentSnapshot(solo.db, library)).toEqual(persisted);
   } finally {
     await page.goto('about:blank');
     await solo.close();

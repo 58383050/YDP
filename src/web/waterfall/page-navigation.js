@@ -22,14 +22,14 @@ export function createPageNavigator(deps) {
   // 唯一页请求执行器：加载更多（append）与跳页（seq）共用同一条取数/提交/收尾链。
   // G121 原子提交：在途期由 pendingPage 拦下重复发起；seq 非空时只提交「仍是当前意图」的响应。
   async function runPage(target, { append = false, seq = null } = {}) {
-    if (pendingOf() !== null) return;
+    if (pendingOf() !== null || deps.isPageBlocked?.()) return;
     setPending(target);
     // G-CAND-122：记下请求发起时的视图文档（viewId）＋代次＋版本（setWaterfallView 是唯一写入点）。
-    const ownerViewId = view().viewId;
-    const ownerVersion = view().version;
+    const frozenView = view();
+    const { viewId: ownerViewId, version: ownerVersion } = frozenView;
     const ownerToken = viewTokenOf();
     try {
-      const qs = pageQuery(view(), target);
+      const qs = pageQuery(frozenView, target);
       const payload = await fetchPage(qs);
       // 请求发起后视图已换代或已切换画师/文档（新文档 version 同样从 1 起）：旧分页结果绝不混入新视图。
       if (view().viewId !== ownerViewId || viewTokenOf() !== ownerToken || view().version !== ownerVersion) {
@@ -54,10 +54,10 @@ export function createPageNavigator(deps) {
     }
   }
 
-  // 跳页意图的唯一执行入口：空视图 → 版本 → 在途，三步判完才发请求（§5.2 通道契约）。
+  // 在途导航持有意图，归零后才按已提交视图判定待执行意图（§5.2 通道契约）。
   function consumeSeek() {
     const req = view().seekRequest;
-    if (req === null) return;
+    if (req === null || pendingOf() !== null) return;
     if (isEmptyView()) {
       clearIntent(req.seq);
       setNotice('当前筛选无结果，无可跳转页');
@@ -68,7 +68,6 @@ export function createPageNavigator(deps) {
       setNotice('视图已更新，本次跳转已取消');
       return;
     }
-    if (pendingOf() !== null) return; // 槽里始终只存最新意图；归零后重走本方法
     return runPage(req.target, { seq: req.seq });
   }
 

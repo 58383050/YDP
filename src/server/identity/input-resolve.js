@@ -10,6 +10,7 @@ import { httpGet } from '../platform/http-get.js';
 import { parseHomepageUrl } from '../platform/profile.js';
 import { isPixivHost, workLinkOf } from '../platform/source-url.js';
 import { artistNamesFromTagMap } from './work-artist.js';
+import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
 
 const TRANSPORT_OUTCOMES = new Set(['timeout', 'connection', 'read_failed', 'wrong_endpoint']);
 const UNCERTAIN = Object.freeze({ outcome: 'uncertain', candidates: [] });
@@ -261,10 +262,17 @@ export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor
     if (work !== null) return resolveWork(work, clientFor, input);
     return resolveHomepage(input, { baseUrl, url, clientFor, fetchGet });
   }
-  if (input.pid !== undefined) return resolvePixivWork(singleString(input.pid, 'pid_required'), clientOf('P', clientFor));
-  if (input.uid !== undefined) return resolvePixivUser(singleString(input.uid, 'uid_required'), clientOf('P', clientFor));
-  if (input.yid !== undefined) return resolveNamedWork('Y', singleString(input.yid, 'yid_required'), clientOf('Y', clientFor));
-  if (input.did !== undefined) return resolveNamedWork('D', singleString(input.did, 'did_required'), clientOf('D', clientFor));
+  if (input.text !== undefined) {
+    const id = parseIdentifyId(singleString(input.text, 'identify_input_required'));
+    if (id === null) return UNCERTAIN;
+    input = { ...input, [id.key]: id.id };
+  }
+  for (const [key, { source, kind }] of Object.entries(IDENTIFY_ID_TYPES)) {
+    if (input[key] === undefined) continue;
+    const id = singleString(input[key], `${key}_required`);
+    if (kind === 'account') return resolvePixivUser(id, clientOf(source, clientFor));
+    return resolveWork({ source, workId: id }, clientFor, input);
+  }
   if (input.yTag !== undefined) return resolveNamedArtist('Y', singleString(input.yTag, 'y_tag_required'), clientOf('Y', clientFor));
   if (input.dTag !== undefined) return resolveNamedArtist('D', singleString(input.dTag, 'd_tag_required'), clientOf('D', clientFor));
   if (input.platform !== undefined || input.accountUid !== undefined) {

@@ -37,6 +37,7 @@
       :added="added"
       :miss="addedMiss"
       :identify="search.identify"
+      :binding-targets="artists"
       :empty-state="emptyState"
       :has-artists="(panel.artists ?? []).length > 0"
       :applied-term="search.term"
@@ -44,12 +45,14 @@
       @scrolled="onScrolled"
       @view-added="viewAdded"
       @close-candidates="closeCandidates"
+      @associate="onAssociate"
       @confirmed="onConfirmed"
       @select="onSelect"
       @select-batch="onSelectBatch"
       @solo="onSolo"
       @manage="$emit('manage', $event)"
       @other="toggleOther"
+      @rescan-menu="openRescanMenu"
       @clear="clearSearch"
       @retry="retry"
       @focus-search="focusSearch"
@@ -61,12 +64,19 @@
       :anchor="anchor"
       @close="closePopover"
     />
+    <ArtistRescanMenu
+      v-if="rescanTarget"
+      :target="rescanTarget"
+      :refresh="refresh"
+      @dismiss="rescanTarget = null"
+    />
   </aside>
 </template>
 
 <script>
 import tokens from '../shell/tokens.json';
 import {
+  bumpSelectionRevision,
   clearExceptionNotice,
   getPanelUi,
   onReviewChanged,
@@ -92,6 +102,7 @@ import ExceptionFilterBar from './ExceptionFilterBar.vue';
 import PanelList from './PanelList.vue';
 import { writeSelection } from './panel-selection.js';
 import OtherSourcesPopover from './OtherSourcesPopover.vue';
+import ArtistRescanMenu from './ArtistRescanMenu.vue';
 import { onArtistFocus } from '../misc-search/artist-focus.js';
 import * as search from '../misc-search/artist-search.js';
 
@@ -101,7 +112,7 @@ const RS = tokens.rowState;
 
 export default {
   name: 'ArtistPanel',
-  components: { PanelHeader, ExceptionFilterBar, PanelList, OtherSourcesPopover },
+  components: { PanelHeader, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
   props: {
     panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },
     panelState: { type: String, default: 'ready' },
@@ -129,6 +140,7 @@ export default {
       selectionError: '', // 勾选写入失败的独立反馈（不并入检索错误，避免污染重试语义）
       anchor: { top: 0, right: 0, bottom: 0, left: 0 },
       addedMiss: false,
+      rescanTarget: null,
     };
   },
   computed: {
@@ -267,6 +279,10 @@ export default {
     setPanelPopover(null);
   },
   methods: {
+    openRescanMenu(target) {
+      this.cancelLeave();
+      this.rescanTarget = target;
+    },
     onInput(text) {
       setPanelSearch(text);
       this.session.dismiss();
@@ -282,6 +298,9 @@ export default {
     },
     closeCandidates() {
       this.session.closeCandidates();
+    },
+    onAssociate(artistId) {
+      return this.session.associate(artistId);
     },
     clearSearch() {
       setPanelSearch('');
@@ -333,27 +352,21 @@ export default {
       this.$nextTick(this.measure);
     },
     // ---- 选择 / 单独查看 / 来源管理 ----
-    // 勾选写失败的反馈只落在 selectionError，不进检索会话错误（不改变重试语义）。
-    selectionFeedback(result) {
+    async saveSelection(artistIds, selected) {
+      const result = await writeSelection(artistIds, selected);
       this.selectionError = result.failed.length === 0 ? '' : '勾选未保存';
+      if (result.failed.length < artistIds.length) {
+        bumpSelectionRevision();
+        await this.refresh();
+      }
+      return result.ok;
     },
-    // 单项选择：写面在 panel-selection（逐条既有端点）；成功才重取（行勾选由服务端数据驱动）。
-    onSelect({ artistId, selected, event }) {
-      writeSelection([artistId], selected).then((result) => {
-        this.selectionFeedback(result);
-        if (result.ok) return this.refresh();
-        // 保存失败如实回退控件并提示，不改持久状态（162 同口径）。
-        if (event && event.target) event.target.checked = !selected;
-        return null;
-      });
+    async onSelect({ artistId, selected, event }) {
+      const saved = await this.saveSelection([artistId], selected);
+      if (!saved && event?.target) event.target.checked = !selected;
     },
-    // 批量选择（Shift 连选 / Ctrl+A）：同一个写面与同一条提示；成功重取一次刷新全部勾选态。
     onSelectBatch({ artistIds, selected }) {
-      writeSelection(artistIds, selected).then((result) => {
-        this.selectionFeedback(result);
-        if (result.ok) return this.refresh();
-        return null;
-      });
+      return this.saveSelection(artistIds, selected);
     },
     onSolo(artistId) {
       setViewingArtist(artistId);
@@ -425,6 +438,10 @@ export default {
     // ---- 关闭与离栏收起（seq 127 / 1010）----
     onKeydown(event) {
       if (event.key !== 'Escape') return;
+      if (this.rescanTarget) {
+        this.rescanTarget = null;
+        return;
+      }
       if (this.modalOpen) return; // 模态优先：Esc 只关模态（seq 126）
       this.$emit('close');
     },
@@ -432,6 +449,7 @@ export default {
       clearTimeout(this.leaveTimer);
     },
     scheduleLeave() {
+      if (this.rescanTarget) return;
       if (this.modalOpen) return; // 126：模态打开/编辑中暂停离栏收起
       if (this.ui.panelPopover !== null) return; // 469：浮层是侧栏的合法交互子区域
       if (this.$el.contains(document.activeElement)) return; // 127(3)：有键盘焦点/编辑中不收起
