@@ -26,8 +26,8 @@
 
       <!-- 262：展开后直显各来源进度、已处理位置与缓冲/待处理数量；字段全集由单一词表决定。 -->
       <div v-if="expandedKey === s.key" class="tsp__body" :data-testid="`task-source-body-${s.key}`">
-        <div v-for="k in fieldKeys" :key="k" class="tsp__field" data-testid="task-source-field">
-          <span class="tsp__field-label">{{ SOURCE_FIELDS[k] }}</span>
+        <div v-for="(label, k) in sourceFields(s)" :key="k" class="tsp__field" data-testid="task-source-field">
+          <span class="tsp__field-label">{{ label }}</span>
           <span class="tsp__field-value" :data-testid="`task-source-value-${k}`">{{ fieldText(s[k]) }}</span>
         </div>
         <!-- 141：逐 UID 访问状态只列真实项；无真实项如实显示未知，不编造 UID 行。 -->
@@ -58,7 +58,7 @@ import {
   initialSourceOpen, toggleSource, progressSourceAfterTaskSwitch, sourceAfterNewAnomaly,
 } from './task-state.js';
 import {
-  SOURCE_LABELS, SOURCE_ID_LABEL, SOURCE_ANOMALY, SOURCE_STATE_UNKNOWN,
+  sourceDetailFields, SOURCE_LABELS, SOURCE_ID_LABEL, SOURCE_ANOMALY, SOURCE_STATE_UNKNOWN,
   SOURCE_FIELDS, SOURCE_UID_STATES,
 } from './labels.js';
 
@@ -101,9 +101,9 @@ export default {
           // 304（G304[1]）：低频来源与主来源同一字段集（进度、候选/待处理、UID 状态…），
           // 不因来源不同缩减字段；无真实项一律显示未知，不以 0 代。
           detail: [
-            ...this.fieldKeys.map((k) => ({
+            ...Object.entries(this.sourceFields(s)).map(([k, label]) => ({
               key: k,
-              label: SOURCE_FIELDS[k],
+              label,
               text: this.fieldText(s[k]),
             })),
             { key: 'uidStates', label: SOURCE_UID_STATES, text: this.uidText(s.uidStates) },
@@ -114,9 +114,6 @@ export default {
     otherExpanded() {
       if (this.expandedKey == null) return [];
       return this.otherItems.some((item) => item.key === this.expandedKey) ? [this.expandedKey] : [];
-    },
-    fieldKeys() {
-      return Object.keys(SOURCE_FIELDS);
     },
   },
   created() {
@@ -146,6 +143,9 @@ export default {
     },
   },
   methods: {
+    sourceFields(source) {
+      return sourceDetailFields(SOURCE_FIELDS, source);
+    },
     // 290：只有当前展开来源的标题入口绑定滚动显隐；其余入口常显。
     headScrollGetter(key) {
       return () => (this.expandedKey === key && this.getScrollContainer != null

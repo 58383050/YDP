@@ -44,6 +44,7 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     priority,
     pageIdentity,
     rotAngleOf,
+    artistOfAdmittedWork: crawlRepo.artistOfWork,
   });
   // 已准入页发布日期（756/DPY）自成一模块：移走卡片本地选档，本模块照常出料。
   const pageDates = createPageDates({ released, pageIdentity });

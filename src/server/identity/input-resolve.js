@@ -36,14 +36,15 @@ function failureOutcome(outcome) {
   return TRANSPORT_OUTCOMES.has(outcome) ? 'unreachable' : 'uncertain';
 }
 
-function candidate({ platform, accountUid, displayName = '', homepageUrl = null, evidence = [] }) {
+function candidate({ platform, accountUid, displayName = '', homepageUrl = null, evidence = [], catalogTag }) {
+  // A verified catalog tag identifies the platform account, independently of its association to a local artist.
   return {
     platform,
     accountUid,
     homepageUrl,
     displayName,
     strength: evidence.length > 0 ? 'strong' : 'weak',
-    evidence,
+    evidence: catalogTag ? [{ kind: 'catalog_tag', tag: catalogTag }, ...evidence] : evidence,
   };
 }
 
@@ -213,6 +214,7 @@ async function resolveNames({ platform, names, client, evidenceUrl }) {
         platform,
         accountUid: artist.uid,
         displayName: artist.name,
+        catalogTag: artist.name,
         evidence: artists.length === 1 ? crossLink(evidenceUrl) : [],
       }),
     ),

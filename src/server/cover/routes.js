@@ -18,7 +18,7 @@ function pageKeyOf(query) {
   return raw == null || raw === '' ? null : String(raw);
 }
 
-export function createCoverRoutes({ generator, viewItemsOf, cache }) {
+export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage }) {
   // 同一 viewId 只在初开/重开时展开全视图未加载页；普通滚动不重复触发全量恢复（F01）。
   const expandedViews = new Set();
 
@@ -30,6 +30,7 @@ export function createCoverRoutes({ generator, viewItemsOf, cache }) {
       handler: async ({ params, query, res }) => {
         const workId = workIdOf(params.workId);
         const pageKey = pageKeyOf(query);
+        if (publishedPage && !publishedPage(workId, pageKey)) fail(404, { error: 'cover_unavailable' });
         const result = query.get('localOnly') === '1'
           ? cache.read(workId, pageKey)
           : await generator.getCover({ workId, pageKey });

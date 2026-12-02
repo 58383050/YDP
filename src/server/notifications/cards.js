@@ -46,8 +46,12 @@ export function buildCards({
   crawlFailures = [],
   downloadRows = [],
   dpyFailures = [],
+  corruptHealth,
 }) {
   const cards = new Map();
+  if (corruptHealth?.status === 'db_corrupt') {
+    put(cards, 'A09', 'backup', { lastAt: null });
+  }
   // G16：逐平台提示失效并指向该平台既有登录入口。
   for (const { platform, at } of loginLapses) {
     put(cards, 'A02', platform, { lastAt: at, target: { kind: 'platform-login', platform } });

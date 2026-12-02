@@ -18,7 +18,7 @@ export function createCoverWiring({
   const cache = createCoverCache({ dataDir });
   const generator = createCoverGenerator({
     cache,
-    factsOf: waterfallDomain.repository.previewFacts,
+    factsOf: (workId, pageKey) => waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true }),
     priority: createPriorityResolver(db),
     clients,
     session: usableSession,

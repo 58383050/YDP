@@ -14,7 +14,8 @@ import { createAccountLogin } from '../../../src/server/platform/accounts/login.
 import { createStartupRefresh } from '../../../src/server/platform/refresh.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { writeBinding } from '../../../src/server/identity/binding.js';
-import { createBackfill, createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createBackfill } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
 import { usableSession } from '../../../src/server/platform/sessions.js';
 import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
@@ -98,7 +99,7 @@ test('594 绑定写入触发历史补捞：identity/binding.js 绑定写入→�
       await new Promise((r) => setTimeout(r, 10));
     }
   }
-  assert.deepEqual(boundFact, { platform: 'P', accountUid: '777', artistId });
+  assert.deepEqual(boundFact, { platform: 'P', accountUid: '777', artistId, displayName: '绑定画师' });
   assert.equal(backfillSummary.total, 2);
   assert.equal(backfillSummary.independent, 2);
   const rows = db.prepare('SELECT source, source_pid, origin_url FROM work_source ORDER BY source_pid').all();
@@ -174,7 +175,8 @@ test('90(3) 同轮去重：轮次在途时重复 startRound 返回同一轮、�
   assert.equal(s1, s2);
   assert.equal(profileAllRequests(fakeP).length, 1); // 无重复齐射
   assert.equal(pool.calls.filter((c) => c.category === 'catalog').length, 1);
-  assert.equal(pool.calls.filter((c) => c.category === 'detail').length, 1); // 新发现作品的页列表取数
+  // One page-list request and one detail request for the single new PID.
+  assert.equal(pool.calls.filter((c) => c.category === 'detail').length, 2); // 新发现作品的页列表取数
   // 轮次完成后再次调用＝新进程形态之外的进程内重启轮（组合根只在启动时调用；
   // 此处验证去重不粘滞：轮结束后 startRound 可再次开启且不携带上一轮状态）
   fakeP.state.illustIds = [1, 9];

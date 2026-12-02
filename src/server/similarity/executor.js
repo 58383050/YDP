@@ -16,6 +16,8 @@ export function createPairExecutor({ repository, metricsOfPair, comparePair, fac
       if (pending) {
         const err = new Error('cover_pending');
         err.code = 'cover_pending';
+        const workIds = [pair.workId, pair.peerWorkId];
+        err.workIds = workIds.filter((_, index) => facts[index].coverState === 'pending');
         throw err;
       }
       const unavailable = facts.find((fact) => fact.coverState === 'unavailable');

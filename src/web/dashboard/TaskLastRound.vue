@@ -42,8 +42,8 @@
          出处，行数随之自动变化）；不得将所有来源作品 ID 统称 PID（各卡各自 SOURCE_ID_LABEL）。 -->
     <div v-if="opened" class="tlr__detail" data-testid="task-last-round-detail" :data-source="opened.key">
       <p class="tlr__detail-title">{{ SOURCE_LABELS[opened.key] }} · {{ SOURCE_ID_LABEL[opened.key] }}</p>
-      <div v-for="k in detailKeys" :key="k" class="tlr__detail-row" data-testid="task-last-round-detail-row">
-        <span>{{ LAST_ROUND_DETAIL_FIELDS[k] }}</span>
+      <div v-for="(label, k) in sourceFields(opened)" :key="k" class="tlr__detail-row" data-testid="task-last-round-detail-row">
+        <span>{{ label }}</span>
         <span>{{ metricText(opened[k]) }}</span>
       </div>
     </div>
@@ -59,7 +59,7 @@ import TaskRoundSummary from './TaskRoundSummary.vue';
 import { createOtherSourcesState, createMainSourceOpen } from './other-sources-state.js';
 import { toggleLastRoundSource, lastRoundSourceAfterTaskSwitch } from './task-state.js';
 import {
-  SOURCE_LABELS, SOURCE_ID_LABEL, LAST_ROUND_METRICS, LAST_ROUND_DETAIL_FIELDS, TASK_UNKNOWN,
+  sourceDetailFields, SOURCE_LABELS, SOURCE_ID_LABEL, LAST_ROUND_METRICS, LAST_ROUND_DETAIL_FIELDS, TASK_UNKNOWN,
   ROUND_DETAIL_OPEN, ROUND_DETAIL_CLOSE,
 } from './labels.js';
 
@@ -106,18 +106,15 @@ export default {
           key: s.key,
           label: SOURCE_LABELS[s.key] ?? s.key,
           summary: `${LAST_ROUND_METRICS.newCount} ${this.metricText(s.newCount)}`,
-          detail: this.detailKeys.map((k) => ({
+          detail: Object.entries(this.sourceFields(s)).map(([k, label]) => ({
             key: k,
-            label: LAST_ROUND_DETAIL_FIELDS[k],
+            label,
             text: this.metricText(s[k]),
           })),
         }));
     },
     metricKeys() {
       return Object.keys(LAST_ROUND_METRICS);
-    },
-    detailKeys() {
-      return Object.keys(LAST_ROUND_DETAIL_FIELDS);
     },
     opened() {
       return this.mainSources.find((s) => s.key === this.expandedKey) ?? null;
@@ -135,6 +132,9 @@ export default {
     },
   },
   methods: {
+    sourceFields(source) {
+      return sourceDetailFields(LAST_ROUND_DETAIL_FIELDS, source);
+    },
     toggle(key) {
       // 315/317/318：通栏详情单开，点新替换旧，再点当前收起，允许全部收起。
       this.expandedKey = toggleLastRoundSource(this.expandedKey, key);

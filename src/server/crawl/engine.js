@@ -2,7 +2,7 @@ import { stage } from './scheduler.js';
 // 执行编排（seq 615/621/626/632/1032/1033/1038 落点 E；方案 §8.2/§8.3）。
 // 职责：任务执行循环（取数→统一准入→候选→逐对配对→进度持久化）、任务调度 drain、
 // 重扫队列执行编排（626 等增量、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
-// 不开 socket：出网只经注入的取数链（platform/works/backfill recordFetcher → 平台适配器 →
+// 不开 socket：出网只经注入的取数链（platform/works/record-fetcher → 平台适配器 →
 // platform/http-get.js 唯一出网点；P 路径经端口池 tier:'background'，方案 §11 P2）；
 // 相似检索与封面缓存的被调方（B05/B06）经组合根注入 pairs，本文件只编排次序与回执落账，
 // 不复制其本体（§10.4 承担链）。
@@ -17,6 +17,7 @@ export function createEngine({
   accountsOf,
   pairs,
   clock,
+  publishPanel,
   isImportPending = () => false,
 }) {
   // 261-09/261-10（SR-B02）：失败类型＝真实失败阶段，由「代码位置/阶段」在 stage() 包裹处
@@ -36,7 +37,7 @@ export function createEngine({
       if (!auth) throw new Error('no_credential');
       return fetchRecords('P', account.accountUid, auth.accountUid);
     }
-    return fetchRecords(account.platform, account.accountUid);
+    return fetchRecords(account.platform, account.accountUid, undefined, { catalogTag: account.catalogTag });
   }
 
   // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
@@ -47,20 +48,6 @@ export function createEngine({
     const result = await stage('save', () =>
       admission.admitSourceRecord(record, { now: clock() })
     );
-    if (result.result === 'revisited') {
-      // 637/GM-325：revisited＝不重算「已完成」的项，但必要配对尚未成功的必须继续重试。
-      // 跳过与发布的唯一同口径判据＝该记录最新相似度回执（跨轮，crawl_task_event kind='pair'
-      // 唯一表示）：最新回执成功才整条跳过；失败/缺失回执照常进候选/配对并落新回执。
-      // 配对记录（pairs.findRecord）命中不构成跳过依据——有记录≠已成功（B05/B06 注入面语义不可预支）。
-      if (repository.hasSuccessfulPairReceipt({ source: record.source, sourcePid: record.sourcePid })) return;
-    }
-    // 261-09/10 写盘/落库阶段（save）：候选登记（repository.recordWork）失败标注 save。
-    await stage('save', () => gates.submitCandidate({
-      roundId: task.round_id,
-      source: record.source,
-      workId: result.workId,
-      artistId: task.artist_id,
-    }));
     // 259/E01/E02：本轮该 work 的 P 页事实＝一条按事件 id 定序的事实流（同一事实两种取值），
     // 判「最新页事实」只在 settlement.workFacts 一处；本处只按取数结果如实记录该事实，不判定。
     //   pagesPending（取页失败）→ 'page_facts_pending'；P 来源成功取得页全集（record.pages
@@ -75,44 +62,72 @@ export function createEngine({
         repository.recordPageFact({ taskId: task.id, workId: result.workId, ts: clock(), kind: 'page_facts_known' });
       }
     });
+    if (result.result === 'revisited') {
+      // 637/GM-325：revisited＝不重算「已完成」的项，但必要配对尚未成功的必须继续重试。
+      // 跳过与发布的唯一同口径判据＝该记录最新相似度回执（跨轮，crawl_task_event kind='pair'
+      // 唯一表示）：最新回执成功才整条跳过；失败/缺失回执照常进候选/配对并落新回执。
+      // 配对记录（pairs.findRecord）命中不构成跳过依据——有记录≠已成功（B05/B06 注入面语义不可预支）。
+      if (repository.hasSuccessfulPairReceipt({ source: record.source, sourcePid: record.sourcePid })) return;
+    }
+    // 261-09/10 写盘/落库阶段（save）：候选登记（repository.recordWork）失败标注 save。
+    await stage('save', () => gates.submitCandidate({
+      roundId: task.round_id,
+      source: record.source,
+      workId: result.workId,
+      artistId: task.artist_id,
+    }));
     // 1038：确认作品真实尺寸（响应自带逐作品/逐页尺寸事实）并通过统一准入后，
     // 才处理封面候选与相似度配对；无任何尺寸事实的记录不进配对。
-    const sizeConfirmed = record.resolution != null || (record.pages ?? []).some((p) => p.resolution != null);
-    if (!sizeConfirmed) return;
+    const firstSizedPage = record.pages?.findIndex((page) => page.resolution != null) ?? -1;
+    if (record.resolution == null && firstSizedPage < 0) return;
     const ref = {
       workId: result.workId,
       source: record.source,
       sourcePid: record.sourcePid,
       resolution: record.resolution,
+      pageKey: firstSizedPage < 0 ? null : `p${firstSizedPage}`,
     };
-    // 261-09 封面获取阶段（cover）：真实封面获取失败才标注 cover，不按 reason 猜。
-    const coverReceipt = await stage('cover', () => pairs.cover(ref));
-    // 261-09/10 相似度取数（crawl）：pairs.similarity 是抓取流水线里对作品相似度数据的取数
-    // 调用，与 fetchRecordsFor 同属「抓取/取数」阶段，失败归既有 crawl 类型（「抓取收录失败」）；
-    // 显式标注让该失败点带 failureStage→被 executeTask 唯一写者正确落账，不新增阶段/标签、
-    // 不借用「封面下载失败」、不按 reason 字符串判别。
-    const similarityReceipt = await stage('crawl', () => pairs.similarity(ref));
-    // 1033 回执落账（§10.4「编排与回执落账」）：crawl_task_event kind='pair'，
-    // 相似度回执是 636 入流门槛的唯一输入（gates 经 repository.listLatestPairReceipts 消费，
-    // 与本文件复用判定同口径：跨轮最新一条）。
-    // 261-10 写盘/落库阶段（save）：逐对回执写库（repository.appendTaskEvent）失败标注 save。
+    await serializePair(() => processPair(task, ref));
+  }
+
+  let pairTail = Promise.resolve();
+  function serializePair(run) {
+    const job = pairTail.then(run);
+    pairTail = job.catch(() => {});
+    return job;
+  }
+
+  async function processPair(task, ref) {
+    const cover = await stage('cover', () => pairs.cover(ref));
+    const similarity = await stage('crawl', () => pairs.similarity({ ...ref, crawlRoundId: task.round_id }));
+    const pendingWorks = new Set(similarity?.pendingWorks);
+    if (cover?.pending) pendingWorks.add(ref.workId);
     await stage('save', () => repository.appendTaskEvent({
-      taskId: task.id,
-      ts: clock(),
-      kind: 'pair',
+      taskId: task.id, ts: clock(), kind: 'pair',
       detail: {
-        workId: result.workId,
-        source: record.source,
-        sourcePid: record.sourcePid,
-        coverOk: Boolean(coverReceipt?.ok),
-        similarityOk: Boolean(similarityReceipt?.ok),
+        ...ref,
+        coverOk: Boolean(cover?.ok),
+        similarityOk: Boolean(similarity?.ok) && pendingWorks.size === 0,
+        pendingWorks: [...pendingWorks],
       },
     }));
   }
 
+  function onCoverReady({ workId }) {
+    return serializePair(async () => {
+      const pending = repository.listPairReceiptsAwaitingCover(workId);
+      if (pending.length === 0) return;
+      for (const { taskId, detail } of pending) {
+        const { workId, source, sourcePid, resolution, pageKey } = detail;
+        await processPair(repository.getTask(taskId), { workId, source, sourcePid, resolution, pageKey });
+      }
+      settlePublishing();
+    });
+  }
+
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task) {
+  async function executeTask(task, rescanId) {
     const round = repository.getRound(task.round_id);
     const accounts = accountsOf(task.artist_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
@@ -135,6 +150,17 @@ export function createEngine({
         }
         // 261-09/10 抓取取数阶段（crawl）：拉取记录失败标注 crawl。
         const records = await stage('crawl', () => fetchRecordsFor(accounts[a]));
+        await stage('save', () => {
+          repository.appendTaskEvent({
+            taskId: task.id, ts: clock(), kind: 'source_fetched', detail: { source: accounts[a].platform },
+          });
+          for (const record of records) {
+            if (record.onlineValidDetail !== undefined) repository.appendTaskEvent({
+              taskId: task.id, ts: clock(), kind: 'p_valid_detail',
+              detail: { sourcePid: record.onlineValidDetail ? record.sourcePid : null },
+            });
+          }
+        });
         for (let r = start; r < records.length; r += 1) {
           // D019-3 插队点＝作品步进边界：先持久化进度，再问调度器是否让位；
           // 让位时当前进行中作品已抓完（上一轮步进已推进游标），本作品待接续后重跑。
@@ -150,11 +176,12 @@ export function createEngine({
       // 纳入唯一 try；complete 整体标 save，afterTask 逐处核后仅把函数体内真实写各自标 save，
       // 不整体包裹其查询决策（保留无阶段意外 → null／「未知」）。
       // 719：收尾写 done 前复核真实状态；已被终止的任务不得被完成写回 done。
-      const finished = await stage('save', () => {
+      const finished = await stage('save', () => repository.transaction(() => {
         if (repository.getTask(task.id).status === 'failed_terminal') return false;
         scheduler.complete(task.id);
+        if (rescanId != null) repository.updateRescan(rescanId, { status: 'done' });
         return true;
-      });
+      }));
       if (!finished) return;
       afterTask(task);
     } catch (err) {
@@ -182,6 +209,10 @@ export function createEngine({
     if (!repository.roundHasUnsettledTasks(task.round_id)) {
       stage('save', () => gates.markScanComplete(task.round_id));
     }
+    settlePublishing();
+  }
+
+  function settlePublishing() {
     for (const round of repository.listRoundsByStatus('settling')) {
       stage('save', () => gates.applySimilarity(round.id));
       stage('save', () => rounds.closeIfIdle(round.id));
@@ -204,6 +235,7 @@ export function createEngine({
       const task = scheduler.claimNext();
       if (!task) break;
       await executeTask(task);
+      publishPanel?.({ kind: 'crawl-status', artistId: task.artist_id });
     }
     const retry = repository
       .listTasksByStatus(['failed_retryable'])
@@ -220,6 +252,7 @@ export function createEngine({
       const entry = repository.claimNextRescan();
       if (!entry) break;
       await executeRescanEntry(entry);
+      publishPanel?.({ kind: 'crawl-status', artistId: entry.artist_id });
     }
     const retry = repository.promoteFailedRescan();
     if (retry && !retryPass) await enqueueRescan({ retryPass: true });
@@ -233,14 +266,18 @@ export function createEngine({
     let task = null;
     try {
       const round = rounds.openRescanRound();
+      repository.recordRescanExecution(entry.id, round.id);
       task = scheduler.ensureTask({ roundId: round.id, artistId: entry.artist_id, scope: 'full_history' }).task;
       // 630：executeTask 已按真实失败阶段把任务落为 failed_retryable 并返回（不抛出），
       // 此处只按任务真实状态结算 rescan，不虚报队列完成；日志落账共用存储随 M2 接线。
-      await executeTask(task);
+      const running = repository.updateTask(task.id, { status: 'running' });
+      publishPanel?.({ kind: 'crawl-status', artistId: task.artist_id });
+      await executeTask(running, entry.id);
       const settled = repository.getTask(task.id);
-      // 719：终止已把该任务与队列项结清，结算不得把终止改写为可重试或重排。
-      if (settled.status === 'failed_terminal') return;
-      repository.updateRescan(entry.id, { status: settled.status === 'done' ? 'done' : 'failed_retryable' });
+      // 成功已与任务一起结清。719 的终止也已结清队列项。
+      if (settled.status !== 'done' && settled.status !== 'failed_terminal') {
+        repository.updateRescan(entry.id, { status: 'failed_retryable' });
+      }
     } catch {
       // 仅编排/结算层的意外异常会到这里：任务失败事件已由 executeTask 落账，此处只把
       // entry 从 running 结清为 failed_retryable，异常不外抛，enqueueRescan 继续下一条。
@@ -271,5 +308,5 @@ export function createEngine({
     return { abortedTasks, abortedRescans };
   }
 
-  return { executeTask, runTasks, enqueueRescan, abortForArtist };
+  return { executeTask, runTasks, enqueueRescan, abortForArtist, onCoverReady };
 }

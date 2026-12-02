@@ -12,11 +12,10 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
 
   // 页身份按真实读面逐页产出：一页一身份，多页各自身份；取不到页事实 → null（未就绪，
   // 由消费方按既有失败语义报失败，不回落单个 null 页冒充成功）。
-  function admittedPagesOf(artistId) {
-    const latestRoundId = crawlRepo.latestTaskRoundForArtist(artistId);
-    const candidates = latestRoundId == null
+  function admittedPagesOf(artistId, roundId = crawlRepo.latestTaskRoundForArtist(artistId)) {
+    const candidates = roundId == null
       ? []
-      : gates.pendingSet(latestRoundId)
+      : gates.pendingSet(roundId)
         .map(crawlRowOf)
         .filter((row) => row.artistId === artistId);
     const identities = new Map();

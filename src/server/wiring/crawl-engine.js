@@ -1,6 +1,6 @@
 import { createEngine } from '../crawl/engine.js';
 import { createGates } from '../crawl/gates.js';
-import { createAdmission } from '../platform/works/admission.js';
+import { createVisitAdmission } from '../platform/works/metadata.js';
 
 // 唯一 engine（B04 欠账）：恢复＝register() 后 runTasks()，进页＝提交后 enqueueRescan()，
 // 结算＝runTasks 内 afterTask；pairs 属 @B06 接缝，未就位如实返回不可用。
@@ -15,22 +15,29 @@ export function createCrawlEngineWiring({
   authorizationOf,
   accountsOf,
   isImportPending,
+  coverProvider,
+  similarity,
+  publishPanel,
 }) {
   const engine = createEngine({
     repository: crawlRepo,
     rounds: crawlRounds,
     scheduler: crawlScheduler,
     gates: createGates({ repository: crawlRepo, clock }),
-    admission: createAdmission(db),
-    fetchRecords: (platform, accountUid, authUid) => accountRecordsOf(platform, accountUid, authUid),
+    admission: createVisitAdmission(db, { now: clock }),
+    fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
-    accountsOf: (artistId) => accountsOf(artistId),
+    accountsOf,
     pairs: {
-      cover: async () => ({ ok: false, reason: 'cover_provider_pending' }),
-      similarity: async () => ({ ok: false, reason: 'cover_provider_pending' }),
+      cover: async ({ workId, pageKey }) => {
+        const fact = await coverProvider?.coverOf({ workId, pageKey });
+        return { ok: fact?.coverState === 'available', pending: fact?.coverState === 'pending' };
+      },
+      similarity: (ref) => coverProvider?.isConnected() ? similarity?.(ref) : null,
     },
     clock,
     isImportPending,
+    publishPanel,
   });
 
   // 重扫执行触发（626/631/632）：提交与启动恢复都经这里起同一 engine 的执行循环；单飞保证
@@ -63,10 +70,15 @@ export function createCrawlEngineWiring({
   const rescanQueue = {
     submit(artistId) {
       const result = crawlQueue.submit(artistId);
+      publishPanel?.({ kind: 'crawl-status', artistId });
       rescanRuns.pump();
       return result;
     },
   };
 
-  return { engine, rescanQueue, pump: rescanRuns.pump };
+  function onCoverReady(detail) {
+    return engine.onCoverReady(detail).catch((error) => console.error('crawl cover recovery failed', error));
+  }
+
+  return { engine, rescanQueue, pump: rescanRuns.pump, onCoverReady };
 }

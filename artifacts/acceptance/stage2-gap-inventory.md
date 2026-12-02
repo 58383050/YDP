@@ -1,0 +1,1331 @@
+# Stage-2 Full Gap Inventory (All Non-已实现 Items Across 1,120 Rules + 19 Post-Grill + Broken Anchors)
+
+- Generated: 2026-12-02T05:44:43.294Z
+- Broken Fill Paths: 44
+- Broken CSV Paths: 20
+
+## 1. Broken File References in `fill.json` (44)
+- [B05] seq=4 (G-CAND-04) [待依赖] -> missing: src/server/waterfall/prefs.js
+- [B05] seq=41 (G-CAND-46) [已实现] -> missing: src/server/tag-cn.js
+- [B06] seq=69 (G-CAND-75) [已实现] -> missing: src/web/shell/SettingsDialog.vue
+- [B05] seq=75 (G-CAND-81) [已实现] -> missing: src/server/waterfall/prefs.js
+- [B03] seq=174 (G-CAND-182) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=175 (G-CAND-183) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=176 (G-CAND-184) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=177 (G-CAND-185) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=178 (G-CAND-186) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=179 (G-CAND-187) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=180 (G-CAND-188) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=181 (G-CAND-189) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=182 (G-CAND-190) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=183 (G-CAND-191) [已实现] -> missing: src/web/shell/tokens.js
+- [B04] seq=254 (G-CAND-267) [已实现] -> missing: src/web/shell/AppBar.vue
+- [B04] seq=258 (G-CAND-271) [已实现] -> missing: src/web/dashboard/DashboardPage.vue/PortCard.vue
+- [B04] seq=354 (G-CAND-368) [已实现] -> missing: src/server/pinyin-table.js
+- [B04] seq=389 (G-CAND-406) [已实现] -> missing: src/web/shell/tokens.js
+- [B04] seq=417 (G-CAND-434) [已实现] -> missing: src/web/shell/tokens.js
+- [B04] seq=418 (G-CAND-435) [已实现] -> missing: src/web/shell/tokens.js
+- [B04] seq=419 (G-CAND-436) [已实现] -> missing: src/web/shell/tokens.js
+- [B04] seq=455 (G-CAND-476) [已实现] -> missing: src/web/shell/tokens.js
+- [B03] seq=465 (G-CAND-486) [待依赖] -> missing: artifacts/B02/fill.js
+- [B03] seq=472 (G-CAND-493) [已实现] -> missing: artifacts/B02/fill.js
+- [B03] seq=481 (G-CAND-502) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=482 (G-CAND-503) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=483 (G-CAND-504) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=487 (G-CAND-508) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=488 (G-CAND-509) [已实现] -> missing: tests/integration/attribution/decisions.test.js, tests/integration/attribution/decisions.test.js
+- [B03] seq=489 (G-CAND-510) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=494 (G-CAND-515) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=495 (G-CAND-516) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=496 (G-CAND-517) [已实现] -> missing: tests/integration/attribution/decisions.test.js
+- [B03] seq=499 (G-CAND-520) [待依赖] -> missing: tests/e2e/review-workbench.spec.js
+- [B03] seq=500 (G-CAND-521) [待依赖] -> missing: artifacts/B02/fill.js
+- [B03] seq=501 (G-CAND-522) [待依赖] -> missing: artifacts/B02/fill.js
+- [B05] seq=645 (GM-026) [已实现] -> missing: src/web/waterfall/waterfall-model.js, tests/unit/waterfall/waterfall-model.test.js
+- [B05] seq=648 (GM-043) [已实现] -> missing: src/server/waterfall/prefs.js
+- [B05] seq=651 (GM-052) [已实现] -> missing: src/server/waterfall/prefs.js
+- [B05] seq=668 (GM-217) [已实现] -> missing: src/web/waterfall/waterfall-model.js, tests/unit/waterfall/waterfall-model.test.js
+- [B04] seq=1018 (F17-S04-CONTENT-C04) [已实现] -> missing: src/web/shell/AppBar.vue
+- [B05] seq=1073 (RUN-07) [待依赖] -> missing: src/server/waterfall/prefs.js
+- [B04] seq=1092 (S04) [已实现] -> missing: src/web/shell/AppBar.vue
+- [B04] seq=1108 (S14) [已实现] -> missing: src/web/shell/AppBar.vue
+
+## 2. Broken File References in `G_需求到新实现_验收矩阵.csv` (20)
+- row=175 G-CAND-182 -> missing: src/web/shell/tokens.js
+- row=176 G-CAND-183 -> missing: src/web/shell/tokens.js
+- row=177 G-CAND-184 -> missing: src/web/shell/tokens.js
+- row=178 G-CAND-185 -> missing: src/web/shell/tokens.js
+- row=179 G-CAND-186 -> missing: src/web/shell/tokens.js
+- row=180 G-CAND-187 -> missing: src/web/shell/tokens.js
+- row=181 G-CAND-188 -> missing: src/web/shell/tokens.js
+- row=182 G-CAND-189 -> missing: src/web/shell/tokens.js
+- row=183 G-CAND-190 -> missing: src/web/shell/tokens.js
+- row=184 G-CAND-191 -> missing: src/web/shell/tokens.js
+- row=473 G-CAND-493 -> missing: artifacts/B02/fill.js
+- row=482 G-CAND-502 -> missing: tests/integration/attribution/decisions.test.js
+- row=483 G-CAND-503 -> missing: tests/integration/attribution/decisions.test.js
+- row=484 G-CAND-504 -> missing: tests/integration/attribution/decisions.test.js
+- row=488 G-CAND-508 -> missing: tests/integration/attribution/decisions.test.js
+- row=489 G-CAND-509 -> missing: tests/integration/attribution/decisions.test.js, tests/integration/attribution/decisions.test.js
+- row=490 G-CAND-510 -> missing: tests/integration/attribution/decisions.test.js
+- row=495 G-CAND-515 -> missing: tests/integration/attribution/decisions.test.js
+- row=496 G-CAND-516 -> missing: tests/integration/attribution/decisions.test.js
+- row=497 G-CAND-517 -> missing: tests/integration/attribution/decisions.test.js
+
+## Batch B00 (dep/unimpl = 1)
+- **seq=1120** (RULE_PRECEDENCE_G557.json#12, G=false) [未实现] dep="" | tests(0): 
+  - topic: implementation_state: NOT_VERIFIED_NOT_PASSED
+  - rule: implementation_state: NOT_VERIFIED_NOT_PASSED
+  - ev: RULE_PRECEDENCE_G557.json 第 12 键 implementation_state=NOT_VERIFIED_NOT_PASSED；05_规则效力证据_非工程施工指令/01_待取证队列_不重问全局政策.csv 第 3 行 R274-E02「禁止动作」含「冒报测试成功」；G_CURRENT_EFF
+
+## Batch B01 (dep/unimpl = 9)
+- **seq=536** (G-CAND-557, G=true) [未实现] dep="" | tests(0): 
+  - topic: R273-ARB-01=A：历史规则证据不足时的单次人工最终裁决；严格证据优先、合法原版功能保护、禁重问
+  - rule: topic: R273-ARB-01=A：历史规则证据不足时的单次人工最终裁决；严格证据优先、合法原版功能保护、禁重问 choice: R273-ARB-01=A__EVIDENCE_STRICT_NO_BLIND_PRUNING_GLOBAL_POSTERIOR_OVERRIDE rule: - 【2026-10-29用户单次人工最终裁决｜全局后发覆盖】R273-ARB-01正式选择A，作为全局规则效力解释与开发交接的后发优先依据。已经有可靠后发Locked、明确撤销、纠错或禁重问证据的规则，执行最新仍有效的条款
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=536（rule 七段，seq 536）；RULE_PRECEDENCE_G557.json:8-22 的 13 条编号在现行集合 0 命中；ledger/FORBIDDEN_LEDGER.csv 共 124 行（表头 1 + 123 条）；05
+- **seq=1029** (G01, G=false) [未实现] dep="" | tests(0): 
+  - topic: 以旧项目真实功能为基线并完整盘点，但旧版存在不等于用户已经决定新版本保留。先按功能区逐项核对：保留、修改、移除、整合、新增或待核。已有最新Locked的功能不重新发问且必须实施；尚未决定的旧功能暂按安全迁移基线保护，但是否最终存续须纳入Gr
+  - rule: rule: 以旧项目真实功能为基线并完整盘点，但旧版存在不等于用户已经决定新版本保留。先按功能区逐项核对：保留、修改、移除、整合、新增或待核。已有最新Locked的功能不重新发问且必须实施；尚未决定的旧功能暂按安全迁移基线保护，但是否最终存续须纳入Grill-me。用户新明确撤销/改造可作为后发决定覆盖并保留审计链。不得仅凭旧源码或UI原型擅自新建不存在界面；移除旧功能前核查依赖、受保护数据与其他Locked。
+  - ev: GENERAL_LOCKED.json:3-4（index=1，seq 1029）；08_来源与校验/打包边界.json:8 old_implementation_files=0；09_需求补全与用户裁决/当前仍待核实的需求缺口.md:9「原包不含旧项目」；PF_CURRENT.json 121 条、FS_CURREN
+- **seq=1037** (G10, G=false) [未实现] dep="" | tests(0): 
+  - topic: 批量访谈与重新启动的单题访谈会出现同一个Q号但含义不同；必须以阶段+题号+主题+修订时间联合判断，不能按数字直接合并。
+  - rule: rule: 批量访谈与重新启动的单题访谈会出现同一个Q号但含义不同；必须以阶段+题号+主题+修订时间联合判断，不能按数字直接合并。
+  - ev: GENERAL_LOCKED.json:35-36（index=9，id=G10）；同文件 index=10（第 39-40 行）为 G11，编号与索引不齐；ledger/rules.jsonl seq 1037 index=9
+- **seq=1042** (G04-SOURCE-AUDIT, G=false) [未实现] dep="" | tests(0): 
+  - topic: 逐项比对用户最新Locked决定与旧代码/旧UI，记录功能类型与差异证据；尚未比对的标为“待核对”，不能默认归为旧版已有，也不能默认都需要新增。新/改/留三类均应纳入验收；明确撤销的实施要求不得重新引入。
+  - rule: rule: 逐项比对用户最新Locked决定与旧代码/旧UI，记录功能类型与差异证据；尚未比对的标为“待核对”，不能默认归为旧版已有，也不能默认都需要新增。新/改/留三类均应纳入验收；明确撤销的实施要求不得重新引入。
+  - ev: 本表 seq 1042；R274-E03 行「572 条非G条目无全量逐句一致性证明 → 按模块触发时记录双方编号/原句」
+- **seq=1061** (G-GRILL-BATCH-DETAIL-20261026, G=false) [未实现] dep="" | tests(0): 
+  - topic: 经过完整源码、GM329、FS42/PF121和后发Locked去重后，彼此独立、风险小的细枝末节功能候选可在同一轮提出多道选择题，避免每个小题单独一轮。但每题原先的详细度不得降低：须分别解释场景、已实现旧功能、与现行Locked的差异、候
+  - rule: rule: 经过完整源码、GM329、FS42/PF121和后发Locked去重后，彼此独立、风险小的细枝末节功能候选可在同一轮提出多道选择题，避免每个小题单独一轮。但每题原先的详细度不得降低：须分别解释场景、已实现旧功能、与现行Locked的差异、候选选项的实际行为、限制与不变项；每题独立编号，用户逐题作答，未经确认不得擅自Locked。涉及较大风险、相互依赖或重大功能范围问题仍可单独访谈。每轮完成选择后须在一个版本中逐项更新完整MD/JSON/ZIP、需求决策与如有新发现的旧功能登记。只做功能Grill，不进入
+  - ev: GENERAL_LOCKED.json:131-132（index=33，seq 1061）；BATCH_PLAN.md:244 F17-UI01-NAVIGATION-REGRILL-01 已关闭（2026-11-03 用户「左主导航已确认删除」）；UI_CHOICES_EFFECTIVE.json #21 为 DE
+- **seq=1062** (G-GRILL-BATCH-DETAIL-20261026-ADDENDUM, G=false) [未实现] dep="" | tests(0): 
+  - topic: 同轮新增候选可跨多个独立业务功能方向，且题量可适度增加；每题仍按原详尽程度介绍场景、与旧代码/Locked边界、独立选项和不变范围；每题独立编号，未经选择保持Pending。凡重大发现冲突的候选先排除或单独核查，不得以凑题数强制提问。
+  - rule: rule: 同轮新增候选可跨多个独立业务功能方向，且题量可适度增加；每题仍按原详尽程度介绍场景、与旧代码/Locked边界、独立选项和不变范围；每题独立编号，未经选择保持Pending。凡重大发现冲突的候选先排除或单独核查，不得以凑题数强制提问。
+  - ev: GENERAL_LOCKED.json:135-136（index=34，seq 1062）；适用条件同 seq 1061：BATCH_PLAN.md:244（F17 已关闭）、UI_CHOICES_EFFECTIVE.json #21 DEFERRED／#23 CANCEL
+- **seq=1063** (G-GOV-ARCH-CODE-QUALITY-20261029, G=false) [未实现] dep="" | tests(0): 
+  - topic: 【用户2026-10-29明确要求整套顶层纲领与工程规范正式入交接】在G01及所有现行产品Locked之下，将模块化单体、清晰职责及依赖方向、业务单一权威实现、UI与文件/数据库隔离、必须先设计再编码、根因修复与临时方案清理、数据安全、需求
+  - rule: rule: 【用户2026-10-29明确要求整套顶层纲领与工程规范正式入交接】在G01及所有现行产品Locked之下，将模块化单体、清晰职责及依赖方向、业务单一权威实现、UI与文件/数据库隔离、必须先设计再编码、根因修复与临时方案清理、数据安全、需求可追溯、自动质量门禁、独立代码审核及旧代码退役作为全局强制工程约束。代码行数/复杂度只是审查预警而非机械一票否决。所有实现必须先满足功能与数据安全Locked，再以可验证测试、结构检查和独立审核合格才能合并；不引入不必要微服务或复杂抽象。完整正式规范见02_按需读取的
+  - ev: GENERAL_LOCKED.json:139-140（index=35，seq 1063）；AGENTS.md §4/§5；04_开发执行与验收/质量与交付状态模板.md:3-11 逐行数得 9 个字段；ENGINEERING_GOVERNANCE 全包仅 1 处命中且为本条自引用（GENERAL_LOCKED.js
+- **seq=1064** (G-GOV-UI-PREIMPLEMENTATION-20261029, G=false) [未实现] dep="" | tests(0): 
+  - topic: 【用户2026-10-29明确要求进入UI设计预实现】R255及后续UI预实现阶段允许单独编制UI组件契约、只读页面流程、交互式预览页面和验收用例，但本阶段不更改01_真实项目源码_仅剔除V5文件中947份原文件字节、不运行破坏性迁移、不声
+  - rule: rule: 【用户2026-10-29明确要求进入UI设计预实现】R255及后续UI预实现阶段允许单独编制UI组件契约、只读页面流程、交互式预览页面和验收用例，但本阶段不更改01_真实项目源码_仅剔除V5文件中947份原文件字节、不运行破坏性迁移、不声称原型=真实实现。严格采用G479七顶栏、G126 500px悬浮侧栏、G394-G398、G523-G541、G543-G547等现行Locked；视觉未Locked的细节只能标示为原型建议且不可自动登记新功能决定。R254 UI静态验收未通过以及缺失V5运行外壳均
+  - ev: GENERAL_LOCKED.json:143-144（index=36，seq 1064）；08_来源与校验/打包边界.json:8 old_implementation_files=0（包内无 R254/V5 产物；其旧阶段阻断语义按 G-CAND-557 rule 第 3 段与 06_后发工程决定与裁决/R275
+- **seq=1065** (G-GOV-UI-ORIGINAL-WATERFALL-20261029, G=false) [未实现] dep="" | tests(1): tests/unit/waterfall/single-representation.test.js
+  - topic: 【2026-10-29用户明确纠错，后发覆盖R255预览视觉方案】Grill-me新版本必须以原项目瀑布流UI的真实视觉语言和浏览行为作为全局视觉基线，继承原有Vue/Vuetify Material主题、图片优先的多列原始比例瀑布流、紧凑
+  - rule: rule: 【2026-10-29用户明确纠错，后发覆盖R255预览视觉方案】Grill-me新版本必须以原项目瀑布流UI的真实视觉语言和浏览行为作为全局视觉基线，继承原有Vue/Vuetify Material主题、图片优先的多列原始比例瀑布流、紧凑图片卡片与约8px间距、原有图片浏览与悬停/右键行为；不得将瀑布流主界面重画为泛化后台仪表盘、标题和大量信息卡片排布。已有效的后发产品Locked（如G479右侧顶栏七入口、G126 500px覆盖侧栏、S04与设置专项）仅在明确规定范围内覆盖原视觉和行为。原代码已取
+  - ev: GENERAL_LOCKED.json:147-148（index=37，seq 1065）；AGENTS.md §0（仅继承项 5 条，不含后台仪表盘与已取消功能两项约束）；BATCH_PLAN.md:39（B05）；G_CURRENT_EFFECTIVE_CLEAN.json index=536 rule 第 7 
+
+## Batch B02 (dep/unimpl = 50)
+- **seq=9** (G-CAND-09, G=true) [未实现] dep="" | tests(3): tests/integration/platform/adapters.test.js, tests/unit/platform/m7-negatives.test.js, tests/unit/waterfall/689-page-navigation.test.js
+  - topic: 新版K（Konachan）来源目标仅使用konachan.com，不提供konachan.net安全域名作为自动或手动备用/辅助站点来源。,遇到.com端访问失败、403、超时、限流、认证失败时按照已有真实错误与恢复处理Locked进行标识
+  - rule: choice: B topic: rule: - 新版K（Konachan）来源目标仅使用konachan.com，不提供konachan.net安全域名作为自动或手动备用/辅助站点来源。 - 遇到.com端访问失败、403、超时、限流、认证失败时按照已有真实错误与恢复处理Locked进行标识、重试/通知；不得静默切换到.net。 - 本选择不禁止用户在系统外自行浏览其他网站，但Grill-me不为.net提供K来源内的辅助抓取/站点入口。 - 一次403或短暂访问失败不等于账户注销、作品永久删除或K永久不可用；不
+  - ev: ev：src/server/platform/adapters/konachan.js:10-14（逐字：「export const KONACHAN_ORIGIN = 'https://konachan.com';」「return createMoebooruClient({ origin: KONACHAN_ORI
+- **seq=49** (G-CAND-54, G=true) [未实现] dep="" | tests(0): 
+  - topic: 不新增对单个图源主动手动只读连通性测试；保留S06-B自动网络自愈、S04-A仪表盘、G-CAND-36=A脱敏诊断包与既定真实失败说明，403/429不得绕过。
+  - rule: choice: B topic: rule: 不新增对单个图源主动手动只读连通性测试；保留S06-B自动网络自愈、S04-A仪表盘、G-CAND-36=A脱敏诊断包与既定真实失败说明，403/429不得绕过。
+  - ev: ev：src/server/platform/routes.js:1-9（逐字：「- GET /api/platform/accounts …」「- POST /api/platform/accounts/:platform/:accountUid/disable …」「- POST /api/platform/log
+- **seq=60** (G-CAND-65, G=true) [未实现] dep="" | tests(1): tests/unit/platform/adapters-registry.test.js
+  - topic: 未来新增、经过正式内置与合法访问验收的站点适配器默认启用，并可由用户单独关闭这个未来新增图源，关闭仅阻止该新源后续合法来源发现/抓取，不删除既有管理数据，不代表自动绑定所有画师或绕过限流/登录。该条对G-CAND-11=B（此前禁止已验收图
+  - rule: choice: B topic: rule: 未来新增、经过正式内置与合法访问验收的站点适配器默认启用，并可由用户单独关闭这个未来新增图源，关闭仅阻止该新源后续合法来源发现/抓取，不删除既有管理数据，不代表自动绑定所有画师或绕过限流/登录。该条对G-CAND-11=B（此前禁止已验收图源逐站暂停）的适用范围构成后发局部例外：G11继续适用于当时已存在的基础正式图源，G65对以后新增且真实验收的图源准许单独关闭；S03-1=A默认启用、S03-2=C三维来源优先级排序仍有效。用户本轮B是选择题中明确写明‘允许用户单独
+  - ev: ev：src/server/platform/adapters/registry.js:41-47（逐字：「function disable(source) { withTransaction(db, () => { const row = getState(source); if (!row) throw Objec
+- **seq=76** (G-CAND-82, G=true) [未实现] dep="" | tests(1): tests/unit/platform/priority.test.js
+  - topic: 未来正式开发接入、合规且完成实机验收的新图源在图片来源及名称/标签来源两条既有优先级序列中默认排到队尾；允许用户分别调整新增站点在图片来源序列和名称/标签来源序列中的相对位置（可插入原有来源之间），但既有P、Y、D三者的相对次序严格保留：图
+  - rule: choice: B topic: rule: 未来正式开发接入、合规且完成实机验收的新图源在图片来源及名称/标签来源两条既有优先级序列中默认排到队尾；允许用户分别调整新增站点在图片来源序列和名称/标签来源序列中的相对位置（可插入原有来源之间），但既有P、Y、D三者的相对次序严格保留：图片P＞Y＞D；名称及标签Y＞D＞P。不得通过配置让旧三源互相逆序；不把候选或未验收的站点当成已支持。G-CAND-65=B的新站点验收后默认启用且仅未来新图源允许独立关闭的局部例外保持有效；K源403照旧待验；临时预览回退不影响正式下
+  - ev: ev：src/server/platform/priority.js:31-45 registerNewSource（逐字含「INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)」三维循环与「INSERT INTO sour
+- **seq=88** (G-CAND-94, G=true) [未实现] dep="" | tests(2): tests/integration/identity/b03-r1-seq88.test.js, tests/integration/platform/registry-verify.test.js
+  - topic: SOURCE-GAP-01 已支持Booru协议的自定义实例域名登记
+  - rule: choice: B topic: SOURCE-GAP-01 已支持Booru协议的自定义实例域名登记 rule: 允许用户主动添加采用 Grill-me 已正式支持、经过协议验证的 Booru 站点实例域名。用户输入的新实例须先经过实例级合法访问、实际协议兼容性、身份/账号隔离、认证权限、原图获取、作品/画师信息及抓取下载全流程验证，验证通过后才能作为正式可用来源；未通过不得显示为已支持或默认开启。不支持输入任意普通网页后自动变成通用爬虫。继续遵循现有画师人工确认与禁止错误跨源关联、下载字节/命名、失败恢复、图源
+  - ev: ev：src/server/platform/adapters/registry.js:80-87（逐字：「async function runVerification(source, instanceOrigin) { const origin = validateInstanceInput(instanceOrig
+- **seq=90** (G-CAND-96, G=true) [待依赖] dep=["B04","B05","B06"] | tests(2): tests/integration/crawl/b04-r2-seq90-gate.test.js, tests/integration/platform/refresh.test.js
+  - topic: R09-FRESH-01 Pixiv启动查新：先显示缓存，后台逐账号核验最新作品
+  - rule: choice: C topic: R09-FRESH-01 Pixiv启动查新：先显示缓存，后台逐账号核验最新作品 rule: 每次Grill-me正常启动时，立即从现有有效缓存展示已知Pixiv画师与作品数据，不等待在线作品列表检查完成；同时后台按照现有授权账号/出口隔离、请求限速与前台任务优先级，对本次启动所管理的各Pixiv画师账号的作品列表分别进行一次在线新鲜性核验。旧profile/all缓存即使仍在原6小时TTL内，也不得成为跳过本次在线新鲜性核验的理由；缓存只用于快速展示或必要安全回退。同一次启动对同
+  - ev: ev：src/server/main.js 启动钩子字面（唯一触发位）：「const roundJob = auth ? qualifyPixivPorts(auth.accountUid).then(() => startupRefresh.startRound()) : Promise.resolve(startu
+- **seq=92** (G-CAND-98, G=true) [待依赖] dep=["B04","B05","B06"] | tests(3): tests/integration/platform/port-pool.test.js, tests/unit/platform/port-pool-eligibility.test.js, tests/unit/platform/port-pool-switch.test.js
+  - topic: R09-PORT-01 Pixiv元数据/封面/高清预览/正式原图统一8口，失败最多4备用口
+  - rule: choice: DIRECT topic: R09-PORT-01 Pixiv元数据/封面/高清预览/正式原图统一8口，失败最多4备用口 rule: Pixiv全链路统一采用最多8个候选专用代理端口（旧源码候选7911～7918，实际可用数可能少于8），涵盖画师作品目录与详情Ajax、后台封面、前台高清预览和正式原图传输；图片传输路径不得再人为仅取优先3个合格端口。端口必须经过实际监听、有效Cookie、目标资源访问授权、出口健康、独立IP/账号隔离及当前冷却状态核验；不允许跨账号借用Cookie，端口号多不代表实
+  - ev: ev：src/server/platform/port-qualification.js:52-62（逐字：「if (listener && cookies && accountUid) { try { const v = await verifySession({ accountUid, cookies, egres
+- **seq=93** (G-CAND-99, G=true) [未实现] dep=["B05","B06"] | tests(1): tests/unit/platform/port-pool-slots.test.js
+  - topic: R09-IMAGE-SHARED-03 Pixiv封面/高清预览/正式原图共享图片传输池每口合计3并发
+  - rule: choice: DIRECT topic: R09-IMAGE-SHARED-03 Pixiv封面/高清预览/正式原图共享图片传输池每口合计3并发 rule: Pixiv共用图片传输池的所有任务——后台封面、前台高清预览、正式原图下载及其他实际占用同一图片传输池的图片请求——每个经过身份、Cookie/权限、网络与冷却验证的端口，合计最多允许3个正在进行的图片传输。三个槽位属于该端口所有共享图片任务共同争用的总额，不是封面3个加预览3个加原图3个，也不是每个任务类别各3个。最多8个合格端口仍是候选池上限，单端口发生
+  - ev: ev：src/server/platform/limits.js:16-19（逐字：「// R09-IMAGE-SHARED-03（GM-189 后发例外，定点覆盖旧「每口2个传输槽」）：「每个经过身份、Cookie/权限、网络与冷却验证的端口，合计最多允许3个正在进行的图片传输」——封面/预览/原图共争总额，不是各类
+- **seq=94** (G-CAND-100, G=true) [未实现] dep=["B05","B06"] | tests(1): tests/unit/platform/port-pool-dispatch.test.js
+  - topic: R09-PRIO-01 当前高清预览优先，正式下载保障公平执行机会
+  - rule: choice: B topic: R09-PRIO-01 当前高清预览优先，正式下载保障公平执行机会 rule: 当Pixiv前台当前正在等待的高清预览，与用户主动提交的正式原图下载同时竞争一个合格图片端口的下一个共享传输槽位时，优先为当前高清预览分配新空闲槽位；正式原图下载继续属于高优先级，必须获得持续且可检验的公平执行机会，不能因为用户连续浏览、反复打开高清图片而无限期排队或饿死。两个前台任务均高于普通后台封面、非紧急预读/缓存整理；可见/即将可见封面的现行内部优先顺序仍保留，不以本次决定取消必要封面加载。已开
+  - ev: ev：src/server/platform/port-pool.js:176-184（逐字：「// 仲裁序（seq 94 (1)(2)(3) + GM-188）：0＝等待超阈值的正式下载（防饿死收敛）→ 1＝当前高清预览 → 2＝正式下载 → 3＝后台；同级 FIFO（后台内部顺序保留，封面不取消）。」「functi
+- **seq=95** (G-CAND-101, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-DIRECT-01 当前高清详情直通最高优先、离开未完成专队列LIFO、全部8口备选故障重试
+  - rule: choice: DIRECT topic: R09-DETAIL-DIRECT-01 当前高清详情直通最高优先、离开未完成专队列LIFO、全部8口备选故障重试 rule: **G-CAND-101｜R09-DETAIL-DIRECT-01｜高清详情页独立派发、八口不限四备口与离开后LIFO队列。** 用户直接指定，2026-10-26 LOCKED。 - 当前前台正在打开的 Pixiv 高清详情页，其**实际呈现所需的页面元数据、高清图像及当前页资源**是单独识别的详情加载工作，不进入旧普通抓取、封面、正式下载或离
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=95（id 行 :615）choice=DIRECT，正文首行自述用户直接指定、2026-10-26 LOCKED；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 R09-DETAIL-DIRECT-01 或 G-
+- **seq=96** (G-CAND-102, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-ISOLATION 当前与离开未完高清详情完全独立于普通每口3槽
+  - rule: choice: DIRECT topic: R09-DETAIL-ISOLATION 当前与离开未完高清详情完全独立于普通每口3槽 rule: Pixiv当前打开和离开时尚未完成的高清详情使用专属独立任务及图片传输通道，不计入也不受普通封面/正式下载等每口3共享图片槽限制；仍最多从八个实际合法授权Cookie口中选择且优先未尝试口，遵守429/授权/速率/出口安全。当前详情最高优先不排普通业务队列，离开详情未完成进入专用LIFO、不打断已开始详情任务；正式下载仍防饥饿。详情通道自己的并行任务上限未由用户指定，不允许
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=96（id 行 :621）choice=DIRECT，topic 自标 R09-DETAIL-ISOLATION；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-102/R09-DETAIL-ISOL
+- **seq=97** (G-CAND-103, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-BG-01 离开详情LIFO专属队列允许独立受控并行
+  - rule: choice: B topic: R09-DETAIL-BG-01 离开详情LIFO专属队列允许独立受控并行 rule: 离开后的Pixiv高清详情LIFO专属队列允许多个已打开但未加载完的详情在独立、受控资源预算内并行执行；LIFO仅决定等待中的待启动任务选择顺序，已开始的合法详情任务不因后来者入队被中断；当前详情最高优先、普通图片每口3槽不适用于专属详情、所有合格八口安全重试、正式原图下载公平与账号授权/429/合法限速均保留；不预设固定后台并行数、每口专属槽数或无限并发。详见现行专属MD及16项验收。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=97（id 行 :627）choice=B；ledger/rules.jsonl seq 97 textSha256=d10729cf…；与 seq 1085（DOMAIN_LOCKED.json:1 list[19]，decision_ref=
+- **seq=98** (G-CAND-104, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-STARVE-01 离开高清详情队列严格LIFO、老等待详情不设防饥饿例外
+  - rule: choice: A topic: R09-DETAIL-STARVE-01 离开高清详情队列严格LIFO、老等待详情不设防饥饿例外 rule: 离开后的Pixiv高清详情专属受控并行LIFO队列对尚未启动任务严格后进先出（按最近一次合法入队时间/序号）；即使新成员持续进入导致老任务长期等待，也不设等待年龄晋升、FIFO轮转、时间阈值、旧任务保留名额或其他防饥饿例外。允许多任务受控并行，已合法启动的不被后来者取消；当前页面最高独立直通、详情独立于普通每口3图片槽、8口安全全合格口重试、正式原图下载G100公平防饿死、
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=98（id 行 :633）choice=A，topic 自标 R09-DETAIL-STARVE-01；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-104）；ledger/rules.jsonl 
+- **seq=99** (G-CAND-105, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-MULTIPAGE-SCOPE-01 Pixiv多页仅实际打开且离开未完的具体页入高清详情LIFO，未打开其他页不加入
+  - rule: choice: DIRECT_NO_UNOPENED_PAGES topic: R09-DETAIL-MULTIPAGE-SCOPE-01 Pixiv多页仅实际打开且离开未完的具体页入高清详情LIFO，未打开其他页不加入 rule: 未实际打开的Pixiv多页作品其他图片页不加入G101-G104专属高清详情LIFO队列；具体页必须用户真正打开过且离开时尚有未完成工作才有资格入队；已有合法普通预取/封面并不等于已打开详情，保留旧Locked且不转换成专属队列。按账号授权+PID+页号精确去重；当前详情最高直通、LI
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=99（id 行 :639）choice=DIRECT_NO_UNOPENED_PAGES，topic 自标「R09-DETAIL-MULTIPAGE-SCOPE-01」；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不
+- **seq=100** (G-CAND-106, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-QUEUE-PROCESS-ONLY 高详情LIFO队列仅当前进程，应用退出清空
+  - rule: choice: DIRECT_PROCESS_ONLY topic: R09-DETAIL-QUEUE-PROCESS-ONLY 高详情LIFO队列仅当前进程，应用退出清空 rule: Pixiv高清详情“离开但尚未完成”的专属LIFO待处理队列及其调度/在途跟踪为当前Grill-me进程内临时状态；程序真正退出（包括正常退出、异常终止、崩溃）即清空全部队列成员及其排队次序，不写入持久任务记录、不跨应用重启重建、不得因历史打开过的页而在下次启动自动续抓。重新启动后仅由用户再次实际打开该具体页才可触发新的当前详情请求
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=100（id 行 :645）choice=DIRECT_PROCESS_ONLY，topic 自标「R09-DETAIL-QUEUE-PROCESS-ONLY」；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-
+- **seq=101** (G-CAND-107, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-CACHE-24H Pixiv高清详情临时缓存只存一天
+  - rule: choice: DIRECT_24_HOURS topic: R09-DETAIL-CACHE-24H Pixiv高清详情临时缓存只存一天 rule: Pixiv高清详情的可重新获取、非正式高清预览图片临时缓存只在成功保存并校验后的24小时有效窗口内复用；过期后不再作为可信高清详情命中，重新访问应通过合法授权网络请求或可用的经验证正式文件满足。缓存到期须安全失效并在不影响正在显示的图片/文件句柄时回收；过期不意味着自动启动详情队列任务，也不能把未完成半文件伪装成有效缓存。此24小时规则仅针对Pixiv高清详情的可再
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=101（id 行 :651）choice=DIRECT_24_HOURS，topic 自标 R09-DETAIL-CACHE-24H；无 DOMAIN 双重登记（DOMAIN_LOCKED.json 24 条不含 G-CAND-107）；ledg
+- **seq=102** (G-CAND-108, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-CACHE-TTL-01 24h固定从成功写入起算
+  - rule: choice: A topic: R09-DETAIL-CACHE-TTL-01 24h固定从成功写入起算 rule: 完整高清详情临时图成功保存并校验后起固定24小时，到期不可命中；反复访问不续期；合法完整替换才重置起点；使用中安全延期回收，不涉及正式原图或长期封面。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=102（id 行 :657）choice=A，topic 自标 R09-DETAIL-CACHE-TTL-01；ledger/rules.jsonl seq 102 textSha256=ae980db1…；与 seq 1086（DOMAIN_L
+- **seq=103** (G-CAND-109, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-PARTIAL-01 退出丢弃未完成详情图片字节
+  - rule: choice: A topic: R09-DETAIL-PARTIAL-01 退出丢弃未完成详情图片字节 rule: 仅应用进程退出/崩溃后，独立高清详情未校验完成的临时字节安全丢弃；下一次打开重下，不保留跨进程片段或任务。已完成缓存及持久正式下载断点不受影响；应用内仅切换页面不清理。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=103（id 行 :663）choice=A，topic 自标 R09-DETAIL-PARTIAL-01；ledger/rules.jsonl seq 103 textSha256=26cf82cf…；与 seq 1087（DOMAIN_LOC
+- **seq=104** (G-CAND-110, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-CACHE-VERIFY-01 有效缓存免额外图片在线核验
+  - rule: choice: A topic: R09-DETAIL-CACHE-VERIFY-01 有效缓存免额外图片在线核验 rule: 同账号作用域同PID页同版本24小时有效、完整且可信的高清详情缓存再次打开优先直接复用，不为图片本身额外联网；若其他正常流程已证实源变化/权限变化/损坏则安全失效。GM209/210元数据正常访问更新不取消。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json index=104（id 行 :669）choice=A，topic 自标 R09-DETAIL-CACHE-VERIFY-01；ledger/rules.jsonl seq 104 textSha256=a1af7199…；与 seq 1088（DOMAI
+- **seq=594** (GM-012, G=false) [未实现] dep="" | tests(3): tests/integration/crawl/b04-r2-seq90-gate.test.js, tests/integration/platform/works.test.js, tests/unit/platform/works-admission.test.js
+  - topic: 补入新绑定平台账号的历史作品按既有准入和去重规则进入候选；即使严格筛选也允许历史补扫发现的合格作品纳入。
+  - rule: choice: 待核对 rule: 补入新绑定平台账号的历史作品按既有准入和去重规则进入候选；即使严格筛选也允许历史补扫发现的合格作品纳入。
+  - ev: ev：src/server/main.js 组合根注入字面（唯一触发位）：「onAccountAdded: (fact) => onArtistAccountBound(fact),」；src/server/main.js onArtistAccountBound（逐字）：「function onArtistAccou
+- **seq=595** (GM-060, G=false) [未实现] dep="" | tests(0): 
+  - topic: 作品原来源永久失效而另一有效来源仍可用时按P>Y>D寻找可用来源；不要删除已有正式本地原图。
+  - rule: choice: B rule: 作品原来源永久失效而另一有效来源仍可用时按P>Y>D寻找可用来源；不要删除已有正式本地原图。
+  - ev: ev：src/server/platform/failure.js:50-52（逐字：「export function isConfirmedDeletion(outcome) { return classifyOutcome(outcome) === 'permanent'; }」）；src/server/platf
+- **seq=598** (GM-076, G=false) [未实现] dep="" | tests(1): tests/unit/platform/failure.test.js
+  - topic: Q76-C：同一画师同一图片，Pixiv优先来源只是暂时连接失败、尚未确认下架时，封面或高清预览可以临时使用较低优先级的Yande.re（或Danbooru）来源；但正式下载必须坚持等待Pixiv恢复并按既定规则重试，不因临时故障自动改用Y
+  - rule: choice: C rule: Q76-C：同一画师同一图片，Pixiv优先来源只是暂时连接失败、尚未确认下架时，封面或高清预览可以临时使用较低优先级的Yande.re（或Danbooru）来源；但正式下载必须坚持等待Pixiv恢复并按既定规则重试，不因临时故障自动改用Y/D下载。只有Pixiv被可靠确认永久删除/下架时，正式下载才按P＞Y＞D采用仍有效的备选来源。
+  - ev: ev：src/server/platform/failure.js:58-61（逐字：「export function previewFallbackPermitted(failedRow, candidateRow) { if (failedRow.source === candidateRow.source) re
+- **seq=602** (GM-087, G=false) [待依赖] dep=["B05"] | tests(0): 
+  - topic: 旧PID出现新版本，若是后来新出现的有效内容，允许按原DPY新作品规则进入瀑布流。
+  - rule: choice: A rule: 旧PID出现新版本，若是后来新出现的有效内容，允许按原DPY新作品规则进入瀑布流。
+  - ev: ev：src/server/platform/works/admission.js:144-151（逐字：「// 旧 PID 新内容（602）：同一 work 下新版本行，各自保留分辨率与来源关联，不吞并、不改旧行。」「const versionIds = insertVersionRows(existing.work
+- **seq=603** (GM-208, G=false) [未实现] dep="" | tests(1): tests/unit/platform/works-availability.test.js
+  - topic: 当所有来源永久不可访问但本地已有正式原图时，瀑布流仍保留卡片和已下载状态，封面/预览可用本地原图。
+  - rule: choice: A rule: 当所有来源永久不可访问但本地已有正式原图时，瀑布流仍保留卡片和已下载状态，封面/预览可用本地原图。
+  - ev: ev：src/server/platform/works/availability.js:53-57（逐字：「// 603 (1)：全部来源确认永久失效的判定（消费方 B05/B06；作品行不删、无作品级失效标记）。」「function isWorkFullyUnavailable(workId) { const ro
+- **seq=604** (GM-209, G=false) [未实现] dep="" | tests(1): tests/unit/platform/works-metadata.test.js
+  - topic: 正常抓取再访问已收录作品时，已有标签及其他真实存在的元数据发生变化则更新管理资料，不因元数据更新重下载原图或新增重复作品；不做旧作品定期全量回访（GM-210）。
+  - rule: choice: A rule: 正常抓取再访问已收录作品时，已有标签及其他真实存在的元数据发生变化则更新管理资料，不因元数据更新重下载原图或新增重复作品；不做旧作品定期全量回访（GM-210）。
+  - ev: ev：src/server/platform/works/metadata.js:20-24（逐字：「function applyVisit({ workId, source, tags, now: at }) { return withTransaction(db, () => { const existing = 
+- **seq=608** (GM-296, G=false) [未实现] dep="" | tests(0): 
+  - topic: 保留本地已下载图片及作品记录；确认来源删除才标记失效
+  - rule: choice: A rule: 保留本地已下载图片及作品记录；确认来源删除才标记失效
+  - ev: ev：src/server/platform/works/availability.js:40-51（逐字：「// 唯一置失效入口（608 (1)）：只接受「来源确认删除」观测；确认门在 failure.js。」「function confirmSourceDeletion(workSourceId, { outcom
+- **seq=609** (GM-309, G=false) [未实现] dep="" | tests(0): 
+  - topic: 来源网站的同一作品标签发生变动时，下一次正常抓取再次访问该作品后，自动以最新标签更新作品管理资料；不因标签变化重复下载图片或建立重复作品记录。与Q209既有Locked规则一致，Q210所定不额外全量重访旧作品继续有效。
+  - rule: choice: A rule: 来源网站的同一作品标签发生变动时，下一次正常抓取再次访问该作品后，自动以最新标签更新作品管理资料；不因标签变化重复下载图片或建立重复作品记录。与Q209既有Locked规则一致，Q210所定不额外全量重访旧作品继续有效。
+  - ev: ev：src/server/platform/works/metadata.js:49-55（逐字：「const top = priority.pick('tag', isValid); if (top !== source) { return { applied: false, topSource: top }; /
+- **seq=610** (GM-310, G=false) [未实现] dep="" | tests(0): 
+  - topic: 同一画师同一作品在多个来源平台都有标签时，有效标签来源按Yande.re（Y）＞Danbooru（D）＞Pixiv（P）选取最高优先级可用来源；只使用该来源的标签。不混淆图片展示来源P＞Y＞D、画师名称来源Y＞D＞P。
+  - rule: choice: 自定义 Y＞D＞P rule: 同一画师同一作品在多个来源平台都有标签时，有效标签来源按Yande.re（Y）＞Danbooru（D）＞Pixiv（P）选取最高优先级可用来源；只使用该来源的标签。不混淆图片展示来源P＞Y＞D、画师名称来源Y＞D＞P。
+  - ev: ev：src/server/db/migrations/009_platform.sql:55-58（逐字：「INSERT INTO source_priority (dimension, source, position) VALUES ('image', 'P', 0), ('image', 'Y', 1), ('
+- **seq=611** (GM-311, G=false) [未实现] dep="" | tests(0): 
+  - topic: 同一画师同一图片在多个来源平台都有标签时，作品标签只保留当前最高优先级可用来源的标签（Y＞D＞P），不额外保存其他低优先级平台的标签；不将各平台标签合并。此前的来源关联与图片信息不因标签取舍而改变。
+  - rule: choice: B rule: 同一画师同一图片在多个来源平台都有标签时，作品标签只保留当前最高优先级可用来源的标签（Y＞D＞P），不额外保存其他低优先级平台的标签；不将各平台标签合并。此前的来源关联与图片信息不因标签取舍而改变。
+  - ev: ev：src/server/platform/works/metadata.js:37-48（逐字：「// 611 (1)(2)：只落当前最高优先级可用来源那一套标签（Y>D>P；P 为有效最高源时依序取用）。」「function applyTagsFromVisit({ workId, source, tags })
+- **seq=612** (GM-312, G=false) [未实现] dep="" | tests(0): 
+  - topic: 标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能
+  - rule: choice: A rule: 标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能。标签来源优先级Q310（Y＞D＞P）、只保留优先来源标签Q311-B及标签正常抓取更新Q209/Q309继续生效。
+  - ev: ev：node tools/verify-readers.mjs 平台段（metadata/priority 符号均 TEST_ONLY src=0，同 604/609/610 ev）；src/web 全仓无标签展示控件（grep tag 标签于 src/web 渲染层 0 命中——展示域未建）。
+- **seq=613** (GM-329, G=false) [未实现] dep="" | tests(0): 
+  - topic: 当作品标签原最高优先级来源可靠确认永久删除/下架时，保留作品、本地正式原图及既有标签，不额外发起历史标签补抓；直到下一次正常抓取确实再访问该作品时，才按当时Y>D>P顺序取有效最高优先级来源的完整标签替换。暂时性403、限流、网络或登录故障
+  - rule: choice: A · 等下一次正常访问作品时才改用最高有效来源标签 rule: 当作品标签原最高优先级来源可靠确认永久删除/下架时，保留作品、本地正式原图及既有标签，不额外发起历史标签补抓；直到下一次正常抓取确实再访问该作品时，才按当时Y>D>P顺序取有效最高优先级来源的完整标签替换。暂时性403、限流、网络或登录故障不等于永久下架；不跨源拼接标签。
+  - ev: ev：src/server/platform/works/metadata.js:6-7 头注（逐字：「// 永久失效后的标签保留与再访问整体替换（613）由「既有值不动 + 写入时按当时有效最高源」自然成立。」）；src/server/platform/failure.js:48-52（逐字：「// 确认门（595/
+- **seq=811** (GM-119, G=false) [待依赖] dep=["B05"] | tests(0): 
+  - topic: 断网时可凭现有缓存浏览瀑布流，高清预览优先利用已有本地或预览缓存。
+  - rule: choice: A rule: 断网时可凭现有缓存浏览瀑布流，高清预览优先利用已有本地或预览缓存。
+  - ev: ev：src/server/platform/refresh.js:64（逐字：「const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）」）；src/server/platform/refresh.js:
+- **seq=812** (GM-134, G=false) [待依赖] dep=["B08"] | tests(1): tests/integration/platform/812-startup-refresh-lapse-account.test.mjs
+  - topic: 确认平台登录过期时以明显提示提醒用户重新登录。
+  - rule: choice: B rule: 确认平台登录过期时以明显提示提醒用户重新登录。
+  - ev: ev：src/server/platform/accounts/login.js:342-345（逐字：「function markSessionInvalid(platform) { invalidateSession(platform); publish({ type: 'login_invalidated', p
+- **seq=813** (GM-135, G=false) [待依赖] dep=["B06"] | tests(1): tests/unit/platform/sessions.test.js
+  - topic: 平台账号恢复登录后，未完成的合法抓取、下载任务自动恢复。
+  - rule: choice: A rule: 平台账号恢复登录后，未完成的合法抓取、下载任务自动恢复。
+  - ev: ev：src/server/platform/sessions.js:25-38（逐字：「export function activateSession(session) { const wasLapsed = lapsed.has(session.platform); sessions.set(…); lapsed.
+- **seq=814** (GM-174, G=false) [未实现] dep="" | tests(0): 
+  - topic: 软件多实例/多浏览器访问行为保持旧项目现有机制，不擅自更改。
+  - rule: choice: C rule: 软件多实例/多浏览器访问行为保持旧项目现有机制，不擅自更改。
+  - ev: ev：grep -rn "BroadcastChannel|requestSingleInstanceLock|singleton" src/ → 0 命中（不新增面）；缺件登记依据＝fill.json note 19 与 _intake/extracted/R275_D018/09_需求补全与用户裁决/当前仍待核实的
+- **seq=818** (GM-188, G=false) [未实现] dep=["B05","B06"] | tests(0): 
+  - topic: 用户正在使用的前台高清预览/正式下载等优先于不紧急的后台缓存与分析任务。
+  - rule: choice: A rule: 用户正在使用的前台高清预览/正式下载等优先于不紧急的后台缓存与分析任务。
+  - ev: ev：src/server/platform/port-pool.js:176-184 rankOf（逐字同 seq 94 ev）；src/server/platform/refresh.js:65（逐字：「const task = { kind: 'ajax', category: 'catalog', tier: 
+- **seq=822** (GM-212, G=false) [未实现] dep="" | tests(1): tests/unit/platform/config-boundary.test.js
+  - topic: 本地服务网络访问方式、监听地址和端口保持旧项目当前版本，不额外开放局域网访问。
+  - rule: choice: C rule: 本地服务网络访问方式、监听地址和端口保持旧项目当前版本，不额外开放局域网访问。
+  - ev: ev：src/server/config.js:28-29（逐字：「// 822：仅回环绑定——host 恒定 127.0.0.1，不提供环境变量/配置文件覆盖入口（无局域网暴露开关）。」「host: '127.0.0.1',」）；src/server/main.js 监听字面（唯一监听位）：「server.liste
+- **seq=824** (GM-215, G=false) [未实现] dep="" | tests(0): 
+  - topic: 手动启动后端时打开浏览器的方式保持旧版现有逻辑，不额外更改。
+  - rule: choice: C rule: 手动启动后端时打开浏览器的方式保持旧版现有逻辑，不额外更改。
+  - ev: ev：`src/server/main.js` 的「console.log(`R275 访问地址: http://${config.host}:${config.port}/`);」（逐字：「console.log(\`R275 访问地址: http://${config.host}:${config.port}/\`
+- **seq=1036** (G09, G=false) [未实现] dep="" | tests(0): 
+  - topic: 图片瀑布流来源优先级P>Y>D；画师名称来源优先级以更晚用户修订为Y>D>P。两套优先级适用对象不同。
+  - rule: rule: 图片瀑布流来源优先级P>Y>D；画师名称来源优先级以更晚用户修订为Y>D>P。两套优先级适用对象不同。
+  - ev: ev：src/server/db/migrations/009_platform.sql:55-58（逐字同 seq 610 ev——image 维 P,Y,D 与 name 维 Y,D,P 分行）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResol
+- **seq=1044** (G16, G=false) [待依赖] dep=["B08"] | tests(0): 
+  - topic: A02最终补充（覆盖先前P/Y/D均有登录的错误假设）：只有Pixiv(P)及Danbooru(D)有软件内登录功能与相应登录页面；仅当P或D实际登录状态失效时，在右侧栏上端重要提醒区持续显示失效的具体平台及需要重新登录。点击该提醒，进入对
+  - rule: rule: A02最终补充（覆盖先前P/Y/D均有登录的错误假设）：只有Pixiv(P)及Danbooru(D)有软件内登录功能与相应登录页面；仅当P或D实际登录状态失效时，在右侧栏上端重要提醒区持续显示失效的具体平台及需要重新登录。点击该提醒，进入对应平台的既有登录界面；不得为Yande.re(Y)新建不存在的登录入口或同类登录失效提醒。不改变平台登录流程，不增加独立弹窗；重要区固定顺序依G29。
+  - ev: ev：src/server/platform/accounts/login.js:145-150（逐字：「const protocol = PROTOCOLS[platform]; if (!protocol) { const err = new Error('no_login_for_platform'); err.
+- **seq=1072** (RUN-06, G=false) [未实现] dep="" | tests(0): 
+  - topic: 原图源与名称/标签源
+  - rule: title: 原图源与名称/标签源 rule: 正式原图基础三源相对顺序P>Y>D；画师名称及标签Y>D>P；预览临时回退不改变正式图源/原字节/命名。新站点须合法且通过验收才正式启用，K403未解决。 refs: P/Y/D、S03-2、GM310/311、Q76
+  - ev: ev：src/server/platform/failure.js:8-9 头注（逐字：「// - 正式面不改（1072 (2)(4)）：本文件不提供任何改变正式选源的入口——正式面选源只经 priority.js。」「// - 恢复无粘滞（598 (5)）：许可按行状态即时计算，无粘滞状态存储。」）；src/serv
+- **seq=1081** (R09-FRESH-01, G=false) [待依赖] dep=["B04","B05","B06"] | tests(0): 
+  - topic: Pixiv启动查新缓存先显示+后台新鲜性核验
+  - rule: title: Pixiv启动查新缓存先显示+后台新鲜性核验 rule: 每次Grill-me正常启动时，立即从现有有效缓存展示已知Pixiv画师与作品数据，不等待在线作品列表检查完成；同时后台按照现有授权账号/出口隔离、请求限速与前台任务优先级，对本次启动所管理的各Pixiv画师账号的作品列表分别进行一次在线新鲜性核验。旧profile/all缓存即使仍在原6小时TTL内，也不得成为跳过本次在线新鲜性核验的理由；缓存只用于快速展示或必要安全回退。同一次启动对同一稳定Pixiv账号及同一有效身份/授权上下文去重正在进
+  - ev: ev：互认 seq 90 行 loc/ev（同一实现点单一表示；src/server/main.js 启动钩子字面与 src/server/platform/refresh.js:144-152/93-95 原文见 seq 90 ev，此处不重复引文）。
+- **seq=1083** (R09-PORT-01, G=false) [待依赖] dep=["B04","B05","B06"] | tests(0): 
+  - topic: Pixiv全链路8端口池及4备用口安全重试
+  - rule: title: Pixiv全链路8端口池及4备用口安全重试 rule: Pixiv全链路统一采用最多8个候选专用代理端口（旧源码候选7911～7918，实际可用数可能少于8），涵盖画师作品目录与详情Ajax、后台封面、前台高清预览和正式原图传输；图片传输路径不得再人为仅取优先3个合格端口。端口必须经过实际监听、有效Cookie、目标资源访问授权、出口健康、独立IP/账号隔离及当前冷却状态核验；不允许跨账号借用Cookie，端口号多不代表实际独立出口数相同。一次请求在已选端口遭遇可通过合法切换出口处理的失败时，应先在其
+  - ev: ev：互认 seq 92 行 loc/ev（同一实现点单一表示）。
+- **seq=1084** (R09-IMAGE-SHARED-03, G=false) [未实现] dep=["B05","B06"] | tests(0): 
+  - topic: Pixiv封面/预览/正式原图共用图片池每口合计3并发
+  - rule: title: Pixiv封面/预览/正式原图共用图片池每口合计3并发 rule: Pixiv共用图片传输池的所有任务——后台封面、前台高清预览、正式原图下载及其他实际占用同一图片传输池的图片请求——每个经过身份、Cookie/权限、网络与冷却验证的端口，合计最多允许3个正在进行的图片传输。三个槽位属于该端口所有共享图片任务共同争用的总额，不是封面3个加预览3个加原图3个，也不是每个任务类别各3个。最多8个合格端口仍是候选池上限，单端口发生可合法切换的故障后最多顺序尝试4个其他合格Cookie端口（G-CAND-98
+  - ev: ev：互认 seq 93 行 loc/ev（同一实现点单一表示）。；r8/SR3-E02 改判（证据只增不改）：实测本批可运行交付仅端口池槽位/仲裁机制与后台 Ajax（refresh/backfill 的 background 任务）经池；前台高清预览/正式下载（图片传输任务）的生产调用链发起方在 B05/B06、本
+- **seq=1085** (R09-DETAIL-BG-01, G=false) [未实现] dep="" | tests(0): 
+  - topic: 离开高清详情LIFO队列独立受控并行
+  - rule: title: 离开高清详情LIFO队列独立受控并行 rule: 离开后的Pixiv高清详情LIFO专属队列允许多个已打开但未加载完的详情在独立、受控资源预算内并行执行；LIFO仅决定等待中的待启动任务选择顺序，已开始的合法详情任务不因后来者入队被中断；当前详情最高优先、普通图片每口3槽不适用于专属详情、所有合格八口安全重试、正式原图下载公平与账号授权/429/合法限速均保留；不预设固定后台并行数、每口专属槽数或无限并发。详见现行专属MD及16项验收。 decision_ref: G-CAND-103 choice:
+  - ev: DOMAIN_LOCKED.json:1 list[19]（index=20，seq 1085）decision_ref=G-CAND-103、choice=B、status=LOCKED，detail_document 指向 01_现行需求/ 目录下 R09_HD_DETAIL_BACKGROUND…CONTROLL
+- **seq=1086** (G-CAND-108, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-CACHE-TTL-01 24h固定从成功写入起算
+  - rule: title: R09-DETAIL-CACHE-TTL-01 24h固定从成功写入起算 rule: 完整高清详情临时图成功保存并校验后起固定24小时，到期不可命中；反复访问不续期；合法完整替换才重置起点；使用中安全延期回收，不涉及正式原图或长期封面。 decision_ref: G-CAND-108 status: LOCKED
+  - ev: DOMAIN_LOCKED.json:1 list[20]（index=21，seq 1086）id 与 decision_ref 均为 G-CAND-108（域册沿用 G 编号登记）、status=LOCKED；与 seq 102（G_CURRENT index=102，id 行 :657）rule 字段逐字比对 0
+- **seq=1087** (G-CAND-109, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-PARTIAL-01 退出丢弃未完成详情图片字节
+  - rule: title: R09-DETAIL-PARTIAL-01 退出丢弃未完成详情图片字节 rule: 仅应用进程退出/崩溃后，独立高清详情未校验完成的临时字节安全丢弃；下一次打开重下，不保留跨进程片段或任务。已完成缓存及持久正式下载断点不受影响；应用内仅切换页面不清理。 decision_ref: G-CAND-109 status: LOCKED
+  - ev: DOMAIN_LOCKED.json:1 list[21]（index=22，seq 1087）id 与 decision_ref 均为 G-CAND-109、status=LOCKED；与 seq 103（G_CURRENT index=103，id 行 :663）rule 字段逐字比对 0 差异 → 同一规则、同一
+- **seq=1088** (G-CAND-110, G=true) [未实现] dep="" | tests(0): 
+  - topic: R09-DETAIL-CACHE-VERIFY-01 有效缓存免额外图片在线核验
+  - rule: title: R09-DETAIL-CACHE-VERIFY-01 有效缓存免额外图片在线核验 rule: 同账号作用域同PID页同版本24小时有效、完整且可信的高清详情缓存再次打开优先直接复用，不为图片本身额外联网；若其他正常流程已证实源变化/权限变化/损坏则安全失效。GM209/210元数据正常访问更新不取消。 decision_ref: G-CAND-110 status: LOCKED
+  - ev: DOMAIN_LOCKED.json:1 list[22]（index=23，seq 1088）id 与 decision_ref 均为 G-CAND-110、status=LOCKED；与 seq 104（G_CURRENT index=104，id 行 :669）rule 字段逐字比对 0 差异 → 同一规则、同一
+- **seq=1091** (S03-2, G=false) [未实现] dep="" | tests(0): 
+  - topic: 为图片展示来源、画师名称来源、标签来源维护三个彼此独立的可配置图源优先级。P/Y/D已有Locked的相对顺序作为不可破坏的子序列：图片 P > Y > D；名称、标签 Y > D > P。Konachan(K)及其他新增来源可分别插入每一
+  - rule: rule: 为图片展示来源、画师名称来源、标签来源维护三个彼此独立的可配置图源优先级。P/Y/D已有Locked的相对顺序作为不可破坏的子序列：图片 P > Y > D；名称、标签 Y > D > P。Konachan(K)及其他新增来源可分别插入每一种排序中的任意允许位置，允许在设置中调整；三类排序互不强制相同。新增来源尚未实现/尚未验收者不得冒充可用。 name: 
+  - ev: ev：src/server/platform/priority.js:49-60 assertPreservesBaseSubsequence（逐字：「function assertPreservesBaseSubsequence(dimension, nextOrder) { const base = dimensi
+- **seq=1094** (S06, G=false) [未实现] dep="" | tests(1): tests/integration/platform/network-health.test.js
+  - topic: 保留程序级网络健康监测、故障分类、可供本应用使用的代理线路验证与自动切换、失败安全回退功能，将其整合入Grill-me主程序、既定网络请求/下载重试/任务恢复流程；不再保留或原样移植独立Network Guardian守护进程、专属操作页面
+  - rule: rule: 保留程序级网络健康监测、故障分类、可供本应用使用的代理线路验证与自动切换、失败安全回退功能，将其整合入Grill-me主程序、既定网络请求/下载重试/任务恢复流程；不再保留或原样移植独立Network Guardian守护进程、专属操作页面、硬编码环境或与图片管理无关的Codex线路管理。 name: 
+  - ev: ev：src/server/platform/network-health.js:27-35（逐字：「// 线路验证与切换：按候选顺序验证，取第一条健康线路；安全回退＝全部故障时不选任何线路（返回 null，调用方按直连/既有路径处理），不采用已验证故障的线路。」「export async function pickH
+
+## Batch B03 (dep/unimpl = 116)
+- **seq=3** (G-CAND-03, G=true) [待依赖] dep=["B02","B12"] | tests(1): tests/unit/waterfall/1041-cursor-prefix.test.js
+  - topic: 画师列表中已核实来源主页的快捷外链
+  - rule: choice: A topic: 画师列表中已核实来源主页的快捷外链 rule: - 保留画师列表中的来源主页快捷跳转：对于已经可靠核验并保存了来源身份的画师账号，允许直接打开其在Yande.re、Pixiv、Danbooru等现行实际来源站点的画师主页。 - 快捷链接使用已核实的对应来源账号主页；来源不明、证据不足或网址失效时不得臆造或跳转到另一个画师。 - 这是一项方便打开现有已核实主页的操作，不新增自动识别、绑定、合并、拆分或跨站账号修改权限。 - 保留既定画师列表行为和已存在的画师资料展示边界；不借此开启F
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:21（index=3）choice=A，rule 4 段；同向登记 RUN-09（DOMAIN_LOCKED.json:1 list[9]）载该题已结案 回填整改 r8(2026-11-09) 同类筛查改判待依赖：原文主体「允许直接打开其在Yande.re、
+- **seq=10** (G-CAND-14, G=true) [未实现] dep="" | tests(1): tests/unit/platform/m7-negatives.test.js
+  - topic: 不新增一次粘贴多个不同画师的主页链接并批量识别、预览或入库的专门功能，维持旧版单次输入一位画师的主页/作品URL或编号，经核验后识别、人工处理歧义并入库的既有能力。
+  - rule: choice: B topic: rule: 不新增一次粘贴多个不同画师的主页链接并批量识别、预览或入库的专门功能，维持旧版单次输入一位画师的主页/作品URL或编号，经核验后识别、人工处理歧义并入库的既有能力。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:105（index=10）choice=B，rule 单句 回填整改 r9(2026-11-09) 按主控判据 D (甲) 改判：义务①「不新增一次粘贴多个不同画师的主页链接并批量识别、预览或入库的专门功能」＝否定型，缺席可证（扫描 0 命中 + 人工入口两
+- **seq=26** (G-CAND-31, G=true) [未实现] dep="" | tests(1): tests/e2e/artist-panel/row-state.spec.js
+  - topic: 保留原项目各平台画师已知名/历史别名收集、改名记录及现有前端悬停展示能力：web/artist-list.js:144 名称按钮 title 中显示“其他名称”别名列表；app/artist_names.py:remember、seed_a
+  - rule: choice: A topic: rule: 保留原项目各平台画师已知名/历史别名收集、改名记录及现有前端悬停展示能力：web/artist-list.js:144 名称按钮 title 中显示“其他名称”别名列表；app/artist_names.py:remember、seed_aliases、write_records 及名称历史状态；_name_history.md 记录确认的改名时间线。悬停仅显示已知其他名称，不断言悬停展示每次改名的时间/证据。此选择确认既有功能，不新建前端专页，也不进入F17 UI讨论
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:204（index=26）choice=A，rule 单段切四分句：①别名收集／②悬停展示／③改名记录及名称历史状态／④确认的改名时间线（正文「不断言悬停展示每次改名的时间/证据」只豁免②的时间面，不豁免③④）。整改 r7（M7S4-E01）撤销 r6「已核
+- **seq=72** (G-CAND-78, G=true) [未实现] dep="" | tests(1): tests/integration/identity/names.test.js
+  - topic: 增加对某位画师单条明确被人工确认错误的历史别名作“已证伪”处理：此别名不再参与该画师名称搜索及自动身份辅助判断，但原始来源、错误别名记录及人工证伪操作留存可追溯；保留正确别名及历史名、稳定平台UID、人工绑定及画师标准名的原定规则。撤销误标
+  - rule: choice: A topic: rule: 增加对某位画师单条明确被人工确认错误的历史别名作“已证伪”处理：此别名不再参与该画师名称搜索及自动身份辅助判断，但原始来源、错误别名记录及人工证伪操作留存可追溯；保留正确别名及历史名、稳定平台UID、人工绑定及画师标准名的原定规则。撤销误标也应能在安全人工核对后纠正，不得因证伪自动删除原始历史、不自动合并或拆分画师、不恢复被撤销的跨画师错误关联，也不引入G73被否决的自由备注。新增的是对旧FS003-DETAIL-01的证伪状态及搜索/身份判断排除扩展；未在当前静态证据
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:477（index=72）choice=A，rule 单段；跨批引用登记：源 seq 72｜目标 seq 951（FS003）｜最终验收证据所在批 B12tests/integration/identity/names.test.js:25 '72 别名证伪
+- **seq=74** (G-CAND-80, G=true) [待依赖] dep=["B04"] | tests(0): 
+  - topic: 新增画师维度“最近一次成功抓取日期”的只读显示，直接跟在画师列表中该画师名称后，固定YY.MM.DD纯数字格式，例26.10.04（两位年、月、日补零，不附时分）。以该画师某个已确认正常来源的抓取/增量更新确实成功完成的可验证结果为日期来源
+  - rule: choice: A topic: rule: 新增画师维度“最近一次成功抓取日期”的只读显示，直接跟在画师列表中该画师名称后，固定YY.MM.DD纯数字格式，例26.10.04（两位年、月、日补零，不附时分）。以该画师某个已确认正常来源的抓取/增量更新确实成功完成的可验证结果为日期来源；不能以任务排队、开始、运行中、部分失败的未完成任务、下载事件、文件夹修改时间或失败重试时间代替成功；多个来源不等于所有来源完成，只显示最近有据可查的成功日期，不宣称全源覆盖；无可靠历史成功记录则显示“--”。不额外抓取、不新建统计页
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:489（index=74）choice=A，rule 单段 M5 回填(2026-11-09)：义务①「固定 YY.MM.DD、月日补零、无时分」（乙）＝formatFetchDate；②「只取已确认正常来源成功完成的可验证结果，排队/运行/下载/文件夹时间
+- **seq=120** (G-CAND-127, G=true) [未实现] dep="" | tests(2): tests/e2e/artist-panel/row-state.spec.js, tests/e2e/account-buttons-visual.spec.js
+  - topic: F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill
+  - rule: choice: A / SAME_MAIN_ROW__ABNORMAL_PALE_RED__SCANNING_MUTED_BLUE__NO_COLOR_REGRILL topic: F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill rule: F17 UI-04-ROW-STATUS-01：用户选择A，画师列表既有全量重扫状态(GM-223：排队、扫描中、失败重试)和需要人工核对归档的平台账号“账号待确认”(GM-237)，在对应画师条
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:777（index=120）choice=A / SAME_MAIN_ROW…；跨批引用登记：源 seq 120｜目标 seq 629（GM-223）｜B04；源 seq 120｜目标 seq 1092（S04）｜B04；源 seq 120｜目标 seq 1
+- **seq=121** (G-CAND-128, G=true) [未实现] dep="" | tests(0): 
+  - topic: F17 UI-04-ROW-MULTISTATE-01 A：所有真实状态在主行直显；错误文字是可点击按钮，进入与F13右侧同报错完全一致的既有处理区
+  - rule: choice: A / ALL_REAL_STATUSES_INLINE__CLICKABLE_ERROR_TEXT_TO_SAME_F13_HANDLING_DESTINATION topic: F17 UI-04-ROW-MULTISTATE-01 A：所有真实状态在主行直显；错误文字是可点击按钮，进入与F13右侧同报错完全一致的既有处理区 rule: F17 UI-04-ROW-MULTISTATE-01：用户选择**A，所有真实有效的状态均在同一画师主行直接显示为各自简短文字/标签**，即使同一画师同时存在
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:783（index=121）choice=A / ALL_REAL_STATUSES_INLINE…；跨批引用登记：源 seq 121｜目标 seq 653（GM-071）｜B05；源 seq 121｜目标 seq 85（G91）｜B05；源 seq 121
+- **seq=122** (G-CAND-129, G=true) [未实现] dep="" | tests(2): tests/e2e/artist-panel/fast-scroll.spec.js, tests/integration/identity/schema-negative.test.js
+  - topic: F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮窗；全量重扫状态文案规范
+  - rule: choice: DIRECT / right-edge draggable-and-clickable quick-scroll; 40px min; 8px normal 12px hover; 14px hit; muted V5 colors; name-sort drag alphanumeric tooltip; full-rescan exact status naming topic: F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮窗；全量重扫状态文案规范 rule: F17 UI
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:789（index=122）choice=DIRECT / right-edge draggable…；跨批引用登记：源 seq 122｜目标 seq 629（GM-223）｜B04；源 seq 122｜目标 seq 660（GM-137）｜B05；源 se
+- **seq=123** (G-CAND-130, G=true) [待依赖] dep=["B04"] | tests(1): tests/unit/web/routes-m4.test.js
+  - topic: F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情
+  - rule: choice: B / clickable non-error full-rescan statuses -> existing S04 EXACT artist/task detail; NO task actions topic: F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情 rule: F17 UI-04-ROW-NONERROR-CLICK-01（用户选B）：画师列表对应画师真实存在的**非错误“全量重扫排队中／全量重扫中／全量重扫重试中”等进度文字本身可点击、可键盘聚
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:795（index=123）choice=B / clickable non-error…；跨批引用登记：源 seq 123｜目标 seq 1092（S04）｜B04；源 seq 123｜目标 seq 629（GM-223）｜B04；源 seq 123｜目标
+- **seq=144** (G-CAND-151, G=true) [待依赖] dep=["B02","B12"] | tests(2): tests/e2e/account-buttons-interaction.spec.js, tests/e2e/account-buttons-visual.spec.js
+  - topic: 具体故障来源账号按钮淡红；左键主页右键正常/停用处理
+  - rule: choice: DIRECT topic: 具体故障来源账号按钮淡红；左键主页右键正常/停用处理 rule: 用户明确新增故障账号的单账号级视觉与操作：500px画师侧栏中出现可被可信状态定位的故障平台账号时，该账号对应P/Y/D或P1/P2来源按钮采用淡红提示，而非全画师全部账号染红；按钮左键继续打开该账号真正的原平台主页URL；右键显示针对该账号的人工处理界面，只含用户指定的“正常”“停用”动作（其它功能不擅自加入）。人工明确标记正常且该故障状态被合法解决时恢复该账号按钮原本颜色；不得清除同画师其它未解决异常或
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:954（index=144）choice=DIRECT；G-CAND-182（seq 174，同批）正文明确后发覆盖本条按钮配色部分，故本条按剩余有效内容判tests/e2e/account-buttons-interaction.spec.js:63 '1
+- **seq=145** (G-CAND-152, G=true) [待依赖] dep=["B04"] | tests(2): tests/e2e/account-buttons-interaction.spec.js, tests/unit/account-health/probe-plan.test.js
+  - topic: 人工停用账号隐藏来源按钮并进入1/2/4个月主页探活；恢复无额外提醒
+  - rule: choice: DIRECT topic: 人工停用账号隐藏来源按钮并进入1/2/4个月主页探活；恢复无额外提醒 rule: 用户明确规定：某具体来源账号通过右键处理界面被人工标记“停用”后，隐藏该账号在画师列表中的来源按钮；仅隐藏具体按钮，不删除画师、不擦除UID、历史抓取/审核记录，也不影响同画师其他账号。停用账号进入用户指定的1/2/4个月主页探活轮询；未来按既有安全/身份规则核实该账号主页真实恢复可访问时，让同一账号作为新恢复显示的来源按钮重新出现在画师列表，不额外发送恢复提示或新待办。探活间隔和固定30天
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:960（index=145）choice=DIRECT；跨批引用登记：源 seq 145｜目标 seq 855（PF-027）｜B12；源 seq 145｜目标 seq 856（PF-028）｜B12tests/e2e/account-buttons-int
+- **seq=146** (G-CAND-153, G=true) [未实现] dep="" | tests(3): tests/unit/account-health/probe-plan.test.js, tests/integration/account-health/actions.test.js, tests/e2e/account-buttons-interaction.spec.js
+  - topic: 人工停用来源账号主页探活节奏：1个月→2个月→4个月→之后每隔4个月
+  - rule: choice: DIRECT_USER_CLARIFICATION_1_2_4_4_4_REPEATING_INTERVALS topic: 人工停用来源账号主页探活节奏：1个月→2个月→4个月→之后每隔4个月 rule: - 对 G-CAND-152 已授权的“人工停用来源账号”定期主页探活，用户明确后发指定：每一次正式探活之间的间隔依次是1个月、2个月、4个月、4个月、4个月……，第四个月等待间隔永久重复，不是1/2/4/8指数递增，也不是“停用后的第1、2、4、8个月”。 - 仅在假设计时从实际人工停用那一刻
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:972（index=146）choice=DIRECT_USER_CLARIFICATION_1_2_4_4_4_REPEATING_INTERVALS；整改 r7（M7S4-E02）撤销整行已实现：tests/unit/account-health/pro
+- **seq=148** (G-CAND-155, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 停用账号主页探活成功：必须确认回到相同原账号的真实主页
+  - rule: choice: R02=B topic: 停用账号主页探活成功：必须确认回到相同原账号的真实主页 rule: 用户明确选择R02=B：探活成功不是单次HTTP 200；必须验证目标确系已保存的同一平台同一账号的真实主页，排除登录、错误、误重定向或与原账号身份不符的页面。即使主页无公开作品，只要原账号主页身份及可访问性可靠确立也可认定恢复，不额外强制作品列表成功。可信官方平台跳转、URL稳定身份与正常主页结构、合法会话、不同平台独立核验及无法确定时保持不确定状态，依G-CAND-162至G-CAND-165和G-CA
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:983（index=148）choice=R02=Btests/integration/account-health/runner-core.test.js:22 '148/165 后台核验成功恢复隐藏按钮、只关当次主页故障、无额外通知或新待办'（tests
+- **seq=149** (G-CAND-156, G=true) [未实现] dep="" | tests(3): tests/unit/account-health/probe-plan.test.js, tests/unit/account-health/probe-verdict.test.js, tests/integration/account-health/runner-core.test.js
+  - topic: 停用账号探活结果不确定时不消耗轮询阶段
+  - rule: choice: R03=C topic: 停用账号探活结果不确定时不消耗轮询阶段 rule: 用户明确选择R03=C：超时、代理或连接失败、HTTP403/429、可疑重定向及同类无法确认主页真实可用性的观察都视为不确定；不推进G-CAND-153的1→2→4→4……轮询阶段，也不把账号判定正常或已注销。账号按钮继续隐藏，持久保留原观察及计划信息。不确定结果依G158每7天复检，可信404/410判断依G159；其他退避及证据安全条件仍须核实；不能擅自按天高频轮询。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:989（index=149）choice=R03=Ctests/integration/account-health/runner-core.test.js:44 '149/151/173 不确定/暂态结果不推进阶段、不建故障、计划 7 天复检且重启可读回'
+- **seq=150** (G-CAND-157, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 软件离线错过多个主页探活日期后只补检一次并以实际补检时点重排
+  - rule: choice: R04=A topic: 软件离线错过多个主页探活日期后只补检一次并以实际补检时点重排 rule: 用户明确选择R04=A：若软件关机/离线而错过一个或多个探活日期，恢复运行后对该账号仅做一次合法受限补检，不补发每个过期节点的重复请求；补检有可靠结论但主页尚未恢复时，后续计时锚点改为本次实际完成的有效补检时间，使用后续已Locked间隔继续安排。遇到R03=C不确定结果时必须保留阶段，不得以补检动作本身作为有效完成并推进阶段；不确定重试时机依G158每7天复检。跨越多次原计划间隔后，正式阶段按G-C
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:995（index=150）choice=R04=Atests/integration/account-health/runner-core.test.js:108 '150 离线跨多个节点后单次补检只发一个请求，不补发每个过期节点'（tests/ 内 se
+- **seq=151** (G-CAND-158, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-evidence.test.js
+  - topic: 停用来源账号主页探活不确定结果每隔7天复检
+  - rule: choice: R05=A topic: 停用来源账号主页探活不确定结果每隔7天复检 rule: 用户后发明确选择R05=A：对于探活时出现超时、连接/代理故障、403/429、无法确认主页身份、可疑跳转等不确定结果，保持账号停用及当前正式轮询阶段，不将本次作为“已完成且未恢复”；原则上7天后再次安全复检，此后每次仍不确定则继续每隔7天复检直到获得可信结论。必须优先遵守平台Retry-After/明确更长等待要求、已Locked网络限速和合法并发保护，不允许为了7天节奏绕开429限流，也不自动在启动时高频尝试。更长
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1001（index=151）choice=R05=A；正文自述更长等待的计算与大量账号节流仍待 Grill，本批不填tests/integration/account-health/runner-evidence.test.js:36 '151 真实 42
+- **seq=152** (G-CAND-159, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 经可信核对的账号主页404/410可算本轮有效“仍未恢复”
+  - rule: choice: R06=A topic: 经可信核对的账号主页404/410可算本轮有效“仍未恢复” rule: 用户明确R06=A：若确已针对所保存原平台原账号主页发出真实请求，且得到可信、不受明显代理/拦截/错误重定向污染的HTTP404或410，可认定本次有效“仍未恢复”：对应按钮继续隐藏，按已Locked正式轮询阶段计算后续检查；不要求必须再获得站点明确文字声明。仅指本次主页不可访问的结论，不能证明账号永久注销，不授权解绑、删除、判定画师不存在；作品404/作者列表接口404不得冒充主页404。证据无法核实
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1007（index=152）choice=R06=A；正文末存在重复句号，按逐字原文保留、未改写tests/integration/account-health/runner-core.test.js:10 '152/166 可信主页 404 归并单一主待
+- **seq=153** (G-CAND-160, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/probe-plan.test.js
+  - topic: 长时间离线补检一次后根据停用以来经过时间决定正式等待档位
+  - rule: choice: R07=B topic: 长时间离线补检一次后根据停用以来经过时间决定正式等待档位 rule: 用户明确R07=B：继续遵守R04=A：离线错过多个计划检查点时只补检一次；若补检可信且仍未恢复，后续正式轮询阶段按人工停用以来已经过的总时间对应的1→2→4→4…原定阶梯选择，不按实际已完成正式检查次数重走早期短间隔，也不重新从30天开始；具体新计时锚点仍是这次有效补检完成时刻。示例：停用240天后有效补检仍未恢复，已经跨过累计30/90/210天节点，因此使用下一档120天，从第240天算，下一次第3
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1013（index=153）choice=R07=Btests/unit/account-health/probe-plan.test.js:100 '153 按停用以来总时长选档：240 天→下一档 120 天→下次第 360 天'（tests/ 内 s
+- **seq=155** (G-CAND-162, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 停用账号主页探活：允许同一官方域名内确认原账号的合法跳转
+  - rule: choice: H01=B topic: 停用账号主页探活：允许同一官方域名内确认原账号的合法跳转 rule: 用户本轮选择H01=B：对停用账号进行主页探活时，允许同一受信官方平台域名内的合法URL重定向，例如语言参数、正常路径规范化；前提是最终确认为此前保存的同一平台、同一账号的真实主页，并遵守R02=B与H02=A。不得凭“最终返回200”或只看最初请求URL自动恢复；跳去登录页、错误页、验证码页、不同账号或无法辨认的页面一律不能当恢复成功。跨域名/官方域名迁移的可信核验机制没有选择H01=C，不从B扩展为自
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1025（index=155）choice=H01=B；09_需求补全与用户裁决/当前仍待核实的需求缺口.md 第 2 行把平台实际 UID、主页路径、官方跳转取证列为待验证事实tests/integration/account-health/runner-
+- **seq=156** (G-CAND-163, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/probe-verdict.test.js
+  - topic: 停用账号主页探活：官方最终URL中的既存账号标识与正常主页结构共同核验
+  - rule: choice: H02=A topic: 停用账号主页探活：官方最终URL中的既存账号标识与正常主页结构共同核验 rule: 用户选择H02=A：只有核对最终响应来自可信官方平台、最终网址所对应的账号ID/稳定身份标识与先前保存的账号一致，并可靠判明页面是正常的账号主页结构而非登录/错误/验证码/拦截页时，才可作为R02=B的原账号主页恢复证据。用户没有选择H02=B/C，不额外规定必须从页面正文/资料API读取单独UID，亦不凭用户名/头像近似认定身份。对不具稳定ID网址或正常主页结构无法核实的平台，不得以形式上
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1031（index=156）choice=H02=Atests/unit/account-health/probe-verdict.test.js:142 '156 三条件缺一即失败：官方平台 / 稳定标识 / 主页结构'（tests/ 内 seq 命名用
+- **seq=157** (G-CAND-164, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/probe-verdict.test.js
+  - topic: 主页探活遇登录需求：允许复用程序已有且合法授权的会话核实
+  - rule: choice: H03=B topic: 主页探活遇登录需求：允许复用程序已有且合法授权的会话核实 rule: 用户选择H03=B：优先可按合法公开主页核验；访问需要登录时仅可复用应用已经存在、明确授权、当前仍可合法使用的会话来核验原账号主页身份。没有可用会话、登录失效、出现验证码、脚本渲染或阻断使页面身份不可核实时，不因HTTP200自动恢复，不自行新增自动登录、模拟绕过验证码、绕过访问控制或擅自使用其他账号凭证。结果按R03=C不确定并依R05=A安全复检；网页渲染新设施不因本选择自动获批，H03=C未选。不得
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1037（index=157）choice=H03=Btests/unit/account-health/probe-verdict.test.js:162 '157 需登录且无可用会话判不确定，不新增自动登录/不绕验证码/不借他人凭证'；全量绿 artif
+- **seq=158** (G-CAND-165, G=true) [未实现] dep="" | tests(2): tests/unit/account-health/probe-verdict.test.js, tests/integration/account-health/runner-core.test.js
+  - topic: Pixiv/Yande/Danbooru等不同来源采用独立的原平台同账号主页核验规则
+  - rule: choice: H04=B topic: Pixiv/Yande/Danbooru等不同来源采用独立的原平台同账号主页核验规则 rule: 用户选择H04=B：停用账号探活不能把Pixiv的UID路径/接口检验模板套用到全部P/Y/D来源；每个平台须使用它真实可信的主页、作品作者或来源标识和官方URL结构，分别判断是否返回已保存的同一账号或同一可识别主体的真实主页，遵守H01=B、H02=A、H03=B及R02=B。若平台/来源类型无可靠的账号式主页标识或不能确认同一主体，保持停用且结果为不确定，不可仅以网页可访问
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1043（index=158）choice=H04=B；正文末句自述各平台判定细则尚 PENDINGtests/integration/account-health/runner-core.test.js:140 '158 P/Y/D 三平台各自独立核验（本
+- **seq=159** (G-CAND-166, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 人工标记正常时已在途的旧停用探活请求可自然结束，但不得影响账号
+  - rule: choice: M01=B topic: 人工标记正常时已在途的旧停用探活请求可自然结束，但不得影响账号 rule: 用户选择M01=B：当同一来源账号的人工“正常”确认成功并持久保存后，旧停用探活队列中尚未启动的检查一律失效，不再执行为旧停用计划安排的请求；已发起的在途探活可以自然结束，但不允许其返回结果改变当前账号的正常/停用状态、按钮颜色、显示隐藏或当前轮询计划。此规定仅处理旧任务，不赋予账号未来异常的豁免权；结果是否记录受M02=A约束。具体任务版本/身份校验仍是实现细则，Grill阶段不开发。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1049（index=159）choice=M01=Btests/integration/account-health/runner-core.test.js:60 '159/160/164/168 人工状态变更后旧在途结果作废、仅留含账号关联的作废审计'（
+- **seq=160** (G-CAND-167, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/actions.test.js
+  - topic: 人工状态改变后过期的旧探活响应需保留作废审计记录
+  - rule: choice: M02=A topic: 人工状态改变后过期的旧探活响应需保留作废审计记录 rule: 用户选择M02=A：在途旧探活于人工状态变更后返回，包括原主页404/410或恢复成功等，不作为新的当前状态或新的异常处理证据；保留可核查的事件时间、账号关联及“结果已作废/因人工状态已改变而无效”的审计记录，不修改正常按钮、停用隐藏、轮询或人工待办。审计记录不得伪装成目前仍有效的404告警；需辨别旧请求启动时间与新的独立故障观察，不能因记录旧404而立即重新触发处理。细节后续Grill。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1055（index=160）choice=M02=Atests/integration/account-health/actions.test.js:34 '160/172 界面写/读操作不触发网络请求、只读本地记录（裁定三）'（tests/ 内 seq 
+- **seq=163** (G-CAND-170, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/actions.test.js
+  - topic: 人工标记正常或探活确认恢复不构成永久豁免；此后再次可信404仍进入原处理区
+  - rule: choice: DIRECT_LATER_OVERRIDE topic: 人工标记正常或探活确认恢复不构成永久豁免；此后再次可信404仍进入原处理区 rule: 用户后发明确：“人工提交探活成功也不是免死金牌，探活标记可用后，账号再次被判定404仍进入处理区”。对某具体来源账号，在人工合法标记正常、人工确认探活成功或后台合规探活核实恢复后，仅清除或结束当次已解决故障与旧停用轮询，绝不添加永久白名单、不屏蔽后续账号级异常。此账号以后再次出现新的、与其身份可靠绑定并符合现行规则的404故障时，仍须通过原F13/已Loc
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1076（index=163）choice=DIRECT_LATER_OVERRIDE；整改 r7（M7S4-E02）撤销整行已实现：tests/integration/account-health/actions.test.js:105 等 6 例覆盖①人
+- **seq=164** (G-CAND-172, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 人工停用与后台自动探活恢复同时发生时，人工状态变更优先
+  - rule: choice: T02=A topic: 人工停用与后台自动探活恢复同时发生时，人工状态变更优先 rule: 用户选T02=A：对同一具体来源账号，人工已确认并成功持久化的新停用状态优先于旧轮次/旧状态下启动的自动探活恢复结果。自动恢复的过期成功响应不能覆盖新停用、不能让隐藏的按钮重新显示，也不能删除该停用计划。与M01=B/M02=A关于人工正常覆盖旧在途探活的原则一致；旧响应是否按此前审计规则记录应由实际事件归属判断，不得把旧数据当作新操作。用户没有选择“最后保存的任何结果胜出”或无条件暂停所有自动探活。需要能
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1079（index=164）choice=T02=Atests/integration/account-health/runner-core.test.js:82 '164 旧轮次仍未恢复结果也不得覆盖新停用、不得新建 404 待办'（tests/ 内 s
+- **seq=165** (G-CAND-173, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/faults.test.js
+  - topic: 自动探活成功恢复账号后，仅关闭被证明确已解决的主页故障
+  - rule: choice: T03=A topic: 自动探活成功恢复账号后，仅关闭被证明确已解决的主页故障 rule: 用户选T03=A：可靠探活确认原账号主页恢复并按现行规则恢复隐藏按钮时，只把该次主页不可用问题标为已解决，不自动清理同一画师/同一UID其他独立的来源归属、作品数据或人工核对待办；其它故障仍按原F13/GM237/G127/G128规则显示并等待各自处理。按钮恢复可见不意味着整行异常标色一律消失，不授予永久豁免；G170未来新的可信404仍走现有处理流程。该决定没有授权增加新审核入口或修改任何现有故障判定。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1085（index=165）choice=T03=Atests/unit/account-health/faults.test.js:102 '165 恢复只把该次主页故障标已解决，其它账号/来源/故障保留'；全量绿 artifacts/B03/fillb
+- **seq=166** (G-CAND-174, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/faults.test.js
+  - topic: 同账号同类未解决404故障归并为一个主待办，逐次有效404留事件历史
+  - rule: choice: T04=B topic: 同账号同类未解决404故障归并为一个主待办，逐次有效404留事件历史 rule: 用户选T04=B：同一账号、同一故障类型处于未解决状态时，处理区只保留一个主待办，后续符合既有证据规则的每次新可信404作为独立时间顺序事件附在该主待办的历史中，可跟踪发生次数与最近时间，不为每次404重复创建独立可处理的主待办。复用既有F13路径，与N01=A同对象同类型合并及G170新404仍可重新处理兼容；主待办已处理完又发生新故障时使用既有复发规则，不把新故障永久吞掉。不得将普通作品4
+  - ev: 写入链无生产调用方：recordTrusted404（faults.js:24）唯一调用点在 probe-runner.js:51，而 createProbeRunner 仅在 account-health/routes.js:12 构造、runProbe/deliverResult 无生产调用方（全 src/ gre
+- **seq=167** (G-CAND-175, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 人工确认账号正常后的自动可用性检测暂停改为滚动24小时，覆盖G171的UTC+8每日日期门控
+  - rule: choice: DIRECT_LATER_OVERRIDE_ROLLING_24H topic: 人工确认账号正常后的自动可用性检测暂停改为滚动24小时，覆盖G171的UTC+8每日日期门控 rule: 用户最新后发决定“改为24小时吧，只要是日期都麻烦”。正式覆盖G171里“按UTC+8自然日当日有效、一天判定一次日期、午夜跨日解除保护”的全部计日方式；先前本机日期、UTC+8日历日期方案均只留历史，不再作为有效实施要求。对人工选择正常/可用并按M04=B成功持久保存的同一个来源账号，从本次人工正常成功生效时刻开
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1097（index=167）choice=DIRECT_LATER_OVERRIDE_ROLLING_24H；G-CAND-171 属 G557 完全失效清单第 6 项（RULE_PRECEDENCE_G557.json 第 7 键），其日界表述由本条正文
+- **seq=168** (G-CAND-176, G=true) [未实现] dep="" | tests(1): tests/integration/account-health/runner-evidence.test.js
+  - topic: 人工标注正常前在途的非停用探活自动账号可用性检查可结束但结果作废审计
+  - rule: choice: K01=A topic: 人工标注正常前在途的非停用探活自动账号可用性检查可结束但结果作废审计 rule: 用户选择K01=A。对于人工对同一来源账号右键确认“正常/可用”并依M04=B持久保存成功之前已发起的其它自动账号可用性检测（不只旧停用探活），请求允许自然完成，但迟到结果必须标记作废，仅作为带有旧请求身份和时间的审计记录，不得更新账号状态、重新触发404待办、把按钮变淡红/隐藏或覆盖24小时保护。人工确认后的新独立合规有效404仍遵循G170及现有F13流程；普通正常作品抓取/下载不被这项探
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1103（index=168）choice=K01=Atests/integration/account-health/runner-evidence.test.js:10 '168 作废审计落库保留旧请求身份与旧请求时间（数据库读回，r3 / FR-M3-
+- **seq=169** (G-CAND-177, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/human-actions.test.js
+  - topic: 滚动24小时保护直接使用电脑系统时间与持久保存的人工确认时间差，不做额外时间校验
+  - rule: choice: K02=B topic: 滚动24小时保护直接使用电脑系统时间与持久保存的人工确认时间差，不做额外时间校验 rule: 用户选择K02=B。24小时门控仅在人工“正常/可用”成功持久化后生效；保存其成功生效时间，软件重启后仍能基于现有已保存时间与电脑当前系统时间计算滚动24小时是否结束。用户明确选择不对人为修改系统时钟、时钟跳跃或时间错误进行额外校验、不引入网络校时或强制等待逻辑；时钟跳变可能导致保护提前结束/延后，是选择的已知取舍。G175滚动24小时与非日历日规则不变；本规则仅回答24小时保护时
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1109（index=169）choice=K02=Btests/unit/account-health/human-actions.test.js:144 '169 冷却重启后仍可按已存时间与系统时间判定，不引入校时'（tests/ 内 seq 命名用例共
+- **seq=171** (G-CAND-179, G=true) [未实现] dep="" | tests(1): tests/unit/account-health/human-actions.test.js
+  - topic: 人工正常后的滚动24小时内暂停同账号全部专门自动可用性核验，不阻断正常抓取下载
+  - rule: choice: K04=B topic: 人工正常后的滚动24小时内暂停同账号全部专门自动可用性核验，不阻断正常抓取下载 rule: 用户选择K04=B。G175的24小时保护适用于本来源账号新发起的专门账号主页可用性检测、现有账号级来源可用性/有效性核查等用于判断账号是否可用的自动检查；不能仅保护主页探活而容许另一路账号级自动探测绕过。保护不跨越到同画师其它账号/其它平台，不能暂停正常作品抓取、作品详情/列表读取、现有合法下载与正常处理，也不能直接吞掉正常抓取自然产生且依原F13规则应保留的真实错误。K01=A约
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1121（index=171）choice=K04=Btests/unit/account-health/human-actions.test.js:165 '171 24 小时保护覆盖同账号全部专门可用性核验（单一门），不跨账号'（tests/ 内 seq
+- **seq=172** (G-CAND-180, G=true) [待依赖] dep=["B08"] | tests(2): tests/integration/account-health/actions.test.js, tests/unit/account-health/faults.test.js
+  - topic: 同一真实故障在画师列表和F13右侧提醒栏共享处理状态，一侧成功处理两侧同步撤销对应提醒
+  - rule: choice: DIRECT_CROSS_SURFACE_SHARED_ISSUE_SYNC topic: 同一真实故障在画师列表和F13右侧提醒栏共享处理状态，一侧成功处理两侧同步撤销对应提醒 rule: 用户明确新增：“同一个问题，出现在画师列表和右侧边栏，只要一边处理了，另一边的提醒或变化也会一起消失”。这里两个可见入口必须通过已有F13/GM的同一实际故障ID（含对应画师、平台账号、任务、故障种类与既有主待办）指向同一处理对象，不得创建两套相互独立的待办/归档状态。同一故障通过画师列表错误文字、故障账号右键
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1127（index=172）choice=DIRECT_CROSS_SURFACE_SHARED_ISSUE_SYNC；跨批引用登记：源 seq 172｜目标 seq 1103（S10-2，F13 处理入口）｜B08tests/integration/ac
+- **seq=173** (G-CAND-181, G=true) [待依赖] dep=["B08"] | tests(3): tests/e2e/account-buttons-visual.spec.js, tests/integration/account-health/runner-core.test.js, tests/unit/account-health/probe-verdict.test.js
+  - topic: 尚未完成既有多次多端口可靠账号故障确认时不进入人工处理或故障标红
+  - rule: choice: DIRECT_LATER_OVERRIDE_TRANSIENT_AUTO_RECOVERY_NOT_HUMAN_FAULT topic: 尚未完成既有多次多端口可靠账号故障确认时不进入人工处理或故障标红 rule: 用户明确修正此前F01的错误前提：处于自动恢复/多端口多次核查中的暂时账号可用性异常、尚未达到既有可信404/账号故障判定条件，不应直接进入F13人工处理流程，也不得仅因该暂时状态将账号按钮标成故障红色。是否确实账号故障只按现行Locked流程核验；不新增404次数、端口阈值，不把作品4
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1133（index=173）choice=DIRECT_LATER_OVERRIDE_TRANSIENT_AUTO_RECOVERY_NOT_HUMAN_FAULT；正文「F01旧例撤销」是对自身前提的修正，不构成整条失效；跨批引用登记：源 seq 173
+- **seq=184** (G-CAND-192, G=true) [未实现] dep="" | tests(2): tests/e2e/account-buttons-visual.spec.js, tests/e2e/account-buttons-interaction.spec.js
+  - topic: 账号按钮悬停显示故障类别、简要原因和人工处理必要性
+  - rule: choice: V11=B topic: 账号按钮悬停显示故障类别、简要原因和人工处理必要性 rule: V11=B：悬停故障/待确认账号按钮时，以精简提示解释真实故障类型、可核实的简短原因，以及是否已进入需要人工处理的状态；详细记录继续右键进入既有F13处理入口。G181尚未完成多端口多次可靠核验的自动恢复阶段不得凭临时错误误标成已确认账号故障或人工待办；原因缺失时不得编造；已Locked左键跳转来源主页、右键正常/停用语义不变。
+  - ev: tests/e2e/account-buttons-interaction.spec.js:171-185/:201-221 真实导航断言（hash＋review-workbench 可见）；account-buttons-visual.spec.js:222-236 只断言子串抓不住常量；结论：第三要素为 Sourc
+- **seq=186** (G-CAND-194, G=true) [未实现] dep="" | tests(0): 
+  - topic: 解决画师最后人工待办后自动定位下一位待办画师
+  - rule: choice: E02=B topic: 解决画师最后人工待办后自动定位下一位待办画师 rule: E02=B：在异常筛选中，某画师最后一条真实待人工处理事项成功保存/解决后，该画师立即退出异常筛选结果；自动定位当前筛选结果中下一位仍有待办的画师，使其处于可见位置，不得因此自动执行处理、审核或账号操作。定位以G150唯一画师集合和L02=B最新新增人工待办优先排序为基准，不虚构无待办的画师。右侧F13按此前F04=B处理当前事项后可自动显示下一项待办；两处都遵守G180相同故障联动，不得通过左侧滚动抢走右侧活动处理
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1211（index=186）choice=E02=B；正文所引 L02=B 在 ledger/rules.jsonl 实测无同编号记录（全表 id 检索 0 命中），登记为悬空引用、不代拟规则 M5 回填(2026-11-09)：①「最后待办解决后该画师立
+- **seq=187** (G-CAND-195, G=true) [未实现] dep="" | tests(0): 
+  - topic: 异常筛选入口不常显数量，筛选结果区域显示真实画师数
+  - rule: choice: E03=C topic: 异常筛选入口不常显数量，筛选结果区域显示真实画师数 rule: E03=C：500px画师列表的异常筛选入口默认仅以文字/图标标识筛选，不常驻数字计数；启动筛选后，在列表范围内显示当前符合G150条件的实际画师数量，同一画师多个待办只计一次。该数量不是账号数、原始错误事件数、F13未读数或通知卡片数，不得覆盖N12=A的未读统计口径。无符合画师时如实表示空结果，不虚构待办。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1217-1220（index=187）choice=E03=C，rule 3 段；整改 r9（E03 同型传导）撤销整行已实现：读取失败被当空集（二审 r5 §3 B2 同点：用例不证明失败响应仍保持真实集合），同型细节单处表示见 seq 192。用例 e
+- **seq=188** (G-CAND-196, G=true) [未实现] dep="" | tests(0): 
+  - topic: 新增人工待办实时插入异常筛选并轻提示新增数量，不强制跳转
+  - rule: choice: E04=C topic: 新增人工待办实时插入异常筛选并轻提示新增数量，不强制跳转 rule: E04=C：异常筛选已开启时，后台出现新的、经原有规则确认的人工待办，相关画师实时加入或更新筛选结果，并按已定L02=B“最近新建人工待办优先”顺序调整；依后发R275-GRILL-D017用户澄清：此项“新增N位待确认画师”变化提醒统一展示在既有右侧通知栏的普通通知区，依GENERAL G28—G30、N01—N19的已读、分组、状态更新、清理及重启规则处理；F17左侧只更新真实画师列表、异常筛选、行内
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1223-1228（index=188）choice=E04=C；D017 见 09_需求补全与用户裁决/R275-GRILL-D017_用户澄清.json；跨批引用登记：源 seq 188｜目标 seq 1052—1059（G28、G30、N01—N19）
+- **seq=190** (G-CAND-198, G=true) [未实现] dep="" | tests(0): 
+  - topic: 左右两侧下一待办独立前进、不强行统一当前画师
+  - rule: choice: E06=A topic: 左右两侧下一待办独立前进、不强行统一当前画师 rule: E06=A：同一画师最后人工待办成功处理后，左侧依G194 E02=B在真实异常筛选排序集合中定位下一个待处理画师；右侧F13依既有F04=B切换其通知分组内下一个真实未解决待办。两者可能对应不同画师，允许各自独立保持所选对象，不强行让右侧跟随左侧，或让左侧跟随右侧。仍须按G180共享同一主待办状态即时同步，单独定位或打开下一项不自动执行任何审核、停用、取消或重新抓取；不可抢走对方正在输入或处理的焦点。
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1235-1240（index=190）choice=E06=A。整改 r9（E06）撤销待依赖改判未实现：原件首段左侧定位是本批义务，不能记「等 B08」。用例 exception-filter 186/194 未覆盖等长成员替换与 viewing=首位场
+- **seq=191** (G-CAND-199, G=true) [未实现] dep="" | tests(0): 
+  - topic: 异常筛选新增提示按新进入列表的画师数量统计
+  - rule: choice: E07=B topic: 异常筛选新增提示按新进入列表的画师数量统计 rule: E07=B：G196 E04=C异常筛选实时更新中的简短新增数字，以本次更新真正新进入G150异常画师集合的不同画师数量为准；同一画师新产生2个独立待办而该画师已在筛选内，不计为新增画师；新增多项待办的同一新画师只算1人。同一主待办附加404历史也不能算新增对象。该提示不等于G195筛选内总人数或F13 N12未读卡片数；既有画师新增待办仍实时更新其状态与L02=B排序。后发G201/E09=B已确定：仅已有筛选画师产
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1241（index=191）choice=E07=B M5 回填(2026-11-09)：义务①「新增数字＝本次真正新进入集合的不同画师数」②「已在集合内画师新增 2 待办不计、同一新画师多项只算 1 人」③「同主待办附加 404 历史不算新增」④「该数≠
+- **seq=192** (G-CAND-200, G=true) [未实现] dep="" | tests(1): tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js
+  - topic: 异常筛选最后一位待办画师处理完后自动回普通画师列表
+  - rule: choice: E08=C topic: 异常筛选最后一位待办画师处理完后自动回普通画师列表 rule: E08=C：当前开启G150异常筛选时，最后一位确有人工待办的画师所有有效待办均成功处理并持久保存，实时筛选集合变为0后自动结束异常筛选模式，回到普通画师列表，不残留已经解决的异常画师或虚假数量。不应触发任何额外人工处置、账号抓取、扫描或更改画师勾选。遵守G193 E01=B搜索互斥与G197 E05=B关键词非生效草稿保留；异常筛选真实清零自动退出时依D002恢复之前名称搜索，限D003所规定的同次运行有效草
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1247-1252（index=192）choice=E08=C；D002=A、D003=A 见 09_需求补全与用户裁决 同编号裁决文件。整改 r9（E03）撤销整行已实现：「成功处理并持久保存」前置在读取失败分支不成立（虚假清零）。用例 exceptio
+- **seq=193** (G-CAND-201, G=true) [未实现] dep="" | tests(0): 
+  - topic: 异常筛选已有画师新增待办仅更新状态排序，不弹新增人数提示
+  - rule: choice: E09=B topic: 异常筛选已有画师新增待办仅更新状态排序，不弹新增人数提示 rule: E09=B：异常筛选已开启且没有任何新画师进入真实人工待办筛选集合时，即使已有画师新产生另一项独立、有效人工待办，也只实时更新该画师的问题状态、行内提醒及L02=B的最近新建待办排序，不出现新增画师数短提示，也不出现“新增0位画师”或其他替代弹窗。F13原有真实通知仍按N01—N16各自处理；G180两处同步不变。本决定为G196 E04=C在“新增画师数量为零”情形的后发明确细化，不禁止原有F13通知更
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1253-1258（index=193）choice=E09=B。整改 r9（E03+E04）撤销整行已实现：排序段引用 188、读取失败段引用 192，本行不重复展开。用例 exception-filter 193 只覆盖成功路径与缺席断言。
+- **seq=194** (G-CAND-202, G=true) [未实现] dep="" | tests(0): 
+  - topic: 当前画师最后待办解决后自动定位相邻下一位；末尾定位前一位
+  - rule: choice: E10=C topic: 当前画师最后待办解决后自动定位相邻下一位；末尾定位前一位 rule: E10=C：在G194 E02=B规定的当前画师最后有效人工待办成功处理且该行退出异常筛选后，若剩余画师非空，优先定位原列表位置相邻的下一位真实待办画师；若处理的是列表末尾，则定位剩余列表中相邻前一位，不自动循环回顶部。仍遵守L02=B按最近新建待办排序、G129滚动真实集合及G198 E06=A左右两侧可各自定位、不得抢右侧F13输入焦点。列表动态重排时如何确定相邻锚点仍可继续Grill，不擅自指定额外
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1259（index=194）choice=E10=C；正文末句自述相邻锚点算法仍可继续 Grill M5 回填(2026-11-09)：①「优先相邻下一位、末尾退前一位、不循环回顶」（乙）＝forward+backward 拼接取首个命中；②「遵守真实集合
+- **seq=195** (G-CAND-203, G=true) [未实现] dep="" | tests(0): 
+  - topic: 用户点击新增异常画师提示可定位最新新增画师，不打开F13
+  - rule: choice: E11=B topic: 用户点击新增异常画师提示可定位最新新增画师，不打开F13 rule: E11=B：异常筛选中由G196 E04=C及G199 E07=B产生“新增N位待确认画师”简短提示时，仅在用户主动点击提示后，才将左侧画师列表滚动定位到本次最新进入筛选集合的真实画师。不得因提示出现而自动跳转；点击不改变画师勾选或选中状态、不打开右侧F13、不启动处置或账号检测，不影响右侧正在处理的焦点。后发R275-GRILL-D016=B已锁定：若一次真实后台更新使多位不同画师新进入当前F17异常筛
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1265（index=195）choice=E11=B；D016=B 见 R275-GRILL-D016_用户裁决.json，D017 见 R275-GRILL-D017_用户澄清.json；跨批引用登记：源 seq 195｜目标 seq 385—424（G
+- **seq=196** (G-CAND-204, G=true) [未实现] dep="" | tests(0): 
+  - topic: 后台自动解决最后异常画师待办，自动退出筛选并一次性简短提示
+  - rule: choice: E12=C topic: 后台自动解决最后异常画师待办，自动退出筛选并一次性简短提示 rule: E12=C：异常筛选已开启时，如果后台根据既有可靠判定与合法处理流程使最后一名筛选画师的最后有效人工待办真实解决、筛选集合归零，则自动退出异常筛选并返回普通画师列表，同时在**F17画师列表当前可见的画师结果区域最上端**显示一次短暂说明“待确认事项已全部解决”或同义信息，持续**3秒**后自动消失。此提示属于左侧画师列表内的临时UI提示，锚定当下可见列表区域顶部，不要求把列表滚动到全部画师的首行、不抢
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:1271-1276（index=196）choice=E12=C；D018 见 09_需求补全与用户裁决/R275-GRILL-D018_用户裁决及位置时限澄清.json；D002=A、D003=A 同目录。整改 r9（E03）撤销整行已实现：虚假清零触发「
+- **seq=465** (G-CAND-486, G=true) [待依赖] dep=["B02","B04"] | tests(1): tests/e2e/artist-panel/other-sources.spec.js
+  - topic: F17未来多源：画师主行P/Y/D旁紧凑其他来源入口，点开就近浮层
+  - rule: choice: A topic: F17未来多源：画师主行P/Y/D旁紧凑其他来源入口，点开就近浮层 rule: - 【F17画师行未来低频来源入口／用户选择A】在已Locked的500px覆盖式画师选择侧栏中，普通画师**名称所在主行**的合法P/Y/D来源主页快捷按钮旁（遵守画师勾选、真实任务状态、抓取日期、原来源管理“＋”、右侧快速定位滑块和现行长名称布局），给该画师已有真实记录的**其他来源**增加一个**紧凑的单一入口**。用户明确选择A：点击该入口，在该画师条目附近打开一个就近的**“其他来源”浮层**
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4184（index=465）choice=A，rule 4 段；跨批引用登记：源 seq 465｜目标 seq 331—335（G345—G349）｜B04；源 seq 465｜目标 seq 208（G216）｜B04；源 seq 465｜目标 seq 4
+- **seq=466** (G-CAND-487, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17其他来源浮层：一源一条，单一来源内多独立账号按钮自动换行
+  - rule: choice: A topic: F17其他来源浮层：一源一条，单一来源内多独立账号按钮自动换行 rule: - 【F17其他来源浮层内同一低频来源多账号溢出／用户选择A】在G486确认的“其他来源”就近浮层中，用户打开后依G349把每个真实已接入、验收的低频来源**独立纵向排列，每个来源占一个来源条目**。如果**同一来源**下同一画师有多个可证实的独立账号/主页快捷按钮（假设K1/K2/K3等，但未验收前不得实际生成K），则在该来源自己的条目范围内使按钮**自然自动换行、逐个完整显示**，保持正常可读性，必要时
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4195（index=466）choice=A，rule 3 段；跨批引用登记：源 seq 466｜目标 seq 331—335（G345—G349）｜B04；源 seq 466｜目标 seq 1092（S04）｜B04 M5 回填(2026-11-09)：
+- **seq=467** (G-CAND-488, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17未来其他来源浮层整体超高时限制可见高度并内部纵向滚动
+  - rule: choice: A topic: F17未来其他来源浮层整体超高时限制可见高度并内部纵向滚动 rule: - 【F17未来多源浮层整体超高／用户选择A】仅适用于G486定义的画师行“其他来源”就近浮层。若G487规定的合法低频来源条目逐行显示、同源账号按钮自动换行之后，**整块浮层真实内容高度超过当前视口内的可用高度**，采用【限制浮层最大可见高度，浮层内容区内部纵向滚动】；不得采用B“为每个来源新增一层折叠交互”来代替已选A。合理上限应受实际视口与必要可点击安全边距约束，不能凭空指定固定px高度，也不能让浮层超出
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4205（index=467）choice=A，rule 3 段；跨批引用登记：源 seq 467｜目标 seq 331—335（G345—G349）｜B04；源 seq 467｜目标 seq 416—419（G433—G436）｜B04；源 seq 467
+- **seq=468** (G-CAND-489, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17其他来源浮层可依视口空间向瀑布流上方浮出而不挤压画布
+  - rule: choice: A topic: F17其他来源浮层可依视口空间向瀑布流上方浮出而不挤压画布 rule: - 【F17未来多源浮层水平方位／用户选择A】仅针对G486画师主行“其他来源”按钮被点击后打开的就近浮层。正常情况下结合入口所在行的位置、实际视口可用空间与500px覆盖式侧栏的边界选择可靠位置；**当在侧栏内部无法保证合理宽度、完整账号按钮及可用操作区域时，允许该浮层向侧栏右侧瀑布流主画布上方暂时浮出**（在边界处优先避让、翻转或向合法可见区域调整）。这是浮层的视觉覆盖，而不是拓宽500px侧栏、挤压或重新
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4215（index=468）choice=A，rule 3 段；跨批引用登记：源 seq 468｜目标 seq 331—335（G345—G349）｜B04；源 seq 468｜目标 seq 461—464（G482、G484、G485）｜B05 M5 回
+- **seq=469** (G-CAND-490, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17其他来源非模态浮层：同入口再次点击及合法外部空白点击关闭
+  - rule: choice: A topic: F17其他来源非模态浮层：同入口再次点击及合法外部空白点击关闭 rule: - 【F17其他来源浮层关闭方式／用户选择A】仅针对G486定义的画师主行“其他来源”紧凑入口打开的就近非模态浮层。用户点击该画师“其他来源”入口可以打开；**已打开时再次点击同一入口即关闭**。此外，用户明确点击**浮层及其触发入口之外的合法空白区域**时，关闭当前浮层。空白区域须是安全、非业务点击目标；不得将对作品、画师勾选、来源主页、来源管理、搜索栏、滑块或其他真实交互控件的点击借“外部关闭”而误执行
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4225（index=469）choice=A，rule 3 段；跨批引用登记：源 seq 469｜目标 seq 461—464（G482、G484、G485）｜B05 M5 回填(2026-11-09)：①「同入口再点关闭；浮层与入口之外合法空白点击关闭」
+- **seq=470** (G-CAND-491, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17其他来源非模态浮层：跨真实画师切换时最多单开并正确替换账号
+  - rule: choice: A topic: F17其他来源非模态浮层：跨真实画师切换时最多单开并正确替换账号 rule: - 【F17其他来源浮层单开互斥／用户选择A】只适用于G486“其他来源”就近浮层在**不同真实画师行**间的切换。在画师甲的来源浮层已打开时，用户明确点击画师乙的合法“其他来源”入口，**先使画师甲浮层失效关闭，随即在画师乙入口附近展示画师乙自己的合法来源与账号**；任意时刻同一画师列表环境同时最多一个此类浮层处于打开状态。用户选择A，明确不使用B“多个画师浮层可同时悬挂”。若点击当前已打开的同一画师入
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4235（index=470）choice=A，rule 3 段；跨批引用登记：源 seq 470｜目标 seq 331—335（G345—G349）｜B04；源 seq 470｜目标 seq 1092（S04）｜B04 M5 回填(2026-11-09)：
+- **seq=471** (G-CAND-492, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17“其他来源”浮层随画师列表滚动保持锚定、画师行滚出可见区后关闭
+  - rule: choice: A topic: F17“其他来源”浮层随画师列表滚动保持锚定、画师行滚出可见区后关闭 rule: - 【F17其他来源浮层随画师行滚动／用户选择A】仅针对G486定义、G490/G491规定开关与互斥的F17画师列表“其他来源”就近非模态浮层。当500px侧栏的**画师列表自身真实发生纵向滚动**（包括鼠标滚轮、触摸/触控板、滚动条操作和G129右缘快速定位滑块驱动）时，如果浮层所归属的**原画师行及其触发入口仍处于画师列表可见区域**，就按该行最新真实DOM位置和G489视口边界重新安全定位浮层
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4245（index=471）choice=A，rule 4 段；跨批引用登记：源 seq 471｜目标 seq 331—335（G345—G349）｜B04 M5 回填(2026-11-09)：①「列表真实滚动且原行仍可见→按最新 DOM 位置重定位、保持
+- **seq=473** (G-CAND-494, G=true) [未实现] dep="" | tests(3): tests/e2e/review-workbench-decide.spec.js, tests/integration/attribution/decisions.test.js, tests/unit/attribution/ownership.test.js
+  - topic: F17合作作品有可信主要作者时只归入主作者作品视图，其他参与画师展示关联
+  - rule: choice: B topic: F17合作作品有可信主要作者时只归入主作者作品视图，其他参与画师展示关联 rule: - 【F17合作画师同一作品的主要归属：用户选择B】当一件真实作品存在有可信证据的多位参与创作者，并且能**独立可信地核实其中的主要作者**时，该作品按原有合法作品ID、来源身份和已定筛选口径**归入此主要作者的作品视图**；对其他已经核实的合作参与画师，只提供可追溯到该同一作品或其合法详情的**参与关联入口**，不因为存在合作关系就把同一作品再自动归入每个参与画师的个人作品列表。用户选择B，不采
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4266（index=473）choice=B，rule 3 段；跨批引用登记：源 seq 473｜目标 seq 208（G216）｜B04；同批唯一实现登记：源 seq 473｜目标 seq 479（G-CAND-500，可信社团作品在参与画师作品视图显示
+- **seq=474** (G-CAND-495, G=true) [未实现] dep="" | tests(2): tests/e2e/artist-panel/row-state.spec.js, tests/integration/attribution/reception.test.js
+  - topic: F17独立社团与个人画师在同一画师列表混排且持续显示社团身份类型
+  - rule: choice: B topic: F17独立社团与个人画师在同一画师列表混排且持续显示社团身份类型 rule: - 【F17社团与画师混合列表：选择B】经有证据确认的独立社团身份与个人画师**共享现有F17画师列表**，按当前合法列表展示机制混合排列，而不是再增加一个长期独立的社团列表分组。社团条目必须有清楚、持续可见的**社团类型标识**，使用户始终能区分社团和个人画师；社团仍是G493=A规定的独立对象，不可因共享列表而把成员或来源账号合并到社团。用户本轮明确选择B，不采用A“同一侧栏内画师与社团各自独立分组”
+  - ev: societies.js:37 status 仅由 name 有无定 confirmed/pending_evidence、:80-87 listForPanel 只按 confirmed 过滤，均不核账号证据与既有实际接入/可用条件（原文要求见 02_现行规则原件_已修正/G_CURRENT_EFFECTIVE_CL
+- **seq=476** (G-CAND-497, G=true) [未实现] dep="" | tests(2): tests/unit/identity/societies.test.js, tests/integration/attribution/reception.test.js
+  - topic: F17同一画师允许多个社团关联且成员加入退出历史按证据留存
+  - rule: choice: A topic: F17同一画师允许多个社团关联且成员加入退出历史按证据留存 rule: - 【F17画师—社团多对多与可追溯历史：用户选择A】同一真实画师身份允许**同时**关联多个彼此独立的合法社团身份，社团也可以关联多个已证实的画师。真实的成员关系可以建立、延续、退出、终止或重新加入，必须保留**有证据的历史变化**，包括证据能够证明的加入与退出事实、可确证的时间和历史归属；不能默认一人一社团、终生归属、独家或必须在入新社团时退出旧社团。没有可信时间则明确未知，不补造日期。用户选择A，不采用B
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4296（index=476）choice=A，rule 3 段；M4 回填（2026-11-09）判已实现：乙——调用链 端点#11 → societies.createRelation → repo.addSocietyRelation/setRelat
+- **seq=477** (G-CAND-498, G=true) [未实现] dep="" | tests(1): tests/unit/identity/societies.test.js
+  - topic: F17社团画师关系只分已核实成员与合作关联两类，历史成员属于成员关系状态
+  - rule: choice: B topic: F17社团画师关系只分已核实成员与合作关联两类，历史成员属于成员关系状态 rule: - 【F17社团—画师关系分类：用户选择B】采用**两种顶层关系类别**：1）“已核实成员”，需有充分可追溯的正式成员证据；2）“合作关联”，需有可信的项目合作、联合创作或具体作品参与证据，但不因合作推断成员资格。用户明确选择B，而非A“正式成员/曾经成员/项目合作/单作品参与四个独立顶层类别”。缺乏证据时保留待核实，不自动归类。 - 【G497历史成员与B方案的精确兼容】“曾经成员”不是第三类关
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4306（index=477）choice=B，rule 4 段；跨批引用登记：源 seq 477｜目标 seq 208（G216）｜B04；M4 回填（2026-11-09）判已实现：乙——两类枚举唯一实现 RELATION_KINDS（societies
+- **seq=478** (G-CAND-499, G=true) [待依赖] dep=["B08"] | tests(1): tests/integration/attribution/reception.test.js
+  - topic: F17归属待核实作品入口定位到已有右侧边栏重要区域
+  - rule: choice: USER_DIRECT topic: F17归属待核实作品入口定位到已有右侧边栏重要区域 rule: - 【F17合作作品“归属待核实”入口最终位置】用户明确指定现有右侧边栏的**重要区域**，作为G496已Locked独立“归属待核实”作品查看入口的具体位置。不是F17画师侧栏顶部搜索工具、不是瀑布流普通筛选区，也不增设第八个全局快捷按钮、S04内页或新的侧栏。沿用右侧边栏已有重要事项的合法布局/优先级，不自动改变其他重要提醒的行为。 - 【待核实范围与访问边界】仅存在真实作品证据且作品下载归属无
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4317（index=478）choice=USER_DIRECT，rule 2 段；跨批引用登记：源 seq 478｜目标 seq 1092（S04）｜B04；源 seq 478｜目标 seq 1052（G28，右侧分区）｜B08；M4 回填（2026-1
+- **seq=479** (G-CAND-500, G=true) [未实现] dep="" | tests(1): tests/unit/attribution/ownership.test.js
+  - topic: 可信社团作品标签决定唯一下载归档社团文件夹，参与画师作品视图仍可展示
+  - rule: choice: USER_DIRECT topic: 可信社团作品标签决定唯一下载归档社团文件夹，参与画师作品视图仍可展示 rule: - 【F17社团标签只决定可靠社团作品的下载归档对象】当合法真实来源的某件作品**有足够可信的社团归属证据**（例如Y源作品真实社团标签可核验为某独立社团）时，该作品的**实际原图下载目标仅是该社团名对应的合法归档文件夹**，不得因为作品同时带有个人画师署名而再下载/复制进该画师文件夹。社团标签只有在确认为真实作品归属标签并可靠映射到社团时才起作用；未知、同名冲突、未验收账号或相互
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4326（index=479）choice=USER_DIRECT，rule 3 段；跨批引用登记：源 seq 479｜目标 seq 208（G216）｜B04；M4 回填（2026-11-09）：乙——(b) 不成立（resolveArchiveTarge
+- **seq=484** (G-CAND-505, G=true) [未实现] dep="" | tests(3): tests/integration/attribution/decisions.test.js, tests/unit/attribution/ownership.test.js, tests/integration/attribution/source-preference.test.js
+  - topic: 画师另一账号：独立核实UID身份后才允许画师级关联及合法继承
+  - rule: choice: A topic: 画师另一账号：独立核实UID身份后才允许画师级关联及合法继承 rule: - 【SRC-04=A：严格账号级身份核验门槛】允许“为画师另一账号”结论在具有独立、可追溯且足以证实账号实际归属的证据并完成对应人工身份核验后，绑定核实画师与真实P作者UID。账号级关联可按原有合法规则影响该账号其他作品，不局限于当前一件作品。 - 【不能单凭具体PID作者UID自动升级账号身份】仅核实一件合作作品、某Y→P关联或上传账户是作品发布方，都不能自动证明该UID归画师本人；证据不足先保留当前作品
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4376（index=484）choice=A，rule 3 段；正文所引 app/source_review.py、install_accounts 旧源码路径按 R275_后发工程决定 §4 只作来源记录；M4 回填（2026-11-09）判已实现：甲（
+- **seq=485** (G-CAND-506, G=true) [未实现] dep="" | tests(3): tests/e2e/review-workbench-failure.spec.js, tests/unit/attribution/review.test.js, tests/integration/attribution/decisions.test.js
+  - topic: 其他见备注：强制非空具体说明并保留待人工核验，备注不批准操作
+  - rule: choice: A topic: 其他见备注：强制非空具体说明并保留待人工核验，备注不批准操作 rule: - 【SRC-05=A：其他见备注是待核而非结案】选择“其他，见备注”时必须填写有意义的具体备注，空白或纯空格无效；该决定继续归入人工待核计数与队列，不能仅凭备注文字批准某位作者、PID/YID图源或账号关系，不能把它标为已完成。 - 【必须限制旧特殊备注自动动作】原vendor/waterfall/_pixiv_source_conflicts.py import_review中存在对某个固定“其他，见备注
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4386+（index=485）choice=A，rule 3 段；原件 :4453 第四段可审计链要求。整改 r9（E01）撤销整行已实现：T 撤销后不可恢复（物理删除、无审计留存）。已交付局部保留（非空校验 :140、即存 :142、status 保持 
+- **seq=486** (G-CAND-507, G=true) [未实现] dep="" | tests(2): tests/unit/attribution/ownership.test.js, tests/integration/attribution/decisions.test.js
+  - topic: 图源争议：前台不展示有争议P错链为可信来源，保留原Y作品与证据
+  - rule: choice: B topic: 图源争议：前台不展示有争议P错链为可信来源，保留原Y作品与证据 rule: - 【SRC-07=B：争议来源前台隐藏错可信P关联】在Y→P关系已证实错误或仍有实质性来源争议时，瀑布流前台不能将其P作品链接、P作者归属或P图源标识展示为已确认正确图源；有争议的P关联暂不作为可信来源参与展示/关联判断。 - 【保留原始作品与审计证据】原Y作品、真实YID、候选P关联、审核证据及历史来源记录仍须保存于合法人工核对入口；不因争议删除原Y图片、作品内容或误清除其它已证实独立来源。真正纠正后可
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4396（index=486）choice=B，rule 3 段；M4 回填（2026-11-09）判已实现：乙——争议判定唯一实现＝p_link_state 生效值（008 CHECK 三值）；原文义务「保存于合法人工核对入口」＝yid/p_link_st
+- **seq=491** (G-CAND-512, G=true) [未实现] dep="" | tests(3): tests/integration/attribution/ai-gate.test.js, tests/unit/attribution/ai-proposals.test.js, tests/e2e/review-workbench.spec.js
+  - topic: SRC-05-AI-SCOPE：AI读取其他见备注分析并提出纠错方案，人工批准后才允许写入
+  - rule: choice: B / AI_ONLY_ANALYSIS_PROPOSAL__HUMAN_CONFIRM_BEFORE_WRITE topic: SRC-05-AI-SCOPE：AI读取其他见备注分析并提出纠错方案，人工批准后才允许写入 rule: - 【AI备注处理权限：用户选择B】G511的“其他，见备注”仍属于交给AI处理的任务。AI可依据真实Y/P来源链接、作品、账号及审核记录分析备注、核对可用证据，输出清楚的纠错建议、作用范围、证据和不确定性；不把任务仅当作普通人工待核备注。 - 【人工确认后才写入】AI
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4446+（index=491）choice=B / AI_ONLY_ANALYSIS_PROPOSAL__HUMAN_CONFIRM_BEFORE_WRITE，rule 4 段；原件 :4453 第四段（任务原文与失败反馈可审计链）。整改 r9（E01）撤
+- **seq=492** (G-CAND-513, G=true) [未实现] dep="" | tests(2): tests/unit/attribution/review.test.js, tests/integration/attribution/routes.test.js
+  - topic: SRC-08：审核结论下拉选择即保存，但必须可可靠撤销及追溯
+  - rule: choice: B / SELECT_IMMEDIATELY_SAVES__RELIABLE_UNDO_AND_AUDIT topic: SRC-08：审核结论下拉选择即保存，但必须可可靠撤销及追溯 rule: - 【SRC-08：用户选择B】维持原审核界面点击/切换合法结论后立即提交保存的快速流程，不强制统一改为“选择后再点保存”。保留原合法备注编辑和已有“保存”按钮可用性，避免下拉即存与备注输入发生不明的覆盖、竞态。 - 【可靠撤销】每次实际写入都需提供明确可发现的撤销路径；撤销应恢复该条审核结论作用范围内原有
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4460-4464（index=492）choice=B / SELECT_IMMEDIATELY_SAVES__RELIABLE_UNDO_AND_AUDIT，rule 4 段；整改 r7（M7S4-E03）撤销整行已实现；整改 r9（E01 附带）收窄口
+- **seq=493** (G-CAND-514, G=true) [未实现] dep="" | tests(3): tests/e2e/review-workbench-list.spec.js, tests/unit/attribution/source-links.test.js, tests/e2e/review-workbench-decide.spec.js
+  - topic: 原有合作／图源错误人工审核界面低频使用：直接复用兼容的现行UI决定，不开展重复微型美学Grill
+  - rule: choice: USER_LATER_DIRECT / REVIEW_UI_LOW_FREQUENCY_REUSE_COMPATIBLE_EXISTING_LOCKED topic: 原有合作／图源错误人工审核界面低频使用：直接复用兼容的现行UI决定，不开展重复微型美学Grill rule: - 【用户明确：低频审核界面复用优先】原P源作者冲突/合作与图源错误人工审核界面使用频率较低，凡已有全局通用或可合法复用的现行UI规范与交互规则，可直接用于该页；不对颜色、圆角、卡片间距、主题按钮状态、普通动效和常规响应式排列
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4472-4475（index=493）choice=USER_LATER_DIRECT / REVIEW_UI_LOW_FREQUENCY_REUSE_COMPATIBLE_EXISTING_LOCKED，rule 4 段；整改 r7（M7S4-E03 传
+- **seq=499** (G-CAND-520, G=true) [待依赖] dep=["B08"] | tests(2): tests/unit/web/routes.test.js, tests/e2e/review-workbench.spec.js
+  - topic: SRC-13 右侧重要区待核提醒直接进入原审核页面并定位对应记录
+  - rule: choice: A / RIGHT_IMPORTANT_AREA_DIRECT_OPEN_EXISTING_REVIEW__EXACT_RECORD topic: SRC-13 右侧重要区待核提醒直接进入原审核页面并定位对应记录 rule: - 【用户选择SRC-13=A】点击G499既定右侧贴边通知栏“重要区”内某条真实作品归属/来源冲突待核提醒，直接打开现有合法人工审核页（原P源作者冲突/图源审核，不另造第二套审核系统），并尽可能自动定位到该提醒对应的真实审核记录、目标YID/PID及实际画师/作者身份；不先强
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4533（index=499）choice=A / RIGHT_IMPORTANT_AREA_DIRECT_OPEN_EXISTING_REVIEW__EXACT_RECORD，rule 4 段；跨批引用登记：源 seq 499｜目标 seq 458（G47
+- **seq=500** (G-CAND-521, G=true) [待依赖] dep=["B02","B04"] | tests(0): 
+  - topic: F17其他来源浮层账号数据变更：原位安全刷新，最后一个真实来源消失则关闭
+  - rule: choice: A / LIVE_REFRESH_SAME_ARTIST__CLOSE_IF_NO_ELIGIBLE_OTHER_SOURCE topic: F17其他来源浮层账号数据变更：原位安全刷新，最后一个真实来源消失则关闭 rule: - 【用户选择①A／F17局部新增】仅当G486定义的F17画师行“其他来源”就近浮层已经打开，且后台可信数据发生了**当前画师自己的已验收低频来源账号集合**新增、删除、停用、纠错或归属变更时，浮层以原画师**稳定真实身份**重新读取合法数据并原位安全刷新来源条目及账号按钮
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4544（index=500）choice=A / LIVE_REFRESH_SAME_ARTIST__CLOSE_IF_NO_ELIGIBLE_OTHER_SOURCE，rule 4 段；跨批引用登记：源 seq 500｜目标 seq 335（G349）｜
+- **seq=501** (G-CAND-522, G=true) [待依赖] dep=["B02","B04"] | tests(1): tests/e2e/artist-panel/other-sources.spec.js
+  - topic: F17搜索排序异常筛选变化：原画师入口仍合法可见则跟随，离开结果则关闭
+  - rule: choice: B / FOLLOW_SAME_ACTUAL_ARTIST_IF_IN_FILTERED_VISIBLE_LIST__ELSE_CLOSE topic: F17搜索排序异常筛选变化：原画师入口仍合法可见则跟随，离开结果则关闭 rule: - 【用户选择②B／F17局部新增】G486“其他来源”非模态浮层已打开期间，F17画师列表的搜索关键词、排序方式或异常筛选等真实数据条件发生变化、列表重新排列或当前可见行集合发生变化时，不以条件变化事件本身强制关闭浮层。只有当**先前打开浮层的同一个真实画师身份*
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4555（index=501）choice=B / FOLLOW_SAME_ACTUAL_ARTIST_IF_IN_FILTERED_VISIBLE_LIST__ELSE_CLOSE，rule 4 段；跨批引用登记：源 seq 501｜目标 seq 331—
+- **seq=505** (G-CAND-526, G=true) [未实现] dep="" | tests(0): 
+  - topic: OLD-UI-04 第1题：添加画师的多候选账号默认显示基础身份资料，需要时展开可靠核对依据
+  - rule: choice: A / OLD_UI_04_CANDIDATE_SUMMARY_EXPAND_EVIDENCE_ON_DEMAND topic: OLD-UI-04 第1题：添加画师的多候选账号默认显示基础身份资料，需要时展开可靠核对依据 rule: - 【用户选择A／OLD-UI-04第1题】添加画师搜索返回多个候选账号时，沿用原有画师列表内搜索框下方的候选结果区域。默认对每个候选简洁显示其可信名称或显示名、来源平台、能够确认的稳定账号ID（UID等）、已有可靠的账号主页链接等最基本的核对信息；不把全部核对说明在
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4601（index=505）choice=A / OLD_UI_04_CANDIDATE_SUMMARY_EXPAND_EVIDENCE_ON_DEMAND，rule 5 段；跨批引用登记：源 seq 505｜目标 seq 405（G422，150ms E
+- **seq=507** (G-CAND-528, G=true) [未实现] dep="" | tests(0): 
+  - topic: F17-LIST-02 第1题：500px画师列表的长名称单行省略、完整真实名字按需可查看
+  - rule: choice: A / F17_LIST_02_SINGLE_LINE_ELLIPSIS_WITH_FULL_NAME_ACCESS topic: F17-LIST-02 第1题：500px画师列表的长名称单行省略、完整真实名字按需可查看 rule: - 【用户明确选择A／F17-LIST-02-Q1】新版500px画师选择侧栏中，每位画师的显示名称区域最多占一行；当真实名称超出可分配宽度时，在名称区域的尾部采用省略号作视觉截断，不强行把姓名改写成缩写、别名或错误账号名，也不因超长名称扩展侧栏宽度、压缩/遮挡勾选框
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4625（index=507）choice=A / F17_LIST_02_SINGLE_LINE_ELLIPSIS_WITH_FULL_NAME_ACCESS，rule 5 段；跨批引用登记：源 seq 507｜目标 seq 413（G430）｜B04；源
+- **seq=511** (G-CAND-532, G=true) [待依赖] dep=["B05"] | tests(0): 
+  - topic: F17-LIST-06 第1题：当前单独查看某画师作品时用画师整行轻薄轮廓标记，不用姓名旁持续文字标签
+  - rule: choice: A / F17_LIST_06_SOLO_VIEWED_ARTIST_ROW_THIN_OUTLINE_DISTINCT_FROM_CHECKBOX_AND_STATUS topic: F17-LIST-06 第1题：当前单独查看某画师作品时用画师整行轻薄轮廓标记，不用姓名旁持续文字标签 rule: - 【用户明确选择A／F17-LIST-06-Q1】仅F17 500px画师列表中，用户通过既有“点击画师名称→瀑布流只看该画师的作品”合法操作且当前确实处于该画师独立作品视图时，对**这个真实画师身份
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4672（index=511）choice=A / F17_LIST_06_SOLO_VIEWED_ARTIST_ROW_THIN_OUTLINE_DISTINCT_FROM_CHECKBOX_AND_STATUS，rule 5 段；跨批引用登记：源 seq
+- **seq=513** (G-CAND-534, G=true) [未实现] dep="" | tests(0): 
+  - topic: F17-LIST-12 第1题：画师成功添加后保持当前列表滚动位置，用户主动点击查看新画师才跳转
+  - rule: choice: B / F17_LIST_12_ADD_ARTIST_KEEP_CURRENT_SCROLL_AND_OPTIONAL_VIEW_NEW_ARTIST topic: F17-LIST-12 第1题：画师成功添加后保持当前列表滚动位置，用户主动点击查看新画师才跳转 rule: - 【用户明确选择B／F17-LIST-12-Q1】仅F17 500px画师列表中，添加一个经过合法身份确认的真实新画师并成功入库后，原画师列表的当前浏览位置保持稳定，不自动滚动或强制将新画师移入视野；不改变真实画师原有排序，也
+  - ev: G_CURRENT_EFFECTIVE_CLEAN.json:4696（index=513）choice=B / F17_LIST_12_ADD_ARTIST_KEEP_CURRENT_SCROLL_AND_OPTIONAL_VIEW_NEW_ARTIST，rule 5 段；跨批引用登记：源 seq 513｜目标 se
+- **seq=539** (GM-003, G=false) [未实现] dep="" | tests(2): tests/integration/identity/b03-r1-seq88.test.js, tests/integration/identity/binding.test.js
+  - topic: 对尚未绑定的同一画师跨平台账号，有强证据时可自动关联。
+  - rule: choice: A rule: 对尚未绑定的同一画师跨平台账号，有强证据时可自动关联。
+  - ev: GM_F01.json:1 list[2]（index=3）choice=A；「强/弱」阈值原件未给数值 → 见 notes「[选择]」第 (3) 项；与 seq 540（GM-004 合写）同簇tests/integration/identity/binding.test.js:65 '539 仅未绑定账号进入自动关
+- **seq=540** (GM-004, G=false) [未实现] dep="" | tests(1): tests/integration/identity/binding.test.js
+  - topic: 跨平台身份识别：强证据自动关联，证据薄弱则留待人工核对。
+  - rule: choice: 未知 rule: 跨平台身份识别：强证据自动关联，证据薄弱则留待人工核对。
+  - ev: GM_F01.json:1 list[3]（index=4）choice=「未知」；按 AGENTS.md §2 第 4 级仍为现行有效，choice 标注只入 ev 不入判据（B02 seq 594 同例）；本条为 seq 539＋548 的合写，不另建第二套分流tests/integration/identity/
+- **seq=541** (GM-005, G=false) [未实现] dep="" | tests(1): tests/integration/identity/names.test.js
+  - topic: 同一画师命名按来源优先级选择；历史初选Y>P>D，后来明确改为Y>D>P；别名仍保留。
+  - rule: choice: A rule: 同一画师命名按来源优先级选择；历史初选Y>P>D，后来明确改为Y>D>P；别名仍保留。
+  - ev: GM_F01.json:1 list[4]（index=5）choice=A；原文自述「历史初选Y>P>D，后来明确改为Y>D>P」，现行取 Y>D>P；与 seq 552（GM-131 跨平台展示 P>Y>D）对象不同（本条为画师命名，552 为作品展示），不得合并为一个排序器tests/integration/id
+- **seq=542** (GM-009, G=false) [未实现] dep="" | tests(1): tests/integration/identity/binding.test.js
+  - topic: 错误的人工跨平台画师绑定解除后，将该画师的身份及归属恢复正确，不破坏原始图片文件。
+  - rule: choice: A rule: 错误的人工跨平台画师绑定解除后，将该画师的身份及归属恢复正确，不破坏原始图片文件。
+  - ev: GM_F01.json:1 list[5]（index=6）choice=A；与 seq 538 成对；归属重算的展示侧证据在 B05（画师筛选与展示），本批只裁绑定关系本身tests/integration/identity/binding.test.js:112 '542 解除后按剩余绑定重算画师身份状态，原始图片
+- **seq=543** (GM-010, G=false) [待依赖] dep=["B04","B05"] | tests(1): tests/integration/identity/binding.test.js
+  - topic: 同一已勾选画师发现并可靠绑定新的平台账号后，自动纳入既定抓取范围；勾选仅影响瀑布流展示，不限制后台抓取。
+  - rule: choice: A rule: 同一已勾选画师发现并可靠绑定新的平台账号后，自动纳入既定抓取范围；勾选仅影响瀑布流展示，不限制后台抓取。
+  - ev: GM_F01.json:1 list[6]（index=7）choice=A；整册主题越界条目（BATCH_PLAN.md §3 明列 GM-010），仍随册归 B03；抓取调度侧证据在 B04、勾选展示侧在 B05——跨批引用登记：源 seq 543｜目标 seq 640（GM-016 首次收录默认勾选）｜B05te
+- **seq=544** (GM-011, G=false) [待依赖] dep=["B04"] | tests(1): tests/integration/identity/repository.test.js
+  - topic: 新绑定的同一画师平台账号首次抓取全部历史作品。
+  - rule: choice: A rule: 新绑定的同一画师平台账号首次抓取全部历史作品。
+  - ev: GM_F01.json:1 list[7]（index=8）choice=A；越界条目（抓取侧）；与 seq 545（GM-027 新画师全量）、seq 553（GM-132 同平台新账号补扫）同一调度实现点、触发主体不同；抓取侧验收证据在 B04tests/integration/identity/repositor
+- **seq=545** (GM-027, G=false) [待依赖] dep=["B04"] | tests(1): tests/integration/identity/repository.test.js
+  - topic: 第一次获取新画师时，全量抓取该画师可访问的历史作品。
+  - rule: choice: A rule: 第一次获取新画师时，全量抓取该画师可访问的历史作品。
+  - ev: GM_F01.json:1 list[8]（index=9）choice=A；越界条目（抓取侧，证据在 B04）；与 seq 544/553 同一实现点tests/integration/identity/repository.test.js:47 '545 新画师首次收录即登记全量任务'；全量绿 artifacts/
+- **seq=548** (GM-074, G=false) [未实现] dep="" | tests(1): tests/integration/identity/binding.test.js
+  - topic: 跨平台身份关联只有弱证据时须人工确认，不能未经确认自动合并。
+  - rule: choice: A rule: 跨平台身份关联只有弱证据时须人工确认，不能未经确认自动合并。
+  - ev: GM_F01.json:1 list[11]（index=12）choice=A；与 seq 539/540 同簇；人工确认待办的展示落点在 B08（F13 通知边栏），本批不自建通知入口tests/integration/identity/binding.test.js:159 '548 弱证据只入候选不写绑定，人工
+- **seq=550** (GM-090, G=false) [未实现] dep="" | tests(1): tests/integration/identity/names.test.js
+  - topic: 画师搜索支持当前名字、曾用名和模糊匹配，但搜索相似不能直接成为平台身份自动合并的证据。
+  - rule: choice: C rule: 画师搜索支持当前名字、曾用名和模糊匹配，但搜索相似不能直接成为平台身份自动合并的证据。
+  - ev: GM_F01.json:1 list[13]（index=14）choice=C；与 seq 563（GM-294 新旧名同一画师）、seq 564（GM-295 悬停显示曾用名）同簇tests/integration/identity/names.test.js:49 '550 当前名、曾用名与模糊三路检索，且检索不
+- **seq=551** (GM-130, G=false) [待依赖] dep=["B04"] | tests(1): tests/integration/identity/repository.test.js
+  - topic: 同一画师可绑定同一平台的多个真实账户，并统一纳入管理和抓取。
+  - rule: choice: A rule: 同一画师可绑定同一平台的多个真实账户，并统一纳入管理和抓取。
+  - ev: GM_F01.json:1 list[14]（index=15）choice=A；与 seq 119（G-CAND-126 同平台多账号 P1/P2 编号）同批互认；同平台多账号共用 DPY 另见 B05 GM-184/185（seq 760/761），本批不重复定义tests/integration/identity
+- **seq=552** (GM-131, G=false) [未实现] dep="" | tests(0): 
+  - topic: 同一画师、同一平台的重复相同原图选择较早上传来源并保存其他来源关联；跨平台展示优先级另按P>Y>D。
+  - rule: choice: A rule: 同一画师、同一平台的重复相同原图选择较早上传来源并保存其他来源关联；跨平台展示优先级另按P>Y>D。
+  - ev: GM_F01.json:1 list[15]（index=16）choice=A；命名与展示两套优先级对象不同（seq 541），不得合并；准入与去重判据见 B02，本批只裁「较早来源为主＋其余关联保留」；回填核查(2026-11-08)：实现落点未建（M1 出口移交 M4）；tests/ 无 552 命名用例
+- **seq=553** (GM-132, G=false) [待依赖] dep=["B04","B05"] | tests(1): tests/integration/identity/repository.test.js
+  - topic: 同一画师新增同平台账号后首次历史补扫可纳入原DPY旧边界之外的漏抓旧作品。
+  - rule: choice: A rule: 同一画师新增同平台账号后首次历史补扫可纳入原DPY旧边界之外的漏抓旧作品。
+  - ev: GM_F01.json:1 list[16]（index=17）choice=A；越界条目；DPY 边界定义在 B05（GM_F10）——跨批引用登记：源 seq 553｜目标 seq 752（GM-040 DPY 标记点定义）｜B05；源 seq 553｜目标 seq 755（GM-092 补扫入候选）｜B05tes
+- **seq=554** (GM-168, G=false) [未实现] dep="" | tests(1): tests/integration/identity/binding.test.js
+  - topic: 待识别画师来源网站恢复时可继续识别平台身份，确认后再启用抓取。
+  - rule: choice: B rule: 待识别画师来源网站恢复时可继续识别平台身份，确认后再启用抓取。
+  - ev: GM_F01.json:1 list[17]（index=18）choice=B；与 seq 547 成对（识别中／来源中断两态）；来源可用性判定见 B02（GM_F03），本批不重复tests/integration/identity/binding.test.js:193 '554 来源恢复后未确认前不放开抓取，识
+- **seq=555** (GM-170, G=false) [未实现] dep="" | tests(1): tests/integration/identity/routes.test.js
+  - topic: 人工画师身份绑定沿用现有操作界面，不新增复杂的平行绑定入口。
+  - rule: choice: C rule: 人工画师身份绑定沿用现有操作界面，不新增复杂的平行绑定入口。
+  - ev: GM_F01.json:1 list[18]（index=19）choice=C，rule 单段；旧项目操作界面细节包内不可核，缺件登记保留（notes[8](1)），整改依据为二审 SR-B03：本行不再写「现有操作界面在 B03 内指 seq 126 与 seq 119」的等同关系；承载位置依用户 2026-11-
+- **seq=558** (GM-237, G=false) [未实现] dep="" | tests(2): tests/unit/web/routes-m4.test.js, tests/integration/identity/repository.test.js
+  - topic: 永久注销账户需要人工核对归档时，将“账号待确认”状态显示在画师列表对应画师上。
+  - rule: choice: A rule: 永久注销账户需要人工核对归档时，将“账号待确认”状态显示在画师列表对应画师上。
+  - ev: GM_F01.json:1 list[21]（index=22）choice=A；与 seq 120/121 同批互认；注销待归档的汇总落点见 B08（G17，seq 1045），本批只裁画师行内显示；回填核查(2026-11-08)：服务端读模型已实现 tests/integration/identity/repos
+- **seq=559** (GM-238, G=false) [未实现] dep="" | tests(1): tests/integration/identity/repository.test.js
+  - topic: 已归档账户可靠恢复正常后自动取消归档、重新参与原画师正常抓取，不重复建身份。
+  - rule: choice: B rule: 已归档账户可靠恢复正常后自动取消归档、重新参与原画师正常抓取，不重复建身份。
+  - ev: GM_F01.json:1 list[22]（index=23）choice=B；与 seq 560（定期低频检查）、seq 561（恢复后全量补扫）成组；检查调度证据在 B04tests/integration/identity/repository.test.js:169 '559 恢复后自动取消归档、回到原画师、
+- **seq=560** (GM-239, G=false) [未实现] dep="" | tests(1): tests/integration/account-health/runner-core.test.js
+  - topic: 后端运行时定期低频检查已归档的可靠身份账号是否恢复，确认后取消归档。
+  - rule: choice: B rule: 后端运行时定期低频检查已归档的可靠身份账号是否恢复，确认后取消归档。
+  - ev: GM_F01.json:1 list[23]（index=24）choice=B；调度落点在 B04（抓取轮次与后台任务），本批只裁检查对象与结果语义tests/integration/account-health/runner-core.test.js:159 '560 归档复查低频内置周期、检查失败只留痕不影响主流
+- **seq=561** (GM-240, G=false) [未实现] dep="" | tests(1): tests/integration/identity/repository.test.js
+  - topic: 归档账号可靠恢复后自动全量补扫该账号此前遗漏的历史作品，保护已有身份、DPY与下载状态。
+  - rule: choice: A rule: 归档账号可靠恢复后自动全量补扫该账号此前遗漏的历史作品，保护已有身份、DPY与下载状态。
+  - ev: GM_F01.json:1 list[24]（index=25）choice=A；越界条目；DPY 在 B05、下载状态在 B06——跨批引用登记：源 seq 561｜目标 seq 738（GM-317 下载状态标记）｜B06；源 seq 561｜目标 seq 752（GM-040 DPY）｜B05tests/inte
+- **seq=562** (GM-243, G=false) [未实现] dep="" | tests(1): tests/unit/identity/names.test.js
+  - topic: 画师标准名称优先采用YWiki记录的最新画师名，保留历史别名、身份匹配及旧名检索能力。
+  - rule: choice: 用户文字说明 rule: 画师标准名称优先采用YWiki记录的最新画师名，保留历史别名、身份匹配及旧名检索能力。
+  - ev: GM_F01.json:1 list[25]（index=26）choice=用户文字说明；YWiki 为包外数据源，包内无其数据快照（见 notes 缺件登记），本批只裁优先级与回退顺序，不伪造 YWiki 内容tests/unit/identity/names.test.js:13 '562 YWiki 最新画师名
+- **seq=563** (GM-294, G=false) [未实现] dep="" | tests(1): tests/integration/identity/names.test.js
+  - topic: 新旧名字都能找到同一画师，结果显示当前名字，不重复建档
+  - rule: choice: A rule: 新旧名字都能找到同一画师，结果显示当前名字，不重复建档
+  - ev: GM_F01.json:1 list[26]（index=27）choice=A；与 seq 550（GM-090 检索三路）、seq 541（命名优先级）同簇tests/integration/identity/names.test.js:74 '563 旧名命中同一画师并显示当前名，不重复建档'；全量绿 artif
+- **seq=564** (GM-295, G=false) [未实现] dep="" | tests(1): tests/integration/identity/names.test.js
+  - topic: 旧软件已有：悬停画师名显示所有曾用名及其他平台名；重构必须还原
+  - rule: choice: 已有功能 rule: 旧软件已有：悬停画师名显示所有曾用名及其他平台名；重构必须还原
+  - ev: GM_F01.json:1 list[27]（index=28）choice=「已有功能」；原文以旧软件行为为基线，包内无旧项目可核（见 notes 缺件登记），本批只落可核的三点；回填核查(2026-11-08)：服务端数据面已实现 tests/integration/identity/names.test.js:8
+- **seq=565** (GM-006, G=false) [未实现] dep="" | tests(2): tests/integration/library/renamer-rollback-unique.test.js, tests/integration/library/renamer-core.test.js
+  - topic: 同一画师的多文件夹可安全合并；改画师文件夹名及图片中的画师名，保留不同图片及原始编号、页码和格式。
+  - rule: choice: A rule: 同一画师的多文件夹可安全合并；改画师文件夹名及图片中的画师名，保留不同图片及原始编号、页码和格式。
+  - ev: GM_F02.json:1 list[0]（index=1）choice=A；与 seq 593（GM-293 改名保留编号/格式）同一改名实现点，本条另裁多文件夹合并tests/integration/library/renamer-core.test.js:9 '565 同一画师多文件夹可安全合并，保留不同图片及原
+- **seq=566** (GM-007, G=false) [未实现] dep="" | tests(1): tests/unit/library/naming.test.js
+  - topic: 文件名出现旧画师名或已知旧别名时更新为标准画师名；无画师名则追加新名；同步配套旋转记录，其他文件不动。
+  - rule: choice: A rule: 文件名出现旧画师名或已知旧别名时更新为标准画师名；无画师名则追加新名；同步配套旋转记录，其他文件不动。
+  - ev: GM_F02.json:1 list[1]（index=2）choice=A；与 seq 593（GM-293）、seq 589（GM-289 改原文件夹名）同一改名实现点；旋转记录的存储格式不属本册，本条只裁「同步更新」义务tests/unit/library/naming.test.js:31 '566 文件名含旧
+- **seq=567** (GM-008, G=false) [未实现] dep="" | tests(1): tests/integration/library/renamer-core.test.js
+  - topic: 同一画师文件夹自动命名优先级可覆盖旧的人工文件夹名；须进行安全重命名。
+  - rule: choice: B rule: 同一画师文件夹自动命名优先级可覆盖旧的人工文件夹名；须进行安全重命名。
+  - ev: GM_F02.json:1 list[2]（index=3）choice=B；与 seq 589/590/591（改名成功／暂停下载／失败重试）同一实现点，本条只裁「可覆盖人工名」的授权与安全流程tests/integration/library/renamer-core.test.js:85 '567 自动标准名与既
+- **seq=568** (GM-014, G=false) [待依赖] dep=["B05"] | tests(1): tests/integration/library/routes.test.js
+  - topic: 画师勾选只确定当前瀑布流显示哪些画师；不决定该画师后台是否抓取作品。
+  - rule: choice: 待核对 rule: 画师勾选只确定当前瀑布流显示哪些画师；不决定该画师后台是否抓取作品。
+  - ev: GM_F02.json:1 list[3]（index=4）choice=「待核对」；按 AGENTS.md §2 第 4 级仍生效，标注只入 ev 不入判据；与 seq 543（GM-010）同义、本条为合写；勾选默认与重启保留见 B05 GM-016/GM-047（seq 640/649）tests/integra
+- **seq=575** (GM-080, G=false) [未实现] dep="" | tests(1): tests/integration/library/scanner.test.js
+  - topic: 已有画师文件夹内部的图片文件增删，在程序启动或手动刷新时扫描；不持续监听单个文件变化。
+  - rule: choice: B rule: 已有画师文件夹内部的图片文件增删，在程序启动或手动刷新时扫描；不持续监听单个文件变化。
+  - ev: GM_F02.json:1 list[10]（index=11）choice=B；与 seq 574 分工互指；与 seq 585（启动/刷新统一核查）同一时机实现点，本条裁内部文件、585 裁正式原图tests/integration/library/scanner.test.js:88 '575 内部文件增删在启动
+- **seq=576** (GM-142, G=false) [待依赖] dep=["B06"] | tests(1): tests/integration/library/removal.test.js
+  - topic: 移除画师时同步删除该画师的普通封面缓存，不影响其他画师及本地正式图片。
+  - rule: choice: A rule: 移除画师时同步删除该画师的普通封面缓存，不影响其他画师及本地正式图片。
+  - ev: GM_F02.json:1 list[11]（index=12）choice=A；越界条目（缓存侧，BATCH_PLAN.md §3 明列 GM-142）；缓存实现与淘汰见 B06（GM_F09 GM-120）——跨批引用登记：源 seq 576｜目标 seq 740（GM-120）｜B06tests/integrat
+- **seq=579** (GM-172, G=false) [待依赖] dep=["B07"] | tests(1): tests/integration/library/path-config.test.js
+  - topic: 图库位置变化时相应地安全更新默认管理备份目录，不丢失已有备份记录。
+  - rule: choice: A rule: 图库位置变化时相应地安全更新默认管理备份目录，不丢失已有备份记录。
+  - ev: GM_F02.json:1 list[14]（index=15）choice=A；越界条目（备份侧，B07 GM_F11）——移交：seq 579 的备份记录保留与目录导出证据在 B07，本批只裁路径派生tests/integration/library/path-config.test.js:53 '579 默认管理
+- **seq=580** (GM-173, G=false) [待依赖] dep=["B06"] | tests(1): tests/integration/library/path-config.test.js
+  - topic: 用户切换图库目录时暂时暂停受影响的正式图片下载，路径安全切换后自动恢复。
+  - rule: choice: A rule: 用户切换图库目录时暂时暂停受影响的正式图片下载，路径安全切换后自动恢复。
+  - ev: GM_F02.json:1 list[15]（index=16）choice=A；越界条目（下载侧，B06）——移交：seq 580 的下载暂停/恢复执行证据在 B06，本批只裁闸门语义tests/integration/library/path-config.test.js:73 '580 切换期间暂停受影响下载、安
+- **seq=581** (GM-175, G=false) [待依赖] dep=["B04"] | tests(3): tests/integration/library/renamer-removal.test.js, tests/integration/library/renamer-rollback-terminal.test.js, tests/integration/library/removal.test.js
+  - topic: 移除某画师时只终止该画师的相关任务，不影响其他画师任务继续。
+  - rule: choice: A rule: 移除某画师时只终止该画师的相关任务，不影响其他画师任务继续。
+  - ev: GM_F02.json:1 list[16]（index=17）choice=A；越界条目（任务调度侧，B04）；与 seq 570/582 同簇，本条只裁任务范围tests/integration/library/removal.test.js:74 '581 移除画师只终止该画师相关任务，其他画师任务继续，收敛终止
+- **seq=582** (GM-226, G=false) [待依赖] dep=["B05","B06"] | tests(1): tests/integration/library/removal.test.js
+  - topic: 从1an移除画师目录后同步清理该画师所有历史作品元数据、下载和相似关系记录；不清理其他画师或库外原图。
+  - rule: choice: A rule: 从1an移除画师目录后同步清理该画师所有历史作品元数据、下载和相似关系记录；不清理其他画师或库外原图。
+  - ev: GM_F02.json:1 list[17]（index=18）choice=A；越界条目；相似关系在 B05（GM_F06）、下载记录在 B06——移交：seq 582 的相似关系与下载记录证据分别在 B05/B06tests/integration/library/removal.test.js:97 '582 清
+- **seq=583** (GM-227, G=false) [待依赖] dep=["B05"] | tests(1): tests/integration/library/removal.test.js
+  - topic: 确认画师目录被移除后立即从当前瀑布流及画师列表删除该画师内容，不要求重启页面。
+  - rule: choice: A rule: 确认画师目录被移除后立即从当前瀑布流及画师列表删除该画师内容，不要求重启页面。
+  - ev: GM_F02.json:1 list[18]（index=19）choice=A；与 seq 570 成组；展示侧刷新机制在 B05——移交：seq 583 的瀑布流侧证据在 B05tests/integration/library/removal.test.js:123 '583 确认移除后当前会话内画师即从列表消失
+- **seq=586** (GM-252, G=false) [待依赖] dep=["B06"] | tests(1): tests/integration/library/presence.test.js
+  - topic: 本地原图核验放后台执行，不阻塞正常瀑布流、高清预览和下载；确认丢失后更新相应下载状态。
+  - rule: choice: A rule: 本地原图核验放后台执行，不阻塞正常瀑布流、高清预览和下载；确认丢失后更新相应下载状态。
+  - ev: GM_F02.json:1 list[21]（index=22）choice=A；与 seq 585 成对；下载状态机在 B06（GM-317）——跨批引用登记：源 seq 586｜目标 seq 738（GM-317）｜B06tests/integration/library/presence.test.js:56 '
+- **seq=587** (GM-272, G=false) [待依赖] dep=["B06"] | tests(1): tests/integration/library/routes.test.js
+  - topic: 不存在软件内删除本地原图入口，不新增。用户在软件外删除文件后仅在核实缺失时标记；作品记录、下载历史保留，是否重新下载由用户主动发起（GM-251/252/264/317）。
+  - rule: choice: C rule: 不存在软件内删除本地原图入口，不新增。用户在软件外删除文件后仅在核实缺失时标记；作品记录、下载历史保留，是否重新下载由用户主动发起（GM-251/252/264/317）。
+  - ev: GM_F02.json:1 list[22]（index=23）choice=C；正文显式引用 GM-251/252/264/317——跨批引用登记：源 seq 587｜目标 seq 585（GM-251）｜B03（同批已填）；源 seq 587｜目标 seq 586（GM-252）｜B03（同批已填）；源 seq 5
+- **seq=588** (GM-288, G=false) [未实现] dep="" | tests(2): tests/integration/download/588-redownload-triggers.test.js, tests/integration/library/routes.test.js
+  - topic: 用户再次主动点下载时直接重新下载，不需二次确认
+  - rule: choice: A rule: 用户再次主动点下载时直接重新下载，不需二次确认
+  - ev: GM_F02.json:1 list[23]（index=24）choice=A；下载执行与状态更新在 B06（GM-317）——跨批引用登记：源 seq 588｜目标 seq 738（GM-317）｜B06tests/integration/library/routes.test.js:59 '588 缺失状态下点击
+- **seq=589** (GM-289, G=false) [未实现] dep="" | tests(2): tests/integration/library/renamer-rollback-undo.test.js, tests/integration/library/renamer-core.test.js
+  - topic: 自动将该画师原文件夹改成新名，图片和后续下载沿用新目录
+  - rule: choice: B rule: 自动将该画师原文件夹改成新名，图片和后续下载沿用新目录
+  - ev: GM_F02.json:1 list[24]（index=25）choice=B；与 seq 567（自动命名覆盖人工名）、seq 590/591（改名期间下载处理）、seq 593（图片改名）同一实现点tests/integration/library/renamer-core.test.js:110 '589 标准
+- **seq=590** (GM-290, G=false) [未实现] dep="" | tests(1): tests/integration/library/renamer-core.test.js
+  - topic: 短暂暂停文件保存，改名成功后自动继续下载
+  - rule: choice: A rule: 短暂暂停文件保存，改名成功后自动继续下载
+  - ev: GM_F02.json:1 list[25]（index=26）choice=A；与 seq 591（改名失败时继续旧目录下载）为同一实现点的成功/失败两分支tests/integration/library/renamer-core.test.js:131 '590 改名期间短暂暂停保存，改名成功后自动恢复，暂停窗口
+- **seq=591** (GM-291, G=false) [未实现] dep="" | tests(4): tests/integration/library/renamer-rollback-terminal.test.js, tests/integration/library/renamer-rollback-undo.test.js, tests/integration/library/renamer-rollback-unique.test.js
+  - topic: 继续使用旧目录正常下载，后台自动重试改名
+  - rule: choice: A rule: 继续使用旧目录正常下载，后台自动重试改名
+  - ev: GM_F02.json:1 list[26]（index=27）choice=A；与 seq 590 同一实现点的失败分支；重试策略数值原件未给 → 见 notes [选择]tests/integration/library/renamer-core.test.js:150 '591 改名失败继续旧目录下载、后台有界重
+- **seq=592** (GM-292, G=false) [未实现] dep="" | tests(1): tests/unit/library/naming.test.js
+  - topic: 界面仍显示来源原名，本地文件夹名自动替换非法字符
+  - rule: choice: A rule: 界面仍显示来源原名，本地文件夹名自动替换非法字符
+  - ev: GM_F02.json:1 list[27]（index=28）choice=A；替换字符集原件未给具体表 → 见 notes [选择]tests/unit/library/naming.test.js:15 '592 界面显示来源原名，本地目录名替换非法字符，替换表可核、映射可追溯'；全量绿 artifacts/B0
+- **seq=593** (GM-293, G=false) [未实现] dep="" | tests(3): tests/integration/library/renamer-rollback-terminal.test.js, tests/integration/library/renamer-rollback-unique.test.js, tests/integration/library/renamer-core.test.js
+  - topic: 修改目录及已有图片文件名中的画师名，保留作品编号/格式/内容并同步路径
+  - rule: choice: B rule: 修改目录及已有图片文件名中的画师名，保留作品编号/格式/内容并同步路径
+  - ev: GM_F02.json:1 list[28]（index=29）choice=B；与 seq 565/566/589 同一改名实现点，本条裁「保留编号/格式/内容」与路径同步；plan(4) 引用的冲突处理路线在 seq 565 的 plan 内标 [选择]，本条不把它当原件保证（二审 SR-B02）tests/int
+- **seq=1005** (G-CAND-127, G=true) [未实现] dep="" | tests(1): tests/e2e/account-buttons-visual.spec.js
+  - topic: F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill
+  - rule: choice: A / SAME_MAIN_ROW__ABNORMAL_PALE_RED__SCANNING_MUTED_BLUE__NO_COLOR_REGRILL topic: F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill
+  - ev: UI_CHOICES_EFFECTIVE.json:89（index=15）choice=A / SAME_MAIN_ROW__ABNORMAL_PALE_RED__SCANNING_MUTED_BLUE__NO_COLOR_REGRILL；ledger dup=true，dupOf=G_CURRENT_EFFECTI
+- **seq=1006** (G-CAND-128, G=true) [未实现] dep="" | tests(0): 
+  - topic: F17 UI-04-ROW-MULTISTATE-01 A：所有真实状态在主行直显；错误文字是可点击按钮，进入与F13右侧同报错完全一致的既有处理区
+  - rule: decision_ref: G-CAND-128 choice: A / ALL_REAL_STATUSES_INLINE__CLICKABLE_ERROR_TEXT_TO_SAME_F13_HANDLING_DESTINATION topic: F17 UI-04-ROW-MULTISTATE-01 A：所有真实状态在主行直显；错误文字是可点击按钮，进入与F13右侧同报错完全一致的既有处理区
+  - ev: UI_CHOICES_EFFECTIVE.json:95（index=16）decision_ref=G-CAND-128 choice=A / ALL_REAL_STATUSES_INLINE__CLICKABLE_ERROR_TEXT_TO_SAME_F13_HANDLING_DESTINATION；ledger 
+- **seq=1007** (G-CAND-129, G=true) [未实现] dep="" | tests(0): 
+  - topic: F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮窗；全量重扫状态文案规范
+  - rule: decision_ref: G-CAND-129 choice: DIRECT / right-edge draggable-and-clickable quick-scroll; 40px min; 8px normal 12px hover; 14px hit; muted V5 colors; name-sort drag alphanumeric tooltip; full-rescan exact status naming topic: F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮
+  - ev: UI_CHOICES_EFFECTIVE.json:101（index=17）decision_ref=G-CAND-129 choice=DIRECT / right-edge draggable-and-clickable quick-scroll…；ledger dup=true，dupOf=G_CURRENT_
+- **seq=1008** (G-CAND-130, G=true) [待依赖] dep=["B04"] | tests(0): 
+  - topic: F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情
+  - rule: decision_ref: G-CAND-130 choice: B / clickable non-error full-rescan statuses -> existing S04 EXACT artist/task detail; NO task actions topic: F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情
+  - ev: UI_CHOICES_EFFECTIVE.json:107（index=18）decision_ref=G-CAND-130 choice=B / clickable non-error full-rescan statuses -> existing S04 EXACT artist/task detail; NO 
+- **seq=1028** (F17-UI04-ACCOUNT-COLOR-V11, G=false) [未实现] dep="" | tests(0): 
+  - topic: 账号按钮悬停显示故障类别、简要原因和人工处理必要性
+  - rule: decision_ref: G-CAND-192 choice: B topic: 账号按钮悬停显示故障类别、简要原因和人工处理必要性 effective_status: LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED
+  - ev: UI_CHOICES_EFFECTIVE.json:240（index=38）decision_ref=G-CAND-192 choice=B；effective_status=LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED；同题 G 登记 seq 184 单列一行、判据一致；引用记录，
+
+## Batch B04 (dep/unimpl = 56)
+- **seq=135** (G-CAND-142, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 单画师Y来源进度 Y01：详情直显来源状态、Y游标和本轮固定Y边界
+  - rule: choice: C topic: S04 单画师Y来源进度 Y01：详情直显来源状态、Y游标和本轮固定Y边界 rule: 用户明确选择 Y01=C：S04对应画师的可信任务详情直接显示Yande.re来源当前是否遍历结束/未结束/未知、实际已保存的Y游标（检索作品ID位置，并非作品数或下载数）以及本轮依据原有合法抓取状态冻结的Y来源检索边界；不得凭游标差值计算数量、伪造抓取完成、从原已取消的手动新一轮查新按钮引入新操作，或因该项修改底层数据和任务。仅规定可查看的内容，不决定UI布局/分页或行动按钮；沿用S04/S1
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】本批仅 labels.js:227—229 词汇半区（无真实指标承载）；M4/M5 已补 TaskSourceProgress.vue/ResultsPage.vue UI 半区，真实指标仍待 @B05/B06 组合根；依赖点＝@B05/B06 
+- **seq=136** (G-CAND-143, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 单画师Y来源进度 Y02：新增实际检查作品数与筛选后保留作品数分别统计
+  - rule: choice: C topic: S04 单画师Y来源进度 Y02：新增实际检查作品数与筛选后保留作品数分别统计 rule: 用户明确选择 Y02=C：新版本须在S04该画师Y来源的任务详情中分别提供本轮真实检查过的Y来源作品记录数量，以及经现行合法筛选与准入规则处理后最终计入保留口径的作品记录数量；两者相互独立，不能用Y游标ID大小/差值、请求次数、候选列表位置、下载次数、图片页数、缓存命中数或不可靠估算填充。原版源码没有能直接无损替代这两项的完整现成计数，因此这是新增统计需求，未实现、未测试。去重计数单位、已保
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；counters.js:22 retainedCount 为口径权威但需 engine 产真实数；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetric
+- **seq=137** (G-CAND-144, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv候选作品列表 P01：直显处理进度、候选总数、来源遍历状态
+  - rule: choice: B topic: S04 Pixiv候选作品列表 P01：直显处理进度、候选总数、来源遍历状态 rule: 用户明确选择P01=B：在S04相应画师/同一可信任务详情直接显示Pixiv候选作品ID列表的已处理位置（原p_index/p_processed）、候选总数（已取得候选ID列表时原p_candidates）和P来源遍历结束/未结束/未知状态（原p_done与可信快照）；可仅在候选总数已知且非零并且计数相容时显示候选进度百分比，不能把未知当0、把已处理候选ID当作实际成功读取详情/最终通过筛选
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；p_index/p_candidates/p_done 字段语义需 @B05/B06 真实抓取事实；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetri
+- **seq=138** (G-CAND-145, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv候选列表 P02：新增有效详情作品数及最终合格作品数的独立统计
+  - rule: choice: C topic: S04 Pixiv候选列表 P02：新增有效详情作品数及最终合格作品数的独立统计 rule: 用户明确选择P02=C：在S04对应可信画师/任务的Pixiv候选处理进度之外，额外分别提供本轮成功取得并验证有效详情的作品数量和通过现行合法筛选/准入规则最终合格的Pixiv作品数量；与已处理候选ID位置/候选总数、图片页数、实际展示、正式下载数量等严格分开，不以旧代码的p_index、p_ids长度、HTTP计数或缓存命中硬推算。原版没有可直接等价且可靠复用的这两项完整独立计数；是未来
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；「本轮联网有效 P 详情数」载体＝seq 199（@B05/B06）；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics
+- **seq=139** (G-CAND-146, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv来源可用状态P03：四态+可证实原因、证据和核对时间
+  - rule: choice: C topic: S04 Pixiv来源可用状态P03：四态+可证实原因、证据和核对时间 rule: 用户明确选择P03=C：S04对应同一可信画师/任务详情中的Pixiv来源聚合状态直接说明可用(ok)、待确认(pending)、全404(all_404)、无UID(no_uid)或实际未知，并在已有可核实数据允许时显示导致状态的具体原因、证据类型/来源与最近核对时间；无法证实的原因、证据或时间显示未知或不提供。区分Pixiv作品列表/profile/all接口的HTTP404/负缓存、艺术作品4
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；聚合五态 ok/pending/all_404/no_uid/未知需真实证据回执；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchM
+- **seq=140** (G-CAND-147, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv来源可用状态P04：影响范围与后续授权处理说明
+  - rule: choice: C topic: S04 Pixiv来源可用状态P04：影响范围与后续授权处理说明 rule: 用户明确选择P04=C：S04中说明已记录Pixiv来源聚合状态对当前P来源处理的真实影响，分别显示Y来源独立实际状态，并依据原有真实任务/故障与人工审核规则解释是自动等待/恢复还是需要经F13现有通知审核路径处理；不能以P异常推广为整个画师或Y来源失败，不得宣称某个动作必定执行或猜测账号注销，不得创建未授权人工确认入口、主动重试/探测按钮或新抓取动作。只有既有可核实数据支撑时说明具体处置；未知明确未知。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；P 对处理影响/Y 独立状态需真实来源事实；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSnapsho
+- **seq=141** (G-CAND-148, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv逐UID访问状态：仅列出UID可用/列表404/待确认
+  - rule: choice: U02=A topic: S04 Pixiv逐UID访问状态：仅列出UID可用/列表404/待确认 rule: 用户明确选择U02=A：在S04对应画师逐UID状态中仅直接提供每个UID的作品列表接口可用(active)、列表404(dead)、待确认(pending)等可信状态。只显示实际可验证状态，列表接口404绝不等于账号已注销；不额外在该UID状态位置常显错误时间、缓存出处及下次重试时点。P03=C画师聚合状态的证据/原因/时间仍保留，不能被U02=A倒推删除。无运行、纯Grill。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229；逐 UID active/dead/pending 需真实接口观测；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／
+- **seq=142** (G-CAND-149, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv逐UID作品候选：不新增每UID候选数
+  - rule: choice: U03=A topic: S04 Pixiv逐UID作品候选：不新增每UID候选数 rule: 用户明确选择U03=A：不为每个Pixiv UID增加单独候选作品数量、重叠数或跨UID去重计数显示；既有逐UID访问状态和P01/P02锁定的画师整体Pixiv候选进度/新增结果指标仍保留。不能误删底层已有作品数据或身份关联记录。无运行、纯Grill。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 135：labels.js:227—229（否定型：不新增逐 UID 候选数）；UI 半区已补，真实承载待 @B05/B06；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchM
+- **seq=197** (G-CAND-205, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/unit/crawl/counters.test.js
+  - topic: S04 Y来源实际检查作品数按本轮不同Y作品ID去重
+  - rule: choice: D-C01=A topic: S04 Y来源实际检查作品数按本轮不同Y作品ID去重 rule: D-C01=A：S04单画师同一可信任务/本轮Y来源“实际检查作品数”，统计本轮确已检查的不同Y作品ID数量；同一Y作品ID因重试、恢复或再次遇到只计1，不以请求次数、候选位置、游标差值、图片张数或下载次数代替。只有可可靠识别本轮检查记录时才计；同一可信抓取批次内跨重启续跑和结束批次不得混计，依G-CAND-260按真实作品/页身份去重；若无法可靠识别同一批次或需历史回填、跨不同任务轮次归并的具体证据不足
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/counters.test.js:21/30/39「197 …按本轮不同 Y 作品 ID 去重」；counters.js:14 checkedStat。交叉核：roundMetrics 现由 task-view.
+- **seq=198** (G-CAND-206, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/unit/crawl/counters.test.js
+  - topic: S04 Y来源筛选后保留作品数按最终准入和跨源归并后的新增作品口径
+  - rule: choice: D-C02=B topic: S04 Y来源筛选后保留作品数按最终准入和跨源归并后的新增作品口径 rule: D-C02=B：S04 Y“筛选后保留作品数”以经过现有合法筛选、准入和跨来源去重/归并后本轮实际新增的不同作品为准，来源自身初步符合但实际上先前已经入库的作品不算本轮新增。不得将Y初筛合格数、网络请求数或下载张数称作最终保留；不同来源怎样确定作品一一对应、部分结果及恢复持久化未由本题发明算法，保留已有规则，无法确认时显示未知。此为对G143最终保留口径的后发细化，不改变抓取/去重。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/counters.test.js:52/68「198 筛选后保留数…」；counters.js:22 retainedCount。读路径已接 main.js:308，写路径待 engine；依赖点＝@B05/B0
+- **seq=199** (G-CAND-207, G=true) [未实现] dep=["本批欠账（M6 收口登记；去向：抓取侧写入「本轮取得事实」载体，跨批三列登记）"] | tests(1): tests/unit/crawl/counters.test.js
+  - topic: S04 P来源有效详情数仅计本轮真正联网成功取得并验证的PID作品详情
+  - rule: choice: D-C03=A topic: S04 P来源有效详情数仅计本轮真正联网成功取得并验证的PID作品详情 rule: D-C03=A：S04 P“成功取得有效详情的作品数”只统计本轮实际向Pixiv联网取得并经现有规则验证为有效的作品详情记录；之前已保存的可靠详情在本轮被复用但未重新联网取得，不计入这一新增指标。一次PID请求重试成功只应计为一个不同PID作品详情，不以网络尝试次数、PID所含图片页数、封面、图片下载成功数或候选游标代替。若部分必需图片页元数据缺失，按D001不计入本轮成功取得有效详情作
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】命令＋实际输出：rg -n 'validDetail' src tests → 0 命中（二审 m6-second-review-r1.md:150-153 复现）；fill.json:143-148 明载 seq 199 无事实载体／纯函数／用
+- **seq=200** (G-CAND-208, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/unit/crawl/counters.test.js
+  - topic: S04 P来源最终合格作品数按现行跨源归并后本轮新增作品口径
+  - rule: choice: D-C04=B topic: S04 P来源最终合格作品数按现行跨源归并后本轮新增作品口径 rule: D-C04=B：S04 P“最终合格作品数”统计经过既有合法P来源筛选、准入和跨来源归并后，本轮实际新增的不同作品，而非P来源初筛合格候选PID总数或图片文件数。已有其他来源完整收录的对应作品不作为本轮新增作品；不得因一个PID含多页而默认把一个PID当成一张图片。已有GM-029/030/298明确多页PID各图片页独立瀑布流卡片及下载状态；新增PID与新增图片页分别统计依G209—G212，完
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/counters.test.js:78「200 P 最终合格数＝跨源归并后本轮实际新增」；counters.js:22。待 engine 产出真实 work 行；依赖点＝@B05/B06 组合根接线（create
+- **seq=201** (G-CAND-209, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv多页PID同时显示实际新增作品PID数量与实际新增图片页数
+  - rule: choice: MP01=B topic: S04 Pixiv多页PID同时显示实际新增作品PID数量与实际新增图片页数 rule: MP01=B：S04中Pixiv新增成果同时明确显示作品PID数量和图片页数，计量单位分开标注。一个PID含p0—pN各独立图片页，新增PID与新增图片张数不能相互替代，任何失败、待确认、仅缓存或先前已收录的图片页都不得冒充本轮新增成功图片。示例单PID五页，p0/p1已收录、p2/p3本轮经现有合法准入和去重后真实新增、p4失败，则真实新增图片为2张，不是1张或5张。保持GM-02
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】本批仅 labels.js:228/238 词汇半区；M5 BatchKpiCards.vue/ResultsPage.vue 补 UI，真实指标值待 @B05/B06；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标
+- **seq=202** (G-CAND-210, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv最终新增PID分开统计完整新增和部分新增，部分新增不得冒充完整
+  - rule: choice: MP02=C topic: S04 Pixiv最终新增PID分开统计完整新增和部分新增，部分新增不得冒充完整 rule: MP02=C：S04在PID级新增统计中分别列出“完整新增PID”和“部分新增PID”两个独立计数，且可与MP01=B“本轮新增图片张数”对照。例：同PID五张中p0/p1已收录、p2/p3本轮真实新增、p4失败，该PID归“部分新增PID=1”，不得算“完整新增PID=1”；本轮新增图片只算2张。不得因某一页成功就将所有页状态统一为完成，也不得因其他页失败抹除已真实新增的页；按
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；完整/部分新增 PID 计数需 settlement.js:51 classifyPidPages 产真实数；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（round
+- **seq=203** (G-CAND-211, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 Pixiv单PID基本详情与多页图片页信息有效进度分开计数
+  - rule: choice: MP03=C topic: S04 Pixiv单PID基本详情与多页图片页信息有效进度分开计数 rule: MP03=C：对本轮实际联网取得的Pixiv多页PID，在已可靠获得并验证PID必要基本信息、但部分图片页必要信息缺失的情况下，S04区分展示“本轮成功取得有效PID基本详情”与“该PID图片页必要信息完成程度/完整情况”；例如已验证PID基本详情且确定共有5页，只有4页获得必要信息，必须能表达“基本PID详情成功1个；图片页信息完整4/5”，剩余1页为缺失/未知，不得写成5/5，也不得误称所
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；PID 详情完成度需 @B05/B06 真实页事实；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSna
+- **seq=204** (G-CAND-212, G=true) [待依赖] dep=["@B05/B06"] | tests(4): tests/integration/crawl/counters-settlement.test.js, tests/integration/crawl/page-facts-recovery.test.js, tests/integration/crawl/task-routes-round.test.js
+  - topic: S04 P来源多页跨源归并时直接显示新增、已重复、待确认图片数
+  - rule: choice: MP04=B topic: S04 P来源多页跨源归并时直接显示新增、已重复、待确认图片数 rule: MP04=B：同一Pixiv PID多个图片页经过现有合法逐页筛选与跨来源匹配时，S04直接分项显示真实“新增图片张数”“已重复图片张数”“待确认/未知图片张数”，不只显示新增、不将其余分类藏在二次展开里。示例五页：p0/p1经原规则已确认与Y来源收录图片重复，p2/p3确实本轮新增，p4尚未可靠确认→显示新增2张、已重复2张、待确认1张。三项须互斥，以可信页身份及现有去重证据为准，未知不得计入新
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；新增/已重复/待确认三项图片数需真实准入结果；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSnapsh
+- **seq=205** (G-CAND-213, G=true) [待依赖] dep=["@B05/B06"] | tests(3): tests/integration/crawl/counters-settlement.test.js, tests/integration/crawl/task-routes-round.test.js, tests/unit/crawl/counters.test.js
+  - topic: S04 完整新增PID以本轮结束时所有应收录图片已齐全为判定
+  - rule: choice: MP05=B topic: S04 完整新增PID以本轮结束时所有应收录图片已齐全为判定 rule: MP05=B：对G210 MP02=C的“完整新增PID/部分新增PID”两类，后发明确**完整状态按本轮处理结束时，该PID所有依据既有规则应收录的图片页是否已经完整齐全**判定；不要求所有页必须都是本轮新下载/新收录。例如五页中p0/p1以前已收录，p2/p3/p4本轮真实新增且无缺失/失败/待确认页→完整新增PID=1、部分新增PID=0、本轮新增图片=3张；旧有页绝不冒充本轮新增图片。五页中
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/counters.test.js:91/101/109/151/161「205 完整判定…」；settlement.js:51 classifyPidPages 权威。服务段聚合器待 engine 接线＋M5 T
+- **seq=206** (G-CAND-214, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 P来源新增PID摘要同时显示完整数部分数合计与本轮新收录图片数
+  - rule: choice: MP06=A topic: S04 P来源新增PID摘要同时显示完整数部分数合计与本轮新收录图片数 rule: MP06=A：S04 Pixiv 多页PID新增统计主界面同时显示“完整新增PID”“部分新增PID”“新增PID合计”“本轮新增图片张数”四项，四项单位与含义明确区别；合计为本轮经既有准入和跨来源归并后实际新增的不同PID集合的完整数+部分数，不得以图片页数、请求数、缓存命中或下载文件数替代。示例完整新增PID3、部分新增PID2 → 新增PID合计5，同时本轮真实新收录有效图片页16张
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；四项同显需 @B05/B06 真实指标；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSnapshot）
+- **seq=207** (G-CAND-215, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04 P来源各轮抓取历史与当前PID收录完整状态分别保留展示
+  - rule: choice: MP08=C topic: S04 P来源各轮抓取历史与当前PID收录完整状态分别保留展示 rule: MP08=C：对同一Pixiv多页PID，分别保留各抓取轮次的真实历史统计快照（每轮实际新增PID类别、实际新增收录图片页数、当轮哪些应收录页未完成核查或收录）与该PID现在最新已知的收录完整状态，**不将后续补齐追溯改写为前一轮当时已完整**。例第一轮新收录3张、其余2张未完成抓取/准入确认，历史保留当轮部分；第二轮合法补录2张且现已齐全→当轮仅计第二轮真实新增的2张、当前PID显示已齐全，并保
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:145「207/259-3 各轮真实统计快照独立保留」；rounds.js:48 closeIfIdle→appendRoundStat。cl
+- **seq=209** (G-CAND-217, G=true) [待依赖] dep=["@B05/B06"] | tests(2): tests/e2e/dashboard/task-last-round.spec.js, tests/integration/crawl/task-routes-round.test.js
+  - topic: S04 P多页PID总页数未知时显示已确认页数与总数未知
+  - rule: choice: SC01=B topic: S04 P多页PID总页数未知时显示已确认页数与总数未知 rule: SC01=B：S04对应可信Pixiv PID的总图片页数不能从合法、可靠的当前数据证实时，页进度明确显示“已确认N张／总数未知”，如仅得到PID基本详情和3张可信图片页则为“已确认3张／总数未知”，而不是“3/3已齐全”。这里“已确认页”仅指原有规则已核实的页信息，**不可未经正式准入与去重就等同本轮新收录N张**；真实新收录图片数仍按G209/G212/G214既有合法口径另计。页总数未知时不得冒充
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；「已确认 N 张／总数未知」需真实页全集；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSnapshot
+- **seq=210** (G-CAND-218, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04 P来源单PID本轮处理结束后才把该PID成果计入本轮统计
+  - rule: choice: SC02=B topic: S04 P来源单PID本轮处理结束后才把该PID成果计入本轮统计 rule: SC02=B：正在抓取某Pixiv多页PID时，S04可以按原有G144/G145和G211真实信息显示该PID抓取阶段、候选及进度，但本轮新增PID类别和该PID本轮新收录图片张数等**成果统计待该PID本轮处理结束后再入S04的本轮结果汇总**。例如PID共5页，仅p0/p1已通过既有合法准入且正式入库、p2—p4仍在处理时，不提前把该PID的2张新增计入此结果汇总；本轮处理结束后按当时真实
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:82「210 …待结算行不入 roundMetrics」；counters.js:92 roundMetrics。读路径已接，写路径待 eng
+- **seq=211** (G-CAND-219, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04 P抓取成果首页突出新增PID合计与新收录图片张数
+  - rule: choice: SC03=A topic: S04 P抓取成果首页突出新增PID合计与新收录图片张数 rule: SC03=A：S04中Pixiv本轮抓取成果主展示层优先突出“新增PID合计（个）”和“新收录图片（张）”两个已由G214定义的真实统计；“完整新增PID”“部分新增PID”仍在邻近次级位置清楚可见、名称及单位明确，不隐藏或取消，且保留G211取得PID基本详情/逐页进度与G212已重复/待确认张数等已锁定信息的合法查看途径。主要视觉层级不是所有来源混合求和，不将Y游标/图片文件下载计数混入；原有G13
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】同 201：labels.js:228/238；主展示层数值待 @B05/B06 真实指标；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetrics／batchMetrics／roundSnapsho
+- **seq=248** (G-CAND-260, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04任务成果汇总按可核实抓取批次而非程序生命周期
+  - rule: choice: SL04=B topic: S04任务成果汇总按可核实抓取批次而非程序生命周期 rule: SL04=B：G255当前相关任务总览按同一个具备可靠身份的抓取批次进行去重累计；本批次若中途重启后按既有恢复机制继续，后续可信成果仍归同一批次，不能重新启动进程就丢失或双计。昨天已结束的其它真实批次不混入当前批次。跨画师/跨来源对PID和图片页按真实唯一性去重，不能可靠关联则标注不完整或未知，不凭空生成批次ID或恢复成功事实。批次/轮次身份、时间锚和历史如何访问必须尊重原有Locked与现有可证状态。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:175/207「248 汇总按同一可靠身份抓取批次去重累计」＋rounds.test.js:57「614/248 批次身份跨重启延续」；cou
+- **seq=259** (G-CAND-273, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04多页PID抓取中断时：可自动恢复则暂不最终结算，确定无法继续后按可信已收录成果结算；后续补抓只统计真正新增
+  - rule: choice: S04-FUNC-03=C; INTERRUPTED_PID_SETTLEMENT_AUTO_RETRY_OR_TERMINAL=LOCKED_BY_USER topic: S04多页PID抓取中断时：可自动恢复则暂不最终结算，确定无法继续后按可信已收录成果结算；后续补抓只统计真正新增 rule: - 在同一多页Pixiv PID本轮处理过程中，遇网络异常、程序中断或可恢复错误且按已有规则仍可自动重试/重启恢复时，该PID成果暂保持待结算；S04可以显示真实处理阶段、已确认页信息及状态，但不能把未结
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:100/116「259 可自动恢复重试期间…待结算」；settlement.js:140 settleRound＋rounds.js:47 c
+- **seq=314** (G-CAND-328, G=true) [未实现] dep="" | tests(1): tests/unit/web/task-state.test.js
+  - topic: S04-PG49 B：最近一轮抓取成果的YID/PID/DID来源模块宽屏横向并排、窄屏自适应纵排；整轮可信汇总仍在来源之后
+  - rule: choice: S04-PG49=B; LAST_ROUND_ACHIEVEMENT_SOURCE_BLOCKS_SIDE_BY_SIDE_ON_WIDE_VIEWPORT_STACK_ON_NARROW topic: S04-PG49 B：最近一轮抓取成果的YID/PID/DID来源模块宽屏横向并排、窄屏自适应纵排；整轮可信汇总仍在来源之后 rule: - 用户明确S04-PG49=B。在「抓取任务」页右侧真实选定任务的“最近一轮成果”主分组内，将Y来源YID、P来源PID、D来源DID对应的抓取/收录成果模块，
+  - ev: 【2026-11-15 二审 r1 FB-B01 改判：状态由「已实现」降为「未实现」】二审实测 `artifacts/B04/m6-fillback-second-review-r1.md:406-437`：`src/web/dashboard/TaskLastRound.vue:222` 唯一纵排条件为 `@med
+- **seq=320** (G-CAND-334, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04-PG55 A：「抓取任务」右侧“最近一轮成果”之整轮可信抓取汇总默认完整展示全部合法可核实指标，不再二次点击展开
+  - rule: choice: S04-PG55=A; ROUND_SUMMARY_DIRECTLY_SHOW_ALL_TRUSTWORTHY_CRAWL_METRICS_WITHOUT_SECONDARY_EXPAND topic: S04-PG55 A：「抓取任务」右侧“最近一轮成果”之整轮可信抓取汇总默认完整展示全部合法可核实指标，不再二次点击展开 rule: - 用户明确S04-PG55选择A：在“抓取任务”右侧“最近一轮成果”主分组中，先展示YID/PID/DID来源成果摘要卡（以及如用户所选的单个通栏来源详情），**其
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:243「320 整轮可信抓取汇总：全部可核实指标直出…」；counters.js:117 roundSnapshot。M5 ResultsPa
+- **seq=433** (G-CAND-454, G=true) [待依赖] dep=["@B05/B06"] | tests(0): 
+  - topic: S04-PG174=A：最近一轮成果YID/PID/DID三来源摘要卡零间距相接+竖线分隔，保留通栏单组详情与窄屏纵排
+  - rule: choice: A topic: S04-PG174=A：最近一轮成果YID/PID/DID三来源摘要卡零间距相接+竖线分隔，保留通栏单组详情与窄屏纵排 rule: - 【S04-PG174=A/G454本次唯一改动：三来源摘要卡视觉】仅「抓取任务」→所选真实画师/任务→「最近一轮成果」中的YID/PID/DID三来源抓取/收录摘要卡，宽屏依据G328可并排且满足真实可读空间时，三张卡视觉上紧贴为连续三栏，卡片之间间距为0，YID|PID和PID|DID之间各设置一条竖向分割线。每张卡在业务和操作上仍为独立来源摘要
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】本批仅 labels.js:228/238 词汇半区；M5 BatchKpiCards.vue 补三来源卡 UI，真实指标值待 @B05/B06；依赖点＝@B05/B06 组合根接线后 counters.js 产出真实指标（roundMetric
+- **seq=435** (G-CAND-456, G=true) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/counters-settlement.test.js
+  - topic: S04-PG176：用户明确直接复制G337固定三项指标至抓取成果独立页当前整批次三连卡（仅配置和顺序，不复制最近一轮数值）
+  - rule: choice: A (USER_DIRECT_COPY_G337) topic: S04-PG176：用户明确直接复制G337固定三项指标至抓取成果独立页当前整批次三连卡（仅配置和顺序，不复制最近一轮数值） rule: - 【用户明确“那就直接复制”——PG176/G456已最终决定】将此前已Locked G337/PG58=A 的整轮可信汇总前三项**配置**直接复用于独立 S04「抓取成果」内页 G355/G452 的【当前整个真实抓取批次】三张顶部重点指标卡。自左向右固定为 ①「新收录图片页」（单位：页），②
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/counters-settlement.test.js:273/290「435 批次三指标…不可信算出为 null 不代 0」＋counters.js:141 batchMetrics；result
+- **seq=615** (GM-050, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/engine-egress.test.js, tests/unit/crawl/scheduler.test.js
+  - topic: 批量抓取多位画师时某一画师失败不能卡住其余画师的后续处理；失败任务之后再重试。
+  - rule: choice: A rule: 批量抓取多位画师时某一画师失败不能卡住其余画师的后续处理；失败任务之后再重试。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/engine-egress.test.js:43「615 批量抓取多位画师时某一画师失败不能卡住其余画师」；engine.js:76—79 失败隔离＋scheduler.js:94 failRetr
+- **seq=616** (GM-058, G=false) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/rounds.test.js
+  - topic: 后台重启后恢复并持续处理未完成的画师抓取管理状态和任务。
+  - rule: choice: A rule: 后台重启后恢复并持续处理未完成的画师抓取管理状态和任务。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rounds.test.js:74「616/621 后台重启后恢复…」；main.js:275—276 crawlScheduler.recover()/crawlQueue.recover() 已
+- **seq=617** (GM-059, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/scope.test.js, tests/integration/crawl/rounds.test.js
+  - topic: 日常抓取已有画师优先增量；新增画师首次全量获取历史。
+  - rule: choice: A rule: 日常抓取已有画师优先增量；新增画师首次全量获取历史。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/scope.test.js:6/10/15「617 …判定依据为账号收录状态」；scope.js:7 decideFetchMode 经 main.js:273 写入 task.scope，按 scope 实际取
+- **seq=620** (GM-138, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/engine.test.js, tests/unit/crawl/gates.test.js
+  - topic: 同画师作品入流须通过GM-324必要相似度门控；不同画师的独立抓取或封面失败不阻塞其他画师处理。
+  - rule: choice: B rule: 同画师作品入流须通过GM-324必要相似度门控；不同画师的独立抓取或封面失败不阻塞其他画师处理。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/gates.test.js:41「620/636 未过 GM-324 必要相似度门槛不入流」＋gates.js:30—47 applySimilarity；createGates 无生产调用方；依赖点＝@B05/
+- **seq=621** (GM-144, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/engine.test.js, tests/integration/crawl/rounds.test.js
+  - topic: 异常中断的图片处理批次从合法、已持久化进度恢复；可发布部分须满足GM-324/325的实际门槛。
+  - rule: choice: A rule: 异常中断的图片处理批次从合法、已持久化进度恢复；可发布部分须满足GM-324/325的实际门槛。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/engine.test.js:94「621 异常中断的批次从合法持久化进度恢复」；engine.js:82—87＋scheduler.js:78 recover；engine 执行链无生产装配；依赖点＝@B05/
+- **seq=622** (GM-145, G=false) [未实现] dep=["本批欠账（M6 收口登记；去向：§7 TSP 失败状态 UI 主落点＋点名 e2e）"] | tests(1): tests/integration/crawl/engine-egress.test.js
+  - topic: 封面处理阻塞当前批次时展示适度失败状态，不制造阻塞式弹窗。
+  - rule: choice: A rule: 封面处理阻塞当前批次时展示适度失败状态，不制造阻塞式弹窗。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】命令＋实际输出：Grep『GM-145／622／适度失败／阻塞式弹窗／失败状态』src,tests → 0 命中（无点名用例）；construction-plan.md:720 明载两项义务本批可交付、(c) 不成立→不进待依赖；m6-secon
+- **seq=623** (GM-146, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/gates-flow.test.js, tests/unit/crawl/gates.test.js
+  - topic: 同画师一轮正在处理时发现的同期新图并入该轮候选；手动重扫场景按GM-327，后续独立轮按GM-326。
+  - rule: choice: C rule: 同画师一轮正在处理时发现的同期新图并入该轮候选；手动重扫场景按GM-327，后续独立轮按GM-326。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】gates.js:63—67 routeDiscovery()→merge_current 已交付，但全 src 无生产调用方（grep 仅 gates.js 定义 + rounds.js:21 注释）；tests/unit/crawl/gate
+- **seq=624** (GM-218, G=false) [待依赖] dep=["@B05/B06"] | tests(3): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/scope.test.js, tests/integration/crawl/gates-flow.test.js
+  - topic: 允许人工对已管理的某一画师执行平台账号覆盖范围内的历史作品全量重扫，只补缺漏，不重复已有正式下载。
+  - rule: choice: A rule: 允许人工对已管理的某一画师执行平台账号覆盖范围内的历史作品全量重扫，只补缺漏，不重复已有正式下载。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/scope.test.js:23「624 全量重扫限已管理画师」＋routes.js:18 拒绝未管理（有生产链 main.js:302→scope.js:14）；revisited 只补缺漏执行段 engine
+- **seq=625** (GM-219, G=false) [未实现] dep=["本批欠账（M6 收口登记；去向：GM-219 本体右键入口＋确认 UI（具体目标 seq／本批欠账说明））"] | tests(1): tests/integration/crawl/rescan-queue.test.js
+  - topic: 画师列表右键菜单提供全量重扫入口，执行前确认；与在图片上右键设置DPY标记不同。
+  - rule: choice: A rule: 画师列表右键菜单提供全量重扫入口，执行前确认；与在图片上右键设置DPY标记不同。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】命令＋实际输出：Grep『rescan／右键／contextmenu』src/web → 仅 SourceButtons.vue:11/:25（seq 144 两项），无 rescan 发起方；rescan-queue.test.js:31 仅服
+- **seq=626** (GM-220, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/queue.test.js, tests/integration/crawl/rescan-queue.test.js
+  - topic: 已启动的常规增量抓取完成后，排队的画师历史全量重扫按队列执行；同画师重复提交请求合并。
+  - rule: choice: A rule: 已启动的常规增量抓取完成后，排队的画师历史全量重扫按队列执行；同画师重复提交请求合并。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/queue.test.js:6「626/634 同画师重复提交合并…」＋rescan-queue.test.js:99「626 增量进行中不启动重扫；完成后由调用方 kick 才按队列执行（kick 接线 M1 
+- **seq=627** (GM-221, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/queue.test.js
+  - topic: 已确认排队的全量重扫不增加取消排队入口；与旧任务归并、防重复执行。
+  - rule: choice: B rule: 已确认排队的全量重扫不增加取消排队入口；与旧任务归并、防重复执行。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rescan-queue.test.js:74「627 负向：已确认排队无取消入口——路由枚举 0 命中」＋repository.js:200 claim 防重复执行段在 engine 执行链内无生
+- **seq=628** (GM-222, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/queue.test.js, tests/integration/crawl/rounds.test.js
+  - topic: 等待中的画师全量重扫在后端重启后自动恢复排队执行，并保持队列顺序。
+  - rule: choice: A rule: 等待中的画师全量重扫在后端重启后自动恢复排队执行，并保持队列顺序。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/queue.test.js:48「628 等待中的全量重扫…自动恢复排队执行」＋rounds.test.js:99「628/631 …并保持队列顺序」；queue.js:18 recover() 已接线（main
+- **seq=629** (GM-223, G=false) [未实现] dep="" | tests(1): tests/e2e/artist-panel/row-state.spec.js
+  - topic: 在画师列表里直接显示该画师全量重扫的排队、扫描及失败重试等状态，不新增独立页面。
+  - rule: choice: A rule: 在画师列表里直接显示该画师全量重扫的排队、扫描及失败重试等状态，不新增独立页面。
+  - ev: 【2026-11-15 二审 r1 FB-B02 改判：状态由「已实现」降为「未实现」】二审实测 `artifacts/B04/m6-fillback-second-review-r1.md:439-455`：`src/server/artist-panel/query.js:53` 真实画师行 `keys=[arti
+- **seq=630** (GM-232, G=false) [待依赖] dep=["@B05/B06"] | tests(1): tests/unit/crawl/queue.test.js
+  - topic: 全量重扫完成不额外发弹窗、提示或统计页；结果记录在软件已有日志，画师任务状态正常结束。
+  - rule: choice: C rule: 全量重扫完成不额外发弹窗、提示或统计页；结果记录在软件已有日志，画师任务状态正常结束。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/queue.test.js:61「630 队列半区：全量重扫完成置 done…」；engine.js:135—147 done 结算在 createEngine 内无生产调用方＋日志半区（M2 已完工）经 jou
+- **seq=631** (GM-233, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/queue.test.js
+  - topic: 多个画师历史全量重扫按用户确认提交先后FIFO执行，重启继续保留队列顺序。
+  - rule: choice: A rule: 多个画师历史全量重扫按用户确认提交先后FIFO执行，重启继续保留队列顺序。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rescan-queue.test.js:123「631 多画师乱序提交按确认提交先后 FIFO 执行」＋queue.test.js:16；repository.js:200 claimNextRe
+- **seq=632** (GM-234, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/scheduler.test.js
+  - topic: 某画师全量重扫持续失败时独立自动重试，不阻塞其他画师已排队的全量重扫。
+  - rule: choice: A rule: 某画师全量重扫持续失败时独立自动重试，不阻塞其他画师已排队的全量重扫。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rescan-queue.test.js:145「632 重扫失败独立回队…（持续重试触发 M1 未接组合根）」；repository.js:209 promoteFailedRescan＋engi
+- **seq=633** (GM-241, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/queue.test.js
+  - topic: 自动恢复账号补扫与用户手动全量重扫共用FIFO队列，按进入顺序执行。
+  - rule: choice: A rule: 自动恢复账号补扫与用户手动全量重扫共用FIFO队列，按进入顺序执行。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rescan-queue.test.js:173「633/634 …共用 FIFO…」＋queue.js:12 单一提交口（结构核）；「共用同一 FIFO 队列执行」段在 engine 执行链内无生
+- **seq=634** (GM-242, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/rescan-queue.test.js, tests/unit/crawl/queue.test.js
+  - topic: 同画师的自动历史补扫与人工全量重扫扫描范围有交集时自动合并、保留最早排队位置、不漏处理任务范围。
+  - rule: choice: A rule: 同画师的自动历史补扫与人工全量重扫扫描范围有交集时自动合并、保留最早排队位置、不漏处理任务范围。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/rescan-queue.test.js:173＋queue.test.js:6；repository.js:185—199 合并保留最早位（有生产链），「不漏范围」执行承载段无生产调用链；依赖点＝
+- **seq=635** (GM-315, G=false) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/gates-flow.test.js
+  - topic: 不设置为解除批次阻塞而人工排除、跳过相似度失败作品的按钮或流程；封面失败允许合法入流后以可点击占位显示并后台自动重试、成功后原位补齐；实际入流时机必须遵守GM-324/325。
+  - rule: choice: B rule: 不设置为解除批次阻塞而人工排除、跳过相似度失败作品的按钮或流程；封面失败允许合法入流后以可点击占位显示并后台自动重试、成功后原位补齐；实际入流时机必须遵守GM-324/325。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/gates-flow.test.js:72「635 服务器半区：入流时机遵守 GM-324/325…枚举 0 命中」；缺口＝封面失败可点击占位＋重试成功原位补齐的执行本体 seq 747—749（B
+- **seq=636** (GM-324, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/crawl/gates-flow.test.js, tests/unit/crawl/gates.test.js
+  - topic: 同画师同一轮的合格日常新作与历史重扫补录统一进入待发布集合；如含手动历史重扫，必须扫描完毕且满足相应必要相似度检索要求，再于同一发布时点一起进入瀑布流；扫描或检索期间仅保存候选、元数据、任务及封面缓存，不提前作为新卡片加入。少数相似度失败的
+  - rule: choice: B（用户多次同题追加修订：新增作品与补录一起，待关联相似度检索完成后统一入流） rule: 同画师同一轮的合格日常新作与历史重扫补录统一进入待发布集合；如含手动历史重扫，必须扫描完毕且满足相应必要相似度检索要求，再于同一发布时点一起进入瀑布流；扫描或检索期间仅保存候选、元数据、任务及封面缓存，不提前作为新卡片加入。少数相似度失败的部分成功发布例外见GM-325；发布排序见GM-323。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/gates-flow.test.js:6「636 全链：扫描期只存候选…统一待发布→同一发布时点入流」＋gates.js:12—47 唯一权威；发布触发＝engine afterTask 执行链无生
+- **seq=637** (GM-325, G=false) [待依赖] dep=["@B05/B06"] | tests(3): tests/unit/crawl/engine.test.js, tests/unit/crawl/gates.test.js, tests/integration/crawl/gates-flow.test.js
+  - topic: G-CAND之外主线Q325最终B：同轮少数作品相似度持续失败时，只有在本轮历史重扫（如有）已完成的前提下，可将已成功完成必要相似度的合格作品作为同一成功部分先行发布；未成功项继续自动重试、成功后入流；禁止人工强行排除或跳过，且部分发布不算
+  - rule: choice: B · 已完成检索的作品统一先显示，失败项继续重试 rule: G-CAND之外主线Q325最终B：同轮少数作品相似度持续失败时，只有在本轮历史重扫（如有）已完成的前提下，可将已成功完成必要相似度的合格作品作为同一成功部分先行发布；未成功项继续自动重试、成功后入流；禁止人工强行排除或跳过，且部分发布不算整轮检索完成。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/engine.test.js:134/202「637/GM-325 …自动重试」＋gates.test.js:57/82「637 部分发布例外…」；发布判定在 createGates 内无生产调用方；依赖点＝@B
+- **seq=638** (GM-326, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/gates.test.js, tests/integration/crawl/gates-flow.test.js
+  - topic: 同画师旧轮存在失败残留时，后来确实划分为新一轮的作品可以独立开展必要相似度检索和按GM-324/325发布，不等待旧轮恢复；旧轮残留继续合法重试，不谎报整轮完成。
+  - rule: choice: A · 后续新作品另成批，完成本批相似度后独立统一显示 rule: 同画师旧轮存在失败残留时，后来确实划分为新一轮的作品可以独立开展必要相似度检索和按GM-324/325发布，不等待旧轮恢复；旧轮残留继续合法重试，不谎报整轮完成。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/gates.test.js:110「638 旧轮存在失败残留时，新一轮作品独立开展…」＋gates.js:63—67 independent_new_round＋rounds.js:30 closeIfIdle；
+- **seq=639** (GM-327, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/gates.test.js, tests/integration/crawl/gates-flow.test.js
+  - topic: 同画师手动历史重扫正在运行时，同期增量发现的新作品必须并入该重扫轮次，待扫描完成并符合GM-324/325的相似度门槛后共同发布；不得误用GM-326的后续独立新轮来拆开本轮。
+  - rule: choice: A · 并入当前历史重扫批次 rule: 同画师手动历史重扫正在运行时，同期增量发现的新作品必须并入该重扫轮次，待扫描完成并符合GM-324/325的相似度门槛后共同发布；不得误用GM-326的后续独立新轮来拆开本轮。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/gates.test.js:101「639 …并入该重扫轮」＋gates-flow.test.js:31；gates.js:63—65 merge_into_rescan 并入分派与执行均无生产调用方；依赖点＝@
+- **seq=1032** (G04, G=false) [待依赖] dep=["@B05/B06"] | tests(1): tests/integration/crawl/engine-egress.test.js
+  - topic: 所有前台加载、下载、排列、检索最高优先；抓取资料后封面缓存与相似检索后台持续进行。
+  - rule: rule: 所有前台加载、下载、排列、检索最高优先；抓取资料后封面缓存与相似检索后台持续进行。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/crawl/engine-egress.test.js:11「1032 抓取任务的请求一律以 background tier 过池」；engine.js 取数链 P 走池（注入 recordFetcher→池→
+- **seq=1033** (G05, G=false) [未实现] dep=["本批欠账（M6 收口登记；去向：见 ev）"] | tests(2): tests/unit/crawl/engine.test.js, tests/integration/crawl/engine-egress.test.js
+  - topic: 按旧项目准入机制获取画师作品资料，封面缓存与相似度匹配逐对进行；旧作品已完成配对可复用。
+  - rule: rule: 按旧项目准入机制获取画师作品资料，封面缓存与相似度匹配逐对进行；旧作品已完成配对可复用。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】construction-plan.md:721 明载三段分开判、B05/B06 本体未交付则 (b) 不成立只能判未实现、不得因编排落地改判；engine.test.js:11/33「1033 …逐对进行／复用」仅证编排；命令＋实际输出：rg 
+- **seq=1038** (G11, G=false) [待依赖] dep=["@B05/B06"] | tests(1): tests/unit/crawl/engine.test.js
+  - topic: 在确认作品真实尺寸并通过统一准入后才处理其封面候选及封面缓存，不为封面重复维护不同阈值。
+  - rule: rule: 在确认作品真实尺寸并通过统一准入后才处理其封面候选及封面缓存，不为封面重复维护不同阈值。
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/engine.test.js:57「1038 确认作品真实尺寸并通过统一准入后才处理封面候选」；engine.js:47—50 尺寸/准入前置在 engine 执行链内无生产调用链；依赖点＝@B05/B06 组合
+- **seq=1067** (RUN-01, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/unit/crawl/gates.test.js, tests/integration/crawl/gates-flow.test.js
+  - topic: 新图/历史重扫入流批次
+  - rule: title: 新图/历史重扫入流批次 rule: 同轮合格新图与历史重扫补录须满足扫描完成（如有）和必要相似度完成后同批入流；少数失败项允许成功部分先发，失败持续重试；后续新轮独立；重扫进行中同期新作并入当前重扫轮。 refs: Q314/Q324/Q325/Q326/Q327
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/crawl/gates.test.js:145＋gates-flow.test.js:149「1067 运行口径汇总（跟随 636—639 同一实现）」；跟随行，四行为经 engine/gates 执行链无生产调用方，随 6
+- **seq=1104** (S11, G=false) [待依赖] dep=["@B05/B06"] | tests(2): tests/integration/logs/logs-domain.test.js, tests/e2e/dashboard/logs-modal.spec.js
+  - topic: 不保留独立运行错误日志/技术诊断页面。完整错误日志、结构化抓取结果与排除原因、请求诊断、前端异常采集、审核证据与必要审计继续由后台持久化，不能因用户界面整合而丢失。
+  - rule: rule: 不保留独立运行错误日志/技术诊断页面。完整错误日志、结构化抓取结果与排除原因、请求诊断、前端异常采集、审核证据与必要审计继续由后台持久化，不能因用户界面整合而丢失。 name: 
+  - ev: 【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/integration/logs/logs-domain.test.js:45/65/110「1104 …crawl/task/port/platform/ui 各类经唯一写者 journal 同表落账（生产写者接线随各域批次）」＋l
+
+## Batch B05 (dep/unimpl = 59)
+- **seq=4** (G-CAND-04, G=true) [待依赖] dep=["@B02"] | tests(5): tests/e2e/waterfall/blacklist.spec.js, tests/integration/waterfall/prefs-restart.test.js, tests/unit/waterfall/1041-cursor-prefix.test.js
+  - topic: 瀑布流标签黑名单过滤及名单复制、导入、导出
+  - rule: choice: A topic: 瀑布流标签黑名单过滤及名单复制、导入、导出 rule: - 保留瀑布流在用户自行配置标签黑名单后，隐藏命中名单的作品的功能；用户不配置时不得默认屏蔽作品。 - 完整保留标签黑名单名单的复制、导入、导出能力，以及必要的增删配置能力。 - 黑名单只影响瀑布流中匹配作品的显示，不删除作品数据、磁盘原图，不自动停止抓取、下载、补源、重扫或改变正常作品准入规则。 - 仍遵守GM-082成人/R18默认正常显示：不擅自加入默认成人标签过滤，仅用户自主配置后才影响瀑布流。 - 仍遵守GM-244
+  - ev: tests/unit/waterfall/filter.test.js:12「4 黑名单只隐藏不删数据」；tests/integration/waterfall/view.test.js:182「4 黑名单经 ui_pref 生效」；tests/e2e/waterfall/blacklist.spec.js:19「4 
+- **seq=5** (G-CAND-05, G=true) [待依赖] dep=["@B06","@B07","@B12"] | tests(5): tests/e2e/waterfall/tag-display.spec.js, tests/unit/waterfall/1041-cursor-prefix.test.js, tests/unit/waterfall/689-page-navigation.test.js
+  - topic: 瀑布流勾选多张图片后导出图片URL纯文本清单
+  - rule: choice: B topic: 瀑布流勾选多张图片后导出图片URL纯文本清单 rule: - 取消瀑布流中用户勾选多张作品后，将这些图片对应的图片URL汇总、批量复制或批量导出为纯文本链接清单的独立功能。 - 该取消与GM-054禁止新增普通瀑布流批量下载一致，但二者不同：既不提供普通瀑布流多图批量下载，也不提供多图URL文本清单批量导出。 - 保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。 - 保留GM-15
+  - ev: 义务段（原文逐字）「保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDia
+- **seq=6** (G-CAND-06, G=true) [待依赖] dep=["@B02","@B06","@B07"] | tests(2): tests/e2e/waterfall/tag-display.spec.js, tests/unit/waterfall/1041-cursor-prefix.test.js
+  - topic: 独立复制／导出作品标签纯文本功能
+  - rule: choice: B topic: 独立复制／导出作品标签纯文本功能 rule: - 取消在瀑布流或作品详情中，专门将单张/选定作品有效标签整理成纯文本并通过独立按钮或菜单复制／导出的功能。 - 不取消作品既有标签展示、标签抓取与更新，也不改变最高优先级来源Y＞D＞P只保留该来源有效标签的Locked规则。 - 不取消G-CAND-02=A已保留的详情标签点击打开对应原站标签列表的外部链接。 - 不取消G-CAND-04最终A已保留的标签黑名单过滤、黑名单名单本身的复制/导入/导出；黑名单条目与作品标签内容的专门导出
+  - ev: 义务段（原文逐字）「不取消作品既有标签展示、标签抓取与更新，也不改变最高优先级来源Y＞D＞P只保留该来源有效标签的Locked规则。」；实测锚点 src/web/waterfall/PreviewToolbar.vue:49-60；src/server/platform/works/metadata.js:46-63；
+- **seq=19** (G-CAND-24, G=true) [待依赖] dep=["@B06"] | tests(1): tests/e2e/waterfall/waterfall.spec.js
+  - topic: 不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。
+  - rule: choice: B topic: rule: 不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。
+  - ev: 义务段（原文逐字）「不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDi
+- **seq=20** (G-CAND-25, G=true) [待依赖] dep=["@B06"] | tests(1): tests/e2e/waterfall/waterfall.spec.js
+  - topic: 不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；保留已有浏览、下载和原始格式规则。
+  - rule: choice: B topic: rule: 不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；保留已有浏览、下载和原始格式规则。
+  - ev: 义务段（原文逐字）「不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；保留已有浏览、下载和原始格式规则。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；用例
+- **seq=47** (G-CAND-52, G=true) [待依赖] dep=["@B06"] | tests(3): tests/e2e/waterfall/waterfall.spec.js, tests/e2e/waterfall/preview.spec.js, tests/integration/waterfall/prefs-restart.test.js
+  - topic: 不新增独立最近浏览作品历史；保留GM-052重启位置恢复、GM-127滚动位置及GM-040的DPY历史标记；不以替代品恢复G-CAND-18已否决收藏。
+  - rule: choice: B topic: rule: 不新增独立最近浏览作品历史；保留GM-052重启位置恢复、GM-127滚动位置及GM-040的DPY历史标记；不以替代品恢复G-CAND-18已否决收藏。
+  - ev: tests/e2e/waterfall/waterfall.spec.js:197「47 无最近浏览历史」；tests/e2e/waterfall/preview.spec.js:192「700 关闭后回原位」；tests/integration/waterfall/prefs-restart.test.js:92「6
+- **seq=106** (G-CAND-113, G=true) [待依赖] dep=["@B06","@B08"] | tests(3): tests/e2e/shell/page-input.spec.js, tests/e2e/shell/topbar.spec.js, tests/unit/web/topbar-model.test.js
+  - topic: F17 UI-02 顶栏随滚动自动隐藏；按钮布局需要重设但形式另选
+  - rule: choice: A topic: F17 UI-02 顶栏随滚动自动隐藏；按钮布局需要重设但形式另选 rule: F17 UI-02=A：瀑布流主页面顶部工具栏沿真实旧工程滚动方向自动收纳，向下浏览超过必要距离后上滑隐藏，向上滚动、回到顶部或在顶栏进行输入/键盘操作时重新显示；只在用户实际滚动时改变工具栏可见性，不改当前路由、页面/筛选、画师勾选、作品位置、下载抓取等后台状态。工具栏在用户正点击、输入、选择或聚焦按钮期间不得意外消失；滚动状态与弹窗/详情/左导航互不干扰；动画遵循系统减少动态效果的设置；不得因隐藏栏
+  - ev: 义务段（原文逐字）「清除被后发Locked取消的旧入口，不撤销当前合法的导航、浏览、正式下载、设置及通知功能。」；实测锚点 src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:148；用例 node node_modules/@playwr
+- **seq=108** (G-CAND-115, G=true) [待依赖] dep=["@B06"] | tests(1): tests/e2e/dashboard/dashboard-shell.spec.js
+  - topic: 顶栏既有六项功能保留（现行总入口七项按G479），严格/宽松原单控件与安全退出边界
+  - rule: choice: EFFECTIVE_ONLY__ORIGINAL_FUNCTIONS_PRESERVED__FINAL_SEVEN_PER_G479 topic: 顶栏既有六项功能保留（现行总入口七项按G479），严格/宽松原单控件与安全退出边界 rule: - 【仅保留有效子约束】原G115确认的画师列表、下载任务与进度、软件设置、明暗主题、瀑布流整页全屏、退出/离开瀑布流这六种合法入口功能继续存在；G137已新增S04入口，G479正式锁定总共七项的准确顺序：画师→下载→S04→主题→全屏→设置→退出。不得按旧
+  - ev: 二审全量 r1 通过·依赖子段。证据：E/topbar「108/110/458/993/995」header.v-toolbar 恰 1、七项 testid 全序、无抽屉。缺：下载目标面 → @B06。
+- **seq=109** (G-CAND-116, G=true) [待依赖] dep=["@B06","@B08"] | tests(5): tests/integration/server/http.test.js, tests/integration/server/lifecycle.test.js, tests/unit/platform/m7-negatives.test.js
+  - topic: F17 UI-02-EXIT-01 顶栏退出快捷入口默认完整安全退出Grill-me
+  - rule: choice: B / TOPBAR_SAFE_EXIT_WHOLE_APP_S12 topic: F17 UI-02-EXIT-01 顶栏退出快捷入口默认完整安全退出Grill-me rule: F17 UI-02-EXIT-01：顶栏第六个直接快捷入口用户选择B——明确为「退出 Grill-me」而非只退出/离开当前瀑布流页面。在瀑布流顶栏可通过G115已锁定的一次明确点击直接进入S12安全退出确认流程（点击并非免确认强制杀进程）；确认后执行现有S12语义：安全保存合法抓取/下载任务检查点、尽最大允许程度完成状
+  - ev: 二审全量 r1 通过·依赖子段。证据：I/lifecycle 3 例（exit 0／排空超时 503 ≥2900ms 且 health 200／409）＋U/exit-flow 3 例＋U/panel-stream 2 例（失败重开重放）＋I/http inflight。缺：下载任务检查点 → @B06；保留 F13/
+- **seq=110** (G-CAND-117, G=true) [待依赖] dep=["@B08","@B06"] | tests(1): tests/e2e/shell/topbar.spec.js
+  - topic: 单条顶栏左侧页面信息＋右侧七个合法快捷入口（后发七项全序及取消左导航）
+  - rule: choice: B__LEFT_PAGE_INFO_RIGHT_SEVEN_SHORTCUTS_AFTER_G137_G479 topic: 单条顶栏左侧页面信息＋右侧七个合法快捷入口（后发七项全序及取消左导航） rule: - 全局瀑布流保持单条工具栏：左侧页面信息区域、右侧集中快捷入口。右侧现行七项准确顺序由G479决定为画师→下载任务→S04→主题→瀑布流整页全屏→设置→安全退出；不再使用G117旧“六入口”数量，也不重开顺序Grill。 - G136已取消独立左主导航、3px热区和252px浮层；只能保留G
+  - ev: 义务段（原文逐字）「G113滚动向下隐藏/向上恢复、G116安全退出、原右下角单个严格/宽松筛选、F13右侧通知与其他合法功能保持。」；实测锚点 src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:14-23；用例 node node_mo
+- **seq=111** (G-CAND-118, G=true) [待依赖] dep=["@B08","@B12"] | tests(4): tests/e2e/shell/page-input.spec.js, tests/e2e/waterfall/waterfall.spec.js, tests/e2e/waterfall/paging.spec.js
+  - topic: F17 UI-02-PAGE-01 保留可输入页码及合法跳页；页码映射依G119—G125
+  - rule: choice: A / PAGE_INPUT_AND_JUMP_PRESERVED__PAGE_MAPPING_PENDING topic: F17 UI-02-PAGE-01 保留可输入页码及合法跳页；页码映射依G119—G125 rule: F17 UI-02-PAGE-01用户选择A：新版Grill-me瀑布流正式保留一个可输入页码的页面定位控件，用户能够输入目标页码并提交，软件应跳转至当前Grill-me瀑布流筛选/画师范围对应的有效页面，不得把它降格为不可编辑数字标签或彻底移除。这是需求层面的“存在与能力
+  - ev: 二审全量 r1 通过。证据：E/page-input「111/996」不改筛选、两页不相交；「111/114」在途提交不丢、连发落最新；F13 通知段归 @B08（1053/1103）；手动改画师勾选后视图不重建（探针 scrollY 900→900、workId 不变），归 @B12-02（951）。
+- **seq=112** (G-CAND-119, G=true) [待依赖] dep=["@B06","@B08","@B12"] | tests(3): tests/e2e/shell/page-input.spec.js, tests/unit/waterfall/paging.test.js, tests/e2e/shell/topbar.spec.js
+  - topic: F17 UI-02-PAGE-02 B：当前筛选后稳定已发布作品固定数量逻辑分页
+  - rule: choice: B / CURRENT_FILTERED_LOGICAL_FIXED_SIZE_PAGES topic: F17 UI-02-PAGE-02 B：当前筛选后稳定已发布作品固定数量逻辑分页 rule: UI-02-PAGE-02=B（G-CAND-119）：新版瀑布流的第N页，定义为“当前画师选择范围及右下角严格/宽松（排除已下载/只看未下载）条件下、符合既有其他生效过滤边界且已合法发布的作品稳定结果列表”的第N个固定容量逻辑区段。先遵循GM-200跨平台全局按发布时间旧→新、同时间P>Y>D、作品I
+  - ev: 义务段（原文逐字）「PAGE01=A保留可编辑页码输入与跳转功能；G117顶栏左页面信息、右六项集中；G113滚动自动隐藏、G112左3px导航、G115右下角单一筛选切换、G116安全退出S12、F13通知均保持。」；实测锚点 src/web/waterfall/WaterfallPage.vue:91-104；sr
+- **seq=114** (G-CAND-121, G=true) [待依赖] dep=["@B08"] | tests(1): tests/unit/web/page-input-model.test.js
+  - topic: F17 UI-02-PAGE-04 A：未加载目标页自动合法按需读取；超大页码归真正末页；页码与画面原子同步
+  - rule: choice: A / AUTO_LEGAL_LOAD_ATOMIC_COMMIT_OVERSIZED_CLAMP_TRUE_LAST_PAGE topic: F17 UI-02-PAGE-04 A：未加载目标页自动合法按需读取；超大页码归真正末页；页码与画面原子同步 rule: F17 UI-02-PAGE-04=A，后发G-CAND-121，合并用户两次同主题补充：用户在现行Grill-me瀑布流页码框输入目标逻辑页并确认后，若当前浏览器尚未获得该页所需的全部**有资格发布且属于当前合法筛选视图**的数据，应在
+  - ev: 二审全量 r1 通过；B-01（同值夹取页码框不回写）经整改 r1 闭合、一审增量 r2 与二审 r1 双重独立判定（红→绿：旧代码断言收到 9007199254740991）。证据：E/page-input「114/999」8/16 位夹取＋同值回写值 3、「114 空结果」零请求页不清；保留 F13 通知与 S12
+- **seq=115** (G-CAND-122, G=true) [待依赖] dep=["@B06","@B08","@B12"] | tests(1): tests/e2e/waterfall/paging.spec.js
+  - topic: F17 UI-02-PAGE-05 C：冻结当前浏览页码映射，合法新作后台发布，主动刷新后采用新视图
+  - rule: choice: C / FREEZE_VIEW_PAGE_MAPPING_UNTIL_EXPLICIT_REFRESH topic: F17 UI-02-PAGE-05 C：冻结当前浏览页码映射，合法新作后台发布，主动刷新后采用新视图 rule: F17 UI-02-PAGE-05=C（G-CAND-122）：用户在当前瀑布流浏览视图中开始浏览或在上一次明确刷新后，采用该视图所对应的**一致性已发布筛选结果快照**作为逻辑分页映射基线；每页40张、按GM-200/323旧到新及同时间P>Y>D/稳定作品ID的既定排
+  - ev: 二审全量 r1 通过·依赖子段（提示豁免）。证据：I/waterfall/routes.test:96（stale 409）、view.test:166（version+1）、E/waterfall:287（刷新失败保旧页）。122-b「有内容更新」提示＝用户 2026-11-16 豁免（m3-plan §5.2 P:
+- **seq=128** (G-CAND-135, G=true) [待依赖] dep=["@B08"] | tests(3): tests/e2e/account-buttons-interaction.spec.js, tests/e2e/account-buttons-visual.spec.js, tests/e2e/shell/theme.spec.js
+  - topic: F17 UI08-THEME-INIT01 A：应用重启保留上次手动亮暗主题
+  - rule: choice: A / REMEMBER_LAST_EXPLICIT_LIGHT_DARK_THEME topic: F17 UI08-THEME-INIT01 A：应用重启保留上次手动亮暗主题 rule: 用户选A：使用G114已保留的全局亮色/深色手动切换后，保存最近一次明确生效的用户选择，下一次启动Grill-me恢复同一亮/暗主题；关机、应用安全退出、应用重启、进入瀑布流或其他合法主程序页面后应一致，不要每次重置为亮色或在已有明确用户选择时由Windows系统设置覆盖。遵循所有合法界面（顶栏、500px画师
+  - ev: 二审全量 r1 通过·依赖子段（O-07 观察挂账）。证据：E/theme 3 例（顶栏/侧栏/来源管理/日志同色、重载仍暗、暗色无亮块）＋U/theme-state 4 例＋E/account-buttons-visual 180/183（#A54438/#66509B 深色保持，触发面 topbar-theme）。
+- **seq=130** (G-CAND-137, G=true) [待依赖] dep=["@B06"] | tests(1): tests/e2e/shell/topbar.spec.js
+  - topic: F17 UI-02/S04: 抓取仪表盘入口移至顶部，内容与排布留待Grill
+  - rule: choice: DIRECT_TOPBAR_S04_ENTRY__DASHBOARD_CONTENT_LAYOUT_PENDING topic: F17 UI-02/S04: 抓取仪表盘入口移至顶部，内容与排布留待Grill rule: - S04抓取仪表盘作为顶栏独立直达入口存在，点击仅导航不执行抓取；即使当前任务为0也可进入。不得因取消全局左导航而丢失该功能。 - 原六项合法入口功能仍全部保留，现行总共七项、最终全序由G479锁定；S04四个内部页签仅在其内容区按G283—G285，不上移全局顶栏。 - S04
+  - ev: 义务段（原文逐字）「原六项合法入口功能仍全部保留，现行总共七项、最终全序由G479锁定；S04四个内部页签仅在其内容区按G283—G285，不上移全局顶栏。」；实测锚点 src/web/shell/TopBar.vue:148；src/web/shell/topbar-model.js:7；用例 node node_m
+- **seq=456** (G-CAND-477, G=true) [待依赖] dep=["@B06"] | tests(0): 
+  - topic: UI-GLOBAL-7-ORDER①=B：顶栏S04仪表盘与下载任务与进度入口相邻，不推定左右顺序及其余五项全序
+  - rule: choice: B topic: UI-GLOBAL-7-ORDER①=B：顶栏S04仪表盘与下载任务与进度入口相邻，不推定左右顺序及其余五项全序 rule: - 【UI-GLOBAL-7-ORDER第一项B／G477：S04仪表盘直接入口紧邻下载任务与进度】仅全局瀑布流/主程序单条顶栏的**右侧七个直接快捷入口操作区**，用户明确选择B：**S04仪表盘直接入口与原有「下载任务与进度」快捷入口相邻，两个入口中间不插入其他快捷入口**；不是第一项A的「S04放在七入口最右侧」。两者仍为独立可直接点击的功能，各自只执
+  - ev: 二审全量 r1 通过·依赖子段。证据：E/topbar「456」相邻（index 差 1）、点击如实提示、hash 不变。缺：下载任务/进度面 → @B06。
+- **seq=458** (G-CAND-479, G=true) [待依赖] dep=["@B06"] | tests(0): 
+  - topic: UI-GLOBAL-7-ORDER完整最终排序：画师→下载任务→S04→主题→瀑布流全屏→设置→安全退出
+  - rule: choice: ACCEPTED_PRIOR_ASSISTANT_ORIGINAL_ORDER_RECOMMENDATION topic: UI-GLOBAL-7-ORDER完整最终排序：画师→下载任务→S04→主题→瀑布流全屏→设置→安全退出 rule: - 【原始未决UI-GLOBAL-7-ORDER最终完整全序／G479】用户先询问最初瀑布流剩余按钮的源码顺序，随后对助理给出的“尽量延续原始瀑布流顺序”**明确答复“接受建议”**。据此正式Locked全局主程序/瀑布流**右侧七个合法直接快捷入口从左到右**
+  - ev: 二审全量 r1 通过·依赖子段。证据：同 108/456 用例。缺：下载目标面 → @B06。
+- **seq=461** (G-CAND-482, G=true) [待依赖] dep=["@B12"] | tests(1): tests/e2e/account-buttons-states.spec.js
+  - topic: V08正常P/Y/D来源按钮鼠标悬停：轻微背景高亮A（V08仅悬停子项已定）
+  - rule: choice: A topic: V08正常P/Y/D来源按钮鼠标悬停：轻微背景高亮A（V08仅悬停子项已定） rule: - 【原V08视觉未决的“普通来源按钮鼠标悬停”子范围／本轮第一题A】在G126已Locked的500px画师选择侧栏中，仅对真实正常/未标故障的P、Y、D字母来源主页快捷按钮，以及同平台多账号稳定编号的P1/P2、Y1/Y2、D1/D2等**合法已存在账号来源按钮**，当鼠标悬停在**该具体按钮**上时，只对该按钮采用主题适配、低干扰的**轻微背景高亮**；悬停离开后恢复与当前真实状态相符的
+  - ev: 二审全量 r1 通过·依赖子段。证据：E/account-buttons-states「461」尺寸/位置/边框不变、不打开主页、离开恢复。缺：来源主页真实链接 → @B12。
+- **seq=463** (G-CAND-484, G=true) [待依赖] dep=["@B12"] | tests(0): 
+  - topic: V08普通来源主页按钮鼠标按下：背景比悬停再稍微加深，保持布局稳定
+  - rule: choice: A topic: V08普通来源主页按钮鼠标按下：背景比悬停再稍微加深，保持布局稳定 rule: - 【V08非键盘“普通来源按钮鼠标按下视觉”子项／用户A】仅在画师选择侧栏中，已核实正常且无可信故障/归属待确认的P/Y/D或真实同平台多账号P1/P2、Y1/Y2、D1/D2等**原有来源主页链接按钮**上，鼠标按键**确实按住该按钮**期间，按钮背景在G482已Locked的低干扰悬停背景基础上**再稍微加深一档**，明确但克制地提示正在按下；松开/鼠标取消按压时，按当下真实悬停/正常状态恢复相应
+  - ev: 二审全量 r1 通过·依赖子段。证据：E/account-buttons-states「463」亮度更低、布局不位移、松开恢复、无自动确认。缺：主页真实链接 → @B12。
+- **seq=464** (G-CAND-485, G=true) [待依赖] dep=["@B12"] | tests(1): tests/e2e/account-buttons-states.spec.js
+  - topic: V08来源主页按钮不新增持续选中状态，现有故障和其它业务选择保持
+  - rule: choice: A topic: V08来源主页按钮不新增持续选中状态，现有故障和其它业务选择保持 rule: - 【V08非键盘“来源按钮持续选中外观”子项／用户A】已Lock的P/Y/D及真实P1/P2等快捷按钮的既有语义是**打开真实来源主页的链接**，而非画师来源选择/勾选开关。因此用户明确选择A：**不为这些普通主页链接按钮设计或产生持续的“选中”背景/边框/颜色**；鼠标点击后不遗留一个模拟来源已选中的状态，不增加点击保持/切换选择功能，不创建任何新业务“selected”字段，也不将被打开过、当前悬停
+  - ev: 义务段（原文逐字）「G151左键主页与右键处理原操作保持；按钮获得自然焦点时原有可访问性不能被错误作为“持续选中”删除。」；实测锚点 src/web/artist-panel/SourceButtons.vue:15-25；src/web/artist-panel/ArtistRow.vue:48；src/web/ar
+- **seq=521** (G-CAND-542, G=true) [待依赖] dep=["@B06","@B07"] | tests(1): tests/e2e/shell/theme.spec.js
+  - topic: F17-UI08-THEME-FIRST-01 第1题：首次未手动选择主题时默认亮色
+  - rule: choice: A / FIRST_LAUNCH_WITHOUT_PREFERENCE_DEFAULT_LIGHT topic: F17-UI08-THEME-FIRST-01 第1题：首次未手动选择主题时默认亮色 rule: - 【用户明确选择A／F17-UI08-THEME-FIRST-01】Grill-me首次启动且没有任何可靠、有效的用户手动亮暗主题选择记录时，全局主题默认亮色（light）。该值只作为无历史偏好时的初始回退，不是每次启动强制切亮色。 - 【后发填补G135明确空缺】一旦用户通过G114/G
+  - ev: 义务段（原文逐字）「瀑布流、S04四内页、画师侧栏、下载与数据管理、原有浮层及必要弹窗的首次/恢复主题保持一致；原顶栏七入口的第四主题切换项维持G479现行位置。」；实测锚点 src/web/main.js:43；src/web/shell/theme-state.js:15-44；src/web/App.vue:10
+- **seq=642** (GM-018, G=false) [待依赖] dep=["@B02"] | tests(1): tests/unit/waterfall/sort-key.test.js
+  - topic: 瀑布流内的作品以 Pixiv、Yande.re、Danbooru 原来源平台记录的实际上传日期进行排序，旧图优先；不以创作日期、程序首次发现或下载/入库日期替代。对于同一图片多平台日期不同，沿用Q19：以最终展示来源平台的上传日期为准。
+  - rule: choice: 用户直接说明 rule: 瀑布流内的作品以 Pixiv、Yande.re、Danbooru 原来源平台记录的实际上传日期进行排序，旧图优先；不以创作日期、程序首次发现或下载/入库日期替代。对于同一图片多平台日期不同，沿用Q19：以最终展示来源平台的上传日期为准。
+  - ev: 【二审全量 r4 · artifacts/B05/m1-second-review-r4.md seq 642；判定 partial】**partial**：Y/D 及已有来源回填已验证；P 页响应链实际 posted_at=null，待依赖 @B02（seq 604/609），目标 backfill.js:81#fe
+- **seq=652** (GM-053, G=false) [未实现] dep=["@B06"] | tests(0): 
+  - topic: 某图片下载成功时立即更新对应状态角标，不强制因此即时重算整个瀑布流筛选。
+  - rule: choice: B rule: 某图片下载成功时立即更新对应状态角标，不强制因此即时重算整个瀑布流筛选。
+  - ev: 缺下载成功事件→角标即时更新链；角标只读owned/present静态投影，执行体归B06。
+- **seq=653** (GM-071, G=false) [未实现] dep=["@B12"] | tests(2): tests/e2e/waterfall/restart-strict.spec.js, tests/e2e/waterfall/paging.spec.js
+  - topic: 主动切换瀑布流严格/宽松筛选模式时，浏览位置回到顶部。
+  - rule: choice: B rule: 主动切换瀑布流严格/宽松筛选模式时，浏览位置回到顶部。
+  - ev: tests/e2e/waterfall/restart-strict.spec.js:14「648/653 点击filter-strict实跑该入口」；tests/e2e/waterfall/paging.spec.js:171「切换后page=1」。切换入口已实测；但义务段「切换筛选模式后回到顶部」无独立 scrol
+- **seq=654** (GM-081, G=false) [未实现] dep=["@B12"] | tests(1): tests/e2e/artist-panel/panel-shell.spec.js
+  - topic: 用户手动改变勾选画师范围时，瀑布流重新从顶部显示。
+  - rule: choice: B rule: 用户手动改变勾选画师范围时，瀑布流重新从顶部显示。
+  - ev: 勾选变化仅重取侧栏读面，未触发瀑布流重建/回顶（tests/e2e/artist-panel/panel-shell.spec.js:270 只证读面）。承接点＝@B12 全产品回扫时补「勾选画师→瀑布流回顶」运行接线并补义务断言（义务原文：用户手动改变勾选画师范围时，瀑布流重新从顶部显示）。
+- **seq=655** (GM-083, G=false) [未实现] dep=["@B06"] | tests(0): 
+  - topic: 符合展示条件的封面清晰显示，不另加模糊遮罩。
+  - rule: choice: A rule: 符合展示条件的封面清晰显示，不另加模糊遮罩。
+  - ev: coverStyle仅背景色无封面图（B05-R5只证色块/比例/圆角）；清晰封面依赖B06封面缓存。
+- **seq=657** (GM-118, G=false) [未实现] dep=["@B12"] | tests(0): 
+  - topic: 新版本图片不额外加“新版本”特殊标志。
+  - rule: choice: C rule: 新版本图片不额外加“新版本”特殊标志。
+  - ev: 卡片仅cover/source/badge无新版本字段；构件已缺席但无对实际卡片的负向断言，随B12补证。
+- **seq=662** (GM-191, G=false) [未实现] dep=["@B12"] | tests(0): 
+  - topic: 画师列表只保留旧版本既有多选功能，不新增全选画师复杂控制。
+  - rule: choice: C rule: 画师列表只保留旧版本既有多选功能，不新增全选画师复杂控制。
+  - ev: 旧多选（Ctrl+A）保留且85用例通过；无新增全选控件但缺负向断言，随B12补证。
+- **seq=664** (GM-197, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/waterfall/layout-model.test.js, tests/e2e/waterfall/paging.spec.js
+  - topic: 瀑布流前端只渲染当前可见附近卡片以保持流畅；网络封面加载与后台相似度处理仍可持续，原Q197-A选项原文没有全部复原，不扩张其他技术约束。
+  - rule: choice: A rule: 瀑布流前端只渲染当前可见附近卡片以保持流畅；网络封面加载与后台相似度处理仍可持续，原Q197-A选项原文没有全部复原，不扩张其他技术约束。
+  - ev: tests/unit/waterfall/layout-model.test.js:39「664 可见窗口」；tests/e2e/waterfall/paging.spec.js:101「长图跨屏」——可见窗口渲染段已证；网络封面加载与渲染分层段缺实现与验收证据（封面网络加载执行体归 @B06 封面缓存）。
+- **seq=669** (GM-224, G=false) [未实现] dep=["@B12"] | tests(1): tests/e2e/artist-panel/panel-shell.spec.js
+  - topic: 画师搜索只筛选画师列表，不改变已勾选画师范围或当前瀑布流作品范围。
+  - rule: choice: A rule: 画师搜索只筛选画师列表，不改变已勾选画师范围或当前瀑布流作品范围。
+  - ev: tests/e2e/artist-panel/panel-shell.spec.js:270「66 精确检索无副作用」。搜索走GET ?q=只过滤列表读面；但义务段「不写selection」的勾选集合未逐字段断言（M6 一审 r1 F-02），随 @B12 全产品回扫补证。
+- **seq=670** (GM-244, G=false) [未实现] dep=["@B12"] | tests(0): 
+  - topic: 不在瀑布流增加按作品标签筛选功能，保留画师、DPY边界和下载状态筛选。
+  - rule: choice: C rule: 不在瀑布流增加按作品标签筛选功能，保留画师、DPY边界和下载状态筛选。
+  - ev: 服务端无标签筛选维度、控件仅三模式；页面负向无专门断言，随B12补证。
+- **seq=671** (GM-245, G=false) [未实现] dep=["@B12"] | tests(0): 
+  - topic: 不在瀑布流增加按来源平台P/Y/D单独筛选功能，继续混合展示及P>Y>D展示来源优先级。
+  - rule: choice: C rule: 不在瀑布流增加按来源平台P/Y/D单独筛选功能，继续混合展示及P>Y>D展示来源优先级。
+  - ev: 混合展示与P>Y>D已证；无平台单筛控件但缺负向断言，随B12补证。
+- **seq=672** (GM-250, G=false) [未实现] dep=["@B12"] | tests(2): tests/integration/waterfall/view.test.js, tests/e2e/waterfall/688-completion-rescroll.spec.js
+  - topic: 除GM-319确实发生的整轮相似度全流重排外，普通后台瀑布流批次更新以当前作品为位置锚点，尽量不干扰浏览；手动改变画师勾选或筛选仍遵守原有回顶部行为。
+  - rule: choice: A rule: 除GM-319确实发生的整轮相似度全流重排外，普通后台瀑布流批次更新以当前作品为位置锚点，尽量不干扰浏览；手动改变画师勾选或筛选仍遵守原有回顶部行为。
+  - ev: tests/integration/waterfall/view.test.js:293「672 普通批次更新保位」；tests/e2e/waterfall/688-completion-rescroll.spec.js:34——普通批次保位、整轮重排回顶已证；手动勾选画师后回顶段未接线（gap 与 654 同一），归
+- **seq=673** (GM-298, G=false) [未实现] dep=["@B06"] | tests(2): tests/integration/waterfall/view.test.js, tests/e2e/waterfall/paging.spec.js
+  - topic: 旧软件已有：同PID各页单独展示、单独下载；不采用整组一键下的原题选项
+  - rule: choice: 已有功能 rule: 旧软件已有：同PID各页单独展示、单独下载；不采用整组一键下的原题选项
+  - ev: 逐页展示/定位已证（tests/integration/waterfall/view.test.js:69；tests/e2e/waterfall/paging.spec.js:129）；逐页单独下载执行体未接（download空接缝），归B06。
+- **seq=674** (GM-323, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/waterfall/sort-key.test.js, tests/integration/waterfall/view.test.js
+  - topic: 漏抓新作、手动历史补录均不因其来源身份临时置顶，按GM-199/200的旧到新发布时间及P>Y>D、稳定ID、GM-031/032相似簇规则正常排序；DPY历史标记点的独立更新/成功失败规则保留，但不再控制置顶。
+  - rule: choice: 自定义C（原A/B均不采用：一律不置顶） rule: 漏抓新作、手动历史补录均不因其来源身份临时置顶，按GM-199/200的旧到新发布时间及P>Y>D、稳定ID、GM-031/032相似簇规则正常排序；DPY历史标记点的独立更新/成功失败规则保留，但不再控制置顶。
+  - ev: tests/unit/waterfall/sort-key.test.js:117「674 不置顶」；tests/unit/waterfall/sort-key.test.js:57「659 补扫不置顶」；tests/integration/waterfall/view.test.js:300——补录/漏抓按发布时间与
+- **seq=683** (GM-300, G=false) [待依赖] dep=["@B06"] | tests(14): tests/e2e/waterfall/admission.spec.js, tests/integration/similarity/683-entry-drive.test.js, tests/integration/waterfall/683-admitted-pages-identity.test.js
+  - topic: 进入大画师瀑布流后可立即启动已准入图片的封面网络获取和相似度检索，无需滚动或手动“加载更多”才启动；前端DOM仍按GM-197可见区域渲染，不跳过作品准入及GM-324发布门槛。
+  - rule: choice: B rule: 进入大画师瀑布流后可立即启动已准入图片的封面网络获取和相似度检索，无需滚动或手动“加载更多”才启动；前端DOM仍按GM-197可见区域渲染，不跳过作品准入及GM-324发布门槛。
+  - ev: tests/integration/similarity/683-entry-drive.test.js; tests/unit/waterfall/683-start-no-poll.test.js; tests/unit/similarity/683-runner-null.test.js; tests/unit/
+- **seq=684** (GM-301, G=false) [待依赖] dep=["@B06","@B08"] | tests(16): tests/integration/similarity/684-round-complete-once.test.js, tests/integration/waterfall/684-baseline-entry-points.test.js, tests/integration/waterfall/684-cold-start-baseline.test.js
+  - topic: 发现一组就实时更新；全部完成后提示‘当前勾选画师相似度检索完成’
+  - rule: choice: A rule: 发现一组就实时更新；全部完成后提示‘当前勾选画师相似度检索完成’
+  - ev: tests/unit/similarity/684-live-group-event.test.js; tests/unit/similarity/684-round-complete.test.js; tests/integration/similarity/684-round-complete-once.test.
+- **seq=685** (GM-302, G=false) [待依赖] dep=["@B06"] | tests(1): tests/unit/similarity/685-pair-reuse.test.js
+  - topic: 复用已完成旧旧配对；新图须与每张旧图逐一配对，新图之间也要互相配对
+  - rule: choice: A rule: 复用已完成旧旧配对；新图须与每张旧图逐一配对，新图之间也要互相配对
+  - ev: tests/unit/similarity/685-pair-reuse.test.js
+- **seq=686** (GM-303, G=false) [待依赖] dep=["@B06"] | tests(3): tests/unit/similarity/686-crawl-settle-drive.test.js, tests/unit/similarity/686-round-admission.test.js, tests/unit/similarity/686-running-scope-single-source.test.js
+  - topic: 后台继续；抓取数据后封面缓存与相似检索持续后台执行，前台加载/下载/排列/检索最高优先
+  - rule: choice: A rule: 后台继续；抓取数据后封面缓存与相似检索持续后台执行，前台加载/下载/排列/检索最高优先
+  - ev: tests/unit/similarity/686-crawl-settle-drive.test.js; tests/unit/similarity/686-round-admission.test.js; tests/unit/similarity/686-running-scope-single-source.t
+- **seq=687** (GM-304, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/similarity/687-resume-drive.test.js, tests/unit/similarity/687-round-resume.test.js
+  - topic: 即使尚未重开画师瀑布流也自动后台继续；复用已完成配对
+  - rule: choice: A rule: 即使尚未重开画师瀑布流也自动后台继续；复用已完成配对
+  - ev: tests/unit/similarity/687-resume-drive.test.js; tests/unit/similarity/687-round-resume.test.js
+- **seq=688** (GM-319, G=false) [待依赖] dep=["@B06","@B08"] | tests(10): tests/e2e/waterfall/688-completion-rescroll.spec.js, tests/integration/similarity/688-order-projection.test.js, tests/unit/similarity/688-order-change.test.js
+  - topic: 同一画师整轮相似度检索期间持续计算保存结果，但不因每组新相似关系即时移动已显示卡片；整轮真正完成时按相似簇和既定排序对整个画师瀑布流统一重排，明确不保持当前滚动/观看锚点；确实重排才提示已重排，通知规则见GM-320。新作的入流只能按GM-
+  - rule: choice: C（同题补充：全部更新、不保护浏览位置、重排后提醒） rule: 同一画师整轮相似度检索期间持续计算保存结果，但不因每组新相似关系即时移动已显示卡片；整轮真正完成时按相似簇和既定排序对整个画师瀑布流统一重排，明确不保持当前滚动/观看锚点；确实重排才提示已重排，通知规则见GM-320。新作的入流只能按GM-324/325发布门槛执行。
+  - ev: tests/unit/similarity/688-order-change.test.js；tests/integration/similarity/688-order-projection.test.js；tests/unit/web/688-refresh-body.test.js；tests/unit/web/
+- **seq=689** (GM-320, G=false) [待依赖] dep=["@B08"] | tests(13): tests/integration/similarity/689-http-sse-contract.test.js, tests/integration/similarity/689-reorder-scope.test.js, tests/integration/similarity/689-stale-round-snapshot.test.js
+  - topic: 相关相似度检索整轮真正结束时将完成状态与实际全流重排状态合并为唯一准确通知；确实重排则提示检索完成且已重排，没有重排则只提示完成。不重复弹窗、不误报；部分成功先入流不代表整轮检索完成。
+  - rule: choice: A rule: 相关相似度检索整轮真正结束时将完成状态与实际全流重排状态合并为唯一准确通知；确实重排则提示检索完成且已重排，没有重排则只提示完成。不重复弹窗、不误报；部分成功先入流不代表整轮检索完成。
+  - ev: tests/unit/similarity/689-reordered-strict.test.js; tests/integration/similarity/689-reorder-scope.test.js; tests/unit/waterfall/689-reorder-fact.test.js; tests
+- **seq=695** (GM-067, G=false) [待依赖] dep="" | tests(0): 
+  - topic: 排除动画类图片，包括Pixiv ugoira和动态GIF/WebP；静态WebP仍按普通图片处理。
+  - rule: choice: C rule: 排除动画类图片，包括Pixiv ugoira和动态GIF/WebP；静态WebP仍按普通图片处理。
+  - ev: 单测 preview-format.test.js 四条（ugoira zip／多帧 GIF／WebP ANIM|ANMF／静态放行／'695 内容权威：声明类型/扩展名与实际字节错配时一律按字节判定'）；集成 '695 远端动图'、'695 本地动图同样排除'。整改 r2 关 S-02。｜未交付段：封面/列表侧排除 
+- **seq=699** (GM-125, G=false) [待依赖] dep="" | tests(0): 
+  - topic: 大图预览页面点击下载只下载当前所看图片，不自动跳到下一张。
+  - rule: choice: A rule: 大图预览页面点击下载只下载当前所看图片，不自动跳到下一张。
+  - ev: e2e '699 下载只作用于当前所看图片：不前进、不关闭、如实回执'；单测 'D019-4 下载时附着：点击瞬间读取实时角度'。｜未交付段：下载执行与落盘 → @B06（依赖点：正式下载通道）。
+- **seq=704** (GM-203, G=false) [待依赖] dep="" | tests(0): 
+  - topic: 若后台高清预览已完整取得该图片可作为正式原图的内容，用户点击下载时可复用现有已获取的原始内容。
+  - rule: choice: A rule: 若后台高清预览已完整取得该图片可作为正式原图的内容，用户点击下载时可复用现有已获取的原始内容。
+  - ev: 集成 '704 已取得即复用：第二次取图不再触上游，返回同一结果'。｜未交付段：正式下载复用同一结果 → @B06（依赖点：下载通道读取缓存对象）。
+- **seq=705** (GM-204, G=false) [待依赖] dep="" | tests(0): 
+  - topic: 高清预览原图正在获取时，用户点击正式下载可复用同一原图请求，避免重复网络获取。
+  - rule: choice: A rule: 高清预览原图正在获取时，用户点击正式下载可复用同一原图请求，避免重复网络获取。
+  - ev: 集成 '705 在途共享：同一 (workId,pageKey) 并发两次只发一次上游'、'705 在途键含页身份'。｜未交付段：下载侧复用同一在途请求 → @B06。
+- **seq=706** (GM-205, G=false) [待依赖] dep="" | tests(0): 
+  - topic: 关闭大图预览不会终止已启动的高清缓存获取；已点击正式下载时共享任务完成并保存到1an。
+  - rule: choice: 用户文字说明 rule: 关闭大图预览不会终止已启动的高清缓存获取；已点击正式下载时共享任务完成并保存到1an。
+  - ev: 集成 '706 客户端断开不终止在途：丢弃结果仍在后台完成并入缓存'；e2e '75 重启不恢复未关闭预览'。｜未交付段：共享任务完成后保存到 1an → @B06。
+- **seq=752** (GM-040, G=false) [待依赖] dep=["@B06"] | tests(4): tests/e2e/waterfall/dpy.spec.js, tests/integration/dpy/752-route-provider-unavailable.test.js, tests/unit/dpy/752-scroll-never-marks.test.js
+  - topic: 在图片上使用右键操作明确设置DPY历史标记点；所勾选画师分别计算对应边界，绝不凭滚动自动修改标记。
+  - rule: choice: A rule: 在图片上使用右键操作明确设置DPY历史标记点；所勾选画师分别计算对应边界，绝不凭滚动自动修改标记。
+  - ev: tests/integration/dpy/752-route-provider-unavailable.test.js; tests/unit/dpy/752-scroll-never-marks.test.js
+- **seq=753** (GM-045, G=false) [待依赖] dep=["@B06"] | tests(3): tests/unit/dpy/753-mark-targets.test.js, tests/unit/dpy/753-multi-artist-retry.test.js, tests/unit/dpy/753-no-boundary-target-isolation.test.js
+  - topic: 多个画师更新历史标记点时各自独立处理；成功者保留，失败者可重试，不全体回滚。
+  - rule: choice: A rule: 多个画师更新历史标记点时各自独立处理；成功者保留，失败者可重试，不全体回滚。
+  - ev: tests/unit/dpy/753-mark-targets.test.js; tests/unit/dpy/753-multi-artist-retry.test.js; tests/unit/dpy/753-no-boundary-target-isolation.test.js
+- **seq=758** (GM-122, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/dpy/758-resume-arbitration.test.js, tests/unit/dpy/758-resume-no-boundary-isolation.test.js
+  - topic: 软件重启时能够恢复未完成的DPY历史标记计算。
+  - rule: choice: A rule: 软件重启时能够恢复未完成的DPY历史标记计算。
+  - ev: tests/unit/dpy/758-resume-arbitration.test.js; tests/unit/dpy/758-resume-no-boundary-isolation.test.js
+- **seq=759** (GM-123, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/dpy/759-newer-wins.test.js, tests/unit/dpy/759-retry-newer-wins.test.js
+  - topic: 前一个历史标记计算未结束时允许提出新的标记请求，需协调处理防止旧计算覆盖新决定。
+  - rule: choice: A rule: 前一个历史标记计算未结束时允许提出新的标记请求，需协调处理防止旧计算覆盖新决定。
+  - ev: tests/unit/dpy/759-newer-wins.test.js; tests/unit/dpy/759-retry-newer-wins.test.js
+- **seq=760** (GM-184, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/dpy/760-account-gate.test.js, tests/unit/dpy/760-shared-marker.test.js
+  - topic: 同一画师同平台多个账号共用一套该画师该平台的DPY历史标记要求。
+  - rule: choice: B rule: 同一画师同平台多个账号共用一套该画师该平台的DPY历史标记要求。
+  - ev: tests/unit/dpy/760-account-gate.test.js; tests/unit/dpy/760-shared-marker.test.js
+- **seq=761** (GM-185, G=false) [待依赖] dep=["@B06"] | tests(2): tests/unit/dpy/761-all-accounts-complete.test.js, tests/unit/dpy/761-platform-complete.test.js
+  - topic: 只有该画师同平台所有已绑定账号都满足成功条件，才算完成该平台DPY历史标记更新。
+  - rule: choice: B rule: 只有该画师同平台所有已绑定账号都满足成功条件，才算完成该平台DPY历史标记更新。
+  - ev: tests/unit/dpy/761-platform-complete.test.js; tests/unit/dpy/761-all-accounts-complete.test.js
+- **seq=1034** (G06, G=false) [未实现] dep=["@B06"] | tests(2): tests/integration/waterfall/view.test.js, tests/e2e/waterfall/paging.spec.js
+  - topic: 同PID不同页独立展示和下载、下载状态逐页独立、同PID页序归组；保存图片不等同瀑布流新增作品。
+  - rule: rule: 同PID不同页独立展示和下载、下载状态逐页独立、同PID页序归组；保存图片不等同瀑布流新增作品。
+  - ev: 逐页展示/页序归组/状态逐页独立已证（tests/integration/waterfall/view.test.js:69；tests/e2e/waterfall/paging.spec.js:129）且保存图片不新增作品已登记（artifacts/B05/evidence/receipts.md:14）；独立下载执
+- **seq=1040** (G13, G=false) [待依赖] dep=["@B02"] | tests(2): tests/unit/platform/m7-negatives.test.js, tests/e2e/waterfall/tag-display.spec.js
+  - topic: 标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能
+  - rule: rule: 标签在软件界面上的展示方式完整沿用旧项目实际已有的行为：旧版哪里显示就继续在哪里显示；如果旧版未显示标签，则不新增标签展示位置、控件或卡片信息区。须由WorkBuddy只读核实旧代码及实际UI后准确还原，不推定旧软件已有任何额外标签显示功能。标签来源优先级Q310（Y＞D＞P）、只保留优先来源标签Q311-B及标签正常抓取更新Q209/Q309继续生效。
+  - ev: tests/e2e/waterfall/tag-display.spec.js:152「1040 标签展示位只在详情面：卡片信息区仍不新增标签」。标签只在旧版既有详情面显示；卡片信息区0新增（不新增浮动条，符合G13原文）；Q209/Q309 标签抓取更新与来源取舍段同缺供方，归 @B02-02（604/609/610
+- **seq=1041** (G14, G=false) [待依赖] dep=["@B08","@B06"] | tests(8): tests/unit/waterfall/1041-apply-result.test.js, tests/unit/waterfall/1041-complete-once.test.js, tests/unit/waterfall/1041-cursor-prefix.test.js
+  - topic: 同一画师一轮相似度检索全部完成后，按Q319最终Locked规则统一更新该画师瀑布流全体卡片顺序，不保护当前正在浏览的图片或滚动位置。通知内容沿用既有提醒需求，展示位置按最新A01右侧固定通知栏执行，将Q301的检索完成通知与Q319的重排
+  - rule: rule: 同一画师一轮相似度检索全部完成后，按Q319最终Locked规则统一更新该画师瀑布流全体卡片顺序，不保护当前正在浏览的图片或滚动位置。通知内容沿用既有提醒需求，展示位置按最新A01右侧固定通知栏执行，将Q301的检索完成通知与Q319的重排通知合并为一次：若本轮确实导致作品顺序发生变化，则只提示一次“相似度检索完成，瀑布流顺序已重排”；若没有发生作品顺序变化，则只提示“相似度检索完成”，不得误报已重排。不得连续弹出两次提醒，不得再弹出单独通知窗；统一右侧栏是用户明确新要求。检索进行期间的相似关系计算与保
+  - ev: tests/unit/waterfall/1041-complete-once.test.js; tests/unit/waterfall/1041-cursor-prefix.test.js; tests/unit/waterfall/1041-apply-result.test.js; tests/unit/wat
+- **seq=1068** (RUN-02, G=false) [待依赖] dep=["@B06","@B08"] | tests(8): tests/e2e/waterfall/1068-keep-position.spec.js, tests/integration/similarity/1068-domain-scope-projection.test.js, tests/unit/similarity/1068-cross-artist-reorder.test.js
+  - topic: 相似结果全流重排及通知
+  - rule: title: 相似结果全流重排及通知 rule: 仅相关整轮相似度真正结束后，统一全流重排且不保护观看/滚动位置；若确实重排与检索完成合并为一条通知，否则仅完成通知；普通非该事件后台更新仍保位；部分成功先发布不得宣称检索整轮完成。 refs: Q319/Q320/Q51/Q250
+  - ev: tests/unit/similarity/1068-cross-artist-reorder.test.js; tests/unit/similarity/1068-partial-not-complete.test.js; tests/unit/waterfall/1068-merge-notify.test.js
+- **seq=1073** (RUN-07, G=false) [待依赖] dep=["@B06"] | tests(5): tests/integration/waterfall/prefs-restart.test.js, tests/e2e/waterfall/restart-strict.spec.js, tests/integration/waterfall/view.test.js
+  - topic: 流加载与位置
+  - rule: title: 流加载与位置 rule: Q43重启保留筛选模式；Q52恢复上次浏览附近；Q51/Q250正常后台更新保位但Q319真重排例外；网络封面加载与可见DOM渲染分层，Q197缺原完整选项不擅加约束。 refs: Q43/Q51/Q52/Q197/Q300
+  - ev: tests/integration/waterfall/prefs-restart.test.js:13/92；tests/e2e/waterfall/restart-strict.spec.js:14；tests/integration/waterfall/view.test.js:212/293；tests/e2e
+
+## Batch B06 (dep/unimpl = 2)
+- **seq=80** (G-CAND-86, G=true) [未实现] dep="" | tests(2): tests/integration/image/80-static-formats-chain.test.js, tests/integration/image/77-static-avif-chain.test.js
+  - topic: 正式支持的合法图源实际提供的常见静态图像格式（含既有JPEG、PNG、静态WebP以及已Locked的静态AVIF、静态JPEG XL/JXL等适用格式），应在原字节与原扩展名安全保存、格式解码、高清预览、缩略图/封面、既有同画师相似度处理
+  - rule: choice: A（覆盖正式支持图源常见静态格式，包括JXL；不逐格式重问） topic: rule: 正式支持的合法图源实际提供的常见静态图像格式（含既有JPEG、PNG、静态WebP以及已Locked的静态AVIF、静态JPEG XL/JXL等适用格式），应在原字节与原扩展名安全保存、格式解码、高清预览、缩略图/封面、既有同画师相似度处理上形成完整可验收链条。未来接入新图源若其实际依赖其他静态图片格式，也需先做格式能力验证与适配；不逐个格式再Grill，不将不存在或无法合法访问的任意冷门格式纳入无限保证。保留G
+  - ev: tests/integration/image/80-static-formats-chain.test.js; tests/integration/image/77-static-avif-chain.test.js
+- **seq=795** (GM-263, G=false) [待依赖] dep=["@B07"] | tests(2): tests/integration/import/795-presence-refresh.test.js, tests/integration/restore/795-missing-list.test.js
+  - topic: 仍恢复全部管理记录，保留编号/链接，并按实际情况标记无本地文件
+  - rule: choice: A rule: 仍恢复全部管理记录，保留编号/链接，并按实际情况标记无本地文件
+  - ev: tests/integration/restore/795-missing-list.test.js
+
+## Batch B08 (dep/unimpl = 4)
+- **seq=105** (G-CAND-111, G=true) [待依赖] dep=["@B05 范围级任务事实，含未开轮待办、并行轮次和残留"] | tests(6): tests/integration/identity/schema-negative.test.js, tests/unit/web/105-a01-reselection.test.js, tests/unit/web/105-similarity-badge.test.js
+  - topic: F13-REMINDER-SIMILARITY-BADGE-01 当前勾选画师相似检索数字提醒框红底未完成绿底完成
+  - rule: choice: DIRECT topic: F13-REMINDER-SIMILARITY-BADGE-01 当前勾选画师相似检索数字提醒框红底未完成绿底完成 rule: 右侧提醒栏现有数字提醒框保持原数字计数；当前勾选画师范围内任一必要相似度检索待做/执行/失败重试则红底，只有全部真实完成且无残留才绿底；选择范围/后台进度实时变化立即重算；部分发布不算完成；无勾选沿用既有空态，不新增弹窗或提前F17布局。
+  - ev: tests/unit/web/105-similarity-badge.test.js; tests/unit/web/1089-similarity-badge-scope.test.js; tests/unit/web/810-similarity-background.test.js; tests/unit/we
+- **seq=1053** (G29, G=false) [待依赖] dep=["@B07/@B12 A09 恢复模式事实尚未接入 F13"] | tests(6): tests/integration/notifications/1053-dpy-and-candidate-providers.test.js, tests/integration/notifications/1054-login-restart.test.js, tests/unit/notifications/1053-important-order.test.js
+  - topic: 重要提醒区自上而下固定按A02（仅Pixiv/Danbooru登录失效）>A01（相似度检索实时状态/完成）>A15（历史标记点计算部分失败）>A09（管理数据损坏待选备份）排序。仅在实际存在时显示条目，不为没有发生的事件预留空白。同类通知
+  - rule: rule: 重要提醒区自上而下固定按A02（仅Pixiv/Danbooru登录失效）>A01（相似度检索实时状态/完成）>A15（历史标记点计算部分失败）>A09（管理数据损坏待选备份）排序。仅在实际存在时显示条目，不为没有发生的事件预留空白。同类通知合并、同类排序和生命周期依G30及N01—N16正式规则。这是视觉排序，不改变后台任务或数据安全处理优先级。
+  - ev: tests/unit/notifications/1053-important-order.test.js; tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications
+- **seq=1054** (G30, G=false) [待依赖] dep=["@B05 启动时未知且不在勾选或查看范围内的活动轮发现","@B07/@B12 A09 恢复模式事实尚未接入 F13"] | tests(8): tests/integration/notifications/1054-login-restart.test.js, tests/integration/notifications/1054-rebuild-after-restart.test.js, tests/unit/notifications/1054-merge-and-snooze.test.js
+  - topic: N01-A同一对象同一错误类型合并更新次数/时间/真实状态（A03全体注销待办统一汇总为既有特例）；N02-B问题解决或任务完成后原位置标记已解决/已完成，在本次运行直到用户手动清理，不立即自动移走；N03-A已处理通知历史仅在本次程序运行
+  - rule: rule: N01-A同一对象同一错误类型合并更新次数/时间/真实状态（A03全体注销待办统一汇总为既有特例）；N02-B问题解决或任务完成后原位置标记已解决/已完成，在本次运行直到用户手动清理，不立即自动移走；N03-A已处理通知历史仅在本次程序运行展示，重启不恢复；N04-A后端重启按真实任务、P/D登录状态、数据库及尚未处理待办重建活动通知。不得误删待审错图、人工待办或原有日志/数据。
+  - ev: tests/unit/notifications/1054-merge-and-snooze.test.js; tests/integration/notifications/1054-rebuild-after-restart.test.js; tests/integration/notifications/1054
+- **seq=1089** (G-CAND-111, G=true) [待依赖] dep=["@B05 范围级任务事实，含未开轮待办、并行轮次和残留"] | tests(5): tests/unit/web/1089-similarity-badge-scope.test.js, tests/unit/web/105-similarity-badge.test.js, tests/unit/web/810-similarity-background.test.js
+  - topic: F13-REMINDER-SIMILARITY-BADGE-01 当前勾选画师相似检索数字提醒框红底未完成绿底完成
+  - rule: title: F13-REMINDER-SIMILARITY-BADGE-01 当前勾选画师相似检索数字提醒框红底未完成绿底完成 rule: 右侧提醒栏现有数字提醒框保持原数字计数；当前勾选画师范围内任一必要相似度检索待做/执行/失败重试则红底，只有全部真实完成且无残留才绿底；选择范围/后台进度实时变化立即重算；部分发布不算完成；无勾选沿用既有空态，不新增弹窗或提前F17布局。 decision_ref: G-CAND-111 status: LOCKED
+  - ev: tests/unit/web/1089-similarity-badge-scope.test.js; tests/unit/web/105-similarity-badge.test.js; tests/unit/web/810-similarity-background.test.js; tests/unit/we
+
+## Batch B10 (dep/unimpl = 4)
+- **seq=514** (G-CAND-535, G=true) [待依赖] dep=["@B04","@B12"] | tests(4): tests/integration/settings/514-source-priorities.test.mjs, tests/integration/settings/515-save-takes-effect.test.mjs, tests/integration/settings/516-verified-source-joins-orders.test.mjs
+  - topic: OLD-UI-05 第1题：设置→来源优先级同一页面纵向展示图片、画师名称、作品标签三套独立来源排序
+  - rule: choice: A / OLD_UI_05_THREE_SOURCE_PRIORITY_GROUPS_ON_ONE_VERTICAL_SETTINGS_PAGE topic: OLD-UI-05 第1题：设置→来源优先级同一页面纵向展示图片、画师名称、作品标签三套独立来源排序 rule: - 【用户明确选择A／OLD-UI-05-Q1】设置→来源优先级在同一设置页面中，按纵向顺序分别提供「图片展示来源」「画师名称来源」「作品标签来源」三个相互独立的排序区域，用户可以向下滚动查看并对照三套现行配置；不采用B「顶部图片
+  - ev: tests/integration/settings/514-source-priorities.test.mjs; tests/integration/settings/515-save-takes-effect.test.mjs; tests/integration/settings/516-verified-so
+- **seq=515** (G-CAND-536, G=true) [待依赖] dep=["@B04","@B12"] | tests(8): tests/e2e/settings/515-guarded-history.spec.js, tests/e2e/settings/515-priority-save.spec.js, tests/e2e/settings/515-same-url-history.spec.js
+  - topic: OLD-UI-05 第2题：三套独立来源优先级调整后由用户点击保存更改才一次性生效
+  - rule: choice: B / OLD_UI_05_THREE_PRIORITY_GROUPS_EDIT_AS_DRAFT_AND_APPLY_TOGETHER_ON_EXPLICIT_SAVE topic: OLD-UI-05 第2题：三套独立来源优先级调整后由用户点击保存更改才一次性生效 rule: - 【用户明确选择B／OLD-UI-05-Q2】设置→来源优先级中，图片展示、画师名称、作品标签三套排序可以先独立修改为本页未提交草稿；不会每移动一次就自动写入真实配置或改变运行中优先级。只有用户主动点击「保存更改」，三套
+  - ev: tests/integration/settings/515-priority-transaction.test.mjs; tests/integration/settings/515-save-takes-effect.test.mjs; tests/integration/settings/515-legacy-s
+- **seq=516** (G-CAND-537, G=true) [待依赖] dep=["@B04","@B12"] | tests(5): tests/e2e/settings/516-priority-input.spec.js, tests/integration/settings/516-verified-source-joins-orders.test.mjs, tests/unit/web/516-source-priority-moves.test.mjs
+  - topic: OLD-UI-05 第3题：三套来源优先级的已验收新来源使用拖动排序，保留键盘与无障碍替代操作
+  - rule: choice: A / OLD_UI_05_DRAG_REORDER_VERIFIED_NEW_SOURCES_WITH_KEYBOARD_ALTERNATIVE topic: OLD-UI-05 第3题：三套来源优先级的已验收新来源使用拖动排序，保留键盘与无障碍替代操作 rule: - 【用户明确选择A／OLD-UI-05-Q3】设置→来源优先级三套同页纵向排序区，实际编辑位置主要采用鼠标或适用触控设备拖动来源条目至合法位置；不采用B「主要依靠每行上移/下移按钮」的编辑方式。只有有权参与该套排序、实际已接入并通过
+  - ev: tests/unit/web/516-source-priority-moves.test.mjs; tests/integration/settings/516-verified-source-joins-orders.test.mjs; tests/integration/settings/515-save-tak
+- **seq=532** (G-CAND-553, G=true) [待依赖] dep=["B06","B12"] | tests(6): tests/e2e/settings/532-display-prefs.spec.js, tests/e2e/settings/532-layout-remediation.spec.js, tests/integration/settings/532-display-prefs.test.mjs
+  - topic: SETTINGS-ADAPT-Q6=A：原版合法瀑布流布局和显示偏好在所有已验收来源的统一图库上全局共同生效
+  - rule: topic: SETTINGS-ADAPT-Q6=A：原版合法瀑布流布局和显示偏好在所有已验收来源的统一图库上全局共同生效 choice: SETTINGS-ADAPT-Q6=A__ONE_SHARED_PRESENTATION_PREFERENCES_ACROSS_ALL_VERIFIED_SOURCES rule: - 【2026-10-29用户明确选择A／SETTINGS-ADAPT-Q6】原版合法的瀑布流布局模式masonryLayout、显示列数selectedColumn、横向排版宽度justified
+  - ev: tests/integration/settings/532-display-prefs.test.mjs; tests/unit/web/532-display-pref-contract.test.mjs; tests/unit/web/532-justified-layout.test.mjs; tests/e2
+
+## Batch B11 (dep/unimpl = 4)
+- **seq=8** (G-CAND-08, G=true) [待依赖] dep=["@B12"] | tests(1): tests/unit/b11/8-no-popular-pool.test.mjs
+  - topic: 新版不提供作为独立用户浏览功能的来源网站全站热门作品入口（包括以热门榜、日期热门等为目的的浏览）。,新版不提供作为独立用户浏览功能的来源网站作品池（Pool）列表/作品池详情与池内图片浏览入口。,取消的是两个源站内容发现/浏览入口；不因本决
+  - rule: choice: B topic: rule: - 新版不提供作为独立用户浏览功能的来源网站全站热门作品入口（包括以热门榜、日期热门等为目的的浏览）。 - 新版不提供作为独立用户浏览功能的来源网站作品池（Pool）列表/作品池详情与池内图片浏览入口。 - 取消的是两个源站内容发现/浏览入口；不因本决定删除画师瀑布流、已管理作品的正常卡片与详情、已锁定的作品原站外链和画师来源主页直达链接。 - 本决定不等于禁止将已在其他获准流程中发现的正常静态作品按既有Locked入库；不把来源站热门/作品池另作后台自动抓取来源，也不
+  - ev: tests/unit/b11/8-no-popular-pool.test.mjs
+- **seq=1039** (G12, G=false) [待依赖] dep=["@B02"] | tests(1): tests/unit/b11/1039-no-work-title.test.mjs
+  - topic: 用户明确旧项目没有作品标题内容。Q312原题已取消；Q297标题功能不适用；Q209仅就标签和其他实际存在的元数据同步生效。不得因网站含有标题就假设旧管理软件拥有标题字段或页面。
+  - rule: rule: 用户明确旧项目没有作品标题内容。Q312原题已取消；Q297标题功能不适用；Q209仅就标签和其他实际存在的元数据同步生效。不得因网站含有标题就假设旧管理软件拥有标题字段或页面。
+  - ev: tests/unit/b11/1039-no-work-title.test.mjs
+- **seq=1080** (RUN-14, G=false) [待依赖] dep=["@B02"] | tests(1): tests/unit/b11/1080-no-title-sync.test.mjs
+  - topic: 作品标题伪概念
+  - rule: title: 作品标题伪概念 rule: 不创建作品标题字段或标题同步功能；标签及现有真实元数据正常更新。 refs: Q209/Q297/Q312
+  - ev: tests/unit/b11/1080-no-title-sync.test.mjs
+- **seq=1107** (S13, G=false) [待依赖] dep=["@B02","@B04"] | tests(1): tests/unit/b11/1107-no-manual-supplement.test.mjs
+  - topic: 取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的u-supp-start提交人工supplement-crawl任务。后台对已正确关联来源的画师继续按既有规则自动补充、核查作品并对失败项自动重试/
+  - rule: rule: 取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的u-supp-start提交人工supplement-crawl任务。后台对已正确关联来源的画师继续按既有规则自动补充、核查作品并对失败项自动重试/恢复。此前已Locked的手动历史全量重扫继续保留，不得将S13理解成撤销历史重扫，也不得恢复S09已取消的手动/定时新一轮查新。S10-1-C取消独立来源进度页面、S10-2-B所有系统人工审核待办经F13右侧边栏处理继续有效。移除UI前审计共享API/数据依赖，禁
+  - ev: tests/unit/b11/1107-no-manual-supplement.test.mjs
+
+## Batch B12 (dep/unimpl = 4)
+- **seq=830** (PF-002, G=false) [待依赖] dep=["@B02"] | tests(2): tests/unit/web/artist-panel-model.test.js, tests/unit/web/panel-selection.test.js
+  - topic: feature: Y主页证据提供画师主页链接
+  - rule: feature: Y主页证据提供画师主页链接 status: LOCKED refs: Q3/Q74/Q5 note: 旧 web/artist-list.js:144 画师列表的P/Y/D主页链接确有点击直接打开行为；Q3/Q74仅规定身份证据可信度与核验，未明确要求保留画师列表中的“主页一键打开”。候选G-CAND-03，不把链接等同跨站自动身份确认。 【v6.88现行覆盖：原PENDING已经后发Locked结案，旧原因仅作历史记录。】
+  - ev: tests/unit/web/artist-panel-model.test.js:1；tests/unit/web/panel-selection.test.js:1（仅渲染与选择，不覆盖真实主页跳转）
+- **seq=842** (PF-014, G=false) [待依赖] dep=["@B02"] | tests(2): tests/unit/platform/egress-whitelist.test.js, tests/unit/platform/adapters-registry.test.js
+  - topic: feature: K源独立账号与403诊断
+  - rule: feature: K源独立账号与403诊断 status: LOCKED refs: S02-C;K 403实际阻碍 note: 不伪报K成功接入或403已解决
+  - ev: tests/unit/platform/egress-whitelist.test.js:1；tests/unit/platform/adapters-registry.test.js:1
+- **seq=896** (PF-068, G=false) [未实现] dep="" | tests(2): tests/unit/waterfall/726-display-row-single-point.test.js, tests/e2e/waterfall/tag-display.spec.js
+  - topic: feature: D详情去重作者标签/错误同名
+  - rule: feature: D详情去重作者标签/错误同名 status: NO_GRILL refs: Q1-Q3;Q312-A note: 正确性和已有优先规则
+  - ev: tests/unit/waterfall/726-display-row-single-point.test.js:1；tests/e2e/waterfall/tag-display.spec.js:133,197
+- **seq=958** (FS010, G=false) [待依赖] dep=["@B02"] | tests(2): tests/unit/platform/adapters-registry.test.js, tests/unit/platform/port-qualification.test.js
+  - topic: name: Konachan(K)账号会话与作品来源
+  - rule: name: Konachan(K)账号会话与作品来源 decision: S02-C Locked：正式启用K（实现前需403可用性验收） links: S02-C (2026-10-25最新)：正式纳入K；P/Y/D优先级保留，K待单独确立
+  - ev: tests/unit/platform/adapters-registry.test.js:22；tests/unit/platform/port-qualification.test.js:106

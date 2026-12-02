@@ -10,11 +10,13 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, artistOf,
     for (const pair of pairs) {
       try {
         await executor.ensure(pair, context);
-      } catch {
-        return false;
+      } catch (error) {
+        return error?.code === 'cover_pending'
+          ? { ok: false, pendingWorks: error.workIds }
+          : { ok: false };
       }
     }
-    return true;
+    return { ok: true };
   }
   return {
     warmAdmitted(artistId) {
@@ -25,12 +27,11 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, artistOf,
     async similarity(ref) {
       const artistId = artistOf(ref.workId);
       if (artistId == null) throw new Error('artist_not_found');
-      const pages = admittedPagesOf(artistId);
+      const pages = admittedPagesOf(artistId, ref.crawlRoundId);
       // 页身份不可得（读面未就绪）不得当成「空页集」跑出成功：沿用既有失败语义返回 false。
       if (pages == null) return { ok: false };
       const pairs = necessaryPairs({ requiredPages: pages.filter((page) => page.workId === ref.workId), peerPages: pages });
-      const ok = await runNecessaryPairs(pairs, { artistId, roundId: null, origin: 'admission' });
-      return { ok };
+      return runNecessaryPairs(pairs, { artistId, roundId: null, origin: 'admission' });
     },
   };
 }

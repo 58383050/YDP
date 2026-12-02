@@ -12,7 +12,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 import { downloadStateOf } from '../library/download-state.js';
 import { latestVersionRows } from '../platform/works/versions.js';
 
-export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, rotAngleOf = () => 0 }) {
+export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0 }) {
   const { versionRowsOf, pageKeysOf } = pageIdentity;
   const metadataRepo = createMetadata(db, { priority });
   const { listReleased, sourcesOf } = released;
@@ -121,11 +121,13 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 可用文件就如实返回 relPath=null（远端取图）——不回退同作品其他页、也不回退旧版。
   // 空串与 null 同指单页卡（请求边界传空值不得被当成另一页，方案观察 O-15），归一在入口一处完成。
   // versions 行键名即 failure.js#samePage 的入参契约（page_key／content_key 直取，消费方不二次映射）。
-  function previewFacts(workId, pageKey = null) {
+  function previewFacts(workId, pageKey = null, { admitted = false } = {}) {
+    const artistId = admitted
+      ? artistOfAdmittedWork(workId)
+      : listReleased().find((row) => row.workId === workId)?.artistId;
+    if (artistId == null) return null;
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
-    const row = listReleased().find((r) => r.workId === workId);
-    if (!row) return null;
-    const files = libraryRepo.listFiles(row.artistId);
+    const files = libraryRepo.listFiles(artistId);
     const sources = sourcesOf(workId);
     const versionRows = versionRowsOf(workId);
     const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
@@ -138,7 +140,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       content_key: v.contentKey,
       status: sources.find((s) => s.source === v.source && s.sourcePid === v.sourcePid)?.status ?? null,
     }));
-    return { workId, artistId: row.artistId, pageKey: key, relPath: selection.localPath, versions: projectedVersions };
+    return { workId, artistId, pageKey: key, relPath: selection.localPath, versions: projectedVersions };
   }
 
   // seq 696 定位目标＝与预览同一裁决（selection.localPath）：只定位在盘可读的原图，已删行不报

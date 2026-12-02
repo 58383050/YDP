@@ -12,13 +12,14 @@ function admissionOf(ensure) {
 }
 
 // GM-300：准入接缝把「必要对是否全部落账」如实返回；一条都没跑成不得谎报成功。
-test('683 准入接缝的 ok 反映真实执行结果：executor 抛错即 false', async () => {
+test('683 封面待定返回可续跑的真实作品标识', async () => {
   const admission = admissionOf(async () => {
     const err = new Error('cover_pending');
     err.code = 'cover_pending';
+    err.workIds = [2];
     throw err;
   });
-  assert.deepEqual(await admission.similarity({ workId: 1 }), { ok: false });
+  assert.deepEqual(await admission.similarity({ workId: 1 }), { ok: false, pendingWorks: [2] });
 });
 
 test('683 准入接缝：全部落账才 ok=true', async () => {

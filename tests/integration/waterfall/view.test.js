@@ -7,7 +7,8 @@ import { createWaterfallEnv } from './_waterfall-fixture.js';
 import { fakeMoebooru, fakeDanbooru } from '../platform/_fixture.js';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
 import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
-import { createRecordFetcher, createBackfill } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
+import { createBackfill } from '../../../src/server/platform/works/backfill.js';
 
 test('640 首次收录默认勾选', () => {
   const env = createWaterfallEnv(test);

@@ -9,6 +9,7 @@ import { withTransaction } from '../db.js';
 import { createLapseOf, platformFactsFile } from '../wiring/login-facts.js';
 import { createIdentifyRoutes } from '../identity/identify.js';
 import { createLibraryRoutes } from '../library/routes.js';
+import { createArtistCrawlRead } from '../crawl/artist-panel-read.js';
 import { createPanelRoutes } from '../artist-panel/routes.js';
 import { createLogRoutes } from '../logs/routes.js';
 import { createCrawlRoutes } from '../crawl/routes.js';
@@ -150,7 +151,10 @@ export function createRoutes(services, hooks) {
     ...createLibraryRoutes({ services: library }),
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
     // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
-    ...createPanelRoutes({ repo, health: health.repo, stream, societies }),
+    ...createPanelRoutes({
+      repo, health: health.repo, stream, societies,
+      crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+    }),
     // B04 §5.1 日志端点（827/828/1104）：插于 createPanelRoutes 行后（§2.4）。
     ...createLogRoutes({ journal: logJournal, query: logQuery, diagnostics: logDiagnostics }),
     // B04 §5.1 POST /api/crawl/rescan（625/624）：经 rescan_queue 提交，无取消排队入口（627）。
@@ -225,6 +229,7 @@ export function createRoutes(services, hooks) {
           generator: cover.generator,
           viewItemsOf: waterfallDomain.view.itemsOf,
           cache: cover.cache,
+          publishedPage: waterfallDomain.repository.previewFacts,
         })
       : []),
     // B07 M1：备份生成、列表、导出、只读校验、双份只读比对与待恢复申请。

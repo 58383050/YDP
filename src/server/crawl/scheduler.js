@@ -103,7 +103,7 @@ export function createScheduler({ repository, isSelected, clock }) {
           detail: { reason: 'recovered', chainId },
         });
       }
-      repository.updateTask(taskId, { status: 'done' });
+      repository.updateTask(taskId, { status: 'done', updatedAt: clock() });
     },
 
     // 615：失败任务独立自动重试——落失败事件（133 事件面）后置 failed_retryable；

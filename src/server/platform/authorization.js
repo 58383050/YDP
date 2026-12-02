@@ -34,7 +34,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // 594 绑定补捞（二审 r4 D4）：identity 域绑定写入事实 → 该画师账号历史回捞。P 走授权身份
   // 凭据＋端口池链；D/Y 直连取数（与登录 onBound 时代的取数链同型，仅触发源改为绑定写入）。
   // 结果与失败都落事实日志（D5）：不虚报、不静默吞掉。
-  function onArtistAccountBound({ platform, accountUid }) {
+  function onArtistAccountBound({ platform, accountUid, catalogTag }) {
     const job = (async () => {
       if (platform === 'P') {
         const auth = pixivAuthorization();
@@ -42,7 +42,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
         await qualifyPixivPorts(auth.accountUid);
         return records.fetchAccountRecords('P', accountUid, auth.accountUid);
       }
-      return records.fetchAccountRecords(platform, accountUid);
+      return records.fetchAccountRecords(platform, accountUid, undefined, { catalogTag });
     })();
     job
       .then((found) => backfill.runBackfill(platform, async () => found))

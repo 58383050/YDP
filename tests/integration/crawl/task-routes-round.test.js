@@ -76,7 +76,7 @@ test('E08 最近一轮来源完整详情：未知集合不冒充 0，完整/部�
   // 判定（服务端 source-order 唯一给出），UI 不再自带白名单。
   assert.deepEqual(
     Object.keys(p).sort(),
-    ['checked', 'completeWorks', 'dupPages', 'key', 'main', 'newCount', 'newPages', 'partialWorks', 'pendingPages'],
+    ['checked', 'completeWorks', 'dupPages', 'key', 'main', 'newCount', 'newPages', 'partialWorks', 'pendingPages', 'validDetail'],
   );
   assert.equal(p.main, true, 'P 属三主来源');
   assert.equal(p.checked, 1);

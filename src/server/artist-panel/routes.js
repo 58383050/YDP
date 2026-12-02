@@ -6,7 +6,7 @@ import { listArtistPanel } from './query.js';
 // repo = 身份域仓储；health = 账号健康域仓储（只读函数，经组合根注入，本文件不 import 它）；
 // stream = 既有 SSE 广播原语（artist-panel/stream.js，经组合根注入，本文件不 import 它）。
 // 144（B12 已登记移交）：读取面不再接收/拼装主页 URL；平台 origin 的消费接线归 B02 接缝。
-export function createPanelRoutes({ repo, health, stream, societies }) {
+export function createPanelRoutes({ repo, health, stream, societies, crawlOf, otherSourceKeys }) {
   return [
     {
       method: 'GET',
@@ -15,6 +15,8 @@ export function createPanelRoutes({ repo, health, stream, societies }) {
         listArtistPanel(repo, {
           q: query.get('q') ?? '',
           health,
+          crawlOf,
+          otherSourceKeys,
           societies, // 474 plan(1) 混排读面（M4）：confirmed 社团条目随 payload 返回
         }),
     },

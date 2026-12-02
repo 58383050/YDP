@@ -30,6 +30,7 @@ export function createSimilarityDomain({
   // 封面供货（字节／优先级）归 @B06：未就位不构造执行链，驱动随之空转（不写伪事实）。
   // 两条分支只在 runner 是否存在分叉，出口由同一处组装（最高要求 5：单一表示）。
   let runner = null;
+  let admit;
   if (coverProvider) {
     const executor = createPairExecutor({
       repository: stores.ports.executor,
@@ -45,6 +46,7 @@ export function createSimilarityDomain({
       artistOf: crawlRepo.artistOfWork,
       coverOf: coverProvider.coverOf,
     });
+    admit = admission.similarity;
     const roundSettledOf = ({ artistId, crawlRoundId }) =>
       crawlRoundId == null ||
       (crawlRepo.countUnsettledTasksForArtist(crawlRoundId, artistId) === 0 &&
@@ -56,6 +58,7 @@ export function createSimilarityDomain({
       executor,
       publish,
       cardsOf: waterfallFoundation.repository.cardsOf,
+      admittedPagesOf: waterfallFoundation.repository.admittedPagesOf,
       // 轮级判定＝可见全流（当前勾选∪本轮画师）在持久偏好模式下是否重排
       // （唯一事实；前端只透传，不自行比较可见序）。
       orderOf: waterfallFoundation.orderProjection.orderKeys,
@@ -70,5 +73,5 @@ export function createSimilarityDomain({
   }
   const drive = createSimilarityDrive({ runner, listSelection, isImportPending });
   if (runner) registerImportActivity?.({ busyCount: runner.busyCount, resume: drive.resume });
-  return { read, drive };
+  return { read, drive: { ...drive, admit } };
 }

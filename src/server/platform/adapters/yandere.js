@@ -52,7 +52,8 @@ export function createMoebooruClient({ origin, headers }) {
             : '',
           contentKey: p.md5 ?? null,
           originUrl: p.source ?? null,
-          tags: typeof p.tags === 'string' ? p.tags.split(/\s+/).filter(Boolean) : p.tags ?? [],
+          ...(typeof p.tags === 'string' ? { tags: p.tags.split(/\s+/).filter(Boolean) }
+            : Array.isArray(p.tags) ? { tags: p.tags } : {}),
           width: p.width ?? null,
           height: p.height ?? null,
           fileUrl: p.file_url ?? null,

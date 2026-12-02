@@ -13,6 +13,7 @@ export function createSimilarityRunner({
   executor,
   publish,
   cardsOf,
+  admittedPagesOf = cardsOf,
   orderOf,
   visibleArtistIdsOf,
   relatedRoundOf,
@@ -96,7 +97,9 @@ export function createSimilarityRunner({
     return orderChanged(beforeKeys, afterKeys);
   }
 
-  async function runPending({ artistId, crawlRoundId } = {}) {
+  async function runPending({ artistId, crawlRoundId, selectedArtistIds } = {}) {
+    // A selected artist may have reused a completed round before this crawl discovered new pages.
+    if (selectedArtistIds) startForSelection(selectedArtistIds, { crawlRoundId });
     // 两种入口同一读面：按画师（逐账号推进）或按抓取轮（结算驱动）；范围语义只在持久层实现。
     const rounds = repository.listRunningRounds({ artistId, crawlRoundId });
     for (const round of rounds) {
@@ -150,23 +153,30 @@ export function createSimilarityRunner({
     notify({ kind: 'similarity-complete', artistId: finalState.artistId, roundId: round.id, reordered: done.reordered });
   }
 
+  function startForSelection(artistIds, { crawlRoundId } = {}) {
+    const roundIdByArtist = {};
+    if (isImportPending()) return roundIdByArtist;
+    for (const artistId of artistIds) {
+      const relatedRoundId = relatedRoundOf(artistId);
+      if (crawlRoundId !== undefined &&
+          (relatedRoundId !== crawlRoundId || !repository.getLatestCompletedRound(artistId))) continue;
+      const cards = cardsOf(artistId);
+      const result = repository.startRound({
+        artistId, cards, relatedRoundId, reuseCompleted: true,
+        admittedPages: admittedPagesOf(artistId, relatedRoundId),
+      });
+      roundIdByArtist[artistId] = result.roundId;
+      if (!result.reused) {
+        notify({ kind: 'similarity-started', artistId, roundId: result.roundId, clusterCount: 0 });
+        if (warmAdmitted) warmAdmitted(artistId);
+      }
+    }
+    return roundIdByArtist;
+  }
+
   return {
     busyCount: () => inFlight.size,
-    startForSelection(artistIds) {
-      const roundIdByArtist = {};
-      if (isImportPending()) return roundIdByArtist;
-      for (const artistId of artistIds) {
-        const relatedRoundId = relatedRoundOf(artistId);
-        const cards = cardsOf(artistId);
-        const result = repository.startRound({ artistId, cards, relatedRoundId });
-        roundIdByArtist[artistId] = result.roundId;
-        if (!result.reused) {
-          notify({ kind: 'similarity-started', artistId, roundId: result.roundId, clusterCount: 0 });
-          if (warmAdmitted) warmAdmitted(artistId);
-        }
-      }
-      return roundIdByArtist;
-    },
+    startForSelection,
     resume() {
       // 恢复只看持久层的 running 轮：不重开页面、不依赖当前勾选（GM-304）。
       for (const round of repository.listRunningRounds()) {

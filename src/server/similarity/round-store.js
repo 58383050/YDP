@@ -3,6 +3,7 @@
 // 簇在 cluster-store，页对事实在 pair-store；跨两店的原子提交只在 commit.js。
 
 import { withTransaction } from '../db.js';
+import { clusterKey } from './cluster.js';
 
 export function createRoundStore(db, { clock = Date.now } = {}) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -62,13 +63,29 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
   return {
     runningRoundOf,
 
-    startRound({ artistId, cards, relatedRoundId = null }) {
+    startRound({ artistId, cards, relatedRoundId = null, reuseCompleted = false, admittedPages = cards }) {
       return withTransaction(db, () => {
         const existing = one(
           'SELECT * FROM similarity_round WHERE artist_id = ? AND related_round_id IS ? AND status = \'running\'',
           artistId, relatedRoundId,
         );
         if (existing) return { roundId: existing.id, status: existing.status, reused: true };
+        const completed = reuseCompleted && one(
+          `SELECT id FROM similarity_round
+            WHERE artist_id = ? AND status = 'completed'
+            ORDER BY completed_seq DESC LIMIT 1`,
+          artistId,
+        );
+        if (completed) {
+          // Unknown admission cannot invalidate a completed round. Recheck when page facts arrive.
+          if (admittedPages === null) return { roundId: completed.id, status: 'completed', reused: true };
+          const currentPages = new Set(admittedPages.map(clusterKey));
+          const completedPages = listRoundPages(completed.id);
+          if (currentPages.size === completedPages.length &&
+              completedPages.every((page) => currentPages.has(clusterKey(page)))) {
+            return { roundId: completed.id, status: 'completed', reused: true };
+          }
+        }
         const info = run(
           'INSERT INTO similarity_round (artist_id, status, related_round_id, created_at) VALUES (?, \'running\', ?, ?)',
           artistId, relatedRoundId, clock(),

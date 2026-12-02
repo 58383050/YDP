@@ -292,6 +292,12 @@ export const TASK_ID_LABEL = '任务';
 export const ROUND_ID_LABEL = '轮次';
 // 135—142/262：来源进度字段（原版无可靠事实一律显示未知，不以 0／估算／游标差填充；
 // key/uidStates.hasAnomaly 是结构键不是面向用户字段，不在此列）。
+export function sourceDetailFields(fields, source) {
+  return Object.hasOwn(source, 'validDetail')
+    ? { ...fields, validDetail: '成功取得有效详情的作品数' }
+    : fields;
+}
+
 export const SOURCE_FIELDS = Object.freeze({
   checked: '实际检查',
   retained: '筛选后保留',

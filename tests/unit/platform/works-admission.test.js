@@ -7,7 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
-import { createBackfill, createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createBackfill } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 
 function freshDb(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-adm-'));

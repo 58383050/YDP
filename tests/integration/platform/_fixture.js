@@ -81,12 +81,13 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = 'sid-ok-1
       }
       const tags = state.illustTags?.[m[1]] ?? ['風景'];
       res.writeHead(state.illustStatus?.[m[1]] ?? 200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ body: { id: m[1], userId: '777', tags: { tags: tags.map((t) => ({ tag: t })) } } }));
+      res.end(JSON.stringify({ body: { id: m[1], userId: '777', pageCount: state.illustPageCounts?.[m[1]] ?? state.illustPages?.[m[1]]?.length, tags: { tags: tags.map((t) => ({ tag: t })) } } }));
       return;
     }
     m = /^\/ajax\/illust\/(\d+)\/pages$/.exec(u.pathname);
     if (m) {
       // §11 行 13：P 页列表临时 429 注入（带 Retry-After，退避不绕过断言用）
+      if (state.pages500) return res.writeHead(500).end();
       if (state.pages429) {
         res.writeHead(429, { 'Retry-After': '2' });
         res.end();

@@ -6,9 +6,10 @@
 // 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；
 // 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
 import { hoverNames, searchArtists } from '../identity/names.js';
+import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys } = {}) {
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
@@ -30,6 +31,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null 
       openFaultsByAccount.set(f.accountId, list);
     }
   }
+  const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
   const rows = repo.listArtists().map((artist) => {
     const names = hoverNames(repo, artist.id);
     let accounts = repo.listAccounts(artist.id).map((account) => ({
@@ -60,6 +62,12 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null 
       formerNames: names.formerNames,
       platformNames: names.platformNames,
       accounts,
+      ...crawlOf?.(artist.id),
+      ...(enabledOtherSources && {
+        otherSources: enabledOtherSources
+          .map((platform) => ({ platform, accounts: accounts.filter((account) => account.platform === platform) }))
+          .filter((group) => group.accounts.length > 0),
+      }),
       // 558：账号待确认状态随画师行显示，不落独立页面。
       pendingArchive: accounts.some((account) => account.status === 'pending_archive'),
     };

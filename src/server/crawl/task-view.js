@@ -79,7 +79,7 @@ export function createTaskView({ db, repository, counters, artistName, clock }) 
       // 时间线条目（同排除）。保留原始 detail 全量，不以摘要代替详细事件；无恢复记录不臆造
       // 恢复结果。chainId＝同一故障链的可验证关联（调度层写入 detail，投影提升到顶层供合并消费）。
       const timeline = events
-        .filter((e) => e.kind !== 'pair' && e.kind !== 'page_facts_pending' && e.kind !== 'page_facts_known')
+        .filter((e) => e.kind !== 'source_fetched' && e.kind !== 'p_valid_detail' && e.kind !== 'pair' && e.kind !== 'page_facts_pending' && e.kind !== 'page_facts_known')
         .map((e) => ({
           id: e.id,
           ts: e.ts,
@@ -113,6 +113,7 @@ export function createTaskView({ db, repository, counters, artistName, clock }) 
       const sourceProgress = sourceKeys.map((key) => ({
         key,
         main: isMainSource(key),
+        ...(key === 'P' ? { validDetail: metSource(key)?.validDetail ?? null } : {}),
         checked: snapSource(key)?.checked ?? null,
         retained: metSource(key)?.retained ?? null,
         cursor: null,
@@ -137,6 +138,7 @@ export function createTaskView({ db, repository, counters, artistName, clock }) 
       const lastRoundSources = sourceKeys.map((key) => ({
         key,
         main: isMainSource(key),
+        ...(key === 'P' ? { validDetail: metSource(key)?.validDetail ?? null } : {}),
         newCount: metSource(key)?.retained ?? null,
         checked: snapSource(key)?.checked ?? null,
         newPages: snapSource(key)?.newPages ?? null,

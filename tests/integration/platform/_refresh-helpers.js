@@ -12,7 +12,8 @@ import { createCacheGovernor } from '../../../src/server/platform/cache-governor
 import { createStartupRefresh } from '../../../src/server/platform/refresh.js';
 import { createFactJournal } from '../../../src/server/platform/fact-journal.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createBackfill, createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createBackfill } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
 
 // 端口池替身：run 契约与真池一致（即时容量检查略——替身恒可授予；429→冷却登记并返回，

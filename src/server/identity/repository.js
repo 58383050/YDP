@@ -10,8 +10,14 @@ const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, stat
 // R08/R11a：有效账号集的唯一判定常量，countEffectiveAccounts 与 listConflictRows 共用。
 const EFFECTIVE_ACCOUNT = "status <> 'archived'";
 
+function catalogTagOf(evidence) {
+  return evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
+}
+
 function toAccount(row) {
-  return row ? { ...row, accountUid: row.account_uid, bindingEvidence: JSON.parse(row.bindingEvidence) } : null;
+  if (!row) return null;
+  const bindingEvidence = JSON.parse(row.bindingEvidence);
+  return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag: catalogTagOf(bindingEvidence) };
 }
 
 export function createIdentityRepository(db, { onAccountAdded } = {}) {
@@ -163,7 +169,10 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
       // 绑定写入事实外泄位（二审 r4 D4：594 补捞触发＝identity 域真实绑定写入，不是登录 onBound）。
       // 组合根注入；绑定语义唯一实现点 identity/binding.js 的 writeBinding 是本函数唯一调用方，
       // 故触发面＝绑定写入面，无第二事实表示。回调只读事实、不得同步写库（事务内只调度异步作业）。
-      if (onAccountAdded) onAccountAdded({ platform, accountUid, artistId });
+      if (onAccountAdded) {
+        const catalogTag = catalogTagOf(evidence);
+        onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
+      }
       return Number(info.lastInsertRowid);
     },
     getAccount(id) {

@@ -89,15 +89,19 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     async fetchIllust(illustId, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/illust/${illustId}`, { cookies, egress });
       if (!res.ok) return { ok: false, outcome: res.outcome, illust: null };
-      const b = res.body ?? {};
+      const b = res.body;
+      if (res.error === true || b?.id == null || String(b.id) !== String(illustId)) {
+        return { ok: false, outcome: 'identity_mismatch', illust: null };
+      }
       return {
         ok: true,
         outcome: res.outcome,
         illust: {
-          sourcePid: String(b.id ?? illustId),
+          sourcePid: String(b.id),
+          pageCount: b.pageCount,
           sourceWorkId: String(b.userId ?? ''),
           artistName: String(b.userName ?? ''),
-          tags: Array.isArray(b.tags?.tags) ? b.tags.tags.map((t) => t.tag).filter(Boolean) : [],
+          ...(Array.isArray(b.tags?.tags) ? { tags: b.tags.tags.map((t) => t.tag).filter(Boolean) } : {}),
         },
       };
     },
@@ -131,15 +135,18 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     async fetchIllustPages(illustId, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/illust/${illustId}/pages`, { cookies, egress });
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, pages: [] };
-      const list = Array.isArray(res.body) ? res.body : [];
+      if (res.error === true || !Array.isArray(res.body)) {
+        return { ok: false, outcome: 'read_failed', pages: [] };
+      }
+      const list = res.body;
       return {
         ok: true,
         outcome: res.outcome,
         pages: list.map((p) => ({
-          originUrl: p.urls?.original ?? null,
-          coverUrl: pickProportionalCoverUrl(p.urls),
-          width: p.width ?? null,
-          height: p.height ?? null,
+          originUrl: p?.urls?.original ?? null,
+          coverUrl: pickProportionalCoverUrl(p?.urls),
+          width: p?.width ?? null,
+          height: p?.height ?? null,
         })),
       };
     },

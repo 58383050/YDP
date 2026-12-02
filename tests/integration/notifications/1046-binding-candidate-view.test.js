@@ -9,7 +9,10 @@ test('B08-1046 候选详情只读：返回待确认事实，不合并、不改�
   const { db, repo, get, events } = await notificationEnv(t).boot();
   const artistId = registerArtist(repo);
   repo.setCurrentName(artistId, '甲', 'manual');
-  const { candidateId } = autoAssociate(repo, { artistId, platform: 'P', accountUid: 'u1', displayName: 'n1' });
+  const { candidateId } = autoAssociate(repo, {
+    artistId, platform: 'Y', accountUid: 'u1', displayName: 'n1',
+    evidence: [{ kind: 'catalog_tag', tag: 'n1' }],
+  });
   const snapshot = () => JSON.stringify([
     db.prepare('SELECT * FROM account').all(),
     db.prepare('SELECT * FROM binding_candidate').all(),
@@ -17,7 +20,7 @@ test('B08-1046 候选详情只读：返回待确认事实，不合并、不改�
   ]);
   const before = snapshot();
   assert.deepEqual(await get(`/api/notifications/binding-candidates/${candidateId}`), {
-    artistId, artistName: '甲', platform: 'P', accountUid: 'u1', displayName: 'n1', evidence: [], status: 'pending',
+    artistId, artistName: '甲', platform: 'Y', accountUid: 'u1', displayName: 'n1', evidence: [], status: 'pending',
   });
   assert.equal(snapshot(), before);
   assert.deepEqual(events, []);

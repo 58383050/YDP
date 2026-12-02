@@ -5,6 +5,14 @@
 // 改前已 19946 B（仅 54 B 余量），新增任何读面都超限，故按功能边界拆分而非压缩或造新层。
 // 调用面不变：仍经 createCrawlRepository 组合出的 repository.<method> 消费。
 export function createTaskEventRepository({ one, all, run }) {
+  function latestPairEvents() {
+    const latest = new Map();
+    for (const row of all("SELECT task_id, detail_json FROM crawl_task_event WHERE kind = 'pair' ORDER BY id")) {
+      const detail = JSON.parse(row.detail_json);
+      latest.set(`${detail.source}:${detail.sourcePid}`, { taskId: row.task_id, detail });
+    }
+    return [...latest.values()];
+  }
   return {
     appendTaskEvent({ taskId, ts, kind, detail }) {
       const info = run(
@@ -40,6 +48,19 @@ export function createTaskEventRepository({ one, all, run }) {
       }
       return ids;
     },
+    countValidPixivDetails(roundIds, artistId) {
+      const marks = roundIds.map(() => '?').join(', ');
+      // A detail observation with a null PID confirms zero successes for that record.
+      const { n, known } = one(
+        `SELECT COUNT(DISTINCT json_extract(e.detail_json, '$.sourcePid')) AS n,
+                COUNT(*) AS known
+           FROM crawl_task_event e JOIN crawl_task t ON t.id = e.task_id
+          WHERE t.round_id IN (${marks}) AND (? IS NULL OR t.artist_id = ?)
+            AND e.kind = 'p_valid_detail'`,
+        ...roundIds, artistId, artistId,
+      );
+      return known ? n : null;
+    },
     listTaskEvents(taskId) {
       return all('SELECT * FROM crawl_task_event WHERE task_id = ? ORDER BY id', taskId).map((e) => ({
         ...e,
@@ -49,15 +70,10 @@ export function createTaskEventRepository({ one, all, run }) {
     // 636 入流门槛输入＝engine 复用判定的同一口径（跨轮最新一条）：全部逐对回执按
     // source:sourcePid 取最新，不限轮次——他轮重试成功也兑现本轮发布（GM-325 同口径）。
     listLatestPairReceipts() {
-      const rows = all(
-        `SELECT * FROM crawl_task_event WHERE kind = 'pair' ORDER BY id`,
-      );
-      const latest = new Map();
-      for (const row of rows) {
-        const detail = JSON.parse(row.detail_json);
-        latest.set(`${detail.source}:${detail.sourcePid}`, detail);
-      }
-      return [...latest.values()];
+      return latestPairEvents().map(({ detail }) => detail);
+    },
+    listPairReceiptsAwaitingCover(workId) {
+      return latestPairEvents().filter(({ detail }) => detail.pendingWorks?.includes(workId));
     },
     // 637/GM-325（engine revisited 重试判定输入，只读无写路径）：该记录在任意轮是否已有
     // 成功相似度回执（同一 source:sourcePid 取最新一条判定）。

@@ -30,6 +30,11 @@ export function createSettingsRoutes({ priority, db, prefs }) {
       path: SOURCE_PRIORITIES,
       handler: ({ body }) => saveOrders(body),
     },
+    {
+      method: 'POST',
+      path: SOURCE_PRIORITIES,
+      handler: ({ body }) => saveOrders(body),
+    },
     // seq 84：偏好设置包的导出、只读预览与明确应用。
     {
       method: 'GET',

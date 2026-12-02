@@ -5,7 +5,7 @@
        错误文字与进度文字都是可聚焦控件；目标路由只经 shell/routes.js#openTarget（未注册即 null，
        如实提示「暂不可用」，不假跳转、不预置成功态）。 -->
   <span class="row-status" data-testid="row-status">
-    <span v-for="task in tasks" :key="task.id" class="row-status__item">
+    <span v-for="task in tasks" :key="task.queueId ?? task.id" class="row-status__item">
       <button
         type="button"
         class="row-status__action"

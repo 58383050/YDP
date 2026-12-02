@@ -5,6 +5,7 @@
 import { badRequest } from '../errors.js';
 import { requireArtist } from './account-guard.js';
 import { autoAssociate } from './binding.js';
+import { candidateView } from './candidate-reads.js';
 import { resolveIdentifyInput } from './input-resolve.js';
 
 async function identify(repo, input = {}, deps = {}) {
@@ -17,7 +18,7 @@ async function identify(repo, input = {}, deps = {}) {
 // 无目标画师时只返回核对信息，不产生任何写入。
 function resolve(repo, artistId, candidates) {
   if (artistId === undefined || artistId === null) {
-    return { outcome: 'ok', candidates };
+    return { outcome: 'ok', candidates: candidates.map(candidateView) };
   }
   if (!Number.isInteger(artistId) || artistId <= 0) throw badRequest('invalid_artist_id');
   requireArtist(repo, artistId);
@@ -32,11 +33,12 @@ function associate(repo, artistId, candidate) {
     displayName: candidate.displayName,
     evidence: candidate.evidence,
   });
+  const view = candidateView(candidate);
   if (result.queued) {
-    return { ...candidate, queued: true, candidateId: result.candidateId };
+    return { ...view, queued: true, candidateId: result.candidateId };
   }
   return {
-    ...candidate,
+    ...view,
     queued: false,
     skipped: result.skipped === true,
     account: result.skipped ? undefined : result.account,

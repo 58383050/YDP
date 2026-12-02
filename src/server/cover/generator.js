@@ -193,7 +193,7 @@ export function createCoverGenerator({
     }
   }
 
-  async function getCover({ workId, pageKey = null }) {
+  async function getCover({ workId, pageKey = null, tier = 'preview' }) {
     const pk = normPageKey(pageKey);
     const running = inflight.get(keyOf(workId, pk));
     if (!running && isImportPending()) {
@@ -210,7 +210,7 @@ export function createCoverGenerator({
       return { ok: false, reason: 'cover_unavailable' };
     }
     if (retryEntries.has(keyOf(workId, pk))) return { ok: false, reason: 'cover_unavailable' };
-    return runSingle(workId, pk, 'preview', { foreground: true });
+    return runSingle(workId, pk, tier, { foreground: tier === 'preview' });
   }
 
   function schedule({ visible = [], imminent = [], rest = [] } = {}) {

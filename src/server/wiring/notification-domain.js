@@ -3,7 +3,7 @@ import { createNotificationRoutes } from '../notifications/routes.js';
 import { createSnoozeRepository } from '../notifications/repository.js';
 import { buildCards } from '../notifications/cards.js';
 import { MAIN_SOURCE_KEYS } from '../crawl/source-order.js';
-import { createCandidateReads } from '../identity/candidate-reads.js';
+import { candidateView, createCandidateReads } from '../identity/candidate-reads.js';
 import { createLoginLapses, platformFactsFile } from './login-facts.js';
 
 export function createNotificationWiring({
@@ -55,7 +55,7 @@ export function createNotificationWiring({
     artistOf: (artistId) => repo.getArtist(artistId),
     artistNameOf: (artistId) => repo.currentName(artistId),
     accountsOf: (artistId) => repo.listAccounts(artistId),
-    candidateOf: (candidateId) => repo.getCandidate(candidateId),
+    candidateOf: (candidateId) => candidateView(repo.getCandidate(candidateId)),
     clock,
     publish,
   });

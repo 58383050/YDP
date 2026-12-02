@@ -6,7 +6,7 @@ import { setupCrawl, createTestEngine, yRecord } from '../../unit/crawl/_crawl-f
 import { fakePixiv } from '../platform/_fixture.js';
 import { stubPool } from '../platform/_refresh-helpers.js';
 import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
-import { createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 
 test('1032 抓取任务的请求一律以 background tier 过池（G04 后台持续进行；前台类目＝预览/下载归 B05/B06）', async (t) => {
   const fakeP = await fakePixiv(t);

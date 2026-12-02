@@ -23,7 +23,8 @@ import { createPortQualifier } from './platform/port-qualification.js';
 import { createFactJournal } from './platform/fact-journal.js';
 import { createCacheGovernor } from './platform/cache-governor.js';
 import { createStartupRefresh } from './platform/refresh.js';
-import { createBackfill, createRecordFetcher } from './platform/works/backfill.js';
+import { createBackfill } from './platform/works/backfill.js';
+import { createRecordFetcher } from './platform/works/record-fetcher.js';
 import { createVersions } from './platform/works/versions.js';
 import { createAuthorization } from './platform/authorization.js';
 import { createCrawlRepository } from './crawl/repository.js';
@@ -293,6 +294,7 @@ const { logJournal, logQuery, logDiagnostics } = createLogWiring({
   db, clock, crawlRepo, listVersions: crawlVersions.listByWork, identityRepo: repo,
 });
 const backupDomain = createBackupWiring({
+  publish: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   db,
   dataDir: config.dataDir,
   pathConfig: library.pathConfig,
@@ -324,6 +326,9 @@ function publishLoginFact(detail) {
 // 抓取执行驱动（engine 实例 + 重扫单飞 + 进页提交）由 wiring/crawl-engine.js 承载；
 // 组合根只注入既有依赖，不在装配层保留第二份执行逻辑。
 const crawlWiring = createCrawlEngineWiring({
+  publishPanel,
+  coverProvider: coverConnection.provider,
+  similarity: similarityDomain.drive.admit,
   isImportPending,
   db,
   crawlRepo,
@@ -331,9 +336,9 @@ const crawlWiring = createCrawlEngineWiring({
   crawlScheduler,
   crawlQueue,
   clock,
-  accountRecordsOf: (platform, accountUid, authUid) => recordFetcher.fetchAccountRecords(platform, accountUid, authUid),
-  authorizationOf: () => authorization.pixivAuthorization(),
-  accountsOf: (artistId) => repo.listAccounts(artistId).map((a) => ({ platform: a.platform, accountUid: a.account_uid })),
+  accountRecordsOf: recordFetcher.fetchAccountRecords,
+  authorizationOf: authorization.pixivAuthorization,
+  accountsOf: repo.listAccounts,
 });
 
 // /api/exit 执行时才读取 server 与 handle。
@@ -343,7 +348,10 @@ const services = {
   dataDir: config.dataDir,
   repo,
   publishPanel,
-  publishCover: (detail) => stream.publish(COVER_READY, detail),
+  publishCover(detail) {
+    crawlWiring.onCoverReady(detail);
+    stream.publish(COVER_READY, detail);
+  },
   publishIdentity: (detail) => stream.publish(IDENTITY_CHANGED, detail),
   publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   library,

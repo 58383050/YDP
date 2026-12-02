@@ -4,7 +4,7 @@ import http from 'node:http';
 import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
-import { createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createMetadata } from '../../../src/server/platform/works/metadata.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { createCrawlEngineWiring } from '../../../src/server/wiring/crawl-engine.js';

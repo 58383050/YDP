@@ -37,7 +37,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
           artistTag: typeof p.tag_string_artist === 'string' ? p.tag_string_artist.split(/\s+/).filter(Boolean).join(' ') : '',
           contentKey: p.md5 ?? null,
           originUrl: p.source ?? null,
-          tags: typeof p.tag_string === 'string' ? p.tag_string.split(/\s+/).filter(Boolean) : [],
+          ...(typeof p.tag_string === 'string' ? { tags: p.tag_string.split(/\s+/).filter(Boolean) } : {}),
           fileUrl: p.file_url ?? null,
           fileSize: p.file_size ?? null,
           width: p.image_width ?? null,

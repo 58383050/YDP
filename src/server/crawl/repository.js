@@ -20,6 +20,10 @@ export function createCrawlRepository(db) {
 
   return {
     transaction: (fn) => withTransaction(db, fn),
+    recordRescanExecution(rescanId, roundId) {
+      run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
+    },
+
     // 015 crawl_participation（341—347/362—364/383）：按表边界独立成模块，读面仍合并在本对象。
     ...createParticipation(db),
 
@@ -122,6 +126,10 @@ export function createCrawlRepository(db) {
     },
     // 131/132/260 默认任务清单 + 259 页事实时序：按任务列举全部任务，不按状态全集枚举
     // （status 全集只在 010_crawl.sql 的 CHECK 约束一处维护，第 5 项单一表示）。
+    listTasksByRound(roundId) {
+      return all('SELECT * FROM crawl_task WHERE round_id = ? ORDER BY id', roundId);
+    },
+
     listAllTasks() {
       return all('SELECT * FROM crawl_task ORDER BY id');
     },
@@ -141,13 +149,14 @@ export function createCrawlRepository(db) {
     countActiveCrawlTasks() {
       return one(`SELECT COUNT(*) AS n FROM crawl_task WHERE status IN ${ACTIVE_TASK_STATES}`).n;
     },
-    updateTask(id, { status, tier, progressJson, failCount }) {
+    updateTask(id, { status, tier, progressJson, failCount, updatedAt }) {
       const fields = [];
       const args = [];
       if (status != null) { fields.push('status = ?'); args.push(status); }
       if (tier != null) { fields.push('tier = ?'); args.push(tier); }
       if (progressJson !== undefined) { fields.push('progress_json = ?'); args.push(progressJson); }
       if (failCount != null) { fields.push('fail_count = ?'); args.push(failCount); }
+      if (updatedAt != null) { fields.push('updated_at = ?'); args.push(updatedAt); }
       if (!fields.length) return this.getTask(id);
       args.push(id);
       run(`UPDATE crawl_task SET ${fields.join(', ')} WHERE id = ?`, ...args);

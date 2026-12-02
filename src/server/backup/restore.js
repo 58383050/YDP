@@ -13,16 +13,22 @@ function pendingMarkerPath(dataDir) {
   return path.join(dataDir, 'pending-restore.json');
 }
 
-export function readPendingRestoreFile(dataDir, fsOps = fs) {
+export function readPendingRestore(dataDir, fsOps = fs) {
   if (!dataDir) return null;
   const markerPath = pendingMarkerPath(dataDir);
   try {
     if (!fsOps.existsSync(markerPath)) return null;
     const data = JSON.parse(fsOps.readFileSync(markerPath, 'utf8'));
-    return typeof data?.file === 'string' && data.file ? path.resolve(data.file) : null;
+    return typeof data?.file === 'string' && data.file
+      ? { file: path.resolve(data.file), requestedAt: data.requestedAt }
+      : null;
   } catch {
     return null;
   }
+}
+
+export function readPendingRestoreFile(dataDir, fsOps = fs) {
+  return readPendingRestore(dataDir, fsOps)?.file ?? null;
 }
 
 export function requestRestore({ file, dataDir, source = 'backup_panel', now = Date.now, fsOps = fs }) {

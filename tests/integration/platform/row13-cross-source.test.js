@@ -14,7 +14,8 @@ import { fakePixiv, fakeMoebooru, fakeDanbooru, testLauncher } from './_fixture.
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
-import { createBackfill, createRecordFetcher } from '../../../src/server/platform/works/backfill.js';
+import { createBackfill } from '../../../src/server/platform/works/backfill.js';
+import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createAvailability } from '../../../src/server/platform/works/availability.js';
 import { createMetadata } from '../../../src/server/platform/works/metadata.js';

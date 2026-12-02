@@ -7,6 +7,24 @@
 // 永久失效后的标签保留与再访问整体替换（613）由「既有值不动 + 写入时按当时有效最高源」自然成立。
 
 import { withTransaction } from '../../db.js';
+import { createAdmission } from './admission.js';
+import { createPriorityResolver } from '../priority.js';
+
+export function createVisitAdmission(db, { now } = {}) {
+  const { admitSourceRecord } = createAdmission(db);
+  const { applyTagsFromVisit } = createMetadata(db, { priority: createPriorityResolver(db), now });
+
+  return {
+    admitSourceRecord(record, options) {
+      if (record.tags === undefined) return admitSourceRecord(record, options);
+      return withTransaction(db, () => {
+        const result = admitSourceRecord(record, options);
+        applyTagsFromVisit({ workId: result.workId, source: record.source, tags: record.tags });
+        return result;
+      });
+    },
+  };
+}
 
 export function createMetadata(db, { priority, now = Date.now } = {}) {
   function getMeta(workId) {

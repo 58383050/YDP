@@ -8,6 +8,11 @@ import { randomUUID } from 'node:crypto';
 import { badRequest, notFound } from '../errors.js';
 import { nextSnooze, isSnoozed, dueReminders } from './snooze.js';
 
+export function notificationFeed(cards) {
+  const runId = randomUUID();
+  return { method: 'GET', path: '/api/notifications', handler: () => ({ runId, cards: cards() }) };
+}
+
 export function createNotificationRoutes({
   cards,
   pendingArchives,
@@ -21,7 +26,6 @@ export function createNotificationRoutes({
   publish,
 }) {
   // 每次启动装配一次：前端据此区分「同一运行内重连」与「后端已重启」（N02—N04）。
-  const runId = randomUUID();
 
   // 来源已找到或已处理（有任何账号记录，含已归档）不制造提醒。
   function sourceReminders(artistId) {
@@ -61,7 +65,7 @@ export function createNotificationRoutes({
   }
 
   return [
-    { method: 'GET', path: '/api/notifications', handler: () => ({ runId, cards: cards() }) },
+    notificationFeed(cards),
     {
       method: 'GET',
       path: '/api/notifications/pending-archives',

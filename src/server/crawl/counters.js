@@ -30,6 +30,12 @@ export function createCounters({ repository, settlement }) {
   // 已登记的作品身份集合（work.id）。产出：per-source 检查/保留/新增页/已重复图片页、work
   // 级完整/部分收录作品数（跨源以 work.id 为唯一去重基底）、新增页身份集合（页级去重基底
   // ＝work:page）与未知清单。
+  function withValidDetail(sources, roundIds, artistId) {
+    const count = repository.countValidPixivDetails?.(roundIds, artistId);
+    if (count != null) sources.P = { ...sources.P, validDetail: count };
+    return sources;
+  }
+
   function metricsFor(works, round, priorIds) {
     // per-source：检查＝本轮登记行去重；保留＝减先前已登记。
     const bySource = new Map();
@@ -172,7 +178,7 @@ export function createCounters({ repository, settlement }) {
         roundId,
         batchId: round.batch_id,
         status: round.status,
-        sources,
+        sources: withValidDetail(sources, [roundId], artistId),
         pendingCounts: pendingBySource,
         summaryFinal: Object.keys(pendingBySource).length === 0,
       };
@@ -196,10 +202,13 @@ export function createCounters({ repository, settlement }) {
         if (!byArtist.has(w.artist_id)) byArtist.set(w.artist_id, []);
         byArtist.get(w.artist_id).push(w);
       }
+      for (const task of repository.listTasksByRound(roundId)) {
+        if (!byArtist.has(task.artist_id)) byArtist.set(task.artist_id, []);
+      }
       for (const [id, rows] of byArtist) {
         const slice = metricsFor(rows, round, priorIds);
         artists[id] = {
-          sources: slice.sources,
+          sources: withValidDetail(slice.sources, [roundId], id),
           workCounts: slice.workCounts,
           newPages: slice.newPageTotal,
           unknown: slice.unknown,
@@ -210,7 +219,7 @@ export function createCounters({ repository, settlement }) {
         batchId: round.batch_id,
         kind: round.kind,
         takenAt: now,
-        sources,
+        sources: withValidDetail(sources, [roundId], artistId),
         // 320：workCounts/newPages 直读 metricsFor 单一来源（未知→null 已在来源处处理，
         // 不重复判空）。
         workCounts,
@@ -240,7 +249,7 @@ export function createCounters({ repository, settlement }) {
       return {
         batchId,
         roundIds: rounds.map((r) => r.id),
-        sources,
+        sources: withValidDetail(sources, rounds.map((r) => r.id), artistId),
         workCounts,
         unknown,
         // 435 三 KPI 由 workCounts/newPageTotal 派生（可信性判断唯一在 metricsFor，无第二处

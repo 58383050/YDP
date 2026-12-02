@@ -22,7 +22,7 @@ export function createSimilarityDrive({ runner, listSelection, isImportPending =
     // 抓取结算：关轮是抓取侧唯一的可信终止时刻（crawl/rounds.js#closeIfIdle 回调）。
     onRoundClosed(crawlRoundId) {
       if (runner == null) return;
-      runner.runPending({ crawlRoundId }).catch(() => {});
+      runner.runPending({ crawlRoundId, selectedArtistIds: listSelection() }).catch(() => {});
     },
     // 恢复：持久层的 running 轮续跑（不重开页面、不依赖当前勾选）。
     resume() {

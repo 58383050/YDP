@@ -39,6 +39,7 @@ export function createResults({ repository, counters, artistName, artistOrder, a
           key,
           // 332：主/其他判定由服务端唯一给出，UI 只按此标记分区（不再自带 Y/P/D 白名单）。
           main: isMainSource(key),
+          ...(key === 'P' ? { validDetail: row.validDetail ?? null } : {}),
           checked: row.checked ?? null,
           retained: row.retained ?? null,
           newPages: row.newPages ?? null,

@@ -10,7 +10,7 @@ import { diffBackups } from './diff.js';
 import { requestRestore } from './restore.js';
 import { resolveBackupTarget } from './target.js';
 
-export function createBackupRoutes({ db, dataDir, pathConfig, clock, fsOps = fs }) {
+export function createBackupRoutes({ db, dataDir, pathConfig, clock, publish, fsOps = fs }) {
   const dirOf = () => pathConfig.status().backupDir;
   return [
     {
@@ -77,7 +77,9 @@ export function createBackupRoutes({ db, dataDir, pathConfig, clock, fsOps = fs 
       path: '/api/backup/restore',
       handler: ({ body }) => {
         const file = resolveBackupTarget(dirOf(), body?.file, fsOps);
-        return requestRestore({ file, dataDir, source: 'backup_panel', now: clock, fsOps });
+        const result = requestRestore({ file, dataDir, source: 'backup_panel', now: clock, fsOps });
+        publish?.({ kind: 'backup-restore-pending' });
+        return result;
       },
     },
   ];
