@@ -1,0 +1,9 @@
+`B12_M6_FIRST_R7: PASS`
+
+六项阻断均已独立复核为 `CLOSED`，未发现新的 `REVIEW.md` §1 五类阻断。报告已写入 `artifacts/B12/review/B12-m6-r7-first.md`。
+
+- `F-01`—`F-06`：短链转作品查询、2xx challenge 零绑定、旧式入口冲突先行、DPY 失败提示、主页结构剔除 script/style 与 `data-*`、删除重复身份解析，均按声明入口闭合。
+- 候选指纹复算一致：`files=1389 totalBytes=6882565 fingerprint=657189c7…b836`。
+- 定向 197 项：196 pass / 0 fail / 1 skip；B12 相关域 721 项：720 pass / 0 fail / 1 skip；平台/预览/封面直接消费方 103 项：103 pass / 0 fail。
+- 构建通过（747 modules）；四条校验器全 PASS；`CODE_COUNT=0`；`export-contract` 为 `missing=0`；账目锚点同步通过。
+- 末行：`B12_M6_FIRST_R7_END: closed=6/6 fail=0 warn=1`（唯一 WARNING 为 F-06 回归用例采用源码字符串断言，行为面由既有用例覆盖，不阻断）。

@@ -1,0 +1,22 @@
+F-05 已按文档级 HTML 词法重做，报告 `artifacts/B12/m6-r9.md`（6413 B），未提交 git。
+
+**整改**
+- `page-identity.js:38` `metaTagBodies` 改为从头顺序扫描：注释、`<!…>`/`<?…>`、结束标签、开始标签，标签内按双/单引号越过属性直到真正 `>`；只有真实元素起点且标签名全等 `meta` 才收集。
+- `script`/`style`/`title`/`textarea` 原始文本整段跳过；外层 `div data-x="<meta …>"` 因处于引号状态不再被当作元素。
+- `hasProfileStructure` 删除原先注释/script/style 三次正则替换，边界只由 `metaTagBodies` 一处承载。
+
+**红→绿**
+- 以 r8 实现回放：外层属性例 `success/same_account_homepage`、真实归档复查 `restored:1`（2 例 fail）。
+- 恢复 r9 实现后 4/4 绿：外层属性例 `uncertain/not_normal_homepage`、画师核验 0 次；真实 `createAccountHealthServices` 下 `checked:1 restored:0`，状态保持 `disabled`。
+
+**门禁**
+- 定向 4/4；B12 + 账号健康 + 平台域 647 例（646 pass / 0 fail / 1 skip）。
+- 全仓串行：2591 例 / 2590 pass / 0 fail / 1 skip，EXIT=0。
+- `npm.cmd run build` EXIT=0（built in 17.82s）。
+- `CODE_COUNT=0`；`main.js=19763 B`；`page-identity.js=6117 B / 162 行`。
+- 四校验器全 PASS；`export-contract --seqs 835,920,946`：`modules=452 seq=256/3 missing=0 state=21`。
+
+**最终候选指纹**
+`files=1392` / `totalBytes=6899348` / `sha256=5aa711b2ac257722142996753873002e4cd5d9d5c583b8eabcd9a19df7aea271`
+
+未触碰 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`；关键行号已写入报告 §4 供主控同步账目。

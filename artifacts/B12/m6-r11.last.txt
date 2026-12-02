@@ -1,0 +1,16 @@
+r11 完成：F-05 按 `REVIEW.md` §4.1 熔断重设计，用 WHATWG 字符状态机替换全部标签/属性正则。报告落盘 `artifacts/B12/m6-r11.md`（11,228 B）。
+
+**重设计**
+- `src/server/account-health/page-identity.js:21` 起：`ASCII_WHITESPACE` 仅 TAB/LF/FF/CR/SPACE；`readTag`（:33）按 HTML5 标签/属性状态读名与键值对（引号值整段消费、无引号值止于 ASCII 空白/`>`、同名首个、`/>`、EOF 未闭合不产元素）；`skipRawText`（:86）结束标签后仅 ASCII 空白、`/`、`>` 才终止；`metaAttributes`（:108）按文档顺序越过注释/声明/结束标签/原始文本；`preloadData`（:148）全等比对 `name === 'preload-data'`。已删除 `ATTRIBUTE_RE`、`TAG_NAME_RE`、`parseAttributes` 与结束标签正则，文件仅剩实体解码正则。
+
+**红态**（r10 实现回放）：`tests 8 / pass 6 / fail 2`，`EXIT=1`——`</textarea\u00a0>` 与 `<meta\u00a0name=…>` 均误判 `success/same_account_homepage`。
+
+**绿态与门禁**
+- 定向 8/8；946 三件套 28/28；账号健康 122/122；B12＋平台域 `652 / 651 pass / 0 fail / 1 skip`；全仓 `2596 / 2595 pass / 0 fail / 1 skip`，`EXIT=0`。
+- 边界探针 9 例符合规范（引号内 `>`、未闭合标签、大写、自闭合、注释、Tab/`/>` 结束、同名首个、无引号含 `/`）。
+- `npm.cmd run build`：747 modules，`EXIT=0`；`CODE_COUNT=0`；`main.js=19763 B`；`page-identity.js=7383 B / 205 行`。
+- 四校验器 PASS；`export-contract --seqs 835,920,946` → `modules=452 seq=256/3 missing=0 state=21`。
+- 指纹：`files=1392`、`totalBytes=6906200`、`28cbd76794b5ed0f7760083fef3d005a6e9b9af281a65e983dac39e52f5016c7`。
+- 附注：全仓首跑有 1 例 `833` 的 `bad port`（undici 禁止端口，属环境抖动），单跑 12/12、复跑 0 fail，已记入报告。
+
+未写 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`，未提交 git；锚点行号已列于报告 §4。

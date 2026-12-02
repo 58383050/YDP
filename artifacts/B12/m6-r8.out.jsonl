@@ -1,0 +1,20 @@
+r8 三项阻断整改完成，报告在 `artifacts/B12/m6-r8.md`（9060 B），未提交 git。
+
+**整改结论**
+- **F-05**：`page-identity.js` 改为真实 HTML 属性词法解析（`parseAttributes`/`metaTagBodies`/`preloadData`），`name` 全等匹配 `preload-data`，引号内伪结构与 `preload-data-debug` 不再产生主页结构证据。
+- **F-07**：`failure.js:49` 仅对 **2xx + challenge** 映射既有 `http_403`；403/429/5xx 保留原分类，429 冷却与登录会话均不受影响。
+- **F-08**：`input-resolve.js:60` 的 `resolveWork` 统一核 `input.accountUid`；`:75/:84` 先判入口是否主页，主页输入跳到作品页直接 `uncertain`，短链 `/i/<PID>` 正例保持。
+
+**证据**
+- 定向 9/9 pass；B12 + 账号健康 + 平台域 645 例（644 pass / 0 fail / 1 skip）。
+- 全仓串行 `node --test --test-concurrency=1`：2589 例 / 2588 pass / 0 fail / 1 skip，EXIT=0。
+- `npm.cmd run build` EXIT=0（747 modules）。
+- `CODE_COUNT=0`；`main.js=19763 B`；`page-identity.js` 128 行/4737 B；`input-resolve.js` 283 行/12961 B；`failure.js` 79 行/4935 B。
+- 四校验器全 PASS；`export-contract --seqs 835,920,946`：`modules=452 seq=256/3 missing=0 state=21`。
+
+**最终候选指纹**
+`files=1392` / `totalBytes=6894523` / `sha256=2d980612b4af131ecfb064ac28a7d6b3eed4d7646e8776301e95d3fb8fa4cf2b`
+
+**备注**
+- 全仓首跑时 832 两例因清理竞态各失败一次；单独复跑 3/3 通过、二跑全仓 0 fail，已在报告 §3.3 如实记录。
+- 未触碰 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`；F-03 锚点所需行号已写入报告 §4.1。

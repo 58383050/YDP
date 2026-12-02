@@ -1,0 +1,8 @@
+B12 M6 r2 整改已完成，并在当前工作树复核通过；报告见 `artifacts/B12/m6-r2.md:1`。
+
+- F-01：真实 Pixiv 主页无 `x-account-uid` 时经画师查询确认唯一身份并直接绑定；查无/CF/断线不写绑定，见 `src/server/identity/input-resolve.js:60`。
+- F-02：默认生产配置经组合根发出 `https://www.pixiv.net/users/<uid>`，身份判定全链贯通，见 `src/server/platform/profile.js:8`。
+- F-04：提示条公开面收敛为只读当前提示＋写入口，移除 `seq` 与 `OPERATION_MESSAGES` 导出，见 `src/web/shell/operation-notice.js:1`。
+- 门禁复核：定向 19/19、M6 192/192、B12 域 690（0 fail）、全仓 2559（0 fail）、`npm.cmd run build` exit 0、`CODE_COUNT=0`、四校验器 PASS、`missing=0`。
+- 指纹复核：`files=1384`、`totalBytes=6856310`、`f03859ea…742810`，与报告一致。
+- 未改 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`；F-03 留给主控回填。

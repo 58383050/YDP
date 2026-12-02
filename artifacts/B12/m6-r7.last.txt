@@ -1,0 +1,27 @@
+**Outcome**
+All six second-review blockers are closed with red→green evidence; report written to `artifacts/B12/m6-r7.md`.
+
+**Changes**
+- F-01: `resolveHomepage` now reuses `workLinkOf(finalUrl)` and the single `resolveWork` dispatch for `/i/<PID>` → `/en/artworks/<PID>` (`src/server/identity/input-resolve.js:59,75-80`).
+- F-02: 2xx `cf-mitigated: challenge` maps to `requires_login` in the shared failure classifier (`src/server/platform/failure.js:54`), covering P/Y/D.
+- F-03: declared-UID conflict is checked before the legacy `member.php` branch (`src/server/identity/input-resolve.js:88-94`).
+- F-04: `DpyAction.confirm()` now reports error when all targets lack `completed` (`src/web/waterfall/DpyAction.vue:36-38`).
+- F-05: `hasProfileStructure` strips comments/script/style and requires whitespace-delimited `name`/`content` attributes (`src/server/account-health/page-identity.js:23-30`).
+- F-06: removed duplicate URL/platform/UID parsing from `page-identity.js`; `probe-verdict.js` passes the verified `{origin, uid}` contract (`page-identity.js:48`, `probe-verdict.js:45-51`).
+
+**Verification**
+- Red baseline: 34 tests / 26 pass / 8 fail, exactly F-01…F-06.
+- Targeted: 89/89 pass.
+- B12 domain: 721 tests / 720 pass / 0 fail / 1 skip.
+- DPY integration: 7/7 pass.
+- Full repo serial: 2580 tests / 2579 pass / 0 fail / 1 skip.
+- Build: `747 modules`, `BUILD_EXIT=0`.
+- Gates: `CODE_COUNT=0`, `main.js=19763 B`; four validators PASS; `export-contract --seqs 835,920,946` → `missing=0`.
+
+**Fingerprint**
+`files=1389`, `totalBytes=6882565`, `SHA-256=657189c734f0aa77850f637da9ceef7c5900ac5cb8ada36c69a2f8c18d57b836`.
+
+**Anchors for main control**
+`page-identity.js` = 75 lines / 3257 B; `input-resolve.js` = 274 lines / 12386 B.
+
+`fill.json` / `rule-table.md` were not written this round. One transient `bad port` flake appeared in a pre-existing account-health test on the first domain run; it passed in isolation and on the clean rerun, and the full suite was 0 fail.

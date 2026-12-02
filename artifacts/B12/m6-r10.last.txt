@@ -1,0 +1,18 @@
+r10 整改完成，`F-05`、`F-08` 已闭合，报告落盘 `artifacts/B12/m6-r10.md`（11,351 B）。
+
+**整改内容**
+- `F-05`：`src/server/account-health/page-identity.js:90` 原始文本结束标签改为 `</${name}(?=[\s/>])`，`</textarea-note>`、`</script-note>` 不再提前终止原始文本模式；用例 `tests/unit/b12/946-meta-attr-lexer.test.mjs:153` 覆盖两例（`uncertain/not_normal_homepage`、画师查询 0 次、真实归档复查 `{checked:1,restored:0}` 且保持 `disabled`）。
+- `F-08`：`src/server/identity/input-resolve.js:66-70` 显式 `accountUid` 改为按候选集合过滤，保留候选自身强弱证据；`resolveHomepage` 短链分支删除重复 `platform` 判断，统一收口 `resolveWork:61`。用例 `tests/integration/b12/835-homepage-work-endpoint.test.mjs:88` 验证 `alpha beta` / `beta alpha` 两种顺序结果一致、只入队 601、零绑定。
+
+**红态实测**（以 r9 实现回放，恢复后文件 SHA-256 与回放前一致）
+- 定向：`tests 10 / pass 8 / fail 2`，`EXIT=1`；`alpha beta` 带入 602、`beta alpha` 返回 `uncertain` 空候选。
+- `</textarea-note>` 例实得 `success/same_account_homepage`。
+
+**绿态与门禁**
+- 定向 10/10；B12＋账号健康＋平台域 `649 / 648 pass / 0 fail / 1 skip`（既有 `r5 B1 监听不过`）；全仓串行 `2593 / 2592 pass / 0 fail / 1 skip`，`EXIT=0`。
+- `npm.cmd run build`：747 modules，`EXIT=0`。
+- `CODE_COUNT=0`；`main.js=19763 B`；`page-identity.js=6234 B / 162 行`；`input-resolve.js=12989 B / 282 行`。
+- 四校验器 PASS；`export-contract --seqs 835,920,946` → `modules=452 seq=256/3 missing=0 state=21`。
+- 最终指纹：`files=1392`、`totalBytes=6902466`、`56ed65bb6e72dc7efea3ee20b355659f4cb769c5e467aa50a5e233a3c4972277`（报告写入后复算不变）。
+
+未写 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`，未提交 git；行号锚点已列入报告 §4 供主控同步账目。

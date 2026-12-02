@@ -83,6 +83,8 @@ const health = createAccountHealthServices({
   db,
   clock,
   publish: (detail) => publishPanel(detail),
+  // R-07 / DEBT-11 ⑤：生产探活与 /api/identify 同源 baseUrl，闭合相对路径 /profile/<平台>/<uid> 必败缺口。
+  baseUrl: config.platformBaseUrl,
   accountOf: (id) => repo.getAccount(id),
   identityAccounts: () => repo.listAllAccounts(),
   archiveConfirmedOf: (id) => repo.listEvents('archive_confirmed').some((event) => event.subject === `account:${id}`),

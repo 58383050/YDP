@@ -223,3 +223,18 @@ export function sourceWorkOf(input) {
   return facts ? { source: 'P', sourcePid: facts.pid, page: facts.page, lead: true } : null;
 }
 
+// 作品链接 → 来源作品号（seq 835 添加入口用）。与 sourceWorkOf 共用同一内部解析，不另写路径规则；
+// 本面只回答「该链接指向哪个来源的哪件作品」，不作归同证据：待核形态（短链 /i/、Yande MD5 直链）
+// 不返回，由调用方按未识别处理（不得据此判作品或画师不存在）。
+export function workLinkOf(input) {
+  const u = asUrl(input);
+  if (u === null) return null;
+  const artwork = artworkFromUrl(u);
+  if (artwork && artwork.lead !== true) return { source: 'P', workId: artwork.pid };
+  const image = imageFromUrl(u);
+  if (image) return { source: 'P', workId: image.pid };
+  const post = booruPostFromUrl(u);
+  if (post) return { source: post.site, workId: post.postId };
+  return null;
+}
+

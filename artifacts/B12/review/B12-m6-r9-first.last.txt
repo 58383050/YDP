@@ -1,0 +1,5 @@
+已写入 `artifacts/B12/review/B12-m6-r9-first.md`。
+
+结论：`B12_M6_FIRST_R9: PASS`；F-05 `CLOSED`。
+
+关键证据：外层属性及 `title`/`textarea`/`script`/`style`/注释伪 `<meta>` 均为 `uncertain` 且画师查询 0 次；真实归档复查 `restored=0`、账号保持 `disabled`；正常主页正例仍成功。门禁、候选指纹、账目锚点同步通过；定向域 `639 tests / 638 pass / 0 fail / 1 skip`，构建 exit 0。

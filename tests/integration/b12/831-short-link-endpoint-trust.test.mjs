@@ -10,10 +10,10 @@ const PIXIV = 'https://www.pixiv.net';
 const OTHER = 'https://example.invalid';
 
 async function run(t, { url, baseUrl, intercept }) {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   intercept(agent);
-  const port = await startIdentifyApp(t, repo, baseUrl);
+  const port = await startIdentifyApp(t, { repo, db }, baseUrl);
   return postJson(port, { url });
 }
 
@@ -77,12 +77,17 @@ test('831 短链正常 302→Pixiv 本地化主页：按最终 URL 取 UID', asy
       agent.get(PIXIV).intercept({ path: '/en/users/18026' }).reply(200, '<html>profile</html>', {
         headers: { 'content-type': 'text/html' },
       });
+      agent.get(PIXIV).intercept({ path: '/ajax/user/18026?full=1' }).reply(
+        200,
+        JSON.stringify({ error: false, body: { userId: 18026, name: 'sample' } }),
+        { headers: { 'content-type': 'application/json' } },
+      );
     },
   });
   assert.equal(result.body.outcome, 'ok');
   assert.equal(result.body.candidates[0].platform, 'P');
   assert.equal(result.body.candidates[0].accountUid, '18026');
-  assert.equal(result.body.candidates[0].strength, 'weak');
+  assert.equal(result.body.candidates[0].strength, 'strong');
 });
 
 test('831 短链跨域到 Pixiv 终点：host 是 Pixiv 即接受，不要求与 baseUrl 同源', async (t) => {
@@ -96,10 +101,16 @@ test('831 短链跨域到 Pixiv 终点：host 是 Pixiv 即接受，不要求与
       agent.get(PIXIV).intercept({ path: '/users/123' }).reply(200, '<html>profile</html>', {
         headers: { 'content-type': 'text/html' },
       });
+      agent.get(PIXIV).intercept({ path: '/ajax/user/123?full=1' }).reply(
+        200,
+        JSON.stringify({ error: false, body: { userId: 123, name: 'sample' } }),
+        { headers: { 'content-type': 'application/json' } },
+      );
     },
   });
   assert.equal(result.body.outcome, 'ok');
   assert.equal(result.body.candidates[0].accountUid, '123');
+  assert.equal(result.body.candidates[0].strength, 'strong');
 });
 
 test('831 短链跳转环：如实返回 unreachable 且候选为空', async (t) => {

@@ -51,10 +51,14 @@ export function outcomeFromResponse(res) {
   if (res.wrongEndpoint) return 'wrong_endpoint';
   if (res.errorKind) return res.errorKind;
   if (res.headers.requiresLogin) return 'requires_login';
+  // 835 F-07：只有 2xx 携带 CF 挑战时才改写为受限临时故障（http_403，属既有 TEMPORARY），
+  // 既不冒充登录失效清除会话，也不覆盖 403/429/5xx 的原状态码分类与 429 冷却。
+  if (res.status >= 200 && res.status < 300) {
+    return res.headers?.cfMitigated === 'challenge' ? 'http_403' : 'ok';
+  }
   if (res.status === 403) return 'http_403';
   if (res.status === 429) return 'http_429';
   if (res.status === 401) return 'http_401';
-  if (res.status >= 200 && res.status < 300) return 'ok';
   return `http_${res.status}`;
 }
 

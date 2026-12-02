@@ -1,0 +1,9 @@
+**结论**
+`B12_M6_FIRST_R10: PASS`，报告已写入 `artifacts/B12/review/B12-m6-r10-first.md`。
+
+- `F-05 CLOSED`：`page-identity.js:90` 的结束标签正则要求完整终止符；`</textarea-note>`、`</script-note>`、`</script2>` 均保持 `uncertain`、画师查询 0 次，真实归档复查为 `{checked:1,restored:0}`、账号保持 `disabled`。
+- `F-08 CLOSED`：`resolveWork` 按全部候选筛选显式 `accountUid`；D 站多作者作品两种作者顺序结果完全一致，仅入队 `601`、不带入 `602`、零自动绑定。
+- 门禁：候选指纹 `56ed65bb…2277` 与派单一致；四校验器 PASS；`export-contract` 为 `missing=0`；`CODE_COUNT=0`、`main.js=19763 B`；构建 `BUILD_EXIT=0`（747 modules）。
+- 测试：定向 32/32；相关域 641 条中 640 pass、0 fail、1 skip（既有环境限制）；831/835/账号健康消费方 162/162。
+
+末行：`B12_M6_FIRST_R10_END: closed=2/2 fail=0 warn=0`

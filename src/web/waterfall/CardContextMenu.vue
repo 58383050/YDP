@@ -29,6 +29,7 @@
 import { sourceWorkHref, openSourceWork } from './external-links.js';
 import { dpyAnchor as dpyAnchorOf } from './dpy-model.js';
 import { purgeArtistCover } from './cover-api.js';
+import { showOperationNotice } from '../shell/operation-notice.js';
 
 export default {
   name: 'CardContextMenu',
@@ -80,7 +81,8 @@ export default {
       this.close();
     },
     async purgeArtistCovers() {
-      await purgeArtistCover(this.card.artistId);
+      const purged = await purgeArtistCover(this.card.artistId);
+      showOperationNotice(purged ? 'coverPurged' : 'coverPurgeFailed');
       this.close();
     },
     reopen() {

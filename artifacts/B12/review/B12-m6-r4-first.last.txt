@@ -1,0 +1,7 @@
+B12 M6 一审 r4 **FAIL/2**。既有 3 项闭合 2 项，新增 1 项回归。[一审 r4 报告](<D:/program files/tools/codeg-YDP/artifacts/B12/review/B12-m6-r4-first.md>)
+
+- **F-02 OPEN**：带标记的挑战页、错误页及非 HTML 响应已被拦截。无标记的 HTML 错误页仍可通过画师资料核验，真实 `main.js` 子进程回放得到 `restored:1`。
+- **F-03、F-06 CLOSED**：946 两账锚点同步有效。探活已复用 `pixivUserVerdict`，缺失 `error:false` 时保持不确定。
+- **F-07 新增**：r4 允许仅凭匹配的 UID 响应头恢复，即使缺少正常主页标记。独立回放返回 `success`，画师接口调用数为 0。
+
+候选指纹一致。独立复跑 **70/70**，四校验器均通过，`CODE_COUNT=0`，归属快照 `missing=0`。

@@ -1,0 +1,5 @@
+B12 M6 一审 r6 **PASS**，F-02 已闭合。报告已写入 [B12-m6-r6-first.md](<D:/program files/tools/codeg-YDP/artifacts/B12/review/B12-m6-r6-first.md>)。
+
+按 UID 索引的预载数据通过真实 `main.js` 子进程的离线回放，返回 `restored:1`。注释内标签、UID 键不匹配、条目 `userId` 不匹配均返回 `uncertain/not_normal_homepage`，画师查询 **0 次**。
+
+独立复跑 **75/75** 通过。候选指纹一致，四校验器通过，`CODE_COUNT=0`，`main.js` 为 **19,763 B**，归属快照 `missing=0`。

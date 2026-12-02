@@ -78,7 +78,9 @@ export function createMoebooruClient({ origin, headers }) {
     async fetchArtist(name) {
       const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`);
       if (!res.ok) return { ok: false, outcome: res.outcome, artist: null };
-      const row = Array.isArray(res.body) ? res.body[0] : res.body;
+      // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
+      const rows = Array.isArray(res.body) ? res.body : [];
+      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
       return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
     },
     async fetchTag(name) {

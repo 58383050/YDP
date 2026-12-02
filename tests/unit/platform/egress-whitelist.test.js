@@ -1,6 +1,6 @@
 // §5.3 出网白名单守卫（工程守卫，只证模块依赖，不作裁定三的通过条件）。
-// 服务端唯一出网点 platform/http-get.js 的调用方固定：本批只有 account-health/probe-runner.js；
-// identity/identify.js 属 M5、尚未落盘；B06 下载器在 B06 加入此表。
+// 服务端唯一出网点 platform/http-get.js 的调用方固定；identity 域的主页取页在
+// identity/input-resolve.js（B12 M6 起；identify.js 只做端点解包与落库，不再直连）。
 // 非空扫描（防止「无文件时的空通过」），并顺带静态核验前端只允许同源 /api 相对请求（§5.3 档位表）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,8 @@ const WEB = path.join(ROOT, 'src', 'web');
 
 const EGRESS_WHITELIST = new Set([
   'src/server/account-health/probe-runner.js',
-  'src/server/identity/identify.js', // M5 首个消费者，尚未落盘
+  // B12 M6（seq 835）：八种等价输入的主页分支取页（作品/编号类输入经适配器，不直连本通道）。
+  'src/server/identity/input-resolve.js',
   // B02（方案卷一 §1.1 调用方列；随里程碑落盘逐批登记）：
   'src/server/platform/accounts/login.js', // 登录会话验证（§11 行 1—3）
   'src/server/platform/adapters/pixiv.js', // 取数面（§11 行 5/6/13）

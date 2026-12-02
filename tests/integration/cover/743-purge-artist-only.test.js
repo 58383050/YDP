@@ -60,7 +60,15 @@ test('743 右键菜单项「清理该画师封面缓存」调用 purgeArtistCove
     return { ok: true, status: 204 };
   };
   const result = await purgeArtistCover(11);
-  assert.equal(result, undefined, 'F09 无死返回值');
+  // B12-920：成功/失败回执由右键提示条消费，不再是死返回值。
+  assert.equal(result, true, '成功回执供操作提示条使用');
   assert.deepEqual(calls, [{ url: '/api/cover/purge-artist', method: 'POST', body: { artistId: 11 } }]);
   assert.deepEqual(events, [{ kind: 'artist-purged', artistId: 11 }]);
+
+  globalThis.fetch = async () => ({ ok: false, status: 500 });
+  assert.equal(await purgeArtistCover(11), false, '失败回执如实返回，不假报成功');
+  globalThis.fetch = async () => {
+    throw new Error('offline');
+  };
+  assert.equal(await purgeArtistCover(11), false, '网络异常同样返回失败');
 });

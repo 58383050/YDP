@@ -176,7 +176,7 @@ test('878 真实登录失效／上游 403／连接不可达三类响应标签互
     { uid: 'restricted', obs: forbiddenObs, baseUrl: stubBase },
     { uid: UID_404, obs: networkObs, baseUrl: unreachable },
   ]) {
-    const { verdict } = classifyObservation(item.obs, { platform: 'P', accountUid: item.uid, baseUrl: item.baseUrl });
+    const { verdict } = await classifyObservation(item.obs, { platform: 'P', accountUid: item.uid, baseUrl: item.baseUrl });
     assert.equal(verdict, 'uncertain', `${item.uid} 判为不确定`);
     const gate = recordTrusted404(services.repo.getFaultState(), {
       accountId: ACCOUNT_ID,

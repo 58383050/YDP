@@ -42,8 +42,11 @@ export async function purgeArtistCover(artistId) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ artistId }),
     });
-    if (res.ok) publishCoverEvent({ kind: 'artist-purged', artistId });
+    if (!res.ok) return false;
+    publishCoverEvent({ kind: 'artist-purged', artistId });
+    return true;
   } catch {
-    /* 清理失败不影响当前浏览，占位卡保持原状 */
+    // 清理失败不影响当前浏览，占位卡保持原状；结果如实交给调用方（B12-920 提示条）。
+    return false;
   }
 }

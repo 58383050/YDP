@@ -1,0 +1,15 @@
+B12 M6 施工完成，报告落在 `artifacts/B12/m6-r1.md`。
+
+**交付**
+- **835（R-02）**：新增 `src/server/identity/input-resolve.js` 作为八类输入的唯一边一化入口；`identify.js` 改为薄入口（`autoAssociate → writeBinding` 唯一写路径）。主页、P 作品/PID/UID、Y yid/作者标签、D did/作者标签全部解析到画师；多候选进人工确认、查无/挑战/网络失败分别 `uncertain`/`unreachable` 且不写绑定。删除反向守卫 `835-deny-work-pid-as-p-homepage.test.mjs`。
+- **920（R-04）**：新增 `operation-labels.js`（文案单点）、`operation-notice.js`（`@state-holder` 登记，2000ms 自动消失）、`OperationNotice.vue`（视口底部、原件配色/圆角/间距）；挂载于 `App.vue` 的 `</v-main>` 之后，右键清封面与 DPY 提交已接线，与 `NewArtistToasts` 完全隔离。
+- **946⑤（R-07）**：`main.js:87` 注入 `baseUrl: config.platformBaseUrl`，与 `identifyBaseUrl` 同源；真实子进程用例证明探活打到注入地址并恢复 `{checked:1,restored:1}`，`/users/<uid>` 形态可解析。946 整体仍因 DEBT-10 未结项而保持 `未实现`。
+
+**证据**
+- 红态实测：17 条中 12 失败（835 八条、920 三条联动、946 注入条）；恢复后 17/17。
+- 定向 17/17、B12 相关域 316/316、全仓串行 `2549 / pass 2548 / fail 0 / skipped 1`（exit 0）。
+- `npm.cmd run build` exit 0（747 modules）；四校验器全 PASS；`export-contract --seqs 835,920,946` → `missing=0`（默认口径的 124/125 为存量缺口）。
+- 门禁：代码扩展名 `CODE_COUNT=0`，`main.js=19763 B`。
+- 指纹：`files=1382`、`totalBytes=6840954`、`sha256=dd86e88ce787f431f1aa7527e8154a660138f53f817742c4e714df2f561632f7`。
+
+未触碰 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`；`export-contract` 的固定输出文件已还原到 HEAD，工作区只留 `src/`、`tests/` 与报告。

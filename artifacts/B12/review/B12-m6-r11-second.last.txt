@@ -1,0 +1,5 @@
+**B12 M6 二审 r5 PASS，F-05 CLOSED。** [审核报告](<D:/program files/tools/codeg-YDP/artifacts/B12/review/B12-m6-r11-second.md>)
+
+Chrome 与归档复查在 21 个输入上的结果一致。五个 NBSP 反例均未触发画师查询，停用账号保持 `disabled`。真实的 TAB 结束标签和常见主页均得到 `{checked:1,restored:1}`。
+
+账号健康相关测试 150 项全部通过。构建、四项校验、账目同步、候选指纹和文件体积检查均通过，归属快照 `missing=0`。本轮仅写入审核报告。

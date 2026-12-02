@@ -4,6 +4,7 @@ import http from 'node:http';
 import { MockAgent, getGlobalDispatcher, setGlobalDispatcher } from 'undici';
 import { listenFree } from '../_listen.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
+import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createHandler } from '../../../src/server/http.js';
 
 export function mockEgress(t) {
@@ -43,10 +44,12 @@ export function postJson(port, body) {
   });
 }
 
-export async function startIdentifyApp(t, repo, baseUrl) {
+// db 用于平台客户端工厂：P 的站点事实取自 source_adapter.target_domain（迁移默认 pixiv）。
+export async function startIdentifyApp(t, { repo, db }, baseUrl) {
+  const clientFor = createPlatformClientFactory(db);
   const server = http.createServer(
     createHandler({
-      routes: createIdentifyRoutes({ repo, baseUrl }),
+      routes: createIdentifyRoutes({ repo, baseUrl, clientFor }),
       staticRoot: null,
     }),
   );

@@ -9,7 +9,7 @@ function failed() {
 
 // Y 的画师名只由 include_tags 标签类型表给出（冻结原件 getPostDetail 同形：api_version=2&include_tags=1）。
 // 同一条作品出现两个及以上 artist 条目＝无法唯一确定，不得取首条。
-function artistNamesFromTagMap(tags) {
+export function artistNamesFromTagMap(tags) {
   if (!tags || typeof tags !== 'object' || Array.isArray(tags)) return [];
   return Object.entries(tags).filter(([, kind]) => kind === 'artist').map(([name]) => name);
 }

@@ -49,12 +49,10 @@
     },
     "835": {
       "id": "PF-007",
-      "loc": "src/server/identity/identify.js:47,118（真实 /api/identify）；src/server/platform/profile.js:22（主页 URL 反解）",
+      "loc": "src/server/identity/input-resolve.js:75,255（八种等价输入分派 resolveIdentifyInput、短链终点转作品与真实主页核对）；src/server/identity/identify.js:10,48（POST /api/identify）；src/server/platform/source-url.js:229（workLinkOf）；src/server/platform/failure.js:57（2xx challenge 统一分类）；src/server/http/routes.js:149（clientFor 生产装配）",
       "plan": "feature: P来源作者主页必须输入UID/主页而非作品PID status: NO_GRILL refs: Q1/Q2/Q74 note: 输入合法性和避免错误身份绑定的正确性要求",
-      "ev": "tests/unit/b12/835-deny-work-pid-as-p-homepage.test.mjs",
-      "status": "未实现",
-      "gap": "用户 2026-11-29 裁定 R-02：添加画师必须接受多种输入方式——画师主页、作品链接、图片 PID、作者 UID、Y 站 yid、Y 站作者标签、D 站作者标签、D 站 did。现实现只接受 UID／主页并拒绝作品 PID（守卫 tests/unit/b12/835-deny-work-pid-as-p-homepage.test.mjs 钉的是相反行为），须另立施工单。去向 B12-DEBT-07。",
-      "owed": "B12-DEBT-07"
+      "ev": "tests/unit/b12/835-input-kinds.test.mjs；tests/unit/b12/835-multi-candidate.test.mjs；tests/unit/b12/835-unresolved.test.mjs；tests/unit/b12/835-homepage-evidence.test.mjs；tests/integration/b12/835-short-link-work.test.mjs；tests/integration/b12/835-work-challenge.test.mjs；tests/integration/b12/835-declared-uid-conflict.test.mjs；tests/integration/b12/835-homepage-work-endpoint.test.mjs；tests/integration/platform/refresh-challenge.test.js",
+      "status": "已实现"
     },
     "836": {
       "id": "PF-008",
@@ -651,12 +649,10 @@
     },
     "920": {
       "id": "PF-092",
-      "loc": "缺席（提示位置 UI-01—UI-08 未锁定，无实现点）",
+      "loc": "src/web/shell/OperationNotice.vue:4,32（视口底部固定提示条）；src/web/shell/operation-notice.js:1,7（@state-holder 状态与 2000ms 自动消失）；src/web/shell/operation-labels.js:3（单一文案出处）；src/web/App.vue:22（全局挂载）；src/web/waterfall/CardContextMenu.vue:83；src/web/waterfall/DpyAction.vue:30",
       "plan": "feature: 用户图片右键等操作后的提示位置 status: NO_GRILL refs: UI-01—UI-08 note: 属于F17 UI-08既有交互/提示样式队列，用户暂缓UI审查；不是新的业务功能Grill点。",
-      "ev": "无（PF-092 未裁决，无该义务的可运行证据）",
-      "status": "未实现",
-      "gap": "用户 2026-11-29 裁定 R-04：操作提示条位置固定底部。现 src/web 无右键／操作类通用提示条实现（NewArtistToasts 属 388—410 结果页轻提示，不是本条），须新增组件。",
-      "owed": "B12-DEBT-08"
+      "ev": "tests/unit/web/920-operation-notice.test.mjs；tests/integration/waterfall/920-dpy-failed-notice.test.js；npm.cmd run build（747 modules exit 0）",
+      "status": "已实现"
     },
     "921": {
       "id": "PF-093",
@@ -836,9 +832,9 @@
     },
     "946": {
       "id": "PF-118",
-      "loc": "src/server/platform/works/work-status.js:74,142,186,217；src/server/platform/failure.js:34-37；src/server/platform/port-pool.js:43,290；src/server/wiring/download-domain.js:38,40,89；src/server/platform/works/admission.js:41,151",
+      "loc": "src/server/platform/works/work-status.js:74,142,186,217；src/server/platform/failure.js:34-37；src/server/platform/port-pool.js:43,290；src/server/wiring/download-domain.js:38,40,89；src/server/platform/works/admission.js:41,151；src/server/main.js:82-88（生产探活 baseUrl 注入）；src/server/platform/profile.js:8-24（默认生产 Pixiv /users/<uid> 构造）；src/server/account-health/page-identity.js:21-205（真实 Pixiv 主页无合成头身份核验）",
       "plan": "feature: P作品结构性无法处理时区分永久证据与暂时失败，恢复后取消失败标记 status: NO_GRILL refs: GM-076/GM-280;GM-324—GM-329 note: 避免把临时失败误判为作品不存在，是正确性规则；暂不将技术失败状态机械转为独立功能。",
-      "ev": "tests/unit/b12/946-work-status.test.mjs；tests/integration/b12/946-work-status-download.test.mjs；tests/integration/b12/946-success-window-original-port.test.mjs；tests/unit/b12/946-port-pool-query.test.mjs（B12 M3/M5 二审闭合，m5-closeout.md）",
+      "ev": "tests/unit/b12/946-work-status.test.mjs；tests/integration/b12/946-work-status-download.test.mjs；tests/integration/b12/946-success-window-original-port.test.mjs；tests/unit/b12/946-port-pool-query.test.mjs（B12 M3/M5 二审闭合，m5-closeout.md）；tests/unit/b12/946-debt11-production-baseurl.test.mjs；tests/unit/b12/946-meta-attr-lexer.test.mjs",
       "status": "已实现"
     },
     "947": {

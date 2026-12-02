@@ -104,6 +104,9 @@ const M3_CACHE_COVER_FILES = [
   'src/web/waterfall/CardContextMenu.vue',
   'src/web/waterfall/cover-api.js',
   'src/web/waterfall/WaterfallPage.vue',
+  // B12 M6 登记（seq 920 操作提示条文案）：'cover' 命中全部来自封面缓存清理提示键
+  // （coverPurged/coverPurgeFailed），与画师固定代表作品/指定封面无关，按同一枚举登记豁免。
+  'src/web/shell/operation-labels.js',
   // B07 M1 登记（seq 773 损坏恢复门）：文件名与组件名含 recovery（匹配 /cover/i），与画师代表作品无关。
   'src/web/recovery/RecoveryGate.vue',
 ];

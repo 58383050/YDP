@@ -30,6 +30,17 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = 'sid-ok-1
     // §11 行 5/6/13：目录与元数据取数面（真实 ajax 协议形态）
     let m = /^\/ajax\/user\/(\d+)\/profile\/all$/.exec(u.pathname);
     if (m) {
+      // 835 F-07：站点 challenge 附着在真实状态码上（403/429），供分类器与消费方回归。
+      if (state.profileAllChallenge === 403) {
+        res.writeHead(403, { 'cf-mitigated': 'challenge' });
+        res.end();
+        return;
+      }
+      if (state.profileAllChallenge === 429) {
+        res.writeHead(429, { 'Retry-After': '2', 'cf-mitigated': 'challenge' });
+        res.end();
+        return;
+      }
       // §11 行 5/10：目录请求的 429 注入（带 Retry-After，供 refresh/池冷却链消费）。
       if (state.profileAll429) {
         res.writeHead(429, { 'Retry-After': '2' });

@@ -34,7 +34,7 @@ function interceptMemberRedirect(agent, to, apiStatus, apiBody = '') {
 }
 
 test('831 member.php 取到 UID 后生产入口核对 P 画师接口 /ajax/user/<uid>?full=1', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   const pool = interceptMember(agent);
   pool.intercept({ path: P_API }).reply(
@@ -42,14 +42,16 @@ test('831 member.php 取到 UID 后生产入口核对 P 画师接口 /ajax/user/
     JSON.stringify({ error: false, body: { userId: 18026, name: 'sample' } }),
     { headers: { 'content-type': 'application/json' } },
   );
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
   assert.equal(result.body.outcome, 'ok');
   assert.equal(result.body.candidates[0].platform, 'P');
   assert.equal(result.body.candidates[0].accountUid, '18026');
-  assert.equal(result.body.candidates[0].strength, 'weak');
+  // R-02 / F-01：真实主页经 P 画师接口核对确认唯一画师＝明确证据，不再退化为人工队列。
+  assert.equal(result.body.candidates[0].strength, 'strong');
+  assert.equal(result.body.candidates[0].evidence[0].kind, 'homepage_link');
   assert.equal(
     agent.pendingInterceptors().some((interceptor) => interceptor.path === P_API),
     false,
@@ -59,11 +61,11 @@ test('831 member.php 取到 UID 后生产入口核对 P 画师接口 /ajax/user/
 });
 
 test('831 P 画师接口失败保留未知（不产出候选、不写账号）', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   const pool = interceptMember(agent);
   pool.intercept({ path: P_API }).reply(500, '');
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
@@ -73,11 +75,11 @@ test('831 P 画师接口失败保留未知（不产出候选、不写账号）',
 });
 
 test('831 P 画师接口 challenge 保留未知', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   const pool = interceptMember(agent);
   pool.intercept({ path: P_API }).reply(403, '', { headers: { 'cf-mitigated': 'challenge' } });
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
@@ -86,7 +88,7 @@ test('831 P 画师接口 challenge 保留未知', async (t) => {
 });
 
 test('831 member.php 302 到 /en/users/<uid> 后仍核对 P 画师接口', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   interceptMemberRedirect(
     agent,
@@ -94,7 +96,7 @@ test('831 member.php 302 到 /en/users/<uid> 后仍核对 P 画师接口', async
     200,
     JSON.stringify({ error: false, body: { userId: 18026, name: 'sample' } }),
   );
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
@@ -108,10 +110,10 @@ test('831 member.php 302 到 /en/users/<uid> 后仍核对 P 画师接口', async
 });
 
 test('831 member.php 302 后 P 画师接口失败保留未知', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   interceptMemberRedirect(agent, '/en/users/18026', 500);
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
@@ -121,7 +123,7 @@ test('831 member.php 302 后 P 画师接口失败保留未知', async (t) => {
 });
 
 test('831 member.php 302 后 P 画师接口 challenge 保留未知', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   const pool = agent.get(PIXIV);
   pool.intercept({ path: MEMBER }).reply(302, '', {
@@ -131,7 +133,7 @@ test('831 member.php 302 后 P 画师接口 challenge 保留未知', async (t) =
     headers: { 'content-type': 'text/html' },
   });
   pool.intercept({ path: P_API }).reply(403, '', { headers: { 'cf-mitigated': 'challenge' } });
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);
@@ -140,7 +142,7 @@ test('831 member.php 302 后 P 画师接口 challenge 保留未知', async (t) =
 });
 
 test('831 member.php 302 到不同 UID：不能确认同一主体，保留未知', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   const pool = agent.get(PIXIV);
   pool.intercept({ path: MEMBER }).reply(302, '', {
@@ -151,7 +153,7 @@ test('831 member.php 302 到不同 UID：不能确认同一主体，保留未知
   });
   pool.intercept({ path: P_API }).reply(200, '');
   pool.intercept({ path: '/ajax/user/99999?full=1' }).reply(200, '');
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, { url: `${PIXIV}${MEMBER}` });
   assert.equal(result.status, 200);

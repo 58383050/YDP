@@ -1,0 +1,6 @@
+B12 M6 一审 r5 **FAIL/1**，闭合 **1/2**。[一审 r5 报告](<D:/program files/tools/codeg-YDP/artifacts/B12/review/B12-m6-r5-first.md>)
+
+- **F-02 OPEN**：错误页、登录表单和空 HTML 已在画师查询前被拦截。补充回放中，按 UID 索引的预载数据使真实 `main.js` 子进程返回 `restored:0`，而 HTML 注释里的预载标签却被误认成有效主页结构。此次未取得当前 Pixiv 官方页面的原始 HTML，按 UID 索引的回放依据公开客户端实现构造。[客户端源码](https://greasyfork.org/ja/scripts/17879-pixivuserbatchdownload/code#L325)
+- **F-07 CLOSED**：空 `pageKind` 加匹配 UID 返回 `uncertain/not_profile_page`，画师查询 0 次。
+
+候选指纹一致，独立复跑 **74/74**，四校验器通过，946 两账锚点一致，`CODE_COUNT=0`，归属快照 `missing=0`。

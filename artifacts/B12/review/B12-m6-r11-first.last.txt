@@ -1,0 +1,9 @@
+**结论**
+`B12_M6_FIRST_R11: PASS`，报告已写入 `artifacts/B12/review/B12-m6-r11-first.md`。
+
+- `F-05 CLOSED`：`page-identity.js:21-205` 已改为 WHATWG ASCII 空白字符状态机；NBSP 原始文本结束、标签名、属性名与无引号属性值均返回 `uncertain`、画师查询 0 次；真实归档复查为 `{checked:1,restored:0}`、账号保持 `disabled`。
+- 正向路径未回归：真实 `</script\t>` 与常见主页均恢复 `{checked:1,restored:1}`；外层属性、注释、引号内伪结构及结束标签属性内 meta 均不误认。
+- 直接消费方：账号健康域 122/122；B12 与平台域 644 条中 643 通过、0 失败、1 条既有环境 skip。
+- 门禁：候选指纹 `28cbd767…16c7` 与派单一致；四校验器 PASS；`export-contract` 为 `missing=0`；`CODE_COUNT=0`、`main.js=19763 B`、`page-identity.js=7383 B`；构建 `BUILD_EXIT=0`。
+
+末行：`B12_M6_FIRST_R11_END: closed=1/1 fail=0 warn=0`

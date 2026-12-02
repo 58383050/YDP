@@ -1,0 +1,8 @@
+B12 M6 r6 整改完成，报告已落盘：`artifacts/B12/m6-r6.md:1`。
+
+- **F-02 边界 1**：`hasProfileStructure` 现识别真实按 UID 索引的 `{"user":{"18026":{"userId":"18026"}}}` 结构，同时保留扁平结构回归兼容；夹具正文已对齐真实形态。落点：`src/server/account-health/page-identity.js:33-41`、`tests/unit/b12/_946-pixiv-intercept.mjs:13`。
+- **F-02 边界 2**：匹配 `<meta>` 前先剔除 HTML 注释，注释内 `preload-data` 不再产生结构证据。落点：`src/server/account-health/page-identity.js:24`。
+- **红态**：按 UID 索引正例被拒、注释 meta 被误放行、真实 `main.js` 子进程 `restored:0`，报告 §1 已记录实际输出；反例（键/userId 不匹配）保持 0 次画师查询。
+- **门禁实测**：定向 47/47；B12 相关域 701（700 pass / 1 skip / 0 fail）；全仓 2570（2569 pass / 0 fail / 1 skip）；`npm.cmd run build` exit 0；`CODE_COUNT=0`（`main.js=19763`）；四校验器 PASS；`export-contract --seqs 835,920,946` `missing=0`。
+- **最终指纹**：`files=1385`、`totalBytes=6868120`、`3b064f55b7b9d54446f73b9f2648daaf669c9bc1092af50062b34c7a3ed9c4d9`。
+- **F-03 供主控**：`page-identity.js` 71 行 / 3366 B，`probe-verdict.js` 40 行 / 3699 B；锚点见报告 §5。本轮未写 `fill.json`、`rule-table.md`、`debt.md`、`rulings.md`、`review/`。

@@ -1,0 +1,3 @@
+B12 M6 未提交、未推送。当前沙箱仅允许读取 `.git`，`git add` 因无法创建 `.git/index.lock` 返回 128。暂存区为空，`main` 仍指向 `efc4202`。
+
+已确认二审 r5 PASS，四项校验器复跑通过，按 pre-commit 覆盖的代码扩展名检查得到 `CODE_COUNT=0`。失败输出与实际 `git log`、`git status` 已写入 [m6-commit.md](<D:/program files/tools/codeg-YDP/artifacts/B12/m6-commit.md>)。继续提交需要能写入 `.git` 的会话。

@@ -5,8 +5,23 @@
 // 解析只提取身份：成功反解不等于账号健康，身份是否可信仍以 probe-verdict.js 的分类为准。
 import { isLanguageSegment, isPixivHost, segmentsOf } from './source-url.js';
 
+// R-07：P 的真实主页形态是 /users/<uid>；非 Pixiv 的注入地址（测试假平台）与 Y/D 仍用
+// 通用 /profile/<平台>/<uid>，不臆造尚无裁定依据的 Y/D 真实模板（seq 158 PENDING）。
 export function homepageUrl(platform, accountUid, baseUrl) {
-  return `${trimSlash(baseUrl)}/profile/${encodeURIComponent(platform)}/${encodeURIComponent(accountUid)}`;
+  const root = trimSlash(baseUrl);
+  if (String(platform).toUpperCase() === 'P' && isPixivBaseUrl(root)) {
+    return `${root}/users/${encodeURIComponent(accountUid)}`;
+  }
+  return `${root}/profile/${encodeURIComponent(platform)}/${encodeURIComponent(accountUid)}`;
+}
+
+// 缺省/相对 baseUrl（组合根未注入时的空串）没有主机名，按通用形态处理。
+function isPixivBaseUrl(baseUrl) {
+  try {
+    return isPixivHost(new URL(baseUrl).hostname);
+  } catch {
+    return false;
+  }
 }
 
 // Pixiv 画师主页 → UID：/<lang>/users/<uid>、/users/<uid>、/users/<uid>/illustrations、

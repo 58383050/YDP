@@ -18,6 +18,8 @@
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />
     </v-main>
+    <!-- B12-920（R-04）：全局操作提示条（视口底部）；与结果页 NewArtistToasts 分离，不合并。 -->
+    <OperationNotice />
     <!-- 面板宿主：500px 覆盖式画师侧栏（§6.1；展开不改变内容槽与顶栏宽度） -->
     <div data-testid="panel-host">
       <ArtistPanel
@@ -65,6 +67,7 @@ import RestorePanel from './restore/RestorePanel.vue';
 import DashboardPage from './dashboard/DashboardPage.vue';
 import MiscSearchPage from './misc-search/MiscSearchPage.vue';
 import NotificationSidebar from './shell/NotificationSidebar.vue';
+import OperationNotice from './shell/OperationNotice.vue';
 import { positionOnPop, stampHistoryEntry } from './shell/settings-extension/history-position.js';
 import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
 
@@ -82,6 +85,7 @@ export default {
     MiscSearchPage,
     ConnectionBanner,
     NotificationSidebar,
+    OperationNotice,
   },
   // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。
   // route 由挂载入口（web/main.js hashchange）下发，本组件只做组件切换，不做路由判定。

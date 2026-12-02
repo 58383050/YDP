@@ -1,0 +1,10 @@
+B12 M6 r3 整改已完成并写入报告：`artifacts/B12/m6-r3.md:1`（10,089 B）。
+
+- **F-02（946⑤）**：移除 `x-account-uid` / `x-page-kind` / `x-homepage` 合成头后，真实 `main.js` 子进程经 `/ajax/user/<uid>?full=1` 画师接口确认同一 UID，恢复 `{checked:1, restored:1}`。红态 `{checked:1, restored:0}` 已先复现并记录（报告 §1）。
+  - 新模块：`src/server/account-health/page-identity.js:1`（纯函数、1543 B，复用 `parseHomepageUrl`，不复制路径规则）。
+  - 分类器：`src/server/account-health/probe-verdict.js:35`（夹具 `/profile` 契约保留，异常/403/429/404/挑战/登录门槛全部不变）。
+- **F-05（835）**：旧式 `member.php` 入口带匹配自报头时仍强制走 P 接口核对，查无即 `uncertain` 且库内无绑定。红态 `'ok' !== 'uncertain'` 已先复现并记录。
+  - 落点：`src/server/identity/input-resolve.js:74`；新反例：`tests/unit/b12/835-homepage-evidence.test.mjs:134`。
+- **门禁实测**：定向 37/37、B12 相关域 691（690 pass / 1 skip / 0 fail）、全仓 2560（pass 2559 / fail 0）、`npm.cmd run build` exit 0、`CODE_COUNT=0`、四校验器 PASS、`export-contract --seqs 835,920,946` `missing=0`。
+- **指纹**：`files=1385`、`totalBytes=6860268`、`daa767c6753ca38425ba069a1073db5ecf3c43319574847462e2834c1e711bbc`。
+- **F-03 供主控**：835 分派入口等锚点已列在报告 §6（`resolveIdentifyInput` 现位于 `src/server/identity/input-resolve.js:231-248`）；`fill.json` / `rule-table.md` 未由本轮写入。

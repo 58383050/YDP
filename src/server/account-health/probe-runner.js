@@ -74,7 +74,12 @@ export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = ht
     // 151（SR-M3-B09）：请求发出时间只作旧请求审计（result.at）；Retry-After 秒数表示收到响应后
     // 应等待的时长，以响应接收时刻起算（RFC 9110）；时钟由注入的 clock 供耗时场景区分。
     const receivedAt = now();
-    const { verdict, reason } = classifyObservation(obs, { platform, accountUid, baseUrl });
+    const { verdict, reason } = await classifyObservation(obs, {
+      platform,
+      accountUid,
+      baseUrl,
+      fetchGet,
+    });
     const retryAfterMs = parseRetryAfterMs(obs.headers.retryAfter, receivedAt);
     // 149（SR-M3-B11）：不确定结果的原观察（状态码/分类原因/请求时间，可区分 403 与 429 的最小集）
     // 随结果传递，由 applyProbeResult 随计划持久保留；不扩写 PENDING 的其他退避算法。
@@ -113,10 +118,11 @@ export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = ht
         const record = repo.getRecord(acc.accountId);
         const url = homepageUrl(acc.platform, acc.accountUid, baseUrl);
         const obs = await fetchGet(url);
-        const { verdict } = classifyObservation(obs, {
+        const { verdict } = await classifyObservation(obs, {
           platform: acc.platform,
           accountUid: acc.accountUid,
           baseUrl,
+          fetchGet,
         });
         if (ctx.isVoided?.(acc.accountId)) {
           traces.push({ accountId: acc.accountId, verdict: 'voided' });

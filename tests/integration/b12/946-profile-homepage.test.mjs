@@ -8,7 +8,7 @@ import { mockEgress, postJson, startIdentifyApp } from './_identify-harness.js';
 const PIXIV = 'https://www.pixiv.net';
 
 test('946 /api/identify 接受真实 /users/<uid> 主页形态并注入真实 baseUrl', async (t) => {
-  const { repo } = identityFixture(t);
+  const { repo, db } = identityFixture(t);
   const agent = mockEgress(t);
   agent.get(PIXIV).intercept({ path: '/users/18026' }).reply(200, '<html>profile</html>', {
     headers: {
@@ -17,7 +17,7 @@ test('946 /api/identify 接受真实 /users/<uid> 主页形态并注入真实 ba
       'x-page-kind': 'profile',
     },
   });
-  const port = await startIdentifyApp(t, repo, PIXIV);
+  const port = await startIdentifyApp(t, { repo, db }, PIXIV);
 
   const result = await postJson(port, {
     url: `${PIXIV}/users/18026`,

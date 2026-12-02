@@ -1,0 +1,3 @@
+已完成并写入 `artifacts/B12/review/B12-m6-r8-first.md`。
+
+结论：`B12_M6_FIRST_R8: FAIL/1`；F-05 `OPEN`，F-07/F-08 `CLOSED`。F-05 仍可经外层属性内嵌 `<meta>` 伪造主页证据，真实 `reviewArchivedAccounts()` 实测将 `disabled` 账号恢复为 `active`。门禁、候选指纹、账目同步均通过；定向回归 `212 tests / 211 pass / 0 fail / 1 skip`，构建 exit 0。

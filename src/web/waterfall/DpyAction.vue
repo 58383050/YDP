@@ -12,6 +12,7 @@
 <script>
 import DpyConfirmDialog from './DpyConfirmDialog.vue';
 import { markDpy } from './dpy-api.js';
+import { showOperationNotice } from '../shell/operation-notice.js';
 
 export default {
   name: 'DpyAction',
@@ -32,8 +33,12 @@ export default {
         const result = await markDpy({ anchorWorkId: this.anchor.anchorWorkId, confirmed: true, retryOf: this.retryOf });
         this.results = result.results;
         this.retryOf = result.computationId;
+        const rows = Array.isArray(result.results) ? result.results : [];
+        const allFailed = rows.length > 0 && !rows.some((row) => row?.status === 'completed');
+        showOperationNotice(allFailed ? 'dpyMarkFailed' : 'dpyMarked');
       } catch (err) {
         this.results = [{ artistId: '-', platform: '-', status: String(err?.status ?? 'error'), failedAccountUids: [] }];
+        showOperationNotice('dpyMarkFailed');
       }
     },
     cancel() {
