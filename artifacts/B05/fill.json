@@ -10,13 +10,10 @@
     },
     "4": {
       "id": "G-CAND-04",
-      "loc": "src/server/waterfall/filter.js:13；src/server/waterfall/prefs.js:45-53/77-82；src/web/waterfall/BlacklistModal.vue:89-155",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/unit/waterfall/filter.test.js:12「4 黑名单只隐藏不删数据」；tests/integration/waterfall/view.test.js:182「4 黑名单经 ui_pref 生效」；tests/e2e/waterfall/blacklist.spec.js:19「4 黑名单UI段」。名单增删/复制/导入/导出链与空名单不屏蔽均实测；只隐藏不删数据；标签来源保留段（GM-310/311 最高有效来源）供方 `metadata.js:26,46` 在 src 无生产调用、`repository.js:88` 只读 tagsOf，归 @B02-02（604/609/610/611）。",
-      "status": "待依赖",
-      "depends": [
-        "@B02"
-      ]
+      "loc": "src/server/waterfall/filter.js:13；src/web/waterfall/BlacklistModal.vue:1；src/server/platform/works/metadata.js:64",
+      "plan": "验证用户独立维护名单并仅隐藏展示，空名单无默认屏蔽，标签仍来自唯一最高有效来源。",
+      "ev": "tests/e2e/waterfall/blacklist.spec.js:19；tests/unit/waterfall/filter.test.js:12；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
+      "status": "已实现"
     },
     "5": {
       "id": "G-CAND-05",
@@ -32,15 +29,10 @@
     },
     "6": {
       "id": "G-CAND-06",
-      "loc": "src/web/waterfall/PreviewToolbar.vue:49-60；src/server/platform/works/metadata.js:46-63；src/web/waterfall/BlacklistModal.vue:39-40；src/web/waterfall/WaterfallPage.vue:361；src/web/shell/TopBar.vue:148",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "义务段（原文逐字）「不取消作品既有标签展示、标签抓取与更新，也不改变最高优先级来源Y＞D＞P只保留该来源有效标签的Locked规则。」；实测锚点 src/web/waterfall/PreviewToolbar.vue:49-60；src/server/platform/works/metadata.js:46-63；src/web/waterfall/BlacklistModal.vue:39-40；src/web/waterfall/WaterfallPage.vue:361；src/web/shell/TopBar.vue:148；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/tag-display.spec.js --grep '41 保留原文|1040 标签展示位|seq 6 无标签文本导出' --reporter=line → E 组 3 passed (6.6s)，exit 0；未交付段「标签抓取与更新、只保留最高优先级来源有效标签；管理数据备份；合法单图下载」归 @B02+@B06+@B07；判定：标签展示与黑名单段已交付；标签更新/来源优先级归 @B02-02（604、609、610、611），备份归 @B07-01（762、779），单图下载归 @B06-01（708、712）。",
-      "status": "待依赖",
-      "depends": [
-        "@B02",
-        "@B06",
-        "@B07"
-      ]
+      "loc": "src/web/waterfall/PreviewToolbar.vue:1；src/server/platform/works/metadata.js:64；src/server/download/writer.js:8",
+      "plan": "核对无独立标签纯文本导出，原标签显示、正常更新和单图操作继续可用。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:112；tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/integration/download/738-redownload-tier-angle-rot.test.js:13",
+      "status": "已实现"
     },
     "14": {
       "id": "G-CAND-18",
@@ -72,23 +64,17 @@
     },
     "19": {
       "id": "G-CAND-24",
-      "loc": "src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154",
-      "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "义务段（原文逐字）「不新增按JPEG/PNG/WebP/GIF等图片文件格式在已入库作品浏览中临时筛选的功能；不改变GM-066的下载原始文件格式保留、旧瀑布流和现有筛选。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/waterfall.spec.js --grep '19 无格式筛选' --reporter=line → A 组 7 passed (2.5m)，exit 0；未交付段「GM-066 下载原始文件格式保留」归 @B06；判定：格式筛选零命中已证；原始格式保留随 @B06-01（716 GM-066）下载链交付，现下载执行体为空接缝 WaterfallPage.vue:361。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/download/writer.js:8",
+      "plan": "核对不存在该临时筛选入口，并实跑正式原图字节与原始扩展名保存。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:144；tests/integration/image/80-static-formats-chain.test.js:209",
+      "status": "已实现"
     },
     "20": {
       "id": "G-CAND-25",
-      "loc": "src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154",
-      "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "义务段（原文逐字）「不新增已入库作品按原图文件大小区间（如小于5MB、大于20MB）的临时浏览筛选；保留已有浏览、下载和原始格式规则。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/waterfall.spec.js --grep '20 无大小筛选' --reporter=line → A 组 7 passed (2.5m)，exit 0；未交付段「已有浏览、下载和原始格式规则（下载与原始格式段）」归 @B06；判定：大小筛选零命中已证；下载与 GM-066 原始格式归 @B06-01（708、712、716）。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/download/writer.js:8",
+      "plan": "核对不存在该临时筛选入口，并实跑正式原图字节与原始扩展名保存。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:149；tests/integration/image/80-static-formats-chain.test.js:209",
+      "status": "已实现"
     },
     "21": {
       "id": "G-CAND-26",
@@ -107,9 +93,9 @@
     "24": {
       "id": "G-CAND-29",
       "loc": "CardActions.vue:14（card-reveal）、WaterfallPage.vue:327#reveal(card)、server/waterfall/routes.js:97-104（POST /api/waterfall/reveal）、view.js:62#locateRevealTarget、repository.js:103#revealTarget、reveal.js:12#revealByRelPath",
-      "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 24）。证据：E/paging「24 多页卡片定位」（p1 定位到 p1 自检文件、库按页匹配）、E/waterfall「24 卡片定位」（spawn 实启原件截桩）、I/routes「696 资源管理器定位」。注：p1 定位到 p0 差异负向无。",
-      "status": "已实现"
+      "plan": "单张公开定位端点集成通过，单卡与多页 p1 浏览器定位未通过；待复核实际点击到文件定位。",
+      "ev": "tests/integration/waterfall/routes.test.js:35",
+      "status": "未实现"
     },
     "25": {
       "id": "G-CAND-30",
@@ -128,16 +114,16 @@
     "36": {
       "id": "G-CAND-41",
       "loc": "src/web/waterfall/WaterfallPage.vue:337-347；src/web/waterfall/PreviewDialog.vue",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:178「36 无外部程序打开」；tests/e2e/waterfall/paging.spec.js:129「24 p1定位」；tests/e2e/waterfall/preview.spec.js:42。无外部图片程序入口（0命中）；内置预览与资源管理器定位链实测。",
-      "status": "已实现"
+      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:178（无外部图片程序入口）；tests/e2e/waterfall/preview.spec.js:42（内置预览）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
+      "status": "未实现"
     },
     "38": {
       "id": "G-CAND-43",
-      "loc": "同 seq 24 线路（CardActions.vue:14、WaterfallPage.vue:215#reveal、server/waterfall/routes.js:97-104）；GM-114 定位页槽（M2S-04 实装）",
-      "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 38）。证据：E/waterfall「38 无路径复制」定位页断言同 24。负向：GM-114 定位页槽路径部已实装，无缺失。",
-      "status": "已实现"
+      "loc": "CardActions.vue:14（card-reveal）、WaterfallPage.vue:327#reveal(card)、server/waterfall/routes.js:97-104（POST /api/waterfall/reveal）、view.js:62#locateRevealTarget、repository.js:103#revealTarget、reveal.js:12#revealByRelPath",
+      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:187（无路径复制入口）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
+      "status": "未实现"
     },
     "41": {
       "id": "G-CAND-46",
@@ -162,13 +148,10 @@
     },
     "47": {
       "id": "G-CAND-52",
-      "loc": "src/web/waterfall/WaterfallPage.vue:354-357；src/server/waterfall/snapshot.js:67；src/server/dpy/marker.js",
-      "plan": "M6 sweep 初判＋M6 收口二审全量 r3 复核（m6-closeout-second-review-r3.md F-01）：位置恢复段已证；DPY 标记链实际运行段依赖逐账号供方（src/server/dpy/computation.js:80 accountBoundaryOf 未接线时端点 503），供方接线归 @B06，整行判待依赖（BATCH_PLAN §6.1）。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:197「47 无最近浏览历史」；tests/e2e/waterfall/preview.spec.js:192「700 关闭后回原位」；tests/integration/waterfall/prefs-restart.test.js:92「651 位置锚点」——无最近浏览历史与位置恢复段已证；DPY 标记链实际运行段待 @B06 逐账号供方接线。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/platform/ui-pref-catalog.js:16",
+      "plan": "核对无最近浏览历史入口，滚动和重启位置仍可恢复，DPY 历史标记沿既有链。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:197；tests/integration/waterfall/prefs-restart.test.js:100；tests/e2e/waterfall/waterfall.spec.js:326",
+      "status": "已实现"
     },
     "48": {
       "id": "G-CAND-53",
@@ -187,13 +170,13 @@
     "57": {
       "id": "G-CAND-62",
       "loc": "src/web/waterfall/PreviewImage.vue；src/web/waterfall/PreviewToolbar.vue",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/preview.spec.js:241「57 无图像复制」；tests/e2e/waterfall/preview.spec.js:42/52；tests/e2e/waterfall/waterfall.spec.js:169/187。工具条无像素/剪贴板入口；HD预览与定位保留；URL/路径复制负向族通过。",
-      "status": "已实现"
+      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
+      "ev": "tests/e2e/waterfall/preview.spec.js:245（无图像复制）；tests/e2e/waterfall/preview.spec.js:42（内置预览）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
+      "status": "未实现"
     },
     "75": {
       "id": "G-CAND-81",
-      "loc": "src/web/waterfall/WaterfallPage.vue:198-237；src/server/waterfall/prefs.js:8/11",
+      "loc": "src/web/waterfall/WaterfallPage.vue:198-237；src/server/platform/ui-pref-catalog.js:99",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
       "ev": "tests/e2e/waterfall/preview.spec.js:251「75 重启不恢复未关闭预览」；tests/e2e/waterfall/waterfall.spec.js:317「663 F5」；tests/integration/waterfall/prefs-restart.test.js:92。重启不恢复预览；位置锚点/F5恢复链路实测。",
       "status": "已实现"
@@ -207,14 +190,10 @@
     },
     "106": {
       "id": "G-CAND-113",
-      "loc": "src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:148",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「清除被后发Locked取消的旧入口，不撤销当前合法的导航、浏览、正式下载、设置及通知功能。」；实测锚点 src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:148；用例 node node_modules/@playwright/test/cli.js test tests/e2e/shell/topbar.spec.js --grep '106/991' --reporter=line → B 组 4 passed (7.9s)，exit 0；未交付段「正式下载（下载任务与进度页）；F13 右侧通知与 G111 提醒状态」归 @B06+@B08；判定：滚动显隐有证；下载入口仅回执，归 @B06-01（717）；F13/G111 宿主归 @B08（105、1053、1103）；3px 左导航已由 G136（seq 110）取消，不判保留。",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B08"
-      ]
+      "loc": "src/web/shell/TopBar.vue:1；src/web/shell/TopBarActions.vue:1",
+      "plan": "核对仅实际滚动影响顶栏、键盘聚焦保持、七项真实入口仍可用。",
+      "ev": "tests/e2e/shell/topbar.spec.js:71；tests/e2e/shell/topbar.spec.js:20；tests/unit/download/717-download-panel-ui.test.js:10",
+      "status": "已实现"
     },
     "107": {
       "id": "G-CAND-114",
@@ -225,35 +204,24 @@
     },
     "108": {
       "id": "G-CAND-115",
-      "loc": "topbar-model.js:4-14（ACTIONS 冻结全序）、TopBarInfo/TopBarActions/SettingsDialog 三区",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：E/topbar「108/110/458/993/995」header.v-toolbar 恰 1、七项 testid 全序、无抽屉。缺：下载目标面 → @B06。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/shell/TopBarActions.vue:1；src/web/shell/topbar-model.js:8",
+      "plan": "核对单条顶栏左右分区、七项顺序及各持久能力的独立入口。",
+      "ev": "tests/e2e/shell/topbar.spec.js:20；tests/unit/download/717-download-panel-ui.test.js:10；tests/unit/web/1053-similarity-important-order.test.js:8",
+      "status": "已实现"
     },
     "109": {
       "id": "G-CAND-116",
-      "loc": "src/server/lifecycle/routes.js:22-57（POST /api/exit 防重入/关 SSE/排空/503/finish 退出）、http.js:88-141（inflight 只计 /api）、exit-flow.js:34-56",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：I/lifecycle 3 例（exit 0／排空超时 503 ≥2900ms 且 health 200／409）＋U/exit-flow 3 例＋U/panel-stream 2 例（失败重开重放）＋I/http inflight。缺：下载任务检查点 → @B06；保留 F13/G111 通知段宿主缺失（`App.vue:10-44`、`main.js:51`），归 @B08（1053/1103）。",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B08"
-      ]
+      "loc": "src/web/shell/TopBar.vue:1；src/server/lifecycle/routes.js:1",
+      "plan": "核对显式安全退出的确认、取消、失败与真实排空。",
+      "ev": "tests/e2e/shell/topbar.spec.js:162；tests/integration/server/lifecycle.test.js:40",
+      "status": "已实现"
     },
     "110": {
       "id": "G-CAND-117",
-      "loc": "src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:14-23",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「G113滚动向下隐藏/向上恢复、G116安全退出、原右下角单个严格/宽松筛选、F13右侧通知与其他合法功能保持。」；实测锚点 src/web/App.vue:10-21；src/web/main.js:51；src/web/shell/TopBar.vue:14-23；用例 node node_modules/@playwright/test/cli.js test tests/e2e/shell/topbar.spec.js --grep '108/110/458/993/995' --reporter=line → B 组 4 passed (7.9s)，exit 0；未交付段「F13 右侧通知」归 @B08；判定：单条顶栏、七项全序与右下角筛选有证；F13 宿主缺失，归 @B08 的 1053（G29）与 1103（S10-2）；下载任务与进度段归 @B06-01（717；续接 714/715/737），F13 通知段归 @B08（1053/1103）。",
-      "status": "待依赖",
-      "depends": [
-        "@B08",
-        "@B06"
-      ]
+      "loc": "src/web/shell/TopBarActions.vue:1；src/web/shell/topbar-model.js:8",
+      "plan": "核对单条顶栏左右分区、七项顺序及各持久能力的独立入口。",
+      "ev": "tests/e2e/shell/topbar.spec.js:20；tests/unit/download/717-download-panel-ui.test.js:10；tests/unit/web/1053-similarity-important-order.test.js:8",
+      "status": "已实现"
     },
     "111": {
       "id": "G-CAND-118",
@@ -287,25 +255,17 @@
     },
     "114": {
       "id": "G-CAND-121",
-      "loc": "PageInput.vue:43-53（seekRequest 清槽意图收口回写）、:105-128（overflow→MAX_SAFE_INTEGER、等待期不改写）、WaterfallPage.vue:240-265",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过；B-01（同值夹取页码框不回写）经整改 r1 闭合、一审增量 r2 与二审 r1 双重独立判定（红→绿：旧代码断言收到 9007199254740991）。证据：E/page-input「114/999」8/16 位夹取＋同值回写值 3、「114 空结果」零请求页不清；保留 F13 通知与 S12 有效段，F13 宿主缺失归 @B08（1053/1103）。",
-      "status": "待依赖",
-      "depends": [
-        "@B08"
-      ]
+      "loc": "src/web/waterfall/page-navigation.js:7；src/web/shell/PageInput.vue:1",
+      "plan": "核对按需跳页、超界、失败保留及准备状态正确收尾。",
+      "ev": "tests/e2e/shell/page-input.spec.js:86；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:140",
+      "status": "已实现"
     },
     "115": {
       "id": "G-CAND-122",
-      "loc": "冻结契约由 M2 路径承接：server/waterfall/snapshot.js、view.js、WaterfallPage.vue:205-231（版本换代丢弃旧跳页）；本批零新增提示代码",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段（提示豁免）。证据：I/waterfall/routes.test:96（stale 409）、view.test:166（version+1）、E/waterfall:287（刷新失败保旧页）。122-b「有内容更新」提示＝用户 2026-11-16 豁免（m3-plan §5.2 P:L241—243，终局勾选判「不涉及」）；卡片 owned/present 即时刷新 → @B06；F13 通知段归 @B08（1053/1103）；主动变更勾选后未结束旧快照/未回顶，归 @B12-02（951）。",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B08",
-        "@B12"
-      ]
+      "loc": "src/server/waterfall/view.js:52；src/server/waterfall/snapshot.js:82",
+      "plan": "核对冻结页不被后台发布串入、失败保留原页、主动刷新采用新视图，用户豁免的提示子段不再验收。",
+      "ev": "tests/integration/waterfall/view.test.js:160；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:140；tests/e2e/waterfall/1068-keep-position.spec.js:27",
+      "status": "已实现"
     },
     "116": {
       "id": "G-CAND-123",
@@ -354,23 +314,17 @@
     },
     "130": {
       "id": "G-CAND-137",
-      "loc": "src/web/shell/TopBar.vue:148；src/web/shell/topbar-model.js:7",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「原六项合法入口功能仍全部保留，现行总共七项、最终全序由G479锁定；S04四个内部页签仅在其内容区按G283—G285，不上移全局顶栏。」；实测锚点 src/web/shell/TopBar.vue:148；src/web/shell/topbar-model.js:7；用例 node node_modules/@playwright/test/cli.js test tests/e2e/shell/topbar.spec.js --grep '130/1014 S04' --reporter=line → B 组 4 passed (7.9s)，exit 0；未交付段「下载任务与进度入口功能」归 @B06；判定：S04 直达与 0 任务可进有证；下载入口只回执未建，归 @B06-01（717）；其余入口均有实装。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/shell/topbar-model.js:8；src/web/shell/TopBar.vue:1",
+      "plan": "核对 S04 从顶栏可达且点击不触发抓取，下载入口独立。",
+      "ev": "tests/e2e/shell/topbar.spec.js:56；tests/unit/download/717-download-panel-ui.test.js:10",
+      "status": "已实现"
     },
     "456": {
       "id": "G-CAND-477",
-      "loc": "topbar-model.js:6-8（下载紧邻 S04）、TopBar.vue:148（下载面 @B06 如实提示）",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：E/topbar「456」相邻（index 差 1）、点击如实提示、hash 不变。缺：下载任务/进度面 → @B06。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/shell/topbar-model.js:8；src/web/shell/TopBar.vue:1",
+      "plan": "浏览器仍未通过「456 下载与 S04 相邻（中间无其他项），且各自独立可点」，现有通过证据仅覆盖其他义务段。",
+      "ev": "tests/unit/download/717-download-panel-ui.test.js:10",
+      "status": "未实现"
     },
     "457": {
       "id": "G-CAND-478",
@@ -381,13 +335,10 @@
     },
     "458": {
       "id": "G-CAND-479",
-      "loc": "topbar-model.js:4-14、TopBar.vue:146-154（点击各自只做原动作）",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：同 108/456 用例。缺：下载目标面 → @B06。",
-      "status": "待依赖",
-      "depends": [
-        "@B06"
-      ]
+      "loc": "src/web/shell/TopBarActions.vue:1；src/web/shell/topbar-model.js:8",
+      "plan": "核对单条顶栏左右分区、七项顺序及各持久能力的独立入口。",
+      "ev": "tests/e2e/shell/topbar.spec.js:20；tests/unit/download/717-download-panel-ui.test.js:10；tests/unit/web/1053-similarity-important-order.test.js:8",
+      "status": "已实现"
     },
     "459": {
       "id": "G-CAND-480",
@@ -453,9 +404,9 @@
     },
     "640": {
       "id": "GM-016",
-      "loc": "src/server/identity/repository.js:228#setSelection、241#ensureArtistFromFolder；src/server/identity/binding.js:188#denyCandidate、206 调既有写者",
-      "plan": "验：乙：首次收录新画师默认勾选经既有 `artist_selection` 写入有链（两条入口各一断言）；不新建表/不改 B03 判定、不新建写者（方案 §7:372）",
-      "ev": "【二审全量 r4 · artifacts/B05/m1-second-review-r4.md seq 640；判定 in】**in**：两条真实领域建档入口均已断言；不建新表、不增第二写者。｜证据：I/view:12 `640 首次收录默认勾选`；I/binding:12 `640 否认后独立建档默认勾选`",
+      "loc": "src/server/identity/binding.js:27；src/server/identity/repository.js:257",
+      "plan": "验证首次收录自动勾选，重复绑定、解绑和编号复用保留用户选择。",
+      "ev": "tests/unit/b12/835-compact-prefix-inputs.test.mjs:21；tests/e2e/artist-panel/835-identify-search.spec.js:7；tests/integration/waterfall/binding.test.js:12",
       "status": "已实现"
     },
     "641": {
@@ -491,9 +442,9 @@
     },
     "645": {
       "id": "GM-026",
-      "loc": "src/server/waterfall/filter.js:8/19/23；src/server/waterfall/repository.js:51；src/web/waterfall/waterfall-model.js:78",
+      "loc": "src/server/waterfall/filter.js:8/19/23；src/server/waterfall/repository.js:51；src/web/waterfall/download-badge.js:8",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/integration/waterfall/view.test.js:199「645 已删除态」；tests/unit/waterfall/filter.test.js:48；tests/unit/waterfall/waterfall-model.test.js:33；tests/e2e/waterfall/waterfall.spec.js:251「角标文案」。已删除仍保留历史并以「图片已删除」角标显示。",
+      "ev": "tests/integration/waterfall/view.test.js:199「645 已删除态」；tests/unit/waterfall/filter.test.js:48；tests/unit/waterfall/filter.test.js:12；tests/e2e/waterfall/waterfall.spec.js:251「角标文案」。已删除仍保留历史并以「图片已删除」角标显示。",
       "status": "已实现"
     },
     "646": {
@@ -512,7 +463,7 @@
     },
     "648": {
       "id": "GM-043",
-      "loc": "src/server/waterfall/prefs.js:8；src/web/waterfall/WaterfallPage.vue:201-208/286-299",
+      "loc": "src/server/platform/ui-pref-catalog.js:84；src/web/waterfall/WaterfallPage.vue:201-208/286-299",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
       "ev": "tests/integration/waterfall/prefs-restart.test.js:13「648 重启恢复筛选模式」；tests/e2e/waterfall/restart-strict.spec.js:14「真实进程重启」。真重启后首屏GET带strict且控件选中态恢复。",
       "status": "已实现"
@@ -533,7 +484,7 @@
     },
     "651": {
       "id": "GM-052",
-      "loc": "src/server/waterfall/prefs.js:11；src/server/waterfall/view.js:52-57；src/web/waterfall/WaterfallPage.vue:203-209/319-321",
+      "loc": "src/server/platform/ui-pref-catalog.js:99；src/server/waterfall/view.js:52-57；src/web/waterfall/WaterfallPage.vue:203-209/319-321",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
       "ev": "tests/integration/waterfall/prefs-restart.test.js:92「651 位置锚点」；tests/e2e/waterfall/waterfall.spec.js:317/324「663」；tests/e2e/waterfall/restart-strict.spec.js。重启回到上次浏览作品附近（锚点归页+scrollIntoView）实测。",
       "status": "已实现"
@@ -550,23 +501,17 @@
     },
     "653": {
       "id": "GM-071",
-      "loc": "src/web/waterfall/WaterfallPage.vue:285-299",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/restart-strict.spec.js:14「648/653 点击filter-strict实跑该入口」；tests/e2e/waterfall/paging.spec.js:171「切换后page=1」。切换入口已实测；但义务段「切换筛选模式后回到顶部」无独立 scrollY 断言（M6 一审 r1 F-01），随 @B12 全产品回扫补证。",
-      "status": "未实现",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:137；src/web/waterfall/refresh-channel.js:101",
+      "plan": "严格/宽松各一次无锚重建，并从实际滚动位置返回顶部。",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:48",
+      "status": "已实现"
     },
     "654": {
       "id": "GM-081",
-      "loc": "src/web/waterfall/WaterfallPage.vue:133-142/322-326；src/web/artist-panel/ArtistPanel.vue:403-417",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "勾选变化仅重取侧栏读面，未触发瀑布流重建/回顶（tests/e2e/artist-panel/panel-shell.spec.js:270 只证读面）。承接点＝@B12 全产品回扫时补「勾选画师→瀑布流回顶」运行接线并补义务断言（义务原文：用户手动改变勾选画师范围时，瀑布流重新从顶部显示）。",
-      "status": "未实现",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:138；src/web/artist-panel/ArtistPanel.vue:355",
+      "plan": "持久勾选更新后回顶，验证逆序响应与排队分页。",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "status": "已实现"
     },
     "655": {
       "id": "GM-083",
@@ -673,20 +618,17 @@
     },
     "668": {
       "id": "GM-217",
-      "loc": "src/server/waterfall/view.js:40-44；src/web/waterfall/waterfall-model.js:34/68；src/web/waterfall/WaterfallCard.vue:11-12",
+      "loc": "src/server/waterfall/view.js:40-44；src/web/waterfall/source-display.js:16；src/web/waterfall/WaterfallCard.vue:11-12",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/unit/waterfall/668-display-source-authority.test.js:39；tests/unit/waterfall/waterfall-model.test.js:33；tests/e2e/waterfall/waterfall.spec.js:58-59。卡片来源/ID沿用旧版Y 100展示位；无额外P/Y/D角标或专门字段。",
+      "ev": "tests/unit/waterfall/668-display-source-authority.test.js:39；tests/unit/waterfall/668-display-source-authority.test.js:40；tests/e2e/waterfall/waterfall.spec.js:58-59。卡片来源/ID沿用旧版Y 100展示位；无额外P/Y/D角标或专门字段。",
       "status": "已实现"
     },
     "669": {
       "id": "GM-224",
-      "loc": "src/web/artist-panel/ArtistPanel.vue:321-370；src/web/artist-panel/panel-model.js:64",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/artist-panel/panel-shell.spec.js:270「66 精确检索无副作用」。搜索走GET ?q=只过滤列表读面；但义务段「不写selection」的勾选集合未逐字段断言（M6 一审 r1 F-02），随 @B12 全产品回扫补证。",
-      "status": "未实现",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/artist-panel/ArtistPanel.vue:159；src/web/artist-panel/panel-model.js:58",
+      "plan": "搜索只改可见行，核对持久勾选集合相等且瀑布流无刷新。",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "status": "已实现"
     },
     "670": {
       "id": "GM-244",
@@ -710,13 +652,10 @@
     },
     "672": {
       "id": "GM-250",
-      "loc": "src/server/waterfall/view.js:52-57；src/server/waterfall/snapshot.js:67；src/web/waterfall/WaterfallPage.vue:308-316",
-      "plan": "M6 收口二审全量 r1 复核（m6-closeout-second-review-r1.md）：普通批次保位段已证；义务段「手动改变画师勾选或筛选仍遵守原有回顶部行为」中勾选回顶段无运行接线（同 654 缺口），整行不判已实现，归 @B12 全产品回扫补接线与补证。",
-      "ev": "tests/integration/waterfall/view.test.js:293「672 普通批次更新保位」；tests/e2e/waterfall/688-completion-rescroll.spec.js:34——普通批次保位、整轮重排回顶已证；手动勾选画师后回顶段未接线（gap 与 654 同一），归 @B12。",
-      "status": "未实现",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:75；src/server/waterfall/view.js:52；src/web/waterfall/refresh-channel.js:101",
+      "plan": "普通更新跨页保位；勾选、筛选及确实发生整轮重排使用无锚回顶。",
+      "ev": "tests/e2e/waterfall/1068-keep-position.spec.js:27；tests/e2e/waterfall/688-completion-rescroll.spec.js:34；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "status": "已实现"
     },
     "673": {
       "id": "GM-298",
@@ -911,9 +850,9 @@
     "696": {
       "id": "GM-114",
       "loc": "src/web/waterfall/WaterfallCard.vue（card-reveal 动作）；src/server/waterfall/reveal.js:13 absolutePathOf；src/server/waterfall/routes.js（reveal 端点）",
-      "plan": "M1 交付、M4 抽共用构造点；M6 收口二审全量 r1 实测复判（artifacts/B05/m6/m6-closeout-second-review-r1.md）：义务段「资源管理器定位」现有可运行证据，改判已实现。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:202「24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）」——explorer /select 调用断言（:209—:212）；既有 e2e『24 卡片定位动作直达既有 reveal 端点』二审 r1 亲跑 PASS。",
-      "status": "已实现"
+      "plan": "Chrome 单卡及多页 p1 定位均失败，定位夹具的本地文件缺少 versionId 关联。带版本关联的定位端点集成用例已通过，浏览器点击至资源管理器的证据仍缺。",
+      "ev": "tests/integration/waterfall/routes.test.js:35；artifacts/acceptance/stage2-audit-r1.md（F-03 定向复跑及 404→200 对照）",
+      "status": "未实现"
     },
     "697": {
       "id": "GM-116",
@@ -1243,7 +1182,7 @@
     },
     "1073": {
       "id": "RUN-07",
-      "loc": "src/server/waterfall/prefs.js:8/11；src/server/waterfall/snapshot.js:67；src/server/waterfall/paging.js:18；src/web/waterfall/layout-model.js:65",
+      "loc": "src/server/platform/ui-pref-catalog.js:99；src/server/waterfall/snapshot.js:67；src/server/waterfall/paging.js:18；src/web/waterfall/layout-model.js:65",
       "plan": "M6 收口二审全量 r1 复核（m6-closeout-second-review-r1.md）：Q43/Q52/Q51/Q250 各段已证；「网络封面加载与可见DOM渲染分层」段依赖 @B06 封面缓存供货，整行判待依赖（BATCH_PLAN §6.1）。",
       "ev": "tests/integration/waterfall/prefs-restart.test.js:13/92；tests/e2e/waterfall/restart-strict.spec.js:14；tests/integration/waterfall/view.test.js:212/293；tests/e2e/waterfall/paging.spec.js:101；tests/e2e/waterfall/1068-keep-position.spec.js——筛选模式/位置恢复/保位/真重排例外/可见DOM分层已证；网络封面加载段归 @B06 封面缓存。",
       "status": "待依赖",

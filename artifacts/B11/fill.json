@@ -76,13 +76,10 @@
     },
     "1039": {
       "id": "G12",
-      "loc": "tests/unit/b11/1039-no-work-title.test.mjs",
-      "plan": "旧项目没有作品标题内容：不假设存在标题字段或页面；元数据同步只覆盖标签等网站实际存在的字段（缺席段已由守卫用例证明）。正向「标签同步生效」依赖 @B02 的标签写入链（B02 fill 604/609/610/611 未实现，\u0007pplyTagsFromVisit 无生产调用方）。",
-      "ev": "tests/unit/b11/1039-no-work-title.test.mjs",
-      "status": "待依赖",
-      "depends": [
-        "@B02"
-      ]
+      "loc": "src/server/platform/works/metadata.js:64",
+      "plan": "以标题缺席守卫及真实重访标签更新覆盖有效义务。",
+      "ev": "tests/unit/b11/1039-no-work-title.test.mjs:18；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
+      "status": "已实现"
     },
     "1074": {
       "id": "RUN-08",
@@ -93,13 +90,10 @@
     },
     "1080": {
       "id": "RUN-14",
-      "loc": "tests/unit/b11/1080-no-title-sync.test.mjs",
-      "plan": "不创建作品标题字段或标题同步功能（缺席段已由 SQLite schema 与适配器守卫证明）；「标签及现有真实元数据正常更新」依赖 @B02 的标签写入链（B02 fill 604/609/610/611 未实现）。",
-      "ev": "tests/unit/b11/1080-no-title-sync.test.mjs",
-      "status": "待依赖",
-      "depends": [
-        "@B02"
-      ]
+      "loc": "src/server/platform/works/metadata.js:64",
+      "plan": "核对无作品标题持久化和同步，真实已有标签正常更新。",
+      "ev": "tests/unit/b11/1080-no-title-sync.test.mjs:19；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
+      "status": "已实现"
     },
     "1093": {
       "id": "S05",

@@ -42,10 +42,13 @@
     },
     "45": {
       "id": "G-CAND-50",
-      "loc": "缺席证明：无画师列表直接打开 1an 画师根目录的独立入口——grep -rniE \"画师根目录|openRoot|资源管理器|shell.open|explorer\" src/ → 0 命中；M5 新增面复核：ArtistRow.vue:15-65 行内控件仅勾选/名称/日期/状态/来源/其他来源/＋，SourceButtons.vue:52-68 右键三项「正常/停用/详细记录」（详细记录 = 审核待办，非根目录入口），identity/routes.js 七端点无根目录端点，library/routes.js 的 `/root` 为路径切换（stageRoot/commitRoot）。保留载体：GM-114=A 单张已下载原图资源管理器定位，归属批 B05。",
-      "plan": "否定型验收：(1) 画师列表行无「打开 1an 画师根目录」类独立入口——行内按钮与菜单枚举 0 命中；(2) 单张已下载原图的资源管理器定位能力仍须存在（由 B05 的 GM-114 承载，本批不实现）——按 B05 产物核验。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:315（index=45）choice=B，rule 单句；跨批引用登记（BATCH_PLAN.md §6 三列）：源 seq 45｜目标 seq 696（GM-114）｜最终验收证据所在批 B05\n回填整改 r9(2026-11-09) 按主控判据 D (甲) 改判：义务①「不增加在画师列表直接打开1an画师根目录的独立功能」＝否定型，缺席可证（扫描 0 命中 + 行内按钮/右键菜单/路由表三层入口枚举）；义务②「GM-114=A的单张已下载原图资源管理器定位继续有效」＝保留型，跨批引用登记：源 seq 45｜目标 seq 696（GM-114，归属批 B05）｜B05。与 seq 63（r8 已判）逐字同型（「不增加/不新增 + 保留条款」），归类表已补入（一审 B8 漏行更正）。\nr10 枚举更正（一审 r9 观察项 1/2）：右键菜单实为三项（含「详细记录」:48-53 openReview），该项非画师根目录入口，缺席结论不变；src/server/library/routes.js:38 字面 /root 端点为路径切换（stageRoot/commitRoot），非打开画师根目录——两处表述已改写，结论（无根目录独立入口）可复现。\nM5 回填(2026-11-09)：甲段「不增加在画师列表直接打开 1an 画师根目录的独立功能」＝M5 新增 11 组件后复扫仍 0 命中（扫描式见 loc）；保留段「GM-114 单图定位继续有效」载体 B05（三列登记不变：源 seq 45｜目标 seq 696｜B05）。",
-      "status": "已实现"
+      "loc": "src/web/artist-panel/ArtistRow.vue:51；src/server/waterfall/routes.js:6",
+      "plan": "核对侧栏行无打开画师根目录入口。单张已下载原图定位由 B05 seq 696 承载。",
+      "ev": "tests/e2e/artist-panel/row-state.spec.js:168；tests/integration/waterfall/routes.test.js:35。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。复跑见 artifacts/acceptance/stage2-audit-r2.md:31，待 B05 seq 696 补齐浏览器定位证据。",
+      "status": "待依赖",
+      "depends": [
+        "B05"
+      ]
     },
     "56": {
       "id": "G-CAND-61",
@@ -91,13 +94,10 @@
     },
     "74": {
       "id": "G-CAND-80",
-      "loc": "已交付：artist-panel/ArtistRow.vue:75-81 `formatFetchDate`（YY.MM.DD、两位年、月日补零、不附时分；空/非法→`--`）← :116-121 fetchDate/dateTitle ← 模板 :39（title「无可靠成功记录」）。待依赖 @B04：`entry.lastSuccessAt` 由抓取轮次成功终态产出，本批读取面不产出（ArtistRow.vue:87 接缝注释；artist-panel/query.js 无该字段）。",
-      "plan": "验四点：(1) 画师名称后显示最近一次成功抓取日期，格式 YY.MM.DD、月日补零、无时分——格式断言；(2) 日期只取该画师已确认正常来源的成功完成记录，排队/开始/运行中/部分失败/下载事件/文件夹时间/失败重试时间六类不得作为来源——反例样本断言不取值；(3) 无可靠历史时显示「--」；(4) 不新增抓取、不建统计页、不改调度与既有排序——任务表与排序结果快照不变。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:489（index=74）choice=A，rule 单段\nM5 回填(2026-11-09)：义务①「固定 YY.MM.DD、月日补零、无时分」（乙）＝formatFetchDate；②「只取已确认正常来源成功完成的可验证结果，排队/运行/下载/文件夹时间/失败重试不得代替」（乙）＝只读单一字段、无推断；③「多个来源不等于全源覆盖、无可靠记录显示 --」（乙）＝空/非法→`--`；④「不额外抓取、不建统计页、不改调度与排序」（甲）＝0 抓取调用。三条件：(a) 渲染已交付；(b) 生产链 ArtistRow.vue:39 → :117 → :75-81；(c) 字段产出归 B04（m05-build-report §7.2；BATCH_PLAN B04＝抓取轮次与 S04）。用例 row-state 74。",
-      "status": "待依赖",
-      "depends": [
-        "B04"
-      ]
+      "loc": "src/server/crawl/artist-panel-read.js:22；src/web/artist-panel/ArtistRow.vue:76",
+      "plan": "核对确证成功日期的取值及格式，无可靠成功记录显示 --。",
+      "ev": "tests/integration/crawl/74-last-success.test.mjs:11；tests/integration/crawl/74-last-success.test.mjs:32；tests/integration/crawl/629-panel-crawl-facts.test.mjs:17",
+      "status": "已实现"
     },
     "119": {
       "id": "G-CAND-126",
@@ -110,14 +110,14 @@
       "id": "G-CAND-127",
       "loc": "已交付：artist-panel/ArtistRow.vue:104-109 `exception`/`scanning`（pendingArchive===true 或 tasks 含 ERROR_STATES；异常优先、扫描中排除异常；排队中不计扫描）＋模板 :7-11 类名绑定＋CSS :144-149（`--ap-exception-bg`／`--ap-scanning-bg`）＋shell/tokens.json:34-39 `rowState`；RowStatus.vue:7-20 在名称主行渲染、:40-44 接 props。tasks 数据仍归 B04：`entry.tasks` 为行级任务状态，本批读取面不产出（ArtistRow.vue:87 接缝）。整改 r5 改判：未实现——暗色主题底色段未闭合：原文（G_CURRENT_EFFECTIVE_CLEAN.json:780）明写异常「深色主题使用降低亮度且保持文字对比的同语义红色背景」、扫描中「深色主题使用低亮度去饱和蓝色背景」，而 ArtistPanel.vue:275-276 恒绑 `RS.exceptionBackgroundLight`／`RS.scanningBackgroundLight`，全 src/web 检索暗色键仅 tokens.json:36/:38 定义、呈现面 0 消费方；缺段属本批内部义务，B04 下发任务数据补不了（§6.1(c) 不成立）。",
       "plan": "验五点：(1) 全量重扫状态与「账号待确认」在名称所在主行紧凑展示，不新增第二行——行结构断言；(2) 状态值只取自既有可信任务/账号状态，不由前端颜色或推断生成，不新增人工审核按钮或抓取任务——数据来源与控件枚举断言；(3) 异常整行淡红、扫描中整行柔蓝、正常行透明，异常优先于扫描中且不隐藏状态文本——状态组合的行色断言；(4) 排队中不得渲染为扫描中；(5) 状态标签不遮挡名称、日期、P/Y/D 与 P1/P2、来源管理＋、复选框——几何重叠检测为 0。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:777（index=120）choice=A / SAME_MAIN_ROW…；跨批引用登记：源 seq 120｜目标 seq 629（GM-223）｜B04；源 seq 120｜目标 seq 1092（S04）｜B04；源 seq 120｜目标 seq 105（G-CAND-111，F13 数字提醒）｜B08；源 seq 120｜目标 seq 85（G91）｜B05\nM5 回填(2026-11-09)：义务①「全量重扫状态与账号待确认在名称所在主行紧凑展示、不增第二行」（乙，一半真数据）：pendingArchive 由 artist-panel/query.js:61 真实产出；②「状态值只取既有可信数据、不从前端颜色猜、不新增审核按钮/抓取任务」（甲）＝RowStatus 只读 props、0 写请求；③「异常淡红/扫描中柔蓝/普通透明、异常优先且不隐藏状态文本」（乙）＝两色 token + 优先级；④「排队中不染成扫描中」（乙）＝scanning 只认 state==='scanning'。三条件：(a) 渲染已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:7-20；(c) tasks 归 B04（GM-223＝seq 629/B04）。用例 row-state 120/1005。\n整改 r5(2026-11-10)：撤销待依赖——暗色底色呈现缺段（原文 :780）属本批内部义务（495 同型先例：本批内部缺段 → 未实现）；浅色方案与状态主行交付仍真实（row-state 120/1005 实跑绿）。",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:777（index=120）choice=A / SAME_MAIN_ROW…；跨批引用登记：源 seq 120｜目标 seq 629（GM-223）｜B04；源 seq 120｜目标 seq 1092（S04）｜B04；源 seq 120｜目标 seq 105（G-CAND-111，F13 数字提醒）｜B08；源 seq 120｜目标 seq 85（G91）｜B05\nM5 回填(2026-11-09)：义务①「全量重扫状态与账号待确认在名称所在主行紧凑展示、不增第二行」（乙，一半真数据）：pendingArchive 由 artist-panel/query.js:61 真实产出；②「状态值只取既有可信数据、不从前端颜色猜、不新增审核按钮/抓取任务」（甲）＝RowStatus 只读 props、0 写请求；③「异常淡红/扫描中柔蓝/普通透明、异常优先且不隐藏状态文本」（乙）＝两色 token + 优先级；④「排队中不染成扫描中」（乙）＝scanning 只认 state==='scanning'。三条件：(a) 渲染已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:7-20；(c) tasks 归 B04（GM-223＝seq 629/B04）。用例 row-state 120/1005。\n整改 r5(2026-11-10)：撤销待依赖——暗色底色呈现缺段（原文 :780）属本批内部义务（495 同型先例：本批内部缺段 → 未实现）；浅色方案与状态主行交付仍真实（row-state 120/1005 实跑绿）。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
       "status": "未实现"
     },
     "121": {
       "id": "G-CAND-128",
       "loc": "已交付：artist-panel/RowStatus.vue:7-20（v-for 全部状态直显，无「+N」/hover/第二行）+ :54-64 `open`（错误→`openTarget('notification', task.id)`、非错误→`'task'`；未注册返回 null 并提示「该报错暂不可处理」/「任务详情暂不可用」）+ shell/routes.js:25-32 `TARGETS` 当前只注册 `review`；`@click.stop`（:15）与名称点击/勾选隔离。未实现：状态并存底色的暗色适配段——原件（G_CURRENT_EFFECTIVE_CLEAN.json:786）明写「状态并存的颜色仍遵G127：真实异常整行淡红优先、无异常扫描中整行柔蓝、普通行透明透出V5侧栏背景；黑暗主题柔和适配」，而 ArtistPanel.vue:275-276 恒绑 Light 键、全 src/web 无暗色呈现面消费方（细节与同型登记见 seq 120）；缺段属本批内部义务（§6.1(c) 不成立）。tasks 字段（@B04）与 F13 报错目标注册（@B08）事实仍行内可查，不再是整行状态判定依据。",
       "plan": "验五点：(1) 同一画师多条真实状态全部在主行直显，不得折叠为「+N」、hover 或第二行——状态夹具断言标签数；(2) 错误文字为可聚焦可点击控件，点击进入 F13 同一报错既有处理区并定位同一对象——路由与目标标识比对；(3) 不新增第二处理中心、不重复生成通知、不擅自重试/消除/裁决——操作前后通知与任务表快照不变；(4) 同画师多条错误各有独立目标，未授权处理时按既有只读逻辑反馈；(5) 点击事件与名称选择、复选框、P/Y/D、来源管理＋互不冒泡——事件隔离用例。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:783（index=121）choice=A / ALL_REAL_STATUSES_INLINE…；跨批引用登记：源 seq 121｜目标 seq 653（GM-071）｜B05；源 seq 121｜目标 seq 85（G91）｜B05；源 seq 121｜目标 seq 106（G113）｜B05；源 seq 121｜目标 seq 1103（S10-2，F13 处理入口）｜B08；源 seq 121｜目标 seq 949（PF121）｜B12；源 seq 121｜目标 seq 1105（S12）｜B10\nM5 回填(2026-11-09)：①「同一画师多条真实状态全部主行直显、不折叠/+N/加第二行」（乙）＝v-for 无截断；②「错误文字可聚焦可点、复用 F13 同一报错处理入口与标识」（乙，目标面缺）＝以 task.id 作标识、目标表 0 命中 notification 时如实提示不假跳转；③「不新增第二处理中心/不重复生成通知/不擅自重试裁决」（甲）＝0 写请求；④「点击与名称点击/勾选隔离」（乙）＝@click.stop。三条件：(a) 渲染与点击已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 产任务状态、B08 注册 F13 目标。用例 row-state 121/1006。\n整改 r6(2026-11-10)：撤销待依赖——暗色适配缺段（原件 :786）属本批内部义务（与 seq 120 同型登记，不另立细节）；row-state 121/1006 实跑绿的渲染/隔离交付仍真实。",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:783（index=121）choice=A / ALL_REAL_STATUSES_INLINE…；跨批引用登记：源 seq 121｜目标 seq 653（GM-071）｜B05；源 seq 121｜目标 seq 85（G91）｜B05；源 seq 121｜目标 seq 106（G113）｜B05；源 seq 121｜目标 seq 1103（S10-2，F13 处理入口）｜B08；源 seq 121｜目标 seq 949（PF121）｜B12；源 seq 121｜目标 seq 1105（S12）｜B10\nM5 回填(2026-11-09)：①「同一画师多条真实状态全部主行直显、不折叠/+N/加第二行」（乙）＝v-for 无截断；②「错误文字可聚焦可点、复用 F13 同一报错处理入口与标识」（乙，目标面缺）＝以 task.id 作标识、目标表 0 命中 notification 时如实提示不假跳转；③「不新增第二处理中心/不重复生成通知/不擅自重试裁决」（甲）＝0 写请求；④「点击与名称点击/勾选隔离」（乙）＝@click.stop。三条件：(a) 渲染与点击已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 产任务状态、B08 注册 F13 目标。用例 row-state 121/1006。\n整改 r6(2026-11-10)：撤销待依赖——暗色适配缺段（原件 :786）属本批内部义务（与 seq 120 同型登记，不另立细节）；row-state 121/1006 实跑绿的渲染/隔离交付仍真实。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
       "status": "未实现"
     },
     "122": {
@@ -131,7 +131,7 @@
       "id": "G-CAND-130",
       "loc": "已交付：artist-panel/RowStatus.vue:54-64 `open`（非错误 state → `openTarget('task', task.id)`；未注册返回 null →「任务详情暂不可用」，不跳转、不发请求）；shell/routes.js:25-27 `TARGETS` 当前只注册 `review`。待依赖 @B04：S04 任务详情目标（task）与任务标识字段。",
       "plan": "验五点：(1) 非错误重扫进度文字可聚焦可点击，激活后进入 S04 并定位同一画师、同一轮次/任务 ID 的同一任务——目标任务标识比对；(2) 不跳到同名画师、旧轮次、他平台任务、下载队列或错误处理中心——反例断言；(3) 点击只导航/查看，不启动重扫/补抓/暂停/恢复/重试/取消/改优先级/改勾选/触发下载——操作前后任务与选择快照不变；(4) 错误文字仍走 F13 路径（G-CAND-128 同批），账号待确认走身份核对路径；(5) 任务已结束/被合并/删除时如实提示，不误开其他任务。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:795（index=123）choice=B / clickable non-error…；跨批引用登记：源 seq 123｜目标 seq 1092（S04）｜B04；源 seq 123｜目标 seq 629（GM-223）｜B04；源 seq 123｜目标 seq 744（GM-211）｜B06；源 seq 123｜目标 seq 85（G91）｜B05；源 seq 123｜目标 seq 114（G121）｜B05；源 seq 123｜目标 seq 115（G122）｜B05；源 seq 123｜目标 seq 949（PF121）｜B12\nM5 回填(2026-11-09)：①「非错误进度文字可聚焦可点、进入 S04 定位同一画师同一任务」（乙，目标面缺）＝点击只取 task.id 交 openTarget，目标未注册时如实提示、不拼猜路由；②「不跳同名画师/旧轮次/下载队列/错误处理中心」（甲）＝无字符串拼路由；③「只导航不改任务/勾选、不启动重扫补抓重试」（甲）＝0 写请求。三条件：(a) 入口已交付；(b) 生产链 ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 注册 task 目标并下发任务标识。用例 row-state 123/1008。",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:795（index=123）choice=B / clickable non-error…；跨批引用登记：源 seq 123｜目标 seq 1092（S04）｜B04；源 seq 123｜目标 seq 629（GM-223）｜B04；源 seq 123｜目标 seq 744（GM-211）｜B06；源 seq 123｜目标 seq 85（G91）｜B05；源 seq 123｜目标 seq 114（G121）｜B05；源 seq 123｜目标 seq 115（G122）｜B05；源 seq 123｜目标 seq 949（PF121）｜B12\nM5 回填(2026-11-09)：①「非错误进度文字可聚焦可点、进入 S04 定位同一画师同一任务」（乙，目标面缺）＝点击只取 task.id 交 openTarget，目标未注册时如实提示、不拼猜路由；②「不跳同名画师/旧轮次/下载队列/错误处理中心」（甲）＝无字符串拼路由；③「只导航不改任务/勾选、不启动重扫补抓重试」（甲）＝0 写请求。三条件：(a) 入口已交付；(b) 生产链 ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 注册 task 目标并下发任务标识。用例 row-state 123/1008。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
       "status": "待依赖",
       "depends": [
         "B04"
@@ -551,9 +551,9 @@
     },
     "465": {
       "id": "G-CAND-486",
-      "loc": "已交付：artist-panel/ArtistRow.vue:47-65 来源区（`v-if=\"hasOtherSources\"` 才有 :50-57「其他来源」按钮；`hasOtherSources` :122-124 = `(entry.otherSources ?? []).length > 0`，空则不渲染）+ ArtistPanel.vue:518-526 `toggleOther`（只由按钮 `@click` 触发，`anchor = el.getBoundingClientRect()`）+ :94-99 宿主 OtherSourcesPopover。待依赖 @B04：`otherSources` 字段产出；@B02：K/Q 等新源正式接入验收（G82/K403）。",
-      "plan": "验五点：(1) 主行 P/Y/D 旁出现单一紧凑入口，点击在该画师条目附近打开「其他来源」浮层，不采用条目下长期占位折叠区——入口数与展开行为断言；(2) 仅显示已通过接入验收的低频来源及其独立账号，无真实记录时隐藏入口——空态用例；(3) 不生成假账号、假数量、假 href 或占位来源按钮——渲染项与记录比对；(4) 打开只由明确点击触发，鼠标停留、行勾选、点主页不触发——事件用例；(5) 浮层不遮挡行内真实状态、滑块与来源管理＋——几何重叠检测为 0。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4184（index=465）choice=A，rule 4 段；跨批引用登记：源 seq 465｜目标 seq 331—335（G345—G349）｜B04；源 seq 465｜目标 seq 208（G216）｜B04；源 seq 465｜目标 seq 461—464（G482、G484、G485）｜B05；源 seq 465｜目标 seq 1092（S04）｜B04；源 seq 465｜目标 seq 76（G82）｜B02——引用未收口：B02 已完成的是规则对照表两审通过，artifacts/B02/fill.json 中 seq 76 的 status 仍为未实现（loc 写将来实现、ev 写 src/ 未建），SCHEDULE.md 的 B02 A 块 7 项均未勾选，故本条的新源接入与实机验收证据尚未取得，最终验收仍归 B02 收口时在其 artifacts/B02/ 取证\nM5 回填(2026-11-09)：①「主行 P/Y/D 旁单一紧凑入口、点击就近打开浮层、不采用长期占位折叠区」（乙，数据缺）＝入口与浮层结构在；②「仅显示已接入验收的低频来源与独立账号、无记录隐藏入口」（乙）＝空数组不渲染；③「不生成假账号/假数量/假 href/占位 K、不跨平台盲合并」（甲）＝只按记录渲染（OtherSourcesPopover.vue:19-40）；④「只由明确点击打开，悬停/勾选/点主页不开」（甲）＝唯一 @click。三条件：(a)(b) 已交付（链 ArtistPanel.vue:58-69 → ArtistRow.vue:47-57 → :518-526）；(c) B04 产字段、B02 接入验收。用例 other-sources 465/466/468。",
+      "loc": "src/server/crawl/artist-panel-read.js:9；src/web/artist-panel/ArtistRow.vue:51；src/web/artist-panel/OtherSourcesPopover.vue:1",
+      "plan": "真实低频账号分组已接通。已核实主页字段和浮层直接跳转缺完整运行证据（CLOSING-1 r1 W-02）。",
+      "ev": "tests/integration/crawl/629-panel-crawl-facts.test.mjs:17",
       "status": "待依赖",
       "depends": [
         "B02",
@@ -696,21 +696,21 @@
       "id": "G-CAND-502",
       "loc": "src/server/main.js 的 createAttributionRoutes({ review, ai, societies }) 装配 → 端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:170-191（kind=work_coop 整 PID 确认：:175 主作者必填 missing_main_artist、:177 身份核实 unknown_artist、:181 范围＝numericSubjectPid 同一 PID、:176 一页依据 page 留痕）→ :185 ownership.applyOwnerDecision",
       "plan": "验三点：(1) 保留合作/多画师作品的整 PID 审核能力，整 PID 批准的作用范围限于该审核关联的合法画师与真实作者身份——范围断言；(2) 单页证据不得扩展为整 PID 批准（本条证据门槛已被 G-CAND-508 同批后发反转，故只验「范围限于同一 PID 与已核实身份」及「原始一页依据与人工决定可审计」）；(3) 按页证据/approved_pages 类记录可保留为证据。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4346（index=481）choice=A，rule 3 段；G-CAND-508（seq 487，同批）正文明确「不保留 G502 必须全页证据覆盖才能批整 PID 的门槛」，属同批后发覆盖；按 G557 第 1 条只执行剩余有效内容，故不判不涉及（保留整 PID 审核能力仍为可施工要求）；M4 回填（2026-11-09）判已实现：乙——整 PID 审核能力保留（attribution 行按 pid 存取，范围限于同一 PID 与已核实身份），一页依据随 decision.payload 保存（review.js:330-335 payload 并入 addDecision；tests/integration/attribution/decisions.test.js:44-45 断言 decision.payload.page）；整改 r9（E02）更正：review.js:176 是画师 ID 校验循环（unknown_artist），不承载 page。测试：tests/integration/attribution/decisions.test.js:35（481 整 PID 范围与一页依据留痕）",
+      "ev": "tests/integration/attribution/decisions-confirm.test.js:28",
       "status": "已实现"
     },
     "482": {
       "id": "G-CAND-503",
       "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:232-242 source_link relink 分支（:235 correctPid 必填不自动填、:240 解除旧链 setYid:null、:241 建新链 setYid:yid）→ ownership.applyOwnerDecision；原 Y 保留＝008_attribution_columns.sql:5 yid 列与 review_item.evidence append-only（解链不改写历史行）",
       "plan": "验四点：(1) 确证 YID→PID 关联错误且有准确来源链接、作品身份与实际 PID 证据时，人工可关联到正确 PID 并同步解除旧错链——用例断言；(2) 原 Y 作品与审计记录清楚保留——快照断言；(3) 不知正确 PID、真实作者 UID 或跨来源同作品关系时，只解除已证实错误关系或保留待核，不自动填 PID、不凭相似画面/名称/标签猜链——反例断言；(4) 不自动搬动已落盘原图。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4356（index=482）choice=B，rule 3 段；正文所引 app/source_review.py 旧源码路径按 R275_后发工程决定 §4 只作来源记录；M4 回填（2026-11-09）判已实现：乙——relink＝解除旧链＋建立新链两动作（缺证不猜 PID），原 Y 作品与审计记录保留（yid 列改写留 before 快照可撤销，append-only 证据不删）。测试：tests/integration/attribution/decisions.test.js:50（482 纠错建新链解除旧链；原 Y 审计保留；缺证不猜 PID）、:268（482/492 撤销恢复完整作用范围）",
+      "ev": "tests/integration/attribution/decisions-correct.test.js:11；tests/integration/attribution/decisions-undo.test.js:58",
       "status": "已实现"
     },
     "483": {
       "id": "G-CAND-504",
       "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:193-225 artist_label（action=block :210-221：:217 只清错误归属、:221 屏蔽后保留待核 status 保持 open；action=confirm_artist :198-209 建正确关联、受 495 闸门 :200）→ ownership.applyOwnerDecision",
       "plan": "验四点：(1) 有足够身份/署名/来源证据证明正确画师时，可建立正确关联并取消对错误画师的展示与归属——用例断言；(2) 原始 Y 作品、核验与标签证据不删除——快照断言；(3) 证据不足时只屏蔽被确认错误的归属并保留待核，不凭同音标签、社团合作、错误别名或单张作品认定另一画师账号——反例断言；(4) 该纠错不扩展为账号所有作品改名或文件自动迁移。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4366（index=483）choice=B，rule 3 段；M4 回填（2026-11-09）判已实现：甲（不凭标签同音/社团合作/错误别名/单张作品自动认定——无任何自动认定路径，缺证只屏蔽）＋乙（撤销错属与建立正确关联两动作经端点 #4）。测试：tests/integration/attribution/decisions.test.js:76（483 正确关联取消错属；证据不足仅屏蔽待核）",
+      "ev": "tests/integration/attribution/decisions-correct.test.js:37",
       "status": "已实现"
     },
     "484": {
@@ -738,21 +738,21 @@
       "id": "G-CAND-508",
       "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:170-191 work_coop 确认（:174 一页依据 page 留痕、:181 范围＝numericSubjectPid 同一 PID 即 attribution 行本身、:185 applyOwnerDecision 按同 PID 生效）",
       "plan": "验三点：(1) 人工在一条核对记录上确认合作/多画师后，结论按相同真实 PID 适用于该 PID 全部页面，不要求逐页收集证据——扩展用例；(2) 扩展范围仅该 PID 与本次审核关联的合法画师/真实作者身份，不同 PID、无证据跨来源 UID、另一账号与社团成员关系不因此成立——反例断言；(3) 原始一页触发依据与人工决定可审计。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4406（index=487）choice=USER_LATER_REVISE，rule 3 段；本条为同批 G-CAND-502（seq 481）的后发反转，两者并存时以本条为准；M4 回填（2026-11-09）判已实现：乙——单页结论扩展同 PID 全页（归属行按 pid 存取，一次确认即全 PID 生效；无需逐页证据，G502 门槛按本条废除）、范围反例不涉他 PID。测试：tests/integration/attribution/decisions.test.js:153（487 单页确认扩展全 PID；范围反例不涉他 PID）",
+      "ev": "tests/integration/attribution/decisions-confirm.test.js:78",
       "status": "已实现"
     },
     "488": {
       "id": "G-CAND-509",
-      "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:243-248 source_link unlink-only 分支（:247 仅解除 setYid:null、:248 结项不以找到正确 PID 为前提）；解除不被 495 闸门阻断（review.js:53 注记口径、tests/integration/attribution/decisions.test.js:322）",
+      "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:243-248 source_link unlink-only 分支（:247 仅解除 setYid:null、:248 结项不以找到正确 PID 为前提）；解除不被 495 闸门阻断",
       "plan": "验三点：(1) 人工确认当前 YID→PID 绑定有错时，即使不知正确 PID 也可立即解除，不以找到正确 PID 为解除前提——用例断言；(2) 有可信正确 PID 时按 G-CAND-503 同批执行改正并建新链，否则只解除、正确图源保持未知/待核——分支断言；(3) 不从标签、相似画面或备注自动推断新 PID；旧 Y 作品与原始证据保留。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4416（index=488）choice=USER_LATER_CLARIFY，rule 3 段；M4 回填（2026-11-09）判已实现：乙——解除与替换分离两条路径（unlink 只解除、relink 才建新链），旧 Y 作品与原始证据保留。测试：tests/integration/attribution/decisions.test.js:171（488 无正确 PID 仅解除；不自动推断新 PID）、:322（488/495 人工解除不被闸门阻断）",
+      "ev": "tests/integration/attribution/decisions-correct.test.js:79；tests/integration/attribution/decisions-gate.test.js:30",
       "status": "已实现"
     },
     "489": {
       "id": "G-CAND-510",
       "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:267-283 account_ownership confirm（人工确认即绑定：:279 writeBinding identity/binding.js 唯一写路径、origin=manual；:275 对象反例 unknown_artist 不误绑）",
       "plan": "验三点：(1) 人工在「为画师另一账号」审核中确认该真实 UID 为画师另一账号时，直接建立画师级账号绑定，不再要求额外独立核验或另行审批——路径断言；(2) 绑定对象仅此次确认的账号 UID 与该画师身份，不把他人 UID、共同创作或社团身份当账号归属——反例断言；(3) 跨画师同 UID 冲突仍按 G-CAND-63 同批人工核验，不允许无操作记录的静默合并。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4426（index=489）choice=USER_LATER_REVISE，rule 3 段；本条为同批 G-CAND-505（seq 484）核验门槛的后发放宽，两者并存时以本条为准；M4 回填（2026-11-09）判已实现：乙——人工确认即建立画师级账号绑定（484 核验门槛的后发放宽以本条为准），经绑定唯一写路径。测试：tests/integration/attribution/decisions.test.js:191（489 确认即账号级绑定；对象反例不误绑）",
+      "ev": "tests/integration/attribution/decisions-confirm.test.js:96",
       "status": "已实现"
     },
     "490": {
@@ -787,21 +787,21 @@
       "id": "G-CAND-515",
       "loc": "端点 #4（src/server/attribution/routes.js:43）→ src/server/attribution/review.js:125-131 pause 分支（status 保持 open 留待办、无授权副作用——不写归属/绑定）；未处理计数＝:455 countItems（端点 #1 返回）；UI＝src/web/review/ReviewItem.vue:43（「暂不处理」选项）＋ReviewWorkbench.vue:29（待核计数）",
       "plan": "验三点：(1) 选择「暂不处理」的记录继续留在既有普通待核/待办列表并计入未处理数量，不单设「稍后处理」分组——集合与计数断言；(2) 该结论不授权确认合作整 PID、账号归属、YID↔PID 修正、Y 标签纠正或社团目录下载——副作用断言；(3) 记录原始来源链接、疑点与审核状态，后续可重新查看、选择既有合法结论并编辑备注。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4479（index=494）choice=A / KEEP_STANDARD_PENDING_AND_COUNT_UNPROCESSED，rule 3 段；M4 回填（2026-11-09）判已实现：乙——「暂不处理」继续保留于既有待核列表并计入未处理数量（open 计数），无授权副作用。测试：tests/unit/attribution/review.test.js:73（494 暂不处理：留待办并计数、无授权副作用）、tests/integration/attribution/decisions.test.js:398（494 暂不处理留待办并计数；无授权副作用反例）",
+      "ev": "tests/integration/attribution/decisions-gate.test.js:1",
       "status": "已实现"
     },
     "495": {
       "id": "G-CAND-516",
       "loc": "受理前提＝src/server/attribution/review.js:89-92（source_conflict 证据必填 :91 evidence_required）；闸门唯一判定点＝src/server/attribution/ownership.js:65 assertNotConflictPaused（repository hasOpenConflict），覆盖归属类结论路径（review.js:56-60 assertNotGated）；人工裁决＝review.js:306-313（source_conflict confirm 为唯一合法关闭路径，裁决后闸门恢复）；原始证据可回查＝evidence append-only",
       "plan": "验四点：(1) 同一作品的来源 ID、原始标签、作者 UID、历史人工结论出现实质矛盾且影响归属时，暂停据此作出新归属决定并转入人工冲突核查，不静默覆盖旧结论——冲突用例；(2) 原始作品、候选链接、历史记录、已知正确/错误关联及出处可回查；争议 P 关联不得展示为已确认来源——快照断言；(3) 无冲突的独立记录不被无差别全局停止——反例断言；(4) 本次只要求人工核查与裁决，不新增默认 AI 建议或自动裁决。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4489（index=495）choice=A / CONFLICT_PAUSE_NEW_OWNERSHIP__HUMAN_REVIEW，rule 4 段；M4 回填（2026-11-09）判已实现：乙——冲突检测（open source_conflict 即拒新增可信归属）与人工裁决队列（受理/列表/裁决关闭）；闸门覆盖实际受影响目标（relink 新旧两个 pid）；无冲突不受累。测试：tests/unit/attribution/review.test.js:24（495 冲突闸门单元面）、tests/integration/attribution/decisions.test.js:343（495 人工裁决关闭）、:418（495 冲突暂停新归属／原始证据可回查／无冲突不受累）、:303（495/482 闸门覆盖实际受影响目标）",
+      "ev": "tests/integration/attribution/decisions-gate.test.js:51；tests/integration/attribution/decisions-gate.test.js:1；tests/integration/attribution/decisions-gate.test.js:11",
       "status": "已实现"
     },
     "496": {
       "id": "G-CAND-517",
       "loc": "端点 #2 受理（src/server/attribution/routes.js:30，kind=society_tag_conflict）＋端点 #4（routes.js:43）→ src/server/attribution/review.js:284-305（:289 societyId 必填 missing_society、:290 unknown_society 不默认、:301 setArchiveSociety 人工指定唯一社团、:303 裁决同时解除同作品 open source_conflict）→ ownership.js:17 archiveSocietyId 唯一写入",
       "plan": "验四点：(1) 一件作品出现多个互相冲突的候选社团标签时不得自动任选、不得复制到多个社团目录——反例断言；(2) 人工在下载前凭足够证据核实唯一应归属社团时，可在既有审核/纠错流程指定该社团并解除争议后继续下载——用例断言；(3) 证据不足时保持待核实并阻止按未确认社团目录下载，不默认第一标签、最高匹配、成员社团或画师文件夹，不凭未批准 AI 建议改写——反例断言；(4) 记录本次作品、原始候选社团、依据、唯一归档目标与操作者，遵守真实撤销与审计；不授予迁移/删除/改名既有文件权限。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4500（index=496）choice=B / HUMAN_EVIDENCE_VERIFIED_SINGLE_GROUP_BEFORE_DOWNLOAD，rule 4 段；M4 回填（2026-11-09）判已实现：乙——人工指定唯一社团（无默认第一标签/最高匹配/成员社团/画师文件夹，无 AI 未批准直改路径——societyId 必填 400 即结构证明）、解除争议后才可下载（裁决解除 open 冲突）。测试：tests/integration/attribution/decisions.test.js:369（496/495 人工指定唯一社团＝合法裁决：不被闸门阻断且解除对应 source_conflict）、tests/integration/attribution/reception.test.js:44（society_tag_conflict 受理）",
+      "ev": "tests/integration/attribution/decisions-confirm.test.js:126",
       "status": "已实现"
     },
     "497": {
@@ -822,7 +822,7 @@
       "id": "G-CAND-520",
       "loc": "已交付定位器与工作台：src/web/shell/routes.js:4 parseHash（三种精确 hash 形态：#/review、#/review/:itemId、#/review/?issue=<id>；:10 itemId 精确、:16 不可解析编码回 home 不猜测、:19 非精确回 home）＋src/web/main.js（hashchange 挂载、parseHash 唯一解析）＋src/web/review/ReviewWorkbench.vue（定位选中、未找到态 review-not-found＋列表退路、不默认结论）；F13 提醒卡片（点击提醒进入的入口本体）归 B08 右侧重要区",
       "plan": "验四点：(1) 点击右侧重要区某条归属/来源冲突待核提醒，直接打开既有审核页并定位该提醒对应的真实记录、目标 YID/PID 与实际画师身份，不先弹二次摘要页——深链用例；(2) 提醒须携带或可安全解析为具体记录标识，不以猜测 PID 或显示名称匹配另一条记录——反例断言；(3) 记录不存在、被删除、失效、已撤销或越权时显示未找到/不可用并保留打开审核列表的退路，不静默定位错误画师或默认作出结论——错误路径用例；(4) 跳转只做导航与定位，不自动选结论、改身份、标已解决或启动抓取下载。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4533（index=499）choice=A / RIGHT_IMPORTANT_AREA_DIRECT_OPEN_EXISTING_REVIEW__EXACT_RECORD，rule 4 段；跨批引用登记：源 seq 499｜目标 seq 458（G479，顶栏七入口）｜B05；源 seq 499｜目标 seq 1052（G28，右侧分区）｜B08；源 seq 499｜目标 seq 1092（S04）｜B04；M4 回填（2026-11-09）判待依赖[B08]：乙——本批已交付含生产链（main.js hashchange → parseHash → App.vue 的 <ReviewWorkbench v-if=\"route.page === 'review'\" :route=\"route\" /> 挂载 → 工作台定位器；184 入口已携同一 issue 进工作台路由）；完整功能（F13 提醒卡片点击进入＝深链入口本体）须 B08 提供：原文条款＝G520 后发裁决点击提醒进入已有审核页定位、G28 右侧分区（seq 1052，跨批登记见上），B08 交付范围＝提醒卡片域注册。未找到/不可用态与退路已交付（不静默定位错误画师、不默认结论）。测试：tests/unit/web/routes.test.js:7（499 三种精确形态解析）、:16（499 定位器不猜测匹配）；e2e tests/e2e/review-workbench.spec.js:109（深链 itemId 精确选中）、:118（深链 issue 精确匹配）、:125（未找到退路）",
+      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4533（index=499）choice=A / RIGHT_IMPORTANT_AREA_DIRECT_OPEN_EXISTING_REVIEW__EXACT_RECORD，rule 4 段；跨批引用登记：源 seq 499｜目标 seq 458（G479，顶栏七入口）｜B05；源 seq 499｜目标 seq 1052（G28，右侧分区）｜B08；源 seq 499｜目标 seq 1092（S04）｜B04；M4 回填（2026-11-09）判待依赖[B08]：乙——本批已交付含生产链（main.js hashchange → parseHash → App.vue 的 <ReviewWorkbench v-if=\"route.page === 'review'\" :route=\"route\" /> 挂载 → 工作台定位器；184 入口已携同一 issue 进工作台路由）；完整功能（F13 提醒卡片点击进入＝深链入口本体）须 B08 提供：原文条款＝G520 后发裁决点击提醒进入已有审核页定位、G28 右侧分区（seq 1052，跨批登记见上），B08 交付范围＝提醒卡片域注册。未找到/不可用态与退路已交付（不静默定位错误画师、不默认结论）。测试：tests/unit/web/routes.test.js:7（499 三种精确形态解析）、:16（499 定位器不猜测匹配）；e2e tests/e2e/review-workbench-list.spec.js:23（深链 itemId 精确选中）、:118（深链 issue 精确匹配）、:125（未找到退路）",
       "status": "待依赖",
       "depends": [
         "B08"
@@ -852,10 +852,10 @@
     },
     "505": {
       "id": "G-CAND-526",
-      "loc": "已交付：artist-panel/SearchCandidates.vue:6-47（候选区：名称/平台/UID/主页，缺主页写「主页未核实」:18；「查看依据」展开 :19-32 含强/弱证据、空依据如实说明、冲突说明；`candidateId` 缺失显示「未产生待确认候选」:42）+ :53-56 `OUTCOME_TEXT`（uncertain/unreachable 如实）+ :82-100 `confirm`（固定 `POST /api/binding-candidates/:id/confirm`，失败如实报错）+ ArtistPanel.vue:51-56 宿主 + :367-389 `identifyByUrl`（`POST /api/identify` 单次）；数据由 identity/identify.js:34-43 `candidateResult` 与 :88-107 `resolve` 真实产出。整改 r5 改判：未实现——真实 UI 链路无法进入人工确认：UI 唯一 `/api/identify` 调用方 ArtistPanel.vue:370-374 只提交 `{ url }`（不带 artistId），identify.js:84-85 该分支返回的 candidate 不带 candidateId（candidateId 仅 :97 artistId 分支经 binding.js:156-160 `autoAssociate` 弱证据产出，`addCandidate` 全仓唯一调用点 binding.js:159），SearchCandidates.vue:35 仅 `v-if=\"c.candidateId\"` 才渲染「确认绑定」；全 src/web 检索无其他真实入口。缺「真实 UI 到人工确认」一步属本批内部义务（§6.1(c) 不成立，与 seq 474 同型）；已交付组件侧部分不变。",
-      "plan": "验四点：(1) 多候选时在既有候选结果区默认只显示可信名称、来源平台、稳定账号 ID、可靠主页链接等基本信息，并提供「查看依据」展开入口——渲染断言；(2) 展开显示真实已有的身份匹配依据、信息来源与冲突/不确定性，收起不影响选择状态——交互用例；(3) 仅展示本地记录与已合法获取并核实的来源信息，不存在的来源/UID/主页/关联标为未知或不可核实，不伪造已核实结论——反例断言；(4) 展开不触发全库抓取或绕过认证限流，不新建独立绑定工作台、不改后端身份算法与自动绑定门槛。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4601（index=505）choice=A / OLD_UI_04_CANDIDATE_SUMMARY_EXPAND_EVIDENCE_ON_DEMAND，rule 5 段；跨批引用登记：源 seq 505｜目标 seq 405（G422，150ms Ease-out）｜B04；正文所称「保持旧有名称/UID/PID/YID/链接查找」的旧版行为细节属旧项目基线，见缺件登记；裁定三逐字原文（用户 2026-11-04，口径确认，非新规则）：界面不驱动抓取——界面操作不触发网络请求，只读本地记录（这是 02 既有规则 G526/G133/G4 的执行口径，登记为口径确认）。\nM5 回填(2026-11-09)：①「默认只显示基础核对信息、按需展开依据、收起不影响选择」（乙）＝summary + expanded；②「只展示本地记录与已核实信息，不存在的标未知/不核实，不伪造结论、弱证据不自动合并」（甲）＝字段直显、无推断分支；③「继承既有查找/人工确认/入库反馈」（乙）＝identify/confirm 真实端点；④「500px 侧栏内结果区、通用明暗可读、不恢复主导航/顶栏入口」（甲）＝候选区在侧栏内。用例 source-manager 505 ×2。\n整改 r5(2026-11-10)：撤销已实现——e2e source-manager.spec.js:135-158 系注入带 candidateId 的响应，只证明组件能消费该响应，不证明真实链路可达；M5 回填③「继承人工确认」表述作废（组件侧交付仍真实）。",
-      "status": "未实现"
+      "loc": "src/server/identity/identify.js:10；src/web/artist-panel/ArtistPanel.vue:1",
+      "plan": "核对真实多候选连入手动确认、按需展示可核实依据以及不确定时的反馈。",
+      "ev": "tests/e2e/artist-panel/source-manager.spec.js:133；tests/e2e/artist-panel/source-manager.spec.js:206；tests/e2e/artist-panel/835-identify-search.spec.js:7",
+      "status": "已实现"
     },
     "506": {
       "id": "G-CAND-527",
@@ -894,13 +894,10 @@
     },
     "511": {
       "id": "G-CAND-532",
-      "loc": "已交付：shell/store.js:71-73 `setViewingArtist` + artist-panel/ArtistPanel.vue:63 `:solo=\"entry.type === 'artist' && entry.artistId === ui.viewingArtistId\"` + :514-516 `onSolo`（名称点击）+ ArtistRow.vue:151-154 `.artist-row--solo{outline:1px solid}`（中性 currentColor，与勾选无耦合）。待依赖 @B05：瀑布流「点击画师名称→只看该画师作品」的视图切换与结束路径（本批未建，轮廓触发目前只到状态位）。",
-      "plan": "验四点：(1) 处于某画师独立作品视图时，该真实画师身份对应的行加轻薄轮廓，随查看对象转移或移除，不出现多行同时标记——状态用例；(2) 轮廓不代表勾选：复选框仍只表示勾选集合，点名称单独查看不增删勾选，勾选/多选/筛选/滑块定位不触发轮廓——隔离断言；(3) 轮廓为中性焦点语义，不用红/蓝表达故障或扫描，不遮挡错误提示、不抢事件、不盖勾选框——样式断言；(4) 仅在实际单独查看生效时显示；搜索命中、排序、清空、悬停、键盘定位、列表滚动、拖滑块、点主页、开浮层、开来源管理、切换勾选均不误触发——反例枚举。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:4672（index=511）choice=A / F17_LIST_06_SOLO_VIEWED_ARTIST_ROW_THIN_OUTLINE_DISTINCT_FROM_CHECKBOX_AND_STATUS，rule 5 段；跨批引用登记：源 seq 511｜目标 seq 405（G422）｜B04；源 seq 511｜目标 seq 464（G485）｜B05\nM5 回填(2026-11-09)：①「处于独立作品视图时给该真实身份行轻薄轮廓、随对象转移、不出现多行同时标记」（乙，视图切换缺）＝单值 state + 精确 artistId 比对；②「勾选与单独查看严格分离」（乙）＝outline 与 checkbox 无耦合，勾选/多选不写 viewingArtist；③「中性色不用红/蓝、不遮错误、不抢事件、不盖勾选框」（乙）＝1px currentColor outline；④「条件取消时移除、重新合法可见再显示、不转移邻居」（乙，取消路径缺）＝随结果集查找自然消失/重现。三条件：(a) 轮廓与状态位已交付；(b) 生产链 ArtistRow.vue:36 → ArtistPanel.vue:514-516 → :63；(c) B05 承接视图切换与结束（目标 seq 待 B05 建账回填）。用例 panel-shell 511。",
-      "status": "待依赖",
-      "depends": [
-        "B05"
-      ]
+      "loc": "src/web/artist-panel/ArtistPanel.vue:1；src/web/artist-panel/ArtistRow.vue:1",
+      "plan": "核对真实单独查看目标的细轮廓随身份转移，与勾选集合独立。",
+      "ev": "tests/e2e/artist-panel/panel-shell.spec.js:243；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "status": "已实现"
     },
     "512": {
       "id": "G-CAND-533",

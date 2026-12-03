@@ -31,13 +31,10 @@
     },
     "105": {
       "id": "G-CAND-111",
-      "loc": "src/web/shell/similarity-badge.js:4; src/web/shell/similarity-notifications.js:27; src/web/shell/similarity-notifications.js:165; src/web/shell/NotificationSidebar.vue:30",
-      "plan": "勾选范围变更与后台轮次事实实时计算数字和红绿空态。完整任务集合仍待范围级事实。",
-      "ev": "tests/unit/web/105-similarity-badge.test.js; tests/unit/web/1089-similarity-badge-scope.test.js; tests/unit/web/810-similarity-background.test.js; tests/unit/web/105-a01-reselection.test.js; tests/unit/web/1054-similarity-restart.test.js",
-      "status": "待依赖",
-      "depends": [
-        "@B05 范围级任务事实，含未开轮待办、并行轮次和残留"
-      ]
+      "loc": "src/web/shell/notification-text.js:8；src/server/similarity/runner.js:33",
+      "plan": "核对选中范围与实时任务的数字徽标和配色、完成条件、失败重试和空态。",
+      "ev": "tests/unit/web/1053-similarity-important-order.test.js:8；tests/unit/web/sup-01-deselection-badge.test.mjs:5；tests/unit/web/1054-a01-run-fence.test.js:74",
+      "status": "已实现"
     },
     "810": {
       "id": "GM-321",
@@ -111,24 +108,17 @@
     },
     "1053": {
       "id": "G29",
-      "loc": "src/server/notifications/zone-registry.js:16; src/server/notifications/cards.js:38; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:36; src/server/wiring/notification-domain.js:44; src/web/shell/notification-model.js:62; src/web/shell/NotificationSidebar.vue:107; src/server/notifications/zone-registry.js:55; src/web/shell/NotificationSidebar.vue:179",
-      "plan": "重要区固定排序 A02>A01>A15>A09。A01 已接核实后的轮次事实，与真实 A02/A15 共用排序。恢复模式的 A09 仍无 F13 提供方。",
-      "ev": "tests/unit/notifications/1053-important-order.test.js; tests/integration/notifications/1053-dpy-and-candidate-providers.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/unit/web/1056-notification-order-grouping.test.js; tests/unit/web/1059-sidebar-single-scroll.test.js; tests/unit/web/1053-similarity-important-order.test.js",
-      "status": "待依赖",
-      "depends": [
-        "@B07/@B12 A09 恢复模式事实尚未接入 F13"
-      ]
+      "loc": "src/server/notifications/cards.js:39；src/server/notifications/cards.js:52",
+      "plan": "A09 后端真实恢复通知已实现，损坏模式 UI 当前只挂载恢复页，整条 F13 显示义务缺浏览器证据（CLOSING-1 r1 W-02）。",
+      "ev": "tests/unit/notifications/1053-live-recovery-order.test.mjs:5；tests/integration/notifications/1053-recovery-feed.test.mjs:8；tests/unit/web/1053-similarity-important-order.test.js:8",
+      "status": "未实现"
     },
     "1054": {
       "id": "G30",
-      "loc": "src/server/notifications/cards.js:16; src/server/notifications/cards.js:30; src/server/wiring/login-facts.js:27; src/server/wiring/notification-domain.js:10; src/web/shell/notification-model.js:15; src/web/shell/store.js:145; src/web/shell/NotificationSidebar.vue:188; src/web/shell/similarity-notifications.js:165",
-      "plan": "A01 按画师合并，完成原位保留至手动清理。重启重取当前关注与已知活动画师的运行轮，已完成历史仅保留在本次运行。未发现的范围外活动轮及 A09 事实待供方。",
-      "ev": "tests/unit/notifications/1054-merge-and-snooze.test.js; tests/integration/notifications/1054-rebuild-after-restart.test.js; tests/integration/notifications/1054-login-restart.test.js; tests/integration/notifications/1048-crawl-failure-provider.test.js; tests/unit/web/1055-notification-unread-lifecycle.test.js; tests/unit/web/1058-notification-visible-read.test.js; tests/unit/web/1054-similarity-restart.test.js; tests/unit/web/1054-a01-run-fence.test.js",
-      "status": "待依赖",
-      "depends": [
-        "@B05 启动时未知且不在勾选或查看范围内的活动轮发现",
-        "@B07/@B12 A09 恢复模式事实尚未接入 F13"
-      ]
+      "loc": "src/server/notifications/cards.js:17；src/server/notifications/cards.js:52",
+      "plan": "核对同对象同问题合并、结项保留、重启重新读取活动事实和已处理历史不恢复。",
+      "ev": "tests/unit/notifications/1054-merge-and-snooze.test.js:10；tests/integration/notifications/1054-rebuild-after-restart.test.js:8；tests/integration/notifications/1054-login-restart.test.js:25；tests/integration/notifications/1053-recovery-feed.test.mjs:8",
+      "status": "已实现"
     },
     "1055": {
       "id": "G-N05-N08",
@@ -167,13 +157,10 @@
     },
     "1089": {
       "id": "G-CAND-111",
-      "loc": "src/web/shell/similarity-badge.js:4; src/web/shell/similarity-notifications.js:27; src/web/shell/similarity-notifications.js:165; src/web/shell/NotificationSidebar.vue:30",
-      "plan": "与 seq 105 共用 A01 徽标及同一计算。读面缺口同 seq 105。",
-      "ev": "tests/unit/web/1089-similarity-badge-scope.test.js; tests/unit/web/105-similarity-badge.test.js; tests/unit/web/810-similarity-background.test.js; tests/unit/web/105-a01-reselection.test.js; tests/unit/web/1054-similarity-restart.test.js",
-      "status": "待依赖",
-      "depends": [
-        "@B05 范围级任务事实，含未开轮待办、并行轮次和残留"
-      ]
+      "loc": "src/web/shell/notification-text.js:8；src/server/similarity/runner.js:33",
+      "plan": "核对选中范围与实时任务的数字徽标和配色、完成条件、失败重试和空态。",
+      "ev": "tests/unit/web/1053-similarity-important-order.test.js:8；tests/unit/web/sup-01-deselection-badge.test.mjs:5；tests/unit/web/1054-a01-run-fence.test.js:74",
+      "status": "已实现"
     },
     "1103": {
       "id": "S10-2",

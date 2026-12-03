@@ -31,9 +31,9 @@
     },
     "65": {
       "id": "G-CAND-71",
-      "loc": "甲类（否定+保留，分支 D 甲——保留型不要求生产调用链）。①无标签历史版本记录：work_meta 为当前值容器（PRIMARY KEY work_id，009_platform.sql:40-45），迁移枚举 001—009 无任何标签历史/版本历史表，全仓无历史行写入路径；②「继续于正常再访问时按GM209/309更新当前标签」＝保留型，载体＝works/metadata.js 当前值覆盖实现（applyVisit 只写 work_meta 单表、无历史行；B02 方案卷一文件表指名交付）——该运行面的判定归 seq 604/609 行（单一事实单一表示），本行不重复表示；③保留必要任务日志＝platform-facts.jsonl 事实载体（fact-journal.js，生产落盘）；④不主动重访旧作品＝缺席可证（服务端无定时器/回访任务类型，扫描见 seq 605）。",
-      "plan": "验四点：(1) 管理资料模式中不存在以标签快照为行的历史版本表/修订表，也不存在逐次追加标签变更的写入路径——模式清单与写库调用点枚举，标签变更只产生当前值覆盖；(2) 标签更新只发生在该作品被后续正常抓取访问时——构造只读一次、不再访问的样本，断言库内保持旧值且无主动补抓请求；(3) 任务日志保留可追溯的访问与更新条目（条数大于 0，含作品与来源标识），日志本身不构成历史版本；(4) 调度器任务类型清单中不存在针对旧作品的回溯抓取类型——任务类型枚举断言。",
-      "ev": "ev：src/server/platform/works/metadata.js:1-5 头注（逐字：「work_meta 是当前值容器（PRIMARY KEY work_id），无历史表（65）；写入只在正常抓取再次访问时机（604 (5)/609 (1)），无批量回访入口（605 (1)——调度任务类型负向断言见 refresh 用例）。」）；src/server/db/migrations/009_platform.sql:39-45（逐字：「-- 604/605/609/65/611：当前值覆盖，无历史表（65）、只落单源标签（611）。」「CREATE TABLE work_meta ( work_id INTEGER PRIMARY KEY REFERENCES work(id), tags_json TEXT, meta_source TEXT, updated_at INTEGER NOT NULL );」）。",
+      "loc": "src/server/db/migrations/009_platform.sql:40；src/server/platform/works/metadata.js:64",
+      "plan": "核对正常重访覆盖管理标签且无历史版本表。",
+      "ev": "tests/unit/platform/works-metadata.test.js:33；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
       "status": "已实现"
     },
     "76": {
@@ -154,10 +154,10 @@
     },
     "102": {
       "id": "G-CAND-108",
-      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝详情临时缓存 TTL 起点（24 小时自成功保存校验起算）。跨批引用三列：源 seq 102 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
-      "plan": "验四点：(1) 起算点＝完整高清详情临时图成功保存且校验完成之刻，时长固定 24 小时——冻结时钟用例分别断言到期前 1 秒可命中、到期后不可命中；(2) 反复访问不续期：第 23 小时命中后到期时刻不变（访问前后到期时间戳比对相等）；(3) 合法完整替换是唯一起点重置：重新下载并完整校验通过后替换，新起点自替换起算；非完整/非法替换不得重置（与 seq 103 未完成丢弃、seq 101 半文件伪装共用负向用例）；(4) 使用中安全延期回收（显示句柄占用时延期，判据与 seq 101 行 (2) 同一实现）；适用面不含正式原图与长期封面（负向：这两类不受本 TTL 作用）。判未实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=102（id 行 :657）choice=A，topic 自标 R09-DETAIL-CACHE-TTL-01；ledger/rules.jsonl seq 102 textSha256=ae980db1…；与 seq 1086（DOMAIN_LOCKED.json:1 list[20]，decision_ref=G-CAND-108、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界：本行裁 TTL 起点/续期/重置语义，seq 101 裁窗口使用与到期回收、seq 103 裁退出丢弃、seq 104 裁命中免验；24 小时数值与 seq 101/104 各取本文、彼此一致；src/ 未建",
-      "status": "未实现"
+      "loc": "src/server/preview/cache.js:15",
+      "plan": "核对成功写入起固定 24 小时，读命中不续期，过期取新图。",
+      "ev": "tests/integration/preview/preview-cache.test.js:135",
+      "status": "已实现"
     },
     "103": {
       "id": "G-CAND-109",
@@ -248,10 +248,10 @@
     },
     "604": {
       "id": "GM-209",
-      "loc": "已交付（符号面）：变则更新当前值实现（metadata.js applyVisit:20-35：只写 work_meta 单表——不触发原图重下、不新增重复作品行；缺 tags 的访问不写 tags_json——平台未提供的字段不清空不凭空补齐）。未交付（乙缺链）：再访问运行链不经过 metadata——生产再访问链 refresh→fetchIllustRecords→admission 全程无 applyVisit/applyTagsFromVisit 调用（verify-readers：两符号 TEST_ONLY src=0）；P 单图元数据取数面 fetchIllust 亦无生产调用方。「不做旧作品定期全量回访」甲段缺席可证（见 seq 605）。乙段缺链 → 未实现。",
-      "plan": "验五点：(1) 再次访问时若标签或其它真实存在的元数据与库内不同，库内值更新为新值——构造标签增删改样本逐字段比对；(2) 更新不触发原图重下、不新增重复作品行——更新前后下载任务计数与作品行数不变；(3) 平台未提供的字段不得被清空或凭空补齐——缺字段样本断言库内保留原值且无占位写入；(4) 不存在定期全量回访旧作品的调度——任务类型枚举无回溯或定期重访类任务，判据与 seq 605 同源；(5) 更新只发生于正常抓取再次访问的时机，不额外触发——只读一次不再访问的对照样本库内不变。判未实现",
-      "ev": "ev：src/server/platform/works/metadata.js:20-24（逐字：「function applyVisit({ workId, source, tags, now: at }) { return withTransaction(db, () => { const existing = getMeta(workId); const next = { tags_json: tags === undefined ? existing?.tags_json ?? null : JSON.stringify(tags), …」）；src/server/platform/refresh.js:76-79（逐字：「// 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。」「const newRecords = await records.fetchIllustRecords('P', uid, newIds, auth.accountUid); const result = await backfill.runBackfill('P', async () => newRecords);」——链上无 metadata 调用）；node tools/verify-readers.mjs：「TEST_ONLY createMetadata.applyVisit … src=0 tests=5」。",
-      "status": "未实现"
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64；src/server/platform/works/backfill.js:9",
+      "plan": "正常抓取重访已收录作品时更新真实变化字段，缺字段保留原值，并核对作品与下载任务未新增。",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:33；tests/unit/platform/works-metadata.test.js:46",
+      "status": "已实现"
     },
     "605": {
       "id": "GM-210",
@@ -283,24 +283,24 @@
     },
     "609": {
       "id": "GM-309",
-      "loc": "已交付（符号面）：标签再访问更新实现（metadata.js applyTagsFromVisit:40-55：写入前经 priority.pick('tag') 校验来源有效性，非最高源写入不生效、不另存不合并——611 同面）。未交付（乙缺链）：applyTagsFromVisit 全仓 0 生产调用方（verify-readers TEST_ONLY src=0）——生产再访问链（refresh→fetchIllustRecords→admission）无标签更新调用；P 标签取数面 fetchIllust 无生产调用方。乙段缺链 → 未实现（与 604 同判：判定＝运行链落点）。",
-      "plan": "验四点：(1) 标签变动后不立即改写，须在该作品被后续正常抓取访问时才覆盖——两个时点分别读库，第一次保持旧值、第二次为新值；(2) 覆盖后不重复下载图片、不新增重复作品记录——下载任务数与作品行数不变；(3) 标签来源按 seq 610/611 判据选取，本条不自行放宽为任取一源——同一作品多源标签样本对照；(4) 不额外全量重访旧作品（seq 605 继续有效）——任务类型枚举无回溯类。判未实现",
-      "ev": "ev：src/server/platform/works/metadata.js:49-55（逐字：「const top = priority.pick('tag', isValid); if (top !== source) { return { applied: false, topSource: top }; // 611：低优先来源标签不另存、不合并 } applyVisit({ workId, source, tags }); return { applied: true, topSource: top };」）；node tools/verify-readers.mjs：「TEST_ONLY createMetadata.applyTagsFromVisit … src=0 tests=8」「TEST_ONLY createPixivClient.fetchIllust (src/server/platform/adapters/pixiv.js:46) src=0 tests=2」。",
-      "status": "未实现"
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "plan": "正常重访以当前最高有效来源整套标签更新，核对无重复收录或重新下载。",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:33",
+      "status": "已实现"
     },
     "610": {
       "id": "GM-310",
-      "loc": "已交付（符号面）：标签维序表（009_platform.sql:58 种子 tag=Y,D,P）与解析（priority.js pick('tag', isValid)：按序取当前有效最高源，序表数据仅此一处表示、与图片维 P,Y>D 分表分维）。未交付（乙缺链）：pick/orderFor 全仓 0 生产调用方（verify-readers TEST_ONLY）——标签维消费链（applyTagsFromVisit，本身亦未接线）与名称维消费链（B05/B08）均未建；「不混淆图片展示来源P>Y>D、画师名称来源Y>D>P」＝三维分表种子结构可证（009:55-58 三行维度互异）。乙不成立 → 未实现。",
-      "plan": "验四点：(1) 标签维序表为 Y>D>P，取该序中当前可用的最高一源，不作跨源混合——三源全有、缺 Y、缺 Y 与 D 三组样本各断言所选源；(2) 只采用选中来源的标签集合，另一源标签不并入——标签集合与来源逐一对照；(3) 三个维度各自独立取序（图片展示 P>Y>D、画师名称 Y>D>P、标签 Y>D>P），同一作品在三维可落到不同来源——构造三维不同来源样本断言互不影响，颗粒度以 seq 1091 为准；(4) 不新增第四种维度，也不得把三维合并为单一序表——解析器接口与配置项枚举断言。判未实现",
-      "ev": "ev：src/server/db/migrations/009_platform.sql:55-58（逐字：「INSERT INTO source_priority (dimension, source, position) VALUES ('image', 'P', 0), ('image', 'Y', 1), ('image', 'D', 2), ('name', 'Y', 0), ('name', 'D', 1), ('name', 'P', 2), ('tag', 'Y', 0), ('tag', 'D', 1), ('tag', 'P', 2);」）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResolver.orderFor … src=0 tests=12」。",
-      "status": "未实现"
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "plan": "核对固定原有相对次序、有效来源降级、图片和标签维度无串改。",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57；tests/unit/platform/works-metadata.test.js:82",
+      "status": "已实现"
     },
     "611": {
       "id": "GM-311",
-      "loc": "已交付（符号面）：只落最高优先源标签的实现（metadata.js applyTagsFromVisit：isValid＝该 work 该源 work_source.status 未永久失效；top!==source 即不应用——不额外保存低优先平台标签、不合并各平台标签；来源关联与图片信息不因标签取舍改变——函数只写 work_meta 单表）。未交付（乙缺链）：同 609——applyTagsFromVisit 0 生产调用方，运行链未建。→ 未实现。",
-      "plan": "验三点：(1) 标签只落当前最高优先级可用来源那一套，低优先级来源的标签不另存于任何辅助表或字段——模式与写入点枚举，0 命中；(2) 不产生跨源合并结果：标签集合恒等于某一单源集合，不等于多源并集——多源样本集合相等性断言；(3) 标签取舍不改变来源关联与图片信息——取舍前后关联字段与图片标识快照比对。判未实现",
-      "ev": "ev：src/server/platform/works/metadata.js:37-48（逐字：「// 611 (1)(2)：只落当前最高优先级可用来源那一套标签（Y>D>P；P 为有效最高源时依序取用）。」「function applyTagsFromVisit({ workId, source, tags }) { const isValid = (candidate) => { … return row != null && row.status !== 'unavailable_confirmed'; };」）。",
-      "status": "未实现"
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "plan": "检查只持久化最高有效来源整组标签且不拼接，并保留来源关联和图片信息。",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57",
+      "status": "已实现"
     },
     "612": {
       "id": "GM-312",
@@ -311,10 +311,10 @@
     },
     "613": {
       "id": "GM-329",
-      "loc": "两段分判：甲段「保留作品、本地正式原图及既有标签，不额外发起历史标签补抓」缺席可证（全仓无标签补抓路径与 work* 删除路径，grep 证据同 seq 595；metadata 头注「永久失效后的标签保留与再访问整体替换（613）由既有值不动＋写入时按当时有效最高源自然成立」）。乙段「直到下一次正常抓取确实再访问该作品时，才按当时 Y>D>P 顺序取有效最高优先级来源的完整标签替换」＝替换动作须生产发生——载体 applyTagsFromVisit 0 生产调用方（同 609/611）；确认输入侧 isConfirmedDeletion 亦无生产消费链（availability 未接线）。乙段缺链 → 未实现。",
-      "plan": "验五点：(1) 原最高优先级来源被可靠确认永久删除或下架时，作品、本地正式原图、既有标签三者都保留——确认输入后读三处快照，均不变；(2) 不额外发起历史标签补抓——确认后请求日志中无该作品的标签补抓记录；(3) 只有该作品被后续正常抓取确实访问时，才按当时 Y>D>P 取有效最高源完整标签整体替换——两个时点分别读标签集合，替换为整体而非逐标签合并；(4) 暂时性 403、限流、网络或登录故障不进入本场景——故障注入后标签与状态均不变；(5) 不跨源拼接：替换后标签集合仍恒等于单一来源集合。判未实现",
-      "ev": "ev：src/server/platform/works/metadata.js:6-7 头注（逐字：「// 永久失效后的标签保留与再访问整体替换（613）由「既有值不动 + 写入时按当时有效最高源」自然成立。」）；src/server/platform/failure.js:48-52（逐字：「// 确认门（595/598/607/608 共用）：返回该观测是否构成「来源确认删除」。」「export function isConfirmedDeletion(outcome) { return classifyOutcome(outcome) === 'permanent'; }」）。",
-      "status": "未实现"
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "plan": "核对永久失效当下保留原标签与原图，无补抓；后续正常访问才按当前有效最高来源整体替换。",
+      "ev": "tests/unit/platform/works-metadata.test.js:94；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
+      "status": "已实现"
     },
     "811": {
       "id": "GM-119",

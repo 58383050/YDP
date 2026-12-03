@@ -31,7 +31,7 @@
     },
     "69": {
       "id": "G-CAND-75",
-      "loc": "src/server/platform/ui-pref-catalog.js:14; src/server/crawl/task-routes.js:49; src/server/preview/cache.js:23; src/web/shell/SettingsDialog.vue:197",
+      "loc": "src/server/platform/ui-pref-catalog.js:14; src/server/crawl/task-routes.js:49; src/server/preview/cache.js:23; src/web/shell/SettingsDrawer.vue:13",
       "plan": "B06 M3：注册 hd_preview_cache_max_bytes 正整数偏好键，preview/cache 动态容量淘汰且不中断在途/已打开预览，SettingsDialog 接线（GM-195 无手动清空）。",
       "ev": "tests/integration/preview/69-hd-cache-max-bytes.test.js; tests/integration/preview/preview-cache.test.js",
       "status": "已实现"
@@ -81,9 +81,12 @@
     "87": {
       "id": "G-CAND-93",
       "loc": "src/web/waterfall/CardActions.vue:28; src/server/library/routes.js:63",
-      "plan": "B06 M2：负向规则——不新增复制到额外壁纸整理文件夹入口。",
-      "ev": "tests/unit/download/87-no-wallpaper-copy.test.js",
-      "status": "已实现"
+      "plan": "核对额外壁纸整理文件夹复制入口缺席。单张已下载原图定位由 B05 seq 696 承载。",
+      "ev": "tests/unit/download/87-no-wallpaper-copy.test.js。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。复跑见 artifacts/acceptance/stage2-audit-r2.md:31，待 B05 seq 696 补齐浏览器定位证据。",
+      "status": "待依赖",
+      "depends": [
+        "B05"
+      ]
     },
     "89": {
       "id": "G-CAND-95",

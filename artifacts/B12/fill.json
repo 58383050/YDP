@@ -49,9 +49,9 @@
     },
     "835": {
       "id": "PF-007",
-      "loc": "src/server/identity/input-resolve.js:75,255（八种等价输入分派 resolveIdentifyInput、短链终点转作品与真实主页核对）；src/server/identity/identify.js:10,48（POST /api/identify）；src/server/platform/source-url.js:229（workLinkOf）；src/server/platform/failure.js:57（2xx challenge 统一分类）；src/server/http/routes.js:149（clientFor 生产装配）",
+      "loc": "src/server/identity/input-resolve.js:75,255（八种等价输入分派 resolveIdentifyInput、短链终点转作品与真实主页核对）；src/server/identity/identify.js:10,48（POST /api/identify）；src/server/platform/source-url.js:229（workLinkOf）；src/server/platform/failure.js:57（2xx challenge 统一分类）；src/server/http/routes.js:149（clientFor 生产装配）；src/shared/identify-id.js:2",
       "plan": "feature: P来源作者主页必须输入UID/主页而非作品PID status: NO_GRILL refs: Q1/Q2/Q74 note: 输入合法性和避免错误身份绑定的正确性要求",
-      "ev": "tests/unit/b12/835-input-kinds.test.mjs；tests/unit/b12/835-multi-candidate.test.mjs；tests/unit/b12/835-unresolved.test.mjs；tests/unit/b12/835-homepage-evidence.test.mjs；tests/integration/b12/835-short-link-work.test.mjs；tests/integration/b12/835-work-challenge.test.mjs；tests/integration/b12/835-declared-uid-conflict.test.mjs；tests/integration/b12/835-homepage-work-endpoint.test.mjs；tests/integration/platform/refresh-challenge.test.js",
+      "ev": "tests/unit/b12/835-input-kinds.test.mjs；tests/unit/b12/835-multi-candidate.test.mjs；tests/unit/b12/835-unresolved.test.mjs；tests/unit/b12/835-homepage-evidence.test.mjs；tests/integration/b12/835-short-link-work.test.mjs；tests/integration/b12/835-work-challenge.test.mjs；tests/integration/b12/835-declared-uid-conflict.test.mjs；tests/integration/b12/835-homepage-work-endpoint.test.mjs；tests/integration/platform/refresh-challenge.test.js；tests/unit/b12/835-compact-prefix-inputs.test.mjs:21；tests/e2e/artist-panel/835-identify-search.spec.js:7",
       "status": "已实现"
     },
     "836": {
@@ -867,9 +867,9 @@
     },
     "951": {
       "id": "FS003",
-      "loc": "src/web/artist-panel/panel-selection.js:6；src/web/shell/store.js:14；src/server/identity/repository.js:243",
-      "plan": "name: 画师选择、多选与筛选 decision: 业务能力已Locked保留或修改 links: 已归F05/F01的画师选择与筛选规则",
-      "ev": "tests/unit/web/panel-selection.test.js:1；tests/e2e/artist-panel/selection.spec.js:1",
+      "loc": "src/web/waterfall/WaterfallPage.vue:138；src/web/artist-panel/ArtistPanel.vue:355",
+      "plan": "核对单选、多选、名称筛选和主动变更勾选后的瀑布流重建。",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14；tests/e2e/artist-panel/selection.spec.js:80；tests/e2e/artist-panel/selection.spec.js:62",
       "status": "已实现"
     },
     "952": {
