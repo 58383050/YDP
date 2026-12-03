@@ -1,11 +1,12 @@
 import sharp from 'sharp';
 import { createServer } from 'node:http';
 import { listenFree } from '../../integration/_listen.js';
+import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createVisitAdmission } from '../../../src/server/platform/works/metadata.js';
 import { test, expect, shot } from '../fixtures/proof.js';
-import { seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
+import { PNG_2PX, seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
 
 test('R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 960 });
@@ -141,6 +142,68 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
     await expect(dialog.getByRole('button', { name: /^(显示|导出)$/ })).toHaveCount(0);
     await page.mouse.move(500, 500);
     await shot(testInfo, page, 'preview', { fullPage: false });
+  } finally {
+    await env.close();
+  }
+});
+
+test('41/668 R-13 Danbooru detail colors original tags and keeps the existing source label', async ({ page }, testInfo) => {
+  const env = await startWaterfallEnv();
+  try {
+    const artistId = env.seed.artist();
+    const round = env.seed.round();
+    const post = {
+      id: 501,
+      tag_string: 'artist_a touhou hakurei_reimu scenery highres',
+      tag_string_artist: 'artist_a',
+      tag_string_copyright: 'touhou',
+      tag_string_character: 'hakurei_reimu',
+      tag_string_general: 'scenery',
+      tag_string_meta: 'highres',
+      image_width: 800,
+      image_height: 600,
+    };
+    const origin = createServer((req, res) => {
+      if (!req.url.startsWith('/posts.json?')) {
+        res.writeHead(404).end();
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([post]));
+    });
+    const port = await listenFree(origin);
+    let admission;
+    try {
+      const client = createDanbooruClient({ origin: 'http://127.0.0.1:' + port });
+      const fetcher = createRecordFetcher({ clients: () => client });
+      const [record] = await fetcher.fetchAccountRecords('D', 'artist_a');
+      admission = createVisitAdmission(env.db).admitSourceRecord(record, { artistId, now: 1700000000000 });
+    } finally {
+      await new Promise((resolve) => origin.close(resolve));
+    }
+    env.seed.release({ roundId: round.id, artistId, source: 'D', workId: admission.workId });
+    env.seed.localFile({
+      artistId, relPath: 'artistA/501.png', bytes: PNG_2PX, versionId: env.seed.versionIdOf(admission.workId),
+    });
+    await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
+    await page.goto(env.baseUrl);
+    const card = page.getByTestId('waterfall-item-' + admission.workId);
+    await expect(card.getByTestId('card-source')).toHaveText('D 501');
+    await expect(card.getByTestId('preview-tags')).toHaveCount(0);
+    await card.getByTestId('card-cover').click();
+    const tags = page.getByTestId('preview-dialog').getByTestId('preview-tags');
+    for (const [tag, type, color] of [
+      ['artist_a', 'artist', 'rgb(255, 220, 176)'],
+      ['touhou', 'copyright', 'rgb(249, 213, 255)'],
+      ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
+      ['scenery', 'general', 'rgb(194, 231, 255)'],
+      ['highres', 'general', 'rgb(194, 231, 255)'],
+    ]) {
+      const chip = tags.getByTestId('preview-tag-' + tag);
+      await expect(chip).toContainText(tag);
+      await expect(chip).toHaveClass(new RegExp('tag_type_' + type));
+      await expect(chip).toHaveCSS('background-color', color);
+    }
+    await shot(testInfo, page, 'danbooru-tags', { fullPage: false });
   } finally {
     await env.close();
   }

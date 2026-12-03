@@ -8,6 +8,27 @@ import { toPostedAtMs } from './yandere.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
+function splitTags(value) {
+  return typeof value === 'string' ? value.split(/\s+/).filter(Boolean) : [];
+}
+
+function postTagFacts(post) {
+  const artists = splitTags(post.tag_string_artist);
+  const artistTag = artists.join(' ');
+  if (typeof post.tag_string !== 'string') return { artistTag };
+
+  const tags = splitTags(post.tag_string);
+  const categories = [
+    ['artist', artists],
+    ['copyright', splitTags(post.tag_string_copyright)],
+    ['character', splitTags(post.tag_string_character)],
+    ['general', splitTags(post.tag_string_general)],
+    ['general', splitTags(post.tag_string_meta)],
+  ];
+  const entries = categories.flatMap(([type, names]) => names.map((name) => [name, type]));
+  return { artistTag, tags, ...(entries.length ? { tagTypes: Object.fromEntries(entries) } : {}) };
+}
+
 export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {}) {
   async function getJson(path, egress) {
     const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
@@ -34,10 +55,9 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         outcome: res.outcome,
         works: list.map((p) => ({
           sourcePid: String(p.id),
-          artistTag: typeof p.tag_string_artist === 'string' ? p.tag_string_artist.split(/\s+/).filter(Boolean).join(' ') : '',
+          ...postTagFacts(p),
           contentKey: p.md5 ?? null,
           originUrl: p.source ?? null,
-          ...(typeof p.tag_string === 'string' ? { tags: p.tag_string.split(/\s+/).filter(Boolean) } : {}),
           fileUrl: p.file_url ?? null,
           fileSize: p.file_size ?? null,
           width: p.image_width ?? null,
