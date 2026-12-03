@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { loadConfig } from './config.js';
+import { loadLocalCredentialKey } from './credential-key.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
 import { startRecoveryServer } from './recovery/server.js';
 import { startCacheMaintenance } from './platform/cache-maintenance.js';
@@ -128,7 +129,7 @@ const observeSeam = {
 const platformLogin = createAccountLogin({
   db,
   repo: platformRepo,
-  credentialKey: config.credentialKey,
+  credentialKey: config.credentialKey ?? loadLocalCredentialKey(config.dataDir),
   publish: publishLoginFact,
   dataDir: config.dataDir,
   // 登录完成＝授权身份确立（二审 r4 D4）：只做端口资格登记（Cookie 归属授权账号）。
