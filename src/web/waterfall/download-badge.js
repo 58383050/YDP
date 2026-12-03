@@ -3,10 +3,19 @@
 // 共享结果，repository.js:131–151 出料），不二次判定本地文件。移走本问题，徽标输出失效；
 // 来源展示与三类外链在 source-display.js，不随本文件失效。
 
-// 状态角标（seq 645/652）：deleted→「图片已删除」（GM-026），downloaded→「已下载」。
-// [选择] 「已下载」文案原件未锁定，取与「图片已删除」同构的直述形态（替代：仅图标）。
+// 状态角标（seq 645/652/R-16）：本地成功→「已保存」，任务在办→入队中/排队中/下载中。
+// 失败→「失败」；已删→「图片已删除」（GM-026）。颜色由 data-status 在卡片样式取 tokens。
+const TASK_BADGE = Object.freeze({
+  waiting: { label: '入队中', kind: 'waiting' },
+  pending: { label: '排队中', kind: 'queued' },
+  running: { label: '下载中', kind: 'running' },
+  failed: { label: '失败', kind: 'failed' },
+});
+
 export function statusBadge(card) {
+  const task = TASK_BADGE[card?.taskState];
+  if (task) return task;
+  if (card?.downloadState === 'downloaded') return { label: '已保存', kind: 'downloaded' };
   if (card?.downloadState === 'deleted') return { label: '图片已删除', kind: 'deleted' };
-  if (card?.downloadState === 'downloaded') return { label: '已下载', kind: 'downloaded' };
   return null;
 }

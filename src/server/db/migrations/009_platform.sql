@@ -44,7 +44,7 @@ CREATE TABLE work_meta (
   updated_at INTEGER NOT NULL
 );
 
--- 1036/1091/76：三序表来源优先级种子（image=P,Y,D；name=Y,D,P；tag=Y,D,P）。
+-- 1036/1091/76：三序表来源优先级。种子由 migrate 在本事务中写入。
 CREATE TABLE source_priority (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   dimension TEXT NOT NULL CHECK (dimension IN ('image', 'name', 'tag')),
@@ -52,11 +52,6 @@ CREATE TABLE source_priority (
   position INTEGER NOT NULL,
   UNIQUE (dimension, source)
 );
-INSERT INTO source_priority (dimension, source, position) VALUES
-  ('image', 'P', 0), ('image', 'Y', 1), ('image', 'D', 2),
-  ('name', 'Y', 0), ('name', 'D', 1), ('name', 'P', 2),
-  ('tag', 'Y', 0), ('tag', 'D', 1), ('tag', 'P', 2);
-
 -- 60/88/1090：适配器注册表；target_domain 存完整 origin（含 scheme；登录/取数 URL 构造唯一事实源）；
 -- K 种子为 pending_verification（1090 门控）。
 CREATE TABLE source_adapter (

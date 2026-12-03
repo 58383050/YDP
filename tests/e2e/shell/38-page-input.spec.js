@@ -29,11 +29,11 @@ async function open(page) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.getByTestId('topbar')).not.toHaveClass(/sv-hidden/);
   // 起始页可能被「上次浏览锚点」恢复（seq 651，同一 env 内跨用例共享库）：先归到第 1 页。
-  if ((await pageState(page).textContent()).trim() !== '第 1 页') {
+  if (await pageState(page).getAttribute('data-page') !== '1') {
     await inputOf(page).click();
     await inputOf(page).fill('1');
     await inputOf(page).press('Enter');
-    await expect(pageState(page)).toHaveText('第 1 页');
+    await expect(pageState(page)).toHaveAttribute('data-page', '1');
   }
 }
 
@@ -48,18 +48,18 @@ function trackPageRequests(page, out) {
 test('112/113/997/998 每页固定 40、末页不足照常显示、页数恒已知且末页无「加载更多」', async ({ page }) => {
   await open(page);
   await expect(cards(page)).toHaveCount(40);
-  await expect(page.getByTestId('page-input').locator('xpath=..')).toContainText('/ 3 页');
+  await expect(inputOf(page)).toHaveAttribute('aria-description', '共 3 页');
   await expect(page.getByTestId('waterfall-load-more')).toBeVisible();
 
   await inputOf(page).click();
   await inputOf(page).fill('2');
   await inputOf(page).press('Enter');
-  await expect(pageState(page)).toHaveText('第 2 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '2');
   await expect(cards(page)).toHaveCount(40);
 
   await inputOf(page).fill('3');
   await inputOf(page).press('Enter');
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
   await expect(cards(page)).toHaveCount(5); // 末页不足照常显示
   await expect(page.getByTestId('waterfall-load-more')).toHaveCount(0);
 });
@@ -74,7 +74,7 @@ test('111/996 输入页码提交跳转；不改筛选模式、不跨页串项', 
   await inputOf(page).click();
   await inputOf(page).fill('2');
   await inputOf(page).press('Enter');
-  await expect(pageState(page)).toHaveText('第 2 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '2');
   const filterAfter = await page.getByTestId('view-filter-control').evaluate((el) => el.textContent.replace(/\s+/g, ' ').trim());
   expect(filterAfter).toBe(filterBefore);
   const page2 = await cards(page).evaluateAll((els) => els.map((el) => el.getAttribute('data-work-id')));
@@ -99,7 +99,7 @@ test('111/114 加载更多在途时提交跳页不被丢弃；连发 2→3 只�
   await inputOf(page).click();
   await inputOf(page).fill('3');
   await inputOf(page).press('Enter'); // 在途期间提交：必须排队而不是静默丢弃
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
   await expect(cards(page)).toHaveCount(5);
   await expect(page.getByTestId('waterfall-seek-notice')).toHaveCount(0);
 });
@@ -116,14 +116,14 @@ test('114/999 8 位与 16 位大页码走同一夹取；等待期草稿不改写
   await inputOf(page).press('Enter');
   await expect(page.getByTestId('page-pending')).toHaveText('正在准备第 99999999 页');
   await expect(inputOf(page)).toHaveValue('99999999'); // 等待期不被服务端结果改写
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
   await expect(page.getByTestId('page-pending')).toHaveCount(0);
   await expect(inputOf(page)).toHaveValue('3');
 
   await inputOf(page).fill('9007199254740991'); // 16 位安全整数上限：同一条夹取，不判非法
   await inputOf(page).press('Enter');
   await expect(page.getByTestId('page-input-error')).toHaveCount(0);
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
   // B-01：夹取结果与当前页同值（已在真末页，第 3 页）时，页码框同样回写为真实末页——
   // 不失焦、也不依赖「页码变化」触发（等待期仍显示提交值，故此断言只在清槽后成立）。
   await expect(inputOf(page)).toHaveValue('3');
@@ -134,7 +134,7 @@ test('114 空结果视图提交：不发请求、不清已提交页、如实提�
   try {
     await page.goto(env.baseUrl);
     await expect(page.getByTestId('waterfall-empty')).toBeVisible();
-    const committed = await pageState(page).textContent();
+    const committed = await pageState(page).getAttribute('data-page');
     const requests = [];
     trackPageRequests(page, requests);
 
@@ -142,10 +142,10 @@ test('114 空结果视图提交：不发请求、不清已提交页、如实提�
     await inputOf(page).fill('2');
     await inputOf(page).press('Enter');
     await expect(page.getByTestId('waterfall-seek-notice')).toHaveText('当前筛选无结果，无可跳转页');
-    await expect(pageState(page)).toHaveText(committed); // 已提交页不被清
+    await expect(pageState(page)).toHaveAttribute('data-page', committed); // 已提交页不被清
     expect(requests).toEqual([]);
     await page.getByTestId('topbar-page-state').click(); // 失焦后回到真实已提交页
-    await expect(inputOf(page)).toHaveValue(committed.replace(/\D/g, ''));
+    await expect(inputOf(page)).toHaveValue(committed);
   } finally {
     await page.request.put(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`, { data: { value: [] } });
   }
@@ -158,16 +158,16 @@ test('116/1001 方向键翻页、光标键只移光标、首页不造第 0 页�
 
   await inputOf(page).click();
   await inputOf(page).press('ArrowDown');
-  await expect(pageState(page)).toHaveText('第 2 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '2');
   await inputOf(page).press('ArrowUp');
-  await expect(pageState(page)).toHaveText('第 1 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '1');
 
   const before = requests.length;
   await inputOf(page).press('ArrowUp'); // 首页 ↑ 不造第 0 页、不发请求
-  await expect(pageState(page)).toHaveText('第 1 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '1');
   await inputOf(page).press('ArrowRight');
   await inputOf(page).press('ArrowLeft');
-  await expect(pageState(page)).toHaveText('第 1 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '1');
   expect(requests.length).toBe(before);
 
   // IME 组合期间与按住重复键：均不翻页（合成事件是这两条语义唯一可复现的入口）。
@@ -176,7 +176,7 @@ test('116/1001 方向键翻页、光标键只移光标、首页不造第 0 页�
     el.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', repeat: true, bubbles: true, cancelable: true }));
   });
   await page.waitForTimeout(200);
-  await expect(pageState(page)).toHaveText('第 1 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '1');
   expect(requests.length).toBe(before);
 });
 
@@ -185,12 +185,13 @@ test('117/1002 非法文本整段拒绝有提示；长前导零有效；overflow
   const requests = [];
   trackPageRequests(page, requests);
 
-  for (const bad of ['1e3', '1,000', '第12页', '1 2']) {
+  for (const bad of ['1e3', '1,000', '第12页', '1 2', '１２', '−2']) {
     await inputOf(page).click();
     await inputOf(page).fill(bad);
+    await expect(inputOf(page)).toHaveValue('1');
     await inputOf(page).press('Enter');
     await expect(page.getByTestId('page-input-error')).toHaveText('请输入正整数页码');
-    await expect(pageState(page)).toHaveText('第 1 页');
+    await expect(pageState(page)).toHaveAttribute('data-page', '1');
   }
   await inputOf(page).fill('');
   await inputOf(page).press('Enter');
@@ -199,12 +200,12 @@ test('117/1002 非法文本整段拒绝有提示；长前导零有效；overflow
 
   await inputOf(page).fill('000003'); // 长前导零 → valid(3)
   await inputOf(page).press('Enter');
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
 
   await inputOf(page).fill('99999999999999999'); // 17 位 → overflow → 交服务端夹末页，不判「格式非法」
   await inputOf(page).press('Enter');
   await expect(page.getByTestId('page-input-error')).toHaveCount(0);
-  await expect(pageState(page)).toHaveText('第 3 页');
+  await expect(pageState(page)).toHaveAttribute('data-page', '3');
 });
 
 test('118/1003 Esc 只丢草稿不冒泡、不触发退出确认；失焦丢草稿；编辑期滚动不失焦', async ({ page }) => {
@@ -212,14 +213,14 @@ test('118/1003 Esc 只丢草稿不冒泡、不触发退出确认；失焦丢草�
   const requests = [];
   trackPageRequests(page, requests);
   // 起始页可能被「上次浏览锚点」恢复成非 1 页（seq 651），以实际已提交页为基准。
-  const committed = (await pageState(page).textContent()).replace(/\D/g, '');
+  const committed = await pageState(page).getAttribute('data-page');
   const draft = committed === '2' ? '3' : '2';
 
   await inputOf(page).click();
   await inputOf(page).fill(draft);
   await inputOf(page).press('Escape');
   await expect(inputOf(page)).toHaveValue(committed);
-  await expect(pageState(page)).toHaveText(`第 ${committed} 页`);
+  await expect(pageState(page)).toHaveAttribute('data-page', committed);
   await expect(page.getByTestId('exit-confirm-dialog')).toHaveCount(0); // 不抢 S12 优先级
   expect(requests).toEqual([]);
 

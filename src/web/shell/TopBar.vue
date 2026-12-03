@@ -1,5 +1,5 @@
 <template>
-  <!-- 单条顶栏（seq 106/108/110/991/995）：左页面信息区 ＋ 右七项快捷区；下滚收起、上滑/回顶/
+  <!-- 单条顶栏（seq 106/108/110/991/995）：左侧菜单与页码、当前勾选画师、右侧快捷图标；下滚收起、上滑/回顶/
        聚焦/操作期间恢复。显隐载体＝scroll-visibility 指令（唯一滚动监听），显隐位存 store.shell。 -->
   <!-- 弹层必须是工具条的兄弟节点：v-app-bar 自带内联 transform（fixed 定位的包含块），
        放在栏内的 position:fixed 会被裁到 48px 高，弹层落到视口外。 -->
@@ -8,14 +8,18 @@
       v-scroll-visibility="scrollBinding"
       app
       flat
-      dense
+      :height="barHeight"
       color="appBar"
       class="topbar"
       :style="cssVars"
       data-testid="topbar"
     >
       <div class="topbar__inner">
-        <TopBarInfo />
+        <TopBarInfo @toggle-artists="togglePanel" />
+        <div class="topbar__search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="searchIcon" /></svg>
+          <input type="search" aria-label="当前勾选画师" :value="selectedArtistName" readonly />
+        </div>
         <TopBarActions
           ref="actions"
           :visible="!hidden"
@@ -58,6 +62,7 @@ import {
 } from './store.js';
 import { applyTheme, saveTheme } from './theme-state.js';
 import { requestExit, cancelExit, confirmExit, getExitState } from './exit-flow.js';
+import { searchIcon } from '../material-icons.js';
 import tokens from './tokens.json';
 
 const T = tokens.topbar;
@@ -83,10 +88,12 @@ export default {
   components: { TopBarInfo, TopBarActions, SettingsDrawer, ExtensionOverlay, BlacklistModal, ExitConfirmDialog },
   directives: { scrollVisibility },
   props: {
+    artists: { type: Array, required: true },
     page: { type: String, default: 'home' },
   },
   data() {
     return {
+      searchIcon,
       settingsOpen: false,
       extensionTab: null,
       exitState: getExitState(),
@@ -111,14 +118,24 @@ export default {
         onToggle: (hidden) => setTopbarHidden(hidden),
       };
     },
+    barHeight() {
+      return tokens.layout.appBarHeightPx;
+    },
+    selectedArtistName() {
+      const selected = this.artists.filter((artist) => artist.selected);
+      return selected.length === 1 ? selected[0].name : '';
+    },
     cssVars() {
       const palette = this.dark ? C.dark : C.light;
       return {
-        '--tb-height': `${T.heightPx}px`,
+        '--tb-height': `${this.barHeight}px`,
         '--tb-gap': `${T.gapPx}px`,
         '--tb-radius': `${tokens.layout.radiusPx}px`,
         '--tb-control-size': `${tokens.layout.controlFontSizePx}px`,
         '--tb-bg': palette.appBar,
+        '--tb-field': this.dark ? palette.border : C.light.field,
+        '--tb-icon': this.dark ? palette.text : C.light.icon,
+        '--tb-pill': `${tokens.layout.pillRadiusPx}px`,
         '--tb-border': palette.border,
         '--tb-fade-width': `${T.fadeWidthPx}px`,
         '--tb-hover-bg': this.dark ? T.hoverBackground.dark : T.hoverBackground.light,
@@ -151,6 +168,7 @@ export default {
     clearTimeout(this.noticeTimer);
   },
   methods: {
+    togglePanel,
     setBlacklistOpen,
     bumpBlacklistRevision,
     openExtension(tab) {
@@ -174,8 +192,7 @@ export default {
       this.pointerIn = false;
     },
     onAction(action) {
-      if (action === 'artists') togglePanel();
-      else if (action === 'downloads') toggleDownloadPanel();
+      if (action === 'downloads') toggleDownloadPanel();
       else if (action === 's04') this.openDashboard();
       else if (action === 'theme') this.toggleTheme();
       else if (action === 'fullscreen') this.toggleFullscreen();
@@ -243,6 +260,35 @@ export default {
   width: 100%;
   min-width: 0;
   height: var(--tb-height);
+}
+.topbar__search {
+  position: relative;
+  flex: 1 3 20em;
+  min-width: 0;
+  max-width: 30em;
+  margin-right: auto;
+  color: var(--tb-icon);
+}
+.topbar__search input {
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 12px 5px 36px;
+  border-radius: var(--tb-pill);
+  background: var(--tb-field);
+  color: inherit;
+  text-overflow: ellipsis;
+}
+.topbar__search svg {
+  position: absolute;
+  inset: 0 auto 0 10px;
+  margin: auto 0;
+  width: 20px;
+  fill: currentColor;
+  pointer-events: none;
+}
+@media (max-width: 500px) {
+  .topbar__search input { min-height: 32px; padding-left: 24px; }
+  .topbar__search svg { left: 4px; width: 16px; }
 }
 .topbar__notice {
   position: absolute;

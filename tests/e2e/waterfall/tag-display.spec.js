@@ -201,3 +201,29 @@ test('seq 6 无标签文本导出：详情标签区无导出/复制标签入口'
     expect(hay.includes(word)).toBe(false);
   }
 });
+
+test('5 R-15 opens a Pixiv tag in a new tab with an encoded path', async ({ page }) => {
+  const pixiv = await startWaterfallEnv();
+  try {
+    const artistId = pixiv.seed.artist();
+    const round = pixiv.seed.round();
+    const tag = '極上の乳 / test';
+    const workId = pixiv.seed.work({
+      source: 'P', sourcePid: '9004', tags: [tag], postedAt: 1700000000000,
+      pages: [{ pageKey: 'p0', resolution: '800x600' }],
+    });
+    pixiv.seed.release({ roundId: round.id, artistId, source: 'P', workId });
+    await page.addInitScript(() => {
+      window.__opens = [];
+      window.open = (...args) => { window.__opens.push(args); };
+    });
+    await page.goto(pixiv.baseUrl);
+    await page.getByTestId(`waterfall-item-${workId}`).getByTestId('card-cover').click();
+    await page.getByTestId(`preview-tag-${tag}`).click();
+    expect(await page.evaluate(() => window.__opens)).toEqual([
+      ['https://www.pixiv.net/tags/%E6%A5%B5%E4%B8%8A%E3%81%AE%E4%B9%B3%20%2F%20test/artworks', '_blank', 'noopener'],
+    ]);
+  } finally {
+    await pixiv.close();
+  }
+});

@@ -10,7 +10,7 @@ let ids;
 
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
-  ids = await seedWaterfall(env);
+  ids = await seedWaterfall(env, { linkLocalVersions: true });
 });
 
 test.afterAll(async () => {
@@ -201,41 +201,32 @@ test('701-b 退出放大归零位移与角度；Original 放大态仍禁止换�
 });
 // S-01（整改 r3）：资格按「请求代号」而非「card 身份」——A→B→A 回到同一张卡不是同一代请求，
 // 旧代的迟到失败／成功都不得提交（不改提示、不替换当前图、不新建未回收 URL）。
-test('698 持续输入只放行首发，静默 500 ms 后恢复放行', async ({ page }) => {
-  await openHome(page);
-  await openPreview(page, ids.workIds[0]);
-  const total = ids.workIds.length;
+for (const [key, label] of [
+  ['ArrowRight', '持续输入只放行首发'],
+  ['q', '无动作键同样重设静默窗口'],
+]) {
+  test(`698 ${label}，静默 500 ms 后恢复导航`, async ({ page }) => {
+    await openHome(page);
+    await openPreview(page, ids.workIds[0]);
+    const total = ids.workIds.length;
+    const index = page.getByTestId('preview-index');
+    const now = new Date();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(new Date(now.getTime() + 1000));
+    try {
+      await page.keyboard.press('ArrowRight');
+      await expect(index).toHaveText(`2 / ${total}`);
+      await page.clock.runFor(400);
+      await page.keyboard.press(key);
+      await page.clock.runFor(200);
+      await page.keyboard.press('ArrowRight');
+      await expect(index).toHaveText(`2 / ${total}`);
 
-  await page.keyboard.press('ArrowRight'); // 首发：放行
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
-
-  await page.waitForTimeout(400);
-  await page.keyboard.press('ArrowRight'); // 窗口内：不放行，且把静默窗口重设为此刻 +500ms
-  await page.waitForTimeout(200);
-  await page.keyboard.press('ArrowRight'); // 距上一次 200ms：仍关门（固定节流会在此放行）
-  await page.waitForTimeout(100);
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
-
-  await page.waitForTimeout(700); // 最后一次事件后静默 ≥500ms：重新武装
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`3 / ${total}`);
-});
-test('698 混合键序列：无动作键同样重设静默窗口，静默 500 ms 后恢复导航', async ({ page }) => {
-  await openHome(page);
-  await openPreview(page, ids.workIds[0]);
-  const total = ids.workIds.length;
-
-  await page.keyboard.press('ArrowRight'); // 首发：导航
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
-
-  await page.waitForTimeout(400);
-  await page.keyboard.press('q'); // 无动作键：不导航，但把静默窗口重设到此刻 +500ms
-  await page.waitForTimeout(200);
-  await page.keyboard.press('ArrowRight'); // 距上一次 keyup 仅 200ms：不得导航
-  await page.waitForTimeout(150);
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
-
-  await page.waitForTimeout(700); // 最后一次 keyup 后静默 ≥500ms：重新武装
-  await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`3 / ${total}`);
-});
+      await page.clock.runFor(500);
+      await page.keyboard.press('ArrowRight');
+      await expect(index).toHaveText(`3 / ${total}`);
+    } finally {
+      await page.clock.resume();
+    }
+  });
+}

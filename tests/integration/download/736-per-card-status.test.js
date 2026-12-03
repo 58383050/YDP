@@ -33,7 +33,7 @@ test('736 同作品 p0 已下载、p1 未下载时两张卡状态各异', (t) =>
   assert.equal(p1.pageKey, 'p1');
   assert.equal(p0.owned, 1, 'p0 自身下载事实成立');
   assert.equal(p1.owned, null, 'p1 无本地文件事实');
-  assert.deepEqual(statusBadge(p0), { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(p0), { label: '已保存', kind: 'downloaded' });
   assert.equal(statusBadge(p1), null, 'p1 不继承 p0 的已下载标记');
   assert.notDeepEqual(statusBadge(p0), statusBadge(p1), '两卡状态不得统一');
 });

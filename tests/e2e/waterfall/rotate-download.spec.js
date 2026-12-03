@@ -1,14 +1,15 @@
 // B05 M2 e2e：REQ-D019-1 卡片旋转按钮（断言 7 前半：实时 +90°、只改显示不写盘）。
 // 角度单一事实＝WW/PVM:rotationState（preview-model.js）；下载时角度附着（断言 8 后半）随 M4
 // 下载执行链（@B06/@B05/M4），本面不断言落盘。重启后角度归零＝「只改显示」的反向证据。
-import { test, expect } from '../fixtures/proof.js';
+import sharp from 'sharp';
+import { test, expect, shot } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 let env;
 
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
-  await seedWaterfall(env);
+  await seedWaterfall(env, { linkLocalVersions: true });
 });
 
 test.afterAll(async () => {
@@ -43,21 +44,24 @@ test('REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写�
 const MDI_ROTATE_RIGHT =
   'M16.89,15.5L18.31,16.89C19.21,15.73 19.76,14.39 19.93,13H17.91C17.77,13.87 17.43,14.72 16.89,15.5M13,17.9V19.92C14.39,19.75 15.74,19.21 16.9,18.31L15.46,16.87C14.71,17.41 13.87,17.76 13,17.9M19.93,11C19.76,9.61 19.21,8.27 18.31,7.11L16.89,8.53C17.43,9.28 17.77,10.13 17.91,11M15.55,5.55L11,1V4.07C7.06,4.56 4,7.92 4,12C4,16.08 7.05,19.44 11,19.93V17.91C8.16,17.43 6,14.97 6,12C6,9.03 8.16,6.57 11,6.09V10L15.55,5.55Z';
 
-test('REQ-D019-1 断言7：旋转按钮为原件同形图标＋亮底取深色前景（暗底分支见单测；M2 无真实图像明暗输入）', async ({ page }) => {
-  await page.goto(env.baseUrl);
-  await expect(page.getByTestId('waterfall-masonry')).toBeVisible();
-  const item = page.locator('[data-testid^="waterfall-item-"]').first();
-  await item.hover();
-  const btn = item.getByTestId('card-rotate');
-  // 图形：内联 svg path 与冻结原件 :2469 逐字一致（零图标字体/图标系统）
-  const path = await btn.locator('svg path').getAttribute('d');
-  expect(path).toBe(MDI_ROTATE_RIGHT);
-  // 文字不再承载动作：按钮可见文本为空，语义在 aria-label/title
-  expect((await btn.innerText()).trim()).toBe('');
-  await expect(btn).toHaveAttribute('aria-label', '旋转');
-  // 前景自适应：封面为亮底（tokens.waterfall.cardBackground）→ 取深色前景（actionButtonText #001d35），
-  // 不是动作条的固定白色（maskTextColor #fff）——同一按钮按底明暗取值，非固定单色。
-  await expect(btn).toHaveCSS('color', 'rgb(0, 29, 53)');
+test('REQ-D019-1 断言7：全白与全黑封面使用不同旋转图标前景及原件遮罩', async ({ page }, testInfo) => {
+  for (const [background, foreground] of [['white', 'rgb(0, 29, 53)'], ['black', 'rgb(255, 255, 255)']]) {
+    const body = await sharp({ create: { width: 80, height: 60, channels: 3, background } }).png().toBuffer();
+    await page.route('**/api/cover/*', (route) => route.fulfill({ contentType: 'image/png', body }));
+    await page.goto(env.baseUrl);
+    const item = page.locator('[data-testid^="waterfall-item-"]').first();
+    await item.hover();
+    await expect.poll(() => item.getByTestId('card-cover').evaluate((img) => img.naturalWidth)).toBe(80);
+    const btn = item.getByTestId('card-rotate');
+    await expect(btn.locator('svg path')).toHaveAttribute('d', MDI_ROTATE_RIGHT);
+    await expect(btn).toHaveAttribute('aria-label', '旋转');
+    await expect(btn).toHaveCSS('color', foreground);
+    const actions = item.getByTestId('card-actions');
+    await expect(actions).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
+    await expect(actions).toHaveCSS('backdrop-filter', 'blur(10px)');
+    await shot(testInfo, page, background, { fullPage: false });
+    await page.unroute('**/api/cover/*');
+  }
 });
 
 test('REQ-D019-1 多页：p0 旋转后 p0 为 90°、p1 仍 0°（角度按卡片身份）', async ({ page }) => {
@@ -127,7 +131,7 @@ test('32 旋转后来源信息与动作条仍可见（覆盖层不随封面旋�
     });
   await card.hover();
   const before = await read();
-  expect(before.children).toEqual(['post-image-v', 'posts-image-type', 'posts-image-wh', 'posts-image-actions']);
+  expect(before.children).toEqual(['post-image-frame', 'posts-image-type', 'posts-image-wh', 'posts-image-actions']);
   expect(before.source).toBeGreaterThan(0);
   await card.getByTestId('card-rotate').click();
   await expect(card.getByTestId('card-cover')).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');

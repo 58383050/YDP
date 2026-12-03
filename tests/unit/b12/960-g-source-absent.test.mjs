@@ -25,9 +25,9 @@ function env(t) {
 
 test('960 G 不在任何真实来源序表中（三序都不含 G）', (t) => {
   const { priority } = env(t);
-  assert.deepEqual(priority.orderFor('image'), ['P', 'Y', 'D']);
+  assert.deepEqual(priority.orderFor('image'), ['Y', 'P', 'D']);
   assert.deepEqual(priority.orderFor('name'), ['Y', 'D', 'P']);
-  assert.deepEqual(priority.orderFor('tag'), ['Y', 'D', 'P']);
+  assert.deepEqual(priority.orderFor('tag'), ['Y', 'P', 'D']);
 });
 
 test('960 G 不在可选来源清单与适配器注册表中', (t) => {
@@ -42,7 +42,7 @@ test('960 设置路由的真实出料不含 G', (t) => {
   const routes = createSettingsRoutes({ priority, db, prefs: createUiPrefs(db) });
   const route = routes.find((entry) => entry.method === 'GET' && entry.path === '/api/settings/source-priorities');
   const body = route.handler();
-  assert.deepEqual(body.image, ['P', 'Y', 'D']);
+  assert.deepEqual(body.image, ['Y', 'P', 'D']);
   assert.equal(body.available.includes('G'), false);
   assert.equal(body.movable.includes('G'), false);
 });

@@ -19,7 +19,7 @@ function fail(status, message) {
   throw err;
 }
 
-export function createWaterfallRoutes({ domain, reveal, drive = null }) {
+export function createWaterfallRoutes({ domain, reveal, drive = null, cardStatesOf }) {
   const { view } = domain;
   const tagCn = JSON.parse(fs.readFileSync(TAG_CN_FILE, 'utf8')); // 装配一次；坏数据立即抛错
   return [
@@ -89,17 +89,20 @@ export function createWaterfallRoutes({ domain, reveal, drive = null }) {
       path: '/api/waterfall/download-states',
       handler: ({ body }) => {
         const items = Array.isArray(body?.items) ? body.items : [];
+        const taskStates = cardStatesOf?.(items) ?? new Map();
         const artistIds = [...new Set(items.map((i) => Number(i?.artistId)).filter((id) => Number.isInteger(id) && id > 0))];
         const byKey = new Map();
         for (const artistId of artistIds) {
           for (const card of domain.repository.cardsOf(artistId)) {
-            byKey.set(`${card.workId}#${card.pageKey ?? ''}`, {
+            const key = `${card.workId}#${card.pageKey ?? ''}`;
+            byKey.set(key, {
               workId: card.workId,
               pageKey: card.pageKey ?? null,
               relPath: card.relPath,
               present: card.present,
               owned: card.owned,
               downloadState: card.downloadState,
+              taskState: taskStates.get(key) ?? null,
               rotAngle: card.rotAngle,
             });
           }

@@ -88,6 +88,7 @@ export function createRecordFetcher({ login, clients, pool, observe = null }) {
       sourcePid: w.sourcePid,
       contentKey: w.contentKey ?? null,
       ...(w.tags === undefined ? {} : { tags: w.tags }),
+      ...(w.tagTypes === undefined ? {} : { tagTypes: w.tagTypes }),
       originUrl: w.originUrl ?? null,
       resolution: w.width != null && w.height != null ? `${w.width}x${w.height}` : null,
       // 原站上传日期透传（B05 §2.4 完整增量链：适配器输出 → recordFetcher → admission 唯一写库点）；

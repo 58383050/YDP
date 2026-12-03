@@ -11,6 +11,6 @@ test('749 WaterfallCard 占位态保持 click open 进详情，且来源/角标�
   // 占位 div 保留 data-testid="card-cover" 与 @click="$emit('open', card)"
   assert.match(cardVue, /<div[\s\S]*v-else[\s\S]*data-testid="card-cover"[\s\S]*@click="\$emit\('open',\s*card\)"/);
   // 来源与角标元数据直接渲染，不以 coverUrl 为前提
-  assert.match(cardVue, /<div v-if="sourceId" class="posts-image-type" data-testid="card-source">/);
+  assert.match(cardVue, /<div v-if="sourceId" class="posts-image-type"[^>]*data-testid="card-source"/);
   assert.match(cardVue, /<div v-if="badge" class="posts-image-wh" data-testid="card-status"/);
 });

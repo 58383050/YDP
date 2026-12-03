@@ -178,10 +178,10 @@ test('32 无来源URL复制', async ({ page }) => {
 test('36 无外部程序打开', async ({ page }) => {
   await openHome(page);
   expect(countMatches(await scanPage(page), ['外部程序', '使用外部', '其他程序', '图片查看器'])).toBe(0);
-  // 内置预览与定位保留：定位（reveal）动作在卡上
+  // 内置预览与定位保留：定位（reveal）动作在卡片右键菜单内
   const firstCard = page.locator('[data-testid^="waterfall-item-"]').first();
-  await firstCard.hover();
-  await expect(firstCard.getByTestId('card-reveal')).toBeVisible();
+  await firstCard.getByTestId('card-cover').click({ button: 'right' });
+  await expect(page.getByTestId('ctx-reveal')).toBeVisible();
 });
 
 test('38 无路径复制', async ({ page }) => {
@@ -203,10 +203,10 @@ test('24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn �
   await openHome(page, { linkLocalVersions: true });
   expect(env.spawnCalls).toEqual([]);
   const firstCard = page.locator('[data-testid^="waterfall-item-"]').first();
-  await firstCard.hover();
+  await firstCard.getByTestId('card-cover').click({ button: 'right' });
   const response = page.waitForResponse((r) =>
     r.url() === `${env.baseUrl}/api/waterfall/reveal` && r.request().method() === 'POST');
-  await firstCard.getByTestId('card-reveal').click();
+  await page.getByTestId('ctx-reveal').click();
   const reveal = await response;
   const body = await reveal.json();
   expect(reveal.status(), JSON.stringify(body)).toBe(200);
@@ -252,14 +252,15 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
   const sourceTag = page.getByTestId('card-source').first();
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.4)'); // 默认 light 主题
   const badge = page.locator('[data-testid="card-status"][data-status="downloaded"]').first();
-  await expect(badge).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
-  await expect(badge).toHaveText('已下载');  const deleted = page.locator('[data-testid="card-status"][data-status="deleted"]').first();
+  await expect(badge).toHaveCSS('background-color', 'rgb(76, 175, 80)'); // R-16 成功绿
+  await expect(badge).toHaveText('已保存');
+  const deleted = page.locator('[data-testid="card-status"][data-status="deleted"]').first();
   await expect(deleted).toHaveText('图片已删除');
   // 真实切到暗色主题（顶栏第四项入口，theme.spec.js 先例）：
   // 来源位取暗分支，状态角标不变（原件无 light 覆写）
   await ensureTheme(page, true);
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
-  await expect(badge).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
+  await expect(badge).toHaveCSS('background-color', 'rgb(76, 175, 80)');
   await ensureTheme(page, false);
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.4)');
   // 悬停显隐（L66 .posts-image-actions）：默认不可见，hover 后可见
@@ -283,8 +284,8 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
       cursor: getComputedStyle(cover).cursor,
     };
   });
-  expect(surface.card.sort()).toEqual(['ctx', 'download', 'open', 'redownload', 'reveal']);
-  expect(surface.masonry.sort()).toEqual(['ctx', 'download', 'open', 'redownload', 'reveal', 'viewport']);
+  expect(surface.card.sort()).toEqual(['ctx', 'download', 'open']);
+  expect(surface.masonry.sort()).toEqual(['ctx', 'download', 'open', 'viewport']);
   expect(surface.role).toBeNull();
   expect(surface.tabindex).toBeNull();
   expect(surface.cursor).toBe('auto');

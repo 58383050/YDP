@@ -88,8 +88,8 @@ export function createSurfaceScan(root) {
   function adapterKeys(file) {
     assertFactory(file);
     const text = read(file);
-    // 工厂返回对象位于两空格缩进的 `return {`；适配器内部的早退对象缩进更深。
-    const marker = text.search(/\n {2}return \{/);
+    // 工厂返回对象位于两空格缩进的 `return {`；模块级纯函数也可能有同缩进返回，取最后一处。
+    const marker = text.lastIndexOf('\n  return {');
     const body = text.slice(marker === -1 ? text.indexOf('return {') : marker);
     return [...body.matchAll(/^\s{4}(?:async\s+)?([A-Za-z_$][\w$]*)\s*\(/gm)].map((m) => m[1]);
   }

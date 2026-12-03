@@ -70,6 +70,7 @@ const uiState = Vue.observable({
     strict: '', // 筛选快照（严格/宽松值；枚举映射不预置，§18-1）
     // B05 M3：末页数唯一事实（服务端 pageCount 出料；0 仅表示首屏尚未提交，applyView 后恒为正整数）
     pageCount: 0,
+    pageSize: 0,
     // B05 M3：跳页意图 {target, seq, version}|null——PageInput 唯一写，WaterfallPage 唯一清
     seekRequest: null,
     // B05 M4（§5.6）：列数变更信号——**无值**，只作「重读同一偏好」的触发（列数值本身只在
@@ -379,12 +380,13 @@ export function getWaterfallUi() {
 
 // 冻结视图提交（首次加载/刷新/跳页成功后原子写入；页码、页数与画面同源出自响应载荷——
 // 字段由服务端快照 head 保证，此处按值直传，不做类型/范围修补）。唯一写入方＝WaterfallPage。
-export function setWaterfallView({ viewId, version, page, pageCount }) {
+export function setWaterfallView({ viewId, version, page, pageCount, pageSize }) {
   const wf = uiState.waterfallUi;
   wf.viewId = viewId;
   wf.version = version;
   wf.page = page;
   wf.pageCount = pageCount;
+  wf.pageSize = pageSize;
 }
 
 // 跳页意图的唯一清点（WaterfallPage.clearIntent 在 seq 仍相符时调用；不供组件直调）。

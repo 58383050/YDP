@@ -22,7 +22,7 @@ const card = {
 };
 
 test('726 徽标只读服务端 downloadState：跨站同内容共享结果直接呈现', () => {
-  assert.deepEqual(statusBadge(card), { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(card), { label: '已保存', kind: 'downloaded' });
   assert.deepEqual(statusBadge({ ...card, downloadState: 'deleted' }), { label: '图片已删除', kind: 'deleted' });
   assert.equal(statusBadge({ ...card, downloadState: 'not_downloaded' }), null);
 });

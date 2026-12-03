@@ -14,7 +14,7 @@ function prioritySeedForRename(db) {
   for (const dimension of ['image', 'name', 'tag']) {
     db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
   }
-  return { image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'] };
+  return { image: ['Y', 'P', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'P', 'D', 'K'] };
 }
 
 test('832 批内第一个画师只有空目录时，第二个旧目录缺失仍须复原图库目录', async (t) => {

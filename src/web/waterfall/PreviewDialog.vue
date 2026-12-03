@@ -21,6 +21,7 @@
       <PreviewToolbar
         v-show="toolbarVisible"
         :card="card"
+        :artist-name="artistName"
         :index="index"
         :total="cards.length"
         :current-mode="scaleMode"
@@ -33,10 +34,10 @@
       />
       <!-- 侧边上一张/下一张（原件 :9683/:9686 的 .poa_left_center/.poa_right_center 同层构件；
            显式点击动作，不套键/轮前导门） -->
-      <button type="button" class="poa_left_center pt_nav" data-testid="preview-prev" @click.stop="dispatch('prev')">
+      <button type="button" class="poa_left_center pt_nav" aria-label="上一张" data-testid="preview-prev" @click.stop="dispatch('prev')">
         ‹
       </button>
-      <button type="button" class="poa_right_center pt_nav" data-testid="preview-next" @click.stop="dispatch('next')">
+      <button type="button" class="poa_right_center pt_nav" aria-label="下一张" data-testid="preview-next" @click.stop="dispatch('next')">
         ›
       </button>
     </div>
@@ -60,6 +61,7 @@ export default {
   components: { PreviewImage, PreviewToolbar },
   props: {
     cards: { type: Array, required: true }, // 导航序列快照（seq 707：打开时的浅拷贝，不随 items 更新）
+    artists: { type: Array, required: true },
     start: { type: Number, required: true }, // 起始索引（按卡片实例身份定位，宿主算好）
     preloadCount: { type: Number, required: true },
   },
@@ -78,6 +80,9 @@ export default {
     card() {
       return this.cards[this.index];
     },
+    artistName() {
+      return this.artists.find(({ artistId }) => artistId === this.card.artistId)?.name ?? '';
+    },
     angle() {
       return rotationOf(this.card);
     },
@@ -85,7 +90,7 @@ export default {
       const c = this.$vuetify.theme.dark ? tokens.colors.dark : tokens.colors.light;
       return {
         '--wf-radius': `${tokens.waterfall.cardRadiusPx}px`,
-        '--pt-radius': `${tokens.waterfall.cardRadiusPx}px`, // 工具条构件共用同一圆角事实（单值来源）
+        '--pt-radius': `${tokens.layout.pillRadiusPx}px`,
         '--wf-card-bg': tokens.waterfall.cardBackground,
         '--pv-bg': c.background, // L66 .img_detail_cont：#212121 / .theme--light：#fff
         '--pv-text': c.text,
@@ -95,6 +100,13 @@ export default {
         '--pt-text': c.text,
         '--pt-border': c.border,
         '--pt-gap': `${tokens.layout.gapPx}px`,
+        '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
+        '--pt-tag-copyright-background': tokens.waterfall.tagTypeCopyrightBackground,
+        '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
+        '--pt-tag-character-background': tokens.waterfall.tagTypeCharacterBackground,
+        '--pt-tag-circle-background': tokens.waterfall.tagTypeCircleBackground,
+        '--pt-tag-faults-background': tokens.waterfall.tagTypeFaultsBackground,
+        '--pt-tag-accent-text': tokens.waterfall.maskTextColor,
         // 提示条复用原件遮罩构件取值（同一套暗底/白字，不新造第二组色值）
         '--pv-notice-text': tokens.waterfall.maskTextColor,
         '--pv-notice-bg': tokens.waterfall.maskBackground,

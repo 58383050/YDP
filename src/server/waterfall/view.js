@@ -23,13 +23,15 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
       const round = similarity.getLatestCompletedRound?.(artistId);
       return round ? similarity.listClusters(round.roundId) : [];
     };
-    // 簇成员身份随卡片出料（GM-032/136）：前端只据此把同簇卡片连续渲染，
-    // 不加折叠开关、不加组别徽标——成员集合的唯一事实仍是该画师最新完成轮的簇。
+    // 簇成员身份与组内数量随卡片出料（GM-032/136、R-16）：前端只据此把同簇卡片连续渲染，
+    // 右上角只标本组数量——成员集合的唯一事实仍是该画师最新完成轮的簇。
     const clusterIdByPage = new Map();
+    const clusterSizeByPage = new Map();
     for (const artistId of selected) {
       for (const cluster of clustersOf(artistId)) {
         for (const member of cluster.members) {
           clusterIdByPage.set(clusterKey(member), cluster.id);
+          clusterSizeByPage.set(clusterKey(member), cluster.members.length);
         }
       }
     }
@@ -41,6 +43,7 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
       ...card,
       sources: card.sources.map((row) => ({ ...row, siteOrigin: siteOriginOf(row.source) })),
       clusterId: clusterIdByPage.get(clusterKey(card)) ?? null,
+      clusterSize: clusterSizeByPage.get(clusterKey(card)) ?? null,
     }));
   }
 

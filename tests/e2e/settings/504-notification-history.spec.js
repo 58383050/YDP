@@ -17,7 +17,7 @@ test('504 opening A02 twice adds no history entry', async ({ page }) => {
       const panel = page.getByTestId('notification-panel');
       if (await panel.isVisible()) await panel.getByRole('button', { name: '关闭' }).click();
       await page.mouse.move(0, 0);
-      await page.getByTestId('notification-handle').hover();
+      await page.getByTestId('notification-handle').press('Enter');
       await page.locator('[data-code="A02"]').getByTestId('notification-main').click();
       await expect(page.getByRole('tab', { name: '平台账号管理' })).toHaveAttribute('aria-selected', 'true');
       await page.getByRole('button', { name: '关闭扩展设置' }).click();

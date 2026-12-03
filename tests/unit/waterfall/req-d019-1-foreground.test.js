@@ -8,12 +8,8 @@ import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 const WF = tokens.waterfall;
 const BRANCHES = { onLightBackground: WF.actionButtonText, onDarkBackground: WF.maskTextColor };
 
-test('REQ-D019-1 前景自适应：亮底取深色、暗底取浅色（非固定单色）', () => {
-  // 输入边界＝tokens 实际写法：卡底 #dcdcdc（六位）、暗底 #000（三位）——同一函数按底明暗取值
-  assert.equal(adaptiveForeground(WF.cardBackground, BRANCHES), WF.actionButtonText);
-  assert.equal(adaptiveForeground('#000', BRANCHES), WF.maskTextColor);
-  assert.notEqual(
-    adaptiveForeground(WF.cardBackground, BRANCHES),
-    adaptiveForeground('#000', BRANCHES),
-  );
+test('REQ-D019-1 封面像素平均色：亮灰与白底取深色，黑底取浅色', () => {
+  assert.equal(adaptiveForeground({ r: 220, g: 220, b: 220 }, BRANCHES), WF.actionButtonText);
+  assert.equal(adaptiveForeground({ r: 255, g: 255, b: 255 }, BRANCHES), WF.actionButtonText);
+  assert.equal(adaptiveForeground({ r: 0, g: 0, b: 0 }, BRANCHES), WF.maskTextColor);
 });

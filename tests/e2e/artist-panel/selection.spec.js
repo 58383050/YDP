@@ -151,11 +151,11 @@ test('85 改键生效：保存后两消费端立即按新键响应、旧键失�
   await page.getByTestId('page-input').fill('2');
   await expect(page.getByTestId('page-input')).toHaveValue('2');
   await page.getByTestId('page-input').press('Enter');
-  await expect(page.getByTestId('topbar-page-state')).toHaveText('第 2 页');
+  await expect(page.getByTestId('topbar-page-state')).toHaveAttribute('data-page', '2');
   await page.getByTestId('page-input').press('ArrowUp'); // 旧键：不再翻页
-  await expect(page.getByTestId('topbar-page-state')).toHaveText('第 2 页');
+  await expect(page.getByTestId('topbar-page-state')).toHaveAttribute('data-page', '2');
   await page.getByTestId('page-input').press('PageUp'); // 新键：立即生效
-  await expect(page.getByTestId('topbar-page-state')).toHaveText('第 1 页');
+  await expect(page.getByTestId('topbar-page-state')).toHaveAttribute('data-page', '1');
 
   // 作用域二：侧栏全选。旧组合不再触发，新组合生效。
   await clearAll(page);

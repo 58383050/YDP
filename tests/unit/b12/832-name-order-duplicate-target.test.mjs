@@ -14,7 +14,7 @@ function prioritySeedForRename(db) {
   for (const dimension of ['image', 'name', 'tag']) {
     db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
   }
-  return { image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'] };
+  return { image: ['Y', 'P', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'P', 'D', 'K'] };
 }
 
 test('832 批内重名：两画师同指操作前不存在的目标，第二项被拒后第一项完整复原（重名用例）', async (t) => {

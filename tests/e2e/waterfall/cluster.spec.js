@@ -1,5 +1,5 @@
-// B05 M5 e2e：相似簇默认展开、成员连续、无折叠开关与组别标记（seq 677/682，GM-032/136）。
-import { test, expect } from '@playwright/test';
+// B05 M5 与 R-16：相似簇默认展开、成员连续，只显示本组数量。
+import { test, expect, shot } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 let env;
@@ -16,7 +16,7 @@ test.afterAll(async () => {
   await env.close();
 });
 
-test('677/682 簇默认展开：成员连续渲染，无折叠开关、无组别徽标', async ({ page }) => {
+test('677/682 R-16 簇默认展开且连续，封面右上只显示本组数量', async ({ page }, testInfo) => {
   await page.goto(env.baseUrl);
   await page.waitForSelector('[data-testid^="waterfall-item-"]');
 
@@ -34,6 +34,12 @@ test('677/682 簇默认展开：成员连续渲染，无折叠开关、无组别
   expect(positions.every((position) => position >= 0)).toBe(true);
   expect(positions[positions.length - 1] - positions[0]).toBe(clusteredWorkIds.length - 1);
 
-  // GM-136：不额外加组别标记；GM-032：不设折叠/展开控件。
-  await expect(page.locator('[data-testid="cluster-badge"], [data-testid="cluster-toggle"]')).toHaveCount(0);
+  const counts = clusterItems.getByTestId('cluster-badge');
+  await expect(counts).toHaveText(['3', '3', '3']);
+  await expect(counts.first()).toHaveCSS('top', '0px');
+  await expect(counts.first()).toHaveCSS('right', '0px');
+  await expect(page.locator('[data-cluster]:not([data-cluster="true"])').getByTestId('cluster-badge')).toHaveCount(0);
+  await expect(page.getByTestId('cluster-toggle')).toHaveCount(0);
+  await expect(page.getByText(/对照\s*[·・]/)).toHaveCount(0);
+  await shot(testInfo, page, 'cluster-count', { fullPage: false });
 });

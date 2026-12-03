@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div
     class="waterfall-page"
     :style="cssVars"
@@ -28,10 +28,8 @@
         :columns="columns"
         v-bind="displayPrefs"
         @ctx="openCtx"
-        @reveal="reveal"
         @open="openPreview"
         @download="downloadCard"
-        @redownload="redownloadCard"
         @viewport="scheduleCovers"
       />
       <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
@@ -50,11 +48,13 @@
     />
     <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
          卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
-    <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy" />
+    <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy"
+      @reveal="reveal" @redownload="redownloadCard" />
     <DpyAction ref="dpy" />
     <PreviewDialog
       v-if="preview"
       :cards="preview.cards"
+      :artists="artists"
       :start="preview.start"
       :preload-count="preloadCount"
       @close="closePreview"
@@ -89,6 +89,7 @@ const WF = tokens.waterfall;
 export default {
   name: 'WaterfallPage',
   components: { WaterfallMasonry, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  props: { artists: { type: Array, required: true } },
   data() {
     return {
       state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
@@ -185,7 +186,11 @@ export default {
     // 本页只装配视图快照、提交面、提示位与视口锚，三个入口共用这一份。
     this.refreshChannel = createRefreshChannel({
       view: () => this.wf,
-      applyView: (payload) => this.applyView(payload),
+      applyView: (payload) => {
+        const applied = this.applyView(payload);
+        if (applied) this.syncDownloadStates();
+        return applied;
+      },
       clearSeekIntent: (seq) => this.nav.clearIntent(seq),
       onReady: () => {
         this.state = 'ready';
@@ -314,6 +319,7 @@ export default {
         version: payload.version,
         page: payload.page,
         pageCount: payload.pageCount,
+        pageSize: payload.pageSize,
       });
       persistAnchor(this.items);
       return true;

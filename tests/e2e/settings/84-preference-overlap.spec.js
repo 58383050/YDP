@@ -182,7 +182,7 @@ test('84 来源排序保存在途时导入落库，未编辑组保持导入值',
   const order = (dimension) => page.getByTestId('priority-' + dimension).locator('li')
     .evaluateAll((rows) => rows.map((row) => row.dataset.source));
   const name = ['X', 'Y', 'D', 'P'];
-  const image = ['P', 'Y', 'X', 'D'];
+  const image = ['Y', 'P', 'X', 'D'];
   const { tag } = prefs.orders();
   await previewAll(prefs, prefs.pack({}, { ...prefs.orders(), name }));
   await clickApply(prefs);

@@ -1,5 +1,5 @@
 // B05 M3 顶栏 e2e（seq 106/108/109/110/130/456/457/458/459/460/462/993/995/1014/991）：
-// 进程内真实服务（waterfall-env：真实 API＋临时真库＋dist/web），七项顺序/窄屏/渐隐/吸附/
+// 进程内真实服务（waterfall-env：真实 API＋临时真库＋dist/web），快捷图标顺序/窄屏/渐隐/吸附/
 // 滚动显隐/直达/退出确认全部走真实界面。
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
@@ -17,7 +17,7 @@ test.afterAll(async () => {
 
 const actionButtons = (page) => page.getByTestId('topbar-actions').locator('button');
 
-test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰七项且全序固定', async ({ page }) => {
+test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰六项且全序固定', async ({ page }) => {
   await page.goto(env.baseUrl);
   await expect(page.getByTestId('waterfall-page')).toBeVisible();
   expect(await page.locator('header.v-toolbar').count()).toBe(1); // 单条工具栏
@@ -26,10 +26,9 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰七项且全序
   await expect(page.getByTestId('topbar-actions')).toBeVisible();
 
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(6);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids).toEqual([
-    'panel-toggle',
     'topbar-downloads',
     'dashboard-toggle',
     'topbar-theme',
@@ -45,6 +44,7 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰七项且全序
 test('456 下载与 S04 相邻（中间无其他项），且各自独立可点', async ({ page }) => {
   await page.goto(env.baseUrl);
   const buttons = actionButtons(page);
+  await expect(buttons).toHaveCount(6);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids.indexOf('dashboard-toggle') - ids.indexOf('topbar-downloads')).toBe(1);
   // 下载目标面（717/724）：点击打开 DownloadPanel，不改路由。
@@ -94,18 +94,18 @@ test('106/991 滚动显隐：下滚收起、上滑恢复、回顶恢复；聚焦
   await page.evaluate(() => window.scrollTo(0, 700));
   await expect(bar).not.toHaveClass(/sv-hidden/);
   // 不改变页面状态：筛选保持、页码保持。
-  await expect(page.getByTestId('topbar-page-state')).toHaveText('第 1 页');
+  await expect(page.getByTestId('topbar-page-state')).toHaveAttribute('data-page', '1');
 });
 
-test('457/459/460/462 窄屏七项单行、仅快捷区横滚、边缘渐隐、滑动吸附、重进回首位', async ({ page }) => {
+test('457/459/460/462 窄屏六项单行、仅快捷区横滚、边缘渐隐、滑动吸附、重进回首位', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 700 });
   await page.goto(env.baseUrl);
   const strip = page.getByTestId('topbar-actions').locator('div').first();
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(6);
 
   const top = await buttons.evaluateAll((els) => els.map((el) => el.offsetTop));
-  expect(new Set(top).size).toBe(1, '窄屏七项必须单行，不拆两行');
+  expect(new Set(top).size).toBe(1, '窄屏六项必须单行，不拆两行');
   const metrics = await strip.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, left: el.scrollLeft }));
   expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
   expect(metrics.left).toBe(0);
@@ -159,21 +159,21 @@ test('457/459/460/462 窄屏七项单行、仅快捷区横滚、边缘渐隐、�
   expect(await strip.evaluate((el) => el.scrollLeft)).toBe(0);
 });
 
-test('109/994 第七项一次点击进确认；取消不动任何状态；失败如实提示且不判成功', async ({ page }) => {
+test('109/994 退出入口一次点击进确认；取消不动任何状态；失败如实提示且不判成功', async ({ page }) => {
   await page.goto(env.baseUrl);
   const exitRequests = [];
   page.on('request', (req) => {
     if (req.url().endsWith('/api/exit')) exitRequests.push(req.url());
   });
   const pageState = page.getByTestId('topbar-page-state');
-  const before = await pageState.textContent();
+  const before = await pageState.getAttribute('data-page');
 
   await page.getByTestId('topbar-exit').click();
   await expect(page.getByTestId('exit-confirm-dialog')).toBeVisible();
   expect(exitRequests.length).toBe(0); // 点击只进确认，不直接杀进程
   await page.getByTestId('exit-cancel').click();
   await expect(page.getByTestId('exit-confirm-dialog')).toHaveCount(0);
-  await expect(pageState).toHaveText(before);
+  await expect(pageState).toHaveAttribute('data-page', before);
   expect(exitRequests.length).toBe(0);
 
   // 夹具无 /api/exit（真实主进程端点由集成用例验）：失败必须如实回显、进程/界面存活。
@@ -187,7 +187,7 @@ test('109/994 第七项一次点击进确认；取消不动任何状态；失败
 
 test('107/992 无界面语言切换入口；全屏入口存在且失败/退出如实反馈', async ({ page }) => {
   await page.goto(env.baseUrl);
-  const text = `${await page.locator('header').innerText()}\n${await page.getByTestId('topbar-settings').click().then(async () => {
+  const text = `${await page.getByTestId('topbar').innerText()}\n${await page.getByTestId('topbar-settings').click().then(async () => {
     const t = await page.getByTestId('settings-drawer').innerText();
     await page.getByTestId('settings-close').click();
     return t;
@@ -199,10 +199,10 @@ test('107/992 无界面语言切换入口；全屏入口存在且失败/退出�
   if (fullscreenSupported) {
     const entered = await page.evaluate(() => document.fullscreenElement != null);
     if (entered) {
-      await expect(page.getByTestId('topbar-fullscreen')).toHaveText('退出全屏');
+      await expect(page.getByTestId('topbar-fullscreen')).toHaveAccessibleName('退出全屏');
       // headless Chrome 不响应 Escape 退出全屏，改用等价 API 触发退出路径（界面文案须如实跟随）。
       await page.evaluate(() => document.exitFullscreen());
-      await expect(page.getByTestId('topbar-fullscreen')).toHaveText('全屏');
+      await expect(page.getByTestId('topbar-fullscreen')).toHaveAccessibleName('全屏');
     } else {
       await expect(page.getByTestId('topbar-notice')).toContainText('全屏');
     }

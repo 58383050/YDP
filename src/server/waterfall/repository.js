@@ -84,8 +84,8 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const workId = row.workId;
     const sources = sourcesOf(workId);
     const versionRows = versionRowsOf(workId);
-    // 标签取元数据域导出面 tagsOf（缺失＝空集），本文件不读 work_meta 列、不自行解析存储格式。
-    const tags = metadataRepo.tagsOf(workId);
+    // 标签与分类取元数据域同一导出面（缺失＝空集），本文件不读 work_meta 列、不自行解析存储格式。
+    const { tags, types: tagTypes } = metadataRepo.tagFactsOf(workId);
     // 本地文件集合由调用方按 artist_id 先行填入（cardsOf 一次 listFiles 供该画师全部行、
     // revealTarget 构造单键 Map）；listFiles 无记录时返回 []，故「无本地文件」＝
     // 键存在、值为空数组，缺键不可达，不在此处再补空（第 4 项）。
@@ -105,6 +105,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
         resolution,
         sources,
         tags,
+        tagTypes,
         relPath: selection.relPath,
         present: statusFile ? statusFile.present : null,
         owned: statusFile ? statusFile.owned : null,

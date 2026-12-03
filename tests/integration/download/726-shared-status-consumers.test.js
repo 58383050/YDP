@@ -62,13 +62,13 @@ test('726 同内容跨站共享：两卡的徽标与两筛选都消费共享状�
   const yCard = cardOf(env, artistId, yWorkId);
   assert.deepEqual(consumers(dCard), {
     state: 'downloaded',
-    badge: { label: '已下载', kind: 'downloaded' },
+    badge: { label: '已保存', kind: 'downloaded' },
     strictKeeps: false,
     lenientKeeps: false,
   });
   assert.deepEqual(consumers(yCard), {
     state: 'downloaded',
-    badge: { label: '已下载', kind: 'downloaded' },
+    badge: { label: '已保存', kind: 'downloaded' },
     strictKeeps: false,
     lenientKeeps: false,
   });

@@ -1,4 +1,4 @@
-// B05 M3 顶栏纯函数单测（seq 106/457/459/460/462/991）：七项全序、溢出/渐隐、吸附、重置判定。
+// B05 M3 顶栏纯函数单测（seq 106/457/459/460/462/991）：右侧六项全序、溢出/渐隐、吸附、重置判定。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -9,10 +9,10 @@ import {
   shouldResetScroll,
 } from '../../../src/web/shell/topbar-model.js';
 
-test('458/108 七项全序固定：画师→下载→S04→主题→全屏→设置→退出，运行时不可变', () => {
+test('458/108 右侧六项全序固定：下载→S04→主题→全屏→设置→退出，运行时不可变', () => {
   assert.deepEqual(
     ACTIONS.map((a) => a.id),
-    ['artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
+    ['downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
   );
   assert.equal(Object.isFrozen(ACTIONS), true);
   assert.equal(ACTIONS.every((a) => Object.isFrozen(a)), true);

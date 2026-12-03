@@ -14,7 +14,7 @@ function prioritySeedForRename(db) {
   for (const dimension of ['image', 'name', 'tag']) {
     db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
   }
-  return { image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'] };
+  return { image: ['Y', 'P', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'P', 'D', 'K'] };
 }
 
 test('832 改名称顺序经生产回调同步更名目录与 artist_folder.rel_path', async (t) => {

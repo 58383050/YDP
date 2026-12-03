@@ -3,14 +3,14 @@
 //   siteOrigin      ＝卡片来源行的 siteOrigin（服务端由 source_adapter.target_domain 出料）——
 //                     标签列表页与平台作品页的站点事实；
 //   contentBacklink ＝该行 origin_url（内容回链，Y/D 常指 Pixiv，也可能为空）——只喂「原站链接」。
-// 本文件是三类外链的唯一实现；工具条/页面/卡片动作面都不拼 URL。无站点事实或无该站分支
-// （如 P 无标签列表页）→ null，调用方不渲染可点元素（不猜站点、不弹空窗）。
-// 展示来源行唯一实现＝source-display.displaySourceRow（本文件不重写取行）。
-
 import { displaySourceRow } from './source-display.js';
 
 // 站别路径（原件 :9284／:9287 标签页；:5744／:5789＋:6480 作品页）。
-const TAG_PATH = Object.freeze({ Y: '/post?tags=', D: '/posts?tags=' });
+const TAG_PATH = Object.freeze({
+  Y: (tag) => `/post?tags=${tag}`,
+  P: (tag) => `/tags/${tag}/artworks`,
+  D: (tag) => `/posts?tags=${tag}`,
+});
 const POST_PATH = Object.freeze({ P: '/artworks/', Y: '/post/show/', D: '/posts/' });
 
 // 平台站点 origin（展示来源行出料）；缺失 → null。
@@ -23,7 +23,7 @@ export function tagHref(card, tag) {
   const row = displaySourceRow(card);
   const path = TAG_PATH[row?.source];
   if (!row || !path || tag == null || tag === '') return null;
-  return row.siteOrigin ? `${row.siteOrigin}${path}${encodeURIComponent(tag)}` : null;
+  return row.siteOrigin ? `${row.siteOrigin}${path(encodeURIComponent(tag))}` : null;
 }
 
 // 平台作品页（seq 2 乙段 / B05-R3）：站点 origin＋站别路径＋平台作品 ID。

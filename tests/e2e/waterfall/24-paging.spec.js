@@ -156,10 +156,10 @@ test('24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作�
     await expect(page.locator('[data-page-key="p1"]')).toHaveCount(1);
     // p1：spawn 必须收到 p1 自己的文件（页级身份随请求下发，仓库按该页匹配）
     const p1 = page.locator('[data-page-key="p1"]');
-    await p1.hover();
+    await p1.getByTestId('card-cover').click({ button: 'right' });
     const response = page.waitForResponse((r) =>
       r.url() === `${multi.baseUrl}/api/waterfall/reveal` && r.request().method() === 'POST');
-    await p1.getByTestId('card-reveal').click();
+    await page.getByTestId('ctx-reveal').click();
     const reveal = await response;
     const body = await reveal.json();
     expect(reveal.status(), JSON.stringify(body)).toBe(200);
@@ -169,8 +169,8 @@ test('24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作�
     ]);
     // 对照 p0：同一条链按页匹配，取 p0 自己的文件
     const p0 = page.locator('[data-page-key="p0"]');
-    await p0.hover();
-    await p0.getByTestId('card-reveal').click();
+    await p0.getByTestId('card-cover').click({ button: 'right' });
+    await page.getByTestId('ctx-reveal').click();
     await expect.poll(() => multi.spawnCalls.length, { timeout: 5000 }).toBe(2);
     expect(multi.spawnCalls[1]).toEqual([
       'explorer', ['/select,', `${multi.libRoot}\\artistA\\100 p0 artistA.png`], { detached: true, stdio: 'ignore' },

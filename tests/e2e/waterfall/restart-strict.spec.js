@@ -30,6 +30,7 @@ test('648/653 真实重启后恢复上次筛选模式并用于首屏取数', asy
     await browser.close();
     browser = null;
     // 只复制本轮临时夹具库（非生产库），以该库启动真组合根新进程
+    env.db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
     fs.copyFileSync(path.join(env.dir, 'e2e.db'), path.join(dir, 'r275.db'));
     await env.close();
     const reserve = http.createServer();

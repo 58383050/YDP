@@ -43,7 +43,7 @@ test('726 本卡已删但等键文件在盘：两卡同出已下载，本卡路�
   assert.notEqual(yCard.relPath, dCard.relPath, '不借他卡路径');
   assert.equal(yCard.present, 1, '共享文件的在盘事实用于可用性');
   assert.equal(yCard.owned, 1);
-  assert.deepEqual(statusBadge(yCard), { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(yCard), { label: '已保存', kind: 'downloaded' });
   assert.equal(excludeDownloaded(yCard), false, '排除已下载：两张卡一致排除');
   assert.equal(onlyUndownloaded(yCard), false, '只看未下载：两张卡一致排除');
 });

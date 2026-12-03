@@ -1,6 +1,6 @@
 <template>
   <!-- 设置面（seq 108/458/85；方案 §4.1）：日志入口 ＋ 键位配置。
-       主题切换只在顶栏第四项，不在此重复；不含语言切换。 -->
+       主题切换由顶栏负责。 -->
   <v-navigation-drawer
     :value="true"
     width="400"
@@ -25,8 +25,13 @@
       </div>
 
       <div v-if="displayDraft" class="settings__section" aria-label="瀑布流显示偏好">
-        <div data-testid="waterfall_masonry_layout">
-          <v-select v-model="displayDraft.layoutMode" :items="layoutOptions" label="瀑布流布局" dense hide-details />
+        <div class="settings__row" data-testid="waterfall_masonry_layout">
+          <div class="settings__name">
+            <div id="settings-layout-label">瀑布流布局</div>
+            <small>按列排列或按等高行排列</small>
+          </div>
+          <v-select v-model="displayDraft.layoutMode" :items="layoutOptions" class="settings__select"
+            aria-labelledby="settings-layout-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details />
         </div>
         <div v-if="displayDraft.layoutMode === 'justified'" class="settings__row">
           <span class="settings__name">横向排版基准宽度</span>
@@ -36,10 +41,14 @@
         </div>
         <div data-testid="waterfall_thumb_sample">样本图：待封面样本变体供货接入</div>
         <div data-testid="waterfall_show_reso">
-          <v-switch v-model="displayDraft.showResolution" inset dense hide-details label="显示图片尺寸" />
+          <v-switch v-model="displayDraft.showResolution" class="settings__switch" inset dense hide-details>
+            <template #label><span>显示图片尺寸<small>在封面下角显示分辨率</small></span></template>
+          </v-switch>
         </div>
         <div data-testid="waterfall_full_img_preload">
-          <v-switch v-model="displayDraft.fullImagePreload" inset dense hide-details label="详情页预加载" />
+          <v-switch v-model="displayDraft.fullImagePreload" class="settings__switch" inset dense hide-details>
+            <template #label><span>详情页预加载<small>提前读取后续预览图</small></span></template>
+          </v-switch>
         </div>
         <label v-if="displayDraft.fullImagePreload" class="settings__row">
           <span class="settings__name">预加载张数</span>
@@ -54,10 +63,14 @@
       <p v-if="displayMessage" data-testid="display-prefs-message" role="status">{{ displayMessage }}</p>
 
       <div v-if="!displayDraft || displayDraft.layoutMode === 'masonry'" class="settings__section">
-        <div data-testid="settings-columns">
-        <v-select :value="columnsDraft" :items="columnOptions" item-text="label"
-          label="瀑布流列数（自动／固定）" dense hide-details
-          @input="onColumnsPick" />
+        <div class="settings__row" data-testid="settings-columns">
+          <div class="settings__name">
+            <div id="settings-columns-label">瀑布流列数（自动／固定）</div>
+            <small>自动模式随窗口宽度调整</small>
+          </div>
+          <v-select :value="columnsDraft" :items="columnOptions" item-text="label" class="settings__select"
+            aria-labelledby="settings-columns-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details
+            @input="onColumnsPick" />
         </div>
         <div class="settings__actions">
           <button type="button" class="settings__btn" data-testid="columns-save" @click="saveColumns">保存列数</button>
@@ -122,6 +135,7 @@
 
 <script>
 import tokens from './tokens.json';
+import { chevronDownIcon } from '../material-icons.js';
 import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
 import { getBindings, loadBindings, saveBindings } from './hotkeys.js';
 import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setLogsOpen } from './store.js';
@@ -183,6 +197,7 @@ export default {
   props: { extensionOpen: Boolean },
   data() {
     return {
+      chevronDownIcon,
       rows: ROWS,
       draft: getBindings(),
       hotkeysSaved: getBindings(), // 草稿所基于的已存键位
@@ -209,9 +224,10 @@ export default {
     cssVars() {
       const c = this.$vuetify.theme.dark ? tokens.colors.dark : tokens.colors.light;
       return {
-        '--st-border': c.border,
+        '--st-surface': c.surface,
+        '--st-field': c.appBar,
         '--st-text': c.text,
-        '--st-radius': `${tokens.layout.radiusPx}px`,
+        '--st-radius': `${tokens.layout.pillRadiusPx}px`,
         '--st-gap': `${tokens.layout.gapPx}px`,
         '--st-control-size': `${tokens.layout.controlFontSizePx}px`,
       };
@@ -405,67 +421,4 @@ export default {
 };
 </script>
 
-<style scoped>
-.settings__width-slider {
-  min-width: 200px;
-}
-.settings_drawer {
-  max-width: 100vw;
-  transition-duration: 150ms;
-  transition-timing-function: ease-out;
-}
-.settings__content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--st-gap);
-  padding: var(--st-gap);
-  color: var(--st-text);
-  font-size: var(--st-control-size);
-}
-.settings__head,
-.settings__extension-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-/* >>>：同一套抽屉构件也供子组件（偏好设置包）内部使用。 */
-.settings__content >>> .settings__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--st-gap);
-}
-.settings__title {
-  margin-right: auto;
-}
-.settings__content >>> .settings__section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--st-gap);
-}
-.settings__content >>> .settings__row {
-  display: flex;
-  align-items: center;
-  gap: var(--st-gap);
-}
-.settings__content >>> .settings__name {
-  flex: 1 1 auto;
-}
-.settings__input {
-  width: 10em;
-  padding: 2px 6px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius);
-  background: transparent;
-}
-.settings__content >>> .settings__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--st-border);
-  border-radius: var(--st-radius);
-  background: transparent;
-  cursor: pointer;
-}
-</style>
+<style scoped src="./settings-drawer.css"></style>

@@ -3,7 +3,7 @@
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
-const LIGHT_BAR = 'rgb(255, 255, 255)'; // tokens.colors.light.appBar
+const LIGHT_BAR = 'rgb(246, 248, 252)'; // tokens.colors.light.appBar
 const DARK_BAR = 'rgb(37, 37, 37)';     // tokens.colors.dark.appBar
 const DARK_BG = 'rgb(33, 33, 33)';      // tokens.colors.dark.background
 const DARK_SURFACE = 'rgb(37, 37, 37)'; // tokens.colors.dark.surface（侧栏/弹窗面）
@@ -76,7 +76,7 @@ test('521 已有深色不被覆盖；不增首次选择向导、不恢复语言�
   await expect(page.getByTestId('topbar')).toHaveCSS('background-color', DARK_BAR);
   await expect(page.locator('.v-application')).toHaveClass(/theme--dark/);
 
-  const header = await page.locator('header').innerText();
+  const header = await page.getByTestId('topbar').innerText();
   expect(/语言|language/i.test(header)).toBe(false);
   await page.getByTestId('topbar-settings').click();
   const dialog = page.getByTestId('settings-drawer');

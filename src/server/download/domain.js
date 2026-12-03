@@ -155,6 +155,7 @@ export function createDownloadDomain({
     },
     panel: readModel.panel,
     history: readModel.history,
+    cardStatesOf: readModel.cardStatesOf,
     redownload: createRedownload({
       cardsOf: (artistId) => waterfallOf().cardsOf(artistId),
       requestCard: service.requestCard,

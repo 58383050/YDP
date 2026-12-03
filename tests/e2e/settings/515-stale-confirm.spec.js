@@ -1,6 +1,6 @@
 import { test, expect } from './_priority-fixture.js';
 
-test('515/533 cancelling or saving the draft drops the pending leave confirmation', async ({ page }) => {
+test('515/533 cancelling or saving the draft drops the pending leave confirmation', async ({ page, priorities }) => {
   const modal = page.getByTestId('settings-extension');
   const movable = page.getByTestId('priority-image').getByRole('button', { name: /^X/ });
   const proceed = modal.getByRole('button', { name: '保留草稿并继续' });

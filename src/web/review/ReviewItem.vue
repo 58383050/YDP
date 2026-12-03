@@ -300,8 +300,8 @@ export default {
   font-weight: 500; /* 原件 66 行 `.img_detail_btn_color .v-chip.img_detail_tag{font-weight:500}` */
 }
 .review-item__kind--artist {
-  color: #c97000; /* 原件 66 行 `.img_detail_tag.tag_type_artist{color:#c97000;background-color:#ffdcb0}` */
-  background-color: #ffdcb0;
+  color: var(--artist-tag-text); /* 原件 66 行 `.img_detail_tag.tag_type_artist{color:#c97000;background-color:#ffdcb0}` */
+  background-color: var(--artist-tag-background);
 }
 .review-item__kind--source {
   color: #ae3fc1; /* 原件 66 行 `.img_detail_tag.tag_type_copyright{color:#ae3fc1;background-color:#f9d5ff}` */

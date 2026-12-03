@@ -85,6 +85,6 @@ test('882 同 PID 不同页下载状态互不相混（作品源 ID＋页键唯�
   const byPage = (pageKey) => cards.find((card) => card.pageKey === pageKey);
   assert.equal(downloadStateOf(byPage('p0')), 'downloaded');
   assert.equal(downloadStateOf(byPage('p1')), 'not_downloaded');
-  assert.deepEqual(statusBadge(byPage('p0')), { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(byPage('p0')), { label: '已保存', kind: 'downloaded' });
   assert.equal(statusBadge(byPage('p1')), null, 'p1 的真实徽标不继承 p0 本地事实');
 });

@@ -38,7 +38,7 @@ test('738 外部删除→已删除；主动重下成功→已下载并清除删�
   assert.equal(f.history().length, 1, '重下前已有下载历史');
   assert.deepEqual(
     badgeOfFile(f.library.repo.getFile(1, relPath)),
-    { label: '已下载', kind: 'downloaded' },
+    { label: '已保存', kind: 'downloaded' },
   );
 
   fs.rmSync(abs);
@@ -61,7 +61,7 @@ test('738 外部删除→已删除；主动重下成功→已下载并清除删�
   assert.equal(restored.present, 1);
   assert.equal(restored.owned, 1);
   const restoredBadge = badgeOfFile(restored);
-  assert.deepEqual(restoredBadge, { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(restoredBadge, { label: '已保存', kind: 'downloaded' });
   assert.equal(fs.existsSync(abs), true);
   assert.equal(f.history().length, 2, '既有下载历史不被替换/清空');
   assert.equal('曾删除' in restoredBadge, false, '不新增曾删除专用提示');

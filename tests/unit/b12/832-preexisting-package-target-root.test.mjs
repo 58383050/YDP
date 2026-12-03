@@ -14,7 +14,7 @@ function prioritySeedForRename(db) {
   for (const dimension of ['image', 'name', 'tag']) {
     db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
   }
-  return { image: ['P', 'Y', 'D', 'K'], tag: ['Y', 'D', 'P', 'K'] };
+  return { image: ['Y', 'P', 'D', 'K'], tag: ['Y', 'P', 'D', 'K'] };
 }
 
 function tree(dir) {

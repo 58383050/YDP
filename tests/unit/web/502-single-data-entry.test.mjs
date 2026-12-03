@@ -4,9 +4,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { ACTIONS } from '../../../src/web/shell/topbar-model.js';
 
-test('502 顶栏仍为七项，数据管理不占第八个快捷入口', () => {
+test('502 数据管理只从设置进入，不占六项顶栏快捷入口', () => {
   assert.deepEqual(ACTIONS.map(({ id }) => id), [
-    'artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
+    'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
   ]);
 });
 

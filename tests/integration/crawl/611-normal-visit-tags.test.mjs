@@ -42,13 +42,16 @@ test('611 saved tag priority governs the next normal visit without duplicating w
     const { task } = scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'full_history' });
     await engine.executeTask(task);
   }
-  const tags = () => db.prepare('SELECT tags_json FROM work_meta ORDER BY work_id').all().map((r) => JSON.parse(r.tags_json));
+  const tags = () => db.prepare('SELECT tags_json FROM work_meta ORDER BY work_id').all().map((r) => {
+    const parsed = JSON.parse(r.tags_json);
+    return Array.isArray(parsed) ? parsed : parsed.tags;
+  });
   const count = (table) => db.prepare('SELECT count(*) AS n FROM ' + table).get().n;
   await scan();
   assert.deepEqual(tags(), [['Y1']]);
   const response = await fetch(server.url, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ tag: ['X', 'Y', 'D', 'P'] }),
+    body: JSON.stringify({ tag: ['X', 'Y', 'P', 'D'] }),
   });
   assert.equal(response.status, 200);
   const downloads = count('download_task');

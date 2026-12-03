@@ -7,11 +7,15 @@
 //   overflow 不是非法输入：提交时映射 Number.MAX_SAFE_INTEGER，由服务端夹到真末页。
 const MAX_SAFE_TEXT = '9007199254740991';
 
+export function acceptsDraftText(text) {
+  return /^[0-9]*$/.test(text);
+}
+
 export function parseDraft(text) {
   const raw = typeof text === 'string' ? text : '';
   // 阶段一：整串白名单（空串单独为可编辑、不可提交的 empty）。
   if (raw === '') return { kind: 'empty' };
-  if (!/^[0-9]+$/.test(raw)) return { kind: 'invalid' };
+  if (!acceptsDraftText(raw)) return { kind: 'invalid' };
 
   // 阶段二：前导零不参与计数；全零＝页码从 1 起，判 invalid。
   const digits = raw.replace(/^0+/, '');

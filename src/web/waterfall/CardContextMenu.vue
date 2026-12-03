@@ -15,6 +15,12 @@
       <v-list-item v-if="href" data-testid="ctx-open-external" @click="openExternal">
         <v-list-item-title>打开原站页面</v-list-item-title>
       </v-list-item>
+      <v-list-item data-testid="ctx-reveal" @click="localAction('reveal')">
+        <v-list-item-title>定位已下载原图</v-list-item-title>
+      </v-list-item>
+      <v-list-item v-if="card.relPath" data-testid="ctx-redownload" @click="localAction('redownload')">
+        <v-list-item-title>重下</v-list-item-title>
+      </v-list-item>
       <v-list-item data-testid="menu-mark-dpy" @click="markDpy">
         <v-list-item-title>设置 DPY 历史标记点</v-list-item-title>
       </v-list-item>
@@ -74,6 +80,10 @@ export default {
     // seq 2 乙段：与 hover 动作条同一动作本体（external-links.openSourceWork）。
     openExternal() {
       openSourceWork(this.card);
+    },
+    localAction(action) {
+      this.$emit(action, this.card);
+      this.close();
     },
     markDpy() {
       if (this.dpyAnchor == null) return;

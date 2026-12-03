@@ -88,7 +88,7 @@ test('B11-seq1039 作品面无标题字段与标题页面，标签经真实抓�
   const second = crawl.scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' }).task;
   await app.engine.executeTask(second);
   assert.deepEqual(observed.works[0].tags, ['after'], '适配器把站点标签解析为真实数组');
-  assert.deepEqual(JSON.parse(readTags()), ['after'], '再次抓取把标签同步到 work_meta');
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['after'], '再次抓取把标签同步到 work_meta');
   assert.equal(crawl.db.prepare('SELECT meta_source FROM work_meta WHERE work_id = ?').get(workId).meta_source, 'Y');
   assert.equal(crawl.repository.getTask(second.id).status, 'done');
   assert.equal(crawl.db.prepare('SELECT COUNT(*) AS n FROM work_meta WHERE work_id = ?').get(workId).n, 1);

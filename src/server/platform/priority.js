@@ -5,25 +5,27 @@
 // - 76 (1)：新来源登记默认在各序列队尾；(3)/1091 (2)：旧三源为不可破坏子序列——调序落表前校验，
 //   违反相对次序的配置被拒绝（判据＝落盘生效序列）。
 // - 1091 (4)：可选枚举只含已验收源（source_adapter.state='active'；K=pending_verification 不冒充可用）。
-// - 610/611：标签维序表 Y>D>P，解析按序取「当前有效」最高源；不作跨源混合。
+// - 610/611：标签维序表 Y>P>D，解析按序取「当前有效」最高源；不作跨源混合。
 // - 1072：正式面选源只经本解析器；预览回退是 failure.js 的许可判定，不改本解析器输入与结果。
 
 import { withTransaction } from '../db.js';
+import { sourcePriorityDefaults } from './source-priority-defaults.js';
 
-const DIMENSIONS = Object.freeze(['image', 'name', 'tag']);
+const DIMENSIONS = Object.keys(sourcePriorityDefaults);
 
 export function baseOrder(dimension) {
-  return dimension === 'image' ? ['P', 'Y', 'D'] : ['Y', 'D', 'P'];
+  return [...sourcePriorityDefaults[dimension]];
 }
 
 // onNameOrder(previous, next)：组合根注入的名称序消费方，在保存三序的同一事务内执行。
 export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
   // 落盘生效序列（dimension 内按 position 升序）。
   function orderFor(dimension) {
-    return db
-      .prepare('SELECT source FROM source_priority WHERE dimension = ? ORDER BY position')
-      .all(dimension)
-      .map((r) => r.source);
+    const fixed = sourcePriorityDefaults[dimension];
+    const rows = db.prepare('SELECT source FROM source_priority WHERE dimension = ? ORDER BY position').all(dimension);
+    const fixedInOrder = fixed.filter((source) => rows.some((row) => row.source === source));
+    let fixedIndex = 0;
+    return rows.map(({ source }) => fixed.includes(source) ? fixedInOrder[fixedIndex++] : source);
   }
 
   // 可选来源枚举（1091 (4)/76 (4)）：仅已验收源，候选/未验收不冒充可用。
@@ -59,7 +61,7 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
   }
 
   // 76 (3)/1091 (2)：调序校验——旧三源相对次序为不可破坏子序列；违反即拒绝（不静默规范化）。
-  // image 维：P>Y>D；name/tag 维：Y>D>P。
+  // image/tag 维：Y>P>D；name 维：Y>D>P。
   function assertPreservesBaseSubsequence(dimension, nextOrder) {
     const positions = baseOrder(dimension).map((s) => nextOrder.indexOf(s));
     if (positions.includes(-1)) {

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
+import { sourcePriorityDefaults } from './platform/source-priority-defaults.js';
 
 const migrationsDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -47,8 +48,16 @@ export function hasPendingMigrations(db) {
   return getUserVersion(db) < latestSchemaVersion();
 }
 
-// 恢复空排除表时从唯一权威 009_platform.sql 补齐来源优先级与适配器种子（不复制第二份字面量）。
+// 初始化或恢复来源种子。适配器由 009 定义，固定顺序由来源域定义。
+function seedSourcePriorities(db) {
+  const insert = db.prepare('INSERT OR IGNORE INTO source_priority (dimension, source, position) VALUES (?, ?, ?)');
+  for (const [dimension, order] of Object.entries(sourcePriorityDefaults)) {
+    order.forEach((source, position) => insert.run(dimension, source, position));
+  }
+}
+
 export function ensurePlatformSeeds(db) {
+  seedSourcePriorities(db);
   const sql = fs.readFileSync(path.join(migrationsDir, '009_platform.sql'), 'utf8');
   for (const stmt of sql.split(';')) {
     const trimmed = stmt.trim();
@@ -94,6 +103,7 @@ export function migrate(db) {
     const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
     withTransaction(db, () => {
       db.exec(sql);
+      if (file === '009_platform.sql') seedSourcePriorities(db);
       db.exec(`PRAGMA user_version = ${version}`);
     });
   }

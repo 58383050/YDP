@@ -37,18 +37,18 @@ test('516 a pending source joins all three orders when verification passes and c
     method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const withK = {
-    image: ['K', 'P', 'Y', 'D'], name: ['K', 'Y', 'D', 'P'], tag: ['K', 'Y', 'D', 'P'],
+    image: ['K', 'Y', 'P', 'D'], name: ['K', 'Y', 'D', 'P'], tag: ['K', 'Y', 'P', 'D'],
   };
 
   const pending = await get();
-  assert.deepEqual(pending.image, ['P', 'Y', 'D']);
+  assert.deepEqual(pending.image, ['Y', 'P', 'D']);
   assert.deepEqual(pending.movable, []);
   assert.equal((await put(withK)).status, 400);
 
   const registry = createAdapterRegistry(db);
   assert.equal((await registry.runVerification('K', origin)).passed, true);
   assert.deepEqual(await get(), {
-    image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'],
+    image: ['Y', 'P', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'P', 'D', 'K'],
     available: ['D', 'K', 'P', 'Y'], movable: ['K'],
   });
 

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { downloadIntegrationFixture, tick } from './_fixture.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { downloadIntegrationFixture } from './_fixture.js';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
@@ -17,11 +18,12 @@ const key = (bytes) => createHash('md5').update(bytes).digest('hex');
 
 async function complete(f, decision) {
   assert.equal(decision.created, true);
-  for (let i = 0; i < 1200; i += 1) {
+  const deadline = performance.now() + 10_000;
+  while (performance.now() < deadline) {
     const task = f.repo.getTask(decision.task.id);
     if (task.status === 'completed') return task;
     if (task.status === 'failed') throw new Error('Expected valid downloaded JPEG');
-    await tick();
+    await delay(10);
   }
   throw new Error('Download did not complete');
 }

@@ -40,9 +40,9 @@ test('515 draft survives guarded exit, a real failure rolls back all groups, and
   await expect(modal.getByRole('status').filter({ hasText: '来源优先级已保存' })).toBeVisible();
   expect(writes).toHaveLength(2);
   expect(writes[1]).toEqual({
-    image: ['P', 'Y', 'X', 'D', 'Z'],
+    image: ['Y', 'P', 'X', 'D', 'Z'],
     name: ['Y', 'D', 'X', 'P', 'Z'],
-    tag: ['Y', 'D', 'X', 'P', 'Z'],
+    tag: ['Y', 'P', 'X', 'D', 'Z'],
   });
   expect(['image', 'name', 'tag'].map(order)).toEqual(Object.values(writes[1]));
 });

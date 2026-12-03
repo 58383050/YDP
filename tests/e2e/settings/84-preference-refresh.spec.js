@@ -41,7 +41,7 @@ test('84 应用后主题、抽屉字段、键位、图库与已打开过的来�
   await page.getByRole('button', { name: '关闭扩展设置' }).click();
   await expect(extension).toBeHidden();
 
-  const orders = { ...prefs.orders(), image: ['P', 'X', 'Y', 'D'] };
+  const orders = { ...prefs.orders(), image: ['Y', 'X', 'P', 'D'] };
   await applyAll(prefs, prefs.pack({
     waterfall_theme: 'dark',
     waterfall_strict: 'strict',
@@ -59,7 +59,7 @@ test('84 应用后主题、抽屉字段、键位、图库与已打开过的来�
   await expect(prefs.drawer.getByTestId('waterfall_show_reso').getByRole('switch')).toBeChecked();
 
   await prefs.drawer.getByRole('button', { name: '来源优先级' }).click();
-  await expect.poll(() => imageOrder(page)).toEqual(['P', 'X', 'Y', 'D']);
+  await expect.poll(() => imageOrder(page)).toEqual(['Y', 'X', 'P', 'D']);
   await page.getByRole('button', { name: '关闭扩展设置' }).click();
   await prefs.drawer.getByTestId('settings-close').click();
 
@@ -80,22 +80,22 @@ test('84 刷新只触及已应用项：未保存的抽屉字段与来源优先�
   await hd.fill('99');
   await prefs.drawer.getByRole('button', { name: '来源优先级' }).click();
   await page.getByTestId('priority-image').getByRole('button', { name: /^X/ }).press('ArrowUp');
-  await expect.poll(() => imageOrder(page)).toEqual(['P', 'Y', 'X', 'D']);
+  await expect.poll(() => imageOrder(page)).toEqual(['Y', 'P', 'X', 'D']);
   await page.getByRole('button', { name: '关闭扩展设置' }).click();
   await page.getByRole('button', { name: '保留草稿并继续' }).click();
 
   await applyAll(prefs, prefs.pack(
     { waterfall_theme: 'dark' },
-    { ...prefs.orders(), image: ['P', 'X', 'Y', 'D'] },
+    { ...prefs.orders(), image: ['Y', 'X', 'P', 'D'] },
   ));
-  expect(prefs.priority.orderFor('image')).toEqual(['P', 'X', 'Y', 'D']);
+  expect(prefs.priority.orderFor('image')).toEqual(['Y', 'X', 'P', 'D']);
   await expect(hd).toHaveValue('99');
 
   await prefs.drawer.getByRole('button', { name: '来源优先级' }).click();
-  await expect.poll(() => imageOrder(page)).toEqual(['P', 'Y', 'X', 'D']);
+  await expect.poll(() => imageOrder(page)).toEqual(['Y', 'P', 'X', 'D']);
   // 取消回到“上次成功保存的有效排列”＝刚导入的排序。
   await page.getByRole('button', { name: '取消更改' }).click();
-  await expect.poll(() => imageOrder(page)).toEqual(['P', 'X', 'Y', 'D']);
+  await expect.poll(() => imageOrder(page)).toEqual(['Y', 'X', 'P', 'D']);
 });
 
 test('84 导入后保存单组草稿，未编辑组保持导入值', async ({ page, prefs }) => {
@@ -105,11 +105,11 @@ test('84 导入后保存单组草稿，未编辑组保持导入值', async ({ pa
 
   await prefs.drawer.getByRole('button', { name: '来源优先级' }).click();
   await expect.poll(() => groupOrder(page, 'name')).toEqual(NAME_IMPORTED);
-  expect(await imageOrder(page)).toEqual(['P', 'Y', 'X', 'D']);
+  expect(await imageOrder(page)).toEqual(['Y', 'P', 'X', 'D']);
   await page.getByRole('button', { name: '保存更改' }).click();
   await expect(page.getByTestId('settings-extension').getByRole('status')
     .filter({ hasText: '来源优先级已保存' })).toBeVisible();
-  expect(prefs.orders()).toEqual({ image: ['P', 'Y', 'X', 'D'], name: NAME_IMPORTED, tag });
+  expect(prefs.orders()).toEqual({ image: ['Y', 'P', 'X', 'D'], name: NAME_IMPORTED, tag });
 });
 
 test('84 导入后重读来源排序失败时，保存只交改过的组，导入组保持', async ({ page, prefs }) => {
@@ -134,9 +134,9 @@ test('84 导入后重读来源排序失败时，保存只交改过的组，导�
   await expect(extension.getByRole('alert')).toContainText('读取来源优先级失败');
   await page.getByRole('button', { name: '保存更改' }).click();
   await expect(extension.getByRole('status').filter({ hasText: '来源优先级已保存' })).toBeVisible();
-  expect(puts).toEqual([{ image: ['P', 'Y', 'X', 'D'] }]);
+  expect(puts).toEqual([{ image: ['Y', 'P', 'X', 'D'] }]);
   expect(prefs.orders().name).toEqual(NAME_IMPORTED);
-  expect(prefs.orders().image).toEqual(['P', 'Y', 'X', 'D']);
+  expect(prefs.orders().image).toEqual(['Y', 'P', 'X', 'D']);
 });
 
 test('84 导入一条键位变化保留另一条未保存草稿，保存后两者都在', async ({ prefs }) => {
@@ -235,7 +235,7 @@ test('84 连续两次导入时迟到的旧读取不回写，保存后保持最�
   await expect(page.getByTestId('settings-extension').getByRole('status')
     .filter({ hasText: '来源优先级已保存' })).toBeVisible();
   expect(prefs.orders().name).toEqual(latest);
-  expect(prefs.orders().image).toEqual(['P', 'Y', 'X', 'D']);
+  expect(prefs.orders().image).toEqual(['Y', 'P', 'X', 'D']);
 });
 
 test('84 键位重读失败后保存另一动作：只交改过的动作，导入值保持', async ({ page, prefs }) => {

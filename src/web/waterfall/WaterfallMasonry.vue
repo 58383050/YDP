@@ -21,11 +21,9 @@
         :angle="angleOf(entry.card)"
         :eager="entry.inViewport"
         :show-resolution="showResolution"
-        @reveal="$emit('reveal', entry.card)"
         @ctx="$emit('ctx', $event, entry.card)"
         @open="$emit('open', entry.card)"
         @download="$emit('download', $event)"
-        @redownload="$emit('redownload', $event)"
       />
     </div>
   </div>
@@ -82,6 +80,12 @@ export default {
         '--wf-mask': WF.maskBackground,
         '--wf-mask-light': WF.maskBackgroundLight,
         '--wf-mask-text': WF.maskTextColor,
+        '--wf-status-success': WF.statusSuccess,
+        '--wf-status-failure': WF.statusFailure,
+        '--wf-status-pending': WF.statusPending,
+        '--wf-status-text': WF.statusText,
+        '--wf-pill-radius': `${tokens.layout.pillRadiusPx}px`,
+        '--wf-download-tier-text': tokens.colors.light.text,
       };
     },
     // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），
@@ -210,9 +214,5 @@ export default {
   flex: none;
   width: calc(1px * var(--jstf-w) * var(--jstf-width-ratio));
   height: calc(1px * var(--jstf-w) * var(--jstf-height-ratio));
-}
-.wf-grid__item {
-  overflow: hidden;
-  border-radius: var(--wf-radius); /* L66 .virtual-waterfall>[data-index] / .posts-image-card 4px */
 }
 </style>

@@ -32,8 +32,8 @@ test('736/1030 D 站 D_ 前缀文件归一后显示已下载，P 站对照仍成
   const pCard = items.find((card) => card.workId === pixiv && card.pageKey === 'p0');
   assert.equal(dCard.pageKey, null);
   assert.equal(dCard.owned, 1, 'D_ 前缀不得让该卡永不匹配');
-  assert.deepEqual(statusBadge(dCard), { label: '已下载', kind: 'downloaded' });
-  assert.deepEqual(statusBadge(pCard), { label: '已下载', kind: 'downloaded' }, 'P 站对照');
+  assert.deepEqual(statusBadge(dCard), { label: '已保存', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(pCard), { label: '已保存', kind: 'downloaded' }, 'P 站对照');
 });
 
 test('736 同画师同 PID 的 D/Y 独立作品各按真实文件归属', (t) => {

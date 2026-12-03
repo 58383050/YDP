@@ -43,7 +43,7 @@ test('726 等键本卡在盘未取得：下载态与两筛选随等键已下载�
   assert.notEqual(yCard.relPath, dCard.relPath, '不借他卡路径');
   assert.equal(yCard.present, 1);
   assert.equal(yCard.owned, 1, '下载态取等键已取得文件');
-  assert.deepEqual(statusBadge(yCard), { label: '已下载', kind: 'downloaded' });
+  assert.deepEqual(statusBadge(yCard), { label: '已保存', kind: 'downloaded' });
   assert.equal(excludeDownloaded(yCard), false, '排除已下载：两卡一致排除');
   assert.equal(onlyUndownloaded(yCard), false, '只看未下载：两卡一致排除');
   assert.notEqual(env.repository.previewFacts(yWorkId, null).relPath, null, '预览可借等键在盘字节');

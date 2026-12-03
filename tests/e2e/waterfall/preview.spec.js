@@ -10,7 +10,7 @@ let ids;
 
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
-  ids = await seedWaterfall(env);
+  ids = await seedWaterfall(env, { linkLocalVersions: true });
 });
 
 test.afterAll(async () => {
@@ -67,19 +67,24 @@ test('691 取图失败保持占位并给出如实原因（不渲染破图、不�
 // S-07（整改 r5）：HTTP 200 但字节不可解码（PNG 前 24 B 仍可被嗅探为 PNG）——浏览器解码失败
 // 也必须回占位、给既有失败文案，且该次临时 blob URL 当场回收。75 B 有效 2×2 PNG 作对照。
 test('691 解码失败保持占位并给出如实原因（HTTP 200 但字节不可解码）', async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.addInitScript((bytes) => {
+    const previewUrls = new Set();
     window.__blob = { created: 0, revoked: 0 };
     const create = URL.createObjectURL.bind(URL);
     const revoke = URL.revokeObjectURL.bind(URL);
     URL.createObjectURL = (blob) => {
-      window.__blob.created += 1;
-      return create(blob);
+      const url = create(blob);
+      if (blob.size === bytes) {
+        previewUrls.add(url);
+        window.__blob.created += 1;
+      }
+      return url;
     };
     URL.revokeObjectURL = (url) => {
-      window.__blob.revoked += 1;
+      if (previewUrls.delete(url)) window.__blob.revoked += 1;
       return revoke(url);
     };
-  });
+  }, 24);
   await page.route('**/api/preview/hd/**', async (route) => {
     await route.fulfill({ status: 200, contentType: 'image/png', body: PNG_2PX.subarray(0, 24) });
   });
@@ -225,7 +230,7 @@ test('700 关闭后回到原浏览位置（不强制回顶、不强制定位最�
 test('43 无独立多页模式：预览内只有一张图，无连续浏览面', async ({ page }) => {
   await openHome(page);
   await openPreview(page, ids.workIds[0]);
-  expect(await page.getByTestId('preview-image').count()).toBe(1);
+  await expect(page.getByTestId('preview-image')).toHaveCount(1);
   const hay = await bodyHay(page);
   for (const word of ['多页', '连续浏览', '同图页']) {
     expect(hay.includes(word)).toBe(false);

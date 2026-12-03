@@ -21,7 +21,9 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
   const works = await client.fetchPosts({ tags: 't1', pid: 9000, limit: 5 });
   assert.equal(works.ok, true);
   assert.equal(fake.requests[0].path, '/post.json');
-  assert.deepEqual(fake.requests[0].query, { tags: 't1', pid: '9000', limit: '5' });
+  assert.deepEqual(fake.requests[0].query, {
+    api_version: '2', include_tags: '1', tags: 't1', pid: '9000', limit: '5',
+  });
   assert.equal(works.works[0].sourcePid, '9001');
   assert.equal(works.works[0].contentKey, 'md5a');
   assert.equal(works.works[0].originUrl, 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg', 'origin_url 原文含 _pN 不转写');
@@ -31,6 +33,29 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
   assert.deepEqual(artist.artist, { id: '5', name: 'y-artist' });
   const tag = await client.fetchTag('t1');
   assert.equal(tag.tag.count, 3);
+});
+
+test('R-13 Y include_tags：{posts,tags} 正文给出真实标签分类，名字数组与类型表同时出料', async (t) => {
+  // 该假站点按数组回包；用独立服务模拟 api_version=2 的 {posts,tags} 正文。
+  const server = await import('node:http').then(({ createServer }) => createServer((req, res) => {
+    const query = new URL(req.url, 'http://127.0.0.1').searchParams;
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify(query.get('include_tags') === '1'
+      ? {
+          posts: [{ id: 9002, tags: 'touhou hakurei_reimu scenery', width: 800, height: 600 }],
+          tags: { touhou: 'copyright', hakurei_reimu: 'character', scenery: 'general' },
+        }
+      : []));
+  }));
+  const { listenFree } = await import('../_listen.js');
+  const port = await listenFree(server);
+  t.after(() => server.close());
+  const works = await createMoebooruClient({ origin: `http://127.0.0.1:${port}` }).fetchPosts({ tags: 'touhou' });
+  assert.equal(works.ok, true);
+  assert.deepEqual(works.works[0].tags, ['touhou', 'hakurei_reimu', 'scenery']);
+  assert.deepEqual(works.works[0].tagTypes, {
+    touhou: 'copyright', hakurei_reimu: 'character', scenery: 'general',
+  });
 });
 
 test('§11 行 7/9：故障矩阵同路径注入——403/429+Retry-After/401/超时，分类一致、无自动重试他源', async (t) => {

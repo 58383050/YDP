@@ -1,5 +1,5 @@
 <template>
-  <!-- 右侧七项（seq 108/457/458/459/460/462/130/456/993/1014）：单行紧凑图标式文字按钮；
+  <!-- 右侧六项（seq 108/457/458/459/460/462/130/456/993/1014）：单行紧凑图标式文字按钮；
        溢出时仅本区横向滚动，边缘渐隐提示按真实位置判定；滑动结束吸附到按钮边界。 -->
   <div class="topbar-actions" data-testid="topbar-actions">
     <div ref="strip" class="topbar-actions__strip" @scroll.passive="onScroll">
@@ -10,8 +10,12 @@
         class="topbar-actions__btn"
         :data-testid="action.testid"
         :aria-pressed="pressed(action.id)"
+        :aria-label="labelOf(action)"
+        :title="labelOf(action)"
         @click="$emit('action', action.id)"
-      >{{ labelOf(action) }}</button>
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons[action.id]" /></svg>
+      </button>
     </div>
     <span
       v-if="geo.overflow && at.left"
@@ -30,6 +34,7 @@
 
 <script>
 import { ACTIONS, overflowOf, edges, snapTarget, shouldResetScroll } from './topbar-model.js';
+import { downloadIcon, tableSplitIcon, themeIcon, fullscreenIcon, fullscreenExitIcon, settingsIcon, exitIcon } from '../material-icons.js';
 import tokens from './tokens.json';
 
 const T = tokens.topbar;
@@ -45,6 +50,16 @@ export default {
     return { actions: ACTIONS, widths: [], avail: 0, scrollLeft: 0, snapTimer: null };
   },
   computed: {
+    icons() {
+      return {
+        downloads: downloadIcon,
+        s04: tableSplitIcon,
+        theme: themeIcon,
+        fullscreen: this.fullscreen ? fullscreenExitIcon : fullscreenIcon,
+        settings: settingsIcon,
+        exit: exitIcon,
+      };
+    },
     geo() {
       return overflowOf(this.widths, this.avail);
     },
@@ -53,7 +68,7 @@ export default {
     },
   },
   watch: {
-    // 顶栏收起后重新显示 → 回到七项全序起点（seq 462）；同界面普通渲染不重置。
+    // 顶栏收起后重新显示 → 回到快捷图标起点（seq 462）；同界面普通渲染不重置。
     visible(next, prev) {
       if (!shouldResetScroll({ kind: 'reveal', prevVisible: prev, visible: next })) return;
       this.resetScrollToStart();
@@ -146,14 +161,20 @@ export default {
 }
 .topbar-actions__btn {
   flex: 0 0 auto;
-  padding: 4px 8px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
   font: inherit;
   font-size: var(--tb-control-size);
-  color: inherit;
-  border: 1px solid transparent;
-  border-radius: var(--tb-radius);
+  color: var(--tb-icon);
+  border-radius: var(--tb-pill);
   background: transparent;
   cursor: pointer;
+}
+.topbar-actions__btn svg {
+  width: 24px;
+  fill: currentColor;
 }
 .topbar-actions__btn:hover {
   background: var(--tb-hover-bg);
@@ -161,7 +182,7 @@ export default {
 .topbar-actions__btn:active {
   background: var(--tb-active-bg);
 }
-/* 渐隐只提示本区内部溢出：不占第八槽、不挡点击、不吞指针事件（seq 459）。 */
+/* 渐隐只提示本区内部溢出：不占按钮槽、不挡点击、不吞指针事件（seq 459）。 */
 .topbar-actions__fade {
   position: absolute;
   top: 0;

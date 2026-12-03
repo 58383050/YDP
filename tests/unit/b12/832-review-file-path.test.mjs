@@ -14,7 +14,7 @@ function prioritySeedForRename(db) {
   for (const dimension of ['image', 'name', 'tag']) {
     db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
   }
-  return { image: ['P', 'Y', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'D', 'P', 'K'] };
+  return { image: ['Y', 'P', 'D', 'K'], name: ['Y', 'D', 'P', 'K'], tag: ['Y', 'P', 'D', 'K'] };
 }
 
 test('832 两画师同批改名时第二个旧目录缺失：整批回滚，库与磁盘一致', async (t) => {

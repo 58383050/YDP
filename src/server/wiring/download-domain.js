@@ -129,6 +129,7 @@ export function createDownloadWiring({
     abortForArtist: domain.abortForArtist,
     panel: domain.panel,
     history: domain.history,
+    cardStatesOf: domain.cardStatesOf,
     redownload: domain.redownload,
     restore,
   };

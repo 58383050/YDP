@@ -8,7 +8,7 @@ import { displaySourceOf } from '../../../src/server/waterfall/display-source.js
 import { startApp } from './_app-process.mjs';
 
 const SAVED = '/api/settings/source-priorities';
-const X_FIRST = { image: ['X', 'P', 'Y', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['X', 'Y', 'D', 'P'] };
+const X_FIRST = { image: ['X', 'Y', 'P', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['X', 'Y', 'P', 'D'] };
 
 test('514/515 saving through the running app changes image and name results; a failed save changes nothing', async (t) => {
   const { db, request } = await startApp(t);
@@ -53,10 +53,10 @@ test('514/515 saving through the running app changes image and name results; a f
   assert.equal(displaySourceOf(sources, priority.pick), 'X');
 
   // 标签：保存本身不改已存标签（611 只存一套）；下一次访问写入按新序取舍。
-  assert.deepEqual(metadata.tagsOf(workId), ['Y-tag']);
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['Y-tag']);
   assert.equal(visit('X'), true);
   assert.equal(visit('Y'), false);
-  assert.deepEqual(metadata.tagsOf(workId), ['X-tag']);
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['X-tag']);
 
   // 改平台名走同一重算：新首位来源仍胜出。
   assert.equal((await request('PATCH', `/api/accounts/${account}`, { displayName: 'Y-renamed' })).status, 200);

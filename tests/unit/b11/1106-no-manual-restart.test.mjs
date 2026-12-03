@@ -15,10 +15,11 @@ test('B11-seq1106 无手动重启瀑布流入口，保留安全退出与受控�
 
   const topbar = scan.read('src/web/shell/topbar-model.js');
   assert.deepEqual(scan.actionIds('src/web/shell/topbar-model.js'), [
-    'artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
-  ], '顶栏七项不得加入重启入口');
+    'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
+  ], '右侧快捷区不得加入重启入口');
   assert.match(topbar, /id: 'exit'/);
 
+  assert.match(scan.read('src/web/shell/TopBarInfo.vue'), /data-testid="panel-toggle"[^>]*@click="\$emit\('toggle-artists'\)"/);
   const webText = scan.webFiles().map((file) => scan.read(file)).join('\n');
   assert.equal(/data-testid=["'][^"']*restart/i.test(webText), false, '不得有重启按钮 testid');
   assert.equal(/restartCurrent|重启当前瀑布流/.test(webText), false, '不得有重启当前瀑布流文案');

@@ -72,9 +72,9 @@ test('832 生产调度下批内改名失败回滚后不得由后台重试破坏�
   try {
     await save.handler({
       body: {
-        image: ['P', 'Y', 'D', 'K'],
+        image: ['Y', 'P', 'D', 'K'],
         name: ['K', 'Y', 'D', 'P'],
-        tag: ['Y', 'D', 'P', 'K'],
+        tag: ['Y', 'P', 'D', 'K'],
       },
     });
   } catch (err) {

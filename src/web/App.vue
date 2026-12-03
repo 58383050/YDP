@@ -1,7 +1,7 @@
 <template>
-  <v-app data-testid="app-shell">
+  <v-app :style="tagPalette" data-testid="app-shell">
     <!-- B05 M3：单条顶栏（左侧页面信息＋右侧七项）；旧 AppBar 已删除，不并存。 -->
-    <TopBar ref="topbar" :page="contentRoute.page" />
+    <TopBar ref="topbar" :page="contentRoute.page" :artists="panel.artists" />
     <v-main>
       <!-- 内容槽：按 page 切换组件（方案卷 1 §139）；布局骨架不动。
            home＝B05 瀑布流（M2 起为 home 内容；§2.4 注册的整行替换，SourceButtons 仍为
@@ -13,7 +13,7 @@
         <DashboardPage v-else-if="contentRoute.page === 'dashboard'" :route="contentRoute" />
         <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->
         <MiscSearchPage v-else-if="contentRoute.page === 'misc-search'" />
-        <WaterfallPage v-else />
+        <WaterfallPage v-else :artists="panel.artists" />
       </div>
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />
@@ -55,6 +55,7 @@
 </template>
 
 <script>
+import tokens from './shell/tokens.json';
 import TopBar from './shell/TopBar.vue';
 import WaterfallPage from './waterfall/WaterfallPage.vue';
 import ArtistPanel from './artist-panel/ArtistPanel.vue';
@@ -106,6 +107,12 @@ export default {
     };
   },
   computed: {
+    tagPalette() {
+      return {
+        '--artist-tag-text': tokens.waterfall.artistTagText,
+        '--artist-tag-background': tokens.waterfall.artistTagBackground,
+      };
+    },
     panelOpen() {
       return getPanelUi().panelOpen;
     },

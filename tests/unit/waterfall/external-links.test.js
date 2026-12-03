@@ -56,8 +56,8 @@ test('B05-R3 标签页：Y/D 各按站别路径，标签按 URI 组件转义（�
   assert.equal(tagHref(cardOf(danbooru), '五十鈴華'), `https://danbooru.donmai.us/posts?tags=${encodeURIComponent('五十鈴華')}`);
 });
 
-test('B05-R3 标签页无该站分支：P 无标签列表页、空标签、无站点 → null（不猜 URL）', () => {
-  assert.equal(tagHref(cardOf(pixiv), 'blue_sky'), null);
+test('R-15 Pixiv 标签路径编码，空标签或缺少站点返回 null', () => {
+  assert.equal(tagHref(cardOf(pixiv), '極上の乳 / test'), 'https://www.pixiv.net/tags/%E6%A5%B5%E4%B8%8A%E3%81%AE%E4%B9%B3%20%2F%20test/artworks');
   assert.equal(tagHref(cardOf(yande), ''), null);
   assert.equal(tagHref(cardOf(yande), null), null);
   assert.equal(tagHref(cardOf({ ...yande, siteOrigin: null }), 'blue_sky'), null);
@@ -83,16 +83,18 @@ test('动作面：href 为 null 不动作；有 href 新标签打开且带 noope
   const prev = globalThis.window;
   globalThis.window = { open: (...args) => opened.push(args) };
 
-  openTagPage(cardOf(pixiv), 'x'); // 无标签页分支
+  openTagPage(cardOf(pixiv), '');
   openPostPage({ displaySource: null, sources: [] });
   openSourceWork(cardOf(danbooru)); // 空回链
   assert.equal(opened.length, 0);
 
   openTagPage(cardOf(yande), 'blue sky');
+  openTagPage(cardOf(pixiv), 'blue sky');
   openPostPage(cardOf(yande));
   openSourceWork(cardOf(yande));
   assert.deepEqual(opened, [
     ['https://yande.re/post?tags=blue%20sky', '_blank', 'noopener'],
+    ['https://www.pixiv.net/tags/blue%20sky/artworks', '_blank', 'noopener'],
     ['https://yande.re/post/show/123', '_blank', 'noopener'],
     ['https://www.pixiv.net/artworks/7', '_blank', 'noopener'],
   ]);

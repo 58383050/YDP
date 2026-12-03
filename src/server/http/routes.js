@@ -192,7 +192,12 @@ export function createRoutes(services, hooks) {
     ...createSettingsRoutes({ priority, db, prefs: uiPrefs }),
     // B05 §5.1 瀑布流读模型端点（M1）：/api/waterfall*（含 M4 的标签中文映射端点；similarity/round 随 M5）；
     // 域装配在 createWaterfallDomain 内（§4.1），组合根只传域外依赖。
-    ...createWaterfallRoutes({ domain: waterfallDomain, reveal, drive: similarityDrive }),
+    ...createWaterfallRoutes({
+      domain: waterfallDomain,
+      reveal,
+      drive: similarityDrive,
+      cardStatesOf: download?.cardStatesOf,
+    }),
     ...createDpyRoutes({ computation: dpyComputation }),
     // B05 M4 §5.1 预览端点（691/693/694/695/703）：/api/preview/hd（raw 字节）与 /api/preview/prefetch；
     // 插在瀑布流行后，取图/缓存语义在 preview/cache→hd，本层只做参数校验与响应写。

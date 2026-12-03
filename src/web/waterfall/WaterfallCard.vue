@@ -7,43 +7,49 @@
        层级同冻结原件 L9865：来源/状态/动作是 .posts-image-card 的直接子节点，与封面本体同层；
        旋转 transform 只作用于封面本体（REQ-D019-1），覆盖层不随图转动、不被裁掉（G-CAND-37）。
        B05 M4：封面单击 emit open(card)（seq 690 站内预览的唯一触发点）；右键与动作条行为不变。 -->
-  <div class="posts-image-card" data-testid="waterfall-card" @contextmenu.prevent="$emit('ctx', $event)">
-    <img
-      v-if="coverUrl"
-      class="post-image-v"
-      data-testid="card-cover"
-      :src="coverUrl"
-      :style="coverStyle"
-      alt=""
-      draggable="false"
-      @click="$emit('open', card)"
-    />
-    <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)">
-      <button v-if="coverFailed" type="button" class="cover-retry" :disabled="coverLoading" @click.stop="loadCover">
-        封面加载失败 · 重试
-      </button>
+  <div class="posts-image-card" data-testid="waterfall-card" tabindex="0" @contextmenu.prevent="$emit('ctx', $event)">
+    <div class="post-image-frame">
+      <img
+        v-if="coverUrl"
+        ref="cover"
+        class="post-image-v"
+        data-testid="card-cover"
+        :src="coverUrl"
+        :style="coverStyle"
+        alt=""
+        draggable="false"
+        @load="onCoverLoad"
+        @click="$emit('open', card)"
+      />
+      <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)">
+        <button v-if="coverFailed" type="button" class="cover-retry" :disabled="coverLoading" @click.stop="loadCover">
+          封面加载失败 · 重试
+        </button>
+      </div>
     </div>
-    <div v-if="sourceId" class="posts-image-type" data-testid="card-source">{{ sourceId }}</div>
+    <div v-if="card.clusterSize != null" class="posts-image-type cluster-badge" data-testid="cluster-badge">{{ card.clusterSize }}</div>
+    <div v-if="sourceId" class="posts-image-type" :class="{ 'below-cluster': card.clusterSize != null }" data-testid="card-source">{{ sourceId }}</div>
     <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
     <div v-if="showResolution && card.resolution" class="posts-image-wh" :class="{ 'above-status': badge }"
       data-testid="card-resolution">{{ card.resolution }}</div>
     <CardActions
       :card="card"
+      :foreground="rotateForeground"
       @open-external="openExternal"
-      @reveal="$emit('reveal', card)"
       @download="$emit('download', { card, tier: $event })"
-      @redownload="$emit('redownload', card)"
     />
   </div>
 </template>
 
 <script>
 import CardActions from './CardActions.vue';
-import { openSourceWork } from './external-links.js';
+import { openPostPage } from './external-links.js';
 import { sourceIdDisplay } from './source-display.js';
 import { statusBadge } from './download-badge.js';
 import { fetchCoverBlob } from './cover-api.js';
 import { onCoverChanged } from '../shell/cover-events.js';
+import { adaptiveForeground } from './foreground-color.js';
+import tokens from '../shell/tokens.json';
 
 export default {
   name: 'WaterfallCard',
@@ -55,7 +61,14 @@ export default {
     showResolution: Boolean,
   },
   data() {
-    return { coverUrl: null, coverSeq: 0, coverLoading: false, coverFailed: false, coverRetryPending: false };
+    return {
+      coverUrl: null,
+      coverSeq: 0,
+      coverLoading: false,
+      coverFailed: false,
+      coverRetryPending: false,
+      rotateForeground: null,
+    };
   },
   watch: {
     card(next, prev) {
@@ -90,15 +103,33 @@ export default {
     coverStyle() {
       return {
         transform: this.angle ? `rotate(${this.angle}deg)` : null,
-        background: 'var(--wf-card-bg)',
       };
     },
   },
   methods: {
     // seq 2 乙段（origin_url → href 生产链）：新标签打开来源作品页；无来源依据不动作。
-    // 动作本体唯一实现＝external-links.openSourceWork（右键菜单同源消费）。
+    // R-13：悬停「新建标签打开」指平台作品页（postView），与内容回链（右键「打开原站页面」）分离。
     openExternal() {
-      openSourceWork(this.card);
+      openPostPage(this.card);
+    },
+    // REQ-D019-1 断言 7：封面实际像素平均色 → 旋转图标前景（全白/全黑封面得到不同前景）。
+    onCoverLoad(event) {
+      const image = event?.target;
+      if (!image?.naturalWidth || !image.naturalHeight) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        context.drawImage(image, 0, 0, 1, 1);
+        const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+        this.rotateForeground = adaptiveForeground({ r, g, b }, {
+          onLightBackground: tokens.waterfall.actionButtonText,
+          onDarkBackground: tokens.waterfall.maskTextColor,
+        });
+      } catch {
+        this.rotateForeground = null;
+      }
     },
     revokeCover() {
       if (this.coverUrl) {
@@ -110,6 +141,7 @@ export default {
       const seq = ++this.coverSeq;
       this.coverLoading = true;
       this.coverRetryPending = false;
+      this.rotateForeground = null;
       let needRefetch = false;
       try {
         const blob = await fetchCoverBlob(this.card);
@@ -165,22 +197,40 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  border-radius: var(--wf-radius); /* L66 4px */
-  background: var(--wf-card-bg); /* L66 .virtual-waterfall .posts-image-card gainsboro */
+  border-radius: var(--wf-radius);
 }
 /* L66 .posts-image-card:hover .posts-image-actions：悬停显隐（动作条在子组件内，
    经 ::v-deep 穿透；规则取值与其余遮罩常量同源 tokens.waterfall）。 */
-.posts-image-card:hover ::v-deep .posts-image-actions {
+.posts-image-card:hover,
+.posts-image-card:focus-visible,
+.posts-image-card:has(:focus-visible) {
+  z-index: 1;
+}
+.posts-image-card:hover ::v-deep .posts-image-actions,
+.posts-image-card:focus-visible ::v-deep .posts-image-actions,
+.posts-image-card:has(:focus-visible) ::v-deep .posts-image-actions {
   opacity: 1;
   visibility: visible;
+}
+.post-image-frame {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--wf-radius);
 }
 .post-image-v {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: var(--wf-radius); /* L66 .virtual-waterfall .post-image-v 4px */
+  border-radius: var(--wf-radius);
+}
+div.post-image-v,
+.wf-grid:not(.justified-container) .post-image-v {
+  background: var(--wf-card-bg);
+}
+.justified-container .post-image-v {
+  object-fit: cover;
 }
 .cover-retry {
   position: absolute;
@@ -205,6 +255,13 @@ export default {
   border-bottom-left-radius: 4px;
   backdrop-filter: blur(10px);
 }
+.cluster-badge {
+  top: 0;
+  right: 0;
+}
+.posts-image-type.below-cluster {
+  top: 22px;
+}
 /* L66 `.theme--light .posts-image-type{background:rgba(255,255,255,.4)}`：浅色主题取白遮罩。
    文字色原件该构件不设值（只继承主题文本色），故此处不设 color，也不新增原件没有的文字色令牌。 */
 .theme--light .posts-image-type {
@@ -222,5 +279,20 @@ export default {
 }
 .posts-image-wh.above-status {
   bottom: 1lh;
+}
+/* R-16：成功绿、失败红、过程中黄（Vuetify 2.7 默认语义色，经 tokens 单一取值）。 */
+.posts-image-wh[data-status="downloaded"] {
+  color: var(--wf-status-text);
+  background: var(--wf-status-success);
+}
+.posts-image-wh[data-status="failed"] {
+  color: var(--wf-status-text);
+  background: var(--wf-status-failure);
+}
+.posts-image-wh[data-status="waiting"],
+.posts-image-wh[data-status="queued"],
+.posts-image-wh[data-status="running"] {
+  color: var(--wf-status-text);
+  background: var(--wf-status-pending);
 }
 </style>

@@ -96,7 +96,7 @@ test('604/609 消费链：标签更新只发生在再次访问时机；不重下
     // 后续正常抓取再次访问（带新标签）→ 覆盖
     metadata.applyVisit({ workId: id, source: 'Y', tags: ['b', 'c'], now: 99 });
     const after = db.prepare('SELECT tags_json, updated_at FROM work_meta WHERE work_id = ?').get(id);
-    assert.deepEqual(JSON.parse(after.tags_json), ['b', 'c']);
+    assert.deepEqual(metadata.tagFactsOf(id).tags, ['b', 'c']);
     assert.notEqual(after.updated_at, before.updated_at);
     // 作品行数与版本行数不变（604 (2)/609 (2)）
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM work').get().n, 1);

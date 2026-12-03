@@ -87,7 +87,7 @@ test('B11-seq1080 真库无标题列/标题同步，标签与真实元数据正�
   const second = crawl.scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' }).task;
   await app.engine.executeTask(second);
   assert.deepEqual(observed.works[0].tags, ['after'], '适配器解析站点标签，不抽标题');
-  assert.deepEqual(JSON.parse(readTags()), ['after'], '标签实际写入 work_meta');
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['after'], '标签实际写入 work_meta');
   assert.equal(crawl.db.prepare('SELECT meta_source FROM work_meta WHERE work_id = ?').get(workId).meta_source, 'Y');
   assert.equal(crawl.repository.getTask(second.id).status, 'done');
   assert.equal(crawl.db.prepare('SELECT COUNT(*) AS n FROM work_meta WHERE work_id = ?').get(workId).n, 1);

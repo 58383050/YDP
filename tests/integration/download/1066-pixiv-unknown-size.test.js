@@ -112,7 +112,7 @@ test('1066 P 生产链：真实适配器无尺寸响应 → stream=1，取件带
   const created = await domain.requestCard({ workId: 9301, pageKey: 'p0' });
   assert.deepEqual(
     Object.keys(domain).sort(),
-    ['abortForArtist', 'history', 'panel', 'redownload', 'requestCard', 'restore', 'start'],
+    ['abortForArtist', 'cardStatesOf', 'history', 'panel', 'redownload', 'requestCard', 'restore', 'start'],
     '生产域返回面只留生产读者消费的能力，不带仅测试用的停止面',
   );
   assert.equal(created.created, true);

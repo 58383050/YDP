@@ -5,15 +5,20 @@
        openPostPage／openSourceWork（href 为 null 时不渲染可点元素）。类名分母件 L66
        （.img-detail-toolbar／.img-detail-tags／.img_detail_tag／.img_detail_btn_color）。 -->
   <div class="img_detail_btn_color" data-testid="preview-toolbar">
-    <div class="img-detail-toolbar">
-      <button v-if="postHref" type="button" class="pt_btn" data-testid="preview-post-id" @click.stop="openPost">
+    <div class="pt_metadata">
+      <button v-if="postHref" type="button" class="pt_chip" data-testid="preview-post-id" @click.stop="openPost">
         {{ card.displaySource }} {{ sourcePid }}
       </button>
-      <button v-if="sourceHref" type="button" class="pt_btn" data-testid="preview-source-work" @click.stop="openSource">
+      <button v-if="sourceHref" type="button" class="pt_chip" data-testid="preview-source-work" @click.stop="openSource">
         原站
       </button>
+      <time v-if="postedDate" class="pt_chip" data-testid="preview-time" :datetime="postedDate.toISOString()">
+        {{ postedDate.toLocaleString() }}
+      </time>
+      <span v-if="artistName" class="pt_chip pt_artist" data-testid="preview-artist">{{ artistName }}</span>
+    </div>
+    <div class="img-detail-toolbar">
       <span class="pt_index" data-testid="preview-index">{{ index + 1 }} / {{ total }}</span>
-      <span class="pt_spacer"></span>
       <button
         v-for="mode in modes"
         :key="mode"
@@ -21,11 +26,13 @@
         class="pt_btn"
         :class="{ 'pt_btn--active': mode === currentMode }"
         :data-testid="'preview-scale-' + mode"
+        :aria-label="modeLabel(mode)"
+        :title="modeLabel(mode)"
         @click.stop="$emit('zoom', mode)"
       >
-        {{ modeLabel(mode) }}
+        <svg aria-hidden="true" viewBox="0 0 24 24" :class="{ pt_vertical: mode === 'FitToHeight' }"><path :d="scaleIcons[mode]" /></svg>
       </button>
-      <button type="button" class="pt_btn" data-testid="preview-zoom-out" @click.stop="$emit('zoom-out')">退出放大</button>
+      <button type="button" class="pt_btn" data-testid="preview-zoom-out" aria-label="退出放大" title="退出放大" @click.stop="$emit('zoom-out')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="zoomOutIcon" /></svg></button>
       <button
         type="button"
         class="pt_btn"
@@ -41,7 +48,7 @@
         testid-prefix="preview-download"
         button-class="pt_btn"
         @select="$emit('download', $event)"
-      />
+      ><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="downloadIcon" /></svg></DownloadTierMenu>
       <!-- PF-079/907：已拥有作品的人工重下入口（详情页与卡片共用同一重下语义）。 -->
       <button
         v-if="card.relPath"
@@ -49,17 +56,16 @@
         class="pt_btn"
         data-testid="preview-redownload"
         @click.stop="$emit('redownload')"
-      >重下</button>
-      <button type="button" class="pt_btn" data-testid="preview-close" @click.stop="$emit('close')">关闭</button>
+       aria-label="重下" title="重下"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="redownloadIcon" /></svg></button>
+      <button type="button" class="pt_btn" data-testid="preview-close" aria-label="关闭" title="关闭" @click.stop="$emit('close')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="closeIcon" /></svg></button>
     </div>
-    <!-- B05-R3 标签区：文本只读（不可编辑、原文不被译文覆盖）；点击＝平台站点标签列表页；
-         无站点事实/无该站分支（P）时不渲染可点元素。 -->
     <div v-if="tagRows.length" class="img-detail-tags" data-testid="preview-tags">
       <button
         v-for="row in tagRows"
         :key="row.tag"
         type="button"
         class="img_detail_tag"
+        :class="'tag_type_' + row.type"
         :data-testid="'preview-tag-' + row.tag"
         @click.stop="onTag(row.tag)"
       >
@@ -75,25 +81,45 @@ import RotateIcon from './RotateIcon.vue';
 import { postPageHref, sourceWorkHref, openPostPage, openSourceWork, openTagPage, tagHref } from './external-links.js';
 import { displaySourceRow } from './source-display.js';
 import { translate } from './tag-cn.js';
+import { downloadIcon, tableSplitIcon } from '../material-icons.js';
 
 const MODES = ['FitToPage', 'FitToWidth', 'FitToHeight', 'Original'];
 const MODE_LABEL = { FitToPage: '适应页面', FitToWidth: '适应宽度', FitToHeight: '适应高度', Original: '原始' };
+// 冻结原件 getPostDetail 的 tagSortOrder（circle→artist→copyright→character→general）。
+const TAG_ORDER = ['circle', 'artist', 'copyright', 'character', 'general'];
+
+const FIT_PAGE_ICON = 'M17 4H20C21.1 4 22 4.9 22 6V8H20V6H17V4M4 8V6H7V4H4C2.9 4 2 4.9 2 6V8H4M20 16V18H17V20H20C21.1 20 22 19.1 22 18V16H20M7 18H4V16H2V18C2 19.1 2.9 20 4 20H7V18M16 10V14H8V10H16M18 8H6V16H18V8Z';
+const ORIGINAL_ICON = 'M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22H20A2,2 0 0,0 22,20V12A10,10 0 0,0 12,2M13,7H11V11H7V13H11V17H13V13H17V11H13V7Z';
+const ZOOM_OUT_ICON = 'M15.5,14H14.71L14.43,13.73C15.41,12.59 16,11.11 16,9.5A6.5,6.5 0 0,0 9.5,3A6.5,6.5 0 0,0 3,9.5A6.5,6.5 0 0,0 9.5,16C11.11,16 12.59,15.41 13.73,14.43L14,14.71V15.5L19,20.5L20.5,19L15.5,14M9.5,14C7,14 5,12 5,9.5C5,7 7,5 9.5,5C12,5 14,7 14,9.5C14,12 12,14 9.5,14M7,9H12V10H7V9Z';
+const CLOSE_ICON = 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z';
+const REDOWNLOAD_ICON = 'M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z';
+const SCALE_ICONS = Object.freeze({
+  FitToPage: FIT_PAGE_ICON,
+  FitToWidth: tableSplitIcon,
+  FitToHeight: tableSplitIcon,
+  Original: ORIGINAL_ICON,
+});
 
 export default {
   name: 'PreviewToolbar',
   components: { DownloadTierMenu, RotateIcon },
   props: {
     card: { type: Object, required: true },
+    artistName: { type: String, required: true },
     index: { type: Number, required: true },
     total: { type: Number, required: true },
     currentMode: { type: String, required: true },
   },
   data() {
-    return { modes: MODES };
+    return { modes: MODES, scaleIcons: SCALE_ICONS, closeIcon: CLOSE_ICON, zoomOutIcon: ZOOM_OUT_ICON, redownloadIcon: REDOWNLOAD_ICON, downloadIcon };
   },
   computed: {
     sourcePid() {
       return displaySourceRow(this.card)?.sourcePid ?? '';
+    },
+    postedDate() {
+      const postedAt = displaySourceRow(this.card)?.postedAt;
+      return postedAt == null ? null : new Date(postedAt);
     },
     postHref() {
       return postPageHref(this.card);
@@ -102,8 +128,16 @@ export default {
       return sourceWorkHref(this.card);
     },
     // 标签行：原文恒显；译名为空（未映射/取表失败）时只显原文（不伪造译名）。
+    // 类型来自服务端 work_meta 单一标签事实；缺失按 general 着色（原件同类默认）。
     tagRows() {
-      return (this.card.tags ?? []).map((tag) => ({ tag, cn: translate(tag) }));
+      const types = this.card.tagTypes ?? {};
+      const rank = (type) => {
+        const index = TAG_ORDER.indexOf(type);
+        return index === -1 ? TAG_ORDER.length : index;
+      };
+      return (this.card.tags ?? [])
+        .map((tag) => ({ tag, cn: translate(tag), type: types[tag] ?? 'general' }))
+        .sort((a, b) => rank(a.type) - rank(b.type));
     },
   },
   methods: {
@@ -128,20 +162,24 @@ export default {
   position: absolute;
   inset: 0;
   z-index: 10;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--pt-gap);
+  padding: var(--pt-gap);
   pointer-events: none;
   color: var(--pt-text);
 }
+.pt_metadata,
 .img-detail-toolbar {
-  position: absolute;
-  top: 0;
-  left: 0;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 4px;
-  width: 100%;
-  padding: 8px;
+}
+.img-detail-toolbar {
+  justify-content: flex-end;
   pointer-events: auto;
-  background: var(--pt-panel-bg);
   --dl-menu-bg: var(--pt-panel-bg);
   --dl-menu-text: var(--pt-text);
   --dl-menu-border: var(--pt-border);
@@ -149,74 +187,92 @@ export default {
   --dl-menu-radius: var(--pt-radius);
 }
 .pt_index {
+  padding-inline: 4px;
   font-size: 12px;
-  opacity: 0.75;
 }
-.pt_spacer {
-  flex: 1 1 auto;
-}
-.pt_btn {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: 13px;
+.pt_chip,
+.img-detail-toolbar ::v-deep .pt_btn,
+.img_detail_tag {
   color: var(--pt-btn-text);
-  border: 1px solid var(--pt-btn-bg);
-  border-radius: var(--pt-radius);
+  border: 0;
   background: var(--pt-btn-bg);
+  font-size: 12px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+.pt_chip,
+.img_detail_tag {
+  min-height: 24px;
+  padding: 3px 8px;
+  border-radius: var(--pt-radius);
+}
+.pt_artist {
+  color: var(--artist-tag-text);
+  background: var(--artist-tag-background);
+}
+.img-detail-toolbar ::v-deep .pt_btn {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
   cursor: pointer;
+}
+.img-detail-toolbar ::v-deep svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.pt_vertical {
+  transform: rotate(90deg);
 }
 .pt_btn--active {
-  outline: 1px solid var(--pt-btn-text);
-}
-.pt_dl {
-  position: relative;
-}
-.pt_dl_menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  min-width: 6em;
-  margin: 4px 0 0;
-  padding: 4px;
-  list-style: none;
-  border: 1px solid var(--pt-border);
-  border-radius: var(--pt-radius);
-  background: var(--pt-panel-bg);
-}
-.pt_dl_item {
-  display: block;
-  width: 100%;
-  padding: 4px 8px;
-  font: inherit;
-  font-size: 13px;
-  text-align: left;
-  color: var(--pt-text);
-  border: 0;
-  background: transparent;
-  cursor: pointer;
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 .img-detail-tags {
-  position: absolute;
-  bottom: 12px;
-  left: 0;
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: start;
   gap: 4px;
-  max-height: 30vh;
-  padding: 0 12px;
+  max-width: min(45vw, 100%);
+  max-height: 40vh;
   overflow-y: auto;
   pointer-events: auto;
 }
-/* L66 .img_detail_tag 基样式（不套 tag_type_*：库内无标签类型事实，不伪造着色） */
 .img_detail_tag {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--pt-btn-text);
-  border: 1px solid var(--pt-btn-bg);
-  border-radius: var(--pt-radius);
-  background: var(--pt-btn-bg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
   cursor: pointer;
+}
+/* 冻结原件 :66 与 tagInfoMap 的标签类型配色。 */
+.img_detail_tag.tag_type_artist {
+  color: var(--artist-tag-text);
+  background: var(--artist-tag-background);
+}
+.img_detail_tag.tag_type_copyright {
+  color: var(--pt-tag-copyright-text);
+  background: var(--pt-tag-copyright-background);
+}
+.img_detail_tag.tag_type_character {
+  color: var(--pt-tag-character-text);
+  background: var(--pt-tag-character-background);
+}
+.img_detail_tag.tag_type_circle,
+.img_detail_tag.tag_type_faults {
+  color: var(--pt-tag-accent-text);
+}
+.img_detail_tag.tag_type_circle {
+  background: var(--pt-tag-circle-background);
+}
+.img_detail_tag.tag_type_faults {
+  background: var(--pt-tag-faults-background);
+}
+@media (max-width: 600px) {
+  .img_detail_btn_color {
+    grid-template: auto auto 1fr / minmax(0, 1fr);
+  }
 }
 </style>
