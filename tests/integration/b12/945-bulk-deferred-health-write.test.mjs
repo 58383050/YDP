@@ -9,6 +9,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { writeBinding } from '../../../src/server/identity/binding.js';
 import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { listenFree } from '../_listen.js';
@@ -63,7 +64,7 @@ test('945 批量复查首响应后才确认归档：统一结算前不得写回�
   const routes = createRoutes({
     repo,
     library: {
-      repo: {},
+      repo: createLibraryRepository(db),
       pathConfig: { root: () => path.join(tmp, 'library') },
       scanner: {}, presence: {}, repairApproval: null,
     },

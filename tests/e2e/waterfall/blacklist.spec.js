@@ -2,7 +2,8 @@
 // 判定权威＝服务端 WF/FLT:applyBlacklist 与 WF/PREF:importBlacklist（M2 seq 4 接线：导入原文
 // 字符串 PUT → 服务端唯一规范化）；本面只断言 UI 读写与视图重建联动（seq 4/115：名单变更后
 // 按当前筛选重建一致性快照）。剪贴板经浏览器权限授予（channel chrome）。
-import { test, expect } from '../fixtures/proof.js';
+import { openBlacklistFromSettings } from '../fixtures/blacklist.js';
+import { test, expect, shot } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 let env;
@@ -16,15 +17,17 @@ test.afterAll(async () => {
   await env.close();
 });
 
-test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动', async ({ page }) => {
+test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动', async ({ page }, testInfo) => {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: env.baseUrl });
   await page.goto(env.baseUrl);
   await expect(page.locator('[data-testid^="waterfall-item-"]')).toHaveCount(12);
 
   // 打开模态：名单为空如实显示（不伪装）
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
   await expect(page.getByTestId('blacklist-modal')).toBeVisible();
   await expect(page.getByTestId('blacklist-empty')).toContainText('名单为空');
+  await shot(testInfo, page, 'from-settings', { fullPage: false });
 
   // 添加：chip 即现＋PUT 持久化（JSON 数组形态）＋@changed → 视图重建（全部隐藏 → 空态）
   await page.getByTestId('blacklist-input').fill('touhou');
@@ -48,7 +51,7 @@ test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范
   await expect(page.getByTestId('waterfall-empty')).toBeVisible();
 
   // 删除：chip 消失＋视图重建复现 12 张
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-modal')).toBeVisible();
   await page.getByTestId('blacklist-chip').filter({ hasText: 'touhou' }).locator('.v-chip__close').click();
   await expect(page.getByTestId('blacklist-empty')).toBeVisible();
@@ -57,7 +60,7 @@ test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范
 
   // 剪贴板导入：原文（多行/空白/重复）原样 PUT——按行拆分/去空白/去重保序的唯一实现＝
   // 服务端 importBlacklist（前端不复制拆分逻辑）
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await page.evaluate(() => navigator.clipboard.writeText(' foo\nbar\nfoo\n\n baz '));
   await page.getByTestId('blacklist-import').click();
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(3);
@@ -83,7 +86,7 @@ test('4 黑名单保存响应在途时关闭模态，响应到达后视图仍重
   await page.goto(env.baseUrl);
   const items = page.locator('[data-testid^="waterfall-item-"]');
   await expect(items).toHaveCount(0); // 名单生效：12 张均带 touhou，全部隐藏
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(1);
 
   let release;
@@ -131,7 +134,7 @@ test('4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发
   await page.goto(env.baseUrl);
   const items = page.locator('[data-testid^="waterfall-item-"]');
   await expect(items).toHaveCount(12);
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-empty')).toBeVisible();
   let release;
   const held = new Promise((resolve) => { release = resolve; });
@@ -178,7 +181,7 @@ async function openList(page, seed) {
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: env.baseUrl });
   await page.request.put(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`, { data: { value: seed } });
   await page.goto(env.baseUrl);
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(seed.length);
 }
 
@@ -295,7 +298,7 @@ test('4 黑名单剪贴板读取失败只作废那次导入，后续编辑照常
 test('4 黑名单单次网络失败后仍可继续保存', async ({ page }) => {
   await page.request.put(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`, { data: { value: [] } });
   await page.goto(env.baseUrl);
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-empty')).toBeVisible();
   let puts = 0;
   await page.route('**/api/ui-prefs/waterfall_blacklist', async (route) => {

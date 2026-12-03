@@ -68,7 +68,7 @@ test('84 应用后主题、抽屉字段、键位、图库与已打开过的来�
   await expect.poll(() => grid.evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(6);
   await expect(grid.getByTestId('card-resolution').first()).toBeVisible();
-  await expect(page.getByTestId('filter-strict')).toHaveClass(/wf-filter__mode--active/);
+  await expect(page.getByTestId('filter-mode')).toHaveAccessibleName('仅看未下载');
   expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
 });
 

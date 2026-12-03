@@ -134,19 +134,17 @@ test('186/194 待办集合未归零时：自动定位下一位相邻画师（无
       await seedFaultWithItem(solo, seed);
       return seed;
     };
-    const a = await faultAt('甲 一号', 'chain-a');
+    const a = await faultAt('1 一号', 'chain-a');
     for (let i = 0; i < 18; i += 1) await filler(i);
-    const b = await faultAt('乙 二号', 'chain-b');
+    const b = await faultAt('2 二号', 'chain-b');
     for (let i = 18; i < 36; i += 1) await filler(i);
-    const c = await faultAt('丙 三号', 'chain-c');
+    const c = await faultAt('3 三号', 'chain-c');
     await useDesktop(page);
     await page.goto(solo.baseUrl);
     await openPanel(page, solo);
-    // 默认顺序（id 序）＝建档顺序，三行真实分布在长列表里，定位才有意义
-    await page.getByTestId('panel-sort').selectOption('default');
     await page.getByTestId('exception-entry').click();
     await expect(page.getByTestId('exception-count')).toHaveText('待人工确认 3 位画师');
-    // 当前查看甲（点名称＝单独查看，不代表勾选）→ 解决甲 → 集合仍有 2 位 → 定位下一位乙
+    // 当前单独查看甲 → 解决甲 → 集合仍有 2 位 → 定位下一位乙
     await page.getByTestId(`artist-name-${rowKey(a.artistId)}`).click();
     const r1 = await call(solo.baseUrl, `/api/accounts/${a.accounts[0].id}/action`, { method: 'POST', body: { action: 'normal' } });
     if (r1.body.applied !== true) throw new Error(`resolve a failed: ${JSON.stringify(r1.body)}`);

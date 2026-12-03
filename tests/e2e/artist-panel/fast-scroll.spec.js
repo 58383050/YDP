@@ -92,7 +92,7 @@ test('122/1007 拖动滑块连续移动列表；拖动时名称排序显示首�
   expect(await page.getByTestId(`artist-select-${rowKey(anchors[0].artistId)}`).isChecked()).toBe(false);
   expect(await page.getByTestId('panel-sort').inputValue()).toBe('name');
   // 非名称排序 → 拖动不显示浮窗
-  await page.getByTestId('panel-sort').selectOption('default');
+  await page.getByTestId('panel-sort').selectOption('date');
   const box2 = await thumb.boundingBox();
   await page.mouse.move(box2.x + box2.width / 2, box2.y + box2.height / 2);
   await page.mouse.down();

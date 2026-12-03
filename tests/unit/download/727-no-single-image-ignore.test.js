@@ -32,8 +32,8 @@ test('727 无单图忽略/不感兴趣独立功能，既有下载状态与 DPY �
   assert.equal(downloadFilterOf('all'), null);
 
   const cards = [
-    { artistId: 1, displaySource: 'Y', workId: 10 },
-    { artistId: 1, displaySource: 'Y', workId: 11 },
+    { artistId: 1, sources: [{ source: 'Y' }], workId: 10 },
+    { artistId: 1, sources: [{ source: 'Y' }], workId: 11 },
   ];
   const visible = applyBoundary(cards, {
     markerOf: (artistId, source) =>

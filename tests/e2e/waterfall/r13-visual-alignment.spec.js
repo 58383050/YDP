@@ -82,7 +82,7 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
   await page.setViewportSize({ width: 1440, height: 960 });
   const env = await startWaterfallEnv();
   try {
-    const { artistId, workIds } = await seedWaterfall(env, { count: 3, linkLocalVersions: true });
+    const { artistId, workIds } = await seedWaterfall(env, { count: 3, linkLocalVersions: true, localOwned: 0 });
     const origin = createServer((req, res) => {
       const query = new URL(req.url, 'http://localhost').searchParams;
       const posts = [{

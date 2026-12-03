@@ -9,6 +9,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { requestArchive, writeBinding } from '../../../src/server/identity/binding.js';
 import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../_listen.js';
 import { fakePlatform, profileReply } from '../account-health/_fixture.js';
@@ -53,7 +54,7 @@ test('945 复查只处理人工停用账号：健康域恢复，身份状态不�
   });
   const routes = createRoutes({
     repo,
-    library: { repo: {}, pathConfig: { root: () => path.join(dir, 'library') }, scanner: {}, presence: {}, repairApproval: null },
+    library: { repo: createLibraryRepository(db), pathConfig: { root: () => path.join(dir, 'library') }, scanner: {}, presence: {}, repairApproval: null },
     health,
     stream: { publish() {}, close() {} },
     publishPanel: (detail) => created.push(detail),

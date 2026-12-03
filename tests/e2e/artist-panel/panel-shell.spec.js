@@ -5,7 +5,6 @@
 import { test, expect, shot, startM3Env, seedArtist, openPanel, rowKey, useDesktop, callSelection, call } from '../fixtures/m5-env.js';
 
 const PANEL_W = 500; // tokens.layout.panelWidthPx（原件 .drawer width:500px）
-const APP_BAR_H = 48; // tokens.layout.appBarHeightPx
 
 let env;
 let multi; // 同平台多账号：P/P/Y → P1/P2/Y
@@ -45,7 +44,8 @@ test('119/1004 500px 覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 
   const box = await panel.boundingBox();
   expect(box.width).toBe(PANEL_W);
   expect(Math.round(box.x)).toBe(0);
-  expect(Math.round(box.y)).toBe(APP_BAR_H);
+  const barBottom = await page.locator('.v-app-bar').evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(Math.round(box.y)).toBe(Math.round(barBottom));
   const style = await panel.evaluate((el) => {
     const s = getComputedStyle(el);
     return { position: s.position, width: s.width };
@@ -153,7 +153,7 @@ test('506 头部随列表真实滚动方向显隐：下滑收起、上滑显露�
   await expect.poll(maxHeight).toBeGreaterThan(0);
 });
 
-test('506 输入法组合中的回车不提交检索；compositionend 后回车才提交（组合中不吞字符）', async ({ page }) => {
+test('506 输入法组合中的回车不提交；上屏后才实时过滤', async ({ page }) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);
   await openPanel(page, env);
@@ -162,15 +162,21 @@ test('506 输入法组合中的回车不提交检索；compositionend 后回车�
   const total = await rows.count();
   expect(total).toBeGreaterThan(0);
   await input.click();
-  await input.evaluate((el) => el.dispatchEvent(new Event('compositionstart')));
-  await input.fill('不存在的画师名'); // 组合中上屏的文本
-  await input.press('Enter'); // 组合中的回车＝上屏确认，不提交检索
+  const imeCanCommit = await input.evaluate((el) => {
+    const text = '不存在的画师名';
+    el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    el.value = text;
+    el.dispatchEvent(new InputEvent('input', { data: text, bubbles: true, isComposing: true }));
+    return el.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', code: 'Enter', bubbles: true, cancelable: true, isComposing: true,
+    }));
+  });
+  expect(imeCanCommit).toBe(true);
   await page.waitForTimeout(100);
   expect(await rows.count()).toBe(total); // 列表未被检索收窄
   await expect(page.getByTestId('empty-state')).toHaveCount(0);
   expect(await input.inputValue()).toBe('不存在的画师名'); // 字符未被吞
-  await input.evaluate((el) => el.dispatchEvent(new Event('compositionend')));
-  await input.press('Enter'); // 组合结束后的回车才提交
+  await input.evaluate((el) => el.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true })));
   await expect(page.getByTestId('empty-state')).toHaveAttribute('data-kind', 'no-match');
 });
 
@@ -240,7 +246,7 @@ test('510 双计数：筛选生效显示「已选总数 N · 当前筛选内已�
   await expect(counts).toHaveText(/已选 2$/);
 });
 
-test('511 单独查看：点名称给中性细轮廓，随查看对象转移，不代表勾选', async ({ page }) => {
+test('511 单独查看：点名称给中性细轮廓，随查看对象转移', async ({ page }) => {
   await useDesktop(page);
   // 勾选是持久状态：先把本用例两行归零，断言不依赖同文件其它用例的先后
   for (const id of [multi.artistId, plain.artistId]) {
@@ -257,12 +263,14 @@ test('511 单独查看：点名称给中性细轮廓，随查看对象转移，�
     return { width: s.outlineWidth, style: s.outlineStyle };
   });
   expect(outline).toEqual({ width: '1px', style: 'solid' }); // 轻薄轮廓
-  expect(await page.getByTestId(`artist-select-${rowKey(multi.artistId)}`).isChecked()).toBe(false); // 不等于勾选
+  const boxA = page.getByTestId(`artist-select-${rowKey(multi.artistId)}`);
+  await expect(boxA).toBeChecked(); // R-22：点名称同步勾选
   await page.getByTestId(`artist-name-${rowKey(plain.artistId)}`).click();
   await expect(rowB).toHaveClass(/artist-row--solo/);
   await expect(rowA).not.toHaveClass(/artist-row--solo/); // 不出现多行同时标记
   // 滚轮/滑块定位/勾选都不触发轮廓
-  await page.getByTestId(`artist-select-${rowKey(multi.artistId)}`).check();
+  await boxA.uncheck();
+  await expect(boxA).not.toBeChecked();
   await expect(rowA).not.toHaveClass(/artist-row--solo/);
   await expect(rowB).toHaveClass(/artist-row--solo/);
 });

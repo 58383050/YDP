@@ -24,8 +24,17 @@ for (const term of ['pid555', 'yid777']) {
           await page.getByTestId('empty-add').click();
           await expect(search).toBeFocused();
         }
+        const identifyCalls = [];
+        page.on('request', (request) => {
+          if (new URL(request.url()).pathname === '/api/identify') identifyCalls.push(request.postDataJSON());
+        });
+        const local = page.waitForResponse((response) =>
+          new URL(response.url()).searchParams.get('q') === term && response.ok());
         await search.fill(term);
-        await search.press('Enter');
+        await local;
+        expect(identifyCalls).toHaveLength(0);
+        if (term === 'yid777') await page.getByTestId('panel-search-submit').click();
+        else await search.press('Enter');
         if (hasTarget) {
           const target = page.getByTestId('candidate-target');
           await target.selectOption({ label: '新建画师' });

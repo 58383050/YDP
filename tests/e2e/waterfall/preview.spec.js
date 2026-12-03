@@ -10,7 +10,7 @@ let ids;
 
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
-  ids = await seedWaterfall(env, { linkLocalVersions: true });
+  ids = await seedWaterfall(env, { linkLocalVersions: true, localOwned: 0 });
 });
 
 test.afterAll(async () => {

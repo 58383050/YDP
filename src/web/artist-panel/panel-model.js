@@ -63,20 +63,23 @@ export function filterRows(rows, panelMode, searchIds, exceptionIds) {
   return rows.filter((row) => searchIds.has(row.artistId));
 }
 
-// 名称排序（zh-Hans-CN、数字感知）：default 保持服务端既有顺序。名称比较器全侧栏唯一一份
-//（画师行与社团行混排共用，原两处重复合并于此）。
-export function sortRows(list, sort) {
-  const sorted = [...list];
-  if (sort === 'default') return sorted;
-  const sign = sort === 'name-desc' ? -1 : 1;
-  return sorted.sort((a, b) => sign * String(a.name).localeCompare(String(b.name), 'zh-Hans-CN', { numeric: true }));
+const artistNames = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
+
+function sortRows(list, sort) {
+  return [...list].sort((a, b) => {
+    if (sort === 'date') {
+      // 无目录的画师与社团归到没有目录时间的一组。
+      const byDate = (b.folderModifiedAt ?? -Infinity) - (a.folderModifiedAt ?? -Infinity);
+      if (byDate) return byDate;
+    }
+    return artistNames.compare(a.name, b.name);
+  });
 }
 
 // 社团条目与个人画师同一列表混排（474/512）：社团行只显示类型标签与名称，无账号/勾选/状态。
-export function buildEntries(sortedArtists, societies, panelMode, panelSort) {
-  const artists = sortedArtists.map((row) => ({ ...row, type: 'artist', rowKey: `a${row.artistId}` }));
-  if (panelMode === 'exception') return artists;
-  const societyRows = (societies ?? []).map((society) => ({
+export function buildEntries(rows, societies, panelMode, panelSort) {
+  const artists = rows.map((row) => ({ ...row, type: 'artist', rowKey: `a${row.artistId}` }));
+  const societyRows = (panelMode === 'exception' ? [] : societies ?? []).map((society) => ({
     ...society,
     type: 'society',
     rowKey: `s${society.id}`,

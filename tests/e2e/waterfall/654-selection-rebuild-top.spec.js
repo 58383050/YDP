@@ -1,4 +1,5 @@
 import { test, expect, shot } from '../fixtures/proof.js';
+import { openBlacklistFromSettings } from '../fixtures/blacklist.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 import { expectStrictSwitchRebuild } from './653-strict-switch.js';
 import { expectNameFilterPreservesSelection } from './669-name-filter.js';
@@ -10,6 +11,55 @@ async function scrollDown(page) {
   await page.evaluate(() => window.scrollTo(0, 600));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
 }
+
+test('654 / R-22 单点画师名同步勾选，回顶后可追加其他画师', async ({ page }, testInfo) => {
+  const env = await startWaterfallEnv();
+  try {
+    const { artistId: initial, workIds } = await seedWaterfall(env, { count: 45 });
+    const round = env.seed.round();
+    const seedArtistWork = (name, sourcePid) => {
+      const artistId = env.seed.artist({ selected: false });
+      env.identityRepo.setCurrentName(artistId, name, 'manual');
+      const workId = env.seed.work({ sourcePid, postedAt: 1600000000000 });
+      env.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
+      return { artistId, workId };
+    };
+    const target = seedArtistWork('Browse artist', 98765);
+    const additional = seedArtistWork('Additional artist', 98766);
+    const targetBox = page.getByTestId(`artist-select-a${target.artistId}`);
+    const additionalBox = page.getByTestId(`artist-select-a${additional.artistId}`);
+    const targetWork = page.getByTestId(`waterfall-item-${target.workId}`);
+    const refreshes = [];
+    page.on('response', (response) => {
+      if (response.ok() && new URL(response.url()).pathname === '/api/waterfall/refresh') {
+        refreshes.push(response.request().postDataJSON());
+      }
+    });
+    await page.goto(env.baseUrl);
+    await expect(page.locator('[data-work-id]')).toHaveCount(40);
+    await page.getByTestId('panel-toggle').click();
+    await expect(targetBox).not.toBeChecked();
+    await scrollDown(page);
+    await shot(testInfo, page, 'before-name-click', { fullPage: false });
+
+    await page.getByTestId(`artist-name-a${target.artistId}`).click();
+    await expect(targetBox).toBeChecked();
+    expect(env.identityRepo.listSelection()).toEqual([initial, target.artistId]);
+    await expect(targetWork).toBeVisible();
+    await expect(page.getByTestId(`waterfall-item-${workIds[0]}`)).toHaveCount(0);
+    await expect.poll(() => refreshes).toEqual([expect.objectContaining({ artistId: target.artistId })]);
+    expect(refreshes[0]).not.toHaveProperty('anchorWorkId');
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+    await shot(testInfo, page, 'after-name-click', { fullPage: false });
+
+    await additionalBox.check();
+    await expect.poll(() => env.identityRepo.listSelection()).toEqual([initial, target.artistId, additional.artistId]);
+    await expect(targetBox).toBeChecked();
+    await shot(testInfo, page, 'after-additional-selection', { fullPage: false });
+  } finally {
+    await env.close();
+  }
+});
 
 test('654/672 手动勾选重建瀑布流并回顶，669 名称搜索只筛选侧栏', async ({ page }, testInfo) => {
   const env = await startWaterfallEnv();
@@ -45,13 +95,18 @@ test('654/672 手动勾选重建瀑布流并回顶，669 名称搜索只筛选�
   }
 });
 
-test('653 切换严格和宽松各重建一次并回顶', async ({ page }) => {
+test('653 / R-21 右下角只有一个筛选胶囊，双向切换各重建一次并回顶', async ({ page }, testInfo) => {
   const env = await startWaterfallEnv();
   try {
-    await seedWaterfall(env, { count: 45 });
+    const { workIds: [onDisk, deleted] } = await seedWaterfall(env, { count: 45, linkLocalVersions: true });
     await page.goto(env.baseUrl);
     await expect(page.locator('[data-work-id]')).toHaveCount(40);
-    await expectStrictSwitchRebuild(page, scrollDown);
+    await expect(page.getByTestId(`waterfall-item-${onDisk}`)).toHaveCount(0);
+    await expect(page.getByTestId(`waterfall-item-${deleted}`)).toHaveCount(0);
+    const filter = page.getByTestId('view-filter-control');
+    await expect(filter.getByRole('button')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: '黑名单', exact: true })).toHaveCount(0);
+    await expectStrictSwitchRebuild(page, scrollDown, testInfo, { onDisk, deleted });
   } finally {
     await env.close();
   }
@@ -92,7 +147,9 @@ async function expectRebuildRace(page, testInfo, topFirst) {
     await expect.poll(() => responses.length).toBe(1);
     expect(responses[0]).toMatchObject({ anchored: false, page: 1 });
 
-    await page.getByTestId('filter-blacklist').click();
+    // 上滑唤回设置入口，同时保持第 2 页的视口锚点。
+    await page.evaluate(() => window.scrollBy(0, -20));
+    await openBlacklistFromSettings(page);
     await page.getByTestId('blacklist-input').fill('audit_does_not_match');
     await page.getByTestId('blacklist-add').click();
     await expect.poll(() => responses.length).toBe(2);

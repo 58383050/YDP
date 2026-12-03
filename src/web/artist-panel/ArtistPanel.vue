@@ -94,7 +94,6 @@ import {
   mergeSearchIds,
   nextExceptionTarget,
   popoverEntry,
-  sortRows,
   uidMatchIds,
 } from './panel-model.js';
 import PanelHeader from './PanelHeader.vue';
@@ -159,16 +158,13 @@ export default {
     filteredArtists() {
       return filterRows(this.artists, this.ui.panelMode, this.searchIds, this.exceptionIds);
     },
-    sortedArtists() {
-      return sortRows(this.filteredArtists, this.ui.panelSort);
-    },
     exceptionOrder() {
       // 异常集合的显示序（当前筛选/排序后的真实顺序），供「下一位」定位使用；
       // 不另建排序规则：定位只在眼前这份真实列表里按相邻关系前进/后退。
-      return this.sortedArtists.map((row) => row.artistId);
+      return this.ui.panelMode === 'exception' ? this.entries.map((row) => row.artistId) : [];
     },
     entries() {
-      return buildEntries(this.sortedArtists, this.panel.societies, this.ui.panelMode, this.ui.panelSort);
+      return buildEntries(this.filteredArtists, this.panel.societies, this.ui.panelMode, this.ui.panelSort);
     },
     selectedTotal() {
       return this.artists.filter((row) => row.selected === true).length;
@@ -285,7 +281,7 @@ export default {
     },
     onInput(text) {
       setPanelSearch(text);
-      this.session.dismiss();
+      this.session.filter(text);
       this.selectionError = '';
     },
     onSubmit(text) {
@@ -368,8 +364,9 @@ export default {
     onSelectBatch({ artistIds, selected }) {
       return this.saveSelection(artistIds, selected);
     },
-    onSolo(artistId) {
+    onSolo({ artistId, selected }) {
       setViewingArtist(artistId);
+      if (!selected) return this.saveSelection([artistId], true);
     },
     // ---- 其他来源浮层（seq 465—471 / 500 / 501）----
     toggleOther({ entry, el }) {

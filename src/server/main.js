@@ -248,7 +248,7 @@ const waterfallDomain = createWaterfallDomain({
   libraryRepo: library.repo,
   adapterRegistry: createAdapterRegistry(db),
   similarityRead: () => similarityDomain.read,
-  markers: () => dpyFoundation.repository.listMarkers(repo.listSelection()),
+  markers: dpyFoundation.repository.listMarkers,
   rotAngleOf: library.rotationAngleOf,
   clock,
 });

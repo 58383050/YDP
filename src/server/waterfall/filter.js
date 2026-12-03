@@ -1,5 +1,6 @@
 // B05 M1 筛选谓词（方案 §8.3；seq 4/641/645 的唯一权威实现点，§3.2-2）。
 import { seenStateOf } from '../dpy/marker.js';
+import { STRICT_MODE } from '../../shared/display-prefs.js';
 // 口径回规则原件：黑名单只隐藏命中（G-CAND-04 / GM-082 不默认屏蔽、不加成人过滤）；
 // 「排除已下载」与「只看未下载」是两个独立谓词（GM-017），语义分别断言、与 DPY 历史
 // 边界的映射不在此预置（§18-1，不猜测枚举）；已删除用可辨识状态（GM-026），不是丢历史——
@@ -28,38 +29,29 @@ export function onlyUndownloaded(card) {
   return card.owned !== 1;
 }
 
-// B05 M5 筛选扩展（seq 755/756，GM-092/093）：下载谓词选择与 DPY 历史边界、合格补回突破。
-// 黑名单与两下载谓词保留在上文，本段只新增 M5 的四个纯函数，不合并既有实现。
-
-// seq 756：严格→排除已下载、宽松→只看未下载；非两者→null（不过滤）。
+// R-18：严格排除在盘原图，宽松排除所有已取得的原图。
 export function downloadFilterOf(strict) {
-  if (strict === 'strict') return excludeDownloaded;
-  if (strict === 'lenient') return onlyUndownloaded;
+  if (strict === STRICT_MODE.strict) return excludeDownloaded;
+  if (strict === STRICT_MODE.lenient) return onlyUndownloaded;
   return null;
 }
 
-// seq 756：合格补回/漏抓作品可突破两下载谓词（recovery 由 WF/REPO:recoveryOf 注入）。
-export function boundaryBreak({ recovery }) {
-  return recovery === true;
-}
-
-// seq 756：按 strict 选谓词；谓词为 false 但合格补回→保留。
-export function applyDownloadFilter(cards, { strict, recoveryOf }) {
+export function applyDownloadFilter(cards, { strict }) {
   const predicate = downloadFilterOf(strict);
-  if (predicate == null) return cards.slice();
-  return cards.filter((card) => predicate(card) || boundaryBreak({ recovery: recoveryOf(card.workId) }));
+  return predicate == null ? cards.slice() : cards.filter(predicate);
 }
 
-// seq 755：DPY 历史边界是只读视图筛选事实。无 marker→保留；
-// seenStateOf 为 'seen' 且非合格补回→隐藏。日期两侧取同一平台来源，不跨平台混比。
+// R-18：作品实际关联的每个平台都可提供已看依据，同一次比较使用该平台的日期。
 export function applyBoundary(cards, { markerOf, postedAtOfSource, recoveryOf }) {
   return cards.filter((card) => {
-    const marker = markerOf(card.artistId, card.displaySource);
-    if (!marker) return true;
-    if (card.workId === marker.boundaryWorkId) return true; // 边界作品本身保留
-    const boundaryPostedAt = postedAtOfSource({ workId: marker.boundaryWorkId, source: card.displaySource });
-    const cardPostedAt = postedAtOfSource({ workId: card.workId, source: card.displaySource });
-    const seen = seenStateOf({ postedAt: cardPostedAt, boundaryPostedAt });
-    return seen !== 'seen' || boundaryBreak({ recovery: recoveryOf(card.workId) });
+    const seen = card.sources.some(({ source }) => {
+      const marker = markerOf(card.artistId, source);
+      if (!marker || card.workId === marker.boundaryWorkId) return false;
+      const boundaryPostedAt = postedAtOfSource({ workId: marker.boundaryWorkId, source });
+      const postedAt = postedAtOfSource({ workId: card.workId, source });
+      return seenStateOf({ postedAt, boundaryPostedAt }) === 'seen';
+    });
+    // seq 756：通过下载筛选的合格补回作品可越过历史边界。
+    return !seen || recoveryOf(card.workId) === true;
   });
 }

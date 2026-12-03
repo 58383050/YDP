@@ -71,7 +71,7 @@ export function createSearchSession(deps) {
     state.note = ids.size > 1 ? `命中 ${ids.size} 位，无法唯一定位` : '';
   }
 
-  function local(text, focusId, own) {
+  function local(text, focusId, own, revealMatch = true) {
     state.error = '';
     state.note = '';
     state.focusId = focusId;
@@ -84,7 +84,7 @@ export function createSearchSession(deps) {
       return Promise.resolve();
     }
     state.uidHits = uidMatchIds(artists(), text);
-    state.busy = true;
+    state.busy = revealMatch;
     return fetch(`/api/artist-panel?q=${encodeURIComponent(text)}`)
       .then((res) => {
         if (!fresh(own)) return null;
@@ -94,7 +94,7 @@ export function createSearchSession(deps) {
       .then((data) => {
         if (!fresh(own)) return;
         state.hits = new Set(data.artists.map((row) => row.artistId));
-        nextTick(() => reveal(own));
+        if (revealMatch) nextTick(() => reveal(own));
       })
       .catch(() => {
         if (!fresh(own)) return;
@@ -165,6 +165,9 @@ export function createSearchSession(deps) {
 
   return {
     state,
+    filter(text) {
+      return run(null, (own) => local(trim(text), null, own, false));
+    },
     // 用户显式提交：形态判定只在此处产生一次，并随该次请求保存供重试沿用。
     submit,
     associate(artistId) {
@@ -201,10 +204,6 @@ export function createSearchSession(deps) {
       this.cancel();
       form = null;
       state.term = '';
-    },
-    dismiss() {
-      state.error = '';
-      state.note = '';
     },
     closeCandidates() {
       state.identify = null;

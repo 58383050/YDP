@@ -5,11 +5,24 @@
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
 // 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；
 // 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
+import { statSync } from 'node:fs';
 import { hoverNames, searchArtists } from '../identity/names.js';
 import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys } = {}) {
+function folderModifiedAt(folderPath) {
+  if (folderPath === null) return null;
+  try {
+    const stat = statSync(folderPath);
+    return stat.isDirectory() ? stat.mtimeMs : null;
+  } catch (error) {
+    if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) return null;
+    throw error;
+  }
+}
+
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf } = {}) {
+  const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
@@ -57,6 +70,8 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     return {
       artistId: artist.id,
       name: repo.currentName(artist.id),
+      // 名称筛选请求只消费命中 ID。目录时间由完整侧栏读取提供。
+      ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folderPathOf(artist.id)) }),
       status: artist.status,
       selected: repo.isSelected(artist.id),
       formerNames: names.formerNames,
@@ -72,7 +87,6 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       pendingArchive: accounts.some((account) => account.status === 'pending_archive'),
     };
   });
-  const needle = q.trim();
   // R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；
   // 侧栏只消费命中 id 集合，不再自行按名称字段过滤。
   let artists = rows;

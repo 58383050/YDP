@@ -1,5 +1,4 @@
-﻿// B05 M5 集成（R2-B07）：生产组合根装配下 marker＋模式进入唯一投影；合格补回突破两类筛选，
-// 已成功/硬准入未过不突破。
+// 严格筛选集成：marker、补回与下载状态经 HTTP 进入同一个排序投影。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -26,7 +25,7 @@ function seedEarlierAttempt(env, { artistId, workId, sourcePid, success = false 
   return earlier;
 }
 
-test('756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬准入未过不突破', async (t) => {
+test('653/756 严格模式：已在盘的补回作品在 DPY 边界前后都排除', async (t) => {
   const env = createWaterfallEnv(t);
   const artistId = env.seed.artist({});
   env.identityRepo.addAccount({ artistId, platform: 'Y', accountUid: 'y1' });
@@ -40,17 +39,24 @@ test('756 严格模式：合格补回突破下载与 DPY 边界，已成功/硬�
   const wGate = env.seed.work({ source: 'Y', sourcePid: '4', postedAt: 50 });
   const wNew = env.seed.work({ source: 'Y', sourcePid: '5', postedAt: 150 });
   const wBoth = env.seed.work({ source: 'Y', sourcePid: '6', postedAt: 50 });
+  const intactBefore = env.seed.work({ source: 'Y', sourcePid: '8', postedAt: 50 });
+  const intactAfter = env.seed.work({ source: 'Y', sourcePid: '9', postedAt: 150 });
 
   seedEarlierAttempt(env, { artistId, workId: wRecovery, sourcePid: '2' });
   seedEarlierAttempt(env, { artistId, workId: wSuccess, sourcePid: '3', success: true });
   seedEarlierAttempt(env, { artistId, workId: wBoth, sourcePid: '6', success: true });
-  for (const workId of [wSeen, wRecovery, wSuccess, wNew]) {
+  seedEarlierAttempt(env, { artistId, workId: intactBefore, sourcePid: '8' });
+  seedEarlierAttempt(env, { artistId, workId: intactAfter, sourcePid: '9' });
+  for (const workId of [wSeen, wRecovery, wSuccess, wNew, intactBefore, intactAfter]) {
     env.seed.release({ roundId: releasedRound.id, artistId, source: 'Y', workId });
   }
   env.crawlRepo.recordWork({ roundId: releasedRound.id, source: 'Y', workId: wGate, artistId, releaseState: 'gate_pending', now: 2000 });
   env.crawlRepo.recordWork({ roundId: releasedRound.id, source: 'Y', workId: wBoth, artistId, releaseState: 'gate_pending', now: 2000 });
-  for (const workId of [wSeen, wRecovery, wSuccess]) {
-    env.seed.localFile({ artistId, relPath: `artist/${workId}.jpg`, owned: 1, present: 1 });
+  for (const workId of [intactBefore, intactAfter]) {
+    env.seed.localFile({
+      artistId, relPath: `artist/${workId}.jpg`, owned: 1, present: 1,
+      versionId: env.seed.versionIdOf(workId),
+    });
   }
   env.db.prepare('INSERT INTO dpy_marker (artist_id, platform, boundary_work_id, updated_at) VALUES (?, ?, ?, ?)')
     .run(artistId, 'Y', w0, env.clock());

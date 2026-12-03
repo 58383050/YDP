@@ -269,7 +269,10 @@ test('501/522 过滤掉锚定画师后浮层随结果集关闭（不经外部点
 // seq 501/522：排序变化不强制关闭——仍可见则按入口最新几何重定位；移出可视区才关闭。
 test('501/522 排序后浮层随入口重定位；移出可视区即关闭（均不经外部点击）', async ({ page }) => {
   await useDesktop(page);
-  await seamPanel(page, extras);
+  await seamPanel(page, {
+    ...extras,
+    [seeds.a.artistId]: { ...extras[seeds.a.artistId], folderModifiedAt: Date.UTC(2026, 0, 1) },
+  });
   await page.goto(env.baseUrl);
   await openPanel(page, env);
   const entry = page.getByTestId(`other-sources-${rowKey(seeds.a.artistId)}`);
@@ -289,8 +292,8 @@ test('501/522 排序后浮层随入口重定位；移出可视区即关闭（均
     }, value);
   const before = await entry.boundingBox();
   const popBefore = await pop.boundingBox();
-  // 名称序 → 默认序：甲 由第 3 行回到首行，仍在可视区 → 浮层跟随新位置
-  await pickSort('default');
+  // 名称序 → 日期序：近期修改的甲移到首行，浮层跟随新位置。
+  await pickSort('date');
   await expect(page.getByTestId(`artist-row-${rowKey(seeds.a.artistId)}`)).toHaveCount(1);
   await expect(pop).toHaveCount(1);
   const after = await entry.boundingBox();
@@ -298,10 +301,12 @@ test('501/522 排序后浮层随入口重定位；移出可视区即关闭（均
   expect(after.y).toBeLessThan(before.y); // 行确实移动
   expect(popAfter.y).toBeLessThan(popBefore.y);
   expect(Math.abs(popAfter.y - (after.y + after.height))).toBeLessThanOrEqual(2); // 贴新入口下方
-  // 默认序 → 名称倒序：甲 被排到可视区外 → 同一可见性判定关闭浮层
-  await pickSort('name-desc');
+  // 缩短视口后，甲仍可见。切回名称序将它排到视口外，浮层随即关闭。
+  await page.setViewportSize({ width: 1200, height: Math.floor(before.y) - 8 });
+  await expect(pop).toHaveCount(1);
+  await pickSort('name');
   await expect(pop).toHaveCount(0);
-  const outside = await page.getByTestId(`artist-row-${rowKey(seeds.a.artistId)}`).evaluate((el) => {
+  const outside = await entry.evaluate((el) => {
     const body = document.querySelector('[data-testid="panel-list"]').getBoundingClientRect();
     const row = el.getBoundingClientRect();
     return row.top > body.bottom || row.bottom < body.top;

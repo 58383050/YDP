@@ -154,6 +154,10 @@ export function createRoutes(services, hooks) {
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
       crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      folderPathOf: (artistId) => {
+        const folder = library.repo.getFolder(artistId);
+        return folder ? reveal.absolutePathOf(folder.rel_path) : null;
+      },
     }),
     // B04 §5.1 日志端点（827/828/1104）：插于 createPanelRoutes 行后（§2.4）。
     ...createLogRoutes({ journal: logJournal, query: logQuery, diagnostics: logDiagnostics }),

@@ -35,11 +35,10 @@
         class="panel-header__input"
         data-testid="panel-search"
         type="search"
-        :value="term"
+        v-model="query"
         placeholder="画师名称 / 平台+UID / 主页 URL"
         aria-label="画师检索"
-        @input="$emit('input', $event.target.value)"
-        @keydown.enter.prevent="submit"
+        @keydown.enter="submit"
         @compositionstart="composing = true"
         @compositionend="composing = false"
       />
@@ -57,9 +56,8 @@
         aria-label="排序方式"
         @change="$emit('sort', $event.target.value)"
       >
-        <option value="name">按名称</option>
-        <option value="name-desc">按名称（倒序）</option>
-        <option value="default">默认顺序</option>
+        <option value="name">用户名</option>
+        <option value="date">文件夹修改日期</option>
       </select>
     </div>
     <div v-if="message" class="panel-header__message" data-testid="panel-search-message" role="status">{{ message }}</div>
@@ -84,6 +82,10 @@ export default {
     return { focused: false, composing: false };
   },
   computed: {
+    query: {
+      get() { return this.term; },
+      set(text) { this.$emit('input', text); },
+    },
     // seq 510：筛选生效时同时给出「已选总数 N」与「当前筛选内已选 M」；无筛选只给总数。
     countsText() {
       return this.filtering
@@ -97,8 +99,9 @@ export default {
   },
   methods: {
     // 输入法组合中的回车属于「上屏确认」，不是提交检索（seq 506(2)）；组合结束后的回车才提交。
-    submit() {
-      if (this.composing) return;
+    submit(event) {
+      if (this.composing || event.isComposing) return;
+      event.preventDefault();
       this.$emit('submit', this.term);
     },
     onFocusOut(event) {
@@ -176,6 +179,7 @@ export default {
   background: var(--ap-bg);
 }
 .panel-header__sort {
+  appearance: auto;
   padding: 4px;
   font: inherit;
   font-size: var(--ap-control-size);

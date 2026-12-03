@@ -9,6 +9,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { applyAccountChange, writeBinding } from '../../../src/server/identity/binding.js';
 import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { listenFree } from '../_listen.js';
@@ -62,7 +63,7 @@ test('945 两账号批量复查：首账号在途确认归档后跳过写回，�
   const routes = createRoutes({
     repo,
     library: {
-      repo: {},
+      repo: createLibraryRepository(db),
       pathConfig: { root: () => path.join(tmp, 'library') },
       scanner: {}, presence: {}, repairApproval: null,
     },

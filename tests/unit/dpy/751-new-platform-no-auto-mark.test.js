@@ -7,8 +7,8 @@ import { applyBoundary } from '../../../src/server/waterfall/filter.js';
 test('751 新绑定平台无 marker：历史作品全部保留，且不自动产生标记', () => {
   const markers = new Map([['7|Y', { boundaryWorkId: 9 }]]);
   const cards = [
-    { workId: 1, artistId: 7, displaySource: 'P' },
-    { workId: 2, artistId: 7, displaySource: 'P' },
+    { workId: 1, artistId: 7, sources: [{ source: 'P' }] },
+    { workId: 2, artistId: 7, sources: [{ source: 'P' }] },
   ];
   const posted = { 1: 100, 2: 200, 9: 200 };
   const kept = applyBoundary(cards, {
@@ -23,8 +23,8 @@ test('751 新绑定平台无 marker：历史作品全部保留，且不自动产
 // 对照：同一平台已有 marker 时按边界隐藏已看——证明上一条不是恒真。
 test('751 对照：同平台 marker 生效时早于边界的作品被隐藏', () => {
   const cards = [
-    { workId: 1, artistId: 7, displaySource: 'P' },
-    { workId: 2, artistId: 7, displaySource: 'P' },
+    { workId: 1, artistId: 7, sources: [{ source: 'P' }] },
+    { workId: 2, artistId: 7, sources: [{ source: 'P' }] },
   ];
   const posted = { 1: 100, 2: 200 };
   const kept = applyBoundary(cards, {

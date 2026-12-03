@@ -8,17 +8,13 @@ import { sourceRankFor, compareWorks } from './sort-key.js';
 import { applyBlacklist, applyDownloadFilter, applyBoundary } from './filter.js';
 import { parseBlacklistPref, WATERFALL_BLACKLIST, WATERFALL_STRICT } from '../platform/ui-pref-catalog.js';
 import { clusterKey, orderWithClusters } from '../similarity/cluster.js';
+import { STRICT_MODE } from '../../shared/display-prefs.js';
 
 export function createWaterfallOrder({ repository, prefs, priority, markers, postedAtOfSource, recoveryOf }) {
-  function markerOf(artistId, platform) {
-    const rows = typeof markers === 'function' ? markers() : markers;
-    return rows.find((marker) => marker.artistId === artistId && marker.platform === platform) ?? null;
-  }
-
   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
-  function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) }) {
+  function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient }) {
     const cards = [];
     for (const artistId of artistIds) {
       for (const card of repository.cardsOf(artistId)) {
@@ -28,8 +24,14 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       }
     }
     const blacklist = applyBlacklist(cards, parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST)));
-    const download = applyDownloadFilter(blacklist, { strict, recoveryOf });
-    const filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
+    const download = applyDownloadFilter(blacklist, { strict });
+    let filtered = download;
+    if (strict !== STRICT_MODE.lenient && download.length > 0) {
+      const rows = typeof markers === 'function' ? markers(artistIds) : markers;
+      const markerOf = (artistId, platform) =>
+        rows.find((marker) => marker.artistId === artistId && marker.platform === platform);
+      filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
+    }
     const rankOf = sourceRankFor(priority.orderFor('image'));
     const entries = filtered
       .map((card) => ({

@@ -9,6 +9,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { applyAccountChange, writeBinding } from '../../../src/server/identity/binding.js';
 import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
 import { createRoutes } from '../../../src/server/http/routes.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { listenFree } from '../_listen.js';
@@ -60,7 +61,7 @@ for (const surface of ['single', 'bulk']) {
     const routes = createRoutes({
       repo,
       library: {
-        repo: {},
+        repo: createLibraryRepository(db),
         pathConfig: { root: () => path.join(tmp, 'library') },
         scanner: {},
         presence: {},

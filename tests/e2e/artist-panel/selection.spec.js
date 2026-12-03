@@ -130,6 +130,20 @@ test('85 写回失败如实提示「勾选未保存」，持久态与控件都�
   await expect(box(page, target)).not.toBeChecked(); // 控件已回退
 });
 
+test('654 / R-22 单点画师名保存失败时保留单独查看并提示', async ({ page }) => {
+  await panel(page);
+  await clearAll(page);
+  await page.route(`**/api/artists/${ownerId}/selection`, (route) =>
+    route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"boom"}' }),
+  );
+
+  await page.getByTestId(`artist-name-a${ownerId}`).click();
+  await expect(page.getByTestId('panel-search-message')).toHaveText('勾选未保存');
+  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  await expect(box(page, ownerId)).not.toBeChecked();
+  expect(await selectedIds(page)).toEqual([]);
+});
+
 test('85 改键生效：保存后两消费端立即按新键响应、旧键失效、重启恢复', async ({ page }) => {
   // 上一条把勾选清零后瀑布流为空（无勾选画师即无可浏览作品）：先恢复一位，保证页码有页可翻。
   await page.request.post(`${env.baseUrl}/api/artists/${ownerId}/selection`, { data: { selected: true } });

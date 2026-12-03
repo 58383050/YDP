@@ -44,7 +44,6 @@
     <ViewFilterControl
       :strict="wf.strict"
       @change="onStrictChange"
-      @open-blacklist="openBlacklist"
     />
     <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
          卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
@@ -68,7 +67,7 @@ import ViewFilterControl from './ViewFilterControl.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
 import DpyAction from './DpyAction.vue';
-import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, setBlacklistOpen, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
+import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
 import { onDownloadChanged } from '../shell/download-events.js';
 import tokens from '../shell/tokens.json';
 import { viewQuery } from './request-query.js';
@@ -83,6 +82,7 @@ import { createPageNavigator } from './page-navigation.js';
 import { createRefreshChannel } from './refresh-channel.js';
 import { revealWork } from './reveal-api.js';
 import { readDisplayPrefs } from './display-prefs-api.js';
+import { STRICT_MODE } from '../../shared/display-prefs.js';
 
 const WF = tokens.waterfall;
 
@@ -238,9 +238,6 @@ export default {
         // 保留上次成功读取的显示配置。
       }
     },
-    openBlacklist() {
-      setBlacklistOpen(true);
-    },
     // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
     async init() {
       let expectEpoch = this.viewEpoch;
@@ -255,7 +252,7 @@ export default {
           fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
         ]);
         if (this._isDestroyed || this.viewEpoch !== expectEpoch) return; // 已销毁或已切画师：连会话筛选快照也不写
-        setWaterfallStrict(strictPref.value);
+        setWaterfallStrict(strictPref.value ?? STRICT_MODE.lenient);
         const anchor = anchorPref.value ? Number(anchorPref.value) : null;
         expectEpoch += 1;
         await this.loadView({ anchor });

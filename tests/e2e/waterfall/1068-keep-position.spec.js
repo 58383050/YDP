@@ -8,6 +8,7 @@
 // 前提两条：① 固定视口，让列数与内容高度可复现；② 等文档真的可滚动（scrollHeight ≥ 1500）
 // 再滚，否则 scrollTo(0, 600) 落 0，断言就是空转。
 // 夹具＝waterfall-env（进程内真实服务＋临时真库＋dist/web），不改产品代码加测试钩子。
+import { openBlacklistFromSettings } from '../fixtures/blacklist.js';
 import { test, expect } from '@playwright/test';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
@@ -43,7 +44,12 @@ test('1068 普通后台刷新保位：内容变化跨页后仍回到当前作品
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollHeight), { message: '文档高度需 ≥ 1500 才能滚到 600' })
     .toBeGreaterThanOrEqual(1500);
+  // 先下滚再上滑到 600，让顶栏恢复，同时保留跨页位置断言的起点。
+  await page.evaluate(() => window.scrollTo(0, 640));
+  const topbar = page.getByTestId('topbar');
+  await expect(topbar).toHaveClass(/sv-hidden/);
   await page.evaluate(() => window.scrollTo(0, 600));
+  await expect(topbar).not.toHaveClass(/sv-hidden/);
   expect(await page.evaluate(() => window.scrollY), '滚动位置须真的落在 600').toBe(600);
 
   // 当前视口顶部作品 W（从 DOM 取；与产品侧 visibleAnchorWorkId 同口径）
@@ -80,7 +86,7 @@ test('1068 普通后台刷新保位：内容变化跨页后仍回到当前作品
 
   // 普通刷新的真实入口：名单保存成功 → 本页 onBlacklistChanged → refreshView（不滚动）
   const before = refreshPosts.length;
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-modal')).toBeVisible();
   await page.getByTestId('blacklist-input').fill('r9a_anchor_probe'); // 不命中任何标签：画面变化只来自上面 40 张
   await page.getByTestId('blacklist-add').click();

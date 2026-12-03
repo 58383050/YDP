@@ -1,7 +1,7 @@
 <template>
   <!-- 行结构（seq 119/507/508/511/512）：名称与全部真实状态同在主行；账号快捷按钮与来源管理
        「＋」在宽度足够时紧邻主行、真实溢出时整组移到下一行自然换行；名称单行省略但完整名可读；
-       勾选框只表示勾选集合，「单独查看」用中性细轮廓，两者互不代表。 -->
+       勾选框表示持久勾选集合，中性细轮廓标记当前单独查看的画师。 -->
   <div
     class="artist-row"
     :class="{
@@ -34,7 +34,7 @@
         :aria-label="entry.name"
         :data-testid="'artist-name-' + entry.rowKey"
         :data-name="entry.name"
-        @click="$emit('solo', entry.artistId)"
+        @click="$emit('solo', { artistId: entry.artistId, selected })"
       >{{ entry.name }}</button>
       <span v-else class="artist-row__name artist-row__name--static" :title="entry.name">{{ entry.name }}</span>
       <span v-if="isArtist" class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>

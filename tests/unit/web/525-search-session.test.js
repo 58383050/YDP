@@ -38,6 +38,34 @@ function queue() {
   return { calls, fetchImpl };
 }
 
+test('669 R-20 输入只检索本地，迟到的结果不能覆盖较新的输入或显式识别', async () => {
+  const { calls, fetchImpl } = queue();
+  const session = sessionOf(fetchImpl);
+  const respond = (index, artistId) => calls[index].resolve({
+    ok: true, json: async () => ({ artists: [{ artistId }] }),
+  });
+  const first = session.filter('One');
+  const second = session.filter('Two');
+  assert.equal(calls[1].url, '/api/artist-panel?q=Two');
+  respond(1, 2);
+  await second;
+  respond(0, 1);
+  await first;
+  assert.deepEqual([...session.state.hits], [2]);
+
+  const draft = session.filter(URL_DRAFT);
+  assert.equal(calls[2].method, 'GET');
+  assert.equal(session.state.busy, false);
+  const submitted = session.submit(URL_DRAFT);
+  assert.equal(calls[3].url, '/api/identify');
+  assert.equal(calls[3].method, 'POST');
+  respond(2, 1);
+  await draft;
+  assert.equal(session.state.hits, null);
+  calls[3].resolve({ ok: true, json: async () => ({ candidates: [] }) });
+  await submitted;
+});
+
 test('525 N18：本地动作失败后重试仍是本地检索，不因词形像链接转识别', async () => {
   const { calls, fetchImpl } = queue();
   const session = sessionOf(fetchImpl);

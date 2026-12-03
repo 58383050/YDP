@@ -19,7 +19,7 @@ import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createEventStream, COVER_READY, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
@@ -105,6 +105,10 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     ...createPanelRoutes({
       repo: identityRepo, health: health.repo, stream,
       societies: createSocietyServices(identityRepo), crawlOf: createArtistCrawlRead(db),
+      folderPathOf(artistId) {
+        const folder = libraryRepo.getFolder(artistId);
+        return folder === null ? null : reveal.absolutePathOf(folder.rel_path);
+      },
     }),
     ...createCrawlRoutes({
       queue: createRescanQueue({ repository: crawlRepo, clock }),
@@ -213,6 +217,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     crawlRepo,
     seed,
     coverReady: (detail) => stream.publish(COVER_READY, detail),
+    downloadChanged: () => stream.publish(DOWNLOAD_CHANGED, { kind: 'changed' }),
     spawnCalls, // seq 24 断言面（服务端 spawn 注入桩的调用记录）
     async close() {
       // 浏览器 keep-alive 连接会让 server.close 一直等：主动断开现存连接后再收尾。
@@ -228,7 +233,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
 
 // 标准播种：1 位勾选画师 + 1 轮 + N 张已发布作品（比例/标签/下载态/来源直达覆盖 M2 断言面）。
 // postedAt 递增（旧→新排序可见）；sourcePid 递增（同时间并列打破可见）。
-export async function seedWaterfall(env, { count = 12, linkLocalVersions = false } = {}) {
+export async function seedWaterfall(env, { count = 12, linkLocalVersions = false, localOwned = 1 } = {}) {
   const artistId = env.seed.artist();
   const round = env.seed.round();
   const firstSourcePid = 100;
@@ -248,18 +253,27 @@ export async function seedWaterfall(env, { count = 12, linkLocalVersions = false
     env.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
     workIds.push(workId);
   }
-  // 第 0 张在盘（真实 PNG），第 1 张已删除（GM-026）。依赖下载态的用例显式关联版本。
-  for (let i = 0; i < 2; i += 1) {
-    const present = i === 0 ? 1 : 0;
-    const workId = workIds[i];
-    env.seed.localFile({
-      artistId,
-      relPath: `artistA/${firstSourcePid + i} artistA.png`,
-      present,
-      owned: 1,
-      bytes: present ? PNG_2PX : null,
-      versionId: linkLocalVersions && workId !== undefined ? env.seed.versionIdOf(workId) : null,
-    });
+  function writeLocalFiles(owned) {
+    // 第 0 张在盘（真实 PNG），第 1 张已删除（GM-026）。依赖下载态的用例显式关联版本。
+    for (let i = 0; i < 2; i += 1) {
+      const present = i === 0 ? 1 : 0;
+      const workId = workIds[i];
+      env.seed.localFile({
+        artistId,
+        relPath: `artistA/${firstSourcePid + i} artistA.png`,
+        present,
+        owned,
+        bytes: present ? PNG_2PX : null,
+        versionId: linkLocalVersions && workId !== undefined ? env.seed.versionIdOf(workId) : null,
+      });
+    }
   }
-  return { artistId, roundId: round.id, workIds };
+  writeLocalFiles(localOwned);
+  return {
+    artistId, roundId: round.id, workIds,
+    updateLocalOwnership(owned) {
+      writeLocalFiles(owned);
+      env.downloadChanged();
+    },
+  };
 }

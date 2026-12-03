@@ -11,7 +11,7 @@ test('920 已展示图片来源平台筛选：真实路由只筛选，不新增�
   const routes = createWaterfallRoutes({ domain: { view: {} }, reveal: null });
   assert.deepEqual(routes.filter((route) => /source[-_]?select|platform[-_]?select/i.test(route.path)), []);
   const control = fs.readFileSync(`${ROOT}/src/web/waterfall/ViewFilterControl.vue`, 'utf8');
-  assert.match(control, /filter-strict|filter-lenient/);
+  assert.match(control, /filter-mode/);
   assert.equal(/add-source|source-picker|platform-picker/i.test(control), false);
   const store = fs.readFileSync(`${ROOT}/src/web/shell/store.js`, 'utf8');
   assert.match(store, /setWaterfallStrict|toggleResultsSource/);

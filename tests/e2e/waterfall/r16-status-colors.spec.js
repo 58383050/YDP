@@ -154,12 +154,18 @@ mainTest('653 R-16 真实 main.js 切换宽松筛选重建后保留失败角标'
   const card = page.getByTestId('waterfall-item-' + workId);
   const badge = card.getByTestId('card-status');
   await expect(badge).toHaveText('失败');
+  const capsule = page.getByTestId('filter-mode');
+  const strictRefresh = page.waitForResponse((response) => response.url() === baseUrl + '/api/waterfall/refresh');
+  await capsule.click();
+  const { version: strictVersion } = await (await strictRefresh).json();
+  await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-version', String(strictVersion));
+  await expect(capsule).toHaveAccessibleName('仅看未下载');
   // 首屏经真实事件建立角标后断开 SSE，确保筛选本身同步状态。
   await page.evaluate(() => window.__r275EventSource.close());
   await shot(testInfo, page, 'before-filter');
 
   const refreshed = page.waitForResponse((response) => response.url() === baseUrl + '/api/waterfall/refresh');
-  await page.getByRole('button', { name: '宽松', exact: true }).click();
+  await capsule.click();
   const response = await refreshed;
   expect(response.ok()).toBe(true);
   const { version } = await response.json();

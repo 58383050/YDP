@@ -9,7 +9,7 @@ let env;
 
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
-  await seedWaterfall(env, { linkLocalVersions: true });
+  await seedWaterfall(env, { linkLocalVersions: true, localOwned: 0 });
 });
 
 test.afterAll(async () => {
@@ -131,7 +131,7 @@ test('32 旋转后来源信息与动作条仍可见（覆盖层不随封面旋�
     });
   await card.hover();
   const before = await read();
-  expect(before.children).toEqual(['post-image-frame', 'posts-image-type', 'posts-image-wh', 'posts-image-actions']);
+  expect(before.children).toEqual(['post-image-frame', 'posts-image-type', 'posts-image-actions']);
   expect(before.source).toBeGreaterThan(0);
   await card.getByTestId('card-rotate').click();
   await expect(card.getByTestId('card-cover')).toHaveCSS('transform', 'matrix(0, 1, -1, 0, 0, 0)');

@@ -6,7 +6,7 @@ import { startWaterfallEnv, seedWaterfall, PNG_2PX } from '../fixtures/waterfall
 
 // 1.2-10：本文件只从瀑布流根节点的 data-wf-* 只读属性取快照（不回读组件实例）。
 // DOM 属性都是字符串：version/page 用 Number 归一，viewId 保持字符串，items 用卡片计数。
-const SELS = { root: '[data-testid="waterfall-page"]', strict: '[data-testid="filter-strict"]' };
+const SELS = { root: '[data-testid="waterfall-page"]' };
 
 const readView = (sel) => {
   const root = document.querySelector(sel);
@@ -24,7 +24,6 @@ const readPaged = (arg) => {
     version: Number(root.dataset.wfVersion),
     page: Number(root.dataset.wfPage),
     items: root.querySelectorAll('[data-work-id]').length,
-    strict: document.querySelector(arg.strict).classList.contains('wf-filter__mode--active') ? 'strict' : 'lenient',
   };
 };
 
@@ -146,7 +145,6 @@ test('24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作�
       multi.seed.localFile({
         artistId,
         relPath: `artistA/${sourcePid} ${pageKey} artistA.png`,
-        owned: 1,
         bytes: PNG_2PX,
         versionId: multi.seed.versionIdOf(workId, pageKey),
       });
@@ -203,7 +201,7 @@ test('121/122 旧视图在途页不得回滚新筛选（G-CAND-122）', async ({
     await page.getByTestId('waterfall-load-more').click();
     await gotPage;
     const refresh = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
-    await page.getByTestId('filter-strict').click();
+    await page.getByTestId('filter-mode').click();
     const fresh = await (await refresh).json();
     await page.waitForFunction(readVersion, { root: SELS.root, version: fresh.version });
     expect(fresh.version).toBeGreaterThan(1); // 新筛选快照确已提交
@@ -236,7 +234,7 @@ test('121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）',
     await page.getByTestId('waterfall-load-more').click();
     await gotPage;
     const refresh = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
-    await page.getByTestId('filter-strict').click();
+    await page.getByTestId('filter-mode').click();
     const fresh = await (await refresh).json();
     await page.waitForFunction(readVersion, { root: SELS.root, version: fresh.version });
     release(); // 旧视图失败：与当前视图无关
@@ -274,26 +272,24 @@ test('118/119 乱序刷新不得回滚视图，加载更多仍可用', async ({ 
       await held;
       await route.fulfill({ response });
     });
-    await page.getByTestId('filter-strict').click(); // R1 → 新版本，响应挂起
+    await page.getByTestId('filter-mode').click(); // R1 → 新版本，响应挂起
     await firstFetched;
     const second = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
-    await page.getByTestId('filter-lenient').click(); // R2 → 更高版本，正常送达
+    await page.getByTestId('filter-mode').click(); // R2 → 更高版本，正常送达
     const fresh = await (await second).json();
     await page.waitForFunction(readVersion, { root: SELS.root, version: fresh.version });
     const oldArrived = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
     release(); // 放行旧响应：必须被丢弃
     await oldArrived;
-    // 原断言精确比较 3 键：从四键快照只投影回 version/strict/items（不整体展开）。
-    const { version: oldVersion, strict: oldStrict, items: oldItems } = await page.evaluate(readPaged, SELS);
-    const afterOld = { version: oldVersion, strict: oldStrict, items: oldItems };
-    expect(afterOld).toEqual({ version: fresh.version, strict: 'lenient', items: 40 });
+    await expect(page.getByTestId('filter-mode')).toHaveAccessibleName('仅排除已下载');
+    expect(await page.evaluate(readPaged, SELS)).toEqual({ version: fresh.version, page: 1, items: 40 });
     // 宽松筛选排除两张已取得作品。旧响应若回滚版本，加载更多会返回 409。
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
     await page.getByTestId('waterfall-load-more').click();
     expect((await next).status()).toBe(200);
     await expect(page.getByTestId('waterfall-load-more')).toHaveCount(0);
     await expect.poll(() => page.evaluate(readPaged, SELS))
-      .toEqual({ version: fresh.version, strict: 'lenient', page: 2, items: 43 });
+      .toEqual({ version: fresh.version, page: 2, items: 43 });
     for (const workId of workIds.slice(0, 2)) {
       await expect(page.getByTestId(`waterfall-item-${workId}`)).toHaveCount(0);
     }

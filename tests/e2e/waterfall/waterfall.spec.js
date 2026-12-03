@@ -4,6 +4,7 @@
 // 三面合一后按词表计命中，0 命中＝缺席可证（判据＝方案 §7 各行验法原文，不归纳）。
 // 夹具＝waterfall-env（进程内真实服务＋临时真库＋dist/web），种子经既有域内真实写者。
 import { test, expect } from '../fixtures/proof.js';
+import { openBlacklistFromSettings } from '../fixtures/blacklist.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 async function ensureTheme(page, wantDark) {
@@ -113,7 +114,7 @@ test('6 无标签文本导出', async ({ page }) => {
   await openHome(page);
   expect(countMatches(await scanPage(page), ['复制标签', '导出标签', '标签导出', '标签文本', '复制译文'])).toBe(0);
   // 既有标签展示与黑名单名单导出不受影响：黑名单模态内「复制名单」仍在（本面唯一复制入口）
-  await page.getByTestId('filter-blacklist').click();
+  await openBlacklistFromSettings(page);
   await expect(page.getByTestId('blacklist-modal')).toBeVisible();
   await expect(page.getByTestId('blacklist-copy')).toContainText('复制名单');
 });
@@ -200,7 +201,7 @@ test('47 无最近浏览历史', async ({ page }) => {
 });
 
 test('24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）', async ({ page }) => {
-  await openHome(page, { linkLocalVersions: true });
+  await openHome(page, { linkLocalVersions: true, localOwned: 0 });
   expect(env.spawnCalls).toEqual([]);
   const firstCard = page.locator('[data-testid^="waterfall-item-"]').first();
   await firstCard.getByTestId('card-cover').click({ button: 'right' });
@@ -219,7 +220,7 @@ test('24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn �
 
 test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式）', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 }); // 断点表 → 3 列（<1500）
-  await openHome(page, { linkLocalVersions: true });
+  await openHome(page, { linkLocalVersions: true, localOwned: 0 });
   const grid = page.getByTestId('waterfall-masonry');
   await expect(grid).toHaveCSS('display', 'grid');
   await expect(grid).toHaveCSS('column-gap', '8px'); // 唯一权威 tokens.waterfall.cardGapPx（P12）
@@ -251,6 +252,7 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
   // .posts-image-wh（状态角标）原件无 light 覆写 → 两主题均暗遮罩。
   const sourceTag = page.getByTestId('card-source').first();
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.4)'); // 默认 light 主题
+  ids.updateLocalOwnership(1); // 卡片进视图后经下载事件原地更新状态
   const badge = page.locator('[data-testid="card-status"][data-status="downloaded"]').first();
   await expect(badge).toHaveCSS('background-color', 'rgb(76, 175, 80)'); // R-16 成功绿
   await expect(badge).toHaveText('已保存');
@@ -296,11 +298,11 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
 test('122 刷新失败保留旧已提交页面可用并给出错误提示', async ({ page }) => {
   await openHome(page, { linkLocalVersions: true });
   const items = page.locator('[data-testid^="waterfall-item-"]');
-  await expect(items).toHaveCount(12);
+  await expect(items).toHaveCount(10);
   await page.route('**/api/waterfall/refresh', (route) => route.fulfill({ status: 500, body: 'refresh-down' }));
-  await page.getByTestId('filter-strict').click(); // onStrictChange → refreshView
+  await page.getByTestId('filter-mode').click(); // onStrictChange → refreshView
   // 旧已提交页面不得被顶掉：卡片仍在、仍可交互（hover 动作条），且没有整页错误块
-  await expect(items).toHaveCount(12);
+  await expect(items).toHaveCount(10);
   const firstCard = items.first();
   await expect(firstCard.getByTestId('card-cover')).toBeVisible();
   await firstCard.hover();
@@ -313,7 +315,7 @@ test('122 刷新失败保留旧已提交页面可用并给出错误提示', asyn
   await expect(notice).toContainText('HTTP 500');
   // 撤掉注入后真实刷新成功：提示消失、页面仍是完整画面（同一刷新路径的恢复分支）
   await page.unroute('**/api/waterfall/refresh');
-  await page.getByTestId('filter-lenient').click();
+  await page.getByTestId('filter-mode').click();
   await expect(notice).toHaveCount(0);
   // 宽松筛选只保留从未取得的作品，夹具的在盘与已删除两张都被排除。
   await expect(items).toHaveCount(10);

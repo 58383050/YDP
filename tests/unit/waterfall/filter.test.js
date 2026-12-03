@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   applyBlacklist,
+  applyDownloadFilter,
   excludeDownloaded,
   onlyUndownloaded,
 } from '../../../src/server/waterfall/filter.js';
@@ -23,6 +24,13 @@ test('4 黑名单只隐藏不删数据', () => {
   assert.deepEqual(applyBlacklist(cards, []), cards);
   // 不擅自加成人过滤：名单外的任何标签不因语义被过滤（只有显式名单词命中）
   assert.deepEqual(applyBlacklist(cards, ['r18']).length, 3);
+});
+
+test('653 R-18 宽松排除已删除文件', () => {
+  const deleted = { ...card([], 1, 0), workId: 'deleted' };
+  const unseen = { ...card([]), workId: 'unseen' };
+  const kept = applyDownloadFilter([deleted, unseen], { strict: 'lenient' });
+  assert.deepEqual(kept, [unseen]);
 });
 
 test('641 两谓词互不等价', () => {

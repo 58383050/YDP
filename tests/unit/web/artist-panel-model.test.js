@@ -11,9 +11,21 @@ import {
   mergeSearchIds,
   nextExceptionTarget,
   popoverEntry,
-  sortRows,
   uidMatchIds,
 } from '../../../src/web/artist-panel/panel-model.js';
+
+test('669 R-20 用户名按数字自然序，文件夹日期从新到旧，同日期和无目录按用户名', () => {
+  const rows = [
+    { artistId: 10, name: 'item10', folderModifiedAt: 100 },
+    { artistId: 1, name: 'item1', folderModifiedAt: null },
+    { artistId: 3, name: 'item3', folderModifiedAt: 200 },
+    { artistId: 2, name: 'Item2', folderModifiedAt: 100 },
+  ];
+  const names = (sort) => buildEntries(rows, [], 'ready', sort).map((row) => row.name);
+  assert.deepEqual(names('name'), ['item1', 'Item2', 'item3', 'item10']);
+  assert.deepEqual(names('date'), ['item3', 'Item2', 'item10', 'item1']);
+  assert.equal(rows[0].name, 'item10');
+});
 
 test('panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI）', () => {
   const rows = [
@@ -33,12 +45,10 @@ test('panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI
   // 检索态过滤 → 全量 → 名称排序
   assert.deepEqual(filterRows(rows, 'search', new Set([2]), new Set()).map((r) => r.artistId), [2]);
   assert.deepEqual(filterRows(rows, 'ready', null, new Set()).map((r) => r.artistId), [1, 2]);
-  const sorted = sortRows(filterRows(rows, 'ready', null, new Set()), 'name-asc');
-  assert.deepEqual(sorted.map((r) => r.name), ['甲', '乙']);
   // 混排条目带类型与稳定 rowKey；异常模式只有画师行
-  const entries = buildEntries(sorted, [{ id: 9, name: '社团' }], 'ready', 'default');
-  assert.deepEqual(entries.map((e) => e.rowKey), ['a2', 'a1', 's9']);
-  assert.deepEqual(buildEntries(sorted, [{ id: 9, name: '社团' }], 'exception', 'default').map((e) => e.rowKey), ['a2', 'a1']);
+  const entries = buildEntries(rows, [{ id: 9, name: '社团' }], 'ready', 'name');
+  assert.deepEqual(entries.map((e) => e.rowKey), ['a2', 's9', 'a1']);
+  assert.deepEqual(buildEntries(rows, [{ id: 9, name: '社团' }], 'exception', 'name').map((e) => e.rowKey), ['a2', 'a1']);
   // 浮层锚定行只跟可见结果集
   assert.equal(popoverEntry(entries, 1)?.rowKey, 'a1');
   assert.equal(popoverEntry(entries, null), null);

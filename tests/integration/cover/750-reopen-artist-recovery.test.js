@@ -214,6 +214,7 @@ test('750 F01 多页视图（45 件 / 2 页）滚动保留未清理后台队列�
 
 test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆盖新画师视图与锚点', async (t) => {
   const { setWaterfallView, getWaterfallUi } = await import('../../../src/web/shell/store.js');
+  const { STRICT_MODE } = await import('../../../src/shared/display-prefs.js');
   const { viewQuery } = await import('../../../src/web/waterfall/request-query.js');
   const { createRefreshChannel } = await import('../../../src/web/waterfall/refresh-channel.js');
   setWaterfallView({ viewId: null, version: 0, page: 1, pageCount: 0 });
@@ -233,6 +234,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     'onDownloadChanged', 'tokens', 'viewQuery', 'visibleAnchorWorkId', 'persistAnchor',
     'buildSequence', 'indexOfCard', 'downloadRequest', 'rotationOf', 'submitDownload',
     'createCoverScheduler', 'createDownloadStateSync', 'createPageNavigator', 'createRefreshChannel', 'revealWork',
+    'STRICT_MODE',
     script,
   )(
     {}, {}, {}, {}, {}, {},
@@ -243,6 +245,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     () => [], () => 0, () => ({}), () => 0, async () => ({ notice: '' }),
     () => ({ onViewport() {} }), () => async () => {}, () => ({ clearIntent() {}, consumeSeek() {}, loadMore() {} }),
     createRefreshChannel, async () => {},
+    STRICT_MODE,
   );
 
   let currentArtist = 2;

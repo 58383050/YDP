@@ -9,8 +9,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 test('804 补回面板入口、外壳编排与双子组件职责拆分（缺图清单 + 待确认审核）', () => {
   const filter = read('src/web/waterfall/ViewFilterControl.vue');
-  assert.match(filter, /data-testid="filter-restore"/);
-  assert.match(filter, /setRestorePanelOpen\(true\)/);
+  assert.doesNotMatch(filter, /filter-restore|setRestorePanelOpen|补回/);
   const app = read('src/web/App.vue');
   assert.match(app, /<RestorePanel v-if="restorePanelOpen"/);
   assert.match(app, /isRestorePanelOpen/);
