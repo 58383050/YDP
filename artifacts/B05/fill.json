@@ -3,9 +3,9 @@
   "rows": {
     "2": {
       "id": "G-CAND-02",
-      "loc": "src/web/waterfall/external-links.js:13/39；src/web/waterfall/WaterfallCard.vue:45-49；src/web/waterfall/CardActions.vue:8-13；src/web/waterfall/CardContextMenu.vue:15；src/web/waterfall/PreviewToolbar.vue:49-60",
+      "loc": "src/web/waterfall/external-links.js:13；src/web/waterfall/WaterfallCard.vue:45-49；src/web/waterfall/CardActions.vue:8-13；src/web/waterfall/CardContextMenu.vue:15；src/web/waterfall/PreviewToolbar.vue:49-60",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:51「2 无新增搜索模块」；tests/e2e/waterfall/tag-display.spec.js:166/178「标签外链/作品ID外链」。卡片hover/右键与详情作品ID、标签均实测 window.open 原站；无新增搜索或标签筛选。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:51；tests/e2e/waterfall/tag-display.spec.js:178；tests/e2e/waterfall/tag-display.spec.js:188；tests/e2e/waterfall/tag-display.spec.js:205",
       "status": "已实现"
     },
     "4": {
@@ -19,7 +19,7 @@
       "id": "G-CAND-05",
       "loc": "src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；src/web/waterfall/external-links.js；src/web/artist-panel/SourceButtons.vue:15-25",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "义务段（原文逐字）「保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；src/web/waterfall/external-links.js；src/web/artist-panel/SourceButtons.vue:15-25；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/waterfall.spec.js --grep '5 无多图URL导出' --reporter=line；node --test tests/unit/waterfall/external-links.test.js → A 组 7 passed (2.5m)，exit 0；Node 11 passed，exit 0；未交付段「单图下载执行；画师主页已核实外链；管理数据备份／导出」归 @B06+@B07+@B12；判定：单图下载空接缝归 @B06-01（708、712）；备份归 @B07-01（762、779）；SourceButtons 无 href/左键，主页接入归 @B12-01（830）；作品/标签外链已由 external-links 承担。",
+      "ev": "义务段（原文逐字）「保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；src/web/waterfall/external-links.js；src/web/artist-panel/SourceButtons.vue:15-25；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/waterfall.spec.js --grep '5 无多图URL导出' --reporter=line；node --test tests/unit/waterfall/external-links.test.js → A 组 7 passed (2.5m)，exit 0；Node 11 passed，exit 0；未交付段「单图下载执行；画师主页已核实外链；管理数据备份／导出」归 @B06+@B07+@B12；判定：单图下载空接缝归 @B06-01（708、712）；备份归 @B07-01（762、779）；SourceButtons 无 href/左键，主页接入归 @B12-01（830）；作品/标签外链已由 external-links 承担。；tests/e2e/waterfall/tag-display.spec.js:205（R-15 Pixiv 编码标签路径在新标签打开）",
       "status": "待依赖",
       "depends": [
         "@B06",
@@ -92,10 +92,10 @@
     },
     "24": {
       "id": "G-CAND-29",
-      "loc": "CardActions.vue:14（card-reveal）、WaterfallPage.vue:327#reveal(card)、server/waterfall/routes.js:97-104（POST /api/waterfall/reveal）、view.js:62#locateRevealTarget、repository.js:103#revealTarget、reveal.js:12#revealByRelPath",
-      "plan": "单张公开定位端点集成通过，单卡与多页 p1 浏览器定位未通过；待复核实际点击到文件定位。",
-      "ev": "tests/integration/waterfall/routes.test.js:35",
-      "status": "未实现"
+      "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "单卡及多页逐页右键定位，验证响应成功及资源管理器参数对应本页原图。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "25": {
       "id": "G-CAND-30",
@@ -106,30 +106,30 @@
     },
     "32": {
       "id": "G-CAND-37",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「32 无来源URL部」（hover/打开走 seq 2 线路 CardActions.vue:8-13）",
-      "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 32）。证据：E/waterfall「32 无来源URL复制」0 命中，hover/打开/定位走 seq 2 线路。",
+      "loc": "src/web/waterfall/CardActions.vue:8-13；src/web/waterfall/WaterfallCard.vue:30-31",
+      "plan": "核对来源 URL 复制入口缺席，以及封面旋转后来源信息与操作层持续可见。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/rotate-download.spec.js:110",
       "status": "已实现"
     },
     "36": {
       "id": "G-CAND-41",
-      "loc": "src/web/waterfall/WaterfallPage.vue:337-347；src/web/waterfall/PreviewDialog.vue",
-      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:178（无外部图片程序入口）；tests/e2e/waterfall/preview.spec.js:42（内置预览）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
-      "status": "未实现"
+      "loc": "src/web/waterfall/WaterfallPage.vue:54；src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "核对外部图片程序入口缺席、内置预览和已下载原图定位。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:178；tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "38": {
       "id": "G-CAND-43",
-      "loc": "CardActions.vue:14（card-reveal）、WaterfallPage.vue:327#reveal(card)、server/waterfall/routes.js:97-104（POST /api/waterfall/reveal）、view.js:62#locateRevealTarget、repository.js:103#revealTarget、reveal.js:12#revealByRelPath",
-      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:187（无路径复制入口）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
-      "status": "未实现"
+      "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "核对来源地址与原图路径复制入口缺席，并验证已下载原图定位。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/waterfall.spec.js:187；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "41": {
       "id": "G-CAND-46",
-      "loc": "src/server/tag-cn.json；src/web/waterfall/tag-cn.js:15；src/web/waterfall/PreviewToolbar.vue:58",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/tag-display.spec.js:34/45/52「保留原文/失败只显原文/选文不跳变」；tests/unit/waterfall/tag-cn.test.js。原文恒显、译名并列、取表失败只显原文、选中文本不跳变均实测。",
+      "loc": "src/server/tag-cn.json:1；src/web/waterfall/tag-cn.js:15；src/web/waterfall/PreviewToolbar.vue:62；src/server/platform/adapters/danbooru.js:15",
+      "plan": "核对原文、译文、选文稳定和失败降级，再经 D 站适配器及真实入库验证详情分类配色。",
+      "ev": "tests/e2e/waterfall/tag-display.spec.js:34；tests/e2e/waterfall/tag-display.spec.js:45；tests/e2e/waterfall/tag-display.spec.js:52；tests/e2e/waterfall/tag-display.spec.js:70；tests/e2e/waterfall/tag-display.spec.js:110；tests/unit/waterfall/tag-cn.test.js；tests/integration/platform/41-danbooru-tag-types.test.mjs:6；tests/e2e/waterfall/r13-visual-alignment.spec.js:150",
       "status": "已实现"
     },
     "42": {
@@ -169,10 +169,10 @@
     },
     "57": {
       "id": "G-CAND-62",
-      "loc": "src/web/waterfall/PreviewImage.vue；src/web/waterfall/PreviewToolbar.vue",
-      "plan": "核对原条款限制与 GM-114 已下载原图定位保留义务。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。定位缺口登记在本批 seq 696。",
-      "ev": "tests/e2e/waterfall/preview.spec.js:245（无图像复制）；tests/e2e/waterfall/preview.spec.js:42（内置预览）。定位端点集成证据见 tests/integration/waterfall/routes.test.js:35，浏览器复跑见 artifacts/acceptance/stage2-audit-r2.md:31。",
-      "status": "未实现"
+      "loc": "src/web/waterfall/PreviewToolbar.vue:1；src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "核对内置预览、图像及路径复制入口缺席，并验证已下载原图定位。",
+      "ev": "tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/preview.spec.js:250；tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/waterfall.spec.js:187；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "75": {
       "id": "G-CAND-81",
@@ -428,9 +428,9 @@
     },
     "643": {
       "id": "GM-019",
-      "loc": "src/server/waterfall/sort-key.js:9/18/24；src/server/waterfall/view.js:18/39",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/integration/waterfall/sort-key.test.js:6「643 展示来源PYD」；tests/unit/waterfall/sort-key.test.js。展示来源P>Y>D与优先来源时间信息实测；卡片展示位随668出料。",
+      "loc": "src/server/platform/source-priority-defaults.js:2-8；src/server/waterfall/sort-key.js:9",
+      "plan": "按 R-14 核对图片与标签默认 Y > P > D 及有效来源顺序，展示来源时间随选中来源。",
+      "ev": "tests/unit/platform/priority.test.js:81；tests/integration/waterfall/sort-key.test.js:5",
       "status": "已实现"
     },
     "644": {
@@ -503,14 +503,14 @@
       "id": "GM-071",
       "loc": "src/web/waterfall/WaterfallPage.vue:137；src/web/waterfall/refresh-channel.js:101",
       "plan": "严格/宽松各一次无锚重建，并从实际滚动位置返回顶部。",
-      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:48",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:48；tests/e2e/waterfall/r16-status-colors.spec.js:150",
       "status": "已实现"
     },
     "654": {
       "id": "GM-081",
       "loc": "src/web/waterfall/WaterfallPage.vue:138；src/web/artist-panel/ArtistPanel.vue:355",
       "plan": "持久勾选更新后回顶，验证逆序响应与排队分页。",
-      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14；tests/e2e/shell/654-r13-topbar.spec.js:4",
       "status": "已实现"
     },
     "655": {
@@ -605,29 +605,29 @@
     "666": {
       "id": "GM-199",
       "loc": "W/sort-key.js:32#sourcePidOf、38#sourceRankFor、55#compareWorks",
-      "plan": "验：乙：平台内按作品 ID 旧到新、跨平台同时间 P>Y>D 有链（方案 §7:398）",
+      "plan": "验：乙：平台内按作品 ID 旧到新、跨平台同时间 按图片维优先序（R-14 默认 Y > P > D） 有链（方案 §7:398）",
       "ev": "【二审全量 r4 · artifacts/B05/m1-second-review-r4.md seq 666；判定 in】**in**：反向入库 work.id=[2,1]，平台 PID=[100,900]；不靠本地 ID。｜证据：U/sort-key:65 `666 平台内ID序与PYD并列`；I/view:307 `666 平台内ID序（入库顺序与平台ID序相反）`；本席 F2",
       "status": "已实现"
     },
     "667": {
       "id": "GM-200",
       "loc": "W/repository.js:14#listReleased → W/view.js:17#sortedCards、33#compareWorks → W/snapshot.js:30#freeze",
-      "plan": "验：乙：**全局排序唯一权威**：发布时间旧→新、同时间 P>Y>D、作品 ID 稳定；有生产调用链（GATES→REPO→VIEW）（方案 §7:399）",
+      "plan": "验：乙：**全局排序唯一权威**：发布时间旧→新、同时间 按图片维优先序（R-14 默认 Y > P > D）、作品 ID 稳定；有生产调用链（GATES→REPO→VIEW）（方案 §7:399）",
       "ev": "【二审全量 r4 · artifacts/B05/m1-second-review-r4.md seq 667；判定 in】**in**：只有该比较器/该全局排序点；读取发布集合、过滤后排序再冻结。｜证据：U/sort-key:76 `667 全局旧到新PYD稳定ID`；I/view:99 `667 生产调用链`；643_MULTISOURCE",
       "status": "已实现"
     },
     "668": {
       "id": "GM-217",
-      "loc": "src/server/waterfall/view.js:40-44；src/web/waterfall/source-display.js:16；src/web/waterfall/WaterfallCard.vue:11-12",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/unit/waterfall/668-display-source-authority.test.js:39；tests/unit/waterfall/668-display-source-authority.test.js:40；tests/e2e/waterfall/waterfall.spec.js:58-59。卡片来源/ID沿用旧版Y 100展示位；无额外P/Y/D角标或专门字段。",
+      "loc": "src/server/waterfall/view.js:40-44；src/web/waterfall/source-display.js:16；src/web/waterfall/WaterfallCard.vue:11-12；src/server/platform/adapters/danbooru.js:15",
+      "plan": "核对权威展示行与既有来源／ID 展示位，含 D 站详情沿用来源胶囊及原生标签分类。",
+      "ev": "tests/unit/waterfall/668-display-source-authority.test.js:40；tests/integration/platform/41-danbooru-tag-types.test.mjs:6；tests/e2e/waterfall/r13-visual-alignment.spec.js:150",
       "status": "已实现"
     },
     "669": {
       "id": "GM-224",
       "loc": "src/web/artist-panel/ArtistPanel.vue:159；src/web/artist-panel/panel-model.js:58",
       "plan": "搜索只改可见行，核对持久勾选集合相等且瀑布流无刷新。",
-      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "ev": "tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14；tests/e2e/shell/654-r13-topbar.spec.js:4",
       "status": "已实现"
     },
     "670": {
@@ -644,7 +644,7 @@
       "id": "GM-245",
       "loc": "src/server/waterfall/view.js:18-45；src/web/waterfall/ViewFilterControl.vue:6-24",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "混合展示与P>Y>D已证；无平台单筛控件但缺负向断言，随B12补证。",
+      "ev": "混合展示按图片维优先序（R-14 默认 Y > P > D），见 tests/integration/waterfall/sort-key.test.js:5；平台单筛控件缺席仍缺负向断言，随 B12 补证。",
       "status": "未实现",
       "depends": [
         "@B12"
@@ -654,7 +654,7 @@
       "id": "GM-250",
       "loc": "src/web/waterfall/WaterfallPage.vue:75；src/server/waterfall/view.js:52；src/web/waterfall/refresh-channel.js:101",
       "plan": "普通更新跨页保位；勾选、筛选及确实发生整轮重排使用无锚回顶。",
-      "ev": "tests/e2e/waterfall/1068-keep-position.spec.js:27；tests/e2e/waterfall/688-completion-rescroll.spec.js:34；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14",
+      "ev": "tests/e2e/waterfall/1068-keep-position.spec.js:27；tests/e2e/waterfall/688-completion-rescroll.spec.js:34；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:14；tests/e2e/shell/654-r13-topbar.spec.js:4",
       "status": "已实现"
     },
     "673": {
@@ -695,7 +695,7 @@
       "id": "GM-032",
       "loc": "src/web/waterfall/WaterfallMasonry.vue:15",
       "plan": "M5 施工交付 rows CSV（已并入施工一审/二审同轮核）：b683=artifacts/B05/m5/build/rows-b683.csv（取证单 report-b683-inventory.md）、b751=artifacts/B05/m5/build/rows-b751-fix1.csv（report-b751-fix1.md）。",
-      "ev": "tests/e2e/waterfall/cluster.spec.js",
+      "ev": "tests/e2e/waterfall/cluster.spec.js；tests/e2e/waterfall/cluster.spec.js:19",
       "status": "已实现"
     },
     "678": {
@@ -730,7 +730,7 @@
       "id": "GM-136",
       "loc": "src/server/similarity/cluster.js:11; src/web/waterfall/WaterfallMasonry.vue:15",
       "plan": "M5 施工交付 rows CSV（已并入施工一审/二审同轮核）：b683=artifacts/B05/m5/build/rows-b683.csv（取证单 report-b683-inventory.md）、b751=artifacts/B05/m5/build/rows-b751-fix1.csv（report-b751-fix1.md）。",
-      "ev": "tests/unit/similarity/682-cluster-e2e.test.js; tests/e2e/waterfall/cluster.spec.js",
+      "ev": "tests/unit/similarity/682-cluster-e2e.test.js; tests/e2e/waterfall/cluster.spec.js；tests/e2e/waterfall/cluster.spec.js:19",
       "status": "已实现"
     },
     "683": {
@@ -849,10 +849,10 @@
     },
     "696": {
       "id": "GM-114",
-      "loc": "src/web/waterfall/WaterfallCard.vue（card-reveal 动作）；src/server/waterfall/reveal.js:13 absolutePathOf；src/server/waterfall/routes.js（reveal 端点）",
-      "plan": "Chrome 单卡及多页 p1 定位均失败，定位夹具的本地文件缺少 versionId 关联。带版本关联的定位端点集成用例已通过，浏览器点击至资源管理器的证据仍缺。",
-      "ev": "tests/integration/waterfall/routes.test.js:35；artifacts/acceptance/stage2-audit-r1.md（F-03 定向复跑及 404→200 对照）",
-      "status": "未实现"
+      "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "真实定位路由及 Chrome 单卡、多页逐页定位，核对 Explorer /select 参数及原图文件名。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "697": {
       "id": "GM-116",

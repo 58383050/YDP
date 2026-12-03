@@ -38,9 +38,9 @@
     },
     "71": {
       "id": "G-CAND-77",
-      "loc": "src/server/download/card-resolver.js:82; src/web/waterfall/PreviewDialog.vue:153",
-      "plan": "B06 M2：正式下载按 P>Y>D 及临时/永久判定执行，高清预览与下载面板不新增取图平台/临时回退可见状态。",
-      "ev": "tests/unit/download/71-source-priority-no-preview-fallback-state.test.js; tests/unit/download/r1-r7-fixes.test.js",
+      "loc": "src/server/download/card-resolver.js:139；src/server/platform/source-priority-defaults.js:2-8；src/web/waterfall/PreviewDialog.vue:153",
+      "plan": "正式下载消费图片维有效来源顺序（R-14 默认 Y > P > D），按临时／永久失败处理；高清预览与下载面板维持既有状态范围。",
+      "ev": "tests/unit/download/71-source-priority-no-preview-fallback-state.test.js:11；tests/unit/download/71-source-priority-no-preview-fallback-state.test.js:49；tests/unit/download/r1-r7-fixes.test.js；tests/integration/waterfall/sort-key.test.js:5",
       "status": "已实现"
     },
     "73": {
@@ -80,13 +80,10 @@
     },
     "87": {
       "id": "G-CAND-93",
-      "loc": "src/web/waterfall/CardActions.vue:28; src/server/library/routes.js:63",
-      "plan": "核对额外壁纸整理文件夹复制入口缺席。单张已下载原图定位由 B05 seq 696 承载。",
-      "ev": "tests/unit/download/87-no-wallpaper-copy.test.js。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。复跑见 artifacts/acceptance/stage2-audit-r2.md:31，待 B05 seq 696 补齐浏览器定位证据。",
-      "status": "待依赖",
-      "depends": [
-        "B05"
-      ]
+      "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "核对额外壁纸目录复制入口缺席，并验证单张已下载原图定位。",
+      "ev": "tests/unit/download/87-no-wallpaper-copy.test.js:9；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "89": {
       "id": "G-CAND-95",

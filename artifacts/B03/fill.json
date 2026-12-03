@@ -42,13 +42,10 @@
     },
     "45": {
       "id": "G-CAND-50",
-      "loc": "src/web/artist-panel/ArtistRow.vue:51；src/server/waterfall/routes.js:6",
-      "plan": "核对侧栏行无打开画师根目录入口。单张已下载原图定位由 B05 seq 696 承载。",
-      "ev": "tests/e2e/artist-panel/row-state.spec.js:168；tests/integration/waterfall/routes.test.js:35。单卡及多页 p1 定位夹具的本地文件缺少 versionId 关联，Chrome 浏览器定位复跑失败。复跑见 artifacts/acceptance/stage2-audit-r2.md:31，待 B05 seq 696 补齐浏览器定位证据。",
-      "status": "待依赖",
-      "depends": [
-        "B05"
-      ]
+      "loc": "src/web/artist-panel/ArtistRow.vue:51；src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
+      "plan": "核对侧栏无画师根目录打开入口，并验证单张已下载原图定位。",
+      "ev": "tests/e2e/artist-panel/row-state.spec.js:168；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "status": "已实现"
     },
     "56": {
       "id": "G-CAND-61",
@@ -1034,7 +1031,7 @@
     "552": {
       "id": "GM-131",
       "loc": "src/server/attribution/ownership.js（未建；M1 出口移交 M4，见 artifacts/B03/evidence/m1-deferred.md §1/§4）",
-      "plan": "验三点：(1) 去重键命中时以上传时间较早者为主记录；(2) 其余来源以关联形式保留，不丢弃来源关系；(3) 跨平台展示优先级 P>Y>D，与命名优先级（seq 541 Y>D>P）分别实现。",
+      "plan": "验三点：(1) 去重键命中时以上传时间较早者为主记录；(2) 其余来源以关联形式保留，不丢弃来源关系；(3) 跨平台展示优先级按 R-14 默认 Y > P > D，与命名优先级（seq 541 Y>D>P）分别实现。",
       "ev": "GM_F01.json:1 list[15]（index=16）choice=A；命名与展示两套优先级对象不同（seq 541），不得合并；准入与去重判据见 B02，本批只裁「较早来源为主＋其余关联保留」；回填核查(2026-11-08)：实现落点未建（M1 出口移交 M4）；tests/ 无 552 命名用例",
       "status": "未实现"
     },
