@@ -482,8 +482,8 @@
       "id": "PF-068",
       "loc": "src/web/waterfall/source-display.js:19；src/web/waterfall/PreviewToolbar.vue:49（标签只读来自真实来源行）",
       "plan": "feature: D详情去重作者标签/错误同名 status: NO_GRILL refs: Q1-Q3;Q312-A note: 正确性和已有优先规则",
-      "ev": "tests/unit/waterfall/726-display-row-single-point.test.js:1；tests/e2e/waterfall/tag-display.spec.js:133,197",
-      "status": "未实现",
+      "ev": "用户 2026-12-03 裁决 R-12：「不会有这个问题，忽略」",
+      "status": "不涉及",
       "gap": "现象已查清：站内标签是唯一字符串，不会出现两个不同的人同名；「同名」只来自跨源写法差异、同一人改名的多条 artist 记录、同条 tag_string 内重复。去重口径待用户确认。"
     },
     "897": {
