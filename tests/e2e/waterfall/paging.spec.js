@@ -2,7 +2,7 @@
 // 与 waterfall.spec.js 的共享 12 张基线分开：本组各用例自起环境（45 张多页 / 长图 / 双页作品），
 // 不改共享夹具。判据＝方案 §7 各行验法原文。
 import { test, expect } from '../fixtures/proof.js';
-import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
+import { startWaterfallEnv, seedWaterfall, PNG_2PX } from '../fixtures/waterfall-env.js';
 
 // 1.2-10：本文件只从瀑布流根节点的 data-wf-* 只读属性取快照（不回读组件实例）。
 // DOM 属性都是字符串：version/page 用 Number 归一，viewId 保持字符串，items 用卡片计数。
@@ -131,25 +131,39 @@ test('24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作�
   try {
     const artistId = multi.seed.artist();
     const round = multi.seed.round();
+    const sourcePid = 100;
+    const pages = [{ pageKey: 'p0', resolution: '800x600' }, { pageKey: 'p1', resolution: '900x500' }];
     const workId = multi.seed.work({
       source: 'Y',
-      sourcePid: 100,
-      originUrl: 'https://yande.re/post/show/100',
+      sourcePid,
+      originUrl: `https://yande.re/post/show/${sourcePid}`,
       postedAt: 1700000000000,
       tags: ['touhou'],
-      pages: [{ pageKey: 'p0', resolution: '800x600' }, { pageKey: 'p1', resolution: '900x500' }],
+      pages,
     });
     multi.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
-    multi.seed.localFile({ artistId, relPath: 'artistA/100 p0 artistA.png', present: 1, owned: 1 });
-    multi.seed.localFile({ artistId, relPath: 'artistA/100 p1 artistA.png', present: 1, owned: 1 });
+    for (const { pageKey } of pages) {
+      multi.seed.localFile({
+        artistId,
+        relPath: `artistA/${sourcePid} ${pageKey} artistA.png`,
+        owned: 1,
+        bytes: PNG_2PX,
+        versionId: multi.seed.versionIdOf(workId, pageKey),
+      });
+    }
     await page.goto(multi.baseUrl);
     await expect(page.locator('[data-page-key="p0"]')).toHaveCount(1);
     await expect(page.locator('[data-page-key="p1"]')).toHaveCount(1);
     // p1：spawn 必须收到 p1 自己的文件（页级身份随请求下发，仓库按该页匹配）
     const p1 = page.locator('[data-page-key="p1"]');
     await p1.hover();
+    const response = page.waitForResponse((r) =>
+      r.url() === `${multi.baseUrl}/api/waterfall/reveal` && r.request().method() === 'POST');
     await p1.getByTestId('card-reveal').click();
-    await expect.poll(() => multi.spawnCalls.length, { timeout: 5000 }).toBe(1);
+    const reveal = await response;
+    const body = await reveal.json();
+    expect(reveal.status(), JSON.stringify(body)).toBe(200);
+    expect(body.ok).toBe(true);
     expect(multi.spawnCalls).toEqual([
       ['explorer', ['/select,', `${multi.libRoot}\\artistA\\100 p1 artistA.png`], { detached: true, stdio: 'ignore' }],
     ]);
@@ -240,7 +254,7 @@ test('121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）',
 test('118/119 乱序刷新不得回滚视图，加载更多仍可用', async ({ page }) => {
   const multi = await startWaterfallEnv();
   try {
-    await seedWaterfall(multi, { count: 45 });
+    const { workIds } = await seedWaterfall(multi, { count: 45, linkLocalVersions: true });
     await page.goto(multi.baseUrl);
     const items = page.locator('[data-testid^="waterfall-item-"]');
     await expect(items).toHaveCount(40);
@@ -273,14 +287,16 @@ test('118/119 乱序刷新不得回滚视图，加载更多仍可用', async ({ 
     const { version: oldVersion, strict: oldStrict, items: oldItems } = await page.evaluate(readPaged, SELS);
     const afterOld = { version: oldVersion, strict: oldStrict, items: oldItems };
     expect(afterOld).toEqual({ version: fresh.version, strict: 'lenient', items: 40 });
-    // 直接反证：此后正常加载更多必须 200 且读到 45 张（旧响应若回滚版本，这里会是 409）
+    // 宽松筛选排除两张已取得作品。旧响应若回滚版本，加载更多会返回 409。
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
     await page.getByTestId('waterfall-load-more').click();
     expect((await next).status()).toBe(200);
-    await expect(items).toHaveCount(45);
     await expect(page.getByTestId('waterfall-load-more')).toHaveCount(0);
-    const afterMore = await page.evaluate(readPaged, SELS);
-    expect(afterMore).toEqual({ version: fresh.version, strict: 'lenient', page: 2, items: 45 });
+    await expect.poll(() => page.evaluate(readPaged, SELS))
+      .toEqual({ version: fresh.version, strict: 'lenient', page: 2, items: 43 });
+    for (const workId of workIds.slice(0, 2)) {
+      await expect(page.getByTestId(`waterfall-item-${workId}`)).toHaveCount(0);
+    }
   } finally {
     await multi.close();
   }

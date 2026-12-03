@@ -15,12 +15,11 @@ async function ensureTheme(page, wantDark) {
 let env;
 let ids; // { artistId, roundId, workIds }；workIds[i] 对应 sourcePid 100+i，postedAt 递增（旧→新）
 
-test.beforeAll(async () => {
+test.beforeEach(async () => {
   env = await startWaterfallEnv();
-  ids = await seedWaterfall(env); // 12 张；workIds[0]（pid 100）已下载在盘、workIds[1]（pid 101）已删除
 });
 
-test.afterAll(async () => {
+test.afterEach(async () => {
   await env.close();
 });
 
@@ -41,7 +40,8 @@ function countMatches(hay, words) {
   return words.filter((w) => lower.includes(w.toLowerCase())).length;
 }
 
-async function openHome(page) {
+async function openHome(page, seedOptions) {
+  ids = await seedWaterfall(env, seedOptions);
   await page.goto(env.baseUrl);
   await expect(page.getByTestId('waterfall-page')).toBeVisible();
   await expect(page.getByTestId('waterfall-masonry')).toBeVisible();
@@ -200,30 +200,26 @@ test('47 无最近浏览历史', async ({ page }) => {
 });
 
 test('24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）', async ({ page }) => {
-  await openHome(page);
+  await openHome(page, { linkLocalVersions: true });
   expect(env.spawnCalls).toEqual([]);
   const firstCard = page.locator('[data-testid^="waterfall-item-"]').first();
   await firstCard.hover();
+  const response = page.waitForResponse((r) =>
+    r.url() === `${env.baseUrl}/api/waterfall/reveal` && r.request().method() === 'POST');
   await firstCard.getByTestId('card-reveal').click();
+  const reveal = await response;
+  const body = await reveal.json();
+  expect(reveal.status(), JSON.stringify(body)).toBe(200);
+  expect(body.ok).toBe(true);
   // 服务端 spawn 数组参数（无 shell 拼接）：explorer /select,<library_root+rel_path>
-  await expect.poll(() => env.spawnCalls.length, { timeout: 5000 }).toBe(1);
   expect(env.spawnCalls).toEqual([
     ['explorer', ['/select,', `${env.libRoot}\\artistA\\100 artistA.png`], { detached: true, stdio: 'ignore' }],
   ]);
 });
 
 test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式）', async ({ page }) => {
-  for (const [index, present] of [[0, 1], [1, 0]]) {
-    env.seed.localFile({
-      artistId: ids.artistId,
-      relPath: `artistA/10${index} artistA.png`,
-      present,
-      owned: 1,
-      versionId: env.seed.versionIdOf(ids.workIds[index]),
-    });
-  }
   await page.setViewportSize({ width: 1280, height: 900 }); // 断点表 → 3 列（<1500）
-  await openHome(page);
+  await openHome(page, { linkLocalVersions: true });
   const grid = page.getByTestId('waterfall-masonry');
   await expect(grid).toHaveCSS('display', 'grid');
   await expect(grid).toHaveCSS('column-gap', '8px'); // 唯一权威 tokens.waterfall.cardGapPx（P12）
@@ -287,8 +283,8 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
       cursor: getComputedStyle(cover).cursor,
     };
   });
-  expect(surface.card.sort()).toEqual(['ctx', 'download', 'open', 'reveal']);
-  expect(surface.masonry.sort()).toEqual(['ctx', 'download', 'open', 'reveal', 'viewport']);
+  expect(surface.card.sort()).toEqual(['ctx', 'download', 'open', 'redownload', 'reveal']);
+  expect(surface.masonry.sort()).toEqual(['ctx', 'download', 'open', 'redownload', 'reveal', 'viewport']);
   expect(surface.role).toBeNull();
   expect(surface.tabindex).toBeNull();
   expect(surface.cursor).toBe('auto');
@@ -297,7 +293,7 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
 // G122（M2 r1 整改 M2F-05）：刷新失败不用局部结果覆盖完整旧快照——旧已提交页面保持可用，
 // 错误以非阻塞提示呈现。注入 POST /api/waterfall/refresh 500，经真实刷新路径（切换筛选）触发。
 test('122 刷新失败保留旧已提交页面可用并给出错误提示', async ({ page }) => {
-  await openHome(page);
+  await openHome(page, { linkLocalVersions: true });
   const items = page.locator('[data-testid^="waterfall-item-"]');
   await expect(items).toHaveCount(12);
   await page.route('**/api/waterfall/refresh', (route) => route.fulfill({ status: 500, body: 'refresh-down' }));
@@ -318,7 +314,11 @@ test('122 刷新失败保留旧已提交页面可用并给出错误提示', asyn
   await page.unroute('**/api/waterfall/refresh');
   await page.getByTestId('filter-lenient').click();
   await expect(notice).toHaveCount(0);
-  await expect(items).toHaveCount(12);
+  // 宽松筛选只保留从未取得的作品，夹具的在盘与已删除两张都被排除。
+  await expect(items).toHaveCount(10);
+  for (const workId of ids.workIds.slice(0, 2)) {
+    await expect(page.getByTestId(`waterfall-item-${workId}`)).toHaveCount(0);
+  }
 });
 
 // seq 663（M1 欠账，与 700 同面）：F5 后位置只走既有 651 锚点路径——不改 scrollRestoration、

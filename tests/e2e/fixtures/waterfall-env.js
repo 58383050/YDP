@@ -173,8 +173,8 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       libraryRepo.upsertFile({ artistId, relPath, present, owned, versionId });
       if (bytes) writeLib(relPath, bytes); // 记录与盘上文件同源播种（预览读字节的真实前提）
     },
-    versionIdOf(workId) {
-      return crawlVersions.listByWork(workId)[0].id;
+    versionIdOf(workId, pageKey = null) {
+      return crawlVersions.versionRows(workId).find((version) => version.pageKey === pageKey).id;
     },
     // 相似簇：经 017 域唯一写者落一轮已完成事实（同轮全部成员一簇，成员两两 match）。
     cluster({ artistId, workIds }) {
@@ -228,17 +228,19 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
 
 // 标准播种：1 位勾选画师 + 1 轮 + N 张已发布作品（比例/标签/下载态/来源直达覆盖 M2 断言面）。
 // postedAt 递增（旧→新排序可见）；sourcePid 递增（同时间并列打破可见）。
-export async function seedWaterfall(env, { count = 12 } = {}) {
+export async function seedWaterfall(env, { count = 12, linkLocalVersions = false } = {}) {
   const artistId = env.seed.artist();
   const round = env.seed.round();
+  const firstSourcePid = 100;
   const workIds = [];
   for (let i = 0; i < count; i += 1) {
+    const sourcePid = firstSourcePid + i;
     const resolution = i % 3 === 0 ? '800x600' : i % 3 === 1 ? '600x900' : '900x500';
     const tags = ['touhou', 'hakurei_reimu', `tag_${i % 4}`];
     const workId = env.seed.work({
       source: 'Y',
-      sourcePid: 100 + i,
-      originUrl: `https://yande.re/post/show/${100 + i}`,
+      sourcePid,
+      originUrl: `https://yande.re/post/show/${sourcePid}`,
       postedAt: 1700000000000 + i * 60000,
       tags,
       resolution,
@@ -246,9 +248,18 @@ export async function seedWaterfall(env, { count = 12 } = {}) {
     env.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
     workIds.push(workId);
   }
-  // 下载态两态：第 0 张已取得在盘（真实 PNG 字节，供预览本地优先/替换断言）；第 1 张已取得但
-  // 本地已删除（GM-026 可辨识状态；不落盘上文件）。
-  env.seed.localFile({ artistId, relPath: 'artistA/100 artistA.png', present: 1, owned: 1, bytes: PNG_2PX });
-  env.seed.localFile({ artistId, relPath: 'artistA/101 artistA.png', present: 0, owned: 1 });
+  // 第 0 张在盘（真实 PNG），第 1 张已删除（GM-026）。依赖下载态的用例显式关联版本。
+  for (let i = 0; i < 2; i += 1) {
+    const present = i === 0 ? 1 : 0;
+    const workId = workIds[i];
+    env.seed.localFile({
+      artistId,
+      relPath: `artistA/${firstSourcePid + i} artistA.png`,
+      present,
+      owned: 1,
+      bytes: present ? PNG_2PX : null,
+      versionId: linkLocalVersions && workId !== undefined ? env.seed.versionIdOf(workId) : null,
+    });
+  }
   return { artistId, roundId: round.id, workIds };
 }
