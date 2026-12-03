@@ -14,7 +14,8 @@ import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createSocietyServices } from '../../../src/server/identity/societies.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { createLibraryRoutes, createLibraryServices } from '../../../src/server/library/routes.js';
+import { notificationFeed } from '../../../src/server/notifications/routes.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
@@ -23,6 +24,9 @@ import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, PANEL_CHANGED } from 
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
+import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
+import { createPortPool } from '../../../src/server/platform/port-pool.js';
+import { createMigrationWiring } from '../../../src/server/wiring/migration-domain.js';
 import { isManaged } from '../../../src/server/crawl/scope.js';
 import { createAccountHealthServices, createAccountHealthRoutes } from '../../../src/server/account-health/routes.js';
 import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
@@ -56,10 +60,16 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
   const db = openDatabase(path.join(dir, 'e2e.db'));
   migrate(db);
   const identityRepo = createIdentityRepository(db);
-  const libraryRepo = createLibraryRepository(db);
-  libraryRepo.ensureConfig(path.join(dir, 'lib-root'), path.join(dir, 'lib-backup'));
+  const libRoot = path.join(dir, 'lib-root');
+  const library = createLibraryServices({ db, identityRepo, config: { libraryRoot: libRoot } });
+  const libraryRepo = library.repo;
   const crawlRepo = createCrawlRepository(db);
   const stream = createEventStream();
+  const migration = createMigrationWiring({
+    dataDir: dir, library,
+    importDomain: { registerWorker() {} },
+    publishPanel: (detail) => stream.publish(PANEL_CHANGED, detail),
+  });
   const health = createAccountHealthServices({
     db,
     clock,
@@ -72,7 +82,6 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
   const crawlVersions = createVersions(db);
   // B05 M4：域与 reveal 各构造一次（与组合根 §4.1 同型）；预览取图链 routes→cache→hd，
   // 远端适配器注入「离线如实失败」桩（本 env 只验本地原图与失败面，不触外网）。
-  const libRoot = path.join(dir, 'lib-root');
   // 相似域读面（簇成员随卡片出料）：与组合根同型——域只收 read 面，不把仓库对象当读面。
   const similarityRepo = createSimilarityStores(db, { clock });
   const waterfallDomain = createWaterfallDomain({
@@ -100,6 +109,9 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
   });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
+    ...createLibraryRoutes({ services: library }),
+    ...migration.routes,
+    notificationFeed(() => []),
     ...createIdentityRoutes({ repo: identityRepo }),
     ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
     ...createPanelRoutes({
@@ -111,6 +123,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       },
     }),
     ...createCrawlRoutes({
+      observer: createPortObserver({ repository: crawlRepo, pool: createPortPool(), clock }),
       queue: createRescanQueue({ repository: crawlRepo, clock }),
       isManaged: (artistId) => isManaged(identityRepo.getFetchScope(artistId)),
     }),

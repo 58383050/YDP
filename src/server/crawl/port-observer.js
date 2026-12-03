@@ -15,6 +15,7 @@
 // 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
 // → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
 import { LIMITS } from '../platform/limits.js';
+import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
 import { httpGet } from '../platform/http-get.js';
 import {
   buildPortView,
@@ -242,6 +243,7 @@ export function createPortObserver({
     const exits = registeredExits();
     const conflicts = new Map(repository.latestConflictPerPort().map((r) => [r.port, r]));
     const candidateSet = new Set(candidates);
+    const otherPorts = new Set([...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port)]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
       const rows = allRows.filter((r) => r.port === port);
@@ -249,7 +251,7 @@ export function createPortObserver({
       if (last != null && !rows.some((r) => r.id === last.id)) rows.push(last);
       rows.sort((a, b) => b.ts - a.ts || b.id - a.id);
       const shared = pool.exitSharedWithOtherAccount(port, accountUid);
-      return buildPortView({
+      const view = buildPortView({
         port,
         rows,
         allRows,
@@ -266,12 +268,13 @@ export function createPortObserver({
         isolation: shared == null ? 'unknown' : shared ? 'shared' : 'unique',
         hasActiveWork,
       });
+      return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null };
     };
     return {
       asOf: now,
-      // PT01=C：Pixiv 候选口固定端口号升序（PT04=A）；其他真实抓取出口独立分组。
+      // PT01=C / R-26：Pixiv 候选口独立分组，其他组含指定的 Y/D 端口及已有观测的其他出口。
       pixiv: [...candidateSet].sort((a, b) => a - b).map(build),
-      other: [...new Set(allRows.map((r) => r.port))].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
+      other: [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
     };
   }
 

@@ -55,10 +55,10 @@ export function createMigrationResume({ checkpoint, pathConfig, preflight, job }
     return assertEntries(root, sourceIdentity ? [source, target] : [target]);
   }
 
-  return function resume() {
+  return async function resume() {
     const { job: saved, trusted } = checkpoint.snapshot();
     if (!saved || saved.state === 'done') return;
-    job.run(async () => {
+    await job.run(async () => {
       if (!trusted) throw conflict('migration_checkpoint_untrusted');
       const verified = new Map();
       for (const item of saved.roots) {

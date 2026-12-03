@@ -27,6 +27,7 @@ test('B08-1047 点击只打开补回面板（待确认集中审核），不发�
     NotificationUnit: {},
     ArchivePendingDialog: {},
     BindingCandidateDialog: {},
+    ViewportEdge: {},
     setRestorePanelOpen: (open) => opened.push(open),
   });
   const ctx = { archivesOpen: false, candidateId: null };

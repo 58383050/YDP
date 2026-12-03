@@ -6,7 +6,7 @@ import path from 'node:path';
 
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../library/_library-with-scanner.js';
 import { PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
 
@@ -19,7 +19,7 @@ function fixture(t) {
   const db = openDatabase(path.join(dir, 'test.db'));
   migrate(db);
   const identityRepo = createIdentityRepository(db);
-  const library = createLibraryServices({
+  const library = createLibraryWithScanner({
     db,
     identityRepo,
     config: { libraryRoot },

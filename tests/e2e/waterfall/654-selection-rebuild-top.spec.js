@@ -151,7 +151,7 @@ async function expectRebuildRace(page, testInfo, topFirst) {
     await page.evaluate(() => window.scrollBy(0, -20));
     await openBlacklistFromSettings(page);
     await page.getByTestId('blacklist-input').fill('audit_does_not_match');
-    await page.getByTestId('blacklist-add').click();
+    await page.getByTestId('blacklist-input').press('Enter');
     await expect.poll(() => responses.length).toBe(2);
     expect(responses[1]).toMatchObject({ anchored: true, page: 2 });
     expect(responses[1].version).toBeGreaterThan(responses[0].version);

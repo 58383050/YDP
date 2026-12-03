@@ -9,7 +9,8 @@ import crypto from 'node:crypto';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
-import { createLibraryServices, createLibraryRoutes } from '../../../src/server/library/routes.js';
+import { createLibraryRoutes } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from './_library-with-scanner.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
 import { createReviewServices } from '../../../src/server/attribution/review.js';
 import { createAttributionRoutes } from '../../../src/server/attribution/routes.js';
@@ -51,7 +52,7 @@ export function libraryFixture(t, { schedule, download } = {}) {
     buildRepairPlan,
     getLibraryRoot: () => libraryRoot,
   });
-  const services = createLibraryServices({
+  const services = createLibraryWithScanner({
     db,
     identityRepo,
     config: { libraryRoot },

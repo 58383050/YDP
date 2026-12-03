@@ -78,10 +78,9 @@ test('828/1104 无独立运行错误日志/技术诊断页面：路由与导航�
   }
   // 导航枚举：顶栏七项固定（日志入口在设置面内），无任何独立日志页导航项。
   await page.goto(`${BASE}/`);
-  const header = page.locator('header');
-  await expect(header).toContainText('设置');
-  await expect(header).not.toContainText('技术日志');
-  await expect(header).not.toContainText('诊断');
+  const header = page.getByTestId('topbar');
+  await expect(header.getByRole('button', { name: '设置', exact: true })).toBeVisible();
+  await expect(header.getByRole('button', { name: /技术日志|诊断/ })).toHaveCount(0);
   // 设置面内的「日志」只打开模态，不产生页面级跳转（无独立日志页可去）。
   await page.getByTestId('topbar-settings').click();
   await page.getByTestId('logs-toggle').click();

@@ -20,9 +20,10 @@
       <div class="settings__head">
         <span id="settings-title" class="settings__title">设置</span>
         <button type="button" class="settings__btn" data-testid="logs-toggle" @click="openLogs">日志</button>
-        <button type="button" class="settings__btn" data-testid="settings-blacklist" @click="openBlacklist">黑名单</button>
         <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
       </div>
+
+      <BlacklistEditor ref="blacklist" class="settings__section" />
 
       <div v-if="displayDraft" class="settings__section" aria-label="瀑布流显示偏好">
         <div class="settings__row" data-testid="waterfall_masonry_layout">
@@ -118,7 +119,7 @@
         </div>
       </div>
       <PreferencePackagePanel :reread="{
-        hotkeys: reloadHotkeys, columns: loadColumns, displayPrefs: loadDisplayPrefs, hdCache: loadHdCacheLimit,
+        blacklist: reloadBlacklist, hotkeys: reloadHotkeys, columns: loadColumns, displayPrefs: loadDisplayPrefs, hdCache: loadHdCacheLimit,
       }" />
       <div class="settings__section" role="group" aria-label="扩展设置">
         <div class="settings__label">扩展设置</div>
@@ -138,8 +139,9 @@ import tokens from './tokens.json';
 import { chevronDownIcon } from '../material-icons.js';
 import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
 import { getBindings, loadBindings, saveBindings } from './hotkeys.js';
-import { bumpColumnsRevision, bumpDisplayPrefsRevision, setBlacklistOpen, setLogsOpen } from './store.js';
+import { bumpColumnsRevision, bumpDisplayPrefsRevision, setLogsOpen } from './store.js';
 import PreferencePackagePanel from './PreferencePackagePanel.vue';
+import BlacklistEditor from '../waterfall/BlacklistEditor.vue';
 import { EXTENSION_TABS } from './settings-extension/ExtensionOverlay.vue';
 import { COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
 import { readDisplayPrefs, writeDisplayPref } from '../waterfall/display-prefs-api.js';
@@ -193,7 +195,7 @@ async function prefValue(request) {
 
 export default {
   name: 'SettingsDrawer',
-  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel },
+  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel, BlacklistEditor },
   props: { extensionOpen: Boolean },
   data() {
     return {
@@ -299,9 +301,8 @@ export default {
     onDrawerInput(open) {
       if (!open) this.$emit('close');
     },
-    openBlacklist() {
-      this.$emit('close');
-      setBlacklistOpen(true);
+    reloadBlacklist() {
+      return this.$refs.blacklist?.reload();
     },
     openLogs() {
       this.$emit('close');

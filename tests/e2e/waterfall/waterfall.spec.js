@@ -115,8 +115,8 @@ test('6 无标签文本导出', async ({ page }) => {
   expect(countMatches(await scanPage(page), ['复制标签', '导出标签', '标签导出', '标签文本', '复制译文'])).toBe(0);
   // 既有标签展示与黑名单名单导出不受影响：黑名单模态内「复制名单」仍在（本面唯一复制入口）
   await openBlacklistFromSettings(page);
-  await expect(page.getByTestId('blacklist-modal')).toBeVisible();
-  await expect(page.getByTestId('blacklist-copy')).toContainText('复制名单');
+  await expect(page.getByTestId('settings-drawer')).toBeVisible();
+  await expect(page.getByTestId('blacklist-copy')).toHaveAccessibleName('复制名单');
 });
 
 test('14 无收藏星标', async ({ page }) => {

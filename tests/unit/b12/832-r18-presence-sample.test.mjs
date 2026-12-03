@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
 
 function fixture(t) {
@@ -23,7 +23,7 @@ function fixture(t) {
       .run(`https://${source.toLowerCase()}.test`, source);
   }
   const identityRepo = createIdentityRepository(db);
-  const library = createLibraryServices({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
+  const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
   library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   identityRepo.addAccount({ artistId, platform: 'P', accountUid: '88' });

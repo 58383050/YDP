@@ -36,7 +36,7 @@ export async function seedArtist(env, { name, accounts = [] }) {
   return { artistId, accounts: created };
 }
 
-// 侧栏开合：顶栏「画师」按钮是唯一开合入口（shell/store.js togglePanel）。
+// 通过顶栏「画师」按钮显式打开侧栏（shell/store.js togglePanel）。
 export async function openPanel(page, env) {
   if (!page.url().startsWith(env.baseUrl)) await page.goto(env.baseUrl);
   const panel = page.getByTestId('artist-panel');

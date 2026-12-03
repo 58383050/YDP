@@ -87,13 +87,13 @@ test('1068 普通后台刷新保位：内容变化跨页后仍回到当前作品
   // 普通刷新的真实入口：名单保存成功 → 本页 onBlacklistChanged → refreshView（不滚动）
   const before = refreshPosts.length;
   await openBlacklistFromSettings(page);
-  await expect(page.getByTestId('blacklist-modal')).toBeVisible();
+  await expect(page.getByTestId('settings-drawer')).toBeVisible();
   await page.getByTestId('blacklist-input').fill('r9a_anchor_probe'); // 不命中任何标签：画面变化只来自上面 40 张
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(1);
   await expect.poll(() => refreshPosts.length, { message: '名单保存成功必须驱动一次页面真实刷新' }).toBe(before + 1);
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('blacklist-modal')).toHaveCount(0);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
 
   // 等 Vue 重渲染落定（两次 rAF），避免在渲染间隙读位置
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));

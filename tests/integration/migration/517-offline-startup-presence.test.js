@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { downloadStateOf } from '../../../src/server/library/download-state.js';
-import { read, stripComments } from '../../unit/migration/_scan.js';
+import { read } from '../../unit/migration/_scan.js';
 import { interrupted, migrationFixture, restart, settle } from './_fixture.js';
 
 const states = (fx) => fx.services.repo.listAllFiles().map(downloadStateOf);
@@ -28,9 +28,6 @@ test('517 OFFLINE_STARTUP_PROJECTION：原盘离线时迁移停住，已下载�
   assert.deepEqual(states(fx), ['downloaded', 'deleted']);
 });
 
-test('517 启动核查在组合根启动链调用；迁移装配只在切换后复查', () => {
+test('517 启动核查在组合根启动链调用', () => {
   assert.match(read('src/server/main.js'), /library\.verifyAtStartup\(\);/);
-  const wiring = stripComments(read('src/server/wiring/migration-domain.js'));
-  assert.deepEqual(wiring.match(/verifyPresence/g), ['verifyPresence']);
-  assert.match(wiring, /onSwitched: \(\) => presence\.verifyPresence\(\)/);
 });

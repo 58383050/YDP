@@ -10,8 +10,8 @@ import { createMigrationResume } from '../migration/resume.js';
 import { createMigrationRoutes } from '../migration/routes.js';
 import { createMigrationSwitch } from '../migration/switch.js';
 
-export function createMigrationWiring({ dataDir, library, importDomain }) {
-  const { pathConfig, presence } = library;
+export function createMigrationWiring({ dataDir, library, importDomain, publishPanel }) {
+  const { pathConfig, rescan } = library;
   const savers = [];
   const checkpoint = createCheckpoint({ dataDir });
   const preflight = createPreflight({ pathConfig, libraryRepo: library.repo });
@@ -22,12 +22,19 @@ export function createMigrationWiring({ dataDir, library, importDomain }) {
     switcher: createMigrationSwitch({ pathConfig }),
     saversBusy: () => savers.some((worker) => worker.busyCount() > 0),
     resumeSavers: () => savers.forEach((worker) => worker.resume()),
-    onSwitched: () => presence.verifyPresence(),
+    onSwitched: async () => {
+      const { scan } = await rescan();
+      if (scan.frozen) throw new Error('migration_target_unavailable');
+      publishPanel({ reason: 'library_rescan' });
+      return { added: scan.added.length, removed: scan.removedFolders.length };
+    },
   });
   importDomain.registerWorker({ busyCount: job.busyCount, resume() {} });
-  createMigrationResume({ checkpoint, pathConfig, preflight, job })();
+  const startupReady = createMigrationResume({ checkpoint, pathConfig, preflight, job })()
+    .then(() => ['idle', 'done'].includes(job.status().state));
 
   return {
+    startupReady,
     routes: createMigrationRoutes({ preflight, job }),
     isSaveHeld: () => importDomain.isImportPending() || pathConfig.gate.isPaused(),
     registerSaver(worker) {

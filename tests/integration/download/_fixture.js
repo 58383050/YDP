@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../library/_library-with-scanner.js';
 import { createDownloadUnitService } from '../../../src/server/download/service.js';
 import { createDownloadWorker } from '../../../src/server/download/worker.js';
 import { createDownloadRepository } from '../../../src/server/download/repository.js';
@@ -37,7 +37,7 @@ export function downloadIntegrationFixture(t, options = {}) {
   let service = null;
   const queue = [];
   const schedule = options.schedule ?? ((fn, ms) => queue.push(typeof ms === 'number' && ms > 0 ? { fn, ms } : fn));
-  const library = createLibraryServices({
+  const library = createLibraryWithScanner({
     db,
     identityRepo,
     config: { libraryRoot },

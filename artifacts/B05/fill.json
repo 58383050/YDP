@@ -10,7 +10,7 @@
     },
     "4": {
       "id": "G-CAND-04",
-      "loc": "src/server/waterfall/filter.js:13；src/web/waterfall/BlacklistModal.vue:1；src/server/platform/works/metadata.js:64",
+      "loc": "src/server/waterfall/filter.js:13；src/web/shell/SettingsDrawer.vue:26；src/web/waterfall/BlacklistEditor.vue:2；src/server/platform/works/metadata.js:64",
       "plan": "验证用户独立维护名单并仅隐藏展示，空名单无默认屏蔽，标签仍来自唯一最高有效来源。",
       "ev": "tests/e2e/waterfall/blacklist.spec.js:19；tests/unit/waterfall/filter.test.js:12；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
       "status": "已实现"

@@ -7,7 +7,7 @@ import path from 'node:path';
 
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { planPackageLink } from '../../../src/server/library/package-link.js';
 
 function tempDir(t, prefix) {
@@ -69,7 +69,7 @@ function renameFixture(t) {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
   const identityRepo = createIdentityRepository(db);
-  const library = createLibraryServices({ db, identityRepo, config: { libraryRoot }, fsOps, schedule: () => {} });
+  const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, fsOps, schedule: () => {} });
   library.scanner.scan();
   return { libraryRoot, removals, library, identityRepo };
 }

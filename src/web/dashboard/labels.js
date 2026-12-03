@@ -32,7 +32,7 @@ export const NODE_STATE = {
 // 227(NH01)：Pixiv 访问可用性（与节点连通相互独立，节点通≠Pixiv 正常）。
 export const PIXIV_STATE = {
   ok: '正常',
-  limited: 'Pixiv 限流处理中',
+  limited: '限流处理中',
   error: '访问异常',
   unreachable: '不可连接',
   unknown: '当前未知',

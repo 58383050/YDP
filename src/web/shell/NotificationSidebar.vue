@@ -1,7 +1,7 @@
 <template>
-  <!-- F13 右侧通知边栏（seq 1055—1059）：贴边把手悬停展开、移开收起，整体是临时浮层，不挤压图库。
+  <!-- F13 右侧通知边栏（seq 1055—1059）：视口右缘与把手均可展开，移开收起，不挤压图库。
        重要区与普通区在同一个滚动内容流里自然滚动。会话态在 store.notificationsUi（重启即空）。 -->
-  <div class="nf" data-testid="notification-sidebar">
+  <div class="nf" data-testid="notification-sidebar" @mouseenter="cancelCollapse" @mouseleave="scheduleCollapse">
     <button
       v-if="!ui.expanded"
       type="button"
@@ -21,8 +21,6 @@
       :style="cssVars"
       data-testid="notification-panel"
       aria-label="通知"
-      @mouseenter="cancelCollapse"
-      @mouseleave="scheduleCollapse"
     >
       <div class="nf__head">
         <span class="nf__title">通知</span>
@@ -52,6 +50,7 @@
         <div v-if="zones.length === 0" class="nf__empty" data-testid="notification-empty">暂无通知</div>
       </div>
     </aside>
+    <ViewportEdge side="right" @enter="expand" />
     <ArchivePendingDialog v-if="archivesOpen" @close="archivesOpen = false" @changed="load" />
     <BindingCandidateDialog
       v-if="candidateId !== null"
@@ -77,6 +76,7 @@ import { createVisibilityTracker } from './notification-visibility.js';
 import NotificationUnit from './NotificationUnit.vue';
 import ArchivePendingDialog from './ArchivePendingDialog.vue';
 import BindingCandidateDialog from './BindingCandidateDialog.vue';
+import ViewportEdge from './ViewportEdge.vue';
 
 const L = tokens.layout;
 const ZONES = [
@@ -86,7 +86,7 @@ const ZONES = [
 
 export default {
   name: 'NotificationSidebar',
-  components: { NotificationUnit, ArchivePendingDialog, BindingCandidateDialog },
+  components: { NotificationUnit, ArchivePendingDialog, BindingCandidateDialog, ViewportEdge },
   props: {
     panel: { type: Object, required: true },
     subscribeSimilarity: { type: Function, required: true },
@@ -232,6 +232,7 @@ export default {
       setNotificationsUi({ visibleKeys, model: markVisibleRead(this.ui.model, visibleKeys) });
     },
     expand() {
+      if (this.ui.expanded) return;
       setNotificationsUi({ expanded: true });
       this.load(); // [选择] 展开时补取一次：登录失效等事实没有对应的推送事件
     },
@@ -243,6 +244,7 @@ export default {
       clearTimeout(this.leaveTimer);
     },
     scheduleCollapse() {
+      if (!this.ui.expanded) return;
       this.cancelCollapse();
       this.leaveTimer = setTimeout(this.collapse, L.autoCloseDelayMs);
     },

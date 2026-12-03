@@ -82,7 +82,8 @@ test('371/375/372 窄屏来源按钮与计数自动换行，区域不限高、�
   // 371：9 个来源按钮在 430px 下必然换行（至少两行），不是单行横向滚动。
   expect(rows.size).toBeGreaterThan(1);
   // 375：标题行允许换行（flex-wrap），计数文本不被截断/省略。
-  // 先选中 8 个来源，使计数文案达到「已选 8 个来源」的真实长度（全部来源态太短，不足以触发换行）。
+  // 先在宽屏选完 8 个来源，随后缩窄检验计数折行。窄屏切源时工具栏会随列表滚动暂时收起。
+  await page.setViewportSize({ width: 1280, height: 800 });
   for (const key of ['Y', 'P', 'D', 'K', 'S', 'G', 'E', 'F']) {
     await page.getByTestId(`results-source-${key}`).click();
   }

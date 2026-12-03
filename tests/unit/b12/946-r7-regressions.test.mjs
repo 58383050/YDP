@@ -17,7 +17,7 @@ import { createDanbooruClient } from '../../../src/server/platform/adapters/danb
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { listenFree } from '../../integration/_listen.js';
 
 const evidence = (uid = 'account-1') => ({
@@ -223,7 +223,7 @@ test('946 r7 F-08 身份写入与三处搬迁同一事务边界', async (t) => {
   const db = openDatabase(path.join(dir, 'test.db'));
   migrate(db);
   const repo = createIdentityRepository(db);
-  const library = createLibraryServices({ db, identityRepo: repo, config: { libraryRoot }, schedule: () => {} });
+  const library = createLibraryWithScanner({ db, identityRepo: repo, config: { libraryRoot }, schedule: () => {} });
   library.pathConfig.setPackageRoot(packageRoot);
   t.after(() => { db.close(); fs.rmSync(dir, { recursive: true, force: true }); });
   const file = path.join(libraryRoot, 'OldIdentity', '107 p0 OldIdentity.jpg');

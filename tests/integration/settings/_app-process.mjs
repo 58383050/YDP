@@ -17,14 +17,16 @@ async function freePort() {
   return port;
 }
 
-export async function startApp(t) {
+export async function startApp(t, { prepare } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b10-app-'));
+  const libraryRoot = path.join(dir, 'library');
   const port = await freePort();
+  await prepare?.(libraryRoot, dir);
   const child = spawn(process.execPath, [MAIN], {
     env: {
       ...process.env,
       R275_DATA_DIR: dir,
-      R275_LIBRARY_ROOT: path.join(dir, 'library'),
+      R275_LIBRARY_ROOT: libraryRoot,
       R275_PORT: String(port),
     },
     stdio: ['ignore', 'pipe', 'pipe'],

@@ -113,7 +113,7 @@ test('221/233 portsView：事件列表本次运行倒序；publish 经 record �
   assert.ok(Array.isArray(v7911.events));
   assert.equal(v7911.events.length, 2, '该口本次运行两条真实事件');
   assert.ok(v7911.events[0].ts >= v7911.events[1].ts, '事件倒序（最新在顶）');
-  assert.equal(view.other.length, 0, '非候选口无观测时其他来源分组为空');
+  assert.deepEqual(view.other.map((item) => item.source), ['D', 'Y']);
 });
 
 test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面', (t) => {

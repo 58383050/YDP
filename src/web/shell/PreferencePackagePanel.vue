@@ -75,7 +75,7 @@ function summaryOf({ applied, conflicts, unsupported }) {
 
 export default {
   name: 'PreferencePackagePanel',
-  // reread＝抽屉自有字段的重读函数（hotkeys／columns／displayPrefs／hdCache）。用函数属性而非
+  // reread＝抽屉自有字段的重读函数（blacklist／hotkeys／columns／displayPrefs／hdCache）。用函数属性而非
   // 事件：应用在途时抽屉可能关闭，已写入项仍须让各消费面重读。
   props: { reread: { type: Object, required: true } },
   data: () => ({ preview: null, overwrite: [], busy: false, result: '', error: '' }),
@@ -152,7 +152,10 @@ export default {
           return this.reread.displayPrefs();
         },
         hdCache: this.reread.hdCache,
-        blacklist: bumpBlacklistRevision,
+        blacklist: () => {
+          bumpBlacklistRevision();
+          return this.reread.blacklist();
+        },
         strict: async () => {
           const res = await fetch('/api/ui-prefs/waterfall_strict').catch(() => null);
           if (!res?.ok) return; // 读不到则保持本次会话的筛选值

@@ -202,7 +202,7 @@ const importDomain = createImportWiring({
   },
   onImported: () => library.presence.verifyPresence(),
 });
-const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain });
+const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain, publishPanel });
 const download = createDownloadWiring({
   isImportPending: migration.isSaveHeld,
   registerImportActivity: migration.registerSaver,
@@ -397,7 +397,10 @@ const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
 server.listen(config.port, config.host, () => {
   console.log(`R275 访问地址: http://${config.host}:${config.port}/`);
-  library.verifyAtStartup();
+  const libraryReady = migration.startupReady.then(async (ready) => {
+    if (ready) await library.verifyAtStartup();
+    return ready;
+  });
   download.start();
   backupDomain.daily.start();
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
@@ -412,23 +415,16 @@ server.listen(config.port, config.host, () => {
     logger: (line) => console.log(line),
   });
   const auth = authorization.pixivAuthorization();
-  const roundJob = auth
-    ? portObserver
-        .observeExits()
-        .then(() => authorization.qualifyPixivPorts(auth.accountUid))
-        .then(() => artistRenameJob.run())
-        .catch((err) => console.error('artist rename startup failed', err))
-        .then(() => startupRefresh.startRound())
-        .then(() => crawlStartup.register())
-        .then(() => crawlWiring.engine.runTasks())
-        .then(() => crawlWiring.pump())
-    : Promise.resolve()
-        .then(() => artistRenameJob.run())
-        .catch((err) => console.error('artist rename startup failed', err))
-        .then(() => startupRefresh.startRound())
-        .then(() => crawlStartup.register())
-        .then(() => crawlWiring.engine.runTasks())
-        .then(() => crawlWiring.pump());
+  const roundJob = (auth
+    ? portObserver.observeExits().then(() => authorization.qualifyPixivPorts(auth.accountUid))
+    : Promise.resolve())
+    .then(() => libraryReady)
+    .then((ready) => ready && artistRenameJob.run())
+    .catch((err) => console.error('artist rename startup failed', err))
+    .then(() => startupRefresh.startRound())
+    .then(() => crawlStartup.register())
+    .then(() => crawlWiring.engine.runTasks())
+    .then(() => crawlWiring.pump());
   // GM-122：重启时未完成的 DPY 计算在启动链上续跑——按决定序仲裁掉已被新决定取代的
   // target，最新决定留给账号提供方就位后续跑（未就位时无可续跑步骤，不写伪事实）。
   roundJob

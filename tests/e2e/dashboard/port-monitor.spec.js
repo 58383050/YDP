@@ -1,7 +1,7 @@
 // B04 M3 端口监控端到端（seq 212/213/216/217/223/225/231/232/241/246/247/255/434）：
 // 八张独立端口卡固定序、两列布局、标题栏原位展开、双卡上限、三信息区、窗口口径、
 // 其他来源空态、脱敏。数值随真实观测如实变化——断言结构与口径说明，不绑数值（§14.3）。
-import { test, expect } from '../fixtures/proof.js';
+import { test, expect, shot } from '../fixtures/proof.js';
 
 const BASE = 'http://127.0.0.1:15199';
 
@@ -153,13 +153,51 @@ test('221/233 详情（真实服务）：详情在场＋本次运行口径＋事
   // （详情／本次运行口径／容器内部滚动／控件与选项），不再保留永不执行的比较分支。
 });
 
-test('247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡', async ({ page }) => {
+test('247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡', async ({ page }, testInfo) => {
+  const requested = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  await page.route('**/api/dashboard/ports', async (route) => {
+    requested.resolve();
+    await release.promise;
+    await route.fulfill({ json: { pixiv: [], other: [] } });
+  });
+  await page.reload();
+  await requested.promise;
+
+  const other = page.getByTestId('port-monitor-other');
+  const empty = other.getByTestId('port-monitor-other-empty');
+  try {
+    await expect(empty).toHaveCount(0);
+    await expect(other.getByRole('status')).toHaveText('正在读取端口监控数据');
+    await shot(testInfo, page, 'pending');
+  } finally {
+    release.resolve();
+  }
+  await expect(empty).toHaveText('其他来源：暂无可监控端口');
+  await expect(other.getByRole('status')).toHaveCount(0);
+  await expect(other.getByTestId('port-card')).toHaveCount(0);
+});
+
+test('247 G-CAND-259 首读 HTTP 503 显示读取失败', async ({ page }) => {
+  await page.route('**/api/dashboard/ports', (route) => route.fulfill({
+    status: 503,
+    json: { error: 'unavailable' },
+  }));
+  await page.reload();
+
+  const other = page.getByTestId('port-monitor-other');
+  await expect(other.getByRole('status')).toHaveText('端口监控数据读取失败');
+  await expect(other.getByTestId('port-monitor-other-empty')).toHaveCount(0);
+  await expect(other.getByTestId('port-card')).toHaveCount(0);
+});
+
+test('262 / R-26 端口监控同步显示 D 7907 与 Y 8377', async ({ page }) => {
   const other = page.getByTestId('port-monitor-other');
   await expect(other).toBeVisible();
-  // 247：真实卡数与空态互斥且无条件断言——出现虚假端口卡时本用例必须变红，
-  // 不得以「有卡就跳过空态」放过（二审 E03 反例逃逸）。
-  await expect(other.getByTestId('port-card')).toHaveCount(0);
-  await expect(other.getByTestId('port-monitor-other-empty')).toHaveText('其他来源：暂无可监控端口');
+  await expect(other.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
+  await expect(other.getByTestId('port-card-status-dual').first()).toContainText('D');
+  await expect(other.getByTestId('port-card-status-dual').last()).toContainText('Y');
+  await expect(other.getByTestId('port-monitor-other-empty')).toHaveCount(0);
 });
 
 test('246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮', async ({ page }) => {

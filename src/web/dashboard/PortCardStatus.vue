@@ -62,7 +62,10 @@ export default {
     },
     // seq 227：Pixiv 访问可用性独立判（节点通≠Pixiv 正常，429≠断网）。
     pixivText() {
-      return PIXIV_STATE[this.view.states.pixivState] ?? PIXIV_STATE.unknown;
+      const state = this.view.states.pixivState;
+      const text = PIXIV_STATE[state] ?? PIXIV_STATE.unknown;
+      if (this.view.source) return `${this.view.source} ${text}`;
+      return state === 'limited' ? `Pixiv ${text}` : text;
     },
     // seq 235（PT18=A）节点身份三态：有别名直显；过期＝最后已知＋数据已过期；
     // 本批无映射事实源 → 常态「当前节点未知」（不把端口号误当节点）。

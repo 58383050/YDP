@@ -40,6 +40,7 @@ function fixture(t, { selected = [] } = {}) {
       return nextSnapshot;
     },
     NotificationUnit: {}, ArchivePendingDialog: {}, BindingCandidateDialog: {},
+    ViewportEdge: {},
   });
   const window = globalThis.window;
   globalThis.window = {};

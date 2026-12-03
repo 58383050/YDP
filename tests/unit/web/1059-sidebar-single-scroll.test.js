@@ -30,6 +30,7 @@ function sidebar(ui) {
     NotificationUnit: stub('NotificationUnit'),
     ArchivePendingDialog: stub('ArchivePendingDialog'),
     BindingCandidateDialog: stub('BindingCandidateDialog'),
+    ViewportEdge: stub('ViewportEdge'),
   });
 }
 

@@ -22,35 +22,39 @@ function representativeWorks(library, artistId) {
   return [...perSource.values()].flat();
 }
 
-async function collectSamples({ artistId, works, resolveNames }) {
+async function collectSamples({ artistId, folder, works, resolveNames, exists }) {
   const samples = new Map();
   for (const work of works) {
     const resolved = await resolveNames({ artistId, source: work.source, workId: work.sourcePid });
-    const sample = samples.get(work.source) ?? {
+    const names = (resolved?.names ?? []).map((item) => item?.name);
+    if (work.source === 'P') names.push(resolved?.observation?.name);
+    const sample = {
       source: work.source,
-      names: new Set(),
-      uid: null,
-      observation: null,
-      port: null,
-      error: null,
+      names: new Set(names.filter(Boolean).map(String)),
+      uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
+      observation: resolved?.observation ?? null,
+      port: resolved?.port ?? null,
+      error: resolved?.ok ? null : resolved?.reason ?? 'temporary',
     };
-    if (!resolved?.ok) {
-      sample.error ??= resolved?.reason ?? 'temporary';
+    if (sample.uid === '') sample.error = 'artist_uncertain';
+    if (!sample.error && sample.names.size === 1 && sample.names.has(folder)) {
+      const verdict = await judgeSample({ sample, artistId, exists });
+      if (verdict?.verdict === 'present' && verdict.name === folder) return null;
+    }
+    const previous = samples.get(work.source);
+    if (!previous) {
       samples.set(work.source, sample);
       continue;
     }
-    sample.port ??= resolved.port ?? null;
-    const names = (resolved.names ?? []).map((item) => item?.name);
-    if (work.source === 'P') names.push(resolved.observation?.name);
-    for (const name of names) if (name) sample.names.add(String(name));
-    if (work.source === 'P') {
-      const uid = String(resolved.uid ?? '');
-      if (!uid) sample.error ??= 'artist_uncertain';
-      if (sample.uid != null && sample.uid !== uid) sample.error ??= 'artist_uncertain';
-      sample.uid = uid;
-      sample.observation ??= resolved.observation ?? null;
+    previous.error ??= sample.error;
+    if (!resolved?.ok) continue;
+    previous.port ??= sample.port;
+    for (const name of sample.names) previous.names.add(name);
+    if (sample.uid != null) {
+      if (previous.uid != null && previous.uid !== sample.uid) previous.error ??= 'artist_uncertain';
+      previous.uid = sample.uid;
+      previous.observation ??= sample.observation;
     }
-    samples.set(work.source, sample);
   }
   return [...samples.values()];
 }
@@ -122,7 +126,8 @@ export function createStartupArtistRename({
   async function renameOne(artistId, folder) {
     const works = representativeWorks(library, artistId);
     if (works.length === 0) return { artistId, from: folder, reason: 'no_local_sample' };
-    const samples = await collectSamples({ artistId, works, resolveNames });
+    const samples = await collectSamples({ artistId, folder, works, resolveNames, exists });
+    if (!samples) return { artistId, from: folder, reason: 'unchanged' };
     const verdicts = [];
     let absent = false;
     let resolveFailure = null;

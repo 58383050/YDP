@@ -27,6 +27,7 @@ test('B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后
   const options = loadSfc('shell/NotificationSidebar.vue', {
     tokens: { layout: {} },
     NotificationUnit: {}, ArchivePendingDialog: {}, BindingCandidateDialog: {},
+    ViewportEdge: {},
     applyCards, markVisibleRead,
     fetchNotifications: () => get('/api/notifications'),
     setNotificationsUi: (patch) => Object.assign(ui, patch),

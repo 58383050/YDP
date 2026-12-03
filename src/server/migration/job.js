@@ -73,14 +73,13 @@ export function createMigrationJob({
     switcher.apply(item, () => enter('switching'));
     // phase==='switched' 是单根切换完成的唯一记录。
     checkpoint.updateRoot(root, { phase: 'switched' });
-    if (root === 'gallery') await onSwitched();
   }
 
   // prepare＝执行前复核，返回各根可跳过的已验证文件；保存闸门在任何异步步骤之前先关上。
   async function launch(prepare) {
     active = true;
     const unfinished = checkpoint.snapshot().job.roots
-      .filter((r) => r.phase !== 'switched')
+      .filter((r) => r.phase !== 'switched' || (r.root === 'gallery' && r.scan == null))
       .map((r) => r.root);
     const holdsGallery = unfinished.includes('gallery');
     switcher.holdSaves(unfinished);
@@ -94,6 +93,9 @@ export function createMigrationJob({
       }
       for (const item of checkpoint.snapshot().job.roots) {
         if (item.phase !== 'switched') await migrate(item, verified.get(item.root) ?? new Set());
+        if (item.root === 'gallery' && item.scan == null) {
+          checkpoint.updateRoot(item.root, { scan: await onSwitched() });
+        }
       }
     } catch (err) {
       outcome = outcomeOf(err);
@@ -106,7 +108,7 @@ export function createMigrationJob({
   }
 
   function run(prepare) {
-    launch(prepare).catch((err) => console.error('migration job failed', err));
+    return launch(prepare);
   }
 
   async function start({ roots } = {}) {
@@ -145,7 +147,7 @@ export function createMigrationJob({
       active = false;
       throw err;
     }
-    run(async () => new Map());
+    run(async () => new Map()).catch((err) => console.error('migration job failed', err));
     const { job } = checkpoint.snapshot();
     return { jobId: job.jobId, state: job.state };
   }
@@ -161,8 +163,8 @@ export function createMigrationJob({
       jobId: job.jobId,
       state: job.state,
       error: job.error,
-      roots: job.roots.map(({ root, mode, source, target, phase, total }) => ({
-        root, mode, source, target, phase, total, copied: checkpoint.entries(root).length,
+      roots: job.roots.map(({ root, mode, source, target, phase, total, scan }) => ({
+        root, mode, source, target, phase, total, copied: checkpoint.entries(root).length, scan,
       })),
     };
   }

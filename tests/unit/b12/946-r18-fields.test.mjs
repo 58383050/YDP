@@ -1,16 +1,14 @@
 // B12 M3 r18 F-03：存在性/反查结果不留无消费字段，同一 P 名称只留一处表示。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 
 import { createArtistExistenceProbe } from '../../../src/server/identity/artist-existence.js';
 import { pixivUserVerdict } from '../../../src/server/platform/pixiv-user-verdict.js';
 import { resolveWorkArtist } from '../../../src/server/identity/work-artist.js';
 import { createArtistRenameLookup } from '../../../src/server/identity/artist-rename-service.js';
+import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
 
 const json = (body, status = 200) => ({ ok: true, status, errorKind: null, body: JSON.stringify(body), headers: {} });
-const sourceOf = (file) => fs.readFileSync(path.join(process.cwd(), 'src/server', file), 'utf8');
 
 test('946 r18 F-03 命名站点缺失结果不带 platform／name', async () => {
   const probe = createArtistExistenceProbe({
@@ -85,9 +83,27 @@ test('946 r18 F-03 P 反查只在观测里保存一次名字', async () => {
   });
 });
 
-test('946 r18 F-03 作业只把 P 名字加入样本集合一次', () => {
-  const workArtist = sourceOf('identity/work-artist.js');
-  assert.equal((workArtist.match(/name:\s*String\(checked\.user\?\.name/g) ?? []).length, 1);
-  const job = sourceOf('wiring/artist-rename.js');
-  assert.equal((job.match(/sample\.names\.add/g) ?? []).length, 1);
+test('946 r18 F-03 同一 P 账号的重复观测只产生一次改名', async () => {
+  const renames = [];
+  const job = createStartupArtistRename({
+    identityRepo: { currentName: () => 'Old', nameSourceOrder: () => ['p'] },
+    library: {
+      repo: {
+        listFolders: () => [{ artist_id: 1, rel_path: 'Old' }],
+        listFiles: () => [101, 102].map((id) => ({ present: 1, rel_path: `Old/${id} p0.jpg` })),
+      },
+      renamer: {
+        renameArtistFolderWithIdentity({ standardName }) {
+          renames.push(standardName);
+          return { ok: true };
+        },
+      },
+    },
+    exists: () => assert.fail('the strict P observation already confirms presence'),
+    resolveNames: async () => ({
+      ok: true, uid: '88', names: [], observation: { verdict: 'present', name: 'Remembered' },
+    }),
+  });
+  assert.deepEqual(await job.run(), { renamed: 1, skipped: [] });
+  assert.deepEqual(renames, ['Remembered']);
 });

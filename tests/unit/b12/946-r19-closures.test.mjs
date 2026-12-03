@@ -10,7 +10,7 @@ import net from 'node:net';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { createStartupArtistRenameWiring } from '../../../src/server/wiring/startup-artist-rename.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { resolveWorkArtist } from '../../../src/server/identity/work-artist.js';
@@ -76,7 +76,7 @@ async function setup(t, handler, files) {
   }
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
-  const library = createLibraryServices({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
+  const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
   library.scanner.scan();
   t.after(() => {
     server.closeAllConnections();

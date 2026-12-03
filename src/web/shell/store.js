@@ -79,7 +79,6 @@ const uiState = Vue.observable({
     displayPrefsRevision: 0,
     strictRevision: 0, // 偏好包写入筛选值后的重建信号（seq 84）
     selectionRevision: 0,
-    blacklistOpen: false,
     blacklistRevision: 0,
   },
   // ---- B05 M3 顶栏显隐位（seq 106/991；唯一键，组件内不另存 hidden）----
@@ -430,14 +429,6 @@ export function bumpDisplayPrefsRevision() {
 
 export function getDisplayPrefsRevision() {
   return uiState.waterfallUi.displayPrefsRevision;
-}
-
-export function isBlacklistOpen() {
-  return uiState.waterfallUi.blacklistOpen;
-}
-
-export function setBlacklistOpen(open) {
-  uiState.waterfallUi.blacklistOpen = open;
 }
 
 export function bumpBlacklistRevision() {

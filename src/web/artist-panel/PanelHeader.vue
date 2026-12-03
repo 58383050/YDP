@@ -49,6 +49,7 @@
         :disabled="busy"
         @click="submit"
       >搜索</button>
+      <button type="button" class="panel-header__action" @click="focusLookup">本地反查</button>
       <select
         class="panel-header__sort"
         data-testid="panel-sort"
@@ -60,6 +61,8 @@
         <option value="date">文件夹修改日期</option>
       </select>
     </div>
+    <div v-if="lookupHint" class="panel-header__message" role="status">输入本地图片的作品号（如 pid123、yid123、did123），再点搜索。</div>
+    <slot />
     <div v-if="message" class="panel-header__message" data-testid="panel-search-message" role="status">{{ message }}</div>
   </div>
 </template>
@@ -79,7 +82,7 @@ export default {
     message: { type: String, default: '' },
   },
   data() {
-    return { focused: false, composing: false };
+    return { focused: false, composing: false, lookupHint: false };
   },
   computed: {
     query: {
@@ -98,16 +101,22 @@ export default {
     },
   },
   methods: {
+    focusLookup() {
+      this.lookupHint = true;
+      this.$emit('focus-search');
+    },
     // 输入法组合中的回车属于「上屏确认」，不是提交检索（seq 506(2)）；组合结束后的回车才提交。
     submit(event) {
       if (this.composing || event.isComposing) return;
       event.preventDefault();
+      this.lookupHint = false;
       this.$emit('submit', this.term);
     },
     onFocusOut(event) {
       // 焦点在头部内部移动不算离开（relatedTarget 仍在头部）。
       if (this.$el.contains(event.relatedTarget)) return;
       this.focused = false;
+      this.lookupHint = false;
     },
   },
 };

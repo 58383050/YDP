@@ -145,7 +145,7 @@ for (const { title, imported, edit, expected } of [
     imported: ['imported'],
     async edit(page) {
       await page.getByTestId('blacklist-input').fill('mine');
-      await page.getByTestId('blacklist-add').click();
+      await page.getByTestId('blacklist-input').press('Enter');
     },
     expected: ['imported', 'mine'],
   },
@@ -158,14 +158,13 @@ for (const { title, imported, edit, expected } of [
     expected: ['imported'],
   },
 ]) {
-  test(`84 黑名单弹窗载入旧名单后导入落库，${title}只作用于该词`, async ({ page, prefs }) => {
+  test(`84 设置抽屉载入旧名单后导入落库，${title}只作用于该词`, async ({ page, prefs }) => {
     const apply = await hold(page, APPLY, 'POST');
     prefs.setLocal({ waterfall_blacklist: ['old'] });
     await prefs.open();
     await previewAll(prefs, prefs.pack({ waterfall_blacklist: imported }));
     await clickApply(prefs);
-    await prefs.drawer.getByTestId('settings-blacklist').click();
-    await expect(page.getByTestId('blacklist-chip')).toHaveCount(1);
+    await expect(page.getByTestId('blacklist-chip')).toHaveText('old×');
     await apply.release();
     expect(JSON.parse(prefs.stored('waterfall_blacklist'))).toEqual(imported);
     await edit(page);

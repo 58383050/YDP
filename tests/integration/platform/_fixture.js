@@ -336,7 +336,7 @@ export function fakeProxyLine(t, { mode = 'health' } = {}) {
 }
 
 // 进程内平台服务：临时真库 + 账号域服务 + /api/platform 路由（createHandler），与组合根同型装配。
-export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs = 15 } = {}) {
+export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs = 15, browserLauncher, request } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-int-'));
   const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t)]);
   const db = openDatabase(path.join(dir, 't.db'));
@@ -361,7 +361,8 @@ export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs =
     credentialKey,
     publish: (detail) => facts.push({ at: Date.now(), detail }),
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, fakeD),
+    browserLauncher: browserLauncher ?? testLauncher(fakeP, fakeD),
+    request,
     dataDir: dir,
     pollMs,
   });

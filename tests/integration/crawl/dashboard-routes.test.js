@@ -41,7 +41,10 @@ test('212/215/213 GET /api/dashboard/ports：候选口全集升序＋池隔离�
   assert.match(res.headers.get('content-type') ?? '', /application\/json/);
   const body = await res.json();
   assert.deepEqual(body.pixiv.map((v) => v.port), [7911, 7912], 'PT04=A 端口号升序（候选全集）');
-  assert.equal(body.other.length, 0, '无其他来源观测＝分组空（PT29=B 由前端显空态）');
+  assert.deepEqual(body.other.map(({ port, source, states }) => [port, source, states.pixivState]), [
+    [7907, 'D', 'unknown'],
+    [8377, 'Y', 'unknown'],
+  ], '262 / R-26：未采集时也有两个已指定的来源端口，状态保持未知');
   const v = body.pixiv[0];
   // 215 首层字段全集（服务端如实 null 的键在载荷中在场）
   for (const key of ['port', 'status', 'stale', 'lastUpdateAt', 'entryPort', 'exit', 'exitConflict', 'isolation', 'nodeRef', 'inflight', 'queued', 'window', 'run', 'cooldown', 'last429', 'switch', 'frequency', 'states', 'events']) {
@@ -53,6 +56,16 @@ test('212/215/213 GET /api/dashboard/ports：候选口全集升序＋池隔离�
   assert.equal(typeof v.nodeStale, 'boolean');
   assert.equal(v.queued, null, '池等待队列不可读＝null（不代 0）');
   assert.ok(Array.isArray(v.events), '221 详情事件列表在场');
+
+  const observed = observer.taskRecorder({ kind: 'works', category: 'D' });
+  observed.done(observed.attempt(7907), { status: 200, headers: {} });
+  observed.done(observed.attempt(9000), { status: 200, headers: {} });
+  const next = await (await fetch(`${base}/api/dashboard/ports`)).json();
+  assert.deepEqual(next.other.map(({ port, source, states }) => [port, source, states.pixivState]), [
+    [7907, 'D', 'ok'],
+    [8377, 'Y', 'unknown'],
+    [9000, null, 'ok'],
+  ], '指定口的真实观测归入同一张卡，其他真实出口继续显示');
 });
 
 test('134/263/268 GET /api/dashboard/runtime：请求计数＋调度状态＋缓存健康（封面域 null 如实）', async (t) => {

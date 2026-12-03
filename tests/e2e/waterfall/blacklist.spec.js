@@ -22,16 +22,19 @@ test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范
   await page.goto(env.baseUrl);
   await expect(page.locator('[data-testid^="waterfall-item-"]')).toHaveCount(12);
 
-  // 打开模态：名单为空如实显示（不伪装）
-  await openBlacklistFromSettings(page);
-  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
-  await expect(page.getByTestId('blacklist-modal')).toBeVisible();
+  await page.getByTestId('topbar-settings').click();
+  const drawer = page.getByTestId('settings-drawer');
+  const editor = drawer.getByRole('region', { name: '本地标签黑名单' });
+  await expect(editor).toBeVisible();
+  await expect(editor.getByTestId('blacklist-copy').locator('svg')).toBeVisible();
+  await expect(editor.getByTestId('blacklist-import').locator('svg')).toBeVisible();
+  await expect(editor.getByTestId('blacklist-field')).toHaveCSS('border-top-left-radius', '20px');
   await expect(page.getByTestId('blacklist-empty')).toContainText('名单为空');
   await shot(testInfo, page, 'from-settings', { fullPage: false });
 
-  // 添加：chip 即现＋PUT 持久化（JSON 数组形态）＋@changed → 视图重建（全部隐藏 → 空态）
+  // 添加：chip 即现＋PATCH 持久化（JSON 数组形态）＋@changed → 视图重建（全部隐藏 → 空态）
   await page.getByTestId('blacklist-input').fill('touhou');
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(1);
   // 条目＝原件同类构件（:8810 v-chip label small outlined close）：描边可见、不借搜索框实底
   const chipLook = await page.getByTestId('blacklist-chip').first().evaluate((el) => {
@@ -41,18 +44,18 @@ test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范
   expect(Number.parseFloat(chipLook.borderWidth)).toBeGreaterThan(0);
   expect(chipLook.background).not.toBe('rgb(234, 241, 251)'); // 原 #eaf1fb（app-bar-tag-input 底色）不再被借用
   expect(chipLook.background).toBe('rgba(0, 0, 0, 0)'); // outlined chip：无实底
+  await expect(page.getByTestId('waterfall-empty')).toBeVisible(); // 成功回执已触发视图重建
   const stored = await page.evaluate(async () => (await fetch('/api/ui-prefs/waterfall_blacklist')).json());
   expect(JSON.parse(stored.value)).toEqual(['touhou']);
-  await expect(page.getByTestId('waterfall-empty')).toBeVisible(); // seq 4/115 重建联动
 
-  // Esc 只关模态；名单与空态保留
+  // Esc 关闭设置抽屉；名单与空态保留
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('blacklist-modal')).toHaveCount(0);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
   await expect(page.getByTestId('waterfall-empty')).toBeVisible();
 
   // 删除：chip 消失＋视图重建复现 12 张
   await openBlacklistFromSettings(page);
-  await expect(page.getByTestId('blacklist-modal')).toBeVisible();
+  await expect(page.getByTestId('settings-drawer')).toBeVisible();
   await page.getByTestId('blacklist-chip').filter({ hasText: 'touhou' }).locator('.v-chip__close').click();
   await expect(page.getByTestId('blacklist-empty')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -78,10 +81,10 @@ test('4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范
   expect(clipboard.replace(/\r\n/g, '\n')).toBe('foo\nbar\nbaz');
 });
 
-// M2S13-02（seq 4/115）：保存响应在途时关闭模态。真实 PUT 已落库、响应尚未交付浏览器时 Esc
-// 关闭（模态随 v-if 销毁），响应到达后视图仍须重建——判据是「服务端名单 / 页面实际过滤结果」
+// M2S13-02（seq 4/115）：保存响应在途时关闭设置抽屉。真实 PUT 已落库、响应尚未交付浏览器时 Esc
+// 关闭（抽屉随 v-if 销毁），响应到达后视图仍须重建——判据是「服务端名单 / 页面实际过滤结果」
 // 一致，不靠再次打开模态、再刷新页面或加等待来补。
-test('4 黑名单保存响应在途时关闭模态，响应到达后视图仍重建（M2S13-02）', async ({ page }) => {
+test('4 黑名单保存响应在途时关闭设置抽屉，响应到达后视图仍重建（M2S13-02）', async ({ page }) => {
   await page.request.put(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`, { data: { value: ['touhou'] } });
   await page.goto(env.baseUrl);
   const items = page.locator('[data-testid^="waterfall-item-"]');
@@ -115,10 +118,10 @@ test('4 黑名单保存响应在途时关闭模态，响应到达后视图仍重
 
   await page.getByTestId('blacklist-chip').locator('.v-chip__close').click(); // 真实删除
   await stored;
-  // 删除已落库（服务端 []），但浏览器还没收到响应；此刻 Esc 关闭，模态被销毁
+  // 删除已落库（服务端 []），但浏览器还没收到响应；此刻 Esc 关闭，抽屉被销毁
   expect((await (await page.request.get(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`)).json()).value).toBe('[]');
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('blacklist-modal')).toHaveCount(0);
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
 
   release(); // 放行真实成功响应
   await delivered;
@@ -158,7 +161,7 @@ test('4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发
     if (order === 1) released();
   });
   await page.getByTestId('blacklist-input').fill('touhou');
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
   await firstPut;
   await expect(page.getByTestId('blacklist-chip')).toHaveCount(1);
   await page.getByTestId('blacklist-chip').locator('.v-chip__close').click(); // 真实删除（第二条编辑）
@@ -209,7 +212,7 @@ async function recordWrites(page, { holdFirst = false, fail = [] } = {}) {
 
 async function addWord(page, word) {
   await page.getByTestId('blacklist-input').fill(word);
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
 }
 const importText = async (page, text) => {
   await page.evaluate((value) => navigator.clipboard.writeText(value), text);
@@ -314,11 +317,11 @@ test('4 黑名单单次网络失败后仍可继续保存', async ({ page }) => {
     await route.continue();
   });
   await page.getByTestId('blacklist-input').fill('foo');
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
   await expect(page.getByTestId('blacklist-message')).toContainText('保存失败（网络异常）');
   // 第二次编辑必须真的发出：链保活，不再被上一次的失败终止
   await page.getByTestId('blacklist-input').fill('bar');
-  await page.getByTestId('blacklist-add').click();
+  await page.getByTestId('blacklist-input').press('Enter');
   await expect.poll(async () => (await (await page.request.get(`${env.baseUrl}/api/ui-prefs/waterfall_blacklist`)).json()).value)
     .toBe('["foo","bar"]');
   expect(puts).toBe(2);

@@ -1,13 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, shot } from '../fixtures/proof.js';
 import { seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
 
-test('527 顶栏打开右侧临时抽屉，黑名单和日志入口实际可用', async ({ page }) => {
+test('527 顶栏打开右侧临时抽屉，黑名单和日志入口实际可用', async ({ page }, testInfo) => {
   const env = await startWaterfallEnv();
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) errors.push(message.text());
-  });
   try {
     await seedWaterfall(env, { count: 3 });
     await page.goto(env.baseUrl);
@@ -22,26 +17,20 @@ test('527 顶栏打开右侧临时抽屉，黑名单和日志入口实际可用'
     await expect(drawer).toHaveClass(/v-navigation-drawer--temporary/);
     await expect(drawer.getByTestId('settings-columns')).toHaveText(/自动（随窗口宽度）/);
     await expect(drawer.getByTestId('binding-pageInput.prev')).toBeVisible();
-    await page.screenshot({ path: 'artifacts/B10/m1/527-r1-drawer.png' });
+    await shot(testInfo, page, 'drawer');
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
     await toggle.click();
-    await drawer.getByTestId('settings-blacklist').click();
-    await expect(drawer).toHaveCount(0);
-    await expect(page.getByTestId('blacklist-modal')).toBeVisible();
-    await page.screenshot({ path: 'artifacts/B10/m1/527-r1-blacklist.png' });
+    await expect(drawer.getByRole('region', { name: '本地标签黑名单' })).toBeVisible();
+    await shot(testInfo, page, 'blacklist');
     await page.getByTestId('blacklist-input').fill('touhou');
-    await page.getByTestId('blacklist-add').click();
+    await page.getByTestId('blacklist-input').press('Enter');
     await expect(gallery.locator('[data-work-id]')).toHaveCount(0);
-    await page.getByTestId('blacklist-close').click();
-    await toggle.click();
     await drawer.getByTestId('logs-toggle').click();
     await expect(drawer).toHaveCount(0);
     await expect(page.locator('.logs-modal__dialog')).toBeVisible();
-    await page.screenshot({ path: 'artifacts/B10/m1/527-r1-logs.png' });
-    expect(errors).toEqual([]);
+    await shot(testInfo, page, 'logs');
   } finally {
-    await page.close();
     await env.close();
   }
 });

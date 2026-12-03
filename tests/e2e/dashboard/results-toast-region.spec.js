@@ -34,6 +34,8 @@ async function addOne(page, routes, count, id) {
 const list = (page) => page.getByTestId('new-artist-toast-list');
 
 test('398/399/406/416/417/418/419/429 限高最多完整 3 条、溢出常显细滑块、轨道恒预留 14px', async ({ page }) => {
+  // 提高视口，使居中的通知把手避开提示区滑块的拖动轨迹。
+  await page.setViewportSize({ width: 1280, height: 1000 });
   const routes = await openResults(page);
   routes.setDataset(withTail(20, [301, 302, 303, 304, 305, 306]));
   await backgroundRefresh(page);

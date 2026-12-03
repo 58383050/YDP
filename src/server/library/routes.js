@@ -3,6 +3,7 @@
 // 裁定三：本域无任何网络逻辑；GET 只读本地记录，写端点只改本地库与本地文件。
 import fs from 'node:fs';
 import path from 'node:path';
+import { setImmediate as yieldToServer } from 'node:timers/promises';
 import { badRequest, notFound } from '../errors.js';
 import { readRotationAngle } from './rotations.js';
 import { createLibraryRepository } from './repository.js';
@@ -31,19 +32,20 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
     attributeVersion: versions.versionIdOfContent,
   });
   const presence = createPresence({ repo, pathConfig, fsOps });
+  const rescan = async () => ({ scan: scanner.scan(), presence: await presence.verifyPresence() });
   // 当前图库根下某原图的旋转记录角度（根随迁移切换，故每次现取）。
   const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
-  // 585：后端启动时的存在性核查（后台执行，失败只记日志）。
+  // R-27 / 585：启动后同步目录和文件，再核查存在性，供画师反查取样。
   const verifyAtStartup = () =>
-    presence.verifyPresence().catch((err) => console.error('presence check failed', err));
+    yieldToServer().then(rescan).catch((err) => console.error('library startup scan failed', err));
   return {
-    repo, pathConfig, scanner, renamer, presence, removal, repairApproval, download,
+    repo, pathConfig, renamer, presence, removal, repairApproval, download, rescan,
     rotationAngleOf, verifyAtStartup,
   };
 }
 
 export function createLibraryRoutes({ services }) {
-  const { repo, pathConfig, scanner, presence, repairApproval, download } = services;
+  const { repo, pathConfig, rescan, repairApproval, download } = services;
   return [
     // 只读：图库根、备份目录、切换闸门态、路径可用性（§5.1 GET /library/status）。
     {
@@ -82,7 +84,7 @@ export function createLibraryRoutes({ services }) {
     {
       method: 'POST',
       path: '/api/library/rescan',
-      handler: async () => ({ scan: scanner.scan(), presence: await presence.verifyPresence() }),
+      handler: rescan,
     },
     // 588：缺失状态下主动点下载直接发起重下，无二次确认；执行与状态更新归 B06，本域只发触发。
     {

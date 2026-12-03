@@ -1,10 +1,12 @@
+import { DASHBOARD_ENTRY } from '../dashboard/labels.js';
+
 // B05 M3 顶栏纯函数（seq 106/457/459/460/462/991；方案 §5.1 契约）。
 // 右侧全序是唯一事实（G479）：组件只 v-for 本表，store/tokens/服务端均不再列第二份。
 // 溢出/渐隐/吸附/重置判定都在此，组件只做测量与渲染，不就地重写几何规则。
 export const ACTIONS = Object.freeze(
   [
     { id: 'downloads', label: '下载', testid: 'topbar-downloads' },
-    { id: 's04', label: 'S04', testid: 'dashboard-toggle' },
+    { id: 's04', label: DASHBOARD_ENTRY, testid: 'dashboard-toggle' },
     { id: 'theme', label: '主题', testid: 'topbar-theme' },
     { id: 'fullscreen', label: '全屏', testid: 'topbar-fullscreen' },
     { id: 'settings', label: '设置', testid: 'topbar-settings' },

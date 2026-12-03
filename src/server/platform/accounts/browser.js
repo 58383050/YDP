@@ -13,7 +13,7 @@ const CHROME_CANDIDATES = [
   String.raw`C:\Program Files\Microsoft\Edge\Application\msedge.exe`,
 ];
 
-export async function puppeteerLauncher({ loginUrl, userDataDir }) {
+export async function puppeteerLauncher({ platform, loginUrl, userDataDir, port }) {
   const executablePath = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
   if (!executablePath) {
     const err = new Error('browser_not_found');
@@ -24,7 +24,8 @@ export async function puppeteerLauncher({ loginUrl, userDataDir }) {
   const browser = await puppeteer.launch({
     executablePath,
     headless: false,
-    userDataDir,
+    userDataDir: port == null ? userDataDir : undefined,
+    args: port == null ? [] : [`--proxy-server=http://127.0.0.1:${port}`, '--proxy-bypass-list=<-loopback>'],
     defaultViewport: null,
   });
   const owned = browser.process(); // 本启动器拉起的那一个进程
@@ -46,11 +47,58 @@ export async function puppeteerLauncher({ loginUrl, userDataDir }) {
   }
   return {
     async cookies() {
-      return (await page.cookies()).map((c) => `${c.name}=${c.value}`).join('; ');
+      const scope = port == null ? [] : [new URL(loginUrl).origin];
+      return (await page.cookies(...scope)).map((c) => `${c.name}=${c.value}`).join('; ');
     },
     async pageUrl() {
       return page.url();
     },
+    accountDetails: (uid) => readAccountDetails({ browser, origin: new URL(loginUrl).origin, platform, uid }),
     close,
   };
+}
+
+async function readAccountDetails({ browser, origin, platform, uid }) {
+  const tab = await browser.newPage();
+  async function open(url) {
+    const reply = await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 5000 });
+    return reply?.ok() && new URL(tab.url()).origin === new URL(url).origin;
+  }
+
+  try {
+    if (platform === 'P') {
+      let username = null;
+      const profile = `${origin}/users/${uid}`;
+      if (await open(profile) && new URL(tab.url()).pathname === `/users/${uid}`) {
+        username = await tab.$eval('meta[property="og:title"]', (tag) => tag.content.replace(/\s*-\s*pixiv$/i, '').trim())
+          .catch(() => null);
+      }
+      const portal = 'https://accounts.pixiv.net/mail-address/change';
+      const email = origin === 'https://www.pixiv.net' && await open(portal)
+        ? await tab.$eval('input[type="email"]', (input) => input.value || null).catch(() => null)
+        : null;
+      return { uid, username, email };
+    }
+    if (platform === 'D') {
+      if (!await open(`${origin}/settings`)) return { uid };
+      const email = await tab.evaluate((accountUid) => {
+        const form = document.querySelector(`form[action="/users/${CSS.escape(accountUid)}"]`);
+        const labels = [...(form?.querySelectorAll('#basic-settings-section label') ?? [])];
+        const entry = labels.find((label) => label.textContent.trim() === 'Email');
+        return entry?.nextElementSibling?.firstChild?.textContent.trim().match(/^[^\s@]+@[^\s@]+\.[^\s@]+/)?.[0] ?? null;
+      }, uid);
+      return { uid, email };
+    }
+    if (!await open(`${origin}/user/edit`) || new URL(tab.url()).pathname !== '/user/edit') return null;
+    const details = await tab.evaluate(() => ({
+      username: document.querySelector('input[name="user[name]"]')?.value,
+      email: document.querySelector('input[name="user[email]"]')?.value || null,
+    }));
+    const cookies = await tab.cookies(origin);
+    const userInfo = cookies.find(({ name }) => name === 'user_info')?.value;
+    const uid = userInfo && /^([1-9]\d*);/.exec(decodeURIComponent(userInfo))?.[1];
+    return uid && details.username ? { ...details, uid } : null;
+  } finally {
+    await tab.close();
+  }
 }

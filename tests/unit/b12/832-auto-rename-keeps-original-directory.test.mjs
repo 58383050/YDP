@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 
@@ -31,7 +31,7 @@ test('832 自动更名保留原图所在目录，不把旧图搬到新目录', a
   migrate(db);
   const identityRepo = createIdentityRepository(db);
   const scheduler = manualScheduler();
-  const services = createLibraryServices({
+  const services = createLibraryWithScanner({
     db,
     identityRepo,
     config: { libraryRoot },

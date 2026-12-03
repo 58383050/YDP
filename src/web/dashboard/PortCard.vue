@@ -5,7 +5,7 @@
        （端口标识所在区域＋折叠箭头）；详情在同卡三信息区下方原位出现（225/217）。
        seq 241（PT25=A）：卡内按 网络状态 / 抓取请求 / HTTP 错误与恢复 三信息区组织。
        seq 246（PT28=A）：HTTP 错误区主卡仅一行可信摘要（超长省略号截断），完整记录在展开详情。
-       本组件不含任何触发动作：无重试/探活/切换/清理控件（258/212/218/238 负向清单）。 -->
+       观测区只读（258/212/218/238），展开区承载 R-24 端口账号。 -->
   <div class="pc" data-testid="port-card" :data-port="port">
     <button
       type="button"
@@ -14,7 +14,7 @@
       :aria-expanded="expanded ? 'true' : 'false'"
       @click="$emit('toggle')"
     >
-      <span class="pc__title" data-testid="port-card-title">{{ ENTRY_NOTE }} {{ port }}</span>
+      <span class="pc__title" data-testid="port-card-title">{{ title }}</span>
       <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
       <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
       <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
@@ -83,12 +83,14 @@
 
     <!-- 原位展开详情（seq 221/233；向下自然扩展、后续卡片顺移，不弹窗不侧栏）。 -->
     <PortCardDetail v-if="expanded" :view="view" />
+    <PortAccount v-if="expanded && accountManaged" :port="port" />
   </div>
 </template>
 
 <script>
 import PortCardStatus from './PortCardStatus.vue';
 import PortCardDetail from './PortCardDetail.vue';
+import PortAccount from './PortAccount.vue';
 import {
   PORT_STATUS,
   ENTRY_NOTE,
@@ -119,9 +121,10 @@ import {
 
 export default {
   name: 'PortCard',
-  components: { PortCardStatus, PortCardDetail },
+  components: { PortCardStatus, PortCardDetail, PortAccount },
   props: {
     view: { type: Object, required: true },
+    accountManaged: { type: Boolean, required: true },
     // 展开状态由 PortMonitorPage 持有（跨内页记忆 seq 273 存 store；上限两张 seq 223/231）。
     expanded: { type: Boolean, default: false },
   },
@@ -150,6 +153,9 @@ export default {
     };
   },
   computed: {
+    title() {
+      return [this.view.source, ENTRY_NOTE, this.port].filter(Boolean).join(' ');
+    },
     port() {
       return this.view.port;
     },

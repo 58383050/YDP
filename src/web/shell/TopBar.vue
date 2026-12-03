@@ -33,11 +33,6 @@
     <SettingsDrawer v-if="settingsOpen" :extension-open="extensionTab !== null"
       @close="settingsOpen = false" @open-extension="openExtension" />
     <ExtensionOverlay ref="extension" :tab="extensionTab" @select="extensionTab = $event" @close="extensionTab = null" />
-    <BlacklistModal
-      v-if="blacklistOpen"
-      :on-saved="bumpBlacklistRevision"
-      @close="setBlacklistOpen(false)"
-    />
     <ExitConfirmDialog
       v-if="exitState.confirmOpen"
       :busy="exitState.phase === 'exiting'"
@@ -53,12 +48,10 @@ import TopBarInfo from './TopBarInfo.vue';
 import TopBarActions from './TopBarActions.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
 import ExtensionOverlay from './settings-extension/ExtensionOverlay.vue';
-import BlacklistModal from '../waterfall/BlacklistModal.vue';
 import ExitConfirmDialog from './ExitConfirmDialog.vue';
 import { scrollVisibility } from './scroll-visibility.js';
 import {
   getShell, setTopbarHidden, togglePanel, toggleDownloadPanel,
-  isBlacklistOpen, setBlacklistOpen, bumpBlacklistRevision,
 } from './store.js';
 import { applyTheme, saveTheme } from './theme-state.js';
 import { requestExit, cancelExit, confirmExit, getExitState } from './exit-flow.js';
@@ -85,7 +78,7 @@ const PAGE_SCROLL = {
 
 export default {
   name: 'TopBar',
-  components: { TopBarInfo, TopBarActions, SettingsDrawer, ExtensionOverlay, BlacklistModal, ExitConfirmDialog },
+  components: { TopBarInfo, TopBarActions, SettingsDrawer, ExtensionOverlay, ExitConfirmDialog },
   directives: { scrollVisibility },
   props: {
     artists: { type: Array, required: true },
@@ -103,7 +96,6 @@ export default {
     };
   },
   computed: {
-    blacklistOpen: isBlacklistOpen,
     hidden() {
       return getShell().topbarHidden;
     },
@@ -152,6 +144,7 @@ export default {
     },
   },
   mounted() {
+    window.addEventListener('keydown', this.onKeydown);
     this.$el.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('pointerup', this.onPointerUp);
     window.addEventListener('pointercancel', this.onPointerUp);
@@ -160,6 +153,7 @@ export default {
     this.syncFullscreen();
   },
   beforeDestroy() {
+    window.removeEventListener('keydown', this.onKeydown);
     this.$el.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.onPointerUp);
@@ -169,8 +163,6 @@ export default {
   },
   methods: {
     togglePanel,
-    setBlacklistOpen,
-    bumpBlacklistRevision,
     openExtension(tab) {
       if (this.extensionTab === null) this.extensionTab = tab;
       else this.$refs.extension.selectTab(tab);
@@ -193,14 +185,20 @@ export default {
     },
     onAction(action) {
       if (action === 'downloads') toggleDownloadPanel();
-      else if (action === 's04') this.openDashboard();
+      else if (action === 's04') this.toggleDashboard();
       else if (action === 'theme') this.toggleTheme();
       else if (action === 'fullscreen') this.toggleFullscreen();
       else if (action === 'settings') this.settingsOpen = true;
       else if (action === 'exit') requestExit();
     },
-    openDashboard() {
-      location.hash = '#/dashboard'; // 只导航，不触发抓取（seq 130）
+    toggleDashboard() {
+      location.hash = this.page === 'dashboard' ? '' : '#/dashboard';
+    },
+    onKeydown(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented || this.page !== 'dashboard') return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      this.toggleDashboard();
     },
     toggleTheme() {
       const next = this.dark ? 'light' : 'dark';

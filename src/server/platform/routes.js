@@ -8,6 +8,10 @@
 // - GET  /api/platform/connection              连接 ping（815/816，M7 接线 connection-state）
 // 不新增：「测连通」诊断入口（49）、独立登录浏览器导航/管理入口（1099）、优先级/适配器开关设置端点（B10）。
 
+import { notFound } from '../errors.js';
+import { accountSourceAtPort } from './egress-ports.js';
+import { usableSession } from './sessions.js';
+
 export function createPlatformRoutes({ db, repo, login, connection, lapseOf = () => null }) {
   // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
   // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
@@ -19,7 +23,29 @@ export function createPlatformRoutes({ db, repo, login, connection, lapseOf = ()
     return login.holdsSession(account.platform, account.accountUid) ? 'valid' : 'unknown';
   }
 
+  const portAccount = '/api/platform/ports/:port/account';
+  const portRoute = (method, action) => ({
+    method,
+    path: portAccount,
+    handler: ({ params, res }) => {
+      const port = Number(params.port);
+      const platform = accountSourceAtPort(port);
+      if (!platform) throw notFound('account_port_not_found');
+      res.setHeader('Cache-Control', 'no-store');
+      return action(port, platform);
+    },
+  });
+
   return [
+    portRoute('GET', (port) => {
+      const session = usableSession(port);
+      return session ? { name: session.username, email: session.email } : null;
+    }),
+    portRoute('POST', (port, platform) => login.startLogin(platform, port)),
+    portRoute('DELETE', async (port) => {
+      await login.logoutPort(port);
+      return { loggedOut: true };
+    }),
     {
       method: 'GET',
       path: '/api/platform/accounts',

@@ -70,6 +70,7 @@ test('810 全局侧栏经实际 GET 客户端渲染 A01 徽标与完成卡，离
     NotificationUnit: stub('NotificationUnit'),
     ArchivePendingDialog: stub('ArchivePendingDialog'),
     BindingCandidateDialog: stub('BindingCandidateDialog'),
+    ViewportEdge: stub('ViewportEdge'),
   });
   const { vm } = renderSfc(options, { panel: { artists: [] }, subscribeSimilarity: channel.subscribe });
   options.mounted.call(vm);

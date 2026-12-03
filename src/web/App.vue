@@ -21,17 +21,19 @@
     <!-- B12-920（R-04）：全局操作提示条（视口底部）；与结果页 NewArtistToasts 分离，不合并。 -->
     <OperationNotice />
     <!-- 面板宿主：500px 覆盖式画师侧栏（§6.1；展开不改变内容槽与顶栏宽度） -->
-    <div data-testid="panel-host">
+    <div data-testid="panel-host" @mouseenter="panelHovered = true" @mouseleave="panelHovered = false">
       <ArtistPanel
         v-if="panelOpen"
         :panel="panel"
         :panel-state="panelState"
+        :pointer-inside="panelHovered"
         :refresh="refresh"
         :added="added"
         :modal-open="managerArtist !== null"
         @close="closePanel"
         @manage="openManager"
       />
+      <ViewportEdge side="left" @enter="openPanel" />
     </div>
     <!-- F13 右侧通知边栏（seq 1055—1059/1103）：内容区之外的临时浮层，自持开合，不挤压图库。 -->
     <NotificationSidebar :panel="panel" :subscribe-similarity="subscribeSimilarity"
@@ -68,6 +70,7 @@ import RestorePanel from './restore/RestorePanel.vue';
 import DashboardPage from './dashboard/DashboardPage.vue';
 import MiscSearchPage from './misc-search/MiscSearchPage.vue';
 import NotificationSidebar from './shell/NotificationSidebar.vue';
+import ViewportEdge from './shell/ViewportEdge.vue';
 import OperationNotice from './shell/OperationNotice.vue';
 import { positionOnPop, stampHistoryEntry } from './shell/settings-extension/history-position.js';
 import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
@@ -86,6 +89,7 @@ export default {
     MiscSearchPage,
     ConnectionBanner,
     NotificationSidebar,
+    ViewportEdge,
     OperationNotice,
   },
   // 面板记录由入口从既有本地读取面取得后经 props 下发；本组件不做网络逻辑（裁定三）。
@@ -100,6 +104,7 @@ export default {
   data() {
     return {
       managerArtist: null,
+      panelHovered: false,
       contentRoute: this.route.extension ? { page: 'home' } : this.route,
       contentHash: this.route.extension ? '' : location.hash,
       contentPosition: 0, // 内容所在历史条目的序号
@@ -138,6 +143,9 @@ export default {
     window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    openPanel() {
+      setPanelOpen(true);
+    },
     onPopState() {
       this.contentPosition = positionOnPop(history.state, location.hash, this.contentHash, this.contentPosition);
     },

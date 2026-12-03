@@ -1,7 +1,7 @@
 // B05 M3 顶栏 e2e（seq 106/108/109/110/130/456/457/458/459/460/462/993/995/1014/991）：
 // 进程内真实服务（waterfall-env：真实 API＋临时真库＋dist/web），快捷图标顺序/窄屏/渐隐/吸附/
 // 滚动显隐/直达/退出确认全部走真实界面。
-import { test, expect } from '../fixtures/proof.js';
+import { test, expect, shot } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 let env;
@@ -41,7 +41,7 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰六项且全序
   await expect(page.getByTestId('topbar-actions').getByText('严格')).toHaveCount(0);
 });
 
-test('456 下载与 S04 相邻（中间无其他项），且各自独立可点', async ({ page }) => {
+test('456 下载与仪表盘相邻（中间无其他项），且各自独立可点', async ({ page }) => {
   await page.goto(env.baseUrl);
   const buttons = actionButtons(page);
   await expect(buttons).toHaveCount(6);
@@ -53,7 +53,7 @@ test('456 下载与 S04 相邻（中间无其他项），且各自独立可点',
   expect(new URL(page.url()).hash).toBe('');
 });
 
-test('130/1014 S04 顶栏直达：点击只导航不触发抓取，0 任务也可进', async ({ page }) => {
+test('130/1014 仪表盘顶栏直达：点击只导航不触发抓取，0 任务也可进', async ({ page }) => {
   await page.goto(env.baseUrl);
   const crawlRequests = [];
   page.on('request', (req) => {
@@ -66,6 +66,30 @@ test('130/1014 S04 顶栏直达：点击只导航不触发抓取，0 任务也�
   // S04 四内页签仍在内容区，不上全局顶栏。
   await expect(page.getByTestId('dashboard-tabs')).toBeVisible();
   await expect(page.getByTestId('topbar-actions')).not.toContainText('端口监控');
+});
+
+test('R-25 仪表盘支持 Esc 与再次点击返回瀑布流', async ({ page }, testInfo) => {
+  await page.goto(env.baseUrl);
+  const toggle = page.getByTestId('dashboard-toggle');
+  const waterfall = page.getByTestId('waterfall-page');
+  const dashboard = page.getByTestId('dashboard-page');
+  await expect(toggle).toHaveAccessibleName('仪表盘');
+  await toggle.click();
+  await expect(dashboard).toBeVisible();
+  await shot(testInfo, page, 'dashboard');
+  await page.getByTestId('topbar-settings').click();
+  await expect(page.getByTestId('settings-drawer')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('settings-drawer')).toHaveCount(0);
+  await expect(dashboard).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(waterfall).toBeVisible();
+  await shot(testInfo, page, 'escape');
+  await toggle.click();
+  await expect(dashboard).toBeVisible();
+  await toggle.click();
+  await expect(waterfall).toBeVisible();
+  await shot(testInfo, page, 'toggle');
 });
 
 test('106/991 滚动显隐：下滚收起、上滑恢复、回顶恢复；聚焦输入时不收起', async ({ page }) => {

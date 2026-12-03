@@ -45,15 +45,19 @@ export function composeJob(fx, { copyFile, statfs, savers = [], switcher } = {})
     switcher: switcher ?? createMigrationSwitch({ pathConfig }),
     saversBusy: () => savers.some((s) => s.busyCount() > 0),
     resumeSavers: () => savers.forEach((s) => s.resume()),
-    onSwitched: () => presence.verifyPresence(),
+    onSwitched: async () => {
+      await presence.verifyPresence();
+      return { added: 0, removed: 0 };
+    },
   });
   return { checkpoint, preflight, job };
 }
 
-export function restart(fx) {
+export function restart(fx, publishPanel = () => {}) {
   const wiring = createMigrationWiring({
     dataDir: fx.dataDir,
     library: fx.services,
+    publishPanel,
     importDomain: { isImportPending: () => false, registerWorker() {} },
   });
   const status = wiring.routes.find((r) => r.path === '/api/migration/status').handler;

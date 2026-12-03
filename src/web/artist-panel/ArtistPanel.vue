@@ -3,8 +3,6 @@
     class="artist-panel"
     :style="cssVars"
     data-testid="artist-panel"
-    @mouseenter="cancelLeave"
-    @mouseleave="scheduleLeave"
   >
     <PanelHeader
       :term="ui.panelSearch"
@@ -21,7 +19,10 @@
       @sort="onSort"
       @exception="enterException"
       @close="$emit('close')"
-    />
+      @focus-search="focusSearch"
+    >
+      <LocalLibraryImport :refresh="refresh" />
+    </PanelHeader>
 
     <ExceptionFilterBar
       v-if="ui.panelMode === 'exception'"
@@ -97,6 +98,7 @@ import {
   uidMatchIds,
 } from './panel-model.js';
 import PanelHeader from './PanelHeader.vue';
+import LocalLibraryImport from './LocalLibraryImport.vue';
 import ExceptionFilterBar from './ExceptionFilterBar.vue';
 import PanelList from './PanelList.vue';
 import { writeSelection } from './panel-selection.js';
@@ -111,13 +113,14 @@ const RS = tokens.rowState;
 
 export default {
   name: 'ArtistPanel',
-  components: { PanelHeader, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
+  components: { PanelHeader, LocalLibraryImport, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
   props: {
     panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },
     panelState: { type: String, default: 'ready' },
     refresh: { type: Function, default: () => Promise.resolve() },
     added: { type: Object, default: null },
     modalOpen: { type: Boolean, default: false },
+    pointerInside: Boolean,
   },
   data() {
     // 检索会话必须在 watcher 建立之前就绪：Vue 2 在 created 之前创建 watcher，
@@ -215,6 +218,10 @@ export default {
     },
   },
   watch: {
+    pointerInside(inside) {
+      if (inside) this.cancelLeave();
+      else this.scheduleLeave();
+    },
     noticeText(text) {
       if (text === '') return;
       const seq = this.ui.exceptionNotice.seq;

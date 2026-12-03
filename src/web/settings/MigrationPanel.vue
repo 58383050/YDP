@@ -73,6 +73,9 @@
       <div v-for="item in status.roots" :key="item.root">
         {{ rootLabel(item.root) }}：<span class="dm__mono">{{ item.source }} → {{ item.target }}</span>
         {{ progressLabel(item) }}
+        <span v-if="item.scan" data-testid="migration-scan-result">
+          （图库扫描：新增 {{ item.scan.added }}，移除 {{ item.scan.removed }}）
+        </span>
       </div>
       <div v-if="status.error" role="alert">
         {{ riskLabel(status.error.code) }} <span class="dm__mono">{{ status.error.detail }}</span>

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
-import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { createStartupArtistRenameWiring } from '../../../src/server/wiring/startup-artist-rename.js';
 
 const PIXIV_MISSING = 'User has left pixiv or the user ID does not exist.';
@@ -35,7 +35,7 @@ function fixture(t, { files, own = [], other = [], works, ownY = null }) {
   }
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
-  const library = createLibraryServices({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
+  const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
   library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   for (const uid of own) identityRepo.addAccount({ artistId, platform: 'P', accountUid: uid });

@@ -15,6 +15,7 @@
           v-for="view in pixiv"
           :key="view.port"
           :view="view"
+          account-managed
           :expanded="expanded.includes(view.port)"
           @toggle="toggle(view.port)"
         />
@@ -24,7 +25,10 @@
     <!-- 其他来源独立分组（PT26=A 默认展开；PT29=B 空态一行紧凑，不占首屏、不推断失败）。 -->
     <section class="pm__other" data-testid="port-monitor-other">
       <h3 class="pm__other-title" data-testid="port-monitor-other-title">{{ OTHER_GROUP }}</h3>
-      <p v-if="other.length === 0" class="pm__other-empty" data-testid="port-monitor-other-empty">
+      <p v-if="loadState !== 'ready'" class="pm__other-message" role="status">
+        {{ loadState === 'loading' ? '正在读取端口监控数据' : '端口监控数据读取失败' }}
+      </p>
+      <p v-else-if="other.length === 0" class="pm__other-message" data-testid="port-monitor-other-empty">
         {{ OTHER_EMPTY }}
       </p>
       <div v-else class="pm__gridwrap" data-testid="port-monitor-other-cards">
@@ -33,6 +37,7 @@
             v-for="view in other"
             :key="view.port"
             :view="view"
+            :account-managed="!!view.source"
             :expanded="expanded.includes(view.port)"
             @toggle="toggle(view.port)"
           />
@@ -55,7 +60,7 @@ export default {
     return {
       OTHER_GROUP,
       OTHER_EMPTY,
-      pixiv: [], other: [], loaded: false, offCrawl: null,
+      pixiv: [], other: [], loadState: 'loading', offCrawl: null,
     };
   },
   computed: {
@@ -92,10 +97,10 @@ export default {
           // 216：组内顺序＝服务端唯一排序直出，本组件不再排序（状态变更不移位由服务端固定序保证）。
           this.pixiv = data.pixiv;
           this.other = data.other;
-          this.loaded = true;
+          this.loadState = 'ready';
         })
         .catch(() => {
-          this.loaded = true; // 读取失败如实保留旧值；本组件无重试按钮（258 负向）
+          if (this.loadState !== 'ready') this.loadState = 'failed';
         });
     },
     toggle(port) {
@@ -137,7 +142,7 @@ export default {
   font-weight: 600;
   opacity: 0.8;
 }
-.pm__other-empty {
+.pm__other-message {
   margin: 0;
   opacity: 0.7;
   font-size: var(--dash-control-size);

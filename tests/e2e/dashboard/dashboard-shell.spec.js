@@ -139,14 +139,13 @@ test('252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进
   await expect(page.getByTestId('dashboard-page')).not.toContainText('独立预览');
   await expect(page.getByTestId('dashboard-page')).not.toContainText('全部数据为示例');
   // seq 254：S04 四内页页签不搬入全局顶栏（顶栏只有既有项＋S04 入口按钮）。
-  const header = page.locator('header');
-  // B05 M3 seq 108：顶栏固定七项（画师/下载/S04/主题/全屏/设置/退出）；日志入口按 seq 85 收进设置面。
-  await expect(header).toContainText('画师');
-  await expect(header).toContainText('下载');
-  await expect(header).toContainText('S04');
-  await expect(header).toContainText('设置');
-  await expect(header).not.toContainText('日志');
-  await expect(header).not.toContainText('仪表盘');
+  const header = page.getByTestId('topbar');
+  await expect(header.getByTestId('panel-toggle')).toBeVisible();
+  for (const name of ['下载', '仪表盘', '设置']) {
+    await expect(header.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+  await expect(header.getByRole('button', { name: '日志', exact: true })).toHaveCount(0);
+  await expect(header.getByRole('button', { name: 'S04', exact: true })).toHaveCount(0);
   await expect(header).not.toContainText('端口监控');
   await expect(header).not.toContainText('抓取任务');
   await expect(header).not.toContainText('运行状态');
