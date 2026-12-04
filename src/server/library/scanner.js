@@ -24,11 +24,12 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
 
   async function scanDir(root, relDir, entries, folder, result, assertRoot) {
     const { artist_id: artistId, rel_path: folderName } = folder;
+    const knownArtists = new Set([folderName]);
     const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
     for (const name of names) {
       if (isRotationSidecar(name)) continue;
       const relPath = rel(relDir, name);
-      const parsed = parseImageName(name);
+      const parsed = parseImageName(name, knownArtists);
       // 573：无法可靠归属的图片 → 不记录、不移动、不改名、不入瀑布流，只进人工核对清单。
       // 非图片元数据文件（如 _name_history.md）不列入。
       if (parsed === null) {

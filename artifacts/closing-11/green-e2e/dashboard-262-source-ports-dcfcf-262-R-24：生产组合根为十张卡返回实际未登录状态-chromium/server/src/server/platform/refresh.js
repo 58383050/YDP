@@ -1,0 +1,184 @@
+// Pixiv 启动查新作业（seq 90/1081 G-CAND-96/R09-FRESH-01；方案卷一 §1.1、§1.3；二审 r4 D4/D5）。
+// - 每启动一轮（组合根 main.js 启动钩子调用一次；页面 F5 不触发新轮——轮次只在进程启动时开启，
+//   轮内去重使重复 startRound 返回同一轮）。无手动查新、无定时每日查新（S09=B）、无新增设置/UI。
+// - 缓存先行：轮次开启即发布缓存展示就绪事实（时间点先于任何在线核验完成——瀑布流不等在线检查；
+//   展示读取面在 B05，本批只落时序事实）。缓存只用于快速展示/安全回退，绝不改写核验状态。
+// - 逐账号一次在线新鲜性核验：目标＝本次启动所管理的每个 Pixiv 画师账号（account 表管理记录；
+//   二审 r4 D4：授权身份 platform_account 只供凭据，不决定核验对象；解绑后自然不再发起）；
+//   6 小时 TTL 即使未过也不构成跳过理由（缓存新鲜度只影响展示，不影响核验发起）。
+// - 同轮去重：去重键＝画师账号 uid（同一稳定目标账号）；在途/已排队核验不重复；
+//   请求凭据来自授权身份（platform_account，组合根注入 authorization 分辨），禁跨账号借用
+//   （端口池资格按授权账号隔离，R09-PORT-01）。
+// - 请求链经端口池唯一分配器（R09-PORT-01 全链路：目录 Ajax 属池内流量）；出口侧线路故障由
+//   pool.run 按核验且当前可用依次换口（上限 4 备）；429 登记 GM-196 冷却不换口；
+//   requires_login 交 login.markSessionInvalid（812 失效事实单点在 login 域）。
+// - 失败处置：未完成核验记为未完成任务交既有合规退避，未完成事实同步落 fact-journal 可读载体
+//   （二审 r4 D5、r5 B2：B06 恢复消费 RUN-04 按行读 JSONL 文件；不虚报完成、不把展示缓存当作核验成功、
+//   不无限同轮齐射——同轮内每个账号最多一次重试尝试，其余交退避）。
+// - 新发现作品经 backfill/admission 唯一准入（594 (1) 同一判定；GM-324/325 门控将来在
+//   admission 上游拦截，B04，本批不建钩子）；不重下原图（页列表 JSON 除外，无字节传输）。
+
+const CACHE_KIND = 'pixiv-profile-all';
+
+function cacheKey(uid) {
+  return `${CACHE_KIND}-${uid}`;
+}
+
+export function createStartupRefresh({
+  db,
+  login,
+  authorization, // 授权身份分辨（组合根注入，D4）：() => { accountUid, cookies } | null
+  clients,
+  pool,
+  governor,
+  backfill,
+  records,
+  publish,
+  journal, // 平台事实日志（D5）：未完成核验事实的唯一可读落盘载体
+  observe = null, // 可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
+                  // 只记录观测事实，不改本文件判定与退避分支（§14.1）
+  now = () => Date.now(),
+}) {
+  let round = null; // 活动轮次状态；null＝无在途轮
+
+  // 目标枚举＝管理记录（account 表画师账号，二审 r4 D4）：不是登录授权身份（platform_account）。
+  // 解绑（行删除）或归档后自然不再发起——枚举即事实，无旁路过滤。
+  function managedAccounts() {
+    return db
+      .prepare(
+        `SELECT account_uid, display_name FROM account
+          WHERE platform = 'P' AND status = 'active' ORDER BY id`,
+      )
+      .all();
+  }
+
+  // 组合根注入缓存治理的在途依赖集合（91 (2)b：有在途核验依赖的缓存条目不回收）。
+  function inFlightCacheKeys() {
+    return round ? [...round.keys] : [];
+  }
+
+  // 单账号一次核验：经池完整请求链；成功→缓存条目更新＋差分准入；失败→按类分流。
+  // 目标＝画师账号（account 表 uid）；凭据＝授权身份（authorization 分辨，仅用于授权，D4）。
+  async function checkAccount(account) {
+    const uid = account.account_uid;
+    const auth = authorization();
+    if (!auth || !auth.cookies) return { ok: false, reason: 'no_credential', retryable: false }; // 交重新授权
+    const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
+    const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
+    const rec = observe?.taskRecorder?.(task) ?? null;
+    const r = await pool.run(task, async (egress) => {
+      const token = rec != null ? rec.attempt(egress.port) : null; // 在途观测（B04 §3.3，不改请求行为）
+      const res = await clients('P').fetchProfileAll(uid, { cookies: auth.cookies, egress });
+      if (rec != null) rec.done(token, res);
+      return res;
+    });
+    if (r.outcome === 'no_eligible_port' || r.outcome === 'cancelled' || r.outcome === 'error') {
+      return { ok: false, reason: r.outcome, retryable: true };
+    }
+    if (r.ok) {
+      const illustIds = r.result.illustIds;
+      governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds });
+      const prevIds = new Set(previous?.value?.illustIds ?? []);
+      const newIds = illustIds.filter((id) => !prevIds.has(id));
+      let admitted = 0;
+      if (newIds.length > 0) {
+        // 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。
+        const newRecords = await records.fetchIllustRecords('P', uid, newIds, auth.accountUid);
+        const result = await backfill.runBackfill('P', async () => newRecords);
+        admitted = result.total;
+      }
+      publish({
+        type: 'refresh_check_completed',
+        platform: 'P',
+        accountUid: uid,
+        total: illustIds.length,
+        newWorks: newIds.length,
+        admitted,
+        at: now(),
+      });
+      return { ok: true, total: illustIds.length, newWorks: newIds.length };
+    }
+    if (r.outcome === 'requires_login') {
+      login.markSessionInvalid('P', auth.accountUid); // 812 失效事实（login 域单点）；本轮不再重试该账号
+      return { ok: false, reason: 'requires_login', retryable: false };
+    }
+    if (r.outcome === 'http_429') {
+      // GM-196 冷却已由 pool.run 按 Retry-After 登记；冷却期内不重发、不齐射——交既有退避。
+      return { ok: false, reason: 'http_429', retryable: false };
+    }
+    // 其余（线路故障换口耗尽、5xx 等）：可重试，交同轮一次重试＋既有退避。
+    return { ok: false, reason: r.outcome, retryable: true };
+  }
+
+  async function drain(state) {
+    while (state.queue.length > 0) {
+      const item = state.queue.shift();
+      const outcome = await checkAccount(item.account);
+      if (outcome.ok) {
+        state.completed.push({ accountUid: item.account.account_uid, ...outcome });
+      } else if (outcome.retryable && item.attempt < 2) {
+        state.queue.push({ account: item.account, attempt: item.attempt + 1 }); // 同轮重试一次
+      } else {
+        state.pending.push({ accountUid: item.account.account_uid, reason: outcome.reason });
+        // D5：未完成事实落可读载体（fact-journal JSONL，B06 恢复消费 RUN-04 按行读文件）——
+        // 不止一次函数调用；round_completed 汇总只报计数，明细单事实单行。
+        journal.append({
+          type: 'refresh_check_pending',
+          platform: 'P',
+          accountUid: item.account.account_uid,
+          reason: outcome.reason,
+        });
+      }
+    }
+    const summary = {
+      startedAt: state.startedAt,
+      completed: state.completed,
+      pending: state.pending,
+    };
+    publish({
+      type: 'refresh_round_completed',
+      completed: summary.completed.length,
+      pending: summary.pending.length,
+      at: now(),
+    });
+    round = null;
+    state.resolveDone(summary);
+  }
+
+  // 开启一轮（每进程启动一次；重复调用去重——在途/已排队核验不重复建）。
+  function startRound() {
+    if (round) return { deduped: true, done: round.done };
+    const accounts = managedAccounts();
+    // 缓存先行（同步发布，先于任何在线核验完成）：旧缓存保持可浏览，这里只报告就绪事实。
+    const withCache = accounts.filter((a) => governor.readResponse(CACHE_KIND, cacheKey(a.account_uid)) != null);
+    publish({
+      type: 'refresh_cache_displayed',
+      platform: 'P',
+      accounts: accounts.length,
+      withCache: withCache.length,
+      at: now(),
+    });
+    const state = {
+      startedAt: now(),
+      queue: accounts.map((a) => ({ account: a, attempt: 1 })),
+      completed: [],
+      pending: [],
+      keys: new Set(accounts.map((a) => cacheKey(a.account_uid))),
+      resolveDone: null,
+    };
+    const done = new Promise((resolve) => {
+      state.resolveDone = resolve;
+    });
+    state.done = done;
+    round = state;
+    void drain(state).catch((err) => {
+      // 防御：drain 内部未预期异常不挂死轮次——以 aborted 收口（核验逐账号已隔离）。
+      round = null;
+      publish({ type: 'refresh_round_aborted', reason: String(err?.message ?? err), at: now() });
+      state.resolveDone({ startedAt: state.startedAt, completed: state.completed, pending: [{ reason: 'aborted' }] });
+    });
+    return { deduped: false, done };
+  }
+
+  return { startRound, inFlightCacheKeys };
+}

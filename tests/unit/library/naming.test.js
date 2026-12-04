@@ -38,6 +38,12 @@ test('566 文件名含旧名或已知旧别名时更新为标准名；无画师�
     replaceArtistName('D_10704654 OldAlias.png', { oldNames: ['OldAlias'], standardName: '标准名' }),
     'D_10704654 标准名.png',
   );
+  for (const name of ['555 p0 artist-2.jpg', '555 p0 artist-2-1.jpg', 'D_888 artist-2.jpg']) {
+    assert.equal(
+      replaceArtistName(name, { oldNames: ['artist-2'], standardName: 'new-name' }),
+      name.replace(/artist-2(?:-1)?/, 'new-name'),
+    );
+  }
   // (2) 无画师名 → 追加标准名
   assert.equal(
     replaceArtistName('144510338 p0.jpg', { oldNames: [], standardName: '标准名' }),

@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { listSubdirs } from './directory.js';
 import {
-  parseImageName, replaceArtistName, dedupeName, isRotationSidecar, rotationSidecarOf,
+  replaceArtistName, dedupeName, isRotationSidecar, rotationSidecarOf,
 } from './naming.js';
 
 // 一层子目录的分组枚举：'' 表示画师目录顶层。D019:36 子目录只作容器，不单独成组记录。
@@ -27,12 +27,9 @@ export function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
   for (const e of entries) {
     if (!e.isFile()) continue;
     if (isRotationSidecar(e.name)) continue;
-    const parsed = parseImageName(e.name);
-    let to = parsed ? replaceArtistName(e.name, { oldNames, standardName }) : null;
-    if (to === null) to = e.name;
     // 565/593 [选择](10)：同名冲突以原始编号＋页码＋格式构造唯一名（新名去重），
     // 保留画师名替换结果，不覆盖既有文件。
-    to = dedupeName(to, taken);
+    const to = dedupeName(replaceArtistName(e.name, { oldNames, standardName }) ?? e.name, taken);
     taken.add(to);
     plan.push({ from: e.name, to });
     if (present.has(rotationSidecarOf(e.name))) {

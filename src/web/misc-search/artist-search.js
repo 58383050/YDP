@@ -84,6 +84,15 @@ export function createSearchSession(deps) {
       return Promise.resolve();
     }
     state.uidHits = uidMatchIds(artists(), text);
+    const id = parseIdentifyId(text);
+    if (id && !id.bare) {
+      state.hits = new Set();
+      if (id.kind === 'account') {
+        state.busy = false;
+        if (revealMatch) nextTick(() => reveal(own));
+        return Promise.resolve();
+      }
+    }
     state.busy = revealMatch;
     return fetch(`/api/artist-panel?q=${encodeURIComponent(text)}`)
       .then((res) => {
@@ -151,6 +160,14 @@ export function createSearchSession(deps) {
     const term = trim(text);
     if (asHttpUrl(term) !== null) return identifyTerm(term, { url: term });
     const id = parseIdentifyId(term);
+    if (id?.kind === 'work' && !id.bare) {
+      return run(null, async (own) => {
+        await local(term, focusId, own);
+        if (fresh(own) && state.error === '' && state.hits.size === 0) {
+          return identifyTerm(term, { text: term });
+        }
+      });
+    }
     if (id && (!id.bare || uidMatchIds(artists(), term).size === 0)) return identifyTerm(term, { text: term });
     return run(null, (own) => local(term, focusId, own));
   }

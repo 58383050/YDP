@@ -1,0 +1,197 @@
+// R-08 启动后台自动改名编排：逐画师独立作业，复用 832 的 renameArtistFolder 事务。
+// 失败只跳过当前画师；成功后经已注入的 publish 发 panel-changed，前端 refreshed GET /artist-panel。
+// 存在性闸按来源判定：每个来源的样本各自解析、各自过闸；跨来源混合不是冲突，同站多 UID／多名才不确定。
+import { parseFileIdentity } from '../library/naming.js';
+import { resolveStandardName } from '../identity/names.js';
+
+const WORKS_PER_SOURCE = 2;
+
+function representativeWorks(library, artistId) {
+  const perSource = new Map();
+  for (const file of library.repo.listFiles(artistId)) {
+    // 只有盘上实际存在的文件可作改名样本；已移走的历史行不驱动反查与改名。
+    if (!file.present) continue;
+    const identity = parseFileIdentity(file.rel_path.split('/').pop());
+    if (!identity || !identity.sourcePid) continue;
+    const list = perSource.get(identity.source) ?? [];
+    if (list.length >= WORKS_PER_SOURCE) continue;
+    if (list.some((item) => item.sourcePid === identity.sourcePid)) continue;
+    list.push(identity);
+    perSource.set(identity.source, list);
+  }
+  return [...perSource.values()].flat();
+}
+
+async function collectSamples({ artistId, folder, works, resolveNames, exists }) {
+  const samples = new Map();
+  for (const work of works) {
+    const resolved = await resolveNames({ artistId, source: work.source, workId: work.sourcePid });
+    const names = (resolved?.names ?? []).map((item) => item?.name);
+    if (work.source === 'P') names.push(resolved?.observation?.name);
+    const sample = {
+      source: work.source,
+      names: new Set(names.filter(Boolean).map(String)),
+      uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
+      observation: resolved?.observation ?? null,
+      port: resolved?.port ?? null,
+      error: resolved?.ok ? null : resolved?.reason ?? 'temporary',
+    };
+    if (sample.uid === '') sample.error = 'artist_uncertain';
+    if (!sample.error && sample.names.size === 1 && sample.names.has(folder)) {
+      const verdict = await judgeSample({ sample, artistId, exists });
+      if (verdict?.verdict === 'present' && verdict.name === folder) return null;
+    }
+    const previous = samples.get(work.source);
+    if (!previous) {
+      samples.set(work.source, sample);
+      continue;
+    }
+    previous.error ??= sample.error;
+    if (!resolved?.ok) continue;
+    previous.port ??= sample.port;
+    for (const name of sample.names) previous.names.add(name);
+    if (sample.uid != null) {
+      if (previous.uid != null && previous.uid !== sample.uid) previous.error ??= 'artist_uncertain';
+      previous.uid = sample.uid;
+      previous.observation ??= sample.observation;
+    }
+  }
+  return [...samples.values()];
+}
+
+// R-07：P 的缺失结论只认本画师已绑定账号的 UID；外来 UID 返回 null。
+function boundPixivUid(identityRepo, artistId, uid) {
+  const value = String(uid ?? '');
+  if (!value) return null;
+  const bound = (identityRepo.listAccounts?.(artistId) ?? [])
+    .some((account) => account.platform === 'P' && String(account.accountUid) === value);
+  return bound ? value : null;
+}
+
+// R-07：Y/D 的缺失结论只认本画师已绑定的同名来源。
+function isBoundName(identityRepo, artistId, source, name) {
+  if (!name) return false;
+  return identityRepo.currentSourceNames?.(artistId)?.[source.toLowerCase()] === name;
+}
+
+async function judgeSample({ sample, artistId, exists }) {
+  // 闸是改名前置条件：未注入时任何平台都不得以样本自带信息放行。
+  if (!exists) return { verdict: 'uncertain', reason: 'no_gate' };
+  if (sample.names.size > 1) return { verdict: 'uncertain', reason: 'conflicting_names' };
+  const name = [...sample.names][0] ?? '';
+  if (sample.source === 'P') {
+    const observation = sample.observation;
+    if (observation?.verdict === 'present') {
+      return { verdict: 'present', name: observation.name || name };
+    }
+    if (observation?.verdict === 'absent') {
+      return exists({
+        artistId,
+        platform: 'P',
+        uid: sample.uid,
+        name,
+        port: sample.port,
+        initialObservation: observation,
+      });
+    }
+    return { verdict: 'uncertain', reason: observation?.reason ?? 'strict_check_unavailable' };
+  }
+  if (!name) return { verdict: 'uncertain', reason: 'missing_name' };
+  return exists({ artistId, platform: sample.source, name, port: sample.port });
+}
+
+function standardName(verdicts, identityRepo, artistId) {
+  // R-08「取站点当前名」：选名快照只放本轮通过闸的来源名；未在本轮采样、未过闸的库存名
+  // 可能是改名前的旧值，不参与选名。ywiki 是身份库既有事实，在同一轮有来源通过闸时参与
+  //（能到本函数即已至少一个来源 present，不另设重复判定）。
+  const snapshot = {};
+  for (const item of verdicts) {
+    if (item.name) snapshot[item.source.toLowerCase()] = item.name;
+  }
+  const wiki = identityRepo.currentSourceNames?.(artistId)?.ywiki;
+  if (wiki) snapshot.ywiki = wiki;
+  const chosen = resolveStandardName(snapshot, identityRepo.nameSourceOrder());
+  return { name: chosen.name, source: chosen.source };
+}
+
+export function createStartupArtistRename({
+  identityRepo,
+  library,
+  resolveNames,
+  publish,
+  exists,
+  markUnavailable,
+  logger = () => {},
+}) {
+  async function renameOne(artistId, folder) {
+    const works = representativeWorks(library, artistId);
+    if (works.length === 0) return { artistId, from: folder, reason: 'no_local_sample' };
+    const samples = await collectSamples({ artistId, folder, works, resolveNames, exists });
+    if (!samples) return { artistId, from: folder, reason: 'unchanged' };
+    const verdicts = [];
+    let absent = false;
+    let resolveFailure = null;
+    let uncertain = false;
+    for (const sample of samples) {
+      if (sample.error) {
+        resolveFailure ??= sample.error;
+        continue;
+      }
+      const verdict = await judgeSample({ sample, artistId, exists });
+      if (verdict?.verdict === 'absent') {
+        // R-07 二态落地：确认缺失 → 与本轮判定同一来源身份的作品行置 unavailable_confirmed。
+        // 身份不是本画师已绑定来源时不落写：别人的缺失结论不改本画师的行。
+        absent = true;
+        const name = [...sample.names][0] ?? '';
+        const uid = sample.source === 'P' ? boundPixivUid(identityRepo, artistId, sample.uid) : null;
+        const own = sample.source === 'P' ? uid != null : isBoundName(identityRepo, artistId, sample.source, name);
+        if (own) await markUnavailable({ artistId, platform: sample.source, uid });
+        continue;
+      }
+      if (verdict?.verdict !== 'present') {
+        uncertain = true;
+        continue;
+      }
+      verdicts.push({ source: sample.source, name: verdict.name || [...sample.names][0] || '' });
+    }
+    if (resolveFailure) return { artistId, from: folder, reason: resolveFailure };
+    if (uncertain) return { artistId, from: folder, reason: 'artist_uncertain' };
+    if (absent) return { artistId, from: folder, reason: 'artist_absent' };
+    const chosen = standardName(verdicts, identityRepo, artistId);
+    if (!chosen.name) return { artistId, from: folder, reason: 'no_standard_name' };
+    if (folder === chosen.name) return { artistId, from: folder, reason: 'unchanged' };
+    const previous = identityRepo.currentName(artistId) ?? folder;
+    const applyIdentity = () => {
+      identityRepo.setSourceName(artistId, chosen.source.toLowerCase(), chosen.name);
+      identityRepo.setCurrentName(artistId, chosen.name, chosen.source.toLowerCase());
+    };
+    const result = library.renamer.renameArtistFolderWithIdentity({
+      artistId,
+      standardName: chosen.name,
+      oldNames: [folder, previous],
+      applyIdentity,
+    });
+    if (!result?.ok) return { artistId, from: folder, reason: result?.error ?? 'rename_failed' };
+    if (result.renamed === false) return { artistId, from: folder, reason: 'unchanged' };
+    publish?.({ kind: 'artist-rename', artistId, from: folder, to: chosen.name });
+    return { artistId, from: folder, to: chosen.name, renamed: true };
+  }
+
+  async function run() {
+    const summary = { renamed: 0, skipped: [] };
+    for (const folder of library.repo.listFolders()) {
+      const artistId = folder.artist_id;
+      try {
+        const outcome = await renameOne(artistId, folder.rel_path);
+        if (outcome.renamed) summary.renamed += 1;
+        else if (outcome.reason !== 'unchanged') summary.skipped.push(outcome);
+      } catch (err) {
+        summary.skipped.push({ artistId, from: folder.rel_path, reason: err?.message ?? 'rename_failed' });
+      }
+    }
+    for (const skip of summary.skipped) logger(`artist rename skipped: ${skip.artistId} ${skip.reason}`);
+    return summary;
+  }
+
+  return { run };
+}

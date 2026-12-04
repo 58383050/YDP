@@ -1,0 +1,301 @@
+// 端口观测（B04 M3；方案 §3.3/§8.6/§11 P8）。职责两半：
+// 1. 记录面：record/completeObservation 经 crawl/repository.js 唯一写者落 port_observation
+//    （本文件不持 SQL，§3.2-1）；taskRecorder(task) 供组合根注入 refresh/backfill 的可选
+//    记录回调——一次 pool.run 请求链的逐次尝试共享同一 chainId，换口表现为同链跨端口行
+//    （236 切换 L 级分类与 234 切换结果四态的唯一证据载体）。
+// 2. seq 239 出口观测登记链：启动窗逐候选口经既有 http-get（egress:{kind:'port'}）做一次
+//    出口观测，取得可验证出口事实＝真实出口公网 IP；可验证且无冲突 → 经池既有 setExitMapping
+//    （唯一登记口，本批为其首个生产调用方）登记；同一出口 IP 已被他口占用 → 该口不登记
+//    ＋冲突证据行落表；观测失败/回显不可解析 → 不登记（exitKey 保持 null，隔离三态未知，
+//    由既有资格链判整口待确认并暂停——不建第二套资格判定，不新增池读取面）。
+//    观测目标＝公网出口回显端点（[选择] §11 P8，组合根注入 echoUrl）；
+//    port-observer.js 已登记入出网白名单（egress-whitelist.test.js，与各批同法）。
+// 节点身份（node_ref）三态门控＝节点映射证据：本批无映射事实源，记录面不编造节点名；
+// 展示推导在 port-observer-query.js（本批无别名 → 「当前节点未知」）。
+// 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
+// → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
+import { LIMITS } from '../platform/limits.js';
+import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
+import { httpGet } from '../platform/http-get.js';
+import {
+  buildPortView,
+  buildRuntimeView,
+} from './port-observer-query.js';
+
+const EXIT_CHECK_KIND = 'exit-check';
+
+// 239：公网单播 IPv4 判定。唯一口径＝IANA「IPv4 特殊用途地址登记」中的非全局可达段全表
+//（私网/回环/链路本地/CGNAT/协议分配/TEST-NET/基准测试/组播/保留/本网络）——特殊用途段内
+// 的地址不可能是可验证的真实出口公网 IP，与不可解析同样归入「可验证不足」。
+const NON_PUBLIC_V4 = [
+  [0x00000000, 8], // 0/8 本网络（this network）
+  [0x0A000000, 8], // 10/8 私网
+  [0x64400000, 10], // 100.64.0.0/10 共享地址空间（CGNAT）
+  [0x7F000000, 8], // 127.0.0.0/8 回环
+  [0xA9FE0000, 16], // 169.254.0.0/16 链路本地
+  [0xAC100000, 12], // 172.16.0.0/12 私网
+  [0xC0000000, 24], // 192.0.0.0/24 IETF 协议分配
+  [0xC0000200, 24], // 192.0.2.0/24 TEST-NET-1
+  [0xC0586300, 24], // 192.88.99.0/24 6to4 中继任播（已废弃）
+  [0xC0A80000, 16], // 192.168.0.0/16 私网
+  [0xC6120000, 15], // 198.18.0.0/15 基准测试
+  [0xC6336400, 24], // 198.51.100.0/24 TEST-NET-2
+  [0xCB007100, 24], // 203.0.113.0/24 TEST-NET-3
+  [0xE0000000, 4], // 224.0.0.0/4 组播
+  [0xF0000000, 4], // 240/4 保留（含 255.255.255.255 广播）
+];
+
+function isPublicIpv4([a, b, c, d]) {
+  const value = ((a << 24) | (b << 16) | (c << 8) | d) >>> 0;
+  return !NON_PUBLIC_V4.some(([base, bits]) => {
+    const mask = (0xFFFFFFFF << (32 - bits)) >>> 0;
+    return ((value & mask) >>> 0) === base;
+  });
+}
+
+export function createPortObserver({
+  repository,
+  pool,
+  clock = () => Date.now(),
+  echoUrl, // 公网出口回显端点（组合根注入；测试注入本地假回显，§11 P8）
+  publish = () => {}, // SSE crawl-changed 发布回调（组合根注入；观测事实变更提示）
+  isolationAccountUid = () => null, // 隔离比对账号（组合根注入：授权身份 uid）
+  cacheStats = () => ({ entries: 0, unreadable: 0 }), // 263 缓存健康读面（组合根注入 cache-governor 只读统计）
+  candidates = LIMITS.PORT_CANDIDATES, // 候选口（缺省＝既有导出常量）
+  runStart = clock(), // 本运行起点（219/224 过期判定、220/221「本次运行」口径的唯一边界）
+  probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
+                   // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
+}) {
+  // ---- 记录面（唯一写者＝repository）----
+
+  // 追加一条观测（kind: 'request' | 'exit-check'；outcome: pending/ok/4xx/429/network_error）。
+  // 发布 crawl-changed（载荷＝变了什么提示，不推全量；§5.2 单事件类，前端重取对应 GET）。
+  function record(entry) {
+    const id = repository.appendPortObservation({
+      port: entry.port,
+      ts: entry.ts ?? clock(),
+      kind: entry.kind,
+      outcome: entry.outcome,
+      status: entry.status ?? null,
+      nodeRef: entry.nodeRef ?? null,
+      exitIp: entry.exitIp ?? null,
+      verified: entry.verified ?? 0,
+      detail: entry.detail ?? null,
+    });
+    publish({ kind: 'port-observation', port: entry.port });
+    return id;
+  }
+
+  // 236 L1→L2/L3：pending 行翻转最终结果（同一观测的完成步；226 一行错误摘要在此脱敏收口——
+  // 写入侧只存去敏摘要，不含 Cookie/代理认证/令牌/完整代理 URL，246 断言对象）。
+  function completeObservation(id, patch) {
+    const updated = repository.completePortObservation(id, {
+      outcome: patch.outcome,
+      status: patch.status ?? null,
+      detail: patch.detail ?? null,
+    });
+    if (updated != null) publish({ kind: 'port-observation', port: updated.port });
+    return updated;
+  }
+
+  // 请求链记录器：组合根注入 refresh/backfill（§3.3 可选记录回调，不改其判定与退避分支）。
+  // attempt(port) 在请求发出时落 pending 行（在途证据＋L1 待判定态）；
+  // done(token, res) 在该次尝试拿到真实结果时翻转（res＝适配器返回，含 outcome/status/retryAfter）。
+  function taskRecorder(task) {
+    const chainId = `chain-${clock()}-${Math.random().toString(36).slice(2, 8)}`;
+    return {
+      attempt(port) {
+        return record({
+          port,
+          kind: 'request',
+          outcome: 'pending',
+          detail: { chainId, kind: task?.kind ?? null, category: task?.category ?? null, batchCount: task?.batchCount ?? null },
+        });
+      },
+      done(token, res) {
+        if (token == null) return;
+        const outcome = res == null ? 'network_error' : mapOutcome(res);
+        completeObservation(token, {
+          outcome,
+          status: res?.status ?? null,
+          detail: {
+            chainId,
+            kind: task?.kind ?? null,
+            category: task?.category ?? null,
+            batchCount: task?.batchCount ?? null,
+            // 246 脱敏：只存错误类摘要，不透传任何凭据/密钥/完整代理 URL。
+            error: outcome === 'ok' ? null : errorSummary(res),
+            retryAfter: res?.headers?.retryAfter ?? null,
+          },
+        });
+      },
+    };
+  }
+
+  function mapOutcome(res) {
+    if (res?.errorKind != null) return 'network_error';
+    if (res?.status == null) return 'network_error';
+    if (res.status === 429) return '429';
+    // E13：4xx 与 5xx 分开归类——服务端错误不得计入 4xx（统计与显示口径一致）。
+    if (res.status >= 500) return '5xx';
+    if (res.status >= 400) return '4xx';
+    return 'ok';
+  }
+
+  function errorSummary(res) {
+    if (res?.errorKind != null) return `network ${res.errorKind}`;
+    if (res?.status != null) return `HTTP ${res.status}`;
+    return 'unknown error';
+  }
+
+  // ---- seq 239 出口观测登记链（启动窗；先于资格核验）----
+
+  // 已登记出口（唯一登记事实读面＝repository 落表行；比对不读池内部）。
+  function registeredExits() {
+    const map = new Map();
+    for (const row of repository.latestVerifiedExitPerPort()) {
+      map.set(row.port, { ip: row.exit_ip, at: row.ts });
+    }
+    return map;
+  }
+
+  // 单口探测（并行发起点）：只发出网请求并归一失败形态，不做登记决策
+  // （决策在 observeExits 内按候选口序串行裁决——同一出口 IP 的占用判定必须确定）。
+  async function probeOneExit(port) {
+    try {
+      return await probe(echoUrl, { timeoutMs: 8000, egress: { kind: 'port', port } });
+    } catch {
+      return { ok: false, errorKind: 'connection', status: 0, body: '' };
+    }
+  }
+
+  // 239：可验证出口公网 IP 的解析——形状合法且必须是公网单播地址。
+  // 非法段值（999.…）、私网/回环/链路本地/保留段都不是「真实出口公网 IP」，
+  // 与不可解析同样归入「可验证不足 → 不登记 → 待确认并暂停」。
+  function parseExitIp(body) {
+    const text = String(body ?? '').trim();
+    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(text);
+    if (m == null) return null;
+    const octets = m.slice(1).map(Number);
+    if (octets.some((n) => n > 255)) return null;
+    return isPublicIpv4(octets) ? text : null;
+  }
+
+  // 单口登记决策（串行；takenExits 由调用方在同一串行流程内累计，无并发窗口）。
+  function decideExitRegistration(port, res, takenExits) {
+    const ip = res.ok ? parseExitIp(res.body) : null;
+    if (ip == null) {
+      // 239：可验证不足 → 不登记（exitKey 保持 null → 既有资格链判待确认并暂停）＋观测行留痕。
+      record({
+        port,
+        kind: EXIT_CHECK_KIND,
+        outcome: res.ok ? '4xx' : 'network_error',
+        status: res.ok ? res.status : null,
+        detail: { error: res.ok ? 'exit echo unparseable' : `network ${res.errorKind ?? 'connection'}` },
+      });
+      return { port, registered: false, ip: null };
+    }
+    const owner = takenExits.get(ip);
+    if (owner != null && owner !== port) {
+      // 239：同一出口 IP 已被他口占用 → 不登记＋冲突证据行（「保存冲突证据」）。
+      record({
+        port,
+        kind: EXIT_CHECK_KIND,
+        outcome: 'ok',
+        exitIp: ip,
+        verified: 0,
+        detail: { conflictWith: owner, error: `exit ip already owned by port ${owner}` },
+      });
+      return { port, registered: false, ip, conflictWith: owner };
+    }
+    // 可验证且无冲突：池既有 setExitMapping 唯一登记口（exitKey＝出口 IP，池单键语义）。
+    pool.setExitMapping(port, ip);
+    record({ port, kind: EXIT_CHECK_KIND, outcome: 'ok', exitIp: ip, verified: 1 });
+    takenExits.set(ip, port);
+    return { port, registered: true, ip };
+  }
+
+  // 逐候选口观测：并行探测（每口独立出网，最慢口决定窗口）＋按候选口序串行裁决登记。
+  // 并行完成序不得影响登记/冲突判定（seq 239 同 IP 占用判定的确定性）。
+  // 返回逐口结果（断言载体：登记/冲突/失败三类样本）。
+  async function observeExits() {
+    const taken = new Map(registeredExits());
+    const probes = await Promise.all(candidates.map((port) => probeOneExit(port)));
+    const results = probes.map((res, i) => decideExitRegistration(candidates[i], res, taken));
+    publish({ kind: 'exit-observation' });
+    return results;
+  }
+
+  // ---- 只读视图（跨域消费面；S04 经 GET /api/dashboard/* 读取）----
+
+  // 本运行观测行全量读取（E03：统计与详情都不得被条数上限截断；口径边界由 runStart 决定，
+  // 不是采样上限）。本运行前的历史只补每口最近一行——219 的「最后可信数值＋更新时间」
+  // 与 235 的过期节点分支需要它，且每口至多一行，规模有界。
+  function loadRows() {
+    return repository.listPortObservations({ since: runStart, limit: null });
+  }
+
+  // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
+  function portsView({ now = clock() } = {}) {
+    const allRows = loadRows();
+    const latestBefore = repository.latestObservationPerPort();
+    const accountUid = isolationAccountUid();
+    const exits = registeredExits();
+    const conflicts = new Map(repository.latestConflictPerPort().map((r) => [r.port, r]));
+    const candidateSet = new Set(candidates);
+    const otherPorts = new Set([...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port)]);
+    const hasActiveWork = repository.countActiveCrawlTasks() > 0;
+    const build = (port) => {
+      const rows = allRows.filter((r) => r.port === port);
+      const last = latestBefore.get(port);
+      if (last != null && !rows.some((r) => r.id === last.id)) rows.push(last);
+      rows.sort((a, b) => b.ts - a.ts || b.id - a.id);
+      const shared = pool.exitSharedWithOtherAccount(port, accountUid);
+      const view = buildPortView({
+        port,
+        rows,
+        allRows,
+        runStart,
+        now,
+        exit: exits.has(port) ? { ip: exits.get(port).ip, at: exits.get(port).at } : null,
+        conflict: conflicts.has(port)
+          ? {
+              ip: conflicts.get(port).exit_ip,
+              at: conflicts.get(port).ts,
+              conflictWith: conflicts.get(port).detail?.conflictWith ?? null, // 239 冲突证据（被他口占用）
+            }
+          : null,
+        isolation: shared == null ? 'unknown' : shared ? 'shared' : 'unique',
+        hasActiveWork,
+      });
+      return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null };
+    };
+    return {
+      asOf: now,
+      // PT01=C / R-26：Pixiv 候选口独立分组，其他组含指定的 Y/D 端口及已有观测的其他出口。
+      pixiv: [...candidateSet].sort((a, b) => a - b).map(build),
+      other: [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
+    };
+  }
+
+  // GET /api/dashboard/runtime（134/263/268 只读视图）：全局请求计数＋调度异常＋缓存健康。
+  function runtimeView({ now = clock() } = {}) {
+    const rows = loadRows();
+    const taskStates = repository.countTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable']);
+    return buildRuntimeView({
+      rows,
+      runStart,
+      now,
+      taskStates,
+      cacheStats: cacheStats(),
+    });
+  }
+
+  return {
+    record,
+    taskRecorder,
+    observeExits,
+    portsView,
+    runtimeView,
+  };
+}

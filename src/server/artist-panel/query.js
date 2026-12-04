@@ -9,6 +9,7 @@ import { statSync } from 'node:fs';
 import { hoverNames, searchArtists } from '../identity/names.js';
 import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
+import { parseIdentifyId } from '../../shared/identify-id.js';
 
 function folderModifiedAt(folderPath) {
   if (folderPath === null) return null;
@@ -21,7 +22,7 @@ function folderModifiedAt(folderPath) {
   }
 }
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf, artistIdsForWork } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
@@ -90,7 +91,11 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   // R17：匹配语义只有一份（names.js → repository.searchArtists 的单条 SQL）；
   // 侧栏只消费命中 id 集合，不再自行按名称字段过滤。
   let artists = rows;
-  if (needle) {
+  const id = parseIdentifyId(needle);
+  if (id?.kind === 'work' && !id.bare) {
+    const hits = artistIdsForWork(id);
+    artists = rows.filter((row) => hits.has(row.artistId));
+  } else if (needle) {
     const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));
     // 354/355 列表面：拼音派生只对真实中文显示名称（row.name）生效；有效别名/平台名
     // 已在 searchArtists 的普通文本包含里命中，不再派生拼音（授权边界，不扩大语义）。

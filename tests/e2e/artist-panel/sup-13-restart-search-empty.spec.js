@@ -10,6 +10,7 @@ import { writeBinding } from '../../../src/server/identity/binding.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { persistentSnapshot, seedCrawlDownloadAndPrefs } from '../../integration/artist-panel/_persistent-snapshot.js';
 
 function withDb(root, read) {
@@ -70,6 +71,10 @@ function seed(root) {
     review.addDecision({ itemId: item.id, verdict: 'confirm' });
     review.setItemStatus(item.id, 'resolved');
     seedCrawlDownloadAndPrefs(db, libraryRoot(root), normal);
+    // The downloaded file already belongs to this artist before the startup scan.
+    const library = createLibraryRepository(db);
+    const [downloaded] = library.listFiles(normal);
+    library.upsertFolder({ artistId: normal, relPath: path.posix.dirname(downloaded.rel_path) });
     return { normal, exceptional };
   });
 }

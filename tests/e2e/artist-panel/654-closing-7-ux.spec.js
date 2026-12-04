@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect, shot } from '../fixtures/proof.js';
-import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
+import sharp from 'sharp';
+import { PNG_2PX, startWaterfallEnv } from '../fixtures/waterfall-env.js';
 import { fakePlatform835, pointAdaptersAt } from '../../unit/b12/_835-platform.js';
 
 for (const { name, id, edge, inside } of [
@@ -55,14 +56,21 @@ for (const { name, id, edge, inside } of [
 
 test('654 空库及已有库可导入配置目录，并从本地作品号反查画师', async ({ page }, testInfo) => {
   const cleanup = [];
-  const platform = await fakePlatform835({ after: (close) => cleanup.push(close) });
+  const platform = await fakePlatform835({ after: (close) => cleanup.push(close) }, {
+    data: {
+      illust: { 5550: { userId: '9001', userName: '画师甲' } },
+      dPosts: { 8880: { tag_string_artist: '画师甲' } },
+    },
+  });
   const env = await startWaterfallEnv({ identifyBaseUrl: platform.origin });
   try {
     pointAdaptersAt(env.db, platform.origin);
     fs.mkdirSync(env.libRoot, { recursive: true });
     const scans = [];
+    const remote = [];
     page.on('request', (request) => {
       if (request.url().endsWith('/api/library/rescan')) scans.push(request.method());
+      if (request.url().endsWith('/api/identify')) remote.push(request.postDataJSON());
     });
     await page.goto(env.baseUrl);
     await page.getByTestId('panel-toggle').click();
@@ -71,12 +79,19 @@ test('654 空库及已有库可导入配置目录，并从本地作品号反查�
     const lookup = page.getByRole('button', { name: '本地反查', exact: true });
     const search = page.getByTestId('panel-search');
     await expect(openImport).toBeVisible();
-    await lookup.click();
-    await expect(search).toBeFocused();
-    await expect(page.getByText('输入本地图片的作品号', { exact: false })).toBeVisible();
-    for (const [index, name] of ['本地画师甲', '本地画师乙'].entries()) {
-      await expect(lookup).toBeVisible();
-      fs.mkdirSync(path.join(env.libRoot, name));
+    await expect(lookup).toHaveCount(0);
+    for (const [index, name] of ['artist-2', '本地画师乙'].entries()) {
+      const folder = path.join(env.libRoot, name);
+      fs.mkdirSync(folder);
+      if (index === 0) {
+        const jpeg = await sharp(PNG_2PX).jpeg().toBuffer();
+        for (const fileName of [
+          '555 p0 artist-2.jpg', '555 p0 artist-2-1.jpg', 'D_888 artist-2.jpg',
+          'D_1234 artist-2.jpg', 'D_890 artist-2-2.jpg', 'yande.re 1234.jpg',
+        ]) {
+          fs.writeFileSync(path.join(folder, fileName), jpeg);
+        }
+      }
       await openImport.click();
       await expect(page.getByTestId('local-library-root')).toHaveText(env.libRoot);
       expect(scans).toHaveLength(index);
@@ -84,20 +99,52 @@ test('654 空库及已有库可导入配置目录，并从本地作品号反查�
       const scanned = page.waitForResponse((response) =>
         response.url().endsWith('/api/library/rescan') && response.request().method() === 'POST');
       await page.getByRole('button', { name: '扫描并导入' }).click();
-      expect(await (await scanned).json()).toMatchObject({ scan: { added: [name] } });
+      expect(await (await scanned).json()).toMatchObject({ scan: { added: [name], unattributed: [] } });
       await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
       await page.getByRole('button', { name: '关闭目录导入' }).click();
     }
     expect(scans).toEqual(['POST', 'POST']);
-    await lookup.click();
-    await expect(search).toBeFocused();
-    await search.fill('pid555');
+    const otherArtist = env.identityRepo.listArtists().find(({ id }) =>
+      env.identityRepo.currentName(id) === '本地画师乙');
+    env.identityRepo.addAccount({ artistId: otherArtist.id, platform: 'P', accountUid: '555' });
+    await page.reload();
+    if (!(await search.isVisible())) await page.getByTestId('panel-toggle').click();
+    const owner = page.getByRole('button', { name: 'artist-2', exact: true });
+    const other = page.getByRole('button', { name: '本地画师乙', exact: true });
+    const submit = page.getByTestId('panel-search-submit');
+    for (const term of ['pid555', 'yid1234', 'did888', 'did890']) {
+      await search.fill(term);
+      await expect(other).toHaveCount(0);
+      await expect(owner).toBeVisible();
+      await search.press('Enter');
+      await expect(owner).toBeVisible();
+      await expect(submit).toBeEnabled();
+      expect(remote).toHaveLength(0);
+    }
+    await shot(testInfo, page, '本地作品号命中画师');
+    await search.fill('uid555');
+    await expect(owner).toHaveCount(0);
+    await expect(other).toBeVisible();
+    expect(remote).toHaveLength(0);
+    const crossSite = page.waitForResponse((response) =>
+      new URL(response.url()).searchParams.get('q') === 'pid1234');
+    await search.fill('pid1234');
+    expect(await (await crossSite).json()).toMatchObject({ artists: [] });
+    await search.fill('pid5550');
     const identified = page.waitForResponse((response) =>
       response.url().endsWith('/api/identify') && response.request().method() === 'POST');
     await search.press('Enter');
     expect(await (await identified).json()).toMatchObject({ outcome: 'ok', candidates: [{ accountUid: '9001' }] });
+    expect(remote).toEqual([{ text: 'pid5550' }]);
     await expect(page.getByTestId('search-candidates')).toBeVisible();
-    await shot(testInfo, page, '本地作品号反查结果');
+    await shot(testInfo, page, '本地未命中后提交-Pixiv');
+    await search.fill('did8880');
+    const danbooru = page.waitForResponse((response) => response.url().endsWith('/api/identify'));
+    await submit.click();
+    expect(await (await danbooru).json()).toMatchObject({ outcome: 'ok', candidates: [{ accountUid: '601' }] });
+    expect(remote).toEqual([{ text: 'pid5550' }, { text: 'did8880' }]);
+    await expect(page.getByTestId('search-candidates')).toBeVisible();
+    await shot(testInfo, page, '本地未命中后提交-Danbooru');
   } finally {
     await env.close();
     for (const close of cleanup.reverse()) await close();

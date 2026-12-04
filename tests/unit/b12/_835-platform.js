@@ -5,6 +5,8 @@ import { listenFree } from '../../integration/_listen.js';
 import { identityFixture } from '../../integration/identity/_fixture.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
+import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 
@@ -94,7 +96,7 @@ export function pointAdaptersAt(db, origin) {
   for (const source of ['P', 'Y', 'D']) statement.run(origin, source);
 }
 
-// 真实 POST /api/identify：真实身份库 + 真实平台客户端工厂 + 本地假平台 socket。
+// 真实侧栏本地查找与 POST /api/identify：临时库 + 平台客户端工厂 + 本地假平台 socket。
 export async function identifyApp(t, { mode = 'ok', data, adapterOrigin, fetchGet } = {}) {
   const { db, repo } = identityFixture(t);
   const platform = await fakePlatform835(t, { mode, data });
@@ -106,7 +108,9 @@ export async function identifyApp(t, { mode = 'ok', data, adapterOrigin, fetchGe
         baseUrl: platform.origin,
         clientFor: createPlatformClientFactory(db),
         fetchGet,
-      }), ...createIdentityRoutes({ repo })],
+      }), ...createIdentityRoutes({ repo }), ...createPanelRoutes({
+        repo, artistIdsForWork: createLibraryRepository(db).artistIdsForWork,
+      })],
       staticRoot: null,
     }),
   );

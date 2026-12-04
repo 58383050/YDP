@@ -25,6 +25,7 @@ test('835 空库直接收录六种输入，重复识别已绑定账号不再建�
       uidMatchIds,
       artists: () => [],
       refresh: () => {},
+      nextTick: () => {},
       fetch: (path, options) => fetch(base + path, options),
     });
     const input = term === 'profile' ? `${platform.origin}/profile/P/12345` : term;
@@ -56,6 +57,7 @@ test('835 空库或显式新建时，多候选待人工确认，未知结果不�
     uidMatchIds,
     artists: () => [],
     refresh: () => {},
+    nextTick: () => {},
     fetch: (path, options) => fetch(base + path, options),
   });
   await search.submit('did999');
@@ -73,6 +75,7 @@ test('835 空库或显式新建时，多候选待人工确认，未知结果不�
     uidMatchIds,
     artists: () => [{ artistId: existingId, accounts: [] }],
     refresh: () => {},
+    nextTick: () => {},
     fetch: (path, options) => fetch(base + path, options),
   });
   await populatedSearch.submit('yid777');
@@ -113,6 +116,7 @@ test('640/835 来源管理首次绑定默认勾选，取消勾选后绑定及重
     uidMatchIds,
     artists: () => [],
     refresh: () => {},
+    nextTick: () => {},
     fetch: (path, options) => fetch(base + path, options),
   });
   await search.submit('yid777');
@@ -159,6 +163,7 @@ test('640 已移除搜索建档的编号复用后，确认文件夹画师的来�
     uidMatchIds,
     artists: () => [],
     refresh: () => {},
+    nextTick: () => {},
     fetch: (path, options) => fetch(base + path, options),
   });
   await search.submit('yid777');
@@ -185,7 +190,6 @@ test('835 侧栏紧凑前缀和裸 PID 走真实识别端点，保留 URL 与本
     nextTick: () => {},
     fetch(path, options) {
       requests.push(path);
-      if (path.startsWith('/api/artist-panel?')) return Promise.resolve(Response.json({ artists: [] }));
       return fetch(base + path, options);
     },
   });
@@ -222,7 +226,6 @@ test('835 紧凑文本保持唯一自动关联、多候选待确认、未识别�
     refresh: () => {},
     fetch(path, options) {
       requests.push({ path, body: options?.body && JSON.parse(options.body) });
-      if (path.startsWith('/api/artist-panel?')) return Promise.resolve(Response.json({ artists: [] }));
       return fetch(base + path, options);
     },
     nextTick: () => {},

@@ -63,8 +63,6 @@ export function filterRows(rows, panelMode, searchIds, exceptionIds) {
   return rows.filter((row) => searchIds.has(row.artistId));
 }
 
-const artistNames = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
-
 function sortRows(list, sort) {
   return [...list].sort((a, b) => {
     if (sort === 'date') {
@@ -72,7 +70,7 @@ function sortRows(list, sort) {
       const byDate = (b.folderModifiedAt ?? -Infinity) - (a.folderModifiedAt ?? -Infinity);
       if (byDate) return byDate;
     }
-    return artistNames.compare(a.name, b.name);
+    return a.nameRank - b.nameRank;
   });
 }
 

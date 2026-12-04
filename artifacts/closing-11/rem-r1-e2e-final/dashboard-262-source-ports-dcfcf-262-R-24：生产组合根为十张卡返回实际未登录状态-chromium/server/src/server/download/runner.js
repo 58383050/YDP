@@ -1,0 +1,135 @@
+// 下载执行循环（713/714/715/R3）：独立图片任务并行；失败持续自动重试；无暂停/取消入口。
+import { withExtension } from './naming.js';
+import { discardUnreadable } from './unreadable.js';
+
+export function createRunner({
+  repo,
+  transfer,
+  write,
+  schedule,
+  clock,
+  runEpoch,
+  concurrency = 4,
+  retryDelayMs = 3000,
+  targetPathFor = (task) => task.original_rel_path ?? task.target_rel_path,
+  onWritten,
+  onProgressClear,
+  onUnreadable,
+  onTaskSettled,
+  isImportPending = () => false,
+  observeActivity,
+}) {
+  let active = 0;
+  let started = false;
+  const readyRetries = new Map();
+
+  function pump() {
+    if (!started || isImportPending()) return;
+    for (const [id, retry] of readyRetries) {
+      readyRetries.delete(id);
+      retry();
+    }
+    while (active < concurrency) {
+      const task = repo.nextPending();
+      if (!task) break;
+      if (task.run_epoch != null && Number(task.run_epoch) !== Number(runEpoch)) continue;
+      if (!repo.markRunning(task.id, clock())) continue;
+      active += 1;
+      run(task);
+    }
+  }
+
+  async function safeDiscard(staged) {
+    try {
+      await staged?.discard();
+    } catch {
+      /* 临时文件清理异常不得阻断任务状态流转与自动重试 */
+    }
+  }
+
+  // 798/801 + F-05：交待确认前映射为领域 DTO，不把下载表内部列名泄漏到补回域。
+  function unreadableDto(task) {
+    return {
+      taskId: task.id,
+      artistId: task.artist_id,
+      workId: task.work_id,
+      pageKey: task.page_key ?? null,
+      tier: task.tier ?? null,
+      angle: task.angle ?? 0,
+      versionId: task.version_id ?? null,
+      targetRelPath: task.target_rel_path,
+    };
+  }
+
+  // 798/801：字节完整但不可读的结果交待确认接手，任务置终态不再重试；
+  // 接手失败或任务已被终止，则丢弃临时字节并回到普通失败路径。
+  function settleUnreadable(task, current, err) {
+    let adopted = false;
+    if (current?.status === 'running') {
+      try {
+        adopted = onUnreadable?.(unreadableDto(task), err.unreadable, err.message) === true;
+      } catch {
+        adopted = false;
+      }
+    }
+    if (!adopted) {
+      discardUnreadable(err.unreadable);
+      return false;
+    }
+    repo.settleUnreadable(task.id, clock());
+    return true;
+  }
+
+  async function run(task) {
+    let staged = null;
+    try {
+      const result = await transfer(task);
+      staged = result.staged ?? null;
+      const current = repo.getTask(task.id);
+      if (!current || current.status !== 'running' || (current.run_epoch != null && Number(current.run_epoch) !== Number(runEpoch))) {
+        await safeDiscard(staged);
+        staged = null;
+        return;
+      }
+      const written = staged ? staged.commit() : write(task, result.bytes);
+      staged = null;
+      if (repo.complete(task.id, { fileSize: written.fileSize, now: clock() })) {
+        onWritten?.(task, written);
+      }
+    } catch (err) {
+      await safeDiscard(staged);
+      const current = repo.getTask(task.id);
+      if (err.unreadable && settleUnreadable(task, current, err)) return;
+      if (!current || current.status !== 'running') return;
+      const reason = String(err?.code || err?.message || 'download_failed');
+      if (repo.recordFailure(task.id, clock(), reason)) {
+        schedule(() => {
+          readyRetries.set(task.id, () => {
+            const retrying = repo.getTask(task.id);
+            if (retrying?.original_ext != null) {
+              const originalPath = withExtension(retrying.original_rel_path ?? retrying.target_rel_path, retrying.original_ext);
+              repo.ensurePath(retrying.id, targetPathFor({ ...retrying, target_rel_path: originalPath }), clock());
+            }
+            repo.retry(task.id, clock());
+          });
+          pump();
+        }, retryDelayMs);
+      }
+    } finally {
+      onProgressClear?.(task.id);
+      onTaskSettled?.();
+      active -= 1;
+      pump();
+    }
+  }
+
+  observeActivity?.(() => active);
+  return {
+    start() {
+      started = true;
+      repo.resumeUnfinished(clock(), runEpoch);
+      pump();
+    },
+    wake: pump,
+  };
+}

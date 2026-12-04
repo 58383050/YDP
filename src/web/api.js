@@ -42,6 +42,10 @@ export function requestLogin(platform) {
   }).then(readOk);
 }
 
+export function requestPortAccount(port, method, signal) {
+  return fetch(`/api/platform/ports/${port}/account`, { method, signal }).then(readOk);
+}
+
 // 1098：登录流程状态轮询（awaiting/verifying/success/failed）。
 function requestLoginStatus(flowId, signal) {
   return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { signal }).then(readOk);

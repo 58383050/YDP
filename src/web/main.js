@@ -92,6 +92,7 @@ async function bootstrap() {
   similaritySession.start();
   Vue.prototype.$similarity = similaritySession;
   const similarityEvents = createSimilarityEventChannel();
+  let panelRead = 0;
 
   new Vue({
     vuetify: createVuetify(theme),
@@ -128,18 +129,20 @@ async function bootstrap() {
         this.route = parseHash(location.hash);
       },
       refresh() {
+        const read = ++panelRead;
         return fetch('/api/artist-panel')
           .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();
           })
           .then((panel) => {
+            if (read !== panelRead) return;
             this.panel = panel;
             this.panelState = 'ready';
             syncSelection(panel);
           })
           .catch(() => {
-            this.panelState = 'error'; // 读取失败如实进入错误态，不清空已加载记录
+            if (read === panelRead) this.panelState = 'error'; // 保留已加载记录
           });
       },
     },

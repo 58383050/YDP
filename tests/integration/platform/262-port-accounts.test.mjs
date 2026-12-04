@@ -41,7 +41,7 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
     }
     const platform = port === 7907 ? 'D' : port === 8377 ? 'Y' : 'P';
     assert.deepEqual((await call(env.origin, 'GET', endpoint(port))).json, {
-      name: `${platform}-${port}`, email: `${port}@example.test`,
+      accountUid: String(port), name: `${platform}-${port}`, email: `${port}@example.test`,
     });
   }
   assert.equal(new Set(launches.map(({ userDataDir }) => userDataDir)).size, 4);

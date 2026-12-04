@@ -90,7 +90,7 @@ export function rotationSidecarOf(fileName) {
 
 // 解析图片名；无法可靠解析返回 null（573 归属不确定分支）。
 // 旋转记录边车不是图片，返回 null，由调用方按「随图片改名」单独处理。
-export function parseImageName(fileName) {
+export function parseImageName(fileName, knownArtists) {
   if (isRotationSidecar(fileName)) return null;
   const y = YANDERE_PREFIX.exec(fileName);
   if (y) {
@@ -128,10 +128,17 @@ export function parseImageName(fileName) {
   return {
     work,
     page: page === undefined ? null : Number(page),
-    artist: artist == null ? null : artist.replace(DEDUPE_SUFFIX, ''),
+    artist: artist == null ? null : artistNameOf(artist, knownArtists),
     ext,
     stem: fileName.slice(0, -(ext.length + 1)),
   };
+}
+
+function artistNameOf(artist, knownArtists) {
+  // 同一 -N 既能属于画师名，也能由去重生成。先认完整已知名称，再按同一上下文解释去重名。
+  if (!knownArtists || knownArtists.has(artist)) return artist;
+  const base = artist.replace(DEDUPE_SUFFIX, '');
+  return knownArtists.has(base) ? base : artist;
 }
 
 // 同名冲突时以「原名 + -N」构造唯一名（N 递增），不覆盖既有文件。
@@ -154,11 +161,11 @@ export function dedupeName(name, taken) {
 // 566：文件名中的画师名替换/追加。返回新文件名；返回 null 表示「其他文件不动」。
 // standardName 为来源标准名；本地文件名取其合法本地名（与 592 同一映射）。
 export function replaceArtistName(fileName, { oldNames = [], standardName }) {
-  const parsed = parseImageName(fileName);
-  if (!parsed) return null;
   const { localName } = toFolderName(standardName);
   const olds = new Set(oldNames.map((n) => String(n)));
   olds.add(String(standardName));
+  const parsed = parseImageName(fileName, olds);
+  if (!parsed) return null;
 
   if (parsed.host === 'yande.re') {
     // Y 文法：画师名是标签之一；合法标签即使带 -N 也不能按去重后缀猜身份。

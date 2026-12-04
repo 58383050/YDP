@@ -14,12 +14,12 @@ import {
   uidMatchIds,
 } from '../../../src/web/artist-panel/panel-model.js';
 
-test('669 R-20 用户名按数字自然序，文件夹日期从新到旧，同日期和无目录按用户名', () => {
+test('669 R-20 消费服务端名称排名，文件夹日期从新到旧，同日期和无目录按名称排名', () => {
   const rows = [
-    { artistId: 10, name: 'item10', folderModifiedAt: 100 },
-    { artistId: 1, name: 'item1', folderModifiedAt: null },
-    { artistId: 3, name: 'item3', folderModifiedAt: 200 },
-    { artistId: 2, name: 'Item2', folderModifiedAt: 100 },
+    { artistId: 10, name: 'item10', nameRank: 3, folderModifiedAt: 100 },
+    { artistId: 1, name: 'item1', nameRank: 0, folderModifiedAt: null },
+    { artistId: 3, name: 'item3', nameRank: 2, folderModifiedAt: 200 },
+    { artistId: 2, name: 'Item2', nameRank: 1, folderModifiedAt: 100 },
   ];
   const names = (sort) => buildEntries(rows, [], 'ready', sort).map((row) => row.name);
   assert.deepEqual(names('name'), ['item1', 'Item2', 'item3', 'item10']);
@@ -29,8 +29,8 @@ test('669 R-20 用户名按数字自然序，文件夹日期从新到旧，同�
 
 test('panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI）', () => {
   const rows = [
-    { artistId: 1, name: '乙', pendingArchive: true, accounts: [{ platform: 'p', accountUid: 'u1', health: { faults: [{ issue: 's1' }] } }] },
-    { artistId: 2, name: '甲', accounts: [] },
+    { artistId: 1, name: '乙', nameRank: 2, pendingArchive: true, accounts: [{ platform: 'p', accountUid: 'u1', health: { faults: [{ issue: 's1' }] } }] },
+    { artistId: 2, name: '甲', nameRank: 0, accounts: [] },
   ];
   // URL 形态识别
   assert.notEqual(asHttpUrl('https://www.pixiv.net/users/1'), null);
@@ -46,9 +46,10 @@ test('panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI
   assert.deepEqual(filterRows(rows, 'search', new Set([2]), new Set()).map((r) => r.artistId), [2]);
   assert.deepEqual(filterRows(rows, 'ready', null, new Set()).map((r) => r.artistId), [1, 2]);
   // 混排条目带类型与稳定 rowKey；异常模式只有画师行
-  const entries = buildEntries(rows, [{ id: 9, name: '社团' }], 'ready', 'name');
+  const societies = [{ id: 9, name: '社团', nameRank: 1 }];
+  const entries = buildEntries(rows, societies, 'ready', 'name');
   assert.deepEqual(entries.map((e) => e.rowKey), ['a2', 's9', 'a1']);
-  assert.deepEqual(buildEntries(rows, [{ id: 9, name: '社团' }], 'exception', 'name').map((e) => e.rowKey), ['a2', 'a1']);
+  assert.deepEqual(buildEntries(rows, societies, 'exception', 'name').map((e) => e.rowKey), ['a2', 'a1']);
   // 浮层锚定行只跟可见结果集
   assert.equal(popoverEntry(entries, 1)?.rowKey, 'a1');
   assert.equal(popoverEntry(entries, null), null);

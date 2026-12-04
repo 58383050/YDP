@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
+import { setTimeout as delay } from 'node:timers/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
@@ -25,7 +26,7 @@ export function pixivHomepage(self) {
 export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-ok-1' } = {}) {
   const state = { mode: 'ok' };
   const requests = [];
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     requests.push({ method: req.method, path: u.pathname, cookie: req.headers.cookie ?? '', at: Date.now() });
     if (u.pathname === '/login.php') {
@@ -66,6 +67,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
       return;
     }
     if (u.pathname === '/') {
+      if (state.homeDelayMs) await delay(state.homeDelayMs);
       if (state.profile429) return res.writeHead(429, { 'Retry-After': '2' }).end();
       const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
       const uid = state.mode === 'mismatch' ? '999' : '777';

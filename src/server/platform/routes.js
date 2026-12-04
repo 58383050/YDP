@@ -39,7 +39,7 @@ export function createPlatformRoutes({ db, repo, login, connection, lapseOf = ()
   return [
     portRoute('GET', (port) => {
       const session = usableSession(port);
-      return session ? { name: session.username, email: session.email } : null;
+      return session ? { accountUid: session.accountUid, email: session.email, name: session.username } : null;
     }),
     portRoute('POST', (port, platform) => login.startLogin(platform, port)),
     portRoute('DELETE', async (port) => {

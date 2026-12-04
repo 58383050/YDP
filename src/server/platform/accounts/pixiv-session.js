@@ -13,9 +13,9 @@ export function pixivSessionUid(cookies) {
   return /(?:^|;\s*)PHPSESSID=([1-9]\d*)_/.exec(cookies)?.[1] ?? null;
 }
 
-export async function verifyPixivSession({ baseUrl, cookies, uid, egress, request }) {
+export async function verifyPixivSession({ baseUrl, cookies, uid, egress, request, timeoutMs = 5000 }) {
   const res = await request(new URL('/', baseUrl).href, {
-    timeoutMs: 5000,
+    timeoutMs,
     headers: { cookie: cookies },
     egress,
   });

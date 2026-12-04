@@ -1,0 +1,5 @@
+[
+  { "id": "yande", "label": "Yande.re", "order": 1 },
+  { "id": "iqdb", "label": "IQDB", "order": 2 },
+  { "id": "saucenao", "label": "SauceNAO", "order": 3 }
+]

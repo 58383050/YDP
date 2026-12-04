@@ -1,0 +1,24 @@
+// B05 M5 相似域轮次读面投影：对外读的轮事实必须携带该轮簇投影（读面唯一来源）。
+// 只回答一个问题：一轮对外长什么样——轮身份／完成事实／重排旗标＋簇；不写库、不持事务。
+// 轮与簇各自来自 round-store／cluster-store，本文件只做两者的一次读合并。
+
+export function createRoundView({ rounds, clusters }) {
+  function withClusters(round) {
+    return round ? { ...round, clusters: clusters.listClusters(round.roundId) } : null;
+  }
+
+  return {
+    getRoundById(query) {
+      return withClusters(rounds.getRoundById(query));
+    },
+
+    getLatestRound(artistId) {
+      return withClusters(rounds.getLatestRound(artistId));
+    },
+
+    listCompletedRoundsAfter(artistId, options) {
+      const page = rounds.listCompletedRoundsAfter(artistId, options);
+      return { ...page, rounds: page.rounds.map(withClusters) };
+    },
+  };
+}

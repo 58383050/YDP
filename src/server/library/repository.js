@@ -2,6 +2,8 @@
 // 只读写 004_library.sql / 005_library_columns.sql 建立的 library 域表；
 // 身份域表由 identity/repository.js 写，本文件不碰。
 import { withTransaction } from '../db.js';
+import path from 'node:path';
+import { parseFileIdentity } from './naming.js';
 
 export function createLibraryRepository(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -109,6 +111,17 @@ export function createLibraryRepository(db) {
                 version_id AS versionId
            FROM local_file ORDER BY id`,
       );
+    },
+    artistIdsForWork({ source, id }) {
+      const rows = db.prepare(
+        'SELECT artist_id, rel_path FROM local_file WHERE present = 1 AND instr(rel_path, ?) > 0',
+      ).iterate(id);
+      const artists = new Set();
+      for (const row of rows) {
+        const file = parseFileIdentity(path.basename(row.rel_path));
+        if (file?.source === source && file.sourcePid === id) artists.add(row.artist_id);
+      }
+      return artists;
     },
     setFilePresent(id, present) {
       run('UPDATE local_file SET present = ? WHERE id = ?', present ? 1 : 0, id);

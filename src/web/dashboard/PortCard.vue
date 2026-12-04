@@ -5,22 +5,27 @@
        （端口标识所在区域＋折叠箭头）；详情在同卡三信息区下方原位出现（225/217）。
        seq 241（PT25=A）：卡内按 网络状态 / 抓取请求 / HTTP 错误与恢复 三信息区组织。
        seq 246（PT28=A）：HTTP 错误区主卡仅一行可信摘要（超长省略号截断），完整记录在展开详情。
-       观测区只读（258/212/218/238），展开区承载 R-24 端口账号。 -->
+       观测区只读（258/212/218/238），标题栏承载 R-24 端口账号。 -->
   <div class="pc" data-testid="port-card" :data-port="port">
-    <button
-      type="button"
-      class="pc__head"
-      :data-testid="`port-card-head-${port}`"
-      :aria-expanded="expanded ? 'true' : 'false'"
-      @click="$emit('toggle')"
-    >
-      <span class="pc__title" data-testid="port-card-title">{{ title }}</span>
-      <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
-      <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
-      <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
-      <span v-else-if="recoveredVisible" class="pc__freq pc__freq--ok" data-testid="port-card-frequency-recovered">{{ FREQUENCY_RECOVERED }}</span>
-      <span class="pc__arrow" aria-hidden="true">{{ expanded ? '▾' : '▸' }}</span>
-    </button>
+    <header class="pc__head">
+      <button
+        type="button"
+        class="pc__toggle"
+        :data-testid="`port-card-head-${port}`"
+        :aria-expanded="expanded ? 'true' : 'false'"
+        @click="$emit('toggle')"
+      >
+        <span class="pc__title" data-testid="port-card-title">{{ title }}</span>
+      </button>
+      <PortAccount v-if="accountManaged" class="pc__account" :port="port" />
+      <span class="pc__indicators">
+        <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
+        <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
+        <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
+        <span v-else-if="recoveredVisible" class="pc__freq pc__freq--ok" data-testid="port-card-frequency-recovered">{{ FREQUENCY_RECOVERED }}</span>
+        <span class="pc__arrow" aria-hidden="true">{{ expanded ? '▾' : '▸' }}</span>
+      </span>
+    </header>
 
     <!-- 信息区一：网络状态（241(1)：节点连接、Pixiv 访问、当前节点、已核实/未知） -->
     <section class="pc__section" data-testid="port-card-section-network">
@@ -83,7 +88,6 @@
 
     <!-- 原位展开详情（seq 221/233；向下自然扩展、后续卡片顺移，不弹窗不侧栏）。 -->
     <PortCardDetail v-if="expanded" :view="view" />
-    <PortAccount v-if="expanded && accountManaged" :port="port" />
   </div>
 </template>
 
@@ -222,9 +226,13 @@ export default {
   font-size: var(--dash-body-size);
 }
 .pc__head {
-  display: flex;
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--dash-gap);
+}
+.pc__toggle {
   font: inherit;
   color: inherit;
   background: transparent;
@@ -233,9 +241,23 @@ export default {
   cursor: pointer;
   text-align: left;
 }
+.pc__toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.pc__account {
+  position: relative;
+  grid-area: 1 / 2;
+}
 .pc__title {
   font-weight: 600;
-  margin-right: auto;
+}
+.pc__indicators {
+  grid-column: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--dash-gap);
 }
 .pc__badge {
   border: 1px solid var(--dash-border);

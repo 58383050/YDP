@@ -1,0 +1,42 @@
+/* F13 通知面共用构件（侧栏、卡片、处理弹窗）：按钮与徽标的唯一样式。
+   取值逐条出自冻结原件（sources/frozen/Yande.re 瀑布流浏览-0.37.5.user.js），与审核工作台同组构件。 */
+.nf-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px; /* 原件 66 行 `.sel_menu_btn{min-height:32px}` */
+  padding: 6px 10px; /* 原件 63 行 `#enter-masonry{padding:6px 10px}` */
+  font: inherit;
+  border: 0;
+  border-radius: 10px; /* 原件 66 行 `.theme--light .v-btn{border-radius:10px}` */
+  background-color: #c2e7ff; /* 原件 66 行 `.theme--light .v-btn{background-color:#c2e7ff}` */
+  color: #001d35; /* 原件 66 行 `.theme--light .v-btn{color:#001d35}` */
+  cursor: pointer;
+}
+.nf-btn:hover {
+  opacity: 0.8; /* 原件 63 行 `#enter-masonry:hover{opacity:.8}` */
+}
+.theme--dark .nf-btn {
+  background-color: #ba68c8b3; /* 原件 66 行暗色按钮构件 */
+  color: inherit;
+}
+.nf-badge {
+  padding: 0 8px; /* 原件 66 行 `.posts-image-wh{padding:0 8px}` */
+  border-radius: 4px; /* 原件 66 行 `.sel_menu_btn{border-radius:4px}` */
+  background-color: #ba68c833; /* 原件 66 行 `.sel_menu_btn{background-color:#ba68c833}` */
+  color: #8e24aa; /* 原件 66 行 `.sel_menu_btn{color:#8e24aa}` */
+  font-weight: 600; /* 原件 66 行 `.sel_menu_btn{font-weight:600}` */
+}
+.theme--dark .nf-badge {
+  background-color: #ba68c8b3;
+  color: #ffffff; /* 原件 66 行 `color:#fff` */
+}
+.nf-badge.nf-badge--red,
+.theme--dark .nf-badge.nf-badge--red {
+  background-color: #ffaaae; /* 原件 64 行 Yande.re 已访问缩略图边框色 */
+  color: #232322; /* 原件 64 行深色文字值 */
+}
+.nf-badge.nf-badge--green,
+.theme--dark .nf-badge.nf-badge--green {
+  background-color: #c4ffc7; /* 原件 66 行绿色按钮底色 */
+  color: #0c9312; /* 原件 66 行同一绿色按钮文字值 */
+}

@@ -55,18 +55,61 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
   await page.goto(`${env.baseUrl}/#/dashboard`);
   const ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918, 7907, 8377];
   for (const port of ports) {
-    await page.getByTestId(`port-card-head-${port}`).click();
-    const card = page.locator(`[data-port="${port}"]`).getByTestId('port-account');
+    const portCard = page.locator(`[data-port="${port}"]`);
+    const head = portCard.getByTestId(`port-card-head-${port}`);
+    const card = portCard.getByTestId('port-account');
+    await expect(card).toBeVisible();
     await card.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(card).toContainText(`名字：account-${port}`);
-    await expect(card).toContainText(`邮箱：${port}@example.test`);
+    await expect(card).toContainText(`${port}@example.test`);
+    await expect(card).toContainText(`account-${port}`);
+    await expect(head).toHaveAttribute('aria-expanded', 'false');
+    const titleBox = await portCard.getByTestId('port-card-title').boundingBox();
+    const accountBox = await card.boundingBox();
+    const badgeBox = await portCard.getByTestId(`port-card-status-${port}`).boundingBox();
+    expect(accountBox.x).toBeGreaterThanOrEqual(titleBox.x + titleBox.width);
+    expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(badgeBox.x);
+    expect(titleBox.y + titleBox.height / 2).toBeGreaterThan(accountBox.y);
+    expect(titleBox.y + titleBox.height / 2).toBeLessThan(accountBox.y + accountBox.height);
     if ([7911, 7907, 8377].includes(port)) {
-      await card.screenshot({ path: info.outputPath(`account-${port}.png`) });
+      await portCard.screenshot({ path: info.outputPath(`account-${port}.png`) });
     }
+    await card.getByRole('button', { name: '重新登录', exact: true }).click();
+    await expect(card.getByRole('button', { name: '重新登录', exact: true })).toBeEnabled();
+    await expect(head).toHaveAttribute('aria-expanded', 'false');
     await card.getByRole('button', { name: '退出', exact: true }).click();
     await expect(card).toContainText('尚未登录');
   }
-  expect(requests).toEqual(ports.flatMap((port) => [['login', String(port)], ['logout', String(port)]]));
+  expect(requests).toEqual(ports.flatMap((port) => [['login', String(port)], ['login', String(port)], ['logout', String(port)]]));
+});
+
+testWithLibrary('654 / R-24：首次读取失败后在 7911 卡内重试并登录', async ({ page, env }, info) => {
+  const methods = [];
+  let signedIn = false;
+  await page.route('**/api/platform/ports/7911/account', (route) => {
+    const method = route.request().method();
+    methods.push(method);
+    if (methods.length === 1) return route.fulfill({ status: 503, json: { error: 'temporarily_unavailable' } });
+    if (method === 'POST') {
+      signedIn = true;
+      return route.fulfill({ json: { status: 'success' } });
+    }
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(signedIn
+      ? { accountUid: '9001', email: null, name: 'Pixiv Tester' } : null) });
+  });
+  await page.goto(`${env.baseUrl}/#/dashboard`);
+  const port = page.locator('[data-port="7911"]');
+  const card = port.getByTestId('port-account');
+  await expect(card.getByRole('status')).toContainText('temporarily_unavailable');
+  await expect(card).not.toContainText('正在读取端口账号');
+  await card.screenshot({ path: info.outputPath('account-read-failed.png') });
+  await card.getByRole('button', { name: '重试读取', exact: true }).click();
+  await expect(card).toContainText('尚未登录');
+  await card.getByRole('button', { name: '登录', exact: true }).click();
+  await expect(card).toContainText('Pixiv Tester');
+  await expect(card.getByRole('button', { name: '重新登录', exact: true })).toBeEnabled();
+  await expect(port.getByTestId('port-card-head-7911')).toHaveAttribute('aria-expanded', 'false');
+  expect(methods).toEqual(['GET', 'GET', 'POST', 'GET']);
+  await card.screenshot({ path: info.outputPath('account-read-recovered.png') });
 });
 
 test('262 / R-24：生产组合根为十张卡返回实际未登录状态', async ({ page }, info) => {
@@ -77,10 +120,6 @@ test('262 / R-24：生产组合根为十张卡返回实际未登录状态', asyn
     await page.goto(`${server.baseUrl}/#/dashboard`);
     const ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918, 7907, 8377];
     for (const port of ports) {
-      const state = page.waitForResponse((reply) =>
-        new URL(reply.url()).pathname === `/api/platform/ports/${port}/account`);
-      await page.getByTestId(`port-card-head-${port}`).click();
-      expect(await (await state).json()).toBeNull();
       const account = page.locator(`[data-port="${port}"]`).getByTestId('port-account');
       await expect(account).toContainText('尚未登录');
       await expect(account.getByRole('button', { name: '登录', exact: true })).toBeEnabled();

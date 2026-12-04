@@ -19,7 +19,6 @@
       @sort="onSort"
       @exception="enterException"
       @close="$emit('close')"
-      @focus-search="focusSearch"
     >
       <LocalLibraryImport :refresh="refresh" />
     </PanelHeader>

@@ -154,6 +154,7 @@ export function createRoutes(services, hooks) {
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
       crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      artistIdsForWork: library.repo.artistIdsForWork,
       folderPathOf: (artistId) => {
         const folder = library.repo.getFolder(artistId);
         return folder ? reveal.absolutePathOf(folder.rel_path) : null;

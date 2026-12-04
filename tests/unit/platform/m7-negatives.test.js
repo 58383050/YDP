@@ -201,6 +201,7 @@ test('816 (3)+815 (4)：无断网指令队列——前端无离线队列/重放�
     'fetchConnection',
     'requestDisable',
     'requestLogin',
+    'requestPortAccount',
     'waitForLogin',
   ]);
 });

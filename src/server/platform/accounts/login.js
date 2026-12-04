@@ -135,6 +135,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       if (flow.status !== 'awaiting') return;
       // 自动提取并验证（1098 (2)）：轮询站点 Cookie，提取到会话后联机校验；
       // 全程无手贴 Cookie 步骤。
+      const interactivePixivPort = flow.platform === 'P' && flow.port != null;
+      // 代理口的登录首页是完整 HTML。人工登录单独给建连和正文读取消耗留出时间。
+      const timeoutMs = interactivePixivPort ? 15000 : undefined;
+      let retryTimeout = interactivePixivPort;
       const poll = async () => {
         flow.poll = null;
         try {
@@ -144,7 +148,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
           if (flow.status === 'failed') return;
           if (!cookies || (flow.platform === 'P' && !uid)) return; // 登录未完成，继续等
           flow.status = 'verifying';
-          const verdict = await protocol.verify({ baseUrl, cookies, uid, egress, handle, request });
+          const verdict = await protocol.verify({ baseUrl, cookies, uid, egress, handle, request, timeoutMs });
           if (flow.status === 'failed') return;
           if (verdict.ok) {
             if (flow.port != null) {
@@ -152,6 +156,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
             } else {
               await completeLogin(flow, { cookies, uid: verdict.uid, username: verdict.username });
             }
+          } else if (verdict.reason === 'timeout' && retryTimeout) {
+            // 仍用同一浏览器和端口重试一次，保留用户刚完成的登录。
+            retryTimeout = false;
+            flow.status = 'awaiting';
           } else if (verdict.reason === 'requires_login' || verdict.reason === 'identity_mismatch') {
             // 窗口会话无效/身份异：回到等待（用户可能在窗口继续操作），不吞失败——最终由用户关闭/停用收口。
             flow.status = 'awaiting';
