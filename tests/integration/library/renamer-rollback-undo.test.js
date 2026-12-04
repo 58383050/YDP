@@ -6,13 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, manualScheduler, A, B } from './_fixture.js';
 
-test('GM-291/seq 591 改名遇真实 UNIQUE 冲突致事务失败后权威回退，旧目录真实可用、continueOnOldDir 承诺成立', (t) => {
+test('GM-291/seq 591 改名遇真实 UNIQUE 冲突致事务失败后权威回退，旧目录真实可用、continueOnOldDir 承诺成立', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
   makeFolder(libraryRoot, '旧名/有图组', { '150385156 p0 旧名.jpg': B });
   makeFolder(libraryRoot, '旧名/空组', {});
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = listTree(path.join(libraryRoot, '旧名'));
   // 预登记冲突路径：与本次改名将写入的 newRel 相同、盘上无名（不参与规划去重）；
@@ -35,7 +35,7 @@ test('GM-291/seq 591 改名遇真实 UNIQUE 冲突致事务失败后权威回退
   assert.equal(services.pathConfig.status().paused, false, '失败后闸门已恢复，不阻塞后续下载');
 });
 
-test('GM-291/seq 591 改名链回退失败原样上抛 UndoFailure，不收成 continueOnOldDir:true 普通重试结果', (t) => {
+test('GM-291/seq 591 改名链回退失败原样上抛 UndoFailure，不收成 continueOnOldDir:true 普通重试结果', async (t) => {
   // 注入器：repo.transaction 在真实写入后抛错以触发「搬移完成后」的权威回退；
   // fs.renameSync 只在回退方向（新目录 → 旧目录）抛错使操作日志回退失败，正向移动放行。
   function install(services, libraryRoot) {
@@ -64,7 +64,7 @@ test('GM-291/seq 591 改名链回退失败原样上抛 UndoFailure，不收成 c
     const sched = manualScheduler();
     const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
     makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-    services.scanner.scan();
+    await services.scanner.scan();
     const artistId = services.repo.listFolders()[0].artist_id;
     const restore = install(services, libraryRoot);
     try {
@@ -86,7 +86,7 @@ test('GM-291/seq 591 改名链回退失败原样上抛 UndoFailure，不收成 c
     const sched = manualScheduler();
     const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
     makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-    services.scanner.scan();
+    await services.scanner.scan();
     const artistId = services.repo.listFolders()[0].artist_id;
     fs.mkdirSync(path.join(libraryRoot, '新名'));
     const first = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });

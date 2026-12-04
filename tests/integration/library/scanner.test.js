@@ -9,10 +9,10 @@ import { listArtistPanel } from '../../../src/server/artist-panel/query.js';
 
 const IMG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-test('571 新建画师文件夹被扫描发现并收录，初始勾选，身份未确认保持待识别不抓取', (t) => {
+test('571 新建画师文件夹被扫描发现并收录，初始勾选，身份未确认保持待识别不抓取', async (t) => {
   const { libraryRoot, identityRepo, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  const r = services.scanner.scan();
+  const r = await services.scanner.scan();
   assert.deepEqual(r.added, ['画师甲']);
   const folders = services.repo.listFolders();
   assert.equal(folders.length, 1);
@@ -25,7 +25,7 @@ test('571 新建画师文件夹被扫描发现并收录，初始勾选，身份�
   assert.equal(identityRepo.getFetchScope(artistId), null);
 });
 
-test('572 文件名可解析且可靠匹配时标记为已拥有/已下载，匹配不确定不标记、不触发重下', (t) => {
+test('572 文件名可解析且可靠匹配时标记为已拥有/已下载，匹配不确定不标记、不触发重下', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', {
     '144510338 p0 画师甲.jpg': IMG,
@@ -33,7 +33,7 @@ test('572 文件名可解析且可靠匹配时标记为已拥有/已下载，匹
     '99999 p0 别的画师.jpg': IMG,
     '乱码.jpg': IMG,
   });
-  const r = services.scanner.scan();
+  const r = await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const files = services.repo.listFiles(artistId);
   // (1) 可靠匹配 → 标记已拥有/已下载
@@ -48,7 +48,7 @@ test('572 文件名可解析且可靠匹配时标记为已拥有/已下载，匹
   assert.ok(files.every((f) => f.present === 1));
 });
 
-test('573 归属不确定的本地图片不移动/不改名、不入瀑布流、可在人工核对清单被查看', (t) => {
+test('573 归属不确定的本地图片不移动/不改名、不入瀑布流、可在人工核对清单被查看', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', {
     '144510338 p0 画师甲.jpg': IMG,
@@ -56,7 +56,7 @@ test('573 归属不确定的本地图片不移动/不改名、不入瀑布流、
   });
   const folderDir = path.join(libraryRoot, '画师甲');
   const before = listTree(folderDir);
-  const r = services.scanner.scan();
+  const r = await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   // (1) 文件操作清单为空：目录树逐字节不变
   assert.deepEqual(listTree(folderDir), before);
@@ -67,20 +67,20 @@ test('573 归属不确定的本地图片不移动/不改名、不入瀑布流、
   assert.equal(fs.readFileSync(path.join(folderDir, '99999 p0 不确定.jpg')).equals(IMG), true);
 });
 
-test('574 画师文件夹整体新增/移除持续同步，不把内部文件增删纳入本条判据', (t) => {
+test('574 画师文件夹整体新增/移除持续同步，不把内部文件增删纳入本条判据', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   assert.equal(services.repo.listFolders().length, 2);
   // (1) 文件夹级新增同步
   makeFolder(libraryRoot, '画师丙', { '160000000 p0 画师丙.jpg': IMG });
-  const added = services.scanner.scan();
+  const added = await services.scanner.scan();
   assert.deepEqual(added.added, ['画师丙']);
   assert.equal(services.repo.listFolders().length, 3);
   // (1) 文件夹级移除同步（确认盘上缺席后清除）
   fs.rmSync(path.join(libraryRoot, '画师乙'), { recursive: true, force: true });
-  const removed = services.scanner.scan();
+  const removed = await services.scanner.scan();
   assert.deepEqual(removed.removedFolders, ['画师乙']);
   assert.equal(services.repo.listFolders().length, 2);
 });
@@ -88,12 +88,12 @@ test('574 画师文件夹整体新增/移除持续同步，不把内部文件增
 test('575 内部文件增删在启动/手动刷新时扫描，不注册监听，结果更新已拥有/缺失标记', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   assert.equal(services.repo.listFiles(artistId).length, 1);
   // (1) 内部文件新增：手动刷新扫描发现
   fs.writeFileSync(path.join(libraryRoot, '画师甲', '150385156 p0 画师甲.png'), IMG);
-  services.scanner.scan();
+  await services.scanner.scan();
   assert.equal(services.repo.listFiles(artistId).length, 2);
   // (3) 内部文件删除：刷新时机统一核查后标缺失
   fs.rmSync(path.join(libraryRoot, '画师甲', '150385156 p0 画师甲.png'));
@@ -108,15 +108,15 @@ test('575 内部文件增删在启动/手动刷新时扫描，不注册监听，
   assert.equal(/watch\s*\(|watchFile\s*\(/.test(scannerSrc), false);
 });
 
-test('577 库路径暂时不可访问时冻结同步、不触发批量删除，恢复后正常同步', (t) => {
+test('577 库路径暂时不可访问时冻结同步、不触发批量删除，恢复后正常同步', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const before = services.repo.listFolders();
   // 路径不可访问
   fs.renameSync(libraryRoot, `${libraryRoot}_hidden`);
-  const frozen = services.scanner.scan();
+  const frozen = await services.scanner.scan();
   assert.equal(frozen.reason, 'path_unavailable');
   assert.equal(frozen.frozen, true);
   assert.deepEqual(frozen.removedFolders, [], '不触发批量删除');
@@ -124,7 +124,7 @@ test('577 库路径暂时不可访问时冻结同步、不触发批量删除，�
   assert.equal(services.pathConfig.status().pathAvailable, false, '提示路径不可用而非「画师已删除」');
   // (2) 恢复可访问后正常同步
   fs.renameSync(`${libraryRoot}_hidden`, libraryRoot);
-  const resumed = services.scanner.scan();
+  const resumed = await services.scanner.scan();
   assert.equal(resumed.reason, 'ok');
   assert.deepEqual(services.repo.listFolders(), before);
 });

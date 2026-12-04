@@ -6,14 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, A, B, C, hashSet } from './_fixture.js';
 
-test('D019:36 一层子目录本身不产生记录，其内文件按画师目录名入库', (t) => {
+test('D019:36 一层子目录本身不产生记录，其内文件按画师目录名入库', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', {
     '150385156 p0 画师甲.jpg': A,
     '144510338 p0 组.jpg': B,
   });
   makeFolder(libraryRoot, '画师甲/组', { '160000000 p0 画师甲.png': C });
-  const r = services.scanner.scan();
+  const r = await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   // 子目录不是画师、不是展示单位：画师数仍为 1
   assert.equal(services.repo.listFolders().length, 1);
@@ -26,11 +26,11 @@ test('D019:36 一层子目录本身不产生记录，其内文件按画师目录
   assert.ok(r.unattributed.includes('画师甲/144510338 p0 组.jpg'));
 });
 
-test('D019:42 合并时只在一侧存在的一层子目录保留结构、内部文件改标准名，空目录也保留', (t) => {
+test('D019:42 合并时只在一侧存在的一层子目录保留结构、内部文件改标准名，空目录也保留', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
   makeFolder(libraryRoot, '旧名/空组', {});
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': C });
   makeFolder(libraryRoot, '旧名_副本/有图组', { '170000000 p0 旧名_副本.jpg': B });
@@ -52,14 +52,14 @@ test('D019:42 合并时只在一侧存在的一层子目录保留结构、内部
   assert.equal(fs.existsSync(path.join(libraryRoot, '旧名_副本')), false);
 });
 
-test('D019:42 两侧都有的同名子目录按文件并入同一组，同名冲突不覆盖不丢图', (t) => {
+test('D019:42 两侧都有的同名子目录按文件并入同一组，同名冲突不覆盖不丢图', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', {
     '144510338 p0 旧名.jpg': A,
     '150385156 p0 旧名.png': B,
   });
   makeFolder(libraryRoot, '旧名/组', { '144510338 p0 旧名.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': C });
   makeFolder(libraryRoot, '旧名_副本/组', { '144510338 p0 旧名.jpg': C });
@@ -84,13 +84,13 @@ test('D019:42 两侧都有的同名子目录按文件并入同一组，同名冲
   assert.deepEqual(hashSet(target), before);
 });
 
-test('D019:42 目标目录本身也是来源之一时其文件不改名、不与自己冲突加后缀', (t) => {
+test('D019:42 目标目录本身也是来源之一时其文件不改名、不与自己冲突加后缀', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '标准名', {
     '144510338 p0 标准名.jpg': A,
     '2 p0 标准名.jpg': B,
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名', { '150385156 p0 旧名.jpg': C });
 
@@ -109,13 +109,13 @@ test('D019:42 目标目录本身也是来源之一时其文件不改名、不与
   assert.equal(fs.existsSync(path.join(libraryRoot, '旧名')), false);
 });
 
-test('D019:43 多来源同名子目录同名文件各保留一份，规划期占用可见、无字节覆盖', (t) => {
+test('D019:43 多来源同名子目录同名文件各保留一份，规划期占用可见、无字节覆盖', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   const X = Buffer.from([1, 2, 3]);
   const Y = Buffer.from([9, 8, 7]);
   makeFolder(libraryRoot, '旧名', { '150385156 p0 旧名.jpg': A });
   makeFolder(libraryRoot, '旧名/组', { '144510338 p0 旧名.jpg': X });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '标准名/组', {});
   // 第二来源的同名子目录内是同名文件、不同字节（一审同款探针数据）。
@@ -144,14 +144,14 @@ test('D019:43 多来源同名子目录同名文件各保留一份，规划期占
   assert.deepEqual(hashSet(path.join(libraryRoot, '标准名')), before, '整体一张不少、逐字节一致');
 });
 
-test('D019:42 一侧独有子目录内文件改标准名、子目录结构保留', (t) => {
+test('D019:42 一侧独有子目录内文件改标准名、子目录结构保留', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
   makeFolder(libraryRoot, '旧名/精选组', {
     '150385156 p0 旧名.jpg': B,
     '2 p0 旧名.jpg': C,
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': A });
 

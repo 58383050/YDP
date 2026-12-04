@@ -32,7 +32,7 @@ test('568 勾选/取消任一画师后抓取集合前后快照不变，未勾选
 test('587 软件内不存在删除本地原图入口，软件外删除仅核实缺失时标记、不自动重下', async (t) => {
   const { libraryRoot, services, routes } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const row = services.repo.listFiles(artistId)[0];
   // (1) 入口枚举为空：library 路由无删除本地原图端点，库域产品文件无删除文件操作
@@ -67,7 +67,7 @@ test('588 缺失状态下点击下载直接发起重下、无二次确认，既�
     },
   });
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const row = services.repo.listFiles(artistId)[0];
   fs.rmSync(path.join(libraryRoot, '画师甲', '144510338 p0 画师甲.jpg'));
@@ -123,7 +123,7 @@ test('§5.1 library 端点恰为本批与 B07 M1/M3 八条，负向端点 0 命�
 test('repair 执行器批准后可在临时目录完成安全迁移并同步登记路径（497 批准/执行闭合：按批准 decision id 执行，请求体不作依据）', async (t) => {
   const { libraryRoot, services, routes, review } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = services.repo.listFiles(artistId)[0];
   // 受理建清单 → 确认批准（快照+封印进 decision）→ 按批准 id 执行（新契约，§9.2-5）
@@ -168,7 +168,7 @@ test('repair 执行器批准后可在临时目录完成安全迁移并同步登�
 test('repair 模块与端点按 §2.5/§5.1 结构落盘，未经批准零文件操作（497：只信批准记录，请求体清单不作依据）', async (t) => {
   const { libraryRoot, services, routes, review } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const before = listTree(libraryRoot);
   const plan = buildRepairPlan({
     root: libraryRoot,

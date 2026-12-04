@@ -6,11 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, manualScheduler, A, hashSet } from './_fixture.js';
 
-test('GM-291/seq 591 默认调度后台重试回退失败：后台回调不抛未捕获异常、失败可观察、pending 一致', (t) => {
+test('GM-291/seq 591 默认调度后台重试回退失败：后台回调不抛未捕获异常、失败可观察、pending 一致', async (t) => {
   const captured = [];
   const { libraryRoot, services } = libraryFixture(t, { schedule: (fn) => captured.push(fn) });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   // 制造普通失败，登记后台待重试（默认调度场景的测试内等价：捕获其后台回调）。
   fs.mkdirSync(path.join(libraryRoot, '新名'));
@@ -51,11 +51,11 @@ test('GM-291/seq 591 默认调度后台重试回退失败：后台回调不抛�
   }
 });
 
-test('GM-291/seq 591 一次性枚举失败收复后无自建空目标残留，故障消除后重试成功、扫描不新增画师', (t) => {
+test('GM-291/seq 591 一次性枚举失败收复后无自建空目标残留，故障消除后重试成功、扫描不新增画师', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const oldDir = path.join(libraryRoot, '旧名');
   const newDir = path.join(libraryRoot, '新名');
@@ -93,7 +93,7 @@ test('GM-291/seq 591 一次性枚举失败收复后无自建空目标残留，�
   assert.equal(services.repo.getFolder(artistId).rel_path, '新名', '切到新目录');
   assert.equal(fs.existsSync(oldDir), false, '旧目录已收敛删除');
   assert.deepEqual(hashSet(newDir), beforeHashes, '图片逐字节保留并同步改名');
-  const scan = services.scanner.scan();
+  const scan = await services.scanner.scan();
   assert.equal(services.repo.listFolders().length, 1, '扫描不新增第二个画师');
   assert.deepEqual(scan.added, [], '扫描无新增文件夹');
 });
@@ -107,14 +107,14 @@ test('GM-291/seq 591 一次性枚举失败收复后无自建空目标残留，�
 // (b) 失败终态下直接调 retryPendingRename：返回值如实反映、不重排队、终态与失败原因保留。
 // 两用例在上一轮代码上均须 FAIL；夹具只经真实 API 建立，注入均为运行时方法替换（finally 还原）。
 
-test('GM-291/seq 591 失败终态为重试职责统一闸门：默认调度等价下后续回调不清空、不重排、任务与失败原因保留', (t) => {
+test('GM-291/seq 591 失败终态为重试职责统一闸门：默认调度等价下后续回调不清空、不重排、任务与失败原因保留', async (t) => {
   const captured = [];
   let scheduled = 0;
   const { libraryRoot, services } = libraryFixture(t, {
     schedule: (fn) => { scheduled += 1; captured.push(fn); },
   });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   fs.mkdirSync(path.join(libraryRoot, '新名'));
   const first = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });
@@ -160,11 +160,11 @@ test('GM-291/seq 591 失败终态为重试职责统一闸门：默认调度等�
   }
 });
 
-test('GM-293/seq 593 失败终态直接重试：返回如实反映失败终态、不重排队、终态与失败原因保留', (t) => {
+test('GM-293/seq 593 失败终态直接重试：返回如实反映失败终态、不重排队、终态与失败原因保留', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   fs.mkdirSync(path.join(libraryRoot, '新名'));
   const first = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });

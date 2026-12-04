@@ -3,7 +3,6 @@
 // 裁定三：本域无任何网络逻辑；GET 只读本地记录，写端点只改本地库与本地文件。
 import fs from 'node:fs';
 import path from 'node:path';
-import { setImmediate as yieldToServer } from 'node:timers/promises';
 import { badRequest, notFound } from '../errors.js';
 import { readRotationAngle } from './rotations.js';
 import { createLibraryRepository } from './repository.js';
@@ -32,12 +31,21 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
     attributeVersion: versions.versionIdOfContent,
   });
   const presence = createPresence({ repo, pathConfig, fsOps });
-  const rescan = async () => ({ scan: scanner.scan(), presence: await presence.verifyPresence() });
+  // Rescans requested during startup run in order and each observes the current root.
+  let scanQueue = Promise.resolve();
+  function rescan() {
+    const pending = scanQueue.then(async () => ({
+      scan: await scanner.scan(),
+      presence: await presence.verifyPresence(),
+    }));
+    scanQueue = pending.catch(() => {});
+    return pending;
+  }
   // 当前图库根下某原图的旋转记录角度（根随迁移切换，故每次现取）。
   const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
   // R-27 / 585：启动后同步目录和文件，再核查存在性，供画师反查取样。
   const verifyAtStartup = () =>
-    yieldToServer().then(rescan).catch((err) => console.error('library startup scan failed', err));
+    rescan().catch((err) => console.error('library startup scan failed', err));
   return {
     repo, pathConfig, renamer, presence, removal, repairApproval, download, rescan,
     rotationAngleOf, verifyAtStartup,

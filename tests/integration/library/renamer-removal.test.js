@@ -6,13 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, manualScheduler, A, B } from './_fixture.js';
 
-test('GM-061/seq 570 确认移除画师后其失败改名任务随移除被清除，直接重试不再滞留、其他画师不受影响', (t) => {
+test('GM-061/seq 570 确认移除画师后其失败改名任务随移除被清除，直接重试不再滞留、其他画师不受影响', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, identityRepo, services } = libraryFixture(t, { schedule: sched.schedule });
   // 1. 经真实扫描建立 Old 与另一画师 Other。
   makeFolder(libraryRoot, 'Old', { '123 p0 Old.jpg': A });
   makeFolder(libraryRoot, 'Other', { '456 p0 Other.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.findFolderByRelPath('Old').artist_id;
   const otherId = services.repo.findFolderByRelPath('Other').artist_id;
   const otherFilesBefore = services.repo.listFiles(otherId);
@@ -73,12 +73,12 @@ test('GM-061/seq 570 确认移除画师后其失败改名任务随移除被清�
   assert.deepEqual(listTree(path.join(libraryRoot, 'Other')), otherTreeBefore);
 });
 
-test('GM-175/seq 581 移除收尾按画师隔离：移除他画师不清除本画师任务，只清除被移除画师的任务', (t) => {
+test('GM-175/seq 581 移除收尾按画师隔离：移除他画师不清除本画师任务，只清除被移除画师的任务', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, 'Old', { '123 p0 Old.jpg': A });
   makeFolder(libraryRoot, 'Other', { '456 p0 Other.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.findFolderByRelPath('Old').artist_id;
   const otherId = services.repo.findFolderByRelPath('Other').artist_id;
   // 预建障碍：为 Old 登记一个普通待重试任务（非失败终态），后台回调不 flush，任务保持在 pending。

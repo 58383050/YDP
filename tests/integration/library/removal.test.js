@@ -15,11 +15,11 @@ function hashes(root) {
   return listTree(root).map((f) => f.hash).sort();
 }
 
-test('570 确认文件夹被移除后清除画师管理项与关联状态，不凭旧记录复活，范围限于该画师', (t) => {
+test('570 确认文件夹被移除后清除画师管理项与关联状态，不凭旧记录复活，范围限于该画师', async (t) => {
   const { libraryRoot, identityRepo, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const a = services.repo.findFolderByRelPath('画师甲').artist_id;
   const b = services.repo.findFolderByRelPath('画师乙').artist_id;
   // 旧记录证据：经真实 API 给画师甲加旧别名与旧账号
@@ -29,7 +29,7 @@ test('570 确认文件夹被移除后清除画师管理项与关联状态，不�
   assert.equal(services.removal.removeArtist({ artistId: a, confirmed: false }).removed, false);
   assert.notEqual(identityRepo.getArtist(a), null);
   fs.rmSync(path.join(libraryRoot, '画师甲'), { recursive: true, force: true });
-  const r = services.scanner.scan();
+  const r = await services.scanner.scan();
   assert.deepEqual(r.removedFolders, ['画师甲']);
   // (1) 清除画师管理项与关联状态
   assert.equal(services.repo.getFolder(a), null);
@@ -42,7 +42,7 @@ test('570 确认文件夹被移除后清除画师管理项与关联状态，不�
   assert.notEqual(identityRepo.getArtist(b), null);
   // (2) 不凭旧记录自动复活：重新添加生成新画师记录，旧别名/旧账号不被复活
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const fresh = services.repo.findFolderByRelPath('画师甲');
   assert.notEqual(fresh, null, '重新添加生成新画师记录');
   const newA = fresh.artist_id;
@@ -51,17 +51,17 @@ test('570 确认文件夹被移除后清除画师管理项与关联状态，不�
   assert.deepEqual(identityRepo.listAccounts(newA), [], '旧账号不复活');
 });
 
-test('576 移除画师时其登记项被清理，不删除本地正式原图、不影响其他画师（缓存实现移交 B06）', (t) => {
+test('576 移除画师时其登记项被清理，不删除本地正式原图、不影响其他画师（缓存实现移交 B06）', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const a = services.repo.findFolderByRelPath('画师甲').artist_id;
   const b = services.repo.findFolderByRelPath('画师乙').artist_id;
   const bHashes = hashes(path.join(libraryRoot, '画师乙'));
   const bRows = services.repo.listFiles(b);
   fs.rmSync(path.join(libraryRoot, '画师甲'), { recursive: true, force: true });
-  services.scanner.scan();
+  await services.scanner.scan();
   // (1) 该画师登记项清理（普通封面缓存条目实现归 B06）
   assert.deepEqual(services.repo.listFiles(a), []);
   assert.equal(services.repo.getFolder(a), null);
@@ -71,11 +71,11 @@ test('576 移除画师时其登记项被清理，不删除本地正式原图、�
   assert.deepEqual(services.repo.listFiles(b), bRows);
 });
 
-test('581 移除画师只终止该画师相关任务，其他画师任务继续，收敛终止不留悬挂', (t) => {
+test('581 移除画师只终止该画师相关任务，其他画师任务继续，收敛终止不留悬挂', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const a = services.repo.findFolderByRelPath('画师甲').artist_id;
   const b = services.repo.findFolderByRelPath('画师乙').artist_id;
   const bRows = services.repo.listFiles(b);
@@ -94,11 +94,11 @@ test('581 移除画师只终止该画师相关任务，其他画师任务继续�
   assert.equal(services.renamer.pending(), null);
 });
 
-test('582 清除该画师历史登记，不清理其他画师、不删除库外原图、清理可重入', (t) => {
+test('582 清除该画师历史登记，不清理其他画师、不删除库外原图、清理可重入', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': A });
   makeFolder(libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const a = services.repo.findFolderByRelPath('画师甲').artist_id;
   const b = services.repo.findFolderByRelPath('画师乙').artist_id;
   const bRows = services.repo.listFiles(b);
@@ -108,7 +108,7 @@ test('582 清除该画师历史登记，不清理其他画师、不删除库外�
   fs.writeFileSync(path.join(outside, 'keep.jpg'), C);
   const outsideHash = sha256(path.join(outside, 'keep.jpg'));
   fs.rmSync(path.join(libraryRoot, '画师甲'), { recursive: true, force: true });
-  services.scanner.scan();
+  await services.scanner.scan();
   // (1) 清除该画师登记（作品元数据/下载/相似记录执行面归 B05/B06）
   assert.deepEqual(services.repo.listFiles(a), []);
   // (2) 不清理其他画师任何记录
@@ -120,11 +120,11 @@ test('582 清除该画师历史登记，不清理其他画师、不删除库外�
   assert.doesNotThrow(() => services.removal.removeArtist({ artistId: a, confirmed: true }));
 });
 
-test('583 确认移除后当前会话内画师即从列表消失，不要求重启，未确认前不提前移除', (t) => {
+test('583 确认移除后当前会话内画师即从列表消失，不要求重启，未确认前不提前移除', async (t) => {
   const { identityRepo, services } = libraryFixture(t);
   makeFolder(services.pathConfig.status().root, '画师甲', { '144510338 p0 画师甲.jpg': A });
   makeFolder(services.pathConfig.status().root, '画师乙', { '150385156 p0 画师乙.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const a = services.repo.findFolderByRelPath('画师甲').artist_id;
   const b = services.repo.findFolderByRelPath('画师乙').artist_id;
   assert.ok(listArtistPanel(identityRepo).artists.some((x) => x.artistId === a));

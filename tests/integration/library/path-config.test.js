@@ -13,10 +13,10 @@ function migratedRoot(dir) {
   return newRoot;
 }
 
-test('578 图库迁移完成后关联路径指向新目录且图片可经该关联访问，配置与画师数据保留', (t) => {
+test('578 图库迁移完成后关联路径指向新目录且图片可经该关联访问，配置与画师数据保留', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const foldersBefore = services.repo.listFolders();
   const filesBefore = services.repo.listAllFiles();
   // 用户已把整个图库搬到新目录（真实文件 I/O 模拟）
@@ -33,10 +33,10 @@ test('578 图库迁移完成后关联路径指向新目录且图片可经该关�
   assert.equal(status.migrationState, 'idle');
 });
 
-test('578 迁移失败或中断时配置与画师数据不丢损，失败如实呈现为未完成且不伪报完成', (t) => {
+test('578 迁移失败或中断时配置与画师数据不丢损，失败如实呈现为未完成且不伪报完成', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const foldersBefore = services.repo.listFolders();
   const filesBefore = services.repo.listAllFiles();
   const rootBefore = services.pathConfig.status().root;
@@ -70,10 +70,10 @@ test('579 默认管理备份目录随图库位置更新，既有备份记录保�
   assert.ok(services.pathConfig.status().backupHistory.includes(oldBackup));
 });
 
-test('580 切换期间暂停受影响下载、安全切换后自动恢复，暂停期间不产生半写文件', (t) => {
+test('580 切换期间暂停受影响下载、安全切换后自动恢复，暂停期间不产生半写文件', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const before = listTree(libraryRoot);
   const newRoot = migratedRoot(dir);
   services.pathConfig.stageRoot(newRoot);

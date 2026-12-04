@@ -36,12 +36,16 @@ export function pathsOverlap(a, b) {
 // 只迁包目录时持有：挡住会改写包根的改名/合并，不扣住图库的正式图片保存。
 export const PACKAGE_HOLD = 'migration:package';
 
+export function pathUnavailable(err) {
+  if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(err.code)) return false;
+  throw err;
+}
+
 export function isDirectory(fsOps, target) {
   try {
     return fsOps.statSync(target).isDirectory();
   } catch (err) {
-    if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(err.code)) return false;
-    throw err;
+    return pathUnavailable(err);
   }
 }
 

@@ -51,11 +51,14 @@ import { createPlatformClientFactory } from './wiring/platform-clients.js';
 
 const config = loadConfig();
 const boot = bootstrapDatabase({ config });
-if (boot.mode === 'recovery') {
-  startRecoveryServer({ config, backupDir: boot.backupDir });
-} else {
-  startNormalServer(boot.db);
-}
+const listener = boot.mode === 'recovery'
+  ? startRecoveryServer({ config, backupDir: boot.backupDir })
+  : startNormalServer(boot.db);
+listener.once('listening', () => {
+  const url = `http://${config.host}:${listener.address().port}/`;
+  if (boot.mode !== 'recovery') console.log(`R275 访问地址: ${url}`);
+  process.send?.(url);
+});
 
 function startNormalServer(db) {
 
@@ -303,8 +306,6 @@ const backupDomain = createBackupWiring({
   clock,
   isBackendBusy: () => download.panel().running.some((item) => item.status === 'running'),
 });
-// 启动轮登记与恢复编排（B04 seq 614/616/621/628/631）：组合根字节已满，经 R03 字节测算
-// 折回不可行，保留域内文件 crawl/startup.js（方案范围变更见 artifacts/B05/construction-plan.md §3.1）。
 const crawlStartup = createCrawlStartup({
   db,
   rounds: crawlRounds,
@@ -395,10 +396,12 @@ const routes = createRoutes(services, {
 // createHandler 的返回值先绑定：/api/exit 的排空判定消费 handle.inflight()（v13 B-1）。
 const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
-server.listen(config.port, config.host, () => {
-  console.log(`R275 访问地址: http://${config.host}:${config.port}/`);
+return server.listen(config.port, config.host, () => {
   const libraryReady = migration.startupReady.then(async (ready) => {
-    if (ready) await library.verifyAtStartup();
+    if (ready) {
+      const refreshed = await library.verifyAtStartup();
+      if (refreshed && !refreshed.scan.frozen) publishPanel({ reason: 'library_rescan' });
+    }
     return ready;
   });
   download.start();
@@ -425,11 +428,9 @@ server.listen(config.port, config.host, () => {
     .then(() => crawlStartup.register())
     .then(() => crawlWiring.engine.runTasks())
     .then(() => crawlWiring.pump());
-  // GM-122：重启时未完成的 DPY 计算在启动链上续跑——按决定序仲裁掉已被新决定取代的
-  // target，最新决定留给账号提供方就位后续跑（未就位时无可续跑步骤，不写伪事实）。
+  // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob
     .then(() => dpyFoundation.computation.resume())
-    // GM-304：相似轮恢复同样走启动链（持久层 running 轮），不依赖页面重开。
     .then(() => similarityDomain.drive.resume())
     .catch((err) => console.error('startup refresh failed', err));
 });

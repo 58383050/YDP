@@ -11,11 +11,11 @@ import { libraryFixture, makeFolder, listTree, A, B, C } from './_fixture.js';
 // repo.transaction 注入异常、删源目录阶段失败。r20 代码在三条上均残留半态，须 FAIL。
 // 夹具只经真实 API 建立；唯一注入是运行时替换 services.repo 方法 / fs.rmdirSync，产品代码不含测试开关。
 
-function makeMergeSources(libraryRoot, services) {
+async function makeMergeSources(libraryRoot, services) {
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
   makeFolder(libraryRoot, '旧名/有图组', { '150385156 p0 旧名.jpg': B });
   makeFolder(libraryRoot, '旧名/空组', {});
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': C });
   return artistId;
@@ -37,9 +37,9 @@ function assertRollbackRestored(libraryRoot, services, artistId, beforeFiles) {
   assert.ok(services.repo.getFile(artistId, '旧名/有图组/150385156 p0 旧名.jpg'), '子目录文件记录仍为旧路径');
 }
 
-test('GM-006/seq 565 真实 UNIQUE 冲突致 repo.transaction 失败后权威回退，文件系统与记录回到合并前', (t) => {
+test('GM-006/seq 565 真实 UNIQUE 冲突致 repo.transaction 失败后权威回退，文件系统与记录回到合并前', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
-  const artistId = makeMergeSources(libraryRoot, services);
+  const artistId = await makeMergeSources(libraryRoot, services);
   const before = [
     ...listTree(path.join(libraryRoot, '旧名')),
     ...listTree(path.join(libraryRoot, '旧名_副本')),
@@ -59,9 +59,9 @@ test('GM-006/seq 565 真实 UNIQUE 冲突致 repo.transaction 失败后权威回
   assert.ok(services.repo.getFile(artistId, '标准名/144510338 p0 标准名.jpg'), '预登记冲突行未被误删');
 });
 
-test('GM-006/seq 565 repo.transaction 注入异常致失败后权威回退，文件系统与记录回到合并前', (t) => {
+test('GM-006/seq 565 repo.transaction 注入异常致失败后权威回退，文件系统与记录回到合并前', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
-  const artistId = makeMergeSources(libraryRoot, services);
+  const artistId = await makeMergeSources(libraryRoot, services);
   const before = [
     ...listTree(path.join(libraryRoot, '旧名')),
     ...listTree(path.join(libraryRoot, '旧名_副本')),
@@ -87,9 +87,9 @@ test('GM-006/seq 565 repo.transaction 注入异常致失败后权威回退，文
   assertRollbackRestored(libraryRoot, services, artistId, before);
 });
 
-test('GM-006/seq 565 删源目录阶段失败后权威回退，文件系统与记录回到合并前', (t) => {
+test('GM-006/seq 565 删源目录阶段失败后权威回退，文件系统与记录回到合并前', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
-  const artistId = makeMergeSources(libraryRoot, services);
+  const artistId = await makeMergeSources(libraryRoot, services);
   const before = [
     ...listTree(path.join(libraryRoot, '旧名')),
     ...listTree(path.join(libraryRoot, '旧名_副本')),
@@ -120,9 +120,9 @@ test('GM-006/seq 565 删源目录阶段失败后权威回退，文件系统与�
 // 事务失败 + 目标目录删除失败同时发生：文件搬回成功、目标空目录残留，清理失败必须上抛
 // UndoFailure；来源树完整、目标残留目录如实保留、调用方可区分磁盘可能不一致。
 
-test('GM-006/seq 565 双故障（事务失败 + 目标目录清理失败）上抛 UndoFailure，目标残留如实暴露', (t) => {
+test('GM-006/seq 565 双故障（事务失败 + 目标目录清理失败）上抛 UndoFailure，目标残留如实暴露', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
-  const artistId = makeMergeSources(libraryRoot, services);
+  const artistId = await makeMergeSources(libraryRoot, services);
   const before = [
     ...listTree(path.join(libraryRoot, '旧名')),
     ...listTree(path.join(libraryRoot, '旧名_副本')),
@@ -184,9 +184,9 @@ test('GM-006/seq 565 双故障（事务失败 + 目标目录清理失败）上�
 // 两条回退路径同语义：改名链内部回退失败与外层回退失败都抛同一个 UndoFailure，调用方
 // 收到上抛异常，而不是 ok:false / moved:0 的伪报；清理不执行、残留半态如实留给调用方处置。
 
-test('GM-006/seq 565 正向移动失败且同一操作日志回退失败时原样上抛 UndoFailure，不返回 ok:false/moved:0', (t) => {
+test('GM-006/seq 565 正向移动失败且同一操作日志回退失败时原样上抛 UndoFailure，不返回 ok:false/moved:0', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
-  const artistId = makeMergeSources(libraryRoot, services);
+  const artistId = await makeMergeSources(libraryRoot, services);
   const target = path.join(libraryRoot, '标准名');
   const realRenameSync = fs.renameSync;
   let forwardMoves = 0;

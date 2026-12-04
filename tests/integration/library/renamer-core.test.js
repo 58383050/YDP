@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, manualScheduler, A, B, C, hashSet } from './_fixture.js';
 
-test('565 同一画师多文件夹可安全合并，保留不同图片及原始编号/页码/格式，失败注入不丢图', (t) => {
+test('565 同一画师多文件夹可安全合并，保留不同图片及原始编号/页码/格式，失败注入不丢图', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', {
     '144510338 p0 旧名.jpg': A,
@@ -14,7 +14,7 @@ test('565 同一画师多文件夹可安全合并，保留不同图片及原始�
     '150385156 p0 旧名.jpg.rot': '90',
     '_name_history.md': '# 历史',
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   // 同一画师的第二个文件夹（历史遗留/旧别名目录）：含不同图片 + 一个同名副本。
   makeFolder(libraryRoot, '旧名_副本', {
@@ -50,13 +50,13 @@ test('565 同一画师多文件夹可安全合并，保留不同图片及原始�
   assert.equal(fs.readFileSync(path.join(target, '_name_history.md'), 'utf8'), '# 历史');
 });
 
-test('565 合并失败或中断时图片不丢失、不损坏（失败注入，回退已移动项）', (t) => {
+test('565 合并失败或中断时图片不丢失、不损坏（失败注入，回退已移动项）', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', {
     '144510338 p0 旧名.jpg': A,
     '150385156 p0 旧名.jpg': B,
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   makeFolder(libraryRoot, '旧名_副本', { '160000000 p1 旧名_副本.png': C });
   const before = [
@@ -82,13 +82,13 @@ test('565 合并失败或中断时图片不丢失、不损坏（失败注入，�
   assert.deepEqual(after, before);
 });
 
-test('567 自动标准名与既有文件夹名不同时执行安全重命名，允许覆盖人工命名', (t) => {
+test('567 自动标准名与既有文件夹名不同时执行安全重命名，允许覆盖人工命名', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '人工命名', {
     '144510338 p0 人工命名.jpg': A,
     '150385156 p0 人工命名.jpg': B,
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = hashSet(path.join(libraryRoot, '人工命名'));
   // (1) 覆盖人工命名，执行重命名
@@ -107,14 +107,14 @@ test('567 自动标准名与既有文件夹名不同时执行安全重命名，�
   assert.equal(services.repo.getFolder(artistId).rel_path, '标准名');
 });
 
-test('589 标准名变化时原文件夹自动改名为新名，图片随之保留并改名，后续下载落新目录', (t) => {
+test('589 标准名变化时原文件夹自动改名为新名，图片随之保留并改名，后续下载落新目录', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', {
     '144510338 p0 旧名.jpg': A,
     '150385156 p0 旧名.jpg': B,
     '150385156 p0 旧名.jpg.rot': '90',
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const r = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });
   assert.equal(r.ok, true);
@@ -128,11 +128,11 @@ test('589 标准名变化时原文件夹自动改名为新名，图片随之保�
   assert.ok(rows.every((f) => f.rel_path.startsWith('新名/')), '记录中的路径同步更新');
 });
 
-test('590 改名期间短暂暂停保存，改名成功后自动恢复，暂停窗口不产生写旧目录的新文件', (t) => {
+test('590 改名期间短暂暂停保存，改名成功后自动恢复，暂停窗口不产生写旧目录的新文件', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const r = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });
   assert.equal(r.ok, true);
@@ -147,11 +147,11 @@ test('590 改名期间短暂暂停保存，改名成功后自动恢复，暂停�
   assert.equal(sched.size, 0, '成功不安排重试');
 });
 
-test('591 改名失败继续旧目录下载、后台有界重试、成功后切新目录并迁移', (t) => {
+test('591 改名失败继续旧目录下载、后台有界重试、成功后切新目录并迁移', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A, '150385156 p0 旧名.jpg': B });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = hashSet(path.join(libraryRoot, '旧名'));
   fs.mkdirSync(path.join(libraryRoot, '新名'));
@@ -172,11 +172,11 @@ test('591 改名失败继续旧目录下载、后台有界重试、成功后切�
   assert.deepEqual(hashSet(path.join(libraryRoot, '新名')), before);
 });
 
-test('591 改名失败重试为内置有界重试，耗尽后收敛终止、不留悬挂任务', (t) => {
+test('591 改名失败重试为内置有界重试，耗尽后收敛终止、不留悬挂任务', async (t) => {
   const sched = manualScheduler();
   const { libraryRoot, services } = libraryFixture(t, { schedule: sched.schedule });
   makeFolder(libraryRoot, '旧名', { '144510338 p0 旧名.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   fs.mkdirSync(path.join(libraryRoot, '新名')); // 持续障碍
   const fail = services.renamer.renameArtistFolder({ artistId, standardName: '新名', oldNames: ['旧名'] });
@@ -187,7 +187,7 @@ test('591 改名失败重试为内置有界重试，耗尽后收敛终止、不�
   assert.equal(services.pathConfig.status().paused, false);
 });
 
-test('593 目录名与已有图片名同步替换，保留编号/格式/内容并同步路径，同名冲突不覆盖不丢图', (t) => {
+test('593 目录名与已有图片名同步替换，保留编号/格式/内容并同步路径，同名冲突不覆盖不丢图', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '旧名', {
     '144510338 p0 旧名.jpg': A,
@@ -195,7 +195,7 @@ test('593 目录名与已有图片名同步替换，保留编号/格式/内容�
     // 同名冲突样本：不同内容的同编号文件（来自另一来源，合并进同目录）
     '144510338 p0 旧名-1.jpg': C,
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = hashSet(path.join(libraryRoot, '旧名'));
   const r = services.renamer.renameArtistFolder({ artistId, standardName: '标准名', oldNames: ['旧名'] });

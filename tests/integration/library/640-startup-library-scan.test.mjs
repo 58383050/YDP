@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { openDatabase } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
@@ -17,6 +25,149 @@ function seed(root) {
   for (const { folder, first, later } of cases) {
     makeFolder(root, folder, { [first]: A, [later]: B });
   }
+}
+
+function slowReadPreload() {
+  const source = `
+    import fs from 'node:fs';
+    import { syncBuiltinESMExports } from 'node:module';
+    import { setTimeout as delay } from 'node:timers/promises';
+    const target = process.env.R275_TEST_SLOW_IMAGE;
+    const matches = (file) => file === target;
+    const syncRead = fs.readFileSync;
+    fs.readFileSync = function (file, ...args) {
+      if (matches(file)) {
+        console.log('[slow-read] started');
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 31_000);
+        console.log('[slow-read] finished');
+      }
+      return syncRead.call(this, file, ...args);
+    };
+    const asyncRead = fs.promises.readFile;
+    fs.promises.readFile = async function (file, ...args) {
+      if (!matches(file)) return asyncRead.call(this, file, ...args);
+      console.log('[slow-read] started');
+      await delay(31_000);
+      const bytes = await asyncRead.call(this, file, ...args);
+      console.log('[slow-read] finished');
+      return bytes;
+    };
+    syncBuiltinESMExports();
+  `;
+  return `--import=data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
+}
+
+async function fetchPage(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
+  assert.equal(response.status, 200, String(url));
+  return response.text();
+}
+
+test('640 homepage and its static module respond while startup is reading an original', {
+  skip: !fs.existsSync(new URL('../../../dist/web/index.html', import.meta.url)),
+  concurrency: true,
+}, async (t) => {
+  await Promise.all([
+    t.test('direct Node startup', (t) => checkSlowStartup(t, false)),
+    t.test('Windows batch startup after launcher probe', { skip: process.platform !== 'win32' },
+      (t) => checkSlowStartup(t, true)),
+  ]);
+});
+
+async function checkSlowStartup(t, batch) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-startup-'));
+  const libraryRoot = path.join(dir, 'library');
+  const { folder, first } = cases[0];
+  const artistDir = makeFolder(libraryRoot, folder, { [first]: A });
+  const main = fileURLToPath(new URL('../../../src/server/main.js', import.meta.url));
+  const child = spawn(batch ? process.env.ComSpec : process.execPath,
+    batch ? ['/d', '/c', 'call', '启动R275.bat'] : [main], {
+      env: {
+        ...process.env,
+        R275_DATA_DIR: dir,
+        R275_LIBRARY_ROOT: libraryRoot,
+        R275_PORT: '0',
+        R275_TEST_SLOW_IMAGE: path.join(artistDir, first),
+        NODE_OPTIONS: [process.env.NODE_OPTIONS, slowReadPreload()].filter(Boolean).join(' '),
+        // The test acts as the browser after the launcher finishes its own probe.
+        ...(batch && { ComSpec: path.join(dir, 'no-browser.exe') }),
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const exited = once(child, 'exit');
+  let url;
+  let launcherReady = !batch;
+  let reading = false;
+  let finished = false;
+  let stderr = '';
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk; });
+  const lines = createInterface({ input: child.stdout });
+  let db;
+  t.after(async () => {
+    try {
+      if (child.exitCode === null && child.signalCode === null) {
+        if (url) {
+          const exit = await fetch(new URL('/api/exit', url), { method: 'POST', signal: AbortSignal.timeout(35_000) });
+          await exit.arrayBuffer();
+        } else {
+          child.kill();
+        }
+      }
+      await exited;
+    } finally {
+      db?.close();
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 50 });
+    }
+  });
+
+  const events = async (match, timeout) => {
+    const deadline = Date.now() + timeout;
+    while (!match() && child.exitCode === null && child.signalCode === null && Date.now() < deadline) await delay(20);
+    assert.ok(match(), stderr);
+  };
+  lines.on('line', (line) => {
+    url ??= line.match(/http:\/\/127\.0\.0\.1:\d+\//)?.[0];
+    if (line.startsWith('[R275] Opening ')) launcherReady = true;
+    if (line === '[slow-read] started') reading = true;
+    if (line === '[slow-read] finished') finished = true;
+  });
+  await events(() => url && launcherReady && reading, 8000);
+  assert.equal(finished, false);
+  const started = performance.now();
+  const homepage = await fetchPage(url);
+  const homepageMs = Math.round(performance.now() - started);
+  assert.match(homepage, /<html/i);
+  const asset = homepage.match(/<script\b[^>]*\bsrc="(\/assets\/[^"]+\.js)"/i)?.[1];
+  assert.ok(asset, 'homepage must reference the built JavaScript module');
+  const assetStarted = performance.now();
+  assert.ok((await fetchPage(new URL(asset, url))).length > 0);
+  const assetMs = Math.round(performance.now() - assetStarted);
+  assert.equal(finished, false, 'both responses must finish during the slow original read');
+  t.diagnostic(`GET / HTTP 200 ${homepageMs} ms, GET ${asset} HTTP 200 ${assetMs} ms during original read`);
+
+  db = openDatabase(path.join(dir, 'r275.db'));
+  const library = createLibraryRepository(db);
+  assert.equal(library.countFiles(), 0);
+  const stream = await fetch(new URL('/api/artist-panel/stream', url), { signal: AbortSignal.timeout(35_000) });
+  assert.equal(stream.status, 200);
+  const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
+  try {
+    let frames = '';
+    while (!frames.includes('event: panel-changed\ndata: {"reason":"library_rescan"}\n\n')) {
+      const { value, done } = await reader.read();
+      assert.equal(done, false, 'panel must be notified when the startup scan completes');
+      frames += value;
+    }
+    assert.equal(finished, true);
+    assert.equal(library.countFiles(), 1);
+  } finally {
+    await reader.cancel();
+  }
+
+  const exit = await fetch(new URL('/api/exit', url), { method: 'POST', signal: AbortSignal.timeout(4000) });
+  assert.equal(exit.status, 200);
+  assert.deepEqual(await exit.json(), { ok: true });
+  assert.deepEqual(await exited, [0, null]);
 }
 
 test('640 real server startup imports disk artists and images and selects new artists', async (t) => {
@@ -36,6 +187,69 @@ test('640 real server startup imports disk artists and images and selects new ar
       `${folder}/${first}`,
       `${folder}/${later}`,
     ]);
+  }
+});
+
+test('640 startup scan still imports and verifies presence when an entry disappears', async (t) => {
+  const artist = 'a-moved';
+  const original = '101 p0 a-moved.jpg';
+  const survivingOriginal = '103 p0 a-moved.jpg';
+  const laterArtist = 'z-untouched';
+  const laterOriginal = '102 p0 z-untouched.jpg';
+  const scenarios = [
+    { name: 'artist directory disappears before enumeration', operation: 'readdir', removed: artist },
+    { name: 'artist directory disappears before original read', operation: 'readFile', removed: artist },
+    { name: 'subdirectory disappears before enumeration', operation: 'readdir', removed: `${artist}/group` },
+    { name: 'single original disappears before read', operation: 'readFile', removed: `${artist}/${original}` },
+  ];
+  for (const { name, operation, removed } of scenarios) {
+    await t.test(name, async (t) => {
+      let move;
+      const fsOps = {
+        ...fs,
+        promises: {
+          ...fs.promises,
+          async [operation](target, ...args) {
+            move?.(target);
+            return fs.promises[operation](target, ...args);
+          },
+        },
+      };
+      const { dir, libraryRoot, services } = libraryFixture(t, { fsOps });
+      const { repo } = services;
+      const folderRemoved = removed === artist;
+      const imageDir = removed.endsWith('/group') ? removed : artist;
+      const relPath = `${imageDir}/${original}`;
+      const survivingPath = `${artist}/${survivingOriginal}`;
+      makeFolder(libraryRoot, imageDir, { [original]: A });
+      await services.rescan();
+      const { artist_id: artistId } = repo.findFolderByRelPath(artist);
+      assert.equal(repo.getFile(artistId, relPath).present, 1);
+      makeFolder(libraryRoot, laterArtist, { [laterOriginal]: B });
+      if (!folderRemoved) makeFolder(libraryRoot, artist, { [survivingOriginal]: B });
+
+      const targetPath = path.join(libraryRoot, operation === 'readFile' ? relPath : removed);
+      move = (target) => {
+        if (target !== targetPath) return;
+        move = undefined;
+        fs.renameSync(path.join(libraryRoot, removed), path.join(dir, 'moved-entry'));
+      };
+      const result = await services.verifyAtStartup();
+      assert.ok(fs.existsSync(path.join(dir, 'moved-entry')), 'entry was moved during startup scan');
+      assert.ok(result, 'startup scan completed without swallowing an error');
+      assert.deepEqual(result.scan.added, [laterArtist]);
+      assert.deepEqual(result.scan.removedFolders, folderRemoved ? [artist] : []);
+      const laterId = repo.findFolderByRelPath(laterArtist).artist_id;
+      assert.equal(repo.getFile(laterId, `${laterArtist}/${laterOriginal}`).present, 1);
+      if (folderRemoved) {
+        assert.equal(repo.getFolder(artistId), null);
+        assert.equal(repo.getFile(artistId, relPath), null);
+      } else {
+        assert.deepEqual(result.presence.updates, [{ relPath, present: false }]);
+        assert.equal(repo.getFile(artistId, relPath).present, 0);
+        assert.equal(repo.getFile(artistId, survivingPath).present, 1);
+      }
+    });
   }
 });
 

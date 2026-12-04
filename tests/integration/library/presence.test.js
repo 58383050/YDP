@@ -11,7 +11,7 @@ const IMG = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
 test('569 本地文件缺失只标状态，作品记录与下载历史不动，不误判从未管理、不自动重下', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = services.repo.listFiles(artistId)[0];
   assert.equal(before.owned, 1);
@@ -34,7 +34,7 @@ test('569 本地文件缺失只标状态，作品记录与下载历史不动，�
 test('585 存在性核查时机限于后端启动与手动刷新，不注册监听、浏览路径不发起检查', async (t) => {
   const { libraryRoot, identityRepo, services, routes } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   // 浏览/列表渲染路径不发起存在性检查
   listArtistPanel(identityRepo);
@@ -56,7 +56,7 @@ test('585 存在性核查时机限于后端启动与手动刷新，不注册监�
 test('586 核验放后台执行不阻塞，确认丢失后更新为缺失状态，核验期间不改作品记录与下载历史', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.listFolders()[0].artist_id;
   const before = services.repo.listFiles(artistId)[0];
   fs.rmSync(path.join(libraryRoot, '画师甲', '144510338 p0 画师甲.jpg'));

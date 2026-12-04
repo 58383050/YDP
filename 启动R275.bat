@@ -35,11 +35,13 @@ exit /b %R275_EXIT%
 
 :launcher_js
 const { execFile, spawn } = require('node:child_process');
-const { setTimeout: delay } = require('node:timers/promises');
+const { once } = require('node:events');
 const { promisify } = require('node:util');
 const run = promisify(execFile);
 
-const server = spawn(process.execPath, ['src\\server\\main.js'], { stdio: 'inherit' });
+const server = spawn(process.execPath, ['src\\server\\main.js'], {
+  stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
+});
 const lifecycle = new AbortController();
 
 server.once('error', error => {
@@ -56,39 +58,28 @@ server.once('exit', (code, signal) => {
   lifecycle.abort();
 });
 
-// The listener PID ties readiness to this launch, even if the configured port is occupied.
+// The bound address comes from this child, including when the requested port is zero.
 async function openWhenReady() {
-  const deadline = Date.now() + 30_000;
-  const listener = new RegExp(
-    '^\\s*TCP\\s+(127\\.0\\.0\\.1:\\d+)\\s+0\\.0\\.0\\.0:0\\s+\\S+\\s+' + server.pid + '\\s*$',
-    'm'
-  );
-  while (Date.now() < deadline) {
-    const { stdout } = await run('netstat.exe', ['-ano', '-p', 'tcp'], {
-      windowsHide: true, signal: lifecycle.signal, timeout: 5_000,
-    });
-    const match = listener.exec(stdout);
-    if (match) {
-      const url = 'http://' + match[1] + '/';
-      const response = await fetch(url, {
-        redirect: 'manual',
-        signal: AbortSignal.any([lifecycle.signal, AbortSignal.timeout(1_000)]),
-      }).catch(() => null);
-      await response?.body?.cancel();
-      if (response?.status === 200 && !lifecycle.signal.aborted) {
-        console.log('[R275] Opening ' + url);
-        try {
-          await run(process.env.ComSpec, ['/d', '/c', 'start', '', url], { windowsHide: true });
-        } catch (error) {
-          console.error('[R275] Could not open the browser. Open ' + url + ' manually.');
-          console.error(error.message);
-        }
-        return;
-      }
-    }
-    await delay(500, undefined, { signal: lifecycle.signal });
+  const deadline = AbortSignal.timeout(30_000);
+  const signal = AbortSignal.any([deadline, lifecycle.signal]);
+  let url;
+  try {
+    [url] = await once(server, 'message', { signal });
+    const response = await fetch(url, { redirect: 'manual', signal });
+    if (response.status !== 200) throw new Error('The homepage returned HTTP ' + response.status + '.');
+    await response.arrayBuffer();
+  } catch (error) {
+    if (deadline.aborted) throw new Error('The server did not return HTTP 200 within 30 seconds.');
+    throw error;
   }
-  throw new Error('The server did not return HTTP 200 within 30 seconds.');
+  if (lifecycle.signal.aborted) return;
+  console.log('[R275] Opening ' + url);
+  try {
+    await run(process.env.ComSpec, ['/d', '/c', 'start', '', url], { windowsHide: true });
+  } catch (error) {
+    console.error('[R275] Could not open the browser. Open ' + url + ' manually.');
+    console.error(error.message);
+  }
 }
 
 openWhenReady().catch(error => {
