@@ -67,7 +67,7 @@ test('520 real startup preserves the gallery index when migration recheck reject
 });
 
 test('520 SWITCH_STRING_WITHOUT_VERIFIED_COMMIT：库路径恰好等于目标不算本作业切换完成', async (t) => {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   await interrupted(fx, fx.roots, 2);
   fx.services.pathConfig.stageRoot(fx.target);
   fx.services.pathConfig.commitRoot();
@@ -82,7 +82,7 @@ test('520 SWITCH_STRING_WITHOUT_VERIFIED_COMMIT：库路径恰好等于目标不
 });
 
 test('520 SWITCHED_ROOT_SKIP：已切换的图库根离线时停住，不继续复制包目录', async (t) => {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   const stopped = await interrupted(fx, fx.roots, 3);
   assert.equal(stopped.roots[0].phase, 'switched');
   fs.renameSync(fx.target, `${fx.target}-offline`);
@@ -96,7 +96,7 @@ test('520 SWITCHED_ROOT_SKIP：已切换的图库根离线时停住，不继续�
 });
 
 test('520 切换已提交、状态未记账即中断：复核目标与检查点后认定完成', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   makeFolder(fx.target, 'new-local', {});
   const real = createMigrationSwitch({ pathConfig: fx.services.pathConfig });
   const { job } = composeJob(fx, {
@@ -122,7 +122,7 @@ test('520 切换已提交、状态未记账即中断：复核目标与检查点�
 });
 
 test('520 任务记录与检查点只保留有读者的字段，切换完成只有 phase 一处', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const { job } = composeJob(fx);
   await job.start({ roots: [{ root: 'gallery', mode: 'copy', target: fx.target }] });
   await settle(job.status);

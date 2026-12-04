@@ -77,7 +77,7 @@ async function setup(t, handler, files) {
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   t.after(() => {
     server.closeAllConnections();
     server.close();

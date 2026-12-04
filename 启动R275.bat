@@ -11,13 +11,11 @@ if errorlevel 1 (
   goto :failed
 )
 
-if not exist "dist\web\index.html" (
-  echo [R275] Building web UI...
-  call npm.cmd run build
-  if errorlevel 1 (
-    echo [R275] Web build failed. See the npm output above.
-    goto :failed
-  )
+echo [R275] Building web UI...
+call npm.cmd run build
+if errorlevel 1 (
+  echo [R275] Web build failed. See the npm output above.
+  goto :failed
 )
 
 rem Keep this file ASCII with CRLF. Node owns the server and browser readiness.

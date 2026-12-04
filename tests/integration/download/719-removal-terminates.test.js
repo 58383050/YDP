@@ -17,14 +17,14 @@ test('719 移除画师文件夹后该画师未完成下载任务终止，其他�
   });
   makeFolder(f.libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': Buffer.from([1]) });
   makeFolder(f.libraryRoot, '画师乙', { '150385156 p0 画师乙.jpg': Buffer.from([2]) });
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   const a = f.library.repo.findFolderByRelPath('画师甲').artist_id;
   const b = f.library.repo.findFolderByRelPath('画师乙').artist_id;
   artistIds = { a, b };
   const own = await f.service.requestCard({ workId: 144510338, pageKey: 'p1' });
   const other = await f.service.requestCard({ workId: 150385156, pageKey: 'p1' });
   fs.rmSync(path.join(f.libraryRoot, '画师甲'), { recursive: true, force: true });
-  const scan = f.library.scanner.scan();
+  const scan = await f.library.scanner.scan();
   assert.deepEqual(scan.removedFolders, ['画师甲']);
   assert.equal(f.repo.getTask(own.task.id).status, 'aborted');
   assert.equal(f.repo.getTask(other.task.id).status, 'pending', '其他画师任务保留');

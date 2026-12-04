@@ -72,7 +72,7 @@ test('736 带标签 Y 名（含 -N）按所在画师目录重扫并回到真实�
   const rel = second.target_rel_path;
   assert.notEqual(rel, first.target_rel_path);
   writeFileSync(resolve(f.libraryRoot, rel), oldBytes);
-  const scan = f.library.scanner.scan();
+  const scan = await f.library.scanner.scan();
   await f.library.presence.verifyPresence();
   const registered = f.library.repo.getFile(artistId, rel);
   const card = repository.cardsOf(artistId)[0];

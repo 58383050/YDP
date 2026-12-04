@@ -3,7 +3,7 @@
 import { once } from 'node:events';
 import fs from 'node:fs';
 
-// [选择]5 生产缺省 launcher：本机已装 Chrome/Edge，专用 user-data-dir；返回 { cookies(), pageUrl(), close() }。
+// [选择]5 生产缺省 launcher：本机已装 Chrome/Edge，专用 user-data-dir；返回 { cookies(), accountDetails(), close() }。
 // close() resolve＝自有浏览器进程已结束；结束不了则拒绝，可再次调用。
 // 浏览器已起而取页/导航失败时仍抛原错误，并以 err.handle = { close() } 把它交给调用方关闭。
 const CHROME_CANDIDATES = [
@@ -47,11 +47,8 @@ export async function puppeteerLauncher({ platform, loginUrl, userDataDir, port 
   }
   return {
     async cookies() {
-      const scope = port == null ? [] : [new URL(loginUrl).origin];
-      return (await page.cookies(...scope)).map((c) => `${c.name}=${c.value}`).join('; ');
-    },
-    async pageUrl() {
-      return page.url();
+      if (page.isClosed()) throw new Error('login_window_closed');
+      return (await page.cookies(new URL(loginUrl).origin)).map((c) => `${c.name}=${c.value}`).join('; ');
     },
     accountDetails: (uid) => readAccountDetails({ browser, origin: new URL(loginUrl).origin, platform, uid }),
     close,

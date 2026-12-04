@@ -47,7 +47,7 @@ test('832 r15 F-06 包根深层 .mpkg/.bin 搬入新根但内部名不变', (t) 
   );
 });
 
-function renameFixture(t) {
+async function renameFixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-832-r15-once-'));
   const libraryRoot = path.join(dir, 'library');
   const oldRoot = path.join(libraryRoot, 'Old');
@@ -70,12 +70,12 @@ function renameFixture(t) {
   });
   const identityRepo = createIdentityRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, fsOps, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   return { libraryRoot, removals, library, identityRepo };
 }
 
-test('832 r15 F-07 一层目录只尝试删除一次', (t) => {
-  const ctx = renameFixture(t);
+test('832 r15 F-07 一层目录只尝试删除一次', async (t) => {
+  const ctx = await renameFixture(t);
   const artistId = ctx.identityRepo.listArtists()[0].id;
 
   const result = ctx.library.renamer.renameArtistFolderOnce({

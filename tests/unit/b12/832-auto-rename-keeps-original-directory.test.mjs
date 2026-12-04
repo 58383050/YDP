@@ -43,7 +43,7 @@ test('832 自动更名保留原图所在目录，不把旧图搬到新目录', a
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
 
-  const before = services.scanner.scan();
+  const before = await services.scanner.scan();
   assert.deepEqual(before.added, [oldName], '夹具播种的图片必须进入真实扫描面');
   const artistId = identityRepo.listArtists()[0].id;
   const result = services.renamer.renameArtistFolder({ artistId, standardName: newName, oldNames: [oldName] });

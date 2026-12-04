@@ -42,7 +42,7 @@ test('P 站 fetchIllustPages 暴露原比例 coverUrl，绝不采用 square1200/
     ],
   };
   const client = createPixivClient({ origin: fake.origin });
-  const res = await client.fetchIllustPages('25077946', { cookies: 'PHPSESSID=sid-ok-1' });
+  const res = await client.fetchIllustPages('25077946', { cookies: 'PHPSESSID=777_sid-ok-1' });
   assert.equal(res.ok, true);
   assert.equal(res.pages[0].coverUrl, 'https://i.pximg.net/c/540x540_70/img-master/img/2026/01/01/1_p0_master1200.jpg');
   assert.equal(res.pages[1].coverUrl, 'https://i.pximg.net/img-master/img/2026/01/01/1_p1_master1200.jpg');
@@ -175,7 +175,7 @@ test('742 F05 P 站页面仅含禁用 1:1 裁切地址时 coverUrl=null，生成
     }),
     priority: { pick: () => 'P' },
     clients: () => client,
-    session: () => ({ cookies: 'PHPSESSID=sid-ok-1', accountUid: 'u1' }),
+    session: () => ({ cookies: 'PHPSESSID=777_sid-ok-1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
     fetchRemote: async () => {
       remoteImageCalls += 1;

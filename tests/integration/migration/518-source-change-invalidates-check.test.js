@@ -27,7 +27,7 @@ async function page(t, fx, request) {
 }
 
 test('518 保存新的包目录后旧源核验通过立即失效，迟到响应不覆盖当前实况', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const [sourceA, sourceB, target] = ['pkg-a', 'pkg-b', 'pkg-target'].map((name) => path.join(fx.dir, name));
   makeFolder(sourceA, 'alice', { '101 alice.mpkg': A });
   makeFolder(sourceB, 'alice', { '101 alice.mpkg': C });
@@ -49,7 +49,7 @@ test('518 保存新的包目录后旧源核验通过立即失效，迟到响应�
 });
 
 test('518 把图库的目标目录存成包目录后旧结果失效，重新核查报路径冲突', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   fs.mkdirSync(fx.target);
   const ui = await page(t, fx, { root: 'gallery', mode: 'copy', target: fx.target });
 

@@ -12,9 +12,7 @@
 </template>
 
 <script>
-import { requestLoginStatus } from '../api.js';
-
-const wait = () => new Promise((resolve) => setTimeout(resolve, 500));
+import { waitForLogin } from '../api.js';
 
 export default {
   name: 'PortAccount',
@@ -53,14 +51,9 @@ export default {
     },
     login() {
       return this.run(async () => {
-        let flow = await this.requestAccount('POST');
+        const started = await this.requestAccount('POST');
         this.message = '请在打开的浏览器中完成登录';
-        while (flow.status === 'awaiting' || flow.status === 'verifying') {
-          await wait();
-          if (this.controller.signal.aborted) return;
-          flow = await requestLoginStatus(flow.flowId);
-          if (this.controller.signal.aborted) return;
-        }
+        const flow = await waitForLogin(started, this.controller.signal);
         if (flow.status === 'failed') throw new Error(flow.reason);
         await this.readAccount();
         this.message = '';

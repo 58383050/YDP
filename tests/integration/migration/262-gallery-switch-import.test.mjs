@@ -5,7 +5,7 @@ import { migrationFixture, restart, settle } from './_fixture.js';
 
 for (const mode of ['copy', 'manual']) {
   test(`262 图库迁移 ${mode}：核验切换后自动导入目标独有画师并返回结果`, async (t) => {
-    const fx = migrationFixture(t);
+    const fx = await migrationFixture(t);
     if (mode === 'manual') {
       makeFolder(fx.target, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
     }

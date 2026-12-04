@@ -247,7 +247,7 @@ test('行10(f) 源站 403 与出口故障（监听拒连）分类可区分；403
     env.pool,
     image(),
     `${env.fakeP.origin}/ajax/illust/9`,
-    { headers: { cookie: 'PHPSESSID=sid-ok-1' } },
+    { headers: { cookie: 'PHPSESSID=777_sid-ok-1' } },
   );
   assert.equal(origin403.outcome, 'http_403'); // 源站资源授权核验保留
   await dead.close();

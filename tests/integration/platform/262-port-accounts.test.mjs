@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setTimeout as delay } from 'node:timers/promises';
-import { startPlatformEnv, call } from './_fixture.js';
+import { startPlatformEnv, call, pixivHomepage } from './_fixture.js';
 
 test('262 R-24: port login and logout affect only the selected card', async (t) => {
   const launches = [];
@@ -10,8 +10,8 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
     browserLauncher: async ({ platform, port, loginUrl, userDataDir }) => {
       launches.push({ platform, port, userDataDir });
       return {
-        cookies: async () => `sid=${port}`,
-        pageUrl: async () => new URL(`/users/${port}`, loginUrl).href,
+        cookies: async () => platform === 'P' ? `PHPSESSID=${port}_fixture` : `sid=${port}`,
+        pageUrl: async () => new URL('/', loginUrl).href,
         accountDetails: async () => ({ uid: String(port), username: `${platform}-${port}`, email: `${port}@example.test` }),
         close: async () => {},
       };
@@ -20,11 +20,13 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
       probes.push({ port: egress.port, cookie: headers.cookie });
       if (probes.length === 1) {
         await delay(35);
-        return { status: 200, headers: { requiresLogin: true } };
+        return { status: 200, body: pixivHomepage(null) };
+      }
+      if (egress.port !== 7907) {
+        return { status: 200, body: pixivHomepage({ id: String(egress.port), name: `P-${egress.port}` }) };
       }
       return {
         status: 200,
-        headers: { accountUid: String(egress.port) },
         body: JSON.stringify({ id: String(egress.port), name: `D-${egress.port}` }),
       };
     },
@@ -44,7 +46,7 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
   }
   assert.equal(new Set(launches.map(({ userDataDir }) => userDataDir)).size, 4);
   assert.deepEqual(probes.map(({ port, cookie }) => [port, cookie]), [
-    [7911, 'sid=7911'], [7911, 'sid=7911'], [7912, 'sid=7912'], [7907, 'sid=7907'],
+    [7911, 'PHPSESSID=7911_fixture'], [7911, 'PHPSESSID=7911_fixture'], [7912, 'PHPSESSID=7912_fixture'], [7907, 'sid=7907'],
   ]);
   assert.equal((await call(env.origin, 'DELETE', endpoint(7911))).status, 200);
   assert.equal((await call(env.origin, 'GET', endpoint(7911))).json, null);

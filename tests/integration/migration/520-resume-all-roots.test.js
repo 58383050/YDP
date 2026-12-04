@@ -7,7 +7,7 @@ import { C } from '../library/_fixture.js';
 import { interrupted, restart, settle, twoRoots } from './_fixture.js';
 
 test('520 COMMITTED_BYTES_CHANGED：已切换根的已验证文件字节变了，包目录不续传', async (t) => {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   const stopped = await interrupted(fx, fx.roots, 4);
   assert.deepEqual(stopped.roots.map((r) => [r.phase, r.copied]), [['switched', 2], ['copying', 1]]);
   fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), C);
@@ -24,7 +24,7 @@ test('520 COMMITTED_BYTES_CHANGED：已切换根的已验证文件字节变了�
 
 // 图库手动准备并先完成切换，包目录受控复制第一项后中断。
 async function manualGalleryThenInterrupted(t, { removeSource }) {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   fs.cpSync(fx.libraryRoot, fx.target, { recursive: true });
   if (removeSource) fs.renameSync(fx.libraryRoot, `${fx.libraryRoot}-away`);
   const roots = [{ root: 'gallery', mode: 'manual', target: fx.target }, fx.roots[1]];
@@ -62,7 +62,7 @@ for (const [label, prepare, outside] of [
   ['手动根、原目录已搬走', (t) => manualGalleryThenInterrupted(t, { removeSource: true }),
     (fx) => `${fx.libraryRoot}-away`],
   ['受控复制根', async (t) => {
-    const fx = twoRoots(t);
+    const fx = await twoRoots(t);
     await interrupted(fx, fx.roots, 4);
     return fx;
   }, (fx) => fx.libraryRoot],
@@ -87,7 +87,7 @@ for (const [label, prepare, outside] of [
 }
 
 test('520 PENDING_MANUAL_PRECHECK_ORDER：待执行的手动根有冲突，图库既不复制也不切换', async (t) => {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   fs.cpSync(fx.packageRoot, fx.packageTarget, { recursive: true });
   const roots = [fx.roots[0], { root: 'package', mode: 'manual', target: fx.packageTarget }];
   const stopped = await interrupted(fx, roots, 2);
@@ -104,7 +104,7 @@ test('520 PENDING_MANUAL_PRECHECK_ORDER：待执行的手动根有冲突，图�
 });
 
 test('520 待执行的手动根复核通过时，两根照常续传完成', async (t) => {
-  const fx = twoRoots(t);
+  const fx = await twoRoots(t);
   fs.cpSync(fx.packageRoot, fx.packageTarget, { recursive: true });
   const roots = [fx.roots[0], { root: 'package', mode: 'manual', target: fx.packageTarget }];
   await interrupted(fx, roots, 2);

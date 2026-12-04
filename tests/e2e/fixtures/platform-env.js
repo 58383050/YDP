@@ -16,15 +16,10 @@ import { listenFree } from '../../integration/_listen.js';
 import { fakePixiv, fakeDanbooru, testLauncher } from '../../integration/platform/_fixture.js';
 
 const STATIC_ROOT = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..',
-  '..',
-  '..',
-  'dist',
-  'web',
+  process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startPlatformE2eEnv() {
+export async function startPlatformE2eEnv({ browserLauncher } = {}) {
   const cleanups = [];
   const t = { after: (fn) => cleanups.push(fn) };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-e2e-'));
@@ -44,7 +39,7 @@ export async function startPlatformE2eEnv() {
     credentialKey: 'e2e-key',
     publish: () => {},
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, fakeD),
+    browserLauncher: browserLauncher ?? testLauncher(fakeP, fakeD),
     dataDir: dir,
     pollMs: 30,
   });
@@ -60,6 +55,7 @@ export async function startPlatformE2eEnv() {
     fakeD,
     baseUrl: `http://127.0.0.1:${port}`,
     async close() {
+      await login.shutdown();
       await new Promise((r) => server.close(r));
       for (const fn of cleanups.reverse()) await fn();
       db.close();

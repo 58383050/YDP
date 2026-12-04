@@ -34,7 +34,7 @@
         :aria-label="entry.name"
         :data-testid="'artist-name-' + entry.rowKey"
         :data-name="entry.name"
-        @click="$emit('solo', { artistId: entry.artistId, selected })"
+        @click="$emit('solo', { artistId: entry.artistId })"
       >{{ entry.name }}</button>
       <span v-else class="artist-row__name artist-row__name--static" :title="entry.name">{{ entry.name }}</span>
       <span v-if="isArtist" class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>

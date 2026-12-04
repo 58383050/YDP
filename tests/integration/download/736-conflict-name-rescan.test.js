@@ -85,7 +85,7 @@ test('736 冲突名重扫按实得字节归版：卡片/预览/定位与下载�
 
   // 盘上冲突名被换回旧字节：重扫必须识别 -1 后缀，并按实得字节重新归版。
   writeFileSync(resolve(f.libraryRoot, rel), oldBytes);
-  const scan = f.library.scanner.scan();
+  const scan = await f.library.scanner.scan();
   await f.library.presence.verifyPresence();
   assert.deepEqual(scan.unattributed, [], '冲突名不得落入无法归属清单');
   assert.ok(scan.updated.includes(rel), '冲突名必须参与重扫归版');

@@ -92,7 +92,7 @@ test('710/721 扫描入库无内容键 P 版本：字节无法验证归版，不
   seedReleased(crawlRepo, round.id, { source: 'P', workId: admission.workId });
 
   makeFolder(f.libraryRoot, '画师甲', { '910 p0 画师甲.jpg': SCAN_BYTES });
-  const scan = f.library.scanner.scan();
+  const scan = await f.library.scanner.scan();
   assert.deepEqual(scan.updated, ['画师甲/910 p0 画师甲.jpg']);
   const scannedFile = f.library.repo.getFile(1, SCAN_REL);
   assert.equal(scannedFile.owned, 1);
@@ -141,7 +141,7 @@ test('710/726 扫描入库：有原生摘要的站点按实测字节归版，无
     '302 画师甲.jpg': yBytes,
     '910 p0 画师甲.jpg': pBytes,
   });
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   const yFile = f.library.repo.getFile(1, '画师甲/302 画师甲.jpg');
   const pFile = f.library.repo.getFile(1, '画师甲/910 p0 画师甲.jpg');
   assert.equal(yFile.versionId, yAdmission.versionIds[0], 'Y 原生摘要与实测字节全等 → 归该版本行');
@@ -179,7 +179,7 @@ test('710/738 扫描入库可验证当前版被外部删除：归属保留，del
 
   const relPath = '画师甲/910 画师甲.jpg';
   makeFolder(f.libraryRoot, '画师甲', { '910 画师甲.jpg': bytes });
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   fs.rmSync(path.join(f.libraryRoot, relPath));
   await f.library.presence.verifyPresence();
 
@@ -223,7 +223,7 @@ test('710/726 重扫：字节不变保留已验证归属，字节替换按实测
 
   const relPath = '画师甲/910 画师甲.jpg';
   makeFolder(f.libraryRoot, '画师甲', { '910 画师甲.jpg': v1Bytes });
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   const attributed = f.library.repo.getFile(1, relPath);
   assert.equal(attributed.versionId, first.versionIds[0], '旧字节按实测摘要归旧版本行，不冒认当前版');
   const domain = domainOf(f, crawlRepo);
@@ -233,13 +233,13 @@ test('710/726 重扫：字节不变保留已验证归属，字节替换按实测
     '当前版本行是第二版，旧字节不构成已下载',
   );
 
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   const kept = f.library.repo.getFile(1, relPath);
   assert.equal(kept.versionId, first.versionIds[0], '字节不变，已验证归属保持不变');
   assert.equal(kept.contentKey, v1Key, '字节摘要照常刷新');
 
   fs.writeFileSync(path.join(f.libraryRoot, relPath), v2Bytes);
-  f.library.scanner.scan();
+  await f.library.scanner.scan();
   const replaced = f.library.repo.getFile(1, relPath);
   assert.equal(replaced.versionId, second.versionIds[0], '字节替换后按新摘要重新对版');
   assert.equal(

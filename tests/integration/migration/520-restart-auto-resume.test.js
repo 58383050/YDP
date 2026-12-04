@@ -15,7 +15,7 @@ const checkpointFile = (fx) => {
 };
 
 test('520 重启后无需点击自动续传完成；末尾半条检查点记录不算数', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const stopped = await interrupted(fx);
   assert.equal(stopped.state, 'failed');
   assert.equal(stopped.roots[0].copied, 1);
@@ -57,7 +57,7 @@ const blockedCases = [
 
 for (const [name, code, disturb] of blockedCases) {
   test(`520 ${name} → blocked(${code})，不复制、不切换`, async (t) => {
-    const fx = migrationFixture(t);
+    const fx = await migrationFixture(t);
     await interrupted(fx);
     disturb(fx);
     const existedBefore = fs.existsSync(second(fx)) ? fs.readFileSync(second(fx)) : null;
@@ -73,7 +73,7 @@ for (const [name, code, disturb] of blockedCases) {
 }
 
 test('520 容量不足 → blocked，不复制', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   await interrupted(fx);
   const { checkpoint, preflight, job } = composeJob(fx, { statfs: async () => ({ bavail: 0, bsize: 4096 }) });
 
@@ -85,7 +85,7 @@ test('520 容量不足 → blocked，不复制', async (t) => {
 });
 
 test('520 只续启动过的根：包目录续传字节不变，图库根与文件不被启动', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const packageRoot = path.join(fx.dir, 'mpkg');
   const packageTarget = path.join(fx.dir, 'mpkg-moved');
   makeFolder(packageRoot, 'alice', {
@@ -108,7 +108,7 @@ test('520 只续启动过的根：包目录续传字节不变，图库根与文�
 });
 
 test('520 续传完成后合法画师改名链在新根照常工作', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   await interrupted(fx);
   await settle(restart(fx).status);
   const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
@@ -123,7 +123,7 @@ test('520 续传完成后合法画师改名链在新根照常工作', async (t) 
 });
 
 test('520 没有任务或任务已完成时启动不发起任何迁移', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   assert.equal(restart(fx).status().state, 'idle');
   await interrupted(fx);
   await settle(restart(fx).status);

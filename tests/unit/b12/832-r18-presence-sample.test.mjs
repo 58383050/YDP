@@ -11,7 +11,7 @@ import { createIdentityRepository } from '../../../src/server/identity/repositor
 import { createLibraryWithScanner } from '../../integration/library/_library-with-scanner.js';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
 
-function fixture(t) {
+async function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-r18-832-'));
   const libraryRoot = path.join(dir, 'library');
   fs.mkdirSync(path.join(libraryRoot, 'Old'), { recursive: true });
@@ -24,7 +24,7 @@ function fixture(t) {
   }
   const identityRepo = createIdentityRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   identityRepo.addAccount({ artistId, platform: 'P', accountUid: '88' });
   t.after(() => {
@@ -35,7 +35,7 @@ function fixture(t) {
 }
 
 test('832 r18 F-02 已移走的本地文件不作样本（STALE_LOCAL_FILE）', async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   fs.unlinkSync(path.join(ctx.libraryRoot, 'Old', '101 p0 Old.jpg'));
   await ctx.library.verifyAtStartup();
   assert.equal(ctx.library.repo.listFiles(ctx.artistId)[0].present, 0);
@@ -66,9 +66,9 @@ test('832 r18 F-02 已移走的本地文件不作样本（STALE_LOCAL_FILE）', 
 });
 
 test('832 r18 F-02 在盘文件仍作样本，缺失行不占样本名额', async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   fs.writeFileSync(path.join(ctx.libraryRoot, 'Old', '102 p0 Old.jpg'), 'bytes');
-  ctx.library.scanner.scan();
+  await ctx.library.scanner.scan();
   fs.unlinkSync(path.join(ctx.libraryRoot, 'Old', '102 p0 Old.jpg'));
   await ctx.library.verifyAtStartup();
 

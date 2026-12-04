@@ -43,8 +43,18 @@ export function requestLogin(platform) {
 }
 
 // 1098：登录流程状态轮询（awaiting/verifying/success/failed）。
-export function requestLoginStatus(flowId) {
-  return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`).then(readOk);
+function requestLoginStatus(flowId, signal) {
+  return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { signal }).then(readOk);
+}
+
+export async function waitForLogin(flow, signal) {
+  while (flow.status === 'awaiting' || flow.status === 'verifying') {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    signal.throwIfAborted();
+    flow = await requestLoginStatus(flow.flowId, signal);
+  }
+  signal.throwIfAborted();
+  return flow;
 }
 
 // 815/816（M7 接线）：连接 ping——失败明示（reject），不做离线队列。

@@ -9,8 +9,8 @@ import { composeJob, migrationFixture } from './_fixture.js';
 
 const link = (to, from) => fs.symlinkSync(to, from, 'junction');
 
-function withPackage(t) {
-  const fx = migrationFixture(t);
+async function withPackage(t) {
+  const fx = await migrationFixture(t);
   const packageRoot = path.join(fx.dir, 'mpkg');
   makeFolder(packageRoot, 'alice', { '101 alice.mpkg': A });
   fx.services.pathConfig.setPackageRoot(packageRoot);
@@ -20,7 +20,7 @@ function withPackage(t) {
 const gallery = (target) => ({ root: 'gallery', mode: 'copy', target });
 
 test('519 ROOT_ALIAS：指向包目录的联接及其下的新目标都在复制前被拒绝', async (t) => {
-  const fx = withPackage(t);
+  const fx = await withPackage(t);
   const alias = path.join(fx.dir, 'alias');
   link(fx.packageRoot, alias);
   const before = listTree(fx.packageRoot);
@@ -35,7 +35,7 @@ test('519 ROOT_ALIAS：指向包目录的联接及其下的新目标都在复制
 });
 
 test('519 ROOT_ALIAS：目标内部的目录联接按冲突拒绝，不经它写进另一根', async (t) => {
-  const fx = withPackage(t);
+  const fx = await withPackage(t);
   fs.mkdirSync(fx.target);
   link(path.join(fx.packageRoot, 'alice'), path.join(fx.target, 'alice'));
   const before = listTree(fx.packageRoot);
@@ -46,7 +46,7 @@ test('519 ROOT_ALIAS：目标内部的目录联接按冲突拒绝，不经它写
 });
 
 test('519 ROOT_ALIAS：两根目标实体相同、包目录配置经联接指向图库内部，均拒绝', async (t) => {
-  const fx = withPackage(t);
+  const fx = await withPackage(t);
   fs.mkdirSync(fx.target);
   const same = path.join(fx.dir, 'same');
   link(fx.target, same);
@@ -67,7 +67,7 @@ test('519 ROOT_ALIAS：两根目标实体相同、包目录配置经联接指向
 });
 
 test('519 INDEX_FOLDER：无内容键的已拥有记录在目标是目录时不得切换', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const artistId = fx.services.repo.findFolderByRelPath('alice').artist_id;
   const relPath = 'alice/200 alice.jpg';
   fs.writeFileSync(path.join(fx.libraryRoot, relPath), A);

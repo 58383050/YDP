@@ -49,7 +49,7 @@
 </template>
 
 <script>
-import { fetchAccounts, requestDisable, requestLogin, requestLoginStatus } from '../api.js';
+import { fetchAccounts, requestDisable, requestLogin, waitForLogin } from '../api.js';
 
 const PLATFORMS = Object.freeze([
   { platform: 'P', name: 'Pixiv', controlled: true },
@@ -74,55 +74,51 @@ export default {
     },
   },
   created() {
+    this.loginControllers = new Map();
     this.refresh();
+  },
+  beforeDestroy() {
+    for (const controller of this.loginControllers.values()) controller.abort();
   },
   methods: {
     refresh() {
-      return fetchAccounts()
+      const request = fetchAccounts();
+      this.accountListRequest = request;
+      return request
         .then((rows) => {
-          this.accounts = rows;
+          if (this.accountListRequest === request) this.accounts = rows;
         })
         .catch((err) => {
+          if (this.accountListRequest !== request) return;
           // 失败必须明示（§5）：不置灰按钮、不静默。
           this.message = `账号列表读取失败：${err.message}`;
         });
     },
-    startLogin(platform) {
+    async startLogin(platform) {
+      this.loginControllers.get(platform)?.abort();
+      const controller = new AbortController();
+      this.loginControllers.set(platform, controller);
+      const { signal } = controller;
       this.message = '';
-      requestLogin(platform)
-        .then((flow) => {
-          if (flow.status === 'failed') {
-            this.message = `登录发起失败：${flow.reason}`;
-            return;
-          }
+      try {
+        let flow = await requestLogin(platform);
+        signal.throwIfAborted();
+        if (flow.status !== 'failed') {
           this.message = `登录流程已发起（${flow.flowId}），请在受控浏览器窗口完成登录`;
-          this.pollFlow(flow.flowId);
-        })
-        .catch((err) => {
-          this.message = `登录发起失败：${err.message}`;
-        });
-    },
-    // 1098 (2)：验证结果可见——轮询流程状态到收口，成功后重取账号列表。
-    pollFlow(flowId, attempt = 0) {
-      if (attempt > 40) {
-        this.message = '登录流程超时未完成';
-        return;
+          flow = await waitForLogin(flow, signal);
+        }
+        if (flow.status === 'failed') {
+          this.message = `登录失败：${flow.reason}`;
+          return;
+        }
+        this.message = '登录成功，会话已保存';
+        await this.refresh();
+      } catch (err) {
+        if (signal.aborted) return;
+        this.message = `登录发起失败：${err.message}`;
+      } finally {
+        if (!signal.aborted) this.loginControllers.delete(platform);
       }
-      requestLoginStatus(flowId)
-        .then((flow) => {
-          if (flow.status === 'success') {
-            this.message = '登录成功，会话已保存';
-            return this.refresh();
-          }
-          if (flow.status === 'failed') {
-            this.message = `登录失败：${flow.reason}`;
-            return undefined;
-          }
-          return new Promise((r) => setTimeout(r, 500)).then(() => this.pollFlow(flowId, attempt + 1));
-        })
-        .catch((err) => {
-          this.message = `登录状态查询失败：${err.message}`;
-        });
     },
     disableAccount() {
       const target = this.confirmTarget;

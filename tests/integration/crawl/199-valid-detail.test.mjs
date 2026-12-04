@@ -17,7 +17,7 @@ test('199 counts complete online P details once per PID, excluding cached and in
   fake.state.illustPageCounts = { 8: 2 };
   const client = createPixivClient({ origin: fake.origin });
   const fetcher = createRecordFetcher({
-    login: { cookiesFor: () => 'PHPSESSID=sid-ok-1' },
+    login: { cookiesFor: () => 'PHPSESSID=777_sid-ok-1' },
     clients: () => client,
     pool: stubPool(),
   });

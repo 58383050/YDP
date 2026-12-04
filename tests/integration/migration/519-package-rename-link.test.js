@@ -10,7 +10,7 @@ import { composeJob, migrationFixture, settle } from './_fixture.js';
 
 async function migratedPackage(t) {
   const scheduler = manualScheduler();
-  const fx = migrationFixture(t, { schedule: scheduler.schedule });
+  const fx = await migrationFixture(t, { schedule: scheduler.schedule });
   const original = path.join(fx.dir, 'mpkg');
   const packageRoot = path.join(fx.dir, 'mpkg-moved');
   makeFolder(original, 'alice', { '101 alice.mpkg': A, '102 alice.bin': B, 'note.txt': C });

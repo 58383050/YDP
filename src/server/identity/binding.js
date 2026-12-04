@@ -16,10 +16,20 @@ function classifyEvidence(evidence = []) {
 }
 
 // 543 / 568：勾选集合独立于抓取集合；勾选只写选择，不触发抓取（裁定三）。
-export function setArtistSelection(repo, artistId, selected) {
+export function setArtistSelection(repo, artistId, selected, exclusive = false) {
   requireArtist(repo, artistId);
   if (typeof selected !== 'boolean') throw badRequest('selected_required');
-  repo.setSelection(artistId, selected);
+  if (exclusive && !selected) throw badRequest('exclusive_selection_requires_checked_artist');
+  if (exclusive) {
+    repo.transaction(() => {
+      for (const id of repo.listSelection()) {
+        if (id !== artistId) repo.setSelection(id, false);
+      }
+      repo.setSelection(artistId, true);
+    });
+  } else {
+    repo.setSelection(artistId, selected);
+  }
   return { artistId, selected: repo.isSelected(artistId) };
 }
 

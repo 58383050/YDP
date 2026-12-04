@@ -27,7 +27,7 @@ test('1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、�
   await expect(panel.locator('input')).toHaveCount(0);
   // 无新增导航项（1099 (4)）：AppBar 保持既有单按钮，不含登录入口
   const header = page.getByTestId('topbar');
-  await expect(header).toContainText('画师');
+  await expect(header.getByRole('button', { name: '画师', exact: true })).toBeVisible();
   await expect(header).not.toContainText('登录');
   await expect(header).not.toContainText('账号');
 });
@@ -40,7 +40,7 @@ test('1098 (1)(2)(3)：Pixiv 登录——受控窗口流程自动完成（无手
   await expect(page.getByTestId('account-row')).toHaveCount(1, { timeout: 5000 });
   // 恰三字段（1096 (2)）：稳定身份标识、平台当前用户名随平台列展示
   await expect(page.getByTestId('account-uid-P')).toHaveText('777');
-  await expect(page.getByTestId('account-name-P')).toContainText('777');
+  await expect(page.getByTestId('account-name-P')).toHaveText('pixiv-user');
   expect(env.db.prepare('SELECT COUNT(*) AS n FROM platform_account').get().n).toBe(1);
 });
 

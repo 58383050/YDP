@@ -28,7 +28,7 @@ test('839 P 旧浏览器认证走统一入口成功后账号状态转 valid 且�
     { status: 'success', platform: 'P' },
   );
   assert.ok(env.fakeP.requests.some((request) => request.path === '/login.php'), '统一入口打开 P 登录页');
-  assert.ok(env.fakeP.requests.some((request) => request.path === '/ajax/user/777/profile'), '统一入口在线校验 UID');
+  assert.ok(env.fakeP.requests.some((request) => request.path === '/'), '统一入口在线校验 UID');
 
   const accounts = await call(env.origin, 'GET', '/api/platform/accounts');
   assert.equal(accounts.status, 200);
@@ -38,5 +38,5 @@ test('839 P 旧浏览器认证走统一入口成功后账号状态转 valid 且�
   );
   const credential = env.db.prepare('SELECT cipher, iv FROM platform_credential').get();
   assert.ok(credential && credential.cipher && credential.iv, '凭据落库但不含明文 cookie');
-  assert.equal(credential.cipher.includes('PHPSESSID=sid-ok-1'), false);
+  assert.equal(credential.cipher.includes('PHPSESSID=777_sid-ok-1'), false);
 });

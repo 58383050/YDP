@@ -33,7 +33,7 @@ test('74 page HTTP 500 gives no successful date and same-millisecond empty catal
   const fake = await fakePixiv(t);
   const client = createPixivClient({ origin: fake.origin });
   const fetcher = createRecordFetcher({
-    login: { cookiesFor: () => 'PHPSESSID=sid-ok-1' }, clients: () => client, pool: stubPool(),
+    login: { cookiesFor: () => 'PHPSESSID=777_sid-ok-1' }, clients: () => client, pool: stubPool(),
   });
   async function run(artistId, clock) {
     const crawl = setupCrawl(t, { clock });

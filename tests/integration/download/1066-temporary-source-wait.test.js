@@ -36,7 +36,7 @@ async function envOf(t, { pRows, pages429 = false }) {
         },
       };
     },
-    session: () => ({ cookies: 'PHPSESSID=sid-ok-1' }),
+    session: () => ({ cookies: 'PHPSESSID=777_sid-ok-1' }),
     artistNameOf: () => '画师甲',
   });
   const f = downloadFixture(t, { resolveCard });

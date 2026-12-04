@@ -355,8 +355,8 @@ export default {
       this.$nextTick(this.measure);
     },
     // ---- 选择 / 单独查看 / 来源管理 ----
-    async saveSelection(artistIds, selected) {
-      const result = await writeSelection(artistIds, selected);
+    async saveSelection(artistIds, selected, exclusive) {
+      const result = await writeSelection(artistIds, selected, exclusive);
       this.selectionError = result.failed.length === 0 ? '' : '勾选未保存';
       if (result.failed.length < artistIds.length) {
         bumpSelectionRevision();
@@ -371,9 +371,9 @@ export default {
     onSelectBatch({ artistIds, selected }) {
       return this.saveSelection(artistIds, selected);
     },
-    onSolo({ artistId, selected }) {
+    onSolo({ artistId }) {
       setViewingArtist(artistId);
-      if (!selected) return this.saveSelection([artistId], true);
+      return this.saveSelection([artistId], true, true);
     },
     // ---- 其他来源浮层（seq 465—471 / 500 / 501）----
     toggleOther({ entry, el }) {

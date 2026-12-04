@@ -20,7 +20,7 @@ test('SUP-02 reentry keeps the completed round while a new Pixiv work has unknow
   fake.state.pages500 = true;
   const pixiv = createPixivClient({ origin: fake.origin });
   const records = createRecordFetcher({
-    login: { cookiesFor: () => 'PHPSESSID=sid-ok-1' },
+    login: { cookiesFor: () => 'PHPSESSID=777_sid-ok-1' },
     clients: () => pixiv, pool: stubPool(),
   });
   const { db, repository, rounds, scheduler, queue, clock } = setupCrawl(t);

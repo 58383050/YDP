@@ -18,14 +18,14 @@ export function rangeIds(ids, anchorId, targetId) {
 }
 
 // 顺序执行、单项失败不中断其余；全部成功才 ok:true，失败项 ID 与提示文案一并回传（由调用方就地展示）。
-export async function writeSelection(artistIds, selected) {
+export async function writeSelection(artistIds, selected, exclusive) {
   const failed = [];
   for (const artistId of artistIds) {
     try {
       const res = await fetch(`/api/artists/${artistId}/selection`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ selected }),
+        body: JSON.stringify({ selected, exclusive }),
       });
       if (!res.ok) failed.push(artistId);
     } catch {

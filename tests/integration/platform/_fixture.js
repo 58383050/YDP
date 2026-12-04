@@ -1,7 +1,7 @@
 // B02 集成夹具（方案卷三 §11 行 1—4 口径）：本地假 Pixiv/Danbooru（真实 socket，不 mock、不连真实站点、
 // 不用生产凭据）+ 临时真库（migrate 含 009）+ 真实 /api 服务（createHandler）。
 // 登录测试注入 browserLauncher 替身：打开假站点登录页（记录命中）→ 模拟「用户在受控窗口完成登录」
-// 取得 Set-Cookie → 返回 cookies/pageUrl，驱动与生产同一条「CDP 提取→校验→加密保存→激活」链。
+// 取得 Set-Cookie → 返回站点 Cookie，驱动与生产同一条「CDP 提取→校验→加密保存→激活」链。
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
@@ -14,16 +14,24 @@ import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../_listen.js';
 
-// 假 Pixiv：GET /login.php（Set-Cookie 可配置）→ GET /ajax/user/:uid/profile（身份证据头）。
+// 假 Pixiv：GET /login.php（Set-Cookie 可配置）→ GET /（当前账号身份）。
 // mode: 'ok'（身份一致）| 'mismatch'（200 但身份异）| 'nologin'（requires-login）。
-export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = 'sid-ok-1' } = {}) {
+export function pixivHomepage(self) {
+  const serverSerializedPreloadedState = JSON.stringify({ userData: { self } });
+  const props = { pageProps: { serverSerializedPreloadedState } };
+  return `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props })}</script>`;
+}
+
+export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-ok-1' } = {}) {
   const state = { mode: 'ok' };
   const requests = [];
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     requests.push({ method: req.method, path: u.pathname, cookie: req.headers.cookie ?? '', at: Date.now() });
     if (u.pathname === '/login.php') {
-      res.writeHead(200, { 'Set-Cookie': `${cookieName}=${cookieValue}; Path=/` });
+      const cookie = { 'Set-Cookie': `${cookieName}=${cookieValue}; Path=/` };
+      if (state.homeAfterLogin) return res.writeHead(302, { ...cookie, Location: '/' }).end();
+      res.writeHead(200, cookie);
       res.end('<html>fake pixiv login</html>');
       return;
     }
@@ -57,18 +65,12 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = 'sid-ok-1
       res.end(JSON.stringify({ body: { illustIds: state.illustIds ?? [] } }));
       return;
     }
-    m = /^\/ajax\/user\/(\d+)\/profile$/.exec(u.pathname);
-    if (m) {
-      // §11 行 5/10：验证路径 429 注入（带 Retry-After；r5 B1 端口资格冷却项真实通道用）。
-      if (state.profile429) {
-        res.writeHead(429, { 'Retry-After': '2' });
-        res.end();
-        return;
-      }
+    if (u.pathname === '/') {
+      if (state.profile429) return res.writeHead(429, { 'Retry-After': '2' }).end();
       const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
-      const uid = !hasSession || state.mode === 'nologin' ? '' : state.mode === 'mismatch' ? '999' : m[1];
-      res.writeHead(200, { 'Content-Type': 'application/json', 'x-account-uid': uid, 'x-requires-login': uid === '' ? '1' : '0' });
-      res.end(JSON.stringify({ body: { userId: uid || m[1], name: state.userName ?? 'pixiv-user' } }));
+      const uid = state.mode === 'mismatch' ? '999' : '777';
+      const self = hasSession && state.mode !== 'nologin' ? { id: uid, name: state.userName ?? 'pixiv-user' } : null;
+      res.writeHead(200, { 'Content-Type': 'text/html' }).end(pixivHomepage(self));
       return;
     }
     m = /^\/ajax\/illust\/(\d+)$/.exec(u.pathname);
@@ -194,7 +196,7 @@ export function testLauncher(fakeP, fakeD) {
           return cookie;
         },
         async pageUrl() {
-          return `${fakeP.origin}/users/777`;
+          return `${fakeP.origin}/`;
         },
         async close() {},
       };

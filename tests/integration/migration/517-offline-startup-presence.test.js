@@ -11,7 +11,7 @@ import { interrupted, migrationFixture, restart, settle } from './_fixture.js';
 const states = (fx) => fx.services.repo.listAllFiles().map(downloadStateOf);
 
 test('517 OFFLINE_STARTUP_PROJECTION：原盘离线时迁移停住，已下载记录不变成缺图', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   await interrupted(fx);
   const offline = `${fx.libraryRoot}-offline`;
   fs.renameSync(fx.libraryRoot, offline);

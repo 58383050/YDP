@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { libraryFixture, makeFolder, A, B } from '../../integration/library/_fixture.js';
 
-test('832 合并路径：包根预存空目标目录在回滚后仍存在', (t) => {
+test('832 合并路径：包根预存空目标目录在回滚后仍存在', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   const packageRoot = path.join(dir, 'packages');
   makeFolder(libraryRoot, 'FirstOld', { '101 old.jpg': A });
@@ -12,7 +12,7 @@ test('832 合并路径：包根预存空目标目录在回滚后仍存在', (t) 
   makeFolder(packageRoot, 'FirstOld', { '101 old.mpkg': A });
   makeFolder(packageRoot, 'Target', {});
   services.pathConfig.setPackageRoot(packageRoot);
-  services.scanner.scan();
+  await services.scanner.scan();
   const realTransaction = services.repo.transaction;
   services.repo.transaction = (fn) => realTransaction(() => {
     fn();

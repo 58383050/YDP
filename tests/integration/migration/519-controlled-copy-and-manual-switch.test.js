@@ -11,7 +11,7 @@ import { composeJob, migrationFixture, restart, settle } from './_fixture.js';
 const copyOf = (fx, mode = 'copy') => ({ roots: [{ root: 'gallery', mode, target: fx.target }] });
 
 test('519 受控复制：同内容跳过、逐文件落位、源保留、校验后切换且索引行不变', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   fs.mkdirSync(path.join(fx.libraryRoot, 'alice', 'empty'));
   fs.mkdirSync(path.join(fx.target, 'alice'), { recursive: true });
   fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), A);
@@ -42,7 +42,7 @@ test('519 受控复制：同内容跳过、逐文件落位、源保留、校验�
 });
 
 test('519 同名不同内容：报告冲突、拒绝启动、不覆盖、不切换', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const clash = path.join(fx.target, 'alice', '101 alice.jpg');
   fs.mkdirSync(path.dirname(clash), { recursive: true });
   fs.writeFileSync(clash, C);
@@ -60,7 +60,7 @@ test('519 同名不同内容：报告冲突、拒绝启动、不覆盖、不切�
 });
 
 test('519 手动模式：目标不全不切换；准备完整后核验切换，不复制任何文件', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   fs.mkdirSync(path.join(fx.target, 'alice'), { recursive: true });
   fs.writeFileSync(path.join(fx.target, 'alice', '101 alice.jpg'), A);
   const { job } = composeJob(fx, { copyFile: async () => assert.fail('手动模式不得复制') });
@@ -75,7 +75,7 @@ test('519 手动模式：目标不全不切换；准备完整后核验切换，�
 });
 
 test('519 手动模式原目录已整体搬走：按管理记录核对内容，缺一不切换', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   fs.renameSync(fx.libraryRoot, fx.target);
   await fx.services.presence.verifyPresence();
   const moved = path.join(fx.target, 'alice', '102 alice.jpg');
@@ -92,7 +92,7 @@ test('519 手动模式原目录已整体搬走：按管理记录核对内容，�
 });
 
 test('519 预检：嵌套目标、记录与磁盘不一致、容量不足均不得启动', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const { preflight } = composeJob(fx, { statfs: async () => ({ bavail: 0, bsize: 4096 }) });
   const codes = async (target) =>
     (await preflight.check({ root: 'gallery', mode: 'copy', target })).risks.map((r) => r.code);
@@ -104,7 +104,7 @@ test('519 预检：嵌套目标、记录与磁盘不一致、容量不足均不�
 });
 
 test('519 复制结果校验不一致：停住、不落正式名、不切换', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   const { job } = composeJob(fx, { copyFile: async (_from, to) => fs.promises.writeFile(to, C) });
 
   await job.start(copyOf(fx));
@@ -117,7 +117,7 @@ test('519 复制结果校验不一致：停住、不落正式名、不切换', a
 });
 
 test('519 迁移期间等在写任务结束、关闭保存闸门并拒绝写库动作，结束后恢复', async (t) => {
-  const fx = migrationFixture(t);
+  const fx = await migrationFixture(t);
   let busy = 1;
   let resumed = 0;
   const saver = { busyCount: () => busy, resume: () => { resumed += 1; } };

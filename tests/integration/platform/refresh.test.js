@@ -138,7 +138,7 @@ test('90(1)(2) 缓存先行事实早于首次在线核验完成；TTL 内旧缓�
   assert.equal(summary.completed[0].newWorks, 0); // 差分基＝旧缓存，无新增
   assert.equal(summary.completed[0].total, 2);
   // 90(3) 各请求携带本账号自己的会话 Cookie（跨身份复用=0 的单账号形态）
-  assert.equal(profileAllRequests(fakeP)[0].cookie, 'PHPSESSID=sid-ok-1');
+  assert.equal(profileAllRequests(fakeP)[0].cookie, 'PHPSESSID=777_sid-ok-1');
 });
 
 test('90(4) 新发现作品经 admission 唯一准入；未过门控不提前入流的门控本体归 B04（登记）', async (t) => {

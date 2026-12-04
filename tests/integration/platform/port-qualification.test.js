@@ -152,11 +152,11 @@ test('r5 B1 集成：正链探测经该口抵达真实验证路径——Cookie �
   assert.equal(r.qualified, false, '六项未全部真实核验成立前不得合格——不得以端口号冒充出口');
   assert.deepEqual(
     owned[0].state.forward.map((f) => f.path),
-    ['/ajax/user/777/profile'],
+    ['/'],
     '探测＝目标资源验证路径，经该口真实转发',
   );
   assert.equal(
-    fakeP.requests.some((h) => h.path === '/ajax/user/777/profile'),
+    fakeP.requests.some((h) => h.path === '/'),
     true,
     '源站收到带 Cookie 的目标资源请求',
   );

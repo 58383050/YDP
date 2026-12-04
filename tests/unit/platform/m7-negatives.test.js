@@ -195,13 +195,13 @@ test('816 (3)+815 (4)：无断网指令队列——前端无离线队列/重放�
   assert.deepEqual(hits, []);
   // api.js 出口函数面封闭：恰五个请求函数，无 enqueue/flush 类队列入口
   const api = fs.readFileSync(path.join(SRC, 'web', 'api.js'), 'utf8');
-  const exports = [...api.matchAll(/^export function (\w+)/gm)].map((m) => m[1]);
+  const exports = [...api.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => m[1]);
   assert.deepEqual(exports.sort(), [
     'fetchAccounts',
     'fetchConnection',
     'requestDisable',
     'requestLogin',
-    'requestLoginStatus',
+    'waitForLogin',
   ]);
 });
 

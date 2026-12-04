@@ -1,7 +1,7 @@
 // M5 快速定位滑块 e2e（seq 122/1007）：几何（命中区 14px、可视宽 8px、悬停 12px、滑块下限 40px）、
 // 拖动/点轨道与真实 scrollTop 双向同步、名称排序拖动浮窗（非字母数字不显示、非名称排序不显示）、
 // 只滚侧栏列表（不牵动页面/瀑布流/勾选/排序）。
-import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, callSelection } from '../fixtures/m5-env.js';
+import { test, expect, shot, startM3Env, seedArtist, openPanel, rowKey, useDesktop, callSelection } from '../fixtures/m5-env.js';
 
 const HIT_W = 14; // tokens.fastScroll.hitWidthPx
 const THUMB_W = 8; // tokens.fastScroll.thumbWidthPx
@@ -71,20 +71,22 @@ test('122/1007 滑块几何：轨道命中区 14px、可视宽 8px、悬停 12px
   expect(top - trackTop).toBeGreaterThan(0);
 });
 
-test('122/1007 拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示', async ({ page }) => {
+test('122/1007 拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示', async ({ page }, info) => {
   const list = await openWithList(page);
   await callSelection(env, anchors[0].artistId, false); // 勾选起点归零（本用例断言不被滑块改动）
   const thumb = page.getByTestId('fast-track-thumb');
   const box = await thumb.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 160, { steps: 8 });
+  await page.mouse.move(box.x - 260, box.y + box.height / 2 + 160, { steps: 8 });
   // 拖动中：名称排序且有可见行 → 首位字符浮窗
   const tooltip = page.getByTestId('fast-track-tooltip');
   await expect(tooltip).toBeVisible();
   await expect(tooltip).toHaveText(/^[0-9A-Z]$/);
   const during = await list.evaluate((el) => el.scrollTop);
   expect(during).toBeGreaterThan(0);
+  expect(await page.evaluate(() => getSelection().isCollapsed)).toBe(true);
+  await shot(info, page, 'drag-without-text-selection');
   await page.mouse.up();
   await expect(tooltip).toHaveCount(0); // 松开即不残留
   // 只滚列表：页面与内容槽不动、勾选不变、排序不变

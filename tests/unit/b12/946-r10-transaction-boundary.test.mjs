@@ -29,7 +29,7 @@ function fixture(t, { fsOps = fs } = {}) {
   return { dir, libraryRoot, packageRoot, db, identityRepo, library };
 }
 
-function seed(ctx, folder, files, packages = []) {
+async function seed(ctx, folder, files, packages = []) {
   for (const [name, bytes] of Object.entries(files)) {
     const target = path.join(ctx.libraryRoot, folder, name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -40,7 +40,7 @@ function seed(ctx, folder, files, packages = []) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(target, bytes);
   }
-  ctx.library.scanner.scan();
+  await ctx.library.scanner.scan();
   return ctx.identityRepo.listArtists().find(
     (artist) => ctx.identityRepo.currentName(artist.id) === folder,
   ).id;
@@ -68,7 +68,7 @@ test('946 r10 F-05 搬移失败只回滚一次并保留真实占用原因', asyn
     },
   };
   const ctx = fixture(t, { fsOps: failingFs });
-  const artistId = seed(
+  const artistId = await seed(
     ctx,
     'Old',
     { '101 p0 Old.jpg': 'gallery', 'sub/102 p0 Old.jpg': 'sub' },
@@ -103,7 +103,7 @@ test('946 r10 F-05 搬移失败只回滚一次并保留真实占用原因', asyn
 
 test('946 r10 F-06 深层子目录整体搬入新根，旧根消失且扫描不再收录', async (t) => {
   const ctx = fixture(t);
-  const artistId = seed(ctx, 'Old', {
+  const artistId = await seed(ctx, 'Old', {
     '101 p0 Old.jpg': 'top',
     'sub/103 p0 Old.jpg': 'one-level',
     'sub/deep/104 p0 Old.jpg': 'deep',
@@ -127,7 +127,7 @@ test('946 r10 F-06 深层子目录整体搬入新根，旧根消失且扫描不�
     fs.readFileSync(path.join(ctx.libraryRoot, 'P_new', 'sub', 'deep', '104 p0 Old.jpg'), 'utf8'),
     'deep',
   );
-  const scan = ctx.library.scanner.scan();
+  const scan = await ctx.library.scanner.scan();
   assert.equal(scan.added.includes('Old'), false);
   assert.deepEqual(ctx.library.repo.listFolders().map((folder) => folder.rel_path), ['P_new']);
   assert.equal(ctx.identityRepo.currentName(artistId), 'P_new');
@@ -146,7 +146,7 @@ test('946 r10 F-06 旧根无法移除时整次回滚，不产生新旧两个画�
     },
   };
   const ctx = fixture(t, { fsOps: failingFs });
-  const artistId = seed(ctx, 'Old', {
+  const artistId = await seed(ctx, 'Old', {
     '101 p0 Old.jpg': 'top',
     'sub/103 p0 Old.jpg': 'one-level',
     'sub/deep/104 p0 Old.jpg': 'deep',

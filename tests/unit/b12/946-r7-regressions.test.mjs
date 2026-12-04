@@ -231,7 +231,7 @@ test('946 r7 F-08 身份写入与三处搬迁同一事务边界', async (t) => {
   fs.writeFileSync(file, 'x');
   fs.mkdirSync(path.join(packageRoot, 'OldIdentity'), { recursive: true });
   fs.writeFileSync(path.join(packageRoot, 'OldIdentity', '107 p0 OldIdentity.mpkg'), 'x');
-  library.scanner.scan();
+  await library.scanner.scan();
   const artistId = repo.listArtists()[0].id;
   db.exec(`CREATE TRIGGER r7_current_name BEFORE UPDATE OF kind ON artist_name
            WHEN NEW.kind = 'current' AND NEW.name = 'NewIdentity'

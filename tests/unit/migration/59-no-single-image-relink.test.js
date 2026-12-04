@@ -12,12 +12,12 @@ test('59 无单图改径/重链端点与界面入口；迁移端点只接受整�
   assert.match(read('src/server/migration/preflight.js'), /MIGRATION_ROOTS = Object\.freeze\(\['gallery', 'package'\]\)/);
 });
 
-test('59 库外图片不被吸收：扫描只记图库根内文件', (t) => {
+test('59 库外图片不被吸收：扫描只记图库根内文件', async (t) => {
   const { dir, libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, 'alice', { '101 alice.jpg': A });
   makeFolder(path.join(dir, 'outside'), 'alice', { '999 alice.jpg': A });
 
-  services.scanner.scan();
+  await services.scanner.scan();
 
   assert.deepEqual(services.repo.listAllFiles().map((f) => f.rel_path), ['alice/101 alice.jpg']);
 });

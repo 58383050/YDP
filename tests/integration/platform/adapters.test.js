@@ -128,11 +128,11 @@ test('§11 行 5/6/13 取数面：P 目录/元数据/页列表（真实 ajax 形
     ],
   };
   const client = createPixivClient({ origin: fake.origin });
-  const all = await client.fetchProfileAll('777', { cookies: 'PHPSESSID=sid-ok-1' });
+  const all = await client.fetchProfileAll('777', { cookies: 'PHPSESSID=777_sid-ok-1' });
   assert.deepEqual(all.illustIds, ['777', '778']);
-  const illust = await client.fetchIllust('777', { cookies: 'PHPSESSID=sid-ok-1' });
+  const illust = await client.fetchIllust('777', { cookies: 'PHPSESSID=777_sid-ok-1' });
   assert.deepEqual(illust.illust.tags, ['風景', '夕焼け']);
-  const pages = await client.fetchIllustPages('777', { cookies: 'PHPSESSID=sid-ok-1' });
+  const pages = await client.fetchIllustPages('777', { cookies: 'PHPSESSID=777_sid-ok-1' });
   assert.equal(pages.pages[1].originUrl, 'https://i.pximg.net/img-original/img/2026/01/01/777_p1.jpg');
   // 无 Cookie → requires_login（同一路径同一分类）
   const bad = await client.fetchProfileAll('777', { cookies: '' });
@@ -140,6 +140,6 @@ test('§11 行 5/6/13 取数面：P 目录/元数据/页列表（真实 ajax 形
   assert.equal(bad.outcome, 'requires_login');
   // 两次访问元数据变化 → 第二次返回新标签（604 变则更新的取数面）
   fake.state.illustTags[777] = ['風景', '夜'];
-  const again = await client.fetchIllust('777', { cookies: 'PHPSESSID=sid-ok-1' });
+  const again = await client.fetchIllust('777', { cookies: 'PHPSESSID=777_sid-ok-1' });
   assert.deepEqual(again.illust.tags, ['風景', '夜']);
 });

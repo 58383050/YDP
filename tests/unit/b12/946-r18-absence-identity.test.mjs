@@ -22,7 +22,7 @@ function reply(status, body) {
   return { ok: true, status, errorKind: null, body: JSON.stringify(body), headers: {} };
 }
 
-function fixture(t, { files, own = [], other = [], works, ownY = null }) {
+async function fixture(t, { files, own = [], other = [], works, ownY = null }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-r18-'));
   const libraryRoot = path.join(dir, 'library');
   fs.mkdirSync(path.join(libraryRoot, 'Old'), { recursive: true });
@@ -36,7 +36,7 @@ function fixture(t, { files, own = [], other = [], works, ownY = null }) {
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   for (const uid of own) identityRepo.addAccount({ artistId, platform: 'P', accountUid: uid });
   if (ownY) identityRepo.setSourceName(artistId, 'y', ownY);
@@ -94,7 +94,7 @@ function rowsOf(ctx) {
 }
 
 test('946 r18 F-01 外来 UID 的缺失结论不写本画师行（FOREIGN_ABSENCE）', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['101 p0 Old.jpg'],
     own: ['77'],
     other: ['88'],
@@ -116,7 +116,7 @@ test('946 r18 F-01 外来 UID 的缺失结论不写本画师行（FOREIGN_ABSENC
 });
 
 test('946 r18 F-01 本画师自己账号确认缺失时置位同 UID 的行', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['101 p0 Old.jpg'],
     own: ['88'],
     works: [
@@ -136,7 +136,7 @@ test('946 r18 F-01 本画师自己账号确认缺失时置位同 UID 的行', as
 });
 
 test('946 r18 F-01 同一画师名下 UID 不同的作品行保持原状态', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['101 p0 Old.jpg'],
     own: ['88', '77'],
     works: [
@@ -173,7 +173,7 @@ function yJobFor(ctx, artistName) {
 }
 
 test('946 r18 F-01 名字站点按已绑定同名来源置位', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['yande.re 201 Old.jpg'],
     ownY: 'Old',
     works: [{ pid: '101', owner: 'self', uid: '88', links: [['Y', '201']], yid: '201' }],
@@ -189,7 +189,7 @@ test('946 r18 F-01 名字站点按已绑定同名来源置位', async (t) => {
 });
 
 test('946 r18 F-01 名字站点外来名字不置位本画师行', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['yande.re 201 Old.jpg'],
     ownY: 'Old',
     works: [{ pid: '101', owner: 'self', uid: '88', links: [['Y', '201']], yid: '201' }],

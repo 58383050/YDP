@@ -83,7 +83,7 @@ test('946 r17 F-01 同站换端点与身份查询参数改写都不采信', asyn
   assert.equal((await probe({ platform: 'P', uid: '88' })).verdict, 'present');
 });
 
-function fixture(t, { files, owners }) {
+async function fixture(t, { files, owners }) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-r17-'));
   const libraryRoot = path.join(dir, 'library');
   fs.mkdirSync(path.join(libraryRoot, 'Old'), { recursive: true });
@@ -97,7 +97,7 @@ function fixture(t, { files, owners }) {
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   identityRepo.addAccount({ artistId, platform: 'P', accountUid: '88' });
   const other = identityRepo.createArtist();
@@ -139,7 +139,7 @@ function jobFor(ctx, { clientFor, httpGet: get }) {
 }
 
 test('946 r17 F-02 画师确认缺失按归属选行，目录成员不代替归属', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['101 p0 Old.jpg', '102 p0 Old.jpg'],
     owners: [['101', 'self', '88'], ['102', 'other', '77'], ['103', 'self', '88']],
   });
@@ -174,7 +174,7 @@ test('946 r17 F-02 画师确认缺失按归属选行，目录成员不代替归�
 });
 
 test('946 r17 F-03 D 同站多名保持不确定，单名照常判定', async (t) => {
-  const ctx = fixture(t, {
+  const ctx = await fixture(t, {
     files: ['D_301 Old.jpg'],
     owners: [['301', 'self']],
   });

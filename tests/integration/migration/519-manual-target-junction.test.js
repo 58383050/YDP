@@ -9,7 +9,7 @@ import { composeJob, migrationFixture } from './_fixture.js';
 
 for (const [label, configureAsPackage] of [['未选的包目录', true], ['库外目录', false]]) {
   test(`519 MANUAL_TARGET_JUNCTION：画师目录联接到${label}且字节一致，仍不切换`, async (t) => {
-    const fx = migrationFixture(t);
+    const fx = await migrationFixture(t);
     const other = path.join(fx.dir, 'other');
     makeFolder(other, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
     if (configureAsPackage) fx.services.pathConfig.setPackageRoot(other);

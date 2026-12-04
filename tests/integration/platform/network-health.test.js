@@ -43,7 +43,7 @@ test('§11 行 10 传输面：egress={kind:"port"} 经本地监听以代理绝�
   const listener = await fakeProxyLine(t, { mode: 'health' }); // 同型转发监听（端口池测试 helper 形态）
   const res = await httpGet(`${origin.origin}/ajax/user/777/profile/all`, {
     timeoutMs: 8000,
-    headers: { cookie: 'PHPSESSID=sid-ok-1' },
+    headers: { cookie: 'PHPSESSID=777_sid-ok-1' },
     egress: { kind: 'port', port: listener.port },
   });
   assert.equal(res.ok, true);

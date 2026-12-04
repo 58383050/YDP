@@ -15,41 +15,16 @@ import path from 'node:path';
 import { httpGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
 import { puppeteerLauncher } from './browser.js';
+import { pixivSessionUid, verifyPixivSession } from './pixiv-session.js';
 
 // 站点登录/验证协议（登录域职责，与适配器取数协议分离；§11 行 1—3）。
 const PROTOCOLS = {
   P: {
-    // 登录完成后窗口落在 /users/<uid>；校验＝带 Cookie 取该 uid 的 profile，
-    // 响应身份头与 uid 一致才通过（§11 行 1「UID 不匹配→200 但身份异」）。
     loginPath: '/login.php',
-    uidFromPath(url) {
-      const m = /\/users\/(\d+)/.exec(url);
-      return m ? m[1] : null;
-    },
-    verifyPath(uid) {
-      return `/ajax/user/${uid}/profile`;
-    },
-    // 返回 { ok, uid?, username?, reason?, res? }；无 Cookie→requires-login（x-requires-login:1）。
-    // egress（r5 B1）：端口资格核验经指定出口通道发起同一校验，不建第二套会话判定。
-    async verify({ baseUrl, cookies, uid, egress, request = httpGet }) {
-      const res = await request(`${baseUrl}${this.verifyPath(uid)}`, {
-        timeoutMs: 5000,
-        headers: cookies ? { cookie: cookies } : undefined,
-        egress,
-      });
-      if (res.errorKind) return { ok: false, reason: res.errorKind };
-      if (res.headers.requiresLogin) return { ok: false, reason: 'requires_login' };
-      if (res.status !== 200) return { ok: false, reason: `status_${res.status}` };
-      const headerUid = res.headers.accountUid;
-      if (!headerUid || headerUid !== uid) return { ok: false, reason: 'identity_mismatch' };
-      return { ok: true, uid, username: headerUid };
-    },
+    verify: (input) => verifyPixivSession({ request: httpGet, ...input }),
   },
   D: {
     loginPath: '/login',
-    uidFromPath() {
-      return null; // D 校验走 /profile.json 自带身份，不需从 URL 提取 uid。
-    },
     verifyPath() {
       return '/profile.json';
     },
@@ -76,7 +51,6 @@ const PROTOCOLS = {
   },
   Y: {
     loginPath: '/user/login',
-    uidFromPath: () => null,
     async verify({ handle }) {
       const details = await handle.accountDetails();
       return details?.uid && details.username
@@ -159,16 +133,16 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       const handle = await flow.launch;
       // 启动期间流程已收口（停用/退出）：窗口由收口方关闭，不再轮询。
       if (flow.status !== 'awaiting') return;
-      // 自动提取并验证（1098 (2)）：轮询窗口 Cookie 与落点 URL，提取到稳定身份即校验；
+      // 自动提取并验证（1098 (2)）：轮询站点 Cookie，提取到会话后联机校验；
       // 全程无手贴 Cookie 步骤。
       const poll = async () => {
         flow.poll = null;
         try {
           const cookies = await handle.cookies();
-          const uid = protocol.uidFromPath(await handle.pageUrl());
+          const uid = flow.platform === 'P' ? pixivSessionUid(cookies) : null;
           // 流程已收口（停用/退出）：迟到的读取与校验结果一律丢弃。
           if (flow.status === 'failed') return;
-          if (!cookies || (protocol === PROTOCOLS.P && !uid)) return; // 登录未完成，继续等
+          if (!cookies || (flow.platform === 'P' && !uid)) return; // 登录未完成，继续等
           flow.status = 'verifying';
           const verdict = await protocol.verify({ baseUrl, cookies, uid, egress, handle, request });
           if (flow.status === 'failed') return;
@@ -202,7 +176,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const account = details?.uid === verdict.uid ? details : null;
     activateSession({
       platform: flow.platform, port: flow.port, accountUid: verdict.uid, cookies,
-      username: account?.username || (flow.platform === 'D' ? verdict.username : null),
+      username: account?.username || verdict.username,
       email: account?.email ?? null,
       activatedAt: now(),
     });
@@ -346,7 +320,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   // 端口资格核验的会话校验注入面（r5 B1）：资格探测＝既有权威会话校验（PROTOCOLS.P.verify）
   // 经指定 egress 发起。仅 P（端口池只服务 P，D/Y 无池链路）；Cookie 有效性判定不在此复制——
-  // requires-login 头、身份头核对与登录/verifyStored 完全同一路径，单一权威实现。
+  // 与登录、verifyStored 共用会话身份核验。
   function verifySession({ accountUid, cookies, egress }) {
     return PROTOCOLS.P.verify({ baseUrl: baseUrlFor('P'), cookies, uid: accountUid, egress });
   }

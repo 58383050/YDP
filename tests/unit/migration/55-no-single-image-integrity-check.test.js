@@ -15,7 +15,7 @@ test('55 无单图完整性/可读性检查的端点与界面入口', () => {
 test('55 既有存在性核查仍生效：缺失文件只标状态，记录保留', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   const dir = makeFolder(libraryRoot, 'alice', { '101 alice.jpg': A });
-  services.scanner.scan();
+  await services.scanner.scan();
   fs.rmSync(path.join(dir, '101 alice.jpg'));
 
   await services.presence.verifyPresence();

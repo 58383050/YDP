@@ -22,7 +22,7 @@ function reply(status, body) {
   return { ok: true, status, errorKind: null, body: JSON.stringify(body), headers: {} };
 }
 
-function fixture(t) {
+async function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-r15-'));
   const libraryRoot = path.join(dir, 'library');
   fs.mkdirSync(path.join(libraryRoot, 'Old'), { recursive: true });
@@ -33,7 +33,7 @@ function fixture(t) {
   db.prepare("UPDATE source_adapter SET target_domain = 'https://p.test' WHERE source = 'P'").run();
   const identityRepo = createIdentityRepository(db);
   const library = createLibraryWithScanner({ db, identityRepo, config: { libraryRoot }, schedule: () => {} });
-  library.scanner.scan();
+  await library.scanner.scan();
   const artistId = identityRepo.listArtists()[0].id;
   identityRepo.addAccount({ artistId, platform: 'P', accountUid: '88' });
   const work = db.prepare('INSERT INTO work (created_at) VALUES (1)').run();
@@ -76,7 +76,7 @@ function jobFor(ctx) {
 }
 
 test('946 r15 F-05 画师确认缺失后绑定来源的作品置 unavailable_confirmed，本地文件仍在', async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
   const control = ctx.identityRepo.createArtist();
   ctx.identityRepo.setSourceName(control, 'p', 'ControlP');
   ctx.identityRepo.addAccount({ artistId: control, platform: 'P', accountUid: '99' });
@@ -92,7 +92,7 @@ test('946 r15 F-05 画师确认缺失后绑定来源的作品置 unavailable_con
 });
 
 test('946 r15 F-05 未确认缺失（不确定）时不改作品状态', async (t) => {
-  const ctx = fixture(t);
+  const ctx = await fixture(t);
 
   const result = await jobFor(ctx).run();
 

@@ -9,13 +9,13 @@
     :style="trackStyle"
     data-testid="fast-track"
     :data-thumb-height="thumbHeight"
-    @pointerdown="onTrackDown"
+    @pointerdown.prevent="onTrackDown"
   >
     <div
       class="fast-track__thumb"
       :style="thumbStyle"
       data-testid="fast-track-thumb"
-      @pointerdown.stop="onThumbDown"
+      @pointerdown.stop.prevent="onThumbDown"
     ></div>
     <!-- 名称排序拖动时的首位字符浮窗（右上跟随）；非英文字母/数字开头不显示，非名称排序不显示。
          与轨道同根：Vue 2 单根约束下不另立兄弟节点（浮窗 position:fixed，不参与轨道布局，

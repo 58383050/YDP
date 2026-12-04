@@ -10,16 +10,16 @@ import { createMigrationSwitch } from '../../../src/server/migration/switch.js';
 import { createMigrationWiring } from '../../../src/server/wiring/migration-domain.js';
 import { A, B, libraryFixture, makeFolder } from '../library/_fixture.js';
 
-export function migrationFixture(t, options) {
+export async function migrationFixture(t, options) {
   const lib = libraryFixture(t, options);
   makeFolder(lib.libraryRoot, 'alice', { '101 alice.jpg': A, '102 alice.jpg': B });
-  lib.services.scanner.scan();
+  await lib.services.scanner.scan();
   return { ...lib, dataDir: path.join(lib.dir, 'data'), target: path.join(lib.dir, 'moved') };
 }
 
 // 图库与包目录两根都配置好的作业夹具；roots 为两根受控复制的请求。
-export function twoRoots(t) {
-  const fx = migrationFixture(t);
+export async function twoRoots(t) {
+  const fx = await migrationFixture(t);
   const packageRoot = path.join(fx.dir, 'mpkg');
   const packageTarget = path.join(fx.dir, 'mpkg-moved');
   makeFolder(packageRoot, 'alice', {

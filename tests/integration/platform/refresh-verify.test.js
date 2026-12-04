@@ -26,7 +26,7 @@ test('D4（二审 r4）启动核验枚举画师账号：两画师账号同一登
   assert.deepEqual(targets, ['777', '888'], '两个画师账号各发起一次 profile/all');
   // 凭据＝授权身份（同一登录身份的 Cookie），两个目标请求同带该 Cookie
   for (const r of profileAllRequests(fakeP).slice(before)) {
-    assert.equal(r.cookie, 'PHPSESSID=sid-ok-1');
+    assert.equal(r.cookie, 'PHPSESSID=777_sid-ok-1');
   }
   // 解绑 777（真实解绑写事实：binding.js unbindAccount）→ 下一轮不再发起
   const acc777 = identity.listAccountsByPlatformUid('P', '777')[0];

@@ -12,7 +12,7 @@ async function scrollDown(page) {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600);
 }
 
-test('654 / R-22 单点画师名同步勾选，回顶后可追加其他画师', async ({ page }, testInfo) => {
+test('654 / R-22 单点画师名独占勾选，回顶后可用复选框追加其他画师', async ({ page }, testInfo) => {
   const env = await startWaterfallEnv();
   try {
     const { artistId: initial, workIds } = await seedWaterfall(env, { count: 45 });
@@ -44,7 +44,8 @@ test('654 / R-22 单点画师名同步勾选，回顶后可追加其他画师', 
 
     await page.getByTestId(`artist-name-a${target.artistId}`).click();
     await expect(targetBox).toBeChecked();
-    expect(env.identityRepo.listSelection()).toEqual([initial, target.artistId]);
+    await expect(page.getByTestId(`artist-select-a${initial}`)).not.toBeChecked();
+    expect(env.identityRepo.listSelection()).toEqual([target.artistId]);
     await expect(targetWork).toBeVisible();
     await expect(page.getByTestId(`waterfall-item-${workIds[0]}`)).toHaveCount(0);
     await expect.poll(() => refreshes).toEqual([expect.objectContaining({ artistId: target.artistId })]);
@@ -53,7 +54,7 @@ test('654 / R-22 单点画师名同步勾选，回顶后可追加其他画师', 
     await shot(testInfo, page, 'after-name-click', { fullPage: false });
 
     await additionalBox.check();
-    await expect.poll(() => env.identityRepo.listSelection()).toEqual([initial, target.artistId, additional.artistId]);
+    await expect.poll(() => env.identityRepo.listSelection()).toEqual([target.artistId, additional.artistId]);
     await expect(targetBox).toBeChecked();
     await shot(testInfo, page, 'after-additional-selection', { fullPage: false });
   } finally {

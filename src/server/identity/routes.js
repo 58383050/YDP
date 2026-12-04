@@ -28,7 +28,7 @@ export function createIdentityRoutes({ repo, publish = () => {} }) {
     {
       method: 'POST',
       path: '/api/artists/:id/selection',
-      handler: ({ params, body }) => changed(setArtistSelection(repo, requireId(params), body?.selected)),
+      handler: ({ params, body }) => changed(setArtistSelection(repo, requireId(params), body?.selected, body?.exclusive === true)),
     },
     {
       method: 'POST',

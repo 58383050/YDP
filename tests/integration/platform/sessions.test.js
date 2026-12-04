@@ -33,11 +33,11 @@ test('§11 行 1：P 登录——受控窗口启动、自动提取、UID 校验�
   // 启动行为：登录页被打开（1098 (1)）
   assert.ok(env.fakeP.requests.some((r) => r.path === '/login.php'));
   // 校验请求经 http-get 发出且带 Cookie
-  assert.ok(env.fakeP.requests.some((r) => r.path.startsWith('/ajax/user/777/profile')));
+  assert.ok(env.fakeP.requests.some((r) => r.path === '/'));
   // 加密保存（1098 (3)）：密文落盘，明文 Cookie 0 命中
   const cred = env.db.prepare('SELECT cipher, iv FROM platform_credential').get();
   assert.ok(cred);
-  assert.ok(!Buffer.from(cred.cipher, 'base64').toString('latin1').includes('sid-ok-1'), '密文不含明文 Cookie');
+  assert.ok(!Buffer.from(cred.cipher, 'base64').toString('latin1').includes('777_sid-ok-1'), '密文不含明文 Cookie');
 });
 
 test('§11 行 1：UID 不匹配（200 但身份异）→ 不激活；无 Cookie → requires-login 不激活', async (t) => {
@@ -46,7 +46,7 @@ test('§11 行 1：UID 不匹配（200 但身份异）→ 不激活；无 Cookie
   env.fakeP.state.mode = 'mismatch';
   await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
   // 等到校验请求确实发生并被拒（mismatch 模式下流程留在 awaiting，继续轮询）
-  await waitFor(() => env.fakeP.requests.some((r) => r.path.startsWith('/ajax/user/777/profile')));
+  await waitFor(() => env.fakeP.requests.some((r) => r.path === '/'));
   await new Promise((r) => setTimeout(r, 120));
   assert.equal(usableSession('P'), null, '身份异不激活（UID 校验拒绝）');
   assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM platform_account').get().n, 0, '未建档');

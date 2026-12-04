@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { libraryFixture, makeFolder, listTree, A } from '../../integration/library/_fixture.js';
 
-test('832 一层源目录含未登记深层内容时改名成功且未登记内容整体搬入新根、旧根消失', (t) => {
+test('832 一层源目录含未登记深层内容时改名成功且未登记内容整体搬入新根、旧根消失', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, 'Before', {
     '901 p0 Before.jpg': A,
@@ -13,7 +13,7 @@ test('832 一层源目录含未登记深层内容时改名成功且未登记内�
   fs.mkdirSync(path.join(libraryRoot, 'Before', 'one', 'two'), { recursive: true });
   fs.writeFileSync(path.join(libraryRoot, 'Before', 'one', '902 p0 Before.jpg'), A);
   fs.writeFileSync(path.join(libraryRoot, 'Before', 'one', 'two', 'sentinel'), 'unmanaged');
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.findFolderByRelPath('Before').artist_id;
 
   const result = services.renamer.renameArtistFolderOnce({
@@ -31,13 +31,13 @@ test('832 一层源目录含未登记深层内容时改名成功且未登记内�
   assert.equal(fs.existsSync(path.join(libraryRoot, 'Before')), false);
 });
 
-test('832 顶层源目录含孤立 rot 时改名成功且孤立记录原样搬入新根、旧根消失', (t) => {
+test('832 顶层源目录含孤立 rot 时改名成功且孤立记录原样搬入新根、旧根消失', async (t) => {
   const { libraryRoot, services } = libraryFixture(t);
   makeFolder(libraryRoot, 'Before', {
     '901 p0 Before.jpg': A,
     '902 p0 Before.jpg.rot': '180',
   });
-  services.scanner.scan();
+  await services.scanner.scan();
   const artistId = services.repo.findFolderByRelPath('Before').artist_id;
   const before = listTree(libraryRoot);
 

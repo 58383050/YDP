@@ -27,7 +27,7 @@ testWithLibrary('262 / R-26：浏览器显示 D 7907 和 Y 8377', async ({ page,
   await page.getByTestId('port-monitor-other').screenshot({ path: info.outputPath('source-ports.png') });
 });
 
-testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登录与退出', async ({ page, env }) => {
+testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登录与退出', async ({ page, env }, info) => {
   const sessions = new Set();
   const requests = [];
   await page.route('**/api/platform/login/port-7911', async (route) => {
@@ -60,6 +60,9 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     await card.getByRole('button', { name: '登录', exact: true }).click();
     await expect(card).toContainText(`名字：account-${port}`);
     await expect(card).toContainText(`邮箱：${port}@example.test`);
+    if ([7911, 7907, 8377].includes(port)) {
+      await card.screenshot({ path: info.outputPath(`account-${port}.png`) });
+    }
     await card.getByRole('button', { name: '退出', exact: true }).click();
     await expect(card).toContainText('尚未登录');
   }

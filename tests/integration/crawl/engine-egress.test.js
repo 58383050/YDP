@@ -16,8 +16,8 @@ test('1032 抓取任务的请求一律以 background tier 过池（G04 后台持
   };
   const crawl = setupCrawl(t);
   const pool = stubPool();
-  // fakePixiv 夹具默认会话 Cookie（PHPSESSID=sid-ok-1，见 _fixture.js）；缺失即 requires_login。
-  const login = { cookiesFor: () => 'PHPSESSID=sid-ok-1' };
+  // fakePixiv 夹具默认会话 Cookie（PHPSESSID=777_sid-ok-1，见 _fixture.js）；缺失即 requires_login。
+  const login = { cookiesFor: () => 'PHPSESSID=777_sid-ok-1' };
   const clients = (source) => (source === 'P' ? createPixivClient({ origin: fakeP.origin }) : null);
   const recordFetcher = createRecordFetcher({ login, clients, pool });
   const engine = createTestEngine(crawl, {

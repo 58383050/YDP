@@ -34,7 +34,7 @@ function fixture(t) {
   return { dir, libraryRoot, packageRoot, db, identityRepo, library };
 }
 
-function seedArtist(ctx, folder, files, standardName) {
+async function seedArtist(ctx, folder, files, standardName) {
   const oldDir = path.join(ctx.libraryRoot, folder);
   fs.mkdirSync(oldDir, { recursive: true });
   for (const [name, bytes] of Object.entries(files)) {
@@ -46,7 +46,7 @@ function seedArtist(ctx, folder, files, standardName) {
     fs.mkdirSync(path.dirname(packaged), { recursive: true });
     fs.writeFileSync(packaged, bytes);
   }
-  ctx.library.scanner.scan();
+  await ctx.library.scanner.scan();
   const artistId = ctx.identityRepo.listArtists().find((artist) => ctx.identityRepo.currentName(artist.id) === folder).id;
   ctx.identityRepo.setSourceName(artistId, 'y', standardName);
   return artistId;
@@ -54,7 +54,7 @@ function seedArtist(ctx, folder, files, standardName) {
 
 test('946 目录名与标准名不同时图库、子目录图片与包根三处一起改', async (t) => {
   const ctx = fixture(t);
-  const artistId = seedArtist(ctx, '旧名', {
+  const artistId = await seedArtist(ctx, '旧名', {
     '144510338 p0 旧名.jpg': 'gallery-bytes',
     'sub/150385156 p0 旧名.jpg': 'sub-bytes',
   }, '新名');
@@ -94,9 +94,9 @@ test('946 目录名与标准名不同时图库、子目录图片与包根三处�
 
 test('946 目标目录被占用只跳过该画师，其他画师继续改名', async (t) => {
   const ctx = fixture(t);
-  seedArtist(ctx, '阻塞画师', { '901 p0 阻塞画师.jpg': 'blocked' }, '占用中');
+  await seedArtist(ctx, '阻塞画师', { '901 p0 阻塞画师.jpg': 'blocked' }, '占用中');
   fs.mkdirSync(path.join(ctx.libraryRoot, '占用中'));
-  const other = seedArtist(ctx, '其他画师', { '902 p0 其他画师.jpg': 'other', '903 p0 其他画师.jpg': 'other2' }, '其他标准名');
+  const other = await seedArtist(ctx, '其他画师', { '902 p0 其他画师.jpg': 'other', '903 p0 其他画师.jpg': 'other2' }, '其他标准名');
   const job = createStartupArtistRename({
     markUnavailable: () => {},
     identityRepo: ctx.identityRepo,
@@ -124,7 +124,7 @@ test('946 目标目录被占用只跳过该画师，其他画师继续改名', a
 
 test('946 网络失败保留原名、不广播 panel-changed', async (t) => {
   const ctx = fixture(t);
-  seedArtist(ctx, '原画师名', { '903 p0 原画师名.jpg': 'kept' }, '站点新名');
+  await seedArtist(ctx, '原画师名', { '903 p0 原画师名.jpg': 'kept' }, '站点新名');
   const events = [];
   const job = createStartupArtistRename({
     markUnavailable: () => {},
@@ -145,7 +145,7 @@ test('946 网络失败保留原名、不广播 panel-changed', async (t) => {
 
 test('946 单个代表作品反查失败时该画师保留原名并跳过', async (t) => {
   const ctx = fixture(t);
-  seedArtist(ctx, '部分失败画师', {
+  await seedArtist(ctx, '部分失败画师', {
     '901 p0 部分失败画师.jpg': 'failed-sample',
     '902 p0 部分失败画师.jpg': 'success-sample',
   }, '新标准名');
