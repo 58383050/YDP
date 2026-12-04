@@ -11,16 +11,19 @@ import { verifyDanbooruSession } from './danbooru-session.js';
 import { verifyYandereSession } from './yandere-session.js';
 import { readCookieHeader } from './cookie-header.js';
 import { pixivSessionUid, verifyPixivSession } from './pixiv-session.js';
+import { resolveSessionEgress, sessionNetworkDetail } from './session-egress.js';
+
+const ACCOUNT_SESSION_TIMEOUT_MS = 15000;
 
 // 站点登录/验证协议（登录域职责，与适配器取数协议分离；§11 行 1—3）。
 const PROTOCOLS = {
   P: {
     loginPath: '/login.php',
-    verify: (input) => verifyPixivSession({ request: httpGet, ...input }),
+    verify: verifyPixivSession,
   },
   D: {
     loginPath: '/login',
-    verify: (input) => verifyDanbooruSession({ request: httpGet, ...input }),
+    verify: verifyDanbooruSession,
   },
   Y: {
     loginPath: '/user/login',
@@ -38,6 +41,21 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     // target_domain 存完整 origin（含 scheme），直接拼路径。
     const row = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?').get(platform);
     return row?.target_domain ?? null;
+  }
+
+  async function verifyAccountSession(platform, { cookies, uid }, proxyPort, interrupted = () => exiting) {
+    const baseUrl = baseUrlFor(platform);
+    const route = await resolveSessionEgress(baseUrl, proxyPort);
+    if (interrupted()) return { ok: false, reason: 'verification_interrupted' };
+    if (route.configurationError) return { ok: false, reason: 'invalid_proxy', detail: route.configurationError };
+
+    const timeoutMs = platform === 'Y' ? undefined : ACCOUNT_SESSION_TIMEOUT_MS;
+    const verdict = await PROTOCOLS[platform].verify({
+      baseUrl, cookies, uid, egress: route.egress, request, timeoutMs,
+    });
+    return timeoutMs && !verdict.ok
+      ? { ...verdict, detail: sessionNetworkDetail(verdict, route.label, timeoutMs) }
+      : verdict;
   }
 
   function startLogin(platform, port, proxyPort = port) {
@@ -80,15 +98,14 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (!credentialKey) return { status: 'failed', reason: 'credential_key_missing' };
     const flow = existing ?? { platform, port, proxyPort, reason: null };
     flow.status = 'verifying';
+    flow.detail = undefined;
     inflightByScope.set(scope, flow);
     try {
-      const verdict = await PROTOCOLS[platform].verify({
-        baseUrl: baseUrlFor(platform), cookies, uid, egress: portEgress(flow.proxyPort), request,
-        timeoutMs: platform === 'P' && flow.proxyPort != null ? 15000 : undefined,
-      });
+      const verdict = await verifyAccountSession(platform, { cookies, uid }, flow.proxyPort, () => flow.status === 'failed');
       if (flow.status === 'failed') return snapshot(flow);
-      if (!verdict.ok) rejectImport(flow, verdict.reason);
-      else {
+      if (!verdict.ok) {
+        rejectImport(flow, verdict.reason, verdict.detail);
+      } else {
         if (port == null) savePlatformSession(platform, cookies, verdict);
         else savePortSession(port, cookies, verdict);
         finishLogin(flow);
@@ -99,16 +116,13 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     return flow.status === 'awaiting' ? { ...snapshot(flow), status: 'failed' } : snapshot(flow);
   }
 
-  function rejectImport(flow, reason) {
+  function rejectImport(flow, reason, detail) {
     if (!flow.flowId) failFlow(flow, reason);
     else {
       flow.status = 'awaiting';
       flow.reason = reason;
     }
-  }
-
-  function portEgress(port) {
-    return port == null ? undefined : { kind: 'port', port };
+    flow.detail = detail;
   }
 
   function savePortSession(port, cookies, { uid, username, email = null }) {
@@ -161,6 +175,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   function failFlow(flow, reason) {
     flow.status = 'failed';
     flow.reason = reason;
+    flow.detail = undefined;
     const scope = flow.port ?? flow.platform;
     if (inflightByScope.get(scope) === flow) inflightByScope.delete(scope);
     flows.delete(flow.flowId);
@@ -196,6 +211,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   function snapshot(flow) {
     const { flowId, platform, status, reason, loginUrl, openError } = flow;
     return { flowId, platform, status, reason, loginUrl, openError,
+      ...(flow.detail ? { detail: flow.detail } : {}),
       ...(flow.port == null && flow.loginUrl ? { proxyPort: flow.proxyPort } : {}),
     };
   }
@@ -250,7 +266,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 经指定 egress 发起。仅 P（端口池只服务 P，D/Y 无池链路）；Cookie 有效性判定不在此复制——
   // 与登录、verifyStored 共用会话身份核验。
   function verifySession({ accountUid, cookies, egress }) {
-    return PROTOCOLS.P.verify({ baseUrl: baseUrlFor('P'), cookies, uid: accountUid, egress });
+    return PROTOCOLS.P.verify({ baseUrl: baseUrlFor('P'), cookies, uid: accountUid, egress, request: httpGet });
   }
 
   // 812 失效事实单点（M5）：refresh 在线核验观察到 requires_login 时经此登记——
@@ -319,7 +335,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   const storedSessions = createStoredSessionVerifier({
     repo, credentialKey, now, publish, lapseOf, markSessionInvalid, isExiting: () => exiting,
-    verify: (platform, input) => PROTOCOLS[platform].verify({ baseUrl: baseUrlFor(platform), ...input }),
+    verify: verifyAccountSession,
   });
 
   return {

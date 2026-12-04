@@ -16,12 +16,29 @@
 // 调用方白名单见 tests/unit/platform/egress-whitelist.test.js（每批登记）。
 // egress 的隧道实现用 undici ProxyAgent（HTTP CONNECT，支持 https 目标）——传输层选型属
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
-import { ProxyAgent, fetch as undiciFetch } from 'undici';
+import { Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 
-// 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]（当前无 proxy 生产线路，端口 Agent 不会被淘汰）。
+// 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
 const K_CAP = LIMITS.PORT_CANDIDATES.length + 4;
+// @state-holder proxy-agents — 共享代理连接池与 LRU 顺序。
 const proxyAgents = new Map(); // egress 标识 -> ProxyAgent（同一出口复用同一 Agent，避免每次建连开销）
+
+function proxyClient(origin, options) {
+  // Capture the status in the CONNECT dispatcher before ProxyAgent turns refusals into aborts.
+  return new Pool(origin, options).compose((dispatch) => (request, handler) => dispatch(request, {
+    onRequestStart: handler.onRequestStart.bind(handler),
+    onResponseStart: handler.onResponseStart.bind(handler),
+    onResponseError: handler.onResponseError.bind(handler),
+    onRequestUpgrade(controller, statusCode, headers, socket) {
+      if (statusCode === 200) return handler.onRequestUpgrade(controller, statusCode, headers, socket);
+      socket.destroy();
+      const error = Object.assign(new Error('HTTP CONNECT rejected'), { proxyConnectStatus: statusCode });
+      handler.onResponseError(controller, error);
+    },
+  }));
+}
+
 function agentFor(egress) {
   const key = egress.kind === 'proxy' ? `p:${egress.url}` : `port:${egress.port}`;
   const hit = proxyAgents.get(key);
@@ -32,7 +49,7 @@ function agentFor(egress) {
     return hit;
   }
   const uri = egress.kind === 'proxy' ? egress.url : `http://127.0.0.1:${egress.port}`;
-  const agent = new ProxyAgent(uri);
+  const agent = new ProxyAgent({ uri, clientFactory: proxyClient });
   proxyAgents.set(key, agent);
   if (proxyAgents.size > K_CAP) {
     // 淘汰最早键；close() 等在途请求完成后再释放连接（不是 destroy）。
@@ -49,16 +66,18 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
-  const dispatcher = egress && egress.kind !== 'direct' ? agentFor(egress) : undefined;
   try {
     let res;
     try {
+      const dispatcher = egress && egress.kind !== 'direct' ? agentFor(egress) : undefined;
       if (dispatcher) {
         res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
       } else {
         res = await fetch(url, { signal: controller.signal, redirect: 'follow', headers });
       }
     } catch (err) {
+      const connectionCode = err?.cause?.code ?? err?.cause?.errors?.[0]?.code ?? err?.code;
+      const proxyConnectStatus = err?.cause?.proxyConnectStatus;
       return {
         ok: false,
         status: 0,
@@ -66,6 +85,8 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
         redirectedOffDomain: false,
         wrongEndpoint: false,
         errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
+        ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
+        ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),
         headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '', contentType: '' },
         body: '',
       };

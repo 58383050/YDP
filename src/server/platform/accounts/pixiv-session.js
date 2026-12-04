@@ -30,7 +30,9 @@ function verifyIdentity(body, uid) {
 export async function verifyPixivSession({ baseUrl, cookies, uid, egress, request, timeoutMs = 5000 }) {
   const homepage = new URL('/', baseUrl);
   const res = await request(homepage.href, { timeoutMs, headers: { cookie: cookies }, egress });
-  if (res.errorKind) return { ok: false, reason: res.errorKind };
+  if (res.errorKind) return {
+    ok: false, reason: res.errorKind, connectionCode: res.connectionCode, proxyConnectStatus: res.proxyConnectStatus,
+  };
   if (res.redirectedOffDomain || res.status === 401) return { ok: false, reason: 'requires_login' };
   if (res.status === 200) return verifyIdentity(res.body, uid);
   return { ok: false, reason: `status_${res.status}` };

@@ -1,10 +1,12 @@
-export async function verifyDanbooruSession({ baseUrl, cookies, egress, request }) {
+export async function verifyDanbooruSession({ baseUrl, cookies, egress, request, timeoutMs }) {
   const res = await request(`${baseUrl}/profile.json`, {
-    timeoutMs: 5000,
+    timeoutMs,
     headers: { cookie: cookies },
     egress,
   });
-  if (res.errorKind) return { ok: false, reason: res.errorKind };
+  if (res.errorKind) return {
+    ok: false, reason: res.errorKind, connectionCode: res.connectionCode, proxyConnectStatus: res.proxyConnectStatus,
+  };
   if (res.status === 401) return { ok: false, reason: 'requires_login' };
   if (res.status !== 200) return { ok: false, reason: `status_${res.status}` };
   if (res.redirectedOffDomain || res.wrongEndpoint) return { ok: false, reason: 'identity_mismatch' };

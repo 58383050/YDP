@@ -118,7 +118,9 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
         // 1044：只有 P/D 有登录入口；Y 及其他平台拒绝（系统边界上的可达校验）。
         res.setHeader('Cache-Control', 'no-store');
         const { platform, proxyPort, flowId } = body ?? {};
-        if (proxyPort !== undefined && (!Number.isInteger(proxyPort) || accountSourceAtPort(proxyPort) !== platform)) {
+        const validPort = Number.isInteger(proxyPort) && proxyPort >= 1 && proxyPort <= 65535;
+        const registeredSource = validPort ? accountSourceAtPort(proxyPort) : undefined;
+        if (proxyPort !== undefined && (!validPort || (registeredSource && registeredSource !== platform))) {
           throw badRequest('invalid_login_proxy_port');
         }
         return logIn(platform, body, undefined, proxyPort, flowId);

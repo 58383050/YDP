@@ -40,11 +40,17 @@
           <label class="account-panel__proxy">
             {{ group.name }} 校验代理
             <select v-model="proxyPorts[group.platform]" :disabled="loginBusy[group.platform] || Boolean(loginFlows[group.platform])">
-              <option :value="undefined">默认连接</option>
+              <option :value="undefined">自动（环境 / Windows 系统代理）</option>
               <option v-for="{ port } in group.ports" :key="port" :value="port">{{ port }}</option>
+              <option value="custom">自定义本地代理</option>
             </select>
           </label>
-          <span>仅用于导入后的 Cookie 在线校验。系统浏览器使用自身的网络设置。</span>
+          <label v-if="proxyPorts[group.platform] === 'custom'" class="account-panel__proxy">
+            {{ group.name }} 本地 HTTP 代理端口
+            <input v-model.number="customProxyPorts[group.platform]" type="number" min="1" max="65535"
+              placeholder="7897" :disabled="loginBusy[group.platform] || Boolean(loginFlows[group.platform])" />
+          </label>
+          <span>未配置代理时直连。此选项仅用于 Cookie 在线校验，系统浏览器使用自身的网络设置。</span>
           <BrowserLogin :ref="'browser-login-' + group.platform" :test-id="'login-' + group.platform" direct-import
             :label="group.name + ' 浏览器登录'" :platform-name="group.name"
             :submit="(data, signal) => submitLogin(group.platform, data, signal)" :refresh="refresh"
@@ -91,6 +97,7 @@ export default {
     accounts: null,
     ports: [],
     proxyPorts: { P: undefined, D: undefined },
+    customProxyPorts: { P: '', D: '' },
     loginFlows: {},
     loginBusy: { P: false, D: false },
     confirmTarget: null,
@@ -114,10 +121,20 @@ export default {
     },
     updateFlow(platform, flow) {
       this.$set(this.loginFlows, platform, flow);
-      if (flow) this.proxyPorts[platform] = flow.proxyPort;
+      if (!flow) return;
+      const port = flow.proxyPort;
+      if (port === undefined || this.ports.some((entry) => entry.platform === platform && entry.port === port)) {
+        this.proxyPorts[platform] = port;
+      } else {
+        this.proxyPorts[platform] = 'custom';
+        this.customProxyPorts[platform] = port;
+      }
     },
     submitLogin(platform, data, signal) {
-      return requestLogin(platform, { ...data, signal, proxyPort: this.proxyPorts[platform] });
+      const choice = this.proxyPorts[platform];
+      const proxyPort = choice === 'custom' ? this.customProxyPorts[platform] : choice;
+      if (proxyPort === '') throw new Error('请输入本地 HTTP 代理端口');
+      return requestLogin(platform, { ...data, signal, proxyPort });
     },
     refresh() {
       const request = Promise.allSettled([fetchAccounts(), fetchAccountPorts()]);
@@ -206,7 +223,8 @@ export default {
   flex-wrap: wrap;
   gap: 8px;
 }
-.account-panel__proxy select {
+.account-panel__proxy select,
+.account-panel__proxy input {
   color: inherit;
   border: 1px solid currentColor;
   border-radius: 4px;

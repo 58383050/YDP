@@ -131,9 +131,10 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
 }
 
 // 假 Danbooru：GET /login → POST /session（凭据对→Set-Cookie）→ GET /profile.json（身份 JSON）。
-export function fakeDanbooru(t) {
+export function fakeDanbooru(t, { cookieName = 'DSESS' } = {}) {
   const state = { mode: 'ok' };
   const requests = [];
+  const profileCookies = [];
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
     requests.push({ method: req.method, path: u.pathname, at: Date.now() });
@@ -156,7 +157,9 @@ export function fakeDanbooru(t) {
       return;
     }
     if (u.pathname === '/profile.json') {
-      const session = /(?:^|;\s*)DSESS=([^;]+)/.exec(req.headers.cookie ?? '')?.[1];
+      profileCookies.push(req.headers.cookie ?? '');
+      const session = req.headers.cookie?.split(/;\s*/).find((pair) => pair.startsWith(`${cookieName}=`))
+        ?.slice(cookieName.length + 1);
       if (state.mode === 'nologin') return res.writeHead(401).end();
       if (state.mode === 'anonymous' || session === 'expired') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -187,7 +190,7 @@ export function fakeDanbooru(t) {
   });
   return listenFree(server).then((port) => {
     t.after(() => new Promise((r) => server.close(r)));
-    return { origin: `http://127.0.0.1:${port}`, requests, state, port };
+    return { origin: `http://127.0.0.1:${port}`, requests, state, port, profileCookies };
   });
 }
 
@@ -307,9 +310,9 @@ export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {})
 }
 
 // 进程内平台服务：临时真库 + 账号域服务 + /api/platform 路由（createHandler），与组合根同型装配。
-export async function startPlatformEnv(t, { credentialKey = 'test-key', openBrowser, request, dataDir } = {}) {
+export async function startPlatformEnv(t, { credentialKey = 'test-key', openBrowser, request, dataDir, danbooru } = {}) {
   const dir = dataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-int-'));
-  const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t)]);
+  const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t, danbooru)]);
   const db = openDatabase(path.join(dir, 'r275.db'));
   migrate(db);
   // 假站点 origin 写入 source_adapter.target_domain（组合根生产语义：适配器目标域登记，完整 origin）。

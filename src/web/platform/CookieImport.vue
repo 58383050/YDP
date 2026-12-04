@@ -16,10 +16,13 @@ import { VTextField } from 'vuetify/lib/components';
 
 const REASONS = Object.freeze({
   invalid_cookie: 'Cookie 格式无效',
+  invalid_login_proxy_port: '校验代理端口无效，请输入 1 至 65535 之间且未分配给其他平台的端口',
   requires_login: 'Cookie 已失效，请重新登录后导出',
   identity_mismatch: '无法确认平台登录身份',
   status_403: '平台拒绝会话校验（HTTP 403）',
   timeout: '会话校验超时',
+  connection: '无法建立会话校验连接',
+  verify_failed: '无法完成会话校验',
   login_in_progress: '当前已有登录操作，请完成后重试',
 });
 
@@ -56,7 +59,7 @@ export default {
         signal.throwIfAborted();
         const result = await this.submitCookie(cookie, signal);
         signal.throwIfAborted();
-        if (result.status !== 'success') throw new Error(result.reason);
+        if (result.status !== 'success') throw new Error(result.detail ?? result.reason);
         this.cookie = '';
         this.file = null;
         this.message = 'Cookie 已导入';
