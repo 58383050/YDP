@@ -68,11 +68,16 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
     }
     if (u.pathname === '/') {
       if (state.homeDelayMs) await delay(state.homeDelayMs);
+      if (state.homeForbidden || (state.nodeHomeForbidden && req.headers['x-test-client'] === 'node')) {
+        return res.writeHead(403).end();
+      }
       if (state.profile429) return res.writeHead(429, { 'Retry-After': '2' }).end();
       const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
       const uid = state.mode === 'mismatch' ? '999' : '777';
       const self = hasSession && state.mode !== 'nologin' ? { id: uid, name: state.userName ?? 'pixiv-user' } : null;
-      res.writeHead(200, { 'Content-Type': 'text/html' }).end(pixivHomepage(self));
+      const headers = { 'Content-Type': 'text/html' };
+      if (state.homeCookie) headers['Set-Cookie'] = `${cookieName}=${state.homeCookie}; Path=/`;
+      res.writeHead(200, headers).end(pixivHomepage(self));
       return;
     }
     m = /^\/ajax\/illust\/(\d+)$/.exec(u.pathname);
@@ -200,6 +205,19 @@ export function testLauncher(fakeP, fakeD) {
         async pageUrl() {
           return `${fakeP.origin}/`;
         },
+        async readPixivHomepage() {
+          const response = await fetch(`${fakeP.origin}/`, { headers: { cookie } });
+          return {
+            status: response.status,
+            url: response.url,
+            body: await response.text(),
+            cookiesBefore: cookie,
+            cookiesAfter: response.headers.get('set-cookie')?.split(';')[0] ?? cookie,
+          };
+        },
+        async accountDetails() {
+          return null;
+        },
         async close() {},
       };
     }
@@ -284,7 +302,7 @@ export function fakeMoebooru(t, { posts = [], artists = [], tags = {}, status429
 // §11 行 11：本地 CONNECT 假代理线路（health/fault 两态）。
 // 同时支持两种转发形态：CONNECT 隧道（https 目标）与绝对形态 GET（http 目标——undici ProxyAgent
 // 对明文目标不发 CONNECT，直接以绝对 URI 请求代理），转发日志统一入 state.forward。
-export function fakeProxyLine(t, { mode = 'health' } = {}) {
+export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {}) {
   const state = { mode, connects: 0, forward: [] };
   const server = http.createServer((req, res) => {
     // 绝对形态转发（forward proxy GET/POST）
@@ -294,6 +312,7 @@ export function fakeProxyLine(t, { mode = 'health' } = {}) {
       return;
     }
     const target = new URL(req.url);
+    if (loopbackOnly && target.hostname !== '127.0.0.1') return res.writeHead(403).end();
     const proxyReq = http.request(
       {
         host: target.hostname,
@@ -324,6 +343,7 @@ export function fakeProxyLine(t, { mode = 'health' } = {}) {
       return;
     }
     const [host, port] = req.url.split(':');
+    if (loopbackOnly && host !== '127.0.0.1') return socket.destroy();
     const target = net.connect(Number(port ?? 80), host, () => {
       socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
       target.write(head);

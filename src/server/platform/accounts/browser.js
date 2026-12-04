@@ -3,7 +3,7 @@
 import { once } from 'node:events';
 import fs from 'node:fs';
 
-// [选择]5 生产缺省 launcher：本机已装 Chrome/Edge，专用 user-data-dir；返回 { cookies(), accountDetails(), close() }。
+// [选择]5 生产缺省 launcher：本机已装 Chrome/Edge；登录句柄提供 Cookie、页面观测和窗口关闭。
 // close() resolve＝自有浏览器进程已结束；结束不了则拒绝，可再次调用。
 // 浏览器已起而取页/导航失败时仍抛原错误，并以 err.handle = { close() } 把它交给调用方关闭。
 const CHROME_CANDIDATES = [
@@ -48,11 +48,34 @@ export async function puppeteerLauncher({ platform, loginUrl, userDataDir, port 
   return {
     async cookies() {
       if (page.isClosed()) throw new Error('login_window_closed');
-      return (await page.cookies(new URL(loginUrl).origin)).map((c) => `${c.name}=${c.value}`).join('; ');
+      return cookieHeader(page, new URL(loginUrl).origin);
     },
+    readPixivHomepage: (url) => readHomepage(browser, url),
     accountDetails: (uid) => readAccountDetails({ browser, origin: new URL(loginUrl).origin, platform, uid }),
     close,
   };
+}
+
+async function cookieHeader(page, url) {
+  return (await page.cookies(url)).map(({ name, value }) => `${name}=${value}`).join('; ');
+}
+
+async function readHomepage(browser, url) {
+  const tab = await browser.newPage();
+  try {
+    const cookiesBefore = await cookieHeader(tab, url);
+    const reply = await tab.goto(url, { waitUntil: 'domcontentloaded', timeout: 5000 });
+    if (!reply) return null;
+    return {
+      status: reply.status(),
+      url: reply.url(),
+      body: await reply.text(),
+      cookiesBefore,
+      cookiesAfter: await cookieHeader(tab, reply.url()),
+    };
+  } finally {
+    await tab.close();
+  }
 }
 
 async function readAccountDetails({ browser, origin, platform, uid }) {

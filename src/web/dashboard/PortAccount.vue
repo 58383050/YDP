@@ -56,6 +56,10 @@ export default {
         this.message = '请在打开的浏览器中完成登录';
         const flow = await waitForLogin(started, this.controller.signal);
         if (flow.status === 'failed') {
+          if (flow.reason === 'status_403') {
+            this.message = '代理端口会话校验被拒绝（HTTP 403）';
+            return;
+          }
           throw new Error(flow.reason === 'timeout' ? '代理端口会话校验超时' : flow.reason);
         }
         await this.readAccount();

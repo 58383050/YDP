@@ -148,7 +148,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
           if (flow.status === 'failed') return;
           if (!cookies || (flow.platform === 'P' && !uid)) return; // 登录未完成，继续等
           flow.status = 'verifying';
-          const verdict = await protocol.verify({ baseUrl, cookies, uid, egress, handle, request, timeoutMs });
+          const verdict = await protocol.verify({
+            baseUrl, cookies, uid, egress, handle, request, timeoutMs,
+            readBrowserHomepage: interactivePixivPort ? handle.readPixivHomepage : undefined,
+          });
           if (flow.status === 'failed') return;
           if (verdict.ok) {
             if (flow.port != null) {
