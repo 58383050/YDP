@@ -65,6 +65,7 @@ export function createRoutes(services, hooks) {
     ai,
     platformRepo,
     platformLogin,
+    accountsReady,
     platformClient,
     dpyComputation,
     dpyRepository,
@@ -190,6 +191,7 @@ export function createRoutes(services, hooks) {
       db,
       repo: platformRepo,
       login: platformLogin,
+      accountsReady,
       connection: createConnectionState(),
       // 504：账号状态与 A02 读同一事实日志；无数据目录的装配没有该日志。
       lapseOf: dataDir ? createLapseOf(platformFactsFile(dataDir)) : undefined,

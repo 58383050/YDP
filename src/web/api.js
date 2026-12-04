@@ -42,8 +42,12 @@ export function requestLogin(platform) {
   }).then(readOk);
 }
 
-export function requestPortAccount(port, method, signal) {
-  return fetch(`/api/platform/ports/${port}/account`, { method, signal }).then(readOk);
+export function requestPortAccount(port, method, signal, body) {
+  const payload = body === undefined ? {} : {
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+  return fetch(`/api/platform/ports/${port}/account`, { method, signal, ...payload }).then(readOk);
 }
 
 // 1098：登录流程状态轮询（awaiting/verifying/success/failed）。

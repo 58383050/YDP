@@ -8,11 +8,10 @@
 // - GET  /api/platform/connection              连接 ping（815/816，M7 接线 connection-state）
 // 不新增：「测连通」诊断入口（49）、独立登录浏览器导航/管理入口（1099）、优先级/适配器开关设置端点（B10）。
 
-import { notFound } from '../errors.js';
+import { badRequest, conflict, notFound } from '../errors.js';
 import { accountSourceAtPort } from './egress-ports.js';
-import { usableSession } from './sessions.js';
 
-export function createPlatformRoutes({ db, repo, login, connection, lapseOf = () => null }) {
+export function createPlatformRoutes({ db, repo, login, accountsReady, connection, lapseOf = () => null }) {
   // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
   // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
   function loginStateOf(account, accounts) {
@@ -27,19 +26,23 @@ export function createPlatformRoutes({ db, repo, login, connection, lapseOf = ()
   const portRoute = (method, action) => ({
     method,
     path: portAccount,
-    handler: ({ params, res }) => {
+    handler: ({ params, res, body }) => {
       const port = Number(params.port);
       const platform = accountSourceAtPort(port);
       if (!platform) throw notFound('account_port_not_found');
       res.setHeader('Cache-Control', 'no-store');
-      return action(port, platform);
+      return action(port, platform, body);
     },
   });
 
   return [
-    portRoute('GET', (port) => {
-      const session = usableSession(port);
-      return session ? { accountUid: session.accountUid, email: session.email, name: session.username } : null;
+    portRoute('GET', (port) => login.readPortAccount(port)),
+    portRoute('PATCH', (port, _platform, body) => {
+      if (typeof body?.accountUid !== 'string' || typeof body.note !== 'string') {
+        throw badRequest('invalid_account_note');
+      }
+      if (!repo.savePortNote(port, body.accountUid, body.note)) throw conflict('port_account_changed');
+      return { note: body.note };
     }),
     portRoute('POST', (port, platform) => login.startLogin(platform, port)),
     portRoute('DELETE', async (port) => {
@@ -49,7 +52,8 @@ export function createPlatformRoutes({ db, repo, login, connection, lapseOf = ()
     {
       method: 'GET',
       path: '/api/platform/accounts',
-      handler: () => {
+      handler: async () => {
+        await accountsReady;
         const accounts = repo.listAccounts(); // SELECT 列面即身份三字段白名单（1096 (2)）
         return accounts.map((account) => ({ ...account, loginState: loginStateOf(account, accounts) }));
       },

@@ -15,7 +15,7 @@ import {
 import { startApp } from '../settings/_app-process.mjs';
 import { call, startPlatformEnv } from './_fixture.js';
 
-test('504 each account reports valid, lapsed or unknown from the same facts as A02', (t) => {
+test('504 each account reports valid, lapsed or unknown from the same facts as A02', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b10-state-'));
   const db = openDatabase(':memory:');
   t.after(() => {
@@ -29,7 +29,7 @@ test('504 each account reports valid, lapsed or unknown from the same facts as A
   const login = createAccountLogin({ db, repo, publish: (fact) => journal.append(fact) });
   const route = createPlatformRoutes({ db, repo, login, lapseOf: createLapseOf(file) })
     .find((entry) => entry.method === 'GET' && entry.path === '/api/platform/accounts');
-  const states = () => route.handler().map((row) => [row.accountUid, row.loginState]);
+  const states = async () => (await route.handler()).map((row) => [row.accountUid, row.loginState]);
   const a02 = () => createLoginLapses({ file, activeAccounts: () => repo.listAccounts() })()
     .map((lapse) => lapse.platform);
   const add = (platform, accountUid) => repo.upsertAccount({ platform, accountUid, platformUsername: accountUid, now: 1 });
@@ -41,23 +41,27 @@ test('504 each account reports valid, lapsed or unknown from the same facts as A
 
   add('P', 'p1');
   add('D', 'd9');
-  assert.deepEqual(states(), [['p1', 'unknown'], ['d9', 'unknown']]);
+  assert.deepEqual(await states(), [['p1', 'unknown'], ['d9', 'unknown']]);
   activate('P', 'p1');
-  assert.deepEqual(states(), [['p1', 'valid'], ['d9', 'unknown']]);
+  assert.deepEqual(await states(), [['p1', 'valid'], ['d9', 'unknown']]);
   login.markSessionInvalid('P');
-  assert.deepEqual(states(), [['p1', 'lapsed'], ['d9', 'unknown']]);
+  assert.deepEqual(await states(), [['p1', 'lapsed'], ['d9', 'unknown']]);
   assert.deepEqual(a02(), ['P']);
   activate('P', 'p1');
   journal.append(loginBoundFact('P'));
-  assert.deepEqual(states(), [['p1', 'valid'], ['d9', 'unknown']]);
+  assert.deepEqual(await states(), [['p1', 'valid'], ['d9', 'unknown']]);
   assert.deepEqual(a02(), []);
 
   // 同平台两账号：未带账号的失效事实不归到任何一个；带账号的只归该账号。
   add('P', 'p2');
   login.markSessionInvalid('P');
-  assert.deepEqual(states(), [['p1', 'unknown'], ['d9', 'unknown'], ['p2', 'unknown']]);
+  assert.deepEqual(await states(), [['p1', 'unknown'], ['d9', 'unknown'], ['p2', 'unknown']]);
   journal.append({ type: 'login_invalidated', platform: 'P', accountUid: 'p2' });
-  assert.deepEqual(states(), [['p1', 'unknown'], ['d9', 'unknown'], ['p2', 'lapsed']]);
+  assert.deepEqual(await states(), [['p1', 'unknown'], ['d9', 'unknown'], ['p2', 'lapsed']]);
+
+  activate('P', 'p1');
+  login.markSessionInvalid('P', 'p2');
+  assert.deepEqual(await states(), [['p1', 'valid'], ['d9', 'unknown'], ['p2', 'lapsed']]);
 });
 
 test('504 two Pixiv accounts keep separate lapses through disable and re-login', async (t) => {

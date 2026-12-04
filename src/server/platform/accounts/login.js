@@ -12,6 +12,7 @@
 
 import crypto from 'node:crypto';
 import path from 'node:path';
+import { withTransaction } from '../../db.js';
 import { httpGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
 import { puppeteerLauncher } from './browser.js';
@@ -76,7 +77,7 @@ function decryptCredential(credentialKey, { cipher, iv }) {
   return Buffer.concat([decipher.update(raw.subarray(0, raw.length - 16)), decipher.final()]).toString('utf8');
 }
 
-export function createAccountLogin({ db, repo, credentialKey, publish, now = Date.now, browserLauncher = puppeteerLauncher, dataDir, pollMs = 1500, onBound, request = httpGet } = { }) {
+export function createAccountLogin({ db, repo, credentialKey, publish, now = Date.now, browserLauncher = puppeteerLauncher, dataDir, pollMs = 1500, onBound, request = httpGet, lapseOf } = { }) {
   // @state-holder login-flows — 本进程拉起的受控登录流程、同一平台或端口在途去重与退出标志。
   const flows = new Map(); // flowId -> flow（在途流程；成功/失败后保留供查询）
   const inflightByScope = new Map();
@@ -102,7 +103,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const scope = port ?? platform;
     const existing = inflightByScope.get(scope);
     if (existing) return getFlow(existing);
-    if (port == null && !credentialKey) {
+    if (!credentialKey) {
       const flow = { flowId: nextFlowId(), platform, status: 'failed', reason: 'credential_key_missing' };
       flows.set(flow.flowId, flow);
       return snapshot(flow);
@@ -185,24 +186,26 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const details = flow.platform === 'Y' ? verdict : await handle.accountDetails(verdict.uid).catch(() => null);
     if (flow.status === 'failed') return;
     const account = details?.uid === verdict.uid ? details : null;
-    activateSession({
-      platform: flow.platform, port: flow.port, accountUid: verdict.uid, cookies,
+    repo.savePortAccount({
+      port: flow.port, accountUid: verdict.uid,
       username: account?.username || verdict.username,
       email: account?.email ?? null,
-      activatedAt: now(),
+      ...encryptCredential(credentialKey, cookies),
     });
     await finishLogin(flow);
   }
 
   async function completeLogin(flow, { cookies, uid, username }) {
-    const accountId = repo.upsertAccount({
-      platform: flow.platform,
-      accountUid: uid,
-      platformUsername: username,
-      now: now(),
+    const timestamp = now();
+    withTransaction(db, () => {
+      const accountId = repo.upsertAccount({
+        platform: flow.platform,
+        accountUid: uid,
+        platformUsername: username,
+        now: timestamp,
+      });
+      repo.saveCredential(accountId, { ...encryptCredential(credentialKey, cookies), now: timestamp });
     });
-    // 加密保存（1098 (3)）：仅密文落盘。
-    repo.saveCredential(accountId, { ...encryptCredential(credentialKey, cookies), now: now() });
     const outcome = activateSession({
       platform: flow.platform,
       accountUid: uid,
@@ -271,26 +274,32 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 存储凭据的在线核验（复用路径；M5 refresh 逐账号核验也经此）：
   // 通过→激活（恢复时发布恢复事实）；requires_login→失效事实（812）＋会话失效。
   async function verifyStored(platform) {
-    const account = db
-      .prepare(
-        `SELECT a.id, a.account_uid, a.platform_username
-           FROM platform_account a
-          WHERE a.platform = ? AND a.status = 'active'`,
-      )
-      .get(platform);
-    if (!account) return { ok: false, reason: 'no_account' };
-    const cred = repo.loadCredential(account.id);
+    let result = { ok: false, reason: 'no_credential' };
+    for (const account of repo.listStoredAccounts(platform)) {
+      result = await verifyStoredAccount(platform, account);
+      if (result.ok || result.reason === 'verification_interrupted') break;
+    }
+    return result;
+  }
+
+  async function verifyStoredAccount(platform, { id, accountUid }) {
+    const cred = repo.loadCredential(id);
     if (!cred) return { ok: false, reason: 'no_credential' };
     let cookies;
     try {
       cookies = decryptCredential(credentialKey, cred);
     } catch {
-      invalidateSession(platform);
-      publish({ type: 'login_invalidated', platform, accountUid: account.account_uid });
+      markSessionInvalid(platform, accountUid);
       return { ok: false, reason: 'credential_unreadable' };
     }
     const protocol = PROTOCOLS[platform];
-    const verdict = await protocol.verify({ baseUrl: baseUrlFor(platform), cookies, uid: account.account_uid });
+    const activeUid = sessionAccountUid(platform);
+    const verdict = await protocol.verify({ baseUrl: baseUrlFor(platform), cookies, uid: accountUid });
+    if (exiting || sessionAccountUid(platform) !== activeUid) {
+      return { ok: false, reason: 'verification_interrupted' };
+    }
+    if (repo.loadCredential(id)?.iv !== cred.iv) return { ok: false, reason: 'credential_changed' };
+    if (verdict.ok && verdict.uid !== accountUid) return { ok: false, reason: 'identity_mismatch' };
     if (verdict.ok) {
       const outcome = activateSession({
         platform,
@@ -299,15 +308,35 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
         cookies,
         activatedAt: now(),
       });
-      if (outcome === 'recovered') publish({ type: 'login_restored', platform });
+      if (outcome === 'recovered' || lapseOf?.(platform, verdict.uid)) {
+        publish({ type: 'login_restored', platform, accountUid: verdict.uid });
+      }
       return { ok: true };
     }
     if (verdict.reason === 'requires_login') {
       // 812：实际登录状态失效→失效事实；展示面 B08（接缝，本批只落事实层）。
-      invalidateSession(platform);
-      publish({ type: 'login_invalidated', platform, accountUid: account.account_uid });
+      markSessionInvalid(platform, accountUid);
     }
     return { ok: false, reason: verdict.reason };
+  }
+
+  async function restorePlatformSessions() {
+    const platforms = new Set(repo.listAccounts().map(({ platform }) => platform));
+    const results = await Promise.allSettled([...platforms].map(verifyStored));
+    const failure = results.find(({ status }) => status === 'rejected');
+    if (failure) throw failure.reason;
+  }
+
+  function readPortAccount(port) {
+    const stored = repo.readPortAccount(port);
+    if (!stored) return null;
+    const { cipher, iv, note, ...identity } = stored;
+    try {
+      decryptCredential(credentialKey, { cipher, iv });
+    } catch {
+      return null;
+    }
+    return { ...identity, ...(note === null ? {} : { note }) };
   }
 
   // M5 refresh 逐账号核验的凭据读取面：解密该账号已存 Cookie；无凭据/不可读→null
@@ -340,7 +369,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 会话失效与失效事实只在 login 域发布（refresh 不自发布 812）。
   // accountUid＝发出请求的授权账号；调用方未知时省略，落盘后即平台级失效事实。
   function markSessionInvalid(platform, accountUid) {
-    invalidateSession(platform);
+    if (accountUid == null || holdsSession(platform, accountUid)) invalidateSession(platform);
     publish({ type: 'login_invalidated', platform, accountUid });
   }
 
@@ -364,7 +393,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   async function logoutPort(port) {
     const flowId = inflightByScope.get(port);
-    invalidateSession(port);
+    repo.deletePortAccount(port);
     if (flowId) {
       const flow = flows.get(flowId);
       failFlow(flow, 'logged_out');
@@ -385,5 +414,8 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     }
   }
 
-  return { startLogin, logoutPort, getFlow, verifyStored, sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown };
+  return {
+    startLogin, logoutPort, getFlow, verifyStored, restorePlatformSessions, readPortAccount,
+    sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown,
+  };
 }

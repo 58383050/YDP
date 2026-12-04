@@ -360,16 +360,11 @@ export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {})
 }
 
 // 进程内平台服务：临时真库 + 账号域服务 + /api/platform 路由（createHandler），与组合根同型装配。
-export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs = 15, browserLauncher, request } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-int-'));
+export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs = 15, browserLauncher, request, dataDir } = {}) {
+  const dir = dataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-int-'));
   const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t)]);
-  const db = openDatabase(path.join(dir, 't.db'));
+  const db = openDatabase(path.join(dir, 'r275.db'));
   migrate(db);
-  t.after(() => {
-    server.close();
-    db.close();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-  });
   // 假站点 origin 写入 source_adapter.target_domain（组合根生产语义：适配器目标域登记，完整 origin）。
   for (const [source, origin] of [
     ['P', fakeP.origin],
@@ -397,8 +392,18 @@ export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs =
   const { createServer } = await import('node:http');
   const server = createServer(createHandler({ routes, staticRoot: dir }));
   const port = await listenFree(server);
-  t.after(() => new Promise((r) => server.close(r)));
-  return { db, repo, login, fakeP, fakeD, facts, origin: `http://127.0.0.1:${port}` };
+  let closing;
+  function close() {
+    closing ??= (async () => {
+      await login.shutdown();
+      await new Promise((resolve) => server.close(resolve));
+      db.close();
+      if (!dataDir) fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    })();
+    return closing;
+  }
+  t.after(close);
+  return { db, repo, login, fakeP, fakeD, facts, close, origin: `http://127.0.0.1:${port}` };
 }
 
 export async function call(origin, method, path, body) {

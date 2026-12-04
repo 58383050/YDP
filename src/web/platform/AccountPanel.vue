@@ -9,6 +9,7 @@
          网络逻辑全部在 web/api.js（fetch /api 相对路径），本组件只调 api 函数（裁定三）。
          样式逐条取冻结原件 63/66 行构件（与 ReviewWorkbench 同型），不新造视觉体系。 -->
     <div data-testid="account-list" class="account-panel__list">
+      <div v-if="accounts === null && !message" role="status">正在读取账号状态</div>
       <section v-for="group in groups" :key="group.platform" :aria-labelledby="'account-group-' + group.platform">
         <h3 :id="'account-group-' + group.platform" class="account-panel__head">{{ group.name }}</h3>
         <div v-for="acc in group.accounts" :key="acc.accountUid" data-testid="account-row" class="account-panel__row">

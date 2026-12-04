@@ -6,7 +6,7 @@
 // 会话有效事实只在这里存一份（§2.3 不落盘运行态）；凭据密文落 platform_credential（§2.4）。
 
 // @state-holder platform-sessions — 进程内已核验会话、平台会话失效事实及恢复订阅。
-const sessions = new Map(); // platform-wide login or numeric port -> verified session
+const sessions = new Map();
 const lapsed = new Set(); // 曾激活后被失效的平台：再激活即恢复事件（813）的判据
 let recoveryConsumer = null;
 
@@ -24,13 +24,11 @@ export function sessionAccountUid(platform) {
 // 登录验证通过后的激活（accounts/login.js 唯一调用方）。
 // 返回 'activated' | 'recovered'：失效后重新登录成功触发恢复事件（813），交组合根注入的消费位。
 export function activateSession(session) {
-  const scope = session.port ?? session.platform;
-  const wasLapsed = lapsed.delete(scope);
-  sessions.set(scope, {
+  const wasLapsed = lapsed.delete(session.platform);
+  sessions.set(session.platform, {
     platform: session.platform,
     accountUid: session.accountUid,
     username: session.username,
-    ...(session.port != null ? { email: session.email } : {}),
     cookies: session.cookies,
     activatedAt: session.activatedAt,
   });
@@ -43,7 +41,7 @@ export function activateSession(session) {
 // 登录失效事实（812）：会话状态清除；失效事实的对外发布由持有 publish 回调的 login.js 执行，
 // 本文件只保管「曾失效」状态（恢复事件判据），不持有第二事实。
 export function invalidateSession(platform) {
-  if (sessions.delete(platform) && typeof platform === 'string') {
+  if (sessions.delete(platform)) {
     lapsed.add(platform);
   }
 }

@@ -35,7 +35,7 @@ test('29 F08 备份格式、待恢复标记和每日调度只暴露有生产消�
   }
 });
 
-test('29 备份格式、生成文件与 UI 均无密码/口令加密字段，platform_credential 排除为 0 行', (t) => {
+test('29 备份格式、生成文件与 UI 均无密码/口令加密字段，平台和端口凭据均排除', (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-29-'));
   const db = openDatabase(':memory:');
   migrate(db);
@@ -52,14 +52,17 @@ test('29 备份格式、生成文件与 UI 均无密码/口令加密字段，pla
   db.prepare(
     "INSERT INTO platform_credential (account_id, cipher, iv, updated_at) VALUES (1, 'secret-cipher', 'iv-1', 1000)",
   ).run();
-
-  assert.equal(MANAGED_TABLES.includes('platform_credential'), false);
+  db.prepare(
+    "INSERT INTO port_account (port, account_uid, username, cipher, iv) VALUES (7911, 'u1', 'user1', 'port-cipher', 'iv-2')",
+  ).run();
 
   const res = createBackup({ db, backupDir: dir, kind: 'manual', now: () => 1_700_000_000_000 });
   bkp = new DatabaseSync(res.file, { readOnly: true });
 
-  const credCount = bkp.prepare('SELECT COUNT(*) AS n FROM platform_credential').get().n;
-  assert.equal(credCount, 0, '备份文件 platform_credential 必须为 0 行');
+  for (const table of ['platform_credential', 'port_account']) {
+    assert.equal(MANAGED_TABLES.includes(table), false);
+    assert.equal(bkp.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
+  }
 
   const metaKeys = bkp.prepare(`SELECT key FROM ${BACKUP_META_TABLE}`).all().map((r) => r.key);
   for (const k of metaKeys) {

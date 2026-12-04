@@ -56,6 +56,15 @@ export function createAccountRepository(db) {
       .get(accountId);
   }
 
+  function listStoredAccounts(platform) {
+    return db.prepare(
+      `SELECT a.id, a.account_uid AS accountUid
+       FROM platform_account a JOIN platform_credential c ON c.account_id = a.id
+       WHERE a.platform = ? AND a.status = 'active'
+       ORDER BY c.updated_at DESC, a.id DESC`,
+    ).all(platform);
+  }
+
   // 1097：停用动作序列。二次确认由调用方（routes）把关；这里只做本地事实：
   // status=disabled ＋ 凭据行移除（1097 (2)），一个事务；不产生任何远端请求（1097 (3)）。
   function disableAccount(accountId, { now }) {
@@ -65,5 +74,34 @@ export function createAccountRepository(db) {
     });
   }
 
-  return { listAccounts, getAccount, upsertAccount, saveCredential, loadCredential, disableAccount };
+  function readPortAccount(port) {
+    return db.prepare(
+      'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ?',
+    ).get(port);
+  }
+
+  function savePortAccount({ port, accountUid, username, email, cipher, iv }) {
+    db.prepare(
+      `INSERT INTO port_account (port, account_uid, username, email, cipher, iv)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT (port) DO UPDATE SET
+         note = CASE WHEN port_account.account_uid = excluded.account_uid THEN port_account.note END,
+         account_uid = excluded.account_uid, username = excluded.username,
+         email = excluded.email, cipher = excluded.cipher, iv = excluded.iv`,
+    ).run(port, accountUid, username, email, cipher, iv);
+  }
+
+  function savePortNote(port, accountUid, note) {
+    return db.prepare('UPDATE port_account SET note = ? WHERE port = ? AND account_uid = ?')
+      .run(note, port, accountUid).changes > 0;
+  }
+
+  function deletePortAccount(port) {
+    db.prepare('DELETE FROM port_account WHERE port = ?').run(port);
+  }
+
+  return {
+    listAccounts, getAccount, upsertAccount, saveCredential, loadCredential, listStoredAccounts, disableAccount,
+    readPortAccount, savePortAccount, savePortNote, deletePortAccount,
+  };
 }

@@ -40,7 +40,7 @@ import { createCrawlEngineWiring } from './wiring/crawl-engine.js';
 import { createWaterfallDomain } from './waterfall/domain.js';
 import { createAdapterRegistry } from './platform/adapters/registry.js';
 import { createLogWiring } from './wiring/log-domain.js';
-import { platformFactsFile, loginBoundFact } from './wiring/login-facts.js';
+import { platformFactsFile, loginBoundFact, createLapseOf } from './wiring/login-facts.js';
 import { createMiscSearchDomain } from './wiring/misc-search.js';
 import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
@@ -134,6 +134,7 @@ const platformLogin = createAccountLogin({
   repo: platformRepo,
   credentialKey: config.credentialKey ?? loadLocalCredentialKey(config.dataDir),
   publish: publishLoginFact,
+  lapseOf: createLapseOf(platformFactsFile(config.dataDir)),
   dataDir: config.dataDir,
   // 登录完成＝授权身份确立（二审 r4 D4）：只做端口资格登记（Cookie 归属授权账号）。
   // 历史补捞不再在此触发——补捞对象是画师账号（account 表），触发位是绑定写入（repo.onAccountAdded）。
@@ -375,6 +376,7 @@ const services = {
   identifyBaseUrl: config.platformBaseUrl,
   platformRepo,
   platformLogin,
+  accountsReady: platformLogin.restorePlatformSessions().catch((err) => console.error('account restore failed', err)),
   platformPool,
   // B05 M4：预览取图的单作品 URL 解析＝同一客户端工厂（既有单点，不新建客户端）。
   platformClient,

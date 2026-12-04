@@ -196,8 +196,9 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  // 降到 031：撤销 032 的两列、033 的暂缓表与 034 的 force 列。
-  older.exec(`DROP TABLE source_reminder_snooze;
+  // 撤销 032—035 的结构变更，构造真实的 031 备份结构。
+  older.exec(`DROP TABLE port_account;
+    DROP TABLE source_reminder_snooze;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
     ALTER TABLE library_config DROP COLUMN package_root;
     ALTER TABLE download_deferred DROP COLUMN force;
