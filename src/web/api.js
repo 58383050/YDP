@@ -34,11 +34,12 @@ export function requestDisable(platform, accountUid, { confirm }) {
 }
 
 // 1098：发起 P/D 登录。
-export function requestLogin(platform) {
+export function requestLogin(platform, { cookie, signal } = {}) {
   return fetch('/api/platform/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ platform }),
+    body: JSON.stringify({ platform, cookie }),
+    signal,
   }).then(readOk);
 }
 

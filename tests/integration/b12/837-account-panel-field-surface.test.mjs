@@ -54,7 +54,11 @@ test('837 账号面板字段面只公开昵称与 UID，不展示敏感配置（
   assert.match(panel, /platformUsername/);
   assert.match(panel, /accountUid/);
   const template = panel.slice(0, panel.indexOf('</template>'));
-  const rendered = [...template.matchAll(/\{\{([^}]+)\}\}|:([\w-]+)=|data-testid="([^"]+)"/g)].map((m) => m[0]).join('\n');
+  // Danbooru 的提交函数是导入入口，账号展示仍不得读取或渲染凭据。
+  const rendered = [...template.matchAll(/\{\{([^}]+)\}\}|:([\w-]+)=|data-testid="([^"]+)"/g)]
+    .map((match) => match[0])
+    .filter((part) => part !== ':submit-cookie=')
+    .join('\n');
   assert.equal(/(cookie|password|token|secret|browser|port)/i.test(rendered), false);
   assert.match(panel, /PLATFORMS = Object\.freeze\(\[\s*\{ platform: 'P'.*\{ platform: 'D'/s);
   assert.equal(/platform: 'Y'/.test(panel), false);

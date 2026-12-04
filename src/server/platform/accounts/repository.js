@@ -87,7 +87,9 @@ export function createAccountRepository(db) {
        ON CONFLICT (port) DO UPDATE SET
          note = CASE WHEN port_account.account_uid = excluded.account_uid THEN port_account.note END,
          account_uid = excluded.account_uid, username = excluded.username,
-         email = excluded.email, cipher = excluded.cipher, iv = excluded.iv`,
+         email = CASE WHEN port_account.account_uid = excluded.account_uid
+           THEN COALESCE(excluded.email, port_account.email) ELSE excluded.email END,
+         cipher = excluded.cipher, iv = excluded.iv`,
     ).run(port, accountUid, username, email, cipher, iv);
   }
 

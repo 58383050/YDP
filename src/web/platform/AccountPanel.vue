@@ -28,6 +28,7 @@
         <div class="account-panel__start">
           <a href="#" class="account-panel__btn" :data-testid="'login-' + group.platform"
             @click.prevent="startLogin(group.platform)">{{ group.name }} {{ group.controlled ? '登录（受控浏览器）' : '登录' }}</a>
+          <DanbooruCookieImport v-if="group.platform === 'D'" :submit-cookie="importCookie" :refresh="refresh" />
         </div>
       </section>
     </div>
@@ -51,6 +52,7 @@
 
 <script>
 import { fetchAccounts, requestDisable, requestLogin, waitForLogin } from '../api.js';
+import DanbooruCookieImport from './DanbooruCookieImport.vue';
 
 const PLATFORMS = Object.freeze([
   { platform: 'P', name: 'Pixiv', controlled: true },
@@ -60,6 +62,7 @@ const STATE_LABELS = Object.freeze({ valid: '登录有效', lapsed: '登录已�
 
 export default {
   name: 'AccountPanel',
+  components: { DanbooruCookieImport },
   data: () => ({
     stateLabels: STATE_LABELS,
     accounts: null,
@@ -82,6 +85,9 @@ export default {
     for (const controller of this.loginControllers.values()) controller.abort();
   },
   methods: {
+    importCookie(cookie, signal) {
+      return requestLogin('D', { cookie, signal });
+    },
     refresh() {
       const request = fetchAccounts();
       this.accountListRequest = request;

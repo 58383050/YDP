@@ -23,6 +23,9 @@ export function createPlatformRoutes({ db, repo, login, accountsReady, connectio
   }
 
   const portAccount = '/api/platform/ports/:port/account';
+  const logIn = (platform, body, port) => body?.cookie === undefined
+    ? login.startLogin(platform, port)
+    : login.importCookie(platform, body.cookie, port);
   const portRoute = (method, action) => ({
     method,
     path: portAccount,
@@ -44,7 +47,7 @@ export function createPlatformRoutes({ db, repo, login, accountsReady, connectio
       if (!repo.savePortNote(port, body.accountUid, body.note)) throw conflict('port_account_changed');
       return { note: body.note };
     }),
-    portRoute('POST', (port, platform) => login.startLogin(platform, port)),
+    portRoute('POST', (port, platform, body) => logIn(platform, body, port)),
     portRoute('DELETE', async (port) => {
       await login.logoutPort(port);
       return { loggedOut: true };
@@ -90,10 +93,10 @@ export function createPlatformRoutes({ db, repo, login, accountsReady, connectio
     {
       method: 'POST',
       path: '/api/platform/login',
-      handler: ({ body }) => {
+      handler: ({ body, res }) => {
         // 1044：只有 P/D 有登录入口；Y 及其他平台拒绝（系统边界上的可达校验）。
-        const platform = body?.platform;
-        return login.startLogin(platform);
+        res.setHeader('Cache-Control', 'no-store');
+        return logIn(body?.platform, body);
       },
     },
     {

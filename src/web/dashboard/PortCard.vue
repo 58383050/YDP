@@ -17,7 +17,7 @@
       >
         <span class="pc__title" data-testid="port-card-title">{{ title }}</span>
       </button>
-      <PortAccount v-if="accountManaged" class="pc__account" :port="port" />
+      <PortAccount v-if="accountManaged" class="pc__account" :port="port" :source="view.source" />
       <span class="pc__indicators">
         <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
         <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>

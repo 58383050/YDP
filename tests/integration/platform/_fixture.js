@@ -157,13 +157,16 @@ export function fakeDanbooru(t) {
       return;
     }
     if (u.pathname === '/profile.json') {
-      const hasSession = (req.headers.cookie ?? '').includes('DSESS=d-ok-1');
-      if (!hasSession || state.mode === 'nologin') {
-        res.writeHead(401).end();
-        return;
+      const session = /(?:^|;\s*)DSESS=([^;]+)/.exec(req.headers.cookie ?? '')?.[1];
+      if (state.mode === 'nologin') return res.writeHead(401).end();
+      if (state.mode === 'anonymous' || session === 'expired') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        return res.end(JSON.stringify({ id: null, name: 'Anonymous', level: 0 }));
       }
+      if (session === 'unrecognized') return res.writeHead(200).end('<html>unverified</html>');
+      if (session !== 'd-ok-1' && session !== 'd-ok-2') return res.writeHead(401).end();
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ id: 'd1', name: 'dan' }));
+      res.end(JSON.stringify(session === 'd-ok-1' ? { id: 'd1', name: 'dan' } : { id: 'd2', name: 'second' }));
       return;
     }
     // §11 行 8：Danbooru 取数面（posts/artists；认证失败 401 同路径注入）

@@ -1,7 +1,7 @@
 // P/D 登录与 Pixiv 辅助登录（S08-3/Pixiv seq 1098、S08-3 seq 1099、G16 seq 1044、GM-134 seq 812）。
 // 方案卷一 §1.1 / §2.4 / §3.1：
 // - 受控浏览器机制＝[选择]5：puppeteer-core 连本机已装 Chrome/Edge，专用 user-data-dir 开受控窗口，
-//   完成后经 CDP 读会话 Cookie 并校验；禁手贴 Cookie（1098）。窗口内页面请求由浏览器进程发出，
+//   完成后经 CDP 读会话 Cookie 并校验；Pixiv 禁手贴 Cookie（1098）。窗口内页面请求由浏览器进程发出，
 //   不经 http-get（§1.4 第 5 点）；程序侧此后一切业务请求都走 http-get。
 // - 凭据加密密钥 credentialKey 由组合根注入（§2.4，[选择]6）；落盘仅密文（1098 (3)）。
 // - 失效/恢复是进程内事实（§3.2）：失效经 publish 回调发布（812；展示面 B08）；
@@ -13,9 +13,11 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { withTransaction } from '../../db.js';
+import { badRequest, conflict } from '../../errors.js';
 import { httpGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
 import { puppeteerLauncher } from './browser.js';
+import { readDanbooruCookie, verifyDanbooruSession } from './danbooru-session.js';
 import { pixivSessionUid, verifyPixivSession } from './pixiv-session.js';
 
 // 站点登录/验证协议（登录域职责，与适配器取数协议分离；§11 行 1—3）。
@@ -26,29 +28,7 @@ const PROTOCOLS = {
   },
   D: {
     loginPath: '/login',
-    verifyPath() {
-      return '/profile.json';
-    },
-    async verify({ baseUrl, cookies, egress, request = httpGet }) {
-      const res = await request(`${baseUrl}${this.verifyPath()}`, {
-        timeoutMs: 5000,
-        headers: cookies ? { cookie: cookies } : undefined,
-        egress,
-      });
-      if (res.errorKind) return { ok: false, reason: res.errorKind };
-      if (res.status === 401) return { ok: false, reason: 'requires_login' };
-      if (res.status !== 200) return { ok: false, reason: `status_${res.status}` };
-      let identity = null;
-      try {
-        identity = JSON.parse(res.body);
-      } catch {
-        return { ok: false, reason: 'identity_mismatch' };
-      }
-      if (!identity || !identity.id || typeof identity.name !== 'string' || identity.level === 0) {
-        return { ok: false, reason: 'identity_mismatch' };
-      }
-      return { ok: true, uid: String(identity.id), username: identity.name };
-    },
+    verify: (input) => verifyDanbooruSession({ request: httpGet, ...input }),
   },
   Y: {
     loginPath: '/user/login',
@@ -102,7 +82,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
     const scope = port ?? platform;
     const existing = inflightByScope.get(scope);
-    if (existing) return getFlow(existing);
+    if (existing) {
+      if (!existing.flowId) throw conflict('login_in_progress');
+      return snapshot(existing);
+    }
     if (!credentialKey) {
       const flow = { flowId: nextFlowId(), platform, status: 'failed', reason: 'credential_key_missing' };
       flows.set(flow.flowId, flow);
@@ -111,9 +94,37 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const flowId = nextFlowId();
     const flow = { flowId, platform, port, status: 'awaiting', reason: null };
     flows.set(flowId, flow);
-    inflightByScope.set(scope, flowId);
+    inflightByScope.set(scope, flow);
     runFlow(flow, protocol);
     return snapshot(flow);
+  }
+
+  async function importCookie(platform, value, port) {
+    if (platform !== 'D') throw badRequest('cookie_import_not_supported');
+    const cookies = readDanbooruCookie(value);
+    if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
+    const scope = port ?? platform;
+    if (inflightByScope.has(scope)) throw conflict('login_in_progress');
+    if (!credentialKey) return { status: 'failed', reason: 'credential_key_missing' };
+    const flow = { platform, port, status: 'verifying', reason: null };
+    inflightByScope.set(scope, flow);
+    try {
+      const verdict = await PROTOCOLS.D.verify({ baseUrl: baseUrlFor(platform), cookies, egress: portEgress(port), request });
+      if (flow.status === 'failed') return snapshot(flow);
+      if (!verdict.ok) failFlow(flow, verdict.reason);
+      else {
+        if (port == null) savePlatformSession(platform, cookies, verdict);
+        else savePortSession(port, cookies, verdict);
+        await finishLogin(flow);
+      }
+    } catch {
+      if (flow.status !== 'failed') failFlow(flow, 'verify_failed');
+    }
+    return snapshot(flow);
+  }
+
+  function portEgress(port) {
+    return port == null ? undefined : { kind: 'port', port };
   }
 
   function nextFlowId() {
@@ -123,7 +134,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   async function runFlow(flow, protocol) {
     const baseUrl = baseUrlFor(flow.platform);
     const userDataDir = path.join(dataDir, 'browser', String(flow.port ?? flow.platform));
-    const egress = flow.port == null ? undefined : { kind: 'port', port: flow.port };
+    const egress = portEgress(flow.port);
     try {
       flow.launch = browserLauncher({
         platform: flow.platform,
@@ -158,7 +169,8 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
             if (flow.port != null) {
               await completePortLogin(flow, cookies, verdict, handle);
             } else {
-              await completeLogin(flow, { cookies, uid: verdict.uid, username: verdict.username });
+              savePlatformSession(flow.platform, cookies, verdict);
+              await finishLogin(flow);
             }
           } else if (verdict.reason === 'timeout' && retryTimeout) {
             // 仍用同一浏览器和端口重试一次，保留用户刚完成的登录。
@@ -186,20 +198,23 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const details = flow.platform === 'Y' ? verdict : await handle.accountDetails(verdict.uid).catch(() => null);
     if (flow.status === 'failed') return;
     const account = details?.uid === verdict.uid ? details : null;
-    repo.savePortAccount({
-      port: flow.port, accountUid: verdict.uid,
+    savePortSession(flow.port, cookies, {
+      uid: verdict.uid,
       username: account?.username || verdict.username,
       email: account?.email ?? null,
-      ...encryptCredential(credentialKey, cookies),
     });
     await finishLogin(flow);
   }
 
-  async function completeLogin(flow, { cookies, uid, username }) {
+  function savePortSession(port, cookies, { uid, username, email = null }) {
+    repo.savePortAccount({ port, accountUid: uid, username, email, ...encryptCredential(credentialKey, cookies) });
+  }
+
+  function savePlatformSession(platform, cookies, { uid, username }) {
     const timestamp = now();
     withTransaction(db, () => {
       const accountId = repo.upsertAccount({
-        platform: flow.platform,
+        platform,
         accountUid: uid,
         platformUsername: username,
         now: timestamp,
@@ -207,7 +222,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       repo.saveCredential(accountId, { ...encryptCredential(credentialKey, cookies), now: timestamp });
     });
     const outcome = activateSession({
-      platform: flow.platform,
+      platform,
       accountUid: uid,
       username,
       cookies,
@@ -215,17 +230,16 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     });
     if (outcome === 'recovered') {
       // 812/§1.3：恢复事实经 publish 发布（展示面 B08）；任务恢复触发位在 sessions.js（813）。
-      publish({ type: 'login_restored', platform: flow.platform });
+      publish({ type: 'login_restored', platform });
     }
     // 594 绑定完成回调（组合根注入）：触发历史补捞；错误由注入方自理，不回写流程状态
     //（登录已成功，补捞失败交既有退避/重试，不虚报也不阻断登录结果）。
     // 排在关窗之前：登录成功事实须先于任何读到 success 的请求落盘（504 账号状态）。
     if (onBound) {
       void Promise.resolve()
-        .then(() => onBound({ platform: flow.platform, accountUid: uid, username }))
+        .then(() => onBound({ platform, accountUid: uid, username }))
         .catch(() => {});
     }
-    await finishLogin(flow);
   }
 
   async function finishLogin(flow) {
@@ -258,7 +272,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     flow.reason = reason;
     // 已收口流程迟到的失败不得摘掉同平台的新流程。
     const scope = flow.port ?? flow.platform;
-    if (inflightByScope.get(scope) === flow.flowId) inflightByScope.delete(scope);
+    if (inflightByScope.get(scope) === flow) inflightByScope.delete(scope);
     closeBrowser(flow).catch(() => {});
   }
 
@@ -387,15 +401,14 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   // 停用时终止该平台在途登录流程（本地动作，不触远端）。
   function cancelFlow(platform) {
-    const flowId = inflightByScope.get(platform);
-    if (flowId) failFlow(flows.get(flowId), 'account_disabled');
+    const flow = inflightByScope.get(platform);
+    if (flow) failFlow(flow, 'account_disabled');
   }
 
   async function logoutPort(port) {
-    const flowId = inflightByScope.get(port);
+    const flow = inflightByScope.get(port);
     repo.deletePortAccount(port);
-    if (flowId) {
-      const flow = flows.get(flowId);
+    if (flow) {
       failFlow(flow, 'logged_out');
       await closeBrowser(flow);
     }
@@ -405,7 +418,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 关闭失败向上抛，退出链不报完成；本域回到可发起登录的状态。
   async function shutdown() {
     exiting = true;
-    for (const flowId of inflightByScope.values()) failFlow(flows.get(flowId), 'app_exit');
+    for (const flow of inflightByScope.values()) failFlow(flow, 'app_exit');
     try {
       await Promise.all([...flows.values()].map(closeBrowser));
     } catch (err) {
@@ -415,7 +428,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   }
 
   return {
-    startLogin, logoutPort, getFlow, verifyStored, restorePlatformSessions, readPortAccount,
+    startLogin, importCookie, logoutPort, getFlow, verifyStored, restorePlatformSessions, readPortAccount,
     sessionDisabled, holdsSession, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown,
   };
 }

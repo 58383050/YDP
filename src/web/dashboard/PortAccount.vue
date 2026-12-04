@@ -11,6 +11,8 @@
       <v-btn text small :disabled="busy || !loaded" @click="login">{{ account ? '重新登录' : '登录' }}</v-btn>
       <v-btn text small :disabled="busy || !account" @click="logout">退出</v-btn>
     </template>
+    <DanbooruCookieImport v-if="source === 'D' && loaded" :disabled="busy"
+      :submit-cookie="importCookie" :refresh="readAccount" @pending="busy = $event" />
     <form v-if="account && !account.email" class="port-account__note" @submit.prevent="saveNote">
       <v-text-field v-model="note" aria-label="账号备注" placeholder="账号备注" dense hide-details :disabled="busy" />
       <v-btn text small type="submit" :disabled="busy || note === (account.note ?? '')">保存备注</v-btn>
@@ -22,11 +24,15 @@
 <script>
 import { VTextField } from 'vuetify/lib/components';
 import { requestPortAccount, waitForLogin } from '../api.js';
+import DanbooruCookieImport from '../platform/DanbooruCookieImport.vue';
 
 export default {
   name: 'PortAccount',
-  components: { VTextField },
-  props: { port: { type: Number, required: true } },
+  components: { VTextField, DanbooruCookieImport },
+  props: {
+    port: { type: Number, required: true },
+    source: { type: String, default: null },
+  },
   data: () => ({ account: null, note: '', loaded: false, busy: false, message: '', controller: new AbortController() }),
   mounted() {
     this.loadAccount();
@@ -35,6 +41,9 @@ export default {
     this.controller.abort();
   },
   methods: {
+    importCookie(cookie, signal) {
+      return requestPortAccount(this.port, 'POST', signal, { cookie });
+    },
     loadAccount() {
       return this.run(() => this.readAccount());
     },

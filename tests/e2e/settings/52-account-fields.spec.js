@@ -5,7 +5,7 @@ let env;
 test.beforeAll(async () => { env = await startPlatformE2eEnv(); });
 test.afterAll(async () => { await env.close(); });
 
-test('52 accounts retain controlled login and identity without a preferred-account or credential editor', async ({ page }) => {
+test('52 accounts retain controlled login and identity without a preferred-account or identity editor', async ({ page }, info) => {
   await page.goto(env.baseUrl);
   await page.getByTestId('topbar-settings').click();
   await page.getByRole('button', { name: '平台账号管理', exact: true }).click();
@@ -19,7 +19,9 @@ test('52 accounts retain controlled login and identity without a preferred-accou
   for (const group of [pixiv, danbooru]) {
     await expect(group.getByTestId('account-state')).toHaveText('登录有效');
   }
-  await expect(panel.locator('input, select, textarea')).toHaveCount(0);
-  await expect(panel.getByText(/默认账号|首选账号|备注|改名|Cookie|画师来源UID/)).toHaveCount(0);
-  await page.screenshot({ path: 'artifacts/B10/m2/52-account.png' });
+  await expect(pixiv.locator('input, select, textarea')).toHaveCount(0);
+  await expect(danbooru.locator('input, select, textarea')).toHaveCount(1);
+  await expect(danbooru.getByLabel('Danbooru Cookie')).toHaveAttribute('type', 'password');
+  await expect(panel.getByText(/默认账号|首选账号|备注|改名|画师来源UID/)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('52-account.png') });
 });
