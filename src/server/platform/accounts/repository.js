@@ -26,6 +26,12 @@ export function createAccountRepository(db) {
       .get(accountId);
   }
 
+  function findActiveAccount(platform, accountUid) {
+    return db.prepare(
+      "SELECT id, account_uid AS accountUid FROM platform_account WHERE platform = ? AND account_uid = ? AND status = 'active'",
+    ).get(platform, accountUid);
+  }
+
   function upsertAccount({ platform, accountUid, platformUsername, now }) {
     withTransaction(db, () => {
       db.prepare(
@@ -67,43 +73,74 @@ export function createAccountRepository(db) {
 
   // 1097：停用动作序列。二次确认由调用方（routes）把关；这里只做本地事实：
   // status=disabled ＋ 凭据行移除（1097 (2)），一个事务；不产生任何远端请求（1097 (3)）。
-  function disableAccount(accountId, { now }) {
-    withTransaction(db, () => {
+  function disableAccount(accountId) {
+    return withTransaction(db, () => {
+      const ports = db.prepare('DELETE FROM port_account WHERE saved_account_id = ? RETURNING port').all(accountId);
       db.prepare("UPDATE platform_account SET status = 'disabled' WHERE id = ?").run(accountId);
       db.prepare('DELETE FROM platform_credential WHERE account_id = ?').run(accountId);
+      return ports.map(({ port }) => port);
     });
   }
 
   function readPortAccount(port) {
     return db.prepare(
-      'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ?',
+      `SELECT COALESCE(p.account_uid, a.account_uid) AS accountUid,
+              COALESCE(p.username, a.platform_username) AS name, p.email, p.note,
+              p.saved_account_id AS savedAccountId,
+              COALESCE(p.cipher, c.cipher) AS cipher, COALESCE(p.iv, c.iv) AS iv
+         FROM port_account p
+         LEFT JOIN platform_account a ON a.id = p.saved_account_id
+         LEFT JOIN platform_credential c ON c.account_id = a.id
+        WHERE p.port = ?`,
     ).get(port);
   }
 
-  function savePortAccount({ port, accountUid, username, email, cipher, iv }) {
+  function writePortAccount(port, { accountUid = null, username = null, email = null, note = null,
+    cipher = null, iv = null, savedAccountId = null }) {
     db.prepare(
-      `INSERT INTO port_account (port, account_uid, username, email, cipher, iv)
-       VALUES (?, ?, ?, ?, ?, ?)
+      `INSERT INTO port_account (port, account_uid, username, email, note, cipher, iv, saved_account_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (port) DO UPDATE SET
-         note = CASE WHEN port_account.account_uid = excluded.account_uid THEN port_account.note END,
          account_uid = excluded.account_uid, username = excluded.username,
-         email = CASE WHEN port_account.account_uid = excluded.account_uid
-           THEN COALESCE(excluded.email, port_account.email) ELSE excluded.email END,
-         cipher = excluded.cipher, iv = excluded.iv`,
-    ).run(port, accountUid, username, email, cipher, iv);
+         email = excluded.email, note = excluded.note, cipher = excluded.cipher, iv = excluded.iv,
+         saved_account_id = excluded.saved_account_id`,
+    ).run(port, accountUid, username, email, note, cipher, iv, savedAccountId);
+  }
+
+  function savePortAccount({ port, accountUid, username, cipher, iv }) {
+    withTransaction(db, () => {
+      const previous = readPortAccount(port);
+      const same = previous?.accountUid === accountUid;
+      writePortAccount(port, {
+        accountUid, username,
+        note: same ? previous.note : null, cipher, iv,
+      });
+    });
+  }
+
+  function bindPortAccount(port, { id }) {
+    const previous = readPortAccount(port);
+    if (previous) return previous.savedAccountId === id;
+    writePortAccount(port, { savedAccountId: id });
+    return true;
   }
 
   function savePortNote(port, accountUid, note) {
-    return db.prepare('UPDATE port_account SET note = ? WHERE port = ? AND account_uid = ?')
-      .run(note, port, accountUid).changes > 0;
+    return withTransaction(db, () => {
+      if (readPortAccount(port)?.accountUid !== accountUid) return false;
+      return db.prepare('UPDATE port_account SET note = ? WHERE port = ?').run(note, port).changes > 0;
+    });
   }
 
-  function deletePortAccount(port) {
-    db.prepare('DELETE FROM port_account WHERE port = ?').run(port);
+  function deletePortAccount(port, savedAccountId) {
+    const result = savedAccountId === undefined
+      ? db.prepare('DELETE FROM port_account WHERE port = ?').run(port)
+      : db.prepare('DELETE FROM port_account WHERE port = ? AND saved_account_id = ?').run(port, savedAccountId);
+    return result.changes > 0;
   }
 
   return {
-    listAccounts, getAccount, upsertAccount, saveCredential, loadCredential, listStoredAccounts, disableAccount,
-    readPortAccount, savePortAccount, savePortNote, deletePortAccount,
+    listAccounts, getAccount, findActiveAccount, upsertAccount, saveCredential, loadCredential, listStoredAccounts,
+    disableAccount, readPortAccount, savePortAccount, bindPortAccount, savePortNote, deletePortAccount,
   };
 }

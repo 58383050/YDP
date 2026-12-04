@@ -1,38 +1,27 @@
-// B02 M1 集成：登录链与会话事实（seq 1098/1099/1044/812/813；§11 行 1—3）。
-// 全部经真实 http-get + 本地假站点（真实 socket）：受控浏览器为注入替身（记录启动行为），
-// 「CDP 提取→UID 校验→加密保存→激活」与生产同一条链；失效/恢复以 publish 事实与会话状态断言。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startPlatformEnv, call } from './_fixture.js';
 import { usableSession, invalidateSession, setRecoveryConsumer } from '../../../src/server/platform/sessions.js';
-
-async function waitFor(cond, timeoutMs = 3000) {
-  const start = Date.now();
-  while (!cond()) {
-    if (Date.now() - start > timeoutMs) throw new Error('waitFor timeout');
-    await new Promise((r) => setTimeout(r, 10));
-  }
-}
 
 // sessions 模块态是进程内全局（生产语义）；同文件测试间先清本平台会话，避免跨用例泄漏。
 function resetPlatformSession(platform) {
   invalidateSession(platform);
 }
 
-test('§11 行 1：P 登录——受控窗口启动、自动提取、UID 校验通过、加密保存、会话激活', async (t) => {
-  const env = await startPlatformEnv(t);
+test('1098 opens Pixiv sign-in, verifies imported UID and encrypts credentials', async (t) => {
+  const opened = [];
+  const env = await startPlatformEnv(t, { openBrowser: (url) => { opened.push(url); } });
   const res = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
   assert.equal(res.status, 200);
   assert.equal(res.json.status, 'awaiting');
-  // 流程轮询：提取 Cookie → 校验（x-account-uid 与窗口落点 uid 一致）→ 激活
-  await waitFor(() => usableSession('P') !== null);
-  const s = usableSession('P');
-  assert.equal(s.accountUid, '777');
-  assert.equal(s.platform, 'P');
-  assert.ok(s.cookies.includes('PHPSESSID='), '会话 Cookie 来自受控窗口提取（无手贴步骤）');
-  // 启动行为：登录页被打开（1098 (1)）
-  assert.ok(env.fakeP.requests.some((r) => r.path === '/login.php'));
-  // 校验请求经 http-get 发出且带 Cookie
+  assert.deepEqual(opened, [env.fakeP.origin + '/login.php']);
+  const imported = await call(env.origin, 'POST', '/api/platform/login', {
+    platform: 'P', flowId: res.json.flowId, cookie: 'PHPSESSID=777_sid-ok-1',
+  });
+  assert.equal(imported.json.status, 'success');
+  const session = usableSession('P');
+  assert.equal(session.accountUid, '777');
+  assert.equal(session.cookies, 'PHPSESSID=777_sid-ok-1');
   assert.ok(env.fakeP.requests.some((r) => r.path === '/'));
   // 加密保存（1098 (3)）：密文落盘，明文 Cookie 0 命中
   const cred = env.db.prepare('SELECT cipher, iv FROM platform_credential').get();
@@ -40,29 +29,22 @@ test('§11 行 1：P 登录——受控窗口启动、自动提取、UID 校验�
   assert.ok(!Buffer.from(cred.cipher, 'base64').toString('latin1').includes('777_sid-ok-1'), '密文不含明文 Cookie');
 });
 
-test('§11 行 1：UID 不匹配（200 但身份异）→ 不激活；无 Cookie → requires-login 不激活', async (t) => {
+test('1098 mismatched and anonymous sessions stay inactive', async (t) => {
   resetPlatformSession('P');
   const env = await startPlatformEnv(t);
   env.fakeP.state.mode = 'mismatch';
-  await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
-  // 等到校验请求确实发生并被拒（mismatch 模式下流程留在 awaiting，继续轮询）
-  await waitFor(() => env.fakeP.requests.some((r) => r.path === '/'));
-  await new Promise((r) => setTimeout(r, 120));
-  assert.equal(usableSession('P'), null, '身份异不激活（UID 校验拒绝）');
-  assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM platform_account').get().n, 0, '未建档');
-
+  assert.equal((await env.login.importCookie('P', 'PHPSESSID=777_sid-ok-1')).reason, 'identity_mismatch');
+  assert.equal(usableSession('P'), null);
+  assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM platform_account').get().n, 0);
   env.fakeP.state.mode = 'nologin';
-  await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
-  await new Promise((r) => setTimeout(r, 120));
-  assert.equal(usableSession('P'), null, 'requires-login 不激活');
+  assert.equal((await env.login.importCookie('P', 'PHPSESSID=777_sid-ok-1')).reason, 'requires_login');
+  assert.equal(usableSession('P'), null);
 });
 
-test('§11 行 3：D 登录——凭据在窗口内提交、会话保存并复用（verifyStored）', async (t) => {
+test('1098 imports and reuses a Danbooru session', async (t) => {
   const env = await startPlatformEnv(t);
-  await call(env.origin, 'POST', '/api/platform/login', { platform: 'D' });
-  await waitFor(() => usableSession('D') !== null);
+  assert.equal((await env.login.importCookie('D', 'DSESS=d-ok-1')).status, 'success');
   assert.equal(usableSession('D').accountUid, 'd1');
-  assert.ok(env.fakeD.requests.some((r) => r.path === '/session'), '凭据提交在假站点窗口路径内完成');
   // 复用路径：会话失效后 verifyStored 以存储凭据再激活
   invalidateSession('D');
   const verdict = await env.login.verifyStored('D');
@@ -70,13 +52,12 @@ test('§11 行 3：D 登录——凭据在窗口内提交、会话保存并复�
   assert.equal(usableSession('D').accountUid, 'd1');
 });
 
-test('§11 行 2：P 会话过期 → 812 失效事实（publish）＋本地会话失效；恢复登录 → 813 恢复事件＋恢复事实', async (t) => {
+test('812 and 813 publish session lapse and recovery', async (t) => {
   resetPlatformSession('P');
   const env = await startPlatformEnv(t);
   const recovered = [];
   setRecoveryConsumer((e) => recovered.push(e));
-  const flow = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
-  await waitFor(() => env.login.getFlow(flow.json.flowId)?.status === 'success');
+  assert.equal((await env.login.importCookie('P', 'PHPSESSID=777_sid-ok-1')).status, 'success');
   // （复登语义随跨用例全局态而异——失效/恢复的首次激活语义由 sessions 单元测试以全新平台键覆盖。）
 
   // 会话过期（假站点转 requires-login）→ 在线核验判失效
@@ -102,17 +83,17 @@ test('§11 行 2：P 会话过期 → 812 失效事实（publish）＋本地会�
   assert.deepEqual(recovered.at(-1), { type: 'session_recovered', platform: 'P' }, '813 恢复事件触发消费位');
 });
 
-test('§3.1 同平台在途流程去重：awaiting 中重复发起返回同一 flowId', async (t) => {
+test('1098 simultaneous browser launch requests share a flow', async (t) => {
   const env = await startPlatformEnv(t);
   env.fakeP.state.mode = 'nologin'; // 保持 awaiting（校验不过不失败、继续等待）
   const a = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
   const b = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
   assert.equal(a.json.flowId, b.json.flowId);
-  const st = await call(env.origin, 'GET', `/api/platform/login/${a.json.flowId}`);
-  assert.equal(st.json.status, 'awaiting');
+  assert.equal(b.json.status, 'awaiting');
+  assert.equal((await call(env.origin, 'DELETE', '/api/platform/login/' + a.json.flowId)).json.reason, 'cancelled');
 });
 
-test('credentialKey 缺失：登录流程以明确失败收口（不静默、不写明文）', async (t) => {
+test('Missing credential key is reported', async (t) => {
   const env = await startPlatformEnv(t, { credentialKey: '' });
   const res = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
   assert.equal(res.json.status, 'failed');
@@ -120,7 +101,7 @@ test('credentialKey 缺失：登录流程以明确失败收口（不静默、不
   assert.equal(env.db.prepare('SELECT COUNT(*) AS n FROM platform_credential').get().n, 0);
 });
 
-test('1099 (2) 独立登录浏览器导航/管理入口不存在（路由枚举）', async (t) => {
+test('1099 has no independent browser management routes', async (t) => {
   const env = await startPlatformEnv(t);
   for (const p of ['/api/platform/login-browser', '/api/platform/browser', '/api/platform/browser/manage']) {
     const res = await call(env.origin, 'GET', p);

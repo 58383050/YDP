@@ -18,7 +18,7 @@ import { createAccountLogin } from '../../../src/server/platform/accounts/login.
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createPortQualifier } from '../../../src/server/platform/port-qualification.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
-import { fakePixiv, testLauncher } from './_fixture.js';
+import { fakePixiv } from './_fixture.js';
 
 // 固定端口转发监听（同行10 同型：绝对形态 GET——undici ProxyAgent 对明文目标直接以绝对 URI 请求代理）。
 async function portListener(t, port, originUrl) {
@@ -74,13 +74,7 @@ async function ownListeners(t, originUrl) {
 }
 
 async function loginAndWait(login) {
-  const flow = login.startLogin('P');
-  for (let i = 0; i < 200; i++) {
-    const snap = login.getFlow(flow.flowId);
-    if (snap.status === 'success' || snap.status === 'failed') return snap;
-    await new Promise((r) => setTimeout(r, 10));
-  }
-  throw new Error('login flow did not settle');
+  return login.importCookie('P', 'PHPSESSID=777_sid-ok-1');
 }
 
 // 已登录环境：临时真库＋假 Pixiv＋真实 login（真实校验链）→ 返回会话 Cookie。
@@ -101,7 +95,6 @@ async function loggedInEnv(t) {
     credentialKey: 'test-key',
     publish: () => {},
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, null),
     dataDir: dir,
     pollMs: 10,
   });

@@ -193,16 +193,19 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
 test('816 (3)+815 (4)：无断网指令队列——前端无离线队列/重放结构，api.js 出口函数面封闭', () => {
   const hits = scan(['web'], /offline[-_]?queue|command[-_]?queue|pendingQueue|replayQueue|replay\(/);
   assert.deepEqual(hits, []);
-  // api.js 出口函数面封闭：恰五个请求函数，无 enqueue/flush 类队列入口
+  // api.js 只提供账号、端口与连接请求，无 enqueue/flush 类队列入口。
   const api = fs.readFileSync(path.join(SRC, 'web', 'api.js'), 'utf8');
   const exports = [...api.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => m[1]);
   assert.deepEqual(exports.sort(), [
+    'cancelBrowserLogin',
+    'fetchAccountPorts',
     'fetchAccounts',
     'fetchConnection',
+    'reopenLogin',
+    'requestAccountRefresh',
     'requestDisable',
     'requestLogin',
     'requestPortAccount',
-    'waitForLogin',
   ]);
 });
 

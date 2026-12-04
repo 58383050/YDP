@@ -14,18 +14,20 @@ import { createFactJournal } from '../../../src/server/platform/fact-journal.js'
 import { platformFactsFile } from '../../../src/server/wiring/login-facts.js';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-// Run the real entry point with an absent config file and no installed browser.
+// Run the real entry point with an absent config file and an intercepted OS browser dispatch.
 const preload = `data:text/javascript,${encodeURIComponent(`
   import fs from 'node:fs';
+  import childProcess from 'node:child_process';
+  import { syncBuiltinESMExports } from 'node:module';
   const readFileSync = fs.readFileSync;
-  const existsSync = fs.existsSync;
   fs.readFileSync = (file, ...args) => {
     if (file === ${JSON.stringify(path.join(root, 'config.json'))}) {
       throw Object.assign(new Error('fixture has no config file'), { code: 'ENOENT' });
     }
     return readFileSync(file, ...args);
   };
-  fs.existsSync = (file) => /(?:chrome|msedge)\\.exe$/i.test(file) ? false : existsSync(file);
+  childProcess.execFile = (_file, _args, _opts, done) => { done(null, '', ''); };
+  syncBuiltinESMExports();
 `)}`;
 
 async function withMain(dataDir, run) {
@@ -60,18 +62,18 @@ async function withMain(dataDir, run) {
   }
 }
 
-async function assertLoginReachesBrowser(base, platform) {
-  const response = await fetch(`${base}/api/platform/login`, {
+async function assertLoginReachesBrowser(base, port) {
+  const response = await fetch(`${base}/api/platform/ports/${port}/account`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ platform }),
+    body: '{}',
   });
   assert.equal(response.status, 200);
   const flow = await response.json();
-  assert.notEqual(flow.reason, 'credential_key_missing', platform);
-  const status = await fetch(`${base}/api/platform/login/${flow.flowId}`);
-  assert.equal(status.status, 200);
-  assert.deepEqual(await status.json(), { ...flow, status: 'failed', reason: 'browser_not_found' });
+  assert.notEqual(flow.reason, 'credential_key_missing', port);
+  assert.equal(flow.status, 'awaiting');
+  assert.match(flow.loginUrl, /^https?:/);
+  await fetch(base + '/api/platform/login/' + flow.flowId, { method: 'DELETE' });
 }
 
 test('839 main.js starts Pixiv and Danbooru login using the same local key after restart', { timeout: 30000 }, async (t) => {
@@ -81,14 +83,14 @@ test('839 main.js starts Pixiv and Danbooru login using the same local key after
   const keyFile = path.join(dataDir, 'credential.key');
 
   const original = await withMain(dataDir, async (base) => {
-    for (const platform of ['P', 'D']) await assertLoginReachesBrowser(base, platform);
+    for (const port of [7911, 7907]) await assertLoginReachesBrowser(base, port);
     const key = fs.readFileSync(keyFile, 'utf8');
     assert.match(key, /^[\da-f]{64}$/);
     return key;
   });
   await withMain(dataDir, async (base) => {
     assert.ok(fs.readFileSync(keyFile, 'utf8') === original, 'local key must survive restart');
-    for (const platform of ['P', 'D']) await assertLoginReachesBrowser(base, platform);
+    for (const port of [7911, 7907]) await assertLoginReachesBrowser(base, port);
   });
 });
 
@@ -102,30 +104,23 @@ test('1098 main.js revalidates the stored platform login and reads the port acco
     const first = await startPlatformEnv(hooks, {
       dataDir,
       credentialKey: loadLocalCredentialKey(dataDir),
-      browserLauncher: async () => ({
-        cookies: async () => 'DSESS=d-ok-1',
-        accountDetails: async () => ({ uid: 'd1', email: 'fixture@example.test' }),
-        close: async () => {},
-      }),
       request: async (url, { headers }) => {
         const response = await fetch(url, { headers });
         return { status: response.status, body: await response.text() };
       },
     });
-    for (const [endpoint, body] of [['/api/platform/login', { platform: 'D' }], [portAccount]]) {
-      const started = await call(first.origin, 'POST', endpoint, body);
-      assert.equal(started.status, 200);
-      for (let attempt = 0; attempt < 100 && first.login.getFlow(started.json.flowId).status !== 'success'; attempt += 1) {
-        await delay(15);
-      }
-      assert.equal(first.login.getFlow(started.json.flowId).status, 'success');
-    }
+    const { json: imported } = await call(first.origin, 'POST', '/api/platform/login', {
+      platform: 'D', cookie: 'DSESS=d-ok-1',
+    });
+    assert.equal(imported.status, 'success');
+    const { json: port } = await call(first.origin, 'POST', portAccount, { cookie: 'DSESS=d-ok-1' });
+    assert.equal(port.status, 'success');
     await first.close();
     const facts = createFactJournal({ file: platformFactsFile(dataDir) });
     facts.append({ type: 'login_invalidated', platform: 'D', accountUid: 'd1' });
     await withMain(dataDir, async (base) => {
       assert.deepEqual((await call(base, 'GET', portAccount)).json, {
-        accountUid: 'd1', name: 'dan', email: 'fixture@example.test',
+        accountUid: 'd1', name: 'dan', email: null,
       });
       let list;
       for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -160,27 +155,18 @@ async function seedDanbooruLogins(t, uids, beforeVerification = async () => {}) 
     await new Promise((resolve) => site.close(resolve));
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
-  let current;
   const first = await startPlatformEnv({ after: (fn) => cleanups.push(fn) }, {
     dataDir,
     credentialKey: loadLocalCredentialKey(dataDir),
-    browserLauncher: async () => ({
-      cookies: async () => `test-login=${current}`,
-      close: async () => {},
-    }),
   });
   first.db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'D'")
     .run(`http://127.0.0.1:${sitePort}`);
   for (const uid of uids) {
-    current = uid;
-    const { status, json } = await call(first.origin, 'POST', '/api/platform/login', { platform: 'D' });
+    const { status, json } = await call(first.origin, 'POST', '/api/platform/login', {
+      platform: 'D', cookie: `test-login=${uid}`,
+    });
     assert.equal(status, 200);
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const state = first.login.getFlow(json.flowId).status;
-      if (state === 'success' || state === 'failed') break;
-      await delay(15);
-    }
-    assert.equal(first.login.getFlow(json.flowId).status, 'success');
+    assert.equal(json.status, 'success');
   }
   await first.close();
   return { dataDir, expired, probes };

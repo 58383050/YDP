@@ -89,8 +89,8 @@ async function checkSlowStartup(t, batch) {
         R275_PORT: '0',
         R275_TEST_SLOW_IMAGE: path.join(artistDir, first),
         NODE_OPTIONS: [process.env.NODE_OPTIONS, slowReadPreload()].filter(Boolean).join(' '),
-        // The test acts as the browser after the launcher finishes its own probe.
-        ...(batch && { ComSpec: path.join(dir, 'no-browser.exe') }),
+        // Keep npm's build shell real while replacing the launcher's browser dispatch.
+        ...(batch && { ComSpec: path.join(dir, 'no-browser.exe'), npm_config_script_shell: process.env.ComSpec }),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -131,7 +131,8 @@ async function checkSlowStartup(t, batch) {
     if (line === '[slow-read] started') reading = true;
     if (line === '[slow-read] finished') finished = true;
   });
-  await events(() => url && launcherReady && reading, 8000);
+  // The batch path builds dist/web before it starts the server. Measure HTTP while the read is still pending.
+  await events(() => url && launcherReady && reading, batch ? 60_000 : 8000);
   assert.equal(finished, false);
   const started = performance.now();
   const homepage = await fetchPage(url);

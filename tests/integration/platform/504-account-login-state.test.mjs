@@ -101,12 +101,7 @@ test('504 two Pixiv accounts keep separate lapses through disable and re-login',
 test('504 a failed online verification names the account it checked', async (t) => {
   invalidateSession('P');
   const env = await startPlatformEnv(t);
-  const flow = await call(env.origin, 'POST', '/api/platform/login', { platform: 'P' });
-  const started = Date.now();
-  while (env.login.getFlow(flow.json.flowId)?.status !== 'success') {
-    assert.ok(Date.now() - started < 3000, 'login flow did not finish');
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
+  assert.equal((await env.login.importCookie('P', 'PHPSESSID=777_sid-ok-1')).status, 'success');
   env.fakeP.state.mode = 'nologin';
   await env.login.verifyStored('P');
   assert.equal(env.facts.at(-1).detail.accountUid, '777');

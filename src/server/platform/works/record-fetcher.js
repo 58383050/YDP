@@ -3,7 +3,7 @@
 // P 经端口池完整请求链（R09-PORT-01：目录/详情 Ajax 属池内流量），Y/D 直连（端口池为 Pixiv 专属）。
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
-export function createRecordFetcher({ login, clients, pool, observe = null }) {
+export function createRecordFetcher({ clients, pool, observe = null }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
   // 只记录逐次尝试的观测事实，不改取数行为与失败语义（§14.1）。
   // 页记录构造：pagesPending（r6 R3-B03）＝取页失败，页事实待定（pages=null）；仅此时携带标记
@@ -30,9 +30,9 @@ export function createRecordFetcher({ login, clients, pool, observe = null }) {
   // 池链单次尝试（观测回调接缝的唯一封装点；两取数路径共用，不复制）。
   function runObserved(task, fn) {
     const rec = observe?.taskRecorder?.(task) ?? null;
-    return pool.run(task, async (egress) => {
+    return pool.run(task, async (egress, _port, cookies) => {
       const token = rec != null ? rec.attempt(egress.port) : null;
-      const res = await fn(egress);
+      const res = await fn({ egress, cookies });
       if (rec != null) rec.done(token, res);
       return res;
     });
@@ -45,14 +45,12 @@ export function createRecordFetcher({ login, clients, pool, observe = null }) {
     if (platform !== 'P') throw new Error(`illust_records_only_for_P:${platform}`);
     const client = clients('P');
     const { origin } = client;
-    const cookies = login.cookiesFor('P', authUid);
-    if (!cookies) throw new Error('no_credential');
     const records = [];
     for (const id of illustIds) {
       const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid: authUid, batchCount: 0 };
-      const r = await runObserved(request, (egress) => client.fetchIllustPages(id, { cookies, egress }));
+      const r = await runObserved(request, (options) => client.fetchIllustPages(id, options));
       const detail = r.ok && client.fetchIllust
-        ? await runObserved(request, (egress) => client.fetchIllust(id, { cookies, egress }))
+        ? await runObserved(request, (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
       // 准入侧据此区分「取到 0 页」与「没取到」（待定不参与版本比较、不插版本行）。
@@ -69,11 +67,9 @@ export function createRecordFetcher({ login, clients, pool, observe = null }) {
   // D/Y＝posts 列表直连取数（原生字段直转记录，无池、无登录凭据）。
   async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag } = {}) {
     if (platform === 'P') {
-      const cookies = login.cookiesFor('P', authUid);
-      if (!cookies) throw new Error('no_credential');
       const r = await runObserved(
         { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: authUid, batchCount: 0 },
-        (egress) => clients('P').fetchProfileAll(targetUid, { cookies, egress }),
+        (options) => clients('P').fetchProfileAll(targetUid, options),
       );
       if (!r.ok) throw Object.assign(new Error(`profile_all_failed:${r.outcome}`), { outcome: r.outcome });
       return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid);

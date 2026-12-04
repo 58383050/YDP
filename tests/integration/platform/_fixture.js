@@ -1,7 +1,6 @@
 // B02 集成夹具（方案卷三 §11 行 1—4 口径）：本地假 Pixiv/Danbooru（真实 socket，不 mock、不连真实站点、
 // 不用生产凭据）+ 临时真库（migrate 含 009）+ 真实 /api 服务（createHandler）。
-// 登录测试注入 browserLauncher 替身：打开假站点登录页（记录命中）→ 模拟「用户在受控窗口完成登录」
-// 取得 Set-Cookie → 返回站点 Cookie，驱动与生产同一条「CDP 提取→校验→加密保存→激活」链。
+// 登录测试记录系统浏览器 URL 交接，使用假站点 Cookie 走真实的校验、加密保存与会话激活。
 import fs from 'node:fs';
 import http from 'node:http';
 import net from 'node:net';
@@ -192,61 +191,6 @@ export function fakeDanbooru(t) {
   });
 }
 
-// 登录替身（browserLauncher 注入）：记录登录页命中（1098 (1) 启动行为），
-// 按 platform 模拟用户完成登录并返回会话 Cookie 与窗口落点 URL。
-export function testLauncher(fakeP, fakeD) {
-  return async function browserLauncher({ platform, loginUrl }) {
-    const hit = { method: 'GET', path: new URL(loginUrl).pathname, at: Date.now() };
-    if (platform === 'P') {
-      fakeP.requests.push(hit);
-      const res = await fetch(`${fakeP.origin}/login.php`);
-      const cookie = res.headers.get('set-cookie').split(';')[0];
-      return {
-        async cookies() {
-          return cookie;
-        },
-        async pageUrl() {
-          return `${fakeP.origin}/`;
-        },
-        async readPixivHomepage() {
-          const response = await fetch(`${fakeP.origin}/`, { headers: { cookie } });
-          return {
-            status: response.status,
-            url: response.url,
-            body: await response.text(),
-            cookiesBefore: cookie,
-            cookiesAfter: response.headers.get('set-cookie')?.split(';')[0] ?? cookie,
-          };
-        },
-        async accountDetails() {
-          return null;
-        },
-        async close() {},
-      };
-    }
-    if (platform === 'D') {
-      fakeD.requests.push(hit);
-      await fetch(`${fakeD.origin}/login`);
-      const post = await fetch(`${fakeD.origin}/session`, {
-        method: 'POST',
-        body: new URLSearchParams({ name: 'dan', password: 'pw' }),
-      });
-      if (!post.ok) return { async cookies() { return ''; }, async pageUrl() { return loginUrl; }, async close() {} };
-      const cookie = post.headers.get('set-cookie').split(';')[0];
-      return {
-        async cookies() {
-          return cookie;
-        },
-        async pageUrl() {
-          return `${fakeD.origin}/login`;
-        },
-        async close() {},
-      };
-    }
-    throw new Error('no such fake platform');
-  };
-}
-
 // §11 行 7/9：Moebooru 家族假站点（Y/K 共用端点与正文协议）；host 标签仅用于请求日志断言。
 export function fakeMoebooru(t, { posts = [], artists = [], tags = {}, status429 = false, mode = 'ok' } = {}) {
   const state = { mode, status429, posts, artists, tags };
@@ -363,7 +307,7 @@ export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {})
 }
 
 // 进程内平台服务：临时真库 + 账号域服务 + /api/platform 路由（createHandler），与组合根同型装配。
-export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs = 15, browserLauncher, request, dataDir } = {}) {
+export async function startPlatformEnv(t, { credentialKey = 'test-key', openBrowser, request, dataDir } = {}) {
   const dir = dataDir ?? fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-int-'));
   const [fakeP, fakeD] = await Promise.all([fakePixiv(t), fakeDanbooru(t)]);
   const db = openDatabase(path.join(dir, 'r275.db'));
@@ -383,10 +327,8 @@ export async function startPlatformEnv(t, { credentialKey = 'test-key', pollMs =
     credentialKey,
     publish: (detail) => facts.push({ at: Date.now(), detail }),
     now: () => Date.now(),
-    browserLauncher: browserLauncher ?? testLauncher(fakeP, fakeD),
+    openBrowser: openBrowser ?? (async () => {}),
     request,
-    dataDir: dir,
-    pollMs,
   });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },

@@ -33,14 +33,32 @@ export function requestDisable(platform, accountUid, { confirm }) {
   }).then(readOk);
 }
 
+export function requestAccountRefresh(platform, accountUid) {
+  return fetch(`/api/platform/accounts/${encodeURIComponent(platform)}/${encodeURIComponent(accountUid)}/verify`, {
+    method: 'POST',
+  }).then(readOk);
+}
+
 // 1098：发起 P/D 登录。
-export function requestLogin(platform, { cookie, signal } = {}) {
+export function requestLogin(platform, { cookie, flowId, signal, proxyPort } = {}) {
   return fetch('/api/platform/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ platform, cookie }),
+    body: JSON.stringify({ platform, cookie, flowId, proxyPort }),
     signal,
   }).then(readOk);
+}
+
+export function fetchAccountPorts() {
+  return fetch('/api/platform/ports').then(readOk);
+}
+
+export function reopenLogin(flowId, signal) {
+  return fetch(`/api/platform/login/${encodeURIComponent(flowId)}/reopen`, { method: 'POST', signal }).then(readOk);
+}
+
+export function cancelBrowserLogin(flowId, signal) {
+  return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { method: 'DELETE', signal }).then(readOk);
 }
 
 export function requestPortAccount(port, method, signal, body) {
@@ -49,21 +67,6 @@ export function requestPortAccount(port, method, signal, body) {
     body: JSON.stringify(body),
   };
   return fetch(`/api/platform/ports/${port}/account`, { method, signal, ...payload }).then(readOk);
-}
-
-// 1098：登录流程状态轮询（awaiting/verifying/success/failed）。
-function requestLoginStatus(flowId, signal) {
-  return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { signal }).then(readOk);
-}
-
-export async function waitForLogin(flow, signal) {
-  while (flow.status === 'awaiting' || flow.status === 'verifying') {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    signal.throwIfAborted();
-    flow = await requestLoginStatus(flow.flowId, signal);
-  }
-  signal.throwIfAborted();
-  return flow;
 }
 
 // 815/816（M7 接线）：连接 ping——失败明示（reject），不做离线队列。

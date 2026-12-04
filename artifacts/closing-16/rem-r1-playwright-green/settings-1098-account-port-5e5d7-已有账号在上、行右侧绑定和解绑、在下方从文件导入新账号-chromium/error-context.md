@@ -1,0 +1,215 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: settings\1098-account-port-binding.spec.js >> 1098 已有账号在上、行右侧绑定和解绑、在下方从文件导入新账号
+- Location: tests\e2e\settings\1098-account-port-binding.spec.js:5:1
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+# Page snapshot
+
+```yaml
+- generic [ref=f1e5]:
+  - generic:
+    - banner [ref=f1e6]:
+      - generic [ref=f1e8]:
+        - button "画师" [ref=f1e10] [cursor=pointer]: ≡
+        - searchbox "当前勾选画师" [ref=f1e12]
+        - generic [ref=f1e14]:
+          - button "下载" [ref=f1e15] [cursor=pointer]
+          - button "仪表盘" [ref=f1e18] [cursor=pointer]
+          - button "暗色" [ref=f1e21] [cursor=pointer]
+          - button "全屏" [ref=f1e24] [cursor=pointer]
+          - button "设置" [ref=f1e27] [cursor=pointer]
+          - button "退出" [ref=f1e30] [cursor=pointer]
+    - dialog "设置" [ref=f1e33]:
+      - generic [ref=f1e35]:
+        - generic [ref=f1e36]:
+          - generic [ref=f1e37]: 设置
+          - button "日志" [ref=f1e38] [cursor=pointer]
+          - button "关闭" [ref=f1e39] [cursor=pointer]
+        - region "本地标签黑名单" [ref=f1e40]:
+          - generic [ref=f1e41]:
+            - generic [ref=f1e42]: 本地标签黑名单
+            - button "复制名单" [ref=f1e43] [cursor=pointer]
+            - button "从剪贴板导入" [ref=f1e46] [cursor=pointer]
+          - textbox "新增黑名单词" [ref=f1e50]:
+            - /placeholder: 输入标签后回车
+          - generic [ref=f1e51]: 名单为空：不隐藏任何标签
+          - status [ref=f1e52]: 读取失败（HTTP 404）
+        - status [ref=f1e53]: 显示偏好读取失败
+        - generic [ref=f1e54]:
+          - generic [ref=f1e55]:
+            - generic [ref=f1e56]:
+              - generic [ref=f1e57]: 瀑布流列数（自动／固定）
+              - generic [ref=f1e58]: 自动模式随窗口宽度调整
+            - button "自动（随窗口宽度） 瀑布流列数（自动／固定）" [ref=f1e61] [cursor=pointer]:
+              - group [aria-hidden]
+              - generic [ref=f1e63]:
+                - generic [ref=f1e64]: 自动（随窗口宽度）
+                - textbox "瀑布流列数（自动／固定）" [ref=f1e65]
+          - button "保存列数" [ref=f1e72] [cursor=pointer]
+        - generic [ref=f1e73]:
+          - generic [ref=f1e74]: 高清临时预览缓存上限（MiB，按容量自动淘汰）
+          - generic [ref=f1e75]:
+            - generic [ref=f1e76]: 最大容量（MiB）
+            - spinbutton "最大容量（MiB）" [ref=f1e77]
+          - button "保存容量上限" [ref=f1e79] [cursor=pointer]
+        - generic [ref=f1e80]:
+          - generic [ref=f1e81]: 快捷键（冲突校验后生效）
+          - generic [ref=f1e82]:
+            - generic [ref=f1e83]: 侧栏全选当前结果
+            - textbox "侧栏全选当前结果" [ref=f1e84]: Ctrl+A
+          - generic [ref=f1e85]:
+            - generic [ref=f1e86]: 页码上一页
+            - textbox "页码上一页" [ref=f1e87]: ArrowUp
+          - generic [ref=f1e88]:
+            - generic [ref=f1e89]: 页码下一页
+            - textbox "页码下一页" [ref=f1e90]: ArrowDown
+          - generic [ref=f1e91]:
+            - generic [ref=f1e92]: 页码光标左移
+            - textbox "页码光标左移" [ref=f1e93]: ArrowLeft
+          - generic [ref=f1e94]:
+            - generic [ref=f1e95]: 页码光标右移
+            - textbox "页码光标右移" [ref=f1e96]: ArrowRight
+          - generic [ref=f1e97]:
+            - generic [ref=f1e98]: 页码选中文字
+            - textbox "页码选中文字" [ref=f1e99]: Ctrl+A
+          - generic [ref=f1e100]:
+            - generic [ref=f1e101]: 页码提交
+            - textbox "页码提交" [ref=f1e102]: Enter
+          - generic [ref=f1e103]:
+            - generic [ref=f1e104]: 预览上一张
+            - textbox "预览上一张" [ref=f1e105]: ArrowLeft
+          - generic [ref=f1e106]:
+            - generic [ref=f1e107]: 预览下一张
+            - textbox "预览下一张" [ref=f1e108]: ArrowRight
+          - generic [ref=f1e109]:
+            - generic [ref=f1e110]: 关闭预览
+            - textbox "关闭预览" [ref=f1e111]: Escape
+          - button "保存键位" [ref=f1e113] [cursor=pointer]
+        - group "偏好设置包" [ref=f1e114]:
+          - generic [ref=f1e115]: 偏好设置包（不含管理数据、原图与登录凭据）
+          - button "导出偏好设置" [ref=f1e117] [cursor=pointer]
+          - generic [ref=f1e118]:
+            - generic [ref=f1e119]: 偏好设置包文件
+            - button "偏好设置包文件" [ref=f1e120]
+        - group "扩展设置" [ref=f1e121]:
+          - generic [ref=f1e123]:
+            - button "平台账号管理" [ref=f1e124] [cursor=pointer]
+            - button "来源优先级" [ref=f1e125] [cursor=pointer]
+            - button "数据管理" [ref=f1e126] [cursor=pointer]
+    - dialog [ref=f1e128]:
+      - generic [ref=f1e129]:
+        - banner [ref=f1e130]:
+          - heading "扩展设置" [level=2] [ref=f1e131]
+          - button "关闭扩展设置" [ref=f1e132] [cursor=pointer]: 关闭
+        - tablist "扩展设置分区" [ref=f1e133]:
+          - tab "平台账号管理" [selected] [ref=f1e134] [cursor=pointer]
+          - tab "来源优先级" [ref=f1e135] [cursor=pointer]
+          - tab "数据管理" [ref=f1e136] [cursor=pointer]
+        - tabpanel "平台账号管理" [ref=f1e138]:
+          - generic [ref=f1e139]:
+            - generic [ref=f1e140]:
+              - heading "已有账号" [level=2] [ref=f1e141]
+              - region [ref=f1e142]:
+                - heading "Pixiv" [level=3] [ref=f1e143]
+                - generic [ref=f1e144]: 尚未登录
+              - region [ref=f1e145]:
+                - heading "Danbooru" [level=3] [ref=f1e146]
+                - generic [ref=f1e147]:
+                  - generic [ref=f1e148]: Danbooru
+                  - generic [ref=f1e149]: d1
+                  - generic [ref=f1e150]: dan
+                  - generic [ref=f1e151]: 登录有效
+                  - generic [ref=f1e152]:
+                    - button "刷新" [active] [ref=f1e153] [cursor=pointer]
+                    - link "重新登录" [ref=f1e154] [cursor=pointer]:
+                      - /url: "#"
+                    - link "停用" [ref=f1e155] [cursor=pointer]:
+                      - /url: "#"
+                  - generic [ref=f1e156]:
+                    - generic [ref=f1e157]:
+                      - textbox "本地代理端口" [ref=f1e162]
+                      - button "绑定" [disabled]
+                    - status [ref=f1e163]: 已解绑端口 7907
+                - generic [ref=f1e164]:
+                  - generic [ref=f1e165]: Danbooru
+                  - generic [ref=f1e166]: d2
+                  - generic [ref=f1e167]: second
+                  - generic [ref=f1e168]: 登录有效
+                  - generic [ref=f1e169]:
+                    - button "刷新" [ref=f1e170] [cursor=pointer]
+                    - link "重新登录" [ref=f1e171] [cursor=pointer]:
+                      - /url: "#"
+                    - link "停用" [ref=f1e172] [cursor=pointer]:
+                      - /url: "#"
+                  - generic [ref=f1e174]:
+                    - textbox "本地代理端口" [ref=f1e179]
+                    - button "绑定" [disabled]
+            - region [ref=f1e180]:
+              - heading "新账号登录" [level=2] [ref=f1e181]
+              - generic [ref=f1e182]:
+                - heading "Pixiv" [level=3] [ref=f1e183]
+                - generic [ref=f1e184]:
+                  - generic [ref=f1e185]:
+                    - text: Pixiv 校验代理
+                    - combobox "Pixiv 校验代理" [ref=f1e186]:
+                      - option "默认连接" [selected]
+                      - option "7911"
+                      - option "7912"
+                      - option "7913"
+                      - option "7914"
+                      - option "7915"
+                      - option "7916"
+                      - option "7917"
+                      - option "7918"
+                  - generic [ref=f1e187]: 仅用于导入后的 Cookie 在线校验。系统浏览器使用自身的网络设置。
+                  - generic [ref=f1e188]:
+                    - button "Pixiv 浏览器登录" [ref=f1e189] [cursor=pointer]
+                    - paragraph [ref=f1e191]: 在系统浏览器登录后，请选择 Cookie 文件或粘贴 Cookie，再点击「导入并校验」。
+                    - group [ref=f1e192]:
+                      - generic "如何复制 Cookie" [ref=f1e193]
+                      - text: 登录后，在目标站点打开开发者工具的「网络」面板并刷新页面。选择一条发往该站点的请求，从「请求标头」复制 Cookie 的值，再回到这里粘贴。
+                    - form "Pixiv Cookie 导入" [ref=f1e194]:
+                      - textbox "Pixiv Cookie" [ref=f1e199]:
+                        - /placeholder: 粘贴 Pixiv Cookie
+                      - button "选择 Cookie 文件" [ref=f1e200] [cursor=pointer]
+                      - button "导入并校验" [disabled]
+              - generic [ref=f1e202]:
+                - heading "Danbooru" [level=3] [ref=f1e203]
+                - generic [ref=f1e204]:
+                  - generic [ref=f1e205]:
+                    - text: Danbooru 校验代理
+                    - combobox "Danbooru 校验代理" [ref=f1e206]:
+                      - option "默认连接" [selected]
+                      - option "7907"
+                  - generic [ref=f1e207]: 仅用于导入后的 Cookie 在线校验。系统浏览器使用自身的网络设置。
+                  - generic [ref=f1e208]:
+                    - button "Danbooru 浏览器登录" [ref=f1e209] [cursor=pointer]
+                    - paragraph [ref=f1e211]: 在系统浏览器登录后，请选择 Cookie 文件或粘贴 Cookie，再点击「导入并校验」。
+                    - group [ref=f1e212]:
+                      - generic "如何复制 Cookie" [ref=f1e213]
+                      - text: 登录后，在目标站点打开开发者工具的「网络」面板并刷新页面。选择一条发往该站点的请求，从「请求标头」复制 Cookie 的值，再回到这里粘贴。
+                    - form "Danbooru Cookie 导入" [ref=f1e214]:
+                      - textbox "Danbooru Cookie" [ref=f1e219]:
+                        - /placeholder: 粘贴 Danbooru Cookie
+                      - button "选择 Cookie 文件" [ref=f1e220] [cursor=pointer]
+                      - button "导入并校验" [disabled]
+                      - status [ref=f1e222]: Cookie 已导入
+              - generic [ref=f1e223]: 账号 d1 的登录状态已刷新
+  - main [ref=f1e224]:
+    - generic [ref=f1e227]:
+      - generic [ref=f1e228]: 瀑布流读取失败：HTTP 404
+      - button "仅排除已下载" [ref=f1e230] [cursor=pointer]
+  - button "通知" [ref=f1e232] [cursor=pointer]
+```

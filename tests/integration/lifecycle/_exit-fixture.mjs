@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { createBackup } from '../../../src/server/backup/create.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createHandler } from '../../../src/server/http.js';
@@ -15,7 +14,7 @@ import { createAccountRepository } from '../../../src/server/platform/accounts/r
 import { createImportWiring } from '../../../src/server/wiring/import-domain.js';
 import { listenFree } from '../_listen.js';
 
-export function loginEnv(t, browserLauncher) {
+export function loginEnv(t, openBrowser) {
   const db = openDatabase(':memory:');
   migrate(db);
   const login = createAccountLogin({
@@ -23,25 +22,17 @@ export function loginEnv(t, browserLauncher) {
     repo: createAccountRepository(db),
     credentialKey: 'test-only-key',
     publish: () => {},
-    dataDir: os.tmpdir(),
-    pollMs: 60000,
-    browserLauncher,
+    openBrowser,
   });
-  t.after(() => {
-    login.cancelFlow('P');
-    db.close();
-  });
+  t.after(() => db.close());
   return login;
 }
 
-export function browser() {
-  const handle = {
-    closed: 0,
-    cookies: async () => '',
-    pageUrl: async () => '',
-    close: async () => { handle.closed += 1; },
-  };
-  return handle;
+export function memoryDb(t) {
+  const db = openDatabase(':memory:');
+  migrate(db);
+  t.after(() => db.close());
+  return db;
 }
 
 // 与退出链无关的领域服务：装配期只被各路由工厂持有，用一个吞掉任意访问的替身顶位。
@@ -55,15 +46,8 @@ const unused = new Proxy(() => {}, {
   apply: () => unused,
 });
 
-export function memoryDb(t) {
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => db.close());
-  return db;
-}
-
 // 真实组合根 createRoutes ＋ 真实登录域；只有浏览器与无关领域是替身。
-export function compose(t, platformLogin, { stopDaily = () => {}, importShutdown = () => {}, importDomain, db = memoryDb(t) }, hooks) {
+function compose(t, platformLogin, { stopDaily = () => {}, importShutdown = () => {}, importDomain, db = memoryDb(t) }, hooks) {
   const services = Object.fromEntries([
     'repo', 'library', 'health', 'societies', 'logJournal', 'logQuery', 'logDiagnostics',
     'crawlQueue', 'portObserver', 'crawlRepo', 'crawlVersions', 'clock', 'review', 'ai',
@@ -122,18 +106,4 @@ export function realImport(t, { isBusy = () => false, onImported = () => {} } = 
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
   return { db, importDomain, file };
-}
-
-export async function until(check) {
-  for (let i = 0; i < 400; i += 1) {
-    if (await check()) return;
-    await delay(10);
-  }
-  assert.fail('等待的状态未出现');
-}
-
-export async function queueImport(call, file) {
-  const [status, { requestId }] = await call('/api/import/prepare', { file });
-  assert.equal(status, 200);
-  assert.equal((await call('/api/import/confirm', { requestId }))[0], 200);
 }

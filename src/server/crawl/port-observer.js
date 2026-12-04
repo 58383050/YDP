@@ -7,7 +7,7 @@
 //    出口观测，取得可验证出口事实＝真实出口公网 IP；可验证且无冲突 → 经池既有 setExitMapping
 //    （唯一登记口，本批为其首个生产调用方）登记；同一出口 IP 已被他口占用 → 该口不登记
 //    ＋冲突证据行落表；观测失败/回显不可解析 → 不登记（exitKey 保持 null，隔离三态未知，
-//    由既有资格链判整口待确认并暂停——不建第二套资格判定，不新增池读取面）。
+//    由既有资格链判整口待确认并暂停）。占用判定读取池的实时出口映射。
 //    观测目标＝公网出口回显端点（[选择] §11 P8，组合根注入 echoUrl）；
 //    port-observer.js 已登记入出网白名单（egress-whitelist.test.js，与各批同法）。
 // 节点身份（node_ref）三态门控＝节点映射证据：本批无映射事实源，记录面不编造节点名；
@@ -66,6 +66,8 @@ export function createPortObserver({
   probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
                    // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
 }) {
+  // @state-holder port-exit-observations — only the latest in-flight observation can register an exit per port.
+  const pendingExits = new Map();
   // ---- 记录面（唯一写者＝repository）----
 
   // 追加一条观测（kind: 'request' | 'exit-check'；outcome: pending/ok/4xx/429/network_error）。
@@ -150,8 +152,8 @@ export function createPortObserver({
 
   // ---- seq 239 出口观测登记链（启动窗；先于资格核验）----
 
-  // 已登记出口（唯一登记事实读面＝repository 落表行；比对不读池内部）。
-  function registeredExits() {
+  // 最近一次成功出口观测及时间，用于端口视图。
+  function observedExits() {
     const map = new Map();
     for (const row of repository.latestVerifiedExitPerPort()) {
       map.set(row.port, { ip: row.exit_ip, at: row.ts });
@@ -181,8 +183,8 @@ export function createPortObserver({
     return isPublicIpv4(octets) ? text : null;
   }
 
-  // 单口登记决策（串行；takenExits 由调用方在同一串行流程内累计，无并发窗口）。
-  function decideExitRegistration(port, res, takenExits) {
+  // 单口占用判定与池登记在同一同步步骤完成。
+  function decideExitRegistration(port, res) {
     const ip = res.ok ? parseExitIp(res.body) : null;
     if (ip == null) {
       // 239：可验证不足 → 不登记（exitKey 保持 null → 既有资格链判待确认并暂停）＋观测行留痕。
@@ -195,8 +197,8 @@ export function createPortObserver({
       });
       return { port, registered: false, ip: null };
     }
-    const owner = takenExits.get(ip);
-    if (owner != null && owner !== port) {
+    const owner = pool.exitOwner(ip, port);
+    if (owner != null) {
       // 239：同一出口 IP 已被他口占用 → 不登记＋冲突证据行（「保存冲突证据」）。
       record({
         port,
@@ -211,17 +213,25 @@ export function createPortObserver({
     // 可验证且无冲突：池既有 setExitMapping 唯一登记口（exitKey＝出口 IP，池单键语义）。
     pool.setExitMapping(port, ip);
     record({ port, kind: EXIT_CHECK_KIND, outcome: 'ok', exitIp: ip, verified: 1 });
-    takenExits.set(ip, port);
     return { port, registered: true, ip };
   }
 
   // 逐候选口观测：并行探测（每口独立出网，最慢口决定窗口）＋按候选口序串行裁决登记。
   // 并行完成序不得影响登记/冲突判定（seq 239 同 IP 占用判定的确定性）。
   // 返回逐口结果（断言载体：登记/冲突/失败三类样本）。
-  async function observeExits() {
-    const taken = new Map(registeredExits());
-    const probes = await Promise.all(candidates.map((port) => probeOneExit(port)));
-    const results = probes.map((res, i) => decideExitRegistration(candidates[i], res, taken));
+  async function observeExits(port) {
+    const targets = port === undefined ? candidates : [port];
+    const observation = Symbol();
+    for (const target of targets) {
+      pendingExits.set(target, observation);
+      pool.setExitMapping(target, null);
+    }
+    const probes = await Promise.all(targets.map(probeOneExit));
+    const results = targets.flatMap((target, i) => {
+      if (pendingExits.get(target) !== observation) return [];
+      pendingExits.delete(target);
+      return [decideExitRegistration(target, probes[i])];
+    });
     publish({ kind: 'exit-observation' });
     return results;
   }
@@ -239,8 +249,7 @@ export function createPortObserver({
   function portsView({ now = clock() } = {}) {
     const allRows = loadRows();
     const latestBefore = repository.latestObservationPerPort();
-    const accountUid = isolationAccountUid();
-    const exits = registeredExits();
+    const exits = observedExits();
     const conflicts = new Map(repository.latestConflictPerPort().map((r) => [r.port, r]));
     const candidateSet = new Set(candidates);
     const otherPorts = new Set([...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port)]);
@@ -250,14 +259,14 @@ export function createPortObserver({
       const last = latestBefore.get(port);
       if (last != null && !rows.some((r) => r.id === last.id)) rows.push(last);
       rows.sort((a, b) => b.ts - a.ts || b.id - a.id);
-      const shared = pool.exitSharedWithOtherAccount(port, accountUid);
+      const shared = pool.exitSharedWithOtherAccount(port, isolationAccountUid(port));
       const view = buildPortView({
         port,
         rows,
         allRows,
         runStart,
         now,
-        exit: exits.has(port) ? { ip: exits.get(port).ip, at: exits.get(port).at } : null,
+        exit: pendingExits.has(port) ? null : (exits.get(port) ?? null),
         conflict: conflicts.has(port)
           ? {
               ip: conflicts.get(port).exit_ip,

@@ -7,12 +7,11 @@
     <span v-else-if="loaded">尚未登录</span>
     <span v-else-if="busy">正在读取端口账号</span>
     <v-btn v-if="!loaded && message" text small @click="loadAccount">重试读取</v-btn>
-    <template v-else>
-      <v-btn text small :disabled="busy || !loaded" @click="login">{{ account ? '重新登录' : '登录' }}</v-btn>
+    <template v-else-if="loaded">
+      <BrowserLogin ref="browserLogin" :label="account ? '重新登录' : '登录'" :platform-name="platformName"
+        :disabled="busy" :submit="submitLogin" :refresh="readAccount" />
       <v-btn text small :disabled="busy || !account" @click="logout">退出</v-btn>
     </template>
-    <DanbooruCookieImport v-if="source === 'D' && loaded" :disabled="busy"
-      :submit-cookie="importCookie" :refresh="readAccount" @pending="busy = $event" />
     <form v-if="account && !account.email" class="port-account__note" @submit.prevent="saveNote">
       <v-text-field v-model="note" aria-label="账号备注" placeholder="账号备注" dense hide-details :disabled="busy" />
       <v-btn text small type="submit" :disabled="busy || note === (account.note ?? '')">保存备注</v-btn>
@@ -23,17 +22,22 @@
 
 <script>
 import { VTextField } from 'vuetify/lib/components';
-import { requestPortAccount, waitForLogin } from '../api.js';
-import DanbooruCookieImport from '../platform/DanbooruCookieImport.vue';
+import { requestPortAccount } from '../api.js';
+import BrowserLogin from '../platform/BrowserLogin.vue';
+
+const PLATFORM_NAMES = Object.freeze({ P: 'Pixiv', D: 'Danbooru', Y: 'Yande.re' });
 
 export default {
   name: 'PortAccount',
-  components: { VTextField, DanbooruCookieImport },
+  components: { VTextField, BrowserLogin },
   props: {
     port: { type: Number, required: true },
     source: { type: String, default: null },
   },
   data: () => ({ account: null, note: '', loaded: false, busy: false, message: '', controller: new AbortController() }),
+  computed: {
+    platformName() { return PLATFORM_NAMES[this.source ?? 'P']; },
+  },
   mounted() {
     this.loadAccount();
   },
@@ -41,8 +45,8 @@ export default {
     this.controller.abort();
   },
   methods: {
-    importCookie(cookie, signal) {
-      return requestPortAccount(this.port, 'POST', signal, { cookie });
+    submitLogin(data, signal) {
+      return requestPortAccount(this.port, 'POST', signal, data);
     },
     loadAccount() {
       return this.run(() => this.readAccount());
@@ -72,25 +76,10 @@ export default {
         this.busy = false;
       }
     },
-    login() {
-      return this.run(async () => {
-        const started = await this.requestAccount('POST');
-        this.message = '请在打开的浏览器中完成登录';
-        const flow = await waitForLogin(started, this.controller.signal);
-        if (flow.status === 'failed') {
-          if (flow.reason === 'status_403') {
-            this.message = '代理端口会话校验被拒绝（HTTP 403）';
-            return;
-          }
-          throw new Error(flow.reason === 'timeout' ? '代理端口会话校验超时' : flow.reason);
-        }
-        await this.readAccount();
-        this.message = '';
-      });
-    },
     logout() {
       return this.run(async () => {
         await this.requestAccount('DELETE');
+        this.$refs.browserLogin.clear();
         await this.readAccount();
       });
     },

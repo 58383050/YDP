@@ -1,39 +1,41 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { setTimeout as delay } from 'node:timers/promises';
 import { invalidateSession } from '../../../src/server/platform/sessions.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
+import { listenFree } from '../_listen.js';
 import { call, startPlatformEnv } from './_fixture.js';
 
 const yande = '/api/platform/ports/8377/account';
 const portsLogin = '/api/platform/ports/7907/account';
 
-async function login(env, endpoint, body) {
-  const started = await call(env.origin, 'POST', endpoint, body);
+async function login(env, endpoint, cookie) {
+  const started = await call(env.origin, 'POST', endpoint);
   assert.equal(started.status, 200);
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const flow = env.login.getFlow(started.json.flowId);
-    if (flow.status === 'success') return;
-    assert.notEqual(flow.status, 'failed', flow.reason);
-    await delay(10);
-  }
-  assert.fail('login timed out');
+  const imported = await call(env.origin, 'POST', endpoint, { flowId: started.json.flowId, cookie });
+  assert.equal(imported.json.status, 'success', imported.json.reason);
 }
 
 test('1098 port identity and email survive service restart', async (t) => {
+  const site = createServer((req, res) => {
+    assert.equal(req.url, '/user/edit');
+    assert.equal(req.headers.cookie, 'user_info=42%3Byande');
+    res.setHeader('Set-Cookie', ['user_info=42%3Byande; Path=/', 'user_id=42; Path=/']);
+    res.end('<input name="user[name]" value="yande-user"><input name="user[email]" value="fixture@example.test">');
+  });
+  const sitePort = await listenFree(site);
+  t.after(() => site.close());
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-1098-'));
   const first = await startPlatformEnv(t, {
     dataDir,
-    browserLauncher: async () => ({
-      cookies: async () => 'yande=test-session',
-      accountDetails: async () => ({ uid: '42', username: 'yande-user', email: 'fixture@example.test' }),
-      close: async () => {},
-    }),
+    request: (url, { egress, ...options }) => httpGet(url, options),
   });
+  first.db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'Y'").run(`http://127.0.0.1:${sitePort}`);
   try {
-    await login(first, yande);
+    await login(first, yande, 'user_info=42%3Byande');
     await first.close();
     invalidateSession(8377);
     const second = await startPlatformEnv(t, { dataDir });
@@ -62,15 +64,10 @@ test('1098 a port account with no email can save a note and reload it after rest
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-1098-'));
   const first = await startPlatformEnv(t, {
     dataDir,
-    browserLauncher: async () => ({
-      cookies: async () => 'DSESS=d-ok-1',
-      accountDetails: async () => null,
-      close: async () => {},
-    }),
     request: async () => ({ status: 200, body: JSON.stringify({ id: 'd1', name: 'dan' }) }),
   });
   try {
-    await login(first, portsLogin);
+    await login(first, portsLogin, 'DSESS=d-ok-1');
     const patch = (body) => call(first.origin, 'PATCH', portsLogin, body);
     assert.equal((await patch({ accountUid: 'previous', note: 'other account' })).status, 409);
     assert.equal((await patch({ accountUid: 'd1', note: '工作账号' })).status, 200);

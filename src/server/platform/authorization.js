@@ -24,10 +24,11 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
-  async function qualifyPixivPorts(accountUid) {
-    const cookies = login.cookiesFor('P', accountUid);
+  async function qualifyPixivPorts(onlyPort) {
     for (const port of LIMITS.PORT_CANDIDATES) {
-      await ports.qualifyPort({ port, accountUid, cookies });
+      if (onlyPort !== undefined && onlyPort !== port) continue;
+      const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
+      await ports.qualifyPort({ port, accountUid, cookies }, onlyPort !== undefined);
     }
   }
 
@@ -39,7 +40,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       if (platform === 'P') {
         const auth = pixivAuthorization();
         if (!auth) throw new Error('no_credential');
-        await qualifyPixivPorts(auth.accountUid);
+        await qualifyPixivPorts();
         return records.fetchAccountRecords('P', accountUid, auth.accountUid);
       }
       return records.fetchAccountRecords(platform, accountUid, undefined, { catalogTag });
@@ -52,7 +53,8 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       );
   }
 
-  const isolationAccountUid = () => activePixivAccountUids()[0] ?? null;
+  const isolationAccountUid = (port) => login.portCredentials(port)?.accountUid ?? null;
+  const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
 
-  return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid };
+  return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, hasPixivPortAccount };
 }

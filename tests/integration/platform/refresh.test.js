@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fakePixiv, testLauncher } from './_fixture.js';
+import { fakePixiv } from './_fixture.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
@@ -50,7 +50,6 @@ test('594 绑定写入触发历史补捞：identity/binding.js 绑定写入→�
     credentialKey: 'test-key',
     publish: () => {},
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, null),
     dataDir: dir,
     pollMs: 10,
     // D4：登录 onBound 不再触发补捞（补捞触发位在绑定写入，见 identity repo onAccountAdded）

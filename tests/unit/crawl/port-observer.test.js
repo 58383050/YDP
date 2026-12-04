@@ -21,6 +21,7 @@ function stubPool() {
   const exits = new Map();
   return {
     setExitMapping: (port, key) => exits.set(port, key),
+    exitOwner: (key, exceptPort) => [...exits].find(([p, k]) => p !== exceptPort && k === key)?.[0] ?? null,
     exitSharedWithOtherAccount: (port, uid) => {
       const key = exits.get(port);
       if (key == null) return null;

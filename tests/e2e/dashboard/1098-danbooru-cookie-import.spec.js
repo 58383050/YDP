@@ -6,6 +6,7 @@ import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 test('1098 imports Danbooru cookies from settings and the Danbooru port card', async ({ page }, info) => {
   const cleanups = [];
   const errors = [];
+  const opened = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text());
@@ -13,36 +14,32 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
   try {
     const platform = await startPlatformEnv({ after: (close) => cleanups.push(close) }, {
       request: (url, { egress, ...opts }) => httpGet(url, opts),
-      browserLauncher: async ({ loginUrl }) => ({
-        cookies: async () => 'DSESS=d-ok-1',
-        pageUrl: async () => new URL('/', loginUrl).href,
-        accountDetails: async () => ({ uid: 'd1', email: 'dan@example.test' }),
-        close: async () => {},
-      }),
+      openBrowser: (url) => opened.push(url),
     });
     const app = await startWaterfallEnv();
     cleanups.push(app.close);
     await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
-    await page.route(/\/api\/platform\/(?:accounts|login(?:\/[^/]+)?|ports\/\d+\/account)$/, async (route) => {
+    await page.route(/\/api\/platform\/(?:accounts|login(?:\/[^/]+)?|ports(?:\/\d+\/account)?)$/, async (route) => {
       const { pathname } = new URL(route.request().url());
       await route.fulfill({ response: await route.fetch({ url: new URL(pathname, platform.origin).href }) });
     });
 
     await page.goto(`${app.baseUrl}/#/settings/account`);
     const danbooru = page.getByRole('region', { name: 'Danbooru', exact: true });
+    const login = page.getByRole('form', { name: 'Danbooru Cookie 导入' });
     await expect(page.getByRole('region', { name: 'Pixiv', exact: true })
       .getByLabel('Danbooru Cookie')).toHaveCount(0);
-    const settingsCookie = danbooru.getByLabel('Danbooru Cookie');
+    const settingsCookie = login.getByLabel('Danbooru Cookie', { exact: true });
     await settingsCookie.fill('DSESS=d-ok-1');
-    await danbooru.getByRole('button', { name: '导入 Cookie' }).click();
-    await expect(danbooru.getByRole('status')).toHaveText('Cookie 已导入');
+    await login.getByRole('button', { name: '导入并校验' }).click();
+    await expect(login.getByRole('status')).toHaveText('Cookie 已导入');
     await expect(danbooru.getByTestId('account-uid-D')).toHaveText('d1');
     await expect(danbooru.getByTestId('account-state')).toHaveText('登录有效');
     await expect(settingsCookie).toHaveValue('');
     await page.screenshot({ path: info.outputPath('settings-imported.png') });
     await settingsCookie.fill('DSESS=expired');
-    await danbooru.getByRole('button', { name: '导入 Cookie' }).click();
-    await expect(danbooru.getByRole('status')).toContainText('Cookie 已失效，请重新登录');
+    await login.getByRole('button', { name: '导入并校验' }).click();
+    await expect(login.getByRole('status')).toContainText('Cookie 已失效，请重新登录');
     await expect(danbooru.getByTestId('account-uid-D')).toHaveText('d1');
     await expect(danbooru.getByTestId('account-state')).toHaveText('登录有效');
     await page.screenshot({ path: info.outputPath('settings-rejected.png') });
@@ -52,20 +49,26 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     const row = card.getByTestId('port-account');
     await expect(page.locator('[data-port="7911"]').getByLabel('Danbooru Cookie')).toHaveCount(0);
     await row.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(row.getByText('dan@example.test', { exact: true })).toBeVisible();
-    await row.getByLabel('Danbooru Cookie').fill('DSESS=d-ok-1');
-    await row.getByRole('button', { name: '导入 Cookie' }).click();
-    await expect(row.getByRole('status')).toHaveText('Cookie 已导入');
-    await expect(row.getByText('dan@example.test', { exact: true })).toBeVisible();
-    await expect(row.getByLabel('Danbooru Cookie')).toHaveValue('');
+    await expect(row.getByText('在系统浏览器登录后，请选择 Cookie 文件或粘贴 Cookie，再点击「导入并校验」。')).toBeVisible();
+    await expect(row.getByText(platform.fakeD.origin + '/login', { exact: true })).toBeVisible();
+    expect(opened).toEqual([platform.fakeD.origin + '/login']);
+    await row.getByLabel('Danbooru Cookie 文件').setInputFiles({
+      name: 'session.txt', mimeType: 'text/plain', buffer: Buffer.from('DSESS=d-ok-1'),
+    });
+    await row.getByRole('button', { name: '导入并校验' }).click();
+    await expect(row.getByText('dan', { exact: true })).toBeVisible();
+    await expect(row.getByLabel('Danbooru Cookie', { exact: true })).toHaveCount(0);
     await card.screenshot({ path: info.outputPath('port-imported.png') });
+    await page.goto(`${app.baseUrl}/#/settings/account`);
+    await expect(page.getByTestId('account-uid-D')).toHaveText('d1');
+    await expect(page.getByRole('button', { name: '解绑 7907' })).toHaveCount(0);
+    await page.goto(`${app.baseUrl}/#/dashboard`);
     await page.reload();
-    await expect(row.getByText('dan@example.test', { exact: true })).toBeVisible();
-    await expect(row.getByRole('button', { name: '重新登录' })).toBeEnabled();
-    await row.getByLabel('Danbooru Cookie').fill('DSESS=d-ok-2');
-    await row.getByRole('button', { name: '导入 Cookie' }).click();
+    await expect(row.getByText('dan', { exact: true })).toBeVisible();
+    await row.getByRole('button', { name: '重新登录' }).click();
+    await row.getByLabel('Danbooru Cookie', { exact: true }).fill('DSESS=d-ok-2');
+    await row.getByRole('button', { name: '导入并校验' }).click();
     await expect(row.getByText('second', { exact: true })).toBeVisible();
-    await expect(row.getByText('dan@example.test', { exact: true })).toHaveCount(0);
     await card.screenshot({ path: info.outputPath('port-account-changed.png') });
     expect(errors).toEqual([]);
   } finally {

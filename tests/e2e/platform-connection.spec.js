@@ -46,11 +46,12 @@ test('816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示�
   await expect(btn).toBeEnabled(); // 按钮不因连接状态置灰
   await btn.click();
   // 失败明示：可见失败反馈，请求未被假装成功
-  await expect(page.getByTestId('account-message')).toContainText('登录发起失败', { timeout: 5000 });
+  await expect(page.getByTestId('account-login-group-P').getByTestId('browser-login-message'))
+    .toContainText('登录操作失败', { timeout: 5000 });
 
   // 816 (3)：重连后不自动补发断网期间的点击——解除拦截后无 login 请求自发出现
   await page.unroute('**/api/platform/connection');
   await page.unroute('**/api/platform/login');
   await expect(page.getByTestId('connection-banner')).toBeHidden({ timeout: 10000 });
-  await expect(page.getByTestId('account-message')).toContainText('登录发起失败');
+  await expect(page.getByTestId('account-login-group-P').getByTestId('browser-login-message')).toContainText('登录操作失败');
 });

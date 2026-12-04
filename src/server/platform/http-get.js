@@ -44,7 +44,7 @@ function agentFor(egress) {
   return agent;
 }
 
-export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk } = {}) {
+export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
@@ -102,6 +102,11 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
         body: '',
       };
     }
+    const responseHeaders = collectHeaders(res.headers);
+    if (includeSessionAccountUid) {
+      responseHeaders.sessionAccountUid = res.headers.getSetCookie()
+        .map((header) => /^user_id=([1-9]\d*)(?:;|$)/.exec(header)?.[1]).find(Boolean);
+    }
     return {
       ok: true,
       status: res.status,
@@ -109,7 +114,7 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
       redirectedOffDomain: !sameOrigin(url, res.url),
       wrongEndpoint: !sameEndpoint(url, res.url),
       errorKind: null,
-      headers: collectHeaders(res.headers),
+      headers: responseHeaders,
       body,
     };
   } finally {

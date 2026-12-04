@@ -24,7 +24,7 @@ test('1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、�
   // Y 登录入口 0 命中（1044 (1) 不得新建）
   await expect(panel.getByTestId('login-Y')).toHaveCount(0);
   // 无备注/改名控件（1096 (1)）：输入框 0 命中
-  await expect(panel.locator('input')).toHaveCount(0);
+  await expect(panel.getByTestId('account-list').locator('input')).toHaveCount(0);
   // 无新增导航项（1099 (4)）：AppBar 保持既有单按钮，不含登录入口
   const header = page.getByTestId('topbar');
   await expect(header.getByRole('button', { name: '画师', exact: true })).toBeVisible();
@@ -32,11 +32,13 @@ test('1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、�
   await expect(header).not.toContainText('账号');
 });
 
-test('1098 (1)(2)(3)：Pixiv 登录——受控窗口流程自动完成（无手贴）、账号恰三字段出现', async ({ page }) => {
+test('1098：Pixiv 登录链接及导入会话后账号显示平台、UID 和用户名', async ({ page }) => {
   await page.goto(`${env.baseUrl}/#/settings/account`);
   await page.getByTestId('login-P').click();
-  // 流程经服务端登录链（假站点真实 socket）自动完成：全程无手贴 Cookie 输入步骤（1098 (2)）
-  await expect(page.getByTestId('account-message')).toBeVisible({ timeout: 5000 });
+  await expect(page.getByText(`${env.fakeP.origin}/login.php`, { exact: true })).toBeVisible();
+  const pixiv = page.getByRole('form', { name: 'Pixiv Cookie 导入' });
+  await pixiv.getByLabel('Pixiv Cookie', { exact: true }).fill('PHPSESSID=777_sid-ok-1');
+  await pixiv.getByRole('button', { name: '导入并校验' }).click();
   await expect(page.getByTestId('account-row')).toHaveCount(1, { timeout: 5000 });
   // 恰三字段（1096 (2)）：稳定身份标识、平台当前用户名随平台列展示
   await expect(page.getByTestId('account-uid-P')).toHaveText('777');
@@ -46,7 +48,9 @@ test('1098 (1)(2)(3)：Pixiv 登录——受控窗口流程自动完成（无手
 
 test('1097 (1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端', async ({ page }) => {
   await page.goto(`${env.baseUrl}/#/settings/account`);
-  await page.getByTestId('login-D').click();
+  const danbooru = page.getByRole('form', { name: 'Danbooru Cookie 导入' });
+  await danbooru.getByLabel('Danbooru Cookie', { exact: true }).fill('DSESS=d-ok-1');
+  await danbooru.getByRole('button', { name: '导入并校验' }).click();
   await expect(page.getByTestId('account-uid-D')).toHaveText('d1', { timeout: 5000 });
   const rowsBefore = await page.getByTestId('account-row').count();
   const credBefore = env.db.prepare('SELECT COUNT(*) AS n FROM platform_credential').get().n;

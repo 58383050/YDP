@@ -1,0 +1,131 @@
+// 画师命名与别名：标准名解析、平台名保留、改名、检索、证伪（541/550/562/563/564/72）。
+// 只经 identity/repository.js 写表；本文件不做绑定判定。
+import { requireAccount, requireName } from './account-guard.js';
+import { baseOrder } from '../platform/priority.js';
+
+const nameKeys = (order) => ['ywiki', ...order.map((source) => source.toLowerCase())];
+
+// 562：YWiki 最新画师名第一优先；541/515：缺失时按名称来源序回退（未调序时即 Y>D>P）。
+export function resolveStandardName(names = {}, order = baseOrder('name')) {
+  for (const key of nameKeys(order)) {
+    if (names[key]) return { name: names[key], source: key };
+  }
+  return { name: null, source: null };
+}
+
+// R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。
+function recomputeStandardName(repo, artistId) {
+  const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());
+  if (standard.name) repo.setCurrentName(artistId, standard.name, standard.source);
+  return standard;
+}
+
+// 515：名称来源序变更时，胜出来源因此改变的画师随之换标准名，其余画师的现用名不动。
+// 本函数是「哪些画师会换名」的唯一枚举点：批量改名搬盘前先取清单做预检，再落库。
+export function nameOrderRenames(repo, previous, next) {
+  const renames = [];
+  for (const { id } of repo.listArtists()) {
+    const names = repo.currentSourceNames(id);
+    const standard = resolveStandardName(names, next);
+    if (standard.source === resolveStandardName(names, previous).source) continue;
+    const before = repo.currentName(id);
+    if (!standard.name || standard.name === before) continue;
+    renames.push({
+      artistId: id,
+      standardName: standard.name,
+      source: standard.source,
+      oldNames: [...new Set(Object.values(names).filter((name) => name && name !== standard.name))],
+    });
+  }
+  return renames;
+}
+
+// 返回换名的画师数；枚举与判定复用 nameOrderRenames，不保留第二份名称序规则。
+export function applyNameOrder(repo, previous, next) {
+  const renames = nameOrderRenames(repo, previous, next);
+  for (const rename of renames) {
+    repo.setCurrentName(rename.artistId, rename.standardName, rename.source);
+  }
+  return renames.length;
+}
+
+// 541 (3)：各平台名全部作为别名保留且可检索；来源快照 REPLACE 后由单一权威重算定标准名。
+export function applyArtistNames(repo, artistId, sources = {}) {
+  return repo.transaction(() => {
+    const snapshot = {};
+    for (const key of nameKeys(repo.nameSourceOrder())) {
+      if (sources[key]) snapshot[key] = sources[key];
+    }
+    repo.setSourceNames(artistId, snapshot);
+    return recomputeStandardName(repo, artistId);
+  });
+}
+
+// 563：改名后旧名转曾用名，仍可检索；不新建画师记录。
+export function renameArtist(repo, artistId, newName, { source = 'manual' } = {}) {
+  return repo.transaction(() => {
+    repo.setCurrentName(artistId, newName, source);
+    return repo.currentName(artistId);
+  });
+}
+
+// 556：平台账号改名只改显示名与本平台来源名，绑定关系不变；标准名由单一权威重算。
+export function renamePlatformAccount(repo, accountId, newName) {
+  return repo.transaction(() => {
+    const account = requireAccount(repo, accountId);
+    const oldName = account.display_name;
+    repo.updateAccount(accountId, { displayName: newName });
+    if (oldName && oldName !== newName && !repo.listNames(account.artist_id).some((n) => n.name === oldName)) {
+      // 556 (2)：用户名改变后旧显示名转为历史别名保留。
+      repo.addName({ artistId: account.artist_id, name: oldName, kind: 'former', source: account.platform });
+    }
+    repo.setSourceName(account.artist_id, account.platform, newName);
+    recomputeStandardName(repo, account.artist_id);
+    return { account: repo.getAccount(accountId), standardName: repo.currentName(account.artist_id) };
+  });
+}
+
+// 550：当前名、曾用名与模糊匹配三路检索；只读，不写绑定、不建档。
+export function searchArtists(repo, term) {
+  const rows = repo.searchArtists(term);
+  return rows.map((row) => ({
+    artistId: row.id,
+    status: row.status,
+    name: repo.currentName(row.id),
+  }));
+}
+
+// 72：单条历史别名标为已证伪；原始来源、别名记录与操作留痕均不删除。
+export function falsifyAlias(repo, nameId) {
+  return repo.transaction(() => {
+    const row = requireName(repo, nameId);
+    repo.setAliasFalsified(nameId, true);
+    repo.addEvent('alias_falsified', `artist_name:${nameId}`, row.name);
+    return repo.getName(nameId);
+  });
+}
+
+// 72：撤销证伪；不删除原始历史、不合并/拆分画师。
+export function restoreAlias(repo, nameId) {
+  return repo.transaction(() => {
+    const row = requireName(repo, nameId);
+    repo.setAliasFalsified(nameId, false);
+    repo.addEvent('alias_restored', `artist_name:${nameId}`, row.name);
+    return repo.getName(nameId);
+  });
+}
+
+// 564：悬停显示全部曾用名与其他平台名；曾用名取自别名表，平台名取自绑定表；空值不入结果。
+export function hoverNames(repo, artistId) {
+  const formerNames = repo
+    .listNames(artistId)
+    .filter((n) => n.kind === 'former' && !n.is_falsified)
+    .map((n) => n.name);
+  const platformNames = [];
+  for (const account of repo.listAccounts(artistId)) {
+    if (account.display_name && !platformNames.includes(account.display_name)) {
+      platformNames.push(account.display_name);
+    }
+  }
+  return { formerNames, platformNames };
+}

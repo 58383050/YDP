@@ -32,8 +32,10 @@ import net from 'node:net';
 const STATUS_REASON_RE = /^status_(\d+)$/;
 
 export function createPortQualifier({
-  pool, verifySession, nodeRefs = () => new Map(), now = () => Date.now(),
+  pool, verifySession, observeExit, nodeRefs = () => new Map(), now = () => Date.now(),
 }) {
+  // @state-holder port-qualification-probes — newest in-flight verification per port.
+  const pending = new Map();
   function tcpListener(port) {
     return new Promise((resolve) => {
       const s = net.connect({ port, host: '127.0.0.1', timeout: 1000 });
@@ -47,7 +49,11 @@ export function createPortQualifier({
     });
   }
 
-  async function qualifyPort({ port, accountUid, cookies }) {
+  async function qualifyPort({ port, accountUid, cookies }, accountChanged) {
+    const probeId = Symbol();
+    pending.set(port, probeId);
+    pool.setQualification(port, {});
+    if (accountChanged && cookies) await observeExit(port);
     const listener = await tcpListener(port);
     // 初值＝未探测：Cookie 无、资源/健康不成立、冷却与隔离未核验（null 不是 true）
     let cookieAccountUid = null;
@@ -96,12 +102,15 @@ export function createPortQualifier({
     const evidence = {
       listener,
       cookieAccountUid,
+      cookies,
       resourceAccess,
       exitHealth,
       isolation,
       cooldownClear,
       nodeIsolation,
     };
+    if (pending.get(port) !== probeId) return { qualified: false, failedItems: [], probe: 'superseded', at: now() };
+    pending.delete(port);
     const result = pool.setQualification(port, evidence);
     return { ...result, probe, at: now() };
   }

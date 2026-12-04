@@ -5,14 +5,6 @@ import assert from 'node:assert/strict';
 import { startPlatformEnv, call } from './_fixture.js';
 import { usableSession, invalidateSession } from '../../../src/server/platform/sessions.js';
 
-async function waitFor(cond, timeoutMs = 3000) {
-  const start = Date.now();
-  while (!cond()) {
-    if (Date.now() - start > timeoutMs) throw new Error('waitFor timeout');
-    await new Promise((r) => setTimeout(r, 10));
-  }
-}
-
 // sessions 模块态是进程内全局（生产语义）；同文件测试间先清本平台会话，避免跨用例泄漏。
 function resetPlatformSession(platform) {
   invalidateSession(platform);
@@ -20,9 +12,9 @@ function resetPlatformSession(platform) {
 
 async function loginAndWait(env, platform) {
   resetPlatformSession(platform);
-  const flow = await call(env.origin, 'POST', '/api/platform/login', { platform });
-  await waitFor(() => env.login.getFlow(flow.json.flowId)?.status === 'success');
-  return flow.json.flowId;
+  const cookie = platform === 'P' ? 'PHPSESSID=777_sid-ok-1' : 'DSESS=d-ok-1';
+  const { json } = await call(env.origin, 'POST', '/api/platform/login', { platform, cookie });
+  assert.equal(json.status, 'success');
 }
 
 test('1096 (2)／504 GET /api/platform/accounts 身份恰三字段白名单＋登录状态；空库先为空表', async (t) => {

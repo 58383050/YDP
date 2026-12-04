@@ -90,11 +90,12 @@ test('92(5) 429 不得靠换口绕过 GM-196；401/403/404/登录态保留核验
 
 // ── seq 92 (6)/(7)：成功后校验归 B06（本池无完成判定面）；耗尽/全冷却留置不虚报 ──
 
-test('92(6)(7)+818(3) 调度面枚举：资格/冷却/申请/换口/请求链五动作＋隔离证据查询，无完成判定、无抢占', () => {
+test('92(6)(7)+818(3) 调度面枚举：含出口归属和隔离证据查询，无完成判定、无抢占', () => {
   const pool = createPortPool();
   assert.deepEqual(Object.keys(pool).sort(), [
     'acquire',
     'existencePorts',
+    'exitOwner',
     'exitSharedWithOtherAccount',
     'hasSuccessSince',
     'markRateLimited',

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { startPlatformEnv, call } from './_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
 import { loadLocalCredentialKey } from '../../../src/server/credential-key.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 import { invalidateSession, usableSession } from '../../../src/server/platform/sessions.js';
 import { platformFactsFile } from '../../../src/server/wiring/login-facts.js';
+import { encryptCredential } from '../../../src/server/platform/accounts/credential-cipher.js';
 
 const accountPath = '/api/platform/login';
 const portPath = (port) => `/api/platform/ports/${port}/account`;
@@ -30,7 +30,7 @@ test('1098 Danbooru cookie import encrypts both bindings and restores them from 
   let launches = 0;
   const options = {
     dataDir: dir,
-    browserLauncher: () => { launches++; throw new Error('unexpected browser'); },
+    openBrowser: () => { launches++; },
     request: (url, { egress, ...opts }) => {
       if (egress) ports.push(egress);
       return httpGet(url, opts);
@@ -79,13 +79,13 @@ test('1098 rejects anonymous Danbooru profiles and invalid imports without repla
   for (const value of ['', 'DSESS', 'DSESS=d-ok-1\r\nX-Extra: invalid', null]) {
     assert.deepEqual(await importAccount(env, value), { status: 400, json: { error: 'invalid_cookie' } });
   }
-  for (const platform of ['P', 'Y']) {
+  for (const [platform, error] of [['P', 'invalid_cookie'], ['Y', 'cookie_import_not_supported']]) {
     assert.deepEqual(await call(env.origin, 'POST', accountPath, { platform, cookie }), {
-      status: 400, json: { error: 'cookie_import_not_supported' },
+      status: 400, json: { error },
     });
   }
   assert.equal((await importPort(env, 7911, cookie)).status, 400);
-  assert.equal((await importPort(env, 8377, cookie)).status, 400);
+  assert.equal((await importPort(env, 8377, cookie)).json.reason, 'invalid_cookie');
   assert.equal(env.fakeD.requests.length, requests);
   for (const rejected of [await importAccount(env, 'DSESS=expired'), await importPort(env, 7907, 'DSESS=expired')]) {
     assert.equal(rejected.json.status, 'failed');
@@ -124,28 +124,19 @@ test('1098 reimporting on 7907 preserves same-UID metadata and clears it on acco
   const email = 'dan@example.test';
   const note = 'primary';
   const env = await startPlatformEnv(t, {
-    browserLauncher: async ({ loginUrl }) => ({
-      cookies: async () => 'DSESS=d-ok-1',
-      pageUrl: async () => new URL('/', loginUrl).href,
-      accountDetails: async () => ({ uid: 'd1', email }),
-      close: async () => {},
-    }),
     request: (url, { egress, ...opts }) => httpGet(url, opts),
   });
   const endpoint = portPath(7907);
-  const { json: flow } = await call(env.origin, 'POST', endpoint);
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const { status } = env.login.getFlow(flow.flowId);
-    if (status === 'success' || status === 'failed') break;
-    await delay(10);
-  }
-  assert.equal(env.login.getFlow(flow.flowId).status, 'success');
+  const legacy = encryptCredential('test-key', portCookie);
+  env.db.prepare('INSERT INTO port_account (port, account_uid, username, email, cipher, iv) VALUES (7907, ?, ?, ?, ?, ?)')
+    .run('d1', 'dan', email, legacy.cipher, legacy.iv);
   assert.equal((await call(env.origin, 'PATCH', endpoint, { accountUid: 'd1', note })).status, 200);
   const same = { accountUid: 'd1', name: 'dan', email, note };
   const read = async () => (await call(env.origin, 'GET', endpoint)).json;
   assert.deepEqual(await read(), same);
   assert.equal((await importPort(env, 7907, portCookie)).json.status, 'success');
   assert.deepEqual(await read(), same);
+  assert.equal(env.db.prepare('SELECT email FROM port_account WHERE port = 7907').get().email, null);
   assert.equal((await importPort(env, 7907, 'DSESS=d-ok-2')).json.status, 'success');
   assert.deepEqual(await read(), { accountUid: 'd2', name: 'second', email: null });
 });

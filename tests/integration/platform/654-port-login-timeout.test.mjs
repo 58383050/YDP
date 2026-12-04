@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setTimeout as delay } from 'node:timers/promises';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 import { call, fakeProxyLine, startPlatformEnv } from './_fixture.js';
 
@@ -8,15 +7,6 @@ test('654 代理口 Pixiv 登录首页超过 5 秒仍核验并绑定到 7911', a
   const proxy = await fakeProxyLine(t);
   let probes = 0;
   const env = await startPlatformEnv(t, {
-    browserLauncher: async ({ port, loginUrl }) => {
-      assert.equal(port, 7911);
-      const reply = await fetch(loginUrl);
-      return {
-        cookies: async () => reply.headers.get('set-cookie').split(';')[0],
-        accountDetails: async () => null,
-        close: async () => {},
-      };
-    },
     request: (url, { egress, ...options }) => {
       assert.deepEqual(egress, { kind: 'port', port: 7911 });
       probes += 1;
@@ -33,12 +23,11 @@ test('654 代理口 Pixiv 登录首页超过 5 秒仍核验并绑定到 7911', a
   const { status, json: started } = await call(env.origin, 'POST', endpoint);
   assert.equal(status, 200);
   assert.equal(started.status, 'awaiting');
-  let flow;
-  for (let i = 0; i < 100; i += 1) {
-    flow = (await call(env.origin, 'GET', `/api/platform/login/${started.flowId}`)).json;
-    if (flow.status === 'failed' || flow.status === 'success') break;
-    await delay(100);
-  }
+  const submit = () => call(env.origin, 'POST', endpoint, {
+    flowId: started.flowId, cookie: 'PHPSESSID=777_sid-ok-1',
+  });
+  assert.equal((await submit()).json.reason, 'timeout');
+  const { json: flow } = await submit();
   assert.equal(flow.status, 'success', flow.reason);
   assert.equal(probes, 2);
   assert.equal(proxy.state.connects + proxy.state.forward.length > 0, true);

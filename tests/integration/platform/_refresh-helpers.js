@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fakePixiv, testLauncher } from './_fixture.js';
+import { fakePixiv } from './_fixture.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
@@ -27,7 +27,7 @@ export function stubPool({ failMode = null } = {}) {
     async run(task, fn) {
       calls.push({ ...task, at: Date.now() });
       if (failMode) return { ok: false, outcome: failMode, result: null, port: 0, tried: [0] };
-      const result = await fn(null, 0);
+      const result = await fn(null, 0, 'PHPSESSID=777_sid-ok-1');
       if (result?.outcome === 'http_429') {
         const retryAfter = Number(result.retryAfter);
         if (Number.isFinite(retryAfter) && retryAfter > 0) cooled.push({ port: 0, ms: retryAfter * 1000 });
@@ -45,13 +45,7 @@ export function stubPool({ failMode = null } = {}) {
 }
 
 export async function loginAndWait(login) {
-  const flow = login.startLogin('P');
-  for (let i = 0; i < 200; i++) {
-    const snap = login.getFlow(flow.flowId);
-    if (snap.status === 'success' || snap.status === 'failed') return snap;
-    await new Promise((r) => setTimeout(r, 10));
-  }
-  throw new Error('login flow did not settle');
+  return login.importCookie('P', 'PHPSESSID=777_sid-ok-1');
 }
 
 export async function setup(t, { illustIds = [], illustPages = {}, onBound, managedUids = ['777'] } = {}) {
@@ -74,7 +68,6 @@ export async function setup(t, { illustIds = [], illustPages = {}, onBound, mana
     credentialKey: 'test-key',
     publish: (detail) => facts.push({ at: Date.now(), detail }),
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, null),
     dataDir: dir,
     pollMs: 10,
     onBound,

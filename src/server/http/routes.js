@@ -188,7 +188,6 @@ export function createRoutes(services, hooks) {
     // B02 平台域（§1.3 跨域调用点）：credentialKey 与 publish 注入 login.js（§2.4 / 812）；
     // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
     ...createPlatformRoutes({
-      db,
       repo: platformRepo,
       login: platformLogin,
       accountsReady,
@@ -214,10 +213,10 @@ export function createRoutes(services, hooks) {
       stream,
       registerWorker: importDomain?.registerWorker,
       onExit: async () => {
-        // seq 1105：只有关受控浏览器会失败，先等它；失败时日备与导入原样未动。
-        await platformLogin.shutdown();
-        backupDomain?.daily?.stop();
+        // Keep login available if an exit cleanup step fails before the server stops.
         await importDomain?.shutdown();
+        backupDomain?.daily?.stop();
+        await platformLogin.shutdown();
       },
     }, hooks),
     // B09 第二段（seq 525/526）：杂图搜图批次与四区读面。域装配在 wiring/misc-search.js，

@@ -7,12 +7,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import net from 'node:net';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
+import { createPortQualifier } from '../../../src/server/platform/port-qualification.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 
@@ -78,6 +80,38 @@ function setupDb(t) {
 
 const RUN_START = 1700000000000;
 
+test('1098 a previously qualified port cannot be granted after account change discovers an exit conflict', async (t) => {
+  const repository = setupDb(t);
+  const pool = createPortPool();
+  const shared = await startEcho(t, '8.8.8.8');
+  const unique = await startEcho(t, '9.9.9.9');
+  const third = await startEcho(t, '1.1.1.1');
+  let secondExit = unique.origin;
+  let thirdExit = third.origin;
+  const connect = net.connect;
+  t.mock.method(net, 'connect', (options, ...args) => connect([7911, 7912].includes(options?.port) && options.host === '127.0.0.1'
+    ? { ...options, port: shared.port } : options, ...args));
+  const observer = createPortObserver({
+    repository, pool, candidates: [7911, 7912, 7913], runStart: RUN_START,
+    probe: (_url, { egress }) => httpGet(new Map([[7911, shared.origin], [7912, secondExit], [7913, thirdExit]]).get(egress.port)),
+  });
+  const ports = createPortQualifier({
+    pool, observeExit: observer.observeExits, verifySession: async () => ({ ok: true }),
+    nodeRefs: () => new Map([[7911, 'a'], [7912, 'b']]),
+  });
+  assert.ok((await observer.observeExits()).every(result => result.registered));
+  const input = { port: 7912, accountUid: 'before', cookies: 'sid=before' };
+  assert.equal((await ports.qualifyPort(input)).qualified, true);
+  secondExit = shared.origin;
+  const verdict = await ports.qualifyPort({ ...input, accountUid: 'after', cookies: 'sid=after' }, true);
+  assert.equal(repository.latestConflictPerPort()[0].port, 7912);
+  const result = await pool.run({ kind: 'ajax', category: 'catalog', tier: 'background', accountUid: 'after' }, async () => ({ outcome: 'ok' }));
+  assert.deepEqual([verdict.qualified, result.port, result.outcome], [false, null, 'no_eligible_port']);
+  thirdExit = unique.origin;
+  assert.deepEqual(await observer.observeExits(7913), [{ port: 7913, registered: true, ip: '9.9.9.9' }]);
+  assert.equal(observer.portsView().pixiv.find((row) => row.port === 7912).exit, null);
+});
+
 test('239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口＋verified=1 行＋隔离 unique', async (t) => {
   const repository = setupDb(t);
   const pool = createPortPool();
@@ -139,6 +173,7 @@ test('239 登记链②：同一出口 IP 已被他口占用＝不登记＋冲突
   assert.equal(v7912.exitConflict.conflictWith, 7911);
   assert.equal(v7912.isolation, 'unknown');
   assert.equal(v7912.status, 'pending', '出口未登记＝待确认（资格链判整口待确认）');
+  assert.deepEqual(await observer.observeExits(7912), [{ port: 7912, registered: false, ip: '9.9.9.9', conflictWith: 7911 }]);
 });
 
 test('239 登记链③：观测失败＝不登记＋network_error 行；回显不可解析＝不登记（exitKey null → 待确认）', async (t) => {

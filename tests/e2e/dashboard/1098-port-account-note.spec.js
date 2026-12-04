@@ -17,11 +17,6 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
   try {
     let platform = await startPlatformEnv(hooks, {
       dataDir,
-      browserLauncher: async () => ({
-        cookies: async () => 'PHPSESSID=777_fixture',
-        accountDetails: async () => null,
-        close: async () => {},
-      }),
       request: async () => ({ status: 200, body: pixivHomepage({ id: '777', name: 'pixiv-user' }) }),
     });
     const dashboard = await startWaterfallEnv();
@@ -34,6 +29,8 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
     await page.goto(`${dashboard.baseUrl}/#/dashboard`);
     const row = page.locator('[data-port="7911"]').getByTestId('port-account');
     await row.getByRole('button', { name: '登录', exact: true }).click();
+    await row.getByLabel('Pixiv Cookie', { exact: true }).fill('PHPSESSID=777_fixture');
+    await row.getByRole('button', { name: '导入并校验' }).click();
     await expect(row).toContainText('pixiv-user');
     const note = row.getByRole('textbox', { name: '账号备注' });
     const save = row.getByRole('button', { name: '保存备注' });

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fakePixiv, fakeMoebooru, fakeDanbooru, testLauncher } from './_fixture.js';
+import { fakePixiv, fakeMoebooru, fakeDanbooru } from './_fixture.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
@@ -37,7 +37,7 @@ function stubPool() {
     cooled,
     async run(task, fn) {
       calls.push({ ...task, at: Date.now() });
-      const result = await fn(null, 0);
+      const result = await fn(null, 0, 'PHPSESSID=777_sid-ok-1');
       if (result?.outcome === 'http_429') {
         const retryAfter = Number(result.retryAfter);
         if (Number.isFinite(retryAfter) && retryAfter > 0) cooled.push({ port: 0, ms: retryAfter * 1000 });
@@ -123,7 +123,6 @@ async function setup(t) {
     credentialKey: 'test-key',
     publish: () => {},
     now: () => Date.now(),
-    browserLauncher: testLauncher(fakeP, null),
     dataDir: dir,
     pollMs: 10,
   });
@@ -155,13 +154,7 @@ async function setup(t) {
 }
 
 async function loginAndWait(login) {
-  const flow = login.startLogin('P');
-  for (let i = 0; i < 200; i++) {
-    const snap = login.getFlow(flow.flowId);
-    if (snap.status === 'success' || snap.status === 'failed') return snap;
-    await new Promise((r) => setTimeout(r, 10));
-  }
-  throw new Error('login flow did not settle');
+  return login.importCookie('P', 'PHPSESSID=777_sid-ok-1');
 }
 
 const versionsOf = (db, workId) =>

@@ -11,7 +11,7 @@
 //   （端口池资格按授权账号隔离，R09-PORT-01）。
 // - 请求链经端口池唯一分配器（R09-PORT-01 全链路：目录 Ajax 属池内流量）；出口侧线路故障由
 //   pool.run 按核验且当前可用依次换口（上限 4 备）；429 登记 GM-196 冷却不换口；
-//   requires_login 交 login.markSessionInvalid（812 失效事实单点在 login 域）。
+//   requires_login 撤销获授资格。若实际被拒的 Cookie 仍为设置页所存凭据，交登录域登记 812。
 // - 失败处置：未完成核验记为未完成任务交既有合规退避，未完成事实同步落 fact-journal 可读载体
 //   （二审 r4 D5、r5 B2：B06 恢复消费 RUN-04 按行读 JSONL 文件；不虚报完成、不把展示缓存当作核验成功、
 //   不无限同轮齐射——同轮内每个账号最多一次重试尝试，其余交退避）。
@@ -66,10 +66,13 @@ export function createStartupRefresh({
     const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
     const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
     const rec = observe?.taskRecorder?.(task) ?? null;
-    const r = await pool.run(task, async (egress) => {
+    const r = await pool.run(task, async (egress, _port, cookies) => {
       const token = rec != null ? rec.attempt(egress.port) : null; // 在途观测（B04 §3.3，不改请求行为）
-      const res = await clients('P').fetchProfileAll(uid, { cookies: auth.cookies, egress });
+      const res = await clients('P').fetchProfileAll(uid, { cookies, egress });
       if (rec != null) rec.done(token, res);
+      if (res.outcome === 'requires_login' && cookies === login.cookiesFor('P', auth.accountUid)) {
+        login.markSessionInvalid('P', auth.accountUid);
+      }
       return res;
     });
     if (r.outcome === 'no_eligible_port' || r.outcome === 'cancelled' || r.outcome === 'error') {
@@ -99,7 +102,6 @@ export function createStartupRefresh({
       return { ok: true, total: illustIds.length, newWorks: newIds.length };
     }
     if (r.outcome === 'requires_login') {
-      login.markSessionInvalid('P', auth.accountUid); // 812 失效事实（login 域单点）；本轮不再重试该账号
       return { ok: false, reason: 'requires_login', retryable: false };
     }
     if (r.outcome === 'http_429') {

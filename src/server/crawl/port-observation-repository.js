@@ -65,13 +65,13 @@ export function createPortObservationRepository({ db, one, all, run }) {
       );
       return new Map(rows.map((r) => [r.port, r.node_ref]));
     },
-    // 239 冲突比对输入：每端口最近一条已验证出口登记（同一出口唯一表示）。
+    // 239 端口视图：仅当最后一次出口检查验证通过，展示其出口与时间。
     latestVerifiedExitPerPort() {
       const rows = all(
         `SELECT o.port, o.exit_ip, o.ts FROM port_observation o
-          WHERE o.verified = 1 AND o.exit_ip IS NOT NULL
+          WHERE o.kind = 'exit-check' AND o.verified = 1 AND o.exit_ip IS NOT NULL
             AND o.id = (SELECT MAX(id) FROM port_observation p
-                        WHERE p.port = o.port AND p.verified = 1 AND p.exit_ip IS NOT NULL)
+                        WHERE p.port = o.port AND p.kind = 'exit-check')
           ORDER BY o.port`,
       );
       return rows;

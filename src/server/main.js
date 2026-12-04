@@ -135,13 +135,11 @@ const platformLogin = createAccountLogin({
   credentialKey: config.credentialKey ?? loadLocalCredentialKey(config.dataDir),
   publish: publishLoginFact,
   lapseOf: createLapseOf(platformFactsFile(config.dataDir)),
-  dataDir: config.dataDir,
-  // 登录完成＝授权身份确立（二审 r4 D4）：只做端口资格登记（Cookie 归属授权账号）。
-  // 历史补捞不再在此触发——补捞对象是画师账号（account 表），触发位是绑定写入（repo.onAccountAdded）。
+  onPortChanged: (port) => authorization.qualifyPixivPorts(port).catch(console.error),
   onBound: (detail) => {
     factJournal.append(loginBoundFact(detail.platform, detail.accountUid));
     if (detail.platform !== 'P') return;
-    authorization.qualifyPixivPorts(detail.accountUid).catch((err) =>
+    authorization.qualifyPixivPorts().catch((err) =>
       factJournal.append({
         type: 'port_qualification_failed',
         platform: detail.platform,
@@ -151,13 +149,14 @@ const platformLogin = createAccountLogin({
     );
   },
 });
-recordFetcher = createRecordFetcher({ login: platformLogin, clients: platformClient, pool: platformPool, observe: observeSeam });
+recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam });
 
 // r5 B1：六项端口资格实际核验的唯一实现（port-qualification.js）；组合根只注入既有权威
 // 会话校验（login.verifySession，探测经该口 egress）与池——无常量、无第二出网注入点。
 const portQualifier = createPortQualifier({
   pool: platformPool,
   verifySession: platformLogin.verifySession,
+  observeExit: (port) => portObserver.observeExits(port),
   // 239 节点互异证据：唯一事实源＝port_observation.node_ref（下方 M1 块建立 crawlRepo，
   // 调用发生在启动/绑定后的核验时刻，惰性取用避免构造序耦合）。
   nodeRefs: () => crawlRepo.latestNodeRefPerPort(),
@@ -419,9 +418,8 @@ return server.listen(config.port, config.host, () => {
     publishPanel,
     logger: (line) => console.log(line),
   });
-  const auth = authorization.pixivAuthorization();
-  const roundJob = (auth
-    ? portObserver.observeExits().then(() => authorization.qualifyPixivPorts(auth.accountUid))
+  const roundJob = (authorization.hasPixivPortAccount()
+    ? portObserver.observeExits().then(() => authorization.qualifyPixivPorts())
     : Promise.resolve())
     .then(() => libraryReady)
     .then((ready) => ready && artistRenameJob.run())

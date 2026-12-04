@@ -13,13 +13,13 @@ import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createConnectionState } from '../../../src/server/platform/connection-state.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../../integration/_listen.js';
-import { fakePixiv, fakeDanbooru, testLauncher } from '../../integration/platform/_fixture.js';
+import { fakePixiv, fakeDanbooru } from '../../integration/platform/_fixture.js';
 
 const STATIC_ROOT = path.resolve(
   process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startPlatformE2eEnv({ browserLauncher } = {}) {
+export async function startPlatformE2eEnv({ openBrowser, request } = {}) {
   const cleanups = [];
   const t = { after: (fn) => cleanups.push(fn) };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-e2e-'));
@@ -39,9 +39,8 @@ export async function startPlatformE2eEnv({ browserLauncher } = {}) {
     credentialKey: 'e2e-key',
     publish: () => {},
     now: () => Date.now(),
-    browserLauncher: browserLauncher ?? testLauncher(fakeP, fakeD),
-    dataDir: dir,
-    pollMs: 30,
+    openBrowser: openBrowser ?? (async () => {}),
+    request,
   });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
@@ -56,7 +55,10 @@ export async function startPlatformE2eEnv({ browserLauncher } = {}) {
     baseUrl: `http://127.0.0.1:${port}`,
     async close() {
       await login.shutdown();
-      await new Promise((r) => server.close(r));
+      await new Promise((r) => {
+        server.close(r);
+        server.closeAllConnections();
+      });
       for (const fn of cleanups.reverse()) await fn();
       db.close();
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });

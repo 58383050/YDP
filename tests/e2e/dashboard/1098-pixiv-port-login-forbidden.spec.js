@@ -3,36 +3,14 @@ import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 import { fakeProxyLine, startPlatformEnv } from '../../integration/platform/_fixture.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 
-test('1098 / CLOSING-12: 7911 在 Node 403 时按受控浏览器的登录身份绑定', async ({ page, browser }, info) => {
+test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手动重试绑定', async ({ page, context }, info) => {
   const cleanup = [];
   const hooks = { after: (fn) => cleanup.push(fn) };
   const proxy = await fakeProxyLine(hooks, { loopbackOnly: true });
   const nodeStatuses = [];
+  const opened = [];
   const platform = await startPlatformEnv(hooks, {
-    async browserLauncher({ loginUrl }) {
-      const context = await browser.newContext();
-      const login = await context.newPage();
-      const cookies = async (url) => (await context.cookies(url)).map(({ name, value }) => `${name}=${value}`).join('; ');
-      try {
-        await login.goto(loginUrl);
-      } catch (error) {
-        await context.close();
-        throw error;
-      }
-      return {
-        cookies: () => cookies(new URL(loginUrl).origin),
-        async readPixivHomepage(url) {
-          const cookiesBefore = await cookies(url);
-          const response = await login.goto(url);
-          return {
-            status: response.status(), url: response.url(), body: await response.text(),
-            cookiesBefore, cookiesAfter: await cookies(response.url()),
-          };
-        },
-        accountDetails: async () => null,
-        close: () => context.close(),
-      };
-    },
+    openBrowser: (url) => opened.push(url),
     async request(url, { egress, headers, ...options }) {
       expect(egress).toEqual({ kind: 'port', port: 7911 });
       const response = await httpGet(url, {
@@ -49,7 +27,7 @@ test('1098 / CLOSING-12: 7911 在 Node 403 时按受控浏览器的登录身份�
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
-    await page.route(/\/api\/platform\/(?:ports\/7911\/account|login\/[^/]+)$/, async (route) => {
+    await page.route(/\/api\/platform\/(?:ports\/7911\/account|login\/[^/]+(?:\/reopen)?)$/, async (route) => {
       const { pathname } = new URL(route.request().url());
       const response = await route.fetch({ url: new URL(pathname, platform.origin).href });
       await route.fulfill({ response });
@@ -59,21 +37,25 @@ test('1098 / CLOSING-12: 7911 在 Node 403 时按受控浏览器的登录身份�
     const card = page.locator('[data-port="7911"]').getByTestId('port-account');
     await expect(card).toContainText('尚未登录');
     await card.getByRole('button', { name: '登录', exact: true }).click();
-    await expect(card.getByRole('status')).toContainText('代理端口会话校验被拒绝（HTTP 403）');
+    const loginUrl = platform.fakeP.origin + '/login.php';
+    await expect(card.getByText(loginUrl, { exact: true })).toBeVisible();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: dashboard.baseUrl });
+    await card.getByRole('button', { name: '复制链接' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(loginUrl);
+    await card.getByRole('button', { name: '重新打开' }).click();
+    await expect.poll(() => opened.length).toBe(2);
+    const cookie = card.getByLabel('Pixiv Cookie', { exact: true });
+    await cookie.fill('PHPSESSID=777_sid-ok-1');
+    await card.getByRole('button', { name: '导入并校验' }).click();
+    await expect(card.getByText('导入失败：平台拒绝会话校验（HTTP 403）')).toBeVisible();
     await expect(card).toContainText('尚未登录');
-    await expect(card.getByRole('button', { name: '退出', exact: true })).toBeDisabled();
     expect(proxy.state.connects + proxy.state.forward.length).toBeGreaterThan(0);
-    const firstProbe = platform.fakeP.requests.filter(({ path }) => path === '/');
-    expect(firstProbe.map(({ cookie }) => cookie)).toEqual(Array(2).fill('PHPSESSID=777_sid-ok-1'));
     await card.screenshot({ path: info.outputPath('7911-verification-forbidden.png') });
 
     platform.fakeP.state.homeForbidden = false;
-    platform.fakeP.state.nodeHomeForbidden = true;
-    await card.getByRole('button', { name: '登录', exact: true }).click();
+    await card.getByRole('button', { name: '导入并校验' }).click();
     await expect(card).toContainText('pixiv-user');
-    await expect(card.getByRole('status')).toHaveCount(0);
-    expect(nodeStatuses).toEqual([403, 403]);
-    expect(platform.fakeP.requests.filter(({ path }) => path === '/')).toHaveLength(4);
+    expect(nodeStatuses).toEqual([403, 200]);
     await card.screenshot({ path: info.outputPath('7911-browser-session-bound.png') });
     await card.getByRole('button', { name: '退出', exact: true }).click();
     await expect(card).toContainText('尚未登录');

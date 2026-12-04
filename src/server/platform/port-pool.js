@@ -53,6 +53,7 @@ const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 const TIERS = new Set(['preview', 'download', 'background']);
 
 export function createPortPool({ now = () => Date.now() } = {}) {
+  // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
   const waiters = []; // 追加序＝FIFO（enqueuedAt 单调由注入 now 保证；同刻按插入序）
   // 946/R-05 第 1 点：同批／同运行真实成功请求事实。只记「经池完整请求链成功」的口与账号；
@@ -69,6 +70,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         exitKey: null,
         qualified: false,
         cookieAccountUid: null,
+        cookies: null,
         cooldownUntil: 0,
         imageSlots: 0,
         ajaxInFlight: 0,
@@ -93,12 +95,21 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (evidence.nodeIsolation !== true) failedItems.push('node_isolation');
     s.qualified = failedItems.length === 0;
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
+    s.cookies = s.qualified ? evidence.cookies : null;
     arbitrate();
     return { qualified: s.qualified, failedItems };
   }
 
   function setExitMapping(port, exitKey) {
     portState(port).exitKey = exitKey;
+    if (exitKey === null) setQualification(port, {});
+  }
+
+  function exitOwner(exitKey, exceptPort) {
+    for (const state of ports.values()) {
+      if (state.port !== exceptPort && state.exitKey === exitKey) return state.port;
+    }
+    return null;
   }
 
   function exitSharedWithOtherAccount(port, accountUid) {
@@ -210,6 +221,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       grant(best.waiter.task, best.s);
       best.waiter.resolve({
         port: best.s.port,
+        cookies: best.s.cookies,
         release: () => releaseSlot(best.waiter.task, best.s),
       });
     }
@@ -329,7 +341,11 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       tried.push(grantResult.port);
       let res;
       try {
-        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port);
+        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies);
+        const state = ports.get(grantResult.port);
+        if (res?.outcome === 'requires_login' && state.qualified && state.cookies === grantResult.cookies) {
+          setQualification(grantResult.port, {});
+        }
       } finally {
         grantResult.release();
       }
@@ -350,7 +366,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   }
 
   return {
-    setQualification, setExitMapping, exitSharedWithOtherAccount, markRateLimited,
+    setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount, markRateLimited,
     existencePorts, acquire, switchPort, run, hasSuccessSince,
   };
 }

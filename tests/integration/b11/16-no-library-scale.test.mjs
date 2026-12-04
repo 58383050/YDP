@@ -69,6 +69,7 @@ const RETAINED_FIELDS = new Map([
   ['/api/artist-panel $.counts.total', '侧栏已载入画师行数，属于当前列表长度'],
   ['/api/settings/preference-package $.formatVersion', '偏好包格式版本，属于导出文件格式'],
   ['/api/notifications $.runId', '通知卡运行标识，不属于图库规模'],
+  ['/api/platform/ports $[*].port', '账号管理的代理端口号'],
 ]);
 
 function numericFields(body, path = '$') {

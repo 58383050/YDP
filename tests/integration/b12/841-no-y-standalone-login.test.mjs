@@ -13,7 +13,7 @@ test('841 不提供 Y 源独立登录入口：真实 /api/platform 面无 login 
     db,
     repo: { listAccounts: () => [] },
     login: {
-      holdsSession: () => false,
+      hasVerifiedAccount: () => false,
       startLogin: (platform) => {
         if (platform !== 'P' && platform !== 'D') {
           const err = new Error('unsupported_platform');
@@ -48,6 +48,7 @@ test('841 不提供 Y 源独立登录入口：真实 /api/platform 面无 login 
   assert.equal(p.status, 200);
   assert.deepEqual(routes.filter((r) => /login/i.test(r.path)).map((r) => r.path), [
     '/api/platform/login',
+    '/api/platform/login/:flowId/reopen',
     '/api/platform/login/:flowId',
   ]);
 });

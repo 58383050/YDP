@@ -1,27 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setTimeout as delay } from 'node:timers/promises';
 import { startPlatformEnv, call, pixivHomepage } from './_fixture.js';
 
 test('262 R-24: port login and logout affect only the selected card', async (t) => {
   const launches = [];
   const probes = [];
   const env = await startPlatformEnv(t, {
-    browserLauncher: async ({ platform, port, loginUrl, userDataDir }) => {
-      launches.push({ platform, port, userDataDir });
-      return {
-        cookies: async () => platform === 'P' ? `PHPSESSID=${port}_fixture` : `sid=${port}`,
-        pageUrl: async () => new URL('/', loginUrl).href,
-        accountDetails: async () => ({ uid: String(port), username: `${platform}-${port}`, email: `${port}@example.test` }),
-        close: async () => {},
-      };
-    },
+    openBrowser: (url) => launches.push(url),
     request: async (url, { egress, headers }) => {
       probes.push({ port: egress.port, cookie: headers.cookie });
-      if (probes.length === 1) {
-        await delay(35);
-        return { status: 200, body: pixivHomepage(null) };
-      }
+      if (egress.port === 8377) return {
+        status: 200,
+        headers: { sessionAccountUid: '8377' },
+        body: '<input value="Y-8377" name="user[name]"><input name="user[email]" value="8377@example.test">',
+      };
       if (egress.port !== 7907) {
         return { status: 200, body: pixivHomepage({ id: String(egress.port), name: `P-${egress.port}` }) };
       }
@@ -35,19 +27,21 @@ test('262 R-24: port login and logout affect only the selected card', async (t) 
   for (const port of [7911, 7912, 7907, 8377]) {
     const { status, json: flow } = await call(env.origin, 'POST', endpoint(port));
     assert.equal(status, 200);
-    for (let i = 0; i < 100; i += 1) {
-      if (env.login.getFlow(flow.flowId)?.status === 'success') break;
-      await delay(10);
-    }
+    assert.equal(flow.status, 'awaiting');
     const platform = port === 7907 ? 'D' : port === 8377 ? 'Y' : 'P';
+    const cookie = platform === 'Y' ? 'user_info=8377%3Bfixture' : platform === 'P' ? 'PHPSESSID=' + port + '_fixture' : 'sid=' + port;
+    const imported = await call(env.origin, 'POST', endpoint(port), { flowId: flow.flowId, cookie });
+    assert.equal(imported.json.status, 'success');
     assert.deepEqual((await call(env.origin, 'GET', endpoint(port))).json, {
-      accountUid: String(port), name: `${platform}-${port}`, email: `${port}@example.test`,
+      accountUid: String(port), name: platform + '-' + port, email: platform === 'Y' ? '8377@example.test' : null,
     });
   }
-  assert.equal(new Set(launches.map(({ userDataDir }) => userDataDir)).size, 4);
+  assert.deepEqual(launches.map((url) => new URL(url).pathname), ['/login.php', '/login.php', '/login', '/user/login']);
   assert.deepEqual(probes.map(({ port, cookie }) => [port, cookie]), [
-    [7911, 'PHPSESSID=7911_fixture'], [7911, 'PHPSESSID=7911_fixture'], [7912, 'PHPSESSID=7912_fixture'], [7907, 'sid=7907'],
+    [7911, 'PHPSESSID=7911_fixture'], [7912, 'PHPSESSID=7912_fixture'], [7907, 'sid=7907'], [8377, 'user_info=8377%3Bfixture'],
   ]);
+  assert.equal((await call(env.origin, 'POST', endpoint(8377), { cookie: 'user_info=9999%3Bfixture' })).json.reason, 'identity_mismatch');
+  assert.equal((await call(env.origin, 'GET', endpoint(8377))).json.accountUid, '8377');
   assert.equal((await call(env.origin, 'DELETE', endpoint(7911))).status, 200);
   assert.equal((await call(env.origin, 'GET', endpoint(7911))).json, null);
   assert.equal((await call(env.origin, 'GET', endpoint(7912))).json.name, 'P-7912');
