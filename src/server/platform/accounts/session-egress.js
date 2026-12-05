@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { configuredProxy, environmentEgress } from '../proxy-egress.js';
 
 const execFileAsync = promisify(execFile);
 const INTERNET_SETTINGS = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings';
@@ -13,19 +14,6 @@ async function readWindowsSettings() {
     timeout: 2000,
   });
   return stdout;
-}
-
-function bypassesEnvironment(target, noProxy) {
-  const targetPort = target.port || (target.protocol === 'https:' ? '443' : '80');
-  const hostname = target.hostname.replace(/\.$/, '');
-  return noProxy.toLowerCase().split(/[,\s]+/).filter(Boolean).some((entry) => {
-    const match = /^(\[[^\]]+\]|[^:]+):(\d+)$/.exec(entry);
-    if (match && Number(match[2]) !== Number(targetPort)) return false;
-    const pattern = (match?.[1] ?? entry).replace(/\.$/, '');
-    const suffix = pattern.replace(/^\*?\./, '');
-    return pattern === '*' || (!pattern.startsWith('*.') && hostname === suffix)
-      || hostname.endsWith(`.${suffix}`);
-  });
 }
 
 function windowsProxy(target, settings) {
@@ -48,15 +36,6 @@ function windowsProxy(target, settings) {
     .find((entry) => entry.toLowerCase().startsWith(`${protocol}=`))?.slice(protocol.length + 1);
 }
 
-function configuredProxy(value, source, target) {
-  const proxy = URL.parse(value.includes('://') ? value : `http://${value}`);
-  if (!proxy || !['http:', 'https:'].includes(proxy.protocol)) {
-    return { configurationError: `${source}地址无效，请设置 HTTP 或 HTTPS 代理` };
-  }
-  const endpoint = `${proxy.hostname}:${proxy.port || (proxy.protocol === 'https:' ? '443' : '80')}`;
-  return { egress: { kind: 'proxy', url: proxy.href }, label: `${source} ${endpoint} → ${target.host}` };
-}
-
 export async function resolveSessionEgress(baseUrl, port, {
   env = process.env, os = process.platform, readSettings = readWindowsSettings,
 } = {}) {
@@ -65,13 +44,8 @@ export async function resolveSessionEgress(baseUrl, port, {
     return { egress: { kind: 'port', port }, label: `所选代理 127.0.0.1:${port} → ${target.host}` };
   }
   const direct = { label: `直连 ${target.host}` };
-  if (bypassesEnvironment(target, env.no_proxy ?? env.NO_PROXY ?? '')) return direct;
-
-  const httpProxy = env.http_proxy ?? env.HTTP_PROXY;
-  const httpsProxy = env.https_proxy ?? env.HTTPS_PROXY;
-  const proxy = (target.protocol === 'https:' ? httpsProxy || httpProxy : httpProxy)
-    || (env.all_proxy ?? env.ALL_PROXY);
-  if (proxy) return configuredProxy(proxy, '环境代理', target);
+  const environment = environmentEgress(target, env);
+  if (environment) return environment;
   if (os !== 'win32' || WINDOWS_LOCAL_HOSTS.includes(target.hostname)) return direct;
 
   let settings;

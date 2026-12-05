@@ -54,14 +54,16 @@ export function createPortObservationRepository({ db, one, all, run }) {
       ).map(decodePortRow);
       return new Map(rows.map((r) => [r.port, r]));
     },
-    // 239：每口最近一条带节点别名的观测（节点互异资格证据的唯一读面；无别名＝节点身份未知）。
-    latestNodeRefPerPort() {
+    // 235：历史展示取最后已知名称。239：资格只认本运行最近一次出口检查，缺失显式撤销旧事实。
+    latestNodeRefPerPort(since = null) {
+      const selection = since == null ? 'p.node_ref IS NOT NULL' : "p.kind = 'exit-check' AND p.ts >= ?";
       const rows = all(
         `SELECT o.port, o.node_ref FROM port_observation o
           WHERE o.node_ref IS NOT NULL
             AND o.id = (SELECT MAX(p.id) FROM port_observation p
-                        WHERE p.port = o.port AND p.node_ref IS NOT NULL)
+                        WHERE p.port = o.port AND ${selection})
           ORDER BY o.port`,
+        ...(since == null ? [] : [since]),
       );
       return new Map(rows.map((r) => [r.port, r.node_ref]));
     },

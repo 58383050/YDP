@@ -76,8 +76,11 @@ export function createRecordFetcher({ clients, pool, observe = null }) {
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);
-    const tag = catalogTag ?? targetUid;
-    const res = await client.fetchPosts({ tags: tag });
+    // Manually bound Danbooru UIDs need a catalog tag from the site's artist record.
+    const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
+      ? { artistUid: String(targetUid) }
+      : { tags: catalogTag ?? targetUid };
+    const res = await client.fetchPosts(platform === 'D' ? { ...catalog, fullCatalog: true } : catalog);
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     return res.works.map((w) => ({
       source: platform,

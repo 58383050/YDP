@@ -134,9 +134,7 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
           if (!fact) fail(404, 'round_not_found');
           return fact;
         }
-        const latest = similarity.getLatestRound(artistId);
-        if (!latest) fail(404, 'round_not_found');
-        return latest;
+        return similarity.getLatestRound(artistId) ?? null;
       },
     },
     {

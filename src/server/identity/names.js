@@ -20,6 +20,10 @@ function recomputeStandardName(repo, artistId) {
   return standard;
 }
 
+export function initializeStandardName(repo, artistId) {
+  if (repo.currentName(artistId) === null) recomputeStandardName(repo, artistId);
+}
+
 // 515：名称来源序变更时，胜出来源因此改变的画师随之换标准名，其余画师的现用名不动。
 // 本函数是「哪些画师会换名」的唯一枚举点：批量改名搬盘前先取清单做预检，再落库。
 export function nameOrderRenames(repo, previous, next) {

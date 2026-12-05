@@ -89,7 +89,9 @@ export function createSimilarityNotifications({ readRound, readCompleted, onBadg
       artist.pendingRounds.delete(roundId);
       return true;
     }
-    if (startedIn !== generation || fact.artistId !== artistId || (roundId != null && fact.roundId !== roundId)) return false;
+    if (startedIn !== generation) return false;
+    if (fact === null && roundId == null) return true;
+    if (fact.artistId !== artistId || (roundId != null && fact.roundId !== roundId)) return false;
     accept(artistId, artist, fact, revision, announce);
     return true;
   }

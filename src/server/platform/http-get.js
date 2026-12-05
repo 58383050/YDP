@@ -3,9 +3,9 @@
 // B02 通道扩展（同一函数内新增可选参数；既有调用面零改动）：
 // 1. options.headers：调用方传入 Cookie/认证头（值由调用方从 sessions/accounts 组装；
 //    通道本身不读凭据存储——凭据事实单点在 sessions/accounts）。
-// 2. options.egress：出口选择——{kind:'direct'}（缺省）｜{kind:'port', port}（Pixiv 端口池选定口，
+// 2. options.egress：出口选择——{kind:'direct'}｜{kind:'port', port}（Pixiv 端口池选定口，
 //    本地转发代理）｜{kind:'proxy', url}（network-health 验证过的线路）。通道只按指示出网；
-//    选口/换线判定分别归 port-pool.js 与 network-health.js，不进通道。
+//    缺省使用环境代理设置。显式选口/换线分别归 port-pool.js 与 network-health.js。
 // 3. 返回值新增 body（文本体）：业务 JSON/图像由调用方解析，通道不做业务解析；
 //    图像中途断开仍走 read_failed/timeout 分类（errorKind 语义不变）。
 // 3a. B05 M4：options.binary 为真时以 arrayBuffer 读正文并返回 Uint8Array（图像字节不得按
@@ -18,6 +18,7 @@
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
 import { Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
+import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
 const K_CAP = LIMITS.PORT_CANDIDATES.length + 4;
@@ -48,7 +49,7 @@ function agentFor(egress) {
     proxyAgents.set(key, hit);
     return hit;
   }
-  const uri = egress.kind === 'proxy' ? egress.url : `http://127.0.0.1:${egress.port}`;
+  const uri = proxyUrlOf(egress);
   const agent = new ProxyAgent({ uri, clientFactory: proxyClient });
   proxyAgents.set(key, agent);
   if (proxyAgents.size > K_CAP) {
@@ -61,6 +62,13 @@ function agentFor(egress) {
   return agent;
 }
 
+function dispatcherFor(url, egress) {
+  const route = egress == null ? environmentEgress(new URL(url)) : { egress };
+  if (route?.configurationError) throw Object.assign(new Error('invalid proxy'), { code: 'INVALID_PROXY' });
+  const selected = route?.egress;
+  return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
+}
+
 export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
@@ -69,7 +77,7 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
   try {
     let res;
     try {
-      const dispatcher = egress && egress.kind !== 'direct' ? agentFor(egress) : undefined;
+      const dispatcher = dispatcherFor(url, egress);
       if (dispatcher) {
         res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
       } else {
@@ -154,10 +162,10 @@ export async function httpStream(
     totalExpired = true;
     controller.abort();
   }, timeoutMs);
-  const dispatcher = egress && egress.kind !== 'direct' ? agentFor(egress) : undefined;
   try {
     let res;
     try {
+      const dispatcher = dispatcherFor(url, egress);
       if (dispatcher) {
         res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
       } else {

@@ -3,7 +3,7 @@
 // 所有写表调用都经 identity/repository.js；本文件是唯一的绑定写入实现点。
 import { badRequest } from '../errors.js';
 import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';
-import { renamePlatformAccount } from './names.js';
+import { initializeStandardName, renamePlatformAccount } from './names.js';
 import { detectConflicts } from './conflicts.js';
 
 // [选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：
@@ -181,14 +181,15 @@ export function autoAssociate(repo, { artistId, platform, accountUid, displayNam
 export function createArtistFromIdentification(repo, candidates) {
   return repo.transaction(() => {
     const [first] = candidates;
-    let artistId;
     if (candidates.length === 1 && classifyEvidence(first.evidence) === 'strong') {
       // 命中已绑定账号时，由原自动绑定路径记录跳过，无需新建画师。
-      artistId = repo.listAccountsByPlatformUid(first.platform, first.accountUid)[0]?.artist_id
+      const artistId = repo.listAccountsByPlatformUid(first.platform, first.accountUid)[0]?.artist_id
         ?? registerArtist(repo, { selected: true });
-    } else {
-      artistId = repo.findPendingIdentification(candidates) ?? repo.startIdentification();
+      const result = autoAssociate(repo, { ...first, artistId });
+      initializeStandardName(repo, artistId);
+      return [result];
     }
+    const artistId = repo.findPendingIdentification(candidates) ?? repo.startIdentification();
     return candidates.map((candidate) => autoAssociate(repo, { ...candidate, artistId }));
   });
 }

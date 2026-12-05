@@ -31,6 +31,11 @@ import net from 'node:net';
 // status_NNN 形态（login PROTOCOLS.verify 对非 200 整数状态响应的归因）。
 const STATUS_REASON_RE = /^status_(\d+)$/;
 
+export function nodeIsolationOf(port, refs) {
+  const nodeRef = refs.get(port);
+  return nodeRef == null ? null : ![...refs].some(([other, ref]) => other !== port && ref === nodeRef);
+}
+
 export function createPortQualifier({
   pool, verifySession, observeExit, nodeRefs = () => new Map(), now = () => Date.now(),
 }) {
@@ -94,11 +99,7 @@ export function createPortQualifier({
     const exitShared = pool.exitSharedWithOtherAccount(port, accountUid);
     const isolation = exitShared == null ? null : !exitShared;
     // 节点互异（239）：有别名才可判；与他口同名＝共享节点；无别名＝未核验。
-    const refs = nodeRefs();
-    const nodeRef = refs.get(port) ?? null;
-    const nodeIsolation = nodeRef == null
-      ? null
-      : ![...refs].some(([other, ref]) => other !== port && ref === nodeRef);
+    const nodeIsolation = nodeIsolationOf(port, nodeRefs());
     const evidence = {
       listener,
       cookieAccountUid,

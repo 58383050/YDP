@@ -53,7 +53,10 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       );
   }
 
-  const isolationAccountUid = (port) => login.portCredentials(port)?.accountUid ?? null;
+  const isolationAccountUid = (port) => {
+    const credentials = login.portCredentials(port);
+    return credentials?.cookies ? credentials.accountUid : null;
+  };
   const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
 
   return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, hasPixivPortAccount };

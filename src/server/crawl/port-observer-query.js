@@ -194,7 +194,8 @@ export function deriveStates(rows, { runStart }) {
 // 待确认 > 无可信数据 > 未知。待确认＝出口未登记（239 可验证不足，既有资格链判整口待确认
 // 并暂停）；无可信数据＝本运行无任何观测；未知＝有观测但无定性证据。历史数据（本运行无
 // 观测）不声称运行中/空闲——随 stale 标记如实显示（219(3) 不得因缺观测断言故障/关闭）。
-export function deriveStatus({ rows, runStart, now, exitRegistered, cooldown, window }) {
+export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfirmed, cooldown, window }) {
+  if (routingConfirmed === false) return 'pending';
   if (cooldown != null) return 'cooldown';
   const scoped = runScoped(rows, runStart);
   if (scoped.some((r) => isRequestRow(r) && r.ts >= now - WINDOW_MS && r.outcome !== 'pending')) {
@@ -265,22 +266,19 @@ export function portEvents(rows, { runStart }) {
 // 单端口视图装配（215 首层字段全集；不可证字段如实 null，UI 显示未知/无采集，不代 0）。
 // rows＝该端口可见观测行（倒序；含本运行行与一条本运行前最近行，用于 219 过期呈现）；
 // allRows＝全端口观测行（切换链跨端口判定用）。
-export function buildPortView({ port, rows, allRows, runStart, now, exit, conflict, isolation, hasActiveWork }) {
+export function buildPortView({
+  port, rows, allRows, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+}) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
   const run = summarizeRun(rows, { runStart });
   const states = deriveStates(rows, { runStart });
   const scoped = runScoped(rows, runStart);
-  // 235 节点身份三态门控＝节点映射证据：本运行有证据＝当前节点；只有本运行前证据＝
-  // 「最后已知节点（数据已过期）」；无任何证据＝当前节点未知（不把端口号当节点）。
-  // E08：历史分支必须可达——过期判定看「本运行是否给出过节点证据」，不是看 rows 是否为空。
-  const latestNodeRef = rows.map((r) => r.node_ref).find((v) => v != null) ?? null;
-  const scopedNodeRef = scoped.map((r) => r.node_ref).find((v) => v != null) ?? null;
   // 215：请求类型＝最近一条请求行的真实任务类别（无请求证据＝null，UI 显示未知）。
   const latestRequest = scoped.find(isRequestRow) ?? null;
   return {
     port,
-    status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, cooldown, window }),
+    status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, routingConfirmed, cooldown, window }),
     stale: scoped.length === 0 && rows.length > 0,
     lastUpdateAt: rows.length > 0 ? Math.max(...rows.map((r) => r.ts)) : null,
     // 235 代理入口与出口 IP 另列（两者是真实事实，不参与节点身份判定）。
@@ -288,10 +286,8 @@ export function buildPortView({ port, rows, allRows, runStart, now, exit, confli
     exit,
     exitConflict: conflict,
     isolation, // 'unique' | 'shared' | 'unknown'（池 exitSharedWithOtherAccount 三态原样）
-    // 235—237 节点身份三态门控＝节点映射证据：有别名直显、无映射「当前节点未知」、
-    // 过期「最后已知节点（数据已过期）」。本批无映射事实源，生产常态 null。
-    nodeRef: latestNodeRef,
-    nodeStale: latestNodeRef != null && scopedNodeRef == null,
+    nodeRef: currentNode ?? lastNode ?? null,
+    nodeStale: lastNode != null && currentNode == null,
     requestKind: latestRequest?.detail?.kind ?? null,
     inflight: window.inFlight > 0 ? window.inFlight : null, // 无 pending 证据不代 0
     queued: null, // 池等待队列不可读（P10）：如实未知，不新增池读取面

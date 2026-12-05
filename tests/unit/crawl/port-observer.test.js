@@ -217,7 +217,7 @@ test('E11 出口登记：非法段值/IANA 特殊用途段全表都不登记（�
   )), '特殊用途段内的地址一律不是可验证出口公网 IP');
   assert.deepEqual(repository.latestVerifiedExitPerPort().map((r) => r.port), [7927]);
   const view = observer.portsView();
-  assert.deepEqual(view.pixiv.map((v) => v.status), candidates.map((port) => (port === 7927 ? 'unknown' : 'pending')));
+  assert.deepEqual(view.pixiv.map((v) => v.status), candidates.map(() => 'pending'));
 });
 
 test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限）', (t) => {

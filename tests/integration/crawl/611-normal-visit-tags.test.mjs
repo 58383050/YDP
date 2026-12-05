@@ -72,7 +72,8 @@ async function setupCatalog(t) {
     const name = url.searchParams.get('name') ?? url.searchParams.get('search[name]');
     const tag = url.searchParams.get('tags');
     if (!name) requests.push([url.pathname, tag]);
-    const rows = name ? [{ id: ids[name], name }] : ids[tag]
+    const rows = url.pathname === '/artists/41.json' ? { id: 41, name: 'artist_a' }
+      : name ? [{ id: ids[name], name }] : ids[tag]
       ? [{ id: ids[tag] + 100, tags: 'label', tag_string: 'label', width: 20, height: 10, image_width: 20, image_height: 10 }]
       : [];
     res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(rows));
@@ -141,7 +142,7 @@ test('611 identified Y/D bindings use stored artist tags on backfill and normal 
   assert.deepEqual(crawlWorks(), [[1, '141'], [2, '152']]);
 });
 
-test('611 manual Y/D display names cannot redirect binding backfill or normal crawl', async (t) => {
+test('1098 manual Danbooru UID resolves the catalog for binding backfill and normal crawl', async (t) => {
   const { requests, backfillDone, identity, base, schedule, engine, crawlWorks } = await setupCatalog(t);
   const backfills = [];
   for (const [artistId, platform] of [[1, 'Y'], [2, 'D']]) {
@@ -157,13 +158,13 @@ test('611 manual Y/D display names cannot redirect binding backfill or normal cr
     schedule(artistId);
   }
   await engine.runTasks();
-  assert.deepEqual(crawlWorks(), []);
+  assert.deepEqual(crawlWorks(), [[2, '141']]);
   assert.deepEqual(requests, [
-    ['/post.json', '41'], ['/posts.json', '41'],
-    ['/post.json', '41'], ['/posts.json', '41'],
+    ['/post.json', '41'], ['/artists/41.json', null], ['/posts.json', 'artist_a'],
+    ['/post.json', '41'], ['/artists/41.json', null], ['/posts.json', 'artist_a'],
   ]);
   assert.deepEqual(backfills.map(({ type, total }) => [type, total]), [
-    ['backfill_completed', 0], ['backfill_completed', 0],
+    ['backfill_completed', 0], ['backfill_completed', 1],
   ]);
   for (const artistId of [1, 2]) {
     const [account] = identity.listAccounts(artistId);

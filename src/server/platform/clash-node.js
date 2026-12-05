@@ -1,0 +1,96 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import http from 'node:http';
+import https from 'node:https';
+import path from 'node:path';
+
+function controllerSettings(text) {
+  if (text.trimStart().startsWith('{')) return JSON.parse(text);
+  return Object.fromEntries([...text.matchAll(/^(external-controller|secret):[ \t]*(?:"([^"\r\n]*)"|'([^'\r\n]*)'|([^#\r\n]*))/gm)]
+    .map(([, key, doubleQuoted, singleQuoted, plain]) => [key, doubleQuoted ?? singleQuoted ?? plain.trim()]));
+}
+
+const MAX_PROXY_CHAIN_DEPTH = 16;
+const NON_UPSTREAM = /^(DIRECT|REJECT(?:-DROP)?|PASS|COMPATIBLE)$/i;
+
+function getControllerJson(controller, requestPath, secret, signal) {
+  const transport = controller.protocol === 'https:' ? https : http;
+  return new Promise((resolve, reject) => {
+    const request = transport.get(controller, {
+      path: requestPath,
+      agent: false,
+      headers: secret ? { Authorization: `Bearer ${secret}` } : undefined,
+      signal,
+    }, async (response) => {
+      try {
+        const status = response.statusCode;
+        if (status !== 200) {
+          response.destroy();
+          resolve({ status, data: null });
+          return;
+        }
+        let body = '';
+        response.setEncoding('utf8');
+        for await (const chunk of response) body += chunk;
+        resolve({ status, data: JSON.parse(body) });
+      } catch (error) {
+        reject(error);
+      }
+    });
+    request.on('error', reject);
+  });
+}
+
+function isUpstreamLeaf(proxy) {
+  return typeof proxy.type === 'string' && proxy.type.trim() !== '' && !NON_UPSTREAM.test(proxy.type)
+    && !('all' in proxy) && !('now' in proxy);
+}
+
+async function resolveProviderLeaf(controller, name, secret, signal) {
+  const { data } = await getControllerJson(controller, '/providers/proxies', secret, signal);
+  const matches = Object.values(data?.providers ?? {})
+    .flatMap(({ proxies }) => proxies ?? [])
+    .filter((proxy) => proxy.name === name);
+  // The selector reports only the name, so it cannot disambiguate duplicate provider entries.
+  return matches.length === 1 && isUpstreamLeaf(matches[0]) ? name : null;
+}
+
+async function resolveLeaf(controller, port, secret) {
+  const visited = new Set();
+  const signal = AbortSignal.timeout(4000);
+  let name = `PX-${port}`;
+  for (let depth = 0; depth < MAX_PROXY_CHAIN_DEPTH; depth += 1) {
+    if (visited.has(name) || NON_UPSTREAM.test(name)) return null;
+    visited.add(name);
+    const { status, data: proxy } = await getControllerJson(controller, `/proxies/${encodeURIComponent(name)}`, secret, signal);
+    if (depth !== 0 && status === 404) return resolveProviderLeaf(controller, name, secret, signal);
+    if (proxy?.name !== name) return null;
+    if (depth !== 0 && isUpstreamLeaf(proxy)) return name;
+    const { now, all } = proxy;
+    if (typeof now !== 'string' || !now.trim() || !Array.isArray(all) || !all.includes(now)) return null;
+    name = now;
+  }
+  return null;
+}
+
+export function createClashNodeReader({ runtimeFile = process.env.R275_CLASH_RUNTIME_FILE ??
+  (process.env.APPDATA && path.join(process.env.APPDATA, 'io.github.clash-verge-rev.clash-verge-rev', 'clash-verge.yaml')) } = {}) {
+  return async function readNode(port) {
+    if (!runtimeFile) return null;
+    try {
+      const settings = controllerSettings((await readFile(runtimeFile, 'utf8')).replace(/^\uFEFF/, ''));
+      const address = settings['external-controller']?.trim();
+      if (!address) return null;
+      const controller = new URL(address.includes('://') ? address : `http://${address}`);
+      if (!['http:', 'https:'].includes(controller.protocol) ||
+          !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
+          controller.username || controller.password) return null;
+      const leaf = await resolveLeaf(controller, port, settings.secret);
+      if (leaf == null) return null;
+      // A stable alias preserves equality without storing subscription-provided names.
+      return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
+    } catch {
+      return null;
+    }
+  };
+}

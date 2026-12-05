@@ -33,6 +33,7 @@ import { createRounds } from './crawl/rounds.js';
 import { createScheduler } from './crawl/scheduler.js';
 import { createRescanQueue } from './crawl/queue.js';
 import { createPortObserver } from './crawl/port-observer.js';
+import { createClashNodeReader } from './platform/clash-node.js';
 import { createCrawlStartup } from './crawl/startup.js';
 import { createDpyFoundation } from './wiring/dpy.js';
 import { createSimilarityDomain } from './wiring/similarity.js';
@@ -157,9 +158,7 @@ const portQualifier = createPortQualifier({
   pool: platformPool,
   verifySession: platformLogin.verifySession,
   observeExit: (port) => portObserver.observeExits(port),
-  // 239 节点互异证据：唯一事实源＝port_observation.node_ref（下方 M1 块建立 crawlRepo，
-  // 调用发生在启动/绑定后的核验时刻，惰性取用避免构造序耦合）。
-  nodeRefs: () => crawlRepo.latestNodeRefPerPort(),
+  nodeRefs: () => portObserver.nodeRefs(),
 });
 
 // 授权/补捞面（存量整改 2-1）：依赖全经参数注入，构造序在本行之后。
@@ -288,6 +287,7 @@ portObserver = createPortObserver({
   pool: platformPool,
   clock,
   echoUrl: EXIT_ECHO_URL,
+  readNode: createClashNodeReader(),
   publish: publishCrawl,
   isolationAccountUid: authorization.isolationAccountUid,
   cacheStats: () => cacheGovernor.stats(),

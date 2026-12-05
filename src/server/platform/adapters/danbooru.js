@@ -43,16 +43,38 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
 
   return {
     origin,
-    async fetchPosts({ tags, limit = 20, egress } = {}) {
+    async fetchPosts({ tags, artistUid, limit = 20, egress, fullCatalog = false } = {}) {
       const q = new URLSearchParams();
+      if (artistUid !== undefined) {
+        const artist = await getJson(`/artists/${encodeURIComponent(artistUid)}.json`, egress);
+        if (!artist.ok) return { ok: false, outcome: artist.outcome, works: [] };
+        if (String(artist.body?.id) !== artistUid || typeof artist.body?.name !== 'string' ||
+            !/^\S+$/.test(artist.body.name)) {
+          return { ok: false, outcome: 'read_failed', works: [] };
+        }
+        tags = artist.body.name;
+      }
       if (tags) q.set('tags', tags);
       q.set('limit', String(limit));
-      const res = await getJson(`/posts.json?${q}`, egress);
-      if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
-      const list = Array.isArray(res.body) ? res.body : [];
+      const list = [];
+      let boundary = Infinity;
+      for (;;) {
+        const res = await getJson(`/posts.json?${q}`, egress);
+        if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
+        if (!Array.isArray(res.body)) return { ok: false, outcome: 'read_failed', works: [] };
+        list.push(...res.body);
+        if (!fullCatalog || res.body.length < limit) break;
+        // Danbooru's before-ID cursor avoids the numbered-page limit.
+        const oldest = res.body.at(-1)?.id;
+        if (!Number.isSafeInteger(oldest) || oldest <= 0 || oldest >= boundary) {
+          return { ok: false, outcome: 'read_failed', works: [] };
+        }
+        boundary = oldest;
+        q.set('page', `b${oldest}`);
+      }
       return {
         ok: true,
-        outcome: res.outcome,
+        outcome: 'ok',
         works: list.map((p) => ({
           sourcePid: String(p.id),
           ...postTagFacts(p),

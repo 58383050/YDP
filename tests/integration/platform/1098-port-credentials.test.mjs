@@ -111,3 +111,59 @@ test('1098 startup refresh revokes a rejected independent grant and keeps the sa
   assert.equal(env.facts.some(({ detail }) => detail.type === 'login_invalidated'), false);
   assert.deepEqual(pool.existencePorts({ accountUid: '777' }), []);
 });
+
+test('1098 a saved Pixiv port starts artist refresh only after qualification has node evidence', async (t) => {
+  const port = 7911;
+  const cookies = 'PHPSESSID=777_sid-ok-1';
+  const env = await startPlatformEnv(t, { request: async () => ({
+    status: 200, body: pixivHomepage({ id: '777', name: 'fixture' }),
+  }) });
+  const connect = net.connect;
+  t.mock.method(net, 'connect', (options, ...args) => connect(options?.port === port && options.host === '127.0.0.1'
+    ? { ...options, port: env.fakeP.port } : options, ...args));
+  assert.equal((await call(env.origin, 'POST', loginPath, { platform: 'P', cookie: cookies })).json.status, 'success');
+  assert.equal((await call(env.origin, 'POST', '/api/platform/ports/7911/account', { cookie: cookies })).json.status, 'success');
+
+  const identity = createIdentityRepository(env.db);
+  const artistId = identity.createArtist({ status: 'confirmed' });
+  identity.addAccount({ artistId, platform: 'P', accountUid: '123', displayName: 'fixture artist' });
+  const pool = createPortPool();
+  pool.setExitMapping(port, '8.8.8.8');
+  const nodeRefs = new Map();
+  const ports = createPortQualifier({
+    pool, observeExit: async () => {}, nodeRefs: () => nodeRefs, verifySession: async () => ({ ok: true }),
+  });
+  const auth = createAuthorization({ db: env.db, login: env.login, ports });
+  const client = createPixivClient({ origin: env.fakeP.origin });
+  const facts = [];
+  const saved = new Map();
+  const refresh = createStartupRefresh({
+    db: env.db, login: env.login, authorization: auth.pixivAuthorization, pool,
+    clients: () => ({
+      fetchProfileAll(uid, { cookies: grant, egress }) {
+        assert.deepEqual(egress, { kind: 'port', port });
+        return client.fetchProfileAll(uid, { cookies: grant });
+      },
+    }),
+    governor: {
+      readResponse: (_, key) => saved.get(key),
+      writeResponse: (_, key, value) => saved.set(key, { value }),
+    },
+    publish: (fact) => facts.push(fact), journal: { append: (fact) => facts.push(fact) },
+  });
+
+  await auth.qualifyPixivPorts(port);
+  const blocked = await refresh.startRound().done;
+  assert.deepEqual(blocked.pending, [{ accountUid: '123', reason: 'no_eligible_port' }]);
+  assert.equal(env.fakeP.requests.length, 0);
+
+  nodeRefs.set(port, 'fixture-node');
+  await auth.qualifyPixivPorts(port);
+  const ready = await refresh.startRound().done;
+  assert.equal(ready.completed.length, 1);
+  assert.equal(ready.pending.length, 0);
+  assert.ok(env.fakeP.requests.some(({ path }) => path === '/ajax/user/123/profile/all'));
+  assert.equal(saved.size, 1);
+  assert.deepEqual(facts.filter(({ type }) => type === 'refresh_round_completed')
+    .map(({ completed, pending }) => [completed, pending]), [[0, 1], [1, 0]]);
+});

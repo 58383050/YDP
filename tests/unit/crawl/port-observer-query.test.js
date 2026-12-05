@@ -254,7 +254,7 @@ test('E08 历史节点分支可达：本运行无节点证据但有历史节点 
   const history = [{ ...req(7911, 10, 'ok'), node_ref: 'safe-node-B' }];
   const v = buildPortView({
     port: 7911, rows: history, allRows: history, runStart: 100, now: 200,
-    exit: null, conflict: null, isolation: 'unknown', hasActiveWork: false,
+    exit: null, conflict: null, isolation: 'unknown', lastNode: 'safe-node-B', hasActiveWork: false,
   });
   assert.equal(v.stale, true);
   assert.equal(v.nodeRef, 'safe-node-B');
@@ -263,7 +263,7 @@ test('E08 历史节点分支可达：本运行无节点证据但有历史节点 
   const current = [{ ...req(7911, 150, 'ok'), node_ref: 'safe-node-C' }];
   const v2 = buildPortView({
     port: 7911, rows: current, allRows: current, runStart: 100, now: 200,
-    exit: null, conflict: null, isolation: 'unknown', hasActiveWork: false,
+    exit: null, conflict: null, isolation: 'unknown', currentNode: 'safe-node-C', hasActiveWork: false,
   });
   assert.equal(v2.nodeRef, 'safe-node-C');
   assert.equal(v2.nodeStale, false);

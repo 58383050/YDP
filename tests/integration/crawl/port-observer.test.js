@@ -15,8 +15,10 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createPortQualifier } from '../../../src/server/platform/port-qualification.js';
+import { createClashNodeReader } from '../../../src/server/platform/clash-node.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
+import { listenFree } from '../_listen.js';
 
 // 本地回显端点：返回指定 IPv4 文本（bad=true 时返回不可解析内容）。
 function startEcho(t, body) {
@@ -112,6 +114,93 @@ test('1098 a previously qualified port cannot be granted after account change di
   assert.equal(observer.portsView().pixiv.find((row) => row.port === 7912).exit, null);
 });
 
+test('239 current upstream node is recorded with the exit and used for qualification', async (t) => {
+  const repository = setupDb(t);
+  const pool = createPortPool();
+  const listener = await startEcho(t, '8.8.8.8');
+  const connect = net.connect;
+  t.mock.method(net, 'connect', (options, ...args) => connect(options?.port === 7911 && options.host === '127.0.0.1'
+    ? { ...options, port: listener.port } : options, ...args));
+  let selected = 'test-node';
+  const controllerCalls = [];
+  const controller = http.createServer((req, res) => {
+    controllerCalls.push([req.method, req.url, req.headers.authorization]);
+    if (req.url === '/proxies/test-node') return res.end(JSON.stringify({ name: 'test-node', type: 'Shadowsocks' }));
+    if (req.url !== '/proxies/PX-7911') return res.writeHead(404).end();
+    res.end(JSON.stringify({ name: 'PX-7911', type: 'Selector', now: selected, all: ['test-node', 'DIRECT'] }));
+  });
+  const controllerPort = await listenFree(controller);
+  t.after(() => controller.close());
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-clash-fixture-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const runtimeFile = path.join(dir, 'clash-verge.yaml');
+  fs.writeFileSync(runtimeFile, JSON.stringify({ 'external-controller': `127.0.0.1:${controllerPort}`, secret: 'fixture-key' }));
+  const observer = createPortObserver({
+    repository, pool, candidates: [7911], readNode: createClashNodeReader({ runtimeFile }),
+    isolationAccountUid: () => 'fixture',
+    probe: () => httpGet(listener.origin),
+  });
+  const input = { port: 7911, accountUid: 'fixture', cookies: 'fixture-cookie' };
+  const qualifier = createPortQualifier({
+    pool, observeExit: observer.observeExits, verifySession: async () => ({ ok: true }),
+    nodeRefs: () => observer.nodeRefs(),
+  });
+  await observer.observeExits();
+  assert.match(repository.listPortObservations({ port: 7911 })[0].node_ref, /^node-[0-9a-f]{16}$/);
+  assert.deepEqual(controllerCalls, ['PX-7911', 'test-node', 'PX-7911', 'test-node']
+    .map((name) => ['GET', `/proxies/${name}`, 'Bearer fixture-key']));
+  assert.equal((await qualifier.qualifyPort(input)).qualified, true);
+  assert.notEqual(observer.portsView().pixiv[0].status, 'pending');
+  fs.writeFileSync(runtimeFile, `external-controller: '127.0.0.1:${controllerPort}'\nsecret: fixture-key\n`);
+  selected = 'DIRECT';
+  assert.equal((await qualifier.qualifyPort(input, true)).qualified, false);
+  assert.equal(observer.portsView().pixiv[0].status, 'pending');
+  assert.equal(observer.portsView().pixiv[0].nodeStale, true);
+  assert.deepEqual(controllerCalls.at(-1), ['GET', '/proxies/PX-7911', 'Bearer fixture-key']);
+});
+
+test('239 Clash node reader resolves nested groups to the same leaf alias', async (t) => {
+  const leaf = 'same / 节点?';
+  const selections = new Map([
+    ['PX-7911', 'GROUP-A'], ['PX-7912', 'GROUP-B'],
+    ['GROUP-A', leaf], ['GROUP-B', 'GROUP-A'], ['PX-7913', leaf],
+  ]);
+  const readNode = await startNodeReader(t, selections, leaf);
+  const direct = await readNode(7913);
+  assert.match(direct, /^node-[0-9a-f]{16}$/);
+  assert.deepEqual(await Promise.all([readNode(7911), readNode(7912)]), [direct, direct]);
+});
+
+test('239 Clash node reader withholds evidence for cyclic, overdeep and missing selections', async (t) => {
+  const leaf = 'leaf';
+  const selections = new Map([
+    ['PX-7911', 'cycle'], ['cycle', 'PX-7911'],
+    ['PX-7912', 'deep-0'], ['PX-7913', 'missing'],
+  ]);
+  for (let index = 0; index < 40; index += 1) {
+    selections.set(`deep-${index}`, index === 39 ? leaf : `deep-${index + 1}`);
+  }
+  const readNode = await startNodeReader(t, selections, leaf);
+  assert.deepEqual(await Promise.all([7911, 7912, 7913].map(readNode)), [null, null, null]);
+});
+
+async function startNodeReader(t, selections, leaf) {
+  const controller = http.createServer((req, res) => {
+    const name = decodeURIComponent(req.url.slice('/proxies/'.length));
+    if (name === leaf) return res.end(JSON.stringify({ name, type: 'Shadowsocks' }));
+    const now = selections.get(name);
+    if (now === undefined) return res.writeHead(404).end();
+    res.end(JSON.stringify({ name, type: 'Selector', now, all: [now] }));
+  });
+  const port = await listenFree(controller);
+  t.after(() => controller.close());
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-clash-chain-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const runtimeFile = path.join(dir, 'clash-verge.yaml');
+  fs.writeFileSync(runtimeFile, `external-controller: 127.0.0.1:${port}\n`);
+  return createClashNodeReader({ runtimeFile });
+}
+
 test('239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口＋verified=1 行＋隔离 unique', async (t) => {
   const repository = setupDb(t);
   const pool = createPortPool();
@@ -138,7 +227,8 @@ test('239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口�
   const view = observer.portsView();
   assert.equal(view.pixiv[0].exit.ip, '8.8.8.8');
   assert.equal(view.pixiv[0].isolation, 'unique');
-  assert.equal(view.pixiv[0].status, 'unknown', '仅出口观测行（无请求行）＝无定性证据，如实未知（不冒充空闲）');
+  assert.equal(view.pixiv[0].status, 'pending', '有公网出口但无节点证据，端口待确认');
+  assert.equal(observer.portsView({ now: Date.now() + 600_000 }).pixiv[0].status, 'pending');
 });
 
 test('239 登记链②：同一出口 IP 已被他口占用＝不登记＋冲突证据行（verified=0/conflictWith）', async (t) => {
@@ -218,6 +308,7 @@ test('239/221 集成：登记行与请求链行同列进 portsView 事件列表�
     echoUrl: echo.origin,
     isolationAccountUid: () => 'acct-1',
     candidates: [7911],
+    readNode: async () => 'fixture-node',
     runStart: RUN_START,
     probe: mappedProbe(new Map([[7911, line.port]])),
   });
