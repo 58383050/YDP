@@ -35,6 +35,7 @@ export function createTestEngine(crawl, {
   fetchRecords = async () => [],
   authorization = () => ({ accountUid: 'auth-1' }),
   accountsOf = () => [],
+  isImportPending = () => false,
   pairs = { findRecord: () => null, cover: async () => ({ ok: true }), similarity: async () => ({ ok: true }) },
 } = {}) {
   return createEngine({
@@ -47,6 +48,7 @@ export function createTestEngine(crawl, {
     authorization,
     accountsOf,
     pairs,
+    isImportPending,
     clock: crawl.clock,
   });
 }

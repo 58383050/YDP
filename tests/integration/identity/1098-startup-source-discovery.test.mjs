@@ -323,3 +323,41 @@ for (const otherPlatform of [false, true]) {
     assert.deepEqual(pending(), before);
   });
 }
+
+test('1098 D multi-tag works converging on one account auto-bind; a single work stays a candidate', async (t) => {
+  const f = await fixture(t, (url) => {
+    const post = /^\/posts\/(\d+)\.json$/.exec(url)?.[1];
+    if (post) return [200, { id: Number(post), tag_string_artist: '2gong_(9ujin_) 2gong' }];
+    const tag = new URL(url, 'http://localhost').searchParams.get('search[name]');
+    return [200, [{ id: 237869, name: tag }]];
+  });
+  const seeded = await f.seed({
+    '2gong_(9ujin_)': {
+      'D_10704654 2gong_(9ujin_).png': A,
+      'D_10704709 2gong_(9ujin_).png': B,
+    },
+    single: { 'D_10705000 single.png': A },
+  });
+  const pair = seeded['2gong_(9ujin_)'];
+  const single = seeded.single;
+  await f.run();
+  assert.equal(f.repo.getArtist(pair).status, 'confirmed');
+  assert.deepEqual(f.repo.listAccounts(pair).map(({ platform, accountUid }) => [platform, accountUid]),
+    [['D', '237869']]);
+  assert.equal(f.repo.getArtist(single).status, 'pending_identity');
+  assert.deepEqual(f.candidates().map(({ artist_id, account_uid }) => [artist_id, account_uid]),
+    [[single, '237869']]);
+});
+
+test('1098 D multi-tag works pointing at different accounts stay candidates', async (t) => {
+  const f = await fixture(t, (url) => {
+    const post = /^\/posts\/(\d+)\.json$/.exec(url)?.[1];
+    if (post) return [200, { id: Number(post), tag_string_artist: post === '61' ? 'one two' : 'one' }];
+    const tag = new URL(url, 'http://localhost').searchParams.get('search[name]');
+    return [200, [{ id: tag === 'one' ? 101 : 102, name: tag }]];
+  });
+  const { artist } = await f.seed({ artist: { 'D_61 artist.png': A, 'D_62 artist.png': B } });
+  await f.run();
+  assert.equal(f.repo.getArtist(artist).status, 'pending_identity');
+  assert.deepEqual(f.candidates().map(({ account_uid }) => account_uid).sort(), ['101', '102']);
+});

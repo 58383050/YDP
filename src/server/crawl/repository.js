@@ -12,6 +12,21 @@ import { createPortObservationRepository } from './port-observation-repository.j
 
 const ACTIVE_TASK_STATES = "('queued', 'running', 'yielding')";
 const PENDING_WORK_STATES = "('candidate', 'gate_pending')";
+// CLOSING-27 F-03：未定任务状态集合的唯一声明（轮次关闭与画师发布判定共用）。
+const UNSETTLED_TASK_STATES = ['queued', 'running', 'yielding', 'failed_retryable'];
+const stateList = (states) => `(${states.map((state) => `'${state}'`).join(', ')})`;
+const UNSETTLED_TASK_STATES_SQL = stateList(UNSETTLED_TASK_STATES);
+// CLOSING-27 F-02/F-04：画师发布阻断态。进行中/让位/待重试一律阻断；queued 分两种——
+// 启动登记为已完成画师新建、尚未开始扫描的排队任务不撤销既有完成事实（GM-144），
+// 而中断恢复或失败回队的排队任务已收到执行进度（游标已持久化）或已落任务事件，
+// 其扫描未完成，必须阻断发布（GM-324 扫描期间仅存候选）。
+const ARTIST_PUBLISH_BLOCKING_SQL = `(
+  u.status IN ${stateList(UNSETTLED_TASK_STATES.filter((state) => state !== 'queued'))}
+  OR (u.status = 'queued' AND (
+    u.progress_json IS NOT NULL
+    OR EXISTS (SELECT 1 FROM crawl_task_event e WHERE e.task_id = u.id)
+  ))
+)`;
 
 export function createCrawlRepository(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
@@ -63,9 +78,44 @@ export function createCrawlRepository(db) {
     roundHasUnsettledTasks(roundId) {
       return one(
         `SELECT COUNT(*) AS n FROM crawl_task
-          WHERE round_id = ? AND status IN ('queued', 'running', 'yielding', 'failed_retryable')`,
+          WHERE round_id = ? AND status IN ${UNSETTLED_TASK_STATES_SQL}`,
         roundId,
       ).n > 0;
+    },
+    // CLOSING-27：该画师本轮已持久化扫描是否完成且可发布——须有 done 任务，
+    // 且无未完成扫描的任务（阻断口径唯一见 ARTIST_PUBLISH_BLOCKING_SQL）。
+    // 启动补发与任务收尾共用本函数判定，不另写第二份资格谓词（F-05）。
+    artistScanComplete(roundId, artistId) {
+      return one(
+        `SELECT EXISTS(
+          SELECT 1 FROM crawl_task d
+          WHERE d.round_id = ? AND d.artist_id = ? AND d.status = 'done'
+        ) AND NOT EXISTS(
+          SELECT 1 FROM crawl_task u
+          WHERE u.round_id = ? AND u.artist_id = ? AND ${ARTIST_PUBLISH_BLOCKING_SQL}
+        ) AS complete`,
+        roundId, artistId, roundId, artistId,
+      ).complete === 1;
+    },
+    // CLOSING-27：本轮登记过的画师（启动补发枚举输入，不含资格判定——资格唯一入口
+    // 仍是 artistScanComplete）。
+    listRoundArtistIds(roundId) {
+      return all(
+        'SELECT DISTINCT artist_id FROM crawl_task WHERE round_id = ? ORDER BY artist_id',
+        roundId,
+      ).map((row) => row.artist_id);
+    },
+    // CLOSING-27：可结算轮次＝未关闭且（settling 或仍有待发布行）。
+    listPublishableRounds() {
+      return all(
+        `SELECT r.* FROM crawl_round r
+          WHERE r.status != 'closed' AND (r.status = 'settling' OR EXISTS (
+            SELECT 1 FROM crawl_work w WHERE w.round_id = r.id AND w.release_state = 'gate_pending'))
+          ORDER BY r.id`,
+      );
+    },
+    listActiveRounds() {
+      return all("SELECT * FROM crawl_round WHERE status != 'closed' ORDER BY id");
     },
     hasRunningWork() {
       return one(`SELECT EXISTS(SELECT 1 FROM crawl_task WHERE status = 'running')
@@ -83,10 +133,6 @@ export function createCrawlRepository(db) {
         `SELECT COUNT(*) AS n FROM crawl_work WHERE round_id = ? AND release_state IN ${PENDING_WORK_STATES}`,
         roundId,
       ).n;
-    },
-    // 发布判定输入（engine.afterTask）：全部 settling 轮（他轮重试成功也要兑现本轮残留）。
-    listRoundsByStatus(status) {
-      return all('SELECT * FROM crawl_round WHERE status = ? ORDER BY id', status);
     },
     // 248/435 批次口径：同 batch_id 的全部轮次（批次去重累计的范围＝一个可靠身份批次）。
     listRoundsByBatch(batchId) {

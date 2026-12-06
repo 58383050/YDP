@@ -24,6 +24,8 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets
   const candidates = new Map();
   let verified = sufficient;
   for (const [index, result] of results.entries()) {
+    // 单作多标签（别名/合绘）不再一票否决：同一作品解析出的账号仍须唯一；
+    // 跨作品的同账号共识由下方 consensus 承担（用户 2026-12-06 CLOSING-27）。
     verified &&= !result.retry && result.outcome === 'ok' && result.candidates.length === 1
       && result.candidates[0].strength === 'strong';
     for (const candidate of result.candidates) {
@@ -35,7 +37,11 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets
       candidates.set(accountUid, { ...candidate, artistId, evidence });
     }
   }
-  if (verified && candidates.size === 1 && !repo.hasBindingRemoval(artistId, source)) {
+  const resolved = results.filter((result) => !result.retry && result.candidates.length === 1);
+  const consensus = sufficient && resolved.length >= 2
+    && results.every((result) => !result.retry && result.outcome === 'ok' && result.candidates.length <= 1)
+    && candidates.size === 1;
+  if ((verified || consensus) && candidates.size === 1 && !repo.hasBindingRemoval(artistId, source)) {
     const [[accountUid, only]] = candidates;
     const uniquelyOwned = samples.every((work) => {
       const owners = libraryRepo.artistIdsForWork(work);

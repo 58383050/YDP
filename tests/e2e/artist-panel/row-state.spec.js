@@ -232,6 +232,21 @@ test('508 来源组两档布局：宽度足够与主行同行，真实溢出时�
   ]);
 });
 
+test('CLOSING-27 来源组（Y/D/P 与 ＋）贴行最右侧：同行与换行两档', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  for (const seed of [seeds.scan, seeds.wide]) {
+    const geom = await page.getByTestId(`artist-row-${rowKey(seed.artistId)}`).evaluate((el) => {
+      const row = el.getBoundingClientRect();
+      const paddingRight = parseFloat(getComputedStyle(el).paddingRight);
+      const sources = el.querySelector('.artist-row__sources').getBoundingClientRect();
+      return { contentRight: row.right - paddingRight, sourcesRight: sources.right };
+    });
+    expect(Math.abs(geom.sourcesRight - geom.contentRight)).toBeLessThanOrEqual(1);
+  }
+});
+
 test('26 悬停显示已知其他名称：title 列出曾用/其他平台名，当前名与省略文本不被改写', async ({ page }) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);

@@ -1,4 +1,5 @@
 import { stage } from './scheduler.js';
+import { createPublishing } from './publishing.js';
 // 执行编排（seq 615/621/626/632/1032/1033/1038 落点 E；方案 §8.2/§8.3）。
 // 职责：任务执行循环（取数→统一准入→候选→逐对配对→进度持久化）、任务调度 drain、
 // 重扫队列执行编排（626 等增量、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
@@ -30,6 +31,10 @@ export function createEngine({
   // task-view.js 只把 type 投影到顶层，UI 只经 failureLabel 取标签，不在投影层二次判定。
   // 本批无「原图下载」执行路径，不设 original 阶段/标签（F04 不留不可达分支）；
   // 261-10「原图下载」按未实现登记去向（见 m6-fix-r3.md 未改清单），不以标签冒充已实现。
+
+  // 发布/结算编排按功能边界拆入 publishing.js（CLOSING-27 F-05）：资格判定、逐画师发布、
+  // 入流与关轮只有一个权威入口，启动补发与任务收尾共用；导入暂停随同一入口。
+  const publishing = createPublishing({ repository, gates, rounds, isImportPending });
 
   // recordFetcher 为 P 走授权身份与端口池，为 D/Y 走各自的固定出口。
   async function fetchRecordsFor(account) {
@@ -125,7 +130,7 @@ export function createEngine({
         const { workId, source, sourcePid, resolution, pageKey } = detail;
         await processPair(repository.getTask(taskId), { workId, source, sourcePid, resolution, pageKey });
       }
-      settlePublishing();
+      publishing.settle();
     });
   }
 
@@ -187,7 +192,7 @@ export function createEngine({
         return true;
       }));
       if (!finished) return;
-      afterTask(task);
+      publishing.afterTask(task);
     } catch (err) {
       // 615：单画师失败不卡其余画师——本任务置失败可重试，控制权交还调度 drain；
       // 且任何异常都不得逃出本函数（runTasks / enqueueRescan 的调用方正常返回）。
@@ -201,28 +206,6 @@ export function createEngine({
     }
   }
 
-  // 任务收尾：该轮再无未定任务（进行中/排队/让位/可重试都不存在）→ 扫描完毕 → 统一入待发布集合；
-  // 发布判定（636/637 唯一权威）对所有 settling 轮统一执行——跨轮最新回执与复用判定同口径，
-  // 他轮重试成功（GM-325）也要在本轮发布判定中兑现旧轮残留（不能只跳过不兑现）；
-  // 轮次空闲即关闭（638 残留不关闭）。
-  // R5-B01：函数体含两处「取数」查询（roundHasUnsettledTasks / listRoundsByStatus），
-  // 非通体写操作，故不整体 stage 包裹——查询失败仍按无阶段意外落 null／「未知」。
-  // 只对三个确定写调用各自 stage('save')：发布集合(markScanComplete)、入流(applySimilarity)、
-  // 结算/快照/关轮(closeIfIdle)。写点失败经同一 try 交唯一写者 failRetryable 落 save。
-  function afterTask(task) {
-    if (!repository.roundHasUnsettledTasks(task.round_id)) {
-      stage('save', () => gates.markScanComplete(task.round_id));
-    }
-    settlePublishing();
-  }
-
-  function settlePublishing() {
-    for (const round of repository.listRoundsByStatus('settling')) {
-      stage('save', () => gates.applySimilarity(round.id));
-      stage('save', () => rounds.closeIfIdle(round.id));
-    }
-  }
-
   // 任务调度 drain：按三档逐个取任务执行。让位（yielding）任务由 claimNext 直接参与优先级
   // 选择（档位升序、同档 id 序）：高档结束后下一次认领即接续让位任务，先于更低档排队任务
   // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
@@ -233,6 +216,7 @@ export function createEngine({
     requested = true;
     taskDrain ??= Promise.resolve().then(async () => {
       try {
+        publishing.promoteSettledArtists();
         do {
           requested = false;
           await drainTasks();
