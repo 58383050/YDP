@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { SOURCE_ORDER, createUnconnectedSources } from '../../../src/server/misc-search/sources.js';
+import { SOURCE_ORDER, createDefaultSources } from '../../../src/server/misc-search/sources.js';
 import { searchImage } from '../../../src/server/misc-search/search-image.js';
 
 function fakeSource(id, respond) {
@@ -61,14 +61,14 @@ test('522 顺序是数据不是分支：换顺序只换调用次序，判定逻�
   assert.equal(record.status, 'verified');
 });
 
-test('522 生产默认来源未接入：不传来源即零外连、如实回报', async () => {
-  const sources = createUnconnectedSources();
+test('522 默认来源按配置顺序，未接入和缺文件各报实际原因', async () => {
+  const sources = createDefaultSources();
   assert.deepEqual(sources.map((source) => source.id), ['yande', 'iqdb', 'saucenao']);
   const record = await searchImage({ image: { path: 'c.png' } });
   assert.deepEqual(record.attempts.map((attempt) => attempt.sourceId), ['yande', 'iqdb', 'saucenao']);
   for (const attempt of record.attempts) {
-    assert.equal(attempt.status, 'unavailable');
-    assert.equal(attempt.reason, 'not_connected');
+    assert.equal(attempt.status, attempt.sourceId === 'iqdb' ? 'error' : 'unavailable');
+    assert.equal(attempt.reason, attempt.sourceId === 'iqdb' ? 'image_unreadable' : 'not_connected');
     assert.deepEqual(attempt.candidates, []);
   }
   assert.equal(record.status, 'failed');
@@ -76,7 +76,7 @@ test('522 生产默认来源未接入：不传来源即零外连、如实回报'
   assert.deepEqual(record.notQueried, []);
 });
 
-test('522 杂图搜图模块不含任何网络能力（静态守卫）', () => {
+test('522 杂图搜图模块沿用共享传输，无独立出网实现', () => {
   const dir = fileURLToPath(new URL('../../../src/server/misc-search/', import.meta.url));
   const files = readdirSync(dir).filter((name) => name.endsWith('.js'));
   assert.ok(files.length > 0, '模块目录为空');

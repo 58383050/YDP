@@ -240,25 +240,27 @@ async function resolveNamedWork(platform, workId, client, verification) {
     const res = await requestMetadata(verification, (options) =>
       client.fetchPostTags({ id: workId, ...options, ...(verification && { verifyId: true }) }));
     if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
-    return resolveNames({
+    const found = await resolveNames({
       platform,
       names: artistNamesFromTagMap(res.tags),
       client,
       evidenceUrl: `${client.origin}/post/show/${workId}`,
       verification,
     });
+    return verification ? { ...found, work: res.work } : found;
   }
   const res = await requestMetadata(verification, (options) =>
     client.fetchPost(workId, verification ? { ...options, verifyId: true } : options));
   if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
   const names = String(res.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
-  return resolveNames({
+  const found = await resolveNames({
     platform,
     names,
     client,
     evidenceUrl: `${client.origin}/posts/${workId}`,
     verification,
   });
+  return verification ? { ...found, work: res.work } : found;
 }
 
 // Y/D 作者标签：按名字精确匹配画师记录；标签页是该站点的画师归属面。

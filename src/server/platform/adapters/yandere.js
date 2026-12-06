@@ -72,7 +72,7 @@ export function createMoebooruClient({ origin, headers }) {
       if (pid != null) q.set('pid', String(pid));
       q.set('limit', String(limit));
       const res = await getJson(`/post.json?${q}`, egress);
-      if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
+      if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
       // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
       const list = Array.isArray(res.body) ? res.body : Array.isArray(res.body?.posts) ? res.body.posts : [];
       const queryTypes = !Array.isArray(res.body) && res.body?.tags && typeof res.body.tags === 'object'
@@ -119,7 +119,11 @@ export function createMoebooruClient({ origin, headers }) {
       if (!verifyId) return { ok: true, outcome: res.outcome, tags };
       const matches = Array.isArray(posts) ? posts.filter((post) => String(post?.id) === String(id)) : [];
       if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
-      return { ok: true, outcome: res.outcome, tags: tagFactsOf(matches[0].tags, tags).tagTypes };
+      const [post] = matches;
+      return {
+        ok: true, outcome: res.outcome, tags: tagFactsOf(post.tags, tags).tagTypes,
+        work: { originUrl: post.source ?? null, contentKey: post.md5 ?? null, fileUrl: post.file_url ?? null },
+      };
     },
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);

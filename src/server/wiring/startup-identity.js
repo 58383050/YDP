@@ -1,8 +1,12 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { discoverPendingIdentities } from '../identity/startup-discovery.js';
 import { resolveIdentifyInput } from '../identity/input-resolve.js';
+import { createDefaultSources } from '../misc-search/sources.js';
+import { httpGet } from '../platform/http-get.js';
 import { isLineFault } from '../platform/network-health.js';
-import { parseRetryAfterMs } from '../platform/failure.js';
+import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 import { LIMITS } from '../platform/limits.js';
 import { IDENTIFY_ID_TYPES } from '../../shared/identify-id.js';
@@ -13,13 +17,46 @@ const WORK_FIELD = Object.freeze(Object.fromEntries(
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
+function createYandeImageSearch(libraryRepo, searchSources) {
+  const iqdb = searchSources.find(({ id }) => id === 'iqdb');
+  return async ({ relPath }) => {
+    const response = await iqdb.query({ path: join(libraryRepo.getConfig().libraryRoot, relPath) });
+    return response.candidates.map(({ workId }) => workId);
+  };
+}
+
 export function discoverPendingArtists({
   identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish,
   wait = (ms) => delay(ms, undefined, { ref: false }),
+  searchSources = createDefaultSources(), searchYandeImages = createYandeImageSearch(libraryRepo, searchSources),
+  fetchGet = httpGet,
 }) {
   const pausedSources = new Set();
   let retryAfter = 0;
   let nextRequestAt = 0;
+  function shouldRetry(source, result, outcome) {
+    const pause = ['no_eligible_port', 'requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
+    const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
+    if (pause || delayMs > 0) {
+      pausedSources.add(source);
+      retryAfter = Math.max(retryAfter, delayMs);
+      return true;
+    }
+    return isLineFault(outcome) || ['cancelled', 'error', 'wrong_endpoint'].includes(outcome)
+      || /^http_5\d\d$/.test(outcome);
+  }
+
+  const yandeLinks = new Map();
+  async function findYande(pid, isCurrent) {
+    const known = yandeLinks.get(pid);
+    if (known) return known;
+    if (pausedSources.has('Y')) return UNAVAILABLE;
+    const result = await clientFor('Y').fetchPosts({ tags: `source:*${pid}*`, limit: 100, egress: auxiliaryEgressOf('Y') });
+    if (!isCurrent()) return CANCELLED;
+    if (shouldRetry('Y', result, result.outcome)) return { ...result, retry: true };
+    yandeLinks.set(pid, result);
+    return result;
+  }
   async function lookup({ source, id }, batchCount, isCurrent) {
     if (pausedSources.has(source)) return UNAVAILABLE;
     const accountUid = source === 'P' ? (await pixivAuthorization())?.accountUid : undefined;
@@ -53,20 +90,36 @@ export function discoverPendingArtists({
           outcome = result.outcome;
         }
         if (!isCurrent()) return CANCELLED;
-        const pause = ['no_eligible_port', 'requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
-        const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
-        if (pause || delayMs > 0) {
-          pausedSources.add(source);
-          retryAfter = Math.max(retryAfter, delayMs);
-          retry = true;
-        } else if (isLineFault(outcome) || ['cancelled', 'error', 'wrong_endpoint'].includes(outcome)
-          || /^http_5\d\d$/.test(outcome)) {
-          retry = true;
-        }
+        if (shouldRetry(source, result, outcome)) retry = true;
         return result ?? { ok: false, outcome };
       },
     });
     return { ...found, retry };
+  }
+
+  async function readPixivLink(url) {
+    const res = await fetchGet(url, { timeoutMs: 10000 });
+    const outcome = outcomeFromResponse(res, { verifyEndpoint: false });
+    return {
+      finalUrl: res.finalUrl,
+      ok: outcome === 'ok',
+      retry: shouldRetry('P', { retryAfter: res.headers.retryAfter }, outcome),
+    };
+  }
+
+  function readLocalImage(relPath) {
+    return readFile(join(libraryRepo.getConfig().libraryRoot, relPath));
+  }
+
+  async function readYandeImage(fileUrl) {
+    const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
+    const res = await fetchGet(url, { timeoutMs: 15000, binary: true, egress: auxiliaryEgressOf('Y') });
+    // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
+    const outcome = outcomeFromResponse(res, { verifyEndpoint: false });
+    return {
+      bytes: outcome === 'ok' ? res.body : null,
+      retry: shouldRetry('Y', { retryAfter: res.headers.retryAfter }, outcome),
+    };
   }
 
   async function waitForRetry(attempt) {
@@ -76,5 +129,8 @@ export function discoverPendingArtists({
     retryAfter = 0;
     pausedSources.clear();
   }
-  return discoverPendingIdentities({ identityRepo, libraryRepo, lookup, publish, waitForRetry });
+  return discoverPendingIdentities({
+    identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
+    readLocalImage, readYandeImage, publish, waitForRetry,
+  });
 }

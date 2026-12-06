@@ -46,9 +46,9 @@ export function classifyOutcome(outcome) {
 // 通道结果 → 观测名的唯一映射（§11 行 9/10/11：解析与故障共用同一 http-get 结果与同一故障分类器）。
 // 传输错误沿用 errorKind（timeout/connection/read_failed）；源站授权/限流（403/429/401）、
 // 登录态（x-requires-login）与出口故障在消费侧由此区分（行 11：源站资源授权 vs 出口故障可区分）。
-export function outcomeFromResponse(res) {
+export function outcomeFromResponse(res, { verifyEndpoint = true } = {}) {
   // 只接受正确端点的响应：跟随重定向落到别的端点（origin 或 pathname 变了）即不产业务结论。
-  if (res.wrongEndpoint) return 'wrong_endpoint';
+  if (verifyEndpoint && res.wrongEndpoint) return 'wrong_endpoint';
   if (res.errorKind) return res.errorKind;
   if (res.headers.requiresLogin) return 'requires_login';
   // 835 F-07：只有 2xx 携带 CF 挑战时才改写为受限临时故障（http_403，属既有 TEMPORARY），

@@ -1,12 +1,11 @@
 // B09 第二段域装配：杂图搜图 = 目录只读枚举 + 逐图三站编排 + 结果页视图 + 020 持久化。
 // 对外只交五个生产消费面：createBatch / list / advance / read / close（HTTP 唯一消费者）。
 // 依赖单向：本文件 → misc-search/*（枚举、编排、视图、仓库）；misc-search/* 不反向 import 本文件或 HTTP。
-// 三站默认仍走 createUnconnectedSources()（生产零外连）；来源由组合根注入，本层不建客户端、不发请求。
 import { createMiscSearchRepository } from '../misc-search/repository.js';
 import { enumerateImages, contentHashOrNull } from '../misc-search/enumerate.js';
 import { createResultView } from '../misc-search/view.js';
 import { searchImage } from '../misc-search/search-image.js';
-import { createUnconnectedSources } from '../misc-search/sources.js';
+import { createDefaultSources } from '../misc-search/sources.js';
 import { createAdvance } from '../misc-search/advance.js';
 import { createImageReader, absoluteImagePath } from '../misc-search/image-bytes.js';
 import { badRequest, notFound } from '../errors.js';
@@ -21,7 +20,7 @@ function requireImageId(value) {
   return value;
 }
 
-export function createMiscSearchDomain({ db, identityRepo, sources = createUnconnectedSources(), fsOps, clock }) {
+export function createMiscSearchDomain({ db, identityRepo, sources = createDefaultSources(), fsOps, clock }) {
   // 读面与服务端推进共用同一份「当前内容指纹」来源：canContinue 因此不会只看快照而漏掉内容漂移。
   const repository = createMiscSearchRepository(db, {
     clock,

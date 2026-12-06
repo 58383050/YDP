@@ -17,14 +17,14 @@ import { createStreamHandlers } from '../../../src/web/shell/stream-wiring.js';
 import { libraryFixture, makeFolder } from '../library/_fixture.js';
 import { listenFree } from '../_listen.js';
 
-export async function fixture(t, respond, { noPixiv = false, ...options } = {}) {
+export async function fixture(t, respond, { noPixiv = false, crossSource = false, ...options } = {}) {
   const { db, services, libraryRoot, routes } = libraryFixture(t);
   const requests = [];
   const source = http.createServer(async (req, res) => {
     requests.push(req.url);
     const [status, body, headers] = await respond(req.url);
     res.writeHead(status, { 'content-type': 'application/json', ...headers });
-    res.end(JSON.stringify(body));
+    res.end(Buffer.isBuffer(body) ? body : JSON.stringify(body));
   });
   const origin = `http://127.0.0.1:${await listenFree(source)}`;
   t.after(() => source.close());
@@ -75,16 +75,18 @@ export async function fixture(t, respond, { noPixiv = false, ...options } = {}) 
   const egress = [];
   const poolCalls = [];
   for (const [platform, methods] of Object.entries({
-    P: ['fetchIllust'], D: ['fetchPost', 'fetchArtist'], Y: ['fetchPostTags', 'fetchArtist'],
+    P: ['fetchIllust'], D: ['fetchPost', 'fetchArtist'], Y: ['fetchPostTags', 'fetchPosts', 'fetchArtist'],
   })) {
     const client = platformClient(platform);
     for (const method of methods) {
       const request = client[method].bind(client);
       t.mock.method(client, method, (input, opts = {}) => {
-        const route = method === 'fetchPostTags' ? input.egress : opts.egress;
+        if (method === 'fetchPosts' && !crossSource) return { ok: true, works: [] };
+        const queryOptions = method === 'fetchPostTags' || method === 'fetchPosts';
+        const route = queryOptions ? input.egress : opts.egress;
         egress.push([platform, route?.port]);
         const direct = { egress: { kind: 'direct' } };
-        return method === 'fetchPostTags'
+        return queryOptions
           ? request({ ...input, ...direct }) : request(input, { ...opts, ...direct });
       });
     }
@@ -94,7 +96,7 @@ export async function fixture(t, respond, { noPixiv = false, ...options } = {}) 
     identityRepo: repo, libraryRepo: services.repo, clientFor: platformClient,
     pool: { run: (task, fn) => { poolCalls.push(task); return pool.run(task, fn); } },
     pixivAuthorization: () => noPixiv ? null : { accountUid: 'fixture' },
-    publish: (event) => events.push(event), ...options,
+    publish: (event) => events.push(event), searchYandeImages: async () => [], ...options,
   });
   const seed = async (folders) => {
     for (const [name, files] of Object.entries(folders)) makeFolder(libraryRoot, name, files);
@@ -103,7 +105,7 @@ export async function fixture(t, respond, { noPixiv = false, ...options } = {}) 
   };
   const candidates = () => createCandidateReads(db).listPending().map(({ id }) => repo.getCandidate(id));
   return { db, repo, crawl, rounds, startup, history, wakeups, fetched, run, seed, candidates, events, requests, routes,
-    libraryRoot,
+    libraryRoot, origin,
     egress, poolCalls, taskReads };
 }
 

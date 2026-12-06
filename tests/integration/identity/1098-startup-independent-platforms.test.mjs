@@ -116,10 +116,15 @@ for (const format of ['platform', 'lifetime', 'legacy']) {
 }
 
 test('1098 an existing manual Y binding leaves other sources discoverable at startup', async (t) => {
-  const f = await fixture(t, (url) => pixiv(url));
+  const f = await fixture(t, (raw) => {
+    const url = new URL(raw, 'http://localhost');
+    if (url.pathname !== '/post.json') return pixiv(raw);
+    const id = url.searchParams.get('tags').slice(3);
+    return [200, { posts: [{ id }] }];
+  });
   const { artist } = await f.seed({ artist: { ...pWorks, ...yWorks } });
   writeBinding(f.repo, { artistId: artist, platform: 'Y', accountUid: '711' });
   await f.run();
   assert.deepEqual(accounts(f, artist), [['Y', '711', 'manual'], ['P', '610', 'auto']]);
-  assert.deepEqual(f.requests, ['/ajax/illust/61', '/ajax/illust/62']);
+  assert.deepEqual(f.requests.filter((url) => url.startsWith('/ajax/')), ['/ajax/illust/61', '/ajax/illust/62']);
 });

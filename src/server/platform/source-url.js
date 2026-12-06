@@ -238,3 +238,11 @@ export function workLinkOf(input) {
   return null;
 }
 
+// A short link supplies a PID to check, and the normalized URL to request.
+export function pixivShortLinkOf(input) {
+  const url = asUrl(input);
+  if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null;
+  const artwork = artworkFromUrl(url);
+  return artwork?.lead ? { url: url.href, workId: artwork.pid } : null;
+}
+

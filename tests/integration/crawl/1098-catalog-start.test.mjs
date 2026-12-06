@@ -124,6 +124,12 @@ function fixtureTransport(origin, exits) {
           ? { ok: true, status: 200, body: exits[port] }
           : { ok: false, status: 0, errorKind: 'connection' };
       }
+      const target = new URL(url);
+      if (port === 8377 && target.hostname === 'yande.re' && target.pathname === '/post.json'
+        && target.searchParams.get('tags')?.startsWith('source:')) {
+        // A temporarily unavailable supplement must not block local Pixiv evidence.
+        return { ok: false, status: 503, headers: {} };
+      }
       if (String(url).startsWith(${JSON.stringify(origin + '/')}) && exits[port]) {
         return actual(url, { ...options, egress: { kind: 'direct' } });
       }

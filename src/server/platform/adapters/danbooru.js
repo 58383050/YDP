@@ -96,7 +96,10 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
       return {
         ok: true,
         outcome: res.outcome,
-        work: { artistTag: typeof post.tag_string_artist === 'string' ? post.tag_string_artist.trim() : '' },
+        work: {
+          artistTag: typeof post.tag_string_artist === 'string' ? post.tag_string_artist.trim() : '',
+          ...(verifyId && { originUrl: post.source ?? null }),
+        },
       };
     },
     async fetchArtist(name, { egress } = {}) {

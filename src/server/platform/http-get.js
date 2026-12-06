@@ -16,7 +16,7 @@
 // 调用方白名单见 tests/unit/platform/egress-whitelist.test.js（每批登记）。
 // egress 的隧道实现用 undici ProxyAgent（HTTP CONNECT，支持 https 目标）——传输层选型属
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
-import { Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
+import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
@@ -69,7 +69,15 @@ function dispatcherFor(url, egress) {
   return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
 }
 
-export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}) {
+export function httpGet(url, options) {
+  return request(url, options);
+}
+
+export function httpPostForm(url, fields, { timeoutMs }) {
+  return request(url, { timeoutMs }, fields);
+}
+
+async function request(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}, fields) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
@@ -78,10 +86,17 @@ export async function httpGet(url, { timeoutMs = 5000, headers, egress, binary =
     let res;
     try {
       const dispatcher = dispatcherFor(url, egress);
+      const options = { signal: controller.signal, headers, redirect: 'follow' };
+      if (fields) {
+        // Each fetch implementation recognizes only its own FormData objects.
+        const form = dispatcher ? new UndiciFormData() : new FormData();
+        for (const field of fields) form.append(...field);
+        Object.assign(options, { method: 'POST', body: form, redirect: 'error' });
+      }
       if (dispatcher) {
-        res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
+        res = await undiciFetch(url, { ...options, dispatcher });
       } else {
-        res = await fetch(url, { signal: controller.signal, redirect: 'follow', headers });
+        res = await fetch(url, options);
       }
     } catch (err) {
       const connectionCode = err?.cause?.code ?? err?.cause?.errors?.[0]?.code ?? err?.code;

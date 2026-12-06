@@ -37,6 +37,8 @@ const EGRESS_WHITELIST = new Set([
   'src/server/download/transfer.js',
   // B06 M3：普通封面缺失时远端取图（seq 742/750），经唯一出网点 binary 读法。
   'src/server/cover/fetcher.js',
+  'src/server/misc-search/iqdb.js', // 1098：IQDB 图片或 URL 查询经同一传输边界。
+  'src/server/wiring/startup-identity.js', // 1098：启动发现解短链与核验候选图，经唯一出网点。
   'src/server/wiring/startup-artist-rename.js', // B12 M3：组合根装配 R-07 探测入口（唯一出网点经本白名单登记）。
   'src/server/wiring/download-domain.js', // B12 M5：组合根装配 946 作品级存在性探测（唯一出网点经本白名单登记）。
 ]);

@@ -1,25 +1,28 @@
 import path from 'node:path';
 import { autoAssociate, LOCAL_WORK_EVIDENCE } from './binding.js';
 import { parseFileWork } from '../library/naming.js';
+import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
 
 const WORKS_PER_SOURCE = 2;
 
-function sampleWorks(files, boundSources) {
+function localWorks(files) {
   const sources = new Map();
   for (const file of files) {
     if (!file.present) continue;
     const work = parseFileWork(path.basename(file.rel_path));
-    if (!work || boundSources.has(work.source)) continue;
-    const ids = sources.get(work.source) ?? new Set();
-    if (ids.size < WORKS_PER_SOURCE) ids.add(work.sourcePid);
+    if (!work) continue;
+    const ids = sources.get(work.source) ?? new Map();
+    if (!ids.has(work.sourcePid)) {
+      ids.set(work.sourcePid, { source: work.source, id: work.sourcePid, relPath: file.rel_path, contentKey: file.contentKey });
+    }
     sources.set(work.source, ids);
   }
-  return [...sources].map(([source, ids]) => ({ source, samples: [...ids].map((id) => ({ source, id })) }));
+  return sources;
 }
 
-function reconcileSource(repo, libraryRepo, artistId, { source, samples, results }, existing) {
+function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets = [], results, sufficient = true }, existing) {
   const candidates = new Map();
-  let verified = true;
+  let verified = sufficient;
   for (const [index, result] of results.entries()) {
     verified &&= !result.retry && result.outcome === 'ok' && result.candidates.length === 1
       && result.candidates[0].strength === 'strong';
@@ -27,7 +30,8 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, results
       const { accountUid } = candidate;
       const evidence = candidates.get(accountUid)?.evidence
         ?? candidate.evidence.filter((item) => item.kind === 'catalog_tag');
-      evidence.push({ kind: LOCAL_WORK_EVIDENCE.candidate, workId: samples[index].id, url: result.workUrl });
+      const anchor = samples[index];
+      evidence.push({ kind: LOCAL_WORK_EVIDENCE.candidate, source: anchor.source, workId: anchor.id, url: result.workUrl });
       candidates.set(accountUid, { ...candidate, artistId, evidence });
     }
   }
@@ -37,7 +41,11 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, results
       const owners = libraryRepo.artistIdsForWork(work);
       return owners.size === 1 && owners.has(artistId);
     });
-    if (uniquelyOwned
+    const targetsUncontested = targets.every((target) => {
+      const owners = libraryRepo.artistIdsForWork(target);
+      return owners.size === 0 || (owners.size === 1 && owners.has(artistId));
+    });
+    if (uniquelyOwned && targetsUncontested
       && existing.every((row) => row.status === 'pending' && row.account_uid === accountUid)
       && repo.listAccountsByPlatformUid(source, accountUid).length === 0) {
       const evidence = only.evidence.map((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate
@@ -75,45 +83,99 @@ function reconcile(repo, libraryRepo, artistId, completedSources) {
   });
 }
 
-export async function discoverPendingIdentities({ identityRepo, libraryRepo, lookup, publish, waitForRetry }) {
+async function collectBatches({
+  works, bound, lookup, readPixivLink, findYande, searchYandeImages,
+  readLocalImage, readYandeImage, isCurrent,
+}) {
+  const batches = [];
+  const booru = [];
+  const pixiv = works.get('P');
+  let retry = false;
+  for (const [source, local] of works) {
+    if (!isCurrent()) return null;
+    const readsLinks = (source === 'Y' || source === 'D') && !bound.has('P');
+    if (bound.has(source) && !readsLinks) continue;
+    const samples = [...local.values()].slice(0, readsLinks ? local.size : WORKS_PER_SOURCE);
+    const results = [];
+    for (const work of samples) {
+      if (!isCurrent()) return null;
+      results.push(await lookup(work));
+    }
+    retry ||= results.some((result) => result.retry);
+    if (readsLinks) booru.push({ samples, results });
+    if (!bound.has(source)) batches.push({ source, samples: samples.slice(0, WORKS_PER_SOURCE), results: results.slice(0, WORKS_PER_SOURCE) });
+  }
+  if (!isCurrent()) return null;
+
+  const linked = booru.length > 0
+    ? await pixivBacklinks({ groups: booru, lookup, readPixivLink, isCurrent })
+    : null;
+  if (booru.length > 0 && !linked) return null;
+  const direct = batches.find(({ source }) => source === 'P');
+  if (linked) {
+    retry ||= linked.retry;
+    if (linked.samples.length > 0) {
+      if (direct) {
+        direct.samples.push(...linked.samples);
+        direct.results.push(...linked.results);
+        direct.targets = linked.targets;
+        // Direct P evidence keeps its existing threshold. Verified link contradictions still enter the same arbitration.
+        direct.sufficient = !linked.retry;
+      } else {
+        batches.push(linked);
+      }
+    } else if (direct && linked.retry) {
+      // A pending Y/D read can still hide a conflicting Pixiv owner: P must not confirm this round.
+      direct.sufficient = false;
+    }
+  }
+  if (works.size === 1 && pixiv && !bound.has('Y') && isCurrent()) {
+    const supplemented = await yandeBacklinks({
+      samples: [...pixiv.values()].slice(0, WORKS_PER_SOURCE), lookup, findYande, searchYandeImages,
+      readPixivLink, readLocalImage, readYandeImage, isCurrent,
+    });
+    retry ||= supplemented.retry;
+    batches.push(supplemented);
+  }
+  return isCurrent() ? { batches, retry } : null;
+}
+
+export async function discoverPendingIdentities({
+  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
+  readLocalImage, readYandeImage, publish, waitForRetry,
+}) {
   const completed = new Map();
   let pending = identityRepo.listArtists()
     .map(({ id }) => ({
       id, lifetime: identityRepo.getArtistLifetime(id),
-      sources: sampleWorks(libraryRepo.listFiles(id), boundSources(identityRepo, id)),
+      works: localWorks(libraryRepo.listFiles(id)),
     }))
-    .filter(({ sources }) => sources.length > 0);
-  const batchCount = new Set(pending.flatMap(({ sources }) => sources.flatMap(({ samples }) =>
-    samples.map(({ source, id }) => `${source}:${id}`)))).size;
+    .filter(({ works }) => works.size > 0);
+  const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, samples]) =>
+    [...samples.keys()].slice(0, WORKS_PER_SOURCE).map((id) => `${source}:${id}`)))).size;
 
   for (let attempt = 0; pending.length > 0; attempt++) {
     const deferred = [];
     const requested = new Map();
-    artists: for (const { id, lifetime, sources } of pending) {
+    for (const artist of pending) {
+      const { id, lifetime, works } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) continue;
-      const bound = boundSources(identityRepo, id);
-      const next = [];
-      const batches = [];
-      for (const group of sources) {
-        if (bound.has(group.source)) continue;
-        const results = [];
-        for (const work of group.samples) {
-          const workKey = `${work.source}:${work.id}`;
-          let result = completed.get(workKey) ?? requested.get(workKey);
-          if (!result) {
-            result = await lookup(work, batchCount, isCurrent);
-            // Requests are the only yield points before the synchronous reconciliation transaction.
-            if (!isCurrent()) continue artists;
-            (result.retry ? requested : completed).set(workKey, result);
-          }
-          results.push(result);
-        }
-        if (results.some((result) => result.retry)) next.push(group);
-        batches.push({ ...group, results });
+      async function read(work) {
+        const workKey = `${work.source}:${work.id}`;
+        const cached = completed.get(workKey) ?? requested.get(workKey);
+        if (cached) return cached;
+        const result = await lookup(work, batchCount, isCurrent);
+        if (isCurrent()) (result.retry ? requested : completed).set(workKey, result);
+        return result;
       }
-      if (next.length > 0) deferred.push({ id, lifetime, sources: next });
-      if (reconcile(identityRepo, libraryRepo, id, batches)) publish({ kind: 'identity' });
+      const result = await collectBatches({
+        works, bound: boundSources(identityRepo, id), lookup: read,
+        readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
+      });
+      if (!result) continue;
+      if (result.retry) deferred.push(artist);
+      if (reconcile(identityRepo, libraryRepo, id, result.batches)) publish({ kind: 'identity' });
     }
     if (deferred.length === 0) return;
     pending = deferred;
