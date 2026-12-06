@@ -40,6 +40,28 @@ test('1032 抓取任务的请求一律以 background tier 过池（G04 后台持
   assert.equal(works[0].source, 'P');
 });
 
+test('1098 crawl catalog routes D and Y through their platform exits', async (t) => {
+  for (const [platform, accountUid, port] of [['D', '123', 7907], ['Y', 'artist_tag', 8377]]) {
+    const crawl = setupCrawl(t);
+    const fetcher = createRecordFetcher({
+      auxiliaryEgressOf: (source) => ({ kind: 'port', port: source === 'D' ? 7907 : 8377 }),
+      clients: () => ({
+        fetchPosts: async ({ egress }) => egress?.port === port
+          ? { ok: true, works: [{ sourcePid: '123', width: 640, height: 640 }] }
+          : { ok: false, outcome: 'connection' },
+      }),
+    });
+    const engine = createTestEngine(crawl, {
+      accountsOf: () => [{ platform, accountUid, firstFullDone: 1 }],
+      fetchRecords: fetcher.fetchAccountRecords,
+    });
+    const round = crawl.rounds.ensureStartupRound();
+    const { task } = crawl.scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
+    await engine.executeTask(task);
+    assert.equal(crawl.repository.getTask(task.id).status, 'done', platform);
+  }
+});
+
 test('615 批量抓取多位画师时某一画师失败不能卡住其余画师；失败任务之后再重试成功', async (t) => {
   const crawl = setupCrawl(t);
   let attempts = 0;

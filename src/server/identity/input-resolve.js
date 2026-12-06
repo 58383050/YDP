@@ -59,12 +59,12 @@ function clientOf(source, clientFor) {
 
 // 作品链接（含短链跳转后的可信终点）→ 既有作品作者查询；P 与 Y/D 分派只此一处。
 // 平台过滤与显式 accountUid 的候选筛选都收口在这里，两个 URL 入口共用（F-08）。
-async function resolveWork(work, clientFor, input) {
+async function resolveWork(work, clientFor, input, verification) {
   if (input.platform !== undefined && work.source !== input.platform) return UNCERTAIN;
   const client = clientOf(work.source, clientFor);
   const result = await (work.source === 'P'
-    ? resolvePixivWork(work.workId, client)
-    : resolveNamedWork(work.source, work.workId, client));
+    ? resolvePixivWork(work.workId, client, verification)
+    : resolveNamedWork(work.source, work.workId, client, verification));
   if (input.accountUid === undefined || result.outcome !== 'ok') return result;
   const matched = result.candidates.filter(
     (candidate) => candidate.accountUid === String(input.accountUid),
@@ -160,20 +160,22 @@ async function verifyPixivHomepage(input, parsed, homepageUrl, client) {
 }
 
 // Pixiv 作品号 → 站点自报的 userId（作品记录 → 画师外键）。
-async function resolvePixivWork(pid, client) {
+async function resolvePixivWork(pid, client, verification) {
   if (!client) return UNCERTAIN;
-  const res = await client.fetchIllust(pid);
+  const res = await requestMetadata(verification, (options) => client.fetchIllust(pid, options));
   if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
   const uid = String(res.illust?.sourceWorkId ?? '');
-  if (uid === '') return UNCERTAIN;
+  if (uid === '' || (verification && !/^[1-9][0-9]*$/.test(uid))) return UNCERTAIN;
+  const workUrl = `${client.origin}/artworks/${pid}`;
   return {
     outcome: 'ok',
+    ...(verification && { workUrl }),
     candidates: [
       candidate({
         platform: 'P',
         accountUid: uid,
         displayName: String(res.illust?.artistName ?? ''),
-        evidence: crossLink(`${client.origin}/artworks/${pid}`),
+        evidence: crossLink(workUrl),
       }),
     ],
   };
@@ -198,44 +200,56 @@ async function resolvePixivUser(uid, client) {
 
 // 名字 → 站点画师记录：按名字精确匹配（适配器保证），任一名字查不到即整体不确定，
 // 不拿已查到的那条冒充「唯一画师」。多个不同画师＝全部弱证据候选（人工确认）。
-async function resolveNames({ platform, names, client, evidenceUrl }) {
+function requestMetadata(verification, operation) {
+  return verification ? verification(operation) : operation();
+}
+
+async function resolveNames({ platform, names, client, evidenceUrl, verification }) {
   if (names.length === 0) return UNCERTAIN;
   const found = new Map();
+  let incomplete = null;
   for (const name of names) {
-    const res = await client.fetchArtist(name);
-    if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
-    if (!res.artist) return UNCERTAIN;
+    const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options));
+    if (!res?.ok || !res.artist || (verification && !/^[1-9][0-9]*$/.test(res.artist.id))) {
+      incomplete = failureOutcome(res?.outcome);
+      if (!verification) return { outcome: incomplete, candidates: [] };
+      continue;
+    }
     found.set(String(res.artist.id), { uid: String(res.artist.id), name: String(res.artist.name) });
   }
   const artists = [...found.values()];
   return {
-    outcome: 'ok',
+    outcome: incomplete ?? 'ok',
+    ...(verification && { workUrl: evidenceUrl }),
     candidates: artists.map((artist) =>
       candidate({
         platform,
         accountUid: artist.uid,
         displayName: artist.name,
         catalogTag: artist.name,
-        evidence: artists.length === 1 ? crossLink(evidenceUrl) : [],
+        evidence: artists.length === 1 && (!verification || names.length === 1) ? crossLink(evidenceUrl) : [],
       }),
     ),
   };
 }
 
 // Y/D 作品号：Y 取 include_tags 标签类型表里的 artist 条目；D 取 tag_string_artist。
-async function resolveNamedWork(platform, workId, client) {
+async function resolveNamedWork(platform, workId, client, verification) {
   if (!client) return UNCERTAIN;
   if (platform === 'Y') {
-    const res = await client.fetchPostTags({ id: workId });
+    const res = await requestMetadata(verification, (options) =>
+      client.fetchPostTags({ id: workId, ...options, ...(verification && { verifyId: true }) }));
     if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
     return resolveNames({
       platform,
       names: artistNamesFromTagMap(res.tags),
       client,
       evidenceUrl: `${client.origin}/post/show/${workId}`,
+      verification,
     });
   }
-  const res = await client.fetchPost(workId);
+  const res = await requestMetadata(verification, (options) =>
+    client.fetchPost(workId, verification ? { ...options, verifyId: true } : options));
   if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
   const names = String(res.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
   return resolveNames({
@@ -243,6 +257,7 @@ async function resolveNamedWork(platform, workId, client) {
     names,
     client,
     evidenceUrl: `${client.origin}/posts/${workId}`,
+    verification,
   });
 }
 
@@ -255,7 +270,7 @@ async function resolveNamedArtist(platform, name, client) {
   return resolveNames({ platform, names: [name], client, evidenceUrl });
 }
 
-export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor, fetchGet = httpGet } = {}) {
+export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor, fetchGet = httpGet, verifyWork } = {}) {
   if (input.url !== undefined) {
     const url = asCandidateUrl(input.url);
     const work = parseHomepageUrl(url.href, baseUrl || url.origin) === null ? workLinkOf(url.href) : null;
@@ -271,7 +286,7 @@ export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor
     if (input[key] === undefined) continue;
     const id = singleString(input[key], `${key}_required`);
     if (kind === 'account') return resolvePixivUser(id, clientOf(source, clientFor));
-    return resolveWork({ source, workId: id }, clientFor, input);
+    return resolveWork({ source, workId: id }, clientFor, input, verifyWork);
   }
   if (input.yTag !== undefined) return resolveNamedArtist('Y', singleString(input.yTag, 'y_tag_required'), clientOf('Y', clientFor));
   if (input.dTag !== undefined) return resolveNamedArtist('D', singleString(input.dTag, 'd_tag_required'), clientOf('D', clientFor));

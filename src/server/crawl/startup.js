@@ -4,21 +4,33 @@
 // crawl-changed 发一次提示，S04 任务页经同一 SSE 重取（§5.2 / §11 P9，无第二事件类）。
 import { decideFetchMode } from './scope.js';
 
-export function createCrawlStartup({ db, rounds, identityRepo, scheduler, queue, publish }) {
+export function createCrawlStartup({ rounds, identityRepo, scheduler, queue, publish, wake }) {
+  let round;
+  const enrolled = new Set();
+  function enroll(artistId) {
+    if (!round || enrolled.has(artistId) || !identityRepo.getFetchScope(artistId)) return false;
+    const [account] = identityRepo.listAccounts(artistId);
+    round = rounds.admitStartupTask(round);
+    const { created } = scheduler.ensureTask({
+      roundId: round.id, artistId, scope: decideFetchMode({ firstFullDone: account?.first_full_done }),
+    });
+    enrolled.add(artistId);
+    return created;
+  }
   return {
     // 614/616：启动轮登记——唯一开轮位，仅启动触发（组合根启动链调用）。
     register() {
-      const round = rounds.ensureStartupRound();
-      for (const row of db.prepare('SELECT artist_id FROM artist_fetch_scope').all()) {
-        const accounts = identityRepo
-          .listAccounts(row.artist_id)
-          .map((a) => ({ platform: a.platform, accountUid: a.account_uid, firstFullDone: a.first_full_done }));
-        scheduler.ensureTask({ roundId: round.id, artistId: row.artist_id, scope: decideFetchMode(accounts[0]) });
-      }
+      round = rounds.ensureStartupRound();
+      for (const artistId of identityRepo.listFetchScope()) enroll(artistId);
       scheduler.recover();
       queue.recover();
       publish({ kind: 'startup-recover' });
       return round;
+    },
+    enroll(artistId) {
+      if (!enroll(artistId)) return;
+      publish({ kind: 'task-enrolled', artistId });
+      wake();
     },
   };
 }

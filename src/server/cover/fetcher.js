@@ -1,6 +1,6 @@
 // B06 M3 封面取图与原比例缩放转换（F07 单一职责拆分：只负责来源选择、本地保比例缩放与远端按需取图）。
 import sharp from 'sharp';
-import { isAnimatable, decodeProbe, ANIMATABLE_EXCLUDED } from '../image/format.js';
+import { classifyPartialImage, isAnimatable, decodeProbe, ANIMATABLE_EXCLUDED } from '../image/format.js';
 import { httpGet } from '../platform/http-get.js';
 import { pageIndexOf } from '../platform/page-key.js';
 import { classifyOutcome, outcomeFromResponse, previewFallbackPermitted } from '../platform/failure.js';
@@ -26,6 +26,7 @@ export function createCoverFetcher({
   readBytes,
   pool = null,
   fetchRemote = httpGet,
+  auxiliaryEgressOf,
   maxCoverPx = DEFAULT_MAX_COVER_PX,
 }) {
   async function withPool(poolTier, accountUid, fn, onWaiter) {
@@ -62,15 +63,47 @@ export function createCoverFetcher({
     return { bytes: out, contentType: 'image/webp' };
   }
 
-  async function normalizeRemoteCover(bytes) {
-    if (isAnimatable({ bytes })) {
-      return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+  async function probeRemoteImage(url, options, observeTimeout) {
+    const observed = [];
+    const fetched = await fetchRemote(url, observeTimeout ? {
+      ...options,
+      onChunk: (chunk) => { observed.push(chunk); },
+    } : options);
+    const outcome = outcomeFromResponse(fetched);
+    if (outcome === 'ok') {
+      try {
+        return { ok: true, bytes: fetched.body, meta: await decodeProbe(fetched.body) };
+      } catch (error) {
+        if (error.code !== ANIMATABLE_EXCLUDED) return { ok: false, outcome: 'read_failed' };
+      }
+    } else {
+      if (fetched.status !== 200 || outcome !== 'timeout' || observed.length === 0) return { ok: false, outcome };
+      const motion = await classifyPartialImage(Buffer.concat(observed));
+      if (motion !== 'animated') return { ok: false, outcome, staticConfirmed: motion === 'static' };
     }
-    const meta = await decodeProbe(bytes);
-    if (meta.width > maxCoverPx || meta.height > maxCoverPx) {
-      return { ok: true, ...(await resizeInside(bytes)) };
+    return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+  }
+
+  async function renderCover(image) {
+    if (!image.ok) return image;
+    const { bytes, meta } = image;
+    try {
+      if (meta.width > maxCoverPx || meta.height > maxCoverPx) {
+        return { ok: true, ...(await resizeInside(bytes)) };
+      }
+      return { ok: true, bytes: Buffer.from(bytes), contentType: meta.contentType };
+    } catch {
+      return { ok: false, outcome: 'read_failed' };
     }
-    return { ok: true, bytes: Buffer.from(bytes), contentType: meta.contentType };
+  }
+
+  async function supplyRemoteCover({ url, sampleUrl }, options) {
+    const sample = sampleUrl != null && sampleUrl !== url
+      ? await renderCover(await probeRemoteImage(sampleUrl, options))
+      : null;
+    const original = await probeRemoteImage(url, options, sample?.ok);
+    if (sample?.ok && (original.ok || original.staticConfirmed)) return sample;
+    return renderCover(original);
   }
 
   async function resolveRemoteCoverUrl(row, pageKey, egress) {
@@ -84,10 +117,10 @@ export function createCoverFetcher({
       // F05：P 站封面单一权威＝pixiv.js 产出的 coverUrl；绝不回退到可能包含禁用 1:1 裁切图的 originUrl。
       return { url: page?.coverUrl ?? null, accountUid: s.accountUid ?? null };
     }
-    const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1 });
+    const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
     if (!res.ok) return { url: null, outcome: res.outcome, accountUid: null };
     const work = res.works[0];
-    return { url: work?.coverUrl ?? work?.fileUrl ?? null, accountUid: null };
+    return { url: work?.fileUrl ?? null, sampleUrl: work?.coverUrl ?? null, accountUid: null };
   }
 
   async function fetchFromRemote(facts, poolTier, onWaiter) {
@@ -115,23 +148,17 @@ export function createCoverFetcher({
         if (resolved.url == null) {
           return { ok: false, outcome: resolved.outcome ?? 'no_source', skipFailure: resolved.outcome == null };
         }
-        const fetched = await fetchRemote(resolved.url, {
+        const options = {
           binary: true,
           timeoutMs: IMAGE_TIMEOUT_MS,
           headers: imageRequestHeaders({ platform: row.source, clients }),
           egress,
-        });
-        const outcome = outcomeFromResponse(fetched);
-        if (outcome !== 'ok') return { ok: false, outcome };
-        try {
-          return await normalizeRemoteCover(fetched.body);
-        } catch {
-          return { ok: false, outcome: 'read_failed' };
-        }
+        };
+        return supplyRemoteCover(resolved, options);
       };
       const attempt = row.source === 'P'
         ? await withPool(poolTier, pSession.accountUid ?? null, attemptFn, onWaiter)
-        : await attemptFn(undefined);
+        : await attemptFn(auxiliaryEgressOf?.(row.source));
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return { ok: false, reason: attempt.reason ?? 'cover_unavailable', retryable: false };

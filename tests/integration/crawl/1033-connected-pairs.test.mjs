@@ -16,14 +16,19 @@ import { createCrawlEngineWiring } from '../../../src/server/wiring/crawl-engine
 import { createCoverConnection } from '../../../src/server/cover/similarity-provider.js';
 import { createSimilarityDomain } from '../../../src/server/wiring/similarity.js';
 
-for (const mode of ['advance a crawl receipt', 'resume on background cover recovery', 'recover within the original round during rescan']) {
-test(`1033 connected cover and real similarity admission ${mode}`, async (t) => {
-  const recover = mode !== 'advance a crawl receipt';
+for (const mode of ['advance a crawl receipt', 'resume on background cover recovery', 'recover within the original round during rescan', 'exclude a single animated work']) {
+test(`${mode === 'exclude a single animated work' ? 1098 : 1033} connected cover and real similarity admission ${mode}`, async (t) => {
+  const excluded = mode === 'exclude a single animated work';
+  const recover = !excluded && mode !== 'advance a crawl receipt';
   const overlap = mode === 'recover within the original round during rescan';
   let available = !recover;
   const { db, repository, rounds, scheduler, queue, clock } = setupCrawl(t);
   const cover = createCoverConnection();
-  const bytes = await sharp({ create: { width: 12, height: 12, channels: 3, background: '#369' } }).png().toBuffer();
+  const frame = (background) => sharp({ create: { width: 12, height: 12, channels: 3, background } }).png().toBuffer();
+  const png = await frame('#369');
+  const bytes = excluded
+    ? await sharp([png, await frame('orange')], { join: { animated: true } }).webp().toBuffer()
+    : png;
   const requested = [];
   const origin = createServer((req, res) => {
     requested.push({
@@ -31,7 +36,7 @@ test(`1033 connected cover and real similarity admission ${mode}`, async (t) => 
       published: [1, 2].some((workId) => waterfallDomain.repository.previewFacts(workId) !== null),
     });
     if (!available && req.url === '/id:6') return res.writeHead(500).end();
-    res.writeHead(200, { 'content-type': 'image/png' });
+    res.writeHead(200, { 'content-type': excluded ? 'image/webp' : 'image/png' });
     res.end(bytes);
   });
   const port = await listenFree(origin);
@@ -56,7 +61,7 @@ test(`1033 connected cover and real similarity admission ${mode}`, async (t) => 
   const { engine, onCoverReady } = createCrawlEngineWiring({
     db, crawlRepo: repository, crawlRounds: rounds, crawlScheduler: scheduler, crawlQueue: queue, clock,
     accountRecordsOf: async () => {
-      if (visits++ === 0) return [yRecord(5), yRecord(6)];
+      if (visits++ === 0) return excluded ? [yRecord(5)] : [yRecord(5), yRecord(6)];
       beginRescan();
       await rescanWait;
       return [];
@@ -67,13 +72,20 @@ test(`1033 connected cover and real similarity admission ${mode}`, async (t) => 
   const { generator, cache } = createCoverWiring({
     dataDir, db, waterfallDomain, publishCover: onCoverReady,
     clients: () => ({
-      fetchPosts: async ({ tags }) => ({ ok: true, works: [{ coverUrl: `http://127.0.0.1:${port}/${tags}` }] }),
+      fetchPosts: async ({ tags }) => ({ ok: true, works: [{ fileUrl: `http://127.0.0.1:${port}/${tags}` }] }),
     }),
   });
   cover.connect({ getCover: generator.getCover });
   const round = rounds.ensureStartupRound();
   const { task } = scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
   await engine.executeTask(task);
+  if (excluded) {
+    assert.deepEqual(requested, [{ url: '/id:5', published: false }]);
+    assert.equal(cache.has(1, null), false);
+    assert.equal(waterfallDomain.repository.previewFacts(1), null);
+    assert.deepEqual(repository.listLatestPairReceipts().map(({ coverOk, similarityOk }) => [coverOk, similarityOk]), [[false, false]]);
+    return;
+  }
   if (recover) {
     assert.equal(repository.getTask(task.id).status, 'done');
     assert.deepEqual(repository.listWorksByRound(round.id).map((row) => row.release_state), ['partial_released', 'gate_pending']);

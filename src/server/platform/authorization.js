@@ -40,7 +40,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       if (platform === 'P') {
         const auth = pixivAuthorization();
         if (!auth) throw new Error('no_credential');
-        await qualifyPixivPorts();
+        if (!ports.hasQualifiedPort(auth.accountUid)) await qualifyPixivPorts();
         return records.fetchAccountRecords('P', accountUid, auth.accountUid);
       }
       return records.fetchAccountRecords(platform, accountUid, undefined, { catalogTag });
@@ -59,5 +59,9 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   };
   const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
 
-  return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, hasPixivPortAccount };
+  function prepareStartupPorts(observeExits) {
+    return hasPixivPortAccount() ? observeExits().then(() => qualifyPixivPorts()) : Promise.resolve();
+  }
+
+  return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, prepareStartupPorts };
 }

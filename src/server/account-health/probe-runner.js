@@ -12,7 +12,8 @@ import {
   sharedIssueId,
   HOMEPAGE_FAULT_KIND,
 } from './faults.js';
-import { isArchivedCheckDue, ARCHIVED_CHECK_INTERVAL_MS, parseRetryAfterMs } from './probe-plan.js';
+import { isArchivedCheckDue, ARCHIVED_CHECK_INTERVAL_MS } from './probe-plan.js';
+import { parseRetryAfterMs } from '../platform/failure.js';
 
 export function createProbeRunner({ repo, clock, publish, baseUrl, fetchGet = httpGet }) {
   const now = () => (clock ? clock() : Date.now());

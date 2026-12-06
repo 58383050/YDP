@@ -6,6 +6,16 @@ export function candidateView(candidate) {
 
 export function createCandidateReads(db) {
   return {
+    getCandidate(id) {
+      const row = db.prepare(`SELECT id, artist_id, account_uid, platform, display_name, evidence, status
+        FROM binding_candidate WHERE id = ?`).get(id);
+      if (!row) return null;
+      return { ...row, evidence: JSON.parse(row.evidence) };
+    },
+    listArtistCandidates(artistId) {
+      return db.prepare('SELECT id, platform, account_uid, status FROM binding_candidate WHERE artist_id = ?')
+        .all(artistId);
+    },
     listPending() {
       return db.prepare("SELECT id FROM binding_candidate WHERE status = 'pending' ORDER BY id").all();
     },

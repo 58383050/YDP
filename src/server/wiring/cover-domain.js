@@ -11,6 +11,7 @@ export function createCoverWiring({
   waterfallDomain,
   reveal,
   clients,
+  auxiliaryEgressOf,
   publishCover = () => {},
   pool = null,
   isImportPending,
@@ -24,6 +25,7 @@ export function createCoverWiring({
     session: usableSession,
     readBytes: (relPath) => fs.readFileSync(reveal.absolutePathOf(relPath)),
     pool,
+    auxiliaryEgressOf,
     publish: publishCover,
     isImportPending,
   });

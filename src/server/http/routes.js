@@ -129,6 +129,7 @@ export function createRoutes(services, hooks) {
         waterfallDomain,
         reveal,
         clients: platformClient,
+        auxiliaryEgressOf: services.auxiliaryEgressOf,
         publishCover,
         pool: platformPool,
         isImportPending: importDomain?.isImportPending,

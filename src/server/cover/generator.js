@@ -21,6 +21,7 @@ export function createCoverGenerator({
   readBytes,
   pool = null,
   fetchRemote,
+  auxiliaryEgressOf,
   scheduleTimer = (fn, ms) => {
     const t = setTimeout(fn, ms);
     t?.unref?.();
@@ -40,6 +41,7 @@ export function createCoverGenerator({
     readBytes,
     pool,
     fetchRemote,
+    auxiliaryEgressOf,
     maxCoverPx,
   });
   const inflight = new Map(); // key -> { promise, artistId, epoch }

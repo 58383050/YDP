@@ -3,7 +3,11 @@
 // 同一 http-get 结果与同一分类器（outcomeFromResponse）；无 Cookie/403/429/超时/断连同路径注入。
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import sharp from 'sharp';
 import { fakeMoebooru, fakeDanbooru, fakePixiv } from './_fixture.js';
+import { listenFree } from '../_listen.js';
+import { createCoverFetcher } from '../../../src/server/cover/fetcher.js';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
 import { createKonachanClient, KONACHAN_ORIGIN } from '../../../src/server/platform/adapters/konachan.js';
 import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
@@ -12,7 +16,12 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对应；source 原文（含 _pN）不转写', async (t) => {
   const fake = await fakeMoebooru(t, {
     posts: [
-      { id: 9001, md5: 'md5a', file_url: 'https://pximg.net/img-original/…/777_p1.jpg', tags: 't1 t2', width: 1200, height: 1800, source: 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg' },
+      {
+        id: 9001, md5: 'md5a', file_url: 'https://pximg.net/img-original/…/777_p1.jpg',
+        sample_url: 'https://yande.re/sample/9001.jpg',
+        tags: 't1 t2', width: 1200, height: 1800,
+        source: 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg',
+      },
     ],
     artists: [{ id: 5, name: 'y-artist' }],
     tags: { t1: [{ id: 9, name: 't1', count: 3 }] },
@@ -26,6 +35,8 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
   });
   assert.equal(works.works[0].sourcePid, '9001');
   assert.equal(works.works[0].contentKey, 'md5a');
+  assert.equal(works.works[0].coverUrl, 'https://yande.re/sample/9001.jpg');
+  assert.equal(works.works[0].fileUrl, 'https://pximg.net/img-original/…/777_p1.jpg');
   assert.equal(works.works[0].originUrl, 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg', 'origin_url 原文含 _pN 不转写');
   assert.deepEqual(works.works[0].tags, ['t1', 't2']);
   assert.equal(works.works[0].width, 1200);
@@ -33,6 +44,62 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
   assert.deepEqual(artist.artist, { id: '5', name: 'y-artist' });
   const tag = await client.fetchTag('t1');
   assert.equal(tag.tag.count, 3);
+});
+
+const coverFrame = (width, background) => sharp({ create: { width, height: width, channels: 3, background } });
+
+async function fetchYCover(t, { original, originalExt, sample }) {
+  const paths = [];
+  const originalPath = `/original.${originalExt}`;
+  const server = createServer((req, res) => {
+    const path = new URL(req.url, origin).pathname;
+    paths.push(path);
+    if (path === '/post.json') {
+      return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{
+        id: 42, width: 64, height: 64, file_ext: originalExt,
+        file_url: origin + originalPath, sample_url: origin + '/sample.jpg',
+      }]));
+    }
+    if (path === '/sample.jpg' && sample) return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(sample);
+    if (path === originalPath) {
+      return res.writeHead(200, { 'Content-Type': originalExt === 'webp' ? 'image/webp' : 'image/jpeg' }).end(original);
+    }
+    return res.writeHead(404).end();
+  });
+  const origin = `http://127.0.0.1:${await listenFree(server)}`;
+  t.after(() => new Promise((resolve) => server.close(resolve)));
+  const client = createMoebooruClient({ origin });
+  const { fetchCover } = createCoverFetcher({ priority: { pick: () => 'Y' }, clients: () => client });
+  return { result: await fetchCover({ versions: [{ source: 'Y', sourcePid: '42' }] }), paths };
+}
+
+test('1098 F-01 / 695 Y 动态 WebP 原件与静态样图：排除作品', async (t) => {
+  const frames = await Promise.all(['red', 'blue'].map((color) => coverFrame(64, color).png().toBuffer()));
+  const original = await sharp(frames, { join: { animated: true } }).webp({ delay: [100, 100] }).toBuffer();
+  const sample = await coverFrame(32, 'red').jpeg().toBuffer();
+  const { result, paths } = await fetchYCover(t, { original, originalExt: 'webp', sample });
+  assert.equal(result.reason, 'animatable_excluded');
+  assert.equal(result.ok, false);
+  assert.equal(result.retryable, false);
+  assert.ok(paths.includes('/original.webp'));
+});
+
+test('1098 F-01 Y 样图 404：同一作品的静态原图生成封面', async (t) => {
+  const original = await coverFrame(64, 'red').jpeg().toBuffer();
+  const { result, paths } = await fetchYCover(t, { original, originalExt: 'jpg' });
+  assert.equal(result.ok, true);
+  assert.equal(result.contentType, 'image/jpeg');
+  assert.deepEqual(result.bytes, original);
+  assert.deepEqual(paths, ['/post.json', '/sample.jpg', '/original.jpg']);
+});
+
+test('1098 F-01 Y 静态原图和静态样图可取：封面使用样图字节', async (t) => {
+  const original = await coverFrame(64, 'red').jpeg().toBuffer();
+  const sample = await coverFrame(32, 'red').jpeg().toBuffer();
+  const { result } = await fetchYCover(t, { original, originalExt: 'jpg', sample });
+  assert.equal(result.ok, true);
+  assert.equal(result.contentType, 'image/jpeg');
+  assert.deepEqual(result.bytes, sample);
 });
 
 test('R-13 Y include_tags：{posts,tags} 正文给出真实标签分类，名字数组与类型表同时出料', async (t) => {

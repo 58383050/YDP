@@ -1,9 +1,9 @@
 // 记录获取面（594：fetchRecords 由来源适配层提供；90 查新发现共用同一构建，无第二套记录构造）。
 // 平台客户端由组合根按 source_adapter.target_domain 组装后注入（clients(source)）；
-// P 经端口池完整请求链（R09-PORT-01：目录/详情 Ajax 属池内流量），Y/D 直连（端口池为 Pixiv 专属）。
+// P 经端口池，D/Y 按组合根注入的专用出口抓取目录。
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
-export function createRecordFetcher({ clients, pool, observe = null }) {
+export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
   // 只记录逐次尝试的观测事实，不改取数行为与失败语义（§14.1）。
   // 页记录构造：pagesPending（r6 R3-B03）＝取页失败，页事实待定（pages=null）；仅此时携带标记
@@ -64,7 +64,7 @@ export function createRecordFetcher({ clients, pool, observe = null }) {
 
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
-  // D/Y＝posts 列表直连取数（原生字段直转记录，无池、无登录凭据）。
+  // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
   async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
@@ -80,7 +80,9 @@ export function createRecordFetcher({ clients, pool, observe = null }) {
     const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
-    const res = await client.fetchPosts(platform === 'D' ? { ...catalog, fullCatalog: true } : catalog);
+    const options = { ...catalog, egress: auxiliaryEgressOf?.(platform) };
+    if (platform === 'D') options.fullCatalog = true;
+    const res = await client.fetchPosts(options);
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     return res.works.map((w) => ({
       source: platform,

@@ -33,7 +33,8 @@ export async function verifyPixivSession({
   baseUrl, cookies, uid, egress, request, timeoutMs = 5000, readBrowserHomepage = readPixivBrowserHomepage,
 }) {
   const homepage = new URL('/', baseUrl);
-  let res = await request(homepage.href, { timeoutMs, headers: { cookie: cookies }, egress });
+  const headers = { cookie: cookies, referer: homepage.href, 'user-agent': 'Mozilla/5.0' };
+  let res = await request(homepage.href, { timeoutMs, headers, egress });
   if (egress && egress.kind !== 'direct' && !res.redirectedOffDomain
     && res.status === 403 && res.headers?.cfMitigated === 'challenge') {
     try {

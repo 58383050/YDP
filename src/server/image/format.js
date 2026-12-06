@@ -371,6 +371,21 @@ export async function decodeProbe(bytes, { full = false } = {}) {
   return probeSharpImage(sharp(buf, { sequentialRead: true, animated: true }), contentType, full);
 }
 
+// Incomplete input only proves what its bytes already establish.
+export async function classifyPartialImage(bytes) {
+  const source = bufferSource(bytes);
+  if (isAnimatableSource(source)) return 'animated';
+  // The decoder must see a valid JPEG frame header. Other formats can carry
+  // animation evidence beyond the bytes observed so far.
+  if (sniffSource(source) !== 'image/jpeg') return 'unknown';
+  try {
+    await decodeProbe(bytes);
+    return 'static';
+  } catch (error) {
+    return error.code === ANIMATABLE_EXCLUDED ? 'animated' : 'unknown';
+  }
+}
+
 // 统一静态图像解码探测（按文件偏移直读完整块/箱结构分类后流式送 sharp，避免 64 KiB 截断与句柄占用）。
 export async function decodeFileProbe(filePath) {
   const contentType = withFileSource(filePath, classifySource);

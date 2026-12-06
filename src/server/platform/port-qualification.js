@@ -116,5 +116,5 @@ export function createPortQualifier({
     return { ...result, probe, at: now() };
   }
 
-  return { qualifyPort };
+  return { qualifyPort, hasQualifiedPort: pool.hasQualifiedPort };
 }

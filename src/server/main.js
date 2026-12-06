@@ -21,6 +21,7 @@ import { createAccountLogin } from './platform/accounts/login.js';
 import { setRecoveryConsumer } from './platform/sessions.js';
 import { createPortPool } from './platform/port-pool.js';
 import { createPortQualifier } from './platform/port-qualification.js';
+import { auxiliaryEgressOf } from './platform/egress-ports.js';
 import { createFactJournal } from './platform/fact-journal.js';
 import { createCacheGovernor } from './platform/cache-governor.js';
 import { createStartupRefresh } from './platform/refresh.js';
@@ -49,6 +50,7 @@ import { createImportWiring } from './wiring/import-domain.js';
 import { createCoverConnection } from './cover/similarity-provider.js';
 import { createStartupArtistRenameWiring } from './wiring/startup-artist-rename.js';
 import { createPlatformClientFactory } from './wiring/platform-clients.js';
+import { discoverPendingArtists } from './wiring/startup-identity.js';
 
 const config = loadConfig();
 const boot = bootstrapDatabase({ config });
@@ -73,6 +75,7 @@ const repo = createIdentityRepository(db, {
   // 594 绑定补捞触发位（二审 r4 D4）：画师账号绑定写入（binding.js 唯一写入路径经 repo.addAccount）
   // → 历史回捞；登录 onBound 不再触发补捞（授权身份≠画师目标）。回调实现在文件尾（函数声明提升）。
   onAccountAdded: (fact) => authorization.onArtistAccountBound(fact),
+  onFetchScopeAdded: (id) => Promise.resolve(id).then(crawlStartup.enroll).catch(console.error),
 });
 const societies = createSocietyServices(repo);
 
@@ -85,6 +88,7 @@ const clock = () => Date.now();
 const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
 const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
 const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
+const publishIdentity = (detail) => stream.publish(IDENTITY_CHANGED, detail);
 const health = createAccountHealthServices({
   db,
   clock,
@@ -150,7 +154,7 @@ const platformLogin = createAccountLogin({
     );
   },
 });
-recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam });
+recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, auxiliaryEgressOf });
 
 // r5 B1：六项端口资格实际核验的唯一实现（port-qualification.js）；组合根只注入既有权威
 // 会话校验（login.verifySession，探测经该口 egress）与池——无常量、无第二出网注入点。
@@ -199,9 +203,7 @@ library = createLibraryServices({
 const importDomain = createImportWiring({
   db, dataDir: config.dataDir, pathConfig: library.pathConfig, clock,
   isBusy: () => crawlRepo.hasRunningWork(),
-  resume: () => {
-    crawlWiring.engine.runTasks().then(crawlWiring.pump).catch(console.error);
-  },
+  resume: () => crawlWiring.runTasks().catch(console.error),
   onImported: () => library.presence.verifyPresence(),
 });
 const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain, publishPanel });
@@ -307,12 +309,12 @@ const backupDomain = createBackupWiring({
   isBackendBusy: () => download.panel().running.some((item) => item.status === 'running'),
 });
 const crawlStartup = createCrawlStartup({
-  db,
   rounds: crawlRounds,
   identityRepo: repo,
   scheduler: crawlScheduler,
   queue: crawlQueue,
   publish: publishCrawl,
+  wake: () => crawlWiring.runTasks().catch(console.error),
 });
 
 // 813 恢复事件消费位（二审 r4 D5 接真）：消费方 B06 RUN-04 未建成，恢复事实落可读载体
@@ -329,6 +331,7 @@ function publishLoginFact(detail) {
 // 组合根只注入既有依赖，不在装配层保留第二份执行逻辑。
 const crawlWiring = createCrawlEngineWiring({
   publishPanel,
+  publishCrawl,
   coverProvider: coverConnection.provider,
   similarity: similarityDomain.drive.admit,
   isImportPending,
@@ -346,6 +349,7 @@ const crawlWiring = createCrawlEngineWiring({
 // /api/exit 执行时才读取 server 与 handle。
 const services = {
   importDomain,
+  auxiliaryEgressOf,
   coverConnection,
   dataDir: config.dataDir,
   repo,
@@ -354,7 +358,7 @@ const services = {
     crawlWiring.onCoverReady(detail);
     stream.publish(COVER_READY, detail);
   },
-  publishIdentity: (detail) => stream.publish(IDENTITY_CHANGED, detail),
+  publishIdentity,
   publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   library,
   health,
@@ -394,14 +398,15 @@ const routes = createRoutes(services, {
   getServer: () => server,
   getInflight: () => handle.inflight(),
 });
-// createHandler 的返回值先绑定：/api/exit 的排空判定消费 handle.inflight()（v13 B-1）。
 const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
 return server.listen(config.port, config.host, () => {
+  let scanned = false;
   const libraryReady = migration.startupReady.then(async (ready) => {
     if (ready) {
       const refreshed = await library.verifyAtStartup();
-      if (refreshed && !refreshed.scan.frozen) publishPanel({ reason: 'library_rescan' });
+      scanned = Boolean(refreshed && !refreshed.scan.frozen);
+      if (scanned) publishPanel({ reason: 'library_rescan' });
     }
     return ready;
   });
@@ -418,16 +423,19 @@ return server.listen(config.port, config.host, () => {
     publishPanel,
     logger: (line) => console.log(line),
   });
-  const roundJob = (authorization.hasPixivPortAccount()
-    ? portObserver.observeExits().then(() => authorization.qualifyPixivPorts())
-    : Promise.resolve())
+  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
+  libraryReady.then(() => scanned && discoverPendingArtists({
+    identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
+    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
+    publish: publishIdentity,
+  })).catch((err) => console.error('startup identity discovery failed', err));
+  const roundJob = portsReady
     .then(() => libraryReady)
     .then((ready) => ready && artistRenameJob.run())
     .catch((err) => console.error('artist rename startup failed', err))
     .then(() => startupRefresh.startRound())
     .then(() => crawlStartup.register())
-    .then(() => crawlWiring.engine.runTasks())
-    .then(() => crawlWiring.pump());
+    .then(crawlWiring.runTasks);
   // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob
     .then(() => dpyFoundation.computation.resume())

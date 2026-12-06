@@ -88,7 +88,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     // 单图元数据（604/609 再访问覆盖的取数面）。
     async fetchIllust(illustId, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/illust/${illustId}`, { cookies, egress });
-      if (!res.ok) return { ok: false, outcome: res.outcome, illust: null };
+      if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, illust: null };
       const b = res.body;
       if (res.error === true || b?.id == null || String(b.id) !== String(illustId)) {
         return { ok: false, outcome: 'identity_mismatch', illust: null };

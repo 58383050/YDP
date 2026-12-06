@@ -1,0 +1,154 @@
+TAP version 13
+# Subtest: 1098 \#715 two Y works promote the existing candidate before either P work recovers
+ok 1 - 1098 \#715 two Y works promote the existing candidate before either P work recovers
+  ---
+  duration_ms: 286.7974
+  type: 'test'
+  ...
+# Subtest: 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+ok 2 - 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+  ---
+  duration_ms: 182.7245
+  type: 'test'
+  ...
+# Subtest: 1098 P disagreement leaves both P candidates while Y binds
+ok 3 - 1098 P disagreement leaves both P candidates while Y binds
+  ---
+  duration_ms: 148.8373
+  type: 'test'
+  ...
+# Subtest: 1098 Y shared work leaves P independent
+ok 4 - 1098 Y shared work leaves P independent
+  ---
+  duration_ms: 186.3845
+  type: 'test'
+  ...
+# Subtest: 1098 Y account belonging to another artist leaves P independent
+ok 5 - 1098 Y account belonging to another artist leaves P independent
+  ---
+  duration_ms: 174.5985
+  type: 'test'
+  ...
+# Subtest: 1098 platform manual unbind protects the reliably attributed platform
+ok 6 - 1098 platform manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 190.5602
+  type: 'test'
+  ...
+# Subtest: 1098 lifetime manual unbind protects the reliably attributed platform
+ok 7 - 1098 lifetime manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 163.4386
+  type: 'test'
+  ...
+# Subtest: 1098 legacy manual unbind protects the reliably attributed platform
+ok 8 - 1098 legacy manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 154.9935
+  type: 'test'
+  ...
+# Subtest: 1098 an existing manual Y binding leaves other sources discoverable at startup
+ok 9 - 1098 an existing manual Y binding leaves other sources discoverable at startup
+  ---
+  duration_ms: 158.558
+  type: 'test'
+  ...
+# Subtest: 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+ok 10 - 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+  ---
+  duration_ms: 303.138
+  type: 'test'
+  ...
+# Subtest: 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+ok 11 - 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+  ---
+  duration_ms: 214.2359
+  type: 'test'
+  ...
+# Subtest: 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+ok 12 - 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+  ---
+  duration_ms: 151.5318
+  type: 'test'
+  ...
+# Subtest: 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+ok 13 - 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+  ---
+  duration_ms: 199.4256
+  type: 'test'
+  ...
+# Subtest: 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+ok 14 - 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+  ---
+  duration_ms: 159.3761
+  type: 'test'
+  ...
+# Subtest: 1098 F-02 D candidates are visible while the P failure awaits retry
+ok 15 - 1098 F-02 D candidates are visible while the P failure awaits retry
+  ---
+  duration_ms: 162.6252
+  type: 'test'
+  ...
+# Subtest: 1098 F-03 discovery respects a persisted manual unbind
+ok 16 - 1098 F-03 discovery respects a persisted manual unbind
+  ---
+  duration_ms: 144.2207
+  type: 'test'
+  ...
+# Subtest: 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+ok 17 - 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+  ---
+  duration_ms: 139.1983
+  type: 'test'
+  ...
+# Subtest: 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+ok 18 - 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+  ---
+  duration_ms: 168.2851
+  type: 'test'
+  ...
+# Subtest: 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+ok 19 - 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+  ---
+  duration_ms: 152.2576
+  type: 'test'
+  ...
+# Subtest: 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+ok 20 - 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+  ---
+  duration_ms: 166.7632
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+ok 21 - 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+  ---
+  duration_ms: 160.9194
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+ok 22 - 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+  ---
+  duration_ms: 165.8915
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 same-platform account conflict persists
+ok 23 - 1098 F-08 same-platform account conflict persists
+  ---
+  duration_ms: 153.584
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 ambiguity on D leaves P independent
+ok 24 - 1098 F-08 ambiguity on D leaves P independent
+  ---
+  duration_ms: 172.822
+  type: 'test'
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 24
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5674.3473

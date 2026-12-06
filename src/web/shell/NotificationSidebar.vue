@@ -192,7 +192,7 @@ export default {
       const seq = ++this.requested;
       const revision = this.ui.revision;
       const handshaking = Boolean(connection?.events);
-      const request = fetchNotifications()
+      const snapshot = fetchNotifications()
         .then(({ runId, cards }) => {
           if (connection !== this.similarityConnection || seq < this.applied) return;
           this.applied = seq;
@@ -214,19 +214,21 @@ export default {
           connection.events = null;
           const scope = restarted || events ? this.syncSimilarity({ reset: restarted }) : undefined;
           const replay = (events ?? []).filter(({ kind }) => !restarted || kind !== 'reconnect');
-          return Promise.all([scope, ...replay.map(this.similarity.onEvent)]);
-        })
-        .catch((err) => {
-          if (connection !== this.similarityConnection || seq < this.applied) return;
-          this.error = `通知读取失败：${err.message}`;
+          return { similarity: Promise.all([scope, ...replay.map(this.similarity.onEvent)]) };
         })
         .finally(() => {
           if (!handshaking) return;
           connection.check = null;
-          if (connection === this.similarityConnection && this.ui.revision !== revision) return this.load();
+          if (connection === this.similarityConnection && this.ui.revision !== revision) this.load();
+        })
+        // A01 的补读可以继续，侧栏已可处理下一次活体通知刷新。
+        .then((result) => result?.similarity)
+        .catch((err) => {
+          if (connection !== this.similarityConnection || seq < this.applied) return;
+          this.error = `通知读取失败：${err.message}`;
         });
-      if (handshaking) connection.check = request;
-      return request;
+      if (handshaking) connection.check = snapshot;
+      return snapshot;
     },
     onVisible(visibleKeys) {
       setNotificationsUi({ visibleKeys, model: markVisibleRead(this.ui.model, visibleKeys) });

@@ -14,6 +14,7 @@ import { createAccountRepository } from '../../../src/server/platform/accounts/r
 import { listenFree } from '../_listen.js';
 import { fakePixiv } from '../platform/_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
+import { A, makeFolder } from '../library/_fixture.js';
 
 async function waitFor(read) {
   for (let attempt = 0; attempt < 200; attempt += 1) {
@@ -22,6 +23,17 @@ async function waitFor(read) {
     await delay(25);
   }
   assert.fail('Timed out waiting for persisted crawl evidence');
+}
+
+function setFixtureEnv(t, values) {
+  for (const [key, value] of Object.entries(values)) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    process.env[key] = value;
+  }
 }
 
 test('594/617/625 source binding and production rescan persist a multi-page Danbooru catalog', async (t) => {
@@ -46,7 +58,11 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   const origin = `http://127.0.0.1:${await listenFree(fixture)}`;
   t.after(() => fixture.close());
 
-  const { db, dir, request } = await startApp(t);
+  const { db, dir, request } = await startApp(t, { prepare(_libraryRoot, dataDir) {
+    const preload = path.join(dataDir, 'transport.mjs');
+    writeFileSync(preload, fixtureTransport(origin, { 7907: '192.0.2.7' }));
+    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}` });
+  } });
   await waitFor(() => db.prepare('SELECT id FROM crawl_round').get());
   const before = (await request('GET', '/api/dashboard/tasks')).body;
   assert.deepEqual([before.tasks.length, before.allTasks.length], [0, 0]);
@@ -83,7 +99,7 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
     ['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122'],
     ['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122'],
   ]);
-  t.diagnostic('tasks 0 → 1 (done), backfill total=21, persisted Danbooru crawl works=21, oldest PID=121');
+  t.diagnostic('D exit=7907, tasks 0 → 1 (done), backfill total=21, persisted works=21, oldest PID=121');
 
   const lostArtistId = createIdentityRepository(db).createArtist({ status: 'pending_identity' });
   assert.equal((await request('POST', '/api/accounts', {
@@ -129,7 +145,7 @@ function fixtureTransport(origin, exits) {
   `;
 }
 
-async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [], previousKeyPort }) {
+async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [], previousKeyPort, libraryFiles }) {
   const fake = await fakePixiv(t);
   const controller = createServer((req, res) => {
     if (req.url === '/providers/proxies') {
@@ -144,7 +160,8 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
   const controllerPort = await listenFree(controller);
   t.after(() => controller.close());
 
-  const { dir, db, request } = await startApp(t, { prepare(_libraryRoot, dataDir) {
+  const { dir, db, request } = await startApp(t, { prepare(libraryRoot, dataDir) {
+    if (libraryFiles) makeFolder(libraryRoot, 'Unidentified', libraryFiles);
     const preload = path.join(dataDir, 'transport.mjs');
     writeFileSync(preload, fixtureTransport(fake.origin, exits));
     const runtimeFile = path.join(dataDir, 'clash-verge.yaml');
@@ -154,14 +171,7 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
       R275_CREDENTIAL_KEY: 'fixture-key',
       R275_CLASH_RUNTIME_FILE: runtimeFile,
     };
-    for (const [key, value] of Object.entries(env)) {
-      const previous = process.env[key];
-      t.after(() => {
-        if (previous === undefined) delete process.env[key];
-        else process.env[key] = previous;
-      });
-      process.env[key] = value;
-    }
+    setFixtureEnv(t, env);
     const seed = openDatabase(path.join(dataDir, 'r275.db'));
     try {
       migrate(seed);
@@ -195,8 +205,30 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
   const catalogRequests = fake.requests.filter(({ path }) => path === '/ajax/user/123/profile/all');
   t.diagnostic(JSON.stringify({ completed: round.completed, pending: round.pending,
     catalogRequests: catalogRequests.length, statuses: [first.status, second.status] }));
-  return { round, first, second, observations, catalogRequests };
+  return { round, first, second, observations, catalogRequests, db, facts };
 }
+
+test('1098 production startup discovers the Pixiv author of a new library folder', async (t) => {
+  const { db, facts } = await startPixiv(t, {
+    exits: { 7911: '8.8.8.8' },
+    choices: { 'PX-7911': 'GROUP-A', 'GROUP-A': 'provider-leaf' },
+    boundPorts: [7911],
+    providerProxies: [{ name: 'provider-leaf', type: 'Shadowsocks' }],
+    libraryFiles: { '61 p0 Unidentified.jpg': A },
+  });
+  const bound = await waitFor(() => db.prepare(`
+    SELECT a.artist_id, a.binding_origin, ar.status
+    FROM account a JOIN artist ar ON ar.id = a.artist_id
+    WHERE a.platform = 'P' AND a.account_uid = '777'`).get());
+  assert.equal(bound.binding_origin, 'auto');
+  assert.equal(bound.status, 'confirmed');
+  const backfill = await waitFor(() => readFileSync(facts, 'utf8').trim().split('\n').map(JSON.parse)
+    .find(({ type, accountUid }) => type.startsWith('backfill_') && accountUid === '777'));
+  assert.equal(backfill.type, 'backfill_completed');
+  const task = await waitFor(() => db.prepare(`
+    SELECT scope FROM crawl_task WHERE artist_id = ? AND status = 'done'`).get(bound.artist_id));
+  assert.equal(task.scope, 'full_history');
+});
 
 test('239 nested Pixiv groups sharing a leaf pause startup and project pending on S04', async (t) => {
   const { round, first, second, observations, catalogRequests } = await startPixiv(t, {

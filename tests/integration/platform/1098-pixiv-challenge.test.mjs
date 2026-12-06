@@ -8,6 +8,21 @@ const cookies = 'PHPSESSID=777_sample; cf_clearance=sample';
 const egress = { kind: 'port', port: 7911 };
 const challenge = { status: 403, headers: { cfMitigated: 'challenge' } };
 
+test('1098 Pixiv verifies the signed-in homepage on 7911 with the navigation request headers', async () => {
+  const response = await verifyPixivSession({
+    baseUrl, cookies, egress, uid: '777',
+    request: async (url, options) => {
+      assert.equal(url, `${baseUrl}/`);
+      assert.deepEqual(options.egress, egress);
+      assert.equal(options.headers.cookie, cookies);
+      assert.equal(options.headers.referer, `${baseUrl}/`);
+      assert.match(options.headers['user-agent'], /^Mozilla\//);
+      return { status: 200, body: pixivHomepage({ id: '777', name: 'verified' }) };
+    },
+  });
+  assert.deepEqual(response, { ok: true, uid: '777', username: 'verified' });
+});
+
 test('1098 Pixiv challenge reads the home page on the same port and verifies signed-in identity', async () => {
   const response = await verifyPixivSession({
     baseUrl, cookies, egress, uid: '777', request: async () => challenge,

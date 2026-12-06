@@ -1,0 +1,302 @@
+TAP version 13
+# Subtest: 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+ok 1 - 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+  ---
+  duration_ms: 2277.1789
+  type: 'test'
+  ...
+# D exit=7907, tasks 0 → 1 (done), backfill total=21, persisted works=21, oldest PID=121
+# Subtest: 1098 production startup discovers the Pixiv author of a new library folder
+ok 2 - 1098 production startup discovers the Pixiv author of a new library folder
+  ---
+  duration_ms: 2045.8675
+  type: 'test'
+  ...
+# {"completed":2,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 nested Pixiv groups sharing a leaf pause startup and project pending on S04
+ok 3 - 239 nested Pixiv groups sharing a leaf pause startup and project pending on S04
+  ---
+  duration_ms: 1961.5823
+  type: 'test'
+  ...
+# {"completed":0,"pending":1,"catalogRequests":0,"statuses":["pending","pending"]}
+# Subtest: 239 provider-only Pixiv leaf is recorded and qualifies startup
+ok 4 - 239 provider-only Pixiv leaf is recorded and qualifies startup
+  ---
+  duration_ms: 1911.3922
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 unbound Pixiv port with no verified exit does not block startup on a shared leaf
+ok 5 - 239 unbound Pixiv port with no verified exit does not block startup on a shared leaf
+  ---
+  duration_ms: 1952.8176
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 unbound Pixiv port with a verified exit does not block startup on a shared leaf
+ok 6 - 239 unbound Pixiv port with a verified exit does not block startup on a shared leaf
+  ---
+  duration_ms: 1852.6391
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 239 Pixiv port with previous-key credentials does not block startup on a shared leaf
+ok 7 - 239 Pixiv port with previous-key credentials does not block startup on a shared leaf
+  ---
+  duration_ms: 1844.3112
+  type: 'test'
+  ...
+# {"completed":1,"pending":0,"catalogRequests":2,"statuses":["running","pending"]}
+# Subtest: 1098 F-01 retry for removed P61 never appears in the replacement artist review queue
+ok 8 - 1098 F-01 retry for removed P61 never appears in the replacement artist review queue
+  ---
+  duration_ms: 301.8992
+  type: 'test'
+  ...
+# {"requests":["/ajax/illust/61"],"published":[],"pending":[]}
+# Subtest: 1098 F-01 a late P response cannot bind a replacement with the same PID or start the old second request
+ok 9 - 1098 F-01 a late P response cannot bind a replacement with the same PID or start the old second request
+  ---
+  duration_ms: 197.0702
+  type: 'test'
+  ...
+# {"requests":["/ajax/illust/61"],"published":[],"pending":[]}
+# Subtest: 1098 F-01 an in-flight Y response cannot issue a follow-up author request for a removed lifetime
+ok 10 - 1098 F-01 an in-flight Y response cannot issue a follow-up author request for a removed lifetime
+  ---
+  duration_ms: 183.9082
+  type: 'test'
+  ...
+# {"requests":["/post.json?api_version=2&tags=id%3A71&include_tags=1&limit=20"],"published":[]}
+# Subtest: 1098 \#715 two Y works promote the existing candidate before either P work recovers
+ok 11 - 1098 \#715 two Y works promote the existing candidate before either P work recovers
+  ---
+  duration_ms: 328.0418
+  type: 'test'
+  ...
+# Subtest: 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+ok 12 - 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+  ---
+  duration_ms: 217.2251
+  type: 'test'
+  ...
+# Subtest: 1098 P disagreement leaves both P candidates while Y binds
+ok 13 - 1098 P disagreement leaves both P candidates while Y binds
+  ---
+  duration_ms: 181.284
+  type: 'test'
+  ...
+# Subtest: 1098 Y shared work leaves P independent
+ok 14 - 1098 Y shared work leaves P independent
+  ---
+  duration_ms: 187.6918
+  type: 'test'
+  ...
+# Subtest: 1098 Y account belonging to another artist leaves P independent
+ok 15 - 1098 Y account belonging to another artist leaves P independent
+  ---
+  duration_ms: 189.9221
+  type: 'test'
+  ...
+# Subtest: 1098 platform manual unbind protects the reliably attributed platform
+ok 16 - 1098 platform manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 189.9997
+  type: 'test'
+  ...
+# Subtest: 1098 lifetime manual unbind protects the reliably attributed platform
+ok 17 - 1098 lifetime manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 173.3742
+  type: 'test'
+  ...
+# Subtest: 1098 legacy manual unbind protects the reliably attributed platform
+ok 18 - 1098 legacy manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 174.4256
+  type: 'test'
+  ...
+# Subtest: 1098 an existing manual Y binding leaves other sources discoverable at startup
+ok 19 - 1098 an existing manual Y binding leaves other sources discoverable at startup
+  ---
+  duration_ms: 171.2799
+  type: 'test'
+  ...
+# Subtest: 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+ok 20 - 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+  ---
+  duration_ms: 343.8769
+  type: 'test'
+  ...
+# Subtest: 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+ok 21 - 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+  ---
+  duration_ms: 222.5354
+  type: 'test'
+  ...
+# Subtest: 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+ok 22 - 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+  ---
+  duration_ms: 163.2138
+  type: 'test'
+  ...
+# Subtest: 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+ok 23 - 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+  ---
+  duration_ms: 209.9063
+  type: 'test'
+  ...
+# Subtest: 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+ok 24 - 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+  ---
+  duration_ms: 168.4271
+  type: 'test'
+  ...
+# Subtest: 1098 F-02 D candidates are visible while the P failure awaits retry
+ok 25 - 1098 F-02 D candidates are visible while the P failure awaits retry
+  ---
+  duration_ms: 192.4064
+  type: 'test'
+  ...
+# Subtest: 1098 F-03 discovery respects a persisted manual unbind
+ok 26 - 1098 F-03 discovery respects a persisted manual unbind
+  ---
+  duration_ms: 152.805
+  type: 'test'
+  ...
+# Subtest: 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+ok 27 - 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+  ---
+  duration_ms: 149.7285
+  type: 'test'
+  ...
+# Subtest: 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+ok 28 - 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+  ---
+  duration_ms: 179.6881
+  type: 'test'
+  ...
+# Subtest: 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+ok 29 - 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+  ---
+  duration_ms: 154.1774
+  type: 'test'
+  ...
+# Subtest: 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+ok 30 - 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+  ---
+  duration_ms: 129.3931
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+ok 31 - 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+  ---
+  duration_ms: 143.552
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+ok 32 - 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+  ---
+  duration_ms: 142.8191
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 same-platform account conflict persists
+ok 33 - 1098 F-08 same-platform account conflict persists
+  ---
+  duration_ms: 128.9059
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 ambiguity on D leaves P independent
+ok 34 - 1098 F-08 ambiguity on D leaves P independent
+  ---
+  duration_ms: 158.7051
+  type: 'test'
+  ...
+# Subtest: 537 人工绑定与自动结论并存时解析取人工，冲突只记录不丢弃
+ok 35 - 537 人工绑定与自动结论并存时解析取人工，冲突只记录不丢弃
+  ---
+  duration_ms: 141.673
+  type: 'test'
+  ...
+# Subtest: 538 自动识别重复运行不改写人工绑定，自动流程无解除/改写权限
+ok 36 - 538 自动识别重复运行不改写人工绑定，自动流程无解除/改写权限
+  ---
+  duration_ms: 119.2362
+  type: 'test'
+  ...
+# Subtest: 539 仅未绑定账号进入自动关联，强证据落库、弱证据不落库
+ok 37 - 539 仅未绑定账号进入自动关联，强证据落库、弱证据不落库
+  ---
+  duration_ms: 106.3341
+  type: 'test'
+  ...
+# Subtest: 539 强证据自动落库后可按账号读回当时的证据
+ok 38 - 539 强证据自动落库后可按账号读回当时的证据
+  ---
+  duration_ms: 110.3726
+  type: 'test'
+  ...
+# Subtest: 540 强弱两路分流互斥，同一账号对不重复处理
+ok 39 - 540 强弱两路分流互斥，同一账号对不重复处理
+  ---
+  duration_ms: 103.717
+  type: 'test'
+  ...
+# Subtest: 542 解除后按剩余绑定重算画师身份状态，原始图片文件不动（作品归属重算移交 M4）
+ok 40 - 542 解除后按剩余绑定重算画师身份状态，原始图片文件不动（作品归属重算移交 M4）
+  ---
+  duration_ms: 98.8092
+  type: 'test'
+  ...
+# Subtest: 543 已有人工绑定的账号改判给另一画师后，目标画师确认并纳管抓取
+ok 41 - 543 已有人工绑定的账号改判给另一画师后，目标画师确认并纳管抓取
+  ---
+  duration_ms: 92.7116
+  type: 'test'
+  ...
+# Subtest: 548 弱证据只入候选不写绑定，人工确认后写绑定并留痕
+ok 42 - 548 弱证据只入候选不写绑定，人工确认后写绑定并留痕
+  ---
+  duration_ms: 100.1001
+  type: 'test'
+  ...
+# Subtest: 549 否认只清候选不自动建档，独立建档由用户选择触发
+ok 43 - 549 否认只清候选不自动建档，独立建档由用户选择触发
+  ---
+  duration_ms: 89.7907
+  type: 'test'
+  ...
+# Subtest: 554 来源恢复后未确认前不放开抓取，识别失败保持待识别（识别流程移交 M5）
+ok 44 - 554 来源恢复后未确认前不放开抓取，识别失败保持待识别（识别流程移交 M5）
+  ---
+  duration_ms: 95.7515
+  type: 'test'
+  ...
+# Subtest: 自动绑定到已确认画师仍纳入抓取范围
+ok 45 - 自动绑定到已确认画师仍纳入抓取范围
+  ---
+  duration_ms: 106.9144
+  type: 'test'
+  ...
+# Subtest: 自动绑定到待识别画师不置确认也不纳入抓取范围
+ok 46 - 自动绑定到待识别画师不置确认也不纳入抓取范围
+  ---
+  duration_ms: 113.8476
+  type: 'test'
+  ...
+# Subtest: 证据强弱策略不导出且未知证据判弱
+ok 47 - 证据强弱策略不导出且未知证据判弱
+  ---
+  duration_ms: 99.727
+  type: 'test'
+  ...
+1..47
+# tests 47
+# suites 0
+# pass 47
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23748.025

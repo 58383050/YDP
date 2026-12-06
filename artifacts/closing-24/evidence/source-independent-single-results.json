@@ -1,0 +1,145 @@
+{
+  "summary": {
+    "stage": "single",
+    "candidate": "dc9dc815e5be3debd678b63ec973f1452ee554cc32cc060194db3d9a5df0ceea",
+    "input": 1,
+    "parsedRecords": 4,
+    "processed": 1,
+    "noParsed": 0,
+    "autoBound": 1,
+    "accounts": 2,
+    "multiPlatform": 1,
+    "protectedSources": 0,
+    "taskStatus": {
+      "done": 1
+    },
+    "catalogRequests": 2,
+    "fixtureWorks": 7,
+    "byFormatAndResult": {
+      "jpeg:cached": 1,
+      "webp:cached": 1,
+      "animated:rejected": 1,
+      "stall-static:cached": 1,
+      "stall-animated:rejected": 1,
+      "stall-unknown:rejected": 1,
+      "animated:not_fetched": 1
+    },
+    "animationsAdmitted": 0,
+    "staticReceipts": 3,
+    "visible": 2,
+    "unexpectedFixturePaths": [],
+    "requestCounts": {
+      "ajax": 9,
+      "post.json": 13,
+      "artist.json": 2,
+      "sample": 7,
+      "image": 7
+    },
+    "blockedOutbound": 0
+  },
+  "results": [
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000050",
+      "kind": "jpeg",
+      "allowed": true,
+      "workId": 1,
+      "cached": true,
+      "published": true,
+      "visible": true,
+      "state": [
+        "partial_released"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000051",
+      "kind": "webp",
+      "allowed": true,
+      "workId": 2,
+      "cached": true,
+      "published": true,
+      "visible": true,
+      "state": [
+        "partial_released"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000052",
+      "kind": "animated",
+      "allowed": false,
+      "workId": 3,
+      "cached": false,
+      "published": false,
+      "visible": false,
+      "state": [
+        "gate_pending"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000053",
+      "kind": "stall-static",
+      "allowed": true,
+      "workId": 4,
+      "cached": true,
+      "published": true,
+      "visible": false,
+      "state": [
+        "gate_pending"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000054",
+      "kind": "stall-animated",
+      "allowed": false,
+      "workId": 5,
+      "cached": false,
+      "published": false,
+      "visible": false,
+      "state": [
+        "gate_pending"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "Y",
+      "id": "80000000055",
+      "kind": "stall-unknown",
+      "allowed": false,
+      "workId": 6,
+      "cached": false,
+      "published": false,
+      "visible": false,
+      "state": [
+        "gate_pending"
+      ],
+      "fetched": true
+    },
+    {
+      "artist": 5,
+      "source": "P",
+      "id": "80000000050",
+      "kind": "animated",
+      "allowed": false,
+      "workId": 7,
+      "cached": false,
+      "published": false,
+      "visible": false,
+      "state": [],
+      "fetched": false
+    }
+  ]
+}

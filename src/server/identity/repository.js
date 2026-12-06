@@ -1,8 +1,9 @@
-// 身份域写表唯一入口：本文件是 artist / artist_name / account / binding_candidate /
-// artist_selection / artist_fetch_scope / identity_event 的唯一写者（AGENTS.md §4、方案 §3.2）。
-// 读函数也在此集中，供 conflicts.js、artist-panel/query.js 只读调用。
+// 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
+import { createCandidateReads } from './candidate-reads.js';
+import { createFetchScopeRepository } from './fetch-scope.js';
+import { createIdentityEvents } from './identity-events.js';
 
 // §7：账号行的唯一列清单与唯一映射；四条读路径只差 WHERE/ORDER BY。
 const ACCOUNT_FIELDS = `id, artist_id, platform, account_uid, display_name, status, binding_origin,
@@ -23,11 +24,13 @@ function toAccount(row) {
   return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag: catalogTagOf(bindingEvidence) };
 }
 
-export function createIdentityRepository(db, { onAccountAdded } = {}) {
+export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded } = {}) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
   const priority = createPriorityResolver(db);
+  const { getCandidate, listArtistCandidates } = createCandidateReads(db);
+  const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
   // 来源名 id 映射，键统一小写；存量大小写共存时取小写键（现行写法的键）。读写两侧同经此处。
   function sourceNameIds(artistId) {
@@ -41,6 +44,10 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
   }
 
   const repository = {
+    ...createFetchScopeRepository(db, onFetchScopeAdded),
+    ...events,
+    getCandidate,
+    listArtistCandidates,
     // R06：复合写入的原子边界，复用 db.js 的唯一 withTransaction 实现。
     transaction(fn) {
       return withTransaction(db, fn);
@@ -55,6 +62,9 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     },
     getArtist(id) {
       return one('SELECT id, status FROM artist WHERE id = ?', id) ?? null;
+    },
+    getArtistLifetime(id) {
+      return repository.getArtist(id) ? artistRemovalBoundary(id) : null;
     },
     listArtists() {
       return all('SELECT id, status FROM artist ORDER BY id');
@@ -238,17 +248,6 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
       run('DELETE FROM account WHERE id = ?', id);
     },
 
-    // ---- artist_fetch_scope（543 绑定即入抓取集合 / 545 新画师首次全量 / 547 待识别不入集合）----
-    addFetchScope(artistId) {
-      run('INSERT OR IGNORE INTO artist_fetch_scope (artist_id) VALUES (?)', artistId);
-    },
-    getFetchScope(artistId) {
-      return one('SELECT artist_id FROM artist_fetch_scope WHERE artist_id = ?', artistId) ?? null;
-    },
-    // R08/S11：归零回「待识别」时同步移出抓取集合。
-    removeFetchScope(artistId) {
-      run('DELETE FROM artist_fetch_scope WHERE artist_id = ?', artistId);
-    },
     setAccountFirstFullDone(id, done) {
       run('UPDATE account SET first_full_done = ? WHERE id = ?', done ? 1 : 0, id);
     },
@@ -279,11 +278,12 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     clearForArtist(artistId) {
       run('DELETE FROM identity_event WHERE kind = ? AND subject = ?', IDENTIFICATION_STARTED, `artist:${artistId}`);
       run('DELETE FROM artist_selection WHERE artist_id = ?', artistId);
-      run('DELETE FROM artist_fetch_scope WHERE artist_id = ?', artistId);
+      repository.removeFetchScope(artistId);
       run('DELETE FROM binding_candidate WHERE artist_id = ?', artistId);
       run('DELETE FROM account WHERE artist_id = ?', artistId);
       run('DELETE FROM artist_name WHERE artist_id = ?', artistId);
       run('DELETE FROM artist WHERE id = ?', artistId);
+      recordArtistRemoval(artistId);
     },
 
     // ---- binding_candidate（548 弱证据队列 / 549 否认分支 / 540 不重复处理）----
@@ -334,15 +334,6 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
         JSON.stringify(evidence),
       );
       return Number(info.lastInsertRowid);
-    },
-    getCandidate(id) {
-      const row = one(
-        `SELECT id, artist_id, account_uid, platform, display_name, evidence, status
-           FROM binding_candidate WHERE id = ?`,
-        id,
-      );
-      if (!row) return null;
-      return { ...row, evidence: JSON.parse(row.evidence) };
     },
     setCandidateStatus(id, status) {
       run('UPDATE binding_candidate SET status = ? WHERE id = ?', status, id);
@@ -420,17 +411,6 @@ export function createIdentityRepository(db, { onAccountAdded } = {}) {
     // 退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
     setRelationEnded(id, endedAt) {
       run("UPDATE society_relation SET status = 'ended', ended_at = ? WHERE id = ?", endedAt, id);
-    },
-
-    // ---- identity_event（72/537/538/539/548 的追溯记录）----
-    addEvent(kind, subject, detail = '') {
-      const info = run('INSERT INTO identity_event (kind, subject, detail) VALUES (?, ?, ?)', kind, subject, detail);
-      return Number(info.lastInsertRowid);
-    },
-    listEvents(kind) {
-      return kind
-        ? all('SELECT id, kind, subject, detail, at FROM identity_event WHERE kind = ? ORDER BY id', kind)
-        : all('SELECT id, kind, subject, detail, at FROM identity_event ORDER BY id');
     },
   };
 

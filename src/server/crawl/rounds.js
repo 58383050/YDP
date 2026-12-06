@@ -16,6 +16,9 @@ export function createRounds({ repository, clock, listVersions, onRoundClosed = 
   // platform/works/versions.js 的唯一查询实现；测试夹具同源注入，无未接线回退分支）。
   const settlement = createSettlement({ repository, listVersions });
   const counters = createCounters({ repository, settlement });
+  const openIncremental = () => repository.createRound({
+    batchId: randomUUID(), kind: 'incremental', startedAt: clock(),
+  });
   return {
     // 614/616/248：启动轮登记。已存在未关闭的增量轮 → 复用其 batch_id 续跑（248 批次身份
     // 跨重启延续，不新建）；否则新建 incremental 轮。已 closed 的批次不混入当前。
@@ -24,7 +27,13 @@ export function createRounds({ repository, clock, listVersions, onRoundClosed = 
     ensureStartupRound() {
       const existing = repository.findResumableIncrementalRound();
       if (existing) return existing;
-      return repository.createRound({ batchId: randomUUID(), kind: 'incremental', startedAt: clock() });
+      return openIncremental();
+    },
+
+    admitStartupTask(round) {
+      const { status } = repository.getRound(round.id);
+      if (status === 'open' || status === 'running') return round;
+      return openIncremental();
     },
 
     // 手动历史全量重扫轮（engine 执行重扫队列项时开；626：等增量完成后再执行）。

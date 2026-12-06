@@ -52,7 +52,7 @@ export function createMoebooruClient({ origin, headers }) {
   async function getJson(path, egress) {
     const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
-    if (outcome !== 'ok') return { ok: false, outcome, records: [] };
+    if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter, records: [] };
     let body = null;
     try {
       body = JSON.parse(res.body);
@@ -95,6 +95,7 @@ export function createMoebooruClient({ origin, headers }) {
             ...(Object.keys(tagTypes).length > 0 ? { tagTypes } : {}),
             width: p.width ?? null,
             height: p.height ?? null,
+            coverUrl: p.sample_url || null,
             fileUrl: p.file_url ?? null,
             fileSize: p.file_size ?? null,
             variants: [
@@ -106,19 +107,23 @@ export function createMoebooruClient({ origin, headers }) {
       };
     },
     // 冻结原件 getPostDetail：同一 id: 查询带 api_version=2&include_tags=1，取名字→分类表。
-    async fetchPostTags({ id, egress } = {}) {
+    async fetchPostTags({ id, egress, verifyId = false } = {}) {
       const q = new URLSearchParams();
       q.set('api_version', '2');
       q.set('tags', `id:${id}`);
       q.set('include_tags', '1');
       q.set('limit', '20');
       const res = await getJson(`/post.json?${q}`, egress);
-      if (!res.ok) return { ok: false, outcome: res.outcome, tags: {} };
-      return { ok: true, outcome: res.outcome, tags: res.body?.tags ?? {} };
+      if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, tags: {} };
+      const { posts, tags = {} } = res.body ?? {};
+      if (!verifyId) return { ok: true, outcome: res.outcome, tags };
+      const matches = Array.isArray(posts) ? posts.filter((post) => String(post?.id) === String(id)) : [];
+      if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
+      return { ok: true, outcome: res.outcome, tags: tagFactsOf(matches[0].tags, tags).tagTypes };
     },
-    async fetchArtist(name) {
-      const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`);
-      if (!res.ok) return { ok: false, outcome: res.outcome, artist: null };
+    async fetchArtist(name, { egress } = {}) {
+      const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
+      if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, artist: null };
       // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
       const rows = Array.isArray(res.body) ? res.body : [];
       const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));

@@ -84,6 +84,11 @@ export function parseFileIdentity(fileName) {
   return identityOf(parseImageName(fileName));
 }
 
+export function parseFileWork(fileName) {
+  const identity = parseFileIdentity(fileName);
+  return identity && /^[1-9][0-9]*$/.test(identity.sourcePid) ? identity : null;
+}
+
 export function rotationSidecarOf(fileName) {
   return `${fileName}.rot`;
 }

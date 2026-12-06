@@ -18,6 +18,7 @@ export function createEngine({
   pairs,
   clock,
   publishPanel,
+  publishCrawl,
   isImportPending = () => false,
 }) {
   // 261-09/261-10（SR-B02）：失败类型＝真实失败阶段，由「代码位置/阶段」在 stage() 包裹处
@@ -30,7 +31,7 @@ export function createEngine({
   // 本批无「原图下载」执行路径，不设 original 阶段/标签（F04 不留不可达分支）；
   // 261-10「原图下载」按未实现登记去向（见 m6-fix-r3.md 未改清单），不以标签冒充已实现。
 
-  // P 走授权身份＋池链（recordFetcher 内部，1032 tier:'background'）；D/Y 直连取数（池为 Pixiv 专属）。
+  // recordFetcher 为 P 走授权身份与端口池，为 D/Y 走各自的固定出口。
   async function fetchRecordsFor(account) {
     if (account.platform === 'P') {
       const auth = authorization();
@@ -99,7 +100,10 @@ export function createEngine({
 
   async function processPair(task, ref) {
     const cover = await stage('cover', () => pairs.cover(ref));
-    const similarity = await stage('crawl', () => pairs.similarity({ ...ref, crawlRoundId: task.round_id }));
+    // An empty set of pairs can only complete admission after the work's own cover passes.
+    const similarity = cover?.ok
+      ? await stage('crawl', () => pairs.similarity({ ...ref, crawlRoundId: task.round_id }))
+      : null;
     const pendingWorks = new Set(similarity?.pendingWorks);
     if (cover?.pending) pendingWorks.add(ref.workId);
     await stage('save', () => repository.appendTaskEvent({
@@ -224,8 +228,19 @@ export function createEngine({
   // （D019-3「高档结束后立即接续」，同一调用内完成，不等下一次外部触发）；
   // 失败任务独立自动重试一次（615——每次 drain 触发重试一次，持续失败随后续触发继续重试）。
   let taskDrain;
+  let requested = false;
   function runTasks() {
-    taskDrain ??= drainTasks().finally(() => { taskDrain = undefined; });
+    requested = true;
+    taskDrain ??= Promise.resolve().then(async () => {
+      try {
+        do {
+          requested = false;
+          await drainTasks();
+        } while (requested);
+      } finally {
+        taskDrain = undefined;
+      }
+    });
     return taskDrain;
   }
 
@@ -235,7 +250,9 @@ export function createEngine({
       const task = scheduler.claimNext();
       if (!task) break;
       await executeTask(task);
-      publishPanel?.({ kind: 'crawl-status', artistId: task.artist_id });
+      const detail = { kind: 'crawl-status', artistId: task.artist_id };
+      publishCrawl?.(detail);
+      publishPanel?.(detail);
     }
     const retry = repository
       .listTasksByStatus(['failed_retryable'])

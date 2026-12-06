@@ -9,7 +9,11 @@ import { detectConflicts } from './conflicts.js';
 // [选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：
 // 只有平台主页互链类证据视为强证据，其余（名称相似、同名等）一律弱证据。
 // R10：策略模块私有且冻结数组，不导出、不可被进程内其它代码改写。
-const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link']);
+export const LOCAL_WORK_EVIDENCE = Object.freeze({
+  verified: 'local_work_author',
+  candidate: 'local_work_candidate',
+});
+const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link', LOCAL_WORK_EVIDENCE.verified]);
 
 function classifyEvidence(evidence = []) {
   return evidence.some((item) => STRONG_EVIDENCE_KINDS.includes(item.kind)) ? 'strong' : 'weak';
@@ -34,12 +38,12 @@ export function setArtistSelection(repo, artistId, selected, exclusive = false) 
 }
 
 // R07：绑定后置处理唯一函数。confirm 为真时置 confirmed；仅当 status === 'confirmed' 时入集合。
-function afterBind(repo, artistId, { confirm = false } = {}) {
+function afterBind(repo, artistId, { confirm = false, enrollStartup = false } = {}) {
   if (confirm) {
     if (repo.finishIdentification(artistId)) repo.setSelection(artistId, true);
     repo.setArtistStatus(artistId, 'confirmed');
   }
-  if (repo.getArtist(artistId).status === 'confirmed') repo.addFetchScope(artistId);
+  if (repo.getArtist(artistId).status === 'confirmed') repo.addFetchScope(artistId, { enrollStartup });
 }
 
 // R08：账号离开画师后的重算唯一函数。按原状态分支，不按剩余数决定身份；不删画师行。
@@ -98,6 +102,11 @@ export function writeBinding(repo, input) {
   return repo.transaction(() => {
     const { artistId, platform, accountUid, displayName } = normalizeBindingInput(input);
     const { evidence = [], origin = 'manual' } = input;
+    const verifiedLocalWork = evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.verified);
+    const manualConfirmation = {
+      confirm: true,
+      enrollStartup: evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate),
+    };
     requireArtist(repo, artistId);
 
     const rows = repo.listAccountsByPlatformUid(platform, accountUid);
@@ -119,7 +128,7 @@ export function writeBinding(repo, input) {
       repo.reassignAccount(manual.id, artistId, 'manual');
       repo.setSourceName(artistId, platform, manual.display_name);
       rebalanceArtist(repo, fromArtistId);
-      afterBind(repo, artistId, { confirm: true });
+      afterBind(repo, artistId, manualConfirmation);
       return {
         skipped: false,
         account: repo.getAccount(manual.id),
@@ -140,7 +149,7 @@ export function writeBinding(repo, input) {
       repo.reassignAccount(auto.id, artistId, 'manual');
       repo.setSourceName(artistId, platform, auto.display_name);
       rebalanceArtist(repo, fromArtistId);
-      afterBind(repo, artistId, { confirm: true });
+      afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${auto.id}`, 'manual_override');
       return {
         skipped: false,
@@ -155,10 +164,10 @@ export function writeBinding(repo, input) {
     // 裁定五：写入完成即按本次键判定（addAccount 后、afterBind 之前），随响应返回。
     const keyConflicts = detectConflicts(repo, { platform, accountUid });
     if (origin === 'manual') {
-      afterBind(repo, artistId, { confirm: true });
+      afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${accountId}`, 'manual');
     } else {
-      afterBind(repo, artistId);
+      afterBind(repo, artistId, { confirm: verifiedLocalWork, enrollStartup: verifiedLocalWork });
       repo.addEvent('binding_auto', `account:${accountId}`, 'strong_evidence');
     }
     return { skipped: false, account: repo.getAccount(accountId), created: true, conflicts: keyConflicts };
@@ -241,7 +250,7 @@ export function unbindAccount(repo, accountId) {
     if (!account) return { removed: false, artistId: null };
     repo.deleteAccount(accountId);
     const remaining = rebalanceArtist(repo, account.artist_id);
-    repo.addEvent('binding_removed', `account:${accountId}`, `artist:${account.artist_id}`);
+    repo.recordBindingRemoval(accountId, account.artist_id, account.platform);
     return {
       removed: true,
       artistId: account.artist_id,

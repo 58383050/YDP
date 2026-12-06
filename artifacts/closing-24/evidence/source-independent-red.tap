@@ -1,0 +1,478 @@
+TAP version 13
+# Subtest: 1098 \#715 two Y works promote the existing candidate before either P work recovers
+not ok 1 - 1098 \#715 two Y works promote the existing candidate before either P work recovers
+  ---
+  duration_ms: 244.5063
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:28:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          'Y',
+          '710',
+          'auto'
+        ],
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+    1:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:53:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+not ok 2 - 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+  ---
+  duration_ms: 160.8493
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:61:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ],
+    -   [
+          'Y',
+          '710',
+          'auto'
+        ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+    1:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  actual:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:67:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 P disagreement leaves both P candidates while Y binds
+not ok 3 - 1098 P disagreement leaves both P candidates while Y binds
+  ---
+  duration_ms: 132.1302
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:73:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610'
+    -   ],
+    -   [
+    -     'P',
+    -     '611'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+    1:
+      0: 'P'
+      1: '611'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:79:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 Y shared work leaves P independent
+not ok 4 - 1098 Y shared work leaves P independent
+  ---
+  duration_ms: 136.5235
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:85:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:92:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 Y account belonging to another artist leaves P independent
+not ok 5 - 1098 Y account belonging to another artist leaves P independent
+  ---
+  duration_ms: 157.2367
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:85:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:92:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 platform manual unbind protects the reliably attributed platform
+not ok 6 - 1098 platform manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 173.7346
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:99:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'Y',
+    -     '710',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:111:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 lifetime manual unbind protects the reliably attributed platform
+not ok 7 - 1098 lifetime manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 176.987
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:99:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(f.candidates().some(({ platform, account_uid }) => platform === 'P' && account_uid === '610'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:112:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 legacy manual unbind protects the reliably attributed platform
+not ok 8 - 1098 legacy manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 174.4642
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:99:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(f.candidates().some(({ platform, account_uid }) => platform === 'P' && account_uid === '610'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:112:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 an existing manual Y binding leaves other sources discoverable at startup
+not ok 9 - 1098 an existing manual Y binding leaves other sources discoverable at startup
+  ---
+  duration_ms: 149.7234
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:116:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          'Y',
+          '711',
+          'manual'
+        ],
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '711'
+      2: 'manual'
+    1:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+    0:
+      0: 'Y'
+      1: '711'
+      2: 'manual'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-independent-platforms.test.mjs:121:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Error: Test "1098 \#715 two Y works promote the existing candidate before either P work recovers" at tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:28:1 generated asynchronous activity after the test ended. This activity created the error "Error: database is not open" and would have caused the test to fail, but instead triggered an unhandledRejection event.
+# Subtest: 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+ok 10 - 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+  ---
+  duration_ms: 272.9834
+  type: 'test'
+  ...
+# Subtest: 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+ok 11 - 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+  ---
+  duration_ms: 178.6831
+  type: 'test'
+  ...
+# Subtest: 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+ok 12 - 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+  ---
+  duration_ms: 127.9949
+  type: 'test'
+  ...
+# Subtest: 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+ok 13 - 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+  ---
+  duration_ms: 178.3636
+  type: 'test'
+  ...
+# Subtest: 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+ok 14 - 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+  ---
+  duration_ms: 149.2612
+  type: 'test'
+  ...
+# Subtest: 1098 F-02 D candidates are visible while the P failure awaits retry
+not ok 15 - 1098 F-02 D candidates are visible while the P failure awaits retry
+  ---
+  duration_ms: 142.5556
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-source-discovery.test.mjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        '101',
+        '102',
+    +   '610'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '101'
+    1: '102'
+  actual:
+    0: '101'
+    1: '102'
+    2: '610'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-source-discovery.test.mjs:158:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 F-03 discovery respects a persisted manual unbind
+ok 16 - 1098 F-03 discovery respects a persisted manual unbind
+  ---
+  duration_ms: 112.5422
+  type: 'test'
+  ...
+# Subtest: 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+ok 17 - 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+  ---
+  duration_ms: 127.8115
+  type: 'test'
+  ...
+# Subtest: 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+ok 18 - 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+  ---
+  duration_ms: 127.8429
+  type: 'test'
+  ...
+# Subtest: 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+ok 19 - 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+  ---
+  duration_ms: 111.466
+  type: 'test'
+  ...
+# Subtest: 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+ok 20 - 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+  ---
+  duration_ms: 117.3809
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+ok 21 - 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+  ---
+  duration_ms: 129.1362
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+ok 22 - 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+  ---
+  duration_ms: 125.974
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 same-platform account conflict persists
+ok 23 - 1098 F-08 same-platform account conflict persists
+  ---
+  duration_ms: 120.1226
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 ambiguity on D leaves P independent
+not ok 24 - 1098 F-08 ambiguity on D leaves P independent
+  ---
+  duration_ms: 111.1411
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-source-discovery.test.mjs:297:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending_identity'
+    - 'confirmed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'confirmed'
+  actual: 'pending_identity'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-source-discovery.test.mjs:319:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 13
+# fail 11
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5258.3883

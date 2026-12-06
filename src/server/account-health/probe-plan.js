@@ -69,16 +69,6 @@ export function planAfterCatchup(plan, { disabledAtMs, catchupDoneMs }) {
   };
 }
 
-// 151：平台 Retry-After / 明确更长等待优先于 7 天节奏；秒数与 HTTP 日期两种格式。
-// 返回等待毫秒数；无明确头、不可解析或已过期时返回 0，调用方维持 7 天默认。
-export function parseRetryAfterMs(raw, nowMs) {
-  if (!raw) return 0;
-  const text = String(raw).trim();
-  if (/^\d+$/.test(text)) return Number(text) * 1000;
-  const atMs = Date.parse(text);
-  return Number.isNaN(atMs) ? 0 : Math.max(0, atMs - nowMs);
-}
-
 // 149/151/156/152/148：不确定不推进阶段且 7 天复检；成功停止；仍未恢复推进档位。
 // 151：有明确 Retry-After 时按其排期；取其与 7 天默认的较大值，不为 7 天节奏缩短等待。
 export function planAfterVerdict(plan, verdict, nowMs, retryAfterMs = 0) {

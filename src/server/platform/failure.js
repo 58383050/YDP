@@ -62,6 +62,15 @@ export function outcomeFromResponse(res) {
   return `http_${res.status}`;
 }
 
+// Retry-After 接受秒数或 HTTP 日期。调用方以自己的退避下限调度。
+export function parseRetryAfterMs(raw, nowMs) {
+  if (!raw) return 0;
+  const text = String(raw).trim();
+  if (/^\d+$/.test(text)) return Number(text) * 1000;
+  const atMs = Date.parse(text);
+  return Number.isNaN(atMs) ? 0 : Math.max(0, atMs - nowMs);
+}
+
 // 确认门（595/598/607/608 共用）：返回该观测是否构成「确认永久失效」。
 // 只有 classifyOutcome 判 permanent 的两类输入为真——置失效入口（availability.js）据此拒绝其余输入。
 export function isConfirmedDeletion(outcome) {

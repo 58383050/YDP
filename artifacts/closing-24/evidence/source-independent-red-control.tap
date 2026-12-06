@@ -1,0 +1,416 @@
+TAP version 13
+# Subtest: 1098 \#715 two Y works promote the existing candidate before either P work recovers
+not ok 1 - 1098 \#715 two Y works promote the existing candidate before either P work recovers
+  ---
+  duration_ms: 285.5666
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending_identity'
+    - 'confirmed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'confirmed'
+  actual: 'pending_identity'
+  operator: 'strictEqual'
+  stack: |-
+    wait (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:36:14)
+    waitForRetry (file:///D:/tmp/r275-source-independent-20261206/red-control/src/server/wiring/startup-identity.js:70:11)
+    discoverPendingIdentities (file:///D:/tmp/r275-source-independent-20261206/red-control/src/server/identity/startup-discovery.js:104:11)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:54:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+not ok 2 - 1098 distinct strong accounts on Y and P both bind and enter the artist startup task
+  ---
+  duration_ms: 210.5906
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:63:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ],
+    -   [
+    -     'Y',
+    -     '710',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+    1:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:69:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 P disagreement leaves both P candidates while Y binds
+not ok 3 - 1098 P disagreement leaves both P candidates while Y binds
+  ---
+  duration_ms: 200.3615
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'Y',
+    -     '710',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:80:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 Y shared work leaves P independent
+not ok 4 - 1098 Y shared work leaves P independent
+  ---
+  duration_ms: 196.0627
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:87:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:94:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 Y account belonging to another artist leaves P independent
+not ok 5 - 1098 Y account belonging to another artist leaves P independent
+  ---
+  duration_ms: 181.4043
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:87:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:94:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 platform manual unbind protects the reliably attributed platform
+not ok 6 - 1098 platform manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 160.0832
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:101:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'Y',
+    -     '710',
+    -     'auto'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '710'
+      2: 'auto'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:113:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 lifetime manual unbind protects the reliably attributed platform
+ok 7 - 1098 lifetime manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 160.6735
+  type: 'test'
+  ...
+# Subtest: 1098 legacy manual unbind protects the reliably attributed platform
+ok 8 - 1098 legacy manual unbind protects the reliably attributed platform
+  ---
+  duration_ms: 124.2438
+  type: 'test'
+  ...
+# Subtest: 1098 an existing manual Y binding leaves other sources discoverable at startup
+not ok 9 - 1098 an existing manual Y binding leaves other sources discoverable at startup
+  ---
+  duration_ms: 133.1478
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-independent-platforms.test.mjs:118:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          'Y',
+          '711',
+          'manual'
+        ],
+    -   [
+    -     'P',
+    -     '610',
+    -     'auto'
+    -   ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'Y'
+      1: '711'
+      2: 'manual'
+    1:
+      0: 'P'
+      1: '610'
+      2: 'auto'
+  actual:
+    0:
+      0: 'Y'
+      1: '711'
+      2: 'manual'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-independent-platforms.test.mjs:123:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+ok 10 - 1098 startup discovers existing and new folders; verified work binds and wakes historical crawl
+  ---
+  duration_ms: 313.3878
+  type: 'test'
+  ...
+# Subtest: 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+ok 11 - 1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives
+  ---
+  duration_ms: 196.61
+  type: 'test'
+  ...
+# Subtest: 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+ok 12 - 1098 Cloudflare challenge and server failure keep identity pending until a delayed retry succeeds
+  ---
+  duration_ms: 149.9092
+  type: 'test'
+  ...
+# Subtest: 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+ok 13 - 1098 P pages share one work request; Y uses the matching post only and retains alias ambiguity
+  ---
+  duration_ms: 254.3753
+  type: 'test'
+  ...
+# Subtest: 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+ok 14 - 1098 F-01 D/Y discover with their own ports and no Pixiv qualification
+  ---
+  duration_ms: 156.9286
+  type: 'test'
+  ...
+# Subtest: 1098 F-02 D candidates are visible while the P failure awaits retry
+not ok 15 - 1098 F-02 D candidates are visible while the P failure awaits retry
+  ---
+  duration_ms: 132.4233
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-source-discovery.test.mjs:140:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        '101',
+        '102',
+    +   '610'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: '101'
+    1: '102'
+  actual:
+    0: '101'
+    1: '102'
+    2: '610'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-source-discovery.test.mjs:158:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: 1098 F-03 discovery respects a persisted manual unbind
+ok 16 - 1098 F-03 discovery respects a persisted manual unbind
+  ---
+  duration_ms: 117.1148
+  type: 'test'
+  ...
+# Subtest: 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+ok 17 - 1098 F-09 discovery respects a legacy manual unbind for the same live artist
+  ---
+  duration_ms: 104.3088
+  type: 'test'
+  ...
+# Subtest: 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+ok 18 - 1098 F-04 late candidate confirmation refreshes S04 with queued and completed tasks
+  ---
+  duration_ms: 134.425
+  type: 'test'
+  ...
+# Subtest: 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+ok 19 - 1098 F-05 HTTP 503 honors a longer Retry-After before retrying the source
+  ---
+  duration_ms: 113.2268
+  type: 'test'
+  ...
+# Subtest: 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+ok 20 - 1098 F-06 retry confirms a single strong identity after publishing a pending candidate
+  ---
+  duration_ms: 129.5841
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+ok 21 - 1098 F-07 a new artist can auto-confirm despite a current unbind before the removal boundary
+  ---
+  duration_ms: 138.4887
+  type: 'test'
+  ...
+# Subtest: 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+ok 22 - 1098 F-07 a new artist can auto-confirm despite a legacy unbind before the removal boundary
+  ---
+  duration_ms: 128.7183
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 same-platform account conflict persists
+ok 23 - 1098 F-08 same-platform account conflict persists
+  ---
+  duration_ms: 110.6565
+  type: 'test'
+  ...
+# Subtest: 1098 F-08 ambiguity on D leaves P independent
+not ok 24 - 1098 F-08 ambiguity on D leaves P independent
+  ---
+  duration_ms: 110.1363
+  type: 'test'
+  location: 'D:\\tmp\\r275-source-independent-20261206\\red-control\\tests\\integration\\identity\\1098-startup-source-discovery.test.mjs:297:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'pending_identity'
+    - 'confirmed'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'confirmed'
+  actual: 'pending_identity'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/tmp/r275-source-independent-20261206/red-control/tests/integration/identity/1098-startup-source-discovery.test.mjs:319:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..24
+# tests 24
+# suites 0
+# pass 15
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5413.5365

@@ -33,7 +33,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
   async function getJson(path, egress) {
     const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
-    if (outcome !== 'ok') return { ok: false, outcome };
+    if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter };
     try {
       return { ok: true, outcome, body: JSON.parse(res.body) };
     } catch {
@@ -88,19 +88,20 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         })),
       };
     },
-    async fetchPost(id, { egress } = {}) {
+    async fetchPost(id, { egress, verifyId = false } = {}) {
       const res = await getJson(`/posts/${encodeURIComponent(id)}.json`, egress);
-      if (!res.ok) return { ok: false, outcome: res.outcome, work: null };
+      if (!res.ok) return { ...res, work: null };
       const post = res.body ?? {};
+      if (verifyId && String(post.id) !== String(id)) return { ok: false, outcome: 'identity_mismatch', work: null };
       return {
         ok: true,
         outcome: res.outcome,
         work: { artistTag: typeof post.tag_string_artist === 'string' ? post.tag_string_artist.trim() : '' },
       };
     },
-    async fetchArtist(name) {
-      const res = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`);
-      if (!res.ok) return { ok: false, outcome: res.outcome, artist: null };
+    async fetchArtist(name, { egress } = {}) {
+      const res = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);
+      if (!res.ok) return { ...res, artist: null };
       // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
       const rows = Array.isArray(res.body) ? res.body : [];
       const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));

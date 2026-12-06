@@ -135,6 +135,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return true;
   }
 
+  function hasQualifiedPort(accountUid) {
+    return [...ports.values()].some((state) => state.qualified && state.cookieAccountUid === accountUid);
+  }
+
   function eligible(s, task, at = now()) {
     if (!portAvailableForTask(s, task, at)) return false;
     if (task.kind === 'image') {
@@ -367,6 +371,6 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   return {
     setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount, markRateLimited,
-    existencePorts, acquire, switchPort, run, hasSuccessSince,
+    existencePorts, acquire, switchPort, run, hasSuccessSince, hasQualifiedPort,
   };
 }

@@ -1,0 +1,134 @@
+TAP version 13
+# Subtest: 1098 F-01 retry for removed P61 never appears in the replacement artist review queue
+not ok 1 - 1098 F-01 retry for removed P61 never appears in the replacement artist review queue
+  ---
+  duration_ms: 301.5776
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-artist-lifetime.test.mjs:55:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     accountUid: '610',
+    +     artistName: 'fresh',
+    +     platform: 'P',
+    +     works: [
+    +       '61'
+    +     ]
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      artistName: 'fresh'
+      platform: 'P'
+      accountUid: '610'
+      works:
+        0: '61'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-artist-lifetime.test.mjs:75:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# {"requests":["/ajax/illust/61","/ajax/illust/61"],"published":[{"kind":"identity"}],"pending":[{"artistName":"fresh","platform":"P","accountUid":"610","works":["61"]}]}
+# Subtest: 1098 F-01 a late P response cannot bind a replacement with the same PID or start the old second request
+not ok 2 - 1098 F-01 a late P response cannot bind a replacement with the same PID or start the old second request
+  ---
+  duration_ms: 212.5832
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-artist-lifetime.test.mjs:85:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   {
+    +     accountUid: '610',
+    +     artistName: 'fresh',
+    +     platform: 'P',
+    +     works: [
+    +       '61',
+    +       '62'
+    +     ]
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      artistName: 'fresh'
+      platform: 'P'
+      accountUid: '610'
+      works:
+        0: '61'
+        1: '62'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-artist-lifetime.test.mjs:108:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"requests":["/ajax/illust/61","/ajax/illust/62"],"published":[{"kind":"identity"}],"pending":[{"artistName":"fresh","platform":"P","accountUid":"610","works":["61","62"]}]}
+# Subtest: 1098 F-01 an in-flight Y response cannot issue a follow-up author request for a removed lifetime
+not ok 3 - 1098 F-01 an in-flight Y response cannot issue a follow-up author request for a removed lifetime
+  ---
+  duration_ms: 187.869
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tests\\integration\\identity\\1098-startup-artist-lifetime.test.mjs:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + [
+    +   [Object: null prototype] {
+    +     at: '2026-12-05T23:15:33.392Z',
+    +     detail: 'strong_evidence',
+    +     id: 2,
+    +     kind: 'binding_auto',
+    +     subject: 'account:1'
+    +   }
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      id: 2
+      kind: 'binding_auto'
+      subject: 'account:1'
+      detail: 'strong_evidence'
+      at: '2026-12-05T23:15:33.392Z'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/identity/1098-startup-artist-lifetime.test.mjs:139:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# {"requests":["/post.json?api_version=2&tags=id%3A71&include_tags=1&limit=20","/artist.json?name=author_y"],"published":[{"kind":"identity"}]}
+1..3
+# tests 3
+# suites 0
+# pass 0
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1513.9012

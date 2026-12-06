@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+ok 1 - 1066 合法替代版完成：任务行、面板历史与管理历史同一 lossy 事实
+  ---
+  duration_ms: 382.5892
+  type: 'test'
+  ...
+# Subtest: 1066 实得字节不小于原件：同尺寸也不得登记完成
+ok 2 - 1066 实得字节不小于原件：同尺寸也不得登记完成
+  ---
+  duration_ms: 391.7758
+  type: 'test'
+  ...
+# Subtest: 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+ok 3 - 1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘
+  ---
+  duration_ms: 510.1767
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1906.493

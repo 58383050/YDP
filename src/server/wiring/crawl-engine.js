@@ -18,6 +18,7 @@ export function createCrawlEngineWiring({
   coverProvider,
   similarity,
   publishPanel,
+  publishCrawl,
 }) {
   const engine = createEngine({
     repository: crawlRepo,
@@ -38,6 +39,7 @@ export function createCrawlEngineWiring({
     clock,
     isImportPending,
     publishPanel,
+    publishCrawl,
   });
 
   // 重扫执行触发（626/631/632）：提交与启动恢复都经这里起同一 engine 的执行循环；单飞保证
@@ -80,5 +82,6 @@ export function createCrawlEngineWiring({
     return engine.onCoverReady(detail).catch((error) => console.error('crawl cover recovery failed', error));
   }
 
-  return { engine, rescanQueue, pump: rescanRuns.pump, onCoverReady };
+  const runTasks = () => engine.runTasks().then(rescanRuns.pump);
+  return { engine, rescanQueue, runTasks, onCoverReady };
 }
