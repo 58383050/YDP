@@ -18,18 +18,23 @@ export function isLineFault(outcome) {
 
 // 健康监测＋故障分类：验证单条代理线路是否可达目标源站（CONNECT 隧道→源站→响应全程真实发生）。
 // 返回 { ok, outcome, lineFault }：源站 403/429 → ok=false 但 lineFault=false（线路本身健康）。
-export async function verifyLine({ url }, targetUrl) {
-  const res = await httpGet(targetUrl, { timeoutMs: 8000, egress: { kind: 'proxy', url } });
+export async function verifyLine(line, targetUrl) {
+  const egress = line.egress ?? { kind: 'proxy', url: line.url };
+  const res = await httpGet(targetUrl, { timeoutMs: 8000, egress });
   const outcome = outcomeFromResponse(res);
   return { ok: outcome === 'ok', outcome, lineFault: isLineFault(outcome) };
 }
 
-// 线路验证与切换：按候选顺序验证，取第一条健康线路；安全回退＝全部故障时不选任何线路
-//（返回 null，调用方按直连/既有路径处理），不采用已验证故障的线路。
+// 线路验证与切换：按候选顺序验证，取第一条健康线路；遇到源站授权/限流等非线路故障立即
+// 停在当前线路（403/429 不得靠换线绕过）；只有线路故障才继续尝试下一条。全部线路故障时
+// 返回 line=null（安全回退：不采用已验证故障的线路），由调用方交既有失败/恢复路径。
 export async function pickHealthyLine(lines, targetUrl, { verify = verifyLine } = {}) {
+  let last = null;
   for (const line of lines) {
     const verdict = await verify(line, targetUrl);
     if (verdict.ok) return { line, verdict };
+    last = { line, verdict };
+    if (!verdict.lineFault) return last;
   }
-  return { line: null, verdict: null };
+  return { line: null, verdict: last?.verdict ?? null };
 }

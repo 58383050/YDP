@@ -23,7 +23,8 @@ export function pixivHomepage(self) {
 }
 
 export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-ok-1' } = {}) {
-  const state = { mode: 'ok' };
+  // cookieValue 可随用例切换：模拟旧凭据在途时用户以新凭据重新获准。
+  const state = { mode: 'ok', cookieValue };
   const requests = [];
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://127.0.0.1');
@@ -38,6 +39,13 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
     // §11 行 5/6/13：目录与元数据取数面（真实 ajax 协议形态）
     let m = /^\/ajax\/user\/(\d+)\/profile\/all$/.exec(u.pathname);
     if (m) {
+      if (state.profileAllWait) await state.profileAllWait;
+      if (state.profileAllRequiresLoginTimes > 0) {
+        state.profileAllRequiresLoginTimes -= 1;
+        res.writeHead(200, { 'x-requires-login': '1' });
+        res.end('{"error":true}');
+        return;
+      }
       // 835 F-07：站点 challenge 附着在真实状态码上（403/429），供分类器与消费方回归。
       if (state.profileAllChallenge === 403) {
         res.writeHead(403, { 'cf-mitigated': 'challenge' });
@@ -55,7 +63,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         res.end();
         return;
       }
-      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
+      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${state.cookieValue}`);
       if (!hasSession || state.mode === 'nologin') {
         res.writeHead(200, { 'x-requires-login': '1' });
         res.end('{"error":true}');
@@ -71,7 +79,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         return res.writeHead(403).end();
       }
       if (state.profile429) return res.writeHead(429, { 'Retry-After': '2' }).end();
-      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
+      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${state.cookieValue}`);
       const uid = state.mode === 'mismatch' ? '999' : '777';
       const self = hasSession && state.mode !== 'nologin' ? { id: uid, name: state.userName ?? 'pixiv-user' } : null;
       const headers = { 'Content-Type': 'text/html' };
@@ -81,7 +89,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
     }
     m = /^\/ajax\/illust\/(\d+)$/.exec(u.pathname);
     if (m) {
-      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
+      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${state.cookieValue}`);
       if (!hasSession || state.mode === 'nologin') {
         res.writeHead(200, { 'x-requires-login': '1' });
         res.end('{"error":true}');
@@ -101,7 +109,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         res.end();
         return;
       }
-      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${cookieValue}`);
+      const hasSession = (req.headers.cookie ?? '').includes(`${cookieName}=${state.cookieValue}`);
       if (!hasSession || state.mode === 'nologin') {
         res.writeHead(200, { 'x-requires-login': '1' });
         res.end('{"error":true}');

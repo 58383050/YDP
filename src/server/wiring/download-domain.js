@@ -9,7 +9,7 @@ import { createDownloadDomain } from '../download/domain.js';
 import { downloadHeadersOf } from '../download/headers.js';
 import { createRestoreWiring } from './restore-domain.js';
 import { httpGet } from '../platform/http-get.js';
-import { orderExistencePorts } from '../platform/port-pool.js';
+import { orderExistencePorts } from '../platform/port-existence.js';
 import { createAvailability } from '../platform/works/availability.js';
 import {
   createWorkExistenceProbe,
@@ -122,6 +122,7 @@ export function createDownloadWiring({
     registerImportActivity,
     workStatus,
     withEgress,
+    pool,
   });
   return {
     requestCard: domain.requestCard,

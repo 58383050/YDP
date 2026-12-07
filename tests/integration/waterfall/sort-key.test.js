@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWaterfallEnv } from './_waterfall-fixture.js';
 
-test('643 R-14 默认选 Y，失效时依次回退 P 和 D', (t) => {
+test('643 R-14 默认选 P，失效时依次回退 Y 和 D', (t) => {
   const env = createWaterfallEnv(t);
   const artistId = env.seed.artist({});
   const round = env.seed.round();
@@ -15,13 +15,14 @@ test('643 R-14 默认选 Y，失效时依次回退 P 和 D', (t) => {
   env.seed.release({ roundId: round.id, artistId, source: 'P', workId });
   const { items } = env.view.buildView({});
   assert.equal(items.length, 1);
-  assert.equal(items[0].displaySource, 'Y');
-  assert.equal(items[0].sources[items[0].displayRowIndex].postedAt, 200);
+  assert.equal(items[0].displaySource, 'P');
+  assert.equal(items[0].sources[items[0].displayRowIndex].postedAt, 300);
   const invalidate = env.db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE work_id = ? AND source = ?");
-  invalidate.run(workId, 'Y');
-  assert.equal(env.view.buildView({}).items[0].displaySource, 'P');
   invalidate.run(workId, 'P');
+  assert.equal(env.view.buildView({}).items[0].displaySource, 'Y');
+  assert.equal(env.view.buildView({}).items[0].sources[env.view.buildView({}).items[0].displayRowIndex].postedAt, 200);
+  invalidate.run(workId, 'Y');
   assert.equal(env.view.buildView({}).items[0].displaySource, 'D');
-  assert.deepEqual(env.priority.orderFor('tag'), ['Y', 'P', 'D']);
+  assert.deepEqual(env.priority.orderFor('tag'), ['Y', 'D', 'P']);
   assert.deepEqual(env.priority.orderFor('name'), ['Y', 'D', 'P']);
 });

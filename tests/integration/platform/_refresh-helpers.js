@@ -18,20 +18,24 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 
 // 端口池替身：run 契约与真池一致（即时容量检查略——替身恒可授予；429→冷却登记并返回，
 // 不重发他口；failMode 模拟出口侧线路故障换口耗尽/无可用口的返回形态）。
-export function stubPool({ failMode = null } = {}) {
+export function stubPool({ failMode = null, cookie = 'PHPSESSID=777_sid-ok-1' } = {}) {
   const calls = [];
   const cooled = [];
+  const cookiesNow = typeof cookie === 'function' ? cookie : () => cookie;
   return {
     calls,
     cooled,
     async run(task, fn) {
       calls.push({ ...task, at: Date.now() });
       if (failMode) return { ok: false, outcome: failMode, result: null, port: 0, tried: [0] };
-      const result = await fn(null, 0, 'PHPSESSID=777_sid-ok-1');
+      const result = await fn(null, 0, cookiesNow());
       if (result?.outcome === 'http_429') {
         const retryAfter = Number(result.retryAfter);
         if (Number.isFinite(retryAfter) && retryAfter > 0) cooled.push({ port: 0, ms: retryAfter * 1000 });
-        return { ok: false, outcome: 'http_429', result, port: 0, tried: [0] };
+        return {
+          ok: false, outcome: 'http_429', result, port: 0, tried: [0],
+          ...(Number.isFinite(retryAfter) && retryAfter > 0 ? { retryAfterMs: retryAfter * 1000 } : {}),
+        };
       }
       return { ok: result?.outcome === 'ok', outcome: result?.outcome ?? 'ok', result, port: 0, tried: [0] };
     },
@@ -48,7 +52,9 @@ export async function loginAndWait(login) {
   return login.importCookie('P', 'PHPSESSID=777_sid-ok-1');
 }
 
-export async function setup(t, { illustIds = [], illustPages = {}, onBound, managedUids = ['777'] } = {}) {
+export async function setup(t, {
+  illustIds = [], illustPages = {}, onBound, managedUids = ['777'], wait, poolCookie,
+} = {}) {
   const fakeP = await fakePixiv(t);
   fakeP.state.illustIds = illustIds;
   fakeP.state.illustPages = illustPages;
@@ -73,7 +79,7 @@ export async function setup(t, { illustIds = [], illustPages = {}, onBound, mana
     onBound,
   });
   const governor = createCacheGovernor({ db, dataDir: dir });
-  const pool = stubPool();
+  const pool = stubPool(poolCookie === undefined ? {} : { cookie: poolCookie });
   const backfill = createBackfill(db);
   const clients = (source) => (source === 'P' ? createPixivClient({ origin: fakeP.origin }) : null);
   const records = createRecordFetcher({ login, clients, pool });
@@ -101,8 +107,12 @@ export async function setup(t, { illustIds = [], illustPages = {}, onBound, mana
     records,
     publish: (detail) => facts.push({ at: Date.now(), detail }),
     journal,
+    ...(wait ? { wait } : {}),
   });
-  return { fakeP, db, repo, identity, login, facts, governor, pool, backfill, records, refresh, journal, authorization, dir };
+  return {
+    fakeP, db, repo, identity, login, facts, governor, pool, backfill, records, clients,
+    refresh, journal, authorization, dir,
+  };
 }
 
 export const profileAllRequests = (fakeP) => fakeP.requests.filter((r) => r.path.endsWith('/profile/all'));

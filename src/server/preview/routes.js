@@ -22,7 +22,14 @@ function workIdOf(value) {
   return workId;
 }
 
-export function createPreviewRoutes({ cache }) {
+export function createPreviewRoutes({
+  cache, detail = null, scopeOf = () => null, versionOf = null,
+}) {
+  function argsOf({ workId, pageKey }) {
+    const base = { workId, pageKey, scope: scopeOf(workId) };
+    return versionOf ? { ...base, version: versionOf(base) } : base;
+  }
+
   return [
     {
       method: 'GET',
@@ -30,7 +37,9 @@ export function createPreviewRoutes({ cache }) {
       raw: true, // 二进制正文由本处理器自写，不经 sendJson
       handler: async ({ params, query, res }) => {
         const workId = workIdOf(params.workId);
-        const result = await cache.get({ workId, pageKey: pageKeyOf(query) });
+        const args = argsOf({ workId, pageKey: pageKeyOf(query) });
+        // seq 95/96：当前打开的详情走独立直通调度（最高优先、不排普通业务队列）。
+        const result = detail ? await detail.open(args) : await cache.get(args);
         if (!result.ok) {
           if (result.reason === 'animatable_excluded') fail(415, { error: 'animatable_excluded' });
           if (result.reason === 'fetch_failed') {
@@ -52,7 +61,34 @@ export function createPreviewRoutes({ cache }) {
       path: '/api/preview/prefetch',
       handler: ({ body }) => {
         const workId = workIdOf(body?.workId);
-        cache.prefetch({ workId, pageKey: body?.pageKey == null || body.pageKey === '' ? null : String(body.pageKey) });
+        cache.prefetch(argsOf({
+          workId,
+          pageKey: body?.pageKey == null || body.pageKey === '' ? null : String(body.pageKey),
+        }));
+        return { ok: true };
+      },
+    },
+    {
+      // seq 94/G100：等待中的当前高清详情可观测状态与位置（生产读面）。
+      method: 'GET',
+      path: '/api/preview/detail/status',
+      handler: ({ query }) => {
+        const workId = workIdOf(query.get('workId'));
+        return detail?.status
+          ? detail.status(argsOf({ workId, pageKey: pageKeyOf(query) }))
+          : { state: 'idle', position: null, running: 0 };
+      },
+    },
+    {
+      // seq 95/98：用户关闭详情或切到其它作品时，尚未完成的旧详情转入离开队列（LIFO）。
+      method: 'POST',
+      path: '/api/preview/detail/leave',
+      handler: ({ body }) => {
+        const workId = workIdOf(body?.workId);
+        detail?.leave(argsOf({
+          workId,
+          pageKey: body?.pageKey == null || body.pageKey === '' ? null : String(body.pageKey),
+        }));
         return { ok: true };
       },
     },

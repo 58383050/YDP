@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
-import { FULL, ajax, fakeClock, granted, image, qualifyAll } from './port-pool-helpers.js';
+import {
+  FULL, ajax, coolDown, fakeClock, granted, image, qualifyAll,
+} from './port-pool-helpers.js';
 
 // ── seq 92 (1)：候选上限 8；可用<候选退化 ──
 
@@ -137,7 +139,7 @@ test('821(3) 429 后冷却期内该口不参与分配、期满恢复（间隔仍
   const g = await granted(pool.acquire(image()));
   assert.equal(g.port, 7911);
   g.release();
-  pool.markRateLimited(7911, 2000);
+  await coolDown(pool, 7911, 2000);
   const blocked = pool.acquire(image());
   let resolved = false;
   blocked.wait.then(() => {

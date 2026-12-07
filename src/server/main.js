@@ -1,9 +1,9 @@
 import http from 'node:http';
+import path from 'node:path';
 import { loadConfig } from './config.js';
 import { loadLocalCredentialKey } from './credential-key.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
 import { startRecoveryServer } from './recovery/server.js';
-import { startCacheMaintenance } from './platform/cache-maintenance.js';
 import { createHandler } from './http.js';
 import { createRoutes } from './http/routes.js';
 import { createIdentityRepository } from './identity/repository.js';
@@ -48,9 +48,9 @@ import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
 import { createImportWiring } from './wiring/import-domain.js';
 import { createCoverConnection } from './cover/similarity-provider.js';
-import { createStartupArtistRenameWiring } from './wiring/startup-artist-rename.js';
-import { createPlatformClientFactory } from './wiring/platform-clients.js';
-import { discoverPendingArtists } from './wiring/startup-identity.js';
+import { createPlatformClientFactory, activeAccountsOf } from './wiring/platform-clients.js';
+import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
+import { startStartupJobs } from './wiring/startup-jobs.js';
 
 const config = loadConfig();
 const boot = bootstrapDatabase({ config });
@@ -116,6 +116,10 @@ const platformRepo = createAccountRepository(db);
 // B02 M5：端口池、响应缓存治理、记录获取面与历史补捞（§1.1/§1.3）。
 const platformPool = createPortPool();
 const cacheGovernor = createCacheGovernor({ db, dataDir: config.dataDir });
+// seq 536 第 5 段：五字段待核队列的唯一载体（JSONL 追加事实）。
+const pendingArbitration = createPendingArbitrationQueue({
+  file: path.join(config.dataDir, 'pending-arbitration.jsonl'),
+});
 
 // 平台客户端单点组装＝wiring/platform-clients.js；组合根只保留工厂实例。
 const platformClient = createPlatformClientFactory(db);
@@ -144,14 +148,17 @@ const platformLogin = createAccountLogin({
   onBound: (detail) => {
     factJournal.append(loginBoundFact(detail.platform, detail.accountUid));
     if (detail.platform !== 'P') return;
-    authorization.qualifyPixivPorts().catch((err) =>
-      factJournal.append({
-        type: 'port_qualification_failed',
-        platform: detail.platform,
-        accountUid: detail.accountUid,
-        reason: String(err?.message ?? err),
-      }),
-    );
+    // seq 90 恢复入口（F-02）：先让端口按新授权完成资格登记，再消费待核验事实；
+    // 否则恢复轮会在无合格口时把同一待办再次挂账，直到下一次启动。
+    authorization.qualifyPixivPorts()
+      .catch((err) =>
+        factJournal.append({
+          type: 'port_qualification_failed',
+          platform: detail.platform,
+          accountUid: detail.accountUid,
+          reason: String(err?.message ?? err),
+        }))
+      .then(() => startupRefresh.resumePending());
   },
 });
 recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, auxiliaryEgressOf });
@@ -245,13 +252,15 @@ const dpyFoundation = createDpyFoundation({
   accountBoundaryOf: null,
   clock,
 });
+// seq 60/76/88：图源适配器状态与实例验收的唯一注册表（组合根一次装配）。
+const adapterRegistry = createAdapterRegistry(db);
 // 读面延迟取值注入，两域构造顺序不敏感（R2-B03）；相似域取瀑布流域导出面。
 const waterfallDomain = createWaterfallDomain({
   db,
   identityRepo: repo,
   crawlRepo,
   libraryRepo: library.repo,
-  adapterRegistry: createAdapterRegistry(db),
+  adapterRegistry,
   similarityRead: () => similarityDomain.read,
   markers: dpyFoundation.repository.listMarkers,
   rotAngleOf: library.rotationAngleOf,
@@ -343,7 +352,8 @@ const crawlWiring = createCrawlEngineWiring({
   clock,
   accountRecordsOf: recordFetcher.fetchAccountRecords,
   authorizationOf: authorization.pixivAuthorization,
-  accountsOf: repo.listAccounts,
+  // seq 60 (2)：已关闭的未来新图源不再进入后续来源发现/抓取；基础 P/Y/D 不提供关闭入口。
+  accountsOf: activeAccountsOf(repo, platformClient.isActive),
 });
 
 // /api/exit 执行时才读取 server 与 handle。
@@ -393,6 +403,8 @@ const services = {
   download,
   backupDomain,
   migration,
+  pendingArbitration,
+  adapterRegistry,
 };
 const routes = createRoutes(services, {
   getServer: () => server,
@@ -401,45 +413,26 @@ const routes = createRoutes(services, {
 const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
 return server.listen(config.port, config.host, () => {
-  let scanned = false;
-  const libraryReady = migration.startupReady.then(async (ready) => {
-    if (ready) {
-      const refreshed = await library.verifyAtStartup();
-      scanned = Boolean(refreshed && !refreshed.scan.frozen);
-      if (scanned) publishPanel({ reason: 'library_rescan' });
-    }
-    return ready;
-  });
-  download.start();
-  backupDomain.daily.start();
-  startCacheMaintenance({ db, cacheGovernor, startupRefresh });
-  const artistRenameJob = createStartupArtistRenameWiring({
+  startStartupJobs({
     db,
+    library,
+    migration,
+    download,
+    backupDomain,
+    cacheGovernor,
+    startupRefresh,
     identityRepo: repo,
     attributionRepo,
-    library,
-    clientFor: platformClient,
-    pool: platformPool,
+    platformClient,
+    platformPool,
     publishPanel,
-    logger: (line) => console.log(line),
+    publishIdentity,
+    authorization,
+    portObserver,
+    crawlStartup,
+    crawlWiring,
+    dpyFoundation,
+    similarityDomain,
   });
-  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
-  libraryReady.then(() => scanned && discoverPendingArtists({
-    identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
-    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
-    publish: publishIdentity,
-  })).catch((err) => console.error('startup identity discovery failed', err));
-  const roundJob = portsReady
-    .then(() => libraryReady)
-    .then((ready) => ready && artistRenameJob.run())
-    .catch((err) => console.error('artist rename startup failed', err))
-    .then(() => startupRefresh.startRound())
-    .then(() => crawlStartup.register())
-    .then(crawlWiring.runTasks);
-  // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
-  roundJob
-    .then(() => dpyFoundation.computation.resume())
-    .then(() => similarityDomain.drive.resume())
-    .catch((err) => console.error('startup refresh failed', err));
 });
 }

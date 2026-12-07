@@ -190,7 +190,7 @@ test('946 r8 W-01 对照按 artistId 排除目标，不得选中目标自己', a
 });
 
 test('946 r8 W-02 存在性口数上限由端口池单一导出', async () => {
-  const { EXISTENCE_PORT_COUNT } = await import('../../../src/server/platform/port-pool.js');
+  const { EXISTENCE_PORT_COUNT } = await import('../../../src/server/platform/port-existence.js');
   assert.equal(EXISTENCE_PORT_COUNT, 1 + LIMITS.MAX_ALTERNATE_PORTS);
 
   const checked = [];

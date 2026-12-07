@@ -12,14 +12,26 @@ import {
 } from '../library/naming.js';
 
 // 用户 2026-11-25 裁定：Y 站正式下载名 = yande.re <yid> <tags...>.<ext>（无标签不留尾随空格）。
-export function downloadFileName({ source, sourcePid, pageIndex, artistName, tags = [], ext }) {
+// [选择] 自定义 Booru 实例（G-CAND-94）：原件未给该站命名；沿用 Y 的「站点 编号 标签」形态，
+// 取实例主机（含端口）＋编号＋画师名，跨站同号不相撞。替代方案＝裸编号（与 P/Y/D 相撞）。
+export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], ext }) {
   const artist = toFolderName(String(artistName)).localName;
   const pid = String(sourcePid);
   const extension = String(ext).toLowerCase();
   if (source === 'p') return `${pid} p${pageIndex} ${artist}.${extension}`;
   if (source === 'y') return buildYandereFileName({ work: pid, tags, ext: extension });
   if (source === 'd') return `D_${pid} ${artist}.${extension}`;
+  if (host) return `${toFolderName(host).localName} ${pid} ${artist}.${extension}`;
   return null;
+}
+
+// 实例文件名的来源主机：URL 主机（含端口）是实例身份的既有事实，不另立映射表。
+export function downloadHostOf(url) {
+  try {
+    return new URL(String(url)).host.toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
 // 1066：选定版本的真实扩展名回写目标路径，命名与准入读同一路径事实。

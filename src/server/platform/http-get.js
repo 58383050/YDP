@@ -190,7 +190,10 @@ export async function httpStream(
       throw new Error(totalExpired ? 'download_timeout' : 'download_connection');
     }
     if (!res.ok || res.status < 200 || res.status >= 300) {
-      throw new Error(`download_http_${res.status}`);
+      const error = new Error(`download_http_${res.status}`);
+      const retryAfter = res.headers.get('retry-after');
+      if (retryAfter != null && retryAfter !== '') error.retryAfter = retryAfter;
+      throw error;
     }
     if (!res.body) throw new Error('download_read_failed');
     // 缺声明或声明不可解析＝无依据；不得把缺失折算成 0 再判尺寸不符（1066）。

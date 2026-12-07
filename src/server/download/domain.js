@@ -16,6 +16,7 @@ import { freeNameOf } from './occupancy.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
 import { createVersions } from '../platform/works/versions.js';
+import { downloadSourceOf } from './source-of.js';
 
 export function createDownloadDomain({
   db,
@@ -34,6 +35,7 @@ export function createDownloadDomain({
   publish = () => {},
   isImportPending,
   registerImportActivity,
+  pool = null,
 }) {
   // 708：卡片身份 → 已发布卡片；只调瀑布流读面既有导出，不新开查询面。
   function releasedCardOf(workId, pageKey) {
@@ -106,6 +108,11 @@ export function createDownloadDomain({
       createOriginalSink({ root: library.pathConfig.root(), relPath: task.target_rel_path, angle: task.angle ?? 0 }),
     verifyStreamed: assertOriginalFileAdmission,
     onProgress: progress.report,
+    pool,
+    // 只有 Pixiv 原图进共享图片池；Y/D 返回 undefined 维持既有直连路径。
+    accountUidOf: (task) => ((task.source ?? downloadSourceOf(task.url)) === 'p'
+      ? usableSession('P')?.accountUid ?? null
+      : undefined),
   });
   let runningDownloads;
   const runner = createDownloadWorker({
@@ -123,6 +130,7 @@ export function createDownloadDomain({
     onTaskSettled: () => pending.onTaskSettled?.(),
     isImportPending,
     observeActivity: count => { runningDownloads = count; },
+    cooldownRemaining: (port) => (pool == null ? 0 : pool.cooldownRemaining(port)),
   });
   wake = runner.wake;
   registerImportActivity?.({

@@ -74,6 +74,10 @@ test('多来源卡：三类外链都按展示来源那一行取值（不跨行�
     env.db
       .prepare('INSERT INTO work_source (work_id, source, source_pid, status, origin_url) VALUES (?, ?, ?, ?, ?)')
       .run(workId, 'Y', 'y-9005', 'available', 'https://www.pixiv.net/artworks/9005');
+    // 图片展示优先级 P>Y>D；P 行失效后展示来源回退到 Y，仍须整组取 Y 行事实。
+    env.db
+      .prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE work_id = ? AND source = 'P'")
+      .run(workId);
     env.seed.release({ roundId: round.id, artistId, source: 'P', workId });
     const { items } = env.view.buildView({});
     assert.equal(items.length, 1);

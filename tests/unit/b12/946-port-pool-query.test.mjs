@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createPortPool, orderExistencePorts } from '../../../src/server/platform/port-pool.js';
+import { createPortPool } from '../../../src/server/platform/port-pool.js';
+import { orderExistencePorts } from '../../../src/server/platform/port-existence.js';
+import { coolDown } from '../platform/port-pool-helpers.js';
 
 const evidence = (uid) => ({
   listener: true,
@@ -13,12 +15,12 @@ const evidence = (uid) => ({
   nodeIsolation: true,
 });
 
-test('946 存在性口只取端口池中已登记且可用的原口与备用口', () => {
+test('946 存在性口只取端口池中已登记且可用的原口与备用口', async () => {
   const pool = createPortPool({ now: () => 10000 });
   pool.setQualification(7912, evidence('account-1'));
   pool.setQualification(7913, evidence('account-1'));
   pool.setQualification(7914, evidence('account-2'));
-  pool.markRateLimited(7913, 5000);
+  await coolDown(pool, 7913, 5000, { accountUid: 'account-1' });
   pool.setExitMapping(7914, 'shared-exit');
 
   assert.deepEqual(pool.existencePorts({ at: 10000 }), [7912, 7914]);

@@ -1,7 +1,7 @@
 // Pixiv 端口池——唯一端口分配器（seq 92/93/94/818/1083/1084；方案卷一 §2 文件表、§1.4 egress）。
 // 职责边界：
 // - 只做分配/仲裁/资格记账；出网仍唯一经 http-get——调用方取得口后以 egress={kind:'port'} 出网，
-//   本模块不发起任何网络请求（无守护进程、无定时器，同 1094 (2) 口径）。
+//   本模块不发起任何网络请求（无守护进程；冷却唤醒为自终止一次性定时器）。
 // - 资格核验六项（R09-PORT-01：监听/有效Cookie/目标资源访问授权/出口健康/独立IP账号隔离/冷却状态）：
 //   证据由调用方在请求时刻核验后经 setQualification 登记，本池不自测——「按核验且当前可用」中
 //   的核验动作属调用方，池只消费登记结果。
@@ -9,9 +9,9 @@
 //   未登记＝未知（exitKey=null，不默认「每口独立出口」）；共享受限出口不并列计数，
 //   换口时不互为主备；隔离判读唯一读点＝exitSharedWithOtherAccount（port-qualification 消费，
 //   r6 R3-B01 生产读链）。出口观测登记的生产供给方＝B04 seq 239（G-CAND-251）。
-// - 冷却（GM-196 seq 821）：429/服务端限流→markRateLimited（时长＝平台 Retry-After，非本池参数）；
-//   冷却期内该口不参与分配；不得靠换口绕过——switchPort 拒绝 429，401/403/404/requires_login
-//   保留权限/可见性/真实性核验，不伪装成换口可解故障。
+// - 冷却（GM-196 seq 821）：429/服务端限流→markRateLimited（时长＝平台 Retry-After）；
+//   冷却期内该口不参与分配；不得靠换口绕过——switchPort 拒绝 429，其余权限/可见性/真实性
+//   核验失败不伪装成换口可解故障。
 // - 槽语义（R09-IMAGE-SHARED-03）：每口图片传输合计 3 槽（封面+预览+原图共争总额，非各类各3；
 //   seq 93 (3) 例外：用户当前/已离开未完的高清详情专属通道不归本池——随详情簇移交 B05-03，
 //   卷三 §7，故本池图片类别仅 cover/preview/original，image kind 收 detail 即抛错）。
@@ -26,28 +26,18 @@
 // - 请求链执行器 run()（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路
 //   故障按核验且当前可用依次换口→429 冷却登记（不重发他口）。消费方：refresh、记录获取面；
 //   B06 下载将来只调分配/释放（§7）。run 只在当前有可授予容量时执行——无可用容量立即返回
-//   no_eligible_port（等待型容量由 acquire 的队列语义承载，消费者据 outcome 交既有退避），
-//   不引入定时器（同 1094 (2) 无守护进程纪律）。
+//   no_eligible_port（等待型容量由 acquire 的队列语义承载，消费者据 outcome 交既有退避）；
+//   冷却到期用一次性唤醒定时器，只推动既有仲裁，不改请求行为。
 import { LIMITS } from './limits.js';
 import { isLineFault } from './network-health.js';
+import { parseRetryAfterMs } from './failure.js';
+import { EXISTENCE_PORT_COUNT } from './port-existence.js';
+import { createSuccessLog } from './port-success-log.js';
+import { createRequestChain } from './request-chain.js';
 
-// [选择]3（seq 94 (5)，fill.json 已登记）：饥饿恢复阈值。原文不定秒数/预留口数/抢占阈值——
-// 采内置常数＋队列等待观测断言收敛；不放 limits.js（limits 只收原件可溯源值），无用户设置。
+// [选择]3（seq 94 (5)，fill.json 已登记）：饥饿恢复阈值。原文不定秒数/预留口数/抢占阈值，
+// 采内置常数＋队列等待观测收敛；不进 limits.js、不设用户配置。
 const FAIRNESS_WAIT_MS = 30000;
-// 存在性多口判定的口数上限唯一出处：原口 1 + 备用最多 MAX_ALTERNATE_PORTS。
-// 候选组合（wiring/artist-rename-startup.js）引用本导出，不再自行成形。
-export const EXISTENCE_PORT_COUNT = 1 + LIMITS.MAX_ALTERNATE_PORTS;
-
-// 存在性候选口排序的唯一实现：原口始终置首（即使已在池列表内），其余按池序去重，
-// 总数不超过 maxPorts。R-05 要求复核先回到初查实际获授口，避免被备用口的 403 提前中止。
-export function orderExistencePorts(originalPort, ports, maxPorts = EXISTENCE_PORT_COUNT) {
-  const list = Array.isArray(ports) ? ports : [];
-  const ordered = originalPort == null
-    ? list
-    : [originalPort, ...list.filter((port) => port !== originalPort)];
-  return ordered.slice(0, maxPorts);
-}
-
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 const TIERS = new Set(['preview', 'download', 'background']);
@@ -56,10 +46,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
   const waiters = []; // 追加序＝FIFO（enqueuedAt 单调由注入 now 保证；同刻按插入序）
-  // 946/R-05 第 1 点：同批／同运行真实成功请求事实。只记「经池完整请求链成功」的口与账号；
-  // 有界保留最近事实，读面按 since/accountUid 过滤（不做时间窗推断，调用方给运行起点）。
-  const successLog = [];
-  const SUCCESS_LOG_MAX = 64;
+  const successLog = createSuccessLog();
 
   function portState(port) {
     let s = ports.get(port);
@@ -124,8 +111,32 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   function markRateLimited(port, retryAfterMs) {
     const s = portState(port);
-    s.cooldownUntil = now() + retryAfterMs;
+    const until = now() + retryAfterMs;
+    // 冷却截止值唯一写入点：只允许延长，后到的较短 Retry-After 不得缩短已生效冷却。
+    if (until > s.cooldownUntil) {
+      s.cooldownUntil = until;
+      scheduleCooldownWake();
+    }
     return s.cooldownUntil;
+  }
+
+  let cooldownTimer = null;
+  // 冷却到期唤醒：仅在仍有排队者且有未来冷却时挂一次性定时器，触发后重新仲裁。
+  function scheduleCooldownWake() {
+    if (cooldownTimer != null) clearTimeout(cooldownTimer);
+    cooldownTimer = null;
+    if (waiters.length === 0) return;
+    let next = Infinity;
+    for (const s of ports.values()) {
+      if (s.cooldownUntil > now() && s.cooldownUntil < next) next = s.cooldownUntil;
+    }
+    if (!Number.isFinite(next)) return;
+    cooldownTimer = setTimeout(() => {
+      cooldownTimer = null;
+      arbitrate();
+      scheduleCooldownWake();
+    }, Math.max(0, next - now()));
+    cooldownTimer?.unref?.();
   }
 
   function portAvailableForTask(s, task, at = now()) {
@@ -177,6 +188,38 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     arbitrate();
   }
 
+  // 请求链结算唯一入口：429 冷却必须先登记，再释放槽位并仲裁下一槽；否则已排队的
+  // 消费者会在冷却生效前拿到同一口（F-04）。成功事实也只在此登记。
+  function settleGrant(task, s, result) {
+    const outcome = result === undefined ? null : (result?.outcome ?? (result?.ok ? 'ok' : 'error'));
+    let retryAfterMs = 0;
+    if (outcome === 'http_429') {
+      // 限流头解析只认 failure.parseRetryAfterMs（秒数与 HTTP 日期同一权威）；
+      // 本文件不另用 Number 收窄，也不自定时长。
+      const waitMs = parseRetryAfterMs(result?.retryAfter, now());
+      if (waitMs > 0) markRateLimited(s.port, waitMs);
+      // 消费者拿到的重试期限＝本池冷却事实的剩余量（只延长语义下可能与本次 Retry-After 不同）。
+      retryAfterMs = Math.max(0, s.cooldownUntil - now());
+    } else if (outcome === 'ok') {
+      recordSuccess(s.port, task.accountUid);
+    }
+    releaseSlot(task, s);
+    return retryAfterMs > 0 ? { outcome, retryAfterMs } : { outcome };
+  }
+
+  function makeGrant(waiter, s) {
+    let released = false;
+    return {
+      port: s.port,
+      cookies: s.cookies,
+      release(result) {
+        if (released) return { outcome: null };
+        released = true;
+        return settleGrant(waiter.task, s, result);
+      },
+    };
+  }
+
   function pickPort(task, onlyPort) {
     for (const p of LIMITS.PORT_CANDIDATES) {
       if (onlyPort != null && p !== onlyPort) continue;
@@ -210,6 +253,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       const at = now();
       let best = null;
       for (const w of waiters) {
+        if (!gateOpen(w, at)) continue;
         const rank = rankOf(w, at);
         if (best && rank > best.rank) continue;
         for (const p of LIMITS.PORT_CANDIDATES) {
@@ -223,12 +267,40 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       if (!best) return;
       waiters.splice(waiters.indexOf(best.waiter), 1);
       grant(best.waiter.task, best.s);
-      best.waiter.resolve({
-        port: best.s.port,
-        cookies: best.s.cookies,
-        release: () => releaseSlot(best.waiter.task, best.s),
-      });
+      best.waiter.resolve(makeGrant(best.waiter, best.s));
     }
+  }
+
+  // 等待者当前可竞争的端口：与仲裁的候选关系同一判据（指定口＋资格/冷却/账号），
+  // 只是不把「此刻是否有空槽」算进去——排位描述的是顺序，不是容量。
+  function competingPorts(waiter, at) {
+    if (!gateOpen(waiter, at)) return [];
+    const list = [];
+    for (const p of LIMITS.PORT_CANDIDATES) {
+      if (waiter.onlyPort != null && p !== waiter.onlyPort) continue;
+      const s = ports.get(p);
+      if (s && portAvailableForTask(s, waiter.task, at)) list.push(p);
+    }
+    return list;
+  }
+
+  // 队列位置与仲裁共用排序权威 rankOf，且只计能竞争同一槽类与同一端口的等待者：
+  // 图片下载不占 Ajax 详情的位置，只可用 7912 的请求也不占 7911 的位置。
+  function queuePosition(waiter, at = now()) {
+    const index = waiters.indexOf(waiter);
+    if (index === -1) return null;
+    const mine = competingPorts(waiter, at);
+    if (mine.length === 0) return null;
+    const myRank = rankOf(waiter, at);
+    let ahead = 0;
+    for (let i = 0; i < waiters.length; i += 1) {
+      const other = waiters[i];
+      if (other === waiter || other.task.kind !== waiter.task.kind) continue;
+      const rank = rankOf(other, at);
+      if (rank > myRank || (rank === myRank && i > index)) continue;
+      if (competingPorts(other, at).some((port) => mine.includes(port))) ahead += 1;
+    }
+    return ahead;
   }
 
   function hasEligiblePort(task, onlyPort) {
@@ -258,7 +330,37 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return [first, ...alternates];
   }
 
-  function acquire(task, { onlyPort = null } = {}) {
+  // 详情专属通道的端口清单（seq 96）：合格、未冷却、账号匹配的全部候选口；
+  // 不计普通 3 槽（G102 例外），但默认只给仍有 Ajax 容量的口（F-04：不得绕过 Ajax 槽）；
+  // 不在这里做换口次数上限（G101 允许用尽 8 口）。
+  function detailPorts({ accountUid = null, at = now(), capacity = true } = {}) {
+    const task = {
+      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, batchCount: 0,
+    };
+    return LIMITS.PORT_CANDIDATES
+      .map((port) => ports.get(port))
+      .filter((state) => state && state.qualified && at >= state.cooldownUntil
+        && (accountUid == null || state.cookieAccountUid === accountUid)
+        && (!capacity || eligible(state, task, at)))
+      .map((state) => ({ port: state.port, cookies: state.cookies }));
+  }
+
+  // 冷却剩余期限只读查询：已按 429 排期的消费者在真正重发前核对同一口是否被后到的
+  // 429 延长（F-04 r7）；截止值仍只由 settleGrant→markRateLimited 写入。
+  function cooldownRemaining(port, at = now()) {
+    const s = ports.get(port);
+    return s ? Math.max(0, s.cooldownUntil - at) : 0;
+  }
+
+  // 原口冷却闸门（F-04 r8）：因 429 排期的重试重新入池时，在原获授口冷却到期前
+  // 不参与任何端口的授槽；截止值仍只读自 markRateLimited 写入的同一事实。
+  // gatePort 只来自 makeGrant 授出的端口，其状态必在 ports 中。
+  function gateOpen(waiter, at = now()) {
+    if (waiter.gatePort == null) return true;
+    return at >= ports.get(waiter.gatePort).cooldownUntil;
+  }
+
+  function acquire(task, { onlyPort = null, gatePort = null } = {}) {
     if (task.kind === 'image' && !IMAGE_CATEGORIES.has(task.category)) {
       throw new Error(`image_category_not_in_pool:${task.category}`);
     }
@@ -266,7 +368,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       throw new Error(`ajax_category_not_in_pool:${task.category}`);
     }
     if (!TIERS.has(task.tier)) throw new Error(`unknown_tier:${task.tier}`);
-    const waiter = { task, onlyPort, enqueuedAt: now(), resolve: null, reject: null };
+    const waiter = { task, onlyPort, gatePort, enqueuedAt: now(), resolve: null, reject: null };
     const wait = new Promise((resolve, reject) => {
       waiter.resolve = resolve;
       waiter.reject = reject;
@@ -274,6 +376,9 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     const handle = {
       wait,
       hasEligible: hasEligiblePort(task, onlyPort),
+      position() {
+        return queuePosition(waiter);
+      },
       setTier(tier) {
         if (!TIERS.has(tier) || !waiters.includes(waiter)) return false;
         if (waiter.task.tier === tier) return false;
@@ -293,20 +398,17 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     };
     waiters.push(waiter);
     arbitrate();
+    scheduleCooldownWake();
     return handle;
   }
 
   // 成功事实只由 run() 在 outcome==='ok' 时登记；调用方不得自报成功（唯一写点）。
   function recordSuccess(port, accountUid, at = now()) {
-    successLog.push({ port, accountUid: accountUid ?? null, at });
-    if (successLog.length > SUCCESS_LOG_MAX) successLog.shift();
+    successLog.record(port, accountUid, at);
   }
 
-  // since 由调用方给出「同一运行」起点；accountUid 非空时只认该账号的成功事实。
-  function hasSuccessSince(since, { accountUid = null } = {}) {
-    return successLog.some(
-      (entry) => entry.at >= since && (accountUid == null || entry.accountUid === accountUid),
-    );
+  function hasSuccessSince(since, options) {
+    return successLog.hasSince(since, options);
   }
 
   function switchPort({ port, outcome, tried, accountUid }) {
@@ -328,49 +430,21 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return { allowed: true, next: null, reason: 'no_qualified_alternate' };
   }
 
-  async function run(task, fn) {
-    if (!pickPort(task, null)) {
-      return { ok: false, outcome: 'no_eligible_port', result: null, port: null, tried: [] };
-    }
-    const tried = [];
-    let onlyPort = null;
-    for (;;) {
-      const handle = acquire(task, onlyPort != null ? { onlyPort } : {});
-      let grantResult;
-      try {
-        grantResult = await handle.wait;
-      } catch (err) {
-        return { ok: false, outcome: err?.code === 'cancelled' ? 'cancelled' : 'error', result: null, port: null, tried };
-      }
-      tried.push(grantResult.port);
-      let res;
-      try {
-        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies);
-        const state = ports.get(grantResult.port);
-        if (res?.outcome === 'requires_login' && state.qualified && state.cookies === grantResult.cookies) {
-          setQualification(grantResult.port, {});
-        }
-      } finally {
-        grantResult.release();
-      }
-      const outcome = res?.outcome ?? 'ok';
-      if (outcome === 'ok') recordSuccess(grantResult.port, task.accountUid);
-      if (outcome === 'http_429') {
-        const retryAfter = Number(res?.retryAfter);
-        if (Number.isFinite(retryAfter) && retryAfter > 0) markRateLimited(grantResult.port, retryAfter * 1000);
-        return { ok: false, outcome, result: res, port: grantResult.port, tried };
-      }
-      if (!isLineFault(outcome)) return { ok: outcome === 'ok', outcome, result: res, port: grantResult.port, tried };
-      const sw = switchPort({ port: grantResult.port, outcome, tried, accountUid: task.accountUid });
-      if (!sw.allowed || sw.next == null) {
-        return { ok: false, outcome, result: res, port: grantResult.port, tried };
-      }
-      onlyPort = sw.next;
-    }
-  }
+  const run = createRequestChain({
+    acquire,
+    switchPort,
+    hasPort: (task) => pickPort(task, null) != null,
+    sameCredential: (port, cookies) => {
+      const s = ports.get(port);
+      return s != null && s.qualified && s.cookies === cookies;
+    },
+    disqualify: (port) => setQualification(port, {}),
+    isLineFault,
+  });
 
   return {
-    setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount, markRateLimited,
-    existencePorts, acquire, switchPort, run, hasSuccessSince, hasQualifiedPort,
+    setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount,
+    existencePorts, detailPorts, cooldownRemaining, acquire, switchPort, run,
+    hasSuccessSince, hasQualifiedPort,
   };
 }

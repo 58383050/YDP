@@ -8,7 +8,7 @@ export const UNDECODABLE = 'download_undecodable';
 export const NOT_IMAGE = 'download_not_image';
 export const ANIMATABLE_EXCLUDED = 'animatable_excluded';
 
-const DECODER_UNAVAILABLE = 'decoder_unavailable';
+export const DECODER_UNAVAILABLE = 'decoder_unavailable';
 
 const SHARP_KEY_BY_MIME = Object.freeze({
   'image/jpeg': 'jpeg',

@@ -30,14 +30,19 @@ test('1090 现状集合种子状态：P/Y/D 默认启用；K 验收前置门控�
   assert.equal(registry.getState('K').target_domain, 'https://konachan.com');
 });
 
-test('60 (2)(3) 单源关闭/启用往返：只动 state，记录不删；关闭不影响他源状态', (t) => {
+test('60 (2)(3) 未来新源单源关闭/启用往返：只动 state，记录不删；基础 P/Y/D 不提供关闭入口', (t) => {
   const db = freshDb(t);
   const registry = createAdapterRegistry(db);
-  registry.disable('Y');
-  assert.equal(registry.getState('Y').state, 'disabled');
+  createPriorityResolver(db).registerNewSource('X');
+  db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'X'").run();
+  registry.disable('X');
+  assert.equal(registry.getState('X').state, 'disabled');
   assert.equal(registry.getState('P').state, 'active', '他源不变（关闭粒度＝单源）');
-  registry.enable('Y');
-  assert.equal(registry.getState('Y').state, 'active', '关-开往返记录不变');
+  registry.enable('X');
+  assert.equal(registry.getState('X').state, 'active', '关-开往返记录不变');
+  for (const base of ['P', 'Y', 'D']) {
+    assert.throws(() => registry.disable(base), /base_source_not_closable/, `${base} 为既有基础源，不提供逐站暂停入口`);
+  }
   assert.throws(() => registry.disable('NOPE'), /unknown_source/);
 });
 

@@ -78,6 +78,12 @@ test('1098 a refused environment proxy names the endpoint, redacts its credentia
   await new Promise((resolve) => listener.close(resolve));
   proxyEnv(t, `http://proxy-user:proxy-secret@127.0.0.1:${port}`);
   const env = await startPlatformEnv(t, { danbooru });
+  // 直连后备同样不可达：验证代理拒绝时的诊断不被后备直连结果覆盖。
+  const targetListener = http.createServer();
+  const targetPort = await listenFree(targetListener);
+  await new Promise((resolve) => targetListener.close(resolve));
+  env.db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source IN ('P', 'D')")
+    .run(`http://127.0.0.1:${targetPort}`);
   const { json } = await submit(env, 'D', DANBOORU);
   assert.equal(json.status, 'failed');
   assert.equal(json.reason, 'connection');

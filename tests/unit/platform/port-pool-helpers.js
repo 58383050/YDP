@@ -36,3 +36,10 @@ export async function granted(handle) {
   const g = await handle.wait;
   return g;
 }
+
+// 冷却只能由真实结算写入（生产唯一入口 settleGrant）：取得该口一个槽后以 429 释放。
+export async function coolDown(pool, port, ms, { accountUid = 'u1' } = {}) {
+  const handle = pool.acquire(ajax({ accountUid }), { onlyPort: port });
+  const grant = await handle.wait;
+  return grant.release({ ok: false, outcome: 'http_429', retryAfter: String(ms / 1000) });
+}

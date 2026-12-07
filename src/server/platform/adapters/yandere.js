@@ -75,20 +75,24 @@ export function createMoebooruClient({ origin, headers }) {
       const res = await getJson(`/post.json?${q}`, egress);
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
       // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
-      const list = Array.isArray(res.body) ? res.body : Array.isArray(res.body?.posts) ? res.body.posts : [];
+      // 正文既非数组也无 posts 数组＝协议不兼容；空数组是合法协议下的空结果，两者不得混为一谈。
+      const list = Array.isArray(res.body) ? res.body : Array.isArray(res.body?.posts) ? res.body.posts : null;
+      if (list === null) return { ok: true, outcome: res.outcome, shape: 'invalid', works: [] };
       const queryTypes = !Array.isArray(res.body) && res.body?.tags && typeof res.body.tags === 'object'
         ? res.body.tags
         : null;
-      return {
-        ok: true,
-        outcome: res.outcome,
-        works: list.map((p) => {
+      // 作品身份只认正整数 id：缺 id / null 不得字符串化成 'null'/'undefined' 冒充身份；
+      // 非对象条目（含 null）是协议不兼容，交调用方结构化拒绝，不在映射里抛 TypeError。
+      const works = list
+        .filter((p) => p != null && typeof p === 'object' && !Array.isArray(p))
+        .map((p) => {
           const { tags: names, tagTypes } = tagFactsOf(p.tags, queryTypes);
           const artistTag = names.find((tag) => tagTypes[tag] === 'artist')
             ?? names.find((tag) => tag.startsWith('artist:'))?.slice('artist:'.length)
             ?? '';
+          const id = Number(p.id);
           return {
-            sourcePid: String(p.id),
+            sourcePid: Number.isInteger(id) && id > 0 ? String(p.id) : '',
             artistTag,
             contentKey: p.md5 ?? null,
             originUrl: p.source ?? null,
@@ -104,7 +108,13 @@ export function createMoebooruClient({ origin, headers }) {
             ].filter((v) => v.url),
             postedAt: toPostedAtMs(p.created_at, 'seconds'),
           };
-        }),
+        });
+      return {
+        ok: true,
+        outcome: res.outcome,
+        shape: Array.isArray(res.body) ? 'array' : 'wrapped',
+        works,
+        invalidPost: works.length !== list.length || works.some((work) => work.sourcePid === ''),
       };
     },
     // 冻结原件 getPostDetail：同一 id: 查询带 api_version=2&include_tags=1，取名字→分类表。

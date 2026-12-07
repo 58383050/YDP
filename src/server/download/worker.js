@@ -6,7 +6,7 @@ import { writeOriginal } from './writer.js';
 import { freeNameOf } from './occupancy.js';
 import { markUnreadable } from './unreadable.js';
 
-export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, verifyOriginal, schedule, clock, runEpoch, concurrency = 4, onProgressClear, onUnreadable, onTaskSettled, isImportPending, observeActivity }) {
+export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, verifyOriginal, schedule, clock, runEpoch, concurrency = 4, onProgressClear, onUnreadable, onTaskSettled, isImportPending, observeActivity, cooldownRemaining }) {
   const targetPathFor = (task) => {
     return freeNameOf({
       root: rootOf(),
@@ -19,8 +19,8 @@ export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, veri
   };
   return createRunner({
     repo,
-    transfer: async (task) => {
-      const result = await transfer(task);
+    transfer: async (task, options) => {
+      const result = await transfer(task, options);
       if (result.bytes) {
         try {
           await verifyOriginal(
@@ -50,6 +50,7 @@ export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, veri
     onTaskSettled,
     isImportPending,
     observeActivity,
+    cooldownRemaining,
     onWritten: (task, written) =>
       libraryRepo.upsertFile({
         artistId: task.artist_id,

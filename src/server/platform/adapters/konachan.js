@@ -9,6 +9,11 @@ import { createMoebooruClient } from './yandere.js';
 
 export const KONACHAN_ORIGIN = 'https://konachan.com';
 
+// K 的固定目标域唯一映射：客户端构造与实例验收共用本函数，不在别处再写第二份来源→域名表。
+export function fixedOriginFor(source) {
+  return source === 'K' ? KONACHAN_ORIGIN : null;
+}
+
 export function createKonachanClient({ headers } = {}) {
   return createMoebooruClient({ origin: KONACHAN_ORIGIN, headers });
 }

@@ -7,11 +7,39 @@ import { contentKeyOfFile } from '../library/content-key.js';
 import { rel, toFolderName } from '../library/naming.js';
 import { DOWNLOAD_TIERS } from '../../shared/download-tiers.js';
 import { selectDownloadVersion } from './source-selection.js';
-import { downloadFileName, extensionOfUrl, withExtension } from './naming.js';
+import { downloadFileName, downloadHostOf, extensionOfUrl, withExtension } from './naming.js';
 import { freeNameOf } from './occupancy.js';
 import { downloadSourceOf } from './source-of.js';
 import { sameContent } from './version-identity.js';
 import { pageIndexOf } from '../platform/page-key.js';
+
+// 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
+// 验收能通过的下载 URL 必然也能被正式链命名与落盘。
+export function downloadPlanOf({
+  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null,
+}) {
+  const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
+  const ext = extensionOfUrl(url);
+  if (site == null || ext == null) throw badRequest('card_source_unknown');
+  const fileName = downloadFileName({
+    source: site,
+    host: downloadHostOf(url),
+    sourcePid,
+    pageIndex,
+    artistName,
+    tags,
+    ext,
+  });
+  if (fileName == null) throw badRequest('card_source_unknown');
+  const folder = toFolderName(artistName).localName;
+  const hasNumTier = DOWNLOAD_TIERS.includes(tier);
+  return {
+    source: site,
+    ext,
+    pageIndex,
+    targetRelPath: hasNumTier ? rel(folder, String(tier), fileName) : rel(folder, fileName),
+  };
+}
 
 function validate(input) {
   const contentKey =
@@ -36,7 +64,7 @@ function validate(input) {
     input.targetRelPath !== '' &&
     (pageKey === null || pageNumber !== null) &&
     (pageNumber === null || pageNumber === input.pageIndex) &&
-    (downloadSourceOf(input.url) == null || sourcePid !== null);
+    ((input.source ?? downloadSourceOf(input.url)) == null || sourcePid !== null);
   if (!ok) throw badRequest('invalid_request');
   return { ...input, contentKey, sourcePid, pageKey, versionId };
 }
@@ -115,30 +143,26 @@ export function createDownloadUnitService({
     const resolved = await resolveCard(card);
     if (!resolved) throw badRequest('card_source_unavailable');
     if (resolved.deferred) return resolved;
+    // 单页卡（pageKey 缺省）沿用页 0 口径；具名页由 page-key 唯一解释。
+    const pageIndex = pageIndexOf(card.pageKey) ?? 0;
+    const plan = downloadPlanOf({
+      url: resolved.url,
+      source: resolved.source ?? null,
+      sourcePid: resolved.sourcePid,
+      artistName: resolved.artistName,
+      tags: resolved.tags ?? [],
+      pageIndex,
+      tier: card.tier,
+    });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,
-      source: downloadSourceOf(resolved.url),
+      source: plan.source,
       sourcePid: resolved.sourcePid,
       pageKey: card.pageKey,
     });
-    const source = downloadSourceOf(resolved.url);
-    const ext = extensionOfUrl(resolved.url);
-    if (source == null || ext == null) throw badRequest('card_source_unknown');
-    // 单页卡（pageKey 缺省）沿用页 0 口径；具名页由 page-key 唯一解释。
-    const pageIndex = pageIndexOf(card.pageKey) ?? 0;
-    const folder = toFolderName(resolved.artistName).localName;
-    const hasNumTier = DOWNLOAD_TIERS.includes(card.tier);
     const rawAngle = card.angle == null ? 0 : Number(card.angle);
     const angle = Number.isFinite(rawAngle) ? ((Math.round(rawAngle / 90) * 90 % 360) + 360) % 360 : 0;
-    const fileName = downloadFileName({
-      source,
-      sourcePid: resolved.sourcePid,
-      pageIndex,
-      artistName: resolved.artistName,
-      tags: resolved.tags ?? [],
-      ext,
-    });
-    const targetRelPath = hasNumTier ? rel(folder, String(card.tier), fileName) : rel(folder, fileName);
+    const hasNumTier = DOWNLOAD_TIERS.includes(card.tier);
     return {
       artistId: resolved.artistId,
       workId: card.workId,
@@ -147,8 +171,9 @@ export function createDownloadUnitService({
       force: card.force === true,
       pageIndex,
       url: resolved.url,
-      ext,
-      targetRelPath,
+      source: plan.source,
+      ext: plan.ext,
+      targetRelPath: plan.targetRelPath,
       angle,
       tier: hasNumTier ? card.tier : null,
       tags: resolved.tags ?? [],

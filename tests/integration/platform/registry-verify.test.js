@@ -7,9 +7,14 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import sharp from 'sharp';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
 import { listenFree } from '../../integration/_listen.js';
+
+const PNG = await sharp({
+  create: { width: 1700, height: 770, channels: 3, background: { r: 255, g: 255, b: 255 } },
+}).png().toBuffer();
 
 // 假 Booru 实例：/post.json（正文样本与无效凭据拒绝可切换）、/artist.json；原图字节端点。
 function fakeInstance(t, { mode = 'ok' } = {}) {
@@ -19,7 +24,11 @@ function fakeInstance(t, { mode = 'ok' } = {}) {
     const u = new URL(req.url, 'http://127.0.0.1');
     requests.push({ path: u.pathname, query: Object.fromEntries(u.searchParams) });
     if (u.pathname === '/data/1.jpg') {
-      res.writeHead(200).end('JPEGBYTES');
+      res.writeHead(200, { 'Content-Type': 'image/png' }).end(PNG);
+      return;
+    }
+    if (u.pathname === '/tag.json') {
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'tag' }]));
       return;
     }
     if (u.pathname === '/artist.json') {
@@ -34,7 +43,7 @@ function fakeInstance(t, { mode = 'ok' } = {}) {
       // 认证阶段探测（无效凭据）必须被拒
       if (u.searchParams.get('login') === 'invalid' && u.searchParams.get('api_key') === 'invalid') {
         if (state.mode === 'fail_auth_open') {
-          res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, md5: 'a', file_url: '/data/1.jpg' }]));
+          res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify([{ id: 1, md5: 'a', file_url: `http://${req.headers.host}/data/1.jpg` }]));
           return;
         }
         res.writeHead(403).end();
@@ -49,7 +58,7 @@ function fakeInstance(t, { mode = 'ok' } = {}) {
           return;
         default:
           res.writeHead(200, { 'Content-Type': 'application/json' }).end(
-            JSON.stringify([{ id: 1, md5: 'a', file_url: '/data/1.jpg' }]),
+            JSON.stringify([{ id: 1, md5: 'a', file_url: `http://${req.headers.host}/data/1.jpg` }]),
           );
       }
       return;

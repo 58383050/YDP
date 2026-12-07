@@ -4,11 +4,17 @@
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import sharp from 'sharp';
 import { listenFree } from '../_listen.js';
 import { createHdFetcher } from '../../../src/server/preview/hd.js';
 
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 1]);
+// 完整缓存只收可完整解码的静态图像（F-06）：夹具必须是真实可解码字节，不能只有签名。
+const PNG = new Uint8Array(await sharp({
+  create: { width: 8, height: 8, channels: 3, background: { r: 255, g: 255, b: 255 } },
+}).png().toBuffer());
+const JPEG = new Uint8Array(await sharp({
+  create: { width: 8, height: 8, channels: 3, background: { r: 0, g: 0, b: 0 } },
+}).jpeg().toBuffer());
 
 // 单帧 GIF：头 6 ＋ 逻辑屏幕描述符 7（无全局色表）＋ 一个图像描述符 ＋ trailer。
 function gif(frames) {
@@ -128,7 +134,8 @@ test('695 本地动图同样排除（按内容，不看扩展名）', async () =
     readBytes: () => gif(2),
   });
   const r = await fetchPreview({ workId: 4 });
-  assert.deepEqual(r, { ok: false, reason: 'animatable_excluded' });
+  // 与远端共用同一完整性策略结果（F-06）：动画排除一律不可回退。
+  assert.deepEqual(r, { ok: false, reason: 'animatable_excluded', retryable: false });
 });
 
 test('B05-R2 临时失败＋同页跨源：允许回退并成功', async () => {

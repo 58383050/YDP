@@ -17,7 +17,7 @@ test('514 GET reads all three persisted orders and only lists accepted sources a
   const response = await fetch(server.url);
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), {
-    image: ['Y', 'P', 'D', 'X'], name: ['Y', 'D', 'P', 'X'], tag: ['Y', 'P', 'D', 'X'],
+    image: ['P', 'Y', 'D', 'X'], name: ['Y', 'D', 'P', 'X'], tag: ['Y', 'D', 'P', 'X'],
     available: ['D', 'P', 'Y'],
     movable: [],
   });

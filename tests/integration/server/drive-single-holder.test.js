@@ -21,16 +21,18 @@ import { listenFree } from '../_listen.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const MAIN = path.join(ROOT, 'src', 'server', 'main.js');
+const STARTUP_JOBS = path.join(ROOT, 'src', 'server', 'wiring', 'startup-jobs.js');
 
 test('r10-b05 相似轮驱动只有一个持有处：组合实例字段，无模块级可变副本', async () => {
   const main = await readFile(MAIN, 'utf8');
+  const startupJobs = await readFile(STARTUP_JOBS, 'utf8');
 
   assert.doesNotMatch(main, /^\s*(?:let|var)\s+similarityDrive\b/m, '不得有模块级可变 drive 变量');
   assert.doesNotMatch(main, /^\s*similarityDrive\s*=(?!=)/m, '不得向模块级变量回填 drive');
 
   // 三处消费点都取自组合实例的同一字段（同一对象，各自不持副本）。
   assert.match(main, /onRoundClosed: \(roundId\) => similarityDomain\.drive\.onRoundClosed\(roundId\)/, '关轮读组合实例');
-  assert.match(main, /\.then\(\(\) => similarityDomain\.drive\.resume\(\)\)/, '启动恢复读组合实例');
+  assert.match(startupJobs, /\.then\(\(\) => similarityDomain\.drive\.resume\(\)\)/, '启动恢复读组合实例');
   assert.match(main, /similarityDrive: similarityDomain\.drive,/, 'HTTP 装配读组合实例');
 
   // 全文件只剩 services 的协议键 `similarityDrive`（routes.js 的解构名），无第二个持有处。

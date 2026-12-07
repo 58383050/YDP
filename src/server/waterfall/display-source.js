@@ -8,7 +8,7 @@ function isAvailable(row) {
   return row.status !== 'unavailable_confirmed';
 }
 
-// 展示来源（GM-019 / B05-R6）：消费 B02 priority.pick（image 维 Y>P>D）。
+// 展示来源（GM-019 / B05-R6）：消费 B02 priority.pick（image 维 P>Y>D）。
 export function displaySourceOf(sources, pick) {
   return pick('image', (source) => sources.some((row) => row.source === source && isAvailable(row)));
 }

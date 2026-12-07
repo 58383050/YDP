@@ -13,6 +13,7 @@ import { httpGet } from '../../../src/server/platform/http-get.js';
 import { outcomeFromResponse } from '../../../src/server/platform/failure.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
+import { coolDown } from '../../unit/platform/port-pool-helpers.js';
 
 // 固定端口转发监听（绝对形态 GET——undici ProxyAgent 对明文目标直接以绝对 URI 请求代理）。
 // up=false 模拟「监听拒连」（先 listen 再 close，保证端口形态与活监听一致）。
@@ -200,7 +201,7 @@ test('行10(d) 429→该请求不重发他口、按 Retry-After 冷却', async (
     allowed: false,
     reason: 'rate_limit_cooldown_gm196',
   });
-  env.pool.markRateLimited(main.port, 2000);
+  await coolDown(env.pool, main.port, 2000, { accountUid: 'u1' });
   const blocked = env.pool.acquire(image());
   let resolved = false;
   blocked.wait.then(() => {

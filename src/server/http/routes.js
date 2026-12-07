@@ -28,6 +28,10 @@ import { usableSession } from '../platform/sessions.js';
 import { createHdFetcher } from '../preview/hd.js';
 import { createPreviewCache } from '../preview/cache.js';
 import { createPreviewRoutes } from '../preview/routes.js';
+import { createDetailChannel } from '../preview/detail-channel.js';
+import { createDetailQueue } from '../preview/detail-queue.js';
+import { createFilePreviewStore } from '../preview/cache-store.js';
+import { previewVersionOf } from '../preview/version.js';
 import { createLifecycleRoutes } from '../lifecycle/routes.js';
 import { createMiscSearchRoutes } from '../misc-search/routes.js';
 import { createDownloadRoutes } from '../download/routes.js';
@@ -36,6 +40,8 @@ import { createCoverRoutes } from '../cover/routes.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
 import { createNotificationWiring } from '../wiring/notification-domain.js';
+import { createArbitrationRoutes } from '../arbitration/routes.js';
+import { createSourceRoutes } from '../platform/source-routes.js';
 import { badRequest, notFound } from '../errors.js';
 import {
   HD_PREVIEW_CACHE_MAX_BYTES,
@@ -43,6 +49,7 @@ import {
   parseHdPreviewCacheMaxBytes,
 } from '../platform/ui-pref-catalog.js';
 import fs from 'node:fs';
+import path from 'node:path';
 
 export function createRoutes(services, hooks) {
   const {
@@ -79,6 +86,8 @@ export function createRoutes(services, hooks) {
     coverConnection,
     publishCover = () => {},
     platformPool = null,
+    pendingArbitration = null,
+    adapterRegistry = null,
   } = services;
   // B05 M4 域装配（§4.1／§5.5；R2-B08）：瀑布流域由组合根构造一次后传入，本层不再自建
   // repository/view（否则第二套装配即第二套事实，且丢 marker 注入）。预览取图链
@@ -109,6 +118,8 @@ export function createRoutes(services, hooks) {
       if (actuallyRenamed.length > 0) services.publishPanel?.({ kind: 'name-priority' });
     },
   });
+  // seq 95/96：Pixiv 详情独立通道（全部合格口、不占普通 3 槽）与当前/离开调度。
+  const detailChannel = createDetailChannel({ pool: platformPool });
   const hdFetcher = createHdFetcher({
     factsOf: waterfallDomain.repository.previewFacts,
     priority,
@@ -116,12 +127,26 @@ export function createRoutes(services, hooks) {
     session: usableSession,
     // 本地原图字节经 reveal.absolutePathOf 唯一路径构造点读盘（不另写 path.resolve）。
     readBytes: (relPath) => fs.readFileSync(reveal.absolutePathOf(relPath)),
+    pool: platformPool,
+    detailChannel,
+    auxiliaryEgressOf: services.auxiliaryEgressOf,
   });
   const uiPrefs = createUiPrefs(db);
+  // seq 104/1088：同账号作用域＋同 PID 页＋版本变化即失效；图片本身命中不再联网。
+  const previewScope = () => {
+    const uid = usableSession('P')?.accountUid;
+    return uid == null ? '' : `P:${uid}`;
+  };
+  const versionOf = ({ workId, pageKey }) =>
+    previewVersionOf(waterfallDomain.repository.previewFacts(workId, pageKey));
   const previewCache = createPreviewCache({
     fetchPreview: hdFetcher.fetchPreview,
+    fetchPrefetch: hdFetcher.fetchPrefetch,
     maxBytesOf: () => parseHdPreviewCacheMaxBytes(uiPrefs.get(HD_PREVIEW_CACHE_MAX_BYTES)),
+    versionOf,
+    store: dataDir ? createFilePreviewStore({ dir: path.join(dataDir, 'preview-cache') }) : null,
   });
+  const detailQueue = createDetailQueue({ fetchDetail: previewCache.get });
   const cover = dataDir
     ? createCoverWiring({
         dataDir,
@@ -196,6 +221,7 @@ export function createRoutes(services, hooks) {
       // 504：账号状态与 A02 读同一事实日志；无数据目录的装配没有该日志。
       lapseOf: dataDir ? createLapseOf(platformFactsFile(dataDir)) : undefined,
     }),
+    ...(adapterRegistry ? createSourceRoutes({ registry: adapterRegistry }) : []),
     ...createSettingsRoutes({ priority, db, prefs: uiPrefs }),
     // B05 §5.1 瀑布流读模型端点（M1）：/api/waterfall*（含 M4 的标签中文映射端点；similarity/round 随 M5）；
     // 域装配在 createWaterfallDomain 内（§4.1），组合根只传域外依赖。
@@ -208,7 +234,9 @@ export function createRoutes(services, hooks) {
     ...createDpyRoutes({ computation: dpyComputation }),
     // B05 M4 §5.1 预览端点（691/693/694/695/703）：/api/preview/hd（raw 字节）与 /api/preview/prefetch；
     // 插在瀑布流行后，取图/缓存语义在 preview/cache→hd，本层只做参数校验与响应写。
-    ...createPreviewRoutes({ cache: previewCache }),
+    ...createPreviewRoutes({
+      cache: previewCache, detail: detailQueue, scopeOf: previewScope, versionOf,
+    }),
     // B05 §5.1 POST /api/exit（seq 109）：raw 路由，响应由生命周期路由自写。
     ...createLifecycleRoutes({
       stream,
@@ -218,6 +246,9 @@ export function createRoutes(services, hooks) {
         await importDomain?.shutdown();
         backupDomain?.daily?.stop();
         await platformLogin.shutdown();
+        // seq 100/101/103：进程退出清空详情队列与临时字节缓存（不写盘、不跨重启重建）。
+        detailQueue.clear();
+        previewCache.clear();
       },
     }, hooks),
     // B09 第二段（seq 525/526）：杂图搜图批次与四区读面。域装配在 wiring/misc-search.js，
@@ -246,6 +277,7 @@ export function createRoutes(services, hooks) {
       : []),
     // B07 M1：备份生成、列表、导出、只读校验、双份只读比对与待恢复申请。
     ...(backupDomain ? backupDomain.routes : []),
+    ...(pendingArbitration ? createArbitrationRoutes({ queue: pendingArbitration }) : []),
     ...(importDomain?.routes ?? []),
     // B07 M3：图库迁移预检、启动与状态（517—520）。
     ...(migration?.routes ?? []),

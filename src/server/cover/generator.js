@@ -77,21 +77,28 @@ export function createCoverGenerator({
     retryEntries.delete(key);
   }
 
-  function scheduleRetry(workId, pageKey, artistId, expectedEpoch) {
-    if (epochOf(artistId) !== expectedEpoch) return;
-    const key = keyOf(workId, pageKey);
-    if (retryEntries.has(key) || cache.has(workId, pageKey)) return;
-    const entry = { workId, pageKey: normPageKey(pageKey), artistId, timer: null, ready: false };
-    retryEntries.set(key, entry);
+  function armRetry(key, entry, delayMs) {
+    entry.ready = false;
     entry.timer = scheduleTimer(() => {
       if (retryEntries.get(key) !== entry) return;
       entry.timer = null;
       entry.ready = true;
       pump();
-    }, retryDelayMs);
+    }, delayMs);
   }
 
-  async function generateAndCache(workId, pageKey, poolTier, onWaiter) {
+  function scheduleRetry(workId, pageKey, artistId, expectedEpoch, retryAfterMs = 0, retryPort = null) {
+    if (epochOf(artistId) !== expectedEpoch) return;
+    const key = keyOf(workId, pageKey);
+    if (retryEntries.has(key) || cache.has(workId, pageKey)) return;
+    const entry = {
+      workId, pageKey: normPageKey(pageKey), artistId, timer: null, ready: false, port: retryPort,
+    };
+    retryEntries.set(key, entry);
+    armRetry(key, entry, Math.max(retryDelayMs, retryAfterMs));
+  }
+
+  async function generateAndCache(workId, pageKey, poolTier, onWaiter, gatePort = null) {
     const pk = normPageKey(pageKey);
     const cached = await readUsableCache(workId, pk);
     if (cached) {
@@ -102,12 +109,14 @@ export function createCoverGenerator({
     if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: false };
     const startEpoch = epochOf(facts.artistId);
 
-    const produced = await fetcher.fetchCover(facts, poolTier, onWaiter);
+    const produced = await fetcher.fetchCover(facts, poolTier, onWaiter, gatePort);
     if (epochOf(facts.artistId) !== startEpoch) {
       return { ok: false, reason: 'cover_unavailable' };
     }
     if (!produced.ok) {
-      if (produced.retryable) scheduleRetry(workId, pk, facts.artistId, startEpoch);
+      if (produced.retryable) {
+        scheduleRetry(workId, pk, facts.artistId, startEpoch, produced.retryAfterMs, produced.retryPort);
+      }
       return { ok: false, reason: 'cover_unavailable', retryable: produced.retryable };
     }
     try {
@@ -133,7 +142,7 @@ export function createCoverGenerator({
     entry.setTier?.(nextTier);
   }
 
-  function runSingle(workId, pageKey, poolTier, { foreground = false } = {}) {
+  function runSingle(workId, pageKey, poolTier, { foreground = false, gatePort = null } = {}) {
     const pk = normPageKey(pageKey);
     const key = keyOf(workId, pk);
     const existing = inflight.get(key);
@@ -156,7 +165,7 @@ export function createCoverGenerator({
     entry.promise = generateAndCache(workId, pk, poolTier, (fn) => {
       entry.setTier = fn;
       if (entry.poolTier !== poolTier) fn(entry.poolTier);
-    }).finally(() => {
+    }, gatePort).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
       if (foreground) activeForeground -= 1;
       pump();
@@ -172,8 +181,18 @@ export function createCoverGenerator({
     if (restQueue.length > 0) return { item: restQueue.shift(), poolTier: 'background' };
     for (const [key, entry] of retryEntries.entries()) {
       if (!entry.ready) continue;
+      // F-04 r7：真正重发前核对同一口的最新冷却期限；被后到的 429 延长则继续等待。
+      const remaining = pool != null && entry.port != null ? pool.cooldownRemaining(entry.port) : 0;
+      if (remaining > 0) {
+        armRetry(key, entry, remaining);
+        continue;
+      }
       retryEntries.delete(key);
-      return { item: { workId: entry.workId, pageKey: entry.pageKey }, poolTier: 'background' };
+      return {
+        item: { workId: entry.workId, pageKey: entry.pageKey },
+        poolTier: 'background',
+        gatePort: entry.port,
+      };
     }
     return null;
   }
@@ -182,11 +201,11 @@ export function createCoverGenerator({
     while (activeBg < concurrency && !isImportPending()) {
       const next = nextScheduled();
       if (!next) break;
-      const { item, poolTier } = next;
+      const { item, poolTier, gatePort } = next;
       const key = keyOf(item.workId, item.pageKey);
       if (cache.has(item.workId, item.pageKey) || inflight.has(key) || retryEntries.has(key)) continue;
       activeBg += 1;
-      runSingle(item.workId, item.pageKey, poolTier)
+      runSingle(item.workId, item.pageKey, poolTier, { gatePort })
         .catch(() => {})
         .finally(() => {
           activeBg -= 1;

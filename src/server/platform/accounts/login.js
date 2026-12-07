@@ -12,6 +12,7 @@ import { verifyYandereSession } from './yandere-session.js';
 import { readCookieHeader } from './cookie-header.js';
 import { pixivSessionUid, verifyPixivSession } from './pixiv-session.js';
 import { resolveSessionEgress, sessionNetworkDetail } from './session-egress.js';
+import { isLineFault, pickHealthyLine } from '../network-health.js';
 
 const ACCOUNT_SESSION_TIMEOUT_MS = 15000;
 
@@ -50,11 +51,32 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (route.configurationError) return { ok: false, reason: 'invalid_proxy', detail: route.configurationError };
 
     const timeoutMs = platform === 'Y' ? undefined : ACCOUNT_SESSION_TIMEOUT_MS;
-    const verdict = await PROTOCOLS[platform].verify({
-      baseUrl, cookies, uid, egress: route.egress, request, timeoutMs,
-    });
+    // S06-B（seq 49）：应用级代理线路验证与自动切换并入本进程的会话核验流程。
+    // 只对「环境/系统代理」这类可替换线路做健康选择；用户显式选择的代理端口属端口池
+    // 规则族，不在本处换线。403/429 不是线路故障，pickHealthyLine 会停在当前线路，
+    // 不借换线绕过源站授权/限流。
+    const proxyLine = route.egress?.kind === 'proxy' ? route : null;
+    const lines = proxyLine
+      ? [{ ...proxyLine }, { egress: { kind: 'direct' }, label: '直连' }]
+      : [{ ...route }];
+    // 线路健康选择复用真实会话核验本身（不额外发探测请求）：连接/超时/读失败才换下一条线，
+    // 403/429 等源站授权或限流故障停在当前线路，不借换线绕过。
+    let first = null;
+    const verifyOnLine = async (line) => {
+      const verdict = await PROTOCOLS[platform].verify({
+        baseUrl, cookies, uid, egress: line.egress, request, timeoutMs,
+      });
+      const mapped = { ...verdict, outcome: verdict.reason, lineFault: isLineFault(verdict.reason) };
+      if (first == null) first = { line, verdict: mapped };
+      return mapped;
+    };
+    const picked = await pickHealthyLine(lines, baseUrl, { verify: verifyOnLine });
+    if (interrupted()) return { ok: false, reason: 'verification_interrupted' };
+    // 全部线路都是线路故障：保留第一条（用户配置线路）的真实诊断，不用后备直连的结果覆盖。
+    const chosen = picked.line != null ? picked : first;
+    const verdict = chosen.verdict;
     return timeoutMs && !verdict.ok
-      ? { ...verdict, detail: sessionNetworkDetail(verdict, route.label, timeoutMs) }
+      ? { ...verdict, detail: sessionNetworkDetail(verdict, chosen.line.label ?? route.label, timeoutMs) }
       : verdict;
   }
 

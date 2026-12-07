@@ -18,24 +18,38 @@ export function createRunner({
   onTaskSettled,
   isImportPending = () => false,
   observeActivity,
+  cooldownRemaining = () => 0,
 }) {
   let active = 0;
   let started = false;
   const readyRetries = new Map();
+  const retryPorts = new Map();
 
   function pump() {
     if (!started || isImportPending()) return;
     for (const [id, retry] of readyRetries) {
       readyRetries.delete(id);
-      retry();
+      // F-04 r7：真正重发前核对原获授口的最新冷却期限；被后到的 429 延长则继续等待。
+      const remaining = retry.port == null ? 0 : cooldownRemaining(retry.port);
+      if (remaining > 0) {
+        schedule(() => {
+          readyRetries.set(id, retry);
+          pump();
+        }, remaining);
+        continue;
+      }
+      const retried = retry.run();
+      if (retried && retry.port != null) retryPorts.set(id, retry.port);
     }
     while (active < concurrency) {
       const task = repo.nextPending();
       if (!task) break;
       if (task.run_epoch != null && Number(task.run_epoch) !== Number(runEpoch)) continue;
+      const gatePort = retryPorts.get(task.id) ?? null;
       if (!repo.markRunning(task.id, clock())) continue;
+      if (gatePort != null) retryPorts.delete(task.id);
       active += 1;
-      run(task);
+      run(task, gatePort);
     }
   }
 
@@ -80,10 +94,10 @@ export function createRunner({
     return true;
   }
 
-  async function run(task) {
+  async function run(task, gatePort = null) {
     let staged = null;
     try {
-      const result = await transfer(task);
+      const result = await transfer(task, gatePort == null ? undefined : { gatePort });
       staged = result.staged ?? null;
       const current = repo.getTask(task.id);
       if (!current || current.status !== 'running' || (current.run_epoch != null && Number(current.run_epoch) !== Number(runEpoch))) {
@@ -103,17 +117,22 @@ export function createRunner({
       if (!current || current.status !== 'running') return;
       const reason = String(err?.code || err?.message || 'download_failed');
       if (repo.recordFailure(task.id, clock(), reason)) {
+        // GM-196：429 的 Retry-After 由端口池结算为剩余冷却期限，自动重试不得早于它。
+        const delay = Math.max(retryDelayMs, Number(err?.retryAfterMs) || 0);
         schedule(() => {
-          readyRetries.set(task.id, () => {
-            const retrying = repo.getTask(task.id);
-            if (retrying?.original_ext != null) {
-              const originalPath = withExtension(retrying.original_rel_path ?? retrying.target_rel_path, retrying.original_ext);
-              repo.ensurePath(retrying.id, targetPathFor({ ...retrying, target_rel_path: originalPath }), clock());
-            }
-            repo.retry(task.id, clock());
+          readyRetries.set(task.id, {
+            port: err?.retryPort ?? null,
+            run: () => {
+              const retrying = repo.getTask(task.id);
+              if (retrying?.original_ext != null) {
+                const originalPath = withExtension(retrying.original_rel_path ?? retrying.target_rel_path, retrying.original_ext);
+                repo.ensurePath(retrying.id, targetPathFor({ ...retrying, target_rel_path: originalPath }), clock());
+              }
+              return repo.retry(task.id, clock());
+            },
           });
           pump();
-        }, retryDelayMs);
+        }, delay);
       }
     } finally {
       onProgressClear?.(task.id);

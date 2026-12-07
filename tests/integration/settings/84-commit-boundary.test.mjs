@@ -15,7 +15,7 @@ const PRIORITIES = '/api/settings/source-priorities';
 const APPLY = '/api/settings/preference-package/apply';
 const IMPORTED_TABLE = { ...DEFAULT_BINDINGS, 'preview.next': 'N' };
 const IMPORTED_NAME = ['X', 'Y', 'D', 'P'];
-const EDITED_IMAGE = ['Y', 'P', 'X', 'D'];
+const EDITED_IMAGE = ['P', 'Y', 'X', 'D'];
 
 async function environment(t) {
   const env = createWaterfallEnv(t);

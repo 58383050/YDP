@@ -18,9 +18,9 @@ const CHOSEN = {
   waterfall_preload_num: 3,
 };
 const REORDERED = {
-  image: ['X', 'Y', 'P', 'D'],
+  image: ['X', 'P', 'Y', 'D'],
   name: ['Y', 'X', 'D', 'P'],
-  tag: ['Y', 'P', 'X', 'D'],
+  tag: ['Y', 'D', 'X', 'P'],
 };
 
 function environment(t) {

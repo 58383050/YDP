@@ -63,8 +63,10 @@ test('13 (1)(2)：无按画师隔离的查新启停入口——前端控件、�
 
 test('13 (3)：既有自动查新机制保留——启动查新装配仍在组合根（不因否定型反向删除）', () => {
   const main = fs.readFileSync(path.join(SRC, 'server', 'main.js'), 'utf8');
+  const startupJobs = fs.readFileSync(path.join(SRC, 'server', 'wiring', 'startup-jobs.js'), 'utf8');
   assert.match(main, /createStartupRefresh\(/, '启动查新装配必须仍在');
-  assert.match(main, /startRound\(/, '查新轮次入口必须仍在');
+  assert.match(main, /startStartupJobs\(/, '启动编排必须仍由组合根触发');
+  assert.match(startupJobs, /startRound\(/, '查新轮次入口必须仍在');
 });
 
 test('599 (1)(2)：无 R18/成人过滤开关与分流入口——设置键、前端控件、路由三面 0 命中', () => {
@@ -142,6 +144,7 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     // 图像字节（本地优先，远端仅按适配器解析的 URL 取图）；不抓取作品、不查新、不写库。
     '/api/preview/hd',
     '/api/preview/prefetch',
+    '/api/preview/detail/leave',
     // B09 第三段登记（§5.1 端点表，seq 524/525）：杂图反查结果页的四个既有端点。
     // 建批次/推进/关闭都是用户点击发起（不随加载自动跑、不查新、不抓取正式库），
     // GET 读面只读本批次结果；页面不提供改名/移动/删除原图或批量导入入口。

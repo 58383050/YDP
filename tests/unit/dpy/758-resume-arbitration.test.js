@@ -98,7 +98,9 @@ test('758 恢复：补齐未落账号结果后结算，已成功账号不重跑'
 test('758 启动链调用 resume（RESUME_CALLER）', async () => {
   const fs = await import('node:fs/promises');
   const main = await fs.readFile(new URL('../../../src/server/main.js', import.meta.url), 'utf8');
-  assert.match(main, /dpyFoundation\.computation\.resume\(\)/);
+  const startup = await fs.readFile(new URL('../../../src/server/wiring/startup-jobs.js', import.meta.url), 'utf8');
+  assert.match(main, /startStartupJobs\(/);
+  assert.match(startup, /dpyFoundation\.computation\.resume\(\)/);
 });
 
 // 第 5 项：账号全集只有一个来源（executeTarget 经 accountsOfTarget 现取），目标展开不再另算一份。

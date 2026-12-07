@@ -1,0 +1,189 @@
+// seq 92 / GM-196（CLOSING-29 F-04 r7）：先失败的封面或正式原图已按 429 排期后，
+// 同口冷却被后到的 429 延长；原计划时点到期时必须再次核对最新期限，
+// 不得在延长后的期限内从另一合格端口提前重发。
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import http from 'node:http';
+import { once } from 'node:events';
+import sharp from 'sharp';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { createPortPool } from '../../../src/server/platform/port-pool.js';
+import { httpGet, httpStream } from '../../../src/server/platform/http-get.js';
+import { createCoverGenerator } from '../../../src/server/cover/generator.js';
+import { createDownloadRepository } from '../../../src/server/download/repository.js';
+import { createDownloadWorker } from '../../../src/server/download/worker.js';
+import { createHttpTransfer } from '../../../src/server/download/transfer.js';
+import { createOriginalSink } from '../../../src/server/download/writer.js';
+import { assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
+import { FULL } from '../../unit/platform/port-pool-helpers.js';
+
+const START = 1_796_688_000_000;
+const FIRST_RETRY_MS = 30_000;
+const LATER_RETRY_MS = 60_000;
+const LATER_429_AT_MS = 1_000;
+const EXTENDED_DEADLINE_MS = LATER_429_AT_MS + LATER_RETRY_MS;
+
+function tagged(options) {
+  return {
+    ...options,
+    egress: undefined,
+    headers: { ...options.headers, 'x-fixture-port': String(options.egress?.port) },
+  };
+}
+
+async function runLateExtension(first) {
+  const second = first === 'cover' ? 'original' : 'cover';
+  let now = START;
+  const png = await sharp({
+    create: { width: 1700, height: 770, channels: 3, background: '#8899aa' },
+  }).png().toBuffer();
+  const requests = [];
+  const release = {
+    cover: Promise.withResolvers(),
+    original: Promise.withResolvers(),
+  };
+  const bothRequested = Promise.withResolvers();
+  const server = http.createServer(async (req, res) => {
+    const kind = req.url.slice(1);
+    const requestedBefore = requests.some((entry) => entry.kind === kind);
+    requests.push({ kind, port: Number(req.headers['x-fixture-port']), at: now - START });
+    if (requests.length === 2) bothRequested.resolve();
+    if (!requestedBefore) {
+      const seconds = await release[kind].promise;
+      res.writeHead(429, { 'Retry-After': String(seconds) }).end();
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': png.length }).end(png);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const db = openDatabase(':memory:');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-r7-late-429-'));
+  try {
+    migrate(db);
+    const artistId = Number(db.prepare("INSERT INTO artist(status) VALUES ('confirmed')").run().lastInsertRowid);
+    const workId = Number(db.prepare('INSERT INTO work(created_at) VALUES (1)').run().lastInsertRowid);
+    const repo = createDownloadRepository(db);
+    const task = repo.createTask({
+      artistId,
+      workId,
+      pageIndex: 0,
+      url: `${origin}/original`,
+      targetRelPath: 'artist/original.png',
+      stream: 1,
+      ext: 'png',
+      runEpoch: 1,
+      now,
+    });
+    const pool = createPortPool({ now: () => now });
+    for (const port of [7911, 7912]) {
+      pool.setQualification(port, { ...FULL, cookies: 'fixture' });
+    }
+    const timers = {};
+    const coverWritten = Promise.withResolvers();
+    const cover = createCoverGenerator({
+      cache: {
+        read: () => null,
+        has: () => false,
+        write() {
+          coverWritten.resolve();
+        },
+      },
+      factsOf: () => ({
+        workId,
+        artistId,
+        pageKey: null,
+        relPath: null,
+        versions: [{ source: 'P', sourcePid: '1', status: 'ok' }],
+      }),
+      priority: { pick: () => 'P' },
+      clients: () => ({
+        fetchIllustPages: async () => ({ ok: true, pages: [{ coverUrl: `${origin}/cover` }] }),
+      }),
+      session: () => ({ cookies: 'fixture', accountUid: 'u1' }),
+      pool,
+      fetchRemote: (url, options) => httpGet(url, tagged(options)),
+      scheduleTimer: (fn, ms) => {
+        timers.cover = { fn, ms };
+        return null;
+      },
+      clearScheduledTimer: () => {},
+      concurrency: 1,
+    });
+    const transfer = createHttpTransfer({
+      pool,
+      accountUidOf: () => 'u1',
+      openSink: (entry) => createOriginalSink({ root, relPath: entry.target_rel_path }),
+      verifyStreamed: assertOriginalFileAdmission,
+      getStream: (url, options) => httpStream(url, tagged(options)),
+    });
+    const originalSettled = [Promise.withResolvers(), Promise.withResolvers()];
+    let transitions = 0;
+    const worker = createDownloadWorker({
+      repo,
+      transfer,
+      rootOf: () => root,
+      libraryRepo: { upsertFile() {} },
+      clock: () => now,
+      runEpoch: 1,
+      schedule: (fn, ms) => {
+        timers.original = { fn, ms };
+      },
+      cooldownRemaining: (port) => pool.cooldownRemaining(port),
+      onTaskSettled: () => originalSettled[transitions++].resolve(),
+    });
+    const failures = {
+      cover: cover.getCover({ workId, pageKey: null }),
+      original: originalSettled[0].promise,
+    };
+    worker.start();
+    await bothRequested.promise;
+    assert.deepEqual(requests.map(({ port }) => port), [7911, 7911], '两个任务先占用同一口');
+
+    release[first].resolve(FIRST_RETRY_MS / 1000);
+    await failures[first];
+    now += LATER_429_AT_MS;
+    release[second].resolve(LATER_RETRY_MS / 1000);
+    await failures[second];
+    assert.equal(repo.getTask(task.id).status, 'failed');
+    assert.equal(timers[first].ms, FIRST_RETRY_MS, '先失败任务按 30 秒排期');
+    assert.equal(timers[second].ms, LATER_RETRY_MS, '后到 429 把同口冷却延长到 61 秒');
+
+    now = START + FIRST_RETRY_MS;
+    const eligibleAtRetry = pool.detailPorts({ accountUid: 'u1', capacity: false })
+      .map(({ port }) => port);
+    assert.deepEqual(eligibleAtRetry, [7912], '原计划时点同口仍在冷却，另一口合格');
+
+    timers[first].fn();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(requests.length, 2, '延长后的冷却期限内不得从另一合格端口重发');
+    assert.equal(timers[first].ms, EXTENDED_DEADLINE_MS - FIRST_RETRY_MS,
+      '按延长后的剩余期限重新排期');
+
+    now = START + EXTENDED_DEADLINE_MS;
+    timers[first].fn();
+    await (first === 'cover' ? coverWritten.promise : originalSettled[1].promise);
+    assert.deepEqual(requests.at(-1), { kind: first, port: 7911, at: EXTENDED_DEADLINE_MS },
+      '延长后的冷却到期才允许重发');
+    if (first === 'original') {
+      assert.equal(repo.getTask(task.id).status, 'completed');
+    }
+  } finally {
+    db.close();
+    fs.rmSync(root, { recursive: true, force: true });
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test('1098 封面先失败、后到 429 延长同口冷却：不得从另一合格口提前重发', async () => {
+  await runLateExtension('cover');
+});
+
+test('1098 正式原图先失败、后到 429 延长同口冷却：不得从另一合格口提前重发', async () => {
+  await runLateExtension('original');
+});

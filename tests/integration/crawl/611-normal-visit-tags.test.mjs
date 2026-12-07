@@ -51,7 +51,7 @@ test('611 saved tag priority governs the next normal visit without duplicating w
   assert.deepEqual(tags(), [['Y1']]);
   const response = await fetch(server.url, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ tag: ['X', 'Y', 'P', 'D'] }),
+    body: JSON.stringify({ tag: ['X', 'Y', 'D', 'P'] }),
   });
   assert.equal(response.status, 200);
   const downloads = count('download_task');

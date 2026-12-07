@@ -38,6 +38,7 @@ export function createStartupRefresh({
   observe = null, // 可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
                   // 只记录观测事实，不改本文件判定与退避分支（§14.1）
   now = () => Date.now(),
+  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 }) {
   let round = null; // 活动轮次状态；null＝无在途轮
 
@@ -55,6 +56,18 @@ export function createStartupRefresh({
   // 组合根注入缓存治理的在途依赖集合（91 (2)b：有在途核验依赖的缓存条目不回收）。
   function inFlightCacheKeys() {
     return round ? [...round.keys] : [];
+  }
+
+  // seq 90 恢复链：读取上一进程留下的未完成核验事实；成功恢复后追加 recovered 事实，
+  // 下一次启动不再重复消费。
+  function pendingRecovery() {
+    const pending = new Map();
+    for (const fact of journal?.read?.() ?? []) {
+      if (fact.platform !== 'P' || fact.accountUid == null) continue;
+      if (fact.type === 'refresh_check_pending') pending.set(fact.accountUid, fact.reason);
+      if (fact.type === 'refresh_check_recovered') pending.delete(fact.accountUid);
+    }
+    return pending;
   }
 
   // 单账号一次核验：经池完整请求链；成功→缓存条目更新＋差分准入；失败→按类分流。
@@ -106,31 +119,72 @@ export function createStartupRefresh({
     }
     if (r.outcome === 'http_429') {
       // GM-196 冷却已由 pool.run 按 Retry-After 登记；冷却期内不重发、不齐射——交既有退避。
-      return { ok: false, reason: 'http_429', retryable: false };
+      // 冷却结束后的重试仍属同一轮（G-CAND-96：失败重试属于同一轮）。
+      // 到期时刻只由池结算给出（单一权威），本文件不再解释 Retry-After。
+      const retryAfterMs = Number(r.retryAfterMs);
+      return {
+        ok: false,
+        reason: 'http_429',
+        retryable: false,
+        retryAfterMs: Number.isFinite(retryAfterMs) && retryAfterMs > 0 ? retryAfterMs : 0,
+      };
     }
     // 其余（线路故障换口耗尽、5xx 等）：可重试，交同轮一次重试＋既有退避。
     return { ok: false, reason: r.outcome, retryable: true };
   }
 
   async function drain(state) {
-    while (state.queue.length > 0) {
-      const item = state.queue.shift();
-      const outcome = await checkAccount(item.account);
-      if (outcome.ok) {
-        state.completed.push({ accountUid: item.account.account_uid, ...outcome });
-      } else if (outcome.retryable && item.attempt < 2) {
-        state.queue.push({ account: item.account, attempt: item.attempt + 1 }); // 同轮重试一次
-      } else {
-        state.pending.push({ accountUid: item.account.account_uid, reason: outcome.reason });
-        // D5：未完成事实落可读载体（fact-journal JSONL，B06 恢复消费 RUN-04 按行读文件）——
-        // 不止一次函数调用；round_completed 汇总只报计数，明细单事实单行。
-        journal.append({
-          type: 'refresh_check_pending',
-          platform: 'P',
-          accountUid: item.account.account_uid,
-          reason: outcome.reason,
-        });
+    for (;;) {
+      while (state.queue.length > 0) {
+        const item = state.queue.shift();
+        const outcome = await checkAccount(item.account);
+        if (outcome.ok) {
+          state.completed.push({ accountUid: item.account.account_uid, ...outcome });
+          if (item.recovered) {
+            journal.append({
+              type: 'refresh_check_recovered',
+              platform: 'P',
+              accountUid: item.account.account_uid,
+              at: now(),
+            });
+          }
+        } else if (outcome.retryAfterMs > 0 && item.attempt < 2) {
+          // 429：冷却结束再试一次，仍在同一轮；不立刻齐射、不换口。
+          state.retries.push({
+            account: item.account,
+            attempt: item.attempt + 1,
+            recovered: item.recovered,
+            at: now() + outcome.retryAfterMs,
+          });
+        } else if (outcome.retryable && item.attempt < 2) {
+          state.queue.push({
+            account: item.account,
+            attempt: item.attempt + 1,
+            recovered: item.recovered,
+          });
+        } else {
+          state.pending.push({ accountUid: item.account.account_uid, reason: outcome.reason });
+          // D5：未完成事实落可读载体（fact-journal JSONL，B06 恢复消费 RUN-04 按行读文件）——
+          // 不止一次函数调用；round_completed 汇总只报计数，明细单事实单行。
+          journal.append({
+            type: 'refresh_check_pending',
+            platform: 'P',
+            accountUid: item.account.account_uid,
+            reason: outcome.reason,
+          });
+        }
       }
+      if (state.retries.length === 0) break;
+      const earliest = state.retries.reduce((a, b) => (a.at <= b.at ? a : b));
+      const delay = Math.max(0, earliest.at - now());
+      if (delay > 0) await wait(delay);
+      const due = state.retries.filter((retry) => retry.at <= earliest.at);
+      state.retries = state.retries.filter((retry) => retry.at > earliest.at);
+      state.queue.push(...due.map((retry) => ({
+        account: retry.account,
+        attempt: retry.attempt,
+        recovered: retry.recovered,
+      })));
     }
     const summary = {
       startedAt: state.startedAt,
@@ -145,12 +199,32 @@ export function createStartupRefresh({
     });
     round = null;
     state.resolveDone(summary);
+    // 本轮期间出现重新获准：消费当次待办，另起一轮恢复核验；标志只消费一次，失败再挂账不循环。
+    if (state.resumeRequested) queueMicrotask(resumePending);
   }
 
-  // 开启一轮（每进程启动一次；重复调用去重——在途/已排队核验不重复建）。
-  function startRound() {
+  // 开启一轮（启动一次；恢复轮可限定账号；重复调用去重——在途/已排队核验不重复建）。
+  function startRound({ accounts: only = null } = {}) {
     if (round) return { deduped: true, done: round.done };
-    const accounts = managedAccounts();
+    const managed = managedAccounts();
+    const accounts = only == null
+      ? managed
+      : managed.filter((account) => only.includes(account.account_uid));
+    const pending = pendingRecovery();
+    const byUid = new Map(accounts.map((account) => [account.account_uid, account]));
+    const recovered = [...pending.keys()].filter((uid) => byUid.has(uid));
+    if (recovered.length > 0) {
+      publish({
+        type: 'refresh_recovery_resumed',
+        platform: 'P',
+        accountUids: recovered,
+        at: now(),
+      });
+    }
+    const ordered = [
+      ...recovered.map((uid) => byUid.get(uid)),
+      ...accounts.filter((account) => !pending.has(account.account_uid)),
+    ];
     // 缓存先行（同步发布，先于任何在线核验完成）：旧缓存保持可浏览，这里只报告就绪事实。
     const withCache = accounts.filter((a) => governor.readResponse(CACHE_KIND, cacheKey(a.account_uid)) != null);
     publish({
@@ -162,10 +236,14 @@ export function createStartupRefresh({
     });
     const state = {
       startedAt: now(),
-      queue: accounts.map((a) => ({ account: a, attempt: 1 })),
+      queue: ordered.map((a) => ({
+        account: a, attempt: 1, recovered: pending.has(a.account_uid),
+      })),
       completed: [],
       pending: [],
+      retries: [],
       keys: new Set(accounts.map((a) => cacheKey(a.account_uid))),
+      resumeRequested: false,
       resolveDone: null,
     };
     const done = new Promise((resolve) => {
@@ -182,5 +260,23 @@ export function createStartupRefresh({
     return { deduped: false, done };
   }
 
-  return { startRound, inFlightCacheKeys };
+  // 重新获准/恢复入口（F-02）：重登成功回调调用；只消费待核验事实，不重复已完成的核验。
+  function resumePending() {
+    if (!authorization()) return { resumed: 0 };
+    // 核验在途时待办可能尚未写入（失败事实在本轮结算时才落盘）：先记下恢复请求，
+    // 由本轮收口后重读待办，不能因此刻为空就丢弃这次重新获准。
+    if (round) {
+      round.resumeRequested = true;
+      return { resumed: 0, deferred: true };
+    }
+    const pending = pendingRecovery();
+    if (pending.size === 0) return { resumed: 0 };
+    const uids = managedAccounts()
+      .filter((account) => pending.has(account.account_uid))
+      .map((account) => account.account_uid);
+    if (uids.length === 0) return { resumed: 0 };
+    return { resumed: uids.length, ...startRound({ accounts: uids }) };
+  }
+
+  return { startRound, resumePending, inFlightCacheKeys };
 }

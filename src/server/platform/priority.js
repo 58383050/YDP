@@ -3,9 +3,9 @@
 // - 三张序表（image/name/tag）各自独立可配，存 source_priority 表；设置调整入口属 B10，
 //   本批落存储与解析器（§3.1 不新增设置端点）。
 // - 76 (1)：新来源登记默认在各序列队尾；(3)/1091 (2)：旧三源为不可破坏子序列——调序落表前校验，
-//   违反相对次序的配置被拒绝（判据＝落盘生效序列）。
+//   违反相对次序的配置被拒绝（判据＝落盘生效序列）；图片 P>Y>D、名称/标签 Y>D>P。
 // - 1091 (4)：可选枚举只含已验收源（source_adapter.state='active'；K=pending_verification 不冒充可用）。
-// - 610/611：标签维序表 Y>P>D，解析按序取「当前有效」最高源；不作跨源混合。
+// - 610/611：标签维序表 Y>D>P，解析按序取「当前有效」最高源；不作跨源混合。
 // - 1072：正式面选源只经本解析器；预览回退是 failure.js 的许可判定，不改本解析器输入与结果。
 
 import { withTransaction } from '../db.js';
@@ -61,7 +61,7 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
   }
 
   // 76 (3)/1091 (2)：调序校验——旧三源相对次序为不可破坏子序列；违反即拒绝（不静默规范化）。
-  // image/tag 维：Y>P>D；name 维：Y>D>P。
+  // image 维：P>Y>D；name/tag 维：Y>D>P。
   function assertPreservesBaseSubsequence(dimension, nextOrder) {
     const positions = baseOrder(dimension).map((s) => nextOrder.indexOf(s));
     if (positions.includes(-1)) {

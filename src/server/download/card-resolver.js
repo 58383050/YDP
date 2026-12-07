@@ -165,6 +165,9 @@ export function createCardResolver({
       return {
         artistId: found.artistId,
         artistName,
+        // 来源身份以版本行为准（G-CAND-94）：自定义实例的下载主机不必等于 API origin，
+        // 不得在正式链里再按 URL 主机推断来源。
+        source: row.source,
         sourcePid: row.sourcePid,
         url: choice.url,
         tags: choice.tags ?? found.tags,

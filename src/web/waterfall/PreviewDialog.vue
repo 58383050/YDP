@@ -128,6 +128,7 @@ export default {
     window.removeEventListener('wheel', this.onWheel);
     clearTimeout(this.keyGateTimer); // 销毁后不再有门的回调落在已销毁实例上
     clearTimeout(this.wheelGateTimer);
+    this.leaveDetail(this.card);
   },
   methods: {
     // 意图分派唯一入口：键/滚轮/工具条/图像点击都汇到这里（守卫与门只在两条通道入口各判一次）。
@@ -138,6 +139,7 @@ export default {
           this.step(intent);
           return;
         case 'close':
+          this.leaveDetail(this.card);
           this.$emit('close');
           return;
         case 'toggle-toolbar':
@@ -166,6 +168,8 @@ export default {
     step(dir) {
       const next = stepOf(this.cards, this.index, dir);
       if (next === this.index) return; // 首/尾停住（不循环、不自动加载下一页）
+      // seq 95/98：离开旧详情时通知服务端转入专属 LIFO 队列（已开始的任务不中断）。
+      this.leaveDetail(this.card);
       this.index = next;
       this.notice = '';
       // 切图不改缩放态（原件 showNextPost 不动 imgScaleState）：FitToPage 放大态切图后仍可继续导航，
@@ -180,6 +184,16 @@ export default {
     async onRedownload() {
       const outcome = await submitRedownload(this.card?.relPath);
       this.notice = outcome.notice;
+    },
+    leaveDetail(card) {
+      if (!card) return;
+      fetch('/api/preview/detail/leave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workId: card.workId, pageKey: card.pageKey ?? null }),
+      }).catch(() => {
+        /* 离开通知失败不影响关闭/切换；服务端仍按下一次 open 自动让旧详情转入后台 */
+      });
     },
     // 691/695 的提示唯一写点（PreviewImage.error(reason) 映射）；关闭即随组件销毁。
     onImageError(reason) {

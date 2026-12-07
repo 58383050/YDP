@@ -22,7 +22,7 @@ test('514/516 three orders stack vertically, dragging and keyboard move only acc
   await expect(movable).toBeFocused();
   await expect(name.locator('li').first()).toHaveAttribute('data-source', 'Y');
   await expect(tag.locator('li').first()).toHaveAttribute('data-source', 'Y');
-  expect(priorities.priority.orderFor('image')).toEqual(['Y', 'P', 'D', 'X', 'Z']);
+  expect(priorities.priority.orderFor('image')).toEqual(['P', 'Y', 'D', 'X', 'Z']);
   await page.screenshot({ path: 'artifacts/B10/m2/516-priorities.png' });
   await page.getByRole('button', { name: '取消更改' }).click();
   await expect(image.locator('li').nth(3)).toHaveAttribute('data-source', 'X');

@@ -37,9 +37,10 @@ test('835/946⑤ 429+challenge 保留 http_429：Retry-After 登记池冷却', a
     headers: { cfMitigated: 'challenge' },
   }), 'http_429');
   assert.deepEqual(summary.pending, [{ accountUid: '777', reason: 'http_429' }]);
-  assert.deepEqual(env.pool.cooled, [{ port: 0, ms: 2000 }]);
+  // 首次 429 登记冷却；冷却到期同轮重试一次（G-CAND-96），仍 429 后交退避。
+  assert.deepEqual(env.pool.cooled, [{ port: 0, ms: 2000 }, { port: 0, ms: 2000 }]);
   assert.notEqual(usableSession('P'), null, '429+challenge 不得清除授权会话');
-  assert.equal(profileAllRequests(env.fakeP).length, 1, '429 不重发、不齐射');
+  assert.equal(profileAllRequests(env.fakeP).length, 2, '429 同轮重试一次，不换口、不齐射');
 });
 
 test('835/946⑤ 200+challenge 分类为受限临时故障且作品识别不写绑定', async (t) => {

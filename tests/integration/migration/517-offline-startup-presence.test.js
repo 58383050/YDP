@@ -29,5 +29,6 @@ test('517 OFFLINE_STARTUP_PROJECTION：原盘离线时迁移停住，已下载�
 });
 
 test('517 启动核查在组合根启动链调用', () => {
-  assert.match(read('src/server/main.js'), /library\.verifyAtStartup\(\);/);
+  assert.match(read('src/server/main.js'), /startStartupJobs\(/);
+  assert.match(read('src/server/wiring/startup-jobs.js'), /library\.verifyAtStartup\(\);/);
 });

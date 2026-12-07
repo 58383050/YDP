@@ -5,7 +5,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
-import { FULL, ajax, granted, image, qualifyAll } from './port-pool-helpers.js';
+import {
+  FULL, ajax, coolDown, granted, image, qualifyAll,
+} from './port-pool-helpers.js';
 
 // ── seq 92 (4)：换口——最多 4 备用口、按核验且当前可用依次试、不合格/同出口不凑数 ──
 
@@ -29,12 +31,12 @@ test('92(4) 换口链：依次给出最多 4 个备用口，第 5 备不存在',
   assert.deepEqual(chain, [7912, 7913, 7914, 7915]); // 主＋4 备，无第 5 备
 });
 
-test('92(4) 未过资格与冷却中的口不为凑数参与；实际可用不足 4 按实际数', () => {
+test('92(4) 未过资格与冷却中的口不为凑数参与；实际可用不足 4 按实际数', async () => {
   const pool = createPortPool();
   qualifyAll(pool);
   // 7912 未过资格、7913 冷却中、7914/7915 同失败口受限出口
   pool.setQualification(7912, { ...FULL, cookieAccountUid: '' });
-  pool.markRateLimited(7913, 60000);
+  await coolDown(pool, 7913, 60000);
   pool.setExitMapping(7914, 'up-X');
   pool.setExitMapping(7915, 'up-X');
   const r1 = pool.switchPort({ port: 7911, outcome: 'connection', tried: [7911, 7914], accountUid: 'u1' });
@@ -94,12 +96,13 @@ test('92(6)(7)+818(3) 调度面枚举：含出口归属和隔离证据查询，�
   const pool = createPortPool();
   assert.deepEqual(Object.keys(pool).sort(), [
     'acquire',
+    'cooldownRemaining',
+    'detailPorts',
     'existencePorts',
     'exitOwner',
     'exitSharedWithOtherAccount',
     'hasQualifiedPort',
     'hasSuccessSince',
-    'markRateLimited',
     'run',
     'setExitMapping',
     'setQualification',
@@ -111,7 +114,7 @@ test('92(7) 4 备耗尽或全部冷却：任务留置交既有退避，不虚报
   const pool = createPortPool();
   // 全部冷却：申请留置（不拒绝、不授予）
   qualifyAll(pool);
-  for (const p of LIMITS.PORT_CANDIDATES) pool.markRateLimited(p, 60000);
+  for (const p of LIMITS.PORT_CANDIDATES) await coolDown(pool, p, 60000);
   const h = pool.acquire(image());
   let resolved = false;
   h.wait.then(() => {

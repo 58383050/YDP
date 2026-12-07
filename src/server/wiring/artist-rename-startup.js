@@ -3,7 +3,7 @@
 import { createArtistRenameLookup } from '../identity/artist-rename-service.js';
 import { createStartupArtistRename } from './artist-rename.js';
 import { confirmArtistAbsence } from '../identity/artist-existence.js';
-import { orderExistencePorts } from '../platform/port-pool.js';
+import { orderExistencePorts } from '../platform/port-existence.js';
 
 export function startArtistRenameAtStartup({
   identityRepo,
@@ -24,7 +24,7 @@ export function startArtistRenameAtStartup({
     ? async (target) => {
         try {
           const controls = findControls?.(target, target.artistId) ?? [];
-          // 候选口＝反查原口 1 个＋备用最多 4 个；排序唯一实现见 port-pool.orderExistencePorts。
+          // 候选口＝反查原口 1 个＋备用最多 4 个；排序唯一实现见 port-existence.orderExistencePorts。
           const available = typeof pool.existencePorts === 'function' ? pool.existencePorts() : [];
           const ports = orderExistencePorts(target.port, available);
           return await confirmArtistAbsence({

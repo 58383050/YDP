@@ -200,7 +200,7 @@ test('90(5)a 登录失效：requires_login→812 失效事实＋会话失效；�
   assert.deepEqual(after, stored); // 旧缓存原样；不存在「展示缓存当作核验成功」的状态改写
 });
 
-test('90(5)b 429：GM-196 冷却登记、不重发他口不齐射；未完成任务交退避', async (t) => {
+test('90(5)b 429：GM-196 冷却登记、同轮冷却后重试仍走同口；未完成任务交退避', async (t) => {
   const { fakeP, login, governor, refresh, pool } = await setup(t, { illustIds: [1, 2] });
   await loginAndWait(login);
   governor.writeResponse('pixiv-profile-all', 'pixiv-profile-all-777', { illustIds: ['1', '2'] });
@@ -208,8 +208,9 @@ test('90(5)b 429：GM-196 冷却登记、不重发他口不齐射；未完成任
   fakeP.state.profileAll429 = true;
   const summary = await refresh.startRound().done;
   assert.deepEqual(summary.pending, [{ accountUid: '777', reason: 'http_429' }]);
-  assert.deepEqual(pool.cooled, [{ port: 0, ms: 2000 }]); // Retry-After=2s → 池冷却
-  assert.equal(profileAllRequests(fakeP).length, 1); // 不重发、不同轮齐射
+  // 首次 429 登记冷却；冷却到期同轮重试一次（G-CAND-96），仍 429 后交退避。
+  assert.deepEqual(pool.cooled, [{ port: 0, ms: 2000 }, { port: 0, ms: 2000 }]);
+  assert.equal(profileAllRequests(fakeP).length, 2); // 同轮重试上限一次，不换口、不跨轮齐射
   assert.deepEqual(governor.readResponse('pixiv-profile-all', 'pixiv-profile-all-777'), stored);
 });
 
@@ -237,7 +238,8 @@ test('90(5)c 线路故障：同轮一次重试后交既有退避（不无限齐�
 
 test('90(6)+91(4) 否定面：无手动/定时查新入口、无清理设置端点；refresh 调度面枚举', async (t) => {
   const { refresh } = await setup(t);
-  assert.deepEqual(Object.keys(refresh).sort(), ['inFlightCacheKeys', 'startRound']); // 无手动/定时触发面
+  // resumePending 是重新获准后的恢复入口（F-02），不是手动/定时查新触发面。
+  assert.deepEqual(Object.keys(refresh).sort(), ['inFlightCacheKeys', 'resumePending', 'startRound']);
   const paths = createPlatformRoutes({ db: null, repo: null, login: null }).map((r) => r.path);
   for (const p of paths) {
     assert.doesNotMatch(p, /refresh|rescan|recheck|clean|purge|vacuum/i, p);

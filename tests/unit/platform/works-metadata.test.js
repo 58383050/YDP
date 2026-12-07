@@ -54,7 +54,7 @@ test('604 (3) 平台未提供的字段不清空：缺 tags 的访问保留原值
   assert.equal(row.meta_source, 'Y');
 });
 
-test('611 (1)(2)/610 标签只落最高优先源：Y>P>D；非最高源写入不生效、无跨源合并、无辅助表', (t) => {
+test('611 (1)(2)/610 标签只落最高优先源：Y>D>P；非最高源写入不生效、无跨源合并、无辅助表', (t) => {
   const db = freshDb(t);
   const workId = seedWorkWithSources(db, [
     { source: 'P', sourcePid: '7' },
@@ -68,21 +68,22 @@ test('611 (1)(2)/610 标签只落最高优先源：Y>P>D；非最高源写入不
   r = metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] });
   assert.equal(r.applied, false, 'D 非最高优先源，不落');
   assert.equal(r.topSource, 'Y');
-  // 缺 Y：P 成为最高
+  // 缺 Y：D 成为最高
   db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'Y' AND work_id = ?").run(workId);
   r = metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] });
-  assert.deepEqual(r, { applied: false, topSource: 'P' });
+  assert.deepEqual(r, { applied: true, topSource: 'D' });
+  assert.equal(metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] }).applied, false, 'P 非最高优先源，不落');
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['d1']);
+  // 缺 Y 与 D：P 成为最高
+  db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'D' AND work_id = ?").run(workId);
   assert.equal(metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] }).applied, true);
-  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['p1']);
-  db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'P' AND work_id = ?").run(workId);
-  assert.equal(metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] }).applied, true);
-  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['d1'], '整体替换为单一来源集合，非并集');
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['p1'], '整体替换为单一来源集合，非并集');
   // 模式枚举：标签只有 work_meta 一处（无辅助表/字段）
   const cols = db.prepare("PRAGMA table_info('work_meta')").all().map((c) => c.name);
   assert.deepEqual(cols.sort(), ['meta_source', 'tags_json', 'updated_at', 'work_id']);
 });
 
-test('610 P 为有效最高源时依序取用（Y 永久失效 → P）', (t) => {
+test('610 仅剩 P 时依序取用（Y/D 永久失效 → P）', (t) => {
   const db = freshDb(t);
   const workId = seedWorkWithSources(db, [
     { source: 'P', sourcePid: '7' },
@@ -91,7 +92,7 @@ test('610 P 为有效最高源时依序取用（Y 永久失效 → P）', (t) =>
   const metadata = createMetadata(db, { priority: createPriorityResolver(db) });
   db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'Y' AND work_id = ?").run(workId);
   const r = metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] });
-  assert.equal(r.applied, true, 'Y 失效后 P依序取用');
+  assert.equal(r.applied, true, 'Y 失效后 P 依序取用');
 });
 
 test('613 (1)(2)(4) 标签侧永久失效：既有标签保留、不补抓；暂时故障不进入本场景', (t) => {
