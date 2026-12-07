@@ -5,6 +5,7 @@
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
+import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
@@ -109,6 +110,50 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
       const rows = Array.isArray(res.body) ? res.body : [];
       const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
       return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+    },
+    // Artist record urls plus the artist wiki page links (artist page is the fallback when
+    // the wiki entry is absent). Pixiv interpretation stays in identity/artist-links.js.
+    async fetchArtistLinks({ id, name, egress } = {}) {
+      if (typeof name !== 'string' || name === '') {
+        return { ok: false, outcome: 'missing_name', urls: [], wikiUrls: [] };
+      }
+      const record = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);
+      const rows = record.ok && Array.isArray(record.body) ? record.body : [];
+      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
+      // A same-name row with another id is a different artist: neither its record urls nor
+      // the wiki page keyed by that shared name belong to this record.
+      const own = !(row && id != null && String(row.id) !== String(id));
+      const urls = row && own ? recordUrlsOf(row.urls ?? row.url_string) : [];
+      let wikiUrls = [];
+      let wikiOutcome = null;
+      let pageOutcome = null;
+      let wikiRetryAfter;
+      if (id == null || own) {
+        const wiki = await httpGet(`${origin}/wiki_pages/${encodeURIComponent(name.replace(/ /g, '_'))}`, {
+          timeoutMs: 10000, headers, egress,
+        });
+        wikiOutcome = outcomeFromResponse(wiki);
+        wikiRetryAfter = wiki.headers?.retryAfter;
+        if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(wiki.body);
+      }
+      if (wikiOutcome !== 'ok' && id != null) {
+        const artistPage = await httpGet(`${origin}/artists/${encodeURIComponent(id)}`, {
+          timeoutMs: 10000, headers, egress,
+        });
+        pageOutcome = outcomeFromResponse(artistPage);
+        wikiRetryAfter ??= artistPage.headers?.retryAfter;
+        if (pageOutcome === 'ok') wikiUrls = externalLinksOfHtml(artistPage.body);
+      }
+      return {
+        ok: record.ok || wikiOutcome === 'ok' || pageOutcome === 'ok',
+        // The wiki failure stays a fact even when the artist page supplied the links.
+        outcome: record.ok ? (wikiOutcome === 'ok' || pageOutcome === 'ok' ? 'ok' : wikiOutcome ?? pageOutcome) : record.outcome,
+        retryAfter: record.retryAfter ?? wikiRetryAfter,
+        urls,
+        wikiUrls,
+        wikiOutcome,
+        pageOutcome,
+      };
     },
   };
 }

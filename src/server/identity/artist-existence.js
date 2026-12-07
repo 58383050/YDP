@@ -54,7 +54,7 @@ async function checkNamedArtist({ platform, name, getJson }) {
   if (rows.length === 0) return { verdict: 'absent', reason: 'empty_result' };
   const exact = rows.find((row) => row && String(row.name) === String(name));
   return exact
-    ? { verdict: 'present', reason: 'exact_name', name }
+    ? { verdict: 'present', reason: 'exact_name', name, id: String(exact.id) }
     : uncertain('no_exact_match');
 }
 

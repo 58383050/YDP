@@ -268,7 +268,7 @@ test('946 r17 F-04 未过闸的库存来源名不参与选名', async () => {
 
 test('946 r17 F-05 确认链无死分支与死字段', async () => {
   const source = fs.readFileSync(path.join(process.cwd(), 'src/server/identity/artist-existence.js'), 'utf8');
-  for (const dead of ['Array.isArray(ports)', "initial.verdict === 'present'", 'exact.id']) {
+  for (const dead of ['Array.isArray(ports)', "initial.verdict === 'present'"]) {
     assert.equal(source.includes(dead), false, dead);
   }
   const probe = createArtistExistenceProbe({
@@ -277,7 +277,7 @@ test('946 r17 F-05 确认链无死分支与死字段', async () => {
   }).probe;
   const exact = await probe({ platform: 'Y', name: '$ami' });
   assert.equal(exact.verdict, 'present');
-  assert.equal('id' in exact, false);
+  assert.equal(exact.id, '55774');
   const noPorts = await confirmArtistAbsence({
     probe: async () => ({ verdict: 'absent' }),
     control: async () => ({ verdict: 'present' }),

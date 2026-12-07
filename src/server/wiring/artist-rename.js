@@ -22,7 +22,7 @@ function representativeWorks(library, artistId) {
   return [...perSource.values()].flat();
 }
 
-async function collectSamples({ artistId, folder, works, resolveNames, exists }) {
+async function collectSamples({ artistId, folder, works, resolveNames, exists, accounts }) {
   const samples = new Map();
   for (const work of works) {
     const resolved = await resolveNames({ artistId, source: work.source, workId: work.sourcePid });
@@ -32,14 +32,21 @@ async function collectSamples({ artistId, folder, works, resolveNames, exists })
       source: work.source,
       names: new Set(names.filter(Boolean).map(String)),
       uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
+      // Y/D 记录的 UID 只来自本画师已绑定账号；存在性闸返回的记录 id 必须落在其中。
+      uids: work.source === 'P' ? [] : boundUids(accounts, work.source),
       observation: resolved?.observation ?? null,
       port: resolved?.port ?? null,
       error: resolved?.ok ? null : resolved?.reason ?? 'temporary',
     };
     if (sample.uid === '') sample.error = 'artist_uncertain';
+    // A verified name equal to the folder settles this artist's current name: stop
+    // resolving further works, keeping the confirmed source for the name election.
     if (!sample.error && sample.names.size === 1 && sample.names.has(folder)) {
       const verdict = await judgeSample({ sample, artistId, exists });
-      if (verdict?.verdict === 'present' && verdict.name === folder) return null;
+      if (verdict?.verdict === 'present' && verdict.name === folder) {
+        samples.set(work.source, { ...sample, names: new Set([folder]) });
+        break;
+      }
     }
     const previous = samples.get(work.source);
     if (!previous) {
@@ -56,7 +63,28 @@ async function collectSamples({ artistId, folder, works, resolveNames, exists })
       previous.observation ??= sample.observation;
     }
   }
+  // A bound Y/D account names the artist even when this round has no local sample of
+  // that source. The stored name only enters the snapshot after passing the same gate.
+  for (const source of ['Y', 'D']) {
+    if (samples.has(source)) continue;
+    const names = new Set(accounts
+      .filter((account) => account.platform === source)
+      .map((account) => String(account.display_name ?? ''))
+      .filter(Boolean));
+    if (names.size === 0) continue;
+    samples.set(source, {
+      source, names, uid: null, uids: boundUids(accounts, source),
+      observation: null, port: null, error: null,
+    });
+  }
   return [...samples.values()];
+}
+
+function boundUids(accounts, source) {
+  return accounts
+    .filter((account) => account.platform === source)
+    .map((account) => String(account.account_uid ?? ''))
+    .filter(Boolean);
 }
 
 // R-07：P 的缺失结论只认本画师已绑定账号的 UID；外来 UID 返回 null。
@@ -97,7 +125,13 @@ async function judgeSample({ sample, artistId, exists }) {
     return { verdict: 'uncertain', reason: observation?.reason ?? 'strict_check_unavailable' };
   }
   if (!name) return { verdict: 'uncertain', reason: 'missing_name' };
-  return exists({ artistId, platform: sample.source, name, port: sample.port });
+  const verdict = await exists({ artistId, platform: sample.source, name, port: sample.port });
+  // 名字命中不等于本画师的记录：同名的另一 UID 不得进入改名快照。
+  if (verdict?.verdict === 'present' && sample.uids?.length > 0
+    && !sample.uids.includes(String(verdict.id ?? ''))) {
+    return { verdict: 'uncertain', reason: 'record_uid_mismatch' };
+  }
+  return verdict;
 }
 
 function standardName(verdicts, identityRepo, artistId) {
@@ -126,8 +160,8 @@ export function createStartupArtistRename({
   async function renameOne(artistId, folder) {
     const works = representativeWorks(library, artistId);
     if (works.length === 0) return { artistId, from: folder, reason: 'no_local_sample' };
-    const samples = await collectSamples({ artistId, folder, works, resolveNames, exists });
-    if (!samples) return { artistId, from: folder, reason: 'unchanged' };
+    const accounts = identityRepo.listAccounts?.(artistId) ?? [];
+    const samples = await collectSamples({ artistId, folder, works, resolveNames, exists, accounts });
     const verdicts = [];
     let absent = false;
     let resolveFailure = null;

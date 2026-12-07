@@ -22,7 +22,7 @@ test('946 r18 F-03 命名站点缺失结果不带 platform／name', async () => 
   });
 });
 
-test('946 r18 F-03 命名站点存在结果只带消费方读取的名字', async () => {
+test('946 r18 F-03 命名站点存在结果只带消费方读取的名字与记录 ID', async () => {
   const probe = createArtistExistenceProbe({
     originOf: () => 'https://y.test',
     httpGet: async () => json([{ id: 55774, name: '$ami' }]),
@@ -32,6 +32,8 @@ test('946 r18 F-03 命名站点存在结果只带消费方读取的名字', asyn
     verdict: 'present',
     reason: 'exact_name',
     name: '$ami',
+    // 改名闸用记录 ID 核对本画师已绑定 UID；同名的另一 UID 不得进入选名。
+    id: '55774',
   });
 });
 

@@ -13,8 +13,9 @@ export function createCandidateReads(db) {
       return { ...row, evidence: JSON.parse(row.evidence) };
     },
     listArtistCandidates(artistId) {
-      return db.prepare('SELECT id, platform, account_uid, status FROM binding_candidate WHERE artist_id = ?')
-        .all(artistId);
+      return db.prepare(`SELECT id, platform, account_uid, display_name, evidence, status
+        FROM binding_candidate WHERE artist_id = ?`).all(artistId)
+        .map((row) => ({ ...row, evidence: JSON.parse(row.evidence) }));
     },
     listPending() {
       return db.prepare("SELECT id FROM binding_candidate WHERE status = 'pending' ORDER BY id").all();

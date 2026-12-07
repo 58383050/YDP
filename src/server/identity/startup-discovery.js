@@ -1,7 +1,8 @@
 import path from 'node:path';
-import { autoAssociate, LOCAL_WORK_EVIDENCE } from './binding.js';
+import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
 import { parseFileWork } from '../library/naming.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
+import { pixivClues } from './artist-links.js';
 
 const WORKS_PER_SOURCE = 2;
 
@@ -20,7 +21,22 @@ function localWorks(files) {
   return sources;
 }
 
-function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets = [], results, sufficient = true }, existing) {
+// 同一作品回链只保留最高等级一条：本轮已核实的 local_work_author 放在旧证据之前，
+// mergeEvidence 按 source + workId + url 去重，同作品的旧 local_work_candidate 随之淘汰；
+// 不同本地作品回链同一目标 URL 是不同作品身份，各自保留。
+function promoteEvidence(current, historical) {
+  return mergeEvidence(
+    current.map((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate
+      ? { ...item, kind: LOCAL_WORK_EVIDENCE.verified } : item),
+    historical,
+  );
+}
+
+function reconcileSource(
+  repo, libraryRepo, artistId,
+  { source, samples, targets = [], results, sufficient = true },
+  existing, link = null, retry = false,
+) {
   const candidates = new Map();
   let verified = sufficient;
   for (const [index, result] of results.entries()) {
@@ -37,11 +53,28 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets
       candidates.set(accountUid, { ...candidate, artistId, evidence });
     }
   }
+  // Verified artist-record links join the same arbitration as work backlinks; neither
+  // source may commit a Pixiv binding on its own while the other is still unresolved.
+  if (link) {
+    for (const [accountUid, entry] of link.candidates) {
+      const prior = candidates.get(accountUid);
+      const evidence = mergeEvidence(prior?.evidence ?? [], entry.evidence);
+      candidates.set(accountUid, {
+        ...(prior ?? { accountUid, artistId, platform: source }),
+        artistId,
+        platform: source,
+        displayName: prior?.displayName || entry.displayName,
+        evidence,
+      });
+    }
+  }
   const resolved = results.filter((result) => !result.retry && result.candidates.length === 1);
   const consensus = sufficient && resolved.length >= 2
     && results.every((result) => !result.retry && result.outcome === 'ok' && result.candidates.length <= 1)
     && candidates.size === 1;
-  if ((verified || consensus) && candidates.size === 1 && !repo.hasBindingRemoval(artistId, source)) {
+  const linked = link != null && !link.retry && link.candidates.size > 0;
+  if ((verified || consensus || linked) && candidates.size === 1 && !retry && !link?.retry
+    && !repo.hasBindingRemoval(artistId, source)) {
     const [[accountUid, only]] = candidates;
     const uniquelyOwned = samples.every((work) => {
       const owners = libraryRepo.artistIdsForWork(work);
@@ -51,23 +84,36 @@ function reconcileSource(repo, libraryRepo, artistId, { source, samples, targets
       const owners = libraryRepo.artistIdsForWork(target);
       return owners.size === 0 || (owners.size === 1 && owners.has(artistId));
     });
+    // Only active pending candidates can still disagree about the owner: a denied other
+    // account is the user's decision on that account alone and must not block this one,
+    // while a denied candidate for this same account stays authoritative.
+    const active = existing.filter((row) => row.status === 'pending');
+    const deniedUids = new Set(existing
+      .filter((row) => row.status === 'denied')
+      .map((row) => String(row.account_uid)));
     if (uniquelyOwned && targetsUncontested
-      && existing.every((row) => row.status === 'pending' && row.account_uid === accountUid)
+      && active.every((row) => String(row.account_uid) === accountUid)
+      && !deniedUids.has(accountUid)
       && repo.listAccountsByPlatformUid(source, accountUid).length === 0) {
-      const evidence = only.evidence.map((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate
-        ? { ...item, kind: LOCAL_WORK_EVIDENCE.verified } : item);
+      const pending = active.find((row) => String(row.account_uid) === accountUid) ?? null;
+      // Only this round's candidate marker becomes verified: the arbitration resolved the
+      // owner from this round's samples. Historical pending evidence is merged afterwards,
+      // except a local work re-verified this round: it keeps only the verified entry.
+      const evidence = promoteEvidence(only.evidence, pending?.evidence ?? []);
       const { created } = autoAssociate(repo, { ...only, evidence });
-      const pending = existing[0];
       if (created && pending) repo.setCandidateStatus(pending.id, 'confirmed');
       return created;
     }
   }
   let changed = false;
-  const known = new Set(existing.map(({ account_uid }) => account_uid));
+  const known = new Map(existing.map((row) => [String(row.account_uid), row]));
   for (const [accountUid, candidate] of candidates) {
-    if (known.has(accountUid)) continue;
-    autoAssociate(repo, candidate);
-    changed = true;
+    const row = known.get(accountUid);
+    if (row && row.status !== 'pending') continue;
+    const queued = queueCandidate(repo, {
+      artistId, platform: source, accountUid, displayName: candidate.displayName, evidence: candidate.evidence,
+    });
+    changed ||= queued.changed;
   }
   return changed;
 }
@@ -76,14 +122,125 @@ function boundSources(repo, artistId) {
   return new Set(repo.listAccounts(artistId).map(({ platform }) => platform));
 }
 
-function reconcile(repo, libraryRepo, artistId, completedSources) {
+// Y/D records available for link discovery: bound accounts and pending candidates
+// both mean the artist record has been obtained or is being verified.
+function artistRecords(repo, artistId) {
+  const records = new Map();
+  const add = (platform, accountUid, displayName) => {
+    if (platform !== 'Y' && platform !== 'D') return;
+    const key = `${platform}:${accountUid}`;
+    if (!records.has(key)) {
+      records.set(key, { platform, id: String(accountUid), name: String(displayName ?? '') });
+    }
+  };
+  for (const account of repo.listAccounts(artistId)) {
+    add(account.platform, account.account_uid, account.display_name);
+  }
+  const bound = new Set(repo.listAccounts(artistId).map((account) => account.platform));
+  const pendingByPlatform = new Map();
+  for (const candidate of repo.listArtistCandidates(artistId)) {
+    if (candidate.status !== 'pending') continue;
+    if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
+    if (bound.has(candidate.platform)) continue;
+    const rows = pendingByPlatform.get(candidate.platform) ?? [];
+    rows.push(candidate);
+    pendingByPlatform.set(candidate.platform, rows);
+  }
+  for (const rows of pendingByPlatform.values()) {
+    if (rows.length === 1) add(rows[0].platform, rows[0].account_uid, rows[0].display_name);
+  }
+  return [...records.values()];
+}
+
+// Artist records identified by this round's Y/D works but not bound yet. A batch with
+// disagreeing accounts names no single record, so its links stay unread this round.
+function batchRecords(batches) {
+  const records = [];
+  for (const batch of batches) {
+    if (batch.source !== 'Y' && batch.source !== 'D') continue;
+    const uids = new Set();
+    let name = '';
+    for (const result of batch.results) {
+      for (const candidate of result?.candidates ?? []) {
+        uids.add(String(candidate.accountUid));
+        if (!name) name = String(candidate.displayName ?? '');
+      }
+    }
+    if (uids.size === 1) records.push({ platform: batch.source, id: [...uids][0], name });
+  }
+  return records;
+}
+
+function uniqueRecords(records) {
+  const seen = new Set();
+  return records.filter(({ platform, id }) => {
+    const key = `${platform}:${id}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function addLinkCandidate(candidates, accountUid, displayName, evidence) {
+  const uid = String(accountUid ?? '');
+  if (!uid) return;
+  const entry = candidates.get(uid) ?? { accountUid: uid, displayName: String(displayName ?? ''), evidence: [] };
+  if (!entry.displayName && displayName) entry.displayName = String(displayName);
+  if (!entry.evidence.some((item) => item.kind === evidence.kind && item.url === evidence.url)) {
+    entry.evidence.push(evidence);
+  }
+  candidates.set(uid, entry);
+}
+
+async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyPixivAccount, isCurrent }) {
+  const candidates = new Map();
+  let retry = false;
+  for (const record of records) {
+    const links = await readArtistLinks(record);
+    if (!isCurrent()) return null;
+    if (links?.retry) retry = true;
+    if (!links?.ok) continue;
+    for (const clue of pixivClues([...(links.urls ?? []), ...(links.wikiUrls ?? [])])) {
+      if (!isCurrent()) return null;
+      if (clue.kind === 'account') {
+        const checked = await verifyPixivAccount(clue.uid, isCurrent);
+        if (!isCurrent()) return null;
+        if (checked?.retry) retry = true;
+        if (!checked?.ok) continue;
+        addLinkCandidate(candidates, checked.uid, checked.name, { kind: 'homepage_link', url: clue.url });
+        continue;
+      }
+      const result = await lookup({ source: 'P', id: clue.workId });
+      if (!isCurrent()) return null;
+      if (result?.retry) retry = true;
+      for (const candidate of result?.candidates ?? []) {
+        addLinkCandidate(candidates, candidate.accountUid, candidate.displayName, {
+          kind: 'cross_link', url: clue.url,
+        });
+      }
+    }
+  }
+  return { candidates, retry };
+}
+
+function reconcile(repo, libraryRepo, artistId, completedSources, { link = null, retry = false } = {}) {
   return repo.transaction(() => {
     const bound = boundSources(repo, artistId);
     const existing = Map.groupBy(repo.listArtistCandidates(artistId), ({ platform }) => platform);
     let changed = false;
-    for (const batch of completedSources) {
+    const batches = [...completedSources];
+    // Link-only discovery uses the same Pixiv arbitration as local P works: one P batch
+    // consumes the verified links, so candidate status rules exist in one place only.
+    if (link && !link.retry && !batches.some((batch) => batch.source === 'P')) {
+      batches.push({ source: 'P', samples: [], targets: [], results: [], sufficient: false });
+    }
+    for (const batch of batches) {
       if (bound.has(batch.source)) continue;
-      if (reconcileSource(repo, libraryRepo, artistId, batch, existing.get(batch.source) ?? [])) changed = true;
+      const pixiv = batch.source === 'P';
+      if (reconcileSource(
+        repo, libraryRepo, artistId, batch, existing.get(batch.source) ?? [],
+        pixiv ? link : null, pixiv ? retry : false,
+      )) changed = true;
     }
     return changed;
   });
@@ -97,6 +254,10 @@ async function collectBatches({
   const booru = [];
   const pixiv = works.get('P');
   let retry = false;
+  // Only retries that can still hide a conflicting Pixiv owner block a P auto-bind.
+  // A best-effort Y supplement for a P-only artist defers the round but never blocks
+  // local Pixiv evidence.
+  let blockingRetry = false;
   for (const [source, local] of works) {
     if (!isCurrent()) return null;
     const readsLinks = (source === 'Y' || source === 'D') && !bound.has('P');
@@ -107,7 +268,9 @@ async function collectBatches({
       if (!isCurrent()) return null;
       results.push(await lookup(work));
     }
-    retry ||= results.some((result) => result.retry);
+    const sourceRetry = results.some((result) => result.retry);
+    retry ||= sourceRetry;
+    if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
     if (!bound.has(source)) batches.push({ source, samples: samples.slice(0, WORKS_PER_SOURCE), results: results.slice(0, WORKS_PER_SOURCE) });
   }
@@ -120,6 +283,7 @@ async function collectBatches({
   const direct = batches.find(({ source }) => source === 'P');
   if (linked) {
     retry ||= linked.retry;
+    blockingRetry ||= linked.retry;
     if (linked.samples.length > 0) {
       if (direct) {
         direct.samples.push(...linked.samples);
@@ -143,12 +307,12 @@ async function collectBatches({
     retry ||= supplemented.retry;
     batches.push(supplemented);
   }
-  return isCurrent() ? { batches, retry } : null;
+  return isCurrent() ? { batches, retry, blockingRetry } : null;
 }
 
 export async function discoverPendingIdentities({
   identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
-  readLocalImage, readYandeImage, publish, waitForRetry,
+  readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
 }) {
   const completed = new Map();
   let pending = identityRepo.listArtists()
@@ -156,7 +320,8 @@ export async function discoverPendingIdentities({
       id, lifetime: identityRepo.getArtistLifetime(id),
       works: localWorks(libraryRepo.listFiles(id)),
     }))
-    .filter(({ works }) => works.size > 0);
+    // A bound Y/D record is already an entry point: no local sample is required to read its links.
+    .filter(({ id, works }) => works.size > 0 || artistRecords(identityRepo, id).length > 0);
   const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, samples]) =>
     [...samples.keys()].slice(0, WORKS_PER_SOURCE).map((id) => `${source}:${id}`)))).size;
 
@@ -180,8 +345,29 @@ export async function discoverPendingIdentities({
         readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
       });
       if (!result) continue;
-      if (result.retry) deferred.push(artist);
-      if (reconcile(identityRepo, libraryRepo, id, result.batches)) publish({ kind: 'identity' });
+      const hasPixiv = identityRepo.listAccounts(id).some((account) => account.platform === 'P');
+      let linkRetry = false;
+      let links = null;
+      if (!hasPixiv) {
+        // Bound/pending records and this round's Y/D works are both entry points. Links are
+        // read before binding so one reconcile commits every account and one startup
+        // enrollment sees them together, instead of fetching a half-bound artist.
+        const records = uniqueRecords([...artistRecords(identityRepo, id), ...batchRecords(result.batches)]);
+        if (records.length > 0) {
+          links = await collectLinkCandidates({
+            records, readArtistLinks, lookup: read, verifyPixivAccount, isCurrent,
+          });
+          if (!links) continue;
+          linkRetry = links.retry;
+        }
+      }
+      // One Pixiv decision per round: work backlinks and verified record links share the same
+      // arbitration, committed together with this round's Y/D bindings.
+      const changed = reconcile(identityRepo, libraryRepo, id, result.batches, {
+        link: links, retry: result.blockingRetry,
+      });
+      if (changed) publish({ kind: 'identity' });
+      if (result.retry || linkRetry) deferred.push(artist);
     }
     if (deferred.length === 0) return;
     pending = deferred;

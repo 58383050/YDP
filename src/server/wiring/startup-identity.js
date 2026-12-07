@@ -47,6 +47,11 @@ export function discoverPendingArtists({
   }
 
   const yandeLinks = new Map();
+  async function pixivAccountUid() {
+    const accountUid = (await pixivAuthorization())?.accountUid;
+    if (accountUid === undefined) pausedSources.add('P');
+    return accountUid;
+  }
   async function findYande(pid, isCurrent) {
     const known = yandeLinks.get(pid);
     if (known) return known;
@@ -59,10 +64,9 @@ export function discoverPendingArtists({
   }
   async function lookup({ source, id }, batchCount, isCurrent) {
     if (pausedSources.has(source)) return UNAVAILABLE;
-    const accountUid = source === 'P' ? (await pixivAuthorization())?.accountUid : undefined;
+    const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
     if (!isCurrent()) return CANCELLED;
     if (source === 'P' && accountUid === undefined) {
-      pausedSources.add(source);
       return UNAVAILABLE;
     }
     let retry = false;
@@ -95,6 +99,49 @@ export function discoverPendingArtists({
       },
     });
     return { ...found, retry };
+  }
+
+  // Artist record + wiki links are Y/D facts; a failed read is retryable only when
+  // the shared classifier says so (404 stays a conclusive "no links"). A wiki failure
+  // stays a fact even when the artist-page fallback returned links, so every read
+  // outcome participates in the retry decision.
+  async function readArtistLinks({ platform, id, name }) {
+    if (pausedSources.has(platform)) return { ok: false, retry: true, urls: [], wikiUrls: [] };
+    try {
+      const result = await clientFor(platform).fetchArtistLinks({
+        id, name, egress: auxiliaryEgressOf(platform),
+      });
+      const outcomes = [result.outcome, result.wikiOutcome, result.pageOutcome]
+        .filter((outcome) => typeof outcome === 'string' && outcome !== 'ok');
+      if (outcomes.some((outcome) => shouldRetry(platform, result, outcome))) {
+        return { ...result, retry: true };
+      }
+      return { ...result, retry: false };
+    } catch {
+      return { ok: false, retry: true, urls: [], wikiUrls: [] };
+    }
+  }
+
+  // A Pixiv account lead from Y/D links is checked on the same catalog lane as
+  // Pixiv work lookups; only an exact UID match counts as present.
+  async function verifyPixivAccount(uid, isCurrent) {
+    if (pausedSources.has('P')) return { ok: false, retry: true };
+    const accountUid = await pixivAccountUid();
+    if (accountUid === undefined) return { ok: false, retry: true };
+    if (!isCurrent()) return { ok: false, retry: false };
+    const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount: 1 };
+    const { result, outcome } = await pool.run(task, (egress, _port, cookies) => {
+      if (!isCurrent()) return CANCELLED;
+      return clientFor('P').fetchUser(uid, { egress, cookies });
+    });
+    if (shouldRetry('P', result, outcome)) return { ok: false, retry: true };
+    if (!result?.ok) return { ok: false, retry: false };
+    return {
+      ok: true,
+      retry: false,
+      uid: String(result.user?.uid ?? uid),
+      name: String(result.user?.name ?? ''),
+    };
   }
 
   async function readPixivLink(url) {
@@ -131,6 +178,6 @@ export function discoverPendingArtists({
   }
   return discoverPendingIdentities({
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
-    readLocalImage, readYandeImage, publish, waitForRetry,
+    readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
   });
 }

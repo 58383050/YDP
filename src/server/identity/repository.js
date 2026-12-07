@@ -335,6 +335,14 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       );
       return Number(info.lastInsertRowid);
     },
+    updateCandidate(id, { displayName, evidence }) {
+      run(
+        'UPDATE binding_candidate SET display_name = ?, evidence = ? WHERE id = ?',
+        displayName,
+        JSON.stringify(evidence),
+        id,
+      );
+    },
     setCandidateStatus(id, status) {
       run('UPDATE binding_candidate SET status = ? WHERE id = ?', status, id);
     },

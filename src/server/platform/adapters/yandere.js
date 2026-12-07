@@ -7,6 +7,7 @@
 
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
+import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -132,6 +133,38 @@ export function createMoebooruClient({ origin, headers }) {
       const rows = Array.isArray(res.body) ? res.body : [];
       const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
       return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+    },
+    // Artist record urls plus the artist wiki page links. Both are external-link facts;
+    // whether any of them identifies a Pixiv account is decided by identity/artist-links.js.
+    async fetchArtistLinks({ id, name, egress } = {}) {
+      if (typeof name !== 'string' || name === '') {
+        return { ok: false, outcome: 'missing_name', urls: [], wikiUrls: [] };
+      }
+      const record = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
+      const rows = record.ok && Array.isArray(record.body) ? record.body : [];
+      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
+      // A same-name row with another id is a different artist: its urls are not this record's facts.
+      const own = !(row && id != null && String(row.id) !== String(id));
+      const urls = row && own ? recordUrlsOf(row.urls) : [];
+      let wikiUrls = [];
+      let wikiOutcome = null;
+      let wikiRetryAfter;
+      if (id != null) {
+        const page = await httpGet(`${origin}/artist/show/${encodeURIComponent(id)}`, {
+          timeoutMs: 10000, headers, egress,
+        });
+        wikiOutcome = outcomeFromResponse(page);
+        if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(page.body);
+        wikiRetryAfter = page.headers?.retryAfter;
+      }
+      return {
+        ok: record.ok || wikiOutcome === 'ok',
+        outcome: record.ok ? wikiOutcome ?? 'ok' : record.outcome,
+        retryAfter: record.retryAfter ?? wikiRetryAfter,
+        urls,
+        wikiUrls,
+        wikiOutcome,
+      };
     },
     async fetchTag(name) {
       const res = await getJson(`/tag.json?name=${encodeURIComponent(name)}`);

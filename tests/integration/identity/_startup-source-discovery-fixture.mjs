@@ -17,14 +17,16 @@ import { createStreamHandlers } from '../../../src/web/shell/stream-wiring.js';
 import { libraryFixture, makeFolder } from '../library/_fixture.js';
 import { listenFree } from '../_listen.js';
 
-export async function fixture(t, respond, { noPixiv = false, crossSource = false, ...options } = {}) {
+export async function fixture(t, respond, {
+  noPixiv = false, crossSource = false, artistLinks = false, ...options
+} = {}) {
   const { db, services, libraryRoot, routes } = libraryFixture(t);
   const requests = [];
   const source = http.createServer(async (req, res) => {
     requests.push(req.url);
     const [status, body, headers] = await respond(req.url);
     res.writeHead(status, { 'content-type': 'application/json', ...headers });
-    res.end(Buffer.isBuffer(body) ? body : JSON.stringify(body));
+    res.end(Buffer.isBuffer(body) || typeof body === 'string' ? body : JSON.stringify(body));
   });
   const origin = `http://127.0.0.1:${await listenFree(source)}`;
   t.after(() => source.close());
@@ -75,17 +77,23 @@ export async function fixture(t, respond, { noPixiv = false, crossSource = false
   const egress = [];
   const poolCalls = [];
   for (const [platform, methods] of Object.entries({
-    P: ['fetchIllust'], D: ['fetchPost', 'fetchArtist'], Y: ['fetchPostTags', 'fetchPosts', 'fetchArtist'],
+    P: ['fetchIllust', 'fetchUser'],
+    D: ['fetchPost', 'fetchArtist', 'fetchArtistLinks'],
+    Y: ['fetchPostTags', 'fetchPosts', 'fetchArtist', 'fetchArtistLinks'],
   })) {
     const client = platformClient(platform);
     for (const method of methods) {
       const request = client[method].bind(client);
       t.mock.method(client, method, (input, opts = {}) => {
+        if (method === 'fetchArtistLinks' && !artistLinks) {
+          return { ok: true, outcome: 'ok', urls: [], wikiUrls: [] };
+        }
         if (method === 'fetchPosts' && !crossSource) return { ok: true, works: [] };
         const queryOptions = method === 'fetchPostTags' || method === 'fetchPosts';
         const route = queryOptions ? input.egress : opts.egress;
         egress.push([platform, route?.port]);
         const direct = { egress: { kind: 'direct' } };
+        if (method === 'fetchArtistLinks') return request({ ...input, ...direct });
         return queryOptions
           ? request({ ...input, ...direct }) : request(input, { ...opts, ...direct });
       });
@@ -105,7 +113,7 @@ export async function fixture(t, respond, { noPixiv = false, crossSource = false
   };
   const candidates = () => createCandidateReads(db).listPending().map(({ id }) => repo.getCandidate(id));
   return { db, repo, crawl, rounds, startup, history, wakeups, fetched, run, seed, candidates, events, requests, routes,
-    libraryRoot, origin,
+    libraryRoot, origin, services, clientFor: platformClient,
     egress, poolCalls, taskReads };
 }
 

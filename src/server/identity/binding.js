@@ -174,12 +174,46 @@ export function writeBinding(repo, input) {
   });
 }
 
+// 同一作品回链的身份＝source + workId + url：两个本地作品回链同一目标仍是两条事实，
+// 只有同作品同 URL 才视为同一条；其余证据（主页互链、跨站链接等）按 kind + url 去重。
+function evidenceIdentity(item) {
+  return item.workId === undefined
+    ? `${item.kind}\u0000${item.url}`
+    : `${item.source}\u0000${item.workId}\u0000${item.url}`;
+}
+
+// 548：候选队列的唯一写入入口。调用方已判定「只入候选、不写绑定」，因此这里不按证据强度改走 writeBinding。
+// 同一待审候选再次被观察到时合并证据：已核实的外链不得因候选先入队而丢失。
+// 去重口径是身份而非等级：同一作品只保留先出现的一条，调用方把高等级证据放在前面。
+export function mergeEvidence(...lists) {
+  const merged = [];
+  for (const list of lists) {
+    for (const item of list) {
+      if (!merged.some((entry) => evidenceIdentity(entry) === evidenceIdentity(item))) merged.push(item);
+    }
+  }
+  return merged;
+}
+
+export function queueCandidate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {
+  const existing = repo.listArtistCandidates(artistId)
+    .find((row) => row.platform === platform && row.account_uid === accountUid && row.status === 'pending');
+  if (!existing) {
+    const candidateId = repo.addCandidate({ artistId, platform, accountUid, displayName, evidence });
+    return { strength: classifyEvidence(evidence), queued: true, candidateId, changed: true };
+  }
+  const merged = mergeEvidence(existing.evidence, evidence);
+  const name = displayName || existing.display_name;
+  const changed = merged.length !== existing.evidence.length || name !== existing.display_name;
+  if (changed) repo.updateCandidate(existing.id, { displayName: name, evidence: merged });
+  return { strength: classifyEvidence(merged), queued: true, candidateId: existing.id, changed };
+}
+
 // 539/540/548：强证据自动落库，弱证据只入候选队列（不写绑定表），同一账号对不重复处理。
 export function autoAssociate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {
   const strength = classifyEvidence(evidence);
   if (strength === 'weak') {
-    const candidateId = repo.addCandidate({ artistId, platform, accountUid, displayName, evidence });
-    return { strength, queued: true, candidateId };
+    return queueCandidate(repo, { artistId, platform, accountUid, displayName, evidence });
   }
   return {
     strength,
