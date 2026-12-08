@@ -7,8 +7,8 @@
     :data-mode="mode"
   >
     <!-- 账号记录经 props 从既有本地读取面取得；界面只读这份本地数据，不抓取（裁定三）。
-         左键（B12 已登记移交）：账号记录无权威主页字段，不渲染为链接、不发明 URL，
-         悬停提示说明「主页地址待平台核实」；右键 = 人工「正常 / 停用」两项动作（seq 144）。
+         左键：只有绑定证据里已有已核实主页 URL 的账号才渲染真实链接；无证据时不发明 URL，
+         悬停提示说明「主页地址待平台核实」（seq 5/8/144/461/463/464）。右键 = 人工「正常 / 停用」两项动作。
          两种显示面共用本组件（不复制第二份实现）：list＝M3 独立账号按钮面（标签取记录显示名），
          row＝画师行内 P/Y/D（同平台多账号 P1/P2，seq 119）。 -->
     <div class="source-buttons__row" :data-testid="mode === 'list' ? 'artist-row' : 'artist-row-sources'">
@@ -19,6 +19,9 @@
         :data-testid="'account-button-' + item.id"
         class="account-button"
         :class="'account-button--' + item.kind"
+        :href="item.homepageUrl || undefined"
+        :target="item.homepageUrl ? '_blank' : undefined"
+        :rel="item.homepageUrl ? 'noopener' : undefined"
         :style="buttonStyle(item)"
         @mouseenter="hoverId = item.id"
         @mouseleave="hoverId = null"
@@ -168,7 +171,10 @@ export default {
         kind: isFault ? 'homepage_fault' : isIdentity ? KIND.identityPending : 'normal',
         // 行内标签只有字母/编号，可核实文字（显示名、待核实说明）进悬停提示。
         label,
-        title: this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE,
+        homepageUrl: a.homepageUrl ?? null,
+        title: a.homepageUrl
+          ? (a.displayName ? `${a.displayName} · 主页` : '主页')
+          : (this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE),
         secondary: isFault && isIdentity,
         tooltip:
           primary === null

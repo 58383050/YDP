@@ -380,7 +380,11 @@ export default {
       this.seekNotice = outcome.notice;
     },
     scheduleCovers(groups) {
-      return this.coverSched.onViewport(groups);
+      // 预取与卡片实际请求同一显示资源：样本图开关关＝thumb，开＝sample（seq 532）。
+      return this.coverSched.onViewport({
+        ...groups,
+        variant: this.displayPrefs?.thumbSample === true ? 'sample' : 'thumb',
+      });
     },
     // R1：下载状态变更或 SSE 重连时按版本与单调请求序号合并状态，丢弃同版本迟到旧响应。
     async syncDownloadStates(detail) {

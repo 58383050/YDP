@@ -1,6 +1,8 @@
 // B06 M3 封面取图与原比例缩放转换（F07 单一职责拆分：只负责来源选择、本地保比例缩放与远端按需取图）。
 import sharp from 'sharp';
-import { classifyPartialImage, isAnimatable, decodeProbe, ANIMATABLE_EXCLUDED } from '../image/format.js';
+import {
+  classifyPartialImage, isAnimatable, decodeImage, ANIMATABLE_EXCLUDED,
+} from '../image/format.js';
 import { httpGet } from '../platform/http-get.js';
 import { pageIndexOf } from '../platform/page-key.js';
 import { classifyOutcome, outcomeFromResponse, previewFallbackPermitted } from '../platform/failure.js';
@@ -10,6 +12,18 @@ import { isLineFault } from '../platform/network-health.js';
 
 const IMAGE_TIMEOUT_MS = 20000;
 const DEFAULT_MAX_COVER_PX = 800;
+const THUMB_COVER_PX = 320;
+
+// 封面缩放的唯一实现：样本图＝常规封面尺寸；缩略图＝更小尺寸。
+// 取哪一路远端资源由调用方按 variant 选择（缩略图＝preview，样本图＝sample）。
+async function resizeCover(bytes, maxPx) {
+  const out = await sharp(bytes)
+    .rotate()
+    .resize(maxPx, maxPx, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+  return { bytes: out, contentType: 'image/webp' };
+}
 
 function isTemporaryOutcome(outcome) {
   if (outcome == null) return true;
@@ -84,15 +98,6 @@ export function createCoverFetcher({
     }
   }
 
-  async function resizeInside(bytes) {
-    const out = await sharp(bytes)
-      .rotate()
-      .resize(maxCoverPx, maxCoverPx, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
-    return { bytes: out, contentType: 'image/webp' };
-  }
-
   async function probeRemoteImage(url, options, observeTimeout) {
     const observed = [];
     const fetched = await fetchRemote(url, observeTimeout ? {
@@ -102,7 +107,8 @@ export function createCoverFetcher({
     const outcome = outcomeFromResponse(fetched);
     if (outcome === 'ok') {
       try {
-        return { ok: true, bytes: fetched.body, meta: await decodeProbe(fetched.body) };
+        const decoded = await decodeImage(fetched.body);
+        return { ok: true, meta: decoded.meta, input: decoded.input };
       } catch (error) {
         if (error.code !== ANIMATABLE_EXCLUDED) return { ok: false, outcome: 'read_failed' };
       }
@@ -117,26 +123,31 @@ export function createCoverFetcher({
     return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
   }
 
-  async function renderCover(image) {
+  async function renderCover(image, variant) {
     if (!image.ok) return image;
-    const { bytes, meta } = image;
+    const { meta, input } = image;
     try {
-      if (meta.width > maxCoverPx || meta.height > maxCoverPx) {
-        return { ok: true, ...(await resizeInside(bytes)) };
+      const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
+      // JXL 无本地编码器：封面统一转 webp，避免把 PNG 字节标成 image/jxl。
+      if (meta.contentType === 'image/jxl' || meta.width > maxPx || meta.height > maxPx) {
+        return { ok: true, ...(await resizeCover(input, maxPx)) };
       }
-      return { ok: true, bytes: Buffer.from(bytes), contentType: meta.contentType };
+      return { ok: true, bytes: Buffer.from(input), contentType: meta.contentType };
     } catch {
       return { ok: false, outcome: 'read_failed' };
     }
   }
 
-  async function supplyRemoteCover({ url, sampleUrl }, options) {
-    const sample = sampleUrl != null && sampleUrl !== url
-      ? await renderCover(await probeRemoteImage(sampleUrl, options))
+  // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；原图只作动画门与最终回退。
+  // 原图必须先判动画（695/1098）：静态样图不得让动图作品绕过排除。显示资源按 variant 只取一路。
+  async function supplyRemoteCover({ url, previewUrl, sampleUrl }, options, variant) {
+    const displayUrl = variant === 'thumb' ? (previewUrl ?? sampleUrl) : sampleUrl;
+    const display = displayUrl != null && displayUrl !== url
+      ? await renderCover(await probeRemoteImage(displayUrl, options), variant)
       : null;
-    const original = await probeRemoteImage(url, options, sample?.ok);
-    if (sample?.ok && (original.ok || original.staticConfirmed)) return sample;
-    return renderCover(original);
+    const original = await probeRemoteImage(url, options, display?.ok === true);
+    if (display?.ok && (original.ok || original.staticConfirmed)) return display;
+    return renderCover(original, variant);
   }
 
   async function resolveRemoteCoverUrl(row, pageKey, egress) {
@@ -152,15 +163,26 @@ export function createCoverFetcher({
       }
       const page = res.pages[pageIndexOf(pageKey) ?? 0];
       // F05：P 站封面单一权威＝pixiv.js 产出的 coverUrl；绝不回退到可能包含禁用 1:1 裁切图的 originUrl。
-      return { url: page?.coverUrl ?? null, accountUid: s.accountUid ?? null };
+      // P 站只提供这一路原比例封面；缩略图与样本图都消费它，不另造裁切资源。
+      return {
+        url: page?.coverUrl ?? null,
+        previewUrl: page?.coverUrl ?? null,
+        sampleUrl: page?.coverUrl ?? null,
+        accountUid: s.accountUid ?? null,
+      };
     }
     const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
     if (!res.ok) return { url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: null };
     const work = res.works[0];
-    return { url: work?.fileUrl ?? null, sampleUrl: work?.coverUrl ?? null, accountUid: null };
+    return {
+      url: work?.fileUrl ?? null,
+      previewUrl: work?.previewUrl ?? null,
+      sampleUrl: work?.sampleUrl ?? null,
+      accountUid: null,
+    };
   }
 
-  async function fetchFromRemote(facts, poolTier, onWaiter, gatePort = null) {
+  async function fetchFromRemote(facts, poolTier, onWaiter, gatePort = null, variant = 'sample') {
     const display = displaySourceOf(facts.versions, priority.pick);
     const seen = new Set();
     const candidates = [];
@@ -198,7 +220,7 @@ export function createCoverFetcher({
           headers: imageRequestHeaders({ platform: row.source, clients }),
           egress,
         };
-        return supplyRemoteCover(resolved, options);
+        return supplyRemoteCover(resolved, options, variant);
       };
       const attempt = row.source === 'P'
         ? await withPool(poolTier, pSession.accountUid ?? null, attemptFn, onWaiter, gatePort)
@@ -220,7 +242,7 @@ export function createCoverFetcher({
     };
   }
 
-  async function fetchCover(facts, poolTier, onWaiter, gatePort = null) {
+  async function fetchCover(facts, poolTier, onWaiter, gatePort = null, variant = 'sample') {
     if (facts.relPath != null) {
       let localBytes = null;
       try {
@@ -233,14 +255,15 @@ export function createCoverFetcher({
           return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
         }
         try {
-          await decodeProbe(localBytes);
-          return { ok: true, ...(await resizeInside(localBytes)) };
+          const decoded = await decodeImage(localBytes);
+          const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
+          return { ok: true, ...(await resizeCover(decoded.input, maxPx)) };
         } catch {
           // 本地原图缺失、不可解码或损坏：回退远端获取（742）
         }
       }
     }
-    return fetchFromRemote(facts, poolTier, onWaiter, gatePort);
+    return fetchFromRemote(facts, poolTier, onWaiter, gatePort, variant);
   }
 
   return { fetchCover };

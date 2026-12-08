@@ -7,7 +7,7 @@
 // 本文件不 import platform/adapters/*：来源实现只经 clientFor 注入，依赖方向仍是身份域 → 平台公开面。
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
-import { parseHomepageUrl } from '../platform/profile.js';
+import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
 import { isPixivHost, workLinkOf } from '../platform/source-url.js';
 import { artistNamesFromTagMap } from './work-artist.js';
 import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
@@ -185,6 +185,10 @@ async function resolvePixivWork(pid, client, verification) {
 async function resolvePixivUser(uid, client) {
   const confirmed = await confirmPixivUser(uid, client);
   if (confirmed.outcome !== 'ok') return { outcome: confirmed.outcome, candidates: [] };
+  // UID 已由站点画师接口核实为同一主体：该账号主页就是本次核对取得的页面。
+  // 与主页 URL 输入共用同一主页构造（P 的 /users/<uid>，非 Pixiv 注入地址走通用测试形态），
+  // 以 homepage_link 证据写入，面板只消费这一种已核实主页语义（seq 5/8/461/463/464）。
+  const page = homepageUrl('P', String(uid), client.origin);
   return {
     outcome: 'ok',
     candidates: [
@@ -192,7 +196,8 @@ async function resolvePixivUser(uid, client) {
         platform: 'P',
         accountUid: String(uid),
         displayName: confirmed.name,
-        evidence: crossLink(`${client.origin}/users/${uid}`),
+        homepageUrl: page,
+        evidence: [{ kind: 'homepage_link', url: page }],
       }),
     ],
   };

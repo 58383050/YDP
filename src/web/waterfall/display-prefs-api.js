@@ -1,6 +1,7 @@
 const requests = Object.freeze({
   layoutMode: (options) => fetch('/api/ui-prefs/waterfall_masonry_layout', options),
   justifiedBaseWidth: (options) => fetch('/api/ui-prefs/waterfall_justified_base_width', options),
+  thumbSample: (options) => fetch('/api/ui-prefs/waterfall_thumb_sample', options),
   showResolution: (options) => fetch('/api/ui-prefs/waterfall_show_reso', options),
   fullImagePreload: (options) => fetch('/api/ui-prefs/waterfall_full_img_preload', options),
   preloadCount: (options) => fetch('/api/ui-prefs/waterfall_preload_num', options),

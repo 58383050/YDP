@@ -21,6 +21,7 @@
         :angle="angleOf(entry.card)"
         :eager="entry.inViewport"
         :show-resolution="showResolution"
+        :thumb-sample="thumbSample"
         @ctx="$emit('ctx', $event, entry.card)"
         @open="$emit('open', entry.card)"
         @download="$emit('download', $event)"
@@ -47,6 +48,7 @@ export default {
     layoutMode: { type: String, default: 'masonry' },
     justifiedBaseWidth: Number,
     showResolution: Boolean,
+    thumbSample: Boolean,
   },
   data() {
     return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };

@@ -115,9 +115,10 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     ...createIdentityRoutes({ repo: identityRepo }),
     ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
     ...createPanelRoutes({
-      repo: identityRepo, health: health.repo, stream,
-      societies: createSocietyServices(identityRepo), crawlOf: createArtistCrawlRead(db),
+      repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo),
+      crawlOf: createArtistCrawlRead(db),
       artistIdsForWork: libraryRepo.artistIdsForWork,
+      platformBaseUrl: identifyBaseUrl,
       folderPathOf(artistId) {
         const folder = libraryRepo.getFolder(artistId);
         return folder === null ? null : reveal.absolutePathOf(folder.rel_path);

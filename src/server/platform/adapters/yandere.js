@@ -137,7 +137,8 @@ export function createMoebooruClient({ origin, headers }) {
             ...(Object.keys(tagTypes).length > 0 ? { tagTypes } : {}),
             width: post.width ?? null,
             height: post.height ?? null,
-            coverUrl: post.sample_url || null,
+            previewUrl: post.preview_url || null,
+            sampleUrl: post.sample_url || null,
             fileUrl: post.file_url ?? null,
             fileSize: post.file_size ?? null,
             variants: [

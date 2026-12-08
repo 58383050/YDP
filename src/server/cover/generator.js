@@ -4,8 +4,8 @@
 import { createCoverFetcher } from './fetcher.js';
 import { decodeProbe } from '../image/format.js';
 
-function keyOf(workId, pageKey = null) {
-  return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}`;
+function keyOf(workId, pageKey = null, variant = 'sample') {
+  return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}#${variant}`;
 }
 
 function normPageKey(pageKey) {
@@ -59,8 +59,8 @@ export function createCoverGenerator({
 
   // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
   // metadata() 仍成功，必须做整像素解码（stats）才能识别；损坏即返回 null 走单次重建。
-  async function readUsableCache(workId, pageKey) {
-    const cached = cache.read(workId, pageKey);
+  async function readUsableCache(workId, pageKey, variant) {
+    const cached = cache.read(workId, pageKey, variant);
     if (!cached) return null;
     try {
       await decodeProbe(cached.bytes, { full: true });
@@ -87,20 +87,20 @@ export function createCoverGenerator({
     }, delayMs);
   }
 
-  function scheduleRetry(workId, pageKey, artistId, expectedEpoch, retryAfterMs = 0, retryPort = null) {
+  function scheduleRetry(workId, pageKey, artistId, expectedEpoch, variant, retryAfterMs = 0, retryPort = null) {
     if (epochOf(artistId) !== expectedEpoch) return;
-    const key = keyOf(workId, pageKey);
-    if (retryEntries.has(key) || cache.has(workId, pageKey)) return;
+    const key = keyOf(workId, pageKey, variant);
+    if (retryEntries.has(key) || cache.has(workId, pageKey, variant)) return;
     const entry = {
-      workId, pageKey: normPageKey(pageKey), artistId, timer: null, ready: false, port: retryPort,
+      workId, pageKey: normPageKey(pageKey), artistId, variant, timer: null, ready: false, port: retryPort,
     };
     retryEntries.set(key, entry);
     armRetry(key, entry, Math.max(retryDelayMs, retryAfterMs));
   }
 
-  async function generateAndCache(workId, pageKey, poolTier, onWaiter, gatePort = null) {
+  async function generateAndCache(workId, pageKey, poolTier, onWaiter, gatePort, variant) {
     const pk = normPageKey(pageKey);
-    const cached = await readUsableCache(workId, pk);
+    const cached = await readUsableCache(workId, pk, variant);
     if (cached) {
       return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
     }
@@ -109,13 +109,13 @@ export function createCoverGenerator({
     if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: false };
     const startEpoch = epochOf(facts.artistId);
 
-    const produced = await fetcher.fetchCover(facts, poolTier, onWaiter, gatePort);
+    const produced = await fetcher.fetchCover(facts, poolTier, onWaiter, gatePort, variant);
     if (epochOf(facts.artistId) !== startEpoch) {
       return { ok: false, reason: 'cover_unavailable' };
     }
     if (!produced.ok) {
       if (produced.retryable) {
-        scheduleRetry(workId, pk, facts.artistId, startEpoch, produced.retryAfterMs, produced.retryPort);
+        scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
       }
       return { ok: false, reason: 'cover_unavailable', retryable: produced.retryable };
     }
@@ -124,14 +124,15 @@ export function createCoverGenerator({
         workId: facts.workId,
         pageKey: pk,
         artistId: facts.artistId,
+        variant,
         contentType: produced.contentType,
         bytes: produced.bytes,
       });
     } catch {
-      scheduleRetry(workId, pk, facts.artistId, startEpoch);
+      scheduleRetry(workId, pk, facts.artistId, startEpoch, variant);
       return { ok: false, reason: 'cover_unavailable' };
     }
-    clearRetry(keyOf(workId, pk));
+    clearRetry(keyOf(workId, pk, variant));
     publish({ workId: facts.workId, pageKey: pk });
     return { ok: true, bytes: produced.bytes, contentType: produced.contentType };
   }
@@ -142,9 +143,9 @@ export function createCoverGenerator({
     entry.setTier?.(nextTier);
   }
 
-  function runSingle(workId, pageKey, poolTier, { foreground = false, gatePort = null } = {}) {
+  function runSingle(workId, pageKey, poolTier, variant, { foreground = false, gatePort = null } = {}) {
     const pk = normPageKey(pageKey);
-    const key = keyOf(workId, pk);
+    const key = keyOf(workId, pk, variant);
     const existing = inflight.get(key);
     if (existing) {
       if (poolTier === 'preview') setEntryTier(existing, 'preview');
@@ -152,20 +153,20 @@ export function createCoverGenerator({
     }
 
     // 前台请求直接脱离队列占位并进入共享 promise（不清除已有退避定时器，F03）
-    visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
-    imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
-    restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+    visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+    imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+    restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
 
     const facts = factsOf(workId, pk);
     const artistId = facts?.artistId ?? null;
     const epoch = artistId != null ? epochOf(artistId) : 0;
 
     if (foreground) activeForeground += 1;
-    const entry = { promise: null, artistId, epoch, poolTier, setTier: null };
+    const entry = { promise: null, artistId, epoch, poolTier, setTier: null, variant };
     entry.promise = generateAndCache(workId, pk, poolTier, (fn) => {
       entry.setTier = fn;
       if (entry.poolTier !== poolTier) fn(entry.poolTier);
-    }, gatePort).finally(() => {
+    }, gatePort, variant).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
       if (foreground) activeForeground -= 1;
       pump();
@@ -189,7 +190,7 @@ export function createCoverGenerator({
       }
       retryEntries.delete(key);
       return {
-        item: { workId: entry.workId, pageKey: entry.pageKey },
+        item: { workId: entry.workId, pageKey: entry.pageKey, variant: entry.variant },
         poolTier: 'background',
         gatePort: entry.port,
       };
@@ -202,10 +203,10 @@ export function createCoverGenerator({
       const next = nextScheduled();
       if (!next) break;
       const { item, poolTier, gatePort } = next;
-      const key = keyOf(item.workId, item.pageKey);
-      if (cache.has(item.workId, item.pageKey) || inflight.has(key) || retryEntries.has(key)) continue;
+      const key = keyOf(item.workId, item.pageKey, item.variant);
+      if (cache.has(item.workId, item.pageKey, item.variant) || inflight.has(key) || retryEntries.has(key)) continue;
       activeBg += 1;
-      runSingle(item.workId, item.pageKey, poolTier, { gatePort })
+      runSingle(item.workId, item.pageKey, poolTier, item.variant, { gatePort })
         .catch(() => {})
         .finally(() => {
           activeBg -= 1;
@@ -214,27 +215,27 @@ export function createCoverGenerator({
     }
   }
 
-  async function getCover({ workId, pageKey = null, tier = 'preview' }) {
+  async function getCover({ workId, pageKey = null, tier = 'preview', variant = 'sample' }) {
     const pk = normPageKey(pageKey);
-    const running = inflight.get(keyOf(workId, pk));
+    const running = inflight.get(keyOf(workId, pk, variant));
     if (!running && isImportPending()) {
       // PF-056：等待期先同步占位，避免缓存解码期间重复入队；命中后撤销占位。
-      const key = keyOf(workId, pk);
-      if (!visibleQueue.some((item) => keyOf(item.workId, item.pageKey) === key)) {
-        visibleQueue.push({ workId, pageKey: pk });
+      const key = keyOf(workId, pk, variant);
+      if (!visibleQueue.some((item) => keyOf(item.workId, item.pageKey, item.variant) === key)) {
+        visibleQueue.push({ workId, pageKey: pk, variant });
       }
-      const cached = await readUsableCache(workId, pk);
+      const cached = await readUsableCache(workId, pk, variant);
       if (cached) {
-        visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey) !== key);
+        visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
         return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
       }
       return { ok: false, reason: 'cover_unavailable' };
     }
-    if (retryEntries.has(keyOf(workId, pk))) return { ok: false, reason: 'cover_unavailable' };
-    return runSingle(workId, pk, tier, { foreground: tier === 'preview' });
+    if (retryEntries.has(keyOf(workId, pk, variant))) return { ok: false, reason: 'cover_unavailable' };
+    return runSingle(workId, pk, tier, variant, { foreground: tier === 'preview' });
   }
 
-  function schedule({ visible = [], imminent = [], rest = [] } = {}) {
+  function schedule({ visible = [], imminent = [], rest = [], variant = 'sample' } = {}) {
     const seen = new Set();
     const normalizeList = (list) => {
       const out = [];
@@ -242,10 +243,10 @@ export function createCoverGenerator({
         const workId = Number(raw?.workId);
         if (!Number.isInteger(workId) || workId <= 0) continue;
         const pageKey = normPageKey(raw?.pageKey);
-        const key = keyOf(workId, pageKey);
-        if (seen.has(key) || cache.has(workId, pageKey) || retryEntries.has(key)) continue;
+        const key = keyOf(workId, pageKey, variant);
+        if (seen.has(key) || cache.has(workId, pageKey, variant) || retryEntries.has(key)) continue;
         seen.add(key);
-        out.push({ workId, pageKey });
+        out.push({ workId, pageKey, variant });
       }
       return out;
     };
@@ -254,7 +255,7 @@ export function createCoverGenerator({
     imminentQueue = normalizeList(imminent);
     // 随最新视口双向刷新所有在途任务的端口池档位：仍在可见/即将可见区设为 preview，离开则降回 background
     const foregroundKeys = new Set(
-      [...visibleQueue, ...imminentQueue].map((item) => keyOf(item.workId, item.pageKey)),
+      [...visibleQueue, ...imminentQueue].map((item) => keyOf(item.workId, item.pageKey, item.variant)),
     );
     for (const [key, entry] of inflight.entries()) {
       setEntryTier(entry, foregroundKeys.has(key) ? 'preview' : 'background');
@@ -264,8 +265,8 @@ export function createCoverGenerator({
     } else {
       const kept = [];
       for (const item of prevPending) {
-        const k = keyOf(item.workId, item.pageKey);
-        if (seen.has(k) || cache.has(item.workId, item.pageKey) || retryEntries.has(k)) continue;
+        const k = keyOf(item.workId, item.pageKey, item.variant);
+        if (seen.has(k) || cache.has(item.workId, item.pageKey, item.variant) || retryEntries.has(k)) continue;
         seen.add(k);
         kept.push(item);
       }

@@ -29,55 +29,6 @@
       "ev": "tests/unit/migration/37-no-portable-autostart.test.js",
       "status": "已实现"
     },
-    "55": {
-      "id": "G-CAND-60",
-      "loc": "src/server/library/presence.js:20; src/server/migration/routes.js:2",
-      "plan": "B07 M3：负向规则——无单张原图手动完整性/可读性检查入口，启动与手动刷新的存在性核查保持。",
-      "ev": "tests/unit/migration/55-no-single-image-integrity-check.test.js",
-      "status": "已实现"
-    },
-    "59": {
-      "id": "G-CAND-64",
-      "loc": "src/server/migration/preflight.js:12; src/server/migration/switch.js:15",
-      "plan": "B07 M3：负向规则——无单图改径/重链与库外图片入口，只支持整根目录迁移。",
-      "ev": "tests/unit/migration/59-no-single-image-relink.test.js",
-      "status": "已实现"
-    },
-    "503": {
-      "id": "G-CAND-524",
-      "loc": "src/web/restore/RestoreGrid.vue:3; src/web/restore/RestoreCard.vue:4; src/server/cover/routes.js:33; src/server/restore/routes.js:24; src/server/http/routes.js:174",
-      "plan": "B07 M3：补回清单主视图改缩略图卡片网格；封面只读缓存（localOnly=1），缺图占位，不改缺图判定与勾选语义。",
-      "ev": "tests/unit/migration/503-missing-card-grid.test.js; tests/integration/migration/503-cached-thumbnail-only.test.js",
-      "status": "已实现"
-    },
-    "517": {
-      "id": "G-CAND-538",
-      "loc": "src/web/settings/DataManagementPage.vue:14; src/web/settings/MigrationPanel.vue:4; src/server/library/presence.js:25",
-      "plan": "B07 M3：「图库位置与迁移」为设置→数据管理内分区，无并列入口与顶栏第八项；图库根暂时离线不改写文件记录。",
-      "ev": "tests/unit/migration/517-data-management-section.test.js; tests/integration/migration/517-offline-startup-presence.test.js",
-      "status": "已实现"
-    },
-    "518": {
-      "id": "G-CAND-539",
-      "loc": "src/web/settings/MigrationPanel.vue:4; src/web/settings/MigrationPanel.vue:52; src/web/settings/MigrationPanel.vue:71; src/server/library/package-link.js:28",
-      "plan": "B07 M3：当前目录、目标、核验结果、风险、执行与结果单页同屏，无必经下一步；核验结果只对发出它的输入有效；包目录的改名联动保留。",
-      "ev": "tests/unit/migration/518-single-page-no-wizard.test.js; tests/unit/migration/518-stale-check-result.test.js; tests/integration/migration/519-package-rename-link.test.js; tests/integration/migration/518-source-change-invalidates-check.test.js",
-      "status": "已实现"
-    },
-    "519": {
-      "id": "G-CAND-540",
-      "loc": "src/server/migration/preflight.js:65; src/server/migration/copy.js:10; src/server/migration/job.js:50; src/server/migration/switch.js:15; src/server/library/path-config.js:144; src/server/wiring/migration-domain.js:32; src/server/library/path-config.js:27; src/server/library/package-link.js:28",
-      "plan": "B07 M3：手动核验切换与受控复制两模式；两根按实体位置独立；源保留、不覆盖、逐文件校验；未过核验不切换；迁移图库期间只暂停正式图片保存与改名；改名/合并联动包根。",
-      "ev": "tests/integration/migration/519-controlled-copy-and-manual-switch.test.js; tests/integration/migration/519-package-linkage.test.js; tests/integration/migration/519-root-alias-and-index-type.test.js; tests/integration/migration/519-package-rename-link.test.js; tests/integration/migration/519-manual-target-junction.test.js",
-      "status": "已实现"
-    },
-    "520": {
-      "id": "G-CAND-541",
-      "loc": "src/server/migration/checkpoint.js:13; src/server/migration/resume.js:24; src/server/wiring/migration-domain.js:28; src/server/library/package-link.js:28",
-      "plan": "B07 M3：持久检查点（已提交记录丢失即不可信）；重启逐根复核后自动续传，任一不符 blocked；只续启动过的根；两根改名链在新根保持。",
-      "ev": "tests/integration/migration/520-restart-auto-resume.test.js; tests/integration/migration/520-switch-state-resume.test.js; tests/integration/migration/520-resume-all-roots.test.js",
-      "status": "已实现"
-    },
     "46": {
       "id": "G-CAND-51",
       "loc": "src/server/backup/check.js:67; src/server/backup/check.js:34; src/server/backup/routes.js:58; src/web/settings/CheckPanel.vue:62",
@@ -97,6 +48,20 @@
       "loc": "src/server/platform/ui-pref-catalog.js:16; src/server/backup/retention.js:19; src/server/backup/daily.js:117; src/server/http/routes.js:138; src/web/settings/BackupPanel.vue:172",
       "plan": "B07 M1：注册 managed_backup_keep_daily（1–365，默认 7，修改即触发超额清理）；清理前校验最新日常备份，保护在用/未完成/待恢复/导入快照与恢复迁移快照。",
       "ev": "tests/integration/backup/53-daily-retention-config.test.js",
+      "status": "已实现"
+    },
+    "55": {
+      "id": "G-CAND-60",
+      "loc": "src/server/library/presence.js:20; src/server/migration/routes.js:2",
+      "plan": "B07 M3：负向规则——无单张原图手动完整性/可读性检查入口，启动与手动刷新的存在性核查保持。",
+      "ev": "tests/unit/migration/55-no-single-image-integrity-check.test.js",
+      "status": "已实现"
+    },
+    "59": {
+      "id": "G-CAND-64",
+      "loc": "src/server/migration/preflight.js:12; src/server/migration/switch.js:15",
+      "plan": "B07 M3：负向规则——无单图改径/重链与库外图片入口，只支持整根目录迁移。",
+      "ev": "tests/unit/migration/59-no-single-image-relink.test.js",
       "status": "已实现"
     },
     "62": {
@@ -125,6 +90,41 @@
       "loc": "src/server/backup/format.js:5; src/server/backup/list.js:34; src/web/settings/BackupPanel.vue:41",
       "plan": "B07 M1：负向规则——_backup_meta、备份列表与界面无个人辨识备注字段与输入。",
       "ev": "tests/unit/backup/70-no-backup-note.test.js",
+      "status": "已实现"
+    },
+    "503": {
+      "id": "G-CAND-524",
+      "loc": "src/web/restore/RestoreGrid.vue:3；src/web/restore/RestoreCard.vue:4-15,33-70；src/web/restore/restore-model.js:13-18；src/server/cover/routes.js:22-30,44-56；src/server/restore/routes.js:15-38；src/server/http/routes.js:267",
+      "plan": "B07 M3：补回清单主视图改缩略图卡片网格；封面只读缓存（localOnly=1），清单按实际读出报告可读变体（thumb → sample 顺序），卡片按同一顺序逐档尝试，全部不可用才占位；不改缺图判定与勾选语义。",
+      "ev": "tests/unit/migration/503-missing-card-grid.test.js（卡片按清单顺序尝试封面档的纯函数；无锁死占位字段）；tests/integration/migration/503-cached-thumbnail-only.test.js（localOnly 只读；清单变体=卡片请求变体；瀑布流默认 thumb 写入→清单报告 thumb→同一参数只读命中；F-07 损坏优先档不掩盖可读样本档；两档都可读时按默认顺序报告；两档都读不出才无图）",
+      "status": "已实现"
+    },
+    "517": {
+      "id": "G-CAND-538",
+      "loc": "src/web/settings/DataManagementPage.vue:14; src/web/settings/MigrationPanel.vue:4; src/server/library/presence.js:25",
+      "plan": "B07 M3：「图库位置与迁移」为设置→数据管理内分区，无并列入口与顶栏第八项；图库根暂时离线不改写文件记录。",
+      "ev": "tests/unit/migration/517-data-management-section.test.js; tests/integration/migration/517-offline-startup-presence.test.js",
+      "status": "已实现"
+    },
+    "518": {
+      "id": "G-CAND-539",
+      "loc": "src/web/settings/MigrationPanel.vue:4; src/web/settings/MigrationPanel.vue:52; src/web/settings/MigrationPanel.vue:71; src/server/library/package-link.js:28",
+      "plan": "B07 M3：当前目录、目标、核验结果、风险、执行与结果单页同屏，无必经下一步；核验结果只对发出它的输入有效；包目录的改名联动保留。",
+      "ev": "tests/unit/migration/518-single-page-no-wizard.test.js; tests/unit/migration/518-stale-check-result.test.js; tests/integration/migration/519-package-rename-link.test.js; tests/integration/migration/518-source-change-invalidates-check.test.js",
+      "status": "已实现"
+    },
+    "519": {
+      "id": "G-CAND-540",
+      "loc": "src/server/migration/preflight.js:65; src/server/migration/copy.js:10; src/server/migration/job.js:50; src/server/migration/switch.js:15; src/server/library/path-config.js:144; src/server/wiring/migration-domain.js:32; src/server/library/path-config.js:27; src/server/library/package-link.js:28",
+      "plan": "B07 M3：手动核验切换与受控复制两模式；两根按实体位置独立；源保留、不覆盖、逐文件校验；未过核验不切换；迁移图库期间只暂停正式图片保存与改名；改名/合并联动包根。",
+      "ev": "tests/integration/migration/519-controlled-copy-and-manual-switch.test.js; tests/integration/migration/519-package-linkage.test.js; tests/integration/migration/519-root-alias-and-index-type.test.js; tests/integration/migration/519-package-rename-link.test.js; tests/integration/migration/519-manual-target-junction.test.js",
+      "status": "已实现"
+    },
+    "520": {
+      "id": "G-CAND-541",
+      "loc": "src/server/migration/checkpoint.js:13; src/server/migration/resume.js:24; src/server/wiring/migration-domain.js:28; src/server/library/package-link.js:28",
+      "plan": "B07 M3：持久检查点（已提交记录丢失即不可信）；重启逐根复核后自动续传，任一不符 blocked；只续启动过的根；两根改名链在新根保持。",
+      "ev": "tests/integration/migration/520-restart-auto-resume.test.js; tests/integration/migration/520-switch-state-resume.test.js; tests/integration/migration/520-resume-all-roots.test.js",
       "status": "已实现"
     },
     "762": {

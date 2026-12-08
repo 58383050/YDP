@@ -85,6 +85,14 @@ export function sameAccount(parsed, expected) {
   );
 }
 
+// 已保存的证据 URL 是否就是该账号主页：与最终 URL 反解共用同一主页核对规则
+// （可信主机 + 平台/UID 比对），不另写一套路径判定；baseUrl 是该平台的 origin。
+// 身份域用它区分现行 R275 写入的 cross_link 主页证据与作品回链（/artworks/<id>）。
+export function isAccountHomepage(platform, accountUid, url, baseUrl) {
+  if (platform == null || accountUid == null) return false;
+  return sameAccount(parseHomepageUrl(url, baseUrl), { platform, accountUid: String(accountUid) });
+}
+
 function trimSlash(s) {
   return String(s).replace(/\/+$/, '');
 }

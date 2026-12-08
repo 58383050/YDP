@@ -40,7 +40,11 @@
             thumb-label hide-details class="settings__width-slider" aria-label="横向排版基准宽度"
             data-testid="waterfall_justified_base_width" />
         </div>
-        <div data-testid="waterfall_thumb_sample">样本图：待封面样本变体供货接入</div>
+        <div data-testid="waterfall_thumb_sample">
+          <v-switch v-model="displayDraft.thumbSample" class="settings__switch" inset dense hide-details>
+            <template #label><span>缩略图使用样本大图<small>列表缩略图改用样本图链接（sample_url）</small></span></template>
+          </v-switch>
+        </div>
         <div data-testid="waterfall_show_reso">
           <v-switch v-model="displayDraft.showResolution" class="settings__switch" inset dense hide-details>
             <template #label><span>显示图片尺寸<small>在封面下角显示分辨率</small></span></template>

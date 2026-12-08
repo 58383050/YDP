@@ -51,9 +51,19 @@ import { createCoverConnection } from './cover/similarity-provider.js';
 import { createPlatformClientFactory, activeAccountsOf } from './wiring/platform-clients.js';
 import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
 import { startStartupJobs } from './wiring/startup-jobs.js';
+import { admitJxlDecoder } from './image/jxl-decoder.js';
 
 const config = loadConfig();
 const boot = bootstrapDatabase({ config });
+// JXL 是正式支持格式（seq 80）：桌面入口与 npm start 共用同一真实解码准入，
+// 缺失时不进入正常运行态（不监听、不发就绪地址）；恢复模式只做备份恢复，不在此列。
+if (boot.mode !== 'recovery') {
+  const jxl = await admitJxlDecoder();
+  if (!jxl.available) {
+    console.error(`JXL_DECODER_UNAVAILABLE command=${jxl.command} reason=${jxl.reason}`);
+    process.exit(1);
+  }
+}
 const listener = boot.mode === 'recovery'
   ? startRecoveryServer({ config, backupDir: boot.backupDir })
   : startNormalServer(boot.db);

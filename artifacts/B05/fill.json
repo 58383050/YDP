@@ -17,15 +17,10 @@
     },
     "5": {
       "id": "G-CAND-05",
-      "loc": "src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；src/web/waterfall/external-links.js；src/web/artist-panel/SourceButtons.vue:15-25",
-      "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "义务段（原文逐字）「保留GM-054已锁定的单张图片点击下载及其他有效单图操作；不得因为取消多图URL清单而删除单图直达、作品ID／标签原站外链或画师主页已核实来源外链。」；实测锚点 src/web/waterfall/WaterfallPage.vue:361；src/web/waterfall/PreviewDialog.vue:151-154；src/web/waterfall/external-links.js；src/web/artist-panel/SourceButtons.vue:15-25；用例 node node_modules/@playwright/test/cli.js test tests/e2e/waterfall/waterfall.spec.js --grep '5 无多图URL导出' --reporter=line；node --test tests/unit/waterfall/external-links.test.js → A 组 7 passed (2.5m)，exit 0；Node 11 passed，exit 0；未交付段「单图下载执行；画师主页已核实外链；管理数据备份／导出」归 @B06+@B07+@B12；判定：单图下载空接缝归 @B06-01（708、712）；备份归 @B07-01（762、779）；SourceButtons 无 href/左键，主页接入归 @B12-01（830）；作品/标签外链已由 external-links 承担。；tests/e2e/waterfall/tag-display.spec.js:205（R-15 Pixiv 编码标签路径在新标签打开）",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B07",
-        "@B12"
-      ]
+      "loc": "src/web/waterfall/WaterfallPage.vue:363-380；src/web/waterfall/external-links.js:22-60；src/web/artist-panel/SourceButtons.vue:15-25；src/server/identity/input-resolve.js:184-204；src/server/identity/account-homepage.js:8-17；src/server/platform/profile.js:88-94；src/server/artist-panel/query.js:59；src/server/artist-panel/routes.js:26；src/server/http/routes.js:182-189",
+      "plan": "取消多图 URL 清单/批量复制导出；保留单图下载、作品/标签原站外链与已核实画师主页直达。B06/B07/B12 依赖段已交付。",
+      "ev": "tests/unit/waterfall/5-no-multi-url-export.test.mjs（无多图 URL 导出入口；保留单图下载与作品/标签外链）；tests/integration/artist-panel/461-verified-home-link.test.mjs（UID 识别写入已核实主页→面板 href 与绑定证据一致；现行 R275 cross_link 主页证据→面板直达，作品回链仍排除；F-01：错误主机/其他 UID/无平台 origin 均不成链接）；tests/integration/backup/762-manual-export-excludes.test.js（管理数据备份/导出保留）；node --test tests/unit/waterfall/5-no-multi-url-export.test.mjs tests/integration/artist-panel/461-verified-home-link.test.mjs → 8 passed，exit 0",
+      "status": "已实现"
     },
     "6": {
       "id": "G-CAND-06",
@@ -225,26 +220,17 @@
     },
     "111": {
       "id": "G-CAND-118",
-      "loc": "PageInput.vue:105-118（只写 seekRequest）、WaterfallPage.vue:205-266（唯一 runPage＋consumeSeek 三道判定）",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过。证据：E/page-input「111/996」不改筛选、两页不相交；「111/114」在途提交不丢、连发落最新；F13 通知段归 @B08（1053/1103）；手动改画师勾选后视图不重建（探针 scrollY 900→900、workId 不变），归 @B12-02（951）。",
-      "status": "待依赖",
-      "depends": [
-        "@B08",
-        "@B12"
-      ]
+      "loc": "src/web/shell/PageInput.vue:4-31,105-118；src/web/shell/page-input-model.js；src/web/waterfall/page-navigation.js",
+      "plan": "页码输入与合法跳页；空/非法/超界/迟到响应/空视图均按 G118 语义处理，不改筛选、不清空已发布内容。",
+      "ev": "tests/unit/b05/111-page-input.test.mjs（4 例：合法/非法/超界/迟到/空视图）；tests/e2e/shell/38-page-input.spec.js:67,86（浏览器同断言，历史证据）",
+      "status": "已实现"
     },
     "112": {
       "id": "G-CAND-119",
-      "loc": "src/web/waterfall/WaterfallPage.vue:91-104；src/web/waterfall/WaterfallMasonry.vue:81-84；src/web/App.vue:10-21；src/web/main.js:51",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「PAGE01=A保留可编辑页码输入与跳转功能；G117顶栏左页面信息、右六项集中；G113滚动自动隐藏、G112左3px导航、G115右下角单一筛选切换、G116安全退出S12、F13通知均保持。」；实测锚点 src/web/waterfall/WaterfallPage.vue:91-104；src/web/waterfall/WaterfallMasonry.vue:81-84；src/web/App.vue:10-21；src/web/main.js:51；用例 node node_modules/@playwright/test/cli.js test tests/e2e/shell/page-input.spec.js --grep '112/113/997/998' --reporter=line；node node_modules/@playwright/test/cli.js test tests/e2e/shell/topbar.spec.js --grep '108/110/458/993/995' --reporter=line → D 组 1 passed (7.3s)，exit 0；B 组 4 passed (7.9s)，exit 0；未交付段「F13 通知保持；GM-197/211 封面加载与虚拟滚动段」归 @B06+@B08；判定：页码/分页与顶栏有证；F13 归 @B08（1053、1103）；GM-197 网络封面段现记 @B06，GM-211 归 @B06-04（744）；PF-080 首载/加载更多由本批 paging 承载；3px 左导航已被 G136 取消；画师勾选组合属不同分页视图，旧视图未重建同 654/672，归 @B12-02（951）。",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B08",
-        "@B12"
-      ]
+      "loc": "src/server/waterfall/paging.js:6-20；src/server/waterfall/snapshot.js:24-95；src/web/waterfall/WaterfallPage.vue:91-104；src/web/waterfall/WaterfallMasonry.vue:81-84",
+      "plan": "当前筛选后的稳定已发布序列按固定容量 40 连续切页；排除项不计页号、不形成空洞；超界夹到真实末页。",
+      "ev": "tests/unit/b05/112-logical-paging.test.mjs（4 例：40 固定容量/无空洞/超界夹取/冻结视图 seek）；tests/e2e/shell/38-page-input.spec.js:48（浏览器同断言，历史证据）",
+      "status": "已实现"
     },
     "113": {
       "id": "G-CAND-120",
@@ -304,13 +290,10 @@
     },
     "128": {
       "id": "G-CAND-135",
-      "loc": "theme-state.js:15-45（唯一持有者、失败回亮色）、theme.js:31-42（createVuetify(mode)＋bindThemeTarget）、tokens.json 明暗色板",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段（O-07 观察挂账）。证据：E/theme 3 例（顶栏/侧栏/来源管理/日志同色、重载仍暗、暗色无亮块）＋U/theme-state 4 例＋E/account-buttons-visual 180/183（#A54438/#66509B 深色保持，触发面 topbar-theme）。缺：F13 提醒宿主（义务子句）→ @B08；方案 §7.1 未登记该子句（O-07，本回填一审裁归属）。",
-      "status": "待依赖",
-      "depends": [
-        "@B08"
-      ]
+      "loc": "src/web/shell/theme-state.js:15-45；src/web/shell/theme.js:31-42；src/web/shell/tokens.json",
+      "plan": "重启恢复最近一次明确生效的亮/暗主题；只写既有 waterfall_theme 键，缺失/非法/失败才回退亮色。",
+      "ev": "tests/unit/b05/128-theme-restart.test.mjs（3 例：深色恢复/亮色恢复/只写既有键）；tests/unit/web/theme-state.test.js:32,48",
+      "status": "已实现"
     },
     "130": {
       "id": "G-CAND-137",
@@ -321,10 +304,10 @@
     },
     "456": {
       "id": "G-CAND-477",
-      "loc": "src/web/shell/topbar-model.js:8；src/web/shell/TopBar.vue:1",
-      "plan": "浏览器仍未通过「456 下载与 S04 相邻（中间无其他项），且各自独立可点」，现有通过证据仅覆盖其他义务段。",
-      "ev": "tests/unit/download/717-download-panel-ui.test.js:10",
-      "status": "未实现"
+      "loc": "src/web/shell/topbar-model.js:7-14；src/web/shell/TopBarActions.vue:7-19",
+      "plan": "S04 仪表盘入口与下载任务入口相邻，中间不插入其他项；两项各自独立派发 action。",
+      "ev": "tests/unit/b05/456-topbar-adjacent.test.mjs（相邻差 1、六项唯一、ACTIONS v-for）；tests/e2e/shell/topbar.spec.js:47-56",
+      "status": "已实现"
     },
     "457": {
       "id": "G-CAND-478",
@@ -356,13 +339,10 @@
     },
     "461": {
       "id": "G-CAND-482",
-      "loc": "SourceButtons.vue:287-292（仅正常按钮 :hover 轻高亮）",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：E/account-buttons-states「461」尺寸/位置/边框不变、不打开主页、离开恢复。缺：来源主页真实链接 → @B12。",
-      "status": "待依赖",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/artist-panel/SourceButtons.vue:15-25,293-295；src/web/shell/tokens.json accountButtons.hover",
+      "plan": "正常来源主页按钮 hover 只做主题适配的轻微背景高亮；不改尺寸/位置/边框，不打开主页。",
+      "ev": "tests/unit/b05/461-source-button-states.test.mjs（461 hover 仅背景）；tests/integration/artist-panel/461-verified-home-link.test.mjs（已核实主页 href 全链；现行 R275 cross_link 主页证据同样直达；F-01 可信主机与 UID 边界正负例）；tests/e2e/account-buttons-states.spec.js:51",
+      "status": "已实现"
     },
     "462": {
       "id": "G-CAND-483",
@@ -373,34 +353,24 @@
     },
     "463": {
       "id": "G-CAND-484",
-      "loc": "SourceButtons.vue:290-292（:active 再深一档）",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "二审全量 r1 通过·依赖子段。证据：E/account-buttons-states「463」亮度更低、布局不位移、松开恢复、无自动确认。缺：主页真实链接 → @B12。",
-      "status": "待依赖",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/artist-panel/SourceButtons.vue:296-298；src/web/shell/tokens.json accountButtons.active",
+      "plan": "正常来源主页按钮按住期间背景比 hover 再深一档；松开恢复，不产生布局位移或自动确认。",
+      "ev": "tests/unit/b05/463-source-button-active.test.mjs（463 明暗两态 active 比 hover 更深一档）；tests/e2e/account-buttons-states.spec.js:70",
+      "status": "已实现"
     },
     "464": {
       "id": "G-CAND-485",
-      "loc": "src/web/artist-panel/SourceButtons.vue:15-25；src/web/artist-panel/ArtistRow.vue:48；src/web/artist-panel/SourceButtons.vue:50-56",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「G151左键主页与右键处理原操作保持；按钮获得自然焦点时原有可访问性不能被错误作为“持续选中”删除。」；实测锚点 src/web/artist-panel/SourceButtons.vue:15-25；src/web/artist-panel/ArtistRow.vue:48；src/web/artist-panel/SourceButtons.vue:50-56；用例 node node_modules/@playwright/test/cli.js test tests/e2e/account-buttons-states.spec.js --grep '464 无持续选中态' --reporter=line → B 组 4 passed (7.9s)，exit 0；未交付段「G151 左键打开已核实主页」归 @B12；判定：无持续选中与故障色保持有证；SourceButtons 无 href/左键，主页接入归 @B12-01（830 PF-002）。",
-      "status": "待依赖",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/web/artist-panel/SourceButtons.vue:15-25,50-56；src/web/artist-panel/ArtistRow.vue:48",
+      "plan": "主页链接按钮不新增持续选中态；故障/待确认专用状态与既有画师选择保持。",
+      "ev": "tests/unit/b05/464-source-button-no-persistent.test.mjs（464 无持续选中/故障色优先）；tests/e2e/account-buttons-states.spec.js:97",
+      "status": "已实现"
     },
     "521": {
       "id": "G-CAND-542",
-      "loc": "src/web/main.js:43；src/web/shell/theme-state.js:15-44；src/web/App.vue:10-21；src/web/shell/TopBar.vue:150-161",
-      "plan": "备：方案 v30（artifacts/B05/m3-plan.md）§5—§7 落点/裁决；义务原文 D:/tmp/b05-m3-obligations.md（机检 41 条）；判定由施工二审全量 r1 PASS/17 复核（m3-build-second-review-r1.md §3 全表）。",
-      "ev": "义务段（原文逐字）「瀑布流、S04四内页、画师侧栏、下载与数据管理、原有浮层及必要弹窗的首次/恢复主题保持一致；原顶栏七入口的第四主题切换项维持G479现行位置。」；实测锚点 src/web/main.js:43；src/web/shell/theme-state.js:15-44；src/web/App.vue:10-21；src/web/shell/TopBar.vue:150-161；用例 node node_modules/@playwright/test/cli.js test tests/e2e/shell/theme.spec.js --grep '128/1012|521 已有深色' --reporter=line → C 组 2 passed (4.7s)，exit 0；未交付段「下载与数据管理页面的首次/恢复主题一致」归 @B06+@B07；判定：顶栏/侧栏/设置/日志主题一致有证；S04 内页由全局 Vuetify 继承（未单列断言）；下载页与数据管理页未建，分别归 @B06 与 @B07-01（762、779）。",
-      "status": "待依赖",
-      "depends": [
-        "@B06",
-        "@B07"
-      ]
+      "loc": "src/web/main.js:62；src/web/shell/theme-state.js:15-44；src/web/App.vue:10-21；src/web/shell/TopBar.vue:150-161",
+      "plan": "首次无可靠偏好时默认亮色；已有明确选择时按 G135 恢复，不被首次默认覆盖。",
+      "ev": "tests/unit/b05/521-theme-first-light.test.mjs（521 启动回读先于 createVuetify，且只经 waterfall_theme 键）；tests/unit/web/theme-state.test.js:24（521 首次无偏好=亮色）；tests/unit/b05/128-theme-restart.test.mjs（缺失/非法/失败回退亮色）；tests/e2e/shell/theme.spec.js:73",
+      "status": "已实现"
     },
     "640": {
       "id": "GM-016",

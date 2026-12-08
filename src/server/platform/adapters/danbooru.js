@@ -88,6 +88,8 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
           ...postTagFacts(post),
           contentKey: post.md5 ?? null,
           originUrl: post.source ?? null,
+          previewUrl: post.preview_file_url ?? null,
+          sampleUrl: post.large_file_url ?? null,
           fileUrl: post.file_url ?? null,
           fileSize: post.file_size ?? null,
           width: post.image_width ?? null,
