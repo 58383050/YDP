@@ -990,3 +990,17 @@ M2 的 25 行 seq：**13 `in` / 12 `partial` / 0 `out`**（`artifacts/B05/m2-seq
 | 尺寸逼近上限 | `src/server/main.js` 19923 B、`platform/works/repository.js` 19819 B、`tests/integration/waterfall/view.test.js` 19732 B | 已列观察项，不判缺陷；M2 内不预拆，触限时按功能边界拆 |
 | B02/B01 未收口 | 排在 B05/B06 之后 | 属计划内，不是遗漏 |
 | 后发 SUP-01…15、REQ-D019-1…4 | 已逐条有归属，散在 B05—B13 | 收口按两段判据执行，见 `AGENTS.md` 最高要求 1 |
+
+
+## 当前派单通道（2026-12-08 更新）
+- **执行席（编码 / 整改）**：`magpie.com agy run --dangerously-skip-permissions --effort high --print`
+  ```powershell
+  $env:Path = "$env:LOCALAPPDATA\agy\bin;D:\Program Files (x86)\magpie;$env:Path"
+  $prompt = Get-Content -Raw -Encoding UTF8 <派单文件>
+  magpie.com agy run --dangerously-skip-permissions --effort high --print $prompt
+  ```
+- **审核席（独立审核 / 续接会话）**：`Cockpit.Tools` 管理的 `codex.exe`（`gpt-6.2-sol`，`model_reasoning_effort=xhigh`）
+  ```powershell
+  Get-Content -Raw <派单文件> | & "C:\Users\24964\AppData\Roaming\npm\node_modules\@agentclientprotocol\codex-acp\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe" exec [resume <session-id>] -m gpt-6.2-sol -c model_reasoning_effort=xhigh
+  ```
+- **前置校验**：派发前必须通过 `node tools/check-dispatch.mjs <派单文件>`；`run_command` 省略 `NotificationTimeoutSeconds`。

@@ -18,6 +18,17 @@ function pageKeyOf(query) {
   return raw == null || raw === '' ? null : String(raw);
 }
 
+// G-CAND-553：缩略图与样本图来自两路显示资源；未知值明确拒绝，不静默回退。
+function variantValue(raw) {
+  if (raw == null || raw === '' || raw === 'sample') return 'sample';
+  if (raw === 'thumb') return 'thumb';
+  fail(400, { error: 'invalid_variant' });
+}
+
+function variantOf(query) {
+  return variantValue(query.get('variant'));
+}
+
 export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage }) {
   // 同一 viewId 只在初开/重开时展开全视图未加载页；普通滚动不重复触发全量恢复（F01）。
   const expandedViews = new Set();
@@ -30,10 +41,11 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
       handler: async ({ params, query, res }) => {
         const workId = workIdOf(params.workId);
         const pageKey = pageKeyOf(query);
+        const variant = variantOf(query);
         if (publishedPage && !publishedPage(workId, pageKey)) fail(404, { error: 'cover_unavailable' });
         const result = query.get('localOnly') === '1'
-          ? cache.read(workId, pageKey)
-          : await generator.getCover({ workId, pageKey });
+          ? cache.read(workId, pageKey, variant)
+          : await generator.getCover({ workId, pageKey, variant });
         if (!result || result.ok === false) fail(404, { error: result?.reason ?? 'cover_unavailable' });
         res.writeHead(200, {
           'Content-Type': result.contentType,
@@ -72,6 +84,7 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
           visible: Array.isArray(body.visible) ? body.visible : [],
           imminent: Array.isArray(body.imminent) ? body.imminent : [],
           rest,
+          variant: variantValue(body.variant),
         });
       },
     },

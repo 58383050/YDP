@@ -10,13 +10,10 @@
     },
     "8": {
       "id": "G-CAND-08",
-      "loc": "tests/unit/b11/8-no-popular-pool.test.mjs",
-      "plan": "不提供来源站全站热门榜与作品池（Pool）列表／详情的独立浏览入口，也不另作后台抓取来源；保留段中的「画师来源主页直达链接」属 seq 830，已移交 @B12。",
-      "ev": "tests/unit/b11/8-no-popular-pool.test.mjs",
-      "status": "待依赖",
-      "depends": [
-        "@B12"
-      ]
+      "loc": "src/server/identity/account-homepage.js；src/server/platform/profile.js；src/server/artist-panel/query.js；src/server/artist-panel/routes.js；src/web/artist-panel/SourceButtons.vue:15-25",
+      "plan": "不提供来源站热门榜/作品池独立浏览入口，也不另作后台抓取来源；保留画师瀑布流、已管理作品卡片/详情、作品原站外链与已核实画师主页直达。",
+      "ev": "tests/unit/b11/8-no-popular-pool.test.mjs（无热门/池入口 + 保留已核实主页直达）；tests/integration/artist-panel/461-verified-home-link.test.mjs（UID 识别→面板已核实主页 href；现行 R275 cross_link 主页证据同样还原；F-01 错误主机不产出链接）",
+      "status": "已实现"
     },
     "16": {
       "id": "G-CAND-21",

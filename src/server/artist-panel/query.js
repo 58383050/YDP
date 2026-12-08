@@ -3,10 +3,12 @@
 // 账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入
 // health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
-// 144（B12 已登记移交）：账号记录无权威主页字段，本读取面不再以探活模板拼装 homepage；
-// 平台主页路径核实（G-CAND-165 PENDING / 09 缺口表 G162—G165）落地前，左键面不产生链接。
+// 144：账号记录的主页字段只取绑定证据中真实出现过的 URL（identity/account-homepage.js）；
+// cross_link 的主页核对需要平台 origin（platformBaseUrl），与 /api/identify 同源注入，不在此拼装地址；
+// 无证据时不拼装模板（Y/D 主页模板仍 PENDING），左键面保持无链接。
 import { statSync } from 'node:fs';
 import { hoverNames, searchArtists } from '../identity/names.js';
+import { verifiedHomepageUrl } from '../identity/account-homepage.js';
 import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
 import { parseIdentifyId } from '../../shared/identify-id.js';
@@ -22,7 +24,7 @@ function folderModifiedAt(folderPath) {
   }
 }
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf, artistIdsForWork } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf, artistIdsForWork, platformBaseUrl = null } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
@@ -54,6 +56,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       accountUid: account.account_uid,
       displayName: account.display_name,
       status: account.status,
+      homepageUrl: verifiedHomepageUrl(account, platformBaseUrl),
     }));
     if (health !== null) {
       accounts = accounts.map((account) => {

@@ -10,6 +10,7 @@
     "dev": "node -e \"const{spawn}=require('child_process');const a=spawn('vite',['build','--watch'],{shell:true,stdio:'inherit'});const b=spawn(process.execPath,['--watch','src/server/main.js'],{stdio:'inherit'});const stop=()=>{a.kill();b.kill();};process.on('SIGINT',stop);process.on('SIGTERM',stop);\"",
     "build": "vite build",
     "start": "node src/server/main.js",
+    "preflight:jxl": "node tools/check-jxl-decoder.mjs",
     "test": "node --test \"tests/unit/**/*.test.js\" \"tests/integration/**/*.test.js\"",
     "test:e2e": "playwright test"
   },

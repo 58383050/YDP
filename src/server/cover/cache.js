@@ -11,9 +11,10 @@ function safeKey(key) {
   return String(key).replace(KEY_SAFE_RE, '_');
 }
 
-function coverId(workId, pageKey) {
+// 变体是缓存身份的一部分：缩略图与样本图来自不同远端资源，不得互相顶替命中。
+function coverId(workId, pageKey, variant = 'sample') {
   const pk = pageKey == null || pageKey === '' ? 'single' : `p_${safeKey(pageKey)}`;
-  return `${workId}_${pk}`;
+  return `${workId}_${pk}${variant === 'thumb' ? '_thumb' : ''}`;
 }
 
 function safeUnlink(file) {
@@ -61,11 +62,11 @@ export function createCoverCache({ dataDir }) {
     }
   }
 
-  function write({ workId, pageKey = null, artistId, contentType, bytes }) {
+  function write({ workId, pageKey = null, artistId, contentType, bytes, variant = 'sample' }) {
     if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
       throw new Error('cover_bytes_required');
     }
-    const id = coverId(workId, pageKey);
+    const id = coverId(workId, pageKey, variant);
     const { binPath, metaPath } = pathsOf(id);
     const suffix = tempSuffix();
     const tmpBin = `${binPath}.part-${suffix}`;
@@ -75,6 +76,7 @@ export function createCoverCache({ dataDir }) {
       workId,
       pageKey: normPageKey,
       artistId,
+      variant,
       contentType: contentType || 'image/webp',
     };
     let binRenamed = false;
@@ -98,8 +100,15 @@ export function createCoverCache({ dataDir }) {
     }
   }
 
-  function read(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
+  // 内容身份：同一档位名被重新写入（修复）后必须变。用文件 stat 而非摘要——read 在瀑布流热路径上，
+  // 不能为标识多算一遍哈希；重写即产生新的 size 或 mtime。
+  function revisionOf(binPath) {
+    const stat = fs.statSync(binPath);
+    return `${stat.size}-${stat.mtimeMs}`;
+  }
+
+  function read(workId, pageKey = null, variant = 'sample') {
+    const id = coverId(workId, pageKey, variant);
     const { binPath, metaPath } = pathsOf(id);
     try {
       const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
@@ -108,6 +117,7 @@ export function createCoverCache({ dataDir }) {
       return {
         bytes,
         contentType: meta.contentType || 'image/webp',
+        revision: revisionOf(binPath),
       };
     } catch {
       entries.delete(id);
@@ -115,8 +125,8 @@ export function createCoverCache({ dataDir }) {
     }
   }
 
-  function has(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
+  function has(workId, pageKey = null, variant = 'sample') {
+    const id = coverId(workId, pageKey, variant);
     if (!entries.has(id)) return false;
     const { binPath } = pathsOf(id);
     if (!fs.existsSync(binPath)) {

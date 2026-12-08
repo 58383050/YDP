@@ -10,6 +10,7 @@ import {
   sniffContentType,
   isAnimatable,
   decodeProbe,
+  decodeImage,
   ANIMATABLE_EXCLUDED,
 } from '../../../src/server/image/format.js';
 import { assertOriginalAdmission, assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
@@ -25,6 +26,8 @@ import { createCoverRoutes } from '../../../src/server/cover/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { metricsOfPair, comparePair } from '../../../src/server/similarity/comparator.js';
 import { listenFree } from '../_listen.js';
+import { admitJxlDecoder } from '../../../src/server/image/jxl-decoder.js';
+import { jxlEncoderAvailable, makeNoise, makeRealJxl } from './_jxl-fixture.js';
 
 const servers = [];
 afterEach(async () => {
@@ -56,6 +59,16 @@ function makeJxlContainer(rawCodestream, padBoxBytes = 0) {
 }
 const JXL_ANIM_CONTAINER = makeJxlContainer(JXL_ANIM_CODESTREAM);
 
+// 真实静态 JXL 夹具：运行期有解码器时，正例必须是可完整解码的字节，不能用签名占位冒充。
+// 由测试用同一可执行程序现生成（生产不导出探针字节）。
+async function staticJxl(t, width = 32, height = 32, seed = 21) {
+  const capability = await admitJxlDecoder();
+  if (!capability.available || !jxlEncoderAvailable(capability.command)) {
+    assert.fail(`本机缺少可用的 libjxl 编解码器（reason=${capability.reason}）`);
+  }
+  return makeRealJxl(t, width, height, seed, capability.command);
+}
+
 function makeApng(basePng, largeTextBytes = 0) {
   // 在 IHDR（8 + 25 = 33 字节）后、首个 IDAT 前插入可选大 tEXt chunk 与标准 8 字节 acTL chunk
   const chunks = [basePng.subarray(0, 33)];
@@ -74,16 +87,6 @@ function makeApng(basePng, largeTextBytes = 0) {
   actlData.copy(actl, 8);
   chunks.push(actl, basePng.subarray(33));
   return Buffer.concat(chunks);
-}
-
-async function makeNoise(width, height, format, seed = 3) {
-  const raw = Buffer.alloc(width * height * 3);
-  for (let i = 0; i < raw.length; i += 1) raw[i] = (seed * 29 + i * 71) % 251;
-  const img = sharp(raw, { raw: { width, height, channels: 3 } });
-  if (format === 'jpeg') return img.jpeg({ quality: 85 }).toBuffer();
-  if (format === 'png') return img.png().toBuffer();
-  if (format === 'webp') return img.webp({ quality: 85 }).toBuffer();
-  return img.avif({ quality: 55 }).toBuffer();
 }
 
 test('80 五格式嗅探与静态判定：JPEG/PNG/静态 WebP/静态 AVIF/静态 JXL 准确识别且非动图', async () => {
@@ -119,10 +122,15 @@ test('80 统一解码探测与运行期能力检测：sharp 支持四格式实�
 
   const jxlSupported = Boolean(sharp.format.jxl?.input?.buffer);
   if (!jxlSupported) {
+    const runtimeDecoder = (await admitJxlDecoder()).available;
     await assert.rejects(
       () => decodeProbe(JXL_CONTAINER, { full: true }),
-      (err) => err.code === 'decoder_unavailable' && err.contentType === 'image/jxl',
-      '运行期 sharp/libvips 无 libjxl 时必须如实报告 decoder_unavailable，不得误判为 NOT_IMAGE',
+      (err) => (runtimeDecoder
+        ? err.code === 'download_undecodable'
+        : err.code === 'decoder_unavailable' && err.contentType === 'image/jxl'),
+      runtimeDecoder
+        ? '运行期解码器存在时坏字节必须归入不可解码，不得误报能力缺失'
+        : '运行期 sharp/libvips 无 libjxl 且无运行期解码器时必须如实报告 decoder_unavailable',
     );
   }
 });
@@ -173,7 +181,7 @@ test('80 APNG 与动画 JXL 动图排除：静态 PNG/JXL 放行，APNG 与动�
   await assert.rejects(() => metricsOfPair(JXL_ANIM_CODESTREAM, staticPng), (err) => err.code === ANIMATABLE_EXCLUDED);
 
   // 高清预览 /api/preview/hd：APNG 与动画 JXL 返回 415，静态 PNG 与静态 JXL 返回 200
-  const byWork = new Map([[1, apng], [2, JXL_ANIM_CODESTREAM], [3, JXL_ANIM_CONTAINER], [4, staticPng], [5, JXL_CODESTREAM]]);
+  const byWork = new Map([[1, apng], [2, JXL_ANIM_CODESTREAM], [3, JXL_ANIM_CONTAINER], [4, staticPng], [5, await staticJxl(t)]]);
   const hd = createHdFetcher({
     factsOf: (workId) => ({ workId, pageKey: null, relPath: String(workId), versions: [] }),
     priority: { pick: () => 'Y' },
@@ -229,13 +237,13 @@ test('80 原字节与原扩展名安全保存：五格式 writeOriginal 不转�
   }
 });
 
-test('80 真实 HTTP 高清预览 /api/preview/hd：五格式（含 JXL/AVIF）返回 200 与实际 Content-Type 原字节', async () => {
+test('80 真实 HTTP 高清预览 /api/preview/hd：五格式（含 JXL/AVIF）返回 200 与实际 Content-Type 原字节', async (t) => {
   const payloads = new Map([
     [1, { bytes: await makeNoise(48, 48, 'jpeg'), type: 'image/jpeg' }],
     [2, { bytes: await makeNoise(48, 48, 'png'), type: 'image/png' }],
     [3, { bytes: await makeNoise(48, 48, 'webp'), type: 'image/webp' }],
     [4, { bytes: await makeNoise(48, 48, 'avif'), type: 'image/avif' }],
-    [5, { bytes: JXL_CONTAINER, type: 'image/jxl' }],
+    [5, { bytes: await staticJxl(t, 48, 48, 23), type: 'image/jxl' }],
   ]);
 
   const upstream = http.createServer((req, res) => {
@@ -331,9 +339,10 @@ test('80 真实 HTTP 封面 /api/cover 与相似度消费：四可解码格式�
     assert.equal(comparePair(metrics), 'match', `${fmt} 同图相似度应判 match`);
   }
   if (!sharp.format.jxl?.input?.buffer) {
+    const runtimeDecoder = (await admitJxlDecoder()).available;
     await assert.rejects(
       () => metricsOfPair(JXL_CONTAINER, JXL_CONTAINER),
-      (err) => err.code === 'decoder_unavailable',
+      (err) => (runtimeDecoder ? err.code === 'download_undecodable' : err.code === 'decoder_unavailable'),
     );
   }
 });
@@ -354,3 +363,20 @@ test('80 唯一格式权威收敛：preview/download/restore/cover/similarity �
   assert.equal(/formatMap/.test(coverSrc), false, 'cover/fetcher 不得保留第二套 formatMap');
   assert.match(simSrc, /from '\.\.\/image\/format\.js'/);
 });
+
+// F-08：文件入口与缓冲入口共用同一准入分类；解码成功结果必带 input，不留二次解码分支；
+// 结果根不得与 meta 重复携带 contentType。
+test('80 图像准入分类与解码结果各只有一处表示', async () => {
+  const formatSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/image/format.js'), 'utf8');
+  assert.equal((formatSrc.match(/function classifyImageSource/g) ?? []).length, 1, '准入分类唯一实现');
+  assert.match(formatSrc, /classifyImageSource\(bufferSource\(buf\)\)/, '缓冲入口消费同一分类');
+  assert.match(formatSrc, /withFileSource\(filePath, classifyImageSource\)/, '文件入口消费同一分类');
+  assert.equal(/function classifySource\b/.test(formatSrc), false, '文件入口不得另定义一套动图/非图取舍');
+
+  const coverSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/cover/fetcher.js'), 'utf8');
+  assert.equal(/await decodeImage\(bytes\)/.test(coverSrc), false, '封面成功结果已含 input，不得留二次解码分支');
+
+  const decoded = await decodeImage(await makeNoise(16, 16, 'png'));
+  assert.deepEqual(Object.keys(decoded).sort(), ['input', 'meta'], '解码结果不得在根上重复携带 contentType');
+});
+

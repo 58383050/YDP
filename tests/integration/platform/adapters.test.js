@@ -19,6 +19,7 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
       {
         id: 9001, md5: 'md5a', file_url: 'https://pximg.net/img-original/…/777_p1.jpg',
         sample_url: 'https://yande.re/sample/9001.jpg',
+        preview_url: 'https://yande.re/preview/9001.jpg',
         tags: 't1 t2', width: 1200, height: 1800,
         source: 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg',
       },
@@ -35,7 +36,8 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
   });
   assert.equal(works.works[0].sourcePid, '9001');
   assert.equal(works.works[0].contentKey, 'md5a');
-  assert.equal(works.works[0].coverUrl, 'https://yande.re/sample/9001.jpg');
+  assert.equal(works.works[0].sampleUrl, 'https://yande.re/sample/9001.jpg');
+  assert.equal(works.works[0].previewUrl, 'https://yande.re/preview/9001.jpg');
   assert.equal(works.works[0].fileUrl, 'https://pximg.net/img-original/…/777_p1.jpg');
   assert.equal(works.works[0].originUrl, 'https://pximg.net/img-original/img/2026/01/01/777_p1.jpg', 'origin_url 原文含 _pN 不转写');
   assert.deepEqual(works.works[0].tags, ['t1', 't2']);

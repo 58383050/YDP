@@ -62,12 +62,12 @@ test('532 F06 前端共享读面读取五个现役键，写后通过同一读面
     }
   });
   assert.deepEqual(await readDisplayPrefs(), {
-    layoutMode: 'masonry', justifiedBaseWidth: 340, showResolution: false,
+    layoutMode: 'masonry', justifiedBaseWidth: 340, thumbSample: false, showResolution: false,
     fullImagePreload: false, preloadCount: 1,
   });
-  assert.equal(calls.length, 5);
-  assert.equal(new Set(calls).size, 5);
-  assert.ok(!calls.includes('waterfall_thumb_sample'));
+  assert.equal(calls.length, 6);
+  assert.equal(new Set(calls).size, 6);
+  assert.ok(calls.includes('waterfall_thumb_sample'));
   assert.equal(await writeDisplayPref('preloadCount', 5), 5);
   await assert.rejects(writeDisplayPref('preloadCount', 6), /HTTP 400/);
   assert.equal((await readDisplayPrefs()).preloadCount, 5);

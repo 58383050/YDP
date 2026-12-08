@@ -66,10 +66,10 @@
     },
     "80": {
       "id": "G-CAND-86",
-      "loc": "src/server/image/format.js:155; src/server/image/format.js:316; src/server/image/format.js:368; src/server/image/format.js:375; src/server/download/size-admission.js:24; src/server/download/writer.js:93; src/server/preview/hd.js:45; src/server/cover/fetcher.js:148; src/server/similarity/comparator.js:97; src/server/library/naming.js:24",
-      "plan": "B06 M5 整改 T2：JPEG/PNG/静态 WebP/静态 AVIF 全链闭环且按完整块/箱偏移排除 APNG（含 >64 KiB 大元数据）与动画 JXL（含 >64 KiB 大容器）；静态 JXL 已交付嗅探/原字节保存/高清预览与运行期能力如实探测，缺口＝当前运行期 sharp@0.34.0（sharp-win32-x64 / libvips 8.16.1）未编入 libjxl 解码器，JXL 尺寸准入解码/本地封面缩放/相似度解码段按 BATCH_PLAN §6.1 标为未实现，待更换含 libjxl 的 sharp 构建后闭环。",
-      "ev": "tests/integration/image/80-static-formats-chain.test.js; tests/integration/image/77-static-avif-chain.test.js",
-      "status": "未实现"
+      "loc": "src/server/image/format.js:306-317,363-385,404-411,434-450；src/server/image/jxl-decoder.js:6-47,49-88；src/server/main.js:57-66；src/server/download/size-admission.js:24；src/server/download/writer.js:93；src/server/preview/hd.js:91-139；src/server/cover/fetcher.js:101-139,253-266；src/server/similarity/comparator.js:97-110；src/server/library/naming.js:38；tools/check-jxl-decoder.mjs；package.json scripts.start/preflight:jxl；docs/jxl-runtime.md:12-21",
+      "plan": "JPEG/PNG/静态 WebP/静态 AVIF/静态 JXL 全链闭环；JXL 在 sharp 无 libjxl 时经 ffmpeg/libjxl 适配器解码，原字节保存/高清预览不经转码；npm start、preflight:jxl 与桌面入口（启动R275.bat → main.js）共用同一真实解码准入，缺失时不进入正常运行态；npm start 不预跑预检，恢复模式在准入之前完成引导；文件入口一次分类供动图策略、能力选择、JXL 整读与流式装配消费。",
+      "ev": "tests/integration/image/80-static-formats-chain.test.js（8 例：嗅探/原字节保存/高清预览/封面/相似度/APNG 与动画 JXL 排除/唯一格式权威/准入分类与解码结果单一表示）；tests/integration/image/80-static-jxl-chain.test.js（静态 JXL 全链；坏字节=download_undecodable 502；解码器缺失=decoder_unavailable；显式 R275_JXL_DECODER 在 System32 PATH 下通过）；tests/integration/image/80-desktop-entry-jxl.test.mjs（桌面入口缺失=非 0 退出且不发就绪地址；可用=就绪+HTTP 200；F-03 npm start 在解码器缺失时仍进入数据库恢复模式 /api/health=db_corrupt）；tests/integration/image/80-file-entry-single-pass.test.mjs（F-08 文件入口同一文件只打开一次、只嗅探一次头部；JXL 适配不重走分类）；tools/check-jxl-decoder.mjs（运行依赖预检）；node --test tests/integration/image/80-static-formats-chain.test.js tests/integration/image/80-static-jxl-chain.test.js tests/integration/image/80-desktop-entry-jxl.test.mjs tests/integration/image/80-file-entry-single-pass.test.mjs → 16 passed，exit 0",
+      "status": "已实现"
     },
     "83": {
       "id": "G-CAND-89",

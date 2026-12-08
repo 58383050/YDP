@@ -59,6 +59,7 @@ export default {
     angle: { type: Number, default: 0 }, // REQ-D019-1 实时角度（单一事实 rotation-model rotationState）
     eager: { type: Boolean, default: true },
     showResolution: Boolean,
+    thumbSample: Boolean,
   },
   data() {
     return {
@@ -81,6 +82,9 @@ export default {
       if (next && !this.coverUrl && !this.coverLoading && !this._isDestroyed) {
         this.loadCover();
       }
+    },
+    thumbSample() {
+      if (!this._isDestroyed) this.loadCover();
     },
   },
   mounted() {
@@ -144,7 +148,7 @@ export default {
       this.rotateForeground = null;
       let needRefetch = false;
       try {
-        const blob = await fetchCoverBlob(this.card);
+        const blob = await fetchCoverBlob(this.card, { sample: this.thumbSample });
         if (seq !== this.coverSeq || this._isDestroyed) return;
         this.coverFailed = !blob;
         if (!blob) {

@@ -12,20 +12,34 @@ function idOf(params) {
   return id;
 }
 
+// 503 / G-CAND-524：补回卡显示的既有缓存与瀑布流默认写入口径一致——优先默认缩略档 thumb，
+// 其次 sample。可用性＝实际读得出（与 /api/cover?localOnly=1 同一 cache.read），
+// 清单报告的顺序即卡片尝试的顺序；读不出的档不得挡住下一档。
+// 每档带缓存内容身份 revision：档位名不变而字节被修复时，卡片必须能重新尝试同一档。
+const COVER_VARIANTS = Object.freeze(['thumb', 'sample']);
+
+export function coverThumbnailVariantsOf(cache) {
+  return ({ workId, pageKey }) =>
+    COVER_VARIANTS.flatMap((variant) => {
+      const hit = cache.read(workId, pageKey, variant);
+      return hit ? [{ variant, revision: hit.revision }] : [];
+    });
+}
+
 export function createRestoreRoutes({
   missing,
   service,
   pending,
   artistNameOf = () => null,
-  thumbnailAvailableOf = () => false,
+  thumbnailVariantsOf = () => [],
   assertSaveOpen = () => {},
 }) {
-  // 503：清单事实之上补卡片展示字段（画师名、是否已有缓存封面）；二者不参与缺图判定。
+  // 503：清单事实之上补卡片展示字段（画师名、可读缓存变体）；二者不参与缺图判定。
   function missingItems() {
     return missing.items().map((item) => ({
       ...item,
       artistName: artistNameOf(item.artistId),
-      thumbnailAvailable: thumbnailAvailableOf(item),
+      thumbnailVariants: thumbnailVariantsOf(item),
     }));
   }
 

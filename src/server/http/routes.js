@@ -35,7 +35,7 @@ import { previewVersionOf } from '../preview/version.js';
 import { createLifecycleRoutes } from '../lifecycle/routes.js';
 import { createMiscSearchRoutes } from '../misc-search/routes.js';
 import { createDownloadRoutes } from '../download/routes.js';
-import { createRestoreRoutes } from '../restore/routes.js';
+import { createRestoreRoutes, coverThumbnailVariantsOf } from '../restore/routes.js';
 import { createCoverRoutes } from '../cover/routes.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
@@ -177,9 +177,11 @@ export function createRoutes(services, hooks) {
     ...createIdentifyRoutes({ repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient }),
     ...createLibraryRoutes({ services: library }),
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
-    // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
+    // 144（B12 已登记移交）：读取面不拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对，
+    // 与 /api/identify 取同一平台 origin（config.platformBaseUrl）。
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
+      platformBaseUrl: services.identifyBaseUrl,
       crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
       artistIdsForWork: library.repo.artistIdsForWork,
       folderPathOf: (artistId) => {
@@ -261,8 +263,8 @@ export function createRoutes(services, hooks) {
       ? createRestoreRoutes({
           ...download.restore,
           artistNameOf: (artistId) => repo.currentName(artistId),
-          // 503：只问既有缓存有没有，不触发生成或远程取图。
-          thumbnailAvailableOf: ({ workId, pageKey }) => cover?.cache.has(workId, pageKey) ?? false,
+          // 503：只问既有缓存读不读得出，不触发生成或远程取图；清单顺序即卡片尝试顺序。
+          ...(cover && { thumbnailVariantsOf: coverThumbnailVariantsOf(cover.cache) }),
           assertSaveOpen: () => library.pathConfig.gate.assertNotMigrating(),
         })
       : []),

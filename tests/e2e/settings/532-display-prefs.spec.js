@@ -40,8 +40,8 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(resolution.locator('.v-input--switch--inset')).toBeVisible();
     await resolution.getByText('显示图片尺寸').click();
     const sample = drawer.getByTestId('waterfall_thumb_sample');
-    await expect(sample).toHaveText('样本图：待封面样本变体供货接入');
-    await expect(sample.locator('input, button')).toHaveCount(0);
+    await expect(sample.locator('.v-input--switch--inset')).toBeVisible();
+    await expect(sample.getByText('缩略图使用样本大图')).toBeVisible();
     const preload = drawer.getByTestId('waterfall_full_img_preload');
     await expect(preload.locator('.v-input--switch--inset')).toBeVisible();
     await preload.getByText('详情页预加载').click();
@@ -79,7 +79,7 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(cards.first().getByTestId('card-resolution')).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     await toggle.click();
-    await expect(sample).toHaveText('样本图：待封面样本变体供货接入');
+    await expect(sample.locator('.v-input--switch--inset')).toBeVisible();
     await expect(count).toHaveValue('2');
 
     const save = drawer.getByTestId('display-prefs-save');

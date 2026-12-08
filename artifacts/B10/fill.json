@@ -45,10 +45,10 @@
     },
     "515": {
       "id": "G-CAND-536",
-      "loc": "src/web/shell/settings-extension/SourcePrioritySection.vue:26；src/server/platform/priority.js:91；src/server/platform/works/metadata.js:64",
-      "plan": "保存事务及回滚已运行。取消或保存后清掉待处理离开确认的浏览器用例两次超时。",
-      "ev": "tests/integration/settings/515-save-takes-effect.test.mjs:13；tests/e2e/settings/515-guarded-history.spec.js:3；tests/e2e/settings/515-priority-save.spec.js:3；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
-      "status": "未实现"
+      "loc": "src/web/shell/settings-extension/SourcePrioritySection.vue:26-27,63-80,92-201；src/web/shell/settings-extension/ExtensionOverlay.vue:60-115；src/server/platform/priority.js:91",
+      "plan": "三套来源优先级先改草稿，只有「保存更改」成功才统一生效；取消恢复上次保存值；有未保存草稿离开时提醒，标签切换/关闭不静默提交或丢弃。",
+      "ev": "tests/integration/settings/515-save-takes-effect.test.mjs:13（保存事务）；tests/unit/b10/515-priority-draft-guard.test.mjs（草稿/取消/离开提醒）；tests/unit/b10/515-leave-guard.test.mjs（4 例：切标签/关闭提醒、留下与继续）；tests/e2e/settings/515-guarded-history.spec.js:3",
+      "status": "已实现"
     },
     "516": {
       "id": "G-CAND-537",
@@ -94,21 +94,17 @@
     },
     "532": {
       "id": "G-CAND-553",
-      "loc": "src/server/platform/ui-pref-catalog.js:35; src/web/shell/SettingsDrawer.vue:37; src/web/waterfall/display-prefs-api.js:14; src/web/waterfall/WaterfallPage.vue:219; src/web/waterfall/WaterfallMasonry.vue:135; src/web/waterfall/WaterfallMasonry.vue:210; src/web/waterfall/WaterfallCard.vue:24; src/web/waterfall/PreviewDialog.vue:202",
-      "plan": "六键服务端持久化已交付。五项现役偏好经同一读面生效，切列后保留原可视锚点，横向基准宽驱动卡片 CSS。样本图实际取图待 @B06/@B12 封面样本变体供货，抽屉仅显示待接入态。",
-      "ev": "tests/integration/settings/532-display-prefs.test.mjs; tests/unit/web/532-display-pref-contract.test.mjs; tests/unit/web/532-justified-layout.test.mjs; tests/e2e/settings/532-display-prefs.spec.js; tests/e2e/settings/532-layout-remediation.spec.js; tests/e2e/waterfall/preview.spec.js（694）",
-      "status": "待依赖",
-      "depends": [
-        "B06",
-        "B12"
-      ]
+      "loc": "src/server/platform/ui-pref-catalog.js:45；src/web/shell/SettingsDrawer.vue:43-47；src/web/waterfall/display-prefs-api.js:4；src/web/waterfall/WaterfallPage.vue:33,382-386；src/web/waterfall/WaterfallMasonry.vue:24,51；src/web/waterfall/WaterfallCard.vue:62,151；src/web/waterfall/cover-api.js:4-9,28-44；src/server/platform/adapters/yandere.js:140-141；src/server/platform/adapters/danbooru.js:91-92；src/server/cover/fetcher.js:101-139,164-182,253-266；src/server/cover/cache.js:15-18；src/server/cover/generator.js:7-9；src/server/cover/routes.js:22-30",
+      "plan": "六项显示偏好经同一读面全局生效；isThumbSampleUrl 由抽屉开关控制，默认缩略图取 preview 资源、开启后取 sample 资源，两路各用独立缓存身份，所有来源共用同一封面生成器。",
+      "ev": "tests/integration/settings/532-thumb-sample.test.mjs（4 例：偏好持久化/路由变体/真实 preview↔sample 资源切换与缓存分离/卡片与排程 variant 链路）；tests/integration/settings/532-display-prefs.test.mjs；tests/integration/platform/adapters.test.js（Y/D 适配器输出 previewUrl/sampleUrl）；tests/integration/migration/503-cached-thumbnail-only.test.js（默认 thumb 写入被补回清单同一变体读取，证明变体身份贯穿既有消费者）；tests/e2e/settings/532-display-prefs.spec.js",
+      "status": "已实现"
     },
     "533": {
       "id": "G-CAND-554",
-      "loc": "src/web/shell/settings-extension/ExtensionOverlay.vue:11; src/web/shell/settings-extension/DataSection.vue:3",
-      "plan": "取消或保存草稿后清掉待处理的离开确认，浏览器用例两次超时。",
-      "ev": "tests/e2e/settings/533-extension-tabs.spec.js:3；tests/e2e/settings/515-priority-save.spec.js；tests/e2e/settings/530-nested-escape.spec.js:3",
-      "status": "未实现"
+      "loc": "src/web/shell/settings-extension/ExtensionOverlay.vue:11-40,60-115",
+      "plan": "最高层扩展设置以顶部横向一级标签切换账号管理、来源优先级、数据管理；切标签只改变可见分区，不自动执行写操作。",
+      "ev": "tests/unit/b10/533-extension-tabs.test.mjs（3 例：三标签顺序/只切可见/键盘焦点）；tests/unit/b10/515-leave-guard.test.mjs（切标签先提醒、继续才切换）；tests/e2e/settings/533-extension-tabs.spec.js:3",
+      "status": "已实现"
     },
     "534": {
       "id": "G-CAND-555",
