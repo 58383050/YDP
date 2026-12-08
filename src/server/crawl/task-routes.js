@@ -88,11 +88,12 @@ export function createTaskRoutes({ view, prefs, db, onPrefUpdated = () => {} }) 
 
 // 组合根唯一装配点：统计口径经 settlement→counters 单一权威，视图只读，prefs 唯一写者。
 // main.js 只加一行 spread，避免把装配细节铺进近 20 KB 的组合根（§14.2 预拆）。
-export function createTaskServices({ db, repository, listVersions, artistName, clock, onPrefUpdated }) {
+export function createTaskServices({ db, repository, listVersions, artistName, clock, onPrefUpdated, accountsOf }) {
   const settlement = createSettlement({ repository, listVersions });
   const counters = createCounters({ repository, settlement });
   return createTaskRoutes({
-    view: createTaskView({ db, repository, counters, artistName, clock }),
+    // 139/140/141（F-08）：逐 UID 访问状态只读画师真实账号行，与抓取执行同一身份源。
+    view: createTaskView({ db, repository, counters, artistName, clock, accountsOf }),
     prefs: createUiPrefs(db),
     db,
     onPrefUpdated,

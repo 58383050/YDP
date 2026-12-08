@@ -1,5 +1,9 @@
 import { stage } from './scheduler.js';
 import { createPublishing } from './publishing.js';
+import { processedFact, exhaustedFact } from './source-progress.js';
+import { createFetchFacts } from './fetch-facts.js';
+import { pixivDetailFact } from './pixiv-detail-fact.js';
+import { abortArtist } from './abort-artist.js';
 // 执行编排（seq 615/621/626/632/1032/1033/1038 落点 E；方案 §8.2/§8.3）。
 // 职责：任务执行循环（取数→统一准入→候选→逐对配对→进度持久化）、任务调度 drain、
 // 重扫队列执行编排（626 等增量、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
@@ -37,13 +41,18 @@ export function createEngine({
   const publishing = createPublishing({ repository, gates, rounds, isImportPending });
 
   // recordFetcher 为 P 走授权身份与端口池，为 D/Y 走各自的固定出口。
-  async function fetchRecordsFor(account) {
+  // onCatalog：P 的候选 ID 列表一取得即回报（候选总数是独立于逐作品详情的真实事实）。
+  async function fetchRecordsFor(account, options = {}) {
     if (account.platform === 'P') {
       const auth = authorization();
-      if (!auth) throw new Error('no_credential');
-      return fetchRecords('P', account.accountUid, auth.accountUid);
+      // 137/139：未发请求的失败如实保留具体原因键（不写成通用取数失败，也不冒充列表证据）。
+      if (!auth) throw Object.assign(new Error('no_credential'), { reason: 'no_credential' });
+      return fetchRecords('P', account.accountUid, auth.accountUid, options);
     }
-    return fetchRecords(account.platform, account.accountUid, undefined, { catalogTag: account.catalogTag });
+    return fetchRecords(account.platform, account.accountUid, undefined, {
+      catalogTag: account.catalogTag,
+      ...options,
+    });
   }
 
   // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
@@ -68,20 +77,22 @@ export function createEngine({
         repository.recordPageFact({ taskId: task.id, workId: result.workId, ts: clock(), kind: 'page_facts_known' });
       }
     });
-    if (result.result === 'revisited') {
-      // 637/GM-325：revisited＝不重算「已完成」的项，但必要配对尚未成功的必须继续重试。
-      // 跳过与发布的唯一同口径判据＝该记录最新相似度回执（跨轮，crawl_task_event kind='pair'
-      // 唯一表示）：最新回执成功才整条跳过；失败/缺失回执照常进候选/配对并落新回执。
-      // 配对记录（pairs.findRecord）命中不构成跳过依据——有记录≠已成功（B05/B06 注入面语义不可预支）。
-      if (repository.hasSuccessfulPairReceipt({ source: record.source, sourcePid: record.sourcePid })) return;
-    }
-    // 261-09/10 写盘/落库阶段（save）：候选登记（repository.recordWork）失败标注 save。
-    await stage('save', () => gates.submitCandidate({
+    // 136：本轮真实检查过的作品＝本轮登记行。revisited 作品同样被真实检查（准入比对已完成），
+    // 必须留在检查数里；但已成功配对的旧作不得重新成为本轮发布候选——检查事实（checked）与
+    // 发布候选（candidate）用不同 release_state 表示，发布集合仍按作品身份跨轮去重。
+    // 637/GM-325：跳过与发布的唯一同口径判据＝该记录最新相似度回执（跨轮，crawl_task_event
+    // kind='pair' 唯一表示）：最新回执成功才整条跳过；失败/缺失回执照常进候选/配对并落新回执。
+    // 配对记录（pairs.findRecord）命中不构成跳过依据——有记录≠已成功（B05/B06 注入面语义不可预支）。
+    const alreadyPaired = result.result === 'revisited'
+      && repository.hasSuccessfulPairReceipt({ source: record.source, sourcePid: record.sourcePid });
+    // 261-09/10 写盘/落库阶段（save）：登记（repository.recordWork）失败标注 save。
+    await stage('save', () => (alreadyPaired ? gates.recordChecked : gates.submitCandidate)({
       roundId: task.round_id,
       source: record.source,
       workId: result.workId,
       artistId: task.artist_id,
     }));
+    if (alreadyPaired) return;
     // 1038：确认作品真实尺寸（响应自带逐作品/逐页尺寸事实）并通过统一准入后，
     // 才处理封面候选与相似度配对；无任何尺寸事实的记录不进配对。
     const firstSizedPage = record.pages?.findIndex((page) => page.resolution != null) ?? -1;
@@ -140,13 +151,25 @@ export function createEngine({
     const round = repository.getRound(task.round_id);
     const accounts = accountsOf(task.artist_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
+    // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
+    // 事实只描述「本轮真实发生了什么」：取到多少条、处理到哪、是否走完、取数结果与观测时刻；
+    // 不据此推算任何统计数（计数口径仍只在 counters.js）。
+    const state = {
+      account: progress.account ?? 0,
+      record: progress.record ?? 0,
+      facts: { ...(progress.facts ?? {}) },
+    };
+    const persist = (patch = {}) => stage('save', () => repository.updateTask(task.id, {
+      progressJson: JSON.stringify({ ...state, ...patch }),
+    }));
+    const facts = createFetchFacts({ clock, persist, state });
     try {
       // 轮次置 running 是确定落库写点，纳入唯一 try 并标 save（R5-B01）。
       if (round && round.status === 'open') await stage('save', () => repository.setRoundStatus(round.id, 'running'));
-      for (let a = progress.account; a < accounts.length; a += 1) {
+      for (let a = state.account; a < accounts.length; a += 1) {
         // 719：移除画师时由 abortForArtist 落 failed_terminal，循环须在下一观测点退出。
         if (repository.getTask(task.id).status === 'failed_terminal') return;
-        const start = a === progress.account ? progress.record : 0;
+        const start = a === state.account ? state.record : 0;
         // 341—347/362—364/383：批次参与身份＝真实对该来源发起抓取（新增 0 仍算参与；
         // 未参与不入列）。只登记身份，不在此计新增（口径唯一权威＝counters.js）。
         if (round != null) {
@@ -158,7 +181,25 @@ export function createEngine({
           }));
         }
         // 261-09/10 抓取取数阶段（crawl）：拉取记录失败标注 crawl。
-        const records = await stage('crawl', () => fetchRecordsFor(accounts[a]));
+        const factKey = facts.keyOf(accounts[a]);
+        let records;
+        // 137：本轮列表接口是否真的到达（候选 ID 已回报）；失败时证据只认这一事实。
+        let catalogSeen = false;
+        try {
+          records = await stage('crawl', () => fetchRecordsFor(accounts[a], {
+            // 137：候选 ID 列表一取得即是本轮真实事实（候选总数），不等逐作品详情全部返回；
+            // 详情仍在途时如实显示「已取得候选、已处理 0」，而不是整段未知。
+            onCatalog: (illustIds) => {
+              catalogSeen = true;
+              return facts.catalog(factKey, illustIds);
+            },
+          }));
+        } catch (err) {
+          // 取数失败也是本轮真实事实：如实记录后按原路径失败（不改失败语义）。
+          await facts.failed(factKey, accounts[a].platform, err, { catalogSeen });
+          throw err;
+        }
+        await facts.fetched(factKey, accounts[a].platform, records);
         await stage('save', () => {
           repository.appendTaskEvent({
             taskId: task.id, ts: clock(), kind: 'source_fetched', detail: { source: accounts[a].platform },
@@ -166,20 +207,31 @@ export function createEngine({
           for (const record of records) {
             if (record.onlineValidDetail !== undefined) repository.appendTaskEvent({
               taskId: task.id, ts: clock(), kind: 'p_valid_detail',
-              detail: { sourcePid: record.onlineValidDetail ? record.sourcePid : null },
+              detail: pixivDetailFact(record),
             });
           }
         });
         for (let r = start; r < records.length; r += 1) {
           // D019-3 插队点＝作品步进边界：先持久化进度，再问调度器是否让位；
           // 让位时当前进行中作品已抓完（上一轮步进已推进游标），本作品待接续后重跑。
-          await stage('save', () => repository.updateTask(task.id, { progressJson: JSON.stringify({ account: a, record: r }) }));
+          state.account = a;
+          state.record = r;
+          await persist();
           const current = repository.getTask(task.id);
           if (current.status === 'failed_terminal') return;
           if (scheduler.atBoundary(current)) return;
           await processRecord(task, records[r]);
-          await stage('save', () => repository.updateTask(task.id, { progressJson: JSON.stringify({ account: a, record: r + 1 }) }));
+          state.record = r + 1;
+          state.facts[factKey] = processedFact(state.facts[factKey], {
+            processed: r + 1, cursor: records[r].sourcePid,
+          });
+          await persist();
         }
+        // 该账号本轮取数已走完（不是「整个任务完成」）：遍历结束只对这一来源成立。
+        state.account = a;
+        state.record = records.length;
+        state.facts[factKey] = exhaustedFact(state.facts[factKey], { processed: records.length });
+        await persist();
       }
       // R5-B01：complete（任务置 done）与 afterTask（发布/结算/关轮）同属确定落库写点，
       // 纳入唯一 try；complete 整体标 save，afterTask 逐处核后仅把函数体内真实写各自标 save，
@@ -287,27 +339,11 @@ export function createEngine({
     }
   }
 
-  // 719（GM-088）：移除画师时终止该画师未完成抓取与重扫排队；范围只限该画师，已完成不动。
-  // 只经仓储既有导出（listTasksByStatus/updateTask/listRescanByStatus/updateRescan）落库，
-  // 不新增第二条写路径——635 负向断言要求 crawl 仓储不提供排除/跳过类写面。
-  const UNFINISHED_TASK_STATES = ['queued', 'running', 'yielding', 'failed_retryable'];
-  const UNFINISHED_RESCAN_STATES = ['queued', 'running', 'failed_retryable'];
-
-  function abortForArtist(artistId) {
-    let abortedTasks = 0;
-    for (const task of repository.listTasksByStatus(UNFINISHED_TASK_STATES)) {
-      if (task.artist_id !== artistId) continue;
-      repository.updateTask(task.id, { status: 'failed_terminal' });
-      abortedTasks += 1;
-    }
-    let abortedRescans = 0;
-    for (const entry of repository.listRescanByStatus(UNFINISHED_RESCAN_STATES)) {
-      if (entry.artist_id !== artistId) continue;
-      repository.updateRescan(entry.id, { status: 'done' });
-      abortedRescans += 1;
-    }
-    return { abortedTasks, abortedRescans };
-  }
-
-  return { executeTask, runTasks, enqueueRescan, abortForArtist, onCoverReady };
+  return {
+    executeTask,
+    runTasks,
+    enqueueRescan,
+    abortForArtist: (artistId) => abortArtist({ repository, artistId }),
+    onCoverReady,
+  };
 }

@@ -50,8 +50,15 @@ test('639 手动重扫运行中：同期增量新作品并入该重扫轮次，�
   const rescanRound = rounds[rounds.length - 1];
   assert.equal(rescanRound.kind, 'full-rescan');
   const works = crawl.db.prepare('SELECT * FROM crawl_work WHERE round_id = ?').all(rescanRound.id);
-  assert.equal(works.length, 1, '已收录旧作 revisited 不重复登记（只补缺漏）');
-  assert.equal(crawl.gates.releaseSet(rescanRound.id).length, 1, '扫描完成达门槛后共同发布');
+  // 136/G-CAND-143：本轮真实检查过的作品都留在本轮登记里（旧作 revisited 也在其中），
+  // 但已成功配对的旧作只记 checked，不重新进入本轮发布集合；它仍以首轮发布事实存在，
+  // 瀑布流按作品身份跨轮去重，卡片不会重复。
+  assert.equal(works.length, 2, '旧作 revisited 与新作都计入本轮检查事实');
+  assert.equal(crawl.gates.releaseSet(rescanRound.id).length, 1, '扫描完成达门槛后发布本轮新作');
+  const releasedWorks = new Set(crawl.repository.listRoundIds().flatMap(
+    (roundId) => crawl.gates.releaseSet(roundId).map((row) => row.work_id),
+  ));
+  assert.equal(releasedWorks.size, 2, '旧作仍以首轮发布事实在流，跨轮去重后两件作品都可见');
   assert.equal(crawl.repository.getRescan(crawl.db.prepare('SELECT id FROM rescan_queue').get().id).status, 'done');
 });
 

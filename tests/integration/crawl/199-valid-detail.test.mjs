@@ -37,7 +37,7 @@ test('199 counts complete online P details once per PID, excluding cached and in
 });
 
 
-test('199 cached-only P round reports a known zero without a new work row', async (t) => {
+test('199 cached-only P round reports a known zero while the re-checked work stays in the round check count', async (t) => {
   const crawl = setupCrawl(t);
   const { repository, rounds, scheduler } = crawl;
   const record = { source: 'P', sourcePid: '7', pages: [{ resolution: '10x20' }], onlineValidDetail: false };
@@ -56,11 +56,19 @@ test('199 cached-only P round reports a known zero without a new work row', asyn
   input = record;
   const second = await run();
   assert.notEqual(second.id, first.id);
-  assert.deepEqual(repository.listWorksByRound(second.id), []);
+  // 136/G-CAND-143：本轮真实检查过的作品必须留在本轮登记里（revisited 也是检查事实），
+  // 否则该来源「实际检查」会退化为未知；它不新增保留数（先前已登记），也不重新进入
+  // 本轮发布集合——旧作已在首轮发布，第二轮只记 checked。
+  const secondWorks = repository.listWorksByRound(second.id);
+  assert.equal(secondWorks.length, 1);
+  assert.equal(secondWorks[0].release_state, 'checked');
   const counters = createCounters({
     repository, settlement: createSettlement({ repository, listVersions: createVersions(crawl.db).listByWork }),
   });
-  assert.equal(counters.roundMetrics(second.id).sources.P?.validDetail, 0);
+  const secondMetrics = counters.roundMetrics(second.id);
+  assert.equal(secondMetrics.sources.P?.validDetail, 0);
+  assert.equal(secondMetrics.sources.P?.checked, 1);
+  assert.equal(secondMetrics.sources.P?.retained, 0);
   assert.equal(repository.listRoundStats(second.id)[0].snapshot.artists[1].sources.P.validDetail, 0);
 });
 

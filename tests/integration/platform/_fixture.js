@@ -96,8 +96,12 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         return;
       }
       const tags = state.illustTags?.[m[1]] ?? ['風景'];
+      const body = { id: m[1], userId: '777', tags: { tags: tags.map((t) => ({ tag: t })) } };
+      if (!state.omitIllustPageCount) {
+        body.pageCount = state.illustPageCounts?.[m[1]] ?? state.illustPages?.[m[1]]?.length;
+      }
       res.writeHead(state.illustStatus?.[m[1]] ?? 200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ body: { id: m[1], userId: '777', pageCount: state.illustPageCounts?.[m[1]] ?? state.illustPages?.[m[1]]?.length, tags: { tags: tags.map((t) => ({ tag: t })) } } }));
+      res.end(JSON.stringify({ body }));
       return;
     }
     m = /^\/ajax\/illust\/(\d+)\/pages$/.exec(u.pathname);

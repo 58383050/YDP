@@ -196,7 +196,12 @@ test('SUP-05/D019-3 一次 runTasks 内完成插队与接续：低档在作品�
   assert.deepEqual(fetched, ['u2', 'u1', 'u2'], '接续仍按账号取数（与 621 同语义），游标跳过已完成作品');
   assert.deepEqual(paired, ['90', '10', '11', '12'], '高档先完成，低档从让位边界接续且不重配对已完成作品');
   assert.equal(paired.filter((p) => p === '10').length, 1, '让位前未配对的作品不丢失、让位后不重复配对');
-  assert.equal(crawl.repository.getTask(low.id).progress_json, JSON.stringify({ account: 0, record: 3 }), '进度游标落在末尾');
+  const lowProgress = JSON.parse(crawl.repository.getTask(low.id).progress_json);
+  assert.deepEqual(
+    { account: lowProgress.account, record: lowProgress.record },
+    { account: 0, record: 3 },
+    '进度游标落在末尾',
+  );
 });
 
 test('637/GM-325 配对记录存在但相似度失败的内容未变作品仍必须重试：记录命中不构成跳过、成功后落回执入流', async () => {
@@ -270,7 +275,12 @@ test('SUP-05/D019-3 高档结束后立即接续让位任务：档3仍在排队�
     '接续次序：A 首作品 → H → A 剩余作品（先于 C）→ C；不重配对已完成作品',
   );
   assert.deepEqual(fetched, ['u2', 'u1', 'u2', 'u3'], 'A 接续重取账号列表、游标跳过已完成作品（621 同语义）');
-  assert.equal(A.progress_json, JSON.stringify({ account: 0, record: 3 }), '进度游标落在末尾');
+  const aProgress = JSON.parse(A.progress_json);
+  assert.deepEqual(
+    { account: aProgress.account, record: aProgress.record },
+    { account: 0, record: 3 },
+    '进度游标落在末尾',
+  );
 });
 
 test('engine 出网守卫：crawl 域源码无直接网络原语，出网只经注入取数链（adapter→http-get 唯一通道）', () => {

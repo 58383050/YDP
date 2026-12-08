@@ -31,8 +31,14 @@ export function createCounters({ repository, settlement }) {
   // 级完整/部分收录作品数（跨源以 work.id 为唯一去重基底）、新增页身份集合（页级去重基底
   // ＝work:page）与未知清单。
   function withValidDetail(sources, roundIds, artistId) {
-    const count = repository.countValidPixivDetails?.(roundIds, artistId);
-    if (count != null) sources.P = { ...sources.P, validDetail: count };
+    // 199/203：P 详情三项事实同源（同一事件流、同一查询），未知项不附加、不以 0 代。
+    const facts = repository.pixivDetailFacts?.(roundIds, artistId);
+    if (facts == null) return sources;
+    const known = {};
+    if (facts.validDetail != null) known.validDetail = facts.validDetail;
+    if (facts.basicDetail != null) known.basicDetail = facts.basicDetail;
+    if (facts.pageInfo != null) known.pageInfo = facts.pageInfo;
+    if (Object.keys(known).length > 0) sources.P = { ...sources.P, ...known };
     return sources;
   }
 

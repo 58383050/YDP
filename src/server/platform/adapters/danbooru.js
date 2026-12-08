@@ -6,6 +6,7 @@ import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
+import { workIdOf } from './booru-work-id.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
@@ -63,29 +64,35 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         const res = await getJson(`/posts.json?${q}`, egress);
         if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
         if (!Array.isArray(res.body)) return { ok: false, outcome: 'read_failed', works: [] };
-        list.push(...res.body);
+        // 135：目录页任一条目没有正整数作品 id＝本轮无法证明目录已取全，不得写库或报遍历结束。
+        for (const post of res.body) {
+          const sourcePid = post != null && typeof post === 'object' && !Array.isArray(post)
+            ? workIdOf(post.id)
+            : null;
+          if (fullCatalog && sourcePid === null) return { ok: false, outcome: 'read_failed', works: [] };
+          list.push({ post, sourcePid });
+        }
         if (!fullCatalog || res.body.length < limit) break;
         // Danbooru's before-ID cursor avoids the numbered-page limit.
-        const oldest = res.body.at(-1)?.id;
-        if (!Number.isSafeInteger(oldest) || oldest <= 0 || oldest >= boundary) {
-          return { ok: false, outcome: 'read_failed', works: [] };
-        }
+        // 正整数身份已由上一段逐条保证，这里只判分页游标必须严格变小。
+        const oldest = Number(list.at(-1).sourcePid);
+        if (!(oldest < boundary)) return { ok: false, outcome: 'read_failed', works: [] };
         boundary = oldest;
         q.set('page', `b${oldest}`);
       }
       return {
         ok: true,
         outcome: 'ok',
-        works: list.map((p) => ({
-          sourcePid: String(p.id),
-          ...postTagFacts(p),
-          contentKey: p.md5 ?? null,
-          originUrl: p.source ?? null,
-          fileUrl: p.file_url ?? null,
-          fileSize: p.file_size ?? null,
-          width: p.image_width ?? null,
-          height: p.image_height ?? null,
-          postedAt: toPostedAtMs(p.created_at, 'iso'),
+        works: list.map(({ post, sourcePid }) => ({
+          sourcePid: sourcePid ?? '',
+          ...postTagFacts(post),
+          contentKey: post.md5 ?? null,
+          originUrl: post.source ?? null,
+          fileUrl: post.file_url ?? null,
+          fileSize: post.file_size ?? null,
+          width: post.image_width ?? null,
+          height: post.image_height ?? null,
+          postedAt: toPostedAtMs(post.created_at, 'iso'),
         })),
       };
     },

@@ -22,7 +22,11 @@ import { createRestoreWiring } from '../../../src/server/wiring/restore-domain.j
 export const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 export async function until(done) {
-  for (let i = 0; i < 800 && !done(); i += 1) await tick();
+  for (let i = 0; i < 800 && !done(); i += 1) {
+    await tick();
+    // 真实传输/编码在 libuv 线程池完成，纯 setImmediate 连转会在结果回来前耗尽轮次。
+    if (i % 10 === 9) await new Promise((resolve) => setTimeout(resolve, 2));
+  }
 }
 
 export const NOT_IMAGE = Buffer.from('<html>blocked</html>');
@@ -45,6 +49,7 @@ export function restoreFixture(t, { transfer, cards = [], artists = 1 } = {}) {
   let service = null;
   let deferred = null;
   let wake = () => {};
+  let activeCount = () => 0;
   const resolveCard = async (card) => {
     const page = /^p(\d+)$/.exec(card.pageKey ?? '')?.[1] ?? '0';
     return {
@@ -97,11 +102,18 @@ export function restoreFixture(t, { transfer, cards = [], artists = 1 } = {}) {
     runEpoch: 1,
     onUnreadable: restore.pending.intake,
     onTaskSettled: () => restore.pending.onTaskSettled(),
+    observeActivity: (fn) => {
+      activeCount = fn;
+    },
   });
   wake = runner.wake;
   runner.start();
   t.after(async () => {
-    await until(() => repo.listTasks().every((task) => !['pending', 'running'].includes(task.status)));
+    await until(
+      () =>
+        activeCount() === 0 &&
+        repo.listTasks().every((task) => !['pending', 'running'].includes(task.status)),
+    );
     db.close();
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });

@@ -101,7 +101,8 @@ test('1098 P pages share one work request; Y uses the matching post only and ret
       const id = url.searchParams.get('tags').slice(3);
       const tags = { one: 'artist', alias: 'artist', unrelated: 'artist' };
       if (id === '64') return [200, { posts: [{ id: 65, tags: 'one' }], tags }];
-      const post = { id, tags: id === '62' ? 'one' : 'one alias' };
+      // 真实 /post.json 的作品 id 是 JSON 数字；假站点按查询号回包时同样给数字。
+      const post = { id: Number(id), tags: id === '62' ? 'one' : 'one alias' };
       return [200, { posts: [post, { id: 65, tags: 'unrelated' }], tags }];
     }
     if (url.pathname === '/artist.json') return [200, [{ id: 620, name: url.searchParams.get('name') }]];

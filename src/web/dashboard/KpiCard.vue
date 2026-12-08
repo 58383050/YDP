@@ -5,10 +5,11 @@
     class="kc"
     :class="{ 'kc--flash': flash, 'kc--narrow': narrow }"
     :data-key="kpi.key"
-    data-testid="batch-kpi-card"
+    :data-size="size"
+    :data-testid="`${kind}-kpi-card`"
   >
-    <div class="kc__value" data-testid="batch-kpi-value">{{ display }}</div>
-    <div class="kc__label" data-testid="batch-kpi-label">{{ kpi.label }}</div>
+    <div class="kc__value" :data-testid="`${kind}-kpi-value`">{{ display }}</div>
+    <div class="kc__label" :data-testid="`${kind}-kpi-label`">{{ kpi.label }}</div>
   </div>
 </template>
 
@@ -22,6 +23,9 @@ export default {
     kpi: { type: Object, required: true }, // { key, label, unit, value }
     flash: { type: Boolean, default: false },
     narrow: { type: Boolean, default: false },
+    // 219：同一张卡构件供批次总览与 P 成果主展示层复用；只改归属与字号，不另造卡。
+    kind: { type: String, default: 'batch' },
+    size: { type: String, default: 'normal' },
   },
   computed: {
     // 439/442：数值与单位同一行紧邻；未知态只显示「未知/待核实」、不附单位。
@@ -54,6 +58,9 @@ export default {
   line-height: 1.2;
   /* 449：极端值允许换行兜底，不截位/不藏逗号/不横向溢出。 */
   overflow-wrap: anywhere;
+}
+.kc[data-size='primary'] .kc__value {
+  font-size: 28px;
 }
 /* 449：窄屏且整数过长时优先有下限地缩小字号，保持数值与单位同行。 */
 .kc--narrow .kc__value {

@@ -6,11 +6,17 @@
 // markScanComplete({artistId}) 逐画师入待发布集合 gate_pending；整轮空闲时再全体入待发布并置
 // settling → 相似度回执满足必要检索要求后 applySimilarity 翻转 released/partial_released。
 // 未过门槛（相似度失败）的行停留在 gate_pending 继续自动重试（637），不入流、不人工排除（635）。
+// 136：已成功配对的既有作品本轮只记 checked（真实检查事实），不进候选/待发布/发布集合。
 export function createGates({ repository, clock }) {
   return {
     // 636(2)：扫描/检索期间仅保存候选——不提前成卡。同轮同源同作品唯一（repository 去重）。
     submitCandidate({ roundId, source, workId, artistId }) {
       return repository.recordWork({ roundId, source, workId, artistId, releaseState: 'candidate', now: clock() });
+    },
+
+    // 136：本轮真实检查过的既有作品（已成功配对）——保留检查事实，不产生发布候选。
+    recordChecked({ roundId, source, workId, artistId }) {
+      return repository.recordWork({ roundId, source, workId, artistId, releaseState: 'checked', now: clock() });
     },
 
     // 636/CLOSING-27：该画师扫描完毕即入待发布集合（GM-138 不阻塞其他画师）；

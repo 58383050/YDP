@@ -3,6 +3,7 @@
 // 136/138/139/203/209/322 等「原版无可靠事实」的指标一律 null＝未知，不以 0／估算／游标差填充。
 // 面向用户的固定用词不在本文件表示——载荷只回状态键与数值，文案归 web/dashboard/labels.js。
 import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';
+import { projectSourceProgress } from './source-progress.js';
 
 const ATTENTION_STATUSES = ['queued', 'running', 'yielding', 'failed_retryable'];
 // 内部常量：无跨模块消费者，不对外导出（E12：公开面必须有调用方）。
@@ -25,7 +26,7 @@ function sortHistoryRounds(rows) {
   return [...rows].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0) || b.roundId - a.roundId);
 }
 
-export function createTaskView({ db, repository, counters, artistName, clock }) {
+export function createTaskView({ db, repository, counters, artistName, clock, accountsOf = () => [] }) {
   // 132 卡片数量＝本轮该画师真实在册的 crawl_work 行数；同轮只读一次后按画师过滤。
   const worksOf = (cache, roundId, artistId) => {
     if (!cache.has(roundId)) cache.set(roundId, repository.listWorksByRound(roundId));
@@ -110,27 +111,29 @@ export function createTaskView({ db, repository, counters, artistName, clock }) 
       const recoveredChains = new Set(
         timeline.filter((e) => e.kind === 'recovery' && e.chainId != null).map((e) => e.chainId),
       );
-      const sourceProgress = sourceKeys.map((key) => ({
-        key,
-        main: isMainSource(key),
-        ...(key === 'P' ? { validDetail: metSource(key)?.validDetail ?? null } : {}),
-        checked: snapSource(key)?.checked ?? null,
-        retained: metSource(key)?.retained ?? null,
-        cursor: null,
-        boundary: null,
-        candidates: null,
-        processed: null,
-        done: null,
-        aggregateState: 'unknown',
-        reason: null,
-        evidence: null,
-        checkedAt: null,
-        uidStates: [],
-        // 290/294/295（E07）：只有「未确认恢复」的真实失败才算当前异常——同链已有恢复事件时
-        // 旧采样不得继续冒充当前确证异常；无 chainId 的失败无法配对恢复，仍如实计为未恢复。
-        hasAnomaly: timeline.some((e) => e.kind === 'failure' && e.source === key
-          && (e.chainId == null || !recoveredChains.has(e.chainId))),
-      }));
+      // 290/294/295（E07）：只有「未确认恢复」的真实失败才算当前异常——同链已有恢复事件时
+      // 旧采样不得继续冒充当前确证异常；无 chainId 的失败无法配对恢复，仍如实计为未恢复。
+      const anomalySources = new Set(sourceKeys.filter((key) => timeline.some(
+        (e) => e.kind === 'failure' && e.source === key && (e.chainId == null || !recoveredChains.has(e.chainId)),
+      )));
+      const stats = {};
+      for (const key of sourceKeys) {
+        stats[key] = {
+          checked: snapSource(key)?.checked ?? null,
+          retained: metSource(key)?.retained ?? null,
+          validDetail: key === 'P' ? metSource(key)?.validDetail ?? null : null,
+          basicDetail: key === 'P' ? metSource(key)?.basicDetail ?? null : null,
+          pageInfo: key === 'P' ? metSource(key)?.pageInfo ?? null : null,
+        };
+      }
+      const sourceProgress = projectSourceProgress({
+        sourceKeys,
+        isMain: isMainSource,
+        accounts: accountsOf(task.artist_id),
+        facts: (task.progress_json ? JSON.parse(task.progress_json) : null)?.facts ?? {},
+        stats,
+        anomalies: anomalySources,
+      });
 
       // 313—319/433（E08/315）：来源卡＝三项摘要；完整详情另带来源级完整/部分作品数、
       // 已重复图片页与待确认图片页数（同一 counters 判定），使「完整来源详情」不再只是

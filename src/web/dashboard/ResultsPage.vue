@@ -15,6 +15,9 @@
     :data-page-count="data.pageCount"
   >
     <div ref="scroller" class="rp__scroll" data-testid="results-scroll">
+      <!-- 219（SC03=A）：P 成果主展示层在批次总览之前，突出新增PID合计/新收录图片。 -->
+      <PixivKpiCards :pixiv="data.overview.pixiv" />
+
       <BatchKpiCards
         :kpis="data.overview.kpis"
         :verified-at="data.overview.verifiedAt"
@@ -74,6 +77,7 @@
 
 <script>
 import BatchKpiCards from './BatchKpiCards.vue';
+import PixivKpiCards from './PixivKpiCards.vue';
 import ResultsSearchBar from './ResultsSearchBar.vue';
 import ResultsSourceFilter from './ResultsSourceFilter.vue';
 import ResultsArtistGroups from './ResultsArtistGroups.vue';
@@ -109,7 +113,7 @@ function emptyData() {
     pageCount: 0,
     sourceOptions: [],
     // 243-04/SR-B06：首屏无数据时三项如实就位为未知态，交由 BatchKpiCards 显示未知文案。
-    overview: { kpis: [], verifiedAt: null, scope: null, caliber: null, sources: [] },
+    overview: { kpis: [], pixiv: null, verifiedAt: null, scope: null, caliber: null, sources: [] },
     groups: [],
   };
 }
@@ -117,7 +121,9 @@ function emptyData() {
 export default {
   name: 'ResultsPage',
   mixins: [createResultsToasts()],
-  components: { BatchKpiCards, ResultsSearchBar, ResultsSourceFilter, ResultsArtistGroups, NewArtistToasts },
+  components: {
+    BatchKpiCards, PixivKpiCards, ResultsSearchBar, ResultsSourceFilter, ResultsArtistGroups, NewArtistToasts,
+  },
   directives: { scrollVisibility },
   data() {
     return {

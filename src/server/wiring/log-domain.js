@@ -17,6 +17,8 @@ export function createLogWiring({ db, clock, crawlRepo, listVersions, identityRe
     repository: crawlRepo,
     counters: createCounters({ repository: crawlRepo, settlement }),
     artistName: (id) => identityRepo.currentName(id),
+    // 141/142：逐 UID 访问状态只读画师真实账号行（与抓取执行同一身份源，不另建账号表）。
+    accountsOf: (artistId) => identityRepo.listAccounts(artistId),
     clock,
   });
   const logDiagnostics = createDiagnostics({

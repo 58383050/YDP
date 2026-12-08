@@ -59,9 +59,10 @@ import TaskRoundSummary from './TaskRoundSummary.vue';
 import { createOtherSourcesState, createMainSourceOpen } from './other-sources-state.js';
 import { toggleLastRoundSource, lastRoundSourceAfterTaskSwitch } from './task-state.js';
 import {
-  sourceDetailFields, SOURCE_LABELS, SOURCE_ID_LABEL, LAST_ROUND_METRICS, LAST_ROUND_DETAIL_FIELDS, TASK_UNKNOWN,
+  SOURCE_LABELS, SOURCE_ID_LABEL, LAST_ROUND_METRICS, LAST_ROUND_DETAIL_FIELDS, TASK_UNKNOWN,
   ROUND_DETAIL_OPEN, ROUND_DETAIL_CLOSE,
 } from './labels.js';
+import { sourceDetailFields } from './source-labels.js';
 
 export default {
   name: 'TaskLastRound',

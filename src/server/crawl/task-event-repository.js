@@ -13,6 +13,43 @@ export function createTaskEventRepository({ one, all, run }) {
     }
     return [...latest.values()];
   }
+
+  // 199/203（MP03=C）：本轮 P 详情事实。每个 PID 只取最新一条观测（一个 PID 只计一个基本详情）；
+  // basicDetail＝基本详情成立数，pageInfo＝这些 PID 的逐页必要信息完成度（4/5 不得写成 5/5）。
+  // 页总数或分子不可靠（pagesPending / 旧事件无该字段）时 pageInfo 如实为 null（未知）。
+  function pixivDetailFacts(roundIds, artistId) {
+    const marks = roundIds.map(() => '?').join(', ');
+    const rows = all(
+      `SELECT e.detail_json AS detail
+         FROM crawl_task_event e JOIN crawl_task t ON t.id = e.task_id
+        WHERE t.round_id IN (${marks}) AND (? IS NULL OR t.artist_id = ?)
+          AND e.kind = 'p_valid_detail'
+        ORDER BY e.id`,
+      ...roundIds, artistId, artistId,
+    ).map((row) => JSON.parse(row.detail));
+    if (rows.length === 0) return { validDetail: null, basicDetail: null, pageInfo: null };
+    const pidOf = (detail) => detail.pid ?? detail.sourcePid ?? null;
+    const latest = new Map();
+    for (const detail of rows) {
+      const pid = pidOf(detail);
+      if (pid != null) latest.set(pid, detail);
+    }
+    const completePids = new Set(rows.filter((detail) => detail.sourcePid != null).map((detail) => detail.sourcePid));
+    const basicKnown = rows.some((detail) => detail.basic !== undefined);
+    const basicPids = [...latest.values()].filter((detail) => detail.basic === true);
+    let pageInfo = null;
+    if (basicPids.length > 0 && basicPids.every((detail) => Number.isInteger(detail.pagesTotal))) {
+      pageInfo = {
+        complete: basicPids.reduce((sum, detail) => sum + (detail.pagesComplete ?? 0), 0),
+        total: basicPids.reduce((sum, detail) => sum + detail.pagesTotal, 0),
+      };
+    }
+    return {
+      validDetail: completePids.size,
+      basicDetail: basicKnown ? basicPids.length : null,
+      pageInfo,
+    };
+  }
   return {
     appendTaskEvent({ taskId, ts, kind, detail }) {
       const info = run(
@@ -48,19 +85,7 @@ export function createTaskEventRepository({ one, all, run }) {
       }
       return ids;
     },
-    countValidPixivDetails(roundIds, artistId) {
-      const marks = roundIds.map(() => '?').join(', ');
-      // A detail observation with a null PID confirms zero successes for that record.
-      const { n, known } = one(
-        `SELECT COUNT(DISTINCT json_extract(e.detail_json, '$.sourcePid')) AS n,
-                COUNT(*) AS known
-           FROM crawl_task_event e JOIN crawl_task t ON t.id = e.task_id
-          WHERE t.round_id IN (${marks}) AND (? IS NULL OR t.artist_id = ?)
-            AND e.kind = 'p_valid_detail'`,
-        ...roundIds, artistId, artistId,
-      );
-      return known ? n : null;
-    },
+    pixivDetailFacts,
     listTaskEvents(taskId) {
       return all('SELECT * FROM crawl_task_event WHERE task_id = ? ORDER BY id', taskId).map((e) => ({
         ...e,

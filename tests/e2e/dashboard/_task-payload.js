@@ -86,7 +86,7 @@ function detailFor(id, { emptyHistory = false, withOther = false, olderRoundOthe
     round: { id: 10 + id, batchId: 'cur', kind: 'scheduled', status: 'running', startedAt: NOW - 2 * HOUR, endedAt: null },
     // Y 有可信异常 → 290 首次打开进度组自动展开 Y（Y>P>D）。
     sourceProgress: [
-      source('Y', { checked: 10, retained: 4, hasAnomaly: true, uidStates: [{ uid: 7, state: 'ok' }] }),
+      source('Y', { checked: 10, retained: 4, hasAnomaly: true, uidStates: [{ uid: 7, state: 'active' }] }),
       source('P', { checked: 8, retained: 2 }),
       source('D', {}),
       ...(withOther ? [source('K', { checked: 3, retained: 1 }), source('Q', { checked: 1 })] : []),

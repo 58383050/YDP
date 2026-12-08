@@ -63,24 +63,42 @@ function localizedIndices(names) {
 }
 
 export function createNameOrder() {
-  const orderOf = process.platform === 'win32' ? windowsIndices : localizedIndices;
+  const windows = process.platform === 'win32';
   // One snapshot per route instance, including in-flight reads of the same names.
-  // @state-holder panel-name-order — last full panel name snapshot and its rank promise.
+  // @state-holder panel-name-order — last host-ordered name snapshot and its rank promise.
+  // 只有宿主排序助手的成功结果可长期缓存；进程内替代序是宿主不可用时的临时降级，
+  // 解析后即失效，宿主恢复后同一名称序列必须重新按唯一权威口径排序（PF-116/GM-137）。
   let last;
   return async (rows) => {
     if (rows.length < 2) return rows.map((_, index) => index);
     const names = rows.map(({ name }) => String(name));
     const key = JSON.stringify(names);
     if (last?.key === key) return last.ranks;
-    const ranks = Promise.resolve(orderOf(names)).then((order) => {
-      const byIndex = [];
-      order.forEach((index, rank) => { byIndex[index] = rank; });
-      return byIndex;
-    }).catch((error) => {
-      if (last.ranks === ranks) last = undefined;
-      throw error;
-    });
+    let usedFallback = false;
+    const ranks = Promise.resolve()
+      // 宿主排序助手（Windows Shell 自然序）不可用时（进程创建失败/超时），读取面仍须可用：
+      // 退回本文件的进程内自然序，不让整个画师侧栏变成 500（F-08 全量门禁失败的根因）。
+      .then(() => (windows ? windowsIndices(names) : localizedIndices(names)))
+      .catch(() => {
+        usedFallback = true;
+        return localizedIndices(names);
+      })
+      .then((order) => {
+        const byIndex = [];
+        order.forEach((index, rank) => { byIndex[index] = rank; });
+        return byIndex;
+      })
+      .catch((error) => {
+        if (last?.ranks === ranks) last = undefined;
+        throw error;
+      });
     last = { key, ranks };
+    // 替代序不得成为后续读取的权威快照：本次降级结果照常返回给当前请求，
+    // 解析后清掉缓存，使下一次同名读取重新尝试宿主排序助手。
+    ranks.then(
+      () => { if (usedFallback && last?.ranks === ranks) last = undefined; },
+      () => {},
+    );
     return ranks;
   };
 }

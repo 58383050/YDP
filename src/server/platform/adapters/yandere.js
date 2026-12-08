@@ -8,6 +8,7 @@
 import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
+import { workIdOf } from './booru-work-id.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -65,56 +66,92 @@ export function createMoebooruClient({ origin, headers }) {
 
   return {
     origin,
-    async fetchPosts({ tags, pid, limit = 20, egress } = {}) {
-      const q = new URLSearchParams();
-      q.set('api_version', '2');
-      q.set('include_tags', '1');
-      if (tags) q.set('tags', tags);
-      if (pid != null) q.set('pid', String(pid));
-      q.set('limit', String(limit));
-      const res = await getJson(`/post.json?${q}`, egress);
-      if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
-      // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
-      // 正文既非数组也无 posts 数组＝协议不兼容；空数组是合法协议下的空结果，两者不得混为一谈。
-      const list = Array.isArray(res.body) ? res.body : Array.isArray(res.body?.posts) ? res.body.posts : null;
-      if (list === null) return { ok: true, outcome: res.outcome, shape: 'invalid', works: [] };
-      const queryTypes = !Array.isArray(res.body) && res.body?.tags && typeof res.body.tags === 'object'
-        ? res.body.tags
-        : null;
+    async fetchPosts({ tags, page: startPage, limit = 20, egress, fullCatalog = false } = {}) {
+      // 135：整账号目录（fullCatalog）按原件 searchURI 的 page 参数逐页取到短页为止；
+      // 「遍历结束」因此有真实依据，不再把一页 20 条当成全部目录。
+      // 原件站点配置不声明 paginate，默认 'page'（第 1 页起，见冻结原件 :6044-6052、:6623）。
+      // 非目录查询保持单页行为与既有请求形状。
+      // 每页作品连同该页 tags 分类表一起收集：分页不得用末页分类覆盖前面页的归属
+      //（GM-209 seq 604 / GM-309 seq 609：真实标签分类随作品出料，缺失不冒充 general）。
+      const entries = [];
+      const seen = new Set();
+      let shape = 'array';
+      let outcome = 'ok';
+      for (let page = startPage ?? 1; ; page += 1) {
+        const q = new URLSearchParams();
+        q.set('api_version', '2');
+        q.set('include_tags', '1');
+        if (tags) q.set('tags', tags);
+        if (startPage != null || fullCatalog) q.set('page', String(page));
+        q.set('limit', String(limit));
+        const res = await getJson(`/post.json?${q}`, egress);
+        if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
+        // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
+        // 正文既非数组也无 posts 数组＝协议不兼容；空数组是合法协议下的空结果，两者不得混为一谈。
+        const list = Array.isArray(res.body) ? res.body : Array.isArray(res.body?.posts) ? res.body.posts : null;
+        // 135：整账号目录任一页协议不兼容＝本轮无法证明目录已取全，不得写成遍历结束；
+        // 单页查询沿用既有 shape:'invalid' 结果，由调用方决定。
+        if (list === null) {
+          if (fullCatalog) return { ok: false, outcome: 'read_failed', works: [] };
+          return { ok: true, outcome: res.outcome, shape: 'invalid', works: [] };
+        }
+        shape = Array.isArray(res.body) ? 'array' : 'wrapped';
+        const pageTypes = !Array.isArray(res.body) && res.body?.tags && typeof res.body.tags === 'object'
+          ? res.body.tags
+          : null;
+        outcome = res.outcome;
+        // 只并入本页新增作品；整页重复＝该站不按 page 翻页，无法证明目录已取全。
+        // 135：目录页出现不可解析条目（null/非对象/无正整数 id）＝本页不能作为遍历结束依据，
+        // 短页只对「每一条都可解析」的页成立，不得以原始数组长度把损坏页写成完成。
+        const fresh = [];
+        for (const post of list) {
+          const sourcePid = post != null && typeof post === 'object' && !Array.isArray(post)
+            ? workIdOf(post.id)
+            : null;
+          if (fullCatalog && sourcePid === null) return { ok: false, outcome: 'read_failed', works: [] };
+          if (sourcePid !== null) {
+            if (seen.has(sourcePid)) continue;
+            seen.add(sourcePid);
+          }
+          fresh.push({ post, types: pageTypes, sourcePid });
+        }
+        entries.push(...fresh);
+        if (!fullCatalog || list.length < limit) break;
+        if (fresh.length === 0) return { ok: false, outcome: 'read_failed', works: [] };
+      }
       // 作品身份只认正整数 id：缺 id / null 不得字符串化成 'null'/'undefined' 冒充身份；
       // 非对象条目（含 null）是协议不兼容，交调用方结构化拒绝，不在映射里抛 TypeError。
-      const works = list
-        .filter((p) => p != null && typeof p === 'object' && !Array.isArray(p))
-        .map((p) => {
-          const { tags: names, tagTypes } = tagFactsOf(p.tags, queryTypes);
+      const works = entries
+        .filter(({ post }) => post != null && typeof post === 'object' && !Array.isArray(post))
+        .map(({ post, types, sourcePid }) => {
+          const { tags: names, tagTypes } = tagFactsOf(post.tags, types);
           const artistTag = names.find((tag) => tagTypes[tag] === 'artist')
             ?? names.find((tag) => tag.startsWith('artist:'))?.slice('artist:'.length)
             ?? '';
-          const id = Number(p.id);
           return {
-            sourcePid: Number.isInteger(id) && id > 0 ? String(p.id) : '',
+            sourcePid: sourcePid ?? '',
             artistTag,
-            contentKey: p.md5 ?? null,
-            originUrl: p.source ?? null,
+            contentKey: post.md5 ?? null,
+            originUrl: post.source ?? null,
             ...(names.length > 0 ? { tags: names } : {}),
             ...(Object.keys(tagTypes).length > 0 ? { tagTypes } : {}),
-            width: p.width ?? null,
-            height: p.height ?? null,
-            coverUrl: p.sample_url || null,
-            fileUrl: p.file_url ?? null,
-            fileSize: p.file_size ?? null,
+            width: post.width ?? null,
+            height: post.height ?? null,
+            coverUrl: post.sample_url || null,
+            fileUrl: post.file_url ?? null,
+            fileSize: post.file_size ?? null,
             variants: [
-              { type: 'jpeg', url: p.jpeg_url ?? null, size: p.jpeg_file_size ?? null, width: p.jpeg_width ?? null, height: p.jpeg_height ?? null },
+              { type: 'jpeg', url: post.jpeg_url ?? null, size: post.jpeg_file_size ?? null, width: post.jpeg_width ?? null, height: post.jpeg_height ?? null },
             ].filter((v) => v.url),
-            postedAt: toPostedAtMs(p.created_at, 'seconds'),
+            postedAt: toPostedAtMs(post.created_at, 'seconds'),
           };
         });
       return {
         ok: true,
-        outcome: res.outcome,
-        shape: Array.isArray(res.body) ? 'array' : 'wrapped',
+        outcome,
+        shape,
         works,
-        invalidPost: works.length !== list.length || works.some((work) => work.sourcePid === ''),
+        invalidPost: works.length !== entries.length || works.some((work) => work.sourcePid === ''),
       };
     },
     // 冻结原件 getPostDetail：同一 id: 查询带 api_version=2&include_tags=1，取名字→分类表。
@@ -128,7 +165,7 @@ export function createMoebooruClient({ origin, headers }) {
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, tags: {} };
       const { posts, tags = {} } = res.body ?? {};
       if (!verifyId) return { ok: true, outcome: res.outcome, tags };
-      const matches = Array.isArray(posts) ? posts.filter((post) => String(post?.id) === String(id)) : [];
+      const matches = Array.isArray(posts) ? posts.filter((post) => workIdOf(post?.id) === String(id)) : [];
       if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
       const [post] = matches;
       return {

@@ -3,6 +3,8 @@
 // 组件不内联第二份文案（同一事实单处表示，最高要求 5）。
 // 服务端聚合（port-observer-query.js）只产出状态键，本文件承载键→用词映射。
 
+import { formatVerifiedAt } from './format.js';
+
 // 269/270：四内页正式名称（一对一内容映射，不得替换为网络监控/任务进度/收录成果/程序状态）。
 export const TABS = [
   { key: 'ports', label: '端口监控' },
@@ -290,28 +292,6 @@ export const TASK_LIST_EMPTY = '暂无匹配任务';
 export const TASK_FILTER_LABEL = '状态筛选';
 export const TASK_ID_LABEL = '任务';
 export const ROUND_ID_LABEL = '轮次';
-// 135—142/262：来源进度字段（原版无可靠事实一律显示未知，不以 0／估算／游标差填充；
-// key/uidStates.hasAnomaly 是结构键不是面向用户字段，不在此列）。
-export function sourceDetailFields(fields, source) {
-  return Object.hasOwn(source, 'validDetail')
-    ? { ...fields, validDetail: '成功取得有效详情的作品数' }
-    : fields;
-}
-
-export const SOURCE_FIELDS = Object.freeze({
-  checked: '实际检查',
-  retained: '筛选后保留',
-  cursor: '当前游标',
-  boundary: '本轮边界',
-  candidates: '候选总数',
-  processed: '已处理',
-  done: '完成数',
-  aggregateState: '来源可用状态',
-  reason: '可证实原因',
-  evidence: '证据',
-  checkedAt: '核对时间',
-});
-export const SOURCE_UID_STATES = '逐 UID 访问状态';
 // 313—319/201—211：最近一轮 YID/PID/DID 来源卡指标（未知不填 0）
 export const LAST_ROUND_METRICS = Object.freeze({
   newCount: '新增收录',

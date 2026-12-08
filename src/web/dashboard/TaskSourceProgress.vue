@@ -28,12 +28,12 @@
       <div v-if="expandedKey === s.key" class="tsp__body" :data-testid="`task-source-body-${s.key}`">
         <div v-for="(label, k) in sourceFields(s)" :key="k" class="tsp__field" data-testid="task-source-field">
           <span class="tsp__field-label">{{ label }}</span>
-          <span class="tsp__field-value" :data-testid="`task-source-value-${k}`">{{ fieldText(s[k]) }}</span>
+          <span class="tsp__field-value" :data-testid="`task-source-value-${k}`">{{ display(s, k) }}</span>
         </div>
         <!-- 141：逐 UID 访问状态只列真实项；无真实项如实显示未知，不编造 UID 行。 -->
         <div class="tsp__field" data-testid="task-source-uid">
           <span class="tsp__field-label">{{ SOURCE_UID_STATES }}</span>
-          <span class="tsp__field-value">{{ uidText(s.uidStates) }}</span>
+          <span class="tsp__field-value" data-testid="task-source-value-uidStates">{{ uidStateText(s.uidStates) }}</span>
         </div>
       </div>
     </div>
@@ -57,10 +57,10 @@ import { createOtherGroupOpen, createMainSourceOpen } from './other-sources-stat
 import {
   initialSourceOpen, toggleSource, progressSourceAfterTaskSwitch, sourceAfterNewAnomaly,
 } from './task-state.js';
+import { SOURCE_LABELS, SOURCE_ID_LABEL, SOURCE_ANOMALY } from './labels.js';
 import {
-  sourceDetailFields, SOURCE_LABELS, SOURCE_ID_LABEL, SOURCE_ANOMALY, SOURCE_STATE_UNKNOWN,
-  SOURCE_FIELDS, SOURCE_UID_STATES,
-} from './labels.js';
+  sourceDetailFields, SOURCE_FIELDS, SOURCE_UID_STATES, sourceFieldText, uidStateText, pixivImpactText,
+} from './source-labels.js';
 
 export default {
   name: 'TaskSourceProgress',
@@ -84,6 +84,7 @@ export default {
       SOURCE_ANOMALY,
       SOURCE_FIELDS,
       SOURCE_UID_STATES,
+      uidStateText,
     };
   },
   computed: {
@@ -97,16 +98,16 @@ export default {
         .map((s) => ({
           key: s.key,
           label: SOURCE_LABELS[s.key] ?? s.key,
-          summary: `${SOURCE_FIELDS.checked} ${this.fieldText(s.checked)}`,
+          summary: `${SOURCE_FIELDS.checked} ${this.display(s, 'checked')}`,
           // 304（G304[1]）：低频来源与主来源同一字段集（进度、候选/待处理、UID 状态…），
           // 不因来源不同缩减字段；无真实项一律显示未知，不以 0 代。
           detail: [
             ...Object.entries(this.sourceFields(s)).map(([k, label]) => ({
               key: k,
               label,
-              text: this.fieldText(s[k]),
+              text: this.display(s, k),
             })),
-            { key: 'uidStates', label: SOURCE_UID_STATES, text: this.uidText(s.uidStates) },
+            { key: 'uidStates', label: SOURCE_UID_STATES, text: uidStateText(s.uidStates) },
           ],
         }));
     },
@@ -157,13 +158,11 @@ export default {
       this.expandedKey = toggleSource(this.expandedKey, key);
     },
     // 333/336/337 的 toggleOther 由 other-sources-state.js 的父组共享实现提供。
-    fieldText(v) {
-      if (v == null || v === '' || v === 'unknown') return SOURCE_STATE_UNKNOWN;
-      return typeof v === 'object' ? JSON.stringify(v) : String(v);
-    },
-    uidText(list) {
-      if (!Array.isArray(list) || list.length === 0) return SOURCE_STATE_UNKNOWN;
-      return list.map((u) => (typeof u === 'object' ? JSON.stringify(u) : String(u))).join(' · ');
+    // 135—142/203：字段展示文本统一由 source-labels.js 给出（枚举键→用词、时间/比例格式化单处实现）。
+    // 140 的处置说明由同一聚合状态派生，不在载荷里重复一份影响文案。
+    display(source, key) {
+      if (key === 'impact') return pixivImpactText(source.aggregateState);
+      return sourceFieldText(key, source[key]);
     },
   },
 };

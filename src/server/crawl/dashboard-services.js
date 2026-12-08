@@ -12,6 +12,9 @@ export function createDashboardServices({ db, repository, listVersions, identity
       repository,
       listVersions,
       artistName: (id) => identity.currentName(id),
+      // 139/140/141（F-08）：生产任务详情必须接真实画师账号行，否则逐 UID 状态恒空、
+      // 有 UID 的画师被误判为 no_uid。身份域只经本组合根注入，本文件不 import identity。
+      accountsOf: (artistId) => identity.listAccounts(artistId),
       clock,
       onPrefUpdated,
     }),

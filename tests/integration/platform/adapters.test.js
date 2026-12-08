@@ -27,11 +27,11 @@ test('§11 行 7：Y 正向协议——post/artist/tag 字段与响应一一对�
     tags: { t1: [{ id: 9, name: 't1', count: 3 }] },
   });
   const client = createMoebooruClient({ origin: fake.origin });
-  const works = await client.fetchPosts({ tags: 't1', pid: 9000, limit: 5 });
+  const works = await client.fetchPosts({ tags: 't1', page: 9000, limit: 5 });
   assert.equal(works.ok, true);
   assert.equal(fake.requests[0].path, '/post.json');
   assert.deepEqual(fake.requests[0].query, {
-    api_version: '2', include_tags: '1', tags: 't1', pid: '9000', limit: '5',
+    api_version: '2', include_tags: '1', tags: 't1', page: '9000', limit: '5',
   });
   assert.equal(works.works[0].sourcePid, '9001');
   assert.equal(works.works[0].contentKey, 'md5a');

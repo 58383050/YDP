@@ -4,7 +4,8 @@
 export function stage(failureStage, fn) {
   const failed = (err) => {
     const tagged = err instanceof Error ? err : new Error(String(err));
-    tagged.failureStage = failureStage;
+    // 最内层阶段最具体：嵌套 stage（如取数回调里的落库）不得被外层阶段改写失败类型。
+    if (tagged.failureStage == null) tagged.failureStage = failureStage;
     throw tagged;
   };
   try {

@@ -79,7 +79,7 @@ export function createResults({ repository, counters, artistName, artistOrder, a
         pageCount: 0,
         sourceOptions: available,
         // 243-04/SR-B06：无可信批次时范围/口径/来源如实给未知态，不编造合计、不以 0 冒充。
-        overview: { kpis: [], verifiedAt: null, scope: null, caliber: null, sources: [] },
+        overview: { kpis: [], pixiv: null, verifiedAt: null, scope: null, caliber: null, sources: [] },
         groups: [],
       };
       if (batchId == null) return empty;
@@ -129,6 +129,18 @@ export function createResults({ repository, counters, artistName, artistOrder, a
 
       // 341/431：整批次可信总览（counters 批次口径）；445：最近可信核实时间只取真实快照时刻。
       const batch = counters.batchMetrics(batchId);
+      // 219（SC03=A）：P 本轮成果主展示层＝新增 PID 合计与新收录图片；完整/部分 PID 邻近次级。
+      // 只取 P 的真实统计（不跨来源混合求和、不混入 Y 游标或下载计数）；合计需两项都可信，
+      // 任一未知则合计未知（不以部分和冒充）。P 未参与时整块为 null（如实未知）。
+      const pixivSource = batch?.sources?.P ?? null;
+      const pixiv = pixivSource == null ? null : {
+        newPidTotal: pixivSource.completeWorks != null && pixivSource.partialWorks != null
+          ? pixivSource.completeWorks + pixivSource.partialWorks
+          : null,
+        completeWorks: pixivSource.completeWorks ?? null,
+        partialWorks: pixivSource.partialWorks ?? null,
+        newImages: pixivSource.newPages ?? null,
+      };
       return {
         batchId,
         page: current,
@@ -142,6 +154,7 @@ export function createResults({ repository, counters, artistName, artistOrder, a
             { key: 'completeWorks', value: batch?.kpis?.completeWorks ?? null },
             { key: 'partialWorks', value: batch?.kpis?.partialWorks ?? null },
           ],
+          pixiv,
           verifiedAt: repository.latestStatTakenAt(batchId),
           scope,
           caliber: RESULTS_CALIBER,
