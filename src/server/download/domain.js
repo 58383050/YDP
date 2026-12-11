@@ -17,6 +17,7 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
 import { createVersions } from '../platform/works/versions.js';
 import { downloadSourceOf } from './source-of.js';
+import { createAttributionFacts } from '../attribution/ownership.js';
 
 export function createDownloadDomain({
   db,
@@ -36,6 +37,7 @@ export function createDownloadDomain({
   isImportPending,
   registerImportActivity,
   pool = null,
+  attributionRepo = null,
 }) {
   // 708：卡片身份 → 已发布卡片；只调瀑布流读面既有导出，不新开查询面。
   function releasedCardOf(workId, pageKey) {
@@ -50,6 +52,8 @@ export function createDownloadDomain({
 
   const runEpoch = clock();
   const repo = createDownloadRepository(db, publish);
+  // 479①：可信社团归属作品的归档目标（唯一实现在 attribution/ownership）；未注入仓储＝旧行为。
+  const attributionFacts = attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null;
   const versions = createVersions(db);
   const progress = createProgressBoard({ clock, notify: publish });
   const readModel = createDownloadReadModel({ repo, runEpoch, progressOf: progress.of });
@@ -95,6 +99,7 @@ export function createDownloadDomain({
       },
       hold: (c) => deferred.hold(c),
     },
+    archiveFolderOf: (card) => attributionFacts?.archiveFolderOfCard(card) ?? null,
   });
   deferred = createDeferredRequests({
     repo,

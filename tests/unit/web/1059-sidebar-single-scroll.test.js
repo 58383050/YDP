@@ -14,6 +14,8 @@ const props = { panel: { artists: [] }, subscribeSimilarity: () => {} };
 function sidebar(ui) {
   const stub = (name) => ({ name, render: (h) => h('div') });
   return loadSfc('shell/NotificationSidebar.vue', {
+    exceptionNewCard: () => null,
+    requestPanelLocate: () => 0,
     tokens,
     applyCards,
     clearSolved,

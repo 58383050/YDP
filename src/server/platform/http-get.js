@@ -110,7 +110,7 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
         errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
         ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
         ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),
-        headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '', contentType: '' },
+        headers: { accountUid: '', pageKind: '', requiresLogin: false, retryAfter: '', contentType: '' },
         body: '',
       };
     }
@@ -262,7 +262,6 @@ function collectHeaders(headers) {
   return {
     accountUid: headers.get('x-account-uid') ?? '',
     pageKind: headers.get('x-page-kind') ?? '',
-    isHomepage: headers.get('x-homepage') === '1',
     requiresLogin: headers.get('x-requires-login') === '1',
     cfMitigated: headers.get('cf-mitigated') ?? '',
     // 151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。

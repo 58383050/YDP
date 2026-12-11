@@ -10,7 +10,7 @@
 import { pageIndexOf } from '../platform/page-key.js';
 import { classifyOutcome, outcomeFromResponse, previewFallbackPermitted } from '../platform/failure.js';
 import { imageRequestHeaders } from '../platform/image-headers.js';
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { httpGet } from '../platform/http-get.js';
 import { decodeProbe, ANIMATABLE_EXCLUDED, DECODER_UNAVAILABLE } from '../image/format.js';
 
@@ -175,7 +175,7 @@ export function createHdFetcher({
     const seen = new Set();
     const candidates = [];
     for (const row of facts.versions) {
-      if (row.status === 'unavailable_confirmed' || seen.has(row.source)) continue;
+      if (!isUsableSource(row) || seen.has(row.source)) continue;
       seen.add(row.source);
       candidates.push(row);
     }

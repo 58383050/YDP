@@ -1,0 +1,51 @@
+{
+  "1006": {
+    "id": "G-CAND-128",
+    "loc": "src/web/artist-panel/RowStatus.vue:7-20（主行状态按钮）；:29-38（状态文案与 ERROR_STATES 唯一出处）；:55-74（错误文字经 notification-targets 的 crawl-failure 入口；F-01：该行是否仍是当前报错目标由 errorEntry 给出）；src/web/shell/notification-targets.js:9-10（同报错入口）；src/server/crawl/failure-target.js:1-46（报错目标唯一解析与 failureKey 唯一键拼装：同画师同类型仍开放失败链里最近失败的任务；未知类型 null 与无报错区分）；src/server/crawl/artist-panel-read.js:18-93（真实失败 failed_retryable 与终态失败都投影成行内错误态；errorEntry 与右侧卡同一解析、同一键）；src/server/notifications/cards.js:20-47（同 key 合并；target 取统一解析结果与同一 failureKey）、:88-92（B04 卡按统一目标出料）；src/server/wiring/notification-domain.js:30-43（终态失败任务进入提供方；已移除画师的历史失败不出卡）",
+    "plan": "F13 的 B04「抓取失败」卡带该报错的目标（{kind:crawl-failure, taskId}）；目标由 crawl/failure-target.js 统一解析——同画师同类型仍开放失败链里最近一次失败的任务。行内错误文字只在「该行任务仍是当前目标」（errorEntry=true）时经同一入口打开同一 S04 任务详情；已不是当前目标时走既有失效提示「该报错已更新或暂不可处理」，不凭旧任务 id 打开与右侧不同的处理区。终态失败（failed_terminal）任务同样由通知提供方采集；移除画师后其历史失败不再出可点击卡；非错误进度仍进 S04 同一任务详情；状态按钮颜色全部取主题变量，深色可读。 未知类型（detail.type=null）是合法报错，与「无开放失败」区分：行内入口照常可打开，左右指向同一 taskId。",
+    "ev": "tests/unit/b03/1006-error-button-f13.test.mjs（6 例，含 F-01：合并后旧任务行 errorEntry=false → 失效提示，不跳与右侧不同的任务）；tests/integration/b03/1006-error-entry-real-chain.test.mjs（5 例：真实同一失败任务；终态失败任务经真实通知提供方出 B04 卡；真实重扫持续失败左右同一任务且移除画师后不再出卡；F-01 同画师同类型更新的失败任务——真实 engine.enqueueRescan + scheduler.ensureTask + engine.executeTask，左右目标同一 taskId，旧行 errorEntry=false；F-01 未知类型 detail.type=null 经唯一失败写点落账，左右同一 taskId，行内入口可打开）",
+    "status": "已实现"
+  },
+  "191": {
+    "id": "G-CAND-199",
+    "loc": "src/web/artist-panel/panel-model.js:77-106（batchResolved 唯一判定＋orderExceptionArtists 按 L02）；src/web/artist-panel/exception-feed.js:52-83（建立基线后只报真正新进入）；src/web/artist-panel/panel-feed.js:6-24（组件接线唯一构造点：只做字段映射）；src/web/shell/exception-notice.js:10-27（G199 卡）；src/web/shell/NotificationSidebar.vue:254-275（同键卡与解决标记）、:280-296（左侧关闭时同一判定收口批次；请求代次约束：只认最新一次读取结果，迟到旧响应不作结论）、:166-179（review-changed 与画师面板更新触发复核）",
+    "plan": "计数＝本次更新真正新进入异常集合的不同画师数：集合差天然去重；已在集合内的画师新增待办不计；同一新画师多条待办只算 1 人；同一主待办追加 404 历史不改变集合。该数不等于筛选内总人数或未读卡片数。 批次收口按请求代次约束：同一批次并发多次读取时只认最新一次请求的结果，先发的旧响应即使更晚到达也不得把仍有开放待办的批次标为已解决。",
+    "ev": "tests/unit/b03/191-new-artist-count.test.mjs（含 L02 名单顺序）；tests/unit/b03/195-click-locate-new.test.mjs（F-05：批次跨左侧挂载保留、旧实例迟到响应不清新批次）；tests/unit/b03/191-sidebar-batch-resolve.test.mjs（9 例：未解决不清／全部解决置空／读失败不清／换批次不误清／无批次不读／review-changed 走同一判定／待办先返回、画师面板后刷新时面板更新触发复核并收口／同一批次响应倒序：迟到的旧空结果不清仍有开放待办的批次／旧读先返回：新读在途时不按旧结果清批次）",
+    "status": "已实现"
+  },
+  "148": {
+    "id": "G-CAND-155",
+    "loc": "src/server/platform/profile.js:10-31（P→`/users/<uid>`；真实域下 Y/D 无模板返回 null）、`:33-41`（`probeTarget`：已核实主页优先）、`src/server/account-health/probe-runner.js:78-139`（探活按该目标发请求）、`src/server/account-health/probe-verdict.js:94-99`（保存主页命中后仍须正常主页结构）、`src/server/account-health/page-identity.js:183-210`（结构证据唯一判定：标题首段或一级标题起始处的完整标识；链接目标与句中提及不作证据）、`src/server/wiring/startup-jobs.js:41`",
+    "plan": "复核义务（G-CAND-155）：停用账号主页探活成功：必须确认回到相同原账号的真实主页。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/148-same-saved-homepage.test.mjs:20；tests/unit/b03/158-platform-homepage-url.test.mjs（P 规范形态／Y 已保存主页／Y 无主页＝不确定）；tests/unit/account-health/probe-verdict.test.js（F-12：保存主页 200 错误页/空 HTML 不判恢复；错误页回显原 URL 不提供身份证据；其他账号 UID 子串不判同一账号；维护页原页重试链接/标题句中 UID 不判恢复）；tests/integration/b03/155-saved-homepage-maintenance.test.mjs（F-12：维护页含原页重试链接不判恢复、保持停用；同页自报身份的正常页面仍可恢复）",
+    "status": "已实现"
+  },
+  "156": {
+    "id": "G-CAND-163",
+    "loc": "`probe-verdict.js:19-38`（最终 URL 账号标识）；`probe-verdict.js:94-99`（保存主页命中后仍须正常主页结构）；`page-identity.js:183-210`（isNormalHomepage：完整文档＋非空 title＋标题首段或一级标题起始处的完整标识＋非登录表单；链接目标与正文提及不作证据）",
+    "plan": "复核义务（G-CAND-163）：停用账号主页探活：官方最终URL中的既存账号标识与正常主页结构共同核验。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/156-final-url-identity.test.mjs:20；tests/unit/account-health/probe-verdict.test.js（F-12：错误页回显 URL、其他账号 UID 子串均不判同一账号；维护页原页重试链接/标题句中 UID 不判恢复）",
+    "status": "已实现"
+  },
+  "158": {
+    "id": "G-CAND-165",
+    "loc": "`src/server/platform/profile.js:10-41`（P→`/users/<uid>`；真实域下 Y/D 无模板、`probeTarget` 只认已核实主页）、`src/server/account-health/probe-verdict.js:19-38`（保存主页同源同路径＋查询串身份）、`:94-99`（保存主页排除登录/错误页：正常主页结构）、`src/server/account-health/page-identity.js:183-210`（结构证据：标题首段或一级标题起始处的完整标识）、`src/server/main.js:103-109`（装配账号健康）＋`src/server/wiring/account-health.js:17-18`（homepageOf 注入已核实主页）",
+    "plan": "复核义务（G-CAND-165）：Pixiv/Yande/Danbooru等不同来源采用独立的原平台同账号主页核验规则。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/158-platform-homepage-url.test.mjs（3 账号：P 规范形态、Y 已保存主页、Y 无主页→不确定不发请求）；tests/unit/account-health/probe-verdict.test.js（F-12：查询串账号不同/登录表单/200 错误页/UID 子串均不判恢复；维护页原页重试链接/标题句中 UID 不判恢复）",
+    "status": "已实现"
+  },
+  "188": {
+    "id": "G-CAND-196",
+    "loc": "src/web/artist-panel/panel-model.js:111-168（异常模式 L02=B 排序＋orderExceptionArtists 名单同源）；src/web/artist-panel/exception-feed.js:52-83（成功读取后实时替换、按 L02 上报新进入、批次解决回调）；src/web/shell/NotificationSidebar.vue:254-275（同键卡与解决标记）",
+    "plan": "异常筛选开启时，后台新人工待办经 review-changed 触发重取，画师实时进入集合并按 L02=B 排序；不强制滚动、不切换当前画师。新增人数提示按 D017 放右侧通知栏普通区（G199 卡），左侧只更新真实列表/筛选/行内状态，不另弹提示。",
+    "ev": "tests/unit/b03/188-exception-insert-notice.test.mjs；tests/unit/b03/191-new-artist-count.test.mjs（含 L02 名单顺序）",
+    "status": "已实现"
+  },
+  "195": {
+    "id": "G-CAND-203",
+    "loc": "src/web/shell/NotificationSidebar.vue:53-67,139-145,254-275,355-357（提示卡→名单→选定定位→解决标记）；src/web/shell/notification-targets.js:13（exception-new 入口）；src/web/shell/store.js:228-241（批次与清空）",
+    "plan": "提示出现不自动跳转；点击后列出本批真实新进入的各画师供选择，选定才定位；不自动首位、不轮换；名单与该次新增事件绑定；已离开筛选或侧栏已收起时如实提示不可定位；取消只关闭选择过程，不改勾选/当前画师、不打开 F13。",
+    "ev": "tests/unit/b03/195-click-locate-new.test.mjs（11 例：普通区、只展开不定位、选定才定位、不可定位提示、侧栏收起、取消、渲染、左侧只消费请求、批次解决→已解决可清理、批次跨左侧挂载保留、旧实例迟到响应不清新批次）",
+    "status": "已实现"
+  }
+}

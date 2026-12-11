@@ -19,7 +19,8 @@ export function createStreamHandlers({
   return {
     // panel-changed → 重取 GET /artist-panel（不建第二套轮询/推送）；review-changed → 工作台重取。
     'panel-changed': withNotifications(() => refresh()),
-    'review-changed': withNotifications(() => bumpReviewRevision()),
+    // review-changed 携带来源（manual/background）：来源是清零出口的唯一区分依据（G-CAND-204）。
+    'review-changed': withNotifications((event) => bumpReviewRevision(JSON.parse(event.data).source)),
     // §5.2 / §11 P9：抓取侧唯一事件类 crawl-changed → store.crawlRevision 自增；S04 三内页
     // （端口监控／运行状态／抓取任务）共用，重取哪一个 GET 由当前激活内页决定，不建第二套
     // 轮询／推送，也不按内页拆成多个事件类（seq 218 端口页、seq 272 任务页自动刷新同源）。

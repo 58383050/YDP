@@ -1,5 +1,5 @@
-// 画师侧栏的行数据派生与筛选/分组纯函数（seq 143/186/474/512）：无 Vue 依赖、无 DOM 依赖、
-// 无网络依赖，领域判定可在 node --test 下脱离 UI 执行（tests/unit/web/artist-panel-model.test.js）。
+// 画师侧栏的行数据派生、异常集合与浮层生命周期纯函数（seq 143/186/188/190—196/469—471/474/500—513）：
+// 无 Vue 依赖、无 DOM 依赖、无网络依赖，领域判定可在 node --test 下脱离 UI 执行。
 // 组件只做渲染与事件接线；检索由 misc-search/artist-search.js 承载，本文件只承载
 // 「从行数据到可见条目」的派生规则。
 
@@ -36,6 +36,18 @@ export function mergeSearchIds(hits, uidHits) {
   return ids;
 }
 
+// 归属判定的唯一匹配点：一行画师命中给定 subject 集合的那些 subject。
+// 异常集合（seq 143）与 L02=B 排序（seq 188/193）共用本函数，不各写一份匹配规则。
+function matchedSubjects(row, subjects) {
+  const matched = [];
+  for (const account of row.accounts ?? []) {
+    for (const fault of account.health?.faults ?? []) {
+      if (subjects.has(fault.issue)) matched.push(fault.issue);
+    }
+  }
+  return matched;
+}
+
 // seq 143：异常筛选集合＝真实存在待人工确认事项的画师（账号待确认状态，或该账号名下有
 // 一条仍 open 的人工待办——subject 与行内账号故障的共享标识逐一等值比对，不按名称猜、不推断映射）。
 export function exceptionIdSet(artists, openSubjects) {
@@ -46,10 +58,7 @@ export function exceptionIdSet(artists, openSubjects) {
       ids.add(row.artistId);
       continue;
     }
-    const linked = (row.accounts ?? []).some((account) =>
-      (account.health?.faults ?? []).some((fault) => subjects.has(fault.issue)),
-    );
-    if (linked) ids.add(row.artistId);
+    if (matchedSubjects(row, subjects).length > 0) ids.add(row.artistId);
   }
   return ids;
 }
@@ -63,8 +72,73 @@ export function filterRows(rows, panelMode, searchIds, exceptionIds) {
   return rows.filter((row) => searchIds.has(row.artistId));
 }
 
-function sortRows(list, sort) {
+// seq 191/F-05：提示批次是否已全部解决（唯一判定）——批次内每个画师都不在当前真实异常集合。
+// 左侧读面与右侧通知栏（左侧关闭时）共用这一条判定，不各写一份「都已解决」。
+export function batchResolved(batchIds, exceptionIds) {
+  return batchIds.length > 0 && batchIds.every((id) => !exceptionIds.has(id));
+}
+
+// seq 191：本次更新真正新进入异常集合的不同画师（集合差，天然去重）。
+// 已在集合内的画师新增待办不产生新成员；同一主待办追加 404 历史也不改变画师集合。
+export function newlyEnteredArtists(beforeIds, afterIds) {
+  const before = new Set(beforeIds);
+  return [...new Set(afterIds)].filter((id) => !before.has(id));
+}
+
+// seq 203 / G-CAND-203：本批新增画师名单按当前 L02 顺序呈现——与异常列表排序同一事实
+// （最近新建人工待办优先，同序按名称排名），不另写一份排序规则。
+export function orderExceptionArtists(ids, artists, seqBySubject) {
+  const subjects = new Set(Object.keys(seqBySubject ?? {}));
+  const factOf = new Map();
+  for (const row of artists ?? []) {
+    factOf.set(row.artistId, {
+      at: latestSeqOfRow(row, subjects, seqBySubject ?? {}),
+      nameRank: Number.isFinite(row.nameRank) ? row.nameRank : Infinity,
+    });
+  }
+  const fact = (id) => factOf.get(id) ?? { at: null, nameRank: Infinity };
+  return [...ids].sort((a, b) => {
+    const fa = fact(a);
+    const fb = fact(b);
+    const byTodo = (fb.at ?? -Infinity) - (fa.at ?? -Infinity);
+    return byTodo || fa.nameRank - fb.nameRank;
+  });
+}
+
+// seq 188/193：每条 open 待办的「最近新建」次序键。读面给 createdAt 就用它；读面没有
+//（当前 /api/review/items 只返回 id/kind/subjectKey/status/evidence/note）时用事项 id——
+// INTEGER PRIMARY KEY 单调递增，越新越大，与时间同向。不编造服务端没有的字段。
+export function openTodoSeq(views) {
+  const seq = {};
+  for (const view of views ?? []) {
+    const item = view?.item;
+    if (!item || typeof item.subjectKey !== 'string') continue;
+    const raw = item.createdAt ?? item.created_at ?? item.id;
+    const at = typeof raw === 'number' ? raw : typeof raw === 'string' ? Date.parse(raw) : NaN;
+    if (!Number.isFinite(at)) continue;
+    if (seq[item.subjectKey] === undefined || at > seq[item.subjectKey]) seq[item.subjectKey] = at;
+  }
+  return seq;
+}
+
+function latestSeqOfRow(row, subjects, seqBySubject) {
+  let latest = null;
+  for (const subject of matchedSubjects(row, subjects)) {
+    const value = seqBySubject[subject];
+    if (!Number.isFinite(value)) continue;
+    if (latest === null || value > latest) latest = value;
+  }
+  return latest;
+}
+
+function sortRows(list, sort, exceptionMode) {
   return [...list].sort((a, b) => {
+    if (exceptionMode) {
+      // L02=B 只属异常模式：最近新建人工待办优先；无待办序号的画师按名称排名。
+      const byTodo = (b.latestOpenTodoAt ?? -Infinity) - (a.latestOpenTodoAt ?? -Infinity);
+      if (byTodo) return byTodo;
+      return a.nameRank - b.nameRank;
+    }
     if (sort === 'date') {
       // 无目录的画师与社团归到没有目录时间的一组。
       const byDate = (b.folderModifiedAt ?? -Infinity) - (a.folderModifiedAt ?? -Infinity);
@@ -75,14 +149,22 @@ function sortRows(list, sort) {
 }
 
 // 社团条目与个人画师同一列表混排（474/512）：社团行只显示类型标签与名称，无账号/勾选/状态。
-export function buildEntries(rows, societies, panelMode, panelSort) {
-  const artists = rows.map((row) => ({ ...row, type: 'artist', rowKey: `a${row.artistId}` }));
-  const societyRows = (panelMode === 'exception' ? [] : societies ?? []).map((society) => ({
+// openSeq 是 openTodoSeq() 的结果，只在异常模式参与排序（L02=B），普通模式排序不变。
+export function buildEntries(rows, societies, panelMode, panelSort, openSeq = {}) {
+  const exceptionMode = panelMode === 'exception';
+  const subjects = new Set(Object.keys(openSeq));
+  const artists = rows.map((row) => ({
+    ...row,
+    type: 'artist',
+    rowKey: `a${row.artistId}`,
+    latestOpenTodoAt: exceptionMode ? latestSeqOfRow(row, subjects, openSeq) : null,
+  }));
+  const societyRows = (exceptionMode ? [] : societies ?? []).map((society) => ({
     ...society,
     type: 'society',
     rowKey: `s${society.id}`,
   }));
-  return sortRows([...artists, ...societyRows], panelSort);
+  return sortRows([...artists, ...societyRows], panelSort, exceptionMode);
 }
 
 // seq 501/522：浮层合法性只跟随当前可见结果集（entries）——不以全量 artists 兜底，
@@ -92,14 +174,44 @@ export function popoverEntry(entries, popoverId) {
   return entries.find((entry) => entry.type === 'artist' && entry.artistId === popoverId) ?? null;
 }
 
-// seq 186(2)/194(1)(2)：在真实集合内前进到相邻的下一位；无后继时退前一位，不循环回顶部。
+// seq 469/490：同一入口再次点击＝关闭；换入口＝替换（单值，不同时开两个）。
+export function popoverAfterToggle(currentId, artistId) {
+  return currentId === artistId ? null : artistId;
+}
+
+// seq 469/490：浮层内与触发入口上的点击都不是「外部空白」，只有两者之外的点击才关闭。
+export function popoverClosesOnDown({ openId, insidePopover, insideTrigger }) {
+  if (openId === null) return false;
+  return !insidePopover && !insideTrigger;
+}
+
+// seq 471/492：锚定行仍在列表真实视口内才按最新几何重定位，滚出可见区即关闭。
+export function anchorInsideBody(rect, body) {
+  return rect.bottom >= body.top && rect.top <= body.bottom;
+}
+
+// seq 500/521：来源数据变更后仍有至少一个真实来源则原位刷新，最后一个消失即关闭。
+export function popoverAfterRefresh(sources) {
+  return (sources ?? []).length > 0;
+}
+
+// seq 186/190/194/202：在真实集合内前进到相邻的下一位；无后继时退前一位，不循环回顶部。
 // 定位基准＝变化前那份真实显示序（before），不缓存下标、不按名称猜。
+// 当前查看的画师不在 before（不在筛选内或已先一步离开）时，以刚离开的那一行（before 中
+// 最后一个不在 after 的成员）为锚点；before/after 无任何相邻成员时返回 undefined，不虚构对象。
 export function nextExceptionTarget(before, after, viewingId) {
-  const anchor = before.includes(viewingId)
-    ? viewingId
-    : before.find((id) => !after.includes(id));
-  const start = Math.max(0, before.indexOf(anchor));
-  const forward = before.slice(start);
-  const backward = before.slice(0, start).reverse();
-  return [...forward, ...backward].find((id) => after.includes(id));
+  if (after.length === 0) return undefined;
+  const anchor = anchorIndex(before, after, viewingId);
+  const forward = before.slice(anchor).find((id) => after.includes(id));
+  if (forward !== undefined) return forward;
+  return before.slice(0, anchor).reverse().find((id) => after.includes(id));
+}
+
+function anchorIndex(before, after, viewingId) {
+  const viewingAt = before.indexOf(viewingId);
+  if (viewingAt >= 0) return viewingAt;
+  for (let index = before.length - 1; index >= 0; index -= 1) {
+    if (!after.includes(before[index])) return index;
+  }
+  return 0;
 }

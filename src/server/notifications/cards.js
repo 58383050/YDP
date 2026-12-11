@@ -2,6 +2,7 @@
 // 每次按当下事实现算（N04：重启后按真实任务与待办重建），不改提供方任何业务数据。
 // 缺提供方＝该参数不传＝该码零卡。移走本问题：卡片合并、真实计数与排序一起失效。
 import { zoneOf, labelOf, reviewCodeOf, notificationRank, ACCOUNT_FAULT_CODE } from './zone-registry.js';
+import { currentFailureTargets, failureKey, openFailures } from '../crawl/failure-target.js';
 
 // C04（G27「无网络时」）：只认下载面板错误码里的网络类——连接失败、超时、读正文中断
 //（缓冲取件读正文中断时错误码带 2xx 状态）。写盘、验图、尺寸与 HTTP 拒绝不属此类。
@@ -14,6 +15,8 @@ function latest(a, b) {
 
 // N01：同一对象同一错误类型（同 key）合并更新次数／时间／真实状态。
 // aggregate＝全体对象汇成一张的汇总卡（计数增加即有新对象加入）；key 只用于合并与复发识别。
+// 同一 key 的 target 由 key 唯一决定（B04 由 crawl/failure-target.js 统一解析），
+// 合并只更新次数／时间／真实状态，不在卡内另算一次目标（F-01）。
 function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, target = null, aggregate = false }) {
   const key = `${code}:${objectKey}`;
   const existing = cards.get(key);
@@ -28,10 +31,18 @@ function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, t
 
 // B04：对象＝画师，错误类型＝失败事件的 detail.type；只计仍开放的故障链＝最后一次 recovery
 // 之后的失败（任务回队、在跑时链仍开放；state 取任务当下的真实调度状态）。
-function putCrawlFailure(cards, { artistId, status, events }) {
-  const recovered = events.findLastIndex((event) => event.kind === 'recovery');
-  for (const failure of events.slice(recovered + 1).filter((event) => event.kind === 'failure')) {
-    put(cards, 'B04', `${artistId}:${failure.detail.type}`, { lastAt: failure.ts, state: status });
+// G-CAND-128：每条失败卡带该报错的目标——画师行错误文字与 F13 卡片经同一 target 打开
+// 同一处理区（S04 任务详情），不新建第二处理中心。目标取统一解析结果（不是本任务 id）；
+// 没有可定位任务行（无 taskId）的失败事实不可点击，不臆造处理入口（seq 1048）。
+function putCrawlFailure(cards, { artistId, status, events }, targets) {
+  for (const failure of openFailures(events)) {
+    const type = failure.detail.type;
+    const taskId = targets.get(failureKey(artistId, type));
+    put(cards, 'B04', failureKey(artistId, type), {
+      lastAt: failure.ts,
+      state: status,
+      target: Number.isInteger(taskId) ? { kind: 'crawl-failure', taskId } : null,
+    });
   }
 }
 
@@ -74,9 +85,10 @@ export function buildCards({
   for (const { issue, count, lastAt } of accountFaults) {
     put(cards, ACCOUNT_FAULT_CODE, issue, { count, lastAt, target: { kind: 'account-fault', issue } });
   }
-  // N11：原件未要求处理入口的卡 target 为 null（不可点击）。
+  // N11/G-CAND-128：目标统一解析；没有可定位任务行的失败卡 target 为 null（不可点击）。
+  const crawlFailureTargets = currentFailureTargets(crawlFailures);
   for (const failure of crawlFailures) {
-    putCrawlFailure(cards, failure);
+    putCrawlFailure(cards, failure, crawlFailureTargets);
   }
   // 已受理下载的两种等待恢复态：任务失败待自动重试、取源阶段的来源等待项（后者无尝试次数）。
   for (const row of downloadRows) {

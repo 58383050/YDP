@@ -6,7 +6,7 @@
 // 判定沿用平台既有分类器（failure.classifyOutcome），本文件不另立一套故障表。
 // 946：workStatus 为可选注入——有它时把作品来源行的失败/恢复交给作品级状态机
 // （platform/works/work-status.js），无它时行为与 1066 完全一致（单次 404 只推迟）。
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { classifyOutcome } from '../platform/failure.js';
 import { pageIndexOf } from '../platform/page-key.js';
 
@@ -132,7 +132,7 @@ export function createCardResolver({
     if (!found) return null;
     const artistName = artistNameOf(found.artistId);
     if (artistName == null) return null;
-    const usable = found.sources.filter((row) => row.status !== 'unavailable_confirmed');
+    const usable = found.sources.filter((row) => isUsableSource(row));
     const ordered = [];
     const remaining = [...usable];
     while (remaining.length > 0) {

@@ -76,6 +76,7 @@ export function downloadIntegrationFixture(t, options = {}) {
     runEpoch,
     versionIdOf: ({ workId, source, sourcePid, pageKey }) =>
       versions.versionIdBefore({ workId, source, sourcePid, pageKey }),
+    archiveFolderOf: options.archiveFolderOf ?? (() => null),
     deferred: {
       hold: (c) => deferred.hold(c),
       release: (c) => deferred.release(c),

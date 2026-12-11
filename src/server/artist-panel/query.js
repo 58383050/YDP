@@ -83,9 +83,11 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       accounts,
       ...crawlOf?.(artist.id),
       ...(enabledOtherSources && {
+        // G152/F-11：停用账号在界面隐藏；一个来源组内没有可用账号时整组不出现，
+        // 否则入口与浮层会保留无按钮的空壳（可见性事实只由 health.state 判定）。
         otherSources: enabledOtherSources
           .map((platform) => ({ platform, accounts: accounts.filter((account) => account.platform === platform) }))
-          .filter((group) => group.accounts.length > 0),
+          .filter((group) => group.accounts.some((account) => account.health?.state !== 'disabled')),
       }),
       // 558：账号待确认状态随画师行显示，不落独立页面。
       pendingArchive: accounts.some((account) => account.status === 'pending_archive'),

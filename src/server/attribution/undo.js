@@ -22,6 +22,18 @@ export function createUndo({ attributionRepo, identityRepo, requireItem, repairE
     if (decision.verdict === 'undo') throw conflict('not_undoable');           // 撤销记录自身无可恢复 before，不可再撤销
     if (attributionRepo.hasAppliedSuccessor(decisionId)) throw conflict('not_undoable'); // 已被后继覆盖
     const item = requireItem(decision.itemId);
+    // F-06：撤销 other_note 结论只恢复它当时写入的备注；若之后有更新的真实写入
+    //（PATCH/另一结论）覆盖了同一备注，如实 409 note_changed，不回滚他人写入。
+    // 旧库结论（038 之前）payload 没有写入时的原文/版本：两种观测（从未编辑 / 编辑后又改回
+    // 同一文本）在库里完全相同，不能凭列默认值声称「未变」——如实 409 note_unverifiable，
+    // 由用户核对当前备注后重新作出结论（安全纠错路径），不覆盖后次合法保存。
+    if (decision.verdict === 'other_note') {
+      const { taskText, noteVersion } = decision.payload;
+      if (!Number.isInteger(noteVersion) || typeof taskText !== 'string') throw conflict('note_unverifiable');
+      if (item.note !== taskText || item.noteVersion !== noteVersion) {
+        throw conflict('note_changed');
+      }
+    }
     // 497/G513(3)：已执行文件操作不可逆恢复 → 明确拒绝普通撤销、不返回假 restored；
     // 合法安全纠错路径＝按 G518 重新受理并逐项批准新清单（执行回执在 evidence 可回查）。
     if (item.kind === 'file_repair' && decision.verdict === 'confirm' && repairExecuted(item, decisionId)) {
@@ -57,8 +69,10 @@ export function createUndo({ attributionRepo, identityRepo, requireItem, repairE
         }
       }
       if (decision.verdict === 'other_note') {
+        // 只恢复备注；任务行、AI 建议与引用证据保留可回读（F-13：审计链不断裂）。
+        // F-13：该结论已撤销（markDecisionUndone）即该任务不再具当前建议资格——撤销事实只存
+        // review_decision.status 一处，任务读面据此派生，不另写任务状态位。
         attributionRepo.setItemNote(item.id, decision.before.note);
-        if (Number.isInteger(decision.before.taskId)) attributionRepo.deleteProposal(decision.before.taskId);
       }
       if (Array.isArray(decision.before.conflictsClosed)) {
         for (const c of decision.before.conflictsClosed) attributionRepo.setItemStatus(c.id, c.status);

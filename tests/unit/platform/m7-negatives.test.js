@@ -122,6 +122,9 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     '/api/accounts', // 既有出口（B03 画面板右键动作 POST /api/accounts/:id/action，非抓取触发）
     '/api/ai-proposals', // 既有出口（B03 审核工作台 AI 闸门裁决）
     '/api/review', // 既有出口（B03 审核工作台清单/裁决/撤销/导入导出）
+    // B03 484 登记：生效归属只读面（GET /api/attribution/works/:pid/ownership）；
+    // 打开审核工作台证据面板时读取，非加载期查新/抓取触发，也不写归属。
+    '/api/attribution',
     '/api/library/repair', // 既有出口（B03 修复计划执行）
     // B03 M5 登记（均非加载期触发，只在用户提交/明确操作时发一次）：
     '/api/identify', // seq 10 / C12：搜索框提交单条 URL 的一次检索（用户提交，非自动查新）

@@ -1,10 +1,19 @@
+// 行内状态＝任务真实调度状态（G-CAND-128：所有真实状态在主行直显，错误文字是可点击入口）。
+// failed_retryable 是真实失败（自动重试把任务回队前，failure 事件已落、B04 卡已出），
+// 必须投影成错误态，否则行内只有进度文字、与右侧同一条报错不同源。
+// errorEntry：该行报错是否仍是 F13 卡的目标——由 crawl/failure-target.js 与右侧卡同一解析决定，
+// 本读面不另立一套判定；失去对应（同画师同类型已有更新的失败任务）时行内入口走失效提示。
+import { currentFailure, currentFailureTargets, failureKey, OPEN_FAILURE_TASK_STATES } from './failure-target.js';
+
 const TASK_STATES = Object.freeze({
   queued: 'queued',
   running: 'scanning',
   yielding: 'queued',
-  failed_retryable: 'retrying',
+  failed_retryable: 'failed',
   failed_terminal: 'failed',
 });
+
+const ERROR_STATES = new Set(['failed', 'retry_failed']);
 
 export function createArtistCrawlRead(db) {
   const rescans = db.prepare(
@@ -17,6 +26,15 @@ export function createArtistCrawlRead(db) {
          ORDER BY task.id DESC LIMIT 1
        )
       WHERE q.artist_id = ? AND q.status != 'done' ORDER BY q.id`,
+  );
+  // 该画师仍开放故障链上的全部任务事件（与通知提供方同一状态集合与同一 openFailures 口径）。
+  const failureEvents = db.prepare(
+    `SELECT t.id AS taskId, t.status, e.kind, e.ts, e.detail_json
+       FROM crawl_task t JOIN crawl_task_event e ON e.task_id = t.id
+      WHERE t.artist_id = ?
+        AND t.status IN (${OPEN_FAILURE_TASK_STATES.map(() => '?').join(', ')})
+        AND e.kind IN ('failure', 'recovery')
+      ORDER BY t.id, e.id`,
   );
   const success = db.prepare(
     `SELECT MAX(t.updated_at) AS lastSuccessAt
@@ -40,11 +58,36 @@ export function createArtistCrawlRead(db) {
         )`,
   );
 
+  // 按任务归组失败/恢复事件，供统一解析（不另存第二份失败事实）。
+  function failuresOf(artistId) {
+    const byTask = new Map();
+    for (const row of failureEvents.all(artistId, ...OPEN_FAILURE_TASK_STATES)) {
+      const task = byTask.get(row.taskId) ?? { artistId, taskId: row.taskId, status: row.status, events: [] };
+      task.events.push({
+        kind: row.kind,
+        ts: row.ts,
+        detail: row.detail_json === null ? null : JSON.parse(row.detail_json),
+      });
+      byTask.set(row.taskId, task);
+    }
+    return [...byTask.values()];
+  }
+
   return (artistId) => {
-    const tasks = rescans.all(artistId).flatMap(({ queueId, queueStatus, id, status, fail_count: failures }) => {
-      const state = status === 'failed_terminal' && failures > 1
+    const failures = failuresOf(artistId);
+    const targets = currentFailureTargets(failures);
+    const failureByTask = new Map(failures.map((task) => [task.taskId, currentFailure(task.events)]));
+    const tasks = rescans.all(artistId).flatMap(({ queueId, queueStatus, id, status, fail_count: failCount }) => {
+      const state = status === 'failed_terminal' && failCount > 1
         ? 'retry_failed' : TASK_STATES[status ?? queueStatus];
-      return state ? [{ id, queueId, state }] : [];
+      if (!state) return [];
+      const task = { id, queueId, state };
+      if (ERROR_STATES.has(state)) {
+        const failure = failureByTask.get(id) ?? null;
+        task.errorEntry = failure !== null
+          && targets.get(failureKey(artistId, failure.detail.type)) === id;
+      }
+      return [task];
     });
     return { tasks, lastSuccessAt: success.get(artistId).lastSuccessAt };
   };

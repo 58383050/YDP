@@ -1,0 +1,72 @@
+{
+  "3": {
+    "id": "G-CAND-03",
+    "status": "已实现",
+    "loc": "src/server/artist-panel/query.js:59（homepageUrl＝verifiedHomepageUrl(account, platformBaseUrl)，只取绑定证据中真实主页）；src/server/identity/account-homepage.js:5-14（主页证据唯一判定）；src/web/artist-panel/SourceButtons.vue:15-25（只有 homepageUrl 才成 href）",
+    "plan": "B02 seq 76 已实现（真实主页字段与来源结构已交付）。本行复核：只对已核实并保存的来源身份给快捷外链；Y/D 无证据不拼装模板，作品回链不当主页，不新增识别/绑定权限。",
+    "ev": "tests/integration/artist-panel/461-verified-home-link.test.mjs:14（本轮 7 例全通过）；tests/unit/b05/461-source-button-states.test.mjs:19"
+  },
+  "144": {
+    "id": "G-CAND-151",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/SourceButtons.vue:160-206（toViewModel/mainColor/background：单账号级故障色与恢复）；src/server/account-health/routes.js:98-143（POST /api/accounts/:id/action 仅正常/停用）",
+    "plan": "B02/B12 已收口。本行复核：故障只染具体账号按钮、同画师其它账号不受累；左键只开已核实主页；右键只「正常/停用」；标记正常只恢复该账号色，不清其它异常。",
+    "ev": "tests/unit/b05/461-source-button-states.test.mjs:19；tests/integration/account-health/actions.test.js:9"
+  },
+  "172": {
+    "id": "G-CAND-180",
+    "status": "已实现",
+    "loc": "src/server/account-health/faults.js:6-8（sharedIssueId 唯一共享标识）；src/server/account-health/routes.js:87-92（按同一 issue 读主待办）；src/server/notifications/zone-registry.js:23（G174 账号故障卡）",
+    "plan": "B08 已收口（1103 S10-2 已实现）。本行复核：两侧入口指向同一 issue；一侧合法处置后另一侧读同一状态即消失；其它账号/来源/故障与未解决 F13 事项保留。",
+    "ev": "tests/unit/account-health/faults.test.js:151；tests/unit/account-health/faults.test.js:156；tests/integration/account-health/actions.test.js:90；tests/integration/notifications/1103-account-fault-evidence.test.js"
+  },
+  "173": {
+    "id": "G-CAND-181",
+    "status": "已实现",
+    "loc": "src/server/account-health/probe-verdict.js:9-23（暂态/403/429/跨域/非主页 404 一律 uncertain）；src/server/account-health/faults.js:20-38（只有 trusted 才建主待办）",
+    "plan": "B04 已收口。本行复核：未达既有可信 404/账号故障条件时不建故障、不标红、不进 F13；不新增次数/端口阈值，不把作品 404 当账号故障。",
+    "ev": "tests/unit/account-health/probe-verdict.test.js:216；tests/unit/account-health/probe-verdict.test.js:225；tests/integration/account-health/runner-core.test.js:150"
+  },
+  "478": {
+    "id": "G-CAND-499",
+    "status": "已实现",
+    "loc": "src/server/notifications/zone-registry.js:22（G499 归重要区）；src/web/review/ReviewWorkbench.vue:190（locateByIssue 按同一 issue 定位）；src/web/shell/routes.js:24-31（精确 issue 深链）",
+    "plan": "B08 已收口（1103）。本行复核：归属待核实作品入口在右侧重要区，不新增第八按钮/新侧栏；点开定位同一审核记录，无记录呈未找到并留列表退路。",
+    "ev": "tests/integration/notifications/1103-review-open-provider.test.js:7；tests/unit/web/routes.test.js:7"
+  },
+  "499": {
+    "id": "G-CAND-520",
+    "status": "已实现",
+    "loc": "src/web/shell/routes.js:24-31（#/review/?issue=<id> 精确解析，不猜 PID/名称）；src/web/review/ReviewWorkbench.vue:190-206（定位与未找到退路）",
+    "plan": "B08 已收口。本行复核：重要区待核提醒直接打开原审核页并定位对应记录；记录不存在/失效显示未找到并保留返回列表；跳转不改结论、不改身份。",
+    "ev": "tests/unit/web/routes.test.js:7；tests/unit/web/routes.test.js:16；tests/integration/notifications/1103-review-open-provider.test.js:7"
+  },
+  "465": {
+    "id": "G-CAND-486",
+    "status": "已实现",
+    "loc": "src/server/artist-panel/query.js:50,85-89（otherSources 只取真实 active 非主来源，一源一组）；src/web/artist-panel/ArtistRow.vue:50-58（紧凑入口）；src/server/http/routes.js:185（otherSourceKeys＝priority.availableSources 生产注入）",
+    "plan": "B02 seq 76 已实现、B04 已收口。本行复核：入口只在有真实其他来源记录时出现；点击只发 other 事件，不自行跳转；主来源不进浮层。",
+    "ev": "tests/unit/b03/465-other-sources-entry.test.mjs:23；tests/integration/b03/466-other-sources-read.test.mjs:10"
+  },
+  "466": {
+    "id": "G-CAND-487",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:19-40（一源一条，同源多账号同条目）；同文件 .other-sources__accounts（flex-wrap:wrap）",
+    "plan": "本行复核：每来源只渲染一条；同一来源多个独立账号在同一来源条目内自然换行，不拆成多条来源、不合并账号。",
+    "ev": "tests/unit/b03/465-other-sources-entry.test.mjs:51；tests/integration/b03/466-other-sources-read.test.mjs:10"
+  },
+  "467": {
+    "id": "G-CAND-488",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:68-94（available/boxStyle 按视口限高）；同文件 .other-sources__body（overflow-y:auto）",
+    "plan": "本行复核：整体超高时按当前视口可用高度限高，滚动发生在浮层内部，不与侧栏列表滚动混用；上限不写死像素。",
+    "ev": "tests/unit/b03/467-other-sources-height.test.mjs:23"
+  },
+  "468": {
+    "id": "G-CAND-489",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:73-89（spaceBelow/spaceAbove/flipUp 与 boxStyle）",
+    "plan": "本行复核：下方空间不足且上方更大时向上浮出；position:fixed 不挤压瀑布流画布，maxHeight 同步取上方空间。",
+    "ev": "tests/unit/b03/467-other-sources-height.test.mjs:35"
+  }
+}

@@ -27,13 +27,20 @@ export function createNotificationWiring({
   const loginLapses = dataDir
     ? createLoginLapses({ file: platformFactsFile(dataDir), activeAccounts: () => platformRepo.listAccounts() })
     : undefined;
-  // 故障链可能仍开放的任务＝全部未终结状态（自动重试会把失败任务回队）。
+  // 故障链可能仍开放的任务＝全部未终结状态（自动重试会把失败任务回队）；
+  // failed_terminal 是左侧行记录显示错误的终态，也必须出同源 B04 卡（F-01）。
+  // 画师移除不清故障记录：已不存在的画师没有可处理的失败，历史失败不得继续出可点击卡
+  //（与下方 dpyFailures 同一判定）。
   const crawlFailures = () =>
-    crawlRepo.listTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable']).map((task) => ({
-      artistId: task.artist_id,
-      status: task.status,
-      events: crawlRepo.listTaskEvents(task.id),
-    }));
+    crawlRepo
+      .listTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable', 'failed_terminal'])
+      .filter((task) => repo.getArtist(task.artist_id))
+      .map((task) => ({
+        artistId: task.artist_id,
+        taskId: task.id,
+        status: task.status,
+        events: crawlRepo.listTaskEvents(task.id),
+      }));
   const cards = () =>
     buildCards({
       loginLapses: loginLapses?.(),

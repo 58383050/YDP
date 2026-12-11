@@ -5,7 +5,7 @@
 
 import { createAvailability } from '../platform/works/availability.js';
 
-export function createReleasedFacts({ db, gates, roundIds }) {
+export function createReleasedFacts({ db, gates, roundIds, pLinkStateOf = () => null }) {
   const availabilityRepo = createAvailability(db);
 
   // 候选／已发布集合的统一接口投影（唯一解包点：抓取域存储行 → camelCase 接口键）。
@@ -33,8 +33,12 @@ export function createReleasedFacts({ db, gates, roundIds }) {
 
   // work 的来源侧事实（016 之后含 posted_at；status 供展示来源有效性判定）。
   // 平台读面 listByWork 出料是 work_source 存储行（下划线列），解包只在此处做一次。
+  // 486：争议 P 关联（work_attribution.p_link_state='disputed'）逐行按该行自己的 pid 判定——
+  // 同一作品可有多条 P 行，一条争议不得连带另一条（F-03）。行仍保留（原作品与证据不删），
+  // 但该行不再作为可信展示/取件来源（display-source 单一判定）。
   function sourcesOf(workId) {
-    return availabilityRepo.listByWork(workId).map((row) => ({
+    const rows = availabilityRepo.listByWork(workId);
+    return rows.map((row) => ({
       // 946：状态机写侧要按行定位（唯一标识），读面只多带一个既有列，不复制状态事实。
       workSourceId: row.id,
       source: row.source,
@@ -42,6 +46,7 @@ export function createReleasedFacts({ db, gates, roundIds }) {
       status: row.status,
       originUrl: row.origin_url,
       postedAt: row.posted_at,
+      disputed: row.source === 'P' && pLinkStateOf(Number(row.source_pid)) === 'disputed',
     }));
   }
 

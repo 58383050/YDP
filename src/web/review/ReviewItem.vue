@@ -1,9 +1,9 @@
 <template>
   <!-- seq 493 单事项卡片：结论下拉切换即 POST（492 选择即存）、按 kind 携带必要参数（B01：主作者/
-       参与者/PID/画师/UID/社团/action 由本卡片输入，服务端校验缺失即 400 如实反馈）、备注保存（PATCH）、
+       参与者/PID/画师/UID/社团/action 由本卡片输入，服务端校验缺失即 400 如实反馈）、
        撤销（#5）、file_repair 批准（携界面所见清单摘要，G518）后执行（携批准 decision id，§9.2-5）；
-       HTTP 失败原文透传，响应丢失＝结果未知并可刷新核对（B07），不自动重放写请求；证据与 AI 闸门在
-       EvidencePanel。本组件不做归属判定与证据合并。 -->
+       HTTP 失败原文透传，响应丢失＝结果未知并可刷新核对（B07），不自动重放写请求；证据、AI 闸门与
+       生效归属在 EvidencePanel，备注编辑与撤销在 NoteEditor。本组件不做归属判定与证据合并。 -->
   <div class="review-item" :class="{ 'review-item--selected': selected }" data-testid="review-item">
     <div class="review-item__head">
       <span class="review-item__kind" :class="badgeClass(entry.item.kind)" data-testid="review-item-kind">{{ entry.item.kind }}</span>
@@ -14,17 +14,8 @@
 
     <EvidencePanel :item="entry.item" :ai="entry.ai" :author-uid="entry.authorUid" />
 
-    <div class="review-item__note">
-      <textarea
-        v-model="note"
-        class="review-item__note-input"
-        rows="2"
-        placeholder="备注（原始来源链接、疑点等，随记录保存）"
-        data-testid="review-note"
-        aria-label="备注"
-      ></textarea>
-      <button class="review-item__btn" data-testid="review-note-save" @click="saveNote">保存备注</button>
-    </div>
+    <!-- 492/493 备注编辑与撤销自成一件（NoteEditor）：本卡只持有当前备注原文（结论动作同一值）。 -->
+    <NoteEditor v-model="note" :item="entry.item" />
 
     <!-- 悬停显隐动作层：原件 66 行 `.posts-image-actions` 同款构件（opacity 0→hover 1）。 -->
     <div class="review-item__actions" data-testid="review-item-actions">
@@ -121,6 +112,7 @@
 
 <script>
 import EvidencePanel from './EvidencePanel.vue';
+import NoteEditor from './NoteEditor.vue';
 import { UNKNOWN_RESULT } from './feedback.js';
 import {
   badgeClass as kindBadgeClass,
@@ -138,7 +130,7 @@ import {
 
 export default {
   name: 'ReviewItem',
-  components: { EvidencePanel },
+  components: { EvidencePanel, NoteEditor },
   props: {
     entry: { type: Object, required: true },
     selected: { type: Boolean, default: false },
@@ -211,25 +203,6 @@ export default {
           this.say(UNKNOWN_RESULT, true, true);
         });
     },
-    saveNote() {
-      this.say(null);
-      fetch(`/api/review/items/${this.entry.item.id}`, {
-        method: 'PATCH',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ note: this.note }),
-      })
-        .then(async (res) => ({ ok: res.ok, body: await res.json() }))
-        .then(({ ok, body }) => {
-          if (!ok) {
-            this.say(`备注未保存（${body.error}）`, true);
-            return;
-          }
-          this.say('备注已保存。');
-        })
-        .catch(() => {
-          this.say(UNKNOWN_RESULT, true, true);
-        });
-    },
     // 492(2)(3)：撤销真实恢复；不可撤销（409 not_undoable）如实反馈。
     undo() {
       this.say(null);
@@ -237,7 +210,10 @@ export default {
         .then(async (res) => ({ ok: res.ok, body: await res.json() }))
         .then(({ ok, body }) => {
           if (!ok) {
-            this.say(`撤销未执行（${body.error}）`, true);
+            // F-06：旧库结论的备注版本不可核实——如实说明并给出安全纠错路径，不谎称已撤销。
+            this.say(body.error === 'note_unverifiable'
+              ? '撤销未执行：该结论写入时的备注版本不可核实，请核对当前备注后重新作出结论'
+              : `撤销未执行（${body.error}）`, true);
             return;
           }
           this.say('已撤销并恢复原状态。');
@@ -329,12 +305,6 @@ export default {
 .theme--dark .review-item__id {
   color: inherit;
 }
-.review-item__note {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-.review-item__note-input,
 .review-item__field {
   flex: 1;
   min-width: 0;
@@ -346,7 +316,6 @@ export default {
   color: inherit;
 }
 /* B08 暗色输入成对：底/边取 tokens.json colors.dark 既有键（#121212 / rgba(255,255,255,.3)）。 */
-.theme--dark .review-item__note-input,
 .theme--dark .review-item__field,
 .theme--dark .review-item__select {
   background: #121212; /* tokens.json colors.dark.background（既有键） */

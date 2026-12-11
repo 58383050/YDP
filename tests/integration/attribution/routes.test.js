@@ -3,13 +3,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { attributionServerFixture, startServer, call } from './_fixture.js';
 
-test('§4 端点恰为本批 11 条（路径与方法逐一登记，不建 POST /attribution/:pid/owner）', async (t) => {
+test('§4 端点恰为本批 13 条（路径与方法逐一登记，不建归属写端点）', async (t) => {
   const { routes } = attributionServerFixture(t);
-  const mine = routes.filter((r) => r.path.startsWith('/api/review') || r.path.startsWith('/api/ai-proposals') || r.path.startsWith('/api/societies'));
+  const mine = routes.filter((r) => r.path.startsWith('/api/review') || r.path.startsWith('/api/ai-proposals') || r.path.startsWith('/api/societies') || r.path.startsWith('/api/attribution'));
   const expected = [
     ['GET', '/api/review/items'],
     ['POST', '/api/review/items'],
     ['PATCH', '/api/review/items/:id'],
+    ['POST', '/api/review/items/:id/note-undo'],
+    ['GET', '/api/attribution/works/:pid/ownership'],
     ['POST', '/api/review/items/:id/decision'],
     ['POST', '/api/review/decisions/:id/undo'],
     ['POST', '/api/ai-proposals'],
@@ -23,8 +25,12 @@ test('§4 端点恰为本批 11 条（路径与方法逐一登记，不建 POST 
     assert.equal(mine.some((r) => r.method === method && r.path === p), true, `${method} ${p}`);
   }
   assert.equal(mine.length, expected.length);
-  // §9.2 差异登记 2：独立归属端点无 HTTP 调用方，不建（归属变更唯一路径＝decision 端点）
-  assert.equal(routes.some((r) => r.path.startsWith('/api/attribution')), false);
+  // §9.2 差异登记 2：归属写端点仍不建（归属变更唯一路径＝decision 端点）；
+  // /api/attribution 下只允许只读 GET（484 生效归属读面）。
+  assert.equal(
+    routes.some((r) => r.path.startsWith('/api/attribution') && r.method !== 'GET'),
+    false,
+  );
 });
 
 test('路由层校验：invalid_kind / invalid_subject / invalid_verdict / invalid_id 逐一 400', async (t) => {

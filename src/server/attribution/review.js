@@ -39,7 +39,8 @@ function requireStringSubject(subjectKey) {
 }
 
 export function createReviewServices({ attributionRepo, identityRepo, publish, buildRepairPlan, getLibraryRoot }) {
-  const changed = () => publish({ kind: 'review', at: nowIso() });
+  // source＝事件来源：'manual'＝人工结论/备注写入（G-CAND-204 静默退出）；'background'＝受理/合入。
+  const changed = (source = 'manual') => publish({ kind: 'review', at: nowIso(), source });
 
   function requireItem(id) {
     if (!Number.isInteger(id) || id <= 0) throw badRequest('invalid_id');
@@ -62,7 +63,7 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
       if (participants !== undefined) {
         attributionRepo.appendEvidence(existing.id, { type: 'participant_update', participants, at: nowIso() });
       }
-      changed();
+      changed('background');
       return { item: attributionRepo.getItem(existing.id), created: false, merged: true };
     }
     if (kind === 'source_conflict') {
@@ -88,7 +89,7 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     if (participants !== undefined) {
       attributionRepo.appendEvidence(item.id, { type: 'participant_update', participants, at: nowIso() });
     }
-    changed();
+    changed('background');
     return { item: attributionRepo.getItem(item.id), created: true };
   }
 
@@ -120,11 +121,27 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
         // 490：备注转 AI 待处理任务（task_text 即备注原文），任务建立经 ai-proposals 唯一入口。
         if (typeof note !== 'string' || note.trim() === '') throw badRequest('invalid_note');
         const before = { note: item.note, taskId: null };
+        // 485/491：G512 §4 可审计链的唯一不可删载体是 decision 行——任务原文 T、决定时已可得的
+        // AI 建议、证据的结构化引用与实际处理结果都写进 payload；撤销物理删除任务行后仍可回读。
+        const aiSuggestion = attributionRepo.latestProposal(itemId)?.proposal ?? null;
         attributionRepo.setItemNote(itemId, note);
         const task = createTask(attributionRepo, { itemId, taskText: note });
         before.taskId = task.id;
         const decision = attributionRepo.addDecision({
-          itemId, verdict, payload: { taskId: task.id, operator: OPERATOR }, before, supersedes,
+          itemId,
+          verdict,
+          payload: {
+            taskId: task.id,
+            taskText: note,
+            // 本次结论写入后的备注版本：撤销据此判定「是否已被后续写入覆盖」（F-06）。
+            noteVersion: attributionRepo.getItem(itemId).noteVersion,
+            aiSuggestion,
+            evidenceRefs: item.evidence.map((e, index) => ({ type: e.type, index })),
+            result: 'task_created',
+            operator: OPERATOR,
+          },
+          before,
+          supersedes,
         });
         return { decision, item: attributionRepo.getItem(itemId) };
       }
@@ -226,12 +243,31 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     };
   }
 
+  // 492/493：备注保存＝可追溯写入（前值留存＋审计），撤销入口＝undoNoteEdit。
+  // 与当前值相同的重复提交如实返回 changed=false（不伪造一条可撤销的无变化写入）。
   function editNote(itemId, note) {
-    const item = requireItem(itemId);
+    requireItem(itemId);
     if (typeof note !== 'string') throw badRequest('invalid_note');
-    attributionRepo.setItemNote(itemId, note);
+    const result = attributionRepo.setItemNoteAudited({ itemId, note, operator: OPERATOR, at: nowIso() });
+    if (result.changed) changed();
+    return { item: result.item, changed: result.changed };
+  }
+
+  // 492/493/F-06：撤销最近一次备注保存（恢复前值、追加审计）；被后续权威写入覆盖时 409 note_changed，
+  // 无可撤销编辑时 409 not_undoable——两者都由调用方给出真实反馈（不静默成功）。
+  function undoNoteEdit(itemId) {
+    if (!Number.isInteger(itemId) || itemId <= 0) throw badRequest('invalid_id');
+    const result = attributionRepo.undoNoteEdit({ itemId, operator: OPERATOR, at: nowIso() });
+    if (!result.item) throw notFound('item_not_found');
+    if (!result.restored) throw conflict(result.reason);
     changed();
-    return { item: attributionRepo.getItem(itemId) };
+    return { restored: true, item: result.item };
+  }
+
+  // 542/484 生效归属读面（唯一派生实现＝ownership.effectiveOwnership）：只读，不回写任何行。
+  function ownershipOf(pid) {
+    if (!Number.isInteger(pid) || pid <= 0) throw badRequest('invalid_pid');
+    return ownership.effectiveOwnership(attributionRepo, identityRepo, pid);
   }
 
   const undo = createUndo({
@@ -250,7 +286,9 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     repairApproval,
     listView,
     editNote,
+    undoNoteEdit,
+    ownershipOf,
     exportRecords: () => exportRecords(attributionRepo),
-    importRecords: (file) => importRecords({ attributionRepo, kinds: KINDS, changed, nowIso }, file),
+    importRecords: (file) => importRecords({ attributionRepo, kinds: KINDS, changed: () => changed('background'), nowIso }, file),
   };
 }

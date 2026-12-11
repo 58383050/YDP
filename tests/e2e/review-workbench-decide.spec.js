@@ -27,9 +27,12 @@ test('491 AI 闸门 UI：任务原文呈现、建议待闸门、批准/驳回动
     method: 'POST',
     body: { verdict: 'other_note', note: '帮核对该作者其他作品' },
   });
+  // F-13：建议按「具体任务标识」写回该任务行（任务原文保持建立时的事实）。
+  const list = await call(env.baseUrl, '/api/review/items');
+  const taskId = list.body.items.find((entry) => entry.item.id === ids.owner).ai.id;
   await call(env.baseUrl, '/api/ai-proposals', {
     method: 'POST',
-    body: { itemId: ids.owner, proposal: { suggestion: '解除 70001 错误关联', scope: '仅该 PID', evidence: '任务原文', uncertainty: '低' } },
+    body: { taskId, proposal: { suggestion: '解除 70001 错误关联', scope: '仅该 PID', evidence: '任务原文', uncertainty: '低' } },
   });
   await page.goto(`${env.baseUrl}#/review`);
   const first = page.getByTestId('review-item').first();

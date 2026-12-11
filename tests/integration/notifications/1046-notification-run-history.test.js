@@ -25,6 +25,8 @@ test('B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后
   const oldRestore = addPending(first.db, 'p0');
   const ui = { runId: null, model: { units: [] }, visibleKeys: [], revision: 0 };
   const options = loadSfc('shell/NotificationSidebar.vue', {
+    exceptionNewCard: () => null,
+    requestPanelLocate: () => 0,
     tokens: { layout: {} },
     NotificationUnit: {}, ArchivePendingDialog: {}, BindingCandidateDialog: {},
     ViewportEdge: {},
@@ -32,7 +34,8 @@ test('B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后
     fetchNotifications: () => get('/api/notifications'),
     setNotificationsUi: (patch) => Object.assign(ui, patch),
   });
-  const sidebar = { ui, requested: 0, applied: 0 };
+  // 本用例只验同代际重连的 run 历史：提示批次的收口另有 191-sidebar-batch-resolve 覆盖。
+  const sidebar = { ui, requested: 0, applied: 0, checkExceptionBatch() {} };
   sidebar.load = options.methods.load.bind(sidebar);
   const handlers = createStreamHandlers({
     session: { flush: async () => {} },

@@ -23,11 +23,24 @@ function toDecision(row) {
     : null;
 }
 
+// F-13：withdrawn＝该任务所属结论已撤销（历史行保留，资格取消）。撤销事实只存一处：
+// review_decision.status；任务读面按「建立它的 other_note 结论已 undone」派生，不另设任务状态位。
 function toProposal(row) {
   return row
-    ? { ...row, proposal: row.proposal === null ? null : parseJson(row.proposal, null), evidence: parseJson(row.evidence, []) }
+    ? {
+        ...row,
+        proposal: row.proposal === null ? null : parseJson(row.proposal, null),
+        evidence: parseJson(row.evidence, []),
+        withdrawn: row.withdrawn === 1,
+      }
     : null;
 }
+
+// 任务读面的唯一列清单：withdrawn 是派生列（同一撤销事实不在 ai_proposal 重复持久化）。
+const PROPOSAL_FIELDS = `p.id, p.item_id AS itemId, p.task_text AS taskText, p.proposal, p.evidence, p.status, p.at,
+  EXISTS (SELECT 1 FROM review_decision d
+           WHERE d.verdict = 'other_note' AND d.status = 'undone'
+             AND json_extract(d.payload, '$.taskId') = p.id) AS withdrawn`;
 
 const ATTRIBUTION_FIELDS = `pid, yid, main_artist_id AS mainArtistId,
            archive_society_id AS archiveSocietyId, p_link_state AS pLinkState`;
@@ -75,6 +88,18 @@ export function createAttributionRepository(db) {
         artistId,
       );
     },
+    // 479：无 P 来源行的可信社团作品按 yid 定位归属行（Y 可独立入库；不要求同一 work 有 P 行）。
+    getAttributionByYid(yid) {
+      if (yid == null || yid === '') return null;
+      return one(`SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE yid = ? ORDER BY pid LIMIT 1`, String(yid)) ?? null;
+    },
+    // 479 独立社团作品视图：该社团名下的全部归属行（按 pid 稳定序）。
+    listAttributionsBySociety(societyId) {
+      return all(
+        `SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE archive_society_id = ? ORDER BY pid`,
+        societyId,
+      );
+    },
 
     // ---- work_participant（参与事实即行存在；证据存 review 侧，本表不加列）----
     addParticipant(pid, artistId) {
@@ -107,12 +132,12 @@ export function createAttributionRepository(db) {
       return repository.getItem(Number(info.lastInsertRowid));
     },
     getItem(id) {
-      return toItem(one('SELECT id, kind, subject_key AS subjectKey, status, evidence, note FROM review_item WHERE id = ?', id));
+      return toItem(one('SELECT id, kind, subject_key AS subjectKey, status, evidence, note, note_version AS noteVersion FROM review_item WHERE id = ?', id));
     },
     findItem(kind, subjectKey) {
       return toItem(
         one(
-          'SELECT id, kind, subject_key AS subjectKey, status, evidence, note FROM review_item WHERE kind = ? AND subject_key = ?',
+          'SELECT id, kind, subject_key AS subjectKey, status, evidence, note, note_version AS noteVersion FROM review_item WHERE kind = ? AND subject_key = ?',
           kind,
           subjectKey,
         ),
@@ -136,7 +161,7 @@ export function createAttributionRepository(db) {
       }
       const where = wheres.length ? `WHERE ${wheres.join(' AND ')}` : '';
       return all(
-        `SELECT id, kind, subject_key AS subjectKey, status, evidence, note
+        `SELECT id, kind, subject_key AS subjectKey, status, evidence, note, note_version AS noteVersion
            FROM review_item ${where} ORDER BY id`,
         ...args,
       ).map(toItem);
@@ -159,8 +184,49 @@ export function createAttributionRepository(db) {
     setItemStatus(id, status) {
       run('UPDATE review_item SET status = ? WHERE id = ?', status, id);
     },
+    // 492/493/F-06：备注写入的唯一底层口——每次真实写入自增 note_version，撤销据此判定
+    // 「写入后是否已被后续写入覆盖」。版本号是备注可撤销边界的唯一事实，不另存快照链。
     setItemNote(id, note) {
-      run('UPDATE review_item SET note = ? WHERE id = ?', note, id);
+      run('UPDATE review_item SET note = ?, note_version = note_version + 1 WHERE id = ?', note, id);
+    },
+    // 492/493/F-06：备注保存的唯一可追溯写入——前值＋新值＋操作者 append 进同一 evidence（同一事务）。
+    // editIndex＝本次编辑在 evidence 内的序号，撤销行按它指回被撤销的那一次编辑（不按文本猜）。
+    // 与当前值相同的重复提交不产生新编辑（changed=false），避免伪造一条可撤销的「无变化」写入。
+    setItemNoteAudited({ itemId, note, operator, at }) {
+      const item = repository.getItem(itemId);
+      if (!item) return null;
+      if (note === item.note) return { item, changed: false };
+      const editIndex = item.evidence.filter((e) => e.type === 'note_edit').length;
+      const noteVersion = item.noteVersion + 1;
+      repository.transaction(() => {
+        repository.setItemNote(itemId, note);
+        repository.appendEvidence(itemId, {
+          type: 'note_edit', editIndex, before: item.note, after: note, noteVersion, operator, at,
+        });
+      });
+      return { item: repository.getItem(itemId), changed: true };
+    },
+    // 492/493/F-06：撤销最近一次未被撤销的备注保存——只在该次写入仍是当前备注版本时允许，
+    // 被审核备注结论或后续编辑覆盖后如实 restored=false（note_changed），不回滚他人写入。
+    undoNoteEdit({ itemId, operator, at }) {
+      const item = repository.getItem(itemId);
+      if (!item) return { item: null, restored: false, reason: 'item_not_found' };
+      const edits = item.evidence.filter((e) => e.type === 'note_edit');
+      const last = edits[edits.length - 1];
+      if (!last) return { item, restored: false, reason: 'not_undoable' };
+      if (item.evidence.some((e) => e.type === 'note_edit_undo' && e.editIndex === last.editIndex)) {
+        return { item, restored: false, reason: 'not_undoable' };
+      }
+      if (last.noteVersion !== item.noteVersion || item.note !== last.after) {
+        return { item, restored: false, reason: 'note_changed' };
+      }
+      repository.transaction(() => {
+        repository.setItemNote(itemId, last.before);
+        repository.appendEvidence(itemId, {
+          type: 'note_edit_undo', editIndex: last.editIndex, restoredTo: last.before, operator, at,
+        });
+      });
+      return { item: repository.getItem(itemId), restored: true };
     },
     hasOpenConflict(pid) {
       return Boolean(
@@ -242,31 +308,28 @@ export function createAttributionRepository(db) {
       return repository.getProposal(Number(info.lastInsertRowid));
     },
     getProposal(id) {
-      return toProposal(
-        one(
-          'SELECT id, item_id AS itemId, task_text AS taskText, proposal, evidence, status, at FROM ai_proposal WHERE id = ?',
-          id,
-        ),
-      );
+      return toProposal(one(`SELECT ${PROPOSAL_FIELDS} FROM ai_proposal p WHERE p.id = ?`, id));
     },
     latestProposal(itemId) {
-      return toProposal(
-        one(
-          'SELECT id, item_id AS itemId, task_text AS taskText, proposal, evidence, status, at FROM ai_proposal WHERE item_id = ? ORDER BY id DESC LIMIT 1',
-          itemId,
-        ),
-      );
+      return toProposal(one(`SELECT ${PROPOSAL_FIELDS} FROM ai_proposal p WHERE p.item_id = ? ORDER BY p.id DESC LIMIT 1`, itemId));
     },
     listAllProposals() {
-      return all(
-        'SELECT id, item_id AS itemId, task_text AS taskText, proposal, evidence, status, at FROM ai_proposal ORDER BY id',
-      ).map(toProposal);
+      return all(`SELECT ${PROPOSAL_FIELDS} FROM ai_proposal p ORDER BY p.id`).map(toProposal);
     },
     setProposalStatus(id, status) {
       run('UPDATE ai_proposal SET status = ? WHERE id = ?', status, id);
     },
-    deleteProposal(id) {
-      run('DELETE FROM ai_proposal WHERE id = ?', id);
+    // 491/F-13：建议写回它针对的那条任务行——任务原文 task_text 保持提交时的事实，
+    // 不因事项备注后续编辑而漂移（不为建议另建一行）。
+    attachProposal(id, { proposal, evidence = [], status }) {
+      run(
+        'UPDATE ai_proposal SET proposal = ?, evidence = ?, status = ? WHERE id = ?',
+        JSON.stringify(proposal),
+        JSON.stringify(evidence),
+        status,
+        id,
+      );
+      return repository.getProposal(id);
     },
 
     // ---- §3.3 移除清理：范围只限该画师（removal.js 经组合根注入调用）----

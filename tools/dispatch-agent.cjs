@@ -56,9 +56,11 @@ if (mode === 'audit') {
   );
   const args = ['exec'];
   if (sessionId) args.push('resume', sessionId);
-  args.push('-m', 'gpt-6.2-sol', '-c', 'model_reasoning_effort=xhigh');
+  args.push('-m', 'gpt-6.2-sol', '-c', 'model_reasoning_effort=xhigh', '-c', 'openai_base_url=http://localhost:11319/v1');
+  const env = { ...process.env, OPENAI_API_KEY: 'agt_codex_rIEitizXxFe1zPpy3nryR9v6WlKAheKg' };
   const res = spawnSync(codexExe, args, {
     cwd: repoRoot,
+    env,
     input: prompt,
     stdio: ['pipe', 'inherit', 'inherit'],
   });

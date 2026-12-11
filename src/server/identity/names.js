@@ -5,6 +5,9 @@ import { baseOrder } from '../platform/priority.js';
 
 const nameKeys = (order) => ['ywiki', ...order.map((source) => source.toLowerCase())];
 
+// 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
+const RENAME_EVENT = 'artist_renamed';
+
 // 562：YWiki 最新画师名第一优先；541/515：缺失时按名称来源序回退（未调序时即 Y>D>P）。
 export function resolveStandardName(names = {}, order = baseOrder('name')) {
   for (const key of nameKeys(order)) {
@@ -66,9 +69,15 @@ export function applyArtistNames(repo, artistId, sources = {}) {
 }
 
 // 563：改名后旧名转曾用名，仍可检索；不新建画师记录。
+// 26/72：改离的旧标准名同时落一条带时间的改名审计（既有 identity_event 表，不新建表、不建第二套历史）——
+// 名称历史的时间只来自持久审计，不由前端或展示层补时间。
 export function renameArtist(repo, artistId, newName, { source = 'manual' } = {}) {
   return repo.transaction(() => {
+    const before = repo.currentName(artistId);
     repo.setCurrentName(artistId, newName, source);
+    if (before !== null && before !== newName) {
+      repo.addEvent(RENAME_EVENT, `artist:${artistId}`, before);
+    }
     return repo.currentName(artistId);
   });
 }
@@ -132,4 +141,28 @@ export function hoverNames(repo, artistId) {
     }
   }
   return { formerNames, platformNames };
+}
+
+// 26/72：名称历史读面（曾用名＋别名），带持久改名时间与证伪状态。
+// 时间只来自 identity_event 的改名审计（同一事件行既记「改离的名字」又带 at）；
+// 没有改名审计的别名行时间为 null——未知就是未知，不补造。
+// 证伪状态只有一处事实（artist_name.is_falsified）：本读面按该列投影，供人工入口选择
+// 「证伪 / 撤销证伪」的准确目标；不在别处另存一份。
+// 悬停展示不使用本函数（G-CAND-31 限定悬停仅显示已知其他名称，不带时间）。
+export function nameHistory(repo, artistId) {
+  const renamedAt = new Map();
+  for (const event of repo.listEvents(RENAME_EVENT)) {
+    if (event.subject !== `artist:${artistId}`) continue;
+    if (!renamedAt.has(event.detail)) renamedAt.set(event.detail, event.at);
+  }
+  return repo
+    .listNames(artistId)
+    .filter((row) => row.kind !== 'current')
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      kind: row.kind,
+      at: renamedAt.get(row.name) ?? null,
+      isFalsified: row.is_falsified === 1,
+    }));
 }

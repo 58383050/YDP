@@ -45,6 +45,8 @@ export function detailOf(entry) {
     return entry.groups > 0 ? `相似度检索中 · 已发布 ${entry.groups} 组` : '相似度检索中';
   }
   if (entry.solved) return '已解决';
+  // seq 191/195：新增提示卡只给「本次新进入的不同画师数」，不等于筛选内总人数或未读数。
+  if (entry.code === 'G199') return `${entry.count} 位`;
   const parts = [];
   if (entry.aggregate) parts.push(`待处理 ${entry.count} 项`);
   else if (entry.count > 1) parts.push(`${entry.count} 次`);

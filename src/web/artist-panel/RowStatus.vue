@@ -22,13 +22,13 @@
 
 <script>
 import { openTarget } from '../shell/routes.js';
+import { entryActionOf } from '../shell/notification-targets.js';
 
 // F17 UI-04 状态文案（seq 122 后发修订）：统一「全量重扫…」用语，不自造任务种类、不把
 // 日常增量/下载/账号待确认称作重扫失败。键＝行记录里 B04 下发的任务状态值。
 const LABELS = Object.freeze({
   queued: '全量重扫排队中',
   scanning: '全量重扫中',
-  retrying: '全量重扫重试中',
   failed: '全量重扫失败',
   retry_failed: '全量重扫重试失败',
 });
@@ -40,7 +40,8 @@ export const ERROR_STATES = Object.freeze(['failed', 'retry_failed']);
 export default {
   name: 'RowStatus',
   props: {
-    // B04 接缝：行级任务状态数组 [{ id, state }]；本批读取面不产出 → 空数组，无标签。
+    // B04 接缝：行级任务状态数组 [{ id, state, errorEntry? }]；errorEntry 只对错误态给出，
+    // 表示该行报错仍是 F13 卡的当前目标（服务端统一解析，见 crawl/artist-panel-read.js）。
     tasks: { type: Array, default: () => [] },
     pendingArchive: { type: Boolean, default: false },
   },
@@ -52,15 +53,27 @@ export default {
       return LABELS[task.state] ?? task.state;
     },
     open(task) {
+      // G-CAND-130：非错误进度文字→S04 同一任务详情，目标标识只用该条任务自身的可信 id。
+      // G-CAND-128：错误文字复用 F13 同一条报错卡片的 target 与打开动作（notification-targets
+      // 的 'crawl-failure' 入口），进入同一个 S04 任务处理区；不新增第二处理中心。
+      // F-01：该行报错是否仍是该报错卡的目标由服务端统一解析（crawl/failure-target.js，与右侧卡
+      // 同一函数）；已不是当前目标（同画师同类型已有更新的失败任务）时走既有失效提示，不猜目标。
       const error = ERROR_STATES.includes(task.state);
-      // 目标标识用任务/报错自身的可信标识（task.id 即 S04 任务 id、F13 报错标识），不按显示名拼猜。
-      const href = openTarget(error ? 'notification' : 'task', task.id);
-      if (href === null) {
-        this.notice = error ? '该报错暂不可处理' : '任务详情暂不可用';
+      if (error && task.errorEntry !== true) {
+        this.notice = '该报错已更新或暂不可处理';
+        return;
+      }
+      const action = error
+        ? entryActionOf({ target: { kind: 'crawl-failure', taskId: task.id } })
+        : { kind: 'hash', hash: openTarget('task', task.id) };
+      if (!action || action.kind !== 'hash' || !action.hash) {
+        this.notice = error
+          ? '该报错已更新或暂不可处理'
+          : (task.id == null ? '任务尚未建立，暂不可进入详情' : '任务详情暂不可用');
         return;
       }
       this.notice = '';
-      location.hash = href;
+      location.hash = action.hash;
     },
   },
 };

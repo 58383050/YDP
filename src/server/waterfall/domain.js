@@ -17,16 +17,27 @@ import { createPostedAt } from './posted-at.js';
 import { createRecovery } from './recovery.js';
 import { createWaterfallOrder } from './order.js';
 import { createWaterfallView } from './view.js';
+import { createAttributionFacts, societyWorksForArtist } from '../attribution/ownership.js';
 
-export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, similarityRead = null, markers = [], rotAngleOf = () => 0, clock = Date.now }) {
+export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, similarityRead = null, markers = [], rotAngleOf = () => 0, clock = Date.now, attributionRepo = null }) {
   const priority = createPriorityResolver(db);
   const prefs = createUiPrefs(db);
+  // 473/479/486：归属只读投影（唯一实现在 attribution/ownership.js）；未注入仓储＝无归属事实，行为同旧。
+  const attributionFacts = attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null;
+  const pLinkStateOf = (pid) => attributionFacts?.pLinkStateOf(pid) ?? null;
+  const attributionOfCard = (sources) => attributionFacts?.factsOfCard({ sources }) ?? null;
+  // 479：两套 ID 空间分开——参与画师范围用 societyWorksForArtist（画师参与的作品），
+  // 独立社团范围用 attributionFacts.societyPidsOf（按社团归属查作品），不得互相代入。
+  const societyWorksOfArtist = (artistId) => attributionFacts
+    ? societyWorksForArtist(attributionRepo, artistId).map((entry) => entry.pid)
+    : [];
+  const societyPidsOf = (societyId) => attributionFacts?.societyPidsOf(societyId) ?? [];
   const siteOriginOf = (source) => adapterRegistry.getState(source)?.target_domain ?? null;
   // 相似读面只认一种形状：取值 → 读面对象或 null。组合根因构造顺序（本域先于相似域）注入
   // 取值函数；其余注入方（e2e 夹具／集成用例）直接给读面对象，此处归一。
   const similarityOf = typeof similarityRead === 'function' ? similarityRead : () => similarityRead;
   const gates = createGates({ repository: crawlRepo, clock });
-  const released = createReleasedFacts({ db, gates, roundIds: () => crawlRepo.listRoundIds() });
+  const released = createReleasedFacts({ db, gates, roundIds: () => crawlRepo.listRoundIds(), pLinkStateOf });
   // 页身份（646）与准入页并集（683）各成一模块，且都与「卡片当前本地文件」分属不同问题：
   // 移走本地选档不影响前两者；准入页只消费页身份导出，卡片也只消费同一 versionRowsOf／pageKeysOf。
   const pageIdentity = createPageIdentity({ db });
@@ -45,6 +56,9 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     pageIdentity,
     rotAngleOf,
     artistOfAdmittedWork: crawlRepo.artistOfWork,
+    attributionOfCard,
+    societyWorksOfArtist,
+    societyPidsOf,
   });
   // 已准入页发布日期（756/DPY）自成一模块：移走卡片本地选档，本模块照常出料。
   const pageDates = createPageDates({ released, pageIdentity });

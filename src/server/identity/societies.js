@@ -68,7 +68,11 @@ export function createRelation(repo, societyId, { artistId, kind, action = 'join
         .listSocietyRelations({ societyId, artistId })
         .find((r) => r.status === 'active');
       if (!active) throw badRequest('no_active_relation');
-      repo.setRelationEnded(active.id, startedAt); // ended_at 已知则同置，未知保持 NULL
+      // 476/477：退出证据 append 进同一关系行（append-only：加入证据一条不删）；relation_exit 标记
+      // 使「有证据的退出事实」与加入证据在同一行内可区分，退出时间未知时 at 如实为 null（不补造）。
+      // ended_at 已知则同置、未知保持 NULL（不补造日期）。
+      const exitEvidence = [...active.evidence, { type: 'relation_exit', at: startedAt, evidence }];
+      repo.setRelationEnded(active.id, startedAt, exitEvidence);
       return { relation: repo.getSocietyRelation(active.id), history: repo.listSocietyRelations({ societyId, artistId }) };
     }
     throw badRequest('invalid_action');
@@ -76,9 +80,15 @@ export function createRelation(repo, societyId, { artistId, kind, action = 'join
 }
 
 // 474(1)(3)：混排读面——confirmed 且有证据的社团条目与个人画师同列表返回（不新增独立分组）；
-// 条目带 type:'society' 标识（行内渲染留 M5）；不合并成员或来源账号（条目不含成员账号数据）。
-function listForPanel(repo) {
-  return repo.listSocieties({ status: 'confirmed' }).map((society) => ({
+// 条目带 type:'society' 标识；不合并成员或来源账号（条目不含成员账号数据）。
+// 社团出现的唯一谓词：已确认且有可信证据。证据由唯一建档入口强制（createSociety 的 requireEvidence），
+// confirmed 只由「有证据且已命名」置位；读面不重复校验同一不变量（第 4 项），只判已确认。
+export function appearsInPanel(society) {
+  return society.status === 'confirmed';
+}
+
+export function listForPanel(repo) {
+  return repo.listSocieties().filter(appearsInPanel).map((society) => ({
     id: society.id,
     type: 'society',
     name: society.name,

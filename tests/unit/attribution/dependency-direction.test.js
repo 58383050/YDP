@@ -56,10 +56,31 @@ test('第 3 项 attribution 只依赖 db / errors / 域内 / §3.3 登记的两�
 });
 
 test('第 3 项 无反向依赖：library / artist-panel / identity / account-health 均不 import attribution', () => {
+  // 四个核心域不得反向依赖归属域（测试标题即边界）。
+  const CORE = [
+    'src/server/library/',
+    'src/server/artist-panel/',
+    'src/server/identity/',
+    'src/server/account-health/',
+  ];
+  for (const [f, deps] of graph) {
+    if (!CORE.some((prefix) => f.startsWith(prefix))) continue;
+    for (const dep of deps) {
+      assert.equal(dep.startsWith(ATTRIBUTION), false, `${f} 不得反向依赖 ${dep}`);
+    }
+  }
+  // 473/479/486 登记：瀑布流与下载域只读消费归属域的**导出工厂**
+  // `createAttributionFacts`（归属投影唯一实现），不消费归属域其它模块、不写归属；
+  // 无环由下一条用例保证。除这条登记边外，其它非归属文件仍不得 import 归属域。
+  const READ_ONLY_FACT_EDGE = new Map([
+    ['src/server/waterfall/domain.js', 'src/server/attribution/ownership.js'],
+    ['src/server/download/domain.js', 'src/server/attribution/ownership.js'],
+  ]);
   for (const [f, deps] of graph) {
     if (f.startsWith(ATTRIBUTION) || f === MAIN || f === ROUTES) continue;
     for (const dep of deps) {
-      assert.equal(dep.startsWith(ATTRIBUTION), false, `${f} 不得反向依赖 ${dep}`);
+      if (!dep.startsWith(ATTRIBUTION)) continue;
+      assert.equal(READ_ONLY_FACT_EDGE.get(f), dep, `${f} 不得 import ${dep}（只登记 473/479/486 只读投影边）`);
     }
   }
 });

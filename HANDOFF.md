@@ -1004,3 +1004,4 @@ M2 的 25 行 seq：**13 `in` / 12 `partial` / 0 `out`**（`artifacts/B05/m2-seq
   Get-Content -Raw <派单文件> | & "C:\Users\24964\AppData\Roaming\npm\node_modules\@agentclientprotocol\codex-acp\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe" exec [resume <session-id>] -m gpt-6.2-sol -c model_reasoning_effort=xhigh
   ```
 - **前置校验**：派发前必须通过 `node tools/check-dispatch.mjs <派单文件>`；`run_command` 省略 `NotificationTimeoutSeconds`。
+- **Magpie 自启**：若 `127.0.0.1:3425` 连接被拒，直接启动 `D:\Program Files (x86)\magpie\magpie.exe`（`Start-Process "D:\Program Files (x86)\magpie\magpie.exe"`）。

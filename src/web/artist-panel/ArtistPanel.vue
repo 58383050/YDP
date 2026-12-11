@@ -26,6 +26,8 @@
     <ExceptionFilterBar
       v-if="ui.panelMode === 'exception'"
       :count="filteredArtists.length"
+      :error="openItemsError"
+      :loaded="openItemsLoaded"
       @exit="exitException"
     />
 
@@ -50,6 +52,7 @@
       @select="onSelect"
       @select-batch="onSelectBatch"
       @solo="onSolo"
+      @society="onSociety"
       @manage="$emit('manage', $event)"
       @other="toggleOther"
       @rescan-menu="openRescanMenu"
@@ -78,8 +81,12 @@ import tokens from '../shell/tokens.json';
 import {
   bumpSelectionRevision,
   clearExceptionNotice,
+  clearPanelLocate,
   getPanelUi,
+  getWaterfallUi,
   onReviewChanged,
+  setExceptionNewBatch,
+  setPanelLocateResult,
   setPanelMode,
   setPanelPopover,
   setPanelSearch,
@@ -88,11 +95,15 @@ import {
   showExceptionNotice,
 } from '../shell/store.js';
 import {
+  anchorInsideBody,
   buildEntries,
   exceptionIdSet,
   filterRows,
   mergeSearchIds,
   nextExceptionTarget,
+  popoverAfterRefresh,
+  popoverAfterToggle,
+  popoverClosesOnDown,
   popoverEntry,
   uidMatchIds,
 } from './panel-model.js';
@@ -105,6 +116,7 @@ import OtherSourcesPopover from './OtherSourcesPopover.vue';
 import ArtistRescanMenu from './ArtistRescanMenu.vue';
 import { onArtistFocus } from '../misc-search/artist-focus.js';
 import * as search from '../misc-search/artist-search.js';
+import { createPanelFeed } from './panel-feed.js';
 
 const C = tokens.colors;
 const L = tokens.layout;
@@ -136,7 +148,11 @@ export default {
     return {
       ui: getPanelUi(),
       search: session.state, // 检索会话状态（由 artist-search 的会话持有，本组件只读渲染）
-      openSubjects: [],
+      openSubjects: [], // 上次成功读取到的 open 人工待办 subject（读取失败时保持原值）
+      openIds: [], // 上次观测到的真实异常画师集合（前后比较的前值，F-05）
+      openItemSeq: {}, // subject → 最近新建次序（L02=B 排序键，seq 188/193）
+      openItemsError: false, // 最近一次读取是否失败（失败不覆盖真实集合，seq 187/192/196）
+      openItemsLoaded: false, // 是否已有过一次成功读取（决定失败文案能否引用「上次 N 位」）
       headerHidden: false,
       selectionError: '', // 勾选写入失败的独立反馈（不并入检索错误，避免污染重试语义）
       anchor: { top: 0, right: 0, bottom: 0, left: 0 },
@@ -166,7 +182,13 @@ export default {
       return this.ui.panelMode === 'exception' ? this.entries.map((row) => row.artistId) : [];
     },
     entries() {
-      return buildEntries(this.filteredArtists, this.panel.societies, this.ui.panelMode, this.ui.panelSort);
+      return buildEntries(
+        this.filteredArtists,
+        this.panel.societies,
+        this.ui.panelMode,
+        this.ui.panelSort,
+        this.openItemSeq,
+      );
     },
     selectedTotal() {
       return this.artists.filter((row) => row.selected === true).length;
@@ -221,16 +243,21 @@ export default {
       if (inside) this.cancelLeave();
       else this.scheduleLeave();
     },
+    // F-05 / G-CAND-204：面板随后台事实重取（panel-changed 等）时同步重读开放待办——这是
+    // 「后台真实清零」的观测路径；与 review-changed 的人工重读分开，只有后台清零给一次说明。
+    panel() {
+      if (this.ui.panelMode === 'exception') this.fetchOpenItems({ source: 'background' });
+    },
     noticeText(text) {
       if (text === '') return;
       const seq = this.ui.exceptionNotice.seq;
       clearTimeout(this.noticeTimer);
       this.noticeTimer = setTimeout(() => clearExceptionNotice(seq), tokens.notice.durationMs);
     },
-    // seq 500/501/522：浮层只随可见结果集——仍可见则重定位，否则走同一个 closePopover。
+    // seq 501/522：浮层只随可见结果集——仍可见则重定位；原画师离开结果或来源全消失则走同一个 closePopover。
     popoverRow(row) {
       if (this.ui.panelPopover === null) return;
-      if (row === null || this.popoverSources.length === 0) {
+      if (row === null || !popoverAfterRefresh(this.popoverSources)) {
         this.closePopover();
         return;
       }
@@ -239,18 +266,26 @@ export default {
     'entries.length'() {
       this.$nextTick(this.measure);
     },
-    // seq 186/192/194/196：待办变化时按相邻关系定位下一位；真实归零则退出并给一次说明。
+    // seq 186/190/194/202：显示序变化时只在「当前查看的画师退出真实集合」时定位相邻下一位
+    //（末尾退前一位、不循环）；只滚动画师列表，不改勾选/当前画师、不打开 F13。
     exceptionOrder(next, before) {
       if (this.ui.panelMode !== 'exception') return;
-      if (before.length === 0 || next.length === before.length) return;
-      if (next.length === 0) {
-        this.leaveException(true);
-        return;
-      }
-      this.focusNextException(before, next);
+      const viewing = this.ui.viewingArtistId;
+      if (viewing === null || !before.includes(viewing) || next.includes(viewing)) return;
+      const target = nextExceptionTarget(before, next, viewing);
+      if (target === undefined) return;
+      this.$nextTick(() => this.scrollToArtist(target));
     },
     added() {
       this.addedMiss = false;
+    },
+    // seq 195：右侧提示选定画师后的定位请求——只滚动到该行，不改勾选/当前画师；
+    // 已不在当前可定位结果时如实回报 false，由提示侧提示不可定位。
+    'ui.panelLocate'(request) {
+      if (request === null) return;
+      const ok = this.scrollToArtist(request.artistId);
+      setPanelLocateResult(request.seq, ok);
+      clearPanelLocate(request.seq);
     },
   },
   created() {
@@ -258,10 +293,18 @@ export default {
     this.leaveTimer = null;
     this.noticeTimer = null;
     this.unwatchArtistFocus = onArtistFocus((request) => this.onFocusRequest(request));
+    this.feed = createPanelFeed(this, {
+      setNewBatch: setExceptionNewBatch,
+      // 批次存于会话层（右侧提示卡的对象），左侧关闭重建后仍能观测到同一批次。
+      batchIds: () => getPanelUi().exceptionNew?.ids ?? [],
+    });
   },
   mounted() {
     this.fetchOpenItems();
-    this.unwatchReview = onReviewChanged(() => this.fetchOpenItems());
+    // 审核结论触发的重读：事件来源由生产 review-changed 携带；人工结论＝manual（静默），
+    // 受理/合入等后台写入＝background（真实清零给一次说明，G-CAND-204）。
+    this.unwatchReview = onReviewChanged((_revision, source) =>
+      this.fetchOpenItems({ source: source === 'background' ? 'background' : 'manual' }));
     window.addEventListener('keydown', this.onKeydown);
     window.addEventListener('resize', this.onViewportChange);
     document.addEventListener('mousedown', this.onDocumentDown);
@@ -271,6 +314,8 @@ export default {
     });
   },
   beforeDestroy() {
+    // F-05：销毁即不再观测读取结果——旧实例的迟到响应不得改写会话批次或筛选态。
+    this.feed.dispose();
     if (this.unwatchReview) this.unwatchReview();
     window.removeEventListener('keydown', this.onKeydown);
     window.removeEventListener('resize', this.onViewportChange);
@@ -326,18 +371,13 @@ export default {
       setPanelSort(sort);
       this.$nextTick(this.measure);
     },
-    // ---- 异常筛选（seq 143 / 185—196）----
-    fetchOpenItems() {
-      fetch('/api/review/items?status=open')
-        .then((res) => (res.ok ? res.json() : { items: [] }))
-        .then((data) => {
-          this.openSubjects = data.items.map((entry) => entry.item.subjectKey);
-        })
-        .catch(() => {
-          // 读取失败不清空已得结果：保持上一次真实集合，不伪造空集。
-        });
+    // ---- 异常筛选（seq 143 / 185—196）：读面状态机在 exception-feed.js ----
+    fetchOpenItems(options) {
+      return this.feed.read(options);
     },
     enterException() {
+      // F-05：用户开始查看这份列表——把眼前真实集合记为比较基线（此后读取不再从已被替换的行反推前值）。
+      this.feed.observe();
       setPanelMode('exception');
       this.session.cancel();
       this.$nextTick(this.measure);
@@ -371,18 +411,25 @@ export default {
       return this.saveSelection(artistIds, selected);
     },
     onSolo({ artistId }) {
+      getWaterfallUi().societyId = null;
       setViewingArtist(artistId);
       return this.saveSelection([artistId], true, true);
     },
+    // 479 独立社团作品视图：只切浏览范围，不改勾选、不触发抓取/下载。
+    onSociety({ societyId }) {
+      setViewingArtist(null);
+      getWaterfallUi().societyId = societyId;
+    },
     // ---- 其他来源浮层（seq 465—471 / 500 / 501）----
     toggleOther({ entry, el }) {
-      if (this.ui.panelPopover === entry.artistId) {
-        setPanelPopover(null);
+      const next = popoverAfterToggle(this.ui.panelPopover, entry.artistId);
+      if (next === null) {
+        this.closePopover();
         return;
       }
       this.popoverTrigger = el;
       this.anchor = el.getBoundingClientRect();
-      setPanelPopover(entry.artistId);
+      setPanelPopover(next);
     },
     closePopover() {
       setPanelPopover(null);
@@ -390,9 +437,11 @@ export default {
     },
     onDocumentDown(event) {
       if (this.ui.panelPopover === null) return;
-      const insidePopover = this.$el.querySelector('[data-testid="other-sources-popover"]');
-      if (insidePopover && insidePopover.contains(event.target)) return;
-      if (this.popoverTrigger && this.popoverTrigger.contains(event.target)) return;
+      const insidePopover = Boolean(
+        this.$el.querySelector('[data-testid="other-sources-popover"]')?.contains(event.target),
+      );
+      const insideTrigger = Boolean(this.popoverTrigger && this.popoverTrigger.contains(event.target));
+      if (!popoverClosesOnDown({ openId: this.ui.panelPopover, insidePopover, insideTrigger })) return;
       this.closePopover();
     },
     reanchor() {
@@ -404,7 +453,7 @@ export default {
       const rect = this.popoverTrigger.getBoundingClientRect();
       const body = this.$refs.list.scrollerRect();
       // 锚定行完全离开列表可视范围 → 关闭（以真实列表视口与行位置判定，不用缓存下标/固定行高）。
-      if (rect.bottom < body.top || rect.top > body.bottom) {
+      if (!anchorInsideBody(rect, body)) {
         this.closePopover();
         return;
       }
@@ -433,11 +482,6 @@ export default {
       this.addedMiss = !this.scrollToArtist(this.added.artistId);
     },
     // seq 186(2)/194(1)(2)：在真实集合内前进到相邻的下一位（相邻算法在 panel-model.js）。
-    focusNextException(before, after) {
-      const target = nextExceptionTarget(before, after, this.ui.viewingArtistId);
-      if (target === undefined) return;
-      this.$nextTick(() => this.scrollToArtist(target));
-    },
     // ---- 关闭与离栏收起（seq 127 / 1010）----
     onKeydown(event) {
       if (event.key !== 'Escape') return;

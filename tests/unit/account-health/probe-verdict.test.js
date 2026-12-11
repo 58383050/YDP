@@ -23,7 +23,8 @@ const SESSIONS_SRC = fs.readFileSync(
 );
 
 const baseUrl = 'http://fake.test';
-const expected = { platform: 'p', accountUid: 'uid-1', baseUrl };
+// isHomepage＝请求目标事实（生产探活请求的就是该账号已核实主页）；404 可信与否读它，不读响应头。
+const expected = { platform: 'p', accountUid: 'uid-1', baseUrl, isHomepage: true };
 
 function obs(overrides = {}) {
   const { headers: hOverrides, ...rest } = overrides;
@@ -91,9 +92,10 @@ test('152 可信主页 404/410 判本轮有效仍未恢复', async () => {
 });
 
 test('152 作品 404 与作者列表接口 404 不冒充主页 404', async () => {
-  const o = obs({ status: 404, headers: { isHomepage: false } });
-  assert.equal((await classifyObservation(o, expected)).verdict, 'uncertain');
-  assert.equal((await classifyObservation(o, expected)).reason, 'not_homepage_404');
+  const o = obs({ status: 404, finalUrl: `${baseUrl}/artworks/1` });
+  const notHomepage = { ...expected, isHomepage: false };
+  assert.equal((await classifyObservation(o, notHomepage)).verdict, 'uncertain');
+  assert.equal((await classifyObservation(o, notHomepage)).reason, 'not_homepage_404');
 });
 
 test('152 证据不可核实时回到不确定分支（G-CAND-156）', async () => {
@@ -224,6 +226,26 @@ test('173 暂态自动恢复异常不进入人工故障、不标故障色', asyn
 
 test('173 不新增 404 次数/端口阈值，不把作品 404 当账号故障', async () => {
   assert.doesNotMatch(VERDICT_SRC, /404Count|threshold|阈值|portCount|端口/);
-  const o = obs({ status: 404, headers: { isHomepage: false } });
-  assert.equal((await classifyObservation(o, expected)).verdict, 'uncertain');
+  const o = obs({ status: 404, finalUrl: `${baseUrl}/artworks/1` });
+  assert.equal((await classifyObservation(o, { ...expected, isHomepage: false })).verdict, 'uncertain');
+});
+
+test('152/F-12 已保存主页同路径但查询串账号不同：不判仍未恢复，保持不确定', async () => {
+  // 旧式 Pixiv member.php 的账号标识在查询串 id；同源同 pathname 不能吞掉该身份差异。
+  const saved = {
+    platform: 'P',
+    accountUid: '123',
+    baseUrl: 'https://www.pixiv.net',
+    isHomepage: true,
+    homepageUrl: 'https://www.pixiv.net/member.php?id=123',
+  };
+  const o = obs({
+    status: 404,
+    finalUrl: 'https://www.pixiv.net/member.php?id=999',
+    headers: { accountUid: '', pageKind: '' },
+    body: '',
+  });
+  const r = await classifyObservation(o, saved);
+  assert.equal(r.verdict, 'uncertain');
+  assert.notEqual(r.verdict, 'still_not_recovered');
 });

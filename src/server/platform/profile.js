@@ -5,14 +5,29 @@
 // 解析只提取身份：成功反解不等于账号健康，身份是否可信仍以 probe-verdict.js 的分类为准。
 import { isLanguageSegment, isPixivHost, segmentsOf } from './source-url.js';
 
-// R-07：P 的真实主页形态是 /users/<uid>；非 Pixiv 的注入地址（测试假平台）与 Y/D 仍用
-// 通用 /profile/<平台>/<uid>，不臆造尚无裁定依据的 Y/D 真实模板（seq 158 PENDING）。
+// R-07：P 的真实主页形态是 /users/<uid>；注入的非 Pixiv 地址（测试假平台）仍用通用
+// /profile/<平台>/<uid>，该形态只属测试平台自身的路径约定。
+// 真实 Pixiv 域下不存在 Y/D 主页模板（seq 158 PENDING）：此时返回 null，调用方不得据此发请求；
+// 生产探活只认账号绑定证据里已核实的主页 URL（见 probeTarget）。
 export function homepageUrl(platform, accountUid, baseUrl) {
   const root = trimSlash(baseUrl);
-  if (String(platform).toUpperCase() === 'P' && isPixivBaseUrl(root)) {
-    return `${root}/users/${encodeURIComponent(accountUid)}`;
+  if (isPixivBaseUrl(root)) {
+    if (String(platform).toUpperCase() === 'P') {
+      return `${root}/users/${encodeURIComponent(accountUid)}`;
+    }
+    return null;
   }
   return `${root}/profile/${encodeURIComponent(platform)}/${encodeURIComponent(accountUid)}`;
+}
+
+// 探活目标：已核实的账号主页（唯一可信目标）优先；无保存证据时只接受可由平台规范形态
+// 直接确定的目标（P 的 /users/<uid>，或测试平台的 /profile 形态）。都拿不到＝null，不发请求。
+// verifiedHomepageOf 由组合根注入（identity/account-homepage.js#verifiedHomepageUrl），
+// 本层不 import identity 域。
+export function probeTarget(account, baseUrl, verifiedHomepageOf = () => null) {
+  const saved = verifiedHomepageOf(account, baseUrl);
+  if (typeof saved === 'string' && saved !== '') return saved;
+  return homepageUrl(account?.platform, account?.accountUid, baseUrl);
 }
 
 // 缺省/相对 baseUrl（组合根未注入时的空串）没有主机名，按通用形态处理。

@@ -1,0 +1,407 @@
+### line=4 id=G-CAND-03 seq=3 fill=待依赖 depends=['B02', 'B12']
+PLAN: 已有已核实账号按钮。第一阶段主页权威字段依赖 @B02，须核对 P/Y/D 各自真实跳转并保留错误状态边界。
+LOC: src/web/artist-panel/ArtistRow.vue:47-48；src/web/App.vue:1；src/web/artist-panel/SourceButtons.vue:14-35；src/web/artist-panel/ArtistPanel.vue:58-69；src/server/ar
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=11 id=G-CAND-14 seq=10 fill=未实现 depends=None
+PLAN: 画师名称及别名读取已接通。账号主页真实定位链须补 P/Y/D 逐来源证据。
+LOC: src/server/identity/routes.js:30；src/web/artist-panel/ArtistPanel.vue:352-365；src/server/identity/identify.js:47；src/web/artist-panel/SearchCandidates.vue:35；sr
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=27 id=G-CAND-31 seq=26 fill=未实现 depends=None
+PLAN: 悬停别名可见。仍缺真实改名时间线和名称历史持久审计的闭环证据。
+LOC: src/server/db/migrations/001_identity.sql:8-19；src/server/identity/names.js:88-99；src/server/artist-panel/query.js:32；src/web/artist-panel/ArtistRow.vue:111-115
+EV: tests/e2e/artist-panel/row-state.spec.js:235
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=73 id=G-CAND-78 seq=72 fill=未实现 depends=None
+PLAN: 改名历史保留和可恢复别名的真实用户入口仍缺运行证据。
+LOC: src/server/identity/names.js:68
+EV: tests/integration/identity/names.test.js:25
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=121 id=G-CAND-127 seq=1005 fill=未实现 depends=None
+PLAN: 真实重扫读面已接线，常态背景与状态同列有浏览器用例。暗色状态并存、异常优先和可读性仍需独立浏览器证据。
+LOC: src/web/artist-panel/ArtistRow.vue:104-109；src/web/shell/tokens.json:34-39；src/web/artist-panel/RowStatus.vue:7-20；src/web/artist-panel/ArtistPanel.vue:275-276
+EV: tests/integration/crawl/629-panel-crawl-facts.test.mjs:50
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=122 id=G-CAND-128 seq=1006 fill=未实现 depends=None
+PLAN: 真实进度和错误文本已接到实际任务及故障读面。仍缺完整同报错、无授权反例及深色覆盖的合并运行证据。
+LOC: src/web/artist-panel/RowStatus.vue:7-20；src/web/shell/routes.js:25-32；src/web/artist-panel/ArtistPanel.vue:275-276
+EV: tests/integration/crawl/629-panel-crawl-facts.test.mjs:50
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=123 id=G-CAND-129 seq=1007 fill=未实现 depends=None
+PLAN: 整改 r5 改判：未实现——暗色滑块配色段未闭合：原文（G_CURRENT_EFFECTIVE_CLEAN.json:792）明写「深色背景#252525、常态#434B55、悬停#697583」，而 FastScroll.vue:76-77 恒绑 `FS.thumb.light`／`FS.thumb.lightHover`，全 【批次账锚点】 无暗色消费方
+LOC: src/web/artist-panel/FastScroll.vue:60-65；src/web/shell/tokens.json:40-52；src/web/artist-panel/ArtistPanel.vue:83-91；src/web/artist-panel/RowStatus.vue:28-34
+EV: tests/e2e/artist-panel/fast-scroll.spec.js:36；tests/e2e/artist-panel/fast-scroll.spec.js:74；tests/e2e/artist-panel/fast-scroll.spec.js:104；tests/e2e/artist-pane
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=124 id=G-CAND-130 seq=1008 fill=待依赖 depends=['B04']
+PLAN: 已执行轮次有实际任务关联，排队未建任务时目标为 null。无任务或多候选分支未证明精确进入同一任务详情。
+LOC: src/web/artist-panel/RowStatus.vue:54-64；src/web/shell/routes.js:25-27
+EV: tests/integration/crawl/629-panel-crawl-facts.test.mjs:50
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=145 id=G-CAND-151 seq=144 fill=待依赖 depends=['B02', 'B12']
+PLAN: r6 / B12 已登记移交）'（tests/ 内 seq 命名用例共 6 例）；(b) @B02 交付真实主页 URL 结构（来源适配与网络），@B12 功能清单回扫（main.js 注释「144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin」已登记移交）（归属 B02 B12）
+LOC: src/web/artist-panel/SourceButtons.vue:64；src/web/artist-panel/SourceButtons.vue:17；src/web/artist-panel/SourceButtons.vue:164；src/server/account-health/routes.
+EV: tests/e2e/account-buttons-interaction.spec.js:72；tests/e2e/account-buttons-interaction.spec.js:101；tests/e2e/account-buttons-interaction.spec.js:219
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=146 id=G-CAND-152 seq=145 fill=待依赖 depends=['B04']
+PLAN: 人工停用隐藏按钮及人工恢复可跑。自动探活重入及 1／2／4 月节奏没有覆盖到真实定时入口。
+LOC: src/server/account-health/human-actions.js:7；src/server/account-health/routes.js:39；src/web/artist-panel/SourceButtons.vue:100；src/server/account-health/probe-p
+EV: tests/e2e/account-buttons-interaction.spec.js:101；tests/e2e/account-buttons-interaction.spec.js:169；tests/unit/account-health/probe-plan.test.js
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=147 id=G-CAND-153 seq=146 fill=未实现 depends=None
+PLAN: 未实现：②「探活仅检查同一已保存身份的账号真实主页……核实恢复成功后按G152同账号按钮自动重新显示、无额外提示」＝探活运行段无生产入口：createProbeRunner 仅 account-health/routes.js:12 构造（:13 进 services 返回，全 src 无 runProbe/deliverResult 生产调用；路由 handler 只走 commitAction
+LOC: src/server/account-health/probe-plan.js:18；src/server/account-health/human-actions.js:16；src/server/account-health/routes.js:39；src/server/account-health/probe-
+EV: tests/unit/account-health/probe-plan.test.js:29；tests/integration/account-health/actions.test.js；tests/e2e/account-buttons-interaction.spec.js
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=149 id=G-CAND-155 seq=148 fill=未实现 depends=None
+PLAN: 全 src/ 无 setInterval/cron 探活调度），profile.js 同链 0，按 r7 口径 0 生产调用方一律改判未实现
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/integration/account-health/runner-core.test.js:22
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=150 id=G-CAND-156 seq=149 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 classifyObservation（probe-verdict.js:8）生产调用链 0（同 148），按 r7 口径 0 生产调用方一律改判未实现
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/integration/account-health/runner-core.test.js:44
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=151 id=G-CAND-157 seq=150 fill=未实现 depends=None
+PLAN: 离线补检算法有单测。需要应用重启后实际只发一轮补检，并以真实补检时点排定下一次。
+LOC: src/server/account-health/probe-plan.js:61
+EV: tests/integration/account-health/runner-core.test.js:108
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=152 id=G-CAND-158 seq=151 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 parseRetryAfterMs/planAfterVerdict 的 Retry-After 路径（【批次账锚点】:84）仅 probe-runner 引用，生产调用链 0，按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-plan.js:74
+EV: tests/integration/account-health/runner-evidence.test.js:36
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=153 id=G-CAND-159 seq=152 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 classifyObservation（probe-verdict.js:8）生产调用链 0（同 148），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/integration/account-health/runner-core.test.js:10
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=154 id=G-CAND-160 seq=153 fill=未实现 depends=None
+PLAN: 仅单独调未接入的 planAfterCatchup 才得 stage=3／nextDay=360，planAfterCatchup 生产调用方 0
+LOC: src/server/account-health/probe-plan.js:49
+EV: tests/unit/account-health/probe-plan.test.js:100
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=156 id=G-CAND-162 seq=155 fill=未实现 depends=None
+PLAN: 09_需求补全与用户裁决/当前仍待核实的需求缺口.md 第 2 行把平台实际 UID、主页路径、官方跳转取证列为待验证事实【批次账锚点】 '155 同一官方域名内合法跳转允许，跨域名迁移保持不确定（真实 302）'（tests/ 内 seq 命名用例共 5 例）；回填整改 r7(2026-11-09)：承载符号 classifyObservation（probe-verdict.js:8）生产调用
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/integration/account-health/runner-core.test.js:120
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=157 id=G-CAND-163 seq=156 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 classifyObservation（probe-verdict.js:8）生产调用链 0（同 148），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/unit/account-health/probe-verdict.test.js:142
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=158 id=G-CAND-164 seq=157 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 classifyObservation（probe-verdict.js:8）生产调用链 0（同 148），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-verdict.js:8
+EV: tests/unit/account-health/probe-verdict.test.js:162
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=159 id=G-CAND-165 seq=158 fill=未实现 depends=None
+PLAN: 各平台按自身真实主页地址/官方 URL 结构识别未落地（【批次账锚点】 自造同一主页路径模板、:22 同构解析器套用全部平台、:8 注明真实平台规则待补），该细则为原件 PENDING 项，移交 B02（notes[18](1)）；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/platform/profile.js:22
+EV: tests/integration/account-health/runner-core.test.js:140
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=160 id=G-CAND-166 seq=159 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：「旧队列失效+在途不作数」的作废判定承载符号 applyProbeResult（【批次账锚点】）仅 probe-runner 引用，生产调用链 0（decideAction 的版本推进/pending 清零 :29-30 已生产，但本条 distinctive 行为在作废侧），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(
+LOC: src/server/account-health/probe-runner.js:17
+EV: tests/integration/account-health/runner-core.test.js:60
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=161 id=G-CAND-167 seq=160 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：作废审计承载符号 applyProbeResult（human-actions.js:54，audit 组装 :59-67）生产调用链 0（同 159），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-runner.js:17
+EV: tests/integration/account-health/actions.test.js:34
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=164 id=G-CAND-170 seq=163 fill=未实现 depends=None
+PLAN: 未实现：②「此账号以后再次出现新的、与其身份可靠绑定并符合现行规则的404故障时，仍须通过原F13/已Locked账号故障处理路径重新进入处理区」＝新可信 404 的生产写入入口缺段：recordTrusted404 唯一生产调用在 probe-runner.js:51，runner（createProbeRunner routes.js:12）全 src 无生产调用方；②为本批内部缺段（§6.1
+LOC: src/server/account-health/human-actions.js:25-34；src/server/account-health/routes.js:39；src/server/account-health/probe-runner.js:51
+EV: tests/integration/account-health/actions.test.js:105
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=165 id=G-CAND-172 seq=164 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：「人工新停用优先于旧恢复结果」承载符号 applyProbeResult/recoverByProbe（human-actions.js:54/:85）生产调用链 0（同 159），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/human-actions.js:54
+EV: tests/integration/account-health/runner-core.test.js:82
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=166 id=G-CAND-173 seq=165 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：承载符号 recoverByProbe（human-actions.js:85）仅 probe-runner 引用，生产调用链 0，按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-runner.js:47
+EV: tests/unit/account-health/faults.test.js:102
+ISSUES: ['not_implemented_but_anchors_resolve', 'ev_differs_from_fill']
+
+### line=167 id=G-CAND-174 seq=166 fill=未实现 depends=None
+PLAN: 写入链无生产调用方：recordTrusted404（faults.js:24）唯一调用点在 probe-runner.js:51，而 createProbeRunner 仅在 account-health/routes.js:12 构造、runProbe/deliverResult 无生产调用方（全 src/ grep 仅 probe-runner.js 内部 :65/:23/:81 定义与内部
+LOC: src/server/account-health/faults.js:24
+EV: tests/unit/account-health/faults.test.js:112
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=168 id=G-CAND-175 seq=167 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：24 小时保护门承载符号 autoCheckPaused（human-actions.js:94，withinCooldown:103 同链）仅 probe-runner 引用，生产调用链 0，按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/human-actions.js:94
+EV: tests/integration/account-health/runner-core.test.js:93
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=169 id=G-CAND-176 seq=168 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：迟到结果作废标记承载符号 applyProbeResult（human-actions.js:54）生产调用链 0（同 159），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/probe-runner.js:17
+EV: tests/integration/account-health/runner-evidence.test.js:10
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=170 id=G-CAND-177 seq=169 fill=未实现 depends=None
+PLAN: r10 改判（一审 r9 阻断 2）：(乙) 正向行为无生产调用方（24 小时冷却计算链 autoCheckPaused→withinCooldown 仅 probe-runner.js:68 runProbe 可达，runProbe 生产调用方 0），按判据 D「只有规格函数 + 单测而无生产调用方，不算 (乙) 成立」，不得判已实现；规格符号在册、运行期未接线：COOLDOWN_MS 【批次账
+LOC: src/server/account-health/probe-plan.js:8；src/server/account-health/routes.js:12；src/server/account-health/human-actions.js:94；src/server/account-health/probe-r
+EV: tests/unit/account-health/human-actions.test.js:144
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=172 id=G-CAND-179 seq=171 fill=未实现 depends=None
+PLAN: 回填整改 r7(2026-11-09)：24 小时保护适用面承载符号 autoCheckPaused（human-actions.js:94）生产调用链 0（同 167），按 r7 口径 0 生产调用方一律改判未实现；运行期接线（探活调度执行）未落地，(乙) 不成立
+LOC: src/server/account-health/human-actions.js:94
+EV: tests/unit/account-health/human-actions.test.js:165
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=173 id=G-CAND-180 seq=172 fill=待依赖 depends=['B08']
+PLAN: (2) 错误文案/关联标色/计数的跨侧同步展示随 M5（界面未建）（归属 B08）
+LOC: src/server/account-health/faults.js:6；src/server/account-health/routes.js:53
+EV: tests/integration/account-health/actions.test.js:90；tests/unit/account-health/faults.test.js:151；tests/unit/account-health/faults.test.js:156；tests/unit/account
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=174 id=G-CAND-181 seq=173 fill=待依赖 depends=['B08']
+PLAN: 可信故障守卫有定向用例。多端口故障确认与实际 F13/侧栏暂不标红的贯通仍需证据。
+LOC: src/server/account-health/faults.js:6；src/server/account-health/routes.js:79
+EV: tests/integration/account-health/runner-core.test.js:150；tests/unit/account-health/probe-verdict.test.js:216；tests/unit/account-health/probe-verdict.test.js:225
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=185 id=G-CAND-192 seq=184 fill=未实现 depends=None
+PLAN: review_item.status 查询链真实存在（GET /api/review/items?subject= 按 subject_key 精确查询）但止于 ReviewWorkbench.locateByIssue 详细记录定位、未接入悬停提示；账号故障 subject_key=acct:… 无 review_item 投影（@B08 未建）按 subject 查得 notFound → 第
+LOC: src/web/artist-panel/SourceButtons.vue:46-49；src/web/shell/routes.js:4；src/web/review/ReviewWorkbench.vue:1
+EV: tests/e2e/account-buttons-interaction.spec.js:200；tests/e2e/account-buttons-interaction.spec.js:232；tests/e2e/account-buttons-interaction.spec.js:258；tests/e2e/
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=187 id=G-CAND-194 seq=186 fill=未实现 depends=None
+PLAN: 已验证待办减少后转到相邻画师。等长替换、读取失败和首位边界仍需证据完整覆盖。
+LOC: src/web/artist-panel/ArtistPanel.vue:305-313
+EV: tests/e2e/artist-panel/exception-filter.spec.js:127
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=188 id=G-CAND-195 seq=187 fill=未实现 depends=None
+PLAN: 未实现：②的「显示当前符合G150条件的实际画师数量……无符合画师时如实表示空结果，不虚构待办」（原件 :1220 尾段）在读取失败分支不成立——ArtistPanel.vue:470-471 `fetch('/api/review/items?status=open')` 对非 ok 响应返回 `{ items: [] }`，:473 `this.openSubjects = data.item
+LOC: src/web/artist-panel/PanelHeader.vue:16-23；src/web/artist-panel/ExceptionFilterBar.vue:7；src/web/artist-panel/ArtistPanel.vue:30-34
+EV: tests/e2e/artist-panel/exception-filter.spec.js:59
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=189 id=G-CAND-196 seq=188 fill=未实现 depends=None
+PLAN: 整改 r9（E04）撤销待依赖改判未实现：L02=B 最近新建待办优先排序为原件明写义务（:1226），左侧列表无该分支；未实现：「并按已定L02=B『最近新建人工待办优先』顺序调整」（原件 :1226）＝ArtistPanel.vue:216-220 sortedArtists 只有 default（原始序）与 name-desc/name-asc（名称比较器）两支，无待办优先分支
+LOC: src/web/main.js:24；src/web/shell/store.js:91-94；src/web/artist-panel/ArtistPanel.vue:323-326
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=191 id=G-CAND-198 seq=190 fill=未实现 depends=None
+PLAN: 整改 r9（E06）撤销待依赖改判未实现：原件首段左侧定位是本批义务，不能记「等 B08」；用例 exception-filter 186/194 未覆盖等长成员替换与 viewing=首位场景
+LOC: —
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=192 id=G-CAND-199 seq=191 fill=未实现 depends=None
+PLAN: M5 回填(2026-11-09)：义务①「新增数字＝本次真正新进入集合的不同画师数」②「已在集合内画师新增 2 待办不计、同一新画师多项只算 1 人」③「同主待办附加 404 历史不算新增」④「该数≠筛选内总人数/未读数」（乙）：计数只对 B08 提示卡有意义，本批 0 代码、0 生产调用链 → 按 BATCH_PLAN §6.1 条件 (b) 不成立判未实现（不写待依赖）
+LOC: —
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=193 id=G-CAND-200 seq=192 fill=未实现 depends=None
+PLAN: 真实清零自动退出和五类快照已有 SUP-11 证据。未证明读取失败或迟到响应绝不会触发虚假清零。
+LOC: src/web/artist-panel/ArtistPanel.vue:305-313
+EV: tests/e2e/artist-panel/exception-filter.spec.js:169
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=194 id=G-CAND-201 seq=193 fill=未实现 depends=None
+PLAN: 未实现（两段）：①「只实时更新该画师的问题状态、行内提醒及L02=B的最近新建待办排序」（原件 :1256）——L02=B 排序分支不存在（ArtistPanel.vue:216-220 只有 default/name 两支，:473 重取不重排），与 seq 188 同一排序缺段（细节单处表示见 188，本行引用）；本批内部缺段 → 未实现
+LOC: src/web/main.js:24；src/web/shell/store.js:91-94；src/web/artist-panel/ArtistPanel.vue:325
+EV: tests/e2e/artist-panel/exception-filter.spec.js:116
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=195 id=G-CAND-202 seq=194 fill=未实现 depends=None
+PLAN: 已验证按当前集合向相邻定位。原件的真正结项、末位及异步更新边界仍缺完整同场景证据。
+LOC: —
+EV: tests/e2e/artist-panel/exception-filter.spec.js:127
+ISSUES: ['loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=196 id=G-CAND-203 seq=195 fill=未实现 depends=None
+PLAN: M5 回填(2026-11-09)：义务①「仅点击提示才定位、出现不自动跳转」②「多位新增先列名单供选择、选定才定位、不自动首位/不轮换」③「名单与该次新增事件关联、不混入既有异常、不重复列」④「点击不改勾选/不打开 F13/不启动处置/不影响右侧焦点」（乙）＝提示与点击链均不在本批，0 生产调用链 → 按 BATCH_PLAN §6.1 条件 (b) 不成立判未实现
+LOC: src/web/artist-panel/ArtistPanel.vue:1
+EV: —
+ISSUES: ['empty_ev', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=197 id=G-CAND-204 seq=196 fill=未实现 depends=None
+PLAN: 真实清零后一次提示已验证。失败读取与回放不会误触自动退出的反例仍未完成。
+LOC: src/web/artist-panel/ArtistPanel.vue:305-313；src/web/shell/store.js:77-87；src/web/shell/tokens.json:53-55
+EV: tests/e2e/artist-panel/exception-filter.spec.js:169
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=466 id=G-CAND-486 seq=465 fill=待依赖 depends=['B02', 'B04']
+PLAN: 真实低频账号分组已接通。已核实主页字段和浮层直接跳转缺完整运行证据（CLOSING-1 r1 W-02）。
+LOC: src/server/crawl/artist-panel-read.js:9；src/web/artist-panel/ArtistRow.vue:51；src/web/artist-panel/OtherSourcesPopover.vue:1
+EV: tests/integration/crawl/629-panel-crawl-facts.test.mjs:17
+ISSUES: ['not_implemented_but_anchors_resolve']
+
+### line=467 id=G-CAND-487 seq=466 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有每来源一项的隔离夹具。实际来源主页字段与低频账号的生产数据入口仍需整段验收。
+LOC: src/web/artist-panel/OtherSourcesPopover.vue:19-40
+EV: tests/e2e/artist-panel/other-sources.spec.js:71
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=468 id=G-CAND-488 seq=467 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有浮层限高滚动端到端证据。低频来源实际启用和真实数据入口仍需整段验收。
+LOC: src/web/artist-panel/OtherSourcesPopover.vue:68-72；src/web/shell/tokens.json:56-58
+EV: tests/e2e/artist-panel/other-sources.spec.js:142
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=469 id=G-CAND-489 seq=468 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有浮层向上定位端到端证据。低频来源实际启用和真实数据入口仍需整段验收。
+LOC: src/web/artist-panel/OtherSourcesPopover.vue:73-81
+EV: tests/e2e/artist-panel/other-sources.spec.js:71
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=470 id=G-CAND-490 seq=469 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有同入口和外部点击关闭的端到端证据。低频来源实际启用和真实数据入口仍需整段验收。
+LOC: —
+EV: tests/e2e/artist-panel/other-sources.spec.js:111
+ISSUES: ['loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=471 id=G-CAND-491 seq=470 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有从真实画师 A 切换到 B 的单开行为测试。低频来源实际启用和真实数据入口仍需整段验收。
+LOC: src/web/shell/store.js:67-69
+EV: tests/e2e/artist-panel/other-sources.spec.js:111
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=472 id=G-CAND-492 seq=471 fill=待依赖 depends=['B02', 'B04']
+PLAN: 已有滚动重定位和离开视口关闭的测试。低频来源实际启用和真实数据入口仍需整段验收。
+LOC: src/web/artist-panel/OtherSourcesPopover.vue:134-140
+EV: tests/e2e/artist-panel/other-sources.spec.js:172
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=474 id=G-CAND-494 seq=473 fill=未实现 depends=None
+PLAN: M4 回填整改 r1（2026-11-09）：分段判定——第 1 段（归入主作者作品视图＋参与关联入口）＝乙型，写库链已交付、读面未交付；2026-11-09 主控裁定：完整功能承载方为本批自身，B05 共 153 条内无任何一条承载「按主作者归属渲染前台作品视图」，故不构成可回查的跨批依赖，不得判待依赖（指向自身批次不成立，二审 B-1）→ 整条不成立，撤销已实现，判未实现
+LOC: src/server/main.js:51；src/server/attribution/routes.js:30；src/server/attribution/review.js:185；src/server/attribution/ownership.js:11；src/server/attribution/rep
+EV: tests/unit/attribution/ownership.test.js:149
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=475 id=G-CAND-495 seq=474 fill=未实现 depends=None
+PLAN: 缺段属本批内部义务、不属任何他批交付项（§6.1(c) 不成立）→ 整行未实现（2026-11-10 整改 r4 撤回 r2b 升级）；整行状态＝未实现，因原文第二段「社团出现条件」义务段未闭合
+LOC: src/server/artist-panel/routes.js:18；src/web/artist-panel/ArtistPanel.vue:223-235；src/web/artist-panel/ArtistRow.vue:27
+EV: tests/e2e/artist-panel/row-state.spec.js；tests/integration/attribution/reception.test.js:75
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=477 id=G-CAND-497 seq=476 fill=未实现 depends=None
+PLAN: societies.js:66-72 → repository.js:363-364 断点实读成立（evidence 参数在退出时无持久化路径），义务段「保留有证据的历史变化（含退出）」未闭合 → 整行改判未实现（本批内部缺段）；未实现：「保留**有证据的**历史变化」的退出半边——societies.js:66-72 leave 分支只调 repo.setRelationEnded(active
+LOC: src/server/main.js:51；src/server/attribution/routes.js:90；src/server/identity/societies.js:55
+EV: tests/unit/identity/societies.test.js:65；tests/integration/attribution/reception.test.js:96
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=478 id=G-CAND-498 seq=477 fill=未实现 depends=None
+PLAN: 现有测试 societies.test.js:102 只验两类枚举与 ended 不判在任，未验退出证据留存 → 按 476 同型互斥口径改判未实现（本批内部缺段，§6.1(c)）；未实现：义务②「该历史必须按G497保留（有证据的历史变化）」的退出半边——societies.js:66-72 leave 分支只调 repo.setRelationEnded(active.id, startedA
+LOC: src/server/attribution/routes.js:90；src/server/identity/societies.js:8
+EV: tests/unit/identity/societies.test.js:102
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=479 id=G-CAND-499 seq=478 fill=待依赖 depends=['B08']
+PLAN: 待核接收已可跑。由真实 F13 重要区卡片打开并定位同一待核记录需补贯通证据。
+LOC: src/server/main.js:51；src/server/attribution/routes.js:30；src/server/attribution/review.js:96-97；src/server/attribution/ownership.js:105
+EV: tests/integration/attribution/reception.test.js:44
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=480 id=G-CAND-500 seq=479 fill=未实现 depends=None
+PLAN: M4 回填（2026-11-09）：乙——(b) 不成立（resolveArchiveTarget/societyWorksForArtist 在 src/ 内无生产调用方，仅单测/集成测试调用），不得判待依赖，维持未实现并登记：落盘执行消费归 B06（接缝登记见 m04-plan.3e99fd4f 卷 3 §9.1）、渲染验收随 B03 后续里程碑完成后本行才勾满（m04-plan-report
+LOC: src/server/attribution/ownership.js:112
+EV: tests/unit/attribution/ownership.test.js:38
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=485 id=G-CAND-505 seq=484 fill=未实现 depends=None
+PLAN: 乙类（第 3 段）无生产调用链不成立 → 整条不成立，撤销已实现，判未实现；未交付：账号级继承读面——effectiveOwnership（【批次账锚点】，[选择] S4）读时派生规格在册、生产消费方 0（全 src 仅定义），继承判定在运行期无生产消费链
+LOC: src/server/attribution/routes.js:43；src/server/attribution/ownership.js:72；src/server/identity/binding.js:12
+EV: tests/unit/attribution/ownership.test.js:128；tests/integration/attribution/source-preference.test.js:98
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=486 id=G-CAND-506 seq=485 fill=未实现 depends=None
+PLAN: 未实现：可审计链对 other_note 分支不成立——原件 :4453 第四段「应保留任务原文、AI建议、引用证据、人工确认者和实际处理结果/失败反馈的可审计链」：review.js:141-146 的 decision payload 只有 taskId/operator、before 只有旧 note/taskId，新备注原文 T 不在 decision 任何字段；本批内部缺段（§6.1(c
+LOC: src/server/attribution/routes.js:43；src/web/review/ReviewItem.vue:243-246；src/server/attribution/ai-proposals.js:8-11
+EV: tests/unit/attribution/review.test.js:56
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=487 id=G-CAND-507 seq=486 fill=未实现 depends=None
+PLAN: 删除为主控裁定，属删除错误判断、非删证据）——首段即原文要求的前台不展示义务（瀑布流前台不能将 P 作品链接、P 作者归属或 P 图源标识展示为已确认正确图源），本批未交付；本条 plan 第 18 行虽记 B05（判定面本批取证），但 B05 共 153 条内无任何一条承载『按争议状态渲染前台展示』，故不构成可回查的跨批依赖，判未实现
+LOC: src/server/attribution/routes.js:43；src/server/attribution/review.js:249；src/server/db/migrations/008_attribution_columns.sql:8
+EV: tests/unit/attribution/ownership.test.js:119
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=492 id=G-CAND-512 seq=491 fill=未实现 depends=None
+PLAN: 未实现（两段）：①「应保留任务原文……可审计链」（原件 :4453 第四段）对 other_note 分支不成立——T 只存 ai_proposal.task_text、decision 无 T、撤销物理删除后不可恢复（同一缺段，细节单处表示见 seq 485，本行引用）；本批内部缺段 → 未实现
+LOC: src/server/attribution/ai-proposals.js:20；src/web/review/EvidencePanel.vue:1
+EV: tests/integration/attribution/ai-gate.test.js:31；tests/unit/attribution/ai-proposals.test.js:43
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=493 id=G-CAND-513 seq=492 fill=未实现 depends=None
+PLAN: 未实现：②③的备注写入半边＝备注保存链 routes.js:36 → review.js:459-465 editNote → repository.js:162-164 setItemNote 直接 UPDATE review_item SET note：无保存前值留存、无审计记录、无对应撤销入口（ReviewItem.vue:178 canUndo 依赖 latestDecision，备注保存
+LOC: src/web/review/ReviewItem.vue:246
+EV: tests/integration/attribution/routes.test.js:49
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=494 id=G-CAND-514 seq=493 fill=未实现 depends=None
+PLAN: 未实现：③「结合G512的AI建议人工确认、G513的选择即存及可靠撤销」＝G513 备注保存缺撤销/审计（同一缺段传导，细节单处表示见 seq 492）：本段要求的「选择即存及可靠撤销」未完整成立；③为本批内部缺段 → 未实现
+LOC: src/web/review/ReviewWorkbench.vue:1；src/web/review/ReviewItem.vue:1；src/web/review/EvidencePanel.vue:1；src/web/App.vue:1；src/web/shell/routes.js:7
+EV: tests/e2e/review-workbench-decide.spec.js:46；tests/e2e/review-workbench-failure.spec.js:71；tests/e2e/review-workbench-list.spec.js:23；tests/e2e/review-workbench
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=500 id=G-CAND-520 seq=499 fill=待依赖 depends=['B08']
+PLAN: 工作台的精确深链和未找到退路已可跑。由同一 F13 待核提醒进入定位的真实入口缺完整证据。
+LOC: src/web/shell/routes.js:4；src/web/main.js:24；src/web/review/ReviewWorkbench.vue:1
+EV: tests/unit/web/routes.test.js:7；tests/e2e/review-workbench-list.spec.js:23
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=501 id=G-CAND-521 seq=500 fill=待依赖 depends=['B02', 'B04']
+PLAN: 源 seq 500｜目标 seq 76（G82）｜B02——引用未收口：B02 已完成的是规则对照表两审通过，【批次账锚点】 中 seq 76 的 status 仍为未实现（loc 写将来实现、ev 写 src/ 未建），SCHEDULE.md 的 B02 A 块 7 项均未勾选，故本条的新源接入与实机验收证据尚未取得，最终验收仍归 B02 收口时在其 【批次账锚点】 取证（归属 B02 B04）
+LOC: src/web/artist-panel/ArtistPanel.vue:292-299
+EV: tests/e2e/artist-panel/other-sources.spec.js:197
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=502 id=G-CAND-522 seq=501 fill=待依赖 depends=['B02', 'B04']
+PLAN: 源 seq 501｜目标 seq 76（G82）｜B02——引用未收口：B02 已完成的是规则对照表两审通过，【批次账锚点】 中 seq 76 的 status 仍为未实现（loc 写将来实现、ev 写 src/ 未建），SCHEDULE.md 的 B02 A 块 7 项均未勾选，故本条的新源接入与实机验收证据尚未取得，最终验收仍归 B02 收口时在其 【批次账锚点】 取证（归属 B02 B04）
+LOC: src/web/artist-panel/ArtistPanel.vue:257-260
+EV: tests/e2e/artist-panel/other-sources.spec.js:197；tests/e2e/artist-panel/other-sources.spec.js:234；tests/e2e/artist-panel/other-sources.spec.js:270
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=508 id=G-CAND-528 seq=507 fill=未实现 depends=None
+PLAN: 单行省略和 title/aria 已验证。触摸等无悬停情况下读取完整真实姓名的运行取证仍缺。
+LOC: src/web/artist-panel/ArtistRow.vue:171-185
+EV: tests/e2e/artist-panel/row-state.spec.js:195
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']
+
+### line=514 id=G-CAND-534 seq=513 fill=未实现 depends=None
+PLAN: 添加来源的真实写入与主动查看有用例。新建画师成功时原滚动位置、筛选协调和唯一身份定位尚缺同一条链的验证。
+LOC: src/web/App.vue:1；src/web/artist-panel/SourceManagerModal.vue:212-216；src/web/artist-panel/ArtistPanel.vue:45-50；src/web/artist-panel/SearchCandidates.vue:82-89
+EV: tests/e2e/review-workbench-failure.spec.js:100
+ISSUES: ['not_implemented_but_anchors_resolve', 'loc_differs_from_fill', 'ev_differs_from_fill']

@@ -1,0 +1,27 @@
+﻿==== seq 148 G-CAND-155 status 已实现 loc_len 1642
+loc >> page-notice.js:20-86`（页面级告示唯一判定：错误页文案在可见文本任意位置算；`unavailable` 族＝主语为当前文档或无主语独立告示，时间副词可有可无；`hasPageNotice` 是 200 两条身份路径与可信 404/410 的共同入口；告示词须独立成词（`unavailablealice`/`unavailable_alice`/`unavailable-alice` 一类账号名前缀不算告示
+loc >> page-notice.js:47-52`（词尾边界：字母、数字、下划线由 `\b` 排除；连字符只在紧接标识符字符时才算标识延续（`unavailable-alice`
+loc >> page-notice.js:83-86`（可见文本入口：`visibleText` 取标题＋正文
+ev >> page-notice.test.mjs（F-12 r19：P 站主页可见维护告示判 uncertain 且不调用画师接口，隐藏告示与正常主页仍 success
+ev >> page-notice-vocabulary.test.mjs（真实停用链逐例：告示保持停用并复检，账号本人状态句与正常资料页恢复
+ev >> page-notice.test.mjs` 与 `tests/unit/account-health/155-trusted-404-notice.test.mjs`（省略 `<body>` 的隐式正文，单元与真实停用链各一组
+ev >> page-notice.test.mjs`（P 站主页的连字符分隔告示不判恢复、不调画师接口
+--- plan tail: 正文按块级元素与 br 分行，行内元素不断行；不可见元素（含 hidden 的 br、脚本、样式、noscript、模板）不参与判定；字符引用按渲染结果解码，命名引用按精确大小写查表（`&QUOT;` 是引号、`&QuOt;` 不是引用），历史写法（无分号）按标准解码，属性值里的历史写法后接字母数字或 `=` 不解码。
+==== seq 156 G-CAND-163 status 已实现 loc_len 1498
+loc >> page-notice.js:20-86`（页面级告示唯一判定：错误页文案在可见文本任意位置算；`unavailable` 族＝主语为当前文档或无主语独立告示，时间副词可有可无；`hasPageNotice` 是 200 两条身份路径与可信 404/410 的共同入口；告示词须独立成词（`unavailablealice`/`unavailable_alice`/`unavailable-alice` 一类账号名前缀不算告示
+loc >> page-notice.js:47-52`（词尾边界：字母、数字、下划线由 `\b` 排除；连字符只在紧接标识符字符时才算标识延续（`unavailable-alice`
+loc >> page-notice.js:83-86`（可见文本入口：`visibleText` 取标题＋正文
+ev >> page-notice.test.mjs（F-12 r19：P 站主页可见维护告示判 uncertain 且不调用画师接口，隐藏告示与正常主页仍 success
+ev >> page-notice-vocabulary.test.mjs（真实停用链逐例：告示保持停用并复检，账号本人状态句与正常资料页恢复
+ev >> page-notice.test.mjs` 与 `tests/unit/account-health/155-trusted-404-notice.test.mjs`（省略 `<body>` 的隐式正文，单元与真实停用链各一组
+ev >> page-notice.test.mjs`（P 站主页的连字符分隔告示不判恢复、不调画师接口
+--- plan tail: 正文按块级元素与 br 分行，行内元素不断行；不可见元素（含 hidden 的 br、脚本、样式、noscript、模板）不参与判定；字符引用按渲染结果解码，命名引用按精确大小写查表（`&QUOT;` 是引号、`&QuOt;` 不是引用），历史写法（无分号）按标准解码，属性值里的历史写法后接字母数字或 `=` 不解码。
+==== seq 158 G-CAND-165 status 已实现 loc_len 1611
+loc >> page-notice.js:20-86`（页面级告示唯一判定：错误页文案在可见文本任意位置算；`unavailable` 族＝主语为当前文档或无主语独立告示，时间副词可有可无；`hasPageNotice` 是 200 两条身份路径与可信 404/410 的共同入口；告示词须独立成词（`unavailablealice`/`unavailable_alice`/`unavailable-alice` 一类账号名前缀不算告示
+loc >> page-notice.js:47-52`（词尾边界：字母、数字、下划线由 `\b` 排除；连字符只在紧接标识符字符时才算标识延续（`unavailable-alice`
+loc >> page-notice.js:83-86`（可见文本入口：`visibleText` 取标题＋正文
+ev >> page-notice.test.mjs（F-12 r19：P 站主页可见维护告示判 uncertain 且不调用画师接口，隐藏告示与正常主页仍 success
+ev >> page-notice-vocabulary.test.mjs（真实停用链逐例：告示保持停用并复检，账号本人状态句与正常资料页恢复
+ev >> page-notice.test.mjs` 与 `tests/unit/account-health/155-trusted-404-notice.test.mjs`（省略 `<body>` 的隐式正文，单元与真实停用链各一组
+ev >> page-notice.test.mjs`（P 站主页的连字符分隔告示不判恢复、不调画师接口
+--- plan tail: 正文按块级元素与 br 分行，行内元素不断行；不可见元素（含 hidden 的 br、脚本、样式、noscript、模板）不参与判定；字符引用按渲染结果解码，命名引用按精确大小写查表（`&QUOT;` 是引号、`&QuOt;` 不是引用），历史写法（无分号）按标准解码，属性值里的历史写法后接字母数字或 `=` 不解码。

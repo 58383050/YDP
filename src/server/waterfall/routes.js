@@ -31,10 +31,16 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         const rawArtist = query.get('artistId');
         const artistId = rawArtist == null ? null : Number(rawArtist);
         if (artistId != null && (!Number.isInteger(artistId) || artistId <= 0)) fail(400, 'invalid_artist');
+        // 479 独立社团作品视图：精确正整数 ID；与 artistId 互斥（同时给出＝请求不明确）。
+        const rawSociety = query.get('societyId');
+        const societyId = rawSociety == null ? null : Number(rawSociety);
+        if (societyId != null && (!Number.isInteger(societyId) || societyId <= 0)) fail(400, 'invalid_society');
+        if (societyId != null && artistId != null) fail(400, 'ambiguous_scope');
         return view.buildView({
           strict: query.get('strict'),
           anchorWorkId: query.get('anchorWorkId') == null ? null : Number(query.get('anchorWorkId')),
           artistId,
+          societyId,
         });
       },
     },
@@ -66,6 +72,7 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
           anchorWorkId: body?.anchorWorkId == null ? null : Number(body.anchorWorkId),
           viewId: String(body.viewId),
           artistId: body?.artistId == null ? null : Number(body.artistId),
+          societyId: body?.societyId == null ? null : Number(body.societyId),
         });
         if (!result) fail(409, 'stale_view'); // 文档已过期：如实拒绝，客户端保留旧页面并给原因
         return result;

@@ -1,0 +1,271 @@
+﻿node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\account-health\scheduler.js' imported from D:\program files\tools\codeg-YDP\tests\integration\b03\145-disable-hide-and-restore.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/account-health/scheduler.js'
+}
+
+Node.js v24.21.0
+✖ tests\integration\b03\145-disable-hide-and-restore.test.mjs (1247.4451ms)
+node:internal/modules/esm/resolve:272
+    throw new ERR_MODULE_NOT_FOUND(
+          ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'D:\program files\tools\codeg-YDP\src\server\account-health\scheduler.js' imported from D:\program files\tools\codeg-YDP\tests\integration\b03\146-probe-cadence.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:272:11)
+    at moduleResolve (node:internal/modules/esm/resolve:879:10)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)
+    at #resolve (node:internal/modules/esm/loader:687:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)
+    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///D:/program%20files/tools/codeg-YDP/src/server/account-health/scheduler.js'
+}
+
+Node.js v24.21.0
+✖ tests\integration\b03\146-probe-cadence.test.mjs (1529.8032ms)
+✖ 148 每个停用账号只探自己已保存身份的主页 (366.3395ms)
+✖ 149 403 不消耗阶段：stage 不变、7 天后复检、无故障 (659.2475ms)
+✖ 150 错过 30/90 天两个节点：一次 runDue 只补检一次并按补检时点重排 (321.0578ms)
+✖ 151 Retry-After 3600 秒不缩短 7 天复检节奏 (291.5668ms)
+✖ 151 平台给出更长的 Retry-After 时按其排期 (353.9197ms)
+✖ 152 可信主页 404/410 判仍未恢复，非主页 404 只判不确定 (634.3468ms)
+✖ 153 停用 240 天后补检一次：档位 3、下次 120 天 (421.2563ms)
+✖ 155 同域合法跳转判成功 (403.5609ms)
+✖ 155 跨域跳转保持不确定、不建故障 (346.8672ms)
+✖ 156 最终 URL 账号标识不符或主页结构不正常都不判成功 (316.923ms)
+✖ 157 需登录且无合法会话：200 也不判恢复 (462.8802ms)
+✖ 159 在途旧请求自然结束后结果作废，账号仍为人工正常 (290.0445ms)
+✖ 160 过期 404 响应只落作废审计、带旧请求时间与账号关联、不冒充有效 404 告警 (414.9738ms)
+✖ 163 已解决后再次可信 404 重新进入处理区 (313.972ms)
+✖ 164 旧恢复成功结果不得覆盖新停用、不删停用计划、不产生已解决事件 (361.4248ms)
+✖ 165 探活恢复：按钮重现、nextDueAt 归零、只关当次主页故障、只发一次变更 (294.2922ms)
+✖ 166 两次可信 404 只建一个主待办、事件挂在同一待办下 (278.7479ms)
+✖ 167 人工正常后 24 小时内不新发专门核验，到期只恢复资格 (335.7093ms)
+✖ 168 迟到结果作废：计划不动、无故障、无人工动作，只留一条审计 (281.9465ms)
+✔ 169 冷却按持久 normalSince 与系统时间差判：重启可读回、24 小时边界精确 (367.3962ms)
+✖ 171 冷却期内归档复查同样不发请求，且不牵连其他账号 (306.1684ms)
+✖ 158 P 用官方 /users/<uid>，Y 用自身通用主页形态 (100.5546ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 1
+ℹ fail 23
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4867.2891
+
+✖ failing tests:
+
+test at tests\integration\b03\145-disable-hide-and-restore.test.mjs:1:1
+✖ tests\integration\b03\145-disable-hide-and-restore.test.mjs (1247.4451ms)
+  'test failed'
+
+test at tests\integration\b03\146-probe-cadence.test.mjs:1:1
+✖ tests\integration\b03\146-probe-cadence.test.mjs (1529.8032ms)
+  'test failed'
+
+test at tests\integration\b03\148-same-saved-homepage.test.mjs:20:1
+✖ 148 每个停用账号只探自己已保存身份的主页 (366.3395ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/148-same-saved-homepage.test.mjs:37:31)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\149-uncertain-keeps-stage.test.mjs:19:1
+✖ 149 403 不消耗阶段：stage 不变、7 天后复检、无故障 (659.2475ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/149-uncertain-keeps-stage.test.mjs:28:31)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\150-offline-single-catchup.test.mjs:20:1
+✖ 150 错过 30/90 天两个节点：一次 runDue 只补检一次并按补检时点重排 (321.0578ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/150-offline-single-catchup.test.mjs:29:31)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\151-retry-after-weekly.test.mjs:23:1
+✖ 151 Retry-After 3600 秒不缩短 7 天复检节奏 (291.5668ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/151-retry-after-weekly.test.mjs:32:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\151-retry-after-weekly.test.mjs:39:1
+✖ 151 平台给出更长的 Retry-After 时按其排期 (353.9197ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/151-retry-after-weekly.test.mjs:48:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\integration\b03\152-trusted-homepage-404.test.mjs:20:1
+✖ 152 可信主页 404/410 判仍未恢复，非主页 404 只判不确定 (634.3468ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/152-trusted-homepage-404.test.mjs:35:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\153-catchup-stage-by-total.test.mjs:20:1
+✖ 153 停用 240 天后补检一次：档位 3、下次 120 天 (421.2563ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/153-catchup-stage-by-total.test.mjs:29:31)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\155-same-domain-redirect.test.mjs:23:1
+✖ 155 同域合法跳转判成功 (403.5609ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/155-same-domain-redirect.test.mjs:36:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\155-same-domain-redirect.test.mjs:40:1
+✖ 155 跨域跳转保持不确定、不建故障 (346.8672ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/155-same-domain-redirect.test.mjs:54:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests\integration\b03\156-final-url-identity.test.mjs:20:1
+✖ 156 最终 URL 账号标识不符或主页结构不正常都不判成功 (316.923ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/156-final-url-identity.test.mjs:39:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\157-requires-login-no-session.test.mjs:19:1
+✖ 157 需登录且无合法会话：200 也不判恢复 (462.8802ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/157-requires-login-no-session.test.mjs:28:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\159-inflight-natural-end.test.mjs:59:1
+✖ 159 在途旧请求自然结束后结果作废，账号仍为人工正常 (290.0445ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/159-inflight-natural-end.test.mjs:68:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\160-voided-audit-record.test.mjs:41:1
+✖ 160 过期 404 响应只落作废审计、带旧请求时间与账号关联、不冒充有效 404 告警 (414.9738ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/160-voided-audit-record.test.mjs:57:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\163-reopen-after-resolve.test.mjs:24:1
+✖ 163 已解决后再次可信 404 重新进入处理区 (313.972ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/163-reopen-after-resolve.test.mjs:33:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\164-new-disable-wins.test.mjs:41:1
+✖ 164 旧恢复成功结果不得覆盖新停用、不删停用计划、不产生已解决事件 (361.4248ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/164-new-disable-wins.test.mjs:56:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\165-success-restores-button.test.mjs:20:1
+✖ 165 探活恢复：按钮重现、nextDueAt 归零、只关当次主页故障、只发一次变更 (294.2922ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/165-success-restores-button.test.mjs:28:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\166-merge-single-todo.test.mjs:20:1
+✖ 166 两次可信 404 只建一个主待办、事件挂在同一待办下 (278.7479ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/166-merge-single-todo.test.mjs:29:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\167-cooldown-gate.test.mjs:21:1
+✖ 167 人工正常后 24 小时内不新发专门核验，到期只恢复资格 (335.7093ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/167-cooldown-gate.test.mjs:34:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\168-late-result-voided.test.mjs:41:1
+✖ 168 迟到结果作废：计划不动、无故障、无人工动作，只留一条审计 (281.9465ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/168-late-result-voided.test.mjs:56:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests\integration\b03\171-cooldown-all-checks.test.mjs:21:1
+✖ 171 冷却期内归档复查同样不发请求，且不牵连其他账号 (306.1684ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        accountId: 1,
+  +     verdict: 'still_not_recovered'
+  -     verdict: 'cooldown'
+      },
+      {
+        accountId: 2,
+        verdict: 'still_not_recovered'
+      }
+  
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/integration/b03/171-cooldown-all-checks.test.mjs:40:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { accountId: 1, verdict: 'still_not_recovered' }, { accountId: 2, verdict: 'still_not_recovered' } ],
+    expected: [ { accountId: 1, verdict: 'cooldown' }, { accountId: 2, verdict: 'still_not_recovered' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\unit\b03\158-platform-homepage-url.test.mjs:32:1
+✖ 158 P 用官方 /users/<uid>，Y 用自身通用主页形态 (100.5546ms)
+  TypeError: health.runDueProbes is not a function
+      at TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tests/unit/b03/158-platform-homepage-url.test.mjs:63:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)

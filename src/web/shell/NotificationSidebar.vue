@@ -49,6 +49,22 @@
         </section>
         <div v-if="zones.length === 0" class="nf__empty" data-testid="notification-empty">暂无通知</div>
       </div>
+      <!-- seq 195：点击「新增 N 位待确认画师」后列出本批真实新进入的画师；选定才定位。 -->
+      <div v-if="pickBatch" class="nf__pick" data-testid="notification-new-pick">
+        <div class="nf__zone-title">本批新增的画师</div>
+        <ul class="nf__pick-list">
+          <li v-for="row in pickRows" :key="row.id">
+            <button
+              type="button"
+              class="nf-btn"
+              data-testid="notification-new-pick-item"
+              @click="chooseNewArtist(row.id)"
+            >{{ row.name }}</button>
+          </li>
+        </ul>
+        <div v-if="pickError" class="nf__error" role="alert" data-testid="notification-new-pick-error">{{ pickError }}</div>
+        <button type="button" class="nf-btn" data-testid="notification-new-pick-cancel" @click="cancelPick">取消</button>
+      </div>
     </aside>
     <ViewportEdge side="right" @enter="expand" />
     <ArchivePendingDialog v-if="archivesOpen" @close="archivesOpen = false" @changed="load" />
@@ -67,12 +83,15 @@ import tokens from './tokens.json';
 import './notification.css';
 import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
-import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi } from './store.js';
+import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, requestPanelLocate, setExceptionNewBatch } from './store.js';
+import { batchResolved, exceptionIdSet } from '../artist-panel/panel-model.js';
+import { readOpenItems } from '../artist-panel/open-items-api.js';
 import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
 import { fetchCompletedRoundsSince, fetchSimilarityRound } from '../waterfall/similarity-api.js';
 import { createSimilarityNotifications } from './similarity-notifications.js';
 import { applyCards, markVisibleRead, clearSolved, toggleGroup, unreadCardCount } from './notification-model.js';
 import { createVisibilityTracker } from './notification-visibility.js';
+import { exceptionNewCard } from './exception-notice.js';
 import NotificationUnit from './NotificationUnit.vue';
 import ArchivePendingDialog from './ArchivePendingDialog.vue';
 import BindingCandidateDialog from './BindingCandidateDialog.vue';
@@ -92,7 +111,15 @@ export default {
     subscribeSimilarity: { type: Function, required: true },
   },
   data() {
-    return { ui: getNotificationsUi(), error: '', archivesOpen: false, candidateId: null, similarityBadge: null };
+    return {
+      ui: getNotificationsUi(),
+      error: '',
+      archivesOpen: false,
+      candidateId: null,
+      similarityBadge: null,
+      pickBatch: null,
+      pickError: '',
+    };
   },
   computed: {
     selectedArtists() {
@@ -103,6 +130,18 @@ export default {
     },
     unread() {
       return unreadCardCount(this.ui.model);
+    },
+    // seq 188/191/195：画师侧栏会话态（提示批次与定位请求）。
+    panelUi() {
+      return getPanelUi();
+    },
+    // 名单只含该次新增事件的画师；名称取同一份侧栏记录，找不到时按真实 ID 如实显示。
+    pickRows() {
+      const rows = this.panel.artists ?? [];
+      return (this.pickBatch ?? []).map((id) => ({
+        id,
+        name: rows.find((row) => row.artistId === id)?.name ?? `画师 #${id}`,
+      }));
     },
     // 只有实际存在条目的区才出现，不为未发生事件预留空白。
     zones() {
@@ -125,16 +164,41 @@ export default {
     },
     // SSE 事件只作触发器：事实一律重取。
     'ui.revision'() {
+      // F-05：提示批次的完成不依赖可销毁的左侧组件——右侧常驻期间同样按普通区规则收口。
+      this.checkExceptionBatch();
       return this.load();
     },
     'ui.expanded'(expanded) {
       if (!expanded) this.tracker.stop();
+    },
+    // F-05：批次完成同时依赖「开放待办」与「画师读面」两份事实。通知修订号先到、待办 GET
+    // 先返回时，画师面板可能还是旧快照；面板每次真实更新后按同一判定复核，不用旧 pendingArchive 定论。
+    panel() {
+      return this.checkExceptionBatch();
+    },
+    'panelUi.exceptionNew'(batch) {
+      if (batch === null) {
+        this.resolveExceptionCard();
+        return;
+      }
+      this.applyExceptionCard(batch);
+    },
+    'panelUi.panelLocateResult'(result) {
+      if (!result || result.seq !== this.locateSeq) return;
+      if (result.ok) {
+        this.pickBatch = null;
+        this.pickError = '';
+        return;
+      }
+      this.pickError = '该画师已不在当前可定位结果';
     },
   },
   created() {
     this.requested = 0;
     this.applied = 0;
     this.leaveTimer = null;
+    this.locateSeq = 0;
+    this.exceptionCheckSeq = 0;
   },
   mounted() {
     this.tracker = createVisibilityTracker({ Observer: window.IntersectionObserver, onChange: this.onVisible });
@@ -146,6 +210,7 @@ export default {
     });
     this.similarityConnection = { events: [], check: null };
     this.unsubscribeSimilarity = this.subscribeSimilarity(this.onSimilarityEvent);
+    this.applyExceptionCard(this.panelUi.exceptionNew);
     this.load();
   },
   updated() {
@@ -185,6 +250,63 @@ export default {
         }),
       });
     },
+    // seq 188/191：把「本次新进入的画师」转成既有通知模型的一张卡（同键合并、未读、清理全部复用）。
+    applyExceptionCard(batch) {
+      const card = exceptionNewCard(batch);
+      if (card === null) return;
+      setNotificationsUi({
+        model: applyCards(this.ui.model, [card], {
+          visibleKeys: this.ui.visibleKeys,
+          ownsEntry: (entry) => entry.key === card.key,
+        }),
+      });
+    },
+    // F-05：本批对象全部解决后，提示卡按普通区既有完成规则进入已解决
+    //（N07/N08 只清已解决对象，不另设本提示专属清除规则）。
+    resolveExceptionCard() {
+      // 卡片键由同一卡片工厂给出（不在此另写一份键格式）。
+      const key = exceptionNewCard({ ids: [0] }).key;
+      if (!this.ui.model.units.some((unit) => unit.entries.some((entry) => entry.key === key && !entry.solved))) return;
+      setNotificationsUi({
+        model: applyCards(this.ui.model, [], {
+          visibleKeys: this.ui.visibleKeys,
+          ownsEntry: (entry) => entry.key === key,
+        }),
+      });
+    },
+    // F-05：左侧关闭时，提示批次的完成仍按普通区规则落地——同一份开放待办读面＋同一异常集合
+    // 判定（panel-model.batchResolved），不另设本卡专属清除规则。读取失败不清批次（不把没读到
+    // 当成已解决）；期间换了新批次则交给新批次自己的判定。
+    async checkExceptionBatch() {
+      const batch = this.panelUi.exceptionNew;
+      if (batch === null) return;
+      const seq = (this.exceptionCheckSeq += 1);
+      let items;
+      try {
+        items = await readOpenItems();
+      } catch {
+        return;
+      }
+      // F-05：同一批次可被面板刷新与通知修订并发触发多次读取；只认最新一次请求的结果，
+      // 先发的旧结果（即使更晚到达）不得把后发已确认仍开放的状态清成已解决。
+      if (seq !== this.exceptionCheckSeq) return;
+      if (this.panelUi.exceptionNew !== batch) return;
+      const ids = exceptionIdSet(this.panel.artists ?? [], items.map((view) => view.item.subjectKey));
+      if (batchResolved(batch.ids, ids)) setExceptionNewBatch(null);
+    },
+    // seq 195：选定后只发定位请求；侧栏已收起（无左侧列表）时直接如实提示不可定位。
+    chooseNewArtist(artistId) {
+      if (!this.panelUi.panelOpen) {
+        this.pickError = '该画师已不在当前可定位结果';
+        return;
+      }
+      this.pickError = '';
+      this.locateSeq = requestPanelLocate(artistId);
+    },
+    cancelPick() {
+      this.pickBatch = null;
+      this.pickError = '';
+    },
     // 读取失败保留上一次模型（不能把「没读到」当成「已解决」）；晚到的旧响应丢弃。
     load() {
       const connection = this.similarityConnection;
@@ -205,7 +327,7 @@ export default {
             runId,
             model: applyCards(previous, cards, {
               visibleKeys: this.ui.visibleKeys,
-              ownsEntry: (entry) => entry.code !== 'A01',
+              ownsEntry: (entry) => entry.code !== 'A01' && entry.code !== 'G199',
             }),
           });
           // 快照读取也可独立于已挂载的 A01 订阅运行。
@@ -265,7 +387,10 @@ export default {
         else location.hash = action.hash;
       } else if (action.kind === 'pending-archives') this.archivesOpen = true;
       else if (action.kind === 'binding-candidate') this.candidateId = action.id;
-      else setRestorePanelOpen(true);
+      else if (action.kind === 'exception-new') {
+        this.pickBatch = action.ids;
+        this.pickError = '';
+      } else setRestorePanelOpen(true);
     },
   },
 };
@@ -331,5 +456,25 @@ export default {
 .theme--dark .nf__zone-title,
 .theme--dark .nf__empty {
   color: inherit;
+}
+/* seq 195：选择名单沿用侧栏既有间距与文字规格，不引入新配色/新刻度。 */
+.nf__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+.theme--dark .nf__pick {
+  border-top-color: rgba(255, 255, 255, 0.3);
+}
+.nf__pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
 }
 </style>

@@ -114,6 +114,9 @@ export default {
     viewingArtistId() {
       return getPanelUi().viewingArtistId;
     },
+    viewingSocietyId() {
+      return getWaterfallUi().societyId;
+    },
     cssVars() {
       return {
         '--wf-radius': `${WF.cardRadiusPx}px`,
@@ -146,6 +149,13 @@ export default {
       if (next === null && prev !== null) this.nav.consumeSeek();
     },
     viewingArtistId() {
+      const epoch = this.viewEpoch + 1;
+      this.loadView().catch((err) => {
+        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
+      });
+    },
+    // 479 独立社团作品视图：与单画师视图同一加载链，只换浏览范围。
+    viewingSocietyId() {
       const epoch = this.viewEpoch + 1;
       this.loadView().catch((err) => {
         if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
@@ -201,6 +211,7 @@ export default {
       visibleAnchor: () => this.visibleAnchorWorkId(),
       onIdle: () => this.nav.consumeSeek(),
       artistIdOf: () => this.viewingArtistId,
+      societyIdOf: () => this.viewingSocietyId,
       viewTokenOf: () => this.viewEpoch,
       isActive: () => !this._isDestroyed,
     });
@@ -265,7 +276,7 @@ export default {
     },
     async loadView({ anchor = null } = {}) {
       const epoch = ++this.viewEpoch;
-      const qs = viewQuery(this.wf.strict, this.viewingArtistId);
+      const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId);
       if (anchor != null) qs.set('anchorWorkId', String(anchor));
       const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);

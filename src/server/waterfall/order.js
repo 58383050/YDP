@@ -14,14 +14,25 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
-  function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient }) {
+  function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null }) {
     const cards = [];
-    for (const artistId of artistIds) {
-      for (const card of repository.cardsOf(artistId)) {
-        const displaySource = displaySourceOf(card.sources, priority.pick);
-        // 展示来源行下标随卡片出料：前端只按下标取行（GM-217/GM-060），不按平台重选。
-        cards.push({ ...card, displaySource, displayRowIndex: displayRowIndex(card.sources, displaySource) });
-      }
+    const seenPages = new Set();
+    const pageKeyOf = (card) => `${card.workId}#${card.pageKey ?? ''}`;
+    // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
+    // 不走画师个人/关联两路合并（同一作品在社团视图只出一次）。
+    const source = societyId == null
+      ? artistIds.flatMap((artistId) => [
+        ...repository.cardsOf(artistId),
+        ...repository.cardsOf(artistId, { association: true }),
+      ])
+      : repository.cardsOf({ societyId });
+    for (const card of source) {
+      const pageKey = pageKeyOf(card);
+      if (seenPages.has(pageKey)) continue;
+      seenPages.add(pageKey);
+      const displaySource = displaySourceOf(card.sources, priority.pick);
+      // 展示来源行下标随卡片出料：前端只按下标取行（GM-217/GM-060），不按平台重选。
+      cards.push({ ...card, displaySource, displayRowIndex: displayRowIndex(card.sources, displaySource) });
     }
     const blacklist = applyBlacklist(cards, parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST)));
     const download = applyDownloadFilter(blacklist, { strict });

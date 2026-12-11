@@ -28,6 +28,8 @@
       </div>
     </div>
     <div v-if="card.clusterSize != null" class="posts-image-type cluster-badge" data-testid="cluster-badge">{{ card.clusterSize }}</div>
+    <!-- 473：合作参与关联入口的标识——同一作品不冒充该画师的个人作品。 -->
+    <div v-if="card.association" class="posts-image-type association-badge" data-testid="association-badge">合作参与</div>
     <div v-if="sourceId" class="posts-image-type" :class="{ 'below-cluster': card.clusterSize != null }" data-testid="card-source">{{ sourceId }}</div>
     <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
     <div v-if="showResolution && card.resolution" class="posts-image-wh" :class="{ 'above-status': badge }"
@@ -262,6 +264,14 @@ div.post-image-v,
 .cluster-badge {
   top: 0;
   right: 0;
+}
+/* 473 参与关联标识：左上角，同一 .posts-image-type 构件（不新增视觉体系）。 */
+.association-badge {
+  top: 0;
+  right: auto;
+  left: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 4px;
 }
 .posts-image-type.below-cluster {
   top: 22px;

@@ -16,7 +16,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 // 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
 // 验收能通过的下载 URL 必然也能被正式链命名与落盘。
 export function downloadPlanOf({
-  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null,
+  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null,
 }) {
   const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
   const ext = extensionOfUrl(url);
@@ -31,13 +31,15 @@ export function downloadPlanOf({
     ext,
   });
   if (fileName == null) throw badRequest('card_source_unknown');
-  const folder = toFolderName(artistName).localName;
+  // 479：可信社团归属作品的归档目标只有社团文件夹（由调用方按归属唯一谓词解析后传入）；
+  // 无可信社团归属（folder=null）沿用画师目录。文件命名不变。
+  const targetFolder = folder ?? toFolderName(artistName).localName;
   const hasNumTier = DOWNLOAD_TIERS.includes(tier);
   return {
     source: site,
     ext,
     pageIndex,
-    targetRelPath: hasNumTier ? rel(folder, String(tier), fileName) : rel(folder, fileName),
+    targetRelPath: hasNumTier ? rel(targetFolder, String(tier), fileName) : rel(targetFolder, fileName),
   };
 }
 
@@ -80,6 +82,7 @@ export function createDownloadUnitService({
   wake = () => {},
   onDeferredAdmitted = () => {},
   deferred,
+  archiveFolderOf = () => null,
 }) {
   const freeNameFor = (relPath) => freeNameOf({
     root: rootOf(),
@@ -153,6 +156,7 @@ export function createDownloadUnitService({
       tags: resolved.tags ?? [],
       pageIndex,
       tier: card.tier,
+      folder: archiveFolderOf(card),
     });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,

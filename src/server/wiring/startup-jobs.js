@@ -24,6 +24,7 @@ export function startStartupJobs({
   crawlWiring,
   dpyFoundation,
   similarityDomain,
+  health,
 }) {
   let scanned = false;
   const libraryReady = migration.startupReady.then(async (ready) => {
@@ -36,6 +37,10 @@ export function startStartupJobs({
   });
   download.start();
   backupDomain.daily.start();
+  // 146/150：停用账号探活调度随进程启动——组合根显式补检一次（应用重启后不丢到点检查），
+  // 定时器只负责后续小时节拍。
+  health.runDueProbes().catch((err) => console.error('account health probe failed', err));
+  health.startProbeScheduler({ immediate: false });
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
   const artistRenameJob = createStartupArtistRenameWiring({
     db,

@@ -7,8 +7,9 @@ import { startRecoveryServer } from './recovery/server.js';
 import { createHandler } from './http.js';
 import { createRoutes } from './http/routes.js';
 import { createIdentityRepository } from './identity/repository.js';
+import { createAccountHealthWiring } from './wiring/account-health.js';
 import { createSocietyServices } from './identity/societies.js';
-import { createAccountHealthServices } from './account-health/routes.js';
+
 import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY, IDENTITY_CHANGED, NOTIFICATIONS_CHANGED } from './artist-panel/stream.js';
 import { createLibraryServices } from './library/routes.js';
 import { createMigrationWiring } from './wiring/migration-domain.js';
@@ -99,15 +100,12 @@ const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
 const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
 const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
 const publishIdentity = (detail) => stream.publish(IDENTITY_CHANGED, detail);
-const health = createAccountHealthServices({
+const health = createAccountHealthWiring({
   db,
   clock,
   publish: (detail) => publishPanel(detail),
-  // R-07 / DEBT-11 ⑤：生产探活与 /api/identify 同源 baseUrl，闭合相对路径 /profile/<平台>/<uid> 必败缺口。
-  baseUrl: config.platformBaseUrl,
-  accountOf: (id) => repo.getAccount(id),
-  identityAccounts: () => repo.listAllAccounts(),
-  archiveConfirmedOf: (id) => repo.listEvents('archive_confirmed').some((event) => event.subject === `account:${id}`),
+  platformBaseUrl: config.platformBaseUrl,
+  repo,
 });
 
 const attributionRepo = createAttributionRepository(db);
@@ -235,6 +233,7 @@ const download = createDownloadWiring({
   clients: platformClient,
   clock,
   pool: platformPool,
+  attributionRepo,
   publish: (detail) => stream.publish(DOWNLOAD_CHANGED, detail),
 });
 
@@ -274,6 +273,7 @@ const waterfallDomain = createWaterfallDomain({
   similarityRead: () => similarityDomain.read,
   markers: dpyFoundation.repository.listMarkers,
   rotAngleOf: library.rotationAngleOf,
+  attributionRepo,
   clock,
 });
 const coverConnection = createCoverConnection();
@@ -443,6 +443,7 @@ return server.listen(config.port, config.host, () => {
     crawlWiring,
     dpyFoundation,
     similarityDomain,
+    health,
   });
 });
 }

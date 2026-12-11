@@ -51,15 +51,16 @@ export function resolveIssue(state, { issue, at }) {
 // 160 M02=A / 168 K01=A：旧轮次/旧状态迟到结果只追加「结果已作废」审计，
 // 不作为当前状态或新异常证据，不改按钮/隐藏/轮询/人工待办，不因旧 404 重新触发处理。
 export function appendVoidedAudit(state, audit) {
-  // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒带 accountId/kind/at/版本，SR-M3-B10）；
+  // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传 accountId/kind/at/版本/返回类别，SR-M3-B10）；
   // 共享 ID 仍只经 sharedIssueId 一处计算，不设缺字段回退。
   const issue = sharedIssueId({ accountId: audit.accountId, kind: audit.kind });
   // 160/168 验(2)：006 的 detail 列登记为「账号关联与作废原因，可核查」。作废审计不依赖
   // 主待办外键即可核查（可能没有 open 故障、account_fault_id 为 0），故账号关联随 detail 落盘。
-  // 168：detail 承载可区分的旧请求身份（发出时/当前状态版本）；事件 at 列承载旧请求时间。
-  // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传版本），版本身份无条件落账，
+  // 168：detail 承载可区分的旧请求身份（发出时/当前状态版本）与返回类别；事件 at 列承载旧请求时间。
+  // 审计字段由调用方完整给出（产品路径 applyProbeResult 恒传版本与返回类别），版本身份无条件落账，
   // 不为缺字段旧夹具保留另一格式分支（SR-M3-B10）。
-  const identity = `｜reqVersion=${audit.fromVersion}｜curVersion=${audit.currentVersion}`;
+  const identity = `｜reqVersion=${audit.fromVersion}｜curVersion=${audit.currentVersion}`
+    + `｜result=${audit.result}`;
   const detail = `${issue}｜${audit.reason}${identity}`;
   const event = entry(issue, 'voided_audit', audit.at, 1, detail);
   return { ...state, events: [...state.events, event] };

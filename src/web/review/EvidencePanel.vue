@@ -2,16 +2,27 @@
   <!-- seq 493 证据引用展示（方案卷 1 §137 + G-CAND-514 §3）：任务原文、AI 建议+证据+不确定性（491）、
        approve/reject 闸门（#7）、处理结果与失败反馈；Y/P 来源＝可点击真实作品页链接（href 由服务端
        读面派生，attribution/source-links.js 唯一实现，本组件不拼 URL），作者 UID＝逐条记录字段
-       （authorUid prop，服务端读面派生）。file_repair 的批准预览（B06/G518）：完整纠错清单（原/目标
-       路径、作品身份、归属依据、摘要、预期大小、冲突风险）与批准范围说明。
-       只读 item.evidence（append-only 唯一持久位置，S7）与服务端最新建议行，本组件不做证据合并、
-       不做归属判定、不重算清单。 -->
+       （authorUid prop，服务端读面派生），生效归属＝服务端 ownership.effectiveOwnership 读面（484）。
+       file_repair 的批准预览（B06/G518）：完整纠错清单（原/目标路径、作品身份、归属依据、摘要、
+       预期大小、冲突风险）与批准范围说明。只读 item.evidence（append-only 唯一持久位置，S7）与服务端
+       最新建议行，本组件不做证据合并、不做归属判定、不重算清单。 -->
   <div class="evidence-panel" data-testid="evidence-panel">
     <!-- 逐条记录的作者 UID 字段（G-CAND-514 §3）：有 coop 证据才有字段位；缺值如实呈不可用，不猜测。 -->
     <div v-if="authorUid.present" class="evidence-panel__uid" data-testid="evidence-author-uid">
       作者 UID：{{ authorUid.value ?? '不可用' }}
     </div>
     <div v-if="item.evidence.length === 0 && !authorUid.present && !ai" class="evidence-panel__empty">无证据条目。</div>
+    <!-- 484/542 生效归属读面：服务端 ownership.effectiveOwnership 唯一派生（账号级继承读时派生，
+         解除绑定即反映），本组件只渲染，不做归属判定、不回写任何行。 -->
+    <div v-if="ownership" class="evidence-panel__ownership" data-testid="review-ownership">
+      <span data-testid="review-ownership-main">
+        主作者：{{ ownership.mainArtist
+          ? `#${ownership.mainArtist.artistId}（${ownership.mainArtist.status}，绑定账号 ${ownership.mainArtist.boundAccounts}）`
+          : '未定' }}
+      </span>
+      <span data-testid="review-ownership-participants">参与画师 {{ ownership.participants.length }} 位</span>
+      <span data-testid="review-ownership-plink">P 链接状态 {{ ownership.pLinkState }}</span>
+    </div>
     <ul class="evidence-panel__list">
       <li v-for="(e, i) in item.evidence" :key="i" class="evidence-panel__entry" data-testid="evidence-entry">
         <span class="evidence-panel__type">{{ e.type }}</span>
@@ -59,7 +70,7 @@
         <div v-if="ai.proposal.evidence" class="evidence-panel__ai-sub">引用证据：{{ ai.proposal.evidence }}</div>
       </template>
       <div class="evidence-panel__ai-status" data-testid="evidence-ai-status">{{ aiStatus }}</div>
-      <div v-if="ai.status === 'proposed'" class="evidence-panel__ai-actions">
+      <div v-if="ai.status === 'proposed' && !ai.withdrawn" class="evidence-panel__ai-actions">
         <button class="evidence-panel__btn" data-testid="evidence-ai-approve" @click="decide('approve')">批准执行</button>
         <button class="evidence-panel__btn" data-testid="evidence-ai-reject" @click="decide('reject')">驳回建议</button>
       </div>
@@ -82,11 +93,23 @@ export default {
     authorUid: { type: Object, default: () => ({ present: false, value: null }) },
   },
   data() {
-    return { aiFeedback: null };
+    return { aiFeedback: null, ownership: null };
   },
   computed: {
+    // 484：只有 subject 就是作品 PID 的 kind 有生效归属可读（YID/账号 UID 形态不请求）。
+    ownershipPid() {
+      if (!['work_owner_pending', 'work_coop', 'society_tag_conflict'].includes(this.item.kind)) return null;
+      const pid = Number(this.item.subjectKey);
+      return Number.isInteger(pid) && pid > 0 ? pid : null;
+    },
     aiStatus() {
-      const map = { pending_ai: '待 AI 处理', proposed: 'AI 建议待人工闸门', approved: '已批准执行', rejected: '建议已驳回' };
+      const map = {
+        pending_ai: '待 AI 处理',
+        proposed: 'AI 建议待人工闸门',
+        approved: '已批准执行',
+        rejected: '建议已驳回',
+      };
+      if (this.ai.withdrawn) return '结论已撤销，建议仅作历史（不可再批准）';
       return map[this.ai.status] ?? this.ai.status;
     },
     // 当前待纠错清单（服务端读面派生：最后一条 repair_plan 与批准 digest，唯一选取点；无则不渲染）。
@@ -94,7 +117,30 @@ export default {
       return this.item.repairPlan ?? null;
     },
   },
+  watch: {
+    ownershipPid: {
+      immediate: true,
+      handler(pid) {
+        this.loadOwnership(pid);
+      },
+    },
+  },
   methods: {
+    // 484：展示作品归属时实际调用生效归属读面；无 pid 不请求，读取失败如实清空（不伪造归属）。
+    loadOwnership(pid) {
+      if (!pid) {
+        this.ownership = null;
+        return;
+      }
+      fetch(`/api/attribution/works/${pid}/ownership`)
+        .then(async (res) => ({ ok: res.ok, body: await res.json() }))
+        .then(({ ok, body }) => {
+          this.ownership = ok ? body : null;
+        })
+        .catch(() => {
+          this.ownership = null;
+        });
+    },
     // evidence 条目只做事实字段直陈（不做解释/合并）；未知 type 原样展示，不猜测语义。
     entryLine(e) {
       if (e.type === 'coop') return `合作线索 authorUid=${e.authorUid}`;
@@ -151,6 +197,14 @@ export default {
 }
 .evidence-panel__empty {
   color: #5f6368; /* 原件 66 行 `.theme--light .v-app-bar .v-icon{color:#5f6368!important}`（原件次级灰） */
+}
+/* 484/542：生效归属读面（与证据条目同一 8px 间距节奏与 13px 辅助字号）。 */
+.evidence-panel__ownership {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px; /* 原件 66 行 `.justified-container{gap:8px}` */
+  margin-bottom: 8px; /* 8px 间距节奏（原件 66 行 `.posts-image-card{margin-bottom:8px}`） */
+  font-weight: 600; /* 原件 66 行 `.sel_menu_btn{font-weight:600!important}` */
 }
 .theme--dark .evidence-panel__empty,
 .theme--dark .evidence-panel__ai-sub {

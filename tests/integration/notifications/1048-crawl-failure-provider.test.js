@@ -7,6 +7,8 @@ import { notificationEnv } from './_fixture.js';
 
 async function failingTask(t) {
   const env = await notificationEnv(t).boot();
+  // F-01：已不存在的画师没有可处理的失败——卡片只对在册画师出（本夹具播种该画师）。
+  env.db.exec("INSERT INTO artist (id, status) VALUES (9, 'confirmed')");
   const time = { now: 100 };
   const scheduler = createScheduler({ repository: env.crawlRepo, isSelected: () => false, clock: () => time.now });
   const round = env.crawlRepo.createRound({ batchId: 'b1', kind: 'incremental', startedAt: 1 });

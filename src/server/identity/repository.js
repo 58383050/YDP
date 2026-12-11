@@ -416,9 +416,16 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
         ...args,
       ).map((row) => ({ ...row, evidence: JSON.parse(row.evidence) }));
     },
-    // 退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
-    setRelationEnded(id, endedAt) {
-      run("UPDATE society_relation SET status = 'ended', ended_at = ? WHERE id = ?", endedAt, id);
+    // 476/477：退出＝置 status='ended'（唯一允许的行级变更）；ended_at 已知则同置，未知保持 NULL。
+    // evidence 传退出后的完整证据数组（追加与标记语义在 societies.js，本文件只写表）。
+    setRelationEnded(id, endedAt, evidence) {
+      run(
+        "UPDATE society_relation SET status = 'ended', ended_at = ?, evidence = ? WHERE id = ?",
+        endedAt,
+        JSON.stringify(evidence),
+        id,
+      );
+      return repository.getSocietyRelation(id);
     },
   };
 

@@ -1,8 +1,8 @@
 import Vue from 'vue';
 
 // 会话内 UI 状态：开合开关（持久数据一律在 sqlite，不在此）。
-// §6.4 会话态归属：reviewFilter（列表筛选，会话内不持久）、reviewRevision（review-changed
-// 自增计数，工作台重取触发器）也在此——与 panelOpen 同一事实源，不建第二套会话态。
+// §6.4 会话态归属：reviewFilter（列表筛选，会话内不持久）在此；review-changed 的
+// 自增计数与订阅者归 review-revision.js（同一问题一处持有）。
 // R2C-04：uiState 不公开——对外只暴露函数（取筛选对象/订阅 revision），消费方零直读。
 // M5：画师侧栏的会话态也归此处（§6.4）：筛选模式、搜索草稿、排序、滚动位置、当前查看画师、
 // 清零提示。侧栏组件关闭即销毁，这些状态仍保留在同一 observable 内，重开按原样恢复。
@@ -16,8 +16,12 @@ const uiState = Vue.observable({
   panelPopover: null, // 其他来源浮层的锚定画师 id（null＝无浮层；单开＝只有一个值，seq 470）
   viewingArtistId: null,
   exceptionNotice: null, // { text, seq } 一次性提示（seq 196）
+  // seq 188/191/195：异常筛选本次真正新进入的画师批次 { ids, seq }。只在本次运行内有意义：
+  // 重启后进程重建即清空，不把重建的既有待办伪装成「本次新增」。
+  exceptionNew: null,
+  panelLocate: null, // { artistId, seq } 右侧提示选定的画师定位请求（ArtistPanel 消费）
+  panelLocateResult: null, // { seq, ok } 左侧回报：该画师是否仍在当前可定位结果内
   reviewFilter: { status: '', kind: '', subject: '' },
-  reviewRevision: 0,
   sourcePriorityRevision: 0, // 偏好包写入来源排序后的无值重读信号（seq 84）
   logsOpen: false, // seq 827：日志模态开合（顶栏按钮开，Esc/关闭钮收）；模态宿主在 App.vue
   // ---- S04 抓取仪表盘会话态（B04 M3；§6.2：会话内不持久，重启清空）----
@@ -65,6 +69,7 @@ const uiState = Vue.observable({
   // /api/ui-prefs waterfall_anchor，§2.4 复用——SUP-09/10 页码回第 1 页由进程重建保证）。
   waterfallUi: {
     viewId: null,
+    societyId: null, // 479 独立社团作品视图
     version: 0,
     page: 1,
     strict: '', // 筛选快照（严格/宽松值；枚举映射不预置，§18-1）
@@ -88,7 +93,6 @@ const uiState = Vue.observable({
 });
 
 let noticeSeq = 0;
-const reviewListeners = new Set();
 const crawlListeners = new Set();
 
 export function togglePanel() {
@@ -217,18 +221,41 @@ export function clearExceptionNotice(seq) {
   }
 }
 
-// web/main.js 唯一调用方（SSE review-changed 订阅）：自增计数并通知订阅者（工作台重取），
-// 不携带业务载荷（变更数据一律由消费方经既有只读取面重取）。
-export function bumpReviewRevision() {
-  uiState.reviewRevision += 1;
-  for (const cb of reviewListeners) cb(uiState.reviewRevision);
+// ---- seq 188/191/195：异常筛选新增画师提示（右侧通知栏普通区）----
+// 只保留「本次更新新进入」的那一批，替换而不累积；同一画师多条待办在源头已去重。
+// ids=null＝本批对象全部解决，右侧据此把提示卡标为已解决（F-05）。
+let exceptionBatchSeq = 0;
+export function setExceptionNewBatch(ids) {
+  if (ids === null) {
+    uiState.exceptionNew = null;
+    return;
+  }
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  exceptionBatchSeq += 1;
+  uiState.exceptionNew = { ids: [...new Set(ids)], seq: exceptionBatchSeq };
 }
 
-// 工作台唯一订阅入口（R2C-04 单消费方）；返回退订函数。
-export function onReviewChanged(cb) {
-  reviewListeners.add(cb);
-  return () => reviewListeners.delete(cb);
+// 点击提示选定画师后的定位请求：右侧写入，左侧 ArtistPanel 消费并回报结果。
+let panelLocateSeq = 0;
+export function requestPanelLocate(artistId) {
+  panelLocateSeq += 1;
+  uiState.panelLocate = { artistId, seq: panelLocateSeq };
+  return panelLocateSeq;
 }
+
+export function setPanelLocateResult(seq, ok) {
+  uiState.panelLocateResult = { seq, ok: ok === true };
+}
+
+export function clearPanelLocate(seq) {
+  if (uiState.panelLocate !== null && uiState.panelLocate.seq === seq) {
+    uiState.panelLocate = null;
+  }
+}
+
+// review-changed 的会话内计数与订阅拆至 review-revision.js（同一问题一处持有）；
+// 本文件保留既有导出名，消费方 import 面不变。
+export { bumpReviewRevision, onReviewChanged } from './review-revision.js';
 
 // 会话内筛选态：返回 observable 内嵌对象本体（v-model 直改即响应式），跨页面切换保留。
 export function getReviewFilter() {

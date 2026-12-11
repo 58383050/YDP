@@ -12,7 +12,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 import { downloadStateOf } from '../library/download-state.js';
 import { latestVersionRows } from '../platform/works/versions.js';
 
-export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0 }) {
+export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0, attributionOfCard = () => null, societyWorksOfArtist = () => [], societyPidsOf = () => [] }) {
   const { versionRowsOf, pageKeysOf } = pageIdentity;
   const metadataRepo = createMetadata(db, { priority });
   const { listReleased, sourcesOf } = released;
@@ -80,16 +80,14 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     };
   }
 
-  function cardOf(row, filesByArtist) {
+  function cardOf(row, files, { sources: givenSources = null, association = false } = {}) {
     const workId = row.workId;
-    const sources = sourcesOf(workId);
+    const sources = givenSources ?? sourcesOf(workId);
     const versionRows = versionRowsOf(workId);
     // 标签与分类取元数据域同一导出面（缺失＝空集），本文件不读 work_meta 列、不自行解析存储格式。
     const { tags, types: tagTypes } = metadataRepo.tagFactsOf(workId);
-    // 本地文件集合由调用方按 artist_id 先行填入（cardsOf 一次 listFiles 供该画师全部行、
-    // revealTarget 构造单键 Map）；listFiles 无记录时返回 []，故「无本地文件」＝
-    // 键存在、值为空数组，缺键不可达，不在此处再补空（第 4 项）。
-    const files = filesByArtist.get(row.artistId);
+    // 本地文件集合由调用方按 row.artist_id 先行填入（viewCards 按需缓存 listFiles）；
+    // listFiles 无记录时返回 []，故「无本地文件」＝空数组，不在此处再补空（第 4 项）。
     // 页集合：distinct page_key（NULL＝单页卡，seq 646）；每页分辨率取该页首条非空事实。
     const pageKeys = pageKeysOf(versionRows);
     return pageKeys.map((pageKey) => {
@@ -111,6 +109,8 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
         owned: statusFile ? statusFile.owned : null,
         downloadState: downloadStateOf(statusFile),
         rotAngle: selection.localPath ? rotAngleOf(selection.localPath) : 0,
+        // 473：true＝参与关联入口（同一作品的非主作者参与画师视图），不冒充个人作品。
+        association,
       };
     });
   }
@@ -134,13 +134,18 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null; // 该页不属于此作品的已发布页集合：页身份不存在，不猜页
     const selection = selectCardFile(files, sources, pageIndexOf(key), pageVersions);
-    const projectedVersions = pageVersions.map((v) => ({
-      source: v.source,
-      sourcePid: v.sourcePid,
-      page_key: v.pageKey,
-      content_key: v.contentKey,
-      status: sources.find((s) => s.source === v.source && s.sourcePid === v.sourcePid)?.status ?? null,
-    }));
+    const projectedVersions = pageVersions.map((v) => {
+      const row = sources.find((s) => s.source === v.source && s.sourcePid === v.sourcePid);
+      return {
+        source: v.source,
+        sourcePid: v.sourcePid,
+        page_key: v.pageKey,
+        content_key: v.contentKey,
+        status: row?.status ?? null,
+        // 486：争议 P 关联随行出料，取图/封面与展示共用 display-source#isUsableSource 同一谓词。
+        disputed: row?.disputed === true,
+      };
+    });
     return { workId, artistId, pageKey: key, relPath: selection.localPath, versions: projectedVersions };
   }
 
@@ -160,11 +165,62 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
 
   // ---- M5 只读读面（§2.1 WF/REPO 增量；消费方＝SIM/RUN／WF/ORDER／DPY/COMP）----
   // 该画师已发布卡片（seq 649 卡片序列输入；可见全序与筛选由 order.js:orderKeys 承担）。
-  function cardsOf(artistId) {
-    const files = libraryRepo.listFiles(artistId);
-    return listReleased()
-      .filter((row) => row.artistId === artistId)
-      .flatMap((row) => cardOf(row, new Map([[artistId, files]])));
+  // 473/479：个人作品视图的归属投影——
+  //   ① 可信主作者已定时，作品只归主作者视图；其他已核实参与者只给关联卡（association=true）；
+  //   ② 可信社团作品的参与画师视图包含该作品（479 对 473 的局部后发覆盖，正常卡）；
+  //   ③ 主作者未定时不改旧行为（作品仍归发布行画师），不凭空指定主作者。
+  // 归属事实全由注入的 attributionOfCard 按作品身份（多条来源行取权威归属行）提供，
+  // 本文件不判可信性、不读归属表。
+  function viewCards(artistId, associationOnly) {
+    const rows = listReleased();
+    const societyPids = new Set(societyWorksOfArtist(artistId));
+    const filesCache = new Map();
+    const filesOf = (id) => {
+      if (!filesCache.has(id)) filesCache.set(id, libraryRepo.listFiles(id));
+      return filesCache.get(id);
+    };
+    const out = [];
+    for (const row of rows) {
+      const sources = sourcesOf(row.workId);
+      const facts = attributionOfCard(sources);
+      const isSociety = facts?.pid != null && societyPids.has(facts.pid);
+      const isParticipant = (facts?.participants ?? []).includes(artistId);
+      let association = false;
+      if (!isSociety) {
+        if (facts?.mainArtistId != null && facts.mainArtistId !== artistId) {
+          if (isParticipant) association = true;
+          else continue;
+        } else if (row.artistId !== artistId && facts?.mainArtistId !== artistId) {
+          continue;
+        }
+      }
+      if (association !== associationOnly) continue;
+      out.push(...cardOf(row, filesOf(row.artistId), { sources, association }));
+    }
+    return out;
   }
+
+  // 479 独立社团作品视图与画师视图同属「某范围下已发布作品的卡片选档」（683 共灭）：
+  // 同一导出按范围对象分派——数字＝画师范围，{ societyId }＝社团范围；
+  // 移走本地选档时两种范围一起失效，范围可信性仍只由归属事实提供。
+  function cardsOf(scope, { association = false } = {}) {
+    if (scope != null && typeof scope === 'object') return societyCards(scope.societyId);
+    return viewCards(scope, association);
+  }
+
+  // 479 社团范围：该社团名下可信作品（与参与画师视图同一作品身份、同一可信谓词），
+  // 每件作品只出一次；下载目标仍只经归档目标解析（不在此落盘）。
+  function societyCards(societyId) {
+    const pids = new Set(societyPidsOf(societyId));
+    const out = [];
+    for (const row of listReleased()) {
+      const sources = sourcesOf(row.workId);
+      const facts = attributionOfCard(sources);
+      if (facts?.pid == null || !pids.has(facts.pid)) continue;
+      out.push(...cardOf(row, libraryRepo.listFiles(row.artistId), { sources }));
+    }
+    return out;
+  }
+
   return { previewFacts, revealTarget, cardsOf };
 }

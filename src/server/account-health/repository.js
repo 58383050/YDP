@@ -14,6 +14,9 @@ const emptyPlan = () => ({
   normalSince: 0,
   pending: 0,
   version: 0,
+  // 153：停用以来总时长的持久事实（与 initialPlan 同一字段）；此处是计划形状的默认值，
+  // 使读回的计划恒有该键（旧行无此键时按 0 处理＝早已停用，不回落到 30 天重启）。
+  disabledAt: 0,
 });
 
 export function createAccountHealthRepository(db) {

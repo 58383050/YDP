@@ -17,9 +17,10 @@ export const IMPORTANT_ORDER = Object.freeze(['A02', 'A01', 'A15', 'A09']);
 
 // [选择] 34 项盘点码之外的人工待办以其规则编号作卡片码，不并入 ZONE_OF（34 项计数不变）：
 //   S10-2 普通人工审核待办；G499 作品归属／来源冲突待核（G-CAND-499/520 指定重要区）；
-//   G174  已可靠确认的账号故障主待办（G-CAND-174 复用既有 F13 路径）。
+//   G174  已可靠确认的账号故障主待办（G-CAND-174 复用既有 F13 路径）；
+//   G199  异常筛选本次新进入画师的提示（G-CAND-196/199/203；客户端产生，见 shell/exception-notice.js）。
 // 替代方案：借用某个原件未给出含义的 A 码——等于臆造语义。
-const RULE_ZONES = Object.freeze({ 'S10-2': 'normal', G499: 'important', G174: 'normal' });
+const RULE_ZONES = Object.freeze({ 'S10-2': 'normal', G499: 'important', G174: 'normal', G199: 'normal' });
 export const ACCOUNT_FAULT_CODE = 'G174';
 
 const ATTRIBUTION_REVIEW_KINDS = Object.freeze(['work_owner_pending', 'source_conflict']);
@@ -43,6 +44,7 @@ const LABELS = Object.freeze({
   'S10-2': '人工审核待办',
   G499: '作品归属／来源冲突待核',
   G174: '账号主页故障待处理',
+  G199: '新增待确认画师',
 });
 
 export function zoneOf(code) {

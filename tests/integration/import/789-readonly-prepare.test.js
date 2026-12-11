@@ -29,13 +29,14 @@ test('preparation previews a real backup without modifying either database', t =
   assert.equal(current.isTransaction, false);
 
   const legacy = new DatabaseSync(file);
-  // 撤销 032—035 的结构变更，构造真实的 031 备份结构。
+  // 撤销 032—038 的结构变更，构造真实的 031 备份结构。
   legacy.exec(`
     DROP TABLE port_account;
     DROP TABLE source_reminder_snooze;
     ALTER TABLE download_deferred DROP COLUMN force;
     ALTER TABLE library_config DROP COLUMN package_root;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
+    ALTER TABLE review_item DROP COLUMN note_version;
     PRAGMA user_version = 31;
     UPDATE _backup_meta SET value = '31' WHERE key = 'schema_version';
   `);

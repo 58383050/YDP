@@ -30,6 +30,7 @@ export function createDownloadWiring({
   isImportPending,
   registerImportActivity,
   pool = null,
+  attributionRepo = null,
 }) {
   const startedAt = clock();
   // R-05 第 1 点／R-06 第 4 步：成功证据只认「同一批次／同时段」的真实成功请求，
@@ -123,6 +124,7 @@ export function createDownloadWiring({
     workStatus,
     withEgress,
     pool,
+    attributionRepo,
   });
   return {
     requestCard: domain.requestCard,

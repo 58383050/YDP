@@ -61,10 +61,14 @@ test('862 启动只登记一次增量轮，不注册每日全局新一轮定时�
   assert.ok(marker, `启动探针未输出定时器清单：${output}`);
   const intervals = JSON.parse(marker[1]);
   assert.equal(intervals.some((entry) => entry.ms >= DAY_MS), false, '启动链没有每日 24h 新一轮定时器');
+  // 本义务只否定「每日全局新一轮」；启动链上的周期必须逐条登记来源：
+  //   备份维护 15 分钟（backup/daily.js，既有）与停用账号探活小时节拍
+  //（account-health/scheduler.js，146/150 的合法职责，非每日全局轮）。
+  const ALLOWED = [/backup\/daily\.js/, /account-health\/scheduler\.js/];
   assert.equal(
-    intervals.every((entry) => /backup\/daily\.js/.test(entry.stack)),
+    intervals.every((entry) => ALLOWED.some((pattern) => pattern.test(entry.stack))),
     true,
-    '启动链仅保留备份的 15 分钟周期（与本义务无关）',
+    '启动链的周期只来自备份维护与停用探活',
   );
   const db = openDatabase(path.join(dir, 'r275.db'));
   const rounds = db.prepare('SELECT kind, COUNT(*) AS n FROM crawl_round GROUP BY kind').all()

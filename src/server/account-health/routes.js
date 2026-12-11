@@ -4,17 +4,32 @@
 import { badRequest, notFound } from '../errors.js';
 import { createAccountHealthRepository } from './repository.js';
 import { createProbeRunner } from './probe-runner.js';
+import { createProbeScheduler } from './scheduler.js';
 import { commitAction } from './human-actions.js';
 import { faultsForAccount, faultByIssue, openFaultNotices, openIssuesFor, resolveIssue, homepageIssue } from './faults.js';
 import { isArchivedCheckDue } from './probe-plan.js';
+import { probeTarget } from '../platform/profile.js';
 
 // accountOf：组合根注入的身份域账号只读面（本域不 import identity）。
+// homepageOf：组合根注入的「已核实主页 URL」读取面（identity/account-homepage.js），
+// 本域只按它给出的目标发请求，不自行拼装平台模板。
 export function createAccountHealthServices({
   db, clock, publish, baseUrl = '', fetchGet, accountOf,
-  identityAccounts = () => [], archiveConfirmedOf = () => false,
+  identityAccounts = () => [], archiveConfirmedOf = () => false, homepageOf = () => null,
 }) {
   const repo = createAccountHealthRepository(db);
-  const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet });
+  const runner = createProbeRunner({ repo, clock, publish, baseUrl, fetchGet, homepageOf });
+  // 146/148/149/150/151/153/145：生产探活调度链的装配点；启动方是 startup-jobs，触发面是本域 runDueProbes。
+  // 145/560：已确认归档的账号永久退出全部自动可用性检查（与归档复查同一范围约束）。
+  const scheduler = createProbeScheduler({
+    repo,
+    runner,
+    accountsOf: () => identityAccounts().filter((account) => !archiveConfirmedOf(account.id)),
+    homepageUrlOf: (account) => probeTarget(account, baseUrl, homepageOf),
+    // 结算时再次复核：请求在途期间被确认归档的账号，结果作废（F-07）。
+    isVoided: (accountId) => archiveConfirmedOf(accountId),
+    clock,
+  });
   const faultNotices = () => openFaultNotices(repo.getFaultState());
   // @state-holder archived-review — 后端复查节流时间戳，唯一读写方在本工厂闭包内。
   const archivedCheckState = { lastAt: 0 };
@@ -29,6 +44,7 @@ export function createAccountHealthServices({
       platform: account.platform,
       accountUid: account.accountUid,
       lastCheckedAt: 0,
+      homepageUrl: probeTarget(account, baseUrl, homepageOf),
     }));
   const isSettledDuringReview = (accountId) => isArchiveConfirmed(accountId);
   const reviewOne = async (account) => {
@@ -66,6 +82,8 @@ export function createAccountHealthServices({
     repo, runner, clock, publish, accountOf, faultNotices,
     reviewOne,
     reviewArchivedAccounts,
+    runDueProbes: scheduler.runDue,
+    startProbeScheduler: scheduler.start,
   };
 }
 
