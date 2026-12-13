@@ -157,6 +157,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   function savePlatformSession(platform, cookies, { uid, username }) {
     const timestamp = now();
+    const credential = encryptCredential(credentialKey, cookies);
     withTransaction(db, () => {
       const accountId = repo.upsertAccount({
         platform,
@@ -164,8 +165,9 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
         platformUsername: username,
         now: timestamp,
       });
-      repo.saveCredential(accountId, { ...encryptCredential(credentialKey, cookies), now: timestamp });
+      repo.saveCredential(accountId, { ...credential, now: timestamp });
     });
+    storedSessions.recordVerified(platform, uid, credential.iv);
     const outcome = activateSession({
       platform,
       accountUid: uid,

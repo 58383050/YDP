@@ -8,12 +8,47 @@ import { createAccountLogin } from '../../../src/server/platform/accounts/login.
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createFactJournal } from '../../../src/server/platform/fact-journal.js';
 import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
-import { activateSession, invalidateSession } from '../../../src/server/platform/sessions.js';
+import { activateSession, invalidateSession, sessionAccountUid } from '../../../src/server/platform/sessions.js';
 import {
   createLapseOf, createLoginLapses, loginBoundFact, platformFactsFile,
 } from '../../../src/server/wiring/login-facts.js';
 import { startApp } from '../settings/_app-process.mjs';
-import { call, startPlatformEnv } from './_fixture.js';
+import { call, pixivHomepage, startPlatformEnv } from './_fixture.js';
+
+async function pixivAccounts(t) {
+  invalidateSession('P');
+  t.after(() => invalidateSession('P'));
+  const checked = [];
+  const env = await startPlatformEnv(t, { request: async (_url, { headers }) => {
+    const id = /PHPSESSID=(\d+)_/.exec(headers.cookie)[1];
+    checked.push(id);
+    return { status: 200, body: pixivHomepage({ id, name: id }) };
+  } });
+  for (const id of ['777', '888']) {
+    assert.equal((await env.login.importCookie('P', `PHPSESSID=${id}_fixture`)).status, 'success');
+  }
+  const states = async () => (await call(env.origin, 'GET', '/api/platform/accounts')).json
+    .map(({ accountUid, loginState }) => [accountUid, loginState]);
+  return { login: env.login, checked, states };
+}
+
+test('504 importing another Pixiv account retains the first verified login', async (t) => {
+  const { states, checked } = await pixivAccounts(t);
+  assert.deepEqual(await states(), [['777', 'valid'], ['888', 'valid']]);
+  assert.deepEqual(checked, ['777', '888']);
+});
+
+test('504 startup verifies every saved Pixiv account without replacing the preferred session', async (t) => {
+  const { login, states, checked } = await pixivAccounts(t);
+  login.markSessionInvalid('P');
+  checked.length = 0;
+  await login.restorePlatformSessions();
+  assert.deepEqual(checked, ['888', '777']);
+  assert.equal(sessionAccountUid('P'), '888');
+  assert.deepEqual(await states(), [['777', 'valid'], ['888', 'valid']]);
+  login.markSessionInvalid('P', '777');
+  assert.deepEqual(await states(), [['777', 'unknown'], ['888', 'valid']]);
+});
 
 test('504 each account reports valid, lapsed or unknown from the same facts as A02', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b10-state-'));
