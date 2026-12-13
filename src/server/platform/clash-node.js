@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
+import { LIMITS } from './limits.js';
 
 function controllerSettings(text) {
   if (text.trimStart().startsWith('{')) return JSON.parse(text);
@@ -13,10 +14,11 @@ function controllerSettings(text) {
 const MAX_PROXY_CHAIN_DEPTH = 16;
 const NON_UPSTREAM = /^(DIRECT|REJECT(?:-DROP)?|PASS|COMPATIBLE)$/i;
 
-function getControllerJson(controller, requestPath, secret, signal) {
+function getControllerJson(controller, requestPath, secret, signal, selection) {
   const transport = controller.protocol === 'https:' ? https : http;
   return new Promise((resolve, reject) => {
-    const request = transport.get(controller, {
+    const request = transport.request(controller, {
+      method: selection === undefined ? 'GET' : 'PUT',
       path: requestPath,
       agent: false,
       headers: secret ? { Authorization: `Bearer ${secret}` } : undefined,
@@ -38,6 +40,7 @@ function getControllerJson(controller, requestPath, secret, signal) {
       }
     });
     request.on('error', reject);
+    request.end(selection === undefined ? undefined : JSON.stringify({ name: selection }));
   });
 }
 
@@ -73,22 +76,50 @@ async function resolveLeaf(controller, port, secret) {
   return null;
 }
 
-export function createClashNodeReader({ runtimeFile = process.env.R275_CLASH_RUNTIME_FILE ??
+export function nodeAlias(leaf) {
+  return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
+}
+
+export function clashController(controller, secret) {
+  return {
+    async providersReady(ids) {
+      const { data } = await getControllerJson(controller, '/providers/proxies', secret, AbortSignal.timeout(4000));
+      return ids.every(id => data.providers[id]?.proxies?.length > 0);
+    },
+    async groups() {
+      const { data } = await getControllerJson(controller, '/proxies', secret, AbortSignal.timeout(4000));
+      return new Map(LIMITS.PORT_CANDIDATES.map(port => [port, data.proxies[`PX-${port}`]]));
+    },
+    async select(port, name) {
+      const result = await getControllerJson(controller, `/proxies/PX-${port}`, secret, AbortSignal.timeout(4000), name);
+      if (result.status !== 204) throw new Error('Clash selection failed');
+    },
+    async readNode(port) {
+      const leaf = await resolveLeaf(controller, port, secret);
+      return leaf == null ? null : nodeAlias(leaf);
+    },
+  };
+}
+
+export async function clashRuntime({ runtimeFile = process.env.R275_CLASH_RUNTIME_FILE ??
   (process.env.APPDATA && path.join(process.env.APPDATA, 'io.github.clash-verge-rev.clash-verge-rev', 'clash-verge.yaml')) } = {}) {
+  if (!runtimeFile) return null;
+  const text = (await readFile(runtimeFile, 'utf8')).replace(/^\uFEFF/, '');
+  const settings = controllerSettings(text);
+  const address = settings['external-controller']?.trim();
+  if (!address) return null;
+  const controller = new URL(address.includes('://') ? address : `http://${address}`);
+  if (!['http:', 'https:'].includes(controller.protocol) ||
+      !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
+      controller.username || controller.password) return null;
+  return { controller: clashController(controller, settings.secret), text, directory: path.dirname(runtimeFile) };
+}
+
+export function createClashNodeReader(options) {
   return async function readNode(port) {
-    if (!runtimeFile) return null;
     try {
-      const settings = controllerSettings((await readFile(runtimeFile, 'utf8')).replace(/^\uFEFF/, ''));
-      const address = settings['external-controller']?.trim();
-      if (!address) return null;
-      const controller = new URL(address.includes('://') ? address : `http://${address}`);
-      if (!['http:', 'https:'].includes(controller.protocol) ||
-          !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
-          controller.username || controller.password) return null;
-      const leaf = await resolveLeaf(controller, port, settings.secret);
-      if (leaf == null) return null;
-      // A stable alias preserves equality without storing subscription-provided names.
-      return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
+      const runtime = await clashRuntime(options);
+      return runtime ? await runtime.controller.readNode(port) : null;
     } catch {
       return null;
     }

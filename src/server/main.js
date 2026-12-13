@@ -35,6 +35,7 @@ import { createRounds } from './crawl/rounds.js';
 import { createScheduler } from './crawl/scheduler.js';
 import { createRescanQueue } from './crawl/queue.js';
 import { createPortObserver } from './crawl/port-observer.js';
+import { createPixivPreference } from './platform/pixiv-node-probe.js';
 import { createClashNodeReader } from './platform/clash-node.js';
 import { createCrawlStartup } from './crawl/startup.js';
 import { createDpyFoundation } from './wiring/dpy.js';
@@ -136,11 +137,7 @@ const platformClient = createPlatformClientFactory(db);
 const platformBackfill = createBackfill(db, { recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
 let recordFetcher; // 运行时惰性赋值（同 crawlRepo／observeSeam）
 
-// B04 M3（seq 239 §8.6）：出口观测登记的生产供给方＝crawl/port-observer.js；登记走池既有
-// setExitMapping（唯一登记口），隔离三态读 exitSharedWithOtherAccount（不新增池读取面）。
-// 观测目标＝公网出口回显端点（[选择] §11 P8：取得可验证出口事实＝真实出口公网 IP）。
-// 构造序：依赖下方 M1 块的 crawlRepo——记录器经惰性取用接线（请求时刻已赋值，
-// 同 recordFetcher 模式）。
+// 239：全池与正式口共用同一公网出口回显。
 const EXIT_ECHO_URL = 'https://api.ipify.org';
 let portObserver = null;
 const observeSeam = {
@@ -310,6 +307,7 @@ portObserver = createPortObserver({
   clock,
   echoUrl: EXIT_ECHO_URL,
   readNode: createClashNodeReader(),
+  preferNodes: createPixivPreference(config.platformBaseUrl),
   publish: publishCrawl,
   isolationAccountUid: authorization.isolationAccountUid,
   cacheStats: () => cacheGovernor.stats(),

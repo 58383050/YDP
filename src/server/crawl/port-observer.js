@@ -13,6 +13,7 @@
 // 上游节点与公网出口由同一出口检查记录；资格只使用本次运行的最新检查。
 // 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
 // → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
+import { parseExitIp } from '../platform/exit-ip.js';
 import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../platform/limits.js';
 import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
@@ -28,35 +29,6 @@ import {
 
 const EXIT_CHECK_KIND = 'exit-check';
 
-// 239：公网单播 IPv4 判定。唯一口径＝IANA「IPv4 特殊用途地址登记」中的非全局可达段全表
-//（私网/回环/链路本地/CGNAT/协议分配/TEST-NET/基准测试/组播/保留/本网络）——特殊用途段内
-// 的地址不可能是可验证的真实出口公网 IP，与不可解析同样归入「可验证不足」。
-const NON_PUBLIC_V4 = [
-  [0x00000000, 8], // 0/8 本网络（this network）
-  [0x0A000000, 8], // 10/8 私网
-  [0x64400000, 10], // 100.64.0.0/10 共享地址空间（CGNAT）
-  [0x7F000000, 8], // 127.0.0.0/8 回环
-  [0xA9FE0000, 16], // 169.254.0.0/16 链路本地
-  [0xAC100000, 12], // 172.16.0.0/12 私网
-  [0xC0000000, 24], // 192.0.0.0/24 IETF 协议分配
-  [0xC0000200, 24], // 192.0.2.0/24 TEST-NET-1
-  [0xC0586300, 24], // 192.88.99.0/24 6to4 中继任播（已废弃）
-  [0xC0A80000, 16], // 192.168.0.0/16 私网
-  [0xC6120000, 15], // 198.18.0.0/15 基准测试
-  [0xC6336400, 24], // 198.51.100.0/24 TEST-NET-2
-  [0xCB007100, 24], // 203.0.113.0/24 TEST-NET-3
-  [0xE0000000, 4], // 224.0.0.0/4 组播
-  [0xF0000000, 4], // 240/4 保留（含 255.255.255.255 广播）
-];
-
-function isPublicIpv4([a, b, c, d]) {
-  const value = ((a << 24) | (b << 16) | (c << 8) | d) >>> 0;
-  return !NON_PUBLIC_V4.some(([base, bits]) => {
-    const mask = (0xFFFFFFFF << (32 - bits)) >>> 0;
-    return ((value & mask) >>> 0) === base;
-  });
-}
-
 export function createPortObserver({
   repository,
   pool,
@@ -67,6 +39,7 @@ export function createPortObserver({
   cacheStats = () => ({ entries: 0, unreadable: 0 }), // 263 缓存健康读面（组合根注入 cache-governor 只读统计）
   candidates = LIMITS.PORT_CANDIDATES, // 候选口（缺省＝既有导出常量）
   readNode = async () => null,
+  preferNodes,
   runStart = clock(), // 本运行起点（219/224 过期判定、220/221「本次运行」口径的唯一边界）
   probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
                    // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
@@ -184,22 +157,10 @@ export function createPortObserver({
   // （决策在 observeExits 内按候选口序串行裁决——同一出口 IP 的占用判定必须确定）。
   async function probeOneExit(port) {
     try {
-      return await probe(echoUrl, { timeoutMs: 8000, egress: { kind: 'port', port } });
+      return await probe(echoUrl, { timeoutMs: 8000, freshProxy: true, egress: { kind: 'port', port } });
     } catch {
       return { ok: false, errorKind: 'connection', status: 0, body: '' };
     }
-  }
-
-  // 239：可验证出口公网 IP 的解析——形状合法且必须是公网单播地址。
-  // 非法段值（999.…）、私网/回环/链路本地/保留段都不是「真实出口公网 IP」，
-  // 与不可解析同样归入「可验证不足 → 不登记 → 待确认并暂停」。
-  function parseExitIp(body) {
-    const text = String(body ?? '').trim();
-    const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(text);
-    if (m == null) return null;
-    const octets = m.slice(1).map(Number);
-    if (octets.some((n) => n > 255)) return null;
-    return isPublicIpv4(octets) ? text : null;
   }
 
   // 单口占用判定与池登记在同一同步步骤完成。
@@ -247,11 +208,30 @@ export function createPortObserver({
       pendingExits.set(target, observation);
       pool.setExitMapping(target, null);
     }
+    const [fixed] = candidates;
+    let plan;
+    if (port === undefined && preferNodes) {
+      const echo = await probeOneExit(fixed);
+      const reservedIp = echo.ok && echo.status === 200 ? parseExitIp(echo.body) : null;
+      plan = await preferNodes({
+        reservedIp, echoUrl, probe, isCurrent: target => pendingExits.get(target) === observation,
+      });
+    }
     const probes = await Promise.all(targets.map(async (target) => {
+      const expected = plan?.get(target);
+      if (plan && target !== fixed && !expected) {
+        return { res: { ok: false, errorKind: 'no_unique_candidate' }, nodeRef: null };
+      }
       const before = await readNode(target);
       const res = await probeOneExit(target);
       const after = before == null ? null : await readNode(target);
-      return { res, nodeRef: before === after ? after : null };
+      const nodeRef = before === after ? after : null;
+      if (expected && (expected.nodeRef !== nodeRef || !res.ok || res.status !== 200 ||
+          parseExitIp(res.body) !== expected.ip)) {
+        if (pendingExits.get(target) === observation) await expected.rollback().catch(() => {});
+        return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
+      }
+      return { res, nodeRef };
     }));
     const results = targets.flatMap((target, i) => {
       if (pendingExits.get(target) !== observation) return [];

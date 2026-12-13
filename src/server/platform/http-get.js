@@ -86,15 +86,16 @@ export function httpPostForm(url, fields, { timeoutMs }) {
   return request(url, { timeoutMs }, fields);
 }
 
-async function request(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}, fields) {
+async function request(url, { freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}, fields) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const isolated = freshProxy ? new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: proxyClient }) : null;
   try {
     let res;
     try {
-      const dispatcher = dispatcherFor(url, egress);
+      const dispatcher = isolated ?? dispatcherFor(url, egress);
       const options = { signal: controller.signal, headers, redirect: 'follow' };
       if (fields) {
         // Each fetch implementation recognizes only its own FormData objects.
@@ -172,6 +173,7 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
     };
   } finally {
     clearTimeout(timer);
+    await isolated?.destroy();
   }
 }
 

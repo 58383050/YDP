@@ -1,0 +1,80 @@
+import { clashRuntime } from './clash-node.js';
+import { withProbeKernel } from './clash-probe-kernel.js';
+import { preferPixivNodes } from './pixiv-node-ranking.js';
+import { parseExitIp } from './exit-ip.js';
+import { LIMITS } from './limits.js';
+
+async function measure(name, port, { probe, echoUrl, targetUrl }) {
+  const options = { egress: { kind: 'port', port }, freshProxy: true, timeoutMs: 8000 };
+  const start = performance.now();
+  const page = await probe(targetUrl, options);
+  const delay = performance.now() - start;
+  if (!page.ok || page.status !== 200 || page.wrongEndpoint || page.headers.cfMitigated ||
+      !page.body.trim()) return null;
+  const echo = await probe(echoUrl, options);
+  if (!echo.ok || echo.status !== 200 || echo.wrongEndpoint) return null;
+  const ip = parseExitIp(echo.body);
+  return ip ? { name, ip, delay } : null;
+}
+
+// Already selected nodes can be timed through their real listeners without any controller writes.
+export async function measureActiveNodes(initial, options) {
+  const active = new Map();
+  for (const port of LIMITS.PORT_CANDIDATES.slice(1)) {
+    const name = initial.get(port)?.now;
+    if (name && !active.has(name)) active.set(name, port);
+  }
+  const samples = await Promise.all([...active].map(([name, port]) => measure(name, port, options)));
+  const after = await options.controller.groups();
+  return samples.filter(item => item && after.get(active.get(item.name))?.now === item.name);
+}
+
+export async function scanPixivPool(names, options) {
+  const { controller, lanes } = options;
+  const pending = names.entries();
+  const samples = [];
+  async function worker({ port, listener }) {
+    for (const [index, name] of pending) {
+      try {
+        await controller.select(port, name);
+        if ((await controller.groups()).get(port)?.now !== name) continue;
+        samples[index] = await measure(name, listener, options);
+      } catch {
+        // A failed selection or transport never supplies a delay or an IP.
+      }
+    }
+  }
+  await Promise.all(lanes.map(worker));
+  return samples.filter(Boolean);
+}
+
+export function createPixivPreference(baseUrl) {
+  // A small, public same-site resource measures latency only. Login still verifies the account separately.
+  const targetUrl = new URL('/favicon.ico', baseUrl).href;
+  return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent }) {
+    try {
+      const runtime = await clashRuntime();
+      if (!runtime) return new Map();
+      const options = { probe, echoUrl, targetUrl, controller: runtime.controller };
+      const plan = await preferPixivNodes({
+        controller: runtime.controller, reservedIp, isCurrent,
+        async scan(names, initial) {
+          const active = await measureActiveNodes(initial, options);
+          const measured = new Set(active.map(item => item.name));
+          const remaining = names.filter(name => !measured.has(name));
+          if (!remaining.length) return active;
+          const other = await withProbeKernel(runtime, (controller, lanes) =>
+            scanPixivPool(remaining, { ...options, controller, lanes }));
+          return [...active, ...other];
+        },
+      });
+      if (plan.size < LIMITS.PORT_CANDIDATES.length - 1) {
+        console.warn('Pixiv 独立出口分配不足，已分配口数', plan.size);
+      }
+      return plan;
+    } catch {
+      console.warn('Pixiv 节点优选无法完成，未核验的端口暂停');
+      return new Map();
+    }
+  };
+}
