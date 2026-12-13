@@ -57,7 +57,9 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     const head = portCard.getByTestId(`port-card-head-${port}`);
     const card = portCard.getByTestId('port-account');
     await expect(card).toBeVisible();
+    await expect(portCard.getByTestId('port-card-exit')).toContainText(`代理入口 ${port} · 出口 IP`);
     await card.getByRole('button', { name: '登录', exact: true }).click();
+    await expect(card.getByTestId('browser-login-message')).toContainText('无痕窗口');
     await card.locator('input[type=password]').fill('sid=' + port);
     await card.getByRole('button', { name: '导入并校验' }).click();
     await expect(card).toContainText(`${port}@example.test`);

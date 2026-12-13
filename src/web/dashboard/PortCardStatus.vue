@@ -16,7 +16,7 @@
       {{ LAST_OBSERVED }} {{ observedText }}
     </div>
     <div class="pcs__line pcs__line--muted" data-testid="port-card-exit">
-      {{ ENTRY_NOTE }} {{ port }} · {{ EXIT_NOTE }} {{ exitText }}
+      {{ ENTRY_NOTE }} {{ view.entryPort }} · {{ EXIT_NOTE }} {{ exitText }}
     </div>
     <div class="pcs__line pcs__line--muted" data-testid="port-card-isolation">
       {{ isolationText }}

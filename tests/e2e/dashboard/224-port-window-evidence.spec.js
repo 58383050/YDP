@@ -32,9 +32,23 @@ test('224 keeps the last reliable historical counts visible while the current wi
   await expect(second.getByTestId('port-card-window')).toContainText('未知／未采集');
   await expect(second.getByTestId('port-card-section-requests')).not.toContainText('成功 0');
 
+  current = portView(7911, {
+    window: { ...unknownWindow, ok: 4, networkError: 3 }, lastReliableWindow: historical,
+  });
+  await page.reload();
+  const partial = first.getByTestId('port-card-partial');
+  await expect(partial).toContainText('窗口未满');
+  await expect(partial).toContainText('成功 4');
+  await expect(partial).toContainText('网络错误 3');
+  await expect(partial).not.toContainText('失败（5xx） 0');
+  await expect(requests).toContainText('上次可靠窗口');
+  await expect(requests).toContainText('失败（5xx） 2');
+  await expect(second.getByTestId('port-card-partial')).toHaveCount(0);
+
   current = portView(7911, { lastReliableWindow: historical });
   await page.reload();
   await expect(first.getByTestId('port-card-window')).toContainText('成功 3');
+  await expect(partial).toHaveCount(0);
   await expect(first.getByTestId('port-card-window')).toContainText('近5分钟');
   await expect(first.getByTestId('port-card-stale')).toHaveCount(0);
 });

@@ -67,7 +67,7 @@ test('1098 在下方选择代理、复制并重开系统浏览器链接、取消
     await expect(login.getByTestId('account-login-group-D').getByTestId('browser-login-message')).toHaveText('已复制登录链接');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(url);
     await login.getByRole('button', { name: '重新打开' }).click();
-    await expect(login.getByTestId('account-login-group-D').getByTestId('browser-login-message')).toContainText('已打开系统默认浏览器');
+    await expect(login.getByTestId('account-login-group-D').getByTestId('browser-login-message')).toContainText('无痕窗口');
     expect(opened).toEqual([url, url]);
     await shot(info, page, 'login-link');
     await login.getByRole('button', { name: '取消登录' }).click();

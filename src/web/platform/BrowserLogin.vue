@@ -58,7 +58,7 @@ export default {
       }
     },
     feedback({ openError }) {
-      this.message = openError ? '无法打开系统默认浏览器，请复制登录链接或重试' : '已打开系统默认浏览器，请在登录后导入 Cookie';
+      this.message = openError ? '无法打开无痕窗口，请复制登录链接到无痕窗口或重试' : '已请求打开无痕窗口，请在登录后导入 Cookie';
     },
     start() {
       if (this.disabled || this.busy || this.importing || this.flow) return;

@@ -44,7 +44,10 @@
         <!-- seq 220（PT09=C）：主层统计按近5分钟窗口呈现并注明口径。
              seq 232（PT15=A）：窗口可证实且确无请求→直示 0 次；无覆盖证据→未知/未采集，
              未知不伪装 0（空闲 0 不是故障/异常）。 -->
-        <template v-if="!window.covered">
+        <span v-if="partialCounts" data-testid="port-card-partial">
+          {{ WINDOW_NOTE }}（窗口未满，已记录）{{ partialCounts }}
+        </span>
+        <template v-else-if="!window.covered">
           <span data-testid="port-card-no-sample">{{ NO_SAMPLE }}</span>
           <span class="pc__note">（{{ WINDOW_NOTE }}）</span>
         </template>
@@ -176,6 +179,13 @@ export default {
     },
     window() {
       return this.view.window;
+    },
+    partialCounts() {
+      if (this.window.covered) return '';
+      return Object.entries(WINDOW_STAT)
+        .filter(([key]) => this.window[key] > 0)
+        .map(([key, label]) => `${label} ${this.window[key]}`)
+        .join(' · ');
     },
     historicalWindow() {
       return this.window.covered ? null : this.view.lastReliableWindow;
