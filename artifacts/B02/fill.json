@@ -161,17 +161,17 @@
     },
     "103": {
       "id": "G-CAND-109",
-      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝退场清理钩子（未校验完成的临时字节丢弃）。跨批引用三列：源 seq 103 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "loc": "src/server/preview/cache.js:133-136（clear 丢弃内存条目与在途代际；已校验落盘条目保留）；src/server/preview/detail-queue.js:178-186（clear 丢在途跟踪）；src/server/preview/cache-store.js:98-141（启动盘点清 .part 与孤立 .bin）；src/server/http/routes.js:250-251（退出统一 clear）",
       "plan": "验四点：(1) 触发面唯一＝应用进程退出/崩溃，三种终止路径（正常/异常/强杀）覆盖，进程存活期间不触发本清理；(2) 处置＝对独立高清详情未校验完成的临时字节安全丢弃；下一次打开重新下载，断言无跨进程保留的片段或任务（重启后临时文件扫描=0、任务表无残留条目）；(3) 不受影响面：已完成缓存与持久正式下载断点原样可用（回归对照，与 seq 100 行 (5) 共用判据）；(4) 负边界：应用内仅切换页面不清理——切换场景断言当前进程在途/待处理详情临时文件未被删除。判未实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=103（id 行 :663）choice=A，topic 自标 R09-DETAIL-PARTIAL-01；ledger/rules.jsonl seq 103 textSha256=26cf82cf…；与 seq 1087（DOMAIN_LOCKED.json:1 list[21]，decision_ref=G-CAND-109、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界登记：本行裁『未完字节是否跨进程保留』；『半文件不得伪装为有效缓存』的命中判据在 seq 101、免验命中在 seq 104——同一清理钩子，判据互不吞并；同批：seq 100（队列清空）、102/1086；src/ 未建",
-      "status": "未实现"
+      "ev": "tests/integration/preview/1087-detail-exit-discard.test.mjs:9,26；tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:49,70,117；本轮实跑 12/12 pass（artifacts/closing-final/b02-evidence.log）",
+      "status": "已实现"
     },
     "104": {
       "id": "G-CAND-110",
-      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝命中路径（四要件免额外联网复用）。跨批引用三列：源 seq 104 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "loc": "src/server/preview/detail-key.js:3-5（key 含 scope）；src/server/preview/cache.js:54-57（keyOf 含 version）；:59-69（版本不一致安全失效）；src/server/preview/hd.js:37-55（授权键与凭据一次成形）；:159-187（详情取图）",
       "plan": "验四点：(1) 命中四要件并集：同账号作用域＋同 PID 页＋同版本＋24 小时内有效且完整可信——再次打开优先直接复用，断言图片本身的额外在线核验请求=0（请求日志判据）；(2) 要件不全走合法再取路径：过期命中断言不发生并回到网络或经验证正式文件路径（与 seq 101/102 判据衔接）；(3) 安全失效通道：其他正常流程已证实源变化/权限变化/损坏时，该缓存标记失效且不再免验（三类注入各断言一次），不得借免验例外续用坏缓存；(4) 元数据不受免验影响：GM-209/210 的正常访问元数据更新照常执行（同批 seq 604/605 回归断言）——免的是图片在线核验，不是全部请求。判未实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=104（id 行 :669）choice=A，topic 自标 R09-DETAIL-CACHE-VERIFY-01；ledger/rules.jsonl seq 104 textSha256=a1af7199…；与 seq 1088（DOMAIN_LOCKED.json:1 list[22]，decision_ref=G-CAND-110、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界：与 seq 101 分界——101 裁窗口有效期与到期回收、本行裁命中时免额外联网；与 seq 98 分界——98 禁的是队列选择的防饿例外、本行给的是免验复用资格，两域不同；同批引用：GM-209 seq 604、GM-210 seq 605、seq 102/1086；src/ 未建",
-      "status": "未实现"
+      "ev": "tests/integration/preview/1088-detail-cache-scope-version.test.mjs:7,31；tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37；本轮实跑 12/12 pass（artifacts/closing-final/b02-evidence.log）",
+      "status": "已实现"
     },
     "594": {
       "id": "GM-012",
@@ -602,6 +602,7 @@
     "一审 N-02…N-12 登记（不整改；用户 2026-11-03 裁定非阻断项只登记不整改）：N-02（seq 1036/1091）1036 loc 写「两张序表」与 1091/610 的「三张独立序表」口径不一致，该取舍未标 [选择]；N-03（seq 820）loc 写「与 seq 13 同一处」而 ev 写「互不替代」，13 为逐画师启停禁止面、主题不同；N-04（seq 602）原件「按原DPY新作品规则进入瀑布流」未落点，plan 只引 seq 594 的准入与去重，DPY 规则属 GM_F10 域（B05）未登记；N-05（seq 606）原件「覆盖此前AI专门规则」未验，plan 只验「不存在 AI 判别/筛选」，未处理被覆盖的旧规则；N-06（seq 813）loc/ev 把抓取与下载恢复整体挂 RUN-04（seq 1070，B06），RUN-04 只裁正式下载任务，抓取侧恢复在 GM-058（seq 616，B04）未登记；N-07（seq 1098）「失效时重新授权、稳定UID校验及账号隔离按既有 Locked」无目标 seq 与批；N-08（seq 612）plan 要求旧版实际 UI 逐项对照，而包内无旧项目（缺口 :9）、§3 禁止运行旧工程、visual-spec 快照不得作业务规则依据；N-09（seq 811、1072）跨批移交只写去向批次，未按 §6 三列登记目标 seq；N-10（seq 1095、1097）引 RUN-11 写 DOMAIN_LOCKED.json index=11，B00 同条为 index=12（list[11]）；N-11（seq 65、601、603、610、815、818 的 plan 指定项）轻量夹带：含作品与来源标识、来源侧作品 ID、不发起网络请求/四来源、不新增第四种维度、不引入断线队列、不丢失/不抢占等可测化断言超出原文用词；N-12（表尾缺件段）写「两个 MD 名及 16 项验收清单全包检索 0 命中」，实际缺的是对应文件，字符串本身见规则正文自引。",
     "回填轮新增跨批引用登记（§6 三列，均未收口）：源 seq 92/1083｜目标 seq 239（G-CAND-251 出口观测登记生产供给方，setExitMapping 唯一登记口，port-pool.js:86）｜B04；源 seq 813｜目标 seq 1070（RUN-04 未完成任务恢复执行面）｜B06。既存登记（本表 notes 4/11/15/16/17）继续有效。",
     "回填轮判定口径提示（分支 D 适用面，防「同一判据两套适用」）：乙类行（要发生的动作）以生产调用链为准——604/609/610/611/613/603/608/595/598 的符号面已交付但 0 生产调用方，判未实现（(b) 不成立不写待依赖）；甲/保留型行（13/65/599/605/606/607/820/823/1095 等）以缺席可证＋载体归属为准，不要求生产调用链（BATCH_PLAN.md §6 判定分支 D (甲) 原文）。乙类已判待依赖的行（90/92/93/94/602/811/812/813/818/1044 及双重登记 1081/1083/1084）均满足三条件 (a)(b)(c)。",
-    "CLOSING-29（2026-12-07）：本批补齐 9/49/60/76/88/90/92/93/94/95/96/97/98/99/100/101/1086/1087/1088 的生产实现与回归用例；来源优先序按 G-CAND-82/GM-019/RUN-06 校正为 image=P>Y>D、name/tag=Y>D>P。证据与逐项表态见 artifacts/closing-29/exec-report.md。"
+    "CLOSING-29（2026-12-07）：本批补齐 9/49/60/76/88/90/92/93/94/95/96/97/98/99/100/101/1086/1087/1088 的生产实现与回归用例；来源优先序按 G-CAND-82/GM-019/RUN-06 校正为 image=P>Y>D、name/tag=Y>D>P。证据与逐项表态见 artifacts/closing-29/exec-report.md。",
+    "CLOSING-FINAL（2026-12-11）：seq 103/104 终局复核——B05-03 详情预览已交付（tests/integration/preview/1087/1088 + closing29/1098-f06/f07，12/12 pass），原「本批零实现、src/ 未建」登记失效，按实际证据改判已实现并同步 CSV。"
   ]
 }

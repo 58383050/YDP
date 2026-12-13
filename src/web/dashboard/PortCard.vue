@@ -44,16 +44,22 @@
         <!-- seq 220（PT09=C）：主层统计按近5分钟窗口呈现并注明口径。
              seq 232（PT15=A）：窗口可证实且确无请求→直示 0 次；无覆盖证据→未知/未采集，
              未知不伪装 0（空闲 0 不是故障/异常）。 -->
-        <span v-if="zeroVisible" data-testid="port-card-zero-request">{{ ZERO_REQUEST }}</span>
-        <span v-else-if="!window.covered" data-testid="port-card-no-sample">{{ NO_SAMPLE }}</span>
-        <template v-else>
-          <span data-testid="port-card-ok">{{ WINDOW_STAT.ok }} {{ window.ok }}</span>
-          <span data-testid="port-card-client-error">{{ WINDOW_STAT.clientError }} {{ window.clientError }}</span>
-          <span data-testid="port-card-server-error">{{ WINDOW_STAT.serverError }} {{ window.serverError }}</span>
-          <span data-testid="port-card-rate-limited">{{ WINDOW_STAT.rateLimited }} {{ window.rateLimited }}</span>
-          <span data-testid="port-card-network-error">{{ WINDOW_STAT.networkError }} {{ window.networkError }}</span>
+        <template v-if="!window.covered">
+          <span data-testid="port-card-no-sample">{{ NO_SAMPLE }}</span>
+          <span class="pc__note">（{{ WINDOW_NOTE }}）</span>
         </template>
-        <span class="pc__note">（{{ WINDOW_NOTE }}）</span>
+        <div v-if="historicalWindow" class="pcs-muted" data-testid="port-card-window-history">
+          {{ historicalWindowNote(historicalWindow.asOf) }}
+        </div>
+        <span v-if="zeroVisible" data-testid="port-card-zero-request">{{ ZERO_REQUEST }}</span>
+        <template v-else-if="visibleWindow">
+          <span data-testid="port-card-ok">{{ WINDOW_STAT.ok }} {{ visibleWindow.ok }}</span>
+          <span data-testid="port-card-client-error">{{ WINDOW_STAT.clientError }} {{ visibleWindow.clientError }}</span>
+          <span data-testid="port-card-server-error">{{ WINDOW_STAT.serverError }} {{ visibleWindow.serverError }}</span>
+          <span data-testid="port-card-rate-limited">{{ WINDOW_STAT.rateLimited }} {{ visibleWindow.rateLimited }}</span>
+          <span data-testid="port-card-network-error">{{ WINDOW_STAT.networkError }} {{ visibleWindow.networkError }}</span>
+        </template>
+        <span v-if="window.covered" class="pc__note">（{{ WINDOW_NOTE }}）</span>
       </div>
       <div class="pc__line pcs-muted" data-testid="port-card-inflight">
         {{ INFLIGHT_NOTE }} {{ inflightText }} · {{ QUEUED_NOTE }} {{ queuedText }}
@@ -102,6 +108,7 @@ import {
   SECTION_REQUESTS,
   SECTION_ERRORS,
   WINDOW_NOTE,
+  historicalWindowNote,
   INFLIGHT_NOTE,
   QUEUED_NOTE,
   WINDOW_STAT,
@@ -140,6 +147,7 @@ export default {
       SECTION_REQUESTS,
       SECTION_ERRORS,
       WINDOW_NOTE,
+      historicalWindowNote,
       WINDOW_STAT,
       REQUEST_KIND_NOTE,
       ZERO_REQUEST,
@@ -168,6 +176,12 @@ export default {
     },
     window() {
       return this.view.window;
+    },
+    historicalWindow() {
+      return this.window.covered ? null : this.view.lastReliableWindow;
+    },
+    visibleWindow() {
+      return this.window.covered ? this.window : this.historicalWindow;
     },
     // PT15=A：窗口覆盖可证且四类计数全 0 → 直示零请求短句。
     zeroVisible() {

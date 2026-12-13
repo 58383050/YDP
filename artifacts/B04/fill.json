@@ -241,16 +241,16 @@
     },
     "219": {
       "id": "G-CAND-227",
-      "loc": "src/web/dashboard/PortCard.vue data-testid=\"port-card-stale\"＋LAST_UPDATE {{ formatTime(view.lastUpdateAt) }}（过期判定服务端唯一口径＝PT12=C：buildPortView stale）",
+      "loc": "src/server/crawl/port-observer.js:293; src/server/crawl/port-observation-repository.js:38; src/web/dashboard/PortCard.vue:51",
       "plan": "验：(1) 端口卡片保留最后一次可靠采集的历史数值并同时显示数据最后更新时间——integration 断言两值同现；(2) 超出可信新鲜度后明显提示「数据已过期」，历史「运行中」不得误称当前运行中——过期样本文案断言；(3) 不得因缺少新观测自动断言端口故障/空闲/冷却/关闭；具体过期阈值与跨来源采样定义仍 PENDING 不擅定，纯未知不伪装 0——三类反例断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1408（index=219）choice=PT07=A；本批证据：tests/unit/crawl/port-observer-query.test.js「215（PT03=C）端口视图全集：不可证字段如实 null/未知；stale＝本运行无观测而有历史」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/integration/crawl/219-port-window-restart.test.mjs:11; tests/integration/crawl/219-port-window-restart.test.mjs:80; tests/integration/crawl/219-port-window-restart.test.mjs:149; tests/e2e/dashboard/224-port-window-evidence.spec.js:4; artifacts/closing-final/s04-history-review-r2.md",
       "status": "已实现"
     },
     "220": {
       "id": "G-CAND-228",
-      "loc": "src/server/crawl/port-observer-query.js summarizeWindow（covered/分类计数/inFlight/lastError）",
+      "loc": "src/server/crawl/port-observer-query.js:62; src/server/crawl/port-observer.js:289",
       "plan": "验：(1) 每口卡片主层抓取相关成功/失败 HTTP 请求数按最近滚动 5 分钟窗口呈现并注明「近5分钟」——unit 时间窗计算断言；(2) 点击该口原位详情另示本次程序运行累计的真实请求数并注明「本次运行」，重启后历史请求不假并入——重启样本断言；(3) 时间戳/监控采集范围不可靠或旧版混合抓取与图片文件下载请求须注明口径不足/未知，不捏造 5 分钟拆分、不当抓取成功作品数——反例断言；不改变调度/请求行为判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1414（index=220）choice=PT09=C；本批证据：tests/unit/crawl/port-observer-query.test.js「220/232 时间窗（PT09=C/PT15=A）：covered 判定、分类计数、在途与最近错误；未知不伪装 0」；tests/unit/crawl/port-observer-query.test.js「220/232 覆盖判定：本运行首条观测先于窗口起点才可证 0 请求；否则 0 不可证」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/unit/crawl/port-observer-query.test.js:30; tests/integration/crawl/219-port-window-restart.test.mjs:114; tests/integration/crawl/219-port-window-restart.test.mjs:149; artifacts/closing-final/s04-history-review-r2.md",
       "status": "已实现"
     },
     "221": {
@@ -276,9 +276,9 @@
     },
     "224": {
       "id": "G-CAND-232",
-      "loc": "src/web/dashboard/PortCard.vue staleVisible/data-testid=\"port-card-last-update\"（PT12=C：无统一超时秒数，过期判定唯一口径＝本运行无观测）",
+      "loc": "src/server/crawl/port-observer.js:289; src/server/crawl/port-observer.js:303; src/web/dashboard/PortCard.vue:51",
       "plan": "验：(1) 过期与可信实时状态判断以真实后台可验证的心跳、监控状态变更及时间戳/有效性为依据——integration 断言有证据即判、无证据标「当前状态未验证」；(2) 不设所有端口统一超时秒数、不以「无请求 N 分钟」代替监控有效性——常量枚举 0 命中；(3) 无证据时保留最后可信数值与最后更新时间（同批 PT07 行）、不凭空闲/没抓新图/429 历史/未上报推断端口故障或仍运行、不伪造心跳——推断反例断言；(4) 各采集源可靠观测有效期按现有可核实证据，仍有未定实现边界——登记不臆造。过期判定与 seq 219（PT07=A）同源。形态：integration+unit判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1438（index=224）choice=PT12=C；本批证据：tests/unit/crawl/port-observer-query.test.js「215（PT03=C）端口视图全集：不可证字段如实 null/未知；stale＝本运行无观测而有历史」；tests/unit/crawl/port-observer-query.test.js「220/232 覆盖判定：本运行首条观测先于窗口起点才可证 0 请求；否则 0 不可证」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/integration/crawl/219-port-window-restart.test.mjs:11; tests/integration/crawl/219-port-window-restart.test.mjs:114; tests/e2e/dashboard/224-port-window-evidence.spec.js:4; artifacts/closing-final/s04-history-review-r2.md",
       "status": "已实现"
     },
     "225": {
@@ -479,10 +479,10 @@
     },
     "253": {
       "id": "G-CAND-266",
-      "loc": "artifacts/B04/evidence/open-deferred.md:12-45（登记型：区域指向/复检条件；无代码改动）",
-      "plan": "验：(1) 该区域登记为 OPEN_DEFERRED，不得标 PASS/RESOLVED——登记断言；(2) 不依演示 HTML 样例数据/排布声称达标——证据来源断言；(3) 不在本批顺手重设计/删字段/改区域——变更范围断言。整体验收对比前保持开放。",
-      "ev": "artifacts/B04/evidence/open-deferred.md:4（状态字串固定 OPEN_DEFERRED）；artifacts/closing-3/s04-recheck.md:61（保持 OPEN_DEFERRED，逐项补齐后再整改）",
-      "status": "未实现"
+      "loc": "src/web/dashboard/DashboardPage.vue:13; src/web/dashboard/PortCard.vue:51; src/server/http/routes.js:246",
+      "plan": "以现行 Locked、授权冻结原件与 R275 实机复检 S04 上部，核对页签、入口、字段及数据口径，并验证同库重启后的历史数值、取样时间及当前未知分账。",
+      "ev": "tests/e2e/dashboard/dashboard-shell.spec.js:24; tests/e2e/dashboard/dashboard-shell.spec.js:135; tests/integration/crawl/219-port-window-restart.test.mjs:149; tests/e2e/dashboard/224-port-window-evidence.spec.js:4; artifacts/closing-final/s04-acceptance-r1.md; artifacts/closing-final/s04-history-review-r2.md",
+      "status": "已实现"
     },
     "254": {
       "id": "G-CAND-267",

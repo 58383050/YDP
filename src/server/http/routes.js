@@ -244,6 +244,7 @@ export function createRoutes(services, hooks) {
       stream,
       registerWorker: importDomain?.registerWorker,
       onExit: async () => {
+        portObserver?.checkpointLastReliableWindows();
         // Keep login available if an exit cleanup step fails before the server stops.
         await importDomain?.shutdown();
         backupDomain?.daily?.stop();

@@ -10,10 +10,10 @@
     },
     "830": {
       "id": "PF-002",
-      "loc": "src/web/artist-panel/SourceButtons.vue:9、src/server/platform/profile.js:1 线索解析；账号记录无权威主页字段，当前按钮无 href 绑定（工作副本 G-CAND-03 已登记待依赖）",
+      "loc": "src/server/identity/account-homepage.js:5-17（主页证据唯一判定）；src/server/platform/profile.js:10/:55/:91（P→/users/<uid>、反解、isAccountHomepage）；src/server/artist-panel/query.js:59（homepageUrl=verifiedHomepageUrl）；src/web/artist-panel/SourceButtons.vue:15-25（只有 homepageUrl 才成 href）",
       "plan": "feature: Y主页证据提供画师主页链接 status: LOCKED refs: Q3/Q74/Q5 note: 旧 web/artist-list.js:144 画师列表的P/Y/D主页链接确有点击直接打开行为；Q3/Q74仅规定身份证据可信度与核验，未明确要求保留画师列表中的“主页一键打开",
-      "ev": "tests/unit/web/artist-panel-model.test.js:1；tests/unit/web/panel-selection.test.js:1（仅渲染与选择，不覆盖真实主页跳转）",
-      "status": "待依赖",
+      "ev": "tests/integration/artist-panel/461-verified-home-link.test.mjs；tests/unit/b05/461-source-button-states.test.mjs:19；本轮实跑 29 tests / 28 pass / 1 skip / 0 fail（artifacts/closing-final/b12-evidence.log）",
+      "status": "已实现",
       "depends": [
         "@B02"
       ],
@@ -1149,5 +1149,8 @@
       "ev": "tests/integration/backup/773-corrupt-recovery-mode.test.js:76；tests/integration/backup/768-daily-at-most-once.test.js:1",
       "status": "已实现"
     }
-  }
+  },
+  "notes": [
+    "CLOSING-FINAL（2026-12-11）：seq 830 依赖 B02 主页证据已交付（account-homepage.js + query.js:59 + 461 用例实跑），改判已实现；seq 842/958 维持待依赖——其依赖不是批次，而是 K 源真实 403 可用性验收（外部条件），按 §6.1 不属「依赖批次已交付」情形，单列报告待用户裁决。"
+  ]
 }

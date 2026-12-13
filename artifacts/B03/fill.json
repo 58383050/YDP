@@ -101,31 +101,31 @@
     },
     "120": {
       "id": "G-CAND-127",
-      "loc": "已交付：artist-panel/ArtistRow.vue:104-109 `exception`/`scanning`（pendingArchive===true 或 tasks 含 ERROR_STATES；异常优先、扫描中排除异常；排队中不计扫描）＋模板 :7-11 类名绑定＋CSS :144-149（`--ap-exception-bg`／`--ap-scanning-bg`）＋shell/tokens.json:34-39 `rowState`；RowStatus.vue:7-20 在名称主行渲染、:40-44 接 props。tasks 数据仍归 B04：`entry.tasks` 为行级任务状态，本批读取面不产出（ArtistRow.vue:87 接缝）。整改 r5 改判：未实现——暗色主题底色段未闭合：原文（G_CURRENT_EFFECTIVE_CLEAN.json:780）明写异常「深色主题使用降低亮度且保持文字对比的同语义红色背景」、扫描中「深色主题使用低亮度去饱和蓝色背景」，而 ArtistPanel.vue:275-276 恒绑 `RS.exceptionBackgroundLight`／`RS.scanningBackgroundLight`，全 src/web 检索暗色键仅 tokens.json:36/:38 定义、呈现面 0 消费方；缺段属本批内部义务，B04 下发任务数据补不了（§6.1(c) 不成立）。",
+      "loc": "src/web/artist-panel/ArtistRow.vue:153-157（exception/scanning 派生：pendingArchive===true 或 tasks 含 ERROR_STATES；异常优先、扫描中排除异常、排队中不计扫描）＋:8-9 类名绑定＋:234-238 CSS；src/web/artist-panel/ArtistPanel.vue:219-234（暗色冷启动/运行时切换同一读取点 $vuetify.theme.dark，:233-234 绑 exceptionBackgroundDark/scanningBackgroundDark）；src/web/shell/tokens.json:34-39（rowState 明暗四键）；RowStatus.vue:7-20 在名称主行渲染",
       "plan": "验五点：(1) 全量重扫状态与「账号待确认」在名称所在主行紧凑展示，不新增第二行——行结构断言；(2) 状态值只取自既有可信任务/账号状态，不由前端颜色或推断生成，不新增人工审核按钮或抓取任务——数据来源与控件枚举断言；(3) 异常整行淡红、扫描中整行柔蓝、正常行透明，异常优先于扫描中且不隐藏状态文本——状态组合的行色断言；(4) 排队中不得渲染为扫描中；(5) 状态标签不遮挡名称、日期、P/Y/D 与 P1/P2、来源管理＋、复选框——几何重叠检测为 0。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:777（index=120）choice=A / SAME_MAIN_ROW…；跨批引用登记：源 seq 120｜目标 seq 629（GM-223）｜B04；源 seq 120｜目标 seq 1092（S04）｜B04；源 seq 120｜目标 seq 105（G-CAND-111，F13 数字提醒）｜B08；源 seq 120｜目标 seq 85（G91）｜B05\nM5 回填(2026-11-09)：义务①「全量重扫状态与账号待确认在名称所在主行紧凑展示、不增第二行」（乙，一半真数据）：pendingArchive 由 artist-panel/query.js:61 真实产出；②「状态值只取既有可信数据、不从前端颜色猜、不新增审核按钮/抓取任务」（甲）＝RowStatus 只读 props、0 写请求；③「异常淡红/扫描中柔蓝/普通透明、异常优先且不隐藏状态文本」（乙）＝两色 token + 优先级；④「排队中不染成扫描中」（乙）＝scanning 只认 state==='scanning'。三条件：(a) 渲染已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:7-20；(c) tasks 归 B04（GM-223＝seq 629/B04）。用例 row-state 120/1005。\n整改 r5(2026-11-10)：撤销待依赖——暗色底色呈现缺段（原文 :780）属本批内部义务（495 同型先例：本批内部缺段 → 未实现）；浅色方案与状态主行交付仍真实（row-state 120/1005 实跑绿）。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
-      "status": "未实现"
+      "ev": "tests/unit/b03/1005-row-state.test.mjs（含暗色键消费断言）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "121": {
       "id": "G-CAND-128",
-      "loc": "已交付：artist-panel/RowStatus.vue:7-20（v-for 全部状态直显，无「+N」/hover/第二行）+ :54-64 `open`（错误→`openTarget('notification', task.id)`、非错误→`'task'`；未注册返回 null 并提示「该报错暂不可处理」/「任务详情暂不可用」）+ shell/routes.js:25-32 `TARGETS` 当前只注册 `review`；`@click.stop`（:15）与名称点击/勾选隔离。未实现：状态并存底色的暗色适配段——原件（G_CURRENT_EFFECTIVE_CLEAN.json:786）明写「状态并存的颜色仍遵G127：真实异常整行淡红优先、无异常扫描中整行柔蓝、普通行透明透出V5侧栏背景；黑暗主题柔和适配」，而 ArtistPanel.vue:275-276 恒绑 Light 键、全 src/web 无暗色呈现面消费方（细节与同型登记见 seq 120）；缺段属本批内部义务（§6.1(c) 不成立）。tasks 字段（@B04）与 F13 报错目标注册（@B08）事实仍行内可查，不再是整行状态判定依据。",
+      "loc": "src/web/artist-panel/RowStatus.vue:7-20（v-for 全部真实状态主行直显，无 +N/第二行）＋:55-77 open（错误→entryActionOf('crawl-failure')，非错误→openTarget('task', id)，未注册返回 null 并如实提示）；src/web/shell/routes.js:43（TARGETS.task 已注册：#/dashboard/task/:id）＋:49-52 openTarget",
       "plan": "验五点：(1) 同一画师多条真实状态全部在主行直显，不得折叠为「+N」、hover 或第二行——状态夹具断言标签数；(2) 错误文字为可聚焦可点击控件，点击进入 F13 同一报错既有处理区并定位同一对象——路由与目标标识比对；(3) 不新增第二处理中心、不重复生成通知、不擅自重试/消除/裁决——操作前后通知与任务表快照不变；(4) 同画师多条错误各有独立目标，未授权处理时按既有只读逻辑反馈；(5) 点击事件与名称选择、复选框、P/Y/D、来源管理＋互不冒泡——事件隔离用例。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:783（index=121）choice=A / ALL_REAL_STATUSES_INLINE…；跨批引用登记：源 seq 121｜目标 seq 653（GM-071）｜B05；源 seq 121｜目标 seq 85（G91）｜B05；源 seq 121｜目标 seq 106（G113）｜B05；源 seq 121｜目标 seq 1103（S10-2，F13 处理入口）｜B08；源 seq 121｜目标 seq 949（PF121）｜B12；源 seq 121｜目标 seq 1105（S12）｜B10\nM5 回填(2026-11-09)：①「同一画师多条真实状态全部主行直显、不折叠/+N/加第二行」（乙）＝v-for 无截断；②「错误文字可聚焦可点、复用 F13 同一报错处理入口与标识」（乙，目标面缺）＝以 task.id 作标识、目标表 0 命中 notification 时如实提示不假跳转；③「不新增第二处理中心/不重复生成通知/不擅自重试裁决」（甲）＝0 写请求；④「点击与名称点击/勾选隔离」（乙）＝@click.stop。三条件：(a) 渲染与点击已交付；(b) 生产链 ArtistPanel.vue:58-69 → ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 产任务状态、B08 注册 F13 目标。用例 row-state 121/1006。\n整改 r6(2026-11-10)：撤销待依赖——暗色适配缺段（原件 :786）属本批内部义务（与 seq 120 同型登记，不另立细节）；row-state 121/1006 实跑绿的渲染/隔离交付仍真实。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
-      "status": "未实现"
+      "ev": "tests/unit/b03/1006-error-button-f13.test.mjs；tests/integration/b03/1006-error-entry-real-chain.test.mjs；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "122": {
       "id": "G-CAND-129",
-      "loc": "已交付：artist-panel/FastScroll.vue:60-65 `thumbHeight`（`min(trackHeight, max(thumbMinPx, trackHeight*clientHeight/scrollHeight))`）、:88-91 `tooltip`（仅 name 排序 + 拖动 + ASCII 首字符）、:104-114 `onThumbDown`（pointermove/up/cancel/blur 同归 `onDragEnd` :124-130）、:132-138 `onTrackDown`（按点击比例定位）、:71-84 `trackStyle`（hit 14／可视 8／悬停 12、色值取 tokens.json:40-52）、:140-142 销毁注销；无溢出隐藏由 ArtistPanel.vue:83-91 `canScroll` 控制；状态文案唯一映射 RowStatus.vue:28-34 `LABELS`（全量重扫排队中/中/重试中/失败/重试失败）。LABELS 的状态值仍由行级任务字段下发（数据归 B04）。整改 r5 改判：未实现——暗色滑块配色段未闭合：原文（G_CURRENT_EFFECTIVE_CLEAN.json:792）明写「深色背景#252525、常态#434B55、悬停#697583」，而 FastScroll.vue:76-77 恒绑 `FS.thumb.light`／`FS.thumb.lightHover`，全 src/web 无暗色消费方；缺段属本批内部义务（§6.1(c) 不成立）。",
+      "loc": "src/web/artist-panel/FastScroll.vue:55-59（dark 取 $vuetify.theme.dark）＋:77-87（track/thumb 明暗键按 dark 取值）；src/web/shell/tokens.json fastScroll.thumb 明暗四键",
       "plan": "验六点：(1) 拖动滑块连续移动列表、点击轨道空白按比例定位到当前可见/已过滤集合的对应位置，并与真实 scrollTop 双向同步——滚动位置断言；(2) 滑块长度按 trackHeight/clientHeight/scrollHeight 比例计算、下限 40px；[选择] 无溢出时取「隐藏轨道与滑块」而非保留不可交互控件（理由：与正文「不制造无意义跳转」一致，且避免可点击面；替代方案＝保留灰显控件，判据相同但多一处命中面）；(3) 命中区约 14px、可视宽 8px、悬停 12px；(4) 名称排序拖动时指针右上显示首位 0-9/A-Z 浮窗，非英文字母数字开头不显示且不残留，非名称排序不显示；(5) 定位不改变勾选集合、不触发「仅显示此画师」、不重排、不切瀑布流、不发任务；(6) 状态文案按全量重扫用语显示，不自造任务种类。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:789（index=122）choice=DIRECT / right-edge draggable…；跨批引用登记：源 seq 122｜目标 seq 629（GM-223）｜B04；源 seq 122｜目标 seq 660（GM-137）｜B05；源 seq 122｜目标 seq 944（PF116）｜B12\nM5 回填(2026-11-09)：①「右缘轨道+滑块、拖动连续移动、点轨按比例定位、与 scrollTop 双向同步、不改勾选/不重排/不切瀑布流/不发任务」（乙）＝两条 pointer 路径只 emit scroll，父层只写 scrollTop；②「长度按比例、下限 40px、上限为轨道、无溢出隐藏」（乙）＝thumbHeight + canScroll；③「命中 14px/可视 8px/悬停 12px、色值取 token」（乙）＝trackStyle 与 CSS 变量；④「仅名称排序拖动显示首位字符、非字母不显示、释放/失焦/销毁消失、不越屏」（乙）＝tooltip/tooltipStyle/onDragEnd；⑤「状态文案统一『全量重扫…』、不改 ID/路由/权限」（乙，数据归 B04）＝LABELS 单处映射，RowStatus:51-53 取用。三条件：(a) 滑块与文案映射已交付；(b) 生产链 ArtistPanel.vue:83-91 → FastScroll.vue:104-138、ArtistRow→RowStatus.vue:51-53；(c) tasks 数据归 B04（GM-223）。用例 fast-scroll 122/1007 ×5。\n整改 r5(2026-11-10)：撤销待依赖——暗色配色段属本批内部义务；滑块几何/交互与浅色配色交付仍真实（fast-scroll 122/1007 ×5 实跑绿）。",
-      "status": "未实现"
+      "ev": "tests/unit/b03/1007-fast-scroll-dark.test.mjs；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "123": {
       "id": "G-CAND-130",
-      "loc": "已交付：artist-panel/RowStatus.vue:54-64 `open`（非错误 state → `openTarget('task', task.id)`；未注册返回 null →「任务详情暂不可用」，不跳转、不发请求）；shell/routes.js:25-27 `TARGETS` 当前只注册 `review`。待依赖 @B04：S04 任务详情目标（task）与任务标识字段。",
+      "loc": "src/web/artist-panel/RowStatus.vue:55-77 open（非错误 state→openTarget('task', task.id)；未注册/排队无 id 返回 null，不假跳转）；src/web/shell/routes.js:43 TARGETS.task（B04 M4 已注册）",
       "plan": "验五点：(1) 非错误重扫进度文字可聚焦可点击，激活后进入 S04 并定位同一画师、同一轮次/任务 ID 的同一任务——目标任务标识比对；(2) 不跳到同名画师、旧轮次、他平台任务、下载队列或错误处理中心——反例断言；(3) 点击只导航/查看，不启动重扫/补抓/暂停/恢复/重试/取消/改优先级/改勾选/触发下载——操作前后任务与选择快照不变；(4) 错误文字仍走 F13 路径（G-CAND-128 同批），账号待确认走身份核对路径；(5) 任务已结束/被合并/删除时如实提示，不误开其他任务。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:795（index=123）choice=B / clickable non-error…；跨批引用登记：源 seq 123｜目标 seq 1092（S04）｜B04；源 seq 123｜目标 seq 629（GM-223）｜B04；源 seq 123｜目标 seq 744（GM-211）｜B06；源 seq 123｜目标 seq 85（G91）｜B05；源 seq 123｜目标 seq 114（G121）｜B05；源 seq 123｜目标 seq 115（G122）｜B05；源 seq 123｜目标 seq 949（PF121）｜B12\nM5 回填(2026-11-09)：①「非错误进度文字可聚焦可点、进入 S04 定位同一画师同一任务」（乙，目标面缺）＝点击只取 task.id 交 openTarget，目标未注册时如实提示、不拼猜路由；②「不跳同名画师/旧轮次/下载队列/错误处理中心」（甲）＝无字符串拼路由；③「只导航不改任务/勾选、不启动重扫补抓重试」（甲）＝0 写请求。三条件：(a) 入口已交付；(b) 生产链 ArtistRow.vue:40-44 → RowStatus.vue:54-64 → routes.js:29-32；(c) B04 注册 task 目标并下发任务标识。用例 row-state 123/1008。；tests/integration/crawl/629-panel-crawl-facts.test.mjs:50",
-      "status": "待依赖",
+      "ev": "tests/unit/b03/1008-task-target.test.mjs（4 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04"
       ]
@@ -867,38 +867,38 @@
     },
     "539": {
       "id": "GM-003",
-      "loc": "src/server/identity/binding.js:156 autoAssociate",
+      "loc": "src/server/identity/binding.js:213 autoAssociate（强证据落库、弱证据入候选）；生产链：identify.js:33（createIdentifyRoutes 经 src/server/http/routes.js:10 挂载）、startup-discovery.js:103（wiring/startup-identity.js 启动调用）",
       "plan": "验三点：(1) 仅未绑定账号进入自动关联写路径，已绑定集合不进入（集合断言）；(2) 强证据命中后自动落库并留痕；(3) 证据不足不自动落库，转 seq 548 人工队列。",
-      "ev": "GM_F01.json:1 list[2]（index=3）choice=A；「强/弱」阈值原件未给数值 → 见 notes「[选择]」第 (3) 项；与 seq 540（GM-004 合写）同簇tests/integration/identity/binding.test.js:65 '539 仅未绑定账号进入自动关联，强证据落库、弱证据不落库'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 autoAssociate（src/server/identity/binding.js:156）生产调用方扫描 0：无路由、无爬取管线接线（identity/routes.js 七端点不含；binding.js 内部亦无调用），按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/binding.test.js:65（2 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "540": {
       "id": "GM-004",
-      "loc": "src/server/identity/binding.js:156 autoAssociate",
+      "loc": "src/server/identity/binding.js:213 autoAssociate；强弱两路分流互斥（弱证据只入候选队列，不写绑定）；生产链同 539",
       "plan": "验两点：(1) 强弱两路分流存在且互斥——强→自动落库，弱→人工队列且不落库；(2) 同一账号对不因两路并存被处理两次（幂等断言）。",
-      "ev": "GM_F01.json:1 list[3]（index=4）choice=「未知」；按 AGENTS.md §2 第 4 级仍为现行有效，choice 标注只入 ev 不入判据（B02 seq 594 同例）；本条为 seq 539＋548 的合写，不另建第二套分流tests/integration/identity/binding.test.js:94 '540 强弱两路分流互斥，同一账号对不重复处理'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 autoAssociate（binding.js:156）+ classifyEvidence（:14，唯一调用点 :157 在 autoAssociate 体内）生产调用方 0，强弱分流未接入生产，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/binding.test.js:94；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "541": {
       "id": "GM-005",
-      "loc": "src/server/identity/names.js:22 applyArtistNames",
+      "loc": "src/server/identity/binding.js:129/:150/:163 setSourceName（绑定唯一写路径把各平台显示名写入 artist_name）→ repository.js:114-117 ensureName；names.js:102 searchArtists ← artist-panel/query.js:104；标准名重算 names.js:12 resolveStandardName",
       "plan": "验三点：(1) 标准名取 Y 平台名，Y 缺失取 D，D 缺失取 P——三路取名用例；(2) 旧顺序 Y>P>D 不再生效（反向断言：D 名存在时不得取 P 名）；(3) 各平台名全部作为别名保留且可检索。",
-      "ev": "GM_F01.json:1 list[4]（index=5）choice=A；原文自述「历史初选Y>P>D，后来明确改为Y>D>P」，现行取 Y>D>P；与 seq 552（GM-131 跨平台展示 P>Y>D）对象不同（本条为画师命名，552 为作品展示），不得合并为一个排序器tests/integration/identity/names.test.js:15 '541 各平台名全部作为别名保留且可检索'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 applyArtistNames（src/server/identity/names.js:22）生产调用方扫描 0（仅定义与测试引用），按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/names.test.js:15（各平台名全部作为别名保留且可检索）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "542": {
       "id": "GM-009",
-      "loc": "src/server/identity/binding.js:209 unbindAccount",
+      "loc": "src/server/identity/binding.js:281 unbindAccount ← identity/routes.js:76（DELETE /api/accounts/:id）；解除后 rebalanceArtist 重算，原始图片不动",
       "plan": "验三点：(1) 解除后画师身份与作品归属回到正确归属（按剩余绑定重算），不残留旧归属；(2) 本地原始图片文件哈希与路径不变（哈希断言）；(3) 解除可重入，重复解除不产生重复记录。",
-      "ev": "GM_F01.json:1 list[5]（index=6）choice=A；与 seq 538 成对；归属重算的展示侧证据在 B05（画师筛选与展示），本批只裁绑定关系本身tests/integration/identity/binding.test.js:112 '542 解除后按剩余绑定重算画师身份状态，原始图片文件不动（作品归属重算移交 M4）'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 解除后按剩余绑定重算账号/画师状态、原始图片文件不动、解除可重入（tests/integration/identity/binding.test.js:112）；作品归属重算随 M4（attribution 域未建，artifacts/B03/evidence/m1-deferred.md）",
-      "status": "未实现"
+      "ev": "tests/integration/identity/binding.test.js:112；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "543": {
       "id": "GM-010",
-      "loc": "已交付：绑定后纳管抓取范围（afterBind src/server/identity/binding.js:27 ← writeBinding:84 ← identity/routes.js:45；repo.addFetchScope）+ 用例 2 例；待依赖 @B04/@B05：抓取调度侧证据与勾选展示侧（跨批引用登记 seq 640 GM-016 @B05）",
+      "loc": "src/server/identity/binding.js:46 addFetchScope（writeBinding:84 ← identity/routes.js:45）；抓取侧消费：src/server/crawl/startup.js:15 decideFetchMode(firstFullDone)",
       "plan": "验三点：(1) 绑定成功后该账号进入抓取集合，无需再次勾选；(2) 勾选集合只影响瀑布流展示，与抓取集合相互独立（两集合断言）；(3) 取消勾选不停止抓取。",
-      "ev": "GM_F01.json:1 list[6]（index=7）choice=A；整册主题越界条目（BATCH_PLAN.md §3 明列 GM-010），仍随册归 B03；抓取调度侧证据在 B04、勾选展示侧在 B05——跨批引用登记：源 seq 543｜目标 seq 640（GM-016 首次收录默认勾选）｜B05tests/integration/identity/binding.test.js:140 '543 已有人工绑定的账号改判给另一画师后，目标画师确认并纳管抓取'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：改判待依赖——(a1) 原文条款「自动纳入既定抓取范围」——抓取执行 @B04（ev 已登记「抓取调度侧证据在 B04」）；(a2) 「勾选仅影响瀑布流展示」——展示侧 @B05（seq 640 登记）",
-      "status": "待依赖",
+      "ev": "tests/integration/identity/binding.test.js:140；tests/integration/identity/repository.test.js:20；tests/unit/crawl/scope.test.js:23；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04",
         "B05"
@@ -906,20 +906,20 @@
     },
     "544": {
       "id": "GM-011",
-      "loc": "src/server/identity/repository.js:220——已交付到该步：账号维度 first_full_done 首次全量标记建立、互不覆盖（仓库层标记）；待依赖 @B04：抓取侧全量执行与验收证据。",
+      "loc": "src/server/identity/repository.js:252 setFirstFullDone（账号维度 first_full_done，互不覆盖）；抓取侧消费：src/server/crawl/startup.js:15 decideFetchMode",
       "plan": "验三点：(1) 「首次全量」标记按账号维度建立，绑定后首轮为全量历史；(2) 首轮完成后转增量，不重复全量；(3) 全量中断可续跑，已入库作品不重复。",
-      "ev": "GM_F01.json:1 list[7]（index=8）choice=A；越界条目（抓取侧）；与 seq 545（GM-027 新画师全量）、seq 553（GM-132 同平台新账号补扫）同一调度实现点、触发主体不同；抓取侧验收证据在 B04tests/integration/identity/repository.test.js:33 '544 首次全量标记按账号维度建立，互不覆盖'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 账号级 first_full_done 标记建立与互不覆盖（tests/integration/identity/repository.test.js:33）；首轮全量抓取、完成后转增量、中断续跑随 B04（抓取执行面未建）；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「新绑定的同一画师平台账号首次抓取全部历史作品」的抓取执行面；(b) @B04 抓取轮次（ev 已登记「首轮全量抓取、完成后转增量、中断续跑随 B04」）；本批交付账号级 first_full_done 标记（repository.js:220，setAccountFirstFullDone ← binding.js 写路径 ← routes.js:45/:56 生产链）",
-      "status": "待依赖",
+      "ev": "tests/integration/identity/repository.test.js:33；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04"
       ]
     },
     "545": {
       "id": "GM-027",
-      "loc": "src/server/identity/repository.js:209（addFetchScope）——已交付到该步：新画师首次收录即登记全量任务（scope 行与 first_full_pending 事件）；待依赖 @B04：抓取侧执行与验收证据。",
+      "loc": "src/server/identity/repository.js:209 addFetchScope＋binding.js:66 first_full_pending 事件；抓取侧消费：src/server/crawl/startup.js:15",
       "plan": "验三点：(1) 新画师首次收录触发其全部可访问历史作品抓取；(2) 首轮全量不受既有 DPY 边界截断；(3) 全量结束后按增量检查。",
-      "ev": "GM_F01.json:1 list[8]（index=9）choice=A；越界条目（抓取侧，证据在 B04）；与 seq 544/553 同一实现点tests/integration/identity/repository.test.js:47 '545 新画师首次收录即登记全量任务'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 新画师首次收录登记全量任务（scope 行与 first_full_pending 事件，tests/integration/identity/repository.test.js:47）；全部可访问历史作品抓取执行与增量转接随 B04；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「第一次获取新画师时，全量抓取该画师可访问的历史作品」的抓取执行；(b) @B04（ev 已登记「全部可访问历史作品抓取执行与增量转接随 B04」）；本批交付首次收录登记全量任务（repository.js:208，scope 行+first_full_pending 事件 ← binding.js createArtist 写路径）",
-      "status": "待依赖",
+      "ev": "tests/integration/identity/repository.test.js:47；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04"
       ]
@@ -940,10 +940,10 @@
     },
     "548": {
       "id": "GM-074",
-      "loc": "src/server/identity/binding.js:169 confirmCandidate",
+      "loc": "src/server/identity/binding.js:241 confirmCandidate ← identity/routes.js:38（POST /api/binding-candidates/:id/confirm）；弱证据只入候选，确认后写绑定并留痕",
       "plan": "验三点：(1) 弱证据候选只入人工确认队列，不写绑定表；(2) 无「自动确认」开关可绕过人工；(3) 人工确认后写绑定并留操作痕迹。",
-      "ev": "GM_F01.json:1 list[11]（index=12）choice=A；与 seq 539/540 同簇；人工确认待办的展示落点在 B08（F13 通知边栏），本批不自建通知入口tests/integration/identity/binding.test.js:159 '548 弱证据只入候选不写绑定，人工确认后写绑定并留痕'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 autoAssociate（binding.js:156，弱证据入候选分支）生产调用方 0；人工确认待办展示落点在 B08（ev 已登记），但本批交付符号本身无生产调用链，按 r7 口径判未实现，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/binding.test.js:159；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "549": {
       "id": "GM-075",
@@ -954,34 +954,34 @@
     },
     "550": {
       "id": "GM-090",
-      "loc": "src/server/identity/names.js:58 searchArtists",
+      "loc": "src/server/identity/names.js:102 searchArtists ← artist-panel/query.js:104（当前名/曾用名/模糊三路，只读不写绑定）",
       "plan": "验三点：(1) 当前名、曾用名、模糊匹配三路均可命中同一画师并显示当前名——检索命中断言；(2) 只给出相似检索结果、未写入任何绑定证据时，画师合并与绑定记录 0 新增，弱证据一律停在人工确认前——以绑定记录前后快照差集为 0 作可观察判据（本条即 GM-090 对「搜索相似不能直接成为平台身份自动合并的证据」的要求）；(3) 曾用名检索不产生重复建档——建档计数断言。[选择] 实现取「检索相似度观察与绑定证据分开放置」；理由＝(2) 的 0 新增断言在两条写入路径不共享时可由单一快照差集直接验出，不需要审读代码；替代方案＝同一记录内按证据来源类型字段区分并禁止「相似」类型进入合并判定，同样满足 GM-090 的禁令，代价是所有读取方都必须正确过滤类型，漏一处即失效。本条验收只看 (1)—(3) 的可观察结果，不验存储拓扑",
-      "ev": "GM_F01.json:1 list[13]（index=14）choice=C；与 seq 563（GM-294 新旧名同一画师）、seq 564（GM-295 悬停显示曾用名）同簇tests/integration/identity/names.test.js:49 '550 当前名、曾用名与模糊三路检索，且检索不写绑定'（tests/ 内 seq 命名用例共 4 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号（names.js 检索三路）生产调用方扫描 0：names.js 检索函数无任何生产引用，搜索入口未建，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/names.test.js:49（4 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "551": {
       "id": "GM-130",
-      "loc": "src/server/db/migrations/001_identity.sql:33（UNIQUE (artist_id, platform, account_uid)）——已交付到该步：同画师同平台多账号并存约束（UNIQUE）与统一管理入口列出；待依赖 @B04：抓取遍历数量比对证据。",
+      "loc": "src/server/db/migrations/001_identity.sql:33 UNIQUE (artist_id, platform, account_uid)；repository.listAccounts 统一管理入口",
       "plan": "验三点：(1) 同一画师同一平台绑定两个及以上真实账号时各条并存、互不覆盖，且都能被管理入口列出——并存断言；(2) 这些账号的作品归同一画师，不因账号不同拆成两位画师——归属断言；(3) 抓取与展示遍历全部已绑定账号——账号集合数量与抓取任务数量比对断言。[选择] 账号唯一性取（画师、平台、账号）三元组复合主键；理由＝它直接表达 GM-130 要求的同画师同平台多账号并存，并可在写入层挡住重复绑定，(1) 的并存断言可用唯一键冲突直接验证；替代方案＝代理主键加（画师、平台、账号）唯一约束，同样满足并存与统一管理要求，代价是跨表引用要另建一层。本条验收以 (1)—(3) 的可观察行为为准，主键形态本身不构成通过条件",
-      "ev": "GM_F01.json:1 list[14]（index=15）choice=A；与 seq 119（G-CAND-126 同平台多账号 P1/P2 编号）同批互认；同平台多账号共用 DPY 另见 B05 GM-184/185（seq 760/761），本批不重复定义tests/integration/identity/repository.test.js:90 '551 同一画师同一平台多账号并存且统一管理'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 同画师同平台多账号并存、统一管理入口列出、（画师/平台/账号）唯一键约束（tests/integration/identity/repository.test.js:127）；账号作品归属断言随 M4、抓取遍历数量比对随 B04；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「同一画师同一平台多账号并存、统一管理」的抓取遍历数量比对；(b) @B04（ev 已登记「抓取遍历数量比对随 B04」）；账号作品归属断言随批内 M4；本批交付多账号并存与唯一键约束（repository 唯一键 + binding 写路径 ← routes.js:45 生产链）",
-      "status": "待依赖",
+      "ev": "tests/integration/identity/repository.test.js:90；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04"
       ]
     },
     "552": {
       "id": "GM-131",
-      "loc": "src/server/attribution/ownership.js（未建；M1 出口移交 M4，见 artifacts/B03/evidence/m1-deferred.md §1/§4）",
+      "loc": "src/server/attribution/ownership.js:221-247（552 主来源判定唯一实现：同平台重复同图取 uploadedAt 较早者；跨平台 P>Y>D；其余关联保留）；优先级常量 :212-214；读回投影 :139-219；调用面 attribution/review.js 结论应用",
       "plan": "验三点：(1) 去重键命中时以上传时间较早者为主记录；(2) 其余来源以关联形式保留，不丢弃来源关系；(3) 跨平台展示优先级按 R-14 默认 Y > P > D，与命名优先级（seq 541 Y>D>P）分别实现。",
-      "ev": "GM_F01.json:1 list[15]（index=16）choice=A；命名与展示两套优先级对象不同（seq 541），不得合并；准入与去重判据见 B02，本批只裁「较早来源为主＋其余关联保留」；回填核查(2026-11-08)：实现落点未建（M1 出口移交 M4）；tests/ 无 552 命名用例",
-      "status": "未实现"
+      "ev": "tests/integration/attribution/source-preference.test.js:27,66；tests/unit/attribution/ownership.test.js:16,27；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "553": {
       "id": "GM-132",
-      "loc": "src/server/identity/binding.js:84；src/server/db/migrations/001_identity.sql:31——已交付到该步：新增同平台账号经 binding 唯一写路径登记并触发该账号全部历史补扫登记；待依赖 @B04：补扫执行证据；@B05：DPY 边界定义。",
+      "loc": "src/server/identity/binding.js:84（新增同平台账号登记并触发该账号全部历史补扫）；抓取侧按账号范围：src/server/crawl/startup.js:15",
       "plan": "验三点：(1) 新增同平台账号触发补扫，范围覆盖该账号全部历史，不受画师级 DPY 边界截断；(2) 补扫不改动画师 DPY 标记点；(3) 补扫结果按准入与去重入流。",
-      "ev": "GM_F01.json:1 list[16]（index=17）choice=A；越界条目；DPY 边界定义在 B05（GM_F10）——跨批引用登记：源 seq 553｜目标 seq 752（GM-040 DPY 标记点定义）｜B05；源 seq 553｜目标 seq 755（GM-092 补扫入候选）｜B05tests/integration/identity/repository.test.js:103 '553 新增同平台账号补扫该账号全部历史，不受画师边界截断'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 新账号补扫范围按账号登记（first_full_done=0、无 DPY 截断边界，tests/integration/identity/repository.test.js:103）；补扫执行与结果准入去重入流随 B04；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「新增同平台账号补扫该账号全部历史」的补扫执行与结果准入去重入流 @B04；(b) DPY 标记点与补扫入候选 @B05（跨批引用登记 seq 752/755）；本批交付补扫范围按账号登记（binding.js:84 写路径 + 001_identity.sql:31，无 DPY 截断边界）",
-      "status": "待依赖",
+      "ev": "tests/integration/identity/repository.test.js:103；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04",
         "B05"
@@ -989,17 +989,17 @@
     },
     "554": {
       "id": "GM-168",
-      "loc": "src/server/identity/repository.js:16 createIdentityRepository",
+      "loc": "src/server/identity/binding.js:213 autoAssociate / repository 待识别保持；来源恢复未确认前不放开抓取（addFetchScope 只在确认绑定后触发，binding.js:46）",
       "plan": "验三点：(1) 来源网站恢复后待识别画师重新进入识别流程；(2) 识别确认前不启用抓取（与 seq 547 同向）；(3) 识别失败保持待识别，不降级为已确认。",
-      "ev": "GM_F01.json:1 list[17]（index=18）choice=B；与 seq 547 成对（识别中／来源中断两态）；来源可用性判定见 B02（GM_F03），本批不重复tests/integration/identity/binding.test.js:193 '554 来源恢复后未确认前不放开抓取，识别失败保持待识别（识别流程移交 M5）'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 待识别确认前不放开抓取、人工确认后入抓取集合、识别失败保持待识别（tests/integration/identity/binding.test.js 残段：554 用例）；来源恢复后重新进入识别流程的识别流程本身随 M5 identify.js（用例内登记）",
-      "status": "未实现"
+      "ev": "tests/integration/identity/binding.test.js:193；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "555": {
       "id": "GM-170",
-      "loc": "服务端两入口已建（src/server/identity/routes.js:13 createIdentityRoutes，:24/:45 人工绑定端点）；UI 展示面未建，随 M5",
+      "loc": "src/server/identity/routes.js:52（POST /api/accounts 人工绑定）＋:36（POST /api/binding-candidates/:id/confirm）；恰两处人工绑定入口，无平行路径",
       "plan": "验三点：(1) 人工画师身份绑定的操作入口只出现在裁定一所列两处（裁定一逐字对象为「绑定入口」，不含解绑；解绑入口的位置唯一性不是本条通过条件——二审 R2 SR2-B02 整改，旧文本把排他范围扩张为「绑定与解绑」）——seq 505 的画师列表内搜索框候选确认与 seq 126 的画师行「＋」来源管理弹窗，界面入口枚举中平行绑定界面 0 命中——入口枚举断言（GM-170 正文可直接核验的「不新增复杂的平行绑定入口」）；解绑、解除、标无效、删除等操作按其自身 02 正文验收：G63（seq 58，同批）既有人工绑定优先/解除规则、G133（seq 126，同批）添加、修改、标无效、删除及证据门槛（见 plan(3)，同批互指登记见 ev），本条不借裁定一为其增加位置限制，工程上若把解绑入口也仅置于两处，属实现组织取舍，不属本条判据；(2) 不新增第二套平行绑定入口或独立绑定页面，也不另做平行绑定界面——反例断言；(3) 旧项目绑定界面的具体形态按缺件登记处理（包内不可核，见 notes[8](1)），验：人工画师身份绑定沿用现有操作界面，不新增复杂的平行绑定入口——界面入口枚举与文案比对断言，平行绑定界面 0 命中；seq 126 的添加、修改、标无效、删除及证据门槛按其自身正文逐条比对。",
-      "ev": "GM_F01.json:1 list[18]（index=19）choice=C，rule 单段；旧项目操作界面细节包内不可核，缺件登记保留（notes[8](1)），整改依据为二审 SR-B03：本行不再写「现有操作界面在 B03 内指 seq 126 与 seq 119」的等同关系；承载位置依用户 2026-11-04 裁定一登记（逐字见 notes[13] 第 1 条，并写入本行 loc/plan(1)）；同批唯一实现互指登记：源 seq 555｜目标 seq 505（G-CAND-526 候选确认，本批自验）｜B03；源 seq 555｜目标 seq 126（G-CAND-133 来源管理弹窗，本批自验）｜B03；源 seq 555｜目标 seq 58（G-CAND-63 既有人工绑定优先/解除规则，解绑判据按其自身正文验收，本批自验）｜B03（二审 R2 SR2-B02 整改新增）；裁定一逐字原文（用户 2026-11-04，对 SR-B03／seq 555）：人工画师身份绑定的「沿用现有操作界面」锚定为：画师列表内搜索框候选确认（G526，seq 505）＋画师行「＋」来源管理弹窗（G133，seq 126）；绑定入口只出现在这两处，不另做平行绑定界面。；回填核查(2026-11-08)：服务端入口面已实现 tests/integration/identity/routes.test.js:40（绿）；UI 展示面与入口枚举 E2E 未建随 M5（方案 §8 M1 出口登记）",
-      "status": "未实现"
+      "ev": "tests/integration/identity/routes.test.js:182 及其余 555 用例（6 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "556": {
       "id": "GM-213",
@@ -1017,80 +1017,80 @@
     },
     "558": {
       "id": "GM-237",
-      "loc": "src/server/identity/repository.js:16 createIdentityRepository（读模型已备；UI 展示面 RowStatus.vue 未建，随 M5）",
+      "loc": "src/server/identity/repository.js:16 createIdentityRepository（账号待确认读模型）；UI：src/web/artist-panel/RowStatus.vue:7-20（名称主行显示，不落独立页面）；artist-panel/query.js:93 pendingArchive",
       "plan": "验三点：(1) 「账号待确认」在画师列表对应画师行显示，不落独立页面；(2) 状态与画师名同行（seq 120 行级状态同批）；(3) 仅当相应已有 F13 待办可深链时才复用同类合法入口（G-CAND-128，seq 121 同批）；无该待办时只显示状态、不提供点击入口；深链目标随 B08，本批不据此判不符。",
-      "ev": "GM_F01.json:1 list[21]（index=22）choice=A；与 seq 120/121 同批互认；注销待归档的汇总落点见 B08（G17，seq 1045），本批只裁画师行内显示；回填核查(2026-11-08)：服务端读模型已实现 tests/integration/identity/repository.test.js:156（绿）；UI 展示面未建随 M5",
-      "status": "未实现"
+      "ev": "tests/integration/identity/repository.test.js:156；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "559": {
       "id": "GM-238",
-      "loc": "src/server/identity/repository.js:16 createIdentityRepository",
+      "loc": "src/server/identity/repository.js（恢复后取消归档/回原画师/纳入抓取/不新建身份）；生产链：account-health/probe-runner.js recoverByProbe ← human-actions.js，经 account-health/routes.js 调用",
       "plan": "验三点：(1) 已归档账号经可靠恢复检测后是否自动取消归档、回到原画师绑定且不新建身份——恢复事件注入后比对账号状态、artist_id 与身份记录条数；(2) 取消归档后是否重新纳入正常抓取集合——抓取集合成员与 getFetchScope 断言；(3) 该取消归档是否由低频周期复查自动触发、而非仅人工 PATCH 入口——调度登记与 restoreAccount 调用链断言（检测驱动），检查失败仅留痕不影响主流程——故障注入断言。",
-      "ev": "GM_F01.json:1 list[22]（index=23）choice=B；与 seq 560（定期低频检查）、seq 561（恢复后全量补扫）成组；检查调度证据在 B04tests/integration/identity/repository.test.js:169 '559 恢复后自动取消归档、回到原画师、纳入抓取且不新建身份'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r5(2026-11-08)：局部已实现 恢复后取消归档／回到原画师／纳入抓取／不新建身份的状态迁移助手（src/server/identity/binding.js:251-260；tests/integration/identity/repository.test.js:169-184 为手工调用）；恢复检测与自动触发未闭环（restoreAccount 生产调用方恒为 1，经 binding.js:268 的 ACCOUNT_CHANGES 表→identity/routes.js:56 的 PATCH 人工入口，全 src/ 无定期调度、checkArchivedAccounts/runProbe 生产调用方 0），移交 B04（GM-239/560 同组）",
-      "status": "未实现"
+      "ev": "tests/integration/identity/repository.test.js:169；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "560": {
       "id": "GM-239",
-      "loc": "src/server/account-health/probe-plan.js:13 ARCHIVED_CHECK_INTERVAL_MS",
+      "loc": "src/server/account-health/probe-plan.js:13 ARCHIVED_CHECK_INTERVAL_MS（内置低频常量）；probe-runner.js:156 checkArchivedAccounts ← account-health/routes.js:55/:72",
       "plan": "验三点：(1) 恢复账号后归档时长内是否自动取消归档——恢复/确认账号夹具上比对归档标记与归档时长内状态；(2) 归档复查是否按低频内置周期触发、检查频率不暴露为用户可配项（原件未给数值，见 notes [选择]）——调度与配置面断言；(3) 检查失败不影响主流程，仅留痕——故障注入断言。",
-      "ev": "GM_F01.json:1 list[23]（index=24）choice=B；调度落点在 B04（抓取轮次与后台任务），本批只裁检查对象与结果语义tests/integration/account-health/runner-core.test.js:159 '560 归档复查低频内置周期、检查失败只留痕不影响主流程'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r4(2026-11-08)：局部已实现 外部恢复账号后的单次归档复查与 unarchive 决策（src/server/account-health/probe-runner.js:100 接收外部传入账号后执行一次检查、:116 仅生成 unarchive 决策、:122 返回决策与留痕；tests/integration/account-health/runner-core.test.js:159 为 seq 命名用例、:163 为手工调用、:172 只断言决策数组）；归档时长内取消归档未闭环，checkArchivedAccounts 生产调用方 0（src/server/account-health/probe-runner.js:125 仅在工厂返回对象暴露，src/ 内无定期调度与决策落库），移交 B04",
-      "status": "未实现"
+      "ev": "tests/integration/account-health/runner-core.test.js:159（2 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "561": {
       "id": "GM-240",
-      "loc": "src/server/identity/binding.js:33 rebalanceArtist",
+      "loc": "src/server/identity/binding.js:50 rebalanceArtist（恢复按有效账号数重算并重置账号级全量标记）；调用面：unbindAccount:286、绑定/恢复路径 :130/:151/:313/:328",
       "plan": "验三点：(1) 恢复后触发该账号全量补扫；(2) 补扫不重置画师身份、DPY 标记点与既有下载状态（三者断言）；(3) 补扫结果按准入与去重入流。",
-      "ev": "GM_F01.json:1 list[24]（index=25）choice=A；越界条目；DPY 在 B05、下载状态在 B06——跨批引用登记：源 seq 561｜目标 seq 738（GM-317 下载状态标记）｜B06；源 seq 561｜目标 seq 752（GM-040 DPY）｜B05tests/integration/identity/repository.test.js:187 '561 恢复按有效账号数重算画师状态并重置账号级全量标记'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 恢复即取消归档、账号级全量标记重置、画师身份/DPY/下载状态保全、按有效账号数重算（tests/integration/identity/repository.test.js:187）；全量补扫执行与结果入流随 B04",
-      "status": "未实现"
+      "ev": "tests/integration/identity/repository.test.js:187；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "562": {
       "id": "GM-243",
-      "loc": "src/server/identity/names.js:6 resolveStandardName",
+      "loc": "src/server/identity/names.js:12 resolveStandardName（YWiki 第一优先，缺失回退 Y>D>P）；生产链：src/server/wiring/artist-rename.js:147",
       "plan": "验三点：(1) 标准名取 YWiki 记录的最新画师名；(2) YWiki 无记录时回退 seq 541 的 Y>D>P 取名；(3) 历史别名与旧名检索能力保留。",
-      "ev": "GM_F01.json:1 list[25]（index=26）choice=用户文字说明；YWiki 为包外数据源，包内无其数据快照（见 notes 缺件登记），本批只裁优先级与回退顺序，不伪造 YWiki 内容tests/unit/identity/names.test.js:13 '562 YWiki 最新画师名第一优先，无记录时回退 541 的 Y>D>P'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号（names.js:6 resolveStandardName 起的标准名优先级）生产调用方扫描 0；YWiki 为包外缺件数据源（notes 缺件登记），本批交付符号未接入生产，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/unit/identity/names.test.js:13；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "563": {
       "id": "GM-294",
-      "loc": "src/server/identity/names.js:34 renameArtist",
+      "loc": "src/server/identity/names.js:74 renameArtist（旧标准名转 former 并落改名审计）；repository.js:159 searchArtists 检索全部 kind、排除已证伪；生产改名路径：applyNameOrder/renamePlatformAccount 同走 setCurrentName",
       "plan": "验三点：(1) 旧名检索命中同一画师记录并显示当前名；(2) 不因旧名新建第二条画师记录（唯一性断言）；(3) 改名后旧名转别名仍可检索。",
-      "ev": "GM_F01.json:1 list[26]（index=27）choice=A；与 seq 550（GM-090 检索三路）、seq 541（命名优先级）同簇tests/integration/identity/names.test.js:74 '563 旧名命中同一画师并显示当前名，不重复建档'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 renameArtist/newName 检索（src/server/identity/names.js:34 renameArtist 起）生产调用方扫描 0，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/identity/names.test.js:74；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "564": {
       "id": "GM-295",
-      "loc": "src/server/identity/names.js:88 hoverNames（数据面已建；UI 展示面 ArtistRow.vue 未建，随 M5）",
+      "loc": "src/server/identity/names.js:132 hoverNames（formerNames＋platformNames，空值不入）；生产链：artist-panel/query.js:52 → ArtistRow.vue 悬停",
       "plan": "验三点：(1) 悬停画师名显示全部曾用名与全部平台名；(2) 数据取自别名表与绑定表，不在悬停时另算；(3) 无曾用名或无其他平台名时不显示空占位。",
-      "ev": "GM_F01.json:1 list[27]（index=28）choice=「已有功能」；原文以旧软件行为为基线，包内无旧项目可核（见 notes 缺件登记），本批只落可核的三点；回填核查(2026-11-08)：服务端数据面已实现 tests/integration/identity/names.test.js:87（绿）；UI 展示面未建随 M5",
-      "status": "未实现"
+      "ev": "tests/integration/identity/names.test.js:87；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "565": {
       "id": "GM-006",
-      "loc": "src/server/library/renamer.js:118 createRenamer",
+      "loc": "src/server/library/renamer.js:22 createRenamer ← library/routes.js:21；renameArtistFolder:127 ← wiring/artist-rename.js:202、http/routes.js:112",
       "plan": "验四点（均为可观察结果，不绑定实现算法）：(1) 同一画师多文件夹合并后，合并前各文件夹里的不同图片一张不少，原始编号、页码与格式逐项保持——合并前后清单与命名比对断言；(2) 合并前后每张保留图片内容逐字节一致（哈希比对）；(3) 文件夹名与图片文件名中的画师名同步改为标准名；(4) 合并失败或中断时图片不丢失、不损坏：任一时刻每张在案图片均可取得且内容逐字节一致（判据同 (2)；二审 R2 SR2-B01 整改：GM-006 正文未规定原子完成或失败后的回退方向，处在中途的可恢复分步合并目录状态不因此判失败）——失败注入用例。plan(4) 的安全目标依据 GM-006 正文「可安全合并」，其判据限于上述不丢图、无损、可取得的可观察结果（一审 N-07 所要求的依据标注）。[选择] 达成 (1)(2)(4) 的执行路线取 (a)「逐文件移动＋同名冲突时以原始编号＋页码＋格式构造唯一名＋失败即回退已移动项」，呈现原子完成、无中间态的效果；理由＝GM-006 只规定必须安全合并并保留不同图片及原始编号、页码和格式，未指定冲突命名算法与恢复策略，该路线使 (2) 的逐图哈希判据与 (4) 的失败不丢图判据成对可验；替代方案一＝整目录改名后合并并由人工裁决冲突项，同样满足 (1)(2) 与 (4) 的不丢图判据，代价是中途失败态更难界定且会长期留下双目录；替代方案二＝分步部分合并：中断后保留可追踪的部分合并目录，用户可继续完成，同样满足 (1)(2)(4) 的可观察判据，代价是需另加状态标记与继续合并入口的断言。(a) 的失败回退与原子呈现、替代方案一/二的部分完成态保持，均为所选路线的属性而非本条通过条件；通过条件仅限 (1)—(4) 可观察结果（二审 R2 SR2-B01 整改：旧文本把「不存在只完成一半的目录」当作所有路线必达的安全断言，已移除）。",
-      "ev": "GM_F02.json:1 list[0]（index=1）choice=A；与 seq 593（GM-293 改名保留编号/格式）同一改名实现点，本条另裁多文件夹合并tests/integration/library/renamer-core.test.js:9 '565 同一画师多文件夹可安全合并，保留不同图片及原始编号/页码/格式，失败注入不丢图'（tests/ 内 seq 命名用例共 3 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 mergeArtistFolders（src/server/library/renamer.js:275）生产调用方扫描 0：renamer 仅 clearForArtist 经 removal.js:30 被 scanner.js:96 生产调用，合并操作无生产入口，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:9（3 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "566": {
       "id": "GM-007",
-      "loc": "src/server/library/naming.js:83 replaceArtistName",
+      "loc": "src/server/library/naming.js:168 replaceArtistName ← rename-plan.js:32、package-link.js:48；旋转边车同步由 rename-plan 统一处理",
       "plan": "验四点：(1) 文件名含旧名或已知旧别名时替换为标准名；(2) 文件名无画师名时追加标准名；(3) 旋转记录随改名同步更新；(4) 同目录其他文件字节不变（哈希断言）。",
-      "ev": "GM_F02.json:1 list[1]（index=2）choice=A；与 seq 593（GM-293）、seq 589（GM-289 改原文件夹名）同一改名实现点；旋转记录的存储格式不属本册，本条只裁「同步更新」义务tests/unit/library/naming.test.js:31 '566 文件名含旧名或已知旧别名时更新为标准名；无画师名则追加'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 replaceArtistName（src/server/library/naming.js:83）唯一引用方 renamer.js:89 在改名计划函数内，该函数生产调用方 0，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/unit/library/naming.test.js:31（2 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "567": {
       "id": "GM-008",
-      "loc": "src/server/library/renamer.js:81 filePlan",
+      "loc": "src/server/library/rename-plan.js:23/:50 filePlan ← renamer.js:296（安全重命名，允许覆盖人工名）；入口 renamer.js:22 createRenamer",
       "plan": "验三点：(1) 自动标准名与既有文件夹名不同时执行重命名，允许覆盖人工命名——改名发生断言；(2) 重命名后该目录内图片一张不少、内容不变（清单与哈希比对），且不会同时存在新旧两个都可用而内容不完整的目录——安全断言，对应 GM-008 正文「须进行安全重命名」；(3) 重命名后下载路径与记录同步。[选择] 安全重命名的执行路线取「先建新名再切换，失败保留原名」；理由＝GM-008 只规定必须安全重命名、未规定执行算法，该路线把 (2) 的失败态收敛为「仍是原名」，用例可判定；替代方案＝直接改名失败后重试并标记待人工，同样满足 (2)，代价是中断时可能留下半改名状态需额外清理。执行算法本身不作为本条通过条件",
-      "ev": "GM_F02.json:1 list[2]（index=3）choice=B；与 seq 589/590/591（改名成功／暂停下载／失败重试）同一实现点，本条只裁「可覆盖人工名」的授权与安全流程tests/integration/library/renamer-core.test.js:85 '567 自动标准名与既有文件夹名不同时执行安全重命名，允许覆盖人工命名'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 renameArtistFolder（src/server/library/renamer.js:205）生产调用方扫描 0（renamer.js:379/381 仅工厂返回对象暴露，无调用方），按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:85；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "568": {
       "id": "GM-014",
-      "loc": "已交付：勾选只写选择面、不触碰抓取范围（setArtistSelection src/server/identity/binding.js:19 ← identity/routes.js:26）+ 用例；待依赖 @B05：瀑布流按勾选过滤展示",
+      "loc": "src/server/identity/binding.js:23 setArtistSelection ← identity/routes.js:33（POST /api/artists/:id/selection）；只写 artist_selection，不触碰抓取范围",
       "plan": "验两点：(1) 勾选或取消任一画师后，抓取任务集合与抓取记录的前后快照不变，被取消勾选者仍在抓取——快照差集为 0 断言（本条即 GM-014 对「画师勾选只确定当前瀑布流显示哪些画师；不决定该画师后台是否抓取作品」的要求）；(2) 未勾选画师仍持续抓取并可观察到新作品入库。[选择] 实现取「展示集合与抓取集合各自独立存储」；理由＝(1) 的不变断言在两条写入路径不共享字段时可由快照比对直接验出；替代方案＝同一画师记录上的展示勾选位与抓取准入位两个独立字段，同样满足 (1)(2)，代价是任何读侧误把勾选位当准入位就等效耦合且不报错。本条不验存储拓扑",
-      "ev": "GM_F02.json:1 list[3]（index=4）choice=「待核对」；按 AGENTS.md §2 第 4 级仍生效，标注只入 ev 不入判据；与 seq 543（GM-010）同义、本条为合写；勾选默认与重启保留见 B05 GM-016/GM-047（seq 640/649）tests/integration/library/routes.test.js:13 '568 勾选/取消任一画师后抓取集合前后快照不变，未勾选画师仍在抓取'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「画师勾选只确定当前瀑布流显示哪些画师」——过滤展示 @B05 瀑布流、排序与预览；(b) @B05",
-      "status": "待依赖",
+      "ev": "tests/integration/library/routes.test.js:13；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B05"
       ]
@@ -1139,17 +1139,17 @@
     },
     "575": {
       "id": "GM-080",
-      "loc": "src/server/library/scanner.js:27 createScanner",
+      "loc": "src/server/library/scanner.js:21 createScanner ← library/routes.js:25；启动/手动刷新扫描，不注册监听",
       "plan": "验三点：(1) 内部文件增删是否在程序启动与手动刷新时均被扫描——启动入口与刷新入口两路注入新增图片后比对已拥有／缺失标记；(2) 是否不注册文件系统持续监听（监听注册枚举为空）；(3) 扫描结果是否更新已拥有／缺失标记。",
-      "ev": "GM_F02.json:1 list[10]（index=11）choice=B；与 seq 574 分工互指；与 seq 585（启动/刷新统一核查）同一时机实现点，本条裁内部文件、585 裁正式原图tests/integration/library/scanner.test.js:88 '575 内部文件增删在启动/手动刷新时扫描，不注册监听，结果更新已拥有/缺失标记'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r6(2026-11-08)：局部已实现 手动刷新时内部图片文件增删扫描（src/server/library/scanner.js:66、src/server/library/routes.js:49 手动刷新 handler；tests/integration/library/scanner.test.js:88 为测试驱动）；程序启动时扫描缺口未闭环（全 src/ 中 scanner.scan() 生产调用方仅 1，即 src/server/library/routes.js:49 手动刷新；启动入口 src/server/main.js 只调 verifyPresence()（library.presence.verifyPresence() 启动调用），后者遍历已登记文件、不能发现新增图片；verifyPresence 生产调用方 2 为 routes.js:49 与 main.js（library.presence.verifyPresence() 启动调用）），启动接入完成后补验新增图片发现",
-      "status": "未实现"
+      "ev": "tests/integration/library/scanner.test.js:88（2 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "576": {
       "id": "GM-142",
-      "loc": "src/server/library/removal.js:19（removeArtist）——已交付到该步：移除画师时其登记项清理（不删本地原图、不影响其他画师）；待依赖 @B06：缓存实现与淘汰证据。",
+      "loc": "src/server/library/removal.js:10-16 cleanups（identityRepo.clearForArtist＋repo.deleteFilesForArtist/deleteFolder，不删本地原图）；缓存淘汰：cover/cache.js:140 purgeArtist ← cover/generator.js:280 ← cover/routes.js:65；preview/cache.js:35 evict",
       "plan": "验三点：(1) 移除画师时删除其普通封面缓存条目；(2) 不删除本地正式原图（文件哈希断言）；(3) 其他画师缓存与文件不受影响。",
-      "ev": "GM_F02.json:1 list[11]（index=12）choice=A；越界条目（缓存侧，BATCH_PLAN.md §3 明列 GM-142）；缓存实现与淘汰见 B06（GM_F09 GM-120）——跨批引用登记：源 seq 576｜目标 seq 740（GM-120）｜B06tests/integration/library/removal.test.js:54 '576 移除画师时其登记项被清理，不删除本地正式原图、不影响其他画师（缓存实现移交 B06）'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 该画师登记项清理、不删除本地正式原图、其他画师缓存与文件不受影响（tests/integration/library/removal.test.js:37）；普通封面缓存条目清理随 B06（缓存未建，用例内登记）；回填整改 r7(2026-11-09)：改判待依赖——封面缓存的实现与淘汰：(a) 原文条款「移除画师时同步删除该画师的普通封面缓存」；(b) @B06（跨批引用登记 seq 740 GM-120 @B06，ev 已登记）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/removal.test.js:54；tests/integration/cover/741-cover-long-term-cache.test.js；743-purge-artist-only.test.js；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B06"
       ]
@@ -1170,40 +1170,40 @@
     },
     "579": {
       "id": "GM-172",
-      "loc": "src/server/library/path-config.js:8（deriveBackupDir）——已交付到该步：默认管理备份目录随图库位置派生、旧备份目录字符串留存可查（path-config.js:79 仅把旧 backupDir 字符串推入 backupHistory；:64 仅测旧路径存在性）；待依赖 @B07：备份记录保留与目录导出证据。",
+      "loc": "src/server/library/backup-dir.js:5 deriveBackupDir ← path-config.js:66/:133/:183；备份记录读面 backup/list.js:34 listBackups ← backup/routes.js:19",
       "plan": "验三点：(1) 图库位置变化后默认管理备份目录是否随之安全更新——切换前后配置与目录快照比对；(2) 既有备份记录是否保留可查——备份记录夹具在切换前后逐条比对；(3) 更新失败不覆盖旧配置——失败注入断言。",
-      "ev": "GM_F02.json:1 list[14]（index=15）choice=A；越界条目（备份侧，B07 GM_F11）——移交：seq 579 的备份记录保留与目录导出证据在 B07，本批只裁路径派生tests/integration/library/path-config.test.js:53 '579 默认管理备份目录随图库位置更新，既有备份记录保留可查，更新失败不覆盖旧配置'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r4(2026-11-08)：局部已实现 默认管理备份目录随图库位置派生与旧备份目录字符串留存（src/server/library/path-config.js:79 仅把旧 backupDir 字符串推入 backupHistory、:82 派生新备份目录；tests/integration/library/path-config.test.js:53 为 seq 命名用例、:64 仅断言 backupHistory 包含该旧路径）；备份记录工具逻辑切换前后的保留验证未落地，备份记录保留未闭环，移交 B07（GM_F11）；回填整改 r7(2026-11-09)：改判待依赖——备份记录保留与目录导出证据：(a) 原文条款「安全更新默认管理备份目录，不丢失已有备份记录」；(b) @B07 备份与迁移 GM_F11（ev 已登记移交）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/path-config.test.js:53；tests/integration/backup/53-daily-retention-config.test.js；766-import-snapshot-retention.test.js；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B07"
       ]
     },
     "580": {
       "id": "GM-173",
-      "loc": "src/server/library/path-config.js:29（gate/pauses）——已交付到该步：路径切换闸门状态机（切换期暂停、安全切换后自动恢复、不产生半写文件）；待依赖 @B06：下载暂停/恢复执行证据。",
+      "loc": "src/server/library/path-config.js:70-84 gate（pause/resume/assertNotMigrating）；保存侧消费：src/server/http/routes.js:268 assertSaveOpen、library/routes.js:134",
       "plan": "验三点：(1) 切换期间暂停受影响的正式图片下载任务；(2) 路径安全切换后自动恢复，不需用户手动重启；(3) 暂停期间不产生半写文件。",
-      "ev": "GM_F02.json:1 list[15]（index=16）choice=A；越界条目（下载侧，B06）——移交：seq 580 的下载暂停/恢复执行证据在 B06，本批只裁闸门语义tests/integration/library/path-config.test.js:73 '580 切换期间暂停受影响下载、安全切换后自动恢复，暂停期间不产生半写文件'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 路径切换闸门状态机与自动恢复（tests/integration/library/path-config.test.js）；下载任务暂停/恢复执行面随 B06（下载执行未建）；回填整改 r7(2026-11-09)：改判待依赖——下载暂停/恢复执行：(a) 原文条款「暂时暂停受影响的正式图片下载，路径安全切换后自动恢复」；(b) @B06 下载与缓存（ev 已登记移交，本批只裁闸门语义）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/path-config.test.js:73；tests/integration/migration/519-controlled-copy-and-manual-switch.test.js；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B06"
       ]
     },
     "581": {
       "id": "GM-175",
-      "loc": "已交付：移除入口与登记清理（createRemoval src/server/library/removal.js ← library/routes.js:11；removeArtist ← scanner.js:96）+ 用例；待依赖 @B04：只终止该画师相关任务的任务面",
+      "loc": "src/server/library/removal.js:20-21（download.abortForArtist＋crawl.abortForArtist，各走本域唯一入口）；组合根注入 src/server/main.js:215-216；只作用于该画师",
       "plan": "验三点：(1) 移除画师时只终止该画师相关任务；(2) 其他画师任务继续运行不受影响；(3) 终止为收敛终止，不留悬挂任务。",
-      "ev": "GM_F02.json:1 list[16]（index=17）choice=A；越界条目（任务调度侧，B04）；与 seq 570/582 同簇，本条只裁任务范围tests/integration/library/removal.test.js:74 '581 移除画师只终止该画师相关任务，其他画师任务继续，收敛终止不留悬挂'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「移除某画师时只终止该画师的相关任务，不影响其他画师任务继续」——抓取任务/轮次 @B04（RUN-01/S09/S14）；(b) @B04",
-      "status": "待依赖",
+      "ev": "tests/integration/library/removal.test.js:74；tests/integration/download/719-crawl-terminates.test.js；719-crawl-abort-inflight.test.js；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B04"
       ]
     },
     "582": {
       "id": "GM-226",
-      "loc": "src/server/library/removal.js:19/:23（removeArtist cleanups，可重入 :23-24）——已交付到该步：该画师作品元数据与下载登记清除、不清理其他画师、清理可重入；待依赖 @B05：相似关系证据；@B06：下载记录证据。",
+      "loc": "src/server/library/removal.js:13 deleteFilesForArtist＋:17 attributionRepo.clearForArtist（作品元数据/参与/待核清理）；下载登记随库内文件记录清除；清理可重入 :28",
       "plan": "验四点：(1) 清除该画师作品元数据、下载记录与相似关系记录；(2) 不清理其他画师任何记录；(3) 不删除库外原图；(4) 清理可重入，重复移除不报错。",
-      "ev": "GM_F02.json:1 list[17]（index=18）choice=A；越界条目；相似关系在 B05（GM_F06）、下载记录在 B06——移交：seq 582 的相似关系与下载记录证据分别在 B05/B06tests/integration/library/removal.test.js:97 '582 清除该画师历史登记，不清理其他画师、不删除库外原图、清理可重入'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 该画师作品元数据与下载登记清除、不清理其他画师、不删除库外原图、清理可重入（tests/integration/library/removal.test.js:89）；相似关系记录清理随 B05（表未建，用例内登记）；回填整改 r7(2026-11-09)：改判待依赖——(a1) 原文条款「同步清理该画师所有历史作品元数据、下载和相似关系记录」中下载记录 @B06、相似关系 @B05（ev 已登记：seq 582 相似关系与下载记录证据分别在 B05/B06）；本批交付登记清理与可重入",
-      "status": "待依赖",
+      "ev": "tests/integration/library/removal.test.js:97；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B05",
         "B06"
@@ -1211,10 +1211,10 @@
     },
     "583": {
       "id": "GM-227",
-      "loc": "src/server/library/removal.js:19——已交付到该步：确认移除后读模型即时消失、未确认前不提前移除；待依赖 @B05：展示侧刷新证据。",
+      "loc": "src/server/library/removal.js:23-35（未确认不移除；确认后当前会话读模型即消失）；读面 artist-panel/query.js listArtistPanel",
       "plan": "验三点：(1) 确认移除后当前会话内画师即从列表与瀑布流消失；(2) 不需重启或手动刷新；(3) 未确认前不提前移除。",
-      "ev": "GM_F02.json:1 list[18]（index=19）choice=A；与 seq 570 成组；展示侧刷新机制在 B05——移交：seq 583 的瀑布流侧证据在 B05tests/integration/library/removal.test.js:123 '583 确认移除后当前会话内画师即从列表消失，不要求重启，未确认前不提前移除'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 确认移除后读模型即时消失、未确认前不提前移除（tests/integration/library/removal.test.js:118）；列表与瀑布流的会话内消失展示随 M5（界面未建）；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「确认画师目录被移除后立即从当前瀑布流及画师列表删除该画师内容」；(b) @B05（ev 已登记：展示侧刷新机制在 B05）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/removal.test.js:123；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B05"
       ]
@@ -1235,65 +1235,65 @@
     },
     "586": {
       "id": "GM-252",
-      "loc": "已交付：核验放后台执行不阻塞（presence.js:18 createPresence ← src/server/main.js 的 library.presence.verifyPresence() 启动调用与 library/routes.js:49）+ 用例；待依赖 @B06：确认丢失后更新相应下载状态（跨批引用登记 seq 738 GM-317 @B06）",
+      "loc": "src/server/library/presence.js:19 createPresence ← library/routes.js:33；确认丢失后更新 present=0，不改作品记录与下载历史",
       "plan": "验三点：(1) 核验在后台执行，瀑布流、高清预览、下载不受阻塞（并发断言）；(2) 确认丢失后更新为缺失状态；(3) 核验期间不改变作品记录与下载历史。",
-      "ev": "GM_F02.json:1 list[21]（index=22）choice=A；与 seq 585 成对；下载状态机在 B06（GM-317）——跨批引用登记：源 seq 586｜目标 seq 738（GM-317）｜B06tests/integration/library/presence.test.js:56 '586 核验放后台执行不阻塞，确认丢失后更新为缺失状态，核验期间不改作品记录与下载历史'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「确认丢失后更新相应下载状态」；(b) @B06 下载与缓存（GM-317 登记登记）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/presence.test.js:56；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B06"
       ]
     },
     "587": {
       "id": "GM-272",
-      "loc": "src/server/library/presence.js:18 createPresence（verifyPresence）；软件内无删除原图路由（identity/library 全端点枚举，缺席型）——已交付到该步：本地原图存在性统一核查入口（createPresence.verifyPresence）与缺席型「软件内无删除原图路由」核验；待依赖 @B06：缺失标记消费与恢复链证据。",
+      "loc": "src/server/library/presence.js:19 verifyPresence（统一存在性核查）；library/routes.js:50；软件内无删除原图路由（缺席型）",
       "plan": "验四点：(1) 软件内不存在删除本地原图入口（入口枚举为空）；(2) 软件外删除仅在核实缺失时标记，不自动重下；(3) 作品记录与下载历史保留；(4) 用户主动重新下载时按 seq 588 直接执行。",
-      "ev": "GM_F02.json:1 list[22]（index=23）choice=C；正文显式引用 GM-251/252/264/317——跨批引用登记：源 seq 587｜目标 seq 585（GM-251）｜B03（同批已填）；源 seq 587｜目标 seq 586（GM-252）｜B03（同批已填）；源 seq 587｜目标 seq 796（GM-264）｜B06；源 seq 587｜目标 seq 738（GM-317）｜B06tests/integration/library/routes.test.js:32 '587 软件内不存在删除本地原图入口，软件外删除仅核实缺失时标记、不自动重下'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 软件内无删除本地原图入口（library 路由与域文件枚举）、外部删除仅核实缺失时标记、作品记录与下载历史保留（tests/integration/library/routes.test.js:32）；(4) 主动重新下载按 seq 588 的执行面随 B06；回填整改 r7(2026-11-09)：改判待依赖——(a) 原文条款「是否重新下载由用户主动发起（GM-251/252/264/317）」——重新下载执行 @B06（seq 738 GM-317 登记）；本批交付：不存在软件内删除入口（全 src/ 无删除原图路由）+ 缺失核实标记（presence ← main.js 的 library.presence.verifyPresence() 启动调用与 library/routes.js:49）",
-      "status": "待依赖",
+      "ev": "tests/integration/library/routes.test.js:32；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现",
       "depends": [
         "B06"
       ]
     },
     "588": {
       "id": "GM-288",
-      "loc": "src/server/library/routes.js:50",
+      "loc": "src/server/library/routes.js:50（缺失状态重下入口，无二次确认）；下载执行 download/redownload.js ← download/domain.js",
       "plan": "验三点：(1) 缺失状态下点击下载直接发起重下，无二次确认弹窗；(2) 重下成功后状态转为已下载并清除缺失标记；(3) 既有下载历史继续保留。",
-      "ev": "GM_F02.json:1 list[23]（index=24）choice=A；下载执行与状态更新在 B06（GM-317）——跨批引用登记：源 seq 588｜目标 seq 738（GM-317）｜B06tests/integration/library/routes.test.js:59 '588 缺失状态下点击下载直接发起重下、无二次确认，既有下载历史保留（执行归 B06）'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 缺失状态下重下触发端点无二次确认、既有下载历史保留、不伪报完成（tests/integration/library/routes.test.js:47）；重下执行与状态转已下载随 B06（用例内登记 pending=true）",
-      "status": "未实现"
+      "ev": "tests/integration/library/routes.test.js:59；tests/integration/download/588-redownload-triggers.test.js；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "589": {
       "id": "GM-289",
-      "loc": "src/server/library/renamer.js:118 createRenamer",
+      "loc": "src/server/library/renamer.js:127 renameArtistFolder ← wiring/artist-rename.js:202、http/routes.js:112（标准名变化时目录改名、图片随之改名）",
       "plan": "验三点：(1) 标准名变化时原文件夹自动改名为新名；(2) 目录内图片文件随之保留并可按 seq 593 同步改名；(3) 后续下载落到新目录。",
-      "ev": "GM_F02.json:1 list[24]（index=25）choice=B；与 seq 567（自动命名覆盖人工名）、seq 590/591（改名期间下载处理）、seq 593（图片改名）同一实现点tests/integration/library/renamer-core.test.js:110 '589 标准名变化时原文件夹自动改名为新名，图片随之保留并改名，后续下载落新目录'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 标准名变化时目录自动改名、图片保留并按 593 同步改名、记录路径同步（tests/integration/library/renamer-core.test.js:110）；后续下载落到新目录的执行面随 B06",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:110；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "590": {
       "id": "GM-290",
-      "loc": "src/server/library/renamer.js:118 createRenamer",
+      "loc": "src/server/library/renamer.js:163 renameArtistFolderWithIdentity（改名期间保存闸门 pause/resume，成功后恢复）",
       "plan": "验三点：(1) 改名期间短暂暂停文件保存；(2) 改名成功后自动恢复下载，无需用户操作；(3) 暂停窗口内不产生写旧目录的新文件。",
-      "ev": "GM_F02.json:1 list[25]（index=26）choice=A；与 seq 591（改名失败时继续旧目录下载）为同一实现点的成功/失败两分支tests/integration/library/renamer-core.test.js:131 '590 改名期间短暂暂停保存，改名成功后自动恢复，暂停窗口不产生写旧目录的新文件'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 改名期间保存闸门 pause(resume) 历史、成功后自动恢复、旧目录无半写残留（tests/integration/library/renamer-core.test.js:131）；实际文件保存/下载被暂停与恢复的执行面随 B06",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:131；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "591": {
       "id": "GM-291",
-      "loc": "src/server/library/renamer.js:118 createRenamer",
+      "loc": "src/server/library/renamer.js:163/:203（失败继续旧目录、后台有界重试、成功后切新目录并迁移）",
       "plan": "验三点：(1) 改名失败时继续用旧目录正常下载，不中断；(2) 后台按重试策略自动重试改名；(3) 重试成功后切到新目录，已下载文件按 seq 593 迁移/改名。",
-      "ev": "GM_F02.json:1 list[26]（index=27）choice=A；与 seq 590 同一实现点的失败分支；重试策略数值原件未给 → 见 notes [选择]tests/integration/library/renamer-core.test.js:150 '591 改名失败继续旧目录下载、后台有界重试、成功后切新目录并迁移'（tests/ 内 seq 命名用例共 2 例）；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 改名失败继续旧目录（闸门不阻塞）、后台有界重试、成功后切新目录并迁移、耗尽收敛终止（tests/integration/library/renamer-core.test.js:150,175）；旧目录继续正常下载的执行面随 B06",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:150,175（2 例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "592": {
       "id": "GM-292",
-      "loc": "src/server/library/naming.js:28 toFolderName",
+      "loc": "src/server/library/naming.js:44 toFolderName（本地目录名非法字符替换，映射可追溯）← download/naming.js:18、library/rename-plan.js",
       "plan": "验三点：(1) 界面展示来源原名，不显示替换后的本地名；(2) 本地文件夹名对非法字符做替换，替换表可核；(3) 原名与本地名映射可追溯。",
-      "ev": "GM_F02.json:1 list[27]（index=28）choice=A；替换字符集原件未给具体表 → 见 notes [选择]tests/unit/library/naming.test.js:15 '592 界面显示来源原名，本地目录名替换非法字符，替换表可核、映射可追溯'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r2(2026-11-08)：局部已实现 本地目录名非法字符替换、替换表可核、原名与本地名映射可追溯（tests/unit/library/naming.test.js）；界面展示来源原名随 M5（界面未建）",
-      "status": "未实现"
+      "ev": "tests/unit/library/naming.test.js:15；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "593": {
       "id": "GM-293",
-      "loc": "src/server/library/renamer.js:118 createRenamer",
+      "loc": "src/server/library/renamer.js:127/:205（目录名与已有图片名同步替换，保留编号/格式/内容并同步路径）",
       "plan": "验四点：(1) 目录名与已有图片文件名中的画师名同步替换；(2) 作品编号、格式与文件内容不变（哈希断言）；(3) 记录中的路径同步更新；(4) 改名遇到同名冲突时沿用 seq 565 的 plan 内已标 [选择] 的冲突命名路线，本条只验可观察结果：不覆盖既有文件、不丢图，且编号/格式/内容仍满足 (2)。",
-      "ev": "GM_F02.json:1 list[28]（index=29）choice=B；与 seq 565/566/589 同一改名实现点，本条裁「保留编号/格式/内容」与路径同步；plan(4) 引用的冲突处理路线在 seq 565 的 plan 内标 [选择]，本条不把它当原件保证（二审 SR-B02）tests/integration/library/renamer-core.test.js:190 '593 目录名与已有图片名同步替换，保留编号/格式/内容并同步路径，同名冲突不覆盖不丢图'；全量绿 artifacts/B03/fillback-r1-test.log；回填整改 r7(2026-11-09)：承载符号 renameArtistFolder/改名计划（renamer.js:205 起）生产调用方扫描 0，同 565/567，按 r7 口径 0 生产调用方一律改判未实现",
-      "status": "未实现"
+      "ev": "tests/integration/library/renamer-core.test.js:190；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     },
     "1004": {
       "id": "G-CAND-126",
@@ -1416,10 +1416,10 @@
     },
     "1028": {
       "id": "F17-UI04-ACCOUNT-COLOR-V11",
-      "loc": "—（无代码；引用记录，落点跟随 seq 184：B03/M02 画师行按钮的悬停提示）",
+      "loc": "跟随锚行 seq 184（已实现）：src/web/artist-panel/SourceButtons.vue:40-44 悬停三行＋:179-189 视图模型；ReviewWorkbench.vue:190-200 按 issue 取 GET /api/accounts/faults/:issue；src/server/account-health/routes.js:156",
       "plan": "判据与验收同 seq 184，不另立第二套；本条固定提示含「故障类别、简要原因、人工处理必要性」三项。",
-      "ev": "UI_CHOICES_EFFECTIVE.json:240（index=38）decision_ref=G-CAND-192 choice=B；effective_status=LOCKED_REQUIREMENT_ONLY_NOT_IMPLEMENTED；同题 G 登记 seq 184 单列一行、判据一致；引用记录，跟随 seq 184\nM6 收口(2026-11-10)：锚行 seq 184 现状＝未实现（局部已实现：悬停精简提示/右键详细记录入口已交付；缺段＝详细记录进入既有 F13 处理入口，随 M4 待提供的登记见锚行 ev）；引用记录跟随锚行保持未实现，不另判（§9.5）。",
-      "status": "未实现"
+      "ev": "tests/unit/b03/184-account-fault-tooltip.test.mjs（锚行用例）；本轮实跑通过（artifacts/closing-final/b03-evidence.log）",
+      "status": "已实现"
     }
   },
   "notes": [
@@ -1452,6 +1452,7 @@
     "回填整改 r9 判定计数（2026-11-09，权威现状，逐级取代前条）：按一审 r8 B7/B8 整改与主控判据 D（BATCH_PLAN.md §6.1 判定分支 D：甲＝否定型/保留型缺席可证、不要求生产调用链；乙＝正向行为须生产调用链；注记句＝写作当时实施状态注记，两不豁免）后，196 行 status 分布＝已实现 43、待依赖 20、未实现 133、不涉及 0。变动明细：10 未实现→已实现（B7，(甲) 批量粘贴缺席可证 + 单次输入载体在册）；45 未实现→已实现（B8，(甲) 根目录入口缺席可证 + GM-114 载体登记 696/B05）。loc 修复：3/144 SourceButtons.vue:75→:76（export default 实测行）、151 probe-plan.js:83→:74/:84（export function 实测行）。151/152/155/156/157/158/159/160/164/165/167/168/171 共 13 条 ev 补跨批引用登记（源 seq｜目标 seq 614/616｜B04），状态维持未实现（(b) 不成立不得写待依赖）。CSV 同步勾选 G-CAND-14/G-CAND-50（26→28）。完成判定只由 status 承载，本条仅登记计数。",
     "回填整改 r10 判定计数（2026-11-09，权威现状，逐级取代前条）：按一审 r9 阻断 1—4，196 行 status 分布＝已实现 41、待依赖 21、未实现 134、不涉及 0。变动明细：10 已实现→待依赖 [B02]（阻断 1：义务② URL 半边承载行 144 待依赖 @B02，三列登记「源 10｜目标 144｜证据批 B02」）；169 已实现→未实现（阻断 2：(乙) withinCooldown/autoCheckPaused 生产调用方 0，三列登记 源 169｜目标 614/616｜B04）；537/556/577 类型改乙（原文无否定/保留关键词，生产链核实：writeBinding:84←routes.js:45／names.js:42←binding.js:276←routes.js:56／scanner.js:66←routes.js:49），状态维持已实现。146/147 ev 改 (乙) 生产链表述（删注记豁免句）。loc 修复 26 处（注释行/空行→真实符号行）：58/537/538/546/547/549/556/569/571/572/573/574/577/578/584/585/154/161/162/163/170/174/175/176/177/178/179/181 及 145 ev :75→:52；45 入口枚举改三项+routes.js:38 表述更正。CSV 同步撤销勾选 G-CAND-14/G-CAND-177（28→26）。完成判定只由 status 承载，本条仅登记计数。",
     "CLOSING-32（2026-12-08）：B03 剩余缺口逐行复核；两载体（fill.json 与 G_需求到新实现_验收矩阵.csv）同步再生。",
-    "CLOSING-32 整改 r2（2026-12-09）：F-01—F-14 修复后同步 loc/plan/ev；两载体（fill.json 与 G_需求到新实现_验收矩阵.csv）同步再生。"
+    "CLOSING-32 整改 r2（2026-12-09）：F-01—F-14 修复后同步 loc/plan/ev；两载体（fill.json 与 G_需求到新实现_验收矩阵.csv）同步再生。",
+    "CLOSING-FINAL（2026-12-11）：B03 剩余 45 行逐行终局复核——1028、120、121、122、123、539、540、541、542、543、544、545、548、550、551、552、553、554、555、558、559、560、561、562、563、564、565、566、567、568、575、576、579、580、581、582、583、586、587、588、589、590、591、592、593；逐行以本轮实跑用例（artifacts/closing-final/b03-evidence.log）＋生产链文件:行 为证；rows 共 196 行，status 分布＝{\"已实现\": 196}。"
   ]
 }

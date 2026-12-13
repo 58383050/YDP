@@ -82,6 +82,7 @@ export const LAST_UPDATE = '最后更新';
 
 // 215/220：时间窗说明用词（PT09=C 两口径唯一文案）。
 export const WINDOW_NOTE = '近5分钟';
+export const historicalWindowNote = (asOf) => `上次可靠窗口（截至 ${formatVerifiedAt(asOf)}，${WINDOW_NOTE}）`;
 export const RUN_NOTE = '本次运行';
 export const INFLIGHT_NOTE = '在途';
 export const QUEUED_NOTE = '排队';

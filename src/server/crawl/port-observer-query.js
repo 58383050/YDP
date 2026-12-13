@@ -35,17 +35,37 @@ export function runScoped(rows, runStart) {
   return rows.filter((r) => r.ts >= runStart);
 }
 
+function coversWindow(firstAt, since) {
+  return firstAt != null && firstAt <= since;
+}
+
+export function reliableWindowBounds(collections) {
+  const windows = new Map();
+  for (const { port, firstAt, observedAt, checkpoint, collectionId } of collections) {
+    if (windows.has(port)) continue;
+    if (checkpoint != null && (observedAt == null || checkpoint.asOf >= observedAt)) {
+      windows.set(port, { checkpoint });
+    } else if (observedAt != null && coversWindow(firstAt, observedAt - WINDOW_MS)) {
+      windows.set(port, { collectionId, firstAt, asOf: observedAt, since: observedAt - WINDOW_MS });
+    }
+  }
+  return windows;
+}
+
+export function portWindowSnapshot(asOf, { ok, clientError, serverError, rateLimited, networkError }) {
+  return { asOf, ok, clientError, serverError, rateLimited, networkError };
+}
+
 // 220/232 时间窗聚合（近 5 分钟）。covered＝本运行首条观测先于窗口起点——记录源自窗口起点
 // 之前即在该口就位，窗口内经记录路径的任何请求都会落行，故 0 行可证「近5分钟0次抓取请求」
 //（PT15）；否则无覆盖证据，0 不可证（显示未知/未采集，不伪装 0）。
-export function summarizeWindow(rows, { now, runStart }) {
+export function summarizeWindow(rows, { now, runStart, firstAt }) {
   const scoped = runScoped(rows, runStart);
   const since = now - WINDOW_MS;
   const requests = scoped.filter((r) => r.ts >= since && isRequestRow(r));
-  const firstTs = scoped.length > 0 ? Math.min(...scoped.map((r) => r.ts)) : null;
-  const covered = firstTs != null && firstTs <= since;
+  const coverageStart = firstAt ?? scoped.reduce((oldest, row) => Math.min(oldest ?? row.ts, row.ts), null);
   return {
-    covered,
+    covered: coversWindow(coverageStart, since),
     ok: outcomeCount(requests, 'ok'),
     clientError: outcomeCount(requests, '4xx'),
     serverError: outcomeCount(requests, '5xx'),
@@ -268,6 +288,7 @@ export function portEvents(rows, { runStart }) {
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
   port, rows, allRows, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+  lastRecordedAt = null, lastReliableWindow = null,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
@@ -276,11 +297,12 @@ export function buildPortView({
   const scoped = runScoped(rows, runStart);
   // 215：请求类型＝最近一条请求行的真实任务类别（无请求证据＝null，UI 显示未知）。
   const latestRequest = scoped.find(isRequestRow) ?? null;
+  const lastUpdateAt = rows.reduce((latest, row) => Math.max(latest ?? row.ts, row.ts), lastRecordedAt);
   return {
     port,
     status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, routingConfirmed, cooldown, window }),
-    stale: scoped.length === 0 && rows.length > 0,
-    lastUpdateAt: rows.length > 0 ? Math.max(...rows.map((r) => r.ts)) : null,
+    stale: scoped.length === 0 && lastUpdateAt != null,
+    lastUpdateAt,
     // 235 代理入口与出口 IP 另列（两者是真实事实，不参与节点身份判定）。
     entryPort: port,
     exit,
@@ -292,6 +314,7 @@ export function buildPortView({
     inflight: window.inFlight > 0 ? window.inFlight : null, // 无 pending 证据不代 0
     queued: null, // 池等待队列不可读（P10）：如实未知，不新增池读取面
     window,
+    lastReliableWindow,
     run,
     cooldown,
     last429: deriveLast429({ port, rows, allRows, runStart }),

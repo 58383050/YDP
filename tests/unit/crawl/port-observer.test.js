@@ -226,7 +226,7 @@ test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件�
   const now = runStart + 600000;
   const { observer } = makeObserver(repository, { runStart, clock: () => now });
   for (let i = 0; i < 5001; i += 1) {
-    repository.appendPortObservation({
+    observer.record({
       port: 7911, ts: runStart + i, kind: 'request', outcome: 'ok', status: 200, detail: null,
     });
   }

@@ -13,6 +13,7 @@
 // 上游节点与公网出口由同一出口检查记录；资格只使用本次运行的最新检查。
 // 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
 // → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
+import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../platform/limits.js';
 import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
 import { httpGet } from '../platform/http-get.js';
@@ -20,6 +21,9 @@ import { nodeIsolationOf } from '../platform/port-qualification.js';
 import {
   buildPortView,
   buildRuntimeView,
+  portWindowSnapshot,
+  reliableWindowBounds,
+  summarizeWindow,
 } from './port-observer-query.js';
 
 const EXIT_CHECK_KIND = 'exit-check';
@@ -67,6 +71,20 @@ export function createPortObserver({
   probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
                    // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
 }) {
+  const collectionId = randomUUID();
+  const observationDetail = (detail) => ({ ...detail, collectionId });
+  // Older collections are fixed for this run. At most one five-minute slice per covered port is read.
+  const history = new Map([...reliableWindowBounds(repository.portObservationCollections())].map(([port, bounds]) => {
+    if (bounds.checkpoint != null) return [port, bounds.checkpoint];
+    const { collectionId: oldCollection, since, firstAt, asOf } = bounds;
+    const rows = repository.listPortObservations({ port, collectionId: oldCollection, since, until: asOf, limit: null });
+    const window = summarizeWindow(rows, {
+      now: asOf, runStart: since, firstAt,
+    });
+    return [port, portWindowSnapshot(asOf, window)];
+  }));
+  // @state-holder port-window-samples — latest proven GET projection per port, flushed by orderly exit.
+  const sampledWindows = new Map();
   // @state-holder port-exit-observations — only the latest in-flight observation can register an exit per port.
   const pendingExits = new Map();
   // ---- 记录面（唯一写者＝repository）----
@@ -83,7 +101,7 @@ export function createPortObserver({
       nodeRef: entry.nodeRef ?? null,
       exitIp: entry.exitIp ?? null,
       verified: entry.verified ?? 0,
-      detail: entry.detail ?? null,
+      detail: observationDetail(entry.detail),
     });
     publish({ kind: 'port-observation', port: entry.port });
     return id;
@@ -95,7 +113,7 @@ export function createPortObserver({
     const updated = repository.completePortObservation(id, {
       outcome: patch.outcome,
       status: patch.status ?? null,
-      detail: patch.detail ?? null,
+      detail: observationDetail(patch.detail),
     });
     if (updated != null) publish({ kind: 'port-observation', port: updated.port });
     return updated;
@@ -156,7 +174,7 @@ export function createPortObserver({
   // 最近一次成功出口观测及时间，用于端口视图。
   function observedExits() {
     const map = new Map();
-    for (const row of repository.latestVerifiedExitPerPort()) {
+    for (const row of repository.latestVerifiedExitPerPort(collectionId)) {
       map.set(row.port, { ip: row.exit_ip, at: row.ts });
     }
     return map;
@@ -249,7 +267,7 @@ export function createPortObserver({
   }
 
   function observedNodeRefs() {
-    const refs = repository.latestNodeRefPerPort(runStart);
+    const refs = repository.latestNodeRefPerPort({ since: runStart, collectionId });
     for (const port of pendingExits.keys()) refs.delete(port);
     return refs;
   }
@@ -267,11 +285,18 @@ export function createPortObserver({
 
   // ---- 只读视图（跨域消费面；S04 经 GET /api/dashboard/* 读取）----
 
-  // 本运行观测行全量读取（E03：统计与详情都不得被条数上限截断；口径边界由 runStart 决定，
-  // 不是采样上限）。本运行前的历史只补每口最近一行——219 的「最后可信数值＋更新时间」
-  // 与 235 的过期节点分支需要它，且每口至多一行，规模有界。
+  // The current collection is an identity boundary, even if a previous wall clock was ahead.
   function loadRows() {
-    return repository.listPortObservations({ since: runStart, limit: null });
+    return repository.listPortObservations({ since: runStart, collectionId, limit: null });
+  }
+
+  function checkpointLastReliableWindows() {
+    if (sampledWindows.size === 0) return;
+    repository.transaction(() => {
+      for (const { rowId, window } of sampledWindows.values()) {
+        repository.savePortWindowCheckpoint(collectionId, rowId, window);
+      }
+    });
   }
 
   // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
@@ -282,15 +307,14 @@ export function createPortObserver({
     const currentNodes = observedNodeRefs();
     const comparableNodes = comparableNodeRefs(currentNodes);
     const lastNodes = repository.latestNodeRefPerPort();
-    const conflicts = new Map(repository.latestConflictPerPort().map((r) => [r.port, r]));
+    const conflicts = new Map(repository.latestConflictPerPort(collectionId).map((r) => [r.port, r]));
     const candidateSet = new Set(candidates);
-    const otherPorts = new Set([...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port)]);
+    const otherPorts = new Set([
+      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port), ...history.keys(),
+    ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
       const rows = allRows.filter((r) => r.port === port);
-      const last = latestBefore.get(port);
-      if (last != null && !rows.some((r) => r.id === last.id)) rows.push(last);
-      rows.sort((a, b) => b.ts - a.ts || b.id - a.id);
       const shared = pool.exitSharedWithOtherAccount(port, isolationAccountUid(port));
       const view = buildPortView({
         port,
@@ -311,7 +335,13 @@ export function createPortObserver({
         currentNode: currentNodes.get(port),
         lastNode: lastNodes.get(port),
         hasActiveWork,
+        lastRecordedAt: latestBefore.get(port)?.ts ?? null,
+        lastReliableWindow: history.get(port) ?? null,
       });
+      const previous = sampledWindows.get(port);
+      if (view.window.covered && (previous == null || now >= previous.window.asOf)) {
+        sampledWindows.set(port, { rowId: previous?.rowId ?? rows[0].id, window: portWindowSnapshot(now, view.window) });
+      }
       return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null };
     };
     return {
@@ -342,5 +372,6 @@ export function createPortObserver({
     nodeRefs,
     portsView,
     runtimeView,
+    checkpointLastReliableWindows,
   };
 }
