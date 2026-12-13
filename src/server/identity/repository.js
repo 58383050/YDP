@@ -353,6 +353,13 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
 
     // ---- society / society_relation / society_account（472/474/476/477；M4 增）----
     // identity 域表唯一写者纪律：三张社团表也只由本文件写（societies.js 只做语义）。
+    localArtistsNamed(name) {
+      return all(
+        `SELECT artist_id FROM artist_name WHERE name = ? AND is_falsified = 0
+         UNION SELECT artist_id FROM artist_folder WHERE rel_path = ?`,
+        name, name,
+      );
+    },
     createSociety({ name, sourceUrl, evidence, status }) {
       const info = run(
         'INSERT INTO society (name, source_url, status) VALUES (?, ?, ?)',

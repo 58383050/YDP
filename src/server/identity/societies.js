@@ -10,12 +10,19 @@ export const RELATION_KINDS = Object.freeze(['verified_member', 'collaboration']
 const SITE_CIRCLE = 'site_circle';
 const workKey = ({ source, sourcePid }) => source + ':' + sourcePid;
 
+// 同名的有效名称与目录必须指向同一位本地画师，不能拿社团主键操作画师。
+function localArtistId(repo, name) {
+  const matches = repo.localArtistsNamed(name);
+  return matches.length === 1 ? matches[0].artist_id : null;
+}
+
 // 与展示用的最高优先级标签分开。证据使用站点作品号，备份导入重排本地 ID 后仍有效。
 function recordSiteCircles(repo, record) {
   const { tags, tagTypes } = record;
   if (!tagTypes) return;
   for (const name of tags) {
     if (tagTypes[name] !== 'circle' || !name.trim()) continue;
+    if (localArtistId(repo, name) === null) continue;
     const key = workKey(record);
     if (repo.hasEvent(SITE_CIRCLE, name, key)) continue;
     if (!repo.listSocieties({ status: 'confirmed' }).some(s => s.name === name)) {
@@ -106,21 +113,19 @@ export function createRelation(repo, societyId, { artistId, kind, action = 'join
   });
 }
 
-// 474(1)(3)：混排读面——confirmed 且有证据的社团条目与个人画师同列表返回（不新增独立分组）；
-// 条目带 type:'society' 标识；不合并成员或来源账号（条目不含成员账号数据）。
-// 社团出现的唯一谓词：已确认且有可信证据。证据由唯一建档入口强制（createSociety 的 requireEvidence），
-// confirmed 只由「有证据且已命名」置位；读面不重复校验同一不变量（第 4 项），只判已确认。
+// 474 独立身份可供归属查询。侧栏仅为现有本地画师补充社团标识。
 export function appearsInPanel(society) {
   return society.status === 'confirmed';
 }
 
 export function listForPanel(repo) {
-  return repo.listSocieties().filter(appearsInPanel).map((society) => ({
-    id: society.id,
-    type: 'society',
-    name: society.name,
-    sourceUrl: society.sourceUrl,
-  }));
+  const rows = [];
+  for (const society of repo.listSocieties().filter(appearsInPanel)) {
+    const artistId = localArtistId(repo, society.name);
+    if (artistId === null) continue;
+    rows.push({ artistId, id: society.id, type: 'society', name: society.name, sourceUrl: society.sourceUrl });
+  }
+  return rows;
 }
 
 // 476(2)/477(2)：关系历史读取。曾经成员＝verified_member 且 status='ended'（历史状态，非第三类）；

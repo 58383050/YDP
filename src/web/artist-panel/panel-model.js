@@ -148,30 +148,27 @@ function sortRows(list, sort, exceptionMode) {
   });
 }
 
-// 社团条目与个人画师同一列表混排（474/512）：社团行只显示类型标签与名称，无账号/勾选/状态。
+// 社团标签附在筛选后的本地画师上，勾选、状态、排序都沿用原行。
 // openSeq 是 openTodoSeq() 的结果，只在异常模式参与排序（L02=B），普通模式排序不变。
 export function buildEntries(rows, societies, panelMode, panelSort, openSeq = {}) {
   const exceptionMode = panelMode === 'exception';
   const subjects = new Set(Object.keys(openSeq));
+  const societyIds = new Map(societies?.map(s => [s.artistId, s.id]));
   const artists = rows.map((row) => ({
     ...row,
     type: 'artist',
+    societyId: societyIds.get(row.artistId),
     rowKey: `a${row.artistId}`,
     latestOpenTodoAt: exceptionMode ? latestSeqOfRow(row, subjects, openSeq) : null,
   }));
-  const societyRows = (exceptionMode ? [] : societies ?? []).map((society) => ({
-    ...society,
-    type: 'society',
-    rowKey: `s${society.id}`,
-  }));
-  return sortRows([...artists, ...societyRows], panelSort, exceptionMode);
+  return sortRows(artists, panelSort, exceptionMode);
 }
 
 // seq 501/522：浮层合法性只跟随当前可见结果集（entries）——不以全量 artists 兜底，
 // 否则过滤后条目已不可见、浮层仍悬空；锚定行仍在结果里则按最新入口几何重定位。
 export function popoverEntry(entries, popoverId) {
   if (popoverId === null) return null;
-  return entries.find((entry) => entry.type === 'artist' && entry.artistId === popoverId) ?? null;
+  return entries.find((entry) => entry.artistId === popoverId) ?? null;
 }
 
 // seq 469/490：同一入口再次点击＝关闭；换入口＝替换（单值，不同时开两个）。

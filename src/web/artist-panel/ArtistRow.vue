@@ -13,7 +13,7 @@
     :data-kind="entry.type || 'artist'"
     @contextmenu="openRescanMenu"
   >
-    <label v-if="isArtist" class="artist-row__select">
+    <label class="artist-row__select">
       <input
         type="checkbox"
         class="artist-row__checkbox"
@@ -25,9 +25,15 @@
     </label>
 
     <div class="artist-row__main">
-      <span v-if="isSociety" class="artist-row__society">社团</span>
       <button
-        v-if="isArtist"
+        v-if="entry.societyId"
+        type="button"
+        class="artist-row__society"
+        title="查看社团作品"
+        :data-testid="'society-name-' + entry.rowKey"
+        @click="$emit('society', { societyId: entry.societyId })"
+      >社团</button>
+      <button
         type="button"
         class="artist-row__name"
         tabindex="0"
@@ -42,24 +48,13 @@
         @touchend="endLongPress"
         @touchcancel="endLongPress"
       >{{ entry.name }}</button>
-      <!-- 479 独立社团作品视图入口：社团行名称本身是按钮（只切浏览范围，不改勾选/抓取）。 -->
-      <button
-        v-else
-        type="button"
-        class="artist-row__name"
-        :title="entry.name"
-        :data-testid="'society-name-' + entry.rowKey"
-        @click="$emit('society', { societyId: entry.id })"
-      >{{ entry.name }}</button>
-      <span v-if="isArtist" class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>
+      <span class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>
       <RowStatus
-        v-if="isArtist"
         :tasks="tasks"
         :pending-archive="entry.pendingArchive === true"
       />
       <!-- seq 72：人工证伪/撤销的入口——先核对真实名称历史，再对准确别名作决定。 -->
       <button
-        v-if="isArtist"
         type="button"
         class="artist-row__names"
         :data-testid="'name-history-' + entry.rowKey"
@@ -70,7 +65,7 @@
     </div>
 
     <NameHistory
-      v-if="isArtist && namesOpen"
+      v-if="namesOpen"
       class="artist-row__names-panel"
       :artist-id="entry.artistId"
       @close="namesOpen = false"
@@ -85,7 +80,7 @@
       role="note"
     >{{ entry.name }}</span>
 
-    <div v-if="isArtist" class="artist-row__sources">
+    <div class="artist-row__sources">
       <SourceButtons mode="row" :accounts="entry.accounts" />
       <button
         v-if="hasOtherSources"
@@ -140,12 +135,6 @@ export default {
     return { nameFocus: false, longPressReveal: false, namesOpen: false };
   },
   computed: {
-    isArtist() {
-      return (this.entry.type || 'artist') === 'artist';
-    },
-    isSociety() {
-      return this.entry.type === 'society';
-    },
     tasks() {
       return this.entry.tasks ?? [];
     },
@@ -194,7 +183,6 @@ export default {
       this.longPressTimer = null;
     },
     openRescanMenu(event) {
-      if (!this.isArtist) return;
       event.preventDefault();
       this.$emit('rescan-menu', {
         artistId: this.entry.artistId,

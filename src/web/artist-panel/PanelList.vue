@@ -32,8 +32,8 @@
           :key="entry.rowKey"
           :entry="entry"
           :selected="entry.selected === true"
-          :solo="entry.type === 'artist' && entry.artistId === ui.viewingArtistId"
-          :popover-open="entry.type === 'artist' && entry.artistId === ui.panelPopover"
+          :solo="entry.artistId === ui.viewingArtistId"
+          :popover-open="entry.artistId === ui.panelPopover"
           @select="onRowSelect"
           @solo="$emit('solo', $event)"
           @society="$emit('society', $event)"
@@ -144,7 +144,7 @@ export default {
         return;
       }
       if (payload.ctrlKey) {
-        const entry = this.entries.find((row) => row.type === 'artist' && row.artistId === payload.artistId);
+        const entry = this.entries.find((row) => row.artistId === payload.artistId);
         this.anchorId = payload.artistId;
         if (entry === undefined) return;
         this.$emit('select', { ...payload, selected: entry.selected !== true });

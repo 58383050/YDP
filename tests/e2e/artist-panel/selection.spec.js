@@ -22,6 +22,9 @@ test.beforeAll(async () => {
     env.identityRepo.setCurrentName(artistId, `A${String(i).padStart(2, '0')}`, 'manual');
     ids.push(artistId);
   }
+  env.identityRepo.createSociety({
+    name: 'A02', sourceUrl: null, status: 'confirmed', evidence: [{ kind: 'homepage_link' }],
+  });
 });
 
 test.afterAll(async () => {
@@ -62,6 +65,7 @@ async function clearAll(page) {
 test('85 Ctrl+A 选中当前结果全部可选条目（含视口外行）并逐条回写', async ({ page }) => {
   await panel(page);
   await clearAll(page);
+  await expect(page.getByTestId(`artist-row-a${ids[1]}`).locator('.artist-row__society')).toHaveText('社团');
   const posts = [];
   page.on('request', (req) => {
     if (/\/api\/artists\/\d+\/selection$/.test(new URL(req.url()).pathname)) posts.push(req.url());
