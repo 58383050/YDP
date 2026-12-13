@@ -69,10 +69,11 @@
     <ViewportEdge side="right" @enter="expand" />
     <ArchivePendingDialog v-if="archivesOpen" @close="archivesOpen = false" @changed="load" />
     <BindingCandidateDialog
-      v-if="candidateId !== null"
-      :key="candidateId"
-      :candidate-id="candidateId"
-      @close="candidateId = null"
+      v-if="candidateAction !== null"
+      :key="candidateAction.id"
+      :candidate-id="candidateAction.id"
+      :preview="candidateAction.preview"
+      @close="candidateAction = null"
       @changed="load"
     />
   </div>
@@ -115,7 +116,7 @@ export default {
       ui: getNotificationsUi(),
       error: '',
       archivesOpen: false,
-      candidateId: null,
+      candidateAction: null,
       similarityBadge: null,
       pickBatch: null,
       pickError: '',
@@ -386,7 +387,7 @@ export default {
         if (extension) this.$emit('open-extension', extension);
         else location.hash = action.hash;
       } else if (action.kind === 'pending-archives') this.archivesOpen = true;
-      else if (action.kind === 'binding-candidate') this.candidateId = action.id;
+      else if (action.kind === 'binding-candidate') this.candidateAction = action;
       else if (action.kind === 'exception-new') {
         this.pickBatch = action.ids;
         this.pickError = '';

@@ -2,14 +2,19 @@
   <!-- A04 人工关联确认入口（seq 1046）：展示弱关联候选的账号事实与依据，由用户接受或否认；
        否认后是否为该账号独立建画师由用户决定。打开本页只读取，不合并、不改身份。 -->
   <NotificationDialog title="账号关联确认" :error="error" @close="$emit('close')">
-    <template v-if="candidate">
-      <div data-testid="binding-candidate-target">目标画师：{{ candidate.artistName }}（#{{ candidate.artistId }}）</div>
+    <template v-if="identity">
+      <div data-testid="binding-candidate-target">目标画师：{{ identity.artistName }}（#{{ identity.artistId }}）</div>
       <div data-testid="binding-candidate-account">
-        疑似账号：{{ candidate.platform }} · {{ candidate.accountUid }} · {{ candidate.displayName || '（无显示名）' }}
+        疑似账号：{{ identity.platform }} · {{ identity.accountUid }} · {{ identity.displayName || '（无显示名）' }}
       </div>
+    </template>
+    <div v-if="!candidate && !error" role="status">正在读取关联依据…</div>
+    <template v-if="candidate">
       <div v-if="candidate.evidence.length === 0">未获得可核实的匹配依据</div>
       <ul v-else class="bcd__evidence">
-        <li v-for="(item, index) in candidate.evidence" :key="index">{{ item.kind }}：{{ item.url }}</li>
+        <li v-for="item in evidenceRows" :key="item.key">
+          {{ item.kind }}：{{ item.url }}<span v-if="item.works.size">（{{ [...item.works].join('、') }}）</span>
+        </li>
       </ul>
       <template v-if="candidate.status === 'pending'">
         <label>
@@ -34,10 +39,25 @@ export default {
   name: 'BindingCandidateDialog',
   components: { NotificationDialog },
   props: {
+    preview: Object,
     candidateId: { type: Number, required: true },
   },
   data() {
     return { candidate: null, independent: false, busy: false, error: '' };
+  },
+  computed: {
+    identity() {
+      return this.candidate || this.preview;
+    },
+    evidenceRows() {
+      const rows = new Map();
+      for (const { kind, url, source, workId } of this.candidate.evidence) {
+        const key = JSON.stringify([kind, url]);
+        if (!rows.has(key)) rows.set(key, { key, kind, url, works: new Set() });
+        if (workId !== undefined) rows.get(key).works.add(`${source} ${workId}`);
+      }
+      return [...rows.values()];
+    },
   },
   created() {
     this.load();

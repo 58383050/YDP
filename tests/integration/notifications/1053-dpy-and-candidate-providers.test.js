@@ -44,7 +44,10 @@ test('B08-1046 弱证据候选出 A04 卡，确认后消失', async (t) => {
   const artistId = registerArtist(env.repo);
   const { candidateId } = autoAssociate(env.repo, { artistId, platform: 'P', accountUid: 'u1' });
   const [card] = await codesOf(env, 'A04');
-  assert.deepEqual([card.zone, card.target], ['normal', { kind: 'binding-candidate', id: candidateId }]);
+  assert.deepEqual([card.zone, card.target], ['normal', {
+    kind: 'binding-candidate', id: candidateId,
+    preview: { artistId, artistName: null, platform: 'P', accountUid: 'u1', displayName: '' },
+  }]);
   confirmCandidate(env.repo, candidateId);
   assert.deepEqual(await codesOf(env, 'A04'), []);
 });

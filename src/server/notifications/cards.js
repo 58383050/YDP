@@ -71,8 +71,8 @@ export function buildCards({
   for (const _ of pendingArchives) {
     put(cards, 'A03', 'all', { target: { kind: 'pending-archives' }, aggregate: true });
   }
-  for (const candidate of bindingCandidates) {
-    put(cards, 'A04', candidate.id, { target: { kind: 'binding-candidate', id: candidate.id } });
+  for (const { id, preview } of bindingCandidates) {
+    put(cards, 'A04', id, { target: { kind: 'binding-candidate', id, ...(preview && { preview }) } });
   }
   for (const item of reviewOpenItems) {
     put(cards, reviewCodeOf(item.kind), item.id, { target: { kind: 'review', id: item.id } });

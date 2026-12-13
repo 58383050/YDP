@@ -18,6 +18,16 @@ function localWorks(files) {
     }
     sources.set(work.source, ids);
   }
+  // 保留前两件的冲突信号。内容相同时，补取首件不同内容的作品参与同一轮仲裁。
+  for (const [source, ids] of sources) {
+    const all = [...ids.values()];
+    const samples = all.slice(0, WORKS_PER_SOURCE);
+    if (samples.length === WORKS_PER_SOURCE && samples[0].contentKey === samples[1].contentKey) {
+      const distinct = all.find((work) => work.contentKey && work.contentKey !== samples[0].contentKey);
+      if (distinct) samples.push(distinct);
+    }
+    sources.set(source, { all, samples });
+  }
   return sources;
 }
 
@@ -83,7 +93,7 @@ function reconcileSource(
     && results.every((result) => !result.retry && result.candidates.length <= 1
       && (result.outcome === 'ok' || result.missingTagsOnly))
     && (results.every((result) => result.outcome === 'ok')
-      || (targets.length === 0 && corroboratesName(repo.currentName(artistId), samples, results)));
+      || corroboratesName(repo.currentName(artistId), samples, results));
   const linked = link != null && !link.retry && link.candidates.size > 0;
   if ((verified || consensus || linked) && candidates.size === 1 && !retry && !link?.retry
     && !repo.hasBindingRemoval(artistId, source)) {
@@ -274,7 +284,7 @@ async function collectBatches({
     if (!isCurrent()) return null;
     const readsLinks = (source === 'Y' || source === 'D') && !bound.has('P');
     if (bound.has(source) && !readsLinks) continue;
-    const samples = [...local.values()].slice(0, readsLinks ? local.size : WORKS_PER_SOURCE);
+    const samples = readsLinks ? local.all : local.samples;
     const results = [];
     for (const work of samples) {
       if (!isCurrent()) return null;
@@ -284,7 +294,7 @@ async function collectBatches({
     retry ||= sourceRetry;
     if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
-    if (!bound.has(source)) batches.push({ source, samples: samples.slice(0, WORKS_PER_SOURCE), results: results.slice(0, WORKS_PER_SOURCE) });
+    if (!bound.has(source)) batches.push({ source, samples: local.samples, results: local.samples.map((work) => results[samples.indexOf(work)]) });
   }
   if (!isCurrent()) return null;
 
@@ -313,7 +323,7 @@ async function collectBatches({
   }
   if (works.size === 1 && pixiv && !bound.has('Y') && isCurrent()) {
     const supplemented = await yandeBacklinks({
-      samples: [...pixiv.values()].slice(0, WORKS_PER_SOURCE), lookup, findYande, searchYandeImages,
+      samples: pixiv.samples, lookup, findYande, searchYandeImages,
       readPixivLink, readLocalImage, readYandeImage, isCurrent,
     });
     retry ||= supplemented.retry;
@@ -334,8 +344,8 @@ export async function discoverPendingIdentities({
     }))
     // A bound Y/D record is already an entry point: no local sample is required to read its links.
     .filter(({ id, works }) => works.size > 0 || artistRecords(identityRepo, id).length > 0);
-  const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, samples]) =>
-    [...samples.keys()].slice(0, WORKS_PER_SOURCE).map((id) => `${source}:${id}`)))).size;
+  const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
+    samples.map(({ id }) => `${source}:${id}`)))).size;
 
   for (let attempt = 0; pending.length > 0; attempt++) {
     const deferred = [];

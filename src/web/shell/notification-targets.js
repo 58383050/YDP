@@ -9,7 +9,7 @@ const ENTRIES = {
   // G-CAND-128：B04 抓取失败卡与画师行错误文字打开同一个 S04 任务详情（同一 taskId、同一路由）。
   'crawl-failure': (target) => ({ kind: 'hash', hash: openTarget('task', target.taskId) }),
   'pending-archives': () => ({ kind: 'pending-archives' }),
-  'binding-candidate': (target) => ({ kind: 'binding-candidate', id: target.id }),
+  'binding-candidate': (target) => target,
   'restore-pending': () => ({ kind: 'restore-pending' }),
   // seq 195：点击提示只展开本批名单，由侧栏继续处理用户选择；不直接打开处理面。
   'exception-new': (target) => ({ kind: 'exception-new', ids: target.ids }),
