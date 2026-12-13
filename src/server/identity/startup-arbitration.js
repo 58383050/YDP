@@ -96,11 +96,11 @@ export function reconcileSource(
       && (result.outcome === 'ok' || result.missingTagsOnly))
     && (results.every((result) => result.outcome === 'ok')
       || corroboratesName(repo.currentName(artistId), samples, results));
-  const linked = link != null && !link.retry && link.candidates.size > 0;
+  const linked = link != null && link.candidates.size > 0;
   const known = new Map(existing.map(row => [String(row.account_uid), row]));
   const multiple = !shared && (candidates.size > 1 || existing.some(row =>
     row.status === 'pending' && !candidates.has(String(row.account_uid))) || alreadyBound);
-  const ready = !retry && !link?.retry && !repo.hasBindingRemoval(artistId, source);
+  const removed = repo.hasBindingRemoval(artistId, source);
   let changed = false;
   for (const [accountUid, candidate] of candidates) {
     const row = known.get(accountUid);
@@ -108,12 +108,12 @@ export function reconcileSource(
     const accounts = repo.listAccountsByPlatformUid(source, accountUid);
     if (accounts.some(account => account.artist_id === artistId)) continue;
     const pairs = groups.get(accountUid) ?? [];
-    // 同平台多账号只计算该 UID 的独立作品。主页、历史待办和共同署名不能补足件数。
-    const qualifies = multiple
-      ? independentWorkCount(pairs) >= 2 && pairs.every(({ result }) =>
-        !result.retry && result.outcome === 'ok' && result.candidates.length === 1)
-      : verified || consensus || linked;
-    if (ready && qualifies && !accounts.length && pairs.every(({ anchor, target }) => {
+    // 每个 UID 独立核算本轮作品。无关请求缺失不撤销已核实的署名；
+    // 单作、主页等依赖整批无冲突的证据仍须等回链和画师页查完。
+    const independent = independentWorkCount(pairs) >= 2
+      && pairs.every(({ result }) => !result.retry && result.outcome === 'ok' && result.candidates.length === 1);
+    const unanimous = !multiple && !retry && !link?.retry && (verified || consensus || linked);
+    if (!removed && (independent || unanimous) && !accounts.length && pairs.every(({ anchor, target }) => {
       if (anchor) {
         const owners = libraryRepo.artistIdsForWork(anchor);
         if (owners.size !== 1 || !owners.has(artistId)) return false;
