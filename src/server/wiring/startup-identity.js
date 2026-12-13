@@ -46,7 +46,9 @@ export function discoverPendingArtists({
       reported.add(key);
       console.warn(`startup identity request failed source=${source} outcome=${outcome}`);
     }
-    const pause = ['no_eligible_port', 'requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
+    // 本地端口可在本轮恢复。保留失败项重试，后续作品重新取授权和端口。
+    if (outcome === 'no_eligible_port') return true;
+    const pause = ['requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
     const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
     if (pause || delayMs > 0) {
       pausedSources.add(source);
@@ -59,9 +61,7 @@ export function discoverPendingArtists({
 
   const yandeLinks = new Map();
   async function pixivAccountUid() {
-    const accountUid = (await pixivAuthorization())?.accountUid;
-    if (accountUid === undefined) pausedSources.add('P');
-    return accountUid;
+    return (await pixivAuthorization())?.accountUid;
   }
   async function findYande(pid, isCurrent) {
     const known = yandeLinks.get(pid);

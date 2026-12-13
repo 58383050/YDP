@@ -14,11 +14,16 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   }
 
   function pixivAuthorization() {
+    let first = null;
     for (const accountUid of activePixivAccountUids()) {
       const cookies = login.cookiesFor('P', accountUid);
-      if (cookies) return { accountUid, cookies };
+      if (!cookies) continue;
+      const auth = { accountUid, cookies };
+      if (ports.hasQualifiedPort(accountUid)) return auth;
+      // 端口尚未核验时仍需提供登录身份，供绑定补捞触发资格核验。
+      first ??= auth;
     }
-    return null;
+    return first;
   }
 
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
