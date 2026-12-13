@@ -32,9 +32,15 @@ export function discoverPendingArtists({
   fetchGet = httpGet,
 }) {
   const pausedSources = new Set();
+  const reported = new Set();
   let retryAfter = 0;
   let nextRequestAt = 0;
   function shouldRetry(source, result, outcome) {
+    const key = source + ':' + outcome;
+    if (outcome !== 'ok' && !reported.has(key)) {
+      reported.add(key);
+      console.warn(`startup identity request failed source=${source} outcome=${outcome}`);
+    }
     const pause = ['no_eligible_port', 'requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
     const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
     if (pause || delayMs > 0) {
@@ -173,6 +179,7 @@ export function discoverPendingArtists({
     // [选择] 同进程延迟重试，退避从 30 秒增至 30 分钟；优先服从来源明确的更长等待。
     const backoff = Math.min(30_000 * 4 ** attempt, 1_800_000);
     await wait(Math.max(retryAfter, backoff));
+    reported.clear();
     retryAfter = 0;
     pausedSources.clear();
   }

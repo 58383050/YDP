@@ -28,11 +28,15 @@ export function startStartupJobs({
 }) {
   let scanned = false;
   const libraryReady = migration.startupReady.then(async (ready) => {
-    if (ready) {
-      const refreshed = await library.verifyAtStartup();
-      scanned = Boolean(refreshed && !refreshed.scan.frozen);
-      if (scanned) publishPanel({ reason: 'library_rescan' });
+    if (!ready) {
+      console.warn('startup identity discovery skipped: migration not ready');
+      return ready;
     }
+    console.log('library startup scan started');
+    const refreshed = await library.verifyAtStartup();
+    scanned = Boolean(refreshed && !refreshed.scan.frozen);
+    if (scanned) publishPanel({ reason: 'library_rescan' });
+    else console.warn('startup identity discovery skipped:', refreshed?.scan.reason ?? 'scan failed');
     return ready;
   });
   download.start();

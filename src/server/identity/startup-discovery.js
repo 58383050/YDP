@@ -354,6 +354,7 @@ async function discover({
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
   const queued = identityRepo.pendingArtistIds();
+  console.log(`startup identity discovery started pending=${queued.size}`);
   let pending = identityRepo.listArtists()
     .sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)))
     .map(({ id }) => ({

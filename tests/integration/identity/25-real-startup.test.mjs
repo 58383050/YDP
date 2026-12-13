@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { fork } from 'node:child_process';
+import { once } from 'node:events';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import { createLibraryServices } from '../../../src/server/library/routes.js';
+import { A, B, makeFolder } from '../library/_fixture.js';
+import { fakeProxyLine } from '../platform/_fixture.js';
+import { listenFree } from '../_listen.js';
+
+// Keep the real Y dispatcher and HTTP proxy. Only the socket destination
+// changes in the child, so a developer's own proxy is never contacted.
+function preload(port, scenario) {
+  const code = `
+    import net from 'node:net';
+    import fs from 'node:fs';
+    const connect = net.Socket.prototype.connect;
+    net.Socket.prototype.connect = function (...args) {
+      const options = Array.isArray(args[0]) ? args[0][0] : args[0];
+      if (Number(options.port) !== 8377) throw new Error('unexpected connection ' + options.port);
+      options.port = ${port};
+      options.host = '127.0.0.1';
+      return connect.apply(this, args);
+    };
+    const read = fs.promises.readFile;
+    let busy = ${scenario === 'locked' ? 'Infinity' : Number(scenario === 'busy')};
+    fs.promises.readFile = async function (file, ...args) {
+      if (busy && String(file).endsWith('1136180 2sham.jpg')) {
+        busy--;
+        console.log('busy original');
+        throw Object.assign(new Error('sharing violation'), { code: 'EBUSY' });
+      }
+      return read(file, ...args);
+    };
+  `;
+  return '--import=data:text/javascript;base64,' + Buffer.from(code).toString('base64');
+}
+
+for (const scenario of ['normal', 'busy', 'locked', 'limited']) {
+  test('25 main rechecks 159 persisted artists including #7 over Y proxy: ' + scenario, async t => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-main-25-'));
+    const libraryRoot = path.join(dir, 'library');
+    const db = openDatabase(path.join(dir, 'r275.db'));
+    let child, exited;
+    t.after(async () => {
+      child?.kill();
+      await exited;
+      db.close();
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5 });
+    });
+    migrate(db);
+    const repo = createIdentityRepository(db);
+    const library = createLibraryServices({ db, identityRepo: repo, config: { libraryRoot } });
+    for (let i = 0; i < 6; i++) makeFolder(libraryRoot, 'a' + i, {});
+    await library.rescan();
+    makeFolder(libraryRoot, '2sham', { '1136180 2sham.jpg': A, '1073414 2sham.jpg': B });
+    await library.rescan();
+    assert.equal(repo.currentName(7), '2sham');
+    repo.addCandidate({ artistId: 7, platform: 'Y', accountUid: '37633', displayName: '2sham',
+      evidence: ['1136180', '1073414'].map(workId => ({ kind: 'local_work_candidate',
+        source: 'Y', workId, url: 'http://y.test/post/show/' + workId })) });
+    const artists = new Map();
+    for (let i = 1; i <= 158; i++) {
+      const name = 'other' + i;
+      const id = 20000 + i;
+      artists.set(id, name);
+      makeFolder(libraryRoot, name, { [id + ' ' + name + '.jpg']: A });
+    }
+    await library.rescan();
+    for (const [id, name] of artists) {
+      repo.addCandidate({ artistId: library.repo.findFolderByRelPath(name).artist_id,
+        platform: 'Y', accountUid: String(id), displayName: name, evidence: [] });
+    }
+    assert.equal(repo.pendingArtistIds().size, 159);
+    const works = new Set();
+    const origin = http.createServer((req, res) => {
+      const url = new URL(req.url, 'http://y.test');
+      const tag = url.searchParams.get('tags');
+      let body = [];
+      if (url.pathname === '/post.json' && tag?.startsWith('id:')) {
+        const id = Number(tag.slice(3));
+        const name = artists.get(id) ?? '2sham';
+        works.add(id);
+        if (scenario === 'limited') return res.writeHead(429, { 'Retry-After': '60' }).end();
+        body = { posts: [{ id, tags: name }], tags: { [name]: 'artist' } };
+      }
+      if (url.pathname === '/artist.json') {
+        const name = url.searchParams.get('name');
+        body = [{ id: name === '2sham' ? 37633 : 20000 + Number(name.slice(5)), name }];
+      }
+      res.end(JSON.stringify(body));
+    });
+    const base = 'http://127.0.0.1:' + await listenFree(origin);
+    t.after(() => origin.close());
+    db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'Y'").run(base);
+    const { port, state } = await fakeProxyLine(t, { loopbackOnly: true });
+    child = fork(new URL('../../../src/server/main.js', import.meta.url), {
+      silent: true, execArgv: [preload(port, scenario)],
+      env: { ...process.env, R275_DATA_DIR: dir, R275_LIBRARY_ROOT: libraryRoot, R275_PORT: '0' },
+    });
+    exited = once(child, 'exit');
+
+    let output = '';
+    for (const pipe of [child.stdout, child.stderr]) pipe.on('data', chunk => { output += chunk; });
+    const deadline = Date.now() + 30000;
+    while (child.exitCode === null && Date.now() < deadline && repo.pendingArtistIds().size
+      && !output.includes('library startup scan failed')
+      && !output.includes('source=Y outcome=http_429')) await delay(25);
+    t.diagnostic(JSON.stringify({ scenario, forwarded: state.forward.length, works: works.size, pending: repo.pendingArtistIds().size }));
+    assert.match(output, /library startup scan started/);
+    if (scenario === 'locked') {
+      assert.match(output, /library startup scan failed/);
+      assert.equal(output.match(/busy original/g)?.length, 4);
+      assert.equal(state.forward.length, 0);
+      assert.equal(repo.pendingArtistIds().size, 159);
+      return;
+    }
+    assert.equal(output.includes('busy original'), scenario === 'busy', output);
+    assert.match(output, /startup identity discovery started pending=159/);
+    if (scenario === 'limited') {
+      assert.match(output, /source=Y outcome=http_429/);
+      assert.equal(works.size, 1);
+      assert.equal(repo.pendingArtistIds().size, 159);
+      assert.deepEqual(repo.listAccounts(7), []);
+      return;
+    }
+    assert.equal(repo.listArtistCandidates(7)[0].status, 'confirmed', output);
+    assert.equal(repo.pendingArtistIds().size, 0, output);
+    assert.ok(state.forward.length > 0);
+    assert.deepEqual(works, new Set([1136180, 1073414, ...artists.keys()]));
+    assert.deepEqual(repo.listAccounts(7).map(a => [a.account_uid, a.binding_origin]), [['37633', 'auto']]);
+  });
+}

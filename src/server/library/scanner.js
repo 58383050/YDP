@@ -5,6 +5,7 @@
 //        文件夹缺席后的清除只经 library/removal.js（唯一删除入口）。
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { parseImageName, isRotationSidecar, isImageFileName, rel, identityOf } from './naming.js';
 import { conflict } from '../errors.js';
 import { contentKeyOfBytes } from './content-key.js';
@@ -21,6 +22,19 @@ function ignoreMissingEntry(err) {
 export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps = fs, attributeVersion }) {
   const { readdir, readFile, stat } = fsOps.promises;
   const entriesOf = (dir) => readdir(dir, { withFileTypes: true });
+
+  // Windows 共享冲突只重读当前原图。持续占用仍上报，不能用旧内容完成校验。
+  async function readOriginal(file, assertRoot) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await readFile(file);
+      } catch (err) {
+        if (err.code !== 'EBUSY' || attempt === 3) return ignoreMissingEntry(err);
+        await delay(100 * 2 ** attempt);
+        assertRoot();
+      }
+    }
+  }
 
   async function scanDir(root, relDir, entries, folder, result, assertRoot) {
     const { artist_id: artistId, rel_path: folderName } = folder;
@@ -49,7 +63,7 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       const identity = identityOf(parsed);
       const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
       const before = repo.getFile(artistId, relPath);
-      const bytes = await readFile(path.join(root, relPath)).catch(ignoreMissingEntry);
+      const bytes = await readOriginal(path.join(root, relPath), assertRoot);
       assertRoot();
       if (bytes === undefined) continue;
       if (repo.getFolder(artistId)?.rel_path !== folderName) return;
