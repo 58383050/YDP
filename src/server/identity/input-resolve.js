@@ -205,8 +205,8 @@ async function resolvePixivUser(uid, client) {
 
 // 名字 → 站点画师记录：按名字精确匹配（适配器保证），任一名字查不到即整体不确定，
 // 不拿已查到的那条冒充「唯一画师」。多个不同画师＝全部弱证据候选（人工确认）。
-function requestMetadata(verification, operation) {
-  return verification ? verification(operation) : operation();
+function requestMetadata(verification, operation, artistName) {
+  return verification ? verification(operation, artistName) : operation();
 }
 
 async function resolveNames({ platform, names, client, evidenceUrl, verification }) {
@@ -215,7 +215,7 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
   let incomplete = null;
   let onlyEmptyListings = true;
   for (const name of names) {
-    const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options));
+    const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options), name);
     if (!res?.ok || !res.artist || (verification && !/^[1-9][0-9]*$/.test(res.artist.id))) {
       incomplete = failureOutcome(res?.outcome);
       if (!verification) return { outcome: incomplete, candidates: [] };

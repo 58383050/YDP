@@ -374,11 +374,12 @@ async function discover({
       const { id, lifetime, works, directOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) continue;
+      const artistLookups = new Map();
       async function read(work) {
         const workKey = `${work.source}:${work.id}`;
         const cached = completed.get(workKey) ?? requested.get(workKey);
         if (cached) return cached;
-        const result = await lookup(work, batchCount, isCurrent);
+        const result = await lookup(work, batchCount, isCurrent, artistLookups);
         if (isCurrent()) (result.retry ? requested : completed).set(workKey, result);
         return result;
       }
