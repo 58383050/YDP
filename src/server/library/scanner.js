@@ -36,7 +36,36 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     }
   }
 
-  async function scanDir(root, relDir, entries, folder, result, assertRoot) {
+  async function verifyFile(root, folder, relPath, parsed, before, assertRoot) {
+    const { artist_id: artistId, rel_path: folderName } = folder;
+    const identity = identityOf(parsed);
+    const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
+    const bytes = await readOriginal(path.join(root, relPath), assertRoot);
+    assertRoot();
+    if (bytes === undefined) return;
+    if (repo.getFolder(artistId)?.rel_path !== folderName) return;
+    const existing = repo.getFile(artistId, relPath);
+    // A download can replace the bytes and record while the disk read is outstanding.
+    if (before?.id !== existing?.id || before?.contentKey !== existing?.contentKey) return;
+    const contentKey = contentKeyOfBytes(bytes);
+    // 字节未变时保留既有归属（它是对这批字节建立的事实）；字节变了才重新按内容核验。
+    const unchanged = existing != null && existing.contentKey === contentKey;
+    if (unchanged && existing.owned) return contentKey;
+    const versionId = unchanged
+      ? existing.versionId
+      : attributeVersion({ source: identity.source, sourcePid: identity.sourcePid, pageKey, contentKey });
+    repo.upsertFile({
+      artistId,
+      relPath,
+      present: existing ? existing.present : 1,
+      owned: 1,
+      contentKey,
+      versionId,
+    });
+    return contentKey;
+  }
+
+  async function scanDir(root, relDir, entries, folder, result, assertRoot, deferred) {
     const { artist_id: artistId, rel_path: folderName } = folder;
     const knownArtists = new Set([folderName]);
     const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
@@ -60,35 +89,18 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
         result.unattributed.push(relPath);
         continue;
       }
-      const identity = identityOf(parsed);
-      const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
       const before = repo.getFile(artistId, relPath);
-      const bytes = await readOriginal(path.join(root, relPath), assertRoot);
-      assertRoot();
-      if (bytes === undefined) continue;
-      if (repo.getFolder(artistId)?.rel_path !== folderName) return;
-      const existing = repo.getFile(artistId, relPath);
-      // A download can replace the bytes and record while the disk read is outstanding.
-      if (before?.id !== existing?.id || before?.contentKey !== existing?.contentKey) continue;
-      const contentKey = contentKeyOfBytes(bytes);
-      // 字节未变时保留既有归属（它是对这批字节建立的事实）；字节变了才重新按内容核验。
-      const unchanged = existing != null && existing.contentKey === contentKey;
-      const versionId = unchanged
-        ? existing.versionId
-        : attributeVersion({ source: identity.source, sourcePid: identity.sourcePid, pageKey, contentKey });
-      repo.upsertFile({
-        artistId,
-        relPath,
-        present: existing ? existing.present : 1,
-        owned: 1,
-        contentKey,
-        versionId,
-      });
-      result.updated.push(relPath);
+      const verify = async () => {
+        const key = await verifyFile(root, folder, relPath, parsed, before, assertRoot);
+        if (key !== undefined) result.updated.push(relPath);
+        return key;
+      };
+      if (deferred && before) deferred.set(relPath, verify);
+      else await verify();
     }
   }
 
-  async function scan() {
+  async function scan(deferred) {
     const root = pathConfig.root();
     const assertRoot = () => {
       if (pathConfig.root() !== root) throw conflict('library_root_changed');
@@ -117,14 +129,14 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
         folder = { artist_id: artistId, rel_path: name };
         result.added.push(name);
       }
-      await scanDir(root, name, entries, folder, result, assertRoot);
+      await scanDir(root, name, entries, folder, result, assertRoot, deferred);
       // D019:36：一层子目录本身不产生图库记录、不是展示单位；只有其内文件入库。
       for (const sub of subdirNames(entries)) {
         if (repo.getFolder(folder.artist_id)?.rel_path !== name) break;
         const subDir = rel(name, sub);
         const subEntries = await entriesOf(path.join(root, subDir)).catch(ignoreMissingEntry);
         if (subEntries === undefined) continue;
-        await scanDir(root, subDir, subEntries, folder, result, assertRoot);
+        await scanDir(root, subDir, subEntries, folder, result, assertRoot, deferred);
       }
     }
     // 574/570/583：文件夹级移除在本次扫描确认盘上缺席后同步清除（确认＝盘上核实缺席）。

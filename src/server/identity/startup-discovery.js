@@ -1,35 +1,7 @@
-import path from 'node:path';
+import { directArtists, localWorks } from './startup-samples.js';
 import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
-import { parseFileWork } from '../library/naming.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
 import { pixivClues } from './artist-links.js';
-
-const WORKS_PER_SOURCE = 2;
-
-function localWorks(files) {
-  const sources = new Map();
-  for (const file of files) {
-    if (!file.present) continue;
-    const work = parseFileWork(path.basename(file.rel_path));
-    if (!work) continue;
-    const ids = sources.get(work.source) ?? new Map();
-    if (!ids.has(work.sourcePid)) {
-      ids.set(work.sourcePid, { source: work.source, id: work.sourcePid, relPath: file.rel_path, contentKey: file.contentKey });
-    }
-    sources.set(work.source, ids);
-  }
-  // 保留前两件的冲突信号。内容相同时，补取首件不同内容的作品参与同一轮仲裁。
-  for (const [source, ids] of sources) {
-    const all = [...ids.values()];
-    const samples = all.slice(0, WORKS_PER_SOURCE);
-    if (samples.length === WORKS_PER_SOURCE && samples[0].contentKey === samples[1].contentKey) {
-      const distinct = all.find((work) => work.contentKey && work.contentKey !== samples[0].contentKey);
-      if (distinct) samples.push(distinct);
-    }
-    sources.set(source, { all, samples });
-  }
-  return sources;
-}
 
 // 同一作品回链只保留最高等级一条：本轮已核实的 local_work_author 放在旧证据之前，
 // mergeEvidence 按 source + workId + url 去重，同作品的旧 local_work_candidate 随之淘汰；
@@ -347,7 +319,7 @@ export async function discoverPendingIdentities(options) {
 }
 
 async function discover({
-  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
+  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed,
   readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
 }, releases) {
   const completed = new Map();
@@ -355,34 +327,24 @@ async function discover({
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
   const queued = identityRepo.pendingArtistIds();
   console.log(`startup identity discovery started pending=${queued.size}`);
-  let pending = identityRepo.listArtists()
-    .sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)))
-    .map(({ id }) => ({
-      id, lifetime: identityRepo.getArtistLifetime(id),
-      works: localWorks(libraryRepo.listFiles(id)),
-    }))
-    // A bound Y/D record is already an entry point: no local sample is required to read its links.
-    .filter(({ id, works }) => works.size > 0 || artistRecords(identityRepo, id).length > 0);
-  const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
-    samples.map(({ id }) => `${source}:${id}`)))).size;
-
-  // 已有 Y/D 待办只依赖本站样本。先让整队完成这部分，再查全目录回链和 P。
-  // 两段共用本轮请求缓存；失败样本随完整发现进入原退避队列。
-  const direct = [];
-  for (const artist of pending) {
-    if (!queued.has(artist.id)) continue;
-    const works = new Map();
-    for (const { platform, status } of identityRepo.listArtistCandidates(artist.id)) {
-      if (status !== 'pending' || platform === 'P') continue;
-      const local = artist.works.get(platform);
-      if (local) works.set(platform, local);
+  // 两段共用同轮请求缓存。完整发现只在其余内容键核实后取样。
+  let pending = indexed ? indexed.direct : await directArtists(identityRepo, libraryRepo, queued);
+  let requested = new Map();
+  for (let attempt = -1; ; attempt++) {
+    if (attempt === 0) {
+      if (indexed && !await indexed.ready) return;
+      pending = [];
+      const artists = identityRepo.listArtists().sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)));
+      for (const { id } of artists) {
+        const lifetime = identityRepo.getArtistLifetime(id);
+        const works = await localWorks(libraryRepo.listFiles(id));
+        if (works.size || artistRecords(identityRepo, id).length) pending.push({ id, lifetime, works });
+      }
     }
-    if (works.size) direct.push({ ...artist, works, directOnly: true });
-  }
-  for (let attempt = 0; pending.length > 0; attempt++) {
+    const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
+      samples.map(({ id }) => `${source}:${id}`)))).size;
     const deferred = [];
-    const requested = new Map();
-    for (const artist of attempt === 0 ? direct.concat(pending) : pending) {
+    for (const artist of pending) {
       const { id, lifetime, works, directOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) continue;
@@ -425,7 +387,9 @@ async function discover({
       if (changed) publish({ kind: 'identity' });
       if (!directOnly && (result.retry || linkRetry)) deferred.push(artist);
     }
+    if (attempt === -1) continue;
     if (deferred.length === 0) return;
+    requested = new Map();
     pending = deferred;
     await waitForRetry(attempt);
   }

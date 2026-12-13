@@ -2,6 +2,7 @@
 // 画师改名、端口准备、启动查新、抓取轮登记与 DPY/相似轮续跑。组合根只调用一次。
 import { startCacheMaintenance } from '../platform/cache-maintenance.js';
 import { createStartupArtistRenameWiring } from './startup-artist-rename.js';
+import { directArtists } from '../identity/startup-samples.js';
 import { discoverPendingArtists } from './startup-identity.js';
 
 export function startStartupJobs({
@@ -26,18 +27,32 @@ export function startStartupJobs({
   similarityDomain,
   health,
 }) {
-  let scanned = false;
+  const discover = indexed => discoverPendingArtists({
+    indexed,
+    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
+    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
+    publish: publishIdentity,
+  }).catch((err) => console.error('startup identity discovery failed', err));
   const libraryReady = migration.startupReady.then(async (ready) => {
     if (!ready) {
       console.warn('startup identity discovery skipped: migration not ready');
       return ready;
     }
     console.log('library startup scan started');
-    const refreshed = await library.verifyAtStartup();
-    scanned = Boolean(refreshed && !refreshed.scan.frozen);
-    if (scanned) publishPanel({ reason: 'library_rescan' });
-    else console.warn('startup identity discovery skipped:', refreshed?.scan.reason ?? 'scan failed');
-    return ready;
+    const queued = identityRepo.pendingArtistIds();
+    const onIndexed = async verify => {
+      console.log('library startup scan verifying pending samples', queued.size);
+      const direct = await directArtists(identityRepo, library.repo, queued, verify);
+      discover({ direct, ready: libraryReady });
+    };
+    const refreshed = await library.verifyAtStartup(queued.size ? onIndexed : undefined);
+    const scanned = Boolean(refreshed && !refreshed.scan.frozen);
+    if (scanned) {
+      console.log('library startup scan completed', refreshed.presence.checked);
+      publishPanel({ reason: 'library_rescan' });
+      if (!queued.size) discover();
+    } else console.warn('library startup scan incomplete:', refreshed?.scan.reason ?? 'scan failed');
+    return scanned;
   });
   download.start();
   backupDomain.daily.start();
@@ -57,11 +72,6 @@ export function startStartupJobs({
     logger: (line) => console.log(line),
   });
   const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
-  libraryReady.then(() => scanned && discoverPendingArtists({
-    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
-    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
-    publish: publishIdentity,
-  })).catch((err) => console.error('startup identity discovery failed', err));
   const roundJob = portsReady
     .then(() => libraryReady)
     .then((ready) => ready && artistRenameJob.run())

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import { contentKeyOfBytes } from '../../../src/server/library/content-key.js';
 import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { A, B, makeFolder } from '../library/_fixture.js';
 import { fakeProxyLine } from '../platform/_fixture.js';
@@ -31,6 +32,11 @@ function preload(port, scenario) {
     const read = fs.promises.readFile;
     let busy = ${scenario === 'locked' ? 'Infinity' : Number(scenario === 'busy')};
     fs.promises.readFile = async function (file, ...args) {
+      if (${scenario === 'stalled'} && String(file).endsWith('999999 a0.jpg')) {
+        console.log('unrelated original blocked');
+        await new Promise(resolve => process.once('message', resolve));
+        console.log('unrelated original released');
+      }
       if (busy && String(file).endsWith('1136180 2sham.jpg')) {
         busy--;
         console.log('busy original');
@@ -42,7 +48,7 @@ function preload(port, scenario) {
   return '--import=data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 }
 
-for (const scenario of ['normal', 'busy', 'locked', 'limited']) {
+for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
   test('25 main rechecks 159 persisted artists including #7 over Y proxy: ' + scenario, async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-main-25-'));
     const libraryRoot = path.join(dir, 'library');
@@ -58,6 +64,7 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited']) {
     const repo = createIdentityRepository(db);
     const library = createLibraryServices({ db, identityRepo: repo, config: { libraryRoot } });
     for (let i = 0; i < 6; i++) makeFolder(libraryRoot, 'a' + i, {});
+    if (scenario === 'stalled') makeFolder(libraryRoot, 'a0', { '999999 a0.jpg': A });
     await library.rescan();
     makeFolder(libraryRoot, '2sham', { '1136180 2sham.jpg': A, '1073414 2sham.jpg': B });
     await library.rescan();
@@ -78,6 +85,11 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited']) {
         platform: 'Y', accountUid: String(id), displayName: name, evidence: [] });
     }
     assert.equal(repo.pendingArtistIds().size, 159);
+    const a0 = library.repo.findFolderByRelPath('a0').artist_id;
+    if (scenario === 'stalled') {
+      makeFolder(libraryRoot, 'a0', { '999999 a0.jpg': B });
+      assert.equal(library.repo.getFile(a0, 'a0/999999 a0.jpg').contentKey, contentKeyOfBytes(A));
+    }
     const works = new Set();
     const origin = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://y.test');
@@ -134,6 +146,14 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited']) {
     assert.equal(repo.pendingArtistIds().size, 0, output);
     assert.ok(state.forward.length > 0);
     assert.deepEqual(works, new Set([1136180, 1073414, ...artists.keys()]));
+    if (scenario === 'stalled') {
+      assert.match(output, /unrelated original blocked/);
+      assert.doesNotMatch(output, /unrelated original released/);
+      child.send('resume');
+      while (!output.includes('library startup scan completed') && Date.now() < deadline) await delay(25);
+      assert.match(output, /unrelated original released[\s\S]*library startup scan completed/);
+      assert.equal(library.repo.getFile(a0, 'a0/999999 a0.jpg').contentKey, contentKeyOfBytes(B));
+    }
     assert.deepEqual(repo.listAccounts(7).map(a => [a.account_uid, a.binding_origin]), [['37633', 'auto']]);
   });
 }
