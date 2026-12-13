@@ -13,7 +13,11 @@
       <div v-if="candidate.evidence.length === 0">未获得可核实的匹配依据</div>
       <ul v-else class="bcd__evidence">
         <li v-for="item in evidenceRows" :key="item.key">
-          {{ item.kind }}：{{ item.url }}<span v-if="item.works.size">（{{ [...item.works].join('、') }}）</span>
+          {{ item.kind }}：<a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
+          <template v-else>{{ item.url }}</template><span v-if="item.works.size">（<span
+            v-for="([label, href], index) in [...item.works]" :key="label"
+          >{{ index ? '、' : '' }}<a v-if="href" :href="href" target="_blank" rel="noopener noreferrer">{{ label }}</a>
+            <template v-else>{{ label }}</template></span>）</span>
         </li>
       </ul>
       <template v-if="candidate.status === 'pending'">
@@ -51,10 +55,13 @@ export default {
     },
     evidenceRows() {
       const rows = new Map();
-      for (const { kind, url, source, workId } of this.candidate.evidence) {
+      for (const { kind, url, source, workId, workHref } of this.candidate.evidence) {
         const key = JSON.stringify([kind, url]);
-        if (!rows.has(key)) rows.set(key, { key, kind, url, works: new Set() });
-        if (source && workId !== undefined) rows.get(key).works.add(`${source} ${workId}`);
+        if (!rows.has(key)) {
+          const href = /^https?:\/\//i.test(url) ? url : null;
+          rows.set(key, { key, kind, url, href, works: new Map() });
+        }
+        if (source && workId !== undefined) rows.get(key).works.set(`${source} ${workId}`, workHref);
       }
       return [...rows.values()];
     },

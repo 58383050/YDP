@@ -5,6 +5,39 @@ import { notificationEnv } from './_fixture.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { loadSfc, renderSfc, textOf, byTestId } from '../../unit/web/_notification-sfc.js';
 
+test('25 A04 links the candidate and each distinct P/Y/D work from the detail response', async (t) => {
+  const { repo, get } = await notificationEnv(t).boot();
+  const url = 'https://yande.re/post/show/1240297';
+  const evidence = [['P', '133614452'], ['Y', '1136180'], ['D', '12345'], ['P', '133614452']]
+    .map(([source, workId]) => ({ kind: 'local_work_candidate', source, workId, url }));
+  evidence.push({ kind: 'local_work_candidate', workId: '42', url: 'javascript:void(0)' });
+  const { candidateId } = autoAssociate(repo, {
+    artistId: registerArtist(repo), platform: 'Y', accountUid: '37633', evidence,
+  });
+  const detail = await get('/api/notifications/binding-candidates/' + candidateId);
+  const options = loadSfc('shell/BindingCandidateDialog.vue', {
+    NotificationDialog: { render: (h) => h('div') },
+    fetchBindingCandidate: async () => detail,
+  });
+  const { vm } = renderSfc(options, { candidateId });
+  await vm.$nextTick();
+  const tree = vm._render();
+  const links = [];
+  function collect(node) {
+    if (node.tag === 'a') links.push([textOf(node), node.data.attrs]);
+    for (const child of node.children ?? node.componentOptions?.children ?? []) collect(child);
+  }
+  collect(tree);
+  assert.deepEqual(links, [
+    [url, url],
+    ['P 133614452', 'https://pixiv.net/artworks/133614452'],
+    ['Y 1136180', 'https://yande.re/post/show/1136180'],
+    ['D 12345', 'https://danbooru.donmai.us/posts/12345'],
+  ].map(([label, href]) => [label, { href, target: '_blank', rel: 'noopener noreferrer' }]));
+  assert.ok(textOf(tree).includes(url + '（P 133614452、Y 1136180、D 12345）'));
+  assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
+});
+
 test('25 A04 feed carries a compact candidate preview without the evidence payload', async (t) => {
   const { repo, get } = await notificationEnv(t).boot();
   const artistId = registerArtist(repo);
