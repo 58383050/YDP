@@ -13,9 +13,9 @@ test('515 rejects before writing, rolls back a write failure, then commits all t
   priority.registerNewSource('Z');
   db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
   const draft = {
-    image: ['X', 'P', 'Y', 'D', 'Z'],
+    image: ['X', 'Y', 'P', 'D', 'Z'],
     name: ['Y', 'X', 'D', 'P', 'Z'],
-    tag: ['Y', 'D', 'X', 'P', 'Z'],
+    tag: ['Y', 'P', 'X', 'D', 'Z'],
   };
   const read = () => Object.fromEntries(Object.keys(draft).map((key) => [key, priority.orderFor(key)]));
   const before = read();

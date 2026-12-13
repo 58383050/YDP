@@ -108,9 +108,9 @@
     },
     "518": {
       "id": "G-CAND-539",
-      "loc": "src/web/settings/MigrationPanel.vue:4; src/web/settings/MigrationPanel.vue:52; src/web/settings/MigrationPanel.vue:71; src/server/library/package-link.js:28",
+      "loc": "src/web/settings/MigrationPanel.vue:4；src/web/settings/MigrationPanel.vue:52；src/web/settings/MigrationPanel.vue:71；src/server/library/package-link.js:28",
       "plan": "B07 M3：当前目录、目标、核验结果、风险、执行与结果单页同屏，无必经下一步；核验结果只对发出它的输入有效；包目录的改名联动保留。",
-      "ev": "tests/unit/migration/518-single-page-no-wizard.test.js; tests/unit/migration/518-stale-check-result.test.js; tests/integration/migration/519-package-rename-link.test.js; tests/integration/migration/518-source-change-invalidates-check.test.js",
+      "ev": "tests/unit/migration/518-single-page-no-wizard.test.js:9；tests/unit/migration/518-single-page-no-wizard.test.js:20；tests/unit/migration/518-single-page-no-wizard.test.js:28；tests/unit/migration/518-stale-check-result.test.js:15；tests/unit/migration/518-stale-check-result.test.js:25；tests/integration/migration/519-package-rename-link.test.js:30/52/68/82/96；tests/integration/migration/518-source-change-invalidates-check.test.js:29；tests/integration/migration/518-source-change-invalidates-check.test.js:51",
       "status": "已实现"
     },
     "519": {
@@ -122,9 +122,9 @@
     },
     "520": {
       "id": "G-CAND-541",
-      "loc": "src/server/migration/checkpoint.js:13; src/server/migration/resume.js:24; src/server/wiring/migration-domain.js:28; src/server/library/package-link.js:28",
+      "loc": "src/server/migration/checkpoint.js:13；src/server/migration/resume.js:24；src/server/wiring/migration-domain.js:28；src/server/library/package-link.js:28",
       "plan": "B07 M3：持久检查点（已提交记录丢失即不可信）；重启逐根复核后自动续传，任一不符 blocked；只续启动过的根；两根改名链在新根保持。",
-      "ev": "tests/integration/migration/520-restart-auto-resume.test.js; tests/integration/migration/520-switch-state-resume.test.js; tests/integration/migration/520-resume-all-roots.test.js",
+      "ev": "tests/integration/migration/520-restart-auto-resume.test.js:17；tests/integration/migration/520-restart-auto-resume.test.js:59；tests/integration/migration/520-restart-auto-resume.test.js:75；tests/integration/migration/520-restart-auto-resume.test.js:87；tests/integration/migration/520-restart-auto-resume.test.js:110；tests/integration/migration/520-restart-auto-resume.test.js:125；tests/integration/migration/520-switch-state-resume.test.js:22/69/84/98；tests/integration/migration/520-switch-state-resume.test.js:31；tests/integration/migration/520-switch-state-resume.test.js:45；tests/integration/migration/520-switch-state-resume.test.js:67；tests/integration/migration/520-resume-all-roots.test.js:9；tests/integration/migration/520-resume-all-roots.test.js:37；tests/integration/migration/520-resume-all-roots.test.js:49；tests/integration/migration/520-resume-all-roots.test.js:70；tests/integration/migration/520-resume-all-roots.test.js:89；tests/integration/migration/520-resume-all-roots.test.js:106",
       "status": "已实现"
     },
     "762": {

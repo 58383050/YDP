@@ -1,5 +1,5 @@
 // seq 76（G-CAND-82）：新图源默认排到三条序列队尾；用户可分别调整其相对位置，
-// 但既有 P/Y/D 的相对次序严格保留——图片 P>Y>D，名称与标签 Y>D>P。
+// 但既有 P/Y/D 的相对次序严格保留——图片与标签 Y>P>D，名称 Y>D>P。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -21,25 +21,25 @@ function freshDb(t) {
 
 test('76 三条序列的既有 P/Y/D 次序与规则一致', (t) => {
   const resolver = createPriorityResolver(freshDb(t));
-  assert.deepEqual(resolver.orderFor('image'), ['P', 'Y', 'D']);
+  assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D']);
 });
 
 test('76 新来源默认三条队尾；可分别插入各维，旧三源子序列不可逆序', (t) => {
   const resolver = createPriorityResolver(freshDb(t));
   resolver.registerNewSource('X');
-  assert.deepEqual(resolver.orderFor('image'), ['P', 'Y', 'D', 'X']);
+  assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D', 'X']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P', 'X']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P', 'X']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D', 'X']);
 
-  resolver.reorder('image', ['P', 'X', 'Y', 'D']);
-  resolver.reorder('tag', ['Y', 'X', 'D', 'P']);
-  assert.deepEqual(resolver.orderFor('image'), ['P', 'X', 'Y', 'D']);
+  resolver.reorder('image', ['Y', 'X', 'P', 'D']);
+  resolver.reorder('tag', ['Y', 'P', 'X', 'D']);
+  assert.deepEqual(resolver.orderFor('image'), ['Y', 'X', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P', 'X'], '各维独立，不联动');
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'X', 'D', 'P']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'X', 'D']);
 
-  assert.throws(() => resolver.reorder('image', ['Y', 'P', 'D', 'X']), /irreversible_subsequence/);
+  assert.throws(() => resolver.reorder('image', ['P', 'Y', 'D', 'X']), /irreversible_subsequence/);
   assert.throws(() => resolver.reorder('tag', ['D', 'Y', 'P', 'X']), /irreversible_subsequence/);
   assert.throws(() => resolver.reorder('name', ['P', 'Y', 'D', 'X']), /irreversible_subsequence/);
 });

@@ -12,7 +12,7 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
   const store = createSnapshotStore({ clock });
 
   // 展示来源随卡片出料（M2 接线：seq 668 来源/ID 卡片展示与 seq 2 外链构造的唯一来源
-  // 事实——前端不得自行复制 P>Y>D 判定，§3.2-2）：展示来源经 B02 priority.pick（image 维）。
+  // 事实——前端不得自行复制图片来源优先级 判定，§3.2-2）：展示来源经 B02 priority.pick（image 维）。
   // B05 M4（§5.5）：每条来源行补 siteOrigin＝平台站点事实（source_adapter.target_domain，
   // 经组合根注入的 siteOriginOf 单一读取）；origin_url 仍是内容回链，不参与站点构造。
   function sortedCards(strict, artistId = null, societyId = null) {

@@ -9,7 +9,7 @@ export function isUsableSource(row) {
   return row.status !== 'unavailable_confirmed' && row.disputed !== true;
 }
 
-// 展示来源（GM-019 / B05-R6）：消费 B02 priority.pick（image 维 P>Y>D）。
+// 展示来源（GM-019 / B05-R6）：消费 B02 priority.pick（image 维）。
 export function displaySourceOf(sources, pick) {
   return pick('image', (source) => sources.some((row) => row.source === source && isUsableSource(row)));
 }

@@ -1,6 +1,6 @@
 // B05 M4 高清取图唯一实现（方案 §5.2；seq 691/693/694/695/702/703/704/705/706 ＋ B05-R2）：
 // 候选顺序 ① 本地文件（702 优先）→ ② 展示来源行 → ③ 其他同页行（仅临时失败＋同页许可）。
-// 判定全部复用既有单点：展示来源＝waterfall/display-source.js#displaySourceOf（不自写 isValid／P>Y>D）、
+// 判定全部复用既有单点：展示来源＝waterfall/display-source.js#displaySourceOf（不自写 isValid／图片来源优先级）、
 // 跨源回退许可＝platform/failure.js#previewFallbackPermitted、故障分类＝同文件 classifyOutcome；
 // URL 解析只经适配器既有方法（库内无图像 URL 事实，不拼域名）；字节只经 platform/http-get 出网。
 // 端口面（seq 92/93/94/95/96）：P 的详情取图走 detailChannel（独立通道、全部 8 个合格口、不占
@@ -179,7 +179,7 @@ export function createHdFetcher({
       seen.add(row.source);
       candidates.push(row);
     }
-    // 展示来源排首位（P>Y>D 判定只在 displaySourceOf，本文件不重排优先级规则）。
+    // 展示来源排首位（图片来源优先级 判定只在 displaySourceOf，本文件不重排优先级规则）。
     return candidates
       .filter((r) => r.source === display)
       .concat(candidates.filter((r) => r.source !== display));

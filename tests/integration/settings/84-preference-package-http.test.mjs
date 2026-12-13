@@ -19,9 +19,9 @@ import { startApp } from './_app-process.mjs';
 
 const BASE = '/api/settings/preference-package';
 const REORDERED = {
-  image: ['X', 'P', 'Y', 'D'],
+  image: ['X', 'Y', 'P', 'D'],
   name: ['Y', 'X', 'D', 'P'],
-  tag: ['Y', 'D', 'X', 'P'],
+  tag: ['Y', 'P', 'X', 'D'],
 };
 
 // 每个可迁移键一个取值；键表新增键而此处与排除清单都没有交代时，往返用例会失败。

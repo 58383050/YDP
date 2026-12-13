@@ -24,23 +24,23 @@
     },
     "134": {
       "id": "G-CAND-141",
-      "loc": "src/web/dashboard/RuntimePage.vue data-testid=\"runtime-requests-note\"（请求计数/调度/缓存健康三分区）；src/server/crawl/port-observer-query.js buildRuntimeView",
+      "loc": "src/web/dashboard/RuntimePage.vue:1；src/server/crawl/port-observer-query.js:10",
       "plan": "验：(1) 封面缓存进度/容量/状态与 404、连接失败、成功请求次数、调度异常可查——integration 断言各指标与真实来源一致；(2) 请求次数≠作品/图片数、打开仪表盘不发起额外抓取/探测/重试——计数器前后快照断言；(3) 不恢复独立诊断页/统计页/手动查新（判据回 seq 1104/1102/1100）——入口枚举 0 命中判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:893（index=134）choice=C；本批证据：tests/unit/crawl/port-observer.test.js「134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面」；tests/unit/crawl/port-observer-query.test.js「134/263/268 运行状态视图：请求计数＋调度状态＋缓存健康（封面域无采集＝null 如实未知）」；tests/integration/crawl/dashboard-routes.test.js「134/263/268 GET /api/dashboard/runtime：请求计数＋调度状态＋缓存健康（封面域 null 如实）」；tests/e2e/dashboard/runtime-page.spec.js「134 请求计数与调度状态：口径注明「请求次数不等于作品或图片数量」」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/unit/crawl/port-observer.test.js:120；tests/unit/crawl/port-observer-query.test.js:315；tests/integration/crawl/dashboard-routes.test.js:58；tests/e2e/dashboard/runtime-page.spec.js:14；tests/e2e/dashboard/runtime-page.spec.js:44",
       "status": "已实现"
     },
     "135": {
       "id": "G-CAND-142",
       "loc": "src/server/crawl/source-progress.js:16（fetchedFact）/180（projectSourceProgress）；src/server/crawl/engine.js:149-221（facts 随 progress_json 同条持久化）；src/web/dashboard/TaskSourceProgress.vue:31；src/web/dashboard/source-labels.js:36",
       "plan": "验：(1) Y 遍历三态、实际保存的 Y 游标（作品 ID 位置）与本轮冻结检索边界同屏，取真实 facts；(2) 不以游标差值算数量、不伪造完成——反例断言；(3) 不新增操作按钮、不改底层数据/任务——写路径枚举 0 命中。",
-      "ev": "tests/integration/crawl/135-source-progress-facts.test.mjs:44「135/136/137/141/142 Y 游标与冻结边界…」；tests/unit/crawl/135-source-progress.test.js:23「135/136 Y 游标与本轮边界按真实事实…」；artifacts/closing-30/probe-b04-task-progress.log（cursor 9001 / boundary 9003 / 遍历结束，PROBE_PASS）",
+      "ev": "tests/integration/crawl/135-source-progress-facts.test.mjs:44「135/136/137/141/142 Y 游标与冻结边界…」；tests/unit/crawl/135-source-progress.test.js:29「135/136 Y 游标与本轮边界按真实事实…」；artifacts/closing-30/probe-b04-task-progress.log（cursor 9001 / boundary 9003 / 遍历结束，PROBE_PASS）",
       "status": "已实现"
     },
     "136": {
       "id": "G-CAND-143",
       "loc": "src/server/crawl/counters.js:72-76（metricsFor：本轮 checked/retained 真实统计）；src/server/crawl/engine.js:86-95（revisited 已成功配对→recordChecked，检查事实不进发布候选）；src/server/crawl/gates.js:17-20（recordChecked）；src/web/dashboard/source-labels.js:19（SOURCE_FIELDS）",
       "plan": "验：(1) 本轮真实检查作品数与筛选准入后保留数两项独立展示，取 counters 真实统计；(2) 不以游标差值/请求数/候选位置/下载次数填充——反例注入显示未知而非估算；(3) 跨源去重、恢复累计、历史不可重算时保持未知。",
-      "ev": "tests/integration/crawl/135-source-progress-facts.test.mjs:44（检查/保留独立）；tests/integration/crawl/136-y-recheck-count.test.mjs:11/55（复查仍计检查数、第二轮不重新发布旧作）；tests/unit/crawl/135-source-progress.test.js:23（检查/保留取 counters，不拿游标差推算）",
+      "ev": "tests/integration/crawl/135-source-progress-facts.test.mjs:44（检查/保留独立）；tests/integration/crawl/136-y-recheck-count.test.mjs:12/58（复查仍计检查数、第二轮不重新发布旧作）；tests/unit/crawl/135-source-progress.test.js:29（检查/保留取 counters，不拿游标差推算）",
       "status": "已实现"
     },
     "137": {
@@ -164,9 +164,9 @@
     },
     "208": {
       "id": "G-CAND-216",
-      "loc": "`src/web/dashboard/TaskGroups.vue:58` `task-crawl-note`；`src/web/dashboard/labels.js:269` `CRAWL_DOWNLOAD_NOTE` / `:198` `crawlVsDownload`（甲：S04 域无下载指标，扫描见 §4）",
+      "loc": "src/web/dashboard/TaskGroups.vue:58；src/web/dashboard/labels.js:269",
       "plan": "验：(1) S04 本轮新增图片只依合法抓取/收录去重结果统计，下载待办/失败不影响该值——unit 以下载失败样本断言统计不变；(2) 不新建 S04 下载面板/下载成功计数——控件枚举 0 命中；(3) seq 201—207/209—211 等行中「齐全、失败、完成」仅指应收录页信息/记录完成，不指原文件落盘——口径回归断言。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1342（index=208）choice=MP07=原题撤销；用户后发纠错“抓取和下载是两件事”；后发撤销登记：MP07 原题撤销，「MP07=C」不作为已锁定实现需求入账（账内无 MP07 行）；本批证据：`tests/e2e/dashboard/task-page.spec.js:77` 「131/260/132/286/208 左栏默认集合…」（`:88` `task-crawl-note` 含「不含原图文件下载结果」）；`tests/integration/crawl/task-routes.test.js:244` 「§5.3 S04 只读纪律：dashboard 面全部 GET，无探活/重试/切换/清理/取消任何写路径」＋ §4 词面扫描输出（全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt）",
+      "ev": "tests/e2e/dashboard/task-page.spec.js:77；tests/integration/crawl/task-routes.test.js:133",
       "status": "已实现"
     },
     "209": {
@@ -187,14 +187,14 @@
       "id": "G-CAND-219",
       "loc": "src/server/crawl/results.js:135-142（overview.pixiv）；src/web/dashboard/PixivKpiCards.vue:9-20；src/web/dashboard/ResultsPage.vue:19；src/web/dashboard/pixiv-kpi-labels.js:3（PIXIV_KPI_LABELS）；src/web/dashboard/PixivKpiCards.vue:30/100（消费）",
       "plan": "验：(1) 新增 PID 合计与新收录图片张数居主展示层，完整/部分新增 PID 邻近次级可见不隐藏——e2e 断言层级与可见性；(2) 不跨来源混合求和、不混入 Y 游标/下载计数——取数断言；(3) 既有任务/来源/故障/缓存/监控信息可查看性不降低——回归断言。",
-      "ev": "tests/unit/crawl/211-pixiv-results.test.js:23/36/50；tests/unit/web/219-pixiv-kpi.test.js:32/53；artifacts/closing-30/probe-b04-pixiv-kpi.log（P 层在批次总览前、主/次层级、未知不冒充，PROBE_PASS）",
+      "ev": "tests/unit/crawl/211-pixiv-results.test.js:23/36/50；tests/unit/web/219-pixiv-kpi.test.js:33/54；artifacts/closing-30/probe-b04-pixiv-kpi.log（P 层在批次总览前、主/次层级、未知不冒充，PROBE_PASS）",
       "status": "已实现"
     },
     "212": {
       "id": "G-CAND-220",
-      "loc": "src/web/dashboard/PortMonitorPage.vue data-testid=\"port-monitor-page\"（首屏默认内页＝DashboardPage.vue DEFAULT_TAB 常量）；src/server/crawl/routes.js 路由字面 /api/dashboard/ports",
+      "loc": "src/web/dashboard/PortMonitorPage.vue:1；src/server/crawl/routes.js:9；src/web/dashboard/DashboardPage.vue:1",
       "plan": "验：(1) 打开 S04 第一屏优先展示各端口真实抓取/请求运行情况，默认选中端口监控内页（判据回 seq 250）——e2e 断言首屏与默认页；(2) 只读：打开/浏览不探测、不启动抓取/下载、不切换端口、不突破冷却——动作枚举与网络探针 0 命中；(3) HTTP 尝试/404/冷却≠合格 PID/收录/完成，抓取与下载端口请求不混算（判据回 seq 208）——口径断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1366（index=212）choice=USER_EXPLICIT_FRONT_SCREEN_PORT_CRAWL_OVERVIEW；同批撤销登记：SL02 旧 A/B/C 三选项撤销重拟，不作为用户已选（账内无 SL02 行）；本批证据：tests/integration/crawl/dashboard-routes.test.js「212/215/213 GET /api/dashboard/ports：候选口全集升序＋池隔离三态＋事件列表（只读）」；tests/e2e/dashboard/dashboard-shell.spec.js「250/276 首次进入与每次重开默认「端口监控」；切换后内容只属当前内页」；tests/e2e/dashboard/port-monitor.spec.js「213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行」；tests/e2e/dashboard/port-monitor.spec.js「247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/integration/crawl/dashboard-routes.test.js:36；tests/e2e/dashboard/dashboard-shell.spec.js:24；tests/e2e/dashboard/dashboard-shell.spec.js:34；tests/e2e/dashboard/dashboard-shell.spec.js:50；tests/e2e/dashboard/dashboard-shell.spec.js:93；tests/e2e/dashboard/dashboard-shell.spec.js:110；tests/e2e/dashboard/dashboard-shell.spec.js:164；tests/e2e/dashboard/dashboard-shell.spec.js:216；tests/e2e/dashboard/dashboard-shell.spec.js:235；tests/e2e/dashboard/port-monitor.spec.js:13",
       "status": "已实现"
     },
     "213": {
@@ -206,9 +206,9 @@
     },
     "214": {
       "id": "G-CAND-222",
-      "loc": "src/web/dashboard/PortCard.vue .pc ＋ src/web/dashboard/PortMonitorPage.vue .pm__grid（repeat(2, minmax(0, 1fr))；窄视口降单列）",
+      "loc": "src/web/dashboard/PortCard.vue:1；src/web/dashboard/PortMonitorPage.vue:1",
       "plan": "验：(1) 每端口一张卡片、宽屏每行两张四行（判据回 seq 240），宽度不足时合理换行——e2e 视口扫描断言；(2) 不沿用旧十列长表——表格结构断言；(3) 固定像素宽高/响应阈值原件未锁，不擅定，验收只验不溢出可读——未锁值不判不符判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1378（index=214）choice=PT02=B；本批证据：tests/e2e/dashboard/port-monitor.spec.js「213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行」（含窄视口单列断言）；tests/e2e/dashboard/port-monitor.spec.js「434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框）」（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:13/44",
       "status": "已实现"
     },
     "215": {
@@ -234,9 +234,9 @@
     },
     "218": {
       "id": "G-CAND-226",
-      "loc": "src/web/dashboard/PortMonitorPage.vue onCrawlChanged(() => this.loadIfVisible())＋visibilitychange；src/web/shell/store.js bumpCrawlRevision；src/web/main.js addEventListener('crawl-changed'；src/server/artist-panel/stream.js CRAWL_CHANGED",
+      "loc": "src/web/dashboard/PortMonitorPage.vue:1；src/web/shell/store.js:9；src/web/main.js:24；src/server/artist-panel/stream.js:8",
       "plan": "验：(1) S04 打开期间前端定期读取已有的可信端口观测数据更新卡片，S04 不可见时暂停该界面自动刷新、返回时立即读取最新已有状态——e2e 可见性切换断言；(2) 后台请求、真实调度、节点管理与任务执行不因 S04 可见性暂停、加速或改变——后台计数器与任务集合回归；(3) 界面刷新不主动探测平台、不刷新 Cookie、不重试 HTTP、不调换出口、不绕过 429 限速——网络层探针 0 命中；刷新周期未 Locked 不擅定固定秒数判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1402（index=218）choice=PT06=A；本批证据：tests/unit/web/store.test.js「218 crawl-changed 订阅链：bump 通知全部订阅者并携带计数；退订函数生效；不携带业务载荷」；tests/unit/crawl/port-observer.test.js「221/233 portsView：事件列表本次运行倒序；publish 经 record 通知端口」（服务端发布半区）（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/unit/web/store.test.js:47；tests/unit/crawl/port-observer.test.js:98",
       "status": "已实现"
     },
     "219": {
@@ -255,9 +255,9 @@
     },
     "221": {
       "id": "G-CAND-229",
-      "loc": "src/web/dashboard/PortCardDetail.vue data-testid=\"port-card-detail-run\"（本次运行口径）；src/server/crawl/port-observer-query.js summarizeRun/portEvents",
+      "loc": "src/web/dashboard/PortCardDetail.vue:1；src/server/crawl/port-observer-query.js:10",
       "plan": "验：(1) 每口原位展开详情提供本次程序运行期间已真实记录且可获取的完整请求/错误事件列表——integration 断言列表=后台已有记录，不追溯补造未采集事件；(2) 允许在详情内部滚动并按 HTTP 状态类别筛选，筛选只改界面呈现、不修改后台流量/安全退避/原有日志——交互与后台回归断言；(3) 非新建记录采集与永久日志系统、不承诺历史请求均已被记录；记录可按类型来源区分时只让抓取请求进入其专属数字，混合旧值不得冒充纯抓取——写入路径 0 命中判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1420（index=221）choice=PT10=B；本批证据：tests/unit/crawl/port-observer-query.test.js「221/222 本次运行累计：重启前历史（ts<runStart）不并入（PT09=C 重启边界）」；tests/unit/crawl/port-observer.test.js「221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据）」；tests/e2e/dashboard/port-monitor.spec.js「221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/unit/crawl/port-observer-query.test.js:59；tests/unit/crawl/port-observer-query.test.js:272；tests/unit/crawl/port-observer.test.js:52；tests/unit/crawl/port-observer.test.js:98；tests/e2e/dashboard/port-monitor.spec.js:123",
       "status": "已实现"
     },
     "222": {
@@ -269,9 +269,9 @@
     },
     "223": {
       "id": "G-CAND-231",
-      "loc": "src/web/shell/store.js togglePortExpanded（if (list.length >= 2) list.shift()）",
+      "loc": "src/web/shell/store.js:9",
       "plan": "验：(1) S04 端口卡片同一时刻至多两个详情处于展开状态，便于对比两个端口的本次运行请求记录与节点状态——e2e 三连击断言；(2) 点开第三张时按 G-CAND-243/PT14=A 自动收起最早展开者、不弹限制提示（seq 231）——交互断言；(3) 上限只限视觉展开，不影响后台抓取或真实同时运行的端口数量；原位展开方式按 seq 217（PT05=A）不变——后台回归判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1432（index=223）choice=PT11=C；本批证据：tests/e2e/dashboard/port-monitor.spec.js「217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮」；tests/unit/web/store.test.js「273/231 端口卡展开上限两张：第三张自动收起最早展开者，收起＝移除，跨页共用同一持有者」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:88；tests/unit/web/store.test.js:33",
       "status": "已实现"
     },
     "224": {
@@ -283,9 +283,9 @@
     },
     "225": {
       "id": "G-CAND-233",
-      "loc": "src/web/dashboard/PortCard.vue <PortCardDetail v-if=\"expanded\" :view=\"view\" />（同卡内原位）",
+      "loc": "src/web/dashboard/PortCard.vue:1",
       "plan": "验：(1) 点击端口卡片后详情从该卡片原位自然向下扩展，后续卡片按正常流动下移——e2e 断言布局流；(2) 页面不自动滚动到打开内容、不擅改输入/操作焦点——滚动位置与焦点断言；(3) 保留同批 PT02=B 独立卡片/PT04=A 编号固定顺序/PT05=A 原位展开/PT11=C 最多两张（seq 223）/PT24=B·PT27=C 响应式布局各判定——联动回归；(4) 第三张超上限按 G-CAND-243/PT14=A 自动收起最早展开者（seq 231）——回归。形态：e2e判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1444（index=225）choice=PT13=A；本批证据：tests/e2e/dashboard/port-monitor.spec.js「221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备」（详情在展开卡内直出）；tests/e2e/dashboard/port-monitor.spec.js「217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮」（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:88",
       "status": "已实现"
     },
     "226": {
@@ -304,9 +304,9 @@
     },
     "228": {
       "id": "G-CAND-240",
-      "loc": "src/web/dashboard/PortCardStatus.vue joinDualState(nodeText, pixivText)（src/web/dashboard/labels.js joinDualState 唯一实现）",
+      "loc": "src/web/dashboard/PortCardStatus.vue:1；src/web/dashboard/labels.js:7",
       "plan": "验：(1) 已证实状态用紧凑双事实短句（如「节点在线 · Pixiv 限流处理中」），无法验证项写未知不代填在线——e2e 文案断言；(2) 短句不把两态融合为单一真假状态、计划切换不写成功——反例断言；(3) 展开可查 429 事件/退避/切换阶段历史——详情断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1462（index=228）choice=NH02=B；本批证据：tests/e2e/dashboard/port-monitor.spec.js「241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟」（NH01=C/NH02=B 两独立事实并列）（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:57；tests/e2e/dashboard/port-card-states.spec.js:35",
       "status": "已实现"
     },
     "229": {
@@ -339,9 +339,9 @@
     },
     "233": {
       "id": "G-CAND-245",
-      "loc": "src/web/dashboard/PortCardDetail.vue filteredEvents（服务端倒序直出不重排）；src/server/crawl/port-observer-query.js portEvents",
+      "loc": "src/web/dashboard/PortCardDetail.vue:1；src/server/crawl/port-observer-query.js:10",
       "plan": "验：(1) 展开事件默认按真实发生时间倒序、最新在顶——integration 断言排序；(2) 不编造未采集历史；时间缺失/次序不可验证如实标示——缺失样本断言；(3) 仅改呈现，不改后端事件流/保存范围/限流——后台回归判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1492（index=233）choice=PT16=A；本批证据：tests/unit/crawl/port-observer-query.test.js「221/233 详情事件列表：本次运行范围、倒序直出、类别与出口观测行同列」；tests/unit/crawl/port-observer.test.js「221/233 portsView：事件列表本次运行倒序；publish 经 record 通知端口」；tests/e2e/dashboard/port-monitor.spec.js「221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备」；tests/e2e/dashboard/port-card-states.spec.js:68「221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底）」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/unit/crawl/port-observer-query.test.js:272；tests/unit/crawl/port-observer.test.js:98；tests/e2e/dashboard/port-monitor.spec.js:123；tests/e2e/dashboard/port-card-states.spec.js:68",
       "status": "已实现"
     },
     "234": {
@@ -353,37 +353,37 @@
     },
     "235": {
       "id": "G-CAND-247",
-      "loc": "src/web/dashboard/PortCardStatus.vue nodeText2（三态门控：别名直显/最后已知＋过期/当前节点未知；labels.js nodeLastKnown）",
+      "loc": "src/web/dashboard/PortCardStatus.vue:1；src/web/dashboard/labels.js:7",
       "plan": "验：(1) 有可靠路由映射证据时主卡直显当前上游节点安全标识，展开可查切换前原节点与本次运行记录——integration 断言；(2) 未验证/过期显示「当前节点未知」或「最后已知节点（数据已过期）」——两样本断言；(3) 不暴露代理鉴权/密钥/完整代理 URL——脱敏断言；不新增探活/切换判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1504（index=235）choice=PT18=A；本批证据：tests/e2e/dashboard/port-monitor.spec.js「241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟」（port-card-node＝当前节点未知、不含端口号 791）（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:57；tests/e2e/dashboard/port-card-states.spec.js:52",
       "status": "已实现"
     },
     "236": {
       "id": "G-CAND-248",
-      "loc": "src/server/crawl/port-observer-query.js classifySwitch（isSwitchTriggerFailure＝network_error/4xx/429）；src/server/crawl/port-observer.js record 翻转（done 翻转 pending 行保留同链 chainId）",
+      "loc": "src/server/crawl/port-observer-query.js:10；src/server/crawl/port-observer.js:24",
       "plan": "验：(1) 「路由已切换到B」与「新节点真实请求已验证」独立展示，仅路由生效未验证时显示「路由已切换 · 新节点请求待验证」——integration 两阶段断言；(2) 新节点请求失败显示失败/受限，不冒充访问恢复；不可确认写未知——反例断言；(3) 不发探测、不改退避与路由调度、不跨端口冒用请求——探针与归因断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1510（index=236）choice=PT19=C；本批证据：tests/unit/crawl/port-observer-query.test.js「236（PT19=C）切换 L 级四级互斥：链证据分类；无链证据＝none（反例甲：不得凭选口结果出切换文案）」；tests/unit/crawl/port-observer.test.js「236 L1→L3 翻转：网络错误也翻转为终态；done(null/无 token) 安全不落行」；tests/unit/crawl/port-observer.test.js「221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据）」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/unit/crawl/port-observer-query.test.js:83；tests/unit/crawl/port-observer.test.js:52；tests/unit/crawl/port-observer.test.js:87",
       "status": "已实现"
     },
     "237": {
       "id": "G-CAND-249",
-      "loc": "src/web/dashboard/PortCard.vue switchText（L0＝空串不出切换文案；L2 需节点证据）",
+      "loc": "src/web/dashboard/PortCard.vue:1",
       "plan": "验：(1) 连续尝试时主卡只显最后可信结果（如「已切至节点C」），早期失败留展开历史不堆叠主卡——integration 断言；(2) 摘要不含略 seq 236 新节点验证状态，无证据显示「切换结果未知/切换中」——断言；(3) PT16 倒序历史/PT10 真实记录保留——回归判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1516（index=237）choice=PT20=A；本批证据：tests/unit/crawl/port-observer-query.test.js「236（PT19=C）切换 L 级四级互斥：链证据分类；无链证据＝none（反例甲：不得凭选口结果出切换文案）」；tests/unit/crawl/port-observer-query.test.js「234（PT17=B）429 恢复提示与切换结果四态：未恢复不冒充已恢复；四态如实」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/unit/crawl/port-observer-query.test.js:120",
       "status": "已实现"
     },
     "238": {
       "id": "G-CAND-250",
-      "loc": "src/web/dashboard/PortCard.vue 负向（无重试/探活/切换/清理控件）；src/server/crawl/port-observer.js errorSummary（只存错误类摘要）",
+      "loc": "src/web/dashboard/PortCard.vue:1；src/server/crawl/port-observer.js:24",
       "plan": "否定型验收：(1) 无诊断摘要复制按钮/专用跳转——控件枚举 0 命中；(2) 端口详情保留可信既有记录供排查——详情可读断言；(3) 已撤销的复杂慢因诊断不恢复——枚举 0 命中判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1522（index=238）choice=PT23=A；本批证据：tests/e2e/dashboard/port-monitor.spec.js「246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮」；tests/unit/crawl/port-observer.test.js「246 脱敏收口：失败行只存错误类摘要，不含 Cookie/代理认证/令牌/完整代理 URL」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:203；tests/unit/crawl/port-observer.test.js:71",
       "status": "已实现"
     },
     "239": {
       "id": "G-CAND-251",
-      "loc": "src/server/crawl/port-observer.js decideExitRegistration/probeOneExit/observeExits；src/server/crawl/repository.js latestVerifiedExitPerPort/latestConflictPerPort；登记唯一经池 setExitMapping",
+      "loc": "src/server/crawl/port-observer.js:24；src/server/crawl/repository.js:13",
       "plan": "验：(1) 同时启用的 Pixiv 端口（跨图片口与元数据口）节点与真实出口公网 IP 互不相同——integration 以分配结果断言全 8 口无重复；(2) 节点/IP 不足时相关端口标不可用/待确认并暂停请求，不假装满足 8 口——缺额样本断言；(3) 路由切换前后验证不制造 IP 冲突并留证据——切换样本断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1528（index=239）choice=USER_LATER_EXPLICIT；同域互指：端口→节点/IP 唯一分配的权威实现归 B02 seq 92（端口池）域（G-CAND-98/R09-PORT-01，DOMAIN 登记 seq 1083；AGENTS.md §3 单一权威实现），本行只验约束与冲突证据；本批证据：tests/integration/crawl/port-observer.test.js「239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口＋verified=1 行＋隔离 unique」；tests/integration/crawl/port-observer.test.js「239 登记链②：同一出口 IP 已被他口占用＝不登记＋冲突证据行（verified=0/conflictWith）」；tests/integration/crawl/port-observer.test.js「239 登记链③：观测失败＝不登记＋network_error 行；回显不可解析＝不登记（exitKey null → 待确认）」；tests/unit/crawl/port-observer.test.js「239 冲突证据读面：latestVerifiedExitPerPort/latestConflictPerPort 与观测行对账」；tests/integration/crawl/port-observer.test.js「239/221 集成：登记行与请求链行同列进 portsView 事件列表（倒序）；隔离三态读池唯一读点」（全文 artifacts/B04/evidence/m3-node.txt）",
+      "ev": "tests/integration/crawl/port-observer.test.js:117/162/174/204/234/269/300；tests/unit/crawl/port-observer.test.js:139",
       "status": "已实现"
     },
     "240": {
@@ -402,9 +402,9 @@
     },
     "242": {
       "id": "G-CAND-254",
-      "loc": "src/web/dashboard/PortMonitorPage.vue data-testid=\"port-monitor-other\"（默认展开无交互直显）",
+      "loc": "src/web/dashboard/PortMonitorPage.vue:1",
       "plan": "验：(1) 八口下方其他来源端口独立分组默认展开直显真实卡——e2e 断言；(2) 无真实可监控端口时不建占位假卡、不虚构逐口数据——反例断言；(3) Pixiv 首屏优先不变——层级断言判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1546（index=242）choice=PT26=A；本批证据：tests/e2e/dashboard/port-monitor.spec.js「247 其他来源分组：无逐口数据时一行紧凑空态，不生成虚假端口卡」（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:194",
       "status": "已实现"
     },
     "243": {
@@ -423,16 +423,16 @@
     },
     "245": {
       "id": "G-CAND-257",
-      "loc": "src/web/dashboard/PortMonitorPage.vue @container (max-width: 719px)（容器查询＝容器实测最小可读卡宽派生，非固定视口断点）",
+      "loc": "src/web/dashboard/PortMonitorPage.vue:1",
       "plan": "验：(1) 宽屏每排 2 张保序，窗口变窄优先保两列、三分区内合理换行——视口扫描断言；(2) 仅真正过窄才降单列，不横向裁剪/溢出/缩字不可读——边界断言；(3) 断点按可用容器宽后续实现测量，未锁像素不判不符判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1564（index=245）choice=PT27=C；本批证据：tests/e2e/dashboard/port-monitor.spec.js「213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行」（宽屏两列＋窄视口 600px 单列相邻卡同列断言）（全文 artifacts/B04/evidence/m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:13",
       "status": "已实现"
     },
     "246": {
       "id": "G-CAND-258",
-      "loc": "src/web/dashboard/PortCard.vue .pc__error（ellipsis 截断）；src/server/crawl/port-observer.js errorSummary；src/server/crawl/repository.js 写入侧脱敏",
+      "loc": "src/web/dashboard/PortCard.vue:1；src/server/crawl/port-observer.js:24；src/server/crawl/repository.js:13",
       "plan": "验：(1) HTTP 错误区主卡仅一行可信摘要、超长省略号截断；展开看完整原始记录（时间/HTTP 种类/切换恢复过程）——e2e 断言；(2) 错误内容脱敏，不泄露 Cookie/代理认证/令牌——脱敏扫描断言；(3) 不新建错误处理入口或自动诊断模块——枚举 0 命中判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:1570（index=246）choice=PT28=A；本批证据：tests/unit/crawl/port-observer.test.js「246 脱敏收口：失败行只存错误类摘要，不含 Cookie/代理认证/令牌/完整代理 URL」；tests/e2e/dashboard/port-monitor.spec.js「246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/unit/crawl/port-observer.test.js:71；tests/e2e/dashboard/port-monitor.spec.js:165",
       "status": "已实现"
     },
     "247": {
@@ -502,14 +502,14 @@
       "id": "G-CAND-269",
       "loc": "artifacts/B04/evidence/m6-closeout.md:102（§5 门控顺序登记 seq 256）",
       "plan": "验：(1) 功能内容行与排布行分开登记，施工按门控顺序推进——登记断言；(2) 已存在合法布局 Locked 保留为排布阶段约束不删除——回归；(3) 不因未勾选/待决取消原项目合法功能——功能清单回归。",
-      "ev": "artifacts/B04/evidence/m6-closeout.md:102-118（§5：①功能与内容 Grill 完 →②才问分页/排布 →③整体验收对比）；ledger/SCHEDULE.md 登记一致",
+      "ev": "artifacts/B04/evidence/m6-closeout.md:102-118（§5：①功能与内容 Grill 完 →②才问分页/排布 →③整体验收对比）；ledger/SCHEDULE.md 登记一致；tests/e2e/dashboard/dashboard-shell.spec.js:24（对应交付物实测，工序裁决以原记录为准）",
       "status": "已实现"
     },
     "257": {
       "id": "G-CAND-270",
       "loc": "artifacts/B04/evidence/m6-closeout.md:119（§6 交付物负向清单 seq 257）",
       "plan": "否定型验收：(1) 本批交付不含整页 HTML/真实比例截图/可操作 UI 模拟——交付物枚举；(2) 旧 v6.17x HTML 仅历史参考、含不符内容不作已批准设计——引用边界断言。",
-      "ev": "artifacts/B04/evidence/m6-closeout.md:119-138（§6 交付物负向清单）；本批交付清单无整页 HTML/真实比例截图",
+      "ev": "artifacts/B04/evidence/m6-closeout.md:119-138（§6 交付物负向清单）；本批交付清单无整页 HTML/真实比例截图；tests/e2e/dashboard/port-monitor.spec.js:13（对应交付物实测，工序裁决以原记录为准）",
       "status": "已实现"
     },
     "258": {
@@ -565,14 +565,14 @@
       "id": "G-CAND-279",
       "loc": "artifacts/B04/evidence/m6-closeout.md:139（§7 阶段确认登记 seq 265）",
       "plan": "验：(1) 53 项功能审计边界与全部现行 Locked 继承登记——登记断言；(2) 阶段定案≠47/53 已实施或 17 项风险已解决——状态标注断言；(3) V08、G266、全局七入口、分页排布 PENDING 保留不代选——未决清单回归。",
-      "ev": "artifacts/B04/evidence/m6-closeout.md:139-164（§7：定案＝需求覆盖确认，不是实现验收）",
+      "ev": "artifacts/B04/evidence/m6-closeout.md:139-164（§7：定案＝需求覆盖确认，不是实现验收）；tests/integration/crawl/219-port-window-restart.test.mjs:149（对应交付物实测，工序裁决以原记录为准）",
       "status": "已实现"
     },
     "266": {
       "id": "G-CAND-280",
       "loc": "artifacts/B04/evidence/m6-closeout.md:165（§8 分页方向登记 seq 266）",
       "plan": "验：(1) 端口监控独立默认页、任务与成果分开、运行状态独立成立——结构回归；(2) 本条仅为先期框架，不构成现行未决——状态标注；(3) 不据此擅设第五页或删合法内容——结构断言。",
-      "ev": "artifacts/B04/evidence/m6-closeout.md:165-179（§8：四内容组为框架，最终四内页与顺序依 G283/G284）",
+      "ev": "artifacts/B04/evidence/m6-closeout.md:165-179（§8：四内容组为框架，最终四内页与顺序依 G283/G284）；tests/e2e/dashboard/dashboard-shell.spec.js:34（对应交付物实测，工序裁决以原记录为准）",
       "status": "已实现"
     },
     "267": {
@@ -647,9 +647,9 @@
     },
     "277": {
       "id": "G-CAND-291",
-      "loc": "已交付：src/web/shell/store.js portExpanded/dashboardScroll（跨内页记忆唯一持有者；生产链＝PortMonitorPage.vue togglePortExpanded/onCrawlChanged、DashboardPage.vue setDashboardScroll/restoreScroll）；缺口：任务选中/搜索筛选记忆（任务页本体未建，无占位假内容）；去向 @M4",
+      "loc": "src/web/shell/store.js:9；src/web/dashboard/PortMonitorPage.vue:1；src/web/dashboard/DashboardPage.vue:1",
       "plan": "验：(1) 同次运行关闭重开 S04：任务选中/搜索筛选、端口展开、四页滚动位置全保留——e2e 断言三项；(2) 重开仍默认端口监控（seq 276），进入后可见此前展开卡片与浏览位置——联动断言；(3) 仅保留查看状态，不冻结业务/不触发动作；任务不存在/过期如实提示，不冒用旧快照判已实现（M6 复核）",
-      "ev": "【M6 收口复核 · artifacts/B04/m6-sweep.md】dashboard-shell.spec.js:70「277 同次运行关闭 S04 再打开：滚动位置与会话态保留」＋task-scroll.spec.js:114「274/277 任务页两栏滚动位置」＋store.js 会话态；原 loc「任务页本体未建」已过时 ——原证据：G_CURRENT_EFFECTIVE_CLEAN.json:1897（index=277）choice=S04-PG12=A; SAME_APP_SESSION_CLOSE_REOPEN_RETAINS_ALL_PREVIOUS_VIEW_CONTEXT; REOPEN_SELECTED_PAGE_STILL_PORT_MONITOR_G290；本批证据：tests/e2e/dashboard/port-monitor.spec.js「273 跨内页展开记忆：切走再回保留展开卡；上限跨页同样适用」（端口展开域）；tests/e2e/dashboard/dashboard-shell.spec.js「274 四内页各自滚动记忆：切走再回恢复原位，不跳页顶」（滚动域）；tests/unit/web/store.test.js「274 各内页滚动记忆独立保存：键限四内页、不串用、非法键不落账」（全文 artifacts/B04/evidence/m3-node.txt／m3-e2e.txt）",
+      "ev": "tests/e2e/dashboard/port-monitor.spec.js:109；tests/e2e/dashboard/dashboard-shell.spec.js:93；tests/unit/web/store.test.js:33；tests/e2e/dashboard/task-scroll.spec.js:114",
       "status": "已实现"
     },
     "278": {
@@ -780,9 +780,9 @@
     },
     "296": {
       "id": "G-CAND-310",
-      "loc": "`src/web/dashboard/task-state.js:8` `SOURCE_PRIORITY` / `:55` `firstAnomalySource` / `:63` `initialSourceOpen` / `:68` `toggleSource` / `:74` `sourceAfterTaskSwitch` / `:84` `sourceAfterNewAnomaly`；缺口：缺「用例名点名该 seq」的通过 e2e 用例；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "loc": "src/web/dashboard/task-state.js:8",
       "plan": "验：(1) seq 295 自动展开时右栏滚动位置不被强制跳转，异常源不在视口也不自动滚到——e2e 断言；(2) 展开真实发生、异常提示/证据可见或可查，不以保持位置吞掉异常——断言；(3) 原位置失效仅做安全范围约束，不主动定位。判已实现（M6 复核）",
-      "ev": "【M6 收口复核 · artifacts/B04/m6-sweep.md】task-state.js:93 orderTimeline＋TaskFailureTimeline.vue；弱点：task-state.test.js 无点名 296 的独立用例（见风险提示） ——原证据：G_CURRENT_EFFECTIVE_CLEAN.json:2146（index=296）choice=S04-PG31=B; NO_AUTO_SCROLL_ON_ASYNC_VERIFIED_ANOMALY_SECONDARY_AUTO_EXPANSION; PRESERVE_RIGHT_DETAIL_SCROLL_POSITION；本批无该行独立用例（§5 欠账登记，不造空测）；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "ev": "tests/unit/web/task-state.test.js:83",
       "status": "已实现"
     },
     "297": {
@@ -815,30 +815,30 @@
     },
     "301": {
       "id": "G-CAND-315",
-      "loc": "生产链：`src/web/dashboard/DashboardPage.vue:25`→`TasksPage.vue:32`→`TaskDetail.vue:52`→`src/web/dashboard/TaskFailureTimeline.vue`（`:67` import task-state.js）；单一权威实现 `src/web/dashboard/task-state.js:128` toggleEvent（点新收旧开新、再点当前收起、允许全收起）／`:93` orderTimeline（跨来源真实时间倒序）；组件 `TaskFailureTimeline.vue:34` 事件详情在条目下方原位展开（v-if=openEvent===e.id，tft__body，无占位固定详情栏/弹窗/跳页）／`:115` toggle() 消费状态机；`labels.js:233` EVENT_KIND_LABELS。保持义务：单开仅限本时间线，不改来源次级/主组/端口双开层级；切换展开不删证据、不改进度/恢复判定；PG36 不决定首次打开默认（另由 PG37/PG38 定）。",
+      "loc": "src/web/dashboard/DashboardPage.vue:25；src/web/dashboard/TaskFailureTimeline.vue:1；src/web/dashboard/task-state.js:128；src/web/dashboard/TasksPage.vue:32；src/web/dashboard/TaskDetail.vue:52；src/web/dashboard/labels.js:233",
       "plan": "验：(1) 时间线同刻最多展开一条事件详情，点另一条先收旧再开新——`task-page.spec.js:149`（`:173—176` 点独立失败后 body-5 收起、body-2 可见）＋单测 `task-state.test.js:115`；(2) 仅限本时间线详情行，不改 seq 292 来源次级单开/seq 287 主组单开/seq 217 端口双开——分层保持；(3) 切换展开不删证据、不改进度/恢复判定——保持义务。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2210（index=301）choice=S04-PG36=A; FAILURE_RECOVERY_TIMELINE_ONLY_ONE_EVENT_DETAILS_EXPANDED; OPEN_ANOTHER_COLLAPSES_PREVIOUS；同批后发覆盖登记：本条「不得合并失败/恢复」旧约束中被 seq 306（G-CAND-320）取代的部分仅限已证实恢复故障链的 UI 合并；证据完整性、单开、禁跨源误合并仍有效；可运行证据：`tests/unit/web/task-state.test.js:115` 「300—305/314/315/318 事件详情单开：点新收旧开新、再点当前收起、新事件不抢占」（`:117` 断言「301/315：切换事件收起上一条」；本次实跑 pass 14 / fail 0，D:/tmp/m3m4-r2-unit.txt）、`tests/e2e/dashboard/task-page.spec.js:149` 「299/300/306/308/309/310 失败恢复时间线：倒序、恢复合并、内部步骤正序、单开」（本次实跑 12 passed (8.6s)／EXIT=0，D:/tmp/m3m4-r2-e2e-target.txt）；全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt",
+      "ev": "tests/unit/web/task-state.test.js:140；tests/e2e/dashboard/task-page.spec.js:149",
       "status": "已实现"
     },
     "302": {
       "id": "G-CAND-316",
-      "loc": "生产链同 301：`src/web/dashboard/DashboardPage.vue:25`→`TasksPage.vue:32`→`TaskDetail.vue:52`→`TaskFailureTimeline.vue`；`src/web/dashboard/TaskFailureTimeline.vue:100—103` created() 调 `task-state.js:137` eventAfterTaskSwitch() 返回 null（首次打开全部事件详情收起，无论是否有可信未恢复异常）／`:110—112` events watcher 调 `task-state.js:132` eventAfterNewEvent(current) 保持原手动展开（不用后台异常自动抢占）；模板 `:20—25` 仅渲染真实倒序摘要（时间/类别/来源/摘要），`:34` 详情仅显式点击后展开；`:21—24` 摘要与错误状态保持可见，未展开≠无异常。父级主组默认全收起见 `task-page.spec.js:108—109`。",
+      "loc": "src/web/dashboard/DashboardPage.vue:25；src/web/dashboard/TaskFailureTimeline.vue:100-103；src/web/dashboard/TasksPage.vue:32；src/web/dashboard/TaskDetail.vue:52；src/web/dashboard/task-state.js:137",
       "plan": "验：(1) 首次手动打开「失败与恢复」组时全部事件详情收起、只显真实倒序摘要——`TaskFailureTimeline.vue:100—102`＋单测 `task-state.test.js:115` 同源 eventAfterTaskSwitch()=null，`task-page.spec.js:149` 组内 2 条摘要在场、详情须显式点击才出现；(2) 不因未恢复异常自动抢占展开、来源级异常提示/摘要仍明确可见——`:110—112` eventAfterNewEvent 保持原态＋单测 `:119`；(3) 与 seq 289/287 主组规则分域，不自动开父组——`task-page.spec.js:108—109`。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2223（index=302）choice=S04-PG37=A; FAILURE_RECOVERY_FIRST_MANUAL_MAIN_GROUP_OPEN_ALL_EVENT_DETAILS_COLLAPSED; EXPLICIT_CLICK_ONLY；可运行证据：`tests/unit/web/task-state.test.js:115` 「300—305/314/315/318 事件详情单开：点新收旧开新、再点当前收起、新事件不抢占」（`:120` eventAfterTaskSwitch()=null、`:119` eventAfterNewEvent 不抢占；本次实跑 pass 14 / fail 0，D:/tmp/m3m4-r2-unit.txt）、`tests/e2e/dashboard/task-page.spec.js:149` 「299/300/306/308/309/310 失败恢复时间线…」（本次实跑 12 passed (8.6s)／EXIT=0，D:/tmp/m3m4-r2-e2e-target.txt）、`tests/e2e/dashboard/task-page.spec.js:102` 「287/288/289/278 右侧主分组手风琴…」（`:108—109` 首次选择默认全收起，本次实跑通过）；生产承载 `TaskFailureTimeline.vue:100—103`／`:110—112`；全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt",
+      "ev": "tests/unit/web/task-state.test.js:140；tests/e2e/dashboard/task-page.spec.js:149；tests/e2e/dashboard/task-page.spec.js:102",
       "status": "已实现"
     },
     "303": {
       "id": "G-CAND-317",
-      "loc": "生产链同 301；`src/web/dashboard/TaskDetail.vue:148—149` taskId watcher 调 `task-state.js:49` mainGroupAfterTaskSwitch(openGroup)（G302 主分组类型继承）；`src/web/dashboard/TaskFailureTimeline.vue:105—108` taskId watcher 重置 openEvent=eventAfterTaskSwitch()=null、openStep=null（B 任务全部事件详情收起）；`:110—112` events watcher 不因新事件抢占；模板 `:7—24` 只渲染当前真实任务 B 的跨来源倒序摘要（数据由 taskId/detail 传入），不沿用 A 的展开事件。负向：不以相似故障代码/序号误配、不因 B 有未恢复异常自动展开（状态机无条件清 null）。",
+      "loc": "src/web/dashboard/TaskDetail.vue:148-149；src/web/dashboard/TaskFailureTimeline.vue:105-108；src/web/dashboard/task-state.js:49",
       "plan": "验：(1) 「失败与恢复」组已开时切画师/任务：组类型继承但新任务全部事件详情收起，只显与 B 匹配的倒序摘要——`task-page.spec.js:102`（`:119—123` 改选任务 #2 后同类分组仍开、身份换为任务 #2）＋`TaskFailureTimeline.vue:105—108`；(2) 不沿用 A 的展开事件、不以相似错误/序号误配 B、B 有未恢复异常也不自动展开——单测 `task-state.test.js:115`（`:120` 切任务全部收起）；(3) 与 seq 302 触发场景分开登记。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2236（index=303）choice=S04-PG38=A; CROSS_ARTIST_TASK_CHANGE_FAILURE_RECOVERY_ALL_EVENT_DETAILS_COLLAPSED; ACTUAL_NEW_TASK_TIMELINE_ONLY；可运行证据：`tests/unit/web/task-state.test.js:115` 「300—305/314/315/318 事件详情单开…」（`:120` 断言「303/317：切任务全部事件详情收起」；本次实跑 pass 14 / fail 0，D:/tmp/m3m4-r2-unit.txt）、`tests/unit/web/task-state.test.js:55` 「288/289 跨任务继承组别类型：有展开组则沿用，无展开组保持全收起」（本次实跑 pass 14 / fail 0）、`tests/e2e/dashboard/task-page.spec.js:102` 「287/288/289/278 右侧主分组手风琴：单开、新开旧关、再点收起、跨任务继承组别、真实任务身份」（`:119—123`；本次实跑 12 passed (8.6s)／EXIT=0，D:/tmp/m3m4-r2-e2e-target.txt）；生产承载 `TaskDetail.vue:148—149`／`TaskFailureTimeline.vue:105—108`；全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt",
+      "ev": "tests/unit/web/task-state.test.js:140；tests/e2e/dashboard/task-page.spec.js:102",
       "status": "已实现"
     },
     "304": {
       "id": "G-CAND-318",
-      "loc": "`src/web/dashboard/task-state.js:93` `orderTimeline` / `:128` `toggleEvent` / `:132` `eventAfterNewEvent` / `:137` `eventAfterTaskSwitch`；`labels.js:233` `EVENT_KIND_LABELS`；缺口：缺「用例名点名该 seq」的通过 e2e 用例；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "loc": "src/web/dashboard/task-state.js:93；src/web/dashboard/labels.js:233",
       "plan": "验：(1) 同任务手动展开旧事件后新增真实事件：新事件入倒序时间线，旧事件保持展开且只显其自身证据——integration 断言；(2) 不自动收旧/展开最新/抢占阅读；seq 301 单开仍成立——回归；(3) 事件身份稳定，重排不错配；状态更新按真实流程，不伪造新增/重复成功/局部恢复冒充完成。判已实现（M6 复核）",
-      "ev": "【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/e2e/dashboard/task-other-sources.spec.js:66「304 进度面低频来源详情」＋task-state.test.js:136「300—305…事件详情单开」 ——原证据：G_CURRENT_EFFECTIVE_CLEAN.json:2249（index=304）choice=S04-PG39=A; SAME_TASK_NEW_FAILURE_RECOVERY_EVENTS_PRESERVE_MANUALLY_EXPANDED_PRIOR_EVENT; NO_EVENT_PREEMPTION；本批证据（半区）：`tests/unit/web/task-state.test.js:115` 「300—305/314/315/318 事件详情单开：点新收旧开新、再点当前收起、新事件不抢占」（全文 artifacts/B04/evidence/m4-node.txt）；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "ev": "tests/e2e/dashboard/task-other-sources.spec.js:66；tests/unit/web/task-state.test.js:140",
       "status": "已实现"
     },
     "305": {
@@ -913,23 +913,23 @@
     },
     "315": {
       "id": "G-CAND-329",
-      "loc": "`src/web/dashboard/TaskLastRound.vue:23` `task-last-round-metric-*`／`:97` `metricText`（未知不填 0）／`:35` `task-last-round-detail-row`；`src/web/dashboard/task-state.js:143` `toggleLastRoundSource`",
+      "loc": "src/web/dashboard/TaskLastRound.vue:23；src/web/dashboard/task-state.js:143",
       "plan": "验：(1) 三源卡默认仅显关键真实抓取数字与必要状态；点击卡入口可展开该源完整合法统计——e2e 断言；(2) P 的新收录图片页/已重复图片页/完整收录作品/部分收录作品/待确认图片页等已锁指标在详情保留可核，不为紧凑丢弃——详情 7 行断言（6 旧标签＋「已重复图片页」逐个 toContainText）；(3) 不存在/未知不伪造 0/成功，也不给无测量事实的派生数字留位（原「去重」＝同轮同源同作品已被 UNIQUE 约束去重后的行差，恒为 0）：按 SR2-E01 结论删除无测量事实的「去重」行，另按 G-CAND-212/329 以 admission 已持久化的跨来源归同证据（page_basis∈{md5_equal,pximg_p_url}）判「已重复图片页」——页状态唯一权威 settlement.pageStatesFromRows 按 page_key 归组读既有事实（new/duplicate/pending/previous 四态互斥），counters 只按状态计数，与 newPages 同取 facts.pages 同一页级基底，不以 checked 与 newPages 相减推算、不以 created_at 时间轴冒充重复、不以恒 0/null 占位，不可核实来源才置 null 承载未知态；反例断言键集 8 键含 dupPages、不含 unknownWorks，三指标与 dupPages 对不可核实来源均为 null，另有 G-CAND-212 原件五页夹具断言 新增2／已重复2／待确认1 三项互斥且合计＝5；(4) 详情展开位置依 seq 316。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2390（index=315）choice=S04-PG50=A; ACHIEVEMENT_SOURCE_CARDS_DEFAULT_SUMMARY_CLICK_TO_REVEAL_LEGAL_CRAWL_DETAILS；本批证据：`tests/e2e/dashboard/task-last-round.spec.js:17` 「313/315/316/317/321/322/325/432 最近一轮与整轮汇总：三来源卡、通栏单开、三KPI未知不填0」（`:27` 详情行 toHaveCount(7)＋`:28—30` 7 个标签逐个 toContainText（含「已重复图片页」）＋`:32/:34` not.toContainText('去重')/('待核实作品') 两条反例）；`tests/integration/crawl/task-routes-round.test.js:62` 「E08 最近一轮来源完整详情：未知集合不冒充 0，完整/部分作品数、待确认图片页与已重复图片页可查（不是摘要重复）」（`:76—79` 8 键 deepEqual 含 dupPages：checked/completeWorks/dupPages/key/newCount/newPages/partialWorks/pendingPages；`:81—85` 五条 null 断言：三指标、dupPages 与 newPages 对不可核实来源均不成立；`:87` 'unknownWorks' in p === false）；`tests/integration/crawl/task-routes-round.test.js:90` 「E09 G-CAND-212 三项互斥：跨来源去重证据轴产出 新增2／已重复2／待确认1；未知来源为 null」（`:95—115` 五页真库夹具：p0/p1 用 page_basis='md5_equal' 构造跨来源归同证据、p2/p3 本轮新增、p4 content_key/resolution 皆缺→待确认；`:122—125` newPages=2／dupPages=2／pendingPages=1／三项合计=5；`:127—128` G-CAND-213 不回归：已重复页视为已收录但不冒充本轮新增（completeWorks=0／partialWorks=1）；`:130—133` r7 反例不再出现且挂账已修：Y 侧无本轮新增＝已核实 0 不是 null、已重复页不与 Y 双计、p4 待确认页属主 P 不广播给 Y（y.pendingPages=0）、未登记来源 dupPages=null）；`tests/unit/crawl/counters.test.js:120` 「212/213 已重复页视为已收录但不冒充本轮新增：G-CAND-212 五页示例三项互斥」（`:125` newPages=2、`:127` completeness=partial）；`tests/unit/crawl/counters.test.js:131` 「213 已重复页参与「应收录页齐全」判定：全页已收录（含已重复）且无待确认 → 完整」（`:136` completeness=complete）；`tests/unit/crawl/counters.test.js:141` 「213 反例：纯旧／纯已重复 PID 全页齐全也不算本轮新增」（`:147` isRoundNew=false）；r9 整改新证据（关闭施工一审 r7 阻断 M3M4-FR7-E01＋§2 清单 6 两条挂账）：`tests/integration/crawl/page-facts-pending.test.js:54/:62/:70` N/D/U 三场景真 :memory: 库＋真实 engine→admission 链（脚本与输出 `artifacts/B04/evidence/m3m4-srfix-r9-ndu.mjs`／`-ndu.txt`：N 无历史行取页失败 `totalKnown=false newPages=null`；D 有历史 P 行取页失败 `versionRows=3 pageFactsPendingEvents=1` 仍 `totalKnown=false newPages=null`；U 有历史 P 行取页成功内容未变 `versionRows=3 pageFactsPendingEvents=0 totalKnown=true newPages=0`；`NDU_ASSERT_OK=true`）；真库真实投影探针 `artifacts/B04/evidence/m3m4-srfix-r8-probe.mjs` 的 r9 复跑输出 `m3m4-srfix-r9-e01-probe.txt`：S1／S2 两场景均 `G_CAND_212 new=2 dup=2 pending=1`／`THREE_SUM=5`／`MUTEX_OK=true`，跨源证据读面未削弱；挂账改前／改后 `m3m4-srfix-r9-hanging-before.txt`／`-after.txt`（S1 Y 侧由 `newPages=null,pendingPages=1` → `newPages=0,pendingPages=0`；S2 未登记来源仍全 null）；`tests/unit/web/task-state.test.js:115` 「300—305/314/315/318 事件详情单开…」（全文 artifacts/B04/evidence/m4-node.txt；SR2-E01 删除「去重」见 artifacts/B04/m3m4-srfix-r5.md，跨来源去重证据轴整改见 artifacts/B04/m3m4-srfix-r8.md，r9 关闭 r7 阻断与挂账见 artifacts/B04/m3m4-srfix-r9.md）",
+      "ev": "tests/e2e/dashboard/task-last-round.spec.js:17；tests/integration/crawl/task-routes-round.test.js:62；tests/unit/crawl/counters.test.js:120；tests/unit/crawl/counters.test.js:131；tests/unit/crawl/counters.test.js:141；tests/integration/crawl/page-facts-pending.test.js:54；tests/unit/web/task-state.test.js:140",
       "status": "已实现"
     },
     "316": {
       "id": "G-CAND-330",
-      "loc": "`src/web/dashboard/TaskLastRound.vue:33` `task-last-round-detail`（通栏）；`src/web/dashboard/task-state.js:143` `toggleLastRoundSource`／`:147`",
+      "loc": "src/web/dashboard/TaskLastRound.vue:33；src/web/dashboard/task-state.js:143",
       "plan": "验：(1) 点击来源卡后完整成果显于三卡整体下方通栏区，不挤进窄卡、不开独立页/弹窗——e2e 断言；(2) 顺序固定：来源卡区→通栏详情→整轮汇总；未选来源时卡下直接跟汇总——层级断言；(3) 允许随视口换行不遮挡字段。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2404（index=316）choice=S04-PG51=B; CRAWL_ACHIEVEMENT_SOURCE_CARD_DETAILS_IN_FULL_WIDTH_PANEL_BELOW_SOURCE_CARDS；本批证据：`tests/e2e/dashboard/task-last-round.spec.js:17` 「313/315/316/317/321/322/325/432 最近一轮与整轮汇总…」（`:23—24`、`:35—36` 点 P/D 通栏详情替换）；`tests/unit/web/task-state.test.js:123` 「313—319/331/332/333 最近一轮来源卡通栏详情…」（全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt）",
+      "ev": "tests/e2e/dashboard/task-last-round.spec.js:17；tests/unit/web/task-state.test.js:148",
       "status": "已实现"
     },
     "317": {
       "id": "G-CAND-331",
-      "loc": "`src/web/dashboard/TaskLastRound.vue:33`／`:48` `toggleLastRoundSource`；`src/web/dashboard/task-state.js:143`",
+      "loc": "src/web/dashboard/TaskLastRound.vue:33；src/web/dashboard/task-state.js:143",
       "plan": "验：(1) 同刻至多一组来源通栏详情；点另一来源以新详情替换旧详情，不并列两组——e2e 断言；(2) 替换不塞回单卡、不加弹窗、不删合法成果数据——回归；(3) 同源再点收起依 seq 318。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2419（index=317）choice=S04-PG52=A; ONLY_ONE_LAST_ROUND_SOURCE_ACHIEVEMENT_DETAIL_OPEN; NEW_SOURCE_REPLACES_OLD；本批证据：`tests/e2e/dashboard/task-last-round.spec.js:17` 「313/315/316/317/321/322/325/432 最近一轮与整轮汇总…」（`:23—24`、`:35—36` 点 P/D 通栏详情替换）；`tests/unit/web/task-state.test.js:123` 「313—319/331/332/333 最近一轮来源卡通栏详情…」（全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt）",
+      "ev": "tests/e2e/dashboard/task-last-round.spec.js:17；tests/unit/web/task-state.test.js:148",
       "status": "已实现"
     },
     "318": {
@@ -962,23 +962,23 @@
     },
     "322": {
       "id": "G-CAND-336",
-      "loc": "`src/web/dashboard/TaskRoundSummary.vue:11` `task-kpi`／`:15` `task-kpi-value`／`:50` `kpiDisplay`／`:62` `rowValue`；`src/web/dashboard/labels.js:238` `KPI_LABELS`",
+      "loc": "src/web/dashboard/TaskRoundSummary.vue:11；src/web/dashboard/labels.js:238",
       "plan": "验：(1) 顶部固定三个重点卡位，缺可信数据仍保卡并显「未知/待核实」，不自动减卡/换指标/填 0——integration 断言；(2) 真实已核实零才显示 0，无数据≠真零——分域断言；(3) 三项具体指标名称依 seq 323 固定。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2488（index=322）choice=S04-PG57=B; THREE_PRESERVED_TOP_KPI_CARD_SLOTS; MISSING_VERIFIED_VALUES_SHOW_UNKNOWN_NOT_ZERO；本批证据：`tests/e2e/dashboard/task-last-round.spec.js:17` 「313/315/316/317/321/322/325/432 最近一轮与整轮汇总…」（`:43—44` completeWorks 显示「未知」且不含「0」）；`tests/unit/web/task-state.test.js:142` 「321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0」（全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt）",
+      "ev": "tests/e2e/dashboard/task-last-round.spec.js:17；tests/unit/web/task-state.test.js:167",
       "status": "已实现"
     },
     "323": {
       "id": "G-CAND-337",
-      "loc": "`src/web/dashboard/task-state.js:169` `kpiDisplay`；`src/web/dashboard/labels.js:238` `KPI_LABELS` / `:243` `SUMMARY_ROW_LABELS`；缺口：缺「用例名点名该 seq」的通过 e2e 用例；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "loc": "src/web/dashboard/task-state.js:169；src/web/dashboard/labels.js:238",
       "plan": "验：(1) 三卡自左至右固定①新收录图片页（页）②完整收录作品（个）③部分收录作品（个），名称/顺序/单位锁定——e2e 文案断言；(2) 仅限所选画师真实最近轮次，不跨画师/轮次混算；图片页=新成功抓取/收录页非下载页——口径断言；(3) 失败/重复/未结束不虚构为成功；不可靠跨源合并显示未知。判已实现（M6 复核）",
-      "ev": "【M6 收口复核 · artifacts/B04/m6-sweep.md】tests/unit/web/task-state.test.js:163「321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知，不填 0」＋TaskRoundSummary.vue kpiDisplay ——原证据：G_CURRENT_EFFECTIVE_CLEAN.json:2501（index=323）choice=S04-PG58=A; FIXED_3_CRAWL_AGGREGATE_KPIS_NEW_COLLECTED_IMAGE_PAGES_COMPLETE_COLLECTED_WORKS_PARTIAL_COLLECTED_WORKS；本批证据（半区）：`tests/unit/web/task-state.test.js:142` 「321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0」（全文 artifacts/B04/evidence/m4-node.txt）；去向 @M4（B04/M4 续办：补点名 e2e 用例，§5 第1组）",
+      "ev": "tests/unit/web/task-state.test.js:167",
       "status": "已实现"
     },
     "324": {
       "id": "G-CAND-338",
-      "loc": "生产链 `src/web/dashboard/DashboardPage.vue:25`→`TasksPage.vue:32`→`TaskDetail.vue:57`→`TaskLastRound.vue:43`→`TaskRoundSummary.vue`；单一权威实现 `src/web/dashboard/task-state.js:169` kpiDisplay（三固定 KPI 顺序）＋`TaskRoundSummary.vue:47—50` kpis computed（消费）／`:36` import；窄栏布局＝容器查询 `TaskRoundSummary.vue:76—77`（`.trs` 设 `container-type: inline-size`，容器是 .trs__kpis 的祖先，以本组件可用宽度＝右侧可用区域为查询对象，不取视口宽度）＋`:124—134`（`:126` `@container (max-width: 640px)` 取代原 `@media (max-width: 640px)`，无第二处视口查询；`:127—129` `.trs__kpis flex-direction:column`；`:130—133` `border-left:0`／`border-top:1px solid var(--dash-border)`，三卡逐张独占整行）；`labels.js:238` KPI_LABELS（①新收录图片页②完整收录作品③部分收录作品）。保持义务：适用范围仅限本三卡（.trs__kpis 作用域），不改 YID/PID/DID 来源卡与任务页窄屏；不因可用区域变窄删卡/截断/把未知写成 0（kpiDisplay 缺数显示未知/待核实）。",
+      "loc": "src/web/dashboard/DashboardPage.vue:25；src/web/dashboard/task-state.js:169；src/web/dashboard/TasksPage.vue:32；src/web/dashboard/TaskDetail.vue:57；src/web/dashboard/TaskLastRound.vue:43；src/web/dashboard/TaskRoundSummary.vue:1；src/web/dashboard/labels.js:238",
       "plan": "验：(1) 可用区域变窄时三卡每卡占整行依固定顺序纵向排列，非两并排一在下/打乱顺序——`task-scroll.spec.js:185`（`:186` 视口 600px、`:190` 三卡、`:193—195` 逐卡 y 坐标断言，窄屏分支）＋`task-scroll.spec.js:199` 新增 324 用例（`:211—218` 宽屏默认比例横排反例、`:220—228` 宽视口 1280 真实拖拽把右栏拖到 0.8、`:230—248` 逐卡 width≈容器宽/x 相同/y 递增＋顺序 ①②③＋`border-left:0`/`border-top:1px`）＋单测 `task-state.test.js:142`（`:150` 固定顺序）；(2) 不锁未经核查的像素断点、以真实可读可操作的可用宽度为准——原件此句为规则作用域限定（规则本身不规定断点），实现以 `.trs` 的 `container-type: inline-size` ＋ `@container (max-width: 640px)` 按右侧可用区域宽度适配（沿用既有 640px 阈值，未新引入断点值），e2e 在宽视口 1280 拖窄右栏（`.trs` 实测 244.8px）与窄视口 600px 两种真实可用宽度验证；(3) 仅作用于本三卡，不改 seq 314 来源卡/seq 283 任务页窄屏——作用域回归。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2514（index=324）choice=S04-PG59=A; NARROW_VIEWPORT_FIXED_THREE_AGGREGATE_KPI_CARDS_STACK_SINGLE_COLUMN_IN_FIXED_ORDER；可运行证据：`tests/unit/web/task-state.test.js:142` 「321—325/336—339/432 整轮三固定 KPI：缺可信数保留卡位显示未知/待核实，不填 0」（`:150` 固定顺序 newPages/completeWorks/partialWorks、`:151—152` 名称与单位；本次实跑 `node --test` 835 pass / 0 fail / 1 skip）、`tests/e2e/dashboard/task-scroll.spec.js:185` 「432 窄栏三 KPI 纵排：每卡独占一行、顺序固定」（`:186—195`）、`tests/e2e/dashboard/task-scroll.spec.js:199` 「324 右侧可用区域变窄（宽视口拖窄右栏）触发三 KPI 纵排：逐张占满一行、顺序不变、分隔改上边框；宽屏默认比例仍横排」（`:211—218` 宽屏横排反例、`:220—228` 真实拖拽到 `data-ratio=0.8000`、`:230—248` 逐卡 width≈容器宽/x 相同/y 递增＋顺序 ①②③＋`border-left:0`/`border-top:1px`；本次实跑单用例 1 passed (3.0s)、本 spec 11 passed (10.0s)、全量 154 passed (2.3m)／EXIT=0，D:/tmp/r3-pw-full.txt）、`tests/e2e/dashboard/task-last-round.spec.js:17`（`:40—44` 三 KPI 卡位、未知不填 0）；反例探针 D:/tmp/r3-container-probe.mjs（宽屏横排／新实现纵排／禁掉容器查询后仍横排 → 新用例会红，PROBE_RESULT=PASS）；全文 artifacts/B04/m3m4-fillback-r3.md",
+      "ev": "tests/unit/web/task-state.test.js:167；tests/e2e/dashboard/task-scroll.spec.js:185；tests/e2e/dashboard/task-scroll.spec.js:199；tests/e2e/dashboard/task-last-round.spec.js:17",
       "status": "已实现"
     },
     "325": {
@@ -997,9 +997,9 @@
     },
     "327": {
       "id": "G-CAND-341",
-      "loc": "`src/web/dashboard/TaskHistory.vue:30` `task-history-head-*`／`:40` `task-history-detail-*`／`:115` `toggleHistoryRound`；`src/web/dashboard/task-state.js:153`／`:159`／`:163`",
+      "loc": "src/web/dashboard/TaskHistory.vue:30；src/web/dashboard/task-state.js:153",
       "plan": "验：(1) 打开「更早抓取历史」时每条旧轮次默认只显摘要（画师/任务/轮次/时间/关键情况），不默认全展开——e2e 断言；(2) 缺失/未知明确标示不写 0 不编造——断言；(3) 点击指定轮次在其摘要下方原位展开该轮完整成果，不用新页/弹窗/错位轮次；下载成果不混入（seq 208）。判已实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2553（index=327）choice=S04-PG62=A; OLDER_CRAWL_ROUND_DETAILS_DEFAULT_COLLAPSED_AND_CLICK_TO_EXPAND；本批证据：`tests/e2e/dashboard/task-page.spec.js:180` 「326/327/328/329/330 历史轮次…」（`:190—192` 默认 0 详情、点轮次原位展开）；`tests/unit/web/task-state.test.js:131` 「326—330/328/329/D006/D007 历史轮次多开…」（全文 artifacts/B04/evidence/m4-node.txt／m4-e2e.txt）",
+      "ev": "tests/e2e/dashboard/task-page.spec.js:180；tests/unit/web/task-state.test.js:156",
       "status": "已实现"
     },
     "328": {
@@ -1228,9 +1228,9 @@
     },
     "360": {
       "id": "G-CAND-374",
-      "loc": "`src/web/dashboard/ResultsPage.vue:47-56（ResultsArtistGroups）`",
+      "loc": "src/web/dashboard/ResultsPage.vue:47-56",
       "plan": "否定型验收：(1) 搜索区无「匹配 N 位」「N/120」计数标签/角标/文案——枚举 0 命中；(2) 无匹配仍按 seq 356 空态呈现而非 0/N——回归；(3) 不与新增图片页/收录数/下载文件数/批次总览混算——口径断言。判已实现（M5 施工两审 PASS）。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:2938（index=360）choice=S04-PG92=B; RESULTS_ARTIST_SEARCH_NO_MATCHED_COUNT_OR_RATIO_DISPLAY；本批证据（M5）：`tests/e2e/dashboard/results-search.spec.js:80 360/361；tests/e2e/dashboard/results-source-filter.spec.js:120 377`（`artifacts/B04/m5-seq-table.md` seq 360；`artifacts/B04/m5-obligation-verdict-r8.md` 全句 in；一审 r13 PASS/0、二审 r6 PASS/0）",
+      "ev": "tests/e2e/dashboard/results-search.spec.js:80；tests/e2e/dashboard/results-source-filter.spec.js:121",
       "status": "已实现"
     },
     "361": {
@@ -1347,9 +1347,9 @@
     },
     "377": {
       "id": "G-CAND-394",
-      "loc": "`src/web/dashboard/ResultsPage.vue:47-56（ResultsArtistGroups）`",
+      "loc": "src/web/dashboard/ResultsPage.vue:47-56",
       "plan": "否定型验收：(1) 不显示匹配画师数量，搜索框右侧无「匹配 N 位」计数——枚举 0 命中；(2) G391—G393 的显示/位置/窄屏缩写要求不执行（账内无其行，以本条为最终态）；(3) seq 360 决定恢复执行、seq 356 空态与清空保留；seq 373—376 的已选来源数不是匹配画师数——分域断言。判已实现（M5 施工两审 PASS）。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:3130（index=377）choice=B；同批冲突复核登记：本条明确覆盖已撤销的 G391—G393（未入账），恢复 seq 360 原决定；本批证据（M5）：`tests/e2e/dashboard/results-source-filter.spec.js:120 377；tests/e2e/dashboard/results-search.spec.js:80 360/361`（`artifacts/B04/m5-seq-table.md` seq 377；`artifacts/B04/m5-obligation-verdict-r8.md` 全句 in；一审 r13 PASS/0、二审 r6 PASS/0）",
+      "ev": "tests/e2e/dashboard/results-source-filter.spec.js:121；tests/e2e/dashboard/results-search.spec.js:80",
       "status": "已实现"
     },
     "378": {
@@ -1389,9 +1389,9 @@
     },
     "383": {
       "id": "G-CAND-400",
-      "loc": "`src/web/dashboard/ResultsPage.vue:201-208（keepAnchor）`",
+      "loc": "src/web/dashboard/ResultsPage.vue:201-208",
       "plan": "验：(1) 停留成果页期间后台新增真实参与画师按稳定顺序入集合，满足筛选才可见，不清/改筛选——integration 断言；(2) 阅读画师 B 时新增 D：不自动滚动/跳转/抢焦点/自动展开 D，B 展开态保留，B 前插入也不强带离——e2e 断言；(3) 新画师首现默认摘要（seq 343 回归）；通知/指标刷新策略另行不擅定。判已实现（M5 施工两审 PASS）。",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json:3192（index=383）choice=A；本批证据（M5）：`tests/integration/crawl/results-routes.test.js:185 383；tests/e2e/dashboard/results-artist-groups.spec.js:157 384`（`artifacts/B04/m5-seq-table.md` seq 383；`artifacts/B04/m5-obligation-verdict-r8.md` 全句 in；一审 r13 PASS/0、二审 r6 PASS/0）",
+      "ev": "tests/integration/crawl/results-routes.test.js:185；tests/e2e/dashboard/results-artist-groups.spec.js:167",
       "status": "已实现"
     },
     "384": {

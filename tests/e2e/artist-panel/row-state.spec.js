@@ -113,7 +113,7 @@ test('121/1006 多条真实状态全部直显；错误/进度文字可聚焦可�
   // (2)(4) 报错目标（notification，归 B08）未注册 → 行内如实提示，hash 不变
   const hash = await page.evaluate(() => location.hash);
   await failBtn.click();
-  await expect(row.getByTestId('row-status-notice')).toHaveText('该报错暂不可处理');
+  await expect(row.getByTestId('row-status-notice')).toHaveText('该报错已更新或暂不可处理');
   expect(await page.evaluate(() => location.hash)).toBe(hash);
   // B04 §5.4：task 目标已在 shell/routes.js 注册 → openTarget 真实落到任务深链，
   // 不再显示「任务详情暂不可用」；落点由 dashboard/task-page.spec.js 以确定性载荷验收。

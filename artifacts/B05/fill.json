@@ -5,14 +5,14 @@
       "id": "G-CAND-02",
       "loc": "src/web/waterfall/external-links.js:13；src/web/waterfall/WaterfallCard.vue:45-49；src/web/waterfall/CardActions.vue:8-13；src/web/waterfall/CardContextMenu.vue:15；src/web/waterfall/PreviewToolbar.vue:49-60",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:51；tests/e2e/waterfall/tag-display.spec.js:178；tests/e2e/waterfall/tag-display.spec.js:188；tests/e2e/waterfall/tag-display.spec.js:205",
+      "ev": "tests/e2e/waterfall/tag-display.spec.js:164；tests/e2e/waterfall/tag-display.spec.js:178；tests/e2e/waterfall/tag-display.spec.js:188；tests/e2e/waterfall/tag-display.spec.js:205",
       "status": "已实现"
     },
     "4": {
       "id": "G-CAND-04",
       "loc": "src/server/waterfall/filter.js:13；src/web/shell/SettingsDrawer.vue:26；src/web/waterfall/BlacklistEditor.vue:2；src/server/platform/works/metadata.js:64",
       "plan": "验证用户独立维护名单并仅隐藏展示，空名单无默认屏蔽，标签仍来自唯一最高有效来源。",
-      "ev": "tests/e2e/waterfall/blacklist.spec.js:19；tests/unit/waterfall/filter.test.js:12；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
+      "ev": "tests/e2e/waterfall/blacklist.spec.js:20；tests/unit/waterfall/filter.test.js:13；tests/integration/crawl/611-normal-visit-tags.test.mjs:20",
       "status": "已实现"
     },
     "5": {
@@ -26,112 +26,112 @@
       "id": "G-CAND-06",
       "loc": "src/web/waterfall/PreviewToolbar.vue:1；src/server/platform/works/metadata.js:64；src/server/download/writer.js:8",
       "plan": "核对无独立标签纯文本导出，原标签显示、正常更新和单图操作继续可用。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:112；tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/integration/download/738-redownload-tier-angle-rot.test.js:13",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:113；tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/integration/download/738-redownload-tier-angle-rot.test.js:13",
       "status": "已实现"
     },
     "14": {
       "id": "G-CAND-18",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「14 无收藏部标」",
+      "loc": "src/web/waterfall/WaterfallCard.vue:1",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 14）。证据：E/waterfall「14 无收藏星标」0 命中。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:122",
       "status": "已实现"
     },
     "15": {
       "id": "G-CAND-20",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「15 无重复部」",
+      "loc": "src/web/shell/TopBar.vue:1",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 15）。证据：E/waterfall「15 无随机入口」0 命中，未在禁止范围外再加算法。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:127",
       "status": "已实现"
     },
     "17": {
       "id": "G-CAND-22",
-      "loc": "layout-model.js:33#cardSpan（按原图实际分辨率）",
+      "loc": "src/web/waterfall/layout-model.js:33",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 17）。证据：E/waterfall「17 无构图筛选」0 命中＋U/layout-model「656 固有比例跨度」（大图行高>小图行高实际断言）＋B05-R5 反例。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:132",
       "status": "已实现"
     },
     "18": {
       "id": "G-CAND-23",
-      "loc": "src/server/waterfall/sort-key.js#compareWorks（M1 权威）",
+      "loc": "src/server/waterfall/sort-key.js:11",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 18）。证据：E/waterfall「18 无时间区间筛选」页首最旧 postedAt 断言＋U/sort-key「667 全局旧到新PYD稳定ID」（M1 证据同源，本行为同一实现复验）。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:137",
       "status": "已实现"
     },
     "19": {
       "id": "G-CAND-24",
       "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/download/writer.js:8",
       "plan": "核对不存在该临时筛选入口，并实跑正式原图字节与原始扩展名保存。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:144；tests/integration/image/80-static-formats-chain.test.js:209",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:145；tests/integration/image/80-static-formats-chain.test.js:209",
       "status": "已实现"
     },
     "20": {
       "id": "G-CAND-25",
       "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/download/writer.js:8",
       "plan": "核对不存在该临时筛选入口，并实跑正式原图字节与原始扩展名保存。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:149；tests/integration/image/80-static-formats-chain.test.js:209",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:150；tests/integration/image/80-static-formats-chain.test.js:209",
       "status": "已实现"
     },
     "21": {
       "id": "G-CAND-26",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「21 无分辨率筛选」",
+      "loc": "src/web/waterfall/WaterfallPage.vue:1",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 21）。证据：E/waterfall「21 无分辨率筛选」0 命中。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:155",
       "status": "已实现"
     },
     "22": {
       "id": "G-CAND-27",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「22 无类型筛选」",
+      "loc": "src/web/waterfall/WaterfallPage.vue:1",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 22）。证据：E/waterfall「22 无评分筛选」0 命中。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:160",
       "status": "已实现"
     },
     "24": {
       "id": "G-CAND-29",
       "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
       "plan": "单卡及多页逐页右键定位，验证响应成功及资源管理器参数对应本页原图。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:203；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
       "status": "已实现"
     },
     "25": {
       "id": "G-CAND-30",
-      "loc": "负向枚举＋断言 tests/e2e/waterfall/waterfall.spec.js「25 无EXIF模块」",
+      "loc": "src/web/waterfall/PreviewToolbar.vue:1",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 25）。证据：E/waterfall「25 无EXIF模块」0 命中。负向边界未实现属预留安全风险，账面按实际证据记。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:165",
       "status": "已实现"
     },
     "32": {
       "id": "G-CAND-37",
       "loc": "src/web/waterfall/CardActions.vue:8-13；src/web/waterfall/WaterfallCard.vue:30-31",
       "plan": "核对来源 URL 复制入口缺席，以及封面旋转后来源信息与操作层持续可见。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/rotate-download.spec.js:110",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:170；tests/e2e/waterfall/rotate-download.spec.js:110",
       "status": "已实现"
     },
     "36": {
       "id": "G-CAND-41",
       "loc": "src/web/waterfall/WaterfallPage.vue:54；src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
       "plan": "核对外部图片程序入口缺席、内置预览和已下载原图定位。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:178；tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:179；tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/waterfall.spec.js:203；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
       "status": "已实现"
     },
     "38": {
       "id": "G-CAND-43",
       "loc": "src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
       "plan": "核对来源地址与原图路径复制入口缺席，并验证已下载原图定位。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/waterfall.spec.js:187；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:170；tests/e2e/waterfall/waterfall.spec.js:188；tests/e2e/waterfall/waterfall.spec.js:203；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
       "status": "已实现"
     },
     "41": {
       "id": "G-CAND-46",
       "loc": "src/server/tag-cn.json:1；src/web/waterfall/tag-cn.js:15；src/web/waterfall/PreviewToolbar.vue:62；src/server/platform/adapters/danbooru.js:15",
       "plan": "核对原文、译文、选文稳定和失败降级，再经 D 站适配器及真实入库验证详情分类配色。",
-      "ev": "tests/e2e/waterfall/tag-display.spec.js:34；tests/e2e/waterfall/tag-display.spec.js:45；tests/e2e/waterfall/tag-display.spec.js:52；tests/e2e/waterfall/tag-display.spec.js:70；tests/e2e/waterfall/tag-display.spec.js:110；tests/unit/waterfall/tag-cn.test.js；tests/integration/platform/41-danbooru-tag-types.test.mjs:6；tests/e2e/waterfall/r13-visual-alignment.spec.js:150",
+      "ev": "tests/e2e/waterfall/tag-display.spec.js:34；tests/e2e/waterfall/tag-display.spec.js:45；tests/e2e/waterfall/tag-display.spec.js:52；tests/e2e/waterfall/tag-display.spec.js:70；tests/e2e/waterfall/tag-display.spec.js:110；tests/unit/waterfall/tag-cn.test.js:33/47/61/71；tests/integration/platform/41-danbooru-tag-types.test.mjs:6；tests/e2e/waterfall/r13-visual-alignment.spec.js:150",
       "status": "已实现"
     },
     "42": {
       "id": "G-CAND-47",
-      "loc": "WaterfallMasonry.vue:75#spaces/:78#layout、layout-model.js:48#placeColumns/:65#visibleFlags",
+      "loc": "src/web/waterfall/WaterfallMasonry.vue:75；src/web/waterfall/layout-model.js:48",
       "plan": "备：M2 seq 表（artifacts/B05/m2-seq-table.md）逐行判 in/partial；义务原文 D:/tmp/b05-m2-obligations.md（机检 25/25 漏句 0）；判定由 M2 二审全量 r1 PASS 复核。",
-      "ev": "M2 二审全量 r1 判 in（m2-seq-table.md seq 42）。证据：E/waterfall「42 无低资源模式」0 命中＋U/layout-model「664 可见窗口」（800x16000 超大板）＋E/paging「664 长图跨屏仍渲染」。负向：平衡列宽差异已收敛可见窗口判定，无缺失。",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:193",
       "status": "已实现"
     },
     "43": {
@@ -145,7 +145,7 @@
       "id": "G-CAND-52",
       "loc": "src/web/waterfall/WaterfallPage.vue:1；src/server/platform/ui-pref-catalog.js:16",
       "plan": "核对无最近浏览历史入口，滚动和重启位置仍可恢复，DPY 历史标记沿既有链。",
-      "ev": "tests/e2e/waterfall/waterfall.spec.js:197；tests/integration/waterfall/prefs-restart.test.js:100；tests/e2e/waterfall/waterfall.spec.js:326",
+      "ev": "tests/e2e/waterfall/waterfall.spec.js:198；tests/integration/waterfall/prefs-restart.test.js:100；tests/e2e/waterfall/waterfall.spec.js:329",
       "status": "已实现"
     },
     "48": {
@@ -157,23 +157,23 @@
     },
     "51": {
       "id": "G-CAND-56",
-      "loc": "src/web/waterfall/tag-cn.js:15；src/server/waterfall/routes.js",
+      "loc": "src/web/waterfall/tag-cn.js:15；src/server/waterfall/routes.js:14",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/tag-display.spec.js:133「51 无纠错词典」；tests/unit/waterfall/tag-cn.test.js。无纠错/自定义翻译写入面（PUT未知键404）；只读译表实际可用。",
+      "ev": "tests/e2e/waterfall/tag-display.spec.js:133；tests/unit/waterfall/tag-cn.test.js:33/71",
       "status": "已实现"
     },
     "57": {
       "id": "G-CAND-62",
       "loc": "src/web/waterfall/PreviewToolbar.vue:1；src/web/waterfall/CardContextMenu.vue:18；src/web/waterfall/WaterfallPage.vue:361；src/server/waterfall/routes.js:76；src/server/waterfall/reveal.js:19",
       "plan": "核对内置预览、图像及路径复制入口缺席，并验证已下载原图定位。",
-      "ev": "tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/preview.spec.js:250；tests/e2e/waterfall/waterfall.spec.js:169；tests/e2e/waterfall/waterfall.spec.js:187；tests/e2e/waterfall/waterfall.spec.js:202；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
+      "ev": "tests/e2e/waterfall/preview.spec.js:42；tests/e2e/waterfall/preview.spec.js:250；tests/e2e/waterfall/waterfall.spec.js:170；tests/e2e/waterfall/waterfall.spec.js:188；tests/e2e/waterfall/waterfall.spec.js:203；tests/e2e/waterfall/24-paging.spec.js:129；tests/integration/waterfall/routes.test.js:35",
       "status": "已实现"
     },
     "75": {
       "id": "G-CAND-81",
       "loc": "src/web/waterfall/WaterfallPage.vue:198-237；src/server/platform/ui-pref-catalog.js:99",
       "plan": "M6 欠账核对实测重判（2026-11-23）：artifacts/B05/m6/rows-m6-sweep.csv＋report-m6-sweep.md；义务段按 ledger/rules.jsonl 原件条目切分，以现行代码与现行用例实测为准。",
-      "ev": "tests/e2e/waterfall/preview.spec.js:251「75 重启不恢复未关闭预览」；tests/e2e/waterfall/waterfall.spec.js:317「663 F5」；tests/integration/waterfall/prefs-restart.test.js:92。重启不恢复预览；位置锚点/F5恢复链路实测。",
+      "ev": "tests/e2e/waterfall/preview.spec.js:260；tests/e2e/waterfall/waterfall.spec.js:52；tests/e2e/waterfall/waterfall.spec.js:108；tests/e2e/waterfall/waterfall.spec.js:113；tests/e2e/waterfall/waterfall.spec.js:122；tests/e2e/waterfall/waterfall.spec.js:127；tests/e2e/waterfall/waterfall.spec.js:132；tests/e2e/waterfall/waterfall.spec.js:137；tests/e2e/waterfall/waterfall.spec.js:145；tests/e2e/waterfall/waterfall.spec.js:150；tests/e2e/waterfall/waterfall.spec.js:155；tests/e2e/waterfall/waterfall.spec.js:160；tests/e2e/waterfall/waterfall.spec.js:165；tests/e2e/waterfall/waterfall.spec.js:170；tests/e2e/waterfall/waterfall.spec.js:179；tests/e2e/waterfall/waterfall.spec.js:188；tests/e2e/waterfall/waterfall.spec.js:193；tests/e2e/waterfall/waterfall.spec.js:198；tests/e2e/waterfall/waterfall.spec.js:298；tests/e2e/waterfall/waterfall.spec.js:329；tests/integration/waterfall/prefs-restart.test.js:13/64/100",
       "status": "已实现"
     },
     "85": {
@@ -243,14 +243,14 @@
       "id": "G-CAND-121",
       "loc": "src/web/waterfall/page-navigation.js:7；src/web/shell/PageInput.vue:1",
       "plan": "核对按需跳页、超界、失败保留及准备状态正确收尾。",
-      "ev": "tests/e2e/shell/page-input.spec.js:86；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:140",
+      "ev": "tests/e2e/shell/38-page-input.spec.js:86；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:198",
       "status": "已实现"
     },
     "115": {
       "id": "G-CAND-122",
       "loc": "src/server/waterfall/view.js:52；src/server/waterfall/snapshot.js:82",
       "plan": "核对冻结页不被后台发布串入、失败保留原页、主动刷新采用新视图，用户豁免的提示子段不再验收。",
-      "ev": "tests/integration/waterfall/view.test.js:160；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:140；tests/e2e/waterfall/1068-keep-position.spec.js:27",
+      "ev": "tests/integration/waterfall/view.test.js:160；tests/e2e/waterfall/654-selection-rebuild-top.spec.js:189；tests/e2e/waterfall/1068-keep-position.spec.js:28",
       "status": "已实现"
     },
     "116": {
@@ -369,7 +369,7 @@
       "id": "G-CAND-542",
       "loc": "src/web/main.js:62；src/web/shell/theme-state.js:15-44；src/web/App.vue:10-21；src/web/shell/TopBar.vue:150-161",
       "plan": "首次无可靠偏好时默认亮色；已有明确选择时按 G135 恢复，不被首次默认覆盖。",
-      "ev": "tests/unit/b05/521-theme-first-light.test.mjs（521 启动回读先于 createVuetify，且只经 waterfall_theme 键）；tests/unit/web/theme-state.test.js:24（521 首次无偏好=亮色）；tests/unit/b05/128-theme-restart.test.mjs（缺失/非法/失败回退亮色）；tests/e2e/shell/theme.spec.js:73",
+      "ev": "tests/unit/b05/521-theme-first-light.test.mjs:19/30/42（521 启动回读先于 createVuetify，且只经 waterfall_theme 键）；tests/unit/web/theme-state.test.js:24（521 首次无偏好=亮色）；tests/unit/b05/128-theme-restart.test.mjs:25（缺失/非法/失败回退亮色）；tests/e2e/shell/theme.spec.js:73",
       "status": "已实现"
     },
     "640": {

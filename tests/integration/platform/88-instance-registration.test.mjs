@@ -83,9 +83,9 @@ test('88 六阶段全部通过才 active，并默认排到图片/名称/标签�
   ]);
   assert.equal(registry.getState('X').state, 'active');
   assert.equal(registry.getState('X').target_domain, origin);
-  assert.deepEqual(priority.orderFor('image'), ['P', 'Y', 'D', 'X']);
+  assert.deepEqual(priority.orderFor('image'), ['Y', 'P', 'D', 'X']);
   assert.deepEqual(priority.orderFor('name'), ['Y', 'D', 'P', 'X']);
-  assert.deepEqual(priority.orderFor('tag'), ['Y', 'D', 'P', 'X']);
+  assert.deepEqual(priority.orderFor('tag'), ['Y', 'P', 'D', 'X']);
   assert.deepEqual(priority.movableSources(), ['X']);
   assert.notEqual(clientFor('X'), null);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM source_adapter WHERE source = ?').get('X').n, 1);

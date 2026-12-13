@@ -7,16 +7,16 @@ import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
 import { applyOwnerDecision } from '../../../src/server/attribution/ownership.js';
 import { isUsableSource } from '../../../src/server/waterfall/display-source.js';
 
-function seedTwoSource(env) {
+function seedTwoSource(env, other = 'Y') {
   const artistId = env.seed.artist();
   const round = env.seed.round();
-  const workId = env.seed.work({ source: 'Y', sourcePid: 'Y-1', postedAt: '2024-01-01T00:00:00Z' });
+  const workId = env.seed.work({ source: other, sourcePid: other + '-1', postedAt: '2024-01-01T00:00:00Z' });
   env.db
     .prepare(
       "INSERT INTO work_source (work_id, source, source_pid, status, posted_at) VALUES (?, 'P', '9001', 'available', '2024-02-01T00:00:00Z')",
     )
     .run(workId);
-  env.seed.release({ roundId: round.id, artistId, source: 'Y', workId });
+  env.seed.release({ roundId: round.id, artistId, source: other, workId });
   return { artistId, workId };
 }
 
@@ -25,15 +25,15 @@ function cardOfView(env, artistId) {
   return env.view.itemsOf(view.viewId);
 }
 
-test('486 无争议时 P 仍是展示来源（基线，证明判定确实由争议位驱动）', (t) => {
+test('486 无争议时 P 优先于 D（基线，证明判定确实由争议位驱动）', (t) => {
   const env = createWaterfallEnv(t, { withAttribution: true });
-  const { artistId } = seedTwoSource(env);
+  const { artistId } = seedTwoSource(env, 'D');
   const [card] = cardOfView(env, artistId);
   assert.equal(card.displaySource, 'P');
   assert.equal(card.sources[card.displayRowIndex].source, 'P');
 });
 
-test('486 争议 P 关联：展示行回落到 Y，P 行保留且不可用，原 Y 作品不变', (t) => {
+test('486 争议 P 关联：保留优先展示的 Y，P 行保留且不可用，原 Y 作品不变', (t) => {
   const env = createWaterfallEnv(t, { withAttribution: true });
   const { artistId, workId } = seedTwoSource(env);
   applyOwnerDecision(env.attributionRepo, { pid: 9001, setPLinkState: 'disputed' });
@@ -49,9 +49,9 @@ test('486 争议 P 关联：展示行回落到 Y，P 行保留且不可用，原
 
 test('486 真正纠正后恢复可信展示（同一读面，不重建第二套状态）', (t) => {
   const env = createWaterfallEnv(t, { withAttribution: true });
-  const { artistId } = seedTwoSource(env);
+  const { artistId } = seedTwoSource(env, 'D');
   applyOwnerDecision(env.attributionRepo, { pid: 9001, setPLinkState: 'disputed' });
-  assert.equal(cardOfView(env, artistId)[0].displaySource, 'Y');
+  assert.equal(cardOfView(env, artistId)[0].displaySource, 'D');
   applyOwnerDecision(env.attributionRepo, { pid: 9001, setPLinkState: 'linked' });
   const restored = cardOfView(env, artistId)[0];
   assert.equal(restored.displaySource, 'P');

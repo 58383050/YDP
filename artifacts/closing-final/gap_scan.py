@@ -4,7 +4,7 @@
 扫描对象：artifacts/acceptance/G_需求到新实现_验收矩阵.csv（536 G + 19 后发）。
 判定只回答两件可机检的事：
   1) 证据列里出现的 tests/… 或 artifacts/… 路径是否存在；
-  2) 实现位置列里出现的 src/…:line 路径是否存在、行号是否越界。
+  2) 实现与证据列里出现的 src/…:line、tests/…:line 路径是否存在、行号是否越界。
 状态语义（已实现/未实现/待依赖/不涉及）不在本脚本里改写。
 """
 import csv
@@ -18,13 +18,13 @@ CSV_PATH = os.path.join(ROOT, "artifacts", "acceptance", "G_需求到新实现_�
 OUT_JSON = os.path.join(ROOT, "artifacts", "closing-final", "gap-scan-final.json")
 
 PATH_RE = re.compile(r"(?:tests|src|artifacts)/[A-Za-z0-9_\-\u4e00-\u9fff/\.]+?\.(?:json|mjs|js|vue|md|py|csv)(?![A-Za-z0-9])")
-LOC_RE = re.compile(r"((?:src|tests)/[A-Za-z0-9_\-\u4e00-\u9fff/\.]+?\.(?:json|mjs|js|vue))(?::(\d+)(?:-(\d+))?)?")
+LOC_RE = re.compile(r"((?:src|tests)/[A-Za-z0-9_\-\u4e00-\u9fff/\.]+?\.(?:json|mjs|js|vue))(?::(\d+)(?:[-–—](\d+))?((?:/\d+(?:[-–—]\d+)?)*))?")
 
 
 def line_count(path):
     try:
         with open(path, "rb") as fh:
-            return fh.read().count(b"\n") + 1
+            return len(fh.read().splitlines())
     except OSError:
         return 0
 
@@ -33,7 +33,7 @@ def norm(p):
     return p.replace("\\", "/").strip().strip("`")
 
 
-def main():
+def main(output=OUT_JSON):
     with open(CSV_PATH, "r", encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
 
@@ -84,8 +84,8 @@ def main():
             if not runnable:
                 report["implemented_without_test"].append({"id": rid, "ev": ev[:220]})
 
-        # 2) 实现位置路径与行号
-        for m in LOC_RE.finditer(loc):
+        # 2) 实现位置与证据的路径及行号
+        for m in LOC_RE.finditer(loc + "\n" + ev):
             p = norm(m.group(1))
             start = int(m.group(2)) if m.group(2) else None
             end = int(m.group(3)) if m.group(3) else start
@@ -95,13 +95,18 @@ def main():
                 continue
             if start is not None:
                 n = line_count(full)
-                if start > n or (end or start) > n:
-                    report["line_out_of_range"].append(
-                        {"id": rid, "path": p, "start": start, "end": end, "lines": n}
-                    )
+                ranges = [(start, end)]
+                for part in (m.group(4) or '').split('/')[1:]:
+                    bounds = re.split(r'[-–—]', part)
+                    ranges.append((int(bounds[0]), int(bounds[-1])))
+                for lo, hi in ranges:
+                    if not 1 <= lo <= hi <= n:
+                        report["line_out_of_range"].append(
+                            {"id": rid, "path": p, "start": lo, "end": hi, "lines": n}
+                        )
 
-    os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
-    with open(OUT_JSON, "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+    with open(output, "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
 
     print("rows=%d" % report["rows"])
@@ -121,4 +126,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:]))

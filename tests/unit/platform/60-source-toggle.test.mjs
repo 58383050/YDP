@@ -25,7 +25,7 @@ test('60 单源关闭/启用：只改状态，不删三序与管理数据', (t) 
   assert.equal(registry.getState('X').state, 'disabled');
   assert.equal(clientFor.isActive('X'), false);
   assert.deepEqual(db.prepare('SELECT * FROM source_priority ORDER BY dimension, position').all(), before);
-  assert.deepEqual(priority.orderFor('image'), ['P', 'Y', 'D', 'X']);
+  assert.deepEqual(priority.orderFor('image'), ['Y', 'P', 'D', 'X']);
   registry.enable('X');
   assert.equal(registry.getState('X').state, 'active');
   assert.equal(clientFor.isActive('X'), true);

@@ -1,0 +1,12 @@
+﻿{"type":"test:pass","file":"D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\71-source-priority-no-preview-fallback-state.test.js","line":11,"column":1,"name":"71 P 临时不可访问时正式下载不降级 D；仅 P 永久失效才按较低有效源继续","nesting":0,"testType":"test","durationMs":2.9331}
+{"type":"test:pass","file":"D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\71-source-priority-no-preview-fallback-state.test.js","line":49,"column":1,"name":"71 高清预览与下载面板不新增实际取图平台或临时回退专门可见状态","nesting":0,"testType":"test","durationMs":1.5541}
+{"type":"test:summary","file":"D:\\program files\\tools\\codeg-YDP\\tests\\unit\\download\\71-source-priority-no-preview-fallback-state.test.js","success":true,"counts":{"tests":2,"failed":0,"passed":2,"cancelled":0,"skipped":0,"todo":0,"topLevel":2,"suites":0}}
+{"type":"test:diagnostic","nesting":0,"message":"tests 2"}
+{"type":"test:diagnostic","nesting":0,"message":"suites 0"}
+{"type":"test:diagnostic","nesting":0,"message":"pass 2"}
+{"type":"test:diagnostic","nesting":0,"message":"fail 0"}
+{"type":"test:diagnostic","nesting":0,"message":"cancelled 0"}
+{"type":"test:diagnostic","nesting":0,"message":"skipped 0"}
+{"type":"test:diagnostic","nesting":0,"message":"todo 0"}
+{"type":"test:diagnostic","nesting":0,"message":"duration_ms 155.6209"}
+{"type":"test:summary","success":true,"counts":{"tests":2,"failed":0,"passed":2,"cancelled":0,"skipped":0,"todo":0,"topLevel":2,"suites":0}}
