@@ -45,6 +45,7 @@ for (const mode of ['empty listing', 'no initial hit']) {
 for (const mode of ['matching', 'bound', 'wrong owner', 'missing work', 'other record', 'conflict', 'no homepage', 'denied P']) {
   test('1098 Y single backlink and verified Pixiv author: ' + mode, async t => {
     const f = await fixture(t, raw => {
+      if (raw.startsWith('/artists.json')) return [200, []];
       if (raw.startsWith('/ajax/user/')) {
         return [200, { error: false, body: { userId: 1214734, name: 'DC' } }];
       }

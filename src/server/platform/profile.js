@@ -6,6 +6,12 @@
 import { isLanguageSegment, isPixivHost, segmentsOf } from './source-url.js';
 
 // 画师档案页供适配器读取及面板导航。打开档案不构成账号健康探测证据。
+export function isYandeArtistWiki(finalUrl, origin, name) {
+  const target = new URL(finalUrl);
+  return target.origin === new URL(origin).origin && target.pathname === '/wiki/show'
+    && target.searchParams.size === 1 && target.searchParams.get('title') === name;
+}
+
 export function booruArtistUrl(platform, id, origin) {
   if (platform === 'Y') return `${origin ?? 'https://yande.re'}/artist/show/${encodeURIComponent(id)}`;
   if (platform === 'D') return `${origin ?? 'https://danbooru.donmai.us'}/artists/${encodeURIComponent(id)}`;

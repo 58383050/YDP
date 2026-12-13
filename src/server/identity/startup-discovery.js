@@ -1,7 +1,7 @@
 import { directArtists, localWorks } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
-import { artistRecords, pixivClues } from './artist-links.js';
+import { artistRecords, pixivClues, folderBatches } from './artist-links.js';
 
 function boundSources(repo, artistId) {
   return new Set(repo.listAccounts(artistId).map(({ platform }) => platform));
@@ -223,7 +223,7 @@ export async function discoverPendingIdentities(options) {
 
 async function discover({
   identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed, artistId,
-  readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
+  readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, folderPosts, publish, waitForRetry,
 }, releases) {
   const completed = new Map();
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
@@ -237,16 +237,19 @@ async function discover({
     if (attempt === 0) {
       if (indexed && !await indexed.ready) return;
       pending = [];
-      const artists = artistId === undefined
-        ? identityRepo.listArtists().sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)))
-        : [{ id: artistId }];
+      const artists = artistId === undefined ? identityRepo.listArtists() : [{ id: artistId }];
       for (const { id } of artists) {
         const lifetime = identityRepo.getArtistLifetime(id);
         const pendingRows = queued.has(id)
           ? identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending') : [];
         const works = await localWorks(libraryRepo.listFiles(id), { pending: pendingRows });
-        if (works.size || artistRecords(identityRepo, id).length) pending.push({ id, lifetime, works });
+        if (!works.size && !artistRecords(identityRepo, id).length) continue;
+        // [选择] Pending reviews first, then unbound mixed folders with independent cross-site clues.
+        const mixed = works.size > 1 && !identityRepo.countAccounts(id);
+        const priority = queued.has(id) ? 0 : mixed ? 1 : 2;
+        pending.push({ id, lifetime, works, priority });
       }
+      pending.sort((a, b) => a.priority - b.priority);
     }
     const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
       samples.map(({ id }) => `${source}:${id}`)))).size;
@@ -278,7 +281,10 @@ async function discover({
         && !batch.sufficient && !batch.retry);
       if (!directOnly && (!settled.has('P') || single)) {
         // Bound/pending records and this round's Y/D works are both entry points.
-        const records = uniqueRecords([...artistRecords(identityRepo, id), ...batchRecords(result.batches)]);
+        const denied = identityRepo.listArtistCandidates(id).filter(row => row.status === 'denied');
+        const current = batchRecords(result.batches).filter(record => !denied.some(row =>
+          row.platform === record.platform && row.account_uid === record.id));
+        const records = uniqueRecords([...artistRecords(identityRepo, id), ...current]);
         if (records.length > 0) {
           links = await collectLinkCandidates({
             records, readArtistLinks, lookup: read, verifyPixivAccount, isCurrent,
@@ -302,6 +308,16 @@ async function discover({
         }
         if (!isCurrent()) continue;
       }
+      if (!directOnly && works.size) {
+        const name = libraryRepo.getFolder(id)?.rel_path;
+        const folders = await folderBatches({
+          repo: identityRepo, artistId: id, name, local: result.batches, works,
+          readLinks: readArtistLinks, folderPosts, lookup: read, isCurrent,
+        });
+        if (!isCurrent() || libraryRepo.getFolder(id)?.rel_path !== name) continue;
+        result.retry ||= folders.retry;
+        result.batches.push(...folders.batches);
+      }
       // 先发布待办结果，同一画师的首次抓取仍等完整仲裁后只登记一次。
       const release = directOnly && identityRepo.holdStartupEnrollment(id);
       if (release) releases.set(id, release);
@@ -313,6 +329,7 @@ async function discover({
         releases.delete(id);
       }
       if (changed) publish({ kind: 'identity' });
+      if (!directOnly) console.log(`startup identity full attempt=${attempt} position=${index + 1}/${pending.length} artist=${id} changed=${changed} retry=${Boolean(result.retry || linkRetry)}`);
       if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} changed=${changed} retry=${Boolean(result.retry)}`);
       if (!directOnly && (result.retry || linkRetry)) deferred.push(artist);
     }

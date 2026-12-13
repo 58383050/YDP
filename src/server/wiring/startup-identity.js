@@ -81,6 +81,15 @@ export function discoverPendingArtists({
     yandeLinks.set(pid, result);
     return result;
   }
+  async function folderPosts(platform, name, isCurrent) {
+    if (pausedSources.has(platform)) return UNAVAILABLE;
+    const request = () => clientFor(platform).fetchPosts({
+      tags: name, limit: 100, egress: auxiliaryEgressOf(platform),
+    });
+    const result = platform === 'Y' ? await readYande(request, isCurrent) : await request();
+    return { ...result, retry: shouldRetry(platform, result, result.outcome) };
+  }
+
   async function lookup({ source, id }, batchCount, isCurrent, authors) {
     if (pausedSources.has(source)) return UNAVAILABLE;
     const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
@@ -205,6 +214,6 @@ export function discoverPendingArtists({
   return discoverPendingIdentities({
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
     searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),
-    readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
+    readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, folderPosts, publish, waitForRetry,
   });
 }

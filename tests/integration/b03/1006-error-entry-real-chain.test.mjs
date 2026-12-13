@@ -86,29 +86,7 @@ test('1006/F-01 终态失败任务经真实通知提供方出 B04 卡（左右�
   repository.updateTask(task.id, { status: 'failed_terminal' });
   fixture.addEvent({ taskId: task.id, ts: NOW + 30, kind: 'failure', detail: { type: 'fetch', reason: 'timeout' } });
 
-  const wiring = createNotificationWiring({
-    db,
-    repo: {
-      listAllAccounts: () => [],
-      getAccount: () => null,
-      // F-01：已不存在的画师没有可处理的失败——真实链用例里画师 1 在册。
-      getArtist: (id) => (id === 1 ? { id: 1, status: 'confirmed' } : null),
-      currentName: () => null,
-      listAccounts: () => [],
-      getCandidate: () => null,
-    },
-    review: { listView: () => ({ items: [] }) },
-    crawlRepo: repository,
-    download: { restore: { pending: { list: () => [] } }, panel: () => ({ running: [] }) },
-    dpyRepository: { listUnresolvedTargets: () => [] },
-    platformRepo: { listAccounts: () => [] },
-    dataDir: null,
-    faultNotices: () => [],
-    publish: () => {},
-    clock: () => NOW,
-  });
-  const feed = wiring.find((route) => route.path === '/api/notifications');
-  const { cards } = feed.handler();
+  const cards = cardsOver({ db, repo: createIdentityRepository(db), crawlRepo: repository });
   const card = cards.find((entry) => entry.code === 'B04');
   assert.ok(card, '终态失败任务必须有 B04 卡');
   assert.deepEqual(card.target, { kind: 'crawl-failure', taskId: task.id });

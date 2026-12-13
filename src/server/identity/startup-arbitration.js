@@ -44,7 +44,7 @@ function sharedCredits(source, samples, results, existing) {
 
 export function reconcileSource(
   repo, libraryRepo, artistId,
-  { source, samples, targets = [], results, sufficient = true, directOnly, profile },
+  { source, samples, targets = [], results, sufficient = true, directOnly, profile, folder },
   existing, link, retry, alreadyBound,
 ) {
   const shared = sharedCredits(source, samples, results, existing);
@@ -54,7 +54,8 @@ export function reconcileSource(
   const directCount = samples.length - targets.length;
   // P 批先仲裁。账号冲突、人工否认或未能绑定时，不借 Y 页外链反向确认。
   const owners = profile && repo.listAccounts(artistId).filter(a => a.platform === 'P');
-  const corroborated = owners?.length === 1 && owners[0].account_uid === profile.uid;
+  const corroborated = owners?.length === 1 && owners[0].status === 'active' && owners[0].account_uid === profile.uid;
+  if (folder) candidates.set(folder.accountUid, folder);
   let verified = sufficient || corroborated;
   for (const [index, result] of results.entries()) {
     // 单作多标签（别名/合绘）不再一票否决：同一作品解析出的账号仍须唯一；

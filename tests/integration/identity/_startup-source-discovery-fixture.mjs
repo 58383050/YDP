@@ -78,7 +78,7 @@ export async function fixture(t, respond, {
   const poolCalls = [];
   for (const [platform, methods] of Object.entries({
     P: ['fetchIllust', 'fetchUser'],
-    D: ['fetchPost', 'fetchArtist', 'fetchArtistLinks'],
+    D: ['fetchPosts', 'fetchPost', 'fetchArtist', 'fetchArtistLinks'],
     Y: ['fetchPostTags', 'fetchPosts', 'fetchArtist', 'fetchArtistLinks'],
   })) {
     const client = platformClient(platform);

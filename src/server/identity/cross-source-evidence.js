@@ -58,10 +58,9 @@ async function verifyYandeImage(anchor, work, readLocalImage, readYandeImage) {
 }
 
 function enoughBacklinks(pairs) {
-  const solo = pairs.filter(({ result }) => result.candidates.length === 1);
+  const solo = pairs.filter(({ result }) => !result.retry && result.outcome === 'ok' && result.candidates.length === 1);
   const groups = Map.groupBy(solo, ({ result }) => result.candidates[0].accountUid);
-  if (groups.size < 2) return independentWorkCount(pairs) >= 2;
-  return [...groups.values()].every(group => independentWorkCount(group) >= 2);
+  return groups.size > 0 && [...groups.values()].every(group => independentWorkCount(group) >= 2);
 }
 
 export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, searchYandeImages, readPixivLink, readLocalImage, readYandeImage, isCurrent }) {
@@ -95,7 +94,7 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   }
   for (const anchor of [...samples, ...remaining]) {
     const extra = !samples.includes(anchor);
-    if (extra && (retry || (!pairs.length && !pixiv.backlinkSamples) || enoughBacklinks(pairs))) break;
+    if (extra && ((!pairs.length && !pixiv.backlinkSamples) || enoughBacklinks(pairs))) break;
     if (!isCurrent()) break;
     const found = await findYande(anchor.id, isCurrent);
     retry ||= found.retry;

@@ -4,6 +4,58 @@
 import { parseHomepageUrl } from '../platform/profile.js';
 import { workLinkOf } from '../platform/source-url.js';
 
+// An exact folder name nominates a record. Only its unique P profile can corroborate
+// an independently bound owner inside the transaction. Never infer P from the name.
+export async function folderBatches({
+  repo, artistId, name, local, works, readLinks, folderPosts, lookup, isCurrent,
+}) {
+  const batches = [];
+  let retry = false;
+  if (!name) return { batches, retry };
+  const accounts = repo.listAccounts(artistId);
+  const denied = repo.listArtistCandidates(artistId).filter(c => c.status === 'denied');
+  const anchors = new Map();
+  for (const { all } of works.values()) {
+    for (const work of all) if (work.contentKey) anchors.set(work.contentKey, work);
+  }
+  for (const platform of ['Y', 'D']) {
+    if (!isCurrent()) break;
+    if (accounts.some(a => a.platform === platform)) continue;
+    const batch = local.find(b => b.source === platform);
+    const isDenied = uid => denied.some(c => c.platform === platform && c.account_uid === uid);
+    const candidates = (batch?.results.flatMap(r => r.candidates) ?? []).filter(c => !isDenied(c.accountUid));
+    if (candidates.some(c => c.displayName === name)) continue;
+    const links = await readLinks({ platform, name });
+    retry ||= links.retry;
+    if (!isCurrent() || !links.recordId || isDenied(links.recordId) || candidates.some(c => c.accountUid === links.recordId)) continue;
+    const clues = pixivClues([...links.urls, ...links.wikiUrls]);
+    const profile = !links.retry && !batch?.retry && !candidates.length
+      && clues.length === 1 && clues[0].kind === 'account' ? clues[0] : null;
+    const folder = { artistId, platform, accountUid: links.recordId, displayName: name,
+      evidence: [{ kind: 'catalog_tag', tag: name }, { kind: 'folder_name', name }] };
+    const samples = [];
+    const targets = [];
+    const results = [];
+    const posts = await folderPosts(platform, name, isCurrent);
+    retry ||= posts.retry;
+    for (const post of posts.works ?? []) {
+      if (!isCurrent() || samples.length === 2) break;
+      const anchor = anchors.get(post.contentKey);
+      if (!anchor || !post.sourcePid || post.artistTag !== name || samples.includes(anchor)) continue;
+      const target = { source: platform, id: post.sourcePid };
+      const result = await lookup(target);
+      retry ||= result.retry;
+      if (result.outcome !== 'ok' || result.candidates.length !== 1
+        || result.candidates[0].accountUid !== links.recordId || result.work.contentKey !== anchor.contentKey) continue;
+      samples.push(anchor);
+      targets.push(target);
+      results.push(result);
+    }
+    batches.push({ source: platform, samples, targets, results, sufficient: false, folder, profile });
+  }
+  return { batches, retry };
+}
+
 const PIXIV_BASE = 'https://www.pixiv.net';
 
 export function pixivClues(links = []) {
@@ -41,6 +93,9 @@ export function artistRecords(repo, artistId) {
   const pendingByPlatform = new Map();
   for (const candidate of repo.listArtistCandidates(artistId)) {
     if (candidate.status !== 'pending') continue;
+    // 纯同名线索不能在下一轮升级成可供 P 自动绑定的画师记录。
+    if (candidate.evidence.some(e => e.kind === 'folder_name')
+      && candidate.evidence.every(e => ['folder_name', 'catalog_tag'].includes(e.kind))) continue;
     if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
     if (bound.has(candidate.platform)) continue;
     const rows = pendingByPlatform.get(candidate.platform) ?? [];

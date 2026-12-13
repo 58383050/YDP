@@ -9,8 +9,8 @@ import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
-import { artistLookup } from './booru-artist.js';
-import { booruArtistUrl } from '../profile.js';
+import { artistLookup, artistRecord } from './booru-artist.js';
+import { booruArtistUrl, isYandeArtistWiki } from '../profile.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -189,30 +189,23 @@ export function createMoebooruClient({ origin, headers }) {
         return { ok: false, outcome: 'missing_name', urls: [], wikiUrls: [] };
       }
       const record = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
-      const rows = record.ok && Array.isArray(record.body) ? record.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      // A same-name row with another id is a different artist: its urls are not this record's facts.
-      const own = !(row && id != null && String(row.id) !== String(id));
-      const urls = row && own ? recordUrlsOf(row.urls) : [];
-      let wikiUrls = [];
-      let wikiOutcome = null;
-      let wikiRetryAfter;
-      if (id != null) {
-        const page = await httpGet(booruArtistUrl('Y', id, origin), {
-          timeoutMs: 10000, headers, egress,
-        });
-        // Y 把画师 ID 页重定向到同名 Wiki。只认当前来源、当前画师的规范地址。
-        const target = new URL(page.finalUrl);
-        const artistWiki = own && target.origin === new URL(origin).origin && target.pathname === '/wiki/show'
-          && target.searchParams.size === 1 && target.searchParams.get('title') === name;
-        wikiOutcome = outcomeFromResponse(page, { verifyEndpoint: !artistWiki });
-        if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(page.body);
-        wikiRetryAfter = page.headers?.retryAfter;
+      const { row, recordId, own } = artistRecord(record, name, id);
+      if (!recordId) {
+        return { ok: record.ok, outcome: record.outcome, retryAfter: record.retryAfter, urls: [], wikiUrls: [] };
       }
+      const urls = row && own ? recordUrlsOf(row.urls) : [];
+      const page = await httpGet(booruArtistUrl('Y', recordId, origin), {
+        timeoutMs: 10000, headers, egress,
+      });
+      // Y 把画师 ID 页重定向到同名 Wiki。只认当前来源、当前画师的规范地址。
+      const artistWiki = own && isYandeArtistWiki(page.finalUrl, origin, name);
+      const wikiOutcome = outcomeFromResponse(page, { verifyEndpoint: !artistWiki });
+      const wikiUrls = wikiOutcome === 'ok' ? externalLinksOfHtml(page.body) : [];
       return {
         ok: record.ok || wikiOutcome === 'ok',
         outcome: record.ok ? wikiOutcome ?? 'ok' : record.outcome,
-        retryAfter: record.retryAfter ?? wikiRetryAfter,
+        retryAfter: record.retryAfter ?? page.headers?.retryAfter,
+        recordId,
         urls,
         wikiUrls,
         wikiOutcome,
