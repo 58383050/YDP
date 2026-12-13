@@ -1,3 +1,10 @@
+// 同一请求链共用记录器。由 httpGet 在适配器精简结果前逐次记录原始响应。
+export function runObserved(pool, observe, task, request) {
+  const recorder = observe?.taskRecorder(task);
+  return pool.run(task, (egress, _port, cookies) =>
+    request({ egress: recorder ? { ...egress, recorder } : egress, cookies }));
+}
+
 // 请求链执行器（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路故障
 // 按核验且当前可用依次换口→429 冷却登记（不重发他口）。
 // 端口池只注入既有公开操作；本模块不持有端口状态、不自建冷却或换口策略。

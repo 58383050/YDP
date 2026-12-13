@@ -18,6 +18,8 @@
 // - 新发现作品经 backfill/admission 唯一准入（594 (1) 同一判定；GM-324/325 门控将来在
 //   admission 上游拦截，B04，本批不建钩子）；不重下原图（页列表 JSON 除外，无字节传输）。
 
+import { runObserved } from './request-chain.js';
+
 const CACHE_KIND = 'pixiv-profile-all';
 
 function cacheKey(uid) {
@@ -78,11 +80,8 @@ export function createStartupRefresh({
     if (!auth || !auth.cookies) return { ok: false, reason: 'no_credential', retryable: false }; // 交重新授权
     const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
     const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
-    const rec = observe?.taskRecorder?.(task) ?? null;
-    const r = await pool.run(task, async (egress, _port, cookies) => {
-      const token = rec != null ? rec.attempt(egress.port) : null; // 在途观测（B04 §3.3，不改请求行为）
+    const r = await runObserved(pool, observe, task, async ({ egress, cookies }) => {
       const res = await clients('P').fetchProfileAll(uid, { cookies, egress });
-      if (rec != null) rec.done(token, res);
       if (res.outcome === 'requires_login' && cookies === login.cookiesFor('P', auth.accountUid)) {
         login.markSessionInvalid('P', auth.accountUid);
       }

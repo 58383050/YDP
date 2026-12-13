@@ -3,6 +3,8 @@
 // P 经端口池，D/Y 按组合根注入的专用出口抓取目录。
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
+import { runObserved } from '../request-chain.js';
+
 export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
   // 只记录逐次尝试的观测事实，不改取数行为与失败语义（§14.1）。
@@ -43,17 +45,6 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return record;
   }
 
-  // 池链单次尝试（观测回调接缝的唯一封装点；两取数路径共用，不复制）。
-  function runObserved(task, fn) {
-    const rec = observe?.taskRecorder?.(task) ?? null;
-    return pool.run(task, async (egress, _port, cookies) => {
-      const token = rec != null ? rec.attempt(egress.port) : null;
-      const res = await fn({ egress, cookies });
-      if (rec != null) rec.done(token, res);
-      return res;
-    });
-  }
-
   // P 取数双身份（二审 r4 D4）：targetUid＝画师目标（profile/pages 的请求对象，来自 account 表
   // 管理记录）；authUid＝授权身份（platform_account，凭据仅用于授权与池账号隔离）。二者由
   // 调用方显式给出，不互推、不默认相等——授权身份≠画师目标是常态（登录账号≠被管理的画师）。
@@ -64,9 +55,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const records = [];
     for (const id of illustIds) {
       const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid: authUid, batchCount: 0 };
-      const r = await runObserved(request, (options) => client.fetchIllustPages(id, options));
+      const r = await runObserved(pool, observe, request, (options) => client.fetchIllustPages(id, options));
       const detail = r.ok && client.fetchIllust
-        ? await runObserved(request, (options) => client.fetchIllust(id, options))
+        ? await runObserved(pool, observe, request, (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
       // 准入侧据此区分「取到 0 页」与「没取到」（待定不参与版本比较、不插版本行）。
@@ -84,6 +75,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
+        pool, observe,
         { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: authUid, batchCount: 0 },
         (options) => clients('P').fetchProfileAll(targetUid, options),
       );

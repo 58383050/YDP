@@ -95,7 +95,7 @@ export function createPortObserver({
 
   // 请求链记录器：组合根注入 refresh/backfill（§3.3 可选记录回调，不改其判定与退避分支）。
   // attempt(port) 在请求发出时落 pending 行（在途证据＋L1 待判定态）；
-  // done(token, res) 在该次尝试拿到真实结果时翻转（res＝适配器返回，含 outcome/status/retryAfter）。
+  // done(token, res) 在 HTTP 层拿到真实结果时翻转，保留 status、errorKind 和响应头。
   function taskRecorder(task) {
     const chainId = `chain-${clock()}-${Math.random().toString(36).slice(2, 8)}`;
     return {

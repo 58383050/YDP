@@ -131,7 +131,7 @@ function fixtureTransport(origin, exits) {
         return { ok: false, status: 503, headers: {} };
       }
       if (String(url).startsWith(${JSON.stringify(origin + '/')}) && exits[port]) {
-        return actual(url, { ...options, egress: { kind: 'direct' } });
+        return actual(url, { ...options, egress: { ...options.egress, kind: 'direct' } });
       }
       throw new Error('Unexpected fixture network destination or port');
     }
