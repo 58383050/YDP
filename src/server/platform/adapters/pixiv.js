@@ -94,6 +94,8 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
       if (res.error === true || b?.id == null || String(b.id) !== String(illustId)) {
         return { ok: false, outcome: 'identity_mismatch', illust: null };
       }
+      const tags = b.tags?.tags;
+      const typed = Array.isArray(tags) ? tags.filter(t => t.tag && typeof t.type === 'string' && t.type) : [];
       return {
         ok: true,
         outcome: res.outcome,
@@ -102,7 +104,8 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
           pageCount: b.pageCount,
           sourceWorkId: String(b.userId ?? ''),
           artistName: String(b.userName ?? ''),
-          ...(Array.isArray(b.tags?.tags) ? { tags: b.tags.tags.map((t) => t.tag).filter(Boolean) } : {}),
+          ...(Array.isArray(tags) ? { tags: tags.map(t => t.tag).filter(Boolean) } : {}),
+          ...(typed.length ? { tagTypes: Object.fromEntries(typed.map(t => [t.tag, t.type])) } : {}),
         },
       };
     },

@@ -6,8 +6,8 @@
 
 import { createVisitAdmission } from './metadata.js';
 
-export function createBackfill(db, { now = Date.now, recordPageFacts } = {}) {
-  const admission = createVisitAdmission(db, { now });
+export function createBackfill(db, { now = Date.now, onTags, recordPageFacts } = {}) {
+  const admission = createVisitAdmission(db, { now, onTags });
 
   // runBackfill(platform, fetchRecords)：fetchRecords() 返回来源记录数组（响应自带字段）。
   // 返回逐条准入结果；任何一条失败即上抛（不静默丢弃，不产生部分不可见状态——准入逐条事务）。

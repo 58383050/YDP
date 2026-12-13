@@ -39,6 +39,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       && declaredPages != null && declaredPages === pages.length && pages.length > 0
       && record.pagesComplete === pages.length;
     if (detail?.tags !== undefined) record.tags = detail.tags;
+    if (detail?.tagTypes !== undefined) record.tagTypes = detail.tagTypes;
     return record;
   }
 

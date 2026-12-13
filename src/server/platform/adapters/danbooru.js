@@ -28,6 +28,7 @@ function postTagFacts(post) {
     ['character', splitTags(post.tag_string_character)],
     ['general', splitTags(post.tag_string_general)],
     ['general', splitTags(post.tag_string_meta)],
+    ['circle', splitTags(post.tag_string_circle)],
   ];
   const entries = categories.flatMap(([type, names]) => names.map((name) => [name, type]));
   return { artistTag, tags, ...(entries.length ? { tagTypes: Object.fromEntries(entries) } : {}) };
