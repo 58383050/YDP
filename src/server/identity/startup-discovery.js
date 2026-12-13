@@ -54,7 +54,7 @@ function corroboratesName(name, samples, results) {
 
 function reconcileSource(
   repo, libraryRepo, artistId,
-  { source, samples, targets = [], results, sufficient = true },
+  { source, samples, targets = [], results, sufficient = true, directOnly },
   existing, link = null, retry = false,
 ) {
   const candidates = new Map();
@@ -127,6 +127,8 @@ function reconcileSource(
       return created;
     }
   }
+  // 新疑似账号须等完整发现读取原有候选的画师页后再入队，避免改变回链入口。
+  if (directOnly) return false;
   let changed = false;
   const known = new Map(existing.map((row) => [String(row.account_uid), row]));
   for (const [accountUid, candidate] of candidates) {
@@ -269,7 +271,7 @@ function reconcile(repo, libraryRepo, artistId, completedSources, { link = null,
 }
 
 async function collectBatches({
-  works, bound, lookup, readPixivLink, findYande, searchYandeImages,
+  works, bound, lookup, directOnly, readPixivLink, findYande, searchYandeImages,
   readLocalImage, readYandeImage, isCurrent,
 }) {
   const batches = [];
@@ -282,7 +284,7 @@ async function collectBatches({
   let blockingRetry = false;
   for (const [source, local] of works) {
     if (!isCurrent()) return null;
-    const readsLinks = (source === 'Y' || source === 'D') && !bound.has('P');
+    const readsLinks = !directOnly && (source === 'Y' || source === 'D') && !bound.has('P');
     if (bound.has(source) && !readsLinks) continue;
     const samples = readsLinks ? local.all : local.samples;
     const results = [];
@@ -294,7 +296,10 @@ async function collectBatches({
     retry ||= sourceRetry;
     if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
-    if (!bound.has(source)) batches.push({ source, samples: local.samples, results: local.samples.map((work) => results[samples.indexOf(work)]) });
+    if (!bound.has(source)) batches.push({
+      source, directOnly, samples: local.samples,
+      results: local.samples.map((work) => results[samples.indexOf(work)]),
+    });
   }
   if (!isCurrent()) return null;
 
@@ -332,10 +337,19 @@ async function collectBatches({
   return isCurrent() ? { batches, retry, blockingRetry } : null;
 }
 
-export async function discoverPendingIdentities({
+export async function discoverPendingIdentities(options) {
+  const releases = new Map();
+  try {
+    await discover(options, releases);
+  } finally {
+    for (const release of releases.values()) release();
+  }
+}
+
+async function discover({
   identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
   readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
-}) {
+}, releases) {
   const completed = new Map();
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
@@ -351,11 +365,24 @@ export async function discoverPendingIdentities({
   const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
     samples.map(({ id }) => `${source}:${id}`)))).size;
 
+  // 已有 Y/D 待办只依赖本站样本。先让整队完成这部分，再查全目录回链和 P。
+  // 两段共用本轮请求缓存；失败样本随完整发现进入原退避队列。
+  const direct = [];
+  for (const artist of pending) {
+    if (!queued.has(artist.id)) continue;
+    const works = new Map();
+    for (const { platform, status } of identityRepo.listArtistCandidates(artist.id)) {
+      if (status !== 'pending' || platform === 'P') continue;
+      const local = artist.works.get(platform);
+      if (local) works.set(platform, local);
+    }
+    if (works.size) direct.push({ ...artist, works, directOnly: true });
+  }
   for (let attempt = 0; pending.length > 0; attempt++) {
     const deferred = [];
     const requested = new Map();
-    for (const artist of pending) {
-      const { id, lifetime, works } = artist;
+    for (const artist of attempt === 0 ? direct.concat(pending) : pending) {
+      const { id, lifetime, works, directOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) continue;
       async function read(work) {
@@ -367,17 +394,14 @@ export async function discoverPendingIdentities({
         return result;
       }
       const result = await collectBatches({
-        works, bound: boundSources(identityRepo, id), lookup: read,
+        works, bound: boundSources(identityRepo, id), lookup: read, directOnly,
         readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
       });
       if (!result) continue;
-      const hasPixiv = identityRepo.listAccounts(id).some((account) => account.platform === 'P');
       let linkRetry = false;
       let links = null;
-      if (!hasPixiv) {
-        // Bound/pending records and this round's Y/D works are both entry points. Links are
-        // read before binding so one reconcile commits every account and one startup
-        // enrollment sees them together, instead of fetching a half-bound artist.
+      if (!directOnly && !boundSources(identityRepo, id).has('P')) {
+        // Bound/pending records and this round's Y/D works are both entry points.
         const records = uniqueRecords([...artistRecords(identityRepo, id), ...batchRecords(result.batches)]);
         if (records.length > 0) {
           links = await collectLinkCandidates({
@@ -387,13 +411,18 @@ export async function discoverPendingIdentities({
           linkRetry = links.retry;
         }
       }
-      // One Pixiv decision per round: work backlinks and verified record links share the same
-      // arbitration, committed together with this round's Y/D bindings.
+      // 先发布待办结果，同一画师的首次抓取仍等完整仲裁后只登记一次。
+      const release = directOnly && identityRepo.holdStartupEnrollment(id);
+      if (release) releases.set(id, release);
       const changed = reconcile(identityRepo, libraryRepo, id, result.batches, {
         link: links, retry: result.blockingRetry,
       });
+      if (!directOnly || !changed) {
+        releases.get(id)?.();
+        releases.delete(id);
+      }
       if (changed) publish({ kind: 'identity' });
-      if (result.retry || linkRetry) deferred.push(artist);
+      if (!directOnly && (result.retry || linkRetry)) deferred.push(artist);
     }
     if (deferred.length === 0) return;
     pending = deferred;
