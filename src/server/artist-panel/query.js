@@ -5,7 +5,7 @@
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
 // 144/25：优先用已核实主页。Y/D 的数字画师 ID 可直达适配器使用的档案页。
 import { statSync } from 'node:fs';
-import { hoverNames, searchArtists } from '../identity/names.js';
+import { hoverNames, resolveStandardName, searchArtists } from '../identity/names.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
 import { booruArtistUrl, homepageUrl } from '../platform/profile.js';
 import { isMainSource } from '../crawl/source-order.js';
@@ -21,6 +21,17 @@ function accountLink(account, platformBaseUrl) {
     return homepageUrl('P', account.account_uid, platformBaseUrl);
   }
   return booruArtistUrl(account.platform, account.account_uid);
+}
+
+// 历史绑定可能只有别名。仅补列表读值，保留 current 缺失的领域语义。
+function panelName(repo, artistId, accounts) {
+  const current = repo.currentName(artistId);
+  if (current) return current;
+  const names = { ywiki: repo.currentSourceNames(artistId).ywiki };
+  for (const { platform, displayName } of accounts) {
+    if (displayName?.trim()) names[platform.toLowerCase()] ||= displayName;
+  }
+  return resolveStandardName(names).name;
 }
 
 function folderModifiedAt(folderPath) {
@@ -83,7 +94,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     }
     return {
       artistId: artist.id,
-      name: repo.currentName(artist.id),
+      name: panelName(repo, artist.id, accounts),
       // 名称筛选请求只消费命中 ID。目录时间由完整侧栏读取提供。
       ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folderPathOf(artist.id)) }),
       status: artist.status,

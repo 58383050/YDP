@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { contentKeyOfBytes } from '../library/content-key.js';
 import { isAnimatable } from '../image/format.js';
 import { pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
 
@@ -67,8 +68,8 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   const pairs = [];
   let retry = false;
   const samples = pixiv.backlinkSamples ?? pixiv.samples;
-  // 优先阶段只读已核验样本。完整阶段有单作线索时继续查其余 PID，不扩大图片上传范围。
-  const remaining = directOnly ? [] : pixiv.all.filter(work => !samples.includes(work));
+  // 单作线索在本轮继续按 PID 查来源，额外作品不上传搜图。
+  const remaining = pixiv.all.filter(work => !samples.includes(work));
   for (const anchor of [...samples, ...remaining]) {
     const extra = !samples.includes(anchor);
     if (extra && (retry || !pairs.length || enoughBacklinks(pairs))) break;
@@ -84,6 +85,14 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
       if (link.id === anchor.id) linkedIds.add(work.sourcePid);
     }
     if (!isCurrent()) break;
+    // 优先阶段全库校验尚未完成。只对命中的额外作品核实在场字节，变更交给完整扫描。
+    if (directOnly && extra && linkedIds.size) {
+      try {
+        if (contentKeyOfBytes(await readLocalImage(anchor.relPath)) !== anchor.contentKey) break;
+      } catch {
+        break;
+      }
+    }
     const ids = linkedIds.size > 0 || extra ? linkedIds : new Set(await searchYandeImages(anchor));
     for (const id of ids) {
       if (!isCurrent()) break;
