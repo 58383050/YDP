@@ -1,140 +1,7 @@
 import { directArtists, localWorks } from './startup-samples.js';
-import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
+import { reconcileSource } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
 import { artistRecords, pixivClues } from './artist-links.js';
-
-// 同一作品回链只保留最高等级一条：本轮已核实的 local_work_author 放在旧证据之前，
-// mergeEvidence 按 source + workId + url 去重，同作品的旧 local_work_candidate 随之淘汰；
-// 不同本地作品回链同一目标 URL 是不同作品身份，各自保留。
-function promoteEvidence(current, historical) {
-  return mergeEvidence(
-    current.map((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate
-      ? { ...item, kind: LOCAL_WORK_EVIDENCE.verified } : item),
-    historical,
-  );
-}
-
-// 仅用于本地作品的补强。保留标签中的标点、数字与内部符号，不做子串匹配。
-function corroboratesName(name, samples, results) {
-  const key = (value) => (value ?? '').normalize('NFKC').trim()
-    .replace(/(?:\p{Extended_Pictographic}\uFE0F?\s*)+$/u, '').trim().toLowerCase();
-  const expected = key(name);
-  return /[\p{L}\p{N}]/u.test(expected)
-    && new Set(samples.map((work) => work.contentKey).filter(Boolean)).size >= 2
-    && results.every(({ candidates }) => candidates.length === 1 && key(candidates[0].displayName) === expected);
-}
-
-// 合绘只解释同一作品上的共同署名。独立冲突、缺失证据、人工否认均不能被消去。
-function sharedCredits(source, samples, results, existing) {
-  if (source === 'P' || !results.some(r => r.candidates.length > 1)) return null;
-  const solo = results.filter(r => r.candidates.length === 1);
-  const uid = solo[0]?.candidates[0].accountUid;
-  if (!uid || !results.every(r => !r.retry && r.outcome === 'ok'
-    && r.candidates.some(c => c.accountUid === uid))) return null;
-  const keys = new Set(samples.filter((w, i) => w.source === source && solo.includes(results[i])
-    && results[i].candidates[0].strength === 'strong').map(w => w.contentKey).filter(Boolean));
-  if (keys.size < 2) return null;
-  const explained = existing.every(row => {
-    if (row.status !== 'pending' || row.account_uid === uid) return true;
-    const facts = row.evidence.filter(e => e.kind !== 'catalog_tag');
-    return facts.length && facts.every(e => e.kind === LOCAL_WORK_EVIDENCE.candidate && e.source === source
-      && samples.some((w, i) => w.id === e.workId && results[i].workUrl === e.url
-        && results[i].candidates.some(c => c.accountUid === row.account_uid)));
-  });
-  return explained ? uid : null;
-}
-
-function reconcileSource(
-  repo, libraryRepo, artistId,
-  { source, samples, targets = [], results, sufficient = true, directOnly },
-  existing, link = null, retry = false,
-) {
-  const shared = sharedCredits(source, samples, results, existing);
-  if (shared) results = results.map(r => ({ ...r, candidates: r.candidates.filter(c => c.accountUid === shared) }));
-  const candidates = new Map();
-  let verified = sufficient;
-  for (const [index, result] of results.entries()) {
-    // 单作多标签（别名/合绘）不再一票否决：同一作品解析出的账号仍须唯一；
-    // 跨作品的同账号共识由下方 consensus 承担（用户 2026-12-06 CLOSING-27）。
-    verified &&= !result.retry && result.outcome === 'ok' && result.candidates.length === 1
-      && result.candidates[0].strength === 'strong';
-    for (const candidate of result.candidates) {
-      const { accountUid } = candidate;
-      const evidence = candidates.get(accountUid)?.evidence
-        ?? candidate.evidence.filter((item) => item.kind === 'catalog_tag');
-      const anchor = samples[index];
-      evidence.push({ kind: LOCAL_WORK_EVIDENCE.candidate, source: anchor.source, workId: anchor.id, url: result.workUrl });
-      candidates.set(accountUid, { ...candidate, artistId, evidence });
-    }
-  }
-  // Verified artist-record links join the same arbitration as work backlinks; neither
-  // source may commit a Pixiv binding on its own while the other is still unresolved.
-  if (link) {
-    for (const [accountUid, entry] of link.candidates) {
-      const prior = candidates.get(accountUid);
-      const evidence = mergeEvidence(prior?.evidence ?? [], entry.evidence);
-      candidates.set(accountUid, {
-        ...(prior ?? { accountUid, artistId, platform: source }),
-        artistId,
-        platform: source,
-        displayName: prior?.displayName || entry.displayName,
-        evidence,
-      });
-    }
-  }
-  const resolved = results.filter((result) => !result.retry && result.candidates.length === 1);
-  const consensus = sufficient && resolved.length >= 2 && candidates.size === 1
-    && results.every((result) => !result.retry && result.candidates.length <= 1
-      && (result.outcome === 'ok' || result.missingTagsOnly))
-    && (results.every((result) => result.outcome === 'ok')
-      || corroboratesName(repo.currentName(artistId), samples, results));
-  const linked = link != null && !link.retry && link.candidates.size > 0;
-  if ((verified || consensus || linked) && candidates.size === 1 && !retry && !link?.retry
-    && !repo.hasBindingRemoval(artistId, source)) {
-    const [[accountUid, only]] = candidates;
-    const uniquelyOwned = samples.every((work) => {
-      const owners = libraryRepo.artistIdsForWork(work);
-      return owners.size === 1 && owners.has(artistId);
-    });
-    const targetsUncontested = targets.every((target) => {
-      const owners = libraryRepo.artistIdsForWork(target);
-      return owners.size === 0 || (owners.size === 1 && owners.has(artistId));
-    });
-    // Only active pending candidates can still disagree about the owner: a denied other
-    // account is the user's decision on that account alone and must not block this one,
-    // while a denied candidate for this same account stays authoritative.
-    const active = existing.filter((row) => row.status === 'pending');
-    const deniedUids = new Set(existing
-      .filter((row) => row.status === 'denied')
-      .map((row) => String(row.account_uid)));
-    if (uniquelyOwned && targetsUncontested
-      && (shared || active.every((row) => String(row.account_uid) === accountUid))
-      && !deniedUids.has(accountUid)
-      && repo.listAccountsByPlatformUid(source, accountUid).length === 0) {
-      const pending = active.find((row) => String(row.account_uid) === accountUid) ?? null;
-      // Only this round's candidate marker becomes verified: the arbitration resolved the
-      // owner from this round's samples. Historical pending evidence is merged afterwards,
-      // except a local work re-verified this round: it keeps only the verified entry.
-      const evidence = promoteEvidence(only.evidence, pending?.evidence ?? []);
-      const { created } = autoAssociate(repo, { ...only, evidence });
-      if (created && pending) repo.setCandidateStatus(pending.id, 'confirmed');
-      return created;
-    }
-  }
-  // 新疑似账号须等完整发现读取原有候选的画师页后再入队，避免改变回链入口。
-  if (directOnly) return false;
-  let changed = false;
-  const known = new Map(existing.map((row) => [String(row.account_uid), row]));
-  for (const [accountUid, candidate] of candidates) {
-    const row = known.get(accountUid);
-    if (row && row.status !== 'pending') continue;
-    const queued = queueCandidate(repo, {
-      artistId, platform: source, accountUid, displayName: candidate.displayName, evidence: candidate.evidence,
-    });
-    changed ||= queued.changed;
-  }
-  return changed;
-}
 
 function boundSources(repo, artistId) {
   return new Set(repo.listAccounts(artistId).map(({ platform }) => platform));
@@ -169,13 +36,14 @@ function uniqueRecords(records) {
   });
 }
 
-function addLinkCandidate(candidates, accountUid, displayName, evidence) {
+function addLinkCandidate(candidates, accountUid, displayName, evidence, work) {
   const uid = String(accountUid ?? '');
   if (!uid) return;
-  const entry = candidates.get(uid) ?? { accountUid: uid, displayName: String(displayName ?? ''), evidence: [] };
+  const entry = candidates.get(uid) ?? { accountUid: uid, displayName: String(displayName ?? ''), evidence: [], works: [] };
   if (!entry.displayName && displayName) entry.displayName = String(displayName);
   if (!entry.evidence.some((item) => item.kind === evidence.kind && item.url === evidence.url)) {
     entry.evidence.push(evidence);
+    if (work) entry.works.push(work);
   }
   candidates.set(uid, entry);
 }
@@ -198,13 +66,14 @@ async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyP
         addLinkCandidate(candidates, checked.uid, checked.name, { kind: 'homepage_link', url: clue.url });
         continue;
       }
-      const result = await lookup({ source: 'P', id: clue.workId });
+      const target = { source: 'P', id: clue.workId };
+      const result = await lookup(target);
       if (!isCurrent()) return null;
       if (result?.retry) retry = true;
       for (const candidate of result?.candidates ?? []) {
         addLinkCandidate(candidates, candidate.accountUid, candidate.displayName, {
           kind: 'cross_link', url: clue.url,
-        });
+        }, { target, result });
       }
     }
   }
@@ -223,15 +92,38 @@ function reconcile(repo, libraryRepo, artistId, completedSources, { link = null,
       batches.push({ source: 'P', samples: [], targets: [], results: [], sufficient: false });
     }
     for (const batch of batches) {
-      if (bound.has(batch.source)) continue;
+      if (bound.has(batch.source) && !existing.get(batch.source)?.some(row => row.status === 'pending')) continue;
       const pixiv = batch.source === 'P';
       if (reconcileSource(
         repo, libraryRepo, artistId, batch, existing.get(batch.source) ?? [],
-        pixiv ? link : null, pixiv ? retry : false,
+        pixiv ? link : null, pixiv ? retry : false, bound.has(batch.source),
       )) changed = true;
     }
     return changed;
   });
+}
+
+function multipleAuthors(results, links) {
+  const authors = new Set(links?.candidates.keys());
+  for (const { candidates } of results) {
+    if (candidates.length === 1) authors.add(candidates[0].accountUid);
+  }
+  return authors.size > 1;
+}
+
+// 等画师页和跨站回链都到齐，再决定哪些平台需要突破两件初样。已读作品由同轮缓存复用。
+async function completeMultiAccountSamples(batch, local, pending, links, lookup, isCurrent) {
+  if (!pending && !multipleAuthors(batch.results, links)) return;
+  const sampled = new Set(batch.samples);
+  let position = batch.samples.length - (batch.targets?.length ?? 0);
+  for (const work of local.all) {
+    if (sampled.has(work)) continue;
+    if (!isCurrent()) return;
+    const result = await lookup(work);
+    batch.samples.splice(position, 0, work);
+    batch.results.splice(position++, 0, result);
+    if (result.retry) batch.retry = true;
+  }
 }
 
 async function collectBatches({
@@ -262,10 +154,13 @@ async function collectBatches({
     retry ||= sourceRetry;
     if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
-    if (!bound.has(source)) batches.push({
-      source, directOnly, samples: local.samples,
-      results: local.samples.map((work) => results[samples.indexOf(work)]),
-    });
+    if (!bound.has(source)) {
+      const direct = readsLinks && multipleAuthors(results) ? samples : local.samples;
+      batches.push({
+        source, directOnly, samples: [...direct],
+        results: direct === samples ? results : direct.map(work => results[samples.indexOf(work)]),
+      });
+    }
   }
   if (!isCurrent()) return null;
 
@@ -355,14 +250,17 @@ async function discover({
         if (isCurrent()) (result.retry ? requested : completed).set(workKey, result);
         return result;
       }
+      const pendingSources = new Set(identityRepo.listArtistCandidates(id)
+        .filter(row => row.status === 'pending').map(row => row.platform));
+      const settled = boundSources(identityRepo, id).difference(pendingSources);
       const result = await collectBatches({
-        works, bound: boundSources(identityRepo, id), lookup: read, directOnly,
+        works, bound: settled, lookup: read, directOnly,
         readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
       });
       if (!result) continue;
       let linkRetry = false;
       let links = null;
-      if (!directOnly && !boundSources(identityRepo, id).has('P')) {
+      if (!directOnly && !settled.has('P')) {
         // Bound/pending records and this round's Y/D works are both entry points.
         const records = uniqueRecords([...artistRecords(identityRepo, id), ...batchRecords(result.batches)]);
         if (records.length > 0) {
@@ -372,6 +270,16 @@ async function discover({
           if (!links) continue;
           linkRetry = links.retry;
         }
+      }
+      if (!directOnly) {
+        for (const batch of result.batches) {
+          const local = works.get(batch.source);
+          if (!local) continue;
+          await completeMultiAccountSamples(batch, local, pendingSources.has(batch.source),
+            batch.source === 'P' ? links : null, read, isCurrent);
+          result.retry ||= batch.retry;
+        }
+        if (!isCurrent()) continue;
       }
       // 先发布待办结果，同一画师的首次抓取仍等完整仲裁后只登记一次。
       const release = directOnly && identityRepo.holdStartupEnrollment(id);

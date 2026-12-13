@@ -41,9 +41,9 @@ for (const conflict of [false, true]) {
     await f.run();
     const authors = f.requests.filter(raw => raw.startsWith('/artist.json')).length;
     t.diagnostic(JSON.stringify({ requests: f.requests.length, authors, status: f.repo.getCandidate(target).status }));
-    assert.equal(f.repo.getCandidate(target).status, conflict ? 'pending' : 'confirmed');
+    assert.equal(f.repo.getCandidate(target).status, 'confirmed');
     assert.equal(f.repo.getCandidate(first).status, 'pending');
-    assert.equal(f.events.length, Number(!conflict));
+    assert.equal(f.events.length, 1);
     assert.equal(authors, conflict ? 2 : 1);
     assert.equal(f.requests.length, 7 + authors);
     assert.match(f.requests.at(-1), /source%3A\*81\*/);

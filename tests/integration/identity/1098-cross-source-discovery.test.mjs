@@ -88,9 +88,9 @@ for (const [name, links] of Object.entries({ same: [61, 62], single: [61], dupli
       ...(links.length === 3 && { 'D_82 artist.jpg': Buffer.concat([B, Buffer.from('third')]) }),
     } });
     await f.run();
-    assert.deepEqual(accounts(f, artist).filter(([source]) => source === 'P'), name === 'same' ? [['P', '610', 'auto']] : []);
+    assert.deepEqual(accounts(f, artist).filter(([source]) => source === 'P'), ['same', 'conflict'].includes(name) ? [['P', '610', 'auto']] : []);
     assert.equal(f.candidates().filter(({ platform }) => platform === 'P').length,
-      name === 'same' ? 0 : name === 'conflict' ? 2 : 1);
+      name === 'same' ? 0 : 1);
   });
 }
 

@@ -56,6 +56,13 @@ async function verifyYandeImage(anchor, work, readLocalImage, readYandeImage) {
   }
 }
 
+function enoughBacklinks(pairs) {
+  const solo = pairs.filter(({ result }) => result.candidates.length === 1);
+  const groups = Map.groupBy(solo, ({ result }) => result.candidates[0].accountUid);
+  if (groups.size < 2) return independentWorkCount(pairs) >= 2;
+  return [...groups.values()].every(group => independentWorkCount(group) >= 2);
+}
+
 export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, searchYandeImages, readPixivLink, readLocalImage, readYandeImage, isCurrent }) {
   const pairs = [];
   let retry = false;
@@ -64,7 +71,7 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   const remaining = directOnly ? [] : pixiv.all.filter(work => !samples.includes(work));
   for (const anchor of [...samples, ...remaining]) {
     const extra = !samples.includes(anchor);
-    if (extra && (retry || !pairs.length || independentWorkCount(pairs) >= 2)) break;
+    if (extra && (retry || !pairs.length || enoughBacklinks(pairs))) break;
     if (!isCurrent()) break;
     const found = await findYande(anchor.id, isCurrent);
     retry ||= found.retry;
@@ -100,13 +107,14 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
 }
 
 // A shared source work, identical local bytes or a shared target PID joins evidence into one group.
-function independentWorkCount(pairs) {
+export function independentWorkCount(pairs) {
   const parents = new Map();
   function root(key) {
     while (parents.has(key)) key = parents.get(key);
     return key;
   }
   for (const { anchor, target } of pairs) {
+    if (!anchor) continue; // 画师页作品链接只有目标 PID，仍参与下方按目标去重。
     const sourceRoot = root(anchor.contentKey ? `hash:${anchor.contentKey}` : `work:${anchor.source}:${anchor.id}`);
     const targetRoot = root(`target:${target.id}`);
     if (sourceRoot !== targetRoot) parents.set(targetRoot, sourceRoot);

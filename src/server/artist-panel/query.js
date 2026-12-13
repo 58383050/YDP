@@ -7,10 +7,21 @@
 import { statSync } from 'node:fs';
 import { hoverNames, searchArtists } from '../identity/names.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
-import { booruArtistUrl } from '../platform/profile.js';
+import { booruArtistUrl, homepageUrl } from '../platform/profile.js';
 import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
 import { parseIdentifyId } from '../../shared/identify-id.js';
+
+// 已由作品作者核实的 P UID 可用于导航。派生地址不回写绑定证据或健康记录。
+function accountLink(account, platformBaseUrl) {
+  const verified = verifiedHomepageUrl(account, platformBaseUrl);
+  if (verified) return verified;
+  if (!/^[1-9]\d*$/.test(account.account_uid)) return null;
+  if (account.platform === 'P' && platformBaseUrl && account.binding_origin === 'auto') {
+    return homepageUrl('P', account.account_uid, platformBaseUrl);
+  }
+  return booruArtistUrl(account.platform, account.account_uid);
+}
 
 function folderModifiedAt(folderPath) {
   if (folderPath === null) return null;
@@ -55,8 +66,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       accountUid: account.account_uid,
       displayName: account.display_name,
       status: account.status,
-      homepageUrl: verifiedHomepageUrl(account, platformBaseUrl)
-        ?? (/^[1-9]\d*$/.test(account.account_uid) ? booruArtistUrl(account.platform, account.account_uid) : null),
+      homepageUrl: accountLink(account, platformBaseUrl),
     }));
     if (health !== null) {
       accounts = accounts.map((account) => {
