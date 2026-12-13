@@ -3,12 +3,14 @@ import path from 'node:path';
 import { conflict } from '../errors.js';
 import { contentKeyOfFile } from './content-key.js';
 import { applyOperation, undoOperations } from './rename-undo.js';
+import { planSplitPackage } from './package-link.js';
 import { dedupeName, parseImageName, rel, replaceArtistName, rotationSidecarOf, toFolderName } from './naming.js';
 
 // 操作日志跨越最外层事务，连提交失败也按相反顺序撤回。
 export function withSplitFolder({ repo, pathConfig }, commit) {
   pathConfig.gate.assertRenameAllowed();
   const root = pathConfig.root();
+  const packageRoot = pathConfig.packageRoot();
   const operations = [];
   const apply = op => applyOperation(fs, operations, op);
   function assign(artistId, name, files) {
@@ -47,7 +49,9 @@ export function withSplitFolder({ repo, pathConfig }, commit) {
       if (fs.existsSync(rotationSidecarOf(src))) {
         apply({ kind:'move', from:rotationSidecarOf(src), to:rotationSidecarOf(dst) });
       }
-      repo.transferFile(file.id, artistId, rel(group, target));
+      const targetRel = rel(group, target);
+      for (const op of planSplitPackage(fs, packageRoot, file.rel_path, targetRel)) apply(op);
+      repo.transferFile(file.id, artistId, targetRel);
     }
   }
   try {

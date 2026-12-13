@@ -47,10 +47,55 @@ test('549 checked denial moves only first non-circle credits including old and r
   assert.ok(library.repo.getFile(original,'2sham/' + keep));
 });
 
-test('549 failed reassignment rolls files, artist and denial back', async t => {
-  const { db, root, repo, move, deny, id } = await setup(t);
-  db.exec("CREATE TRIGGER fail_move BEFORE UPDATE OF artist_id ON local_file BEGIN SELECT RAISE(ABORT,'move'); END");
+function packages(root, library) {
+  const dir = path.join(path.dirname(root), 'custom-packages');
+  fs.mkdirSync(dir);
+  library.pathConfig.setPackageRoot(dir);
+  return dir;
+}
+
+test('549 split moves only the matching old mpkg into a new artist directory', async t => {
+  const { root, library, move, deny } = await setup(t);
+  const dir = packages(root, library);
+  const pkg = move.replace('.png', '.mpkg');
+  makeFolder(dir, '2sham', { [pkg]: A });
+  const old = makeFolder(dir, '2sham/old', { [pkg]: B, 'other.mpkg': A });
+  assert.equal((await deny(true)).status, 200);
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'haori_io/old', pkg)), B);
+  assert.deepEqual(fs.readdirSync(old), ['other.mpkg']);
+  assert.deepEqual(fs.readFileSync(path.join(dir, '2sham', pkg)), A);
+});
+
+test('549 occupied mpkg restores image and rotation without overwriting either package', async t => {
+  const { root, library, repo, move, deny, id } = await setup(t);
+  const dir = packages(root, library);
+  const pkg = move.replace('.png', '.mpkg');
+  const src = makeFolder(dir, '2sham/old', { [pkg]: A });
+  const dst = makeFolder(dir, 'haori_io/old', { [pkg]: B });
+  assert.equal((await deny(true)).status, 409);
+  assert.equal(repo.getCandidate(id).status, 'pending');
+  assert.deepEqual(fs.readFileSync(path.join(src, pkg)), A);
+  assert.deepEqual(fs.readFileSync(path.join(dst, pkg)), B);
+  assert.deepEqual(fs.readFileSync(path.join(root, '2sham/old', move)), B);
+  assert.equal(fs.readFileSync(path.join(root, '2sham/old', move + '.rot'), 'utf8'), '90');
+  assert.equal(fs.existsSync(path.join(root, 'haori_io')), false);
+});
+
+test('549 failed reassignment rolls files, mpkg, artist and denial back', async t => {
+  const { db, root, library, repo, move, deny, id } = await setup(t);
+  const dir = packages(root, library);
+  const pkg = move.replace('.png', '.mpkg');
+  const old = makeFolder(dir, '2sham/old', { [pkg]: A });
+  let moved = false;
+  db.function('observe_move', () => {
+    moved = fs.existsSync(path.join(dir, 'haori_io/old', pkg)) && !fs.existsSync(path.join(old, pkg));
+    return 1;
+  });
+  db.exec("CREATE TRIGGER fail_move BEFORE UPDATE OF artist_id ON local_file BEGIN SELECT observe_move(); SELECT RAISE(ABORT,'move'); END");
   assert.notEqual((await deny(true)).status, 200);
+  assert.equal(moved, true);
+  assert.deepEqual(fs.readFileSync(path.join(old, pkg)), A);
+  assert.equal(fs.existsSync(path.join(dir, 'haori_io')), false);
   assert.equal(repo.getCandidate(id).status, 'pending');
   assert.equal(repo.listArtists().length, 1);
   assert.equal(fs.existsSync(path.join(root,'haori_io')), false);
@@ -119,6 +164,9 @@ test('549 unindexed Y credits use post order, preserve both copies and ignore ci
 test('549 Y backlink to local P uses exact PID and renames for future scans', async t => {
   const { db, libraryRoot:root, services:library, identityRepo:repo, review } = libraryFixture(t);
   makeFolder(root,'AgAin',{'122800199 p0 AgAin.png':A, '122800198 p0 AgAin.png':B});
+  const dir = packages(root, library);
+  makeFolder(dir, 'AgAin', { '122800199 p0 AgAin.mpkg': B });
+  makeFolder(dir, 'again_(depr4447)', { 'keep.mpkg': A });
   await library.verifyAtStartup();
   const id = repo.addCandidate({artistId:library.repo.findFolderByRelPath('AgAin').artist_id,
     platform:'Y',accountUid:'52128',displayName:'again_(depr4447)',evidence:[{
@@ -135,4 +183,6 @@ test('549 Y backlink to local P uses exact PID and renames for future scans', as
   assert.deepEqual(scan.scan.unattributed,[]);
   assert.deepEqual(fs.readFileSync(path.join(root,'again_(depr4447)','122800199 p0 again_(depr4447).png')),A);
   assert.deepEqual(fs.readFileSync(path.join(root,'AgAin','122800198 p0 AgAin.png')),B);
+  assert.deepEqual(fs.readFileSync(path.join(dir,'again_(depr4447)','122800199 p0 again_(depr4447).mpkg')),B);
+  assert.deepEqual(fs.readFileSync(path.join(dir,'again_(depr4447)','keep.mpkg')),A);
 });
