@@ -9,6 +9,7 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import { writeBinding } from '../../../src/server/identity/binding.js';
 import { contentKeyOfBytes } from '../../../src/server/library/content-key.js';
 import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { A, B, makeFolder } from '../library/_fixture.js';
@@ -86,7 +87,9 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
     }
     assert.equal(repo.pendingArtistIds().size, 159);
     const a0 = library.repo.findFolderByRelPath('a0').artist_id;
+    const a1 = library.repo.findFolderByRelPath('a1').artist_id;
     if (scenario === 'stalled') {
+      writeBinding(repo, { artistId: a1, platform: 'Y', accountUid: '60001', displayName: 'a1' });
       makeFolder(libraryRoot, 'a0', { '999999 a0.jpg': B });
       assert.equal(library.repo.getFile(a0, 'a0/999999 a0.jpg').contentKey, contentKeyOfBytes(A));
     }
@@ -149,6 +152,10 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
     if (scenario === 'stalled') {
       assert.match(output, /unrelated original blocked/);
       assert.doesNotMatch(output, /unrelated original released/);
+      const tasks = db.prepare('SELECT status FROM crawl_task WHERE artist_id = ?').all(a1);
+      t.diagnostic(JSON.stringify({ beforeScanRelease: tasks }));
+      assert.deepEqual(tasks.map(t => t.status), ['done']);
+      assert.ok(db.prepare("SELECT 1 FROM port_observation WHERE port=8377 AND kind='request' AND outcome='ok'").get());
       child.send('resume');
       while (!output.includes('library startup scan completed') && Date.now() < deadline) await delay(25);
       assert.match(output, /unrelated original released[\s\S]*library startup scan completed/);

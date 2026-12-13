@@ -102,7 +102,10 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
-    const options = { ...catalog, egress: auxiliaryEgressOf?.(platform) };
+    const route = auxiliaryEgressOf?.(platform);
+    // 整账号可能翻多页。随本次出口传递记录器，在每次 HTTP 取数时记录真实状态。
+    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', batchCount: 0 });
+    const options = { ...catalog, egress: recorder ? { ...route, recorder } : route };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
     if (platform === 'D' || platform === 'Y') options.fullCatalog = true;
     const res = await client.fetchPosts(options);

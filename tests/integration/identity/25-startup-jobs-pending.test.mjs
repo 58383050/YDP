@@ -1,26 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { setImmediate } from 'node:timers/promises';
-import { startStartupJobs } from '../../../src/server/wiring/startup-jobs.js';
 import { A, B } from '../library/_fixture.js';
 import { fixture } from './_startup-source-discovery-fixture.mjs';
-
-function start(f, publishIdentity) {
-  const idle = () => {};
-  const resume = { resume: idle };
-  startStartupJobs({
-    db: f.db, library: f.services, identityRepo: f.repo, platformClient: f.clientFor,
-    migration: { startupReady: Promise.resolve(true) },
-    download: { start: idle }, backupDomain: { daily: { start: idle } },
-    cacheGovernor: { sweep: idle, compress: idle },
-    health: { runDueProbes: async () => {}, startProbeScheduler: idle },
-    authorization: { prepareStartupPorts: async () => {}, pixivAuthorization: () => null },
-    portObserver: {}, platformPool: { acquire: () => ({ wait: Promise.resolve(), hasEligible: false }) },
-    publishPanel: idle, publishIdentity,
-    startupRefresh: { startRound: idle }, crawlStartup: { register: idle }, crawlWiring: { runTasks: idle },
-    dpyFoundation: { computation: resume }, similarityDomain: { drive: resume },
-  });
-}
+import { start } from './_startup-jobs.mjs';
 
 test('25 startup jobs recheck 159 pending Y artists before the first unrelated backlink scan', { timeout: 30000 }, async t => {
   const rows = Array.from({ length: 159 }, (_, i) => i === 6

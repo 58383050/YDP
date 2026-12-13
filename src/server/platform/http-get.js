@@ -69,8 +69,17 @@ function dispatcherFor(url, egress) {
   return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
 }
 
-export function httpGet(url, options) {
-  return request(url, options);
+export async function httpGet(url, options) {
+  const route = options?.egress;
+  const recorder = route?.recorder;
+  const token = recorder?.attempt(route.port);
+  let response;
+  try {
+    response = await request(url, options);
+    return response;
+  } finally {
+    recorder?.done(token, response);
+  }
 }
 
 export function httpPostForm(url, fields, { timeoutMs }) {

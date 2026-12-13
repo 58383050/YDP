@@ -72,10 +72,14 @@ export function startStartupJobs({
     logger: (line) => console.log(line),
   });
   const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
-  const roundJob = portsReady
+  portsReady
     .then(() => libraryReady)
     .then((ready) => ready && artistRenameJob.run())
-    .catch((err) => console.error('artist rename startup failed', err))
+    .catch((err) => console.error('artist rename startup failed', err));
+  // 614/616：已绑定画师从持久化范围恢复，扫描中新确认的画师由 enroll 加入同轮。
+  // 改名依赖完整图库，抓取无需等待全盘读图和逐目录反查。
+  const roundJob = Promise.all([portsReady, migration.startupReady])
+    .catch((err) => console.error('startup preparation failed', err))
     .then(() => startupRefresh.startRound())
     .then(() => crawlStartup.register())
     .then(crawlWiring.runTasks);

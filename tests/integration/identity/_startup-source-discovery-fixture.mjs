@@ -114,6 +114,6 @@ export async function fixture(t, respond, {
   const candidates = () => createCandidateReads(db).listPending().map(({ id }) => repo.getCandidate(id));
   return { db, repo, crawl, rounds, startup, history, wakeups, fetched, run, seed, candidates, events, requests, routes,
     libraryRoot, origin, services, clientFor: platformClient,
-    egress, poolCalls, taskReads };
+    egress, poolCalls, taskReads, engine };
 }
 
