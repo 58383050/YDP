@@ -24,11 +24,33 @@ function corroboratesName(name, samples, results) {
     && results.every(({ candidates }) => candidates.length === 1 && key(candidates[0].displayName) === expected);
 }
 
+// 合绘只解释同一作品上的共同署名。独立冲突、缺失证据、人工否认均不能被消去。
+function sharedCredits(source, samples, results, existing) {
+  if (source === 'P' || !results.some(r => r.candidates.length > 1)) return null;
+  const solo = results.filter(r => r.candidates.length === 1);
+  const uid = solo[0]?.candidates[0].accountUid;
+  if (!uid || !results.every(r => !r.retry && r.outcome === 'ok'
+    && r.candidates.some(c => c.accountUid === uid))) return null;
+  const keys = new Set(samples.filter((w, i) => w.source === source && solo.includes(results[i])
+    && results[i].candidates[0].strength === 'strong').map(w => w.contentKey).filter(Boolean));
+  if (keys.size < 2) return null;
+  const explained = existing.every(row => {
+    if (row.status !== 'pending' || row.account_uid === uid) return true;
+    const facts = row.evidence.filter(e => e.kind !== 'catalog_tag');
+    return facts.length && facts.every(e => e.kind === LOCAL_WORK_EVIDENCE.candidate && e.source === source
+      && samples.some((w, i) => w.id === e.workId && results[i].workUrl === e.url
+        && results[i].candidates.some(c => c.accountUid === row.account_uid)));
+  });
+  return explained ? uid : null;
+}
+
 function reconcileSource(
   repo, libraryRepo, artistId,
   { source, samples, targets = [], results, sufficient = true, directOnly },
   existing, link = null, retry = false,
 ) {
+  const shared = sharedCredits(source, samples, results, existing);
+  if (shared) results = results.map(r => ({ ...r, candidates: r.candidates.filter(c => c.accountUid === shared) }));
   const candidates = new Map();
   let verified = sufficient;
   for (const [index, result] of results.entries()) {
@@ -86,7 +108,7 @@ function reconcileSource(
       .filter((row) => row.status === 'denied')
       .map((row) => String(row.account_uid)));
     if (uniquelyOwned && targetsUncontested
-      && active.every((row) => String(row.account_uid) === accountUid)
+      && (shared || active.every((row) => String(row.account_uid) === accountUid))
       && !deniedUids.has(accountUid)
       && repo.listAccountsByPlatformUid(source, accountUid).length === 0) {
       const pending = active.find((row) => String(row.account_uid) === accountUid) ?? null;
@@ -256,6 +278,8 @@ async function collectBatches({
   let blockingRetry = false;
   for (const [source, local] of works) {
     if (!isCurrent()) return null;
+    // P-only 待办在优先阶段仅核 Y 回链，P 账号仍等完整仲裁。
+    if (directOnly && source === 'P') continue;
     const readsLinks = !directOnly && (source === 'Y' || source === 'D') && !bound.has('P');
     if (bound.has(source) && !readsLinks) continue;
     const samples = readsLinks ? local.all : local.samples;
@@ -300,11 +324,11 @@ async function collectBatches({
   }
   if (works.size === 1 && pixiv && !bound.has('Y') && isCurrent()) {
     const supplemented = await yandeBacklinks({
-      samples: pixiv.samples, lookup, findYande, searchYandeImages,
+      samples: pixiv.backlinkSamples ?? pixiv.samples, lookup, findYande, searchYandeImages,
       readPixivLink, readLocalImage, readYandeImage, isCurrent,
     });
     retry ||= supplemented.retry;
-    batches.push(supplemented);
+    batches.push({ ...supplemented, directOnly });
   }
   return isCurrent() ? { batches, retry, blockingRetry } : null;
 }
@@ -337,7 +361,9 @@ async function discover({
       const artists = identityRepo.listArtists().sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)));
       for (const { id } of artists) {
         const lifetime = identityRepo.getArtistLifetime(id);
-        const works = await localWorks(libraryRepo.listFiles(id));
+        const pendingRows = queued.has(id)
+          ? identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending') : [];
+        const works = await localWorks(libraryRepo.listFiles(id), { pending: pendingRows });
         if (works.size || artistRecords(identityRepo, id).length) pending.push({ id, lifetime, works });
       }
     }
