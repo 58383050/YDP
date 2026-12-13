@@ -80,6 +80,12 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       : verdict;
   }
 
+  function loginScope(platform, port) {
+    if (port == null) return platform;
+    if (portOwnership(port).savedAccountUid !== null) throw conflict('port_account_occupied');
+    return port;
+  }
+
   function startLogin(platform, port, proxyPort = port) {
     const protocol = PROTOCOLS[platform];
     if (!Object.hasOwn(PROTOCOLS, platform) || (platform === 'Y' && port == null)) {
@@ -89,7 +95,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     }
     // 退出清理等待窗口关闭期间服务仍在监听，此时的发起请求须拒绝。
     if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
-    const scope = port ?? platform;
+    const scope = loginScope(platform, port);
     const existing = inflightByScope.get(scope);
     if (existing) {
       if (!existing.flowId) throw conflict('login_in_progress');
@@ -112,7 +118,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const uid = platform === 'P' ? pixivSessionUid(cookies) : null;
     if (platform === 'P' && !uid) throw badRequest('invalid_cookie');
     if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
-    const scope = port ?? platform;
+    const scope = loginScope(platform, port);
     const existing = inflightByScope.get(scope);
     if (flowId !== undefined) {
       if (!existing || existing.flowId !== flowId || existing.status !== 'awaiting') throw conflict('login_finished');
@@ -254,12 +260,18 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const stored = loadPortSession(port);
     if (!stored?.cookies) return null;
     const { accountUid, name, email, note } = stored;
-    return { accountUid, name, email, ...(note === null ? {} : { note }) };
+    return {
+      accountUid, name, email,
+      ...(note === null ? {} : { note }),
+      ...(stored.savedAccountId == null ? {} : { bound: true }),
+    };
   }
 
-  function savedPortAccountUid(port) {
+  function portOwnership(port) {
     const stored = repo.readPortAccount(port);
-    return stored?.savedAccountId != null ? stored.accountUid : null;
+    return stored?.savedAccountId != null
+      ? { savedAccountUid: stored.accountUid, independentAccountUid: null }
+      : { savedAccountUid: null, independentAccountUid: stored?.accountUid ?? null };
   }
 
   function portCredentials(port) {
@@ -341,6 +353,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   function logoutPort(port, platform, accountUid) {
     if (accountUid === undefined) {
+      if (portOwnership(port).savedAccountUid !== null) throw conflict('port_account_changed');
       repo.deletePortAccount(port);
     } else {
       const account = repo.findActiveAccount(platform, accountUid);
@@ -366,7 +379,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     verifyStored: storedSessions.verifyStored, verifyStoredAccount: storedSessions.verifyStoredAccount,
     restorePlatformSessions: storedSessions.restorePlatformSessions,
     startLogin, importCookie, bindPort, logoutPort, reopenFlow, cancelBrowserLogin,
-    readPortAccount, savedPortAccountUid, portCredentials,
+    readPortAccount, portOwnership, portCredentials,
     disableAccount, hasVerifiedAccount, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown,
   };
 }

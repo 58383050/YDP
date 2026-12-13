@@ -51,11 +51,17 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
       handler: ({ res }) => {
         res.setHeader('Cache-Control', 'no-store');
         return ACCOUNT_PORTS.map((port) => ({
-          port, platform: accountSourceAtPort(port), savedAccountUid: login.savedPortAccountUid(port),
+          port, platform: accountSourceAtPort(port), ...login.portOwnership(port),
         }));
       },
     },
-    portRoute('GET', (port) => login.readPortAccount(port)),
+    portRoute('GET', async (port, platform) => {
+      await accountsReady;
+      const account = login.readPortAccount(port);
+      if (!account?.bound) return account;
+      const savedLoginState = loginStateOf({ platform, accountUid: account.accountUid }, repo.listAccounts());
+      return { ...account, savedLoginState };
+    }),
     portRoute('PATCH', (port, _platform, body) => {
       if (typeof body?.accountUid !== 'string' || typeof body.note !== 'string') {
         throw badRequest('invalid_account_note');

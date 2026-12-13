@@ -161,3 +161,41 @@ test('1098 keeps the link if the system browser fails and discards verification 
   assert.equal((await pending).json.status, 'failed');
   assert.deepEqual((await send('GET', '/api/platform/accounts')).json, []);
 });
+
+test('1098 bound port rejects card import and unscoped logout until explicit unbind', async (t) => {
+  const env = await startPlatformEnv(t, { request: (url, { egress, ...options }) => httpGet(url, options) });
+  const send = (method, body) => call(env.origin, method, portPath, body);
+  await call(env.origin, 'POST', loginPath, { platform: 'D', cookie: 'DSESS=d-ok-1' });
+  assert.equal((await send('PUT', danbooru)).status, 200);
+  for (const body of [{ cookie: 'DSESS=d-ok-1' }, { cookie: 'DSESS=d-ok-2' }, undefined]) {
+    assert.equal((await send('POST', body)).status, 409);
+  }
+  assert.equal((await send('DELETE')).status, 409);
+  await assert.rejects(env.login.importCookie('D', 'DSESS=d-ok-2', 7907), /port_account_occupied/);
+  assert.equal(env.repo.readPortAccount(7907).savedAccountId, env.repo.findActiveAccount('D', 'd1').id);
+  assert.equal((await send('DELETE', danbooru)).status, 200);
+  assert.equal((await send('POST', { cookie: 'DSESS=d-ok-2' })).json.status, 'success');
+});
+
+test('1098 ports distinguish saved, same-UID independent and port-only Pixiv logins', async (t) => {
+  const env = await startPlatformEnv(t, { request: async (_url, { headers }) => {
+    const id = /PHPSESSID=([0-9]+)_/.exec(headers.cookie)[1];
+    return { status: 200, body: pixivHomepage({ id, name: id }) };
+  } });
+  const path = (port) => '/api/platform/ports/' + port + '/account';
+  const send = (method, url, body) => call(env.origin, method, url, body);
+  await send('POST', loginPath, { platform: 'P', cookie: 'PHPSESSID=777_settings' });
+  await send('PUT', path(7911), { platform: 'P', accountUid: '777' });
+  for (const [port, uid] of [[7912, '777'], [7913, '888'], [7914, '999']]) {
+    assert.equal((await send('POST', path(port), { cookie: 'PHPSESSID=' + uid + '_local' })).json.status, 'success');
+  }
+  const summary = (await send('GET', '/api/platform/ports')).json.filter(p => p.port >= 7911 && p.port <= 7915);
+  assert.deepEqual(summary.map(p => [p.port, p.savedAccountUid, p.independentAccountUid]), [
+    [7911, '777', null], [7912, null, '777'], [7913, null, '888'], [7914, null, '999'], [7915, null, null],
+  ]);
+  assert.equal((await send('GET', '/api/platform/accounts')).json.length, 1);
+  assert.equal((await send('GET', path(7912))).json.savedLoginState, undefined);
+  await send('POST', '/api/platform/accounts/P/777/disable', { confirm: true });
+  assert.equal((await send('GET', path(7911))).json, null);
+  assert.equal(env.login.portCredentials(7912).cookies, 'PHPSESSID=777_local');
+});

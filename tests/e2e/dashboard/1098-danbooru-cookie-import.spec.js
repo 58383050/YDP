@@ -48,6 +48,17 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     const card = page.locator('[data-port="7907"]');
     const row = card.getByTestId('port-account');
     await expect(page.locator('[data-port="7911"]').getByLabel('Danbooru Cookie')).toHaveCount(0);
+    await page.getByTestId('topbar-settings').click();
+    await page.getByRole('button', { name: '平台账号管理', exact: true }).click();
+    await danbooru.getByLabel('本地代理端口').fill('7907');
+    await danbooru.getByRole('button', { name: '绑定', exact: true }).click();
+    await expect(row).toContainText('平台绑定');
+    await expect(row).toContainText('登录有效');
+    await expect(row.getByRole('button', { name: '重新登录', includeHidden: true })).toHaveCount(0);
+    await danbooru.getByRole('button', { name: '解绑 7907' }).click();
+    await expect(row).toContainText('尚未登录');
+    await page.getByRole('button', { name: '关闭扩展设置' }).click();
+    await page.getByTestId('settings-close').click();
     await row.getByRole('button', { name: '登录', exact: true }).click();
     await expect(row.getByText('在系统浏览器登录后，请选择 Cookie 文件或粘贴 Cookie，再点击「导入并校验」。')).toBeVisible();
     await expect(row.getByText(platform.fakeD.origin + '/login', { exact: true })).toBeVisible();
@@ -62,6 +73,7 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await page.goto(`${app.baseUrl}/#/settings/account`);
     await expect(page.getByTestId('account-uid-D')).toHaveText('d1');
     await expect(page.getByRole('button', { name: '解绑 7907' })).toHaveCount(0);
+    await expect(danbooru).toContainText('7907 · 独立登录 · UID d1');
     await page.goto(`${app.baseUrl}/#/dashboard`);
     await page.reload();
     await expect(row.getByText('dan', { exact: true })).toBeVisible();

@@ -154,3 +154,16 @@ test('504 the running app feeds the account list from the fact journal behind A0
   const cards = (await request('GET', '/api/notifications')).body.cards.filter((card) => card.code === 'A02');
   assert.deepEqual(cards.map((card) => card.key), ['A02:P']);
 });
+
+test('504 bound card shares saved account state through invalidation', async (t) => {
+  const env = await startPlatformEnv(t);
+  const path = '/api/platform/ports/7911/account';
+  await call(env.origin, 'POST', '/api/platform/login', { platform: 'P', cookie: 'PHPSESSID=777_sid-ok-1' });
+  assert.equal((await call(env.origin, 'PUT', path, { platform: 'P', accountUid: '777' })).status, 200);
+  for (const state of ['valid', 'unknown']) {
+    const account = (await call(env.origin, 'GET', '/api/platform/accounts')).json[0];
+    assert.equal(account.loginState, state);
+    assert.equal((await call(env.origin, 'GET', path)).json.savedLoginState, account.loginState);
+    env.login.markSessionInvalid('P', '777');
+  }
+});

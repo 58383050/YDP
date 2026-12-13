@@ -27,7 +27,10 @@
           </span>
           <AccountPortBinding :account="acc" :ports="group.ports" :refresh="refresh" />
         </div>
-        <div v-if="group.accounts && group.accounts.length === 0" class="account-panel__empty">尚未登录</div>
+        <div v-if="group.accounts && group.accounts.length === 0" class="account-panel__empty">暂无已保存的平台账号</div>
+        <div v-for="entry in group.independent" :key="'port-' + entry.port" class="account-panel__row">
+          {{ entry.port }} · 独立登录 · UID {{ entry.independentAccountUid }}（在仪表盘管理）
+        </div>
       </section>
     </div>
 
@@ -80,6 +83,7 @@
 import {
   fetchAccountPorts, fetchAccounts, requestAccountRefresh, requestDisable, requestLogin,
 } from '../api.js';
+import { STATE_LABELS } from './login-state.js';
 import AccountPortBinding from './AccountPortBinding.vue';
 import BrowserLogin from './BrowserLogin.vue';
 
@@ -87,7 +91,6 @@ const PLATFORMS = Object.freeze([
   { platform: 'P', name: 'Pixiv' },
   { platform: 'D', name: 'Danbooru' },
 ]);
-const STATE_LABELS = Object.freeze({ valid: '登录有效', lapsed: '登录已失效', unknown: '暂无可信状态' });
 
 export default {
   name: 'AccountPanel',
@@ -105,11 +108,15 @@ export default {
   }),
   computed: {
     groups() {
-      return PLATFORMS.map((group) => ({
-        ...group,
-        accounts: this.accounts?.filter((account) => account.platform === group.platform),
-        ports: this.ports.filter(({ platform }) => platform === group.platform),
-      }));
+      return PLATFORMS.map((group) => {
+        const ports = this.ports.filter(({ platform }) => platform === group.platform);
+        return {
+          ...group,
+          accounts: this.accounts?.filter((account) => account.platform === group.platform),
+          ports,
+          independent: ports.filter((entry) => entry.independentAccountUid),
+        };
+      });
     },
   },
   created() {
@@ -143,8 +150,10 @@ export default {
         if (this.accountListRequest !== request) return;
         if (accounts.status === 'fulfilled') this.accounts = accounts.value;
         else this.message = `账号列表读取失败：${accounts.reason.message}`;
-        if (ports.status === 'fulfilled') this.ports = ports.value;
-        else this.message = `代理端口读取失败：${ports.reason.message}`;
+        if (ports.status === 'fulfilled') {
+          this.ports = ports.value;
+          this.$root.$emit('account-ports-loaded', this.ports);
+        } else this.message = `代理端口读取失败：${ports.reason.message}`;
       });
     },
     async refreshAccount({ platform, accountUid }) {
