@@ -196,8 +196,9 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  // 撤销 032—038 的结构变更，构造真实的 031 备份结构（031 的 review_item 没有 note_version）。
-  older.exec(`DROP TABLE port_account;
+  // 撤销 032—039 的结构变更，构造真实的 031 备份结构。
+  older.exec(`DROP INDEX idx_work_source_work;
+    DROP TABLE port_account;
     DROP TABLE source_reminder_snooze;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
     ALTER TABLE library_config DROP COLUMN package_root;

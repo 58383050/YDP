@@ -189,7 +189,9 @@ test('158 P/Y/D 三平台各自独立核验，不套用 Pixiv 模板', async () 
   // 主页形态只由注入的 baseUrl 派生，不含任何硬编码真实平台域名。
   assert.equal(homepageUrl('p', 'px-1', 'http://local.test'), 'http://local.test/profile/p/px-1');
   assert.equal(homepageUrl('y', 'yd-2', 'http://local.test'), 'http://local.test/profile/y/yd-2');
-  assert.doesNotMatch(PROFILE_SRC, /pixiv\.net|yande\.re|danbooru\.donmai/);
+  // 档案导航 booruArtistUrl 有真实站点默认值，探活构造函数不得借用它。
+  assert.doesNotMatch(homepageUrl.toString(), /pixiv\.net|yande\.re|danbooru\.donmai|booruArtistUrl/);
+  for (const platform of ['Y', 'D']) assert.equal(homepageUrl(platform, '123', 'https://www.pixiv.net'), null);
 });
 
 test('158 无可靠账号式标识或不能确认同一主体时保持停用且判不确定', async () => {

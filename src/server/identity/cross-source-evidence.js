@@ -56,10 +56,15 @@ async function verifyYandeImage(anchor, work, readLocalImage, readYandeImage) {
   }
 }
 
-export async function yandeBacklinks({ samples, lookup, findYande, searchYandeImages, readPixivLink, readLocalImage, readYandeImage, isCurrent }) {
+export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, searchYandeImages, readPixivLink, readLocalImage, readYandeImage, isCurrent }) {
   const pairs = [];
   let retry = false;
-  for (const anchor of samples) {
+  const samples = pixiv.backlinkSamples ?? pixiv.samples;
+  // 优先阶段只读已核验样本。完整阶段有单作线索时继续查其余 PID，不扩大图片上传范围。
+  const remaining = directOnly ? [] : pixiv.all.filter(work => !samples.includes(work));
+  for (const anchor of [...samples, ...remaining]) {
+    const extra = !samples.includes(anchor);
+    if (extra && (retry || !pairs.length || independentWorkCount(pairs) >= 2)) break;
     if (!isCurrent()) break;
     const found = await findYande(anchor.id, isCurrent);
     retry ||= found.retry;
@@ -72,7 +77,7 @@ export async function yandeBacklinks({ samples, lookup, findYande, searchYandeIm
       if (link.id === anchor.id) linkedIds.add(work.sourcePid);
     }
     if (!isCurrent()) break;
-    const ids = linkedIds.size > 0 ? linkedIds : new Set(await searchYandeImages(anchor));
+    const ids = linkedIds.size > 0 || extra ? linkedIds : new Set(await searchYandeImages(anchor));
     for (const id of ids) {
       if (!isCurrent()) break;
       const target = { source: 'Y', id };

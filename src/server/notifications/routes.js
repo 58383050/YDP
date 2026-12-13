@@ -6,7 +6,6 @@
 //   POST /api/notifications/snooze             {artistId, platform} → {until, count}
 import { randomUUID } from 'node:crypto';
 import { badRequest, notFound } from '../errors.js';
-import { sourceHref } from '../attribution/source-links.js';
 import { nextSnooze, isSnoozed, dueReminders } from './snooze.js';
 
 export function notificationFeed(cards) {
@@ -23,6 +22,7 @@ export function createNotificationRoutes({
   artistNameOf,
   accountsOf,
   candidateOf,
+  sourceHref,
   clock,
   publish,
 }) {

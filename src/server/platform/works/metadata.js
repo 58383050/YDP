@@ -31,6 +31,17 @@ export function createVisitAdmission(db, { now } = {}) {
   };
 }
 
+// 分档时按本站作品号读本站标签，连同原始回链供本地异站文件核对。
+export function taggedSources(db, source, tag) {
+  const metadata = createMetadata(db);
+  const rows = db.prepare(`SELECT s.source_pid, s.origin_url, s.work_id
+    FROM work_meta m JOIN work_source s USING(work_id)
+    WHERE m.meta_source = ? AND s.source = m.meta_source AND instr(m.tags_json, json_quote(?)) > 0`);
+  return rows.all(source, tag).map(row => ({
+    id: row.source_pid, origin: row.origin_url, ...metadata.tagFactsOf(row.work_id),
+  }));
+}
+
 export function createMetadata(db, { priority, now = Date.now } = {}) {
   function getMeta(workId) {
     return db.prepare('SELECT * FROM work_meta WHERE work_id = ?').get(workId);

@@ -171,7 +171,7 @@ export function createRoutes(services, hooks) {
       path: '/api/health',
       handler: () => ({ status: 'ok' }),
     },
-    ...createIdentityRoutes({ repo, publish: services.publishIdentity }),
+    ...createIdentityRoutes({ repo, db, library, platformClient, assignOwner: review.assignSplitOwner, publish: services.publishIdentity }),
     // §5.1 POST /api/identify（seq 10 / seq 835）：单条输入同步一次检索，返回候选（C12）；
     // 作品/编号/标签类输入经平台客户端工厂取站点事实（与抓取域同一来源实现）。
     ...createIdentifyRoutes({ repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient }),

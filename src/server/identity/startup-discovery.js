@@ -324,7 +324,7 @@ async function collectBatches({
   }
   if (works.size === 1 && pixiv && !bound.has('Y') && isCurrent()) {
     const supplemented = await yandeBacklinks({
-      samples: pixiv.backlinkSamples ?? pixiv.samples, lookup, findYande, searchYandeImages,
+      pixiv, directOnly, lookup, findYande, searchYandeImages,
       readPixivLink, readLocalImage, readYandeImage, isCurrent,
     });
     retry ||= supplemented.retry;

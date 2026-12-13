@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
+import { sourceHref } from '../../../src/server/attribution/source-links.js';
 import { A, B, call, makeFolder, startServer } from '../library/_fixture.js';
 import { fixture } from './_startup-source-discovery-fixture.mjs';
 
@@ -12,7 +13,7 @@ function pixiv(id, userId) {
 
 async function actions(t, f) {
   const notices = createNotificationWiring({
-    db: f.db, repo: f.repo, review: { listView: () => ({ items: [] }) },
+    db: f.db, repo: f.repo, review: { sourceHref, listView: () => ({ items: [] }) },
     crawlRepo: f.crawl, faultNotices: () => [], clock: Date.now,
   });
   const base = await startServer(t, [...f.routes, ...notices]);

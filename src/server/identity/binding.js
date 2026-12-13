@@ -261,7 +261,7 @@ export function confirmCandidate(repo, candidateId) {
 }
 
 // 549：否认只清候选、不自动建新画师；独立建档由用户显式选择才发生。
-export function denyCandidate(repo, candidateId, { createIndependentArtist = false } = {}) {
+export function denyCandidate(repo, candidateId, { createIndependentArtist = false, assignFiles } = {}) {
   return repo.transaction(() => {
     const candidate = requireCandidate(repo, candidateId);
     if (candidate.status !== 'pending') throw badRequest('candidate_not_pending');
@@ -269,6 +269,7 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
     repo.addEvent('candidate_denied', `binding_candidate:${candidateId}`, '');
     if (!createIndependentArtist) return { denied: true, artistId: null };
     const artistId = repo.createArtist({ selected: true });
+    assignFiles?.(artistId, candidate);
     writeBinding(repo, {
       artistId,
       platform: candidate.platform,

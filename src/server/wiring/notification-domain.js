@@ -63,6 +63,7 @@ export function createNotificationWiring({
     artistNameOf: (artistId) => repo.currentName(artistId),
     accountsOf: (artistId) => repo.listAccounts(artistId),
     candidateOf: (candidateId) => candidateView(repo.getCandidate(candidateId)),
+    sourceHref: review.sourceHref,
     clock,
     publish,
   });

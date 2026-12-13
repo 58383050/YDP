@@ -122,8 +122,13 @@ export function createVersions(db) {
     return db.prepare('SELECT * FROM work_version WHERE id = ?').get(versionId);
   }
 
+  function pixivWorksOf(uid) {
+    const rows = db.prepare("SELECT DISTINCT source_pid FROM work_version WHERE source='P' AND source_work_id=?");
+    return new Set(rows.all(uid).map(row => row.source_pid));
+  }
+
   return {
-    listByWork, listBySource, insertVersion, getVersion,
+    listByWork, listBySource, insertVersion, getVersion, pixivWorksOf,
     versionRows, versionIdOfResponse, versionIdBefore, versionIdOfContent,
   };
 }

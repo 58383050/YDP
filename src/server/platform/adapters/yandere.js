@@ -171,8 +171,9 @@ export function createMoebooruClient({ origin, headers }) {
       const matches = Array.isArray(posts) ? posts.filter((post) => workIdOf(post?.id) === String(id)) : [];
       if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
       const [post] = matches;
+      const { tags: orderedTags, tagTypes } = tagFactsOf(post.tags, tags);
       return {
-        ok: true, outcome: res.outcome, tags: tagFactsOf(post.tags, tags).tagTypes,
+        ok: true, outcome: res.outcome, tags: tagTypes, orderedTags,
         work: { originUrl: post.source ?? null, contentKey: post.md5 ?? null, fileUrl: post.file_url ?? null },
       };
     },

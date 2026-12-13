@@ -129,6 +129,9 @@ export function createLibraryRepository(db) {
     setFileRelPath(id, relPath) {
       run('UPDATE local_file SET rel_path = ? WHERE id = ?', relPath, id);
     },
+    transferFile(id, artistId, relPath) {
+      run('UPDATE local_file SET artist_id = ?, rel_path = ? WHERE id = ?', artistId, relPath, id);
+    },
     deleteFilesForArtist(artistId) {
       run('DELETE FROM local_file WHERE artist_id = ?', artistId);
     },

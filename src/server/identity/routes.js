@@ -3,6 +3,7 @@
 // 与 POST /api/accounts（入口②）；没有第三条人工绑定路径。
 import { badRequest, notFound } from '../errors.js';
 import { requireName } from './account-guard.js';
+import { splitCandidate } from './split-candidate.js';
 import {
   applyAccountChange,
   confirmCandidate,
@@ -20,7 +21,7 @@ function requireId(params) {
   return id;
 }
 
-export function createIdentityRoutes({ repo, publish = () => {} }) {
+export function createIdentityRoutes({ repo, db, library, platformClient, assignOwner, publish = () => {} }) {
   // 人工待办事实变化的唯一发布点（N16）：只在写入成功返回后发布，载荷只说变了什么。
   const changed = (result) => {
     publish({ kind: 'identity' });
@@ -40,12 +41,13 @@ export function createIdentityRoutes({ repo, publish = () => {} }) {
     {
       method: 'POST',
       path: '/api/binding-candidates/:id/deny',
-      handler: ({ params, body }) =>
-        changed(
-          denyCandidate(repo, requireId(params), {
-            createIndependentArtist: body?.createIndependentArtist === true,
-          }),
-        ),
+      handler: async ({ params, body }) => {
+        const id = requireId(params);
+        const createIndependentArtist = body?.createIndependentArtist === true;
+        return changed(createIndependentArtist
+          ? await splitCandidate({ repo, db, library, platformClient, assignOwner, id })
+          : denyCandidate(repo, id));
+      },
     },
     {
       method: 'POST',
