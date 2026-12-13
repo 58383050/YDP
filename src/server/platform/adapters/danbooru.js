@@ -7,6 +7,7 @@ import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
+import { artistLookup } from './booru-artist.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
@@ -115,10 +116,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);
       if (!res.ok) return { ...res, artist: null };
-      // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
-      const rows = Array.isArray(res.body) ? res.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+      return artistLookup(res, name);
     },
     // Artist record urls plus the artist wiki page links (artist page is the fallback when
     // the wiki entry is absent). Pixiv interpretation stays in identity/artist-links.js.

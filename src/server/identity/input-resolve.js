@@ -213,11 +213,13 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
   if (names.length === 0) return UNCERTAIN;
   const found = new Map();
   let incomplete = null;
+  let onlyEmptyListings = true;
   for (const name of names) {
     const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options));
     if (!res?.ok || !res.artist || (verification && !/^[1-9][0-9]*$/.test(res.artist.id))) {
       incomplete = failureOutcome(res?.outcome);
       if (!verification) return { outcome: incomplete, candidates: [] };
+      onlyEmptyListings &&= res?.emptyListing === true;
       continue;
     }
     found.set(String(res.artist.id), { uid: String(res.artist.id), name: String(res.artist.name) });
@@ -225,6 +227,7 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
   const artists = [...found.values()];
   return {
     outcome: incomplete ?? 'ok',
+    ...(incomplete && onlyEmptyListings && { missingTagsOnly: true }),
     ...(verification && { workUrl: evidenceUrl }),
     candidates: artists.map((artist) =>
       candidate({

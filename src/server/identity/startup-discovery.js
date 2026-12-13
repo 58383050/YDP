@@ -32,6 +32,16 @@ function promoteEvidence(current, historical) {
   );
 }
 
+// 仅用于本地作品的补强。保留标签中的标点、数字与内部符号，不做子串匹配。
+function corroboratesName(name, samples, results) {
+  const key = (value) => (value ?? '').normalize('NFKC').trim()
+    .replace(/(?:\p{Extended_Pictographic}\uFE0F?\s*)+$/u, '').trim().toLowerCase();
+  const expected = key(name);
+  return /[\p{L}\p{N}]/u.test(expected)
+    && new Set(samples.map((work) => work.contentKey).filter(Boolean)).size >= 2
+    && results.every(({ candidates }) => candidates.length === 1 && key(candidates[0].displayName) === expected);
+}
+
 function reconcileSource(
   repo, libraryRepo, artistId,
   { source, samples, targets = [], results, sufficient = true },
@@ -69,9 +79,11 @@ function reconcileSource(
     }
   }
   const resolved = results.filter((result) => !result.retry && result.candidates.length === 1);
-  const consensus = sufficient && resolved.length >= 2
-    && results.every((result) => !result.retry && result.outcome === 'ok' && result.candidates.length <= 1)
-    && candidates.size === 1;
+  const consensus = sufficient && resolved.length >= 2 && candidates.size === 1
+    && results.every((result) => !result.retry && result.candidates.length <= 1
+      && (result.outcome === 'ok' || result.missingTagsOnly))
+    && (results.every((result) => result.outcome === 'ok')
+      || (targets.length === 0 && corroboratesName(repo.currentName(artistId), samples, results)));
   const linked = link != null && !link.retry && link.candidates.size > 0;
   if ((verified || consensus || linked) && candidates.size === 1 && !retry && !link?.retry
     && !repo.hasBindingRemoval(artistId, source)) {

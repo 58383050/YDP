@@ -9,6 +9,7 @@ import { httpGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
+import { artistLookup } from './booru-artist.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -177,10 +178,7 @@ export function createMoebooruClient({ origin, headers }) {
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, artist: null };
-      // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
-      const rows = Array.isArray(res.body) ? res.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+      return artistLookup(res, name);
     },
     // Artist record urls plus the artist wiki page links. Both are external-link facts;
     // whether any of them identifies a Pixiv account is decided by identity/artist-links.js.
