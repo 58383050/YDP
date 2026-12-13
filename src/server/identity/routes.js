@@ -21,7 +21,7 @@ function requireId(params) {
   return id;
 }
 
-export function createIdentityRoutes({ repo, db, library, platformClient, assignOwner, publish = () => {} }) {
+export function createIdentityRoutes({ repo, db, library, platformClient, assignOwner, discoverArtist, publish = () => {} }) {
   // 人工待办事实变化的唯一发布点（N16）：只在写入成功返回后发布，载荷只说变了什么。
   const changed = (result) => {
     publish({ kind: 'identity' });
@@ -43,10 +43,10 @@ export function createIdentityRoutes({ repo, db, library, platformClient, assign
       path: '/api/binding-candidates/:id/deny',
       handler: async ({ params, body }) => {
         const id = requireId(params);
-        const createIndependentArtist = body?.createIndependentArtist === true;
-        return changed(createIndependentArtist
-          ? await splitCandidate({ repo, db, library, platformClient, assignOwner, id })
-          : denyCandidate(repo, id));
+        if (body?.createIndependentArtist !== true) return changed(denyCandidate(repo, id));
+        const result = await splitCandidate({ repo, db, library, platformClient, assignOwner, id });
+        discoverArtist?.(result.artistId);
+        return changed(result);
       },
     },
     {

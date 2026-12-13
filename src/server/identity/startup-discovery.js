@@ -1,7 +1,7 @@
 import { directArtists, localWorks } from './startup-samples.js';
 import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
-import { pixivClues } from './artist-links.js';
+import { artistRecords, pixivClues } from './artist-links.js';
 
 // 同一作品回链只保留最高等级一条：本轮已核实的 local_work_author 放在旧证据之前，
 // mergeEvidence 按 source + workId + url 去重，同作品的旧 local_work_candidate 随之淘汰；
@@ -138,36 +138,6 @@ function reconcileSource(
 
 function boundSources(repo, artistId) {
   return new Set(repo.listAccounts(artistId).map(({ platform }) => platform));
-}
-
-// Y/D records available for link discovery: bound accounts and pending candidates
-// both mean the artist record has been obtained or is being verified.
-function artistRecords(repo, artistId) {
-  const records = new Map();
-  const add = (platform, accountUid, displayName) => {
-    if (platform !== 'Y' && platform !== 'D') return;
-    const key = `${platform}:${accountUid}`;
-    if (!records.has(key)) {
-      records.set(key, { platform, id: String(accountUid), name: String(displayName ?? '') });
-    }
-  };
-  for (const account of repo.listAccounts(artistId)) {
-    add(account.platform, account.account_uid, account.display_name);
-  }
-  const bound = new Set(repo.listAccounts(artistId).map((account) => account.platform));
-  const pendingByPlatform = new Map();
-  for (const candidate of repo.listArtistCandidates(artistId)) {
-    if (candidate.status !== 'pending') continue;
-    if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
-    if (bound.has(candidate.platform)) continue;
-    const rows = pendingByPlatform.get(candidate.platform) ?? [];
-    rows.push(candidate);
-    pendingByPlatform.set(candidate.platform, rows);
-  }
-  for (const rows of pendingByPlatform.values()) {
-    if (rows.length === 1) add(rows[0].platform, rows[0].account_uid, rows[0].display_name);
-  }
-  return [...records.values()];
 }
 
 // Artist records identified by this round's Y/D works but not bound yet. A batch with
@@ -343,13 +313,13 @@ export async function discoverPendingIdentities(options) {
 }
 
 async function discover({
-  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed,
+  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed, artistId,
   readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
 }, releases) {
   const completed = new Map();
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
-  const queued = identityRepo.pendingArtistIds();
+  const queued = artistId === undefined ? identityRepo.pendingArtistIds() : new Set();
   console.log(`startup identity discovery started pending=${queued.size}`);
   // 两段共用同轮请求缓存。完整发现只在其余内容键核实后取样。
   let pending = indexed ? indexed.direct : await directArtists(identityRepo, libraryRepo, queued);
@@ -358,7 +328,9 @@ async function discover({
     if (attempt === 0) {
       if (indexed && !await indexed.ready) return;
       pending = [];
-      const artists = identityRepo.listArtists().sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)));
+      const artists = artistId === undefined
+        ? identityRepo.listArtists().sort((a, b) => Number(queued.has(b.id)) - Number(queued.has(a.id)))
+        : [{ id: artistId }];
       for (const { id } of artists) {
         const lifetime = identityRepo.getArtistLifetime(id);
         const pendingRows = queued.has(id)

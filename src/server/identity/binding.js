@@ -278,6 +278,7 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
       evidence: candidate.evidence,
       origin: 'manual',
     });
+    initializeStandardName(repo, artistId);
     return { denied: true, artistId };
   });
 }

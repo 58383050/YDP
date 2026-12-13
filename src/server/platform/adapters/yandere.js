@@ -201,7 +201,11 @@ export function createMoebooruClient({ origin, headers }) {
         const page = await httpGet(booruArtistUrl('Y', id, origin), {
           timeoutMs: 10000, headers, egress,
         });
-        wikiOutcome = outcomeFromResponse(page);
+        // Y 把画师 ID 页重定向到同名 Wiki。只认当前来源、当前画师的规范地址。
+        const target = new URL(page.finalUrl);
+        const artistWiki = own && target.origin === new URL(origin).origin && target.pathname === '/wiki/show'
+          && target.searchParams.size === 1 && target.searchParams.get('title') === name;
+        wikiOutcome = outcomeFromResponse(page, { verifyEndpoint: !artistWiki });
         if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(page.body);
         wikiRetryAfter = page.headers?.retryAfter;
       }

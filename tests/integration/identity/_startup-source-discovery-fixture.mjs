@@ -100,7 +100,8 @@ export async function fixture(t, respond, {
     }
   }
   const events = [];
-  const run = () => discoverPendingArtists({
+  const run = artistId => discoverPendingArtists({
+    artistId,
     identityRepo: repo, libraryRepo: services.repo, clientFor: platformClient,
     pool: { run: (task, fn) => { poolCalls.push(task); return pool.run(task, fn); } },
     pixivAuthorization: () => noPixiv ? null : { accountUid: 'fixture' },

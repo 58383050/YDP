@@ -21,3 +21,34 @@ export function pixivClues(links = []) {
   }
   return [...accounts.values(), ...works.values()];
 }
+
+// Y/D records available for link discovery: bound accounts and pending candidates
+// both mean the artist record has been obtained or is being verified.
+export function artistRecords(repo, artistId) {
+  const records = new Map();
+  const add = (platform, accountUid, displayName) => {
+    if (platform !== 'Y' && platform !== 'D') return;
+    const key = `${platform}:${accountUid}`;
+    if (!records.has(key)) {
+      records.set(key, { platform, id: String(accountUid), name: String(displayName ?? '') });
+    }
+  };
+  const bound = new Set();
+  for (const account of repo.listAccounts(artistId)) {
+    bound.add(account.platform);
+    add(account.platform, account.account_uid, account.display_name);
+  }
+  const pendingByPlatform = new Map();
+  for (const candidate of repo.listArtistCandidates(artistId)) {
+    if (candidate.status !== 'pending') continue;
+    if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
+    if (bound.has(candidate.platform)) continue;
+    const rows = pendingByPlatform.get(candidate.platform) ?? [];
+    rows.push(candidate);
+    pendingByPlatform.set(candidate.platform, rows);
+  }
+  for (const rows of pendingByPlatform.values()) {
+    if (rows.length === 1) add(rows[0].platform, rows[0].account_uid, rows[0].display_name);
+  }
+  return [...records.values()];
+}

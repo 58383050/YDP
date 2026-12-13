@@ -52,6 +52,7 @@ import { createCoverConnection } from './cover/similarity-provider.js';
 import { createPlatformClientFactory, activeAccountsOf } from './wiring/platform-clients.js';
 import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
 import { startStartupJobs } from './wiring/startup-jobs.js';
+import { discoverPendingArtists } from './wiring/startup-identity.js';
 import { admitJxlDecoder } from './image/jxl-decoder.js';
 
 const config = loadConfig();
@@ -379,6 +380,10 @@ const services = {
     stream.publish(COVER_READY, detail);
   },
   publishIdentity,
+  discoverArtist: artistId => discoverPendingArtists({
+    artistId, identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient,
+    pool: platformPool, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
+  }).catch(console.error),
   publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   library,
   health,

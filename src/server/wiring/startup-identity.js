@@ -29,7 +29,7 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
 }
 
 export function discoverPendingArtists({
-  identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed,
+  identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
   searchSources = createDefaultSources(), searchYandeImages,
   fetchGet = httpGet,
@@ -194,7 +194,7 @@ export function discoverPendingArtists({
     pausedSources.clear();
   }
   return discoverPendingIdentities({
-    identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed,
+    identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
     searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),
     readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
   });
