@@ -2,7 +2,7 @@ import path from 'node:path';
 import { parseFileWork } from '../library/naming.js';
 import { LOCAL_WORK_EVIDENCE } from './binding.js';
 
-const WORKS_PER_SOURCE = 2;
+export const WORKS_PER_SOURCE = 2;
 
 export async function localWorks(files, { verify, platforms, pending }) {
   const sources = new Map();

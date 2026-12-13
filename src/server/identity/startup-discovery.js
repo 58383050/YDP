@@ -1,4 +1,4 @@
-import { directArtists, localWorks } from './startup-samples.js';
+import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
 import { artistRecords, pixivClues, folderBatches } from './artist-links.js';
@@ -117,26 +117,42 @@ function reconcile(repo, libraryRepo, artistId, completedSources, { link = null,
   });
 }
 
-function multipleAuthors(results, links) {
-  const authors = new Set(links?.candidates.keys());
+function collectAuthors(results, authors = new Set()) {
   for (const { candidates } of results) {
     if (candidates.length === 1) authors.add(candidates[0].accountUid);
   }
-  return authors.size > 1;
+  return authors;
 }
 
 // 等画师页和跨站回链都到齐，再决定哪些平台需要突破两件初样。已读作品由同轮缓存复用。
-async function completeMultiAccountSamples(batch, local, pending, links, lookup, isCurrent) {
-  if (!pending && !multipleAuthors(batch.results, links)) return;
-  const sampled = new Set(batch.samples);
+async function completeLocalSamples(batch, local, pending, links, lookup, isCurrent) {
   let position = batch.samples.length - (batch.targets?.length ?? 0);
+  const authors = collectAuthors(batch.results, new Set(links?.candidates.keys()));
+  const exhaustive = () => pending || authors.size > 1;
+  // 初次发现时，无法核实作者的 PID 不占有效样本名额。只补本站作品，回链仍在批次末尾。
+  const verified = new Set();
+  function record(work, result) {
+    if (!result.retry && result.outcome === 'ok' && result.candidates.length === 1) {
+      verified.add(work.contentKey ?? work.id);
+    }
+  }
+  if (!exhaustive()) {
+    if (batch.source !== 'P') return;
+    for (let i = 0; i < position; i++) record(batch.samples[i], batch.results[i]);
+  }
+  const sampled = new Set(batch.samples);
   for (const work of local.all) {
+    if (!exhaustive() && verified.size >= WORKS_PER_SOURCE) break;
     if (sampled.has(work)) continue;
     if (!isCurrent()) return;
     const result = await lookup(work);
     batch.samples.splice(position, 0, work);
     batch.results.splice(position++, 0, result);
     if (result.retry) batch.retry = true;
+    if (!exhaustive()) {
+      record(work, result);
+      collectAuthors([result], authors);
+    }
   }
 }
 
@@ -169,7 +185,7 @@ async function collectBatches({
     if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
     if (!bound.has(source)) {
-      const direct = readsLinks && multipleAuthors(results) ? samples : local.samples;
+      const direct = readsLinks && collectAuthors(results).size > 1 ? samples : local.samples;
       batches.push({
         source, directOnly, samples: [...direct],
         results: direct === samples ? results : direct.map(work => results[samples.indexOf(work)]),
@@ -302,7 +318,7 @@ async function discover({
         for (const batch of result.batches) {
           const local = works.get(batch.source);
           if (!local) continue;
-          await completeMultiAccountSamples(batch, local, pendingSources.has(batch.source),
+          await completeLocalSamples(batch, local, pendingSources.has(batch.source),
             batch.source === 'P' ? links : null, read, isCurrent);
           result.retry ||= batch.retry;
         }

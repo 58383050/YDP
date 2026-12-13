@@ -5,6 +5,36 @@ import { fixture } from './_startup-source-discovery-fixture.mjs';
 import { writeBinding } from '../../../src/server/identity/binding.js';
 
 const uid = '21446974';
+for (const duplicate of [false, true]) {
+  test('25 / 1098 #60 first P scan replaces unavailable PID, duplicate content=' + duplicate, async t => {
+    const f = await fixture(t, raw => {
+      const id = Number(raw.split('/').at(-1));
+      if (id === 110927410 || id === 114173969) return [404, {}];
+      return [200, { error: false, body: { id, userId: 29432311, userName: 'あさぴ' } }];
+    });
+    const { asashin } = await f.seed({ asashin: {
+      '100140480 p0 asashin.jpg': A,
+      '110927410 p0 asashin.jpg': B,
+      '110927410 p1 asashin.jpg': C,
+      '114173969 p0 asashin.jpg': Buffer.concat([A, C]),
+      '114418055 p0 asashin.jpg': duplicate ? A : Buffer.concat([A, B]),
+      '123587519 p0 asashin.jpg': duplicate ? A : Buffer.concat([B, C]),
+    } });
+    await f.run();
+    const account = f.repo.listAccounts(asashin).find(a => a.platform === 'P');
+    if (duplicate) {
+      assert.equal(account, undefined);
+      assert.equal(f.candidates().find(c => c.platform === 'P').status, 'pending');
+    } else {
+      assert.equal(account?.account_uid, '29432311');
+      assert.deepEqual(account.bindingEvidence.map(e => e.workId), ['100140480', '114418055']);
+      assert.deepEqual(f.candidates(), []);
+    }
+    const ids = f.requests.filter(raw => raw.startsWith('/ajax/illust/')).map(raw => raw.split('/').at(-1));
+    assert.deepEqual(ids, ['100140480', '110927410', '114173969', '114418055', ...(duplicate ? ['123587519'] : [])]);
+  });
+}
+
 function station(raw) {
   const { pathname, searchParams } = new URL(raw, 'http://localhost');
   if (pathname.startsWith('/ajax/illust/')) {
