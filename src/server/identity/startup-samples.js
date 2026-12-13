@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { parseFileWork } from '../library/naming.js';
+import { LOCAL_WORK_EVIDENCE } from './binding.js';
 
 const WORKS_PER_SOURCE = 2;
 
@@ -53,8 +54,19 @@ export async function localWorks(files, { verify, platforms, pending }) {
   return sources;
 }
 
+// 旧线索只排队，不替代当轮任一作品、作者或冲突核验。
+function hasMultipleLeads(pending, samples) {
+  return pending.some(row => {
+    if (row.platform !== 'Y') return false;
+    const ids = new Set(row.evidence.filter(e => e.kind === LOCAL_WORK_EVIDENCE.candidate && e.source === 'P')
+      .map(e => e.workId));
+    return samples.filter(work => ids.has(work.id)).length >= 2;
+  });
+}
+
 export async function directArtists(identityRepo, libraryRepo, queued, verify) {
   const direct = [];
+  const multiple = [];
   const backlinks = [];
   for (const id of queued) {
     const pending = identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending' && row.platform !== 'P');
@@ -62,7 +74,12 @@ export async function directArtists(identityRepo, libraryRepo, queued, verify) {
     if (!platforms.size) continue;
     const lifetime = identityRepo.getArtistLifetime(id);
     const works = await localWorks(libraryRepo.listFiles(id), { verify, platforms, pending });
-    if (works.size) (works.has('P') ? backlinks : direct).push({ id, lifetime, works, directOnly: true });
+    if (!works.size) continue;
+    const artist = { id, lifetime, works, directOnly: true };
+    const samples = works.get('P')?.backlinkSamples;
+    if (!samples) direct.push(artist);
+    else if (hasMultipleLeads(pending, samples)) multiple.push(artist);
+    else backlinks.push(artist);
   }
-  return direct.concat(backlinks);
+  return direct.concat(multiple, backlinks);
 }

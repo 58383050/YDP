@@ -17,21 +17,26 @@ const WORK_FIELD = Object.freeze(Object.fromEntries(
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
-function createYandeImageSearch(libraryRepo, searchSources) {
+function createYandeImageSearch(libraryRepo, searchSources, matches) {
   const iqdb = searchSources.find(({ id }) => id === 'iqdb');
-  return async ({ relPath }) => {
+  return async ({ relPath, contentKey }) => {
+    if (contentKey && matches.has(contentKey)) return matches.get(contentKey);
     const response = await iqdb.query({ path: join(libraryRepo.getConfig().libraryRoot, relPath) });
-    return response.candidates.map(({ workId }) => workId);
+    const ids = response.candidates.map(({ workId }) => workId);
+    if (contentKey && response.status === 'ok') matches.set(contentKey, ids);
+    return ids;
   };
 }
 
 export function discoverPendingArtists({
   identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed,
   wait = (ms) => delay(ms, undefined, { ref: false }),
-  searchSources = createDefaultSources(), searchYandeImages = createYandeImageSearch(libraryRepo, searchSources),
+  searchSources = createDefaultSources(), searchYandeImages,
   fetchGet = httpGet,
 }) {
   const pausedSources = new Set();
+  // 优先与完整发现共用一次搜图，退避后允许重新获得命中。
+  const matches = new Map();
   const reported = new Set();
   let retryAfter = 0;
   let nextRequestAt = 0;
@@ -68,7 +73,7 @@ export function discoverPendingArtists({
     yandeLinks.set(pid, result);
     return result;
   }
-  async function lookup({ source, id }, batchCount, isCurrent) {
+  async function lookup({ source, id }, batchCount, isCurrent, authors) {
     if (pausedSources.has(source)) return UNAVAILABLE;
     const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
     if (!isCurrent()) return CANCELLED;
@@ -78,9 +83,11 @@ export function discoverPendingArtists({
     let retry = false;
     const found = await resolveIdentifyInput({ [WORK_FIELD[source]]: id }, {
       clientFor,
-      async verifyWork(request) {
+      async verifyWork(request, artistName) {
         if (!isCurrent()) return CANCELLED;
         if (pausedSources.has(source)) return { ok: false, outcome: 'no_eligible_port' };
+        const key = artistName && `${source}:${artistName}`;
+        if (key && authors.has(key)) return authors.get(key);
         const slow = source === 'P' && batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE;
         if (slow) {
           const remaining = nextRequestAt - Date.now();
@@ -101,6 +108,7 @@ export function discoverPendingArtists({
         }
         if (!isCurrent()) return CANCELLED;
         if (shouldRetry(source, result, outcome)) retry = true;
+        if (key && result.ok && result.artist) authors.set(key, result);
         return result ?? { ok: false, outcome };
       },
     });
@@ -165,6 +173,7 @@ export function discoverPendingArtists({
   }
 
   async function readYandeImage(fileUrl) {
+    if (pausedSources.has('Y')) return { bytes: null, retry: true };
     const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
     const res = await fetchGet(url, { timeoutMs: 15000, binary: true, egress: auxiliaryEgressOf('Y') });
     // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
@@ -179,12 +188,14 @@ export function discoverPendingArtists({
     // [选择] 同进程延迟重试，退避从 30 秒增至 30 分钟；优先服从来源明确的更长等待。
     const backoff = Math.min(30_000 * 4 ** attempt, 1_800_000);
     await wait(Math.max(retryAfter, backoff));
+    matches.clear();
     reported.clear();
     retryAfter = 0;
     pausedSources.clear();
   }
   return discoverPendingIdentities({
-    identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed,
+    identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed,
+    searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),
     readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
   });
 }

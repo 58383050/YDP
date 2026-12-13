@@ -49,7 +49,7 @@ function preload(port, scenario) {
   return '--import=data:text/javascript;base64,' + Buffer.from(code).toString('base64');
 }
 
-for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
+for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled', 'cross']) {
   test('25 main rechecks 159 persisted artists including #7 over Y proxy: ' + scenario, async t => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-main-25-'));
     const libraryRoot = path.join(dir, 'library');
@@ -67,12 +67,15 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
     for (let i = 0; i < 6; i++) makeFolder(libraryRoot, 'a' + i, {});
     if (scenario === 'stalled') makeFolder(libraryRoot, 'a0', { '999999 a0.jpg': A });
     await library.rescan();
-    makeFolder(libraryRoot, '2sham', { '1136180 2sham.jpg': A, '1073414 2sham.jpg': B });
+    const cross = scenario === 'cross';
+    makeFolder(libraryRoot, '2sham', cross
+      ? { '61 p0 2sham.jpg': A, '62 p0 2sham.jpg': B, '63 p0 2sham.jpg': Buffer.concat([A, B]) }
+      : { '1136180 2sham.jpg': A, '1073414 2sham.jpg': B });
     await library.rescan();
     assert.equal(repo.currentName(7), '2sham');
     repo.addCandidate({ artistId: 7, platform: 'Y', accountUid: '37633', displayName: '2sham',
-      evidence: ['1136180', '1073414'].map(workId => ({ kind: 'local_work_candidate',
-        source: 'Y', workId, url: 'http://y.test/post/show/' + workId })) });
+      evidence: (cross ? ['61', '62'] : ['1136180', '1073414']).map(workId => ({ kind: 'local_work_candidate',
+        source: cross ? 'P' : 'Y', workId, url: 'http://y.test/post/show/' + (cross ? Number(workId) + 100 : workId) })) });
     const artists = new Map();
     for (let i = 1; i <= 158; i++) {
       const name = 'other' + i;
@@ -94,10 +97,16 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
       assert.equal(library.repo.getFile(a0, 'a0/999999 a0.jpg').contentKey, contentKeyOfBytes(A));
     }
     const works = new Set();
+    const anchors = [];
     const origin = http.createServer((req, res) => {
       const url = new URL(req.url, 'http://y.test');
       const tag = url.searchParams.get('tags');
       let body = [];
+      if (cross && tag?.startsWith('source:')) {
+        const pid = Number(tag.match(/\d+/)[0]);
+        anchors.push(pid);
+        body = [{ id: pid + 100, source: 'https://www.pixiv.net/artworks/' + pid }];
+      }
       if (url.pathname === '/post.json' && tag?.startsWith('id:')) {
         const id = Number(tag.slice(3));
         const name = artists.get(id) ?? '2sham';
@@ -148,7 +157,9 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled']) {
     assert.equal(repo.listArtistCandidates(7)[0].status, 'confirmed', output);
     assert.equal(repo.pendingArtistIds().size, 0, output);
     assert.ok(state.forward.length > 0);
-    assert.deepEqual(works, new Set([1136180, 1073414, ...artists.keys()]));
+    if (cross) assert.deepEqual(anchors.sort(), [61, 62, 63]);
+    const targets = cross ? [161, 162, 163] : [1136180, 1073414];
+    assert.deepEqual(works, new Set([...targets, ...artists.keys()]));
     if (scenario === 'stalled') {
       assert.match(output, /unrelated original blocked/);
       assert.doesNotMatch(output, /unrelated original released/);

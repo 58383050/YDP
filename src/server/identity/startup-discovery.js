@@ -370,15 +370,16 @@ async function discover({
     const batchCount = new Set(pending.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
       samples.map(({ id }) => `${source}:${id}`)))).size;
     const deferred = [];
-    for (const artist of pending) {
+    for (const [index, artist] of pending.entries()) {
       const { id, lifetime, works, directOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) continue;
+      const authors = new Map();
       async function read(work) {
         const workKey = `${work.source}:${work.id}`;
         const cached = completed.get(workKey) ?? requested.get(workKey);
         if (cached) return cached;
-        const result = await lookup(work, batchCount, isCurrent);
+        const result = await lookup(work, batchCount, isCurrent, authors);
         if (isCurrent()) (result.retry ? requested : completed).set(workKey, result);
         return result;
       }
@@ -411,6 +412,7 @@ async function discover({
         releases.delete(id);
       }
       if (changed) publish({ kind: 'identity' });
+      if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} changed=${changed} retry=${Boolean(result.retry)}`);
       if (!directOnly && (result.retry || linkRetry)) deferred.push(artist);
     }
     if (attempt === -1) continue;
