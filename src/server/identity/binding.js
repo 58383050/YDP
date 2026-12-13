@@ -192,7 +192,10 @@ export function mergeEvidence(...lists) {
       if (!merged.some((entry) => evidenceIdentity(entry) === evidenceIdentity(item))) merged.push(item);
     }
   }
-  return merged;
+  // 缺来源的线索不能指认本地作品。相同编号和链接已有完整记录时只留完整项，
+  // 不从目标 URL 推断本地平台，也不合并来自不同已知平台的作品。
+  return merged.filter((item) => item.kind !== LOCAL_WORK_EVIDENCE.candidate || item.source
+    || !merged.some((other) => other.source && other.workId === item.workId && other.url === item.url));
 }
 
 export function queueCandidate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {
@@ -204,7 +207,8 @@ export function queueCandidate(repo, { artistId, platform, accountUid, displayNa
   }
   const merged = mergeEvidence(existing.evidence, evidence);
   const name = displayName || existing.display_name;
-  const changed = merged.length !== existing.evidence.length || name !== existing.display_name;
+  const changed = merged.length !== existing.evidence.length || name !== existing.display_name
+    || merged.some((item, index) => item !== existing.evidence[index]);
   if (changed) repo.updateCandidate(existing.id, { displayName: name, evidence: merged });
   return { strength: classifyEvidence(merged), queued: true, candidateId: existing.id, changed };
 }

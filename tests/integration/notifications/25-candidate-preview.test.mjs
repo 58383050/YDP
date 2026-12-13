@@ -44,3 +44,17 @@ test('25 A04 repeats a URL only once and retains distinct local origins', () => 
   assert.equal(text.split(url).length, 2);
   assert.match(text, /P 61.*P 62/);
 });
+
+test('25 A04 shows only known local origins and never infers them from the target platform', () => {
+  const options = loadSfc('shell/BindingCandidateDialog.vue', {
+    NotificationDialog: { render: (h) => h('div') },
+    fetchBindingCandidate: () => Promise.withResolvers().promise,
+  });
+  const { vm } = renderSfc(options, { candidateId: 8 });
+  const item = { kind: 'local_work_candidate', workId: '1136180', url: 'https://yande.re/post/show/1136180' };
+  vm.candidate = { platform: 'Y', status: 'pending', evidence: [item, { ...item, source: 'Y' },
+    { ...item, source: null, workId: '62' }, { ...item, source: 'P', workId: '61' }] };
+  const text = textOf(vm._render());
+  assert.match(text, /（Y 1136180、P 61）/);
+  assert.doesNotMatch(text, /undefined|null|Y 62/);
+});

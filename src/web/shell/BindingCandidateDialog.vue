@@ -54,7 +54,7 @@ export default {
       for (const { kind, url, source, workId } of this.candidate.evidence) {
         const key = JSON.stringify([kind, url]);
         if (!rows.has(key)) rows.set(key, { key, kind, url, works: new Set() });
-        if (workId !== undefined) rows.get(key).works.add(`${source} ${workId}`);
+        if (source && workId !== undefined) rows.get(key).works.add(`${source} ${workId}`);
       }
       return [...rows.values()];
     },
