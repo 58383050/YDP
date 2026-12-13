@@ -9,6 +9,7 @@
 // egress 由调用方传入（refresh/记录获取面经端口池选定口；缺省直连）。
 
 import { httpGet } from '../http-get.js';
+import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 import { pixivUserVerdict } from '../pixiv-user-verdict.js';
 import { outcomeFromResponse } from '../failure.js';
 
@@ -31,7 +32,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
   async function getJson(path, { cookies, egress } = {}) {
     const res = await httpGet(`${origin}${path}`, {
       timeoutMs: 10000,
-      headers: cookies ? { ...headers, cookie: cookies } : headers,
+      headers: pixivRequestHeaders(origin, cookies, headers),
       egress,
     });
     const outcome = outcomeFromResponse(res);

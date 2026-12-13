@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { listenFree } from '../_listen.js';
+import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
 import { verifyPixivSession } from '../../../src/server/platform/accounts/pixiv-session.js';
 import { pixivHomepage } from './_fixture.js';
 
@@ -7,6 +10,27 @@ const baseUrl = 'https://www.pixiv.net';
 const cookies = 'PHPSESSID=777_sample; cf_clearance=sample';
 const egress = { kind: 'port', port: 7911 };
 const challenge = { status: 403, headers: { cfMitigated: 'challenge' } };
+
+test('1098 Pixiv 作品与回链作者查询沿用已核验会话的请求头', async t => {
+  const server = createServer((req, res) => {
+    const headers = req.headers;
+    if (headers.referer !== origin + '/' || !headers['user-agent']?.startsWith('Mozilla/')
+      || headers.cookie !== cookies || headers['x-test'] !== 'preserved') {
+      res.writeHead(403, { 'cf-mitigated': 'challenge' }).end();
+      return;
+    }
+    const body = req.url === '/ajax/illust/123' ? { id: '123', userId: '456' } : { userId: '456' };
+    res.end(JSON.stringify({ error: false, body }));
+  });
+  const origin = 'http://127.0.0.1:' + await listenFree(server);
+  t.after(() => server.close());
+  const client = createPixivClient({ origin, headers: { 'x-test': 'preserved' } });
+  const work = await client.fetchIllust('123', { cookies });
+  assert.equal(work.outcome, 'ok');
+  assert.equal(work.illust.sourceWorkId, '456');
+  const author = await client.fetchUser(work.illust.sourceWorkId, { cookies });
+  assert.equal(author.user?.uid, '456');
+});
 
 test('1098 Pixiv verifies the signed-in homepage on 7911 with the navigation request headers', async () => {
   const response = await verifyPixivSession({

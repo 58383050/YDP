@@ -1,4 +1,5 @@
 import { readPixivBrowserHomepage } from './pixiv-browser-home.js';
+import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 
 function readSelf(html) {
   const script = /<script\b[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
@@ -33,7 +34,7 @@ export async function verifyPixivSession({
   baseUrl, cookies, uid, egress, request, timeoutMs = 5000, readBrowserHomepage = readPixivBrowserHomepage,
 }) {
   const homepage = new URL('/', baseUrl);
-  const headers = { cookie: cookies, referer: homepage.href, 'user-agent': 'Mozilla/5.0' };
+  const headers = pixivRequestHeaders(homepage, cookies);
   let res = await request(homepage.href, { timeoutMs, headers, egress });
   if (egress && egress.kind !== 'direct' && !res.redirectedOffDomain
     && res.status === 403 && res.headers?.cfMitigated === 'challenge') {
