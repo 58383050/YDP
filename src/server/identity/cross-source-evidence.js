@@ -59,40 +59,9 @@ async function verifyYandeImage(anchor, work, readLocalImage, readYandeImage) {
 export async function yandeBacklinks({ samples, lookup, findYande, searchYandeImages, readPixivLink, readLocalImage, readYandeImage, isCurrent }) {
   const pairs = [];
   let retry = false;
-  async function verify(anchor, ids, linked) {
-    for (const id of ids) {
-      if (!isCurrent()) break;
-      const target = { source: 'Y', id };
-      const result = await lookup(target);
-      if (!isCurrent()) break;
-      retry ||= result.retry;
-      const link = await readPixivBacklink(result.work?.originUrl, readPixivLink);
-      retry ||= link.retry;
-      if (link.retry || (link.id && link.id !== anchor.id)) continue;
-      if (!linked) {
-        if (!isCurrent()) break;
-        const image = await verifyYandeImage(anchor, result.work, readLocalImage, readYandeImage);
-        retry ||= image.retry;
-        if (!image.same) continue;
-      }
-      pairs.push({ anchor, target, result });
-    }
-  }
-
-  // IQDB 独立于 Y 出口。搜图期间，Y 串行核验上一件、预读下一件的来源。
-  let previous;
-  async function advanceY(next) {
-    if (previous) {
-      await verify(previous.anchor, previous.ids, false);
-      previous = null;
-    }
-    if (next && isCurrent()) return findYande(next.id, isCurrent);
-  }
-  let prefetched;
-  for (const [index, anchor] of samples.entries()) {
+  for (const anchor of samples) {
     if (!isCurrent()) break;
-    const found = prefetched ?? await findYande(anchor.id, isCurrent);
-    prefetched = null;
+    const found = await findYande(anchor.id, isCurrent);
     retry ||= found.retry;
     if (!isCurrent() || !found.ok) continue;
     const linkedIds = new Set();
@@ -103,19 +72,25 @@ export async function yandeBacklinks({ samples, lookup, findYande, searchYandeIm
       if (link.id === anchor.id) linkedIds.add(work.sourcePid);
     }
     if (!isCurrent()) break;
-    if (linkedIds.size) {
-      await advanceY();
-      await verify(anchor, linkedIds, true);
-    } else {
-      const [ids, next] = await Promise.all([
-        searchYandeImages(anchor),
-        advanceY(samples[index + 1]),
-      ]);
-      prefetched = next;
-      previous = { anchor, ids: new Set(ids) };
+    const ids = linkedIds.size > 0 ? linkedIds : new Set(await searchYandeImages(anchor));
+    for (const id of ids) {
+      if (!isCurrent()) break;
+      const target = { source: 'Y', id };
+      const result = await lookup(target);
+      if (!isCurrent()) break;
+      retry ||= result.retry;
+      const link = await readPixivBacklink(result.work?.originUrl, readPixivLink);
+      retry ||= link.retry;
+      if (link.retry || (link.id && link.id !== anchor.id)) continue;
+      if (!linkedIds.has(id)) {
+        if (!isCurrent()) break;
+        const image = await verifyYandeImage(anchor, result.work, readLocalImage, readYandeImage);
+        retry ||= image.retry;
+        if (!image.same) continue;
+      }
+      pairs.push({ anchor, target, result });
     }
   }
-  await advanceY();
   return crossSourceBatch('Y', pairs, retry);
 }
 

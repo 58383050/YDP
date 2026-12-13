@@ -19,13 +19,9 @@ const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
 function createYandeImageSearch(libraryRepo, searchSources) {
   const iqdb = searchSources.find(({ id }) => id === 'iqdb');
-  const matches = new Map();
-  return async ({ relPath, contentKey }) => {
-    if (contentKey && matches.has(contentKey)) return matches.get(contentKey);
+  return async ({ relPath }) => {
     const response = await iqdb.query({ path: join(libraryRepo.getConfig().libraryRoot, relPath) });
-    const ids = response.candidates.map(({ workId }) => workId);
-    if (contentKey && response.status === 'ok') matches.set(contentKey, ids);
-    return ids;
+    return response.candidates.map(({ workId }) => workId);
   };
 }
 
@@ -72,7 +68,7 @@ export function discoverPendingArtists({
     yandeLinks.set(pid, result);
     return result;
   }
-  async function lookup({ source, id }, batchCount, isCurrent, artistLookups) {
+  async function lookup({ source, id }, batchCount, isCurrent) {
     if (pausedSources.has(source)) return UNAVAILABLE;
     const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
     if (!isCurrent()) return CANCELLED;
@@ -82,11 +78,9 @@ export function discoverPendingArtists({
     let retry = false;
     const found = await resolveIdentifyInput({ [WORK_FIELD[source]]: id }, {
       clientFor,
-      async verifyWork(request, artistName) {
+      async verifyWork(request) {
         if (!isCurrent()) return CANCELLED;
         if (pausedSources.has(source)) return { ok: false, outcome: 'no_eligible_port' };
-        const key = artistName && `${source}:${artistName}`;
-        if (key && artistLookups.has(key)) return artistLookups.get(key);
         const slow = source === 'P' && batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE;
         if (slow) {
           const remaining = nextRequestAt - Date.now();
@@ -107,7 +101,6 @@ export function discoverPendingArtists({
         }
         if (!isCurrent()) return CANCELLED;
         if (shouldRetry(source, result, outcome)) retry = true;
-        if (key && result?.ok && result.artist) artistLookups.set(key, result);
         return result ?? { ok: false, outcome };
       },
     });
@@ -172,7 +165,6 @@ export function discoverPendingArtists({
   }
 
   async function readYandeImage(fileUrl) {
-    if (pausedSources.has('Y')) return { bytes: null, retry: true };
     const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
     const res = await fetchGet(url, { timeoutMs: 15000, binary: true, egress: auxiliaryEgressOf('Y') });
     // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
