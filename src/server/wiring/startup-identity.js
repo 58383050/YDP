@@ -17,6 +17,12 @@ const WORK_FIELD = Object.freeze(Object.fromEntries(
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
+// [选择] 同一出口只重读一次线路故障。限流、授权和持续失败仍交给整轮退避。
+async function readYande(request, isCurrent) {
+  const result = await request();
+  return isLineFault(result.outcome) && isCurrent() ? request() : result;
+}
+
 function createYandeImageSearch(libraryRepo, searchSources, matches) {
   const iqdb = searchSources.find(({ id }) => id === 'iqdb');
   return async ({ relPath, contentKey }) => {
@@ -67,7 +73,9 @@ export function discoverPendingArtists({
     const known = yandeLinks.get(pid);
     if (known) return known;
     if (pausedSources.has('Y')) return UNAVAILABLE;
-    const result = await clientFor('Y').fetchPosts({ tags: `source:*${pid}*`, limit: 100, egress: auxiliaryEgressOf('Y') });
+    const result = await readYande(() => clientFor('Y').fetchPosts({
+      tags: `source:*${pid}*`, limit: 100, egress: auxiliaryEgressOf('Y'),
+    }), isCurrent);
     if (!isCurrent()) return CANCELLED;
     if (shouldRetry('Y', result, result.outcome)) return { ...result, retry: true };
     yandeLinks.set(pid, result);
@@ -103,7 +111,8 @@ export function discoverPendingArtists({
             return request({ egress, cookies });
           }));
         } else {
-          result = await request({ egress: auxiliaryEgressOf(source) });
+          const read = () => request({ egress: auxiliaryEgressOf(source) });
+          result = source === 'Y' ? await readYande(read, isCurrent) : await read();
           outcome = result.outcome;
         }
         if (!isCurrent()) return CANCELLED;

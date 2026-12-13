@@ -70,6 +70,27 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   const samples = pixiv.backlinkSamples ?? pixiv.samples;
   // 单作线索在本轮继续按 PID 查来源，额外作品不上传搜图。
   const remaining = pixiv.all.filter(work => !samples.includes(work));
+  const unmatched = [];
+  async function collect(anchor, linkedIds) {
+    const ids = linkedIds.size ? linkedIds : new Set(await searchYandeImages(anchor));
+    for (const id of ids) {
+      if (!isCurrent()) break;
+      const target = { source: 'Y', id };
+      const result = await lookup(target);
+      if (!isCurrent()) break;
+      retry ||= result.retry;
+      const link = await readPixivBacklink(result.work?.originUrl, readPixivLink);
+      retry ||= link.retry;
+      if (link.retry || (link.id && link.id !== anchor.id)) continue;
+      if (!linkedIds.has(id)) {
+        if (!isCurrent()) break;
+        const image = await verifyYandeImage(anchor, result.work, readLocalImage, readYandeImage);
+        retry ||= image.retry;
+        if (!image.same) continue;
+      }
+      pairs.push({ anchor, target, result });
+    }
+  }
   for (const anchor of [...samples, ...remaining]) {
     const extra = !samples.includes(anchor);
     if (extra && (retry || !pairs.length || enoughBacklinks(pairs))) break;
@@ -93,23 +114,20 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
         break;
       }
     }
-    const ids = linkedIds.size > 0 || extra ? linkedIds : new Set(await searchYandeImages(anchor));
-    for (const id of ids) {
-      if (!isCurrent()) break;
-      const target = { source: 'Y', id };
-      const result = await lookup(target);
-      if (!isCurrent()) break;
-      retry ||= result.retry;
-      const link = await readPixivBacklink(result.work?.originUrl, readPixivLink);
-      retry ||= link.retry;
-      if (link.retry || (link.id && link.id !== anchor.id)) continue;
-      if (!linkedIds.has(id)) {
-        if (!isCurrent()) break;
-        const image = await verifyYandeImage(anchor, result.work, readLocalImage, readYandeImage);
-        retry ||= image.retry;
-        if (!image.same) continue;
+    if (!linkedIds.size) {
+      if (extra) continue;
+      // 已有命中且还有 PID 可补查时先核来源。首条线索仍在当前样本内完成搜图。
+      if (directOnly && pairs.length && remaining.length) {
+        unmatched.push(anchor);
+        continue;
       }
-      pairs.push({ anchor, target, result });
+    }
+    await collect(anchor, linkedIds);
+  }
+  if (unmatched.length && !retry && !enoughBacklinks(pairs)) {
+    for (const anchor of unmatched) {
+      if (!isCurrent()) break;
+      await collect(anchor, new Set());
     }
   }
   return crossSourceBatch('Y', pairs, retry);
