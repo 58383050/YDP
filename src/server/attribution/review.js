@@ -289,11 +289,13 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
     undoNoteEdit,
     ownershipOf,
     sourceHref,
-    assignSplitOwner({ pid, yid }, artistId) {
+    assignSplitOwner({ pid, yid, group }, artistId) {
       const owner = pid ? attributionRepo.getAttribution(pid) : yid && attributionRepo.getAttributionByYid(yid);
       if (!owner) return;
       ownership.assertNotConflictPaused(attributionRepo, owner.pid);
-      ownership.applyOwnerDecision(attributionRepo, { pid: owner.pid, setMainArtist: artistId });
+      ownership.applyOwnerDecision(attributionRepo, {
+        pid: owner.pid, setMainArtist: artistId, addParticipants: group == null ? [] : [group],
+      });
     },
     exportRecords: () => exportRecords(attributionRepo),
     importRecords: (file) => importRecords({ attributionRepo, kinds: KINDS, changed: () => changed('background'), nowIso }, file),

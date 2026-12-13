@@ -17,7 +17,8 @@ import { parseExitIp } from '../platform/exit-ip.js';
 import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../platform/limits.js';
 import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
-import { httpGet } from '../platform/http-get.js';
+import { setTimeout as wait } from 'node:timers/promises';
+import { httpGet, retirePortAgent } from '../platform/http-get.js';
 import { nodeIsolationOf } from '../platform/port-qualification.js';
 import {
   buildPortView,
@@ -201,38 +202,63 @@ export function createPortObserver({
   // 逐候选口观测：并行探测（每口独立出网，最慢口决定窗口）＋按候选口序串行裁决登记。
   // 并行完成序不得影响登记/冲突判定（seq 239 同 IP 占用判定的确定性）。
   // 返回逐口结果（断言载体：登记/冲突/失败三类样本）。
-  async function observeExits(port) {
+  async function observeExits(port, signal) {
     const targets = port === undefined ? candidates : [port];
-    const observation = Symbol();
-    for (const target of targets) {
-      pendingExits.set(target, observation);
-      pool.setExitMapping(target, null);
-    }
+    const observation = { assigning: false };
+    const isCurrent = target => !signal?.aborted && pendingExits.get(target) === observation;
+    for (const target of targets) pendingExits.set(target, observation);
     const [fixed] = candidates;
-    let plan;
-    if (port === undefined && preferNodes) {
-      const echo = await probeOneExit(fixed);
-      const reservedIp = echo.ok && echo.status === 200 ? parseExitIp(echo.body) : null;
-      plan = await preferNodes({
-        reservedIp, echoUrl, probe, isCurrent: target => pendingExits.get(target) === observation,
-      });
-    }
-    const probes = await Promise.all(targets.map(async (target) => {
-      const expected = plan?.get(target);
-      if (plan && target !== fixed && !expected) {
-        return { res: { ok: false, errorKind: 'no_unique_candidate' }, nodeRef: null };
+    const verified = new Map();
+    function pause() {
+      observation.assigning = true;
+      for (const target of targets) {
+        if (isCurrent(target)) pool.setExitMapping(target, null);
       }
+    }
+    async function sample(target) {
       const before = await readNode(target);
       const res = await probeOneExit(target);
       const after = before == null ? null : await readNode(target);
-      const nodeRef = before === after ? after : null;
-      if (expected && (expected.nodeRef !== nodeRef || !res.ok || res.status !== 200 ||
-          parseExitIp(res.body) !== expected.ip)) {
-        if (pendingExits.get(target) === observation) await expected.rollback().catch(() => {});
-        return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
-      }
-      return { res, nodeRef };
+      return { res, nodeRef: before === after ? after : null };
+    }
+    async function verify(target, expected) {
+      const result = await sample(target);
+      const { res, nodeRef } = result;
+      if (!isCurrent(target) || expected.nodeRef !== nodeRef || !res.ok || res.status !== 200 ||
+          res.wrongEndpoint || parseExitIp(res.body) !== expected.ip) return false;
+      verified.set(target, result);
+      return true;
+    }
+    let plan;
+    if (port === undefined && preferNodes) {
+      const echo = await probeOneExit(fixed);
+      const reservedIp = echo.ok && echo.status === 200 && !echo.wrongEndpoint ? parseExitIp(echo.body) : null;
+      plan = await preferNodes({
+        reservedIp, echoUrl, probe, verify, signal,
+        isCurrent: target => isCurrent(target) && !pool.hasInFlight(target),
+        async beforeAssign() {
+          pause();
+          const until = Date.now() + 8000;
+          while (!signal?.aborted && targets.some(pool.hasInFlight) && Date.now() < until) await wait(50);
+          for (const target of targets) {
+            if (isCurrent(target)) retirePortAgent(target);
+          }
+        },
+      });
+    }
+    if (!observation.assigning) pause();
+    const probes = await Promise.all(targets.map(async target => {
+      if (!isCurrent(target)) return;
+      if (!plan || target === fixed) return sample(target);
+      const expected = plan.get(target);
+      if (!expected) return { res: { ok: false, errorKind: 'no_unique_candidate' }, nodeRef: null };
+      if (verified.has(target)) {
+        if (await readNode(target) === expected.nodeRef) return verified.get(target);
+      } else if (await verify(target, expected)) return verified.get(target);
+      if (isCurrent(target)) await expected.rollback().catch(() => {});
+      return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
     }));
+    if (signal?.aborted) return [];
     const results = targets.flatMap((target, i) => {
       if (pendingExits.get(target) !== observation) return [];
       pendingExits.delete(target);
@@ -248,7 +274,7 @@ export function createPortObserver({
 
   function observedNodeRefs() {
     const refs = repository.latestNodeRefPerPort({ since: runStart, collectionId });
-    for (const port of pendingExits.keys()) refs.delete(port);
+    for (const [port, current] of pendingExits) if (current.assigning) refs.delete(port);
     return refs;
   }
 
@@ -302,7 +328,7 @@ export function createPortObserver({
         allRows,
         runStart,
         now,
-        exit: pendingExits.has(port) ? null : (exits.get(port) ?? null),
+        exit: pendingExits.get(port)?.assigning ? null : (exits.get(port) ?? null),
         conflict: conflicts.has(port)
           ? {
               ip: conflicts.get(port).exit_ip,

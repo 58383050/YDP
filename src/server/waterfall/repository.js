@@ -12,7 +12,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 import { downloadStateOf } from '../library/download-state.js';
 import { latestVersionRows } from '../platform/works/versions.js';
 
-export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0, attributionOfCard = () => null, societyWorksOfArtist = () => [], societyPidsOf = () => [] }) {
+export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0, attributionOfCard = () => null, cooperation = () => (_tags, _artist, facts) => facts, societyWorksOfArtist = () => [], societyPidsOf = () => [], siteWorksOf }) {
   const { versionRowsOf, pageKeysOf } = pageIdentity;
   const metadataRepo = createMetadata(db, { priority });
   const { listReleased, sourcesOf } = released;
@@ -80,12 +80,18 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     };
   }
 
-  function cardOf(row, files, { sources: givenSources = null, association = false } = {}) {
+  // 发布行保留抓取归属。个人卡、参与卡、预览和定位统一按作品的实际归属选档。
+  function ownershipOf(row, sources, project = cooperation()) {
+    const tags = metadataRepo.tagFactsOf(row.workId, { withSource: true });
+    const facts = project(tags, row.artistId, attributionOfCard(sources));
+    return { ...row, artistId:facts?.mainArtistId ?? row.artistId, facts, tags };
+  }
+
+  function cardOf(row, files, { sources, association = false }) {
     const workId = row.workId;
-    const sources = givenSources ?? sourcesOf(workId);
     const versionRows = versionRowsOf(workId);
     // 标签与分类取元数据域同一导出面（缺失＝空集），本文件不读 work_meta 列、不自行解析存储格式。
-    const { tags, types: tagTypes } = metadataRepo.tagFactsOf(workId);
+    const { tags, types: tagTypes } = row.tags;
     // 本地文件集合由调用方按 row.artist_id 先行填入（viewCards 按需缓存 listFiles）；
     // listFiles 无记录时返回 []，故「无本地文件」＝空数组，不在此处再补空（第 4 项）。
     // 页集合：distinct page_key（NULL＝单页卡，seq 646）；每页分辨率取该页首条非空事实。
@@ -123,13 +129,14 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 空串与 null 同指单页卡（请求边界传空值不得被当成另一页，方案观察 O-15），归一在入口一处完成。
   // versions 行键名即 failure.js#samePage 的入参契约（page_key／content_key 直取，消费方不二次映射）。
   function previewFacts(workId, pageKey = null, { admitted = false } = {}) {
-    const artistId = admitted
+    const releasedArtist = admitted
       ? artistOfAdmittedWork(workId)
       : listReleased().find((row) => row.workId === workId)?.artistId;
-    if (artistId == null) return null;
+    if (releasedArtist == null) return null;
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
-    const files = libraryRepo.listFiles(artistId);
     const sources = sourcesOf(workId);
+    const { artistId } = ownershipOf({ workId, artistId:releasedArtist }, sources);
+    const files = libraryRepo.listFiles(artistId);
     const versionRows = versionRowsOf(workId);
     const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null; // 该页不属于此作品的已发布页集合：页身份不存在，不猜页
@@ -155,8 +162,8 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
     const row = listReleased().find((r) => r.workId === workId);
     if (!row) return null;
-    const files = libraryRepo.listFiles(row.artistId);
     const sources = sourcesOf(workId);
+    const files = libraryRepo.listFiles(ownershipOf(row, sources).artistId);
     const pageVersions = versionRowsOf(workId).filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null;
     const selection = selectCardFile(files, sources, pageIndexOf(key), pageVersions);
@@ -180,20 +187,12 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       return filesCache.get(id);
     };
     const out = [];
-    for (const row of rows) {
-      const sources = sourcesOf(row.workId);
-      const facts = attributionOfCard(sources);
-      const isSociety = facts?.pid != null && societyPids.has(facts.pid);
-      const isParticipant = (facts?.participants ?? []).includes(artistId);
-      let association = false;
-      if (!isSociety) {
-        if (facts?.mainArtistId != null && facts.mainArtistId !== artistId) {
-          if (isParticipant) association = true;
-          else continue;
-        } else if (row.artistId !== artistId && facts?.mainArtistId !== artistId) {
-          continue;
-        }
-      }
+    const project = cooperation();
+    for (const releasedRow of rows) {
+      const sources = sourcesOf(releasedRow.workId);
+      const row = ownershipOf(releasedRow, sources, project);
+      const association = !societyPids.has(row.facts?.pid) && row.artistId !== artistId;
+      if (association && (row.facts?.mainArtistId == null || !row.facts.participants.includes(artistId))) continue;
       if (association !== associationOnly) continue;
       out.push(...cardOf(row, filesOf(row.artistId), { sources, association }));
     }
@@ -212,11 +211,13 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 每件作品只出一次；下载目标仍只经归档目标解析（不在此落盘）。
   function societyCards(societyId) {
     const pids = new Set(societyPidsOf(societyId));
+    const marked = siteWorksOf(societyId);
     const out = [];
-    for (const row of listReleased()) {
-      const sources = sourcesOf(row.workId);
-      const facts = attributionOfCard(sources);
-      if (facts?.pid == null || !pids.has(facts.pid)) continue;
+    const project = cooperation();
+    for (const releasedRow of listReleased()) {
+      const sources = sourcesOf(releasedRow.workId);
+      const row = ownershipOf(releasedRow, sources, project);
+      if (!pids.has(row.facts?.pid) && !marked(sources)) continue;
       out.push(...cardOf(row, libraryRepo.listFiles(row.artistId), { sources }));
     }
     return out;

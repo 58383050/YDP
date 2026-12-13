@@ -178,7 +178,8 @@ export function createRoutes(services, hooks) {
     // §5.1 POST /api/identify（seq 10 / seq 835）：单条输入同步一次检索，返回候选（C12）；
     // 作品/编号/标签类输入经平台客户端工厂取站点事实（与抓取域同一来源实现）。
     ...createIdentifyRoutes({
-      repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
+      repo, db, library, assignOwner: review.assignSplitOwner,
+      baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
       discoverArtist: services.discoverArtist,
     }),
     ...createLibraryRoutes({ services: library }),

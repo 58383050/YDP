@@ -10,7 +10,21 @@ import { withTransaction } from '../../db.js';
 import { createAdmission } from './admission.js';
 import { createPriorityResolver } from '../priority.js';
 
-export function createVisitAdmission(db, { now } = {}) {
+// 与新访问使用同一证据入口。仅检查本地已有分类，不发起站点回访。
+export function indexStoredCircles(db, onTags) {
+  const metadata = createMetadata(db);
+  const rows = db.prepare(`SELECT m.work_id, s.source, s.source_pid AS sourcePid
+    FROM work_meta m JOIN work_source s ON s.work_id=m.work_id AND s.source=m.meta_source
+    WHERE instr(m.tags_json, '"circle"') > 0`).all();
+  withTransaction(db, () => {
+    for (const row of rows) {
+      const { tags, types } = metadata.tagFactsOf(row.work_id);
+      onTags({ ...row, tags, tagTypes: types });
+    }
+  });
+}
+
+export function createVisitAdmission(db, { now, onTags } = {}) {
   const { admitSourceRecord } = createAdmission(db);
   const { applyTagsFromVisit } = createMetadata(db, { priority: createPriorityResolver(db), now });
 
@@ -19,6 +33,7 @@ export function createVisitAdmission(db, { now } = {}) {
       if (record.tags === undefined) return admitSourceRecord(record, options);
       return withTransaction(db, () => {
         const result = admitSourceRecord(record, options);
+        onTags?.(record);
         applyTagsFromVisit({
           workId: result.workId,
           source: record.source,
@@ -63,8 +78,10 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
   }
 
   // 标签与分类同源（work_meta 单一列），一次读取同时投影名字数组与名字→类型。
-  function tagFactsOf(workId) {
-    return parseTags(getMeta(workId)?.tags_json);
+  function tagFactsOf(workId, { withSource = false } = {}) {
+    const meta = getMeta(workId);
+    const facts = parseTags(meta?.tags_json);
+    return withSource ? { source: meta?.meta_source, ...facts } : facts;
   }
 
   // 对外投影：标签只以数组出料，存储列名与序列化方式留在本域内。

@@ -21,10 +21,10 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
     // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
     // 不走画师个人/关联两路合并（同一作品在社团视图只出一次）。
     const source = societyId == null
-      ? artistIds.flatMap((artistId) => [
-        ...repository.cardsOf(artistId),
-        ...repository.cardsOf(artistId, { association: true }),
-      ])
+      ? [
+        ...artistIds.flatMap(artistId => repository.cardsOf(artistId)),
+        ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { association: true })),
+      ]
       : repository.cardsOf({ societyId });
     for (const card of source) {
       const pageKey = pageKeyOf(card);

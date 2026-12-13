@@ -9,6 +9,7 @@ import { createRoutes } from './http/routes.js';
 import { createIdentityRepository } from './identity/repository.js';
 import { createAccountHealthWiring } from './wiring/account-health.js';
 import { createSocietyServices } from './identity/societies.js';
+import { indexStoredCircles } from './platform/works/metadata.js';
 
 import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY, IDENTITY_CHANGED, NOTIFICATIONS_CHANGED } from './artist-panel/stream.js';
 import { createLibraryServices } from './library/routes.js';
@@ -91,6 +92,7 @@ const repo = createIdentityRepository(db, {
   onFetchScopeAdded: (id) => Promise.resolve(id).then(crawlStartup.enroll).catch(console.error),
 });
 const societies = createSocietyServices(repo);
+indexStoredCircles(db, societies.onTags);
 
 // M4 归属与审核：组合根只做接线，域内不反向 import 上层（§3.1 单向依赖）。
 // review 域的清单生成经注入 buildRepairPlan（§3.3 登记的跨域调用，不 import library）；
@@ -134,7 +136,7 @@ const pendingArbitration = createPendingArbitrationQueue({
 // 平台客户端单点组装＝wiring/platform-clients.js；组合根只保留工厂实例。
 const platformClient = createPlatformClientFactory(db);
 
-const platformBackfill = createBackfill(db, { recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
+const platformBackfill = createBackfill(db, { onTags: societies.onTags, recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
 let recordFetcher; // 运行时惰性赋值（同 crawlRepo／observeSeam）
 
 // 239：全池与正式口共用同一公网出口回显。
@@ -348,6 +350,7 @@ function publishLoginFact(detail) {
 // 抓取执行驱动（engine 实例 + 重扫单飞 + 进页提交）由 wiring/crawl-engine.js 承载；
 // 组合根只注入既有依赖，不在装配层保留第二份执行逻辑。
 const crawlWiring = createCrawlEngineWiring({
+  onTags: societies.onTags,
   publishPanel,
   publishCrawl,
   coverProvider: coverConnection.provider,
@@ -425,8 +428,11 @@ const routes = createRoutes(services, {
 });
 const handle = createHandler({ routes, staticRoot: config.staticRoot });
 const server = http.createServer(handle);
+const lifetime = new AbortController();
+server.once('close', () => lifetime.abort());
 return server.listen(config.port, config.host, () => {
   startStartupJobs({
+    signal: lifetime.signal,
     db,
     library,
     migration,

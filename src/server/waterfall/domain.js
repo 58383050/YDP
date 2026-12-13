@@ -5,6 +5,8 @@
 // 平台站点事实＝source_adapter.target_domain，以 siteOriginOf 注入（唯一读取面＝适配器注册表
 // 既有导出 getState）；origin_url 只作内容回链，不在此读。
 
+import { createCoopProjection } from '../identity/coop-credits.js';
+import { siteWorksOfSociety } from '../identity/societies.js';
 import { createGates } from '../crawl/gates.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
@@ -57,8 +59,10 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     rotAngleOf,
     artistOfAdmittedWork: crawlRepo.artistOfWork,
     attributionOfCard,
+    cooperation: () => createCoopProjection(identityRepo),
     societyWorksOfArtist,
     societyPidsOf,
+    siteWorksOf: id => siteWorksOfSociety(identityRepo, id),
   });
   // 已准入页发布日期（756/DPY）自成一模块：移走卡片本地选档，本模块照常出料。
   const pageDates = createPageDates({ released, pageIdentity });

@@ -154,6 +154,11 @@ function fixtureTransport(origin, exits) {
 async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [], previousKeyPort, libraryFiles }) {
   const fake = await fakePixiv(t);
   const controller = createServer((req, res) => {
+    if (req.url === '/proxies') {
+      const proxies = Object.fromEntries(Object.entries(choices).map(([name, now]) =>
+        [name, { name, type: 'Selector', now, all: [now] }]));
+      return res.end(JSON.stringify({ proxies }));
+    }
     if (req.url === '/providers/proxies') {
       return res.end(JSON.stringify({ providers: { fixture: { proxies: providerProxies } } }));
     }

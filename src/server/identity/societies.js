@@ -4,8 +4,34 @@
 import { badRequest } from '../errors.js';
 
 // 472(2)：五类单项线索（同名、同别名、相似头像、同标签、署名、同账号出现）只是证据素材，
-// 不构成自动建档/自动关联路径——本模块不存在任何由线索触发的自动写入（负向断言）。
+// 不构成自动建档/自动关联路径。站点明确给出的社团标签类型只证明社团身份，不证明成员资格。
 export const RELATION_KINDS = Object.freeze(['verified_member', 'collaboration']); // 477(1)：仅两类
+
+const SITE_CIRCLE = 'site_circle';
+const workKey = ({ source, sourcePid }) => source + ':' + sourcePid;
+
+// 与展示用的最高优先级标签分开。证据使用站点作品号，备份导入重排本地 ID 后仍有效。
+function recordSiteCircles(repo, record) {
+  const { tags, tagTypes } = record;
+  if (!tagTypes) return;
+  for (const name of tags) {
+    if (tagTypes[name] !== 'circle' || !name.trim()) continue;
+    const key = workKey(record);
+    if (repo.hasEvent(SITE_CIRCLE, name, key)) continue;
+    if (!repo.listSocieties({ status: 'confirmed' }).some(s => s.name === name)) {
+      createSociety(repo, { name, evidence: [{ kind: SITE_CIRCLE, key }] });
+    }
+    repo.addEvent(SITE_CIRCLE, name, key);
+  }
+}
+
+export function siteWorksOfSociety(repo, societyId) {
+  const society = repo.getSociety(societyId);
+  const keys = new Set(society && appearsInPanel(society)
+    ? repo.listEvents(SITE_CIRCLE).filter(e => e.subject === society.name).map(e => e.detail)
+    : []);
+  return sources => sources.some(source => keys.has(workKey(source)));
+}
 
 function requireEvidence(evidence) {
   if (!Array.isArray(evidence) || evidence.length === 0) throw badRequest('no_evidence'); // 472(3)
@@ -15,6 +41,7 @@ function requireEvidence(evidence) {
 // 组合根装配入口（与 createLibraryServices 同型）：repo 绑定一次，main.js 只注入 repo。
 export function createSocietyServices(repo) {
   return {
+    onTags: record => recordSiteCircles(repo, record),
     createSociety: (input) => createSociety(repo, input),
     addSocietyAccount: (input) => addSocietyAccount(repo, input),
     createRelation: (societyId, input) => createRelation(repo, societyId, input),
