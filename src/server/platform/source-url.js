@@ -39,6 +39,18 @@ function isDanbooruHost(host) {
   return host === 'danbooru.donmai.us';
 }
 
+// 列表页只提供待查的单个标签，画师身份仍须由站点画师记录确认。
+export function artistTagLinkOf(url) {
+  const path = url.pathname.replace(/\/$/, '');
+  let source;
+  if (isYandeHost(url.hostname) && path === '/post') source = 'Y';
+  else if (isDanbooruHost(url.hostname) && path === '/posts') source = 'D';
+  else return null;
+  const tags = url.searchParams.getAll('tags');
+  const name = tags[0]?.trim();
+  return { source, name: tags.length === 1 && name && !/\s/.test(name) ? name : null };
+}
+
 // 带 scheme / 协议相对 / 无 scheme 的 host+path 都归一成 URL；裸文件名与相对路径返回 null，
 // 由调用方按「无 host 可判」的图片文件名形态处理。
 function asUrl(input) {

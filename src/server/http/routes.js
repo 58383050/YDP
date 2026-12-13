@@ -177,7 +177,10 @@ export function createRoutes(services, hooks) {
     }),
     // §5.1 POST /api/identify（seq 10 / seq 835）：单条输入同步一次检索，返回候选（C12）；
     // 作品/编号/标签类输入经平台客户端工厂取站点事实（与抓取域同一来源实现）。
-    ...createIdentifyRoutes({ repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient }),
+    ...createIdentifyRoutes({
+      repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
+      discoverArtist: services.discoverArtist,
+    }),
     ...createLibraryRoutes({ services: library }),
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
     // 144（B12 已登记移交）：读取面不拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对，

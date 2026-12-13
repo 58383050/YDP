@@ -49,12 +49,17 @@ function associationView(candidate, result) {
 }
 
 // 路由工厂（main.js 只加一行装配）：端点只解包与调用，不写判定（§3.2）。
-export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet }) {
+export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet, discoverArtist }) {
   return [
     {
       method: 'POST',
       path: '/api/identify',
-      handler: ({ body }) => identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet }),
+      async handler({ body }) {
+        const result = await identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet });
+        const bound = result.candidates.find(c => c.account && (c.platform === 'Y' || c.platform === 'D'));
+        if (bound) discoverArtist?.(bound.account.artist_id);
+        return result;
+      },
     },
   ];
 }

@@ -8,7 +8,7 @@
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
 import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
-import { isPixivHost, workLinkOf } from '../platform/source-url.js';
+import { artistTagLinkOf, isPixivHost, workLinkOf } from '../platform/source-url.js';
 import { artistNamesFromTagMap } from './work-artist.js';
 import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
 
@@ -57,14 +57,15 @@ function clientOf(source, clientFor) {
   return typeof clientFor === 'function' ? clientFor(source) : null;
 }
 
-// 作品链接（含短链跳转后的可信终点）→ 既有作品作者查询；P 与 Y/D 分派只此一处。
-// 平台过滤与显式 accountUid 的候选筛选都收口在这里，两个 URL 入口共用（F-08）。
-async function resolveWork(work, clientFor, input, verification) {
-  if (input.platform !== undefined && work.source !== input.platform) return UNCERTAIN;
-  const client = clientOf(work.source, clientFor);
-  const result = await (work.source === 'P'
-    ? resolvePixivWork(work.workId, client, verification)
-    : resolveNamedWork(work.source, work.workId, client, verification));
+// 作品与标签链接共用平台和显式 accountUid 约束（F-08）。
+async function resolveReference({ source, workId, name }, clientFor, input, verification) {
+  if (input.platform !== undefined && source !== input.platform) return UNCERTAIN;
+  if (name === null) return UNCERTAIN;
+  const client = clientOf(source, clientFor);
+  let result;
+  if (name !== undefined) result = await resolveNamedArtist(source, name, client);
+  else if (source === 'P') result = await resolvePixivWork(workId, client, verification);
+  else result = await resolveNamedWork(source, workId, client, verification);
   if (input.accountUid === undefined || result.outcome !== 'ok') return result;
   const matched = result.candidates.filter(
     (candidate) => candidate.accountUid === String(input.accountUid),
@@ -87,7 +88,7 @@ async function resolveHomepage(input, { baseUrl, url, clientFor, fetchGet }) {
     if (submitted !== null) return UNCERTAIN;
     const work = workLinkOf(res.finalUrl);
     if (work === null) return UNCERTAIN;
-    return resolveWork(work, clientFor, input);
+    return resolveReference(work, clientFor, input);
   }
   if (input.platform !== undefined && parsed.platform !== input.platform) return UNCERTAIN;
   if (input.accountUid !== undefined && parsed.stableUid !== String(input.accountUid)) return UNCERTAIN;
@@ -283,8 +284,10 @@ async function resolveNamedArtist(platform, name, client) {
 export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor, fetchGet = httpGet, verifyWork } = {}) {
   if (input.url !== undefined) {
     const url = asCandidateUrl(input.url);
-    const work = parseHomepageUrl(url.href, baseUrl || url.origin) === null ? workLinkOf(url.href) : null;
-    if (work !== null) return resolveWork(work, clientFor, input);
+    if (parseHomepageUrl(url.href, baseUrl || url.origin) === null) {
+      const reference = artistTagLinkOf(url) ?? workLinkOf(url.href);
+      if (reference !== null) return resolveReference(reference, clientFor, input);
+    }
     return resolveHomepage(input, { baseUrl, url, clientFor, fetchGet });
   }
   if (input.text !== undefined) {
@@ -296,7 +299,7 @@ export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor
     if (input[key] === undefined) continue;
     const id = singleString(input[key], `${key}_required`);
     if (kind === 'account') return resolvePixivUser(id, clientOf(source, clientFor));
-    return resolveWork({ source, workId: id }, clientFor, input, verifyWork);
+    return resolveReference({ source, workId: id }, clientFor, input, verifyWork);
   }
   if (input.yTag !== undefined) return resolveNamedArtist('Y', singleString(input.yTag, 'y_tag_required'), clientOf('Y', clientFor));
   if (input.dTag !== undefined) return resolveNamedArtist('D', singleString(input.dTag, 'd_tag_required'), clientOf('D', clientFor));
