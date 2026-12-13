@@ -17,7 +17,7 @@ function latest(a, b) {
 // aggregate＝全体对象汇成一张的汇总卡（计数增加即有新对象加入）；key 只用于合并与复发识别。
 // 同一 key 的 target 由 key 唯一决定（B04 由 crawl/failure-target.js 统一解析），
 // 合并只更新次数／时间／真实状态，不在卡内另算一次目标（F-01）。
-function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, target = null, aggregate = false }) {
+function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, artistId, target = null, aggregate = false }) {
   const key = `${code}:${objectKey}`;
   const existing = cards.get(key);
   if (existing) {
@@ -26,7 +26,10 @@ function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, t
     existing.state = state;
     return;
   }
-  cards.set(key, { code, zone: zoneOf(code), label: labelOf(code), key, count, lastAt, state, target, aggregate });
+  cards.set(key, {
+    code, zone: zoneOf(code), label: labelOf(code), key, count, lastAt, state, target, aggregate,
+    ...(artistId !== undefined && { artistId }),
+  });
 }
 
 // B04：对象＝画师，错误类型＝失败事件的 detail.type；只计仍开放的故障链＝最后一次 recovery
@@ -39,6 +42,7 @@ function putCrawlFailure(cards, { artistId, status, events }, targets) {
     const type = failure.detail.type;
     const taskId = targets.get(failureKey(artistId, type));
     put(cards, 'B04', failureKey(artistId, type), {
+      artistId,
       lastAt: failure.ts,
       state: status,
       target: Number.isInteger(taskId) ? { kind: 'crawl-failure', taskId } : null,
@@ -96,7 +100,9 @@ export function buildCards({
     put(cards, 'C04', `${row.workId}#${row.pageIndex}`, { count: row.attempts ?? 1, state: row.status });
   }
   for (const failure of dpyFailures) {
-    put(cards, 'A15', `${failure.artistId}|${failure.platform}`, { state: failure.status });
+    put(cards, 'A15', `${failure.artistId}|${failure.platform}`, {
+      state: failure.status, artistId: failure.artistId,
+    });
   }
   // 重要卡带固定位次出料：前端会话序保位（N09）时仍按同一次序排重要区。
   return [...cards.values()]

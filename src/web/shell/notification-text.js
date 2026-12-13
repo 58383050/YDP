@@ -4,17 +4,21 @@
 const split = (objectKey, mark) => objectKey.split(mark);
 
 // 对象键的格式由服务端 cards.js 给出；汇总卡（A03/A06）与此外的码没有单独对象说明。
+const artistLabel = (id, name) => name ?? `画师 #${id}`;
 const SUBJECTS = {
-  A01: (objectKey) => `画师 #${objectKey}`,
+  A01: (id, _entry, artists) => artistLabel(id, artists?.find((row) => row.artistId === Number(id))?.name),
   A02: (objectKey) => `${objectKey} 平台`,
-  A04: (objectKey) => `候选 #${objectKey}`,
-  A15: (objectKey) => {
-    const [artistId, platform] = split(objectKey, '|');
-    return `画师 #${artistId} · ${platform}`;
+  A04: (objectKey, entry) => {
+    const name = entry.target.preview?.artistName;
+    return name ? `${name} · 候选 #${objectKey}` : `候选 #${objectKey}`;
   },
-  B04: (objectKey) => {
+  A15: (objectKey, entry) => {
+    const [artistId, platform] = split(objectKey, '|');
+    return `${artistLabel(artistId, entry.artistName)} · ${platform}`;
+  },
+  B04: (objectKey, entry) => {
     const [artistId, ...type] = split(objectKey, ':');
-    return `画师 #${artistId} · ${type.join(':')}`;
+    return `${artistLabel(artistId, entry.artistName)} · ${type.join(':')}`;
   },
   C04: (objectKey) => {
     const [workId, page] = split(objectKey, '#');
@@ -32,11 +36,11 @@ const STATES = {
   waiting: '等待网络恢复',
 };
 
-export function subjectOf(entry) {
+export function subjectOf(entry, artists) {
   if (entry.target?.kind === 'review') return `审核记录 #${entry.target.id}`;
   if (entry.target?.kind === 'account-fault') return entry.target.issue;
   const describe = SUBJECTS[entry.code];
-  return describe ? describe(entry.key.slice(entry.code.length + 1)) : '';
+  return describe ? describe(entry.key.slice(entry.code.length + 1), entry, artists) : '';
 }
 
 export function detailOf(entry) {

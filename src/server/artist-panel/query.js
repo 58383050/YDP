@@ -4,8 +4,9 @@
 // health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
 // 144/25：优先用已核实主页。Y/D 的数字画师 ID 可直达适配器使用的档案页。
+import { basename } from 'node:path';
 import { statSync } from 'node:fs';
-import { hoverNames, resolveStandardName, searchArtists } from '../identity/names.js';
+import { hoverNames, artistDisplayName, searchArtists } from '../identity/names.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
 import { booruArtistUrl, homepageUrl } from '../platform/profile.js';
 import { isMainSource } from '../crawl/source-order.js';
@@ -21,17 +22,6 @@ function accountLink(account, platformBaseUrl) {
     return homepageUrl('P', account.account_uid, platformBaseUrl);
   }
   return booruArtistUrl(account.platform, account.account_uid);
-}
-
-// 历史绑定可能只有别名。仅补列表读值，保留 current 缺失的领域语义。
-function panelName(repo, artistId, accounts) {
-  const current = repo.currentName(artistId);
-  if (current) return current;
-  const names = { ywiki: repo.currentSourceNames(artistId).ywiki };
-  for (const { platform, displayName } of accounts) {
-    if (displayName?.trim()) names[platform.toLowerCase()] ||= displayName;
-  }
-  return resolveStandardName(names).name;
 }
 
 function folderModifiedAt(folderPath) {
@@ -71,7 +61,9 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
   const rows = repo.listArtists().map((artist) => {
     const names = hoverNames(repo, artist.id);
-    let accounts = repo.listAccounts(artist.id).map((account) => ({
+    const bindings = repo.listAccounts(artist.id);
+    const folder = needle ? null : folderPathOf?.(artist.id);
+    let accounts = bindings.map((account) => ({
       id: account.id,
       platform: account.platform,
       accountUid: account.account_uid,
@@ -94,9 +86,9 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     }
     return {
       artistId: artist.id,
-      name: panelName(repo, artist.id, accounts),
+      name: artistDisplayName(repo, artist.id, bindings) ?? (folder ? basename(folder) : null),
       // 名称筛选请求只消费命中 ID。目录时间由完整侧栏读取提供。
-      ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folderPathOf(artist.id)) }),
+      ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folder) }),
       status: artist.status,
       selected: repo.isSelected(artist.id),
       formerNames: names.formerNames,

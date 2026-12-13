@@ -42,6 +42,7 @@
             v-for="unit in zone.units"
             :key="unit.key"
             :unit="unit"
+            :artists="panel.artists"
             @activate="activate"
             @toggle="toggleUnit"
             @clear="clear"

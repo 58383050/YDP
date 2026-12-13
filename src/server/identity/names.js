@@ -16,6 +16,17 @@ export function resolveStandardName(names = {}, order = baseOrder('name')) {
   return { name: null, source: null };
 }
 
+// 只补展示读值，不重算或写回 current。缺来源记录的历史绑定可从账号显示名补齐。
+export function artistDisplayName(repo, artistId, accounts) {
+  const current = repo.currentName(artistId);
+  if (current?.trim()) return current;
+  const names = repo.currentSourceNames(artistId);
+  for (const { platform, display_name } of accounts ?? repo.listAccounts(artistId)) {
+    if (display_name?.trim()) names[platform.toLowerCase()] ||= display_name;
+  }
+  return resolveStandardName(names, repo.nameSourceOrder()).name;
+}
+
 // R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。
 function recomputeStandardName(repo, artistId) {
   const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());

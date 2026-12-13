@@ -57,11 +57,12 @@
 import { entryActionOf } from './notification-targets.js';
 import { subjectOf, detailOf } from './notification-text.js';
 
-const textOfEntry = (entry) => [subjectOf(entry), detailOf(entry)].filter(Boolean).join(' · ');
+const textOfEntry = (entry, artists) => [subjectOf(entry, artists), detailOf(entry)].filter(Boolean).join(' · ');
 
 export default {
   name: 'NotificationUnit',
   props: {
+    artists: Array,
     unit: { type: Object, required: true },
   },
   computed: {
@@ -73,7 +74,7 @@ export default {
     },
     // N16：分组显示当下仍未处理的数量，全部完成后原地显示已解决。
     headDetail() {
-      if (!this.group) return textOfEntry(this.unit.entries[0]);
+      if (!this.group) return textOfEntry(this.unit.entries[0], this.artists);
       const pending = this.unit.entries.filter((entry) => !entry.solved).length;
       return pending > 0 ? `待处理 ${pending} 项` : '已解决';
     },
@@ -82,7 +83,7 @@ export default {
         key: entry.key,
         solved: entry.solved,
         action: entryActionOf(entry),
-        text: textOfEntry(entry),
+        text: textOfEntry(entry, this.artists),
       }));
     },
   },
