@@ -1,5 +1,4 @@
-// 461/463/464（+ 5/8 保留段）：已核实来源主页链接只取绑定证据里真实出现过的 URL，
-// 不按平台模板拼装（Y/D 主页模板仍 PENDING）；悬停/按下/无持续选中仍是同一模板。
+// 461/463/464（+ 5/8 保留段）：核实主页证据及无法定位画师档案时的行为。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -39,13 +38,13 @@ test('461 UID 识别写入已核实主页，面板与绑定证据一致', async 
   );
 });
 
-test('461/463/464 无证据账号保持无链接，不拼装模板', (t) => {
+test('461/463/464 无主页证据且没有有效画师 ID 时保持无链接', (t) => {
   const env = createWaterfallEnv(t);
   const artistId = env.seed.artist();
   const yId = env.identityRepo.addAccount({
     artistId,
     platform: 'Y',
-    accountUid: '54321',
+    accountUid: 'artist_tag',
     displayName: '画师Y',
     evidence: [],
   });
@@ -62,7 +61,7 @@ test('461/463/464 无证据账号保持无链接，不拼装模板', (t) => {
   assert.ok(row, '画师行必须存在');
 
   const byId = new Map(row.accounts.map((account) => [account.id, account]));
-  assert.equal(byId.get(yId).homepageUrl, null, 'Y 无已核实证据时不得按模板拼装');
+  assert.equal(byId.get(yId).homepageUrl, null, 'Y 标签不能冒充数字画师 ID');
   assert.equal(byId.get(kId).homepageUrl, null, 'cross_link 可能是作品页，不得当主页直达');
 
   const other = row.otherSources.find((group) => group.platform === 'K');

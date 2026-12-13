@@ -10,6 +10,7 @@ import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
 import { artistLookup } from './booru-artist.js';
+import { booruArtistUrl } from '../profile.js';
 
 export function toPostedAtMs(raw, unit) {
   if (raw == null || raw === '') return null;
@@ -196,7 +197,7 @@ export function createMoebooruClient({ origin, headers }) {
       let wikiOutcome = null;
       let wikiRetryAfter;
       if (id != null) {
-        const page = await httpGet(`${origin}/artist/show/${encodeURIComponent(id)}`, {
+        const page = await httpGet(booruArtistUrl('Y', id, origin), {
           timeoutMs: 10000, headers, egress,
         });
         wikiOutcome = outcomeFromResponse(page);

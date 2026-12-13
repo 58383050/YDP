@@ -3,12 +3,11 @@
 // 账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入
 // health = 账号健康域仓储（只读函数，经注入、本文件不 import 上层域）时，各账号记录并入 health
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
-// 144：账号记录的主页字段只取绑定证据中真实出现过的 URL（identity/account-homepage.js）；
-// cross_link 的主页核对需要平台 origin（platformBaseUrl），与 /api/identify 同源注入，不在此拼装地址；
-// 无证据时不拼装模板（Y/D 主页模板仍 PENDING），左键面保持无链接。
+// 144/25：优先用已核实主页。Y/D 的数字画师 ID 可直达适配器使用的档案页。
 import { statSync } from 'node:fs';
 import { hoverNames, searchArtists } from '../identity/names.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
+import { booruArtistUrl } from '../platform/profile.js';
 import { isMainSource } from '../crawl/source-order.js';
 import { pinyinMatches } from '../search-match.js';
 import { parseIdentifyId } from '../../shared/identify-id.js';
@@ -56,7 +55,8 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       accountUid: account.account_uid,
       displayName: account.display_name,
       status: account.status,
-      homepageUrl: verifiedHomepageUrl(account, platformBaseUrl),
+      homepageUrl: verifiedHomepageUrl(account, platformBaseUrl)
+        ?? (/^[1-9]\d*$/.test(account.account_uid) ? booruArtistUrl(account.platform, account.account_uid) : null),
     }));
     if (health !== null) {
       accounts = accounts.map((account) => {

@@ -5,6 +5,13 @@
 // 解析只提取身份：成功反解不等于账号健康，身份是否可信仍以 probe-verdict.js 的分类为准。
 import { isLanguageSegment, isPixivHost, segmentsOf } from './source-url.js';
 
+// 画师档案页供适配器读取及面板导航。打开档案不构成账号健康探测证据。
+export function booruArtistUrl(platform, id, origin) {
+  if (platform === 'Y') return `${origin ?? 'https://yande.re'}/artist/show/${encodeURIComponent(id)}`;
+  if (platform === 'D') return `${origin ?? 'https://danbooru.donmai.us'}/artists/${encodeURIComponent(id)}`;
+  return null;
+}
+
 // R-07：P 的真实主页形态是 /users/<uid>；注入的非 Pixiv 地址（测试假平台）仍用通用
 // /profile/<平台>/<uid>，该形态只属测试平台自身的路径约定。
 // 真实 Pixiv 域下不存在 Y/D 主页模板（seq 158 PENDING）：此时返回 null，调用方不得据此发请求；

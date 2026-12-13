@@ -8,6 +8,7 @@ import { toPostedAtMs } from './yandere.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
 import { artistLookup } from './booru-artist.js';
+import { booruArtistUrl } from '../profile.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
@@ -144,7 +145,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(wiki.body);
       }
       if (wikiOutcome !== 'ok' && id != null) {
-        const artistPage = await httpGet(`${origin}/artists/${encodeURIComponent(id)}`, {
+        const artistPage = await httpGet(booruArtistUrl('D', id, origin), {
           timeoutMs: 10000, headers, egress,
         });
         pageOutcome = outcomeFromResponse(artistPage);
