@@ -58,14 +58,14 @@ test('1098 newly imported P and D port accounts expose their verified email with
     const path = `/api/platform/ports/${port}/account`;
     const { json: flow } = await call(env.origin, 'POST', path);
     assert.equal((await call(env.origin, 'POST', path, { cookie, flowId: flow.flowId })).json.status, 'success');
-    assert.deepEqual((await call(env.origin, 'GET', path)).json, { accountUid: '777', name: 'fixture', email });
+    assert.deepEqual((await call(env.origin, 'GET', path)).json, { accountUid: '777', name: 'fixture', email, bound: true, savedLoginState: 'valid' });
     const stored = env.db.prepare('SELECT email, cipher FROM port_account WHERE port = ?').get(port);
-    assert.equal(stored.email, null);
-    assert.ok(!Buffer.from(stored.cipher, 'base64').includes(email));
+    assert.ok(stored.email && !stored.email.includes(email));
+    assert.equal(stored.cipher, null);
   }
 });
 
-test('1098 startup refresh revokes a rejected independent grant and keeps the same-UID settings session', async (t) => {
+test('1098 startup refresh revokes a rejected shared grant and invalidates the same UID', async (t) => {
   const port = 7911;
   const settingsCookie = 'PHPSESSID=777_sid-ok-1';
   const portCookie = 'PHPSESSID=777_port-session';
@@ -107,8 +107,8 @@ test('1098 startup refresh revokes a rejected independent grant and keeps the sa
   assert.deepEqual(summary.pending, [{ accountUid: '123', reason: 'requires_login' }]);
   assert.equal(env.fakeP.requests[0].cookie, portCookie);
   assert.equal((await client.fetchProfileAll('123', { cookies: settingsCookie })).ok, true);
-  assert.equal(await accountState(), 'valid');
-  assert.equal(env.facts.some(({ detail }) => detail.type === 'login_invalidated'), false);
+  assert.equal(await accountState(), 'unknown');
+  assert.equal(env.facts.some(({ detail }) => detail.type === 'login_invalidated'), true);
   assert.deepEqual(pool.existencePorts({ accountUid: '777' }), []);
 });
 
@@ -130,8 +130,9 @@ test('1098 a saved Pixiv port starts artist refresh only after qualification has
   const pool = createPortPool();
   pool.setExitMapping(port, '8.8.8.8');
   const nodeRefs = new Map();
+  const observations = [];
   const ports = createPortQualifier({
-    pool, observeExit: async () => {}, nodeRefs: () => nodeRefs, verifySession: async () => ({ ok: true }),
+    pool, observeExit: async changed => observations.push(changed), nodeRefs: () => nodeRefs, verifySession: async () => ({ ok: true }),
   });
   const auth = createAuthorization({ db: env.db, login: env.login, ports });
   const client = createPixivClient({ origin: env.fakeP.origin });
@@ -152,7 +153,8 @@ test('1098 a saved Pixiv port starts artist refresh only after qualification has
     publish: (fact) => facts.push(fact), journal: { append: (fact) => facts.push(fact) },
   });
 
-  await auth.qualifyPixivPorts(port);
+  await auth.qualifyPixivPorts(undefined, port);
+  assert.deepEqual(observations, [port]);
   const blocked = await refresh.startRound().done;
   assert.deepEqual(blocked.pending, [{ accountUid: '123', reason: 'no_eligible_port' }]);
   assert.equal(env.fakeP.requests.length, 0);

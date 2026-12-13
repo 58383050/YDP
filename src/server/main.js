@@ -159,7 +159,7 @@ const platformLogin = createAccountLogin({
     if (detail.platform !== 'P') return;
     // seq 90 恢复入口（F-02）：先让端口按新授权完成资格登记，再消费待核验事实；
     // 否则恢复轮会在无合格口时把同一待办再次挂账，直到下一次启动。
-    authorization.qualifyPixivPorts()
+    authorization.qualifyPixivPorts(undefined, detail.port)
       .catch((err) =>
         factJournal.append({
           type: 'port_qualification_failed',

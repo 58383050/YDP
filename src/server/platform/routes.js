@@ -51,7 +51,7 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
       handler: ({ res }) => {
         res.setHeader('Cache-Control', 'no-store');
         return ACCOUNT_PORTS.map((port) => ({
-          port, platform: accountSourceAtPort(port), ...login.portOwnership(port),
+          port, platform: accountSourceAtPort(port), savedAccountUid: login.savedAccountUid(port),
         }));
       },
     },
@@ -112,7 +112,6 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
           err.status = 404;
           throw err;
         }
-        login.cancelFlow(platform);
         login.disableAccount(platform, account);
         return { disabled: true, platform, accountUid };
       },

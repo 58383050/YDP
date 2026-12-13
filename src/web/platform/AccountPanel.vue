@@ -28,9 +28,6 @@
           <AccountPortBinding :account="acc" :ports="group.ports" :refresh="refresh" />
         </div>
         <div v-if="group.accounts && group.accounts.length === 0" class="account-panel__empty">暂无已保存的平台账号</div>
-        <div v-for="entry in group.independent" :key="'port-' + entry.port" class="account-panel__row">
-          {{ entry.port }} · 独立登录 · UID {{ entry.independentAccountUid }}（在仪表盘管理）
-        </div>
       </section>
     </div>
 
@@ -114,13 +111,16 @@ export default {
           ...group,
           accounts: this.accounts?.filter((account) => account.platform === group.platform),
           ports,
-          independent: ports.filter((entry) => entry.independentAccountUid),
         };
       });
     },
   },
   created() {
+    this.$root.$on('platform-accounts-changed', this.refresh);
     this.refresh();
+  },
+  beforeDestroy() {
+    this.$root.$off('platform-accounts-changed', this.refresh);
   },
   methods: {
     loginControl(platform) {

@@ -17,7 +17,7 @@ import { VTextField } from 'vuetify/lib/components';
 import { requestPortAccount } from '../api.js';
 
 const REASONS = Object.freeze({
-  port_account_occupied: '该端口已有会话。若要替换，请先在仪表盘退出该端口账号。',
+  port_account_occupied: '该端口已有会话。若要替换，请先解绑该端口。',
   port_account_changed: '端口绑定已变更',
   login_in_progress: '该端口正在登录，请稍后重试',
   no_credential: '账号缺少可用的保存凭据，请重新登录',

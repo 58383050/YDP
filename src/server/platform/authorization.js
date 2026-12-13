@@ -29,11 +29,11 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
-  async function qualifyPixivPorts(onlyPort) {
+  async function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
     for (const port of LIMITS.PORT_CANDIDATES) {
       if (onlyPort !== undefined && onlyPort !== port) continue;
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
-      await ports.qualifyPort({ port, accountUid, cookies }, onlyPort !== undefined);
+      await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
     }
   }
 

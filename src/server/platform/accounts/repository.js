@@ -2,6 +2,7 @@
 // 1096：展示恰三字段白名单（登录平台、稳定身份标识、平台当前用户名）；无备注/别名可写字段。
 // 1097：停用＝本地凭据与会话移除＋status=disabled；不触远端、不删作品/画师/下载记录（调用方边界外）。
 
+import { accountSourceAtPort } from '../egress-ports.js';
 import { withTransaction } from '../../db.js';
 
 export function createAccountRepository(db) {
@@ -83,13 +84,16 @@ export function createAccountRepository(db) {
   }
 
   function readPortAccount(port) {
+    if (accountSourceAtPort(port) === 'Y') {
+      return db.prepare(
+        'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ?',
+      ).get(port);
+    }
     return db.prepare(
-      `SELECT COALESCE(p.account_uid, a.account_uid) AS accountUid,
-              COALESCE(p.username, a.platform_username) AS name, p.email, p.note,
-              p.saved_account_id AS savedAccountId,
-              COALESCE(p.cipher, c.cipher) AS cipher, COALESCE(p.iv, c.iv) AS iv
+      `SELECT a.account_uid AS accountUid, a.platform_username AS name, p.email, p.note,
+              a.id AS savedAccountId, c.cipher, c.iv
          FROM port_account p
-         LEFT JOIN platform_account a ON a.id = p.saved_account_id
+         JOIN platform_account a ON a.id = p.saved_account_id
          LEFT JOIN platform_credential c ON c.account_id = a.id
         WHERE p.port = ?`,
     ).get(port);
@@ -107,7 +111,7 @@ export function createAccountRepository(db) {
     ).run(port, accountUid, username, email, note, cipher, iv, savedAccountId);
   }
 
-  function savePortAccount({ port, accountUid, username, cipher, iv }) {
+  function saveYandereSession({ port, accountUid, username, cipher, iv }) {
     withTransaction(db, () => {
       const previous = readPortAccount(port);
       const same = previous?.accountUid === accountUid;
@@ -118,10 +122,10 @@ export function createAccountRepository(db) {
     });
   }
 
-  function bindPortAccount(port, { id }) {
+  function bindPortAccount(port, { id }, email = null) {
     const previous = readPortAccount(port);
     if (previous) return previous.savedAccountId === id;
-    writePortAccount(port, { savedAccountId: id });
+    writePortAccount(port, { savedAccountId: id, email });
     return true;
   }
 
@@ -141,6 +145,6 @@ export function createAccountRepository(db) {
 
   return {
     listAccounts, getAccount, findActiveAccount, upsertAccount, saveCredential, loadCredential, listStoredAccounts,
-    disableAccount, readPortAccount, savePortAccount, bindPortAccount, savePortNote, deletePortAccount,
+    disableAccount, readPortAccount, saveYandereSession, bindPortAccount, savePortNote, deletePortAccount,
   };
 }

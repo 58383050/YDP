@@ -18,7 +18,7 @@ const portCookie = 'DSESS=d-ok-1; preference=port';
 const importAccount = (env, value) => call(env.origin, 'POST', accountPath, { platform: 'D', cookie: value });
 const importPort = (env, port, value) => call(env.origin, 'POST', portPath(port), { cookie: value });
 
-test('1098 Danbooru cookie import encrypts both bindings and restores them from the reopened database', async (t) => {
+test('1098 Danbooru cookie import encrypts one shared credential and restores it from the reopened database', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-cookie-import-'));
   const cleanups = [];
   t.after(async () => {
@@ -47,16 +47,18 @@ test('1098 Danbooru cookie import encrypts both bindings and restores them from 
 
   const port = await importPort(env, 7907, portCookie);
   assert.equal(port.json.status, 'success');
-  assert.equal(usableSession('D').cookies, cookie);
+  assert.equal(usableSession('D').cookies, portCookie);
   assert.deepEqual(ports, [{ kind: 'port', port: 7907 }]);
   assert.equal((await call(env.origin, 'GET', portPath(7911))).json, null);
   assert.equal(launches, 0);
-  const bindings = { accountUid: 'd1', name: 'dan', email: null };
+  const bindings = { accountUid: 'd1', name: 'dan', email: null, bound: true, savedLoginState: 'valid' };
   assert.deepEqual((await call(env.origin, 'GET', portPath(7907))).json, bindings);
   for (const result of [account, port]) assert.ok(!JSON.stringify(result.json).includes('d-ok-1'));
   const platformCred = env.db.prepare('SELECT cipher, iv FROM platform_credential').get();
   const portCred = env.db.prepare('SELECT cipher, iv FROM port_account').get();
-  assert.notEqual(platformCred.iv, portCred.iv);
+  assert.ok(platformCred.iv && platformCred.cipher);
+  assert.equal(portCred.iv, null);
+  assert.equal(portCred.cipher, null);
   await env.close();
   assert.ok(!fs.readFileSync(path.join(dir, 'r275.db')).includes('d-ok-1'));
 
@@ -64,7 +66,7 @@ test('1098 Danbooru cookie import encrypts both bindings and restores them from 
   const reopened = await startPlatformEnv(hooks, options);
   await reopened.login.restorePlatformSessions();
   assert.equal(usableSession('D').accountUid, 'd1');
-  assert.equal(usableSession('D').cookies, cookie);
+  assert.equal(usableSession('D').cookies, portCookie);
   assert.deepEqual((await call(reopened.origin, 'GET', portPath(7907))).json, bindings);
   assert.equal(launches, 0);
 });
@@ -87,12 +89,12 @@ test('1098 rejects anonymous Danbooru profiles and invalid imports without repla
   assert.equal((await importPort(env, 7911, cookie)).status, 400);
   assert.equal((await importPort(env, 8377, cookie)).json.reason, 'invalid_cookie');
   assert.equal(env.fakeD.requests.length, requests);
-  for (const rejected of [await importAccount(env, 'DSESS=expired'), await importPort(env, 7907, 'DSESS=expired')]) {
-    assert.equal(rejected.json.status, 'failed');
-    assert.equal(rejected.json.reason, 'requires_login');
-  }
+  assert.equal((await importPort(env, 7907, 'DSESS=expired')).status, 409);
+  const rejected = await importAccount(env, 'DSESS=expired');
+  assert.equal(rejected.json.status, 'failed');
+  assert.equal(rejected.json.reason, 'requires_login');
   assert.equal((await importAccount(env, 'DSESS=unrecognized')).json.reason, 'identity_mismatch');
-  assert.equal(usableSession('D').cookies, cookie);
+  assert.equal(usableSession('D').cookies, portCookie);
   assert.equal((await call(env.origin, 'GET', '/api/platform/accounts')).json[0].loginState, 'valid');
   assert.ok(!env.facts.some(({ detail }) => detail.type === 'login_invalidated'));
   assert.deepEqual(env.repo.readPortAccount(7907), savedPort);
@@ -120,25 +122,21 @@ test('1098 startup records the expired Danbooru UID and exposes its A02 reminder
   assert.deepEqual(cards.filter(({ code }) => code === 'A02').map(({ key }) => key), ['A02:D']);
 });
 
-test('1098 reimporting on 7907 preserves same-UID metadata and clears it on account change', async (t) => {
-  const email = 'dan@example.test';
-  const note = 'primary';
-  const env = await startPlatformEnv(t, {
-    request: (url, { egress, ...opts }) => httpGet(url, opts),
-  });
-  const endpoint = portPath(7907);
+test('1098 obsolete local cookies never authorize D and explicit import replaces the old row', async (t) => {
+  const env = await startPlatformEnv(t, { request: (url, { egress, ...opts }) => httpGet(url, opts) });
   const legacy = encryptCredential('test-key', portCookie);
-  env.db.prepare('INSERT INTO port_account (port, account_uid, username, email, cipher, iv) VALUES (7907, ?, ?, ?, ?, ?)')
-    .run('d1', 'dan', email, legacy.cipher, legacy.iv);
-  assert.equal((await call(env.origin, 'PATCH', endpoint, { accountUid: 'd1', note })).status, 200);
-  const same = { accountUid: 'd1', name: 'dan', email, note };
-  const read = async () => (await call(env.origin, 'GET', endpoint)).json;
-  assert.deepEqual(await read(), same);
+  env.db.prepare('INSERT INTO port_account (port, account_uid, username, cipher, iv) VALUES (7907, ?, ?, ?, ?)')
+    .run('d1', 'dan', legacy.cipher, legacy.iv);
+  assert.equal(env.login.portCredentials(7907), null);
   assert.equal((await importPort(env, 7907, portCookie)).json.status, 'success');
-  assert.deepEqual(await read(), same);
-  assert.equal(env.db.prepare('SELECT email FROM port_account WHERE port = 7907').get().email, null);
+  const endpoint = portPath(7907);
+  assert.equal((await call(env.origin, 'PATCH', endpoint, { accountUid: 'd1', note: 'primary' })).status, 200);
+  await importAccount(env, cookie);
+  assert.equal((await call(env.origin, 'GET', endpoint)).json.note, 'primary');
+  await call(env.origin, 'DELETE', endpoint, { platform: 'D', accountUid: 'd1' });
   assert.equal((await importPort(env, 7907, 'DSESS=d-ok-2')).json.status, 'success');
-  assert.deepEqual(await read(), { accountUid: 'd2', name: 'second', email: null });
+  assert.deepEqual((await call(env.origin, 'GET', endpoint)).json,
+    { accountUid: 'd2', name: 'second', email: null, bound: true, savedLoginState: 'valid' });
 });
 
 test('1098 logging out while port cookie verification is pending prevents a late binding', async (t) => {

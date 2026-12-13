@@ -72,12 +72,13 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await card.screenshot({ path: info.outputPath('port-imported.png') });
     await page.goto(`${app.baseUrl}/#/settings/account`);
     await expect(page.getByTestId('account-uid-D')).toHaveText('d1');
-    await expect(page.getByRole('button', { name: '解绑 7907' })).toHaveCount(0);
-    await expect(danbooru).toContainText('7907 · 独立登录 · UID d1');
+    await expect(danbooru.getByRole('button', { name: '解绑 7907' })).toBeVisible();
+    await expect(danbooru.getByTestId('account-state')).toHaveText('登录有效');
     await page.goto(`${app.baseUrl}/#/dashboard`);
     await page.reload();
     await expect(row.getByText('dan', { exact: true })).toBeVisible();
-    await row.getByRole('button', { name: '重新登录' }).click();
+    await row.getByRole('button', { name: '解绑', exact: true }).click();
+    await row.getByRole('button', { name: '登录', exact: true }).click();
     await row.getByLabel('Danbooru Cookie', { exact: true }).fill('DSESS=d-ok-2');
     await row.getByRole('button', { name: '导入并校验' }).click();
     await expect(row.getByText('second', { exact: true })).toBeVisible();

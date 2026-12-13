@@ -3,6 +3,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { startPlatformEnv, pixivHomepage } from '../../integration/platform/_fixture.js';
+import { invalidateSession } from '../../../src/server/platform/sessions.js';
+import { encryptCredential } from '../../../src/server/platform/accounts/credential-cipher.js';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 
 test('1098 saves a note on the account row and reloads it from a restarted service', async ({ page }, info) => {
@@ -35,9 +37,9 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
     const note = row.getByRole('textbox', { name: '账号备注' });
     const save = row.getByRole('button', { name: '保存备注' });
     await expect(note).toBeVisible();
-    const loginButton = await row.getByRole('button', { name: '重新登录' }).boundingBox();
+    const unbindButton = await row.getByRole('button', { name: '解绑' }).boundingBox();
     const saveButton = await save.boundingBox();
-    expect(saveButton.y).toBeCloseTo(loginButton.y, 0);
+    expect(saveButton.y).toBeCloseTo(unbindButton.y, 0);
     await row.screenshot({ path: info.outputPath('note-before-save.png') });
     await note.fill('工作账号');
     const saved = page.waitForResponse((response) => response.request().method() === 'PATCH');
@@ -55,5 +57,47 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
     await page.close();
     for (const close of cleanups.reverse()) await close();
     fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('1098 7912 updates an unknown UID in place and follows settings unbind without reload', async ({ page }) => {
+  const cleanups = [];
+  try {
+    const platform = await startPlatformEnv({ after: close => cleanups.push(close) }, {
+      request: async () => ({ status: 200, body: pixivHomepage({ id: '777', name: 'pixiv-user' }) }),
+    });
+    invalidateSession('P');
+    const id = platform.repo.upsertAccount({ platform: 'P', accountUid: '777', platformUsername: 'old', now: Date.now() });
+    platform.repo.saveCredential(id, { ...encryptCredential('test-key', 'PHPSESSID=777_old'), now: Date.now() });
+    platform.repo.bindPortAccount(7911, { id });
+    const app = await startWaterfallEnv();
+    cleanups.push(app.close);
+    await page.route(/\/api\/platform\/(?:accounts|ports(?:\/\d+\/account)?)$/, async route => {
+      const url = new URL(new URL(route.request().url()).pathname, platform.origin).href;
+      await route.fulfill({ response: await route.fetch({ url }) });
+    });
+    await page.goto(app.baseUrl + '/#/dashboard');
+    const sibling = page.locator('[data-port="7911"]').getByTestId('port-account');
+    await expect(sibling).toContainText('暂无可信状态');
+    const card = page.locator('[data-port="7912"]').getByTestId('port-account');
+    await card.getByRole('button', { name: '登录', exact: true }).click();
+    await card.getByLabel('Pixiv Cookie', { exact: true }).fill('PHPSESSID=777_fixture');
+    await card.getByRole('button', { name: '导入并校验' }).click();
+    await expect(card).toContainText('平台绑定 · 登录有效');
+    await expect(sibling).toContainText('平台绑定 · 登录有效');
+    await expect(sibling).toContainText('pixiv-user');
+    await page.getByTestId('topbar-settings').click();
+    await page.getByRole('button', { name: '平台账号管理', exact: true }).click();
+    const group = page.getByRole('region', { name: 'Pixiv', exact: true });
+    await expect(group.getByTestId('account-row')).toHaveCount(1);
+    await expect(group.getByTestId('account-uid-P')).toHaveText('777');
+    await expect(group.getByTestId('account-state')).toHaveText('登录有效');
+    await expect(group).not.toContainText('独立登录');
+    await group.getByRole('button', { name: '解绑 7912' }).click();
+    await expect(card).toContainText('尚未登录');
+    await expect(group.getByTestId('account-state')).toHaveText('登录有效');
+  } finally {
+    await page.close();
+    for (const close of cleanups.reverse()) await close();
   }
 });

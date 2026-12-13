@@ -188,10 +188,12 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
       accounts.saveCredential(id, { ...encryptCredential(env.R275_CREDENTIAL_KEY, 'PHPSESSID=777_sid-ok-1'), now });
       for (const port of boundPorts) accounts.bindPortAccount(port, { id });
       if (previousKeyPort !== undefined) {
-        accounts.savePortAccount({ port: previousKeyPort, accountUid: '777', username: 'fixture',
-          ...encryptCredential('previous-fixture-key', 'PHPSESSID=777_sid-ok-1') });
+        const other = accounts.upsertAccount({ platform: 'P', accountUid: '888', platformUsername: 'other', now });
+        accounts.saveCredential(other, { ...encryptCredential('previous-fixture-key', 'PHPSESSID=888_old'), now });
+        accounts.bindPortAccount(previousKeyPort, { id: other });
         const login = createAccountLogin({ db: seed, repo: accounts, credentialKey: env.R275_CREDENTIAL_KEY });
-        assert.deepEqual(login.portCredentials(previousKeyPort), { accountUid: '777', cookies: null });
+        assert.equal(login.readPortAccount(previousKeyPort).bound, true);
+        assert.deepEqual(login.portCredentials(previousKeyPort), { accountUid: '888', cookies: null });
       }
       const identity = createIdentityRepository(seed);
       const artistId = identity.createArtist({ status: 'pending_identity' });

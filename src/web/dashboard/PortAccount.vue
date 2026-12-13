@@ -1,17 +1,19 @@
 <template>
   <section class="port-account" data-testid="port-account" aria-label="端口账号">
     <span v-if="account" class="port-account__identity" :title="account.email || account.accountUid">
-      <span v-if="!account.bound" class="port-account__origin">独立登录</span>
       {{ account.email || account.accountUid }}
     </span>
     <span v-if="account" class="port-account__identity" :title="account.name">{{ account.name }}</span>
     <span v-else-if="loaded">尚未登录</span>
     <span v-else-if="busy">正在读取端口账号</span>
     <v-btn v-if="!loaded && message" text small @click="loadAccount">重试读取</v-btn>
-    <span v-else-if="account && account.bound">平台绑定 · {{ stateLabels[account.savedLoginState] }}（在账号管理中解绑）</span>
+    <template v-else-if="account && account.bound">
+      <span>平台绑定 · {{ stateLabels[account.savedLoginState] }}</span>
+      <v-btn text small :disabled="busy" @click="logout">解绑</v-btn>
+    </template>
     <template v-else-if="loaded">
       <BrowserLogin ref="browserLogin" :label="account ? '重新登录' : '登录'" :platform-name="platformName"
-        :disabled="busy" :submit="submitLogin" :refresh="readAccount" />
+        :disabled="busy" :submit="submitLogin" :refresh="accountChanged" />
       <v-btn text small :disabled="busy || !account" @click="logout">退出</v-btn>
     </template>
     <form v-if="account && !account.email" class="port-account__note" @submit.prevent="saveNote">
@@ -39,21 +41,36 @@ export default {
   },
   data: () => ({ stateLabels: STATE_LABELS, account: null, note: '', loaded: false, busy: false, message: '', controller: new AbortController() }),
   computed: {
-    platformName() { return PLATFORM_NAMES[this.source ?? 'P']; },
+    platform() { return this.source ?? 'P'; },
+    platformName() { return PLATFORM_NAMES[this.platform]; },
   },
   mounted() {
     this.$root.$on('account-ports-loaded', this.syncBinding);
+    this.$root.$on('platform-accounts-changed', this.syncCredential);
     this.loadAccount();
   },
   beforeDestroy() {
     this.$root.$off('account-ports-loaded', this.syncBinding);
+    this.$root.$off('platform-accounts-changed', this.syncCredential);
     this.controller.abort();
   },
   methods: {
     syncBinding(ports) {
       const entry = ports.find(({ port }) => port === this.port);
-      if (entry && (entry.savedAccountUid || this.account?.bound || !this.loaded
-        || entry.independentAccountUid !== (this.account?.accountUid ?? null))) this.loadAccount();
+      if (entry && (entry.savedAccountUid || this.account?.bound || !this.loaded)) this.loadAccount();
+    },
+    syncCredential({ port, platform, accountUid }) {
+      if (port !== this.port && platform === this.platform && accountUid && this.account?.accountUid === accountUid) {
+        this.loadAccount();
+      }
+    },
+    async accountChanged() {
+      await this.readAccount();
+      if (this.platform !== 'Y') {
+        this.$root.$emit('platform-accounts-changed', {
+          port: this.port, platform: this.platform, accountUid: this.account?.accountUid,
+        });
+      }
     },
     submitLogin(data, signal) {
       return requestPortAccount(this.port, 'POST', signal, data);
@@ -94,9 +111,11 @@ export default {
     },
     logout() {
       return this.run(async () => {
-        await this.requestAccount('DELETE');
-        this.$refs.browserLogin.clear();
-        await this.readAccount();
+        const binding = this.account.bound
+          ? { platform: this.platform, accountUid: this.account.accountUid } : undefined;
+        await this.requestAccount('DELETE', binding);
+        this.$refs.browserLogin?.clear();
+        await this.accountChanged();
       });
     },
   },
@@ -111,9 +130,6 @@ export default {
   gap: 0 var(--dash-gap);
   min-width: 0;
   font-size: var(--dash-control-size);
-}
-.port-account__origin {
-  display: block;
 }
 .port-account__identity {
   min-width: 0;

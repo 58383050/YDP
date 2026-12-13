@@ -82,7 +82,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   function loginScope(platform, port) {
     if (port == null) return platform;
-    if (portOwnership(port).savedAccountUid !== null) throw conflict('port_account_occupied');
+    if (savedAccountUid(port) !== null) throw conflict('port_account_occupied');
     return port;
   }
 
@@ -126,6 +126,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     if (!credentialKey) return { status: 'failed', reason: 'credential_key_missing' };
     const flow = existing ?? { platform, port, proxyPort, reason: null };
     flow.status = 'verifying';
+    flow.disabledUids = new Set();
     flow.detail = undefined;
     inflightByScope.set(scope, flow);
     try {
@@ -133,9 +134,11 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       if (flow.status === 'failed') return snapshot(flow);
       if (!verdict.ok) {
         rejectImport(flow, verdict.reason, verdict.detail);
+      } else if (flow.disabledUids.has(verdict.uid)) {
+        failFlow(flow, 'account_disabled');
       } else {
-        if (port == null) savePlatformSession(platform, cookies, verdict);
-        else savePortSession(port, cookies, verdict);
+        if (platform === 'Y') saveYandereSession(port, cookies, verdict);
+        else savePlatformSession(platform, cookies, verdict, port);
         finishLogin(flow);
       }
     } catch {
@@ -153,15 +156,15 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     flow.detail = detail;
   }
 
-  function savePortSession(port, cookies, { uid, username, email = null }) {
+  function saveYandereSession(port, cookies, { uid, username, email = null }) {
     const previous = loadPortSession(port);
     const payload = { cookies, email: email ?? (previous?.accountUid === uid ? previous.email : null) };
     const credential = encryptCredential(credentialKey, JSON.stringify(payload));
-    repo.savePortAccount({ port, accountUid: uid, username, ...credential });
+    repo.saveYandereSession({ port, accountUid: uid, username, ...credential });
     onPortChanged?.(port);
   }
 
-  function savePlatformSession(platform, cookies, { uid, username }) {
+  function savePlatformSession(platform, cookies, { uid, username, email }, port) {
     const timestamp = now();
     const credential = encryptCredential(credentialKey, cookies);
     withTransaction(db, () => {
@@ -172,6 +175,10 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
         now: timestamp,
       });
       repo.saveCredential(accountId, { ...credential, now: timestamp });
+      if (port != null) {
+        const protectedEmail = email ? JSON.stringify(encryptCredential(credentialKey, email)) : null;
+        if (!repo.bindPortAccount(port, { id: accountId }, protectedEmail)) throw conflict('port_account_occupied');
+      }
     });
     storedSessions.recordVerified(platform, uid, credential.iv);
     const outcome = activateSession({
@@ -190,7 +197,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     // 排在关窗之前：登录成功事实须先于任何读到 success 的请求落盘（504 账号状态）。
     if (onBound) {
       void Promise.resolve()
-        .then(() => onBound({ platform, accountUid: uid, username }))
+        .then(() => onBound({ platform, accountUid: uid, username, port }))
         .catch(() => {});
     }
   }
@@ -250,6 +257,12 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     const stored = repo.readPortAccount(port);
     if (!stored) return null;
     const { cipher, iv, email, ...identity } = stored;
+    if (identity.savedAccountId != null) {
+      return {
+        ...identity, cookies: decryptStoredCredential({ cipher, iv }),
+        email: email ? decryptStoredCredential(JSON.parse(email)) : null,
+      };
+    }
     const plaintext = decryptStoredCredential({ cipher, iv });
     // Existing records contain a Cookie header in the ciphertext and may have a separate email column.
     const session = plaintext?.startsWith('{') ? JSON.parse(plaintext) : { cookies: plaintext, email };
@@ -258,7 +271,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   function readPortAccount(port) {
     const stored = loadPortSession(port);
-    if (!stored?.cookies) return null;
+    if (!stored || (stored.savedAccountId == null && !stored.cookies)) return null;
     const { accountUid, name, email, note } = stored;
     return {
       accountUid, name, email,
@@ -267,11 +280,9 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     };
   }
 
-  function portOwnership(port) {
+  function savedAccountUid(port) {
     const stored = repo.readPortAccount(port);
-    return stored?.savedAccountId != null
-      ? { savedAccountUid: stored.accountUid, independentAccountUid: null }
-      : { savedAccountUid: null, independentAccountUid: stored?.accountUid ?? null };
+    return stored?.savedAccountId != null ? stored.accountUid : null;
   }
 
   function portCredentials(port) {
@@ -319,6 +330,12 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 会话不受牵连；无会话时无需动作（无凭据可失效）。
   function disableAccount(platform, { id, accountUid }) {
     const ports = repo.disableAccount(id);
+    // 端口并发验证要等站点返回 UID，停用只阻止该 UID 的迟到结果重新激活。
+    for (const flow of inflightByScope.values()) {
+      if (flow.platform !== platform) continue;
+      if (flow.port == null) failFlow(flow, 'account_disabled');
+      else if (flow.status === 'verifying') flow.disabledUids.add(accountUid);
+    }
     storedSessions.forgetVerified(platform, accountUid);
     if (holdsSession(platform, accountUid)) invalidateSession(platform);
     for (const port of ports) onPortChanged?.(port);
@@ -331,12 +348,6 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 当前会话是否正属于该账号（停用作用域与账号状态读面共用）。
   function holdsSession(platform, accountUid) {
     return sessionAccountUid(platform) === accountUid;
-  }
-
-  // 停用时终止该平台在途登录流程（本地动作，不触远端）。
-  function cancelFlow(platform) {
-    const flow = inflightByScope.get(platform);
-    if (flow) failFlow(flow, 'account_disabled');
   }
 
   function bindPort(port, platform, accountUid) {
@@ -353,7 +364,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
 
   function logoutPort(port, platform, accountUid) {
     if (accountUid === undefined) {
-      if (portOwnership(port).savedAccountUid !== null) throw conflict('port_account_changed');
+      if (savedAccountUid(port) !== null) throw conflict('port_account_changed');
       repo.deletePortAccount(port);
     } else {
       const account = repo.findActiveAccount(platform, accountUid);
@@ -379,7 +390,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     verifyStored: storedSessions.verifyStored, verifyStoredAccount: storedSessions.verifyStoredAccount,
     restorePlatformSessions: storedSessions.restorePlatformSessions,
     startLogin, importCookie, bindPort, logoutPort, reopenFlow, cancelBrowserLogin,
-    readPortAccount, portOwnership, portCredentials,
-    disableAccount, hasVerifiedAccount, cancelFlow, cookiesFor, markSessionInvalid, verifySession, shutdown,
+    readPortAccount, savedAccountUid, portCredentials,
+    disableAccount, hasVerifiedAccount, cookiesFor, markSessionInvalid, verifySession, shutdown,
   };
 }
