@@ -68,7 +68,7 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   const pairs = [];
   let retry = false;
   const samples = pixiv.backlinkSamples ?? pixiv.samples;
-  // 单作线索在本轮继续按 PID 查来源，额外作品不上传搜图。
+  // Y 待办即使初样未命中也按 PID 补查。普通扫描仍需先有线索，额外作品不上传搜图。
   const remaining = pixiv.all.filter(work => !samples.includes(work));
   const unmatched = [];
   async function collect(anchor, linkedIds) {
@@ -79,6 +79,8 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
       const result = await lookup(target);
       if (!isCurrent()) break;
       retry ||= result.retry;
+      // 标签查询明确为空且没有任何账号，不能算第二件作品。部分解析和故障仍参与仲裁。
+      if (result.missingTagsOnly && !result.candidates.length) continue;
       const link = await readPixivBacklink(result.work?.originUrl, readPixivLink);
       retry ||= link.retry;
       if (link.retry || (link.id && link.id !== anchor.id)) continue;
@@ -93,7 +95,7 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   }
   for (const anchor of [...samples, ...remaining]) {
     const extra = !samples.includes(anchor);
-    if (extra && (retry || !pairs.length || enoughBacklinks(pairs))) break;
+    if (extra && (retry || (!pairs.length && !pixiv.backlinkSamples) || enoughBacklinks(pairs))) break;
     if (!isCurrent()) break;
     const found = await findYande(anchor.id, isCurrent);
     retry ||= found.retry;

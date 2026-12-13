@@ -50,6 +50,7 @@ function addLinkCandidate(candidates, accountUid, displayName, evidence, work) {
 
 async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyPixivAccount, isCurrent }) {
   const candidates = new Map();
+  const yandeProfiles = new Map();
   let retry = false;
   for (const record of records) {
     const links = await readArtistLinks(record);
@@ -64,6 +65,7 @@ async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyP
         if (checked?.retry) retry = true;
         if (!checked?.ok) continue;
         addLinkCandidate(candidates, checked.uid, checked.name, { kind: 'homepage_link', url: clue.url });
+        if (record.platform === 'Y') yandeProfiles.set(record.id, { uid: checked.uid, url: clue.url });
         continue;
       }
       const target = { source: 'P', id: clue.workId };
@@ -77,7 +79,19 @@ async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyP
       }
     }
   }
-  return { candidates, retry };
+  return { candidates, retry, yandeProfiles };
+}
+
+// 一件 P 作品可由 Y 画师页独立补强。只认该 Y 记录自己的主页外链和同件作品的当轮作者。
+async function corroborateYande(batch, links, lookup) {
+  if (links.retry || links.candidates.size !== 1) return;
+  const profile = links.yandeProfiles.get(batch.results[0].candidates[0]?.accountUid);
+  if (!profile) return;
+  const author = await lookup(batch.samples[0]);
+  if (author.retry) batch.retry = true;
+  else if (author.outcome === 'ok' && author.candidates[0].accountUid === profile.uid) {
+    batch.profile = profile;
+  }
 }
 
 function reconcile(repo, libraryRepo, artistId, completedSources, { link = null, retry = false } = {}) {
@@ -260,7 +274,9 @@ async function discover({
       if (!result) continue;
       let linkRetry = false;
       let links = null;
-      if (!directOnly && !settled.has('P')) {
+      const single = result.batches.find(batch => batch.source === 'Y' && batch.targets?.length
+        && !batch.sufficient && !batch.retry);
+      if (!directOnly && (!settled.has('P') || single)) {
         // Bound/pending records and this round's Y/D works are both entry points.
         const records = uniqueRecords([...artistRecords(identityRepo, id), ...batchRecords(result.batches)]);
         if (records.length > 0) {
@@ -269,6 +285,11 @@ async function discover({
           });
           if (!links) continue;
           linkRetry = links.retry;
+          if (single) {
+            await corroborateYande(single, links, read);
+            result.retry ||= single.retry;
+          }
+          if (settled.has('P')) links = null;
         }
       }
       if (!directOnly) {
