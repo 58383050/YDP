@@ -35,6 +35,7 @@ export async function scanPixivPool(names, options) {
   const samples = [];
   async function worker({ port, listener }) {
     for (const [index, name] of pending) {
+      if (options.signal?.aborted) return;
       try {
         await controller.select(port, name);
         if ((await controller.groups()).get(port)?.now !== name) continue;
@@ -51,24 +52,24 @@ export async function scanPixivPool(names, options) {
 export function createPixivPreference(baseUrl) {
   // A small, public same-site resource measures latency only. Login still verifies the account separately.
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
-  return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent }) {
+  return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent, beforeAssign, verify, signal }) {
     try {
       const runtime = await clashRuntime();
       if (!runtime) return new Map();
-      const options = { probe, echoUrl, targetUrl, controller: runtime.controller };
+      const options = { probe, echoUrl, targetUrl, signal, controller: runtime.controller };
       const plan = await preferPixivNodes({
-        controller: runtime.controller, reservedIp, isCurrent,
+        controller: runtime.controller, reservedIp, isCurrent, beforeAssign, verify,
         async scan(names, initial) {
           const active = await measureActiveNodes(initial, options);
           const measured = new Set(active.map(item => item.name));
           const remaining = names.filter(name => !measured.has(name));
-          if (!remaining.length) return active;
+          if (!remaining.length || signal?.aborted) return active;
           const other = await withProbeKernel(runtime, (controller, lanes) =>
             scanPixivPool(remaining, { ...options, controller, lanes }));
           return [...active, ...other];
         },
       });
-      if (plan.size < LIMITS.PORT_CANDIDATES.length - 1) {
+      if (plan && plan.size < LIMITS.PORT_CANDIDATES.length - 1) {
         console.warn('Pixiv 独立出口分配不足，已分配口数', plan.size);
       }
       return plan;

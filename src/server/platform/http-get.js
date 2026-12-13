@@ -40,6 +40,13 @@ function proxyClient(origin, options) {
   }));
 }
 
+export function retirePortAgent(port) {
+  const key = `port:${port}`;
+  const agent = proxyAgents.get(key);
+  proxyAgents.delete(key);
+  agent?.close();
+}
+
 function agentFor(egress) {
   const key = egress.kind === 'proxy' ? `p:${egress.url}` : `port:${egress.port}`;
   const hit = proxyAgents.get(key);

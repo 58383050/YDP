@@ -6,6 +6,7 @@ import { directArtists } from '../identity/startup-samples.js';
 import { discoverPendingArtists } from './startup-identity.js';
 
 export function startStartupJobs({
+  signal,
   db,
   library,
   migration,
@@ -71,7 +72,7 @@ export function startStartupJobs({
     publishPanel,
     logger: (line) => console.log(line),
   });
-  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
+  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal);
   portsReady
     .then(() => libraryReady)
     .then((ready) => ready && artistRenameJob.run())

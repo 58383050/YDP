@@ -64,8 +64,24 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   };
   const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
 
-  function prepareStartupPorts(observeExits) {
-    return hasPixivPortAccount() ? observeExits().then(() => qualifyPixivPorts()) : Promise.resolve();
+  function prepareStartupPorts(observeExits, signal) {
+    let timer;
+    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    async function refresh() {
+      if (signal.aborted) return;
+      try {
+        if (!hasPixivPortAccount()) return;
+        await observeExits(undefined, signal);
+        if (!signal.aborted) await qualifyPixivPorts();
+      } finally {
+        if (!signal.aborted) {
+          timer = setTimeout(() => refresh().catch(err =>
+            console.error('Pixiv port refresh failed', err.message)), 600_000);
+          timer.unref();
+        }
+      }
+    }
+    return refresh();
   }
 
   return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, prepareStartupPorts };

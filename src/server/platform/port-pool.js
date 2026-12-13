@@ -443,6 +443,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   });
 
   return {
+    hasInFlight(port) {
+      const state = portState(port);
+      return state.ajaxInFlight + state.imageSlots > 0;
+    },
     setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount,
     existencePorts, detailPorts, cooldownRemaining, acquire, switchPort, run,
     hasSuccessSince, hasQualifiedPort,
