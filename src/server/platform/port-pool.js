@@ -15,7 +15,7 @@
 // - 槽语义（R09-IMAGE-SHARED-03）：每口图片传输合计 3 槽（封面+预览+原图共争总额，非各类各3；
 //   seq 93 (3) 例外：用户当前/已离开未完的高清详情专属通道不归本池——随详情簇移交 B05-03，
 //   卷三 §7，故本池图片类别仅 cover/preview/original，image kind 收 detail 即抛错）。
-//   Ajax 与图片池分账，各自满足（常规 3 在途；>100 慢批 2 重叠、起始间隔 1.8 秒）。
+//   Ajax 与图片池分账，慢批重叠和起始间隔见 LIMITS。
 // - 批次间隔（R09-PORT-01）：>150 项图片大批次同口起始间隔至少 1 秒。
 // - 仲裁（seq 94/818 GM-188）：只仲裁「下一次真正可授权的新释放槽」，绝不中止在途（无抢占 API）；
 //   前台两类（高清预览/正式下载）高于后台（封面/预读/缓存整理），后台被压后不丢失不改判失败；
@@ -82,6 +82,11 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     s.qualified = failedItems.length === 0;
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;
+    for (const waiter of [...waiters]) {
+      if (waiter.task.kind !== 'ajax' || hasEligiblePort(waiter.task, waiter.onlyPort, Infinity)) continue;
+      waiters.splice(waiters.indexOf(waiter), 1);
+      waiter.reject(Object.assign(new Error('no_eligible_port'), { code: 'no_eligible_port' }));
+    }
     arbitrate();
     return { qualified: s.qualified, failedItems };
   }
@@ -143,7 +148,9 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function portAvailableForTask(s, task, at = now()) {
     if (!s.qualified) return false;
     if (at < s.cooldownUntil) return false;
-    if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) return false;
+    if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) {
+      return task.category === 'cover' && task.usePortIdentity && Boolean(s.cookies);
+    }
     return true;
   }
 
@@ -202,13 +209,15 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   function makeGrant(waiter, s) {
     let released = false;
+    const granted = { ...waiter.task, accountUid: s.cookieAccountUid };
     return {
       port: s.port,
+      accountUid: s.cookieAccountUid,
       cookies: s.cookies,
       release(result) {
         if (released) return { outcome: null };
         released = true;
-        return settleGrant(waiter.task, s, result);
+        return settleGrant(granted, s, result);
       },
     };
   }
@@ -294,8 +303,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return ahead;
   }
 
-  function hasEligiblePort(task, onlyPort) {
-    const at = now();
+  function hasEligiblePort(task, onlyPort, at = now()) {
     for (const s of ports.values()) {
       if (onlyPort != null && s.port !== onlyPort) continue;
       if (portAvailableForTask(s, task, at)) return true;
@@ -351,7 +359,8 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return at >= ports.get(waiter.gatePort).cooldownUntil;
   }
 
-  function acquire(task, { onlyPort = null, gatePort = null } = {}) {
+  function acquire(task, { onlyPort = null, gatePort = null, usePortIdentity = false } = {}) {
+    if (usePortIdentity) task = { ...task, usePortIdentity };
     if (task.kind === 'image' && !IMAGE_CATEGORIES.has(task.category)) {
       throw new Error(`image_category_not_in_pool:${task.category}`);
     }

@@ -115,9 +115,7 @@ export function createDownloadDomain({
     onProgress: progress.report,
     pool,
     // 只有 Pixiv 原图进共享图片池；Y/D 返回 undefined 维持既有直连路径。
-    accountUidOf: (task) => ((task.source ?? downloadSourceOf(task.url)) === 'p'
-      ? usableSession('P')?.accountUid ?? null
-      : undefined),
+    accountUidOf: task => (task.source ?? downloadSourceOf(task.url)) === 'p' ? null : undefined,
   });
   let runningDownloads;
   const runner = createDownloadWorker({

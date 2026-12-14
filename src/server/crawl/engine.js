@@ -60,7 +60,6 @@ export function createEngine({
     });
   }
 
-  const fetchBySite = createSiteQueue();
   const waitingForPort = new Set();
   const { processRecord, onCoverReady } = createRecordPairs({
     repository, gates, admission, pairs, clock, publishing,
@@ -89,6 +88,7 @@ export function createEngine({
       if (round && round.status === 'open') await stage('save', () => repository.setRoundStatus(round.id, 'running'));
       let yielding = false;
       let portUnavailable = false;
+      const fetchBySite = createSiteQueue();
       const groups = Map.groupBy(accounts.keys(), a => accounts[a].platform);
       const results = await Promise.allSettled([...groups].map(([site, indices]) =>
         runSite(indices).finally(() => siteDone?.(site))));

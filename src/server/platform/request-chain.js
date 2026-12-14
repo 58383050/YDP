@@ -23,7 +23,8 @@ export function createRequestChain({
       try {
         grantResult = await handle.wait;
       } catch (err) {
-        return { ok: false, outcome: err?.code === 'cancelled' ? 'cancelled' : 'error', result: null, port: null, tried };
+        const outcome = ['cancelled', 'no_eligible_port'].includes(err?.code) ? err.code : 'error';
+        return { ok: false, outcome, result: null, port: null, tried };
       }
       tried.push(grantResult.port);
       let res;

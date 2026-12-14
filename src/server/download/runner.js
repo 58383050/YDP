@@ -1,4 +1,5 @@
 import { downloadSourceOf } from './source-of.js';
+import { LIMITS } from '../platform/limits.js';
 // 下载执行循环（713/714/715/R3）：独立图片任务并行；失败持续自动重试；无暂停/取消入口。
 import { withExtension } from './naming.js';
 import { discardUnreadable } from './unreadable.js';
@@ -10,7 +11,7 @@ export function createRunner({
   schedule,
   clock,
   runEpoch,
-  concurrency = 4,
+  concurrency,
   retryDelayMs = 3000,
   targetPathFor = (task) => task.original_rel_path ?? task.target_rel_path,
   onWritten,
@@ -24,6 +25,7 @@ export function createRunner({
   const active = new Map();
   const siteOf = task => task.source ?? downloadSourceOf(task.url);
   const count = site => active.get(site) ?? 0;
+  const available = site => count(site) < (concurrency ?? (site === 'p' ? LIMITS.THEORETICAL_SLOT_CAP : 4));
   let started = false;
   const readyRetries = new Map();
   const retryPorts = new Map();
@@ -46,7 +48,7 @@ export function createRunner({
     }
     for (;;) {
       const task = repo.nextPending(row => (row.run_epoch == null || Number(row.run_epoch) === Number(runEpoch))
-        && count(siteOf(row)) < concurrency);
+        && available(siteOf(row)));
       if (!task) break;
       const gatePort = retryPorts.get(task.id) ?? null;
       if (!repo.markRunning(task.id, clock())) continue;

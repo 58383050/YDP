@@ -44,18 +44,19 @@ export function createCoverFetcher({
   auxiliaryEgressOf,
   maxCoverPx = DEFAULT_MAX_COVER_PX,
 }) {
-  async function withPool(poolTier, accountUid, fn, onWaiter, gatePort = null) {
-    if (!pool) return fn(undefined);
+  async function withPool(poolTier, identity, fn, onWaiter, gatePort = null) {
+    if (!pool) return fn(undefined, identity);
+    let accountUid = identity.accountUid ?? null;
     const tried = [];
     let onlyPort = null;
     for (;;) {
-      const options = onlyPort != null ? { onlyPort } : {};
+      const options = onlyPort != null ? { onlyPort } : { usePortIdentity: true };
       if (tried.length === 0 && gatePort != null) options.gatePort = gatePort;
       const handle = pool.acquire({
         kind: 'image',
         category: 'cover',
         tier: poolTier,
-        accountUid: accountUid ?? null,
+        accountUid,
         batchCount: 0,
       }, options);
       // 无合格端口（或无匹配账号可用端口）时立即取消排队转退避，绝不占死调度槽阻塞本地封面；
@@ -76,7 +77,9 @@ export function createCoverFetcher({
       tried.push(grant.port);
       let result;
       try {
-        result = await fn({ kind: 'port', port: grant.port });
+        accountUid = grant.accountUid ?? accountUid;
+        const credentials = grant.cookies || accountUid !== identity.accountUid ? grant : identity;
+        result = await fn({ kind: 'port', port: grant.port }, credentials);
       } catch (error) {
         result = { ok: false, outcome: 'error', error };
       }
@@ -92,7 +95,7 @@ export function createCoverFetcher({
         };
       }
       if (result?.ok || !isLineFault(outcome)) return result;
-      const sw = pool.switchPort({ port: grant.port, outcome, tried, accountUid: accountUid ?? null });
+      const sw = pool.switchPort({ port: grant.port, outcome, tried, accountUid });
       if (!sw.allowed || sw.next == null) return result;
       onlyPort = sw.next;
     }
@@ -150,15 +153,13 @@ export function createCoverFetcher({
     return renderCover(original, variant);
   }
 
-  async function resolveRemoteCoverUrl(row, pageKey, egress) {
+  async function resolveRemoteCoverUrl(row, pageKey, egress, identity) {
     const client = clients(row.source);
     if (row.source === 'P') {
-      const s = session('P');
-      if (!s?.cookies) return { url: null, accountUid: null };
-      const res = await client.fetchIllustPages(row.sourcePid, { cookies: s.cookies, egress });
+      const res = await client.fetchIllustPages(row.sourcePid, { cookies: identity.cookies, egress });
       if (!res.ok) {
         return {
-          url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: s.accountUid ?? null,
+          url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: identity.accountUid ?? null,
         };
       }
       const page = res.pages[pageIndexOf(pageKey) ?? 0];
@@ -168,7 +169,7 @@ export function createCoverFetcher({
         url: page?.coverUrl ?? null,
         previewUrl: page?.coverUrl ?? null,
         sampleUrl: page?.coverUrl ?? null,
-        accountUid: s.accountUid ?? null,
+        accountUid: identity.accountUid ?? null,
       };
     }
     const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
@@ -204,8 +205,8 @@ export function createCoverFetcher({
       }
       const pSession = row.source === 'P' ? session('P') : null;
       if (row.source === 'P' && !pSession?.cookies) continue;
-      const attemptFn = async (egress) => {
-        const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress);
+      const attemptFn = async (egress, identity) => {
+        const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress, identity);
         if (resolved.url == null) {
           return {
             ok: false,
@@ -223,7 +224,7 @@ export function createCoverFetcher({
         return supplyRemoteCover(resolved, options, variant);
       };
       const attempt = row.source === 'P'
-        ? await withPool(poolTier, pSession.accountUid ?? null, attemptFn, onWaiter, gatePort)
+        ? await withPool(poolTier, pSession, attemptFn, onWaiter, gatePort)
         : await attemptFn(auxiliaryEgressOf?.(row.source));
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);
       if (attempt.retryPort != null) retryPort = attempt.retryPort;

@@ -1,3 +1,5 @@
+import { LIMITS } from '../platform/limits.js';
+
 // A wake can arrive while all current requests are waiting on I/O. Keep the
 // completion promise shared, but let the new work enter the scheduler immediately.
 export function createTaskDrain({
@@ -17,13 +19,25 @@ export function createTaskDrain({
       const changed = Promise.withResolvers();
       wake = changed.resolve;
       if (!error && !isImportPending()) {
+        const occupied = new Map();
+        for (const job of active.values()) {
+          for (const site of job.sites) {
+            const tiers = occupied.get(site) ?? [];
+            tiers.push(job.tier);
+            occupied.set(site, tiers);
+          }
+        }
         const inputs = new Map();
         const task = scheduler.claimNext((row, tier) => {
           if (active.has(row.id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
           inputs.set(row.id, accounts);
-          return !accounts.length || accounts.some(({ platform }) =>
-            ![...active.values()].some(job => job.sites.has(platform) && job.tier !== tier));
+          return !accounts.length || accounts.some(({ platform }) => {
+            const tiers = occupied.get(platform) ?? [];
+            const ports = platform === 'P' ? LIMITS.PORT_CANDIDATES.length : 1;
+            if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
+            return tiers.every(current => current === tier || (row.scope === 'full_history' && current < tier));
+          });
         });
         if (task) {
           const accounts = inputs.get(task.id);

@@ -1,4 +1,5 @@
 import { displaySourceOf } from '../waterfall/display-source.js';
+import { LIMITS } from '../platform/limits.js';
 // B06 M3 封面按需调度器（seq 742/745/746/747/748/750）：
 // 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
 // 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
@@ -31,7 +32,7 @@ export function createCoverGenerator({
   clearScheduledTimer = (t) => clearTimeout(t),
   publish = () => {},
   maxCoverPx,
-  concurrency = 2,
+  concurrency,
   retryDelayMs = 5000,
   isImportPending = () => false,
 }) {
@@ -64,7 +65,8 @@ export function createCoverGenerator({
   }
   function available(item, low) {
     const site = siteOf(item);
-    return (background.get(site) ?? 0) < concurrency && !(low && foregroundBySite.get(site));
+    const width = concurrency ?? (site === 'P' && pool ? LIMITS.THEORETICAL_SLOT_CAP : 2);
+    return (background.get(site) ?? 0) < width && !(low && foregroundBySite.get(site));
   }
 
   function epochOf(artistId) {

@@ -51,18 +51,21 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
       resolution: record.resolution,
       pageKey: firstSizedPage < 0 ? result.pageKey ?? null : `p${firstSizedPage}`,
     };
-    await serializePair(ref.source, () => processPair(task, ref));
+    await serializePair(pairKey(task.id, ref.source), () => processPair(task, ref));
   }
 
   const serializePair = createSiteQueue();
-  const processing = new Set();
+  const processing = new Map();
+  const pairKey = (taskId, source) => `${taskId}/${source}`;
 
   async function processPair(task, ref) {
-    processing.add(ref.source);
+    const key = pairKey(task.id, ref.source);
+    const receipt = {};
+    processing.set(key, receipt);
     try {
-      await recordPair(task, ref);
+      receipt.pendingWorks = await recordPair(task, ref);
     } finally {
-      processing.delete(ref.source);
+      processing.delete(key);
     }
   }
 
@@ -83,16 +86,20 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
         pendingWorks: [...pendingWorks],
       },
     }));
+    return pendingWorks;
   }
 
   async function onCoverReady({ workId }) {
     const pending = repository.listPairReceiptsAwaitingCover(workId);
     // A cover can finish while similarity is still computing its pendingWorks.
-    // Re-read after that site's current receipt, including peer-cover events.
-    const sites = new Set([...processing, ...pending.map(row => row.detail.source)]);
-    await Promise.all([...sites].map(site =>
-      serializePair(site, async () => {
-        const rows = repository.listPairReceiptsAwaitingCover(workId).filter(row => row.detail.source === site);
+    const keyOf = row => pairKey(row.taskId, row.detail.source);
+    const known = new Set(pending.map(keyOf));
+    const active = new Map(processing);
+    const keys = new Set([...active.keys(), ...known]);
+    await Promise.all([...keys].map(key =>
+      serializePair(key, async () => {
+        if (!known.has(key) && !active.get(key).pendingWorks?.has(workId)) return;
+        const rows = repository.listPairReceiptsAwaitingCover(workId).filter(row => keyOf(row) === key);
         if (!rows.length) return;
         for (const { taskId, detail } of rows) {
           const { workId, source, sourcePid, resolution, pageKey } = detail;

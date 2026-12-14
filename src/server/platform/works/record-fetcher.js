@@ -4,6 +4,7 @@
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
 import { runObserved } from '../request-chain.js';
+import { LIMITS } from '../limits.js';
 import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
 import { createSiteQueue } from '../site-queue.js';
 
@@ -53,8 +54,10 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 管理记录）；authUid＝授权身份（platform_account，凭据仅用于授权与池账号隔离）。二者由
   // 调用方显式给出，不互推、不默认相等——授权身份≠画师目标是常态（登录账号≠被管理的画师）。
   function availableLanes(accountUids) {
-    return accountUids.flatMap(accountUid => pool.detailPorts({ accountUid, capacity: false })
+    const lanes = capacity => accountUids.flatMap(accountUid => pool.detailPorts({ accountUid, capacity })
       .map(({ port }) => ({ port, accountUid })));
+    const open = lanes(true);
+    return open.length ? open : lanes(false);
   }
 
   async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids) {
@@ -83,17 +86,22 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
 
     const ids = [...unique.values()];
     const running = new Map();
+    const width = ids.length > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE
+      ? LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP : LIMITS.AJAX_CONCURRENCY_PER_PORT;
     let next = 0;
     while (next < ids.length) {
       const lanes = detailAccountUids ? availableLanes(detailAccountUids) : [{ port: null, accountUid: authUid }];
-      for (const { port, accountUid } of lanes) {
-        if (next === ids.length) break;
-        if (running.has(port)) continue;
-        const index = next++;
-        running.set(port, fetchOne(ids[index], accountUid).then(record => {
-          records[index] = record;
-          running.delete(port);
-        }));
+      for (let slot = 0; slot < width && next < ids.length; slot++) {
+        for (const { port, accountUid } of lanes) {
+          if (next === ids.length) break;
+          const key = `${port}/${slot}`;
+          if (running.has(key)) continue;
+          const index = next++;
+          running.set(key, fetchOne(ids[index], accountUid).then(record => {
+            records[index] = record;
+            running.delete(key);
+          }));
+        }
       }
       if (!running.size) {
         for (; next < ids.length; next++) records[next] = pRecord(ids[next], null, origin, true, null);
@@ -105,7 +113,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return supplement(records);
   }
 
-  const enqueue = createSiteQueue();
+  const enqueue = createSiteQueue(LIMITS.AJAX_CONCURRENCY_PER_PORT);
 
   function catalogEgress(platform) {
     const route = auxiliaryEgressOf?.(platform);
@@ -172,7 +180,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const options = { ...catalog, egress: catalogEgress(platform) };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
     if (platform === 'D' || platform === 'Y') options.fullCatalog = true;
-    const res = await client.fetchPosts(options);
+    const res = await enqueue(platform, () => client.fetchPosts(options));
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
     return platform === 'Y' ? supplement(records) : records;

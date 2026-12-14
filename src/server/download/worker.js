@@ -6,7 +6,7 @@ import { writeOriginal } from './writer.js';
 import { freeNameOf } from './occupancy.js';
 import { markUnreadable } from './unreadable.js';
 
-export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, verifyOriginal, schedule, clock, runEpoch, concurrency = 4, onProgressClear, onUnreadable, onTaskSettled, isImportPending, observeActivity, cooldownRemaining }) {
+export function createDownloadWorker({ repo, rootOf, libraryRepo, transfer, verifyOriginal, schedule, clock, runEpoch, concurrency, onProgressClear, onUnreadable, onTaskSettled, isImportPending, observeActivity, cooldownRemaining }) {
   const targetPathFor = (task) => {
     return freeNameOf({
       root: rootOf(),

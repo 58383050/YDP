@@ -98,7 +98,7 @@ export function createHttpTransfer({
 
   return async (task, { gatePort = null } = {}) => {
     if (pool == null) return transferOnce(task, undefined);
-    const accountUid = accountUidOf(task);
+    let accountUid = accountUidOf(task);
     // 端口池只承载 Pixiv（G-CAND-98）；Y/D 正式下载维持既有直连/辅助出口路径。
     if (accountUid === undefined) return transferOnce(task, undefined);
     const tried = [];
@@ -126,6 +126,7 @@ export function createHttpTransfer({
         throw Object.assign(new Error('download_no_eligible_port'), { code: 'download_no_eligible_port' });
       }
       tried.push(grant.port);
+      accountUid ??= grant.accountUid;
       let failure = null;
       try {
         const result = await transferOnce(task, { kind: 'port', port: grant.port });
