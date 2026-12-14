@@ -11,10 +11,10 @@ function station(raw) {
   return [200, { error: false, body: { id, userId: 8385649, userName: 'Emil' } }];
 }
 
-test('539 zero-account P folders bind before unrelated full discovery and their own Y search', async t => {
+test('539 zero-account P folders bind before their own Y search while unrelated Y requests may run', async t => {
   const observed = [];
   const f = await fixture(t, raw => {
-    if (!raw.startsWith('/ajax/')) observed.push(f.repo.listAccounts(Emil).map(a => a.accountUid));
+    if (new URL(raw, f.origin).searchParams.get('tags')?.startsWith('source:')) observed.push(f.repo.listAccounts(Emil).map(a => a.accountUid));
     return station(raw);
   }, { crossSource: true });
   const { earlier } = await f.seed({ earlier: { 'yande.re 71 earlier.jpg': C } });
@@ -23,7 +23,7 @@ test('539 zero-account P folders bind before unrelated full discovery and their 
   f.startup.register();
   await f.run();
   await Promise.all(f.wakeups);
-  assert.ok(observed.length >= 3);
+  assert.equal(observed.length, 2);
   assert.deepEqual(observed[0], ['8385649']);
   assert.deepEqual(observed.at(-1), ['8385649']);
   assert.equal(f.requests.filter(r => r.startsWith('/ajax/')).length, 2);

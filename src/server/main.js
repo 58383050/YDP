@@ -363,7 +363,7 @@ const crawlWiring = createCrawlEngineWiring({
   crawlQueue,
   clock,
   accountRecordsOf: recordFetcher.fetchAccountRecords,
-  authorizationOf: authorization.pixivAuthorization,
+  authorizationOf: authorization.readyPixivAuthorization,
   // seq 60 (2)：已关闭的未来新图源不再进入后续来源发现/抓取；基础 P/Y/D 不提供关闭入口。
   accountsOf: activeAccountsOf(repo, platformClient.isActive),
 });

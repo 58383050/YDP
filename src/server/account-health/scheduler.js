@@ -1,3 +1,4 @@
+import { createSiteQueue } from '../platform/site-queue.js';
 // 探活调度唯一实现点（146/148/149/150/151/153/145）：把「哪些停用账号到点该探」与
 // 「一次探活怎么做」分开——到点判定、离线补检判定、节拍与定时器生命周期在本文件；
 // 请求、分类与结果处置仍在 probe-runner，时间算法仍在 probe-plan（第 3 项：不重写判定）。
@@ -10,6 +11,7 @@ export function createProbeScheduler({ repo, runner, accountsOf, clock, homepage
   let timer = null;
   // 146/150/151：同一账号同一时刻只允许一次在途请求——定时节拍与启动补检并发时不重发。
   const inFlight = new Set();
+  const enqueue = createSiteQueue();
 
   // 到点探活：每个停用账号本轮只发一次请求（150：不为每个过期节点各补一次）。
   // 错过至少一个完整间隔＝离线补检，交 runProbe 按停用以来总时长重排（153）。
@@ -24,7 +26,7 @@ export function createProbeScheduler({ repo, runner, accountsOf, clock, homepage
       if (inFlight.has(account.id)) continue;
       const catchup = at - plan.nextDueAt >= stageIntervalMs(plan.stage);
       inFlight.add(account.id);
-      try {
+      traces.push(enqueue(account.platform, async () => {
         const result = await runner.runProbe(
           {
             accountId: account.id,
@@ -41,17 +43,15 @@ export function createProbeScheduler({ repo, runner, accountsOf, clock, homepage
             ...(homepageUrlOf === null ? {} : { homepageUrl: homepageUrlOf(account) }),
           },
         );
-        traces.push({
+        return {
           accountId: account.id,
           catchup,
           verdict: result.record.plan.lastVerdict,
           voided: Boolean(result.voided),
-        });
-      } finally {
-        inFlight.delete(account.id);
-      }
+        };
+      }).finally(() => inFlight.delete(account.id)));
     }
-    return traces;
+    return Promise.all(traces);
   }
 
   const logFailure = (err) => console.error('account health probe failed', err);

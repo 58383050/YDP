@@ -25,8 +25,7 @@
 //   换口链上限 4 备用口（LIMITS.MAX_ALTERNATE_PORTS），耗尽返回 null，调用方上抛失败。
 // - 请求链执行器 run()（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路
 //   故障按核验且当前可用依次换口→429 冷却登记（不重发他口）。消费方：refresh、记录获取面；
-//   B06 下载将来只调分配/释放（§7）。run 只在当前有可授予容量时执行——无可用容量立即返回
-//   no_eligible_port（等待型容量由 acquire 的队列语义承载，消费者据 outcome 交既有退避）；
+//   无合资格端口返回 no_eligible_port；有资格但槽满或未到起始间隔时由 acquire 排队。
 //   冷却到期用一次性唤醒定时器，只推动既有仲裁，不改请求行为。
 import { LIMITS } from './limits.js';
 import { isLineFault } from './network-health.js';
@@ -115,26 +114,28 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     // 冷却截止值唯一写入点：只允许延长，后到的较短 Retry-After 不得缩短已生效冷却。
     if (until > s.cooldownUntil) {
       s.cooldownUntil = until;
-      scheduleCooldownWake();
     }
     return s.cooldownUntil;
   }
 
   let cooldownTimer = null;
-  // 冷却到期唤醒：仅在仍有排队者且有未来冷却时挂一次性定时器，触发后重新仲裁。
+  // 冷却和批次间隔共用一次性唤醒。
   function scheduleCooldownWake() {
     if (cooldownTimer != null) clearTimeout(cooldownTimer);
     cooldownTimer = null;
     if (waiters.length === 0) return;
     let next = Infinity;
     for (const s of ports.values()) {
-      if (s.cooldownUntil > now() && s.cooldownUntil < next) next = s.cooldownUntil;
+      if (s.cooldownUntil > now()) next = Math.min(next, s.cooldownUntil);
+      for (const { task } of waiters) {
+        const start = earliestStart(s, task);
+        if (start > now()) next = Math.min(next, start);
+      }
     }
     if (!Number.isFinite(next)) return;
     cooldownTimer = setTimeout(() => {
       cooldownTimer = null;
       arbitrate();
-      scheduleCooldownWake();
     }, Math.max(0, next - now()));
     cooldownTimer?.unref?.();
   }
@@ -152,18 +153,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   function eligible(s, task, at = now()) {
     if (!portAvailableForTask(s, task, at)) return false;
-    if (task.kind === 'image') {
-      if (s.imageSlots >= LIMITS.IMAGE_SLOTS_PER_PORT) return false;
-      if (task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE
-        && at - s.lastLargeImageStart < LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS) return false;
-      return true;
-    }
-    if (s.ajaxInFlight >= LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
-    if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
-      if (s.ajaxSlowInFlight >= LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP) return false;
-      if (at - s.lastSlowAjaxStart < LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS) return false;
-    }
-    return true;
+    if (at < earliestStart(s, task)) return false;
+    if (task.kind === 'image') return s.imageSlots < LIMITS.IMAGE_SLOTS_PER_PORT;
+    return s.ajaxInFlight < LIMITS.AJAX_CONCURRENCY_PER_PORT
+      && (task.batchCount <= LIMITS.AJAX_SLOW_BATCH_MIN_SIZE || s.ajaxSlowInFlight < LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP);
   }
 
   function grant(task, s) {
@@ -220,13 +213,11 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     };
   }
 
-  function pickPort(task, onlyPort) {
-    for (const p of LIMITS.PORT_CANDIDATES) {
-      if (onlyPort != null && p !== onlyPort) continue;
-      const s = ports.get(p);
-      if (s && eligible(s, task)) return s;
-    }
-    return null;
+  function earliestStart(s, task) {
+    if (task.kind === 'image') return task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE
+      ? s.lastLargeImageStart + LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS : 0;
+    return task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE
+      ? s.lastSlowAjaxStart + LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS : 0;
   }
 
   function rankOf(waiter, at) {
@@ -264,7 +255,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
           break;
         }
       }
-      if (!best) return;
+      if (!best) return scheduleCooldownWake();
       waiters.splice(waiters.indexOf(best.waiter), 1);
       grant(best.waiter.task, best.s);
       best.waiter.resolve(makeGrant(best.waiter, best.s));
@@ -398,7 +389,6 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     };
     waiters.push(waiter);
     arbitrate();
-    scheduleCooldownWake();
     return handle;
   }
 
@@ -433,7 +423,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   const run = createRequestChain({
     acquire,
     switchPort,
-    hasPort: (task) => pickPort(task, null) != null,
+    hasPort: hasEligiblePort,
     sameCredential: (port, cookies) => {
       const s = ports.get(port);
       return s != null && s.qualified && s.cookies === cookies;

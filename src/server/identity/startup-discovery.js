@@ -1,3 +1,5 @@
+import { createDiscoveryRequests } from './discovery-requests.js';
+import { createSiteQueue } from '../platform/site-queue.js';
 import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
@@ -52,8 +54,9 @@ async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyP
   const candidates = new Map();
   const yandeProfiles = new Map();
   let retry = false;
-  for (const record of records) {
-    const links = await readArtistLinks(record);
+  const pages = await Promise.all(records.map(readArtistLinks));
+  for (const [index, record] of records.entries()) {
+    const links = pages[index];
     if (!isCurrent()) return null;
     if (links?.retry) retry = true;
     if (!links?.ok) continue;
@@ -169,18 +172,17 @@ async function collectBatches({
   // A best-effort Y supplement for a P-only artist defers the round but never blocks
   // local Pixiv evidence.
   let blockingRetry = false;
-  for (const [source, local] of works) {
+  const reads = await Promise.all([...works].map(async ([source, local]) => {
     if (!isCurrent()) return null;
     // P-only 待办在优先阶段仅核 Y 回链，P 账号仍等完整仲裁。
-    if (directOnly && !pixivOnly && source === 'P') continue;
+    if (directOnly && !pixivOnly && source === 'P') return null;
     const readsLinks = !directOnly && (source === 'Y' || source === 'D') && !bound.has('P');
-    if (bound.has(source) && !readsLinks) continue;
+    if (bound.has(source) && !readsLinks) return null;
     const samples = readsLinks ? local.all : local.samples;
-    const results = [];
-    for (const work of samples) {
-      if (!isCurrent()) return null;
-      results.push(await lookup(work));
-    }
+    const results = await Promise.all(samples.map(lookup));
+    return { source, local, readsLinks, samples, results };
+  }));
+  for (const { source, local, readsLinks, samples, results } of reads.filter(Boolean)) {
     const sourceRetry = results.some((result) => result.retry);
     retry ||= sourceRetry;
     if (source !== 'P') blockingRetry ||= sourceRetry;
@@ -238,18 +240,17 @@ export async function discoverPendingIdentities(options) {
   }
 }
 
-async function discover({
-  identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages, indexed, artistId,
-  readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, folderPosts, publish, waitForRetry,
-}, releases) {
-  const completed = new Map();
+async function discover(options, releases) {
+  const { identityRepo, libraryRepo, searchYandeImages, indexed, artistId, readLocalImage, publish } = options;
+  const requests = createDiscoveryRequests(options);
+  const directQueue = createSiteQueue();
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
   const queued = artistId === undefined ? identityRepo.pendingArtistIds() : new Set();
   console.log(`startup identity discovery started pending=${queued.size}`);
   // 两段共用同轮请求缓存。完整发现只在其余内容键核实后取样。
   const direct = indexed ? indexed.direct : await directArtists(identityRepo, libraryRepo, queued);
-  let requested = new Map();
+
 
   async function prepareFull() {
     if (indexed && !await indexed.ready) return [];
@@ -270,39 +271,27 @@ async function discover({
     if (artistId === undefined) {
       const initial = pending.filter(({ works, priority }) => priority === 1 && works.size === 1
         && works.get('P')?.samples.length >= WORKS_PER_SOURCE);
-      await runRound(initial.map(artist => ({ ...artist, directOnly: true, pixivOnly: true })), -1, pending);
+      for (const artist of initial) artist.pixivFirst = true;
     }
     return pending;
   }
 
-  // 两路都退出才能释放首次抓取登记，防止异常时另一条仍在写入。
-  const rounds = await Promise.allSettled([runRound(direct, -1), prepareFull()]);
+  const early = Map.groupBy(direct, artist => artist.works.keys().next().value);
+  const fronts = new Map();
+  for (const [site, artists] of early) fronts.set(site, runRound(artists, -1, direct));
+  const full = prepareFull().then(pending => runRound(pending, 0, pending));
+  const rounds = await Promise.allSettled([...fronts.values(), full]);
   for (const round of rounds) if (round.status === 'rejected') throw round.reason;
-  let pending = rounds[1].value;
-  for (let attempt = 0; pending.length; attempt++) {
-    pending = await runRound(pending, attempt);
-    if (!pending.length) return;
-    requested = new Map();
-    await waitForRetry(attempt);
-  }
 
-  async function runRound(pending, attempt, population = pending) {
+  async function runRound(pending, phase, population) {
     const batchCount = new Set(population.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
       samples.map(({ id }) => `${source}:${id}`)))).size;
-    const deferred = [];
-    for (const [index, artist] of pending.entries()) {
+    async function visit(artist, index, attempt) {
       const { id, lifetime, works, directOnly, pixivOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
-      if (!isCurrent()) continue;
-      const authors = new Map();
-      async function read(work) {
-        const workKey = `${work.source}:${work.id}`;
-        const cached = completed.get(workKey) ?? requested.get(workKey);
-        if (cached) return cached;
-        const result = await lookup(work, batchCount, isCurrent, authors);
-        if (isCurrent()) (result.retry ? requested : completed).set(workKey, result);
-        return result;
-      }
+      if (!isCurrent()) return;
+      const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
+        findYande, readYandeImage, waitForRetry } = requests(batchCount, isCurrent);
       const pendingSources = new Set(identityRepo.listArtistCandidates(id)
         .filter(row => row.status === 'pending').map(row => row.platform));
       const settled = boundSources(identityRepo, id).difference(pendingSources);
@@ -313,7 +302,7 @@ async function discover({
         works, bound: settled, lookup: read, directOnly, pixivOnly,
         readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
       });
-      if (!result) continue;
+      if (!result) return;
       let linkRetry = false;
       let links = null;
       const single = result.batches.find(batch => batch.source === 'Y' && batch.targets?.length
@@ -328,7 +317,7 @@ async function discover({
           links = await collectLinkCandidates({
             records, readArtistLinks, lookup: read, verifyPixivAccount, isCurrent,
           });
-          if (!links) continue;
+          if (!links) return;
           linkRetry = links.retry;
           if (single) {
             await corroborateYande(single, links, read);
@@ -338,14 +327,14 @@ async function discover({
         }
       }
       if (!directOnly) {
-        for (const batch of result.batches) {
+        await Promise.all(result.batches.map(async batch => {
           const local = works.get(batch.source);
-          if (!local) continue;
+          if (!local) return;
           await completeLocalSamples(batch, local, pendingSources.has(batch.source),
             batch.source === 'P' ? links : null, read, isCurrent);
           result.retry ||= batch.retry;
-        }
-        if (!isCurrent()) continue;
+        }));
+        if (!isCurrent()) return;
       }
       if (!directOnly && works.size) {
         const name = libraryRepo.getFolder(id)?.rel_path;
@@ -353,7 +342,7 @@ async function discover({
           repo: identityRepo, artistId: id, name, local: result.batches, works,
           readLinks: readArtistLinks, folderPosts, lookup: read, isCurrent,
         });
-        if (!isCurrent() || libraryRepo.getFolder(id)?.rel_path !== name) continue;
+        if (!isCurrent() || libraryRepo.getFolder(id)?.rel_path !== name) return;
         result.retry ||= folders.retry;
         result.batches.push(...folders.batches);
       }
@@ -370,8 +359,24 @@ async function discover({
       if (changed) publish({ kind: 'identity' });
       if (!directOnly) console.log(`startup identity full attempt=${attempt} position=${index + 1}/${pending.length} artist=${id} changed=${changed} retry=${Boolean(result.retry || linkRetry)}`);
       if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} artist=${id} phase=${pixivOnly ? 'P' : 'review'} changed=${changed} retry=${Boolean(result.retry)}`);
-      if (!directOnly && (result.retry || linkRetry)) deferred.push(artist);
+      if (!directOnly && (result.retry || linkRetry)) {
+        await waitForRetry(attempt);
+        return true;
+      }
     }
-    return deferred;
+    const results = await Promise.allSettled(pending.map(async (artist, index) => {
+      const site = artist.works.keys().next().value;
+      if (artist.directOnly) return directQueue(site, () => visit(artist, index, phase));
+      if (artist.pixivFirst) {
+        await visit({ ...artist, directOnly: true, pixivOnly: true }, index, -1);
+      }
+      const dependencies = [...artist.works.keys()].map(key => fronts.get(key)).filter(Boolean);
+      if (dependencies.length) await Promise.all(dependencies);
+      for (let attempt = 0; await visit(artist, index, attempt); attempt++) {
+        // The failed site's timer has elapsed. Re-read binding and lifetime before retry.
+      }
+    }));
+    const failed = results.find(r => r.status === 'rejected');
+    if (failed) throw failed.reason;
   }
 }

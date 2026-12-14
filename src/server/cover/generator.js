@@ -1,3 +1,4 @@
+import { displaySourceOf } from '../waterfall/display-source.js';
 // B06 M3 封面按需调度器（seq 742/745/746/747/748/750）：
 // 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
 // 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
@@ -50,8 +51,21 @@ export function createCoverGenerator({
   let visibleQueue = [];
   let imminentQueue = [];
   let restQueue = [];
-  let activeBg = 0;
-  let activeForeground = 0;
+  const background = new Map();
+  const foregroundBySite = new Map();
+  // Classification belongs to this queue entry. Repeated pumps must not
+  // query the entire waterfall again while a site's slots are occupied.
+  function siteOf(item) {
+    if (!Object.hasOwn(item, 'site')) {
+      const facts = factsOf(item.workId, item.pageKey);
+      item.site = facts && displaySourceOf(facts.versions, priority.pick);
+    }
+    return item.site;
+  }
+  function available(item, low) {
+    const site = siteOf(item);
+    return (background.get(site) ?? 0) < concurrency && !(low && foregroundBySite.get(site));
+  }
 
   function epochOf(artistId) {
     return artistEpoch.get(artistId) ?? 0;
@@ -161,14 +175,15 @@ export function createCoverGenerator({
     const artistId = facts?.artistId ?? null;
     const epoch = artistId != null ? epochOf(artistId) : 0;
 
-    if (foreground) activeForeground += 1;
+    const site = foreground && facts && displaySourceOf(facts.versions, priority.pick);
+    if (foreground) foregroundBySite.set(site, (foregroundBySite.get(site) ?? 0) + 1);
     const entry = { promise: null, artistId, epoch, poolTier, setTier: null, variant };
     entry.promise = generateAndCache(workId, pk, poolTier, (fn) => {
       entry.setTier = fn;
       if (entry.poolTier !== poolTier) fn(entry.poolTier);
     }, gatePort, variant).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
-      if (foreground) activeForeground -= 1;
+      if (foreground) foregroundBySite.set(site, foregroundBySite.get(site) - 1);
       pump();
     });
     inflight.set(key, entry);
@@ -176,12 +191,13 @@ export function createCoverGenerator({
   }
 
   function nextScheduled() {
-    if (visibleQueue.length > 0) return { item: visibleQueue.shift(), poolTier: 'preview' };
-    if (imminentQueue.length > 0) return { item: imminentQueue.shift(), poolTier: 'preview' };
-    if (activeForeground > 0) return null; // 前台优先让位
-    if (restQueue.length > 0) return { item: restQueue.shift(), poolTier: 'background' };
+    for (const queue of [visibleQueue, imminentQueue, restQueue]) {
+      const low = queue === restQueue;
+      const index = queue.findIndex(item => available(item, low));
+      if (index !== -1) return { item: queue.splice(index, 1)[0], poolTier: low ? 'background' : 'preview' };
+    }
     for (const [key, entry] of retryEntries.entries()) {
-      if (!entry.ready) continue;
+      if (!entry.ready || !available(entry, true)) continue;
       // F-04 r7：真正重发前核对同一口的最新冷却期限；被后到的 429 延长则继续等待。
       const remaining = pool != null && entry.port != null ? pool.cooldownRemaining(entry.port) : 0;
       if (remaining > 0) {
@@ -190,7 +206,7 @@ export function createCoverGenerator({
       }
       retryEntries.delete(key);
       return {
-        item: { workId: entry.workId, pageKey: entry.pageKey, variant: entry.variant },
+        item: entry,
         poolTier: 'background',
         gatePort: entry.port,
       };
@@ -199,17 +215,18 @@ export function createCoverGenerator({
   }
 
   function pump() {
-    while (activeBg < concurrency && !isImportPending()) {
+    while (!isImportPending()) {
       const next = nextScheduled();
       if (!next) break;
       const { item, poolTier, gatePort } = next;
       const key = keyOf(item.workId, item.pageKey, item.variant);
       if (cache.has(item.workId, item.pageKey, item.variant) || inflight.has(key) || retryEntries.has(key)) continue;
-      activeBg += 1;
+      const site = siteOf(item);
+      background.set(site, (background.get(site) ?? 0) + 1);
       runSingle(item.workId, item.pageKey, poolTier, item.variant, { gatePort })
         .catch(() => {})
         .finally(() => {
-          activeBg -= 1;
+          background.set(site, background.get(site) - 1);
           pump();
         });
     }
@@ -295,5 +312,5 @@ export function createCoverGenerator({
     cache.purgeArtist(artistId);
   }
 
-  return { getCover, schedule, purgeArtist, busyCount: () => activeBg + activeForeground, resume: pump };
+  return { getCover, schedule, purgeArtist, busyCount: () => inflight.size, resume: pump };
 }

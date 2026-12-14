@@ -49,7 +49,10 @@ test('25 startup jobs recheck 159 pending Y artists before the first unrelated b
     return { ok: true, outcome: 'ok', urls: [], wikiUrls: [] };
   });
   let published = 0;
-  start(f, () => published++);
+  // Isolate discovery request counts from the concurrent rename job's own Y lookups.
+  start(f, () => published++, {
+    library: { ...f.services, repo: { ...f.services.repo, listFolders: () => [] } },
+  });
   await done.promise;
   await setImmediate();
   t.diagnostic(JSON.stringify({ atTail, published, links, pending: f.repo.pendingArtistIds().size }));

@@ -85,8 +85,6 @@ test('946 r11 F-03 存在性取槽失败保留原名、跳过该画师，后续�
   const sourceNames = { 1: { p: 'Old', y: 'OldY' }, 2: { y: 'Second', p: 'SecondP' } };
   const publishes = [];
   const renames = [];
-  let acquires = 0;
-
   const identityRepo = {
     transaction: (fn) => fn(),
     nameSourceOrder: () => ['Y', 'D', 'P'],
@@ -114,10 +112,7 @@ test('946 r11 F-03 存在性取槽失败保留原名、跳过该画师，后续�
       },
     },
   };
-  const acquire = () => {
-    acquires += 1;
-    return acquires === 2 ? unavailableHandle() : grantedHandle();
-  };
+  const acquire = (_, site) => site === 'P' ? unavailableHandle() : grantedHandle();
   const findControls = (target, excludeArtistId) => {
     const platform = target?.platform;
     const key = String(platform ?? '').toLowerCase();
@@ -148,7 +143,7 @@ test('946 r11 F-03 存在性取槽失败保留原名、跳过该画师，后续�
           fetchUser: async () => ({ ok: false, outcome: 'user_missing', user: null }),
         }
       : { fetchPostTags: async () => ({ ok: true, tags: { SecondNew: 'artist' } }) }),
-    pool: { existencePorts: () => [7911], acquire },
+    pool: { existencePorts: () => [7911], acquire: grantedHandle },
     publish: (event) => publishes.push(event),
     ...existence,
     observations: new Map(),

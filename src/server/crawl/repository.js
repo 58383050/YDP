@@ -347,17 +347,6 @@ export function createCrawlRepository(db) {
         return this.getRescan(entry.id);
       });
     },
-    // 632：队列耗尽后失败项独立自动重试——failed_retryable 按 id 序回队一条。
-    promoteFailedRescan() {
-      return withTransaction(db, () => {
-        const entry = one(
-          "SELECT * FROM rescan_queue WHERE status = 'failed_retryable' ORDER BY id LIMIT 1",
-        );
-        if (!entry) return null;
-        run("UPDATE rescan_queue SET status = 'queued', updated_at = ? WHERE id = ?", Date.now(), entry.id);
-        return this.getRescan(entry.id);
-      });
-    },
     getRescan(id) {
       return one('SELECT * FROM rescan_queue WHERE id = ?', id) ?? null;
     },

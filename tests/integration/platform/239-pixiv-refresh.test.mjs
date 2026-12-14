@@ -36,6 +36,21 @@ test('239 启动与定时重排共用资格链，前轮未结束不重入，关�
   assert.equal(rounds, 2);
 });
 
+test('239 startup observation failure cannot poison later catalog authorization', async () => {
+  const stop = new AbortController();
+  const auth = createAuthorization({
+    db: { prepare: () => ({ all: () => [{ account_uid: 'p' }] }) },
+    login: { portCredentials: () => ({ accountUid: 'p' }), cookiesFor: () => 'c' },
+    ports: { hasQualifiedPort: () => true },
+  });
+  try {
+    await assert.rejects(auth.prepareStartupPorts(async () => { throw Error('offline'); }, stop.signal), /offline/);
+    assert.equal((await auth.readyPixivAuthorization()).accountUid, 'p');
+  } finally {
+    stop.abort();
+  }
+});
+
 test('239 正式口漂移时从同轮剩余代表补位，7913 与 7914 不回到同一节点', async () => {
   const all = ['a', 'b', 'c', 'd', 'slow'];
   const groups = new Map([7912, 7913, 7914].map(port => [port, { now: 'a', all, type: 'Selector' }]));

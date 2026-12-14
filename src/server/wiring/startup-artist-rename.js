@@ -36,12 +36,12 @@ function controlCandidates(identityRepo, target, excludeArtistId) {
 }
 
 export function createStartupArtistRenameWiring({
-  db, identityRepo, attributionRepo, library, clientFor, pool, publishPanel,
+  db, identityRepo, attributionRepo, library, clientFor, pool, portsReady, auxiliaryEgressOf, publishPanel,
   httpGet: get = httpGet, logger = (line) => console.log(line),
 }) {
   const observations = new Map();
   const existence = createArtistExistenceWiring({
-    originOf: sourceOrigin(db),
+    originOf: sourceOrigin(db), auxiliaryEgressOf,
     httpGet: get,
     headers: { cookie: '' },
     observations,
@@ -63,7 +63,7 @@ export function createStartupArtistRenameWiring({
     identityRepo,
     library,
     clients: clientFor,
-    pool,
+    pool, portsReady, auxiliaryEgressOf,
     publish: publishPanel,
     ...existence,
     markUnavailable,

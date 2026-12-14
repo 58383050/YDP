@@ -1,3 +1,4 @@
+import { createSiteQueue } from '../platform/site-queue.js';
 // R-08 启动后台自动改名编排：逐画师独立作业，复用 832 的 renameArtistFolder 事务。
 // 失败只跳过当前画师；成功后经已注入的 publish 发 panel-changed，前端 refreshed GET /artist-panel。
 // 存在性闸按来源判定：每个来源的样本各自解析、各自过闸；跨来源混合不是冲突，同站多 UID／多名才不确定。
@@ -24,45 +25,48 @@ function representativeWorks(library, artistId) {
 
 async function collectSamples({ artistId, folder, works, resolveNames, exists, accounts }) {
   const samples = new Map();
-  for (const work of works) {
-    const resolved = await resolveNames({ artistId, source: work.source, workId: work.sourcePid });
-    const names = (resolved?.names ?? []).map((item) => item?.name);
-    if (work.source === 'P') names.push(resolved?.observation?.name);
-    const sample = {
-      source: work.source,
-      names: new Set(names.filter(Boolean).map(String)),
-      uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
-      // Y/D 记录的 UID 只来自本画师已绑定账号；存在性闸返回的记录 id 必须落在其中。
-      uids: work.source === 'P' ? [] : boundUids(accounts, work.source),
-      observation: resolved?.observation ?? null,
-      port: resolved?.port ?? null,
-      error: resolved?.ok ? null : resolved?.reason ?? 'temporary',
-    };
-    if (sample.uid === '') sample.error = 'artist_uncertain';
-    // A verified name equal to the folder settles this artist's current name: stop
-    // resolving further works, keeping the confirmed source for the name election.
-    if (!sample.error && sample.names.size === 1 && sample.names.has(folder)) {
-      const verdict = await judgeSample({ sample, artistId, exists });
-      if (verdict?.verdict === 'present' && verdict.name === folder) {
-        samples.set(work.source, { ...sample, names: new Set([folder]) });
-        break;
+  const groups = Map.groupBy(works, work => work.source);
+  await Promise.all([...groups.values()].map(async group => {
+    for (const work of group) {
+      const resolved = await resolveNames({ artistId, source: work.source, workId: work.sourcePid });
+      const names = (resolved?.names ?? []).map((item) => item?.name);
+      if (work.source === 'P') names.push(resolved?.observation?.name);
+      const sample = {
+        source: work.source,
+        names: new Set(names.filter(Boolean).map(String)),
+        uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
+        // Y/D 记录的 UID 只来自本画师已绑定账号；存在性闸返回的记录 id 必须落在其中。
+        uids: work.source === 'P' ? [] : boundUids(accounts, work.source),
+        observation: resolved?.observation ?? null,
+        port: resolved?.port ?? null,
+        error: resolved?.ok ? null : resolved?.reason ?? 'temporary',
+      };
+      if (sample.uid === '') sample.error = 'artist_uncertain';
+      // A verified name equal to the folder settles this artist's current name: stop
+      // resolving further works, keeping the confirmed source for the name election.
+      if (!sample.error && sample.names.size === 1 && sample.names.has(folder)) {
+        const verdict = await judgeSample({ sample, artistId, exists });
+        if (verdict?.verdict === 'present' && verdict.name === folder) {
+          samples.set(work.source, { ...sample, names: new Set([folder]) });
+          break;
+        }
+      }
+      const previous = samples.get(work.source);
+      if (!previous) {
+        samples.set(work.source, sample);
+        continue;
+      }
+      previous.error ??= sample.error;
+      if (!resolved?.ok) continue;
+      previous.port ??= sample.port;
+      for (const name of sample.names) previous.names.add(name);
+      if (sample.uid != null) {
+        if (previous.uid != null && previous.uid !== sample.uid) previous.error ??= 'artist_uncertain';
+        previous.uid = sample.uid;
+        previous.observation ??= sample.observation;
       }
     }
-    const previous = samples.get(work.source);
-    if (!previous) {
-      samples.set(work.source, sample);
-      continue;
-    }
-    previous.error ??= sample.error;
-    if (!resolved?.ok) continue;
-    previous.port ??= sample.port;
-    for (const name of sample.names) previous.names.add(name);
-    if (sample.uid != null) {
-      if (previous.uid != null && previous.uid !== sample.uid) previous.error ??= 'artist_uncertain';
-      previous.uid = sample.uid;
-      previous.observation ??= sample.observation;
-    }
-  }
+  }));
   // A bound Y/D account names the artist even when this round has no local sample of
   // that source. The stored name only enters the snapshot after passing the same gate.
   for (const source of ['Y', 'D']) {
@@ -77,7 +81,7 @@ async function collectSamples({ artistId, folder, works, resolveNames, exists, a
       observation: null, port: null, error: null,
     });
   }
-  return [...samples.values()];
+  return [...new Set([...groups.keys(), ...samples.keys()])].map(site => samples.get(site));
 }
 
 function boundUids(accounts, source) {
@@ -157,21 +161,27 @@ export function createStartupArtistRename({
   markUnavailable,
   logger = () => {},
 }) {
+  const enqueue = createSiteQueue();
+  const lookup = input => enqueue(input.source, () => resolveNames(input));
+  const check = exists && (input => enqueue(input.platform, () => exists(input)));
+
   async function renameOne(artistId, folder) {
     const works = representativeWorks(library, artistId);
     if (works.length === 0) return { artistId, from: folder, reason: 'no_local_sample' };
     const accounts = identityRepo.listAccounts?.(artistId) ?? [];
-    const samples = await collectSamples({ artistId, folder, works, resolveNames, exists, accounts });
+    const samples = await collectSamples({ artistId, folder, works, resolveNames: lookup, exists: check, accounts });
     const verdicts = [];
     let absent = false;
     let resolveFailure = null;
     let uncertain = false;
-    for (const sample of samples) {
+    const judgments = await Promise.all(samples.map(sample =>
+      sample.error ? null : judgeSample({ sample, artistId, exists: check })));
+    for (const [index, sample] of samples.entries()) {
       if (sample.error) {
         resolveFailure ??= sample.error;
         continue;
       }
-      const verdict = await judgeSample({ sample, artistId, exists });
+      const verdict = judgments[index];
       if (verdict?.verdict === 'absent') {
         // R-07 二态落地：确认缺失 → 与本轮判定同一来源身份的作品行置 unavailable_confirmed。
         // 身份不是本画师已绑定来源时不落写：别人的缺失结论不改本画师的行。
@@ -213,15 +223,17 @@ export function createStartupArtistRename({
 
   async function run() {
     const summary = { renamed: 0, skipped: [] };
-    for (const folder of library.repo.listFolders()) {
+    const outcomes = await Promise.all(library.repo.listFolders().map(async folder => {
       const artistId = folder.artist_id;
       try {
-        const outcome = await renameOne(artistId, folder.rel_path);
-        if (outcome.renamed) summary.renamed += 1;
-        else if (outcome.reason !== 'unchanged') summary.skipped.push(outcome);
+        return await renameOne(artistId, folder.rel_path);
       } catch (err) {
-        summary.skipped.push({ artistId, from: folder.rel_path, reason: err?.message ?? 'rename_failed' });
+        return { artistId, from: folder.rel_path, reason: err?.message ?? 'rename_failed' };
       }
+    }));
+    for (const outcome of outcomes) {
+      if (outcome.renamed) summary.renamed += 1;
+      else if (outcome.reason !== 'unchanged') summary.skipped.push(outcome);
     }
     for (const skip of summary.skipped) logger(`artist rename skipped: ${skip.artistId} ${skip.reason}`);
     return summary;

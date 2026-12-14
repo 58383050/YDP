@@ -70,11 +70,11 @@ export function createScheduler({ repository, isSelected, clock }) {
     // listTasksByStatus 已按 id 序迭代，同档首个即最小 id）。yielding 参与优先级选择——
     // 高档结束后下一次认领即接续让位任务（D019-3），且先于更低档排队任务；
     // 按已持久化进度续跑，不重抓（engine 侧游标语义）。
-    claimNext() {
+    claimNext(eligible = () => true) {
       let best = null;
       for (const task of repository.listTasksByStatus(['queued', 'yielding'])) {
         const tier = reTier(task);
-        if (!best || tier < best.tier) best = { task, tier };
+        if ((!best || tier < best.tier) && eligible(task, tier)) best = { task, tier };
       }
       if (!best) return null;
       repository.updateTask(best.task.id, { status: 'running' });
@@ -83,12 +83,12 @@ export function createScheduler({ repository, isSelected, clock }) {
 
     // D019-3 插队点＝作品（图片）步进边界：存在更高档排队任务时，当前任务落 yielding
     // （进度由 engine 在边界先行持久化），返回 true 表示本轮到此让位。
-    atBoundary(task) {
+    atBoundary(task, { competes = () => true, defer = false } = {}) {
       const higher = repository
         .listTasksByStatus(['queued'])
-        .some((t) => reTier(t, (write) => stage('save', write)) < task.tier);
+        .some((t) => reTier(t, (write) => stage('save', write)) < task.tier && competes(t));
       if (!higher) return false;
-      stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
+      if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
       return true;
     },
 

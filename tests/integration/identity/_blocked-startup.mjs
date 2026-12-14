@@ -7,7 +7,11 @@ import { start } from './_startup-jobs.mjs';
 
 export async function runBlockedStartup(t, slow) {
   const f = await fixture(t, () => [200, []]);
-  f.clientFor('D').fetchPost.mock.mockImplementation(async () => ({ ok: false, outcome: 'not_found' }));
+  f.clientFor('D').fetchPost.mock.mockImplementation(async (_, options) => {
+    assert.equal(options.egress.port, 7907);
+    entered.resolve();
+    return blocked.promise;
+  });
   const { one, two } = await f.seed({ one: { 'D_31 one.jpg': A }, two: { 'D_32 two.jpg': B } });
   writeBinding(f.repo, { artistId: one, platform: 'D', accountUid: '101', displayName: 'one' });
   const round = f.rounds.ensureStartupRound();
@@ -28,10 +32,7 @@ export async function runBlockedStartup(t, slow) {
       }
       return { scan: { frozen: false }, presence: { checked: 2 } };
     } },
-    platformPool: { acquire() {
-      entered.resolve();
-      return { wait: blocked.promise };
-    } },
+    platformPool: { acquire() { throw new Error('D must not need a Pixiv slot'); } },
     crawlStartup: f.startup,
     crawlWiring: {
       runTasks() {
@@ -41,10 +42,10 @@ export async function runBlockedStartup(t, slow) {
       },
     },
   });
-  await setImmediate();
-  assert.deepEqual(f.fetched, []);
-  ports.resolve();
+  for (let i = 0; i < 10; i++) await setImmediate();
+  assert.deepEqual(f.fetched.map(([, uid]) => uid).sort(), ['101', '102']);
   await entered.promise;
   await drained.promise;
+  ports.resolve();
   return f;
 }

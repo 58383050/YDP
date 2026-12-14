@@ -44,7 +44,7 @@ export function discoverPendingArtists({
   // 优先与完整发现共用一次搜图，退避后允许重新获得命中。
   const matches = new Map();
   const reported = new Set();
-  let retryAfter = 0;
+  const retryAfter = new Map();
   let nextRequestAt = 0;
   function shouldRetry(source, result, outcome) {
     const key = source + ':' + outcome;
@@ -58,7 +58,7 @@ export function discoverPendingArtists({
     const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
     if (pause || delayMs > 0) {
       pausedSources.add(source);
-      retryAfter = Math.max(retryAfter, delayMs);
+      retryAfter.set(source, Math.max(retryAfter.get(source) ?? 0, delayMs));
       return true;
     }
     return isLineFault(outcome) || ['cancelled', 'error', 'wrong_endpoint'].includes(outcome)
@@ -202,14 +202,14 @@ export function discoverPendingArtists({
     };
   }
 
-  async function waitForRetry(attempt) {
+  async function waitForRetry(attempt, site) {
     // [选择] 同进程延迟重试，退避从 30 秒增至 30 分钟；优先服从来源明确的更长等待。
     const backoff = Math.min(30_000 * 4 ** attempt, 1_800_000);
-    await wait(Math.max(retryAfter, backoff));
-    matches.clear();
-    reported.clear();
-    retryAfter = 0;
-    pausedSources.clear();
+    await wait(Math.max(retryAfter.get(site) ?? 0, backoff));
+    if (site === 'Y') matches.clear();
+    for (const key of reported) if (key.startsWith(site + ':')) reported.delete(key);
+    retryAfter.delete(site);
+    pausedSources.delete(site);
   }
   return discoverPendingIdentities({
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,

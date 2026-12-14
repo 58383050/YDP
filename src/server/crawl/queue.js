@@ -3,7 +3,7 @@
 // 无第二套队列）；FIFO 按确认提交先后（631）；同画师重复提交合并、保留最早排队位（626/634）；
 // 已确认排队无取消入口（627——本模块无取消/移除导出，627 负向断言的核验位之一）。
 // 本文件只承载「提交」与「重启恢复」两个队列自有语义；认领（claimNextRescan）/
-// 失败回队（promoteFailedRescan）的写路径在 repository（唯一写者）；执行循环在 engine，
+// 失败回队（updateRescan）的写路径在 repository（唯一写者）；执行循环在 engine，
 // 由组合根在 B05/B06 交付时构造并调用（M1 未接组合根，本文件不调用 engine——
 // 方案 §3.3 L131 登记 queue → engine#enqueueRescan 的调用边随组合根接线落地）。
 export function createRescanQueue({ repository, clock }) {

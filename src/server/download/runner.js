@@ -1,3 +1,4 @@
+import { downloadSourceOf } from './source-of.js';
 // 下载执行循环（713/714/715/R3）：独立图片任务并行；失败持续自动重试；无暂停/取消入口。
 import { withExtension } from './naming.js';
 import { discardUnreadable } from './unreadable.js';
@@ -20,7 +21,9 @@ export function createRunner({
   observeActivity,
   cooldownRemaining = () => 0,
 }) {
-  let active = 0;
+  const active = new Map();
+  const siteOf = task => task.source ?? downloadSourceOf(task.url);
+  const count = site => active.get(site) ?? 0;
   let started = false;
   const readyRetries = new Map();
   const retryPorts = new Map();
@@ -41,14 +44,14 @@ export function createRunner({
       const retried = retry.run();
       if (retried && retry.port != null) retryPorts.set(id, retry.port);
     }
-    while (active < concurrency) {
-      const task = repo.nextPending();
+    for (;;) {
+      const task = repo.nextPending(row => (row.run_epoch == null || Number(row.run_epoch) === Number(runEpoch))
+        && count(siteOf(row)) < concurrency);
       if (!task) break;
-      if (task.run_epoch != null && Number(task.run_epoch) !== Number(runEpoch)) continue;
       const gatePort = retryPorts.get(task.id) ?? null;
       if (!repo.markRunning(task.id, clock())) continue;
       if (gatePort != null) retryPorts.delete(task.id);
-      active += 1;
+      active.set(siteOf(task), count(siteOf(task)) + 1);
       run(task, gatePort);
     }
   }
@@ -137,12 +140,12 @@ export function createRunner({
     } finally {
       onProgressClear?.(task.id);
       onTaskSettled?.();
-      active -= 1;
+      active.set(siteOf(task), count(siteOf(task)) - 1);
       pump();
     }
   }
 
-  observeActivity?.(() => active);
+  observeActivity?.(() => [...active.values()].reduce((total, n) => total + n, 0));
   return {
     start() {
       started = true;

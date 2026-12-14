@@ -1,3 +1,4 @@
+import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 // 启动编排（从 main.js 按功能边界拆出）：图库启动校验、下载/备份/缓存维护启动、
 // 画师改名、端口准备、启动查新、抓取轮登记与 DPY/相似轮续跑。组合根只调用一次。
 import { startCacheMaintenance } from '../platform/cache-maintenance.js';
@@ -62,28 +63,27 @@ export function startStartupJobs({
   health.runDueProbes().catch((err) => console.error('account health probe failed', err));
   health.startProbeScheduler({ immediate: false });
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
+  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal);
   const artistRenameJob = createStartupArtistRenameWiring({
     db,
     identityRepo,
     attributionRepo,
     library,
     clientFor: platformClient,
-    pool: platformPool,
+    pool: platformPool, portsReady, auxiliaryEgressOf,
     publishPanel,
     logger: (line) => console.log(line),
   });
-  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal);
-  portsReady
-    .then(() => libraryReady)
+  libraryReady
     .then((ready) => ready && artistRenameJob.run())
     .catch((err) => console.error('artist rename startup failed', err));
   // 614/616：已绑定画师从持久化范围恢复，扫描中新确认的画师由 enroll 加入同轮。
   // 改名依赖完整图库，抓取无需等待全盘读图和逐目录反查。
-  const roundJob = Promise.all([portsReady, migration.startupReady])
-    .catch((err) => console.error('startup preparation failed', err))
+  Promise.all([portsReady, migration.startupReady])
     .then(() => startupRefresh.startRound())
-    .then(() => crawlStartup.register())
-    .then(crawlWiring.runTasks);
+    .catch((err) => console.error('startup preparation failed', err));
+  const roundJob = migration.startupReady.then(() => crawlStartup.register());
+  roundJob.then(crawlWiring.runTasks).catch(err => console.error('startup crawl failed', err));
   // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob
     .then(() => dpyFoundation.computation.resume())

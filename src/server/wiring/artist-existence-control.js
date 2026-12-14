@@ -2,7 +2,7 @@ import { createArtistExistenceProbe } from '../identity/artist-existence.js';
 import { observationKey, requireObservationTable } from '../identity/artist-observation.js';
 
 export function createArtistExistenceWiring({
-  originOf, httpGet, findControls, acquireExistencePort, headers, observations,
+  originOf, httpGet, findControls, acquireExistencePort, auxiliaryEgressOf, headers, observations,
 }) {
   const table = requireObservationTable(observations);
   const probeOptions = headers ? { headers } : {};
@@ -13,7 +13,9 @@ export function createArtistExistenceWiring({
   // 取槽失败（无可授予口／资格被降级／槽被取消）一律落 uncertain('no_port')：先消费 wait 的
   // rejection 再 cancel，避免 cancelled 逃出 run() 变成 unhandled rejection。
   const probeWithPort = async (artist) => {
-    const handle = typeof acquireExistencePort === 'function' ? acquireExistencePort(artist.onlyPort) : null;
+    const fixed = auxiliaryEgressOf?.(artist.platform);
+    if (fixed) return observe(artist, fixed);
+    const handle = typeof acquireExistencePort === 'function' ? acquireExistencePort(artist.onlyPort, artist.platform) : null;
     if (!handle) return { verdict: 'uncertain', reason: 'no_port' };
     handle.wait.catch(() => {});
     if (handle.hasEligible === false) {
@@ -27,15 +29,18 @@ export function createArtistExistenceWiring({
       return { verdict: 'uncertain', reason: 'no_port' };
     }
     try {
-      const key = observationKey(artist.platform, artist, slot.port);
-      const cached = table.get(key);
-      if (cached) return cached;
-      const result = await rawProbe({ ...artist, egress: { kind: 'port', port: slot.port } });
-      table.set(key, result);
-      return result;
+      return await observe(artist, { kind: 'port', port: slot.port });
     } finally {
       slot.release();
     }
   };
+  async function observe(artist, egress) {
+    const key = observationKey(artist.platform, artist, egress.port);
+    const cached = table.get(key);
+    if (cached) return cached;
+    const result = await rawProbe({ ...artist, egress });
+    table.set(key, result);
+    return result;
+  }
   return { probe: probeWithPort, control: probeWithPort, findControls };
 }

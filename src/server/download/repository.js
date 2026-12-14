@@ -85,8 +85,10 @@ export function createDownloadRepository(db, publish = () => {}) {
     listTasks() {
       return all('SELECT * FROM download_task ORDER BY id');
     },
-    nextPending() {
-      return one("SELECT * FROM download_task WHERE status = 'pending' ORDER BY id LIMIT 1") ?? null;
+    nextPending(eligible = () => true) {
+      const pending = db.prepare("SELECT * FROM download_task WHERE status = 'pending' ORDER BY id");
+      for (const task of pending.iterate()) if (eligible(task)) return task;
+      return null;
     },
     ensurePath(id, relPath, now) {
       return run(

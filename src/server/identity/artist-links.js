@@ -18,16 +18,16 @@ export async function folderBatches({
   for (const { all } of works.values()) {
     for (const work of all) if (work.contentKey) anchors.set(work.contentKey, work);
   }
-  for (const platform of ['Y', 'D']) {
-    if (!isCurrent()) break;
-    if (accounts.some(a => a.platform === platform)) continue;
+  const resultsBySite = await Promise.all(['Y', 'D'].map(async platform => {
+    if (!isCurrent()) return;
+    if (accounts.some(a => a.platform === platform)) return;
     const batch = local.find(b => b.source === platform);
     const isDenied = uid => denied.some(c => c.platform === platform && c.account_uid === uid);
     const candidates = (batch?.results.flatMap(r => r.candidates) ?? []).filter(c => !isDenied(c.accountUid));
-    if (candidates.some(c => c.displayName === name)) continue;
+    if (candidates.some(c => c.displayName === name)) return;
     const links = await readLinks({ platform, name });
     retry ||= links.retry;
-    if (!isCurrent() || !links.recordId || isDenied(links.recordId) || candidates.some(c => c.accountUid === links.recordId)) continue;
+    if (!isCurrent() || !links.recordId || isDenied(links.recordId) || candidates.some(c => c.accountUid === links.recordId)) return;
     const clues = pixivClues([...links.urls, ...links.wikiUrls]);
     const profile = !links.retry && !batch?.retry && !candidates.length
       && clues.length === 1 && clues[0].kind === 'account' ? clues[0] : null;
@@ -51,8 +51,9 @@ export async function folderBatches({
       targets.push(target);
       results.push(result);
     }
-    batches.push({ source: platform, samples, targets, results, sufficient: false, folder, profile });
-  }
+    return { source: platform, samples, targets, results, sufficient: false, folder, profile };
+  }));
+  batches.push(...resultsBySite.filter(Boolean));
   return { batches, retry };
 }
 
