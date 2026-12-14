@@ -13,8 +13,8 @@
       <div v-if="candidate.evidence.length === 0">未获得可核实的匹配依据</div>
       <ul v-else class="bcd__evidence">
         <li v-for="item in evidenceRows" :key="item.key">
-          {{ item.kind }}：<a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.url }}</a>
-          <template v-else>{{ item.url }}</template><span v-if="item.works.size">（<span
+          {{ item.label }}<template v-if="item.value">：<a v-if="item.href" :href="item.href" target="_blank" rel="noopener noreferrer">{{ item.value }}</a>
+            <template v-else>{{ item.value }}</template></template><span v-if="item.works.size">（<span
             v-for="([label, href], index) in [...item.works]" :key="label"
           >{{ index ? '、' : '' }}<a v-if="href" :href="href" target="_blank" rel="noopener noreferrer">{{ label }}</a>
             <template v-else>{{ label }}</template></span>）</span>
@@ -39,6 +39,16 @@
 import NotificationDialog from './NotificationDialog.vue';
 import { fetchBindingCandidate, confirmBindingCandidate, denyBindingCandidate } from './notification-api.js';
 
+const evidenceLabels = Object.freeze({
+  folder_name: '本地文件夹名匹配',
+  empty_folder_exact: '本地空文件夹名完全匹配',
+  catalog_tag: '站点标签匹配',
+  local_work_candidate: '本地作品回链（作者待核实）',
+  local_work_author: '本地作品回链（作者已核实）',
+  cross_link: '作品或画师页外链',
+  homepage_link: '账号主页链接',
+});
+
 export default {
   name: 'BindingCandidateDialog',
   components: { NotificationDialog },
@@ -55,11 +65,13 @@ export default {
     },
     evidenceRows() {
       const rows = new Map();
-      for (const { kind, url, source, workId, workHref } of this.candidate.evidence) {
-        const key = JSON.stringify([kind, url]);
+      for (const { kind, url, name, tag, source, workId, workHref } of this.candidate.evidence) {
+        const value = url ?? name ?? tag;
+        const key = JSON.stringify([kind, value]);
         if (!rows.has(key)) {
+          const label = Object.hasOwn(evidenceLabels, kind) ? evidenceLabels[kind] : '其他关联依据';
           const href = /^https?:\/\//i.test(url) ? url : null;
-          rows.set(key, { key, kind, url, href, works: new Map() });
+          rows.set(key, { key, label, value, href, works: new Map() });
         }
         if (source && workId !== undefined) rows.get(key).works.set(`${source} ${workId}`, workHref);
       }

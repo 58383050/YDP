@@ -35,7 +35,7 @@
         <button type="button" class="nf-btn" data-testid="notification-close" @click="collapse">关闭</button>
       </div>
       <div v-if="error" class="nf__error" role="alert" data-testid="notification-error">{{ error }}</div>
-      <div ref="scroller" class="nf__scroll" data-testid="notification-scroll">
+      <div ref="scroller" v-scroll-visibility="() => $refs.scroller" class="nf__scroll" data-testid="notification-scroll">
         <section v-for="zone in zones" :key="zone.name" class="nf__zone" data-testid="notification-zone" :data-zone="zone.name">
           <div class="nf__zone-title">{{ zone.title }}</div>
           <NotificationUnit
@@ -84,6 +84,7 @@
 <script>
 import tokens from './tokens.json';
 import './notification.css';
+import { scrollVisibility } from './scroll-visibility.js';
 import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
 import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, requestPanelLocate, setExceptionNewBatch } from './store.js';
@@ -108,6 +109,7 @@ const ZONES = [
 
 export default {
   name: 'NotificationSidebar',
+  directives: { scrollVisibility },
   components: { NotificationUnit, ArchivePendingDialog, BindingCandidateDialog, ViewportEdge },
   props: {
     panel: { type: Object, required: true },

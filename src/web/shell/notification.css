@@ -1,5 +1,10 @@
 /* F13 通知面共用构件（侧栏、卡片、处理弹窗）：按钮与徽标的唯一样式。
    取值逐条出自冻结原件（sources/frozen/Yande.re 瀑布流浏览-0.37.5.user.js），与审核工作台同组构件。 */
+.nf__scroll:not(.sv-hidden) .nfu__head--open {
+  position: sticky;
+  top: 0;
+  background: inherit;
+}
 .nf-btn {
   display: inline-flex;
   align-items: center;

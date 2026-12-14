@@ -1,8 +1,8 @@
-// seq 1059 (G-SIDEBAR-SCROLL): 重要区与普通区在同一滚动内容流自然滚动；区内无 sticky/fixed、
-// 无不可滚离的固定高度；整个侧栏是临时浮层。另含收起未读数字（seq 1055 渲染面）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCards } from '../../../src/server/notifications/cards.js';
+import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
+import { subjectOf, detailOf } from '../../../src/web/shell/notification-text.js';
 import {
   applyCards, clearSolved, markVisibleRead, toggleGroup, unreadCardCount,
 } from '../../../src/web/shell/notification-model.js';
@@ -107,17 +107,48 @@ test('B08-1055 收起时把手显示按卡片计的未读数字；展开后改�
   assert.equal(byTestId(opened, 'notification-panel').length, 1);
 });
 
-test('B08-1059 样式无 sticky；fixed 只用于浮层外壳与把手；内容区无固定高度', () => {
+test('1059 分组标题整行开合，子项单独激活', () => {
+  const cards = buildCards({ bindingCandidates: [{ id: 1 }, { id: 2 }] });
+  const model = applyCards({ units: [] }, cards, { visibleKeys: [] });
+  const options = loadSfc('shell/NotificationUnit.vue', { entryActionOf, subjectOf, detailOf });
+  for (const { units: [unit] } of [model, toggleGroup(model, 'A04')]) {
+    const { tree, vm } = renderSfc(options, { unit });
+    const events = [];
+    vm.$on('toggle', key => events.push(key));
+    vm.$on('activate', action => events.push(action));
+    const [head] = byTestId(tree, 'notification-main');
+    assert.equal(head.tag, 'button');
+    assert.equal(head.data.attrs['aria-expanded'], String(unit.open));
+    assert.ok(textOf(head).includes(unit.label));
+    assert.equal(byTestId(tree, 'notification-group-toggle').length, 0);
+    head.data.on.click();
+    assert.deepEqual(events, ['A04']);
+    if (unit.open) {
+      byTestId(tree, 'notification-row-main')[0].data.on.click();
+      assert.deepEqual(events, ['A04', entryActionOf(unit.entries[0])]);
+    }
+  }
+});
+
+test('1059 共用滚动方向指令只让展开组头上滑贴顶，分区自然滚动', () => {
+  const { tree, vm } = renderSfc(sidebar(uiOf({ expanded: true })), props);
+  const [container] = byTestId(tree, 'notification-scroll');
+  const directive = container.data.directives?.find(item => item.name === 'scroll-visibility');
+  assert.ok(directive);
+  vm.$refs.scroller = {};
+  assert.equal(directive.value(), vm.$refs.scroller);
+  const pinned = [];
   const files = ['shell/NotificationSidebar.vue', 'shell/NotificationUnit.vue', 'shell/notification.css'];
   for (const file of files) {
     for (const [selector, body] of styleRules(file)) {
-      assert.doesNotMatch(body, /sticky/, `${file} ${selector}`);
+      if (/sticky/.test(body)) pinned.push(selector);
       if (/position:\s*fixed/.test(body)) assert.match(selector, /^\.nf__(panel|handle)$/, `${file} ${selector}`);
       if (/\.nf__(scroll|zone)|\.nfu(?![\w-])/.test(selector)) {
         assert.doesNotMatch(body, /(^|;|\s)(height|max-height)\s*:|min-height:(?!\s*0\b)/, `${file} ${selector}`);
       }
     }
   }
+  assert.deepEqual(pinned, ['.nf__scroll:not(.sv-hidden) .nfu__head--open']);
   const scroll = styleRules('shell/NotificationSidebar.vue').find(([selector]) => selector === '.nf__scroll');
   assert.match(scroll[1], /overflow-y:\s*auto/);
 });

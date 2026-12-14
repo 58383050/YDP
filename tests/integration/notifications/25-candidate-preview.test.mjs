@@ -5,6 +5,50 @@ import { notificationEnv } from './_fixture.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { loadSfc, renderSfc, textOf, byTestId } from '../../unit/web/_notification-sfc.js';
 
+async function renderEvidence(candidate) {
+  const options = loadSfc('shell/BindingCandidateDialog.vue', {
+    NotificationDialog: { render: create => create('div') },
+    fetchBindingCandidate: async () => candidate,
+  });
+  const { vm } = renderSfc(options, { candidateId: 8 });
+  await vm.$nextTick();
+  return textOf(vm._render());
+}
+
+test('1046 A04 从通知打开详情时显示匹配的文件夹名，保留站点标签的过滤规则', async (context) => {
+  const { repo, get } = await notificationEnv(context).boot();
+  const evidence = [{ kind: 'catalog_tag', tag: 'site_tag' }, { kind: 'folder_name', name: '画集_春' }];
+  const { candidateId } = autoAssociate(repo, {
+    artistId: registerArtist(repo), platform: 'Y', accountUid: '37633', evidence,
+  });
+  const card = (await get('/api/notifications')).cards.find(entry => entry.key === 'A04:' + candidateId);
+  const detail = await get('/api/notifications/binding-candidates/' + entryActionOf(card).id);
+  assert.deepEqual(detail.evidence.map(item => item.kind), ['folder_name']);
+  const text = await renderEvidence(detail);
+  assert.match(text, /本地文件夹名匹配：画集_春/);
+  assert.doesNotMatch(text, /folder_name|catalog_tag|site_tag/);
+  assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
+});
+
+test('1046 A04 弹窗逐条说明匹配依据，区分待核实回链和已核实作者', async () => {
+  const url = 'https://yande.re/post/show/1136180';
+  const cases = [
+    [{ kind: 'folder_name', name: '春' }, '本地文件夹名匹配：春'],
+    [{ kind: 'folder_name', name: '夏' }, '本地文件夹名匹配：夏'],
+    [{ kind: 'empty_folder_exact', name: '秋' }, '本地空文件夹名完全匹配：秋'],
+    [{ kind: 'catalog_tag', tag: 'artist_tag' }, '站点标签匹配：artist_tag'],
+    [{ kind: 'local_work_candidate', url }, `本地作品回链（作者待核实）：${url}`],
+    [{ kind: 'local_work_author', url }, `本地作品回链（作者已核实）：${url}`],
+    [{ kind: 'cross_link', url }, `作品或画师页外链：${url}`],
+    [{ kind: 'homepage_link', url: 'https://pixiv.net/users/12' }, '账号主页链接：https://pixiv.net/users/12'],
+  ];
+  const text = await renderEvidence({ status: 'pending', evidence: cases.map(([item]) => item) });
+  for (const [item, expected] of cases) {
+    assert.ok(text.includes(expected), expected);
+    assert.ok(!text.includes(item.kind), item.kind);
+  }
+});
+
 test('25 A04 links the candidate and each distinct P/Y/D work from the detail response', async (t) => {
   const { repo, get } = await notificationEnv(t).boot();
   const url = 'https://yande.re/post/show/1240297';
