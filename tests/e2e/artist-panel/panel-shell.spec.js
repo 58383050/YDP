@@ -7,7 +7,7 @@ import { test, expect, shot, startM3Env, seedArtist, openPanel, rowKey, useDeskt
 const PANEL_W = 500; // tokens.layout.panelWidthPx（原件 .drawer width:500px）
 
 let env;
-let multi; // 同平台多账号：P/P/Y → P1/P2/Y
+let multi; // 按 Y/P/D/P 建档，行内按 P1/P2/Y/D 显示
 let plain; // 单账号
 let many; // 长列表（滚动与显隐用例）
 
@@ -16,9 +16,10 @@ test.beforeAll(async () => {
   multi = await seedArtist(env, {
     name: '甲乙 画师',
     accounts: [
-      { platform: 'p', accountUid: 'p-100' },
-      { platform: 'p', accountUid: 'p-101' },
       { platform: 'y', accountUid: 'y-100' },
+      { platform: 'p', accountUid: 'p-100' },
+      { platform: 'd', accountUid: 'd-101' },
+      { platform: 'p', accountUid: 'p-101' },
     ],
   });
   plain = await seedArtist(env, { name: '丙', accounts: [{ platform: 'd', accountUid: 'd-100' }] });
@@ -58,7 +59,9 @@ test('119/1004 500px 覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 
   const multiRow = page.getByTestId(`artist-row-${rowKey(multi.artistId)}`);
   await expect(multiRow).toBeVisible();
   const labels = await multiRow.locator('.account-button__label').allTextContents();
-  expect(labels.slice(0, 3)).toEqual(['P1', 'P2', 'Y']);
+  expect(labels).toEqual(['P1', 'P2', 'Y', 'D']);
+  const ids = await multiRow.locator('.account-button').evaluateAll(nodes => nodes.map(n => n.dataset.testid));
+  expect(ids).toEqual([1, 3, 0, 2].map(i => `account-button-${multi.accounts[i].id}`));
   const plainRow = page.getByTestId(`artist-row-${rowKey(plain.artistId)}`);
   expect(await plainRow.locator('.account-button__label').allTextContents()).toEqual(['D']);
   // 账号记录无权威主页字段：行内按钮不是链接（href 缺席），不自造 URL

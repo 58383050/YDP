@@ -83,12 +83,19 @@ const TYPE_LABEL = {
 
 const HOME_TITLE = '主页地址待平台核实';
 
+// G126/G529：画师行的按钮次序独立于图片、标签和名称的来源优先级。
+const ROW_ORDER = ['P', 'Y', 'D'];
+const letterOf = (platform) => String(platform).trim().charAt(0).toUpperCase();
+function rowRank(account) {
+  const index = ROW_ORDER.indexOf(letterOf(account.platform));
+  return index < 0 ? ROW_ORDER.length : index;
+}
+
 // seq 119：同一画师同一平台多个已确认独立账号，用平台字母＋稳定顺序编号（P1/P2、Y1/Y2、D1/D2），
 // 单账号保持原字母（不强加 1）。顺序＝读取面给出的账号记录顺序（身份域 ORDER BY id，稳定）。
 // 本函数是这条显示规则的唯一实现：画师行内主来源与「其他来源」浮层都只调用它。
 export function sourceLabels(accounts) {
   const counts = new Map();
-  const letterOf = (platform) => String(platform).trim().charAt(0).toUpperCase();
   for (const account of accounts) {
     const letter = letterOf(account.platform);
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
@@ -147,7 +154,11 @@ export default {
       return this.mode === 'row' ? sourceLabels(this.accounts) : null;
     },
     viewModels() {
-      return this.accounts.map((a) => this.toViewModel(a));
+      // 稳定排序保留同平台的读取顺序，与 sourceLabels 的编号一致。
+      const accounts = this.mode === 'row'
+        ? this.accounts.slice().sort((a, b) => rowRank(a) - rowRank(b))
+        : this.accounts;
+      return accounts.map((a) => this.toViewModel(a));
     },
     visibleAccounts() {
       return this.viewModels.filter((v) => v.state !== 'disabled'); // G152 停用账号隐藏
