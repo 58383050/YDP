@@ -1,6 +1,7 @@
 // A wake can arrive while all current requests are waiting on I/O. Keep the
 // completion promise shared, but let the new work enter the scheduler immediately.
 export function createTaskDrain({
+  waitingForPort,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const active = new Map();
@@ -18,7 +19,7 @@ export function createTaskDrain({
       if (!error && !isImportPending()) {
         const inputs = new Map();
         const task = scheduler.claimNext((row, tier) => {
-          if (active.has(row.id)) return false;
+          if (active.has(row.id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
           inputs.set(row.id, accounts);
           return !accounts.length || accounts.some(({ platform }) =>
@@ -56,6 +57,7 @@ export function createTaskDrain({
   }
 
   return () => {
+    waitingForPort.clear();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {
       try {

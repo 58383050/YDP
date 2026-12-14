@@ -63,7 +63,9 @@ export function startStartupJobs({
   health.runDueProbes().catch((err) => console.error('account health probe failed', err));
   health.startProbeScheduler({ immediate: false });
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
-  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal);
+  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal, () => {
+    if (crawlWiring.engine.hasPortWaiters()) crawlWiring.runTasks().catch(console.error);
+  });
   const artistRenameJob = createStartupArtistRenameWiring({
     db,
     identityRepo,

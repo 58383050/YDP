@@ -59,6 +59,7 @@ export function createEngine({
   }
 
   const fetchBySite = createSiteQueue();
+  const waitingForPort = new Set();
   const { processRecord, onCoverReady } = createRecordPairs({
     repository, gates, admission, pairs, clock, publishing,
   });
@@ -85,6 +86,7 @@ export function createEngine({
       // 轮次置 running 是确定落库写点，纳入唯一 try 并标 save（R5-B01）。
       if (round && round.status === 'open') await stage('save', () => repository.setRoundStatus(round.id, 'running'));
       let yielding = false;
+      let portUnavailable = false;
       const groups = Map.groupBy(accounts.keys(), a => accounts[a].platform);
       const results = await Promise.allSettled([...groups].map(([site, indices]) =>
         runSite(indices).finally(() => siteDone?.(site))));
@@ -105,6 +107,10 @@ export function createEngine({
               return await readCatalog(a, factKey);
             } catch (error) {
               stopped = true;
+              if (rescanId == null && error.outcome === 'no_eligible_port' && error.listReached === false) {
+                portUnavailable = true;
+                return;
+              }
               throw error;
             }
           });
@@ -119,6 +125,11 @@ export function createEngine({
         throw results[failed].reason;
       }
       if (repository.getTask(task.id).status === 'failed_terminal') return;
+      if (portUnavailable) {
+        await stage('save', () => repository.updateTask(task.id, { status: 'queued' }));
+        waitingForPort.add(task.id);
+        return;
+      }
       if (yielding) {
         await stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
         return;
@@ -180,7 +191,8 @@ export function createEngine({
           const current = repository.getTask(task.id);
           if (current.status === 'failed_terminal') return;
           if (yielding || scheduler.atBoundary(current, {
-            competes: other => accountsOf(other.artist_id).some(account => account.platform === accounts[a].platform),
+            competes: other => !waitingForPort.has(other.id)
+              && accountsOf(other.artist_id).some(account => account.platform === accounts[a].platform),
             defer: true,
           })) {
             yielding = true;
@@ -227,6 +239,7 @@ export function createEngine({
   }
 
   const runTasks = createTaskDrain({
+    waitingForPort,
     repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
   });
 
@@ -286,6 +299,7 @@ export function createEngine({
   return {
     executeTask,
     runTasks,
+    hasPortWaiters: () => waitingForPort.size > 0,
     enqueueRescan,
     abortForArtist: (artistId) => abortArtist({ repository, artistId }),
     onCoverReady,

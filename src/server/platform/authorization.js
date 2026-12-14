@@ -30,11 +30,14 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
   async function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
+    let available = false;
     for (const port of LIMITS.PORT_CANDIDATES) {
       if (onlyPort !== undefined && onlyPort !== port) continue;
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
-      await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
+      const result = await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
+      if (result?.qualified) available = true;
     }
+    return available;
   }
 
   // 594 绑定补捞（二审 r4 D4）：identity 域绑定写入事实 → 该画师账号历史回捞。P 走授权身份
@@ -75,7 +78,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     return pixivAuthorization();
   }
 
-  function prepareStartupPorts(observeExits, signal) {
+  function prepareStartupPorts(observeExits, signal, onAvailable) {
     let timer;
     signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
     function refresh() {
@@ -87,7 +90,9 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       try {
         if (!hasPixivPortAccount()) return;
         await observeExits(undefined, signal);
-        if (!signal.aborted) await qualifyPixivPorts();
+        if (signal.aborted) return;
+        const available = await qualifyPixivPorts();
+        if (available && !signal.aborted) onAvailable?.();
       } finally {
         if (!signal.aborted) {
           timer = setTimeout(() => refresh().catch(err =>
