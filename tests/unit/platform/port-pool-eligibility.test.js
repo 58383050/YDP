@@ -64,7 +64,7 @@ test('92(2) 四类流量（目录/详情 Ajax、封面、前台预览、原图�
   const handles = kinds.map((t) => pool.acquire(t));
   const ports = [];
   for (const h of handles) ports.push((await h.wait).port);
-  assert.deepEqual(ports, [7911, 7911, 7911, 7911, 7911]); // 同口 Ajax 与图片分账下均可授予
+  assert.deepEqual(ports, [7911, 7912, 7911, 7911, 7911]);
 });
 
 // ── seq 92 (3)：六项资格；禁跨账号借 Cookie；端口数≠独立出口数 ──

@@ -5,9 +5,26 @@ import { listenFree } from '../_listen.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
 import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
 import { createStartupRefresh } from '../../../src/server/platform/refresh.js';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
+
+test('221 same proxy spaces actual Pixiv Ajax starts across callers, without delaying other paths', async context => {
+  const proxy = http.createServer((_request, response) => response.end('ok'));
+  const port = await listenFree(proxy);
+  context.after(() => { proxy.closeAllConnections(); proxy.close(); });
+  const starts = [];
+  function read(path, kind) {
+    const recorder = { attempt: () => starts.push([path, Date.now()]), done() {} };
+    const egress = kind === 'port' ? { kind, port, recorder } : { kind, url: `http://127.0.0.1:${port}`, recorder };
+    return httpGet(`http://www.pixiv.net${path}`, { egress, timeoutMs: 1000 });
+  }
+  const responses = await Promise.all([read('/ajax/illust/7', 'port'), read('/ajax/user/8', 'proxy'), read('/', 'port')]);
+  assert.ok(responses.every(response => response.status === 200));
+  assert.deepEqual(starts.map(([path]) => path), ['/ajax/illust/7', '/', '/ajax/user/8']);
+  assert.ok(starts[2][1] - starts[0][1] >= 1600);
+});
 
 async function fixture(t, respond) {
   const server = http.createServer(respond);

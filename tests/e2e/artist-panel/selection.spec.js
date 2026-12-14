@@ -134,6 +134,35 @@ test('85 写回失败如实提示「勾选未保存」，持久态与控件都�
   await expect(box(page, target)).not.toBeChecked(); // 控件已回退
 });
 
+test('654 solo loads one scoped view without a second refresh', async ({ page }) => {
+  await panel(page);
+  await clearAll(page);
+  const calls = [];
+  await page.route('**/api/artist-panel', route => {
+    calls.push('/api/artist-panel');
+    return route.continue();
+  });
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (['/api/waterfall', '/api/waterfall/refresh'].includes(url.pathname)) calls.push(url.pathname);
+  });
+  await page.getByTestId(`artist-name-a${ownerId}`).click();
+  await expect(box(page, ownerId)).toBeChecked();
+  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  expect(calls).toEqual(['/api/waterfall']);
+});
+
+test('1046 target opens the artist without saving selection', async ({ page }) => {
+  const calls = [];
+  page.on('request', request => {
+    const url = new URL(request.url());
+    if (url.pathname.endsWith('/selection') || url.pathname === '/api/waterfall') calls.push(url.searchParams.get('artistId'));
+  });
+  await page.goto(`${env.baseUrl}/#/artist/${ownerId}`);
+  await expect(page.locator('[data-work-id]')).toHaveCount(40);
+  expect(calls).toEqual([String(ownerId)]);
+});
+
 test('654 / R-22 单点画师名保存失败时保留单独查看并提示', async ({ page }) => {
   await panel(page);
   await clearAll(page);

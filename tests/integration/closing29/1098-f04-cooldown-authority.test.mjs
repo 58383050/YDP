@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import {
-  FULL, ajax, fakeClock, granted, image, qualifyAll,
+  FULL, ajax, fakeClock, fillAjaxSlots, granted, image, qualifyAll,
 } from '../../unit/platform/port-pool-helpers.js';
 
 function qualifiedPool(clock) {
@@ -17,8 +17,7 @@ test('1098 后到的较短 Retry-After 不得缩短已生效冷却', () => {
   const clock = fakeClock();
   const pool = qualifiedPool(clock);
   return (async () => {
-    const held = [];
-    for (let i = 0; i < 3; i += 1) held.push(await granted(pool.acquire(ajax())));
+    const held = await fillAjaxSlots(pool, clock);
     held[0].release({ ok: false, outcome: 'http_429', retryAfter: '30' });
     clock.advance(5000);
     held[1].release({ ok: false, outcome: 'http_429', retryAfter: '1' });
@@ -32,8 +31,7 @@ test('1098 HTTP 日期 Retry-After 与秒数走同一冷却截止值', async (t)
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const clock = fakeClock(1_796_688_000_000); // 2026-12-08T00:00:00Z
   const pool = qualifiedPool(clock);
-  const held = [];
-  for (let i = 0; i < 3; i += 1) held.push(await granted(pool.acquire(ajax())));
+  const held = await fillAjaxSlots(pool, clock);
   const queued = pool.acquire(ajax());
   let grantedPort = null;
   queued.wait.then((grant) => { grantedPort = grant.port; }, () => {});
@@ -41,16 +39,17 @@ test('1098 HTTP 日期 Retry-After 与秒数走同一冷却截止值', async (t)
   const verdict = held[0].release({
     ok: false,
     outcome: 'http_429',
-    retryAfter: 'Tue, 08 Dec 2026 00:00:30 GMT',
+    retryAfter: new Date(clock.now() + 30000).toUTCString(),
   });
-  assert.equal(verdict.retryAfterMs, 30000, 'HTTP 日期必须进入唯一冷却截止值');
+  const remaining = 30000 - clock.now() % 1000;
+  assert.equal(verdict.retryAfterMs, remaining, 'HTTP 日期必须进入唯一冷却截止值');
   held[1].release({ ok: true });
   held[2].release({ ok: true });
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(grantedPort, null, '冷却期内不得放行');
 
-  clock.advance(29999);
-  t.mock.timers.tick(29999);
+  clock.advance(remaining - 1);
+  t.mock.timers.tick(remaining - 1);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(grantedPort, null, '冷却未满不得放行');
 
@@ -71,8 +70,7 @@ test('1098 冷却到期唤醒已排队等待者，无需新请求', async (t) =>
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const clock = fakeClock();
   const pool = qualifiedPool(clock);
-  const held = [];
-  for (let i = 0; i < 3; i += 1) held.push(await granted(pool.acquire(ajax())));
+  const held = await fillAjaxSlots(pool, clock);
 
   const queued = pool.acquire(ajax());
   let grantedPort = null;

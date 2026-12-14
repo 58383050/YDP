@@ -62,7 +62,8 @@ test('93(2) 理论槽上限 24 仅作上界：八口全满即 24，第 25 路留
 });
 
 test('93(3) 高清详情专属通道不在本池（随簇移交 B05-03）；Ajax/图片两类计数分开', async () => {
-  const pool = createPortPool();
+  const clock = fakeClock();
+  const pool = createPortPool({ now: clock.now });
   pool.setQualification(7911, FULL);
   // image kind 收 detail 即抛（详情通道标志不存在）
   assert.throws(() => pool.acquire(image({ category: 'detail' })), /image_category_not_in_pool/);
@@ -70,8 +71,11 @@ test('93(3) 高清详情专属通道不在本池（随簇移交 B05-03）；Ajax
   const imgs = [];
   for (let i = 0; i < 3; i++) imgs.push(await granted(pool.acquire(image())));
   const a1 = await granted(pool.acquire(ajax()));
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const a2 = await granted(pool.acquire(ajax()));
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const a3 = await granted(pool.acquire(ajax()));
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   assert.deepEqual([a1.port, a2.port, a3.port], [7911, 7911, 7911]);
   const a4 = pool.acquire(ajax());
   let resolved = false;
@@ -140,9 +144,11 @@ test('93(5) Ajax 慢批（>100）：2 重叠、起始间隔 1.6 秒；常规 3 �
   assert.equal((await s3.wait).port, 7911);
   (await s3.wait).release();
   s2.release();
-  // 常规（非慢批）3 在途不受慢批间隔约束
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const r1 = await granted(pool.acquire(ajax({ batchCount: 10 })));
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const r2 = await granted(pool.acquire(ajax({ batchCount: 10 })));
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const r3 = await granted(pool.acquire(ajax({ batchCount: 10 })));
   assert.deepEqual([r1.port, r2.port, r3.port], [7911, 7911, 7911]);
   for (const g of [r1, r2, r3]) g.release();

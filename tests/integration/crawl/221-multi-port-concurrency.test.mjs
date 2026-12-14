@@ -8,8 +8,60 @@ import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createAuthorization } from '../../../src/server/platform/authorization.js';
-import { ajax, FULL } from '../../unit/platform/port-pool-helpers.js';
+import { ajax, fakeClock, FULL } from '../../unit/platform/port-pool-helpers.js';
 import { createTestEngine, setupCrawl, yRecord } from '../../unit/crawl/_crawl-fixture.js';
+
+function timedPool(context) {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100000 });
+  return createPortPool();
+}
+
+async function advanceAjax(context, count = 1) {
+  for (let step = 0; step < count; step++) {
+    await turn();
+    await turn();
+    context.mock.timers.tick(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
+  }
+  await turn();
+}
+
+for (const [batchCount, retryAfter, expectedMs, next = batchCount] of [
+  [0, null, 1600, 1],
+  [1, null, 1600],
+  [100, null, 1600, 101],
+  [101, null, 1600, 100],
+  [101, null, 1600],
+  [101, '1', 1600],
+  [101, '2', 2000],
+  [1, '2', 2000],
+]) {
+  test(`221 P catalog to detail waits ${expectedMs}ms for batch=${batchCount}->${next} Retry-After=${retryAfter}`, async context => {
+    const clock = fakeClock();
+    context.mock.timers.enable({ apis: ['setTimeout'] });
+    const pool = createPortPool({ now: clock.now });
+    pool.setQualification(7911, FULL);
+    const initial = clock.now();
+    const first = await pool.acquire(ajax({ batchCount })).wait;
+    first.release(retryAfter ? { outcome: 'http_429', retryAfter } : { ok: true });
+    const starts = [];
+    const pending = pool.acquire(ajax({ category: 'detail', batchCount: next })).wait.then(grant => {
+      starts.push(clock.now() - initial);
+      grant.release({ ok: true });
+    });
+    const advance = async ms => {
+      clock.advance(ms);
+      context.mock.timers.tick(ms);
+      await turn();
+    };
+    await turn();
+    assert.deepEqual(starts, []);
+    await advance(expectedMs - 1);
+    assert.deepEqual(starts, []);
+    await advance(1);
+    assert.deepEqual(starts, [expectedMs]);
+    await pending;
+  });
+}
 
 test('221 a queued catalog settles when its last authorized port loses qualification', async () => {
   const pool = createPortPool();
@@ -27,8 +79,8 @@ test('221 a queued catalog settles when its last authorized port loses qualifica
   }
 });
 
-test('221 independent small catalogs use all eight ports before queueing more detail work', async () => {
-  const pool = createPortPool();
+test('221 independent small catalogs use all eight ports before queueing more detail work', async context => {
+  const pool = timedPool(context);
   const ports = LIMITS.PORT_CANDIDATES;
   const accounts = ports.map(String);
   const held = Promise.withResolvers();
@@ -47,6 +99,8 @@ test('221 independent small catalogs use all eight ports before queueing more de
     fetcher.fetchIllustRecords('P', String(index), [index + 1], accounts[0], accounts));
   try {
     await turn();
+    assert.equal(calls.length, ports.length);
+    await advanceAjax(context, 2);
     assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length),
       ports.map(() => LIMITS.AJAX_CONCURRENCY_PER_PORT));
     assert.ok(calls.every(([port, cookies]) => cookies === `own-${port}`));
@@ -56,8 +110,8 @@ test('221 independent small catalogs use all eight ports before queueing more de
   }
 });
 
-test('221 ordinary P details fill each qualified port before any response', async () => {
-  const pool = createPortPool();
+test('221 ordinary P details fill each qualified port before any response', async context => {
+  const pool = timedPool(context);
   const ports = [7911, 7912];
   const width = LIMITS.AJAX_CONCURRENCY_PER_PORT;
   const held = Promise.withResolvers();
@@ -78,9 +132,12 @@ test('221 ordinary P details fill each qualified port before any response', asyn
   const pending = fetcher.fetchIllustRecords('P', 'artist', ids, '7911', ports.map(String));
   try {
     await turn();
+    assert.equal(calls.length, ports.length);
+    await advanceAjax(context, 2);
     assert.deepEqual(ports.map(port => calls.filter(call => call.port === port).length), ports.map(() => width));
   } finally {
     held.resolve();
+    await advanceAjax(context);
     await pending;
   }
   assert.ok(calls.every(call => call.cookies === `fixture-${call.port}`));
@@ -184,7 +241,7 @@ test('221 P original downloads occupy all qualified image slots and refill on re
 });
 
 for (const width of [1, 2, 4, 5]) test(`221 ${width} qualified accounts share a catalog concurrently in PID order`, async context => {
-  const pool = createPortPool();
+  const pool = timedPool(context);
   const eligible = [7911, 7915, 7912, 7913, 7916].slice(0, width);
   const ports = [...eligible, 7914];
   const rows = ports.map(port => ({ account_uid: String(port) }));
@@ -228,20 +285,24 @@ for (const width of [1, 2, 4, 5]) test(`221 ${width} qualified accounts share a 
       return records;
     },
   });
-  await engine.executeTask(task);
-  assert.equal(peak, width);
+  const execution = engine.executeTask(task);
+  await advanceAjax(context, 12);
+  await execution;
+  assert.ok(peak >= Math.max(1, width - 1) && peak <= width);
   assert.deepEqual(new Set(seen.map(([, port]) => port)), new Set(eligible));
   assert.equal(seen.length, 5);
   assert.ok(seen.every(([, port, cookies]) => cookies === `fixture-${port}`));
   assert.deepEqual(records.map(record => record.sourcePid), ['8', '3', '2', '5', '7']);
   assert.ok(records.every(record => record.basicDetail));
   seen.length = 0;
-  await fetcher.fetchIllustRecords('P', 'artist', [1, 2], '7911');
+  const pinned = fetcher.fetchIllustRecords('P', 'artist', [1, 2], '7911');
+  await advanceAjax(context, 4);
+  await pinned;
   assert.deepEqual(seen.map(([, port]) => port), [7911, 7911]);
 });
 
-test('221 a cooled account takes no further PIDs and does not retry the limited PID', async () => {
-  const pool = createPortPool();
+test('221 a cooled account takes no further PIDs and does not retry the limited PID', async context => {
+  const pool = timedPool(context);
   for (const port of [7911, 7912]) pool.setQualification(port, { ...FULL, cookieAccountUid: String(port) });
   const calls = [];
   const client = {
@@ -255,9 +316,11 @@ test('221 a cooled account takes no further PIDs and does not retry the limited 
   };
   const fetcher = createRecordFetcher({ clients: site => site === 'P' ? client : null, pool });
   const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-  const rows = await fetcher.fetchIllustRecords('P', 'artist', ids, '7911', ['7911', '7912']);
+  const pending = fetcher.fetchIllustRecords('P', 'artist', ids, '7911', ['7911', '7912']);
+  await advanceAjax(context, 8);
+  const rows = await pending;
   assert.deepEqual(calls.map(([id]) => id), ids);
-  assert.deepEqual(calls.filter(([, port]) => port === 7911), [[1, 7911], [3, 7911], [5, 7911]]);
+  assert.deepEqual(calls.filter(([, port]) => port === 7911), [[1, 7911]]);
   assert.equal(pool.detailPorts({ accountUid: '7911', capacity: false }).length, 0);
   assert.equal(rows[0].pagesPending, true);
 });
@@ -282,9 +345,9 @@ test('221 newly qualified port joins a live batch and loss of all ports leaves r
   const fetcher = createRecordFetcher({ clients: site => site === 'P' ? client : null, pool });
   const ids = Array.from({ length: 10 }, (_, index) => index + 1);
   const rows = await fetcher.fetchIllustRecords('P', 'artist', ids, 'a', ['a', 'b']);
-  assert.deepEqual(calls, [[1, 7911], [2, 7911], [3, 7911], [4, 7911], [5, 7912], [6, 7912], [7, 7912]]);
-  assert.deepEqual(rows.map(row => row.pages), [[], [], [], [], [], [], [], null, null, null]);
-  assert.ok(rows.slice(7).every(row => row.pagesPending));
+  assert.deepEqual(calls, [[1, 7911], [2, 7912]]);
+  assert.deepEqual(rows.map(row => row.pages), [[], [], null, null, null, null, null, null, null, null]);
+  assert.ok(rows.slice(2).every(row => row.pagesPending));
 });
 
 test('221 D supplemental lookups share bounded capacity with D catalogs', async () => {

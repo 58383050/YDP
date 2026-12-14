@@ -2,6 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { preferPixivNodes } from '../../../src/server/platform/pixiv-node-ranking.js';
 
+test('239 GCP Tokyo precedes Seoul and fastest distinct exits even with shared IP', async () => {
+  const { options, groups, writes } = fixture();
+  const names = ['fast', 'GCP 东京', 'Seoul', 'GCP Tokyo 2', '首尔', 'other'];
+  for (const group of groups.values()) group.all = names;
+  options.scan = async () => names.map((name, index) => ({
+    name, ip: '8.8.8.' + [1, 1, 2, 3, 4, 5][index], delay: [1, 500, 40, 350, 30, 2][index],
+  }));
+  await preferPixivNodes(options);
+  assert.deepEqual(writes.map(([, name]) => name), ['GCP Tokyo 2', 'GCP 东京', '首尔', 'Seoul', 'other']);
+});
+
+test('239 unavailable Tokyo falls through to Seoul on the same unassigned IP', async () => {
+  const { options, groups } = fixture();
+  const names = ['slow', 'GCP Tokyo', 'Seoul', 'fast'];
+  for (const group of groups.values()) group.all = names;
+  options.scan = async () => [
+    { name: 'GCP Tokyo', ip: '8.8.8.8', delay: 90 },
+    { name: 'Seoul', ip: '8.8.8.8', delay: 80 },
+    { name: 'fast', ip: '9.9.9.9', delay: 10 },
+  ];
+  const checked = [];
+  options.verify = async port => {
+    const name = groups.get(port).now;
+    checked.push(name);
+    return name !== 'GCP Tokyo';
+  };
+  const plan = await preferPixivNodes(options);
+  assert.deepEqual(checked, ['GCP Tokyo', 'Seoul', 'fast']);
+  assert.deepEqual([...plan.values()].map(item => item.ip), ['8.8.8.8', '9.9.9.9']);
+});
+
 function fixture() {
   const names = ['slow', 'fast', 'reserved', 'bad', 'private', 'timeout', 'a', 'b', 'c', 'd', 'e', 'f', 'g'];
   const groups = new Map(Array.from({ length: 7 }, (_, i) =>

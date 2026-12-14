@@ -154,15 +154,14 @@ export function classifySwitch(rows, port, { runStart }) {
 }
 
 // 226(2)/229/230（NH01/NH03/NH04）抓取频率异常证据：仅当有可靠证据确认「在当前规则下」
-// 启动频率异常——大批量 AJAX 最短启动间隔（LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS，唯一
-// 数值来源）被同一记录流内的连续慢批请求行违反，且存在可处理工作（进行中/排队任务数>0，
-// 由调用方注入）。恢复：异常后出现合规间隔的慢批行 → recovered；其后下一条真实正常
+// 启动频率异常——同口连续 Ajax 违反最短启动间隔，且存在可处理工作。
+// 恢复：异常后出现合规间隔的 Ajax 行 → recovered；其后下一条真实正常
 // 结果（ok 行）到达 → cleared（NH04=B 临时「已恢复」标记移除时机）。
 // 230「如果再次确认异常则真实状态优先」：恢复后再次出现间隔违规＝新的确证异常，
 // 旧恢复点作废（recovered 归 false），不得用历史恢复状态遮住当前异常。
 export function deriveFrequency(rows, { runStart, hasActiveWork }) {
   const scoped = runScoped(rows, runStart)
-    .filter((r) => r.kind === 'request' && r.detail?.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE)
+    .filter((row) => row.kind === 'request' && row.detail?.kind === 'ajax')
     .sort((a, b) => a.ts - b.ts);
   const minInterval = LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
   let abnormalAt = null;

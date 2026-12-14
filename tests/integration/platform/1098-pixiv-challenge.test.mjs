@@ -6,6 +6,29 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 import { verifyPixivSession } from '../../../src/server/platform/accounts/pixiv-session.js';
 import { pixivHomepage } from './_fixture.js';
 
+test('1098 HTTP and browser verification share the import deadline', async () => {
+  const result = await verifyPixivSession({
+    baseUrl, cookies, egress, uid: '777', timeoutMs: 1000,
+    request: async () => {
+      await new Promise(resolve => setTimeout(resolve, 30));
+      return challenge;
+    },
+    readBrowserHomepage: async (_url, options) => {
+      assert.ok(options.timeoutMs > 0 && options.timeoutMs < 990);
+      return challenge;
+    },
+  });
+  assert.equal(result.reason, 'status_403');
+});
+
+test('1098 browser timeout after a completed HTTP exchange is not a proxy timeout', async () => {
+  const response = await verifyPixivSession({
+    baseUrl, cookies, egress, uid: '777', request: async () => challenge,
+    readBrowserHomepage: async () => { throw new DOMException('navigation', 'TimeoutError'); },
+  });
+  assert.equal(response.reason, 'browser_verification_timeout');
+});
+
 const baseUrl = 'https://www.pixiv.net';
 const cookies = 'PHPSESSID=777_sample; cf_clearance=sample';
 const egress = { kind: 'port', port: 7911 };

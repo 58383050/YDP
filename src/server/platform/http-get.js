@@ -18,6 +18,7 @@
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
 import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
+import { schedulePixivAjax } from './pixiv-ajax.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
@@ -76,7 +77,11 @@ function dispatcherFor(url, egress) {
   return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
 }
 
-export async function httpGet(url, options) {
+export function httpGet(url, options) {
+  return schedulePixivAjax(url, options?.egress, () => observedGet(url, options));
+}
+
+async function observedGet(url, options) {
   const route = options?.egress;
   const recorder = route?.recorder;
   const token = recorder?.attempt(route.port);
@@ -93,7 +98,10 @@ export function httpPostForm(url, fields, { timeoutMs }) {
   return request(url, { timeoutMs }, fields);
 }
 
-async function request(url, { freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}, fields) {
+async function request(url, {
+  freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk,
+  includeSessionAccountUid = false, readErrorBody = true,
+} = {}, fields) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
@@ -134,7 +142,9 @@ async function request(url, { freshProxy = false, timeoutMs = 5000, headers, egr
     let body = '';
     try {
       // binary 路径按原始字节读（图像）；仅 2xx 成功响应传 onChunk 上报字节进度，非 2xx 错误正文不计入进度（R2）。
-      if (binary && onChunk && res.ok && res.body) {
+      if (!res.ok && !readErrorBody) {
+        await res.body?.cancel();
+      } else if (binary && onChunk && res.ok && res.body) {
         const declared = res.headers.get('content-length');
         const expected = declared == null || declared === '' ? null : Number(declared);
         const total = Number.isFinite(expected) && expected >= 0 ? expected : null;
@@ -211,6 +221,7 @@ export async function httpStream(
       const error = new Error(`download_http_${res.status}`);
       const retryAfter = res.headers.get('retry-after');
       if (retryAfter != null && retryAfter !== '') error.retryAfter = retryAfter;
+      await res.body?.cancel();
       throw error;
     }
     if (!res.body) throw new Error('download_read_failed');

@@ -4,7 +4,146 @@ import { fixture } from './_startup-source-discovery-fixture.mjs';
 import { contentKeyOfBytes } from '../../../src/server/library/content-key.js';
 import { directArtists } from '../../../src/server/identity/startup-samples.js';
 import { A, B, C } from '../library/_fixture.js';
-import { writeBinding, denyCandidate } from '../../../src/server/identity/binding.js';
+import { writeBinding, denyCandidate, unbindAccount } from '../../../src/server/identity/binding.js';
+import { resolveStandardName } from '../../../src/server/identity/names.js';
+import { downloadFileName } from '../../../src/server/download/naming.js';
+import { toFolderName, replaceArtistName } from '../../../src/server/library/naming.js';
+
+test('25 cached profile aliases and verified P URLs avoid both source searches', async t => {
+  const pages = [];
+  const searches = [];
+  const app = await fixture(t, () => [404, {}], {
+    async fetchGet(raw) {
+      pages.push(new URL(raw).pathname);
+      const rows = [1, 2].map(uid => ({ id: uid + 10, name: 'canonical_' + uid,
+        other_names: ['alias_' + uid], urls: [{ url: 'https://www.pixiv.net/users/' + uid }] }));
+      return { status: 200, headers: {}, body: JSON.stringify(rows), finalUrl: raw };
+    },
+    records: { async findDanbooru(pid) { searches.push(pid); return { ok: true, works: [] }; } },
+    async searchYandeImages(work) { searches.push(work.id); return []; },
+  });
+  const ids = await app.seed({ alias_1: { '71 p0 a.jpg': A }, alias_2: { '72 p0 b.jpg': B } });
+  for (const uid of [1, 2]) writeBinding(app.repo, { artistId: ids['alias_' + uid], platform: 'P', accountUid: String(uid) });
+  await app.run();
+  assert.deepEqual(searches, []);
+  assert.deepEqual(pages.sort(), ['/artist.json', '/artists.json']);
+  for (const artistId of Object.values(ids)) {
+    const accounts = app.repo.listAccounts(artistId).filter(row => row.platform !== 'P');
+    assert.deepEqual(accounts.map(row => row.platform).sort(), ['D', 'Y']);
+    assert.ok(accounts.every(row => row.bindingEvidence.every(item => item.kind !== 'folder_name')));
+  }
+});
+
+test('25 #457 folder evidence follows the actual directory, never an account name', async t => {
+  const app = await fixture(t, () => [404, {}]);
+  const artistId = (await app.seed({ '4kebidayo': {} }))['4kebidayo'];
+  const id = app.repo.addCandidate({ artistId, platform: 'Y', accountUid: '21982', displayName: 'ひとり',
+    evidence: [{ kind: 'catalog_tag', tag: 'ひとり' }, { kind: 'folder_name', name: 'ひとり' }] });
+  assert.deepEqual(app.repo.getCandidate(id).evidence, [{ kind: 'catalog_tag', tag: 'ひとり' }]);
+});
+
+test('25 #50 confirmed Y takes precedence over P, unbinding restores P', async t => {
+  const { repo } = await fixture(t, () => [404, {}]);
+  const artistId = repo.createArtist();
+  repo.setCurrentName(artistId, 'ano', 'p');
+  writeBinding(repo, { artistId, platform: 'P', accountUid: '20307366', displayName: 'ano' });
+  const { account } = writeBinding(repo, { artistId, platform: 'Y', accountUid: '17467', displayName: 'ano_(madoka23)' });
+  assert.equal(repo.currentName(artistId), 'ano_(madoka23)');
+  assert.equal(resolveStandardName({ p: 'ano', y: 'Y' }, ['P', 'Y']).name, 'Y');
+  unbindAccount(repo, account.id);
+  assert.equal(repo.currentName(artistId), 'ano');
+  assert.equal(repo.currentSourceNames(artistId).y, null);
+});
+
+test('25 local names sanitize reserved components and pin author before Y tags', () => {
+  assert.equal(toFolderName('CON.txt').localName, '_CON.txt');
+  assert.equal(toFolderName('猫\u0000. ').localName, '猫___');
+  assert.equal(downloadFileName({ source: 'y', artistName: 'A/B', sourcePid: '71', tags: ['sky', 'A/B'], ext: 'jpg' }),
+    'yande.re 71 A_B sky.jpg');
+  assert.equal(replaceArtistName('yande.re 71 sky.jpg', { standardName: 'A/B' }), 'yande.re 71 A_B sky.jpg');
+});
+
+for (const mode of ['match', 'different owner', 'falsified', 'denied', 'ambiguous', 'occupied', 'revoked']) {
+  test('25 renamed P folder checks former Y/D records against the bound owner: ' + mode, async t => {
+    const former = '4meart0112';
+    const owner = '91870725';
+    const url = 'https://www.pixiv.net/users/' + (mode === 'different owner' ? '99' : owner);
+    const app = await fixture(t, raw => {
+      const { pathname, searchParams } = new URL(raw, app.origin);
+      const name = searchParams.get('name') ?? searchParams.get('search[name]');
+      const offset = name === 'other_tag' ? 1 : 0;
+      if (pathname === '/artist.json' || pathname === '/artists.json') {
+        if (name !== former && !offset) return [200, []];
+        if (pathname === '/artist.json') return [200, [{ id: 54062 + offset, name, urls: [url] }]];
+        return [200, [{ id: 419622 + offset, name }]];
+      }
+      if (pathname.startsWith('/artists/')) {
+        if (mode === 'revoked') repo.setAliasFalsified(old, true);
+        return [200, `<a href="${url}">Pixiv</a>`];
+      }
+      return [404, {}];
+    }, { artistLinks: true });
+    const { repo, seed, run, requests } = app;
+    const { '4ME': artistId } = await seed({ '4ME': { '137762425 p0 4ME.jpg': A, '139223802 p0 4ME.jpg': B } });
+    writeBinding(repo, { artistId, platform: 'P', accountUid: owner });
+    const old = repo.addName({ artistId, name: former, kind: 'former' });
+    if (mode === 'falsified') repo.setAliasFalsified(old, true);
+    if (mode === 'occupied') {
+      const other = repo.createArtist();
+      writeBinding(repo, { artistId: other, platform: 'Y', accountUid: '54062' });
+      writeBinding(repo, { artistId: other, platform: 'D', accountUid: '419622' });
+    }
+    if (mode === 'ambiguous') repo.addName({ artistId, name: 'other_tag', kind: 'former' });
+    if (mode === 'denied') denyCandidate(repo, repo.addCandidate({
+      artistId, platform: 'Y', accountUid: '54062', displayName: former, evidence: [],
+    }));
+    await run();
+    const added = repo.listAccounts(artistId).filter(account => account.platform !== 'P');
+    assert.deepEqual(added.map(account => account.account_uid).sort(),
+      mode === 'match' ? ['419622', '54062'] : mode === 'denied' ? ['419622'] : []);
+    for (const account of added) {
+      assert.equal(account.display_name, former);
+      assert.ok(account.bindingEvidence.some(item => item.kind === 'cross_link' && item.url === url));
+    }
+    assert.equal(requests.some(raw => raw.includes(former)), mode !== 'falsified');
+    assert.deepEqual(app.candidates(), []);
+  });
+}
+
+test('25 D PID lookup starts independently of Y image search for a P-only folder', async t => {
+  const seen = [];
+  const records = { async findDanbooru(pid) {
+    seen.push('D' + pid);
+    return { ok: true, outcome: 'ok', works: [] };
+  } };
+  const app = await fixture(t, () => [200, []], { records, searchYandeImages: async work => {
+    seen.push('Y' + work.id);
+    return [];
+  } });
+  const { artist } = await app.seed({ artist: { '61 p0 artist.jpg': A, '62 p0 artist.jpg': B } });
+  writeBinding(app.repo, { artistId: artist, platform: 'P', accountUid: '610' });
+  await app.run();
+  assert.ok(seen.includes('Y62') && seen.indexOf('D61') >= 0 && seen.indexOf('D61') < seen.indexOf('Y62'), seen.join());
+});
+
+test('25 a settled P artist starts D while an unrelated P-only Y review is still searching', async t => {
+  const seen = [];
+  const records = { async findDanbooru(pid) {
+    seen.push('D' + pid);
+    return { ok: true, outcome: 'ok', works: [] };
+  } };
+  const app = await fixture(t, () => [200, []], { records, searchYandeImages: async work => {
+    seen.push('Y' + work.id);
+    return [];
+  } });
+  const { waiting, ready } = await app.seed({ waiting: { '81 p0 waiting.jpg': A, '82 p0 waiting.jpg': B },
+    ready: { '61 p0 ready.jpg': C } });
+  writeBinding(app.repo, { artistId: waiting, platform: 'P', accountUid: '810' });
+  writeBinding(app.repo, { artistId: ready, platform: 'P', accountUid: '610' });
+  app.repo.addCandidate({ artistId: waiting, platform: 'Y', accountUid: '710', displayName: 'waiting', evidence: [] });
+  await app.run();
+  assert.ok(seen.includes('Y82') && seen.indexOf('D61') >= 0 && seen.indexOf('D61') < seen.indexOf('Y82'), seen.join());
+});
 
 test('25 tomid continues past an unresolved author to two independent Y signatures', async t => {
   const indexed = { ready: Promise.resolve(false) };

@@ -6,7 +6,7 @@ import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createDetailChannel } from '../../../src/server/preview/detail-channel.js';
 import { createDetailQueue } from '../../../src/server/preview/detail-queue.js';
 import {
-  FULL, ajax, fakeClock, granted, image,
+  FULL, ajax, fakeClock, fillAjaxSlots, granted, image,
 } from '../../unit/platform/port-pool-helpers.js';
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
@@ -75,8 +75,7 @@ test('1098 排位只计能竞争同一准入槽的等待者', async () => {
 
   const heldImages = [];
   for (let i = 0; i < 6; i += 1) heldImages.push(await granted(pool.acquire(image())));
-  const heldAjax = [];
-  for (let i = 0; i < 6; i += 1) heldAjax.push(await granted(pool.acquire(ajax())));
+  const heldAjax = await fillAjaxSlots(pool, clock, 2);
 
   // 同级等待者只可用 7912：它不竞争 7911 的 Ajax 槽，不得把 7911 详情排到后面。
   const other = pool.acquire(ajax({ tier: 'preview' }), { onlyPort: 7912 });

@@ -27,6 +27,7 @@ export function createRequestChain({
         return { ok: false, outcome, result: null, port: null, tried };
       }
       tried.push(grantResult.port);
+      if (task.accountUids) task = { ...task, accountUid: grantResult.accountUid };
       let res;
       try {
         res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies);
@@ -38,7 +39,10 @@ export function createRequestChain({
       }
       const verdict = grantResult.release(res);
       const outcome = verdict.outcome;
-      if (outcome === 'ok') return { ok: true, outcome, result: res, port: grantResult.port, tried };
+      if (outcome === 'ok') return {
+        ok: true, outcome, result: res, port: grantResult.port, tried,
+        ...(task.accountUids && { accountUid: grantResult.accountUid }),
+      };
       if (!isLineFault(outcome)) {
         return {
           ok: false, outcome, result: res, port: grantResult.port, tried,

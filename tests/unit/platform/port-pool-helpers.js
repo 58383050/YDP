@@ -32,6 +32,15 @@ export function qualifyAll(pool, { from = 0, cookie = 'u1', evidence } = {}) {
 export const image = (over = {}) => ({ kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0, ...over });
 export const ajax = (over = {}) => ({ kind: 'ajax', category: 'catalog', tier: 'background', accountUid: 'u1', batchCount: 0, ...over });
 
+export async function fillAjaxSlots(pool, clock, ports = 1) {
+  const held = [];
+  for (let slot = 0; slot < LIMITS.AJAX_CONCURRENCY_PER_PORT; slot++) {
+    for (let index = 0; index < ports; index++) held.push(await pool.acquire(ajax()).wait);
+    clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
+  }
+  return held;
+}
+
 export async function granted(handle) {
   const g = await handle.wait;
   return g;

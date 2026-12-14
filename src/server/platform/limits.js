@@ -22,7 +22,7 @@ export const LIMITS = Object.freeze({
   THEORETICAL_SLOT_CAP: 24,
   // R09-PORT-01：「每出口常规Ajax最多3个在途」
   AJAX_CONCURRENCY_PER_PORT: 3,
-  // R09-PORT-01 慢批阈值与重叠上限，间隔按 2026-12-14 裁定。
+  // R09-PORT-01 批量阈值只影响重叠上限，所有 Ajax 共用起始间隔。
   AJAX_SLOW_BATCH_MIN_SIZE: 100,
   AJAX_SLOW_BATCH_MAX_OVERLAP: 2,
   AJAX_SLOW_BATCH_MIN_INTERVAL_MS: 1600,

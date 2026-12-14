@@ -1,6 +1,39 @@
 import { test, expect } from '../fixtures/proof.js';
 import { portView } from './_port-payload.js';
 
+test('218 slow port reads coalesce visibility changes and still show the latest counts', async ({ page }) => {
+  const first = Promise.withResolvers();
+  let reads = 0;
+  await page.route('**/api/dashboard/ports', async route => {
+    const count = ++reads;
+    if (count === 1) await first.promise;
+    const row = portView(7911);
+    row.window.ok = count;
+    await route.fulfill({ json: { pixiv: [row], other: [] } });
+  });
+  await page.goto('/#/dashboard');
+  await expect.poll(() => reads).toBe(1);
+  await page.evaluate(() => {
+    for (let index = 0; index < 5; index++) document.dispatchEvent(new Event('visibilitychange'));
+  });
+  first.resolve();
+  await expect(page.getByTestId('port-card-ok')).toHaveText('成功 2');
+  expect(reads).toBe(2);
+});
+
+test('232 covered idle port keeps zero counts visible alongside active ports', async ({ page }) => {
+  const idle = portView(7911, { status: 'pending' });
+  idle.window.ok = 0;
+  await page.route('**/api/dashboard/ports', route => route.fulfill({
+    json: { pixiv: [idle], other: [portView(7907, { source: 'D' })] },
+  }));
+  await page.goto('/#/dashboard');
+  const line = page.getByTestId('port-card-window');
+  await expect(line).toHaveCount(2);
+  expect(await line.first().innerText()).toMatch(/近5分钟0次抓取请求.*成功 0.*网络错误 0/s);
+  await expect(line.last()).toContainText('成功 3');
+});
+
 test('224 keeps the last reliable historical counts visible while the current window is unverified', async ({ page }) => {
   const oldAt = 1700000000000;
   const unknownWindow = {

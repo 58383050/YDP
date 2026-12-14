@@ -53,11 +53,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // P 取数双身份（二审 r4 D4）：targetUid＝画师目标（profile/pages 的请求对象，来自 account 表
   // 管理记录）；authUid＝授权身份（platform_account，凭据仅用于授权与池账号隔离）。二者由
   // 调用方显式给出，不互推、不默认相等——授权身份≠画师目标是常态（登录账号≠被管理的画师）。
-  function availableLanes(accountUids) {
-    const lanes = capacity => accountUids.flatMap(accountUid => pool.detailPorts({ accountUid, capacity })
-      .map(({ port }) => ({ port, accountUid })));
-    const open = lanes(true);
-    return open.length ? open : lanes(false);
+  function pixivTask(category, accountUid, accountUids, batchCount) {
+    return { kind: 'ajax', category, tier: 'background', batchCount,
+      ...(accountUids ? { accountUids } : { accountUid }) };
   }
 
   async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids) {
@@ -70,11 +68,12 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       const key = String(id);
       if (!unique.has(key)) unique.set(key, id);
     }
-    async function fetchOne(id, accountUid) {
-      const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid, batchCount: unique.size };
+    async function fetchOne(id) {
+      const request = pixivTask('detail', authUid, detailAccountUids, unique.size);
       const r = await runObserved(pool, observe, request, (options) => client.fetchIllustPages(id, options));
       const detail = r.ok && client.fetchIllust
-        ? await runObserved(pool, observe, request, (options) => client.fetchIllust(id, options))
+        ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, null, unique.size),
+          (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
       // 准入侧据此区分「取到 0 页」与「没取到」（待定不参与版本比较、不插版本行）。
@@ -90,18 +89,14 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ? LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP : LIMITS.AJAX_CONCURRENCY_PER_PORT;
     let next = 0;
     while (next < ids.length) {
-      const lanes = detailAccountUids ? availableLanes(detailAccountUids) : [{ port: null, accountUid: authUid }];
-      for (let slot = 0; slot < width && next < ids.length; slot++) {
-        for (const { port, accountUid } of lanes) {
-          if (next === ids.length) break;
-          const key = `${port}/${slot}`;
-          if (running.has(key)) continue;
-          const index = next++;
-          running.set(key, fetchOne(ids[index], accountUid).then(record => {
-            records[index] = record;
-            running.delete(key);
-          }));
-        }
+      const lanes = detailAccountUids
+        ? pool.detailPorts({ accountUids: detailAccountUids, capacity: false }).length : 1;
+      while (next < ids.length && running.size < lanes * width) {
+        const index = next++;
+        running.set(index, fetchOne(ids[index]).then(record => {
+          records[index] = record;
+          running.delete(index);
+        }));
       }
       if (!running.size) {
         for (; next < ids.length; next++) records[next] = pRecord(ids[next], null, origin, true, null);
@@ -155,10 +150,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
   async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids } = {}) {
     if (platform === 'P') {
-      const catalogUid = detailAccountUids ? availableLanes(detailAccountUids)[0]?.accountUid ?? authUid : authUid;
       const r = await runObserved(
         pool, observe,
-        { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: catalogUid, batchCount: 0 },
+        pixivTask('catalog', authUid, detailAccountUids, 0),
         (options) => clients('P').fetchProfileAll(targetUid, options),
       );
       // 137：listReached 只由本次真实尝试的出口记录得出——端口分配失败（tried 为空）未发请求，
@@ -169,7 +163,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       });
       // 137：候选 ID 列表取得即上报（候选总数是真实事实），不等逐作品详情全部返回。
       if (onCatalog) await onCatalog(r.result.illustIds);
-      return fetchIllustRecords('P', targetUid, r.result.illustIds, catalogUid, detailAccountUids);
+      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids);
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);

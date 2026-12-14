@@ -27,6 +27,7 @@ test('B04-R4 抓取轮次后台任务经池以 background tier 共存；被压�
     const g = await pool.acquire(backgroundRoundTask()).wait;
     assert.equal(g.port, port);
     inFlight.push(g);
+    clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   }
 
   // ② 被压留置：第 4 个后台任务无可用槽 → 入队，wait 不兑现、不被拒绝/丢失/改判失败。

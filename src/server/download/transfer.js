@@ -77,6 +77,7 @@ export function createHttpTransfer({
     }
     const res = await get(task.url, {
       binary: true,
+      readErrorBody: false,
       timeoutMs,
       headers,
       egress,
@@ -87,7 +88,7 @@ export function createHttpTransfer({
       },
     });
     if (!res.ok || res.status < 200 || res.status >= 300) {
-      const error = new Error(`download_http_${res.status || res.errorKind || 'failed'}`);
+      const error = new Error(`download_http_${res.errorKind || res.status || 'failed'}`);
       const retryAfter = res.headers?.retryAfter;
       if (retryAfter) error.retryAfter = retryAfter;
       throw error;

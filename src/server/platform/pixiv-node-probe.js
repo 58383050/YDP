@@ -1,6 +1,6 @@
 import { clashRuntime } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
-import { preferPixivNodes } from './pixiv-node-ranking.js';
+import { pixivNodeTier, preferPixivNodes } from './pixiv-node-ranking.js';
 import { parseExitIp } from './exit-ip.js';
 import { LIMITS } from './limits.js';
 
@@ -31,7 +31,8 @@ export async function measureActiveNodes(initial, options) {
 
 export async function scanPixivPool(names, options) {
   const { controller, lanes } = options;
-  const pending = names.entries();
+  const pending = [...names.entries()].sort(([, left], [, right]) =>
+    pixivNodeTier(left) - pixivNodeTier(right)).values();
   const samples = [];
   async function worker({ port, listener }) {
     for (const [index, name] of pending) {

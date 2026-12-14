@@ -57,6 +57,7 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
   if (blockFirstPort) {
     for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
       blockers.push(await acquireBlocking(pool, task, FIRST));
+      now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
     }
   }
 
@@ -98,6 +99,7 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     ? {
       fetchIllustPages: async (_pid, { egress }) => {
         pages.push({ port: egress?.port ?? null });
+        now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
         for (const slot of blockers.splice(0)) slot.release();
         return { ok: false, outcome: 'http_404', pages: [] };
       },
@@ -141,10 +143,13 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     acquires,
     pages,
     setNow: (value) => { now = value; },
-    recordSuccess: () => pool.run(
-      { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
-      async () => ({ outcome: 'ok' }),
-    ),
+    async recordSuccess() {
+      await pool.run(
+        { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
+        async () => ({ outcome: 'ok' }),
+      );
+      now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
+    },
     request: () => wiring.requestCard({ workId, pageKey: 'p0' }),
     probes: () => acquires.filter((entry) => entry.onlyPort != null).map((entry) => entry.onlyPort),
   };

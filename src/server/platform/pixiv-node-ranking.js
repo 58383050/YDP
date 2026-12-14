@@ -1,14 +1,13 @@
 import { nodeAlias } from './clash-node.js';
 import { LIMITS } from './limits.js';
 
-function representatives(samples, reservedIp) {
-  const fastest = new Map();
-  for (const { name, ip, delay } of samples) {
-    if (ip === reservedIp) continue;
-    const current = fastest.get(ip);
-    if (!current || delay < current.delay) fastest.set(ip, { name, ip, delay });
-  }
-  return [...fastest.values()].sort((a, b) => a.delay - b.delay);
+export function pixivNodeTier(name) {
+  if (/gcp|google cloud/i.test(name) && /东京|東京|tokyo/i.test(name)) return 0;
+  return /首尔|首爾|seoul|서울/i.test(name) ? 1 : 2;
+}
+
+function compareNodes(left, right) {
+  return pixivNodeTier(left.name) - pixivNodeTier(right.name) || left.delay - right.delay;
 }
 
 export async function preferPixivNodes({
@@ -23,15 +22,17 @@ export async function preferPixivNodes({
   const names = [...new Set(ports.flatMap(port => initial.get(port).all))];
   if (!names.length) return plan;
   const samples = await scan(names, initial);
-  const ranked = representatives(samples, reservedIp);
-  console.info('Pixiv 节点优选', { candidates: names.length, measured: samples.length, unique: ranked.length });
+  const ranked = samples.filter(sample => sample.ip !== reservedIp).sort(compareNodes);
+  const assigned = new Set();
+  const unique = new Set(ranked.map(sample => sample.ip)).size;
+  console.info('Pixiv 节点优选', { candidates: names.length, measured: samples.length, unique });
   await beforeAssign?.();
   for (const port of ports) {
     const previous = initial.get(port).now;
     while (ranked.length && isCurrent(port)) {
       const group = (await controller.groups().catch(() => null))?.get(port);
       if (!isCurrent(port) || group?.type !== 'Selector' || group.now !== previous) break;
-      const index = ranked.findIndex(({ name }) => group.all.includes(name));
+      const index = ranked.findIndex(({ name, ip }) => !assigned.has(ip) && group.all.includes(name));
       if (index < 0) break;
       const [{ name, ip }] = ranked.splice(index, 1);
       async function rollback() {
@@ -46,6 +47,7 @@ export async function preferPixivNodes({
         if (name !== previous) await controller.select(port, name);
         if (isCurrent(port) && (!verify || await verify(port, item))) {
           plan.set(port, item);
+          assigned.add(ip);
           break;
         }
       } catch {

@@ -143,7 +143,7 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
     const progress = [];
     const transfer = createHttpTransfer({ timeoutMs: 1000, onProgress: (...args) => progress.push(args) });
     const stalled = cases.find((entry) => entry.animated);
-    await assert.rejects(transfer({ id: 1, url: `${site}/${stalled.id}/original.webp` }), /download_http_200/);
+    await assert.rejects(transfer({ id: 1, url: `${site}/${stalled.id}/original.webp` }), /download_http_timeout/);
     assert.deepEqual(progress.at(-1), [1, prefixLength, animated.length]);
   });
 });

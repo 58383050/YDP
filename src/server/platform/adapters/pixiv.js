@@ -132,6 +132,9 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     // R-07：画师存在性只认 /ajax/user/<uid>?full=1；body.userId 精确匹配，专属 404 正文判查无。
     async fetchUser(uid, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/user/${encodeURIComponent(uid)}?full=1`, { cookies, egress });
+      if (res.outcome === 'http_429') {
+        return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, user: null };
+      }
       if (res.status === 0 || res.outcome === 'read_failed') {
         return { ok: false, outcome: res.outcome, user: null };
       }

@@ -73,6 +73,8 @@ test('25 A04 links the candidate and each distinct P/Y/D work from the detail re
   }
   collect(tree);
   assert.deepEqual(links, [
+    [`（#${detail.artistId}）`, `#/artist/${detail.artistId}`],
+    ['Y · 37633 · （无显示名）', 'https://yande.re/artist/show/37633'],
     [url, url],
     ['P 133614452', 'https://pixiv.net/artworks/133614452'],
     ['Y 1136180', 'https://yande.re/post/show/1136180'],
@@ -80,6 +82,23 @@ test('25 A04 links the candidate and each distinct P/Y/D work from the detail re
   ].map(([label, href]) => [label, { href, target: '_blank', rel: 'noopener noreferrer' }]));
   assert.ok(textOf(tree).includes(url + '（P 133614452、Y 1136180、D 12345）'));
   assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
+});
+
+test('1046 preview links to local artist and D/P profiles before detail arrives', () => {
+  for (const [platform, accountUid, href] of [
+    ['D', '186678', 'https://danbooru.donmai.us/artists/186678'],
+    ['P', '42', 'https://www.pixiv.net/users/42'],
+  ]) {
+    const options = loadSfc('shell/BindingCandidateDialog.vue', {
+      NotificationDialog: {}, fetchBindingCandidate: () => Promise.withResolvers().promise,
+    });
+    const preview = { artistId: 7, artistName: 'ano', platform, accountUid, displayName: 'akagi_koku' };
+    const { tree } = renderSfc(options, { candidateId: 8, preview });
+    for (const [field, url] of [['target', '#/artist/7'], ['account', href]]) {
+      const anchor = byTestId(tree, `binding-candidate-${field}`)[0].children.find(child => child.tag === 'a');
+      assert.deepEqual(anchor?.data.attrs, { href: url, target: '_blank', rel: 'noopener noreferrer' });
+    }
+  }
 });
 
 test('25 A04 feed carries a compact candidate preview without the evidence payload', async (t) => {

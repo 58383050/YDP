@@ -301,14 +301,16 @@ async function discover(options, releases) {
       // 提前确认的 P 仍须核对跨站线索，其他独立账号继续进入同一仲裁。
       const revisitPixiv = !directOnly && releases.has(id) && works.size === 1 && works.has('P');
       if (revisitPixiv) settled.delete('P');
-      const result = await collectBatches({
-        works, bound: settled, lookup: read, directOnly, pixivOnly,
-        readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
-      });
-      if (!result) return;
-      if (!directOnly && options.findDanbooru && !settled.has('D')) {
-        const linked = await danbooruBacklinks({ works, lookup: read, findDanbooru, readPixivLink, isCurrent });
-        if (!isCurrent()) return;
+      const [result, linked] = await Promise.all([
+        collectBatches({
+          works, bound: settled, lookup: read, directOnly, pixivOnly,
+          readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
+        }),
+        !directOnly && options.findDanbooru && !settled.has('D')
+          ? danbooruBacklinks({ works, lookup: read, findDanbooru, readPixivLink, isCurrent }) : null,
+      ]);
+      if (!result || !isCurrent()) return;
+      if (linked) {
         result.retry ||= linked.retry;
         if (linked.samples.length) {
           const direct = result.batches.find(batch => batch.source === 'D');

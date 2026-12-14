@@ -28,6 +28,7 @@
 //   无合资格端口返回 no_eligible_port；有资格但槽满或未到起始间隔时由 acquire 排队。
 //   冷却到期用一次性唤醒定时器，只推动既有仲裁，不改请求行为。
 import { LIMITS } from './limits.js';
+import { nextAjaxStart } from './pixiv-ajax.js';
 import { isLineFault } from './network-health.js';
 import { parseRetryAfterMs } from './failure.js';
 import { EXISTENCE_PORT_COUNT } from './port-existence.js';
@@ -62,7 +63,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         ajaxInFlight: 0,
         ajaxSlowInFlight: 0,
         lastLargeImageStart: 0,
-        lastSlowAjaxStart: 0,
+        nextAjaxStart: 0,
       };
       ports.set(port, s);
     }
@@ -142,12 +143,13 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       cooldownTimer = null;
       arbitrate();
     }, Math.max(0, next - now()));
-    cooldownTimer?.unref?.();
+    if (!waiters.some(({ task }) => task.kind === 'ajax')) cooldownTimer.unref?.();
   }
 
   function portAvailableForTask(s, task, at = now()) {
     if (!s.qualified) return false;
     if (at < s.cooldownUntil) return false;
+    if (task.accountUids && !task.accountUids.includes(s.cookieAccountUid)) return false;
     if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) {
       return task.category === 'cover' && task.usePortIdentity && Boolean(s.cookies);
     }
@@ -173,9 +175,9 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       return;
     }
     s.ajaxInFlight += 1;
+    s.nextAjaxStart = nextAjaxStart(now());
     if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
       s.ajaxSlowInFlight += 1;
-      s.lastSlowAjaxStart = now();
     }
   }
 
@@ -225,8 +227,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function earliestStart(s, task) {
     if (task.kind === 'image') return task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE
       ? s.lastLargeImageStart + LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS : 0;
-    return task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE
-      ? s.lastSlowAjaxStart + LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS : 0;
+    return s.nextAjaxStart;
   }
 
   function rankOf(waiter, at) {
@@ -249,7 +250,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   function arbitrate() {
     for (;;) {
-      if (waiters.length === 0) return;
+      if (waiters.length === 0) return scheduleCooldownWake();
       const at = now();
       let best = null;
       for (const w of waiters) {
@@ -323,24 +324,19 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       const state = ports.get(port);
       return state && eligible(state, task, at);
     });
-    const first = candidates[0];
-    if (first === undefined) return [];
-    const alternates = candidates.filter((port) => port !== first).slice(0, Math.max(0, maxPorts - 1));
-    return [first, ...alternates];
+    return candidates.slice(0, Math.max(1, maxPorts));
   }
 
   // 详情专属通道的端口清单（seq 96）：合格、未冷却、账号匹配的全部候选口；
   // 不计普通 3 槽（G102 例外），但默认只给仍有 Ajax 容量的口（F-04：不得绕过 Ajax 槽）；
   // 不在这里做换口次数上限（G101 允许用尽 8 口）。
-  function detailPorts({ accountUid = null, at = now(), capacity = true } = {}) {
+  function detailPorts({ accountUid = null, accountUids, at = now(), capacity = true } = {}) {
     const task = {
-      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, batchCount: 0,
+      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, accountUids, batchCount: 0,
     };
     return LIMITS.PORT_CANDIDATES
       .map((port) => ports.get(port))
-      .filter((state) => state && state.qualified && at >= state.cooldownUntil
-        && (accountUid == null || state.cookieAccountUid === accountUid)
-        && (!capacity || eligible(state, task, at)))
+      .filter((state) => state && (capacity ? eligible : portAvailableForTask)(state, task, at))
       .map((state) => ({ port: state.port, cookies: state.cookies }));
   }
 
@@ -390,6 +386,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         const i = waiters.indexOf(waiter);
         if (i === -1) return false;
         waiters.splice(i, 1);
+        scheduleCooldownWake();
         const err = new Error('cancelled');
         err.code = 'cancelled';
         waiter.reject(err);

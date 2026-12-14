@@ -41,6 +41,29 @@ async function emptyFolderMatch({ repo, artistId, name, readLinks, verifyPixivAc
   return miss;
 }
 
+function uniqueProfile(links) {
+  const clues = pixivClues([...links.urls, ...links.wikiUrls]);
+  return clues.length === 1 && clues[0].kind === 'account' ? clues[0] : null;
+}
+
+async function formerRecord({ repo, artistId, platform, name, readLinks, isCurrent, isDenied }) {
+  const matches = new Map();
+  for (const row of repo.listNames(artistId)) {
+    if (row.kind !== 'former' || row.is_falsified || row.name === name) continue;
+    if (!isCurrent()) return {};
+    const links = await readLinks({ platform, name: row.name });
+    if (links.retry) return { retry: true };
+    if (!links.recordId || isDenied(links.recordId)) continue;
+    const profile = uniqueProfile(links);
+    if (!profile) continue;
+    const folder = { artistId, platform, accountUid: links.recordId, displayName: row.name,
+      evidence: [{ kind: 'catalog_tag', tag: row.name }] };
+    matches.set(links.recordId, { source: platform, samples: [], results: [], sufficient: false,
+      folder, profile, formerId: row.id });
+  }
+  return { batch: matches.size === 1 ? matches.values().next().value : undefined };
+}
+
 // An exact folder name nominates a record. Only its unique P profile can corroborate
 // an independently bound owner inside the transaction. Never infer P from the name.
 export async function folderBatches({
@@ -65,10 +88,14 @@ export async function folderBatches({
     if (candidates.some(c => c.displayName === name)) return;
     const links = await readLinks({ platform, name });
     retry ||= links.retry;
+    if (isCurrent() && !links.recordId && !links.retry && !batch?.retry && !candidates.length
+      && accounts.some(account => account.platform === 'P')) {
+      const former = await formerRecord({ repo, artistId, platform, name, readLinks, isCurrent, isDenied });
+      retry ||= former.retry;
+      return former.batch;
+    }
     if (!isCurrent() || !links.recordId || isDenied(links.recordId) || candidates.some(c => c.accountUid === links.recordId)) return;
-    const clues = pixivClues([...links.urls, ...links.wikiUrls]);
-    const profile = !links.retry && !batch?.retry && !candidates.length
-      && clues.length === 1 && clues[0].kind === 'account' ? clues[0] : null;
+    const profile = !links.retry && !batch?.retry && !candidates.length ? uniqueProfile(links) : null;
     const folder = { artistId, platform, accountUid: links.recordId, displayName: name,
       evidence: [{ kind: 'catalog_tag', tag: name }, { kind: 'folder_name', name }] };
     const samples = [];
