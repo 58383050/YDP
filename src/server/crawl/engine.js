@@ -50,7 +50,9 @@ export function createEngine({
       const auth = await authorization();
       // 137/139：未发请求的失败如实保留具体原因键（不写成通用取数失败，也不冒充列表证据）。
       if (!auth) throw Object.assign(new Error('no_credential'), { reason: 'no_credential' });
-      return fetchRecords('P', account.accountUid, auth.accountUid, options);
+      return fetchRecords('P', account.accountUid, auth.accountUid, {
+        ...options, detailAccountUids: auth.detailAccountUids,
+      });
     }
     return fetchRecords(account.platform, account.accountUid, undefined, {
       catalogTag: account.catalogTag,

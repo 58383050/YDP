@@ -13,17 +13,32 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       .map((r) => r.account_uid);
   }
 
-  function pixivAuthorization() {
+  function selectAuthorization(detailAccountUids) {
     let first = null;
+    let selected = null;
     for (const accountUid of activePixivAccountUids()) {
       const cookies = login.cookiesFor('P', accountUid);
       if (!cookies) continue;
       const auth = { accountUid, cookies };
-      if (ports.hasQualifiedPort(accountUid)) return auth;
+      detailAccountUids?.push(accountUid);
+      if (!selected && ports.hasQualifiedPort(accountUid)) {
+        if (!detailAccountUids) return auth;
+        selected = auth;
+      }
       // 端口尚未核验时仍需提供登录身份，供绑定补捞触发资格核验。
       first ??= auth;
     }
-    return first;
+    return selected ?? first;
+  }
+
+  function pixivAuthorization() {
+    return selectAuthorization();
+  }
+
+  function crawlAuthorization() {
+    const detailAccountUids = [];
+    const auth = selectAuthorization(detailAccountUids);
+    return auth && { ...auth, detailAccountUids };
   }
 
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
@@ -71,11 +86,11 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   async function readyPixivAuthorization() {
     // 扫描期间原口仍可用。重排撤销资格后，等本轮核验完成再选择授权账号。
     if (portRefresh) {
-      const current = pixivAuthorization();
+      const current = crawlAuthorization();
       if (current && ports.hasQualifiedPort(current.accountUid)) return current;
       await portRefresh;
     }
-    return pixivAuthorization();
+    return crawlAuthorization();
   }
 
   function prepareStartupPorts(observeExits, signal, onAvailable) {

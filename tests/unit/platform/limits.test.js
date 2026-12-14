@@ -30,11 +30,11 @@ test('819(1)(2) 取值与后发例外原文一一对应，不另立第二套数�
   // R09-IMAGE-SHARED-03：「八口均可用时图片传输理论槽总数最多24」
   assert.equal(LIMITS.THEORETICAL_SLOT_CAP, 24);
   assert.equal(LIMITS.THEORETICAL_SLOT_CAP, LIMITS.PORT_CANDIDATES.length * LIMITS.IMAGE_SLOTS_PER_PORT);
-  // R09-PORT-01：「每出口常规Ajax最多3个在途、>100批次slow最多2个重叠和间隔1.8秒」
+  // R09-PORT-01，慢批间隔按 2026-12-14 裁定。
   assert.equal(LIMITS.AJAX_CONCURRENCY_PER_PORT, 3);
   assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_SIZE, 100);
   assert.equal(LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP, 2);
-  assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS, 1800);
+  assert.equal(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS, 1600);
   // R09-PORT-01：「>150图片批次起始间隔至少1秒」
   assert.equal(LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE, 150);
   assert.equal(LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS, 1000);
@@ -76,6 +76,6 @@ test('821(1) 限速/退避秒数 0 命中：GM-196 无新造数值，冷却时�
     Object.values(LIMITS)
       .filter((v) => typeof v === 'number')
       .sort((a, b) => a - b),
-    [2, 3, 3, 4, 24, 100, 150, 1000, 1800],
+    [2, 3, 3, 4, 24, 100, 150, 1000, 1600],
   );
 });

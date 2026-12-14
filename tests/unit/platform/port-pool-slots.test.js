@@ -114,12 +114,12 @@ test('93(5) >150 图片大批次同口起始间隔≥1秒；非大批次不受�
   g3.release();
 });
 
-test('93(5) Ajax 慢批（>100）：2 重叠、起始间隔 1.8 秒；常规 3 在途', async () => {
+test('93(5) Ajax 慢批（>100）：2 重叠、起始间隔 1.6 秒；常规 3 在途', async () => {
   const clock = fakeClock();
   const pool = createPortPool({ now: clock.now });
   pool.setQualification(7911, FULL);
   const s1 = await granted(pool.acquire(ajax({ batchCount: 101 })));
-  // 起始间隔 1.8s 满足后第 2 路才可授予（2 重叠 ≠ 可同时起始）
+  // 起始间隔满足后第 2 路才可授予（2 重叠 ≠ 可同时起始）
   clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   const s2 = await granted(pool.acquire(ajax({ batchCount: 101 })));
   assert.deepEqual([s1.port, s2.port], [7911, 7911]); // 2 重叠成立
@@ -128,7 +128,7 @@ test('93(5) Ajax 慢批（>100）：2 重叠、起始间隔 1.8 秒；常规 3 �
   s3.wait.then(() => {
     resolved = true;
   });
-  clock.advance(1799);
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS - 1);
   pool.setQualification(7911, FULL);
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(resolved, false); // 重叠满（s1/s2 在途）且间隔未满：不授予
@@ -136,7 +136,7 @@ test('93(5) Ajax 慢批（>100）：2 重叠、起始间隔 1.8 秒；常规 3 �
   await new Promise((r) => setTimeout(r, 10));
   assert.equal(resolved, false); // 间隔未满仍不授予
   clock.advance(1);
-  pool.setQualification(7911, FULL); // 间隔满 1.8s：仲裁放行
+  pool.setQualification(7911, FULL);
   assert.equal((await s3.wait).port, 7911);
   (await s3.wait).release();
   s2.release();
