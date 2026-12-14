@@ -9,6 +9,13 @@ export function createPortObservationRepository({ db, one, all, run }) {
     return { ...row, detail: row.detail_json == null ? null : JSON.parse(row.detail_json) };
   }
 
+  // 先按口取最后写入的行号，再按主键回表。入选条件与取最新后才能判断的有效性分开。
+  function latestIds(where = '') {
+    // 无筛选时 (port, ts) 覆盖查询。其余条件都要读正文，顺序读避免按端口逐行随机回表。
+    const scan = where ? 'NOT INDEXED' : '';
+    return `SELECT MAX(id) FROM port_observation ${scan} ${where} GROUP BY port`;
+  }
+
   return {
     appendPortObservation({ port, ts, kind, outcome, status = null, nodeRef = null, exitIp = null, verified = 0, detail = null }) {
       const info = run(
@@ -76,20 +83,19 @@ export function createPortObservationRepository({ db, one, all, run }) {
     latestObservationPerPort() {
       const rows = all(
         `SELECT o.* FROM port_observation o
-          WHERE o.id = (SELECT MAX(p.id) FROM port_observation p WHERE p.port = o.port)
+          WHERE o.id IN (${latestIds()})
           ORDER BY o.port`,
       ).map(decodePortRow);
       return new Map(rows.map((r) => [r.port, r]));
     },
     // 235：历史展示取最后已知名称。239：资格只认本运行最近一次出口检查，缺失显式撤销旧事实。
     latestNodeRefPerPort({ since, collectionId } = {}) {
-      const selection = since == null ? 'p.node_ref IS NOT NULL' : `p.kind = 'exit-check' AND p.ts >= ?
-        AND json_extract(p.detail_json, '$.collectionId') = ?`;
+      const selection = since == null ? 'WHERE node_ref IS NOT NULL' : `WHERE kind = 'exit-check' AND ts >= ?
+        AND json_extract(detail_json, '$.collectionId') = ?`;
       const rows = all(
         `SELECT o.port, o.node_ref FROM port_observation o
           WHERE o.node_ref IS NOT NULL
-            AND o.id = (SELECT MAX(p.id) FROM port_observation p
-                        WHERE p.port = o.port AND ${selection})
+            AND o.id IN (${latestIds(selection)})
           ORDER BY o.port`,
         ...(since == null ? [] : [since, collectionId]),
       );
@@ -97,25 +103,24 @@ export function createPortObservationRepository({ db, one, all, run }) {
     },
     // 239 端口视图：仅当最后一次出口检查验证通过，展示其出口与时间。
     latestVerifiedExitPerPort(collectionId = null) {
+      const selection = `WHERE kind = 'exit-check'
+        AND (? IS NULL OR json_extract(detail_json, '$.collectionId') = ?)`;
       const rows = all(
         `SELECT o.port, o.exit_ip, o.ts FROM port_observation o
-          WHERE o.kind = 'exit-check' AND o.verified = 1 AND o.exit_ip IS NOT NULL
-            AND o.id = (SELECT MAX(id) FROM port_observation p
-                        WHERE p.port = o.port AND p.kind = 'exit-check'
-                          AND (? IS NULL OR json_extract(p.detail_json, '$.collectionId') = ?))
+          WHERE o.verified = 1 AND o.exit_ip IS NOT NULL
+            AND o.id IN (${latestIds(selection)})
           ORDER BY o.port`, collectionId, collectionId,
       );
       return rows;
     },
     // 239 冲突证据读面：verified=0 且带冲突标记的行（展示「同 IP 已被他口占用」证据）。
     latestConflictPerPort(collectionId = null) {
+      const selection = `WHERE verified = 0 AND exit_ip IS NOT NULL
+        AND (? IS NULL OR json_extract(detail_json, '$.collectionId') = ?)
+        AND json_extract(detail_json, '$.conflictWith') IS NOT NULL`;
       return all(
         `SELECT o.port, o.exit_ip, o.ts, o.detail_json FROM port_observation o
-          WHERE o.verified = 0 AND o.exit_ip IS NOT NULL
-            AND o.id = (SELECT MAX(id) FROM port_observation p
-                        WHERE p.port = o.port AND p.verified = 0 AND p.exit_ip IS NOT NULL
-                          AND (? IS NULL OR json_extract(p.detail_json, '$.collectionId') = ?)
-                          AND json_extract(p.detail_json, '$.conflictWith') IS NOT NULL)
+          WHERE o.id IN (${latestIds(selection)})
           ORDER BY o.port`, collectionId, collectionId,
       ).map(decodePortRow);
     },

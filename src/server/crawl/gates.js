@@ -36,20 +36,23 @@ export function createGates({ repository, clock }) {
     // gate_pending；未扫完的画师作品仍是 candidate，任何回执都不入流。失败项不入流、
     // 继续自动重试；同一画师仍有失败残留时，本批 released 行如实落 partial_released。
     applySimilarity(roundId) {
+      // 同轮按来源和作品唯一。成功后移出本次集合，后续回执不会重复发布。
+      const keyOf = (source, workId) => `${source}:${workId}`;
+      const pending = new Map(repository.listWorksByState(roundId, ['gate_pending'])
+        .map(work => [keyOf(work.source, work.work_id), work]));
       const released = [];
       for (const receipt of repository.listLatestPairReceipts()) {
-        const work = repository
-          .listWorksByState(roundId, ['gate_pending'])
-          .find((w) => w.source === receipt.source && w.work_id === receipt.workId);
-        if (!work || !receipt.similarityOk) continue; // 未过门槛不入流（620/636）
+        if (!receipt.similarityOk) continue;
+        const key = keyOf(receipt.source, receipt.workId);
+        const work = pending.get(key);
+        if (!work) continue;
         repository.setWorkReleaseState(work.id, 'released');
+        pending.delete(key);
         released.push(work);
       }
       // 637：只有同一画师自己的相似度失败残留才构成「部分发布」；
       // 其他画师仍在扫描不把已发布作品误标 partial（CLOSING-27）。
-      const blockedArtists = new Set(
-        repository.listWorksByState(roundId, ['gate_pending']).map((work) => work.artist_id),
-      );
+      const blockedArtists = new Set(Array.from(pending.values(), work => work.artist_id));
       for (const work of released) {
         if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released');
       }
