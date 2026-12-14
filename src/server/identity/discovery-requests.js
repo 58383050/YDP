@@ -21,6 +21,7 @@ export function createDiscoveryRequests(options) {
 
   return (batchCount, isCurrent) => {
     const authors = new Map();
+    const pixivChecks = new Map();
     const retry = new Set();
     const request = (site, run) => enqueue(site, async () => {
       if (!isCurrent()) return { outcome: 'cancelled', candidates: [] };
@@ -28,6 +29,16 @@ export function createDiscoveryRequests(options) {
       if (result.retry) retry.add(site);
       return result;
     });
+    // 同一画师的不同站点记录可指向同一账号或短链。只在本次 visit 内共享，
+    // 后续重试重新经过队列和授权检查。P 队列串行，读写缓存均在出队时进行。
+    function checkPixiv(key, run) {
+      return request('P', async () => {
+        if (pixivChecks.has(key)) return pixivChecks.get(key);
+        const result = await run();
+        pixivChecks.set(key, result);
+        return result;
+      });
+    }
     function read(work) {
       const site = work.source;
       const key = site + ':' + work.id;
@@ -49,8 +60,8 @@ export function createDiscoveryRequests(options) {
       read,
       readArtistLinks: record => request(record.platform, () => options.readArtistLinks(record)),
       folderPosts: (site, ...args) => request(site, () => options.folderPosts(site, ...args)),
-      verifyPixivAccount: (...args) => request('P', () => options.verifyPixivAccount(...args)),
-      readPixivLink: url => request('P', () => options.readPixivLink(url)),
+      verifyPixivAccount: uid => checkPixiv('user:' + uid, () => options.verifyPixivAccount(uid, isCurrent)),
+      readPixivLink: url => checkPixiv('link:' + url, () => options.readPixivLink(url)),
       findYande: (...args) => request('Y', () => options.findYande(...args)),
       readYandeImage: url => request('Y', () => options.readYandeImage(url)),
       waitForRetry: attempt => Promise.race([...retry].map(site => resume(site, attempt))),

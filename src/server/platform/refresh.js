@@ -92,26 +92,39 @@ export function createStartupRefresh({
     }
     if (r.ok) {
       const illustIds = r.result.illustIds;
-      governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds });
       const prevIds = new Set(previous?.value?.illustIds ?? []);
-      const newIds = illustIds.filter((id) => !prevIds.has(id));
+      const pending = new Set(previous?.value?.pendingIds);
+      let newWorks = 0;
+      const toFetch = illustIds.filter(id => {
+        if (prevIds.has(id)) return pending.has(id);
+        newWorks++;
+        return true;
+      });
       let admitted = 0;
-      if (newIds.length > 0) {
+      const pendingIds = [];
+      if (toFetch.length > 0) {
         // 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。
-        const newRecords = await records.fetchIllustRecords('P', uid, newIds, auth.accountUid);
+        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid);
         const result = await backfill.runBackfill('P', async () => newRecords);
         admitted = result.total;
+        for (const record of newRecords) {
+          if (!record.basicDetail || (record.pagesTotal != null && record.pagesComplete < record.pagesTotal)) {
+            pendingIds.push(record.sourcePid);
+          }
+        }
       }
+      // 目录已核验与逐件取数分开。下次在线目录仍含待补 PID 才重取，不在本轮绕过冷却。
+      governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds, ...(pendingIds.length && { pendingIds }) });
       publish({
         type: 'refresh_check_completed',
         platform: 'P',
         accountUid: uid,
         total: illustIds.length,
-        newWorks: newIds.length,
+        newWorks,
         admitted,
         at: now(),
       });
-      return { ok: true, total: illustIds.length, newWorks: newIds.length };
+      return { ok: true, total: illustIds.length, newWorks };
     }
     if (r.outcome === 'requires_login') {
       return { ok: false, reason: 'requires_login', retryable: false };

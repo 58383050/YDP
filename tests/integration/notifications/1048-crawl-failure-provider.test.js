@@ -46,11 +46,18 @@ test('B08-1054 N04_OPEN_CRAWL_CHAIN 生产引擎连续失败回队后 B04 仍在
     repository: crawlRepo,
     scheduler,
     clock,
+    // 第二轮把失败任务重新排队后，用导入闸停在下一次认领之前，观察仍开放的故障链。
+    isImportPending: () => {
+      const current = crawlRepo.getTask(task.id);
+      return current.status === 'queued' && current.fail_count === 2;
+    },
     accountsOf: () => [{ platform: 'Y', accountUid: 'fixture' }],
     fetchRecords: async () => {
       throw new Error('connection');
     },
   });
+  await engine.runTasks();
+  assert.equal(crawlRepo.getTask(task.id).status, 'failed_retryable');
   await engine.runTasks();
   assert.equal(crawlRepo.getTask(task.id).status, 'queued');
   const failures = crawlRepo.listTaskEvents(task.id).filter((event) => event.kind === 'failure');

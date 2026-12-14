@@ -16,14 +16,16 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     && Number.isInteger(page.height) && page.height > 0;
 
   function pRecord(illustId, pages, origin, pagesPending, detail) {
+    let complete = 0;
     const record = {
       source: 'P',
       sourcePid: String(illustId),
       // work_source.origin_url＝作品链接（P 权威页号由 pages 响应逐页建行承载，§2.2(b)）。
       originUrl: `${origin}/artworks/${illustId}`,
-      pages: pagesPending ? null : pages.map((p) => ({
-        resolution: p.width != null && p.height != null ? `${p.width}x${p.height}` : null,
-      })),
+      pages: pagesPending ? null : pages.map((p) => {
+        if (pageComplete(p)) complete++;
+        return { resolution: p.width != null && p.height != null ? `${p.width}x${p.height}` : null };
+      }),
     };
     if (pagesPending) record.pagesPending = true;
     // 203（MP03=C）：基本详情与逐页必要信息分开计数——基本详情成立不等于图片页完整，
@@ -35,7 +37,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ? detail.pageCount
       : null;
     record.basicDetail = detail != null;
-    record.pagesComplete = pagesPending ? null : pages.filter(pageComplete).length;
+    record.pagesComplete = pagesPending ? null : complete;
     record.pagesTotal = pagesPending ? null : declaredPages;
     record.onlineValidDetail = record.basicDetail && !pagesPending
       && declaredPages != null && declaredPages === pages.length && pages.length > 0
@@ -53,8 +55,13 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const client = clients('P');
     const { origin } = client;
     const records = [];
+    const unique = new Map();
     for (const id of illustIds) {
-      const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid: authUid, batchCount: 0 };
+      const key = String(id);
+      if (!unique.has(key)) unique.set(key, id);
+    }
+    const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid: authUid, batchCount: unique.size };
+    for (const id of unique.values()) {
       const r = await runObserved(pool, observe, request, (options) => client.fetchIllustPages(id, options));
       const detail = r.ok && client.fetchIllust
         ? await runObserved(pool, observe, request, (options) => client.fetchIllust(id, options))

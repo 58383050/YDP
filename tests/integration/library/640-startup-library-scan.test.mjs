@@ -285,11 +285,16 @@ test('640 an earlier nonmatch does not suppress a later verified folder match', 
   });
   await services.rescan();
   const requests = [];
+  const danbooru = [];
   const job = createStartupArtistRename({
     identityRepo,
     library: services,
     exists: async ({ name }) => ({ verdict: 'present', name }),
-    resolveNames: async ({ workId }) => {
+    resolveNames: async ({ source, workId }) => {
+      if (source === 'D') {
+        danbooru.push(workId);
+        return { ok: true, names: [{ source, name: 'correct-artist' }] };
+      }
       requests.push(workId);
       return {
         ok: true,
@@ -301,4 +306,5 @@ test('640 an earlier nonmatch does not suppress a later verified folder match', 
 
   assert.deepEqual(await job.run(), { renamed: 0, skipped: [] });
   assert.deepEqual(requests, ['101', '102']);
+  assert.deepEqual(danbooru, ['103']);
 });

@@ -8,8 +8,8 @@
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
 import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
-import { artistTagLinkOf, isPixivHost, workLinkOf } from '../platform/source-url.js';
-import { artistNamesFromTagMap } from './work-artist.js';
+import { artistTagLinkOf, confirmedPixivWork, isPixivHost, pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
+import { artistNamesFromTagMap, danbooruArtistNames } from './work-artist.js';
 import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
 
 const TRANSPORT_OUTCOMES = new Set(['timeout', 'connection', 'read_failed', 'wrong_endpoint']);
@@ -75,14 +75,17 @@ async function resolveReference({ source, workId, name }, clientFor, input, veri
 
 // 主页输入：一次提交一次取页（C12）；失败如实返回 unreachable，不重试。
 // ok 只表示读完响应：404/403/challenge 不是可信终点，不得据此取身份（F-01）。
-async function resolveHomepage(input, { baseUrl, url, clientFor, fetchGet }) {
-  const submitted = parseHomepageUrl(url.href, baseUrl || url.origin);
+async function resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet }) {
   const res = await fetchGet(url.href);
   if (!res.ok) return { outcome: 'unreachable', candidates: [] };
   if (res.status < 200 || res.status >= 300) return UNCERTAIN;
   if (res.headers?.cfMitigated === 'challenge') return UNCERTAIN;
+  const lead = submitted === null && pixivShortLinkOf(url.href);
+  if (lead) {
+    const work = confirmedPixivWork(lead, res.finalUrl);
+    return work ? resolveReference(work, clientFor, input) : UNCERTAIN;
+  }
   const parsed = parseHomepageUrl(res.finalUrl, baseUrl || url.origin);
-  // 短链（/i/<PID>）的终点是作品页：可信 2xx 终点已取得，按作品链接转入作者查询（F-01）。
   // 主页输入跳到作品页不是短链形态：入口约束（含显式 accountUid）不得被终点覆盖（F-08）。
   if (parsed === null) {
     if (submitted !== null) return UNCERTAIN;
@@ -261,7 +264,7 @@ async function resolveNamedWork(platform, workId, client, verification) {
   const res = await requestMetadata(verification, (options) =>
     client.fetchPost(workId, verification ? { ...options, verifyId: true } : options));
   if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
-  const names = String(res.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
+  const names = danbooruArtistNames(res.work?.artistTag);
   const found = await resolveNames({
     platform,
     names,
@@ -284,11 +287,12 @@ async function resolveNamedArtist(platform, name, client) {
 export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor, fetchGet = httpGet, verifyWork } = {}) {
   if (input.url !== undefined) {
     const url = asCandidateUrl(input.url);
-    if (parseHomepageUrl(url.href, baseUrl || url.origin) === null) {
+    const submitted = parseHomepageUrl(url.href, baseUrl || url.origin);
+    if (submitted === null) {
       const reference = artistTagLinkOf(url) ?? workLinkOf(url.href);
       if (reference !== null) return resolveReference(reference, clientFor, input);
     }
-    return resolveHomepage(input, { baseUrl, url, clientFor, fetchGet });
+    return resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet });
   }
   if (input.text !== undefined) {
     const id = parseIdentifyId(singleString(input.text, 'identify_input_required'));

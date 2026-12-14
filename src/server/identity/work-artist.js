@@ -14,6 +14,11 @@ export function artistNamesFromTagMap(tags) {
   return Object.entries(tags).filter(([, kind]) => kind === 'artist').map(([name]) => name);
 }
 
+// D 的 tag_string_artist 按首次出现顺序保留原始拼写，重复署名不增加作者数。
+export function danbooruArtistNames(artistTag) {
+  return [...new Set(String(artistTag ?? '').match(/\S+/g))];
+}
+
 export async function resolveWorkArtist({ source, workId, clientFor, egress, observations }) {
   const client = clientFor?.(source);
   if (!client) return failed();
@@ -65,7 +70,7 @@ export async function resolveWorkArtist({ source, workId, clientFor, egress, obs
     if (!result?.ok) return failed();
     // Danbooru 的 tag_string_artist 是空白分隔的标签表；两个及以上画师标签＝无法唯一确定，
     // 与 Y 的 artist 标签表同一条判定，不取首条。
-    const names = String(result.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
+    const names = danbooruArtistNames(result.work?.artistTag);
     if (names.length > 1) return { ok: false, reason: 'artist_uncertain' };
     if (names.length === 0) return failed();
     return { ok: true, name: names[0] };

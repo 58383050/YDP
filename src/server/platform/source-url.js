@@ -258,3 +258,9 @@ export function pixivShortLinkOf(input) {
   return artwork?.lead ? { url: url.href, workId: artwork.pid } : null;
 }
 
+// 调用方先核验响应状态。作品短链只能由同一 PID 的 Pixiv 作品或图片终点确认。
+export function confirmedPixivWork(lead, finalUrl) {
+  const work = workLinkOf(finalUrl);
+  return work?.source === 'P' && work.workId === lead.workId ? work : null;
+}
+

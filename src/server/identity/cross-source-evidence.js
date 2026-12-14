@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { contentKeyOfBytes } from '../library/content-key.js';
 import { isAnimatable } from '../image/format.js';
-import { pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
+import { confirmedPixivWork, pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
 
 async function readPixivBacklink(originUrl, readPixivLink) {
   const direct = workLinkOf(originUrl);
@@ -9,10 +9,9 @@ async function readPixivBacklink(originUrl, readPixivLink) {
   const lead = pixivShortLinkOf(originUrl);
   if (!lead) return { id: null, retry: false };
   const { finalUrl, ok, retry } = await readPixivLink(lead.url);
-  const work = workLinkOf(finalUrl);
   // 404/挑战/登录受限等非成功终点不是可信证据；与手动识别路径一致，保留未确认（F-04）。
-  const matches = ok && work?.source === 'P' && work.workId === lead.workId;
-  return { id: matches ? work.workId : null, retry };
+  const work = ok ? confirmedPixivWork(lead, finalUrl) : null;
+  return { id: work?.workId ?? null, retry };
 }
 
 export async function pixivBacklinks({ groups, lookup, readPixivLink, isCurrent }) {
@@ -68,7 +67,8 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   let retry = false;
   const samples = pixiv.backlinkSamples ?? pixiv.samples;
   // Y 待办即使初样未命中也按 PID 补查。普通扫描仍需先有线索，额外作品不上传搜图。
-  const remaining = pixiv.all.filter(work => !samples.includes(work));
+  const sampled = new Set(samples);
+  const remaining = pixiv.all.filter(work => !sampled.has(work));
   const unmatched = [];
   async function collect(anchor, linkedIds) {
     const ids = linkedIds.size ? linkedIds : new Set(await searchYandeImages(anchor));
@@ -93,7 +93,7 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
     }
   }
   for (const anchor of [...samples, ...remaining]) {
-    const extra = !samples.includes(anchor);
+    const extra = !sampled.has(anchor);
     if (extra && ((!pairs.length && !pixiv.backlinkSamples) || enoughBacklinks(pairs))) break;
     if (!isCurrent()) break;
     const found = await findYande(anchor.id, isCurrent);
@@ -138,12 +138,20 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
 export function independentWorkCount(pairs) {
   const parents = new Map();
   function root(key) {
-    while (parents.has(key)) key = parents.get(key);
+    while (parents.has(key)) {
+      const parent = parents.get(key);
+      if (parents.has(parent)) parents.set(key, parents.get(parent));
+      key = parent;
+    }
     return key;
   }
   for (const { anchor, target } of pairs) {
     if (!anchor) continue; // 画师页作品链接只有目标 PID，仍参与下方按目标去重。
-    const sourceRoot = root(anchor.contentKey ? `hash:${anchor.contentKey}` : `work:${anchor.source}:${anchor.id}`);
+    const sourceRoot = root(`work:${anchor.source}:${anchor.id}`);
+    if (anchor.contentKey) {
+      const hashRoot = root(`hash:${anchor.contentKey}`);
+      if (hashRoot !== sourceRoot) parents.set(hashRoot, sourceRoot);
+    }
     const targetRoot = root(`target:${target.id}`);
     if (sourceRoot !== targetRoot) parents.set(targetRoot, sourceRoot);
   }

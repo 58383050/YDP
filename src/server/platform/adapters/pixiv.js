@@ -1,5 +1,5 @@
 // Pixiv 适配器（§11 行 5 目录与新鲜性取数面）：真实 ajax 协议——
-// GET /ajax/user/:uid/profile/all → { body: { illustIds: [...] } }（作品目录）；
+// GET /ajax/user/:uid/profile/all → 插画、漫画 PID 索引或 illustIds 列表（作品目录）；
 // GET /ajax/user/:uid/profile → { body: { ... 画师元数据 } }；
 // GET /ajax/illust/:id → { body: { id, userId, tags: { tags: [{ tag }] }, ... } }（元数据，604/609）；
 // GET /ajax/illust/:id/pages → { body: [{ urls: { original }, width, height }] }（页，§2.2(b) P 权威页号）。
@@ -15,6 +15,25 @@ import { outcomeFromResponse } from '../failure.js';
 
 const PIXIV_ORIGIN = 'https://www.pixiv.net';
 const DISALLOWED_COVER_URL_RE = /(?:thumb_mini|square1200|custom-thumb)/i;
+
+// 空目录是有效结果，缺失或损坏的目录不能替换上次成功的查新基线。
+function profileIds(body) {
+  const indices = [body?.illusts, body?.manga].filter(index => index !== undefined);
+  if (indices.some(index => !index || typeof index !== 'object' || (Array.isArray(index) && index.length))) {
+    return null;
+  }
+  const list = body?.illustIds;
+  if (list === undefined ? !indices.length : !Array.isArray(list)) return null;
+  const ids = new Set();
+  for (const group of [list ?? [], ...indices.map(Object.keys)]) {
+    for (const id of group) {
+      if (typeof id !== 'string' && !Number.isSafeInteger(id)) return null;
+      if (!/^[1-9]\d*$/.test(id)) return null;
+      ids.add(String(id));
+    }
+  }
+  return [...ids];
+}
 
 // 2026-11-26 硬要求：P 站封面必须保持原图比例（优先 urls.small 即 c/540x540_70/img-master/..._master1200.jpg，
 // 回退 regular → original，绝不使用 square1200 / thumb_mini / custom-thumb 1:1 裁切图）。
@@ -81,7 +100,8 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     async fetchProfileAll(uid, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/user/${uid}/profile/all`, { cookies, egress });
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, illustIds: [] };
-      const ids = Array.isArray(res.body?.illustIds) ? res.body.illustIds.map(String) : [];
+      const ids = res.error === true ? null : profileIds(res.body);
+      if (!ids) return { ok: false, outcome: 'read_failed', illustIds: [] };
       return { ok: true, outcome: res.outcome, illustIds: ids };
     },
     // 画师元数据（GET /ajax/user/:uid/profile，§11 行 5）——其消费面（画师元数据域）接线时落此方法

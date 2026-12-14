@@ -2,6 +2,7 @@ import path from 'node:path';
 import { requireCandidate } from './account-guard.js';
 import { createArtistFromIdentification, denyCandidate, LOCAL_WORK_EVIDENCE } from './binding.js';
 import { creditIndex } from './coop-credits.js';
+import { danbooruArtistNames } from './work-artist.js';
 import { conflict } from '../errors.js';
 import { parseFileWork, parseImageName, toFolderName } from '../library/naming.js';
 import { withSplitFolder } from '../library/split-folder.js';
@@ -16,7 +17,7 @@ async function readCredits(client, source, id) {
   const result = source === 'Y' ? await client.fetchPostTags({ id, ...options }) : await client.fetchPost(id, options);
   if (!result.ok) throw conflict('artist_tags_unavailable');
   if (source === 'Y') return { tags:result.orderedTags, types:result.tags, origin:result.work.originUrl };
-  const tags = result.work.artistTag.split(/\s+/).filter(Boolean);
+  const tags = danbooruArtistNames(result.work.artistTag);
   return { tags, types:Object.fromEntries(tags.map(tag => [tag,'artist'])), origin:result.work.originUrl };
 }
 

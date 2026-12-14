@@ -63,7 +63,7 @@ async function collectLinkCandidates({ records, readArtistLinks, lookup, verifyP
     for (const clue of pixivClues([...(links.urls ?? []), ...(links.wikiUrls ?? [])])) {
       if (!isCurrent()) return null;
       if (clue.kind === 'account') {
-        const checked = await verifyPixivAccount(clue.uid, isCurrent);
+        const checked = await verifyPixivAccount(clue.uid);
         if (!isCurrent()) return null;
         if (checked?.retry) retry = true;
         if (!checked?.ok) continue;
