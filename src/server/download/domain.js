@@ -10,6 +10,7 @@ import { createDeferredRequests } from './deferred-request.js';
 import { createHttpTransfer } from './transfer.js';
 import { createOriginalSink } from './writer.js';
 import { assertOriginalAdmission, assertOriginalFileAdmission } from './size-admission.js';
+import { archiveArtistName } from '../identity/names.js';
 import { createCardResolver } from './card-resolver.js';
 import { createRedownload } from './redownload.js';
 import { freeNameOf } from './occupancy.js';
@@ -77,7 +78,7 @@ export function createDownloadDomain({
       priority: createPriorityResolver(db),
       clients,
       session: usableSession,
-      artistNameOf: (artistId) => identityRepo.currentName(artistId),
+      artistNameOf: (artistId) => archiveArtistName(identityRepo, artistId),
       versionIdOf: ({ workId, source, sourcePid, pageKey }) =>
       versions.versionIdBefore({ workId, source, sourcePid, pageKey }),
       versionIdOfResponse: ({ workId, source, sourcePid, pageKey, width, height }) =>

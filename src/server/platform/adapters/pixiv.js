@@ -47,7 +47,7 @@ function pickProportionalCoverUrl(urls) {
   return null;
 }
 
-export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
+export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery } = {}) {
   async function getJson(path, { cookies, egress } = {}) {
     const res = await httpGet(`${origin}${path}`, {
       timeoutMs: 10000,
@@ -98,6 +98,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     origin,
     // 作品目录（90/594 补扫取数面）：返回 illustId 列表。
     async fetchProfileAll(uid, { cookies, egress } = {}) {
+      if (gallery) return gallery(uid, egress);
       const res = await getJson(`/ajax/user/${uid}/profile/all`, { cookies, egress });
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, illustIds: [] };
       const ids = res.error === true ? null : profileIds(res.body);

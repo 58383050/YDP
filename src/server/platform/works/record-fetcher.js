@@ -58,7 +58,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ...(accountUids ? { accountUids } : { accountUid }) };
   }
 
-  async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids) {
+  async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids, galleryWorks) {
     if (platform !== 'P') throw new Error(`illust_records_only_for_P:${platform}`);
     const client = clients('P');
     const { origin } = client;
@@ -69,15 +69,17 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       if (!unique.has(key)) unique.set(key, id);
     }
     async function fetchOne(id) {
+      const captured = galleryWorks?.get(String(id));
+      if (captured?.pageCount === 1) return pRecord(id, captured.pages, origin, false, captured);
       const request = pixivTask('detail', authUid, detailAccountUids, unique.size);
       const r = await runObserved(pool, observe, request, (options) => client.fetchIllustPages(id, options));
-      const detail = r.ok && client.fetchIllust
+      const detail = !captured && r.ok && client.fetchIllust
         ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, null, unique.size),
           (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
       // 准入侧据此区分「取到 0 页」与「没取到」（待定不参与版本比较、不插版本行）。
-      const illust = detail?.ok ? detail.result.illust : null;
+      const illust = captured ?? (detail?.ok ? detail.result.illust : null);
       const record = pRecord(id, r.ok ? r.result.pages : null, origin, !r.ok, illust);
       if (record.tags === undefined && r.ok && r.result.tags !== undefined) record.tags = r.result.tags;
       return record;
@@ -163,7 +165,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       });
       // 137：候选 ID 列表取得即上报（候选总数是真实事实），不等逐作品详情全部返回。
       if (onCatalog) await onCatalog(r.result.illustIds);
-      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids);
+      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks);
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);
@@ -173,7 +175,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       : { tags: catalogTag ?? targetUid };
     const options = { ...catalog, egress: catalogEgress(platform) };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
-    if (platform === 'D' || platform === 'Y') options.fullCatalog = true;
+    options.fullCatalog = true;
     const res = await enqueue(platform, () => client.fetchPosts(options));
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));

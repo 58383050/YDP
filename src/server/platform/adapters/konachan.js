@@ -14,6 +14,6 @@ export function fixedOriginFor(source) {
   return source === 'K' ? KONACHAN_ORIGIN : null;
 }
 
-export function createKonachanClient({ headers } = {}) {
-  return createMoebooruClient({ origin: KONACHAN_ORIGIN, headers });
+export function createKonachanClient({ headers, gallery } = {}) {
+  return createMoebooruClient({ origin: KONACHAN_ORIGIN, headers, gallery });
 }

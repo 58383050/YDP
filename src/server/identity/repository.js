@@ -1,6 +1,7 @@
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
+import { createSourceNames } from './source-names.js';
 import { createCandidateReads } from './candidate-reads.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
@@ -32,15 +33,12 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
   const { getCandidate, listArtistCandidates } = createCandidateReads(db);
   const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
-  // 来源名 id 映射，键统一小写；存量大小写共存时取小写键（现行写法的键）。读写两侧同经此处。
-  function sourceNameIds(artistId) {
-    const stored = JSON.parse(one('SELECT source_names FROM artist WHERE id = ?', artistId).source_names);
-    const ids = {};
-    for (const [key, id] of Object.entries(stored)) {
-      const lower = key.toLowerCase();
-      if (key === lower || !Object.hasOwn(stored, lower)) ids[lower] = id;
-    }
-    return ids;
+  function managedFolderName(artistId) {
+    return one('SELECT rel_path FROM artist_folder WHERE artist_id = ?', artistId)?.rel_path ?? null;
+  }
+
+  function candidateEvidence(artistId, evidence) {
+    return JSON.stringify(evidence.filter(item => item.kind !== 'folder_name' || item.name === managedFolderName(artistId)));
   }
 
   const repository = {
@@ -120,30 +118,10 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       if (existing) return existing.id;
       return repository.addName({ artistId, name, source });
     },
-    // 来源名键一律小写（绑定入口提交的平台值是大写）；别名行的 source 出处保持原值。
-    // [选择] U2：apply 路径 REPLACE 全部键，快照缺席的键即清空为「该来源当前名为空」。
-    setSourceNames(artistId, snapshot) {
-      const next = {};
-      for (const [key, name] of Object.entries(snapshot)) {
-        next[key.toLowerCase()] = repository.ensureName(artistId, name, key);
-      }
-      run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(next), artistId);
-    },
-    // rename / writeBinding 共用：单键 MERGE，只覆盖该来源，其余键保持不变。
-    setSourceName(artistId, source, name) {
-      const current = sourceNameIds(artistId);
-      current[source.toLowerCase()] = repository.ensureName(artistId, name, source);
-      run('UPDATE artist SET source_names = ? WHERE id = ?', JSON.stringify(current), artistId);
-    },
-    // [选择] U2：唯一权威读取；排除证伪行、不排除 former；缺失/证伪为 null。
-    currentSourceNames(artistId) {
-      const out = { ywiki: null, y: null, d: null, p: null };
-      for (const [key, id] of Object.entries(sourceNameIds(artistId))) {
-        const row = repository.getName(id);
-        if (row && !row.is_falsified) out[key] = row.name;
-      }
-      return out;
-    },
+    managedFolderName,
+    ...createSourceNames({ one, run,
+      ensureName: (...args) => repository.ensureName(...args), getName: id => repository.getName(id),
+    }),
     // 515/541：标准名取名所依的名称来源序。
     nameSourceOrder() {
       return priority.orderFor('name');
@@ -335,7 +313,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
         platform,
         accountUid,
         displayName,
-        JSON.stringify(evidence),
+        candidateEvidence(artistId, evidence),
       );
       return Number(info.lastInsertRowid);
     },
@@ -343,7 +321,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       run(
         'UPDATE binding_candidate SET display_name = ?, evidence = ? WHERE id = ?',
         displayName,
-        JSON.stringify(evidence),
+        candidateEvidence(getCandidate(id).artist_id, evidence),
         id,
       );
     },

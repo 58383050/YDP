@@ -34,7 +34,7 @@ function postTagFacts(post) {
   return { artistTag, tags, ...(entries.length ? { tagTypes: Object.fromEntries(entries) } : {}) };
 }
 
-export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {}) {
+export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, gallery } = {}) {
   async function getJson(path, egress) {
     const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
@@ -61,10 +61,12 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
       }
       if (tags) q.set('tags', tags);
       q.set('limit', String(limit));
+      const fromGallery = gallery && !/^pixiv:\d+$/.test(tags) && (fullCatalog || /^id:\d+$/.test(tags));
       const list = [];
       let boundary = Infinity;
       for (;;) {
-        const res = await getJson(`/posts.json?${q}`, egress);
+        const res = fromGallery ? await gallery(tags, egress) : await getJson(`/posts.json?${q}`, egress);
+
         if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
         if (!Array.isArray(res.body)) return { ok: false, outcome: 'read_failed', works: [] };
         // 135：目录页任一条目没有正整数作品 id＝本轮无法证明目录已取全，不得写库或报遍历结束。
@@ -75,7 +77,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
           if (fullCatalog && sourcePid === null) return { ok: false, outcome: 'read_failed', works: [] };
           list.push({ post, sourcePid });
         }
-        if (!fullCatalog || res.body.length < limit) break;
+        if (fromGallery || !fullCatalog || res.body.length < limit) break;
         // Danbooru's before-ID cursor avoids the numbered-page limit.
         // 正整数身份已由上一段逐条保证，这里只判分页游标必须严格变小。
         const oldest = Number(list.at(-1).sourcePid);

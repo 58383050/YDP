@@ -1,0 +1,73 @@
+import { proxyUrlOf } from './proxy-egress.js';
+import { auxiliaryEgressOf } from './egress-ports.js';
+import { workIdOf } from './adapters/booru-work-id.js';
+import { isImageFileName } from '../library/naming.js';
+
+function pixivPage(groups, id, row, uid) {
+  if (String(row.user?.id) !== String(uid) || !Number.isSafeInteger(row.count) ||
+      !Number.isSafeInteger(row.num) || row.num < 0 || row.num >= row.count) {
+    throw new Error('invalid_pixiv_page');
+  }
+  const work = groups.get(id) ?? { pages: new Map(), pageCount: row.count, tags: row.tags };
+  const prior = work.pages.get(row.num);
+  if (work.pageCount !== row.count || (prior && prior.originUrl !== row.file_url)) {
+    throw new Error('conflicting_pixiv_page');
+  }
+  work.pages.set(row.num, { originUrl: row.file_url,
+    width: row.count === 1 ? row.width : null, height: row.count === 1 ? row.height : null });
+  groups.set(id, work);
+}
+
+function galleryUrl(source, origin, target) {
+  if (source === 'P') return origin + '/users/' + encodeURIComponent(target) + '/artworks';
+  const query = new URLSearchParams({ tags: target });
+  return origin + (source === 'D' ? '/posts?' : '/post?') + query;
+}
+
+export function createGalleryCatalog(extract, source, origin) {
+  const pending = new Map();
+  return function catalog(target, egress = auxiliaryEgressOf(source)) {
+    const url = galleryUrl(source, origin, target);
+    const proxy = egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
+    const key = JSON.stringify([url, proxy]);
+    if (!pending.has(key)) {
+      pending.set(key, collect(target, url, proxy).finally(() => pending.delete(key)));
+    }
+    return pending.get(key);
+  };
+
+  async function collect(target, url, proxy) {
+    const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
+    const groups = new Map();
+    try {
+      for await (const row of extract({ url, proxy })) {
+        const id = workIdOf(row.id);
+        const file = URL.parse(row.file_url);
+        if (!id || !file || !['https:', 'http:'].includes(file.protocol)) throw new Error('invalid_gallery_row');
+        if (requested && id !== requested) throw new Error('wrong_gallery_post');
+        if ([row.preview_url, row.sample_url, row.preview_file_url].includes(row.file_url)) {
+          throw new Error('gallery_preview');
+        }
+        if (!isImageFileName(file.pathname)) {
+          if (requested) throw new Error('gallery_not_image');
+          continue;
+        }
+        if (source === 'P') {
+          if (!file.pathname.startsWith('/img-original/')) throw new Error('pixiv_not_original');
+          pixivPage(groups, id, row, target);
+        } else {
+          if (groups.has(id) && groups.get(id).file_url !== row.file_url) throw new Error('conflicting_post');
+          groups.set(id, row);
+        }
+      }
+      if (source !== 'P') return { ok: true, outcome: 'ok', body: [...groups.values()] };
+      for (const work of groups.values()) {
+        if (work.pages.size !== work.pageCount) throw new Error('missing_pixiv_page');
+        work.pages = Array.from({ length: work.pageCount }, (_, index) => work.pages.get(index));
+      }
+      return { ok: true, outcome: 'ok', illustIds: [...groups.keys()], galleryWorks: groups };
+    } catch (error) {
+      return { ok: false, outcome: error.outcome ?? 'read_failed' };
+    }
+  }
+}

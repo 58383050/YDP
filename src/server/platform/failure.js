@@ -36,6 +36,7 @@ export function classifyOutcome(outcome) {
     // 946/R-05 第 1 点：同批／同运行没有真实成功请求，确认前置条件不成立——按暂时失败等复查。
     'no_batch_success',
     'requires_login',
+    'gallery_unavailable',
     'scan_missing', // 607：重扫缺项 ≠ 永久删除
   ]);
   if (outcome === 'source_confirmed_deleted' || outcome === 'artist_confirmed_absent') return 'permanent';

@@ -24,6 +24,15 @@ export function toPostedAtMs(raw, unit) {
 
 // Y 标签分类（include_tags）：响应可能给字符串、名字数组，或名字→类型对象；
 // 查询级 tags 表用于给字符串/数组补类型，不把未出现在本条作品里的标签并入。
+function galleryTagTypes(post) {
+  const types = {};
+  for (const [key, value] of Object.entries(post)) {
+    if (!key.startsWith('tags_') || typeof value !== 'string') continue;
+    for (const tag of value.split(/\s+/)) types[tag] = key.slice(5);
+  }
+  return types;
+}
+
 function tagFactsOf(rawTags, queryTypes) {
   const typesFrom = (names) => {
     if (!queryTypes || typeof queryTypes !== 'object') return {};
@@ -52,7 +61,7 @@ function tagFactsOf(rawTags, queryTypes) {
   return { tags: [], tagTypes: {} };
 }
 
-export function createMoebooruClient({ origin, headers }) {
+export function createMoebooruClient({ origin, headers, gallery }) {
   async function getJson(path, egress) {
     const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
@@ -75,6 +84,7 @@ export function createMoebooruClient({ origin, headers }) {
       // 非目录查询保持单页行为与既有请求形状。
       // 每页作品连同该页 tags 分类表一起收集：分页不得用末页分类覆盖前面页的归属
       //（GM-209 seq 604 / GM-309 seq 609：真实标签分类随作品出料，缺失不冒充 general）。
+      const fromGallery = gallery && (fullCatalog || /^id:\d+$/.test(tags));
       const entries = [];
       const seen = new Set();
       let shape = 'array';
@@ -86,7 +96,8 @@ export function createMoebooruClient({ origin, headers }) {
         if (tags) q.set('tags', tags);
         if (startPage != null || fullCatalog) q.set('page', String(page));
         q.set('limit', String(limit));
-        const res = await getJson(`/post.json?${q}`, egress);
+        const res = fromGallery ? await gallery(tags, egress) : await getJson(`/post.json?${q}`, egress);
+
         if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, works: [] };
         // api_version=2&include_tags=1 的正文是 {posts,tags}；旧式/假站点仍可能直接给数组。
         // 正文既非数组也无 posts 数组＝协议不兼容；空数组是合法协议下的空结果，两者不得混为一谈。
@@ -115,10 +126,10 @@ export function createMoebooruClient({ origin, headers }) {
             if (seen.has(sourcePid)) continue;
             seen.add(sourcePid);
           }
-          fresh.push({ post, types: pageTypes, sourcePid });
+          fresh.push({ post, types: fromGallery ? galleryTagTypes(post) : pageTypes, sourcePid });
         }
         entries.push(...fresh);
-        if (!fullCatalog || list.length < limit) break;
+        if (fromGallery || !fullCatalog || list.length < limit) break;
         if (fresh.length === 0) return { ok: false, outcome: 'read_failed', works: [] };
       }
       // 作品身份只认正整数 id：缺 id / null 不得字符串化成 'null'/'undefined' 冒充身份；

@@ -258,7 +258,7 @@ test('R7 旧重试回填不得覆盖更新的用户点击档位与角度', async
 
   await timers.shift()();
   const task = f.repo.listTasks()[0];
-  assert.equal(task.target_rel_path, '画师甲/4/yande.re 33.jpg');
+  assert.equal(task.target_rel_path, '画师甲/4/yande.re 33 画师甲.jpg');
   assert.equal(task.angle, 180);
 });
 
@@ -378,7 +378,7 @@ test('R7 迟到首次点击与重建等待行后的旧 400 重试均不覆盖或
   assert.equal((await pOld).reason, 'source_deferred');
   await timers.shift()();
   const task = f.repo.listTasks()[0];
-  assert.equal(task.target_rel_path, '画师甲/4/yande.re 224.jpg');
+  assert.equal(task.target_rel_path, '画师甲/4/yande.re 224 画师甲.jpg');
   assert.equal(task.angle, 180);
 
   // 行释放再重建时 revision 单调递增，旧 400 重试不得误删新等待行
@@ -458,6 +458,6 @@ test('R7 后台等待自动重试不得凭定时器触发时间抢占在途的�
   assert.equal(f.repo.getDeferred(first), null);
   const tasks = f.repo.listTasks();
   assert.equal(tasks.length, 1);
-  assert.equal(tasks[0].target_rel_path, '画师甲/4/yande.re 225.jpg');
+  assert.equal(tasks[0].target_rel_path, '画师甲/4/yande.re 225 画师甲.jpg');
   assert.equal(tasks[0].angle, 180);
 });

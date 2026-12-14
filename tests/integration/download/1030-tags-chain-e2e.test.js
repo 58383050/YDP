@@ -41,7 +41,7 @@ test('1030 tags 参数链端到端：card→service→admission→task 目标路
   assert.equal(result.created, true, 'Y 站 tags 卡片应建任务');
   assert.equal(
     result.task.target_rel_path,
-    '画师甲/yande.re 1063243 banana_oekaki blue_archive halo utazumi_sakurako wet.png',
+    '画师甲/yande.re 1063243 画师甲 banana_oekaki blue_archive halo utazumi_sakurako wet.png',
     '目标路径须含完整标签表',
   );
 });

@@ -102,9 +102,10 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return withTransaction(db, () => {
       const existing = getMeta(workId);
       const types = {};
-      if (tags !== undefined && tagTypes && typeof tagTypes === 'object') {
+      const classes = tagTypes ?? (existing?.meta_source === source ? parseTags(existing.tags_json).types : null);
+      if (tags !== undefined && classes) {
         for (const tag of tags) {
-          if (typeof tagTypes[tag] === 'string' && tagTypes[tag] !== '') types[tag] = tagTypes[tag];
+          if (typeof classes[tag] === 'string' && classes[tag] !== '') types[tag] = classes[tag];
         }
       }
       const next = {

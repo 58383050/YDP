@@ -1,25 +1,16 @@
-// 1030：正式下载文件名逐站核实，不套统一模板。
-// 目录名唯一走既有 library/naming.js#toFolderName（592 的真实图库约定），本文件不另立目录规则。
-// P 原件只定义源 URL 的 PID/页（冻结件 L6368—6369）；本地名「原件未定义」→
-// [选择] <pid> p<n> <画师名>.<ext>，替代方案省略页段会在多页作品相撞。
-// Y 原件的下载名为「hostname id tags」（冻结件 L2357、L8401、L9791）；
-// 2026-11-25 用户裁定本地正式名 = yande.re <yid> <tags...>.<ext>，tags 按标签表保留。
-// D 原件只给 domain/id/尺寸名基（冻结件 L5779—L5782、L6355—L6356）；
-// 真实图库样本保留 D_ 前缀（tests/unit/library/naming.test.js:75）→
-// [选择] D_<id> <画师名>.<ext>，替代方案裸 id 会与 Y 同号相撞。
 import {
   buildYandereFileName, dedupeName, toFolderName,
 } from '../library/naming.js';
 
-// 用户 2026-11-25 裁定：Y 站正式下载名 = yande.re <yid> <tags...>.<ext>（无标签不留尾随空格）。
-// [选择] 自定义 Booru 实例（G-CAND-94）：原件未给该站命名；沿用 Y 的「站点 编号 标签」形态，
-// 取实例主机（含端口）＋编号＋画师名，跨站同号不相撞。替代方案＝裸编号（与 P/Y/D 相撞）。
 export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], ext }) {
   const artist = toFolderName(String(artistName)).localName;
   const pid = String(sourcePid);
   const extension = String(ext).toLowerCase();
   if (source === 'p') return `${pid} p${pageIndex} ${artist}.${extension}`;
-  if (source === 'y') return buildYandereFileName({ work: pid, tags, ext: extension });
+  if (source === 'y') {
+    const labels = tags.filter(tag => toFolderName(tag).localName !== artist);
+    return buildYandereFileName({ work: pid, tags: [artist, ...labels], ext: extension });
+  }
   if (source === 'd') return `D_${pid} ${artist}.${extension}`;
   if (host) return `${toFolderName(host).localName} ${pid} ${artist}.${extension}`;
   return null;

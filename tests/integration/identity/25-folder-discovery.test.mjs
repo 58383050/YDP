@@ -34,6 +34,27 @@ test('25 cached profile aliases and verified P URLs avoid both source searches',
   }
 });
 
+test('25 cached profile survives the next discovery and cannot bind a different P owner', async t => {
+  let pages = 0;
+  const app = await fixture(t, () => [200, []], {
+    async fetchGet(raw) {
+      pages++;
+      const rows = [1, 2].map(uid => ({ id: uid, name: 'tag_' + uid, other_names: ['alias_' + uid],
+        urls: ['https://www.pixiv.net/users/' + uid] }));
+      return { status: 200, headers: {}, body: JSON.stringify(rows), finalUrl: raw };
+    },
+    records: { async findDanbooru() { return { ok: true, works: [] }; } },
+  });
+  for (const [uid, bytes] of [[1, A], [2, B], [3, C]]) {
+    const name = uid === 3 ? 'tag_2' : 'alias_' + uid;
+    const id = (await app.seed({ [name]: { [`${uid} p0 a.jpg`]: bytes } }))[name];
+    writeBinding(app.repo, { artistId: id, platform: 'P', accountUid: String(uid) });
+    await app.run(id);
+    assert.equal(app.repo.listAccounts(id).length, uid === 3 ? 1 : 3);
+  }
+  assert.equal(pages, 2);
+});
+
 test('25 #457 folder evidence follows the actual directory, never an account name', async t => {
   const app = await fixture(t, () => [404, {}]);
   const artistId = (await app.seed({ '4kebidayo': {} }))['4kebidayo'];

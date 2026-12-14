@@ -156,7 +156,7 @@ export function createDownloadUnitService({
       tags: resolved.tags ?? [],
       pageIndex,
       tier: card.tier,
-      folder: archiveFolderOf(card),
+      folder: archiveFolderOf(card) ?? libraryRepo.getFolder(resolved.artistId)?.rel_path,
     });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,

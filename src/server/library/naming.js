@@ -29,8 +29,14 @@ const Y_DEDUPE_MARK = /--dup-(\d+)$/;
 
 // Y 站正式文件名的唯一构造处；下载命名、改名与解析均调用本处文法。
 export function buildYandereFileName({ work, tags = [], ext }) {
-  const rest = [String(work), ...tags.map((tag) => toFolderName(String(tag)).localName)].join(' ');
-  return `yande.re ${rest}.${String(ext).toLowerCase()}`;
+  let stem = 'yande.re ' + work;
+  const suffix = '.' + String(ext).toLowerCase();
+  for (const [index, tag] of tags.entries()) {
+    const label = toFolderName(tag).localName;
+    if (index && stem.length + label.length + suffix.length + 1 > 240) break;
+    stem += ' ' + label;
+  }
+  return stem + suffix;
 }
 
 // 图片文件识别的唯一出处：用于把「看起来是图片但无法可靠归属」的文件（573）
@@ -45,15 +51,20 @@ export function toFolderName(sourceName) {
   const name = String(sourceName);
   const replacements = [];
   let localName = '';
+  const trailing = name.search(/[. ]+$/);
   for (let i = 0; i < name.length; i += 1) {
     const ch = name[i];
-    const mapped = ILLEGAL_CHAR_MAP[ch];
+    const mapped = name.charCodeAt(i) < 32 || (trailing >= 0 && i >= trailing) ? '_' : ILLEGAL_CHAR_MAP[ch];
     if (mapped === undefined) {
       localName += ch;
     } else {
       replacements.push({ from: ch, to: mapped, at: i });
       localName += mapped;
     }
+  }
+  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(localName)) {
+    localName = '_' + localName;
+    replacements.unshift({ from: '', to: '_', at: 0 });
   }
   return { sourceName: name, localName, replacements };
 }
@@ -176,18 +187,18 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
     // Y 文法：画师名是标签之一；合法标签即使带 -N 也不能按去重后缀猜身份。
     // 旧名只存在于目录、标签表未带旧名时，按目录身份把标准名补进标签表首位。
     const tags = parsed.tags ?? [];
-    const suffix = Y_DEDUPE_MARK.exec(fileName)?.[0] ?? '';
+
     const idx = tags.findIndex((tag) => olds.has(tag));
     if (idx !== -1 && tags[idx] === localName) return null;
     let next;
     if (idx === -1) {
-      if (tags.length !== 0 || !olds.has(localName)) return null;
+      if (tags.length && oldNames.length) return null;
       next = [localName, ...tags];
     } else {
       next = tags.slice();
       next[idx] = localName;
     }
-    return `${buildYandereFileName({ work: parsed.work, tags: next, ext: parsed.ext }).slice(0, -(parsed.ext.length + 1))}${suffix}.${parsed.ext}`;
+    return buildYandereFileName({ work: parsed.work, tags: next, ext: parsed.ext });
   }
 
   const head = `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;

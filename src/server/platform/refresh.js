@@ -104,7 +104,7 @@ export function createStartupRefresh({
       const pendingIds = [];
       if (toFetch.length > 0) {
         // 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。
-        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid);
+        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid, undefined, r.result.galleryWorks);
         const result = await backfill.runBackfill('P', async () => newRecords);
         admitted = result.total;
         for (const record of newRecords) {

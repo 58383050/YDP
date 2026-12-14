@@ -6,7 +6,10 @@ import { createMoebooruClient } from '../platform/adapters/yandere.js';
 import { createDanbooruClient } from '../platform/adapters/danbooru.js';
 import { createKonachanClient, fixedOriginFor } from '../platform/adapters/konachan.js';
 
-export function createPlatformClientFactory(db) {
+import { createGalleryCatalog } from '../platform/gallery-catalog.js';
+import { extractGallery } from '../platform/gallery-process.js';
+
+export function createPlatformClientFactory(db, extract = extractGallery) {
   const clients = new Map();
   const statement = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?');
   const stateStatement = db.prepare('SELECT state, target_domain FROM source_adapter WHERE source = ?');
@@ -23,17 +26,20 @@ export function createPlatformClientFactory(db) {
     // 验收通过后同一来源立即能构造；目标域变更也不会复用旧客户端。
     const key = `${source}|${origin ?? ''}|${state ?? ''}`;
     if (clients.has(key)) return clients.get(key);
+    const supported = ['https://yande.re', 'https://danbooru.donmai.us', 'https://www.pixiv.net',
+      'https://konachan.com', 'https://www.sakugabooru.com', 'https://sakugabooru.com'];
+    const gallery = supported.includes(origin) ? createGalleryCatalog(extract, source, origin) : null;
     let client = null;
-    if (source === 'P') client = createPixivClient(origin ? { origin } : {});
-    else if (source === 'D') client = createDanbooruClient(origin ? { origin } : {});
+    if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery });
+    else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery });
     // G-CAND-09（seq 9）：K 的目标域固定为 konachan.com，不读取可被改写的备用域，
     // 也不在失败时静默切换其它域名；解析仍复用 Moebooru 单一实现（konachan.js）。
-    else if (source === 'K') client = createKonachanClient();
-    else if (source === 'Y') client = createMoebooruClient(origin ? { origin } : {});
+    else if (source === 'K') client = createKonachanClient({ gallery });
+    else if (source === 'Y') client = createMoebooruClient({ origin, gallery });
     else if (state === 'active' && origin) {
       // seq 88：自定义 Booru 实例验收通过后 active，才按登记的实例 origin 建客户端；
       // 未验收/已关闭/未登记来源不构造，避免把候选站点当成已支持。
-      client = createMoebooruClient({ origin });
+      client = createMoebooruClient({ origin, gallery });
     }
     if (client != null) clients.set(key, client);
     return client;

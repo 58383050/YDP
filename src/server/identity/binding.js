@@ -3,7 +3,7 @@
 // 所有写表调用都经 identity/repository.js；本文件是唯一的绑定写入实现点。
 import { badRequest } from '../errors.js';
 import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';
-import { initializeStandardName, renamePlatformAccount } from './names.js';
+import { initializeStandardName, renamePlatformAccount, syncBoundName } from './names.js';
 import { detectConflicts } from './conflicts.js';
 
 // [选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：
@@ -127,7 +127,8 @@ export function writeBinding(repo, input) {
       const fromArtistId = manual.artist_id;
       repo.addEvent('binding_reassigned', `account:${manual.id}`, `from:${fromArtistId} to:${artistId}`);
       repo.reassignAccount(manual.id, artistId, 'manual');
-      repo.setSourceName(artistId, platform, manual.display_name);
+      syncBoundName(repo, fromArtistId, platform);
+      syncBoundName(repo, artistId, platform);
       rebalanceArtist(repo, fromArtistId);
       afterBind(repo, artistId, manualConfirmation);
       return {
@@ -148,7 +149,8 @@ export function writeBinding(repo, input) {
       // 538：仅人工操作可改写既有绑定（人工覆盖自动）。
       const fromArtistId = auto.artist_id;
       repo.reassignAccount(auto.id, artistId, 'manual');
-      repo.setSourceName(artistId, platform, auto.display_name);
+      if (fromArtistId !== artistId) syncBoundName(repo, fromArtistId, platform);
+      syncBoundName(repo, artistId, platform);
       rebalanceArtist(repo, fromArtistId);
       afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${auto.id}`, 'manual_override');
@@ -161,10 +163,10 @@ export function writeBinding(repo, input) {
     }
 
     const accountId = repo.addAccount({ artistId, platform, accountUid, displayName, origin, evidence });
-    repo.setSourceName(artistId, platform, displayName);
     if (evidence.some(item => item.kind === EXACT_FOLDER && item.wiki)) {
       repo.setSourceName(artistId, 'ywiki', displayName);
     }
+    syncBoundName(repo, artistId, platform);
     // 裁定五：写入完成即按本次键判定（addAccount 后、afterBind 之前），随响应返回。
     const keyConflicts = detectConflicts(repo, { platform, accountUid });
     if (origin === 'manual') {
@@ -293,6 +295,7 @@ export function unbindAccount(repo, accountId) {
     const account = repo.getAccount(accountId);
     if (!account) return { removed: false, artistId: null };
     repo.deleteAccount(accountId);
+    syncBoundName(repo, account.artist_id, account.platform);
     const remaining = rebalanceArtist(repo, account.artist_id);
     repo.recordBindingRemoval(accountId, account.artist_id, account.platform);
     return {
@@ -320,6 +323,7 @@ export function archiveAccount(repo, accountId, { confirmed = false } = {}) {
     const account = requireAccount(repo, accountId);
     if (!confirmed) throw badRequest('archive_requires_confirmation');
     repo.updateAccount(accountId, { status: 'archived' });
+    syncBoundName(repo, account.artist_id, account.platform);
     rebalanceArtist(repo, account.artist_id);
     repo.addEvent('archive_confirmed', `account:${accountId}`, `artist:${account.artist_id}`);
     return {
@@ -334,6 +338,7 @@ export function restoreAccount(repo, accountId) {
   return repo.transaction(() => {
     const account = requireAccount(repo, accountId);
     repo.updateAccount(accountId, { status: 'active' });
+    syncBoundName(repo, account.artist_id, account.platform);
     repo.setAccountFirstFullDone(accountId, 0);
     rebalanceArtist(repo, account.artist_id, { restored: true });
     repo.addEvent('archive_restored', `account:${accountId}`, `artist:${account.artist_id}`);

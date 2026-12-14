@@ -3,7 +3,7 @@
 import { requireAccount, requireName } from './account-guard.js';
 import { baseOrder } from '../platform/priority.js';
 
-const nameKeys = (order) => ['ywiki', ...order.map((source) => source.toLowerCase())];
+const nameKeys = (order) => ['ywiki', 'y', ...order.filter(source => source !== 'Y').map(source => source.toLowerCase())];
 
 // 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
 const RENAME_EVENT = 'artist_renamed';
@@ -14,6 +14,10 @@ export function resolveStandardName(names = {}, order = baseOrder('name')) {
     if (names[key]) return { name: names[key], source: key };
   }
   return { name: null, source: null };
+}
+
+export function archiveArtistName(repo, artistId) {
+  return resolveStandardName(repo.currentSourceNames(artistId), []).name ?? repo.currentName(artistId);
 }
 
 // 只补展示读值，不重算或写回 current。缺来源记录的历史绑定可从账号显示名补齐。
@@ -32,6 +36,16 @@ function recomputeStandardName(repo, artistId) {
   const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());
   if (standard.name) repo.setCurrentName(artistId, standard.name, standard.source);
   return standard;
+}
+
+export function syncBoundName(repo, artistId, platform) {
+  const accounts = repo.listAccounts(artistId).filter(account => account.platform === platform && account.status !== 'archived');
+  const next = accounts.findLast(account => account.display_name.trim());
+  repo.setSourceName(artistId, platform, next?.display_name ?? null);
+  if (platform === 'Y') {
+    if (!accounts.length) repo.setSourceName(artistId, 'ywiki', null);
+    if (!repo.managedFolderName(artistId)) recomputeStandardName(repo, artistId);
+  }
 }
 
 export function initializeStandardName(repo, artistId) {

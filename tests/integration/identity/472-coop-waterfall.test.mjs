@@ -73,7 +73,8 @@ for (const [existing,typed,target] of [[false,true,circle],[true,true,'meion'],[
   test('472 下载目录 ' + target + ' existing=' + existing + ' artistTag=' + typed, async t => {
     const f = await setup(t,{existing,typed});
     const {task} = await f.request();
-    assert.equal(task.target_rel_path,target+'/'+image);
+    const named = target === circle ? image : 'yande.re 621 meion niliu_chahui.jpg';
+    assert.equal(task.target_rel_path, target + '/' + named);
     assert.equal(task.artist_id,target===circle ? f.group : f.artist);
     f.start();
     for (let i=0; i<300 && !f.library.repo.getFile(task.artist_id,task.target_rel_path); i++) await delay(10);

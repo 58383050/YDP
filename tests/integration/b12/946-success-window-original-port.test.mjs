@@ -118,10 +118,10 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     db,
     dataDir: dir,
     library: {
-      repo: { listFiles: () => [], listAllFiles: () => [] },
+      repo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [] },
       pathConfig: { root: () => dir },
     },
-    identityRepo: { listArtists: () => [{ id: 1 }], currentName: () => '画师甲' },
+    identityRepo: { listArtists: () => [{ id: 1 }], currentSourceNames: () => ({}), currentName: () => '画师甲' },
     waterfallOf: () => waterfall,
     clients,
     clock,
