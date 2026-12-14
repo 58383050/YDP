@@ -60,6 +60,7 @@ test('810 全局侧栏经实际 GET 客户端渲染 A01 徽标与完成卡，离
   });
   const stub = (name) => ({ name, props: ['unit'], render: (h) => h('div') });
   const options = loadSfc('shell/NotificationSidebar.vue', {
+    document: new EventTarget(),
     exceptionNewCard: () => null,
     requestPanelLocate: () => 0,
     tokens: { layout: {} },

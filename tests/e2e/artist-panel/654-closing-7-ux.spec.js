@@ -7,7 +7,6 @@ import { fakePlatform835, pointAdaptersAt } from '../../unit/b12/_835-platform.j
 
 for (const { name, id, edge, inside } of [
   { name: '左缘画师', id: 'artist-panel', edge: 0, inside: 150 },
-  { name: '右缘通知', id: 'notification-panel', edge: 1199, inside: 1050 },
 ]) {
   for (const [exit, x, y] of [['回到内容区', 600, 130], ['上移离开触发区', edge, 63]]) {
     test(`654 ${name}触发后直接${exit}，400ms 后收起`, async ({ page }, testInfo) => {
@@ -53,6 +52,56 @@ for (const { name, id, edge, inside } of [
     }
   });
 }
+
+test.describe('654 右缘通知', () => {
+  test.use({ viewport: { width: 1200, height: 800 } });
+  let env;
+  test.beforeEach(async ({ page }) => {
+    env = await startWaterfallEnv();
+    await page.goto(env.baseUrl);
+    await expect(page.getByTestId('notification-handle')).toBeVisible();
+  });
+  test.afterEach(async () => { await env.close(); });
+
+  test('顶栏、中段和底角贴边均可呼出，Esc 后可再次呼出', async ({ page }) => {
+    const panel = page.getByTestId('notification-panel');
+    for (const y of [1, 210, 799]) {
+      await page.mouse.move(600, y);
+      await page.mouse.move(1197, y);
+      await expect(panel).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(panel).toHaveCount(0);
+    }
+  });
+
+  test('移出、失焦、栏内点击保持展开，点击外部收起', async ({ page }) => {
+    const panel = page.getByTestId('notification-panel');
+    await page.getByTestId('notification-handle').press('Enter');
+    await panel.getByText('通知', { exact: true }).click();
+    await page.getByTestId('notification-close').focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByTestId('notification-close')).not.toBeFocused();
+    await page.mouse.move(600, 240);
+    await page.waitForTimeout(500);
+    await expect(panel).toBeVisible();
+    await page.mouse.click(600, 240);
+    await expect(panel).toHaveCount(0);
+  });
+
+  test('第一次 Esc 只收通知，第二次退出仪表盘', async ({ page }) => {
+    await page.goto(env.baseUrl + '/#/dashboard');
+    const dashboard = page.getByTestId('dashboard-page');
+    await expect(dashboard).toBeVisible();
+    await page.mouse.move(1199, 180);
+    const panel = page.getByTestId('notification-panel');
+    await expect(panel).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(dashboard).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dashboard).toHaveCount(0);
+  });
+});
 
 test('654 空库及已有库可导入配置目录，并从本地作品号反查画师', async ({ page }, testInfo) => {
   const cleanup = [];

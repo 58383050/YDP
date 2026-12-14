@@ -11,9 +11,10 @@ import { loadSfc, renderSfc, byTestId, componentsOf, textOf, styleRules } from '
 const tokens = { layout: { panelWidthPx: 500, appBarHeightPx: 48, autoCloseDelayMs: 400 } };
 const props = { panel: { artists: [] }, subscribeSimilarity: () => {} };
 
-function sidebar(ui) {
+function sidebar(ui, document) {
   const stub = (name) => ({ name, render: (h) => h('div') });
   return loadSfc('shell/NotificationSidebar.vue', {
+    document,
     exceptionNewCard: () => null,
     requestPanelLocate: () => 0,
     tokens,
@@ -46,6 +47,41 @@ const model = () => applyCards(
   { visibleKeys: [] },
 );
 const uiOf = (patch) => ({ expanded: false, model: model(), visibleKeys: [], revision: 0, ...patch });
+
+test('1059 通知栏不因移出收起，只响应栏外点击', () => {
+  const ui = uiOf({ expanded: true });
+  const { tree, vm } = renderSfc(sidebar(ui), props);
+  vm.tracker = { stop() {} };
+  assert.equal(tree.data.on?.mouseleave, undefined);
+  const child = {};
+  vm.$el = { contains: target => target === child };
+  vm.onDocumentClick({ target: child });
+  assert.equal(ui.expanded, true);
+  vm.onDocumentClick({ target: {} });
+  assert.equal(ui.expanded, false);
+});
+
+test('1059 只消费展开时未处理的 Esc，模态优先，收起后让下一次 Esc 通过', () => {
+  const ui = uiOf({ expanded: true });
+  let modal = {};
+  const { vm } = renderSfc(sidebar(ui, { querySelector: () => modal }), props);
+  vm.tracker = { stop() {} };
+  const press = (key, handled = false) => {
+    const event = new Event('keydown', { cancelable: true });
+    event.key = key;
+    if (handled) event.preventDefault();
+    vm.onDocumentKeydown(event);
+    return event.defaultPrevented;
+  };
+  assert.equal(press('Escape'), false);
+  modal = null;
+  press('Escape', true);
+  assert.equal(press('Enter'), false);
+  assert.equal(ui.expanded, true);
+  assert.equal(press('Escape'), true);
+  assert.equal(ui.expanded, false);
+  assert.equal(press('Escape'), false);
+});
 
 test('B08-1059 重要区与普通区同在一个滚动容器内，重要区在前', () => {
   const { tree } = renderSfc(sidebar(uiOf({ expanded: true })), props);

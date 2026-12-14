@@ -20,6 +20,7 @@ function fixture(t, { selected = [] } = {}) {
     artistId, roundId, status: 'completed', completedSeq: roundId, reordered: true, clusters: [],
   });
   const options = loadSfc('shell/NotificationSidebar.vue', {
+    document: new EventTarget(),
     exceptionNewCard: () => null,
     requestPanelLocate: () => 0,
     tokens: { layout: {} },

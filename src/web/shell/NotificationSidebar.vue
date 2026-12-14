@@ -1,7 +1,7 @@
 <template>
-  <!-- F13 右侧通知边栏（seq 1055—1059）：视口右缘与把手均可展开，移开收起，不挤压图库。
+  <!-- F13 右侧通知边栏（seq 1055—1059）：右缘与把手均可展开，栏外点击或 Esc 收起。
        重要区与普通区在同一个滚动内容流里自然滚动。会话态在 store.notificationsUi（重启即空）。 -->
-  <div class="nf" data-testid="notification-sidebar" @mouseenter="cancelCollapse" @mouseleave="scheduleCollapse">
+  <div class="nf" data-testid="notification-sidebar">
     <button
       v-if="!ui.expanded"
       type="button"
@@ -198,11 +198,12 @@ export default {
   created() {
     this.requested = 0;
     this.applied = 0;
-    this.leaveTimer = null;
     this.locateSeq = 0;
     this.exceptionCheckSeq = 0;
   },
   mounted() {
+    document.addEventListener('click', this.onDocumentClick, true);
+    document.addEventListener('keydown', this.onDocumentKeydown);
     this.tracker = createVisibilityTracker({ Observer: window.IntersectionObserver, onChange: this.onVisible });
     this.similarity = createSimilarityNotifications({
       readRound: fetchSimilarityRound,
@@ -224,7 +225,8 @@ export default {
     this.unsubscribeSimilarity();
     this.similarityConnection = null;
     this.similarity.invalidateReads();
-    clearTimeout(this.leaveTimer);
+    document.removeEventListener('click', this.onDocumentClick, true);
+    document.removeEventListener('keydown', this.onDocumentKeydown);
     this.tracker.stop();
   },
   methods: {
@@ -364,16 +366,18 @@ export default {
       this.load(); // [选择] 展开时补取一次：登录失效等事实没有对应的推送事件
     },
     collapse() {
-      this.cancelCollapse();
       setNotificationsUi({ expanded: false });
     },
-    cancelCollapse() {
-      clearTimeout(this.leaveTimer);
+    onDocumentClick(event) {
+      if (this.ui.expanded && !this.$el.contains(event.target)) this.collapse();
     },
-    scheduleCollapse() {
-      if (!this.ui.expanded) return;
-      this.cancelCollapse();
-      this.leaveTimer = setTimeout(this.collapse, L.autoCloseDelayMs);
+    onDocumentKeydown(event) {
+      if (!this.ui.expanded || event.key !== 'Escape' || event.defaultPrevented) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      // document 冒泡早于仪表盘的 window 监听，一次按键只交给当前层。
+      event.preventDefault();
+      event.stopPropagation();
+      this.collapse();
     },
     toggleUnit(key) {
       setNotificationsUi({ model: toggleGroup(this.ui.model, key) });
