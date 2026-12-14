@@ -260,11 +260,14 @@ async function discover(options, releases) {
       const lifetime = identityRepo.getArtistLifetime(id);
       const pendingRows = queued.has(id)
         ? identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending') : [];
-      const works = await localWorks(libraryRepo.listFiles(id), { pending: pendingRows });
-      if (!works.size && !artistRecords(identityRepo, id).length) continue;
+      const files = libraryRepo.listFiles(id);
+      const works = await localWorks(files, { pending: pendingRows });
+      const emptyName = !files.some(file => file.present) && !identityRepo.countAccounts(id)
+        && libraryRepo.getFolder(id)?.rel_path;
+      if (!works.size && !emptyName && !artistRecords(identityRepo, id).length) continue;
       // [选择] 待办之后先完成零绑定目录的跨站核验，尽早释放首次抓取登记。
       const priority = queued.has(id) ? 0 : identityRepo.countAccounts(id) ? 2 : 1;
-      pending.push({ id, lifetime, works, priority });
+      pending.push({ id, lifetime, works, priority, emptyName });
     }
     pending.sort((a, b) => a.priority - b.priority);
     // [选择] 纯 P 零绑定初样与 Y/D 待办分开跑，按完整队列规模限速。
@@ -307,7 +310,7 @@ async function discover(options, releases) {
       let links = null;
       const single = result.batches.find(batch => batch.source === 'Y' && batch.targets?.length
         && !batch.sufficient && !batch.retry);
-      if (!directOnly && (!settled.has('P') || single)) {
+      if (!directOnly && !artist.emptyName && (!settled.has('P') || single)) {
         // Bound/pending records and this round's Y/D works are both entry points.
         const denied = identityRepo.listArtistCandidates(id).filter(row => row.status === 'denied');
         const current = batchRecords(result.batches).filter(record => !denied.some(row =>
@@ -336,13 +339,14 @@ async function discover(options, releases) {
         }));
         if (!isCurrent()) return;
       }
-      if (!directOnly && works.size) {
-        const name = libraryRepo.getFolder(id)?.rel_path;
+      if (!directOnly && (works.size || artist.emptyName)) {
+        const name = artist.emptyName || libraryRepo.getFolder(id)?.rel_path;
         const folders = await folderBatches({
           repo: identityRepo, artistId: id, name, local: result.batches, works,
-          readLinks: readArtistLinks, folderPosts, lookup: read, isCurrent,
+          readLinks: readArtistLinks, folderPosts, lookup: read, isCurrent, verifyPixivAccount,
         });
         if (!isCurrent() || libraryRepo.getFolder(id)?.rel_path !== name) return;
+        if (artist.emptyName && (identityRepo.countAccounts(id) || libraryRepo.listFiles(id).some(f => f.present))) return;
         result.retry ||= folders.retry;
         result.batches.push(...folders.batches);
       }

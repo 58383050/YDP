@@ -186,3 +186,63 @@ test('549 Y backlink to local P uses exact PID and renames for future scans', as
   assert.deepEqual(fs.readFileSync(path.join(dir,'again_(depr4447)','122800199 p0 again_(depr4447).mpkg')),B);
   assert.deepEqual(fs.readFileSync(path.join(dir,'again_(depr4447)','keep.mpkg')),A);
 });
+
+for (const mode of ['unindexed','scanned','bound','populated']) {
+  test('549 checked denial reuses ' + mode + ' directory with package and rotation', async t => {
+    const { root, library, move, deny, repo, id, original } = await setup(t);
+    const existing = '122800199 p0 haori_io.png';
+    makeFolder(root,'haori_io',mode === 'populated' ? { [existing]:A } : {});
+    if (mode !== 'unindexed') await library.rescan();
+    const target = library.repo.findFolderByRelPath('haori_io')?.artist_id;
+    if (mode === 'bound') repo.addAccount({ artistId:target, platform:'Y', accountUid:'35115',
+      displayName:'haori_io', origin:'auto', evidence:[] });
+    const dir = packages(root,library);
+    const pkg = move.replace('.png','.mpkg');
+    makeFolder(dir,'2sham/old',{[pkg]:B});
+    const { status,body } = await deny(true);
+    assert.equal(status,200,JSON.stringify(body));
+    if (target) assert.equal(body.artistId,target);
+    assert.notEqual(body.artistId,original);
+    assert.equal(repo.listArtists().length,2);
+    assert.equal(repo.getCandidate(id).status,'denied');
+    assert.deepEqual(repo.listAccounts(body.artistId).map(a => a.account_uid),['35115']);
+    assert.deepEqual(fs.readFileSync(path.join(dir,'haori_io/old',pkg)),B);
+    assert.equal(fs.readFileSync(path.join(root,'haori_io/old',move + '.rot'),'utf8'),'90');
+    assert.ok(library.repo.getFile(body.artistId,'haori_io/old/' + move));
+    if (mode === 'populated') {
+      assert.deepEqual(fs.readFileSync(path.join(root,'haori_io',existing)),A);
+      assert.ok(library.repo.getFile(target,'haori_io/' + existing));
+    }
+  });
+}
+
+test('549 checked denial preserves a directory owned by another same-site account', async t => {
+  const { root, library, move, deny, repo, id, original } = await setup(t);
+  makeFolder(root,'haori_io',{});
+  await library.rescan();
+  const target = library.repo.findFolderByRelPath('haori_io').artist_id;
+  repo.addAccount({ artistId:target, platform:'Y', accountUid:'98765',
+    displayName:'haori_io', origin:'manual', evidence:[] });
+  assert.equal((await deny(true)).status,409);
+  assert.equal(repo.getCandidate(id).status,'pending');
+  assert.deepEqual(repo.listAccounts(target).map(account => account.account_uid),['98765']);
+  assert.ok(library.repo.getFile(original,'2sham/old/' + move));
+  assert.deepEqual(fs.readFileSync(path.join(root,'2sham/old',move)),B);
+  assert.deepEqual(fs.readdirSync(path.join(root,'haori_io')),[]);
+});
+
+test('549 niliu_chahui denies Y 45022 into existing empty qys3 without matching files', async t => {
+  const { db, libraryRoot:root, services:library, identityRepo:repo, review } = libraryFixture(t);
+  for (const name of ['niliu_chahui','qys3']) makeFolder(root,name,{});
+  await library.verifyAtStartup();
+  const artistId = library.repo.findFolderByRelPath('niliu_chahui').artist_id;
+  const target = library.repo.findFolderByRelPath('qys3').artist_id;
+  const id = repo.addCandidate({artistId, platform:'Y',accountUid:'45022',displayName:'qys3',evidence:[]});
+  const base = await startServer(t,createIdentityRoutes({assignOwner:review.assignSplitOwner,repo,library,db}));
+  const result = await call(base,'/api/binding-candidates/' + id + '/deny',
+    {method:'POST',body:{createIndependentArtist:true}});
+  assert.equal(result.status,200);
+  assert.equal(result.body.artistId,target);
+  assert.equal(repo.listAccounts(target)[0].account_uid,'45022');
+  assert.equal(repo.getCandidate(id).status,'denied');
+});

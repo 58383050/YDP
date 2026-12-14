@@ -13,7 +13,8 @@ export const LOCAL_WORK_EVIDENCE = Object.freeze({
   verified: 'local_work_author',
   candidate: 'local_work_candidate',
 });
-const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link', LOCAL_WORK_EVIDENCE.verified]);
+export const EXACT_FOLDER = 'empty_folder_exact';
+const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link', LOCAL_WORK_EVIDENCE.verified, EXACT_FOLDER]);
 
 function classifyEvidence(evidence = []) {
   return evidence.some((item) => STRONG_EVIDENCE_KINDS.includes(item.kind)) ? 'strong' : 'weak';
@@ -102,7 +103,7 @@ export function writeBinding(repo, input) {
   return repo.transaction(() => {
     const { artistId, platform, accountUid, displayName } = normalizeBindingInput(input);
     const { evidence = [], origin = 'manual' } = input;
-    const verifiedLocalWork = evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.verified);
+    const verifiedLocal = evidence.some(item => item.kind === LOCAL_WORK_EVIDENCE.verified || item.kind === EXACT_FOLDER);
     const manualConfirmation = {
       confirm: true,
       enrollStartup: evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate),
@@ -161,13 +162,16 @@ export function writeBinding(repo, input) {
 
     const accountId = repo.addAccount({ artistId, platform, accountUid, displayName, origin, evidence });
     repo.setSourceName(artistId, platform, displayName);
+    if (evidence.some(item => item.kind === EXACT_FOLDER && item.wiki)) {
+      repo.setSourceName(artistId, 'ywiki', displayName);
+    }
     // 裁定五：写入完成即按本次键判定（addAccount 后、afterBind 之前），随响应返回。
     const keyConflicts = detectConflicts(repo, { platform, accountUid });
     if (origin === 'manual') {
       afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${accountId}`, 'manual');
     } else {
-      afterBind(repo, artistId, { confirm: verifiedLocalWork, enrollStartup: verifiedLocalWork });
+      afterBind(repo, artistId, { confirm: verifiedLocal, enrollStartup: verifiedLocal });
       repo.addEvent('binding_auto', `account:${accountId}`, 'strong_evidence');
     }
     return { skipped: false, account: repo.getAccount(accountId), created: true, conflicts: keyConflicts };
@@ -261,14 +265,14 @@ export function confirmCandidate(repo, candidateId) {
 }
 
 // 549：否认只清候选、不自动建新画师；独立建档由用户显式选择才发生。
-export function denyCandidate(repo, candidateId, { createIndependentArtist = false, assignFiles } = {}) {
+export function denyCandidate(repo, candidateId, { createIndependentArtist = false, targetArtistId, assignFiles } = {}) {
   return repo.transaction(() => {
     const candidate = requireCandidate(repo, candidateId);
     if (candidate.status !== 'pending') throw badRequest('candidate_not_pending');
     repo.setCandidateStatus(candidateId, 'denied');
     repo.addEvent('candidate_denied', `binding_candidate:${candidateId}`, '');
     if (!createIndependentArtist) return { denied: true, artistId: null };
-    const artistId = repo.createArtist({ selected: true });
+    const artistId = targetArtistId ?? repo.createArtist({ selected: true });
     assignFiles?.(artistId, candidate);
     writeBinding(repo, {
       artistId,

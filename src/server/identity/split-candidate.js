@@ -108,11 +108,17 @@ export async function splitCandidate(options) {
   const { repo, library, id } = options;
   const candidate = requireCandidate(repo, id);
   const matches = await creditedFiles(options, candidate);
+  const name = candidate.display_name || candidate.account_uid;
+  const targetArtistId = library.repo.findFolderByRelPath(toFolderName(name).localName)?.artist_id;
+  if (targetArtistId === candidate.artist_id || (targetArtistId && repo.listAccounts(targetArtistId)
+    .some(a => a.platform === candidate.platform && a.account_uid !== candidate.account_uid))) {
+    throw conflict('artist_folder_conflict');
+  }
   return withSplitFolder(library, assign => denyCandidate(repo, id, {
-    createIndependentArtist:true,
+    createIndependentArtist:true, targetArtistId,
     assignFiles(artistId, current) {
       if (JSON.stringify(current) !== JSON.stringify(candidate)) throw conflict('candidate_changed');
-      transfer(options, assign, artistId, candidate.display_name || candidate.account_uid, matches);
+      transfer(options, assign, artistId, name, matches.filter(({ file }) => file.artist_id !== artistId));
     },
   }));
 }

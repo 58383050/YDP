@@ -3,15 +3,53 @@
 // stay in startup-discovery.js. No link is trusted as a binding by itself.
 import { parseHomepageUrl } from '../platform/profile.js';
 import { workLinkOf } from '../platform/source-url.js';
+import { EXACT_FOLDER } from './binding.js';
+import { baseOrder } from '../platform/priority.js';
+
+// 空目录没有可供交叉比对的作品。Y 的规范 Wiki 和同名记录共用一个 UID。
+async function emptyFolderMatch({ repo, artistId, name, readLinks, verifyPixivAccount, isCurrent }) {
+  const miss = { batches: [], retry: false };
+  const names = repo.currentSourceNames(artistId);
+  for (const platform of baseOrder('name')) {
+    if (!isCurrent()) return miss;
+    let accountUid;
+    let displayName = name;
+    let wiki = false;
+    if (platform === 'P') {
+      const leads = repo.listArtistCandidates(artistId).filter(c =>
+        c.platform === 'P' && c.status === 'pending' && c.display_name === name);
+      if (leads.length !== 1) return miss;
+      const checked = await verifyPixivAccount(leads[0].account_uid);
+      if (checked.retry) return { ...miss, retry: true };
+      if (!checked.ok || checked.name !== name || checked.uid !== leads[0].account_uid) return miss;
+      accountUid = checked.uid;
+    } else {
+      if (platform === 'Y' && names.ywiki === name && names.y) displayName = names.y;
+      const links = await readLinks({ platform, name:displayName });
+      if (!links.recordId) {
+        if (links.retry) return { ...miss, retry: true };
+        continue;
+      }
+      accountUid = links.recordId;
+      wiki = platform === 'Y' && links.wikiOutcome === 'ok' && displayName === name;
+    }
+    const evidence = [{ kind:EXACT_FOLDER, name, wiki }];
+    if (platform !== 'P') evidence.push({ kind:'catalog_tag', tag:displayName });
+    const folder = { artistId, platform, accountUid, displayName, evidence };
+    return { batches:[{ source:platform, samples:[], results:[], folder }], retry:false };
+  }
+  return miss;
+}
 
 // An exact folder name nominates a record. Only its unique P profile can corroborate
 // an independently bound owner inside the transaction. Never infer P from the name.
 export async function folderBatches({
-  repo, artistId, name, local, works, readLinks, folderPosts, lookup, isCurrent,
+  repo, artistId, name, local, works, readLinks, folderPosts, lookup, isCurrent, verifyPixivAccount,
 }) {
   const batches = [];
   let retry = false;
   if (!name) return { batches, retry };
+  if (!works.size) return emptyFolderMatch({ repo, artistId, name, readLinks, verifyPixivAccount, isCurrent });
   const accounts = repo.listAccounts(artistId);
   const denied = repo.listArtistCandidates(artistId).filter(c => c.status === 'denied');
   const anchors = new Map();
