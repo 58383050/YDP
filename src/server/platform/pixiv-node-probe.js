@@ -49,12 +49,12 @@ export async function scanPixivPool(names, options) {
   return samples.filter(Boolean);
 }
 
-export function createPixivPreference(baseUrl) {
+export function createPixivPreference(baseUrl, { runtimeOf = clashRuntime, runKernel = withProbeKernel } = {}) {
   // A small, public same-site resource measures latency only. Login still verifies the account separately.
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
   return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent, beforeAssign, verify, signal }) {
     try {
-      const runtime = await clashRuntime();
+      const runtime = await runtimeOf();
       if (!runtime) return new Map();
       const options = { probe, echoUrl, targetUrl, signal, controller: runtime.controller };
       const plan = await preferPixivNodes({
@@ -64,9 +64,14 @@ export function createPixivPreference(baseUrl) {
           const measured = new Set(active.map(item => item.name));
           const remaining = names.filter(name => !measured.has(name));
           if (!remaining.length || signal?.aborted) return active;
-          const other = await withProbeKernel(runtime, (controller, lanes) =>
-            scanPixivPool(remaining, { ...options, controller, lanes }));
-          return [...active, ...other];
+          try {
+            const other = await runKernel(runtime, (controller, lanes) =>
+              scanPixivPool(remaining, { ...options, controller, lanes }));
+            return [...active, ...other];
+          } catch {
+            console.warn('Pixiv 隔离探测中断，仅对本轮实测的在用节点排重和复验', active.length);
+            return active;
+          }
         },
       });
       if (plan && plan.size < LIMITS.PORT_CANDIDATES.length - 1) {

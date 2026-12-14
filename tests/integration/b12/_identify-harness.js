@@ -11,9 +11,14 @@ export function mockEgress(t) {
   const agent = new MockAgent();
   agent.disableNetConnect();
   const previous = getGlobalDispatcher();
+  // 环境代理会给请求指定独立 dispatcher，导致请求越过 MockAgent 到达真实站点。
+  const previousBypass = process.env.no_proxy;
+  process.env.no_proxy = '*';
   setGlobalDispatcher(agent);
   t.after(async () => {
     setGlobalDispatcher(previous);
+    if (previousBypass === undefined) delete process.env.no_proxy;
+    else process.env.no_proxy = previousBypass;
     await agent.close();
   });
   return agent;

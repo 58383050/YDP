@@ -313,7 +313,9 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   // 经指定 egress 发起。仅 P（端口池只服务 P，D/Y 无池链路）；Cookie 有效性判定不在此复制——
   // 与登录、verifyStored 共用会话身份核验。
   function verifySession({ accountUid, cookies, egress }) {
-    return PROTOCOLS.P.verify({ baseUrl: baseUrlFor('P'), cookies, uid: accountUid, egress, request: httpGet });
+    return PROTOCOLS.P.verify({
+      baseUrl: baseUrlFor('P'), cookies, uid: accountUid, egress, request, timeoutMs: ACCOUNT_SESSION_TIMEOUT_MS,
+    });
   }
 
   // 812 失效事实单点（M5）：refresh 在线核验观察到 requires_login 时经此登记——

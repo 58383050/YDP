@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { scanPixivPool, measureActiveNodes } from '../../../src/server/platform/pixiv-node-probe.js';
+import { createPixivPreference, scanPixivPool, measureActiveNodes } from '../../../src/server/platform/pixiv-node-probe.js';
 
 test('239 私有口遍历全池，丢弃切换失败、错误回显、限流与挑战，不带账号且不用旧隧道', async () => {
   const names = ['slow', 'gone', 'limited', 'challenge', 'broken', 'unconfirmed', 'private', 'timeout', 'ok'];
@@ -50,4 +50,21 @@ test('239 在用节点按名称只测一次，观测中外部换线的结果丢�
   const samples = await measureActiveNodes(active, { controller, probe, echoUrl: 'echo', targetUrl: 'P' });
   assert.deepEqual(samples.map(s => s.name), ['a']);
   assert.deepEqual(calls.sort(), [7912, 7912, 7914, 7914]);
+});
+
+test('239 隔离探测内核失败仍对实测在用节点排重和正式复验，未测节点不入池', async () => {
+  const groups = new Map([[7912, { now: 'active', type: 'Selector', all: ['active', 'unseen'] }]]);
+  const controller = { groups: async () => groups };
+  const prefer = createPixivPreference('https://www.pixiv.net', {
+    runtimeOf: async () => ({ controller }),
+    runKernel: async () => { throw new Error('Probe core unavailable'); },
+  });
+  const checks = [];
+  const plan = await prefer({
+    reservedIp: '1.1.1.1', echoUrl: 'echo',
+    probe: async url => ({ ok: true, status: 200, headers: {}, body: url === 'echo' ? '8.8.8.8' : 'ok' }),
+    verify: async (port, item) => { checks.push([port, item.ip]); return true; },
+  });
+  assert.deepEqual(checks, [[7912, '8.8.8.8']]);
+  assert.deepEqual([...plan.keys()], [7912]);
 });

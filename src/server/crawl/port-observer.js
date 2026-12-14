@@ -20,6 +20,7 @@ import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
 import { setTimeout as wait } from 'node:timers/promises';
 import { httpGet, retirePortAgent } from '../platform/http-get.js';
 import { nodeIsolationOf } from '../platform/port-qualification.js';
+import { isLineFault } from '../platform/network-health.js';
 import {
   buildPortView,
   buildRuntimeView,
@@ -231,7 +232,9 @@ export function createPortObserver({
     }
     let plan;
     if (port === undefined && preferNodes) {
-      const echo = await probeOneExit(fixed);
+      // 固定口决定整个候选池的排重。仅线路中断时在原口重新取证一次。
+      let echo = await probeOneExit(fixed);
+      if (isLineFault(echo.errorKind) && isCurrent(fixed)) echo = await probeOneExit(fixed);
       const reservedIp = echo.ok && echo.status === 200 && !echo.wrongEndpoint ? parseExitIp(echo.body) : null;
       plan = await preferNodes({
         reservedIp, echoUrl, probe, verify, signal,

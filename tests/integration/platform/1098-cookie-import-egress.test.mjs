@@ -227,3 +227,17 @@ test('1098 HTTPS CONNECT distinguishes proxy authentication from an upstream fai
   assert.doesNotMatch(JSON.stringify([p, d]), /proxy-user|proxy-secret|sid-ok-1|d-ok-1/);
   assert.deepEqual((await call(env.origin, 'GET', '/api/platform/accounts')).json, []);
 });
+
+test('1098 P 端口资格与登录共用会话核验预算并保留指定出口', async t => {
+  const seen = [];
+  const env = await startPlatformEnv(t, {
+    request(url, options) {
+      seen.push([options.timeoutMs, options.egress]);
+      return httpGet(url, { ...options, egress: { kind: 'direct' } });
+    },
+  });
+  const egress = { kind: 'port', port: 7911 };
+  const result = await env.login.verifySession({ accountUid: '777', cookies: PIXIV, egress });
+  assert.deepEqual(seen, [[15000, egress]]);
+  assert.equal(result.ok, true);
+});

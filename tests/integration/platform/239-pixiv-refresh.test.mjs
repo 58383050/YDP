@@ -148,3 +148,55 @@ test('239 后续口复验期间控制器被外部改选，不登记先前出口�
   assert.deepEqual((await observer.observeExits()).map(x => x.registered), [true, false, true]);
   assert.equal(groups.get(7912).now, 'external');
 });
+
+test('239 定时重排清空资格后目录等待本轮核验，随后选择新合格账号', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const stop = new AbortController();
+  t.after(() => stop.abort());
+  const gate = Promise.withResolvers();
+  let qualified = 'a';
+  const auth = createAuthorization({
+    db: { prepare: () => ({ all: () => ['a', 'b'].map(account_uid => ({ account_uid })) }) },
+    login: { portCredentials: () => ({ accountUid: 'b' }), cookiesFor: () => 'test' },
+    ports: {
+      hasQualifiedPort: uid => uid === qualified,
+      async qualifyPort() {
+        if (!qualified) {
+          await gate.promise;
+          qualified = 'b';
+        }
+      },
+    },
+  });
+  let round = 0;
+  await auth.prepareStartupPorts(async () => { if (++round === 2) qualified = null; }, stop.signal);
+  t.mock.timers.tick(600000);
+  const catalog = auth.readyPixivAuthorization();
+  await new Promise(resolve => setImmediate(resolve));
+  gate.resolve();
+  assert.equal((await catalog).accountUid, 'b');
+});
+
+test('239 固定口首次回显超时后先复核再排选，仍失败或 429 不切换', async t => {
+  for (const mode of ['recover', 'timeout', '429']) {
+    const db = openDatabase(':memory:');
+    t.after(() => db.close());
+    migrate(db);
+    let calls = 0;
+    const reservations = [];
+    const observer = createPortObserver({
+      repository: createCrawlRepository(db), pool: createPortPool(), candidates: [7911, 7912],
+      readNode: async port => nodeAlias(String(port)),
+      probe: async () => {
+        calls++;
+        if (mode === '429') return { ok: true, status: 429, body: '' };
+        if (mode === 'timeout' || calls === 1) return { ok: false, errorKind: 'timeout' };
+        return { ok: true, status: 200, body: '8.8.8.8' };
+      },
+      preferNodes: async ({ reservedIp }) => { reservations.push(reservedIp); return new Map(); },
+    });
+    await observer.observeExits();
+    assert.deepEqual(reservations, [mode === 'recover' ? '8.8.8.8' : null]);
+    assert.equal(calls, mode === '429' ? 2 : 3);
+  }
+});

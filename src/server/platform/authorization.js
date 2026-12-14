@@ -64,16 +64,25 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   };
   const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
 
-  let startupPorts;
+  let portRefresh;
   async function readyPixivAuthorization() {
-    await startupPorts;
+    // 扫描期间原口仍可用。重排撤销资格后，等本轮核验完成再选择授权账号。
+    if (portRefresh) {
+      const current = pixivAuthorization();
+      if (current && ports.hasQualifiedPort(current.accountUid)) return current;
+      await portRefresh;
+    }
     return pixivAuthorization();
   }
 
   function prepareStartupPorts(observeExits, signal) {
     let timer;
     signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
-    async function refresh() {
+    function refresh() {
+      portRefresh = refreshPorts().finally(() => { portRefresh = undefined; });
+      return portRefresh;
+    }
+    async function refreshPorts() {
       if (signal.aborted) return;
       try {
         if (!hasPixivPortAccount()) return;
@@ -87,8 +96,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
         }
       }
     }
-    startupPorts = refresh().finally(() => { startupPorts = undefined; });
-    return startupPorts;
+    return refresh();
   }
 
   return { pixivAuthorization, readyPixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, prepareStartupPorts };
