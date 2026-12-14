@@ -77,6 +77,8 @@ test('474 混排与类型标识读面＋不合并成员账号', async (t) => {
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
   writeBinding(identityRepo, { artistId: artist, platform: 'p', accountUid: 'uid-x', displayName: '成员甲', origin: 'manual' });
+  const local = registerArtist(identityRepo);
+  identityRepo.setCurrentName(local, '混排社团', 'manual');
   await call(base, '/api/societies', {
     method: 'POST',
     body: { name: '混排社团', evidence: [{ kind: 'homepage_link' }] },
@@ -85,6 +87,7 @@ test('474 混排与类型标识读面＋不合并成员账号', async (t) => {
   // 同一 payload 混排：artists 与 societies 并列；社团条目带类型标识（行内渲染留 M5）
   const society = panel.body.societies.find((s) => s.name === '混排社团');
   assert.ok(society, 'confirmed 社团与个人画师同列表返回');
+  assert.equal(society.artistId, local);
   assert.equal(society.type, 'society');
   // 不合并成员账号：社团条目无 accounts 字段；成员账号仍在画师行下
   assert.equal(society.accounts, undefined);

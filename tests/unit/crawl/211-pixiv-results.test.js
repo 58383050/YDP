@@ -7,6 +7,8 @@ import { createResults } from '../../../src/server/crawl/results.js';
 function resultsWith(batch) {
   return createResults({
     repository: {
+      artistRoundWorks: () => [],
+      listTasksByRound: () => [],
       latestBatchId: () => 'b1',
       listParticipation: () => [{ artist_id: 1, source: 'P' }],
       listRoundsByBatch: () => [{ id: 1 }],

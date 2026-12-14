@@ -27,6 +27,7 @@ function makeSidebar({ panelOpen = true, realUnit = false } = {}) {
   const calls = { locate: [], mode: [] };
   const panelUi = Vue.observable({
     panelOpen,
+    exceptionIds: [3, 4, 5],
     panelMode: 'exception',
     viewingArtistId: null,
     exceptionNew: null,
@@ -76,6 +77,7 @@ test('195 左侧只消费定位请求：滚到该画师并回报，不改勾选/
     ui: { viewingArtistId: 3 },
   });
   try {
+    vm.openSubjects = ['s4'];
     ui.panelLocate = { artistId: 4, seq: 3 };
     await flush(vm);
     assert.deepEqual(calls.scrolled, [4]);
@@ -259,4 +261,20 @@ test('195/F-05 左侧销毁后旧实例的迟到响应不清除新画师通知',
   await stale;
   assert.deepEqual(batch.ids, [2], '旧实例的迟到响应不得清除新画师通知');
   assert.equal(resolved, 0);
+});
+
+test('195 普通列表同 ID 不能冒充筛选命中', async () => {
+  const { vm, ui, calls, dispose } = createArtistPanel({ artists: [artistRow(3,'s3')], mode: 'search' });
+  try {
+    ui.panelLocate = { artistId: 3, seq: 1 };
+    await flush(vm);
+    assert.deepEqual(calls.scrolled, []);
+    assert.equal(ui.panelLocateResult.ok, false);
+  } finally { dispose(); }
+});
+test('195 名单随有效集合缩减，缺行不生成编号选项', () => {
+  const { vm, panelUi } = makeSidebar();
+  panelUi.exceptionIds = [3, 6];
+  vm.activate({ kind: 'exception-new', ids: [3, 4, 6] });
+  assert.deepEqual(vm.pickRows.map(row => row.id), [3]);
 });

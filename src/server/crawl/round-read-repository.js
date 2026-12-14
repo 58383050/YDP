@@ -4,6 +4,16 @@
 // 出料一律是跨域公开投影（camelCase）：调用方不得读 crawl_round 存储列名。
 export function createRoundReadRepository({ one, all }) {
   return {
+    // 330/342：只读该轮画师的登记作品。存在多个同源映射时不猜本次检查的是哪个 ID。
+    artistRoundWorks(roundId, artistId) {
+      return all(
+        `SELECT w.work_id AS workId, w.source, w.created_at AS ts, w.release_state AS status,
+                w.settlement, CASE WHEN COUNT(s.id)=1 THEN MIN(s.source_pid) END AS sourcePid
+           FROM crawl_work w LEFT JOIN work_source s ON s.work_id=w.work_id AND s.source=w.source
+          WHERE w.round_id=? AND w.artist_id=? GROUP BY w.id ORDER BY w.id`,
+        roundId, artistId,
+      );
+    },
     // 轮次公开投影（跨域唯一读取面）：只给轮次身份与开始时刻，存储列名不外泄。
     roundFacts(roundId) {
       const row = one('SELECT kind, started_at FROM crawl_round WHERE id = ?', roundId);

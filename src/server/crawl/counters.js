@@ -30,13 +30,14 @@ export function createCounters({ repository, settlement }) {
   // 已登记的作品身份集合（work.id）。产出：per-source 检查/保留/新增页/已重复图片页、work
   // 级完整/部分收录作品数（跨源以 work.id 为唯一去重基底）、新增页身份集合（页级去重基底
   // ＝work:page）与未知清单。
-  function withValidDetail(sources, roundIds, artistId) {
+  function withValidDetail(sources, roundIds, artistId, includePages = false) {
     // 199/203：P 详情三项事实同源（同一事件流、同一查询），未知项不附加、不以 0 代。
     const facts = repository.pixivDetailFacts?.(roundIds, artistId);
     if (facts == null) return sources;
     const known = {};
     if (facts.validDetail != null) known.validDetail = facts.validDetail;
     if (facts.basicDetail != null) known.basicDetail = facts.basicDetail;
+    if (includePages && facts.pidPages?.length) known.pidPages = facts.pidPages;
     if (facts.pageInfo != null) known.pageInfo = facts.pageInfo;
     if (Object.keys(known).length > 0) sources.P = { ...sources.P, ...known };
     return sources;
@@ -184,7 +185,7 @@ export function createCounters({ repository, settlement }) {
         roundId,
         batchId: round.batch_id,
         status: round.status,
-        sources: withValidDetail(sources, [roundId], artistId),
+        sources: withValidDetail(sources, [roundId], artistId, artistId != null),
         pendingCounts: pendingBySource,
         summaryFinal: Object.keys(pendingBySource).length === 0,
       };
@@ -203,22 +204,25 @@ export function createCounters({ repository, settlement }) {
       const works = artistId == null ? allWorks : allWorks.filter((w) => w.artist_id === artistId);
       const { sources, workCounts, newPageTotal, unknown } = metricsFor(works, round, priorIds);
       const artists = {};
-      const byArtist = new Map();
-      for (const w of allWorks) {
-        if (!byArtist.has(w.artist_id)) byArtist.set(w.artist_id, []);
-        byArtist.get(w.artist_id).push(w);
-      }
-      for (const task of repository.listTasksByRound(roundId)) {
-        if (!byArtist.has(task.artist_id)) byArtist.set(task.artist_id, []);
-      }
-      for (const [id, rows] of byArtist) {
-        const slice = metricsFor(rows, round, priorIds);
-        artists[id] = {
-          sources: withValidDetail(slice.sources, [roundId], id),
-          workCounts: slice.workCounts,
-          newPages: slice.newPageTotal,
-          unknown: slice.unknown,
-        };
+      // 只有轮终落库需要全体切片，单任务读面只消费目标画师统计。
+      if (artistId == null) {
+        const byArtist = new Map();
+        for (const w of allWorks) {
+          if (!byArtist.has(w.artist_id)) byArtist.set(w.artist_id, []);
+          byArtist.get(w.artist_id).push(w);
+        }
+        for (const task of repository.listTasksByRound(roundId)) {
+          if (!byArtist.has(task.artist_id)) byArtist.set(task.artist_id, []);
+        }
+        for (const [id, rows] of byArtist) {
+          const slice = metricsFor(rows, round, priorIds);
+          artists[id] = {
+            sources: withValidDetail(slice.sources, [roundId], id),
+            workCounts: slice.workCounts,
+            newPages: slice.newPageTotal,
+            unknown: slice.unknown,
+          };
+        }
       }
       return {
         artists,

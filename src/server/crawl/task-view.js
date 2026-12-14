@@ -3,6 +3,7 @@
 // 136/138/139/203/209/322 等「原版无可靠事实」的指标一律 null＝未知，不以 0／估算／游标差填充。
 // 面向用户的固定用词不在本文件表示——载荷只回状态键与数值，文案归 web/dashboard/labels.js。
 import { MAIN_SOURCE_KEYS, isMainSource, orderSourceKeys } from './source-order.js';
+import { artistResults } from './artist-results.js';
 import { projectSourceProgress } from './source-progress.js';
 
 const ATTENTION_STATUSES = ['queued', 'running', 'yielding', 'failed_retryable'];
@@ -21,17 +22,66 @@ function defaultTaskRows(rows, now, windowMs = RECENT_WINDOW_MS) {
   return rows.filter((r) => ATTENTION_STATUSES.includes(r.status) || isRecentCompleted(r, now, windowMs));
 }
 
-// 326：旧轮次按真实开始时间倒序（最近在前），同刻以轮次 id 兜底；不按编号字符串猜序。
-function sortHistoryRounds(rows) {
-  return [...rows].sort((a, b) => (b.startedAt ?? 0) - (a.startedAt ?? 0) || b.roundId - a.roundId);
+// 249/326：独立核对任务关联、参与、作品与快照。没有可信任务身份的记录不生成轮次卡。
+function earlierHistory(db, repository, task, current) {
+  const rounds = [];
+  if (!current) return { confirmedEmpty: false, incomplete: true, rounds };
+  const artist = task.artist_id;
+  let incomplete = Boolean(db.prepare(`
+    SELECT 1 FROM crawl_task t LEFT JOIN crawl_round r ON r.id=t.round_id
+      WHERE t.artist_id=? AND r.id IS NULL
+    UNION ALL SELECT 1 FROM crawl_participation p LEFT JOIN crawl_round r ON r.batch_id=p.batch_id
+      WHERE p.artist_id=? AND r.id IS NULL
+    UNION ALL SELECT 1 FROM crawl_work w LEFT JOIN crawl_round r ON r.id=w.round_id
+      WHERE w.artist_id=? AND r.id IS NULL LIMIT 1`).get(artist, artist, artist));
+  const rows = db.prepare(`
+    SELECT r.*, s.taken_at, s.snapshot_json,
+      EXISTS(SELECT 1 FROM crawl_task t WHERE t.round_id=r.id AND t.artist_id=?) AS linked,
+      EXISTS(SELECT 1 FROM crawl_work w WHERE w.round_id=r.id AND w.artist_id=?) AS has_work,
+      EXISTS(SELECT 1 FROM crawl_participation p WHERE p.batch_id=r.batch_id AND p.artist_id=?) AS participated
+    FROM crawl_round r LEFT JOIN crawl_round_stat s ON s.id=(
+      SELECT id FROM crawl_round_stat WHERE round_id=r.id ORDER BY id DESC LIMIT 1)
+    WHERE r.started_at < ? OR (r.started_at = ? AND r.id < ?)
+    ORDER BY r.started_at DESC, r.id DESC`).all(
+    artist, artist, artist, current.started_at, current.started_at, current.id,
+  );
+  for (const r of rows) {
+    let raw = null;
+    if (r.snapshot_json != null) {
+      try { raw = JSON.parse(r.snapshot_json); } catch { incomplete = true; }
+      if (!raw?.artists) incomplete = true;
+    }
+    const slice = raw?.artists?.[artist];
+    if (!r.linked) {
+      if (slice != null || r.has_work || r.participated) incomplete = true;
+      continue;
+    }
+    const { sources, taskEvents } = artistResults(
+      repository, r.id, artist, slice?.sources, repository.listParticipation(r.batch_id),
+    );
+    rounds.push({
+      roundId: r.id, batchId: r.batch_id, kind: r.kind, status: r.status,
+      startedAt: r.started_at, endedAt: r.ended_at, takenAt: r.taken_at,
+      snapshot: slice == null && !sources.length ? null : { ...slice, sources },
+      summary: raw == null ? null : { newPages: raw.newPages, workCounts: raw.workCounts },
+      taskEvents,
+    });
+  }
+  return { confirmedEmpty: !incomplete && rounds.length === 0, incomplete, rounds };
 }
 
 export function createTaskView({ db, repository, counters, artistName, clock, accountsOf = () => [] }) {
-  // 132 卡片数量＝本轮该画师真实在册的 crawl_work 行数；同轮只读一次后按画师过滤。
-  const worksOf = (cache, roundId, artistId) => {
-    if (!cache.has(roundId)) cache.set(roundId, repository.listWorksByRound(roundId));
-    return cache.get(roundId).filter((w) => w.artist_id === artistId);
-  };
+  // 每轮只扫描一次，避免任务列表逐画师重复扫描整轮作品。
+  function cardCount(cache, roundId, artistId) {
+    if (!cache.has(roundId)) {
+      const counts = new Map();
+      for (const work of repository.listWorksByRound(roundId)) {
+        counts.set(work.artist_id, (counts.get(work.artist_id) ?? 0) + 1);
+      }
+      cache.set(roundId, counts);
+    }
+    return cache.get(roundId).get(artistId) ?? 0;
+  }
 
   const rowOf = (task, cache, now) => ({
     id: task.id,
@@ -44,7 +94,7 @@ export function createTaskView({ db, repository, counters, artistName, clock, ac
     failCount: task.fail_count,
     // 132：无可靠页数事实源 → 如实未知；卡片数取真实在册登记行。
     pagesCompleted: null,
-    cardCount: worksOf(cache, task.round_id, task.artist_id).length,
+    cardCount: cardCount(cache, task.round_id, task.artist_id),
     createdAt: task.created_at,
     updatedAt: task.updated_at,
     completedAt: task.status === 'done' ? task.updated_at : null,
@@ -123,6 +173,7 @@ export function createTaskView({ db, repository, counters, artistName, clock, ac
           retained: metSource(key)?.retained ?? null,
           validDetail: key === 'P' ? metSource(key)?.validDetail ?? null : null,
           basicDetail: key === 'P' ? metSource(key)?.basicDetail ?? null : null,
+          pidPages: metSource(key)?.pidPages,
           pageInfo: key === 'P' ? metSource(key)?.pageInfo ?? null : null,
         };
       }
@@ -167,49 +218,6 @@ export function createTaskView({ db, repository, counters, artistName, clock, ac
         ],
       };
 
-      // 244/249/326—330/SUP-03：该画师其余真实轮次（排除本任务所在轮＝最近一轮，不重复）。
-      // 只读 SQL；同一画师同轮多任务用 Map 去重。确证无其他轮次才 confirmedEmpty=true。
-      // E03：只列「早于当前轮次」的真实旧轮次（started_at 严格更早；同刻以轮次 id 兜底），
-      // 更晚轮次不得出现在「更早抓取历史」。
-      const currentStartedAt = round?.started_at ?? now;
-      const seen = new Set();
-      const historyRounds = [];
-      for (const r of db.prepare(
-        `SELECT r.id AS round_id, r.batch_id, r.kind, r.status, r.started_at, r.ended_at,
-                s.snapshot_json, s.taken_at
-           FROM crawl_round r
-           JOIN crawl_task t ON t.round_id = r.id
-           LEFT JOIN crawl_round_stat s ON s.round_id = r.id
-          WHERE t.artist_id = ?
-            AND (r.started_at < ? OR (r.started_at = ? AND r.id < ?))
-          ORDER BY r.started_at DESC, r.id DESC`,
-      ).all(task.artist_id, currentStartedAt, currentStartedAt, task.round_id)) {
-        if (seen.has(r.round_id)) continue;
-        seen.add(r.round_id);
-        const rawSnapshot = r.snapshot_json == null ? null : JSON.parse(r.snapshot_json);
-        // E02：历史轮快照只取本画师切片（整轮汇总留在顶层，供批次/整轮口径使用）。
-        // 331/332：来源按 source-order 投影为有序数组并带 main 标记——历史面与进度/最近一轮
-        // 共用同一判定，UI 不再自己按 Y/P/D 白名单分流。
-        const artistSnapshot = rawSnapshot?.artists?.[task.artist_id] ?? null;
-        historyRounds.push({
-          roundId: r.round_id,
-          batchId: r.batch_id,
-          kind: r.kind,
-          status: r.status,
-          startedAt: r.started_at,
-          endedAt: r.ended_at,
-          takenAt: r.taken_at,
-          snapshot: artistSnapshot == null ? null : {
-            ...artistSnapshot,
-            sources: orderSourceKeys(Object.keys(artistSnapshot.sources ?? {})).map((key) => ({
-              key,
-              main: isMainSource(key),
-              fields: artistSnapshot.sources[key],
-            })),
-          },
-        });
-      }
-
       return {
         task: rowOf(task, new Map(), now),
         round: round == null ? null : {
@@ -223,10 +231,7 @@ export function createTaskView({ db, repository, counters, artistName, clock, ac
         sourceProgress,
         events: timeline,
         lastRound: { sources: lastRoundSources, summary },
-        history: {
-          confirmedEmpty: historyRounds.length === 0,
-          rounds: sortHistoryRounds(historyRounds),
-        },
+        history: earlierHistory(db, repository, task, round),
       };
     },
   };

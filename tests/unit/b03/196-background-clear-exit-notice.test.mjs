@@ -7,6 +7,10 @@ import { artistRow, createArtistPanel, flush, stubOpenItems } from './_artist-pa
 
 const ARTISTS = [artistRow(1, 's1')];
 
+function resolvedRow() {
+  return artistRow(1, null, { accounts: [{ health: { faults: [], resolvedIssues: ['s1'] } }] });
+}
+
 function stubFetch(handler) {
   const original = globalThis.fetch;
   globalThis.fetch = handler;
@@ -20,6 +24,7 @@ test('196 后台真实清零后退出筛选并只给一次简短提示，不额�
     vm.openSubjects = ['s1'];
     vm.feed.observe(); // 进入异常筛选时的基线（生产入口 enterException）
     await flush(vm);
+    vm.panel.artists = [resolvedRow()];
     open.next([]);
     await vm.feed.read();
     await flush(vm);
@@ -97,7 +102,7 @@ test('196/F-05 面板先替换行、后触发后台重取：读取前的旧集�
     await new Promise((resolve) => setTimeout(resolve, 10));
     await flush(vm);
     assert.equal(ui.panelMode, 'search', '旧集合非空、新集合归零 → 退出筛选');
-    assert.deepEqual(calls.notice, ['待确认事项已全部解决'], '后台清零给一次说明');
+    assert.deepEqual(calls.notice, [], '待归档标记消失不能证明后台自动解决');
   } finally {
     open.restore();
     dispose();
@@ -138,6 +143,7 @@ test('196/F-05 生产 review 事件来源决定出口：background 给说明，m
     background.vm.openSubjects = ['s1'];
     background.vm.feed.observe();
     open.next([]);
+    background.vm.panel.artists = [resolvedRow()];
     background.reviewListeners[0](1, 'background');
     await settle(background.vm);
     assert.equal(background.ui.panelMode, 'search');
@@ -162,5 +168,23 @@ test('196/F-05 生产 review 事件来源决定出口：background 给说明，m
   } finally {
     manual.dispose();
     open.restore();
+  }
+});
+
+test('196 同批尚有待归档标记消失，单条探活恢复不能证明全部解决', async () => {
+  const { vm, calls, dispose } = createArtistPanel({
+    artists: [artistRow(1, 's1', { pendingArchive: true })], mode: 'exception',
+  });
+  const open = stubOpenItems();
+  try {
+    vm.openSubjects = ['s1'];
+    vm.feed.observe();
+    vm.panel.artists = [resolvedRow()];
+    open.next([]);
+    await vm.feed.read();
+    assert.deepEqual(calls.notice, []);
+  } finally {
+    open.restore();
+    dispose();
   }
 });

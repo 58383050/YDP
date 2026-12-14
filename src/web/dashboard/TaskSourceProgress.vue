@@ -30,6 +30,10 @@
           <span class="tsp__field-label">{{ label }}</span>
           <span class="tsp__field-value" :data-testid="`task-source-value-${k}`">{{ display(s, k) }}</span>
         </div>
+        <div v-for="page in s.pidPages" :key="'pid-' + page.pid" class="tsp__field" data-testid="task-pid-pages">
+          <span class="tsp__field-label">PID {{ page.pid }}</span>
+          <span class="tsp__field-value">{{ sourceFieldText('pageInfo', page) }}</span>
+        </div>
         <!-- 141：逐 UID 访问状态只列真实项；无真实项如实显示未知，不编造 UID 行。 -->
         <div class="tsp__field" data-testid="task-source-uid">
           <span class="tsp__field-label">{{ SOURCE_UID_STATES }}</span>
@@ -144,6 +148,7 @@ export default {
     },
   },
   methods: {
+    sourceFieldText,
     sourceFields(source) {
       return sourceDetailFields(SOURCE_FIELDS, source);
     },

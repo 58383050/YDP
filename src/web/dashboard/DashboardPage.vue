@@ -60,6 +60,10 @@ export default {
     return { tab: tabForRoute(this.route) };
   },
   watch: {
+    'ui.runGeneration'() {
+      this.tab = DEFAULT_TAB;
+      if (this.route.view === 'task') location.replace('#/dashboard');
+    },
     // §5.4：dashboard 已挂载时（如同页内 AR 右键 / ROWST 行态 openTarget('task', id) 引发
     // hashchange），仅切换激活页；选中真实任务由 TasksPage 的 route watcher 完成（单一职责）。
     route(r) {

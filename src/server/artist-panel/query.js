@@ -41,6 +41,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
   const faultState = health === null ? null : health.getFaultState();
   const archiveConfirmedSubjects = new Set(repo.listEvents('archive_confirmed').map((event) => event.subject));
+  const resolvedByAccount = new Map();
   const openFaultsByAccount = new Map();
   if (faultState !== null) {
     const detailByIssue = new Map();
@@ -50,6 +51,12 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       if (issue !== undefined) detailByIssue.set(issue, e.detail);
     }
     for (const f of faultState.faults) {
+      if (f.state === 'resolved') {
+        const issues = resolvedByAccount.get(f.accountId) ?? [];
+        issues.push(f.issue);
+        resolvedByAccount.set(f.accountId, issues);
+        continue;
+      }
       if (f.state !== 'open') continue;
       const list = openFaultsByAccount.get(f.accountId) ?? [];
       // 172（B14 批内移交 M4）：open 故障携带共享标识 issue，右键入口经同一 sharedIssueId
@@ -79,6 +86,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
           archiveConfirmed: archiveConfirmedSubjects.has(`account:${account.id}`),
           health: {
             state: rec.state,
+            resolvedIssues: rec.plan.lastVerdict === 'success' ? resolvedByAccount.get(account.id) ?? [] : [],
             faults: openFaultsByAccount.get(account.id) ?? [],
           },
         };

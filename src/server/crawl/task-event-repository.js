@@ -37,17 +37,20 @@ export function createTaskEventRepository({ one, all, run }) {
     const completePids = new Set(rows.filter((detail) => detail.sourcePid != null).map((detail) => detail.sourcePid));
     const basicKnown = rows.some((detail) => detail.basic !== undefined);
     const basicPids = [...latest.values()].filter((detail) => detail.basic === true);
+    const pidPages = basicPids.map(detail => ({
+      pid: pidOf(detail), complete: detail.pagesComplete ?? null, total: detail.pagesTotal ?? null,
+    }));
     let pageInfo = null;
-    if (basicPids.length > 0 && basicPids.every((detail) => Number.isInteger(detail.pagesTotal))) {
+    if (basicPids.length > 0 && basicPids.every((detail) => Number.isInteger(detail.pagesTotal) && Number.isInteger(detail.pagesComplete))) {
       pageInfo = {
-        complete: basicPids.reduce((sum, detail) => sum + (detail.pagesComplete ?? 0), 0),
+        complete: basicPids.reduce((sum, detail) => sum + detail.pagesComplete, 0),
         total: basicPids.reduce((sum, detail) => sum + detail.pagesTotal, 0),
       };
     }
     return {
       validDetail: completePids.size,
       basicDetail: basicKnown ? basicPids.length : null,
-      pageInfo,
+      pageInfo, pidPages,
     };
   }
   return {

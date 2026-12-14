@@ -62,6 +62,7 @@ export function createArtistPanel({
       if (ui.exceptionNotice !== null && ui.exceptionNotice.seq === seq) ui.exceptionNotice = null;
     },
     getPanelUi: () => ui,
+    setExceptionIds(ids) { ui.exceptionIds = ids; },
     onReviewChanged: (cb) => {
       reviewListeners.push(cb);
       return () => {

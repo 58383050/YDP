@@ -73,7 +73,7 @@ import NotificationSidebar from './shell/NotificationSidebar.vue';
 import ViewportEdge from './shell/ViewportEdge.vue';
 import OperationNotice from './shell/OperationNotice.vue';
 import { positionOnPop, stampHistoryEntry } from './shell/settings-extension/history-position.js';
-import { getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
+import { clearExceptionNotice, getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
 
 export default {
   name: 'App',
@@ -118,6 +118,9 @@ export default {
         '--artist-tag-background': tokens.waterfall.artistTagBackground,
       };
     },
+    exceptionNotice() {
+      return getPanelUi().exceptionNotice;
+    },
     panelOpen() {
       return getPanelUi().panelOpen;
     },
@@ -133,6 +136,10 @@ export default {
   },
   watch: {
     route: 'applyRoute',
+    exceptionNotice(notice) {
+      clearTimeout(this.noticeTimer);
+      if (notice) this.noticeTimer = setTimeout(() => clearExceptionNotice(notice.seq), tokens.notice.durationMs);
+    },
   },
   mounted() {
     this.contentPosition = stampHistoryEntry(history, 0);
@@ -140,6 +147,7 @@ export default {
     if (this.route.extension) this.applyRoute(this.route);
   },
   beforeDestroy() {
+    clearTimeout(this.noticeTimer);
     window.removeEventListener('popstate', this.onPopState);
   },
   methods: {

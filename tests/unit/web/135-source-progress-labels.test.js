@@ -120,3 +120,13 @@ test('135 Y 游标/边界与遍历状态同屏；Y 不显示 P 专属字段', ()
   assert.equal(byTestId(tree, 'task-source-value-pageInfo').length, 0);
   assert.equal(byTestId(tree, 'task-source-value-impact').length, 0);
 });
+
+test('203 D013 逐件保留真实分子，无法核实时不填零', () => {
+  const pidPages = [{ pid: '78', complete: 3, total: null }, { pid: '79', complete: null, total: null }];
+  const sources = [{ ...pSource, pageInfo: null, pidPages }];
+  const { tree } = renderSfc(progress(sources), { sources, taskId: 1 });
+  const rows = byTestId(tree, 'task-pid-pages').map(textOf);
+  assert.match(rows[0], /78.*已确认3张／总数未知/s);
+  assert.match(rows[1], /79.*当前未知/s);
+  assert.equal(sourceFieldText('pageInfo', { complete: 0, total: null }), '已确认0张／总数未知');
+});

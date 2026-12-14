@@ -34,7 +34,7 @@ test('491 批准后才执行；拒绝回待核；任务建议证据结果审计�
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '72001' } });
+  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '72001', evidence: [{ type: 'source', sourceId: 'y:72001' }] } });
   const itemId = body.item.id;
   await call(base, `/api/review/items/${itemId}/decision`, { method: 'POST', body: { verdict: 'other_note', note: 'AI 核对' } });
   const taskId = (await call(base, '/api/review/items?subject=72001')).body.items[0].ai.id;
@@ -61,7 +61,7 @@ test('491 批准后才执行；拒绝回待核；任务建议证据结果审计�
   const again = await call(base, `/api/ai-proposals/${proposalId}/approve`, { method: 'POST' });
   assert.equal(again.status, 409);
   // reject 回 open
-  const { body: body2 } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '72002' } });
+  const { body: body2 } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '72002', evidence: [{ type: 'source', sourceId: 'y:72002' }] } });
   await call(base, `/api/review/items/${body2.item.id}/decision`, { method: 'POST', body: { verdict: 'other_note', note: 'AI 二' } });
   const taskId2 = (await call(base, '/api/review/items?subject=72002')).body.items[0].ai.id;
   const sub2 = await call(base, '/api/ai-proposals', { method: 'POST', body: { taskId: taskId2, proposal: { suggestion: '不确定' } } });

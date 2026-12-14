@@ -60,7 +60,7 @@ test('495 人工裁决关闭：source_conflict confirm 解除冲突、闸门恢�
       evidence: [{ sourceId: 'y:63005', originalTag: '画师甲', authorUid: 'u-1', historyConclusion: '台账#1' }],
     },
   });
-  const { item } = await receive(base, 'work_owner_pending', '63005');
+  const { item } = await receive(base, 'work_owner_pending', '63005', { evidence: [{ type: 'source', sourceId: 'y:63005' }] });
   const blocked = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: artist } });
   assert.equal(blocked.status, 409); // 裁决前闸门生效
   const adjudicate = await decide(base, conflict.body.item.id, { verdict: 'confirm' });
@@ -78,7 +78,7 @@ test('494 暂不处理留待办并计数；无授权副作用反例', async (t) 
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '59001');
+  const { item } = await receive(base, 'work_owner_pending', '59001', { evidence: [{ type: 'source', sourceId: 'y:59001' }] });
   const res = await decide(base, item.id, { verdict: 'pause' });
   assert.equal(res.status, 200);
   assert.equal(attributionRepo.getItem(item.id).status, 'open'); // 留在既有普通待办
@@ -111,7 +111,7 @@ test('495 冲突暂停新归属／原始证据可回查／无冲突不受累', a
   const noEvidence = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'source_conflict', subjectKey: '60002' } });
   assert.equal(noEvidence.status, 400); // evidence 必填
   // 同 pid 新归属结论 → 409 conflict_paused，不静默覆盖旧结论
-  const { item } = await receive(base, 'work_owner_pending', '60001');
+  const { item } = await receive(base, 'work_owner_pending', '60001', { evidence: [{ type: 'source', sourceId: 'y:60001' }] });
   const blocked = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: artist } });
   assert.equal(blocked.status, 409);
   assert.equal(blocked.body.error, 'conflict_paused');
@@ -123,7 +123,7 @@ test('495 冲突暂停新归属／原始证据可回查／无冲突不受累', a
   assert.equal(ev.authorUid, 'u-1');
   assert.ok(ev.historyConclusion);
   // 无冲突的独立记录不被无差别全局停止
-  const { item: other } = await receive(base, 'work_owner_pending', '60003');
+  const { item: other } = await receive(base, 'work_owner_pending', '60003', { evidence: [{ type: 'source', sourceId: 'y:60003' }] });
   const ok = await decide(base, other.id, { verdict: 'confirm', payload: { mainArtistId: artist } });
   assert.equal(ok.status, 200);
   // 人工裁决（冲突事项 resolved）后恢复：同 pid 可再作归属结论

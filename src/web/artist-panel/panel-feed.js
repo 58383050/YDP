@@ -3,7 +3,7 @@
 // 移走本问题：画师侧栏与异常读面之间的数据接线一起失效。
 import { createExceptionFeed } from './exception-feed.js';
 
-export function createPanelFeed(vm, { setNewBatch, batchIds }) {
+export function createPanelFeed(vm, { setNewBatch, batchIds, setExceptionIds }) {
   return createExceptionFeed({
     state: {
       get subjects() { return vm.openSubjects; },
@@ -14,8 +14,8 @@ export function createPanelFeed(vm, { setNewBatch, batchIds }) {
       set error(value) { vm.openItemsError = value; },
       get loaded() { return vm.openItemsLoaded; },
       set loaded(value) { vm.openItemsLoaded = value; },
-      get ids() { return vm.openIds; },
-      set ids(value) { vm.openIds = value; },
+      get ids() { return vm.ui.exceptionIds ?? []; },
+      set ids(value) { setExceptionIds(value); },
     },
     artists: () => vm.artists,
     mode: () => vm.ui.panelMode,

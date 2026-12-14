@@ -53,6 +53,7 @@
       <!-- seq 195：点击「新增 N 位待确认画师」后列出本批真实新进入的画师；选定才定位。 -->
       <div v-if="pickBatch" class="nf__pick" data-testid="notification-new-pick">
         <div class="nf__zone-title">本批新增的画师</div>
+        <div v-if="!pickRows.length && !pickError" role="status">当前无可定位画师</div>
         <ul class="nf__pick-list">
           <li v-for="row in pickRows" :key="row.id">
             <button
@@ -86,7 +87,7 @@ import './notification.css';
 import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
 import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, requestPanelLocate, setExceptionNewBatch } from './store.js';
-import { batchResolved, exceptionIdSet } from '../artist-panel/panel-model.js';
+import { batchResolved, exceptionIdSet, todoSubjects } from '../artist-panel/panel-model.js';
 import { readOpenItems } from '../artist-panel/open-items-api.js';
 import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
 import { fetchCompletedRoundsSince, fetchSimilarityRound } from '../waterfall/similarity-api.js';
@@ -137,13 +138,12 @@ export default {
     panelUi() {
       return getPanelUi();
     },
-    // 名单只含该次新增事件的画师；名称取同一份侧栏记录，找不到时按真实 ID 如实显示。
     pickRows() {
-      const rows = this.panel.artists ?? [];
-      return (this.pickBatch ?? []).map((id) => ({
-        id,
-        name: rows.find((row) => row.artistId === id)?.name ?? `画师 #${id}`,
-      }));
+      if (!this.panelUi.panelOpen || this.panelUi.panelMode !== 'exception') return [];
+      const current = new Set(this.panelUi.exceptionIds);
+      const rows = new Map(this.panel.artists.map(row => [row.artistId, row]));
+      return (this.pickBatch ?? []).filter(id => current.has(id) && rows.has(id))
+        .map(id => ({ id, name: rows.get(id).name }));
     },
     // 只有实际存在条目的区才出现，不为未发生事件预留空白。
     zones() {
@@ -293,12 +293,12 @@ export default {
       // 先发的旧结果（即使更晚到达）不得把后发已确认仍开放的状态清成已解决。
       if (seq !== this.exceptionCheckSeq) return;
       if (this.panelUi.exceptionNew !== batch) return;
-      const ids = exceptionIdSet(this.panel.artists ?? [], items.map((view) => view.item.subjectKey));
+      const ids = exceptionIdSet(this.panel.artists ?? [], todoSubjects(items));
       if (batchResolved(batch.ids, ids)) setExceptionNewBatch(null);
     },
     // seq 195：选定后只发定位请求；侧栏已收起（无左侧列表）时直接如实提示不可定位。
     chooseNewArtist(artistId) {
-      if (!this.panelUi.panelOpen) {
+      if (!this.pickRows.some(row => row.id === artistId)) {
         this.pickError = '该画师已不在当前可定位结果';
         return;
       }
@@ -324,6 +324,7 @@ export default {
           const sameRun = this.ui.runId === runId;
           const restarted = this.ui.runId !== null && !sameRun;
           if (!sameRun && this.ui.expanded) this.tracker.stop();
+          if (restarted) this.cancelPick();
           const previous = restarted ? { units: [] } : this.ui.model;
           setNotificationsUi({
             runId,

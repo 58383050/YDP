@@ -36,11 +36,29 @@ export function mergeSearchIds(hits, uidHits) {
   return ids;
 }
 
+// 只将有平台限定的身份审核映射到对应账号。作品 PID 和参与者不是账号标识。
+function identityKey(account) {
+  return 'identity:' + account.platform.toLowerCase() + ':' + account.accountUid;
+}
+
+function todoKey({ item, identityAccount }) {
+  if (identityAccount?.accountUid) return identityKey(identityAccount);
+  return item.subjectKey.startsWith('identity:') ? null : item.subjectKey;
+}
+
+export function todoSubjects(views) {
+  return views.map(todoKey).filter(key => key !== null);
+}
+
 // 归属判定的唯一匹配点：一行画师命中给定 subject 集合的那些 subject。
 // 异常集合（seq 143）与 L02=B 排序（seq 188/193）共用本函数，不各写一份匹配规则。
 function matchedSubjects(row, subjects) {
   const matched = [];
   for (const account of row.accounts ?? []) {
+    if (account.platform && account.accountUid) {
+      const key = identityKey(account);
+      if (subjects.has(key)) matched.push(key);
+    }
     for (const fault of account.health?.faults ?? []) {
       if (subjects.has(fault.issue)) matched.push(fault.issue);
     }
@@ -61,6 +79,22 @@ export function exceptionIdSet(artists, openSubjects) {
     if (matchedSubjects(row, subjects).length > 0) ids.add(row.artistId);
   }
   return ids;
+}
+
+// 必须找回原画师、原待办及其解决事实。丢行、撤销关联和读到空集都不能证明解决。
+export function exceptionCauses(artists, subjects) {
+  const open = new Set(subjects);
+  // 待归档必须由用户处理，不能用同批探活结果证明其后台解决。
+  if (artists.some(row => row.pendingArchive)) return [];
+  return artists.flatMap(row => matchedSubjects(row, open).map(issue => ({ artistId: row.artistId, issue })));
+}
+
+export function resolvedCauses(causes, artists) {
+  return causes.length > 0 && causes.every(({ artistId, issue }) =>
+    artists.find(row => row.artistId === artistId)?.accounts.some(account =>
+      account.health?.resolvedIssues?.includes(issue)
+    )
+  );
 }
 
 // 异常模式只看异常集合；检索态只看命中集合；否则全量。
@@ -116,7 +150,9 @@ export function openTodoSeq(views) {
     const raw = item.createdAt ?? item.created_at ?? item.id;
     const at = typeof raw === 'number' ? raw : typeof raw === 'string' ? Date.parse(raw) : NaN;
     if (!Number.isFinite(at)) continue;
-    if (seq[item.subjectKey] === undefined || at > seq[item.subjectKey]) seq[item.subjectKey] = at;
+    const key = todoKey(view);
+    if (key === null) continue;
+    if (seq[key] === undefined || at > seq[key]) seq[key] = at;
   }
   return seq;
 }

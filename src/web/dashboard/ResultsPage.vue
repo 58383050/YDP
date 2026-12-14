@@ -76,6 +76,7 @@
 </template>
 
 <script>
+import { localReadOptions } from '../shell/local-read.js';
 import BatchKpiCards from './BatchKpiCards.vue';
 import PixivKpiCards from './PixivKpiCards.vue';
 import ResultsSearchBar from './ResultsSearchBar.vue';
@@ -238,7 +239,7 @@ export default {
       if (!this.ui.allSources) params.set('sources', (this.ui.sources ?? []).join(','));
       if (this.ui.q.trim() !== '') params.set('q', this.ui.q.trim());
       params.set('page', String(this.ui.page));
-      return fetch(`/api/dashboard/results?${params.toString()}`)
+      return fetch(`/api/dashboard/results?${params.toString()}`, localReadOptions())
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();

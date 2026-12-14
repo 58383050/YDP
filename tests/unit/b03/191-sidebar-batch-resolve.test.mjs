@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSfc } from '../web/_notification-sfc.js';
-import { batchResolved, exceptionIdSet } from '../../../src/web/artist-panel/panel-model.js';
+import { batchResolved, exceptionIdSet, todoSubjects } from '../../../src/web/artist-panel/panel-model.js';
 import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 
 const row = (artistId, issue) => ({
@@ -29,6 +29,7 @@ function harness({ batch, artists, read }) {
       calls.cleared += 1;
       ui.exceptionNew = ids === null ? null : { ids, seq: 2 };
     },
+    todoSubjects,
     batchResolved,
     exceptionIdSet,
     async readOpenItems() {

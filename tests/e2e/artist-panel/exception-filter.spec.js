@@ -5,6 +5,7 @@
 // 数据全部经真实服务建立：账号健康域真实 runProbe 产生 open 故障 → 审核域 #2 受理同一 subjectKey；
 // 账号待确认走真实写端点 PATCH /api/accounts/:id。
 import path from 'node:path';
+import { profileReply } from '../fixtures/m3-env.js';
 import { persistentSnapshot, seedCrawlDownloadAndPrefs } from '../../integration/artist-panel/_persistent-snapshot.js';
 import { test, expect, startM3Env, seedArtist, openPanel, rowKey, useDesktop, call } from '../fixtures/m5-env.js';
 
@@ -197,15 +198,13 @@ test('192/196 集合真实归零：自动退出筛选并在结果区顶部给一
         await route.continue();
       },
     );
-    // 后台合法处理（真实人工「正常」端点：解决该主页故障并发布 panel-changed）
+    // 同一账号主页由 404 恢复，后台实际探活写入解决事实。
     let persisted;
     try {
-      const done = await call(solo.baseUrl, `/api/accounts/${seed.accounts[0].id}/action`, {
-        method: 'POST',
-        body: { action: 'normal' },
-      });
-      expect(done.status).toBe(200);
-      expect(done.body.applied).toBe(true);
+      const account = seed.accounts[0];
+      solo.platform.set(seed.homepagePath, profileReply(account.accountUid));
+      await solo.services.runner.runProbe({ ...seed, accountId: account.id,
+        accountUid: account.accountUid, platform: account.platform });
       persisted = persistentSnapshot(solo.db, library);
     } finally {
       releaseReads();
@@ -230,10 +229,35 @@ test('192/196 集合真实归零：自动退出筛选并在结果区顶部给一
     });
     expect(Math.abs(pos.noticeTop - pos.listTop)).toBeLessThanOrEqual(1);
     expect(pos.listScroll).toBe(scrollBefore); // 不滚到首行
-    // 3 秒后自动消失，且不改真实待办/审核历史
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('artist-panel')).toHaveCount(0);
+    await openPanel(page, solo);
+    await expect(notice).toBeVisible();
+    // 关闭重开不重置倒计时，且不改真实待办/审核历史
     await expect(notice).toHaveCount(0, { timeout: 5000 });
     await expect(page.getByTestId(`artist-row-${rowKey(seed.artistId)}`)).toBeVisible();
     expect(persistentSnapshot(solo.db, library)).toEqual(persisted);
+  } finally {
+    await page.goto('about:blank');
+    await solo.close();
+  }
+});
+
+test('196 手工正常仅退出，不冒充后台恢复', async ({ page }) => {
+  const solo = await startM3Env();
+  try {
+    const seed = await seedArtist(solo, { name: '手工', accounts: [{ platform: 'p', accountUid: 'manual' }] });
+    seed.homepagePath = '/profile/p/manual';
+    await seedFaultWithItem(solo, seed);
+    await useDesktop(page);
+    await openPanel(page, solo);
+    await page.getByTestId('exception-entry').click();
+    await expect(page.getByTestId('exception-count')).toContainText('1 位');
+    const result = await call(solo.baseUrl, '/api/accounts/' + seed.accounts[0].id + '/action',
+      { method: 'POST', body: { action: 'normal' } });
+    expect(result.body.applied).toBe(true);
+    await expect(page.getByTestId('exception-bar')).toHaveCount(0);
+    expect(await page.getByTestId('exception-notice').count()).toBe(0);
   } finally {
     await page.goto('about:blank');
     await solo.close();

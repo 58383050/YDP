@@ -3,7 +3,7 @@
 // 本模块不认组件字段、不 import Vue、不碰 DOM，可在 node --test 下直接测。
 // 新增人数提示按 D017 归右侧通知栏（seq 188/195），左侧只更新列表/筛选/行内状态与可定位结果，
 // 因此本模块不产生任何左侧提示。
-import { batchResolved, exceptionIdSet, newlyEnteredArtists, openTodoSeq, orderExceptionArtists } from './panel-model.js';
+import { exceptionCauses, resolvedCauses, todoSubjects, batchResolved, exceptionIdSet, newlyEnteredArtists, openTodoSeq, orderExceptionArtists } from './panel-model.js';
 import { readOpenItems } from './open-items-api.js';
 
 // 状态接口：subjects＝上次成功读取的 open 待办 subject；seq＝subject→最近新建次序；
@@ -14,6 +14,7 @@ export function createExceptionFeed({
 }) {
   let readSeq = 0;
   let disposed = false;
+  let causes = [];
 
   // seq 187/192/196：只有成功读取才替换集合；非 ok/异常/形状不合法 → error 并保持上次集合；
   // 迟到响应（序号落后）直接丢弃，不参与清零。方法名不叫 fetch，避免与全局 fetch 混淆。
@@ -47,12 +48,15 @@ export function createExceptionFeed({
   function observe() {
     if (disposed) return;
     state.ids = [...exceptionIdSet(artists(), state.subjects)];
+    causes = exceptionCauses(artists(), state.subjects);
   }
 
   function apply(views, { source }) {
     const hadLoaded = state.loaded;
     const before = new Set(state.ids);
-    const nextSubjects = views.map((view) => view.item.subjectKey);
+    const previousCauses = causes;
+    const nextSubjects = todoSubjects(views);
+    causes = exceptionCauses(artists(), nextSubjects);
     state.subjects = nextSubjects;
     state.seq = openTodoSeq(views);
     state.error = false;
@@ -61,7 +65,7 @@ export function createExceptionFeed({
     state.ids = [...afterIds];
     // seq 188/191/203：只有异常筛选开启且已建立基线后，才把「真正新进入」的画师报给右侧通知卡；
     // 打开筛选时的首次读取不把既有异常当作本次新增。名单按当前 L02 顺序（与异常列表同一排序事实）。
-    if (hadLoaded && mode() === 'exception') {
+    if (source === 'background' && hadLoaded && mode() === 'exception') {
       const fresh = newlyEnteredArtists(before, afterIds);
       if (fresh.length > 0) {
         onNewArtists(orderExceptionArtists(fresh, artists(), state.seq));
@@ -76,7 +80,7 @@ export function createExceptionFeed({
     // seq 192/196/204：仅成功读取后真实集合归零才自动退出（失败/迟到不进入本函数）；
     // 后台清零给一次说明，人工清零静默退出。
     if (mode() === 'exception' && before.size > 0 && afterIds.size === 0) {
-      leave(source !== 'manual');
+      leave(source === 'background' && resolvedCauses(previousCauses, artists()));
     }
   }
 

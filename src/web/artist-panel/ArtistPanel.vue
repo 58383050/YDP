@@ -80,7 +80,7 @@
 import tokens from '../shell/tokens.json';
 import {
   bumpSelectionRevision,
-  clearExceptionNotice,
+  setExceptionIds,
   clearPanelLocate,
   getPanelUi,
   getWaterfallUi,
@@ -149,10 +149,9 @@ export default {
       ui: getPanelUi(),
       search: session.state, // 检索会话状态（由 artist-search 的会话持有，本组件只读渲染）
       openSubjects: [], // 上次成功读取到的 open 人工待办 subject（读取失败时保持原值）
-      openIds: [], // 上次观测到的真实异常画师集合（前后比较的前值，F-05）
       openItemSeq: {}, // subject → 最近新建次序（L02=B 排序键，seq 188/193）
       openItemsError: false, // 最近一次读取是否失败（失败不覆盖真实集合，seq 187/192/196）
-      openItemsLoaded: false, // 是否已有过一次成功读取（决定失败文案能否引用「上次 N 位」）
+      openItemsLoaded: getPanelUi().exceptionIds != null, // 是否已有过一次成功读取（决定失败文案能否引用「上次 N 位」）
       headerHidden: false,
       selectionError: '', // 勾选写入失败的独立反馈（不并入检索错误，避免污染重试语义）
       anchor: { top: 0, right: 0, bottom: 0, left: 0 },
@@ -248,11 +247,11 @@ export default {
     panel() {
       if (this.ui.panelMode === 'exception') this.fetchOpenItems({ source: 'background' });
     },
-    noticeText(text) {
-      if (text === '') return;
-      const seq = this.ui.exceptionNotice.seq;
-      clearTimeout(this.noticeTimer);
-      this.noticeTimer = setTimeout(() => clearExceptionNotice(seq), tokens.notice.durationMs);
+    'ui.runGeneration'() {
+      this.session.clear();
+      this.openItemsLoaded = false;
+      this.openSubjects = [];
+      this.fetchOpenItems();
     },
     // seq 501/522：浮层只随可见结果集——仍可见则重定位；原画师离开结果或来源全消失则走同一个 closePopover。
     popoverRow(row) {
@@ -283,7 +282,8 @@ export default {
     // 已不在当前可定位结果时如实回报 false，由提示侧提示不可定位。
     'ui.panelLocate'(request) {
       if (request === null) return;
-      const ok = this.scrollToArtist(request.artistId);
+      const ok = this.ui.panelMode === 'exception' && this.panelState === 'ready' && !this.openItemsError
+        && this.exceptionIds.has(request.artistId) && this.scrollToArtist(request.artistId);
       setPanelLocateResult(request.seq, ok);
       clearPanelLocate(request.seq);
     },
@@ -291,10 +291,9 @@ export default {
   created() {
     this.popoverTrigger = null;
     this.leaveTimer = null;
-    this.noticeTimer = null;
     this.unwatchArtistFocus = onArtistFocus((request) => this.onFocusRequest(request));
     this.feed = createPanelFeed(this, {
-      setNewBatch: setExceptionNewBatch,
+      setNewBatch: setExceptionNewBatch, setExceptionIds,
       // 批次存于会话层（右侧提示卡的对象），左侧关闭重建后仍能观测到同一批次。
       batchIds: () => getPanelUi().exceptionNew?.ids ?? [],
     });
@@ -321,7 +320,6 @@ export default {
     window.removeEventListener('resize', this.onViewportChange);
     document.removeEventListener('mousedown', this.onDocumentDown);
     clearTimeout(this.leaveTimer);
-    clearTimeout(this.noticeTimer);
     this.unwatchArtistFocus();
     setPanelPopover(null);
   },

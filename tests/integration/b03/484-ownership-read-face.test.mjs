@@ -14,7 +14,7 @@ test('484 生效归属读面：账号级继承读时派生，解除绑定后 bou
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
   // 经真实结论路径建立归属与参与关系（不直写 SQL）
-  const { item } = await receive(base, 'work_owner_pending', '58006');
+  const { item } = await receive(base, 'work_owner_pending', '58006', { evidence: [{ type: 'source', sourceId: 'y:58006' }] });
   const confirmed = await decide(base, item.id, {
     verdict: 'confirm',
     payload: { mainArtistId: artist, participants: [artist] },

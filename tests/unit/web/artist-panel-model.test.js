@@ -46,10 +46,11 @@ test('panel-model 纯函数可在无 DOM 环境加载并执行（领域脱离 UI
   assert.deepEqual(filterRows(rows, 'search', new Set([2]), new Set()).map((r) => r.artistId), [2]);
   assert.deepEqual(filterRows(rows, 'ready', null, new Set()).map((r) => r.artistId), [1, 2]);
   // 混排条目带类型与稳定 rowKey；异常模式只有画师行
-  const societies = [{ id: 9, name: '社团', nameRank: 1 }];
+  const societies = [{ id: 9, artistId: 2, name: '甲', nameRank: 1 }];
   const entries = buildEntries(rows, societies, 'ready', 'name');
-  assert.deepEqual(entries.map((e) => e.rowKey), ['a2', 's9', 'a1']);
+  assert.deepEqual(entries.map((e) => e.rowKey), ['a2', 'a1']);
   assert.deepEqual(buildEntries(rows, societies, 'exception', 'name').map((e) => e.rowKey), ['a2', 'a1']);
+  assert.equal(entries[0].societyId, 9);
   // 浮层锚定行只跟可见结果集
   assert.equal(popoverEntry(entries, 1)?.rowKey, 'a1');
   assert.equal(popoverEntry(entries, null), null);

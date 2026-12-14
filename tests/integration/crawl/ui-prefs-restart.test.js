@@ -12,6 +12,9 @@ import { tmpdir } from 'node:os';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
+import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { listenFree } from '../_listen.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -66,12 +69,45 @@ test('282 退出再启动程序：分栏比例跨进程恢复（同一 data dir�
   const dataDir = mkdtempSync(path.join(tmpdir(), 'r275-restart-'));
   t.after(() => { try { rmSync(dataDir, { recursive: true, force: true }); } catch { /* Windows 句柄延迟释放 */ } });
 
+  const db = openDatabase(path.join(dataDir, 'r275.db'));
+  migrate(db);
+  const repository = createCrawlRepository(db);
+  const artistId = createIdentityRepository(db).createArtist({ status: 'confirmed' });
+  const now = Date.now();
+  const round = repository.createRound({ kind: 'incremental', batchId: 'b3', startedAt: now });
+  const task = repository.createTask({ roundId: round.id, artistId, tier: 1, scope: 'incremental', now });
+  repository.updateTask(task.id, { status: 'done', updatedAt: now });
+  for (const kind of ['failure', 'recovery']) {
+    repository.appendTaskEvent({ taskId: task.id, ts: now, kind, detail: { source: 'P', chainId: 'c1' } });
+  }
+  repository.appendTaskEvent({ taskId: task.id, ts: now, kind: 'p_valid_detail',
+    detail: { pid: '91', basic: true, pagesComplete: 3, pagesTotal: null } });
+  repository.setRoundStatus(round.id, 'closed', { endedAt: now });
+  db.close();
+
+  async function readBusiness(base) {
+    const paths = ['/dashboard/tasks', '/dashboard/tasks/' + task.id, '/dashboard/results',
+      '/ui-prefs/task_split_ratio', '/artist-panel', '/review/items?status=open', '/notifications'];
+    const responses = await Promise.all(paths.map(async endpoint => {
+      const response = await fetch(base + '/api' + endpoint, { signal: AbortSignal.timeout(5000) });
+      assert.equal(response.status, 200, endpoint);
+      return response.json();
+    }));
+    const [list, detail] = responses;
+    assert.equal(list.allTasks.find(row => row.id === task.id).status, 'done');
+    assert.deepEqual(detail.events.map(e => e.kind), ['recovery', 'failure']);
+    assert.deepEqual(detail.sourceProgress.find(s => s.key === 'P').pidPages,
+      [{ pid: '91', complete: 3, total: null }]);
+    return { task: detail.task, events: detail.events };
+  }
+  let persisted;
   // 第一次启动：写入用户拖动后的比例。
   const firstPort = await freePort();
   const first = await startServer({ dataDir, port: firstPort });
   let firstPid;
   try {
     firstPid = first.child.pid;
+    persisted = await readBusiness(first.base);
     // 对照：全新数据目录下未设置＝null——证明后面读回的 0.42 不是默认值或硬编码。
     assert.equal((await (await fetch(`${first.base}/api/ui-prefs/${KEY}`)).json()).value, null, '未设置＝null');
     const put = await fetch(`${first.base}/api/ui-prefs/${KEY}`, {
@@ -92,6 +128,7 @@ test('282 退出再启动程序：分栏比例跨进程恢复（同一 data dir�
   const second = await startServer({ dataDir, port: secondPort });
   try {
     assert.notEqual(second.child.pid, firstPid, '必须是另一个进程');
+    assert.deepEqual(await readBusiness(second.base), persisted);
     const got = await (await fetch(`${second.base}/api/ui-prefs/${KEY}`)).json();
     assert.equal(got.value, '0.42', '退出再启动程序后仍恢复上次保存的分栏比例');
   } finally {

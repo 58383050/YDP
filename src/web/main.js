@@ -1,3 +1,4 @@
+import { localReadOptions } from './shell/local-read.js';
 import Vue from 'vue';
 import App from './App.vue';
 import RecoveryGate from './recovery/RecoveryGate.vue';
@@ -45,7 +46,7 @@ errorReport.install(window, Vue);
 // 不得 fire-and-forget——首次 GET 迟到返回会覆盖已成功保存的绑定/主题（v30 M3S5-01）。
 async function bootstrap() {
   try {
-    const healthRes = await fetch('/api/health');
+    const healthRes = await fetch('/api/health', localReadOptions());
     if (healthRes.ok) {
       const health = await healthRes.json();
       if (health && health.status === 'db_corrupt') {
@@ -130,7 +131,7 @@ async function bootstrap() {
       },
       refresh() {
         const read = ++panelRead;
-        return fetch('/api/artist-panel')
+        return fetch('/api/artist-panel', localReadOptions())
           .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             return res.json();

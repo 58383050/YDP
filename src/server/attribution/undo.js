@@ -1,6 +1,7 @@
 // 撤销写入体（存量整改 2-3）：与 confirm.js 同构（confirm＝确认写入体，undo＝撤销写入体）。
 // 依赖全经参数注入；本文件不 import review.js（依赖单向，无反向边）。
 import { badRequest, notFound, conflict } from '../errors.js';
+import { correctionAccount } from './confirm.js';
 import * as ownership from './ownership.js';
 import { writeBinding, unbindAccount } from '../identity/binding.js';
 
@@ -9,7 +10,7 @@ function shouldRestoreBinding(decision, item) {
   return decision.verdict === 'confirm'
     && Array.isArray(decision.before.accounts)
     && (item.kind === 'account_ownership'
-      || (item.kind === 'artist_label' && /^u-d-/i.test(item.subjectKey)));
+      || correctionAccount(item) !== null);
 }
 
 export function createUndo({ attributionRepo, identityRepo, requireItem, repairExecuted, changed, operator }) {

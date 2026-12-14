@@ -61,6 +61,8 @@
             />
             <TaskHistory
               v-else-if="g === 'history'"
+              ref="history"
+              :initial="historyStart"
               :history="detail.history"
               :task-id="detail.task.id"
             />
@@ -92,6 +94,7 @@ import TaskFailureTimeline from './TaskFailureTimeline.vue';
 import TaskLastRound from './TaskLastRound.vue';
 import TaskHistory from './TaskHistory.vue';
 import { MAIN_GROUPS, toggleMainGroup, mainGroupAfterTaskSwitch } from './task-state.js';
+import { getPanelUi, getTaskUi, setTaskOpenGroup } from '../shell/store.js';
 import {
   MAIN_GROUP_TITLES, TASK_PICK_HINT, TASK_DETAIL_UNAVAILABLE, TASK_STATUS, TASK_UNKNOWN,
   TASK_ID_LABEL, ROUND_ID_LABEL, TASK_TERMS, TASK_SHORT_NOTE, TECH_TERM_NOTE,
@@ -110,7 +113,9 @@ export default {
     taskId: { type: Number, default: null },
   },
   data() {
+    const saved = getPanelUi().dashboardScroll.tasks;
     return {
+      historyStart: saved?.taskId === this.taskId ? saved.history : null,
       MAIN_GROUPS,
       MAIN_GROUP_TITLES,
       TASK_PICK_HINT,
@@ -121,10 +126,13 @@ export default {
       TECH_TERM_NOTE,
       TASK_TERM_LEGEND,
       TASK_SHORT_NOTE_LEGEND,
-      openGroup: null,
     };
   },
   computed: {
+    openGroup: {
+      get() { return getTaskUi().openGroup; },
+      set: setTaskOpenGroup,
+    },
     statusText() {
       return this.detail == null ? '' : (TASK_STATUS[this.detail.task.status] ?? TASK_UNKNOWN);
     },
@@ -139,21 +147,24 @@ export default {
       return this.detail?.history?.confirmedEmpty === true;
     },
   },
-  created() {
-    // 289：首次选择任务或右侧无任何已展开分组时，默认全部收起，不自动展开进度组。
-    this.openGroup = null;
-  },
   watch: {
     // 288：左侧改选不同画师/任务时，右侧继续打开刚才查看的同类详情分组（数据换为新任务）。
     taskId() {
+      this.historyStart = null;
       this.openGroup = mainGroupAfterTaskSwitch(this.openGroup);
     },
     // 历史变为确证空（例如数据更新）时，已展开的空历史组按 SUP-03 收起。
-    historyEmpty(empty) {
-      if (empty && this.openGroup === 'history') this.openGroup = null;
+    historyEmpty: {
+      immediate: true,
+      handler(empty) {
+        if (empty && this.openGroup === 'history') this.openGroup = null;
+      },
     },
   },
   methods: {
+    historyPosition() {
+      return this.$refs.history?.[0]?.position();
+    },
     getScrollContainer() {
       return this.$refs.body ?? null;
     },
@@ -172,6 +183,7 @@ export default {
     toggleGroup(g) {
       if (this.isDisabled(g)) return; // SUP-03：鼠标/键盘都不得展开确证空历史
       // 287：单开、新开旧关、再点当前收起（全部收起允许）。
+      this.historyStart = null;
       this.openGroup = toggleMainGroup(this.openGroup, g);
     },
   },

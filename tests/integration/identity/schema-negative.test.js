@@ -113,6 +113,7 @@ const M3_CACHE_COVER_FILES = [
 
 // seq 503 补回卡片读作品缓存缩略图的端点；seq 105/810 相似完成轮的断线补读（re-covered）。
 const BENIGN_COVER_TOKENS = {
+  'src/web/dashboard/result-fields.js': ['recovery'],
   'src/web/restore/RestoreCard.vue': ['/api/cover/'],
   'src/web/shell/similarity-notifications.js': ['recoverCompleted'],
 };

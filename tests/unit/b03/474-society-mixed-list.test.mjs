@@ -9,7 +9,7 @@ import { appearsInPanel, createSociety, listForPanel } from '../../../src/server
 import { buildEntries } from '../../../src/web/artist-panel/panel-model.js';
 import { loadB03Sfc, renderB03Sfc, byTestId, textOf } from './_sfc.mjs';
 
-test('474 社团出现条件只有一个谓词：已确认且有可信证据；未确认不出现', (t) => {
+test('474 已确认且匹配本地画师才展示，未确认不出现', (t) => {
   const { identityRepo } = attributionFixture(t);
   // 证据门在唯一建档入口：无证据不建档（G-CAND-495「不能凭示例社团X创建记录」）
   assert.throws(
@@ -24,8 +24,11 @@ test('474 社团出现条件只有一个谓词：已确认且有可信证据；�
 
   assert.equal(appearsInPanel(confirmed), true);
   assert.equal(appearsInPanel(pending), false);
+  assert.deepEqual(listForPanel(identityRepo), []);
+  const artistId = registerArtist(identityRepo);
+  identityRepo.setCurrentName(artistId, confirmed.name, 'manual');
   assert.deepEqual(listForPanel(identityRepo), [
-    { id: confirmed.id, type: 'society', name: '有证社团', sourceUrl: null },
+    { artistId, id: confirmed.id, type: 'society', name: '有证社团', sourceUrl: null },
   ]);
 });
 
@@ -38,41 +41,23 @@ test('474 社团与个人画师同一列表混排：条目带 type 标识，不�
     evidence: [{ kind: 'homepage_link', url: 'https://y.example.test/org' }],
   }).society;
 
-  const artistRows = [{ artistId: artist, name: '个人画师', nameRank: 2, accounts: [] }];
-  const entries = buildEntries(artistRows, listForPanel(identityRepo), 'search', 'name');
-  assert.deepEqual(entries.map((row) => row.type), ['artist', 'society']);
-  assert.deepEqual(entries.map((row) => row.rowKey), [`a${artist}`, `s${society.id}`]);
-  const societyRow = entries.find((row) => row.type === 'society');
-  assert.equal(societyRow.name, '社团甲');
-  assert.equal(societyRow.accounts, undefined, '社团条目不携带成员/来源账号');
-  // 异常筛选模式不把社团拉进来（社团不是待处理异常对象；画师行由侧栏先按异常集合过滤）
-  assert.equal(
-    buildEntries(artistRows, listForPanel(identityRepo), 'exception', 'name').some((row) => row.type === 'society'),
-    false,
-  );
+  const local = registerArtist(identityRepo);
+  identityRepo.setCurrentName(local, society.name, 'manual');
+  const rows = [
+    { artistId: artist, name: '个人画师', nameRank: 1, accounts: [] },
+    { artistId: local, name: society.name, nameRank: 2, selected: true, accounts: [] },
+  ];
+  const list = listForPanel(identityRepo);
+  const entries = buildEntries(rows, list, 'ready', 'name');
+  assert.deepEqual(entries.map(row => row.rowKey), [`a${artist}`, `a${local}`]);
+  assert.equal(entries[1].societyId, society.id);
+  assert.equal(entries[1].selected, true);
+  assert.deepEqual(entries[1].accounts, []);
+  assert.equal(buildEntries(rows.slice(0, 1), list, 'search', 'name').length, 1);
+  assert.equal(buildEntries(rows.slice(1), list, 'exception', 'name')[0].societyId, society.id);
 });
 
-test('474 社团行持续显示社团类型标识，且不显示勾选/状态/账号按钮', () => {
-  const options = () =>
-    loadB03Sfc('artist-panel/ArtistRow.vue', {
-      SourceButtons: { name: 'SourceButtons' },
-      RowStatus: { name: 'RowStatus' },
-      NameHistory: { name: 'NameHistory' },
-      ERROR_STATES: ['failed', 'retry_failed'],
-    });
-  const { tree } = renderB03Sfc(options(), {
-    entry: { type: 'society', id: 3, rowKey: 's3', name: '社团甲', accounts: [] },
-  });
-  const [label] = byTestId(tree, 'artist-row-s3');
-  assert.equal(label.data.attrs['data-kind'], 'society');
-  assert.match(textOf(tree), /社团/);
-  assert.equal(byTestId(tree, 'artist-select-s3').length, 0, '社团行无勾选框');
-  assert.equal(byTestId(tree, 'row-status').length, 0, '社团行无任务状态');
-  assert.equal(byTestId(tree, 'account-buttons').length, 0, '社团行无账号按钮');
-  assert.equal(byTestId(tree, 'manage-s3').length, 0, '社团行无来源管理入口');
-});
-
-test('474/F-04 社团行名称是独立社团作品视图入口：点击只切浏览范围', () => {
+test('474 社团使用画师勾选与管理，短标签保留独立作品入口', () => {
   const options = () =>
     loadB03Sfc('artist-panel/ArtistRow.vue', {
       SourceButtons: { name: 'SourceButtons' },
@@ -81,12 +66,14 @@ test('474/F-04 社团行名称是独立社团作品视图入口：点击只切�
       ERROR_STATES: ['failed', 'retry_failed'],
     });
   const { vm, tree } = renderB03Sfc(options(), {
-    entry: { type: 'society', id: 3, rowKey: 's3', name: '社团甲', accounts: [] },
+    entry: { type: 'artist', artistId: 7, societyId: 3, rowKey: 'a7', name: '团甲', accounts: [] },
   });
-  const [button] = byTestId(tree, 'society-name-s3');
-  assert.ok(button, '社团名本身是可点击入口');
+  assert.match(textOf(tree), /社团/);
+  assert.equal(byTestId(tree, 'artist-select-a7').length, 1);
+  assert.equal(byTestId(tree, 'manage-a7').length, 1);
+  const [button] = byTestId(tree, 'society-name-a7');
   const events = [];
-  vm.$on('society', (payload) => events.push(payload));
+  vm.$on('society', payload => events.push(payload));
   button.data.on.click();
   assert.deepEqual(events, [{ societyId: 3 }]);
 });

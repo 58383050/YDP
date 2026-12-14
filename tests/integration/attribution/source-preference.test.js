@@ -103,7 +103,7 @@ test('542 归属面端到端：错误绑定解除后归属按现行绑定恢复�
   const artist = registerArtist(identityRepo);
   writeBinding(identityRepo, { artistId: artist, platform: 'p', accountUid: 'uid-x', displayName: '画师甲', origin: 'manual' });
   // 归属结论：作品归该画师（经结论应用唯一写入口）
-  const { item } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '92001' });
+  const { item } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '92001', evidence: [{ type: 'source', sourceId: 'y:92001' }] });
   review.applyDecision(item.id, { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } });
   assert.equal(attributionRepo.getAttribution(92001).mainArtistId, artist);
   // 原始图片文件不动：临时目录内文件哈希前后一致

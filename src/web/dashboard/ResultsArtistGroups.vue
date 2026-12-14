@@ -43,6 +43,9 @@
             >{{ field.label }}：{{ field.text }}</span>
           </div>
         </div>
+        <div v-for="row in evidenceRows(group.taskEvents)" :key="row.key" class="rag__fields">
+          任务记录（来源未知） · {{ row.label }} · {{ row.text }}
+        </div>
         <OtherSourcesGroup
           :items="otherItems(group)"
           :open="otherOpen"
@@ -59,24 +62,12 @@
 import OtherSourcesGroup from './OtherSourcesGroup.vue';
 import {
   KPI_LABELS,
-  LAST_ROUND_DETAIL_FIELDS,
   RESULTS_UNKNOWN,
   SOURCE_LABELS,
 } from './labels.js';
 import { formatWithUnit } from './format.js';
 
-// 342/331/332：主/其他分区由服务端 main 标记唯一给出（source-order），本组件不自带白名单。
-const SOURCE_FIELDS = ['newPages', 'completeWorks', 'partialWorks', 'checked', 'retained', 'dupPages', 'pendingPages'];
-const PAGE_FIELDS = new Set(['newPages', 'checked', 'retained', 'dupPages', 'pendingPages']);
-const UNIT_OF = {
-  newPages: KPI_LABELS.newPages.unit,
-  completeWorks: KPI_LABELS.completeWorks.unit,
-  partialWorks: KPI_LABELS.partialWorks.unit,
-  checked: '条',
-  retained: '条',
-  dupPages: '页',
-  pendingPages: '页',
-};
+import { resultFields, evidenceRows } from './result-fields.js';
 
 export default {
   name: 'ResultsArtistGroups',
@@ -88,6 +79,7 @@ export default {
     otherExpanded: { type: Object, default: () => ({}) },
   },
   methods: {
+    evidenceRows,
     isOpen(artistId) {
       return this.expanded.includes(artistId);
     },
@@ -115,16 +107,12 @@ export default {
         .map((source) => ({
           key: source.key,
           label: this.sourceLabel(source.key),
-          summary: `${KPI_LABELS.newPages.label} ${this.textOf(source.newPages, UNIT_OF.newPages)}`,
+          summary: `${KPI_LABELS.newPages.label} ${this.textOf(source.newPages, KPI_LABELS.newPages.unit)}`,
           detail: this.sourceFields(source),
         }));
     },
-    sourceFields(source) {
-      return SOURCE_FIELDS.map((key) => ({
-        key,
-        label: LAST_ROUND_DETAIL_FIELDS[key],
-        text: this.textOf(source[key], UNIT_OF[key] ?? (PAGE_FIELDS.has(key) ? '页' : '个')),
-      }));
+    sourceFields({ key, main, evidence, ...fields }) {
+      return resultFields(key, fields, evidence);
     },
   },
 };

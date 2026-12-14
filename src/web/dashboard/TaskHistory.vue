@@ -5,6 +5,7 @@
   <div class="th" data-testid="task-history">
     <!-- SUP-03：确证空历史由 TaskDetail 的禁用分组标题承载（不可展开），本组件只渲染真实
          旧轮次；不生成假轮次/空白卡/无数据页码。 -->
+    <p v-if="history.incomplete" class="th__none">部分历史记录无法核实</p>
     <template>
       <div
         v-for="r in pageRounds"
@@ -29,6 +30,7 @@
 
         <div v-if="isOpen(r.roundId)" class="th__detail" :data-testid="`task-history-detail-${r.roundId}`">
           <!-- 330：每个已展开真实旧轮次内按来源分区呈现完整成果，不限于 Y/P/D。 -->
+          <p class="th__detail-title">开始 {{ time(r.startedAt) }} · 结束 {{ time(r.endedAt) }} · 快照 {{ time(r.takenAt) }}</p>
           <p class="th__detail-title">{{ SOURCE_SECTION_LABEL }}</p>
           <div
             v-for="sec in mainSections(r)"
@@ -38,9 +40,9 @@
             :data-source="sec.key"
           >
             <span class="th__src-name">{{ sec.label }}</span>
-            <div v-for="row in sec.rows" :key="row.k" class="th__src-row">
-              <span>{{ row.k }}</span>
-              <span>{{ row.v }}</span>
+            <div v-for="row in sec.rows" :key="row.key" class="th__src-row">
+              <span>{{ row.label }}</span>
+              <span>{{ row.text }}</span>
             </div>
           </div>
           <!-- 331/332/338：低频来源统一进「其他来源」父组（与成果页同一判定），有真实低频才出现。 -->
@@ -51,13 +53,16 @@
             @toggle-open="toggleOther(r.roundId)"
             @toggle-item="(key) => toggleOtherItem(r.roundId, key)"
           />
-          <p v-if="mainSections(r).length === 0 && otherItems(r).length === 0" class="th__none">{{ EVENT_DETAIL_EMPTY }}</p>
+          <p v-if="snapshotSources(r).length === 0 && !r.taskEvents?.length" class="th__none">{{ EVENT_DETAIL_EMPTY }}</p>
+          <div v-for="row in evidenceRows(r.taskEvents)" :key="row.key" class="th__src-row">
+            任务记录（来源未知） · {{ row.label }} · {{ row.text }}
+          </div>
           <!-- 330：末尾保留可信整轮汇总（无快照时如实显示未知，不编造数值）。 -->
           <div class="th__summary" data-testid="task-history-summary">
             <p class="th__detail-title">{{ ROUND_SUMMARY_TITLE }}</p>
-            <div v-for="row in summaryRows(r)" :key="row.k" class="th__src-row">
-              <span>{{ row.k }}</span>
-              <span>{{ row.v }}</span>
+            <div v-for="row in summaryRows(r)" :key="row.key" class="th__src-row">
+              <span>{{ row.label }}</span>
+              <span>{{ row.text }}</span>
             </div>
           </div>
         </div>
@@ -81,6 +86,8 @@
 </template>
 
 <script>
+import { resultFields, evidenceRows } from './result-fields.js';
+import { formatVerifiedAt } from './format.js';
 import OtherSourcesGroup from './OtherSourcesGroup.vue';
 import { otherDetailsAfterSwitch } from './other-sources-state.js';
 import { getTaskUi, setTaskHistoryOtherOpen } from '../shell/store.js';
@@ -100,6 +107,7 @@ export default {
   props: {
     // task-view.js history：{ confirmedEmpty, rounds:[{...}] }（rounds 已按真实开始时间倒序）
     history: { type: Object, default: () => ({ confirmedEmpty: true, rounds: [] }) },
+    initial: { type: Object, default: null },
     taskId: { type: Number, default: null },
   },
   data() {
@@ -129,8 +137,12 @@ export default {
     },
   },
   created() {
-    // 327：默认全部收起只显摘要。
-    this.openRounds = historyAfterTaskSwitch();
+    const saved = this.initial;
+    if (saved && saved.page <= this.pageCount) {
+      this.page = saved.page;
+      this.openRounds = saved.openRounds.filter(id => this.pageRounds.some(r => r.roundId === id));
+      this.otherExpanded = { ...saved.otherExpanded };
+    } else this.openRounds = historyAfterTaskSwitch();
   },
   watch: {
     // 327/330：切画师/任务或切历史页码后全部收起（同一 historyAfterPageChange 口径）。
@@ -144,6 +156,13 @@ export default {
     },
   },
   methods: {
+    evidenceRows,
+    time(ts) {
+      return formatVerifiedAt(ts) ?? TASK_UNKNOWN;
+    },
+    position() {
+      return { page: this.page, openRounds: this.openRounds, otherExpanded: this.otherExpanded };
+    },
     isOpen(roundId) {
       return this.openRounds.includes(roundId);
     },
@@ -154,6 +173,7 @@ export default {
     // 244/249：点页码一次到该页；切页后本页展开轮次按 D007 全部收起（同一 historyAfterPageChange）。
     // 不改载荷、不发请求（SUP-07 零副作用：服务端不新增分页参数）。
     goPage(p) {
+      if (this.page === p) return;
       this.page = p;
       this.openRounds = historyAfterPageChange();
     },
@@ -161,8 +181,7 @@ export default {
       return TASK_STATUS[status] ?? TASK_UNKNOWN;
     },
     valText(v) {
-      if (v == null) return TASK_UNKNOWN;
-      return typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return v == null ? TASK_UNKNOWN : String(v);
     },
     // 332：服务端已按 source-order 投影并给出 main 标记；主来源区只渲染 main，低频进父组。
     // 只取快照里真实存在的来源，不生成假来源分区（SUP-03 不造假历史）。
@@ -175,7 +194,7 @@ export default {
         .map((s) => ({
           key: s.key,
           label: SOURCE_LABELS[s.key] ?? s.key,
-          rows: Object.keys(s.fields ?? {}).map((k) => ({ k, v: this.valText(s.fields[k]) })),
+          rows: resultFields(s.key, s.fields, s.evidence),
         }));
     },
     otherItems(r) {
@@ -185,11 +204,7 @@ export default {
           key: s.key,
           label: SOURCE_LABELS[s.key] ?? s.key,
           summary: `${LAST_ROUND_METRICS.newPages} ${this.valText(s.fields?.newPages)}`,
-          detail: Object.keys(s.fields ?? {}).map((k) => ({
-            key: k,
-            label: LAST_ROUND_DETAIL_FIELDS[k] ?? k,
-            text: this.valText(s.fields[k]),
-          })),
+          detail: resultFields(s.key, s.fields, s.evidence),
         }));
     },
     // 333/339：其他来源父组按轮次各自收起，点标题才展开；与轮次展开同一开合规则（再点只收本轮）。
@@ -205,10 +220,11 @@ export default {
       this.$set(this.otherExpanded, roundId, list);
     },
     summaryRows(r) {
-      const snap = r.snapshot;
-      if (snap == null) return [{ k: ROUND_SUMMARY_TITLE, v: TASK_UNKNOWN }];
-      const src = { newPages: snap.newPages, ...(snap.workCounts ?? {}) };
-      return Object.keys(src).map((k) => ({ k, v: this.valText(src[k]) }));
+      const fields = { newPages: r.summary?.newPages, completeWorks: r.summary?.workCounts?.completeWorks,
+        partialWorks: r.summary?.workCounts?.partialWorks };
+      return Object.entries(fields).map(([key, value]) => ({
+        key, label: LAST_ROUND_DETAIL_FIELDS[key], text: this.valText(value),
+      }));
     },
   },
 };

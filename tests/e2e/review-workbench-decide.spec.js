@@ -86,7 +86,7 @@ test('473/496 空确认拒绝（UI）：缺主作者的确认 → 服务端 400 
 });
 
 test('473/496 真实参数提交（UI）：主作者+参与者确认 → resolved、归属建立', async ({ page }, testInfo) => {
-  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70006' } });
+  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70006', evidence: [{ type: 'source', sourceId: 'y:70006' }] } });
   if (d.status !== 200) throw new Error(`seed failed: ${JSON.stringify(d.body)}`);
   const other = env.identityRepo.createArtist({ status: 'confirmed' });
   await page.goto(`${env.baseUrl}#/review`);

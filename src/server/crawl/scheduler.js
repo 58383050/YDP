@@ -109,7 +109,7 @@ export function createScheduler({ repository, isSelected, clock }) {
 
     // 615：失败任务独立自动重试——落失败事件（133 事件面）后置 failed_retryable；
     // 不阻塞其他画师任务（调度按 claimNext 逐任务推进，单任务失败只终结本轮执行）。
-    failRetryable(task, reason, type) {
+    failRetryable(task, reason, type, source = null) {
       // 133/306：同一故障链可验证关联＝chainId（唯一权威在本文件）。链＝同任务内最后
       // 一次恢复事件之后的连续失败事件；重试再失败复用开放链 chainId，新链以
       // task-<id>-chain-<已闭合链数+1> 命名（确定性，不随机器随机）。
@@ -121,7 +121,7 @@ export function createScheduler({ repository, isSelected, clock }) {
         taskId: task.id,
         ts: clock(),
         kind: 'failure',
-        detail: { reason, type, chainId: chainId ?? `task-${task.id}-chain-${closed + 1}` },
+        detail: { reason, type, source, chainId: chainId ?? `task-${task.id}-chain-${closed + 1}` },
       });
       repository.updateTask(task.id, { status: 'failed_retryable', failCount: task.fail_count + 1 });
     },

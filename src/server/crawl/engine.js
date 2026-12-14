@@ -162,6 +162,7 @@ export function createEngine({
     const persist = (patch = {}) => stage('save', () => repository.updateTask(task.id, {
       progressJson: JSON.stringify({ ...state, ...patch }),
     }));
+    let activeSource = null;
     const facts = createFetchFacts({ clock, persist, state });
     try {
       // 轮次置 running 是确定落库写点，纳入唯一 try 并标 save（R5-B01）。
@@ -169,6 +170,7 @@ export function createEngine({
       for (let a = state.account; a < accounts.length; a += 1) {
         // 719：移除画师时由 abortForArtist 落 failed_terminal，循环须在下一观测点退出。
         if (repository.getTask(task.id).status === 'failed_terminal') return;
+        activeSource = accounts[a].platform;
         const start = a === state.account ? state.record : 0;
         // 341—347/362—364/383：批次参与身份＝真实对该来源发起抓取（新增 0 仍算参与；
         // 未参与不入列）。只登记身份，不在此计新增（口径唯一权威＝counters.js）。
@@ -226,12 +228,14 @@ export function createEngine({
             processed: r + 1, cursor: records[r].sourcePid,
           });
           await persist();
+          await new Promise(setImmediate);
         }
         // 该账号本轮取数已走完（不是「整个任务完成」）：遍历结束只对这一来源成立。
         state.account = a;
         state.record = records.length;
         state.facts[factKey] = exhaustedFact(state.facts[factKey], { processed: records.length });
         await persist();
+        activeSource = null;
       }
       // R5-B01：complete（任务置 done）与 afterTask（发布/结算/关轮）同属确定落库写点，
       // 纳入唯一 try；complete 整体标 save，afterTask 逐处核后仅把函数体内真实写各自标 save，
@@ -253,7 +257,7 @@ export function createEngine({
       // 261-09/10：有阶段错误按真实 failureStage 交唯一写者 scheduler.failRetryable 落库；
       // 无阶段（意外）错误不臆造类型，以 null 表示未知（failureLabel→「未知」），
       // 不把任意异常一律标 crawl、不按 reason 字符串判别。
-      scheduler.failRetryable(task, String(err?.message ?? err), err?.failureStage ?? null);
+      scheduler.failRetryable(task, String(err?.message ?? err), err?.failureStage ?? null, activeSource);
       return;
     }
   }
@@ -289,6 +293,7 @@ export function createEngine({
       const detail = { kind: 'crawl-status', artistId: task.artist_id };
       publishCrawl?.(detail);
       publishPanel?.(detail);
+      await new Promise(setImmediate);
     }
     const retry = repository
       .listTasksByStatus(['failed_retryable'])

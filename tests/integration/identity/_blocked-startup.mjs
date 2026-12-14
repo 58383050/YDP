@@ -18,6 +18,7 @@ export async function runBlockedStartup(t, slow) {
   const blocked = Promise.withResolvers();
   const ports = Promise.withResolvers();
   const entered = Promise.withResolvers();
+  const drained = Promise.withResolvers();
   start(f, () => {}, {
     authorization: { prepareStartupPorts: () => ports.promise, pixivAuthorization: () => null },
     library: { ...f.services, verifyAtStartup: async () => {
@@ -31,12 +32,19 @@ export async function runBlockedStartup(t, slow) {
       entered.resolve();
       return { wait: blocked.promise };
     } },
-    crawlStartup: f.startup, crawlWiring: f.engine,
+    crawlStartup: f.startup,
+    crawlWiring: {
+      runTasks() {
+        const running = f.engine.runTasks();
+        drained.resolve(running);
+        return running;
+      },
+    },
   });
   await setImmediate();
   assert.deepEqual(f.fetched, []);
   ports.resolve();
   await entered.promise;
-  await setImmediate();
+  await drained.promise;
   return f;
 }

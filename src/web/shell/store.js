@@ -19,6 +19,8 @@ const uiState = Vue.observable({
   // seq 188/191/195：异常筛选本次真正新进入的画师批次 { ids, seq }。只在本次运行内有意义：
   // 重启后进程重建即清空，不把重建的既有待办伪装成「本次新增」。
   exceptionNew: null,
+  exceptionIds: null,
+  runGeneration: 0,
   panelLocate: null, // { artistId, seq } 右侧提示选定的画师定位请求（ArtistPanel 消费）
   panelLocateResult: null, // { seq, ok } 左侧回报：该画师是否仍在当前可定位结果内
   reviewFilter: { status: '', kind: '', subject: '' },
@@ -39,14 +41,12 @@ const uiState = Vue.observable({
   // 分栏比例不在此存（282：跨刷新/重启持久化由 014 ui_pref 唯一承载，不在会话态重复表示）。
   taskUi: {
     selectedTaskId: null,
+    openGroup: null,
     search: '',
     statusFilter: 'default', // 'default' | 'all' | 具体状态键
     // 339：各任务面「其他来源」父组开合——会话值，按面各持一份；切换任务或组件重挂载不清。
     otherOpen: { progress: false, lastRound: false },
-    // 338/339：当前展开的「主来源键」——会话值，按面各持一份。切任务时 TasksPage 先
-    //   detail=null（272/278）销毁来源子组件，组件 data 必丢；键存此处，重建后由
-    //   createMainSourceOpen 读会话初值，再交 task-state.js 统一判定（异常优先→同类继承→
-    //   低频清空）。与 otherOpen/historyOtherOpen 同属 taskUi 单一会话态，不新建第二套。
+    // 338/339：各任务面独立记忆主来源展开键。
     mainSourceOpen: { progress: null, lastRound: null },
     // 339：更早历史面按轮次的「其他来源」父组开合（轮次 ID 数组）。与 otherOpen 同一会话态，
     // 组件随任务切换重建后仍保留；外层轮次收起（327）不改写内层父组设定。
@@ -159,6 +159,20 @@ export function getNotificationsUi() {
 }
 
 export function setNotificationsUi(patch) {
+  if (patch.runId != null && notificationsUi.runId != null && patch.runId !== notificationsUi.runId) {
+    uiState.panelSearch = '';
+    uiState.panelDraft = '';
+    setTaskOpenGroup(null);
+    setTaskSelection(null);
+    uiState.dashboardScroll.tasks = 0;
+    setTaskHistoryOtherOpen([]);
+    setExceptionNewBatch(null);
+    uiState.exceptionNotice = null;
+    uiState.exceptionIds = null;
+    uiState.panelLocate = null;
+    uiState.panelLocateResult = null;
+    uiState.runGeneration += 1;
+  }
   Object.assign(notificationsUi, patch);
 }
 
@@ -224,6 +238,10 @@ export function clearExceptionNotice(seq) {
 // ---- seq 188/191/195：异常筛选新增画师提示（右侧通知栏普通区）----
 // 只保留「本次更新新进入」的那一批，替换而不累积；同一画师多条待办在源头已去重。
 // ids=null＝本批对象全部解决，右侧据此把提示卡标为已解决（F-05）。
+export function setExceptionIds(ids) {
+  uiState.exceptionIds = ids;
+}
+
 let exceptionBatchSeq = 0;
 export function setExceptionNewBatch(ids) {
   if (ids === null) {
@@ -312,6 +330,10 @@ export function getTaskUi() {
 
 export function setTaskSelection(taskId) {
   uiState.taskUi.selectedTaskId = taskId;
+}
+
+export function setTaskOpenGroup(group) {
+  uiState.taskUi.openGroup = group;
 }
 
 export function setTaskSearch(term) {

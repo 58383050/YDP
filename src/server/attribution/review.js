@@ -12,7 +12,7 @@ import { badRequest, notFound, conflict } from '../errors.js';
 import * as ownership from './ownership.js';
 import { sourceHref, authorUidField } from './source-links.js';
 import { createTask } from './ai-proposals.js';
-import { confirmWorkOwner, confirmArtistLabel, confirmSourceLink, confirmAccountBinding, confirmSocietyRuling, confirmFileRepair, isCorrectionItem, hasExplicitCorrectionEvidence, latestRepairPlan, sha256Of } from './confirm.js';
+import { confirmWorkOwner, confirmArtistLabel, confirmSourceLink, confirmAccountBinding, confirmSocietyRuling, confirmFileRepair, correctionAccount, hasExplicitCorrectionEvidence, latestRepairPlan, sha256Of } from './confirm.js';
 import { exportRecords, importRecords } from './transfer.js';
 import { createUndo } from './undo.js';
 
@@ -166,14 +166,14 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
 
   // 确认时按事项类型调用实际写入面。
   function confirmByKind(item, payload) {
-    if (isCorrectionItem(item)) {
+    if (correctionAccount(item)) {
       if (!hasExplicitCorrectionEvidence(item)) throw badRequest('correction_evidence_required');
     }
     const ctx = { attributionRepo, identityRepo };
     switch (item.kind) {
       case 'work_owner_pending':
       case 'work_coop':
-        return confirmWorkOwner(ctx, item, payload);
+        return confirmWorkOwner(ctx, item, payload, item.kind === 'work_owner_pending');
       case 'artist_label':
         return confirmArtistLabel(ctx, item, payload);
       case 'source_link':
@@ -235,6 +235,7 @@ export function createReviewServices({ attributionRepo, identityRepo, publish, b
           // 497/G518：当前纠错清单与摘要随读面派生（唯一选取点）；界面只渲染，不重算。
           repairPlan: latestRepairPlan(item),
         },
+        identityAccount: correctionAccount(item),
         authorUid: authorUidField(item),
         latestDecision: attributionRepo.latestDecision(item.id),
         ai: attributionRepo.latestProposal(item.id),

@@ -12,7 +12,7 @@ test('492 选择即存／撤销真实恢复／不可撤销真实反馈／审计�
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '58001');
+  const { item } = await receive(base, 'work_owner_pending', '58001', { evidence: [{ type: 'source', sourceId: 'y:58001' }] });
   // (1) 切换合法结论后立即提交保存（无「选择后再点保存」要求）
   const res = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } });
   assert.equal(res.status, 200);
@@ -74,7 +74,7 @@ test('492/493 结论统一事务：审计写失败 → 归属与状态一并回�
   const { routes, attributionRepo, db, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '62001');
+  const { item } = await receive(base, 'work_owner_pending', '62001', { evidence: [{ type: 'source', sourceId: 'y:62001' }] });
   // 故障注入（测试唯一用途）：决策审计行 INSERT 即 RAISE(ABORT)，模拟审计写失败
   db.exec("CREATE TRIGGER audit_fail BEFORE INSERT ON review_decision BEGIN SELECT RAISE(ABORT, 'audit_failure'); END;");
   const failed = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: artist } });
