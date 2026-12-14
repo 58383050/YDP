@@ -137,7 +137,6 @@ const pendingArbitration = createPendingArbitrationQueue({
 const platformClient = createPlatformClientFactory(db);
 
 const platformBackfill = createBackfill(db, { onTags: societies.onTags, recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
-let recordFetcher; // 运行时惰性赋值（同 crawlRepo／observeSeam）
 
 // 239：全池与正式口共用同一公网出口回显。
 const EXIT_ECHO_URL = 'https://api.ipify.org';
@@ -169,7 +168,7 @@ const platformLogin = createAccountLogin({
       .then(() => startupRefresh.resumePending());
   },
 });
-recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, auxiliaryEgressOf });
+const recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, auxiliaryEgressOf });
 
 // r5 B1：六项端口资格实际核验的唯一实现（port-qualification.js）；组合根只注入既有权威
 // 会话校验（login.verifySession，探测经该口 egress）与池——无常量、无第二出网注入点。
@@ -382,6 +381,7 @@ const services = {
   },
   publishIdentity,
   discoverArtist: artistId => discoverPendingArtists({
+    records: recordFetcher,
     artistId, identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient,
     pool: platformPool, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
   }).catch(console.error),
@@ -432,6 +432,7 @@ const lifetime = new AbortController();
 server.once('close', () => lifetime.abort());
 return server.listen(config.port, config.host, () => {
   startStartupJobs({
+    records: recordFetcher,
     signal: lifetime.signal,
     db,
     library,

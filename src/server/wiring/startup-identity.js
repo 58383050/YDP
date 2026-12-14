@@ -38,7 +38,7 @@ export function discoverPendingArtists({
   identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
   searchSources = createDefaultSources(), searchYandeImages,
-  fetchGet = httpGet,
+  fetchGet = httpGet, records,
 }) {
   const pausedSources = new Set();
   // 优先与完整发现共用一次搜图，退避后允许重新获得命中。
@@ -80,6 +80,11 @@ export function discoverPendingArtists({
     if (shouldRetry('Y', result, result.outcome)) return { ...result, retry: true };
     yandeLinks.set(pid, result);
     return result;
+  }
+  async function findDanbooru(pid) {
+    if (pausedSources.has('D')) return UNAVAILABLE;
+    const result = await records.findDanbooru(pid);
+    return { ...result, retry: shouldRetry('D', result, result.outcome) };
   }
   async function folderPosts(platform, name, isCurrent) {
     if (pausedSources.has(platform)) return UNAVAILABLE;
@@ -213,6 +218,7 @@ export function discoverPendingArtists({
   }
   return discoverPendingIdentities({
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
+    findDanbooru: records && findDanbooru,
     searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),
     readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, folderPosts, publish, waitForRetry,
   });

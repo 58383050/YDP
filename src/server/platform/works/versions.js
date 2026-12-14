@@ -59,7 +59,18 @@ export function createVersions(db) {
 
   // 该作品全部页事实行（含 row id）；页身份与本地文件选择分属不同问题，共用本投影。
   function versionRows(workId) {
-    return listByWork(workId).map(versionFacts);
+    const rows = listByWork(workId).map(versionFacts);
+    const pending = rows.filter(row => row.pageKey == null && (row.source === 'Y' || row.source === 'D'));
+    const posts = Map.groupBy(pending, row => `${row.source}-${row.sourcePid}`);
+    const latest = [...posts.values()].map(history => history.at(-1));
+    const different = new Set(latest.map(row => row.contentKey).filter(Boolean)).size > 1;
+    if (different || posts.size > new Set(latest.map(row => row.source)).size) {
+      for (const [key, history] of posts) {
+        const hash = history.at(-1).contentKey;
+        for (const row of history) row.pageKey = hash ? `hash-${hash}` : key;
+      }
+    }
+    return rows;
   }
 
   // 下载请求开始时的版本快照：异步选源期间新版本准入不改变这次响应的身份。

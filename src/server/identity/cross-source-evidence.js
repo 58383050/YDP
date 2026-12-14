@@ -1,11 +1,12 @@
 import sharp from 'sharp';
 import { contentKeyOfBytes } from '../library/content-key.js';
 import { isAnimatable } from '../image/format.js';
-import { confirmedPixivWork, pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
+import { confirmedPixivWork, pixivShortLinkOf } from '../platform/source-url.js';
+import { pixivBacklinkOf } from '../platform/works/pixiv-backlink.js';
 
 async function readPixivBacklink(originUrl, readPixivLink) {
-  const direct = workLinkOf(originUrl);
-  if (direct?.source === 'P') return { id: direct.workId, retry: false };
+  const direct = pixivBacklinkOf({ originUrl });
+  if (direct) return { id: direct.sourcePid, page: direct.page, retry: false };
   const lead = pixivShortLinkOf(originUrl);
   if (!lead) return { id: null, retry: false };
   const { finalUrl, ok, retry } = await readPixivLink(lead.url);
@@ -134,6 +135,44 @@ export async function yandeBacklinks({ pixiv, directOnly, lookup, findYande, sea
   return crossSourceBatch('Y', pairs, retry);
 }
 
+export async function danbooruBacklinks({ works, lookup, findDanbooru, readPixivLink, isCurrent }) {
+  const anchors = new Map();
+  let retry = false;
+  for (const anchor of works.get('P')?.all ?? []) anchors.set(anchor.id, [anchor]);
+  for (const anchor of works.get('Y')?.all ?? []) {
+    if (!isCurrent()) break;
+    const reading = await lookup(anchor);
+    const originUrl = reading.work?.originUrl;
+    const link = await readPixivBacklink(originUrl, readPixivLink);
+    retry ||= reading.retry || link.retry;
+    if (!link.id) continue;
+    const group = anchors.get(link.id) ?? [];
+    group.push({ ...anchor, page: link.page });
+    anchors.set(link.id, group);
+  }
+  const pairs = [];
+  const local = new Set(works.get('D')?.all.map(work => work.id));
+  for (const [pid, group] of anchors) {
+    if (!isCurrent()) break;
+    const found = await findDanbooru(pid);
+    retry ||= found.retry;
+    for (const post of found.works ?? []) {
+      if (!isCurrent()) break;
+      if (local.has(post.sourcePid)) continue;
+      const target = { source: 'D', id: post.sourcePid };
+      const result = await lookup(target);
+      retry ||= result.retry;
+      const link = result.work && pixivBacklinkOf(result.work);
+      if (link?.sourcePid !== pid) continue;
+      const anchor = group.find(work => work.source === 'P' || (link.page && work.page === link.page))
+        ?? group.find(work => (!work.page || !link.page) && work.contentKey && work.contentKey === result.work.contentKey)
+        ?? group.find(work => !work.page || !link.page);
+      if (anchor) pairs.push({ anchor, target, result });
+    }
+  }
+  return crossSourceBatch('D', pairs, retry);
+}
+
 // A shared source work, identical local bytes or a shared target PID joins evidence into one group.
 export function independentWorkCount(pairs) {
   const parents = new Map();
@@ -145,7 +184,7 @@ export function independentWorkCount(pairs) {
     }
     return key;
   }
-  for (const { anchor, target } of pairs) {
+  for (const { anchor, target, result } of pairs) {
     if (!anchor) continue; // 画师页作品链接只有目标 PID，仍参与下方按目标去重。
     const sourceRoot = root(`work:${anchor.source}:${anchor.id}`);
     if (anchor.contentKey) {
@@ -154,6 +193,11 @@ export function independentWorkCount(pairs) {
     }
     const targetRoot = root(`target:${target.id}`);
     if (sourceRoot !== targetRoot) parents.set(targetRoot, sourceRoot);
+    const pid = target.source === 'D' && result?.work && pixivBacklinkOf(result.work)?.sourcePid;
+    if (pid) {
+      const pidRoot = root(`pixiv:${pid}`);
+      if (pidRoot !== sourceRoot) parents.set(pidRoot, sourceRoot);
+    }
   }
   return new Set(pairs.map(({ target }) => root(`target:${target.id}`))).size;
 }

@@ -49,7 +49,7 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
       source: record.source,
       sourcePid: record.sourcePid,
       resolution: record.resolution,
-      pageKey: firstSizedPage < 0 ? null : `p${firstSizedPage}`,
+      pageKey: firstSizedPage < 0 ? result.pageKey ?? null : `p${firstSizedPage}`,
     };
     await serializePair(ref.source, () => processPair(task, ref));
   }

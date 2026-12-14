@@ -2,7 +2,7 @@ import { createDiscoveryRequests } from './discovery-requests.js';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
-import { pixivBacklinks, yandeBacklinks } from './cross-source-evidence.js';
+import { pixivBacklinks, yandeBacklinks, danbooruBacklinks } from './cross-source-evidence.js';
 import { artistRecords, pixivClues, folderBatches } from './artist-links.js';
 
 function boundSources(repo, artistId) {
@@ -294,7 +294,7 @@ async function discover(options, releases) {
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) return;
       const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
-        findYande, readYandeImage, waitForRetry } = requests(batchCount, isCurrent);
+        findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent);
       const pendingSources = new Set(identityRepo.listArtistCandidates(id)
         .filter(row => row.status === 'pending').map(row => row.platform));
       const settled = boundSources(identityRepo, id).difference(pendingSources);
@@ -306,6 +306,20 @@ async function discover(options, releases) {
         readPixivLink, findYande, searchYandeImages, readLocalImage, readYandeImage, isCurrent,
       });
       if (!result) return;
+      if (!directOnly && options.findDanbooru && !settled.has('D')) {
+        const linked = await danbooruBacklinks({ works, lookup: read, findDanbooru, readPixivLink, isCurrent });
+        if (!isCurrent()) return;
+        result.retry ||= linked.retry;
+        if (linked.samples.length) {
+          const direct = result.batches.find(batch => batch.source === 'D');
+          if (direct) {
+            direct.samples.push(...linked.samples);
+            direct.results.push(...linked.results);
+            direct.targets = linked.targets;
+            direct.sufficient = linked.sufficient;
+          } else result.batches.push(linked);
+        }
+      }
       let linkRetry = false;
       let links = null;
       const single = result.batches.find(batch => batch.source === 'Y' && batch.targets?.length

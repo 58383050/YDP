@@ -63,6 +63,7 @@ export function createDiscoveryRequests(options) {
       verifyPixivAccount: uid => checkPixiv('user:' + uid, () => options.verifyPixivAccount(uid, isCurrent)),
       readPixivLink: url => checkPixiv('link:' + url, () => options.readPixivLink(url)),
       findYande: (...args) => request('Y', () => options.findYande(...args)),
+      findDanbooru: pid => request('D', () => options.findDanbooru(pid)),
       readYandeImage: url => request('Y', () => options.readYandeImage(url)),
       waitForRetry: attempt => Promise.race([...retry].map(site => resume(site, attempt))),
     };

@@ -29,7 +29,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const pid = identity.sourcePid;
     const owner = sources.find((s) => s.source === site && String(s.sourcePid) === pid);
     if (!owner) return false;
-    return pageIndex == null ? identity.pageIndex == null : identity.pageIndex === pageIndex;
+    return site !== 'P' || identity.pageIndex === pageIndex;
   }
 
   // 卡片本地文件的唯一选择点（K4/R1；一审 r13 根因 R1）：
@@ -44,13 +44,13 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   //             （696）与资源管理器定位只认它：两处不得各自另判一份文件。
   //   statusFile 下载态行——可用文件优先（等键共享＝已下载）；无可用文件时本卡当前版行
   //             （deleted），再次等键行。旧版文件不得冒充当前版（GM-162「对应」）。
-  function selectCardFile(files, sources, pageIndex, pageVersions) {
+  function selectCardFile(files, pageIndex, pageVersions) {
     const current = latestVersionRows(pageVersions);
     const currentIds = new Set(current.map((version) => version.id).filter((id) => id != null));
     const currentKeys = new Set(
       current.map((version) => version.contentKey).filter((key) => key != null),
     );
-    const ownFiles = files.filter((file) => fileBelongsToCard(file, sources, pageIndex));
+    const ownFiles = files.filter((file) => fileBelongsToCard(file, pageVersions, pageIndex));
     // 无键当前版：本卡归属该版本的本地文件实际摘要，是跨站等键共享唯一可用的内容证据。
     for (const file of ownFiles) {
       if (file.versionId != null && currentIds.has(file.versionId) && file.contentKey != null) {
@@ -100,14 +100,15 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       const pageVersions = versionRows.filter((v) => v.pageKey === pageKey);
       const resolution = pageVersions.map((v) => v.resolution).find((r) => r != null) ?? null;
       const pageIndex = pageIndexOf(pageKey);
-      const selection = selectCardFile(files, sources, pageIndex, pageVersions);
+      const selection = selectCardFile(files, pageIndex, pageVersions);
       const statusFile = selection.statusFile;
       return {
         workId,
         artistId: row.artistId,
         pageKey,
         resolution,
-        sources,
+        sources: pageKeys.length === 1 ? sources : sources.filter(row => pageVersions.some(version =>
+          version.source === row.source && version.sourcePid === row.sourcePid)),
         tags,
         tagTypes,
         relPath: selection.relPath,
@@ -140,7 +141,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const versionRows = versionRowsOf(workId);
     const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null; // 该页不属于此作品的已发布页集合：页身份不存在，不猜页
-    const selection = selectCardFile(files, sources, pageIndexOf(key), pageVersions);
+    const selection = selectCardFile(files, pageIndexOf(key), pageVersions);
     const projectedVersions = pageVersions.map((v) => {
       const row = sources.find((s) => s.source === v.source && s.sourcePid === v.sourcePid);
       return {
@@ -166,7 +167,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     const files = libraryRepo.listFiles(ownershipOf(row, sources).artistId);
     const pageVersions = versionRowsOf(workId).filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null;
-    const selection = selectCardFile(files, sources, pageIndexOf(key), pageVersions);
+    const selection = selectCardFile(files, pageIndexOf(key), pageVersions);
     return selection.localPath != null ? { workId, relPath: selection.localPath } : null;
   }
 

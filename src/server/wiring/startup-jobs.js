@@ -18,6 +18,7 @@ export function startStartupJobs({
   identityRepo,
   attributionRepo,
   platformClient,
+  records,
   platformPool,
   publishPanel,
   publishIdentity,
@@ -30,6 +31,7 @@ export function startStartupJobs({
   health,
 }) {
   const discover = indexed => discoverPendingArtists({
+    records,
     indexed,
     identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
     pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),

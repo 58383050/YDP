@@ -8,6 +8,7 @@
 
 import { withTransaction } from '../../db.js';
 import { createAdmission } from './admission.js';
+import { createVersions } from './versions.js';
 import { createPriorityResolver } from '../priority.js';
 
 // 与新访问使用同一证据入口。仅检查本地已有分类，不发起站点回访。
@@ -25,21 +26,29 @@ export function indexStoredCircles(db, onTags) {
 }
 
 export function createVisitAdmission(db, { now, onTags } = {}) {
+  const versions = createVersions(db);
   const { admitSourceRecord } = createAdmission(db);
   const { applyTagsFromVisit } = createMetadata(db, { priority: createPriorityResolver(db), now });
 
+  function visit(record, options) {
+    const result = admitSourceRecord(record, options);
+    if (record.tags !== undefined) {
+      onTags?.(record);
+      applyTagsFromVisit({ workId: result.workId, source: record.source, tags: record.tags, tagTypes: record.tagTypes });
+    }
+    return result;
+  }
+
   return {
     admitSourceRecord(record, options) {
-      if (record.tags === undefined) return admitSourceRecord(record, options);
       return withTransaction(db, () => {
-        const result = admitSourceRecord(record, options);
-        onTags?.(record);
-        applyTagsFromVisit({
-          workId: result.workId,
-          source: record.source,
-          tags: record.tags,
-          tagTypes: record.tagTypes,
-        });
+        const result = visit(record, options);
+        for (const post of record.linkedPosts ?? []) visit(post, options);
+        if (record.source === 'Y' || record.source === 'D') {
+          const current = versions.versionRows(result.workId).findLast(row =>
+            row.source === record.source && row.sourcePid === record.sourcePid);
+          if (current.pageKey != null) result.pageKey = current.pageKey;
+        }
         return result;
       });
     },

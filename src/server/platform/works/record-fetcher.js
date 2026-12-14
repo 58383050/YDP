@@ -4,6 +4,8 @@
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
 import { runObserved } from '../request-chain.js';
+import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
+import { createSiteQueue } from '../site-queue.js';
 
 export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
@@ -73,6 +75,43 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       if (record.tags === undefined && r.ok && r.result.tags !== undefined) record.tags = r.result.tags;
       records.push(record);
     }
+    return supplement(records);
+  }
+
+  const enqueue = createSiteQueue();
+
+  function catalogEgress(platform) {
+    const route = auxiliaryEgressOf?.(platform);
+    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', batchCount: 0 });
+    return recorder ? { ...route, recorder } : route;
+  }
+
+  function findDanbooru(pid) {
+    return enqueue('D', async () => {
+      const client = clients('D');
+      if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
+      try {
+        return await danbooruByPixiv(client, pid, catalogEgress('D'));
+      } catch (error) {
+        console.warn('Danbooru Pixiv lookup failed', pid, error.message);
+        return { ok: false, outcome: 'connection' };
+      }
+    });
+  }
+
+  async function supplement(records) {
+    const visited = new Set();
+    for (const record of records) {
+      const pid = record.source === 'P' ? record.sourcePid : pixivBacklinkOf(record)?.sourcePid;
+      if (!pid || visited.has(pid)) continue;
+      visited.add(pid);
+      const found = await findDanbooru(pid);
+      if (!found.ok) {
+        if (found.outcome === 'read_failed' || found.outcome === 'http_404') continue;
+        break;
+      }
+      if (found.works.length) record.linkedPosts = found.works.map(post => postRecord('D', post));
+    }
     return records;
   }
 
@@ -102,28 +141,30 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
-    const route = auxiliaryEgressOf?.(platform);
-    // 整账号可能翻多页。随本次出口传递记录器，在每次 HTTP 取数时记录真实状态。
-    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', batchCount: 0 });
-    const options = { ...catalog, egress: recorder ? { ...route, recorder } : route };
+    const options = { ...catalog, egress: catalogEgress(platform) };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
     if (platform === 'D' || platform === 'Y') options.fullCatalog = true;
     const res = await client.fetchPosts(options);
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
-    return res.works.map((w) => ({
-      source: platform,
-      sourcePid: w.sourcePid,
-      contentKey: w.contentKey ?? null,
-      ...(w.tags === undefined ? {} : { tags: w.tags }),
-      ...(w.tagTypes === undefined ? {} : { tagTypes: w.tagTypes }),
-      originUrl: w.originUrl ?? null,
-      resolution: w.width != null && w.height != null ? `${w.width}x${w.height}` : null,
-      // 原站上传日期透传（B05 §2.4 完整增量链：适配器输出 → recordFetcher → admission 唯一写库点）；
-      // 缺失为 null，不用 created_at 替代（GM-018/020）。
-      postedAt: w.postedAt ?? null,
-    }));
+    const records = res.works.map(post => postRecord(platform, post));
+    return platform === 'Y' ? supplement(records) : records;
   }
 
-  return { fetchAccountRecords, fetchIllustRecords };
+  function postRecord(platform, post) {
+    return {
+      source: platform,
+      sourcePid: post.sourcePid,
+      contentKey: post.contentKey ?? null,
+      ...(post.tags === undefined ? {} : { tags: post.tags }),
+      ...(post.tagTypes === undefined ? {} : { tagTypes: post.tagTypes }),
+      originUrl: post.originUrl ?? null,
+      resolution: post.width != null && post.height != null ? `${post.width}x${post.height}` : null,
+      // 原站上传日期透传（B05 §2.4 完整增量链：适配器输出 → recordFetcher → admission 唯一写库点）；
+      // 缺失为 null，不用 created_at 替代（GM-018/020）。
+      postedAt: post.postedAt ?? null,
+    };
+  }
+
+  return { fetchAccountRecords, fetchIllustRecords, findDanbooru };
 }
 
