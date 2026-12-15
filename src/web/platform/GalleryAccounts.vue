@@ -8,7 +8,7 @@
         </select>
       </label>
       <input v-model.trim="accountUid" aria-label="账号标识" placeholder="账号标识" required maxlength="200" />
-      <input v-model="credential" aria-label="登录凭证" type="password" autocomplete="off" placeholder="粘贴凭证" />
+      <textarea v-model="credential" aria-label="登录凭证" rows="2" autocomplete="off" placeholder="粘贴凭证" />
       <label>导入文件 <input ref="file" type="file" accept=".txt,.cookies,text/plain" @change="credential = ''" /></label>
       <button :disabled="busy">保存凭证</button>
     </form>
