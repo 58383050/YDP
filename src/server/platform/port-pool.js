@@ -42,7 +42,7 @@ const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 const TIERS = new Set(['preview', 'download', 'background']);
 
-export function createPortPool({ now = () => Date.now() } = {}) {
+export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
   const waiters = []; // 追加序＝FIFO（enqueuedAt 单调由注入 now 保证；同刻按插入序）
@@ -51,7 +51,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function portState(port) {
     let s = ports.get(port);
     if (!s) {
-      if (!LIMITS.PORT_CANDIDATES.includes(port)) throw new Error(`port_not_candidate:${port}`);
+      if (!candidates().includes(port)) throw new Error(`port_not_candidate:${port}`);
       s = {
         port,
         exitKey: null,
@@ -79,7 +79,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (!evidence.exitHealth) failedItems.push('exit_health');
     if (!evidence.isolation) failedItems.push('isolation');
     if (evidence.cooldownClear === false) failedItems.push('cooldown');
-    s.qualified = failedItems.length === 0;
+    s.qualified = failedItems.length === 0 && candidates().includes(port);
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;
     for (const waiter of [...waiters]) {
@@ -93,11 +93,14 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   }
 
   function setExitMapping(port, exitKey) {
+    if (exitKey === null && !ports.has(port)) return;
     portState(port).exitKey = exitKey;
     if (exitKey === null) setQualification(port, {});
   }
 
   function exitOwner(exitKey, exceptPort) {
+    const other = owner?.(exitKey);
+    if (other != null && other !== exceptPort) return other;
     for (const state of ports.values()) {
       if (state.port !== exceptPort && state.exitKey === exitKey) return state.port;
     }
@@ -257,7 +260,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         if (!gateOpen(w, at)) continue;
         const rank = rankOf(w, at);
         if (best && rank > best.rank) continue;
-        for (const p of LIMITS.PORT_CANDIDATES) {
+        for (const p of candidates()) {
           if (w.onlyPort != null && p !== w.onlyPort) continue;
           const s = ports.get(p);
           if (!s || !eligible(s, w.task)) continue;
@@ -277,7 +280,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function competingPorts(waiter, at) {
     if (!gateOpen(waiter, at)) return [];
     const list = [];
-    for (const p of LIMITS.PORT_CANDIDATES) {
+    for (const p of candidates()) {
       if (waiter.onlyPort != null && p !== waiter.onlyPort) continue;
       const s = ports.get(p);
       if (s && portAvailableForTask(s, waiter.task, at)) list.push(p);
@@ -320,11 +323,11 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     const task = {
       kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid,
     };
-    const candidates = LIMITS.PORT_CANDIDATES.filter((port) => {
+    const available = candidates().filter((port) => {
       const state = ports.get(port);
       return state && eligible(state, task, at);
     });
-    return candidates.slice(0, Math.max(1, maxPorts));
+    return available.slice(0, Math.max(1, maxPorts));
   }
 
   // 详情专属通道的端口清单（seq 96）：合格、未冷却、账号匹配的全部候选口；
@@ -334,7 +337,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     const task = {
       kind: 'ajax', category: 'detail', tier: 'preview', accountUid, accountUids, batchCount: 0,
     };
-    return LIMITS.PORT_CANDIDATES
+    return candidates()
       .map((port) => ports.get(port))
       .filter((state) => state && (capacity ? eligible : portAvailableForTask)(state, task, at))
       .map((state) => ({ port: state.port, cookies: state.cookies }));
@@ -415,7 +418,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       return { allowed: true, next: null, reason: 'alternates_exhausted' };
     }
     const triedExits = new Set(used.map((p) => ports.get(p)?.exitKey).filter((k) => k != null));
-    for (const p of LIMITS.PORT_CANDIDATES) {
+    for (const p of candidates()) {
       if (used.includes(p)) continue;
       const s = ports.get(p);
       if (!s || !s.qualified || now() < s.cooldownUntil) continue;

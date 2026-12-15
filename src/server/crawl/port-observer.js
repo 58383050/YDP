@@ -41,6 +41,7 @@ export function createPortObserver({
   candidates = LIMITS.PORT_CANDIDATES, // 候选口（缺省＝既有导出常量）
   readNode = async () => null,
   preferNodes,
+  sitePorts,
   runStart = clock(), // 本运行起点（219/224 过期判定、220/221「本次运行」口径的唯一边界）
   probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
                    // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
@@ -205,11 +206,13 @@ export function createPortObserver({
   // 并行完成序不得影响登记/冲突判定（seq 239 同 IP 占用判定的确定性）。
   // 返回逐口结果（断言载体：登记/冲突/失败三类样本）。
   async function observeExits(port, signal) {
-    const targets = port === undefined ? candidates : [port];
+    const targets = port === undefined ? (sitePorts?.original() ?? candidates) : [port];
+    if (!targets.length) return [];
     const observation = { assigning: false };
-    const isCurrent = target => !signal?.aborted && pendingExits.get(target) === observation;
+    const isCurrent = target => !signal?.aborted && pendingExits.get(target) === observation &&
+      (!sitePorts || sitePorts.pixiv().includes(target));
     for (const target of targets) pendingExits.set(target, observation);
-    const [fixed] = candidates;
+    const [fixed] = targets;
     const verified = new Map();
     function pause() {
       observation.assigning = true;
@@ -249,11 +252,12 @@ export function createPortObserver({
       const reservedIp = reservation.ip ?? null;
       plan = await preferNodes({
         reservedIp, echoUrl, probe, verify, signal,
+        targets: targets.slice(1),
         isCurrent: target => isCurrent(target) && !pool.hasInFlight(target),
         async beforeAssign() {
           pause();
           const until = Date.now() + 8000;
-          while (!signal?.aborted && targets.some(pool.hasInFlight) && Date.now() < until) await wait(50);
+          while (targets.some(target => isCurrent(target) && pool.hasInFlight(target)) && Date.now() < until) await wait(50);
           for (const target of targets) {
             if (isCurrent(target)) retirePortAgent(target);
           }
@@ -282,12 +286,13 @@ export function createPortObserver({
       if (isCurrent(target)) await expected.rollback().catch(() => {});
       return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
     }));
-    if (signal?.aborted) return [];
     const results = targets.flatMap((target, i) => {
       if (pendingExits.get(target) !== observation) return [];
+      const current = isCurrent(target);
       pendingExits.delete(target);
-      return [decideExitRegistration(target, probes[i])];
+      return current ? [decideExitRegistration(target, probes[i])] : [];
     });
+    if (signal?.aborted) return [];
     publish({ kind: 'exit-observation' });
     return results;
   }
@@ -322,14 +327,16 @@ export function createPortObserver({
     const currentNodes = observedNodeRefs();
     const lastNodes = repository.latestNodeRefPerPort();
     const conflicts = new Map(repository.latestConflictPerPort(collectionId).map((r) => [r.port, r]));
-    const candidateSet = new Set(candidates);
+    const candidateSet = new Set(sitePorts?.list('P') ?? candidates);
     const otherPorts = new Set([
       ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port), ...history.keys(),
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
       const rows = allRows.filter((r) => r.port === port);
-      const accountUid = isolationAccountUid(port);
+      const accountUid = candidateSet.has(port) ? isolationAccountUid(port) : null;
+      const selection = sitePorts?.status(port);
+      const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
       const shared = pool.exitSharedWithOtherAccount(port, accountUid);
       const view = buildPortView({
         port,
@@ -337,7 +344,7 @@ export function createPortObserver({
         allRows,
         runStart,
         now,
-        exit: pendingExits.get(port)?.assigning ? null : (exits.get(port) ?? null),
+        exit: pendingExits.get(port)?.assigning ? null : exit,
         conflict: conflicts.has(port)
           ? {
               ip: conflicts.get(port).exit_ip,
@@ -345,7 +352,7 @@ export function createPortObserver({
               conflictWith: conflicts.get(port).detail?.conflictWith ?? null, // 239 冲突证据（被他口占用）
             }
           : null,
-        isolation: shared == null ? 'unknown' : shared ? 'shared' : 'unique',
+        isolation: selection && exit ? 'unique' : shared == null ? 'unknown' : shared ? 'shared' : 'unique',
         routingConfirmed: candidateSet.has(port) ? accountUid != null && shared === false : undefined,
         currentNode: currentNodes.get(port),
         lastNode: lastNodes.get(port),
@@ -357,13 +364,17 @@ export function createPortObserver({
       if (view.window.covered && (previous == null || now >= previous.window.asOf)) {
         sampledWindows.set(port, { rowId: previous?.rowId ?? rows[0].id, window: portWindowSnapshot(now, view.window) });
       }
-      return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null };
+      return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null, selection };
     };
+    const sources = sitePorts?.sources();
     return {
       asOf: now,
       // PT01=C / R-26：Pixiv 候选口独立分组，其他组含指定的 Y/D 端口及已有观测的其他出口。
       pixiv: [...candidateSet].sort((a, b) => a - b).map(build),
-      other: [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
+      ...(sitePorts && { sources, draft: build(null) }),
+      other: sitePorts ? sources.filter(site => site !== 'P').flatMap(source =>
+        sitePorts.list(source).map(port => ({ ...build(port), source })))
+        : [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
     };
   }
 

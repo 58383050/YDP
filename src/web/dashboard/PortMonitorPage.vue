@@ -10,16 +10,7 @@
        seq 273（PG08=A）：切走再回保留展开卡（store 记忆；上限跨页同样适用）。 -->
   <div class="pm" data-testid="port-monitor-page">
     <div class="pm__gridwrap" data-testid="port-monitor-pixiv">
-      <div class="pm__grid">
-        <PortCard
-          v-for="view in pixiv"
-          :key="view.port"
-          :view="view"
-          account-managed
-          :expanded="expanded.includes(view.port)"
-          @toggle="toggle(view.port)"
-        />
-      </div>
+      <SitePortGrid source="P" :cards="pixiv" :draft="draft" @change="load" />
     </div>
 
     <!-- 其他来源独立分组（PT26=A 默认展开；PT29=B 空态一行紧凑，不占首屏、不推断失败）。 -->
@@ -28,46 +19,36 @@
       <p v-if="loadState !== 'ready'" class="pm__other-message" role="status">
         {{ loadState === 'loading' ? '正在读取端口监控数据' : '端口监控数据读取失败' }}
       </p>
-      <p v-else-if="other.length === 0" class="pm__other-message" data-testid="port-monitor-other-empty">
+      <p v-else-if="!other.length && !sources.length" class="pm__other-message" data-testid="port-monitor-other-empty">
         {{ OTHER_EMPTY }}
       </p>
       <div v-else class="pm__gridwrap" data-testid="port-monitor-other-cards">
-        <div class="pm__grid">
-          <PortCard
-            v-for="view in other"
-            :key="view.port"
-            :view="view"
-            :account-managed="!!view.source"
-            :expanded="expanded.includes(view.port)"
-            @toggle="toggle(view.port)"
-          />
-        </div>
+        <template v-for="source in sources">
+          <h3 :key="`title-${source}`" class="pm__other-title">{{ source }}</h3>
+          <SitePortGrid :key="source" :source="source" :cards="other.filter(view => view.source === source)"
+            :draft="draft" @change="load" />
+        </template>
+        <SitePortGrid v-if="!sources.length" :cards="other" />
       </div>
     </section>
   </div>
 </template>
 
 <script>
-import PortCard from './PortCard.vue';
+import SitePortGrid from './SitePortGrid.vue';
 import { OTHER_GROUP, OTHER_EMPTY } from './labels.js';
-import { getPanelUi, togglePortExpanded, onCrawlChanged } from '../shell/store.js';
+import { onCrawlChanged } from '../shell/store.js';
 
 export default {
   name: 'PortMonitorPage',
-  components: { PortCard },
+  components: { SitePortGrid },
   // 模板用词经 data 暴露（编译产物为实例属性查找；模块导入不可直接进模板作用域）。
   data() {
     return {
       OTHER_GROUP,
       OTHER_EMPTY,
-      pixiv: [], other: [], loadState: 'loading', offCrawl: null,
+      pixiv: [], other: [], sources: [], draft: null, request: 0, loadState: 'loading', offCrawl: null,
     };
-  },
-  computed: {
-    // 展开集合唯一持有者＝store（273 跨内页记忆；223/231 上限与逐出在 store 单一实现）。
-    expanded() {
-      return getPanelUi().portExpanded;
-    },
   },
   mounted() {
     this.load();
@@ -88,6 +69,7 @@ export default {
     },
     // 只读 GET /api/dashboard/ports（§5.3 自动档）；失败保留已载数据不清空（如实旧值）。
     load() {
+      const request = ++this.request;
       return fetch('/api/dashboard/ports')
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -95,6 +77,9 @@ export default {
         })
         .then((data) => {
           // 216：组内顺序＝服务端唯一排序直出，本组件不再排序（状态变更不移位由服务端固定序保证）。
+          if (request !== this.request) return;
+          this.sources = (data.sources ?? []).filter(source => source !== 'P');
+          this.draft = data.draft;
           this.pixiv = data.pixiv;
           this.other = data.other;
           this.loadState = 'ready';
@@ -102,9 +87,6 @@ export default {
         .catch(() => {
           if (this.loadState !== 'ready') this.loadState = 'failed';
         });
-    },
-    toggle(port) {
-      togglePortExpanded(port);
     },
   },
 };
@@ -120,16 +102,9 @@ export default {
    由容器查询实现——不是锁定的视口断点（seq 245 明示阈值未定、按最小可读卡宽实现测量）。 */
 .pm__gridwrap {
   container-type: inline-size;
-}
-.pm__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--dash-gap);
-}
-@container (max-width: 719px) {
-  .pm__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .pm__other {
   display: flex;

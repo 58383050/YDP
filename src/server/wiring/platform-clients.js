@@ -13,12 +13,12 @@ import { loadLocalCredentialKey } from '../credential-key.js';
 import { createAccountRepository } from '../platform/accounts/repository.js';
 import { createGalleryAccounts } from '../platform/accounts/gallery-accounts.js';
 
-export function createPlatformAccess(db, config, portCredentials) {
+export function createPlatformAccess(db, config, portCredentials, sourceOf) {
   const credentialKey = config.credentialKey ?? loadLocalCredentialKey(config.dataDir);
   createPriorityResolver(db).registerGalleryBoorus();
   const galleryAccounts = createGalleryAccounts(db, credentialKey);
   const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts, { portCredentials });
-  return { credentialKey, galleryAccounts, platformClient, platformRepo: createAccountRepository(db) };
+  return { credentialKey, galleryAccounts, platformClient, platformRepo: createAccountRepository(db, sourceOf) };
 }
 
 export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts, { portCredentials, request } = {}) {

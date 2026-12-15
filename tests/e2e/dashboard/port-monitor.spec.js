@@ -194,9 +194,11 @@ test('247 G-CAND-259 首读 HTTP 503 显示读取失败', async ({ page }) => {
 test('262 / R-26 端口监控同步显示 D 7907 与 Y 8377', async ({ page }) => {
   const other = page.getByTestId('port-monitor-other');
   await expect(other).toBeVisible();
-  await expect(other.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
-  await expect(other.getByTestId('port-card-status-dual').first()).toContainText('D');
-  await expect(other.getByTestId('port-card-status-dual').last()).toContainText('Y');
+  for (const [source, port] of [['D', 7907], ['Y', 8377], ['G', 7897], ['R34', 7897]]) {
+    const card = other.locator(`[data-site="${source}"] [data-port="${port}"]`);
+    await expect(card.getByTestId('port-card-title')).toContainText(source);
+    await expect(card.getByTestId('port-card-status-dual')).toContainText(source);
+  }
   await expect(other.getByTestId('port-monitor-other-empty')).toHaveCount(0);
 });
 

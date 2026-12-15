@@ -8,7 +8,8 @@
        观测区只读（258/212/218/238），标题栏承载 R-24 端口账号。 -->
   <div class="pc" data-testid="port-card" :data-port="port">
     <header class="pc__head">
-      <button
+      <slot name="editor" />
+      <button v-if="!$slots.editor"
         type="button"
         class="pc__toggle"
         :data-testid="`port-card-head-${port}`"
@@ -19,6 +20,7 @@
       </button>
       <PortAccount v-if="accountManaged" class="pc__account" :port="port" :source="view.source" />
       <span class="pc__indicators">
+        <span v-if="view.selection" class="pc__badge">{{ selectionText }}</span>
         <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
         <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
         <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
@@ -168,6 +170,9 @@ export default {
     };
   },
   computed: {
+    selectionText() {
+      return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
+    },
     title() {
       return [this.view.source, ENTRY_NOTE, this.port].filter(Boolean).join(' ');
     },

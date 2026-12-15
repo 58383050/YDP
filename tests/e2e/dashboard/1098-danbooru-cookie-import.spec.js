@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { startPlatformEnv } from '../../integration/platform/_fixture.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
+import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
 
 test('1098 imports Danbooru cookies from settings and the Danbooru port card', async ({ page }, info) => {
   const cleanups = [];
@@ -18,6 +19,9 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     });
     const app = await startWaterfallEnv();
     cleanups.push(app.close);
+    const gallery = createGalleryAccounts(platform.db, 'test-key');
+    await page.route('**/api/platform/gallery-accounts', route =>
+      route.fulfill({ json: { formats: gallery.formats, accounts: gallery.list() } }));
     await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
     await page.route(/\/api\/platform\/(?:accounts|login(?:\/[^/]+)?|ports(?:\/\d+\/account)?)$/, async (route) => {
       const { pathname } = new URL(route.request().url());

@@ -224,6 +224,7 @@ export function createRoutes(services, hooks) {
     // B02 平台域（§1.3 跨域调用点）：credentialKey 与 publish 注入 login.js（§2.4 / 812）；
     // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
     ...createPlatformRoutes({
+      sitePorts: services.sitePorts,
       repo: platformRepo,
       galleryAccounts: services.galleryAccounts,
       login: platformLogin,

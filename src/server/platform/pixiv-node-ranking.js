@@ -10,28 +10,28 @@ function compareNodes(left, right) {
 }
 
 export async function preferPixivNodes({
-  controller, reservedIp, scan, isCurrent = () => true, beforeAssign, verify,
+  controller, reservedIp, scan, isCurrent = () => true, beforeAssign, verify, targets, occupied,
 }) {
   const plan = new Map();
-  if (!reservedIp) return plan;
+  if (!reservedIp && !occupied) return plan;
   const initial = await controller.groups();
-  const ports = LIMITS.PORT_CANDIDATES.slice(1).filter(port => initial.get(port)?.type === 'Selector');
+  const ports = (targets ?? LIMITS.PORT_CANDIDATES.slice(1)).filter(port => initial.get(port)?.type === 'Selector');
   // A fixed topology still needs leaf and exit observation, but has no selection to rank.
-  if (ports.length && ports.every(port => initial.get(port).all.length === 1)) return;
+  if (!occupied && ports.length && ports.every(port => initial.get(port).all.length === 1)) return;
   const names = [...new Set(ports.flatMap(port => initial.get(port).all))];
   if (!names.length) return plan;
   const samples = await scan(names, initial);
   const ranked = samples.filter(sample => sample.ip !== reservedIp).sort(compareNodes);
   const assigned = new Set();
   const unique = new Set(ranked.map(sample => sample.ip)).size;
-  console.info('Pixiv 节点优选', { candidates: names.length, measured: samples.length, unique });
+  console.info('节点优选', { candidates: names.length, measured: samples.length, unique });
   await beforeAssign?.();
   for (const port of ports) {
     const previous = initial.get(port).now;
     while (ranked.length && isCurrent(port)) {
       const group = (await controller.groups().catch(() => null))?.get(port);
       if (!isCurrent(port) || group?.type !== 'Selector' || group.now !== previous) break;
-      const index = ranked.findIndex(({ name, ip }) => !assigned.has(ip) && group.all.includes(name));
+      const index = ranked.findIndex(({ name, ip }) => !assigned.has(ip) && !occupied?.(ip) && group.all.includes(name));
       if (index < 0) break;
       const [{ name, ip }] = ranked.splice(index, 1);
       async function rollback() {

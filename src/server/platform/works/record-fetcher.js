@@ -8,7 +8,7 @@ import { LIMITS } from '../limits.js';
 import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
 import { createSiteQueue } from '../site-queue.js';
 
-export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf }) {
+export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf, sitePorts }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
   // 只记录逐次尝试的观测事实，不改取数行为与失败语义（§14.1）。
   // 页记录构造：pagesPending（r6 R3-B03）＝取页失败，页事实待定（pages=null）；仅此时携带标记
@@ -112,18 +112,23 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
 
   const enqueue = createSiteQueue(LIMITS.AJAX_CONCURRENCY_PER_PORT);
 
-  function catalogEgress(platform) {
-    const route = auxiliaryEgressOf?.(platform);
+  function onPort(platform, request) {
+    if (sitePorts) return sitePorts.run(platform, request);
+    return enqueue(platform, () => request(auxiliaryEgressOf?.(platform)));
+  }
+
+  function catalogEgress(route) {
     const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', batchCount: 0 });
     return recorder ? { ...route, recorder } : route;
   }
 
   function findDanbooru(pid) {
-    return enqueue('D', async () => {
+    if (sitePorts?.capacity('D') === 0) return { ok: false, outcome: 'unavailable' };
+    return onPort('D', async route => {
       const client = clients('D');
       if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
       try {
-        return await danbooruByPixiv(client, pid, catalogEgress('D'));
+        return await danbooruByPixiv(client, pid, catalogEgress(route));
       } catch (error) {
         console.warn('Danbooru Pixiv lookup failed', pid, error.message);
         return { ok: false, outcome: 'connection' };
@@ -173,10 +178,10 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
-    const options = { ...catalog, egress: catalogEgress(platform) };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
-    options.fullCatalog = true;
-    const res = await enqueue(platform, () => client.fetchPosts(options));
+    const res = await onPort(platform, route => client.fetchPosts({
+      ...catalog, egress: catalogEgress(route), fullCatalog: true,
+    }));
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
     return platform === 'Y' ? supplement(records) : records;

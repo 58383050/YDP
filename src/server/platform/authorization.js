@@ -2,7 +2,7 @@
 // 组合根只注入既有权威依赖；本文件不 import main.js（依赖单向，无反向边）。
 import { LIMITS } from './limits.js';
 
-export function createAuthorization({ db, login, journal, records, backfill, ports }) {
+export function createAuthorization({ db, login, journal, records, backfill, ports, candidates = () => LIMITS.PORT_CANDIDATES }) {
   // 授权身份分辨点（二审 r4 D4，唯一实现）：核验目标＝account 表管理记录；授权＝platform_account
   // 活动行的已存凭据（解密经 login 域单点 cookiesFor）。凭据只用于授权与池账号隔离，不决定目标。
   // 活动授权账号枚举＝唯一 SELECT 表示（B04 M3：隔离比对 uid 与授权分辨共用同一查询）。
@@ -47,7 +47,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   let notifyAvailable;
   async function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
     let available = false;
-    for (const port of LIMITS.PORT_CANDIDATES) {
+    for (const port of candidates()) {
       if (onlyPort !== undefined && onlyPort !== port) continue;
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
       const result = await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
@@ -85,7 +85,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     const credentials = login.portCredentials(port);
     return credentials?.cookies ? credentials.accountUid : null;
   };
-  const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
+  const hasPixivPortAccount = () => candidates().some(port => login.portCredentials(port));
 
   let portRefresh;
   async function readyPixivAuthorization() {

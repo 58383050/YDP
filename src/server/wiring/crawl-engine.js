@@ -15,6 +15,7 @@ export function createCrawlEngineWiring({
   accountRecordsOf,
   authorizationOf,
   pixivCapacity,
+  siteCapacity,
   accountsOf,
   isImportPending,
   coverProvider,
@@ -31,6 +32,7 @@ export function createCrawlEngineWiring({
     fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
     pixivCapacity,
+    siteCapacity,
     accountsOf,
     pairs: {
       cover: async ({ workId, pageKey }) => {

@@ -10,7 +10,7 @@ test('239 启动先优选，正式口出口漂移回滚，缺组实测出口，�
   t.after(() => db.close());
   migrate(db);
   const candidates = [7911, 7912, 7913, 7914];
-  const pool = createPortPool({ candidates });
+  const pool = createPortPool({ candidates: () => candidates });
   const calls = [];
   const observer = createPortObserver({
     pool, candidates, repository: createCrawlRepository(db),

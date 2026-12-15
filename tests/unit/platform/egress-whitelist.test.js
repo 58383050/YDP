@@ -30,6 +30,8 @@ const EGRESS_WHITELIST = new Set([
   // B04 M3（方案 §8.6/§11 P8）：端口出口观测（seq 239 登记链）——经既有 http-get 以
   // egress:{kind:'port'} 逐候选口做一次公网出口回显（echoUrl 组合根注入）；每批登记同法。
   'src/server/crawl/port-observer.js',
+  'src/server/platform/site-node.js',
+  'src/server/platform/site-ports.js',
   // B05 M4（方案 §5.2）：预览高清取图——候选 URL 只由适配器既有方法解析，字节只经本通道
   // 出网（binary 读法）；不写库、不写盘、不改正式选源。
   'src/server/preview/hd.js',

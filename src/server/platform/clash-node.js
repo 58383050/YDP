@@ -80,7 +80,7 @@ export function nodeAlias(leaf) {
   return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
 }
 
-export function clashController(controller, secret) {
+export function clashController(controller, secret, ports = LIMITS.PORT_CANDIDATES) {
   return {
     async providersReady(ids) {
       const { data } = await getControllerJson(controller, '/providers/proxies', secret, AbortSignal.timeout(4000));
@@ -93,7 +93,7 @@ export function clashController(controller, secret) {
         return response;
       });
       if (!data) throw Error('controller_access_denied');
-      return new Map(LIMITS.PORT_CANDIDATES.map(port => [port, data.proxies[`PX-${port}`]]));
+      return new Map(ports.map(port => [port, data.proxies[`PX-${port}`]]));
     },
     async select(port, name) {
       const result = await getControllerJson(controller, `/proxies/PX-${port}`, secret, AbortSignal.timeout(4000), name);

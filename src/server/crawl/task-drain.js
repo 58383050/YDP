@@ -14,6 +14,7 @@ export function pendingGroups(accounts, progress) {
 export function createTaskDrain({
   waitingForPort,
   pixivCapacity = () => LIMITS.PORT_CANDIDATES.length,
+  siteCapacity = () => 1,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const active = new Map();
@@ -45,18 +46,20 @@ export function createTaskDrain({
           if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
-          const deferredPixiv = !capacity && groups.delete('P');
-          if (deferredPixiv && !groups.size) {
+          const portsFor = site => site === 'P' ? capacity : siteCapacity(site);
+          const deferred = [...groups.keys()].filter(site => !portsFor(site));
+          for (const site of deferred) groups.delete(site);
+          if (deferred.length && !groups.size) {
             waitingForPort.add(row.id);
             return false;
           }
           const eligible = [...groups.keys()].every(platform => {
             const tiers = occupied.get(platform) ?? [];
-            const ports = platform === 'P' ? capacity : 1;
+            const ports = portsFor(platform);
             if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
             return row.scope === 'full_history' || tiers.every(current => current === tier);
           });
-          if (eligible) selected = { accounts, groups, deferredPixiv };
+          if (eligible) selected = { accounts, groups, deferred };
           return eligible;
         });
         if (task) {
@@ -66,7 +69,7 @@ export function createTaskDrain({
           executeTask(task, undefined, accounts, site => {
             sites.delete(site);
             wake();
-          }, groups, selected.deferredPixiv).then(() => {
+          }, groups, selected.deferred).then(() => {
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);
             publishPanel?.(detail);
@@ -91,7 +94,7 @@ export function createTaskDrain({
   }
 
   return () => {
-    if (pixivCapacity()) waitingForPort.clear();
+    waitingForPort.clear();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {
       try {

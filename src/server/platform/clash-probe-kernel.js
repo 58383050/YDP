@@ -16,9 +16,9 @@ async function binary() {
   return file;
 }
 
-async function localPort() {
+async function localPort(requested = 0) {
   const socket = createServer();
-  await new Promise((resolve, reject) => socket.once('error', reject).listen(0, '127.0.0.1', resolve));
+  await new Promise((resolve, reject) => socket.once('error', reject).listen(requested, '127.0.0.1', resolve));
   const { port } = socket.address();
   await new Promise(resolve => socket.close(resolve));
   return port;
@@ -72,7 +72,7 @@ function resolverSettings(text) {
   return result;
 }
 
-export async function withProbeKernel(runtime, run) {
+export async function withProbeKernel(runtime, run, { port: businessPort, signal } = {}) {
   const exe = await binary();
   const work = await mkdtemp(path.join(tmpdir(), 'r275-pixiv-'));
   let child, closed;
@@ -81,7 +81,8 @@ export async function withProbeKernel(runtime, run) {
     const address = '127.0.0.1:' + await localPort();
     const secret = randomUUID();
     const lanes = [];
-    for (const port of LIMITS.PORT_CANDIDATES.slice(1)) lanes.push({ port, listener: await localPort() });
+    const ports = businessPort ? [businessPort] : LIMITS.PORT_CANDIDATES.slice(1);
+    for (const port of ports) lanes.push({ port, listener: await localPort(businessPort) });
     const listeners = lanes.map(({ port, listener }) => ({
       name: 'probe-' + port, type: 'mixed', listen: '127.0.0.1', port: listener, proxy: 'PX-' + port,
     }));
@@ -93,17 +94,26 @@ export async function withProbeKernel(runtime, run) {
       'listeners: ' + JSON.stringify(listeners), 'rules: ["MATCH,REJECT"]',
     ];
     await writeFile(path.join(work, 'config.yaml'), config.join('\n'), { mode: 0o600 });
-    child = spawn(exe, ['-d', work], { windowsHide: true, stdio: 'ignore', timeout: 180000 });
+    signal?.throwIfAborted();
+    child = spawn(exe, ['-d', work], { windowsHide: true, stdio: 'ignore', timeout: businessPort ? 0 : 180000 });
+    const terminate = () => child.kill();
+    process.once('exit', terminate);
+    signal?.addEventListener('abort', terminate, { once: true });
+    child.once('close', () => {
+      process.off('exit', terminate);
+      signal?.removeEventListener('abort', terminate);
+    });
     closed = new Promise(resolve => {
       child.once('error', resolve);
       child.once('close', resolve);
     });
-    const controller = clashController(new URL('http://' + address), secret);
+    const controller = clashController(new URL('http://' + address), secret, ports);
     for (let attempt = 0; attempt < 100 && child.exitCode == null; attempt++) {
+      signal?.throwIfAborted();
       const ready = await controller.providersReady(use).catch(() => false);
       const active = ready && await controller.groups();
       if (active && lanes.every(({ port }) => active.get(port)?.type === 'Selector')) {
-        return await run(controller, lanes);
+        return await run(controller, lanes, closed);
       }
       await wait(100);
     }

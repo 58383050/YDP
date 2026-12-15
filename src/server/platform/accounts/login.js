@@ -372,9 +372,13 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       const account = repo.findActiveAccount(platform, accountUid);
       if (!account || !repo.deletePortAccount(port, account.id)) throw conflict('port_account_changed');
     }
+    cancelPortLogin(port);
+    onPortChanged?.(port);
+  }
+
+  function cancelPortLogin(port) {
     const flow = inflightByScope.get(port);
     if (flow) failFlow(flow, 'logged_out');
-    onPortChanged?.(port);
   }
 
   // 1105/S12: cancel imports and reject new launches. System browser windows belong to the user.
@@ -391,7 +395,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   return {
     verifyStored: storedSessions.verifyStored, verifyStoredAccount: storedSessions.verifyStoredAccount,
     restorePlatformSessions: storedSessions.restorePlatformSessions,
-    startLogin, importCookie, bindPort, logoutPort, reopenFlow, cancelBrowserLogin,
+    startLogin, importCookie, bindPort, logoutPort, cancelPortLogin, reopenFlow, cancelBrowserLogin,
     readPortAccount, savedAccountUid, portCredentials,
     disableAccount, hasVerifiedAccount, cookiesFor, markSessionInvalid, verifySession, shutdown,
   };

@@ -17,7 +17,8 @@ function portAccountUid(body, platform) {
   return body.accountUid;
 }
 
-export function createPlatformRoutes({ repo, login, accountsReady, connection, galleryAccounts, lapseOf = () => null }) {
+export function createPlatformRoutes({ repo, login, accountsReady, connection, galleryAccounts, sitePorts, lapseOf = () => null }) {
+  const sourceOf = sitePorts?.accountSource ?? accountSourceAtPort;
   // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
   // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
   function loginStateOf(account, accounts) {
@@ -37,7 +38,7 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
     path: portAccount,
     handler: ({ params, res, body }) => {
       const port = Number(params.port);
-      const platform = accountSourceAtPort(port);
+      const platform = sourceOf(port);
       if (!platform) throw notFound('account_port_not_found');
       res.setHeader('Cache-Control', 'no-store');
       return action(port, platform, body);
@@ -45,14 +46,19 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
   });
 
   return [
+    ...(sitePorts ? [
+      { method: 'POST', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.add(body ?? {}) },
+      { method: 'DELETE', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.remove(body ?? {}) },
+    ] : []),
     ...(galleryAccounts ? galleryRoutes(galleryAccounts) : []),
     {
       method: 'GET',
       path: '/api/platform/ports',
       handler: ({ res }) => {
         res.setHeader('Cache-Control', 'no-store');
-        return ACCOUNT_PORTS.map((port) => ({
-          port, platform: accountSourceAtPort(port), savedAccountUid: login.savedAccountUid(port),
+        const ports = sitePorts ? ['P', 'D', 'Y'].flatMap(sitePorts.list) : ACCOUNT_PORTS;
+        return ports.map((port) => ({
+          port, platform: sourceOf(port), savedAccountUid: login.savedAccountUid(port),
         }));
       },
     },
@@ -70,7 +76,11 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
       if (!repo.savePortNote(port, body.accountUid, body.note)) throw conflict('port_account_changed');
       return { note: body.note };
     }),
-    portRoute('POST', (port, platform, body) => logIn(platform, body, port, port, body?.flowId)),
+    portRoute('POST', (port, platform, body) => {
+      const state = sitePorts?.status(port);
+      if (state && state !== 'ready') throw conflict('port_not_ready');
+      return logIn(platform, body, port, port, body?.flowId);
+    }),
     portRoute('PUT', (port, platform, body) => login.bindPort(port, platform, portAccountUid(body, platform))),
     portRoute('DELETE', async (port, platform, body) => {
       await login.logoutPort(port, platform, body === null ? undefined : portAccountUid(body, platform));
@@ -125,7 +135,7 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
         res.setHeader('Cache-Control', 'no-store');
         const { platform, proxyPort, flowId } = body ?? {};
         const validPort = Number.isInteger(proxyPort) && proxyPort >= 1 && proxyPort <= 65535;
-        const registeredSource = validPort ? accountSourceAtPort(proxyPort) : undefined;
+        const registeredSource = validPort ? sourceOf(proxyPort) : undefined;
         if (proxyPort !== undefined && (!validPort || (registeredSource && registeredSource !== platform))) {
           throw badRequest('invalid_login_proxy_port');
         }

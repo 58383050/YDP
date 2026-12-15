@@ -2,10 +2,10 @@
 // 1096：展示恰三字段白名单（登录平台、稳定身份标识、平台当前用户名）；无备注/别名可写字段。
 // 1097：停用＝本地凭据与会话移除＋status=disabled；不触远端、不删作品/画师/下载记录（调用方边界外）。
 
-import { accountSourceAtPort } from '../egress-ports.js';
 import { withTransaction } from '../../db.js';
+import { accountSourceAtPort } from '../egress-ports.js';
 
-export function createAccountRepository(db) {
+export function createAccountRepository(db, sourceOf = accountSourceAtPort) {
   // 展示白名单恰三项（1096 (2)）：SELECT 列面即白名单，无第四列出口。
   function listAccounts() {
     return db
@@ -87,9 +87,9 @@ export function createAccountRepository(db) {
   }
 
   function readPortAccount(port) {
-    if (accountSourceAtPort(port) === 'Y') {
+    if (sourceOf(port) === 'Y') {
       return db.prepare(
-        'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ?',
+        'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ? AND saved_account_id IS NULL',
       ).get(port);
     }
     return db.prepare(

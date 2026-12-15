@@ -196,8 +196,8 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  // 撤销 032—040 的结构变更，构造真实的 031 备份结构。
-  older.exec(`DROP TABLE gallery_account_health;
+  older.exec(`DROP TABLE site_port;
+    DROP TABLE gallery_account_health;
     DROP INDEX idx_work_source_work;
     DROP TABLE port_account;
     DROP TABLE source_reminder_snooze;
@@ -215,6 +215,7 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   const restored = new DatabaseSync(dbFile, { readOnly: true });
   try {
     assert.equal(restored.prepare('PRAGMA user_version').get().user_version, schemaVersion);
+    assert.equal(restored.prepare('SELECT COUNT(*) AS count FROM site_port').get().count, 0);
     assert.equal(restored.prepare("SELECT name FROM sqlite_master WHERE name = '_backup_meta'").get(), undefined);
     assert.ok(restored.prepare('SELECT 1 FROM source_adapter LIMIT 1').get());
     assert.equal(sha256File(backup.file), originalHash);

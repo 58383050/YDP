@@ -46,8 +46,7 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
       if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts);
       const attempt = auth => readCatalog(target, { url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) });
       if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
-      const port = auxiliaryEgressOf(source)?.port;
-      const cookie = port && egress?.port === port && portCredentials?.(port)?.cookies;
+      const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });
     } catch (error) {
       return { ok: false, outcome: error.outcome ?? 'read_failed' };

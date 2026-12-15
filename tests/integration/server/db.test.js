@@ -86,6 +86,7 @@ const EXPECTED_TABLES = [
   'similarity_pair',
   'similarity_round',
   'similarity_round_page',
+  'site_port',
   'society',
   'society_account',
   'society_relation',

@@ -17,9 +17,8 @@ import { createAttributionRepository } from './attribution/repository.js';
 import { createReviewServices } from './attribution/review.js';
 import { createAiGate } from './attribution/ai-proposals.js';
 import { buildRepairPlan } from './library/repair.js';
-import { createAccountLogin } from './platform/accounts/login.js';
+import { createSiteNetwork } from './wiring/site-network.js';
 import { setRecoveryConsumer } from './platform/sessions.js';
-import { createPortPool } from './platform/port-pool.js';
 import { createPortQualifier } from './platform/port-qualification.js';
 import { auxiliaryEgressOf } from './platform/egress-ports.js';
 import { createFactJournal } from './platform/fact-journal.js';
@@ -34,7 +33,6 @@ import { createRounds } from './crawl/rounds.js';
 import { createScheduler } from './crawl/scheduler.js';
 import { createRescanQueue } from './crawl/queue.js';
 import { createPortObserver } from './crawl/port-observer.js';
-import { createPixivPreference } from './platform/pixiv-node-probe.js';
 import { createClashNodeReader } from './platform/clash-node.js';
 import { createCrawlStartup } from './crawl/startup.js';
 import { createDpyFoundation } from './wiring/dpy.js';
@@ -43,13 +41,13 @@ import { createCrawlEngineWiring } from './wiring/crawl-engine.js';
 import { createWaterfallDomain } from './waterfall/domain.js';
 import { createAdapterRegistry } from './platform/adapters/registry.js';
 import { createLogWiring } from './wiring/log-domain.js';
-import { platformFactsFile, loginBoundFact, createLapseOf } from './wiring/login-facts.js';
+import { platformFactsFile } from './wiring/login-facts.js';
 import { createMiscSearchDomain } from './wiring/misc-search.js';
 import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
 import { createImportWiring } from './wiring/import-domain.js';
 import { createCoverConnection } from './cover/similarity-provider.js';
-import { createPlatformAccess, activeAccountsOf } from './wiring/platform-clients.js';
+import { activeAccountsOf } from './wiring/platform-clients.js';
 import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
 import { startStartupJobs } from './wiring/startup-jobs.js';
 import { discoverPendingArtists } from './wiring/startup-identity.js';
@@ -121,11 +119,17 @@ const review = createReviewServices({
 const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
 
 // B02 账号域（§1.1）：存储与登录服务；组合根注入 credentialKey（§2.4）与 publish（812）。
-const { platformRepo, platformClient, credentialKey, galleryAccounts } = createPlatformAccess(db, config,
-  port => platformLogin.portCredentials(port));
+const EXIT_ECHO_URL = 'https://api.ipify.org';
+const { platformRepo, platformClient, galleryAccounts, platformLogin, platformPool, sitePorts, preferNodes } = createSiteNetwork({
+  db, config, echoUrl: EXIT_ECHO_URL, journal: factJournal, publish: publishLoginFact,
+  qualify: (...args) => authorization.qualifyPixivPorts(...args), resume: () => startupRefresh.resumePending(),
+  wake() {
+    publishCrawl({ kind: 'site-ports' });
+    crawlWiring.runTasks().catch(console.error);
+  },
+});
 
 // B02 M5：端口池、响应缓存治理、记录获取面与历史补捞（§1.1/§1.3）。
-const platformPool = createPortPool();
 const cacheGovernor = createCacheGovernor({ db, dataDir: config.dataDir });
 // seq 536 第 5 段：五字段待核队列的唯一载体（JSONL 追加事实）。
 const pendingArbitration = createPendingArbitrationQueue({
@@ -134,37 +138,12 @@ const pendingArbitration = createPendingArbitrationQueue({
 
 const platformBackfill = createBackfill(db, { onTags: societies.onTags, recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
 
-// 239：全池与正式口共用同一公网出口回显。
-const EXIT_ECHO_URL = 'https://api.ipify.org';
 let portObserver = null;
 const observeSeam = {
   taskRecorder: (task) => portObserver.taskRecorder(task),
 };
 
-const platformLogin = createAccountLogin({
-  db,
-  repo: platformRepo,
-  credentialKey,
-  publish: publishLoginFact,
-  lapseOf: createLapseOf(platformFactsFile(config.dataDir)),
-  onPortChanged: (port) => authorization.qualifyPixivPorts(port).catch(console.error),
-  onBound: (detail) => {
-    factJournal.append(loginBoundFact(detail.platform, detail.accountUid));
-    if (detail.platform !== 'P') return;
-    // seq 90 恢复入口（F-02）：先让端口按新授权完成资格登记，再消费待核验事实；
-    // 否则恢复轮会在无合格口时把同一待办再次挂账，直到下一次启动。
-    authorization.qualifyPixivPorts(undefined, detail.port)
-      .catch((err) =>
-        factJournal.append({
-          type: 'port_qualification_failed',
-          platform: detail.platform,
-          accountUid: detail.accountUid,
-          reason: String(err?.message ?? err),
-        }))
-      .then(() => startupRefresh.resumePending());
-  },
-});
-const recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, auxiliaryEgressOf });
+const recordFetcher = createRecordFetcher({ clients: platformClient, pool: platformPool, observe: observeSeam, sitePorts });
 
 // r5 B1：六项端口资格实际核验的唯一实现（port-qualification.js）；组合根只注入既有权威
 // 会话校验（login.verifySession，探测经该口 egress）与池——无常量、无第二出网注入点。
@@ -176,6 +155,7 @@ const portQualifier = createPortQualifier({
 
 // 授权/补捞面（存量整改 2-1）：依赖全经参数注入，构造序在本行之后。
 authorization = createAuthorization({
+  candidates: sitePorts.pixiv,
   db,
   login: platformLogin,
   journal: factJournal,
@@ -299,12 +279,13 @@ const crawlRounds = createRounds({
 // B04 M3 端口观测装配（方案 §8.6）：观测发布挂既有单条 SSE（crawl-changed）；隔离比对账号
 // ＝活动授权账号（activePixivAccountUids 唯一查询）；263 缓存健康＝cache-governor 只读统计。
 portObserver = createPortObserver({
+  sitePorts,
   repository: crawlRepo,
   pool: platformPool,
   clock,
   echoUrl: EXIT_ECHO_URL,
   readNode: createClashNodeReader(),
-  preferNodes: createPixivPreference(config.platformBaseUrl),
+  preferNodes,
   publish: publishCrawl,
   isolationAccountUid: authorization.isolationAccountUid,
   cacheStats: () => cacheGovernor.stats(),
@@ -360,6 +341,7 @@ const crawlWiring = createCrawlEngineWiring({
   accountRecordsOf: recordFetcher.fetchAccountRecords,
   authorizationOf: authorization.readyPixivAuthorization,
   pixivCapacity: () => platformPool.detailPorts({ capacity: false }).length,
+  siteCapacity: sitePorts.capacity,
   // seq 60 (2)：已关闭的未来新图源不再进入后续来源发现/抓取；基础 P/Y/D 不提供关闭入口。
   accountsOf: activeAccountsOf(repo, platformClient.isActive),
 });
@@ -392,6 +374,7 @@ const services = {
   logDiagnostics,
   // 进页链只交出「提交即执行」的队列面，engine 留在组合根。
   crawlQueue: crawlWiring.rescanQueue,
+  sitePorts,
   portObserver,
   crawlRepo,
   crawlVersions,
@@ -429,6 +412,7 @@ const server = http.createServer(handle);
 const lifetime = new AbortController();
 server.once('close', () => lifetime.abort());
 return server.listen(config.port, config.host, () => {
+  sitePorts.restore(lifetime.signal);
   startStartupJobs({
     records: recordFetcher,
     signal: lifetime.signal,

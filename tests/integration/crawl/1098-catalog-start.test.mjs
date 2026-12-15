@@ -61,12 +61,16 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   const { db, dir, request } = await startApp(t, { prepare(_libraryRoot, dataDir) {
     const preload = path.join(dataDir, 'transport.mjs');
     writeFileSync(preload, fixtureTransport(origin, { 7907: '192.0.2.7' }));
-    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}` });
+    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`, R275_CREDENTIAL_KEY: 'fixture-key' });
   } });
   await waitFor(() => db.prepare('SELECT id FROM crawl_round').get());
   const before = (await request('GET', '/api/dashboard/tasks')).body;
   assert.deepEqual([before.tasks.length, before.allTasks.length], [0, 0]);
   db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'D'").run(origin);
+  const accounts = createAccountRepository(db);
+  const id = accounts.upsertAccount({ platform: 'D', accountUid: '77', platformUsername: 'fixture', now: 1 });
+  accounts.saveCredential(id, { ...encryptCredential('fixture-key', 'session=fixture'), now: 1 });
+  assert.equal((await request('PUT', '/api/platform/ports/7907/account', { platform: 'D', accountUid: '77' })).status, 200);
   const artistId = createIdentityRepository(db).createArtist({ status: 'pending_identity' });
   assert.equal((await request('POST', '/api/crawl/rescan', { artistId })).status, 400);
   assert.equal(requests.length, 0);

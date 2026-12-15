@@ -114,6 +114,7 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
     '/api/artist-panel', // 挂载入口既有只读面（含 /stream SSE，EventSource 同前缀）
     '/api/platform/accounts', // 1096 列表（含 /:platform/disable）
     '/api/platform/gallery-accounts',
+    '/api/platform/site-ports',
     '/api/platform/ports', // R-24 展开卡片只读账号；登录和退出均由用户点击发起
     '/api/platform/login', // 1098 发起与状态轮询
     '/api/platform/connection', // 815/816 ping
