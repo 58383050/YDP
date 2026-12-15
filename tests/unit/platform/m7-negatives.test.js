@@ -113,6 +113,7 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
   const allowed = [
     '/api/artist-panel', // 挂载入口既有只读面（含 /stream SSE，EventSource 同前缀）
     '/api/platform/accounts', // 1096 列表（含 /:platform/disable）
+    '/api/platform/gallery-accounts',
     '/api/platform/ports', // R-24 展开卡片只读账号；登录和退出均由用户点击发起
     '/api/platform/login', // 1098 发起与状态轮询
     '/api/platform/connection', // 815/816 ping
@@ -204,14 +205,18 @@ test('816 (3)+815 (4)：无断网指令队列——前端无离线队列/重放�
   const exports = [...api.matchAll(/^export (?:async )?function (\w+)/gm)].map((m) => m[1]);
   assert.deepEqual(exports.sort(), [
     'cancelBrowserLogin',
+    'changeGalleryAccount',
     'fetchAccountPorts',
     'fetchAccounts',
     'fetchConnection',
+    'fetchGalleryAccounts',
     'reopenLogin',
     'requestAccountRefresh',
     'requestDisable',
     'requestLogin',
     'requestPortAccount',
+    'saveGalleryAccount',
+    'verifyGalleryAccount',
   ]);
 });
 

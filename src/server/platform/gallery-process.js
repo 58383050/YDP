@@ -33,7 +33,7 @@ export async function* extractGallery(query) {
       throw Object.assign(new Error('gallery_unavailable'), { outcome: 'gallery_unavailable' });
     }
     if (code !== 0 || !completed) {
-      const outcome = expired ? 'timeout' : ({ 27: 'connection', 28: 'timeout', 29: 'http_429' })[code];
+      const outcome = expired ? 'timeout' : ({ 27: 'connection', 28: 'timeout', 29: 'http_429', 30: 'auth_invalid' })[code];
       throw Object.assign(new Error('gallery_incomplete'), { outcome: outcome ?? 'read_failed' });
     }
   } finally {

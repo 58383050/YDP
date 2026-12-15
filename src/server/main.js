@@ -1,7 +1,6 @@
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
-import { loadLocalCredentialKey } from './credential-key.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
 import { startRecoveryServer } from './recovery/server.js';
 import { createHandler } from './http.js';
@@ -18,7 +17,6 @@ import { createAttributionRepository } from './attribution/repository.js';
 import { createReviewServices } from './attribution/review.js';
 import { createAiGate } from './attribution/ai-proposals.js';
 import { buildRepairPlan } from './library/repair.js';
-import { createAccountRepository } from './platform/accounts/repository.js';
 import { createAccountLogin } from './platform/accounts/login.js';
 import { setRecoveryConsumer } from './platform/sessions.js';
 import { createPortPool } from './platform/port-pool.js';
@@ -51,7 +49,7 @@ import { createDownloadWiring } from './wiring/download-domain.js';
 import { createBackupWiring } from './wiring/backup-domain.js';
 import { createImportWiring } from './wiring/import-domain.js';
 import { createCoverConnection } from './cover/similarity-provider.js';
-import { createPlatformClientFactory, activeAccountsOf } from './wiring/platform-clients.js';
+import { createPlatformAccess, activeAccountsOf } from './wiring/platform-clients.js';
 import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
 import { startStartupJobs } from './wiring/startup-jobs.js';
 import { discoverPendingArtists } from './wiring/startup-identity.js';
@@ -123,7 +121,7 @@ const review = createReviewServices({
 const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
 
 // B02 账号域（§1.1）：存储与登录服务；组合根注入 credentialKey（§2.4）与 publish（812）。
-const platformRepo = createAccountRepository(db);
+const { platformRepo, platformClient, credentialKey, galleryAccounts } = createPlatformAccess(db, config);
 
 // B02 M5：端口池、响应缓存治理、记录获取面与历史补捞（§1.1/§1.3）。
 const platformPool = createPortPool();
@@ -132,9 +130,6 @@ const cacheGovernor = createCacheGovernor({ db, dataDir: config.dataDir });
 const pendingArbitration = createPendingArbitrationQueue({
   file: path.join(config.dataDir, 'pending-arbitration.jsonl'),
 });
-
-// 平台客户端单点组装＝wiring/platform-clients.js；组合根只保留工厂实例。
-const platformClient = createPlatformClientFactory(db);
 
 const platformBackfill = createBackfill(db, { onTags: societies.onTags, recordPageFacts: ({ workId, source }) => crawlRepo.recordPageFactForWork({ workId, source, kind: 'page_facts_known', ts: clock() }) });
 
@@ -148,7 +143,7 @@ const observeSeam = {
 const platformLogin = createAccountLogin({
   db,
   repo: platformRepo,
-  credentialKey: config.credentialKey ?? loadLocalCredentialKey(config.dataDir),
+  credentialKey,
   publish: publishLoginFact,
   lapseOf: createLapseOf(platformFactsFile(config.dataDir)),
   onPortChanged: (port) => authorization.qualifyPixivPorts(port).catch(console.error),
@@ -404,6 +399,7 @@ const services = {
   ai,
   identifyBaseUrl: config.platformBaseUrl,
   platformRepo,
+  galleryAccounts,
   platformLogin,
   accountsReady: platformLogin.restorePlatformSessions().catch((err) => console.error('account restore failed', err)),
   platformPool,

@@ -9,8 +9,18 @@ import { createKonachanClient, fixedOriginFor } from '../platform/adapters/konac
 import { createGalleryCatalog } from '../platform/gallery-catalog.js';
 import { extractGallery } from '../platform/gallery-process.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
+import { loadLocalCredentialKey } from '../credential-key.js';
+import { createAccountRepository } from '../platform/accounts/repository.js';
+import { createGalleryAccounts } from '../platform/accounts/gallery-accounts.js';
 
-export function createPlatformClientFactory(db, extract = extractGallery) {
+export function createPlatformAccess(db, config) {
+  const credentialKey = config.credentialKey ?? loadLocalCredentialKey(config.dataDir);
+  const galleryAccounts = createGalleryAccounts(db, credentialKey);
+  const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts);
+  return { credentialKey, galleryAccounts, platformClient, platformRepo: createAccountRepository(db) };
+}
+
+export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts) {
   const clients = new Map();
   const statement = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?');
   const stateStatement = db.prepare('SELECT state, target_domain FROM source_adapter WHERE source = ?');
@@ -30,7 +40,7 @@ export function createPlatformClientFactory(db, extract = extractGallery) {
     const supported = ['https://yande.re', 'https://danbooru.donmai.us', 'https://www.pixiv.net',
       'https://konachan.com', 'https://www.sakugabooru.com', 'https://sakugabooru.com'];
     const firstParty = firstPartyOrigin(source);
-    const gallery = firstParty || supported.includes(origin) ? createGalleryCatalog(extract, source, origin) : null;
+    const gallery = firstParty || supported.includes(origin) ? createGalleryCatalog(extract, source, origin, galleryAccounts) : null;
     let client = null;
     if (firstParty) {
       client = { origin, fetchPosts: ({ tags, egress }) => state === null || state === 'active'

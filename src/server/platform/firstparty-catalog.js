@@ -56,12 +56,18 @@ function requestFor(source, target) {
   return { url: work.url, key, page };
 }
 
-export async function firstPartyCatalog(source, target, collect) {
+export function firstPartyCatalog(source, target, extract, proxy, galleryAccounts) {
   const request = requestFor(source, target);
   if (!request) throw new Error('invalid_gallery_target');
+  const query = { url: request.url, proxy };
+  const attempt = auth => readWorks(source, request, extract(auth ? { ...query, auth } : query));
+  return galleryAccounts ? galleryAccounts.run(source, proxy, attempt) : attempt();
+}
+
+async function readWorks(source, request, rows) {
   const works = new Map();
   const counts = new Map();
-  for await (const row of collect(request.url)) {
+  for await (const row of rows) {
     const extension = imageExtension(source, row);
     if (!extension || row.instance_remote || row.retweet_id || row.reblog || row.renote || row.reblogged_from_id) continue;
     const [author, id, name] = credit(source, row);

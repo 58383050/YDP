@@ -56,6 +56,7 @@ const EXPECTED_TABLES = [
   'dpy_marker',
   'dpy_target',
   'fault_event',
+  'gallery_account_health',
   'identity_event',
   'library_config',
   'library_repair',

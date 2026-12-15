@@ -224,6 +224,7 @@ export function createRoutes(services, hooks) {
     // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
     ...createPlatformRoutes({
       repo: platformRepo,
+      galleryAccounts: services.galleryAccounts,
       login: platformLogin,
       accountsReady,
       connection: createConnectionState(),

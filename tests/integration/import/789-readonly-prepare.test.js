@@ -29,8 +29,9 @@ test('preparation previews a real backup without modifying either database', t =
   assert.equal(current.isTransaction, false);
 
   const legacy = new DatabaseSync(file);
-  // 撤销 032—039 的结构变更，构造真实的 031 备份结构。
+  // 撤销 032—040 的结构变更，构造真实的 031 备份结构。
   legacy.exec(`
+    DROP TABLE gallery_account_health;
     DROP INDEX idx_work_source_work;
     DROP TABLE port_account;
     DROP TABLE source_reminder_snooze;

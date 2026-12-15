@@ -13,6 +13,7 @@ export function createAccountRepository(db) {
         `SELECT platform, account_uid AS accountUid, platform_username AS platformUsername
            FROM platform_account
           WHERE status = 'active'
+            AND id NOT IN (SELECT account_id FROM gallery_account_health)
           ORDER BY id`,
       )
       .all();
@@ -29,7 +30,9 @@ export function createAccountRepository(db) {
 
   function findActiveAccount(platform, accountUid) {
     return db.prepare(
-      "SELECT id, account_uid AS accountUid FROM platform_account WHERE platform = ? AND account_uid = ? AND status = 'active'",
+      `SELECT id, account_uid AS accountUid FROM platform_account
+       WHERE platform = ? AND account_uid = ? AND status = 'active'
+         AND id NOT IN (SELECT account_id FROM gallery_account_health)`,
     ).get(platform, accountUid);
   }
 

@@ -26,7 +26,7 @@ function galleryUrl(source, origin, target) {
   return origin + (source === 'D' ? '/posts?' : '/post?') + query;
 }
 
-export function createGalleryCatalog(extract, source, origin) {
+export function createGalleryCatalog(extract, source, origin, galleryAccounts) {
   const pending = new Map();
   const firstParty = firstPartyOrigin(source);
   return function catalog(target, egress = auxiliaryEgressOf(source)) {
@@ -41,7 +41,7 @@ export function createGalleryCatalog(extract, source, origin) {
 
   async function collect(target, url, proxy) {
     try {
-      if (firstParty) return await firstPartyCatalog(source, target, address => extract({ url: address, proxy }));
+      if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts);
       const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
       const groups = new Map();
       for await (const row of extract({ url, proxy })) {

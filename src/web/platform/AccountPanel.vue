@@ -60,6 +60,8 @@
       <div v-if="message" data-testid="account-message" class="account-panel__feedback" aria-live="polite">{{ message }}</div>
     </section>
 
+    <GalleryAccounts />
+
     <!-- 1097 (1)：二次确认对话框；确认后才发起停用；无输入控件 -->
     <div v-if="confirmTarget" class="account-panel__overlay" @click.self="confirmTarget = null">
       <div data-testid="disable-confirm" class="account-panel__dialog">
@@ -83,6 +85,7 @@ import {
 import { STATE_LABELS } from './login-state.js';
 import AccountPortBinding from './AccountPortBinding.vue';
 import BrowserLogin from './BrowserLogin.vue';
+import GalleryAccounts from './GalleryAccounts.vue';
 
 const PLATFORMS = Object.freeze([
   { platform: 'P', name: 'Pixiv' },
@@ -91,7 +94,7 @@ const PLATFORMS = Object.freeze([
 
 export default {
   name: 'AccountPanel',
-  components: { AccountPortBinding, BrowserLogin },
+  components: { AccountPortBinding, BrowserLogin, GalleryAccounts },
   data: () => ({
     stateLabels: STATE_LABELS,
     accounts: null,

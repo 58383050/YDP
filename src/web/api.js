@@ -23,6 +23,26 @@ export function fetchAccounts() {
   return fetch('/api/platform/accounts').then(readOk);
 }
 
+export function fetchGalleryAccounts() {
+  return fetch('/api/platform/gallery-accounts').then(readOk);
+}
+
+export function saveGalleryAccount(body) {
+  return fetch('/api/platform/gallery-accounts', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }).then(readOk);
+}
+
+export function changeGalleryAccount(id, method, body) {
+  return fetch(`/api/platform/gallery-accounts/${id}`, {
+    method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }).then(readOk);
+}
+
+export function verifyGalleryAccount(id) {
+  return fetch(`/api/platform/gallery-accounts/${id}/verify`, { method: 'POST' }).then(readOk);
+}
+
 // 1097：停用（稳定账号标识沿链传递：platform＋accountUid，二审 r4 D3；
 // 二次确认参数由调用方把关；缺 confirm 服务端 400）。
 export function requestDisable(platform, accountUid, { confirm }) {

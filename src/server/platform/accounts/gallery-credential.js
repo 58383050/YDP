@@ -1,0 +1,52 @@
+import { badRequest } from '../../errors.js';
+import { firstPartyOrigin, firstPartySources } from '../firstparty.js';
+import { readCookieHeader } from './cookie-header.js';
+
+const tokens = Object.freeze({
+  BLUESKY: '应用密码（账号标识填登录邮箱或完整 handle）',
+  MISSKEY: 'API Token', PAWOO: 'Access Token', SKEB: 'Bearer Token（只填令牌值）',
+  TUMBLR: 'OAuth 1.0 Token 与 Token Secret，用空格分隔',
+});
+
+export const galleryFormats = Object.freeze(Object.fromEntries(firstPartySources.map(platform =>
+  [platform, tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
+
+function readCookies(platform, value) {
+  const domain = new URL(firstPartyOrigin(platform)).hostname.replace(/^(www|space)\./, '');
+  const entries = [];
+  if (value.includes('\t')) {
+    for (const line of value.split(/\r?\n/)) {
+      const row = line.replace(/^#HttpOnly_/, '');
+      if (!row || row.startsWith('#')) continue;
+      const [host, , path, , expiry, name, content, ...extra] = row.split('\t');
+      const site = host.replace(/^\./, '').toLowerCase();
+      if (site !== domain && site !== `www.${domain}` && !(platform === 'TWITTER' && site === 'twitter.com')) continue;
+      if (path !== '/' || !/^\d+$/.test(expiry) || (+expiry && +expiry * 1000 <= Date.now())) continue;
+      if (!content || extra.length) continue;
+      if (name.includes('=') || content.includes(';')) throw badRequest('invalid_cookie');
+      entries.push(readCookieHeader(`${name}=${content}`));
+    }
+  } else {
+    entries.push(...readCookieHeader(value).split('; '));
+  }
+  const cookies = Object.fromEntries(entries.map(pair => {
+    const split = pair.indexOf('=');
+    return [pair.slice(0, split), pair.slice(split + 1)];
+  }));
+  if (!Object.keys(cookies).length) throw badRequest('no_matching_cookie');
+  return { domain, cookies };
+}
+
+export function galleryCredential(platform, accountUid, credential) {
+  if (typeof platform !== 'string' || !Object.hasOwn(galleryFormats, platform) ||
+      typeof accountUid !== 'string' || !/^\S{1,200}$/.test(accountUid) ||
+      typeof credential !== 'string' || !credential.trim()) throw badRequest('invalid_gallery_account');
+  const value = credential.trim();
+  if (!tokens[platform]) return readCookies(platform, value);
+  const parts = value.split(/\s+/);
+  if (parts.length !== (platform === 'TUMBLR' ? 2 : 1)) throw badRequest('invalid_token');
+  if (platform === 'BLUESKY') return { username: accountUid, password: value };
+  if (parts[0] === 'cache' && ['TUMBLR', 'PAWOO'].includes(platform)) throw badRequest('invalid_token');
+  if (platform === 'TUMBLR') return { 'access-token': parts[0], 'access-token-secret': parts[1] };
+  return { 'access-token': value };
+}

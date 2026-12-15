@@ -17,7 +17,7 @@ function portAccountUid(body, platform) {
   return body.accountUid;
 }
 
-export function createPlatformRoutes({ repo, login, accountsReady, connection, lapseOf = () => null }) {
+export function createPlatformRoutes({ repo, login, accountsReady, connection, galleryAccounts, lapseOf = () => null }) {
   // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
   // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
   function loginStateOf(account, accounts) {
@@ -45,6 +45,7 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
   });
 
   return [
+    ...(galleryAccounts ? galleryRoutes(galleryAccounts) : []),
     {
       method: 'GET',
       path: '/api/platform/ports',
@@ -150,5 +151,23 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
           },
         ]
       : []),
+  ];
+}
+
+function galleryRoutes(accounts) {
+  const base = '/api/platform/gallery-accounts';
+  const route = (method, suffix, action) => ({
+    method, path: base + suffix,
+    handler: ({ params, body, res }) => {
+      res.setHeader('Cache-Control', 'no-store');
+      return action(Number(params?.id), body ?? {});
+    },
+  });
+  return [
+    route('GET', '', () => ({ formats: accounts.formats, accounts: accounts.list() })),
+    route('POST', '', (_, body) => accounts.save(body)),
+    route('PATCH', '/:id', (id, body) => accounts.enable(id, body.enabled)),
+    route('DELETE', '/:id', id => accounts.remove(id)),
+    route('POST', '/:id/verify', id => accounts.verify(id)),
   ];
 }

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
+import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
 import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createConnectionState } from '../../../src/server/platform/connection-state.js';
 import { createHandler } from '../../../src/server/http.js';
@@ -19,7 +20,7 @@ const STATIC_ROOT = path.resolve(
   process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startPlatformE2eEnv({ openBrowser, request } = {}) {
+export async function startPlatformE2eEnv({ openBrowser, request, probe } = {}) {
   const cleanups = [];
   const t = { after: (fn) => cleanups.push(fn) };
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b02-e2e-'));
@@ -44,7 +45,8 @@ export async function startPlatformE2eEnv({ openBrowser, request } = {}) {
   });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
-    ...createPlatformRoutes({ db, repo, login, connection: createConnectionState() }),
+    ...createPlatformRoutes({ db, repo, login, connection: createConnectionState(),
+      galleryAccounts: createGalleryAccounts(db, 'e2e-key', probe) }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
   const port = await listenFree(server);
