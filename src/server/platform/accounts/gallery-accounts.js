@@ -63,7 +63,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       AND EXISTS (SELECT 1 FROM platform_credential WHERE account_id=? AND iv=?)`).run(state, id, id, iv).changes;
   }
 
-  async function verify(id, proxy) {
+  async function verify(id, proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897') {
     const { platform } = read(id);
     const sealed = repo.loadCredential(id);
     let loginState;
