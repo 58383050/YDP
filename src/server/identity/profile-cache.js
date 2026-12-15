@@ -28,10 +28,10 @@ async function requestPage(request, site, path, signal, wait, failed) {
     }
     failed(reason);
     const temporary = isLineFault(reason) || reason === 'request_failed' || reason === 'http_429' || /^http_5\d\d$/.test(reason);
-    if (!wait || attempt >= 2 || !temporary) return;
+    if (!wait || (!signal && attempt >= 2) || !temporary) return;
     const retryAfter = parseRetryAfterMs(response?.headers?.retryAfter, Date.now());
     try {
-      await wait(Math.max(1000 * 2 ** attempt, retryAfter), undefined, { signal });
+      await wait(Math.max(Math.min(60000, 1000 * 2 ** attempt), retryAfter), undefined, { signal });
     } catch (error) {
       if (!signal?.aborted) throw error;
       return;
@@ -82,26 +82,29 @@ function openIndex(db) {
   const links = db.prepare(`SELECT lookup,raw FROM artist_profile_key JOIN artist_profile_sync USING(site,generation)
     WHERE site=? AND uid=? AND kind='url' AND refreshed>=?`);
   return {
-    reader(since = 0) {
+    reader(since, sites) {
+      const visible = rows => rows.filter(row => sites.includes(row.site));
       return {
-        byName: name => find.all('name', normalize(name), since),
-        byAccount: key => find.all('url', key, since),
-        links: row => links.all(row.site, row.uid, since),
+        sites,
+        byName: name => visible(find.all('name', normalize(name), since)),
+        byAccount: key => visible(find.all('url', key, since)),
+        links: row => sites.includes(row.site) ? links.all(row.site, row.uid, since) : [],
       };
     },
     async refresh(site, request, pages, signal, wait) {
       const previous = state.get(site);
       if (previous?.refreshed >= freshnessCutoff()) {
         if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal);
-        return;
+        return 'current';
       }
       if (previous?.generation && pages !== Infinity) return 'continue';
       const generation = previous?.generation ?? 0;
       let cursor = previous?.cursor ?? '1';
-      const limit = site === 'Y' ? 25 : 200;
+      const danbooru = site === 'D';
+      const limit = danbooru ? 200 : 25;
       for (let count = 0; count < pages; count++) {
         if (signal?.aborted) return;
-        const endpoint = site === 'Y' ? '/artist.json?' : '/artists.json?only=id,name,other_names,urls&search[is_deleted]=false&';
+        const endpoint = danbooru ? '/artists.json?only=id,name,other_names,urls&search[is_deleted]=false&' : '/artist.json?';
         const failed = reason => {
           db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
           console.warn('artist profile refresh failed', site, cursor, reason);
@@ -109,7 +112,7 @@ function openIndex(db) {
         const rows = await requestPage(request, site, endpoint + 'limit=' + limit + '&page=' + cursor, signal, wait, failed);
         if (!rows || signal?.aborted) return;
         const done = rows.length < limit;
-        const next = site === 'Y' ? String(Number(cursor) + 1) : 'b' + Math.min(...rows.map(row => Number(row.id)));
+        const next = danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id))) : String(Number(cursor) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
         const added = withTransaction(db, () => {
           let fresh = 0;
@@ -140,28 +143,34 @@ function openIndex(db) {
 
 export function createProfileCache(db) {
   let index;
-  let running;
-  let remaining = [];
-  return async function load(request, pages, onReady, { signal, currentOnly, wait = signal && delay } = {}) {
+  const running = new Map();
+  const remaining = new Set();
+  return async function load(request, pages, onReady, options = {}) {
+    const { signal, currentOnly, wait = signal && delay, onSite } = options;
     index ??= openIndex(db);
-    const reader = index.reader(currentOnly ? freshnessCutoff() : 0);
-    if (running) {
-      if (pages !== Infinity) return reader;
-      const bounded = await running;
-      if (remaining.length || (bounded && !onReady)) return load(request, pages, onReady, { signal, currentOnly, wait });
-      await onReady?.();
-      return reader;
-    }
-    const sites = onReady ? remaining : ['Y', 'D'];
-    running = Promise.all(sites.map(async site => {
-      const result = await index.refresh(site, request, pages, signal, wait);
+    const sources = request.sites ?? ['Y', 'D'];
+    const reader = index.reader(currentOnly ? freshnessCutoff() : 0, sources);
+    await Promise.all(sources.map(async site => {
+      let job = running.get(site);
+      if (job && pages !== Infinity) return;
+      if (job?.bounded) {
+        await job.promise;
+        job = running.get(site);
+      }
+      if (!job) {
+        if (onReady && !remaining.has(site)) return;
+        remaining.delete(site);
+        const promise = index.refresh(site, request, pages, signal, wait).then(result => {
+          if (result === 'continue') remaining.add(site);
+          return result;
+        }).finally(() => running.delete(site));
+        job = { bounded: pages !== Infinity, promise };
+        running.set(site, job);
+      }
+      const result = await job.promise;
+      if (result === 'ready' || result === 'current') await onSite?.(reader);
       if (result === 'ready') await onReady?.();
-      if (result === 'continue') return site;
-    })).then(results => {
-      remaining = results.filter(Boolean);
-      return pages !== Infinity;
-    }).finally(() => { running = null; });
-    await running;
+    }));
     return reader;
   };
 }

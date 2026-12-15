@@ -19,6 +19,7 @@ import { createRoutes } from '../../../src/server/http/routes.js';
 import { createEventStream } from '../../../src/server/artist-panel/stream.js';
 import { activateSession, invalidateSession } from '../../../src/server/platform/sessions.js';
 import { listenFree } from '../_listen.js';
+import { fakeProxyLine } from '../platform/_fixture.js';
 
 test('746 F01 viewportGroups 严格将真正相交当前视口的项放 visible，前后一屏缓冲放 imminent，其余放 rest', () => {
   const items = [1, 2, 3, 4].map((workId) => ({ workId, pageKey: null, artistId: 1 }));
@@ -107,7 +108,7 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
     create: { width: 40, height: 20, channels: 3, background: { r: 30, g: 120, b: 210 } },
   }).png().toBuffer();
 
-  // 伪造本地 HTTP CONNECT 代理用于承载 egress={kind:'port', port}
+  const proxy = await fakeProxyLine(t, { loopbackOnly: true });
   const srv = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'image/png' });
     res.end(png);
@@ -121,7 +122,8 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   const platformPool = {
     acquire(task) {
       acquired.push(task);
-      return realPool.acquire(task);
+      const handle = realPool.acquire(task);
+      return { ...handle, wait: handle.wait.then(grant => ({ ...grant, port: proxy.port })) };
     },
   };
 
@@ -147,14 +149,6 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
       }),
     },
   };
-
-  const seenFetch = [];
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (url, opts) => {
-    seenFetch.push({ url: String(url), hasDispatcher: Boolean(opts?.dispatcher) });
-    return new Response(png, { status: 200, headers: { 'Content-Type': 'image/png' } });
-  };
-  t.after(() => { globalThis.fetch = realFetch; });
 
   const routes = createRoutes({
     dataDir: env.dir,
@@ -188,22 +182,19 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
     platformPool,
   }, { getServer: () => null, getInflight: () => 0 });
 
-  // 注意：undici ProxyAgent 连真实 CONNECT 代理需代理服务，此处用 fetchRemote 注入或验证 pageEgresses + acquire 调用：
-  // 由于 srv 为普通 HTTP 服务而非 CONNECT 代理，undici ProxyAgent 会尝试 CONNECT；我们同时校验：
-  // 1) platformPool.acquire 被以 category:'cover', tier:'preview' 触发且 pageEgress 收到 {kind:'port', port}；
-  // 2) schedule rest 时以 tier:'background' 申请槽位。
   const get = routes.find((r) => r.method === 'GET' && r.path === '/api/cover/:workId');
   const schedule = routes.find((r) => r.method === 'POST' && r.path === '/api/cover/schedule');
-  let status = 0;
-  await get.handler({ params: { workId: 1 }, query: new URLSearchParams(), res: { writeHead(n) { status = n; }, end() {} } }).catch(() => {});
+  const read = workId => get.handler({ params: { workId }, query: new URLSearchParams(),
+    res: { writeHead(status) { assert.equal(status, 200); }, end(bytes) { assert.ok(bytes.length); } } });
+  await read(1);
   assert.equal(acquired.length, 1);
   assert.deepEqual(acquired[0], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
-  assert.deepEqual(pageEgresses[0], { kind: 'port', port: LIMITS.PORT_CANDIDATES[0] });
+  assert.deepEqual(pageEgresses[0], { kind: 'port', port: proxy.port });
 
   schedule.handler({ body: { rest: [{ workId: 2 }] } });
-  await new Promise((r) => setTimeout(r, 30));
-  assert.ok(acquired.some((t) => t.tier === 'background' && t.category === 'cover'));
-  assert.equal(status === 0 || status === 200 || status === 404, true);
+  await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')));
+  await read(2);
+  assert.equal(proxy.state.forward.length, 2);
 });
 
 test('746 F01 Masonry 仅真正当前视口卡 eager=true 挂载 GET，缓冲卡经 imminent 排程不抢跑', async (t) => {

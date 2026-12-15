@@ -22,6 +22,7 @@ export function createEngine({
   admission,
   fetchRecords,
   authorization,
+  pixivCapacity,
   accountsOf,
   pairs,
   clock,
@@ -67,7 +68,7 @@ export function createEngine({
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups) {
+  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferredPixiv = false) {
     const round = repository.getRound(task.round_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
@@ -87,7 +88,7 @@ export function createEngine({
       // 轮次置 running 是确定落库写点，纳入唯一 try 并标 save（R5-B01）。
       if (round && round.status === 'open') await stage('save', () => repository.setRoundStatus(round.id, 'running'));
       let yielding = false;
-      let portUnavailable = false;
+      let portUnavailable = deferredPixiv;
       const fetchBySite = createSiteQueue();
       const groups = assignedGroups ?? pendingGroups(accounts, progress);
       const results = await Promise.allSettled([...groups].map(([site, indices]) =>
@@ -125,9 +126,9 @@ export function createEngine({
         throw results[failed].reason;
       }
       if (repository.getTask(task.id).status === 'failed_terminal') return;
-      if (portUnavailable) {
+      if (portUnavailable && !yielding) {
         await stage('save', () => repository.updateTask(task.id, { status: 'queued' }));
-        waitingForPort.add(task.id);
+        if (!deferredPixiv || !pixivCapacity()) waitingForPort.add(task.id);
         return;
       }
       if (yielding) {
@@ -239,6 +240,7 @@ export function createEngine({
   }
 
   const runTasks = createTaskDrain({
+    pixivCapacity,
     waitingForPort,
     repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
   });

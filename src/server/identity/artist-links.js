@@ -142,10 +142,10 @@ export function pixivClues(links = []) {
 
 // Y/D records available for link discovery: bound accounts and pending candidates
 // both mean the artist record has been obtained or is being verified.
-export function artistRecords(repo, artistId) {
+export function artistRecords(repo, artistId, sites = ['Y', 'D']) {
   const records = new Map();
   const add = (platform, accountUid, displayName) => {
-    if (platform !== 'Y' && platform !== 'D') return;
+    if (!sites.includes(platform)) return;
     const key = `${platform}:${accountUid}`;
     if (!records.has(key)) {
       records.set(key, { platform, id: String(accountUid), name: String(displayName ?? '') });
@@ -161,7 +161,6 @@ export function artistRecords(repo, artistId) {
     if (candidate.status !== 'pending') continue;
     // 纯同名线索不能在下一轮升级成可供 P 自动绑定的画师记录。
     if (candidate.evidence.every(e => ['folder_name', 'catalog_tag'].includes(e.kind))) continue;
-    if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
     if (bound.has(candidate.platform)) continue;
     const rows = pendingByPlatform.get(candidate.platform) ?? [];
     rows.push(candidate);

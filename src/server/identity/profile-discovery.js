@@ -23,7 +23,7 @@ function matches(index, accounts, names, eligible) {
   }
   const named = new Map(names.flatMap(name => index.byName(name).map(row => [row.site + ':' + row.uid, row])));
   for (const account of accounts) {
-    if (!['Y', 'D'].includes(account.platform)) continue;
+    if (!index.sites.includes(account.platform)) continue;
     const row = { site: account.platform, uid: account.account_uid };
     add(named.get(row.site + ':' + row.uid) ?? row, []);
   }
@@ -36,9 +36,11 @@ function matches(index, accounts, names, eligible) {
     for (const link of row.links) {
       if (anchors.has(link.lookup)) continue;
       const linked = index.byAccount(link.lookup);
-      if (linked.length !== 2 || linked[0].site === linked[1].site) continue;
-      const other = linked.find(item => item.site !== row.site);
-      add(other, [...row.evidence, { kind: 'cross_link', url: link.raw }]);
+      const bySite = Map.groupBy(linked, item => item.site);
+      if (bySite.get(row.site)?.length !== 1) continue;
+      for (const [site, peers] of bySite) {
+        if (site !== row.site && peers.length === 1) add(peers[0], [...row.evidence, { kind: 'cross_link', url: link.raw }]);
+      }
     }
   }
   return unique();
@@ -98,11 +100,24 @@ function matcher(index, { identityRepo, libraryRepo, publish }) {
 }
 
 export async function refreshPendingProfiles(options) {
-  const { identityRepo, libraryRepo, profileRequest, signal } = options;
-  const index = await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true });
+  const { identityRepo, profileRequest, signal, wait } = options;
+  const verifications = new Map();
+  function verify(id) {
+    if (!verifications.has(id)) verifications.set(id, options.revisit(id));
+  }
+  let scan = Promise.resolve();
+  const onSite = index => {
+    scan = scan.then(() => reconcilePending(index, options, verify));
+    return scan;
+  };
+  await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true, wait, onSite });
+  await Promise.all(verifications.values());
+}
+
+async function reconcilePending(index, options, verify) {
+  const { identityRepo, libraryRepo, signal } = options;
   if (signal?.aborted) return;
   const match = matcher(index, options);
-  const verifications = [];
   for (const id of identityRepo.pendingArtistIds()) {
     await yieldTurn();
     if (signal?.aborted) return;
@@ -114,10 +129,9 @@ export async function refreshPendingProfiles(options) {
     const pixiv = pending.filter(row => row.platform === 'P');
     if (pixiv.length !== 1 || identityRepo.listAccounts(id).some(row => row.platform === 'P')) continue;
     const linked = index.byAccount('P:' + pixiv[0].account_uid);
-    if (artistRecords(identityRepo, id).some(record => linked.some(row =>
-      row.site === record.platform && row.uid === record.id))) verifications.push(options.revisit(id));
+    if (artistRecords(identityRepo, id, index.sites).some(record => linked.some(row =>
+      row.site === record.platform && row.uid === record.id))) verify(id);
   }
-  await Promise.all(verifications);
 }
 
 export async function prepareProfiles(options) {
@@ -135,6 +149,10 @@ export async function prepareProfiles(options) {
     });
   }
   function read({ platform, id, name }) {
+    if (id && index.sites.includes(platform) && !['Y', 'D'].includes(platform)) {
+      const urls = index.links({ site: platform, uid: id }).filter(link => link.lookup).map(link => link.raw);
+      return { ok: true, recordId: id, urls, wikiUrls: [], retry: false };
+    }
     if (!name) return;
     const rows = index.byName(name).filter(row => row.site === platform && row.name === name && (!id || row.uid === id));
     if (rows.length !== 1) return;
@@ -143,5 +161,5 @@ export async function prepareProfiles(options) {
     const urls = links.map(link => link.raw);
     return { ok: true, recordId: rows[0].uid, urls, wikiUrls: [], retry: false };
   }
-  return { match, complete, read };
+  return { match, complete, read, sites: index.sites };
 }

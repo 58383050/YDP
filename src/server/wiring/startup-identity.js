@@ -35,8 +35,11 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
 }
 
 export function profileRequester(clientFor, fetchGet = httpGet) {
-  return (site, path) => fetchGet(new URL(path, clientFor(site).origin).href,
-    { timeoutMs: 10000, egress: auxiliaryEgressOf(site) });
+  const origins = clientFor.profileOrigins?.();
+  const request = (site, path) => fetchGet(new URL(path, origins?.get(site) ?? clientFor(site).origin).href,
+    { timeoutMs: 30000, egress: auxiliaryEgressOf(site === 'D' ? 'D' : 'Y') });
+  if (origins) request.sites = [...origins.keys()];
+  return request;
 }
 
 export function discoverPendingArtists({

@@ -61,6 +61,20 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
     return client;
   }
   clientFor.originOf = originOf;
+  clientFor.profileOrigins = () => {
+    const origins = new Map(['Y', 'D'].map(site => [site, originOf(site)]));
+    const adapters = db.prepare('SELECT source,state,target_domain FROM source_adapter').all();
+    if (origins.get('Y') === 'https://yande.re') {
+      if (stateStatement.get('K')?.state === 'pending_verification') origins.set('K', originOf('K'));
+      if (!adapters.some(row => row.source === 'S' || /^https:\/\/(www\.)?sakugabooru\.com$/.test(row.target_domain))) {
+        origins.set('S', 'https://www.sakugabooru.com');
+      }
+    }
+    for (const { source, state } of adapters) {
+      if (state === 'active' && source !== 'P' && !firstPartyOrigin(source)) origins.set(source, originOf(source));
+    }
+    return origins;
+  };
   clientFor.moeSourceOf = origin => {
     const matches = db.prepare("SELECT source FROM source_adapter WHERE state = 'active' AND target_domain = ?")
       .all(origin).filter(({source}) => !['P','D','Y'].includes(source) && !firstPartyOrigin(source) && originOf(source) === origin);

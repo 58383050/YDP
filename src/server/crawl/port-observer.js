@@ -167,7 +167,7 @@ export function createPortObserver({
 
   // 单口占用判定与池登记在同一同步步骤完成。
   function decideExitRegistration(port, { res, nodeRef }) {
-    const ip = res.ok ? parseExitIp(res.body) : null;
+    const ip = res.ok && res.status === 200 && !res.wrongEndpoint ? parseExitIp(res.body) : null;
     if (ip == null) {
       // 239：可验证不足 → 不登记（exitKey 保持 null → 既有资格链判待确认并暂停）＋观测行留痕。
       record({
@@ -257,7 +257,7 @@ export function createPortObserver({
     if (!observation.assigning) pause();
     const probes = await Promise.all(targets.map(async target => {
       if (!isCurrent(target)) return;
-      if (!plan || target === fixed) return sample(target);
+      if (!plan || target === fixed || unavailable === 'fixed_exit_unverified') return sample(target);
       const expected = plan.get(target);
       if (!expected) return { res: { ok: false, errorKind: unavailable }, nodeRef: null };
       if (verified.has(target)) {

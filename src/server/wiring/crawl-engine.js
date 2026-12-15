@@ -14,6 +14,7 @@ export function createCrawlEngineWiring({
   onTags,
   accountRecordsOf,
   authorizationOf,
+  pixivCapacity,
   accountsOf,
   isImportPending,
   coverProvider,
@@ -29,6 +30,7 @@ export function createCrawlEngineWiring({
     admission: createVisitAdmission(db, { now: clock, onTags }),
     fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
+    pixivCapacity,
     accountsOf,
     pairs: {
       cover: async ({ workId, pageKey }) => {

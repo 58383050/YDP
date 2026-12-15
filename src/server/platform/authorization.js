@@ -44,6 +44,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
+  let notifyAvailable;
   async function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
     let available = false;
     for (const port of LIMITS.PORT_CANDIDATES) {
@@ -51,7 +52,11 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
       const result = await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
       if (result?.qualified) available = true;
+      else if (result?.failedItems?.length) journal?.append({
+        type: 'port_qualification_failed', port, failedItems: result.failedItems, probe: result.probe,
+      });
     }
+    if (available) notifyAvailable?.();
     return available;
   }
 
@@ -95,7 +100,11 @@ export function createAuthorization({ db, login, journal, records, backfill, por
 
   function prepareStartupPorts(observeExits, signal, onAvailable) {
     let timer;
-    signal.addEventListener('abort', () => clearTimeout(timer), { once: true });
+    notifyAvailable = onAvailable;
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      notifyAvailable = undefined;
+    }, { once: true });
     function refresh() {
       portRefresh = refreshPorts().finally(() => { portRefresh = undefined; });
       return portRefresh;
@@ -108,11 +117,7 @@ export function createAuthorization({ db, login, journal, records, backfill, por
         retry = true;
         await observeExits(undefined, signal);
         if (signal.aborted) return;
-        const available = await qualifyPixivPorts();
-        if (available && !signal.aborted) {
-          retry = false;
-          onAvailable?.();
-        }
+        retry = !await qualifyPixivPorts();
       } finally {
         if (!signal.aborted) {
           timer = setTimeout(() => refresh().catch(err =>

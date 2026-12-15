@@ -5,6 +5,23 @@ import { createPlatformClientFactory } from '../../../src/server/wiring/platform
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createVisitAdmission } from '../../../src/server/platform/works/metadata.js';
 import { auxiliaryEgressOf } from '../../../src/server/platform/egress-ports.js';
+import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
+import { createServer } from 'node:http';
+import { listenFree } from '../_listen.js';
+
+test('135 qualified browser session reads the Pixiv catalog with its own credentials', async context => {
+  const requests = [];
+  const server = createServer((request, response) => {
+    requests.push([request.url, request.headers.cookie]);
+    response.end(JSON.stringify({ error: false, body: { illusts: { 99: null }, manga: [] } }));
+  });
+  const origin = 'http://127.0.0.1:' + await listenFree(server);
+  context.after(() => server.close());
+  const client = createPixivClient({ origin, gallery: () => assert.fail('web session cannot authorize App API') });
+  const result = await client.fetchProfileAll('42', { cookies: 'PHPSESSID=test', egress: { kind: 'direct' } });
+  assert.deepEqual(result.illustIds, ['99']);
+  assert.deepEqual(requests, [['/ajax/user/42/profile/all','PHPSESSID=test']]);
+});
 
 function fixture(context, extract) {
   const db = openDatabase(':memory:');

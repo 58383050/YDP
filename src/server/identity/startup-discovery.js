@@ -268,7 +268,7 @@ async function discover(options, releases) {
       const works = await localWorks(files, { pending: pendingRows });
       const emptyName = !files.some(file => file.present) && !identityRepo.countAccounts(id)
         && libraryRepo.getFolder(id)?.rel_path;
-      if (!works.size && !emptyName && !artistRecords(identityRepo, id).length
+      if (!works.size && !emptyName && !artistRecords(identityRepo, id, profiles?.sites).length
         && !(profiles && identityRepo.countAccounts(id))) continue;
       // [选择] 待办之后先完成零绑定目录的跨站核验，尽早释放首次抓取登记。
       const priority = queued.has(id) ? 0 : identityRepo.countAccounts(id) ? 2 : 1;
@@ -342,7 +342,7 @@ async function discover(options, releases) {
         const denied = identityRepo.listArtistCandidates(id).filter(row => row.status === 'denied');
         const current = batchRecords(result.batches).filter(record => !denied.some(row =>
           row.platform === record.platform && row.account_uid === record.id));
-        const records = uniqueRecords([...artistRecords(identityRepo, id), ...current]);
+        const records = uniqueRecords([...artistRecords(identityRepo, id, profiles?.sites), ...current]);
         if (records.length > 0) {
           links = await collectLinkCandidates({
             records, readArtistLinks, lookup: read, verifyPixivAccount, isCurrent,

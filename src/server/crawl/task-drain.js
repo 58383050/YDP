@@ -15,6 +15,7 @@ export function pendingGroups(accounts, progress) {
 // completion promise shared, but let the new work enter the scheduler immediately.
 export function createTaskDrain({
   waitingForPort,
+  pixivCapacity = () => LIMITS.PORT_CANDIDATES.length,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const active = new Map();
@@ -39,17 +40,23 @@ export function createTaskDrain({
           }
         }
         let selected;
+        const capacity = pixivCapacity();
         const task = scheduler.claimNext((row, tier) => {
           if (active.has(row.id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
+          const deferredPixiv = !capacity && groups.delete('P');
+          if (deferredPixiv && !groups.size) {
+            waitingForPort.add(row.id);
+            return false;
+          }
           const eligible = [...groups.keys()].every(platform => {
             const tiers = occupied.get(platform) ?? [];
-            const ports = platform === 'P' ? LIMITS.PORT_CANDIDATES.length : 1;
+            const ports = platform === 'P' ? capacity : 1;
             if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
             return tiers.every(current => current === tier || (row.scope === 'full_history' && current < tier));
           });
-          if (eligible) selected = { accounts, groups };
+          if (eligible) selected = { accounts, groups, deferredPixiv };
           return eligible;
         });
         if (task) {
@@ -59,7 +66,7 @@ export function createTaskDrain({
           executeTask(task, undefined, accounts, site => {
             sites.delete(site);
             wake();
-          }, groups).then(() => {
+          }, groups, selected.deferredPixiv).then(() => {
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);
             publishPanel?.(detail);
@@ -84,7 +91,7 @@ export function createTaskDrain({
   }
 
   return () => {
-    waitingForPort.clear();
+    if (pixivCapacity()) waitingForPort.clear();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {
       try {
