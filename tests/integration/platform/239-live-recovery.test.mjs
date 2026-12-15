@@ -23,7 +23,7 @@ test('239 transient controller GET failure recovers without repeating a PUT', as
   assert.deepEqual(methods, ['GET', 'GET', 'PUT']);
 });
 
-test('239 fixed port missing first node needs stable reads around the echo', async context => {
+test('239 missing aliases still allow the fixed exit and reject a duplicate IP', async context => {
   const { repository } = setupCrawl(context);
   let reads = 0;
   const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911, 7912],
@@ -32,9 +32,9 @@ test('239 fixed port missing first node needs stable reads around the echo', asy
     preferNodes: async () => { throw Error('offline'); },
   });
   await observer.observeExits();
-  assert.equal(repository.listPortObservations({ port: 7911 })[0].node_ref, 'stable');
-  assert.equal(reads, 3);
-  assert.equal(repository.listPortObservations({ port: 7912 })[0].detail.error, 'network controller_unavailable');
+  assert.equal(repository.listPortObservations({ port: 7911 })[0].node_ref, null);
+  assert.equal(reads, 1);
+  assert.equal(repository.listPortObservations({ port: 7912 })[0].detail.conflictWith, 7911);
 });
 
 test('239 controller scan failure can only recover a stable current node and distinct exit', async context => {
@@ -82,4 +82,73 @@ test('239 empty pool rechecks early then resumes normal cadence', async context 
   assert.equal(wakes, 1);
   context.mock.timers.tick(60000);
   assert.equal(rounds, 2);
+});
+
+test('239 cache expires from measurement, invalidates on node change and rechecks ownership', async context => {
+  const { repository } = setupCrawl(context);
+  let now = 1000;
+  let alias = null;
+  let calls = 0;
+  const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911, 7912],
+    clock: () => now, readNode: async () => alias,
+    probe: async (_, { egress }) => {
+      calls++;
+      return { ok: true, status: 200, body: alias === 'changed' ? '8.8.8.8' : `8.8.8.${egress.port - 7910}` };
+    },
+  });
+  for (const name of [null, 'same']) {
+    alias = name;
+    for (let index = 0; index < 2; index++) {
+      assert.deepEqual((await observer.observeExits()).map(row => row.registered), [true, true]);
+      now += 600000;
+    }
+  }
+  assert.equal(calls, 4);
+  alias = 'changed';
+  assert.equal((await observer.observeExits())[1].conflictWith, 7911);
+  assert.equal(calls, 6);
+  now += 3600000;
+  await observer.observeExits(7911);
+  assert.equal(calls, 7);
+});
+
+test('239 warm preference still measures site latency without repeating the exit echo', async () => {
+  const group = { type: 'Selector', all: ['active', 'other'], now: 'active' };
+  const controller = { groups: async () => new Map([[7912, group]]) };
+  const prefer = createPixivPreference('https://example.org', {
+    runtimeOf: async () => ({ controller }), runKernel: async () => [],
+  });
+  const requests = [];
+  const probe = async url => {
+    requests.push(url);
+    return { ok: true, status: 200, body: '8.8.8.8', headers: {} };
+  };
+  for (let index = 0; index < 2; index++) {
+    const plan = await prefer({ reservedIp: '1.1.1.1', echoUrl: 'echo', probe, verify: async () => true });
+    assert.equal(plan.get(7912).ip, '8.8.8.8');
+  }
+  assert.deepEqual(requests, ['https://example.org/favicon.ico', 'echo', 'https://example.org/favicon.ico']);
+});
+
+test('239 a failed forced check invalidates the warm port', async context => {
+  const { repository } = setupCrawl(context);
+  let calls = 0;
+  const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911],
+    probe: async () => ++calls === 1 ? { ok: true, status: 200, body: '8.8.8.8' } : { ok: false, errorKind: 'timeout' },
+  });
+  assert.equal((await observer.observeExits())[0].registered, true);
+  assert.equal((await observer.observeExits(7911))[0].registered, false);
+  assert.equal((await observer.observeExits())[0].registered, false);
+  assert.equal(calls, 3);
+});
+
+test('239 empty controller plan uses actual anonymous exits and rejects collisions', async context => {
+  const { repository } = setupCrawl(context);
+  const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911, 7912, 7913],
+    preferNodes: async () => new Map(),
+    probe: async (_, { egress }) => ({ ok: true, status: 200, body: egress.port === 7911 ? '8.8.8.8' : '1.1.1.1' }),
+  });
+  const results = await observer.observeExits();
+  assert.deepEqual(results.map(row => row.registered), [true, true, false]);
+  assert.equal(results[2].conflictWith, 7912);
 });

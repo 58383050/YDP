@@ -20,14 +20,19 @@ test('747 unchanged cached bytes decode once and replacement bytes require fresh
   assert.equal((await generator.getCover(page)).ok, false);
 });
 
-test('747 exhausted cover retries settle as unavailable and wake waiting pairs once', async () => {
+test('747 exhausted timeout budget allows a later request', async () => {
   const timers = [];
   const settled = [];
+  let requests = 0;
+  const bytes = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'red' } }).png().toBuffer();
   const generator = createCoverGenerator({
-    cache: { read: () => null, has: () => false },
+    cache: { read: () => null, has: () => false, write: () => {} },
     factsOf: workId => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: '1', status: 'ok' }] }),
     priority: { pick: () => 'Y' }, session: () => null,
-    clients: () => ({ fetchPosts: async () => ({ ok: false, outcome: 'timeout', works: [] }) }),
+    clients: () => ({ fetchPosts: async () => ({ ok: true, works: [{ fileUrl: 'http://fixture/image' }] }) }),
+    fetchRemote: async () => ++requests <= 4
+      ? { errorKind: requests === 1 ? 'connection' : 'timeout' }
+      : { ok: true, status: 200, headers: {}, body: bytes },
     scheduleTimer: callback => timers.push(callback), publish: detail => settled.push(detail),
   });
   await generator.getCover({ workId: 1 });
@@ -36,8 +41,11 @@ test('747 exhausted cover retries settle as unavailable and wake waiting pairs o
     while (generator.busyCount()) await new Promise(setImmediate);
   }
   assert.equal(timers.length, 0);
-  assert.equal((await generator.getCover({ workId: 1 })).retryable, false);
-  assert.deepEqual(settled, [{ workId: 1, pageKey: null, unavailable: true }]);
+  assert.equal(requests, 4);
+  assert.deepEqual(settled, []);
+  assert.equal((await generator.getCover({ workId: 1 })).ok, true);
+  assert.equal(requests, 5);
+  assert.deepEqual(settled, [{ workId: 1, pageKey: null }]);
 });
 
 test('747 单封面失败不阻塞其他封面，退避重试在后台恢复并发布 COVER_READY', async (t) => {
@@ -156,3 +164,20 @@ test('747 F03 退避期间重复 schedule 尊重既有退避定时器，不绕�
   assert.equal(timers.length, 1);
   assert.equal(timers[0].cleared ?? false, false);
 });
+
+for (const status of [404, 410, 403, 503]) {
+  test(`747 only explicit missing images stop retries for HTTP ${status}`, async () => {
+    let calls = 0;
+    const generator = createCoverGenerator({
+      cache: { read: () => null },
+      factsOf: workId => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: '1', status: 'ok' }] }),
+      priority: { pick: () => 'Y' }, session: () => null,
+      clients: () => ({ fetchPosts: async () => ({ ok: true, works: [{ fileUrl: 'http://fixture/image' }] }) }),
+      fetchRemote: async () => { calls++; return { status, headers: {} }; }, scheduleTimer: () => {},
+    });
+    const result = await generator.getCover({ workId: 1 });
+    assert.equal(result.retryable, ![404, 410].includes(status));
+    await generator.getCover({ workId: 1 });
+    assert.equal(calls, 1);
+  });
+}

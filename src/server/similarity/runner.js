@@ -5,7 +5,7 @@
 // 完成是终态：runPending 只推进 running 轮，已完成轮不再重算、不再发事件（GM-301/320）。
 // 服务器侧无自有定时器／轮询；推进入口全部汇入 runPending。
 
-import { planPairs } from './pairing.js';
+import { canonicalPairKey, planPairs } from './pairing.js';
 import { buildClusters, changedClusterOf, clusterKey, orderChanged } from './cluster.js';
 
 export function createSimilarityRunner({
@@ -43,8 +43,8 @@ export function createSimilarityRunner({
     return buildClusters({ artistId, pages, pairFacts: facts });
   }
 
-  function pendingOf({ artistId, pages }) {
-    return planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId) }).pending;
+  function pendingOf({ artistId, pages }, skipped) {
+    return planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId), skipped }).pending;
   }
 
   // 物化只写 running 轮：陈旧入口的事务内条件读失败即零变更。
@@ -67,18 +67,18 @@ export function createSimilarityRunner({
     });
   }
 
-  async function ensurePairs(state, pairs) {
-    const failed = [];
-    for (const pair of pairs) {
+  async function ensurePairs(state, skipped) {
+    for (const pair of pendingOf(state, skipped)) {
       // 每次 await 之后持久层状态可能已被他入口推进：写入前重读 running。
-      if (!repository.readRunningRound({ roundId: state.roundId })) return failed;
+      if (!repository.readRunningRound({ roundId: state.roundId })) return;
       try {
         await executor.ensure(pair, { artistId: state.artistId, roundId: state.roundId, origin: 'new' });
       } catch (err) {
-        if (err?.code === 'cover_pending') failed.push(pair);
+        if (err?.code === 'cover_pending' || err?.code === 'cover_unavailable') {
+          skipped.add(canonicalPairKey(pair));
+        }
       }
     }
-    return failed;
   }
 
   // 完成判定（纯）：完成前生效簇投影 vs 完成后的簇投影，只比可见序列。
@@ -121,24 +121,25 @@ export function createSimilarityRunner({
     // 入口行只是身份；推进一律先做持久层事务内条件读（status='running' ＋ 当前页集）。
     const start = repository.readRunningRound({ roundId: round.id });
     if (!start) return;
-    const failed = await ensurePairs(start, pendingOf(start));
+    const skipped = new Set();
+    await ensurePairs(start, skipped);
     const state = repository.readRunningRound({ roundId: round.id });
     if (!state) return;
-    const pending = pendingOf(state);
+    const pending = pendingOf(state, skipped);
     materialize(state);
     const settle = state.relatedRoundId == null
       ? true
       : roundSettledOf({ artistId: state.artistId, crawlRoundId: state.relatedRoundId });
-    if (!settle || pending.length > 0 || failed.length > 0) return;
+    if (!settle || pending.length > 0) return;
     const finalPages = repository.expandRunningRound({ roundId: round.id, pages: cardsOf(state.artistId) });
     if (!finalPages) return;
     // 扩展成员后先把新增的必要对跑完，再以最新页集重算待配对；仍有余对不得结算。
     const expanded = { artistId: state.artistId, roundId: round.id, pages: finalPages };
-    const expandedFailed = await ensurePairs(expanded, pendingOf(expanded));
+    await ensurePairs(expanded, skipped);
     const finalState = repository.readRunningRound({ roundId: round.id });
     if (!finalState) return;
-    const finalPending = pendingOf(finalState);
-    if (expandedFailed.length > 0 || finalPending.length > 0) {
+    const finalPending = pendingOf(finalState, skipped);
+    if (finalPending.length > 0) {
       materialize(finalState);
       return;
     }

@@ -125,7 +125,7 @@ export function createCoverGenerator({
     }
 
     const facts = factsOf(workId, pk);
-    if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: false };
+    if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: true };
     const startEpoch = epochOf(facts.artistId);
 
     const produced = await fetcher.fetchCover(facts, poolTier, onWaiter, gatePort, variant);
@@ -135,10 +135,10 @@ export function createCoverGenerator({
     const key = keyOf(workId, pk, variant);
     function failed(retryable) {
       const attempts = (failures.get(key)?.attempts ?? 0) + 1;
-      const retry = Boolean(retryable) && attempts <= 3;
+      const retry = Boolean(retryable);
       failures.set(key, { artistId: facts.artistId, attempts, retry });
-      if (retry) scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
-      else if (attempts > 1) publish({ workId, pageKey: pk, unavailable: true });
+      if (retry && attempts <= 3) scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
+      else if (!retry && attempts > 1) publish({ workId, pageKey: pk, unavailable: true });
       return { ok: false, reason: 'cover_unavailable', retryable: retry };
     }
     if (!produced.ok) return failed(produced.retryable);

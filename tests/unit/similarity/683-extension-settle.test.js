@@ -12,7 +12,7 @@ function pairKeyOf(pair) {
   return [pair.workId, pair.peerWorkId].sort((a, b) => a - b).join('~');
 }
 
-function setup() {
+function setup(missing = 'pending') {
   const db = new DatabaseSync(':memory:');
   migrate(db);
   const repository = createSimilarityStores(db, { clock: () => 1000 });
@@ -31,7 +31,8 @@ function setup() {
     factsOf: async (pair) => {
       const key = pairKeyOf(pair);
       evaluated.push(key);
-      const state = readyKeys.has(key) ? 'ready' : 'pending';
+      if (missing instanceof Error) throw missing;
+      const state = readyKeys.has(key) ? 'ready' : missing;
       return [
         { workId: pair.workId, pageKey: pair.pageKey, cover: Buffer.alloc(8), coverState: state },
         { workId: pair.peerWorkId, pageKey: pair.peerPageKey, cover: Buffer.alloc(8), coverState: state },
@@ -85,21 +86,27 @@ test('683/685 扩展成员后先完成新增必要对，再结算', async () => 
   assert.equal(events.filter((event) => event.kind === 'similarity-complete').length, 1);
 });
 
-test('683 扩展成员的必要对未落账时不得结算（判定可能为假）', async () => {
-  const { repository, runner, pages, events, setReady, setSettled } = setup();
-  runner.startForSelection([7]);
-  await runner.runPending({ artistId: 7 });
-  pages.push({ workId: 3, pageKey: null });
+for (const missing of ['pending', 'unavailable']) {
+  test(`683/684 ${missing} covers do not block original or expanded pairs`, async () => {
+    const { repository, runner, pages, evaluated, events, setReady, setSettled } = setup(missing);
+    runner.startForSelection([7]);
+    pages.push({ workId: 3, pageKey: null });
+    setReady('1~3');
+    setSettled(true);
+    await runner.runPending({ artistId: 7 });
+    await runner.runPending({ artistId: 7 });
+    assert.equal(repository.view.getLatestRound(7).status, 'completed');
+    assert.deepEqual(evaluated.sort(), ['1~2', '1~3', '2~3']);
+    assert.deepEqual(repository.pairs.listCompletedPairFacts(7).map(pairKeyOf), ['1~3']);
+    assert.equal(events.filter(event => event.kind === 'similarity-complete').length, 1);
+  });
+}
 
-  // 旧对已就绪、扩展页封面仍不可用：新增必要对失败，轮保持 running、无完成通知。
-  setReady('1~2');
+test('684 unrelated execution failures remain pending', async () => {
+  const { repository, runner, setSettled, events } = setup(new Error('comparator failure'));
+  runner.startForSelection([7]);
   setSettled(true);
   await runner.runPending({ artistId: 7 });
   assert.equal(repository.view.getLatestRound(7).status, 'running');
-  assert.equal(events.filter((event) => event.kind === 'similarity-complete').length, 0);
-
-  setReady('1~2', '1~3', '2~3');
-  await runner.runPending({ artistId: 7 });
-  assert.equal(repository.view.getLatestRound(7).status, 'completed');
-  assert.equal(events.filter((event) => event.kind === 'similarity-complete').length, 1);
+  assert.equal(events.some(event => event.kind === 'similarity-complete'), false);
 });

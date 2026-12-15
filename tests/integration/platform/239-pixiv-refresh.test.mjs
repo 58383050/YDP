@@ -197,6 +197,6 @@ test('239 固定口首次回显超时后先复核再排选，仍失败或 429 �
     });
     await observer.observeExits();
     assert.deepEqual(reservations, [mode === 'recover' ? '8.8.8.8' : null]);
-    assert.equal(calls, mode === 'timeout' ? 4 : 3);
+    assert.equal(calls, mode === '429' ? 2 : 3);
   }
 });

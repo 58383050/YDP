@@ -28,7 +28,7 @@ test('1098 catalog and detail send the exact credential verified for the granted
   const pool = createPortPool();
   pool.setExitMapping(port, '8.8.8.8');
   const ports = createPortQualifier({
-    pool, observeExit: async () => {}, nodeRefs: () => new Map([[port, 'fixture-node']]),
+    pool, observeExit: async () => {},
     verifySession: async (input) => {
       observed.push(['qualification', input.egress.port, input.cookies]);
       return { ok: input.cookies === cookie };
@@ -86,7 +86,7 @@ test('1098 startup refresh revokes a rejected shared grant and invalidates the s
   const pool = createPortPool();
   pool.setExitMapping(port, '8.8.8.8');
   const ports = createPortQualifier({
-    pool, nodeRefs: () => new Map([[port, 'fixture-node']]),
+    pool,
     verifySession: async ({ cookies }) => ({ ok: cookies === portCookie }),
   });
   const auth = createAuthorization({ db: env.db, login: env.login, ports });
@@ -112,7 +112,7 @@ test('1098 startup refresh revokes a rejected shared grant and invalidates the s
   assert.deepEqual(pool.existencePorts({ accountUid: '777' }), []);
 });
 
-test('1098 a saved Pixiv port starts artist refresh only after qualification has node evidence', async (t) => {
+test('1098 a saved Pixiv port starts artist refresh only after qualification has exit evidence', async (t) => {
   const port = 7911;
   const cookies = 'PHPSESSID=777_sid-ok-1';
   const env = await startPlatformEnv(t, { request: async () => ({
@@ -128,11 +128,9 @@ test('1098 a saved Pixiv port starts artist refresh only after qualification has
   const artistId = identity.createArtist({ status: 'confirmed' });
   identity.addAccount({ artistId, platform: 'P', accountUid: '123', displayName: 'fixture artist' });
   const pool = createPortPool();
-  pool.setExitMapping(port, '8.8.8.8');
-  const nodeRefs = new Map();
   const observations = [];
   const ports = createPortQualifier({
-    pool, observeExit: async changed => observations.push(changed), nodeRefs: () => nodeRefs, verifySession: async () => ({ ok: true }),
+    pool, observeExit: async changed => observations.push(changed), verifySession: async () => ({ ok: true }),
   });
   const auth = createAuthorization({ db: env.db, login: env.login, ports });
   const client = createPixivClient({ origin: env.fakeP.origin });
@@ -159,7 +157,7 @@ test('1098 a saved Pixiv port starts artist refresh only after qualification has
   assert.deepEqual(blocked.pending, [{ accountUid: '123', reason: 'no_eligible_port' }]);
   assert.equal(env.fakeP.requests.length, 0);
 
-  nodeRefs.set(port, 'fixture-node');
+  pool.setExitMapping(port, '8.8.8.8');
   await auth.qualifyPixivPorts(port);
   const ready = await refresh.startRound().done;
   assert.equal(ready.completed.length, 1);

@@ -172,7 +172,6 @@ const portQualifier = createPortQualifier({
   pool: platformPool,
   verifySession: platformLogin.verifySession,
   observeExit: (port) => portObserver.observeExits(port),
-  nodeRefs: () => portObserver.nodeRefs(),
 });
 
 // 授权/补捞面（存量整改 2-1）：依赖全经参数注入，构造序在本行之后。

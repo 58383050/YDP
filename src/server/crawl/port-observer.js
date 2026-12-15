@@ -13,13 +13,12 @@
 // 上游节点与公网出口由同一出口检查记录；资格只使用本次运行的最新检查。
 // 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
 // → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
-import { parseExitIp } from '../platform/exit-ip.js';
+import { createExitCache, parseExitIp } from '../platform/exit-ip.js';
 import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../platform/limits.js';
 import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
 import { setTimeout as wait } from 'node:timers/promises';
 import { httpGet, retirePortAgent } from '../platform/http-get.js';
-import { nodeIsolationOf } from '../platform/port-qualification.js';
 import { isLineFault } from '../platform/network-health.js';
 import {
   buildPortView,
@@ -46,6 +45,7 @@ export function createPortObserver({
   probe = httpGet, // 出网通道（唯一出网点缺省；集成测试注入同签名通道把候选口映射到本地假代理线——
                    // 真机候选口已被本地代理客户端常驻占用，测试不与其抢绑定；egress 形态不变）
 }) {
+  const cache = createExitCache(clock);
   const collectionId = randomUUID();
   const observationDetail = (detail) => ({ ...detail, collectionId });
   // Older collections are fixed for this run. At most one five-minute slice per covered port is read.
@@ -166,8 +166,8 @@ export function createPortObserver({
   }
 
   // 单口占用判定与池登记在同一同步步骤完成。
-  function decideExitRegistration(port, { res, nodeRef }) {
-    const ip = res.ok && res.status === 200 && !res.wrongEndpoint ? parseExitIp(res.body) : null;
+  function decideExitRegistration(port, { res, nodeRef, ip, cached }) {
+    if (!cached) cache.invalidate(port);
     if (ip == null) {
       // 239：可验证不足 → 不登记（exitKey 保持 null → 既有资格链判待确认并暂停）＋观测行留痕。
       record({
@@ -195,8 +195,9 @@ export function createPortObserver({
       return { port, registered: false, ip, conflictWith: owner };
     }
     // 可验证且无冲突：池既有 setExitMapping 唯一登记口（exitKey＝出口 IP，池单键语义）。
+    if (!cached) cache.save(port, ip, nodeRef);
     pool.setExitMapping(port, ip);
-    record({ port, kind: EXIT_CHECK_KIND, outcome: 'ok', exitIp: ip, verified: 1, nodeRef });
+    record({ port, kind: EXIT_CHECK_KIND, outcome: 'ok', exitIp: ip, verified: 1, nodeRef, detail: cached ? { cached: true } : undefined });
     return { port, registered: true, ip };
   }
 
@@ -216,29 +217,36 @@ export function createPortObserver({
         if (isCurrent(target)) pool.setExitMapping(target, null);
       }
     }
-    async function sample(target) {
-      const before = await readNode(target) ?? await readNode(target);
-      const res = await probeOneExit(target);
+    async function sample(target, expected) {
+      const before = await readNode(target);
+      const cached = cache.read(target, before);
+      if (port === undefined && cached && (!expected || (!expected.changed && cached === expected.ip))) {
+        return { ip: cached, nodeRef: before, cached: true };
+      }
+      let res = await probeOneExit(target);
+      if (target === fixed && port === undefined && preferNodes && isLineFault(res.errorKind) && isCurrent(target)) {
+        res = await probeOneExit(target);
+      }
       const after = before == null ? null : await readNode(target);
-      return { res, nodeRef: before === after ? after : null };
+      if (before && after && before !== after) {
+        return { res: { ok: false, errorKind: 'selection_changed' }, nodeRef: null };
+      }
+      const ip = res.ok && res.status === 200 && !res.wrongEndpoint ? parseExitIp(res.body) : null;
+      return { res, ip, nodeRef: after };
     }
     async function verify(target, expected) {
-      const result = await sample(target);
-      const { res, nodeRef } = result;
-      if (!isCurrent(target) || expected.nodeRef !== nodeRef || !res.ok || res.status !== 200 ||
-          res.wrongEndpoint || parseExitIp(res.body) !== expected.ip) return false;
+      const result = await sample(target, expected);
+      if (!isCurrent(target) || result.ip !== expected.ip) return false;
       verified.set(target, result);
       return true;
     }
+    let reservation;
     let plan;
-    let verifyCurrent = false;
-    let unavailable = 'no_unique_candidate';
+    let interrupted = false;
     if (port === undefined && preferNodes) {
       // 固定口决定整个候选池的排重。仅线路中断时在原口重新取证一次。
-      let echo = await probeOneExit(fixed);
-      if (isLineFault(echo.errorKind) && isCurrent(fixed)) echo = await probeOneExit(fixed);
-      const reservedIp = echo.ok && echo.status === 200 && !echo.wrongEndpoint ? parseExitIp(echo.body) : null;
-      if (!reservedIp) unavailable = 'fixed_exit_unverified';
+      reservation = await sample(fixed);
+      const reservedIp = reservation.ip ?? null;
       plan = await preferNodes({
         reservedIp, echoUrl, probe, verify, signal,
         isCurrent: target => isCurrent(target) && !pool.hasInFlight(target),
@@ -251,23 +259,25 @@ export function createPortObserver({
           }
         },
       }).catch(() => {
-        verifyCurrent = !observation.assigning && Boolean(reservedIp);
-        unavailable = 'controller_unavailable';
+        interrupted = observation.assigning;
         return new Map();
       });
     }
     if (!observation.assigning) pause();
     const probes = await Promise.all(targets.map(async target => {
       if (!isCurrent(target)) return;
-      if (!plan || target === fixed || unavailable === 'fixed_exit_unverified') return sample(target);
-      if (verifyCurrent && !pool.hasInFlight(target)) {
-        const current = await sample(target);
-        if (current.nodeRef) return current;
+      if (target === fixed && reservation) return reservation;
+      const expected = plan?.get(target);
+      if (!expected) {
+        if (plan && (interrupted || pool.hasInFlight(target))) {
+          return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
+        }
+        return sample(target);
       }
-      const expected = plan.get(target);
-      if (!expected) return { res: { ok: false, errorKind: unavailable }, nodeRef: null };
       if (verified.has(target)) {
-        if (await readNode(target) === expected.nodeRef) return verified.get(target);
+        const result = verified.get(target);
+        const current = await readNode(target);
+        if (!current || !result.nodeRef || current === result.nodeRef) return result;
       } else if (await verify(target, expected)) return verified.get(target);
       if (isCurrent(target)) await expected.rollback().catch(() => {});
       return { res: { ok: false, errorKind: 'selection_unverified' }, nodeRef: null };
@@ -278,10 +288,6 @@ export function createPortObserver({
       pendingExits.delete(target);
       return [decideExitRegistration(target, probes[i])];
     });
-    const refs = nodeRefs();
-    for (const candidate of refs.keys()) {
-      if (nodeIsolationOf(candidate, refs) === false) pool.setQualification(candidate, {});
-    }
     publish({ kind: 'exit-observation' });
     return results;
   }
@@ -290,17 +296,6 @@ export function createPortObserver({
     const refs = repository.latestNodeRefPerPort({ since: runStart, collectionId });
     for (const [port, current] of pendingExits) if (current.assigning) refs.delete(port);
     return refs;
-  }
-
-  function comparableNodeRefs(refs) {
-    return new Map([...refs].filter(([port]) => {
-      const accountUid = isolationAccountUid(port);
-      return accountUid != null && pool.exitSharedWithOtherAccount(port, accountUid) != null;
-    }));
-  }
-
-  function nodeRefs() {
-    return comparableNodeRefs(observedNodeRefs());
   }
 
   // ---- 只读视图（跨域消费面；S04 经 GET /api/dashboard/* 读取）----
@@ -325,7 +320,6 @@ export function createPortObserver({
     const latestBefore = repository.latestObservationPerPort();
     const exits = observedExits();
     const currentNodes = observedNodeRefs();
-    const comparableNodes = comparableNodeRefs(currentNodes);
     const lastNodes = repository.latestNodeRefPerPort();
     const conflicts = new Map(repository.latestConflictPerPort(collectionId).map((r) => [r.port, r]));
     const candidateSet = new Set(candidates);
@@ -335,7 +329,8 @@ export function createPortObserver({
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
       const rows = allRows.filter((r) => r.port === port);
-      const shared = pool.exitSharedWithOtherAccount(port, isolationAccountUid(port));
+      const accountUid = isolationAccountUid(port);
+      const shared = pool.exitSharedWithOtherAccount(port, accountUid);
       const view = buildPortView({
         port,
         rows,
@@ -351,7 +346,7 @@ export function createPortObserver({
             }
           : null,
         isolation: shared == null ? 'unknown' : shared ? 'shared' : 'unique',
-        routingConfirmed: candidateSet.has(port) ? shared === false && nodeIsolationOf(port, comparableNodes) === true : undefined,
+        routingConfirmed: candidateSet.has(port) ? accountUid != null && shared === false : undefined,
         currentNode: currentNodes.get(port),
         lastNode: lastNodes.get(port),
         hasActiveWork,
@@ -389,7 +384,6 @@ export function createPortObserver({
     record,
     taskRecorder,
     observeExits,
-    nodeRefs,
     portsView,
     runtimeView,
     checkpointLastReliableWindows,

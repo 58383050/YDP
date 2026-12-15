@@ -244,14 +244,15 @@ test('1098 production startup discovers the Pixiv author of a new library folder
   assert.equal(task.scope, 'full_history');
 });
 
-test('239 nested Pixiv groups sharing a leaf pause startup and project pending on S04', async (t) => {
+test('239 distinct exits sharing a leaf qualify at startup and appear on S04', async (t) => {
   const { round, first, second, observations, catalogRequests } = await startPixiv(t, {
     exits: { 7911: '8.8.8.8', 7912: '1.1.1.1' },
     choices: { 'PX-7911': 'GROUP-A', 'PX-7912': 'GROUP-B', 'GROUP-A': 'same-leaf', 'GROUP-B': 'same-leaf' },
     boundPorts: [7911, 7912],
   });
-  assert.deepEqual([first.status, second.status], ['pending', 'pending']);
-  assert.deepEqual([round.completed, round.pending, catalogRequests.length], [0, 1, 0]);
+  assert.deepEqual([first.status, second.status], ['running', 'running']);
+  assert.deepEqual([round.completed, round.pending], [1, 0]);
+  assert.ok(catalogRequests.length > 0);
   assert.deepEqual(observations.map(({ exit_ip, verified }) => [exit_ip, verified]), [['8.8.8.8', 1], ['1.1.1.1', 1]]);
   assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
   assert.equal(observations[0].node_ref, observations[1].node_ref);

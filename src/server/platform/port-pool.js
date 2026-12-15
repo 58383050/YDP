@@ -79,7 +79,6 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (!evidence.exitHealth) failedItems.push('exit_health');
     if (!evidence.isolation) failedItems.push('isolation');
     if (evidence.cooldownClear === false) failedItems.push('cooldown');
-    if (evidence.nodeIsolation !== true) failedItems.push('node_isolation');
     s.qualified = failedItems.length === 0;
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;

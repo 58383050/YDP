@@ -138,7 +138,6 @@ test('220 excludes unmarked legacy requests and exits after the clock moves back
     assert.deepEqual([port.run.ok, port.events.length, port.states.pixivState, observer.runtimeView().requests.ok], [0, 0, 'unknown', 0]);
     assert.equal(port.exit, null);
     assert.deepEqual([port.nodeRef, port.nodeStale, port.lastUpdateAt], ['old-node', true, oldTime]);
-    assert.deepEqual([...observer.nodeRefs()], []);
     assert.equal(port.lastReliableWindow, null);
     assert.equal(repository.latestVerifiedExitPerPort()[0].exit_ip, '8.8.8.8');
   } finally {

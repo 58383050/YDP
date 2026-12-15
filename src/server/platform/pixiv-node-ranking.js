@@ -1,4 +1,3 @@
-import { nodeAlias } from './clash-node.js';
 import { LIMITS } from './limits.js';
 
 export function pixivNodeTier(name) {
@@ -42,9 +41,9 @@ export async function preferPixivNodes({
           await controller.select(port, previous);
         }
       }
-      const item = { ip, nodeRef: nodeAlias(name), rollback };
+      const item = { ip, changed: name !== previous, rollback };
       try {
-        if (name !== previous) await controller.select(port, name);
+        if (item.changed) await controller.select(port, name);
         if (isCurrent(port) && (!verify || await verify(port, item))) {
           plan.set(port, item);
           assigned.add(ip);

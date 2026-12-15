@@ -38,3 +38,24 @@ export function parseExitIp(body) {
   if (octets.some((n) => n > 255)) return null;
   return isPublicIpv4(octets) ? octets.join('.') : null;
 }
+
+export function createExitCache(clock) {
+  // @state-holder exit-ip-cache — successful measurements expire independently of reuse.
+  const measurements = new Map();
+  return {
+    read(key, nodeRef) {
+      const entry = measurements.get(key);
+      if (!entry) return null;
+      const age = clock() - entry.at;
+      if (age >= 0 && age < 30 * 60_000 && entry.nodeRef === nodeRef) return entry.ip;
+      measurements.delete(key);
+      return null;
+    },
+    invalidate(key) {
+      measurements.delete(key);
+    },
+    save(key, ip, nodeRef) {
+      measurements.set(key, { nodeRef, ip, at: clock() });
+    },
+  };
+}

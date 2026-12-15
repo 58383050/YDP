@@ -199,9 +199,10 @@ export function createCoverFetcher({
       candidates.push(row);
     }
     const ordered = candidates.filter((r) => r.source === display).concat(candidates.filter((r) => r.source !== display));
-    if (ordered.length === 0) return { ok: false, reason: 'no_source', retryable: false };
+    if (ordered.length === 0) return { ok: false, reason: 'no_source', retryable: true };
 
     let failure = null;
+    let allMissing = true;
     let retryAfterMs = 0;
     let retryPort = null;
     for (const row of ordered) {
@@ -210,7 +211,10 @@ export function createCoverFetcher({
         if (!previewFallbackPermitted(failure.row, row)) continue;
       }
       const pSession = row.source === 'P' ? session('P') : null;
-      if (row.source === 'P' && !pSession?.cookies) continue;
+      if (row.source === 'P' && !pSession?.cookies) {
+        allMissing = false;
+        continue;
+      }
       const attemptFn = async (egress, identity) => {
         const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress, identity);
         if (resolved.url == null) {
@@ -239,12 +243,13 @@ export function createCoverFetcher({
       if (attempt.retryable === false) {
         return { ok: false, reason: attempt.reason ?? 'cover_unavailable', retryable: false };
       }
+      if (!['http_404', 'http_410'].includes(attempt.outcome)) allMissing = false;
       if (!attempt.skipFailure) failure = { row, outcome: attempt.outcome };
     }
     return {
       ok: false,
       reason: 'cover_unavailable',
-      retryable: failure == null || isTemporaryOutcome(failure.outcome),
+      retryable: !allMissing,
       ...(retryAfterMs ? { retryAfterMs } : {}),
       ...(retryPort != null ? { retryPort } : {}),
     };

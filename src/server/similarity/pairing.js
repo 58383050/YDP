@@ -78,7 +78,7 @@ function factOf(fact) {
   };
 }
 
-export function planPairs({ cards, previousFacts }) {
+export function planPairs({ cards, previousFacts, skipped }) {
   const completed = previousFacts
     .filter((fact) => fact.pairState === 'completed')
     .map(factOf);
@@ -87,7 +87,10 @@ export function planPairs({ cards, previousFacts }) {
   const required = cards.filter((card) => card.qualifiedNew === 1).map(pageIdOf);
   const members = cards.map(pageIdOf);
   const pending = necessaryPairs({ requiredPages: required, peerPages: members })
-    .filter((pair) => !completedKeys.has(canonicalPairKey(pair)));
+    .filter((pair) => {
+      const key = canonicalPairKey(pair);
+      return !completedKeys.has(key) && !skipped?.has(key);
+    });
   const reused = [];
   for (const fact of completed) {
     if (memberPageKeys.has(clusterKey(pageIdOf(fact))) && memberPageKeys.has(clusterKey({ workId: fact.peerWorkId, pageKey: fact.peerPageKey }))) reused.push(fact);

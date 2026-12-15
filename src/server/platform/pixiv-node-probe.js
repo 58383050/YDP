@@ -1,19 +1,22 @@
 import { clashRuntime, retryClashRead } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
 import { pixivNodeTier, preferPixivNodes } from './pixiv-node-ranking.js';
-import { parseExitIp } from './exit-ip.js';
+import { createExitCache, parseExitIp } from './exit-ip.js';
 import { LIMITS } from './limits.js';
 
-async function measure(name, port, { probe, echoUrl, targetUrl }) {
+async function measure(name, port, { probe, echoUrl, targetUrl, cache }) {
   const options = { egress: { kind: 'port', port }, freshProxy: true, timeoutMs: 8000 };
   const start = performance.now();
   const page = await probe(targetUrl, options);
   const delay = performance.now() - start;
   if (!page.ok || page.status !== 200 || page.wrongEndpoint || page.headers.cfMitigated ||
       !page.body.trim()) return null;
+  const cached = cache?.read(name);
+  if (cached) return { name, ip: cached, delay };
   const echo = await probe(echoUrl, options);
   if (!echo.ok || echo.status !== 200 || echo.wrongEndpoint) return null;
   const ip = parseExitIp(echo.body);
+  if (ip) cache?.save(name, ip);
   return ip ? { name, ip, delay } : null;
 }
 
@@ -52,12 +55,13 @@ export async function scanPixivPool(names, options) {
 
 export function createPixivPreference(baseUrl, { runtimeOf = clashRuntime, runKernel = withProbeKernel } = {}) {
   // A small, public same-site resource measures latency only. Login still verifies the account separately.
+  const cache = createExitCache(Date.now);
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
   return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent, beforeAssign, verify, signal }) {
     try {
       const runtime = await retryClashRead(runtimeOf);
       if (!runtime) throw Error('runtime_unavailable');
-      const options = { probe, echoUrl, targetUrl, signal, controller: runtime.controller };
+      const options = { probe, echoUrl, targetUrl, cache, signal, controller: runtime.controller };
       const plan = await preferPixivNodes({
         controller: runtime.controller, reservedIp, isCurrent, beforeAssign, verify,
         async scan(names, initial) {
