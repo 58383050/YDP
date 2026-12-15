@@ -231,6 +231,7 @@ export function createPortObserver({
       return true;
     }
     let plan;
+    let verifyCurrent = false;
     let unavailable = 'no_unique_candidate';
     if (port === undefined && preferNodes) {
       // 固定口决定整个候选池的排重。仅线路中断时在原口重新取证一次。
@@ -250,6 +251,7 @@ export function createPortObserver({
           }
         },
       }).catch(() => {
+        verifyCurrent = !observation.assigning && Boolean(reservedIp);
         unavailable = 'controller_unavailable';
         return new Map();
       });
@@ -258,6 +260,10 @@ export function createPortObserver({
     const probes = await Promise.all(targets.map(async target => {
       if (!isCurrent(target)) return;
       if (!plan || target === fixed || unavailable === 'fixed_exit_unverified') return sample(target);
+      if (verifyCurrent && !pool.hasInFlight(target)) {
+        const current = await sample(target);
+        if (current.nodeRef) return current;
+      }
       const expected = plan.get(target);
       if (!expected) return { res: { ok: false, errorKind: unavailable }, nodeRef: null };
       if (verified.has(target)) {

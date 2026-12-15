@@ -26,7 +26,7 @@ function galleryUrl(source, origin, target) {
   return origin + (source === 'D' ? '/posts?' : '/post?') + query;
 }
 
-export function createGalleryCatalog(extract, source, origin, galleryAccounts) {
+export function createGalleryCatalog(extract, source, origin, galleryAccounts, portCredentials) {
   const pending = new Map();
   const firstParty = firstPartyOrigin(source);
   return function catalog(target, egress = auxiliaryEgressOf(source)) {
@@ -34,17 +34,29 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts) {
     const proxy = egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy]);
     if (!pending.has(key)) {
-      pending.set(key, collect(target, url, proxy).finally(() => pending.delete(key)));
+      pending.set(key, collect(target, url, proxy, egress).finally(() => pending.delete(key)));
     }
     return pending.get(key);
   };
 
-  async function collect(target, url, proxy) {
+  async function collect(target, url, proxy, egress) {
     try {
       if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts);
+      const attempt = auth => readCatalog(target, { url, proxy, ...(auth && { auth }) });
+      if (source === 'K' && galleryAccounts) return await galleryAccounts.run('KONACHAN', proxy, attempt);
+      const port = auxiliaryEgressOf(source)?.port;
+      const cookie = port && egress?.port === port && portCredentials?.(port)?.cookies;
+      return await attempt(cookie && { cookie, domain: new URL(origin).hostname });
+    } catch (error) {
+      return { ok: false, outcome: error.outcome ?? 'read_failed' };
+    }
+  }
+
+  async function readCatalog(target, query) {
       const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
       const groups = new Map();
-      for await (const row of extract({ url, proxy })) {
+      if (requested) query.range = '1';
+      for await (const row of extract(query)) {
         const id = workIdOf(row.id);
         const file = URL.parse(row.file_url);
         if (!id || !file || !['https:', 'http:'].includes(file.protocol)) throw new Error('invalid_gallery_row');
@@ -70,8 +82,5 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts) {
         work.pages = Array.from({ length: work.pageCount }, (_, index) => work.pages.get(index));
       }
       return { ok: true, outcome: 'ok', illustIds: [...groups.keys()], galleryWorks: groups };
-    } catch (error) {
-      return { ok: false, outcome: error.outcome ?? 'read_failed' };
-    }
   }
 }

@@ -13,15 +13,16 @@ import { artistSites } from '../platform/artist-sites.js';
 import { loadLocalCredentialKey } from '../credential-key.js';
 import { createAccountRepository } from '../platform/accounts/repository.js';
 import { createGalleryAccounts } from '../platform/accounts/gallery-accounts.js';
+import { proxyUrlOf } from '../platform/proxy-egress.js';
 
-export function createPlatformAccess(db, config) {
+export function createPlatformAccess(db, config, portCredentials) {
   const credentialKey = config.credentialKey ?? loadLocalCredentialKey(config.dataDir);
   const galleryAccounts = createGalleryAccounts(db, credentialKey);
-  const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts);
+  const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts, { portCredentials });
   return { credentialKey, galleryAccounts, platformClient, platformRepo: createAccountRepository(db) };
 }
 
-export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts) {
+export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts, { portCredentials, request } = {}) {
   const clients = new Map();
   const statement = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?');
   const stateStatement = db.prepare('SELECT state, target_domain FROM source_adapter WHERE source = ?');
@@ -41,17 +42,18 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
     const supported = ['https://yande.re', 'https://danbooru.donmai.us', 'https://www.pixiv.net',
       'https://konachan.com', 'https://www.sakugabooru.com', 'https://sakugabooru.com'];
     const firstParty = firstPartyOrigin(source);
-    const gallery = firstParty || supported.includes(origin) ? createGalleryCatalog(extract, source, origin, galleryAccounts) : null;
+    const gallery = firstParty || supported.includes(origin)
+      ? createGalleryCatalog(extract, source, origin, galleryAccounts, portCredentials) : null;
     let client = null;
     if (firstParty) {
       client = { origin, fetchPosts: ({ tags, egress }) => state === null || state === 'active'
         ? gallery(tags, egress) : Promise.resolve({ ok: false, outcome: 'unavailable' }) };
-    } else if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery });
-    else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery });
+    } else if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery, request });
+    else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery, request });
     // G-CAND-09（seq 9）：K 的目标域固定为 konachan.com，不读取可被改写的备用域，
     // 也不在失败时静默切换其它域名；解析仍复用 Moebooru 单一实现（konachan.js）。
     else if (source === 'K') client = createKonachanClient({ gallery });
-    else if (source === 'Y') client = createMoebooruClient({ origin, gallery });
+    else if (source === 'Y') client = createMoebooruClient({ origin, gallery, request });
     else if (state === 'active' && origin) {
       // seq 88：自定义 Booru 实例验收通过后 active，才按登记的实例 origin 建客户端；
       // 未验收/已关闭/未登记来源不构造，避免把候选站点当成已支持。
@@ -61,6 +63,11 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
     return client;
   }
   clientFor.originOf = originOf;
+  if (galleryAccounts) clientFor.konachanProfile = (egress, request) =>
+    galleryAccounts.run('KONACHAN', proxyUrlOf(egress), request).catch(error => {
+      if (error.outcome === 'auth_invalid' || error.outcome === 'connection') return { errorKind: 'connection', status: 0 };
+      throw error;
+    });
   clientFor.profileOrigins = () => {
     const origins = new Map(['Y', 'D'].map(site => [site, originOf(site)]));
     const adapters = db.prepare('SELECT source,state,target_domain FROM source_adapter').all();

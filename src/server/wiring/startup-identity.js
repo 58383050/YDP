@@ -4,7 +4,8 @@ import { join } from 'node:path';
 import { discoverPendingIdentities } from '../identity/startup-discovery.js';
 import { resolveIdentifyInput } from '../identity/input-resolve.js';
 import { createDefaultSources } from '../misc-search/sources.js';
-import { httpGet } from '../platform/http-get.js';
+import { httpGet, galleryGet } from '../platform/http-get.js';
+import { KONACHAN_PROFILE_ORIGIN } from '../platform/adapters/konachan.js';
 import { isLineFault } from '../platform/network-health.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
@@ -34,10 +35,21 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
   };
 }
 
-export function profileRequester(clientFor, fetchGet = httpGet) {
+export function profileRequester(clientFor, fetchGet = galleryGet) {
   const origins = clientFor.profileOrigins?.();
-  const request = (site, path) => fetchGet(new URL(path, origins?.get(site) ?? clientFor(site).origin).href,
-    { timeoutMs: 30000, egress: auxiliaryEgressOf(site === 'D' ? 'D' : 'Y') });
+  const request = async (site, path, alternate = false) => {
+    const options = { timeoutMs: 30000, egress: auxiliaryEgressOf(site === 'D' ? 'D' : 'Y') };
+    const target = new URL(path, origins?.get(site) ?? clientFor(site).origin);
+    if (site !== 'K' || target.pathname !== '/artist.json') return fetchGet(target.href, options);
+    options.gallerySource = 'K';
+    if (!alternate) {
+      const primary = auth => fetchGet(target.href, { ...options, auth });
+      const result = clientFor.konachanProfile ? await clientFor.konachanProfile(options.egress, primary) : await primary();
+      if (target.searchParams.get('page') !== '1' || !(result.status === 403 || isLineFault(result.errorKind))) return result;
+    }
+    const mirror = new URL(target.pathname + target.search, KONACHAN_PROFILE_ORIGIN);
+    return { ...await fetchGet(mirror.href, options), alternate: true };
+  };
   if (origins) request.sites = [...origins.keys()];
   return request;
 }
@@ -127,11 +139,13 @@ export function discoverPendingArtists({
         let outcome;
         if (source === 'P') {
           const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount };
-          ({ result, outcome } = await pool.run(task, (egress, _port, cookies) => {
+          const response = await pool.run(task, (egress, _port, cookies) => {
             if (!isCurrent()) return CANCELLED;
             if (slow) nextRequestAt = Date.now() + LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
             return request({ egress, cookies });
-          }));
+          });
+          ({ result, outcome } = response);
+          if (response.retryAfterMs) retryAfter.set(source, Math.max(retryAfter.get(source) ?? 0, response.retryAfterMs));
         } else {
           const read = () => request({ egress: auxiliaryEgressOf(source) });
           result = source === 'Y' ? await readYande(read, isCurrent) : await read();

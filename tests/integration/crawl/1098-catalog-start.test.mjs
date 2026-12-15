@@ -117,6 +117,7 @@ function fixtureTransport(origin, exits) {
     export * from ${JSON.stringify(moduleUrl + '?fixture-real')};
     import { httpGet as actual } from ${JSON.stringify(moduleUrl + '?fixture-real')};
     const exits = ${JSON.stringify(exits)};
+    export { httpGet as galleryGet };
     export function httpGet(url, options = {}) {
       const port = options.egress?.port;
       if (String(url) === 'https://api.ipify.org') {

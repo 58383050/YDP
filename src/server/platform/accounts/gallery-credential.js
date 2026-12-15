@@ -1,6 +1,7 @@
 import { badRequest } from '../../errors.js';
 import { firstPartyOrigin, firstPartySources } from '../firstparty.js';
 import { readCookieHeader } from './cookie-header.js';
+import { KONACHAN_ORIGIN } from '../adapters/konachan.js';
 
 const tokens = Object.freeze({
   BLUESKY: '应用密码（账号标识填登录邮箱或完整 handle）',
@@ -8,11 +9,12 @@ const tokens = Object.freeze({
   TUMBLR: 'OAuth 1.0 Token 与 Token Secret，用空格分隔',
 });
 
-export const galleryFormats = Object.freeze(Object.fromEntries(firstPartySources.map(platform =>
+export const galleryFormats = Object.freeze(Object.fromEntries([...firstPartySources, 'KONACHAN'].map(platform =>
   [platform, tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
 
 function readCookies(platform, value) {
-  const domain = new URL(firstPartyOrigin(platform)).hostname.replace(/^(www|space)\./, '');
+  const origin = platform === 'KONACHAN' ? KONACHAN_ORIGIN : firstPartyOrigin(platform);
+  const domain = new URL(origin).hostname.replace(/^(www|space)\./, '');
   const entries = [];
   if (value.includes('\t')) {
     for (const line of value.split(/\r?\n/)) {

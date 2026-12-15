@@ -58,7 +58,7 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
 
     // 619：抓取任务正在进行时连续触发不重复创建相同任务——该画师存在进行中任务即返回既有行。
     ensureTask({ roundId, artistId, scope }) {
-      const active = repository.findActiveTaskByArtist(artistId);
+      const active = repository.findActiveTaskByArtist(artistId, roundId);
       if (active) return { task: active, created: false };
       const task = repository.createTask({
         roundId,

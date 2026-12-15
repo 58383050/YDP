@@ -126,7 +126,7 @@ test('621 异常中断的批次从合法持久化进度恢复：续跑不重抓�
   crawl.scheduler.recover();
   failNext = false;
   await engine.executeTask(crawl.repository.getTask(task.id));
-  assert.equal(account1Calls, 2, '取数按账号进行（621 断言对象＝配对不重算：下断言）');
+  assert.equal(account1Calls, 1, '同轮已完成的 u1 不重复取目录');
   assert.deepEqual(paired, ['10', '11', '12', '20'], 'u1 已配对作品不重算、u2 补齐收尾');
   assert.equal(crawl.repository.getTask(task.id).status, 'done');
 });

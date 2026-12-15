@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { withTransaction } from '../../db.js';
 import { badRequest, conflict, notFound } from '../../errors.js';
-import { httpGet } from '../http-get.js';
+import { galleryGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
 import { decryptCredential, encryptCredential } from './credential-cipher.js';
 import { openSystemBrowser } from './system-browser.js';
@@ -32,7 +32,7 @@ const PROTOCOLS = {
   },
 };
 
-export function createAccountLogin({ db, repo, credentialKey, publish, now = Date.now, openBrowser = openSystemBrowser, onBound, onPortChanged, request = httpGet, lapseOf } = { }) {
+export function createAccountLogin({ db, repo, credentialKey, publish, now = Date.now, openBrowser = openSystemBrowser, onBound, onPortChanged, request = galleryGet, lapseOf } = { }) {
   // @state-holder login-flows — 本进程登录流程、同一平台或端口在途去重与退出标志。
   const flows = new Map(); // Active link operations by flow ID.
   const inflightByScope = new Map();

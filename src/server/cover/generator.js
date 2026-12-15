@@ -5,6 +5,7 @@ import { LIMITS } from '../platform/limits.js';
 // 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
 import { createCoverFetcher } from './fetcher.js';
 import { decodeProbe } from '../image/format.js';
+import { cacheImageComputation } from '../image/content-cache.js';
 
 function keyOf(workId, pageKey = null, variant = 'sample') {
   return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}#${variant}`;
@@ -53,6 +54,8 @@ export function createCoverGenerator({
   let imminentQueue = [];
   let restQueue = [];
   const background = new Map();
+  const failures = new Map();
+  const validate = cacheImageComputation(bytes => decodeProbe(bytes, { full: true }));
   const foregroundBySite = new Map();
   // Classification belongs to this queue entry. Repeated pumps must not
   // query the entire waterfall again while a site's slots are occupied.
@@ -79,7 +82,7 @@ export function createCoverGenerator({
     const cached = cache.read(workId, pageKey, variant);
     if (!cached) return null;
     try {
-      await decodeProbe(cached.bytes, { full: true });
+      await validate(cached.bytes);
       return cached;
     } catch {
       return null;
@@ -106,7 +109,7 @@ export function createCoverGenerator({
   function scheduleRetry(workId, pageKey, artistId, expectedEpoch, variant, retryAfterMs = 0, retryPort = null) {
     if (epochOf(artistId) !== expectedEpoch) return;
     const key = keyOf(workId, pageKey, variant);
-    if (retryEntries.has(key) || cache.has(workId, pageKey, variant)) return;
+    if (retryEntries.has(key)) return;
     const entry = {
       workId, pageKey: normPageKey(pageKey), artistId, variant, timer: null, ready: false, port: retryPort,
     };
@@ -129,12 +132,16 @@ export function createCoverGenerator({
     if (epochOf(facts.artistId) !== startEpoch) {
       return { ok: false, reason: 'cover_unavailable' };
     }
-    if (!produced.ok) {
-      if (produced.retryable) {
-        scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
-      }
-      return { ok: false, reason: 'cover_unavailable', retryable: produced.retryable };
+    const key = keyOf(workId, pk, variant);
+    function failed(retryable) {
+      const attempts = (failures.get(key)?.attempts ?? 0) + 1;
+      const retry = Boolean(retryable) && attempts <= 3;
+      failures.set(key, { artistId: facts.artistId, attempts, retry });
+      if (retry) scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
+      else if (attempts > 1) publish({ workId, pageKey: pk, unavailable: true });
+      return { ok: false, reason: 'cover_unavailable', retryable: retry };
     }
+    if (!produced.ok) return failed(produced.retryable);
     try {
       cache.write({
         workId: facts.workId,
@@ -145,10 +152,10 @@ export function createCoverGenerator({
         bytes: produced.bytes,
       });
     } catch {
-      scheduleRetry(workId, pk, facts.artistId, startEpoch, variant);
-      return { ok: false, reason: 'cover_unavailable' };
+      return failed(true);
     }
-    clearRetry(keyOf(workId, pk, variant));
+    failures.delete(key);
+    clearRetry(key);
     publish({ workId: facts.workId, pageKey: pk });
     return { ok: true, bytes: produced.bytes, contentType: produced.contentType };
   }
@@ -163,6 +170,7 @@ export function createCoverGenerator({
     const pk = normPageKey(pageKey);
     const key = keyOf(workId, pk, variant);
     const existing = inflight.get(key);
+    if (failures.get(key)?.retry === false) return Promise.resolve({ ok: false, reason: 'cover_unavailable', retryable: false });
     if (existing) {
       if (poolTier === 'preview') setEntryTier(existing, 'preview');
       return existing.promise;
@@ -222,7 +230,7 @@ export function createCoverGenerator({
       if (!next) break;
       const { item, poolTier, gatePort } = next;
       const key = keyOf(item.workId, item.pageKey, item.variant);
-      if (cache.has(item.workId, item.pageKey, item.variant) || inflight.has(key) || retryEntries.has(key)) continue;
+      if (inflight.has(key) || retryEntries.has(key)) continue;
       const site = siteOf(item);
       background.set(site, (background.get(site) ?? 0) + 1);
       runSingle(item.workId, item.pageKey, poolTier, item.variant, { gatePort })
@@ -312,6 +320,7 @@ export function createCoverGenerator({
       if (entry.artistId === artistId) clearRetry(key);
     }
     cache.purgeArtist(artistId);
+    for (const [key, failure] of failures) if (failure.artistId === artistId) failures.delete(key);
   }
 
   return { getCover, schedule, purgeArtist, busyCount: () => inflight.size, resume: pump };

@@ -1,5 +1,4 @@
-// seq 9（G-CAND-09）：K 只使用 konachan.com；不提供 .net 自动或手动备用入口，
-// 失败按既有错误/恢复路径处理，不静默换域。
+// seq 9 的作品和账号目标域仍固定，画师建表按 2026-12-15 裁决单列。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -23,7 +22,7 @@ test('9 K 目标域固定 konachan.com，数据库中的其它域不参与客户
   db.close();
 });
 
-test('9 src/ 内 konachan.net 出现次数为 0（不提供备用/辅助站点入口）', () => {
+test('9 公开画师索引之外不允许备用域', () => {
   const out = execFileSync(process.execPath, [path.join(ROOT, 'tools/scan-konachan-net.mjs')], {
     cwd: ROOT,
     encoding: 'utf8',

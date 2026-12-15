@@ -8,6 +8,38 @@ import sharp from 'sharp';
 import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 
+test('747 unchanged cached bytes decode once and replacement bytes require fresh validation', async context => {
+  let bytes = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'blue' } }).png().toBuffer();
+  const stats = context.mock.method(sharp.prototype, 'stats');
+  const generator = createCoverGenerator({ cache: { read: () => ({ bytes: Buffer.from(bytes) }) }, factsOf: () => null });
+  const page = { workId: 1, tier: 'background' };
+  assert.ok((await generator.getCover(page)).ok);
+  assert.ok((await generator.getCover(page)).ok);
+  assert.equal(stats.mock.callCount(), 1);
+  bytes = bytes.subarray(0, 40);
+  assert.equal((await generator.getCover(page)).ok, false);
+});
+
+test('747 exhausted cover retries settle as unavailable and wake waiting pairs once', async () => {
+  const timers = [];
+  const settled = [];
+  const generator = createCoverGenerator({
+    cache: { read: () => null, has: () => false },
+    factsOf: workId => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: '1', status: 'ok' }] }),
+    priority: { pick: () => 'Y' }, session: () => null,
+    clients: () => ({ fetchPosts: async () => ({ ok: false, outcome: 'timeout', works: [] }) }),
+    scheduleTimer: callback => timers.push(callback), publish: detail => settled.push(detail),
+  });
+  await generator.getCover({ workId: 1 });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    timers.shift()();
+    while (generator.busyCount()) await new Promise(setImmediate);
+  }
+  assert.equal(timers.length, 0);
+  assert.equal((await generator.getCover({ workId: 1 })).retryable, false);
+  assert.deepEqual(settled, [{ workId: 1, pageKey: null, unavailable: true }]);
+});
+
 test('747 单封面失败不阻塞其他封面，退避重试在后台恢复并发布 COVER_READY', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-747-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

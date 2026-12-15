@@ -4,6 +4,16 @@ import { fileURLToPath } from 'node:url';
 
 const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
 
+export async function galleryResponse(platform, url, options) {
+  const [result] = await Array.fromAsync(extractGallery({ ...options, transport: true, platform, url }));
+  const { status, headers, body, sessionAccountUid } = result;
+  const response = new Response([204, 205, 304].includes(status) ? null : Buffer.from(body, 'base64'), { status, headers });
+  return {
+    url: result.url, status, sessionAccountUid, ok: response.ok, headers: response.headers,
+    body: response.body, text: () => response.text(), arrayBuffer: () => response.arrayBuffer(),
+  };
+}
+
 export async function* extractGallery(query) {
   const child = spawn(process.env.R275_PYTHON || 'python', ['-B', '-u', worker], {
     windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
@@ -19,7 +29,7 @@ export async function* extractGallery(query) {
   const timer = setTimeout(() => {
     expired = true;
     child.kill();
-  }, 180000);
+  }, query.transport ? query.timeoutMs : 420000);
   try {
     for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
       timer.refresh();

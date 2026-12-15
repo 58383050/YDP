@@ -9,17 +9,19 @@ const normalize = name => name.normalize('NFKC').trim().toLowerCase().replace(/ 
 const freshnessCutoff = () => Date.now() - 86400000;
 const RETIRE_BATCH = 500;
 
-async function requestPage(request, site, path, signal, wait, failed) {
+async function requestPage(request, site, path, signal, wait, failed, alternate) {
   for (let attempt = 0; !signal?.aborted; attempt++) {
     let response;
     let reason;
     try {
-      response = await request(site, path);
+      response = await request(site, path, alternate);
       if (signal?.aborted) return;
       reason = outcomeFromResponse({ headers: {}, ...response });
       if (reason === 'ok') {
         const rows = JSON.parse(response.body);
-        if (Array.isArray(rows) && rows.every(row => /^[1-9]\d*$/.test(row?.id) && typeof row.name === 'string' && row.name.trim())) return rows;
+        if (Array.isArray(rows) && rows.every(row => /^[1-9]\d*$/.test(row?.id) && typeof row.name === 'string' && row.name.trim())) {
+          return { rows, alternate: response.alternate };
+        }
         reason = 'invalid_rows';
       }
     } catch (error) {
@@ -109,10 +111,14 @@ function openIndex(db) {
           db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
           console.warn('artist profile refresh failed', site, cursor, reason);
         };
-        const rows = await requestPage(request, site, endpoint + 'limit=' + limit + '&page=' + cursor, signal, wait, failed);
-        if (!rows || signal?.aborted) return;
+        const alternate = cursor.startsWith('net:');
+        const page = alternate ? cursor.slice(4) : cursor;
+        const result = await requestPage(request, site, endpoint + 'limit=' + limit + '&page=' + page, signal, wait, failed, alternate);
+        if (!result || signal?.aborted) return;
+        const { rows } = result;
         const done = rows.length < limit;
-        const next = danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id))) : String(Number(cursor) + 1);
+        const next = danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
+          : (result.alternate ? 'net:' : '') + (Number(page) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
         const added = withTransaction(db, () => {
           let fresh = 0;

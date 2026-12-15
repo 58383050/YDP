@@ -2,7 +2,7 @@
 // GET /artists.json?search[name]= → 画师。认证失败 401 与限流 429 同一路径注入与分类。
 // tag_string 单源落地不合并（611 口径由 metadata 域保证）；source 原文入 origin_url（含页形态不转写）。
 
-import { httpGet } from '../http-get.js';
+import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
@@ -34,9 +34,9 @@ function postTagFacts(post) {
   return { artistTag, tags, ...(entries.length ? { tagTypes: Object.fromEntries(entries) } : {}) };
 }
 
-export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, gallery } = {}) {
+export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, gallery, request = galleryGet } = {}) {
   async function getJson(path, egress) {
-    const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
+    const res = await request(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
     if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter };
     try {

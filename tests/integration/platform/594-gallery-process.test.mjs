@@ -5,6 +5,25 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { extractGallery } from '../../../src/server/platform/gallery-process.js';
 
+test('594 gallery transport keeps login cookies, binary bytes and response identity', async context => {
+  const server = createServer((request, response) => {
+    assert.equal(request.headers.cookie, 'PHPSESSID=example');
+    response.writeHead(200, { 'Content-Type': 'image/png', 'Set-Cookie': 'user_id=77; Path=/' });
+    response.end(Buffer.from([0, 255, 128, 64]));
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  context.after(() => server.close());
+  const url = `http://127.0.0.1:${server.address().port}/image`;
+  const { galleryResponse } = await import('../../../src/server/platform/gallery-process.js');
+  const result = await galleryResponse('P', url, { headers: { cookie: 'PHPSESSID=example' },
+    timeoutMs: 5000, binary: true, includeSessionAccountUid: true });
+  assert.equal(result.url, url);
+  assert.equal(result.headers.get('content-type'), 'image/png');
+  assert.equal(result.sessionAccountUid, '77');
+  assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [0, 255, 128, 64]);
+});
+
 const python = process.env.R275_PYTHON || 'python';
 const installed = spawnSync(python, ['-B', '-c', 'import gallery_dl'], { windowsHide: true }).status === 0;
 

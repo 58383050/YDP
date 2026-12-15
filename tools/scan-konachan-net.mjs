@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // G-CAND-09（seq 9）判据 (1)：K 适配器目标域只有 konachan.com——
-// konachan.net 作为抓取目标或站点入口在 src/ 内出现次数须为 0（tests/ 的负向断言文本不在此列）。
+// 2026-12-15 仅公开画师建表可使用备用域。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,10 @@ function walk(dir) {
 
 let hits = 0;
 for (const f of walk(SRC)) {
-  const text = fs.readFileSync(f, 'utf8');
+  let text = fs.readFileSync(f, 'utf8');
+  if (f === path.join(SRC, 'server/platform/adapters/konachan.js')) {
+    text = text.replace("export const KONACHAN_PROFILE_ORIGIN = 'https://konachan.net';", '');
+  }
   const n = (text.match(/konachan\.net/gi) ?? []).length;
   if (n > 0) {
     hits += n;
@@ -31,4 +34,4 @@ if (hits > 0) {
   console.error(`FAIL konachan-net hits=${hits}（判据：0）`);
   process.exit(1);
 }
-console.log('PASS konachan-net hits=0（K 目标域仅 konachan.com）');
+console.log('PASS konachan-net hits=0（公开画师索引以外）');

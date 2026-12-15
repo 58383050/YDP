@@ -5,7 +5,7 @@
 // 取数一律经 http-get（唯一出网点）；故障与解析共用同一结果与同一分类（failure.outcomeFromResponse）。
 // baseUrl 注入（组合根/refresh 自 source_adapter.target_domain 提供）；Y 域名只允许 yande.re。
 
-import { httpGet } from '../http-get.js';
+import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
@@ -61,9 +61,9 @@ function tagFactsOf(rawTags, queryTypes) {
   return { tags: [], tagTypes: {} };
 }
 
-export function createMoebooruClient({ origin, headers, gallery }) {
+export function createMoebooruClient({ origin, headers, gallery, request = galleryGet }) {
   async function getJson(path, egress) {
-    const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
+    const res = await request(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
     if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter, records: [] };
     let body = null;

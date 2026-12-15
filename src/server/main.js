@@ -121,7 +121,8 @@ const review = createReviewServices({
 const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
 
 // B02 账号域（§1.1）：存储与登录服务；组合根注入 credentialKey（§2.4）与 publish（812）。
-const { platformRepo, platformClient, credentialKey, galleryAccounts } = createPlatformAccess(db, config);
+const { platformRepo, platformClient, credentialKey, galleryAccounts } = createPlatformAccess(db, config,
+  port => platformLogin.portCredentials(port));
 
 // B02 M5：端口池、响应缓存治理、记录获取面与历史补捞（§1.1/§1.3）。
 const platformPool = createPortPool();
@@ -374,7 +375,7 @@ const services = {
   publishPanel,
   publishCover(detail) {
     crawlWiring.onCoverReady(detail);
-    stream.publish(COVER_READY, detail);
+    if (!detail.unavailable) stream.publish(COVER_READY, detail);
   },
   publishIdentity,
   discoverArtist: artistId => discoverPendingArtists({

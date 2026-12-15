@@ -84,7 +84,8 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;
     for (const waiter of [...waiters]) {
-      if (waiter.task.kind !== 'ajax' || hasEligiblePort(waiter.task, waiter.onlyPort, Infinity)) continue;
+      if (waiter.task.kind !== 'ajax' && waiter.task.category !== 'cover') continue;
+      if (hasEligiblePort(waiter.task, waiter.onlyPort, Infinity)) continue;
       waiters.splice(waiters.indexOf(waiter), 1);
       waiter.reject(Object.assign(new Error('no_eligible_port'), { code: 'no_eligible_port' }));
     }
@@ -196,10 +197,10 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     const outcome = result === undefined ? null : (result?.outcome ?? (result?.ok ? 'ok' : 'error'));
     let retryAfterMs = 0;
     if (outcome === 'http_429') {
-      // 限流头解析只认 failure.parseRetryAfterMs（秒数与 HTTP 日期同一权威）；
-      // 本文件不另用 Number 收窄，也不自定时长。
-      const waitMs = parseRetryAfterMs(result?.retryAfter, now());
-      if (waitMs > 0) markRateLimited(s.port, waitMs);
+      const waitMs = parseRetryAfterMs(result?.retryAfter, now()) || 60000;
+      for (const peer of ports.values()) {
+        if (peer === s || peer.cookieAccountUid === task.accountUid) markRateLimited(peer.port, waitMs);
+      }
       // 消费者拿到的重试期限＝本池冷却事实的剩余量（只延长语义下可能与本次 Retry-After 不同）。
       retryAfterMs = Math.max(0, s.cooldownUntil - now());
     } else if (outcome === 'ok') {

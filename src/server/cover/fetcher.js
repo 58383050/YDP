@@ -73,7 +73,13 @@ export function createCoverFetcher({
         };
       }
       onWaiter?.((tier) => handle.setTier?.(tier));
-      const grant = await handle.wait;
+      let grant;
+      try {
+        grant = await handle.wait;
+      } catch (error) {
+        if (error.code !== 'no_eligible_port') throw error;
+        return { ok: false, outcome: error.code, retryPort: options.gatePort };
+      }
       tried.push(grant.port);
       let result;
       try {
@@ -217,6 +223,7 @@ export function createCoverFetcher({
         }
         const options = {
           binary: true,
+          gallerySource: ['P', 'D', 'Y', 'K'].includes(row.source) && resolved.url.startsWith('https:') ? row.source : null,
           timeoutMs: IMAGE_TIMEOUT_MS,
           headers: imageRequestHeaders({ platform: row.source, clients }),
           egress,

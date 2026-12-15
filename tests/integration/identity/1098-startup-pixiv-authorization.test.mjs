@@ -15,10 +15,19 @@ const files = { artist: { '61 p0 artist.jpg': A, '62 p0 artist.jpg': B } };
 
 test('1098 server rate limit still pauses all Pixiv works until retry', async t => {
   let waited = false;
+  let offset = 0;
+  const pool = createPortPool({ now: () => Date.now() + offset });
+  pool.setQualification(7911, {
+    listener: true, cookieAccountUid: 'fixture', resourceAccess: true, exitHealth: true,
+    isolation: true, nodeIsolation: true, cooldownClear: true,
+  });
   const f = await fixture(t, url => waited ? illust(url) : [429, {}], {
-    wait: async () => {
+    pool,
+    wait: async ms => {
       assert.equal(f.requests.length, 1);
       assert.equal(f.candidates().length, 0);
+      assert.ok(ms >= 59000 && ms <= 60000);
+      offset += ms;
       waited = true;
     },
   });

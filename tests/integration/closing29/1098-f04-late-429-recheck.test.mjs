@@ -80,9 +80,8 @@ async function runLateExtension(first) {
       now,
     });
     const pool = createPortPool({ now: () => now });
-    for (const port of [7911, 7912]) {
-      pool.setQualification(port, { ...FULL, cookies: 'fixture' });
-    }
+    pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
+    pool.setQualification(7912, { ...FULL, cookies: 'other', cookieAccountUid: 'u2' });
     const timers = {};
     const coverWritten = Promise.withResolvers();
     const cover = createCoverGenerator({
@@ -154,7 +153,7 @@ async function runLateExtension(first) {
     assert.equal(timers[second].ms, LATER_RETRY_MS, '后到 429 把同口冷却延长到 61 秒');
 
     now = START + FIRST_RETRY_MS;
-    const eligibleAtRetry = pool.detailPorts({ accountUid: 'u1', capacity: false })
+    const eligibleAtRetry = pool.detailPorts({ capacity: false })
       .map(({ port }) => port);
     assert.deepEqual(eligibleAtRetry, [7912], '原计划时点同口仍在冷却，另一口合格');
 

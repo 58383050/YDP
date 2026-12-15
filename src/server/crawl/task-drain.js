@@ -2,13 +2,11 @@ import { LIMITS } from '../platform/limits.js';
 import { progressFactKey } from './source-progress.js';
 
 export function pendingGroups(accounts, progress) {
-  const groups = Map.groupBy(accounts.keys(), index => accounts[index].platform);
-  for (const [site, indices] of groups) {
-    if (indices.every(index => progress.facts?.[progressFactKey(site, accounts[index].accountUid)]?.exhausted)) {
-      groups.delete(site);
-    }
-  }
-  return groups;
+  const pending = Array.from(accounts.keys()).filter(index => {
+    const { platform, accountUid } = accounts[index];
+    return !progress.facts?.[progressFactKey(platform, accountUid)]?.exhausted;
+  });
+  return Map.groupBy(pending, index => accounts[index].platform);
 }
 
 // A wake can arrive while all current requests are waiting on I/O. Keep the
@@ -32,7 +30,9 @@ export function createTaskDrain({
       wake = changed.resolve;
       if (!error && !isImportPending()) {
         const occupied = new Map();
+        const artists = new Set();
         for (const job of active.values()) {
+          artists.add(job.artistId);
           for (const site of job.sites) {
             const tiers = occupied.get(site) ?? [];
             tiers.push(job.tier);
@@ -42,7 +42,7 @@ export function createTaskDrain({
         let selected;
         const capacity = pixivCapacity();
         const task = scheduler.claimNext((row, tier) => {
-          if (active.has(row.id) || waitingForPort.has(row.id)) return false;
+          if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
           const deferredPixiv = !capacity && groups.delete('P');
@@ -54,7 +54,7 @@ export function createTaskDrain({
             const tiers = occupied.get(platform) ?? [];
             const ports = platform === 'P' ? capacity : 1;
             if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
-            return tiers.every(current => current === tier || (row.scope === 'full_history' && current < tier));
+            return row.scope === 'full_history' || tiers.every(current => current === tier);
           });
           if (eligible) selected = { accounts, groups, deferredPixiv };
           return eligible;
@@ -62,7 +62,7 @@ export function createTaskDrain({
         if (task) {
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
-          active.set(task.id, { sites, tier: task.tier });
+          active.set(task.id, { sites, tier: task.tier, artistId: task.artist_id });
           executeTask(task, undefined, accounts, site => {
             sites.delete(site);
             wake();

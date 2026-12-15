@@ -160,10 +160,11 @@ export function createCrawlRepository(db) {
       return one('SELECT * FROM crawl_task WHERE id = ?', id) ?? null;
     },
     // 619：抓取任务正在进行时重复触发不新建同任务。
-    findActiveTaskByArtist(artistId) {
+    findActiveTaskByArtist(artistId, retryRound = null) {
       return one(
-        `SELECT * FROM crawl_task WHERE artist_id = ? AND status IN ${ACTIVE_TASK_STATES} ORDER BY id LIMIT 1`,
-        artistId,
+        `SELECT * FROM crawl_task WHERE artist_id = ? AND (status IN ${ACTIVE_TASK_STATES}
+          OR (round_id = ? AND status = 'failed_retryable')) ORDER BY id LIMIT 1`,
+        artistId, retryRound,
       ) ?? null;
     },
     requeueInterrupted(now) {

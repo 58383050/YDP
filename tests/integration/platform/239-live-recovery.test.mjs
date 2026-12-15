@@ -27,7 +27,7 @@ test('239 fixed port missing first node needs stable reads around the echo', asy
   const { repository } = setupCrawl(context);
   let reads = 0;
   const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911, 7912],
-    readNode: async () => ++reads === 1 ? null : 'stable',
+    readNode: async port => port !== 7911 || ++reads === 1 ? null : 'stable',
     probe: async () => ({ ok: true, status: 200, body: '8.8.8.8' }),
     preferNodes: async () => { throw Error('offline'); },
   });
@@ -35,6 +35,19 @@ test('239 fixed port missing first node needs stable reads around the echo', asy
   assert.equal(repository.listPortObservations({ port: 7911 })[0].node_ref, 'stable');
   assert.equal(reads, 3);
   assert.equal(repository.listPortObservations({ port: 7912 })[0].detail.error, 'network controller_unavailable');
+});
+
+test('239 controller scan failure can only recover a stable current node and distinct exit', async context => {
+  const { repository } = setupCrawl(context);
+  let changed = 0;
+  const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911, 7912, 7913, 7914],
+    readNode: async port => port === 7913 ? `changed-${++changed}` : `node-${port}`,
+    probe: async (url, { egress }) => ({ ok: true, status: 200, body: egress.port === 7912 ? '8.8.4.4' : '8.8.8.8' }),
+    preferNodes: async () => { throw Error('offline'); },
+  });
+  const results = await observer.observeExits();
+  assert.deepEqual(results.map(row => row.registered), [true, true, false, false]);
+  assert.equal(results[3].conflictWith, 7911);
 });
 
 test('239 retry transient runtime read before discarding every selector', async () => {

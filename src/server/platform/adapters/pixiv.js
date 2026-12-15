@@ -8,7 +8,7 @@
 // 429 的 Retry-After 原样随观察结果携带（秒），由消费方交端口池登记 GM-196 冷却（不在此判定）。
 // egress 由调用方传入（refresh/记录获取面经端口池选定口；缺省直连）。
 
-import { httpGet } from '../http-get.js';
+import { galleryGet } from '../http-get.js';
 import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 import { pixivUserVerdict } from '../pixiv-user-verdict.js';
 import { outcomeFromResponse } from '../failure.js';
@@ -47,9 +47,9 @@ function pickProportionalCoverUrl(urls) {
   return null;
 }
 
-export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery } = {}) {
+export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery, request = galleryGet } = {}) {
   async function getJson(path, { cookies, egress } = {}) {
-    const res = await httpGet(`${origin}${path}`, {
+    const res = await request(`${origin}${path}`, {
       timeoutMs: 10000,
       headers: pixivRequestHeaders(origin, cookies, headers),
       egress,

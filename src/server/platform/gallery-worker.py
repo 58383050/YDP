@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -7,7 +8,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 try:
-    from gallery_dl import config, extractor, exception, formatter
+    from gallery_dl import config, extractor, exception, formatter, util
     from gallery_dl.extractor.message import Message
 except ModuleNotFoundError:
     sys.exit(26)
@@ -52,6 +53,15 @@ def image_options(engine):
 
 def configure(engine, query):
     scope = ('extractor', engine.category, engine.subcategory)
+    timing = {'sleep-request': 1.5, 'sleep': 0.5, 'sleep-429': 60.0}
+    if engine.category == 'twitter':
+        timing.update({'sleep-request': '1.5-3.0', 'sleep': 1.0, 'sleep-429': 'exp:2:0:300=30'})
+    elif engine.category == 'pixiv':
+        timing.update({'sleep-request': 1.6, 'sleep-429': 0})
+    elif engine.category == 'danbooru' or engine.basecategory == 'moebooru':
+        timing.update({'sleep-request': 0.8, 'sleep': 0.2})
+    for key, value in timing.items():
+        config.set(scope, key, value)
     if query.get('proxy'):
         config.set(scope, 'proxy', query['proxy'])
     if query.get('verify'):
@@ -62,15 +72,18 @@ def configure(engine, query):
         config.set(scope, 'limit', 1)
     else:
         config.set(scope, 'timeout', 25)
-        config.set(scope, 'retries', 2)
+        config.set(scope, 'retries', 0 if engine.category == 'pixiv' else 2)
     for key, value in image_options(engine).items():
         config.set(scope, key, value)
     auth = query.get('auth')
     if auth:
         config.set(('cache',), 'file', ':memory:')
         config.set(scope, 'cookies-select', None)
-        config.set(scope, 'cookies', auth.get('cookies'))
-        if 'cookies' in auth:
+        cookies = auth.get('cookies')
+        if 'cookie' in auth:
+            cookies = dict(pair.strip().split('=', 1) for pair in auth['cookie'].split(';'))
+        config.set(scope, 'cookies', cookies)
+        if cookies:
             engine.cookies_domain = '.' + auth['domain']
         if engine.category == 'skeb':
             config.set(scope, 'headers', {'Authorization': 'Bearer ' + auth['access-token']})
@@ -115,6 +128,7 @@ def has_logout_control(engine):
 def verify(query):
     platform = query['platform']
     targets = {
+        'KONACHAN': 'https://konachan.com/post?tags=all',
         'TWITTER': 'https://x.com/i/bookmarks',
         'BLUESKY': 'https://bsky.app/profile/artist.test/media',
         'MISSKEY': 'https://misskey.io/my/favorites',
@@ -165,6 +179,7 @@ def gallery_name(engine, metadata):
 
 def emit(engine, query):
     configure(engine, query)
+    selected = util.predicate_range(query['range']) if query.get('range') else None
     for kind, url, metadata in engine:
         if kind == Message.Directory:
             continue
@@ -175,18 +190,52 @@ def emit(engine, query):
                 continue
         if kind != Message.Url:
             raise ValueError('unresolved extractor message')
+        if selected and not selected(url, metadata):
+            continue
         row = json_value(metadata)
         row['galleryName'] = gallery_name(engine, metadata)
         row['file_url'] = url
         print(json.dumps(row, default=str, ensure_ascii=True))
+        if selected:
+            break
     if engine.status:
         raise ValueError('incomplete extraction')
+
+
+def request_data(query):
+    target = {
+        'P': 'https://www.pixiv.net/artworks/1',
+        'D': 'https://danbooru.donmai.us/posts?tags=all',
+        'Y': 'https://yande.re/post?tags=all',
+        'K': 'https://konachan.com/post?tags=all',
+    }[query['platform']]
+    engine = extractor.find(target)
+    configure(engine, query)
+    engine.initialize()
+    engine.session.trust_env = False
+    if query.get('binary'):
+        engine.sleep(engine.config('sleep'), 'download')
+    response = engine.request(query['url'], headers=query.get('headers'),
+                              timeout=query['timeoutMs'] / 1000, fatal=...,
+                              retries=0, allow_redirects=query['platform'] != 'K')
+    names = ('retry-after', 'content-type', 'cf-mitigated', 'x-account-uid', 'x-page-kind', 'x-requires-login')
+    headers = {name: response.headers[name] for name in names if name in response.headers}
+    result = {'status': response.status_code, 'url': response.url, 'headers': headers,
+              'body': base64.b64encode(response.content).decode('ascii')}
+    if query.get('includeSessionAccountUid'):
+        result['sessionAccountUid'] = next((item.value for item in response.cookies
+                                            if item.name == 'user_id' and re.fullmatch('[1-9][0-9]*', item.value)), None)
+    return result
 
 
 def collect(query):
     settings = os.getenv('R275_GALLERY_CONFIG')
     if settings:
         config.load([settings], strict=True)
+    if query.get('transport'):
+        print(json.dumps(request_data(query)))
+        print('null')
+        return
     if query.get('verify'):
         print(json.dumps({'loginState': verify(query)}))
         print('null')

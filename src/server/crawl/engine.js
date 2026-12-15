@@ -100,7 +100,7 @@ export function createEngine({
         const visits = await Promise.allSettled(indices.map(async a => {
           const factKey = facts.keyOf(accounts[a]);
           const prior = progress.facts?.[factKey];
-          if (a < progress.account && (!progress.facts || prior?.exhausted)) return;
+          if (a < progress.account && !progress.facts) return;
           const start = prior?.processed ?? (a === progress.account ? progress.record : 0);
           const records = await fetchBySite(accounts[a].platform, async () => {
             if (stopped) return;
@@ -192,8 +192,9 @@ export function createEngine({
           const current = repository.getTask(task.id);
           if (current.status === 'failed_terminal') return;
           if (yielding || scheduler.atBoundary(current, {
-            competes: other => !waitingForPort.has(other.id)
-              && accountsOf(other.artist_id).some(account => account.platform === accounts[a].platform),
+            competes: other => other.artist_id !== task.artist_id && !waitingForPort.has(other.id)
+              && pendingGroups(accountsOf(other.artist_id), JSON.parse(repository.getTask(other.id).progress_json ?? '{}'))
+                .has(accounts[a].platform),
             defer: true,
           })) {
             yielding = true;

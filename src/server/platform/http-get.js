@@ -19,6 +19,7 @@
 import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 import { schedulePixivAjax } from './pixiv-ajax.js';
+import { galleryResponse } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
@@ -77,6 +78,19 @@ function dispatcherFor(url, egress) {
   return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
 }
 
+function gallerySite(url) {
+  const target = URL.parse(url);
+  if (target?.protocol !== 'https:') return null;
+  if (target.origin === 'https://www.pixiv.net' && (target.pathname === '/' || target.pathname.startsWith('/ajax/'))) return 'P';
+  if (target.origin === 'https://danbooru.donmai.us') return 'D';
+  if (target.origin === 'https://yande.re') return 'Y';
+  return null;
+}
+
+export function galleryGet(url, options) {
+  return httpGet(url, { gallerySource: gallerySite(url), ...options });
+}
+
 export function httpGet(url, options) {
   return schedulePixivAjax(url, options?.egress, () => observedGet(url, options));
 }
@@ -100,7 +114,7 @@ export function httpPostForm(url, fields, { timeoutMs }) {
 
 async function request(url, {
   freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk,
-  includeSessionAccountUid = false, readErrorBody = true,
+  includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth,
 } = {}, fields) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
@@ -110,7 +124,7 @@ async function request(url, {
   try {
     let res;
     try {
-      const dispatcher = isolated ?? dispatcherFor(url, egress);
+      const dispatcher = !gallerySource && (isolated ?? dispatcherFor(url, egress));
       const options = { signal: controller.signal, headers, redirect: 'follow' };
       if (fields) {
         // Each fetch implementation recognizes only its own FormData objects.
@@ -118,7 +132,12 @@ async function request(url, {
         for (const field of fields) form.append(...field);
         Object.assign(options, { method: 'POST', body: form, redirect: 'error' });
       }
-      if (dispatcher) {
+      if (gallerySource) {
+        const route = egress ? { egress } : environmentEgress(new URL(url));
+        if (route?.configurationError) throw Object.assign(new Error('invalid proxy'), { code: 'INVALID_PROXY' });
+        const proxy = route?.egress && route.egress.kind !== 'direct' ? proxyUrlOf(route.egress) : undefined;
+        res = await galleryResponse(gallerySource, url, { proxy, headers, binary, timeoutMs, includeSessionAccountUid, auth });
+      } else if (dispatcher) {
         res = await undiciFetch(url, { ...options, dispatcher });
       } else {
         res = await fetch(url, options);
@@ -132,7 +151,7 @@ async function request(url, {
         finalUrl: url,
         redirectedOffDomain: false,
         wrongEndpoint: false,
-        errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
+        errorKind: err?.name === 'AbortError' || err?.outcome === 'timeout' ? 'timeout' : 'connection',
         ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
         ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),
         headers: { accountUid: '', pageKind: '', requiresLogin: false, retryAfter: '', contentType: '' },
@@ -175,7 +194,7 @@ async function request(url, {
     }
     const responseHeaders = collectHeaders(res.headers);
     if (includeSessionAccountUid) {
-      responseHeaders.sessionAccountUid = res.headers.getSetCookie()
+      responseHeaders.sessionAccountUid = gallerySource ? res.sessionAccountUid : res.headers.getSetCookie()
         .map((header) => /^user_id=([1-9]\d*)(?:;|$)/.exec(header)?.[1]).find(Boolean);
     }
     return {
