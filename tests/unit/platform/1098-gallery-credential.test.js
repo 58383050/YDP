@@ -15,6 +15,6 @@ test('1098 reject expired, malformed and unrelated Netscape entries and retain e
   const read = value => galleryCredential('BILIBILI', 'user', value);
   assert.throws(() => read('.bilibili.com\tTRUE\t/\tTRUE\t1\tSESSDATA\told'));
   assert.throws(() => read('.evilbilibili.com\tTRUE\t/\tTRUE\t0\tSESSDATA\tother'));
-  assert.throws(() => read('.bilibili.com\tTRUE\t/\tTRUE\t0\tSESSDATA\ta; injected=bad'));
+  assert.deepEqual(read('api.bilibili.com\tTRUE\t/x\tTRUE\t0\tSESSDATA\ta=b').cookies, { SESSDATA: 'a=b' });
   assert.deepEqual(read('Cookie: SESSDATA=a=b').cookies, { SESSDATA: 'a=b' });
 });

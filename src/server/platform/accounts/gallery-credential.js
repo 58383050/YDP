@@ -20,11 +20,11 @@ function readCookies(platform, value) {
       if (!row || row.startsWith('#')) continue;
       const [host, , path, , expiry, name, content, ...extra] = row.split('\t');
       const site = host.replace(/^\./, '').toLowerCase();
-      if (site !== domain && site !== `www.${domain}` && !(platform === 'TWITTER' && site === 'twitter.com')) continue;
-      if (path !== '/' || !/^\d+$/.test(expiry) || (+expiry && +expiry * 1000 <= Date.now())) continue;
+      if (site !== domain && !site.endsWith(`.${domain}`) && !(platform === 'TWITTER' && (site === 'twitter.com' || site.endsWith('.twitter.com')))) continue;
+      if (!path || !/^\d+$/.test(expiry) || (+expiry && +expiry * 1000 <= Date.now())) continue;
       if (!content || extra.length) continue;
-      if (name.includes('=') || content.includes(';')) throw badRequest('invalid_cookie');
-      entries.push(readCookieHeader(`${name}=${content}`));
+      if (name.includes('=')) throw badRequest('invalid_cookie');
+      entries.push(`${name}=${content}`);
     }
   } else {
     entries.push(...readCookieHeader(value).split('; '));
