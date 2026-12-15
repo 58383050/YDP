@@ -160,8 +160,7 @@ export function artistRecords(repo, artistId) {
   for (const candidate of repo.listArtistCandidates(artistId)) {
     if (candidate.status !== 'pending') continue;
     // 纯同名线索不能在下一轮升级成可供 P 自动绑定的画师记录。
-    if (candidate.evidence.some(e => e.kind === 'folder_name')
-      && candidate.evidence.every(e => ['folder_name', 'catalog_tag'].includes(e.kind))) continue;
+    if (candidate.evidence.every(e => ['folder_name', 'catalog_tag'].includes(e.kind))) continue;
     if (candidate.platform !== 'Y' && candidate.platform !== 'D') continue;
     if (bound.has(candidate.platform)) continue;
     const rows = pendingByPlatform.get(candidate.platform) ?? [];

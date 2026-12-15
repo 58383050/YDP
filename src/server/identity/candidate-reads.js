@@ -5,17 +5,25 @@ export function candidateView(candidate) {
 }
 
 export function createCandidateReads(db) {
+  function managedFolderName(artistId) {
+    return db.prepare('SELECT rel_path FROM artist_folder WHERE artist_id = ?').get(artistId)?.rel_path ?? null;
+  }
+  function candidateEvidence(artistId, evidence) {
+    return evidence.filter(item => item.kind !== 'folder_name' || item.name === managedFolderName(artistId));
+  }
   return {
+    managedFolderName,
+    candidateEvidence,
     getCandidate(id) {
       const row = db.prepare(`SELECT id, artist_id, account_uid, platform, display_name, evidence, status
         FROM binding_candidate WHERE id = ?`).get(id);
       if (!row) return null;
-      return { ...row, evidence: JSON.parse(row.evidence) };
+      return { ...row, evidence: candidateEvidence(row.artist_id, JSON.parse(row.evidence)) };
     },
     listArtistCandidates(artistId) {
       return db.prepare(`SELECT id, platform, account_uid, display_name, evidence, status
         FROM binding_candidate WHERE artist_id = ?`).all(artistId)
-        .map((row) => ({ ...row, evidence: JSON.parse(row.evidence) }));
+        .map((row) => ({ ...row, evidence: candidateEvidence(artistId, JSON.parse(row.evidence)) }));
     },
     listPending() {
       return db.prepare(`SELECT c.id, c.artist_id AS artistId,

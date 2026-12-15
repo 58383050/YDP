@@ -114,9 +114,11 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled', 'cross
         if (scenario === 'limited') return res.writeHead(429, { 'Retry-After': '60' }).end();
         body = { posts: [{ id, tags: name }], tags: { [name]: 'artist' } };
       }
-      if (url.pathname === '/artist.json') {
+      if (url.pathname === '/artist.json' && url.searchParams.has('name')) {
         const name = url.searchParams.get('name');
-        body = [{ id: name === '2sham' ? 37633 : 20000 + Number(name.slice(5)), name }];
+        if (name === '2sham' || name.startsWith('other')) {
+          body = [{ id: name === '2sham' ? 37633 : 20000 + Number(name.slice(5)), name }];
+        }
       }
       res.end(JSON.stringify(body));
     });

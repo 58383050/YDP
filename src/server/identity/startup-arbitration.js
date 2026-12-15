@@ -57,7 +57,7 @@ export function reconcileSource(
   const corroborated = owners?.length === 1 && owners[0].status === 'active' && owners[0].account_uid === profile.uid;
   if (formerId) {
     const former = repo.getName(formerId);
-    if (!corroborated || former?.artist_id !== artistId || former.kind !== 'former'
+    if (!corroborated || former?.artist_id !== artistId || !['former', 'current'].includes(former.kind)
       || former.is_falsified || former.name !== folder.displayName) return false;
   }
   if (folder) candidates.set(folder.accountUid, folder);
@@ -112,7 +112,7 @@ export function reconcileSource(
     const row = known.get(accountUid);
     if (row && row.status !== 'pending') continue;
     const accounts = repo.listAccountsByPlatformUid(source, accountUid);
-    if (accounts.some(account => account.artist_id === artistId)) continue;
+    if ((formerId && accounts.length) || accounts.some(account => account.artist_id === artistId)) continue;
     const pairs = groups.get(accountUid) ?? [];
     // 每个 UID 独立核算本轮作品。无关请求缺失不撤销已核实的署名；
     // 单作、主页等依赖整批无冲突的证据仍须等回链和画师页查完。

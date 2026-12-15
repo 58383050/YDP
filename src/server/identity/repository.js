@@ -4,6 +4,7 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createSourceNames } from './source-names.js';
 import { createCandidateReads } from './candidate-reads.js';
+import { createProfileCache } from './profile-cache.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
 
@@ -31,18 +32,11 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
   const priority = createPriorityResolver(db);
-  const { getCandidate, listArtistCandidates } = createCandidateReads(db);
+  const { getCandidate, listArtistCandidates, managedFolderName, candidateEvidence } = createCandidateReads(db);
   const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
-  function managedFolderName(artistId) {
-    return one('SELECT rel_path FROM artist_folder WHERE artist_id = ?', artistId)?.rel_path ?? null;
-  }
-
-  function candidateEvidence(artistId, evidence) {
-    return JSON.stringify(evidence.filter(item => item.kind !== 'folder_name' || item.name === managedFolderName(artistId)));
-  }
-
   const repository = {
+    profiles: createProfileCache(db),
     ...createFetchScopeRepository(db, onFetchScopeAdded),
     ...events,
     getCandidate,
@@ -315,7 +309,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
         platform,
         accountUid,
         displayName,
-        candidateEvidence(artistId, evidence),
+        JSON.stringify(candidateEvidence(artistId, evidence)),
       );
       return Number(info.lastInsertRowid);
     },
@@ -323,7 +317,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       run(
         'UPDATE binding_candidate SET display_name = ?, evidence = ? WHERE id = ?',
         displayName,
-        candidateEvidence(getCandidate(id).artist_id, evidence),
+        JSON.stringify(candidateEvidence(getCandidate(id).artist_id, evidence)),
         id,
       );
     },

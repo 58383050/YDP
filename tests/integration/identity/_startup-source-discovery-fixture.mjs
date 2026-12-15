@@ -105,7 +105,8 @@ export async function fixture(t, respond, {
     identityRepo: repo, libraryRepo: services.repo, clientFor: platformClient,
     pool: { run: (task, fn) => { poolCalls.push(task); return pool.run(task, fn); } },
     pixivAuthorization: () => noPixiv ? null : { accountUid: 'fixture' },
-    publish: (event) => events.push(event), searchYandeImages: async () => [], ...options,
+    publish: (event) => events.push(event), searchYandeImages: async () => [],
+    ...(options.records && { fetchGet: async () => ({ status: 404 }) }), ...options,
   });
   const seed = async (folders) => {
     for (const [name, files] of Object.entries(folders)) makeFolder(libraryRoot, name, files);

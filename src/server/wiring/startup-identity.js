@@ -217,6 +217,8 @@ export function discoverPendingArtists({
     pausedSources.delete(site);
   }
   return discoverPendingIdentities({
+    profileRequest: records && ((site, path) => fetchGet(new URL(path, clientFor(site).origin).href,
+      { timeoutMs: 10000, egress: auxiliaryEgressOf(site) })),
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
     findDanbooru: records && findDanbooru,
     searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),

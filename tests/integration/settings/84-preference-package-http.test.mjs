@@ -221,11 +221,11 @@ test('84 组合根接线：运行中的应用可导出与应用偏好包，导�
   createPriorityResolver(db).registerNewSource('X');
   db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
   const artistId = repo.createArtist({ status: 'confirmed' });
-  applyArtistNames(repo, artistId, { y: 'Y-name' });
+  applyArtistNames(repo, artistId, { d: 'D-name' });
   repo.setSourceName(artistId, 'X', 'X-name');
   const nameOf = async () => (await request('GET', '/api/artist-panel')).body.artists
     .find((row) => row.artistId === artistId).name;
-  assert.equal(await nameOf(), 'Y-name');
+  assert.equal(await nameOf(), 'D-name');
 
   const exported = await request('GET', BASE);
   assert.equal(exported.status, 200);

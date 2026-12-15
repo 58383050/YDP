@@ -1,4 +1,5 @@
 import { createDiscoveryRequests } from './discovery-requests.js';
+import { prepareProfiles } from './profile-discovery.js';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
@@ -242,8 +243,11 @@ export async function discoverPendingIdentities(options) {
 
 async function discover(options, releases) {
   const { identityRepo, libraryRepo, searchYandeImages, indexed, artistId, readLocalImage, publish } = options;
-  const requests = createDiscoveryRequests(options);
   const directQueue = createSiteQueue();
+  const profiles = await prepareProfiles(options);
+  const requests = createDiscoveryRequests({ ...options,
+    readArtistLinks: record => profiles?.read(record) ?? options.readArtistLinks(record),
+  });
   // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
   // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
   const queued = artistId === undefined ? identityRepo.pendingArtistIds() : new Set();
@@ -264,7 +268,8 @@ async function discover(options, releases) {
       const works = await localWorks(files, { pending: pendingRows });
       const emptyName = !files.some(file => file.present) && !identityRepo.countAccounts(id)
         && libraryRepo.getFolder(id)?.rel_path;
-      if (!works.size && !emptyName && !artistRecords(identityRepo, id).length) continue;
+      if (!works.size && !emptyName && !artistRecords(identityRepo, id).length
+        && !(profiles && identityRepo.countAccounts(id))) continue;
       // [选择] 待办之后先完成零绑定目录的跨站核验，尽早释放首次抓取登记。
       const priority = queued.has(id) ? 0 : identityRepo.countAccounts(id) ? 2 : 1;
       pending.push({ id, lifetime, works, priority, emptyName });
@@ -281,9 +286,14 @@ async function discover(options, releases) {
 
   const early = Map.groupBy(direct, artist => artist.works.keys().next().value);
   const fronts = new Map();
-  for (const [site, artists] of early) fronts.set(site, runRound(artists, -1, direct));
-  const full = prepareFull().then(pending => runRound(pending, 0, pending));
-  const rounds = await Promise.allSettled([...fronts.values(), full]);
+  for (const artists of early.values()) {
+    const round = runRound(artists, -1, direct);
+    for (const artist of artists) fronts.set(artist.id, round);
+  }
+  const pending = prepareFull();
+  const full = pending.then(artists => runRound(artists, 0, artists));
+  const refresh = profiles?.complete(pending);
+  const rounds = await Promise.allSettled([...new Set(fronts.values()), full, refresh]);
   for (const round of rounds) if (round.status === 'rejected') throw round.reason;
 
   async function runRound(pending, phase, population) {
@@ -295,6 +305,7 @@ async function discover(options, releases) {
       if (!isCurrent()) return;
       const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
         findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent);
+      profiles?.match(artist);
       const pendingSources = new Set(identityRepo.listArtistCandidates(id)
         .filter(row => row.status === 'pending').map(row => row.platform));
       const settled = boundSources(identityRepo, id).difference(pendingSources);
@@ -390,8 +401,7 @@ async function discover(options, releases) {
       if (artist.pixivFirst) {
         await visit({ ...artist, directOnly: true, pixivOnly: true }, index, -1);
       }
-      const dependencies = [...artist.works.keys()].map(key => fronts.get(key)).filter(Boolean);
-      if (dependencies.length) await Promise.all(dependencies);
+      if (fronts.has(artist.id)) await fronts.get(artist.id);
       for (let attempt = 0; await visit(artist, index, attempt); attempt++) {
         // The failed site's timer has elapsed. Re-read binding and lifetime before retry.
       }

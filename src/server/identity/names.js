@@ -31,7 +31,7 @@ export function artistDisplayName(repo, artistId, accounts) {
 }
 
 // R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。
-function recomputeStandardName(repo, artistId) {
+export function recomputeStandardName(repo, artistId) {
   const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());
   if (standard.name) repo.setCurrentName(artistId, standard.name, standard.source);
   return standard;
@@ -40,10 +40,13 @@ function recomputeStandardName(repo, artistId) {
 export function syncBoundName(repo, artistId, platform) {
   const accounts = repo.listAccounts(artistId).filter(account => account.platform === platform && account.status !== 'archived');
   const next = accounts.findLast(account => account.display_name.trim());
+  const previous = platform === 'D' && repo.currentSourceNames(artistId);
   repo.setSourceName(artistId, platform, next?.display_name ?? null);
   if (platform === 'Y') {
     if (!accounts.length) repo.setSourceName(artistId, 'ywiki', null);
-    if (!repo.managedFolderName(artistId)) recomputeStandardName(repo, artistId);
+    recomputeStandardName(repo, artistId);
+  } else if (previous && !previous.y && [null, previous.p, previous.d].includes(repo.currentName(artistId))) {
+    recomputeStandardName(repo, artistId);
   } else if (firstPartyOrigin(platform)) {
     initializeStandardName(repo, artistId);
   }

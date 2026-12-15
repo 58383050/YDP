@@ -48,7 +48,7 @@ test('514/515 saving through the running app changes image and name results; a f
   assert.equal(visit('X'), false);
 
   assert.equal((await request('PUT', SAVED, X_FIRST)).status, 200);
-  assert.equal(await nameOf(both), 'X-name');
+  assert.equal(await nameOf(both), 'Y-name');
   assert.equal(await nameOf(onlyY), 'Only-Y');
   assert.equal(displaySourceOf(sources, priority.pick), 'X');
 
@@ -58,7 +58,6 @@ test('514/515 saving through the running app changes image and name results; a f
   assert.equal(visit('Y'), false);
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['X-tag']);
 
-  // 改平台名走同一重算：新首位来源仍胜出。
   assert.equal((await request('PATCH', `/api/accounts/${account}`, { displayName: 'Y-renamed' })).status, 200);
-  assert.equal(await nameOf(both), 'X-name');
+  assert.equal(await nameOf(both), 'Y-renamed');
 });

@@ -204,7 +204,15 @@ export function createStartupArtistRename({
       verdicts.push({ source: sample.source, name: verdict.name || [...sample.names][0] || '' });
     }
     if (resolveFailure) return { artistId, from: folder, reason: resolveFailure };
-    if (uncertain) return { artistId, from: folder, reason: 'artist_uncertain' };
+    if (uncertain) {
+      const mismatch = samples.some((sample, index) => sample.source === 'Y'
+        && judgments[index]?.reason === 'record_uid_mismatch' && sample.names.has(identityRepo.currentName(artistId)));
+      if (mismatch) {
+        const verified = verdicts.find(item => item.name === folder);
+        if (verified) identityRepo.setCurrentName(artistId, folder, verified.source.toLowerCase());
+      }
+      return { artistId, from: folder, reason: 'artist_uncertain' };
+    }
     if (absent) return { artistId, from: folder, reason: 'artist_absent' };
     const chosen = standardName(verdicts, identityRepo, artistId);
     if (!chosen.name) return { artistId, from: folder, reason: 'no_standard_name' };

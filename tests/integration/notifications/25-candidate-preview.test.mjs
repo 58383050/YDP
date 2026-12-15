@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { registerArtist, autoAssociate } from '../../../src/server/identity/binding.js';
 import { notificationEnv } from './_fixture.js';
+import { createLibraryRepository } from '../../../src/server/library/repository.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { loadSfc, renderSfc, textOf, byTestId } from '../../unit/web/_notification-sfc.js';
 
@@ -16,10 +17,12 @@ async function renderEvidence(candidate) {
 }
 
 test('1046 A04 从通知打开详情时显示匹配的文件夹名，保留站点标签的过滤规则', async (context) => {
-  const { repo, get } = await notificationEnv(context).boot();
+  const { repo, get, db } = await notificationEnv(context).boot();
+  const artistId = registerArtist(repo);
+  createLibraryRepository(db).upsertFolder({ artistId, relPath: '画集_春' });
   const evidence = [{ kind: 'catalog_tag', tag: 'site_tag' }, { kind: 'folder_name', name: '画集_春' }];
   const { candidateId } = autoAssociate(repo, {
-    artistId: registerArtist(repo), platform: 'Y', accountUid: '37633', evidence,
+    artistId, platform: 'Y', accountUid: '37633', evidence,
   });
   const card = (await get('/api/notifications')).cards.find(entry => entry.key === 'A04:' + candidateId);
   const detail = await get('/api/notifications/binding-candidates/' + entryActionOf(card).id);

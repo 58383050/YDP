@@ -34,7 +34,7 @@ export function buildYandereFileName({ work, tags = [], ext }) {
   const suffix = '.' + String(ext).toLowerCase();
   for (const [index, tag] of tags.entries()) {
     const label = toFolderName(tag).localName;
-    if (index && stem.length + label.length + suffix.length + 1 > 240) break;
+    if (index && Buffer.byteLength(stem + ' ' + label + suffix) > 240) break;
     stem += ' ' + label;
   }
   return stem + suffix;
@@ -61,7 +61,7 @@ export function toFolderName(sourceName) {
       localName += mapped;
     }
   }
-  if (/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(localName)) {
+  if (/^(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[1-9¹²³]) *(?:\.|$)/i.test(localName)) {
     localName = '_' + localName;
     replacements.unshift({ from: '', to: '_', at: 0 });
   }
@@ -186,6 +186,7 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
   const { localName } = toFolderName(standardName);
   const olds = new Set(oldNames.flatMap(name => [String(name), toFolderName(name).localName]));
   olds.add(String(standardName));
+  olds.add(localName);
   const parsed = parseImageName(fileName, olds);
   if (!parsed) return null;
 
@@ -194,17 +195,16 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
     // 旧名只存在于目录、标签表未带旧名时，按目录身份把标准名补进标签表首位。
     const tags = parsed.tags ?? [];
 
-    const idx = tags.findIndex((tag) => olds.has(tag));
-    if (idx !== -1 && tags[idx] === localName) return null;
-    let next;
-    if (idx === -1) {
-      if (tags.length && oldNames.length) return null;
-      next = [localName, ...tags];
-    } else {
-      next = tags.slice();
-      next[idx] = localName;
+    const names = [...olds].sort((left, right) => right.length - left.length);
+    for (const [index] of tags.entries()) {
+      const match = names.find(name => tags.slice(index, index + name.split(' ').length).join(' ') === name);
+      if (!match) continue;
+      if (match === localName) return null;
+      tags.splice(index, match.split(' ').length, localName);
+      return buildYandereFileName({ work: parsed.work, tags, ext: parsed.ext });
     }
-    return buildYandereFileName({ work: parsed.work, tags: next, ext: parsed.ext });
+    if (tags.length && oldNames.length) return null;
+    return buildYandereFileName({ work: parsed.work, tags: [localName, ...tags], ext: parsed.ext });
   }
 
   const head = `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;
