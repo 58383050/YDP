@@ -34,6 +34,11 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
   };
 }
 
+export function profileRequester(clientFor, fetchGet = httpGet) {
+  return (site, path) => fetchGet(new URL(path, clientFor(site).origin).href,
+    { timeoutMs: 10000, egress: auxiliaryEgressOf(site) });
+}
+
 export function discoverPendingArtists({
   identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
@@ -217,8 +222,7 @@ export function discoverPendingArtists({
     pausedSources.delete(site);
   }
   return discoverPendingIdentities({
-    profileRequest: records && ((site, path) => fetchGet(new URL(path, clientFor(site).origin).href,
-      { timeoutMs: 10000, egress: auxiliaryEgressOf(site) })),
+    profileRequest: records && profileRequester(clientFor, fetchGet),
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
     findDanbooru: records && findDanbooru,
     searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),

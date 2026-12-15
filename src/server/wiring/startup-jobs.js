@@ -4,7 +4,8 @@ import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 import { startCacheMaintenance } from '../platform/cache-maintenance.js';
 import { createStartupArtistRenameWiring } from './startup-artist-rename.js';
 import { directArtists } from '../identity/startup-samples.js';
-import { discoverPendingArtists } from './startup-identity.js';
+import { discoverPendingArtists, profileRequester } from './startup-identity.js';
+import { refreshPendingProfiles } from '../identity/profile-discovery.js';
 
 export function startStartupJobs({
   signal,
@@ -19,6 +20,7 @@ export function startStartupJobs({
   attributionRepo,
   platformClient,
   records,
+  fetchGet,
   platformPool,
   publishPanel,
   publishIdentity,
@@ -30,8 +32,10 @@ export function startStartupJobs({
   similarityDomain,
   health,
 }) {
-  const discover = indexed => discoverPendingArtists({
+  const discover = (indexed, artistId) => discoverPendingArtists({
     records,
+    artistId,
+    fetchGet,
     indexed,
     identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
     pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
@@ -43,6 +47,11 @@ export function startStartupJobs({
       return ready;
     }
     console.log('library startup scan started');
+    if (records) refreshPendingProfiles({
+      identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal,
+      profileRequest: profileRequester(platformClient, fetchGet),
+      revisit: artistId => discover(undefined, artistId),
+    }).catch(err => console.error('startup profile refresh failed', err));
     const queued = identityRepo.pendingArtistIds();
     const onIndexed = async verify => {
       console.log('library startup scan verifying pending samples', queued.size);

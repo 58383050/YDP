@@ -1,7 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
 import { fixture, cookie } from './_gallery-accounts.mjs';
+
+test('504 real X cookie through encrypted storage and native worker', { skip: !process.env.R275_X_COOKIE_FILE }, async context => {
+  const pool = fixture(context).load();
+  const credential = await readFile(process.env.R275_X_COOKIE_FILE, 'utf8');
+  const { id } = pool.save({ ...cookie, credential });
+  assert.deepEqual(await pool.verify(id), { loginState: 'valid' });
+});
 
 test('504 token formats reach probe and extraction, network failures do not invalidate accounts', async context => {
   const { pool } = await fixture(context, async ({ auth, platform }) => {
@@ -42,31 +50,44 @@ test('504 worker verifies identity responses and refuses anonymous success or ra
   const script = `
 import runpy, requests, json
 from unittest.mock import patch
+from gallery_dl.extractor.twitter import TwitterAPI
 worker = runpy.run_path('src/server/platform/gallery-worker.py')
 def check(platform, auth, data, status=200):
     response = requests.Response()
     response.status_code = status
-    response._content = json.dumps(data).encode()
-    with patch.object(requests.Session, 'request', return_value=response) as request:
-        result = worker['verify'](dict(platform=platform, auth=auth))
-        assert request.call_args.kwargs['allow_redirects'] is False
+    response._content = (data if isinstance(data, str) else json.dumps(data)).encode()
+    response.url = 'https://example.test/'
+    with patch('time.sleep'), patch.object(requests.adapters.HTTPAdapter, 'send', return_value=response), patch.object(TwitterAPI, '_transaction_id') as transaction:
+        result = worker['verify'](dict(platform=platform, auth=auth, verify=True))
+        if platform == 'TWITTER':
+            assert transaction.called
         return result
-cookie = dict(domain='x.com', cookies=dict(auth_token='sample'))
-assert check('TWITTER', cookie, dict(screen_name='user')) == 'valid'
+cookie = dict(domain='x.com', cookies=dict(auth_token='sample', ct0='csrf'))
+assert check('TWITTER', cookie, dict(data=dict(bookmark_timeline_v2=dict(timeline=dict(instructions=[]))))) == 'valid'
+assert check('TWITTER', cookie, dict(screen_name='user')) == 'unknown'
+assert check('TWITTER', cookie, dict(errors=[dict(message='Could not authenticate you')]), 401) == 'lapsed'
 token = {'access-token':'example', 'access-token-secret':'pair'}
-assert check('TUMBLR', token, dict(response=dict(user=dict(name='user')))) == 'valid'
-assert check('BLUESKY', dict(username='artist', password='test'), dict(accessJwt='jwt')) == 'valid'
-assert check('MISSKEY', token, dict(id='user')) == 'valid'
-assert check('PAWOO', token, {}, 401) == 'lapsed'
-assert check('PAWOO', token, {}, 429) == 'unknown'
-assert check('BILIBILI', cookie, dict(data=dict(isLogin=False))) == 'lapsed'
-assert check('BILIBILI', cookie, dict(data=dict(isLogin=True))) == 'valid'
-assert check('WEIBO', cookie, {}) == 'unknown'
-for site in ('DEVIANTART','NEWGROUNDS','LOFTER'):
+assert check('TUMBLR', token, dict(meta=dict(status=200),response=dict(blog=dict(followed=False)))) == 'valid'
+assert check('TWITTER', cookie, dict(errors=[dict(message='Rate limit exceeded')]), 429) == 'unknown'
+assert check('BLUESKY', dict(username='artist', password='test'), dict(error='RateLimitExceeded'), 429) == 'unknown'
+assert check('BLUESKY', dict(username='artist', password='test'), dict(accessJwt='jwt', refreshJwt='refresh')) == 'valid'
+assert check('MISSKEY', token, []) == 'valid'
+assert check('PAWOO', token, [], 401) == 'lapsed'
+assert check('PAWOO', token, []) == 'valid'
+assert check('BILIBILI', cookie, dict(code=0, data=dict(profile=dict(mid=123)))) == 'valid'
+assert check('BILIBILI', cookie, dict(code=-101)) == 'lapsed'
+assert check('BILIBILI', cookie, dict(code=-412)) == 'unknown'
+assert check('SKEB', token, []) == 'valid'
+for site in ('SKEB', 'MISSKEY', 'PAWOO'):
+    assert check(site, token, {}) == 'unknown'
+    assert check(site, token, [], 403) == 'unknown'
+    assert check(site, token, [], 429) == 'unknown'
+for site in ('DEVIANTART','NEWGROUNDS','LOFTER','ARTSTATION','WEIBO'):
     assert check(site, cookie, 'login') == 'unknown'
-    assert check(site, cookie, '/logout') == 'valid'
-assert check('SKEB', token, dict(id=123)) == 'valid'
-assert check('ARTSTATION', cookie, dict(id=123)) == 'valid'`;
+    assert check(site, cookie, '<script>const route = "/logout"</script>') == 'unknown'
+    assert check(site, cookie, '<a data-href="/logout" href="/login">Login</a>') == 'unknown'
+    assert check(site, cookie, '<a href="https://example.org/logout">External</a>') == 'unknown'
+    assert check(site, cookie, '<a href="/logout">Sign out</a>') == 'valid'`;
   const result = spawnSync(process.env.R275_PYTHON || 'python', ['-B', '-c', script], { encoding:'utf8', windowsHide:true });
   assert.equal(result.status, 0, result.stderr);
 });

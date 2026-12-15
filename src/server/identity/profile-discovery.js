@@ -1,5 +1,8 @@
 import { reconcileSource } from './startup-arbitration.js';
 import { recomputeStandardName } from './names.js';
+import { localWorks } from './startup-samples.js';
+import { artistRecords } from './artist-links.js';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 
 function matches(index, accounts, names, eligible) {
   const anchors = new Set(accounts.map(row => row.platform + ':' + row.account_uid.toLowerCase()));
@@ -85,19 +88,50 @@ function discoverProfiles(index, repo, library, artistId, works) {
   return changed;
 }
 
-export async function prepareProfiles({ identityRepo, libraryRepo, profileRequest, artistId, publish }) {
-  if (!profileRequest) return null;
-  const index = await identityRepo.profiles(profileRequest, 2);
-  function match({ id, works, lifetime }) {
+function matcher(index, { identityRepo, libraryRepo, publish }) {
+  return function match({ id, works, lifetime }) {
     if (identityRepo.getArtistLifetime(id) !== lifetime) return;
     if (identityRepo.transaction(() => discoverProfiles(index, identityRepo, libraryRepo, id, works))) {
       publish({ kind: 'identity' });
     }
+  };
+}
+
+export async function refreshPendingProfiles(options) {
+  const { identityRepo, libraryRepo, profileRequest, signal } = options;
+  const index = await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true });
+  if (signal?.aborted) return;
+  const match = matcher(index, options);
+  const verifications = [];
+  for (const id of identityRepo.pendingArtistIds()) {
+    await yieldTurn();
+    if (signal?.aborted) return;
+    const pending = identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending');
+    if (!pending.length) continue;
+    const lifetime = identityRepo.getArtistLifetime(id);
+    const works = await localWorks(libraryRepo.listFiles(id), { pending });
+    match({ id, works, lifetime });
+    const pixiv = pending.filter(row => row.platform === 'P');
+    if (pixiv.length !== 1 || identityRepo.listAccounts(id).some(row => row.platform === 'P')) continue;
+    const linked = index.byAccount('P:' + pixiv[0].account_uid);
+    if (artistRecords(identityRepo, id).some(record => linked.some(row =>
+      row.site === record.platform && row.uid === record.id))) verifications.push(options.revisit(id));
   }
+  await Promise.all(verifications);
+}
+
+export async function prepareProfiles(options) {
+  const { identityRepo, profileRequest, artistId } = options;
+  if (!profileRequest) return null;
+  const index = await identityRepo.profiles(profileRequest, 2, null, { currentOnly: true });
+  const match = matcher(index, options);
   async function complete(pending) {
     if (artistId !== undefined) return;
     await identityRepo.profiles(profileRequest, Infinity, async () => {
-      for (const artist of await pending) match(artist);
+      for (const artist of await pending) {
+        match(artist);
+        await yieldTurn();
+      }
     });
   }
   function read({ platform, id, name }) {

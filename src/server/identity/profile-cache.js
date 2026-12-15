@@ -1,9 +1,21 @@
 import { withTransaction } from '../db.js';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
 import { recordUrlsOf } from '../platform/artist-record-links.js';
 import { outcomeFromResponse } from '../platform/failure.js';
 
 const normalize = name => name.normalize('NFKC').trim().toLowerCase().replace(/ +/g, '_');
+const freshnessCutoff = () => Date.now() - 86400000;
+const RETIRE_BATCH = 500;
+
+async function retireGenerations(db, site, generation, signal) {
+  for (const table of ['artist_profile_key', 'artist_profile']) {
+    const remove = db.prepare(`DELETE FROM ${table} WHERE rowid IN (
+      SELECT rowid FROM ${table} WHERE site=? AND generation<? LIMIT ?)`);
+    while (!signal?.aborted && remove.run(site, generation, RETIRE_BATCH).changes === RETIRE_BATCH) await yieldTurn();
+    if (signal?.aborted) return;
+  }
+}
 
 function keysOf(row) {
   const aliases = Array.isArray(row.other_names) ? row.other_names : String(row.other_names ?? '').split(/[,\n]/);
@@ -33,25 +45,34 @@ function openIndex(db) {
   const insert = db.prepare('INSERT OR IGNORE INTO artist_profile_key VALUES (?,?,?,?,?,?)');
   const find = db.prepare(`SELECT DISTINCT p.site,p.uid,p.name FROM artist_profile_key k
     JOIN artist_profile_sync s USING(site,generation) JOIN artist_profile p USING(site,generation,uid)
-    WHERE k.kind=? AND k.lookup=?`);
+    WHERE k.kind=? AND k.lookup=? AND s.refreshed>=?`);
   const links = db.prepare(`SELECT lookup,raw FROM artist_profile_key JOIN artist_profile_sync USING(site,generation)
-    WHERE site=? AND uid=? AND kind='url'`);
+    WHERE site=? AND uid=? AND kind='url' AND refreshed>=?`);
   return {
-    byName: name => find.all('name', normalize(name)),
-    byAccount: key => find.all('url', key),
-    links: row => links.all(row.site, row.uid),
-    async refresh(site, request, pages) {
+    reader(since = 0) {
+      return {
+        byName: name => find.all('name', normalize(name), since),
+        byAccount: key => find.all('url', key, since),
+        links: row => links.all(row.site, row.uid, since),
+      };
+    },
+    async refresh(site, request, pages, signal) {
       const previous = state.get(site);
-      if (previous?.refreshed > Date.now() - 86400000) return;
+      if (previous?.refreshed >= freshnessCutoff()) {
+        if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal);
+        return;
+      }
       if (previous?.generation && pages !== Infinity) return 'continue';
       const generation = previous?.generation ?? 0;
       let cursor = previous?.cursor ?? '1';
       const limit = site === 'Y' ? 25 : 200;
       for (let count = 0; count < pages; count++) {
+        if (signal?.aborted) return;
         const endpoint = site === 'Y' ? '/artist.json?' : '/artists.json?only=id,name,other_names,urls&search[is_deleted]=false&';
         let rows;
         try {
           const response = await request(site, endpoint + 'limit=' + limit + '&page=' + cursor);
+          if (signal?.aborted) return;
           if (outcomeFromResponse({ headers: {}, ...response }) !== 'ok') return;
           rows = JSON.parse(response.body);
         } catch { return; }
@@ -70,14 +91,15 @@ function openIndex(db) {
           if (!done && !fresh) return false;
           db.prepare('INSERT OR REPLACE INTO artist_profile_sync VALUES (?,?,?,?)')
             .run(site, generation + Number(done), done ? null : next, done ? Date.now() : 0);
-          if (done) {
-            db.prepare('DELETE FROM artist_profile_key WHERE site=? AND generation=?').run(site, generation);
-            db.prepare('DELETE FROM artist_profile WHERE site=? AND generation=?').run(site, generation);
-          }
           return true;
         });
-        if (done || !added) return done ? 'ready' : undefined;
+        if (done) {
+          if (generation) await retireGenerations(db, site, generation + 1, signal);
+          return 'ready';
+        }
+        if (!added) return;
         cursor = next;
+        await yieldTurn();
       }
       return 'continue';
     },
@@ -88,17 +110,24 @@ export function createProfileCache(db) {
   let index;
   let running;
   let remaining = [];
-  return async (request, pages, onReady) => {
+  return async function load(request, pages, onReady, { signal, currentOnly } = {}) {
     index ??= openIndex(db);
-    if (running && !onReady) return index;
+    const reader = index.reader(currentOnly ? freshnessCutoff() : 0);
+    if (running) {
+      if (pages !== Infinity) return reader;
+      await running;
+      if (remaining.length) return load(request, pages, onReady, { signal, currentOnly });
+      await onReady?.();
+      return reader;
+    }
     const sites = onReady ? remaining : ['Y', 'D'];
-    running ??= Promise.all(sites.map(async site => {
-      const result = await index.refresh(site, request, pages);
+    running = Promise.all(sites.map(async site => {
+      const result = await index.refresh(site, request, pages, signal);
       if (result === 'ready') await onReady?.();
       if (result === 'continue') return site;
     })).then(results => { remaining = results.filter(Boolean); })
       .finally(() => { running = null; });
     await running;
-    return index;
+    return reader;
   };
 }

@@ -2,11 +2,12 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urlsplit
+from functools import partial
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
 
 try:
     from gallery_dl import config, extractor, exception
-    import requests
     from gallery_dl.extractor.message import Message
 except ModuleNotFoundError:
     sys.exit(26)
@@ -53,8 +54,15 @@ def configure(engine, query):
     scope = ('extractor', engine.category, engine.subcategory)
     if query.get('proxy'):
         config.set(scope, 'proxy', query['proxy'])
-    config.set(scope, 'timeout', 25)
-    config.set(scope, 'retries', 2)
+    if query.get('verify'):
+        config.set(scope, 'timeout', 15)
+        config.set(scope, 'retries', 0)
+        config.set(scope, 'retries-api', 0)
+        config.set(scope, 'ratelimit', 'abort')
+        config.set(scope, 'limit', 1)
+    else:
+        config.set(scope, 'timeout', 25)
+        config.set(scope, 'retries', 2)
     for key, value in image_options(engine).items():
         config.set(scope, key, value)
     auth = query.get('auth')
@@ -71,77 +79,83 @@ def configure(engine, query):
                 config.set(scope, key, auth[key])
 
 
+def check_probe_response(platform, response, **kwargs):
+    if response.status_code in (401, 403, 429) or response.status_code >= 500:
+        raise exception.HttpError(response=response)
+    if response.status_code != 200:
+        return
+    if platform == 'BILIBILI' and response.json().get('code') == -101:
+        raise exception.AuthenticationError()
+    if platform in ('MISSKEY', 'PAWOO', 'SKEB') and not isinstance(response.json(), list):
+        raise exception.AbortExtraction('Unexpected account response')
+
+
+def has_logout_control(engine):
+    response = engine.request(engine.root + '/', allow_redirects=False)
+    if response.status_code != 200:
+        return False
+    origin = urlsplit(engine.root)
+    controls = []
+
+    def read_control(tag, attributes):
+        if tag in ('a', 'form'):
+            url = dict(attributes).get('href' if tag == 'a' else 'action')
+            if url:
+                target = urlsplit(urljoin(engine.root, url))
+                if target.scheme == origin.scheme and target.netloc == origin.netloc:
+                    controls.append(target.path)
+
+    parser = HTMLParser()
+    parser.handle_starttag = read_control
+    parser.feed(response.text)
+    parser.close()
+    return any(re.search(r'/(?:log[-_]?out|sign[-_]?out)/?$', path, re.I) for path in controls)
+
+
 def verify(query):
     platform = query['platform']
-    auth = query['auth']
-    endpoints = {
-        'TWITTER': 'https://x.com/i/api/1.1/account/settings.json',
-        'BLUESKY': 'https://bsky.social/xrpc/com.atproto.server.createSession',
-        'MISSKEY': 'https://misskey.io/api/i',
-        'PAWOO': 'https://pawoo.net/api/v1/accounts/verify_credentials',
-        'TUMBLR': 'https://api.tumblr.com/v2/user/info',
-        'BILIBILI': 'https://api.bilibili.com/x/web-interface/nav',
-        'WEIBO': 'https://weibo.com/ajax/config/getConfig',
-        'SKEB': 'https://skeb.jp/api/account',
-        'ARTSTATION': 'https://www.artstation.com/users/current.json',
-        'DEVIANTART': 'https://www.deviantart.com/settings/general',
-        'NEWGROUNDS': 'https://www.newgrounds.com/account',
-        'LOFTER': 'https://www.lofter.com/dashboard',
+    targets = {
+        'TWITTER': 'https://x.com/i/bookmarks',
+        'BLUESKY': 'https://bsky.app/profile/artist.test/media',
+        'MISSKEY': 'https://misskey.io/my/favorites',
+        'PAWOO': 'https://pawoo.net/bookmarks',
+        'TUMBLR': 'https://staff.tumblr.com/',
+        'BILIBILI': 'https://space.bilibili.com/1/dynamic',
+        'SKEB': 'https://skeb.jp/following_users',
+        'WEIBO': 'https://weibo.com/u/1',
+        'ARTSTATION': 'https://www.artstation.com/artist',
+        'DEVIANTART': 'https://www.deviantart.com/artist/gallery/all',
+        'NEWGROUNDS': 'https://artist.newgrounds.com/art',
+        'LOFTER': 'https://artist.lofter.com/',
     }
-    session = requests.Session()
-    options = dict(timeout=15, allow_redirects=False)
-    if query.get('proxy'):
-        options['proxies'] = {'https': query['proxy']}
-    if platform in ('TWITTER', 'TUMBLR'):
-        url = 'https://x.com/gallery/media' if platform == 'TWITTER' else 'https://staff.tumblr.com/'
-        engine = extractor.find(url)
-        configure(engine, query)
+    engine = extractor.find(targets[platform])
+    configure(engine, query)
+    try:
         engine.initialize()
+        engine.session.hooks['response'].append(partial(check_probe_response, platform))
         if platform == 'TWITTER':
-            session = engine.session
-            options['headers'] = engine.api.headers
-        else:
-            session = engine.api.session
-    elif platform == 'BLUESKY':
-        options['json'] = dict(identifier=auth['username'], password=auth['password'])
-    elif platform == 'MISSKEY':
-        options['json'] = {'i': auth['access-token']}
-    elif platform in ('PAWOO', 'SKEB'):
-        options['headers'] = {'Authorization': 'Bearer ' + auth['access-token']}
-    else:
-        for name, value in auth['cookies'].items():
-            session.cookies.set(name, value, domain='.' + auth['domain'], secure=True)
-    with session:
-        response = session.request('POST' if 'json' in options else 'GET', endpoints[platform], **options)
-    if response.status_code == 401:
-        return 'lapsed'
-    if response.is_redirect and re.search(r'/(login|signin|sign-in)\b', response.headers['Location']):
-        return 'lapsed'
-    if response.status_code != 200:
-        return 'unknown'
-    if platform in ('NEWGROUNDS', 'DEVIANTART', 'LOFTER'):
-        return 'valid' if re.search(r'/(logout|signout)\b|退出登录', response.text, re.I) else 'unknown'
-    data = response.json()
-    if platform == 'BILIBILI':
-        if data.get('code') == -101 or data.get('data', {}).get('isLogin') is False:
-            return 'lapsed'
-        valid = data.get('data', {}).get('isLogin') is True
-    elif platform == 'WEIBO':
-        profile = data.get('data') or data
-        if profile.get('login') is False or profile.get('uid') in (0, '0'):
-            return 'lapsed'
-        valid = profile.get('uid') or profile.get('user', {}).get('id')
-    elif platform == 'TUMBLR':
-        valid = data.get('response', {}).get('user', {}).get('name')
-    elif platform == 'TWITTER':
-        valid = data.get('screen_name')
-    elif platform == 'BLUESKY':
-        valid = data.get('accessJwt')
-    elif platform == 'SKEB':
-        valid = data.get('id') or data.get('user', {}).get('id')
-    else:
-        valid = data.get('id')
-    return 'valid' if valid else 'unknown'
+            if not engine.cookies_check(engine.cookies_names):
+                return 'lapsed'
+            next(engine.tweets(), None)
+        elif platform == 'BLUESKY':
+            engine.api.authenticate()
+        elif platform == 'BILIBILI':
+            if not engine.api.login_user_id():
+                return 'unknown'
+        elif platform == 'TUMBLR':
+            blog = engine.api.info('staff')
+            if engine.api.api_key or 'followed' not in blog:
+                return 'unknown'
+        elif platform in ('MISSKEY', 'PAWOO', 'SKEB'):
+            stream = {'MISSKEY': 'notes', 'PAWOO': 'statuses', 'SKEB': 'users'}[platform]
+            item = next(getattr(engine, stream)(), None)
+            if item is not None and not isinstance(item, dict):
+                return 'unknown'
+        elif not has_logout_control(engine):
+            return 'unknown'
+        return 'valid'
+    except (exception.GalleryDLException, ValueError) as error:
+        return 'lapsed' if rejected_credential(error) else 'unknown'
 
 
 def emit(engine, query):

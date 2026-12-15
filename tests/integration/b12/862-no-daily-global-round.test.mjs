@@ -30,7 +30,7 @@ test('862 启动只登记一次增量轮，不注册每日全局新一轮定时�
     const nativeInterval = globalThis.setInterval.bind(globalThis);
     const intervals = [];
     globalThis.setInterval = (fn, ms, ...args) => {
-      intervals.push({ ms, stack: new Error().stack });
+      intervals.push({ ms, name: fn.name, stack: new Error().stack });
       return nativeInterval(fn, ms, ...args);
     };
     await import(${JSON.stringify(pathToFileURL(MAIN).href)});
@@ -66,9 +66,11 @@ test('862 启动只登记一次增量轮，不注册每日全局新一轮定时�
   //（account-health/scheduler.js，146/150 的合法职责，非每日全局轮）。
   const ALLOWED = [/backup\/daily\.js/, /account-health\/scheduler\.js/];
   assert.equal(
-    intervals.every((entry) => ALLOWED.some((pattern) => pattern.test(entry.stack))),
+    intervals.every((entry) => ALLOWED.some((pattern) => pattern.test(entry.stack))
+      || (entry.name === 'onHttp2SendPing' && entry.ms === 60000
+        && /undici[\\/]lib[\\/]dispatcher[\\/]client-h2\.js/.test(entry.stack))),
     true,
-    '启动链的周期只来自备份维护与停用探活',
+    '启动链的周期只来自备份维护、停用探活与 HTTP/2 连接保活',
   );
   const db = openDatabase(path.join(dir, 'r275.db'));
   const rounds = db.prepare('SELECT kind, COUNT(*) AS n FROM crawl_round GROUP BY kind').all()

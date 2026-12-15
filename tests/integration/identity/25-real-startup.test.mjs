@@ -143,7 +143,8 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled', 'cross
     if (scenario === 'locked') {
       assert.match(output, /library startup scan failed/);
       assert.equal(output.match(/busy original/g)?.length, 4);
-      assert.equal(state.forward.length, 0);
+      assert.deepEqual(state.forward.map(request => request.path), [base + '/artist.json?limit=25&page=1']);
+      assert.equal(works.size, 0);
       assert.equal(repo.pendingArtistIds().size, 159);
       return;
     }
