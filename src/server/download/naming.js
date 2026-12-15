@@ -3,11 +3,12 @@ import {
   buildYandereFileName, dedupeName, toFolderName,
 } from '../library/naming.js';
 
-export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], ext }) {
+export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], ext, galleryName }) {
   const artist = toFolderName(String(artistName)).localName;
   const pid = String(sourcePid);
   const extension = String(ext).toLowerCase();
-  if (source === 'p') return `${pid} p${pageIndex} ${artist}.${extension}`;
+  if (galleryName) return withExtension(toFolderName(galleryName.join(artist)).localName, extension);
+  if (source === 'p') return `${pid}_p${pageIndex}.${extension}`;
   if (source === 'y') {
     const labels = tags.filter(tag => toFolderName(tag).localName !== artist);
     return buildYandereFileName({ work: pid, tags: [artist, ...labels], ext: extension });

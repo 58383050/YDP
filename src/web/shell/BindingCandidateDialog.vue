@@ -3,9 +3,9 @@
        否认后是否为该账号独立建画师由用户决定。打开本页只读取，不合并、不改身份。 -->
   <NotificationDialog title="账号关联确认" :error="error" @close="$emit('close')">
     <template v-if="identity">
-      <div data-testid="binding-candidate-target">目标画师：{{ identity.artistName }}（#{{ identity.artistId }}）</div>
-      <div data-testid="binding-candidate-account">
-        疑似账号：{{ identity.platform }} · {{ identity.accountUid }} · {{ identity.displayName || '（无显示名）' }}
+      <div v-if="identity.artistId" data-testid="binding-candidate-target">目标画师：<a :href="`#/artist/${identity.artistId}`" target="_blank" rel="noopener noreferrer">{{ identity.artistName }}（#{{ identity.artistId }}）</a></div>
+      <div v-if="identity.accountUid" data-testid="binding-candidate-account">
+        疑似账号：<a v-if="profile" :href="profile" target="_blank" rel="noopener noreferrer">{{ accountLabel }}</a><template v-else>{{ accountLabel }}</template>
       </div>
     </template>
     <div v-if="!candidate && !error" role="status">正在读取关联依据…</div>
@@ -37,6 +37,7 @@
 
 <script>
 import NotificationDialog from './NotificationDialog.vue';
+import { candidateProfile } from '../../shared/artist-profile.js';
 import { fetchBindingCandidate, confirmBindingCandidate, denyBindingCandidate } from './notification-api.js';
 
 const evidenceLabels = Object.freeze({
@@ -62,6 +63,13 @@ export default {
   computed: {
     identity() {
       return this.candidate || this.preview;
+    },
+    profile() {
+      return candidateProfile(this.identity);
+    },
+    accountLabel() {
+      const { platform, accountUid, displayName } = this.identity;
+      return `${platform} · ${accountUid} · ${displayName || '（无显示名）'}`;
     },
     evidenceRows() {
       const rows = new Map();

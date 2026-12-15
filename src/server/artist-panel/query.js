@@ -6,7 +6,9 @@
 // 144/25：优先用已核实主页。Y/D 的数字画师 ID 可直达适配器使用的档案页。
 import { basename } from 'node:path';
 import { statSync } from 'node:fs';
-import { hoverNames, artistDisplayName, searchArtists } from '../identity/names.js';
+import { hoverNames, artistDisplayName, folderChoice, searchArtists } from '../identity/names.js';
+import { artistSites, bindingSources } from '../platform/artist-sites.js';
+import { artistUrl, firstPartyOrigin } from '../platform/firstparty.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
 import { booruArtistUrl, homepageUrl } from '../platform/profile.js';
 import { isMainSource } from '../crawl/source-order.js';
@@ -14,9 +16,16 @@ import { pinyinMatches } from '../search-match.js';
 import { parseIdentifyId } from '../../shared/identify-id.js';
 
 // 已由作品作者核实的 P UID 可用于导航。派生地址不回写绑定证据或健康记录。
-function accountLink(account, platformBaseUrl) {
+function accountLink(account, platformBaseUrl, originOf) {
   const verified = verifiedHomepageUrl(account, platformBaseUrl);
   if (verified) return verified;
+  if (firstPartyOrigin(account.platform)) return artistUrl(account.platform, account.account_uid);
+  if (!isMainSource(account.platform)) {
+    const origin = originOf?.(account.platform);
+    if (!origin) return null;
+    return /^\d+$/.test(account.account_uid) ? booruArtistUrl('Y', account.account_uid, origin)
+      : `${origin}/post?tags=${encodeURIComponent(account.account_uid)}`;
+  }
   if (!/^[1-9]\d*$/.test(account.account_uid)) return null;
   if (account.platform === 'P' && platformBaseUrl && account.binding_origin === 'auto') {
     return homepageUrl('P', account.account_uid, platformBaseUrl);
@@ -35,7 +44,7 @@ function folderModifiedAt(folderPath) {
   }
 }
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, folderPathOf, artistIdsForWork, platformBaseUrl = null } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, originOf, folderPathOf, artistIdsForWork, platformBaseUrl = null } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
@@ -66,17 +75,24 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     }
   }
   const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
-  const rows = repo.listArtists().map((artist) => {
-    const names = hoverNames(repo, artist.id);
-    const bindings = repo.listAccounts(artist.id);
+  const artistsWithBindings = repo.listArtists().map(artist => ({ artist, bindings: repo.listAccounts(artist.id) }));
+  const sites = bindingSources([...(enabledOtherSources ?? []),
+    ...artistsWithBindings.flatMap(({ bindings }) => bindings.map(account => account.platform))]);
+  const byPlatform = new Map(sites.map(site => [site.platform, site]));
+  const sortedOthers = enabledOtherSources && sites.filter(site => enabledOtherSources.includes(site.platform));
+  const badges = new Map(sites.map(site => [site.platform.toLowerCase(), site.badge]));
+  const rows = artistsWithBindings.map(({ artist, bindings }) => {
+    const names = hoverNames(repo, artist.id, bindings);
+    const choice = folderChoice(repo.currentSourceNames(artist.id));
+    const source = choice.source === 'ywiki' ? 'y' : choice.source;
     const folder = needle ? null : folderPathOf?.(artist.id);
     let accounts = bindings.map((account) => ({
       id: account.id,
-      platform: account.platform,
+      ...byPlatform.get(account.platform),
       accountUid: account.account_uid,
       displayName: account.display_name,
       status: account.status,
-      homepageUrl: accountLink(account, platformBaseUrl),
+      homepageUrl: accountLink(account, platformBaseUrl, originOf),
     }));
     if (health !== null) {
       accounts = accounts.map((account) => {
@@ -95,6 +111,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     return {
       artistId: artist.id,
       name: artistDisplayName(repo, artist.id, bindings) ?? (folder ? basename(folder) : null),
+      folderSource: badges.get(source) ?? null,
       // 名称筛选请求只消费命中 ID。目录时间由完整侧栏读取提供。
       ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folder) }),
       status: artist.status,
@@ -106,8 +123,8 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       ...(enabledOtherSources && {
         // G152/F-11：停用账号在界面隐藏；一个来源组内没有可用账号时整组不出现，
         // 否则入口与浮层会保留无按钮的空壳（可见性事实只由 health.state 判定）。
-        otherSources: enabledOtherSources
-          .map((platform) => ({ platform, accounts: accounts.filter((account) => account.platform === platform) }))
+        otherSources: sortedOthers
+          .map(({platform}) => ({ platform, accounts: accounts.filter((account) => account.platform === platform) }))
           .filter((group) => group.accounts.some((account) => account.health?.state !== 'disabled')),
       }),
       // 558：账号待确认状态随画师行显示，不落独立页面。
@@ -134,6 +151,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   }
   return {
     artists,
+    bindingSources: artistSites(enabledOtherSources ?? []),
     counts: { total: rows.length },
     // 474 plan(1) 混排读面（M4）：confirmed 且有证据的社团条目与个人画师同 payload 返回；
     // societies 读面经组合根注入（identity/societies.js#listForPanel，本文件不 import identity/societies）。

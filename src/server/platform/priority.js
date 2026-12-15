@@ -11,6 +11,7 @@
 import { withTransaction } from '../db.js';
 import { sourcePriorityDefaults } from './source-priority-defaults.js';
 import { firstPartyOrigin } from './firstparty.js';
+import { artistSites } from './artist-sites.js';
 
 const DIMENSIONS = Object.keys(sourcePriorityDefaults);
 
@@ -43,16 +44,24 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     return availableSources().filter((source) => !base.includes(source));
   }
 
-  // 76 (1)：新来源登记——默认追加到三条序列队尾。既有适配器状态与既有序位原样保留
-  // （验收通过时适配器行已在册；种子源与重复验收不改变用户已排的位置）。
   function registerNewSource(source) {
     withTransaction(db, () => {
       for (const dimension of DIMENSIONS) {
-        db.prepare(
+        const inserted = db.prepare(
           `INSERT INTO source_priority (dimension, source, position)
            SELECT ?, ?, COALESCE(MAX(position), -1) + 1 FROM source_priority WHERE dimension = ?
            ON CONFLICT (dimension, source) DO NOTHING`,
         ).run(dimension, source, dimension);
+        if (dimension === 'image' && inserted.changes && firstPartyOrigin(source)) {
+          const current = orderFor(dimension);
+          current.pop();
+          const order = artistSites(current);
+          const index = current.findIndex(key => order.indexOf(key) > order.indexOf(source));
+          if (index >= 0) {
+            current.splice(index, 0, source);
+            writeOrder(dimension, current);
+          }
+        }
       }
       const origin = firstPartyOrigin(source);
       db.prepare(

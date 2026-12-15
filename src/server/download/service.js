@@ -16,7 +16,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 // 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
 // 验收能通过的下载 URL 必然也能被正式链命名与落盘。
 export function downloadPlanOf({
-  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null, extension,
+  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null, extension, galleryName,
 }) {
   const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
   const ext = extension ?? extensionOfUrl(url);
@@ -24,6 +24,7 @@ export function downloadPlanOf({
   const fileName = downloadFileName({
     source: site,
     host: downloadHostOf(url),
+    galleryName,
     sourcePid,
     pageIndex,
     artistName,
@@ -148,16 +149,18 @@ export function createDownloadUnitService({
     if (resolved.deferred) return resolved;
     // 单页卡（pageKey 缺省）沿用页 0 口径；具名页由 page-key 唯一解释。
     const pageIndex = pageIndexOf(card.pageKey) ?? 0;
+    const artistFolder = libraryRepo.getFolder(resolved.artistId)?.rel_path;
     const plan = downloadPlanOf({
       url: resolved.url,
       extension: resolved.extension,
       source: resolved.source ?? null,
       sourcePid: resolved.sourcePid,
-      artistName: resolved.artistName,
+      artistName: resolved.galleryName && artistFolder ? path.basename(artistFolder) : resolved.artistName,
+      galleryName: resolved.galleryName,
       tags: resolved.tags ?? [],
       pageIndex,
       tier: card.tier,
-      folder: archiveFolderOf(card) ?? libraryRepo.getFolder(resolved.artistId)?.rel_path,
+      folder: archiveFolderOf(card) ?? artistFolder,
     });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,

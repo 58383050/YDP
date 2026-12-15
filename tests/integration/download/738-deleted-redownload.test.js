@@ -26,7 +26,7 @@ test('738 外部删除→已删除；主动重下成功→已下载并清除删�
     repo: f.library.repo,
     pathConfig: { root: () => f.libraryRoot },
   });
-  const relPath = '画师甲/8001 p0 画师甲.jpg';
+  const relPath = '画师甲/8001_p0.jpg';
   const abs = path.join(f.libraryRoot, relPath);
 
   f.service.start();

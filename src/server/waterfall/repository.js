@@ -23,6 +23,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 同站点的 source_pid 全等、页码与卡片页号一致才算同一张卡的事实。跨站同号作品互不冒充。
   // D 站下载名保留 D_ 前缀（download/naming.js），平台 source_pid 不带前缀；仅在匹配前归一一次。
   function fileBelongsToCard(file, sources, pageIndex) {
+    if (file.versionId != null && sources.some(version => version.id === file.versionId)) return true;
     const identity = parseFileIdentity(file.rel_path.split('/').pop());
     if (!identity) return false;
     const site = identity.source;

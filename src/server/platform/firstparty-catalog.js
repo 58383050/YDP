@@ -91,6 +91,7 @@ async function readWorks(source, request, rows) {
     const tags = row.tags ?? row.hashtags;
     works.set(sourcePid, {sourcePid, accountUid, artistName: String(name ?? '').trim() || accountUid,
       originUrl: work.url, fileUrl: row.file_url, extension, width: size.width, height: size.height,
+      galleryName: row.galleryName,
       postedAt: Number.isFinite(date) ? date : null,
       tags: Array.isArray(tags) ? tags.map(tag => tag?.name ?? tag).filter(tag => typeof tag === 'string') : undefined});
   }

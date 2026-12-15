@@ -3,7 +3,7 @@ import { createSiteQueue } from '../platform/site-queue.js';
 // 失败只跳过当前画师；成功后经已注入的 publish 发 panel-changed，前端 refreshed GET /artist-panel。
 // 存在性闸按来源判定：每个来源的样本各自解析、各自过闸；跨来源混合不是冲突，同站多 UID／多名才不确定。
 import { parseFileIdentity } from '../library/naming.js';
-import { resolveStandardName } from '../identity/names.js';
+import { folderChoice } from '../identity/names.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 
 const WORKS_PER_SOURCE = 2;
@@ -13,7 +13,8 @@ function representativeWorks(library, artistId) {
   for (const file of library.repo.listFiles(artistId)) {
     // 只有盘上实际存在的文件可作改名样本；已移走的历史行不驱动反查与改名。
     if (!file.present) continue;
-    const identity = parseFileIdentity(file.rel_path.split('/').pop());
+    const identity = file.versionId != null ? library.repo.versionIdentity(file.versionId)
+      : parseFileIdentity(file.rel_path.split('/').pop());
     if (!identity || !identity.sourcePid) continue;
     const list = perSource.get(identity.source) ?? [];
     if (list.length >= WORKS_PER_SOURCE) continue;
@@ -153,8 +154,7 @@ function standardName(verdicts, identityRepo, artistId) {
   }
   const wiki = identityRepo.currentSourceNames?.(artistId)?.ywiki;
   if (wiki) snapshot.ywiki = wiki;
-  const chosen = resolveStandardName(snapshot, identityRepo.nameSourceOrder());
-  return { name: chosen.name, source: chosen.source };
+  return folderChoice(snapshot);
 }
 
 export function createStartupArtistRename({

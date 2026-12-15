@@ -2,7 +2,7 @@
 // 只经 identity/repository.js 写表；本文件不做绑定判定。
 import { requireAccount, requireName } from './account-guard.js';
 import { nameKeys, defaultArtistSources } from './source-names.js';
-import { firstPartyOrigin } from '../platform/firstparty.js';
+import { artistSites } from '../platform/artist-sites.js';
 
 // 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
 const RENAME_EVENT = 'artist_renamed';
@@ -15,8 +15,12 @@ export function resolveStandardName(names = {}, order = defaultArtistSources) {
   return { name: null, source: null };
 }
 
+export function folderChoice(names) {
+  return resolveStandardName(names, artistSites(Object.keys(names).map(key => key.toUpperCase())));
+}
+
 export function archiveArtistName(repo, artistId) {
-  return resolveStandardName(repo.currentSourceNames(artistId), []).name ?? repo.currentName(artistId);
+  return folderChoice(repo.currentSourceNames(artistId)).name ?? repo.currentName(artistId);
 }
 
 // 只补展示读值，不重算或写回 current。缺来源记录的历史绑定可从账号显示名补齐。
@@ -47,7 +51,7 @@ export function syncBoundName(repo, artistId, platform) {
     recomputeStandardName(repo, artistId);
   } else if (previous && !previous.y && [null, previous.p, previous.d].includes(repo.currentName(artistId))) {
     recomputeStandardName(repo, artistId);
-  } else if (firstPartyOrigin(platform)) {
+  } else if (platform !== 'P' && platform !== 'D' && repo.nameSourceOrder().includes(platform)) {
     initializeStandardName(repo, artistId);
   }
 }
@@ -158,13 +162,13 @@ export function restoreAlias(repo, nameId) {
 }
 
 // 564：悬停显示全部曾用名与其他平台名；曾用名取自别名表，平台名取自绑定表；空值不入结果。
-export function hoverNames(repo, artistId) {
+export function hoverNames(repo, artistId, accounts = repo.listAccounts(artistId)) {
   const formerNames = repo
     .listNames(artistId)
     .filter((n) => n.kind === 'former' && !n.is_falsified)
     .map((n) => n.name);
   const platformNames = [];
-  for (const account of repo.listAccounts(artistId)) {
+  for (const account of accounts) {
     if (account.display_name && !platformNames.includes(account.display_name)) {
       platformNames.push(account.display_name);
     }

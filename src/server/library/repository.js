@@ -4,8 +4,11 @@
 import { withTransaction } from '../db.js';
 import path from 'node:path';
 import { parseFileIdentity } from './naming.js';
+import { createVersions, versionFacts } from '../platform/works/versions.js';
+import { pageIndexOf } from '../platform/page-key.js';
 
 export function createLibraryRepository(db) {
+  const versions = createVersions(db);
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
@@ -111,6 +114,12 @@ export function createLibraryRepository(db) {
                 version_id AS versionId
            FROM local_file ORDER BY id`,
       );
+    },
+    versionIdentity(versionId) {
+      const version = versions.getVersion(versionId);
+      if (!version) return null;
+      const { source, sourcePid, pageKey } = versionFacts(version);
+      return { source, sourcePid, pageIndex: pageIndexOf(pageKey) };
     },
     artistIdsForWork({ source, id }) {
       const rows = db.prepare(

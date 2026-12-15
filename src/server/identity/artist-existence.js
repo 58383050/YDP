@@ -37,7 +37,7 @@ async function checkPixivArtist({ uid, getJson }) {
 }
 
 async function checkNamedArtist({ platform, name, getJson }) {
-  const path = platform === 'Y'
+  const path = platform !== 'D'
     ? `/artist.json?name=${encodeURIComponent(name)}`
     : `/artists.json?search[name]=${encodeURIComponent(name)}`;
   const res = await getJson(path);

@@ -3,15 +3,28 @@ import assert from 'node:assert/strict';
 import Vue from 'vue/dist/vue.common.js';
 import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 import { loadB03Sfc } from './_sfc.mjs';
+import { bindingSources } from '../../../src/server/platform/artist-sites.js';
+import { uidMatchIds } from '../../../src/web/artist-panel/panel-model.js';
 
 const Buttons = Vue.extend(loadB03Sfc('artist-panel/SourceButtons.vue', { tokens }));
 
 function accountsFor(platforms) {
+  const sites = bindingSources(platforms.map(key => key.toUpperCase()));
   return platforms.map((platform, id) => ({
+    ...sites.find(site => site.platform === platform.toUpperCase()),
     id, platform, displayName: String(id), homepageUrl: 'https://example.org/' + id,
     health: { state: 'active', faults: [] },
   }));
 }
+
+test('119 real site badges sort by group, preserve same-platform numbering and address distinct UIDs', () => {
+  const accounts = accountsFor(['S','K','TUMBLR','TWITTER','PAWOO','SKEB','P','TWITTER','D','Y']);
+  const row = new Buttons({ propsData: { accounts, mode: 'row' } });
+  assert.deepEqual(row.visibleAccounts.map(item => item.label), ['P','Y','D','TW1','TW2','SK','PA','TU','K','S']);
+  const artists = accounts.map(account => ({artistId:account.id, accounts:[{...account,accountUid:'31'}]}));
+  assert.deepEqual([...uidMatchIds(artists,'TW:31')],[3,7]);
+  assert.deepEqual([...uidMatchIds(artists,'P:31')],[6]);
+});
 
 test('119 画师行按 P/Y/D 展示，独立账号列表与输入保持读取顺序', () => {
   const accounts = accountsFor(['Y', 'P', 'D']);

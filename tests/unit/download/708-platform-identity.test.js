@@ -12,7 +12,7 @@ test('708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混�
   });
   const res = await f.service.requestCard({ workId: 1, pageKey: 'p0' });
   assert.equal(res.created, true);
-  assert.equal(res.task.target_rel_path, 'a1/900 p0 a1.png');
+  assert.equal(res.task.target_rel_path, 'a1/900_p0.png');
   assert.equal(res.task.work_id, 1);
 });
 

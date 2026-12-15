@@ -108,6 +108,13 @@ export function rotationSidecarOf(fileName) {
 // 旋转记录边车不是图片，返回 null，由调用方按「随图片改名」单独处理。
 export function parseImageName(fileName, knownArtists) {
   if (isRotationSidecar(fileName)) return null;
+  const pixiv = /^(\d+)_p(\d+)(?:-\d+)?\.([a-z0-9]+)$/i.exec(fileName);
+  if (pixiv) return { work: pixiv[1], page: Number(pixiv[2]), artist: null, ext: pixiv[3], gallery: true };
+  const booru = /^(yandere|danbooru|konachan|sakugabooru)_(\d+)_.+\.([a-z0-9]+)$/i.exec(fileName);
+  if (booru) {
+    const source = { yandere: 'Y', danbooru: 'D', konachan: 'K', sakugabooru: 'S' }[booru[1].toLowerCase()];
+    return { source, work: `${source}_${booru[2]}`, page: null, artist: null, ext: booru[3], gallery: true };
+  }
   const y = YANDERE_PREFIX.exec(fileName);
   if (y) {
     const [, work, rest, ext] = y;
@@ -190,6 +197,7 @@ export function replaceArtistName(fileName, { oldNames = [], standardName }) {
   const parsed = parseImageName(fileName, olds);
   if (!parsed) return null;
 
+  if (parsed.gallery) return null;
   if (parsed.host === 'yande.re') {
     // Y 文法：画师名是标签之一；合法标签即使带 -N 也不能按去重后缀猜身份。
     // 旧名只存在于目录、标签表未带旧名时，按目录身份把标准名补进标签表首位。

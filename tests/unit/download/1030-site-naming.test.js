@@ -17,7 +17,7 @@ test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_
 
   assert.equal(
     downloadFileName({ source: 'p', sourcePid: 810001, pageIndex: 0, artistName: '画师甲', ext: 'jpg' }),
-    '810001 p0 画师甲.jpg',
+    '810001_p0.jpg',
   );
   assert.equal(
     downloadFileName({ source: 'y', sourcePid: 810002, pageIndex: 0, artistName: '画师甲', ext: 'jpg' }),
@@ -31,7 +31,7 @@ test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_
   const f = downloadFixture(t);
   const requestAs = (input) => f.controls.request(request(input));
   const cases = [
-    { workId: 1, sourcePid: '810001', pageKey: 'p0', url: pixivUrl, targetRelPath: '画师甲/810001 p0 画师甲.jpg' },
+    { workId: 1, sourcePid: '810001', pageKey: 'p0', url: pixivUrl, targetRelPath: '画师甲/810001_p0.jpg' },
     { workId: 2, sourcePid: '810002', url: yandereUrl, targetRelPath: '画师甲/yande.re 810002 画师甲.jpg' },
     { workId: 3, sourcePid: '810003', url: danbooruUrl, targetRelPath: '画师甲/D_810003 画师甲.jpg' },
   ];

@@ -52,6 +52,20 @@ test('710 目标路径异键、图库他处同内容：不重复下载，已下�
 const SCAN_REL = '画师甲/910 p0 画师甲.jpg';
 const SCAN_BYTES = Buffer.from('scan-imported-original-v1');
 
+test('710 gallery defaults survive scan and opaque downloaded names use the registered version', async context => {
+  const fixture = downloadIntegrationFixture(context);
+  const { library, db } = fixture;
+  makeFolder(fixture.libraryRoot, '画师甲', { '910_p0.jpg': SCAN_BYTES, '123_1.jpg': SCAN_BYTES, 'unknown.jpg': SCAN_BYTES });
+  const { workId } = createAdmission(db).admitSourceRecord({source:'TWITTER', sourcePid:'123!1', resolution:'1800x800'}, {now:1});
+  const version = db.prepare('SELECT id FROM work_version WHERE work_id=?').get(workId);
+  library.repo.upsertFolder({ artistId:1, relPath:'画师甲' });
+  library.repo.upsertFile({artistId:1,relPath:'画师甲/123_1.jpg',owned:1,contentKey:md5(SCAN_BYTES),versionId:version.id});
+  const scan = await library.scanner.scan();
+  assert.deepEqual(scan.updated, ['画师甲/123_1.jpg','画师甲/910_p0.jpg']);
+  assert.deepEqual(scan.unattributed, ['画师甲/unknown.jpg']);
+  assert.equal(library.repo.getFile(1,'画师甲/123_1.jpg').versionId, version.id);
+});
+
 function seedReleased(crawlRepo, roundId, { source, workId }) {
   const row = crawlRepo.recordWork({
     roundId, source, workId, artistId: 1, releaseState: 'candidate', now: 1700000000000,

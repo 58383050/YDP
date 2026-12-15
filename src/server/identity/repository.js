@@ -17,14 +17,17 @@ const IDENTIFICATION_STARTED = 'artist_identification_started';
 const SEARCH_IDENTIFICATION = `EXISTS (SELECT 1 FROM identity_event e
   WHERE e.kind = '${IDENTIFICATION_STARTED}' AND e.subject = 'artist:' || a.id)`;
 
-function catalogTagOf(evidence) {
-  return evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
+function catalogTagOf(evidence, platform, uid, name) {
+  const tag = evidence.find((item) => item?.kind === 'catalog_tag')?.tag;
+  if (tag || !name || !/^\d+$/.test(uid) || ['P','D','Y'].includes(platform) || firstPartyOrigin(platform)) return tag;
+  return name;
 }
 
 function toAccount(row) {
   if (!row) return null;
   const bindingEvidence = JSON.parse(row.bindingEvidence);
-  return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag: catalogTagOf(bindingEvidence) };
+  const catalogTag = catalogTagOf(bindingEvidence, row.platform, row.account_uid, row.display_name);
+  return { ...row, accountUid: row.account_uid, bindingEvidence, catalogTag };
 }
 
 export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded } = {}) {
@@ -163,7 +166,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       // 组合根注入；绑定语义唯一实现点 identity/binding.js 的 writeBinding 是本函数唯一调用方，
       // 故触发面＝绑定写入面，无第二事实表示。回调只读事实、不得同步写库（事务内只调度异步作业）。
       if (onAccountAdded) {
-        const catalogTag = catalogTagOf(evidence);
+        const catalogTag = catalogTagOf(evidence, platform, accountUid, displayName);
         onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
       }
       return Number(info.lastInsertRowid);

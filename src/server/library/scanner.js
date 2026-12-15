@@ -36,9 +36,8 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     }
   }
 
-  async function verifyFile(root, folder, relPath, parsed, before, assertRoot) {
+  async function verifyFile(root, folder, relPath, identity, before, assertRoot) {
     const { artist_id: artistId, rel_path: folderName } = folder;
-    const identity = identityOf(parsed);
     const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
     const bytes = await readOriginal(path.join(root, relPath), assertRoot);
     assertRoot();
@@ -73,9 +72,11 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       if (isRotationSidecar(name)) continue;
       const relPath = rel(relDir, name);
       const parsed = parseImageName(name, knownArtists);
+      const before = repo.getFile(artistId, relPath);
+      const identity = before?.versionId != null ? repo.versionIdentity(before.versionId) : identityOf(parsed);
       // 573：无法可靠归属的图片 → 不记录、不移动、不改名、不入瀑布流，只进人工核对清单。
       // 非图片元数据文件（如 _name_history.md）不列入。
-      if (parsed === null) {
+      if (!identity) {
         if (isImageFileName(name)) result.unattributed.push(relPath);
         continue;
       }
@@ -83,15 +84,13 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       // 子目录是按名分组的容器，不是画师身份，故子目录内文件仍与画师目录名比对。
       // Y 文法（1030）：画师名是标签之一——有标签时按标签表核对画师/目录一致性（O-04 收敛）；
       // 无标签时文件名不含画师信息、目录名承载归属，不构成矛盾。P/D 文法：画师名是独立段，按 artist 段核对。
-      const isYanderePrefixed = parsed.host === 'yande.re';
-      const matchesFolder = isYanderePrefixed || parsed.artist === folderName;
+      const matchesFolder = !parsed || parsed.gallery || parsed.host === 'yande.re' || parsed.artist === folderName;
       if (!matchesFolder) {
         result.unattributed.push(relPath);
         continue;
       }
-      const before = repo.getFile(artistId, relPath);
       const verify = async () => {
-        const key = await verifyFile(root, folder, relPath, parsed, before, assertRoot);
+        const key = await verifyFile(root, folder, relPath, identity, before, assertRoot);
         if (key !== undefined) result.updated.push(relPath);
         return key;
       };

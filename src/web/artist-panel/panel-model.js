@@ -5,9 +5,9 @@
 
 import { parseIdentifyId } from '../../shared/identify-id.js';
 
-// UID 输入允许带单字母平台前缀（P:123 / Y/123），不带前缀时按账号 UID 等值匹配；
+// UID 输入允许带站点缩写（P:123 / TW/123），不带前缀时按账号 UID 等值匹配；
 // 两种形态都只与已入库账号记录做等值比较（不模糊、不推断平台）。
-const UID_QUERY = /^([A-Za-z])[:/](.+)$/;
+const UID_QUERY = /^([A-Za-z]{1,2})[:/](.+)$/;
 
 export function uidMatchIds(artists, text) {
   const found = new Set();
@@ -20,7 +20,7 @@ export function uidMatchIds(artists, text) {
   for (const row of artists) {
     for (const account of row.accounts ?? []) {
       if (account.accountUid !== uid) continue;
-      if (platform !== null && String(account.platform).charAt(0).toLowerCase() !== platform) continue;
+      if (platform !== null && (account.badge ?? account.platform).toLowerCase() !== platform) continue;
       found.add(row.artistId);
     }
   }

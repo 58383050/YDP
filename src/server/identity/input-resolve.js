@@ -267,7 +267,7 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
 // Y/D 作品号：Y 取 include_tags 标签类型表里的 artist 条目；D 取 tag_string_artist。
 async function resolveNamedWork(platform, workId, client, verification) {
   if (!client) return UNCERTAIN;
-  if (platform === 'Y') {
+  if (platform !== 'D') {
     const res = await requestMetadata(verification, (options) =>
       client.fetchPostTags({ id: workId, ...options, ...(verification && { verifyId: true }) }));
     if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
@@ -297,7 +297,7 @@ async function resolveNamedWork(platform, workId, client, verification) {
 // Y/D 作者标签：按名字精确匹配画师记录；标签页是该站点的画师归属面。
 async function resolveNamedArtist(platform, name, client) {
   if (!client) return UNCERTAIN;
-  const evidenceUrl = platform === 'Y'
+  const evidenceUrl = platform !== 'D'
     ? `${client.origin}/post?tags=${encodeURIComponent(name)}`
     : `${client.origin}/posts?tags=${encodeURIComponent(name)}`;
   return resolveNames({ platform, names: [name], client, evidenceUrl });
@@ -308,7 +308,8 @@ export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor
     const url = asCandidateUrl(input.url);
     const submitted = parseHomepageUrl(url.href, baseUrl || url.origin);
     if (submitted === null) {
-      const reference = artistTagLinkOf(url) ?? workLinkOf(url.href);
+      const instance = clientFor?.moeSourceOf?.(url.origin);
+      const reference = artistTagLinkOf(url, instance) ?? workLinkOf(url.href, instance);
       if (reference !== null) return resolveReference(reference, clientFor, input);
     }
     return resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet });

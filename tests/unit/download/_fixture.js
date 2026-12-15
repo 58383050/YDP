@@ -143,7 +143,7 @@ export function request(overrides = {}) {
     pageIndex: 0,
     ext: 'jpg',
     url: 'https://example.test/144510338.jpg',
-    targetRelPath: '画师甲/144510338 p0 画师甲.jpg',
+    targetRelPath: '画师甲/144510338_p0.jpg',
     ...overrides,
   };
 }
@@ -152,12 +152,12 @@ function normalizeUnit(input) {
   const source = downloadSourceOf(input.url);
   const ext = input.ext ?? 'jpg';
   if (source != null) return input;
-  const page = input.pageKey ? ` ${input.pageKey}` : '';
+  const page = input.pageKey || `p${input.pageIndex ?? 0}`;
   return {
     ...input,
     url: `https://i.pximg.net/img-original/img/2024/01/01/00/00/00/${input.workId}_p${input.pageIndex ?? 0}.${ext}`,
     ext,
-    targetRelPath: `画师甲/${input.workId}${page} p0 画师甲.jpg`,
+    targetRelPath: `画师甲/${input.workId}_${page}.${ext}`,
   };
 }
 
@@ -166,7 +166,7 @@ function cardOf(unit) {
   const fileName = slash >= 0 ? String(unit.targetRelPath).slice(slash + 1) : String(unit.targetRelPath ?? '');
   const yande = /^yande\.re\s+(\S+)/.exec(fileName);
   const danbooru = /^D_(\S+)/.exec(fileName);
-  const pixiv = /^(\d+)\s+p(\d+)\s+/.exec(fileName);
+  const pixiv = /^(\d+)[_ ]p(\d+)[. ]/.exec(fileName);
   const sourcePid = String(
     unit.sourcePid ?? (yande ? yande[1] : danbooru ? danbooru[1] : pixiv ? pixiv[1] : unit.workId),
   );

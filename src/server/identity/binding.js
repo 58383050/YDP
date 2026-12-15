@@ -5,6 +5,7 @@ import { badRequest } from '../errors.js';
 import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';
 import { initializeStandardName, renamePlatformAccount, syncBoundName } from './names.js';
 import { detectConflicts } from './conflicts.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 // [选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：
 // 只有平台主页互链类证据视为强证据，其余（名称相似、同名等）一律弱证据。
@@ -93,7 +94,7 @@ function normalizeBindingInput({ artistId, platform, accountUid, displayName }) 
     artistId,
     platform,
     accountUid,
-    displayName: displayName === null || displayName === undefined ? '' : String(displayName),
+    displayName: String(displayName ?? '').trim() || (firstPartyOrigin(platform) ? accountUid : ''),
   };
 }
 

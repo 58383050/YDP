@@ -48,6 +48,7 @@
         @touchend="endLongPress"
         @touchcancel="endLongPress"
       >{{ entry.name }}</button>
+      <span v-if="folderSource" class="artist-row__date" title="文件夹名称来源" data-testid="folder-source">{{ folderSource }}</span>
       <span class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>
       <RowStatus
         :tasks="tasks"
@@ -135,6 +136,9 @@ export default {
     return { nameFocus: false, longPressReveal: false, namesOpen: false };
   },
   computed: {
+    folderSource() {
+      return this.entry.folderSource;
+    },
     tasks() {
       return this.entry.tasks ?? [];
     },
@@ -290,6 +294,7 @@ export default {
 }
 .artist-row__sources {
   display: flex;
+  max-width: 100%;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--ap-gap);

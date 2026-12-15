@@ -35,5 +35,5 @@ test('809 复合身份校验：清单外身份整批 400 不入队；清单内�
   const task8703 = f.repo.listTasks().find((task) => task.work_id === 8703);
   assert.equal(task8703.tier, 3);
   assert.equal(task8703.angle, 90);
-  assert.equal(task8703.target_rel_path, '画师甲/3/8703 p0 画师甲.png');
+  assert.equal(task8703.target_rel_path, '画师甲/3/8703_p0.png');
 });

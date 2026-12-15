@@ -9,6 +9,7 @@ import { createKonachanClient, fixedOriginFor } from '../platform/adapters/konac
 import { createGalleryCatalog } from '../platform/gallery-catalog.js';
 import { extractGallery } from '../platform/gallery-process.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
+import { artistSites } from '../platform/artist-sites.js';
 import { loadLocalCredentialKey } from '../credential-key.js';
 import { createAccountRepository } from '../platform/accounts/repository.js';
 import { createGalleryAccounts } from '../platform/accounts/gallery-accounts.js';
@@ -60,11 +61,20 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
     return client;
   }
   clientFor.originOf = originOf;
+  clientFor.moeSourceOf = origin => {
+    const matches = db.prepare("SELECT source FROM source_adapter WHERE state = 'active' AND target_domain = ?")
+      .all(origin).filter(({source}) => !['P','D','Y'].includes(source) && !firstPartyOrigin(source) && originOf(source) === origin);
+    return matches.length === 1 ? matches[0].source : null;
+  };
   clientFor.isActive = isActive;
   return clientFor;
 }
 
 // seq 60 (2)：已关闭的未来新图源不再进入后续来源发现/抓取枚举；基础 P/Y/D 不提供关闭入口。
 export function activeAccountsOf(repo, isActive) {
-  return (artistId) => repo.listAccounts(artistId).filter((account) => isActive(account.platform));
+  return artistId => {
+    const accounts = repo.listAccounts(artistId).filter(account => isActive(account.platform));
+    const order = artistSites(accounts.map(account => account.platform));
+    return accounts.sort((left, right) => order.indexOf(left.platform) - order.indexOf(right.platform));
+  };
 }

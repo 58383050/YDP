@@ -1,5 +1,4 @@
 // R-08 名字反查的唯一生产编排：作品号 → 三站当前名。
-// 标准名由调用方按 YWiki>Y>D>P 统一求解。
 // 本文件不直接 import 适配器工厂，全部经 clientFor(source) 注入；不接旧名搜索。
 // 本次反查获授的端口只在结果顶层 `port` 表示一次；P 的严格判定在反查内发一次。
 import { resolveWorkArtist } from './work-artist.js';

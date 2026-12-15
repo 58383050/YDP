@@ -60,9 +60,7 @@
       <form class="source-modal__form" data-testid="source-manager-form" @submit.prevent="add">
         <span class="source-modal__label">新增来源</span>
         <select v-model="form.platform" class="source-modal__input" data-testid="source-manager-new-platform" aria-label="平台">
-          <option value="P">P</option>
-          <option value="Y">Y</option>
-          <option value="D">D</option>
+          <option v-for="site in platforms" :key="site" :value="site">{{ site }}</option>
         </select>
         <input v-model.trim="form.accountUid" class="source-modal__input" data-testid="source-manager-new-uid" placeholder="稳定账号 UID" aria-label="稳定账号 UID" />
         <input v-model.trim="form.displayName" class="source-modal__input" data-testid="source-manager-new-name" placeholder="显示名（可选）" aria-label="显示名" />
@@ -94,6 +92,9 @@ export default {
     return { form: { platform: 'P', accountUid: '', displayName: '' }, editingId: null, editingName: '', busy: false, error: '' };
   },
   computed: {
+    platforms() {
+      return this.panel.bindingSources;
+    },
     row() {
       return (this.panel.artists ?? []).find((artist) => artist.artistId === this.artistId) ?? null;
     },

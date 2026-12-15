@@ -93,14 +93,14 @@ test('594 Bluesky blob carries image extension and verified name through card re
   let calls = 0;
   const clients = createPlatformClientFactory(db,async function* () {
     calls++;
-    yield {post_id:'3abc',author:{handle:'art.test'},num:1,file_url:url,extension:'jpeg'};
+    yield {post_id:'3abc',author:{handle:'art.test'},num:1,file_url:url,extension:'jpeg',galleryName:['2026-12-01T00:00:00_3abc_1.jpeg']};
   });
   const sources = [{source:'BLUESKY',sourcePid:'art.test~3abc!1'}];
   const resolve = createCardResolver({cardOf:()=>({artistId,sources}),clients,
     artistNameOf:id=>archiveArtistName(repo,id),priority:createPriorityResolver(db)});
   const image = await resolve({workId:1});
   assert.equal(image.url,url);
-  assert.equal(downloadPlanOf(image).targetRelPath,'Wiki_Artist/BLUESKY_art.test~3abc!1 Wiki_Artist.jpeg');
+  assert.equal(downloadPlanOf(image).targetRelPath,'Wiki_Artist/2026-12-01T00_00_00_3abc_1.jpeg');
   db.prepare(`UPDATE source_adapter SET state='disabled' WHERE source='BLUESKY'`).run();
   assert.deepEqual(await resolve({workId:1}),{deferred:true});
   assert.equal(calls,1);

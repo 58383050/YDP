@@ -84,12 +84,7 @@ const TYPE_LABEL = {
 const HOME_TITLE = '主页地址待平台核实';
 
 // G126/G529：画师行的按钮次序独立于图片、标签和名称的来源优先级。
-const ROW_ORDER = ['P', 'Y', 'D'];
-const letterOf = (platform) => String(platform).trim().charAt(0).toUpperCase();
-function rowRank(account) {
-  const index = ROW_ORDER.indexOf(letterOf(account.platform));
-  return index < 0 ? ROW_ORDER.length : index;
-}
+const letterOf = account => account.badge ?? account.platform.trim().toUpperCase();
 
 // seq 119：同一画师同一平台多个已确认独立账号，用平台字母＋稳定顺序编号（P1/P2、Y1/Y2、D1/D2），
 // 单账号保持原字母（不强加 1）。顺序＝读取面给出的账号记录顺序（身份域 ORDER BY id，稳定）。
@@ -97,13 +92,13 @@ function rowRank(account) {
 export function sourceLabels(accounts) {
   const counts = new Map();
   for (const account of accounts) {
-    const letter = letterOf(account.platform);
+    const letter = letterOf(account);
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
   }
   const seen = new Map();
   const labels = new Map();
   for (const account of accounts) {
-    const letter = letterOf(account.platform);
+    const letter = letterOf(account);
     if (counts.get(letter) > 1) {
       const n = (seen.get(letter) ?? 0) + 1;
       seen.set(letter, n);
@@ -156,7 +151,7 @@ export default {
     viewModels() {
       // 稳定排序保留同平台的读取顺序，与 sourceLabels 的编号一致。
       const accounts = this.mode === 'row'
-        ? this.accounts.slice().sort((a, b) => rowRank(a) - rowRank(b))
+        ? this.accounts.slice().sort((left, right) => left.rank - right.rank)
         : this.accounts;
       return accounts.map((a) => this.toViewModel(a));
     },
@@ -273,6 +268,7 @@ export default {
 }
 .source-buttons[data-mode='row'] {
   padding: 0;
+  max-width: 100%;
 }
 .source-buttons[data-mode='row'] .source-buttons__row {
   padding: 0;

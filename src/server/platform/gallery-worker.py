@@ -7,7 +7,7 @@ from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 try:
-    from gallery_dl import config, extractor, exception
+    from gallery_dl import config, extractor, exception, formatter
     from gallery_dl.extractor.message import Message
 except ModuleNotFoundError:
     sys.exit(26)
@@ -158,6 +158,11 @@ def verify(query):
         return 'lapsed' if rejected_credential(error) else 'unknown'
 
 
+def gallery_name(engine, metadata):
+    values = dict(metadata, category=engine.category, subcategory=engine.subcategory)
+    return [formatter.parse(part).format_map(values) for part in engine.filename_fmt.split('{blog_name}')]
+
+
 def emit(engine, query):
     configure(engine, query)
     for kind, url, metadata in engine:
@@ -171,6 +176,7 @@ def emit(engine, query):
         if kind != Message.Url:
             raise ValueError('unresolved extractor message')
         row = json_value(metadata)
+        row['galleryName'] = gallery_name(engine, metadata)
         row['file_url'] = url
         print(json.dumps(row, default=str, ensure_ascii=True))
     if engine.status:

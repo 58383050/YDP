@@ -190,6 +190,7 @@ export function createRoutes(services, hooks) {
       repo, health: health.repo, stream, societies,
       platformBaseUrl: services.identifyBaseUrl,
       crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
       folderPathOf: (artistId) => {
         const folder = library.repo.getFolder(artistId);

@@ -19,7 +19,7 @@ test('REQ-D019-1/4 + 738 带 tier 与 angle 请求落盘至画师/<tier>/ 并写
 
   const res = await f.service.requestCard({ workId: 8001, pageKey: 'p0', tier: 3, angle: 90 });
   assert.equal(res.created, true);
-  assert.equal(res.task.target_rel_path, '画师甲/3/8001 p0 画师甲.jpg');
+  assert.equal(res.task.target_rel_path, '画师甲/3/8001_p0.jpg');
 
   await until(() => f.repo.getTask(res.task.id).status === 'completed');
   const abs = path.join(f.libraryRoot, res.task.target_rel_path);
