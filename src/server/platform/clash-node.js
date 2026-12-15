@@ -87,7 +87,12 @@ export function clashController(controller, secret) {
       return ids.every(id => data.providers[id]?.proxies?.length > 0);
     },
     async groups() {
-      const { data } = await getControllerJson(controller, '/proxies', secret, AbortSignal.timeout(4000));
+      const { data } = await retryClashRead(async () => {
+        const response = await getControllerJson(controller, '/proxies', secret, AbortSignal.timeout(4000));
+        if (response.status >= 500) throw Error('controller_unavailable');
+        return response;
+      });
+      if (!data) throw Error('controller_access_denied');
       return new Map(LIMITS.PORT_CANDIDATES.map(port => [port, data.proxies[`PX-${port}`]]));
     },
     async select(port, name) {
@@ -115,12 +120,22 @@ export async function clashRuntime({ runtimeFile = process.env.R275_CLASH_RUNTIM
   return { controller: clashController(controller, settings.secret), text, directory: path.dirname(runtimeFile) };
 }
 
+export async function retryClashRead(read) {
+  try {
+    return await read();
+  } catch {
+    return read();
+  }
+}
+
 export function createClashNodeReader(options) {
   return async function readNode(port) {
     try {
-      const runtime = await clashRuntime(options);
-      return runtime ? await runtime.controller.readNode(port) : null;
-    } catch {
+      const runtime = await retryClashRead(() => clashRuntime(options));
+      if (!runtime) return null;
+      return await runtime.controller.readNode(port);
+    } catch (error) {
+      console.warn('Clash node read failed', port, error.code ?? error.name);
       return null;
     }
   };

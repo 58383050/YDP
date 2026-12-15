@@ -166,6 +166,12 @@ export function createCrawlRepository(db) {
         artistId,
       ) ?? null;
     },
+    requeueInterrupted(now) {
+      run("UPDATE crawl_task SET status='queued', updated_at=? WHERE status IN ('running','yielding')", now);
+    },
+    queuedPriorities() {
+      return all("SELECT id, artist_id, tier FROM crawl_task WHERE status='queued' ORDER BY id");
+    },
     listTasksByStatus(statuses) {
       const marks = statuses.map(() => '?').join(', ');
       return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ORDER BY id`, ...statuses);

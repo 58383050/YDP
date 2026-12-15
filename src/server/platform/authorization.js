@@ -102,16 +102,21 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     }
     async function refreshPorts() {
       if (signal.aborted) return;
+      let retry = false;
       try {
         if (!hasPixivPortAccount()) return;
+        retry = true;
         await observeExits(undefined, signal);
         if (signal.aborted) return;
         const available = await qualifyPixivPorts();
-        if (available && !signal.aborted) onAvailable?.();
+        if (available && !signal.aborted) {
+          retry = false;
+          onAvailable?.();
+        }
       } finally {
         if (!signal.aborted) {
           timer = setTimeout(() => refresh().catch(err =>
-            console.error('Pixiv port refresh failed', err.message)), 600_000);
+            console.error('Pixiv port refresh failed', err.message)), retry ? 60_000 : 600_000);
           timer.unref();
         }
       }

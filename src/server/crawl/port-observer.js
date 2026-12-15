@@ -217,7 +217,7 @@ export function createPortObserver({
       }
     }
     async function sample(target) {
-      const before = await readNode(target);
+      const before = await readNode(target) ?? await readNode(target);
       const res = await probeOneExit(target);
       const after = before == null ? null : await readNode(target);
       return { res, nodeRef: before === after ? after : null };
@@ -231,11 +231,13 @@ export function createPortObserver({
       return true;
     }
     let plan;
+    let unavailable = 'no_unique_candidate';
     if (port === undefined && preferNodes) {
       // 固定口决定整个候选池的排重。仅线路中断时在原口重新取证一次。
       let echo = await probeOneExit(fixed);
       if (isLineFault(echo.errorKind) && isCurrent(fixed)) echo = await probeOneExit(fixed);
       const reservedIp = echo.ok && echo.status === 200 && !echo.wrongEndpoint ? parseExitIp(echo.body) : null;
+      if (!reservedIp) unavailable = 'fixed_exit_unverified';
       plan = await preferNodes({
         reservedIp, echoUrl, probe, verify, signal,
         isCurrent: target => isCurrent(target) && !pool.hasInFlight(target),
@@ -247,6 +249,9 @@ export function createPortObserver({
             if (isCurrent(target)) retirePortAgent(target);
           }
         },
+      }).catch(() => {
+        unavailable = 'controller_unavailable';
+        return new Map();
       });
     }
     if (!observation.assigning) pause();
@@ -254,7 +259,7 @@ export function createPortObserver({
       if (!isCurrent(target)) return;
       if (!plan || target === fixed) return sample(target);
       const expected = plan.get(target);
-      if (!expected) return { res: { ok: false, errorKind: 'no_unique_candidate' }, nodeRef: null };
+      if (!expected) return { res: { ok: false, errorKind: unavailable }, nodeRef: null };
       if (verified.has(target)) {
         if (await readNode(target) === expected.nodeRef) return verified.get(target);
       } else if (await verify(target, expected)) return verified.get(target);

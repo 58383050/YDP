@@ -21,17 +21,21 @@ export function stage(failureStage, fn) {
 // 优先级变化只改调度次序（tier 字段），不触碰任务内容/进度/成果（D019-2）。
 // 插队（D019-3）只发生在调度层：不打断进行中作品，作品边界落 yielding；无任何用户可操作的
 // 暂停/取消/插队入口（PF-048/G03——本文件无此类导出）。
-export function createScheduler({ repository, isSelected, clock }) {
+export function createScheduler({ repository, isSelected, selectionSnapshot, clock }) {
+  function selectionForScan() {
+    const selected = selectionSnapshot?.();
+    return selected ? id => selected.has(id) : isSelected;
+  }
   // D019-1 三档：当前勾选＝档 1；曾为档 1（创建时勾选）后取消勾选 → 降档 2，不取消不改内容，
   // 且降档不回退（tier 2 保持 2）；从未勾选＝档 3。tier 字段是「曾为档 1」的唯一持久化表示。
-  function tierFor(task) {
-    if (isSelected(task.artist_id)) return 1;
+  function tierFor(task, selected) {
+    if (selected(task.artist_id)) return 1;
     return task.tier === 3 ? 3 : 2;
   }
 
   // 每次调度判定重算档位并持久化（只改 tier，其余字段不动——D019-2 断言位）。
-  function reTier(task, write = (fn) => fn()) {
-    const tier = tierFor(task);
+  function reTier(task, selected, write = (fn) => fn()) {
+    const tier = tierFor(task, selected);
     if (tier !== task.tier) write(() => repository.updateTask(task.id, { tier }));
     return tier;
   }
@@ -72,21 +76,22 @@ export function createScheduler({ repository, isSelected, clock }) {
     // 按已持久化进度续跑，不重抓（engine 侧游标语义）。
     claimNext(eligible = () => true) {
       let best = null;
+      const selected = selectionForScan();
       for (const task of repository.listTasksByStatus(['queued', 'yielding'])) {
-        const tier = reTier(task);
+        const tier = reTier(task, selected);
         if ((!best || tier < best.tier) && eligible(task, tier)) best = { task, tier };
       }
       if (!best) return null;
-      repository.updateTask(best.task.id, { status: 'running' });
-      return repository.getTask(best.task.id);
+      return repository.updateTask(best.task.id, { status: 'running', updatedAt: clock() });
     },
 
     // D019-3 插队点＝作品（图片）步进边界：存在更高档排队任务时，当前任务落 yielding
     // （进度由 engine 在边界先行持久化），返回 true 表示本轮到此让位。
     atBoundary(task, { competes = () => true, defer = false } = {}) {
-      const higher = repository
-        .listTasksByStatus(['queued'])
-        .some((t) => reTier(t, (write) => stage('save', write)) < task.tier && competes(t));
+      if (task.tier === 1) return false;
+      const selected = selectionForScan();
+      const higher = repository.queuedPriorities()
+        .some(row => reTier(row, selected, write => stage('save', write)) < task.tier && competes(row));
       if (!higher) return false;
       if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
       return true;
@@ -129,9 +134,7 @@ export function createScheduler({ repository, isSelected, clock }) {
     // 616/621：重启恢复——running/yielding（进程中断残留）全部回队列，按已持久化进度续跑，
     // 不重复已完成工作；failed_retryable 由下一次 drain 重试。
     recover() {
-      for (const task of repository.listTasksByStatus(['running', 'yielding'])) {
-        repository.updateTask(task.id, { status: 'queued' });
-      }
+      repository.requeueInterrupted(clock());
     },
   };
 }

@@ -1,4 +1,4 @@
-import { clashRuntime } from './clash-node.js';
+import { clashRuntime, retryClashRead } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
 import { pixivNodeTier, preferPixivNodes } from './pixiv-node-ranking.js';
 import { parseExitIp } from './exit-ip.js';
@@ -55,8 +55,8 @@ export function createPixivPreference(baseUrl, { runtimeOf = clashRuntime, runKe
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
   return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent, beforeAssign, verify, signal }) {
     try {
-      const runtime = await runtimeOf();
-      if (!runtime) return new Map();
+      const runtime = await retryClashRead(runtimeOf);
+      if (!runtime) throw Error('runtime_unavailable');
       const options = { probe, echoUrl, targetUrl, signal, controller: runtime.controller };
       const plan = await preferPixivNodes({
         controller: runtime.controller, reservedIp, isCurrent, beforeAssign, verify,
@@ -79,9 +79,9 @@ export function createPixivPreference(baseUrl, { runtimeOf = clashRuntime, runKe
         console.warn('Pixiv 独立出口分配不足，已分配口数', plan.size);
       }
       return plan;
-    } catch {
-      console.warn('Pixiv 节点优选无法完成，未核验的端口暂停');
-      return new Map();
+    } catch (error) {
+      console.warn('Pixiv 节点优选无法完成，未核验的端口暂停', error.code ?? error.name);
+      throw error;
     }
   };
 }

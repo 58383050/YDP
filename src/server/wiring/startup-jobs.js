@@ -95,7 +95,7 @@ export function startStartupJobs({
   Promise.all([portsReady, migration.startupReady])
     .then(() => startupRefresh.startRound())
     .catch((err) => console.error('startup preparation failed', err));
-  const roundJob = migration.startupReady.then(() => crawlStartup.register());
+  const roundJob = Promise.resolve().then(() => crawlStartup.register(migration.startupReady));
   roundJob.then(crawlWiring.runTasks).catch(err => console.error('startup crawl failed', err));
   // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob

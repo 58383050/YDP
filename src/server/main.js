@@ -239,6 +239,7 @@ const crawlVersions = createVersions(db);
 const crawlScheduler = createScheduler({
   repository: crawlRepo,
   isSelected: (artistId) => repo.isSelected(artistId),
+  selectionSnapshot: () => new Set(repo.listSelection()),
   clock,
 });
 const crawlQueue = createRescanQueue({ repository: crawlRepo, clock });

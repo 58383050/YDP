@@ -1,6 +1,6 @@
 import { createRecordPairs } from './record-pairs.js';
 import { createSiteQueue } from '../platform/site-queue.js';
-import { createTaskDrain } from './task-drain.js';
+import { createTaskDrain, pendingGroups } from './task-drain.js';
 import { stage } from './scheduler.js';
 import { createPublishing } from './publishing.js';
 import { processedFact, exhaustedFact } from './source-progress.js';
@@ -67,7 +67,7 @@ export function createEngine({
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone) {
+  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups) {
     const round = repository.getRound(task.round_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
@@ -89,13 +89,11 @@ export function createEngine({
       let yielding = false;
       let portUnavailable = false;
       const fetchBySite = createSiteQueue();
-      const groups = Map.groupBy(accounts.keys(), a => accounts[a].platform);
+      const groups = assignedGroups ?? pendingGroups(accounts, progress);
       const results = await Promise.allSettled([...groups].map(([site, indices]) =>
         runSite(indices).finally(() => siteDone?.(site))));
 
       async function runSite(indices) {
-        const finishedSite = indices.every(i => progress.facts?.[facts.keyOf(accounts[i])]?.exhausted);
-        if (finishedSite) return;
         // 同站目录失败即停发本轮剩余 UID，已取回的目录仍须等配对结清。
         let stopped = false;
         const visits = await Promise.allSettled(indices.map(async a => {

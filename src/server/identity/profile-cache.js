@@ -1,12 +1,43 @@
 import { withTransaction } from '../db.js';
-import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
 import { recordUrlsOf } from '../platform/artist-record-links.js';
-import { outcomeFromResponse } from '../platform/failure.js';
+import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
+import { isLineFault } from '../platform/network-health.js';
 
 const normalize = name => name.normalize('NFKC').trim().toLowerCase().replace(/ +/g, '_');
 const freshnessCutoff = () => Date.now() - 86400000;
 const RETIRE_BATCH = 500;
+
+async function requestPage(request, site, path, signal, wait, failed) {
+  for (let attempt = 0; !signal?.aborted; attempt++) {
+    let response;
+    let reason;
+    try {
+      response = await request(site, path);
+      if (signal?.aborted) return;
+      reason = outcomeFromResponse({ headers: {}, ...response });
+      if (reason === 'ok') {
+        const rows = JSON.parse(response.body);
+        if (Array.isArray(rows) && rows.every(row => /^[1-9]\d*$/.test(row?.id) && typeof row.name === 'string' && row.name.trim())) return rows;
+        reason = 'invalid_rows';
+      }
+    } catch (error) {
+      if (signal?.aborted) return;
+      reason = error instanceof SyntaxError ? 'invalid_json' : 'request_failed';
+    }
+    failed(reason);
+    const temporary = isLineFault(reason) || reason === 'request_failed' || reason === 'http_429' || /^http_5\d\d$/.test(reason);
+    if (!wait || attempt >= 2 || !temporary) return;
+    const retryAfter = parseRetryAfterMs(response?.headers?.retryAfter, Date.now());
+    try {
+      await wait(Math.max(1000 * 2 ** attempt, retryAfter), undefined, { signal });
+    } catch (error) {
+      if (!signal?.aborted) throw error;
+      return;
+    }
+  }
+}
 
 async function retireGenerations(db, site, generation, signal) {
   for (const table of ['artist_profile_key', 'artist_profile']) {
@@ -34,6 +65,8 @@ function keysOf(row) {
 function openIndex(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS artist_profile_sync (
     site TEXT PRIMARY KEY, generation INTEGER, cursor TEXT, refreshed INTEGER);
+    CREATE TABLE IF NOT EXISTS artist_profile_error (
+      site TEXT PRIMARY KEY, cursor TEXT, reason TEXT, failed_at INTEGER);
     CREATE TABLE IF NOT EXISTS artist_profile (
       site TEXT, generation INTEGER, uid TEXT, name TEXT, PRIMARY KEY(site,generation,uid));
     CREATE TABLE IF NOT EXISTS artist_profile_key (
@@ -56,7 +89,7 @@ function openIndex(db) {
         links: row => links.all(row.site, row.uid, since),
       };
     },
-    async refresh(site, request, pages, signal) {
+    async refresh(site, request, pages, signal, wait) {
       const previous = state.get(site);
       if (previous?.refreshed >= freshnessCutoff()) {
         if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal);
@@ -69,17 +102,15 @@ function openIndex(db) {
       for (let count = 0; count < pages; count++) {
         if (signal?.aborted) return;
         const endpoint = site === 'Y' ? '/artist.json?' : '/artists.json?only=id,name,other_names,urls&search[is_deleted]=false&';
-        let rows;
-        try {
-          const response = await request(site, endpoint + 'limit=' + limit + '&page=' + cursor);
-          if (signal?.aborted) return;
-          if (outcomeFromResponse({ headers: {}, ...response }) !== 'ok') return;
-          rows = JSON.parse(response.body);
-        } catch { return; }
-        if (!Array.isArray(rows) || rows.some(row => !/^[1-9]\d*$/.test(row?.id) || typeof row.name !== 'string' || !row.name.trim())) return;
+        const failed = reason => {
+          db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
+          console.warn('artist profile refresh failed', site, cursor, reason);
+        };
+        const rows = await requestPage(request, site, endpoint + 'limit=' + limit + '&page=' + cursor, signal, wait, failed);
+        if (!rows || signal?.aborted) return;
         const done = rows.length < limit;
         const next = site === 'Y' ? String(Number(cursor) + 1) : 'b' + Math.min(...rows.map(row => Number(row.id)));
-        if (!done && (next === cursor || (cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))))) return;
+        if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
         const added = withTransaction(db, () => {
           let fresh = 0;
           for (const row of rows) {
@@ -89,6 +120,7 @@ function openIndex(db) {
             for (const key of keysOf(row)) fresh += insert.run(...id, ...key).changes;
           }
           if (!done && !fresh) return false;
+          db.prepare('DELETE FROM artist_profile_error WHERE site=?').run(site);
           db.prepare('INSERT OR REPLACE INTO artist_profile_sync VALUES (?,?,?,?)')
             .run(site, generation + Number(done), done ? null : next, done ? Date.now() : 0);
           return true;
@@ -97,7 +129,7 @@ function openIndex(db) {
           if (generation) await retireGenerations(db, site, generation + 1, signal);
           return 'ready';
         }
-        if (!added) return;
+        if (!added) return failed('no_progress');
         cursor = next;
         await yieldTurn();
       }
@@ -110,23 +142,25 @@ export function createProfileCache(db) {
   let index;
   let running;
   let remaining = [];
-  return async function load(request, pages, onReady, { signal, currentOnly } = {}) {
+  return async function load(request, pages, onReady, { signal, currentOnly, wait = signal && delay } = {}) {
     index ??= openIndex(db);
     const reader = index.reader(currentOnly ? freshnessCutoff() : 0);
     if (running) {
       if (pages !== Infinity) return reader;
-      await running;
-      if (remaining.length) return load(request, pages, onReady, { signal, currentOnly });
+      const bounded = await running;
+      if (remaining.length || (bounded && !onReady)) return load(request, pages, onReady, { signal, currentOnly, wait });
       await onReady?.();
       return reader;
     }
     const sites = onReady ? remaining : ['Y', 'D'];
     running = Promise.all(sites.map(async site => {
-      const result = await index.refresh(site, request, pages, signal);
+      const result = await index.refresh(site, request, pages, signal, wait);
       if (result === 'ready') await onReady?.();
       if (result === 'continue') return site;
-    })).then(results => { remaining = results.filter(Boolean); })
-      .finally(() => { running = null; });
+    })).then(results => {
+      remaining = results.filter(Boolean);
+      return pages !== Infinity;
+    }).finally(() => { running = null; });
     await running;
     return reader;
   };

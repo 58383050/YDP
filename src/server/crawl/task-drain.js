@@ -1,4 +1,15 @@
 import { LIMITS } from '../platform/limits.js';
+import { progressFactKey } from './source-progress.js';
+
+export function pendingGroups(accounts, progress) {
+  const groups = Map.groupBy(accounts.keys(), index => accounts[index].platform);
+  for (const [site, indices] of groups) {
+    if (indices.every(index => progress.facts?.[progressFactKey(site, accounts[index].accountUid)]?.exhausted)) {
+      groups.delete(site);
+    }
+  }
+  return groups;
+}
 
 // A wake can arrive while all current requests are waiting on I/O. Keep the
 // completion promise shared, but let the new work enter the scheduler immediately.
@@ -27,26 +38,28 @@ export function createTaskDrain({
             occupied.set(site, tiers);
           }
         }
-        const inputs = new Map();
+        let selected;
         const task = scheduler.claimNext((row, tier) => {
           if (active.has(row.id) || waitingForPort.has(row.id)) return false;
           const accounts = accountsOf(row.artist_id);
-          inputs.set(row.id, accounts);
-          return !accounts.length || accounts.some(({ platform }) => {
+          const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
+          const eligible = [...groups.keys()].every(platform => {
             const tiers = occupied.get(platform) ?? [];
             const ports = platform === 'P' ? LIMITS.PORT_CANDIDATES.length : 1;
             if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
             return tiers.every(current => current === tier || (row.scope === 'full_history' && current < tier));
           });
+          if (eligible) selected = { accounts, groups };
+          return eligible;
         });
         if (task) {
-          const accounts = inputs.get(task.id);
-          const sites = new Set(accounts.map(a => a.platform));
+          const { accounts, groups } = selected;
+          const sites = new Set(groups.keys());
           active.set(task.id, { sites, tier: task.tier });
           executeTask(task, undefined, accounts, site => {
             sites.delete(site);
             wake();
-          }).then(() => {
+          }, groups).then(() => {
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);
             publishPanel?.(detail);
