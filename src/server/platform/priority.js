@@ -4,13 +4,14 @@
 //   本批落存储与解析器（§3.1 不新增设置端点）。
 // - 76 (1)：新来源登记默认在各序列队尾；(3)/1091 (2)：旧三源为不可破坏子序列——调序落表前校验，
 //   违反相对次序的配置被拒绝（判据＝落盘生效序列）；固定次序见 sourcePriorityDefaults。
-// - 1091 (4)：可选枚举只含已验收源（source_adapter.state='active'；K=pending_verification 不冒充可用）。
+// - 1091 (4)：可选枚举只含已验收源（source_adapter.state='active'）。
 // - 610/611：标签维按 R-14，解析按序取「当前有效」最高源；不作跨源混合。
 // - 1072：正式面选源只经本解析器；预览回退是 failure.js 的许可判定，不改本解析器输入与结果。
 
 import { withTransaction } from '../db.js';
 import { sourcePriorityDefaults } from './source-priority-defaults.js';
 import { firstPartyOrigin } from './firstparty.js';
+import { galleryBoorus, galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { artistSites } from './artist-sites.js';
 
 const DIMENSIONS = Object.keys(sourcePriorityDefaults);
@@ -44,7 +45,16 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     return availableSources().filter((source) => !base.includes(source));
   }
 
+  function registerGalleryBoorus() {
+    withTransaction(db, () => {
+      db.exec(`DELETE FROM source_priority WHERE source='K';
+        DELETE FROM source_adapter WHERE source='K'`);
+      for (const source of galleryBoorus) registerNewSource(source);
+    });
+  }
+
   function registerNewSource(source) {
+    const origin = firstPartyOrigin(source) ?? galleryBooruOrigin(source);
     withTransaction(db, () => {
       for (const dimension of DIMENSIONS) {
         const inserted = db.prepare(
@@ -52,18 +62,18 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
            SELECT ?, ?, COALESCE(MAX(position), -1) + 1 FROM source_priority WHERE dimension = ?
            ON CONFLICT (dimension, source) DO NOTHING`,
         ).run(dimension, source, dimension);
-        if (dimension === 'image' && inserted.changes && firstPartyOrigin(source)) {
+        if (inserted.changes && origin) {
           const current = orderFor(dimension);
           current.pop();
-          const order = artistSites(current);
-          const index = current.findIndex(key => order.indexOf(key) > order.indexOf(source));
+          const order = artistSites([...current, source]);
+          const index = current.findIndex(key => dimension === 'image' || galleryBooruOrigin(source)
+            ? order.indexOf(key) > order.indexOf(source) : galleryBooruOrigin(key));
           if (index >= 0) {
             current.splice(index, 0, source);
             writeOrder(dimension, current);
           }
         }
       }
-      const origin = firstPartyOrigin(source);
       db.prepare(
         `INSERT INTO source_adapter (source, state, target_domain) VALUES (?, ?, ?)
          ON CONFLICT (source) DO NOTHING`,
@@ -148,5 +158,5 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     return null;
   }
 
-  return { orderFor, availableSources, movableSources, registerNewSource, reorder, prepareReorder, reorderAll, pick };
+  return { orderFor, availableSources, movableSources, registerGalleryBoorus, registerNewSource, reorder, prepareReorder, reorderAll, pick };
 }

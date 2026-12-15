@@ -1,14 +1,14 @@
 <template>
   <section class="account-panel__list account-panel__login" data-testid="gallery-accounts">
-    <h2>一手传图平台账号</h2>
+    <h2>一手平台与 Booru 账号</h2>
     <form @submit.prevent="save">
-      <label>一手平台
+      <label>平台
         <select v-model="platform" required @change="clearInput">
-          <option v-for="(_, site) in formats" :key="site" :value="site">{{ site }}</option>
+          <option v-for="(_, site) in formats" :key="site" :value="site">{{ siteNames[site] || site }}</option>
         </select>
       </label>
-      <input v-model.trim="accountUid" aria-label="账号标识" placeholder="账号标识" required maxlength="200" />
-      <textarea v-model="credential" aria-label="登录凭证" rows="2" autocomplete="off" placeholder="粘贴凭证" />
+      <input v-model.trim="accountUid" aria-label="账号标识" :placeholder="siteNames[platform] ? 'user_id' : '账号标识'" required maxlength="200" />
+      <textarea v-model="credential" aria-label="登录凭证" rows="2" autocomplete="off" :placeholder="siteNames[platform] ? 'api_key' : '粘贴凭证'" />
       <label>导入文件 <input ref="file" type="file" accept=".txt,.cookies,text/plain" @change="credential = ''" /></label>
       <button :disabled="busy">保存凭证</button>
     </form>
@@ -30,7 +30,7 @@ import { STATE_LABELS } from './login-state.js';
 
 export default {
   name: 'GalleryAccounts',
-  data: () => ({ formats: {}, accounts: [], labels: STATE_LABELS, platform: '', accountUid: '',
+  data: () => ({ siteNames: { G: 'Gelbooru (G)', R34: 'Rule34.xxx (R34)' }, formats: {}, accounts: [], labels: STATE_LABELS, platform: '', accountUid: '',
     credential: '', message: '', busy: false }),
   mounted() { this.run(); },
   methods: {

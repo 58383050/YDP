@@ -7,7 +7,7 @@ import { parseIdentifyId } from '../../shared/identify-id.js';
 
 // UID 输入允许带站点缩写（P:123 / TW/123），不带前缀时按账号 UID 等值匹配；
 // 两种形态都只与已入库账号记录做等值比较（不模糊、不推断平台）。
-const UID_QUERY = /^([A-Za-z]{1,2})[:/](.+)$/;
+const UID_QUERY = /^([A-Za-z][A-Za-z0-9]*)[:/](.+)$/;
 
 export function uidMatchIds(artists, text) {
   const found = new Set();

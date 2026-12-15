@@ -1,5 +1,3 @@
-// Moebooru 家族适配器（Yande.re；Konachan 复用同一端点与正文协议——§11 行 9「同端点同解析器」，
-// 单一解析实现，konachan.js 经本文件构造 .com 客户端，禁止第二套解析）。
 // 协议（§11 行 7）：GET /post.json?tags=&pid=&limit= → 作品（id/md5/file_url/tags/width/height/source）；
 //                   GET /artist.json?name= → 画师；GET /tag.json?name= → 标签。
 // 取数一律经 http-get（唯一出网点）；故障与解析共用同一结果与同一分类（failure.outcomeFromResponse）。
@@ -24,7 +22,7 @@ export function toPostedAtMs(raw, unit) {
 
 // Y 标签分类（include_tags）：响应可能给字符串、名字数组，或名字→类型对象；
 // 查询级 tags 表用于给字符串/数组补类型，不把未出现在本条作品里的标签并入。
-function galleryTagTypes(post) {
+export function galleryTagTypes(post) {
   const types = {};
   for (const [key, value] of Object.entries(post)) {
     if (!key.startsWith('tags_') || typeof value !== 'string') continue;

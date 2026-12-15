@@ -12,7 +12,7 @@ test('B11-seq8 无热门榜/作品池浏览入口且保留瀑布流外链', () =
   const keys = sourceOrder.match(/MAIN_SOURCE_KEYS\s*=\s*\[([^\]]+)\]/)?.[1] ?? '';
   assert.deepEqual([...keys.matchAll(/'([^']+)'/g)].map((m) => m[1]), ['Y', 'P', 'D'], '不得把热门/池加入主来源');
   const adapters = [
-    'yandere.js', 'danbooru.js', 'konachan.js', 'pixiv.js', 'registry.js',
+    'yandere.js', 'danbooru.js', 'gallery-booru.js', 'pixiv.js', 'registry.js',
   ].map((name) => `src/server/platform/adapters/${name}`);
   assert.deepEqual(scan.codeHits(adapters, '(popular|pool|ranking|hot|date-popular)'), [], '适配器不得抓热门/作品池');
   assert.deepEqual(

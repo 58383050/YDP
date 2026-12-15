@@ -1,7 +1,7 @@
 import { badRequest } from '../../errors.js';
 import { firstPartyOrigin, firstPartySources } from '../firstparty.js';
 import { readCookieHeader } from './cookie-header.js';
-import { KONACHAN_ORIGIN } from '../adapters/konachan.js';
+import { galleryBoorus, galleryBooruOrigin } from '../../../shared/gallery-booru.js';
 
 const tokens = Object.freeze({
   BLUESKY: '应用密码（账号标识填登录邮箱或完整 handle）',
@@ -9,11 +9,11 @@ const tokens = Object.freeze({
   TUMBLR: 'OAuth 1.0 Token 与 Token Secret，用空格分隔',
 });
 
-export const galleryFormats = Object.freeze(Object.fromEntries([...firstPartySources, 'KONACHAN'].map(platform =>
-  [platform, tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
+export const galleryFormats = Object.freeze(Object.fromEntries([...firstPartySources, ...galleryBoorus].map(platform =>
+  [platform, galleryBooruOrigin(platform) ? '账号标识填 user_id，凭证填 api_key' : tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
 
 function readCookies(platform, value) {
-  const origin = platform === 'KONACHAN' ? KONACHAN_ORIGIN : firstPartyOrigin(platform);
+  const origin = firstPartyOrigin(platform);
   const domain = new URL(origin).hostname.replace(/^(www|space)\./, '');
   const entries = [];
   if (value.includes('\t')) {
@@ -44,6 +44,10 @@ export function galleryCredential(platform, accountUid, credential) {
       typeof accountUid !== 'string' || !/^\S{1,200}$/.test(accountUid) ||
       typeof credential !== 'string' || !credential.trim()) throw badRequest('invalid_gallery_account');
   const value = credential.trim();
+  if (galleryBooruOrigin(platform)) {
+    if (!/^[1-9]\d*$/.test(accountUid) || !/^[\w.-]+$/.test(value)) throw badRequest('invalid_api_credentials');
+    return { 'user-id': accountUid, 'api-key': value };
+  }
   if (!tokens[platform]) return readCookies(platform, value);
   const parts = value.split(/\s+/);
   if (parts.length !== (platform === 'TUMBLR' ? 2 : 1)) throw badRequest('invalid_token');

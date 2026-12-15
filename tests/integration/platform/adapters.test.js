@@ -9,7 +9,7 @@ import { fakeMoebooru, fakeDanbooru, fakePixiv } from './_fixture.js';
 import { listenFree } from '../_listen.js';
 import { createCoverFetcher } from '../../../src/server/cover/fetcher.js';
 import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
-import { createKonachanClient, KONACHAN_ORIGIN } from '../../../src/server/platform/adapters/konachan.js';
+
 import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
 import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.js';
 
@@ -151,14 +151,10 @@ test('§11 行 7/9：故障矩阵同路径注入——403/429+Retry-After/401/�
   assert.equal(res.errorKind, 'timeout', '正文停滞按 timeout 收口（同一路径）');
 });
 
-test('§11 行 9：K 同端点同解析器——解析复用 Moebooru 单一实现；目标域仅 .com（源码常量）', async (t) => {
+test('9 Moebooru reads original works and preserves failure facts', async (t) => {
   const fake = await fakeMoebooru(t, {
-    posts: [{ id: 7001, md5: 'md5k', file_url: 'https://konachan.com/data/x.jpg', tags: 'k1', width: 1920, height: 1080, source: 'https://konachan.com/post/show/7001' }],
+    posts: [{ id: 7001, md5: 'md5k', file_url: 'https://example.org/data/x.jpg', tags: 'k1', width: 1920, height: 1080 }],
   });
-  const client = createKonachanClient();
-  assert.equal(client.origin, KONACHAN_ORIGIN);
-  assert.equal(KONACHAN_ORIGIN, 'https://konachan.com');
-  // K 客户端请求打到测试假站点需显式 origin 注入（生产常量为 .com；测试注入本地假站点）
   const local = createMoebooruClient({ origin: fake.origin });
   const works = await local.fetchPosts({});
   assert.equal(works.works[0].sourcePid, '7001');

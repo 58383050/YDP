@@ -7,8 +7,8 @@ import { createPriorityResolver } from '../../../src/server/platform/priority.js
 import { startApp } from './_app-process.mjs';
 
 const SAVED = '/api/settings/source-priorities';
-const BASE = { image: ['Y', 'P', 'D', 'X'], name: ['Y', 'D', 'P', 'X'], tag: ['Y', 'P', 'D', 'X'] };
-const X_NAME_FIRST = { ...BASE, name: ['X', 'Y', 'D', 'P'] };
+const BASE = { image: ['Y', 'P', 'D', 'G', 'R34', 'X'], name: ['Y', 'D', 'P', 'G', 'R34', 'X'], tag: ['Y', 'P', 'D', 'G', 'R34', 'X'] };
+const X_NAME_FIRST = { ...BASE, name: ['X', 'Y', 'D', 'P', 'G', 'R34'] };
 
 // 订阅真实进程的单条 SSE 流，只收名称序引起的 panel-changed。
 async function watchRenames(baseUrl) {
@@ -49,7 +49,7 @@ test('515 a save that renames artists publishes one panel notice; no rename or a
   const renames = await watchRenames(baseUrl);
 
   // 只动图片序：名称不变，不发。
-  assert.equal(await save({ ...BASE, image: ['X', 'Y', 'P', 'D'] }), 200);
+  assert.equal(await save({ ...BASE, image: ['X', 'Y', 'P', 'D', 'G', 'R34'] }), 200);
   assert.equal(await renames(0), 0);
 
   // 名称重算与三序写入同一事务：后续写入失败则名称不变、不发。

@@ -117,14 +117,14 @@ test('135 single Pixiv page uses gallery facts without detail traffic', async co
   assert.equal(record.onlineValidDetail, true);
 });
 
-test('135 Konachan and registered Sakugabooru use site URLs, preserve originals and skip video', async context => {
+test('135 Native Boorus and registered Sakugabooru use site URLs, preserve originals and skip video', async context => {
   const { db, clients } = fixture(context, async function* ({ url }) {
     yield { id: 4, file_url: new URL('/full.png', url).href };
     yield { id: 5, file_url: new URL('/animation.webm', url).href };
   });
-  db.prepare("UPDATE source_adapter SET state='active' WHERE source='K'").run();
+  for (const site of ['G','R34']) db.prepare("INSERT INTO source_adapter(source,state) VALUES (?,'active')").run(site);
   db.prepare("INSERT INTO source_adapter (source, target_domain, state) VALUES ('S','https://www.sakugabooru.com','active')").run();
-  for (const source of ['K', 'S']) {
+  for (const source of ['G', 'R34', 'S']) {
     const result = await clients(source).fetchPosts({ tags: 'abc', fullCatalog: true });
     assert.deepEqual(result.works.map(work => work.fileUrl), [clients.originOf(source) + '/full.png']);
   }

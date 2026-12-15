@@ -18,7 +18,7 @@ const EGRESS_WHITELIST = new Set([
   // B02（方案卷一 §1.1 调用方列；随里程碑落盘逐批登记）：
   'src/server/platform/accounts/login.js', // 登录会话验证（§11 行 1—3）
   'src/server/platform/adapters/pixiv.js', // 取数面（§11 行 5/6/13）
-  'src/server/platform/adapters/yandere.js', // Moebooru 家族唯一解析（§11 行 7/9；konachan 经此复用）
+  'src/server/platform/adapters/yandere.js', // Moebooru 家族唯一解析（§11 行 7/9）
   'src/server/platform/adapters/danbooru.js', // 取数面（§11 行 8）
   'src/server/platform/adapters/registry.js', // 验收流水线（§11 行 12）
   'src/server/platform/network-health.js', // 线路验证（§11 行 11）

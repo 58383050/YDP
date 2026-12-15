@@ -1,3 +1,4 @@
+import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { withTransaction } from '../db.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
@@ -9,18 +10,18 @@ const normalize = name => name.normalize('NFKC').trim().toLowerCase().replace(/ 
 const freshnessCutoff = () => Date.now() - 86400000;
 const RETIRE_BATCH = 500;
 
-async function requestPage(request, site, path, signal, wait, failed, alternate) {
+async function requestPage(request, site, path, signal, wait, failed) {
   for (let attempt = 0; !signal?.aborted; attempt++) {
     let response;
     let reason;
     try {
-      response = await request(site, path, alternate);
+      response = await request(site, path);
       if (signal?.aborted) return;
       reason = outcomeFromResponse({ headers: {}, ...response });
       if (reason === 'ok') {
         const rows = JSON.parse(response.body);
-        if (Array.isArray(rows) && rows.every(row => /^[1-9]\d*$/.test(row?.id) && typeof row.name === 'string' && row.name.trim())) {
-          return { rows, alternate: response.alternate };
+        if (Array.isArray(rows) && rows.every(row => (galleryBooruOrigin(site) ? row?.id === path : /^[1-9]\d*$/.test(row?.id)) && typeof row.name === 'string' && row.name.trim())) {
+          return rows;
         }
         reason = 'invalid_rows';
       }
@@ -102,6 +103,8 @@ function openIndex(db) {
       if (previous?.generation && pages !== Infinity) return 'continue';
       const generation = previous?.generation ?? 0;
       let cursor = previous?.cursor ?? '1';
+      const tags = galleryBooruOrigin(site) && db.prepare(`SELECT id,name FROM artist_name
+        WHERE id>=? AND is_falsified=0 ORDER BY id LIMIT 1`);
       const danbooru = site === 'D';
       const limit = danbooru ? 200 : 25;
       for (let count = 0; count < pages; count++) {
@@ -111,14 +114,14 @@ function openIndex(db) {
           db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
           console.warn('artist profile refresh failed', site, cursor, reason);
         };
-        const alternate = cursor.startsWith('net:');
-        const page = alternate ? cursor.slice(4) : cursor;
-        const result = await requestPage(request, site, endpoint + 'limit=' + limit + '&page=' + page, signal, wait, failed, alternate);
-        if (!result || signal?.aborted) return;
-        const { rows } = result;
-        const done = rows.length < limit;
-        const next = danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
-          : (result.alternate ? 'net:' : '') + (Number(page) + 1);
+        const candidate = tags && tags.get(cursor);
+        const path = tags ? candidate && normalize(candidate.name)
+          : endpoint + 'limit=' + limit + '&page=' + cursor;
+        const rows = path ? await requestPage(request, site, path, signal, wait, failed) : [];
+        if (!rows || signal?.aborted) return;
+        const done = tags ? !candidate : rows.length < limit;
+        const next = done ? null : tags ? String(candidate.id + 1) : danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
+          : String(Number(cursor) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
         const added = withTransaction(db, () => {
           let fresh = 0;
@@ -128,10 +131,10 @@ function openIndex(db) {
             if (!row.alias_id) fresh += profile.run(...id, row.name).changes;
             for (const key of keysOf(row)) fresh += insert.run(...id, ...key).changes;
           }
-          if (!done && !fresh) return false;
+          if (!tags && !done && !fresh) return false;
           db.prepare('DELETE FROM artist_profile_error WHERE site=?').run(site);
           db.prepare('INSERT OR REPLACE INTO artist_profile_sync VALUES (?,?,?,?)')
-            .run(site, generation + Number(done), done ? null : next, done ? Date.now() : 0);
+            .run(site, generation + Number(done), next, done ? Date.now() : 0);
           return true;
         });
         if (done) {

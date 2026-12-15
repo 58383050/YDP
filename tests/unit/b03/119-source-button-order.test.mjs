@@ -18,12 +18,14 @@ function accountsFor(platforms) {
 }
 
 test('119 real site badges sort by group, preserve same-platform numbering and address distinct UIDs', () => {
-  const accounts = accountsFor(['S','K','TUMBLR','TWITTER','PAWOO','SKEB','P','TWITTER','D','Y']);
+  const accounts = accountsFor(['S','R34','TUMBLR','TWITTER','PAWOO','SKEB','P','TWITTER','D','Y','G']);
   const row = new Buttons({ propsData: { accounts, mode: 'row' } });
-  assert.deepEqual(row.visibleAccounts.map(item => item.label), ['P','Y','D','TW1','TW2','SK','PA','TU','K','S']);
+  assert.deepEqual(row.visibleAccounts.map(item => item.label), ['P','Y','D','TW1','TW2','SK','PA','TU','G','R34','S']);
   const artists = accounts.map(account => ({artistId:account.id, accounts:[{...account,accountUid:'31'}]}));
   assert.deepEqual([...uidMatchIds(artists,'TW:31')],[3,7]);
   assert.deepEqual([...uidMatchIds(artists,'P:31')],[6]);
+  assert.deepEqual([...uidMatchIds(artists,'R34:31')],[1]);
+  assert.deepEqual([...uidMatchIds(artists,'g/31')],[10]);
 });
 
 test('119 画师行按 P/Y/D 展示，独立账号列表与输入保持读取顺序', () => {

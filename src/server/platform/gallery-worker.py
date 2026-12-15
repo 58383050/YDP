@@ -41,7 +41,8 @@ def image_options(engine):
         'pixiv': dict(ugoira=False),
         'yandere': {},
         'danbooru': {},
-        'konachan': {},
+        'gelbooru': dict(tags=True),
+        'rule34': dict(tags=True),
         'sakugabooru': {},
     }
     if engine.category in options:
@@ -58,6 +59,8 @@ def configure(engine, query):
         timing.update({'sleep-request': '1.5-3.0', 'sleep': 1.0, 'sleep-429': 'exp:2:0:300=30'})
     elif engine.category == 'pixiv':
         timing.update({'sleep-request': 1.6, 'sleep-429': 0})
+    elif engine.category in ('gelbooru', 'rule34'):
+        timing['sleep-request'] = 0.1 if engine.category == 'gelbooru' else 1.0
     elif engine.category == 'danbooru' or engine.basecategory == 'moebooru':
         timing.update({'sleep-request': 0.8, 'sleep': 0.2})
     for key, value in timing.items():
@@ -87,7 +90,7 @@ def configure(engine, query):
             engine.cookies_domain = '.' + auth['domain']
         if engine.category == 'skeb':
             config.set(scope, 'headers', {'Authorization': 'Bearer ' + auth['access-token']})
-        for key in ('username', 'password', 'access-token', 'access-token-secret'):
+        for key in ('username', 'password', 'access-token', 'access-token-secret', 'api-key', 'user-id'):
             if key in auth:
                 config.set(scope, key, auth[key])
 
@@ -125,10 +128,16 @@ def has_logout_control(engine):
     return any(re.search(r'/(?:log[-_]?out|sign[-_]?out)/?$', path, re.I) for path in controls)
 
 
+BOORU_TARGETS = {
+    'G': 'https://gelbooru.com/index.php?page=post&s=list&tags=all',
+    'R34': 'https://rule34.xxx/index.php?page=post&s=list&tags=all',
+}
+
+
 def verify(query):
     platform = query['platform']
     targets = {
-        'KONACHAN': 'https://konachan.com/post?tags=all',
+        **BOORU_TARGETS,
         'TWITTER': 'https://x.com/i/bookmarks',
         'BLUESKY': 'https://bsky.app/profile/artist.test/media',
         'MISSKEY': 'https://misskey.io/my/favorites',
@@ -147,7 +156,10 @@ def verify(query):
     try:
         engine.initialize()
         engine.session.hooks['response'].append(partial(check_probe_response, platform))
-        if platform == 'TWITTER':
+        if platform in BOORU_TARGETS:
+            if next(iter(engine.posts()), None) is None:
+                return 'unknown'
+        elif platform == 'TWITTER':
             if not engine.cookies_check(engine.cookies_names):
                 return 'lapsed'
             next(engine.tweets(), None)
@@ -193,6 +205,12 @@ def emit(engine, query):
         if selected and not selected(url, metadata):
             continue
         row = json_value(metadata)
+        if engine.category in ('gelbooru', 'rule34'):
+            for field in ('id', 'width', 'height', 'file_size'):
+                if isinstance(row.get(field), str) and row[field].isdigit():
+                    row[field] = int(row[field])
+            if row.get('date'):
+                row['date'] = row['date'].isoformat() + 'Z'
         row['galleryName'] = gallery_name(engine, metadata)
         row['file_url'] = url
         print(json.dumps(row, default=str, ensure_ascii=True))
@@ -207,7 +225,7 @@ def request_data(query):
         'P': 'https://www.pixiv.net/artworks/1',
         'D': 'https://danbooru.donmai.us/posts?tags=all',
         'Y': 'https://yande.re/post?tags=all',
-        'K': 'https://konachan.com/post?tags=all',
+        **BOORU_TARGETS,
     }[query['platform']]
     engine = extractor.find(target)
     configure(engine, query)
@@ -217,7 +235,7 @@ def request_data(query):
         engine.sleep(engine.config('sleep'), 'download')
     response = engine.request(query['url'], headers=query.get('headers'),
                               timeout=query['timeoutMs'] / 1000, fatal=...,
-                              retries=0, allow_redirects=query['platform'] != 'K')
+                              retries=0)
     names = ('retry-after', 'content-type', 'cf-mitigated', 'x-account-uid', 'x-page-kind', 'x-requires-login')
     headers = {name: response.headers[name] for name in names if name in response.headers}
     result = {'status': response.status_code, 'url': response.url, 'headers': headers,
@@ -248,13 +266,15 @@ def collect(query):
 
 
 def rejected_credential(error):
+    if isinstance(error, exception.AuthRequired):
+        error = error.__context__
     if isinstance(error, exception.AuthenticationError):
         return True
     if isinstance(error, exception.HttpError):
         return error.status == 401
     if isinstance(error, exception.AbortExtraction):
         return any(reason in str(error).lower() for reason in (
-            'invalid or missing access token', 'could not authenticate you'))
+            'invalid api key', 'invalid user id', 'invalid or missing access token', 'could not authenticate you'))
     return False
 
 

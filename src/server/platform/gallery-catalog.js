@@ -1,3 +1,4 @@
+import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { proxyUrlOf } from './proxy-egress.js';
 import { auxiliaryEgressOf } from './egress-ports.js';
 import { workIdOf } from './adapters/booru-work-id.js';
@@ -22,6 +23,7 @@ function pixivPage(groups, id, row, uid) {
 
 function galleryUrl(source, origin, target) {
   if (source === 'P') return origin + '/users/' + encodeURIComponent(target) + '/artworks';
+  if (galleryBooruOrigin(source)) return galleryBooruUrl(source, target);
   const query = new URLSearchParams({ tags: target });
   return origin + (source === 'D' ? '/posts?' : '/post?') + query;
 }
@@ -29,21 +31,21 @@ function galleryUrl(source, origin, target) {
 export function createGalleryCatalog(extract, source, origin, galleryAccounts, portCredentials) {
   const pending = new Map();
   const firstParty = firstPartyOrigin(source);
-  return function catalog(target, egress = auxiliaryEgressOf(source)) {
+  return function catalog(target, egress = auxiliaryEgressOf(source), sample = false) {
     const url = firstParty ? target : galleryUrl(source, origin, target);
     const proxy = egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
-    const key = JSON.stringify([url, proxy]);
+    const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
     if (!pending.has(key)) {
-      pending.set(key, collect(target, url, proxy, egress).finally(() => pending.delete(key)));
+      pending.set(key, collect(target, url, proxy, egress, sample).finally(() => pending.delete(key)));
     }
     return pending.get(key);
   };
 
-  async function collect(target, url, proxy, egress) {
+  async function collect(target, url, proxy, egress, sample) {
     try {
       if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts);
-      const attempt = auth => readCatalog(target, { url, proxy, ...(auth && { auth }) });
-      if (source === 'K' && galleryAccounts) return await galleryAccounts.run('KONACHAN', proxy, attempt);
+      const attempt = auth => readCatalog(target, { url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) });
+      if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
       const port = auxiliaryEgressOf(source)?.port;
       const cookie = port && egress?.port === port && portCredentials?.(port)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });

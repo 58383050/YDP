@@ -11,7 +11,7 @@ import { createAccountHealthRepository } from '../../../src/server/account-healt
 test('465/466 其他来源＝真实 active 非主来源；一源一条、单源多账号同组', (t) => {
   const env = createWaterfallEnv(t);
   // 真实来源启用：K 由 pending_verification 验收为 active（B02 seq 76 的新来源登记语义）。
-  env.db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
+  env.db.prepare("INSERT INTO source_adapter(source,state) VALUES ('K','active')").run();
 
   const artistId = env.seed.artist();
   env.identityRepo.addAccount({
@@ -54,7 +54,7 @@ test('465/466 来源未验收为 active 时不出现其他来源分组（不虚�
 
 test('466/F-11 其他来源分组的账号全部停用后不再出现在读面（入口与浮层不保留空壳）', (t) => {
   const env = createWaterfallEnv(t);
-  env.db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
+  env.db.prepare("INSERT INTO source_adapter(source,state) VALUES ('K','active')").run();
   const artistId = env.seed.artist();
   const k1 = env.identityRepo.addAccount({
     artistId, platform: 'K', accountUid: 'k-1', displayName: '画师K1', evidence: [],
@@ -74,7 +74,7 @@ test('466/F-11 其他来源分组的账号全部停用后不再出现在读面�
 
 test('466/F-11 同来源仍有可用账号时保留分组，停用账号由共享按钮组件隐藏', (t) => {
   const env = createWaterfallEnv(t);
-  env.db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
+  env.db.prepare("INSERT INTO source_adapter(source,state) VALUES ('K','active')").run();
   const artistId = env.seed.artist();
   const k1 = env.identityRepo.addAccount({
     artistId, platform: 'K', accountUid: 'k-1', displayName: '画师K1', evidence: [],

@@ -8,7 +8,7 @@ import { displaySourceOf } from '../../../src/server/waterfall/display-source.js
 import { startApp } from './_app-process.mjs';
 
 const SAVED = '/api/settings/source-priorities';
-const X_FIRST = { image: ['X', 'Y', 'P', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['X', 'Y', 'P', 'D'] };
+const X_FIRST = { image: ['X', 'Y', 'P', 'D', 'G', 'R34'], name: ['X', 'Y', 'D', 'P', 'G', 'R34'], tag: ['X', 'Y', 'P', 'D', 'G', 'R34'] };
 
 test('514/515 saving through the running app changes image and name results; a failed save changes nothing', async (t) => {
   const { db, request } = await startApp(t);

@@ -7,6 +7,7 @@
 import { basename } from 'node:path';
 import { statSync } from 'node:fs';
 import { hoverNames, artistDisplayName, folderChoice, searchArtists } from '../identity/names.js';
+import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { artistSites, bindingSources } from '../platform/artist-sites.js';
 import { artistUrl, firstPartyOrigin } from '../platform/firstparty.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
@@ -20,6 +21,7 @@ function accountLink(account, platformBaseUrl, originOf) {
   const verified = verifiedHomepageUrl(account, platformBaseUrl);
   if (verified) return verified;
   if (firstPartyOrigin(account.platform)) return artistUrl(account.platform, account.account_uid);
+  if (galleryBooruOrigin(account.platform)) return galleryBooruUrl(account.platform, account.catalogTag ?? account.account_uid);
   if (!isMainSource(account.platform)) {
     const origin = originOf?.(account.platform);
     if (!origin) return null;

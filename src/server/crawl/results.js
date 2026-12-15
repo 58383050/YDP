@@ -51,7 +51,7 @@ export function createResults({ repository, counters, artistName, artistOrder, a
   return {
     list({ sources = [], q = '', page = 1 } = {}) {
       const batchId = repository.latestBatchId();
-      // 362：来源筛选候选＝正式接入且已验收的真实来源登记（未验收 K 不入候选）。
+      // 362：来源筛选候选＝正式接入且已验收的真实来源登记。
       // 340：候选顺序的唯一权威＝source-order 的完整比较（登记序→来源键）；路由不再自带排序。
       const optionByKey = new Map(sourceOptions().map((option) => [option.key, option]));
       const available = orderSourceKeys([...optionByKey.keys()]).map((key) => optionByKey.get(key));

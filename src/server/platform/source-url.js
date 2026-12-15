@@ -8,6 +8,7 @@
 // 判定以 host 为准：路径里出现 Pixiv 域名不构成身份（假域名负例）。
 // 短链（/i/、/u/、pixiv.me）按可信跳转后的最终 URL 解析；本文件只处理路径/文件名形态。
 
+import { galleryBooruSite } from '../../shared/gallery-booru.js';
 import { firstPartyLink } from './firstparty.js';
 
 const LANG_SEG = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
@@ -45,7 +46,9 @@ function isDanbooruHost(host) {
 export function artistTagLinkOf(url, instance) {
   const path = url.pathname.replace(/\/$/, '');
   let source;
-  if (instance && path === '/post') source = instance;
+  const native = galleryBooruSite(url);
+  if (native && url.searchParams.get('s') === 'list') source = native;
+  else if (instance && path === '/post') source = instance;
   else if (isYandeHost(url.hostname) && path === '/post') source = 'Y';
   else if (isDanbooruHost(url.hostname) && path === '/posts') source = 'D';
   else return null;
@@ -178,6 +181,11 @@ function imageFromUrl(u) {
 // D /post/show/<id>[/<标题>]、官方 /posts/<id>。safebooru 同 DID 未验证，不解析（待核）。
 // 数字 ID 的提取只用于识别该形态（Y/D 回链不是 Pixiv 归同证据，工程内也无按 yid/did 取数的入口）。
 function booruPostFromUrl(u, instance) {
+  const site = galleryBooruSite(u);
+  if (site && u.searchParams.get('s') === 'view') {
+    const ids = u.searchParams.getAll('id');
+    return ids.length === 1 && /^[1-9]\d*$/.test(ids[0]) ? { site, postId: ids[0] } : null;
+  }
   const segments = segmentsOf(u);
   const lower = segments.map((segment) => segment.toLowerCase());
   if (instance || isYandeHost(u.hostname)) {

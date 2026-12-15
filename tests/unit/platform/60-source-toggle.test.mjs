@@ -38,7 +38,7 @@ test('60 基础 P/Y/D 不可逐站关闭；未验收源不能直接启用', (t) 
     assert.throws(() => registry.enable(base), /base_source_not_closable/);
   }
   assert.throws(() => registry.disable('missing'), /unknown_source/);
-  db.prepare("UPDATE source_adapter SET state = 'pending_verification' WHERE source = 'K'").run();
+  db.prepare("INSERT INTO source_adapter(source,state) VALUES ('K','pending_verification')").run();
   registry.enable('K');
   assert.equal(registry.getState('K').state, 'pending_verification', '未验收源不得借启用绕过验收');
   db.prepare("UPDATE source_adapter SET state = 'disabled' WHERE source = 'X'").run();

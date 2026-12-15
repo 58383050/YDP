@@ -110,9 +110,9 @@ export function parseImageName(fileName, knownArtists) {
   if (isRotationSidecar(fileName)) return null;
   const pixiv = /^(\d+)_p(\d+)(?:-\d+)?\.([a-z0-9]+)$/i.exec(fileName);
   if (pixiv) return { work: pixiv[1], page: Number(pixiv[2]), artist: null, ext: pixiv[3], gallery: true };
-  const booru = /^(yandere|danbooru|konachan|sakugabooru)_(\d+)_.+\.([a-z0-9]+)$/i.exec(fileName);
+  const booru = /^(yandere|danbooru|gelbooru|rule34|sakugabooru)_(\d+)_.+\.([a-z0-9]+)$/i.exec(fileName);
   if (booru) {
-    const source = { yandere: 'Y', danbooru: 'D', konachan: 'K', sakugabooru: 'S' }[booru[1].toLowerCase()];
+    const source = { yandere: 'Y', danbooru: 'D', gelbooru: 'G', rule34: 'R34', sakugabooru: 'S' }[booru[1].toLowerCase()];
     return { source, work: `${source}_${booru[2]}`, page: null, artist: null, ext: booru[3], gallery: true };
   }
   const y = YANDERE_PREFIX.exec(fileName);

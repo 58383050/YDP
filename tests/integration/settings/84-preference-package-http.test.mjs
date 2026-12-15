@@ -233,7 +233,7 @@ test('84 组合根接线：运行中的应用可导出与应用偏好包，导�
   const pack = {
     ...exported.body,
     preferences: { waterfall_columns: 6 },
-    sourcePriorities: { ...exported.body.sourcePriorities, name: ['X', 'Y', 'D', 'P'] },
+    sourcePriorities: { ...exported.body.sourcePriorities, name: ['X', 'Y', 'D', 'P', 'G', 'R34'] },
   };
   const applied = await request('POST', `${BASE}/apply`, { package: pack, overwrite: ['sourcePriorities'] });
   assert.equal(applied.status, 200);

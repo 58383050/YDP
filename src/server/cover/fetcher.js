@@ -227,7 +227,7 @@ export function createCoverFetcher({
         }
         const options = {
           binary: true,
-          gallerySource: ['P', 'D', 'Y', 'K'].includes(row.source) && resolved.url.startsWith('https:') ? row.source : null,
+          gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && resolved.url.startsWith('https:') ? row.source : null,
           timeoutMs: IMAGE_TIMEOUT_MS,
           headers: imageRequestHeaders({ platform: row.source, clients }),
           egress,

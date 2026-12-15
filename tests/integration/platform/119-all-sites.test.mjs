@@ -64,7 +64,7 @@ test('835 active Moebooru origins bind by tag and work, then fetch with the veri
   });
   const [route] = createIdentifyRoutes({ repo, clientFor, fetchGet: async () => ({ok:false}) });
   for (const [source, origin, path] of [['S','https://www.sakugabooru.com','/post/show/43'],
-    ['K','https://konachan.com','/post?tags=art']]) {
+    ['X','https://sakugabooru.com','/post?tags=art']]) {
     db.prepare(`INSERT OR REPLACE INTO source_adapter(source,state,target_domain) VALUES (?,'active',?)`).run(source,origin);
     const client = clientFor(source);
     client.fetchPostTags = async () => ({ok:true, tags:{ art: 'artist' }});
@@ -78,10 +78,10 @@ test('835 active Moebooru origins bind by tag and work, then fetch with the veri
   }
   writeBinding(repo,{artistId,platform:'TWITTER',accountUid:'art',displayName:'art'});
   const accounts = activeAccountsOf(repo,clientFor.isActive)(artistId);
-  assert.deepEqual(accounts.map(account => account.platform), ['TWITTER','K','S']);
-  const panel = listArtistPanel(repo, { otherSourceKeys: () => ['S','K','TWITTER'], originOf: clientFor.originOf });
+  assert.deepEqual(accounts.map(account => account.platform), ['TWITTER','S','X']);
+  const panel = listArtistPanel(repo, { otherSourceKeys: () => ['S','X','TWITTER'], originOf: clientFor.originOf });
   assert.equal(panel.artists[0].accounts[0].homepageUrl, 'https://www.sakugabooru.com/artist/show/31');
-  assert.deepEqual(panel.artists[0].otherSources.map(group => group.platform), ['TWITTER','K','S']);
+  assert.deepEqual(panel.artists[0].otherSources.map(group => group.platform), ['TWITTER','S','X']);
 });
 
 test('1030 installed gallery-dl formats Tumblr artist field and leaves other fields intact', () => {

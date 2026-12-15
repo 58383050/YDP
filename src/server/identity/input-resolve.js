@@ -5,6 +5,7 @@
 // 唯一画师＝明确证据（binding.js 已登记的 cross_link：作品/画师记录 → 画师的站点正向链接）；
 // 多个画师＝全部弱证据候选（进人工确认，不自动绑定）；无结果/非 2xx/挑战/网络失败＝不产候选。
 // 本文件不 import platform/adapters/*：来源实现只经 clientFor 注入，依赖方向仍是身份域 → 平台公开面。
+import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
 import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
@@ -275,7 +276,7 @@ async function resolveNamedWork(platform, workId, client, verification) {
       platform,
       names: artistNamesFromTagMap(res.tags),
       client,
-      evidenceUrl: `${client.origin}/post/show/${workId}`,
+      evidenceUrl: galleryBooruOrigin(platform) ? galleryBooruUrl(platform, `id:${workId}`) : `${client.origin}/post/show/${workId}`,
       verification,
     });
     return verification ? { ...found, work: res.work } : found;
@@ -297,7 +298,7 @@ async function resolveNamedWork(platform, workId, client, verification) {
 // Y/D 作者标签：按名字精确匹配画师记录；标签页是该站点的画师归属面。
 async function resolveNamedArtist(platform, name, client) {
   if (!client) return UNCERTAIN;
-  const evidenceUrl = platform !== 'D'
+  const evidenceUrl = galleryBooruOrigin(platform) ? galleryBooruUrl(platform, name) : platform !== 'D'
     ? `${client.origin}/post?tags=${encodeURIComponent(name)}`
     : `${client.origin}/posts?tags=${encodeURIComponent(name)}`;
   return resolveNames({ platform, names: [name], client, evidenceUrl });

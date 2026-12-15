@@ -139,10 +139,9 @@ test('88 空作品列表不得跳过原图获取阶段', async (t) => {
   assert.equal(registry.getState('X'), undefined);
 });
 
-test('88 K 不得作为自定义实例改写固定目标域（seq 9）', async (t) => {
+test('88 G 不得作为自定义实例改写固定目标域（seq 9）', async (t) => {
   const { origin } = await startBooru(t);
   const { registry } = env(t);
-  await assert.rejects(() => registry.runVerification('K', origin), /fixed_source_origin/);
-  assert.equal(registry.getState('K').state, 'pending_verification');
-  assert.equal(registry.getState('K').target_domain, 'https://konachan.com');
+  await assert.rejects(() => registry.runVerification('G', origin), /fixed_source_origin/);
+  assert.equal(registry.getState('G'), undefined);
 });

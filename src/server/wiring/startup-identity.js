@@ -5,7 +5,7 @@ import { discoverPendingIdentities } from '../identity/startup-discovery.js';
 import { resolveIdentifyInput } from '../identity/input-resolve.js';
 import { createDefaultSources } from '../misc-search/sources.js';
 import { httpGet, galleryGet } from '../platform/http-get.js';
-import { KONACHAN_PROFILE_ORIGIN } from '../platform/adapters/konachan.js';
+import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { isLineFault } from '../platform/network-health.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
@@ -37,18 +37,15 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
 
 export function profileRequester(clientFor, fetchGet = galleryGet) {
   const origins = clientFor.profileOrigins?.();
-  const request = async (site, path, alternate = false) => {
+  const request = async (site, path) => {
+    if (galleryBooruOrigin(site)) {
+      const result = await clientFor(site).fetchArtist(path);
+      if (!result.ok) return { errorKind: result.outcome, status: 0 };
+      return { status: 200, body: JSON.stringify(result.artist ? [result.artist] : []) };
+    }
     const options = { timeoutMs: 30000, egress: auxiliaryEgressOf(site === 'D' ? 'D' : 'Y') };
     const target = new URL(path, origins?.get(site) ?? clientFor(site).origin);
-    if (site !== 'K' || target.pathname !== '/artist.json') return fetchGet(target.href, options);
-    options.gallerySource = 'K';
-    if (!alternate) {
-      const primary = auth => fetchGet(target.href, { ...options, auth });
-      const result = clientFor.konachanProfile ? await clientFor.konachanProfile(options.egress, primary) : await primary();
-      if (target.searchParams.get('page') !== '1' || !(result.status === 403 || isLineFault(result.errorKind))) return result;
-    }
-    const mirror = new URL(target.pathname + target.search, KONACHAN_PROFILE_ORIGIN);
-    return { ...await fetchGet(mirror.href, options), alternate: true };
+    return fetchGet(target.href, options);
   };
   if (origins) request.sites = [...origins.keys()];
   return request;

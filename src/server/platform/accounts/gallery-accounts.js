@@ -20,12 +20,14 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
 
   function read(id) {
     const row = db.prepare(`${select} WHERE a.id=?`).get(id);
-    if (!row) throw notFound('gallery_account_not_found');
+    if (!row || !Object.hasOwn(galleryFormats, row.platform)) throw notFound('gallery_account_not_found');
     return row;
   }
 
   function list() {
-    return db.prepare(`${select} ORDER BY a.id`).all().map(({ status, ...row }) => ({ ...row, enabled: status === 'active' }));
+    return db.prepare(`${select} ORDER BY a.id`).all()
+      .filter(row => Object.hasOwn(galleryFormats, row.platform))
+      .map(({ status, ...row }) => ({ ...row, enabled: status === 'active' }));
   }
 
   function save({ platform, accountUid, credential } = {}) {
@@ -77,10 +79,10 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
     return { loginState };
   }
 
-  async function run(platform, proxy, collect) {
+  async function run(platform, proxy, collect, accountUid = null) {
     const candidates = db.prepare(`${select} WHERE a.platform=? AND a.status='active'
-      ORDER BY g.last_used, a.id`).all(platform);
-    if (!candidates.length) return collect();
+      AND (? IS NULL OR a.account_uid=?) ORDER BY g.last_used, a.id`).all(platform, accountUid, accountUid);
+    if (!candidates.length && accountUid === null) return collect();
     let outcome = 'auth_invalid';
     for (const { id } of candidates) {
       const current = db.prepare(`${select} WHERE a.id=? AND a.status='active'`).get(id);

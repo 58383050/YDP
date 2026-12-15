@@ -5,7 +5,7 @@ import { fixture, cookie } from './_gallery-accounts.mjs';
 
 test('1098 persist encrypted, replace, pause, verify, resume and delete', async context => {
   const { db, pool, load } = await fixture(context);
-  assert.deepEqual(Object.keys(pool.formats), [...firstPartySources, 'KONACHAN']);
+  assert.deepEqual(Object.keys(pool.formats), [...firstPartySources, 'G', 'R34']);
   const { id } = pool.save(cookie);
   assert.equal(pool.list()[0].loginState, 'unknown');
   assert.ok(!JSON.stringify(pool.list()).includes('secret'));

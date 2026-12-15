@@ -1,5 +1,5 @@
 // seq 88 HTTP 入口：POST /api/sources/instances 是实例登记的唯用户面；
-// 本文件从 HTTP 侧回归 K 固定域拒绝、验收通过后的 active 回执与 GET /api/sources。
+// 本文件从 HTTP 侧回归 G 固定域拒绝、验收通过后的 active 回执与 GET /api/sources。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -64,14 +64,13 @@ async function post(base, path, body) {
   return { status: res.status, body: await res.json() };
 }
 
-test('88 HTTP POST /api/sources/instances 拒绝 K 改写固定目标域', async (t) => {
+test('88 HTTP POST /api/sources/instances 拒绝 G 改写固定目标域', async (t) => {
   const { base, registry } = await boot(t);
   const origin = await startBooru(t);
-  const res = await post(base, '/api/sources/instances', { source: 'K', origin });
+  const res = await post(base, '/api/sources/instances', { source: 'G', origin });
   assert.equal(res.status, 400);
   assert.equal(res.body.error, 'fixed_source_origin');
-  assert.equal(registry.getState('K').state, 'pending_verification');
-  assert.equal(registry.getState('K').target_domain, 'https://konachan.com');
+  assert.equal(registry.getState('G'), undefined);
 });
 
 test('88 HTTP POST /api/sources/instances 验收通过后回执 active 适配器', async (t) => {
