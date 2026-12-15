@@ -1,3 +1,12 @@
+import { baseOrder } from '../platform/priority.js';
+import { firstPartySources } from '../platform/firstparty.js';
+
+export function nameKeys(order) {
+  return [...new Set(['ywiki', 'y', ...order.map(source => source.toLowerCase())])];
+}
+
+export const defaultArtistSources = Object.freeze([...baseOrder('name'), ...firstPartySources]);
+
 export function createSourceNames({ one, run, ensureName, getName }) {
   // 来源名 id 映射，键统一小写；存量大小写共存时取小写键（现行写法的键）。读写两侧同经此处。
   function sourceNameIds(artistId) {

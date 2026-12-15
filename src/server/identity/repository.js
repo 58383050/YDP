@@ -1,6 +1,7 @@
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createSourceNames } from './source-names.js';
 import { createCandidateReads } from './candidate-reads.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
@@ -153,6 +154,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     // ---- account（537/538 绑定权限 / 542 解绑 / 551 多账号 / 556 账号 ID 判定 / 557—559 归档）----
     // 58/539：证据数组的编解码只在仓储发生，四条读路径返回同一形状（§7）。
     addAccount({ artistId, platform, accountUid, displayName = '', origin = 'manual', evidence = [] }) {
+      if (firstPartyOrigin(platform)) priority.registerNewSource(platform);
       const info = run(
         `INSERT INTO account (artist_id, platform, account_uid, display_name, binding_origin, binding_evidence)
          VALUES (?, ?, ?, ?, ?, ?)`,

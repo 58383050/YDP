@@ -1,3 +1,4 @@
+import { firstPartyOrigin } from '../platform/firstparty.js';
 import {
   buildYandereFileName, dedupeName, toFolderName,
 } from '../library/naming.js';
@@ -12,6 +13,7 @@ export function downloadFileName({ source, host = null, sourcePid, pageIndex, ar
     return buildYandereFileName({ work: pid, tags: [artist, ...labels], ext: extension });
   }
   if (source === 'd') return `D_${pid} ${artist}.${extension}`;
+  if (firstPartyOrigin(source.toUpperCase())) return `${source.toUpperCase()}_${pid} ${artist}.${extension}`;
   if (host) return `${toFolderName(host).localName} ${pid} ${artist}.${extension}`;
   return null;
 }

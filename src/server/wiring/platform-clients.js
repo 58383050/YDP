@@ -8,13 +8,14 @@ import { createKonachanClient, fixedOriginFor } from '../platform/adapters/konac
 
 import { createGalleryCatalog } from '../platform/gallery-catalog.js';
 import { extractGallery } from '../platform/gallery-process.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 export function createPlatformClientFactory(db, extract = extractGallery) {
   const clients = new Map();
   const statement = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?');
   const stateStatement = db.prepare('SELECT state, target_domain FROM source_adapter WHERE source = ?');
   function originOf(source) {
-    return fixedOriginFor(source) ?? statement.get(source)?.target_domain ?? null;
+    return fixedOriginFor(source) ?? firstPartyOrigin(source) ?? statement.get(source)?.target_domain ?? null;
   }
   function isActive(source) {
     return stateStatement.get(source)?.state === 'active';
@@ -28,9 +29,13 @@ export function createPlatformClientFactory(db, extract = extractGallery) {
     if (clients.has(key)) return clients.get(key);
     const supported = ['https://yande.re', 'https://danbooru.donmai.us', 'https://www.pixiv.net',
       'https://konachan.com', 'https://www.sakugabooru.com', 'https://sakugabooru.com'];
-    const gallery = supported.includes(origin) ? createGalleryCatalog(extract, source, origin) : null;
+    const firstParty = firstPartyOrigin(source);
+    const gallery = firstParty || supported.includes(origin) ? createGalleryCatalog(extract, source, origin) : null;
     let client = null;
-    if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery });
+    if (firstParty) {
+      client = { origin, fetchPosts: ({ tags, egress }) => state === null || state === 'active'
+        ? gallery(tags, egress) : Promise.resolve({ ok: false, outcome: 'unavailable' }) };
+    } else if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery });
     else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery });
     // G-CAND-09（seq 9）：K 的目标域固定为 konachan.com，不读取可被改写的备用域，
     // 也不在失败时静默切换其它域名；解析仍复用 Moebooru 单一实现（konachan.js）。

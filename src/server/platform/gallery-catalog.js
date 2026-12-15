@@ -1,7 +1,9 @@
 import { proxyUrlOf } from './proxy-egress.js';
 import { auxiliaryEgressOf } from './egress-ports.js';
 import { workIdOf } from './adapters/booru-work-id.js';
-import { isImageFileName } from '../library/naming.js';
+import { isImageFileName } from '../image/file-name.js';
+import { firstPartyOrigin } from './firstparty.js';
+import { firstPartyCatalog } from './firstparty-catalog.js';
 
 function pixivPage(groups, id, row, uid) {
   if (String(row.user?.id) !== String(uid) || !Number.isSafeInteger(row.count) ||
@@ -26,8 +28,9 @@ function galleryUrl(source, origin, target) {
 
 export function createGalleryCatalog(extract, source, origin) {
   const pending = new Map();
+  const firstParty = firstPartyOrigin(source);
   return function catalog(target, egress = auxiliaryEgressOf(source)) {
-    const url = galleryUrl(source, origin, target);
+    const url = firstParty ? target : galleryUrl(source, origin, target);
     const proxy = egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy]);
     if (!pending.has(key)) {
@@ -37,9 +40,10 @@ export function createGalleryCatalog(extract, source, origin) {
   };
 
   async function collect(target, url, proxy) {
-    const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
-    const groups = new Map();
     try {
+      if (firstParty) return await firstPartyCatalog(source, target, address => extract({ url: address, proxy }));
+      const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
+      const groups = new Map();
       for await (const row of extract({ url, proxy })) {
         const id = workIdOf(row.id);
         const file = URL.parse(row.file_url);

@@ -1,15 +1,14 @@
 // 画师命名与别名：标准名解析、平台名保留、改名、检索、证伪（541/550/562/563/564/72）。
 // 只经 identity/repository.js 写表；本文件不做绑定判定。
 import { requireAccount, requireName } from './account-guard.js';
-import { baseOrder } from '../platform/priority.js';
-
-const nameKeys = (order) => ['ywiki', 'y', ...order.filter(source => source !== 'Y').map(source => source.toLowerCase())];
+import { nameKeys, defaultArtistSources } from './source-names.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 // 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
 const RENAME_EVENT = 'artist_renamed';
 
 // 562：YWiki 最新画师名第一优先；541/515：缺失时按名称来源序回退（未调序时即 Y>D>P）。
-export function resolveStandardName(names = {}, order = baseOrder('name')) {
+export function resolveStandardName(names = {}, order = defaultArtistSources) {
   for (const key of nameKeys(order)) {
     if (names[key]) return { name: names[key], source: key };
   }
@@ -45,6 +44,8 @@ export function syncBoundName(repo, artistId, platform) {
   if (platform === 'Y') {
     if (!accounts.length) repo.setSourceName(artistId, 'ywiki', null);
     if (!repo.managedFolderName(artistId)) recomputeStandardName(repo, artistId);
+  } else if (firstPartyOrigin(platform)) {
+    initializeStandardName(repo, artistId);
   }
 }
 

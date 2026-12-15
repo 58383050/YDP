@@ -117,6 +117,7 @@ export function createCardResolver({
     return {
       choice: {
         url: original.url,
+        extension: work.extension,
         originalSize: original.size,
         candidates: [original, ...(Array.isArray(work.variants) ? work.variants : [])],
         contentKey: original.contentKey,
@@ -170,6 +171,7 @@ export function createCardResolver({
         source: row.source,
         sourcePid: row.sourcePid,
         url: choice.url,
+        ...(choice.extension && { extension: choice.extension }),
         tags: choice.tags ?? found.tags,
         originalSize: choice.originalSize,
         candidates: choice.candidates,

@@ -9,6 +9,8 @@
 // [选择] notes[3](6)：非法字符取最小可用替换集，不自行扩充完整替换表。
 
 // Windows 目录/文件名非法字符的最小替换集；键唯一出处，映射可核。
+import { firstPartyOrigin } from '../platform/firstparty.js';
+
 export const ILLEGAL_CHAR_MAP = Object.freeze({
   '<': '_', '>': '_', ':': '_', '"': '_', '/': '_',
   '|': '_', '?': '_', '*': '_', '\\': '_',
@@ -21,7 +23,6 @@ export const ILLEGAL_CHAR_MAP = Object.freeze({
 const YANDERE_PREFIX = /^yande\.re (\d+)(?: (.*))?\.([A-Za-z0-9]+)$/;
 const YANDERE_ID_DEDUPE = /^yande\.re (\d+)(?:--dup-\d+|-\d+)?\.([A-Za-z0-9]+)$/;
 const IMAGE_NAME = /^([A-Za-z]?_?\d+)(?: p(\d+))?(?: (.+))?\.([A-Za-z0-9]+)$/;
-const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|bmp|avif|jxl)$/i;
 // 1030：去重占用标记与合法标签末尾 -N 必须词法互斥。
 // P/D 旧格式的画师段仍按 -N 去重；Y 新格式用 --dup-N 标记，并从标签表剥离该标记。
 const DEDUPE_SUFFIX = /-(\d+)$/;
@@ -41,9 +42,7 @@ export function buildYandereFileName({ work, tags = [], ext }) {
 
 // 图片文件识别的唯一出处：用于把「看起来是图片但无法可靠归属」的文件（573）
 // 与元数据文件（如 _name_history.md）区分开。
-export function isImageFileName(name) {
-  return IMAGE_EXT.test(name);
-}
+export { isImageFileName } from '../image/file-name.js';
 
 // 592：来源原名 → 本地目录名。返回替换明细，使「原名与本地名映射」可追溯；
 // 调用方展示时取 sourceName，文件系统取 localName，二者不混用。
@@ -78,6 +77,7 @@ export function isRotationSidecar(fileName) {
 // 解析结果可直接复用（扫描先解析文件名再判画师名），同一输入不二次解析。
 export function identityOf(parsed) {
   if (!parsed) return null;
+  if (parsed.source) return { source: parsed.source, sourcePid: parsed.work.slice(parsed.source.length + 1), pageIndex: null };
   if (parsed.host === 'yande.re') {
     return { source: 'Y', sourcePid: parsed.work, pageIndex: null };
   }
@@ -138,6 +138,12 @@ export function parseImageName(fileName, knownArtists) {
       stem: fileName.slice(0, -(ext.length + 1)),
     };
   }
+  const first = /^([A-Z]+)_([\w.~-]+!\d+) (.+)\.([A-Za-z0-9]+)$/.exec(fileName);
+  if (first && firstPartyOrigin(first[1])) {
+    const [, source, pid, artist, ext] = first;
+    return { source, work: `${source}_${pid}`, page: null, artist: artistNameOf(artist, knownArtists),
+      ext, stem: fileName.slice(0, -(ext.length + 1)) };
+  }
   const m = IMAGE_NAME.exec(fileName);
   if (!m) return null;
   const [, work, page, artist, ext] = m;
@@ -178,7 +184,7 @@ export function dedupeName(name, taken) {
 // standardName 为来源标准名；本地文件名取其合法本地名（与 592 同一映射）。
 export function replaceArtistName(fileName, { oldNames = [], standardName }) {
   const { localName } = toFolderName(standardName);
-  const olds = new Set(oldNames.map((n) => String(n)));
+  const olds = new Set(oldNames.flatMap(name => [String(name), toFolderName(name).localName]));
   olds.add(String(standardName));
   const parsed = parseImageName(fileName, olds);
   if (!parsed) return null;

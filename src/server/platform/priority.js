@@ -10,6 +10,7 @@
 
 import { withTransaction } from '../db.js';
 import { sourcePriorityDefaults } from './source-priority-defaults.js';
+import { firstPartyOrigin } from './firstparty.js';
 
 const DIMENSIONS = Object.keys(sourcePriorityDefaults);
 
@@ -53,10 +54,11 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
            ON CONFLICT (dimension, source) DO NOTHING`,
         ).run(dimension, source, dimension);
       }
+      const origin = firstPartyOrigin(source);
       db.prepare(
-        `INSERT INTO source_adapter (source, state, target_domain) VALUES (?, 'pending_verification', NULL)
+        `INSERT INTO source_adapter (source, state, target_domain) VALUES (?, ?, ?)
          ON CONFLICT (source) DO NOTHING`,
-      ).run(source);
+      ).run(source, origin ? 'active' : 'pending_verification', origin);
     });
   }
 

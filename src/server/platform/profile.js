@@ -4,6 +4,7 @@
 // 本文件不另写一套路径规则；通用 /profile/<platform>/<uid> 仍是注入 baseUrl 的测试形态。
 // 解析只提取身份：成功反解不等于账号健康，身份是否可信仍以 probe-verdict.js 的分类为准。
 import { isLanguageSegment, isPixivHost, segmentsOf } from './source-url.js';
+import { artistUrl, firstPartyLink, firstPartyOrigin } from './firstparty.js';
 
 // 画师档案页供适配器读取及面板导航。打开档案不构成账号健康探测证据。
 export function isYandeArtistWiki(finalUrl, origin, name) {
@@ -23,6 +24,7 @@ export function booruArtistUrl(platform, id, origin) {
 // 真实 Pixiv 域下不存在 Y/D 主页模板（seq 158 PENDING）：此时返回 null，调用方不得据此发请求；
 // 生产探活只认账号绑定证据里已核实的主页 URL（见 probeTarget）。
 export function homepageUrl(platform, accountUid, baseUrl) {
+  if (firstPartyOrigin(platform)) return artistUrl(platform, accountUid);
   const root = trimSlash(baseUrl);
   if (isPixivBaseUrl(root)) {
     if (String(platform).toUpperCase() === 'P') {
@@ -83,6 +85,8 @@ function pixivUidOf(u) {
 export function parseHomepageUrl(finalUrl, baseUrl) {
   try {
     const u = new URL(finalUrl);
+    const link = firstPartyLink(u);
+    if (link || u.hostname === 'bsky.app') return link?.platform ? link : null;
     const base = new URL(trimSlash(baseUrl));
     const sameOrigin = u.origin === base.origin;
     const parts = u.pathname.split('/').filter(Boolean);

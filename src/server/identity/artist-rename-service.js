@@ -16,7 +16,7 @@ export function createArtistRenameLookup({ clientFor, observations }) {
     const names = [];
     // P 的名字只存于严格观测（唯一表示）；Y/D 由反查直接给出。
     if (source !== 'P' && resolved.name) names.push({ source, name: resolved.name });
-    if (source !== 'P') return { ok: true, names, port };
+    if (source !== 'P') return { ok: true, names, port, ...(resolved.accountUid && { uid: resolved.accountUid }) };
     const uid = String(resolved.accountUid ?? '');
     return {
       ok: true,

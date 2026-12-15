@@ -8,6 +8,7 @@
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
 import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 import { artistTagLinkOf, confirmedPixivWork, isPixivHost, pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
 import { artistNamesFromTagMap, danbooruArtistNames } from './work-artist.js';
 import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
@@ -63,7 +64,8 @@ async function resolveReference({ source, workId, name }, clientFor, input, veri
   if (name === null) return UNCERTAIN;
   const client = clientOf(source, clientFor);
   let result;
-  if (name !== undefined) result = await resolveNamedArtist(source, name, client);
+  if (firstPartyOrigin(source)) result = await resolveGalleryArtist(source, `id:${workId}`, client);
+  else if (name !== undefined) result = await resolveNamedArtist(source, name, client);
   else if (source === 'P') result = await resolvePixivWork(workId, client, verification);
   else result = await resolveNamedWork(source, workId, client, verification);
   if (input.accountUid === undefined || result.outcome !== 'ok') return result;
@@ -73,9 +75,26 @@ async function resolveReference({ source, workId, name }, clientFor, input, veri
   return matched.length > 0 ? { outcome: 'ok', candidates: matched } : UNCERTAIN;
 }
 
+async function resolveGalleryArtist(platform, tags, client) {
+  if (!client) return UNCERTAIN;
+  const result = await client.fetchPosts({ tags });
+  if (!result.ok) return { outcome: failureOutcome(result.outcome), candidates: [] };
+  const work = result.works[0];
+  if (!work || result.works.some(item => item.accountUid !== work.accountUid)) return UNCERTAIN;
+  const home = homepageUrl(platform, work.accountUid, client.origin);
+  return { outcome: 'ok', candidates: [candidate({ platform, accountUid: work.accountUid,
+    displayName: work.artistName, homepageUrl: home,
+    evidence: crossLink(tags.startsWith('id:') ? work.originUrl : home) })] };
+}
+
 // 主页输入：一次提交一次取页（C12）；失败如实返回 unreachable，不重试。
 // ok 只表示读完响应：404/403/challenge 不是可信终点，不得据此取身份（F-01）。
 async function resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet }) {
+  if (submitted && firstPartyOrigin(submitted.platform)) {
+    if (input.platform !== undefined && input.platform !== submitted.platform) return UNCERTAIN;
+    if (input.accountUid !== undefined && String(input.accountUid) !== submitted.stableUid) return UNCERTAIN;
+    return resolveGalleryArtist(submitted.platform, submitted.stableUid, clientOf(submitted.platform, clientFor));
+  }
   const res = await fetchGet(url.href);
   if (!res.ok) return { outcome: 'unreachable', candidates: [] };
   if (res.status < 200 || res.status >= 300) return UNCERTAIN;

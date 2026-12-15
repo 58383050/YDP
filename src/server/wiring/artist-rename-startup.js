@@ -1,6 +1,7 @@
 // 启动后台自动改名装配：只建作业对象，调度权归组合根。
 // 名字反查经端口池现有配额（ajax/catalog/background）执行，不新增限速配置。
 import { createArtistRenameLookup } from '../identity/artist-rename-service.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createStartupArtistRename } from './artist-rename.js';
 import { confirmArtistAbsence } from '../identity/artist-existence.js';
 import { orderExistencePorts } from '../platform/port-existence.js';
@@ -41,7 +42,7 @@ export function startArtistRenameAtStartup({
     : null;
   const resolveNamesForJob = async ({ source, workId }) => {
     const fixed = auxiliaryEgressOf?.(source);
-    if (fixed) return lookup.resolveNames({ source, workId, egress: fixed });
+    if (fixed || firstPartyOrigin(source)) return lookup.resolveNames({ source, workId, egress: fixed });
     if (source === 'P') await portsReady;
     const handle = pool.acquire({ kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0 });
     handle.wait.catch(() => {});

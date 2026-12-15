@@ -8,6 +8,8 @@
 // 判定以 host 为准：路径里出现 Pixiv 域名不构成身份（假域名负例）。
 // 短链（/i/、/u/、pixiv.me）按可信跳转后的最终 URL 解析；本文件只处理路径/文件名形态。
 
+import { firstPartyLink } from './firstparty.js';
+
 const LANG_SEG = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 const DIGITS = /^\d+$/;
 const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|zip)$/i;
@@ -220,6 +222,8 @@ function yandeMd5FromUrl(u) {
 export function sourceWorkOf(input) {
   const u = asUrl(input);
   if (u !== null) {
+    const link = firstPartyLink(u);
+    if (link?.workId) return { source: link.source, sourcePid: link.workId, page: null, lead: false };
     const artwork = artworkFromUrl(u);
     if (artwork) return { source: 'P', sourcePid: artwork.pid, page: null, lead: artwork.lead === true };
     const image = imageFromUrl(u);
@@ -241,6 +245,8 @@ export function sourceWorkOf(input) {
 export function workLinkOf(input) {
   const u = asUrl(input);
   if (u === null) return null;
+  const link = firstPartyLink(u);
+  if (link?.workId) return { source: link.source, workId: link.workId };
   const artwork = artworkFromUrl(u);
   if (artwork && artwork.lead !== true) return { source: 'P', workId: artwork.pid };
   const image = imageFromUrl(u);

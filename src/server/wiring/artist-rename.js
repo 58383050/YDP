@@ -4,6 +4,7 @@ import { createSiteQueue } from '../platform/site-queue.js';
 // 存在性闸按来源判定：每个来源的样本各自解析、各自过闸；跨来源混合不是冲突，同站多 UID／多名才不确定。
 import { parseFileIdentity } from '../library/naming.js';
 import { resolveStandardName } from '../identity/names.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 const WORKS_PER_SOURCE = 2;
 
@@ -34,7 +35,7 @@ async function collectSamples({ artistId, folder, works, resolveNames, exists, a
       const sample = {
         source: work.source,
         names: new Set(names.filter(Boolean).map(String)),
-        uid: work.source === 'P' && resolved?.ok ? String(resolved.uid ?? '') : null,
+        uid: resolved?.ok && (work.source === 'P' || firstPartyOrigin(work.source)) ? String(resolved.uid ?? '') : null,
         // Y/D 记录的 UID 只来自本画师已绑定账号；存在性闸返回的记录 id 必须落在其中。
         uids: work.source === 'P' ? [] : boundUids(accounts, work.source),
         observation: resolved?.observation ?? null,
@@ -129,6 +130,10 @@ async function judgeSample({ sample, artistId, exists }) {
     return { verdict: 'uncertain', reason: observation?.reason ?? 'strict_check_unavailable' };
   }
   if (!name) return { verdict: 'uncertain', reason: 'missing_name' };
+  if (firstPartyOrigin(sample.source)) {
+    return sample.uids.includes(sample.uid) ? { verdict: 'present', name }
+      : { verdict: 'uncertain', reason: 'record_uid_mismatch' };
+  }
   const verdict = await exists({ artistId, platform: sample.source, name, port: sample.port });
   // 名字命中不等于本画师的记录：同名的另一 UID 不得进入改名快照。
   if (verdict?.verdict === 'present' && sample.uids?.length > 0

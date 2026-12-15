@@ -2,6 +2,7 @@
 // 只按作品号查正确端点，不按旧名搜索；网络失败如实返回 temporary，调用方保留原状态。
 // 依赖只经 clientFor(source) 注入适配器公开面，本文件不 import platform/adapters/*。
 import { observationKey } from './artist-observation.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 function failed() {
   return { ok: false, reason: 'temporary' };
@@ -23,6 +24,11 @@ export async function resolveWorkArtist({ source, workId, clientFor, egress, obs
   const client = clientFor?.(source);
   if (!client) return failed();
   const options = egress ? { egress } : {};
+  if (firstPartyOrigin(source)) {
+    const response = await client.fetchPosts({ tags: `id:${workId}`, ...options });
+    const work = response.ok && response.works[0];
+    return work ? { ok: true, name: work.artistName, accountUid: work.accountUid } : failed();
+  }
   let result;
   if (source === 'P') {
     result = await client.fetchIllust(workId, options);

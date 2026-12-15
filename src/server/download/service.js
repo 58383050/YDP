@@ -16,10 +16,10 @@ import { pageIndexOf } from '../platform/page-key.js';
 // 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
 // 验收能通过的下载 URL 必然也能被正式链命名与落盘。
 export function downloadPlanOf({
-  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null,
+  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null, extension,
 }) {
   const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
-  const ext = extensionOfUrl(url);
+  const ext = extension ?? extensionOfUrl(url);
   if (site == null || ext == null) throw badRequest('card_source_unknown');
   const fileName = downloadFileName({
     source: site,
@@ -150,6 +150,7 @@ export function createDownloadUnitService({
     const pageIndex = pageIndexOf(card.pageKey) ?? 0;
     const plan = downloadPlanOf({
       url: resolved.url,
+      extension: resolved.extension,
       source: resolved.source ?? null,
       sourcePid: resolved.sourcePid,
       artistName: resolved.artistName,
