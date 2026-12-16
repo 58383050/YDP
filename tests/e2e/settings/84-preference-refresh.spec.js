@@ -156,7 +156,7 @@ test('84 导入一条键位变化保留另一条未保存草稿，保存后两�
     .toEqual({ ...DEFAULT_BINDINGS, 'preview.next': 'N', 'preview.close': 'Q' });
 });
 
-test('84 导入项正好有未保存草稿时保留草稿，同批无草稿项照常刷新', async ({ page, prefs }) => {
+test('84 导入保留未保存的缓存草稿，已自动保存的预加载张数按导入值刷新', async ({ page, prefs }) => {
   prefs.setLocal({
     hd_preview_cache_max_bytes: 134217728,
     waterfall_full_img_preload: true,
@@ -170,6 +170,8 @@ test('84 导入项正好有未保存草稿时保留草稿，同批无草稿项�
   await expect(count).toHaveValue('1');
   await hd.fill('99');
   await count.fill('3');
+  await expect(prefs.drawer.getByTestId('display-prefs-message')).toHaveText('显示偏好已保存');
+  expect(prefs.stored('waterfall_preload_num')).toBe('3');
   const hdReread = page.waitForResponse('**/api/ui-prefs/hd_preview_cache_max_bytes');
   await applyAll(prefs, prefs.pack({
     hd_preview_cache_max_bytes: 67108864, waterfall_preload_num: 2, waterfall_show_reso: true,
@@ -177,7 +179,7 @@ test('84 导入项正好有未保存草稿时保留草稿，同批无草稿项�
   await (await hdReread).finished();
 
   await expect(prefs.drawer.getByTestId('waterfall_show_reso').getByRole('switch')).toBeChecked();
-  await expect(count).toHaveValue('3');
+  await expect(count).toHaveValue('2');
   await expect(hd).toHaveValue('99');
   expect(prefs.stored('hd_preview_cache_max_bytes')).toBe('67108864');
   expect(prefs.stored('waterfall_preload_num')).toBe('2');

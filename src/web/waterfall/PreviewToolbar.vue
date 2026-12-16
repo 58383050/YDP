@@ -10,12 +10,15 @@
         {{ card.displaySource }} {{ sourcePid }}
       </button>
       <button v-if="sourceHref" type="button" class="pt_chip" data-testid="preview-source-work" @click.stop="openSource">
-        原站
+        {{ siteName }}
       </button>
+      <button v-if="localName" type="button" class="pt_chip pt_artist" data-testid="preview-artist"
+        title="查看本地瀑布流" @click.stop="$emit('view-artist')">{{ localName }}</button>
+      <a v-for="link in profiles" :key="link.href" class="pt_chip pt_artist" :href="link.href"
+        :title="link.title" target="_blank" rel="noopener" @click.stop>{{ link.name }}</a>
       <time v-if="postedDate" class="pt_chip" data-testid="preview-time" :datetime="postedDate.toISOString()">
         {{ postedDate.toLocaleString() }}
       </time>
-      <span v-if="artistName" class="pt_chip pt_artist" data-testid="preview-artist">{{ artistName }}</span>
     </div>
     <div class="img-detail-toolbar">
       <span class="pt_index" data-testid="preview-index">{{ index + 1 }} / {{ total }}</span>
@@ -78,7 +81,7 @@
 <script>
 import DownloadTierMenu from './DownloadTierMenu.vue';
 import RotateIcon from './RotateIcon.vue';
-import { postPageHref, sourceWorkHref, openPostPage, openSourceWork, openTagPage, tagHref } from './external-links.js';
+import { sourceSiteName, artistProfiles, postPageHref, sourceWorkHref, openPostPage, openSourceWork, openTagPage, tagHref } from './external-links.js';
 import { displaySourceRow } from './source-display.js';
 import { translate } from './tag-cn.js';
 import { downloadIcon, tableSplitIcon } from '../material-icons.js';
@@ -105,7 +108,7 @@ export default {
   components: { DownloadTierMenu, RotateIcon },
   props: {
     card: { type: Object, required: true },
-    artistName: { type: String, required: true },
+    artist: Object,
     index: { type: Number, required: true },
     total: { type: Number, required: true },
     currentMode: { type: String, required: true },
@@ -114,6 +117,16 @@ export default {
     return { modes: MODES, scaleIcons: SCALE_ICONS, closeIcon: CLOSE_ICON, zoomOutIcon: ZOOM_OUT_ICON, redownloadIcon: REDOWNLOAD_ICON, downloadIcon };
   },
   computed: {
+    siteName() {
+      return sourceSiteName(this.sourceHref);
+    },
+    profiles() {
+      return artistProfiles(this.artist?.accounts ?? []);
+    },
+    localName() {
+      const y = this.artist?.accounts?.find(a => a.platform === 'Y' && a.displayName && a.health?.state !== 'disabled');
+      return y?.displayName || this.artist?.name;
+    },
     sourcePid() {
       return displaySourceRow(this.card)?.sourcePid ?? '';
     },
@@ -201,7 +214,9 @@ export default {
   padding: 3px 8px;
   border-radius: var(--pt-radius);
 }
-.pt_artist {
+.pt_metadata .pt_artist {
+  text-decoration: none;
+  cursor: pointer;
   color: var(--artist-tag-text);
   background: var(--artist-tag-background);
 }
@@ -212,6 +227,14 @@ export default {
   place-items: center;
   border-radius: 50%;
   cursor: pointer;
+}
+.img-detail-toolbar ::v-deep .dl-menu .pt_btn {
+  font-size: 24px;
+  font-weight: 700;
+}
+.img-detail-toolbar ::v-deep .dl-menu .pt_btn:hover,
+.img-detail-toolbar ::v-deep .dl-menu .pt_btn:focus-visible {
+  background: var(--tier-hover);
 }
 .img-detail-toolbar ::v-deep svg {
   width: 20px;

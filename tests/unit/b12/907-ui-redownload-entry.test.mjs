@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSfc, renderSfc, byTestId } from '../web/_notification-sfc.js';
 import { downloadIcon, tableSplitIcon } from '../../../src/web/material-icons.js';
+import * as externalLinks from '../../../src/web/waterfall/external-links.js';
 import { submitDownload, submitRedownload } from '../../../src/web/waterfall/download-actions.js';
 
 const DownloadTierMenu = { name: 'DownloadTierMenu', render: (h) => h('div') };
@@ -54,8 +55,7 @@ test('907 卡片右键菜单只对已拥有作品渲染重下入口，并传出�
 
 test('907 详情工具条只对已拥有作品渲染重下入口，点击发出重下意图', () => {
   const options = loadSfc('waterfall/PreviewToolbar.vue', {
-    DownloadTierMenu, RotateIcon, downloadIcon, tableSplitIcon, postPageHref: () => null, sourceWorkHref: () => null,
-    openPostPage() {}, openSourceWork() {}, openTagPage() {}, tagHref: () => null,
+    DownloadTierMenu, RotateIcon, downloadIcon, tableSplitIcon, ...externalLinks,
     displaySourceRow: () => ({ sourcePid: '907' }), translate: (tag) => tag,
   });
   const owned = renderSfc(options, {
@@ -63,7 +63,6 @@ test('907 详情工具条只对已拥有作品渲染重下入口，点击发出�
     index: 0,
     total: 1,
     currentMode: 'FitToPage',
-    artistName: '',
   });
   const emitted = [];
   owned.vm.$on('redownload', () => emitted.push('redownload'));
@@ -77,7 +76,6 @@ test('907 详情工具条只对已拥有作品渲染重下入口，点击发出�
     index: 0,
     total: 1,
     currentMode: 'FitToPage',
-    artistName: '',
   });
   assert.equal(byTestId(missing.tree, 'preview-redownload').length, 0);
 });

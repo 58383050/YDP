@@ -3,6 +3,7 @@
 //   siteOrigin      ＝卡片来源行的 siteOrigin（服务端由 source_adapter.target_domain 出料）——
 //                     标签列表页与平台作品页的站点事实；
 //   contentBacklink ＝该行 origin_url（内容回链，Y/D 常指 Pixiv，也可能为空）——只喂「原站链接」。
+import { candidateProfile } from '../../shared/artist-profile.js';
 import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { displaySourceRow } from './source-display.js';
 
@@ -42,6 +43,31 @@ export function postPageHref(card) {
 export function sourceWorkHref(card) {
   const href = displaySourceRow(card)?.originUrl ?? '';
   return href === '' ? null : href;
+}
+
+const SITE_NAMES = Object.freeze({
+  'pixiv.net': 'Pixiv', 'yande.re': 'Yande.re', 'danbooru.donmai.us': 'Danbooru',
+  'gelbooru.com': 'Gelbooru', 'rule34.xxx': 'Rule34',
+});
+
+// 回链可能与展示来源跨站，未知站点直接显示主机名。
+export function sourceSiteName(href) {
+  const host = URL.parse(href)?.hostname.replace(/^www\./, '');
+  return SITE_NAMES[host] ?? (host || href);
+}
+
+export function artistProfiles(accounts) {
+  return accounts.flatMap(account => {
+    if (account.health?.state === 'disabled' || account.platform === 'Y') return [];
+    const pixiv = account.platform === 'P';
+    const profile = pixiv ? candidateProfile(account) : account.homepageUrl;
+    if (!profile) return [];
+    return [{
+      name: account.displayName || account.accountUid,
+      href: pixiv ? profile + '/artworks' : profile,
+      title: pixiv ? 'Pixiv 作品页' : account.platform + ' 画师页',
+    }];
+  });
 }
 
 // 三个动作本体（各自唯一实现）：新标签打开；href 为 null 不动作。

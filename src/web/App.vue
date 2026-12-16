@@ -57,6 +57,7 @@
 </template>
 
 <script>
+import { createDisplayEdits } from './waterfall/display-prefs-api.js';
 import tokens from './shell/tokens.json';
 import TopBar from './shell/TopBar.vue';
 import WaterfallPage from './waterfall/WaterfallPage.vue';
@@ -101,8 +102,12 @@ export default {
     refresh: { type: Function, default: () => Promise.resolve() },
     subscribeSimilarity: { type: Function, required: true },
   },
+  provide() {
+    return { displayEdits: this.displayEdits };
+  },
   data() {
     return {
+      displayEdits: createDisplayEdits(),
       managerArtist: null,
       panelHovered: false,
       contentRoute: this.route.extension ? { page: 'home' } : this.route,

@@ -61,8 +61,10 @@ export default {
   gap: 4px;
   padding: 2px;
   color: var(--wf-mask-text);
-  background: var(--wf-mask); /* 冻结原件 :66 rgba(0,0,0,.4) */
-  backdrop-filter: blur(10px); /* 冻结原件 :66 */
+  --menu-background: var(--wf-mask);
+  --menu-filter: blur(10px);
+  background: var(--menu-background);
+  backdrop-filter: var(--menu-filter);
   border-radius: 0 0 var(--wf-radius) var(--wf-radius);
   opacity: 0;
   visibility: hidden;
@@ -77,7 +79,8 @@ export default {
   color: inherit;
   cursor: pointer;
 }
-.posts-image-actions ::v-deep .card-act:hover {
+.posts-image-actions ::v-deep .card-act:hover,
+.posts-image-actions ::v-deep .card-act:focus-visible {
   background: var(--wf-mask);
 }
 .posts-image-actions ::v-deep svg {

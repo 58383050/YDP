@@ -187,7 +187,7 @@ test('seq 2 乙段/B05-R3 作品 ID 外链：Y 行走 /post/show/＋平台作品
 
 test('seq 2 甲段 原站链接：内容回链原样打开（不按站点事实改写）', async ({ page }) => {
   await openFirstPreview(page);
-  await expect(page.getByTestId('preview-source-work')).toHaveText('原站');
+  await expect(page.getByTestId('preview-source-work')).toHaveText('Yande.re');
   await page.getByTestId('preview-source-work').click();
   expect(await page.evaluate(() => window.__opens)).toEqual([
     ['https://yande.re/post/show/100', '_blank', 'noopener'],

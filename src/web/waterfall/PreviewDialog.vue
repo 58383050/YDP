@@ -21,7 +21,8 @@
       <PreviewToolbar
         v-show="toolbarVisible"
         :card="card"
-        :artist-name="artistName"
+        :artist="artist"
+        @view-artist="viewArtist"
         :index="index"
         :total="cards.length"
         :current-mode="scaleMode"
@@ -45,6 +46,7 @@
 </template>
 
 <script>
+import { getWaterfallUi, setViewingArtist } from '../shell/store.js';
 import PreviewImage from './PreviewImage.vue';
 import PreviewToolbar from './PreviewToolbar.vue';
 import { resolveKey } from '../shell/hotkeys.js';
@@ -80,8 +82,8 @@ export default {
     card() {
       return this.cards[this.index];
     },
-    artistName() {
-      return this.artists.find(({ artistId }) => artistId === this.card.artistId)?.name ?? '';
+    artist() {
+      return this.artists.find(({ artistId }) => artistId === this.card.artistId);
     },
     angle() {
       return rotationOf(this.card);
@@ -96,7 +98,6 @@ export default {
         '--pv-text': c.text,
         '--pt-btn-bg': this.$vuetify.theme.dark ? tokens.waterfall.previewButtonBackgroundDark : c.accent,
         '--pt-btn-text': this.$vuetify.theme.dark ? c.text : c.primary,
-        '--wf-action-bg': tokens.waterfall.actionButtonBackground,
         '--pt-text': c.text,
         '--pt-gap': `${tokens.layout.gapPx}px`,
         '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
@@ -130,6 +131,11 @@ export default {
     this.leaveDetail(this.card);
   },
   methods: {
+    viewArtist() {
+      getWaterfallUi().societyId = null;
+      setViewingArtist(this.artist.artistId);
+      this.dispatch('close');
+    },
     // 意图分派唯一入口：键/滚轮/工具条/图像点击都汇到这里（守卫与门只在两条通道入口各判一次）。
     dispatch(intent, payload) {
       switch (intent) {

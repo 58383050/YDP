@@ -200,7 +200,7 @@ test('84 来源排序保存在途时导入落库，未编辑组保持导入值',
   expect(await order('image')).toEqual(image);
 });
 
-test('84 导入在途时点保存未改过的列数与缓存上限：不发请求，导入值保留', async ({ page, prefs }) => {
+test('84 导入在途时未改列数、点保存未改过的缓存上限：不发请求，导入值保留', async ({ page, prefs }) => {
   const apply = await hold(page, APPLY, 'POST');
   prefs.setLocal({ waterfall_columns: 4, hd_preview_cache_max_bytes: 134217728 });
   await prefs.open();
@@ -209,9 +209,8 @@ test('84 导入在途时点保存未改过的列数与缓存上限：不发请�
   await expect(prefs.drawer.getByTestId('settings-columns')).toContainText('4 列');
   await previewAll(prefs, prefs.pack({ waterfall_columns: 6, hd_preview_cache_max_bytes: 67108864 }));
   await clickApply(prefs);
-  await prefs.drawer.getByTestId('columns-save').click();
+  await expect(prefs.drawer.getByTestId('columns-save')).toHaveCount(0);
   await prefs.drawer.getByTestId('hd-cache-save').click();
-  await expect(prefs.drawer.getByTestId('columns-message')).toHaveText('没有需要保存的改动');
   await expect(prefs.drawer.getByTestId('hd-cache-message')).toHaveText('没有需要保存的改动');
   await apply.release();
   await applied(prefs);

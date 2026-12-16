@@ -22,8 +22,8 @@ test('697 列数单一设置：全档可选、>8 档生效并刷新保持、自�
       COLUMN_VALUES.map((value) => value === 0 ? '自动（随窗口宽度）' : `${value} 列`),
     );
     await page.getByRole('option', { name: '12 列', exact: true }).click(); // >8 原有合法档
-    await page.getByTestId('columns-save').click();
     await expect(page.getByTestId('columns-message')).toHaveText('列数已保存');
+    expect(await tracks()).toBe('repeat(12, 1fr)');
     await page.getByTestId('settings-close').click();
     await expect(grid).toBeVisible();
     expect(await tracks()).toBe('repeat(12, 1fr)'); // 即时变列（无值信号 → 重读同一偏好）
@@ -36,7 +36,6 @@ test('697 列数单一设置：全档可选、>8 档生效并刷新保持、自�
     await expect(columns).toHaveText(/12 列/); // 打开回填 >8 当前值
     await columns.getByRole('button').click();
     await page.getByRole('option', { name: '自动（随窗口宽度）', exact: true }).click();
-    await page.getByTestId('columns-save').click();
     await expect(page.getByTestId('columns-message')).toHaveText('列数已保存');
     await page.getByTestId('settings-close').click();
     expect(await tracks()).toBe('repeat(3, 1fr)'); // 自动档回断点表

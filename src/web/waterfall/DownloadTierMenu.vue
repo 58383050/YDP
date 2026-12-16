@@ -17,7 +17,7 @@
         <li v-for="tier in orderedTiers" :key="tier">
           <button
             type="button"
-            class="dl-menu__item"
+            :class="buttonClass"
             :title="`${tier} 分下载`"
             :data-testid="testidPrefix + '-' + tier"
             @click.stop="pick(tier)"
@@ -39,7 +39,7 @@ export default {
   props: {
     direction: { type: String, required: true }, // 'up' | 'down'
     testidPrefix: { type: String, required: true },
-    buttonClass: { type: String, default: '' },
+    buttonClass: { type: String, required: true },
   },
   data() {
     return { open: false, placement: this.direction, bridgeStyle: {} };
@@ -47,7 +47,6 @@ export default {
   computed: {
     menuColors() {
       return {
-        '--tier-text': tokens.colors.light.primary,
         '--tier-bg': tokens.colors.light.background,
         '--tier-hover': tokens.waterfall.downloadTierHover,
         '--tier-shadow': tokens.waterfall.downloadMenuShadow,
@@ -124,23 +123,8 @@ export default {
   padding: 10px 7px;
   list-style: none;
   border-radius: var(--tier-radius);
-  background: var(--tier-bg);
+  background: var(--menu-background, var(--tier-bg));
+  backdrop-filter: var(--menu-filter, none);
   box-shadow: var(--tier-shadow);
-}
-.dl-menu__item {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--wf-action-bg);
-  color: var(--tier-text);
-  font: 700 24px/1 system-ui, 'Segoe UI', sans-serif;
-  cursor: pointer;
-  transition: background .12s;
-}
-.dl-menu__item:hover,
-.dl-menu__item:focus-visible {
-  background: var(--tier-hover);
 }
 </style>

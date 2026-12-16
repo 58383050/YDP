@@ -72,3 +72,23 @@ test('532 F06 前端共享读面读取五个现役键，写后通过同一读面
   await assert.rejects(writeDisplayPref('preloadCount', 6), /HTTP 400/);
   assert.equal((await readDisplayPrefs()).preloadCount, 5);
 });
+
+test('532 连续调宽立即预览，只串行提交当前值和最后值，失败回到已保存值', async () => {
+  const { createDisplayEdits } = await import('../../../src/web/waterfall/display-prefs-api.js');
+  const writes = [];
+  const edits = createDisplayEdits((field, value) => new Promise((resolve, reject) => {
+    writes.push({ field, value, resolve, reject });
+  }));
+  const key = 'justifiedBaseWidth';
+  const first = edits.save(key, 350);
+  edits.save(key, 380);
+  edits.save(key, 340);
+  assert.equal(edits.values[key], 340);
+  assert.equal(writes.length, 1);
+  writes[0].resolve(350);
+  await Promise.resolve();
+  assert.deepEqual(writes.map(w => w.value), [350, 340]);
+  writes[1].reject(new Error('offline'));
+  await assert.rejects(first, /offline/);
+  assert.equal(edits.values[key], undefined);
+});

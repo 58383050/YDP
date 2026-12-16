@@ -51,10 +51,16 @@ test('R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件', 
     const menu = actions.getByTestId('card-download-menu');
     await expect(menu.getByRole('button')).toHaveText(['5', '4', '3', '2']);
     const tier = menu.getByRole('button', { name: '3', exact: true });
-    await expect(menu).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(tier).toHaveCSS('background-color', 'rgb(194, 231, 255)');
-    await expect(tier).toHaveCSS('border-radius', '50%');
-    await expect(tier).toHaveCSS('width', '46px');
+    await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
+    await expect(menu).toHaveCSS('backdrop-filter', 'blur(10px)');
+    for (const button of [actions.getByTestId('card-download'), ...await menu.getByRole('button').all()]) {
+      await expect(button).toHaveCSS('width', '32px');
+      await expect(button).toHaveCSS('height', '32px');
+    }
+    await expect(tier).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await tier.hover();
+    await expect(tier).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
+    await expect(tier).toHaveCSS('border-radius', '24px');
     await expect(actions).toHaveCSS('opacity', '1');
     await shot(testInfo, page, 'hover', { fullPage: false });
 
