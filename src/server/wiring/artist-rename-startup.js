@@ -26,7 +26,7 @@ export function startArtistRenameAtStartup({
         try {
           const controls = findControls?.(target, target.artistId) ?? [];
           // 候选口＝反查原口 1 个＋备用最多 4 个；排序唯一实现见 port-existence.orderExistencePorts。
-          const fixed = auxiliaryEgressOf?.(target.platform);
+          const fixed = target.platform !== 'P' && clients.runSite ? { port: target.port } : auxiliaryEgressOf?.(target.platform);
           const available = fixed ? [fixed.port] : typeof pool.existencePorts === 'function' ? pool.existencePorts() : [];
           const ports = orderExistencePorts(target.port, available);
           return await confirmArtistAbsence({
@@ -41,6 +41,9 @@ export function startArtistRenameAtStartup({
       }
     : null;
   const resolveNamesForJob = async ({ source, workId }) => {
+    if (source !== 'P' && clients.runSite) {
+      return clients.runSite(source, egress => lookup.resolveNames({ source, workId, egress }));
+    }
     const fixed = auxiliaryEgressOf?.(source);
     if (fixed || firstPartyOrigin(source)) return lookup.resolveNames({ source, workId, egress: fixed });
     if (source === 'P') await portsReady;

@@ -1,5 +1,6 @@
 // 正式原图取件（716/R2）：经服务端唯一出网点取原始字节，不做任何格式转换；流式与缓冲统一上报字节进度。
 import { httpGet, httpStream } from '../platform/http-get.js';
+import { downloadSourceOf } from './source-of.js';
 import { markUnreadable } from './unreadable.js';
 import { isLineFault } from '../platform/network-health.js';
 
@@ -33,6 +34,7 @@ export function createHttpTransfer({
   streamIdleTimeoutMs = STREAM_IDLE_TIMEOUT_MS,
   pool = null,
   accountUidOf = () => null,
+  runSite,
 } = {}) {
   // 正式原图属共享图片池 original 类（seq 92/93/94）：每口合计 3 槽、最多 4 个备用口；
   // 429 只登记冷却不换口，403/404 等非线路故障不换口。流式临时文件在换口前丢弃。
@@ -100,8 +102,12 @@ export function createHttpTransfer({
   return async (task, { gatePort = null } = {}) => {
     if (pool == null) return transferOnce(task, undefined);
     let accountUid = accountUidOf(task);
-    // 端口池只承载 Pixiv（G-CAND-98）；Y/D 正式下载维持既有直连/辅助出口路径。
-    if (accountUid === undefined) return transferOnce(task, undefined);
+    if (accountUid === undefined) {
+      const source = task.source ?? downloadSourceOf(task.url);
+      return source && runSite
+        ? runSite(source.toUpperCase(), route => transferOnce(task, route), 'original')
+        : transferOnce(task, undefined);
+    }
     const tried = [];
     let onlyPort = null;
     for (;;) {

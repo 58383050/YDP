@@ -102,25 +102,20 @@ export function createCoverCache({ dataDir }) {
 
   // 内容身份：同一档位名被重新写入（修复）后必须变。用文件 stat 而非摘要——read 在瀑布流热路径上，
   // 不能为标识多算一遍哈希；重写即产生新的 size 或 mtime。
-  function revisionOf(binPath) {
-    const stat = fs.statSync(binPath);
-    return `${stat.size}-${stat.mtimeMs}`;
-  }
-
-  function read(workId, pageKey = null, variant = 'sample') {
+  async function read(workId, pageKey = null, variant = 'sample') {
     const id = coverId(workId, pageKey, variant);
+    const entry = entries.get(id);
+    if (!entry) return null;
     const { binPath, metaPath } = pathsOf(id);
     try {
-      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const bytes = fs.readFileSync(binPath);
-      if (!meta || bytes.byteLength === 0) return null;
-      return {
-        bytes,
-        contentType: meta.contentType || 'image/webp',
-        revision: revisionOf(binPath),
-      };
+      const [metadata, bytes, stat] = await Promise.all([
+        fs.promises.readFile(metaPath, 'utf8'), fs.promises.readFile(binPath), fs.promises.stat(binPath),
+      ]);
+      const meta = JSON.parse(metadata);
+      if (entry !== entries.get(id) || !meta || !bytes.byteLength) return null;
+      return { bytes, contentType: meta.contentType || 'image/webp', revision: stat.size + '-' + stat.mtimeMs };
     } catch {
-      entries.delete(id);
+      if (entry === entries.get(id)) entries.delete(id);
       return null;
     }
   }

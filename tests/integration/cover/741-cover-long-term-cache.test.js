@@ -8,6 +8,16 @@ import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 import { createPreviewCache } from '../../../src/server/preview/cache.js';
 
+test('741 disk reads yield and a purge cannot resurrect an in-flight hit', async context => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-async-'));
+  context.after(() => fs.rmSync(dataDir, { recursive: true, force: true }));
+  const cache = createCoverCache({ dataDir });
+  cache.write({ workId: 1, artistId: 10, bytes: Buffer.from('a1') });
+  const pending = cache.read(1);
+  cache.purgeArtist(10);
+  assert.equal(await pending, null);
+});
+
 test('741 普通封面长期缓存跨重启保留，写盘失败无 .part- 残留，按画师清理且与高清预览缓存独立', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-741-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -24,9 +34,9 @@ test('741 普通封面长期缓存跨重启保留，写盘失败无 .part- 残�
 
   // 新建实例（模拟重启）：条目仍完整可读
   const c2 = createCoverCache({ dataDir: dir });
-  assert.equal(c2.read(1, null).bytes.toString(), 'a1');
-  assert.equal(c2.read(2, 'p1').contentType, 'image/jpeg');
-  assert.equal(c2.read(3, null).bytes.toString(), 'b1');
+  assert.equal((await c2.read(1, null)).bytes.toString(), 'a1');
+  assert.equal((await c2.read(2, 'p1')).contentType, 'image/jpeg');
+  assert.equal((await c2.read(3, null)).bytes.toString(), 'b1');
 
   // 高清临时缓存完全独立：先入 HD 缓存，再清理画师 10 普通封面，HD 缓存不受任何影响
   let hdCalls = 0;
@@ -40,9 +50,9 @@ test('741 普通封面长期缓存跨重启保留，写盘失败无 .part- 残�
   assert.equal(hdCalls, 1);
 
   assert.equal(c2.purgeArtist(10), undefined);
-  assert.equal(c2.read(1, null), null);
-  assert.equal(c2.read(2, 'p1'), null);
-  assert.equal(c2.read(3, null).bytes.toString(), 'b1', '其他画师长期封面不受影响');
+  assert.equal((await c2.read(1, null)), null);
+  assert.equal((await c2.read(2, 'p1')), null);
+  assert.equal((await c2.read(3, null)).bytes.toString(), 'b1', '其他画师长期封面不受影响');
 
   await hd.get({ workId: 1 });
   assert.equal(hdCalls, 1, '清理普通封面不得波及高清临时预览缓存');

@@ -1,3 +1,4 @@
+import { galleryGet } from '../platform/http-get.js';
 import { createPixivClient } from '../platform/adapters/pixiv.js';
 import { createMoebooruClient } from '../platform/adapters/yandere.js';
 import { createDanbooruClient } from '../platform/adapters/danbooru.js';
@@ -41,28 +42,31 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
     const supported = ['https://yande.re', 'https://danbooru.donmai.us', 'https://www.pixiv.net',
       'https://www.sakugabooru.com', 'https://sakugabooru.com'];
     const firstParty = firstPartyOrigin(source);
-    const gallery = galleryBooruOrigin(source) || firstParty || supported.includes(origin)
+    const catalog = galleryBooruOrigin(source) || firstParty || supported.includes(origin)
       ? createGalleryCatalog(extract, source, origin, galleryAccounts, portCredentials) : null;
+    const routed = (egress, perform) => !egress && runSite && source !== 'P'
+      ? runSite(source, perform) : perform(egress);
+    const gallery = catalog && ((tags, egress, sample) => routed(egress, route => catalog(tags, route, sample)));
+    const get = (url, options) => routed(options.egress, egress => (request ?? galleryGet)(url, { ...options, egress }));
     let client = null;
     if (firstParty) {
       client = { origin, fetchPosts: ({ tags, egress }) => state === null || state === 'active'
         ? gallery(tags, egress) : Promise.resolve({ ok: false, outcome: 'unavailable' }) };
     } else if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery, request });
-    else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery, request });
+    else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery, request: get });
     else if (galleryBooruOrigin(source) && state === 'active') {
-      client = createGalleryBooruClient(origin, (tags, egress, sample) => !egress && runSite
-        ? runSite(source, route => gallery(tags, route, sample))
-        : gallery(tags, egress, sample));
+      client = createGalleryBooruClient(origin, gallery);
     }
-    else if (source === 'Y') client = createMoebooruClient({ origin, gallery, request });
+    else if (source === 'Y') client = createMoebooruClient({ origin, gallery, request: get });
     else if (state === 'active' && origin) {
       // seq 88：自定义 Booru 实例验收通过后 active，才按登记的实例 origin 建客户端；
       // 未验收/已关闭/未登记来源不构造，避免把候选站点当成已支持。
-      client = createMoebooruClient({ origin, gallery });
+      client = createMoebooruClient({ origin, gallery, request: get });
     }
     if (client != null) clients.set(key, client);
     return client;
   }
+  clientFor.runSite = runSite;
   clientFor.originOf = originOf;
   clientFor.profileOrigins = () => {
     const origins = new Map(['Y', 'D'].map(site => [site, originOf(site)]));

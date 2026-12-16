@@ -41,7 +41,7 @@ export function createCoverFetcher({
   readBytes,
   pool = null,
   fetchRemote = httpGet,
-  auxiliaryEgressOf,
+  runSite = (source, request) => request(),
   maxCoverPx = DEFAULT_MAX_COVER_PX,
 }) {
   async function withPool(poolTier, identity, fn, onWaiter, gatePort = null) {
@@ -236,7 +236,7 @@ export function createCoverFetcher({
       };
       const attempt = row.source === 'P'
         ? await withPool(poolTier, pSession, attemptFn, onWaiter, gatePort)
-        : await attemptFn(auxiliaryEgressOf?.(row.source));
+        : await runSite(row.source, attemptFn, 'cover');
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);
       if (attempt.retryPort != null) retryPort = attempt.retryPort;
       if (attempt.ok) return attempt;
@@ -259,7 +259,7 @@ export function createCoverFetcher({
     if (facts.relPath != null) {
       let localBytes = null;
       try {
-        localBytes = readBytes(facts.relPath);
+        localBytes = await readBytes(facts.relPath);
       } catch {
         localBytes = null;
       }

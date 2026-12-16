@@ -19,11 +19,14 @@ function idOf(params) {
 const COVER_VARIANTS = Object.freeze(['thumb', 'sample']);
 
 export function coverThumbnailVariantsOf(cache) {
-  return ({ workId, pageKey }) =>
-    COVER_VARIANTS.flatMap((variant) => {
-      const hit = cache.read(workId, pageKey, variant);
-      return hit ? [{ variant, revision: hit.revision }] : [];
-    });
+  return async ({ workId, pageKey }) => {
+    const variants = [];
+    for (const variant of COVER_VARIANTS) {
+      const hit = await cache.read(workId, pageKey, variant);
+      if (hit) variants.push({ variant, revision: hit.revision });
+    }
+    return variants;
+  };
 }
 
 export function createRestoreRoutes({
@@ -35,16 +38,16 @@ export function createRestoreRoutes({
   assertSaveOpen = () => {},
 }) {
   // 503：清单事实之上补卡片展示字段（画师名、可读缓存变体）；二者不参与缺图判定。
-  function missingItems() {
-    return missing.items().map((item) => ({
-      ...item,
-      artistName: artistNameOf(item.artistId),
-      thumbnailVariants: thumbnailVariantsOf(item),
-    }));
+  async function missingItems() {
+    const items = [];
+    for (const item of missing.items()) {
+      items.push({ ...item, artistName: artistNameOf(item.artistId), thumbnailVariants: await thumbnailVariantsOf(item) });
+    }
+    return items;
   }
 
   return [
-    { method: 'GET', path: '/api/restore/missing', handler: () => ({ items: missingItems() }) },
+    { method: 'GET', path: '/api/restore/missing', handler: async () => ({ items: await missingItems() }) },
     { method: 'POST', path: '/api/restore/download', handler: ({ body }) => service.download(body?.items) },
     { method: 'GET', path: '/api/restore/pending', handler: () => ({ items: pending.list() }) },
     {

@@ -38,7 +38,13 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
     if (!pending.has(key)) {
-      pending.set(key, collect(target, url, proxy, egress, sample).finally(() => pending.delete(key)));
+      const recorder = egress?.recorder;
+      const token = recorder?.attempt(egress.port ?? 0);
+      pending.set(key, collect(target, url, proxy, egress, sample).then(result => {
+        const status = Number(/^http_(\d{3})$/.exec(result.outcome)?.[1]);
+        recorder?.done(token, result.ok ? { ok: true } : status ? { status } : { errorKind: result.outcome });
+        return result;
+      }).finally(() => pending.delete(key)));
     }
     return pending.get(key);
   };

@@ -1,9 +1,9 @@
-import { createHash } from 'node:crypto';
+import { subtle } from 'node:crypto';
 
 export function cacheImageComputation(compute) {
   const entries = new Map();
-  return bytes => {
-    const key = createHash('sha256').update(bytes).digest('hex');
+  return async bytes => {
+    const key = Buffer.from(await subtle.digest('SHA-256', bytes)).toString('hex');
     const cached = entries.get(key);
     if (cached) entries.delete(key);
     const result = cached ?? compute(bytes).catch(error => {

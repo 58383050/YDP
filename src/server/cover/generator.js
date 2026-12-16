@@ -24,7 +24,7 @@ export function createCoverGenerator({
   readBytes,
   pool = null,
   fetchRemote,
-  auxiliaryEgressOf,
+  runSite,
   scheduleTimer = (fn, ms) => {
     const t = setTimeout(fn, ms);
     t?.unref?.();
@@ -44,7 +44,7 @@ export function createCoverGenerator({
     readBytes,
     pool,
     fetchRemote,
-    auxiliaryEgressOf,
+    runSite,
     maxCoverPx,
   });
   const inflight = new Map(); // key -> { promise, artistId, epoch }
@@ -79,7 +79,7 @@ export function createCoverGenerator({
   // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
   // metadata() 仍成功，必须做整像素解码（stats）才能识别；损坏即返回 null 走单次重建。
   async function readUsableCache(workId, pageKey, variant) {
-    const cached = cache.read(workId, pageKey, variant);
+    const cached = await cache.read(workId, pageKey, variant);
     if (!cached) return null;
     try {
       await validate(cached.bytes);

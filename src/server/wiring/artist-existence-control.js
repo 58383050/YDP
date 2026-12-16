@@ -2,7 +2,7 @@ import { createArtistExistenceProbe } from '../identity/artist-existence.js';
 import { observationKey, requireObservationTable } from '../identity/artist-observation.js';
 
 export function createArtistExistenceWiring({
-  originOf, httpGet, findControls, acquireExistencePort, auxiliaryEgressOf, headers, observations,
+  originOf, httpGet, findControls, acquireExistencePort, auxiliaryEgressOf, runSite, headers, observations,
 }) {
   const table = requireObservationTable(observations);
   const probeOptions = headers ? { headers } : {};
@@ -13,6 +13,10 @@ export function createArtistExistenceWiring({
   // 取槽失败（无可授予口／资格被降级／槽被取消）一律落 uncertain('no_port')：先消费 wait 的
   // rejection 再 cancel，避免 cancelled 逃出 run() 变成 unhandled rejection。
   const probeWithPort = async (artist) => {
+    if (artist.platform !== 'P' && runSite) {
+      const result = await runSite(artist.platform, route => observe(artist, route), 'catalog', artist.onlyPort);
+      return result.outcome === 'no_eligible_port' ? { verdict: 'uncertain', reason: 'no_port' } : result;
+    }
     const fixed = auxiliaryEgressOf?.(artist.platform);
     if (fixed) return observe(artist, fixed);
     const handle = typeof acquireExistencePort === 'function' ? acquireExistencePort(artist.onlyPort, artist.platform) : null;

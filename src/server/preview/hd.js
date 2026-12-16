@@ -90,7 +90,7 @@ function failureOf(result) {
 
 export function createHdFetcher({
   factsOf, priority, clients, session, readBytes,
-  pool = null, detailChannel = null, auxiliaryEgressOf = null,
+  pool = null, detailChannel = null, runSite = (source, request) => request(),
 }) {
   // 单作品重查（URL 形状知识只在适配器）：解析为空＝该候选不可用，不构造 URL、不猜扩展名。
   async function resolveUrl(row, pageKey, egress, cookies, auth) {
@@ -138,11 +138,7 @@ export function createHdFetcher({
     return integrityOf(fetched.body, { origin: 'remote', source: row.source });
   }
 
-  // 普通预取：P 走共享图片池（每口 3 槽、最多 4 备口）；Y/D 沿用既有辅助出口/直连。
   async function fetchViaPool(row, pageKey, ctx) {
-    if (row.source !== 'P') {
-      return fetchOnEgress(auxiliaryEgressOf?.(row.source), row, pageKey, undefined, ctx.auth);
-    }
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
     if (pool == null) return fetchOnEgress(undefined, row, pageKey, undefined, ctx.auth);
     const task = {
@@ -157,9 +153,6 @@ export function createHdFetcher({
   // 详情取图：P 走独立详情通道（全部 8 个合格口、不占普通 3 槽、不限于 4 备口）；
   // 未注入详情通道时退回共享池，保持纯函数测试与无池装配可用。
   async function fetchViaDetail(row, pageKey, ctx) {
-    if (row.source !== 'P') {
-      return fetchOnEgress(auxiliaryEgressOf?.(row.source), row, pageKey, undefined, ctx.auth);
-    }
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
     if (detailChannel == null) return fetchViaPool(row, pageKey, ctx);
     const task = {
@@ -194,7 +187,7 @@ export function createHdFetcher({
     if (facts.relPath != null) {
       let bytes;
       try {
-        bytes = readBytes(facts.relPath);
+        bytes = await readBytes(facts.relPath);
       } catch {
         return { ok: false, reason: 'fetch_failed', outcome: 'read_failed' }; // 盘上已不在：如实失败
       }
@@ -214,7 +207,9 @@ export function createHdFetcher({
         if (!isTemporaryOutcome(failure.outcome)) break;
         if (!previewFallbackPermitted(failure.row, row)) continue;
       }
-      const attempt = await loader(row, facts.pageKey, { auth, report });
+      const attempt = row.source === 'P'
+        ? await loader(row, facts.pageKey, { auth, report })
+        : await runSite(row.source, route => fetchOnEgress(route, row, facts.pageKey), 'preview');
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return {

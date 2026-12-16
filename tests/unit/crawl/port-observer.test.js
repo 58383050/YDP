@@ -49,6 +49,25 @@ function makeObserver(repository, overrides = {}) {
   };
 }
 
+test('221 refresh consumes changes without reloading all observations', context => {
+  const repository = setup(context);
+  const { observer } = makeObserver(repository);
+  const recorder = observer.taskRecorder({ kind: 'ajax' });
+  const token = recorder.attempt(7911);
+  assert.equal(observer.portsView().pixiv[0].inflight, 1);
+  const collapsed = observer.portsView({ eventPorts: new Set() }).pixiv[0];
+  assert.deepEqual(collapsed.events, []);
+  assert.equal(collapsed.inflight, 1);
+  const list = repository.listPortObservations;
+  repository.listPortObservations = options => {
+    assert.notEqual(options.limit, null, 'unbounded history read during refresh');
+    return list(options);
+  };
+  recorder.done(token, { status: 200 });
+  assert.equal(observer.portsView().pixiv[0].run.ok, 1);
+  assert.equal(observer.runtimeView().requests.ok, 1);
+});
+
 test('221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据）', (t) => {
   const repository = setup(t);
   const { observer } = makeObserver(repository);

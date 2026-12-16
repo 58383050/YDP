@@ -57,9 +57,10 @@ function openWorker(python, key, proxy) {
 
 function lease(query) {
   const python = process.env.R275_PYTHON || 'python';
-  if (!query.transport || query.platform !== 'P' || query.binary) return openWorker(python);
+  if (query.verify) return openWorker(python);
   const key = createHash('sha256').update(JSON.stringify([
-    python, process.env.R275_GALLERY_CONFIG, query.proxy, query.headers, query.auth, new URL(query.url).origin,
+    python, process.env.R275_GALLERY_CONFIG, query.transport, query.platform, query.binary,
+    query.proxy === undefined ? 'environment' : query.proxy, query.headers, query.auth, new URL(query.url).origin,
   ])).digest('hex');
   let oldest;
   for (const session of sessions) {
@@ -99,7 +100,6 @@ export async function* extractGallery(query) {
     for (;;) {
       const line = await iterator.next();
       if (line.done) break;
-      timer.refresh();
       if (completed) throw new Error('gallery_trailing_data');
       const row = JSON.parse(line.value);
       if (row === null) {
@@ -117,10 +117,11 @@ export async function* extractGallery(query) {
     }
   } finally {
     clearTimeout(timer);
-    if (completed && !expired && sessions.has(session) && child.exitCode === null) {
+    if (completed && !expired && sessions.size <= capacity && sessions.has(session) && child.exitCode === null) {
       session.expiry = setTimeout(retire, 60000, session).unref();
       for (const handle of [child, child.stdin, child.stdout]) handle.unref();
     } else {
+      sessions.delete(session);
       if (child.exitCode === null) child.kill();
       await closed;
     }

@@ -23,6 +23,44 @@ function fixture(context, overrides = {}) {
   return { ports, options, call, bound, events };
 }
 
+test('239 a failed dynamic listener is retried and removal cancels its next attempt', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  let attempts = 0;
+  const { ports, call } = fixture(context, { launch: async ({ ready }) => {
+    if (++attempts === 1) throw Error('kernel_stopped');
+    ready('8.8.8.8');
+  } });
+  await call('POST', 'BLUESKY', 18004);
+  await Promise.resolve();
+  assert.equal(ports.status(18004), 'failed');
+  context.mock.timers.tick(60000);
+  await Promise.resolve();
+  assert.equal(ports.status(18004), 'ready');
+  await call('DELETE', 'BLUESKY', 18004);
+  context.mock.timers.tick(60000);
+  assert.equal(attempts, 2);
+});
+
+test('212 physical capacity spans sites and independent lanes still progress', async context => {
+  const { ports, call } = fixture(context);
+  const gate = Promise.withResolvers();
+  const active = [];
+  const jobs = ['G', 'R34', 'TWITTER', 'BLUESKY'].map(source => ports.run(source, async route => {
+    active.push(route.port);
+    await gate.promise;
+  }));
+  try {
+    assert.deepEqual(active, [7897, 7897, 7897]);
+    await call('POST', 'Y', 18003);
+    const take = () => ports.run('Y', route => route.port);
+    assert.deepEqual(new Set([await take(), await take()]), new Set([8377, 18003]));
+  } finally {
+    gate.resolve();
+    await Promise.all(jobs);
+  }
+  assert.equal(active.length, 4);
+});
+
 test('212/262 defaults are independent by source, API persists removal and rejects collisions', async context => {
   const { ports, options, call } = fixture(context);
   assert.deepEqual(ports.list('P'), [7911,7912,7913,7914,7915,7916,7917,7918]);

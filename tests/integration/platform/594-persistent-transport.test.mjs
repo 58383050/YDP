@@ -5,6 +5,25 @@ import { once } from 'node:events';
 import { retirePortAgent } from '../../../src/server/platform/http-get.js';
 import { galleryResponse } from '../../../src/server/platform/gallery-process.js';
 
+test('594 non-P and binary transports reuse connections without leaking cookies', async context => {
+  const server = createServer((request, response) => {
+    response.setHeader('Set-Cookie', 'leak=bad; Path=/');
+    response.end(JSON.stringify([request.socket.remotePort, request.headers.cookie]));
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  context.after(() => { server.closeAllConnections(); server.close(); });
+  const url = 'http://127.0.0.1:' + server.address().port + '/';
+  const seen = new Set();
+  for (const platform of ['Y', 'D', 'P']) {
+    const read = async () => JSON.parse(await (await galleryResponse(platform, url, { binary: true, timeoutMs: 10000 })).text());
+    const first = await read();
+    assert.deepEqual(await read(), first);
+    assert.equal(seen.has(first[0]), false);
+    seen.add(first[0]);
+  }
+});
+
 test('594 P reuses a connection, isolates credentials and recovers after timeout', async context => {
   const server = createServer((request, response) => {
     if (request.url === '/stall') return;

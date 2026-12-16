@@ -44,7 +44,7 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
         const variant = variantOf(query);
         if (publishedPage && !publishedPage(workId, pageKey)) fail(404, { error: 'cover_unavailable' });
         const result = query.get('localOnly') === '1'
-          ? cache.read(workId, pageKey, variant)
+          ? await cache.read(workId, pageKey, variant)
           : await generator.getCover({ workId, pageKey, variant });
         if (!result || result.ok === false) fail(404, { error: result?.reason ?? 'cover_unavailable' });
         res.writeHead(200, {

@@ -37,7 +37,7 @@
 <script>
 import SitePortGrid from './SitePortGrid.vue';
 import { OTHER_GROUP, OTHER_EMPTY } from './labels.js';
-import { onCrawlChanged } from '../shell/store.js';
+import { getPanelUi, onCrawlChanged } from '../shell/store.js';
 
 export default {
   name: 'PortMonitorPage',
@@ -50,6 +50,12 @@ export default {
       pixiv: [], other: [], sources: [], draft: null, request: 0, loadState: 'loading', offCrawl: null,
     };
   },
+  computed: {
+    eventPorts() {
+      return getPanelUi().portExpanded.map(key => String(key).split(':').at(-1)).join(',');
+    },
+  },
+  watch: { eventPorts: 'loadIfVisible' },
   mounted() {
     this.load();
     // 218：SSE 触发的被动重取（不可见期间不取）；可见性恢复立即重取。
@@ -57,6 +63,7 @@ export default {
     document.addEventListener('visibilitychange', this.onVisibility);
   },
   beforeDestroy() {
+    clearTimeout(this.refreshTimer);
     if (this.offCrawl != null) this.offCrawl();
     document.removeEventListener('visibilitychange', this.onVisibility);
   },
@@ -65,12 +72,16 @@ export default {
       if (document.visibilityState === 'visible') this.load();
     },
     loadIfVisible() {
-      if (document.visibilityState === 'visible') this.load();
+      if (document.visibilityState !== 'visible' || this.refreshTimer) return;
+      this.refreshTimer = setTimeout(() => {
+        this.refreshTimer = null;
+        if (document.visibilityState === 'visible') this.load();
+      }, 300);
     },
     // 只读 GET /api/dashboard/ports（§5.3 自动档）；失败保留已载数据不清空（如实旧值）。
     load() {
       const request = ++this.request;
-      return fetch('/api/dashboard/ports')
+      return fetch('/api/dashboard/ports', { headers: { 'X-Event-Ports': this.eventPorts } })
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();

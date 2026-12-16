@@ -292,7 +292,7 @@ export function portEvents(rows, { runStart }) {
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
   port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
-  lastRecordedAt = null, lastReliableWindow = null,
+  lastRecordedAt = null, lastReliableWindow = null, includeEvents = true,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
@@ -325,7 +325,7 @@ export function buildPortView({
     switch: classifySwitch(allRows, port, { runStart, chains }),
     frequency: deriveFrequency(rows, { runStart, hasActiveWork }),
     states,
-    events: portEvents(rows, { runStart }), // 221/233 详情事件列表（本次运行，倒序）
+    events: includeEvents ? portEvents(rows, { runStart }) : [], // 221/233 详情事件列表（本次运行，倒序）
   };
 }
 

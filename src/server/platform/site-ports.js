@@ -18,6 +18,8 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   const lanes = new Map();
   const changes = new Set();
   const busy = new Map();
+  const lastUsed = new Map();
+  let turn = 0;
   function sources() {
     return [...new Set([...availableSources(), ...firstPartySources])];
   }
@@ -47,7 +49,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     if (accountSource(port) === 'P' && usable('P').includes(port)) await qualify(port);
     wake();
   }
-  function start(source, port) {
+  function start(source, port, delay = 60000) {
     const lane = { source, abort: new AbortController(), state: 'probing' };
     lanes.set(port, lane);
     const current = () => lanes.get(port) === lane;
@@ -59,14 +61,22 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         lane.ip = ip;
         lane.at = Date.now();
         lane.state = 'ready';
+        delay = 60000;
         changed(port).catch(console.error);
         return true;
       },
-    }).catch(() => {
+    }).catch(error => {
       if (!current()) return;
+      console.warn('site listener unavailable', source, port, error.code ?? error.message);
+      retirePortAgent(port);
       lane.state = 'failed';
       if (lane.ip && source === 'P') pool.setExitMapping(port, null);
       delete lane.ip;
+      const retry = setTimeout(() => {
+        if (current()) start(source, port, Math.min(delay * 2, 30 * 60000));
+      }, delay);
+      retry.unref?.();
+      lane.abort.signal.addEventListener('abort', () => clearTimeout(retry), { once: true });
       signal();
       wake();
     });
@@ -120,25 +130,26 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     if (!enabled || !fixed) wake();
     return { source, port };
   }
-  async function run(source, request) {
+  async function run(source, request, { onlyPort } = {}) {
     for (;;) {
-      const ports = usable(source);
+      const ports = usable(source).filter(port => onlyPort == null || port === onlyPort);
       if (!ports.length) throw Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false });
-      const load = port => busy.get(`${source}:${port}`) ?? 0;
-      const port = ports.sort((left, right) => load(left) - load(right))[0];
+      const load = port => busy.get(port) ?? 0;
+      const port = ports.sort((left, right) => load(left) - load(right) ||
+        (lastUsed.get(left) ?? 0) - (lastUsed.get(right) ?? 0))[0];
       if (load(port) >= LIMITS.AJAX_CONCURRENCY_PER_PORT) {
         await new Promise(resolve => changes.add(resolve));
         continue;
       }
-      const key = `${source}:${port}`;
-      busy.set(key, load(port) + 1);
+      lastUsed.set(port, ++turn);
+      busy.set(port, load(port) + 1);
       try {
         const accountUid = savedUid(source, port);
         const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
         return await request(accountUid ? { ...route, accountUid } : route);
       } finally {
-        if (load(port) === 1) busy.delete(key);
-        else busy.set(key, load(port) - 1);
+        if (load(port) === 1) busy.delete(port);
+        else busy.set(port, load(port) - 1);
         signal();
       }
     }

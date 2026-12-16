@@ -118,7 +118,7 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
         [`original.${entry.ext}`, 200, entry.stallAt ? 'timeout' : null, entry.stallAt ? 0 : entry.original.length],
       ]);
       const similarity = await connection.provider.coverOf({ workId: entry.id });
-      const cached = cache.read(entry.id, null);
+      const cached = await cache.read(entry.id, null);
       const events = published.filter((event) => event.workId === entry.id);
       subtest.diagnostic(`HTTP=${response.status} cached=${cached !== null} ready=${events.length} similarity=${similarity.coverState} retries=${retries}`);
 

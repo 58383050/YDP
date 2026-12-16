@@ -126,10 +126,10 @@ export function createRoutes(services, hooks) {
     clients: platformClient,
     session: usableSession,
     // 本地原图字节经 reveal.absolutePathOf 唯一路径构造点读盘（不另写 path.resolve）。
-    readBytes: (relPath) => fs.readFileSync(reveal.absolutePathOf(relPath)),
+    readBytes: (relPath) => fs.promises.readFile(reveal.absolutePathOf(relPath)),
     pool: platformPool,
     detailChannel,
-    auxiliaryEgressOf: services.auxiliaryEgressOf,
+    runSite: platformClient.runSite,
   });
   const uiPrefs = createUiPrefs(db);
   // seq 104/1088：同账号作用域＋同 PID 页＋版本变化即失效；图片本身命中不再联网。
@@ -154,7 +154,7 @@ export function createRoutes(services, hooks) {
         waterfallDomain,
         reveal,
         clients: platformClient,
-        auxiliaryEgressOf: services.auxiliaryEgressOf,
+        runSite: platformClient.runSite,
         publishCover,
         pool: platformPool,
         isImportPending: importDomain?.isImportPending,

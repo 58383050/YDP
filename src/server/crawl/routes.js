@@ -9,10 +9,15 @@
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 
 export function createCrawlRoutes({ queue, isManaged, observer = null }) {
-  let snapshot;
-  function readPorts() {
-    snapshot ??= yieldTurn().then(() => observer.portsView()).finally(() => { snapshot = null; });
-    return snapshot;
+  const snapshots = new Map();
+  function readPorts({ req } = {}) {
+    const selected = req?.headers['x-event-ports'];
+    if (!snapshots.has(selected)) {
+      const eventPorts = selected == null ? null : new Set(selected.split(',').filter(Boolean).map(Number));
+      snapshots.set(selected, yieldTurn().then(() => observer.portsView({ eventPorts }))
+        .finally(() => snapshots.delete(selected)));
+    }
+    return snapshots.get(selected);
   }
   const dashboardRoutes = observer == null
     ? []

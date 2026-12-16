@@ -99,7 +99,7 @@ export function httpGet(url, options) {
 async function observedGet(url, options) {
   const route = options?.egress;
   const recorder = route?.recorder;
-  const token = recorder?.attempt(route.port);
+  const token = recorder?.attempt(route.port ?? 0);
   let response;
   try {
     response = await request(url, options);
@@ -220,6 +220,8 @@ export async function httpStream(
   { timeoutMs = 30000, idleTimeoutMs = 30000, headers, egress, onChunk, fetchImpl = fetch } = {},
 ) {
   const controller = new AbortController();
+  const token = egress?.recorder?.attempt(egress.port ?? 0);
+  let observed;
   let totalExpired = false;
   const timer = setTimeout(() => {
     totalExpired = true;
@@ -238,6 +240,7 @@ export async function httpStream(
       throw new Error(totalExpired ? 'download_timeout' : 'download_connection');
     }
     if (!res.ok || res.status < 200 || res.status >= 300) {
+      observed = { status: res.status, headers: collectHeaders(res.headers) };
       const error = new Error(`download_http_${res.status}`);
       const retryAfter = res.headers.get('retry-after');
       if (retryAfter != null && retryAfter !== '') error.retryAfter = retryAfter;
@@ -266,16 +269,17 @@ export async function httpStream(
     if (expectedBytes !== null && received !== expectedBytes) {
       throw new Error('download_size_mismatch');
     }
+    observed = { status: res.status, headers: collectHeaders(res.headers) };
     return {
       ok: true,
-      status: res.status,
+      ...observed,
       finalUrl: res.url,
-      headers: collectHeaders(res.headers),
       bytes: received,
       contentLength: expectedBytes,
     };
   } finally {
     clearTimeout(timer);
+    egress?.recorder?.done(token, observed);
   }
 }
 

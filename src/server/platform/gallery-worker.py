@@ -279,11 +279,6 @@ def load_settings():
 
 
 def collect(query):
-    load_settings()
-    if query.get('transport'):
-        print(json.dumps(request_data(query)))
-        print('null')
-        return
     if query.get('verify'):
         print(json.dumps({'loginState': verify(query)}))
         print('null')
@@ -313,11 +308,14 @@ def rejected_credential(error):
 if __name__ == '__main__':
     query = None
     try:
+        load_settings()
         if '--session' in sys.argv:
-            load_settings()
             engine = None
             for line in sys.stdin.buffer:
                 query = json.loads(line)
+                if not query.get('transport'):
+                    collect(query)
+                    continue
                 if engine is None:
                     engine = transport_engine(query)
                     cookies = engine.session.cookies.copy()

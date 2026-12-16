@@ -14,6 +14,7 @@
 // 约束执行＝既有资格链：exitKey null → exitSharedWithOtherAccount 三态 null → isolation=null
 // → 整口不合格并暂停（r5/r6 已实装）；登记前比对已登记出口，同一出口 IP 只归一个口。
 import { createExitCache, parseExitIp } from '../platform/exit-ip.js';
+import { createPortRun } from './port-run.js';
 import { randomUUID } from 'node:crypto';
 import { LIMITS } from '../platform/limits.js';
 import { AUXILIARY_SOURCE_PORTS } from '../platform/egress-ports.js';
@@ -23,7 +24,6 @@ import { isLineFault } from '../platform/network-health.js';
 import {
   buildPortView,
   buildRuntimeView,
-  indexPortChains,
   portWindowSnapshot,
   reliableWindowBounds,
   summarizeWindow,
@@ -49,6 +49,7 @@ export function createPortObserver({
 }) {
   const cache = createExitCache(clock);
   const collectionId = randomUUID();
+  const run = createPortRun(repository, runStart);
   const observationDetail = (detail) => ({ ...detail, collectionId });
   // Older collections are fixed for this run. At most one five-minute slice per covered port is read.
   const history = new Map([...reliableWindowBounds(repository.portObservationCollections())].map(([port, bounds]) => {
@@ -69,7 +70,7 @@ export function createPortObserver({
   // 追加一条观测（kind: 'request' | 'exit-check'；outcome: pending/ok/4xx/429/network_error）。
   // 发布 crawl-changed（载荷＝变了什么提示，不推全量；§5.2 单事件类，前端重取对应 GET）。
   function record(entry) {
-    const id = repository.appendPortObservation({
+    const observation = {
       port: entry.port,
       ts: entry.ts ?? clock(),
       kind: entry.kind,
@@ -79,7 +80,9 @@ export function createPortObserver({
       exitIp: entry.exitIp ?? null,
       verified: entry.verified ?? 0,
       detail: observationDetail(entry.detail),
-    });
+    };
+    const id = repository.appendPortObservation(observation);
+    run.append(id, observation);
     publish({ kind: 'port-observation', port: entry.port });
     return id;
   }
@@ -92,7 +95,10 @@ export function createPortObserver({
       status: patch.status ?? null,
       detail: observationDetail(patch.detail),
     });
-    if (updated != null) publish({ kind: 'port-observation', port: updated.port });
+    if (updated != null) {
+      run.complete(id, updated);
+      publish({ kind: 'port-observation', port: updated.port });
+    }
     return updated;
   }
 
@@ -132,7 +138,7 @@ export function createPortObserver({
 
   function mapOutcome(res) {
     if (res?.errorKind != null) return 'network_error';
-    if (res?.status == null) return 'network_error';
+    if (res.status == null) return res.ok ? 'ok' : 'network_error';
     if (res.status === 429) return '429';
     // E13：4xx 与 5xx 分开归类——服务端错误不得计入 4xx（统计与显示口径一致）。
     if (res.status >= 500) return '5xx';
@@ -147,15 +153,6 @@ export function createPortObserver({
   }
 
   // ---- seq 239 出口观测登记链（启动窗；先于资格核验）----
-
-  // 最近一次成功出口观测及时间，用于端口视图。
-  function observedExits() {
-    const map = new Map();
-    for (const row of repository.latestVerifiedExitPerPort(collectionId)) {
-      map.set(row.port, { ip: row.exit_ip, at: row.ts });
-    }
-    return map;
-  }
 
   // 单口探测（并行发起点）：只发出网请求并归一失败形态，不做登记决策
   // （决策在 observeExits 内按候选口序串行裁决——同一出口 IP 的占用判定必须确定）。
@@ -298,19 +295,6 @@ export function createPortObserver({
     return results;
   }
 
-  function observedNodeRefs() {
-    const refs = repository.latestNodeRefPerPort({ since: runStart, collectionId });
-    for (const [port, current] of pendingExits) if (current.assigning) refs.delete(port);
-    return refs;
-  }
-
-  // ---- 只读视图（跨域消费面；S04 经 GET /api/dashboard/* 读取）----
-
-  // The current collection is an identity boundary, even if a previous wall clock was ahead.
-  function loadRows() {
-    return repository.listPortObservations({ since: runStart, collectionId, limit: null });
-  }
-
   function checkpointLastReliableWindows() {
     if (sampledWindows.size === 0) return;
     repository.transaction(() => {
@@ -321,18 +305,12 @@ export function createPortObserver({
   }
 
   // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
-  function portsView({ now = clock() } = {}) {
-    const allRows = loadRows();
-    const rowsByPort = Map.groupBy(allRows, row => row.port);
-    const chains = indexPortChains(allRows, runStart);
-    const latestBefore = repository.latestObservationPerPort();
-    const exits = observedExits();
-    const currentNodes = observedNodeRefs();
-    const lastNodes = repository.latestNodeRefPerPort();
-    const conflicts = new Map(repository.latestConflictPerPort(collectionId).map((r) => [r.port, r]));
+  function portsView({ now = clock(), eventPorts } = {}) {
+    const { allRows, rowsByPort, chains } = run.view();
+    const { conflicts, exits, lastNodes, nodes, latest } = run;
     const candidateSet = new Set(sitePorts?.list('P') ?? candidates);
     const otherPorts = new Set([
-      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...allRows.map((row) => row.port), ...history.keys(),
+      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...rowsByPort.keys(), ...history.keys(),
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
@@ -358,10 +336,11 @@ export function createPortObserver({
           : null,
         isolation: selection && exit ? 'unique' : shared == null ? 'unknown' : shared ? 'shared' : 'unique',
         routingConfirmed: candidateSet.has(port) ? accountUid != null && shared === false : undefined,
-        currentNode: currentNodes.get(port),
+        includeEvents: eventPorts == null || eventPorts.has(port),
+        currentNode: pendingExits.get(port)?.assigning ? null : nodes.get(port),
         lastNode: lastNodes.get(port),
         hasActiveWork,
-        lastRecordedAt: latestBefore.get(port)?.ts ?? null,
+        lastRecordedAt: latest.get(port)?.ts ?? null,
         lastReliableWindow: history.get(port) ?? null,
       });
       const previous = sampledWindows.get(port);
@@ -384,7 +363,7 @@ export function createPortObserver({
 
   // GET /api/dashboard/runtime（134/263/268 只读视图）：全局请求计数＋调度异常＋缓存健康。
   function runtimeView({ now = clock() } = {}) {
-    const rows = loadRows();
+    const { allRows: rows } = run.view();
     const taskStates = repository.countTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable']);
     return buildRuntimeView({
       rows,

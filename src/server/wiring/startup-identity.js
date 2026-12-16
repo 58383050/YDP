@@ -35,6 +35,10 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
   };
 }
 
+function onSite(clientFor, source, request, category) {
+  return clientFor.runSite ? clientFor.runSite(source, request, category) : request(auxiliaryEgressOf(source === 'D' ? 'D' : 'Y'));
+}
+
 export function profileRequester(clientFor, fetchGet = galleryGet) {
   const origins = clientFor.profileOrigins?.();
   const request = async (site, path) => {
@@ -43,9 +47,8 @@ export function profileRequester(clientFor, fetchGet = galleryGet) {
       if (!result.ok) return { errorKind: result.outcome, status: 0 };
       return { status: 200, body: JSON.stringify(result.artist ? [result.artist] : []) };
     }
-    const options = { timeoutMs: 30000, egress: auxiliaryEgressOf(site === 'D' ? 'D' : 'Y') };
     const target = new URL(path, origins?.get(site) ?? clientFor(site).origin);
-    return fetchGet(target.href, options);
+    return onSite(clientFor, site, egress => fetchGet(target.href, { timeoutMs: 30000, egress }));
   };
   if (origins) request.sites = [...origins.keys()];
   return request;
@@ -90,9 +93,9 @@ export function discoverPendingArtists({
     const known = yandeLinks.get(pid);
     if (known) return known;
     if (pausedSources.has('Y')) return UNAVAILABLE;
-    const result = await readYande(() => clientFor('Y').fetchPosts({
-      tags: `source:*${pid}*`, limit: 100, egress: auxiliaryEgressOf('Y'),
-    }), isCurrent);
+    const result = await readYande(() => onSite(clientFor, 'Y', egress => clientFor('Y').fetchPosts({
+      tags: `source:*${pid}*`, limit: 100, egress,
+    })), isCurrent);
     if (!isCurrent()) return CANCELLED;
     if (shouldRetry('Y', result, result.outcome)) return { ...result, retry: true };
     yandeLinks.set(pid, result);
@@ -105,9 +108,9 @@ export function discoverPendingArtists({
   }
   async function folderPosts(platform, name, isCurrent) {
     if (pausedSources.has(platform)) return UNAVAILABLE;
-    const request = () => clientFor(platform).fetchPosts({
-      tags: name, limit: 100, egress: auxiliaryEgressOf(platform),
-    });
+    const request = () => onSite(clientFor, platform, egress => clientFor(platform).fetchPosts({
+      tags: name, limit: 100, egress,
+    }));
     const result = platform === 'Y' ? await readYande(request, isCurrent) : await request();
     return { ...result, retry: shouldRetry(platform, result, result.outcome) };
   }
@@ -144,7 +147,7 @@ export function discoverPendingArtists({
           ({ result, outcome } = response);
           if (response.retryAfterMs) retryAfter.set(source, Math.max(retryAfter.get(source) ?? 0, response.retryAfterMs));
         } else {
-          const read = () => request({ egress: auxiliaryEgressOf(source) });
+          const read = () => onSite(clientFor, source, egress => request({ egress }));
           result = source === 'Y' ? await readYande(read, isCurrent) : await read();
           outcome = result.outcome;
         }
@@ -164,9 +167,9 @@ export function discoverPendingArtists({
   async function readArtistLinks({ platform, id, name }) {
     if (pausedSources.has(platform)) return { ok: false, retry: true, urls: [], wikiUrls: [] };
     try {
-      const result = await clientFor(platform).fetchArtistLinks({
-        id, name, egress: auxiliaryEgressOf(platform),
-      });
+      const result = await onSite(clientFor, platform, egress => clientFor(platform).fetchArtistLinks({
+        id, name, egress,
+      }));
       const outcomes = [result.outcome, result.wikiOutcome, result.pageOutcome]
         .filter((outcome) => typeof outcome === 'string' && outcome !== 'ok');
       if (outcomes.some((outcome) => shouldRetry(platform, result, outcome))) {
@@ -217,7 +220,7 @@ export function discoverPendingArtists({
   async function readYandeImage(fileUrl) {
     if (pausedSources.has('Y')) return { bytes: null, retry: true };
     const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
-    const res = await fetchGet(url, { timeoutMs: 15000, binary: true, egress: auxiliaryEgressOf('Y') });
+    const res = await onSite(clientFor, 'Y', egress => fetchGet(url, { timeoutMs: 15000, binary: true, egress }), 'cover');
     // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
     const outcome = outcomeFromResponse(res, { verifyEndpoint: false });
     return {

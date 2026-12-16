@@ -20,7 +20,6 @@ import { buildRepairPlan } from './library/repair.js';
 import { createSiteNetwork } from './wiring/site-network.js';
 import { setRecoveryConsumer } from './platform/sessions.js';
 import { createPortQualifier } from './platform/port-qualification.js';
-import { auxiliaryEgressOf } from './platform/egress-ports.js';
 import { createFactJournal } from './platform/fact-journal.js';
 import { createCacheGovernor } from './platform/cache-governor.js';
 import { createStartupRefresh } from './platform/refresh.js';
@@ -122,6 +121,7 @@ const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, 
 const EXIT_ECHO_URL = 'https://api.ipify.org';
 const { platformRepo, platformClient, galleryAccounts, platformLogin, platformPool, sitePorts, preferNodes } = createSiteNetwork({
   db, config, echoUrl: EXIT_ECHO_URL, journal: factJournal, publish: publishLoginFact,
+  recorder: task => portObserver.taskRecorder(task),
   qualify: (...args) => authorization.qualifyPixivPorts(...args), resume: () => startupRefresh.resumePending(),
   wake() {
     publishCrawl({ kind: 'site-ports' });
@@ -350,7 +350,6 @@ const crawlWiring = createCrawlEngineWiring({
 // /api/exit 执行时才读取 server 与 handle。
 const services = {
   importDomain,
-  auxiliaryEgressOf,
   coverConnection,
   dataDir: config.dataDir,
   repo,

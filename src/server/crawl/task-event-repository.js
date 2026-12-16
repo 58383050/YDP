@@ -4,6 +4,8 @@
 // 20 KB 机检要求单文件 ≤20000 B，r10 的 E04 需新增一条按任务列举读面，而 repository.js
 // 改前已 19946 B（仅 54 B 余量），新增任何读面都超限，故按功能边界拆分而非压缩或造新层。
 // 调用面不变：仍经 createCrawlRepository 组合出的 repository.<method> 消费。
+import { OPEN_FAILURE_TASK_STATES } from './failure-target.js';
+
 export function createTaskEventRepository({ one, all, run, inTransaction }) {
   const committed = { cursor: 0, latest: new Map(), waiting: new Map() };
   function pairIndex() {
@@ -102,6 +104,21 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
       return ids;
     },
     pixivDetailFacts,
+    listFailureChains() {
+      const states = OPEN_FAILURE_TASK_STATES.map(() => '?').join(',');
+      const rows = all(
+        `SELECT task.id AS taskId, task.artist_id AS artistId, task.status,
+                event.ts, event.kind, event.detail_json
+         FROM crawl_task_event event JOIN crawl_task task ON task.id = event.task_id
+         JOIN artist ON artist.id = task.artist_id
+         WHERE event.kind IN ('failure','recovery') AND task.status IN (${states})
+         ORDER BY event.task_id, event.id`, ...OPEN_FAILURE_TASK_STATES,
+      );
+      return Array.from(Map.groupBy(rows, row => row.taskId), ([taskId, chain]) => ({
+        taskId, artistId: chain[0].artistId, status: chain[0].status,
+        events: chain.map(({ ts, kind, detail_json }) => ({ ts, kind, detail: JSON.parse(detail_json) })),
+      }));
+    },
     listTaskEvents(taskId) {
       return all('SELECT * FROM crawl_task_event WHERE task_id = ? ORDER BY id', taskId).map((e) => ({
         ...e,

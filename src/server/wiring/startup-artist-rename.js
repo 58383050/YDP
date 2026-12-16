@@ -36,7 +36,7 @@ export function createStartupArtistRenameWiring({
 }) {
   const observations = new Map();
   const existence = createArtistExistenceWiring({
-    originOf: sourceOrigin(db), auxiliaryEgressOf,
+    originOf: sourceOrigin(db), auxiliaryEgressOf, runSite: clientFor.runSite,
     httpGet: get,
     headers: { cookie: '' },
     observations,

@@ -5,5 +5,7 @@ export function dropCrawlReadIndexes(db) {
     DROP INDEX idx_observation_collection;
     DROP INDEX idx_observation_node;
     DROP INDEX idx_observation_exit;
-    DROP INDEX idx_observation_conflict;`);
+    DROP INDEX idx_observation_conflict;
+    DROP INDEX idx_crawl_failure_chain;
+    ALTER TABLE download_task DROP COLUMN source;`);
 }

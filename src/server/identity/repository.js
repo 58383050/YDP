@@ -177,8 +177,9 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     listAccounts(artistId) {
       return all(`SELECT ${ACCOUNT_FIELDS} FROM account WHERE artist_id = ? ORDER BY id`, artistId).map(toAccount);
     },
-    listAllAccounts() {
-      return all(`SELECT ${ACCOUNT_FIELDS} FROM account ORDER BY id`).map(toAccount);
+    listAllAccounts(status) {
+      const where = status ? ' WHERE status = ?' : '';
+      return all(`SELECT ${ACCOUNT_FIELDS} FROM account${where} ORDER BY id`, ...(status ? [status] : [])).map(toAccount);
     },
     listAccountsByPlatformUid(platform, accountUid) {
       return all(
