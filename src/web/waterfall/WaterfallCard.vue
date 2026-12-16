@@ -7,7 +7,7 @@
        层级同冻结原件 L9865：来源/状态/动作是 .posts-image-card 的直接子节点，与封面本体同层；
        旋转 transform 只作用于封面本体（REQ-D019-1），覆盖层不随图转动、不被裁掉（G-CAND-37）。
        B05 M4：封面单击 emit open(card)（seq 690 站内预览的唯一触发点）；右键与动作条行为不变。 -->
-  <div class="posts-image-card" data-testid="waterfall-card" tabindex="0" @contextmenu.prevent="$emit('ctx', $event)">
+  <div class="posts-image-card elevation-3" data-testid="waterfall-card" tabindex="0" @contextmenu.prevent="$emit('ctx', $event)">
     <div class="post-image-frame">
       <img
         v-if="coverUrl"
@@ -203,7 +203,12 @@ export default {
   position: relative;
   width: 100%;
   height: 100%;
+  background: var(--wf-card-bg);
   border-radius: var(--wf-radius);
+}
+.posts-image-card:focus-visible {
+  outline: 2px solid var(--wf-action-bg);
+  outline-offset: 2px;
 }
 /* L66 .posts-image-card:hover .posts-image-actions：悬停显隐（动作条在子组件内，
    经 ::v-deep 穿透；规则取值与其余遮罩常量同源 tokens.waterfall）。 */
@@ -258,6 +263,7 @@ div.post-image-v,
   padding: 2px 4px;
   font-size: 12px;
   background: var(--wf-mask); /* L66 .posts-image-type rgba(0,0,0,.4) */
+  border-top-right-radius: var(--wf-radius);
   border-bottom-left-radius: 4px;
   backdrop-filter: blur(10px);
 }
@@ -270,6 +276,8 @@ div.post-image-v,
   top: 0;
   right: auto;
   left: 0;
+  border-top-left-radius: var(--wf-radius);
+  border-top-right-radius: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 4px;
 }

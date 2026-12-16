@@ -145,7 +145,7 @@ test('84 导入一条键位变化保留另一条未保存草稿，保存后两�
   const close = prefs.drawer.getByTestId('binding-preview.close');
   const next = prefs.drawer.getByTestId('binding-preview.next');
   await expect(next).toHaveValue('ArrowRight');
-  await close.fill('Q');
+  await close.press('q');
   await applyAll(prefs, prefs.pack({ waterfall_hotkeys: { ...DEFAULT_BINDINGS, 'preview.next': 'N' } }));
 
   await expect(next).toHaveValue('N');
@@ -254,14 +254,14 @@ test('84 键位重读失败后保存另一动作：只交改过的动作，导�
   const save = prefs.drawer.getByTestId('settings-save');
   const message = prefs.drawer.getByTestId('settings-message');
   await expect(next).toHaveValue('ArrowRight');
-  await close.fill('Q');
+  await close.press('q');
   failing = true;
   await applyAll(prefs, prefs.pack({ waterfall_hotkeys: { ...DEFAULT_BINDINGS, 'preview.next': 'N' } }));
   // 关掉重开抽屉后界面与生效表仍是旧值，保存同样只交改过的动作。
   await prefs.drawer.getByTestId('settings-close').click();
   await page.getByTestId('topbar-settings').click();
   await expect(next).toHaveValue('ArrowRight');
-  await close.fill('Q');
+  await close.press('q');
   await save.click();
   await expect(message).toHaveText('键位已保存');
   expect(patches).toEqual([{ changes: { 'preview.close': 'Q' } }]);

@@ -67,17 +67,13 @@ export default {
   opacity: 0;
   visibility: hidden;
   transition: 0.4s;
-  --dl-menu-radius: var(--wf-pill-radius);
-  --dl-menu-bg: var(--wf-mask-text);
-  --dl-menu-text: var(--wf-download-tier-text);
-  --dl-menu-hover: var(--wf-mask-light);
 }
 .posts-image-actions ::v-deep .card-act {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: var(--dl-menu-radius);
+  border-radius: var(--wf-pill-radius);
   color: inherit;
   cursor: pointer;
 }

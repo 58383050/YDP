@@ -49,10 +49,12 @@ test('R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件', 
     await actions.getByTestId('card-rotate').click();
     await actions.getByRole('button', { name: '下载' }).hover();
     const menu = actions.getByTestId('card-download-menu');
-    await expect(menu.getByRole('button')).toHaveText(['4', '3', '2']);
+    await expect(menu.getByRole('button')).toHaveText(['5', '4', '3', '2']);
     const tier = menu.getByRole('button', { name: '3', exact: true });
-    await expect(tier).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-    await expect(tier).toHaveCSS('border-radius', '24px');
+    await expect(menu).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(tier).toHaveCSS('background-color', 'rgb(194, 231, 255)');
+    await expect(tier).toHaveCSS('border-radius', '50%');
+    await expect(tier).toHaveCSS('width', '46px');
     await expect(actions).toHaveCSS('opacity', '1');
     await shot(testInfo, page, 'hover', { fullPage: false });
 

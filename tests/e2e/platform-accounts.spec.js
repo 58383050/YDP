@@ -27,7 +27,7 @@ test('1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、�
   await expect(panel.getByTestId('account-list').locator('input')).toHaveCount(0);
   // 无新增导航项（1099 (4)）：AppBar 保持既有单按钮，不含登录入口
   const header = page.getByTestId('topbar');
-  await expect(header.getByRole('button', { name: '画师', exact: true })).toBeVisible();
+  await expect(header.getByRole('button', { name: '画师列表', exact: true })).toBeVisible();
   await expect(header).not.toContainText('登录');
   await expect(header).not.toContainText('账号');
 });

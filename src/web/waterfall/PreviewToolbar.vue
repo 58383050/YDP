@@ -1,6 +1,6 @@
 <template>
   <!-- B05 M4 详情工具条（方案 §4.1／§5.4；B05-R3 seq 41/51/1040）：标签区（原文＋译文）、作品 ID
-       链接、原站链接、缩放四档/旋转/退出放大/关闭、下载悬停菜单 2/3/4、序号指示。
+       链接、原站链接、缩放四档/旋转/退出放大/关闭、下载悬停菜单、序号指示。
        **本文件不拼 URL、不读 origin_url**：三类外链分别取自 external-links 的 openTagPage／
        openPostPage／openSourceWork（href 为 null 时不渲染可点元素）。类名分母件 L66
        （.img-detail-toolbar／.img-detail-tags／.img_detail_tag／.img_detail_btn_color）。 -->
@@ -180,11 +180,6 @@ export default {
 .img-detail-toolbar {
   justify-content: flex-end;
   pointer-events: auto;
-  --dl-menu-bg: var(--pt-panel-bg);
-  --dl-menu-text: var(--pt-text);
-  --dl-menu-border: var(--pt-border);
-  --dl-menu-hover: var(--pt-btn-bg);
-  --dl-menu-radius: var(--pt-radius);
 }
 .pt_index {
   padding-inline: 4px;

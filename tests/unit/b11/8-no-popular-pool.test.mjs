@@ -17,7 +17,7 @@ test('B11-seq8 无热门榜/作品池浏览入口且保留瀑布流外链', () =
   assert.deepEqual(scan.codeHits(adapters, '(popular|pool|ranking|hot|date-popular)'), [], '适配器不得抓热门/作品池');
   assert.deepEqual(
     scan.actionIds('src/web/shell/topbar-model.js'),
-    ['downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
+    ['artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
     '右侧快捷区无热门或作品池入口',
   );
   const dashboard = scan.read('src/web/dashboard/labels.js');

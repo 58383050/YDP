@@ -1,6 +1,4 @@
 <template>
-  <!-- 设置面（seq 108/458/85；方案 §4.1）：日志入口 ＋ 键位配置。
-       主题切换由顶栏负责。 -->
   <v-navigation-drawer
     :value="true"
     width="400"
@@ -23,19 +21,18 @@
         <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
       </div>
 
-      <BlacklistEditor ref="blacklist" class="settings__section" />
-
       <div v-if="displayDraft" class="settings__section" aria-label="瀑布流显示偏好">
+        <div class="settings__label">布局与显示</div>
         <div class="settings__row" data-testid="waterfall_masonry_layout">
           <div class="settings__name">
             <div id="settings-layout-label">瀑布流布局</div>
-            <small>按列排列或按等高行排列</small>
+            <small>{{ displayDraft.layoutMode === 'justified' ? '等高不等宽（横排木桶流）' : '等宽不等高（瀑布流）' }}</small>
           </div>
           <v-select v-model="displayDraft.layoutMode" :items="layoutOptions" class="settings__select"
             aria-labelledby="settings-layout-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details />
         </div>
         <div v-if="displayDraft.layoutMode === 'justified'" class="settings__row">
-          <span class="settings__name">横向排版基准宽度</span>
+          <span class="settings__name">卡片基准宽度<small>{{ displayDraft.justifiedBaseWidth }} px</small></span>
           <v-slider v-model="displayDraft.justifiedBaseWidth" v-bind="justifiedWidthRange" step="1"
             thumb-label hide-details class="settings__width-slider" aria-label="横向排版基准宽度"
             data-testid="waterfall_justified_base_width" />
@@ -70,8 +67,8 @@
       <div v-if="!displayDraft || displayDraft.layoutMode === 'masonry'" class="settings__section">
         <div class="settings__row" data-testid="settings-columns">
           <div class="settings__name">
-            <div id="settings-columns-label">瀑布流列数（自动／固定）</div>
-            <small>自动模式随窗口宽度调整</small>
+            <div id="settings-columns-label">瀑布流列数</div>
+            <small>列数越少，卡片越大</small>
           </div>
           <v-select :value="columnsDraft" :items="columnOptions" item-text="label" class="settings__select"
             aria-labelledby="settings-columns-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details
@@ -85,6 +82,7 @@
         </div>
       </div>
 
+      <BlacklistEditor ref="blacklist" class="settings__section" />
       <div class="settings__section">
         <div class="settings__label">高清临时预览缓存上限（MiB，按容量自动淘汰）</div>
         <label class="settings__row">
@@ -107,14 +105,16 @@
       </div>
 
       <div class="settings__section">
-        <div class="settings__label">快捷键（冲突校验后生效）</div>
+        <div class="settings__label">快捷键</div>
+        <small>点击键位后直接按键，Tab 切换到下一项。保存时检查冲突。</small>
         <label v-for="row in rows" :key="row.action" class="settings__row">
           <span class="settings__name">{{ row.label }}</span>
           <input
-            class="settings__input"
+            class="settings__input settings__binding"
             :data-testid="'binding-' + row.action"
             :value="draft[row.action]"
-            @input="onEdit(row.action, $event.target.value)"
+            readonly
+            @keydown="recordKey(row.action, $event)"
           />
         </label>
         <div class="settings__actions">
@@ -142,7 +142,8 @@
 import tokens from './tokens.json';
 import { chevronDownIcon } from '../material-icons.js';
 import { VNavigationDrawer, VSelect, VSlider, VSwitch } from 'vuetify/lib/components';
-import { getBindings, loadBindings, saveBindings } from './hotkeys.js';
+import { getBindings, loadBindings, saveBindings, tokenOf } from './hotkeys.js';
+import { normalizeToken } from '../../shared/hotkey-bindings.js';
 import { bumpColumnsRevision, bumpDisplayPrefsRevision, setLogsOpen } from './store.js';
 import PreferencePackagePanel from './PreferencePackagePanel.vue';
 import BlacklistEditor from '../waterfall/BlacklistEditor.vue';
@@ -381,8 +382,18 @@ export default {
         this.hdCacheMessage = '缓存上限保存失败';
       }
     },
-    onEdit(action, value) {
-      this.draft = { ...this.draft, [action]: value };
+    recordKey(action, event) {
+      if (event.key === 'Tab') return;
+      event.stopPropagation();
+      event.preventDefault();
+      if (event.isComposing || event.repeat || event.metaKey) return;
+      const token = tokenOf(event);
+      if (token === null) return;
+      if (normalizeToken(token) === null) {
+        this.message = CONFLICT_LABEL.invalid_key;
+        return;
+      }
+      this.draft = { ...this.draft, [action]: token };
       this.message = '';
     },
     // 只提交相对草稿基线改过的动作；保存在途期间又改过的动作留作草稿。

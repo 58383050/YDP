@@ -192,9 +192,10 @@ test('699 下载只作用于当前所看图片：不前进、不关闭、如实�
 
   await page.getByTestId('preview-download').hover();
   await expect(page.getByTestId('preview-download-menu')).toBeVisible();
-  await page.getByTestId('preview-download-3').click();
+  await expect(page.getByTestId('preview-download-menu').getByRole('button')).toHaveText(['2', '3', '4', '5']);
+  await page.getByTestId('preview-download-5').click();
 
-  await expect(page.getByTestId('preview-notice')).toContainText('档位 3');
+  await expect(page.getByTestId('preview-notice')).toContainText('档位 5');
   expect(await indexText(page)).toBe(before);
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
 });

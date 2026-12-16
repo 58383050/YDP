@@ -8,12 +8,12 @@ import { ACTIONS } from '../../../src/web/shell/topbar-model.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 
-test('456 下载与 S04 相邻（中间无其他项），六项入口全序唯一且运行时不可变', () => {
+test('456 下载与 S04 相邻（中间无其他项），七项入口全序唯一且运行时不可变', () => {
   const ids = ACTIONS.map((action) => action.id);
-  assert.equal(ids.length, 6);
+  assert.equal(ids.length, 7);
   const downloads = ids.indexOf('downloads');
   const s04 = ids.indexOf('s04');
-  assert.equal(Math.abs(s04 - downloads), 1, `下载(${downloads}) 与 S04(${s04}) 必须相邻`);
+  assert.equal(s04 - downloads, 1, `下载(${downloads}) 必须紧邻 S04(${s04}) 左侧`);
   assert.equal(new Set(ids).size, ids.length, '入口不重复');
   assert.equal(Object.isFrozen(ACTIONS), true);
   assert.equal(ACTIONS.every(Object.isFrozen), true);

@@ -80,9 +80,9 @@ test('R3 writer 边车与原图原子提交；runner commit 失败调用 staged.
 });
 
 test('R5 DownloadTierMenu 与 RotateIcon 由封面和详情共用', () => {
-  assert.deepEqual(DOWNLOAD_TIERS, [2, 3, 4]);
+  assert.deepEqual(DOWNLOAD_TIERS, [2, 3, 4, 5]);
   const menu = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/DownloadTierMenu.vue'), 'utf8');
-  assert.match(menu, /direction === 'up' \? \[\.\.\.DOWNLOAD_TIERS\]\.reverse\(\) : \[\.\.\.DOWNLOAD_TIERS\]/);
+  assert.match(menu, /placement === 'up' \? \[\.\.\.DOWNLOAD_TIERS\]\.reverse\(\) : DOWNLOAD_TIERS/);
   const toolbar = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/PreviewToolbar.vue'), 'utf8');
   assert.match(toolbar, /<RotateIcon/);
 });

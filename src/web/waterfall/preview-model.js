@@ -54,7 +54,7 @@ export function scaleStyleOf(mode) {
   return { ...SCALE_STYLE[mode] };
 }
 
-// 下载载荷（seq 699）：档位只允许 2|3|4（菜单三项）；角度在点击瞬间读取（同一角度事实），
+// 下载载荷（seq 699）：档位由菜单提供，角度在点击瞬间读取（同一角度事实），
 // 执行/选档/落盘归 @B06。
 export function downloadRequest(card, tier, angleOf) {
   return { workId: card.workId, pageKey: card.pageKey ?? null, tier, angle: angleOf(card) };

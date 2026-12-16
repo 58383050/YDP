@@ -183,8 +183,8 @@ test('85 改键生效：保存后两消费端立即按新键响应、旧键失�
   await panel(page);
   await page.getByTestId('topbar-settings').click();
   const dialog = page.getByTestId('settings-drawer');
-  await dialog.getByTestId('binding-pageInput.prev').fill('PageUp');
-  await dialog.getByTestId('binding-list.selectAll').fill('Ctrl+Shift+A');
+  await dialog.getByTestId('binding-pageInput.prev').press('PageUp');
+  await dialog.getByTestId('binding-list.selectAll').press('Control+Shift+A');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();
@@ -254,7 +254,7 @@ test('85 启动竞态④：首次 GET 未返回前无可交互根实例；释放
 
   // 释放后保存 B：current 立即为 B，再重载仍是 B（启动加载不会迟到回滚）。
   const dialog = page.getByTestId('settings-drawer');
-  await dialog.getByTestId('binding-pageInput.prev').fill('Home');
+  await dialog.getByTestId('binding-pageInput.prev').press('Home');
   await dialog.getByTestId('settings-save').click();
   await expect(dialog.getByTestId('settings-message')).toHaveText('键位已保存');
   await dialog.getByTestId('settings-close').click();

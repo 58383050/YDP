@@ -87,7 +87,6 @@ export default {
         '--wf-status-pending': WF.statusPending,
         '--wf-status-text': WF.statusText,
         '--wf-pill-radius': `${tokens.layout.pillRadiusPx}px`,
-        '--wf-download-tier-text': tokens.colors.light.text,
       };
     },
     // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），
