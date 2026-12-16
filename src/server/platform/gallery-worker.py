@@ -42,7 +42,7 @@ def image_options(engine):
         'yandere': {},
         'danbooru': {},
         'gelbooru': dict(tags=True),
-        'rule34': dict(tags=True),
+        'rule34': dict(tags=False),
         'sakugabooru': {},
     }
     if engine.category in options:
@@ -190,8 +190,25 @@ def gallery_name(engine, metadata):
     return [formatter.parse(part).format_map(values) for part in engine.filename_fmt.split('{blog_name}')]
 
 
+def rule34_tags(engine, row, types):
+    categories = {'0': 'general', '1': 'artist', '3': 'copyright', '4': 'character', '5': 'metadata'}
+    grouped = {}
+    for tag in row['tags'].split():
+        if tag not in types:
+            root = engine.request_xml(engine.root_api + '/index.php?page=dapi&s=tag&q=index', params={
+                'name': tag, 'api_key': engine.api_key, 'user_id': engine.user_id})
+            if root.tag == 'error':
+                raise exception.AbortExtraction(root.text)
+            types[tag] = next((categories.get(item.get('type')) for item in root if item.get('name') == tag), None)
+        if types[tag]:
+            grouped.setdefault(types[tag], []).append(tag)
+    for category, tags in grouped.items():
+        row['tags_' + category] = ' '.join(tags)
+
+
 def emit(engine, query):
     configure(engine, query)
+    tag_types = {}
     selected = util.predicate_range(query['range']) if query.get('range') else None
     for kind, url, metadata in engine:
         if kind == Message.Directory:
@@ -206,6 +223,8 @@ def emit(engine, query):
         if selected and not selected(url, metadata):
             continue
         row = json_value(metadata)
+        if engine.category == 'rule34':
+            rule34_tags(engine, row, tag_types)
         if engine.category in ('gelbooru', 'rule34'):
             for field in ('id', 'width', 'height', 'file_size'):
                 if isinstance(row.get(field), str) and row[field].isdigit():
@@ -267,6 +286,8 @@ def collect(query):
 
 
 def rejected_credential(error):
+    if isinstance(error, (exception.AuthRequired, exception.AbortExtraction)) and 'missing authentication' in str(error).lower():
+        return True
     if isinstance(error, exception.AuthRequired):
         error = error.__context__
     if isinstance(error, exception.AuthenticationError):

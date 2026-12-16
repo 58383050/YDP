@@ -20,10 +20,17 @@ for platform, target in worker['BOORU_TARGETS'].items():
         if 'dapi' in result.url:
             params = kwargs['params']
             assert params['api_key'] == 'key' and params['user_id'] == '42'
+            if 's=tag&' in result.url:
+                assert platform == 'R34'
+                tag = params['name']
+                kind = 1 if tag == 'art' else 0
+                result._content = f'<tags><tag name="{tag}" type="{kind}"/></tags>'.encode()
+                return result
             attrs = ' '.join(f'{key}="{value}"' for key, value in post.items())
             result._content = (json.dumps({'post':[post]}) if platform == 'G' else
                                f'<posts count="1"><post {attrs}/></posts>').encode()
         else:
+            assert platform != 'R34', 'R34 HTML is challenge-protected'
             result._content = b'<ul id="tag-list"><li class="tag-type-artist"><a href="?tags=art">art</a></li></ul>'
         return result
     with patch('requests.Session.request', side_effect=response), patch('time.sleep'):

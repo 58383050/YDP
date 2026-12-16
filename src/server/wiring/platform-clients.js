@@ -13,15 +13,15 @@ import { loadLocalCredentialKey } from '../credential-key.js';
 import { createAccountRepository } from '../platform/accounts/repository.js';
 import { createGalleryAccounts } from '../platform/accounts/gallery-accounts.js';
 
-export function createPlatformAccess(db, config, portCredentials, sourceOf) {
+export function createPlatformAccess(db, config, portCredentials, sourceOf, runSite) {
   const credentialKey = config.credentialKey ?? loadLocalCredentialKey(config.dataDir);
   createPriorityResolver(db).registerGalleryBoorus();
   const galleryAccounts = createGalleryAccounts(db, credentialKey);
-  const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts, { portCredentials });
+  const platformClient = createPlatformClientFactory(db, extractGallery, galleryAccounts, { portCredentials, runSite });
   return { credentialKey, galleryAccounts, platformClient, platformRepo: createAccountRepository(db, sourceOf) };
 }
 
-export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts, { portCredentials, request } = {}) {
+export function createPlatformClientFactory(db, extract = extractGallery, galleryAccounts, { portCredentials, request, runSite } = {}) {
   const clients = new Map();
   const statement = db.prepare('SELECT target_domain FROM source_adapter WHERE source = ?');
   const stateStatement = db.prepare('SELECT state, target_domain FROM source_adapter WHERE source = ?');
@@ -49,7 +49,11 @@ export function createPlatformClientFactory(db, extract = extractGallery, galler
         ? gallery(tags, egress) : Promise.resolve({ ok: false, outcome: 'unavailable' }) };
     } else if (source === 'P') client = createPixivClient({ origin: origin ?? undefined, gallery, request });
     else if (source === 'D') client = createDanbooruClient({ origin: origin ?? undefined, gallery, request });
-    else if (galleryBooruOrigin(source) && state === 'active') client = createGalleryBooruClient(origin, gallery);
+    else if (galleryBooruOrigin(source) && state === 'active') {
+      client = createGalleryBooruClient(origin, (tags, egress, sample) => !egress && runSite
+        ? runSite(source, route => gallery(tags, route, sample))
+        : gallery(tags, egress, sample));
+    }
     else if (source === 'Y') client = createMoebooruClient({ origin, gallery, request });
     else if (state === 'active' && origin) {
       // seq 88：自定义 Booru 实例验收通过后 active，才按登记的实例 origin 建客户端；

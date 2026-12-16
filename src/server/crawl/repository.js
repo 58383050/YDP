@@ -170,8 +170,19 @@ export function createCrawlRepository(db) {
     requeueInterrupted(now) {
       run("UPDATE crawl_task SET status='queued', updated_at=? WHERE status IN ('running','yielding')", now);
     },
-    queuedPriorities() {
-      return all("SELECT id, artist_id, tier FROM crawl_task WHERE status='queued' ORDER BY id");
+    queuedPriorities(selected, boundaryTier) {
+      const statuses = boundaryTier ? `status='queued'` : `status IN ('queued','yielding')`;
+      const query = `SELECT id, artist_id, tier FROM crawl_task WHERE ${statuses}`;
+      if (!selected) return all(`${query} ORDER BY id`);
+      const chosen = `artist_id IN (SELECT value FROM json_each(?))`;
+      const ids = JSON.stringify([...selected]);
+      return boundaryTier
+        ? all(`${query} AND (tier < ? OR ${chosen}) ORDER BY id`, boundaryTier, ids)
+        : all(`${query} AND (tier = 1) != (${chosen}) ORDER BY id`, ids);
+    },
+    claimPage(tier, after, limit) {
+      return all(`SELECT id, artist_id, tier, scope, progress_json FROM crawl_task
+        WHERE id > ? AND tier = ? AND status IN ('queued','yielding') ORDER BY id LIMIT ?`, after, tier, limit);
     },
     listTasksByStatus(statuses) {
       const marks = statuses.map(() => '?').join(', ');
@@ -236,11 +247,12 @@ export function createCrawlRepository(db) {
     getWork(id) {
       return one('SELECT * FROM crawl_work WHERE id = ?', id) ?? null;
     },
-    listWorksByState(roundId, states) {
+    listWorksByState(roundId, states, artistId) {
       const marks = states.map(() => '?').join(', ');
+      const artist = artistId === undefined ? [] : [artistId];
       return all(
-        `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks}) ORDER BY id`,
-        roundId, ...states,
+        `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks})
+          ${artist.length ? 'AND artist_id = ?' : ''} ORDER BY id`, roundId, ...states, ...artist,
       );
     },
     // 197/198/199/200 本轮检查记录＝本轮登记的全部 crawl_work 行（检查与登记的唯一可测面）。

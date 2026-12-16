@@ -86,7 +86,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
   async function run(platform, proxy, collect, accountUid = null) {
     const candidates = db.prepare(`${select} WHERE a.platform=? AND a.status='active'
       AND (? IS NULL OR a.account_uid=?) ORDER BY g.last_used, a.id`).all(platform, accountUid, accountUid);
-    if (!candidates.length && accountUid === null) return collect();
+    if (!candidates.length && accountUid === null && platform !== 'R34') return collect();
     let outcome = 'auth_invalid';
     for (const { id } of candidates) {
       const current = db.prepare(`${select} WHERE a.id=? AND a.status='active'`).get(id);

@@ -7,7 +7,7 @@
 // settling → 相似度回执满足必要检索要求后 applySimilarity 翻转 released/partial_released。
 // 未过门槛（相似度失败）的行停留在 gate_pending 继续自动重试（637），不入流、不人工排除（635）。
 // 136：已成功配对的既有作品本轮只记 checked（真实检查事实），不进候选/待发布/发布集合。
-export function createGates({ repository, clock }) {
+export function createGates({ repository, clock, onArtistProgress }) {
   return {
     // 636(2)：扫描/检索期间仅保存候选——不提前成卡。同轮同源同作品唯一（repository 去重）。
     submitCandidate({ roundId, source, workId, artistId }) {
@@ -22,10 +22,8 @@ export function createGates({ repository, clock }) {
     // 636/CLOSING-27：该画师扫描完毕即入待发布集合（GM-138 不阻塞其他画师）；
     // 整轮空闲时再全体入待发布并置 settling（§8.1 状态机）。
     markScanComplete(roundId, { artistId } = {}) {
-      for (const work of repository.listWorksByState(roundId, ['candidate'])) {
-        if (artistId === undefined || work.artist_id === artistId) {
-          repository.setWorkReleaseState(work.id, 'gate_pending');
-        }
+      for (const work of repository.listWorksByState(roundId, ['candidate'], artistId)) {
+        repository.setWorkReleaseState(work.id, 'gate_pending');
       }
       if (artistId === undefined) repository.setRoundStatus(roundId, 'settling');
     },
@@ -56,6 +54,7 @@ export function createGates({ repository, clock }) {
       for (const work of released) {
         if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released');
       }
+      for (const artistId of new Set(released.map(work => work.artist_id))) onArtistProgress?.(artistId);
       return { released: released.map((work) => work.id), pending: repository.countPendingWorks(roundId) };
     },
 

@@ -100,6 +100,21 @@ test('1098 concurrent ports keep API pairs apart and reject malformed credential
   assert.equal(sent.length, 4);
 });
 
+test('594 R34 profile uses the bound site route and never probes anonymously', async context => {
+  const { db, pool } = setup(context);
+  const sent = [];
+  const clients = createPlatformClientFactory(db, async function* (query) { sent.push(query); }, pool, {
+    runSite: (site, request) => request({ kind: 'port', port: 7897, accountUid: '43' }),
+  });
+  const request = profileRequester(clients);
+  assert.equal((await request('R34', 'art')).errorKind, 'auth_invalid');
+  assert.equal(sent.length, 0);
+  for (const accountUid of ['42','43']) pool.save({ platform: 'R34', accountUid, credential: 'fixture' });
+  assert.equal((await request('R34', 'art')).status, 200);
+  assert.equal(sent[0].auth['user-id'], '43');
+  assert.equal(sent[0].proxy, 'http://127.0.0.1:7897');
+});
+
 test('25 only a single matching artist tag supplies a first-party bridge', async context => {
   const { db, pool } = setup(context);
   db.exec("INSERT INTO artist_name(artist_id,name) VALUES (1,'art'),(2,'other')");

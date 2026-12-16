@@ -196,7 +196,9 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-    older.exec(`DROP INDEX idx_pair_identity;
+    older.exec(`DROP INDEX idx_crawl_claim;
+      DROP INDEX idx_crawl_work_release;
+      DROP INDEX idx_pair_identity;
       DROP TABLE site_port;
     DROP TABLE gallery_account_health;
     DROP INDEX idx_work_source_work;

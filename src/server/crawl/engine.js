@@ -29,6 +29,7 @@ export function createEngine({
   clock,
   publishPanel,
   publishCrawl,
+  onArtistProgress,
   isImportPending = () => false,
 }) {
   // 261-09/261-10（SR-B02）：失败类型＝真实失败阶段，由「代码位置/阶段」在 stage() 包裹处
@@ -228,6 +229,7 @@ export function createEngine({
       }));
       if (!finished) return;
       publishing.afterTask(task);
+      onArtistProgress?.(task.artist_id);
     } catch (err) {
       // 615：单画师失败不卡其余画师——本任务置失败可重试，控制权交还调度 drain；
       // 且任何异常都不得逃出本函数（runTasks / enqueueRescan 的调用方正常返回）。

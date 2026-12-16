@@ -331,6 +331,7 @@ const crawlWiring = createCrawlEngineWiring({
   publishCrawl,
   coverProvider: coverConnection.provider,
   similarity: similarityDomain.drive.admit,
+  onArtistProgress: similarityDomain.drive.onArtistProgress,
   isImportPending,
   db,
   crawlRepo,

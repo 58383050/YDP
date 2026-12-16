@@ -53,11 +53,14 @@ test('212 direct catalog disables proxy inheritance and custom proxy stays expli
 
 test('1098 v41 upgrade preserves sealed credentials and existing custom ports byte for byte', async context => {
   const { db, gallery } = setup(context);
-  db.exec(`DROP INDEX idx_pair_identity;
+  db.exec(`DROP INDEX idx_crawl_claim;
+    DROP INDEX idx_crawl_work_release;
+    DROP INDEX idx_pair_identity;
     ALTER TABLE site_port DROP COLUMN gallery_account_id;
     PRAGMA user_version=41;
     INSERT INTO site_port VALUES('G', 18000, 1)`);
   gallery.save({ platform: 'G', accountUid: '9', credential: 'fixture' });
+  gallery.save({ platform: 'R34', accountUid: '42', credential: 'sealed' });
   const saved = () => db.prepare('SELECT * FROM platform_credential ORDER BY account_id').all();
   const before = saved();
   migrate(db);
@@ -66,6 +69,7 @@ test('1098 v41 upgrade preserves sealed credentials and existing custom ports by
     { source: 'G', port: 18000, enabled: 1, gallery_account_id: null });
   const restored = createGalleryAccounts(db, 'fixture', async () => 'valid');
   assert.equal(await restored.run('G', undefined, auth => auth['api-key']), 'fixture');
+  assert.deepEqual(await restored.run('R34', undefined, auth => auth), { 'api-key': 'sealed', 'user-id': '42' });
 });
 
 test('1098 native URLs and parameter strings derive UID and reject conflicts', async context => {

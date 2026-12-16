@@ -30,6 +30,8 @@ test('preparation previews a real backup without modifying either database', t =
 
   const legacy = new DatabaseSync(file);
   legacy.exec(`
+    DROP INDEX idx_crawl_claim;
+    DROP INDEX idx_crawl_work_release;
     DROP INDEX idx_pair_identity;
     DROP TABLE site_port;
     DROP TABLE gallery_account_health;

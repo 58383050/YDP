@@ -22,10 +22,6 @@ export function stage(failureStage, fn) {
 // 插队（D019-3）只发生在调度层：不打断进行中作品，作品边界落 yielding；无任何用户可操作的
 // 暂停/取消/插队入口（PF-048/G03——本文件无此类导出）。
 export function createScheduler({ repository, isSelected, selectionSnapshot, clock }) {
-  function selectionForScan() {
-    const selected = selectionSnapshot?.();
-    return selected ? id => selected.has(id) : isSelected;
-  }
   // D019-1 三档：当前勾选＝档 1；曾为档 1（创建时勾选）后取消勾选 → 降档 2，不取消不改内容，
   // 且降档不回退（tier 2 保持 2）；从未勾选＝档 3。tier 字段是「曾为档 1」的唯一持久化表示。
   function tierFor(task, selected) {
@@ -71,26 +67,45 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
     },
 
     // 取下一个可执行任务：候选集合＝queued＋yielding，档位升序、同档按 id 升序（FIFO，
-    // listTasksByStatus 已按 id 序迭代，同档首个即最小 id）。yielding 参与优先级选择——
+    // 同档首个即最小 id）。yielding 参与优先级选择——
     // 高档结束后下一次认领即接续让位任务（D019-3），且先于更低档排队任务；
     // 按已持久化进度续跑，不重抓（engine 侧游标语义）。
-    claimNext(eligible = () => true) {
-      let best = null;
-      const selected = selectionForScan();
-      for (const task of repository.listTasksByStatus(['queued', 'yielding'])) {
-        const tier = reTier(task, selected);
-        if ((!best || tier < best.tier) && eligible(task, tier)) best = { task, tier };
+    claimNext(eligible = () => true, cursor) {
+      const limit = 32;
+      if (!cursor?.tier) {
+        const snapshot = selectionSnapshot?.();
+        const selected = snapshot ? id => snapshot.has(id) : isSelected;
+        for (const row of repository.queuedPriorities(snapshot)) reTier(row, selected);
       }
-      if (!best) return null;
-      return repository.updateTask(best.task.id, { status: 'running', updatedAt: clock() });
+      let tier = cursor?.tier ?? 1;
+      let after = cursor?.after ?? 0;
+      while (tier <= 3) {
+        const page = repository.claimPage(tier, after, limit);
+        for (const task of page) {
+          if (eligible(task, tier)) return repository.updateTask(task.id, { status: 'running', updatedAt: clock() });
+        }
+        if (page.length === limit) {
+          after = page.at(-1).id;
+          if (cursor) {
+            Object.assign(cursor, { tier, after });
+            return null;
+          }
+        } else {
+          tier++;
+          after = 0;
+        }
+      }
+      if (cursor) cursor.tier = null;
+      return null;
     },
 
     // D019-3 插队点＝作品（图片）步进边界：存在更高档排队任务时，当前任务落 yielding
     // （进度由 engine 在边界先行持久化），返回 true 表示本轮到此让位。
     atBoundary(task, { competes = () => true, defer = false } = {}) {
       if (task.tier === 1) return false;
-      const selected = selectionForScan();
-      const higher = repository.queuedPriorities()
+      const snapshot = selectionSnapshot?.();
+      const selected = snapshot ? id => snapshot.has(id) : isSelected;
+      const higher = repository.queuedPriorities(snapshot, task.tier)
         .some(row => reTier(row, selected, write => stage('save', write)) < task.tier && competes(row));
       if (!higher) return false;
       if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));

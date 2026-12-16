@@ -9,7 +9,7 @@ import { platformFactsFile, loginBoundFact, createLapseOf } from './login-facts.
 export function createSiteNetwork({ db, config, echoUrl, publish, journal, qualify, resume, wake }) {
   const access = createPlatformAccess(db, config, (port, source) =>
     sitePorts.accountSource(port) === source ? platformLogin.portCredentials(port) : null,
-    port => sitePorts.accountSource(port));
+    port => sitePorts.accountSource(port), (site, request) => sitePorts.run(site, request));
   const platformPool = createPortPool({ candidates: () => sitePorts.pixiv(), owner: ip => sitePorts.owner(ip) });
   const samples = new Map();
   const preferNodes = createPixivPreference(config.platformBaseUrl, { samples });

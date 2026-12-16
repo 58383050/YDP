@@ -35,16 +35,21 @@ export function createSimilarityRunner({
     return round ? repository.listClusters(round.roundId) : [];
   }
 
+  function plan(artistId, cards, skipped) {
+    const previousFacts = cards.length < 2 ? [] : repository.listCompletedPairFacts(artistId);
+    return planPairs({ cards, previousFacts, skipped });
+  }
+
   function clustersOf(artistId, pages, roundId) {
     const facts = [
       ...repository.listPairFacts(roundId),
-      ...planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId) }).reused,
+      ...plan(artistId, pages).reused,
     ];
     return buildClusters({ artistId, pages, pairFacts: facts });
   }
 
   function pendingOf({ artistId, pages }, skipped) {
-    return planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId), skipped }).pending;
+    return plan(artistId, pages, skipped).pending;
   }
 
   // 物化只写 running 轮：陈旧入口的事务内条件读失败即零变更。
@@ -126,7 +131,7 @@ export function createSimilarityRunner({
     const state = repository.readRunningRound({ roundId: round.id });
     if (!state) return;
     const pending = pendingOf(state, skipped);
-    materialize(state);
+    if (state.pages.length) materialize(state);
     const settle = state.relatedRoundId == null
       ? true
       : roundSettledOf({ artistId: state.artistId, crawlRoundId: state.relatedRoundId });

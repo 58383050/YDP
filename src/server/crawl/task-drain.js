@@ -18,6 +18,7 @@ export function createTaskDrain({
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const active = new Map();
+  const blockedBy = new Map();
   let wake;
   let error;
   let drain;
@@ -28,7 +29,11 @@ export function createTaskDrain({
     for (;;) {
       if (error && !active.size) throw error;
       const changed = Promise.withResolvers();
-      wake = changed.resolve;
+      let interrupted = false;
+      wake = () => {
+        interrupted = true;
+        changed.resolve();
+      };
       if (!error && !isImportPending()) {
         const occupied = new Map();
         const artists = new Set();
@@ -47,8 +52,16 @@ export function createTaskDrain({
           if (!capacities.has(site)) capacities.set(site, siteCapacity(site));
           return capacities.get(site);
         }
-        const task = scheduler.claimNext((row, tier) => {
+        function canStart(row, tier) {
           if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
+          function busy(site) {
+            const tiers = occupied.get(site) ?? [];
+            return tiers.length >= portsFor(site) * LIMITS.AJAX_CONCURRENCY_PER_PORT ||
+              (row.scope !== 'full_history' && tiers.some(current => current !== tier));
+          }
+          const previous = blockedBy.get(row.id);
+          if (previous && portsFor(previous) && busy(previous)) return false;
+          blockedBy.delete(row.id);
           if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
           const accounts = byArtist.get(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
@@ -58,15 +71,23 @@ export function createTaskDrain({
             waitingForPort.add(row.id);
             return false;
           }
-          const eligible = [...groups.keys()].every(platform => {
-            const tiers = occupied.get(platform) ?? [];
-            const ports = portsFor(platform);
-            if (tiers.length >= ports * LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
-            return row.scope === 'full_history' || tiers.every(current => current === tier);
-          });
-          if (eligible) selected = { accounts, groups, deferred };
-          return eligible;
-        });
+          const blocker = [...groups.keys()].find(busy);
+          if (blocker) {
+            blockedBy.set(row.id, blocker);
+            return false;
+          }
+          selected = { accounts, groups, deferred };
+          return true;
+        }
+        const cursor = {};
+        let task;
+        for (;;) {
+          task = scheduler.claimNext(canStart, cursor);
+          if (task || !cursor.tier) break;
+          await new Promise(setImmediate);
+          if (interrupted || isImportPending()) break;
+        }
+        if (!task && (interrupted || isImportPending())) continue;
         if (task) {
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
@@ -99,6 +120,7 @@ export function createTaskDrain({
   }
 
   return () => {
+    blockedBy.clear();
     waitingForPort.clear();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {

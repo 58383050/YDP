@@ -20,6 +20,7 @@ export function createCrawlEngineWiring({
   isImportPending,
   coverProvider,
   similarity,
+  onArtistProgress,
   publishPanel,
   publishCrawl,
 }) {
@@ -27,7 +28,8 @@ export function createCrawlEngineWiring({
     repository: crawlRepo,
     rounds: crawlRounds,
     scheduler: crawlScheduler,
-    gates: createGates({ repository: crawlRepo, clock }),
+    gates: createGates({ repository: crawlRepo, clock, onArtistProgress }),
+    onArtistProgress,
     admission: createVisitAdmission(db, { now: clock, onTags }),
     fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
