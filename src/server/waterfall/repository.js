@@ -75,6 +75,10 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       ?? ownFiles[0]
       ?? null;
     return {
+      imageEvidence: {
+        keys: [...currentKeys],
+        saved: ownCurrent.some(file => file.present === 1),
+      },
       relPath: ownRow?.rel_path ?? null,
       localPath: verifiable ? usable?.rel_path ?? null : null,
       statusFile: verifiable ? usable ?? ownCurrent[0] ?? sharedCurrent[0] ?? null : null,
@@ -112,6 +116,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
           version.source === row.source && version.sourcePid === row.sourcePid)),
         tags,
         tagTypes,
+        imageEvidence: selection.imageEvidence,
         relPath: selection.relPath,
         present: statusFile ? statusFile.present : null,
         owned: statusFile ? statusFile.owned : null,

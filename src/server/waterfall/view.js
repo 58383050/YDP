@@ -6,7 +6,6 @@
 // 严格/宽松模式持久化与恢复（seq 648），并在 orderKeys 内映射为下载谓词（seq 756）。
 
 import { createSnapshotStore } from './snapshot.js';
-import { clusterKey } from '../similarity/cluster.js';
 
 export function createWaterfallView({ repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, clock = Date.now }) {
   const store = createSnapshotStore({ clock });
@@ -24,18 +23,6 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
       const round = similarity.getLatestCompletedRound?.(artistId);
       return round ? similarity.listClusters(round.roundId) : [];
     };
-    // 簇成员身份与组内数量随卡片出料（GM-032/136、R-16）：前端只据此把同簇卡片连续渲染，
-    // 右上角只标本组数量——成员集合的唯一事实仍是该画师最新完成轮的簇。
-    const clusterIdByPage = new Map();
-    const clusterSizeByPage = new Map();
-    for (const artistId of selected) {
-      for (const cluster of clustersOf(artistId)) {
-        for (const member of cluster.members) {
-          clusterIdByPage.set(clusterKey(member), cluster.id);
-          clusterSizeByPage.set(clusterKey(member), cluster.members.length);
-        }
-      }
-    }
     // 可见全序唯一出口＝orderProjection.orderKeys（WF/ORDER）：view 只消费其输出，
     // 不自行筛选/排序或按画师自排（§2.1）；簇＝该画师最新完成轮（无完成轮＝[]）。
     // 投影是必需注入（组合根与全部夹具都经 createWaterfallDomain 装配），故不留第二套排序回退。
@@ -48,8 +35,6 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
     return ordered.map((card) => ({
       ...card,
       sources: card.sources.map((row) => ({ ...row, siteOrigin: siteOriginOf(row.source) })),
-      clusterId: clusterIdByPage.get(clusterKey(card)) ?? null,
-      clusterSize: clusterSizeByPage.get(clusterKey(card)) ?? null,
     }));
   }
 

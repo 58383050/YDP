@@ -8,6 +8,7 @@ import { sourceRankFor, compareWorks } from './sort-key.js';
 import { applyBlacklist, applyDownloadFilter, applyBoundary } from './filter.js';
 import { parseBlacklistPref, WATERFALL_BLACKLIST, WATERFALL_STRICT } from '../platform/ui-pref-catalog.js';
 import { clusterKey, orderWithClusters } from '../similarity/cluster.js';
+import { projectPublications } from './publications.js';
 import { STRICT_MODE } from '../../shared/display-prefs.js';
 
 export function createWaterfallOrder({ repository, prefs, priority, markers, postedAtOfSource, recoveryOf }) {
@@ -17,7 +18,6 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
   function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null }) {
     const cards = [];
     const seenPages = new Set();
-    const pageKeyOf = (card) => `${card.workId}#${card.pageKey ?? ''}`;
     // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
     // 不走画师个人/关联两路合并（同一作品在社团视图只出一次）。
     const source = societyId == null
@@ -27,7 +27,7 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       ]
       : repository.cardsOf({ societyId });
     for (const card of source) {
-      const pageKey = pageKeyOf(card);
+      const pageKey = clusterKey(card);
       if (seenPages.has(pageKey)) continue;
       seenPages.add(pageKey);
       const displaySource = displaySourceOf(card.sources, priority.pick);
@@ -44,7 +44,8 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
     }
     const rankOf = sourceRankFor(priority.orderFor('image'));
-    const entries = filtered
+    const { visible, clusters } = projectPublications(filtered, artistIds.flatMap(id => clustersOf(id) ?? []));
+    const entries = visible
       .map((card) => ({
         card,
         key: {
@@ -55,7 +56,6 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
         },
       }))
       .sort((x, y) => compareWorks(x.key, y.key));
-    const clusters = artistIds.flatMap((artistId) => clustersOf(artistId) ?? []);
     const entryByPage = new Map(entries.map((entry) => [clusterKey(entry.card), entry]));
     return orderWithClusters(entries, clusters, {
       postedAtOfPage: (member) => {
