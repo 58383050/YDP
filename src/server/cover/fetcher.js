@@ -44,17 +44,17 @@ export function createCoverFetcher({
   runSite = (source, request) => request(),
   maxCoverPx = DEFAULT_MAX_COVER_PX,
 }) {
-  async function withPool(poolTier, identity, fn, onWaiter, gatePort = null) {
+  async function withPool(poolTier, identity, fn, onWaiter, gatePort, metadata) {
     if (!pool) return fn(undefined, identity);
     let accountUid = identity.accountUid ?? null;
     const tried = [];
     let onlyPort = null;
     for (;;) {
-      const options = onlyPort != null ? { onlyPort } : { usePortIdentity: true };
+      const options = onlyPort != null ? { onlyPort } : { usePortIdentity: metadata };
       if (tried.length === 0 && gatePort != null) options.gatePort = gatePort;
       const handle = pool.acquire({
-        kind: 'image',
-        category: 'cover',
+        kind: metadata ? 'ajax' : 'image',
+        category: metadata ? 'detail' : 'cover',
         tier: poolTier,
         accountUid,
         batchCount: 0,
@@ -84,7 +84,7 @@ export function createCoverFetcher({
       let result;
       try {
         accountUid = grant.accountUid ?? accountUid;
-        const credentials = grant.cookies || accountUid !== identity.accountUid ? grant : identity;
+        const credentials = grant.cookies || accountUid !== identity.accountUid ? { cookies: grant.cookies, accountUid } : identity;
         result = await fn({ kind: 'port', port: grant.port }, credentials);
       } catch (error) {
         result = { ok: false, outcome: 'error', error };
@@ -107,14 +107,29 @@ export function createCoverFetcher({
     }
   }
 
-  async function probeRemoteImage(url, options, observeTimeout) {
+  async function transferImage(url, options, observeTimeout) {
     const observed = [];
     const fetched = await fetchRemote(url, observeTimeout ? {
       ...options,
-      onChunk: (chunk) => { observed.push(chunk); },
+      onChunk: chunk => observed.push(chunk),
     } : options);
     const outcome = outcomeFromResponse(fetched);
-    if (outcome === 'ok') {
+    if (outcome === 'ok') return { ok: true, body: fetched.body, partial: fetched.status === 206 };
+    if (fetched.status === 200 && outcome === 'timeout' && observed.length) {
+      return { ok: false, outcome, observed };
+    }
+    return { ok: false, outcome, retryAfter: fetched.headers?.retryAfter };
+  }
+
+  async function probeRemoteImage(transfer, url, phase, observeTimeout = false) {
+    let fetched = await transfer(url, phase, observeTimeout);
+    if (observeTimeout && fetched.partial) {
+      const motion = await classifyPartialImage(fetched.body);
+      if (motion === 'static') return { staticConfirmed: true };
+      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+      fetched = await transfer(url, phase, false);
+    }
+    if (fetched.ok) {
       try {
         const decoded = await decodeImage(fetched.body);
         return { ok: true, meta: decoded.meta, input: decoded.input };
@@ -122,12 +137,9 @@ export function createCoverFetcher({
         if (error.code !== ANIMATABLE_EXCLUDED) return { ok: false, outcome: 'read_failed' };
       }
     } else {
-      if (fetched.status !== 200 || outcome !== 'timeout' || observed.length === 0) {
-        const retryAfter = fetched.headers?.retryAfter;
-        return { ok: false, outcome, ...(retryAfter ? { retryAfter } : {}) };
-      }
-      const motion = await classifyPartialImage(Buffer.concat(observed));
-      if (motion !== 'animated') return { ok: false, outcome, staticConfirmed: motion === 'static' };
+      if (!fetched.observed) return fetched;
+      const motion = await classifyPartialImage(Buffer.concat(fetched.observed));
+      if (motion !== 'animated') return { ok: false, outcome: fetched.outcome, staticConfirmed: motion === 'static' };
     }
     return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
   }
@@ -149,12 +161,13 @@ export function createCoverFetcher({
 
   // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；原图只作动画门与最终回退。
   // 原图必须先判动画（695/1098）：静态样图不得让动图作品绕过排除。显示资源按 variant 只取一路。
-  async function supplyRemoteCover({ url, previewUrl, sampleUrl }, options, variant) {
+  async function supplyRemoteCover({ url, previewUrl, sampleUrl }, transfer, variant) {
     const displayUrl = variant === 'thumb' ? (previewUrl ?? sampleUrl) : sampleUrl;
     const display = displayUrl != null && displayUrl !== url
-      ? await renderCover(await probeRemoteImage(displayUrl, options), variant)
+      ? await renderCover(await probeRemoteImage(transfer, displayUrl, 'display'), variant)
       : null;
-    const original = await probeRemoteImage(url, options, display?.ok === true);
+    if (display?.outcome === 'http_429') return display;
+    const original = await probeRemoteImage(transfer, url, 'original', display?.ok === true);
     if (display?.ok && (original.ok || original.staticConfirmed)) return display;
     return renderCover(original, variant);
   }
@@ -215,28 +228,32 @@ export function createCoverFetcher({
         allMissing = false;
         continue;
       }
-      const attemptFn = async (egress, identity) => {
+      const resolve = async (egress, identity) => {
         const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress, identity);
-        if (resolved.url == null) {
-          return {
-            ok: false,
-            outcome: resolved.outcome ?? 'no_source',
-            ...(resolved.retryAfter ? { retryAfter: resolved.retryAfter } : {}),
-            skipFailure: resolved.outcome == null,
-          };
-        }
-        const options = {
-          binary: true,
-          gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && resolved.url.startsWith('https:') ? row.source : null,
-          timeoutMs: IMAGE_TIMEOUT_MS,
-          headers: imageRequestHeaders({ platform: row.source, clients }),
-          egress,
+        if (resolved.url) return { ok: true, ...resolved };
+        return {
+          ok: false, outcome: resolved.outcome ?? 'no_source',
+          retryAfter: resolved.retryAfter, skipFailure: resolved.outcome == null,
         };
-        return supplyRemoteCover(resolved, options, variant);
       };
-      const attempt = row.source === 'P'
-        ? await withPool(poolTier, pSession, attemptFn, onWaiter, gatePort)
-        : await runSite(row.source, attemptFn, 'cover');
+      const resolved = pSession
+        ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
+        : await runSite(row.source, resolve, 'catalog', undefined, { phase: 'metadata', variant });
+      const transfer = (url, phase, observeTimeout) => {
+        const send = egress => transferImage(url, {
+          binary: true,
+          gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && url.startsWith('https:') ? row.source : null,
+          timeoutMs: IMAGE_TIMEOUT_MS,
+          // [选择] 有可用显示图才用 64 KiB 前缀判 JPEG，未知时重取完整原图。
+          headers: observeTimeout && row.source === 'Y' && /\.jpe?g(?:[?#]|$)/i.test(url)
+            ? { range: 'bytes=0-65535' } : imageRequestHeaders({ platform: row.source, clients }),
+          egress,
+        }, observeTimeout);
+        return pSession
+          ? withPool(poolTier, resolved, send, onWaiter, gatePort, false)
+          : runSite(row.source, send, 'cover', undefined, { phase, variant });
+      };
+      const attempt = resolved.ok ? await supplyRemoteCover(resolved, transfer, variant) : resolved;
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);
       if (attempt.retryPort != null) retryPort = attempt.retryPort;
       if (attempt.ok) return attempt;

@@ -67,7 +67,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, galler
       for (;;) {
         const res = fromGallery ? await gallery(tags, egress) : await getJson(`/posts.json?${q}`, egress);
 
-        if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
+        if (!res.ok) return { ok: false, outcome: res.outcome, ...(res.retryAfter && { retryAfter: res.retryAfter }), works: [] };
         if (!Array.isArray(res.body)) return { ok: false, outcome: 'read_failed', works: [] };
         // 135：目录页任一条目没有正整数作品 id＝本轮无法证明目录已取全，不得写库或报遍历结束。
         for (const post of res.body) {

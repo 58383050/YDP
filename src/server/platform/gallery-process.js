@@ -62,17 +62,14 @@ function lease(query) {
     python, process.env.R275_GALLERY_CONFIG, query.transport, query.platform, query.binary,
     query.proxy === undefined ? 'environment' : query.proxy, query.headers, query.auth, new URL(query.url).origin,
   ])).digest('hex');
-  let oldest;
   for (const session of sessions) {
     if (!session.expiry || session.child.exitCode !== null) continue;
-    oldest ??= session;
     if (session.key !== key) continue;
     clearTimeout(session.expiry);
     session.expiry = null;
     for (const handle of [session.child, session.child.stdin, session.child.stdout]) handle.ref();
     return session;
   }
-  if (sessions.size >= capacity && oldest) retire(oldest);
   return openWorker(python, key, query.proxy);
 }
 
@@ -105,6 +102,8 @@ export async function* extractGallery(query) {
       if (row === null) {
         completed = true;
         if (key) return;
+      } else if (Object.hasOwn(row, '_retryAfter')) {
+        throw Object.assign(new Error('gallery_incomplete'), { outcome: 'http_429', retryAfter: row._retryAfter });
       } else yield row;
     }
     const code = await closed;
@@ -117,7 +116,12 @@ export async function* extractGallery(query) {
     }
   } finally {
     clearTimeout(timer);
-    if (completed && !expired && sessions.size <= capacity && sessions.has(session) && child.exitCode === null) {
+    if (completed && !expired && sessions.has(session) && child.exitCode === null) {
+      // [选择] 仅空闲会话按归还顺序淘汰，活跃请求不消耗空闲预算。
+      const idle = [...sessions].filter(item => item.expiry);
+      if (idle.length >= capacity) retire(idle[0]);
+      sessions.delete(session);
+      sessions.add(session);
       session.expiry = setTimeout(retire, 60000, session).unref();
       for (const handle of [child, child.stdin, child.stdout]) handle.unref();
     } else {

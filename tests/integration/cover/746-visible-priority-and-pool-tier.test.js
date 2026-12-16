@@ -117,7 +117,7 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   t.after(() => new Promise((r) => srv.close(r)));
 
   const acquired = [];
-  const realPool = createPortPool({ now: () => 1000 });
+  const realPool = createPortPool();
   realPool.setQualification(LIMITS.PORT_CANDIDATES[0], { ...FULL, cookieAccountUid: 'u1' });
   const platformPool = {
     acquire(task) {
@@ -187,12 +187,13 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   const read = workId => get.handler({ params: { workId }, query: new URLSearchParams(),
     res: { writeHead(status) { assert.equal(status, 200); }, end(bytes) { assert.ok(bytes.length); } } });
   await read(1);
-  assert.equal(acquired.length, 1);
-  assert.deepEqual(acquired[0], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
+  assert.equal(acquired.length, 2);
+  assert.equal(acquired[0].kind, 'ajax');
+  assert.deepEqual(acquired[1], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
   assert.deepEqual(pageEgresses[0], { kind: 'port', port: proxy.port });
 
   schedule.handler({ body: { rest: [{ workId: 2 }] } });
-  await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')));
+  await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')), { timeout: 4000 });
   await read(2);
   assert.equal(proxy.state.forward.length, 2);
 });
@@ -328,19 +329,21 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
   const cache = createCoverCache({ dataDir: dir });
   const generator = createCoverGenerator({
     cache,
-    pool: { acquire(task) { tiers.push(task.tier); return pool.acquire(task); } },
+    pool: { acquire(task) { if (task.kind === 'image') tiers.push(task.tier); return pool.acquire(task); } },
     factsOf: (id) => ({ workId: id, artistId: 1, pageKey: null, relPath: null, versions: [{ source: 'P', sourcePid: String(id), status: 'ok' }] }),
     priority: { pick: () => 'P' },
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     scheduleTimer: (fn) => { timers.push(fn); return fn; },
     concurrency: 2,
   });

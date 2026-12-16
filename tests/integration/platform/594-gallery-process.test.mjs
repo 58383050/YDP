@@ -56,3 +56,17 @@ test('594 absent interpreter cannot be counted as empty success', async context 
   await assert.rejects(Array.fromAsync(extractGallery({ url: 'https://yande.re/post?tags=cat' })),
     { message: 'gallery_unavailable' });
 });
+
+test('594 actual single-post catalog returns 429 Retry-After without internal retries', {timeout:10000}, async t => {
+  let hits = 0;
+  const server = createServer((_,res) => {
+    hits++;
+    res.writeHead(429,{'retry-after':'37'}).end();
+  });
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  t.after(()=>{ server.closeAllConnections(); server.close(); });
+  const url = 'moebooru:http://127.0.0.1:'+server.address().port+'/post?tags=id%3A7';
+  await assert.rejects(Array.fromAsync(extractGallery({url,range:'1'})),{outcome:'http_429',retryAfter:'37'});
+  assert.equal(hits,1);
+});

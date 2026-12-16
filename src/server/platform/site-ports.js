@@ -3,6 +3,7 @@ import { defaultsToDirect } from '../../shared/site-egress.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { accountSourceAtPort, auxiliaryEgressOf } from './egress-ports.js';
 import { firstPartySources } from './firstparty.js';
+import { parseRetryAfterMs } from './failure.js';
 import { LIMITS } from './limits.js';
 import { retirePortAgent } from './http-get.js';
 import { createPriorityResolver } from './priority.js';
@@ -19,6 +20,9 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   const changes = new Set();
   const busy = new Map();
   const lastUsed = new Map();
+  // @state-holder site-route-health — physical egress deadlines for rate limits and slow responses.
+  const cooldowns = new Map();
+  const slowUntil = new Map();
   let turn = 0;
   function sources() {
     return [...new Set([...availableSources(), ...firstPartySources])];
@@ -134,19 +138,43 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     for (;;) {
       const ports = usable(source).filter(port => onlyPort == null || port === onlyPort);
       if (!ports.length) throw Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false });
+      const now = Date.now();
       const load = port => busy.get(port) ?? 0;
-      const port = ports.sort((left, right) => load(left) - load(right) ||
-        (lastUsed.get(left) ?? 0) - (lastUsed.get(right) ?? 0))[0];
-      if (load(port) >= LIMITS.AJAX_CONCURRENCY_PER_PORT) {
-        await new Promise(resolve => changes.add(resolve));
+      const free = ports.filter(port => load(port) < LIMITS.AJAX_CONCURRENCY_PER_PORT);
+      const available = free.filter(port => (cooldowns.get(port) ?? 0) <= now);
+      if (!available.length) {
+        await new Promise(resolve => {
+          if (!free.length) return changes.add(resolve);
+          const delay = Math.min(...free.map(port => cooldowns.get(port))) - now;
+          const wake = () => { clearTimeout(timer); changes.delete(wake); resolve(); };
+          const timer = setTimeout(wake, Math.min(delay, 2147483647));
+          changes.add(wake);
+        });
         continue;
       }
+      const port = available.sort((left, right) =>
+        Number(slowUntil.get(left) > now) - Number(slowUntil.get(right) > now) ||
+        load(left) - load(right) ||
+        (lastUsed.get(left) ?? 0) - (lastUsed.get(right) ?? 0))[0];
       lastUsed.set(port, ++turn);
       busy.set(port, load(port) + 1);
       try {
         const accountUid = savedUid(source, port);
         const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
-        return await request(accountUid ? { ...route, accountUid } : route);
+        const result = await request(accountUid ? { ...route, accountUid } : route);
+        if (result?.outcome === 'http_429' || result?.status === 429) {
+          const at = Date.now();
+          const delay = parseRetryAfterMs(result.retryAfter ?? result.headers?.retryAfter, at) || 60000;
+          const until = Math.max(cooldowns.get(port) ?? 0, at + delay);
+          cooldowns.set(port, until);
+          return { ...result, retryAfterMs: until - at };
+        }
+        if (result?.outcome === 'timeout' || result?.errorKind === 'timeout') {
+          // [选择] 一个实测超时周期内优先健康口，全部繁忙仍可用此口。
+          const end = Date.now();
+          slowUntil.set(port, end + (end - now));
+        }
+        return result;
       } finally {
         if (load(port) === 1) busy.delete(port);
         else busy.set(port, load(port) - 1);

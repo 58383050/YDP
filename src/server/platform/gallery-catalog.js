@@ -42,7 +42,7 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
       const token = recorder?.attempt(egress.port ?? 0);
       pending.set(key, collect(target, url, proxy, egress, sample).then(result => {
         const status = Number(/^http_(\d{3})$/.exec(result.outcome)?.[1]);
-        recorder?.done(token, result.ok ? { ok: true } : status ? { status } : { errorKind: result.outcome });
+        recorder?.done(token, result.ok ? { ok: true } : status ? { status, headers: { retryAfter: result.retryAfter } } : { errorKind: result.outcome });
         return result;
       }).finally(() => pending.delete(key)));
     }
@@ -57,7 +57,7 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
       const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });
     } catch (error) {
-      return { ok: false, outcome: error.outcome ?? 'read_failed' };
+      return { ok: false, outcome: error.outcome ?? 'read_failed', ...(error.retryAfter && { retryAfter: error.retryAfter }) };
     }
   }
 

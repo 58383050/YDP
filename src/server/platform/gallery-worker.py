@@ -206,10 +206,18 @@ def rule34_tags(engine, row, types):
         row['tags_' + category] = ' '.join(tags)
 
 
+def check_single_post(response, **kwargs):
+    if response.status_code == 429:
+        raise exception.HttpError(response=response)
+
+
 def emit(engine, query):
     configure(engine, query)
     tag_types = {}
     selected = util.predicate_range(query['range']) if query.get('range') else None
+    if selected:
+        engine.initialize()
+        engine.session.hooks['response'].append(check_single_post)
     for kind, url, metadata in engine:
         if kind == Message.Directory:
             continue
@@ -329,6 +337,9 @@ if __name__ == '__main__':
         message = str(error)
         if query and query.get('auth') and rejected_credential(error):
             sys.exit(30)
+        if isinstance(error, exception.HttpError) and error.status == 429:
+            print(json.dumps({'_retryAfter': error.response.headers.get('retry-after')}))
+            sys.exit(29)
         if '429' in message:
             sys.exit(29)
         if 'Timeout' in type(error).__name__ or 'timed out' in message:

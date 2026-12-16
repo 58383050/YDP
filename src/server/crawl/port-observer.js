@@ -107,26 +107,28 @@ export function createPortObserver({
   // done(token, res) 在 HTTP 层拿到真实结果时翻转，保留 status、errorKind 和响应头。
   function taskRecorder(task) {
     const chainId = `chain-${clock()}-${Math.random().toString(36).slice(2, 8)}`;
+    const starts = new Map();
+    const detail = {
+      chainId, kind: task?.kind ?? null, category: task?.category ?? null, batchCount: task?.batchCount ?? null,
+      source: task?.source, phase: task?.phase, variant: task?.variant,
+    };
     return {
       attempt(port) {
-        return record({
-          port,
-          kind: 'request',
-          outcome: 'pending',
-          detail: { chainId, kind: task?.kind ?? null, category: task?.category ?? null, batchCount: task?.batchCount ?? null },
-        });
+        const ts = clock();
+        const id = record({ port, ts, kind: 'request', outcome: 'pending', detail });
+        starts.set(id, ts);
+        return id;
       },
       done(token, res) {
         if (token == null) return;
         const outcome = res == null ? 'network_error' : mapOutcome(res);
+        const elapsedMs = Math.max(0, clock() - starts.get(token));
+        starts.delete(token);
         completeObservation(token, {
           outcome,
           status: res?.status ?? null,
           detail: {
-            chainId,
-            kind: task?.kind ?? null,
-            category: task?.category ?? null,
-            batchCount: task?.batchCount ?? null,
+            ...detail, elapsedMs,
             // 246 脱敏：只存错误类摘要，不透传任何凭据/密钥/完整代理 URL。
             error: outcome === 'ok' ? null : errorSummary(res),
             retryAfter: res?.headers?.retryAfter ?? null,
@@ -313,8 +315,14 @@ export function createPortObserver({
       ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...rowsByPort.keys(), ...history.keys(),
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
-    const build = (port) => {
-      const rows = rowsByPort.get(port) ?? [];
+    const sources = sitePorts?.sources();
+    const routes = sources?.filter(site => site !== 'P').flatMap(source =>
+      sitePorts.list(source).map(port => ({ port, source })));
+    const byPort = routes && Map.groupBy(routes, route => route.port);
+    const build = (port, source) => {
+      const sharedRoute = byPort?.get(port)?.length > 1;
+      const physical = rowsByPort.get(port) ?? [];
+      const rows = sharedRoute ? physical.filter(row => row.detail.source === source) : physical;
       const accountUid = candidateSet.has(port) ? isolationAccountUid(port) : null;
       const selection = sitePorts?.status(port);
       const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
@@ -340,23 +348,21 @@ export function createPortObserver({
         currentNode: pendingExits.get(port)?.assigning ? null : nodes.get(port),
         lastNode: lastNodes.get(port),
         hasActiveWork,
-        lastRecordedAt: latest.get(port)?.ts ?? null,
-        lastReliableWindow: history.get(port) ?? null,
+        lastRecordedAt: sharedRoute ? null : latest.get(port)?.ts ?? null,
+        lastReliableWindow: sharedRoute ? null : history.get(port) ?? null,
       });
       const previous = sampledWindows.get(port);
-      if (view.window.covered && (previous == null || now >= previous.window.asOf)) {
+      if (!sharedRoute && view.window.covered && (previous == null || now >= previous.window.asOf)) {
         sampledWindows.set(port, { rowId: previous?.rowId ?? rows[0].id, window: portWindowSnapshot(now, view.window) });
       }
       return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null, selection };
     };
-    const sources = sitePorts?.sources();
     return {
       asOf: now,
       // PT01=C / R-26：Pixiv 候选口独立分组，其他组含指定的 Y/D 端口及已有观测的其他出口。
       pixiv: [...candidateSet].sort((a, b) => a - b).map(build),
       ...(sitePorts && { sources, draft: build(null) }),
-      other: sitePorts ? sources.filter(site => site !== 'P').flatMap(source =>
-        sitePorts.list(source).map(port => ({ ...build(port), source })))
+      other: routes ? routes.map(({ port, source }) => ({ ...build(port, source), source }))
         : [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
     };
   }

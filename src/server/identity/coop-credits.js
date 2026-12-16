@@ -2,20 +2,24 @@
 export function creditIndex(repo) {
   const circles = new Set(['niliuchahui', 'niliu_chahui',
     ...repo.listSocieties({ status:'confirmed' }).map(s => s.name)]);
-  const accounts = new Map();
-  for (const account of repo.listAllAccounts()) {
-    if (account.status === 'archived') continue;
-    const tag = account.catalogTag || account.display_name;
-    if (!tag) continue;
-    const key = account.platform + ':' + tag;
-    const previous = accounts.get(key);
-    accounts.set(key, previous === undefined || previous === account.artist_id ? account.artist_id : null);
+  let accounts;
+  function lookup() {
+    const index = new Map();
+    for (const account of repo.listAllAccounts()) {
+      if (account.status === 'archived') continue;
+      const tag = account.catalogTag || account.display_name;
+      if (!tag) continue;
+      const key = account.platform + ':' + tag;
+      const previous = index.get(key);
+      index.set(key, previous === undefined || previous === account.artist_id ? account.artist_id : null);
+    }
+    return index;
   }
 
   function credits({ tags, types }, source) {
     const people = tags.filter(tag => types[tag] === 'artist' && !circles.has(tag));
     const groups = tags.filter(tag => types[tag] === 'circle' || (types[tag] === 'artist' && circles.has(tag)));
-    const bound = tag => accounts.get(source + ':' + tag);
+    const bound = tag => (accounts ??= lookup()).get(source + ':' + tag);
     return {
       first: people[0],
       // 个人署名有歧义时，不能靠顺序决定合作作品的文件归属。

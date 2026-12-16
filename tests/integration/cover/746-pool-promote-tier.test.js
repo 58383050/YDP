@@ -38,6 +38,7 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
     cache,
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return pool.acquire(task);
         initialTiers.push(task.tier);
         const h = pool.acquire(task);
         handles.push(h);
@@ -55,13 +56,15 @@ test('746 F02 后台在途 P 站封面排队时被可见排程或 getCover 命�
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     scheduleTimer: (fn) => { timers.push(fn); return fn; },
     concurrency: 2,
   });
@@ -125,6 +128,7 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
     cache: createCoverCache({ dataDir: dir }),
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return pool.acquire(task);
         initialTiers.push(task.tier);
         return pool.acquire(task);
       },
@@ -140,13 +144,15 @@ test('746 F02 再次滚动后已离开缓冲区的在途封面降回 background�
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -193,6 +199,7 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     cache: createCoverCache({ dataDir: dir }),
     pool: {
       acquire(task) {
+        if (task.kind === 'ajax') return pool.acquire(task);
         initialTiers.push(task.tier);
         return pool.acquire(task);
       },
@@ -208,13 +215,16 @@ test('746 F02 端口冷却到期后视口批量改档全部落定再统一仲裁
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
+        now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -277,13 +287,16 @@ test('746 F02 冷却到期后新视图升档旧等待项并启动新后台项时
     clients: () => ({
       origin: 'https://fixture.invalid',
       fetchIllustPages: async (id) => {
-        accepted.push(Number(id));
+        now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
         return { ok: true, pages: [{ coverUrl: `https://fixture.invalid/${id}.png` }] };
       },
     }),
     session: () => ({ cookies: 'sid=1', accountUid: 'u1' }),
     readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => ({ ok: true, status: 200, errorKind: null, headers: { contentType: 'image/png' }, body: png }),
+    fetchRemote: async url => {
+      accepted.push(Number(new URL(url).pathname.slice(1, -4)));
+      return { ok: true, status: 200, headers: {}, body: png };
+    },
     concurrency: 2,
   });
 
@@ -295,6 +308,8 @@ test('746 F02 冷却到期后新视图升档旧等待项并启动新后台项时
 
   // 1) 1 先在后台排队，端口 429 冷却期间释放 1 个图片槽（冷却期内不授予）
   scheduleRoute.handler({ body: { viewId: 'prior', visible: [], imminent: [] } });
+  await t.waitFor(() => assert.equal(generator.busyCount(), 1));
+  await new Promise(resolve => setImmediate(resolve));
   const r = await pool.run(
     { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: 'u1', batchCount: 0 },
     async () => ({ outcome: 'http_429', retryAfter: 2 }),

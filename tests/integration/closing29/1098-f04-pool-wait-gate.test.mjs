@@ -163,7 +163,7 @@ async function runPoolWaitExtension(first) {
     const entered = Promise.withResolvers();
     pool.acquire = (task, options) => {
       const handle = acquire(task, options);
-      entered.resolve(handle);
+      if (task.kind === 'image') entered.resolve(handle);
       return handle;
     };
 

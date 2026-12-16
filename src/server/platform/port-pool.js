@@ -152,7 +152,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     if (at < s.cooldownUntil) return false;
     if (task.accountUids && !task.accountUids.includes(s.cookieAccountUid)) return false;
     if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) {
-      return task.category === 'cover' && task.usePortIdentity && Boolean(s.cookies);
+      return task.usePortIdentity && Boolean(s.cookies);
     }
     return true;
   }

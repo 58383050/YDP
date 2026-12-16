@@ -15,10 +15,10 @@ test('94 生产消费方层级：封面可预览/后台、普通预取后台、�
   const pool = recordingPool();
   const session = () => ({ cookies: 'cookie-u1', accountUid: 'u1' });
   const clients = () => ({
-    fetchIllustPages: async () => ({ ok: false, outcome: 'http_403' }),
+    fetchIllustPages: async () => ({ ok: true, pages: [{ coverUrl: 'https://fixture.invalid/a.png' }] }),
     fetchPosts: async () => ({ ok: false, outcome: 'http_403' }),
   });
-  const cover = createCoverFetcher({ priority: { pick: () => 'P' }, clients, session, readBytes: () => PNG, pool });
+  const cover = createCoverFetcher({ fetchRemote: async () => ({ status: 403, headers: {} }), priority: { pick: () => 'P' }, clients, session, readBytes: () => PNG, pool });
   const facts = {
     workId: 1, pageKey: null, relPath: null,
     versions: [{ source: 'P', sourcePid: '1', status: 'ok' }],
@@ -36,7 +36,7 @@ test('94 生产消费方层级：封面可预览/后台、普通预取后台、�
     get: async () => ({ ok: true, status: 200, body: PNG, headers: { contentType: 'image/png' } }),
   });
   await transfer({ id: 1, url: 'https://i.pximg.net/a.png' });
-  assert.deepEqual(pool.tasks.map((task) => task.tier), ['preview', 'background', 'download']);
+  assert.deepEqual(pool.tasks.map((task) => task.tier), ['preview', 'preview', 'background', 'background', 'download']);
   assert.equal(pool.runs[0].tier, 'background');
 });
 

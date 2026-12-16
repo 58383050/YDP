@@ -117,16 +117,15 @@ export function createCoverGenerator({
     armRetry(key, entry, Math.max(retryDelayMs, retryAfterMs));
   }
 
-  async function generateAndCache(workId, pageKey, poolTier, onWaiter, gatePort, variant) {
+  async function generateAndCache(workId, pageKey, poolTier, onWaiter, gatePort, variant, facts, startEpoch) {
     const pk = normPageKey(pageKey);
     const cached = await readUsableCache(workId, pk, variant);
     if (cached) {
       return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
     }
 
-    const facts = factsOf(workId, pk);
     if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: true };
-    const startEpoch = epochOf(facts.artistId);
+    if (epochOf(facts.artistId) !== startEpoch) return { ok: false, reason: 'cover_unavailable' };
 
     const produced = await fetcher.fetchCover(facts, poolTier, onWaiter, gatePort, variant);
     if (epochOf(facts.artistId) !== startEpoch) {
@@ -191,7 +190,7 @@ export function createCoverGenerator({
     entry.promise = generateAndCache(workId, pk, poolTier, (fn) => {
       entry.setTier = fn;
       if (entry.poolTier !== poolTier) fn(entry.poolTier);
-    }, gatePort, variant).finally(() => {
+    }, gatePort, variant, facts, epoch).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
       if (foreground) foregroundBySite.set(site, foregroundBySite.get(site) - 1);
       pump();

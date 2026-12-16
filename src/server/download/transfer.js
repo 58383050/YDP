@@ -39,7 +39,26 @@ export function createHttpTransfer({
   // 正式原图属共享图片池 original 类（seq 92/93/94）：每口合计 3 槽、最多 4 个备用口；
   // 429 只登记冷却不换口，403/404 等非线路故障不换口。流式临时文件在换口前丢弃。
 
-  async function transferOnce(task, egress) {
+  function checkResponse(res) {
+    if (res.ok && res.status >= 200 && res.status < 300) return;
+    const error = new Error(`download_http_${res.errorKind || res.status || 'failed'}`);
+    if (res.headers?.retryAfter) error.retryAfter = res.headers.retryAfter;
+    if (res.retryAfterMs) error.retryAfterMs = res.retryAfterMs;
+    throw error;
+  }
+
+  function onSite(source, request) {
+    return runSite(source, async route => {
+      try {
+        return await request(route);
+      } catch (error) {
+        if (outcomeOfDownloadError(error) !== 'http_429') throw error;
+        return { ok: false, status: 429, headers: { retryAfter: error.retryAfter } };
+      }
+    }, 'original');
+  }
+
+  async function transferOnce(task, send) {
     const headers = headersOf?.(task);
     let received = 0;
     let declared = null;
@@ -47,7 +66,7 @@ export function createHttpTransfer({
       const sink = openSink(task);
       let complete = false;
       try {
-        const res = await getStream(task.url, {
+        const res = await send(egress => getStream(task.url, {
           timeoutMs: streamTimeoutMs,
           idleTimeoutMs: streamIdleTimeoutMs,
           headers,
@@ -57,10 +76,8 @@ export function createHttpTransfer({
             onProgress?.(task.id, received, total);
             return sink.write(chunk);
           },
-        });
-        if (!res.ok || res.status < 200 || res.status >= 300) {
-          throw new Error(`download_http_${res.status || res.errorKind || 'failed'}`);
-        }
+        }));
+        checkResponse(res);
         const meta = await sink.close();
         complete = res.contentLength != null;
         if (verifyStreamed) await verifyStreamed(sink.tempPath);
@@ -77,7 +94,7 @@ export function createHttpTransfer({
         throw err;
       }
     }
-    const res = await get(task.url, {
+    const res = await send(egress => get(task.url, {
       binary: true,
       readErrorBody: false,
       timeoutMs,
@@ -88,25 +105,20 @@ export function createHttpTransfer({
         declared = total;
         onProgress?.(task.id, received, total);
       },
-    });
-    if (!res.ok || res.status < 200 || res.status >= 300) {
-      const error = new Error(`download_http_${res.errorKind || res.status || 'failed'}`);
-      const retryAfter = res.headers?.retryAfter;
-      if (retryAfter) error.retryAfter = retryAfter;
-      throw error;
-    }
+    }));
+    checkResponse(res);
     // complete＝响应声明了长度且已收齐（798：解码失败只有在字节被证明完整时才可交人工判断）。
     return { bytes: Buffer.from(res.body), complete: declared != null && declared === received };
   }
 
   return async (task, { gatePort = null } = {}) => {
-    if (pool == null) return transferOnce(task, undefined);
+    if (pool == null) return transferOnce(task, request => request());
     let accountUid = accountUidOf(task);
     if (accountUid === undefined) {
       const source = task.source ?? downloadSourceOf(task.url);
       return source && runSite
-        ? runSite(source.toUpperCase(), route => transferOnce(task, route), 'original')
-        : transferOnce(task, undefined);
+        ? transferOnce(task, request => onSite(source.toUpperCase(), request))
+        : transferOnce(task, request => request());
     }
     const tried = [];
     let onlyPort = null;
@@ -136,7 +148,7 @@ export function createHttpTransfer({
       accountUid ??= grant.accountUid;
       let failure = null;
       try {
-        const result = await transferOnce(task, { kind: 'port', port: grant.port });
+        const result = await transferOnce(task, request => request({ kind: 'port', port: grant.port }));
         grant.release({ ok: true });
         return result;
       } catch (err) {

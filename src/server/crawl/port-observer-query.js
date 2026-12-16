@@ -276,6 +276,7 @@ export function portEvents(rows, { runStart }) {
       ts: r.ts,
       kind: r.kind,
       reqKind: r.detail?.kind ?? null,
+      source: r.detail?.source, phase: r.detail?.phase, variant: r.detail?.variant, elapsedMs: r.detail?.elapsedMs,
       category: r.detail?.category ?? null,
       outcome: r.outcome,
       status: r.status,

@@ -170,7 +170,10 @@ export default {
     'ui.revision'() {
       // F-05：提示批次的完成不依赖可销毁的左侧组件——右侧常驻期间同样按普通区规则收口。
       this.checkExceptionBatch();
-      return this.load();
+      // [选择] 首次修订起合并半秒，不随连续事件延后。快照在途时由 finally 补读。
+      if (!this.similarityConnection) return this.load();
+      if (this.similarityConnection.check || this.refreshTimer) return;
+      this.refreshTimer = setTimeout(() => this.load(), 500);
     },
     'ui.expanded'(expanded) {
       if (!expanded) this.tracker.stop();
@@ -224,6 +227,7 @@ export default {
     }
   },
   beforeDestroy() {
+    clearTimeout(this.refreshTimer);
     this.unsubscribeSimilarity();
     this.similarityConnection = null;
     this.similarity.invalidateReads();
@@ -315,11 +319,12 @@ export default {
     },
     // 读取失败保留上一次模型（不能把「没读到」当成「已解决」）；晚到的旧响应丢弃。
     load() {
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
       const connection = this.similarityConnection;
       if (connection?.check) return connection.check;
       const seq = ++this.requested;
       const revision = this.ui.revision;
-      const handshaking = Boolean(connection?.events);
       const snapshot = fetchNotifications()
         .then(({ runId, cards }) => {
           if (connection !== this.similarityConnection || seq < this.applied) return;
@@ -346,7 +351,7 @@ export default {
           return { similarity: Promise.all([scope, ...replay.map(this.similarity.onEvent)]) };
         })
         .finally(() => {
-          if (!handshaking) return;
+          if (!connection) return;
           connection.check = null;
           if (connection === this.similarityConnection && this.ui.revision !== revision) this.load();
         })
@@ -356,7 +361,7 @@ export default {
           if (connection !== this.similarityConnection || seq < this.applied) return;
           this.error = `通知读取失败：${err.message}`;
         });
-      if (handshaking) connection.check = snapshot;
+      if (connection) connection.check = snapshot;
       return snapshot;
     },
     onVisible(visibleKeys) {

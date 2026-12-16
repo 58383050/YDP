@@ -370,8 +370,8 @@ test('221 D supplemental lookups share bounded capacity with D catalogs', async 
   assert.equal(calls.length, 4);
 });
 
-test('221 scheduled P covers use each granted port credential and refill the first free port', async () => {
-  const pool = createPortPool();
+test('221 scheduled P covers use each granted port credential and refill the first free port', async context => {
+  const pool = timedPool(context);
   const ports = [7911, 7912];
   for (const port of ports) pool.setQualification(port, { ...FULL, cookieAccountUid: String(port), cookies: `own-${port}` });
   const held = Promise.withResolvers();
@@ -390,6 +390,8 @@ test('221 scheduled P covers use each granted port credential and refill the fir
   generator.schedule({ visible: Array.from({ length: 7 }, (_, index) => ({ workId: index + 1 })) });
   try {
     await turn();
+    assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length), [1, 1]);
+    await advanceAjax(context, 3);
     assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length), [3, 3]);
     releaseSecond.resolve();
     await turn();
