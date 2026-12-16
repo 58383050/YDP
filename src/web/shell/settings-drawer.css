@@ -1,6 +1,6 @@
 .settings__width-slider {
   flex: 1 1 50%;
-  min-width: 0;
+  min-width: min(200px, 60%);
 }
 .settings_drawer.v-navigation-drawer {
   background: var(--st-surface);

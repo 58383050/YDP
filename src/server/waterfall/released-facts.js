@@ -16,11 +16,11 @@ export function createReleasedFacts({ db, gates, roundIds, pLinkStateOf = () => 
   // 已合法发布集合（跨轮去重；只读，不复制「已发布」标志——§4）。
   // gates.releaseSet 出料＝crawl_work 存储行（下划线列），先去重键前投影成 camelCase，
   // 否则 row.workId 恒为 undefined、跨轮去重退化为「只留第一条」（消费方读的是 camel 键）。
-  function listReleased() {
+  function listReleased(artistId) {
     const seen = new Set();
     const rows = [];
     for (const roundId of roundIds()) {
-      for (const raw of gates.releaseSet(roundId)) {
+      for (const raw of gates.releaseSet(roundId, artistId)) {
         // 轮次身份即本层循环轮次（releaseSet(roundId) 已按 round_id 过滤），不另读存储列。
         const row = { ...crawlRowOf(raw), roundId };
         if (seen.has(row.workId)) continue;

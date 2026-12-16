@@ -15,10 +15,12 @@ test('219/235/239 端口历史按口聚合，当前轮缺失节点或验证失�
   const last = add(7911, 10, 'other', 'c', true);
   const prepare = db.prepare.bind(db);
   const correlated = [];
+  const historyScans = [];
   t.mock.method(db, 'prepare', sql => {
     const statement = prepare(sql);
     const plan = prepare('EXPLAIN QUERY PLAN ' + sql).all();
     correlated.push(...plan.filter(row => row.detail.includes('CORRELATED')));
+    historyScans.push(...plan.filter(row => row.detail === 'SCAN port_observation'));
     return statement;
   });
   assert.equal(repository.latestObservationPerPort().get(7911).id, last);
@@ -28,4 +30,6 @@ test('219/235/239 端口历史按口聚合，当前轮缺失节点或验证失�
   assert.deepEqual(repository.latestVerifiedExitPerPort('current').map(r => r.port), [7912]);
   assert.deepEqual(repository.latestConflictPerPort('current').map(r => r.port), [7911]);
   assert.deepEqual(correlated, []);
+  repository.listPortObservations({ since: 15, collectionId: 'current', limit: null });
+  assert.deepEqual(historyScans, []);
 });

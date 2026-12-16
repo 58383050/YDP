@@ -11,9 +11,7 @@ export function createPortObservationRepository({ db, one, all, run }) {
 
   // 先按口取最后写入的行号，再按主键回表。入选条件与取最新后才能判断的有效性分开。
   function latestIds(where = '') {
-    // 无筛选时 (port, ts) 覆盖查询。其余条件都要读正文，顺序读避免按端口逐行随机回表。
-    const scan = where ? 'NOT INDEXED' : '';
-    return `SELECT MAX(id) FROM port_observation ${scan} ${where} GROUP BY port`;
+    return `SELECT MAX(id) FROM port_observation ${where} GROUP BY port`;
   }
 
   return {

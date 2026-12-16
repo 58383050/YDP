@@ -35,9 +35,7 @@ import { EXISTENCE_PORT_COUNT } from './port-existence.js';
 import { createSuccessLog } from './port-success-log.js';
 import { createRequestChain } from './request-chain.js';
 
-// [选择]3（seq 94 (5)，fill.json 已登记）：饥饿恢复阈值。原文不定秒数/预留口数/抢占阈值，
-// 采内置常数＋队列等待观测收敛；不进 limits.js、不设用户配置。
-const FAIRNESS_WAIT_MS = 30000;
+import { nextGrant, rankOf } from './port-arbitration.js';
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 const TIERS = new Set(['preview', 'download', 'background']);
@@ -233,14 +231,6 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     return s.nextAjaxStart;
   }
 
-  function rankOf(waiter, at) {
-    const { tier } = waiter.task;
-    if (tier === 'download' && at - waiter.enqueuedAt >= FAIRNESS_WAIT_MS) return 0;
-    if (tier === 'preview') return 1;
-    if (tier === 'download') return 2;
-    return 3;
-  }
-
   let arbitrateQueued = false;
   function scheduleArbitrate() {
     if (arbitrateQueued) return;
@@ -254,24 +244,12 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   function arbitrate() {
     for (;;) {
       if (waiters.length === 0) return scheduleCooldownWake();
-      const at = now();
-      let best = null;
-      for (const w of waiters) {
-        if (!gateOpen(w, at)) continue;
-        const rank = rankOf(w, at);
-        if (best && rank > best.rank) continue;
-        for (const p of candidates()) {
-          if (w.onlyPort != null && p !== w.onlyPort) continue;
-          const s = ports.get(p);
-          if (!s || !eligible(s, w.task)) continue;
-          if (!best || rank < best.rank) best = { waiter: w, s, rank };
-          break;
-        }
-      }
+      const states = candidates().map(port => ports.get(port)).filter(Boolean);
+      const best = nextGrant(waiters, states, now(), gateOpen, eligible);
       if (!best) return scheduleCooldownWake();
       waiters.splice(waiters.indexOf(best.waiter), 1);
-      grant(best.waiter.task, best.s);
-      best.waiter.resolve(makeGrant(best.waiter, best.s));
+      grant(best.waiter.task, best.state);
+      best.waiter.resolve(makeGrant(best.waiter, best.state));
     }
   }
 

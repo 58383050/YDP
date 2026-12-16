@@ -21,18 +21,21 @@
         <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
       </div>
 
-      <div v-if="displayDraft" class="settings__section" aria-label="瀑布流显示偏好">
-        <div class="settings__label">布局与显示</div>
+      <div class="settings__section" aria-label="瀑布流显示偏好">
+        <div class="settings__label">卡片形式与大小</div>
         <div class="settings__row" data-testid="waterfall_masonry_layout">
           <div class="settings__name">
             <div id="settings-layout-label">瀑布流布局</div>
-            <small>{{ displayDraft.layoutMode === 'justified' ? '等高不等宽（横排木桶流）' : '等宽不等高（瀑布流）' }}</small>
+            <small>{{ layoutOptions.map(option => option.text).join(' / ') }}</small>
           </div>
-          <v-select v-model="displayDraft.layoutMode" :items="layoutOptions" class="settings__select"
+          <v-select :value="displayDraft && displayDraft.layoutMode" :items="layoutOptions" class="settings__select"
+            :disabled="!displayDraft" @input="displayDraft.layoutMode = $event"
             aria-labelledby="settings-layout-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details />
         </div>
+        <button v-if="!displayDraft && displayMessage" class="settings__btn" @click="loadDisplayPrefs">重新读取显示偏好</button>
+        <template v-if="displayDraft">
         <div v-if="displayDraft.layoutMode === 'justified'" class="settings__row">
-          <span class="settings__name">卡片基准宽度<small>{{ displayDraft.justifiedBaseWidth }} px</small></span>
+          <span class="settings__name">卡片大小<small>基准宽度 {{ displayDraft.justifiedBaseWidth }} px</small></span>
           <v-slider v-model="displayDraft.justifiedBaseWidth" v-bind="justifiedWidthRange" step="1"
             thumb-label hide-details class="settings__width-slider" aria-label="横向排版基准宽度"
             data-testid="waterfall_justified_base_width" />
@@ -61,6 +64,7 @@
           <button type="button" class="settings__btn" data-testid="display-prefs-save"
             :disabled="displaySaving" @click="saveDisplayPrefs">保存显示偏好</button>
         </div>
+        </template>
       </div>
       <p v-if="displayMessage" data-testid="display-prefs-message" role="status">{{ displayMessage }}</p>
 
@@ -152,8 +156,8 @@ import { COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../..
 import { readDisplayPrefs, writeDisplayPref } from '../waterfall/display-prefs-api.js';
 
 const LAYOUT_OPTIONS = [
-  { value: 'masonry', text: '瀑布流' },
-  { value: 'justified', text: '横向排版' },
+  { value: 'masonry', text: '等宽不等高' },
+  { value: 'justified', text: '等高不等宽' },
 ];
 
 // 只列真实生效的键盘动作（preview 三项随 M4 预览面接面后列出）。
@@ -269,6 +273,7 @@ export default {
       const request = this.reads.display + 1;
       const adopted = await this.readSaved('display', readDisplayPrefs, (saved) => {
         const previous = this.displaySaved;
+        if (!previous) this.displayMessage = '';
         this.displayDraft = previous
           ? Object.fromEntries(Object.entries(saved).map(([field, value]) =>
             [field, keepEdit(this.displayDraft[field], previous[field], value)]))

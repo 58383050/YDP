@@ -1,3 +1,4 @@
+import { dropCrawlReadIndexes } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -29,6 +30,7 @@ test('preparation previews a real backup without modifying either database', t =
   assert.equal(current.isTransaction, false);
 
   const legacy = new DatabaseSync(file);
+  dropCrawlReadIndexes(legacy);
   legacy.exec(`
     DROP INDEX idx_crawl_claim;
     DROP INDEX idx_crawl_work_release;

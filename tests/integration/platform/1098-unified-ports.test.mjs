@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { dropCrawlReadIndexes } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
@@ -53,6 +54,7 @@ test('212 direct catalog disables proxy inheritance and custom proxy stays expli
 
 test('1098 v41 upgrade preserves sealed credentials and existing custom ports byte for byte', async context => {
   const { db, gallery } = setup(context);
+  dropCrawlReadIndexes(db);
   db.exec(`DROP INDEX idx_crawl_claim;
     DROP INDEX idx_crawl_work_release;
     DROP INDEX idx_pair_identity;

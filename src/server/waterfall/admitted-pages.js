@@ -15,9 +15,7 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
   function admittedPagesOf(artistId, roundId = crawlRepo.latestTaskRoundForArtist(artistId)) {
     const candidates = roundId == null
       ? []
-      : gates.pendingSet(roundId)
-        .map(crawlRowOf)
-        .filter((row) => row.artistId === artistId);
+      : gates.pendingSet(roundId, artistId).map(crawlRowOf);
     const identities = new Map();
     const add = (page) => {
       const key = clusterKey(page);
@@ -35,7 +33,7 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
       }
     }
     // 已发布页身份只由页事实与发布行推出，不读本地文件：本地选档变化不得牵动准入页并集。
-    for (const row of listReleased().filter((releasedRow) => releasedRow.artistId === artistId)) {
+    for (const row of listReleased(artistId)) {
       const sources = sourcesOf(row.workId);
       const displaySource = displaySourceOf(sources, priority.pick);
       const postedAt = postedAtOf(sources, displaySource);

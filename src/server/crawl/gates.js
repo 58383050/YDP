@@ -59,11 +59,11 @@ export function createGates({ repository, clock, onArtistProgress }) {
     },
 
     // 636 读取面：已入流集合 / 待发布集合（消费方：本批测试与后续读取路由；B05 瀑布流消费 released）。
-    releaseSet(roundId) {
-      return repository.listWorksByState(roundId, ['released', 'partial_released']);
+    releaseSet(roundId, artistId) {
+      return repository.listWorksByState(roundId, ['released', 'partial_released'], artistId);
     },
-    pendingSet(roundId) {
-      return repository.listWorksByState(roundId, ['candidate', 'gate_pending']);
+    pendingSet(roundId, artistId) {
+      return repository.listWorksByState(roundId, ['candidate', 'gate_pending'], artistId);
     },
 
     // 623/638/639 归并分派唯一实现（方案 §8.1：分派判定只经 G 一处，R 只持轮次行）：

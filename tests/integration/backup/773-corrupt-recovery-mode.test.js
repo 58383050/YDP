@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { spawnSync } from 'node:child_process';
+import { dropCrawlReadIndexes } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -196,7 +197,8 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-    older.exec(`DROP INDEX idx_crawl_claim;
+  dropCrawlReadIndexes(older);
+  older.exec(`DROP INDEX idx_crawl_claim;
       DROP INDEX idx_crawl_work_release;
       DROP INDEX idx_pair_identity;
       DROP TABLE site_port;

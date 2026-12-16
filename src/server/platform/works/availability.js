@@ -8,14 +8,13 @@ import { withTransaction } from '../../db.js';
 import { isConfirmedDeletion, classifyOutcome } from '../failure.js';
 
 export function createAvailability(db) {
+  const sourcesByWork = db.prepare('SELECT * FROM work_source WHERE work_id = ? ORDER BY id');
   function getSource(workSourceId) {
     return db.prepare('SELECT * FROM work_source WHERE id = ?').get(workSourceId);
   }
 
   function listByWork(workId) {
-    return db
-      .prepare('SELECT * FROM work_source WHERE work_id = ? ORDER BY id')
-      .all(workId);
+    return sourcesByWork.all(workId);
   }
 
   // 临时故障标记（598：failed_temporary 状态载体；输入必须先分类为临时故障）。

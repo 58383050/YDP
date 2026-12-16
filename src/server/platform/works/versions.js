@@ -29,10 +29,9 @@ export function versionFacts(row) {
 }
 
 export function createVersions(db) {
+  const versionsByWork = db.prepare('SELECT * FROM work_version WHERE work_id = ? ORDER BY id');
   function listByWork(workId) {
-    return db
-      .prepare('SELECT * FROM work_version WHERE work_id = ? ORDER BY id')
-      .all(workId);
+    return versionsByWork.all(workId);
   }
 
   function listBySource(source, sourcePid) {

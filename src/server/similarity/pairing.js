@@ -32,38 +32,26 @@ export function normalizePair({ workId, pageKey, peerWorkId, peerPageKey }) {
   return { leftPage: right, rightPage: left };
 }
 
-function dedupePairs(pairs) {
+export function* iterateNecessaryPairs({ requiredPages, peerPages }) {
   const seen = new Set();
-  const rows = [];
-  for (const pair of pairs) {
-    const normalized = normalizePair(pair);
-    if (!normalized) continue;
-    const key = pairKeyOf(normalized.leftPage, normalized.rightPage);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    rows.push({
-      workId: normalized.leftPage.workId,
-      pageKey: normalized.leftPage.pageKey,
-      peerWorkId: normalized.rightPage.workId,
-      peerPageKey: normalized.rightPage.pageKey,
-    });
+  const peers = [...peerPages, ...requiredPages];
+  for (const left of requiredPages) {
+    for (const right of peers) {
+      const normalized = normalizePair({ workId: left.workId, pageKey: left.pageKey,
+        peerWorkId: right.workId, peerPageKey: right.pageKey });
+      if (!normalized) continue;
+      const { leftPage, rightPage } = normalized;
+      const key = pairKeyOf(leftPage, rightPage);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      yield { workId: leftPage.workId, pageKey: leftPage.pageKey,
+        peerWorkId: rightPage.workId, peerPageKey: rightPage.pageKey };
+    }
   }
-  return rows;
 }
 
-export function necessaryPairs({ requiredPages, peerPages }) {
-  const required = requiredPages.map(pageIdOf);
-  const peers = peerPages.map(pageIdOf);
-  const rows = [];
-  for (const left of required) {
-    for (const right of peers) {
-      if (!samePage(left, right)) rows.push({ workId: left.workId, pageKey: left.pageKey, peerWorkId: right.workId, peerPageKey: right.pageKey });
-    }
-    for (const right of required) {
-      if (!samePage(left, right)) rows.push({ workId: left.workId, pageKey: left.pageKey, peerWorkId: right.workId, peerPageKey: right.pageKey });
-    }
-  }
-  return dedupePairs(rows);
+export function necessaryPairs(input) {
+  return Array.from(iterateNecessaryPairs(input));
 }
 
 function factOf(fact) {
