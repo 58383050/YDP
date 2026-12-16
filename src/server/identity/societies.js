@@ -11,9 +11,8 @@ const SITE_CIRCLE = 'site_circle';
 const workKey = ({ source, sourcePid }) => source + ':' + sourcePid;
 
 // 同名的有效名称与目录必须指向同一位本地画师，不能拿社团主键操作画师。
-function localArtistId(repo, name) {
-  const matches = repo.localArtistsNamed(name);
-  return matches.length === 1 ? matches[0].artist_id : null;
+function localArtistId(matches) {
+  return matches?.length === 1 ? matches[0].artist_id : null;
 }
 
 // 与展示用的最高优先级标签分开。证据使用站点作品号，备份导入重排本地 ID 后仍有效。
@@ -22,7 +21,7 @@ function recordSiteCircles(repo, record) {
   if (!tagTypes) return;
   for (const name of tags) {
     if (tagTypes[name] !== 'circle' || !name.trim()) continue;
-    if (localArtistId(repo, name) === null) continue;
+    if (localArtistId(repo.localArtistsNamed([name]).get(name)) === null) continue;
     const key = workKey(record);
     if (repo.hasEvent(SITE_CIRCLE, name, key)) continue;
     if (!repo.listSocieties({ status: 'confirmed' }).some(s => s.name === name)) {
@@ -120,8 +119,11 @@ export function appearsInPanel(society) {
 
 export function listForPanel(repo) {
   const rows = [];
-  for (const society of repo.listSocieties().filter(appearsInPanel)) {
-    const artistId = localArtistId(repo, society.name);
+  const societies = repo.listSocieties().filter(appearsInPanel);
+  if (!societies.length) return rows;
+  const matches = repo.localArtistsNamed(societies.map(society => society.name));
+  for (const society of societies) {
+    const artistId = localArtistId(matches.get(society.name));
     if (artistId === null) continue;
     rows.push({ artistId, id: society.id, type: 'society', name: society.name, sourceUrl: society.sourceUrl });
   }

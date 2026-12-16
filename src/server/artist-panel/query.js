@@ -5,8 +5,7 @@
 // （状态 / 最近判定 / open 故障含共享标识 issue 与最近事件 detail）。
 // 144/25：优先用已核实主页。Y/D 的数字画师 ID 可直达适配器使用的档案页。
 import { basename } from 'node:path';
-import { statSync } from 'node:fs';
-import { hoverNames, artistDisplayName, folderChoice, searchArtists } from '../identity/names.js';
+import { hoverNames, artistDisplayName, folderChoice } from '../identity/names.js';
 import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { artistSites, bindingSources } from '../platform/artist-sites.js';
 import { artistUrl, firstPartyOrigin } from '../platform/firstparty.js';
@@ -23,7 +22,7 @@ function accountLink(account, platformBaseUrl, originOf) {
   if (firstPartyOrigin(account.platform)) return artistUrl(account.platform, account.account_uid);
   if (galleryBooruOrigin(account.platform)) return galleryBooruUrl(account.platform, account.catalogTag ?? account.account_uid);
   if (!isMainSource(account.platform)) {
-    const origin = originOf?.(account.platform);
+    const origin = originOf(account.platform);
     if (!origin) return null;
     return /^\d+$/.test(account.account_uid) ? booruArtistUrl('Y', account.account_uid, origin)
       : `${origin}/post?tags=${encodeURIComponent(account.account_uid)}`;
@@ -35,18 +34,7 @@ function accountLink(account, platformBaseUrl, originOf) {
   return booruArtistUrl(account.platform, account.account_uid);
 }
 
-function folderModifiedAt(folderPath) {
-  if (folderPath === null) return null;
-  try {
-    const stat = statSync(folderPath);
-    return stat.isDirectory() ? stat.mtimeMs : null;
-  } catch (error) {
-    if (['ENOENT', 'ENOTDIR', 'EACCES', 'EPERM'].includes(error.code)) return null;
-    throw error;
-  }
-}
-
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, originOf, folderPathOf, artistIdsForWork, platformBaseUrl = null } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, originOf, folders, artistIdsForWork, platformBaseUrl = null } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
@@ -77,28 +65,39 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     }
   }
   const enabledOtherSources = otherSourceKeys?.().filter((key) => !isMainSource(key));
-  const artistsWithBindings = repo.listArtists().map(artist => ({ artist, bindings: repo.listAccounts(artist.id) }));
+  const records = health?.readRecords();
+  const selected = new Set(repo.listSelection());
+  const nameReads = repo.readArtistNames();
+  const accountsByArtist = Map.groupBy(repo.listAllAccounts(), account => account.artist_id);
+  const artistsWithBindings = repo.listArtists().map(artist => ({
+    artist, bindings: accountsByArtist.get(artist.id) ?? [],
+  }));
   const sites = bindingSources([...(enabledOtherSources ?? []),
     ...artistsWithBindings.flatMap(({ bindings }) => bindings.map(account => account.platform))]);
   const byPlatform = new Map(sites.map(site => [site.platform, site]));
   const sortedOthers = enabledOtherSources && sites.filter(site => enabledOtherSources.includes(site.platform));
   const badges = new Map(sites.map(site => [site.platform.toLowerCase(), site.badge]));
+  const origins = new Map();
+  function platformOrigin(platform) {
+    if (!origins.has(platform)) origins.set(platform, originOf?.(platform));
+    return origins.get(platform);
+  }
   const rows = artistsWithBindings.map(({ artist, bindings }) => {
-    const names = hoverNames(repo, artist.id, bindings);
-    const choice = folderChoice(repo.currentSourceNames(artist.id));
+    const names = hoverNames(nameReads, artist.id, bindings);
+    const choice = folderChoice(nameReads.currentSourceNames(artist.id));
     const source = choice.source === 'ywiki' ? 'y' : choice.source;
-    const folder = needle ? null : folderPathOf?.(artist.id);
+    const folder = folders?.get(artist.id);
     let accounts = bindings.map((account) => ({
       id: account.id,
       ...byPlatform.get(account.platform),
       accountUid: account.account_uid,
       displayName: account.display_name,
       status: account.status,
-      homepageUrl: accountLink(account, platformBaseUrl, originOf),
+      homepageUrl: accountLink(account, platformBaseUrl, platformOrigin),
     }));
     if (health !== null) {
       accounts = accounts.map((account) => {
-        const rec = health.getRecord(account.id);
+        const rec = records(account.id);
         return {
           ...account,
           archiveConfirmed: archiveConfirmedSubjects.has(`account:${account.id}`),
@@ -112,12 +111,10 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     }
     return {
       artistId: artist.id,
-      name: artistDisplayName(repo, artist.id, bindings) ?? (folder ? basename(folder) : null),
+      name: artistDisplayName(nameReads, artist.id, bindings) ?? (folder ? basename(folder) : null),
       folderSource: badges.get(source) ?? null,
-      // 名称筛选请求只消费命中 ID。目录时间由完整侧栏读取提供。
-      ...(folderPathOf && !needle && { folderModifiedAt: folderModifiedAt(folder) }),
       status: artist.status,
-      selected: repo.isSelected(artist.id),
+      selected: selected.has(artist.id),
       formerNames: names.formerNames,
       platformNames: names.platformNames,
       accounts,
@@ -141,7 +138,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
     const hits = artistIdsForWork(id);
     artists = rows.filter((row) => hits.has(row.artistId));
   } else if (needle) {
-    const hits = new Set(searchArtists(repo, needle).map((hit) => hit.artistId));
+    const hits = new Set(repo.searchArtists(needle).map(hit => hit.id));
     // 354/355 列表面：拼音派生只对真实中文显示名称（row.name）生效；有效别名/平台名
     // 已在 searchArtists 的普通文本包含里命中，不再派生拼音（授权边界，不扩大语义）。
     // 派生表示不落库、不改身份数据。多词 AND 不引入画师列表（361 仅成果页）。

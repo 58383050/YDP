@@ -21,7 +21,7 @@ test('629 panel HTTP reads real rescan queue and latest successful crawl', async
   db.exec("INSERT INTO source_adapter (source, state) VALUES ('X', 'active'), ('Q', 'disabled')");
   db.exec("INSERT INTO account (artist_id, platform, account_uid) VALUES (1, 'X', '777'), (1, 'Q', '888')");
   const routes = createPanelRoutes({
-    repo: identity, crawlOf: createArtistCrawlRead(db), otherSourceKeys: createPriorityResolver(db).availableSources,
+    repo: identity, readCrawl: () => createArtistCrawlRead(db), otherSourceKeys: createPriorityResolver(db).availableSources,
   });
   const server = createServer(createHandler({ routes }));
   const port = await listenFree(server);
@@ -50,7 +50,7 @@ test('629 panel HTTP reads real rescan queue and latest successful crawl', async
 test('629 real rescan retries expose the linked task and retire earlier failed attempts', async (t) => {
   const crawl = setupCrawl(t);
   const { db, queue } = crawl;
-  const read = createArtistCrawlRead(db);
+  const read = id => createArtistCrawlRead(db)(id);
   let attempts = 0;
   let duringRetry;
   const engine = createTestEngine(crawl, {

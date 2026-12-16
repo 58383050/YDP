@@ -117,7 +117,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       return repository.addName({ artistId, name, source });
     },
     managedFolderName,
-    ...createSourceNames({ one, run,
+    ...createSourceNames({ one, all, run, nameSourceOrder: () => repository.nameSourceOrder(),
       ensureName: (...args) => repository.ensureName(...args), getName: id => repository.getName(id),
     }),
     // 515/541：标准名取名所依的名称来源序。
@@ -331,12 +331,14 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
 
     // ---- society / society_relation / society_account（472/474/476/477；M4 增）----
     // identity 域表唯一写者纪律：三张社团表也只由本文件写（societies.js 只做语义）。
-    localArtistsNamed(name) {
-      return all(
-        `SELECT artist_id FROM artist_name WHERE name = ? AND is_falsified = 0
-         UNION SELECT artist_id FROM artist_folder WHERE rel_path = ?`,
-        name, name,
+    localArtistsNamed(names) {
+      const matches = all(
+        `WITH wanted AS (SELECT value FROM json_each(?))
+         SELECT name, artist_id FROM artist_name WHERE name IN wanted AND is_falsified = 0
+         UNION SELECT rel_path, artist_id FROM artist_folder WHERE rel_path IN wanted`,
+        JSON.stringify(names),
       );
+      return Map.groupBy(matches, row => row.name);
     },
     createSociety({ name, sourceUrl, evidence, status }) {
       const info = run(

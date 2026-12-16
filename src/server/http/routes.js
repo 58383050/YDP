@@ -189,12 +189,13 @@ export function createRoutes(services, hooks) {
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
       platformBaseUrl: services.identifyBaseUrl,
-      crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      readCrawl: () => createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
       originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
-      folderPathOf: (artistId) => {
-        const folder = library.repo.getFolder(artistId);
-        return folder ? reveal.absolutePathOf(folder.rel_path) : null;
+      folderPaths: () => {
+        const root = library.pathConfig.root();
+        const paths = createReveal({ libraryRoot: () => root });
+        return new Map(library.repo.listFolders().map(row => [row.artist_id, paths.absolutePathOf(row.rel_path)]));
       },
     }),
     // B04 §5.1 日志端点（827/828/1104）：插于 createPanelRoutes 行后（§2.4）。

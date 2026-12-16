@@ -117,8 +117,8 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return enqueue(platform, () => request(auxiliaryEgressOf?.(platform)));
   }
 
-  function catalogEgress(route) {
-    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', batchCount: 0 });
+  function catalogEgress(route, source) {
+    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', source, batchCount: 0 });
     return recorder ? { ...route, recorder } : route;
   }
 
@@ -128,7 +128,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       const client = clients('D');
       if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
       try {
-        return await danbooruByPixiv(client, pid, catalogEgress(route));
+        return await danbooruByPixiv(client, pid, catalogEgress(route, 'D'));
       } catch (error) {
         console.warn('Danbooru Pixiv lookup failed', pid, error.message);
         return { ok: false, outcome: 'connection' };
@@ -180,7 +180,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       : { tags: catalogTag ?? targetUid };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
     const res = await onPort(platform, route => client.fetchPosts({
-      ...catalog, egress: catalogEgress(route), fullCatalog: true,
+      ...catalog, egress: catalogEgress(route, platform), fullCatalog: true,
     }));
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));

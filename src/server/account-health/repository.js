@@ -19,6 +19,11 @@ const emptyPlan = () => ({
   disabledAt: 0,
 });
 
+function recordOf(accountId, row) {
+  if (!row) return { accountId, state: 'active', version: 0, plan: emptyPlan() };
+  return { accountId, state: row.state, version: row.version, plan: { ...emptyPlan(), ...JSON.parse(row.plan) } };
+}
+
 export function createAccountHealthRepository(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
@@ -31,8 +36,12 @@ export function createAccountHealthRepository(db) {
         accountId,
         CHECK_KIND,
       );
-      if (!row) return { accountId, state: 'active', version: 0, plan: emptyPlan() };
-      return { accountId, state: row.state, version: row.version, plan: { ...emptyPlan(), ...JSON.parse(row.plan) } };
+      return recordOf(accountId, row);
+    },
+    readRecords() {
+      const rows = all('SELECT account_id, state, version, plan FROM account_check WHERE kind = ?', CHECK_KIND);
+      const byId = new Map(rows.map(row => [row.account_id, row]));
+      return accountId => recordOf(accountId, byId.get(accountId));
     },
     putRecord(record) {
       run(
