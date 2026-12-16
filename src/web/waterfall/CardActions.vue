@@ -73,8 +73,8 @@ export default {
 .posts-image-actions ::v-deep .card-act {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--wf-pill-radius);
   color: inherit;
   cursor: pointer;

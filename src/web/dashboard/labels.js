@@ -26,9 +26,9 @@ export const PORT_STATUS = {
 
 // 226(1)：网络连接状态四态（不以「近期没有请求」或历史成功臆断）。
 export const NODE_STATE = {
-  reachable: '可连接',
-  unreachable: '不可连接',
-  unknown: '当前未知',
+  reachable: '节点可连接',
+  unreachable: '节点连接失败',
+  unknown: '节点待核验',
 };
 
 // 227(NH01)：Pixiv 访问可用性（与节点连通相互独立，节点通≠Pixiv 正常）。
@@ -37,7 +37,7 @@ export const PIXIV_STATE = {
   limited: '限流处理中',
   error: '访问异常',
   unreachable: '不可连接',
-  unknown: '当前未知',
+  unknown: '待核验',
 };
 
 // 235（PT18）：节点身份三态（本批无节点映射事实源 → 常态「当前节点未知」；
@@ -74,7 +74,7 @@ export const FREQUENCY_RECOVERED = '已恢复';
 
 // 232（PT15）：零请求直示与未采集态（未知不伪装 0；空闲 0 不是故障/异常）。
 export const ZERO_REQUEST = '近5分钟0次抓取请求';
-export const NO_SAMPLE = '未知／未采集';
+export const NO_SAMPLE = '暂无记录';
 
 // 219（PT07）：过期标识与最后更新时间说明。
 export const STALE = '数据已过期';
@@ -84,13 +84,13 @@ export const LAST_UPDATE = '最后更新';
 export const WINDOW_NOTE = '近5分钟';
 export const historicalWindowNote = (asOf) => `上次可靠窗口（截至 ${formatVerifiedAt(asOf)}，${WINDOW_NOTE}）`;
 export const RUN_NOTE = '本次运行';
-export const INFLIGHT_NOTE = '在途';
+export const INFLIGHT_NOTE = '请求中';
 export const QUEUED_NOTE = '排队';
 
 // 241（PT25）：三信息区标题。
 export const SECTION_NETWORK = '网络状态';
 export const SECTION_REQUESTS = '抓取请求';
-export const SECTION_ERRORS = 'HTTP 错误与恢复';
+export const SECTION_ERRORS = '错误与恢复';
 
 // 227/235：隔离与出口事实用词（代理入口与出口 IP 另列，不参与节点身份判定）。
 export const ENTRY_NOTE = '代理入口';
@@ -110,8 +110,7 @@ export const RUNTIME_REQUESTS = '请求计数';
 export const RUNTIME_REQUESTS_NOTE = '请求次数不等于作品或图片数量';
 export const RUNTIME_SCHEDULING = '调度状态';
 export const RUNTIME_CACHE_COVER = '封面缓存';
-export const RUNTIME_CACHE_RESPONSE = 'Pixiv P AJAX 缓存';
-export const CACHE_UNKNOWN = '未知（无采集）';
+export const RUNTIME_CACHE_RESPONSE = 'Pixiv 目录/详情缓存';
 export const CACHE_RESPONSE_ENTRIES = '缓存条目';
 export const CACHE_RESPONSE_UNREADABLE = '不可读';
 export const RUNTIME_TASK_STATE = {
@@ -159,16 +158,16 @@ export const OUTCOME_STATE = {
 };
 
 // 215：请求类型（最近一条真实请求行的任务类别；无请求证据＝未知，不猜）。
-export const REQUEST_KIND_NOTE = '请求类型';
+export const REQUEST_KIND_NOTE = '最近请求';
 export const REQUEST_KIND = Object.freeze({
-  ajax: 'AJAX 请求',
-  image: '图片请求',
-  works: '作品请求',
-  detail: '详情请求',
+  ajax: '目录/详情',
+  image: '封面/图片',
+  works: '作品目录',
+  detail: '作品详情',
 });
 
 // 239/235：出口未核验与最后可靠观测时间（S04 用词唯一出处）。
-export const EXIT_UNKNOWN = '未知（未核验）';
+export const EXIT_UNKNOWN = '待核验';
 export const LAST_OBSERVED = '最后可靠观测';
 
 // 239 冲突证据短句（exit ip 已被他口占用；本口未登记）。

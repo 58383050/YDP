@@ -65,16 +65,19 @@ test('R-16 失败红/下载中与入队中黄：任务态角标按 data-status �
   });
 
   const failed = items.nth(0).getByTestId('card-status');
-  await expect(failed).toHaveText('失败');
-  await expect(failed).toHaveCSS('background-color', 'rgb(255, 82, 82)');
+  await expect(failed).toHaveCSS('top', '4px');
+  await expect(failed).toHaveCSS('left', '4px');
+  await expect(failed).toHaveCSS('border-radius', '8px');
+  await expect(failed).toHaveText('✘ 下载失败');
+  await expect(failed).toHaveCSS('background-color', 'rgb(192, 57, 43)');
 
   const running = items.nth(1).getByTestId('card-status');
-  await expect(running).toHaveText('下载中');
-  await expect(running).toHaveCSS('background-color', 'rgb(251, 140, 0)');
+  await expect(running).toHaveText('下载中…');
+  await expect(running).toHaveCSS('background-color', 'rgb(184, 134, 11)');
 
   const waiting = items.nth(2).getByTestId('card-status');
-  await expect(waiting).toHaveText('入队中');
-  await expect(waiting).toHaveCSS('background-color', 'rgb(251, 140, 0)');
+  await expect(waiting).toHaveText('等待自动重试…');
+  await expect(waiting).toHaveCSS('background-color', 'rgb(184, 134, 11)');
 });
 
 const mainTest = test.extend({ failedDownload });
@@ -143,8 +146,8 @@ mainTest('R-16 真实 main.js 将库内失败任务投影为红色角标', async
   expect(response.ok()).toBe(true);
   expect((await response.json()).states).toContainEqual(expect.objectContaining({ workId, taskState: 'failed' }));
   const badge = page.getByTestId('waterfall-item-' + workId).getByTestId('card-status');
-  await expect(badge).toHaveText('失败');
-  await expect(badge).toHaveCSS('background-color', 'rgb(255, 82, 82)');
+  await expect(badge).toHaveText('✘ 下载失败');
+  await expect(badge).toHaveCSS('background-color', 'rgb(192, 57, 43)');
 });
 
 mainTest('653 R-16 真实 main.js 切换宽松筛选重建后保留失败角标', async ({ page, failedDownload }, testInfo) => {
@@ -153,7 +156,7 @@ mainTest('653 R-16 真实 main.js 切换宽松筛选重建后保留失败角标'
   await page.goto(baseUrl);
   const card = page.getByTestId('waterfall-item-' + workId);
   const badge = card.getByTestId('card-status');
-  await expect(badge).toHaveText('失败');
+  await expect(badge).toHaveText('✘ 下载失败');
   const capsule = page.getByTestId('filter-mode');
   const strictRefresh = page.waitForResponse((response) => response.url() === baseUrl + '/api/waterfall/refresh');
   await capsule.click();
@@ -171,7 +174,7 @@ mainTest('653 R-16 真实 main.js 切换宽松筛选重建后保留失败角标'
   const { version } = await response.json();
   await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-version', String(version));
   await expect(card).toBeVisible();
-  await expect(badge).toHaveText('失败');
-  await expect(badge).toHaveCSS('background-color', 'rgb(255, 82, 82)');
+  await expect(badge).toHaveText('✘ 下载失败');
+  await expect(badge).toHaveCSS('background-color', 'rgb(192, 57, 43)');
   await shot(testInfo, page, 'after-filter');
 });

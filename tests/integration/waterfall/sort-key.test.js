@@ -23,6 +23,6 @@ test('643 R-14 默认选 Y，失效时依次回退 P 和 D', (t) => {
   assert.equal(env.view.buildView({}).items[0].sources[env.view.buildView({}).items[0].displayRowIndex].postedAt, 300);
   invalidate.run(workId, 'P');
   assert.equal(env.view.buildView({}).items[0].displaySource, 'D');
-  assert.deepEqual(env.priority.orderFor('tag'), ['Y', 'P', 'D']);
+  assert.deepEqual(env.priority.orderFor('tag'), ['Y', 'D', 'P']);
   assert.deepEqual(env.priority.orderFor('name'), ['Y', 'D', 'P']);
 });

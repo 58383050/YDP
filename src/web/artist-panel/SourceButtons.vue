@@ -50,8 +50,8 @@
         class="account-menu__item"
         data-testid="account-menu-item"
       >{{ issue }}</div>
-      <button class="account-menu__action" data-testid="account-menu-normal" @click="act('normal')">正常</button>
-      <button class="account-menu__action" data-testid="account-menu-disable" @click="act('disable')">停用</button>
+      <button class="yd-action account-menu__action" data-testid="account-menu-normal" @click="act('normal')">正常</button>
+      <button class="yd-action account-menu__action" data-testid="account-menu-disable" @click="act('disable')">停用</button>
       <button
         class="account-menu__entry"
         data-testid="account-menu-entry"
@@ -279,7 +279,8 @@ export default {
   align-items: center;
   padding: 4px 10px;
   font: inherit;
-  border-radius: 3px;
+  min-height: 36px;
+  border-radius: 10px;
   background: transparent;
   cursor: default;
   text-decoration: none;
@@ -334,13 +335,6 @@ export default {
 }
 .account-menu__action {
   margin: 4px 4px 0 0;
-  padding: 2px 8px;
-  font: inherit;
-  border: 1px solid var(--sb-border-light);
-  border-radius: 3px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
 }
 .account-menu__entry {
   display: block;

@@ -33,7 +33,7 @@ test('515 stored upper and lower case source keys give the same standard name af
   const legacy = seed(db, repo, 'D-name', { d: 'D-name', X: 'X-name' });
   const current = seed(db, repo, 'D-name', { d: 'D-name', x: 'X-name' });
   priority.reorderAll({
-    image: ['X', 'Y', 'P', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['X', 'Y', 'P', 'D'],
+    image: ['X', 'Y', 'P', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['Y', 'D', 'X', 'P'],
   });
   assert.deepEqual([legacy, current].map((id) => repo.currentName(id)), ['X-name', 'X-name']);
 });

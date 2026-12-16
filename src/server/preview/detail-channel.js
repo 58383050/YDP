@@ -5,7 +5,7 @@
 // preview/detail-queue.js 的受控预算承担。
 import { isLineFault } from '../platform/network-health.js';
 
-export function createDetailChannel({ pool, now = () => Date.now() } = {}) {
+export function createDetailChannel({ pool } = {}) {
   async function run(task, fn, report = null) {
     if (pool == null) {
       report?.({ phase: 'fetching' });
@@ -13,34 +13,26 @@ export function createDetailChannel({ pool, now = () => Date.now() } = {}) {
       return { ok: result?.ok === true, outcome: result?.outcome ?? (result?.ok ? 'ok' : 'error'), result };
     }
     const accountUid = task?.accountUid ?? null;
-    const ajaxTask = {
-      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, batchCount: 0,
-    };
-    let candidates = pool.detailPorts({ accountUid, at: now() });
-    if (candidates.length === 0) {
-      // 全部 Ajax 槽满：按当前详情最高优先排队等下一次释放；无任何合格口才失败。
-      const qualified = pool.detailPorts({ accountUid, at: now(), capacity: false });
-      if (qualified.length === 0) {
-        return { ok: false, outcome: 'no_eligible_port', result: null, port: null, tried: [] };
-      }
-      candidates = [qualified[0]];
-    }
     const tried = [];
+    const ajaxTask = {
+      kind: 'ajax', category: 'detail', accountUid, batchCount: 0, excludePorts: tried,
+      get tier() { return task?.tier ?? 'detail'; },
+    };
     let last = null;
-    for (const entry of candidates) {
-      if (tried.includes(entry.port)) continue;
-      const handle = pool.acquire(ajaxTask, { onlyPort: entry.port });
+    // 一次排队竞争所有匹配账号的端口，线路故障只排除已尝试的端口。
+    for (;;) {
+      const handle = pool.acquire(ajaxTask);
       if (handle.hasEligible === false) {
         handle.cancel?.();
         Promise.resolve(handle.wait).catch(() => {});
-        continue;
+        break;
       }
       report?.({ phase: 'admission', position: () => handle.position?.() ?? null });
       let grant;
       try {
         grant = await handle.wait;
       } catch {
-        continue;
+        break;
       }
       report?.({ phase: 'fetching' });
       tried.push(grant.port);

@@ -6,5 +6,4 @@ const NAME_ORDER = Object.freeze(['Y', 'D', 'P']);
 export const sourcePriorityDefaults = Object.freeze({
   image: DISPLAY_ORDER,
   name: NAME_ORDER,
-  tag: DISPLAY_ORDER,
 });

@@ -152,10 +152,11 @@ async function request(url, {
         finalUrl: url,
         redirectedOffDomain: false,
         wrongEndpoint: false,
-        errorKind: err?.name === 'AbortError' || err?.outcome === 'timeout' ? 'timeout' : 'connection',
+        errorKind: err?.outcome === 'http_429' ? 'http_429'
+          : err?.name === 'AbortError' || err?.outcome === 'timeout' ? 'timeout' : 'connection',
         ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
         ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),
-        headers: { accountUid: '', pageKind: '', requiresLogin: false, retryAfter: '', contentType: '' },
+        headers: { accountUid: '', pageKind: '', requiresLogin: false, retryAfter: err?.retryAfter ?? '', contentType: '' },
         body: '',
       };
     }

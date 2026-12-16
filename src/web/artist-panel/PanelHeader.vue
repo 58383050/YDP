@@ -15,7 +15,7 @@
       <span class="panel-header__counts" data-testid="selected-counts">{{ countsText }}</span>
       <button
         type="button"
-        class="panel-header__action"
+        class="yd-action panel-header__action"
         :class="{ 'panel-header__action--on': mode === 'exception' }"
         data-testid="exception-entry"
         :aria-pressed="mode === 'exception' ? 'true' : 'false'"
@@ -23,7 +23,7 @@
       >异常筛选</button>
       <button
         type="button"
-        class="panel-header__close"
+        class="yd-action panel-header__close"
         data-testid="panel-close"
         aria-label="关闭画师侧栏"
         title="关闭"
@@ -44,7 +44,7 @@
       />
       <button
         type="button"
-        class="panel-header__action"
+        class="yd-action panel-header__action"
         data-testid="panel-search-submit"
         :disabled="busy"
         @click="submit"
@@ -148,16 +148,7 @@ export default {
   opacity: 0.8;
   white-space: nowrap;
 }
-.panel-header__action,
 .panel-header__close {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--ap-control-size);
-  color: inherit;
-  border: 1px solid var(--ap-border);
-  border-radius: var(--ap-radius);
-  background: transparent;
-  cursor: pointer;
   white-space: nowrap;
 }
 .panel-header__action--on {
@@ -165,8 +156,6 @@ export default {
 }
 .panel-header__close {
   margin-left: auto;
-  border: 0;
-  font-size: var(--ap-body-size);
 }
 .panel-header__input {
   flex: 1 1 auto;

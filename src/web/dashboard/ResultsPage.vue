@@ -44,7 +44,7 @@
       <div v-if="loading" class="rp__hint" data-testid="results-loading">{{ loadingLabel }}</div>
       <div v-else-if="searchEmpty" class="rp__empty" data-testid="results-search-empty">
         <span>{{ searchEmptyLabel }}</span>
-        <button type="button" class="rp__clear" data-testid="results-empty-clear" @click="clearSearch">{{ clearLabel }}</button>
+        <button type="button" class="yd-action rp__clear" data-testid="results-empty-clear" @click="clearSearch">{{ clearLabel }}</button>
       </div>
       <div v-else-if="data.groups.length === 0" class="rp__empty" data-testid="results-empty">{{ emptyLabel }}</div>
       <ResultsArtistGroups
@@ -64,7 +64,7 @@
           v-for="p in data.pageCount"
           :key="p"
           type="button"
-          class="rp__page"
+          class="yd-action rp__page"
           :class="{ 'rp__page--on': p === data.page }"
           :data-testid="`results-page-${p}`"
           :aria-current="p === data.page ? 'page' : 'false'"
@@ -76,6 +76,7 @@
 </template>
 
 <script>
+import { createDashboardRefresh } from './refresh.js';
 import { localReadOptions } from '../shell/local-read.js';
 import BatchKpiCards from './BatchKpiCards.vue';
 import PixivKpiCards from './PixivKpiCards.vue';
@@ -175,11 +176,13 @@ export default {
     // 382：返回成果页先保持筛选并显示加载提示，待列表加载完成后再恢复原浏览位置。
     this.restorePending = this.readScrollState();
     this.load();
-    this.offCrawl = onCrawlChanged(() => this.load({ background: true }));
+    this.passive = createDashboardRefresh(() => this.load({ background: true }), () => document.visibilityState === 'visible');
+    this.offCrawl = onCrawlChanged(this.passive.changed);
     document.addEventListener('visibilitychange', this.onVisibility);
   },
   beforeDestroy() {
-    if (this.offCrawl != null) this.offCrawl();
+    this.passive.stop();
+    this.offCrawl();
     document.removeEventListener('visibilitychange', this.onVisibility);
   },
   methods: {
@@ -321,7 +324,7 @@ export default {
         this.clearToasts();
         return;
       }
-      if (document.visibilityState === 'visible') this.load({ background: true });
+      this.passive.now();
     },
   },
 };
@@ -365,31 +368,11 @@ export default {
   opacity: 0.85;
   padding: var(--dash-gap) 0;
 }
-.rp__clear {
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  padding: 2px 8px;
-  cursor: pointer;
-}
 .rp__pager {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   padding: var(--dash-gap) 0;
-}
-.rp__page {
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  padding: 2px 8px;
-  cursor: pointer;
 }
 .rp__page--on {
   border-color: var(--dash-primary);

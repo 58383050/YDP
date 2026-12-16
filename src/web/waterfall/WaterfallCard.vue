@@ -1,6 +1,6 @@
 <template>
   <!-- B05 M2 单卡（方案 §6.1 WaterfallCard.vue）：固有长宽比（跨度由 Masonry 计算）、状态角标、
-       已删除态、来源/ID 展示位（seq 668 沿用旧版位）；封面占位保持同跨度。
+       已删除态、站点简称展示位（seq 668 沿用旧版位）；封面占位保持同跨度。
        类名逐字沿用冻结原件 L66 同类构件；封面点击与 open 事件随 M4 真实预览
        消费者同批建立（第 4 项：不留零读者公开面与无动作的可交互外观）。卡片无多选
        （seq 85 甲段：瀑布流不接多选）→ 无 checkbox 构件。
@@ -29,10 +29,10 @@
     </div>
     <div v-if="card.clusterSize != null" class="posts-image-type cluster-badge" data-testid="cluster-badge">{{ card.clusterSize }}</div>
     <!-- 473：合作参与关联入口的标识——同一作品不冒充该画师的个人作品。 -->
-    <div v-if="card.association" class="posts-image-type association-badge" data-testid="association-badge">合作参与</div>
-    <div v-if="sourceId" class="posts-image-type" :class="{ 'below-cluster': card.clusterSize != null }" data-testid="card-source">{{ sourceId }}</div>
-    <div v-if="badge" class="posts-image-wh" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
-    <div v-if="showResolution && card.resolution" class="posts-image-wh" :class="{ 'above-status': badge }"
+    <div v-if="card.association" class="posts-image-type association-badge" :class="{ 'below-status': badge }" data-testid="association-badge">合作参与</div>
+    <div v-if="sourceId" class="posts-image-type" :title="card.displaySource" data-testid="card-source">{{ sourceId }}</div>
+    <div v-if="badge" class="dl-badge" data-testid="card-status" :data-status="badge.kind">{{ badge.label }}</div>
+    <div v-if="showResolution && card.resolution" class="posts-image-wh"
       data-testid="card-resolution">{{ card.resolution }}</div>
     <CardActions
       :card="card"
@@ -47,8 +47,9 @@
 import CardActions from './CardActions.vue';
 import { openPostPage } from './external-links.js';
 import { sourceIdDisplay } from './source-display.js';
+import { submissionState } from './download-actions.js';
 import { statusBadge } from './download-badge.js';
-import { fetchCoverBlob } from './cover-api.js';
+import { bindCover, fetchCoverBlob } from './cover-api.js';
 import { onCoverChanged } from '../shell/cover-events.js';
 import { adaptiveForeground } from './foreground-color.js';
 import tokens from '../shell/tokens.json';
@@ -75,9 +76,13 @@ export default {
   },
   watch: {
     card(next, prev) {
+      bindCover(prev, null);
       if (next?.workId !== prev?.workId || (next?.pageKey ?? null) !== (prev?.pageKey ?? null)) {
+        this.revokeCover();
         this.coverFailed = false;
         this.loadCover();
+      } else {
+        bindCover(next, this.coverUrl);
       }
     },
     eager(next) {
@@ -104,7 +109,7 @@ export default {
       return sourceIdDisplay(this.card);
     },
     badge() {
-      return statusBadge(this.card);
+      return statusBadge(this.card, submissionState(this.card));
     },
     coverStyle() {
       return {
@@ -139,6 +144,7 @@ export default {
     },
     revokeCover() {
       if (this.coverUrl) {
+        bindCover(this.card, null);
         URL.revokeObjectURL(this.coverUrl);
         this.coverUrl = null;
       }
@@ -160,6 +166,7 @@ export default {
           const nextUrl = URL.createObjectURL(blob);
           this.revokeCover();
           this.coverUrl = nextUrl;
+          bindCover(this.card, nextUrl);
         }
       } finally {
         if (seq === this.coverSeq) this.coverLoading = false;
@@ -268,7 +275,8 @@ div.post-image-v,
   backdrop-filter: blur(10px);
 }
 .cluster-badge {
-  top: 0;
+  top: auto;
+  bottom: 0;
   right: 0;
 }
 /* 473 参与关联标识：左上角，同一 .posts-image-type 构件（不新增视觉体系）。 */
@@ -281,8 +289,8 @@ div.post-image-v,
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 4px;
 }
-.posts-image-type.below-cluster {
-  top: 22px;
+.association-badge.below-status {
+  top: 26px;
 }
 /* L66 `.theme--light .posts-image-type{background:rgba(255,255,255,.4)}`：浅色主题取白遮罩。
    文字色原件该构件不设值（只继承主题文本色），故此处不设 color，也不新增原件没有的文字色令牌。 */
@@ -299,22 +307,30 @@ div.post-image-v,
   background: var(--wf-mask); /* L66 .posts-image-wh rgba(0,0,0,.4) */
   border-top-right-radius: 4px;
 }
-.posts-image-wh.above-status {
-  bottom: 1lh;
-}
-/* R-16：成功绿、失败红、过程中黄（Vuetify 2.7 默认语义色，经 tokens 单一取值）。 */
-.posts-image-wh[data-status="downloaded"] {
-  color: var(--wf-status-text);
-  background: var(--wf-status-success);
-}
-.posts-image-wh[data-status="failed"] {
-  color: var(--wf-status-text);
-  background: var(--wf-status-failure);
-}
-.posts-image-wh[data-status="waiting"],
-.posts-image-wh[data-status="queued"],
-.posts-image-wh[data-status="running"] {
+.dl-badge {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 50;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font: 700 11px/1.4 system-ui;
   color: var(--wf-status-text);
   background: var(--wf-status-pending);
+  pointer-events: none;
+}
+.dl-badge[data-status="downloaded"] {
+  background: var(--wf-status-success);
+}
+.dl-badge[data-status="exists"] {
+  background: var(--wf-status-exists);
+}
+.dl-badge[data-status="failed"] {
+  background: var(--wf-status-failure);
+}
+.dl-badge[data-status="paused"],
+.dl-badge[data-status="cancelled"],
+.dl-badge[data-status="deleted"] {
+  background: var(--wf-status-inactive);
 }
 </style>

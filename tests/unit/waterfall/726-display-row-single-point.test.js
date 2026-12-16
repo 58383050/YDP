@@ -25,9 +25,9 @@ const newRow = {
 };
 const card = { displaySource: 'Y', displayRowIndex: 1, sources: [oldRow, newRow] };
 
-test('726 同平台失效旧行在前：展示 ID／三类外链全取服务端选中的可用行', () => {
+test('726 同平台失效旧行在前：站点简称／三类外链全取服务端选中的可用行', () => {
   assert.equal(displaySourceRow(card), newRow);
-  assert.equal(sourceIdDisplay(card), 'Y 222');
+  assert.equal(sourceIdDisplay(card), 'Y');
   assert.equal(postPageHref(card), 'https://yande.re/post/show/222');
   assert.equal(tagHref(card, 'blue sky'), 'https://yande.re/post?tags=blue%20sky');
   assert.equal(sourceWorkHref(card), 'https://www.pixiv.net/artworks/9');
@@ -41,7 +41,9 @@ test('726 前端不自行选行：无服务端下标即无展示行，不按平�
 });
 
 test('726 下标指到哪行就出哪行（下标是唯一依据，不补选）', () => {
-  assert.equal(sourceIdDisplay({ ...card, displayRowIndex: 0 }), 'Y 111');
+  const selected = { ...card, displayRowIndex: 0 };
+  assert.equal(displaySourceRow(selected), oldRow);
+  assert.equal(sourceIdDisplay(selected), 'Y');
 });
 
 test('726 同源两行（旧失效＋新可用）：下标、排序键、准入页与页日期同取可用行', (t) => {
@@ -71,7 +73,7 @@ test('726 同源两行（旧失效＋新可用）：下标、排序键、准入�
   const [released] = env.view.buildView({}).items;
   assert.equal(released.displaySource, 'Y');
   assert.equal(released.sources[released.displayRowIndex].sourcePid, '222');
-  assert.equal(sourceIdDisplay(released), 'Y 222');
+  assert.equal(sourceIdDisplay(released), 'Y');
   assert.equal(postPageHref(released), 'https://yande.re/post/show/222');
   assert.equal(sourceWorkHref(released), 'https://www.pixiv.net/artworks/9');
 

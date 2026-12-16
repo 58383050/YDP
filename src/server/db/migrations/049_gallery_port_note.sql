@@ -1,0 +1,1 @@
+ALTER TABLE site_port ADD COLUMN gallery_note TEXT NOT NULL DEFAULT '';

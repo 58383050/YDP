@@ -33,12 +33,16 @@ for platform, target in worker['BOORU_TARGETS'].items():
             assert platform != 'R34', 'R34 HTML is challenge-protected'
             result._content = b'<ul id="tag-list"><li class="tag-type-artist"><a href="?tags=art">art</a></li></ul>'
         return result
-    with patch('requests.Session.request', side_effect=response), patch('time.sleep'):
+    with patch('requests.Session.request', side_effect=response), patch('time.sleep'), patch.dict(
+            worker['collect'].__globals__, coordinate=lambda **message: None):
         assert worker['verify'](dict(query, verify=True)) == 'valid'
         result = io.StringIO()
         with redirect_stdout(result):
             worker['collect'](query)
-        row = json.loads(result.getvalue().splitlines()[0])
+        rows = [json.loads(line) for line in result.getvalue().splitlines()]
+        if platform == 'R34':
+            assert rows[:2] == [{'_rule34Type': 'artist'}, {'_rule34Type': 'general'}], rows
+        row = rows[-2]
         assert row['tags_artist'] == 'art', row
         assert (row['id'], row['width'], row['height']) == (42,720,900), row
         assert row['date'] == '2026-12-15T00:00:00Z'

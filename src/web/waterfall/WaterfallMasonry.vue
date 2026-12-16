@@ -83,6 +83,8 @@ export default {
         '--wf-mask-light': WF.maskBackgroundLight,
         '--wf-mask-text': WF.maskTextColor,
         '--wf-status-success': WF.statusSuccess,
+        '--wf-status-exists': WF.statusExists,
+        '--wf-status-inactive': WF.statusInactive,
         '--wf-status-failure': WF.statusFailure,
         '--wf-status-pending': WF.statusPending,
         '--wf-status-text': WF.statusText,

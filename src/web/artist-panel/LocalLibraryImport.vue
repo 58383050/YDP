@@ -1,14 +1,14 @@
 <template>
   <div class="local-library-import">
-    <v-btn v-if="!open" small outlined @click="show">导入本地目录</v-btn>
+    <v-btn v-if="!open" outlined @click="show">导入本地目录</v-btn>
     <template v-else>
       <div v-if="root" class="local-library-import__root">
         当前图库目录：<span data-testid="local-library-root">{{ root }}</span>
       </div>
       <div v-if="root">扫描会收录新目录，并同步移除已从磁盘删除的画师目录记录。</div>
       <div class="local-library-import__actions">
-        <v-btn v-if="root" small outlined :disabled="busy" @click="scan">扫描并导入</v-btn>
-        <v-btn small text :disabled="busy" aria-label="关闭目录导入" @click="open = false">关闭</v-btn>
+        <v-btn v-if="root" outlined :disabled="busy" @click="scan">扫描并导入</v-btn>
+        <v-btn text :disabled="busy" aria-label="关闭目录导入" @click="open = false">关闭</v-btn>
       </div>
       <div v-if="message" role="status">{{ message }}</div>
     </template>

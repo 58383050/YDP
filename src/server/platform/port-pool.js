@@ -18,9 +18,7 @@
 //   Ajax 与图片池分账，慢批重叠和起始间隔见 LIMITS。
 // - 批次间隔（R09-PORT-01）：>150 项图片大批次同口起始间隔至少 1 秒。
 // - 仲裁（seq 94/818 GM-188）：只仲裁「下一次真正可授权的新释放槽」，绝不中止在途（无抢占 API）；
-//   前台两类（高清预览/正式下载）高于后台（封面/预读/缓存整理），后台被压后不丢失不改判失败；
-//   新释放槽优先当前等待的高清预览；正式下载以队列等待观测收敛防无限期饿死
-//   （[选择]3：FAIRNESS_WAIT_MS 内置常数，原文明禁此刻规定秒数，不进 limits、不设配置项）。
+//   当前详情 > 预取 > 可见封面 > 下载 > 后台，顺序统一由 port-arbitration 提供。
 // - 耗尽/全冷却（seq 92 (7)）：任务留队列不虚报完成、不无限同轮齐射；cancel 交既有退避/重试。
 //   换口链上限 4 备用口（LIMITS.MAX_ALTERNATE_PORTS），耗尽返回 null，调用方上抛失败。
 // - 请求链执行器 run()（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路
@@ -35,15 +33,14 @@ import { EXISTENCE_PORT_COUNT } from './port-existence.js';
 import { createSuccessLog } from './port-success-log.js';
 import { createRequestChain } from './request-chain.js';
 
-import { nextGrant, rankOf } from './port-arbitration.js';
+import { nextGrant, rankOf, TIERS } from './port-arbitration.js';
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
-const TIERS = new Set(['preview', 'download', 'background']);
 
 export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
-  const waiters = []; // 追加序＝FIFO（enqueuedAt 单调由注入 now 保证；同刻按插入序）
+  const waiters = []; // 同档 FIFO
   const successLog = createSuccessLog();
 
   function portState(port) {
@@ -81,7 +78,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;
     for (const waiter of [...waiters]) {
-      if (waiter.task.kind !== 'ajax' && waiter.task.category !== 'cover') continue;
+      if (waiter.task.category === 'original') continue;
       if (hasEligiblePort(waiter.task, waiter.onlyPort, Infinity)) continue;
       waiters.splice(waiters.indexOf(waiter), 1);
       waiter.reject(Object.assign(new Error('no_eligible_port'), { code: 'no_eligible_port' }));
@@ -148,7 +145,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   }
 
   function portAvailableForTask(s, task, at = now()) {
-    if (!s.qualified) return false;
+    if (!s.qualified || task.excludePorts?.includes(s.port)) return false;
     if (at < s.cooldownUntil) return false;
     if (task.accountUids && !task.accountUids.includes(s.cookieAccountUid)) return false;
     if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) {
@@ -273,12 +270,12 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     if (index === -1) return null;
     const mine = competingPorts(waiter, at);
     if (mine.length === 0) return null;
-    const myRank = rankOf(waiter, at);
+    const myRank = rankOf(waiter.task.tier);
     let ahead = 0;
     for (let i = 0; i < waiters.length; i += 1) {
       const other = waiters[i];
       if (other === waiter || other.task.kind !== waiter.task.kind) continue;
-      const rank = rankOf(other, at);
+      const rank = rankOf(other.task.tier);
       if (rank > myRank || (rank === myRank && i > index)) continue;
       if (competingPorts(other, at).some((port) => mine.includes(port))) ahead += 1;
     }
@@ -344,8 +341,8 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     if (task.kind === 'ajax' && !AJAX_CATEGORIES.has(task.category)) {
       throw new Error(`ajax_category_not_in_pool:${task.category}`);
     }
-    if (!TIERS.has(task.tier)) throw new Error(`unknown_tier:${task.tier}`);
-    const waiter = { task, onlyPort, gatePort, enqueuedAt: now(), resolve: null, reject: null };
+    if (!TIERS.includes(task.tier)) throw new Error(`unknown_tier:${task.tier}`);
+    const waiter = { task, onlyPort, gatePort, resolve: null, reject: null };
     const wait = new Promise((resolve, reject) => {
       waiter.resolve = resolve;
       waiter.reject = reject;
@@ -357,7 +354,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
         return queuePosition(waiter);
       },
       setTier(tier) {
-        if (!TIERS.has(tier) || !waiters.includes(waiter)) return false;
+        if (!TIERS.includes(tier) || !waiters.includes(waiter)) return false;
         if (waiter.task.tier === tier) return false;
         waiter.task = { ...waiter.task, tier };
         scheduleArbitrate();
@@ -423,6 +420,11 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   });
 
   return {
+    // Shared waiters count on each eligible port, regardless of available slots.
+    queued(port) {
+      const at = now();
+      return waiters.filter(waiter => competingPorts(waiter, at).includes(port)).length;
+    },
     hasInFlight(port) {
       const state = portState(port);
       return state.ajaxInFlight + state.imageSlots > 0;

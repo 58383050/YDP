@@ -8,7 +8,7 @@
     <span v-for="task in tasks" :key="task.queueId ?? task.id" class="row-status__item">
       <button
         type="button"
-        class="row-status__action"
+        class="yd-action row-status__action"
         :class="'row-status__action--' + task.state"
         :data-testid="'row-status-' + task.id"
         :data-state="task.state"
@@ -88,14 +88,6 @@ export default {
   min-width: 0;
 }
 .row-status__action {
-  padding: 0 4px;
-  font: inherit;
-  font-size: var(--ap-control-size);
-  color: inherit;
-  border: 1px solid var(--ap-border);
-  border-radius: var(--ap-radius);
-  background: transparent;
-  cursor: pointer;
   white-space: nowrap;
 }
 .row-status__text {

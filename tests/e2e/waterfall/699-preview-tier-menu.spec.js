@@ -12,8 +12,8 @@ test('699 详情下载四档均与触发器同尺寸，选档后收起并保留�
     const menu = page.getByTestId('preview-download-menu');
     await expect(menu.getByRole('button')).toHaveText(['2', '3', '4', '5']);
     for (const button of [trigger, ...await menu.getByRole('button').all()]) {
-      await expect(button).toHaveCSS('width', '36px');
-      await expect(button).toHaveCSS('height', '36px');
+      await expect(button).toHaveCSS('width', '40px');
+      await expect(button).toHaveCSS('height', '40px');
     }
     await page.route('**/api/download/request', route => route.fulfill({ json: { created: true } }));
     await page.getByTestId('preview-download-2').click();

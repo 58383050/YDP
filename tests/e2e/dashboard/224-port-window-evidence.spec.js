@@ -56,13 +56,13 @@ test('224 keeps the last reliable historical counts visible while the current wi
   const first = page.locator('[data-testid="port-card"][data-port="7911"]');
   const second = page.locator('[data-testid="port-card"][data-port="7912"]');
   await expect(first.getByTestId('port-card-stale')).toBeVisible();
-  await expect(first.getByTestId('port-card-status-dual')).toHaveText('当前未知 · 当前未知');
+  await expect(first.getByTestId('port-card-status-dual')).toHaveText('节点待核验 · Pixiv 待核验');
   await expect(first.getByTestId('port-card-last-update')).toContainText('最后更新');
   const requests = first.getByTestId('port-card-section-requests');
   await expect(requests).toContainText('成功 1');
   await expect(requests).toContainText('失败（5xx） 2');
   await expect(requests).toContainText(/历史|最后可信|上次可靠/u);
-  await expect(second.getByTestId('port-card-window')).toContainText('未知／未采集');
+  await expect(second.getByTestId('port-card-window')).toContainText('暂无记录');
   await expect(second.getByTestId('port-card-section-requests')).not.toContainText('成功 0');
 
   current = portView(7911, {

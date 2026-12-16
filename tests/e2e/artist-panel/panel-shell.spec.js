@@ -1,10 +1,9 @@
-// M5 画师侧栏外壳 e2e：覆盖 seq 119/1004（500px 覆盖式侧栏开合与行内 P1/P2）、127（离栏收起与焦点保护）、
+// M5 画师侧栏外壳 e2e：覆盖 seq 119/1004（半屏覆盖式侧栏开合与行内 P1/P2）、127（离栏收起与焦点保护）、
 // 129（无左主导航）、506（头部随滚动方向显隐）、509（五类空态）、510（双计数）、511（单独查看轮廓）。
 // 断言以计算样式与真实几何为准（样式取值来自 tokens.json → 冻结原件 ydStyle/customStyle）。
 // 种子一律经真实端点（POST /api/accounts、POST /api/artists/:id/selection），无一处直写 SQL。
 import { test, expect, shot, startM3Env, seedArtist, openPanel, rowKey, useDesktop, callSelection, call } from '../fixtures/m5-env.js';
 
-const PANEL_W = 500; // tokens.layout.panelWidthPx（原件 .drawer width:500px）
 
 let env;
 let multi; // 按 Y/P/D/P 建档，行内按 P1/P2/Y/D 显示
@@ -34,7 +33,7 @@ test.afterAll(async () => {
   await env.close();
 });
 
-test('119/1004 500px 覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 按稳定顺序，关闭不重置勾选与页面', async ({ page }, testInfo) => {
+test('119/1004 半屏覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 按稳定顺序，关闭不重置勾选与页面', async ({ page }, testInfo) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);
   const appWidth = () => page.evaluate(() => document.getElementById('app').getBoundingClientRect().width);
@@ -43,7 +42,7 @@ test('119/1004 500px 覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 
 
   const panel = await openPanel(page, env);
   const box = await panel.boundingBox();
-  expect(box.width).toBe(PANEL_W);
+  expect(box.width).toBe(page.viewportSize().width / 2);
   expect(Math.round(box.x)).toBe(0);
   const barBottom = await page.locator('.v-app-bar').evaluate((el) => el.getBoundingClientRect().bottom);
   expect(Math.round(box.y)).toBe(Math.round(barBottom));
@@ -109,14 +108,14 @@ test('127 离栏收起：指针真正离开经短延迟收起；延迟内回到�
   await expect(page.getByTestId('artist-panel')).toHaveCount(0);
 });
 
-test('129 否定项：不存在独立左主导航（无抽屉容器/无 252px 展开层），左侧唯一侧栏为 500px 覆盖式', async ({ page }) => {
+test('129 否定项：不存在独立左主导航（无抽屉容器/无 252px 展开层），左侧唯一侧栏为 半屏覆盖式', async ({ page }) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);
   const panel = await openPanel(page, env);
   expect(await page.locator('.v-navigation-drawer').count()).toBe(0);
   expect(await page.locator('.nav_drawer').count()).toBe(0);
   expect(await page.locator('[data-testid="panel-toggle"]').count()).toBe(1); // 内容槽未新增导航项
-  expect((await panel.boundingBox()).width).toBe(PANEL_W);
+  expect((await panel.boundingBox()).width).toBe(page.viewportSize().width / 2);
 });
 
 test('506 头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起', async ({ page }) => {

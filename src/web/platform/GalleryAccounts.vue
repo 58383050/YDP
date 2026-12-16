@@ -5,7 +5,7 @@
     <input v-model="credential" type="password" aria-label="登录凭证" autocomplete="off" :disabled="busy"
       :placeholder="booru ? '完整链接、参数串或 api_key' : '粘贴凭证'" />
     <label>导入文件 <input ref="file" type="file" :disabled="busy" accept=".txt,.cookies,text/plain" @change="credential = ''" /></label>
-    <button :disabled="busy">保存凭证</button>
+    <button class="yd-action" :disabled="busy">保存凭证</button>
     <span>{{ format }}。同一账号再次导入会更新凭证并启用。</span>
     <span v-if="message" role="status">{{ message }}</span>
   </form>
@@ -43,7 +43,7 @@ export default {
 
 <style scoped>
 form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; }
-input, button { color: inherit; max-width: 100%; padding: 6px 10px; border-radius: 4px; }
+input { color: inherit; max-width: 100%; padding: 6px 10px; border-radius: 4px; }
 input { border: 1px solid currentColor; }
 button:hover { text-decoration: underline; }
 span { overflow-wrap: anywhere; }

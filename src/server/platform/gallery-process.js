@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { LIMITS } from './limits.js';
+import { createRule34Requests } from './rule34-requests.js';
 import { createSiteQueue } from './site-queue.js';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -7,8 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
 
-// @state-holder gallery-transport — exclusive leases and idle Python sessions by route and credentials.
+// @state-holder gallery-transport — Python leases by route and credentials, shared R34 pacing and tag lookups.
 const sessions = new Set();
+const rule34 = createRule34Requests();
 const capacity = LIMITS.PORT_CANDIDATES.length * LIMITS.AJAX_CONCURRENCY_PER_PORT;
 const schedule = createSiteQueue(capacity);
 
@@ -84,15 +86,17 @@ function retire(session) {
 export async function* extractGallery(query) {
   const session = lease(query);
   const { child, key, closed, iterator } = session;
+  let coordinator;
   let completed = false;
   let expired = false;
   const timer = setTimeout(() => {
     expired = true;
+    coordinator?.close();
     child.kill();
   }, query.transport ? query.timeoutMs : 420000);
   try {
     const input = JSON.stringify(query) + '\n';
-    if (key) child.stdin.write(input);
+    if (key || query.platform === 'R34') child.stdin.write(input);
     else child.stdin.end(input);
     for (;;) {
       const line = await iterator.next();
@@ -102,6 +106,18 @@ export async function* extractGallery(query) {
       if (row === null) {
         completed = true;
         if (key) return;
+      } else if (row._rule34Interval !== undefined) {
+        coordinator ??= rule34.worker();
+        await coordinator.permit(row._rule34Interval);
+        if (!query.transport) timer.refresh();
+        child.stdin.write('null\n');
+      } else if (row._rule34Lookup !== undefined) {
+        const type = await coordinator.lookup(row._rule34Lookup);
+        child.stdin.write(JSON.stringify(type) + '\n');
+      } else if (Object.hasOwn(row, '_rule34Type')) {
+        coordinator.finish(row._rule34Type);
+      } else if (Object.hasOwn(row, '_rule34Cooldown')) {
+        rule34.cool(row._rule34Cooldown);
       } else if (Object.hasOwn(row, '_retryAfter')) {
         throw Object.assign(new Error('gallery_incomplete'), { outcome: 'http_429', retryAfter: row._retryAfter });
       } else yield row;
@@ -115,6 +131,7 @@ export async function* extractGallery(query) {
       throw Object.assign(new Error('gallery_incomplete'), { outcome: outcome ?? 'read_failed' });
     }
   } finally {
+    coordinator?.close();
     clearTimeout(timer);
     if (completed && !expired && sessions.has(session) && child.exitCode === null) {
       // [选择] 仅空闲会话按归还顺序淘汰，活跃请求不消耗空闲预算。

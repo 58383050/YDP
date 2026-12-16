@@ -220,7 +220,7 @@ export default {
       const dark = this.$vuetify.theme.dark === true;
       const palette = dark ? C.dark : C.light;
       return {
-        '--ap-width': `${L.panelWidthPx}px`,
+        '--ap-width': '50vw',
         '--ap-top': `${L.appBarHeightPx}px`,
         '--ap-gap': `${L.gapPx}px`,
         '--ap-radius': `${L.radiusPx}px`,

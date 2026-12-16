@@ -19,7 +19,7 @@ function setup(context) {
   migrate(db);
   context.after(() => db.close());
   const ports = createSitePorts({ db, pool: { exitOwner: () => null }, wake() {}, unbind() {},
-    credentials: () => ({ cookies: 'bound' }), launch: async lane => lane.ready('8.8.8.8') });
+    credentials: () => ({ cookies: 'bound' }), launch: async lane => lane.ready(`8.8.8.${lane.port - 18000}`) });
   ports.add({ source: 'Y', port: 18100 });
   ports.remove({ source: 'Y', port: 8377 });
   return { ports, db };

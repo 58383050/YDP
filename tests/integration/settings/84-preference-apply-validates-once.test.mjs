@@ -43,7 +43,7 @@ test('84 排序写入失败时同批偏好一并回滚', (t) => {
   const env = environment(t);
   const before = env.priority.orderFor('name');
   env.db.exec(`CREATE TRIGGER reject_order BEFORE UPDATE ON source_priority
-    WHEN NEW.dimension = 'tag' BEGIN SELECT RAISE(ABORT, 'order write failed'); END`);
+    WHEN NEW.dimension = 'name' BEGIN SELECT RAISE(ABORT, 'order write failed'); END`);
   assert.throws(() => env.pack.applyImport(env.incoming, { overwrite: ['sourcePriorities'] }));
   assert.equal(env.prefs.get('waterfall_columns'), null);
   assert.deepEqual(env.priority.orderFor('name'), before);

@@ -1,22 +1,22 @@
 <template>
   <div class="account-binding">
     <div class="account-binding__controls">
-      <v-btn text small type="button" :aria-expanded="open" :disabled="busy || account.enabled === false" @click="toggle">端口绑定</v-btn>
-      <v-btn v-for="port in boundPorts" :key="port" text small :disabled="busy" @click="unbind(port)">解绑 {{ portLabel(port) }}</v-btn>
+      <v-btn text type="button" :aria-expanded="open" :disabled="busy || account.enabled === false" @click="toggle">端口绑定</v-btn>
+      <v-btn v-for="port in boundPorts" :key="port" text :disabled="busy" @click="unbind(port)">解绑 {{ portLabel(port) }}</v-btn>
     </div>
     <form v-if="open" class="account-binding__controls" @submit.prevent="bind">
       <template v-if="creating">
         <input v-model.number="newPort" type="number" required min="1" max="65535" aria-label="新端口号" placeholder="新端口号" />
-        <v-btn text small type="submit" :disabled="busy">新建并绑定</v-btn>
+        <v-btn text type="submit" :disabled="busy">新建并绑定</v-btn>
       </template>
       <template v-else>
         <select v-if="ports.length" v-model="selected" aria-label="已有端口">
           <option v-for="entry in ports" :key="entry.port" :value="entry.port" :disabled="!!entry.savedAccountUid">{{ portLabel(entry.port) }}{{ entry.savedAccountUid ? '（已绑定）' : '' }}</option>
         </select>
         <span v-else>本站暂无端口</span>
-        <v-btn text small type="submit" :disabled="busy || !available">绑定</v-btn>
+        <v-btn text type="submit" :disabled="busy || !available">绑定</v-btn>
       </template>
-      <v-btn text small type="button" :disabled="busy" @click="creating = !creating">{{ creating ? '返回' : '新建端口' }}</v-btn>
+      <v-btn text type="button" :disabled="busy" @click="creating = !creating">{{ creating ? '返回' : '新建端口' }}</v-btn>
     </form>
     <span v-if="message" role="status">{{ message }}</span>
   </div>

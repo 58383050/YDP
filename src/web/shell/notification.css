@@ -8,7 +8,7 @@
 .nf-btn {
   display: inline-flex;
   align-items: center;
-  min-height: 32px; /* 原件 66 行 `.sel_menu_btn{min-height:32px}` */
+  min-height: 36px;
   padding: 6px 10px; /* 原件 63 行 `#enter-masonry{padding:6px 10px}` */
   font: inherit;
   border: 0;

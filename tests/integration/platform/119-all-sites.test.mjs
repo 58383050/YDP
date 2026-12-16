@@ -37,7 +37,7 @@ test('119 full binding menu, distinct badges and folder election independent of 
   assert.equal(archiveArtistName(repo, artistId), 'Wiki');
   const priority = createPriorityResolver(db);
   assert.deepEqual(priority.orderFor('image'), ['Y','P','D',...firstPartySources]);
-  assert.deepEqual(priority.orderFor('tag'), ['Y','P','D',...firstPartySources.toReversed()]);
+  assert.deepEqual(priority.orderFor('tag'), ['Y','D','P',...firstPartySources]);
 });
 
 test('1030 gallery names keep non-artist text and use legal folder segment', () => {

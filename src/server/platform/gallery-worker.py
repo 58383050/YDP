@@ -4,11 +4,12 @@ import os
 import re
 import sys
 from functools import partial
+from types import SimpleNamespace
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 try:
-    from gallery_dl import config, extractor, exception, formatter, util
+    from gallery_dl import config, extractor, exception, formatter, text, util
     from gallery_dl.extractor.message import Message
 except ModuleNotFoundError:
     sys.exit(26)
@@ -96,6 +97,28 @@ def configure(engine, query):
                 config.set(scope, key, auth[key])
 
 
+def coordinate(**message):
+    print(json.dumps(message), flush=True)
+    return json.loads(sys.stdin.buffer.readline())
+
+
+def initialize(engine):
+    engine.initialize()
+    if engine.category != 'rule34':
+        return
+    interval = int(engine.config('sleep-request') * 1000)
+
+    def send(adapter, request, **options):
+        coordinate(_rule34Interval=interval)
+        response = adapter.send(request, **options)
+        if response.status_code == 429:
+            print(json.dumps({'_rule34Cooldown': response.headers.get('retry-after')}), flush=True)
+        return response
+
+    for prefix, adapter in list(engine.session.adapters.items()):
+        engine.session.mount(prefix, SimpleNamespace(send=partial(send, adapter), close=adapter.close))
+
+
 def check_probe_response(platform, response, **kwargs):
     if response.status_code in (401, 403, 429) or response.status_code >= 500:
         raise exception.HttpError(response=response)
@@ -155,7 +178,7 @@ def verify(query):
     engine = extractor.find(targets[platform])
     configure(engine, query)
     try:
-        engine.initialize()
+        initialize(engine)
         engine.session.hooks['response'].append(partial(check_probe_response, platform))
         if platform in BOORU_TARGETS:
             if next(iter(engine.posts()), None) is None:
@@ -195,30 +218,66 @@ def rule34_tags(engine, row, types):
     grouped = {}
     for tag in row['tags'].split():
         if tag not in types:
-            root = engine.request_xml(engine.root_api + '/index.php?page=dapi&s=tag&q=index', params={
-                'name': tag, 'api_key': engine.api_key, 'user_id': engine.user_id})
-            if root.tag == 'error':
-                raise exception.AbortExtraction(root.text)
-            types[tag] = next((categories.get(item.get('type')) for item in root if item.get('name') == tag), None)
+            types[tag] = coordinate(_rule34Lookup=tag)
+            if types[tag] is None:
+                root = engine.request_xml(engine.root_api + '/index.php?page=dapi&s=tag&q=index', params={
+                    'name': tag, 'api_key': engine.api_key, 'user_id': engine.user_id})
+                if root.tag == 'error':
+                    raise exception.AbortExtraction(root.text)
+                types[tag] = next((categories.get(item.get('type')) for item in root if item.get('name') == tag), None)
+                print(json.dumps({'_rule34Type': types[tag]}), flush=True)
         if types[tag]:
             grouped.setdefault(types[tag], []).append(tag)
     for category, tags in grouped.items():
         row['tags_' + category] = ' '.join(tags)
 
 
-def check_single_post(response, **kwargs):
+def raise_on_rate_limit(response, **kwargs):
     if response.status_code == 429:
         raise exception.HttpError(response=response)
+
+
+def typed_moebooru(engine):
+    # One response carries both the catalog page and its category dictionary.
+    engine.initialize()
+    engine.login()
+    params = dict(tags=engine.tags, api_version=2, include_tags=1, page=1, limit=engine.per_page)
+    seen = set()
+    while True:
+        body = engine.request_json(engine.root + '/post.json', params=params)
+        posts = body['posts']
+        if not posts:
+            return
+        types = body['tags']
+        before = len(seen)
+        for post in posts:
+            if post['id'] in seen:
+                continue
+            seen.add(post['id'])
+            url = urljoin(engine.root, post['file_url'])
+            text.nameext_from_url(url, post)
+            grouped = {}
+            for tag in post['tags'].split():
+                grouped.setdefault(types[tag], []).append(tag)
+            for kind, names in grouped.items():
+                post['tags_' + kind] = ' '.join(names)
+            yield Message.Url, url, post
+        if len(seen) == before:
+            raise ValueError('repeated catalog page')
+        if len(posts) < engine.per_page:
+            return
+        params['page'] += 1
 
 
 def emit(engine, query):
     configure(engine, query)
     tag_types = {}
     selected = util.predicate_range(query['range']) if query.get('range') else None
-    if selected:
-        engine.initialize()
-        engine.session.hooks['response'].append(check_single_post)
-    for kind, url, metadata in engine:
+    if selected or engine.category in ('rule34', 'gelbooru'):
+        initialize(engine)
+        engine.session.hooks['response'].append(raise_on_rate_limit)
+    typed = engine.category in ('yandere', 'sakugabooru') and engine.subcategory == 'tag'
+    for kind, url, metadata in (typed_moebooru(engine) if typed else engine):
         if kind == Message.Directory:
             continue
         if kind == Message.Queue and engine.category == 'bilibili' and engine.subcategory == 'user-articles':
@@ -257,7 +316,7 @@ def transport_engine(query):
     }[query['platform']]
     engine = extractor.find(target)
     configure(engine, query)
-    engine.initialize()
+    initialize(engine)
     engine.session.trust_env = False
     return engine
 
@@ -331,7 +390,7 @@ if __name__ == '__main__':
                 print(json.dumps(request_data(query, engine)))
                 print('null')
         else:
-            query = json.load(sys.stdin)
+            query = json.loads(sys.stdin.buffer.readline())
             collect(query)
     except Exception as error:
         message = str(error)

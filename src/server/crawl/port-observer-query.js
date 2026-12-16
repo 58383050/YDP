@@ -293,7 +293,7 @@ export function portEvents(rows, { runStart }) {
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
   port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
-  lastRecordedAt = null, lastReliableWindow = null, includeEvents = true,
+  lastRecordedAt = null, lastReliableWindow = null, includeEvents = true, queued = null,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
@@ -302,6 +302,16 @@ export function buildPortView({
   const scoped = runScoped(rows, runStart);
   // 215：请求类型＝最近一条请求行的真实任务类别（无请求证据＝null，UI 显示未知）。
   const latestRequest = scoped.find(isRequestRow) ?? null;
+  let samples = 0;
+  let elapsed = 0;
+  let maxMs = 0;
+  for (const row of scoped) {
+    const duration = row.detail?.elapsedMs;
+    if (!isRequestRow(row) || !Number.isFinite(duration)) continue;
+    samples++;
+    elapsed += duration;
+    maxMs = Math.max(maxMs, duration);
+  }
   const lastUpdateAt = rows.reduce((latest, row) => Math.max(latest ?? row.ts, row.ts), lastRecordedAt);
   return {
     port,
@@ -317,7 +327,8 @@ export function buildPortView({
     nodeStale: lastNode != null && currentNode == null,
     requestKind: latestRequest?.detail?.kind ?? null,
     inflight: window.inFlight > 0 ? window.inFlight : null, // 无 pending 证据不代 0
-    queued: null, // 池等待队列不可读（P10）：如实未知，不新增池读取面
+    queued,
+    latency: samples ? { averageMs: Math.round(elapsed / samples), maxMs } : null,
     window,
     lastReliableWindow,
     run,
@@ -331,7 +342,7 @@ export function buildPortView({
 }
 
 // 134/263/268 运行状态视图装配（全局口径；调度异常计数来自 crawl_task 真实行）。
-export function buildRuntimeView({ rows, runStart, now, taskStates, cacheStats }) {
+export function buildRuntimeView({ rows, runStart, now, taskStates, cacheStats, cover = null }) {
   return {
     asOf: now,
     requests: summarizeRun(rows, { runStart }),
@@ -342,8 +353,7 @@ export function buildRuntimeView({ rows, runStart, now, taskStates, cacheStats }
       failedRetryable: taskStates.failed_retryable,
     },
     cache: {
-      // 134/263：封面缓存域未接入（B06），无采集——如实 null，UI 显示未知，不以 0 代。
-      cover: null,
+      cover,
       // 263：Pixiv P AJAX 响应缓存健康摘要（cache-governor 唯一治理者的只读统计面）。
       response: cacheStats,
     },

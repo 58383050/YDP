@@ -39,6 +39,7 @@ export function createPortObserver({
   publish = () => {}, // SSE crawl-changed 发布回调（组合根注入；观测事实变更提示）
   isolationAccountUid = () => null, // 隔离比对账号（组合根注入：授权身份 uid）
   cacheStats = () => ({ entries: 0, unreadable: 0 }), // 263 缓存健康读面（组合根注入 cache-governor 只读统计）
+  coverStats,
   candidates = LIMITS.PORT_CANDIDATES, // 候选口（缺省＝既有导出常量）
   readNode = async () => null,
   preferNodes,
@@ -327,7 +328,11 @@ export function createPortObserver({
       const selection = sitePorts?.status(port);
       const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
       const shared = pool.exitSharedWithOtherAccount(port, accountUid);
+      const queued = candidateSet.has(port)
+        ? pool.queued?.(port)
+        : source && sitePorts?.queued(source, port);
       const view = buildPortView({
+        queued,
         port,
         rows,
         allRows,
@@ -360,15 +365,15 @@ export function createPortObserver({
     return {
       asOf: now,
       // PT01=C / R-26：Pixiv 候选口独立分组，其他组含指定的 Y/D 端口及已有观测的其他出口。
-      pixiv: [...candidateSet].sort((a, b) => a - b).map(build),
+      pixiv: [...candidateSet].sort((a, b) => a - b).map(port => build(port)),
       ...(sitePorts && { sources, draft: build(null) }),
       other: routes ? routes.map(({ port, source }) => ({ ...build(port, source), source }))
-        : [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(build),
+        : [...otherPorts].filter((p) => !candidateSet.has(p)).sort((a, b) => a - b).map(port => build(port)),
     };
   }
 
   // GET /api/dashboard/runtime（134/263/268 只读视图）：全局请求计数＋调度异常＋缓存健康。
-  function runtimeView({ now = clock() } = {}) {
+  async function runtimeView({ now = clock() } = {}) {
     const { allRows: rows } = run.view();
     const taskStates = repository.countTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable']);
     return buildRuntimeView({
@@ -376,7 +381,8 @@ export function createPortObserver({
       runStart,
       now,
       taskStates,
-      cacheStats: cacheStats(),
+      cover: coverStats?.(),
+      cacheStats: await cacheStats(),
     });
   }
 

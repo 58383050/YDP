@@ -57,7 +57,7 @@ test('2 无新增搜索模块', async ({ page }) => {
   const inputs = await page.locator('[data-testid="waterfall-page"] input, [data-testid="waterfall-page"] [role="searchbox"]').count();
   expect(inputs).toBe(0); // 无搜索输入构件（黑名单输入在模态内，未开不存在）
   // 乙段生产链锚点：来源/ID 展示位（seq 668 沿用旧版位）＋hover「打开」＋右键「打开原站页面」
-  await expect(page.getByTestId('card-source').first()).toHaveText('Y 100');
+  await expect(page.getByTestId('card-source').first()).toHaveText('Y');
   await page.addInitScript(() => {
     window.__opens = [];
     window.open = (...args) => {
@@ -249,20 +249,20 @@ test('B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gains
   await expect(card.getByTestId('card-cover')).toHaveCSS('border-radius', '4px');
   await expect(card.getByTestId('card-cover')).toHaveCSS('background-color', 'rgb(220, 220, 220)'); // gainsboro
   // 遮罩构件两支（L66）：.posts-image-type 暗=rgba(0,0,0,.4) / .theme--light=rgba(255,255,255,.4)；
-  // .posts-image-wh（状态角标）原件无 light 覆写 → 两主题均暗遮罩。
+  // 左上角 .dl-badge 在两种主题下沿用相同的状态色。
   const sourceTag = page.getByTestId('card-source').first();
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.4)'); // 默认 light 主题
   ids.updateLocalOwnership(1); // 卡片进视图后经下载事件原地更新状态
   const badge = page.locator('[data-testid="card-status"][data-status="downloaded"]').first();
-  await expect(badge).toHaveCSS('background-color', 'rgb(76, 175, 80)'); // R-16 成功绿
-  await expect(badge).toHaveText('已保存');
+  await expect(badge).toHaveCSS('background-color', 'rgb(31, 122, 77)'); // R-16 成功绿
+  await expect(badge).toHaveText('✔ 已保存');
   const deleted = page.locator('[data-testid="card-status"][data-status="deleted"]').first();
   await expect(deleted).toHaveText('图片已删除');
   // 真实切到暗色主题（顶栏第四项入口，theme.spec.js 先例）：
   // 来源位取暗分支，状态角标不变（原件无 light 覆写）
   await ensureTheme(page, true);
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
-  await expect(badge).toHaveCSS('background-color', 'rgb(76, 175, 80)');
+  await expect(badge).toHaveCSS('background-color', 'rgb(31, 122, 77)');
   await ensureTheme(page, false);
   await expect(sourceTag).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.4)');
   // 悬停显隐（L66 .posts-image-actions）：默认不可见，hover 后可见

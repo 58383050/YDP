@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadSfc, renderSfc, byTestId } from '../web/_notification-sfc.js';
+import * as external from '../../../src/web/waterfall/external-links.js';
+import { displaySourceRow } from '../../../src/web/waterfall/source-display.js';
+import { hdUrlOf, scaleStyleOf } from '../../../src/web/waterfall/preview-model.js';
+import { downloadIcon, tableSplitIcon } from '../../../src/web/material-icons.js';
+
+const card = { workId: 7, displaySource: 'P', displayRowIndex: 0,
+  sources: [{ source: 'P', sourcePid: '21', originUrl: 'https://i.pximg.net/abc.jpg' }],
+  tags: ['sky','hero','noise','series','circle'], tagTypes: {
+    sky: 'general', hero: 'character', noise: 'faults', series: 'copyright', circle: 'circle',
+  } };
+const artist = { name: 'local', accounts: [
+  { platform: 'P', accountUid: '27', displayName: 'name' },
+  { platform: 'D', displayName: 'wrong', homepageUrl: 'https://danbooru.donmai.us/artists/9' },
+] };
+function toolbar(zoomed) {
+  const options = loadSfc('waterfall/PreviewToolbar.vue', {
+    ...external, displaySourceRow, downloadIcon, tableSplitIcon, translate: () => '',
+    DownloadTierMenu: {}, RotateIcon: {},
+  });
+  return renderSfc(options, { artist, card, index: 0, total: 1, currentMode: 'Original', zoomed });
+}
+
+test('41 详情只出当前平台画师主页，Pixiv 图片域显示站名', () => {
+  const { vm } = toolbar(false);
+  assert.equal(vm.siteName, 'Pixiv');
+  assert.deepEqual(vm.profiles.map(p => [p.name,p.href]), [['name','https://www.pixiv.net/users/27']]);
+});
+test('609 默认展示社团、画师、版权和角色，隐藏普通和缺陷标签', () => {
+  assert.deepEqual(toolbar(false).vm.tagRows.map(r => r.tag), ['circle','series','hero']);
+});
+test('698 查看大图与原始大小共用一个位置', () => {
+  const initial = toolbar(false).tree;
+  assert.equal(byTestId(initial, 'preview-scale-Original').length, 0);
+  assert.equal(byTestId(initial, 'preview-scale-FitToPage')[0].data.attrs.title, '查看大图');
+  const next = toolbar(true).tree;
+  assert.equal(byTestId(next, 'preview-scale-Original')[0].data.attrs.title, '原始大小');
+});
+test('707 加载中复用封面，切图和销毁取消旧请求', async t => {
+  const signals = [];
+  t.mock.method(globalThis, 'fetch', (_, init) => {
+    signals.push(init?.signal);
+    return new Promise(() => {});
+  });
+  const options = loadSfc('waterfall/PreviewImage.vue', { hdUrlOf, scaleStyleOf, coverUrlOf: () => 'blob:cover' });
+  const { vm, tree } = renderSfc(options, { card });
+  t.after(() => { vm.endDrag = () => {}; vm.$destroy(); });
+  assert.equal(byTestId(tree, 'preview-cover')[0]?.data.attrs.src, 'blob:cover');
+  vm.load();
+  assert.equal(signals[0].aborted, true);
+  vm.endDrag = () => {};
+  vm.$destroy();
+  assert.equal(signals[1].aborted, true);
+});

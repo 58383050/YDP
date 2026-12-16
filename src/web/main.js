@@ -17,6 +17,7 @@ import { createSimilaritySession } from './waterfall/similarity-session.js';
 import { createSimilarityEventChannel } from './waterfall/similarity-subscribe.js';
 import { selectedArtistIdsOf } from './waterfall/similarity-model.js';
 import 'vuetify/dist/vuetify.min.css';
+import './shell/actions.css';
 
 Vue.config.productionTip = false;
 

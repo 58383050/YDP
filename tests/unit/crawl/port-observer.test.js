@@ -49,7 +49,7 @@ function makeObserver(repository, overrides = {}) {
   };
 }
 
-test('221 refresh consumes changes without reloading all observations', context => {
+test('221 refresh consumes changes without reloading all observations', async context => {
   const repository = setup(context);
   const { observer } = makeObserver(repository);
   const recorder = observer.taskRecorder({ kind: 'ajax' });
@@ -65,7 +65,7 @@ test('221 refresh consumes changes without reloading all observations', context 
   };
   recorder.done(token, { status: 200 });
   assert.equal(observer.portsView().pixiv[0].run.ok, 1);
-  assert.equal(observer.runtimeView().requests.ok, 1);
+  assert.equal((await observer.runtimeView()).requests.ok, 1);
 });
 
 test('221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据）', (t) => {
@@ -136,7 +136,7 @@ test('221/233 portsView：事件列表本次运行倒序；publish 经 record �
   assert.deepEqual(view.other.map((item) => item.source), ['D', 'Y']);
 });
 
-test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面', (t) => {
+test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面', async (t) => {
   const repository = setup(t);
   // 真实落两条任务行（queued/running）验计数来源（round_id 非空：任务必属一轮）
   const round = repository.createRound({ batchId: 'batch-rt-1', kind: 'incremental', startedAt: 1700000000000 });
@@ -147,7 +147,7 @@ test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存�
   const { observer } = makeObserver(repository, {
     cacheStats: () => { cacheCalls += 1; return { entries: 3, unreadable: 0 }; },
   });
-  const view = observer.runtimeView();
+  const view = (await observer.runtimeView());
   assert.equal(view.scheduling.queued, 1);
   assert.equal(view.scheduling.running, 1);
   assert.equal(view.scheduling.failedRetryable, 0);
@@ -239,7 +239,7 @@ test('E11 出口登记：非法段值/IANA 特殊用途段全表都不登记（�
   assert.deepEqual(view.pixiv.map((v) => v.status), candidates.map(() => 'pending'));
 });
 
-test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限）', (t) => {
+test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限）', async (t) => {
   const repository = setup(t);
   const runStart = 1700000000000;
   const now = runStart + 600000;
@@ -253,5 +253,5 @@ test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件�
   const v = view.pixiv.find((p) => p.port === 7911);
   assert.equal(v.run.ok, 5001, '本次运行累计不得被截断');
   assert.equal(v.events.length, 5001, '已记录且可读取的本运行事件全部可查');
-  assert.equal(observer.runtimeView({ now }).requests.ok, 5001, '运行状态全局计数同口径');
+  assert.equal((await observer.runtimeView({ now })).requests.ok, 5001, '运行状态全局计数同口径');
 });

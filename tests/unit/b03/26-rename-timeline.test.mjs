@@ -42,10 +42,11 @@ test('26 悬停仍只给名称：曾用名＋其他平台名，不含时间字�
   renameArtist(repo, artistId, '新名');
   seedBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: 'P站名' });
 
+  repo.addName({ artistId, name: '别名', kind: 'alias', source: 'manual' });
   const hover = hoverNames(repo, artistId);
-  assert.deepEqual(hover, { formerNames: ['旧名'], platformNames: ['P站名'] });
+  assert.deepEqual(hover, { formerNames: ['旧名'], aliases: ['别名'], platformNames: ['P站名'] });
   // 反向断言：悬停载荷里没有任何时间/证据字段（G-CAND-31 原文限定）
-  assert.deepEqual(Object.keys(hover).sort(), ['formerNames', 'platformNames']);
+  assert.deepEqual(Object.keys(hover).sort(), ['aliases', 'formerNames', 'platformNames']);
 });
 
 test('26 别名没有改名审计时时间为未知（null），不补造时间', (t) => {

@@ -1,3 +1,4 @@
+import { rankOf } from './port-arbitration.js';
 import { LIMITS } from './limits.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
@@ -15,10 +16,12 @@ function wake(key, lane) {
     if (!lane.pending.length) lane.timer.unref?.();
     return;
   }
-  const start = lane.pending.shift();
-  if (!start) return lanes.delete(key);
+  if (!lane.pending.length) return lanes.delete(key);
+  const first = lane.pending.reduce((best, item) =>
+    rankOf(item.route?.tier) < rankOf(best.route?.tier) ? item : best);
+  lane.pending.splice(lane.pending.indexOf(first), 1);
   lane.next = nextAjaxStart(Date.now());
-  start();
+  first.start();
   wake(key, lane);
 }
 
@@ -33,7 +36,7 @@ export function schedulePixivAjax(url, egress, send) {
     lanes.set(key, lane);
   }
   return new Promise(resolve => {
-    lane.pending.push(() => resolve(send()));
+    lane.pending.push({ route, start: () => resolve(send()) });
     if (lane.timer) lane.timer.ref?.();
     else wake(key, lane);
   });

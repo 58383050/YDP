@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSfc, renderSfc, byTestId } from '../web/_notification-sfc.js';
+import { loadSfc, renderSfc, byTestId, componentsOf } from '../web/_notification-sfc.js';
 import { downloadIcon, tableSplitIcon } from '../../../src/web/material-icons.js';
 import * as externalLinks from '../../../src/web/waterfall/external-links.js';
 import { submitDownload, submitRedownload } from '../../../src/web/waterfall/download-actions.js';
@@ -53,7 +53,7 @@ test('907 卡片右键菜单只对已拥有作品渲染重下入口，并传出�
   assert.equal(byTestId(missing.tree, 'ctx-redownload').length, 0);
 });
 
-test('907 详情工具条只对已拥有作品渲染重下入口，点击发出重下意图', () => {
+test('907 详情页已拥有与未拥有都只保留档位下载菜单', () => {
   const options = loadSfc('waterfall/PreviewToolbar.vue', {
     DownloadTierMenu, RotateIcon, downloadIcon, tableSplitIcon, ...externalLinks,
     displaySourceRow: () => ({ sourcePid: '907' }), translate: (tag) => tag,
@@ -64,13 +64,8 @@ test('907 详情工具条只对已拥有作品渲染重下入口，点击发出�
     total: 1,
     currentMode: 'FitToPage',
   });
-  const emitted = [];
-  owned.vm.$on('redownload', () => emitted.push('redownload'));
-  const button = byTestId(owned.tree, 'preview-redownload');
-  assert.equal(button.length, 1);
-  button[0].data.on.click({ stopPropagation() {} });
-  assert.deepEqual(emitted, ['redownload']);
-
+  assert.equal(byTestId(owned.tree, 'preview-redownload').length, 0);
+  assert.equal(componentsOf(owned.tree, 'DownloadTierMenu').length, 1);
   const missing = renderSfc(options, {
     card: { workId: 907, relPath: null, tags: [] },
     index: 0,

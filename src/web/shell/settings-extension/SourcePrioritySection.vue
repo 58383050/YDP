@@ -10,7 +10,7 @@
         <ol>
           <li v-for="(source, index) in draft[dimension]" :key="source"
             :data-source="source" @dragover.prevent @drop.prevent="drop(dimension, index)">
-            <button v-if="movable.includes(source)" type="button" class="extension-button"
+            <button v-if="dimension !== 'tag' && movable.includes(source)" type="button" class="extension-button"
               :aria-label="source + '，第 ' + (index + 1) + ' 位，按上下方向键调整'"
               :draggable="!saving" :disabled="saving"
               @dragstart="startDrag($event, dimension, source)" @dragend="drag = null"
@@ -40,7 +40,7 @@ const SAVING_WARNING = Object.freeze({ message: '正在保存来源优先级，�
 const DIRTY_WARNING = Object.freeze({
   message: '来源优先级有未保存的更改。继续离开会保留草稿，可回来保存或取消。', canContinue: true,
 });
-const LABELS = Object.freeze({ image: '图片展示来源', name: '画师名称来源', tag: '作品标签来源' });
+const LABELS = Object.freeze({ image: '图片展示来源', name: '画师名称来源', tag: '作品标签来源（已保存，分类站优先，组内跟随图片）' });
 const SAVE_ERRORS = Object.freeze({
   missing_base_source: '缺少固定来源',
   irreversible_subsequence: '固定来源的相对次序已改变',

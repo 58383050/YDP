@@ -193,9 +193,12 @@ test('699 下载只作用于当前所看图片：不前进、不关闭、如实�
   await page.getByTestId('preview-download').hover();
   await expect(page.getByTestId('preview-download-menu')).toBeVisible();
   await expect(page.getByTestId('preview-download-menu').getByRole('button')).toHaveText(['2', '3', '4', '5']);
+  await page.route('**/api/download/request', route => route.fulfill({ json: { created: true } }));
+  const request = page.waitForRequest('**/api/download/request');
   await page.getByTestId('preview-download-5').click();
-
-  await expect(page.getByTestId('preview-notice')).toContainText('档位 5');
+  expect((await request).postDataJSON()).toMatchObject({ workId: ids.workIds[1], tier: 5, force: true });
+  await expect(page.getByTestId('operation-notice')).toHaveText('开始下载');
+  await expect(page.getByTestId('operation-notice')).toBeHidden({ timeout: 1800 });
   expect(await indexText(page)).toBe(before);
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
 });

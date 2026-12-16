@@ -23,3 +23,24 @@ test('747 blocked Y leaves D background cover runnable at concurrency one', asyn
   finally { hold.resolve(); await turn(); }
   assert.equal(g.busyCount(), 0);
 });
+
+test('747 非 P 站不再被封面队列限制为两路', async () => {
+  const hold = Promise.withResolvers();
+  const seen = [];
+  const generator = createCoverGenerator({
+    cache: { has: () => false, read: () => null },
+    factsOf: workId => ({ artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    priority: { pick: () => 'Y' },
+    clients: () => ({ async fetchPosts({ tags }) {
+      seen.push(tags);
+      await hold.promise;
+      return { ok: false, outcome: 'http_404' };
+    } }),
+  });
+  generator.schedule({ rest: [1, 2, 3, 4].map(workId => ({ workId })) });
+  await turn();
+  hold.resolve();
+  assert.deepEqual(seen, ['id:1', 'id:2', 'id:3', 'id:4']);
+  await turn();
+  assert.equal(generator.busyCount(), 0);
+});

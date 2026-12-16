@@ -35,14 +35,14 @@ test('704 已取得即复用：第二次取图不再触上游，返回同一结�
   assert.equal(second, first, '命中返回已缓存结果本身');
 });
 
-test('694 预取在途时真实取图立即走详情取图，不等普通预取', async () => {
+test('694 预取在途时真实取图共享同一次传输', async () => {
   const src = source();
   const cache = createPreviewCache({ fetchPreview: src.fetchPreview });
 
   const returned = cache.prefetch({ workId: 7, pageKey: 'p0' });
   assert.equal(returned, undefined, '预取不暴露结果（调用方不等待）');
-  await cache.get({ workId: 7, pageKey: 'p0' }); // 详情立即取图，不继续等普通队列
-  assert.equal(src.calls(), 2);
+  await cache.get({ workId: 7, pageKey: 'p0' });
+  assert.equal(src.calls(), 1);
 });
 
 test('694 预取失败不产生可见状态、不入缓存，下次真实取图重试', async () => {

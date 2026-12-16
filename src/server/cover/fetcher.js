@@ -72,7 +72,10 @@ export function createCoverFetcher({
           ...(options.gatePort != null ? { retryPort: options.gatePort } : {}),
         };
       }
-      onWaiter?.((tier) => handle.setTier?.(tier));
+      onWaiter?.((tier) => {
+        poolTier = tier;
+        handle.setTier?.(tier);
+      });
       let grant;
       try {
         grant = await handle.wait;
@@ -85,7 +88,7 @@ export function createCoverFetcher({
       try {
         accountUid = grant.accountUid ?? accountUid;
         const credentials = grant.cookies || accountUid !== identity.accountUid ? { cookies: grant.cookies, accountUid } : identity;
-        result = await fn({ kind: 'port', port: grant.port }, credentials);
+        result = await fn({ kind: 'port', port: grant.port, get tier() { return poolTier; } }, credentials);
       } catch (error) {
         result = { ok: false, outcome: 'error', error };
       }
@@ -236,9 +239,11 @@ export function createCoverFetcher({
           retryAfter: resolved.retryAfter, skipFailure: resolved.outcome == null,
         };
       };
+      if (!pSession) onWaiter?.(tier => { poolTier = tier; });
+      const tierOf = () => poolTier;
       const resolved = pSession
         ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
-        : await runSite(row.source, resolve, 'catalog', undefined, { phase: 'metadata', variant });
+        : await runSite(row.source, resolve, 'catalog', undefined, { phase: 'metadata', variant, tierOf });
       const transfer = (url, phase, observeTimeout) => {
         const send = egress => transferImage(url, {
           binary: true,
@@ -251,7 +256,7 @@ export function createCoverFetcher({
         }, observeTimeout);
         return pSession
           ? withPool(poolTier, resolved, send, onWaiter, gatePort, false)
-          : runSite(row.source, send, 'cover', undefined, { phase, variant });
+          : runSite(row.source, send, 'cover', undefined, { phase, variant, tierOf });
       };
       const attempt = resolved.ok ? await supplyRemoteCover(resolved, transfer, variant) : resolved;
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);

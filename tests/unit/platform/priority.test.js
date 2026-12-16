@@ -19,12 +19,12 @@ function freshDb(t) {
   return db;
 }
 
-test('1036 (3)/1091 (1) 种子序表方向：图片与标签 Y>P>D、名称 Y>D>P（三序列独立存在）', (t) => {
+test('1036 (3)/1091 (1) 种子序表方向：图片 Y>P>D、标签与名称 Y>D>P', (t) => {
   const db = freshDb(t);
   const resolver = createPriorityResolver(db);
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P']);
 });
 
 test('76 (1) 新来源登记默认三条序列队尾；1090 门控状态 pending_verification', (t) => {
@@ -33,7 +33,7 @@ test('76 (1) 新来源登记默认三条序列队尾；1090 门控状态 pending
   resolver.registerNewSource('X', { now: 1 });
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D', 'X']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P', 'X']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D', 'X']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P', 'X']);
   const row = db.prepare('SELECT state FROM source_adapter WHERE source = ?').get('X');
   assert.equal(row.state, 'pending_verification');
 });
@@ -45,7 +45,7 @@ test('76 (2)/1091 (1) 各维独立调序互不联动：只改名称序，图片/
   resolver.reorder('name', ['Y', 'X', 'D', 'P']); // X 可插入原有来源之间
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'X', 'D', 'P']);
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D', 'X'], '图片维不受名称维调序影响');
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D', 'X'], '标签维不受名称维调序影响');
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P', 'X'], '标签维不受名称维调序影响');
 });
 
 test('76 (3)/1091 (2) 旧三源不可逆序：违反相对次序的配置被拒绝、落盘不变', (t) => {
@@ -53,11 +53,11 @@ test('76 (3)/1091 (2) 旧三源不可逆序：违反相对次序的配置被拒�
   const resolver = createPriorityResolver(db);
   assert.throws(() => resolver.reorder('image', ['P', 'Y', 'D']), /irreversible_subsequence/);
   assert.throws(() => resolver.reorder('name', ['P', 'Y', 'D']), /irreversible_subsequence/);
-  assert.throws(() => resolver.reorder('tag', ['Y', 'D', 'P']), /irreversible_subsequence/);
+  assert.throws(() => resolver.reorder('tag', ['Y', 'D', 'P']), /derived_tag_order/);
   // 判据＝落盘生效序列：拒绝后落盘不变
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P']);
 });
 
 test('1091 (4)/76 (4) 可选枚举只含已验收源：K（pending_verification）不冒充可用', (t) => {
@@ -71,7 +71,7 @@ test('610 (1)/611 pick：按维序取当前有效最高源，不作跨源混合'
   const resolver = createPriorityResolver(db);
   // 标签维 Y>P>D：三源全有→Y；缺 Y→P；缺 Y 与 P→D
   assert.equal(resolver.pick('tag', (s) => ['Y', 'D', 'P'].includes(s)), 'Y');
-  assert.equal(resolver.pick('tag', (s) => ['D', 'P'].includes(s)), 'P');
+  assert.equal(resolver.pick('tag', (s) => ['D', 'P'].includes(s)), 'D');
   assert.equal(resolver.pick('tag', (s) => ['D'].includes(s)), 'D');
   assert.equal(resolver.pick('tag', () => false), null);
   // 图片按自身序表选择（1036 (1)）

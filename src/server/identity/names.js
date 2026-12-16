@@ -163,17 +163,16 @@ export function restoreAlias(repo, nameId) {
 
 // 564：悬停显示全部曾用名与其他平台名；曾用名取自别名表，平台名取自绑定表；空值不入结果。
 export function hoverNames(repo, artistId, accounts = repo.listAccounts(artistId)) {
-  const formerNames = repo
-    .listNames(artistId)
-    .filter((n) => n.kind === 'former' && !n.is_falsified)
-    .map((n) => n.name);
+  const active = repo.listNames(artistId).filter(n => !n.is_falsified);
+  const formerNames = active.filter(n => n.kind === 'former').map(n => n.name);
+  const aliases = active.filter(n => n.kind === 'alias').map(n => n.name);
   const platformNames = [];
   for (const account of accounts) {
     if (account.display_name && !platformNames.includes(account.display_name)) {
       platformNames.push(account.display_name);
     }
   }
-  return { formerNames, platformNames };
+  return { formerNames, aliases: aliases.filter(name => !platformNames.includes(name)), platformNames };
 }
 
 // 26/72：名称历史读面（曾用名＋别名），带持久改名时间与证伪状态。

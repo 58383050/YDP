@@ -23,7 +23,7 @@ test('76 三条序列的既有 P/Y/D 次序与规则一致', (t) => {
   const resolver = createPriorityResolver(freshDb(t));
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P']);
 });
 
 test('76 新来源默认三条队尾；可分别插入各维，旧三源子序列不可逆序', (t) => {
@@ -31,16 +31,15 @@ test('76 新来源默认三条队尾；可分别插入各维，旧三源子序�
   resolver.registerNewSource('X');
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'P', 'D', 'X']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P', 'X']);
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'D', 'X']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'P', 'X']);
 
   resolver.reorder('image', ['Y', 'X', 'P', 'D']);
-  resolver.reorder('tag', ['Y', 'P', 'X', 'D']);
   assert.deepEqual(resolver.orderFor('image'), ['Y', 'X', 'P', 'D']);
   assert.deepEqual(resolver.orderFor('name'), ['Y', 'D', 'P', 'X'], '各维独立，不联动');
-  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'P', 'X', 'D']);
+  assert.deepEqual(resolver.orderFor('tag'), ['Y', 'D', 'X', 'P']);
 
   assert.throws(() => resolver.reorder('image', ['P', 'Y', 'D', 'X']), /irreversible_subsequence/);
-  assert.throws(() => resolver.reorder('tag', ['D', 'Y', 'P', 'X']), /irreversible_subsequence/);
+  assert.throws(() => resolver.reorder('tag', ['D', 'Y', 'P', 'X']), /derived_tag_order/);
   assert.throws(() => resolver.reorder('name', ['P', 'Y', 'D', 'X']), /irreversible_subsequence/);
 });
 

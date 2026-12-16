@@ -22,7 +22,7 @@
         v-show="toolbarVisible"
         :card="card"
         :artist="artist"
-        @view-artist="viewArtist"
+        :zoomed="scaleOn"
         :index="index"
         :total="cards.length"
         :current-mode="scaleMode"
@@ -31,7 +31,6 @@
         @rotate="dispatch('rotate')"
         @close="dispatch('close')"
         @download="dispatch('download', $event)"
-        @redownload="dispatch('redownload')"
       />
       <!-- 侧边上一张/下一张（原件 :9683/:9686 的 .poa_left_center/.poa_right_center 同层构件；
            显式点击动作，不套键/轮前导门） -->
@@ -46,13 +45,12 @@
 </template>
 
 <script>
-import { getWaterfallUi, setViewingArtist } from '../shell/store.js';
 import PreviewImage from './PreviewImage.vue';
 import PreviewToolbar from './PreviewToolbar.vue';
 import { resolveKey } from '../shell/hotkeys.js';
 import { rotationOf, rotate90, resetAngle } from './rotation-model.js';
 import { stepOf, keyIntent, canNavigate, downloadRequest } from './preview-model.js';
-import { submitDownload, submitRedownload } from './download-actions.js';
+import { submitDownload } from './download-actions.js';
 import tokens from '../shell/tokens.json';
 
 // 前导门窗口（原件 :9535 onWheel／:9556 onKeyup 各自 debounce(...,500,true)）。
@@ -97,7 +95,7 @@ export default {
         '--pv-bg': c.background, // L66 .img_detail_cont：#212121 / .theme--light：#fff
         '--pv-text': c.text,
         '--pt-btn-bg': this.$vuetify.theme.dark ? tokens.waterfall.previewButtonBackgroundDark : c.accent,
-        '--pt-btn-text': this.$vuetify.theme.dark ? c.text : c.primary,
+        '--pt-btn-text': this.$vuetify.theme.dark ? c.text : tokens.waterfall.actionButtonText,
         '--pt-text': c.text,
         '--pt-gap': `${tokens.layout.gapPx}px`,
         '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
@@ -131,11 +129,6 @@ export default {
     this.leaveDetail(this.card);
   },
   methods: {
-    viewArtist() {
-      getWaterfallUi().societyId = null;
-      setViewingArtist(this.artist.artistId);
-      this.dispatch('close');
-    },
     // 意图分派唯一入口：键/滚轮/工具条/图像点击都汇到这里（守卫与门只在两条通道入口各判一次）。
     dispatch(intent, payload) {
       switch (intent) {
@@ -166,8 +159,6 @@ export default {
         case 'download':
           this.onDownload(payload);
           return;
-        case 'redownload':
-          this.onRedownload();
       }
     },
     step(dir) {
@@ -179,16 +170,13 @@ export default {
       this.notice = '';
       // 切图不改缩放态（原件 showNextPost 不动 imgScaleState）：FitToPage 放大态切图后仍可继续导航，
       // Original 放大态仍按 canNavigate 拦下（seq 698）。
-      this.prefetchNext();
+      this.$nextTick(this.prefetchNext);
     },
     async onDownload(tier) {
-      const req = downloadRequest(this.card, tier, rotationOf);
-      const outcome = await submitDownload(req);
-      this.notice = outcome.notice; // 699：不前进、不关闭、如实回执
-    },
-    async onRedownload() {
-      const outcome = await submitRedownload(this.card?.relPath);
-      this.notice = outcome.notice;
+      const card = this.card;
+      const req = downloadRequest(card, tier, rotationOf);
+      const outcome = await submitDownload({ ...req, force: true });
+      if (this.card === card) this.notice = outcome.notice;
     },
     leaveDetail(card) {
       if (!card) return;

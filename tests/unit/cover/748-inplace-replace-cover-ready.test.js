@@ -88,9 +88,9 @@ test('748 F06 SSE 重连 open 派发 reconnect 通知已挂载占位卡单次补
     .match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace(/^import .*$/gm, '')
     .replace('export default', 'return');
-  const { fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
-  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', cardSrc)(
-    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged,
+  const { bindCover, fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
+  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', 'bindCover', cardSrc)(
+    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged, bindCover,
   );
 
   let ready = false;
@@ -143,9 +143,9 @@ test('748 F06 在途 GET 尚未结束时收到重连或 COVER_READY，旧请求�
     .match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace(/^import .*$/gm, '')
     .replace('export default', 'return');
-  const { fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
-  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', cardSrc)(
-    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged,
+  const { bindCover, fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
+  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', 'bindCover', cardSrc)(
+    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged, bindCover,
   );
 
   let endFirst;

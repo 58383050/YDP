@@ -23,35 +23,22 @@ test('94(1) 新释放槽优先当前等待的高清预览（即便正式下载�
   for (const g of fill.slice(1)) g.release();
 });
 
-test('94(2) 正式下载防饿死：等待过阈值后收敛获得新释放槽（[选择]3 内置常数）', async () => {
+test('94(2) 长等待下载仍按当前详情、预取、可见封面、下载、后台顺序竞争', async () => {
   const clock = fakeClock();
   const pool = createPortPool({ now: clock.now });
   pool.setQualification(7911, FULL);
   const fill = [];
   for (let i = 0; i < 3; i++) fill.push(await granted(pool.acquire(image())));
-  const dl = pool.acquire(image({ category: 'original', tier: 'download' }));
-  // 连续浏览/反复打开高清：预览先入队、新释放槽持续被预览抢先（rank 1 < download 2）
-  clock.advance(1000);
-  const pv1 = pool.acquire(image({ category: 'preview', tier: 'preview' }));
+  const order = [];
+  const queued = ['background', 'download', 'preview', 'prefetch', 'detail'].map(tier =>
+    pool.acquire(image({ tier })).wait.then(grant => {
+      order.push(tier);
+      grant.release();
+    }));
+  clock.advance(31000);
   fill[0].release();
-  const g1 = await pv1.wait;
-  clock.advance(1000);
-  const pv2 = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  g1.release();
-  const g2 = await pv2.wait;
-  clock.advance(1000);
-  const pv3 = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  g2.release();
-  const g3 = await pv3.wait;
-  // 累计等待 31000 ≥ 阈值 30000：下一个新释放槽必须给下载（连续高清不再抢占）
-  clock.advance(28000);
-  const pv4 = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  g3.release();
-  const dlGrant = await dl.wait;
-  assert.equal(dlGrant.port, 7911);
-  dlGrant.release();
-  // 预览不丢失：下载收口后照常获得
-  (await pv4.wait).release();
+  await Promise.all(queued);
+  assert.deepEqual(order, ['detail', 'prefetch', 'preview', 'download', 'background']);
   fill[1].release();
   fill[2].release();
 });
@@ -101,7 +88,7 @@ test('94(4) 只仲裁新释放槽：在途传输不被新任务强制中止', as
   g3.release();
 });
 
-test('94(5) [选择]3：阈值是实现内置常数，不接受配置注入', async () => {
+test('94(5) 固定优先顺序，不接受外部参数改变仲裁', async () => {
   const clock = fakeClock();
   const tuned = createPortPool({ now: clock.now, fairnessMs: 1, reservationSlots: 9 });
   tuned.setQualification(7911, FULL);

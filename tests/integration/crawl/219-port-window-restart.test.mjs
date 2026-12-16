@@ -77,7 +77,7 @@ test('219 retains the last reliable five-minute counts across a same-database re
   }
 });
 
-test('219 keeps a covered zero window after a newer run with insufficient coverage', (t) => {
+test('219 keeps a covered zero window after a newer run with insufficient coverage', async (t) => {
   const db = openDatabase(':memory:');
   t.after(() => db.close());
   migrate(db);
@@ -106,12 +106,12 @@ test('219 keeps a covered zero window after a newer run with insufficient covera
   assert.deepEqual(view.lastReliableWindow, {
     asOf: zeroAt, ok: 0, clientError: 0, serverError: 0, rateLimited: 0, networkError: 0,
   });
-  assert.equal(restarted.runtimeView().requests.ok, 0);
+  assert.equal((await restarted.runtimeView()).requests.ok, 0);
   assert.deepEqual(restarted.portsView().pixiv[0].lastReliableWindow, view.lastReliableWindow);
   assert.equal(scan.mock.callCount(), 3, 'one history scan per observer, independent of read frequency');
 });
 
-test('220 excludes unmarked legacy requests and exits after the clock moves backwards', (t) => {
+test('220 excludes unmarked legacy requests and exits after the clock moves backwards', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-port-clock-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const file = path.join(dir, 'r275.db');
@@ -135,7 +135,7 @@ test('220 excludes unmarked legacy requests and exits after the clock moves back
     const observer = createPortObserver({ repository, pool: createPortPool(), candidates: [7911], clock: () => now });
     now += 70_000;
     const [port] = observer.portsView().pixiv;
-    assert.deepEqual([port.run.ok, port.events.length, port.states.pixivState, observer.runtimeView().requests.ok], [0, 0, 'unknown', 0]);
+    assert.deepEqual([port.run.ok, port.events.length, port.states.pixivState, (await observer.runtimeView()).requests.ok], [0, 0, 'unknown', 0]);
     assert.equal(port.exit, null);
     assert.deepEqual([port.nodeRef, port.nodeStale, port.lastUpdateAt], ['old-node', true, oldTime]);
     assert.equal(port.lastReliableWindow, null);

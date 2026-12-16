@@ -28,12 +28,12 @@ const entry = (extra = {}) => ({
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-test('507 名称元素可聚焦（tabindex="0"），title 与 aria-label 仍是完整真实名称', () => {
+test('507 名称元素可聚焦（tabindex="0"），aria-label 保留完整名且无延迟的原生提示已移除', () => {
   const { tree } = renderB03Sfc(options(), { entry: entry() });
   const [name] = byTestId(tree, 'artist-name-a1');
   assert.equal(name.data.attrs.tabindex, '0');
   assert.equal(name.data.attrs['aria-label'], LONG);
-  assert.equal(name.data.attrs.title, LONG);
+  assert.equal(name.data.attrs.title, undefined);
 });
 
 test('507 无悬停路径：键盘聚焦行内显示完整名气泡，失焦即隐藏', () => {
@@ -84,4 +84,14 @@ test('507 单行省略仍是样式事实：名称区域 nowrap + 尾部省略，
   assert.match(name, /white-space:\s*nowrap/);
   assert.match(name, /text-overflow:\s*ellipsis/);
   assert.match(name, /overflow:\s*hidden/);
+});
+
+test('26 悬停当帧可见别名，移开即隐藏，主行无抓取日期和别名按钮', () => {
+  const { vm, tree } = renderB03Sfc(options(), { entry: entry({ formerNames: ['旧名'], platformNames: ['别称'] }) });
+  const [name] = byTestId(tree, 'artist-name-a1');
+  name.data.on.mouseenter();
+  assert.match(textOf(byTestId(vm._render(), 'artist-name-full')[0]), /旧名、别称/);
+  name.data.on.mouseleave();
+  assert.equal(byTestId(vm._render(), 'artist-name-full').length, 0);
+  for (const id of ['fetch-date-a1', 'name-history-a1']) assert.equal(byTestId(tree, id).length, 0);
 });

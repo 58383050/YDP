@@ -1,7 +1,7 @@
 <template>
   <div class="pm__grid" :data-site="source">
     <PortCard v-for="view in cards" :key="keyOf(view)" :view="view"
-      :account-managed="['P', 'D', 'Y'].includes(source || view.source)"
+      :account-source="source || view.source"
       :expanded="expanded.includes(keyOf(view))" @toggle="toggle(keyOf(view))"
       @contextmenu.native.prevent="showMenu($event, view)" />
     <v-menu v-if="menu" :value="true" absolute :position-x="menu.x" :position-y="menu.y"
@@ -12,13 +12,13 @@
         </v-list-item>
       </v-list>
     </v-menu>
-    <PortCard v-if="editing" :view="{ ...draft, source }" :account-managed="false" :expanded="false">
+    <PortCard v-if="editing" :view="{ ...draft, source }" :expanded="false">
       <form slot="editor" @submit.prevent="save('POST', port)">
         <input ref="number" v-model.number="port" type="number" min="1" max="65535" required
           aria-label="端口号" placeholder="端口号" @keydown.esc="editing = false" />
-        <button type="submit" :disabled="saving">保存</button>
-        <button v-if="canRestore" type="button" :disabled="saving" @click="save('POST', 0)">恢复直连</button>
-        <button type="button" :disabled="saving" @click="editing = false">取消</button>
+        <button class="yd-action" type="submit" :disabled="saving">保存</button>
+        <button class="yd-action" v-if="canRestore" type="button" :disabled="saving" @click="save('POST', 0)">恢复直连</button>
+        <button class="yd-action" type="button" :disabled="saving" @click="editing = false">取消</button>
       </form>
     </PortCard>
     <button v-else-if="draft" class="add" type="button" aria-label="添加端口" @click="add">+</button>
@@ -28,7 +28,7 @@
 
 <script>
 import PortCard from './PortCard.vue';
-import { defaultsToDirect } from '../../shared/site-egress.js';
+import { defaultsToDirect, sitePortKey } from '../../shared/site-egress.js';
 import { getPanelUi, togglePortExpanded } from '../shell/store.js';
 
 export default {
@@ -48,7 +48,7 @@ export default {
   beforeDestroy() { window.removeEventListener('keydown', this.dismiss, true); },
   methods: {
     toggle: togglePortExpanded,
-    keyOf(view) { return [0, 7897].includes(view.port) ? `${view.source}:${view.port}` : view.port; },
+    keyOf(view) { return [0, 7897].includes(view.port) ? sitePortKey(view.source, view.port) : view.port; },
     add() {
       this.port = '';
       this.error = '';

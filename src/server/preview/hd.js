@@ -138,15 +138,21 @@ export function createHdFetcher({
     return integrityOf(fetched.body, { origin: 'remote', source: row.source });
   }
 
+  function pixivRequest(row, pageKey, ctx) {
+    return (egress, _port, cookies) => {
+      const route = egress && { ...egress, get tier() { return ctx.tierOf(); } };
+      return fetchOnEgress(route, row, pageKey, cookies, ctx.auth);
+    };
+  }
+
   async function fetchViaPool(row, pageKey, ctx) {
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
     if (pool == null) return fetchOnEgress(undefined, row, pageKey, undefined, ctx.auth);
     const task = {
-      kind: 'image', category: 'preview', tier: 'background',
+      kind: 'image', category: 'preview', get tier() { return ctx.tierOf(); },
       accountUid: ctx.auth.accountUid, batchCount: 0,
     };
-    const result = await pool.run(task, (egress, _port, cookies) =>
-      fetchOnEgress(egress, row, pageKey, cookies, ctx.auth));
+    const result = await pool.run(task, pixivRequest(row, pageKey, ctx));
     return result.ok ? result.result : failureOf(result);
   }
 
@@ -156,10 +162,9 @@ export function createHdFetcher({
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
     if (detailChannel == null) return fetchViaPool(row, pageKey, ctx);
     const task = {
-      kind: 'ajax', category: 'detail', accountUid: ctx.auth.accountUid, batchCount: 0,
+      accountUid: ctx.auth.accountUid, get tier() { return ctx.tierOf(); },
     };
-    const result = await detailChannel.run(task, (egress, _port, cookies) =>
-      fetchOnEgress(egress, row, pageKey, cookies, ctx.auth), ctx.report);
+    const result = await detailChannel.run(task, pixivRequest(row, pageKey, ctx), ctx.report);
     return result.ok ? result.result : failureOf(result);
   }
 
@@ -178,7 +183,7 @@ export function createHdFetcher({
       .concat(candidates.filter((r) => r.source !== display));
   }
 
-  async function fetchThrough(loader, { workId, pageKey = null, scope = null, report = null }) {
+  async function fetchThrough(loader, tierOf, { workId, pageKey = null, scope = null, report = null }) {
     const facts = factsOf(workId, pageKey);
     if (!facts) return { ok: false, reason: 'not_found' };
     // ① 本地已有当前版可用原图（702）：直接读盘，不触上游。
@@ -208,8 +213,8 @@ export function createHdFetcher({
         if (!previewFallbackPermitted(failure.row, row)) continue;
       }
       const attempt = row.source === 'P'
-        ? await loader(row, facts.pageKey, { auth, report })
-        : await runSite(row.source, route => fetchOnEgress(route, row, facts.pageKey), 'preview');
+        ? await loader(row, facts.pageKey, { auth, report, tierOf })
+        : await runSite(row.source, route => fetchOnEgress(route, row, facts.pageKey), 'preview', undefined, { tierOf });
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return {
@@ -233,12 +238,12 @@ export function createHdFetcher({
     return { ok: false, reason: 'no_source' };
   }
 
-  function fetchPreview(args) {
-    return fetchThrough(fetchViaDetail, args);
+  function fetchPreview(args, tierOf = () => 'detail') {
+    return fetchThrough(fetchViaDetail, tierOf, args);
   }
 
-  function fetchPrefetch(args) {
-    return fetchThrough(fetchViaPool, args);
+  function fetchPrefetch(args, tierOf = () => 'prefetch') {
+    return fetchThrough(fetchViaPool, tierOf, args);
   }
 
   return { fetchPreview, fetchPrefetch };

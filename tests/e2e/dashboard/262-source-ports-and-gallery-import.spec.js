@@ -23,13 +23,18 @@ testWithLibrary('262 / R-26：浏览器显示 D 7907 和 Y 8377', async ({ page,
   await page.goto(`${env.baseUrl}/#/dashboard`);
   const cards = page.getByTestId('port-monitor-other').getByTestId('port-card');
   await expect(cards.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
-  await expect(cards.getByTestId('port-card-status-dual')).toHaveText([/D 当前未知/, /Y 当前未知/]);
+  await expect(cards.getByTestId('port-card-status-dual')).toHaveText([/D 待核验/, /Y 待核验/]);
   await page.getByTestId('port-monitor-other').screenshot({ path: info.outputPath('source-ports.png') });
 });
 
 testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登录与退出', async ({ page, env }, info) => {
   const sessions = new Set();
   const requests = [];
+  let batches = 0;
+  await page.route('**/api/platform/port-accounts', route => {
+    batches++;
+    return route.fulfill({ json: {} });
+  });
   await page.route('**/api/platform/ports/*/account', async (route) => {
     const request = route.request();
     const port = new URL(request.url()).pathname.split('/')[4];
@@ -81,16 +86,20 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     await card.getByRole('button', { name: port === 8377 ? '退出' : '解绑', exact: true }).click();
     await expect(card).toContainText('尚未登录');
   }
+  expect(batches).toBe(1);
   expect(requests).toEqual(ports.flatMap((port) => [['login', String(port)], ['login', String(port)], ['logout', String(port)]]));
 });
 
 testWithLibrary('654 / R-24：首次读取失败后在 7911 卡内重试并登录', async ({ page, env }, info) => {
   const methods = [];
   let signedIn = false;
+  await page.route('**/api/platform/port-accounts', route => {
+    methods.push('GET');
+    return route.fulfill({ status: 503, json: { error: 'temporarily_unavailable' } });
+  });
   await page.route('**/api/platform/ports/7911/account', (route) => {
     const method = route.request().method();
     methods.push(method);
-    if (methods.length === 1) return route.fulfill({ status: 503, json: { error: 'temporarily_unavailable' } });
     if (method === 'POST') {
       if (!route.request().postDataJSON().cookie) return route.fulfill({ json: { status: 'awaiting', flowId: 'retry' } });
       signedIn = true;

@@ -288,7 +288,8 @@ portObserver = createPortObserver({
   preferNodes,
   publish: publishCrawl,
   isolationAccountUid: authorization.isolationAccountUid,
-  cacheStats: () => cacheGovernor.stats(),
+  cacheStats: cacheGovernor.stats,
+  coverStats: coverConnection.queueStats,
 });
 
 // 日志域装配在 wiring/log-domain.js（011 唯一写者＝logs/journal.js）。

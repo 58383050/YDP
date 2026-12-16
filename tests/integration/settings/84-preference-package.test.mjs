@@ -20,7 +20,7 @@ const CHOSEN = {
 const REORDERED = {
   image: ['X', 'Y', 'P', 'D'],
   name: ['Y', 'X', 'D', 'P'],
-  tag: ['Y', 'P', 'X', 'D'],
+  tag: ['Y', 'D', 'X', 'P'],
 };
 
 function environment(t) {

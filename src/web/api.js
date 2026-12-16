@@ -69,6 +69,10 @@ export function requestLogin(platform, { cookie, flowId, signal, proxyPort } = {
   }).then(readOk);
 }
 
+export function fetchPortAccounts() {
+  return fetch('/api/platform/port-accounts', { signal: AbortSignal.timeout(15000) }).then(readOk);
+}
+
 export function fetchAccountPorts() {
   return fetch('/api/platform/ports').then(readOk);
 }
@@ -81,12 +85,13 @@ export function cancelBrowserLogin(flowId, signal) {
   return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { method: 'DELETE', signal }).then(readOk);
 }
 
-export function requestPortAccount(port, method, signal, body) {
+export function requestPortAccount(port, method, signal, body, platform) {
   const payload = body === undefined ? {} : {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   };
-  return fetch(`/api/platform/ports/${port}/account`, { method, signal, ...payload }).then(readOk);
+  const query = platform ? '?' + new URLSearchParams({ platform }) : '';
+  return fetch(`/api/platform/ports/${port}/account${query}`, { method, signal, ...payload }).then(readOk);
 }
 
 // 815/816（M7 接线）：连接 ping——失败明示（reject），不做离线队列。

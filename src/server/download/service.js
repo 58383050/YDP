@@ -139,8 +139,7 @@ export function createDownloadUnitService({
   }
 
   // 726/GM-207：目标路径的归属在准入后一次定下，任务行只存这一个路径，落盘方只按它写。
-  // 走到这里时路径上只可能停着别的版本（同版本的盘上文件已由本地完成拦下，同版本任务已由
-  // findActive 拦下），故盘上文件名与有效任务路径都按「占用」计；路径本就空闲时原名不变。
+  // [选择] 显式重下沿用同页已有路径。改档另存会留下两份图片，普通下载仍按占用事实避让。
   // 708 显式点击入口：请求体只带卡片身份（workId/pageKey/tier/angle）时，
   // 由注入的 resolveCard 定位作品并解析 url；命名与准入同源（downloadFileName）。
   async function resolveCardUnit(card, snapshotVersionId = null) {
@@ -176,6 +175,7 @@ export function createDownloadUnitService({
       workId: card.workId,
       sourcePid: resolved.sourcePid,
       pageKey: card.pageKey,
+      replacePath: resolved.replacePath,
       force: card.force === true,
       pageIndex,
       url: resolved.url,
@@ -195,7 +195,8 @@ export function createDownloadUnitService({
   function request(unitInput) {
     const unit = validate(unitInput);
     const version = selectDownloadVersion({
-      candidates: unit.candidates,
+      // 原位重下保留原图，不选取可能变更扩展名和回落路径的有损替代版。
+      candidates: unit.replacePath ? [] : unit.candidates,
       url: unit.url,
       ext: unit.ext,
       originalSize: unit.originalSize,
@@ -215,7 +216,7 @@ export function createDownloadUnitService({
     }
     const task = repo.createTask({
       ...selected,
-      targetRelPath: freeNameFor(selected.targetRelPath),
+      targetRelPath: selected.replacePath ?? freeNameFor(selected.targetRelPath),
       lossy: version.lossy ? 1 : 0,
       stream: version.stream ? 1 : 0,
       angle: selected.angle ?? 0,

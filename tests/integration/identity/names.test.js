@@ -93,13 +93,15 @@ test('564 悬停显示全部曾用名与其他平台名，无值时不显示空�
   seedBinding(repo, { artistId, platform: 'p', accountUid: 'p-1', displayName: 'P站名' });
   seedBinding(repo, { artistId, platform: 'd', accountUid: 'd-1', displayName: 'D站名' });
 
+  repo.addName({ artistId, name: '笔名', kind: 'alias', source: 'manual' });
   assert.deepEqual(hoverNames(repo, artistId), {
+    aliases: ['笔名'],
     formerNames: ['旧名一', '旧名二'],
     platformNames: ['P站名', 'D站名'],
   });
 
   const emptyArtist = repo.createArtist();
-  assert.deepEqual(hoverNames(repo, emptyArtist), { formerNames: [], platformNames: [] });
+  assert.deepEqual(hoverNames(repo, emptyArtist), { formerNames: [], aliases: [], platformNames: [] });
 });
 
 // R17：两侧共用一份匹配语义（任意位置连续子串、拉丁字母大小写不敏感），各自按 02 的字段范围断言。

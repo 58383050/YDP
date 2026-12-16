@@ -43,7 +43,7 @@
         <select id="account-site" v-model="platform" @change="message = ''">
           <option v-for="site in choices" :key="site.platform" :value="site.platform">{{ site.name }}{{ site.recommended ? '（推荐登录）' : '' }}</option>
         </select>
-        <v-btn text small type="button" :data-testid="'login-' + platform" :disabled="loginBusy[platform] || Boolean(loginFlows[platform])" @click="openSelected">登录</v-btn>
+        <v-btn text type="button" :data-testid="'login-' + platform" :disabled="loginBusy[platform] || Boolean(loginFlows[platform])" @click="openSelected">登录</v-btn>
       </div>
       <div v-for="group in nativeGroups" v-show="group.platform === platform" :key="group.platform" class="account-panel__login-group" :data-testid="'account-login-group-' + group.platform">
 
@@ -334,7 +334,7 @@ export default {
 .account-panel__btn {
   display: inline-flex;
   align-items: center;
-  min-height: 32px; /* 原件 66 行 `.sel_menu_btn{min-height:32px}`（控件高度） */
+  min-height: 36px;
   padding: 6px 10px; /* 原件 63 行 prepareStyle `#enter-masonry{padding:6px 10px}`（按钮构件） */
   font: inherit;
   border: 0;

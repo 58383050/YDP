@@ -21,6 +21,25 @@ async function openDashboard(page) {
   await expect(page.getByTestId('dashboard-page')).toBeVisible();
 }
 
+test('134/218/1098 总览跨页常驻，端口账号合并读取，未打开运行页不请求其数据', async ({ page }) => {
+  const reads = [];
+  page.on('request', request => {
+    if (request.method() === 'GET') reads.push(new URL(request.url()).pathname);
+  });
+  await openDashboard(page);
+  const overview = page.getByTestId('dashboard-overview');
+  await expect(overview).toContainText('托管画师');
+  await expect(overview).toContainText('已完成');
+  await expect(page.getByTestId('port-account').first()).toContainText('尚未登录');
+  expect(reads.filter(path => path === '/api/platform/port-accounts')).toHaveLength(1);
+  expect(reads.some(path => /^\/api\/platform\/ports\/\d+\/account$/.test(path))).toBe(false);
+  expect(reads).not.toContain('/api/dashboard/runtime');
+  await page.getByTestId('dashboard-tab-runtime').click();
+  await expect(page.getByTestId('runtime-run-values')).toBeVisible();
+  await expect(overview).toBeVisible();
+  expect(reads.filter(path => path === '/api/dashboard/runtime')).toHaveLength(1);
+});
+
 test('269/270/271 四内页正式名称与固定顺序：S04 内容区顶部紧凑横向页签', async ({ page }) => {
   await openDashboard(page);
   const tabs = page.getByTestId('dashboard-tabs');
@@ -121,6 +140,12 @@ test('275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常�
     const el = document.querySelector('[data-testid="dashboard-tabs"]');
     return el != null && el.classList.contains('sv-hidden');
   });
+  await expect(tabs).toBeHidden();
+  await expect(page.getByTestId('dashboard-overview')).toBeHidden();
+  expect(await body.evaluate(el => {
+    const parent = el.parentElement;
+    return el.getBoundingClientRect().top - parent.getBoundingClientRect().top - parseFloat(getComputedStyle(parent).paddingTop);
+  })).toBeCloseTo(0);
   // 上滑立即重现
   await body.evaluate((el) => {
     el.scrollTop = 200;
@@ -130,6 +155,7 @@ test('275 页签滚动显隐：下滑隐藏、上滑立即重现、页顶正常�
     return el != null && !el.classList.contains('sv-hidden');
   });
   await expect(tabs).toBeVisible();
+  await expect(page.getByTestId('dashboard-overview')).toBeVisible();
 });
 
 test('252/254/258 壳负向：无独立大标题/副说明/徽标；页签不进顶栏；无手动重试控件', async ({ page }) => {

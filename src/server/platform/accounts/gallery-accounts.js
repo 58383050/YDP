@@ -31,6 +31,24 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       .map(({ status, ...row }) => ({ ...row, enabled: status === 'active' }));
   }
 
+  function portAccounts(source, port) {
+    const sql = `SELECT p.source, p.port, a.accountUid, p.gallery_note AS note,
+      a.loginState AS savedLoginState, a.status='active' AS enabled
+      FROM site_port p JOIN (${select}) a ON a.id=p.gallery_account_id AND a.platform=p.source
+      WHERE p.enabled=1`;
+    const rows = source === undefined ? db.prepare(sql).all()
+      : db.prepare(sql + ' AND p.source=? AND p.port=?').all(source, port);
+    return rows.map(({ source, port, enabled, ...account }) => ({
+        source, port, account: { ...account, enabled: Boolean(enabled), bound: true },
+      }));
+  }
+
+  function savePortNote(platform, port, accountUid, note) {
+    return db.prepare(`UPDATE site_port SET gallery_note=? WHERE source=? AND port=? AND enabled=1
+      AND gallery_account_id=(SELECT id FROM platform_account WHERE platform=? AND account_uid=?)`)
+      .run(note, platform, port, platform, accountUid).changes > 0;
+  }
+
   function save({ platform, accountUid, credential } = {}) {
     const auth = galleryCredential(platform, accountUid, credential);
     accountUid = auth['user-id'] ?? accountUid;
@@ -111,5 +129,5 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
     throw Object.assign(new Error(outcome), { outcome });
   }
 
-  return { formats: galleryFormats, list, save, enable, remove, verify, run };
+  return { formats: galleryFormats, list, portAccounts, savePortNote, save, enable, remove, verify, run };
 }

@@ -37,7 +37,10 @@
         type="button"
         class="artist-row__name"
         tabindex="0"
-        :title="nameTitle"
+        @mouseenter="hovered = true"
+        @mouseleave="hovered = false"
+        @keydown.f2.prevent="namesOpen = !namesOpen"
+        aria-keyshortcuts="F2"
         :aria-label="entry.name"
         :data-testid="'artist-name-' + entry.rowKey"
         :data-name="entry.name"
@@ -49,20 +52,10 @@
         @touchcancel="endLongPress"
       >{{ entry.name }}</button>
       <span v-if="folderSource" class="artist-row__date" title="文件夹名称来源" data-testid="folder-source">{{ folderSource }}</span>
-      <span class="artist-row__date" :data-testid="'fetch-date-' + entry.rowKey" :title="dateTitle">{{ fetchDate }}</span>
       <RowStatus
         :tasks="tasks"
         :pending-archive="entry.pendingArchive === true"
       />
-      <!-- seq 72：人工证伪/撤销的入口——先核对真实名称历史，再对准确别名作决定。 -->
-      <button
-        type="button"
-        class="artist-row__names"
-        :data-testid="'name-history-' + entry.rowKey"
-        :aria-expanded="namesOpen ? 'true' : 'false'"
-        title="名称历史（证伪/撤销错误别名）"
-        @click="namesOpen = !namesOpen"
-      >别名</button>
     </div>
 
     <NameHistory
@@ -79,24 +72,17 @@
       class="artist-row__name-full"
       data-testid="artist-name-full"
       role="note"
-    >{{ entry.name }}</span>
+    >{{ nameTitle }}</span>
 
     <div class="artist-row__sources">
       <SourceButtons mode="row" :accounts="entry.accounts" />
       <button
-        v-if="hasOtherSources"
         type="button"
-        class="artist-row__other"
-        :data-testid="'other-sources-' + entry.rowKey"
-        :aria-expanded="popoverOpen ? 'true' : 'false'"
-        title="其他来源"
-        @click="$emit('other', { entry, el: $event.currentTarget })"
-      >其他来源</button>
-      <button
-        type="button"
-        class="artist-row__manage"
+        class="yd-action artist-row__manage"
         :data-testid="'manage-' + entry.rowKey"
-        title="来源管理"
+        :title="hasOtherSources ? '来源管理，右键查看其他来源' : '来源管理'"
+        :aria-expanded="hasOtherSources ? String(popoverOpen) : null"
+        @contextmenu="showSources"
         @click="$emit('manage', entry)"
       >＋</button>
     </div>
@@ -107,16 +93,6 @@
 import SourceButtons from './SourceButtons.vue';
 import RowStatus, { ERROR_STATES } from './RowStatus.vue';
 import NameHistory from './NameHistory.vue';
-
-// seq 74：最近一次成功抓取日期固定 YY.MM.DD（两位年、月日补零、不附时分）；无可靠记录显示「--」。
-// 取值只来自行记录里的成功终态字段（B04 写入），不由前端推断、不拿排队/运行/下载/文件夹时间顶替。
-function formatFetchDate(value) {
-  if (value === null || value === undefined || value === '') return '--';
-  const at = new Date(value);
-  if (Number.isNaN(at.getTime())) return '--';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${pad(at.getFullYear() % 100)}.${pad(at.getMonth() + 1)}.${pad(at.getDate())}`;
-}
 
 // [选择] G-CAND-528 只要求「触摸等无悬停环境应提供合法的查看全文方式」，未给时长；
 // 500ms 与系统长按习惯一致，短于此不触发，避免正常滑动/轻点闪出完整名。
@@ -133,7 +109,7 @@ export default {
     popoverOpen: { type: Boolean, default: false },
   },
   data() {
-    return { nameFocus: false, longPressReveal: false, namesOpen: false };
+    return { hovered: false, nameFocus: false, longPressReveal: false, namesOpen: false };
   },
   computed: {
     folderSource() {
@@ -151,23 +127,16 @@ export default {
     },
     // seq 26：悬停显示已知其他名称（曾用名＋其他平台名），不带改名时间/证据；完整名始终可读。
     nameTitle() {
-      const names = [...(this.entry.formerNames ?? []), ...(this.entry.platformNames ?? [])]
+      const names = [...new Set([...(this.entry.formerNames ?? []), ...(this.entry.aliases ?? []), ...(this.entry.platformNames ?? [])])]
         .filter((name) => name && name !== this.entry.name);
       return names.length === 0 ? this.entry.name : `${this.entry.name}\n其他名称：${names.join('、')}`;
-    },
-    fetchDate() {
-      return formatFetchDate(this.entry.lastSuccessAt);
-    },
-    dateTitle() {
-      return this.fetchDate === '--' ? '无可靠成功记录' : `最近一次成功抓取：${this.fetchDate}`;
     },
     hasOtherSources() {
       return (this.entry.otherSources ?? []).length > 0;
     },
     // G-CAND-528：完整名的按需查看路径——键盘聚焦或触摸长按任一成立即显示；
-    // 悬停仍走 title（G-CAND-31 限定悬停只显示已知其他名称）。
     showFullName() {
-      return this.nameFocus === true || this.longPressReveal === true;
+      return this.hovered || this.nameFocus === true || this.longPressReveal === true;
     },
   },
   methods: {
@@ -185,6 +154,12 @@ export default {
     clearLongPress() {
       if (this.longPressTimer) clearTimeout(this.longPressTimer);
       this.longPressTimer = null;
+    },
+    showSources(event) {
+      if (!this.hasOtherSources) return;
+      event.stopPropagation();
+      event.preventDefault();
+      this.$emit('other', { entry: this.entry, el: event.currentTarget });
     },
     openRescanMenu(event) {
       event.preventDefault();
@@ -215,6 +190,7 @@ export default {
 
 <style scoped>
 .artist-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -270,6 +246,11 @@ export default {
 }
 /* G-CAND-528：无悬停环境（键盘聚焦 / 触摸长按）下的完整真实名称，行内可见、不拦截指针。 */
 .artist-row__name-full {
+  position: absolute;
+  left: var(--ap-gap);
+  top: 100%;
+  z-index: 2;
+  white-space: pre-line;
   max-width: 100%;
   padding: 0 4px;
   font-size: var(--ap-control-size);
@@ -302,17 +283,7 @@ export default {
   /* CLOSING-27：Y/D/P 与「＋」整组贴行最右侧；换行后同样靠右。 */
   margin-left: auto;
 }
-.artist-row__other,
-.artist-row__manage,
-.artist-row__names {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--ap-control-size);
-  color: inherit;
-  border: 1px solid var(--ap-border);
-  border-radius: var(--ap-radius);
-  background: transparent;
-  cursor: pointer;
+.artist-row__manage {
   white-space: nowrap;
 }
 /* seq 72：名称历史面板占整行宽度（与行同一容器、同一间距），不挤压主行。 */

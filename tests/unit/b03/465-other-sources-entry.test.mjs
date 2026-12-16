@@ -20,7 +20,7 @@ function artistRow(entry) {
   return { vm, tree };
 }
 
-test('465 有真实其他来源记录才渲染紧凑入口；点击只发 other 事件', () => {
+test('465 其他来源不占独立按钮，右键来源管理可查看', () => {
   const entry = {
     type: 'artist', rowKey: 'a1', artistId: 1, name: '画师A', nameRank: 0,
     accounts: [], tasks: [],
@@ -28,13 +28,13 @@ test('465 有真实其他来源记录才渲染紧凑入口；点击只发 other 
   };
   const { vm, tree } = artistRow(entry);
   const button = byTestId(tree, 'other-sources-a1');
-  assert.equal(button.length, 1, '存在非主来源记录时必须有入口');
+  assert.equal(button.length, 0);
   const events = [];
   vm.$on('other', (payload) => events.push(payload));
   vm.$emit = vm.$emit.bind(vm);
   // 直接调用模板绑定的处理器语义：$emit('other', { entry, el })。
-  const handler = button[0].data.on.click;
-  handler({ currentTarget: { id: 'anchor' } });
+  const handler = byTestId(tree, 'manage-a1')[0].data.on.contextmenu;
+  handler({ preventDefault() {}, stopPropagation() {}, currentTarget: { id: 'anchor' } });
   assert.equal(events.length, 1);
   assert.equal(events[0].entry.artistId, 1);
   assert.deepEqual(events[0].el, { id: 'anchor' });

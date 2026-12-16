@@ -68,7 +68,7 @@ export function createCoverGenerator({
   }
   function available(item, low) {
     const site = siteOf(item);
-    const width = concurrency ?? (site === 'P' && pool ? LIMITS.THEORETICAL_SLOT_CAP : 2);
+    const width = concurrency ?? (site === 'P' && pool ? LIMITS.THEORETICAL_SLOT_CAP : Infinity);
     return (background.get(site) ?? 0) < width && !(low && foregroundBySite.get(site));
   }
 
@@ -322,5 +322,13 @@ export function createCoverGenerator({
     for (const [key, failure] of failures) if (failure.artistId === artistId) failures.delete(key);
   }
 
-  return { getCover, schedule, purgeArtist, busyCount: () => inflight.size, resume: pump };
+  function queueStats() {
+    return {
+      queued: visibleQueue.length + imminentQueue.length + restQueue.length,
+      running: inflight.size,
+      retrying: retryEntries.size,
+    };
+  }
+
+  return { getCover, schedule, purgeArtist, queueStats, busyCount: () => inflight.size, resume: pump };
 }

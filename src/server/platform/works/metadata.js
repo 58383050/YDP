@@ -124,7 +124,7 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     });
   }
 
-  // 611 (1)(2)：只落当前最高优先级可用来源那一套标签（Y>P>D）。
+  // 611 (1)(2)：只落当前最高优先级可用来源那一套标签（分类站优先，组内按图源序）。
   // 非最高优先源（或该源 work 级已永久失效）的标签写入不生效；不产生跨源合并。
   // isValid(source)：标签维来源有效性＝该 work 下该 source 的 work_source.status 未永久失效（613 (3)）。
   function applyTagsFromVisit({ workId, source, tags, tagTypes }) {

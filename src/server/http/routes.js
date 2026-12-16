@@ -161,7 +161,7 @@ export function createRoutes(services, hooks) {
       })
     : null;
   if (cover) {
-    coverConnection?.connect({ getCover: cover.generator.getCover });
+    coverConnection?.connect(cover.generator);
     const { busyCount, resume } = cover.generator;
     importDomain?.registerWorker({ busyCount, resume });
   }

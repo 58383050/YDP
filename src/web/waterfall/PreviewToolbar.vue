@@ -12,9 +12,7 @@
       <button v-if="sourceHref" type="button" class="pt_chip" data-testid="preview-source-work" @click.stop="openSource">
         {{ siteName }}
       </button>
-      <button v-if="localName" type="button" class="pt_chip pt_artist" data-testid="preview-artist"
-        title="查看本地瀑布流" @click.stop="$emit('view-artist')">{{ localName }}</button>
-      <a v-for="link in profiles" :key="link.href" class="pt_chip pt_artist" :href="link.href"
+      <a v-for="link in profiles" :key="link.href" class="pt_chip pt_artist" data-testid="preview-artist" :href="link.href"
         :title="link.title" target="_blank" rel="noopener" @click.stop>{{ link.name }}</a>
       <time v-if="postedDate" class="pt_chip" data-testid="preview-time" :datetime="postedDate.toISOString()">
         {{ postedDate.toLocaleString() }}
@@ -27,7 +25,7 @@
         :key="mode"
         type="button"
         class="pt_btn"
-        :class="{ 'pt_btn--active': mode === currentMode }"
+        :class="{ 'pt_btn--active': zoomed && mode === currentMode }"
         :data-testid="'preview-scale-' + mode"
         :aria-label="modeLabel(mode)"
         :title="modeLabel(mode)"
@@ -52,14 +50,6 @@
         button-class="pt_btn"
         @select="$emit('download', $event)"
       ><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="downloadIcon" /></svg></DownloadTierMenu>
-      <!-- PF-079/907：已拥有作品的人工重下入口（详情页与卡片共用同一重下语义）。 -->
-      <button
-        v-if="card.relPath"
-        type="button"
-        class="pt_btn"
-        data-testid="preview-redownload"
-        @click.stop="$emit('redownload')"
-       aria-label="重下" title="重下"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="redownloadIcon" /></svg></button>
       <button type="button" class="pt_btn" data-testid="preview-close" aria-label="关闭" title="关闭" @click.stop="$emit('close')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="closeIcon" /></svg></button>
     </div>
     <div v-if="tagRows.length" class="img-detail-tags" data-testid="preview-tags">
@@ -86,16 +76,15 @@ import { displaySourceRow } from './source-display.js';
 import { translate } from './tag-cn.js';
 import { downloadIcon, tableSplitIcon } from '../material-icons.js';
 
-const MODES = ['FitToPage', 'FitToWidth', 'FitToHeight', 'Original'];
-const MODE_LABEL = { FitToPage: '适应页面', FitToWidth: '适应宽度', FitToHeight: '适应高度', Original: '原始' };
+
+const MODE_LABEL = { FitToPage: '查看大图', FitToWidth: '适应宽度', FitToHeight: '适应高度', Original: '原始大小' };
 // 冻结原件 getPostDetail 的 tagSortOrder（circle→artist→copyright→character→general）。
-const TAG_ORDER = ['circle', 'artist', 'copyright', 'character', 'general'];
+const TAG_ORDER = ['circle', 'artist', 'copyright', 'character'];
 
 const FIT_PAGE_ICON = 'M17 4H20C21.1 4 22 4.9 22 6V8H20V6H17V4M4 8V6H7V4H4C2.9 4 2 4.9 2 6V8H4M20 16V18H17V20H20C21.1 20 22 19.1 22 18V16H20M7 18H4V16H2V18C2 19.1 2.9 20 4 20H7V18M16 10V14H8V10H16M18 8H6V16H18V8Z';
 const ORIGINAL_ICON = 'M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22H20A2,2 0 0,0 22,20V12A10,10 0 0,0 12,2M13,7H11V11H7V13H11V17H13V13H17V11H13V7Z';
 const ZOOM_OUT_ICON = 'M15.5,14H14.71L14.43,13.73C15.41,12.59 16,11.11 16,9.5A6.5,6.5 0 0,0 9.5,3A6.5,6.5 0 0,0 3,9.5A6.5,6.5 0 0,0 9.5,16C11.11,16 12.59,15.41 13.73,14.43L14,14.71V15.5L19,20.5L20.5,19L15.5,14M9.5,14C7,14 5,12 5,9.5C5,7 7,5 9.5,5C12,5 14,7 14,9.5C14,12 12,14 9.5,14M7,9H12V10H7V9Z';
 const CLOSE_ICON = 'M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z';
-const REDOWNLOAD_ICON = 'M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z';
 const SCALE_ICONS = Object.freeze({
   FitToPage: FIT_PAGE_ICON,
   FitToWidth: tableSplitIcon,
@@ -109,23 +98,23 @@ export default {
   props: {
     card: { type: Object, required: true },
     artist: Object,
+    zoomed: Boolean,
     index: { type: Number, required: true },
     total: { type: Number, required: true },
     currentMode: { type: String, required: true },
   },
   data() {
-    return { modes: MODES, scaleIcons: SCALE_ICONS, closeIcon: CLOSE_ICON, zoomOutIcon: ZOOM_OUT_ICON, redownloadIcon: REDOWNLOAD_ICON, downloadIcon };
+    return { scaleIcons: SCALE_ICONS, closeIcon: CLOSE_ICON, zoomOutIcon: ZOOM_OUT_ICON, downloadIcon };
   },
   computed: {
     siteName() {
       return sourceSiteName(this.sourceHref);
     },
     profiles() {
-      return artistProfiles(this.artist?.accounts ?? []);
+      return artistProfiles(this.artist?.accounts ?? [], this.card.displaySource);
     },
-    localName() {
-      const y = this.artist?.accounts?.find(a => a.platform === 'Y' && a.displayName && a.health?.state !== 'disabled');
-      return y?.displayName || this.artist?.name;
+    modes() {
+      return [this.zoomed ? 'Original' : 'FitToPage', 'FitToWidth', 'FitToHeight'];
     },
     sourcePid() {
       return displaySourceRow(this.card)?.sourcePid ?? '';
@@ -140,17 +129,14 @@ export default {
     sourceHref() {
       return sourceWorkHref(this.card);
     },
-    // 标签行：原文恒显；译名为空（未映射/取表失败）时只显原文（不伪造译名）。
-    // 类型来自服务端 work_meta 单一标签事实；缺失按 general 着色（原件同类默认）。
+    // 默认仅显示分类标签，省去与站点主页入口重名的画师。
     tagRows() {
       const types = this.card.tagTypes ?? {};
-      const rank = (type) => {
-        const index = TAG_ORDER.indexOf(type);
-        return index === -1 ? TAG_ORDER.length : index;
-      };
+      const names = new Set(this.profiles.map(profile => profile.name));
       return (this.card.tags ?? [])
-        .map((tag) => ({ tag, cn: translate(tag), type: types[tag] ?? 'general' }))
-        .sort((a, b) => rank(a.type) - rank(b.type));
+        .filter(tag => TAG_ORDER.includes(types[tag]) && !(types[tag] === 'artist' && names.has(tag)))
+        .map(tag => ({ tag, cn: translate(tag), type: types[tag] }))
+        .sort((a, b) => TAG_ORDER.indexOf(a.type) - TAG_ORDER.indexOf(b.type));
     },
   },
   methods: {
@@ -211,7 +197,9 @@ export default {
 .pt_chip,
 .img_detail_tag {
   min-height: 24px;
-  padding: 3px 8px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
   border-radius: var(--pt-radius);
 }
 .pt_metadata .pt_artist {
@@ -222,8 +210,8 @@ export default {
 }
 .img-detail-toolbar ::v-deep .pt_btn {
   display: inline-grid;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   place-items: center;
   border-radius: 50%;
   cursor: pointer;
@@ -237,8 +225,8 @@ export default {
   background: var(--tier-hover);
 }
 .img-detail-toolbar ::v-deep svg {
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   fill: currentColor;
 }
 .pt_vertical {
@@ -255,7 +243,7 @@ export default {
   justify-self: start;
   gap: 4px;
   max-width: min(45vw, 100%);
-  max-height: 40vh;
+  max-height: 72vh;
   overflow-y: auto;
   pointer-events: auto;
 }

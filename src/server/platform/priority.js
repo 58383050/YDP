@@ -1,13 +1,4 @@
-// 三序表来源优先级解析器（G09 seq 1036 / RUN-06 seq 1072 / S03-2 seq 1091 / G-CAND-82 seq 76 /
-// GM-310 seq 610；方案卷一 §1.1）。
-// - 三张序表（image/name/tag）各自独立可配，存 source_priority 表；设置调整入口属 B10，
-//   本批落存储与解析器（§3.1 不新增设置端点）。
-// - 76 (1)：新来源登记默认在各序列队尾；(3)/1091 (2)：旧三源为不可破坏子序列——调序落表前校验，
-//   违反相对次序的配置被拒绝（判据＝落盘生效序列）；固定次序见 sourcePriorityDefaults。
-// - 1091 (4)：可选枚举只含已验收源（source_adapter.state='active'）。
-// - 610/611：标签维按 R-14，解析按序取「当前有效」最高源；不作跨源混合。
-// - 1072：正式面选源只经本解析器；预览回退是 failure.js 的许可判定，不改本解析器输入与结果。
-
+// 图片与名称保存用户排序。标签先取有分类的图站，再取一手站，两组内部沿用图片序。
 import { withTransaction } from '../db.js';
 import { sourcePriorityDefaults } from './source-priority-defaults.js';
 import { firstPartyOrigin } from './firstparty.js';
@@ -22,8 +13,18 @@ export function baseOrder(dimension) {
 
 // onNameOrder(previous, next)：组合根注入的名称序消费方，在保存三序的同一事务内执行。
 export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
+  function tagOrder(image) {
+    const classified = new Set(['Y', 'D', 'S', ...galleryBoorus]);
+    for (const { source } of db.prepare(`SELECT source FROM source_adapter
+      WHERE target_domain IN ('https://sakugabooru.com','https://www.sakugabooru.com','https://yande.re')`).all()) {
+      classified.add(source);
+    }
+    return image.toSorted((a, b) => Number(classified.has(b)) - Number(classified.has(a)));
+  }
+
   // 落盘生效序列（dimension 内按 position 升序）。
   function orderFor(dimension) {
+    if (dimension === 'tag') return tagOrder(orderFor('image'));
     const fixed = sourcePriorityDefaults[dimension];
     const rows = db.prepare('SELECT source FROM source_priority WHERE dimension = ? ORDER BY position').all(dimension);
     const fixedInOrder = fixed.filter((source) => rows.some((row) => row.source === source));
@@ -113,6 +114,7 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
 
   function reorder(dimension, nextOrder) {
     withTransaction(db, () => {
+      if (dimension === 'tag') throw Object.assign(new Error('derived_tag_order'), { status: 400 });
       assertOrder(dimension, nextOrder, orderFor(dimension));
       writeOrder(dimension, nextOrder);
     });
@@ -132,7 +134,12 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
         throw Object.assign(new Error(`unavailable_source_moved:${dimension}`), { status: 400 });
       }
     }
-    const copy = () => Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, [...orders[dimension]]]));
+    const tag = tagOrder(orders.image);
+    if (Object.hasOwn(orders, 'tag') && (!Array.isArray(orders.tag) || orders.tag.length !== tag.length
+        || tag.some((source, index) => source !== orders.tag[index]))) {
+      throw Object.assign(new Error('derived_tag_order'), { status: 400 });
+    }
+    const copy = () => ({ image: [...orders.image], name: [...orders.name], tag: [...tag] });
     const checked = copy();
     return {
       orders: copy(),
@@ -140,7 +147,7 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
         const previousNames = orderFor('name');
         for (const dimension of DIMENSIONS) writeOrder(dimension, checked[dimension]);
         onNameOrder(previousNames, orderFor('name'));
-        return Object.fromEntries(DIMENSIONS.map((dimension) => [dimension, orderFor(dimension)]));
+        return checked;
       }),
     };
   }

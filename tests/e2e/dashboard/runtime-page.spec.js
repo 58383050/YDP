@@ -24,10 +24,10 @@ test('134 请求计数与调度状态：口径注明「请求次数不等于作�
   await expect(rt.getByTestId('runtime-task-failed')).toContainText('失败待恢复');
 });
 
-test('263 缓存健康：封面域无采集如实「未知（无采集）」（不以 0 代）；P AJAX 缓存统计在场', async ({ page }) => {
+test('263 缓存健康：封面任务与 Pixiv 响应缓存统计在场', async ({ page }) => {
   const rt = page.getByTestId('runtime-page');
-  await expect(rt.getByTestId('runtime-cache-cover')).toHaveText('未知（无采集）');
-  await expect(rt.getByTestId('runtime-cache-response-title')).toContainText('Pixiv P AJAX 缓存');
+  await expect(rt.getByTestId('runtime-cache-cover')).toContainText(/排队 \d+.*处理中 \d+.*等待重试 \d+/);
+  await expect(rt.getByTestId('runtime-cache-response-title')).toContainText('Pixiv 目录/详情缓存');
   await expect(rt.getByTestId('runtime-cache-response')).toContainText('缓存条目');
 });
 
@@ -36,7 +36,7 @@ test('268 内容归属：运行状态独立页承载缓存/调度健康，不并
   await page.getByTestId('dashboard-tab-ports').click();
   await expect(page.getByTestId('port-monitor-page')).toBeVisible();
   await expect(page.getByTestId('port-monitor-page')).not.toContainText('调度状态');
-  await expect(page.getByTestId('port-monitor-page')).not.toContainText('Pixiv P AJAX 缓存');
+  await expect(page.getByTestId('port-monitor-page')).not.toContainText('Pixiv 目录/详情缓存');
   await page.getByTestId('dashboard-tab-runtime').click();
   await expect(page.getByTestId('runtime-page')).toBeVisible();
 });
@@ -51,7 +51,7 @@ test('134/263 E05 未加载／缺失／读取失败一律未知：不以 0 冒�
   const rt = page.getByTestId('runtime-page');
   await expect(rt.getByTestId('runtime-run-unknown')).toBeVisible();
   await expect(rt.getByTestId('runtime-scheduling-unknown')).toBeVisible();
-  await expect(rt.getByTestId('runtime-cache-response-unknown')).toHaveText('未知（无采集）');
+  await expect(rt.getByTestId('runtime-cache-response-unknown')).toHaveText('暂无记录');
   await expect(rt.getByTestId('runtime-run-ok')).toHaveCount(0);
   await expect(rt.getByTestId('runtime-cache-response')).toHaveCount(0);
   // 读取失败：同样保持未知（不保留 0，不伪造成功）
@@ -68,7 +68,7 @@ test('263(3) 只读负向：无缓存清理/重建/管理入口；无探活/重�
   await expect(rt).not.toContainText('清理缓存');
   await expect(rt).not.toContainText('重建');
   await expect(rt).not.toContainText('缓存管理');
-  await expect(rt).not.toContainText('重试');
+  await expect(rt.getByRole('button', { name: '重试' })).toHaveCount(0);
   await expect(rt).not.toContainText('探活');
   // 无「缓存命中」字样被冒用为状态宣称（命中≠本地封面/新请求/已收录/下载成功——本页不宣称命中）
   await expect(rt).not.toContainText('缓存命中');

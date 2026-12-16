@@ -166,6 +166,8 @@ export function createCardResolver({
       const choice = outcome.choice;
       return {
         artistId: found.artistId,
+        // 覆盖只认服务端本页路径，不接收请求体的路径，也不借用跨站共享文件。
+        ...(card.force === true && found.relPath && { replacePath: found.relPath }),
         artistName,
         // 来源身份以版本行为准（G-CAND-94）：自定义实例的下载主机不必等于 API origin，
         // 不得在正式链里再按 URL 主机推断来源。

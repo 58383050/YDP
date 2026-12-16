@@ -17,7 +17,7 @@ test('96 详情通道只占 Ajax 准入槽，不占普通图片 3 槽', async ()
   assert.equal(result.ok, true);
   assert.deepEqual(pool.tries, [7911]);
   assert.deepEqual(pool.acquired.map((task) => [task.kind, task.category, task.tier]), [
-    ['ajax', 'detail', 'preview'],
+    ['ajax', 'detail', 'detail'],
   ]);
 });
 

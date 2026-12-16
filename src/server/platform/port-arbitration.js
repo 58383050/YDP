@@ -1,17 +1,14 @@
-const FAIRNESS_WAIT_MS = 30000;
+// preview 是瀑布流可见封面。仲裁仅影响未启动请求，同档保留入队顺序。
+export const TIERS = Object.freeze(['detail', 'prefetch', 'preview', 'download', 'background']);
 
-export function rankOf(waiter, at) {
-  const { tier } = waiter.task;
-  if (tier === 'download' && at - waiter.enqueuedAt >= FAIRNESS_WAIT_MS) return 0;
-  if (tier === 'preview') return 1;
-  if (tier === 'download') return 2;
-  return 3;
+export function rankOf(tier = 'background') {
+  return TIERS.indexOf(tier);
 }
 
 export function nextGrant(waiters, candidates, at, gateOpen, eligible) {
   let best = null;
   for (const waiter of waiters) {
-    const rank = rankOf(waiter, at);
+    const rank = rankOf(waiter.task.tier);
     if ((best && rank >= best.rank) || !gateOpen(waiter, at)) continue;
     let selected;
     for (const state of candidates) {

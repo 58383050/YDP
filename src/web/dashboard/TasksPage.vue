@@ -40,7 +40,7 @@
         <TaskGroups ref="groups" :list="list" :selected-task-id="selectedTaskId" @select="selectTask" />
       </div>
       <div v-else class="tp__pane tp__pane--full" data-testid="task-narrow-detail">
-        <button type="button" class="tp__back" data-testid="task-back" @click="backToList">
+        <button type="button" class="yd-action tp__back" data-testid="task-back" @click="backToList">
           {{ NARROW_BACK }}
         </button>
         <TaskDetail ref="detail" :detail="detail" :unavailable="unavailable" :task-id="selectedTaskId" />
@@ -50,6 +50,7 @@
 </template>
 
 <script>
+import { createDashboardRefresh } from './refresh.js';
 import { localReadOptions } from '../shell/local-read.js';
 import TaskGroups from './TaskGroups.vue';
 import TaskDetail from './TaskDetail.vue';
@@ -118,11 +119,13 @@ export default {
     this.loadList();
     this.loadRatio();
     // §5.2 / §11 P9：抓取侧唯一事件类 crawl-changed → 被动重取，不建第二套轮询/推送。
-    this.offCrawl = onCrawlChanged(() => this.loadIfVisible());
+    this.passive = createDashboardRefresh(this.refreshAll, () => document.visibilityState === 'visible');
+    this.offCrawl = onCrawlChanged(this.passive.changed);
     document.addEventListener('visibilitychange', this.onVisibility);
   },
   beforeDestroy() {
-    if (this.offCrawl != null) this.offCrawl();
+    this.passive.stop();
+    this.offCrawl();
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('resize', this.measure);
     window.removeEventListener('mousemove', this.onDrag);
@@ -280,15 +283,11 @@ export default {
       }).catch(() => {});
     },
     onVisibility() {
-      if (document.visibilityState === 'visible') this.refreshAll();
-    },
-    loadIfVisible() {
-      if (document.visibilityState === 'visible') this.refreshAll();
+      this.passive.now();
     },
     refreshAll() {
-      this.loadList();
       const id = this.taskUi.selectedTaskId;
-      if (id != null) this.loadDetail(id);
+      return Promise.all([this.loadList(), id == null ? null : this.loadDetail(id)]);
     },
   },
 };
@@ -336,14 +335,6 @@ export default {
 }
 .tp__back {
   align-self: flex-start;
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  padding: 2px 10px;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  background: transparent;
-  cursor: pointer;
   margin-bottom: var(--dash-gap);
 }
 </style>

@@ -31,6 +31,10 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
   const dir = path.join(dataDir, 'cache', 'responses');
   fs.mkdirSync(dir, { recursive: true });
 
+  // @state-holder response-health — lazy disk inventory, kept current by this owner's writes and removals.
+  const health = new Map();
+  let inventory;
+
   function entryPath(key) {
     return path.join(dir, `${safeKey(key)}.json`);
   }
@@ -41,6 +45,7 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
     const tmp = `${entryPath(key)}.tmp-${process.pid}-${Math.random().toString(36).slice(2)}`;
     fs.writeFileSync(tmp, JSON.stringify(entry), 'utf8');
     fs.renameSync(tmp, entryPath(key));
+    health.set(entryPath(key), true);
     return entry.storedAt;
   }
 
@@ -83,6 +88,7 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
       // (b) 无在途/恢复依赖。
       if (new Set(inFlightKeys()).has(key)) continue;
       fs.unlinkSync(full);
+      health.delete(full);
       removed.push(key);
     }
     return { removed, kept: (await fs.promises.readdir(dir)).filter((n) => n.endsWith('.json')).length };
@@ -99,20 +105,33 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
 
   // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。
   // 不删除、不改写：entries＝可解析条目数，unreadable＝不可解析条目数（失效候选的证据计数）。
-  function stats() {
-    let entries = 0;
-    let unreadable = 0;
-    for (const name of fs.readdirSync(dir)) {
-      if (!name.endsWith('.json')) continue; // 临时文件等非条目不计
+  async function scan() {
+    for (const name of await fs.promises.readdir(dir)) {
+      if (!name.endsWith('.json')) continue;
+      const file = path.join(dir, name);
+      if (health.has(file)) continue;
+      let readable;
       try {
-        const entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-        if (entry?.kind == null || entry?.key == null) throw new Error('bad_entry');
-        entries += 1;
-      } catch {
-        unreadable += 1;
+        const entry = JSON.parse(await fs.promises.readFile(file, 'utf8'));
+        readable = entry?.kind != null && entry?.key != null;
+      } catch (error) {
+        if (error.code === 'ENOENT') continue;
+        readable = false;
       }
+      // An atomic write during this read has newer evidence.
+      if (!health.has(file)) health.set(file, readable);
     }
-    return { entries, unreadable };
+  }
+
+  async function stats() {
+    inventory ??= scan().catch(error => {
+      inventory = null;
+      throw error;
+    });
+    await inventory;
+    let entries = 0;
+    for (const readable of health.values()) if (readable) entries++;
+    return { entries, unreadable: health.size - entries };
   }
 
   return { writeResponse, readResponse, sweep, compress, stats };

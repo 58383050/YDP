@@ -6,7 +6,7 @@
   <div class="candidates" data-testid="search-candidates" :style="cssVars">
     <div class="candidates__head">
       <span class="candidates__title" data-testid="candidates-title">识别结果（{{ result.candidates.length }}）</span>
-      <button type="button" class="candidates__btn" data-testid="candidates-close" @click="$emit('close')">关闭</button>
+      <button type="button" class="yd-action candidates__btn" data-testid="candidates-close" @click="$emit('close')">关闭</button>
     </div>
     <p v-if="result.outcome !== 'ok'" class="candidates__note" data-testid="candidates-outcome">{{ outcomeText }}</p>
     <div v-if="canChooseTarget" class="candidates__head">
@@ -20,7 +20,7 @@
           </option>
         </select>
       </label>
-      <button type="button" class="candidates__btn" data-testid="candidate-associate"
+      <button type="button" class="yd-action candidates__btn" data-testid="candidate-associate"
         :disabled="targetId === null" @click="$emit('associate', targetId === 'new' ? null : targetId)">关联至画师</button>
     </div>
     <ul class="candidates__list">
@@ -30,7 +30,7 @@
           <span class="candidates__field" data-testid="candidate-platform">{{ c.platform }}</span>
           <span class="candidates__field" data-testid="candidate-uid">{{ c.accountUid }}</span>
           <span class="candidates__field" data-testid="candidate-home">{{ c.homepageUrl || '主页未核实' }}</span>
-          <button type="button" class="candidates__btn" data-testid="candidate-evidence-toggle" @click="toggle(i)">
+          <button type="button" class="yd-action candidates__btn" data-testid="candidate-evidence-toggle" @click="toggle(i)">
             {{ expanded[i] ? '收起依据' : '查看依据' }}
           </button>
         </div>
@@ -48,7 +48,7 @@
           <button
             v-if="c.candidateId"
             type="button"
-            class="candidates__btn"
+            class="yd-action candidates__btn"
             data-testid="candidate-confirm"
             :disabled="busy"
             @click="confirm(c.candidateId)"
@@ -140,14 +140,6 @@ export default {
 }
 .candidates__btn {
   margin-left: auto;
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--ap-control-size);
-  color: inherit;
-  border: 1px solid var(--sc-border);
-  border-radius: var(--sc-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .candidates__list {
   margin: var(--ap-gap) 0 0;

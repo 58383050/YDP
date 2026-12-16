@@ -7,11 +7,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadB03Sfc } from './_sfc.mjs';
-import { styleRules } from './_sfc.mjs';
+import { styleRules, renderB03Sfc, walk } from './_sfc.mjs';
 import { openTarget, parseHash } from '../../../src/web/shell/routes.js';
 import { buildCards } from '../../../src/server/notifications/cards.js';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
-import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 
 const options = () => loadB03Sfc('artist-panel/RowStatus.vue', { openTarget, entryActionOf });
 
@@ -124,14 +123,14 @@ test('1006 非错误态：进度文字进入 S04 同一任务详情，解析出�
   }
 });
 
-test('1006 深色可读：状态按钮文字继承行/侧栏文字色，边框与底色只取 --ap-* 变量', () => {
-  const rules = new Map(styleRules('artist-panel/RowStatus.vue'));
-  const action = rules.get('.row-status__action');
-  assert.match(action, /color:\s*inherit/);
-  assert.match(action, /border:\s*1px solid var\(--ap-border\)/);
-  assert.match(action, /background:\s*transparent/);
-  assert.doesNotMatch(action, /#[0-9a-fA-F]{3,8}\b/);
-  // 深色下 --ap-text 为 #FFFFFF、--ap-border 为暗色边框：文字色不写死，随主题变量走。
-  assert.equal(tokens.colors.dark.text, '#FFFFFF');
-  assert.equal(tokens.colors.dark.border, '#363636');
+test('1006 深色可读：状态按钮复用全站深色操作样式，局部不覆盖配色', () => {
+  const { tree } = renderB03Sfc(options(), { tasks: [{ id: 1, state: 'failed' }] });
+  const classes = [];
+  walk(tree, node => classes.push(node.data?.staticClass));
+  assert.ok(classes.includes('yd-action row-status__action'));
+  const action = new Map(styleRules('artist-panel/RowStatus.vue')).get('.row-status__action');
+  assert.doesNotMatch(action, /color:|background:|border:/);
+  const dark = new Map(styleRules('shell/actions.css')).get('.theme--dark .yd-action');
+  assert.match(dark, /color:\s*#fff;/);
+  assert.match(dark, /background-color:\s*#ba68c8b3;/);
 });

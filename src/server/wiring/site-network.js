@@ -10,12 +10,15 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   const access = createPlatformAccess(db, config, (port, source) =>
     sitePorts.accountSource(port) === source ? platformLogin.portCredentials(port) : null,
     port => sitePorts.accountSource(port), runSite);
-  async function runSite(site, request, category = 'catalog', onlyPort, observation) {
+  async function runSite(site, request, category = 'catalog', onlyPort, { tierOf, ...observation } = {}) {
     try {
       return await sitePorts.run(site, route => {
         const kind = category === 'catalog' ? 'ajax' : 'image';
         return request({ ...route, recorder: recorder?.({ kind, category, source: site, ...observation }) });
-      }, { onlyPort });
+      }, {
+        onlyPort,
+        get tier() { return tierOf ? tierOf() : category === 'original' ? 'download' : 'background'; },
+      });
     } catch (error) {
       if (error.outcome !== 'no_eligible_port' || category === 'original') throw error;
       return { ok: false, outcome: error.outcome, errorKind: error.outcome, status: 0, headers: {} };

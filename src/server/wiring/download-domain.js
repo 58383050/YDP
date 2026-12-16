@@ -64,7 +64,7 @@ export function createDownloadWiring({
           return { result: await fn(null), port: null };
         }
         try {
-          return { result: await fn({ kind: 'port', port: slot.port }), port: slot.port };
+          return { result: await fn({ kind: 'port', port: slot.port, tier: 'download' }), port: slot.port };
         } finally {
           slot.release();
         }

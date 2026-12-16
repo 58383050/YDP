@@ -15,15 +15,48 @@ function setup(context, probe = async () => 'valid') {
   createPriorityResolver(db).registerGalleryBoorus();
   const gallery = createGalleryAccounts(db, 'fixture', probe);
   const sitePorts = createSitePorts({ db, wake() {}, launch: async () => {} });
-  const routes = createPlatformRoutes({ sitePorts, galleryAccounts: gallery, login: { savedAccountUid: () => null } });
-  function call(method, body, port) {
+  const routes = createPlatformRoutes({ sitePorts, galleryAccounts: gallery, login: { savedAccountUid: () => null, readPortAccount: () => null } });
+  function call(method, body, port, platform) {
     const path = '/api/platform/ports' + (port !== undefined ? '/:port/account' : '');
     return routes.find(route => route.method === method && route.path === path).handler({
-      res: { setHeader() {} }, params: { port }, body,
+      res: { setHeader() {} }, params: { port }, body, query: new URLSearchParams(platform ? { platform } : {}),
     });
   }
-  return { db, gallery, sitePorts, call };
+  const snapshot = () => routes.find(route => route.path === '/api/platform/port-accounts').handler({ res: { setHeader() {} } });
+  return { db, gallery, sitePorts, call, snapshot };
 }
+
+test('1098 dashboard isolates all gallery bindings and notes by site and port', async context => {
+  const { gallery, sitePorts, call, snapshot } = setup(context);
+  const platforms = Object.keys(gallery.formats);
+  assert.equal(platforms.length, 14);
+  for (const platform of platforms) {
+    const [port] = sitePorts.list(platform);
+    const credential = ['G', 'R34'].includes(platform) ? 'fixture' : platform === 'TUMBLR' ? 'token secret' : 'session=fixture';
+    gallery.save({ platform, accountUid: '42', credential });
+    call('PUT', { platform, accountUid: '42' }, port);
+  }
+  assert.equal((await snapshot())['G:7897']?.accountUid, '42');
+  for (const platform of platforms) {
+    const [port] = sitePorts.list(platform);
+    call('PATCH', { platform, accountUid: '42', note: platform }, port);
+  }
+  const saved = await snapshot();
+  for (const platform of platforms) {
+    const [port] = sitePorts.list(platform);
+    const account = await call('GET', undefined, port, platform);
+    assert.deepEqual(account, saved[platform + ':' + port]);
+    assert.equal(account.note, platform);
+    assert.equal(account.savedLoginState, 'unknown');
+    assert.equal(account.bound, true);
+  }
+  call('DELETE', { platform: 'G', accountUid: '42' }, 7897);
+  assert.equal(await call('GET', undefined, 7897, 'G'), null);
+  gallery.save({ platform: 'G', accountUid: '43', credential: 'fixture' });
+  call('PUT', { platform: 'G', accountUid: '43' }, 7897);
+  assert.throws(() => call('PATCH', { platform: 'G', accountUid: '42', note: 'stale' }, 7897), { status: 409 });
+  assert.equal((await snapshot())['G:7897'].note, '');
+});
 
 test('212/1098 domestic defaults bind independently and verify without environment proxy', async context => {
   const proxies = [];
@@ -58,6 +91,7 @@ test('1098 v41 upgrade preserves sealed credentials and existing custom ports by
   db.exec(`DROP INDEX idx_crawl_claim;
     DROP INDEX idx_crawl_work_release;
     DROP INDEX idx_pair_identity;
+    ALTER TABLE site_port DROP COLUMN gallery_note;
     ALTER TABLE site_port DROP COLUMN gallery_account_id;
     PRAGMA user_version=41;
     INSERT INTO site_port VALUES('G', 18000, 1)`);
@@ -68,7 +102,7 @@ test('1098 v41 upgrade preserves sealed credentials and existing custom ports by
   migrate(db);
   assert.deepEqual(saved(), before);
   assert.deepEqual({ ...db.prepare('SELECT * FROM site_port').get() },
-    { source: 'G', port: 18000, enabled: 1, gallery_account_id: null });
+    { source: 'G', port: 18000, enabled: 1, gallery_account_id: null, gallery_note: '' });
   const restored = createGalleryAccounts(db, 'fixture', async () => 'valid');
   assert.equal(await restored.run('G', undefined, auth => auth['api-key']), 'fixture');
   assert.deepEqual(await restored.run('R34', undefined, auth => auth), { 'api-key': 'sealed', 'user-id': '42' });

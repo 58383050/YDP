@@ -17,8 +17,8 @@
     <div ref="content" class="settings__content">
       <div class="settings__head">
         <span id="settings-title" class="settings__title">设置</span>
-        <button type="button" class="settings__btn" data-testid="logs-toggle" @click="openLogs">日志</button>
-        <button type="button" class="settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action settings__btn" data-testid="logs-toggle" @click="openLogs">日志</button>
+        <button type="button" class="yd-action settings__btn" data-testid="settings-close" @click="$emit('close')">关闭</button>
       </div>
 
       <div class="settings__section" aria-label="瀑布流显示偏好">
@@ -32,7 +32,7 @@
             :disabled="!displayDraft" @input="editDisplay('layoutMode', $event)"
             aria-labelledby="settings-layout-label" :append-icon="chevronDownIcon" outlined rounded dense hide-details />
         </div>
-        <button v-if="!displayDraft && displayMessage" class="settings__btn" @click="loadDisplayPrefs">重新读取显示偏好</button>
+        <button v-if="!displayDraft && displayMessage" class="yd-action settings__btn" @click="loadDisplayPrefs">重新读取显示偏好</button>
         <template v-if="displayDraft">
         <div v-if="displayDraft.layoutMode === 'justified'" class="settings__row">
           <span class="settings__name">卡片大小<small>基准宽度 {{ displayDraft.justifiedBaseWidth }} px</small></span>
@@ -96,7 +96,7 @@
           />
         </label>
         <div class="settings__actions">
-          <button type="button" class="settings__btn" data-testid="hd-cache-save" @click="saveHdCacheLimit">保存容量上限</button>
+          <button type="button" class="yd-action settings__btn" data-testid="hd-cache-save" @click="saveHdCacheLimit">保存容量上限</button>
           <span v-if="hdCacheMessage !== ''" class="settings__message" data-testid="hd-cache-message" role="alert">
             {{ hdCacheMessage }}
           </span>
@@ -117,7 +117,7 @@
           />
         </label>
         <div class="settings__actions">
-          <button type="button" class="settings__btn" data-testid="settings-save" @click="save">保存键位</button>
+          <button type="button" class="yd-action settings__btn" data-testid="settings-save" @click="save">保存键位</button>
           <span v-if="message !== ''" class="settings__message" data-testid="settings-message" role="alert">{{ message }}</span>
         </div>
       </div>
@@ -127,9 +127,9 @@
       <div class="settings__section" role="group" aria-label="扩展设置">
         <div class="settings__label">扩展设置</div>
         <div class="settings__extension-actions">
-          <button v-for="item in otherExtensionTabs" :key="item.id" type="button" class="settings__btn"
+          <button v-for="item in otherExtensionTabs" :key="item.id" type="button" class="yd-action settings__btn"
             @click="$emit('open-extension', item.id)">{{ item.label }}</button>
-          <button type="button" class="settings__btn" data-testid="data-management-toggle"
+          <button type="button" class="yd-action settings__btn" data-testid="data-management-toggle"
             @click="$emit('open-extension', 'data')">数据管理</button>
         </div>
       </div>

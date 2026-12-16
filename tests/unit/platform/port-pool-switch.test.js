@@ -106,6 +106,7 @@ test('92(6)(7)+818(3) 调度面枚举：含出口归属和隔离证据查询，�
     'hasInFlight',
     'hasQualifiedPort',
     'hasSuccessSince',
+    'queued',
     'run',
     'setExitMapping',
     'setQualification',

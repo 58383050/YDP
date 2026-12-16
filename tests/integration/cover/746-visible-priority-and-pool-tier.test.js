@@ -190,7 +190,7 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   assert.equal(acquired.length, 2);
   assert.equal(acquired[0].kind, 'ajax');
   assert.deepEqual(acquired[1], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
-  assert.deepEqual(pageEgresses[0], { kind: 'port', port: proxy.port });
+  assert.deepEqual(pageEgresses[0], { kind: 'port', port: proxy.port, tier: 'preview' });
 
   schedule.handler({ body: { rest: [{ workId: 2 }] } });
   await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')), { timeout: 4000 });
@@ -208,10 +208,10 @@ test('746 F01 Masonry 仅真正当前视口卡 eager=true 挂载 GET，缓冲卡
     .match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace(/^import .*$/gm, '')
     .replace('export default', 'return');
-  const { fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
+  const { bindCover, fetchCoverBlob } = await import('../../../src/web/waterfall/cover-api.js');
   const { onCoverChanged } = await import('../../../src/web/shell/cover-events.js');
-  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', cardSrc)(
-    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged,
+  const cardView = Function('CardActions', 'openSourceWork', 'sourceIdDisplay', 'statusBadge', 'fetchCoverBlob', 'onCoverChanged', 'bindCover', cardSrc)(
+    {}, () => {}, () => '', () => null, fetchCoverBlob, onCoverChanged, bindCover,
   );
 
   const png = await sharp({

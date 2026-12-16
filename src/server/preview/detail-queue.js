@@ -42,7 +42,7 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
     };
     fetchDetail({
       workId: task.workId, pageKey: task.pageKey, scope: task.scope, version: task.version,
-      report,
+      report, tierOf: () => task.current ? 'detail' : 'background',
     })
       .then(settle(task), (error) => task.reject(error))
       .finally(() => {

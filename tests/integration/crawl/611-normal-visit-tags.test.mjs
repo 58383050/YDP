@@ -17,7 +17,7 @@ import { resolveIdentifyInput } from '../../../src/server/identity/input-resolve
 import { createAuthorization } from '../../../src/server/platform/authorization.js';
 import { createBackfill } from '../../../src/server/platform/works/backfill.js';
 
-test('611 saved tag priority governs the next normal visit without duplicating works or downloads', async (t) => {
+test('611 classified sites keep priority on the next normal visit without duplicating works or downloads', async (t) => {
   const { db, repository, rounds, scheduler, queue, clock } = setupCrawl(t);
   const priority = createPriorityResolver(db);
   db.prepare("INSERT INTO source_adapter (source, state) VALUES ('X', 'active')").run();
@@ -51,12 +51,12 @@ test('611 saved tag priority governs the next normal visit without duplicating w
   assert.deepEqual(tags(), [['Y1']]);
   const response = await fetch(server.url, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ tag: ['X', 'Y', 'P', 'D'] }),
+    body: JSON.stringify({ image: ['X', 'Y', 'P', 'D'] }),
   });
   assert.equal(response.status, 200);
   const downloads = count('download_task');
   await scan();
-  assert.deepEqual(tags(), [['X2']]);
+  assert.deepEqual(tags(), [['Y2']]);
   assert.equal(count('work'), 1);
   assert.equal(count('download_task'), downloads);
 });

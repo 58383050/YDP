@@ -25,7 +25,7 @@ test('960 扩展源按 G、R34 顺序插入三序', (t) => {
   const { priority } = env(t);
   assert.deepEqual(priority.orderFor('image'), ['Y', 'P', 'D', 'G', 'R34']);
   assert.deepEqual(priority.orderFor('name'), ['Y', 'D', 'P', 'G', 'R34']);
-  assert.deepEqual(priority.orderFor('tag'), ['Y', 'P', 'D', 'G', 'R34']);
+  assert.deepEqual(priority.orderFor('tag'), ['Y', 'D', 'G', 'R34', 'P']);
 });
 
 test('960 G 与 R34 可选，K 无登记', (t) => {

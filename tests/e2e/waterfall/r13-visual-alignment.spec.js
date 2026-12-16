@@ -54,8 +54,8 @@ test('R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件', 
     await expect(menu).toHaveCSS('background-color', 'rgba(0, 0, 0, 0.4)');
     await expect(menu).toHaveCSS('backdrop-filter', 'blur(10px)');
     for (const button of [actions.getByTestId('card-download'), ...await menu.getByRole('button').all()]) {
-      await expect(button).toHaveCSS('width', '32px');
-      await expect(button).toHaveCSS('height', '32px');
+      await expect(button).toHaveCSS('width', '36px');
+      await expect(button).toHaveCSS('height', '36px');
     }
     await expect(tier).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
     await tier.hover();
@@ -127,17 +127,21 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
     await expect(dialog.getByTestId('preview-post-id')).toHaveCSS('background-color', 'rgb(194, 231, 255)');
     await expect(dialog.getByTestId('preview-time')).toBeVisible();
     await expect(dialog.getByTestId('preview-download').locator('svg path')).toHaveCount(1);
-    await expect(dialog.getByTestId('preview-artist')).toHaveText('Selected artist');
-    await expect(dialog.getByTestId('preview-artist')).toHaveCSS('background-color', 'rgb(255, 220, 176)');
+    await expect(dialog.getByText('Selected artist', { exact: true })).toHaveCount(0);
+    const zoom = dialog.getByRole('button', { name: '查看大图' });
+    await expect(zoom).toHaveCSS('width', '40px');
+    await expect(zoom.locator('svg')).toHaveCSS('width', '24px');
+    await zoom.click();
+    await expect(dialog.getByRole('button', { name: '原始大小' })).toBeVisible();
+    await dialog.getByTestId('preview-zoom-out').click();
     const tags = dialog.getByTestId('preview-tags');
     await expect(tags).toHaveCSS('flex-direction', 'column');
+    await expect(tags.locator('.tag_type_general, .tag_type_faults')).toHaveCount(0);
     for (const [tag, type, color] of [
       ['touhou', 'copyright', 'rgb(249, 213, 255)'],
       ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
       ['artist_a', 'artist', 'rgb(255, 220, 176)'],
       ['circle_tag', 'circle', 'rgb(38, 198, 218)'],
-      ['fault_tag', 'faults', 'rgba(171, 59, 58, 0.855)'],
-      ['scenery', 'general', 'rgb(194, 231, 255)'],
     ]) {
       const chip = tags.getByTestId('preview-tag-' + tag);
       await expect(chip).toHaveClass(new RegExp('tag_type_' + type));
@@ -195,16 +199,15 @@ test('41/668 R-13 Danbooru detail colors original tags and keeps the existing so
     await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
     await page.goto(env.baseUrl);
     const card = page.getByTestId('waterfall-item-' + admission.workId);
-    await expect(card.getByTestId('card-source')).toHaveText('D 501');
+    await expect(card.getByTestId('card-source')).toHaveText('D');
     await expect(card.getByTestId('preview-tags')).toHaveCount(0);
     await card.getByTestId('card-cover').click();
     const tags = page.getByTestId('preview-dialog').getByTestId('preview-tags');
+    await expect(tags.locator('.tag_type_general, .tag_type_faults')).toHaveCount(0);
     for (const [tag, type, color] of [
       ['artist_a', 'artist', 'rgb(255, 220, 176)'],
       ['touhou', 'copyright', 'rgb(249, 213, 255)'],
       ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
-      ['scenery', 'general', 'rgb(194, 231, 255)'],
-      ['highres', 'general', 'rgb(194, 231, 255)'],
     ]) {
       const chip = tags.getByTestId('preview-tag-' + tag);
       await expect(chip).toContainText(tag);

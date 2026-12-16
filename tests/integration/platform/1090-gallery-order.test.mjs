@@ -17,7 +17,8 @@ test('1090 registration preserves disabled sources and orders first parties befo
   priority.registerGalleryBoorus();
   assert.equal(registry.getState('G').state, 'disabled');
   assert.equal(registry.getState('R34').state, 'active');
-  for (const dimension of ['image','name','tag']) {
+  for (const dimension of ['image','name']) {
     assert.deepEqual(priority.orderFor(dimension).slice(-4), ['TWITTER','G','R34','S']);
   }
+  assert.deepEqual(priority.orderFor('tag'), ['Y', 'D', 'G', 'R34', 'S', 'P', 'TWITTER']);
 });

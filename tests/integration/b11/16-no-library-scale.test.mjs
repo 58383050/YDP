@@ -17,6 +17,14 @@ const SCALE_NAME = /^(?:(?:by|per)[_-]?(?:source|artist|work|图源|画师|作�
 const FIELD_KEY = (path, field) => `${path} ${field}`;
 
 const RETAINED_FIELDS = new Map([
+  ['/api/dashboard/overview $.managed', '当前托管抓取范围内的画师数'],
+  ['/api/dashboard/overview $.tasks', '累计抓取任务数'],
+  ['/api/dashboard/overview $.queued', '排队抓取任务数'],
+  ['/api/dashboard/overview $.running', '执行中抓取任务数'],
+  ['/api/dashboard/overview $.yielding', '让位中抓取任务数'],
+  ['/api/dashboard/overview $.done', '已完成抓取任务数'],
+  ['/api/dashboard/overview $.failed', '待重试及终止的失败抓取任务数'],
+  ['/api/dashboard/overview $.asOf', '抓取总览取数时间'],
   ['/api/logs $.total', '错误诊断分页总数，属于运行诊断而非图库规模'],
   ['/api/dashboard/tasks $.windowMs', '默认任务清单的 24h 时间窗常量，属于任务进度口径'],
   ['/api/dashboard/tasks/:id $.tasks[*].failCount', '任务卡真实失败次数，属于抓取任务进度'],

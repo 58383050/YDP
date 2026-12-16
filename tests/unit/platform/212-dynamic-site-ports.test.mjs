@@ -41,7 +41,7 @@ test('239 a failed dynamic listener is retried and removal cancels its next atte
   assert.equal(attempts, 2);
 });
 
-test('212 physical capacity spans sites and independent lanes still progress', async context => {
+test('212 shared ports grant independent site capacity and additional lanes still progress', async context => {
   const { ports, call } = fixture(context);
   const gate = Promise.withResolvers();
   const active = [];
@@ -50,7 +50,7 @@ test('212 physical capacity spans sites and independent lanes still progress', a
     await gate.promise;
   }));
   try {
-    assert.deepEqual(active, [7897, 7897, 7897]);
+    assert.deepEqual(active, [7897, 7897, 7897, 7897]);
     await call('POST', 'Y', 18003);
     const take = () => ports.run('Y', route => route.port);
     assert.deepEqual(new Set([await take(), await take()]), new Set([8377, 18003]));
@@ -129,8 +129,7 @@ test('212 direct routes are never probed as a numeric proxy during node selectio
   const probes = [];
   const { call } = fixture(context, { launch: async options => { probes.push(...options.reserved()); } });
   call('POST', 'WEIBO', 18088);
-  assert.ok(probes.includes(7897));
-  assert.ok(!probes.includes(0));
+  assert.deepEqual(probes, []);
 });
 
 test('239 deletion cancels selection and stale verification cannot admit the reassigned port', context => {

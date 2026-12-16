@@ -46,7 +46,7 @@ export function sourceWorkHref(card) {
 }
 
 const SITE_NAMES = Object.freeze({
-  'pixiv.net': 'Pixiv', 'yande.re': 'Yande.re', 'danbooru.donmai.us': 'Danbooru',
+  'pixiv.net': 'Pixiv', 'i.pximg.net': 'Pixiv', 'yande.re': 'Yande.re', 'danbooru.donmai.us': 'Danbooru',
   'gelbooru.com': 'Gelbooru', 'rule34.xxx': 'Rule34',
 });
 
@@ -56,17 +56,11 @@ export function sourceSiteName(href) {
   return SITE_NAMES[host] ?? (host || href);
 }
 
-export function artistProfiles(accounts) {
+export function artistProfiles(accounts, source) {
   return accounts.flatMap(account => {
-    if (account.health?.state === 'disabled' || account.platform === 'Y') return [];
-    const pixiv = account.platform === 'P';
-    const profile = pixiv ? candidateProfile(account) : account.homepageUrl;
-    if (!profile) return [];
-    return [{
-      name: account.displayName || account.accountUid,
-      href: pixiv ? profile + '/artworks' : profile,
-      title: pixiv ? 'Pixiv 作品页' : account.platform + ' 画师页',
-    }];
+    if (account.platform !== source || account.health?.state === 'disabled' || !account.displayName) return [];
+    const href = candidateProfile(account) ?? account.homepageUrl;
+    return href ? [{ name: account.displayName, href, title: account.displayName + ' 的主页' }] : [];
   });
 }
 

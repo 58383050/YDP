@@ -1,9 +1,10 @@
 import { withTransaction } from '../db.js';
-import { defaultsToDirect } from '../../shared/site-egress.js';
+import { defaultsToDirect, sitePortKey } from '../../shared/site-egress.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { accountSourceAtPort, auxiliaryEgressOf } from './egress-ports.js';
 import { firstPartySources } from './firstparty.js';
-import { parseRetryAfterMs } from './failure.js';
+import { retryDelayFor429 } from './failure.js';
+import { rankOf } from './port-arbitration.js';
 import { LIMITS } from './limits.js';
 import { retirePortAgent } from './http-get.js';
 import { createPriorityResolver } from './priority.js';
@@ -17,13 +18,16 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
-  const changes = new Set();
-  const busy = new Map();
-  const lastUsed = new Map();
-  // @state-holder site-route-health — physical egress deadlines for rate limits and slow responses.
-  const cooldowns = new Map();
-  const slowUntil = new Map();
+  const pending = new Set();
+  let cooldownTimer;
+  // @state-holder site-route-health — per-site port usage, cooldown and slow-response deadlines.
+  const routes = new Map();
   let turn = 0;
+  function routeState(source, port) {
+    const key = sitePortKey(source, port);
+    if (!routes.has(key)) routes.set(key, { busy: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
+    return routes.get(key);
+  }
   function sources() {
     return [...new Set([...availableSources(), ...firstPartySources])];
   }
@@ -44,22 +48,65 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return list(source).filter(port => (defaults(source).includes(port) || lanes.get(port)?.ip) &&
       (source !== 'D' || credentials(port)?.cookies));
   }
+  function routesFor({ source, options }) {
+    return usable(source).filter(port => options.onlyPort == null || port === options.onlyPort);
+  }
+  function queued(source, port) {
+    let count = 0;
+    for (const job of pending) {
+      if (job.source === source && routesFor(job).includes(port)) count++;
+    }
+    return count;
+  }
   function signal() {
-    for (const resolve of changes) resolve();
-    changes.clear();
+    clearTimeout(cooldownTimer);
+    let next = Infinity;
+    const now = Date.now();
+    const grants = [];
+    const waiting = [...pending].sort((a, b) => rankOf(a.options.tier) - rankOf(b.options.tier));
+    for (const job of waiting) {
+      const ports = routesFor(job);
+      if (!ports.length) {
+        pending.delete(job);
+        job.reject(Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false }));
+        continue;
+      }
+      const state = port => routeState(job.source, port);
+      const free = ports.filter(port => state(port).busy < LIMITS.AJAX_CONCURRENCY_PER_PORT);
+      const available = free.filter(port => state(port).cooldown <= now);
+      if (!available.length) {
+        for (const port of free) next = Math.min(next, state(port).cooldown);
+        continue;
+      }
+      const port = available.sort((left, right) =>
+        Number(state(left).slowUntil > now) - Number(state(right).slowUntil > now) ||
+        state(left).busy - state(right).busy || state(left).lastUsed - state(right).lastUsed)[0];
+      pending.delete(job);
+      state(port).lastUsed = ++turn;
+      state(port).busy++;
+      grants.push({ job, port });
+    }
+    if (next !== Infinity) cooldownTimer = setTimeout(signal, Math.min(next - now, 2147483647));
+    // 先完成整批授槽，防止同步抛错释放槽位时重入并重复执行下一项。
+    for (const { job, port } of grants) job.resolve(execute(job, port, now));
   }
   async function changed(port) {
     signal();
     if (accountSource(port) === 'P' && usable('P').includes(port)) await qualify(port);
     wake();
   }
+  function owner(source, ip, exceptPort) {
+    for (const [port, lane] of lanes) {
+      if (port !== exceptPort && lane.source === source && lane.ip === ip) return port;
+    }
+  }
   function start(source, port, delay = 60000) {
     const lane = { source, abort: new AbortController(), state: 'probing' };
     lanes.set(port, lane);
     const current = () => lanes.get(port) === lane;
-    const occupied = ip => pool.exitOwner(ip, port) != null;
+    const occupied = ip => source === 'P' ? pool.exitOwner(ip, port) != null : owner(source, ip, port) != null;
     launch({ source, port, signal: lane.abort.signal, occupied,
-      reserved: () => [...new Set(sources().flatMap(site => list(site).filter(value => value !== 0 && defaults(site).includes(value))))],
+      reserved: () => list(source).filter(value => value !== 0 && defaults(source).includes(value)),
       ready(ip) {
         if (!current() || occupied(ip)) return false;
         lane.ip = ip;
@@ -96,10 +143,11 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     if (!account || (bind && account.status !== 'active')) throw notFound('account_not_found');
     if (bind) {
       const result = db.prepare(`INSERT INTO site_port(source,port,enabled,gallery_account_id) VALUES(?,?,1,?)
-        ON CONFLICT(source,port) DO UPDATE SET gallery_account_id=excluded.gallery_account_id
+        ON CONFLICT(source,port) DO UPDATE SET gallery_account_id=excluded.gallery_account_id,
+          gallery_note=CASE WHEN gallery_account_id IS NULL THEN '' ELSE gallery_note END
         WHERE gallery_account_id IS NULL OR gallery_account_id=excluded.gallery_account_id`).run(source, port, account.id);
       if (!result.changes) throw conflict('port_account_occupied');
-    } else if (!db.prepare(`UPDATE site_port SET gallery_account_id=NULL WHERE source=? AND port=? AND gallery_account_id=?`)
+    } else if (!db.prepare(`UPDATE site_port SET gallery_account_id=NULL, gallery_note='' WHERE source=? AND port=? AND gallery_account_id=?`)
       .run(source, port, account.id).changes) throw conflict('port_account_changed');
     return bind ? { bound: true } : { loggedOut: true };
   }
@@ -134,61 +182,43 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     if (!enabled || !fixed) wake();
     return { source, port };
   }
-  async function run(source, request, { onlyPort } = {}) {
-    for (;;) {
-      const ports = usable(source).filter(port => onlyPort == null || port === onlyPort);
-      if (!ports.length) throw Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false });
-      const now = Date.now();
-      const load = port => busy.get(port) ?? 0;
-      const free = ports.filter(port => load(port) < LIMITS.AJAX_CONCURRENCY_PER_PORT);
-      const available = free.filter(port => (cooldowns.get(port) ?? 0) <= now);
-      if (!available.length) {
-        await new Promise(resolve => {
-          if (!free.length) return changes.add(resolve);
-          const delay = Math.min(...free.map(port => cooldowns.get(port))) - now;
-          const wake = () => { clearTimeout(timer); changes.delete(wake); resolve(); };
-          const timer = setTimeout(wake, Math.min(delay, 2147483647));
-          changes.add(wake);
-        });
-        continue;
+  function run(source, request, options = {}) {
+    return new Promise((resolve, reject) => {
+      pending.add({ source, request, options, resolve, reject });
+      signal();
+    });
+  }
+  async function execute({ source, request }, port, now) {
+    const state = routeState(source, port);
+    try {
+      const accountUid = savedUid(source, port);
+      const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
+      const result = await request(accountUid ? { ...route, accountUid } : route);
+      if (result?.outcome === 'http_429' || result?.status === 429) {
+        const at = Date.now();
+        const delay = retryDelayFor429(result.retryAfter ?? result.headers?.retryAfter, at);
+        const until = Math.max(state.cooldown, at + delay);
+        state.cooldown = until;
+        return { ...result, retryAfterMs: until - at };
       }
-      const port = available.sort((left, right) =>
-        Number(slowUntil.get(left) > now) - Number(slowUntil.get(right) > now) ||
-        load(left) - load(right) ||
-        (lastUsed.get(left) ?? 0) - (lastUsed.get(right) ?? 0))[0];
-      lastUsed.set(port, ++turn);
-      busy.set(port, load(port) + 1);
-      try {
-        const accountUid = savedUid(source, port);
-        const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
-        const result = await request(accountUid ? { ...route, accountUid } : route);
-        if (result?.outcome === 'http_429' || result?.status === 429) {
-          const at = Date.now();
-          const delay = parseRetryAfterMs(result.retryAfter ?? result.headers?.retryAfter, at) || 60000;
-          const until = Math.max(cooldowns.get(port) ?? 0, at + delay);
-          cooldowns.set(port, until);
-          return { ...result, retryAfterMs: until - at };
-        }
-        if (result?.outcome === 'timeout' || result?.errorKind === 'timeout') {
-          // [选择] 一个实测超时周期内优先健康口，全部繁忙仍可用此口。
-          const end = Date.now();
-          slowUntil.set(port, end + (end - now));
-        }
-        return result;
-      } finally {
-        if (load(port) === 1) busy.delete(port);
-        else busy.set(port, load(port) - 1);
-        signal();
+      if (result?.outcome === 'timeout' || result?.errorKind === 'timeout') {
+        // [选择] 一个实测超时周期内优先健康口，全部繁忙仍可用此口。
+        const end = Date.now();
+        state.slowUntil = end + (end - now);
       }
+      return result;
+    } finally {
+      state.busy--;
+      signal();
     }
   }
   return {
-    list, accountSource, changed, run, sources, savedUid, link,
+    list, accountSource, changed, run, queued, sources, savedUid, link,
     add: (body, bind) => edit(body, true, bind), remove: body => edit(body, false),
     capacity: source => usable(source).length,
     pixiv: () => usable('P'),
     original: () => list('P').filter(port => defaults('P').includes(port)),
-    owner: ip => [...lanes].find(([, lane]) => lane.ip === ip)?.[0],
+    owner: ip => owner('P', ip),
     status: port => lanes.get(port)?.state,
     exit(port) {
       const lane = lanes.get(port);

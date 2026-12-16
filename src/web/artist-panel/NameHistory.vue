@@ -5,7 +5,7 @@
   <div class="name-history" data-testid="name-history">
     <div class="name-history__head">
       <span class="name-history__title">名称历史</span>
-      <button type="button" class="name-history__btn" data-testid="name-history-close" aria-label="关闭名称历史" @click="$emit('close')">×</button>
+      <button type="button" class="yd-action name-history__btn" data-testid="name-history-close" aria-label="关闭名称历史" @click="$emit('close')">×</button>
     </div>
     <div v-if="error" class="name-history__error" role="alert" data-testid="name-history-error">{{ error }}</div>
     <ul v-else class="name-history__list">
@@ -15,7 +15,7 @@
         <span v-if="row.isFalsified" class="name-history__flag" data-testid="name-history-falsified">已证伪</span>
         <button
           type="button"
-          class="name-history__btn"
+          class="yd-action name-history__btn"
           :data-testid="'name-history-' + (row.isFalsified ? 'restore' : 'falsify') + '-' + row.id"
           @click="decide(row)"
         >{{ row.isFalsified ? '撤销证伪' : '证伪' }}</button>
@@ -129,15 +129,6 @@ export default {
 }
 .name-history__flag {
   white-space: nowrap;
-}
-.name-history__btn {
-  padding: 0 4px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--ap-border);
-  border-radius: var(--ap-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .name-history__error {
   color: inherit;

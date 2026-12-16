@@ -75,7 +75,7 @@
         v-for="p in pageCount"
         :key="p"
         type="button"
-        class="th__page"
+        class="yd-action th__page"
         :class="{ 'th__page--on': p === page }"
         :data-testid="`task-history-page-${p}`"
         :aria-current="p === page ? 'page' : 'false'"
@@ -314,16 +314,6 @@ export default {
   flex-wrap: wrap;
   gap: 4px;
   padding: var(--dash-gap) 0;
-}
-.th__page {
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  padding: 2px 8px;
-  cursor: pointer;
 }
 .th__page--on {
   border-color: var(--dash-primary);

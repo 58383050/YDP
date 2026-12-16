@@ -120,11 +120,3 @@
 .settings__switch >>> .v-label > span {
   color: var(--st-text);
 }
-.settings__content >>> .settings__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border-radius: var(--st-radius);
-  background: var(--st-surface);
-  cursor: pointer;
-}

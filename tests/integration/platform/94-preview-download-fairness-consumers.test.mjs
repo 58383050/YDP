@@ -11,7 +11,7 @@ import { recordingPool } from './_pool-recorder.js';
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-test('94 生产消费方层级：封面可预览/后台、普通预取后台、正式下载 download', async () => {
+test('94 生产消费方层级：封面可预览/后台、普通预取优先于可见封面、正式下载 download', async () => {
   const pool = recordingPool();
   const session = () => ({ cookies: 'cookie-u1', accountUid: 'u1' });
   const clients = () => ({
@@ -37,7 +37,7 @@ test('94 生产消费方层级：封面可预览/后台、普通预取后台、�
   });
   await transfer({ id: 1, url: 'https://i.pximg.net/a.png' });
   assert.deepEqual(pool.tasks.map((task) => task.tier), ['preview', 'preview', 'background', 'background', 'download']);
-  assert.equal(pool.runs[0].tier, 'background');
+  assert.equal(pool.runs[0].tier, 'prefetch');
 });
 
 test('94 真实池仲裁：预览先拿新释放槽，下载随后获得，不被无限期饿死', async () => {

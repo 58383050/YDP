@@ -64,6 +64,10 @@ export function outcomeFromResponse(res, { verifyEndpoint = true } = {}) {
 }
 
 // Retry-After 接受秒数或 HTTP 日期。调用方以自己的退避下限调度。
+export function retryDelayFor429(raw, now) {
+  return parseRetryAfterMs(raw, now) || 60000;
+}
+
 export function parseRetryAfterMs(raw, nowMs) {
   if (!raw) return 0;
   const text = String(raw).trim();
