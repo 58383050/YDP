@@ -5,7 +5,7 @@ import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { iterateNecessaryPairs } from './pairing.js';
 
-export function createSimilarityAdmission({ executor, admittedPagesOf, artistOf, coverOf }) {
+export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmittedPages = admittedPagesOf, artistOf, coverOf }) {
   const scheduleRead = createSiteQueue();
   // 必要对逐对交统一 EXEC；任一对未落账（含在途失败）即为未完成——如实返回 false，
   // 不吞错、不记恒真计数（最高要求 4：判定必须可能为假）。
@@ -24,8 +24,7 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, artistOf,
     return { ok: true };
   }
   return {
-    warmAdmitted(artistId) {
-      const pages = admittedPagesOf(artistId);
+    warmAdmitted(artistId, pages = admittedPagesOf(artistId)) {
       if (pages == null) return;
       for (const page of pages) coverOf(page);
     },
@@ -34,7 +33,7 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, artistOf,
         await yieldTurn();
         const artistId = artistOf(ref.workId);
         if (artistId == null) throw new Error('artist_not_found');
-        return { artistId, pages: admittedPagesOf(artistId, ref.crawlRoundId) };
+        return { artistId, pages: await scanAdmittedPages(artistId, ref.crawlRoundId) };
       });
       // 页身份不可得（读面未就绪）不得当成「空页集」跑出成功：沿用既有失败语义返回 false。
       if (pages == null) return { ok: false };

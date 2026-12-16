@@ -79,22 +79,37 @@ function openIndex(db) {
   const state = db.prepare('SELECT * FROM artist_profile_sync WHERE site=?');
   const profile = db.prepare('INSERT OR IGNORE INTO artist_profile VALUES (?,?,?,?)');
   const insert = db.prepare('INSERT OR IGNORE INTO artist_profile_key VALUES (?,?,?,?,?,?)');
+  const partial = site => site === 'D' || Boolean(galleryBooruOrigin(site));
+  const visible = db.prepare('SELECT site,generation,refreshed FROM artist_profile_sync');
   const find = db.prepare(`SELECT DISTINCT p.site,p.uid,p.name FROM artist_profile_key k
-    JOIN artist_profile_sync s USING(site,generation) JOIN artist_profile p USING(site,generation,uid)
-    WHERE k.kind=? AND k.lookup=? AND s.refreshed>=?`);
-  const links = db.prepare(`SELECT lookup,raw FROM artist_profile_key JOIN artist_profile_sync USING(site,generation)
-    WHERE site=? AND uid=? AND kind='url' AND refreshed>=?`);
+    JOIN artist_profile p USING(site,generation,uid)
+    WHERE k.kind=? AND k.lookup=? AND k.site=? AND k.generation=?`);
+  const links = db.prepare(`SELECT lookup,raw FROM artist_profile_key
+    WHERE site=? AND uid=? AND kind='url' AND generation=?`);
   return {
     reader(since, sites) {
-      const visible = rows => rows.filter(row => sites.includes(row.site));
+      function generationOf(row) {
+        if (!row || !sites.includes(row.site)) return;
+        if (row.generation === 0 && partial(row.site)) return 1;
+        if (row.refreshed >= since) return row.generation;
+      }
+      function lookup(kind, key) {
+        return visible.all().flatMap(row => {
+          const generation = generationOf(row);
+          return generation ? find.all(kind, key, row.site, generation) : [];
+        });
+      }
       return {
         sites,
-        byName: name => visible(find.all('name', normalize(name), since)),
-        byAccount: key => visible(find.all('url', key, since)),
-        links: row => sites.includes(row.site) ? links.all(row.site, row.uid, since) : [],
+        byName: name => lookup('name', normalize(name)),
+        byAccount: key => lookup('url', key),
+        links(row) {
+          const generation = generationOf(state.get(row.site));
+          return generation ? links.all(row.site, row.uid, generation) : [];
+        },
       };
     },
-    async refresh(site, request, pages, signal, wait) {
+    async refresh(site, request, pages, signal, wait, progress) {
       const previous = state.get(site);
       if (previous?.refreshed >= freshnessCutoff()) {
         if (pages === Infinity) await retireGenerations(db, site, previous.generation, signal);
@@ -102,6 +117,11 @@ function openIndex(db) {
       }
       if (previous?.generation && pages !== Infinity) return 'continue';
       const generation = previous?.generation ?? 0;
+      const incremental = !generation && partial(site);
+      if (incremental && previous) {
+        if (pages !== Infinity) return 'continue';
+        progress();
+      }
       let cursor = previous?.cursor ?? '1';
       const tags = galleryBooruOrigin(site) && db.prepare(`SELECT id,name FROM artist_name
         WHERE id>=? AND is_falsified=0 ORDER BY id LIMIT 1`);
@@ -142,6 +162,7 @@ function openIndex(db) {
           return 'ready';
         }
         if (!added) return failed('no_progress');
+        if (incremental && rows.length) progress();
         cursor = next;
         await yieldTurn();
       }
@@ -169,7 +190,7 @@ export function createProfileCache(db) {
       if (!job) {
         if (onReady && !remaining.has(site)) return;
         remaining.delete(site);
-        const promise = index.refresh(site, request, pages, signal, wait).then(result => {
+        const promise = index.refresh(site, request, pages, signal, wait, () => options.onProgress?.(reader)).then(result => {
           if (result === 'continue') remaining.add(site);
           return result;
         }).finally(() => running.delete(site));

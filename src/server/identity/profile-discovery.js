@@ -105,12 +105,33 @@ export async function refreshPendingProfiles(options) {
   function verify(id) {
     if (!verifications.has(id)) verifications.set(id, options.revisit(id));
   }
-  let scan = Promise.resolve();
-  const onSite = index => {
-    scan = scan.then(() => reconcilePending(index, options, verify));
-    return scan;
-  };
-  await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true, wait, onSite });
+  let scan;
+  let dirty = false;
+  let failure;
+  function onProgress(index) {
+    dirty = true;
+    if (scan || failure) return;
+    scan = (async () => {
+      try {
+        while (dirty && !signal?.aborted) {
+          dirty = false;
+          await reconcilePending(index, options, verify);
+        }
+      } catch (error) {
+        failure = error;
+      } finally {
+        scan = null;
+      }
+    })();
+  }
+  async function onSite(index) {
+    onProgress(index);
+    await scan;
+    if (failure) throw failure;
+  }
+  await identityRepo.profiles(profileRequest, Infinity, null, { signal, currentOnly: true, wait, onSite, onProgress });
+  await scan;
+  if (failure) throw failure;
   await Promise.all(verifications.values());
 }
 

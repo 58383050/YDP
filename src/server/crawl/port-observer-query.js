@@ -123,16 +123,21 @@ export function deriveCooldown(rows, { now, runStart }) {
 //     （「切换结果未知/切换中」；反例甲：只有选口结果不得出现「路由已切换」
 //     「新节点请求待验证」文案）。
 //   无链证据 → 'none'。
-export function classifySwitch(rows, port, { runStart }) {
-  const scoped = runScoped(rows, runStart);
-  const chains = new Map();
-  for (const r of scoped) {
-    const chainId = r.detail?.chainId;
+export function indexPortChains(rows, runStart) {
+  const chains = Map.groupBy(runScoped(rows, runStart), row => row.detail?.chainId);
+  const byPort = new Map();
+  for (const [chainId, chain] of chains) {
     if (chainId == null) continue;
-    if (!chains.has(chainId)) chains.set(chainId, []);
-    chains.get(chainId).push(r);
+    for (const port of new Set(chain.map(row => row.port))) {
+      if (!byPort.has(port)) byPort.set(port, []);
+      byPort.get(port).push(chain);
+    }
   }
-  for (const chainRows of chains.values()) {
+  return byPort;
+}
+
+export function classifySwitch(rows, port, { runStart, chains = indexPortChains(rows, runStart) }) {
+  for (const chainRows of chains.get(port) ?? []) {
     const mine = chainRows.filter((r) => r.port === port);
     const others = chainRows.filter((r) => r.port !== port);
     const othersFailed = others.some(isSwitchTriggerFailure);
@@ -286,7 +291,7 @@ export function portEvents(rows, { runStart }) {
 // rows＝该端口可见观测行（倒序；含本运行行与一条本运行前最近行，用于 219 过期呈现）；
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
-  port, rows, allRows, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+  port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
   lastRecordedAt = null, lastReliableWindow = null,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
@@ -317,7 +322,7 @@ export function buildPortView({
     run,
     cooldown,
     last429: deriveLast429({ port, rows, allRows, runStart }),
-    switch: classifySwitch(allRows, port, { runStart }),
+    switch: classifySwitch(allRows, port, { runStart, chains }),
     frequency: deriveFrequency(rows, { runStart, hasActiveWork }),
     states,
     events: portEvents(rows, { runStart }), // 221/233 详情事件列表（本次运行，倒序）

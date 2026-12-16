@@ -67,8 +67,8 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
   // 已准入页发布日期（756/DPY）自成一模块：移走卡片本地选档，本模块照常出料。
   const pageDates = createPageDates({ released, pageIdentity });
   // 组合根装配（组合优先于继承）：卡片模块（repository.js 三输出）与准入页模块（admitted-pages.js
-  // 一输出）在此合成一个读面，二者实现与存亡互不牵连；消费者只取所需函数。
-  const repository = { ...cards, admittedPagesOf: admittedPages.admittedPagesOf };
+  // 同步与分段读取）在此合成一个读面，二者实现与存亡互不牵连；消费者只取所需函数。
+  const repository = { ...cards, ...admittedPages };
   // 日期与补回各自独立出料（不因本地文件选择失效）：问题各归 posted-at／recovery。
   const postedAt = createPostedAt({ released, priority });
   const recovery = createRecovery({ released, crawlRepo });

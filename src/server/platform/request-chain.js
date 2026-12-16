@@ -49,7 +49,7 @@ export function createRequestChain({
           ...(verdict.retryAfterMs ? { retryAfterMs: verdict.retryAfterMs } : {}),
         };
       }
-      const sw = switchPort({ port: grantResult.port, outcome, tried, accountUid: task.accountUid });
+      const sw = switchPort({ task, port: grantResult.port, outcome, tried, accountUid: task.accountUid });
       if (!sw.allowed || sw.next == null) {
         return { ok: false, outcome, result: res, port: grantResult.port, tried };
       }

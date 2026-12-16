@@ -19,7 +19,7 @@
 import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 import { schedulePixivAjax } from './pixiv-ajax.js';
-import { galleryResponse } from './gallery-process.js';
+import { galleryResponse, retireGalleryProxy } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
@@ -43,6 +43,7 @@ function proxyClient(origin, options) {
 }
 
 export function retirePortAgent(port) {
+  retireGalleryProxy(proxyUrlOf({ kind: 'port', port }));
   const key = `port:${port}`;
   const agent = proxyAgents.get(key);
   proxyAgents.delete(key);

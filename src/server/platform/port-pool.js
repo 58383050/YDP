@@ -388,7 +388,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     return successLog.hasSince(since, options);
   }
 
-  function switchPort({ port, outcome, tried, accountUid }) {
+  function switchPort({ task, port, outcome, tried, accountUid }) {
     if (outcome === 'http_429') return { allowed: false, reason: 'rate_limit_cooldown_gm196' };
     if (!isLineFault(outcome)) return { allowed: false, reason: 'not_a_switchable_failure' };
     const used = tried ?? [port];
@@ -396,15 +396,18 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
       return { allowed: true, next: null, reason: 'alternates_exhausted' };
     }
     const triedExits = new Set(used.map((p) => ports.get(p)?.exitKey).filter((k) => k != null));
+    let waiting = null;
     for (const p of candidates()) {
       if (used.includes(p)) continue;
       const s = ports.get(p);
       if (!s || !s.qualified || now() < s.cooldownUntil) continue;
       if (accountUid != null && s.cookieAccountUid !== accountUid) continue;
       if (triedExits.has(s.exitKey)) continue;
-      return { allowed: true, next: p, alternatesUsed: used.length - 1 };
+      const alternate = { allowed: true, next: p, alternatesUsed: used.length - 1 };
+      if (!task || eligible(s, task)) return alternate;
+      waiting ??= alternate;
     }
-    return { allowed: true, next: null, reason: 'no_qualified_alternate' };
+    return waiting ?? { allowed: true, next: null, reason: 'no_qualified_alternate' };
   }
 
   const run = createRequestChain({

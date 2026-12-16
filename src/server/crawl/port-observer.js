@@ -23,6 +23,7 @@ import { isLineFault } from '../platform/network-health.js';
 import {
   buildPortView,
   buildRuntimeView,
+  indexPortChains,
   portWindowSnapshot,
   reliableWindowBounds,
   summarizeWindow,
@@ -322,6 +323,8 @@ export function createPortObserver({
   // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
   function portsView({ now = clock() } = {}) {
     const allRows = loadRows();
+    const rowsByPort = Map.groupBy(allRows, row => row.port);
+    const chains = indexPortChains(allRows, runStart);
     const latestBefore = repository.latestObservationPerPort();
     const exits = observedExits();
     const currentNodes = observedNodeRefs();
@@ -333,7 +336,7 @@ export function createPortObserver({
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const build = (port) => {
-      const rows = allRows.filter((r) => r.port === port);
+      const rows = rowsByPort.get(port) ?? [];
       const accountUid = candidateSet.has(port) ? isolationAccountUid(port) : null;
       const selection = sitePorts?.status(port);
       const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
@@ -342,6 +345,7 @@ export function createPortObserver({
         port,
         rows,
         allRows,
+        chains,
         runStart,
         now,
         exit: pendingExits.get(port)?.assigning ? null : exit,

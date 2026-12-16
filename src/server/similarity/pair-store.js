@@ -39,14 +39,28 @@ export function createPairStore(db, { clock = Date.now } = {}) {
     });
   }
 
+  function* history(artistId, batchSize) {
+    const statement = db.prepare(`SELECT rowid, ${COLUMNS} FROM similarity_pair
+      WHERE artist_id = ? AND pair_state = 'completed' AND rowid > ? ORDER BY rowid LIMIT ?`);
+    let cursor = 0;
+    for (;;) {
+      const rows = statement.all(artistId, cursor, batchSize);
+      yield* rows;
+      if (rows.length < batchSize) return;
+      cursor = rows.at(-1).rowid;
+    }
+  }
+
+  const matches = matchesOnly => matchesOnly ? ` AND pair_result = 'match'` : '';
   return {
-    listPairFacts(roundId) {
-      return all(`SELECT ${COLUMNS} FROM similarity_pair WHERE round_id = ?`, roundId);
+    listPairFacts(roundId, { matchesOnly } = {}) {
+      return all(`SELECT ${COLUMNS} FROM similarity_pair WHERE round_id = ?${matches(matchesOnly)}`, roundId);
     },
 
-    listCompletedPairFacts(artistId) {
+    listCompletedPairFacts(artistId, { batchSize, matchesOnly } = {}) {
+      if (batchSize) return history(artistId, batchSize);
       return all(
-        `SELECT ${COLUMNS} FROM similarity_pair WHERE artist_id = ? AND pair_state = 'completed'`,
+        `SELECT ${COLUMNS} FROM similarity_pair WHERE artist_id = ? AND pair_state = 'completed'${matches(matchesOnly)}`,
         artistId,
       );
     },

@@ -240,7 +240,7 @@ def emit(engine, query):
         raise ValueError('incomplete extraction')
 
 
-def request_data(query):
+def transport_engine(query):
     target = {
         'P': 'https://www.pixiv.net/artworks/1',
         'D': 'https://danbooru.donmai.us/posts?tags=all',
@@ -251,10 +251,16 @@ def request_data(query):
     configure(engine, query)
     engine.initialize()
     engine.session.trust_env = False
+    return engine
+
+
+def request_data(query, engine=None):
+    if engine is None:
+        engine = transport_engine(query)
     if query.get('binary'):
         engine.sleep(engine.config('sleep'), 'download')
     response = engine.request(query['url'], headers=query.get('headers'),
-                              timeout=query['timeoutMs'] / 1000, fatal=...,
+                              timeout=query['timeoutMs'] / 1000, fatal=..., interval=query['platform'] != 'P',
                               retries=0)
     names = ('retry-after', 'content-type', 'cf-mitigated', 'x-account-uid', 'x-page-kind', 'x-requires-login')
     headers = {name: response.headers[name] for name in names if name in response.headers}
@@ -266,10 +272,14 @@ def request_data(query):
     return result
 
 
-def collect(query):
+def load_settings():
     settings = os.getenv('R275_GALLERY_CONFIG')
     if settings:
         config.load([settings], strict=True)
+
+
+def collect(query):
+    load_settings()
     if query.get('transport'):
         print(json.dumps(request_data(query)))
         print('null')
@@ -303,8 +313,20 @@ def rejected_credential(error):
 if __name__ == '__main__':
     query = None
     try:
-        query = json.load(sys.stdin)
-        collect(query)
+        if '--session' in sys.argv:
+            load_settings()
+            engine = None
+            for line in sys.stdin.buffer:
+                query = json.loads(line)
+                if engine is None:
+                    engine = transport_engine(query)
+                    cookies = engine.session.cookies.copy()
+                engine.session.cookies = cookies.copy()
+                print(json.dumps(request_data(query, engine)))
+                print('null')
+        else:
+            query = json.load(sys.stdin)
+            collect(query)
     except Exception as error:
         message = str(error)
         if query and query.get('auth') and rejected_credential(error):

@@ -33,17 +33,15 @@ export function normalizePair({ workId, pageKey, peerWorkId, peerPageKey }) {
 }
 
 export function* iterateNecessaryPairs({ requiredPages, peerPages }) {
-  const seen = new Set();
-  const peers = [...peerPages, ...requiredPages];
-  for (const left of requiredPages) {
-    for (const right of peers) {
-      const normalized = normalizePair({ workId: left.workId, pageKey: left.pageKey,
+  const unique = pages => new Map(pages.map(page => [clusterKey(page), page]));
+  const peers = unique([...peerPages, ...requiredPages]);
+  const done = new Set();
+  for (const [leftKey, left] of unique(requiredPages)) {
+    done.add(leftKey);
+    for (const [rightKey, right] of peers) {
+      if (done.has(rightKey)) continue;
+      const { leftPage, rightPage } = normalizePair({ workId: left.workId, pageKey: left.pageKey,
         peerWorkId: right.workId, peerPageKey: right.pageKey });
-      if (!normalized) continue;
-      const { leftPage, rightPage } = normalized;
-      const key = pairKeyOf(leftPage, rightPage);
-      if (seen.has(key)) continue;
-      seen.add(key);
       yield { workId: leftPage.workId, pageKey: leftPage.pageKey,
         peerWorkId: rightPage.workId, peerPageKey: rightPage.pageKey };
     }
@@ -66,22 +64,39 @@ function factOf(fact) {
   };
 }
 
-export function planPairs({ cards, previousFacts, skipped }) {
-  const completed = previousFacts
-    .filter((fact) => fact.pairState === 'completed')
-    .map(factOf);
-  const completedKeys = new Set(completed.map(canonicalPairKey).filter(Boolean));
-  const memberPageKeys = new Set(cards.map((card) => clusterKey(pageIdOf(card))));
-  const required = cards.filter((card) => card.qualifiedNew === 1).map(pageIdOf);
-  const members = cards.map(pageIdOf);
-  const pending = necessaryPairs({ requiredPages: required, peerPages: members })
-    .filter((pair) => {
-      const key = canonicalPairKey(pair);
-      return !completedKeys.has(key) && !skipped?.has(key);
-    });
-  const reused = [];
+function* pendingBatches(cards, completed, skipped, size) {
+  const requiredPages = cards.filter(card => card.qualifiedNew === 1);
+  if (!requiredPages.length) return;
+  const completedKeys = new Set();
+  let checked = 0;
   for (const fact of completed) {
-    if (memberPageKeys.has(clusterKey(pageIdOf(fact))) && memberPageKeys.has(clusterKey({ workId: fact.peerWorkId, pageKey: fact.peerPageKey }))) reused.push(fact);
+    completedKeys.add(canonicalPairKey(fact));
+    if (++checked % size === 0) yield [];
   }
-  return { reused, pending };
+  let batch = [];
+  for (const pair of iterateNecessaryPairs({ requiredPages, peerPages: cards })) {
+    const key = canonicalPairKey(pair);
+    if (!completedKeys.has(key) && !skipped?.has(key)) batch.push(pair);
+    if (++checked % size === 0) {
+      yield batch;
+      batch = [];
+    }
+  }
+  if (batch.length) yield batch;
+}
+
+export function planPairs({ cards, previousFacts, skipped, batchSize }) {
+  const completed = previousFacts.filter(fact => fact.pairState === 'completed');
+
+  return {
+    get pending() {
+      const batches = pendingBatches(cards, completed, skipped, batchSize ?? Infinity);
+      return batchSize ? batches : Array.from(batches).flat();
+    },
+    get reused() {
+      const members = new Set(cards.map(clusterKey));
+      return completed.filter(fact => members.has(clusterKey(fact)) &&
+        members.has(clusterKey({ workId: fact.peerWorkId, pageKey: fact.peerPageKey }))).map(factOf);
+    },
+  };
 }

@@ -97,7 +97,8 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
     },
 
     // R2-B02：推进前的事务内条件读（running 且当前页集）；已完成轮返回 null。
-    readRunningRound({ roundId }) {
+    readRunningRound({ roundId, statusOnly }) {
+      if (statusOnly) return runningRoundOf(roundId);
       return withTransaction(db, () => {
         const row = runningRoundOf(roundId);
         if (!row) return null;

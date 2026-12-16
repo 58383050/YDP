@@ -3,6 +3,7 @@
 // 页身份只经 page-identity.js 导出取、编码只经 clusterKey（不另写第二套算法），本地文件一概不读；
 // 当前轮与候选行只经抓取域导出接口（latestTaskRoundForArtist／gates.pendingSet），不复刻其判定。
 
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { displaySourceOf, postedAtOf } from './display-source.js';
 import { clusterKey } from '../similarity/cluster.js';
 
@@ -12,16 +13,20 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
 
   // 页身份按真实读面逐页产出：一页一身份，多页各自身份；取不到页事实 → null（未就绪，
   // 由消费方按既有失败语义报失败，不回落单个 null 页冒充成功）。
-  function admittedPagesOf(artistId, roundId = crawlRepo.latestTaskRoundForArtist(artistId)) {
+  function* scan(artistId, roundId = crawlRepo.latestTaskRoundForArtist(artistId)) {
     const candidates = roundId == null
       ? []
-      : gates.pendingSet(roundId, artistId).map(crawlRowOf);
+      : gates.pendingSet(roundId, artistId);
+    const published = listReleased(artistId);
+    let processed = 0;
     const identities = new Map();
     const add = (page) => {
       const key = clusterKey(page);
       if (!identities.has(key)) identities.set(key, page);
     };
-    for (const row of candidates) {
+    for (const candidate of candidates) {
+      if (++processed % 32 === 0) yield;
+      const row = crawlRowOf(candidate);
       // 页身份只取具名页（seq 646 一页一卡）：P 源待定行 page_key=NULL 不携带页身份，不拿它
       // 冒充单页；P 源无任何具名页＝页事实未定，该轮身份不可得（不回落 null 页冒充成功）。
       // Y/D 单图帖本就 page_key=NULL，其单页身份就是 null（一页一卡，不压缩）。
@@ -33,7 +38,8 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
       }
     }
     // 已发布页身份只由页事实与发布行推出，不读本地文件：本地选档变化不得牵动准入页并集。
-    for (const row of listReleased(artistId)) {
+    for (const row of published) {
+      if (++processed % 32 === 0) yield;
       const sources = sourcesOf(row.workId);
       const displaySource = displaySourceOf(sources, priority.pick);
       const postedAt = postedAtOf(sources, displaySource);
@@ -44,5 +50,21 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
     return [...identities.values()];
   }
 
-  return { admittedPagesOf };
+  function admittedPagesOf(artistId, roundId) {
+    const iterator = scan(artistId, roundId);
+    let step = iterator.next();
+    while (!step.done) step = iterator.next();
+    return step.value;
+  }
+
+  async function scanAdmittedPages(artistId, roundId) {
+    const iterator = scan(artistId, roundId);
+    for (;;) {
+      const step = iterator.next();
+      if (step.done) return step.value;
+      await yieldTurn();
+    }
+  }
+
+  return { admittedPagesOf, scanAdmittedPages };
 }
