@@ -1,6 +1,6 @@
 <template>
   <div class="browser-login" :class="{ 'browser-login--expanded': directImport || flow }">
-    <v-btn text small type="button" :data-testid="testId"
+    <v-btn v-if="!directImport" text small type="button"
       :disabled="disabled || busy || importing || Boolean(flow)" @click="start">{{ label }}</v-btn>
     <div v-if="flow" class="browser-login__link">
       <code>{{ flow.loginUrl }}</code>
@@ -29,8 +29,7 @@ export default {
   props: {
     disabled: Boolean,
     directImport: Boolean,
-    testId: String,
-    label: { type: String, required: true },
+    label: String,
     platformName: { type: String, required: true },
     submit: { type: Function, required: true },
     refresh: { type: Function, required: true },

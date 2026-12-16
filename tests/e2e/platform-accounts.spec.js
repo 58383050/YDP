@@ -20,7 +20,7 @@ test('1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、�
   const panel = page.getByTestId('account-panel');
   await expect(panel).toBeVisible();
   await expect(panel.getByTestId('login-P')).toBeVisible();
-  await expect(panel.getByTestId('login-D')).toBeVisible();
+  await expect(panel.getByLabel('导入平台').locator('option[value=D]')).toHaveText('Danbooru（推荐登录）');
   // Y 登录入口 0 命中（1044 (1) 不得新建）
   await expect(panel.getByTestId('login-Y')).toHaveCount(0);
   // 无备注/改名控件（1096 (1)）：输入框 0 命中
@@ -48,6 +48,7 @@ test('1098：Pixiv 登录链接及导入会话后账号显示平台、UID 和用
 
 test('1097 (1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端', async ({ page }) => {
   await page.goto(`${env.baseUrl}/#/settings/account`);
+  await page.getByLabel('导入平台').selectOption('D');
   const danbooru = page.getByRole('form', { name: 'Danbooru Cookie 导入' });
   await danbooru.getByLabel('Danbooru Cookie', { exact: true }).fill('DSESS=d-ok-1');
   await danbooru.getByRole('button', { name: '导入并校验' }).click();

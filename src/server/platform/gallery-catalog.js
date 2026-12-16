@@ -1,5 +1,6 @@
 import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { proxyUrlOf } from './proxy-egress.js';
+import { defaultsToDirect } from '../../shared/site-egress.js';
 import { auxiliaryEgressOf } from './egress-ports.js';
 import { workIdOf } from './adapters/booru-work-id.js';
 import { isImageFileName } from '../image/file-name.js';
@@ -33,7 +34,8 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
   const firstParty = firstPartyOrigin(source);
   return function catalog(target, egress = auxiliaryEgressOf(source), sample = false) {
     const url = firstParty ? target : galleryUrl(source, origin, target);
-    const proxy = egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
+    const direct = egress?.kind === 'direct' || (!egress && defaultsToDirect(source));
+    const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
     if (!pending.has(key)) {
       pending.set(key, collect(target, url, proxy, egress, sample).finally(() => pending.delete(key)));
@@ -43,7 +45,7 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
 
   async function collect(target, url, proxy, egress, sample) {
     try {
-      if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts);
+      if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts, egress?.accountUid);
       const attempt = auth => readCatalog(target, { url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) });
       if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
       const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;

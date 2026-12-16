@@ -65,7 +65,8 @@ def configure(engine, query):
         timing.update({'sleep-request': 0.8, 'sleep': 0.2})
     for key, value in timing.items():
         config.set(scope, key, value)
-    if query.get('proxy'):
+    if 'proxy' in query:
+        config.set(scope, 'proxy-env', False)
         config.set(scope, 'proxy', query['proxy'])
     if query.get('verify'):
         config.set(scope, 'timeout', 15)

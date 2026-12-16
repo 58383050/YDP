@@ -6,6 +6,7 @@ import { galleryGet } from '../http-get.js';
 import { activateSession, invalidateSession, sessionAccountUid } from '../sessions.js';
 import { decryptCredential, encryptCredential } from './credential-cipher.js';
 import { openSystemBrowser } from './system-browser.js';
+import { galleryLoginUrl } from './gallery-login.js';
 import { createStoredSessionVerifier } from './stored-session.js';
 import { verifyDanbooruSession } from './danbooru-session.js';
 import { verifyYandereSession } from './yandere-session.js';
@@ -87,14 +88,18 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   }
 
   function startLogin(platform, port, proxyPort = port) {
+    if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
+    const page = port == null && galleryLoginUrl(platform);
+    if (page) {
+      const result = { loginUrl: page };
+      return openLoginPage(result).then(() => result);
+    }
     const protocol = PROTOCOLS[platform];
     if (!Object.hasOwn(PROTOCOLS, platform) || (platform === 'Y' && port == null)) {
       const err = new Error('no_login_for_platform');
       err.status = 400;
       throw err;
     }
-    // 退出清理等待窗口关闭期间服务仍在监听，此时的发起请求须拒绝。
-    if (exiting) throw Object.assign(new Error('app_exiting'), { status: 503 });
     const scope = loginScope(platform, port);
     const existing = inflightByScope.get(scope);
     if (existing) {
@@ -352,7 +357,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     return sessionAccountUid(platform) === accountUid;
   }
 
-  function bindPort(port, platform, accountUid) {
+  function bindPort(port, platform, accountUid, notify = true) {
     if (exiting || inflightByScope.has(port)) throw conflict('login_in_progress');
     withTransaction(db, () => {
       const account = repo.findActiveAccount(platform, accountUid);
@@ -360,7 +365,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
       if (!storedCookies(account.id)) throw conflict('no_credential');
       if (!repo.bindPortAccount(port, account)) throw conflict('port_account_occupied');
     });
-    onPortChanged?.(port);
+    if (notify) onPortChanged?.(port);
     return { bound: true };
   }
 

@@ -16,6 +16,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { once } from 'node:events';
 
 const KEY_SAFE_RE = /[^A-Za-z0-9._-]/g;
 
@@ -60,14 +63,15 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
 
   // 三前置逐项回收（91 (2)）：managedUids＝托管 P 账号 uid 列表（组合根注入）；
   // inFlightKeys＝在途/恢复任务依赖的键集合（组合根注入函数，缺省空）。返回移除键列表。
-  function sweep({ managedUids = [], inFlightKeys = () => [] } = {}) {
-    const inFlight = new Set(inFlightKeys());
+  async function sweep({ managedUids = [], inFlightKeys = () => [] } = {}) {
     const managed = new Set(managedUids.map((uid) => safeKey(`pixiv-profile-all-${uid}`)));
     const removed = [];
-    for (const name of fs.readdirSync(dir)) {
+    for (const name of await fs.promises.readdir(dir)) {
       if (!name.endsWith('.json')) continue; // 临时文件等非条目一律不动
       const full = path.join(dir, name);
       const key = name.slice(0, -'.json'.length);
+      if (!managed.has(key)) continue;
+      await yieldTurn();
       let entry = null;
       try {
         entry = JSON.parse(fs.readFileSync(full, 'utf8'));
@@ -77,19 +81,20 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
       // (a) 失效已证实：仅不可解析条目成为候选；一切可解析条目（无论多旧多大）全保。
       if (entry) continue;
       // (b) 无在途/恢复依赖。
-      if (inFlight.has(key)) continue;
-      // (c) 可重建且不引发全量重抓：仅托管账号的 profile/all 条目（经合法授权请求重建）；
-      //     未托管账号不可可靠重建——保留。
-      if (!managed.has(key)) continue;
+      if (new Set(inFlightKeys()).has(key)) continue;
       fs.unlinkSync(full);
       removed.push(key);
     }
-    return { removed, kept: fs.readdirSync(dir).filter((n) => n.endsWith('.json')).length };
+    return { removed, kept: (await fs.promises.readdir(dir)).filter((n) => n.endsWith('.json')).length };
   }
 
   // 数据库压缩（91 (3)）：VACUUM 原子执行；失败上抛由调用方记录，SQLite 自身保证无半态。
-  function compress() {
-    db.exec('VACUUM');
+  async function compress() {
+    const file = db.location();
+    if (!file || !db.prepare('PRAGMA freelist_count').get().freelist_count) return;
+    const worker = new Worker(new URL('./cache-vacuum.js', import.meta.url), { workerData: file });
+    const [code] = await once(worker, 'exit');
+    if (code) throw new Error(`vacuum_exit_${code}`);
   }
 
   // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。

@@ -87,6 +87,14 @@ test('615 adding a port wakes a saturated drain without waiting for an active ar
   await drain;
 });
 
+test('212 direct routes are never probed as a numeric proxy during node selection', context => {
+  const probes = [];
+  const { call } = fixture(context, { launch: async options => { probes.push(...options.reserved()); } });
+  call('POST', 'WEIBO', 18088);
+  assert.ok(probes.includes(7897));
+  assert.ok(!probes.includes(0));
+});
+
 test('239 deletion cancels selection and stale verification cannot admit the reassigned port', context => {
   const attempts = [];
   const { call, ports } = fixture(context, { launch: async options => { attempts.push(options); } });

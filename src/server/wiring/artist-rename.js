@@ -1,4 +1,5 @@
 import { createSiteQueue } from '../platform/site-queue.js';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
 // R-08 启动后台自动改名编排：逐画师独立作业，复用 832 的 renameArtistFolder 事务。
 // 失败只跳过当前画师；成功后经已注入的 publish 发 panel-changed，前端 refreshed GET /artist-panel。
 // 存在性闸按来源判定：每个来源的样本各自解析、各自过闸；跨来源混合不是冲突，同站多 UID／多名才不确定。
@@ -236,15 +237,20 @@ export function createStartupArtistRename({
 
   async function run() {
     const summary = { renamed: 0, skipped: [] };
-    const outcomes = await Promise.all(library.repo.listFolders().map(async folder => {
+    async function processFolder(folder) {
       const artistId = folder.artist_id;
       try {
         return await renameOne(artistId, folder.rel_path);
       } catch (err) {
         return { artistId, from: folder.rel_path, reason: err?.message ?? 'rename_failed' };
       }
-    }));
-    for (const outcome of outcomes) {
+    }
+    const jobs = [];
+    for (const folder of library.repo.listFolders()) {
+      if (jobs.length && jobs.length % 8 === 0) await yieldTurn();
+      jobs.push(processFolder(folder));
+    }
+    for (const outcome of await Promise.all(jobs)) {
       if (outcome.renamed) summary.renamed += 1;
       else if (outcome.reason !== 'unchanged') summary.skipped.push(outcome);
     }

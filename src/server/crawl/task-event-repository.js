@@ -4,14 +4,27 @@
 // 20 KB 机检要求单文件 ≤20000 B，r10 的 E04 需新增一条按任务列举读面，而 repository.js
 // 改前已 19946 B（仅 54 B 余量），新增任何读面都超限，故按功能边界拆分而非压缩或造新层。
 // 调用面不变：仍经 createCrawlRepository 组合出的 repository.<method> 消费。
-export function createTaskEventRepository({ one, all, run }) {
-  function latestPairEvents() {
-    const latest = new Map();
-    for (const row of all("SELECT task_id, detail_json FROM crawl_task_event WHERE kind = 'pair' ORDER BY id")) {
+export function createTaskEventRepository({ one, all, run, inTransaction }) {
+  const committed = { cursor: 0, latest: new Map(), waiting: new Map() };
+  function pairIndex() {
+    const index = inTransaction() ? { cursor: 0, latest: new Map(), waiting: new Map() } : committed;
+    const { latest, waiting } = index;
+    for (const row of all("SELECT id, task_id, detail_json FROM crawl_task_event WHERE id > ? AND kind = 'pair' ORDER BY id", index.cursor)) {
       const detail = JSON.parse(row.detail_json);
-      latest.set(`${detail.source}:${detail.sourcePid}`, { taskId: row.task_id, detail });
+      const key = `${detail.source}:${detail.sourcePid}`;
+      for (const workId of latest.get(key)?.detail.pendingWorks ?? []) {
+        const keys = waiting.get(workId);
+        keys.delete(key);
+        if (!keys.size) waiting.delete(workId);
+      }
+      latest.set(key, { taskId: row.task_id, detail });
+      for (const workId of detail.pendingWorks ?? []) {
+        if (!waiting.has(workId)) waiting.set(workId, new Set());
+        waiting.get(workId).add(key);
+      }
+      index.cursor = row.id;
     }
-    return [...latest.values()];
+    return index;
   }
 
   // 199/203（MP03=C）：本轮 P 详情事实。每个 PID 只取最新一条观测（一个 PID 只计一个基本详情）；
@@ -98,10 +111,11 @@ export function createTaskEventRepository({ one, all, run }) {
     // 636 入流门槛输入＝engine 复用判定的同一口径（跨轮最新一条）：全部逐对回执按
     // source:sourcePid 取最新，不限轮次——他轮重试成功也兑现本轮发布（GM-325 同口径）。
     listLatestPairReceipts() {
-      return latestPairEvents().map(({ detail }) => detail);
+      return Array.from(pairIndex().latest.values(), ({ detail }) => detail);
     },
     listPairReceiptsAwaitingCover(workId) {
-      return latestPairEvents().filter(({ detail }) => detail.pendingWorks?.includes(workId));
+      const { latest, waiting } = pairIndex();
+      return Array.from(waiting.get(workId) ?? [], key => latest.get(key));
     },
     // 637/GM-325（engine revisited 重试判定输入，只读无写路径）：该记录在任意轮是否已有
     // 成功相似度回执（同一 source:sourcePid 取最新一条判定）。

@@ -4,6 +4,7 @@ import { createAccountRepository } from './repository.js';
 import { encryptCredential, decryptCredential } from './credential-cipher.js';
 import { galleryFormats, galleryCredential } from './gallery-credential.js';
 import { extractGallery } from '../gallery-process.js';
+import { defaultsToDirect } from '../../../shared/site-egress.js';
 
 async function checkSession(query) {
   let state = 'unknown';
@@ -32,6 +33,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
 
   function save({ platform, accountUid, credential } = {}) {
     const auth = galleryCredential(platform, accountUid, credential);
+    accountUid = auth['user-id'] ?? accountUid;
     const sealed = encryptCredential(key, JSON.stringify(auth));
     return withTransaction(db, () => {
       const now = Date.now();
@@ -65,8 +67,10 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       AND EXISTS (SELECT 1 FROM platform_credential WHERE account_id=? AND iv=?)`).run(state, id, id, iv).changes;
   }
 
-  async function verify(id, proxy = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897') {
+  async function verify(id, proxy) {
     const { platform } = read(id);
+    if (proxy === undefined) proxy = defaultsToDirect(platform) ? null
+      : process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897';
     const sealed = repo.loadCredential(id);
     let loginState;
     try {

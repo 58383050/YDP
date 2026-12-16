@@ -78,8 +78,9 @@ export async function confirmArtistAbsence({
 }) {
   // 对照按候选顺序逐个尝试：P 的每个候选账号、Y/D 的每个候选画师。
   // 首个不可用继续下一个；全部不可用才判 control_unavailable。
-  const candidatesControl = controls.filter((candidate) => usableControl(candidate, target));
-  if (candidatesControl.length === 0) return uncertain('control_unavailable');
+  const candidatesControl = Iterator.from(controls).filter(candidate => usableControl(candidate, target));
+  const first = candidatesControl.next();
+  if (first.done) return uncertain('control_unavailable');
   const candidates = ports.filter((port) => port !== initialPort);
   if (candidates.length === 0 && !initial) return uncertain('no_port');
   for (const port of candidates) {
@@ -87,10 +88,10 @@ export async function confirmArtistAbsence({
     if (observation?.verdict === 'present') return observation;
     if (observation?.verdict !== 'absent') return uncertain('port_not_conclusive');
   }
-  for (const controlArtist of candidatesControl) {
+  for (let entry = first; !entry.done; entry = candidatesControl.next()) {
     let controlResult;
     try {
-      controlResult = await control(controlArtist);
+      controlResult = await control(entry.value);
     } catch {
       continue;
     }

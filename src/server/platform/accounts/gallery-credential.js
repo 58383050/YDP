@@ -10,7 +10,7 @@ const tokens = Object.freeze({
 });
 
 export const galleryFormats = Object.freeze(Object.fromEntries([...firstPartySources, ...galleryBoorus].map(platform =>
-  [platform, galleryBooruOrigin(platform) ? '账号标识填 user_id，凭证填 api_key' : tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
+  [platform, galleryBooruOrigin(platform) ? '粘贴完整链接或 &api_key=…&user_id=…，也可分开填写' : tokens[platform] ?? 'Cookie 请求头或 Netscape cookies.txt'])));
 
 function readCookies(platform, value) {
   const origin = firstPartyOrigin(platform);
@@ -41,13 +41,26 @@ function readCookies(platform, value) {
 
 export function galleryCredential(platform, accountUid, credential) {
   if (typeof platform !== 'string' || !Object.hasOwn(galleryFormats, platform) ||
-      typeof accountUid !== 'string' || !/^\S{1,200}$/.test(accountUid) ||
       typeof credential !== 'string' || !credential.trim()) throw badRequest('invalid_gallery_account');
-  const value = credential.trim();
-  if (galleryBooruOrigin(platform)) {
-    if (!/^[1-9]\d*$/.test(accountUid) || !/^[\w.-]+$/.test(value)) throw badRequest('invalid_api_credentials');
+  let value = credential.trim();
+  const origin = galleryBooruOrigin(platform);
+  if (origin) {
+    if (value.includes('=')) {
+      const url = URL.parse(value);
+      const host = new URL(origin).hostname;
+      if (url && (url.protocol !== 'https:' || ![host, `www.${host}`, `api.${host}`].includes(url.hostname))) {
+        throw badRequest('invalid_api_credentials');
+      }
+      const params = url ? url.searchParams : new URLSearchParams(value.replace(/^[?&]/, ''));
+      if (params.getAll('api_key').length !== 1 || params.getAll('user_id').length !== 1 ||
+          (accountUid && accountUid !== params.get('user_id'))) throw badRequest('invalid_api_credentials');
+      accountUid = params.get('user_id');
+      value = params.get('api_key');
+    }
+    if (typeof accountUid !== 'string' || !/^[1-9]\d{0,199}$/.test(accountUid) || !/^[\w.-]+$/.test(value)) throw badRequest('invalid_api_credentials');
     return { 'user-id': accountUid, 'api-key': value };
   }
+  if (typeof accountUid !== 'string' || !/^\S{1,200}$/.test(accountUid)) throw badRequest('invalid_gallery_account');
   if (!tokens[platform]) return readCookies(platform, value);
   const parts = value.split(/\s+/);
   if (parts.length !== (platform === 'TUMBLR' ? 2 : 1)) throw badRequest('invalid_token');

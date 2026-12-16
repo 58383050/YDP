@@ -15,11 +15,13 @@ test('1098 已有账号在上、行右侧绑定和解绑、在下方从文件导
     const row = list.getByTestId('account-row');
     await expect(row.getByTestId('account-uid-D')).toHaveText('d1');
     await expect(login.getByTestId('login-P')).toBeVisible();
+    await login.getByLabel('导入平台').selectOption('D');
     await expect(login.getByTestId('login-D')).toBeVisible();
     expect((await list.boundingBox()).y).toBeLessThan((await login.boundingBox()).y);
-    const input = row.getByRole('textbox', { name: '本地代理端口' });
-    expect((await input.boundingBox()).x).toBeGreaterThan((await row.getByTestId('account-state').boundingBox()).x);
-    await input.fill('7907');
+    await row.getByText('端口绑定').click();
+    const input = row.getByLabel('已有端口');
+    await expect(input.locator('option')).toHaveText(['7907']);
+    await input.selectOption('7907');
     await row.getByRole('button', { name: '绑定', exact: true }).click();
     await expect(row.getByRole('status')).toHaveText('已绑定端口 7907');
     expect(await (await request.get(api + '/ports/7907/account')).json()).toMatchObject({ accountUid: 'd1' });
@@ -32,6 +34,13 @@ test('1098 已有账号在上、行右侧绑定和解绑、在下方从文件导
     await expect(row.getByRole('status')).toHaveText('已解绑端口 7907');
     expect(await (await request.get(api + '/ports/7907/account')).json()).toBeNull();
     await shot(info, page, 'unbound');
+    await row.getByText('端口绑定').click();
+    await row.getByText('新建端口').click();
+    await row.getByLabel('新端口号').fill('18543');
+    await row.getByText('新建并绑定').click();
+    await expect(row.getByText('解绑 18543')).toBeVisible();
+    expect(await (await request.get(api + '/ports/18543/account')).json()).toMatchObject({ accountUid: 'd1' });
+    await login.getByLabel('导入平台').selectOption('D');
     await login.getByLabel('Danbooru Cookie 文件').setInputFiles({
       name: 'danbooru.txt', mimeType: 'text/plain', buffer: Buffer.from('DSESS=d-ok-2\n'),
     });
@@ -57,6 +66,7 @@ test('1098 在下方选择代理、复制并重开系统浏览器链接、取消
     await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: env.baseUrl });
     await page.goto(`${env.baseUrl}/#/settings/account`);
     const login = page.getByTestId('account-new-login');
+    await login.getByLabel('导入平台').selectOption('D');
     await login.getByLabel('Danbooru 校验代理').selectOption({ label: '7907' });
     await login.getByTestId('login-D').click();
     const url = `${env.fakeD.origin}/login`;

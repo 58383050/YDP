@@ -3,7 +3,6 @@
 import { httpGet } from '../platform/http-get.js';
 import { createAvailability } from '../platform/works/availability.js';
 import { createArtistUnavailable } from '../platform/works/artist-unavailable.js';
-import { usableControl } from '../identity/artist-existence.js';
 import { createArtistExistenceWiring } from './artist-existence-control.js';
 import { startArtistRenameAtStartup } from './artist-rename-startup.js';
 
@@ -14,25 +13,21 @@ function sourceOrigin(db) {
 
 // 对照候选按画师顺序展开：每个候选画师遍历其全部账号；排除目标本身、同 UID 与同名目标。
 // 可用性判定只用 identity 域的 usableControl，不在此另写一套。
-function controlCandidates(identityRepo, target, excludeArtistId) {
+function* controlCandidates(identityRepo, target, excludeArtistId) {
   const key = String(target?.platform ?? '').toLowerCase();
-  if (!key) return [];
-  const candidates = [];
+  if (!key) return;
   for (const artist of identityRepo.listArtists?.() ?? []) {
     if (artist.id === excludeArtistId) continue;
     const name = identityRepo.currentSourceNames?.(artist.id)?.[key];
     if (target.platform === 'P') {
       for (const account of identityRepo.listAccounts?.(artist.id) ?? []) {
         if (account.platform !== 'P') continue;
-        const candidate = { platform: 'P', name, uid: account.account_uid };
-        if (usableControl(candidate, target)) candidates.push(candidate);
+        yield { platform: 'P', name, uid: account.account_uid };
       }
       continue;
     }
-    const candidate = { platform: target.platform, name };
-    if (usableControl(candidate, target)) candidates.push(candidate);
+    yield { platform: target.platform, name };
   }
-  return candidates;
 }
 
 export function createStartupArtistRenameWiring({

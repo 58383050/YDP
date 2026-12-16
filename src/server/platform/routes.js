@@ -38,6 +38,18 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
     path: portAccount,
     handler: ({ params, res, body }) => {
       const port = Number(params.port);
+      const source = body?.platform;
+      const gallery = sitePorts && Object.hasOwn(galleryAccounts?.formats ?? {}, source);
+      if (method === 'PUT' && body?.create === true && sitePorts && (gallery || source === 'P' || source === 'D')) {
+        const uid = portAccountUid(body, source);
+        sitePorts.add({ source, port }, () => gallery ? sitePorts.link(source, port, uid, true)
+          : login.bindPort(port, source, uid, false));
+        return { bound: true };
+      }
+      if (gallery && (method === 'PUT' || method === 'DELETE')) {
+        if (!sitePorts.sources().includes(source) || !sitePorts.list(source).includes(port)) throw notFound('account_port_not_found');
+        return sitePorts.link(source, port, portAccountUid(body, source), method === 'PUT');
+      }
       const platform = sourceOf(port);
       if (!platform) throw notFound('account_port_not_found');
       res.setHeader('Cache-Control', 'no-store');
@@ -56,10 +68,11 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
       path: '/api/platform/ports',
       handler: ({ res }) => {
         res.setHeader('Cache-Control', 'no-store');
-        const ports = sitePorts ? ['P', 'D', 'Y'].flatMap(sitePorts.list) : ACCOUNT_PORTS;
-        return ports.map((port) => ({
-          port, platform: sourceOf(port), savedAccountUid: login.savedAccountUid(port),
-        }));
+        if (!sitePorts) return ACCOUNT_PORTS.map(port => ({ port, platform: sourceOf(port), savedAccountUid: login.savedAccountUid(port) }));
+        return sitePorts.sources().filter(site => ['P', 'D', 'Y'].includes(site) || Object.hasOwn(galleryAccounts?.formats ?? {}, site))
+          .flatMap(platform => sitePorts.list(platform).map(port => ({ port, platform,
+            savedAccountUid: sourceOf(port) ? login.savedAccountUid(port) : sitePorts.savedUid(platform, port),
+          })));
       },
     },
     portRoute('GET', async (port, platform) => {
@@ -131,7 +144,6 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, g
       method: 'POST',
       path: '/api/platform/login',
       handler: ({ body, res }) => {
-        // 1044：只有 P/D 有登录入口；Y 及其他平台拒绝（系统边界上的可达校验）。
         res.setHeader('Cache-Control', 'no-store');
         const { platform, proxyPort, flowId } = body ?? {};
         const validPort = Number.isInteger(proxyPort) && proxyPort >= 1 && proxyPort <= 65535;

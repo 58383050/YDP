@@ -216,7 +216,7 @@ export function createCrawlRepository(db) {
       return this.getTask(id);
     },
     // ---- crawl_task_event（按功能边界拆入 task-event-repository.js，组合进本读面）----
-    ...createTaskEventRepository({ one, all, run }),
+    ...createTaskEventRepository({ one, all, run, inTransaction: () => db.isTransaction }),
 
     // ---- crawl_work（136—142/636—639：候选与发布集合）----
     // 同轮同源同作品唯一（UNIQUE 约束）：重复发现返回既有行，不重复登记。

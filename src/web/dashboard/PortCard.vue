@@ -103,6 +103,7 @@
 </template>
 
 <script>
+import { portLabel } from '../../shared/site-egress.js';
 import PortCardStatus from './PortCardStatus.vue';
 import PortCardDetail from './PortCardDetail.vue';
 import PortAccount from './PortAccount.vue';
@@ -174,7 +175,7 @@ export default {
       return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
     },
     title() {
-      return [this.view.source, ENTRY_NOTE, this.port].filter(Boolean).join(' ');
+      return [this.view.source, ENTRY_NOTE, portLabel(this.port)].filter(Boolean).join(' ');
     },
     port() {
       return this.view.port;

@@ -5,10 +5,10 @@
 //        文件夹缺席后的清除只经 library/removal.js（唯一删除入口）。
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseImageName, isRotationSidecar, isImageFileName, rel, identityOf } from './naming.js';
 import { conflict } from '../errors.js';
-import { contentKeyOfBytes } from './content-key.js';
+import { scanContentKey } from './content-key.js';
 import { subdirNames } from './directory.js';
 import { pathUnavailable } from './path-config.js';
 
@@ -40,13 +40,13 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     const { artist_id: artistId, rel_path: folderName } = folder;
     const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
     const bytes = await readOriginal(path.join(root, relPath), assertRoot);
-    assertRoot();
     if (bytes === undefined) return;
+    const contentKey = await scanContentKey(bytes);
+    assertRoot();
     if (repo.getFolder(artistId)?.rel_path !== folderName) return;
     const existing = repo.getFile(artistId, relPath);
     // A download can replace the bytes and record while the disk read is outstanding.
     if (before?.id !== existing?.id || before?.contentKey !== existing?.contentKey) return;
-    const contentKey = contentKeyOfBytes(bytes);
     // 字节未变时保留既有归属（它是对这批字节建立的事实）；字节变了才重新按内容核验。
     const unchanged = existing != null && existing.contentKey === contentKey;
     if (unchanged && existing.owned) return contentKey;
@@ -68,7 +68,11 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     const { artist_id: artistId, rel_path: folderName } = folder;
     const knownArtists = new Set([folderName]);
     const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
-    for (const name of names) {
+    for (const [index, name] of names.entries()) {
+      if (index && index % 64 === 0) {
+        await yieldTurn();
+        assertRoot();
+      }
       if (isRotationSidecar(name)) continue;
       const relPath = rel(relDir, name);
       const parsed = parseImageName(name, knownArtists);

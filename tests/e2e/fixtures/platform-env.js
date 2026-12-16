@@ -10,6 +10,8 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
 import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
+import { createSitePorts } from '../../../src/server/platform/site-ports.js';
+import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createConnectionState } from '../../../src/server/platform/connection-state.js';
 import { createHandler } from '../../../src/server/http.js';
@@ -43,9 +45,11 @@ export async function startPlatformE2eEnv({ openBrowser, request, probe } = {}) 
     openBrowser: openBrowser ?? (async () => {}),
     request,
   });
+  createPriorityResolver(db).registerGalleryBoorus();
+  const sitePorts = createSitePorts({ db, wake() {}, launch: async () => {}, unbind: repo.deletePortAccount });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
-    ...createPlatformRoutes({ db, repo, login, connection: createConnectionState(),
+    ...createPlatformRoutes({ db, repo, login, sitePorts, connection: createConnectionState(),
       galleryAccounts: createGalleryAccounts(db, 'e2e-key', probe) }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));

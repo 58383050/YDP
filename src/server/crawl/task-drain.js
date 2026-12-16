@@ -41,12 +41,17 @@ export function createTaskDrain({
           }
         }
         let selected;
-        const capacity = pixivCapacity();
+        const capacities = new Map([['P', pixivCapacity()]]);
+        const byArtist = new Map();
+        function portsFor(site) {
+          if (!capacities.has(site)) capacities.set(site, siteCapacity(site));
+          return capacities.get(site);
+        }
         const task = scheduler.claimNext((row, tier) => {
           if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
-          const accounts = accountsOf(row.artist_id);
+          if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
+          const accounts = byArtist.get(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
-          const portsFor = site => site === 'P' ? capacity : siteCapacity(site);
           const deferred = [...groups.keys()].filter(site => !portsFor(site));
           for (const site of deferred) groups.delete(site);
           if (deferred.length && !groups.size) {

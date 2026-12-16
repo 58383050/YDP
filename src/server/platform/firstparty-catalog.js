@@ -56,12 +56,12 @@ function requestFor(source, target) {
   return { url: work.url, key, page };
 }
 
-export function firstPartyCatalog(source, target, extract, proxy, galleryAccounts) {
+export function firstPartyCatalog(source, target, extract, proxy, galleryAccounts, accountUid) {
   const request = requestFor(source, target);
   if (!request) throw new Error('invalid_gallery_target');
   const query = { url: request.url, proxy };
   const attempt = auth => readWorks(source, request, extract(auth ? { ...query, auth } : query));
-  return galleryAccounts ? galleryAccounts.run(source, proxy, attempt) : attempt();
+  return galleryAccounts ? galleryAccounts.run(source, proxy, attempt, accountUid) : attempt();
 }
 
 async function readWorks(source, request, rows) {

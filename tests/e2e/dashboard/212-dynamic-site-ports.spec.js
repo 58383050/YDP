@@ -21,14 +21,37 @@ test('212 add, persist, and right-click delete a site port', async ({ page }, in
     await page.reload();
     await expect(card).toBeVisible();
     await card.click({ button: 'right' });
+    const remove = page.getByRole('menuitem', { name: '删除' });
+    await expect(remove).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(remove).toHaveCount(0);
+    await expect(card).toBeVisible();
+    await card.click({ button: 'right' });
+    await expect(remove).toBeVisible();
+    await group.getByTestId('port-card-head-7897').click();
+    await expect(remove).toHaveCount(0);
+    await expect(card).toBeVisible();
+    await card.click({ button: 'right' });
+    await remove.click();
     await expect(card).toHaveCount(0);
     await page.reload();
     await expect(group.locator('[data-port="7897"]')).toBeVisible();
     await expect(card).toHaveCount(0);
     await group.locator('[data-port="7897"]').click({ button: 'right' });
+    await remove.click();
     await expect(group.getByTestId('port-card')).toHaveCount(0);
     await expect(group.getByRole('button', { name: '添加端口' })).toBeVisible();
     await expect(page.locator('[data-site=BLUESKY] [data-port="7897"]')).toBeVisible();
+    for (const site of ['BILIBILI', 'WEIBO', 'LOFTER']) {
+      await expect(page.locator(`[data-site=${site}] [data-testid=port-card-title]`)).toContainText('直连');
+    }
+    const domestic = page.locator('[data-site=BILIBILI]');
+    await domestic.getByTestId('port-card').click({ button: 'right' });
+    await remove.click();
+    await expect(domestic.getByTestId('port-card')).toHaveCount(0);
+    await domestic.getByRole('button', { name: '添加端口' }).click();
+    await domestic.getByRole('button', { name: '恢复直连' }).click();
+    await expect(domestic.getByTestId('port-card-title')).toContainText('直连');
   } finally {
     await server.close();
   }

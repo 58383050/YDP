@@ -1,4 +1,5 @@
 import { withTransaction } from '../db.js';
+import { defaultsToDirect } from '../../shared/site-egress.js';
 import { badRequest, conflict, notFound } from '../errors.js';
 import { accountSourceAtPort, auxiliaryEgressOf } from './egress-ports.js';
 import { firstPartySources } from './firstparty.js';
@@ -7,6 +8,7 @@ import { retirePortAgent } from './http-get.js';
 import { createPriorityResolver } from './priority.js';
 
 function defaults(source) {
+  if (defaultsToDirect(source)) return [0];
   return source === 'P' ? LIMITS.PORT_CANDIDATES : [auxiliaryEgressOf(source)?.port ?? 7897];
 }
 
@@ -51,7 +53,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     const current = () => lanes.get(port) === lane;
     const occupied = ip => pool.exitOwner(ip, port) != null;
     launch({ source, port, signal: lane.abort.signal, occupied,
-      reserved: () => [...new Set(sources().flatMap(site => list(site).filter(value => defaults(site).includes(value))))],
+      reserved: () => [...new Set(sources().flatMap(site => list(site).filter(value => value !== 0 && defaults(site).includes(value))))],
       ready(ip) {
         if (!current() || occupied(ip)) return false;
         lane.ip = ip;
@@ -69,8 +71,26 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       wake();
     });
   }
-  function edit({ source, port } = {}, enabled) {
-    if (!sources().includes(source) || !Number.isInteger(port) || port < 1 || port > 65535) throw badRequest('invalid_site_port');
+  function savedUid(source, port) {
+    return db.prepare(`SELECT a.account_uid FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
+      WHERE p.source=? AND p.port=?`).get(source, port)?.account_uid ?? null;
+  }
+  function link(source, port, uid, bind) {
+    const account = db.prepare(`SELECT a.id, a.status FROM platform_account a
+      JOIN gallery_account_health g ON g.account_id=a.id JOIN platform_credential c ON c.account_id=a.id
+      WHERE a.platform=? AND a.account_uid=?`).get(source, uid);
+    if (!account || (bind && account.status !== 'active')) throw notFound('account_not_found');
+    if (bind) {
+      const result = db.prepare(`INSERT INTO site_port(source,port,enabled,gallery_account_id) VALUES(?,?,1,?)
+        ON CONFLICT(source,port) DO UPDATE SET gallery_account_id=excluded.gallery_account_id
+        WHERE gallery_account_id IS NULL OR gallery_account_id=excluded.gallery_account_id`).run(source, port, account.id);
+      if (!result.changes) throw conflict('port_account_occupied');
+    } else if (!db.prepare(`UPDATE site_port SET gallery_account_id=NULL WHERE source=? AND port=? AND gallery_account_id=?`)
+      .run(source, port, account.id).changes) throw conflict('port_account_changed');
+    return bind ? { bound: true } : { loggedOut: true };
+  }
+  function edit({ source, port } = {}, enabled, bind) {
+    if (!sources().includes(source) || !Number.isInteger(port) || port < (defaultsToDirect(source) ? 0 : 1) || port > 65535) throw badRequest('invalid_site_port');
     const fixed = defaults(source).includes(port);
     if (enabled && (list(source).includes(port) || (!fixed && (port === 7897 || accountSourceAtPort(port) ||
         rows.some(row => row.enabled && row.port === port))))) {
@@ -80,6 +100,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     const row = { source, port, enabled: Number(enabled) };
     withTransaction(db, () => {
       db.prepare('INSERT OR REPLACE INTO site_port(source,port,enabled) VALUES(?,?,?)').run(source, port, row.enabled);
+      bind?.();
       if (!enabled && accountSource(port)) unbind(port);
     });
     const previous = rows.find(item => item.source === source && item.port === port);
@@ -93,7 +114,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       lanes.delete(port);
       lane?.abort.abort();
       if (source === 'P') pool.setExitMapping(port, null);
-      if (port !== 7897) retirePortAgent(port);
+      if (port && port !== 7897) retirePortAgent(port);
       signal();
     }
     if (!enabled || !fixed) wake();
@@ -112,7 +133,9 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       const key = `${source}:${port}`;
       busy.set(key, load(port) + 1);
       try {
-        return await request({ kind: 'port', port });
+        const accountUid = savedUid(source, port);
+        const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
+        return await request(accountUid ? { ...route, accountUid } : route);
       } finally {
         if (load(port) === 1) busy.delete(key);
         else busy.set(key, load(port) - 1);
@@ -121,8 +144,8 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     }
   }
   return {
-    list, accountSource, changed, run, sources,
-    add: body => edit(body, true), remove: body => edit(body, false),
+    list, accountSource, changed, run, sources, savedUid, link,
+    add: (body, bind) => edit(body, true, bind), remove: body => edit(body, false),
     capacity: source => usable(source).length,
     pixiv: () => usable('P'),
     original: () => list('P').filter(port => defaults('P').includes(port)),

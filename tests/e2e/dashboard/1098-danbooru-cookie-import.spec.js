@@ -29,6 +29,7 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     });
 
     await page.goto(`${app.baseUrl}/#/settings/account`);
+    await page.getByLabel('导入平台').selectOption('D');
     const danbooru = page.getByRole('region', { name: 'Danbooru', exact: true });
     const login = page.getByRole('form', { name: 'Danbooru Cookie 导入' });
     await expect(page.getByRole('region', { name: 'Pixiv', exact: true })
@@ -54,7 +55,8 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await expect(page.locator('[data-port="7911"]').getByLabel('Danbooru Cookie')).toHaveCount(0);
     await page.getByTestId('topbar-settings').click();
     await page.getByRole('button', { name: '平台账号管理', exact: true }).click();
-    await danbooru.getByLabel('本地代理端口').fill('7907');
+    await danbooru.getByText('端口绑定').click();
+    await danbooru.getByLabel('已有端口').selectOption('7907');
     await danbooru.getByRole('button', { name: '绑定', exact: true }).click();
     await expect(row).toContainText('平台绑定');
     await expect(row).toContainText('登录有效');

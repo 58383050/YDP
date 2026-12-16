@@ -3,12 +3,21 @@
     <PortCard v-for="view in cards" :key="keyOf(view)" :view="view"
       :account-managed="['P', 'D', 'Y'].includes(source || view.source)"
       :expanded="expanded.includes(keyOf(view))" @toggle="toggle(keyOf(view))"
-      @contextmenu.native.prevent="remove(view)" />
+      @contextmenu.native.prevent="showMenu($event, view)" />
+    <v-menu v-if="menu" :value="true" absolute :position-x="menu.x" :position-y="menu.y"
+      @input="menu = null">
+      <v-list dense>
+        <v-list-item role="menuitem" :disabled="saving" @click="save('DELETE', menu.port)">
+          <v-list-item-title>删除</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-menu>
     <PortCard v-if="editing" :view="{ ...draft, source }" :account-managed="false" :expanded="false">
       <form slot="editor" @submit.prevent="save('POST', port)">
         <input ref="number" v-model.number="port" type="number" min="1" max="65535" required
           aria-label="端口号" placeholder="端口号" @keydown.esc="editing = false" />
         <button type="submit" :disabled="saving">保存</button>
+        <button v-if="canRestore" type="button" :disabled="saving" @click="save('POST', 0)">恢复直连</button>
         <button type="button" :disabled="saving" @click="editing = false">取消</button>
       </form>
     </PortCard>
@@ -19,26 +28,41 @@
 
 <script>
 import PortCard from './PortCard.vue';
+import { defaultsToDirect } from '../../shared/site-egress.js';
 import { getPanelUi, togglePortExpanded } from '../shell/store.js';
 
 export default {
   components: { PortCard },
   props: { cards: Array, source: String, draft: Object },
-  data: () => ({ editing: false, saving: false, port: '', error: '' }),
+  data: () => ({ editing: false, saving: false, port: '', error: '', menu: null }),
   computed: {
+    canRestore() { return defaultsToDirect(this.source) && !this.cards.some(view => view.port === 0); },
     expanded() { return getPanelUi().portExpanded; },
   },
+  watch: {
+    menu(target) {
+      if (target) window.addEventListener('keydown', this.dismiss, true);
+      else window.removeEventListener('keydown', this.dismiss, true);
+    },
+  },
+  beforeDestroy() { window.removeEventListener('keydown', this.dismiss, true); },
   methods: {
     toggle: togglePortExpanded,
-    keyOf(view) { return view.port === 7897 ? `${view.source}:${view.port}` : view.port; },
+    keyOf(view) { return [0, 7897].includes(view.port) ? `${view.source}:${view.port}` : view.port; },
     add() {
       this.port = '';
       this.error = '';
       this.editing = true;
       this.$nextTick(() => this.$refs.number.focus());
     },
-    remove(view) {
-      if (this.draft) this.save('DELETE', view.port);
+    showMenu(event, view) {
+      if (this.draft) this.menu = { x: event.clientX, y: event.clientY, port: view.port };
+    },
+    dismiss(event) {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      this.menu = null;
     },
     async save(method, port) {
       if (this.saving) return;
