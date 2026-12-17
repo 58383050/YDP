@@ -72,7 +72,8 @@ test('212 Y profiles use live lanes and S uses its own default', async context =
 
 test('742 ordinary credits skip account enumeration and a cover miss takes one ownership snapshot', async () => {
   let scans = 0, reads = 0;
-  const repo = { listSocieties: () => [], listAllAccounts() { scans++; return []; } };
+  const repo = { listSocieties: () => [], listAccounts: () => [{ platform:'Y', catalogTag:'one' }],
+    listAllAccounts() { scans++; return []; } };
   const generator = createCoverGenerator({
     factsOf() {
       reads++;

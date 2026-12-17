@@ -18,7 +18,6 @@
         :style="coverStyle"
         alt=""
         draggable="false"
-        @load="onCoverLoad"
         @click="$emit('open', card)"
       />
       <div v-else class="post-image-v" data-testid="card-cover" :style="coverStyle" @click="$emit('open', card)">
@@ -36,7 +35,6 @@
       data-testid="card-resolution">{{ card.resolution }}</div>
     <CardActions
       :card="card"
-      :foreground="rotateForeground"
       @open-external="openExternal"
       @download="$emit('download', { card, tier: $event })"
     />
@@ -51,8 +49,6 @@ import { submissionState } from './download-actions.js';
 import { statusBadge } from './download-badge.js';
 import { bindCover, fetchCoverBlob } from './cover-api.js';
 import { onCoverChanged } from '../shell/cover-events.js';
-import { adaptiveForeground } from './foreground-color.js';
-import tokens from '../shell/tokens.json';
 
 export default {
   name: 'WaterfallCard',
@@ -71,7 +67,6 @@ export default {
       coverLoading: false,
       coverFailed: false,
       coverRetryPending: false,
-      rotateForeground: null,
     };
   },
   watch: {
@@ -123,25 +118,6 @@ export default {
     openExternal() {
       openPostPage(this.card);
     },
-    // REQ-D019-1 断言 7：封面实际像素平均色 → 旋转图标前景（全白/全黑封面得到不同前景）。
-    onCoverLoad(event) {
-      const image = event?.target;
-      if (!image?.naturalWidth || !image.naturalHeight) return;
-      try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 1;
-        canvas.height = 1;
-        const context = canvas.getContext('2d', { willReadFrequently: true });
-        context.drawImage(image, 0, 0, 1, 1);
-        const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
-        this.rotateForeground = adaptiveForeground({ r, g, b }, {
-          onLightBackground: tokens.waterfall.actionButtonText,
-          onDarkBackground: tokens.waterfall.maskTextColor,
-        });
-      } catch {
-        this.rotateForeground = null;
-      }
-    },
     revokeCover() {
       if (this.coverUrl) {
         bindCover(this.card, null);
@@ -153,7 +129,6 @@ export default {
       const seq = ++this.coverSeq;
       this.coverLoading = true;
       this.coverRetryPending = false;
-      this.rotateForeground = null;
       let needRefetch = false;
       try {
         const blob = await fetchCoverBlob(this.card, { sample: this.thumbSample });

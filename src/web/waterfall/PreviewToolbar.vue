@@ -52,20 +52,15 @@
       ><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="downloadIcon" /></svg></DownloadTierMenu>
       <button type="button" class="pt_btn" data-testid="preview-close" aria-label="关闭" title="关闭" @click.stop="$emit('close')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="closeIcon" /></svg></button>
     </div>
-    <div v-if="profiles.length || tagRows.length" class="img-detail-tags" data-testid="preview-tags">
-      <a v-for="link in profiles" :key="link.href" class="img_detail_tag tag_type_artist" data-testid="preview-artist" :href="link.href"
-        :title="link.title" target="_blank" rel="noopener" @click.stop>[ 画师 ] {{ link.name }}</a>
-      <button
-        v-for="row in tagRows"
-        :key="row.tag"
-        type="button"
-        class="img_detail_tag"
-        :class="'tag_type_' + row.type"
-        :data-testid="'preview-tag-' + row.tag"
-        @click.stop="onTag(row.tag)"
-      >
-        [ {{ row.label }} ] {{ row.tag }}<template v-if="row.cn"> [ {{ row.cn }} ]</template>
-      </button>
+    <div v-if="displayRows.length" class="img-detail-tags" data-testid="preview-tags">
+      <template v-for="row in displayRows">
+        <a v-if="row.href" :key="row.name" class="img_detail_tag tag_type_artist" data-testid="preview-artist"
+          :href="row.href" :title="row.title" target="_blank" rel="noopener" @click.stop>[ 画师 ] {{ row.name }}</a>
+        <button v-else :key="row.tag" type="button" class="img_detail_tag" :class="'tag_type_' + row.type"
+          :data-testid="'preview-tag-' + row.tag" @click.stop="onTag(row.tag)">
+          [ {{ row.label }} ] {{ row.tag }}<template v-if="row.cn"> [ {{ row.cn }} ]</template>
+        </button>
+      </template>
     </div>
   </div>
 </template>
@@ -112,7 +107,12 @@ export default {
       return sourceSiteName(this.sourceHref);
     },
     profiles() {
-      return artistProfiles(this.artist?.accounts ?? [], this.card.displaySource);
+      const names = new Set(this.card.tags?.filter(tag => this.card.tagTypes?.[tag] === 'circle'));
+      return artistProfiles(this.artist?.accounts ?? [], this.card.displaySource).filter(({ name }) => {
+        if (names.has(name)) return false;
+        names.add(name);
+        return true;
+      });
     },
     modes() {
       return ['FitToPage', 'FitToWidth', 'FitToHeight'];
@@ -136,11 +136,18 @@ export default {
     },
     tagRows() {
       const types = this.card.tagTypes ?? {};
-      const showArtist = !this.profiles.length && (!this.card.tagSource || this.card.tagSource === this.card.displaySource);
-      return (this.card.tags ?? [])
-        .filter(tag => TAG_ORDER.includes(types[tag]) && (types[tag] !== 'artist' || showArtist))
+      const linked = new Set(this.profiles.map(profile => profile.name));
+      const showArtist = !this.card.tagSource || this.card.tagSource === this.card.displaySource;
+      return [...new Set(this.card.tags)]
+        .filter(tag => TAG_ORDER.includes(types[tag]) && !linked.has(tag) && (types[tag] !== 'artist' || showArtist))
         .map(tag => ({ tag, cn: translate(tag), type: types[tag], label: TAG_LABEL[types[tag]] }))
         .sort((a, b) => TAG_ORDER.indexOf(a.type) - TAG_ORDER.indexOf(b.type));
+    },
+    displayRows() {
+      const rows = this.tagRows.slice();
+      const start = rows.findIndex(row => row.type !== 'circle');
+      rows.splice(start < 0 ? rows.length : start, 0, ...this.profiles);
+      return rows;
     },
   },
   methods: {

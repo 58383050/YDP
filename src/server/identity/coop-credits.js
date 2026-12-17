@@ -22,10 +22,10 @@ export function creditIndex(repo) {
     const bound = tag => (accounts ??= lookup()).get(source + ':' + tag);
     return {
       first: people[0],
-      // 个人署名有歧义时，不能靠顺序决定合作作品的文件归属。
-      solo: groups.length && people.length === 1 ? people[0] : null,
-      personId: groups.length && people.length === 1 ? bound(people[0]) : null,
-      groupIds: groups.map(bound).filter(id => id != null),
+      shared: groups.length > 0 || people.length > 1,
+      get personId() { return people.length ? bound(people[0]) : null; },
+      get collaborators() { return people.slice(1).map(bound).filter(id => id != null); },
+      get groupIds() { return groups.map(bound).filter(id => id != null); },
     };
   }
   return credits;
@@ -34,13 +34,21 @@ export function creditIndex(repo) {
 // 仅有 YID/DID 时沿用原作品的标签类型和绑定记录，不制造 PID 或新作品。
 export function createCoopProjection(repo) {
   let read;
+  const owners = new Map();
   return (tags, releasedArtist, facts) => {
-    if (!tags.source || tags.tags.length < 2) return facts;
+    if (!tags.source || !tags.tags.length) return facts;
     read ??= creditIndex(repo);
-    const { personId, groupIds } = read(tags, tags.source);
-    if (personId == null || !groupIds.length
-      || (personId !== releasedArtist && !groupIds.includes(releasedArtist))
-      || (facts && facts.mainArtistId !== personId)) return facts;
-    return { ...facts, mainArtistId:personId, participants:[...new Set([...(facts?.participants ?? []), ...groupIds])] };
+    const credits = read(tags, tags.source);
+    if (!credits.first) return facts;
+    if (!credits.shared) {
+      if (!owners.has(releasedArtist)) owners.set(releasedArtist, repo.listAccounts(releasedArtist));
+      const own = owners.get(releasedArtist).filter(row => row.platform === tags.source && row.status !== 'archived');
+      if (own.some(row => (row.catalogTag || row.display_name) === credits.first)) return facts;
+    }
+    const { personId, groupIds, collaborators } = credits;
+    if (personId == null) return facts;
+    const participants = new Set([...(facts?.participants ?? []), ...groupIds, ...collaborators, releasedArtist]);
+    participants.delete(personId);
+    return { ...facts, mainArtistId:personId, participants:[...participants] };
   };
 }

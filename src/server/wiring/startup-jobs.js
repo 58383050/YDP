@@ -8,6 +8,7 @@ import { discoverPendingArtists, profileRequester } from './startup-identity.js'
 import { refreshPendingProfiles } from '../identity/profile-discovery.js';
 
 export function startStartupJobs({
+  splitLocal,
   signal,
   db,
   library,
@@ -33,6 +34,7 @@ export function startStartupJobs({
   health,
 }) {
   const discover = (indexed, artistId) => discoverPendingArtists({
+    splitLocal,
     records,
     artistId,
     fetchGet,

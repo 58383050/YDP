@@ -1,10 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadSfc } from '../web/_notification-sfc.js';
+import { loadSfc, renderSfc, byTestId, styleRules } from '../web/_notification-sfc.js';
+import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
+import { DOWNLOAD_TIERS } from '../../../src/shared/download-tiers.js';
 import { currentOperationNotice } from '../../../src/web/shell/operation-notice.js';
 import * as actions from '../../../src/web/waterfall/download-actions.js';
 import { downloadRequest } from '../../../src/web/waterfall/preview-model.js';
 import { statusBadge } from '../../../src/web/waterfall/download-badge.js';
+
+test('708 shared download trigger sends no tier on click and keeps all four choices', () => {
+  const options = loadSfc('waterfall/DownloadTierMenu.vue', { tokens, DOWNLOAD_TIERS });
+  for (const direction of ['up', 'down']) {
+    const { vm, tree } = renderSfc(options, { direction, testidPrefix: 'download', buttonClass: 'button' });
+    const received = [];
+    vm.$on('select', value => received.push(value));
+    vm.$refs.trigger = { focus() {} };
+    const click = node => node.data.on.click({ stopPropagation() {}, detail: 1 });
+    click(byTestId(tree, 'download')[0]);
+    for (const tier of DOWNLOAD_TIERS) {
+      vm.open = true;
+      click(byTestId(vm._render(), 'download-' + tier)[0]);
+    }
+    assert.deepEqual(received, [null, 2, 3, 4, 5]);
+  }
+});
+
+test('REQ-D019-1 rotate inherits the white action bar color without an inline override', () => {
+  const options = loadSfc('waterfall/CardActions.vue', { DownloadTierMenu: {}, RotateIcon: {},
+    downloadIcon: '', launchIcon: '', postPageHref: () => null });
+  const { tree } = renderSfc(options, { card: {} });
+  assert.equal(byTestId(tree, 'card-rotate')[0].data.style, undefined);
+  const rules = new Map(styleRules('waterfall/CardActions.vue'));
+  assert.match(rules.get('.posts-image-actions'), /color: var\(--wf-mask-text\)/);
+  assert.match(rules.get('.posts-image-actions ::v-deep .card-act'), /color: inherit/);
+  assert.equal(tokens.waterfall.maskTextColor, '#fff');
+});
 
 test('699/708 详情 2/3/4/5 发强制下载，开始下载提示恰好一秒，页码隔离', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

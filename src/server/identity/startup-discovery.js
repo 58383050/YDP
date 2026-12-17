@@ -253,7 +253,6 @@ async function discover(options, releases) {
   });
   const queued = artistId === undefined ? identityRepo.pendingArtistIds() : new Set();
   console.log(`startup identity discovery started pending=${queued.size}`);
-  // 两段共用同轮请求缓存。完整发现只在其余内容键核实后取样。
   const direct = indexed ? indexed.direct : await directArtists(identityRepo, libraryRepo, queued);
 
 
@@ -301,11 +300,16 @@ async function discover(options, releases) {
     const batchCount = new Set(population.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
       samples.map(({ id }) => `${source}:${id}`)))).size;
     async function visit(artist, index, attempt) {
-      const { id, lifetime, works, directOnly, pixivOnly } = artist;
+      const { id, lifetime, directOnly, pixivOnly } = artist;
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) return;
       const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
         findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent, id);
+      if (!directOnly && options.splitLocal && await options.splitLocal(id, read, isCurrent)) {
+        artist.works = await localWorks(libraryRepo.listFiles(id), { pending: identityRepo.listArtistCandidates(id) });
+        if (!isCurrent()) return;
+      }
+      const { works } = artist;
       profiles?.match(artist);
       const pendingSources = new Set(identityRepo.listArtistCandidates(id)
         .filter(row => row.status === 'pending').map(row => row.platform));

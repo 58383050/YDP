@@ -57,8 +57,9 @@ export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet, 
       path: '/api/identify',
       async handler({ body }) {
         const result = await identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet, db, library, assignOwner });
-        const bound = result.candidates.find(c => c.account && (c.platform === 'Y' || c.platform === 'D'));
-        if (bound) discoverArtist?.(bound.account.artist_id);
+        for (const bound of result.candidates) {
+          if (bound.account && (bound.platform === 'Y' || bound.platform === 'D')) discoverArtist?.(bound.account.artist_id);
+        }
         return result;
       },
     },

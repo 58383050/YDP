@@ -10,7 +10,8 @@
       :aria-expanded="String(open)"
       :data-testid="testidPrefix"
       @contextmenu.prevent.stop="show"
-      @click.stop="open && !$event.detail ? close() : show()"
+      @keydown.down.prevent.stop="show"
+      @click.stop="pick(null)"
     ><slot>下载</slot></button>
     <div v-if="open" ref="bridge" class="dl-menu-bridge" :class="'dl-menu-bridge--' + placement" :style="bridgeStyle">
       <ul class="dl-menu" :data-testid="testidPrefix + '-menu'">

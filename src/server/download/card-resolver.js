@@ -30,7 +30,7 @@ function failedAs(outcome) {
 }
 
 export function createCardResolver({
-  cardOf, priority, clients, session, artistNameOf,
+  cardOf, priority, clients, session, artistNameOf, creditOwner,
   versionIdOf = () => null, versionIdOfResponse = null, workStatus = null, withEgress = null,
 }) {
   // 946：取件失败交给状态机判定（确认缺失／暂时失败）；无注入时按 1066 原口径推迟。
@@ -88,7 +88,10 @@ export function createCardResolver({
         },
       };
     }
-    const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1 });
+    const fetchPost = egress => client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
+    const res = clients.runSite
+      ? await clients.runSite(row.source, fetchPost, 'detail', undefined, { tierOf: () => 'download' })
+      : await fetchPost();
     if (!res.ok) {
       const settled = await settleFailure(row, { outcome: res.outcome });
       if (settled === 'absent') return 'gone';
@@ -130,8 +133,16 @@ export function createCardResolver({
   return async function resolveCard(card) {
     if (!Number.isInteger(card?.workId) || card.workId <= 0) return null;
     const key = card.pageKey == null || card.pageKey === '' ? null : String(card.pageKey);
-    const found = cardOf(card.workId, key);
+    let found = cardOf(card.workId, key);
     if (!found) return null;
+    if (creditOwner) {
+      const owner = await creditOwner(found);
+      if (owner?.deferred) return owner;
+      if (owner && owner !== found.artistId) {
+        found = cardOf(card.workId, key);
+        if (found?.artistId !== owner) return { deferred: true };
+      }
+    }
     const artistName = artistNameOf(found.artistId);
     if (artistName == null) return null;
     const usable = found.sources.filter((row) => isUsableSource(row));

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { requireCandidate } from './account-guard.js';
-import { createArtistFromIdentification, denyCandidate, LOCAL_WORK_EVIDENCE } from './binding.js';
+import { autoAssociate, createArtistFromIdentification, denyCandidate, LOCAL_WORK_EVIDENCE } from './binding.js';
 import { creditIndex } from './coop-credits.js';
 import { danbooruArtistNames } from './work-artist.js';
 import { conflict } from '../errors.js';
@@ -21,7 +21,7 @@ async function readCredits(client, source, id) {
   return { tags, types:Object.fromEntries(tags.map(tag => [tag,'artist'])), origin:result.work.originUrl };
 }
 
-async function creditedFiles({ db, repo, library, platformClient }, candidate, cooperationOnly = false) {
+async function creditedFiles({ db, repo, library, platformClient }, candidate) {
   const source = candidate.platform;
   const tag = candidate.evidence.find(e => e.kind === 'catalog_tag')?.tag || candidate.display_name;
   const creditsOf = creditIndex(repo);
@@ -66,7 +66,6 @@ async function creditedFiles({ db, repo, library, platformClient }, candidate, c
     const credits = creditsOf(facts, source);
     if (credits.first !== tag) continue;
     const group = credits.groupIds.includes(file.artist_id) ? file.artist_id : null;
-    if (cooperationOnly && (credits.solo !== tag || group == null)) continue;
     if (work.source !== source) {
       const link = workLinkOf(facts.origin);
       if (link?.source !== work.source || link.workId !== pid) continue;
@@ -87,21 +86,60 @@ function transfer({ library, assignOwner }, assign, artistId, name, matches) {
   assign(artistId, name, matches.map(m => m.file));
 }
 
+export function importCredit(options, candidate, matches) {
+  const { repo, library } = options;
+  if (matches.length) {
+    const work = parseFileWork(path.basename(matches[0].file.rel_path));
+    candidate = { ...candidate, evidence: [...candidate.evidence,
+      { kind: LOCAL_WORK_EVIDENCE.verified, source: work.source, workId: work.sourcePid }] };
+  }
+  const { platform, accountUid, displayName } = candidate;
+  const accounts = repo.listAccountsByPlatformUid(platform, accountUid);
+  if (accounts.length > 1 || accounts[0]?.status === 'archived') throw conflict('artist_folder_conflict');
+  const folderId = library.repo.findFolderByRelPath(toFolderName(displayName).localName)?.artist_id;
+  if (!accounts.length && folderId && repo.listAccounts(folderId).some(row => row.platform === platform)) {
+    throw conflict('artist_folder_conflict');
+  }
+  return withSplitFolder(library, assign => repo.transaction(() => {
+    const result = !accounts.length && folderId
+      ? autoAssociate(repo, { ...candidate, artistId: folderId })
+      : createArtistFromIdentification(repo, [candidate])[0];
+    const artistId = result.account.artist_id;
+    const moving = matches.filter(({ file }) => file.artist_id !== artistId);
+    if (moving.length || !library.repo.getFolder(artistId)) {
+      transfer(options, assign, artistId, repo.currentName(artistId) ?? displayName, moving);
+    }
+    for (const oldId of new Set(matches.map(({ file }) => file.artist_id))) {
+      for (const row of repo.listArtistCandidates(oldId)) {
+        if (row.platform === platform && row.account_uid === accountUid && row.status === 'pending') {
+          repo.setCandidateStatus(row.id, oldId === artistId ? 'confirmed' : 'denied');
+        }
+      }
+    }
+    return result;
+  }));
+}
+
 export async function identifyWithFiles(options, candidates) {
   const { repo, library } = options;
-  const [candidate] = candidates;
-  const create = () => createArtistFromIdentification(repo, candidates);
-  if (!library || candidates.length !== 1 || candidate.strength !== 'strong'
-    || !candidate.evidence.some(e => e.kind === 'catalog_tag')
-    || repo.listAccountsByPlatformUid(candidate.platform, candidate.accountUid).length) return create();
-  const matches = await creditedFiles(options, candidate, true);
-  if (!matches.length) return create();
-  return withSplitFolder(library, assign => repo.transaction(() => {
-    const results = create();
-    const account = results[0].account;
-    if (account) transfer(options, assign, account.artist_id, repo.currentName(account.artist_id), matches);
-    return results;
-  }));
+  if (!library || !candidates.every(candidate => candidate.evidence.some(item => item.kind === 'catalog_tag'))) {
+    return createArtistFromIdentification(repo, candidates);
+  }
+  const results = [];
+  const pending = [];
+  for (const [index, candidate] of candidates.entries()) {
+    const matches = await creditedFiles(options, candidate);
+    if (!matches.length) {
+      pending.push(index);
+      continue;
+    }
+    results[index] = importCredit(options, candidate, matches);
+  }
+  if (pending.length) {
+    const rest = createArtistFromIdentification(repo, pending.map(index => candidates[index]));
+    pending.forEach((index, position) => { results[index] = rest[position]; });
+  }
+  return results;
 }
 
 export async function splitCandidate(options) {

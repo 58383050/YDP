@@ -15,13 +15,19 @@ const artist = { name: 'local', accounts: [
   { platform: 'P', accountUid: '27', displayName: 'name' },
   { platform: 'D', displayName: 'wrong', homepageUrl: 'https://danbooru.donmai.us/artists/9' },
 ] };
-function toolbar(zoomed) {
+function toolbar(zoomed, item = card) {
   const options = loadSfc('waterfall/PreviewToolbar.vue', {
     ...external, displaySourceRow, downloadIcon, tableSplitIcon, translate: () => '',
     DownloadTierMenu: {}, RotateIcon: {},
   });
-  return renderSfc(options, { artist, card, index: 0, total: 1, currentMode: 'Original', zoomed });
+  return renderSfc(options, { artist, card: item, index: 0, total: 1, currentMode: 'Original', zoomed });
 }
+test('609 circle suppresses matching profile but preserves other artists', () => {
+  const { vm } = toolbar(false, { ...card, tags: ['other', 'name', 'other', 'sky'],
+    tagTypes: { name: 'circle', other: 'artist', sky: 'general' } });
+  assert.deepEqual(vm.profiles, []);
+  assert.deepEqual(vm.tagRows.map(row => row.tag), ['name', 'other']);
+});
 
 test('41 详情只出当前平台画师主页，Pixiv 图片域显示站名', () => {
   const { vm } = toolbar(false);

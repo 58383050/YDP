@@ -18,6 +18,7 @@ import {
 } from '../platform/works/work-status.js';
 
 export function createDownloadWiring({
+  creditOwner,
   db,
   dataDir,
   library,
@@ -108,6 +109,7 @@ export function createDownloadWiring({
     completeTask: (taskId, meta) => domain.completeTask(taskId, meta),
   });
   domain = createDownloadDomain({
+    creditOwner,
     db,
     library,
     identityRepo,

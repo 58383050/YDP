@@ -9,6 +9,6 @@ const clocks = new Map();
 export function requestClock({ platform, proxy, binary }) {
   if (platform === 'R34') return rule34;
   const key = JSON.stringify([platform, URL.parse(proxy)?.origin, Boolean(binary && platform === 'P')]);
-  if (!clocks.has(key)) clocks.set(key, createRequestClock(requestInterval(platform, binary)));
+  if (!clocks.has(key)) clocks.set(key, createRequestClock(requestInterval(platform, binary), platform === 'BILIBILI'));
   return clocks.get(key);
 }

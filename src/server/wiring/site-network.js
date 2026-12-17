@@ -12,13 +12,15 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
     port => sitePorts.accountSource(port), runSite);
   async function runSite(site, request, category = 'catalog', onlyPort, { tierOf, ...observation } = {}) {
     try {
-      return await sitePorts.run(site, route => {
-        const kind = category === 'catalog' || category === 'detail' ? 'ajax' : 'image';
-        return request({ ...route, source: site, recorder: recorder?.({ kind, category, source: site, ...observation }) });
-      }, {
+      const options = {
         onlyPort, category,
         get tier() { return tierOf ? tierOf() : category === 'original' ? 'download' : 'background'; },
-      });
+      };
+      return await sitePorts.run(site, route => {
+        const kind = category === 'catalog' || category === 'detail' ? 'ajax' : 'image';
+        return request({ ...route, source: site, get tier() { return options.tier; },
+          recorder: recorder?.({ kind, category, source: site, ...observation }) });
+      }, options);
     } catch (error) {
       if (error.outcome !== 'no_eligible_port' || category === 'original') throw error;
       return { ok: false, outcome: error.outcome, errorKind: error.outcome, status: 0, headers: {} };

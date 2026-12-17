@@ -34,6 +34,7 @@ export async function submitDownload(req) {
   };
   try {
     const res = await fetch('/api/download/request', {
+      signal: AbortSignal.timeout(10000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

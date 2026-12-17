@@ -76,7 +76,8 @@ function retire(session) {
   }
 }
 
-export async function* extractGallery(query, { recorder, port } = {}) {
+export async function* extractGallery(query, route) {
+  const { recorder, port } = route ?? {};
   let token;
   function finishRequest(response) {
     if (token == null) return;
@@ -84,7 +85,7 @@ export async function* extractGallery(query, { recorder, port } = {}) {
     token = undefined;
   }
   const clock = requestClock(query);
-  const coordinator = clock.worker();
+  const coordinator = clock.worker(route);
   let session;
   let completed = false;
   let expired = false;

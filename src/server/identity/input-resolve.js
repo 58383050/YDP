@@ -279,7 +279,9 @@ async function resolveNamedWork(platform, workId, client, verification) {
       evidenceUrl: galleryBooruOrigin(platform) ? galleryBooruUrl(platform, `id:${workId}`) : `${client.origin}/post/show/${workId}`,
       verification,
     });
-    return verification ? { ...found, work: res.work } : found;
+    return verification ? { ...found, work: res.work, credits: {
+      tags: res.orderedTags ?? Object.keys(res.tags ?? {}), types: res.tags,
+    } } : found;
   }
   const res = await requestMetadata(verification, (options) =>
     client.fetchPost(workId, verification ? { ...options, verifyId: true } : options));
@@ -292,11 +294,13 @@ async function resolveNamedWork(platform, workId, client, verification) {
     evidenceUrl: `${client.origin}/posts/${workId}`,
     verification,
   });
-  return verification ? { ...found, work: res.work } : found;
+  return verification ? { ...found, work: res.work, credits: {
+    tags: names, types: Object.fromEntries(names.map(name => [name, 'artist'])),
+  } } : found;
 }
 
 // Y/D 作者标签：按名字精确匹配画师记录；标签页是该站点的画师归属面。
-async function resolveNamedArtist(platform, name, client) {
+export async function resolveNamedArtist(platform, name, client) {
   if (!client) return UNCERTAIN;
   const evidenceUrl = galleryBooruOrigin(platform) ? galleryBooruUrl(platform, name) : platform !== 'D'
     ? `${client.origin}/post?tags=${encodeURIComponent(name)}`

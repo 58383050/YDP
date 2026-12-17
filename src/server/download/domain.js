@@ -39,16 +39,11 @@ export function createDownloadDomain({
   registerImportActivity,
   pool = null,
   attributionRepo = null,
+  creditOwner,
 }) {
   // 708：卡片身份 → 已发布卡片；只调瀑布流读面既有导出，不新开查询面。
   function releasedCardOf(workId, pageKey) {
-    for (const artist of identityRepo.listArtists()) {
-      const card = waterfallOf()
-        .cardsOf(artist.id)
-        .find((entry) => entry.workId === workId && entry.pageKey === pageKey);
-      if (card) return card;
-    }
-    return null;
+    return waterfallOf().cardsOf({ workId }).find(entry => entry.workId === workId && entry.pageKey === pageKey);
   }
 
   const runEpoch = clock();
@@ -75,6 +70,7 @@ export function createDownloadDomain({
     rootOf: () => library.pathConfig.root(),
     resolveCard: createCardResolver({
       cardOf: releasedCardOf,
+      creditOwner,
       priority: createPriorityResolver(db),
       clients,
       session: usableSession,

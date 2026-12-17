@@ -204,9 +204,8 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return new Promise((resolve, reject) => {
       const rule34Catalog = source === 'R34' && options.category === 'catalog';
       const interval = requestInterval(source);
-      const windowMs = source === 'BILIBILI' ? 25000 : 3000;
       const catalogLimit = options.category === 'catalog' && !rule34Catalog && interval
-        ? Math.max(3, Math.ceil(windowMs / interval)) : 0;
+        ? source === 'BILIBILI' ? 1 : Math.max(3, Math.ceil(3000 / interval)) : 0;
       if (!queues.has(source)) queues.set(source, { pending: new Set() });
       queues.get(source).pending.add({ source, request, options, resolve, reject, rule34Catalog, catalogLimit });
       signal(source);

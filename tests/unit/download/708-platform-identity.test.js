@@ -6,6 +6,22 @@ import { downloadFixture } from './_fixture.js';
 
 const pixivUrl = 'https://i.pximg.net/img-original/img/2026/01/01/00/00/00/900_p0.png';
 
+test('708 slow resolution persists the click and admits it once on completion', async t => {
+  const remote = Promise.withResolvers();
+  const fixture = downloadFixture(t, { resolveCard: () => remote.promise });
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const card = { workId: 1, pageKey: 'p0', tier: 4, angle: 90, force: true };
+  const receipt = fixture.service.requestCard(card);
+  t.mock.timers.tick(1500);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await Promise.race([receipt, {}])).reason, 'source_deferred');
+  assert.deepEqual(fixture.repo.getDeferred(card), card);
+  remote.resolve({ artistId: 1, artistName: 'a1', sourcePid: '900', url: pixivUrl });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(fixture.repo.listTasks().length, 1);
+  assert.equal(fixture.repo.getDeferred(card), null);
+});
+
 test('708/1030 命名取平台 sourcePid，workId 与 sourcePid 不同也不混用', async (t) => {
   const f = downloadFixture(t, {
     resolveCard: async () => ({ artistId: 1, artistName: 'a1', sourcePid: '900', url: pixivUrl }),

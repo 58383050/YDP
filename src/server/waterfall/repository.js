@@ -216,6 +216,13 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 移走本地选档时两种范围一起失效，范围可信性仍只由归属事实提供。
   function cardsOf(scope, { association = false } = {}) {
     const postPage = pagesForProjection();
+    if (scope?.workId != null) {
+      const releasedRow = listReleased().find(row => row.workId === scope.workId);
+      if (!releasedRow) return [];
+      const sources = sourcesOf(scope.workId);
+      const row = ownershipOf(releasedRow, sources);
+      return cardOf(row, libraryRepo.listFiles(row.artistId), { sources, postPage });
+    }
     if (scope != null && typeof scope === 'object') return societyCards(scope.societyId, postPage);
     return viewCards(scope, association, postPage);
   }

@@ -4,6 +4,36 @@ import { createRequestClock } from '../../../src/server/platform/request-clock.j
 import { requestClock } from '../../../src/server/platform/request-lanes.js';
 import { extractGallery } from '../../../src/server/platform/gallery-process.js';
 import { createRule34Requests } from '../../../src/server/platform/rule34-requests.js';
+import { createGalleryCatalog } from '../../../src/server/platform/gallery-catalog.js';
+
+test('821 sharing a background lookup promotes its queued send to detail', async () => {
+  let observed;
+  const pending = Promise.withResolvers();
+  const catalog = createGalleryCatalog(async function* (query, route) {
+    observed = route;
+    await pending.promise;
+  }, 'Y', 'https://yande.re');
+  const first = catalog('id:51', { kind:'direct', tier:'background' });
+  const second = catalog('id:51', { kind:'direct', tier:'detail' });
+  assert.equal(first, second);
+  assert.equal(observed.tier, 'detail');
+  pending.resolve();
+  await first;
+});
+
+test('821 real send queue respects promoted detail and same-tier FIFO', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
+  const clock = createRequestClock(800);
+  await clock.worker().permit();
+  const route = { tier: 'background' };
+  const order = [];
+  const jobs = [{ tier: 'background' }, { tier: 'preview' }, route, { tier: 'detail' }]
+    .map((options, index) => clock.worker(options).permit().then(() => order.push(index)));
+  route.tier = 'detail';
+  for (let index = 0; index < jobs.length; index++) context.mock.timers.tick(800);
+  await Promise.all(jobs);
+  assert.deepEqual(order, [2, 3, 1, 0]);
+});
 
 test('821 expired R34 lookup stops waiting without taking ownership from another worker', async () => {
   const requests = createRule34Requests();

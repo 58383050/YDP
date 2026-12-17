@@ -2,7 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createSitePorts } from '../../../src/server/platform/site-ports.js';
+import { requestClock } from '../../../src/server/platform/request-lanes.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
+
+test('821 Bilibili actual sends resume slowly after risk and back off again on repeated 429', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
+  const lane = requestClock({ platform: 'BILIBILI', proxy: 'http://127.0.0.1:18444' });
+  for (const interval of [3000, 6000]) {
+    lane.cool('300');
+    context.mock.timers.tick(300000);
+    await lane.worker().permit();
+    let started = false;
+    const send = lane.worker().permit().then(() => { started = true; });
+    context.mock.timers.tick(interval - 1);
+    await Promise.resolve();
+    assert.equal(started, false);
+    context.mock.timers.tick(1);
+    await send;
+  }
+});
 
 test('821 Bilibili risk response hands the extractor wait to the scheduler without sleeping', () => {
   const script = `
@@ -22,7 +40,7 @@ with patch.object(BilibiliExtractor, 'request', return_value=SimpleNamespace(tex
   assert.deepEqual(JSON.parse(result.stdout), { _retryAfter: '300' });
 });
 
-test('821 stalled Bilibili catalogs do not hold the next start after 1500ms', async context => {
+test('821 only one recursive Bilibili catalog per port, detail still starts', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
   const db = openDatabase(':memory:');
   context.after(() => db.close());
@@ -35,8 +53,14 @@ test('821 stalled Bilibili catalogs do not hold the next start after 1500ms', as
     return held.promise;
   }, { category: 'catalog' }));
   for (let count = 0; count < 4; count++) context.mock.timers.tick(1500);
-  assert.deepEqual(starts, [10000, 11500, 13000, 14500, 16000]);
+  assert.deepEqual(starts, [10000]);
+  await ports.run('BILIBILI', () => starts.push(Date.now()), { category: 'preview', tier: 'detail' });
+  assert.deepEqual(starts, [10000, 16000]);
   held.resolve({ ok: true });
+  for (let count = 0; count < 4; count++) {
+    await new Promise(resolve => setImmediate(resolve));
+    context.mock.timers.tick(1500);
+  }
   await Promise.all(jobs);
 });
 

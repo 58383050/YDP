@@ -243,6 +243,13 @@ export function createDownloadUnitService({
   const activeClicks = new Map();
   const intentKey = (card) => `${card.workId}#${card.pageKey ?? ''}`;
 
+  function holdClick(card, offline = false) {
+    return deferred.hold({
+      workId: card.workId, pageKey: card.pageKey ?? null, tier: card.tier ?? null,
+      angle: card.angle ?? 0, force: card.force === true, ...(offline && { offline: true }),
+    });
+  }
+
   async function runAdmission(card, isValidTurn, onSuperseded) {
     const snapshot = versionIdOf({
       workId: card.workId,
@@ -253,16 +260,7 @@ export function createDownloadUnitService({
     try {
       const unit = await resolveCardUnit(card, snapshot);
       if (!isValidTurn()) return onSuperseded();
-      if (unit.deferred) {
-        return deferred.hold({
-          workId: card.workId,
-          pageKey: card.pageKey ?? null,
-          tier: card.tier ?? null,
-          angle: card.angle ?? 0,
-          force: card.force === true,
-          ...(unit.offline && { offline: true }),
-        });
-      }
+      if (unit.deferred) return holdClick(card, unit.offline);
       const result = request(unit);
       if (result.task?.id != null) {
         onDeferredAdmitted({ workId: card.workId, pageKey: card.pageKey ?? null, taskId: result.task.id });
@@ -288,13 +286,22 @@ export function createDownloadUnitService({
     latestIntent.set(key, seq);
     activeClicks.set(key, (activeClicks.get(key) ?? 0) + 1);
     const isLatest = () => latestIntent.get(key) === seq;
-    try {
-      return await runAdmission(card, isLatest, () => ({ accepted: true, created: false, reason: 'source_deferred' }));
-    } finally {
+    const superseded = () => ({ accepted: true, created: false, reason: 'source_deferred' });
+    const receipt = Promise.withResolvers();
+    const timer = setTimeout(() => {
+      try {
+        receipt.resolve(isLatest() ? holdClick(card) : superseded());
+      } catch (error) {
+        receipt.reject(error);
+      }
+    }, 1500);
+    const admission = runAdmission(card, isLatest, superseded).finally(() => {
+      clearTimeout(timer);
       const remaining = (activeClicks.get(key) ?? 1) - 1;
       if (remaining <= 0) activeClicks.delete(key);
       else activeClicks.set(key, remaining);
-    }
+    });
+    return Promise.race([admission, receipt.promise]);
   }
 
   // 后台等待自动重试内部入口（仅供 domain.js 装配给 deferred-request.js，不暴露给 HTTP 路由）：

@@ -14,8 +14,8 @@ export function withSplitFolder({ repo, pathConfig }, commit) {
   const operations = [];
   const apply = op => applyOperation(fs, operations, op);
   function assign(artistId, name, files) {
-    const folder = toFolderName(name).localName;
-    if (!folder || /[. ]$/.test(folder)) throw conflict('artist_folder_conflict');
+    const folder = repo.getFolder(artistId)?.rel_path ?? toFolderName(name).localName;
+    if (!folder || /[. ]$|[\\/:]/.test(folder)) throw conflict('artist_folder_conflict');
     const dir = path.join(root, folder);
     const registered = repo.findFolderByRelPath(folder);
     const entry = fs.lstatSync(dir, { throwIfNoEntry:false });

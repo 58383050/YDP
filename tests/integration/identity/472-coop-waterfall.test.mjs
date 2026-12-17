@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { libraryFixture, makeFolder, A, B, call, startServer } from '../library/_fixture.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
+import { createCreditImport } from '../../../src/server/identity/credit-import.js';
 import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createSocietyServices } from '../../../src/server/identity/societies.js';
 import { createMetadata, indexStoredCircles } from '../../../src/server/platform/works/metadata.js';
@@ -55,7 +56,10 @@ async function setup(t, { existing = false, downloaded = false, typed = true, gr
     adapterRegistry:createAdapterRegistry(db),attributionRepo});
   const client = {origin:'https://yande.re', async fetchArtist() { return {ok:true,artist:{id:34,name:'meion'}}; },
     async fetchPosts() { return {ok:true,works:[{fileUrl:'https://files.yande.re/image/621.jpg',tags}]}; }};
-  const download = createDownloadDomain({db,library,identityRepo:repo,attributionRepo,
+  const discovered = [];
+  const credits = createCreditImport({ db, library, repo, assignOwner:review.assignSplitOwner, clientFor:()=>client,
+    discoverArtist: id => discovered.push(id), publish() {} });
+  const download = createDownloadDomain({db,library,identityRepo:repo,attributionRepo,creditOwner:credits.creditOwner,
     transfer:async () => ({bytes:await sharp({create:{width:1800,height:900,channels:3,
       background:'#724315'}}).jpeg().toBuffer()}),
     waterfallOf:()=>domain.repository, clients:()=>client,clock:Date.now,pending:{intake:()=>false}});
@@ -65,17 +69,19 @@ async function setup(t, { existing = false, downloaded = false, typed = true, gr
   const post = (url,body) => call(base,url,{method:'POST',body});
   const cards = artistId => domain.view.itemsOf(domain.view.buildView({artistId}).viewId);
   return {db,view:domain.view,root,packages,group,artist,repo,library,workId,attributionRepo,post,cards,reads:domain.repository,
-    start:download.start,
+    start:download.start, discovered,
     request:()=>download.requestCard({workId,pageKey:null})};
 }
 
-for (const [existing,typed,target] of [[false,true,circle],[true,true,'meion'],[true,false,circle]]) {
+for (const [existing,typed,target] of [[false,true,'meion'],[true,true,'meion'],[true,false,circle]]) {
   test('472 下载目录 ' + target + ' existing=' + existing + ' artistTag=' + typed, async t => {
     const f = await setup(t,{existing,typed});
     const {task} = await f.request();
     const named = target === circle ? image : 'yande.re 621 meion niliu_chahui.jpg';
     assert.equal(task.target_rel_path, target + '/' + named);
-    assert.equal(task.artist_id,target===circle ? f.group : f.artist);
+    const owner = target === circle ? f.group : f.repo.listAccountsByPlatformUid('Y', '34')[0].artist_id;
+    assert.equal(task.artist_id, owner);
+    assert.deepEqual(f.discovered, existing ? [] : [owner]);
     f.start();
     for (let i=0; i<300 && !f.library.repo.getFile(task.artist_id,task.target_rel_path); i++) await delay(10);
     assert.deepEqual(files(f.root),[task.target_rel_path]);
@@ -85,6 +91,18 @@ for (const [existing,typed,target] of [[false,true,circle],[true,true,'meion'],[
     if (existing) assert.equal(f.cards(f.artist).length,Number(typed));
   });
 }
+
+test('472 first artist controls a collaboration released by the second artist', async t => {
+  const fixture = await setup(t, { existing:true });
+  createMetadata(fixture.db).applyVisit({ workId:fixture.workId, source:'Y', tags:['meion', 'other'],
+    tagTypes:{ meion:'artist', other:'artist' } });
+  fixture.repo.addAccount({ artistId:fixture.group, platform:'Y', accountUid:'55', displayName:'other',
+    evidence:[{ kind:'catalog_tag', tag:'other' }] });
+  const { task } = await fixture.request();
+  assert.equal(task.artist_id, fixture.artist);
+  assert.equal(path.dirname(task.target_rel_path), 'meion');
+  assert.equal(fixture.cards(fixture.group)[0].association, true);
+});
 
 test('473 由个人首发且社团标作 artist 时，社团仍有参与卡', async t => {
   const f = await setup(t,{existing:true,releasedByPerson:true,groupType:'artist'});

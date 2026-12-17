@@ -50,6 +50,7 @@ import { activeAccountsOf } from './wiring/platform-clients.js';
 import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
 import { startStartupJobs } from './wiring/startup-jobs.js';
 import { discoverPendingArtists } from './wiring/startup-identity.js';
+import { createCreditImport } from './identity/credit-import.js';
 import { admitJxlDecoder } from './image/jxl-decoder.js';
 
 const config = loadConfig();
@@ -196,7 +197,14 @@ const importDomain = createImportWiring({
   onImported: () => library.presence.verifyPresence(),
 });
 const migration = createMigrationWiring({ dataDir: config.dataDir, library, importDomain, publishPanel });
+const discoverArtist = artistId => discoverPendingArtists({
+  records: recordFetcher, artistId, identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient,
+  pool: platformPool, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
+}).catch(console.error);
+const credits = createCreditImport({ db, repo, library, clientFor: platformClient,
+  assignOwner: review.assignSplitOwner, discoverArtist, publish: publishIdentity });
 const download = createDownloadWiring({
+  creditOwner: credits.creditOwner,
   isImportPending: migration.isSaveHeld,
   registerImportActivity: migration.registerSaver,
   db,
@@ -361,11 +369,7 @@ const services = {
     if (!detail.unavailable) stream.publish(COVER_READY, detail);
   },
   publishIdentity,
-  discoverArtist: artistId => discoverPendingArtists({
-    records: recordFetcher,
-    artistId, identityRepo: repo, libraryRepo: library.repo, clientFor: platformClient,
-    pool: platformPool, pixivAuthorization: authorization.pixivAuthorization, publish: publishIdentity,
-  }).catch(console.error),
+  discoverArtist,
   publishNotifications: (detail) => stream.publish(NOTIFICATIONS_CHANGED, detail),
   library,
   health,
@@ -416,6 +420,7 @@ server.once('close', () => lifetime.abort());
 return server.listen(config.port, config.host, () => {
   sitePorts.restore(lifetime.signal);
   startStartupJobs({
+    splitLocal: credits.splitLocal,
     records: recordFetcher,
     signal: lifetime.signal,
     db,

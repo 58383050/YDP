@@ -6,8 +6,8 @@ export function createRule34Requests() {
   const pending = new Map();
   const clock = createRequestClock(requestInterval('R34'));
 
-  function worker() {
-    const lease = clock.worker();
+  function worker(route) {
+    const lease = clock.worker(route);
     let activeTag;
     let waiting;
     async function lookup(tag) {

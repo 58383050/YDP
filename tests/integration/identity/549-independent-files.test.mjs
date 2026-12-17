@@ -29,6 +29,29 @@ async function setup(t) {
   return { repo, root, library, db, attributionRepo, original, keep, move, deny, id };
 }
 
+test('549 startup splits by first personal tag, enrolls once and moves package', async t => {
+  const { createCreditImport } = await import('../../../src/server/identity/credit-import.js');
+  const { repo, root, library, db, original, move, keep, id } = await setup(t);
+  const dir = packages(root, library);
+  const pkg = move.replace('.png', '.mpkg');
+  makeFolder(dir, '2sham/old', { [pkg]: B });
+  const discovered = [];
+  const importer = createCreditImport({ repo, db, library, assignOwner() {},
+    discoverArtist: artistId => discovered.push(artistId), publish() {},
+    clientFor: () => ({ origin:'https://yande.re', fetchArtist: async name => ({ ok:true,
+      artist:{ id:name === 'haori_io' ? 35115 : 35116, name } }) }) });
+  await importer.splitLocal(original);
+  await importer.splitLocal(original);
+  const owner = repo.listAccountsByPlatformUid('Y', '35115')[0].artist_id;
+  assert.notEqual(owner, original);
+  assert.equal(repo.getCandidate(id).status, 'denied');
+  assert.ok(repo.listSelection().includes(owner));
+  assert.deepEqual(discovered, [owner]);
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'haori_io/old', pkg)), B);
+  assert.deepEqual(fs.readFileSync(path.join(root, 'haori_io/old', move)), B);
+  assert.deepEqual(fs.readFileSync(path.join(root, '2sham', keep)), A);
+});
+
 test('549 checked denial moves only first non-circle credits including old and rotation', async t => {
   const { root, library, repo, attributionRepo, original, keep, move, deny } = await setup(t);
   const before = library.repo.getFile(original, '2sham/old/' + move);

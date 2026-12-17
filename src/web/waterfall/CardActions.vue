@@ -10,7 +10,6 @@
       data-testid="card-rotate"
       aria-label="旋转"
       title="旋转"
-      :style="{ color: foreground || undefined }"
       @click="rotate"
     >
       <RotateIcon />
@@ -34,7 +33,6 @@ export default {
   components: { DownloadTierMenu, RotateIcon },
   props: {
     card: { type: Object, required: true },
-    foreground: { type: String, default: null },
   },
   data() {
     return { downloadIcon, launchIcon };

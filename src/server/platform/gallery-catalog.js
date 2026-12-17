@@ -7,6 +7,7 @@ import { isImageFileName } from '../image/file-name.js';
 import { firstPartyOrigin } from './firstparty.js';
 import { firstPartyCatalog } from './firstparty-catalog.js';
 import { toPostedAtMs } from './adapters/yandere.js';
+import { rankOf } from './port-arbitration.js';
 
 function pixivPage(groups, id, row, uid) {
   if (String(row.user?.id) !== String(uid) || !Number.isSafeInteger(row.count) ||
@@ -39,10 +40,20 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     const direct = egress?.kind === 'direct' || (!egress && defaultsToDirect(source));
     const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
-    if (!pending.has(key)) {
-      pending.set(key, collect(target, url, proxy, egress, sample).finally(() => pending.delete(key)));
+    const existing = pending.get(key);
+    if (existing) {
+      existing.routes.add(egress);
+      return existing.job;
     }
-    return pending.get(key);
+    const routes = new Set([egress]);
+    const route = { ...egress, get tier() {
+      let best = 'background';
+      for (const item of routes) if (rankOf(item?.tier) < rankOf(best)) best = item.tier;
+      return best;
+    } };
+    const job = collect(target, url, proxy, route, sample).finally(() => pending.delete(key));
+    pending.set(key, { routes, job });
+    return job;
   };
 
   async function collect(target, url, proxy, egress, sample) {

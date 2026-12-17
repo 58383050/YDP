@@ -109,7 +109,7 @@ async function observedGet(url, options) {
   const clock = nativeClock(route, options?.binary);
   if (clock) {
     try {
-      await clock.worker().permit();
+      await clock.worker(route).permit();
     } catch (error) {
       return { ok: false, status: 429, headers: { retryAfter: error.retryAfter } };
     }
@@ -241,7 +241,7 @@ export async function httpStream(
   const clock = nativeClock(egress, true);
   if (clock) {
     try {
-      await clock.worker().permit();
+      await clock.worker(egress).permit();
     } catch (error) {
       throw Object.assign(new Error('download_http_429'), { retryAfter: error.retryAfter });
     }

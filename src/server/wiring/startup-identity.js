@@ -57,7 +57,7 @@ export function discoverPendingArtists({
   identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
   searchSources = createDefaultSources(), searchYandeImages,
-  fetchGet = httpGet, records,
+  fetchGet = httpGet, records, splitLocal,
 }) {
   const pausedSources = new Set();
   // 优先与完整发现共用一次搜图，退避后允许重新获得命中。
@@ -236,6 +236,7 @@ export function discoverPendingArtists({
     pausedSources.delete(site);
   }
   return discoverPendingIdentities({
+    splitLocal,
     profileRequest: records && profileRequester(clientFor, fetchGet),
     identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
     findDanbooru: records && findDanbooru,
