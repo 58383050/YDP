@@ -15,11 +15,13 @@ import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { A, B, makeFolder } from '../library/_fixture.js';
 import { fakeProxyLine } from '../platform/_fixture.js';
 import { listenFree } from '../_listen.js';
+import { fixtureInterval } from '../_fixture-interval.mjs';
 
 // Keep the real Y dispatcher and HTTP proxy. Only the socket destination
 // changes in the child, so a developer's own proxy is never contacted.
 function preload(port, scenario) {
   const code = `
+    ${fixtureInterval('Y')}
     import net from 'node:net';
     import fs from 'node:fs';
     const connect = net.Socket.prototype.connect;

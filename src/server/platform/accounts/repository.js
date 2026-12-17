@@ -2,6 +2,7 @@
 // 1096：展示恰三字段白名单（登录平台、稳定身份标识、平台当前用户名）；无备注/别名可写字段。
 // 1097：停用＝本地凭据与会话移除＋status=disabled；不触远端、不删作品/画师/下载记录（调用方边界外）。
 
+import { createStatements } from '../../db/statements.js';
 import { withTransaction } from '../../db.js';
 import { accountSourceAtPort } from '../egress-ports.js';
 
@@ -86,20 +87,23 @@ export function createAccountRepository(db, sourceOf = accountSourceAtPort) {
     });
   }
 
+  const { one } = createStatements(db);
   function readPortAccount(port) {
     if (sourceOf(port) === 'Y') {
-      return db.prepare(
+      return one(
         'SELECT account_uid AS accountUid, username AS name, email, note, cipher, iv FROM port_account WHERE port = ? AND saved_account_id IS NULL',
-      ).get(port);
+        port,
+      );
     }
-    return db.prepare(
+    return one(
       `SELECT a.account_uid AS accountUid, a.platform_username AS name, p.email, p.note,
               a.id AS savedAccountId, c.cipher, c.iv
          FROM port_account p
          JOIN platform_account a ON a.id = p.saved_account_id
          LEFT JOIN platform_credential c ON c.account_id = a.id
         WHERE p.port = ?`,
-    ).get(port);
+      port,
+    );
   }
 
   function writePortAccount(port, { accountUid = null, username = null, email = null, note = null,

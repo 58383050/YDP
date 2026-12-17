@@ -14,8 +14,10 @@ export function nextGrant(waiters, candidates, at, gateOpen, eligible) {
     for (const state of candidates) {
       if (waiter.onlyPort != null && state.port !== waiter.onlyPort) continue;
       if (!eligible(state, waiter.task, at)) continue;
-      if (!selected || state.nextAjaxStart < selected.nextAjaxStart) selected = state;
-      if (waiter.task.kind !== 'ajax' || !waiter.task.accountUids) break;
+      const image = waiter.task.kind === 'image';
+      const load = image ? 'imageSlots' : 'nextAjaxStart';
+      if (!selected || state[load] < selected[load]) selected = state;
+      if (!image && !waiter.task.accountUids && !waiter.task.usePortIdentity) break;
     }
     if (selected) best = { waiter, state: selected, rank };
   }

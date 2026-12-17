@@ -2,7 +2,7 @@ import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { withTransaction } from '../db.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
-import { recordUrlsOf } from '../platform/artist-record-links.js';
+import { artistRecordUrls } from '../platform/artist-record-links.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { isLineFault } from '../platform/network-health.js';
 
@@ -45,7 +45,7 @@ async function requestPage(request, site, path, signal, wait, failed) {
 async function retireGenerations(db, site, generation, signal) {
   for (const table of ['artist_profile_key', 'artist_profile']) {
     const remove = db.prepare(`DELETE FROM ${table} WHERE rowid IN (
-      SELECT rowid FROM ${table} WHERE site=? AND generation<? LIMIT ?)`);
+      SELECT rowid FROM ${table} WHERE site=? AND generation>0 AND generation<? LIMIT ?)`);
     while (!signal?.aborted && remove.run(site, generation, RETIRE_BATCH).changes === RETIRE_BATCH) await yieldTurn();
     if (signal?.aborted) return;
   }
@@ -55,17 +55,17 @@ function keysOf(row) {
   const aliases = Array.isArray(row.other_names) ? row.other_names : String(row.other_names ?? '').split(/[,\n]/);
   const keys = [row.name, ...aliases].filter(name => typeof name === 'string' && name.trim())
     .map(name => ['name', normalize(name), name]);
-  for (const entry of Array.isArray(row.urls) ? row.urls : recordUrlsOf(row.urls ?? row.url_string)) {
-    const [url] = recordUrlsOf([entry]);
-    if (!url) continue;
-    const account = entry.is_active !== false && parseHomepageUrl(url, 'https://www.pixiv.net');
+  const { urls, inactiveUrls = [] } = artistRecordUrls(row);
+  for (const url of inactiveUrls) keys.push(['url', null, url]);
+  for (const url of urls) {
+    const account = parseHomepageUrl(url, 'https://www.pixiv.net');
     const key = account ? account.platform + ':' + account.stableUid : null;
     keys.push(['url', key, url]);
   }
   return keys;
 }
 
-function openIndex(db) {
+function ensureTables(db) {
   db.exec(`CREATE TABLE IF NOT EXISTS artist_profile_sync (
     site TEXT PRIMARY KEY, generation INTEGER, cursor TEXT, refreshed INTEGER);
     CREATE TABLE IF NOT EXISTS artist_profile_error (
@@ -76,6 +76,32 @@ function openIndex(db) {
       site TEXT, generation INTEGER, uid TEXT, kind TEXT, lookup TEXT, raw TEXT,
       PRIMARY KEY(site,generation,uid,kind,raw));
     CREATE INDEX IF NOT EXISTS profile_lookup ON artist_profile_key(kind,lookup,site,generation,uid);`);
+}
+
+export function createProfilePages(db) {
+  ensureTables(db);
+  db.exec('CREATE TABLE IF NOT EXISTS artist_profile_page (site TEXT, uid TEXT, refreshed INTEGER, PRIMARY KEY(site,uid))');
+  const stamp = db.prepare('INSERT OR REPLACE INTO artist_profile_page VALUES (?,?,?)');
+  const fresh = db.prepare('SELECT refreshed FROM artist_profile_page WHERE site=? AND uid=?');
+  const remove = db.prepare('DELETE FROM artist_profile_key WHERE site=? AND generation=0 AND uid=?');
+  const insert = db.prepare('INSERT INTO artist_profile_key VALUES (?,0,?,?,?,?)');
+  const links = db.prepare('SELECT lookup,raw FROM artist_profile_key WHERE site=? AND generation=0 AND uid=?');
+  return {
+    read(site, uid) {
+      if (fresh.get(site, uid)?.refreshed >= freshnessCutoff()) return links.all(site, uid);
+    },
+    save(site, uid, urls) {
+      withTransaction(db, () => {
+        remove.run(site, uid);
+        for (const key of keysOf({ urls })) insert.run(site, uid, ...key);
+        stamp.run(site, uid, Date.now());
+      });
+    },
+  };
+}
+
+function openIndex(db) {
+  ensureTables(db);
   const state = db.prepare('SELECT * FROM artist_profile_sync WHERE site=?');
   const profile = db.prepare('INSERT OR IGNORE INTO artist_profile VALUES (?,?,?,?)');
   const insert = db.prepare('INSERT OR IGNORE INTO artist_profile_key VALUES (?,?,?,?,?,?)');
@@ -129,7 +155,7 @@ function openIndex(db) {
       const limit = danbooru ? 200 : 25;
       for (let count = 0; count < pages; count++) {
         if (signal?.aborted) return;
-        const endpoint = danbooru ? '/artists.json?only=id,name,other_names,urls&search[is_deleted]=false&' : '/artist.json?';
+        const endpoint = danbooru ? '/artists.json?only=id,name,other_names,urls,url_string&search[is_deleted]=false&' : '/artist.json?';
         const failed = reason => {
           db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
           console.warn('artist profile refresh failed', site, cursor, reason);

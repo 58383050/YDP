@@ -54,12 +54,6 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
   }
   const task = { kind: 'ajax', category: 'catalog', tier: 'download', batchCount: 0, accountUid: ACCOUNT };
   const blockers = [];
-  if (blockFirstPort) {
-    for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
-      blockers.push(await acquireBlocking(pool, task, FIRST));
-      now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
-    }
-  }
 
   const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
   const rowId = Number(
@@ -149,14 +143,15 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
         async () => ({ outcome: 'ok' }),
       );
       now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
+      if (blockFirstPort) blockers.push(await acquireBlocking(acquire, task, FIRST));
     },
     request: () => wiring.requestCard({ workId, pageKey: 'p0' }),
     probes: () => acquires.filter((entry) => entry.onlyPort != null).map((entry) => entry.onlyPort),
   };
 }
 
-async function acquireBlocking(pool, task, port) {
-  const handle = pool.acquire(task, { onlyPort: port });
+async function acquireBlocking(acquire, task, port) {
+  const handle = acquire(task, { onlyPort: port });
   handle.wait.catch(() => {});
   return handle.wait;
 }

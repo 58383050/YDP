@@ -4,6 +4,7 @@ import { badRequest, conflict, notFound } from '../errors.js';
 import { accountSourceAtPort, auxiliaryEgressOf } from './egress-ports.js';
 import { firstPartySources } from './firstparty.js';
 import { retryDelayFor429 } from './failure.js';
+import { requestInterval } from './request-interval.js';
 import { rankOf } from './port-arbitration.js';
 import { LIMITS } from './limits.js';
 import { retirePortAgent } from './http-get.js';
@@ -23,9 +24,13 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   // @state-holder site-route-health — per-site port usage, cooldown and slow-response deadlines.
   const routes = new Map();
   let turn = 0;
+  let rule34Start = 0;
+  let rule34Catalogs = 0;
+  const binding = db.prepare(`SELECT a.account_uid FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
+    WHERE p.source=? AND p.port=?`);
   function routeState(source, port) {
     const key = sitePortKey(source, port);
-    if (!routes.has(key)) routes.set(key, { busy: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
+    if (!routes.has(key)) routes.set(key, { busy: 0, nextStart: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
     return routes.get(key);
   }
   function sources() {
@@ -48,13 +53,11 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return list(source).filter(port => (defaults(source).includes(port) || lanes.get(port)?.ip) &&
       (source !== 'D' || credentials(port)?.cookies));
   }
-  function routesFor({ source, options }) {
-    return usable(source).filter(port => options.onlyPort == null || port === options.onlyPort);
-  }
   function queued(source, port) {
+    if (!usable(source).includes(port)) return 0;
     let count = 0;
     for (const job of pending) {
-      if (job.source === source && routesFor(job).includes(port)) count++;
+      if (job.source === source && (job.options.onlyPort == null || job.options.onlyPort === port)) count++;
     }
     return count;
   }
@@ -63,27 +66,36 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     let next = Infinity;
     const now = Date.now();
     const grants = [];
+    const candidates = new Map();
     const waiting = [...pending].sort((a, b) => rankOf(a.options.tier) - rankOf(b.options.tier));
     for (const job of waiting) {
-      const ports = routesFor(job);
+      if (!candidates.has(job.source)) candidates.set(job.source, usable(job.source));
+      const ports = candidates.get(job.source).filter(port => job.options.onlyPort == null || port === job.options.onlyPort);
       if (!ports.length) {
         pending.delete(job);
         job.reject(Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false }));
         continue;
       }
+      if (job.rule34Catalog && rule34Catalogs >= 3) continue;
       const state = port => routeState(job.source, port);
-      const free = ports.filter(port => state(port).busy < LIMITS.AJAX_CONCURRENCY_PER_PORT);
-      const available = free.filter(port => state(port).cooldown <= now);
-      if (!available.length) {
-        for (const port of free) next = Math.min(next, state(port).cooldown);
-        continue;
-      }
+      const available = ports.filter(port => {
+        const route = state(port);
+        const ready = Math.max(route.cooldown, job.source === 'R34' ? rule34Start : route.nextStart);
+        if (ready <= now) return true;
+        next = Math.min(next, ready);
+        return false;
+      });
+      if (!available.length) continue;
       const port = available.sort((left, right) =>
         Number(state(left).slowUntil > now) - Number(state(right).slowUntil > now) ||
         state(left).busy - state(right).busy || state(left).lastUsed - state(right).lastUsed)[0];
       pending.delete(job);
+      const deadline = now + requestInterval(job.source);
+      if (job.source === 'R34') rule34Start = deadline;
+      else state(port).nextStart = deadline;
       state(port).lastUsed = ++turn;
       state(port).busy++;
+      if (job.rule34Catalog) rule34Catalogs++;
       grants.push({ job, port });
     }
     if (next !== Infinity) cooldownTimer = setTimeout(signal, Math.min(next - now, 2147483647));
@@ -133,8 +145,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     });
   }
   function savedUid(source, port) {
-    return db.prepare(`SELECT a.account_uid FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
-      WHERE p.source=? AND p.port=?`).get(source, port)?.account_uid ?? null;
+    return binding.get(source, port)?.account_uid ?? null;
   }
   function link(source, port, uid, bind) {
     const account = db.prepare(`SELECT a.id, a.status FROM platform_account a
@@ -184,11 +195,12 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   }
   function run(source, request, options = {}) {
     return new Promise((resolve, reject) => {
-      pending.add({ source, request, options, resolve, reject });
+      const rule34Catalog = source === 'R34' && options.category === 'catalog';
+      pending.add({ source, request, options, resolve, reject, rule34Catalog });
       signal();
     });
   }
-  async function execute({ source, request }, port, now) {
+  async function execute({ source, request, rule34Catalog }, port, now) {
     const state = routeState(source, port);
     try {
       const accountUid = savedUid(source, port);
@@ -209,6 +221,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       return result;
     } finally {
       state.busy--;
+      if (rule34Catalog) rule34Catalogs--;
       signal();
     }
   }

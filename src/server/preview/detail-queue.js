@@ -2,18 +2,16 @@
 // - 当前详情：最高优先，立即请求入场；只有详情通道自己的受控预算，不排普通业务队列。
 // - 离开详情：已开始的任务不中断；尚未开始的任务进入专属队列，按最近入队时间严格 LIFO。
 // - 进程内临时状态：不写库、不跨重启重建；clear() 供进程退出释放。
-// - [选择] 内置受控并行预算 DETAIL_CONCURRENCY=2：原文禁止把「不占普通 3 槽」解释为无限并发，
-//   又未给数值；采内置有限预算、不新增用户设置。替代方案＝固定每口专属槽/无限并发，均无原件依据。
 import { detailKeyOf } from './detail-key.js';
 
-const DETAIL_CONCURRENCY = 2;
+const ADMISSION_LOOKAHEAD = 2;
 
 export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
   const tasks = new Map(); // key -> task
   const background = []; // LIFO：末尾＝最近离开
   let currentWaiting = null;
   let currentRunningKey = null;
-  let running = 0;
+  let admitting = 0;
   let generation = 0;
 
   function enqueueBackground(task) {
@@ -33,12 +31,18 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
     task.state = 'running';
     task.phase = 'starting';
     task.admissionPosition = null;
-    running += 1;
+    admitting += 1;
+    let admitted = false;
     const gen = generation;
     const report = (patch) => {
       if (gen !== generation || patch == null) return;
       if (patch.phase != null) task.phase = patch.phase;
       if (patch.position !== undefined) task.admissionPosition = patch.position;
+      if (!admitted && patch.phase === 'fetching') {
+        admitted = true;
+        admitting--;
+        pump();
+      }
     };
     fetchDetail({
       workId: task.workId, pageKey: task.pageKey, scope: task.scope, version: task.version,
@@ -49,14 +53,14 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
         if (gen !== generation) return;
         if (tasks.get(task.key) === task) tasks.delete(task.key);
         if (currentRunningKey === task.key) currentRunningKey = null;
-        running -= 1;
+        if (!admitted) admitting--;
         pump();
       });
   }
 
   function pump() {
     for (;;) {
-      if (running >= DETAIL_CONCURRENCY) return;
+      if (admitting >= ADMISSION_LOOKAHEAD) return;
       if (currentWaiting != null) {
         const task = currentWaiting;
         currentWaiting = null;
@@ -184,7 +188,7 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
     background.length = 0;
     currentWaiting = null;
     currentRunningKey = null;
-    running = 0;
+    admitting = 0;
   }
 
   return { open, leave, clear, status };

@@ -9,13 +9,13 @@ import { FULL, ajax } from '../../unit/platform/port-pool-helpers.js';
 test('747 queued cover leaves the pool when the last qualified port disappears', async () => {
   const pool = createPortPool();
   pool.setQualification(7916, FULL);
-  const task = { kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0 };
-  const grants = await Promise.all(Array.from({ length: 3 }, () => pool.acquire(task).wait));
+  const task = { kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batch: true, batchCount: 0 };
+  const grant = await pool.acquire(task).wait;
   const queued = pool.acquire(task, { usePortIdentity: true });
   pool.setQualification(7916, {});
   const outcome = await Promise.race([queued.wait.catch(error => error.code), new Promise(setImmediate)]);
   assert.equal(outcome, 'no_eligible_port');
-  for (const grant of grants) grant.release();
+  grant.release();
 });
 
 test('821 Pixiv 429 without Retry-After cools the assigned port before another grant', async () => {

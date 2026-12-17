@@ -55,15 +55,11 @@ def image_options(engine):
 
 def configure(engine, query):
     scope = ('extractor', engine.category, engine.subcategory)
-    timing = {'sleep-request': 1.5, 'sleep': 0.5, 'sleep-429': 60.0}
+    timing = {'sleep-request': 0, 'sleep-429': 60.0}
     if engine.category == 'twitter':
-        timing.update({'sleep-request': '1.5-3.0', 'sleep': 1.0, 'sleep-429': 'exp:2:0:300=30'})
+        timing['sleep-429'] = 'exp:2:0:300=30'
     elif engine.category == 'pixiv':
-        timing.update({'sleep-request': 1.6, 'sleep-429': 0})
-    elif engine.category in ('gelbooru', 'rule34'):
-        timing['sleep-request'] = 0.1 if engine.category == 'gelbooru' else 1.0
-    elif engine.category == 'danbooru' or engine.basecategory == 'moebooru':
-        timing.update({'sleep-request': 0.8, 'sleep': 0.2})
+        timing['sleep-429'] = 0
     for key, value in timing.items():
         config.set(scope, key, value)
     if 'proxy' in query:
@@ -102,21 +98,26 @@ def coordinate(**message):
     return json.loads(sys.stdin.buffer.readline())
 
 
-def initialize(engine):
-    engine.initialize()
-    if engine.category != 'rule34':
-        return
-    interval = int(engine.config('sleep-request') * 1000)
+def initialize(engine, query):
+    if not query.get('platform'):
+        return engine.initialize()
 
     def send(adapter, request, **options):
-        coordinate(_rule34Interval=interval)
+        coordinate(_requestStart=True)
         response = adapter.send(request, **options)
-        if response.status_code == 429:
-            print(json.dumps({'_rule34Cooldown': response.headers.get('retry-after')}), flush=True)
+        print(json.dumps({'_requestStatus': response.status_code,
+                          'retryAfter': response.headers.get('retry-after')}), flush=True)
         return response
 
-    for prefix, adapter in list(engine.session.adapters.items()):
-        engine.session.mount(prefix, SimpleNamespace(send=partial(send, adapter), close=adapter.close))
+    init_session = engine._init_session
+
+    def init_coordinated_session():
+        init_session()
+        for prefix, adapter in list(engine.session.adapters.items()):
+            engine.session.mount(prefix, SimpleNamespace(send=partial(send, adapter), close=adapter.close))
+
+    engine._init_session = init_coordinated_session
+    engine.initialize()
 
 
 def check_probe_response(platform, response, **kwargs):
@@ -178,7 +179,7 @@ def verify(query):
     engine = extractor.find(targets[platform])
     configure(engine, query)
     try:
-        initialize(engine)
+        initialize(engine, query)
         engine.session.hooks['response'].append(partial(check_probe_response, platform))
         if platform in BOORU_TARGETS:
             if next(iter(engine.posts()), None) is None:
@@ -239,7 +240,6 @@ def raise_on_rate_limit(response, **kwargs):
 
 def typed_moebooru(engine):
     # One response carries both the catalog page and its category dictionary.
-    engine.initialize()
     engine.login()
     params = dict(tags=engine.tags, api_version=2, include_tags=1, page=1, limit=engine.per_page)
     seen = set()
@@ -273,9 +273,8 @@ def emit(engine, query):
     configure(engine, query)
     tag_types = {}
     selected = util.predicate_range(query['range']) if query.get('range') else None
-    if selected or engine.category in ('rule34', 'gelbooru'):
-        initialize(engine)
-        engine.session.hooks['response'].append(raise_on_rate_limit)
+    initialize(engine, query)
+    engine.session.hooks['response'].append(raise_on_rate_limit)
     typed = engine.category in ('yandere', 'sakugabooru') and engine.subcategory == 'tag'
     for kind, url, metadata in (typed_moebooru(engine) if typed else engine):
         if kind == Message.Directory:
@@ -316,7 +315,7 @@ def transport_engine(query):
     }[query['platform']]
     engine = extractor.find(target)
     configure(engine, query)
-    initialize(engine)
+    initialize(engine, query)
     engine.session.trust_env = False
     return engine
 
@@ -324,10 +323,8 @@ def transport_engine(query):
 def request_data(query, engine=None):
     if engine is None:
         engine = transport_engine(query)
-    if query.get('binary'):
-        engine.sleep(engine.config('sleep'), 'download')
     response = engine.request(query['url'], headers=query.get('headers'),
-                              timeout=query['timeoutMs'] / 1000, fatal=..., interval=query['platform'] != 'P',
+                              timeout=query['timeoutMs'] / 1000, fatal=..., interval=False,
                               retries=0)
     names = ('retry-after', 'content-type', 'cf-mitigated', 'x-account-uid', 'x-page-kind', 'x-requires-login')
     headers = {name: response.headers[name] for name in names if name in response.headers}

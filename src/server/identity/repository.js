@@ -1,10 +1,11 @@
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
+import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createSourceNames } from './source-names.js';
 import { createCandidateReads } from './candidate-reads.js';
-import { createProfileCache } from './profile-cache.js';
+import { createProfileCache, createProfilePages } from './profile-cache.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
 
@@ -31,15 +32,14 @@ function toAccount(row) {
 }
 
 export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded } = {}) {
-  const one = (sql, ...args) => db.prepare(sql).get(...args);
-  const all = (sql, ...args) => db.prepare(sql).all(...args);
-  const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const { one, all, run } = createStatements(db);
   const priority = createPriorityResolver(db);
   const { getCandidate, listArtistCandidates, managedFolderName, candidateEvidence } = createCandidateReads(db);
   const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
   const repository = {
     profiles: createProfileCache(db),
+    profilePages: createProfilePages(db),
     ...createFetchScopeRepository(db, onFetchScopeAdded),
     ...events,
     getCandidate,

@@ -57,7 +57,7 @@ def check(platform, auth, data, status=200):
     response.status_code = status
     response._content = (data if isinstance(data, str) else json.dumps(data)).encode()
     response.url = 'https://example.test/'
-    with patch('time.sleep'), patch.object(requests.adapters.HTTPAdapter, 'send', return_value=response), patch.object(TwitterAPI, '_transaction_id') as transaction:
+    with patch.dict(worker['verify'].__globals__, coordinate=lambda **message: None), patch('time.sleep'), patch.object(requests.adapters.HTTPAdapter, 'send', return_value=response), patch.object(TwitterAPI, '_transaction_id') as transaction:
         result = worker['verify'](dict(platform=platform, auth=auth, verify=True))
         if platform == 'TWITTER':
             assert transaction.called

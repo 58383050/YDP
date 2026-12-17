@@ -33,7 +33,7 @@ test('95 同页预取转当前详情，提升在途优先级且仅传输一次',
 test('95 预取转为当前详情后，唯一授权口失效立即结束等待', async () => {
   const pool = createPortPool();
   pool.setQualification(7911, { ...FULL, cookies: 'session' });
-  const held = await Promise.all(Array.from({ length: 3 }, () => pool.acquire(image()).wait));
+  const held = await pool.acquire(image({ batch: true })).wait;
   const cache = createPreviewCache(createHdFetcher({
     factsOf: () => ({ versions: [{ source: 'P', sourcePid: '11', status: 'ok' }] }),
     priority: { pick: () => 'P' },
@@ -43,7 +43,7 @@ test('95 预取转为当前详情后，唯一授权口失效立即结束等待',
   cache.prefetch(args);
   const opened = cache.get(args);
   pool.setQualification(7911, {});
-  for (const grant of held) grant.release();
+  held.release();
   const result = await Promise.race([opened, new Promise(resolve => setImmediate(resolve, null))]);
   assert.equal(result?.outcome, 'no_eligible_port');
 });

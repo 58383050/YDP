@@ -1,4 +1,5 @@
-import { indexPortChains } from './port-observer-query.js';
+import { WINDOW_MS } from './port-observer-query.js';
+import { compareRows, createPortTimeline, createPortTotals } from './port-timeline.js';
 
 export function createPortRun(repository, runStart) {
   const latest = repository.latestObservationPerPort();
@@ -7,8 +8,41 @@ export function createPortRun(repository, runStart) {
   const exits = new Map();
   const conflicts = new Map();
   const pending = new Map();
-  const rows = [];
-  let snapshot;
+  const ports = new Map();
+  const chainById = new Map();
+  const switches = new Map();
+  const failedChains = new WeakSet();
+  const totals = createPortTotals();
+
+  function timelines(row) {
+    if (!ports.has(row.port)) ports.set(row.port, new Map());
+    const routes = ports.get(row.port);
+    return [...new Set([undefined, row.detail.source])].map(source => {
+      if (!routes.has(source)) routes.set(source, createPortTimeline());
+      return routes.get(source);
+    });
+  }
+
+  function trackChain(row, append) {
+    const key = row.detail.chainId;
+    if (key == null) return;
+    if (!chainById.has(key)) chainById.set(key, []);
+    const chain = chainById.get(key);
+    if (append) {
+      chain.unshift(row);
+      if (chain.length > 1 && compareRows(row, chain[1]) < 0) chain.sort(compareRows).reverse();
+    }
+    if (!['ok', 'pending'].includes(row.outcome)) failedChains.add(chain);
+    if (!failedChains.has(chain)) return;
+    for (const port of new Set(chain.map(item => item.port))) {
+      if (!switches.has(port)) switches.set(port, []);
+      const ordered = switches.get(port);
+      const prior = ordered.indexOf(chain);
+      if (prior >= 0) ordered.splice(prior, 1);
+      const position = ordered.findIndex(other => compareRows(other[0], chain[0]) < 0);
+      ordered.splice(position < 0 ? ordered.length : position, 0, chain);
+    }
+  }
 
   function append(id, entry) {
     const { port, ts, kind, outcome, status, detail, nodeRef, exitIp, verified } = entry;
@@ -23,8 +57,9 @@ export function createPortRun(repository, runStart) {
     if (!verified && exitIp && detail.conflictWith != null) conflicts.set(port, row);
     if (ts < runStart) return;
     if (outcome === 'pending') pending.set(id, row);
-    rows.push(row);
-    snapshot = null;
+    for (const timeline of timelines(row)) timeline.append(row);
+    if (outcome !== 'pending') totals.finish(row);
+    trackChain(row, true);
   }
 
   function complete(id, result) {
@@ -34,16 +69,17 @@ export function createPortRun(repository, runStart) {
     row.outcome = result.outcome;
     row.status = result.status;
     row.detail = JSON.parse(result.detail_json);
+    for (const timeline of timelines(row)) timeline.finish(row);
+    totals.finish(row);
+    trackChain(row, false);
   }
 
-  function view() {
-    if (!snapshot) {
-      const ordered = rows.toSorted((left, right) => right.ts - left.ts || right.id - left.id);
-      snapshot = { allRows: ordered, rowsByPort: Map.groupBy(ordered, row => row.port),
-        chains: indexPortChains(ordered, runStart) };
-    }
-    return snapshot;
+  function select(port, source, now) {
+    const timeline = ports.get(port)?.get(source);
+    const facts = timeline ? timeline.select(now - WINDOW_MS) : { rows: [] };
+    return { chains: switches, chainById, ...facts };
   }
 
-  return { append, complete, view, latest, nodes, exits, lastNodes, conflicts };
+  return { append, complete, select, portNumbers: () => ports.keys(), requests: () => totals.summary(false).run,
+    latest, nodes, exits, lastNodes, conflicts };
 }

@@ -19,6 +19,7 @@
 import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 import { schedulePixivAjax } from './pixiv-ajax.js';
+import { requestClock } from './request-lanes.js';
 import { galleryResponse, retireGalleryProxy } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
@@ -96,13 +97,28 @@ export function httpGet(url, options) {
   return schedulePixivAjax(url, options?.egress, () => observedGet(url, options));
 }
 
+function nativeClock(route, binary) {
+  if (!route?.source) return null;
+  const proxy = route.kind === 'direct' ? null : proxyUrlOf(route);
+  return requestClock({ platform: route.source, proxy, binary });
+}
+
 async function observedGet(url, options) {
   const route = options?.egress;
+  const clock = !options?.gallerySource && nativeClock(route, options?.binary);
+  if (clock) {
+    try {
+      await clock.worker().permit();
+    } catch (error) {
+      return { ok: false, status: 429, headers: { retryAfter: error.retryAfter } };
+    }
+  }
   const recorder = route?.recorder;
   const token = recorder?.attempt(route.port ?? 0);
   let response;
   try {
     response = await request(url, options);
+    if (response.status === 429) clock?.cool(response.headers.retryAfter);
     return response;
   } finally {
     recorder?.done(token, response);
@@ -221,6 +237,14 @@ export async function httpStream(
   { timeoutMs = 30000, idleTimeoutMs = 30000, headers, egress, onChunk, fetchImpl = fetch } = {},
 ) {
   const controller = new AbortController();
+  const clock = nativeClock(egress, true);
+  if (clock) {
+    try {
+      await clock.worker().permit();
+    } catch (error) {
+      throw Object.assign(new Error('download_http_429'), { retryAfter: error.retryAfter });
+    }
+  }
   const token = egress?.recorder?.attempt(egress.port ?? 0);
   let observed;
   let totalExpired = false;
@@ -242,6 +266,7 @@ export async function httpStream(
     }
     if (!res.ok || res.status < 200 || res.status >= 300) {
       observed = { status: res.status, headers: collectHeaders(res.headers) };
+      if (res.status === 429) clock?.cool(observed.headers.retryAfter);
       const error = new Error(`download_http_${res.status}`);
       const retryAfter = res.headers.get('retry-after');
       if (retryAfter != null && retryAfter !== '') error.retryAfter = retryAfter;

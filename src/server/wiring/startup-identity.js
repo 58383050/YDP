@@ -9,7 +9,6 @@ import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { isLineFault } from '../platform/network-health.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
-import { LIMITS } from '../platform/limits.js';
 import { IDENTIFY_ID_TYPES } from '../../shared/identify-id.js';
 
 const WORK_FIELD = Object.freeze(Object.fromEntries(
@@ -65,7 +64,6 @@ export function discoverPendingArtists({
   const matches = new Map();
   const reported = new Set();
   const retryAfter = new Map();
-  let nextRequestAt = 0;
   function shouldRetry(source, result, outcome) {
     const key = source + ':' + outcome;
     if (outcome !== 'ok' && !reported.has(key)) {
@@ -130,18 +128,12 @@ export function discoverPendingArtists({
         if (pausedSources.has(source)) return { ok: false, outcome: 'no_eligible_port' };
         const key = artistName && `${source}:${artistName}`;
         if (key && authors.has(key)) return authors.get(key);
-        const slow = source === 'P' && batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE;
-        if (slow) {
-          const remaining = nextRequestAt - Date.now();
-          if (remaining > 0) await wait(remaining);
-        }
         let result;
         let outcome;
         if (source === 'P') {
           const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount };
           const response = await pool.run(task, (egress, _port, cookies) => {
             if (!isCurrent()) return CANCELLED;
-            if (slow) nextRequestAt = Date.now() + LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
             return request({ egress, cookies });
           });
           ({ result, outcome } = response);
@@ -170,6 +162,10 @@ export function discoverPendingArtists({
       const result = await onSite(clientFor, platform, egress => clientFor(platform).fetchArtistLinks({
         id, name, egress,
       }));
+      if (result.ok && result.recordId) {
+        const inactive = (result.inactiveUrls ?? []).map(url => ({ url, is_active: false }));
+        identityRepo.profilePages.save(platform, String(result.recordId), [...result.urls, ...result.wikiUrls, ...inactive]);
+      }
       const outcomes = [result.outcome, result.wikiOutcome, result.pageOutcome]
         .filter((outcome) => typeof outcome === 'string' && outcome !== 'ok');
       if (outcomes.some((outcome) => shouldRetry(platform, result, outcome))) {
@@ -195,6 +191,7 @@ export function discoverPendingArtists({
     });
     if (shouldRetry('P', result, outcome)) return { ok: false, retry: true };
     if (!result?.ok) return { ok: false, retry: false };
+    identityRepo.profilePages.save('P', uid, result.user.urls ?? []);
     return {
       ok: true,
       retry: false,

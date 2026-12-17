@@ -162,7 +162,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   }
 
   function saveYandereSession(port, cookies, { uid, username, email = null }) {
-    const previous = loadPortSession(port);
+    const previous = loadPortSession(repo.readPortAccount(port));
     const payload = { cookies, email: email ?? (previous?.accountUid === uid ? previous.email : null) };
     const credential = encryptCredential(credentialKey, JSON.stringify(payload));
     repo.saveYandereSession({ port, accountUid: uid, username, ...credential });
@@ -258,8 +258,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     };
   }
 
-  function loadPortSession(port) {
-    const stored = repo.readPortAccount(port);
+  function loadPortSession(stored) {
     if (!stored) return null;
     const { cipher, iv, email, ...identity } = stored;
     if (identity.savedAccountId != null) {
@@ -275,7 +274,7 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
   }
 
   function readPortAccount(port) {
-    const stored = loadPortSession(port);
+    const stored = loadPortSession(repo.readPortAccount(port));
     if (!stored || (stored.savedAccountId == null && !stored.cookies)) return null;
     const { accountUid, name, email, note } = stored;
     return {
@@ -290,9 +289,20 @@ export function createAccountLogin({ db, repo, credentialKey, publish, now = Dat
     return stored?.savedAccountId != null ? stored.accountUid : null;
   }
 
+  const portSessions = new Map();
   function portCredentials(port) {
-    const stored = loadPortSession(port);
-    return stored && { accountUid: stored.accountUid, cookies: stored.cookies };
+    const stored = repo.readPortAccount(port);
+    if (!stored) {
+      portSessions.delete(port);
+      return null;
+    }
+    const { cipher, iv, accountUid, savedAccountId } = stored;
+    const prior = portSessions.get(port);
+    if (!prior || prior.cipher !== cipher || prior.iv !== iv || prior.savedAccountId !== savedAccountId) {
+      const session = loadPortSession(stored);
+      portSessions.set(port, { cipher, iv, savedAccountId, cookies: session.cookies });
+    }
+    return { accountUid, cookies: portSessions.get(port).cookies };
   }
 
   function cookiesFor(platform, accountUid) {

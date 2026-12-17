@@ -30,7 +30,7 @@ export function createRequestChain({
       if (task.accountUids) task = { ...task, accountUid: grantResult.accountUid };
       let res;
       try {
-        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies);
+        res = await fn({ kind: 'port', port: grantResult.port }, grantResult.port, grantResult.cookies, grantResult.recorder);
         if (res?.outcome === 'requires_login' && sameCredential(grantResult.port, grantResult.cookies)) {
           disqualify(grantResult.port);
         }

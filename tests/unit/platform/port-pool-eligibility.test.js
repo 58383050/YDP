@@ -21,20 +21,13 @@ test('92(1) 候选枚举上限＝8（7911～7918），非候选口拒绝登记',
 test('92(1) 可用<候选退化：仅 2 口合格时分配照常、其余口不参与', async () => {
   const pool = createPortPool();
   qualifyAll(pool, { from: 6 }); // 仅 7917/7918
-  // 候选序内先填满 7917（3 槽）再填 7918；未合格口（7911—7916）从不出现
   const grants = [];
   for (let i = 0; i < 6; i++) grants.push(await granted(pool.acquire(image())));
   assert.deepEqual(
     grants.map((g) => g.port),
-    [7917, 7917, 7917, 7918, 7918, 7918],
+    [7917, 7918, 7917, 7918, 7917, 7918],
   );
-  const fifth = pool.acquire(image()); // 两口槽满→留置
-  let resolved = false;
-  fifth.wait.then(() => {
-    resolved = true;
-  });
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(resolved, false);
+  const fifth = pool.acquire(image());
   grants[0].release();
   assert.equal((await fifth.wait).port, 7917);
   (await fifth.wait).release();
@@ -64,7 +57,7 @@ test('92(2) 四类流量（目录/详情 Ajax、封面、前台预览、原图�
   const handles = kinds.map((t) => pool.acquire(t));
   const ports = [];
   for (const h of handles) ports.push((await h.wait).port);
-  assert.deepEqual(ports, [7911, 7912, 7911, 7911, 7911]);
+  assert.deepEqual(ports, [7911, 7912, 7911, 7912, 7913]);
 });
 
 // ── seq 92 (3)：六项资格；禁跨账号借 Cookie；端口数≠独立出口数 ──

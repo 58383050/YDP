@@ -36,7 +36,8 @@ function tagged(options) {
 
 async function runLateExtension(first) {
   const second = first === 'cover' ? 'original' : 'cover';
-  let now = START;
+  let now = START - 1000;
+  const pool = createPortPool({ now: () => now });
   const png = await sharp({
     create: { width: 1700, height: 770, channels: 3, background: '#8899aa' },
   }).png().toBuffer();
@@ -50,6 +51,10 @@ async function runLateExtension(first) {
     const kind = req.url.slice(1);
     const requestedBefore = requests.some((entry) => entry.kind === kind);
     requests.push({ kind, port: Number(req.headers['x-fixture-port']), at: now - START });
+    if (requests.length === 1) {
+      now = START;
+      pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
+    }
     if (requests.length === 2) bothRequested.resolve();
     if (!requestedBefore) {
       const seconds = await release[kind].promise;
@@ -79,7 +84,6 @@ async function runLateExtension(first) {
       runEpoch: 1,
       now,
     });
-    const pool = createPortPool({ now: () => now });
     pool.setQualification(7911, { ...FULL, cookies: 'fixture' });
     pool.setQualification(7912, { ...FULL, cookies: 'other', cookieAccountUid: 'u2' });
     const timers = {};
@@ -158,7 +162,7 @@ async function runLateExtension(first) {
     assert.deepEqual(eligibleAtRetry, [7912], '原计划时点同口仍在冷却，另一口合格');
 
     timers[first].fn();
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise(resolve => setImmediate(resolve));
     assert.equal(requests.length, 2, '延长后的冷却期限内不得从另一合格端口重发');
     assert.equal(timers[first].ms, EXTENDED_DEADLINE_MS - FIRST_RETRY_MS,
       '按延长后的剩余期限重新排期');
@@ -166,7 +170,9 @@ async function runLateExtension(first) {
     now = START + EXTENDED_DEADLINE_MS;
     timers[first].fn();
     await (first === 'cover' ? coverWritten.promise : originalSettled[1].promise);
-    assert.deepEqual(requests.at(-1), { kind: first, port: 7911, at: EXTENDED_DEADLINE_MS },
+    const retry = requests.at(-1);
+    assert.ok(pool.detailPorts({ capacity: false }).some(({ port }) => port === retry.port));
+    assert.deepEqual([retry.kind, retry.at], [first, EXTENDED_DEADLINE_MS],
       '延长后的冷却到期才允许重发');
     if (first === 'original') {
       assert.equal(repo.getTask(task.id).status, 'completed');

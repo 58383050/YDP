@@ -21,3 +21,20 @@ test('685 historical facts stream in key order without locking writes and cluste
   assert.deepEqual(store.listCompletedPairFacts(9, { matchesOnly: true }).map(row => row.peerWorkId), [6]);
   assert.deepEqual(store.listPairFacts(4, { matchesOnly: true }).map(row => row.peerWorkId), [6]);
 });
+
+test('685 pair writes reuse statements, allow failed recovery and preserve completed facts', context => {
+  const db = new DatabaseSync(':memory:');
+  context.after(() => db.close());
+  migrate(db);
+  const prepare = context.mock.method(db, 'prepare');
+  const store = createPairStore(db);
+  const pair = { workId: 11, peerWorkId: 12, artistId: 3, pairOrigin: 'new' };
+  store.recordPairFailure({ ...pair, reason: 'cover_unavailable' });
+  assert.equal(store.getCompletedPairFact(pair), null);
+  store.savePairFact({ ...pair, pairState: 'completed', pairResult: 'match' });
+  const reverse = { ...pair, workId: 12, peerWorkId: 11 };
+  store.recordPairFailure({ ...reverse, reason: 'cover_unavailable' });
+  store.savePairFact({ ...reverse, pairState: 'completed', pairResult: 'no_match' });
+  assert.equal(store.getCompletedPairFact(reverse).pairResult, 'match');
+  assert.equal(prepare.mock.callCount(), 2);
+});

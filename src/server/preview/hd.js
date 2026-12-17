@@ -3,8 +3,6 @@
 // 判定全部复用既有单点：展示来源＝waterfall/display-source.js#displaySourceOf（不自写 isValid／图片来源优先级）、
 // 跨源回退许可＝platform/failure.js#previewFallbackPermitted、故障分类＝同文件 classifyOutcome；
 // URL 解析只经适配器既有方法（库内无图像 URL 事实，不拼域名）；字节只经 platform/http-get 出网。
-// 端口面（seq 92/93/94/95/96）：P 的详情取图走 detailChannel（独立通道、全部 8 个合格口、不占
-// 普通 3 槽）；P 的普通预取走 pool.run（image/preview，受每口 3 槽与 4 备口约束）；Y/D 无端口池。
 // 不写库、不写盘、不改正式选源（priority 只读，703/§5.1）。
 
 import { pageIndexOf } from '../platform/page-key.js';
@@ -112,7 +110,7 @@ export function createHdFetcher({
   }
 
   // 单候选行在给定出口上的完整取图（解析 URL + 取字节）。出口可为 undefined（Y/D 直连）。
-  async function fetchOnEgress(egress, row, pageKey, cookies, auth) {
+  async function fetchOnEgress(egress, row, pageKey, cookies, auth, imageRecorder) {
     const resolved = await resolveUrl(row, pageKey, egress, cookies, auth);
     if (resolved.url == null) {
       return {
@@ -121,6 +119,9 @@ export function createHdFetcher({
         ...(resolved.retryAfter ? { retryAfter: resolved.retryAfter } : {}),
         skipFailure: resolved.outcome == null,
       };
+    }
+    if (row.source === 'P' && egress) {
+      egress = { ...egress, recorder: imageRecorder, ...(egress.tier === 'prefetch' && { source: 'P' }) };
     }
     const fetched = await httpGet(resolved.url, {
       binary: true,
@@ -139,9 +140,9 @@ export function createHdFetcher({
   }
 
   function pixivRequest(row, pageKey, ctx) {
-    return (egress, _port, cookies) => {
+    return (egress, _port, cookies, imageRecorder) => {
       const route = egress && { ...egress, get tier() { return ctx.tierOf(); } };
-      return fetchOnEgress(route, row, pageKey, cookies, ctx.auth);
+      return fetchOnEgress(route, row, pageKey, cookies, ctx.auth, imageRecorder);
     };
   }
 
@@ -150,13 +151,12 @@ export function createHdFetcher({
     if (pool == null) return fetchOnEgress(undefined, row, pageKey, undefined, ctx.auth);
     const task = {
       kind: 'image', category: 'preview', get tier() { return ctx.tierOf(); },
-      accountUid: ctx.auth.accountUid, batchCount: 0,
+      accountUid: ctx.auth.accountUid, batch: ctx.tierOf() === 'prefetch', batchCount: 0,
     };
     const result = await pool.run(task, pixivRequest(row, pageKey, ctx));
     return result.ok ? result.result : failureOf(result);
   }
 
-  // 详情取图：P 走独立详情通道（全部 8 个合格口、不占普通 3 槽、不限于 4 备口）；
   // 未注入详情通道时退回共享池，保持纯函数测试与无池装配可用。
   async function fetchViaDetail(row, pageKey, ctx) {
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };

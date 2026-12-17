@@ -4,9 +4,7 @@
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
 import { runObserved } from '../request-chain.js';
-import { LIMITS } from '../limits.js';
 import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
-import { createSiteQueue } from '../site-queue.js';
 
 export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf, sitePorts }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
@@ -62,17 +60,19 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     if (platform !== 'P') throw new Error(`illust_records_only_for_P:${platform}`);
     const client = clients('P');
     const { origin } = client;
-    const records = [];
     const unique = new Map();
     for (const id of illustIds) {
       const key = String(id);
       if (!unique.has(key)) unique.set(key, id);
     }
-    async function fetchOne(id) {
+    async function fetchOne(id, started) {
       const captured = galleryWorks?.get(String(id));
       if (captured?.pageCount === 1) return pRecord(id, captured.pages, origin, false, captured);
       const request = pixivTask('detail', authUid, detailAccountUids, unique.size);
-      const r = await runObserved(pool, observe, request, (options) => client.fetchIllustPages(id, options));
+      const r = await runObserved(pool, observe, request, options => {
+        started();
+        return client.fetchIllustPages(id, options);
+      });
       const detail = !captured && r.ok && client.fetchIllust
         ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, null, unique.size),
           (options) => client.fetchIllust(id, options))
@@ -86,35 +86,19 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     }
 
     const ids = [...unique.values()];
-    const running = new Map();
-    const width = ids.length > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE
-      ? LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP : LIMITS.AJAX_CONCURRENCY_PER_PORT;
-    let next = 0;
-    while (next < ids.length) {
-      const lanes = detailAccountUids
-        ? pool.detailPorts({ accountUids: detailAccountUids, capacity: false }).length : 1;
-      while (next < ids.length && running.size < lanes * width) {
-        const index = next++;
-        running.set(index, fetchOne(ids[index]).then(record => {
-          records[index] = record;
-          running.delete(index);
-        }));
-      }
-      if (!running.size) {
-        for (; next < ids.length; next++) records[next] = pRecord(ids[next], null, origin, true, null);
-        break;
-      }
-      await Promise.race(running.values());
+    const pending = [];
+    for (const id of ids) {
+      const started = Promise.withResolvers();
+      const result = fetchOne(id, started.resolve);
+      pending.push(result);
+      await Promise.race([started.promise, result]);
     }
-    await Promise.all(running.values());
-    return supplement(records);
+    return supplement(await Promise.all(pending));
   }
 
-  const enqueue = createSiteQueue(LIMITS.AJAX_CONCURRENCY_PER_PORT);
-
   function onPort(platform, request) {
-    if (sitePorts) return sitePorts.run(platform, request);
-    return enqueue(platform, () => request(auxiliaryEgressOf?.(platform)));
+    if (sitePorts) return sitePorts.run(platform, request, { category: 'catalog' });
+    return request(auxiliaryEgressOf?.(platform));
   }
 
   function catalogEgress(route, source) {
@@ -155,12 +139,15 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
-  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids } = {}) {
+  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids, onStart } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
         pool, observe,
         pixivTask('catalog', authUid, detailAccountUids, 0),
-        (options) => clients('P').fetchProfileAll(targetUid, options),
+        options => {
+          onStart?.();
+          return clients('P').fetchProfileAll(targetUid, options);
+        },
       );
       // 137：listReached 只由本次真实尝试的出口记录得出——端口分配失败（tried 为空）未发请求，
       // 不是列表接口观测；取数事实据此决定证据，不按 outcome 字符串推断。
@@ -179,9 +166,10 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
-    const res = await onPort(platform, route => client.fetchPosts({
-      ...catalog, egress: catalogEgress(route, platform), fullCatalog: true,
-    }));
+    const res = await onPort(platform, route => {
+      onStart?.();
+      return client.fetchPosts({ ...catalog, egress: catalogEgress(route, platform), fullCatalog: true });
+    });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
     return platform === 'Y' ? supplement(records) : records;

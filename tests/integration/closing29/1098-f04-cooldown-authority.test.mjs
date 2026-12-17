@@ -84,8 +84,8 @@ test('1098 冷却到期唤醒已排队等待者，无需新请求', async (t) =>
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(grantedPort, null, '冷却期内不得放行');
 
-  clock.advance(1001);
-  t.mock.timers.tick(1001);
+  clock.advance(1600);
+  t.mock.timers.tick(1600);
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(grantedPort, 7911, '冷却到期由权威时钟唤醒仲裁');
   const grant = await queued.wait;

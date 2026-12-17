@@ -5,7 +5,7 @@
 import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
-import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
+import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
 import { artistLookup, artistRecord } from './booru-artist.js';
 import { booruArtistUrl } from '../profile.js';
@@ -134,7 +134,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, galler
       if (!recordId) {
         return { ok: record.ok, outcome: record.outcome, retryAfter: record.retryAfter, urls: [], wikiUrls: [] };
       }
-      const urls = row && own ? recordUrlsOf(row.urls ?? row.url_string) : [];
+      const links = row && own ? artistRecordUrls(row) : { urls: [] };
       let wikiUrls = [];
       let wikiOutcome = null;
       let pageOutcome = null;
@@ -161,7 +161,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, galler
         outcome: record.ok ? (wikiOutcome === 'ok' || pageOutcome === 'ok' ? 'ok' : wikiOutcome ?? pageOutcome) : record.outcome,
         retryAfter: record.retryAfter ?? wikiRetryAfter,
         recordId,
-        urls,
+        ...links,
         wikiUrls,
         wikiOutcome,
         pageOutcome,

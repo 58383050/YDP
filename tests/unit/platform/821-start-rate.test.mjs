@@ -1,0 +1,135 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createPortPool } from '../../../src/server/platform/port-pool.js';
+import { createSitePorts } from '../../../src/server/platform/site-ports.js';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+import { requestClock } from '../../../src/server/platform/request-lanes.js';
+import { requestInterval } from '../../../src/server/platform/request-interval.js';
+import { firstPartySources } from '../../../src/server/platform/firstparty.js';
+import { FULL, ajax, image, qualifyAll } from './port-pool-helpers.js';
+
+for (const [task, interval] of [[ajax({ batchCount: 101 }), 1600], [image({ batchCount: 151 }), 1000]]) {
+  test('93/821 P ' + task.kind + ' grants on time with four unfinished responses', async context => {
+    context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+    const pool = createPortPool();
+    pool.setQualification(7911, FULL);
+    const started = [];
+    const jobs = Array.from({ length: 5 }, () => pool.acquire(task).wait.then(grant => started.push(grant)));
+    await Promise.resolve();
+    for (let count = 1; count < 5; count++) {
+      context.mock.timers.tick(interval - 1);
+      await Promise.resolve();
+      assert.equal(started.length, count);
+      context.mock.timers.tick(1);
+      await Promise.resolve();
+      assert.equal(started.length, count + 1);
+    }
+    await Promise.all(jobs);
+    for (const grant of started) grant.release();
+  });
+}
+
+test('212/821 G and R34 share a proxy but have independent start clocks', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const db = openDatabase(':memory:');
+  context.after(() => db.close());
+  migrate(db);
+  const ports = createSitePorts({ db });
+  const held = Promise.withResolvers();
+  const starts = [];
+  const jobs = ['G','G','G','G','R34','R34'].map(site => ports.run(site, () => {
+    starts.push([site, Date.now()]);
+    return held.promise;
+  }));
+  assert.deepEqual(starts, [['G',10000],['R34',10000]]);
+  for (let count = 1; count <= 3; count++) context.mock.timers.tick(300);
+  assert.deepEqual(starts.slice(2), [['G',10300],['G',10600],['G',10900]]);
+  context.mock.timers.tick(100);
+  assert.deepEqual(starts.at(-1), ['R34',11000]);
+  held.resolve({ ok: true });
+  await Promise.all(jobs);
+});
+
+
+test('93/821 all eight P ports sustain independent five-minute Ajax and batch windows', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const pool = createPortPool();
+  qualifyAll(pool);
+  const held = [];
+  async function fill(task, interval) {
+    const byPort = new Map();
+    for (let elapsed = 0; elapsed < 300000; elapsed += interval) {
+      const wave = await Promise.all(Array.from({ length: 8 }, () => pool.acquire(task).wait));
+      held.push(...wave);
+      assert.equal(new Set(wave.map(grant => grant.port)).size, 8);
+      assert.equal(Date.now(), 10000 + elapsed);
+      for (const grant of wave) byPort.set(grant.port, (byPort.get(grant.port) ?? 0) + 1);
+    }
+    return [...byPort.values()];
+  }
+  const ajaxCounts = fill(ajax({ batchCount: 500 }), 1600);
+  const imageCounts = fill(image({ batch: true }), 1000);
+  for (let elapsed = 0; elapsed < 300000; elapsed += 200) {
+    await Promise.resolve();
+    await Promise.resolve();
+    context.mock.timers.tick(200);
+  }
+  assert.deepEqual(await ajaxCounts, Array(8).fill(188));
+  assert.deepEqual(await imageCounts, Array(8).fill(300));
+  for (const grant of held) grant.release();
+});
+
+
+test('821 a queued catalog can prepare during the interval after the last ready send', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
+  const clock = requestClock({ platform: 'G', proxy: 'http://127.0.0.1:8916' });
+  await clock.worker().permit();
+  const older = clock.worker().permit();
+  const newcomer = clock.worker();
+  let prepared = false;
+  const ready = newcomer.prepare().then(() => { prepared = true; });
+  assert.equal(prepared, false);
+  context.mock.timers.tick(300);
+  await older;
+  assert.equal(prepared, true);
+  await ready;
+  const allowed = newcomer.permit().then(() => Date.now());
+  context.mock.timers.tick(300);
+  assert.equal(await allowed, 700);
+});
+
+test('819/821 every first-party source uses the fastest interval in its specified range', () => {
+  const expected = {
+    TWITTER: 3000, DEVIANTART: 3000, WEIBO: 2000, TUMBLR: 2000, BILIBILI: 1500,
+    BLUESKY: 1500, SKEB: 1500, MISSKEY: 1500, PAWOO: 1500, ARTSTATION: 1500,
+    NEWGROUNDS: 1500, LOFTER: 1500,
+  };
+  assert.deepEqual(Object.fromEntries(firstPartySources.map(site => [site, requestInterval(site)])), expected);
+  assert.deepEqual(['D', 'Y', 'S'].map(site => requestInterval(site)), [800, 800, 800]);
+  assert.deepEqual([requestInterval('P'), requestInterval('P', true)], [1600, 1000]);
+});
+
+test('821 different proxies share R34 but have independent first-party grants and cooldowns', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
+  const lane = (platform, port) => requestClock({ platform, proxy: 'http://127.0.0.1:' + port });
+  const primary = lane('TWITTER', 8010);
+  const secondary = lane('TWITTER', 8011);
+  const global = lane('R34', 8010);
+  const calls = [];
+  const start = clock => clock.worker().permit().then(() => calls.push(Date.now()));
+  await Promise.all([start(primary), start(secondary), start(global)]);
+  const jobs = [start(lane('R34', 8011)), start(secondary)];
+  const cancelled = primary.worker().permit();
+  const unopened = primary.worker().prepare();
+  primary.cool('12');
+  await assert.rejects(cancelled, { outcome: 'http_429' });
+  await assert.rejects(unopened, { outcome: 'http_429' });
+  context.mock.timers.tick(999);
+  await Promise.resolve();
+  assert.deepEqual(calls, [100, 100, 100]);
+  context.mock.timers.tick(1);
+  await Promise.resolve();
+  context.mock.timers.tick(2000);
+  await Promise.all(jobs);
+  assert.deepEqual(calls, [100, 100, 100, 1100, 3100]);
+});

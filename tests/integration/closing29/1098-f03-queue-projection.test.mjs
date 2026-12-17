@@ -73,8 +73,6 @@ test('1098 排位只计能竞争同一准入槽的等待者', async () => {
   pool.setQualification(7911, { ...FULL, cookieAccountUid: 'u1', cookies: 'c1' });
   pool.setQualification(7912, { ...FULL, cookieAccountUid: 'u1', cookies: 'c2' });
 
-  const heldImages = [];
-  for (let i = 0; i < 6; i += 1) heldImages.push(await granted(pool.acquire(image())));
   const heldAjax = await fillAjaxSlots(pool, clock, 2);
 
   // 同级等待者只可用 7912：它不竞争 7911 的 Ajax 槽，不得把 7911 详情排到后面。
@@ -87,14 +85,16 @@ test('1098 排位只计能竞争同一准入槽的等待者', async () => {
   other.cancel();
   detail.cancel();
 
-  // 正式下载（图片槽）等到公平晋升后排在详情之前：两类槽互不竞争，详情排位仍为 0。
-  const download = pool.acquire(image({ tier: 'download' }));
+  clock.advance(1000);
+  const heldImages = await Promise.all([7911, 7912].map(port =>
+    pool.acquire(image({ batch: true }), { onlyPort: port }).wait));
+  const download = pool.acquire(image({ tier: 'download', batch: true }));
   download.wait.catch(() => {});
-  clock.advance(30001);
   const current = pool.acquire(ajax({ tier: 'preview' }), { onlyPort: 7911 });
   assert.equal(current.position(), 0, '图片下载等待者不计入 Ajax 详情排位');
   assert.equal(download.position(), 0);
 
+  clock.advance(600);
   heldAjax[0].release({ ok: true });
   const grant = await current.wait;
   assert.equal(grant.port, 7911);

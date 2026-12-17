@@ -1,18 +1,14 @@
 import { createHash } from 'node:crypto';
-import { LIMITS } from './limits.js';
-import { createRule34Requests } from './rule34-requests.js';
-import { createSiteQueue } from './site-queue.js';
+import { requestClock } from './request-lanes.js';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
 const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
 
-// @state-holder gallery-transport — Python leases by route and credentials, shared R34 pacing and tag lookups.
+// @state-holder gallery-transport — Python leases by route and credentials.
 const sessions = new Set();
-const rule34 = createRule34Requests();
-const capacity = LIMITS.PORT_CANDIDATES.length * LIMITS.AJAX_CONCURRENCY_PER_PORT;
-const schedule = createSiteQueue(capacity);
+const idleCapacity = 24;
 
 export function retireGalleryProxy(proxy) {
   for (const session of sessions) {
@@ -22,13 +18,7 @@ export function retireGalleryProxy(proxy) {
 
 export async function galleryResponse(platform, url, options) {
   const query = { ...options, transport: true, platform, url };
-  const deadline = Date.now() + options.timeoutMs;
-  const execute = () => {
-    query.timeoutMs = deadline - Date.now();
-    if (query.timeoutMs <= 0) throw Object.assign(new Error('gallery_incomplete'), { outcome: 'timeout' });
-    return Array.fromAsync(extractGallery(query));
-  };
-  const [result] = await (platform === 'P' && !options.binary ? schedule('P', execute) : execute());
+  const [result] = await Array.fromAsync(extractGallery(query));
   const { status, headers, body, sessionAccountUid } = result;
   const response = new Response([204, 205, 304].includes(status) ? null : Buffer.from(body, 'base64'), { status, headers });
   return {
@@ -83,21 +73,29 @@ function retire(session) {
   }
 }
 
-export async function* extractGallery(query) {
-  const session = lease(query);
-  const { child, key, closed, iterator } = session;
-  let coordinator;
+export async function* extractGallery(query, { recorder, port } = {}) {
+  let token;
+  function finishRequest(response) {
+    if (token == null) return;
+    recorder.done(token, response);
+    token = undefined;
+  }
+  const clock = requestClock(query);
+  const coordinator = clock.worker();
+  let session;
   let completed = false;
   let expired = false;
   const timer = setTimeout(() => {
     expired = true;
-    coordinator?.close();
-    child.kill();
+    coordinator.close();
+    session?.child.kill();
   }, query.transport ? query.timeoutMs : 420000);
   try {
+    if (!query.transport) await coordinator.prepare();
+    session = lease(query);
+    const { child, key, closed, iterator } = session;
     const input = JSON.stringify(query) + '\n';
-    if (key || query.platform === 'R34') child.stdin.write(input);
-    else child.stdin.end(input);
+    child.stdin.write(input);
     for (;;) {
       const line = await iterator.next();
       if (line.done) break;
@@ -106,18 +104,20 @@ export async function* extractGallery(query) {
       if (row === null) {
         completed = true;
         if (key) return;
-      } else if (row._rule34Interval !== undefined) {
-        coordinator ??= rule34.worker();
-        await coordinator.permit(row._rule34Interval);
-        if (!query.transport) timer.refresh();
+      } else if (row._requestStart) {
+        finishRequest(null);
+        await coordinator.permit();
+        token = recorder?.attempt(port ?? 0);
         child.stdin.write('null\n');
       } else if (row._rule34Lookup !== undefined) {
         const type = await coordinator.lookup(row._rule34Lookup);
         child.stdin.write(JSON.stringify(type) + '\n');
       } else if (Object.hasOwn(row, '_rule34Type')) {
         coordinator.finish(row._rule34Type);
-      } else if (Object.hasOwn(row, '_rule34Cooldown')) {
-        rule34.cool(row._rule34Cooldown);
+      } else if (Object.hasOwn(row, '_requestStatus')) {
+        finishRequest({ status: row._requestStatus, headers: { retryAfter: row.retryAfter } });
+        if (!query.transport) timer.refresh();
+        if (row._requestStatus === 429) clock.cool(row.retryAfter);
       } else if (Object.hasOwn(row, '_retryAfter')) {
         throw Object.assign(new Error('gallery_incomplete'), { outcome: 'http_429', retryAfter: row._retryAfter });
       } else yield row;
@@ -131,20 +131,26 @@ export async function* extractGallery(query) {
       throw Object.assign(new Error('gallery_incomplete'), { outcome: outcome ?? 'read_failed' });
     }
   } finally {
-    coordinator?.close();
+    finishRequest(null);
+    coordinator.close();
     clearTimeout(timer);
-    if (completed && !expired && sessions.has(session) && child.exitCode === null) {
-      // [选择] 仅空闲会话按归还顺序淘汰，活跃请求不消耗空闲预算。
-      const idle = [...sessions].filter(item => item.expiry);
-      if (idle.length >= capacity) retire(idle[0]);
-      sessions.delete(session);
-      sessions.add(session);
-      session.expiry = setTimeout(retire, 60000, session).unref();
-      for (const handle of [child, child.stdin, child.stdout]) handle.unref();
-    } else {
-      sessions.delete(session);
-      if (child.exitCode === null) child.kill();
-      await closed;
-    }
+    if (session) await releaseWorker(session, completed && !expired);
+  }
+}
+
+async function releaseWorker(session, reusable) {
+  const { child, closed } = session;
+  if (reusable && sessions.has(session) && child.exitCode === null) {
+    // [选择] 仅空闲会话按归还顺序淘汰，活跃请求不消耗空闲预算。
+    const idle = [...sessions].filter(item => item.expiry);
+    if (idle.length >= idleCapacity) retire(idle[0]);
+    sessions.delete(session);
+    sessions.add(session);
+    session.expiry = setTimeout(retire, 60000, session).unref();
+    for (const handle of [child, child.stdin, child.stdout]) handle.unref();
+  } else {
+    sessions.delete(session);
+    if (child.exitCode === null) child.kill();
+    await closed;
   }
 }

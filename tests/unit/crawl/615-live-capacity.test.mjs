@@ -20,6 +20,31 @@ test('615 lower tier checks one current selection snapshot per boundary', contex
   assert.equal(reads, 2);
 });
 
+test('615 started requests free admission before their responses arrive', async context => {
+  const crawl = setupCrawl(context);
+  const roundId = crawl.rounds.ensureStartupRound().id;
+  const release = Promise.withResolvers();
+  const reached = Promise.withResolvers();
+  let active = 0;
+  for (let artistId = 1; artistId <= 6; artistId++) {
+    crawl.scheduler.ensureTask({ roundId, artistId, scope: 'incremental' });
+  }
+  const engine = createTestEngine(crawl, {
+    accountsOf: id => [{ platform: 'Y', accountUid: String(id) }],
+    async fetchRecords(site, uid, auth, { onStart }) {
+      onStart();
+      if (++active === 6) reached.resolve();
+      await release.promise;
+      return [];
+    },
+  });
+  const drain = engine.runTasks();
+  await reached.promise;
+  assert.equal(active, 6);
+  release.resolve();
+  await drain;
+});
+
 test('615 mixed tasks cannot borrow a fast P slot to exceed Y capacity', async context => {
   const crawl = setupCrawl(context);
   const roundId = crawl.rounds.ensureStartupRound().id;
@@ -40,9 +65,12 @@ test('615 mixed tasks cannot borrow a fast P slot to exceed Y capacity', async c
   try {
     for (let tick = 0; tick < 25; tick++) await turn();
     assert.ok(seen.includes('D'));
+    assert.equal(seen.filter(site => site === 'P').length, 11);
     assert.equal(crawl.repository.countTasksByStatus(['running']).running, 3);
   } finally { hold.resolve(); await run; }
   assert.equal(crawl.repository.countTasksByStatus(['done']).done, 12);
+  assert.equal(seen.filter(site => site === 'P').length, 11);
+  assert.equal(seen.filter(site => site === 'Y').length, 11);
 });
 
 test('616 restore interrupted tasks before enrollment can stall', async context => {

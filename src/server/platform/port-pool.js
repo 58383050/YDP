@@ -12,10 +12,6 @@
 // - 冷却（GM-196 seq 821）：429/服务端限流→markRateLimited（时长＝平台 Retry-After）；
 //   冷却期内该口不参与分配；不得靠换口绕过——switchPort 拒绝 429，其余权限/可见性/真实性
 //   核验失败不伪装成换口可解故障。
-// - 槽语义（R09-IMAGE-SHARED-03）：每口图片传输合计 3 槽（封面+预览+原图共争总额，非各类各3；
-//   seq 93 (3) 例外：用户当前/已离开未完的高清详情专属通道不归本池——随详情簇移交 B05-03，
-//   卷三 §7，故本池图片类别仅 cover/preview/original，image kind 收 detail 即抛错）。
-//   Ajax 与图片池分账，慢批重叠和起始间隔见 LIMITS。
 // - 批次间隔（R09-PORT-01）：>150 项图片大批次同口起始间隔至少 1 秒。
 // - 仲裁（seq 94/818 GM-188）：只仲裁「下一次真正可授权的新释放槽」，绝不中止在途（无抢占 API）；
 //   当前详情 > 预取 > 可见封面 > 下载 > 后台，顺序统一由 port-arbitration 提供。
@@ -23,7 +19,7 @@
 //   换口链上限 4 备用口（LIMITS.MAX_ALTERNATE_PORTS），耗尽返回 null，调用方上抛失败。
 // - 请求链执行器 run()（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路
 //   故障按核验且当前可用依次换口→429 冷却登记（不重发他口）。消费方：refresh、记录获取面；
-//   无合资格端口返回 no_eligible_port；有资格但槽满或未到起始间隔时由 acquire 排队。
+//   无合资格端口返回 no_eligible_port；有资格但未到起始间隔时由 acquire 排队。
 //   冷却到期用一次性唤醒定时器，只推动既有仲裁，不改请求行为。
 import { LIMITS } from './limits.js';
 import { nextAjaxStart } from './pixiv-ajax.js';
@@ -37,7 +33,7 @@ import { nextGrant, rankOf, TIERS } from './port-arbitration.js';
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 
-export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner } = {}) {
+export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner, recorder } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
   const waiters = []; // 同档 FIFO
@@ -56,8 +52,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
         cooldownUntil: 0,
         imageSlots: 0,
         ajaxInFlight: 0,
-        ajaxSlowInFlight: 0,
-        lastLargeImageStart: 0,
+        lastLargeImageStart: -Infinity,
         nextAjaxStart: 0,
       };
       ports.set(port, s);
@@ -129,19 +124,21 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     cooldownTimer = null;
     if (waiters.length === 0) return;
     let next = Infinity;
-    for (const s of ports.values()) {
-      if (s.cooldownUntil > now()) next = Math.min(next, s.cooldownUntil);
-      for (const { task } of waiters) {
-        const start = earliestStart(s, task);
-        if (start > now()) next = Math.min(next, start);
-      }
+    const at = now();
+    const ajax = waiters.some(({ task }) => task.kind === 'ajax');
+    const batch = waiters.some(({ task }) => task.kind === 'image' && batchImage(task));
+    for (const state of ports.values()) {
+      if (state.cooldownUntil > at) next = Math.min(next, state.cooldownUntil);
+      if (ajax && state.nextAjaxStart > at) next = Math.min(next, state.nextAjaxStart);
+      const imageStart = nextBatchStart(state);
+      if (batch && imageStart > at) next = Math.min(next, imageStart);
     }
     if (!Number.isFinite(next)) return;
     cooldownTimer = setTimeout(() => {
       cooldownTimer = null;
       arbitrate();
     }, Math.max(0, next - now()));
-    if (!waiters.some(({ task }) => task.kind === 'ajax')) cooldownTimer.unref?.();
+    if (!ajax) cooldownTimer.unref?.();
   }
 
   function portAvailableForTask(s, task, at = now()) {
@@ -159,32 +156,26 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   }
 
   function eligible(s, task, at = now()) {
-    if (!portAvailableForTask(s, task, at)) return false;
-    if (at < earliestStart(s, task)) return false;
-    if (task.kind === 'image') return s.imageSlots < LIMITS.IMAGE_SLOTS_PER_PORT;
-    return s.ajaxInFlight < LIMITS.AJAX_CONCURRENCY_PER_PORT
-      && (task.batchCount <= LIMITS.AJAX_SLOW_BATCH_MIN_SIZE || s.ajaxSlowInFlight < LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP);
+    return portAvailableForTask(s, task, at) && at >= earliestStart(s, task);
+  }
+
+  function batchImage(task) {
+    return task.batch || task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE;
   }
 
   function grant(task, s) {
     if (task.kind === 'image') {
       s.imageSlots += 1;
-      if (task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE) s.lastLargeImageStart = now();
+      if (batchImage(task)) s.lastLargeImageStart = now();
       return;
     }
     s.ajaxInFlight += 1;
     s.nextAjaxStart = nextAjaxStart(now());
-    if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
-      s.ajaxSlowInFlight += 1;
-    }
   }
 
   function releaseSlot(task, s) {
     if (task.kind === 'image') s.imageSlots -= 1;
-    else {
-      s.ajaxInFlight -= 1;
-      if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) s.ajaxSlowInFlight -= 1;
-    }
+    else s.ajaxInFlight -= 1;
     arbitrate();
   }
 
@@ -214,6 +205,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
       port: s.port,
       accountUid: s.cookieAccountUid,
       cookies: s.cookies,
+      recorder: granted.kind === 'image' ? recorder?.({ ...granted, source: 'P' }) : undefined,
       release(result) {
         if (released) return { outcome: null };
         released = true;
@@ -222,9 +214,13 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
     };
   }
 
+  function nextBatchStart(state) {
+    return state.lastLargeImageStart + LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS;
+  }
+
   function earliestStart(s, task) {
-    if (task.kind === 'image') return task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE
-      ? s.lastLargeImageStart + LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS : 0;
+    if (task.kind === 'image') return batchImage(task)
+      ? nextBatchStart(s) : 0;
     return s.nextAjaxStart;
   }
 
@@ -306,7 +302,6 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   }
 
   // 详情专属通道的端口清单（seq 96）：合格、未冷却、账号匹配的全部候选口；
-  // 不计普通 3 槽（G102 例外），但默认只给仍有 Ajax 容量的口（F-04：不得绕过 Ajax 槽）；
   // 不在这里做换口次数上限（G101 允许用尽 8 口）。
   function detailPorts({ accountUid = null, accountUids, at = now(), capacity = true } = {}) {
     const task = {

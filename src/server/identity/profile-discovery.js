@@ -1,3 +1,4 @@
+import { reconcileFirstParty } from './firstparty-discovery.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { recomputeStandardName } from './names.js';
 import { localWorks } from './startup-samples.js';
@@ -46,7 +47,7 @@ function matches(index, accounts, names, eligible) {
   return unique();
 }
 
-function discoverProfiles(index, repo, library, artistId, works) {
+function discoverProfiles(index, repo, library, artistId, works, includeLinks) {
   const accounts = repo.listAccounts(artistId);
   const active = accounts.filter(row => row.status === 'active'
     && repo.listAccountsByPlatformUid(row.platform, row.account_uid).length === 1);
@@ -87,13 +88,13 @@ function discoverProfiles(index, repo, library, artistId, works) {
       evidence: [{ kind: 'catalog_tag', tag: name }, ...evidence] };
     if (reconcileSource(repo, library, artistId, { source: site, folder, samples: [], results: [] }, prior)) changed = true;
   }
-  return changed;
+  return (includeLinks && reconcileFirstParty(repo, library, artistId, index)) || changed;
 }
 
 function matcher(index, { identityRepo, libraryRepo, publish }) {
-  return function match({ id, works, lifetime }) {
+  return function match({ id, works, lifetime }, includeLinks = true) {
     if (identityRepo.getArtistLifetime(id) !== lifetime) return;
-    if (identityRepo.transaction(() => discoverProfiles(index, identityRepo, libraryRepo, id, works))) {
+    if (identityRepo.transaction(() => discoverProfiles(index, identityRepo, libraryRepo, id, works, includeLinks))) {
       publish({ kind: 'identity' });
     }
   };
@@ -182,5 +183,5 @@ export async function prepareProfiles(options) {
     const urls = links.map(link => link.raw);
     return { ok: true, recordId: rows[0].uid, urls, wikiUrls: [], retry: false };
   }
-  return { match, complete, read, sites: index.sites };
+  return { match: artist => match(artist, false), complete, read, sites: index.sites, links: index.links };
 }

@@ -14,9 +14,9 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
     try {
       return await sitePorts.run(site, route => {
         const kind = category === 'catalog' ? 'ajax' : 'image';
-        return request({ ...route, recorder: recorder?.({ kind, category, source: site, ...observation }) });
+        return request({ ...route, source: site, recorder: recorder?.({ kind, category, source: site, ...observation }) });
       }, {
-        onlyPort,
+        onlyPort, category,
         get tier() { return tierOf ? tierOf() : category === 'original' ? 'download' : 'background'; },
       });
     } catch (error) {
@@ -24,7 +24,7 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
       return { ok: false, outcome: error.outcome, errorKind: error.outcome, status: 0, headers: {} };
     }
   }
-  const platformPool = createPortPool({ candidates: () => sitePorts.pixiv(), owner: ip => sitePorts.owner(ip) });
+  const platformPool = createPortPool({ recorder, candidates: () => sitePorts.pixiv(), owner: ip => sitePorts.owner(ip) });
   const samples = new Map();
   const preferNodes = createPixivPreference(config.platformBaseUrl, { samples });
   const sitePorts = createSitePorts({

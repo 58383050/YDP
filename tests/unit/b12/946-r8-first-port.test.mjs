@@ -99,10 +99,7 @@ test('946 r8 F-03 真实池：占满 7911 的 AJAX 槽后，首口仍为反查�
   const pool = createPortPool({ now: () => now });
   for (const port of LIMITS.PORT_CANDIDATES.slice(0, 5)) pool.setQualification(port, EVIDENCE);
   const holds = [];
-  for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
-    holds.push(await pool.acquire(AJAX, { onlyPort: 7911 }).wait);
-    now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
-  }
+  holds.push(await pool.acquire(AJAX, { onlyPort: 7911 }).wait);
   const lookupPorts = [];
   const probePorts = [];
   const job = startArtistRenameAtStartup({

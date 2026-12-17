@@ -18,6 +18,8 @@ test('95 全忙后第二口先空闲，详情从第二口获授', async () => {
     started.push(port);
     return { ok: true };
   });
+  pool.setQualification(7911, {});
+  clock.advance(1600);
   held[1].release();
   await Promise.resolve();
   for (const grant of held) grant.release();
@@ -44,7 +46,7 @@ test('95 非 P 站满槽后按五档放行，等待数随授槽归零', async t 
   migrate(db);
   const site = createSitePorts({ db });
   const [port] = site.list('G');
-  const gates = Array.from({ length: 3 }, deferred);
+  const gates = [deferred()];
   const held = gates.map(gate => site.run('G', () => gate.promise));
   const seen = [];
   const jobs = order.toReversed().map(tier => site.run('G', () => seen.push(tier), { tier }));

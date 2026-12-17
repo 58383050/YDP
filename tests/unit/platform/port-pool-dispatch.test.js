@@ -1,110 +1,46 @@
-// seq 94 G-CAND-100 单元判定（§11 行 10 选口判定面；真实转发链在
-// tests/integration/platform/port-pool.test.js）。判据＝fill.json 各行 plan 逐点。
-// （自 port-pool.test.js 按规则簇拆分，用例文本与断言逐字保留。）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
-import { FULL, fakeClock, granted, image } from './port-pool-helpers.js';
+import { FULL, granted, image } from './port-pool-helpers.js';
 
-// ── seq 94：仲裁 ──
-
-test('94(1) 新释放槽优先当前等待的高清预览（即便正式下载先到）', async () => {
+test('94(1)(2)(3)+818 时间窗口按优先级、同档 FIFO 放行，慢响应不占下一窗口', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
   const pool = createPortPool();
   pool.setQualification(7911, FULL);
-  const fill = [];
-  for (let i = 0; i < 3; i++) fill.push(await granted(pool.acquire(image())));
-  const dl = pool.acquire(image({ category: 'original', tier: 'download' }));
-  const pv = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  fill[0].release(); // 唯一新释放槽
-  assert.equal((await pv.wait).port, 7911); // 预览赢
-  (await pv.wait).release();
-  assert.equal((await dl.wait).port, 7911); // 下载随后照常获得
-  (await dl.wait).release();
-  for (const g of fill.slice(1)) g.release();
-});
-
-test('94(2) 长等待下载仍按当前详情、预取、可见封面、下载、后台顺序竞争', async () => {
-  const clock = fakeClock();
-  const pool = createPortPool({ now: clock.now });
-  pool.setQualification(7911, FULL);
-  const fill = [];
-  for (let i = 0; i < 3; i++) fill.push(await granted(pool.acquire(image())));
+  const held = await pool.acquire(image({ batch: true })).wait;
   const order = [];
-  const queued = ['background', 'download', 'preview', 'prefetch', 'detail'].map(tier =>
-    pool.acquire(image({ tier })).wait.then(grant => {
-      order.push(tier);
+  const queued = ['background', 'download', 'preview', 'prefetch', 'detail', 'background'].map((tier, index) =>
+    pool.acquire(image({ tier, batch: true })).wait.then(grant => {
+      order.push(index);
       grant.release();
     }));
-  clock.advance(31000);
-  fill[0].release();
+  for (let count = 1; count <= queued.length; count++) {
+    context.mock.timers.tick(1000);
+    await Promise.resolve();
+    assert.equal(order.length, count);
+  }
   await Promise.all(queued);
-  assert.deepEqual(order, ['detail', 'prefetch', 'preview', 'download', 'background']);
-  fill[1].release();
-  fill[2].release();
+  assert.deepEqual(order, [4, 3, 2, 1, 0, 5]);
+  assert.equal(pool.hasInFlight(7911), true);
+  held.release();
 });
 
-test('94(3)+818 前台两类高于后台；后台被压后留存并在空档继续', async () => {
-  const pool = createPortPool();
+test('94(4)(5) 高优先级不抢占在途，外部参数不改变窗口或优先级', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const pool = createPortPool({ fairnessMs: 1, reservationSlots: 9 });
   pool.setQualification(7911, FULL);
-  const fill = [];
-  for (let i = 0; i < 3; i++) fill.push(await granted(pool.acquire(image()))); // 3 槽占满
-  const bg1 = pool.acquire(image({ category: 'cover', tier: 'background' }));
-  const bg2 = pool.acquire(image({ category: 'cover', tier: 'background' })); // 后台更早排队
-  const pv = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  const dl = pool.acquire(image({ category: 'original', tier: 'download' }));
-  // 逐个释放：预览、下载先于两个更早排队且此刻唯一的后台
-  fill[0].release();
-  assert.equal((await pv.wait).port, 7911); // 前台预览赢
-  fill[1].release();
-  assert.equal((await dl.wait).port, 7911); // 前台下载赢
-  // 后台不丢失不改判失败：空档继续（同级 FIFO）
-  (await pv.wait).release();
-  assert.equal((await bg1.wait).port, 7911);
-  (await dl.wait).release();
-  assert.equal((await bg2.wait).port, 7911);
-  (await bg1.wait).release();
-  (await bg2.wait).release();
-});
-
-test('94(4) 只仲裁新释放槽：在途传输不被新任务强制中止', async () => {
-  const pool = createPortPool();
-  pool.setQualification(7911, FULL);
-  const g1 = await granted(pool.acquire(image({ tier: 'background' })));
-  const g2 = await granted(pool.acquire(image({ tier: 'background' })));
-  const g3 = await granted(pool.acquire(image({ tier: 'background' })));
-  // 高优先级任务到达：在途三路不被中止（句柄仍持有、无 abort API）
-  const pv = pool.acquire(image({ category: 'preview', tier: 'preview' }));
-  let resolved = false;
-  pv.wait.then(() => {
-    resolved = true;
-  });
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(resolved, false); // 只能等释放，不能抢占
-  assert.equal(typeof g1.release, 'function');
-  g1.release();
-  assert.equal((await pv.wait).port, 7911); // g2/g3 在途不受影响
-  (await pv.wait).release();
-  g2.release();
-  g3.release();
-});
-
-test('94(5) 固定优先顺序，不接受外部参数改变仲裁', async () => {
-  const clock = fakeClock();
-  const tuned = createPortPool({ now: clock.now, fairnessMs: 1, reservationSlots: 9 });
-  tuned.setQualification(7911, FULL);
-  const fill = [];
-  for (let i = 0; i < 3; i++) fill.push(await granted(tuned.acquire(image())));
-  const dl = tuned.acquire(image({ category: 'original', tier: 'download' }));
-  const pv = tuned.acquire(image({ category: 'preview', tier: 'preview' }));
-  clock.advance(1); // 若接受 fairnessMs=1，此刻下载应升级抢在预览前——必须没有
-  fill[0].release();
-  const pvGrant = await pv.wait;
-  assert.equal(pvGrant.port, 7911); // 预览仍赢：外来参数无效
-  dl.cancel(); // dl 仍留队列（预览未释放，槽仍满）：取消成立
-  await assert.rejects(dl.wait, { code: 'cancelled' });
-  pvGrant.release();
-  fill[1].release();
-  fill[2].release();
+  const held = await pool.acquire(image({ batch: true })).wait;
+  const download = pool.acquire(image({ batch: true, tier: 'download', category: 'original' }));
+  const preview = pool.acquire(image({ batch: true, tier: 'preview', category: 'preview' }));
+  context.mock.timers.tick(999);
+  assert.equal(preview.position(), 0);
+  assert.equal(download.position(), 1);
+  context.mock.timers.tick(1);
+  (await preview.wait).release();
+  assert.equal(pool.hasInFlight(7911), true);
+  assert.equal(download.cancel(), true);
+  await assert.rejects(download.wait, { code: 'cancelled' });
+  held.release();
 });
 
 test('94(7) 完成/失败/取消/超时共用 release 收口，残留＝0', async () => {
@@ -120,9 +56,8 @@ test('94(7) 完成/失败/取消/超时共用 release 收口，残留＝0', asyn
   assert.equal(g.port, 7911);
   g.release();
   // 队列任务取消路径同样不残留
-  const fill = [];
-  for (let i = 0; i < 3; i++) fill.push(await granted(pool.acquire(image())));
-  const h = pool.acquire(image());
+  const fill = [await pool.acquire(image({ batch: true })).wait];
+  const h = pool.acquire(image({ batch: true }));
   assert.equal(h.cancel(), true);
   await assert.rejects(h.wait, { code: 'cancelled' });
   for (const g of fill) g.release();

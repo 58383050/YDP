@@ -17,6 +17,7 @@ export function createTaskDrain({
   siteCapacity = () => 1,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
+  const queuedPerPort = 3;
   const active = new Map();
   const blockedBy = new Map();
   let wake;
@@ -36,9 +37,11 @@ export function createTaskDrain({
       };
       if (!error && !isImportPending()) {
         const occupied = new Map();
+        const admitting = new Map();
         const artists = new Set();
         for (const job of active.values()) {
           artists.add(job.artistId);
+          for (const site of job.admitting) admitting.set(site, (admitting.get(site) ?? 0) + 1);
           for (const site of job.sites) {
             const tiers = occupied.get(site) ?? [];
             tiers.push(job.tier);
@@ -56,11 +59,11 @@ export function createTaskDrain({
           if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
           function busy(site) {
             const tiers = occupied.get(site) ?? [];
-            return tiers.length >= portsFor(site) * LIMITS.AJAX_CONCURRENCY_PER_PORT ||
+            return (admitting.get(site) ?? 0) >= portsFor(site) * queuedPerPort ||
               (row.scope !== 'full_history' && tiers.some(current => current !== tier));
           }
           const previous = blockedBy.get(row.id);
-          if (previous && portsFor(previous) && busy(previous)) return false;
+          if (previous && previous.every(site => portsFor(site) && busy(site))) return false;
           blockedBy.delete(row.id);
           if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
           const accounts = byArtist.get(row.artist_id);
@@ -71,12 +74,13 @@ export function createTaskDrain({
             waitingForPort.add(row.id);
             return false;
           }
-          const blocker = [...groups.keys()].find(busy);
-          if (blocker) {
-            blockedBy.set(row.id, blocker);
+          const busySites = [...groups.keys()].filter(busy);
+          if (busySites.length && busySites.length === groups.size) {
+            blockedBy.set(row.id, busySites);
             return false;
           }
-          selected = { accounts, groups, deferred };
+          for (const site of busySites) groups.delete(site);
+          selected = { accounts, groups, deferred: deferred.concat(busySites) };
           return true;
         }
         const cursor = {};
@@ -91,11 +95,15 @@ export function createTaskDrain({
         if (task) {
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
-          active.set(task.id, { sites, tier: task.tier, artistId: task.artist_id });
+          const pending = new Set(sites);
+          active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id });
           executeTask(task, undefined, accounts, site => {
+            pending.delete(site);
             sites.delete(site);
             wake();
-          }, groups, selected.deferred).then(() => {
+          }, groups, selected.deferred, site => {
+            if (pending.delete(site)) wake();
+          }).then(() => {
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);
             publishPanel?.(detail);

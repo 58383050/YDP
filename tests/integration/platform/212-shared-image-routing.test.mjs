@@ -119,9 +119,11 @@ test('821 Y display 429 stops original, schedules Retry-After and cools the phys
 test('212 Y timeout deprioritizes the affected route while healthy capacity remains', async t => {
   const { ports } = setup(t);
   ports.add({source:'Y',port:18101});
-  t.mock.timers.enable({apis:['Date'], now:100});
+  t.mock.timers.enable({apis:['Date','setTimeout'], now:100});
   await ports.run('Y', () => { t.mock.timers.tick(20000); return {outcome:'timeout'}; }, {onlyPort:18100});
-  for (let i=0;i<2;i++) assert.equal(await ports.run('Y', route => route.port),18101);
+  assert.equal(await ports.run('Y', route => route.port),18101);
+  t.mock.timers.tick(800);
+  assert.equal(await ports.run('Y', route => route.port),18101);
 });
 
 test('219 shared physical counters are attributable to source and timed cover phase', t => {
@@ -147,7 +149,9 @@ test('821 a free cooling lane wakes waiters even when every healthy lane stays f
   const running = Array.from({length:3}, () => ports.run('Y', () => held.promise));
   let granted;
   const queued = ports.run('Y', route => { granted=route.port; });
-  t.mock.timers.tick(1999);
+  t.mock.timers.tick(800);
+  t.mock.timers.tick(800);
+  t.mock.timers.tick(399);
   await Promise.resolve();
   assert.equal(granted,undefined);
   t.mock.timers.tick(1);

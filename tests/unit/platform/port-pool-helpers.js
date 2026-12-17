@@ -34,9 +34,9 @@ export const ajax = (over = {}) => ({ kind: 'ajax', category: 'catalog', tier: '
 
 export async function fillAjaxSlots(pool, clock, ports = 1) {
   const held = [];
-  for (let slot = 0; slot < LIMITS.AJAX_CONCURRENCY_PER_PORT; slot++) {
+  for (let slot = 0; slot < 3; slot++) {
     for (let index = 0; index < ports; index++) held.push(await pool.acquire(ajax()).wait);
-    clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
+    if (slot < 2) clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   }
   return held;
 }

@@ -34,8 +34,8 @@ export function createPortObservationRepository({ db, one, all, run }) {
         args.push(JSON.stringify(detail));
       }
       args.push(id);
-      run(`UPDATE port_observation SET ${fields.join(', ')} WHERE id = ? AND outcome = 'pending'`, ...args);
-      return this.getPortObservation(id);
+      return one(`UPDATE port_observation SET ${fields.join(', ')} WHERE id = ? AND outcome = 'pending'
+        RETURNING *`, ...args) ?? this.getPortObservation(id);
     },
     getPortObservation(id) {
       return one('SELECT * FROM port_observation WHERE id = ?', id) ?? null;

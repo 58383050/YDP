@@ -38,7 +38,7 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
     if (!pending.has(key)) {
-      const recorder = egress?.recorder;
+      const recorder = source === 'R34' ? undefined : egress?.recorder;
       const token = recorder?.attempt(egress.port ?? 0);
       pending.set(key, collect(target, url, proxy, egress, sample).then(result => {
         const status = Number(/^http_(\d{3})$/.exec(result.outcome)?.[1]);
@@ -52,7 +52,8 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
   async function collect(target, url, proxy, egress, sample) {
     try {
       if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts, egress?.accountUid);
-      const attempt = auth => readCatalog(target, { url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) });
+      const attempt = auth => readCatalog(target, { platform: source, url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) },
+        source === 'R34' ? egress : undefined);
       if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
       const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });
@@ -61,11 +62,11 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     }
   }
 
-  async function readCatalog(target, query) {
+  async function readCatalog(target, query, observation) {
       const requested = source !== 'P' && /^id:(\d+)$/.exec(target)?.[1];
       const groups = new Map();
       if (requested) query.range = '1';
-      for await (const row of extract(query)) {
+      for await (const row of extract(query, observation)) {
         const id = workIdOf(row.id);
         const file = URL.parse(row.file_url);
         if (!id || !file || !['https:', 'http:'].includes(file.protocol)) throw new Error('invalid_gallery_row');

@@ -26,7 +26,7 @@ test('25 native artist tags bind through a shared verified first-party account',
   const request = profileRequester(clients, async url => ({ status: 200, body: JSON.stringify(
     url.includes('/artist.json') ? [{ id: 9, name: 'art', urls: ['https://x.com/artist9'] }] : []) }));
   await refreshPendingProfiles({ identityRepo: repo, libraryRepo: services.repo, profileRequest: request, publish() {} });
-  assert.deepEqual(repo.listAccounts(artistId).map(row => row.platform).sort(), ['G','R34','Y']);
+  assert.deepEqual(repo.listAccounts(artistId).map(row => row.platform).sort(), ['G','R34','TWITTER','Y']);
 });
 
 test('25 joined discovery receives completed generations without waiting for offline peers', async context => {
@@ -87,5 +87,5 @@ test('25 production fleet links S and custom Moebooru via one common first party
   await refreshPendingProfiles({ identityRepo: repo, libraryRepo: services.repo, profileRequest: request, publish() {} });
   assert.deepEqual(seen.map(row => row[0]).sort(), ['127.0.0.1','ex.booru.org','www.sakugabooru.com','yande.re']);
   assert.ok(seen.every(([, path, port, timeout]) => port === (path === '/artists.json' ? 7907 : 8377) && timeout > 10000));
-  assert.deepEqual(repo.listAccounts(artistId).map(row => row.platform).sort(), ['D','EX','S','Y']);
+  assert.deepEqual(repo.listAccounts(artistId).map(row => row.platform).sort(), ['D','EX','S','TWITTER','Y']);
 });

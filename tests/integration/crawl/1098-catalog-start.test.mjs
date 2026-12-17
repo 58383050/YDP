@@ -12,6 +12,7 @@ import { encryptCredential } from '../../../src/server/platform/accounts/credent
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { listenFree } from '../_listen.js';
+import { fixtureInterval } from '../_fixture-interval.mjs';
 import { fakePixiv } from '../platform/_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
 import { A, makeFolder } from '../library/_fixture.js';
@@ -142,6 +143,7 @@ function fixtureTransport(origin, exits) {
     }
   `;
   return `
+    ${fixtureInterval('D')}
     import net from 'node:net';
     import { registerHooks } from 'node:module';
     const connect = net.connect;

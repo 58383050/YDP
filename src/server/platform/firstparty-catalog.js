@@ -59,7 +59,7 @@ function requestFor(source, target) {
 export function firstPartyCatalog(source, target, extract, proxy, galleryAccounts, accountUid) {
   const request = requestFor(source, target);
   if (!request) throw new Error('invalid_gallery_target');
-  const query = { url: request.url, proxy };
+  const query = { platform: source, url: request.url, proxy };
   const attempt = auth => readWorks(source, request, extract(auth ? { ...query, auth } : query));
   return galleryAccounts ? galleryAccounts.run(source, proxy, attempt, accountUid) : attempt();
 }

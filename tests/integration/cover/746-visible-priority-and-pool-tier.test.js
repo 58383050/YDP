@@ -8,6 +8,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
+import { imageWindow } from './746-image-window.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { LIMITS } from '../../../src/server/platform/limits.js';
 import { viewportGroups } from '../../../src/web/waterfall/layout-model.js';
@@ -81,20 +82,16 @@ test('746 schedule 严格按 visible → imminent → rest 顺序执行，且 po
   });
   assert.deepEqual(order, [10, 11, 20, 30, 31]);
 
-  // port-pool tier 仲裁验证：占满 3 个槽后同时排队 background(rest) 与 preview(foreground GET)，preview 先获授权
-  const pool = createPortPool({ now: () => 1000 });
-  const port = LIMITS.PORT_CANDIDATES[0];
-  pool.setQualification(port, { ...FULL, cookieAccountUid: 'u1' });
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
+  const window = await imageWindow();
+  const { pool } = window;
   const acquiredOrder = [];
-  const pBg = pool.acquire({ kind: 'image', category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0 })
+  const pBg = pool.acquire({ kind: 'image', batch: true, category: 'cover', tier: 'background', accountUid: 'u1', batchCount: 0 })
     .wait.then((g) => { acquiredOrder.push('background'); g.release(); });
-  const pFg = pool.acquire({ kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 })
+  const pFg = pool.acquire({ kind: 'image', batch: true, category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 })
     .wait.then((g) => { acquiredOrder.push('preview'); g.release(); });
-  held.forEach((g) => g.release());
+  window.advance();
+  window.advance();
+  window.initial.release();
   await Promise.all([pFg, pBg]);
   assert.deepEqual(acquiredOrder, ['preview', 'background']);
 });
@@ -189,8 +186,9 @@ test('746 F02 生产 createRoutes 将 platformPool 接入封面远端取图并�
   await read(1);
   assert.equal(acquired.length, 2);
   assert.equal(acquired[0].kind, 'ajax');
-  assert.deepEqual(acquired[1], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batchCount: 0 });
-  assert.deepEqual(pageEgresses[0], { kind: 'port', port: proxy.port, tier: 'preview' });
+  assert.deepEqual(acquired[1], { kind: 'image', category: 'cover', tier: 'preview', accountUid: 'u1', batch: true, batchCount: 0 });
+  const { kind, port, source, tier } = pageEgresses[0];
+  assert.deepEqual({ kind, port, source, tier }, { kind: 'port', port: proxy.port, source: 'P', tier: 'preview' });
 
   schedule.handler({ body: { rest: [{ workId: 2 }] } });
   await t.waitFor(() => assert.ok(acquired.some(task => task.tier === 'background' && task.category === 'cover')), { timeout: 4000 });
@@ -314,14 +312,7 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
     create: { width: 20, height: 20, channels: 3, background: { r: 20, g: 120, b: 220 } },
   }).png().toBuffer();
 
-  const pool = createPortPool();
-  const port = LIMITS.PORT_CANDIDATES[0];
-  pool.setQualification(port, FULL);
-  const held = [];
-  for (let i = 0; i < LIMITS.IMAGE_SLOTS_PER_PORT; i += 1) {
-    held.push(await pool.acquire({ kind: 'image', category: 'preview', tier: 'preview', accountUid: 'u1', batchCount: 0 }).wait);
-  }
-  t.after(() => { for (const g of held) g.release(); });
+  const window = await imageWindow();
 
   const accepted = [];
   const tiers = [];
@@ -329,7 +320,7 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
   const cache = createCoverCache({ dataDir: dir });
   const generator = createCoverGenerator({
     cache,
-    pool: { acquire(task) { if (task.kind === 'image') tiers.push(task.tier); return pool.acquire(task); } },
+    pool: { acquire(task) { if (task.kind === 'image') tiers.push(task.tier); return window.acquire(task); } },
     factsOf: (id) => ({ workId: id, artistId: 1, pageKey: null, relPath: null, versions: [{ source: 'P', sourcePid: String(id), status: 'ok' }] }),
     priority: { pick: () => 'P' },
     clients: () => ({
@@ -355,7 +346,9 @@ test('746 F02 合格端口短时满槽时，可见 preview 任务不降级退避
   });
   await new Promise((r) => setTimeout(r, 40));
   assert.equal(timers.length, 0, '有合格端口但短时满槽不得误入退避');
-  held.shift().release();
+  window.advance();
+  window.advance();
+  window.initial.release();
   await new Promise((resolve) => {
     const check = () => (cache.has(1, null) && cache.has(2, null) ? resolve() : setTimeout(check, 5));
     check();

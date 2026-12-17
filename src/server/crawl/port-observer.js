@@ -309,11 +309,10 @@ export function createPortObserver({
 
   // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
   function portsView({ now = clock(), eventPorts } = {}) {
-    const { allRows, rowsByPort, chains } = run.view();
     const { conflicts, exits, lastNodes, nodes, latest } = run;
     const candidateSet = new Set(sitePorts?.list('P') ?? candidates);
     const otherPorts = new Set([
-      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...rowsByPort.keys(), ...history.keys(),
+      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...run.portNumbers(), ...history.keys(),
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const sources = sitePorts?.sources();
@@ -322,8 +321,7 @@ export function createPortObserver({
     const byPort = routes && Map.groupBy(routes, route => route.port);
     const build = (port, source) => {
       const sharedRoute = byPort?.get(port)?.length > 1;
-      const physical = rowsByPort.get(port) ?? [];
-      const rows = sharedRoute ? physical.filter(row => row.detail.source === source) : physical;
+      const facts = run.select(port, sharedRoute ? source : undefined, now);
       const accountUid = candidateSet.has(port) ? isolationAccountUid(port) : null;
       const selection = sitePorts?.status(port);
       const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
@@ -334,9 +332,7 @@ export function createPortObserver({
       const view = buildPortView({
         queued,
         port,
-        rows,
-        allRows,
-        chains,
+        ...facts,
         runStart,
         now,
         exit: pendingExits.get(port)?.assigning ? null : exit,
@@ -358,7 +354,7 @@ export function createPortObserver({
       });
       const previous = sampledWindows.get(port);
       if (!sharedRoute && view.window.covered && (previous == null || now >= previous.window.asOf)) {
-        sampledWindows.set(port, { rowId: previous?.rowId ?? rows[0].id, window: portWindowSnapshot(now, view.window) });
+        sampledWindows.set(port, { rowId: previous?.rowId ?? facts.rows[0].id, window: portWindowSnapshot(now, view.window) });
       }
       return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null, selection };
     };
@@ -374,10 +370,9 @@ export function createPortObserver({
 
   // GET /api/dashboard/runtime（134/263/268 只读视图）：全局请求计数＋调度异常＋缓存健康。
   async function runtimeView({ now = clock() } = {}) {
-    const { allRows: rows } = run.view();
     const taskStates = repository.countTasksByStatus(['queued', 'running', 'yielding', 'failed_retryable']);
     return buildRuntimeView({
-      rows,
+      requests: run.requests(),
       runStart,
       now,
       taskStates,

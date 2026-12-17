@@ -36,7 +36,6 @@ export function createHttpTransfer({
   accountUidOf = () => null,
   runSite,
 } = {}) {
-  // 正式原图属共享图片池 original 类（seq 92/93/94）：每口合计 3 槽、最多 4 个备用口；
   // 429 只登记冷却不换口，403/404 等非线路故障不换口。流式临时文件在换口前丢弃。
 
   function checkResponse(res) {
@@ -63,20 +62,23 @@ export function createHttpTransfer({
     let received = 0;
     let declared = null;
     if (task.stream) {
-      const sink = openSink(task);
+      let sink;
       let complete = false;
       try {
-        const res = await send(egress => getStream(task.url, {
-          timeoutMs: streamTimeoutMs,
-          idleTimeoutMs: streamIdleTimeoutMs,
-          headers,
-          egress,
-          onChunk: (chunk, total) => {
-            received += chunk.length;
-            onProgress?.(task.id, received, total);
-            return sink.write(chunk);
-          },
-        }));
+        const res = await send(egress => {
+          sink = openSink(task);
+          return getStream(task.url, {
+            timeoutMs: streamTimeoutMs,
+            idleTimeoutMs: streamIdleTimeoutMs,
+            headers,
+            egress,
+            onChunk: (chunk, total) => {
+              received += chunk.length;
+              onProgress?.(task.id, received, total);
+              return sink.write(chunk);
+            },
+          });
+        });
         checkResponse(res);
         const meta = await sink.close();
         complete = res.contentLength != null;
@@ -89,6 +91,7 @@ export function createHttpTransfer({
         };
       } catch (err) {
         // 798：字节已完整落成临时文件但内容不可读——留住临时文件交执行循环决定去向（待确认或丢弃）。
+        if (!sink) throw err;
         if (markUnreadable(err, { tempPath: sink.tempPath }, { complete })) throw err;
         await sink.discard();
         throw err;
@@ -126,7 +129,7 @@ export function createHttpTransfer({
       const options = onlyPort != null ? { onlyPort } : {};
       if (tried.length === 0 && gatePort != null) options.gatePort = gatePort;
       const handle = pool.acquire({
-        kind: 'image', category: 'original', tier: 'download', accountUid, batchCount: 0,
+        kind: 'image', category: 'original', tier: 'download', accountUid, batch: true, batchCount: 0,
       }, options);
       handle.wait.catch(() => {});
       if (handle.hasEligible === false) {
@@ -148,7 +151,9 @@ export function createHttpTransfer({
       accountUid ??= grant.accountUid;
       let failure = null;
       try {
-        const result = await transferOnce(task, request => request({ kind: 'port', port: grant.port }));
+        const result = await transferOnce(task, request => request({
+          kind: 'port', port: grant.port, source: 'P', recorder: grant.recorder,
+        }));
         grant.release({ ok: true });
         return result;
       } catch (err) {

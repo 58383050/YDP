@@ -15,11 +15,10 @@ from gallery_dl import extractor
 from unittest.mock import patch
 from requests import Response
 worker = runpy.run_path('src/server/platform/gallery-worker.py')
-for url, interval, sleep in [('https://gelbooru.com/index.php?page=post&s=list&tags=a', .1, .5), ('https://rule34.xxx/index.php?page=post&s=list&tags=a', 1., .5), ('https://danbooru.donmai.us/posts?tags=a', .8, .2), ('https://www.pixiv.net/artworks/1', 1.6, .5), ('https://www.artstation.com/artist', 1.5, .5), ('https://x.com/artist/media', '1.5-3.0', 1)]:
+for url in ['https://gelbooru.com/index.php?page=post&s=list&tags=a', 'https://rule34.xxx/index.php?page=post&s=list&tags=a', 'https://danbooru.donmai.us/posts?tags=a', 'https://www.pixiv.net/artworks/1', 'https://www.artstation.com/artist', 'https://x.com/artist/media']:
     engine = extractor.find(url)
     worker['configure'](engine, {})
-    assert engine.config('sleep-request') == interval, engine.category
-    assert engine.config('sleep') == sleep
+    assert engine.config('sleep-request') == 0, engine.category
     engine.initialize()
     if engine.category == 'twitter':
         assert [engine._interval_429(n) for n in range(1,6)] == [30,60,120,240,300]
@@ -127,4 +126,5 @@ test('25 only a single matching artist tag supplies a first-party bridge', async
   const index = await createProfileCache(db)(request, Infinity);
   assert.deepEqual(index.byAccount('TWITTER:author').map(row => row.site).sort(), ['G','R34']);
   assert.deepEqual(index.byName('other'), []);
+  assert.ok(index.links({ site: 'R34', uid: 'art' }).some(link => link.raw === 'https://x.com/author/status/7'));
 });

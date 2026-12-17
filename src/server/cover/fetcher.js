@@ -57,7 +57,7 @@ export function createCoverFetcher({
         category: metadata ? 'detail' : 'cover',
         tier: poolTier,
         accountUid,
-        batchCount: 0,
+        batch: !metadata, batchCount: 0,
       }, options);
       // 无合格端口（或无匹配账号可用端口）时立即取消排队转退避，绝不占死调度槽阻塞本地封面；
       // 有合格端口但短时满槽时保留在端口池原生高优先级排队，不把可见任务降级退避（F02）。
@@ -88,7 +88,9 @@ export function createCoverFetcher({
       try {
         accountUid = grant.accountUid ?? accountUid;
         const credentials = grant.cookies || accountUid !== identity.accountUid ? { cookies: grant.cookies, accountUid } : identity;
-        result = await fn({ kind: 'port', port: grant.port, get tier() { return poolTier; } }, credentials);
+        result = await fn({
+          kind: 'port', port: grant.port, source: 'P', recorder: grant.recorder, get tier() { return poolTier; },
+        }, credentials);
       } catch (error) {
         result = { ok: false, outcome: 'error', error };
       }

@@ -1,4 +1,5 @@
 import { createDiscoveryRequests } from './discovery-requests.js';
+import { finishProfileLinks } from './firstparty-discovery.js';
 import { prepareProfiles } from './profile-discovery.js';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
@@ -388,6 +389,7 @@ async function discover(options, releases) {
         releases.delete(id);
       }
       if (changed) publish({ kind: 'identity' });
+      if (!directOnly) await finishProfileLinks(options, artist, profiles, verifyPixivAccount);
       if (!directOnly) console.log(`startup identity full attempt=${attempt} position=${index + 1}/${pending.length} artist=${id} changed=${changed} retry=${Boolean(result.retry || linkRetry)}`);
       if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} artist=${id} phase=${pixivOnly ? 'P' : 'review'} changed=${changed} retry=${Boolean(result.retry)}`);
       if (!directOnly && (result.retry || linkRetry)) {

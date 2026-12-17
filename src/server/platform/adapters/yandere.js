@@ -5,7 +5,7 @@
 
 import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
-import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
+import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
 import { workIdOf } from './booru-work-id.js';
 import { artistLookup, artistRecord } from './booru-artist.js';
 import { booruArtistUrl, isYandeArtistWiki } from '../profile.js';
@@ -203,7 +203,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
       if (!recordId) {
         return { ok: record.ok, outcome: record.outcome, retryAfter: record.retryAfter, urls: [], wikiUrls: [] };
       }
-      const urls = row && own ? recordUrlsOf(row.urls) : [];
+      const links = row && own ? artistRecordUrls(row) : { urls: [] };
       const page = await httpGet(booruArtistUrl('Y', recordId, origin), {
         timeoutMs: 10000, headers, egress,
       });
@@ -216,7 +216,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
         outcome: record.ok ? wikiOutcome ?? 'ok' : record.outcome,
         retryAfter: record.retryAfter ?? page.headers?.retryAfter,
         recordId,
-        urls,
+        ...links,
         wikiUrls,
         wikiOutcome,
       };

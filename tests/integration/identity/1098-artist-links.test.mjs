@@ -73,7 +73,7 @@ test('1098 Y artist.json urls and wiki links bind the unique Pixiv account', asy
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['TWITTER', 'elsewhere', 'auto'], ['Y', '710', 'auto']]);
   assert.deepEqual(f.candidates(), []);
   assert.ok(f.requests.includes('/artist/show/710'));
   assert.ok(f.requests.includes('/ajax/user/610?full=1'));
@@ -197,7 +197,7 @@ test('1098 a Pixiv work link in the wiki resolves the account owner', async (t) 
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['TWITTER', 'elsewhere', 'auto'], ['Y', '710', 'auto']]);
 });
 
 test('1098 a retrying work backlink defers the artist-link auto bind to the next round', async (t) => {

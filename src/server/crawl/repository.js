@@ -3,6 +3,7 @@
 // 域内模块（rounds/scheduler/gates/queue/engine/counters/settlement/port-observer/routes）一律
 // 经本文件读写，不各自持 SQL 写路径；跨域只读走本文件导出的查询函数。
 // 011 的 log_entry 不归本文件（唯一写者＝logs/journal.js）。
+import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createTaskEventRepository } from './task-event-repository.js';
 import { createParticipation } from './participation.js';
@@ -29,9 +30,7 @@ const ARTIST_PUBLISH_BLOCKING_SQL = `(
 )`;
 
 export function createCrawlRepository(db) {
-  const one = (sql, ...args) => db.prepare(sql).get(...args);
-  const all = (sql, ...args) => db.prepare(sql).all(...args);
-  const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const { one, all, run } = createStatements(db);
 
   return {
     transaction: (fn) => withTransaction(db, fn),

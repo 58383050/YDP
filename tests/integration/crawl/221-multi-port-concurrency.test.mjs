@@ -66,7 +66,7 @@ for (const [batchCount, retryAfter, expectedMs, next = batchCount] of [
 test('221 a queued catalog settles when its last authorized port loses qualification', async () => {
   const pool = createPortPool();
   pool.setQualification(7911, FULL);
-  const slots = await Promise.all(Array.from({ length: LIMITS.AJAX_CONCURRENCY_PER_PORT }, () => pool.acquire(ajax()).wait));
+  const slots = [await pool.acquire(ajax()).wait];
   const fetcher = createRecordFetcher({ pool, clients: () => assert.fail('no authorization') });
   const pending = fetcher.fetchAccountRecords('P', 'artist', 'u1').catch(error => error);
   pool.setQualification(7911, {});
@@ -95,14 +95,14 @@ test('221 independent small catalogs use all eight ports before queueing more de
     },
   };
   const fetcher = createRecordFetcher({ clients: site => site === 'P' ? client : null, pool });
-  const jobs = Array.from({ length: ports.length * LIMITS.AJAX_CONCURRENCY_PER_PORT }, (_, index) =>
+  const jobs = Array.from({ length: ports.length * 4 }, (_, index) =>
     fetcher.fetchIllustRecords('P', String(index), [index + 1], accounts[0], accounts));
   try {
     await turn();
     assert.equal(calls.length, ports.length);
-    await advanceAjax(context, 2);
+    await advanceAjax(context, 3);
     assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length),
-      ports.map(() => LIMITS.AJAX_CONCURRENCY_PER_PORT));
+      ports.map(() => 4));
     assert.ok(calls.every(([port, cookies]) => cookies === `own-${port}`));
   } finally {
     held.resolve();
@@ -113,7 +113,7 @@ test('221 independent small catalogs use all eight ports before queueing more de
 test('221 ordinary P details fill each qualified port before any response', async context => {
   const pool = timedPool(context);
   const ports = [7911, 7912];
-  const width = LIMITS.AJAX_CONCURRENCY_PER_PORT;
+  const width = 4;
   const held = Promise.withResolvers();
   const calls = [];
   for (const port of ports) {
@@ -133,7 +133,7 @@ test('221 ordinary P details fill each qualified port before any response', asyn
   try {
     await turn();
     assert.equal(calls.length, ports.length);
-    await advanceAjax(context, 2);
+    await advanceAjax(context, 3);
     assert.deepEqual(ports.map(port => calls.filter(call => call.port === port).length), ports.map(() => width));
   } finally {
     held.resolve();
@@ -202,10 +202,10 @@ test('221 distinct artists can fetch covers while another artist is pairing on t
   assert.equal(crawl.repository.listLatestPairReceipts().length, 6);
 });
 
-test('221 P original downloads occupy all qualified image slots and refill on release', async () => {
-  const pool = createPortPool();
+test('221 P downloads refill each second while previous transfers remain active', async context => {
+  const pool = timedPool(context);
   const ports = LIMITS.PORT_CANDIDATES;
-  const pending = Array.from({ length: LIMITS.THEORETICAL_SLOT_CAP + 1 }, (_, index) => ({
+  const pending = Array.from({ length: ports.length * 4 + 1 }, (_, index) => ({
     id: index + 1, source: 'p', url: 'https://i.pximg.net/image.jpg',
   }));
   for (const port of ports) pool.setQualification(port, { ...FULL, cookieAccountUid: String(port) });
@@ -227,11 +227,14 @@ test('221 P original downloads occupy all qualified image slots and refill on re
   runner.start();
   try {
     await turn();
-    assert.deepEqual(ports.map(port => calls.filter(value => value === port).length),
-      ports.map(() => LIMITS.IMAGE_SLOTS_PER_PORT));
+    for (let second = 1; second <= 4; second++) {
+      assert.deepEqual(ports.map(port => calls.filter(value => value === port).length), ports.map(() => second));
+      context.mock.timers.tick(1000);
+      await turn();
+    }
     first.resolve();
     await turn();
-    assert.equal(calls.length, LIMITS.THEORETICAL_SLOT_CAP + 1);
+    assert.equal(calls.length, ports.length * 4 + 1);
     assert.equal(calls.at(-1), calls[0]);
   } finally {
     first.resolve();
@@ -350,7 +353,7 @@ test('221 newly qualified port joins a live batch and loss of all ports leaves r
   assert.ok(rows.slice(2).every(row => row.pagesPending));
 });
 
-test('221 D supplemental lookups share bounded capacity with D catalogs', async () => {
+test('221 D supplemental lookups have no separate concurrency cap', async () => {
   const held = Promise.withResolvers();
   const calls = [];
   const client = { async fetchPosts({ tags }) {
@@ -362,7 +365,7 @@ test('221 D supplemental lookups share bounded capacity with D catalogs', async 
   const jobs = [fetcher.fetchAccountRecords('D', 'tag'), ...[1, 2, 3].map(id => fetcher.findDanbooru(id))];
   try {
     await turn();
-    assert.deepEqual(calls, ['tag', 'pixiv:1', 'pixiv:2']);
+    assert.deepEqual(calls, ['tag', 'pixiv:1', 'pixiv:2', 'pixiv:3']);
   } finally {
     held.resolve();
     await Promise.all(jobs);
@@ -370,7 +373,7 @@ test('221 D supplemental lookups share bounded capacity with D catalogs', async 
   assert.equal(calls.length, 4);
 });
 
-test('221 scheduled P covers use each granted port credential and refill the first free port', async context => {
+test('221 scheduled P covers use each granted port credential and refill without waiting for a response', async context => {
   const pool = timedPool(context);
   const ports = [7911, 7912];
   for (const port of ports) pool.setQualification(port, { ...FULL, cookieAccountUid: String(port), cookies: `own-${port}` });
@@ -391,12 +394,12 @@ test('221 scheduled P covers use each granted port credential and refill the fir
   try {
     await turn();
     assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length), [1, 1]);
-    await advanceAjax(context, 3);
+    await advanceAjax(context, 2);
     assert.deepEqual(ports.map(port => calls.filter(([value]) => value === port).length), [3, 3]);
-    releaseSecond.resolve();
+    await advanceAjax(context);
     await turn();
     assert.equal(calls.length, 7);
-    assert.deepEqual(calls[6], [7912, 'own-7912']);
+    assert.deepEqual(calls[6], [7911, 'own-7911']);
     assert.ok(calls.every(([port, cookies]) => cookies === `own-${port}`));
   } finally {
     releaseSecond.resolve();

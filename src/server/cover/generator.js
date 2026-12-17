@@ -1,5 +1,4 @@
 import { displaySourceOf } from '../waterfall/display-source.js';
-import { LIMITS } from '../platform/limits.js';
 // B06 M3 封面按需调度器（seq 742/745/746/747/748/750）：
 // 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
 // 选源与保比例缩放取图转换归 cover/fetcher.js（F07 单一职责拆分）。
@@ -68,7 +67,7 @@ export function createCoverGenerator({
   }
   function available(item, low) {
     const site = siteOf(item);
-    const width = concurrency ?? (site === 'P' && pool ? LIMITS.THEORETICAL_SLOT_CAP : Infinity);
+    const width = concurrency ?? Infinity;
     return (background.get(site) ?? 0) < width && !(low && foregroundBySite.get(site));
   }
 
@@ -165,7 +164,7 @@ export function createCoverGenerator({
     entry.setTier?.(nextTier);
   }
 
-  function runSingle(workId, pageKey, poolTier, variant, { foreground = false, gatePort = null } = {}) {
+  function runSingle(workId, pageKey, poolTier, variant, { foreground = false, gatePort = null, scheduled = false } = {}) {
     const pk = normPageKey(pageKey);
     const key = keyOf(workId, pk, variant);
     const existing = inflight.get(key);
@@ -176,9 +175,11 @@ export function createCoverGenerator({
     }
 
     // 前台请求直接脱离队列占位并进入共享 promise（不清除已有退避定时器，F03）
-    visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
-    imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
-    restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+    if (!scheduled) {
+      visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+      imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+      restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+    }
 
     const facts = factsOf(workId, pk);
     const artistId = facts?.artistId ?? null;
@@ -232,7 +233,7 @@ export function createCoverGenerator({
       if (inflight.has(key) || retryEntries.has(key)) continue;
       const site = siteOf(item);
       background.set(site, (background.get(site) ?? 0) + 1);
-      runSingle(item.workId, item.pageKey, poolTier, item.variant, { gatePort })
+      runSingle(item.workId, item.pageKey, poolTier, item.variant, { gatePort, scheduled: true })
         .catch(() => {})
         .finally(() => {
           background.set(site, background.get(site) - 1);
@@ -244,6 +245,10 @@ export function createCoverGenerator({
   async function getCover({ workId, pageKey = null, tier = 'preview', variant = 'sample' }) {
     const pk = normPageKey(pageKey);
     const running = inflight.get(keyOf(workId, pk, variant));
+    if (!running && tier === 'background' && cache.has(workId, pk, variant)) {
+      const cached = await readUsableCache(workId, pk, variant);
+      if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+    }
     if (!running && isImportPending()) {
       // PF-056：等待期先同步占位，避免缓存解码期间重复入队；命中后撤销占位。
       const key = keyOf(workId, pk, variant);

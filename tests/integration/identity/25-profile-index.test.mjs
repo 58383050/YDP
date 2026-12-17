@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixture } from './_startup-source-discovery-fixture.mjs';
 import { createProfileCache } from '../../../src/server/identity/profile-cache.js';
+import { firstPartySources } from '../../../src/server/platform/firstparty.js';
 import { DatabaseSync } from 'node:sqlite';
 import { A } from '../library/_fixture.js';
 import { writeBinding, unbindAccount } from '../../../src/server/identity/binding.js';
@@ -131,7 +132,7 @@ test('25 bound Y profile supplies the unique D link without requiring a Pixiv ac
   const id = app.repo.createArtist();
   writeBinding(app.repo, { artistId: id, platform: 'Y', accountUid: '10', displayName: 'Y' });
   await app.run(id);
-  assert.deepEqual(app.repo.listAccounts(id).map(row => row.account_uid), ['10', '20']);
+  assert.deepEqual(app.repo.listAccounts(id).map(row => row.account_uid), ['10', '20', 'test']);
 });
 
 test('25 historical #457 is filtered on both reads without rewriting storage', async context => {
@@ -170,8 +171,9 @@ for (const shared of [false, true]) test('25 paged Y alias links D through X, sh
   writeBinding(app.repo, { artistId, platform: 'P', accountUid: '91870725' });
   await app.run();
   assert.ok(pages.includes('/artist.json2'));
-  assert.deepEqual(fields, ['id,name,other_names,urls']);
-  assert.deepEqual(app.repo.listAccounts(artistId).map(row => row.platform).sort(), shared ? ['P', 'Y'] : ['D', 'P', 'Y']);
+  assert.deepEqual(fields, ['id,name,other_names,urls,url_string']);
+  assert.deepEqual(app.repo.listAccounts(artistId).map(row => row.platform).sort(),
+    [...firstPartySources, ...(shared ? ['P', 'Y'] : ['D', 'P', 'Y'])].sort());
   assert.equal(app.db.prepare("SELECT count(*) AS total FROM artist_profile_key WHERE kind='url' AND site='Y'").get().total, 14);
   assert.equal(app.db.prepare("SELECT count(DISTINCT lookup) AS total FROM artist_profile_key WHERE kind='url' AND site='Y'").get().total, 13);
 });

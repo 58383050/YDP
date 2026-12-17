@@ -34,6 +34,7 @@ test('215 port waiters follow real grants and timings exclude pending observatio
   assert.deepEqual(snapshot().map(v => v.queued), [1, 0]);
   assert.deepEqual(snapshot()[0].latency, { averageMs: 30, maxMs: 40 });
   assert.equal(snapshot()[1].latency, null);
+  clock.advance(1600);
   for (const slot of slots) slot.release();
   (await pending.wait).release();
   assert.equal(snapshot()[0].queued, 0);

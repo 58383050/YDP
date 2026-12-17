@@ -29,7 +29,7 @@ export function createGalleryBooruClient(origin, gallery) {
     const result = await fetchPosts({ tags: name, egress });
     if (!result.ok) return result;
     const work = result.works[0];
-    const artist = work?.artistTag === name && !/\s/.test(name) ? { id: name, name, urls: [profileLink(work.originUrl)] } : null;
+    const artist = work?.artistTag === name && !/\s/.test(name) ? { id: name, name, urls: [work.originUrl, profileLink(work.originUrl)] } : null;
     return { ok: true, artist };
   }
 

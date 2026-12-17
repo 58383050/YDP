@@ -8,6 +8,7 @@
 // 429 的 Retry-After 原样随观察结果携带（秒），由消费方交端口池登记 GM-196 冷却（不在此判定）。
 // egress 由调用方传入（refresh/记录获取面经端口池选定口；缺省直连）。
 
+import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
 import { galleryGet } from '../http-get.js';
 import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 import { pixivUserVerdict } from '../pixiv-user-verdict.js';
@@ -149,10 +150,13 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery, req
         headers: res.headers,
       });
       if (verdict.verdict === 'present') {
+        const { webpage, social, comment, commentHtml } = res.body;
+        const urls = recordUrlsOf([webpage, ...Object.values(social ?? {}),
+          ...externalLinksOfHtml(commentHtml), ...(comment?.match?.(/https?:\/\/[^\s<>"']+/gi) ?? [])]);
         return {
           ok: true,
           outcome: res.outcome,
-          user: { uid: String(uid), name: String(res.body?.name ?? '') },
+          user: { uid: String(uid), name: String(res.body?.name ?? ''), ...(urls.length && { urls }) },
         };
       }
       if (verdict.reason === 'pixiv_missing_user') return { ok: false, outcome: 'user_missing', user: null };

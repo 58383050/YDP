@@ -5,6 +5,13 @@ import { listenFree } from '../_listen.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
 
+test('221 dashboard history is opt-in', async () => {
+  const routes = createCrawlRoutes({ observer: { portsView: ({ eventPorts }) => eventPorts } });
+  const route = routes.find(row => row.path === '/api/dashboard/ports');
+  assert.deepEqual(await route.handler(), new Set());
+  assert.deepEqual(await route.handler({ req: { headers: { 'x-event-ports': '7897' } } }), new Set([7897]));
+});
+
 test('221 port dashboard transfers full event history with negotiated compression', async context => {
   const events = Array.from({ length: 3000 }, (_, ts) => ({ ts, outcome: 'ok' }));
   const routes = createCrawlRoutes({ observer: { portsView: () => ({ events }) } });

@@ -23,11 +23,11 @@ test('B04-R4 抓取轮次后台任务经池以 background tier 共存；被压�
 
   // ① 共存：3 个 background 抓取轮次任务各取得一份池位（tier='background' 合法、经同一池仲裁）。
   const inFlight = [];
-  for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     const g = await pool.acquire(backgroundRoundTask()).wait;
     assert.equal(g.port, port);
     inFlight.push(g);
-    clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
+    if (i < 2) clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   }
 
   // ② 被压留置：第 4 个后台任务无可用槽 → 入队，wait 不兑现、不被拒绝/丢失/改判失败。
@@ -40,6 +40,7 @@ test('B04-R4 抓取轮次后台任务经池以 background tier 共存；被压�
   assert.equal(rejected, false, 'B04-R4：留置任务未被改判失败或丢弃');
 
   // ③ 空档继续：释放一个在途槽 → 唯一新释放槽经仲裁授予留置任务（不丢失、空档继续）。
+  clock.advance(LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS);
   inFlight[0].release();
   const granted = await pressed.wait;
   assert.equal(granted.port, port, 'B04-R4：被压后台任务在空档继续，未丢失');
