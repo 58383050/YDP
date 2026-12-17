@@ -45,7 +45,8 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     getCandidate,
     listArtistCandidates,
     pendingArtistIds() {
-      return new Set(all("SELECT DISTINCT artist_id FROM binding_candidate WHERE status = 'pending'")
+      return new Set(all(`SELECT DISTINCT artist_id FROM binding_candidate WHERE status = 'pending'
+        ORDER BY artist_id IN artist_selection DESC, artist_id`)
         .map(row => row.artist_id));
     },
     // R06：复合写入的原子边界，复用 db.js 的唯一 withTransaction 实现。

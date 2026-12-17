@@ -105,7 +105,8 @@ function nativeClock(route, binary) {
 
 async function observedGet(url, options) {
   const route = options?.egress;
-  const clock = !options?.gallerySource && nativeClock(route, options?.binary);
+  if (options?.gallerySource) return request(url, options);
+  const clock = nativeClock(route, options?.binary);
   if (clock) {
     try {
       await clock.worker().permit();
@@ -153,7 +154,7 @@ async function request(url, {
         const route = egress ? { egress } : environmentEgress(new URL(url));
         if (route?.configurationError) throw Object.assign(new Error('invalid proxy'), { code: 'INVALID_PROXY' });
         const proxy = route?.egress && route.egress.kind !== 'direct' ? proxyUrlOf(route.egress) : undefined;
-        res = await galleryResponse(gallerySource, url, { proxy, headers, binary, timeoutMs, includeSessionAccountUid, auth });
+        res = await galleryResponse(gallerySource, url, { proxy, headers, binary, timeoutMs, includeSessionAccountUid, auth }, egress);
       } else if (dispatcher) {
         res = await undiciFetch(url, { ...options, dispatcher });
       } else {

@@ -4,6 +4,7 @@
 // 站点事实取 source_adapter.target_domain，内容回链取 origin_url——两个事实互不顶替。
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
+import { createMetadata } from '../../../src/server/platform/works/metadata.js';
 
 let env;
 let ids;
@@ -11,6 +12,8 @@ let ids;
 test.beforeAll(async () => {
   env = await startWaterfallEnv();
   ids = await seedWaterfall(env); // 标签：touhou（有译名）／hakurei_reimu（有译名）／tag_0（无译名）
+  const tagTypes = { touhou: 'copyright', hakurei_reimu: 'character', tag_0: 'circle' };
+  createMetadata(env.db).applyVisit({ workId: ids.workIds[0], source: 'Y', tags: Object.keys(tagTypes), tagTypes });
 });
 
 test.afterAll(async () => {
@@ -34,19 +37,15 @@ async function openFirstPreview(page) {
 test('41 保留原文：原文恒显，译名并列在同一展示位（不被译名覆盖）', async ({ page }) => {
   await openFirstPreview(page);
 
-  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('touhou [ 东方 ]');
-  await expect(page.getByTestId('preview-tag-hakurei_reimu')).toHaveText('hakurei_reimu [ 博丽灵梦 ]');
-  // 译名不是替代：按钮文本以原文开头
-  expect((await page.getByTestId('preview-tag-touhou').textContent()).trim().startsWith('touhou')).toBe(true);
+  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('[ 版权 ] touhou [ 东方 ]');
+  await expect(page.getByTestId('preview-tag-hakurei_reimu')).toHaveText('[ 角色 ] hakurei_reimu [ 博丽灵梦 ]');
   // 只读：标签区没有输入/编辑构件（只译标签，不提供编辑面）
   expect(await page.locator('[data-testid="preview-tags"] input, [data-testid="preview-tags"] textarea').count()).toBe(0);
 });
 
 test('41/B05-R3 未映射或取表失败只显原文：不伪造译名', async ({ page }) => {
   await openFirstPreview(page);
-  // tag_0 不在只读表内 → 只显原文，不出现空方括号
-  await expect(page.getByTestId('preview-tag-tag_0')).toHaveText('tag_0');
-  expect((await page.getByTestId('preview-tag-tag_0').textContent()).trim().includes('[')).toBe(false);
+  await expect(page.getByTestId('preview-tag-tag_0')).toHaveText('[ 社团 ] tag_0');
 });
 
 test('41/B05-R3 选文不跳变：选中标签文本不被重渲染替换', async ({ page }) => {
@@ -86,7 +85,7 @@ test('41/B05-R3 迟到译表不改写已选文本：挂起取表→交互边界�
   await item.getByTestId('card-cover').click();
   await expect(page.getByTestId('preview-tags')).toBeVisible();
   // 首帧即含译名（译表已在挂载前就位，不存在挂载后再换表）
-  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('touhou [ 东方 ]');
+  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('[ 版权 ] touhou [ 东方 ]');
   const read = () =>
     page.getByTestId('preview-tag-touhou').evaluate((el) => {
       const range = document.createRange();
@@ -97,7 +96,7 @@ test('41/B05-R3 迟到译表不改写已选文本：挂起取表→交互边界�
       return { text: el.textContent.trim(), selected: sel.toString() };
     });
   const before = await read();
-  expect(before).toEqual({ text: 'touhou [ 东方 ]', selected: 'touhou [ 东方 ]' });
+  expect(before).toEqual({ text: '[ 版权 ] touhou [ 东方 ]', selected: '[ 版权 ] touhou [ 东方 ]' });
   await page.waitForTimeout(300);
   const after = await page.getByTestId('preview-tag-touhou').evaluate((el) => ({
     text: el.textContent.trim(),
@@ -123,7 +122,7 @@ test('41/B05-R3 取表失败不永久等待：可交互、原文如实显示、�
   await expect(item).toBeVisible();
   await item.getByTestId('card-cover').click();
   await expect(page.getByTestId('preview-tags')).toBeVisible();
-  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('touhou'); // 不伪造译名
+  await expect(page.getByTestId('preview-tag-touhou')).toHaveText('[ 版权 ] touhou'); // 不伪造译名
   await page.getByTestId('preview-tag-touhou').click();
   expect(await page.evaluate(() => window.__opens)).toEqual([
     ['https://yande.re/post?tags=touhou', '_blank', 'noopener'],
@@ -209,7 +208,7 @@ test('5 R-15 opens a Pixiv tag in a new tab with an encoded path', async ({ page
     const round = pixiv.seed.round();
     const tag = '極上の乳 / test';
     const workId = pixiv.seed.work({
-      source: 'P', sourcePid: '9004', tags: [tag], postedAt: 1700000000000,
+      source: 'P', sourcePid: '9004', tags: { tags: [tag], types: { [tag]: 'character' } }, postedAt: 1700000000000,
       pages: [{ pageKey: 'p0', resolution: '800x600' }],
     });
     pixiv.seed.release({ roundId: round.id, artistId, source: 'P', workId });

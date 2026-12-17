@@ -6,7 +6,7 @@
 import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
-import { workIdOf } from './booru-work-id.js';
+import { postFamily, workIdOf } from './booru-work-id.js';
 import { artistLookup, artistRecord } from './booru-artist.js';
 import { booruArtistUrl, isYandeArtistWiki } from '../profile.js';
 
@@ -141,6 +141,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
             ?? '';
           return {
             sourcePid: sourcePid ?? '',
+            ...postFamily(post),
             artistTag,
             contentKey: post.md5 ?? null,
             originUrl: post.source ?? null,

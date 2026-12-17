@@ -2,6 +2,7 @@ import { createDiscoveryRequests } from './discovery-requests.js';
 import { finishProfileLinks } from './firstparty-discovery.js';
 import { prepareProfiles } from './profile-discovery.js';
 import { createSiteQueue } from '../platform/site-queue.js';
+import { selectedFirst } from '../platform/artist-priority.js';
 import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks, danbooruBacklinks } from './cross-source-evidence.js';
@@ -244,13 +245,12 @@ export async function discoverPendingIdentities(options) {
 
 async function discover(options, releases) {
   const { identityRepo, libraryRepo, searchYandeImages, indexed, artistId, readLocalImage, publish } = options;
-  const directQueue = createSiteQueue();
+  const directQueue = createSiteQueue(1, identityRepo.listSelection);
+  const prioritize = rows => selectedFirst(rows, row => row.id, identityRepo.listSelection());
   const profiles = await prepareProfiles(options);
   const requests = createDiscoveryRequests({ ...options,
     readArtistLinks: record => profiles?.read(record) ?? options.readArtistLinks(record),
   });
-  // 先复核已有待办，避免无关画师的大批回链或站点退避在每次重启时都排在它们前面。
-  // 这里只决定顺序，仲裁仍在事务内重新读取候选和人工决定。
   const queued = artistId === undefined ? identityRepo.pendingArtistIds() : new Set();
   console.log(`startup identity discovery started pending=${queued.size}`);
   // 两段共用同轮请求缓存。完整发现只在其余内容键核实后取样。
@@ -260,7 +260,7 @@ async function discover(options, releases) {
   async function prepareFull() {
     if (indexed && !await indexed.ready) return [];
     const pending = [];
-    const artists = artistId === undefined ? identityRepo.listArtists() : [{ id: artistId }];
+    const artists = artistId === undefined ? prioritize(identityRepo.listArtists()) : [{ id: artistId }];
     for (const { id } of artists) {
       const lifetime = identityRepo.getArtistLifetime(id);
       const pendingRows = queued.has(id)
@@ -282,10 +282,10 @@ async function discover(options, releases) {
         && works.get('P')?.samples.length >= WORKS_PER_SOURCE);
       for (const artist of initial) artist.pixivFirst = true;
     }
-    return pending;
+    return prioritize(pending);
   }
 
-  const early = Map.groupBy(direct, artist => artist.works.keys().next().value);
+  const early = Map.groupBy(prioritize(direct), artist => artist.works.keys().next().value);
   const fronts = new Map();
   for (const artists of early.values()) {
     const round = runRound(artists, -1, direct);
@@ -305,7 +305,7 @@ async function discover(options, releases) {
       const isCurrent = () => identityRepo.getArtistLifetime(id) === lifetime;
       if (!isCurrent()) return;
       const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
-        findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent);
+        findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent, id);
       profiles?.match(artist);
       const pendingSources = new Set(identityRepo.listArtistCandidates(id)
         .filter(row => row.status === 'pending').map(row => row.platform));
@@ -399,7 +399,7 @@ async function discover(options, releases) {
     }
     const results = await Promise.allSettled(pending.map(async (artist, index) => {
       const site = artist.works.keys().next().value;
-      if (artist.directOnly) return directQueue(site, () => visit(artist, index, phase));
+      if (artist.directOnly) return directQueue(site, () => visit(artist, index, phase), artist.id);
       if (artist.pixivFirst) {
         await visit({ ...artist, directOnly: true, pixivOnly: true }, index, -1);
       }

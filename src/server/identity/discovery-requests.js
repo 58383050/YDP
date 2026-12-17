@@ -3,7 +3,7 @@ import { createSiteQueue } from '../platform/site-queue.js';
 // One discovery run shares verified work evidence. Each artist waits only for
 // its own failed sources. A source timer expires independently of the others.
 export function createDiscoveryRequests(options) {
-  const enqueue = createSiteQueue();
+  const enqueue = createSiteQueue(1, options.identityRepo?.listSelection);
   const completed = new Map();
   const failures = new Map();
   const timers = new Map();
@@ -19,7 +19,7 @@ export function createDiscoveryRequests(options) {
     return timers.get(site);
   }
 
-  return (batchCount, isCurrent) => {
+  return (batchCount, isCurrent, artistId) => {
     const authors = new Map();
     const pixivChecks = new Map();
     const retry = new Set();
@@ -28,7 +28,7 @@ export function createDiscoveryRequests(options) {
       const result = await run();
       if (result.retry) retry.add(site);
       return result;
-    });
+    }, artistId);
     // 同一画师的不同站点记录可指向同一账号或短链。只在本次 visit 内共享，
     // 后续重试重新经过队列和授权检查。P 队列串行，读写缓存均在出队时进行。
     function checkPixiv(key, run) {

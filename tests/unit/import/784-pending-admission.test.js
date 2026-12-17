@@ -23,7 +23,6 @@ test('crawl and rescan stop before claim and leave failed work in its existing s
     scheduler: { claimNext: () => { calls.push('increment'); return null; } },
     repository: {
       listTasksByStatus: () => { calls.push('increment-retry'); return []; },
-      countActiveIncrementalTasks: () => 0,
       claimNextRescan: () => { calls.push('rescan'); return null; },
       listActiveRounds: () => [],
       listPublishableRounds: () => [],

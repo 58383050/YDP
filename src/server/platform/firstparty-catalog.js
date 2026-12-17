@@ -90,6 +90,7 @@ async function readWorks(source, request, rows) {
     const date = Date.parse(row.date ?? row.status?.date);
     const tags = row.tags ?? row.hashtags;
     works.set(sourcePid, {sourcePid, accountUid, artistName: String(name ?? '').trim() || accountUid,
+      ...(/^[1-9]\d*$/.test(row.count) && { imageCount: Number(row.count) }),
       originUrl: work.url, fileUrl: row.file_url, extension, width: size.width, height: size.height,
       galleryName: row.galleryName,
       postedAt: Number.isFinite(date) ? date : null,

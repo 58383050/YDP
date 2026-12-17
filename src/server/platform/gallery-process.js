@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { requestClock } from './request-lanes.js';
 import { spawn } from 'node:child_process';
-import { createInterface } from 'node:readline';
+import { galleryFrames } from './gallery-frames.js';
 import { fileURLToPath } from 'node:url';
 
 const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
@@ -17,11 +17,11 @@ export function retireGalleryProxy(proxy) {
   }
 }
 
-export async function galleryResponse(platform, url, options) {
+export async function galleryResponse(platform, url, options, observation) {
   const query = { ...options, transport: true, platform, url };
-  const [result] = await Array.fromAsync(extractGallery(query));
+  const [result] = await Array.fromAsync(extractGallery(query, observation));
   const { status, headers, body, sessionAccountUid } = result;
-  const response = new Response([204, 205, 304].includes(status) ? null : Buffer.from(body, 'base64'), { status, headers });
+  const response = new Response([204, 205, 304].includes(status) ? null : body, { status, headers });
   return {
     url: result.url, status, sessionAccountUid, ok: response.ok, headers: response.headers,
     body: response.body, text: () => response.text(), arrayBuffer: () => response.arrayBuffer(),
@@ -32,18 +32,16 @@ function openWorker(python, key, proxy) {
   const child = spawn(python, ['-B', '-u', worker, ...(key ? ['--session'] : [])], {
     windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
   });
-  const lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
   const closed = new Promise(resolve => {
     child.once('error', () => resolve(-1));
     child.once('close', resolve);
   });
-  const session = { child, key, proxy, closed, retireAt: Date.now() + catalogDeadline, iterator: lines[Symbol.asyncIterator]() };
+  const session = { child, key, proxy, closed, retireAt: Date.now() + catalogDeadline, iterator: galleryFrames(child.stdout) };
   if (key) sessions.add(session);
   child.stdin.on('error', () => child.kill());
   closed.then(() => {
     clearTimeout(session.expiry);
     sessions.delete(session);
-    lines.close();
   });
   return session;
 }
@@ -106,7 +104,7 @@ export async function* extractGallery(query, { recorder, port } = {}) {
       if (expired) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
       if (line.done) break;
       if (completed) throw new Error('gallery_trailing_data');
-      const row = JSON.parse(line.value);
+      const row = line.value;
       if (row === null) {
         completed = true;
         if (key) return;

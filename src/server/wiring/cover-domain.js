@@ -6,6 +6,7 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
 
 export function createCoverWiring({
+  listSelection,
   dataDir,
   db,
   waterfallDomain,
@@ -18,6 +19,7 @@ export function createCoverWiring({
 }) {
   const cache = createCoverCache({ dataDir });
   const generator = createCoverGenerator({
+    listSelection,
     cache,
     factsOf: (workId, pageKey) => waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true }),
     priority: createPriorityResolver(db),

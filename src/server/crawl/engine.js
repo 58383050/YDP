@@ -240,8 +240,8 @@ export function createEngine({
       // 无阶段（意外）错误不臆造类型，以 null 表示未知（failureLabel→「未知」），
       // 不把任意异常一律标 crawl、不按 reason 字符串判别。
       scheduler.failRetryable(task, String(err?.message ?? err), err?.failureStage ?? null, activeSource);
-      return;
     }
+    if (round.kind === 'incremental') await enqueueRescan(task.artist_id);
   }
 
   const runTasks = createTaskDrain({
@@ -252,11 +252,11 @@ export function createEngine({
   });
 
   // 626/631 FIFO 认领；不同站点直接进入各自的目录队列。每项结清后独立重试一次。
-  async function enqueueRescan() {
-    if (isImportPending() || repository.countActiveIncrementalTasks() > 0) return;
+  async function enqueueRescan(artistId) {
+    if (isImportPending()) return;
     const jobs = [];
     for (;;) {
-      const entry = repository.claimNextRescan();
+      const entry = repository.claimNextRescan(artistId);
       if (!entry) break;
       jobs.push(runEntry(entry));
     }
@@ -267,7 +267,7 @@ export function createEngine({
     for (let attempt = 0; ; attempt++) {
       await executeRescanEntry(entry);
       if (repository.getRescan(entry.id).status !== 'failed_retryable') break;
-      if (attempt || isImportPending() || repository.countActiveIncrementalTasks()) {
+      if (attempt || isImportPending()) {
         repository.updateRescan(entry.id, { status: 'queued' });
         break;
       }

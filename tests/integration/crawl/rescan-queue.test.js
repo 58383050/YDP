@@ -93,31 +93,27 @@ test('627 负向：已确认排队无取消入口——路由枚举 0 命中，c
   assert.equal(queue.submit(7).entry.status, 'queued');
 });
 
-// 626 用例名与实产对齐（整改 r1/B3）：「增量完成后自动执行重扫」的 kick 触发由调用方
-// （组合根）负责，M1 未接组合根——本用例以显式 enqueueRescan() 模拟每次 kick，
-// 断言两个语义：增量进行中不启动；被 kick 时按队列执行。
-test('626 增量进行中不启动重扫；完成后由调用方 kick 才按队列执行（kick 接线 M1 未接组合根）', async (t) => {
+test('626 同画师增量结束后才建立独立全量重扫轮', async (t) => {
   const crawl = setupCrawl(t);
   const engine = createTestEngine(crawl, {
     accountsOf: (artistId) => [{ platform: 'Y', accountUid: `u${artistId}`, firstFullDone: 1 }],
     fetchRecords: async (platform, uid) => (uid === 'u9' ? [yRecord(90)] : [yRecord(10)]),
   });
-  // 增量轮进行中（画师 1 任务排队即视为已启动的常规增量）
   const round = crawl.rounds.ensureStartupRound();
-  crawl.scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
+  crawl.scheduler.ensureTask({ roundId: round.id, artistId: 9, scope: 'incremental' });
   const { entry } = crawl.queue.submit(9);
   await engine.enqueueRescan();
   assert.equal(crawl.repository.getRescan(entry.id).status, 'queued', '增量完成前重扫不启动');
   assert.equal(crawl.repository.listRescanByStatus(['running', 'done']).length, 0);
   // 常规增量完成 → 重扫按队列执行
-  const task = crawl.repository.findActiveTaskByArtist(1);
+  const task = crawl.repository.findActiveTaskByArtist(9);
   crawl.scheduler.complete(task.id);
   crawl.rounds.closeIfIdle(round.id);
   await engine.enqueueRescan();
   assert.equal(crawl.repository.getRescan(entry.id).status, 'done', '增量完成后执行');
   const rescanRounds = crawl.db.prepare("SELECT * FROM crawl_round WHERE kind = 'full-rescan'").all();
   assert.equal(rescanRounds.length, 1);
-  assert.equal(crawl.db.prepare("SELECT status FROM crawl_task WHERE artist_id = 9").get().status, 'done');
+  assert.equal(crawl.repository.listTasksByRound(rescanRounds[0].id)[0].scope, 'full_history');
 });
 
 test('631 多画师乱序提交按确认提交先后 FIFO 执行，重启继续保留队列顺序', async (t) => {

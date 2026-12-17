@@ -149,6 +149,7 @@ export function createRoutes(services, hooks) {
   const detailQueue = createDetailQueue({ fetchDetail: previewCache.get });
   const cover = dataDir
     ? createCoverWiring({
+        listSelection: repo.listSelection,
         dataDir,
         db,
         waterfallDomain,

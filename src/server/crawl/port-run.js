@@ -50,8 +50,10 @@ export function createPortRun(repository, runStart) {
     latest.set(port, row);
     if (nodeRef != null) lastNodes.set(port, nodeRef);
     if (kind === 'exit-check') {
-      if (verified && exitIp) exits.set(port, { ip: exitIp, at: ts });
-      else exits.delete(port);
+      if (verified && exitIp) {
+        exits.set(port, { ip: exitIp, at: ts });
+        conflicts.delete(port);
+      } else exits.delete(port);
       if (ts >= runStart) nodes.set(port, nodeRef);
     }
     if (!verified && exitIp && detail.conflictWith != null) conflicts.set(port, row);

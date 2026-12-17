@@ -60,7 +60,7 @@ test('762 手动导出排除凭据/缓存/日志/偏好且不读原图目录，�
   assert.equal(bkp.prepare('SELECT COUNT(*) AS n FROM log_entry').get().n, 0);
 
   // F03：含凭据的原始 migration 快照禁止通过导出下载端点与前端导出按钮下载
-  const migSnap = snapshotBeforeMigration({ db, backupDir, now: () => 1_700_000_005_000 });
+  const migSnap = await snapshotBeforeMigration({ db, backupDir, now: () => 1_700_000_005_000 });
   const migDlRes = await fetch(`${base}/api/backup/file/${encodeURIComponent(path.basename(migSnap.file))}`);
   assert.equal(migDlRes.status, 403);
   const migErr = await migDlRes.json();

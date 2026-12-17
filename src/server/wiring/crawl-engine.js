@@ -66,6 +66,6 @@ export function createCrawlEngineWiring({
     return engine.onCoverReady(detail).catch((error) => console.error('crawl cover recovery failed', error));
   }
 
-  const runTasks = () => engine.runTasks().then(pump);
+  const runTasks = () => Promise.all([engine.runTasks(), pump()]);
   return { engine, rescanQueue, runTasks, onCoverReady };
 }

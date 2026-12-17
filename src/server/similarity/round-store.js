@@ -171,7 +171,8 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
       }
       return all(
         `SELECT id, artist_id AS artistId, related_round_id AS relatedRoundId
-           FROM similarity_round WHERE status = 'running' ${scope.join(' ')} ORDER BY id`,
+           FROM similarity_round WHERE status = 'running' ${scope.join(' ')}
+           ORDER BY artist_id IN artist_selection DESC, id`,
         ...args,
       );
     },

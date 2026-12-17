@@ -22,6 +22,7 @@ import { createAvailability } from './availability.js';
 export function createAdmission(db) {
   const versions = createVersions(db);
   const availability = createAvailability(db);
+  const updateFamily = db.prepare(`UPDATE work_source SET parent_id = ?, has_children = ?, image_count = ? WHERE id = ?`);
   const insertLink = withTransaction(db, () => {
     const indexed = db.prepare(`SELECT 1 FROM sqlite_temp_master WHERE name='pixiv_work'`).get();
     if (!indexed) db.exec('CREATE TEMP TABLE pixiv_work (pid TEXT PRIMARY KEY, work_id INTEGER NOT NULL)');
@@ -118,6 +119,12 @@ export function createAdmission(db) {
       const pid = record.source === 'P' ? record.sourcePid : link?.sourcePid ?? null;
       const entry = existing ? { workId: existing.work_id, workSourceId: existing.id } : register(record, pid, now);
       const { workId, workSourceId } = entry;
+      const { parent_id: oldParent = null, has_children: oldChildren = null, image_count: oldCount = null } = existing ?? {};
+      const { parentId: parent = oldParent, imageCount: count = oldCount } = record;
+      const children = record.hasChildren === undefined ? oldChildren : Number(record.hasChildren);
+      if (parent !== oldParent || children !== oldChildren || count !== oldCount) {
+        updateFamily.run(parent, children, count, workSourceId);
+      }
       if (record.pagesPending) {
         return { result: 'work_linked_page_pending', workId, workSourceId, versionIds: [] };
       }

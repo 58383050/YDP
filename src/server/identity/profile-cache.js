@@ -1,3 +1,4 @@
+import { createProfileTags } from './profile-tags.js';
 import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { withTransaction } from '../db.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
@@ -149,24 +150,24 @@ function openIndex(db) {
         progress();
       }
       let cursor = previous?.cursor ?? '1';
-      const tags = galleryBooruOrigin(site) && db.prepare(`SELECT id,name FROM artist_name
-        WHERE id>=? AND is_falsified=0 ORDER BY id LIMIT 1`);
+      const tags = galleryBooruOrigin(site) ? createProfileTags(db, site) : null;
       const danbooru = site === 'D';
       const limit = danbooru ? 200 : 25;
       for (let count = 0; count < pages; count++) {
         if (signal?.aborted) return;
         const endpoint = danbooru ? '/artists.json?only=id,name,other_names,urls,url_string&search[is_deleted]=false&' : '/artist.json?';
+        const candidate = tags?.next(cursor);
         const failed = reason => {
-          db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, cursor, reason, Date.now());
-          console.warn('artist profile refresh failed', site, cursor, reason);
+          const position = candidate ? String(candidate.id) : cursor;
+          db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, position, reason, Date.now());
+          console.warn('artist profile refresh failed', site, position, reason);
         };
-        const candidate = tags && tags.get(cursor);
         const path = tags ? candidate && normalize(candidate.name)
           : endpoint + 'limit=' + limit + '&page=' + cursor;
         const rows = path ? await requestPage(request, site, path, signal, wait, failed) : [];
         if (!rows || signal?.aborted) return;
         const done = tags ? !candidate : rows.length < limit;
-        const next = done ? null : tags ? String(candidate.id + 1) : danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
+        const next = done ? null : tags ? candidate.next : danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
           : String(Number(cursor) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
         const added = withTransaction(db, () => {
@@ -178,6 +179,7 @@ function openIndex(db) {
             for (const key of keysOf(row)) fresh += insert.run(...id, ...key).changes;
           }
           if (!tags && !done && !fresh) return false;
+          tags?.commit(candidate);
           db.prepare('DELETE FROM artist_profile_error WHERE site=?').run(site);
           db.prepare('INSERT OR REPLACE INTO artist_profile_sync VALUES (?,?,?,?)')
             .run(site, generation + Number(done), next, done ? Date.now() : 0);

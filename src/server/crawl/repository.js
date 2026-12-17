@@ -120,12 +120,6 @@ export function createCrawlRepository(db) {
       return one(`SELECT EXISTS(SELECT 1 FROM crawl_task WHERE status = 'running')
         OR EXISTS(SELECT 1 FROM rescan_queue WHERE status = 'running') AS busy`).busy === 1;
     },
-    countActiveIncrementalTasks() {
-      return one(
-        `SELECT COUNT(*) AS n FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
-          WHERE t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental' AND r.status != 'closed'`,
-      ).n;
-    },
     // 638：旧轮有失败残留（待发布/候选未清）时不关闭——不谎报整轮完成。
     countPendingWorks(roundId) {
       return one(
@@ -183,9 +177,10 @@ export function createCrawlRepository(db) {
       return all(`SELECT id, artist_id, tier, scope, progress_json FROM crawl_task
         WHERE id > ? AND tier = ? AND status IN ('queued','yielding') ORDER BY id LIMIT ?`, after, tier, limit);
     },
-    listTasksByStatus(statuses) {
+    listTasksByStatus(statuses, { excludeRescans = false } = {}) {
       const marks = statuses.map(() => '?').join(', ');
-      return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ORDER BY id`, ...statuses);
+      const filter = excludeRescans ? 'AND round_id NOT IN (SELECT round_id FROM rescan_execution_round)' : '';
+      return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ${filter} ORDER BY id`, ...statuses);
     },
     // 131/132/260 默认任务清单 + 259 页事实时序：按任务列举全部任务，不按状态全集枚举
     // （status 全集只在 010_crawl.sql 的 CHECK 约束一处维护，第 5 项单一表示）。
@@ -356,10 +351,14 @@ export function createCrawlRepository(db) {
         return { entry: this.getRescan(Number(info.lastInsertRowid)), merged: false };
       });
     },
-    // 631：FIFO——id 序＝确认提交先后；认领即置 running（627 防重复执行：running 不再被认领）。
-    claimNextRescan() {
+    claimNextRescan(artistId) {
       return withTransaction(db, () => {
-        const entry = one("SELECT * FROM rescan_queue WHERE status = 'queued' ORDER BY id LIMIT 1");
+        const artist = artistId == null ? [] : [artistId];
+        const entry = one(`SELECT * FROM rescan_queue q WHERE q.status = 'queued'
+          ${artist.length ? 'AND q.artist_id = ?' : ''}
+          AND NOT EXISTS (SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
+            WHERE t.artist_id = q.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental')
+          ORDER BY q.artist_id IN artist_selection DESC, q.id LIMIT 1`, ...artist);
         if (!entry) return null;
         run("UPDATE rescan_queue SET status = 'running', updated_at = ? WHERE id = ?", Date.now(), entry.id);
         return this.getRescan(entry.id);

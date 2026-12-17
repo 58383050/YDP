@@ -53,7 +53,7 @@ import { discoverPendingArtists } from './wiring/startup-identity.js';
 import { admitJxlDecoder } from './image/jxl-decoder.js';
 
 const config = loadConfig();
-const boot = bootstrapDatabase({ config });
+const boot = await bootstrapDatabase({ config });
 // JXL 是正式支持格式（seq 80）：桌面入口与 npm start 共用同一真实解码准入，
 // 缺失时不进入正常运行态（不监听、不发就绪地址）；恢复模式只做备份恢复，不在此列。
 if (boot.mode !== 'recovery') {

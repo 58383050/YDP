@@ -13,8 +13,9 @@ const reply = rows => ({ status: 200, body: JSON.stringify(rows) });
 test('25 D G R34 first committed page is searchable by name and account before completion', async context => {
   const db = new DatabaseSync(':memory:');
   context.after(() => db.close());
-  db.exec(`CREATE TABLE artist_name(id INTEGER, name TEXT, is_falsified INTEGER);
-    INSERT INTO artist_name VALUES (1,'early',0),(2,'late',0)`);
+  db.exec(`CREATE TABLE artist_selection(artist_id INTEGER PRIMARY KEY);
+    CREATE TABLE artist_name(id INTEGER, artist_id INTEGER, name TEXT, is_falsified INTEGER);
+    INSERT INTO artist_name VALUES (1,1,'early',0),(2,2,'late',0)`);
   const request = Object.assign(site => reply(site === 'D' ? page : [{ id: 'early', ...target }]), { sites: ['D','G','R34'] });
   const reader = await createProfileCache(db)(request, 1, null, { currentOnly: true });
   const rows = reader.byName('early');

@@ -35,6 +35,7 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
     }).map((entry) => entry.card);
     return ordered.map((card) => ({
       ...card,
+      ...(card.tagSource && card.tagSource !== card.displaySource && { tagOrigin: siteOriginOf(card.tagSource) }),
       sources: card.sources.map((row) => ({ ...row, siteOrigin: siteOriginOf(row.source) })),
     }));
   }

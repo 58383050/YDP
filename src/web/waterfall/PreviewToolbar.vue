@@ -1,6 +1,6 @@
 <template>
   <!-- B05 M4 详情工具条（方案 §4.1／§5.4；B05-R3 seq 41/51/1040）：标签区（原文＋译文）、作品 ID
-       链接、原站链接、缩放四档/旋转/退出放大/关闭、下载悬停菜单、序号指示。
+       链接、原站链接、缩放四档/旋转/退出放大/关闭、下载悬停菜单、来源页码。
        **本文件不拼 URL、不读 origin_url**：三类外链分别取自 external-links 的 openTagPage／
        openPostPage／openSourceWork（href 为 null 时不渲染可点元素）。类名分母件 L66
        （.img-detail-toolbar／.img-detail-tags／.img_detail_tag／.img_detail_btn_color）。 -->
@@ -16,9 +16,9 @@
         <time v-if="postedDate" :datetime="postedDate.toISOString()">{{ postedDate.toLocaleString() }}</time>
         <template v-else>上传时间未知</template>
       </span>
+      <span v-if="postPage" class="pt_chip" data-testid="preview-post-page">{{ postPage.position }} / {{ postPage.total }}</span>
     </div>
     <div class="img-detail-toolbar">
-      <span class="pt_index" data-testid="preview-index">{{ index + 1 }} / {{ total }}</span>
       <button
         v-for="mode in modes"
         :key="mode"
@@ -54,7 +54,7 @@
     </div>
     <div v-if="profiles.length || tagRows.length" class="img-detail-tags" data-testid="preview-tags">
       <a v-for="link in profiles" :key="link.href" class="img_detail_tag tag_type_artist" data-testid="preview-artist" :href="link.href"
-        :title="link.title" target="_blank" rel="noopener" @click.stop>{{ link.name }}</a>
+        :title="link.title" target="_blank" rel="noopener" @click.stop>[ 画师 ] {{ link.name }}</a>
       <button
         v-for="row in tagRows"
         :key="row.tag"
@@ -64,7 +64,7 @@
         :data-testid="'preview-tag-' + row.tag"
         @click.stop="onTag(row.tag)"
       >
-        {{ row.tag }}<template v-if="row.cn"> [ {{ row.cn }} ]</template>
+        [ {{ row.label }} ] {{ row.tag }}<template v-if="row.cn"> [ {{ row.cn }} ]</template>
       </button>
     </div>
   </div>
@@ -81,7 +81,8 @@ import { downloadIcon, tableSplitIcon } from '../material-icons.js';
 
 const MODE_LABEL = { FitToPage: '适应页面', FitToWidth: '适应宽度', FitToHeight: '适应高度' };
 // 冻结原件 getPostDetail 的 tagSortOrder（circle→artist→copyright→character→general）。
-const TAG_ORDER = ['circle', 'artist', 'copyright', 'character'];
+const TAG_LABEL = { circle: '社团', artist: '画师', copyright: '版权', character: '角色' };
+const TAG_ORDER = Object.keys(TAG_LABEL);
 
 const FIT_PAGE_ICON = 'M17 4H20C21.1 4 22 4.9 22 6V8H20V6H17V4M4 8V6H7V4H4C2.9 4 2 4.9 2 6V8H4M20 16V18H17V20H20C21.1 20 22 19.1 22 18V16H20M7 18H4V16H2V18C2 19.1 2.9 20 4 20H7V18M16 10V14H8V10H16M18 8H6V16H18V8Z';
 const ORIGINAL_ICON = 'M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22H20A2,2 0 0,0 22,20V12A10,10 0 0,0 12,2M13,7H11V11H7V13H11V17H13V13H17V11H13V7Z';
@@ -101,8 +102,6 @@ export default {
     card: { type: Object, required: true },
     artist: Object,
     zoomed: Boolean,
-    index: { type: Number, required: true },
-    total: { type: Number, required: true },
     currentMode: { type: String, required: true },
   },
   data() {
@@ -121,6 +120,9 @@ export default {
     sourcePid() {
       return displaySourceRow(this.card)?.sourcePid ?? '';
     },
+    postPage() {
+      return displaySourceRow(this.card)?.postPage;
+    },
     postedDate() {
       const postedAt = this.card.postedAt ?? displaySourceRow(this.card)?.postedAt;
       return postedAt == null ? null : new Date(postedAt);
@@ -129,15 +131,15 @@ export default {
       return postPageHref(this.card);
     },
     sourceHref() {
-      return sourceWorkHref(this.card);
+      const href = sourceWorkHref(this.card);
+      return this.card.displaySource === 'P' && href === this.postHref ? null : href;
     },
-    // 默认仅显示分类标签，省去与站点主页入口重名的画师。
     tagRows() {
       const types = this.card.tagTypes ?? {};
-      const names = new Set(this.profiles.map(profile => profile.name));
+      const showArtist = !this.profiles.length && (!this.card.tagSource || this.card.tagSource === this.card.displaySource);
       return (this.card.tags ?? [])
-        .filter(tag => TAG_ORDER.includes(types[tag]) && !(types[tag] === 'artist' && names.has(tag)))
-        .map(tag => ({ tag, cn: translate(tag), type: types[tag] }))
+        .filter(tag => TAG_ORDER.includes(types[tag]) && (types[tag] !== 'artist' || showArtist))
+        .map(tag => ({ tag, cn: translate(tag), type: types[tag], label: TAG_LABEL[types[tag]] }))
         .sort((a, b) => TAG_ORDER.indexOf(a.type) - TAG_ORDER.indexOf(b.type));
     },
   },
@@ -166,7 +168,7 @@ export default {
   display: grid;
   grid-template: auto 1fr / minmax(0, 1fr) auto;
   align-items: start;
-  gap: var(--pt-gap);
+  gap: 4px var(--pt-gap);
   padding: var(--pt-gap);
   pointer-events: none;
   color: var(--pt-text);
@@ -178,13 +180,16 @@ export default {
   flex-wrap: wrap;
   gap: 4px;
 }
+.pt_metadata {
+  column-gap: 0;
+}
+.pt_chip + .pt_chip {
+  margin-left: 4px;
+}
 .img-detail-toolbar {
+  grid-area: 1 / 2 / 3 / 3;
   justify-content: flex-end;
   pointer-events: auto;
-}
-.pt_index {
-  padding-inline: 4px;
-  font-size: 12px;
 }
 .pt_chip,
 .img-detail-toolbar ::v-deep .pt_btn,
@@ -232,7 +237,7 @@ export default {
   background: var(--tier-hover);
 }
 .img-detail-tags {
-  grid-column: 1 / -1;
+  grid-column: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -246,29 +251,30 @@ export default {
 .img_detail_tag {
   max-width: 100%;
   text-decoration: none;
-  color: var(--pt-tag-accent-text);
+  color: var(--pt-tag-text);
+  background: var(--pt-tag-bg);
   overflow-wrap: anywhere;
   text-align: left;
   cursor: pointer;
 }
 .img_detail_tag.tag_type_artist {
-  background: var(--pt-tag-artist-background);
+  color: var(--artist-tag-text);
+  background: var(--artist-tag-background);
 }
 .img_detail_tag.tag_type_copyright {
   background: var(--pt-tag-copyright-background);
+  color: var(--pt-tag-copyright-text);
 }
 .img_detail_tag.tag_type_character {
   background: var(--pt-tag-character-background);
-}
-.img_detail_tag.tag_type_circle {
-  background: var(--pt-tag-circle-background);
-}
-.img_detail_tag.tag_type_faults {
-  background: var(--pt-tag-faults-background);
+  color: var(--pt-tag-character-text);
 }
 @media (max-width: 600px) {
   .img_detail_btn_color {
     grid-template: auto auto 1fr / minmax(0, 1fr);
+  }
+  .img-detail-toolbar {
+    grid-area: 1 / 1;
   }
 }
 </style>

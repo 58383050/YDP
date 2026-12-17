@@ -180,6 +180,9 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return {
       source: platform,
       sourcePid: post.sourcePid,
+      ...(post.parentId !== undefined && { parentId: post.parentId }),
+      ...(post.hasChildren !== undefined && { hasChildren: post.hasChildren }),
+      ...(post.imageCount !== undefined && { imageCount: post.imageCount }),
       contentKey: post.contentKey ?? null,
       ...(post.tags === undefined ? {} : { tags: post.tags }),
       ...(post.tagTypes === undefined ? {} : { tagTypes: post.tagTypes }),

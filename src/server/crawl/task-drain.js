@@ -114,7 +114,7 @@ export function createTaskDrain({
           await new Promise(setImmediate);
           continue;
         }
-        const failed = repository.listTasksByStatus(['failed_retryable'])
+        const failed = repository.listTasksByStatus(['failed_retryable'], { excludeRescans: true })
           .filter(row => !retried.has(row.id) && !active.has(row.id));
         for (const row of failed) {
           retried.add(row.id);

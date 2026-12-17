@@ -9,7 +9,7 @@ import { statusBadge } from '../../../src/web/waterfall/download-badge.js';
 test('699/708 详情 2/3/4/5 发强制下载，开始下载提示恰好一秒，页码隔离', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const { methods } = loadSfc('waterfall/PreviewDialog.vue', {
-    PreviewToolbar: {}, PreviewImage: {}, downloadRequest, rotationOf: () => 90, ...actions,
+    PreviewToolbar: {}, PreviewImage: {}, VIcon: {}, downloadRequest, rotationOf: () => 90, ...actions,
   });
   const card = { workId: 907, pageKey: 'p1', relPath: '画师甲/907_p1.jpg' };
   const vm = { card };

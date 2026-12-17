@@ -19,6 +19,7 @@
 //   admission 上游拦截，B04，本批不建钩子）；不重下原图（页列表 JSON 除外，无字节传输）。
 
 import { runObserved } from './request-chain.js';
+import { takePreferred } from './artist-priority.js';
 
 const CACHE_KIND = 'pixiv-profile-all';
 
@@ -49,7 +50,7 @@ export function createStartupRefresh({
   function managedAccounts() {
     return db
       .prepare(
-        `SELECT account_uid, display_name FROM account
+        `SELECT artist_id, account_uid, display_name FROM account
           WHERE platform = 'P' AND status = 'active' ORDER BY id`,
       )
       .all();
@@ -146,9 +147,10 @@ export function createStartupRefresh({
   }
 
   async function drain(state) {
+    const selection = db.prepare('SELECT artist_id FROM artist_selection');
     for (;;) {
       while (state.queue.length > 0) {
-        const item = state.queue.shift();
+        const item = takePreferred(state.queue, job => job.account.artist_id, selection.all().map(row => row.artist_id));
         const outcome = await checkAccount(item.account);
         if (outcome.ok) {
           state.completed.push({ accountUid: item.account.account_uid, ...outcome });

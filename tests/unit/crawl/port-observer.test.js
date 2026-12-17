@@ -174,6 +174,8 @@ test('239 冲突证据读面：latestVerifiedExitPerPort/latestConflictPerPort �
   const view = observer.portsView();
   assert.equal(view.pixiv.find((v) => v.port === 7911).exit.ip, '8.8.8.8');
   assert.equal(view.pixiv.find((v) => v.port === 7912).exitConflict.conflictWith, 7911);
+  observer.record({ port: 7912, kind: 'exit-check', outcome: 'ok', exitIp: '9.9.9.9', verified: 1 });
+  assert.equal(observer.portsView().pixiv.find(row => row.port === 7912).exitConflict, null);
 });
 
 test('E13 HTTP 分类：5xx 独立于 4xx；429/网络错误各自归类（分类与统计口径一致）', (t) => {

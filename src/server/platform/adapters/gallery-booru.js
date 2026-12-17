@@ -1,4 +1,5 @@
 import { galleryTagTypes, toPostedAtMs } from './yandere.js';
+import { postFamily } from './booru-work-id.js';
 import { artistUrl, firstPartyLink } from '../firstparty.js';
 
 function profileLink(source) {
@@ -16,6 +17,7 @@ export function createGalleryBooruClient(origin, gallery) {
     if (!result.ok) return { ...result, works: [] };
     const works = result.body.map(post => ({
       sourcePid: String(post.id), artistTag: post.tags_artist?.trim() ?? '',
+      ...postFamily(post),
       tags: post.tags?.split(/\s+/).filter(Boolean) ?? [], tagTypes: galleryTagTypes(post),
       contentKey: post.md5, originUrl: post.source, fileUrl: post.file_url,
       previewUrl: post.preview_url, sampleUrl: post.sample_url, galleryName: post.galleryName,

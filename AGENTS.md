@@ -64,7 +64,7 @@
 以下是本仓执行链约定，不替代当前会话的权限、工具可用性和用户授权。不能使用指定席位时如实注明，不冒充已完成审核、发布或验证。
 
 - **席位分工（2026-12-17 更新）**：
-  - **代码初步定位 = `group/group`**（只读现状查证与精确代码定位）；**深度定位、归因、改代码与局部定向自测 = `codex/gpt-6.3-astra`**（`effort=medium`，`sandbox_mode=danger-full-access`，**不做全仓回归与最终门禁**）；**检验与核查 = 主控**（全仓回归测试、校验器/体积扫描、`npm run build` 与最终门禁由主控派发 `group/group` 执行，全绿后直接提交推送）。
+  - **代码初步定位 = `group/group`**（只读现状查证与精确代码定位；涉及 UI/原件对齐的调研必须完整提取目标组件的参数、属性、类名及外层样式/主题规则，不得只摘局部模板片段）；**深度定位、归因、改代码与局部定向自测 = `codex/gpt-6.3-astra`**（`effort=medium`，`sandbox_mode=danger-full-access`，**不做全仓回归与最终门禁**）；**检验与核查 = 主控**（全仓回归测试、校验器/体积扫描、`npm run build` 与最终门禁由主控派发 `group/group` 执行，全绿后直接提交推送）。
   - **孙代理力工机制（用户 2026-12-16 定；2026-12-17 增补现状查证与禁用 spawn_agent）**：执行席（`astra`）及孙代理一律放开沙箱（`sandbox_mode=danger-full-access`），给予完全权限。**用户提出新需求或修改要求后，先派发 `group/group` 进行只读现状查证与精确代码定位；若主控未先派发初步定位，则由 `astra` 自行通过 `codex.exe exec -c model=group/group` 派发 `group/group` 完成只读初步定位后再改代码**。**严禁 `astra` 使用 Codex 内置 `spawn_agent` 派发 `gpt-6.3-astra` 子代理（会倍增消耗 Codex 额度）；所有子代理一律只能通过 `codex.exe exec -c model=group/group` 派发 `group/group`**。全仓回归测试、校验器/体积扫描、`npm run build` 与最终门禁一律由**主控直接派发 `group/group` 执行**，全绿后直接提交推送。
   - （已废除旧版 `codex/gpt-6.2-sol effort=xhigh` 独立审核席；日常开发与整改由 `astra` 编码自测 + 主控派发 `group/group` 最终门禁直接闭环。）
   - 主控负责派单、跟踪、分诊（`REVIEW.md` §4.4/§4.5）、账目维护和收口登记，运行取证由执行席与审核席承担；主控不跑测试、不改代码。**主控派发后台任务时不设置 `NotificationTimeoutSeconds` 超时检查，只接收任务结束通知**；**禁止执行席（`astra`）或任何 Codex 子任务在内部搞 sleep/watch 定时轮询观测**（改完自测、孙代理全仓回归通过后直接提交推送结束，实机 `T+0/T+5m/T+10m/T+15m` 对比由主控负责）。

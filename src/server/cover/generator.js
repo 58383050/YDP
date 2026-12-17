@@ -15,6 +15,7 @@ function normPageKey(pageKey) {
 }
 
 export function createCoverGenerator({
+  listSelection = () => [],
   cache,
   factsOf,
   priority,
@@ -61,6 +62,7 @@ export function createCoverGenerator({
   function siteOf(item) {
     if (!Object.hasOwn(item, 'site')) {
       const facts = factsOf(item.workId, item.pageKey);
+      item.artistId = facts?.artistId;
       item.site = facts && displaySourceOf(facts.versions, priority.pick);
     }
     return item.site;
@@ -76,7 +78,7 @@ export function createCoverGenerator({
   }
 
   // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
-  // metadata() 仍成功，必须做整像素解码（stats）才能识别；损坏即返回 null 走单次重建。
+  // metadata() 仍成功，必须做整像素解码才能识别；损坏即返回 null 走单次重建。
   async function readUsableCache(workId, pageKey, variant) {
     const cached = await cache.read(workId, pageKey, variant);
     if (!cached) return null;
@@ -200,14 +202,25 @@ export function createCoverGenerator({
     return entry.promise;
   }
 
-  function nextScheduled() {
+  function* scheduledItems(selected) {
     for (const queue of [visibleQueue, imminentQueue, restQueue]) {
       const low = queue === restQueue;
-      const index = queue.findIndex(item => available(item, low));
-      if (index !== -1) return { item: queue.splice(index, 1)[0], poolTier: low ? 'background' : 'preview' };
+      for (const preferred of selected.size ? [true, false] : [false]) {
+        for (let index = 0; index < queue.length;) {
+          const item = queue[index];
+          if (!available(item, low) || selected.has(item.artistId) !== preferred) {
+            index++;
+            continue;
+          }
+          queue.splice(index, 1);
+          yield { item, poolTier: low ? 'background' : 'preview' };
+        }
+      }
     }
-    for (const [key, entry] of retryEntries.entries()) {
-      if (!entry.ready || !available(entry, true)) continue;
+    const retries = [...retryEntries].filter(([, entry]) => entry.ready);
+    retries.sort(([, left], [, right]) => selected.has(right.artistId) - selected.has(left.artistId));
+    for (const [key, entry] of retries) {
+      if (!available(entry, true)) continue;
       // F-04 r7：真正重发前核对同一口的最新冷却期限；被后到的 429 延长则继续等待。
       const remaining = pool != null && entry.port != null ? pool.cooldownRemaining(entry.port) : 0;
       if (remaining > 0) {
@@ -215,20 +228,17 @@ export function createCoverGenerator({
         continue;
       }
       retryEntries.delete(key);
-      return {
+      yield {
         item: entry,
         poolTier: 'background',
         gatePort: entry.port,
       };
     }
-    return null;
   }
 
   function pump() {
-    while (!isImportPending()) {
-      const next = nextScheduled();
-      if (!next) break;
-      const { item, poolTier, gatePort } = next;
+    if (isImportPending() || !(visibleQueue.length || imminentQueue.length || restQueue.length || retryEntries.size)) return;
+    for (const { item, poolTier, gatePort } of scheduledItems(new Set(listSelection()))) {
       const key = keyOf(item.workId, item.pageKey, item.variant);
       if (inflight.has(key) || retryEntries.has(key)) continue;
       const site = siteOf(item);

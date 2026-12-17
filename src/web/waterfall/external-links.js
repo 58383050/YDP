@@ -13,20 +13,17 @@ const TAG_PATH = Object.freeze({
   P: (tag) => `/tags/${tag}/artworks`,
   D: (tag) => `/posts?tags=${tag}`,
 });
-const POST_PATH = Object.freeze({ P: '/artworks/', Y: '/post/show/', D: '/posts/' });
-
-// 平台站点 origin（展示来源行出料）；缺失 → null。
-function siteOriginOf(card) {
-  return displaySourceRow(card)?.siteOrigin ?? null;
-}
+const POST_PATH = Object.freeze({ P: '/artworks/', Y: '/post/show/', S: '/post/show/', D: '/posts/' });
 
 // 标签列表页（B05-R3）：站点 origin＋站别路径＋转义后的标签（标签可能含空格/斜杠）。
 export function tagHref(card, tag) {
   const row = displaySourceRow(card);
-  if (tag && row?.siteOrigin && galleryBooruOrigin(row.source)) return galleryBooruUrl(row.source, tag);
-  const path = TAG_PATH[row?.source];
-  if (!row || !path || tag == null || tag === '') return null;
-  return row.siteOrigin ? `${row.siteOrigin}${path(encodeURIComponent(tag))}` : null;
+  const source = card.tagSource ?? row?.source;
+  const origin = source === row?.source ? row?.siteOrigin : card.tagOrigin;
+  if (!origin || !tag) return null;
+  if (galleryBooruOrigin(source)) return galleryBooruUrl(source, tag);
+  const path = TAG_PATH[source === 'S' ? 'Y' : source];
+  return path ? `${origin}${path(encodeURIComponent(tag))}` : null;
 }
 
 // 平台作品页（seq 2 乙段 / B05-R3）：站点 origin＋站别路径＋平台作品 ID。

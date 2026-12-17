@@ -1,4 +1,5 @@
 import { createSiteQueue } from '../platform/site-queue.js';
+import { selectedFirst } from '../platform/artist-priority.js';
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 // R-08 启动后台自动改名编排：逐画师独立作业，复用 832 的 renameArtistFolder 事务。
 // 失败只跳过当前画师；成功后经已注入的 publish 发 panel-changed，前端 refreshed GET /artist-panel。
@@ -167,9 +168,9 @@ export function createStartupArtistRename({
   markUnavailable,
   logger = () => {},
 }) {
-  const enqueue = createSiteQueue();
-  const lookup = input => enqueue(input.source, () => resolveNames(input));
-  const check = exists && (input => enqueue(input.platform, () => exists(input)));
+  const enqueue = createSiteQueue(1, identityRepo.listSelection);
+  const lookup = input => enqueue(input.source, () => resolveNames(input), input.artistId);
+  const check = exists && (input => enqueue(input.platform, () => exists(input), input.artistId));
 
   async function renameOne(artistId, folder) {
     const works = representativeWorks(library, artistId);
@@ -246,7 +247,7 @@ export function createStartupArtistRename({
       }
     }
     const jobs = [];
-    for (const folder of library.repo.listFolders()) {
+    for (const folder of selectedFirst(library.repo.listFolders(), row => row.artist_id, identityRepo.listSelection?.())) {
       if (jobs.length && jobs.length % 8 === 0) await yieldTurn();
       jobs.push(processFolder(folder));
     }

@@ -9,12 +9,14 @@
 import { parseFileIdentity } from '../library/naming.js';
 import { createMetadata } from '../platform/works/metadata.js';
 import { pageIndexOf } from '../platform/page-key.js';
+import { createPostPages } from './post-pages.js';
 import { downloadStateOf } from '../library/download-state.js';
 import { latestVersionRows } from '../platform/works/versions.js';
 
 export function createWaterfallRepository({ db, released, libraryRepo, priority, pageIdentity, artistOfAdmittedWork, rotAngleOf = () => 0, attributionOfCard = () => null, cooperation = () => (_tags, _artist, facts) => facts, societyWorksOfArtist = () => [], societyPidsOf = () => [], siteWorksOf }) {
   const { versionRowsOf, pageKeysOf } = pageIdentity;
   const metadataRepo = createMetadata(db, { priority });
+  const pagesForProjection = createPostPages(db);
   const { listReleased, sourcesOf } = released;
 
   // 本地文件事实匹配（seq 641/645/696/736 的数据前提）：
@@ -92,7 +94,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     return { ...row, artistId:facts?.mainArtistId ?? row.artistId, facts, tags };
   }
 
-  function cardOf(row, files, { sources, association = false }) {
+  function cardOf(row, files, { sources, postPage, association = false }) {
     const workId = row.workId;
     const versionRows = versionRowsOf(workId);
     // 标签与分类取元数据域同一导出面（缺失＝空集），本文件不读 work_meta 列、不自行解析存储格式。
@@ -101,19 +103,22 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
     // listFiles 无记录时返回 []，故「无本地文件」＝空数组，不在此处再补空（第 4 项）。
     // 页集合：distinct page_key（NULL＝单页卡，seq 646）；每页分辨率取该页首条非空事实。
     const pageKeys = pageKeysOf(versionRows);
+    const pixivCount = pageKeysOf(versionRows.filter(version => version.source === 'P')).length;
     return pageKeys.map((pageKey) => {
       const pageVersions = versionRows.filter((v) => v.pageKey === pageKey);
       const resolution = pageVersions.map((v) => v.resolution).find((r) => r != null) ?? null;
       const pageIndex = pageIndexOf(pageKey);
       const selection = selectCardFile(files, pageIndex, pageVersions);
       const statusFile = selection.statusFile;
+      const pageSources = pageKeys.length === 1 ? sources : sources.filter(row => pageVersions.some(version =>
+        version.source === row.source && version.sourcePid === row.sourcePid));
       return {
         workId,
         artistId: row.artistId,
         pageKey,
         resolution,
-        sources: pageKeys.length === 1 ? sources : sources.filter(row => pageVersions.some(version =>
-          version.source === row.source && version.sourcePid === row.sourcePid)),
+        sources: pageSources.map(source => postPage(source, pageIndex, pixivCount)),
+        tagSource: row.tags.source,
         tags,
         tagTypes,
         imageEvidence: selection.imageEvidence,
@@ -185,7 +190,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   //   ③ 主作者未定时不改旧行为（作品仍归发布行画师），不凭空指定主作者。
   // 归属事实全由注入的 attributionOfCard 按作品身份（多条来源行取权威归属行）提供，
   // 本文件不判可信性、不读归属表。
-  function viewCards(artistId, associationOnly) {
+  function viewCards(artistId, associationOnly, postPage) {
     const rows = listReleased();
     const societyPids = new Set(societyWorksOfArtist(artistId));
     const filesCache = new Map();
@@ -201,7 +206,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       const association = !societyPids.has(row.facts?.pid) && row.artistId !== artistId;
       if (association && (row.facts?.mainArtistId == null || !row.facts.participants.includes(artistId))) continue;
       if (association !== associationOnly) continue;
-      out.push(...cardOf(row, filesOf(row.artistId), { sources, association }));
+      out.push(...cardOf(row, filesOf(row.artistId), { sources, postPage, association }));
     }
     return out;
   }
@@ -210,13 +215,14 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 同一导出按范围对象分派——数字＝画师范围，{ societyId }＝社团范围；
   // 移走本地选档时两种范围一起失效，范围可信性仍只由归属事实提供。
   function cardsOf(scope, { association = false } = {}) {
-    if (scope != null && typeof scope === 'object') return societyCards(scope.societyId);
-    return viewCards(scope, association);
+    const postPage = pagesForProjection();
+    if (scope != null && typeof scope === 'object') return societyCards(scope.societyId, postPage);
+    return viewCards(scope, association, postPage);
   }
 
   // 479 社团范围：该社团名下可信作品（与参与画师视图同一作品身份、同一可信谓词），
   // 每件作品只出一次；下载目标仍只经归档目标解析（不在此落盘）。
-  function societyCards(societyId) {
+  function societyCards(societyId, postPage) {
     const pids = new Set(societyPidsOf(societyId));
     const marked = siteWorksOf(societyId);
     const out = [];
@@ -225,7 +231,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       const sources = sourcesOf(releasedRow.workId);
       const row = ownershipOf(releasedRow, sources, project);
       if (!pids.has(row.facts?.pid) && !marked(sources)) continue;
-      out.push(...cardOf(row, libraryRepo.listFiles(row.artistId), { sources }));
+      out.push(...cardOf(row, libraryRepo.listFiles(row.artistId), { sources, postPage }));
     }
     return out;
   }

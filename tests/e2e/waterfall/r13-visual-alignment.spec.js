@@ -142,10 +142,10 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
     await expect(tags).toHaveCSS('flex-direction', 'column');
     await expect(tags.locator('.tag_type_general, .tag_type_faults')).toHaveCount(0);
     for (const [tag, type, color] of [
-      ['touhou', 'copyright', 'rgb(171, 71, 188)'],
-      ['hakurei_reimu', 'character', 'rgb(102, 187, 106)'],
-      ['artist_a', 'artist', 'rgb(251, 140, 0)'],
-      ['circle_tag', 'circle', 'rgb(38, 198, 218)'],
+      ['touhou', 'copyright', 'rgb(249, 213, 255)'],
+      ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
+      ['artist_a', 'artist', 'rgb(255, 220, 176)'],
+      ['circle_tag', 'circle', 'rgb(194, 231, 255)'],
     ]) {
       const chip = tags.getByTestId('preview-tag-' + tag);
       await expect(chip).toHaveClass(new RegExp('tag_type_' + type));

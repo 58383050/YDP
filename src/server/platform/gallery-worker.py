@@ -1,4 +1,3 @@
-import base64
 import json
 import os
 import re
@@ -336,11 +335,19 @@ def request_data(query, engine=None):
     names = ('retry-after', 'content-type', 'cf-mitigated', 'x-account-uid', 'x-page-kind', 'x-requires-login')
     headers = {name: response.headers[name] for name in names if name in response.headers}
     result = {'status': response.status_code, 'url': response.url, 'headers': headers,
-              'body': base64.b64encode(response.content).decode('ascii')}
+              'body': response.content}
     if query.get('includeSessionAccountUid'):
         result['sessionAccountUid'] = next((item.value for item in response.cookies
                                             if item.name == 'user_id' and re.fullmatch('[1-9][0-9]*', item.value)), None)
     return result
+
+
+def write_transport(result):
+    body = memoryview(result.pop('body'))
+    print(json.dumps({**result, '_bodyLength': len(body)}), flush=True)
+    while body:
+        body = body[sys.stdout.buffer.write(body):]
+    print('null')
 
 
 def load_settings():
@@ -391,8 +398,7 @@ if __name__ == '__main__':
                     engine = transport_engine(query)
                     cookies = engine.session.cookies.copy()
                 engine.session.cookies = cookies.copy()
-                print(json.dumps(request_data(query, engine)))
-                print('null')
+                write_transport(request_data(query, engine))
         else:
             query = json.loads(sys.stdin.buffer.readline())
             collect(query)

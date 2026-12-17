@@ -23,8 +23,6 @@
         :card="card"
         :artist="artist"
         :zoomed="scaleOn"
-        :index="index"
-        :total="cards.length"
         :current-mode="scaleMode"
         @zoom="dispatch('zoom', $event)"
         @zoom-out="dispatch('zoom-out')"
@@ -35,10 +33,10 @@
       <!-- 侧边上一张/下一张（原件 :9683/:9686 的 .poa_left_center/.poa_right_center 同层构件；
            显式点击动作，不套键/轮前导门） -->
       <button type="button" class="poa_left_center pt_nav" aria-label="上一张" data-testid="preview-prev" @click.stop="dispatch('prev')">
-        ‹
+        <v-icon color="inherit">{{ chevronLeft }}</v-icon>
       </button>
       <button type="button" class="poa_right_center pt_nav" aria-label="下一张" data-testid="preview-next" @click.stop="dispatch('next')">
-        ›
+        <v-icon color="inherit">{{ chevronRight }}</v-icon>
       </button>
     </div>
   </v-dialog>
@@ -46,6 +44,7 @@
 
 <script>
 import PreviewImage from './PreviewImage.vue';
+import { VIcon } from 'vuetify/lib/components';
 import PreviewToolbar from './PreviewToolbar.vue';
 import { resolveKey } from '../shell/hotkeys.js';
 import { rotationOf, rotate90, resetAngle } from './rotation-model.js';
@@ -58,7 +57,7 @@ const GATE_MS = 500;
 
 export default {
   name: 'PreviewDialog',
-  components: { PreviewImage, PreviewToolbar },
+  components: { PreviewImage, PreviewToolbar, VIcon },
   props: {
     cards: { type: Array, required: true }, // 导航序列快照（seq 707：打开时的浅拷贝，不随 items 更新）
     artists: { type: Array, required: true },
@@ -68,6 +67,8 @@ export default {
   data() {
     return {
       index: this.start,
+      chevronLeft: 'M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z',
+      chevronRight: 'M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z',
       scaleOn: false, // 是否进入放大
       scaleMode: 'Original', // 四档（原件 imgScaleState 默认 Original）
       notice: '', // 提示文案唯一持有者（关闭即销毁；重开必为空）
@@ -98,12 +99,12 @@ export default {
         '--pt-btn-text': this.$vuetify.theme.dark ? c.text : tokens.waterfall.actionButtonText,
         '--pt-text': c.text,
         '--pt-gap': `${tokens.layout.gapPx}px`,
-        '--pt-tag-artist-background': tokens.waterfall.tagTypeArtistBackground,
+        '--pt-tag-bg': tokens.waterfall.actionButtonBackground,
+        '--pt-tag-text': tokens.waterfall.actionButtonText,
         '--pt-tag-copyright-background': tokens.waterfall.tagTypeCopyrightBackground,
         '--pt-tag-character-background': tokens.waterfall.tagTypeCharacterBackground,
-        '--pt-tag-circle-background': tokens.waterfall.tagTypeCircleBackground,
-        '--pt-tag-faults-background': tokens.waterfall.tagTypeFaultsBackground,
-        '--pt-tag-accent-text': tokens.waterfall.maskTextColor,
+        '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
+        '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
         // 提示条复用原件遮罩构件取值（同一套暗底/白字，不新造第二组色值）
         '--pv-notice-text': tokens.waterfall.maskTextColor,
         '--pv-notice-bg': tokens.waterfall.maskBackground,
@@ -278,6 +279,8 @@ export default {
   transform: translateY(-50%);
 }
 .pt_nav {
+  display: grid;
+  place-items: center;
   z-index: 10;
   width: 40px;
   height: 40px;

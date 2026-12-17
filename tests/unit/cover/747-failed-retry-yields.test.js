@@ -10,13 +10,13 @@ import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 
 test('747 unchanged cached bytes decode once and replacement bytes require fresh validation', async context => {
   let bytes = await sharp({ create: { width: 10, height: 10, channels: 3, background: 'blue' } }).png().toBuffer();
-  const stats = context.mock.method(sharp.prototype, 'stats');
+  const raw = context.mock.method(sharp.prototype, 'raw');
   const factsOf = context.mock.fn(() => null);
   const generator = createCoverGenerator({ cache: { has: () => true, read: () => ({ bytes: Buffer.from(bytes) }) }, factsOf });
   const page = { workId: 1, tier: 'background' };
   assert.ok((await generator.getCover(page)).ok);
   assert.ok((await generator.getCover(page)).ok);
-  assert.equal(stats.mock.callCount(), 1);
+  assert.equal(raw.mock.callCount(), 1);
   assert.equal(factsOf.mock.callCount(), 0);
   bytes = bytes.subarray(0, 40);
   assert.equal((await generator.getCover(page)).ok, false);

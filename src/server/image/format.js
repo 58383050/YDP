@@ -390,7 +390,8 @@ async function probeSharpImage(image, contentType, full) {
   if (meta.pages != null && meta.pages > 1) throw animatableError();
   if (full) {
     try {
-      await image.stats();
+      if (meta.width * meta.height <= 1024 * 1024) await image.raw().toBuffer();
+      else await image.stats();
     } catch {
       throw undecodable('download_integrity_rejected');
     }

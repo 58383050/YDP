@@ -14,6 +14,7 @@ import { probeTarget } from '../platform/profile.js';
 // homepageOf：组合根注入的「已核实主页 URL」读取面（identity/account-homepage.js），
 // 本域只按它给出的目标发请求，不自行拼装平台模板。
 export function createAccountHealthServices({
+  listSelection,
   db, clock, publish, baseUrl = '', fetchGet, accountOf,
   identityAccounts = () => [], archiveConfirmedOf = () => false, homepageOf = () => null,
 }) {
@@ -22,6 +23,7 @@ export function createAccountHealthServices({
   // 146/148/149/150/151/153/145：生产探活调度链的装配点；启动方是 startup-jobs，触发面是本域 runDueProbes。
   // 145/560：已确认归档的账号永久退出全部自动可用性检查（与归档复查同一范围约束）。
   const scheduler = createProbeScheduler({
+    listSelection,
     repo,
     runner,
     accountsOf: () => identityAccounts().filter((account) => !archiveConfirmedOf(account.id)),

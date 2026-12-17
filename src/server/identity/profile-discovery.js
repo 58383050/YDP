@@ -1,3 +1,4 @@
+import { selectedFirst } from '../platform/artist-priority.js';
 import { reconcileFirstParty } from './firstparty-discovery.js';
 import { reconcileSource } from './startup-arbitration.js';
 import { recomputeStandardName } from './names.js';
@@ -166,7 +167,7 @@ export async function prepareProfiles(options) {
   async function complete(pending) {
     if (artistId !== undefined) return;
     await identityRepo.profiles(profileRequest, Infinity, async () => {
-      for (const artist of await pending) {
+      for (const artist of selectedFirst(await pending, row => row.id, identityRepo.listSelection())) {
         match(artist);
         await yieldTurn();
       }

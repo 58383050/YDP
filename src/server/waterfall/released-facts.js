@@ -43,6 +43,7 @@ export function createReleasedFacts({ db, gates, roundIds, pLinkStateOf = () => 
       workSourceId: row.id,
       source: row.source,
       sourcePid: row.source_pid,
+      ...(row.parent_id != null && { parentId: row.parent_id }),
       status: row.status,
       originUrl: row.origin_url,
       postedAt: row.posted_at,

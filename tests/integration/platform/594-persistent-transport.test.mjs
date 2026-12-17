@@ -80,7 +80,10 @@ test('821 independent R34 workers share request spacing and stop on Retry-After'
   assert.ok(arrivals[1] - arrivals[0] >= 950);
   assert.deepEqual(results.filter(row => row.status === 'fulfilled').map(row => row.value.status).sort(), [200, 429]);
   assert.equal(results.find(row => row.status === 'rejected').reason.outcome, 'http_429');
-  const blocked = await httpGet(url, { gallerySource: 'R34', egress: { kind: 'direct' }, binary: true });
+  const attempts = [];
+  const recorder = { attempt: port => attempts.push(port), done() {} };
+  const blocked = await httpGet(url, { gallerySource: 'R34', egress: { kind: 'direct', recorder }, binary: true });
+  assert.deepEqual(attempts, []);
   assert.equal(blocked.errorKind, 'http_429');
   assert.ok(Number(blocked.headers.retryAfter) > 0);
   assert.equal(arrivals.length, 2);

@@ -53,7 +53,7 @@ test('773 F06 替换主库收到 EPERM 后仍可读取已提交但未 checkpoint
   }
 });
 
-test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布', (t) => {
+test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布', async (t) => {
   const { dataDir, libraryRoot, backupDir, dbFile, db, trackCleanup } = createBackupEnv(t);
   const { artistId } = seedManagedData(db);
   const backup = createBackup({ db, backupDir });
@@ -64,7 +64,7 @@ test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动�
   const fd = fs.openSync(dbFile, 'r+');
   try { fs.writeSync(fd, Buffer.alloc(16, 0x3f), 0, 16, 0); } finally { fs.closeSync(fd); }
 
-  const boot = bootstrapDatabase({ config: { dataDir, dbFile, libraryRoot } });
+  const boot = await bootstrapDatabase({ config: { dataDir, dbFile, libraryRoot } });
   trackCleanup(() => boot.db?.close());
   assert.equal(boot.mode, 'normal');
   assert.deepEqual(boot.db.prepare('SELECT id FROM artist').all().map(({ id }) => id), [artistId]);
@@ -86,7 +86,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   fs.writeFileSync(dbFile, 'CORRUPTED_SQLITE_BYTES_FOR_773');
 
   const config = { dataDir, dbFile, libraryRoot, port: 0, host: '127.0.0.1' };
-  const boot1 = bootstrapDatabase({ config, now: () => 1_700_000_010_000 });
+  const boot1 = await bootstrapDatabase({ config, now: () => 1_700_000_010_000 });
   assert.equal(boot1.mode, 'recovery');
   assert.equal(boot1.db, null);
   assert.equal(fs.existsSync(path.join(dataDir, 'pending-restore.json')), false, '损坏时不得自动恢复');
@@ -136,7 +136,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   assert.equal(dupRes.status, 409);
 
   // 模拟重启：bootstrapDatabase 执行 pending-restore，保留损坏库 safety 文件并恢复正常模式
-  const boot2 = bootstrapDatabase({ config, now: () => 1_700_000_020_000 });
+  const boot2 = await bootstrapDatabase({ config, now: () => 1_700_000_020_000 });
   trackCleanup(() => boot2.db?.close());
   assert.equal(boot2.mode, 'normal');
   assert.equal(fs.existsSync(path.join(dataDir, 'pending-restore.json')), false);
@@ -149,7 +149,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   assert.match(gateVue, /customPath/, 'RecoveryGate 必须支持手动输入备份路径');
 });
 
-test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，不崩溃且安全进入 recovery 模式并保留主库', (t) => {
+test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，不崩溃且安全进入 recovery 模式并保留主库', async (t) => {
   const { dataDir, libraryRoot, backupDir, dbFile, db } = createBackupEnv(t);
   seedManagedData(db, { suffix: 'f06_guard' });
   const bkp = createBackup({ db, backupDir, kind: 'manual', now: () => 1_700_000_000_000 });
@@ -163,7 +163,7 @@ test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，�
   fs.writeFileSync(dbFile, 'CORRUPT_DB');
 
   const config = { dataDir, dbFile, libraryRoot };
-  const boot = bootstrapDatabase({ config, now: () => 1_700_000_030_000 });
+  const boot = await bootstrapDatabase({ config, now: () => 1_700_000_030_000 });
   assert.equal(boot.mode, 'recovery');
   assert.equal(boot.db, null);
   assert.equal(fs.existsSync(markerFile), false, '失效 marker 应被清理');

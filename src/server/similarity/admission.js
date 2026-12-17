@@ -5,8 +5,8 @@ import { setImmediate as yieldTurn } from 'node:timers/promises';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { iterateNecessaryPairs } from './pairing.js';
 
-export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmittedPages = admittedPagesOf, artistOf, coverOf }) {
-  const scheduleRead = createSiteQueue();
+export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmittedPages = admittedPagesOf, artistOf, coverOf, listSelection }) {
+  const scheduleRead = createSiteQueue(1, listSelection);
   // 必要对逐对交统一 EXEC；任一对未落账（含在途失败）即为未完成——如实返回 false，
   // 不吞错、不记恒真计数（最高要求 4：判定必须可能为假）。
   async function runNecessaryPairs(pairs, context) {
@@ -33,12 +33,12 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmit
       for (const page of pages) coverOf(page);
     },
     async similarity(ref) {
-      const { artistId, pages } = await scheduleRead('admission', async () => {
+      const artistId = artistOf(ref.workId);
+      if (artistId == null) throw new Error('artist_not_found');
+      const pages = await scheduleRead('admission', async () => {
         await yieldTurn();
-        const artistId = artistOf(ref.workId);
-        if (artistId == null) throw new Error('artist_not_found');
-        return { artistId, pages: await scanAdmittedPages(artistId, ref.crawlRoundId) };
-      });
+        return scanAdmittedPages(artistId, ref.crawlRoundId);
+      }, artistId);
       // 页身份不可得（读面未就绪）不得当成「空页集」跑出成功：沿用既有失败语义返回 false。
       if (pages == null) return { ok: false };
       const pairs = iterateNecessaryPairs({ requiredPages: pages.filter((page) => page.workId === ref.workId), peerPages: pages });
