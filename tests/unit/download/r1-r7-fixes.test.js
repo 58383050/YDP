@@ -11,6 +11,7 @@ import { readRotationAngle } from '../../../src/server/library/rotations.js';
 import { createCardResolver } from '../../../src/server/download/card-resolver.js';
 import { createDeferredRequests } from '../../../src/server/download/deferred-request.js';
 import { createRunner } from '../../../src/server/download/runner.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
 import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { createDownloadUnitService } from '../../../src/server/download/service.js';
 import { createDownloadRoutes } from '../../../src/server/download/routes.js';
@@ -163,9 +164,10 @@ test('R2 缓冲下载非 2xx 错误正文不计入进度', async (t) => {
     return res;
   };
   const transfer = createHttpTransfer({
+    get: (url, options) => httpGet(url, { ...options, egress: { kind: 'direct' } }),
     onProgress: (id, bytes, total) => progress.push({ id, bytes, total }),
   });
-  await assert.rejects(transfer({ id: 7, url: 'https://yande.re/original/7.jpg', stream: 0 }), /download_http_503/);
+  await assert.rejects(transfer({ id: 7, url: 'https://download.invalid/original/7.jpg', stream: 0 }), /download_http_503/);
   assert.deepEqual(progress, [], '503 错误正文不得触发字节进度回调');
 });
 

@@ -1,3 +1,4 @@
+import { firstPartyOrigin } from '../platform/firstparty.js';
 import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
 import { independentWorkCount } from './cross-source-evidence.js';
 
@@ -104,7 +105,7 @@ export function reconcileSource(
       || corroboratesName(repo.currentName(artistId), samples, results));
   const linked = link != null && link.candidates.size > 0;
   const known = new Map(existing.map(row => [String(row.account_uid), row]));
-  const multiple = !shared && (candidates.size > 1 || existing.some(row =>
+  const multiple = !firstPartyOrigin(source) && !shared && (candidates.size > 1 || existing.some(row =>
     row.status === 'pending' && !candidates.has(String(row.account_uid))) || alreadyBound);
   const removed = repo.hasBindingRemoval(artistId, source);
   let changed = false;

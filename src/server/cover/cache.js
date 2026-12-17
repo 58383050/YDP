@@ -44,9 +44,11 @@ export function createCoverCache({ dataDir }) {
     };
   }
 
-  for (const name of fs.readdirSync(dir)) {
+  const files = new Set(fs.readdirSync(dir));
+  for (const name of files) {
     if (!name.endsWith('.meta.json')) continue;
     const id = name.slice(0, -'.meta.json'.length);
+    if (!files.has(`${id}.bin`)) continue;
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
       if (meta && Number.isInteger(meta.workId) && Number.isInteger(meta.artistId)) {
@@ -95,7 +97,10 @@ export function createCoverCache({ dataDir }) {
     } catch (err) {
       safeUnlink(tmpBin);
       safeUnlink(tmpMeta);
-      if (binRenamed) safeUnlink(binPath);
+      if (binRenamed) {
+        entries.delete(id);
+        safeUnlink(binPath);
+      }
       throw err;
     }
   }
@@ -121,14 +126,7 @@ export function createCoverCache({ dataDir }) {
   }
 
   function has(workId, pageKey = null, variant = 'sample') {
-    const id = coverId(workId, pageKey, variant);
-    if (!entries.has(id)) return false;
-    const { binPath } = pathsOf(id);
-    if (!fs.existsSync(binPath)) {
-      entries.delete(id);
-      return false;
-    }
-    return true;
+    return entries.has(coverId(workId, pageKey, variant));
   }
 
   // 743：只清理指定画师的普通封面缓存，绝不提供全站清空入口。

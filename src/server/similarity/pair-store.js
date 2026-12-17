@@ -3,6 +3,7 @@
 // 定序与页对键不在这里实现：唯一权威是 pairing.js 的 normalizePair／canonicalPairKey。
 // 写读入参都是必要页对（necessaryPairs／planPairs 已排除同页对），自配对因此无键可落。
 
+import { withTransaction } from '../db.js';
 import { createStatements } from '../db/statements.js';
 import { normalizePair } from './pairing.js';
 
@@ -68,6 +69,12 @@ export function createPairStore(db, { clock = Date.now } = {}) {
     },
 
     savePairFact,
+
+    savePairFacts(facts) {
+      withTransaction(db, () => {
+        for (const fact of facts) savePairFact(fact);
+      });
+    },
 
     recordPairFailure(pair) {
       savePairFact({ ...pair, pairResult: null, pairState: 'failed' });

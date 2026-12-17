@@ -47,7 +47,7 @@ function matches(index, accounts, names, eligible) {
   return unique();
 }
 
-function discoverProfiles(index, repo, library, artistId, works, includeLinks) {
+function discoverProfiles(index, repo, library, artistId, works) {
   const accounts = repo.listAccounts(artistId);
   const active = accounts.filter(row => row.status === 'active'
     && repo.listAccountsByPlatformUid(row.platform, row.account_uid).length === 1);
@@ -88,15 +88,17 @@ function discoverProfiles(index, repo, library, artistId, works, includeLinks) {
       evidence: [{ kind: 'catalog_tag', tag: name }, ...evidence] };
     if (reconcileSource(repo, library, artistId, { source: site, folder, samples: [], results: [] }, prior)) changed = true;
   }
-  return (includeLinks && reconcileFirstParty(repo, library, artistId, index)) || changed;
+  return changed;
 }
 
 function matcher(index, { identityRepo, libraryRepo, publish }) {
   return function match({ id, works, lifetime }, includeLinks = true) {
     if (identityRepo.getArtistLifetime(id) !== lifetime) return;
-    if (identityRepo.transaction(() => discoverProfiles(index, identityRepo, libraryRepo, id, works, includeLinks))) {
-      publish({ kind: 'identity' });
-    }
+    const changed = identityRepo.transaction(() => {
+      const discovered = discoverProfiles(index, identityRepo, libraryRepo, id, works);
+      return (includeLinks && reconcileFirstParty(identityRepo, libraryRepo, id, index)) || discovered;
+    });
+    if (changed) publish({ kind: 'identity' });
   };
 }
 

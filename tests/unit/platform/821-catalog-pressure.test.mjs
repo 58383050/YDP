@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createGalleryCatalog } from '../../../src/server/platform/gallery-catalog.js';
+import { createSitePorts } from '../../../src/server/platform/site-ports.js';
+import { openDatabase, migrate } from '../../../src/server/db.js';
+
+test('821 G leaves excess catalogs queued and permits images independently', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
+  const db = openDatabase(':memory:');
+  context.after(() => db.close());
+  migrate(db);
+  const ports = createSitePorts({ db });
+  const held = Promise.withResolvers();
+  const jobs = Array.from({ length: 20 }, () => ports.run('G', () => held.promise, { category: 'catalog' }));
+  for (let count = 0; count < 20; count++) context.mock.timers.tick(300);
+  assert.equal(ports.queued('G', 7897), 10);
+  await ports.run('G', () => true, { category: 'cover' });
+  held.resolve({ ok: true });
+  await Promise.resolve();
+  for (let count = 0; count < 10; count++) context.mock.timers.tick(300);
+  await Promise.all(jobs);
+});
+
+for (const site of ['G', 'TWITTER']) {
+  test('821 ' + site + ' observes HTTP permits only', async () => {
+    const events = [];
+    const recorder = { attempt: port => events.push(port), done: token => events.push(token) };
+    const catalog = createGalleryCatalog(async function* (query, observation) {
+      assert.equal(observation.recorder, recorder);
+      assert.equal(observation.port, 7897);
+    }, site, 'https://gelbooru.com');
+    const result = await catalog('artist', { kind: 'port', port: 7897, recorder });
+    assert.equal(result.ok, true);
+    assert.deepEqual(events, []);
+  });
+}

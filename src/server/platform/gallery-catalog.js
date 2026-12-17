@@ -38,22 +38,16 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
     if (!pending.has(key)) {
-      const recorder = source === 'R34' ? undefined : egress?.recorder;
-      const token = recorder?.attempt(egress.port ?? 0);
-      pending.set(key, collect(target, url, proxy, egress, sample).then(result => {
-        const status = Number(/^http_(\d{3})$/.exec(result.outcome)?.[1]);
-        recorder?.done(token, result.ok ? { ok: true } : status ? { status, headers: { retryAfter: result.retryAfter } } : { errorKind: result.outcome });
-        return result;
-      }).finally(() => pending.delete(key)));
+      pending.set(key, collect(target, url, proxy, egress, sample).finally(() => pending.delete(key)));
     }
     return pending.get(key);
   };
 
   async function collect(target, url, proxy, egress, sample) {
     try {
-      if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts, egress?.accountUid);
+      if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts, egress);
       const attempt = auth => readCatalog(target, { platform: source, url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) },
-        source === 'R34' ? egress : undefined);
+        egress);
       if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
       const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });

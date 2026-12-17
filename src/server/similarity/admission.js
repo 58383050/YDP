@@ -10,18 +10,22 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmit
   // 必要对逐对交统一 EXEC；任一对未落账（含在途失败）即为未完成——如实返回 false，
   // 不吞错、不记恒真计数（最高要求 4：判定必须可能为假）。
   async function runNecessaryPairs(pairs, context) {
-    let processed = 0;
-    for (const pair of pairs) {
-      if (++processed % 32 === 0) await yieldTurn();
-      try {
-        await executor.ensure(pair, context);
-      } catch (error) {
-        return error?.code === 'cover_pending'
-          ? { ok: false, pendingWorks: error.workIds }
-          : { ok: false };
+    try {
+      let batch = [];
+      for (const pair of pairs) {
+        batch.push(pair);
+        if (batch.length < 32) continue;
+        await executor.ensureBatch(batch, context);
+        batch = [];
+        await yieldTurn();
       }
+      if (batch.length) await executor.ensureBatch(batch, context);
+      return { ok: true };
+    } catch (error) {
+      return error?.code === 'cover_pending'
+        ? { ok: false, pendingWorks: error.workIds }
+        : { ok: false };
     }
-    return { ok: true };
   }
   return {
     warmAdmitted(artistId, pages = admittedPagesOf(artistId)) {

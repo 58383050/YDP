@@ -26,11 +26,10 @@ export function reconcileFirstParty(repo, library, artistId, index) {
   }
   if (!groups.size) return false;
   const existing = Map.groupBy(repo.listArtistCandidates(artistId), row => row.platform);
-  const bound = new Set(repo.listAccounts(artistId).map(row => row.platform));
   let changed = false;
   for (const [source, candidates] of groups) {
     const batch = { source, samples: [], results: [], sufficient: false };
-    if (reconcileSource(repo, library, artistId, batch, existing.get(source) ?? [], { candidates }, false, bound.has(source))) {
+    if (reconcileSource(repo, library, artistId, batch, existing.get(source) ?? [], { candidates })) {
       changed = true;
     }
   }

@@ -81,7 +81,7 @@ test('683 候选阶段准入：未发布作品经真实归属读面解析画师�
 
   const ensured = [];
   const admission = createSimilarityAdmission({
-    executor: { ensure: async (pair) => { ensured.push(pair); } },
+    executor: { ensureBatch: async (pairs) => { ensured.push(...pairs); } },
     admittedPagesOf: env.repository.admittedPagesOf,
     artistOf: env.crawlRepo.artistOfWork,
     coverOf: () => {},

@@ -30,7 +30,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     WHERE p.source=? AND p.port=?`);
   function routeState(source, port) {
     const key = sitePortKey(source, port);
-    if (!routes.has(key)) routes.set(key, { busy: 0, nextStart: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
+    if (!routes.has(key)) routes.set(key, { busy: 0, catalogs: 0, nextStart: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
     return routes.get(key);
   }
   function sources() {
@@ -80,6 +80,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       const state = port => routeState(job.source, port);
       const available = ports.filter(port => {
         const route = state(port);
+        if (job.catalogLimit && route.catalogs >= job.catalogLimit) return false;
         const ready = Math.max(route.cooldown, job.source === 'R34' ? rule34Start : route.nextStart);
         if (ready <= now) return true;
         next = Math.min(next, ready);
@@ -96,6 +97,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       state(port).lastUsed = ++turn;
       state(port).busy++;
       if (job.rule34Catalog) rule34Catalogs++;
+      if (job.catalogLimit) state(port).catalogs++;
       grants.push({ job, port });
     }
     if (next !== Infinity) cooldownTimer = setTimeout(signal, Math.min(next - now, 2147483647));
@@ -196,11 +198,14 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   function run(source, request, options = {}) {
     return new Promise((resolve, reject) => {
       const rule34Catalog = source === 'R34' && options.category === 'catalog';
-      pending.add({ source, request, options, resolve, reject, rule34Catalog });
+      const interval = requestInterval(source);
+      const catalogLimit = options.category === 'catalog' && !rule34Catalog && interval
+        ? Math.max(3, Math.ceil(3000 / interval)) : 0;
+      pending.add({ source, request, options, resolve, reject, rule34Catalog, catalogLimit });
       signal();
     });
   }
-  async function execute({ source, request, rule34Catalog }, port, now) {
+  async function execute({ source, request, rule34Catalog, catalogLimit }, port, now) {
     const state = routeState(source, port);
     try {
       const accountUid = savedUid(source, port);
@@ -222,6 +227,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     } finally {
       state.busy--;
       if (rule34Catalog) rule34Catalogs--;
+      if (catalogLimit) state.catalogs--;
       signal();
     }
   }

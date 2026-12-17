@@ -41,7 +41,7 @@ test('683 a long run of completed pairs yields to pending HTTP callbacks', async
   const pages = Array.from({ length: 1500 }, (_, index) => ({ workId: index + 1 }));
   let count = 0;
   const admission = createSimilarityAdmission({ artistOf: () => 1, admittedPagesOf: () => pages,
-    executor: { async ensure() { count++; } } });
+    executor: { async ensureBatch(pairs) { count += pairs.length; } } });
   const during = new Promise(resolve => setImmediate(() => resolve(count)));
   assert.deepEqual(await admission.similarity({ workId: 1 }), { ok: true });
   assert.equal(count, 1499);

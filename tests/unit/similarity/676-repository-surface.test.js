@@ -41,6 +41,7 @@ test('676/R17-03 端口键集合＝消费方真实调用面', () => {
     'getCompletedPairFact',
     'recordPairFailure',
     'savePairFact',
+    'savePairFacts',
   ]);
   assert.deepEqual(Object.keys(stores.ports.runner).sort(), [
     'completeRound',
