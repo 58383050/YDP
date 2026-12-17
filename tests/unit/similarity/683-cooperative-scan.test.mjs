@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import { createAdmittedPages } from '../../../src/server/waterfall/admitted-pages.js';
 import { createSimilarityRunner } from '../../../src/server/similarity/runner.js';
 
+test('683 one priority read covers all published pages in an admission scan', async () => {
+  let reads = 0;
+  const rows = Array.from({ length: 129 }, (_, workId) => ({ workId }));
+  const reader = createAdmittedPages({ gates: { pendingSet: () => [] },
+    priority: { orderFor() { reads++; return ['Y', 'D']; } },
+    released: { listReleased: () => rows, sourcesOf: () => [{ source: 'D', postedAt: 123 }] },
+    pageIdentity: { versionRowsOf: () => [], pageKeysOf: () => [null] } });
+  const pages = await reader.scanAdmittedPages(1, 2);
+  assert.equal(pages.length, rows.length);
+  assert.ok(pages.every(page => page.source === 'D' && page.postedAt === 123));
+  assert.equal(reads, 1);
+});
+
 test('683 large admission scan yields between rows and preserves synchronous identities', async () => {
   let turns = 0;
   const rows = Array.from({ length: 129 }, (_, workId) => ({ workId, source: 'D' }));

@@ -27,4 +27,7 @@ test('683 admission commits bounded groups before publishing, including partial 
   assert.equal(counts[0], 32);
   assert.equal(counts.at(-1), 39);
   assert.equal(writes.mock.calls.filter(call => call.arguments[0] === 'COMMIT').length, 2);
+  assert.deepEqual(await admission.similarity({ workId: 1 }), { ok: true });
+  assert.equal(checked, 41);
+  assert.equal(counts.length, 40);
 });

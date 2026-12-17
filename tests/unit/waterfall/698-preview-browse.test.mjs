@@ -31,12 +31,18 @@ test('41 详情只出当前平台画师主页，Pixiv 图片域显示站名', ()
 test('609 默认展示社团、画师、版权和角色，隐藏普通和缺陷标签', () => {
   assert.deepEqual(toolbar(false).vm.tagRows.map(r => r.tag), ['circle','series','hero']);
 });
-test('698 查看大图与原始大小共用一个位置', () => {
+test('698 查看大图与缩小共用一个位置', () => {
   const initial = toolbar(false).tree;
-  assert.equal(byTestId(initial, 'preview-scale-Original').length, 0);
-  assert.equal(byTestId(initial, 'preview-scale-FitToPage')[0].data.attrs.title, '查看大图');
+  assert.equal(byTestId(initial, 'preview-scale-Original')[0].data.attrs.title, '查看大图');
+  assert.equal(byTestId(initial, 'preview-zoom-out').length, 0);
   const next = toolbar(true).tree;
-  assert.equal(byTestId(next, 'preview-scale-Original')[0].data.attrs.title, '原始大小');
+  assert.equal(byTestId(next, 'preview-zoom-out')[0].data.attrs.title, '缩小');
+  assert.equal(byTestId(next, 'preview-scale-Original').length, 0);
+});
+test('41 缺日期仍保留时间标签，画师主页位于左侧标签区', () => {
+  const { tree } = toolbar(false);
+  assert.equal(byTestId(tree, 'preview-time')[0].children[0].text.trim(), '上传时间未知');
+  assert.equal(byTestId(byTestId(tree, 'preview-tags')[0], 'preview-artist').length, 1);
 });
 test('707 加载中复用封面，切图和销毁取消旧请求', async t => {
   const signals = [];

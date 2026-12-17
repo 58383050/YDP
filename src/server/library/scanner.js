@@ -36,7 +36,7 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     }
   }
 
-  async function verifyFile(root, folder, relPath, identity, before, assertRoot) {
+  async function verifyFile(root, folder, relPath, identity, before, assertRoot, stamp) {
     const { artist_id: artistId, rel_path: folderName } = folder;
     const pageKey = identity.pageIndex === null ? null : `p${identity.pageIndex}`;
     const bytes = await readOriginal(path.join(root, relPath), assertRoot);
@@ -49,7 +49,7 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
     if (before?.id !== existing?.id || before?.contentKey !== existing?.contentKey) return;
     // 字节未变时保留既有归属（它是对这批字节建立的事实）；字节变了才重新按内容核验。
     const unchanged = existing != null && existing.contentKey === contentKey;
-    if (unchanged && existing.owned) return contentKey;
+    if (unchanged && existing.owned && existing.stamp === stamp) return contentKey;
     const versionId = unchanged
       ? existing.versionId
       : attributeVersion({ source: identity.source, sourcePid: identity.sourcePid, pageKey, contentKey });
@@ -60,16 +60,20 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       owned: 1,
       contentKey,
       versionId,
+      stamp,
     });
     return contentKey;
   }
 
-  async function scanDir(root, relDir, entries, folder, result, assertRoot, deferred) {
+  async function scanDir(root, relDir, entries, folder, result, assertRoot, deferred, startup) {
     const { artist_id: artistId, rel_path: folderName } = folder;
     const knownArtists = new Set([folderName]);
+    const stamps = [];
     const names = entries.filter((entry) => entry.isFile()).map((entry) => entry.name).sort();
     for (const [index, name] of names.entries()) {
       if (index && index % 64 === 0) {
+        assertRoot();
+        if (stamps.length) repo.rememberStamps(stamps.splice(0));
         await yieldTurn();
         assertRoot();
       }
@@ -93,17 +97,26 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
         result.unattributed.push(relPath);
         continue;
       }
+      const info = await stat(path.join(root, relPath)).catch(ignoreMissingEntry);
+      if (!info?.isFile()) continue;
+      const stamp = `${info.dev}:${info.ino}:${info.size}:${info.mtimeMs}:${info.ctimeMs}`;
+      const indexed = startup && before?.owned && before.present && before.contentKey &&
+        (before.stamp == null || before.stamp === stamp);
+      if (indexed && before.stamp == null) stamps.push({ id: before.id, contentKey: before.contentKey, stamp });
+      if (indexed && !deferred) continue;
       const verify = async () => {
-        const key = await verifyFile(root, folder, relPath, identity, before, assertRoot);
+        const key = await verifyFile(root, folder, relPath, identity, before, assertRoot, stamp);
         if (key !== undefined) result.updated.push(relPath);
         return key;
       };
-      if (deferred && before) deferred.set(relPath, verify);
+      if (indexed) deferred.set(relPath, verify);
       else await verify();
     }
+    assertRoot();
+    if (stamps.length) repo.rememberStamps(stamps);
   }
 
-  async function scan(deferred) {
+  async function scan(deferred, startup = false) {
     const root = pathConfig.root();
     const assertRoot = () => {
       if (pathConfig.root() !== root) throw conflict('library_root_changed');
@@ -132,14 +145,14 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
         folder = { artist_id: artistId, rel_path: name };
         result.added.push(name);
       }
-      await scanDir(root, name, entries, folder, result, assertRoot, deferred);
+      await scanDir(root, name, entries, folder, result, assertRoot, deferred, startup);
       // D019:36：一层子目录本身不产生图库记录、不是展示单位；只有其内文件入库。
       for (const sub of subdirNames(entries)) {
         if (repo.getFolder(folder.artist_id)?.rel_path !== name) break;
         const subDir = rel(name, sub);
         const subEntries = await entriesOf(path.join(root, subDir)).catch(ignoreMissingEntry);
         if (subEntries === undefined) continue;
-        await scanDir(root, subDir, subEntries, folder, result, assertRoot, deferred);
+        await scanDir(root, subDir, subEntries, folder, result, assertRoot, deferred, startup);
       }
     }
     // 574/570/583：文件夹级移除在本次扫描确认盘上缺席后同步清除（确认＝盘上核实缺席）。

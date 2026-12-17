@@ -230,6 +230,7 @@ test('640 startup scan still imports and verifies presence when an entry disappe
       if (!folderRemoved) makeFolder(libraryRoot, artist, { [survivingOriginal]: B });
 
       const targetPath = path.join(libraryRoot, operation === 'readFile' ? relPath : removed);
+      if (operation === 'readFile') fs.appendFileSync(targetPath, 'changed');
       move = (target) => {
         if (target !== targetPath) return;
         move = undefined;

@@ -13,6 +13,7 @@ import { galleryGet } from '../http-get.js';
 import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 import { pixivUserVerdict } from '../pixiv-user-verdict.js';
 import { outcomeFromResponse } from '../failure.js';
+import { toPostedAtMs } from './yandere.js';
 
 const PIXIV_ORIGIN = 'https://www.pixiv.net';
 const DISALLOWED_COVER_URL_RE = /(?:thumb_mini|square1200|custom-thumb)/i;
@@ -123,6 +124,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery, req
         outcome: res.outcome,
         illust: {
           sourcePid: String(b.id),
+          postedAt: toPostedAtMs(b.uploadDate ?? b.createDate, 'iso'),
           pageCount: b.pageCount,
           sourceWorkId: String(b.userId ?? ''),
           artistName: String(b.userName ?? ''),

@@ -19,8 +19,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
-  const pending = new Set();
-  let cooldownTimer;
+  const queues = new Map();
   // @state-holder site-route-health — per-site port usage, cooldown and slow-response deadlines.
   const routes = new Map();
   let turn = 0;
@@ -56,21 +55,27 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   function queued(source, port) {
     if (!usable(source).includes(port)) return 0;
     let count = 0;
-    for (const job of pending) {
-      if (job.source === source && (job.options.onlyPort == null || job.options.onlyPort === port)) count++;
+    for (const job of queues.get(source)?.pending ?? []) {
+      if (job.options.onlyPort == null || job.options.onlyPort === port) count++;
     }
     return count;
   }
-  function signal() {
-    clearTimeout(cooldownTimer);
+  function signal(source) {
+    if (source == null) {
+      for (const site of queues.keys()) signal(site);
+      return;
+    }
+    const queue = queues.get(source);
+    if (!queue?.pending.size) return;
+    const { pending } = queue;
+    clearTimeout(queue.timer);
     let next = Infinity;
     const now = Date.now();
     const grants = [];
-    const candidates = new Map();
-    const waiting = [...pending].sort((a, b) => rankOf(a.options.tier) - rankOf(b.options.tier));
-    for (const job of waiting) {
-      if (!candidates.has(job.source)) candidates.set(job.source, usable(job.source));
-      const ports = candidates.get(job.source).filter(port => job.options.onlyPort == null || port === job.options.onlyPort);
+    const candidates = usable(source);
+    const tiers = Map.groupBy(pending, job => rankOf(job.options.tier));
+    for (const job of [...tiers.keys()].sort((left, right) => left - right).flatMap(rank => tiers.get(rank))) {
+      const ports = job.options.onlyPort == null ? candidates : candidates.filter(port => port === job.options.onlyPort);
       if (!ports.length) {
         pending.delete(job);
         job.reject(Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false }));
@@ -100,7 +105,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       if (job.catalogLimit) state(port).catalogs++;
       grants.push({ job, port });
     }
-    if (next !== Infinity) cooldownTimer = setTimeout(signal, Math.min(next - now, 2147483647));
+    if (next !== Infinity) queue.timer = setTimeout(signal, Math.min(next - now, 2147483647), source);
     // 先完成整批授槽，防止同步抛错释放槽位时重入并重复执行下一项。
     for (const { job, port } of grants) job.resolve(execute(job, port, now));
   }
@@ -199,10 +204,12 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return new Promise((resolve, reject) => {
       const rule34Catalog = source === 'R34' && options.category === 'catalog';
       const interval = requestInterval(source);
+      const windowMs = source === 'BILIBILI' ? 25000 : 3000;
       const catalogLimit = options.category === 'catalog' && !rule34Catalog && interval
-        ? Math.max(3, Math.ceil(3000 / interval)) : 0;
-      pending.add({ source, request, options, resolve, reject, rule34Catalog, catalogLimit });
-      signal();
+        ? Math.max(3, Math.ceil(windowMs / interval)) : 0;
+      if (!queues.has(source)) queues.set(source, { pending: new Set() });
+      queues.get(source).pending.add({ source, request, options, resolve, reject, rule34Catalog, catalogLimit });
+      signal(source);
     });
   }
   async function execute({ source, request, rule34Catalog, catalogLimit }, port, now) {
@@ -228,7 +235,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       state.busy--;
       if (rule34Catalog) rule34Catalogs--;
       if (catalogLimit) state.catalogs--;
-      signal();
+      signal(source);
     }
   }
   return {

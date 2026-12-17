@@ -21,6 +21,7 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
   const ports = {
     executor: {
       getCompletedPairFact: pairs.getCompletedPairFact,
+      missingPairs: pairs.missingPairs,
       recordPairFailure: pairs.recordPairFailure,
       savePairFact: pairs.savePairFact,
       savePairFacts: pairs.savePairFacts,

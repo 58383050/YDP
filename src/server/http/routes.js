@@ -249,6 +249,7 @@ export function createRoutes(services, hooks) {
     // 插在瀑布流行后，取图/缓存语义在 preview/cache→hd，本层只做参数校验与响应写。
     ...createPreviewRoutes({
       cache: previewCache, detail: detailQueue, scopeOf: previewScope, versionOf,
+      fetchPreview: hdFetcher.fetchPreview,
     }),
     // B05 §5.1 POST /api/exit（seq 109）：raw 路由，响应由生命周期路由自写。
     ...createLifecycleRoutes({

@@ -6,6 +6,7 @@
 // 严格/宽松模式持久化与恢复（seq 648），并在 orderKeys 内映射为下载谓词（seq 756）。
 
 import { createSnapshotStore } from './snapshot.js';
+import { pageStarts } from './paging.js';
 
 export function createWaterfallView({ repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, clock = Date.now }) {
   const store = createSnapshotStore({ clock });
@@ -45,9 +46,10 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
   //（F1 整改：不在返回处覆写页码）。
   function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null } = {}) {
     const cards = sortedCards(strict ?? null, artistId, societyId);
-    const anchor = store.anchorByCurrent(cards, anchorWorkId);
+    const starts = pageStarts(cards);
+    const anchor = store.anchorByCurrent(cards, anchorWorkId, starts);
     // 过滤模式只作用于本次排序，不存在实例级模式槽；是否重排不是本视图的事实（轮级归 runner）。
-    const result = store.freeze(cards, anchor?.page ?? 1, { viewId });
+    const result = store.freeze(cards, anchor?.page ?? 1, { viewId, starts });
     return result && { ...result, anchor };
   }
 

@@ -1,5 +1,6 @@
 // 645/652/736：短回执、任务与本地文件共享一个卡片角标，按此顺序呈现。
 const BADGES = Object.freeze({
+  original: { label: '原图已有', kind: 'exists' },
   submitting: { label: '正在提交…', kind: 'submitting' },
   pending: { label: '排队中…', kind: 'queued' },
   running: { label: '下载中…', kind: 'running' },
@@ -13,5 +14,5 @@ const BADGES = Object.freeze({
 });
 
 export function statusBadge(card, submission) {
-  return BADGES[submission] ?? BADGES[card?.taskState] ?? BADGES[card?.downloadState] ?? null;
+  return BADGES[submission] ?? BADGES[card?.taskState] ?? BADGES[card?.localOriginal ? 'original' : card?.downloadState] ?? null;
 }

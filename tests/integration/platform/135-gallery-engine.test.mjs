@@ -81,6 +81,7 @@ test('135 Pixiv groups pages by work and rejects holes', async context => {
     calls.push(query);
     for (const num of query.url.includes('/42/') ? [1, 0] : [1]) {
       yield { id: 77, num, count: 2, user: { id: Number(query.url.split('/')[4]) }, tags: ['猫'],
+        date: '2024-03-01T01:02:03Z',
         file_url: 'https://i.pximg.net/img-original/77_p' + num + '.png', width: 800, height: 600 };
     }
   });
@@ -90,6 +91,7 @@ test('135 Pixiv groups pages by work and rejects holes', async context => {
   assert.equal(calls[0].proxy, 'http://127.0.0.1:7911');
   assert.deepEqual(record.pages.map(page => page.resolution), ['800x600', '900x600']);
   assert.deepEqual(record.tags, ['猫']);
+  assert.equal(record.postedAt, Date.parse('2024-03-01T01:02:03Z'));
   await assert.rejects(fetchAccountRecords('P', '43', '9'), /read_failed/);
 });
 

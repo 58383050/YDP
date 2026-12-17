@@ -60,6 +60,7 @@ export function createVersions(db) {
   function versionRows(workId) {
     const rows = listByWork(workId).map(versionFacts);
     const pending = rows.filter(row => row.pageKey == null && (row.source === 'Y' || row.source === 'D'));
+    if (pending.length < 2) return rows;
     const posts = Map.groupBy(pending, row => `${row.source}-${row.sourcePid}`);
     const latest = [...posts.values()].map(history => history.at(-1));
     const different = new Set(latest.map(row => row.contentKey).filter(Boolean)).size > 1;

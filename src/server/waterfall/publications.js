@@ -51,28 +51,44 @@ function components() {
       }
     }
   }
-  return { join, groups: () => new Set(byKey.values()) };
+  function connect(index, key, evidence) {
+    for (const token of evidence) {
+      if (index.has(token)) join([index.get(token), key]);
+      else index.set(token, key);
+    }
+  }
+  return { join, connect, groups: () => new Set(byKey.values()) };
+}
+
+function contentKeys(card) {
+  return (card.imageEvidence?.keys ?? []).filter(Boolean).map(value => value.toLowerCase());
+}
+
+export function localDuplicateGroups(cards) {
+  const duplicates = components();
+  const first = new Map();
+  for (const card of cards) {
+    if (card.present !== 1 || card.owned !== 1) continue;
+    duplicates.connect(first, card, contentKeys(card).map(key => `${card.artistId}:${key}`));
+  }
+  return Array.from(duplicates.groups(), group => ({
+    id: `local-${clusterKey(group.values().next().value)}`, members: [...group],
+  }));
 }
 
 function representativesOf(byPage, clusters) {
   const duplicates = components();
   const first = new Map();
-  function connect(index, key, evidence) {
-    for (const token of evidence) {
-      if (index.has(token)) duplicates.join([index.get(token), key]);
-      else index.set(token, key);
-    }
-  }
   for (const [key, card] of byPage) {
-    const keys = card.imageEvidence?.keys ?? [];
-    connect(first, key, keys.filter(Boolean).map(value => value.toLowerCase()));
+    if (card.localOriginal) continue;
+    duplicates.connect(first, key, contentKeys(card));
   }
   for (const cluster of clusters) {
     const publications = new Map();
     for (const member of cluster.members) {
       const key = clusterKey(member);
       const card = byPage.get(key);
-      if (card) connect(publications, key, publicationPages(card));
+      if (card && !card.localOriginal) duplicates.connect(publications, key, publicationPages(card));
     }
   }
   const representative = new Map();
@@ -111,11 +127,12 @@ export function projectPublications(cards, clusters) {
     if (group.size < 2) continue;
     const members = [...group].map(key => memberByKey.get(key));
     const id = members[0].id;
-    projected.push({ id, members });
+    projected.push({ id, members, includesOriginal: [...group].some(key => byPage.get(key).localOriginal) });
     for (const key of group) badges.set(key, { clusterId: id, clusterSize: members.length });
   }
   const visible = [];
   for (const [key, { imageEvidence, ...card }] of byPage) {
+    if (card.localOriginal && !badges.has(key)) continue;
     if (representative.has(key) && representative.get(key) !== key) continue;
     visible.push({ ...card, ...(badges.get(key) ?? { clusterId: null, clusterSize: null }) });
   }

@@ -238,6 +238,11 @@ def raise_on_rate_limit(response, **kwargs):
         raise exception.HttpError(response=response)
 
 
+def defer_article(seconds):
+    print(json.dumps({'_retryAfter': str(seconds)}), flush=True)
+    raise exception.AbortExtraction('Bilibili article rate limit')
+
+
 def typed_moebooru(engine):
     # One response carries both the catalog page and its category dictionary.
     engine.login()
@@ -275,6 +280,8 @@ def emit(engine, query):
     selected = util.predicate_range(query['range']) if query.get('range') else None
     initialize(engine, query)
     engine.session.hooks['response'].append(raise_on_rate_limit)
+    if engine.category == 'bilibili' and engine.subcategory == 'article':
+        engine.wait = defer_article
     typed = engine.category in ('yandere', 'sakugabooru') and engine.subcategory == 'tag'
     for kind, url, metadata in (typed_moebooru(engine) if typed else engine):
         if kind == Message.Directory:
@@ -295,8 +302,8 @@ def emit(engine, query):
             for field in ('id', 'width', 'height', 'file_size'):
                 if isinstance(row.get(field), str) and row[field].isdigit():
                     row[field] = int(row[field])
-            if row.get('date'):
-                row['date'] = row['date'].isoformat() + 'Z'
+        if engine.category in ('gelbooru', 'rule34', 'pixiv') and row.get('date'):
+            row['date'] = row['date'].isoformat() + 'Z'
         row['galleryName'] = gallery_name(engine, metadata)
         row['file_url'] = url
         print(json.dumps(row, default=str, ensure_ascii=True))

@@ -6,13 +6,15 @@ import { workIdOf } from './adapters/booru-work-id.js';
 import { isImageFileName } from '../image/file-name.js';
 import { firstPartyOrigin } from './firstparty.js';
 import { firstPartyCatalog } from './firstparty-catalog.js';
+import { toPostedAtMs } from './adapters/yandere.js';
 
 function pixivPage(groups, id, row, uid) {
   if (String(row.user?.id) !== String(uid) || !Number.isSafeInteger(row.count) ||
       !Number.isSafeInteger(row.num) || row.num < 0 || row.num >= row.count) {
     throw new Error('invalid_pixiv_page');
   }
-  const work = groups.get(id) ?? { pages: new Map(), pageCount: row.count, tags: row.tags };
+  const work = groups.get(id) ?? { pages: new Map(), pageCount: row.count, tags: row.tags,
+    postedAt: toPostedAtMs(row.date, 'date') };
   const prior = work.pages.get(row.num);
   if (work.pageCount !== row.count || (prior && prior.originUrl !== row.file_url)) {
     throw new Error('conflicting_pixiv_page');

@@ -98,9 +98,8 @@ export default {
         '--pt-btn-text': this.$vuetify.theme.dark ? c.text : tokens.waterfall.actionButtonText,
         '--pt-text': c.text,
         '--pt-gap': `${tokens.layout.gapPx}px`,
-        '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
+        '--pt-tag-artist-background': tokens.waterfall.tagTypeArtistBackground,
         '--pt-tag-copyright-background': tokens.waterfall.tagTypeCopyrightBackground,
-        '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
         '--pt-tag-character-background': tokens.waterfall.tagTypeCharacterBackground,
         '--pt-tag-circle-background': tokens.waterfall.tagTypeCircleBackground,
         '--pt-tag-faults-background': tokens.waterfall.tagTypeFaultsBackground,
@@ -228,6 +227,7 @@ export default {
     // 694/532：只登记当前预览序列中位于后方、且落在偏好张数内的作品页。
     prefetchNext() {
       for (const target of this.cards.slice(this.index + 1, this.index + 1 + this.preloadCount)) {
+        if (target.localOriginal) continue;
         fetch('/api/preview/prefetch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -284,7 +284,7 @@ export default {
   font-size: 22px;
   line-height: 1;
   color: var(--pt-btn-text);
-  border: 1px solid var(--pt-btn-bg);
+  border: 0;
   border-radius: 50%;
   background: var(--pt-btn-bg);
   cursor: pointer;

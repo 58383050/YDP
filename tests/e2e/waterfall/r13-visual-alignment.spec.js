@@ -131,16 +131,20 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
     const zoom = dialog.getByRole('button', { name: '查看大图' });
     await expect(zoom).toHaveCSS('width', '40px');
     await expect(zoom.locator('svg')).toHaveCSS('width', '24px');
+    await zoom.click({ trial: true });
+    const before = await zoom.boundingBox();
+    await expect(zoom).toHaveCSS('color', 'rgb(26, 115, 232)');
     await zoom.click();
-    await expect(dialog.getByRole('button', { name: '原始大小' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: '缩小' })).toBeVisible();
+    expect(await dialog.getByTestId('preview-zoom-out').boundingBox()).toEqual(before);
     await dialog.getByTestId('preview-zoom-out').click();
     const tags = dialog.getByTestId('preview-tags');
     await expect(tags).toHaveCSS('flex-direction', 'column');
     await expect(tags.locator('.tag_type_general, .tag_type_faults')).toHaveCount(0);
     for (const [tag, type, color] of [
-      ['touhou', 'copyright', 'rgb(249, 213, 255)'],
-      ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
-      ['artist_a', 'artist', 'rgb(255, 220, 176)'],
+      ['touhou', 'copyright', 'rgb(171, 71, 188)'],
+      ['hakurei_reimu', 'character', 'rgb(102, 187, 106)'],
+      ['artist_a', 'artist', 'rgb(251, 140, 0)'],
       ['circle_tag', 'circle', 'rgb(38, 198, 218)'],
     ]) {
       const chip = tags.getByTestId('preview-tag-' + tag);

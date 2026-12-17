@@ -183,7 +183,7 @@ export function createHdFetcher({
       .concat(candidates.filter((r) => r.source !== display));
   }
 
-  async function fetchThrough(loader, tierOf, { workId, pageKey = null, scope = null, report = null }) {
+  async function fetchThrough(loader, tierOf, { workId, pageKey = null, scope = null, report = null, localOnly = false }) {
     const facts = factsOf(workId, pageKey);
     if (!facts) return { ok: false, reason: 'not_found' };
     // ① 本地已有当前版可用原图（702）：直接读盘，不触上游。
@@ -198,6 +198,7 @@ export function createHdFetcher({
       }
       return integrityOf(bytes, { origin: 'local', source: null });
     }
+    if (localOnly) return { ok: false, reason: 'not_found' };
     const ordered = orderedCandidates(facts);
     if (ordered.length === 0) return { ok: false, reason: 'no_source' };
     // 授权事实在本次取图入口一次成形；下游（入队键、选口、出网凭据）只消费它。

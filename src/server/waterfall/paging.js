@@ -15,9 +15,22 @@ export function pageBounds(page, total) {
   return { start, end: Math.min(start + PAGE_SIZE, total) };
 }
 
-export function slicePage(items, page) {
-  const { start, end } = pageBounds(page, items.length);
-  return items.slice(start, end);
+export function pageStarts(items) {
+  if (!items.some(card => card.clusterSize > 1)) {
+    return Array.from({ length: pageCountOf(items.length) }, (_, index) => pageBounds(index + 1, items.length).start);
+  }
+  const starts = [0];
+  for (let index = 0; index < items.length;) {
+    const size = items[index].clusterSize ?? 1;
+    const used = index - starts.at(-1);
+    if (used && used + size > PAGE_SIZE) starts.push(index);
+    index += size;
+  }
+  return starts;
+}
+
+export function slicePage(items, page, starts = pageStarts(items)) {
+  return items.slice(starts[page - 1] ?? items.length, starts[page]);
 }
 
 // 目标页解析（seq 114 前半）：合法页原样；超界且真实末页已确证 → 夹取到真正末页（G121）；

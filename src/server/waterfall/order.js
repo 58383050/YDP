@@ -3,12 +3,12 @@
 // 被筛选隐藏的页不在序列中（隐藏页之间的换位不产生顺序差异）；只读 WF/REPO 与注入面，
 // 不读相似域/running 轮/017 内部表；无模块级状态。
 
-import { displaySourceOf, displayRowIndex, postedAtOf, sourcePidOf } from './display-source.js';
+import { displaySourceOf, displayRowIndex, displayDate, imagePicker, sourcePidOf } from './display-source.js';
 import { sourceRankFor, compareWorks } from './sort-key.js';
 import { applyBlacklist, applyDownloadFilter, applyBoundary } from './filter.js';
 import { parseBlacklistPref, WATERFALL_BLACKLIST, WATERFALL_STRICT } from '../platform/ui-pref-catalog.js';
 import { clusterKey, orderWithClusters } from '../similarity/cluster.js';
-import { projectPublications } from './publications.js';
+import { localDuplicateGroups, projectPublications } from './publications.js';
 import { STRICT_MODE } from '../../shared/display-prefs.js';
 
 export function createWaterfallOrder({ repository, prefs, priority, markers, postedAtOfSource, recoveryOf }) {
@@ -26,16 +26,21 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
         ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { association: true })),
       ]
       : repository.cardsOf({ societyId });
+    const imageOrder = priority.orderFor('image');
+    const pick = imagePicker(imageOrder);
     for (const card of source) {
       const pageKey = clusterKey(card);
       if (seenPages.has(pageKey)) continue;
       seenPages.add(pageKey);
-      const displaySource = displaySourceOf(card.sources, priority.pick);
+      const displaySource = displaySourceOf(card.sources, pick);
+      const postedAt = displayDate(card.sources, displaySource, imageOrder);
       // 展示来源行下标随卡片出料：前端只按下标取行（GM-217/GM-060），不按平台重选。
-      cards.push({ ...card, displaySource, displayRowIndex: displayRowIndex(card.sources, displaySource) });
+      cards.push({ ...card, postedAt, displaySource, displayRowIndex: displayRowIndex(card.sources, displaySource) });
     }
     const blacklist = applyBlacklist(cards, parseBlacklistPref(prefs.get(WATERFALL_BLACKLIST)));
-    const download = applyDownloadFilter(blacklist, { strict });
+    const groups = artistIds.flatMap(id => clustersOf(id) ?? []);
+    if (strict != null) groups.push(...localDuplicateGroups(blacklist));
+    const download = applyDownloadFilter(blacklist, { strict, groups });
     let filtered = download;
     if (strict !== STRICT_MODE.lenient && download.length > 0) {
       const rows = typeof markers === 'function' ? markers(artistIds) : markers;
@@ -43,13 +48,13 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
         rows.find((marker) => marker.artistId === artistId && marker.platform === platform);
       filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
     }
-    const rankOf = sourceRankFor(priority.orderFor('image'));
-    const { visible, clusters } = projectPublications(filtered, artistIds.flatMap(id => clustersOf(id) ?? []));
+    const rankOf = sourceRankFor(imageOrder);
+    const { visible, clusters } = projectPublications(filtered, groups);
     const entries = visible
       .map((card) => ({
         card,
         key: {
-          postedAt: postedAtOf(card.sources, card.displaySource),
+          postedAt: card.postedAt,
           sourceRank: card.displaySource == null ? Number.MAX_SAFE_INTEGER : rankOf(card.displaySource),
           sourcePid: sourcePidOf(card.sources, card.displaySource),
           pageKey: card.pageKey,

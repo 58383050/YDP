@@ -63,5 +63,8 @@ export function downloadRequest(card, tier, angleOf) {
 // 高清预览地址（§5.1 端点）：单页卡不带 pageKey。
 export function hdUrlOf(card) {
   const base = `/api/preview/hd/${card.workId}`;
-  return card.pageKey ? `${base}?pageKey=${encodeURIComponent(card.pageKey)}` : base;
+  const query = new URLSearchParams();
+  if (card.pageKey) query.set('pageKey', card.pageKey);
+  if (card.localOriginal) query.set('local', '1');
+  return query.size ? `${base}?${query}` : base;
 }

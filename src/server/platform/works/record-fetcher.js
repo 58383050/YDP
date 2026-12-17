@@ -21,6 +21,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const record = {
       source: 'P',
       sourcePid: String(illustId),
+      postedAt: detail?.postedAt ?? null,
       // work_source.origin_url＝作品链接（P 权威页号由 pages 响应逐页建行承载，§2.2(b)）。
       originUrl: `${origin}/artworks/${illustId}`,
       pages: pagesPending ? null : pages.map((p) => {

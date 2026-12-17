@@ -14,6 +14,10 @@ export function displaySourceOf(sources, pick) {
   return pick('image', (source) => sources.some((row) => row.source === source && isUsableSource(row)));
 }
 
+export function imagePicker(order) {
+  return (_, valid) => order.find(valid) ?? null;
+}
+
 // 已选平台下的可用来源行（单一选择，R02）：同一作品可经回链归同拥有同平台多行，失效旧行
 // 不得再被取用；日期、平台 ID 与前端取行必须消费同一行。
 function selectedRowOf(sources, displaySource) {
@@ -32,6 +36,16 @@ export function displayRowIndex(sources, displaySource) {
 // 日期，016 新事实，与 created_at 是两个不同事实）；缺失返回 null，绝不回退 created_at／本地时间。
 export function postedAtOf(sources, displaySource) {
   return selectedRowOf(sources, displaySource)?.postedAt ?? null;
+}
+
+export function displayDate(sources, displaySource, order) {
+  const primary = postedAtOf(sources, displaySource);
+  if (primary != null) return primary;
+  for (const source of order) {
+    const date = postedAtOf(sources, source);
+    if (date != null) return date;
+  }
+  return null;
 }
 
 // 并列打破键（GM-199 seq 666）：展示来源那条 work_source 的平台作品 ID（source_pid）。

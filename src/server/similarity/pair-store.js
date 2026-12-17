@@ -57,6 +57,17 @@ export function createPairStore(db, { clock = Date.now } = {}) {
       );
     },
 
+    missingPairs(pairs) {
+      const values = pairs.map((pair, index) => `(${index},?,?,?,?)`).join(',');
+      const args = pairs.flatMap(pair => [pair.workId, pair.pageKey, pair.peerWorkId, pair.peerPageKey]);
+      const missing = all(`WITH batch(idx, left_id, left_page, right_id, right_page) AS (VALUES ${values})
+        SELECT idx FROM batch WHERE NOT EXISTS (
+          SELECT 1 FROM similarity_pair WHERE work_id = left_id AND ifnull(page_key, '') = ifnull(left_page, '')
+          AND peer_work_id = right_id AND ifnull(peer_page_key, '') = ifnull(right_page, '')
+          AND pair_state = 'completed') ORDER BY idx`, ...args);
+      return missing.map(row => pairs[row.idx]);
+    },
+
     getCompletedPairFact(pair) {
       const n = normalizePair(pair);
       const row = one(

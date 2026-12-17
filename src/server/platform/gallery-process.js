@@ -124,6 +124,7 @@ export async function* extractGallery(query, { recorder, port } = {}) {
         finishRequest({ status: row._requestStatus, headers: { retryAfter: row.retryAfter } });
         if (row._requestStatus === 429) clock.cool(row.retryAfter);
       } else if (Object.hasOwn(row, '_retryAfter')) {
+        if (query.platform === 'BILIBILI') clock.cool(row._retryAfter);
         throw Object.assign(new Error('gallery_incomplete'), { outcome: 'http_429', retryAfter: row._retryAfter });
       } else yield row;
     }

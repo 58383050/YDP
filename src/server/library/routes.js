@@ -33,11 +33,10 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   const presence = createPresence({ repo, pathConfig, fsOps });
   // Rescans requested during startup run in order and each observes the current root.
   let scanQueue = Promise.resolve();
-  function enqueueScan(onIndexed) {
+  function enqueueScan({ onIndexed, startup = false } = {}) {
     const pending = scanQueue.then(async () => {
-      // 先登记新增归属，已有文件优先核验待办样本，其余仍在同一轮完成。
       const deferred = onIndexed && new Map();
-      const scan = await scanner.scan(deferred);
+      const scan = await scanner.scan(deferred, startup);
       if (deferred && !scan.frozen) {
         console.log('library startup scan checking presence', deferred.size);
         await presence.verifyPresence();
@@ -48,11 +47,6 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
           deferred.delete(relPath);
           return verify();
         });
-        console.log('library startup scan remaining originals', deferred.size);
-        for (const [relPath, verify] of deferred) {
-          await verify();
-          deferred.delete(relPath);
-        }
       }
       return { scan, presence: await presence.verifyPresence() };
     });
@@ -62,7 +56,7 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   const rescan = () => enqueueScan();
   const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
   const verifyAtStartup = (onIndexed) =>
-    enqueueScan(onIndexed).catch((err) => console.error('library startup scan failed', err));
+    enqueueScan({ onIndexed, startup: true }).catch((err) => console.error('library startup scan failed', err));
   return {
     repo, pathConfig, renamer, presence, removal, repairApproval, download, rescan,
     rotationAngleOf, verifyAtStartup,

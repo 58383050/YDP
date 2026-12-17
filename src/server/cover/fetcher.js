@@ -245,7 +245,7 @@ export function createCoverFetcher({
       const tierOf = () => poolTier;
       const resolved = pSession
         ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
-        : await runSite(row.source, resolve, 'catalog', undefined, { phase: 'metadata', variant, tierOf });
+        : await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
       const transfer = (url, phase, observeTimeout) => {
         const send = egress => transferImage(url, {
           binary: true,

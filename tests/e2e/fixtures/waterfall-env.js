@@ -98,15 +98,14 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     fetchPosts: async () => ({ ok: false, outcome: 'connection', works: [] }),
     fetchIllustPages: async () => ({ ok: false, outcome: 'connection', pages: [] }),
   });
-  const previewCache = createPreviewCache({
-    fetchPreview: createHdFetcher({
+  const { fetchPreview } = createHdFetcher({
       factsOf: waterfallDomain.repository.previewFacts,
       priority: createPriorityResolver(db),
       clients: offlineClients,
       session: usableSession,
       readBytes: (relPath) => fs.readFileSync(path.join(libRoot, relPath)),
-    }).fetchPreview,
   });
+  const previewCache = createPreviewCache({ fetchPreview });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
     ...createLibraryRoutes({ services: library }),
@@ -136,7 +135,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       },
       viewItemsOf: () => [],
     }),
-    ...createPreviewRoutes({ cache: previewCache }),
+    ...createPreviewRoutes({ cache: previewCache, fetchPreview }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
   const port = await listenFree(server);

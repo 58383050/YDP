@@ -4,7 +4,7 @@
 // 当前轮与候选行只经抓取域导出接口（latestTaskRoundForArtist／gates.pendingSet），不复刻其判定。
 
 import { setImmediate as yieldTurn } from 'node:timers/promises';
-import { displaySourceOf, postedAtOf } from './display-source.js';
+import { displaySourceOf, imagePicker, postedAtOf } from './display-source.js';
 import { clusterKey } from '../similarity/cluster.js';
 
 export function createAdmittedPages({ released, gates, crawlRepo, priority, pageIdentity }) {
@@ -38,10 +38,11 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
       }
     }
     // 已发布页身份只由页事实与发布行推出，不读本地文件：本地选档变化不得牵动准入页并集。
+    const pick = published.length && imagePicker(priority.orderFor('image'));
     for (const row of published) {
       if (++processed % 32 === 0) yield;
       const sources = sourcesOf(row.workId);
-      const displaySource = displaySourceOf(sources, priority.pick);
+      const displaySource = displaySourceOf(sources, pick);
       const postedAt = postedAtOf(sources, displaySource);
       for (const pageKey of pageKeysOf(versionRowsOf(row.workId))) {
         add({ workId: row.workId, pageKey, postedAt, source: displaySource });

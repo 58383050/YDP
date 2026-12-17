@@ -15,6 +15,9 @@ test('821 R34 catalog backlog stays queued while images can still start', async 
   for (let count = 0; count < 6; count++) context.mock.timers.tick(1000);
   assert.equal(ports.queued('R34', 7897), 3);
   await ports.run('R34', () => true, { category: 'cover' });
+  context.mock.timers.tick(1000);
+  await ports.run('R34', () => true, { category: 'detail' });
+  assert.equal(ports.queued('R34', 7897), 3);
   held.resolve({ ok: true });
   await Promise.resolve();
   for (let count = 0; count < 3; count++) context.mock.timers.tick(1000);

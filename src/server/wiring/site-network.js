@@ -13,7 +13,7 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   async function runSite(site, request, category = 'catalog', onlyPort, { tierOf, ...observation } = {}) {
     try {
       return await sitePorts.run(site, route => {
-        const kind = category === 'catalog' ? 'ajax' : 'image';
+        const kind = category === 'catalog' || category === 'detail' ? 'ajax' : 'image';
         return request({ ...route, source: site, recorder: recorder?.({ kind, category, source: site, ...observation }) });
       }, {
         onlyPort, category,

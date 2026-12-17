@@ -77,7 +77,7 @@ export default {
   watch: {
     card(next, prev) {
       bindCover(prev, null);
-      if (next?.workId !== prev?.workId || (next?.pageKey ?? null) !== (prev?.pageKey ?? null)) {
+      if (next.localOriginal !== prev.localOriginal || next.workId !== prev.workId || (next.pageKey ?? null) !== (prev.pageKey ?? null)) {
         this.revokeCover();
         this.coverFailed = false;
         this.loadCover();

@@ -214,6 +214,7 @@ const download = createDownloadWiring({
 // B04 M1 抓取轮次域装配（方案 §2.4）：010 五表唯一写者＝crawl/repository.js；
 // 轮次登记挂启动链（seq 614/1100：仅启动触发）；rescan 提交面＝POST /api/crawl/rescan（625）。
 const crawlRepo = createCrawlRepository(db);
+crawlRepo.interruptPendingRequests();
 // 页事实测量面（205/259：应收录页全集实测）＝platform/works/versions.js 的唯一查询实现
 const crawlVersions = createVersions(db);
 const crawlScheduler = createScheduler({

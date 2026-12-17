@@ -77,6 +77,7 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
           expandedViews.add(body.viewId);
           if (expandedViews.size > 16) expandedViews.delete(expandedViews.keys().next().value);
           for (const card of viewItemsOf(body.viewId)) {
+            if (card.localOriginal) continue;
             rest.push({ workId: card.workId, pageKey: card.pageKey ?? null });
           }
         }

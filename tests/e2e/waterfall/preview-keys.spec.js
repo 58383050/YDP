@@ -129,6 +129,7 @@ test('701 四档缩放按原件 scaleImgStyleMap 取值', async ({ page }) => {
     mh: '100vh',
   });
 
+  await page.getByTestId('preview-zoom-out').click();
   await page.getByTestId('preview-scale-Original').click();
   expect(await img.evaluate((el) => ({ w: el.style.width, h: el.style.height, mw: el.style.maxWidth }))).toEqual({
     w: '',

@@ -32,11 +32,8 @@
         @download="downloadCard"
         @viewport="scheduleCovers"
       />
-      <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
-        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
-          加载更多
-        </button>
-      </div>
+      <NextPage v-if="!isEmptyView && page < pageCount" :key="`${wf.viewId}:${wf.version}:${page}`"
+        :pending="pendingPage !== null" @next="loadMore" />
       <div v-else-if="isEmptyView" class="waterfall-page__state" data-testid="waterfall-empty">
         当前勾选画师暂无已发布作品
       </div>
@@ -63,6 +60,7 @@
 
 <script>
 import WaterfallMasonry from './WaterfallMasonry.vue';
+import NextPage from './NextPage.vue';
 import ViewFilterControl from './ViewFilterControl.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
@@ -88,7 +86,7 @@ const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallPage',
-  components: { WaterfallMasonry, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
   inject: ['displayEdits'],
   props: { artists: { type: Array, required: true } },
   data() {

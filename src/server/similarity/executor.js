@@ -43,9 +43,7 @@ export function createPairExecutor({ repository, metricsOfPair, comparePair, fac
     async ensureBatch(pairs, context) {
       const completed = [];
       try {
-        for (const pair of pairs) {
-          if (!repository.getCompletedPairFact(pair)) completed.push(await evaluate(pair, context));
-        }
+        for (const pair of repository.missingPairs(pairs)) completed.push(await evaluate(pair, context));
       } finally {
         if (completed.length) {
           repository.savePairFacts(completed);

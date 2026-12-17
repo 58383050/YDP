@@ -15,6 +15,11 @@ export function createPortObservationRepository({ db, one, all, run }) {
   }
 
   return {
+    interruptPendingRequests() {
+      return run(`UPDATE port_observation SET outcome = 'network_error',
+        detail_json = json_set(coalesce(detail_json, '{}'), '$.error', 'interrupted_by_restart')
+        WHERE kind = 'request' AND outcome = 'pending'`).changes;
+    },
     appendPortObservation({ port, ts, kind, outcome, status = null, nodeRef = null, exitIp = null, verified = 0, detail = null }) {
       const info = run(
         `INSERT INTO port_observation (port, ts, kind, outcome, status, node_ref, exit_ip, verified, detail_json)

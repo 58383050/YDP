@@ -12,11 +12,10 @@
       <button v-if="sourceHref" type="button" class="pt_chip" data-testid="preview-source-work" @click.stop="openSource">
         {{ siteName }}
       </button>
-      <a v-for="link in profiles" :key="link.href" class="pt_chip pt_artist" data-testid="preview-artist" :href="link.href"
-        :title="link.title" target="_blank" rel="noopener" @click.stop>{{ link.name }}</a>
-      <time v-if="postedDate" class="pt_chip" data-testid="preview-time" :datetime="postedDate.toISOString()">
-        {{ postedDate.toLocaleString() }}
-      </time>
+      <span class="pt_chip" data-testid="preview-time">
+        <time v-if="postedDate" :datetime="postedDate.toISOString()">{{ postedDate.toLocaleString() }}</time>
+        <template v-else>上传时间未知</template>
+      </span>
     </div>
     <div class="img-detail-toolbar">
       <span class="pt_index" data-testid="preview-index">{{ index + 1 }} / {{ total }}</span>
@@ -33,7 +32,8 @@
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" :class="{ pt_vertical: mode === 'FitToHeight' }"><path :d="scaleIcons[mode]" /></svg>
       </button>
-      <button type="button" class="pt_btn" data-testid="preview-zoom-out" aria-label="退出放大" title="退出放大" @click.stop="$emit('zoom-out')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="zoomOutIcon" /></svg></button>
+      <button v-if="zoomed" type="button" class="pt_btn" data-testid="preview-zoom-out" aria-label="缩小" title="缩小" @click.stop="$emit('zoom-out')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="zoomOutIcon" /></svg></button>
+      <button v-else type="button" class="pt_btn" data-testid="preview-scale-Original" aria-label="查看大图" title="查看大图" @click.stop="$emit('zoom', 'Original')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="scaleIcons.Original" /></svg></button>
       <button
         type="button"
         class="pt_btn"
@@ -52,7 +52,9 @@
       ><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="downloadIcon" /></svg></DownloadTierMenu>
       <button type="button" class="pt_btn" data-testid="preview-close" aria-label="关闭" title="关闭" @click.stop="$emit('close')"><svg aria-hidden="true" viewBox="0 0 24 24"><path :d="closeIcon" /></svg></button>
     </div>
-    <div v-if="tagRows.length" class="img-detail-tags" data-testid="preview-tags">
+    <div v-if="profiles.length || tagRows.length" class="img-detail-tags" data-testid="preview-tags">
+      <a v-for="link in profiles" :key="link.href" class="img_detail_tag tag_type_artist" data-testid="preview-artist" :href="link.href"
+        :title="link.title" target="_blank" rel="noopener" @click.stop>{{ link.name }}</a>
       <button
         v-for="row in tagRows"
         :key="row.tag"
@@ -77,7 +79,7 @@ import { translate } from './tag-cn.js';
 import { downloadIcon, tableSplitIcon } from '../material-icons.js';
 
 
-const MODE_LABEL = { FitToPage: '查看大图', FitToWidth: '适应宽度', FitToHeight: '适应高度', Original: '原始大小' };
+const MODE_LABEL = { FitToPage: '适应页面', FitToWidth: '适应宽度', FitToHeight: '适应高度' };
 // 冻结原件 getPostDetail 的 tagSortOrder（circle→artist→copyright→character→general）。
 const TAG_ORDER = ['circle', 'artist', 'copyright', 'character'];
 
@@ -114,13 +116,13 @@ export default {
       return artistProfiles(this.artist?.accounts ?? [], this.card.displaySource);
     },
     modes() {
-      return [this.zoomed ? 'Original' : 'FitToPage', 'FitToWidth', 'FitToHeight'];
+      return ['FitToPage', 'FitToWidth', 'FitToHeight'];
     },
     sourcePid() {
       return displaySourceRow(this.card)?.sourcePid ?? '';
     },
     postedDate() {
-      const postedAt = displaySourceRow(this.card)?.postedAt;
+      const postedAt = this.card.postedAt ?? displaySourceRow(this.card)?.postedAt;
       return postedAt == null ? null : new Date(postedAt);
     },
     postHref() {
@@ -202,12 +204,6 @@ export default {
   align-items: center;
   border-radius: var(--pt-radius);
 }
-.pt_metadata .pt_artist {
-  text-decoration: none;
-  cursor: pointer;
-  color: var(--artist-tag-text);
-  background: var(--artist-tag-background);
-}
 .img-detail-toolbar ::v-deep .pt_btn {
   display: inline-grid;
   width: 40px;
@@ -233,7 +229,7 @@ export default {
   transform: rotate(90deg);
 }
 .pt_btn--active {
-  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--tier-hover);
 }
 .img-detail-tags {
   grid-column: 1 / -1;
@@ -249,26 +245,20 @@ export default {
 }
 .img_detail_tag {
   max-width: 100%;
+  text-decoration: none;
+  color: var(--pt-tag-accent-text);
   overflow-wrap: anywhere;
   text-align: left;
   cursor: pointer;
 }
-/* 冻结原件 :66 与 tagInfoMap 的标签类型配色。 */
 .img_detail_tag.tag_type_artist {
-  color: var(--artist-tag-text);
-  background: var(--artist-tag-background);
+  background: var(--pt-tag-artist-background);
 }
 .img_detail_tag.tag_type_copyright {
-  color: var(--pt-tag-copyright-text);
   background: var(--pt-tag-copyright-background);
 }
 .img_detail_tag.tag_type_character {
-  color: var(--pt-tag-character-text);
   background: var(--pt-tag-character-background);
-}
-.img_detail_tag.tag_type_circle,
-.img_detail_tag.tag_type_faults {
-  color: var(--pt-tag-accent-text);
 }
 .img_detail_tag.tag_type_circle {
   background: var(--pt-tag-circle-background);
