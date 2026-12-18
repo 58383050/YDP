@@ -5,7 +5,8 @@
 // metricsOfPair 是唯一解码/重采样点（sharp 仅此处 import）；解码失败原样上抛（在途错误，不落账）。
 
 import sharp from 'sharp';
-import { decodeProbe } from '../image/format.js';
+import { cacheImageComputation } from '../image/content-cache.js';
+import { decodeImage } from '../image/format.js';
 
 // R2-B11：固定算法参数是进程共享的决策输入，必须实际不可变（浅拷贝导出即可被外部改写，
 // 而比较器直接读这些属性）。冻结在定义处一次完成，不另建只读投影或二次拷贝。
@@ -94,22 +95,26 @@ function pearson(a, b) {
   return den === 0 ? 0 : num / den;
 }
 
-async function fingerprint(bytes) {
-  await decodeProbe(bytes);
-  const grey = await sharp(bytes).grayscale().resize(F.greySize, F.greySize, { kernel: 'lanczos3' }).raw().toBuffer();
+// @state-holder cover-fingerprints — bounded content-addressed promises shared by concurrent comparisons.
+const fingerprint = cacheImageComputation(computeFingerprint);
+
+async function computeFingerprint(bytes) {
+  const { input: source } = await decodeImage(bytes);
+  const grey = await sharp(source).grayscale().resize(F.greySize, F.greySize, { kernel: 'lanczos3' }).raw().toBuffer();
   const pixels = [...grey];
-  const variance = pixels.reduce((acc, v) => acc + (v - pixels.reduce((s, x) => s + x, 0) / pixels.length) ** 2, 0) / pixels.length;
-  const dhash = await sharp(bytes)
+  const mean = pixels.reduce((sum, value) => sum + value, 0) / pixels.length;
+  const variance = pixels.reduce((sum, value) => sum + (value - mean) ** 2, 0) / pixels.length;
+  const dhash = await sharp(source)
     .grayscale()
     .resize(F.dhashWidth, F.dhashHeight, { kernel: 'lanczos3' })
     .raw()
     .toBuffer();
-  const colors = await sharp(bytes)
+  const colors = await sharp(source)
     .removeAlpha()
     .resize(F.colorSize, F.colorSize, { kernel: 'lanczos3' })
     .raw()
     .toBuffer();
-  return { pixels, variance, dhash, colors };
+  return { pixels, variance, dhash, colors, phash: phashOf(pixels) };
 }
 
 function phashOf(pixels) {
@@ -145,8 +150,8 @@ function phashOf(pixels) {
   return phash;
 }
 
-function metricsFrom(fpA, fpB, phashA, phashB) {
-  const ph = Number(hamming(phashA, phashB));
+function metricsFrom(fpA, fpB) {
+  const ph = Number(hamming(fpA.phash, fpB.phash));
   let bits = 0;
   for (let y = 0; y < F.dhashHeight; y += 1) {
     for (let x = 0; x < F.dhashWidth - 1; x += 1) {
@@ -164,9 +169,7 @@ function metricsFrom(fpA, fpB, phashA, phashB) {
 export async function metricsOfPair(coverA, coverB) {
   const fpA = await fingerprint(coverA);
   const fpB = await fingerprint(coverB);
-  const phashA = phashOf(fpA.pixels);
-  const phashB = phashOf(fpB.pixels);
-  const { ph, bits, total } = metricsFrom(fpA, fpB, phashA, phashB);
+  const { ph, bits, total } = metricsFrom(fpA, fpB);
   const dh = bits / total;
   const corr = pearson(fpA.pixels, fpB.pixels);
   const color = meanAbsDiff(fpA.colors, fpB.colors) / (768 * 255);

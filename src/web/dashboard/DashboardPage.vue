@@ -11,14 +11,17 @@
        seq 252（负向）：无独立大标题/副说明/「独立预览」徽标块——本组件不渲染任何标题区。
        seq 258（负向）：无手动重试按钮/流程。 -->
   <div class="dp" :style="cssVars" data-testid="dashboard-page">
-    <DashboardTabs :active="tab" :get-scroll-container="getScrollContainer" @select="select" />
+    <div class="dp__header">
+      <DashboardOverview />
+      <DashboardTabs :active="tab" :get-scroll-container="getScrollContainer" @select="select" />
+    </div>
     <div ref="body" class="dp__body" data-testid="dashboard-body" @scroll.capture="onBodyScroll">
       <!-- 端口监控（默认页；内容＝PortMonitorPage 全部，不堆叠他页）。
            内页标识由组件根自带（port-monitor-page / runtime-page）——组件标签上
            不得再传 data-testid（Vue 2 父 attr 会覆盖根元素同名 attr）。 -->
-      <PortMonitorPage v-show="tab === 'ports'" />
+      <PortMonitorPage v-if="tab === 'ports'" />
       <!-- 运行状态（内容归属 seq 268） -->
-      <RuntimePage v-show="tab === 'runtime'" />
+      <RuntimePage v-if="tab === 'runtime'" />
       <!-- B04 M4：抓取任务内页本体（278—330）。仅在激活该页签时挂载（窄屏判定需实测可见宽度），
            :route 透传 §5.4 深链 view:'task'+taskId 选中真实任务。成果页本体随 M5 交付，
            此处不为其建壳、无占位假内容（B04 §13 负向清单）。 -->
@@ -31,6 +34,7 @@
 </template>
 
 <script>
+import DashboardOverview from './DashboardOverview.vue';
 import DashboardTabs from './DashboardTabs.vue';
 import PortMonitorPage from './PortMonitorPage.vue';
 import RuntimePage from './RuntimePage.vue';
@@ -50,7 +54,7 @@ function tabForRoute(route) {
 
 export default {
   name: 'DashboardPage',
-  components: { DashboardTabs, PortMonitorPage, RuntimePage, TasksPage, ResultsPage },
+  components: { DashboardOverview, DashboardTabs, PortMonitorPage, RuntimePage, TasksPage, ResultsPage },
   props: {
     route: { type: Object, default: () => ({ page: 'dashboard' }) },
   },
@@ -60,6 +64,10 @@ export default {
     return { tab: tabForRoute(this.route) };
   },
   watch: {
+    'ui.runGeneration'() {
+      this.tab = DEFAULT_TAB;
+      if (this.route.view === 'task') location.replace('#/dashboard');
+    },
     // §5.4：dashboard 已挂载时（如同页内 AR 右键 / ROWST 行态 openTarget('task', id) 引发
     // hashchange），仅切换激活页；选中真实任务由 TasksPage 的 route watcher 完成（单一职责）。
     route(r) {
@@ -172,10 +180,16 @@ export default {
 </script>
 
 <style scoped>
-.dp {
+.dp,
+.dp__header {
   display: flex;
   flex-direction: column;
   gap: var(--dash-gap);
+}
+.dp__header:has(> .sv-hidden) {
+  display: none;
+}
+.dp {
   padding: var(--dash-gap);
 }
 /* S04 内页滚动容器（274 滚动记忆 / 275 显隐监听对象）；高度＝视口减顶栏与两倍间距（tokens）。 */

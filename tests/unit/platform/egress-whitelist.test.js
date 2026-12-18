@@ -18,7 +18,7 @@ const EGRESS_WHITELIST = new Set([
   // B02（方案卷一 §1.1 调用方列；随里程碑落盘逐批登记）：
   'src/server/platform/accounts/login.js', // 登录会话验证（§11 行 1—3）
   'src/server/platform/adapters/pixiv.js', // 取数面（§11 行 5/6/13）
-  'src/server/platform/adapters/yandere.js', // Moebooru 家族唯一解析（§11 行 7/9；konachan 经此复用）
+  'src/server/platform/adapters/yandere.js', // Moebooru 家族唯一解析（§11 行 7/9）
   'src/server/platform/adapters/danbooru.js', // 取数面（§11 行 8）
   'src/server/platform/adapters/registry.js', // 验收流水线（§11 行 12）
   'src/server/platform/network-health.js', // 线路验证（§11 行 11）
@@ -30,6 +30,8 @@ const EGRESS_WHITELIST = new Set([
   // B04 M3（方案 §8.6/§11 P8）：端口出口观测（seq 239 登记链）——经既有 http-get 以
   // egress:{kind:'port'} 逐候选口做一次公网出口回显（echoUrl 组合根注入）；每批登记同法。
   'src/server/crawl/port-observer.js',
+  'src/server/platform/site-node.js',
+  'src/server/platform/site-ports.js',
   // B05 M4（方案 §5.2）：预览高清取图——候选 URL 只由适配器既有方法解析，字节只经本通道
   // 出网（binary 读法）；不写库、不写盘、不改正式选源。
   'src/server/preview/hd.js',
@@ -38,6 +40,7 @@ const EGRESS_WHITELIST = new Set([
   // B06 M3：普通封面缺失时远端取图（seq 742/750），经唯一出网点 binary 读法。
   'src/server/cover/fetcher.js',
   'src/server/misc-search/iqdb.js', // 1098：IQDB 图片或 URL 查询经同一传输边界。
+  'src/server/wiring/platform-clients.js',
   'src/server/wiring/startup-identity.js', // 1098：启动发现解短链与核验候选图，经唯一出网点。
   'src/server/wiring/startup-artist-rename.js', // B12 M3：组合根装配 R-07 探测入口（唯一出网点经本白名单登记）。
   'src/server/wiring/download-domain.js', // B12 M5：组合根装配 946 作品级存在性探测（唯一出网点经本白名单登记）。

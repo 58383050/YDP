@@ -21,24 +21,22 @@
       <PreviewToolbar
         v-show="toolbarVisible"
         :card="card"
-        :artist-name="artistName"
-        :index="index"
-        :total="cards.length"
+        :artist="artist"
+        :zoomed="scaleOn"
         :current-mode="scaleMode"
         @zoom="dispatch('zoom', $event)"
         @zoom-out="dispatch('zoom-out')"
         @rotate="dispatch('rotate')"
         @close="dispatch('close')"
         @download="dispatch('download', $event)"
-        @redownload="dispatch('redownload')"
       />
       <!-- 侧边上一张/下一张（原件 :9683/:9686 的 .poa_left_center/.poa_right_center 同层构件；
            显式点击动作，不套键/轮前导门） -->
       <button type="button" class="poa_left_center pt_nav" aria-label="上一张" data-testid="preview-prev" @click.stop="dispatch('prev')">
-        ‹
+        <v-icon color="inherit">{{ chevronLeft }}</v-icon>
       </button>
       <button type="button" class="poa_right_center pt_nav" aria-label="下一张" data-testid="preview-next" @click.stop="dispatch('next')">
-        ›
+        <v-icon color="inherit">{{ chevronRight }}</v-icon>
       </button>
     </div>
   </v-dialog>
@@ -46,11 +44,12 @@
 
 <script>
 import PreviewImage from './PreviewImage.vue';
+import { VIcon } from 'vuetify/lib/components';
 import PreviewToolbar from './PreviewToolbar.vue';
 import { resolveKey } from '../shell/hotkeys.js';
 import { rotationOf, rotate90, resetAngle } from './rotation-model.js';
 import { stepOf, keyIntent, canNavigate, downloadRequest } from './preview-model.js';
-import { submitDownload, submitRedownload } from './download-actions.js';
+import { submitDownload } from './download-actions.js';
 import tokens from '../shell/tokens.json';
 
 // 前导门窗口（原件 :9535 onWheel／:9556 onKeyup 各自 debounce(...,500,true)）。
@@ -58,7 +57,7 @@ const GATE_MS = 500;
 
 export default {
   name: 'PreviewDialog',
-  components: { PreviewImage, PreviewToolbar },
+  components: { PreviewImage, PreviewToolbar, VIcon },
   props: {
     cards: { type: Array, required: true }, // 导航序列快照（seq 707：打开时的浅拷贝，不随 items 更新）
     artists: { type: Array, required: true },
@@ -68,6 +67,8 @@ export default {
   data() {
     return {
       index: this.start,
+      chevronLeft: 'M15.41,16.58L10.83,12L15.41,7.41L14,6L8,12L14,18L15.41,16.58Z',
+      chevronRight: 'M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z',
       scaleOn: false, // 是否进入放大
       scaleMode: 'Original', // 四档（原件 imgScaleState 默认 Original）
       notice: '', // 提示文案唯一持有者（关闭即销毁；重开必为空）
@@ -80,8 +81,8 @@ export default {
     card() {
       return this.cards[this.index];
     },
-    artistName() {
-      return this.artists.find(({ artistId }) => artistId === this.card.artistId)?.name ?? '';
+    artist() {
+      return this.artists.find(({ artistId }) => artistId === this.card.artistId);
     },
     angle() {
       return rotationOf(this.card);
@@ -95,18 +96,15 @@ export default {
         '--pv-bg': c.background, // L66 .img_detail_cont：#212121 / .theme--light：#fff
         '--pv-text': c.text,
         '--pt-btn-bg': this.$vuetify.theme.dark ? tokens.waterfall.previewButtonBackgroundDark : c.accent,
-        '--pt-btn-text': this.$vuetify.theme.dark ? c.text : c.primary,
-        '--pt-panel-bg': this.$vuetify.theme.dark ? c.surface : c.background,
+        '--pt-btn-text': this.$vuetify.theme.dark ? c.text : tokens.waterfall.actionButtonText,
         '--pt-text': c.text,
-        '--pt-border': c.border,
         '--pt-gap': `${tokens.layout.gapPx}px`,
-        '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
+        '--pt-tag-bg': tokens.waterfall.actionButtonBackground,
+        '--pt-tag-text': tokens.waterfall.actionButtonText,
         '--pt-tag-copyright-background': tokens.waterfall.tagTypeCopyrightBackground,
-        '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
         '--pt-tag-character-background': tokens.waterfall.tagTypeCharacterBackground,
-        '--pt-tag-circle-background': tokens.waterfall.tagTypeCircleBackground,
-        '--pt-tag-faults-background': tokens.waterfall.tagTypeFaultsBackground,
-        '--pt-tag-accent-text': tokens.waterfall.maskTextColor,
+        '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
+        '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
         // 提示条复用原件遮罩构件取值（同一套暗底/白字，不新造第二组色值）
         '--pv-notice-text': tokens.waterfall.maskTextColor,
         '--pv-notice-bg': tokens.waterfall.maskBackground,
@@ -161,8 +159,6 @@ export default {
         case 'download':
           this.onDownload(payload);
           return;
-        case 'redownload':
-          this.onRedownload();
       }
     },
     step(dir) {
@@ -174,16 +170,13 @@ export default {
       this.notice = '';
       // 切图不改缩放态（原件 showNextPost 不动 imgScaleState）：FitToPage 放大态切图后仍可继续导航，
       // Original 放大态仍按 canNavigate 拦下（seq 698）。
-      this.prefetchNext();
+      this.$nextTick(this.prefetchNext);
     },
     async onDownload(tier) {
-      const req = downloadRequest(this.card, tier, rotationOf);
-      const outcome = await submitDownload(req);
-      this.notice = outcome.notice; // 699：不前进、不关闭、如实回执
-    },
-    async onRedownload() {
-      const outcome = await submitRedownload(this.card?.relPath);
-      this.notice = outcome.notice;
+      const card = this.card;
+      const req = downloadRequest(card, tier, rotationOf);
+      const outcome = await submitDownload({ ...req, force: true });
+      if (this.card === card) this.notice = outcome.notice;
     },
     leaveDetail(card) {
       if (!card) return;
@@ -235,6 +228,7 @@ export default {
     // 694/532：只登记当前预览序列中位于后方、且落在偏好张数内的作品页。
     prefetchNext() {
       for (const target of this.cards.slice(this.index + 1, this.index + 1 + this.preloadCount)) {
+        if (target.localOriginal) continue;
         fetch('/api/preview/prefetch', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -285,13 +279,15 @@ export default {
   transform: translateY(-50%);
 }
 .pt_nav {
+  display: grid;
+  place-items: center;
   z-index: 10;
   width: 40px;
   height: 40px;
   font-size: 22px;
   line-height: 1;
   color: var(--pt-btn-text);
-  border: 1px solid var(--pt-btn-bg);
+  border: 0;
   border-radius: 50%;
   background: var(--pt-btn-bg);
   cursor: pointer;

@@ -17,8 +17,9 @@ import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
 import { createGates } from '../../../src/server/crawl/gates.js';
 import { createReleasedFacts } from '../../../src/server/waterfall/released-facts.js';
 import { createRecovery } from '../../../src/server/waterfall/recovery.js';
+import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
 
-export function createWaterfallEnv(t, { now = 1700000000000 } = {}) {
+export function createWaterfallEnv(t, { now = 1700000000000, withAttribution = false } = {}) {
   const clock = () => now;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'wf-'));
   const db = openDatabase(path.join(dir, 'wf.db'));
@@ -35,7 +36,9 @@ export function createWaterfallEnv(t, { now = 1700000000000 } = {}) {
   // 域装配与组合根同型（B05 M4 §4.1）：repository/view 经 createWaterfallDomain 构造一次，
   // 站点事实取自同一 adapterRegistry（迁移种子已给 P/Y/D 的 target_domain）。
   const adapterRegistry = createAdapterRegistry(db);
-  const domain = createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, clock });
+  // 473/479/486：归属读面只在用例要求时装配（与组合根同一注入形状：仓储→域内唯一工厂）。
+  const attributionRepo = withAttribution ? createAttributionRepository(db) : null;
+  const domain = createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, clock, attributionRepo });
   const { repository, view } = domain;
   // 补回是独立事实（756）：域返回面不再携带它，用例按同一工厂、同一依赖另建一份只读面。
   const recovery = createRecovery({
@@ -121,6 +124,7 @@ export function createWaterfallEnv(t, { now = 1700000000000 } = {}) {
     libraryRepo,
     crawlRepo,
     adapterRegistry,
+    attributionRepo,
     domain,
     repository,
     pageDates: domain.pageDates,

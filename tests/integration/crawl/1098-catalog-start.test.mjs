@@ -12,6 +12,7 @@ import { encryptCredential } from '../../../src/server/platform/accounts/credent
 import { createAccountLogin } from '../../../src/server/platform/accounts/login.js';
 import { createAccountRepository } from '../../../src/server/platform/accounts/repository.js';
 import { listenFree } from '../_listen.js';
+import { fixtureInterval } from '../_fixture-interval.mjs';
 import { fakePixiv } from '../platform/_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
 import { A, makeFolder } from '../library/_fixture.js';
@@ -61,12 +62,16 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   const { db, dir, request } = await startApp(t, { prepare(_libraryRoot, dataDir) {
     const preload = path.join(dataDir, 'transport.mjs');
     writeFileSync(preload, fixtureTransport(origin, { 7907: '192.0.2.7' }));
-    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}` });
+    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`, R275_CREDENTIAL_KEY: 'fixture-key' });
   } });
   await waitFor(() => db.prepare('SELECT id FROM crawl_round').get());
   const before = (await request('GET', '/api/dashboard/tasks')).body;
   assert.deepEqual([before.tasks.length, before.allTasks.length], [0, 0]);
   db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'D'").run(origin);
+  const accounts = createAccountRepository(db);
+  const id = accounts.upsertAccount({ platform: 'D', accountUid: '77', platformUsername: 'fixture', now: 1 });
+  accounts.saveCredential(id, { ...encryptCredential('fixture-key', 'session=fixture'), now: 1 });
+  assert.equal((await request('PUT', '/api/platform/ports/7907/account', { platform: 'D', accountUid: '77' })).status, 200);
   const artistId = createIdentityRepository(db).createArtist({ status: 'pending_identity' });
   assert.equal((await request('POST', '/api/crawl/rescan', { artistId })).status, 400);
   assert.equal(requests.length, 0);
@@ -117,6 +122,7 @@ function fixtureTransport(origin, exits) {
     export * from ${JSON.stringify(moduleUrl + '?fixture-real')};
     import { httpGet as actual } from ${JSON.stringify(moduleUrl + '?fixture-real')};
     const exits = ${JSON.stringify(exits)};
+    export { httpGet as galleryGet };
     export function httpGet(url, options = {}) {
       const port = options.egress?.port;
       if (String(url) === 'https://api.ipify.org') {
@@ -131,12 +137,13 @@ function fixtureTransport(origin, exits) {
         return { ok: false, status: 503, headers: {} };
       }
       if (String(url).startsWith(${JSON.stringify(origin + '/')}) && exits[port]) {
-        return actual(url, { ...options, egress: { kind: 'direct' } });
+        return actual(url, { ...options, egress: { ...options.egress, kind: 'direct' } });
       }
       throw new Error('Unexpected fixture network destination or port');
     }
   `;
   return `
+    ${fixtureInterval('D')}
     import net from 'node:net';
     import { registerHooks } from 'node:module';
     const connect = net.connect;
@@ -154,6 +161,11 @@ function fixtureTransport(origin, exits) {
 async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [], previousKeyPort, libraryFiles }) {
   const fake = await fakePixiv(t);
   const controller = createServer((req, res) => {
+    if (req.url === '/proxies') {
+      const proxies = Object.fromEntries(Object.entries(choices).map(([name, now]) =>
+        [name, { name, type: 'Selector', now, all: [now] }]));
+      return res.end(JSON.stringify({ proxies }));
+    }
     if (req.url === '/providers/proxies') {
       return res.end(JSON.stringify({ providers: { fixture: { proxies: providerProxies } } }));
     }
@@ -188,10 +200,12 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
       accounts.saveCredential(id, { ...encryptCredential(env.R275_CREDENTIAL_KEY, 'PHPSESSID=777_sid-ok-1'), now });
       for (const port of boundPorts) accounts.bindPortAccount(port, { id });
       if (previousKeyPort !== undefined) {
-        accounts.savePortAccount({ port: previousKeyPort, accountUid: '777', username: 'fixture',
-          ...encryptCredential('previous-fixture-key', 'PHPSESSID=777_sid-ok-1') });
+        const other = accounts.upsertAccount({ platform: 'P', accountUid: '888', platformUsername: 'other', now });
+        accounts.saveCredential(other, { ...encryptCredential('previous-fixture-key', 'PHPSESSID=888_old'), now });
+        accounts.bindPortAccount(previousKeyPort, { id: other });
         const login = createAccountLogin({ db: seed, repo: accounts, credentialKey: env.R275_CREDENTIAL_KEY });
-        assert.deepEqual(login.portCredentials(previousKeyPort), { accountUid: '777', cookies: null });
+        assert.equal(login.readPortAccount(previousKeyPort).bound, true);
+        assert.deepEqual(login.portCredentials(previousKeyPort), { accountUid: '888', cookies: null });
       }
       const identity = createIdentityRepository(seed);
       const artistId = identity.createArtist({ status: 'pending_identity' });
@@ -236,14 +250,15 @@ test('1098 production startup discovers the Pixiv author of a new library folder
   assert.equal(task.scope, 'full_history');
 });
 
-test('239 nested Pixiv groups sharing a leaf pause startup and project pending on S04', async (t) => {
+test('239 distinct exits sharing a leaf qualify at startup and appear on S04', async (t) => {
   const { round, first, second, observations, catalogRequests } = await startPixiv(t, {
     exits: { 7911: '8.8.8.8', 7912: '1.1.1.1' },
     choices: { 'PX-7911': 'GROUP-A', 'PX-7912': 'GROUP-B', 'GROUP-A': 'same-leaf', 'GROUP-B': 'same-leaf' },
     boundPorts: [7911, 7912],
   });
-  assert.deepEqual([first.status, second.status], ['pending', 'pending']);
-  assert.deepEqual([round.completed, round.pending, catalogRequests.length], [0, 1, 0]);
+  assert.deepEqual([first.status, second.status], ['running', 'running']);
+  assert.deepEqual([round.completed, round.pending], [1, 0]);
+  assert.ok(catalogRequests.length > 0);
   assert.deepEqual(observations.map(({ exit_ip, verified }) => [exit_ip, verified]), [['8.8.8.8', 1], ['1.1.1.1', 1]]);
   assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
   assert.equal(observations[0].node_ref, observations[1].node_ref);

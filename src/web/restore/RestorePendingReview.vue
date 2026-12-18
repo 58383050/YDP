@@ -9,9 +9,9 @@
         <div class="rs-item__row">
           <span>#{{ p.workId }} {{ p.pageKey || '' }}</span>
           <span data-testid="restore-pending-reason">{{ reasonText(p.reason) }}</span>
-          <button type="button" class="rs-btn" data-testid="restore-pending-confirm" @click="act(confirmPending, p)">确认保存</button>
-          <button type="button" class="rs-btn" data-testid="restore-pending-discard" @click="act(discardPending, p)">删除临时图</button>
-          <button type="button" class="rs-btn" data-testid="restore-pending-retry" @click="act(retryPending, p)">重试此图</button>
+          <button type="button" class="yd-action rs-btn" data-testid="restore-pending-confirm" @click="act(confirmPending, p)">确认保存</button>
+          <button type="button" class="yd-action rs-btn" data-testid="restore-pending-discard" @click="act(discardPending, p)">删除临时图</button>
+          <button type="button" class="yd-action rs-btn" data-testid="restore-pending-retry" @click="act(retryPending, p)">重试此图</button>
         </div>
         <div v-if="previews[p.id]" class="rs-preview" data-testid="restore-pending-preview">
           <img v-if="previews[p.id].kind === 'image'" :src="previews[p.id].url" class="rs-preview__img" data-testid="restore-pending-image" alt="待确认候选图" />
@@ -128,15 +128,6 @@ export default {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--rs-gap);
-}
-.rs-btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--rs-border);
-  border-radius: var(--rs-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .rs-preview__img {
   max-width: 180px;

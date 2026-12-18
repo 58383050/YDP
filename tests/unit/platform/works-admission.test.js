@@ -67,11 +67,9 @@ test('§11 断言 3（页 URL 对应→页级归同）：Y-A source=…/777_p1.j
   const y1 = admission2.admitSourceRecord(yA, { now: 1 });
   assert.equal(y1.result, 'independent', 'Y 先入无证据建独立 work');
   const p2 = admission2.admitSourceRecord(P777, { now: 2 });
-  assert.equal(p2.result, 'independent', 'P 不与 Y 对碰（md5 是 Y/D 原生事实）');
-  // 两方向 work 分立（Y 先行方向无 P 反链成立——Y-A 已在独立 work）：
-  // 该方向差异如实呈现：Y-A 的 pximg 形态指向 777，但 P 尚未准入；Y-A 页形态在 P 准入后由
-  // 再访问路径归并（revisited 不改页列），残余 U-B02-1 范围（方案卷三 §9.4）。
-  assert.notEqual(p2.workId, y1.workId);
+  assert.equal(p2.result, 'merged_page');
+  assert.equal(p2.workId, y1.workId);
+  assert.equal(db2.prepare("SELECT page_key FROM work_version WHERE source='Y'").get().page_key, 'p1');
 });
 
 test('§11 断言 2（待定不并入）：Y-B 仅作品链接 → work_linked_page_pending、page_key=NULL', (t) => {

@@ -35,7 +35,9 @@ test('726 同画师 D/Y 同内容键：两卡共享已下载状态，路径仍�
   });
 
   const [dCard] = cardsOfWork(env, dWorkId);
-  const [yCard] = cardsOfWork(env, yWorkId);
+  const yCard = env.repository.cardsOf(artistId).find(card => card.workId === yWorkId);
+  assert.deepEqual(env.view.buildView().items.map(card => card.workId), [dWorkId],
+    '共享下载状态保留，瀑布流只展示实际持有原图的 D 卡');
   assert.equal(dCard.present, 1);
   assert.equal(dCard.downloadState, 'downloaded');
   assert.equal(yCard.downloadState, 'downloaded', '同内容已下载状态跨站共享');

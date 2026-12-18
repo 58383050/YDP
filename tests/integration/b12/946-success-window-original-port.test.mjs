@@ -54,11 +54,6 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
   }
   const task = { kind: 'ajax', category: 'catalog', tier: 'download', batchCount: 0, accountUid: ACCOUNT };
   const blockers = [];
-  if (blockFirstPort) {
-    for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
-      blockers.push(await acquireBlocking(pool, task, FIRST));
-    }
-  }
 
   const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
   const rowId = Number(
@@ -98,6 +93,7 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     ? {
       fetchIllustPages: async (_pid, { egress }) => {
         pages.push({ port: egress?.port ?? null });
+        now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
         for (const slot of blockers.splice(0)) slot.release();
         return { ok: false, outcome: 'http_404', pages: [] };
       },
@@ -116,10 +112,10 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     db,
     dataDir: dir,
     library: {
-      repo: { listFiles: () => [], listAllFiles: () => [] },
+      repo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [] },
       pathConfig: { root: () => dir },
     },
-    identityRepo: { listArtists: () => [{ id: 1 }], currentName: () => '画师甲' },
+    identityRepo: { listArtists: () => [{ id: 1 }], currentSourceNames: () => ({}), currentName: () => '画师甲' },
     waterfallOf: () => waterfall,
     clients,
     clock,
@@ -141,17 +137,21 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     acquires,
     pages,
     setNow: (value) => { now = value; },
-    recordSuccess: () => pool.run(
-      { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
-      async () => ({ outcome: 'ok' }),
-    ),
+    async recordSuccess() {
+      await pool.run(
+        { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
+        async () => ({ outcome: 'ok' }),
+      );
+      now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
+      if (blockFirstPort) blockers.push(await acquireBlocking(acquire, task, FIRST));
+    },
     request: () => wiring.requestCard({ workId, pageKey: 'p0' }),
     probes: () => acquires.filter((entry) => entry.onlyPort != null).map((entry) => entry.onlyPort),
   };
 }
 
-async function acquireBlocking(pool, task, port) {
-  const handle = pool.acquire(task, { onlyPort: port });
+async function acquireBlocking(acquire, task, port) {
+  const handle = acquire(task, { onlyPort: port });
   handle.wait.catch(() => {});
   return handle.wait;
 }

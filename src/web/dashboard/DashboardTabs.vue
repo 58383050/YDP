@@ -14,7 +14,7 @@
       v-for="tab in tabs"
       :key="tab.key"
       type="button"
-      class="dash-tabs__tab"
+      class="yd-action dash-tabs__tab"
       :class="{ 'dash-tabs__tab--active': tab.key === active }"
       :data-testid="`dashboard-tab-${tab.key}`"
       role="tab"
@@ -58,24 +58,6 @@ export default {
   display: flex;
   flex-direction: row;
   gap: var(--dash-gap);
-  padding-bottom: var(--dash-gap);
-  transition: opacity var(--dash-motion) ease-out;
-}
-/* seq 275：下滑隐藏（用透明度保持布局稳定，避免占位收起引发内容高度跳动；
-   页签隐藏期间不可交互由 pointer-events 保证；显隐不改变页内滚动位置）。 */
-.dash-tabs.sv-hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-.dash-tabs__tab {
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  padding: 2px 10px;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .dash-tabs__tab--active {
   border-color: var(--dash-primary);

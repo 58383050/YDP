@@ -118,7 +118,7 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
         [`original.${entry.ext}`, 200, entry.stallAt ? 'timeout' : null, entry.stallAt ? 0 : entry.original.length],
       ]);
       const similarity = await connection.provider.coverOf({ workId: entry.id });
-      const cached = cache.read(entry.id, null);
+      const cached = await cache.read(entry.id, null);
       const events = published.filter((event) => event.workId === entry.id);
       subtest.diagnostic(`HTTP=${response.status} cached=${cached !== null} ready=${events.length} similarity=${similarity.coverState} retries=${retries}`);
 
@@ -143,7 +143,28 @@ test('1098 Y 封面供货与 GM-067 原件准入回环', async (t) => {
     const progress = [];
     const transfer = createHttpTransfer({ timeoutMs: 1000, onProgress: (...args) => progress.push(args) });
     const stalled = cases.find((entry) => entry.animated);
-    await assert.rejects(transfer({ id: 1, url: `${site}/${stalled.id}/original.webp` }), /download_http_200/);
+    await assert.rejects(transfer({ id: 1, url: `${site}/${stalled.id}/original.webp` }), /download_http_timeout/);
     assert.deepEqual(progress.at(-1), [1, prefixLength, animated.length]);
   });
+});
+
+test('1098 Y static display probes bounded JPEG bytes and falls back on ambiguous partial content', async t => {
+  const jpeg = await frame(64,'red').jpeg().toBuffer();
+  const png = await frame(64,'blue').png().toBuffer();
+  const calls = [];
+  const generator = createCoverGenerator({
+    factsOf:workId => ({workId,artistId:1,versions:[{source:'Y',sourcePid:String(workId)}]}),
+    cache:{read:()=>null,write(){}}, priority:{pick:()=>'Y'},
+    clients:()=>({fetchPosts:async ({tags}) => ({ok:true,works:[{
+      sampleUrl:'https://x/sample',fileUrl:'https://x/'+tags+'.jpg',
+    }]})}),
+    fetchRemote:async (url,{headers}) => {
+      if (url.endsWith('/sample')) return {status:200,headers:{},body:png};
+      calls.push(headers?.range);
+      if (!headers?.range) return {status:200,headers:{},body:jpeg};
+      return {status:206,headers:{},body:jpeg.subarray(0,url.endsWith('1.jpg') ? jpeg.length-2 : 12)};
+    },
+  });
+  for (const workId of [1,2]) assert.deepEqual((await generator.getCover({workId})).bytes,png);
+  assert.deepEqual(calls,['bytes=0-65535','bytes=0-65535',undefined]);
 });

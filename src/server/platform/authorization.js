@@ -1,8 +1,9 @@
 // 授权/补捞面（存量整改 2-1）：Pixiv 授权身份分辨、端口资格核验与绑定后历史补捞。
 // 组合根只注入既有权威依赖；本文件不 import main.js（依赖单向，无反向边）。
 import { LIMITS } from './limits.js';
+import { isLineFault } from './network-health.js';
 
-export function createAuthorization({ db, login, journal, records, backfill, ports }) {
+export function createAuthorization({ db, login, journal, records, backfill, ports, candidates = () => LIMITS.PORT_CANDIDATES }) {
   // 授权身份分辨点（二审 r4 D4，唯一实现）：核验目标＝account 表管理记录；授权＝platform_account
   // 活动行的已存凭据（解密经 login 域单点 cookiesFor）。凭据只用于授权与池账号隔离，不决定目标。
   // 活动授权账号枚举＝唯一 SELECT 表示（B04 M3：隔离比对 uid 与授权分辨共用同一查询）。
@@ -13,23 +14,58 @@ export function createAuthorization({ db, login, journal, records, backfill, por
       .map((r) => r.account_uid);
   }
 
-  function pixivAuthorization() {
+  function selectAuthorization(detailAccountUids) {
+    let first = null;
+    let selected = null;
     for (const accountUid of activePixivAccountUids()) {
       const cookies = login.cookiesFor('P', accountUid);
-      if (cookies) return { accountUid, cookies };
+      if (!cookies) continue;
+      const auth = { accountUid, cookies };
+      detailAccountUids?.push(accountUid);
+      if (!selected && ports.hasQualifiedPort(accountUid)) {
+        if (!detailAccountUids) return auth;
+        selected = auth;
+      }
+      // 端口尚未核验时仍需提供登录身份，供绑定补捞触发资格核验。
+      first ??= auth;
     }
-    return null;
+    return selected ?? first;
+  }
+
+  function pixivAuthorization() {
+    return selectAuthorization();
+  }
+
+  function crawlAuthorization() {
+    const detailAccountUids = [];
+    const auth = selectAuthorization(detailAccountUids);
+    return auth && { ...auth, detailAccountUids };
   }
 
   // R09-PORT-01 六项资格逐口实际核验：核验动作在 port-qualification.js——探测＝login 既有权威
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
-  async function qualifyPixivPorts(onlyPort) {
-    for (const port of LIMITS.PORT_CANDIDATES) {
-      if (onlyPort !== undefined && onlyPort !== port) continue;
+  let notifyAvailable;
+  const interrupted = new Set();
+  async function qualifyBatch(targets, changedPort) {
+    const results = await Promise.all(targets.map(async port => {
+      interrupted.delete(port);
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
-      await ports.qualifyPort({ port, accountUid, cookies }, onlyPort !== undefined);
-    }
+      const result = await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
+      if (result?.qualified) return true;
+      if (cookies && isLineFault(result?.probe)) interrupted.add(port);
+      if (result?.failedItems?.length) journal?.append({
+        type: 'port_qualification_failed', port, failedItems: result.failedItems, probe: result.probe,
+      });
+      return false;
+    }));
+    const available = results.some(Boolean);
+    if (available) notifyAvailable?.();
+    return available;
+  }
+
+  function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
+    return qualifyBatch(candidates().filter(port => onlyPort === undefined || onlyPort === port), changedPort);
   }
 
   // 594 绑定补捞（二审 r4 D4）：identity 域绑定写入事实 → 该画师账号历史回捞。P 走授权身份
@@ -57,11 +93,58 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     const credentials = login.portCredentials(port);
     return credentials?.cookies ? credentials.accountUid : null;
   };
-  const hasPixivPortAccount = () => LIMITS.PORT_CANDIDATES.some((port) => login.portCredentials(port));
+  const hasPixivPortAccount = () => candidates().some(port => login.portCredentials(port));
 
-  function prepareStartupPorts(observeExits) {
-    return hasPixivPortAccount() ? observeExits().then(() => qualifyPixivPorts()) : Promise.resolve();
+  let portRefresh;
+  async function readyPixivAuthorization() {
+    // 扫描期间原口仍可用。重排撤销资格后，等本轮核验完成再选择授权账号。
+    if (portRefresh) {
+      const current = crawlAuthorization();
+      if (current && ports.hasQualifiedPort(current.accountUid)) return current;
+      await portRefresh;
+    }
+    return crawlAuthorization();
   }
 
-  return { pixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, prepareStartupPorts };
+  function prepareStartupPorts(observeExits, signal, onAvailable) {
+    let timer;
+    let retryTimer;
+    notifyAvailable = onAvailable;
+    signal.addEventListener('abort', () => {
+      clearTimeout(timer);
+      clearTimeout(retryTimer);
+      notifyAvailable = undefined;
+    }, { once: true });
+    function refresh() {
+      portRefresh = refreshPorts().finally(() => { portRefresh = undefined; });
+      return portRefresh;
+    }
+    async function refreshPorts() {
+      if (signal.aborted) return;
+      let retry = false;
+      try {
+        if (!hasPixivPortAccount()) return;
+        retry = true;
+        await observeExits(undefined, signal);
+        if (signal.aborted) return;
+        retry = !await qualifyPixivPorts();
+        if (!retry && !signal.aborted && interrupted.size) {
+          retryTimer = setTimeout(() => {
+            const targets = candidates().filter(port => interrupted.has(port) && login.portCredentials(port)?.cookies);
+            qualifyBatch(targets).catch(error => console.error('Pixiv port retry failed', error.message));
+          }, 60_000);
+          retryTimer.unref();
+        }
+      } finally {
+        if (!signal.aborted) {
+          timer = setTimeout(() => refresh().catch(err =>
+            console.error('Pixiv port refresh failed', err.message)), retry ? 60_000 : 600_000);
+          timer.unref();
+        }
+      }
+    }
+    return refresh();
+  }
+
+  return { pixivAuthorization, readyPixivAuthorization, onArtistAccountBound, qualifyPixivPorts, isolationAccountUid, prepareStartupPorts };
 }

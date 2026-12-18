@@ -19,7 +19,7 @@ test('726 同画师跨平台内容键一致时共享已下载状态', async (t) 
 
   const firstRequest = request({
     workId: 9001,
-    targetRelPath: '画师甲/9001 p0 画师甲.jpg',
+    targetRelPath: '画师甲/9001_p0.jpg',
     contentKey,
   });
   const first = await f.controls.request(firstRequest);

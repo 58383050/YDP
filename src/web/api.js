@@ -23,6 +23,26 @@ export function fetchAccounts() {
   return fetch('/api/platform/accounts').then(readOk);
 }
 
+export function fetchGalleryAccounts() {
+  return fetch('/api/platform/gallery-accounts').then(readOk);
+}
+
+export function saveGalleryAccount(body) {
+  return fetch('/api/platform/gallery-accounts', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }).then(readOk);
+}
+
+export function changeGalleryAccount(id, method, body) {
+  return fetch(`/api/platform/gallery-accounts/${id}`, {
+    method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  }).then(readOk);
+}
+
+export function verifyGalleryAccount(id) {
+  return fetch(`/api/platform/gallery-accounts/${id}/verify`, { method: 'POST' }).then(readOk);
+}
+
 // 1097：停用（稳定账号标识沿链传递：platform＋accountUid，二审 r4 D3；
 // 二次确认参数由调用方把关；缺 confirm 服务端 400）。
 export function requestDisable(platform, accountUid, { confirm }) {
@@ -49,6 +69,10 @@ export function requestLogin(platform, { cookie, flowId, signal, proxyPort } = {
   }).then(readOk);
 }
 
+export function fetchPortAccounts() {
+  return fetch('/api/platform/port-accounts', { signal: AbortSignal.timeout(15000) }).then(readOk);
+}
+
 export function fetchAccountPorts() {
   return fetch('/api/platform/ports').then(readOk);
 }
@@ -61,12 +85,13 @@ export function cancelBrowserLogin(flowId, signal) {
   return fetch(`/api/platform/login/${encodeURIComponent(flowId)}`, { method: 'DELETE', signal }).then(readOk);
 }
 
-export function requestPortAccount(port, method, signal, body) {
+export function requestPortAccount(port, method, signal, body, platform) {
   const payload = body === undefined ? {} : {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   };
-  return fetch(`/api/platform/ports/${port}/account`, { method, signal, ...payload }).then(readOk);
+  const query = platform ? '?' + new URLSearchParams({ platform }) : '';
+  return fetch(`/api/platform/ports/${port}/account${query}`, { method, signal, ...payload }).then(readOk);
 }
 
 // 815/816（M7 接线）：连接 ping——失败明示（reject），不做离线队列。

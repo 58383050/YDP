@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { createStreamHandlers } from '../../../src/web/shell/stream-wiring.js';
 
 function deps() {
-  const calls = { refresh: 0, review: 0, crawl: 0, downloads: [], covers: [], events: [] };
+  const calls = { refresh: 0, review: 0, reviewSources: [], crawl: 0, downloads: [], covers: [], events: [] };
   const handlers = createStreamHandlers({
     session: {
       handleWaterfallEvent: (detail) => {
@@ -15,8 +15,9 @@ function deps() {
     refresh: () => {
       calls.refresh += 1;
     },
-    bumpReviewRevision: () => {
+    bumpReviewRevision: (source) => {
       calls.review += 1;
+      calls.reviewSources.push(source);
     },
     bumpCrawlRevision: () => {
       calls.crawl += 1;
@@ -46,8 +47,9 @@ test('1041 panel/review/crawl/download/cover-ready 五类事件各自恰好一�
   const { calls, handlers } = deps();
   handlers['panel-changed']();
   assert.equal(calls.refresh, 1, 'panel-changed → refresh 恰一次');
-  handlers['review-changed']();
+  handlers['review-changed']({ data: '{"kind":"review","source":"background"}' });
   assert.equal(calls.review, 1, 'review-changed → bumpReviewRevision 恰一次');
+  assert.deepEqual(calls.reviewSources, ['background'], '生产事件来源原样传到订阅方');
   handlers['crawl-changed']();
   assert.equal(calls.crawl, 1, 'crawl-changed → bumpCrawlRevision 恰一次');
   handlers['download-changed']({ data: '{"kind":"task","taskId":9,"status":"completed"}' });

@@ -4,11 +4,11 @@ import { join } from 'node:path';
 import { discoverPendingIdentities } from '../identity/startup-discovery.js';
 import { resolveIdentifyInput } from '../identity/input-resolve.js';
 import { createDefaultSources } from '../misc-search/sources.js';
-import { httpGet } from '../platform/http-get.js';
+import { httpGet, galleryGet } from '../platform/http-get.js';
+import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { isLineFault } from '../platform/network-health.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
-import { LIMITS } from '../platform/limits.js';
 import { IDENTIFY_ID_TYPES } from '../../shared/identify-id.js';
 
 const WORK_FIELD = Object.freeze(Object.fromEntries(
@@ -17,29 +17,66 @@ const WORK_FIELD = Object.freeze(Object.fromEntries(
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
-function createYandeImageSearch(libraryRepo, searchSources) {
+// [选择] 同一出口只重读一次线路故障。限流、授权和持续失败仍交给整轮退避。
+async function readYande(request, isCurrent) {
+  const result = await request();
+  return isLineFault(result.outcome) && isCurrent() ? request() : result;
+}
+
+function createYandeImageSearch(libraryRepo, searchSources, matches) {
   const iqdb = searchSources.find(({ id }) => id === 'iqdb');
-  return async ({ relPath }) => {
+  return async ({ relPath, contentKey }) => {
+    if (contentKey && matches.has(contentKey)) return matches.get(contentKey);
     const response = await iqdb.query({ path: join(libraryRepo.getConfig().libraryRoot, relPath) });
-    return response.candidates.map(({ workId }) => workId);
+    const ids = response.candidates.map(({ workId }) => workId);
+    if (contentKey && response.status === 'ok') matches.set(contentKey, ids);
+    return ids;
   };
 }
 
+function onSite(clientFor, source, request, category) {
+  return clientFor.runSite ? clientFor.runSite(source, request, category) : request(auxiliaryEgressOf(source === 'D' ? 'D' : 'Y'));
+}
+
+export function profileRequester(clientFor, fetchGet = galleryGet) {
+  const origins = clientFor.profileOrigins?.();
+  const request = async (site, path) => {
+    if (galleryBooruOrigin(site)) {
+      const result = await clientFor(site).fetchArtist(path);
+      if (!result.ok) return { errorKind: result.outcome, status: 0 };
+      return { status: 200, body: JSON.stringify(result.artist ? [result.artist] : []) };
+    }
+    const target = new URL(path, origins?.get(site) ?? clientFor(site).origin);
+    return onSite(clientFor, site, egress => fetchGet(target.href, { timeoutMs: 30000, egress }));
+  };
+  if (origins) request.sites = [...origins.keys()];
+  return request;
+}
+
 export function discoverPendingArtists({
-  identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish,
+  identityRepo, libraryRepo, clientFor, pool, pixivAuthorization, publish, indexed, artistId,
   wait = (ms) => delay(ms, undefined, { ref: false }),
-  searchSources = createDefaultSources(), searchYandeImages = createYandeImageSearch(libraryRepo, searchSources),
-  fetchGet = httpGet,
+  searchSources = createDefaultSources(), searchYandeImages,
+  fetchGet = httpGet, records, splitLocal,
 }) {
   const pausedSources = new Set();
-  let retryAfter = 0;
-  let nextRequestAt = 0;
+  // 优先与完整发现共用一次搜图，退避后允许重新获得命中。
+  const matches = new Map();
+  const reported = new Set();
+  const retryAfter = new Map();
   function shouldRetry(source, result, outcome) {
-    const pause = ['no_eligible_port', 'requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
+    const key = source + ':' + outcome;
+    if (outcome !== 'ok' && !reported.has(key)) {
+      reported.add(key);
+      console.warn(`startup identity request failed source=${source} outcome=${outcome}`);
+    }
+    // 本地端口可在本轮恢复。保留失败项重试，后续作品重新取授权和端口。
+    if (outcome === 'no_eligible_port') return true;
+    const pause = ['requires_login', 'http_401', 'http_403', 'http_429'].includes(outcome);
     const delayMs = pause || outcome === 'http_503' ? parseRetryAfterMs(result?.retryAfter, Date.now()) : 0;
     if (pause || delayMs > 0) {
       pausedSources.add(source);
-      retryAfter = Math.max(retryAfter, delayMs);
+      retryAfter.set(source, Math.max(retryAfter.get(source) ?? 0, delayMs));
       return true;
     }
     return isLineFault(outcome) || ['cancelled', 'error', 'wrong_endpoint'].includes(outcome)
@@ -48,21 +85,35 @@ export function discoverPendingArtists({
 
   const yandeLinks = new Map();
   async function pixivAccountUid() {
-    const accountUid = (await pixivAuthorization())?.accountUid;
-    if (accountUid === undefined) pausedSources.add('P');
-    return accountUid;
+    return (await pixivAuthorization())?.accountUid;
   }
   async function findYande(pid, isCurrent) {
     const known = yandeLinks.get(pid);
     if (known) return known;
     if (pausedSources.has('Y')) return UNAVAILABLE;
-    const result = await clientFor('Y').fetchPosts({ tags: `source:*${pid}*`, limit: 100, egress: auxiliaryEgressOf('Y') });
+    const result = await readYande(() => onSite(clientFor, 'Y', egress => clientFor('Y').fetchPosts({
+      tags: `source:*${pid}*`, limit: 100, egress,
+    })), isCurrent);
     if (!isCurrent()) return CANCELLED;
     if (shouldRetry('Y', result, result.outcome)) return { ...result, retry: true };
     yandeLinks.set(pid, result);
     return result;
   }
-  async function lookup({ source, id }, batchCount, isCurrent) {
+  async function findDanbooru(pid) {
+    if (pausedSources.has('D')) return UNAVAILABLE;
+    const result = await records.findDanbooru(pid);
+    return { ...result, retry: shouldRetry('D', result, result.outcome) };
+  }
+  async function folderPosts(platform, name, isCurrent) {
+    if (pausedSources.has(platform)) return UNAVAILABLE;
+    const request = () => onSite(clientFor, platform, egress => clientFor(platform).fetchPosts({
+      tags: name, limit: 100, egress,
+    }));
+    const result = platform === 'Y' ? await readYande(request, isCurrent) : await request();
+    return { ...result, retry: shouldRetry(platform, result, result.outcome) };
+  }
+
+  async function lookup({ source, id }, batchCount, isCurrent, authors) {
     if (pausedSources.has(source)) return UNAVAILABLE;
     const accountUid = source === 'P' ? await pixivAccountUid() : undefined;
     if (!isCurrent()) return CANCELLED;
@@ -72,29 +123,29 @@ export function discoverPendingArtists({
     let retry = false;
     const found = await resolveIdentifyInput({ [WORK_FIELD[source]]: id }, {
       clientFor,
-      async verifyWork(request) {
+      async verifyWork(request, artistName) {
         if (!isCurrent()) return CANCELLED;
         if (pausedSources.has(source)) return { ok: false, outcome: 'no_eligible_port' };
-        const slow = source === 'P' && batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE;
-        if (slow) {
-          const remaining = nextRequestAt - Date.now();
-          if (remaining > 0) await wait(remaining);
-        }
+        const key = artistName && `${source}:${artistName}`;
+        if (key && authors.has(key)) return authors.get(key);
         let result;
         let outcome;
         if (source === 'P') {
           const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid, batchCount };
-          ({ result, outcome } = await pool.run(task, (egress, _port, cookies) => {
+          const response = await pool.run(task, (egress, _port, cookies) => {
             if (!isCurrent()) return CANCELLED;
-            if (slow) nextRequestAt = Date.now() + LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
             return request({ egress, cookies });
-          }));
+          });
+          ({ result, outcome } = response);
+          if (response.retryAfterMs) retryAfter.set(source, Math.max(retryAfter.get(source) ?? 0, response.retryAfterMs));
         } else {
-          result = await request({ egress: auxiliaryEgressOf(source) });
+          const read = () => onSite(clientFor, source, egress => request({ egress }));
+          result = source === 'Y' ? await readYande(read, isCurrent) : await read();
           outcome = result.outcome;
         }
         if (!isCurrent()) return CANCELLED;
         if (shouldRetry(source, result, outcome)) retry = true;
+        if (key && result.ok && result.artist) authors.set(key, result);
         return result ?? { ok: false, outcome };
       },
     });
@@ -108,9 +159,13 @@ export function discoverPendingArtists({
   async function readArtistLinks({ platform, id, name }) {
     if (pausedSources.has(platform)) return { ok: false, retry: true, urls: [], wikiUrls: [] };
     try {
-      const result = await clientFor(platform).fetchArtistLinks({
-        id, name, egress: auxiliaryEgressOf(platform),
-      });
+      const result = await onSite(clientFor, platform, egress => clientFor(platform).fetchArtistLinks({
+        id, name, egress,
+      }));
+      if (result.ok && result.recordId) {
+        const inactive = (result.inactiveUrls ?? []).map(url => ({ url, is_active: false }));
+        identityRepo.profilePages.save(platform, String(result.recordId), [...result.urls, ...result.wikiUrls, ...inactive]);
+      }
       const outcomes = [result.outcome, result.wikiOutcome, result.pageOutcome]
         .filter((outcome) => typeof outcome === 'string' && outcome !== 'ok');
       if (outcomes.some((outcome) => shouldRetry(platform, result, outcome))) {
@@ -136,6 +191,7 @@ export function discoverPendingArtists({
     });
     if (shouldRetry('P', result, outcome)) return { ok: false, retry: true };
     if (!result?.ok) return { ok: false, retry: false };
+    identityRepo.profilePages.save('P', uid, result.user.urls ?? []);
     return {
       ok: true,
       retry: false,
@@ -159,8 +215,9 @@ export function discoverPendingArtists({
   }
 
   async function readYandeImage(fileUrl) {
+    if (pausedSources.has('Y')) return { bytes: null, retry: true };
     const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
-    const res = await fetchGet(url, { timeoutMs: 15000, binary: true, egress: auxiliaryEgressOf('Y') });
+    const res = await onSite(clientFor, 'Y', egress => fetchGet(url, { timeoutMs: 15000, binary: true, egress }), 'cover');
     // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
     const outcome = outcomeFromResponse(res, { verifyEndpoint: false });
     return {
@@ -169,15 +226,21 @@ export function discoverPendingArtists({
     };
   }
 
-  async function waitForRetry(attempt) {
+  async function waitForRetry(attempt, site) {
     // [选择] 同进程延迟重试，退避从 30 秒增至 30 分钟；优先服从来源明确的更长等待。
     const backoff = Math.min(30_000 * 4 ** attempt, 1_800_000);
-    await wait(Math.max(retryAfter, backoff));
-    retryAfter = 0;
-    pausedSources.clear();
+    await wait(Math.max(retryAfter.get(site) ?? 0, backoff));
+    if (site === 'Y') matches.clear();
+    for (const key of reported) if (key.startsWith(site + ':')) reported.delete(key);
+    retryAfter.delete(site);
+    pausedSources.delete(site);
   }
   return discoverPendingIdentities({
-    identityRepo, libraryRepo, lookup, readPixivLink, findYande, searchYandeImages,
-    readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, publish, waitForRetry,
+    splitLocal,
+    profileRequest: records && profileRequester(clientFor, fetchGet),
+    identityRepo, libraryRepo, lookup, readPixivLink, findYande, indexed, artistId,
+    findDanbooru: records && findDanbooru,
+    searchYandeImages: searchYandeImages ?? createYandeImageSearch(libraryRepo, searchSources, matches),
+    readLocalImage, readYandeImage, readArtistLinks, verifyPixivAccount, folderPosts, publish, waitForRetry,
   });
 }

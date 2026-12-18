@@ -27,6 +27,7 @@ export function createDownloadRepository(db, publish = () => {}) {
       artistId,
       workId,
       pageIndex,
+      source = null,
       url,
       ext,
       targetRelPath,
@@ -48,13 +49,14 @@ export function createDownloadRepository(db, publish = () => {}) {
     }) {
       const info = run(
         `INSERT INTO download_task
-           (artist_id, work_id, page_index, url, ext, target_rel_path, content_key, version_id,
+           (artist_id, work_id, page_index, source, url, ext, target_rel_path, content_key, version_id,
             expected_width, expected_height, original_url, original_ext, original_rel_path,
             original_size, lossy, stream, angle, page_key, tier, status, run_epoch, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
         artistId,
         workId,
         pageIndex,
+        source,
         url,
         ext,
         targetRelPath,
@@ -85,8 +87,10 @@ export function createDownloadRepository(db, publish = () => {}) {
     listTasks() {
       return all('SELECT * FROM download_task ORDER BY id');
     },
-    nextPending() {
-      return one("SELECT * FROM download_task WHERE status = 'pending' ORDER BY id LIMIT 1") ?? null;
+    nextPending(eligible = () => true) {
+      const pending = db.prepare("SELECT * FROM download_task WHERE status = 'pending' ORDER BY id");
+      for (const task of pending.iterate()) if (eligible(task)) return task;
+      return null;
     },
     ensurePath(id, relPath, now) {
       return run(

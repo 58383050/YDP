@@ -4,14 +4,10 @@
 // 数据输入＝repository 返回的 port_observation 行（detail 已解码）＋注入的池/凭据事实。
 // 状态与文案口径：本文件只产出**状态键与数值**，一切中文短句由 web/dashboard/labels.js
 // 唯一承载（§3.2-2），不得在此重复表示文案。
-import { LIMITS } from '../platform/limits.js';
+import { createPortTotals } from './port-timeline.js';
 
 // PT09=C 锁定的近 5 分钟滚动窗口（唯一窗口常量表示；220「近5分钟」/232 覆盖判定共用）。
 export const WINDOW_MS = 5 * 60 * 1000;
-
-// 215/E13：HTTP 状态分类按真实状态码分段——4xx 与 5xx 是两个独立类别，服务端错误不得
-// 计入 4xx（分类与成功/失败统计必须口径一致）。
-const OUTCOME_CLASSES = ['ok', '4xx', '5xx', '429', 'network_error'];
 
 function isRequestRow(row) {
   return row.kind === 'request';
@@ -35,23 +31,43 @@ export function runScoped(rows, runStart) {
   return rows.filter((r) => r.ts >= runStart);
 }
 
+function coversWindow(firstAt, since) {
+  return firstAt != null && firstAt <= since;
+}
+
+export function reliableWindowBounds(collections) {
+  const windows = new Map();
+  for (const { port, firstAt, observedAt, checkpoint, collectionId } of collections) {
+    if (windows.has(port)) continue;
+    if (checkpoint != null && (observedAt == null || checkpoint.asOf >= observedAt)) {
+      windows.set(port, { checkpoint });
+    } else if (observedAt != null && coversWindow(firstAt, observedAt - WINDOW_MS)) {
+      windows.set(port, { collectionId, firstAt, asOf: observedAt, since: observedAt - WINDOW_MS });
+    }
+  }
+  return windows;
+}
+
+export function portWindowSnapshot(asOf, { ok, clientError, serverError, rateLimited, networkError }) {
+  return { asOf, ok, clientError, serverError, rateLimited, networkError };
+}
+
 // 220/232 时间窗聚合（近 5 分钟）。covered＝本运行首条观测先于窗口起点——记录源自窗口起点
 // 之前即在该口就位，窗口内经记录路径的任何请求都会落行，故 0 行可证「近5分钟0次抓取请求」
 //（PT15）；否则无覆盖证据，0 不可证（显示未知/未采集，不伪装 0）。
-export function summarizeWindow(rows, { now, runStart }) {
+export function summarizeWindow(rows, { now, runStart, firstAt }) {
   const scoped = runScoped(rows, runStart);
   const since = now - WINDOW_MS;
   const requests = scoped.filter((r) => r.ts >= since && isRequestRow(r));
-  const firstTs = scoped.length > 0 ? Math.min(...scoped.map((r) => r.ts)) : null;
-  const covered = firstTs != null && firstTs <= since;
+  const coverageStart = firstAt ?? scoped.reduce((oldest, row) => Math.min(oldest ?? row.ts, row.ts), null);
   return {
-    covered,
+    covered: coversWindow(coverageStart, since),
     ok: outcomeCount(requests, 'ok'),
     clientError: outcomeCount(requests, '4xx'),
     serverError: outcomeCount(requests, '5xx'),
     rateLimited: outcomeCount(requests, '429'),
     networkError: outcomeCount(requests, 'network_error'),
-    inFlight: scoped.filter((r) => r.outcome === 'pending').length,
+    inFlight: outcomeCount(requests, 'pending'),
     // 246 一行摘要取窗口内最近一条非 ok 行的错误摘要（detail.error 已在写入侧脱敏）。
     lastError: pickLastError(requests),
   };
@@ -68,19 +84,19 @@ function pickLastError(requests) {
 }
 
 // 本次运行累计（221 详情「本次运行」；134 运行状态全局计数）。
-export function summarizeRun(rows, { runStart }) {
-  const scoped = runScoped(rows, runStart).filter(isRequestRow);
-  const summary = {};
-  for (const cls of OUTCOME_CLASSES) summary[cls] = outcomeCount(scoped, cls);
-  const last404 = scoped.filter((r) => r.outcome === '4xx' && r.status === 404).map((r) => r.ts);
-  return {
-    ...summary,
-    last404At: last404.length > 0 ? Math.max(...last404) : null,
-  };
+function summarizeHistory(rows, runStart, hasActiveWork) {
+  const totals = createPortTotals();
+  for (const row of runScoped(rows, runStart).sort((left, right) => left.ts - right.ts)) {
+    totals.start(row);
+    totals.finish(row);
+  }
+  return totals.summary(hasActiveWork);
 }
 
-// 222（PT08）冷却窗推据：末次 429 ＋ Retry-After（写入侧已采集，GM-196 同源数值）。
-// 只显示观测记录可证的阶段；池内在途槽位/等待队列不可读（P10：不为之新增池读取面）。
+export function summarizeRun(rows, { runStart }) {
+  return summarizeHistory(rows, runStart, false).run;
+}
+
 export function deriveCooldown(rows, { now, runStart }) {
   const scoped = runScoped(rows, runStart).filter((r) => r.outcome === '429');
   if (scoped.length === 0) return null;
@@ -103,16 +119,21 @@ export function deriveCooldown(rows, { now, runStart }) {
 //     （「切换结果未知/切换中」；反例甲：只有选口结果不得出现「路由已切换」
 //     「新节点请求待验证」文案）。
 //   无链证据 → 'none'。
-export function classifySwitch(rows, port, { runStart }) {
-  const scoped = runScoped(rows, runStart);
-  const chains = new Map();
-  for (const r of scoped) {
-    const chainId = r.detail?.chainId;
+function indexPortChains(rows, runStart) {
+  const chains = Map.groupBy(runScoped(rows, runStart), row => row.detail?.chainId);
+  const byPort = new Map();
+  for (const [chainId, chain] of chains) {
     if (chainId == null) continue;
-    if (!chains.has(chainId)) chains.set(chainId, []);
-    chains.get(chainId).push(r);
+    for (const port of new Set(chain.map(row => row.port))) {
+      if (!byPort.has(port)) byPort.set(port, []);
+      byPort.get(port).push(chain);
+    }
   }
-  for (const chainRows of chains.values()) {
+  return byPort;
+}
+
+export function classifySwitch(rows, port, { runStart, chains = indexPortChains(rows, runStart) }) {
+  for (const chainRows of chains.get(port) ?? []) {
     const mine = chainRows.filter((r) => r.port === port);
     const others = chainRows.filter((r) => r.port !== port);
     const othersFailed = others.some(isSwitchTriggerFailure);
@@ -134,34 +155,13 @@ export function classifySwitch(rows, port, { runStart }) {
 }
 
 // 226(2)/229/230（NH01/NH03/NH04）抓取频率异常证据：仅当有可靠证据确认「在当前规则下」
-// 启动频率异常——大批量 AJAX 最短启动间隔（LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS，唯一
-// 数值来源）被同一记录流内的连续慢批请求行违反，且存在可处理工作（进行中/排队任务数>0，
-// 由调用方注入）。恢复：异常后出现合规间隔的慢批行 → recovered；其后下一条真实正常
+// 启动频率异常——同口连续 Ajax 违反最短启动间隔，且存在可处理工作。
+// 恢复：异常后出现合规间隔的 Ajax 行 → recovered；其后下一条真实正常
 // 结果（ok 行）到达 → cleared（NH04=B 临时「已恢复」标记移除时机）。
 // 230「如果再次确认异常则真实状态优先」：恢复后再次出现间隔违规＝新的确证异常，
 // 旧恢复点作废（recovered 归 false），不得用历史恢复状态遮住当前异常。
 export function deriveFrequency(rows, { runStart, hasActiveWork }) {
-  const scoped = runScoped(rows, runStart)
-    .filter((r) => r.kind === 'request' && r.detail?.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE)
-    .sort((a, b) => a.ts - b.ts);
-  const minInterval = LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
-  let abnormalAt = null;
-  let recoveredAt = null;
-  for (let i = 1; i < scoped.length; i += 1) {
-    const gap = scoped[i].ts - scoped[i - 1].ts;
-    if (gap < minInterval) {
-      abnormalAt = scoped[i].ts;
-      recoveredAt = null; // 再次确证异常：真实状态优先，旧恢复点作废
-    } else if (abnormalAt != null && recoveredAt == null) {
-      recoveredAt = scoped[i].ts;
-    }
-  }
-  if (abnormalAt == null || !hasActiveWork) return { abnormal: false, recovered: false, cleared: false };
-  // NH04=B 清除时机：恢复点之后任意一条真实正常抓取结果（ok 请求行，不限慢批）到达即移除。
-  const okAfterRecovery = runScoped(rows, runStart).some(
-    (r) => isRequestRow(r) && r.outcome === 'ok' && recoveredAt != null && r.ts > recoveredAt,
-  );
-  return { abnormal: true, recovered: recoveredAt != null, cleared: okAfterRecovery };
+  return summarizeHistory(rows, runStart, hasActiveWork).frequency;
 }
 
 // 227（NH01）双状态：节点连通性与 Pixiv 访问可用性相互独立——任何真实 HTTP 交互（含 429/4xx）
@@ -198,13 +198,11 @@ export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfi
   if (routingConfirmed === false) return 'pending';
   if (cooldown != null) return 'cooldown';
   const scoped = runScoped(rows, runStart);
-  if (scoped.some((r) => isRequestRow(r) && r.ts >= now - WINDOW_MS && r.outcome !== 'pending')) {
+  if (scoped.some((r) => isRequestRow(r) && r.ts >= now - WINDOW_MS)) {
     return 'running';
   }
-  if (window.covered && window.ok + window.clientError + window.serverError
-    + window.rateLimited + window.networkError === 0) {
-    return 'idle';
-  }
+  if (scoped.some(row => isRequestRow(row) && row.outcome === 'pending')) return 'unknown';
+  if (window.covered) return 'idle';
   if (!exitRegistered) return 'pending'; // 239 可验证不足＝待确认
   if (scoped.length === 0) return 'no-data';
   return 'unknown';
@@ -215,7 +213,7 @@ export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfi
 // failed（切换失败）/ pending（切换中/结果未知）。切换证据与 classifySwitch 同源（chainId）：
 // 同链内 429 之后出现的他口行＝路由已转移；结果＝他口末行的真实 outcome（按发生时序）。
 // E01：429 与恢复必须是**本口**事实——rows 只含本口行；切换链仍需跨口证据，故 allRows 另传。
-export function deriveLast429({ port, rows, allRows, runStart }) {
+export function deriveLast429({ port, rows, allRows, runStart, chainById }) {
   const scoped = runScoped(rows, runStart).filter((r) => r.outcome === '429');
   if (scoped.length === 0) return null;
   const last429 = scoped[0];
@@ -226,7 +224,7 @@ export function deriveLast429({ port, rows, allRows, runStart }) {
   const chainId = last429.detail?.chainId ?? null;
   const chainRows = chainId == null
     ? []
-    : runScoped(allRows, runStart).filter((r) => r.detail?.chainId === chainId);
+    : chainById ? chainById.get(chainId) : runScoped(allRows, runStart).filter((r) => r.detail?.chainId === chainId);
   // 切换证据＝同链内 429 之后的他口行（发生时序取末行判结果；链行输入为倒序，升序重排）。
   const others = chainRows
     .filter((r) => r.port !== port && r.ts > last429.ts)
@@ -252,6 +250,7 @@ export function portEvents(rows, { runStart }) {
       ts: r.ts,
       kind: r.kind,
       reqKind: r.detail?.kind ?? null,
+      source: r.detail?.source, phase: r.detail?.phase, variant: r.detail?.variant, elapsedMs: r.detail?.elapsedMs,
       category: r.detail?.category ?? null,
       outcome: r.outcome,
       status: r.status,
@@ -267,20 +266,22 @@ export function portEvents(rows, { runStart }) {
 // rows＝该端口可见观测行（倒序；含本运行行与一条本运行前最近行，用于 219 过期呈现）；
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
-  port, rows, allRows, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+  port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+  summary, history, chainById, lastRecordedAt = null, lastReliableWindow = null, includeEvents = true, queued = null,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
-  const run = summarizeRun(rows, { runStart });
+  const { run, frequency, latency } = summary ? summary(hasActiveWork) : summarizeHistory(rows, runStart, hasActiveWork);
   const states = deriveStates(rows, { runStart });
   const scoped = runScoped(rows, runStart);
   // 215：请求类型＝最近一条请求行的真实任务类别（无请求证据＝null，UI 显示未知）。
   const latestRequest = scoped.find(isRequestRow) ?? null;
+  const lastUpdateAt = rows.reduce((latest, row) => Math.max(latest ?? row.ts, row.ts), lastRecordedAt);
   return {
     port,
     status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, routingConfirmed, cooldown, window }),
-    stale: scoped.length === 0 && rows.length > 0,
-    lastUpdateAt: rows.length > 0 ? Math.max(...rows.map((r) => r.ts)) : null,
+    stale: scoped.length === 0 && lastUpdateAt != null,
+    lastUpdateAt,
     // 235 代理入口与出口 IP 另列（两者是真实事实，不参与节点身份判定）。
     entryPort: port,
     exit,
@@ -290,23 +291,25 @@ export function buildPortView({
     nodeStale: lastNode != null && currentNode == null,
     requestKind: latestRequest?.detail?.kind ?? null,
     inflight: window.inFlight > 0 ? window.inFlight : null, // 无 pending 证据不代 0
-    queued: null, // 池等待队列不可读（P10）：如实未知，不新增池读取面
+    queued,
+    latency,
     window,
+    lastReliableWindow,
     run,
     cooldown,
-    last429: deriveLast429({ port, rows, allRows, runStart }),
-    switch: classifySwitch(allRows, port, { runStart }),
-    frequency: deriveFrequency(rows, { runStart, hasActiveWork }),
+    last429: deriveLast429({ port, rows, allRows, runStart, chainById }),
+    switch: classifySwitch(allRows, port, { runStart, chains }),
+    frequency,
     states,
-    events: portEvents(rows, { runStart }), // 221/233 详情事件列表（本次运行，倒序）
+    events: includeEvents ? portEvents(history ? history() : rows, { runStart }) : [], // 221/233 详情事件列表（本次运行，倒序）
   };
 }
 
 // 134/263/268 运行状态视图装配（全局口径；调度异常计数来自 crawl_task 真实行）。
-export function buildRuntimeView({ rows, runStart, now, taskStates, cacheStats }) {
+export function buildRuntimeView({ rows, runStart, requests, now, taskStates, cacheStats, cover = null }) {
   return {
     asOf: now,
-    requests: summarizeRun(rows, { runStart }),
+    requests: requests ?? summarizeRun(rows, { runStart }),
     scheduling: {
       queued: taskStates.queued,
       running: taskStates.running,
@@ -314,8 +317,7 @@ export function buildRuntimeView({ rows, runStart, now, taskStates, cacheStats }
       failedRetryable: taskStates.failed_retryable,
     },
     cache: {
-      // 134/263：封面缓存域未接入（B06），无采集——如实 null，UI 显示未知，不以 0 代。
-      cover: null,
+      cover,
       // 263：Pixiv P AJAX 响应缓存健康摘要（cache-governor 唯一治理者的只读统计面）。
       response: cacheStats,
     },

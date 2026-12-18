@@ -1,0 +1,534 @@
+[
+  {
+    "id": "G-CAND-127",
+    "matrix_anchor": "异常优先 `ArtistRow.vue:127-132`（已有，本席只补证）；只消费变量 `ArtistRow.vue:208`（异常）/`:211`（扫描）/`:206`（普通行透明）；明暗下发 `ArtistPanel.vue:227-228`；取值 `tokens.json:37-42`",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 153,
+        "end": 158,
+        "symbol": "exception / scanning",
+        "first_line": "exception() {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 232,
+        "end": 239,
+        "symbol": "transparent / exception / scanning styles",
+        "first_line": "background: transparent;"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 233,
+        "end": 234,
+        "symbol": "theme-selected background variables",
+        "first_line": "'--ap-exception-bg': dark ? RS.exceptionBackgroundDark : RS.exceptionBackgroundLight,"
+      },
+      {
+        "path": "src/web/shell/tokens.json",
+        "start": 37,
+        "end": 42,
+        "symbol": "rowState",
+        "first_line": "\"rowState\": {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-129",
+    "matrix_anchor": "`FastScroll.vue:57`（`dark` 读 `$vuetify.theme.dark`）、`:85`（轨道底色＝`colors.*.surface`）、`:86-87`（两套滑块 token）、`:162/172/179`（样式只消费变量）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/FastScroll.vue",
+        "start": 57,
+        "end": 59,
+        "symbol": "dark",
+        "first_line": "dark() {"
+      },
+      {
+        "path": "src/web/artist-panel/FastScroll.vue",
+        "start": 77,
+        "end": 87,
+        "symbol": "trackStyle",
+        "first_line": "trackStyle() {"
+      },
+      {
+        "path": "src/web/artist-panel/FastScroll.vue",
+        "start": 162,
+        "end": 162,
+        "symbol": "track background",
+        "first_line": "background: var(--fs-track-bg);"
+      },
+      {
+        "path": "src/web/artist-panel/FastScroll.vue",
+        "start": 172,
+        "end": 172,
+        "symbol": "thumb background",
+        "first_line": "background: var(--fs-thumb-bg);"
+      },
+      {
+        "path": "src/web/artist-panel/FastScroll.vue",
+        "start": 179,
+        "end": 179,
+        "symbol": "hover background",
+        "first_line": "background: var(--fs-thumb-hover-bg);"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-156",
+    "matrix_anchor": "`probe-verdict.js:13`（403/429→uncertain）、`probe-plan.js:74-77`（不推进阶段、7 天）、`probe-runner.js:65`（不确定不建故障）",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-verdict.js",
+        "start": 48,
+        "end": 52,
+        "symbol": "classifyObservation rejects throttling",
+        "first_line": "export async function classifyObservation(obs, expected) {"
+      },
+      {
+        "path": "src/server/account-health/probe-plan.js",
+        "start": 76,
+        "end": 79,
+        "symbol": "planAfterVerdict uncertain branch",
+        "first_line": "export function planAfterVerdict(plan, verdict, nowMs, retryAfterMs = 0) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 61,
+        "end": 68,
+        "symbol": "recordTrusted404 only for still_not_recovered",
+        "first_line": "} else if (verdict === 'still_not_recovered') {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-162",
+    "matrix_anchor": "`probe-verdict.js:52-53`（跨域→uncertain）、`platform/profile.js:70-103`（同源解析/同账号判定）",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-verdict.js",
+        "start": 52,
+        "end": 54,
+        "symbol": "classifyObservation cross-domain disposition",
+        "first_line": "if (obs.status === 403 || obs.status === 429) return uncertain('throttled');"
+      },
+      {
+        "path": "src/server/platform/profile.js",
+        "start": 70,
+        "end": 103,
+        "symbol": "parseHomepageUrl and same-account comparison",
+        "first_line": "export function parseHomepageUrl(finalUrl, baseUrl) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-164",
+    "matrix_anchor": "`probe-verdict.js:102-104`（`usableSession`）",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-verdict.js",
+        "start": 109,
+        "end": 112,
+        "symbol": "usableSession guard when the page requires login",
+        "first_line": "if (obs.headers.requiresLogin && usableSession(expected.platform) === null) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-166",
+    "matrix_anchor": "`human-actions.js:54-69`（版本不一致作废）、`probe-runner.js:37-43`（只留审计）、`scheduler.js:13`（生产发起在途请求）",
+    "correction": [
+      {
+        "path": "src/server/account-health/human-actions.js",
+        "start": 56,
+        "end": 69,
+        "symbol": "applyProbeResult audit and version mismatch",
+        "first_line": "export function applyProbeResult(record, result, { nowMs, settled = false } = {}) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 35,
+        "end": 43,
+        "symbol": "appendVoidedAudit and immediate return",
+        "first_line": "{ nowMs, settled: ctx.voided === true },"
+      },
+      {
+        "path": "src/server/account-health/scheduler.js",
+        "start": 24,
+        "end": 43,
+        "symbol": "runDue owns the dispatched request",
+        "first_line": "if (inFlight.has(account.id)) continue;"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-167",
+    "matrix_anchor": "`faults.js:53-66`（审计 detail：账号关联＋原因＋版本）、`probe-runner.js:37-43`",
+    "correction": [
+      {
+        "path": "src/server/account-health/faults.js",
+        "start": 53,
+        "end": 66,
+        "symbol": "appendVoidedAudit",
+        "first_line": "export function appendVoidedAudit(state, audit) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 37,
+        "end": 43,
+        "symbol": "audit-only write path",
+        "first_line": "if (applied.voided) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-170",
+    "matrix_anchor": "`routes.js:130-133`（人工正常只解决本次主页故障）、`repository.js:98-111`（resolved→open 复发）、`probe-runner.js:61-63`",
+    "correction": [
+      {
+        "path": "src/server/account-health/routes.js",
+        "start": 126,
+        "end": 143,
+        "symbol": "manual normal resolves the targeted shared issue",
+        "first_line": "// 163 G-CAND-170 / 172：本次人工处置只对应本域的主页故障这一个共享待办对象。"
+      },
+      {
+        "path": "src/server/account-health/repository.js",
+        "start": 98,
+        "end": 111,
+        "symbol": "resolved issue may reopen",
+        "first_line": "// 163/166：主待办已解决后再次出现新的可信 404，按同一共享故障 ID 重新进入处理区"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 61,
+        "end": 63,
+        "symbol": "recordTrusted404",
+        "first_line": "} else if (verdict === 'still_not_recovered') {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-172",
+    "matrix_anchor": "`human-actions.js:7-19`（新停用推进版本、重置计划）、`:54-69`（旧恢复结果作废）、`probe-runner.js:37-43`",
+    "correction": [
+      {
+        "path": "src/server/account-health/human-actions.js",
+        "start": 7,
+        "end": 19,
+        "symbol": "decideAction disable branch",
+        "first_line": "export function decideAction(record, action, { nowMs, hasOpenFault = false } = {}) {"
+      },
+      {
+        "path": "src/server/account-health/human-actions.js",
+        "start": 56,
+        "end": 69,
+        "symbol": "applyProbeResult voids previous version",
+        "first_line": "export function applyProbeResult(record, result, { nowMs, settled = false } = {}) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 37,
+        "end": 43,
+        "symbol": "audit-only write path",
+        "first_line": "if (applied.voided) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-173",
+    "matrix_anchor": "`probe-runner.js:58-60`（`recoverByProbe`＋只 `resolveIssue` 本次主页故障）、`human-actions.js:85-89`",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 58,
+        "end": 60,
+        "symbol": "recoverByProbe and resolveIssue",
+        "first_line": "if (verdict === 'success') {"
+      },
+      {
+        "path": "src/server/account-health/human-actions.js",
+        "start": 88,
+        "end": 91,
+        "symbol": "recoverByProbe",
+        "first_line": "export function recoverByProbe(record) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-174",
+    "matrix_anchor": "`faults.js:24-38`（同一共享 ID 归并＋逐次事件）、`repository.js:74-128`（落账）、`probe-runner.js:61-63`",
+    "correction": [
+      {
+        "path": "src/server/account-health/faults.js",
+        "start": 24,
+        "end": 38,
+        "symbol": "recordTrusted404",
+        "first_line": "export function recordTrusted404(state, { accountId, kind, at, trusted }) {"
+      },
+      {
+        "path": "src/server/account-health/repository.js",
+        "start": 74,
+        "end": 128,
+        "symbol": "putFaultState",
+        "first_line": "putFaultState(prev, next) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 61,
+        "end": 63,
+        "symbol": "trusted observation call site",
+        "first_line": "} else if (verdict === 'still_not_recovered') {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-175",
+    "matrix_anchor": "`human-actions.js:94-96`（`autoCheckPaused`）、`probe-plan.js:93-95`（`withinCooldown`）、`probe-runner.js:80`",
+    "correction": [
+      {
+        "path": "src/server/account-health/human-actions.js",
+        "start": 97,
+        "end": 99,
+        "symbol": "autoCheckPaused",
+        "first_line": "export function autoCheckPaused(record, nowMs) {"
+      },
+      {
+        "path": "src/server/account-health/probe-plan.js",
+        "start": 95,
+        "end": 97,
+        "symbol": "withinCooldown",
+        "first_line": "export function withinCooldown(plan, nowMs) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 80,
+        "end": 84,
+        "symbol": "runProbe checks pause before dispatch",
+        "first_line": "const record = repo.getRecord(accountId);"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-177",
+    "matrix_anchor": "`probe-plan.js:91-95`（系统时间差）、`probe-runner.js:80`",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-plan.js",
+        "start": 95,
+        "end": 97,
+        "symbol": "withinCooldown uses nowMs - normalSince",
+        "first_line": "export function withinCooldown(plan, nowMs) {"
+      },
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 80,
+        "end": 84,
+        "symbol": "runProbe supplies request time",
+        "first_line": "const record = repo.getRecord(accountId);"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-179",
+    "matrix_anchor": "`probe-runner.js:130-135`（归档复查同一道门）、`scheduler.js:19`（只探停用账号，不扩散）",
+    "correction": [
+      {
+        "path": "src/server/account-health/probe-runner.js",
+        "start": 164,
+        "end": 172,
+        "symbol": "archived check uses autoCheckPaused",
+        "first_line": "}"
+      },
+      {
+        "path": "src/server/account-health/scheduler.js",
+        "start": 19,
+        "end": 28,
+        "symbol": "runDue skips accounts outside disabled state",
+        "first_line": "for (const account of accountsOf()) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-195",
+    "matrix_anchor": "`ExceptionFilterBar.vue:8,29-36`（三档文案）；`ArtistPanel.vue:26-32`（`:error`/`:loaded` 下发）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/ExceptionFilterBar.vue",
+        "start": 8,
+        "end": 8,
+        "symbol": "label rendering",
+        "first_line": "<span class=\"exception-bar__label\" data-testid=\"exception-count\">{{ label }}</span>"
+      },
+      {
+        "path": "src/web/artist-panel/ExceptionFilterBar.vue",
+        "start": 29,
+        "end": 35,
+        "symbol": "label computed states",
+        "first_line": "label() {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 26,
+        "end": 32,
+        "symbol": "error / loaded input bindings",
+        "first_line": "<ExceptionFilterBar"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-490",
+    "matrix_anchor": "`panel-model.js:154-163`；`ArtistPanel.vue:393-415`（`toggleOther` / `onDocumentDown`）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/panel-model.js",
+        "start": 178,
+        "end": 186,
+        "symbol": "popoverAfterToggle / popoverClosesOnDown",
+        "first_line": "export function popoverAfterToggle(currentId, artistId) {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 424,
+        "end": 446,
+        "symbol": "toggleOther / onDocumentDown",
+        "first_line": "toggleOther({ entry, el }) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-491",
+    "matrix_anchor": "`panel-model.js:148-152`（`popoverEntry` 只认可见结果集）+ `store.js` 单值 `panelPopover`（既有）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/panel-model.js",
+        "start": 172,
+        "end": 175,
+        "symbol": "popoverEntry matches current entries only",
+        "first_line": "export function popoverEntry(entries, popoverId) {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 213,
+        "end": 215,
+        "symbol": "passes visible entries to popoverEntry",
+        "first_line": "popoverRow() {"
+      },
+      {
+        "path": "src/web/shell/store.js",
+        "start": 16,
+        "end": 16,
+        "symbol": "single panelPopover value",
+        "first_line": "panelPopover: null, // 其他来源浮层的锚定画师 id（null＝无浮层；单开＝只有一个值，seq 470）"
+      },
+      {
+        "path": "src/web/shell/store.js",
+        "start": 202,
+        "end": 204,
+        "symbol": "setPanelPopover",
+        "first_line": "export function setPanelPopover(artistId) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-492",
+    "matrix_anchor": "`panel-model.js:165-168`；`ArtistPanel.vue:416-430`（`reanchor` 用真实 rect 与 `scrollerRect()`）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/panel-model.js",
+        "start": 189,
+        "end": 191,
+        "symbol": "anchorInsideBody",
+        "first_line": "export function anchorInsideBody(rect, body) {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 447,
+        "end": 460,
+        "symbol": "reanchor uses measured trigger and scroller geometry",
+        "first_line": "reanchor() {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-522",
+    "matrix_anchor": "`panel-model.js:148-152`；`ArtistPanel.vue:247-256`（离开结果集→关闭；仍可见→重定位）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/panel-model.js",
+        "start": 172,
+        "end": 175,
+        "symbol": "popoverEntry",
+        "first_line": "export function popoverEntry(entries, popoverId) {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 258,
+        "end": 265,
+        "symbol": "popoverRow watcher closes or reanchors",
+        "first_line": "popoverRow(row) {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-528",
+    "matrix_anchor": "`ArtistRow.vue:33`（`tabindex=\"0\"`）、`:39-43`（focus/blur/touch）、`:54-60`（`artist-name-full` 气泡）、`:101`（[选择] 500ms）、`:150`（`showFullName`）、`:156-166`（长按入口/出口）、`:254`（气泡样式）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 33,
+        "end": 43,
+        "symbol": "focus / blur / touch bindings",
+        "first_line": "tabindex=\"0\""
+      },
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 81,
+        "end": 87,
+        "symbol": "artist-name-full rendering",
+        "first_line": "<span"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 127,
+        "end": 127,
+        "symbol": "LONG_PRESS_MS",
+        "first_line": "const LONG_PRESS_MS = 500;"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 176,
+        "end": 194,
+        "symbol": "showFullName and long-press handlers",
+        "first_line": "showFullName() {"
+      },
+      {
+        "path": "src/web/artist-panel/ArtistRow.vue",
+        "start": 280,
+        "end": 290,
+        "symbol": "artist-row__name-full styling",
+        "first_line": ".artist-row__name-full {"
+      }
+    ]
+  },
+  {
+    "id": "G-CAND-534",
+    "matrix_anchor": "`ArtistPanel.vue:449-452`（`viewAdded` 按稳定 ID 定位、失败如实置 `addedMiss`）；`PanelList.vue:16-19`（回执＋「查看画师」＋不可定位提示，既有实现）",
+    "correction": [
+      {
+        "path": "src/web/artist-panel/ArtistPanel.vue",
+        "start": 476,
+        "end": 483,
+        "symbol": "scrollToArtist / viewAdded",
+        "first_line": "scrollToArtist(artistId) {"
+      },
+      {
+        "path": "src/web/artist-panel/PanelList.vue",
+        "start": 16,
+        "end": 19,
+        "symbol": "receipt / view-added / locator miss",
+        "first_line": "<div v-if=\"added\" class=\"artist-panel__receipt\" data-testid=\"added-receipt\">"
+      }
+    ]
+  }
+]

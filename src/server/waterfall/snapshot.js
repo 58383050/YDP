@@ -9,7 +9,7 @@
 // 「是否重排」不属于本冻结视图：它是画师整条瀑布流的轮级事实，由 runner 完成时唯一算出并落
 // similarity_round.reordered，读面见 similarity/repository.js；本文件不持、不比较任何序列。
 
-import { PAGE_SIZE, pageCountOf, slicePage, resolveTargetPage } from './paging.js';
+import { PAGE_SIZE, pageStarts, slicePage, resolveTargetPage } from './paging.js';
 
 // 同时打开的浏览文档数有限（本机顶栏页面＋少量页签）：只保留最近建立的若干份，
 // 更早的文档失效后 seek/refresh 一律按 stale_view 拒绝（该视图已在页面重载时被新文档取代）。
@@ -29,7 +29,7 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
       totalKnown: snapshot.totalKnown,
       pageCountKnown: snapshot.pageCountKnown,
       pageCountConfirmed: snapshot.pageCountConfirmed,
-      items: slicePage(snapshot.items, page),
+      items: slicePage(snapshot.items, page, snapshot.starts),
     };
   }
 
@@ -38,7 +38,7 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
   // 缺省＝首次加载，新建文档。initialPage：首屏页码——无锚点＝1；有锚点＝锚点归属页，页码与
   // 画面同源出自同一 head()（F1 整改：调用方不得另行覆写页码）。锚点页由锚点在序列中的索引推出，必 ≤ pageCount。
   // totalKnown/pageCountConfirmed＝已合法发布集合在本地（gates.releaseSet），如实为真、不冒充。
-  function freeze(sortedCards, initialPage = 1, { viewId = null } = {}) {
+  function freeze(sortedCards, initialPage = 1, { viewId = null, starts = pageStarts(sortedCards) } = {}) {
     const existing = viewId == null ? null : documents.get(viewId);
     if (viewId != null && !existing) return null; // 该浏览文档已不存在（过期/被替换）
     const docId = existing ? existing.viewId : `wf-${nextId}-${clock()}`; // 首次加载新文档
@@ -48,7 +48,8 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
       version: (existing?.version ?? 0) + 1,
       total: sortedCards.length,
       totalKnown: true,
-      pageCount: pageCountOf(sortedCards.length),
+      starts,
+      pageCount: starts.length,
       pageCountKnown: true,
       pageCountConfirmed: true,
       items: sortedCards, // 冻结成员与顺序（seq 115）；页画面 seek 时按页切片
@@ -79,11 +80,11 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
   // 后台更新保位（seq 650/672 前半）：以当前浏览作品为锚点，返回锚点在重建后序列中的
   // 归属页与作品 ID；锚点不在当前合法筛选视图内 → null（明确反馈，不串画师、不展示错图）。
   // GM-319 整轮重排例外（不保锚点）随 M5 SIM/RUN:reorderWholeFlow，不在此预置分支。
-  function anchorByCurrent(sortedCards, anchorWorkId) {
+  function anchorByCurrent(sortedCards, anchorWorkId, starts = pageStarts(sortedCards)) {
     if (anchorWorkId == null) return null;
     const index = sortedCards.findIndex((card) => card.workId === anchorWorkId);
     if (index === -1) return null;
-    return { workId: anchorWorkId, page: Math.floor(index / PAGE_SIZE) + 1 };
+    return { workId: anchorWorkId, page: starts.findLastIndex(start => start <= index) + 1 };
   }
 
   function itemsOf(viewId) {

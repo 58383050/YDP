@@ -1,12 +1,12 @@
 <template>
   <div class="browser-login" :class="{ 'browser-login--expanded': directImport || flow }">
-    <v-btn text small type="button" :data-testid="testId"
+    <v-btn v-if="!directImport" text type="button"
       :disabled="disabled || busy || importing || Boolean(flow)" @click="start">{{ label }}</v-btn>
     <div v-if="flow" class="browser-login__link">
       <code>{{ flow.loginUrl }}</code>
-      <v-btn text small type="button" :disabled="busy" @click="operate('copy')">复制链接</v-btn>
-      <v-btn text small type="button" :disabled="busy" @click="operate('reopen')">重新打开</v-btn>
-      <v-btn text small type="button" :disabled="busy" @click="operate('cancel')">取消登录</v-btn>
+      <v-btn text type="button" :disabled="busy" @click="operate('copy')">复制链接</v-btn>
+      <v-btn text type="button" :disabled="busy" @click="operate('reopen')">重新打开</v-btn>
+      <v-btn text type="button" :disabled="busy" @click="operate('cancel')">取消登录</v-btn>
     </div>
     <p v-if="directImport || flow" class="browser-login__guide">在系统浏览器登录后，请选择 Cookie 文件或粘贴 Cookie，再点击「导入并校验」。</p>
     <details v-if="directImport || flow" class="browser-login__guide">
@@ -29,8 +29,7 @@ export default {
   props: {
     disabled: Boolean,
     directImport: Boolean,
-    testId: String,
-    label: { type: String, required: true },
+    label: String,
     platformName: { type: String, required: true },
     submit: { type: Function, required: true },
     refresh: { type: Function, required: true },
@@ -58,7 +57,7 @@ export default {
       }
     },
     feedback({ openError }) {
-      this.message = openError ? '无法打开系统默认浏览器，请复制登录链接或重试' : '已打开系统默认浏览器，请在登录后导入 Cookie';
+      this.message = openError ? '无法打开无痕窗口，请复制登录链接到无痕窗口或重试' : '已请求打开无痕窗口，请在登录后导入 Cookie';
     },
     start() {
       if (this.disabled || this.busy || this.importing || this.flow) return;

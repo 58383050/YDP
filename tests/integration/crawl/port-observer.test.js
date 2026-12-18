@@ -99,7 +99,6 @@ test('1098 a previously qualified port cannot be granted after account change di
   });
   const ports = createPortQualifier({
     pool, observeExit: observer.observeExits, verifySession: async () => ({ ok: true }),
-    nodeRefs: () => new Map([[7911, 'a'], [7912, 'b']]),
   });
   assert.ok((await observer.observeExits()).every(result => result.registered));
   const input = { port: 7912, accountUid: 'before', cookies: 'sid=before' };
@@ -114,7 +113,7 @@ test('1098 a previously qualified port cannot be granted after account change di
   assert.equal(observer.portsView().pixiv.find((row) => row.port === 7912).exit, null);
 });
 
-test('239 current upstream node is recorded with the exit and used for qualification', async (t) => {
+test('239 current upstream node is recorded with the exit as optional metadata', async (t) => {
   const repository = setupDb(t);
   const pool = createPortPool();
   const listener = await startEcho(t, '8.8.8.8');
@@ -143,7 +142,6 @@ test('239 current upstream node is recorded with the exit and used for qualifica
   const input = { port: 7911, accountUid: 'fixture', cookies: 'fixture-cookie' };
   const qualifier = createPortQualifier({
     pool, observeExit: observer.observeExits, verifySession: async () => ({ ok: true }),
-    nodeRefs: () => observer.nodeRefs(),
   });
   await observer.observeExits();
   assert.match(repository.listPortObservations({ port: 7911 })[0].node_ref, /^node-[0-9a-f]{16}$/);
@@ -153,8 +151,8 @@ test('239 current upstream node is recorded with the exit and used for qualifica
   assert.notEqual(observer.portsView().pixiv[0].status, 'pending');
   fs.writeFileSync(runtimeFile, `external-controller: '127.0.0.1:${controllerPort}'\nsecret: fixture-key\n`);
   selected = 'DIRECT';
-  assert.equal((await qualifier.qualifyPort(input, true)).qualified, false);
-  assert.equal(observer.portsView().pixiv[0].status, 'pending');
+  assert.equal((await qualifier.qualifyPort(input, true)).qualified, true);
+  assert.notEqual(observer.portsView().pixiv[0].status, 'pending');
   assert.equal(observer.portsView().pixiv[0].nodeStale, true);
   assert.deepEqual(controllerCalls.at(-1), ['GET', '/proxies/PX-7911', 'Bearer fixture-key']);
 });
@@ -227,8 +225,8 @@ test('239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口�
   const view = observer.portsView();
   assert.equal(view.pixiv[0].exit.ip, '8.8.8.8');
   assert.equal(view.pixiv[0].isolation, 'unique');
-  assert.equal(view.pixiv[0].status, 'pending', '有公网出口但无节点证据，端口待确认');
-  assert.equal(observer.portsView({ now: Date.now() + 600_000 }).pixiv[0].status, 'pending');
+  assert.equal(view.pixiv[0].status, 'unknown');
+  assert.notEqual(observer.portsView({ now: Date.now() + 600_000 }).pixiv[0].status, 'pending');
 });
 
 test('239 登记链②：同一出口 IP 已被他口占用＝不登记＋冲突证据行（verified=0/conflictWith）', async (t) => {

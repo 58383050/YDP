@@ -1,7 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { listenFree } from '../_listen.js';
+import { verifyPixivSession } from '../../../src/server/platform/accounts/pixiv-session.js';
+import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 import { call, fakeProxyLine, startPlatformEnv } from './_fixture.js';
+
+test('654 a stalled error body cannot hide proxy HTTP status or Retry-After', async context => {
+  const site = createServer((request, response) => {
+    response.writeHead(request.url === '/' ? 401 : 429, { 'retry-after': '7' });
+    response.write('pending');
+  });
+  const baseUrl = `http://127.0.0.1:${await listenFree(site)}`;
+  context.after(() => { site.closeAllConnections(); site.close(); });
+  const proxy = await fakeProxyLine(context, { loopbackOnly: true });
+  const egress = { kind: 'proxy', url: proxy.url };
+  const verdict = await verifyPixivSession({
+    baseUrl, uid: '777', cookies: '', egress, timeoutMs: 500, request: httpGet,
+  });
+  assert.equal(verdict.reason, 'requires_login');
+  const transfer = createHttpTransfer({ timeoutMs: 500, get: (url, options) => httpGet(url, { ...options, egress }) });
+  await assert.rejects(transfer({ url: `${baseUrl}/original` }), { message: 'download_http_429', retryAfter: '7' });
+});
 
 test('654 代理口 Pixiv 登录首页超过 5 秒仍核验并绑定到 7911', async (t) => {
   const proxy = await fakeProxyLine(t);

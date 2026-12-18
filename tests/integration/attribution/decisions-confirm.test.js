@@ -13,7 +13,7 @@ test('473 待核确认后归入：主作者归入、其他参与者保留关联�
   const base = await startServer(t, routes);
   const main = registerArtist(identityRepo);
   const other = registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '51001');
+  const { item } = await receive(base, 'work_owner_pending', '51001', { evidence: [{ type: 'source', sourceId: 'y:51001' }] });
   const res = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: main, participants: [other] } });
   assert.equal(res.status, 200);
   assert.equal(res.body.item.status, 'resolved'); // 确认即存
@@ -65,7 +65,7 @@ test('485 空白备注 400；备注不转屏蔽批准', async (t) => {
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '54001');
+  const { item } = await receive(base, 'work_owner_pending', '54001', { evidence: [{ type: 'source', sourceId: 'y:54001' }] });
   const blank = await decide(base, item.id, { verdict: 'other_note', note: '   ' });
   assert.equal(blank.status, 400);
   assert.equal(blank.body.error, 'invalid_note');
@@ -79,7 +79,7 @@ test('487 单页确认扩展全 PID；范围反例不涉他 PID', async (t) => {
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const main = registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '56001');
+  const { item } = await receive(base, 'work_owner_pending', '56001', { evidence: [{ type: 'source', sourceId: 'y:56001' }] });
   // 一条核对记录上确认：结论按相同真实 PID 适用于该 PID 全部页面（attribution 以 pid 为粒度）
   const res = await decide(base, item.id, { verdict: 'confirm', payload: { mainArtistId: main, participants: [main], page: 0 } });
   assert.equal(res.status, 200);
@@ -115,7 +115,7 @@ test('473/496 空确认拒绝：缺少实际确认对象（主作者）不得虚
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   registerArtist(identityRepo);
-  const { item } = await receive(base, 'work_owner_pending', '64001');
+  const { item } = await receive(base, 'work_owner_pending', '64001', { evidence: [{ type: 'source', sourceId: 'y:64001' }] });
   const res = await decide(base, item.id, { verdict: 'confirm', payload: {} });
   assert.equal(res.status, 400);
   assert.equal(res.body.error, 'missing_main_artist');

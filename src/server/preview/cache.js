@@ -20,8 +20,7 @@ export function createPreviewCache({
   store = null,
 }) {
   const entries = new Map(); // key -> { result, bytes, expiresAt, version }；插入序＝LRU 序
-  // 普通预取与当前详情分开在途：点开正在普通预取的当前页时，详情立即走独立取图。
-  const inflight = { detail: new Map(), prefetch: new Map() };
+  const inflight = new Map();
   let generation = 0;
 
   function limitBytes() {
@@ -68,7 +67,7 @@ export function createPreviewCache({
     return stored.result;
   }
 
-  function load(args, fetcher, { kind, writeOnlyIfAbsent = false }) {
+  function load(args, prefetching) {
     const { key, version } = keyOf(args);
     const hit = entries.get(key);
     if (hit) {
@@ -83,15 +82,21 @@ export function createPreviewCache({
     }
     const stored = fromStore(key, version);
     if (stored) return Promise.resolve(stored);
-    const pending = inflight[kind].get(key);
-    if (pending) return pending;
+    // 真实打开提升同一条在途请求，后续重复预取不能降级它。
+    const tierOf = args.tierOf ?? (() => prefetching ? 'prefetch' : 'detail');
+    const pending = inflight.get(key);
+    if (pending) {
+      if (!prefetching) pending.tierOf = tierOf;
+      return pending.job;
+    }
     const gen = generation;
-    const job = fetcher(args)
+    const fetcher = prefetching ? fetchPrefetch : fetchPreview;
+    const entry = { tierOf };
+    entry.job = fetcher(args, () => entry.tierOf())
       .then((result) => {
         const currentVersion = versionOf ? versionOf(args) : (args.version ?? null);
         // 在途期间版本已变：旧结果不得写成新版本缓存。
-        if (result.ok && result.cacheable !== false && gen === generation && currentVersion === version
-          && !(writeOnlyIfAbsent && entries.has(key))) {
+        if (result.ok && result.cacheable !== false && gen === generation && currentVersion === version) {
           const entry = {
             result,
             bytes: result.body.byteLength,
@@ -105,27 +110,19 @@ export function createPreviewCache({
         }
         return result; // 失败不入缓存（下次重试）
       })
-      .finally(() => inflight[kind].delete(key));
-    inflight[kind].set(key, job);
-    return job;
+      .finally(() => {
+        if (gen === generation) inflight.delete(key);
+      });
+    inflight.set(key, entry);
+    return entry.job;
   }
 
   function get(args) {
-    return load(args, fetchPreview, { kind: 'detail' });
+    return load(args, false);
   }
 
-  // 预取＝同一缓存的普通取图（走共享图片池），不暴露结果；重复预取命中在途/已缓存即返回。
-  // 当前详情已在途时预取直接等它，不再另起普通取图。
   function prefetch(args) {
-    const { key } = keyOf(args);
-    const detail = inflight.detail.get(key);
-    if (detail) {
-      detail.catch(() => {});
-      return;
-    }
-    load(args, fetchPrefetch, { kind: 'prefetch', writeOnlyIfAbsent: true }).catch(() => {
-      /* 预取失败不产生用户可见状态；结果本身已由 get 如实返回给真实消费者 */
-    });
+    load(args, true).catch(() => {}); // 不产生用户可见状态，失败不入缓存。
   }
 
   // 进程退出：丢弃全部内存条目；在途 Promise 继续由进程终止回收。store 中的已校验
@@ -133,6 +130,7 @@ export function createPreviewCache({
   function clear() {
     generation += 1;
     entries.clear();
+    inflight.clear();
   }
 
   enforceStore();

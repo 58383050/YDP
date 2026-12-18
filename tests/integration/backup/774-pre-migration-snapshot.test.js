@@ -8,7 +8,7 @@ import { openDatabase, getUserVersion } from '../../../src/server/db.js';
 import { bootstrapDatabase } from '../../../src/server/db-bootstrap.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 
-test('774 存在待迁移版本时启动先生成 migration 原始快照，迁移抛错则整体回滚且库仍可开', (t) => {
+test('774 存在待迁移版本时启动先生成 migration 原始快照，迁移抛错则整体回滚且库仍可开', async (t) => {
   const { dataDir, libraryRoot, backupDir, dbFile, db, trackCleanup } = createBackupEnv(t);
   seedManagedData(db, { suffix: 'premig', libraryRoot, backupDir });
   const beforeVersion = getUserVersion(db);
@@ -22,7 +22,7 @@ test('774 存在待迁移版本时启动先生成 migration 原始快照，迁�
 
   const config = { dataDir, dbFile, libraryRoot };
   // 模拟多步迁移中途抛错（即使首句已写表，也必须整体回滚到快照）
-  assert.throws(
+  await assert.rejects(
     () =>
       bootstrapDatabase({
         config,

@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { spawnSync } from 'node:child_process';
+import { dropCrawlReadIndexes } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +53,7 @@ test('773 F06 替换主库收到 EPERM 后仍可读取已提交但未 checkpoint
   }
 });
 
-test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布', (t) => {
+test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动时发布', async (t) => {
   const { dataDir, libraryRoot, backupDir, dbFile, db, trackCleanup } = createBackupEnv(t);
   const { artistId } = seedManagedData(db);
   const backup = createBackup({ db, backupDir });
@@ -63,7 +64,7 @@ test('773 R3-N01 损坏主库留有真实 WAL 时，预约备份仍可在启动�
   const fd = fs.openSync(dbFile, 'r+');
   try { fs.writeSync(fd, Buffer.alloc(16, 0x3f), 0, 16, 0); } finally { fs.closeSync(fd); }
 
-  const boot = bootstrapDatabase({ config: { dataDir, dbFile, libraryRoot } });
+  const boot = await bootstrapDatabase({ config: { dataDir, dbFile, libraryRoot } });
   trackCleanup(() => boot.db?.close());
   assert.equal(boot.mode, 'normal');
   assert.deepEqual(boot.db.prepare('SELECT id FROM artist').all().map(({ id }) => id), [artistId]);
@@ -85,7 +86,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   fs.writeFileSync(dbFile, 'CORRUPTED_SQLITE_BYTES_FOR_773');
 
   const config = { dataDir, dbFile, libraryRoot, port: 0, host: '127.0.0.1' };
-  const boot1 = bootstrapDatabase({ config, now: () => 1_700_000_010_000 });
+  const boot1 = await bootstrapDatabase({ config, now: () => 1_700_000_010_000 });
   assert.equal(boot1.mode, 'recovery');
   assert.equal(boot1.db, null);
   assert.equal(fs.existsSync(path.join(dataDir, 'pending-restore.json')), false, '损坏时不得自动恢复');
@@ -135,7 +136,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   assert.equal(dupRes.status, 409);
 
   // 模拟重启：bootstrapDatabase 执行 pending-restore，保留损坏库 safety 文件并恢复正常模式
-  const boot2 = bootstrapDatabase({ config, now: () => 1_700_000_020_000 });
+  const boot2 = await bootstrapDatabase({ config, now: () => 1_700_000_020_000 });
   trackCleanup(() => boot2.db?.close());
   assert.equal(boot2.mode, 'normal');
   assert.equal(fs.existsSync(path.join(dataDir, 'pending-restore.json')), false);
@@ -148,7 +149,7 @@ test('773 数据库损坏进入 recovery 模式；用户手动选择后登记 pe
   assert.match(gateVue, /customPath/, 'RecoveryGate 必须支持手动输入备份路径');
 });
 
-test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，不崩溃且安全进入 recovery 模式并保留主库', (t) => {
+test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，不崩溃且安全进入 recovery 模式并保留主库', async (t) => {
   const { dataDir, libraryRoot, backupDir, dbFile, db } = createBackupEnv(t);
   seedManagedData(db, { suffix: 'f06_guard' });
   const bkp = createBackup({ db, backupDir, kind: 'manual', now: () => 1_700_000_000_000 });
@@ -162,7 +163,7 @@ test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，�
   fs.writeFileSync(dbFile, 'CORRUPT_DB');
 
   const config = { dataDir, dbFile, libraryRoot };
-  const boot = bootstrapDatabase({ config, now: () => 1_700_000_030_000 });
+  const boot = await bootstrapDatabase({ config, now: () => 1_700_000_030_000 });
   assert.equal(boot.mode, 'recovery');
   assert.equal(boot.db, null);
   assert.equal(fs.existsSync(markerFile), false, '失效 marker 应被清理');
@@ -196,12 +197,19 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   db.close();
   const older = new DatabaseSync(backup.file);
   const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  // 撤销 032—035 的结构变更，构造真实的 031 备份结构。
-  older.exec(`DROP TABLE port_account;
+  dropCrawlReadIndexes(older);
+  older.exec(`DROP INDEX idx_crawl_claim;
+      DROP INDEX idx_crawl_work_release;
+      DROP INDEX idx_pair_identity;
+      DROP TABLE site_port;
+    DROP TABLE gallery_account_health;
+    DROP INDEX idx_work_source_work;
+    DROP TABLE port_account;
     DROP TABLE source_reminder_snooze;
     ALTER TABLE library_config DROP COLUMN backup_dir_source;
     ALTER TABLE library_config DROP COLUMN package_root;
     ALTER TABLE download_deferred DROP COLUMN force;
+    ALTER TABLE review_item DROP COLUMN note_version;
     PRAGMA user_version = 31`);
   older.prepare("UPDATE _backup_meta SET value = '31' WHERE key = 'schema_version'").run();
   older.close();
@@ -212,6 +220,7 @@ test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份
   const restored = new DatabaseSync(dbFile, { readOnly: true });
   try {
     assert.equal(restored.prepare('PRAGMA user_version').get().user_version, schemaVersion);
+    assert.equal(restored.prepare('SELECT COUNT(*) AS count FROM site_port').get().count, 0);
     assert.equal(restored.prepare("SELECT name FROM sqlite_master WHERE name = '_backup_meta'").get(), undefined);
     assert.ok(restored.prepare('SELECT 1 FROM source_adapter LIMIT 1').get());
     assert.equal(sha256File(backup.file), originalHash);

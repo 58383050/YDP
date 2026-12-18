@@ -110,6 +110,8 @@ test('203 基本详情缺页总数：不得用本次响应条数充当已知总�
   }).taskDetail(task.id);
   const p = detail.sourceProgress.find((row) => row.key === 'P');
   assert.equal(p.basicDetail, 1);
+  assert.equal(counters.roundSnapshot(round.id, { now: crawl.clock() }).sources.P.pidPages, undefined);
+  assert.deepEqual(p.pidPages, [{ pid: '77', complete: 4, total: null }]);
   assert.equal(p.pageInfo, null, '总页数未知时逐页完成度整体未知，不写成 4/4');
   assert.equal(p.validDetail, 0);
 });

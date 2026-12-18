@@ -6,26 +6,28 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
 
 export function createCoverWiring({
+  listSelection,
   dataDir,
   db,
   waterfallDomain,
   reveal,
   clients,
-  auxiliaryEgressOf,
+  runSite,
   publishCover = () => {},
   pool = null,
   isImportPending,
 }) {
   const cache = createCoverCache({ dataDir });
   const generator = createCoverGenerator({
+    listSelection,
     cache,
     factsOf: (workId, pageKey) => waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true }),
     priority: createPriorityResolver(db),
     clients,
     session: usableSession,
-    readBytes: (relPath) => fs.readFileSync(reveal.absolutePathOf(relPath)),
+    readBytes: (relPath) => fs.promises.readFile(reveal.absolutePathOf(relPath)),
     pool,
-    auxiliaryEgressOf,
+    runSite,
     publish: publishCover,
     isImportPending,
   });

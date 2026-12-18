@@ -65,7 +65,7 @@ function station({
   };
 }
 
-test('1098 C28-01 work-backlink consensus waits for the Y record link arbitration', async (t) => {
+test('1098 C28-01 two works bind independently of another homepage-only UID', async (t) => {
   const f = await fixture(t, station({
     posts: {
       71: { tag: 'y_artist', source: 'https://www.pixiv.net/artworks/61' },
@@ -78,8 +78,8 @@ test('1098 C28-01 work-backlink consensus waits for the Y record link arbitratio
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
-  assert.deepEqual(pixivCandidates(f), ['610', '611']);
+  assert.deepEqual(accounts(f, artist), [['P', '611', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(pixivCandidates(f), ['610']);
   assert.ok(f.requests.includes('/artist/show/710'));
   assert.ok(f.requests.includes('/ajax/user/610?full=1'));
 });

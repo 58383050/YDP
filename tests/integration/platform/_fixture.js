@@ -70,7 +70,7 @@ export function fakePixiv(t, { cookieName = 'PHPSESSID', cookieValue = '777_sid-
         return;
       }
       res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ body: { illustIds: state.illustIds ?? [] } }));
+      res.end(JSON.stringify(state.catalogResponse ?? { body: { illustIds: state.illustIds ?? [] } }));
       return;
     }
     if (u.pathname === '/') {

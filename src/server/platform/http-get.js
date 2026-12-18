@@ -18,6 +18,9 @@
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
 import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
+import { schedulePixivAjax } from './pixiv-ajax.js';
+import { requestClock } from './request-lanes.js';
+import { galleryResponse, retireGalleryProxy } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
@@ -38,6 +41,14 @@ function proxyClient(origin, options) {
       handler.onResponseError(controller, error);
     },
   }));
+}
+
+export function retirePortAgent(port) {
+  retireGalleryProxy(proxyUrlOf({ kind: 'port', port }));
+  const key = `port:${port}`;
+  const agent = proxyAgents.get(key);
+  proxyAgents.delete(key);
+  agent?.close();
 }
 
 function agentFor(egress) {
@@ -69,23 +80,69 @@ function dispatcherFor(url, egress) {
   return selected && selected.kind !== 'direct' ? agentFor(selected) : undefined;
 }
 
+function gallerySite(url) {
+  const target = URL.parse(url);
+  if (target?.protocol !== 'https:') return null;
+  if (target.origin === 'https://www.pixiv.net' && (target.pathname === '/' || target.pathname.startsWith('/ajax/'))) return 'P';
+  if (target.origin === 'https://danbooru.donmai.us') return 'D';
+  if (target.origin === 'https://yande.re') return 'Y';
+  return null;
+}
+
+export function galleryGet(url, options) {
+  return httpGet(url, { gallerySource: gallerySite(url), ...options });
+}
+
 export function httpGet(url, options) {
-  return request(url, options);
+  return schedulePixivAjax(url, options?.egress, () => observedGet(url, options));
+}
+
+function nativeClock(route, binary) {
+  if (!route?.source) return null;
+  const proxy = route.kind === 'direct' ? null : proxyUrlOf(route);
+  return requestClock({ platform: route.source, proxy, binary });
+}
+
+async function observedGet(url, options) {
+  const route = options?.egress;
+  if (options?.gallerySource) return request(url, options);
+  const clock = nativeClock(route, options?.binary);
+  if (clock) {
+    try {
+      await clock.worker(route).permit();
+    } catch (error) {
+      return { ok: false, status: 429, headers: { retryAfter: error.retryAfter } };
+    }
+  }
+  const recorder = route?.recorder;
+  const token = recorder?.attempt(route.port ?? 0);
+  let response;
+  try {
+    response = await request(url, options);
+    if (response.status === 429) clock?.cool(response.headers.retryAfter);
+    return response;
+  } finally {
+    recorder?.done(token, response);
+  }
 }
 
 export function httpPostForm(url, fields, { timeoutMs }) {
   return request(url, { timeoutMs }, fields);
 }
 
-async function request(url, { timeoutMs = 5000, headers, egress, binary = false, onChunk, includeSessionAccountUid = false } = {}, fields) {
+async function request(url, {
+  freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk,
+  includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth,
+} = {}, fields) {
   const controller = new AbortController();
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const isolated = freshProxy ? new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: proxyClient }) : null;
   try {
     let res;
     try {
-      const dispatcher = dispatcherFor(url, egress);
+      const dispatcher = !gallerySource && (isolated ?? dispatcherFor(url, egress));
       const options = { signal: controller.signal, headers, redirect: 'follow' };
       if (fields) {
         // Each fetch implementation recognizes only its own FormData objects.
@@ -93,7 +150,12 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
         for (const field of fields) form.append(...field);
         Object.assign(options, { method: 'POST', body: form, redirect: 'error' });
       }
-      if (dispatcher) {
+      if (gallerySource) {
+        const route = egress ? { egress } : environmentEgress(new URL(url));
+        if (route?.configurationError) throw Object.assign(new Error('invalid proxy'), { code: 'INVALID_PROXY' });
+        const proxy = route?.egress && route.egress.kind !== 'direct' ? proxyUrlOf(route.egress) : undefined;
+        res = await galleryResponse(gallerySource, url, { proxy, headers, binary, timeoutMs, includeSessionAccountUid, auth }, egress);
+      } else if (dispatcher) {
         res = await undiciFetch(url, { ...options, dispatcher });
       } else {
         res = await fetch(url, options);
@@ -107,17 +169,20 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
         finalUrl: url,
         redirectedOffDomain: false,
         wrongEndpoint: false,
-        errorKind: err?.name === 'AbortError' ? 'timeout' : 'connection',
+        errorKind: err?.outcome === 'http_429' ? 'http_429'
+          : err?.name === 'AbortError' || err?.outcome === 'timeout' ? 'timeout' : 'connection',
         ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
         ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),
-        headers: { accountUid: '', pageKind: '', isHomepage: false, requiresLogin: false, retryAfter: '', contentType: '' },
+        headers: { accountUid: '', pageKind: '', requiresLogin: false, retryAfter: err?.retryAfter ?? '', contentType: '' },
         body: '',
       };
     }
     let body = '';
     try {
       // binary 路径按原始字节读（图像）；仅 2xx 成功响应传 onChunk 上报字节进度，非 2xx 错误正文不计入进度（R2）。
-      if (binary && onChunk && res.ok && res.body) {
+      if (!res.ok && !readErrorBody) {
+        await res.body?.cancel();
+      } else if (binary && onChunk && res.ok && res.body) {
         const declared = res.headers.get('content-length');
         const expected = declared == null || declared === '' ? null : Number(declared);
         const total = Number.isFinite(expected) && expected >= 0 ? expected : null;
@@ -148,7 +213,7 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
     }
     const responseHeaders = collectHeaders(res.headers);
     if (includeSessionAccountUid) {
-      responseHeaders.sessionAccountUid = res.headers.getSetCookie()
+      responseHeaders.sessionAccountUid = gallerySource ? res.sessionAccountUid : res.headers.getSetCookie()
         .map((header) => /^user_id=([1-9]\d*)(?:;|$)/.exec(header)?.[1]).find(Boolean);
     }
     return {
@@ -163,6 +228,7 @@ async function request(url, { timeoutMs = 5000, headers, egress, binary = false,
     };
   } finally {
     clearTimeout(timer);
+    await isolated?.destroy();
   }
 }
 
@@ -172,6 +238,16 @@ export async function httpStream(
   { timeoutMs = 30000, idleTimeoutMs = 30000, headers, egress, onChunk, fetchImpl = fetch } = {},
 ) {
   const controller = new AbortController();
+  const clock = nativeClock(egress, true);
+  if (clock) {
+    try {
+      await clock.worker(egress).permit();
+    } catch (error) {
+      throw Object.assign(new Error('download_http_429'), { retryAfter: error.retryAfter });
+    }
+  }
+  const token = egress?.recorder?.attempt(egress.port ?? 0);
+  let observed;
   let totalExpired = false;
   const timer = setTimeout(() => {
     totalExpired = true;
@@ -190,9 +266,12 @@ export async function httpStream(
       throw new Error(totalExpired ? 'download_timeout' : 'download_connection');
     }
     if (!res.ok || res.status < 200 || res.status >= 300) {
+      observed = { status: res.status, headers: collectHeaders(res.headers) };
+      if (res.status === 429) clock?.cool(observed.headers.retryAfter);
       const error = new Error(`download_http_${res.status}`);
       const retryAfter = res.headers.get('retry-after');
       if (retryAfter != null && retryAfter !== '') error.retryAfter = retryAfter;
+      await res.body?.cancel();
       throw error;
     }
     if (!res.body) throw new Error('download_read_failed');
@@ -217,16 +296,17 @@ export async function httpStream(
     if (expectedBytes !== null && received !== expectedBytes) {
       throw new Error('download_size_mismatch');
     }
+    observed = { status: res.status, headers: collectHeaders(res.headers) };
     return {
       ok: true,
-      status: res.status,
+      ...observed,
       finalUrl: res.url,
-      headers: collectHeaders(res.headers),
       bytes: received,
       contentLength: expectedBytes,
     };
   } finally {
     clearTimeout(timer);
+    egress?.recorder?.done(token, observed);
   }
 }
 
@@ -262,7 +342,6 @@ function collectHeaders(headers) {
   return {
     accountUid: headers.get('x-account-uid') ?? '',
     pageKind: headers.get('x-page-kind') ?? '',
-    isHomepage: headers.get('x-homepage') === '1',
     requiresLogin: headers.get('x-requires-login') === '1',
     cfMitigated: headers.get('cf-mitigated') ?? '',
     // 151：保留平台明确 Retry-After，随观察记录传到探活排期；不做产品判定，只采集。

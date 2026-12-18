@@ -8,7 +8,7 @@ import { displaySourceOf } from '../../../src/server/waterfall/display-source.js
 import { startApp } from './_app-process.mjs';
 
 const SAVED = '/api/settings/source-priorities';
-const X_FIRST = { image: ['X', 'P', 'Y', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['X', 'Y', 'D', 'P'] };
+const X_FIRST = { image: ['X', 'Y', 'P', 'D', 'G', 'R34'], name: ['X', 'Y', 'D', 'P', 'G', 'R34'], tag: ['Y', 'D', 'G', 'R34', 'X', 'P'] };
 
 test('514/515 saving through the running app changes image and name results; a failed save changes nothing', async (t) => {
   const { db, request } = await startApp(t);
@@ -39,26 +39,25 @@ test('514/515 saving through the running app changes image and name results; a f
   assert.equal(await nameOf(both), 'Y-name');
   assert.equal(displaySourceOf(sources, priority.pick), 'Y');
 
-  db.exec(`CREATE TRIGGER reject_tag BEFORE UPDATE ON source_priority
-    WHEN NEW.dimension = 'tag' BEGIN SELECT RAISE(ABORT, 'tag write failed'); END`);
+  db.exec(`CREATE TRIGGER reject_name BEFORE UPDATE ON source_priority
+    WHEN NEW.dimension = 'name' BEGIN SELECT RAISE(ABORT, 'name write failed'); END`);
   assert.equal((await request('PUT', SAVED, X_FIRST)).status, 500);
-  db.exec('DROP TRIGGER reject_tag');
+  db.exec('DROP TRIGGER reject_name');
   assert.equal(await nameOf(both), 'Y-name');
   assert.equal(displaySourceOf(sources, priority.pick), 'Y');
   assert.equal(visit('X'), false);
 
   assert.equal((await request('PUT', SAVED, X_FIRST)).status, 200);
-  assert.equal(await nameOf(both), 'X-name');
+  assert.equal(await nameOf(both), 'Y-name');
   assert.equal(await nameOf(onlyY), 'Only-Y');
   assert.equal(displaySourceOf(sources, priority.pick), 'X');
 
   // 标签：保存本身不改已存标签（611 只存一套）；下一次访问写入按新序取舍。
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['Y-tag']);
-  assert.equal(visit('X'), true);
-  assert.equal(visit('Y'), false);
-  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['X-tag']);
+  assert.equal(visit('X'), false);
+  assert.equal(visit('Y'), true);
+  assert.deepEqual(metadata.tagFactsOf(workId).tags, ['Y-tag']);
 
-  // 改平台名走同一重算：新首位来源仍胜出。
   assert.equal((await request('PATCH', `/api/accounts/${account}`, { displayName: 'Y-renamed' })).status, 200);
-  assert.equal(await nameOf(both), 'X-name');
+  assert.equal(await nameOf(both), 'Y-renamed');
 });

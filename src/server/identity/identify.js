@@ -3,7 +3,8 @@
 // 本文件解包识别目标与呈现结果，画师建档和绑定由 binding.js 负责。
 import { badRequest } from '../errors.js';
 import { requireArtist } from './account-guard.js';
-import { autoAssociate, createArtistFromIdentification } from './binding.js';
+import { autoAssociate } from './binding.js';
+import { identifyWithFiles } from './split-candidate.js';
 import { candidateView } from './candidate-reads.js';
 import { resolveIdentifyInput } from './input-resolve.js';
 
@@ -14,7 +15,7 @@ async function identify(repo, input = {}, deps = {}) {
   const { candidates } = resolved;
   if (createArtist === true) {
     if (artistId != null) throw badRequest('conflicting_artist_target');
-    const results = createArtistFromIdentification(repo, candidates);
+    const results = await identifyWithFiles({ ...deps, repo, platformClient:deps.clientFor }, candidates);
     return { outcome: 'ok', candidates: candidates.map((candidate, i) => associationView(candidate, results[i])) };
   }
   return resolve(repo, artistId, candidates);
@@ -49,12 +50,18 @@ function associationView(candidate, result) {
 }
 
 // 路由工厂（main.js 只加一行装配）：端点只解包与调用，不写判定（§3.2）。
-export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet }) {
+export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet, discoverArtist, db, library, assignOwner }) {
   return [
     {
       method: 'POST',
       path: '/api/identify',
-      handler: ({ body }) => identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet }),
+      async handler({ body }) {
+        const result = await identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet, db, library, assignOwner });
+        for (const bound of result.candidates) {
+          if (bound.account && (bound.platform === 'Y' || bound.platform === 'D')) discoverArtist?.(bound.account.artist_id);
+        }
+        return result;
+      },
     },
   ];
 }

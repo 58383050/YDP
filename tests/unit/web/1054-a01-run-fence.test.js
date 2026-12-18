@@ -20,6 +20,9 @@ function fixture(t, { selected = [] } = {}) {
     artistId, roundId, status: 'completed', completedSeq: roundId, reordered: true, clusters: [],
   });
   const options = loadSfc('shell/NotificationSidebar.vue', {
+    document: new EventTarget(),
+    exceptionNewCard: () => null,
+    requestPanelLocate: () => 0,
     tokens: { layout: {} },
     selectedArtistIdsOf, createSimilarityNotifications, applyCards, unreadCardCount,
     fetchSimilarityRound: async (artistId, roundId) => {
@@ -147,4 +150,35 @@ test('F03_NOTIFICATION_REVISION 1054 握手期间的两次修订合并为一次�
   await opening;
   assert.equal(snapshotReads(), before + 1);
   assert.deepEqual(keys(), ['B04:4']);
+});
+
+test('1054 revision burst during ordinary refresh leaves one trailing snapshot', async t => {
+  const f = fixture(t);
+  await f.vm.load();
+  const pending = Promise.withResolvers();
+  f.setSnapshot(pending.promise);
+  const initial = f.snapshotReads();
+  const reading = f.vm.load();
+  for (let i = 0; i < 8; i++) {
+    f.ui.revision++;
+    await Vue.nextTick();
+  }
+  assert.equal(f.snapshotReads(), initial + 1);
+  pending.resolve({ runId: 'old', cards: [] });
+  await reading;
+  assert.equal(f.snapshotReads(), initial + 2);
+});
+
+test('1054 rapid revisions across fast responses share a bounded refresh window', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const f = fixture(t);
+  await f.vm.load();
+  const initial = f.snapshotReads();
+  for (let i=0;i<5;i++) {
+    f.ui.revision++;
+    await new Promise(setImmediate);
+    t.mock.timers.tick(50);
+  }
+  t.mock.timers.tick(250);
+  assert.equal(f.snapshotReads(),initial+1);
 });

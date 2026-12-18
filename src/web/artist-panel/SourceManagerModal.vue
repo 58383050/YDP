@@ -8,7 +8,7 @@
     <div ref="dialog" class="source-modal__dialog">
       <div class="source-modal__head">
         <span id="source-manager-title" class="source-modal__title" data-testid="source-manager-title">来源管理 · {{ artistName }}</span>
-        <button type="button" class="source-modal__btn" data-testid="source-manager-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action source-modal__btn" data-testid="source-manager-close" @click="$emit('close')">关闭</button>
       </div>
 
       <ul class="source-modal__list" data-testid="source-manager-accounts">
@@ -25,30 +25,30 @@
           <span v-else class="source-modal__field" data-testid="source-manager-name">{{ account.displayName || '（无显示名）' }}</span>
           <span class="source-modal__field" data-testid="source-manager-status">{{ statusLabel(account) }}</span>
           <div class="source-modal__actions">
-            <button v-if="editingId === account.id" type="button" class="source-modal__btn" data-testid="source-manager-rename-save" @click="rename(account.id)">保存</button>
-            <button v-else type="button" class="source-modal__btn" data-testid="source-manager-rename" @click="startRename(account)">修改显示名</button>
+            <button v-if="editingId === account.id" type="button" class="yd-action source-modal__btn" data-testid="source-manager-rename-save" @click="rename(account.id)">保存</button>
+            <button v-else type="button" class="yd-action source-modal__btn" data-testid="source-manager-rename" @click="startRename(account)">修改显示名</button>
             <button
               v-if="account.status === 'active'"
               type="button"
-              class="source-modal__btn"
+              class="yd-action source-modal__btn"
               data-testid="source-manager-invalidate"
               @click="changeStatus(account.id, 'pending_archive')"
             >标无效</button>
             <button
               v-if="account.status === 'pending_archive'"
               type="button"
-              class="source-modal__btn"
+              class="yd-action source-modal__btn"
               data-testid="source-manager-restore"
               @click="changeStatus(account.id, 'active')"
             >恢复</button>
             <button
               v-if="isReviewable(account)"
               type="button"
-              class="source-modal__btn"
+              class="yd-action source-modal__btn"
               data-testid="source-manager-review"
               @click="reviewArchived(account.id)"
             >复查恢复</button>
-            <button type="button" class="source-modal__btn" data-testid="source-manager-delete" @click="remove(account.id)">删除</button>
+            <button type="button" class="yd-action source-modal__btn" data-testid="source-manager-delete" @click="remove(account.id)">删除</button>
           </div>
         </li>
         <li v-if="accounts.length === 0" class="source-modal__empty" data-testid="source-manager-empty">该画师暂无已绑定账号</li>
@@ -60,13 +60,11 @@
       <form class="source-modal__form" data-testid="source-manager-form" @submit.prevent="add">
         <span class="source-modal__label">新增来源</span>
         <select v-model="form.platform" class="source-modal__input" data-testid="source-manager-new-platform" aria-label="平台">
-          <option value="P">P</option>
-          <option value="Y">Y</option>
-          <option value="D">D</option>
+          <option v-for="site in platforms" :key="site" :value="site">{{ site }}</option>
         </select>
         <input v-model.trim="form.accountUid" class="source-modal__input" data-testid="source-manager-new-uid" placeholder="稳定账号 UID" aria-label="稳定账号 UID" />
         <input v-model.trim="form.displayName" class="source-modal__input" data-testid="source-manager-new-name" placeholder="显示名（可选）" aria-label="显示名" />
-        <button type="submit" class="source-modal__btn" data-testid="source-manager-add" :disabled="busy">添加</button>
+        <button type="submit" class="yd-action source-modal__btn" data-testid="source-manager-add" :disabled="busy">添加</button>
       </form>
 
       <div v-if="error" class="source-modal__error" data-testid="source-manager-error" role="alert">{{ error }}</div>
@@ -94,6 +92,9 @@ export default {
     return { form: { platform: 'P', accountUid: '', displayName: '' }, editingId: null, editingName: '', busy: false, error: '' };
   },
   computed: {
+    platforms() {
+      return this.panel.bindingSources;
+    },
     row() {
       return (this.panel.artists ?? []).find((artist) => artist.artistId === this.artistId) ?? null;
     },
@@ -311,15 +312,6 @@ export default {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sm-gap);
-}
-.source-modal__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--sm-border);
-  border-radius: var(--sm-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .source-modal__input {
   padding: 2px 6px;

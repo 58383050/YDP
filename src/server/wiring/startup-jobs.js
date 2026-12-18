@@ -1,10 +1,15 @@
+import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 // 启动编排（从 main.js 按功能边界拆出）：图库启动校验、下载/备份/缓存维护启动、
 // 画师改名、端口准备、启动查新、抓取轮登记与 DPY/相似轮续跑。组合根只调用一次。
 import { startCacheMaintenance } from '../platform/cache-maintenance.js';
 import { createStartupArtistRenameWiring } from './startup-artist-rename.js';
-import { discoverPendingArtists } from './startup-identity.js';
+import { directArtists } from '../identity/startup-samples.js';
+import { discoverPendingArtists, profileRequester } from './startup-identity.js';
+import { refreshPendingProfiles } from '../identity/profile-discovery.js';
 
 export function startStartupJobs({
+  splitLocal,
+  signal,
   db,
   library,
   migration,
@@ -15,6 +20,8 @@ export function startStartupJobs({
   identityRepo,
   attributionRepo,
   platformClient,
+  records,
+  fetchGet,
   platformPool,
   publishPanel,
   publishIdentity,
@@ -24,42 +31,74 @@ export function startStartupJobs({
   crawlWiring,
   dpyFoundation,
   similarityDomain,
+  health,
 }) {
-  let scanned = false;
+  const discover = (indexed, artistId) => discoverPendingArtists({
+    splitLocal,
+    records,
+    artistId,
+    fetchGet,
+    indexed,
+    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
+    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
+    publish: publishIdentity,
+  }).catch((err) => console.error('startup identity discovery failed', err));
   const libraryReady = migration.startupReady.then(async (ready) => {
-    if (ready) {
-      const refreshed = await library.verifyAtStartup();
-      scanned = Boolean(refreshed && !refreshed.scan.frozen);
-      if (scanned) publishPanel({ reason: 'library_rescan' });
+    if (!ready) {
+      console.warn('startup identity discovery skipped: migration not ready');
+      return ready;
     }
-    return ready;
+    console.log('library startup scan started');
+    if (records) refreshPendingProfiles({
+      identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal,
+      profileRequest: profileRequester(platformClient, fetchGet),
+      revisit: artistId => discover(undefined, artistId),
+    }).catch(err => console.error('startup profile refresh failed', err));
+    const queued = identityRepo.pendingArtistIds();
+    const onIndexed = async verify => {
+      console.log('library startup scan verifying pending samples', queued.size);
+      const direct = await directArtists(identityRepo, library.repo, queued, verify);
+      discover({ direct, ready: libraryReady });
+    };
+    const refreshed = await library.verifyAtStartup(queued.size ? onIndexed : undefined);
+    const scanned = Boolean(refreshed && !refreshed.scan.frozen);
+    if (scanned) {
+      console.log('library startup scan completed', refreshed.presence.checked);
+      publishPanel({ reason: 'library_rescan' });
+      if (!queued.size) discover();
+    } else console.warn('library startup scan incomplete:', refreshed?.scan.reason ?? 'scan failed');
+    return scanned;
   });
   download.start();
   backupDomain.daily.start();
+  // 146/150：停用账号探活调度随进程启动——组合根显式补检一次（应用重启后不丢到点检查），
+  // 定时器只负责后续小时节拍。
+  health.runDueProbes().catch((err) => console.error('account health probe failed', err));
+  health.startProbeScheduler({ immediate: false });
   startCacheMaintenance({ db, cacheGovernor, startupRefresh });
+  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits, signal, () => {
+    if (crawlWiring.engine.hasPortWaiters()) crawlWiring.runTasks().catch(console.error);
+  });
   const artistRenameJob = createStartupArtistRenameWiring({
     db,
     identityRepo,
     attributionRepo,
     library,
     clientFor: platformClient,
-    pool: platformPool,
+    pool: platformPool, portsReady, auxiliaryEgressOf,
     publishPanel,
     logger: (line) => console.log(line),
   });
-  const portsReady = authorization.prepareStartupPorts(portObserver.observeExits);
-  libraryReady.then(() => scanned && discoverPendingArtists({
-    identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
-    pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
-    publish: publishIdentity,
-  })).catch((err) => console.error('startup identity discovery failed', err));
-  const roundJob = portsReady
-    .then(() => libraryReady)
+  libraryReady
     .then((ready) => ready && artistRenameJob.run())
-    .catch((err) => console.error('artist rename startup failed', err))
+    .catch((err) => console.error('artist rename startup failed', err));
+  // 614/616：已绑定画师从持久化范围恢复，扫描中新确认的画师由 enroll 加入同轮。
+  // 改名依赖完整图库，抓取无需等待全盘读图和逐目录反查。
+  Promise.all([portsReady, migration.startupReady])
     .then(() => startupRefresh.startRound())
-    .then(() => crawlStartup.register())
-    .then(crawlWiring.runTasks);
+    .catch((err) => console.error('startup preparation failed', err));
+  const roundJob = Promise.resolve().then(() => crawlStartup.register(migration.startupReady));
+  roundJob.then(crawlWiring.runTasks).catch(err => console.error('startup crawl failed', err));
   // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob
     .then(() => dpyFoundation.computation.resume())

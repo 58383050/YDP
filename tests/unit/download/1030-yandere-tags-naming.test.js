@@ -1,4 +1,4 @@
-// 1030（G02）：用户 2026-11-25 裁定 Y 站正式下载名为 yande.re <yid> <tags...>.<ext>。
+// 1030（G02）：用户 2026-11-25 裁定 Y 站正式下载名为 yande.re <yid> <画师> <tags...>.<ext>。
 // P/D 保持现格式；无标签回退不留尾随空格；非法字符经既有 toFolderName 清洗。
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,33 +7,33 @@ import {
   dedupeName, parseImageName, identityOf, replaceArtistName,
 } from '../../../src/server/library/naming.js';
 
-test('1030 Y 站命名输出 yande.re <yid> <tags...>.<ext>', () => {
+test('1030 Y 站命名输出 yande.re <yid> <画师> <tags...>.<ext>', () => {
   assert.equal(
     downloadFileName({
       source: 'y', sourcePid: '1063243',
       tags: ['banana_oekaki', 'blue_archive', 'halo', 'leotard', 'nun', 'thighhighs', 'utazumi_sakurako', 'wet'],
-      artistName: 'ignored', ext: 'png',
+      artistName: 'artist', ext: 'png',
     }),
-    'yande.re 1063243 banana_oekaki blue_archive halo leotard nun thighhighs utazumi_sakurako wet.png',
+    'yande.re 1063243 artist banana_oekaki blue_archive halo leotard nun thighhighs utazumi_sakurako wet.png',
   );
 });
 
 test('1030 Y 站无标签回退不留尾随空格', () => {
-  assert.equal(downloadFileName({ source: 'y', sourcePid: '1063243', tags: [], artistName: 'x', ext: 'png' }), 'yande.re 1063243.png');
-  assert.equal(downloadFileName({ source: 'y', sourcePid: '1063243', artistName: 'x', ext: 'png' }), 'yande.re 1063243.png');
+  assert.equal(downloadFileName({ source: 'y', sourcePid: '1063243', tags: [], artistName: 'x', ext: 'png' }), 'yande.re 1063243 x.png');
+  assert.equal(downloadFileName({ source: 'y', sourcePid: '1063243', artistName: 'x', ext: 'png' }), 'yande.re 1063243 x.png');
 });
 
 test('1030 Y 站标签非法字符经既有清洗', () => {
   assert.equal(
     downloadFileName({ source: 'y', sourcePid: '1063243', tags: ['blue?archive'], artistName: 'x', ext: 'png' }),
-    'yande.re 1063243 blue_archive.png',
+    'yande.re 1063243 x blue_archive.png',
   );
 });
 
-test('1030 P/D 格式保持不变', () => {
+test('1030 P 使用 gallery-dl 默认页名，原生 D 保留站点格式', () => {
   assert.equal(
     downloadFileName({ source: 'p', sourcePid: '102141408', pageIndex: 0, artistName: 'banana_oekaki', ext: 'png' }),
-    '102141408 p0 banana_oekaki.png',
+    '102141408_p0.png',
   );
   assert.equal(
     downloadFileName({ source: 'd', sourcePid: '12195340', artistName: 'bakoko', ext: 'png' }),

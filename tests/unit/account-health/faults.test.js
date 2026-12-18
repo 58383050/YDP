@@ -46,6 +46,7 @@ test('160 作废审计保留事件时间、账号关联与作废原因（detail 
     kind: 'homepage_404',
     at: 1234,
     reason: REASON,
+    result: 'still_not_recovered',
     fromVersion: 1,
     currentVersion: 2,
   });
@@ -65,6 +66,7 @@ test('160 旧 404 记录不伪装当前有效告警、不立即重新触发处�
     kind: 'homepage_404',
     at: 1234,
     reason: REASON,
+    result: 'still_not_recovered',
     fromVersion: 1,
     currentVersion: 2,
   });
@@ -87,6 +89,7 @@ test('163 严格区分旧作废探活与新独立故障', () => {
     kind: 'homepage_404',
     at: 5,
     reason: REASON,
+    result: 'still_not_recovered',
     fromVersion: 0,
     currentVersion: 1,
   });
@@ -141,6 +144,7 @@ test('168 作废结果不更新故障状态、不重触发 404 待办', () => {
     kind: 'homepage_404',
     at: 2,
     reason: REASON,
+    result: 'still_not_recovered',
     fromVersion: 1,
     currentVersion: 2,
   });
@@ -176,6 +180,7 @@ test('172 仅打开界面/关闭提示/保存失败不改另一侧真实状态',
         kind: 'homepage_404',
         at: 3,
         reason: REASON,
+    result: 'still_not_recovered',
         fromVersion: 1,
         currentVersion: 2,
       }).faults,
@@ -193,13 +198,25 @@ test('SR-M3-B10 作废审计版本身份无条件落账、无缺字段分支', (
     kind: 'homepage_404',
     at: 3,
     reason: REASON,
+    result: 'still_not_recovered',
     fromVersion: 0,
     currentVersion: 3,
   });
   assert.equal(
     s.events[0].detail,
-    `acct:1:homepage_404｜${REASON}｜reqVersion=0｜curVersion=3`,
+    `acct:1:homepage_404｜${REASON}｜reqVersion=0｜curVersion=3｜result=still_not_recovered`,
   );
+  // 168/F-08：返回类别无条件落账，不同类别在 detail 可区分（无缺字段回退分支）。
+  const recovered = appendVoidedAudit(empty(), {
+    accountId: 1,
+    kind: 'homepage_404',
+    at: 4,
+    reason: REASON,
+    result: 'recovered',
+    fromVersion: 1,
+    currentVersion: 4,
+  });
+  assert.match(recovered.events[0].detail, /｜reqVersion=1｜curVersion=4｜result=recovered$/);
 });
 
 test('173 暂态异常/未达可信条件者不进入人工故障处理', () => {

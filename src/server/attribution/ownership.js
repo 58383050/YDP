@@ -156,6 +156,59 @@ export function sourceProjection(attributionRepo, identityRepo, pid) {
   return facts;
 }
 
+// 473/479/486 瀑布流只读投影：归属事实按作品身份读回，供瀑布流域经组合根注入消费。
+// 一个作品可有多条同平台来源行（display-source.js:17）：归属行以 pid 为键，Y 独立入库时以 yid 定位。
+// 代表该作品的归属行＝第一条未被判争议/未失效的 P 行；否则第一条有归属的 Y 行。争议 P 行不得
+// 代表作品归属（486），也不得因它改变画师归属或归档目标（F-03）。
+// 只读、无状态；可信社团谓词与归档目标复用本文件唯一实现，不另判一份。
+// 消费方＝waterfall/released-facts（逐行争议位）、waterfall/repository（473/479 视图与社团视图）、
+// download/domain（479 归档目标）。
+export function createAttributionFacts({ attributionRepo, identityRepo }) {
+  function authoritativeRowOf(sources) {
+    const rows = Array.isArray(sources) ? sources : [];
+    for (const row of rows) {
+      if (row.source !== 'P' || row.status === 'unavailable_confirmed') continue;
+      const attribution = attributionRepo.getAttribution(Number(row.sourcePid));
+      if (attribution && attribution.pLinkState !== 'disputed') return attribution;
+    }
+    for (const row of rows) {
+      if (row.source !== 'Y') continue;
+      const attribution = attributionRepo.getAttributionByYid(String(row.sourcePid));
+      if (attribution && attribution.pLinkState !== 'disputed') return attribution;
+    }
+    return null;
+  }
+  function factsOfAttribution(attribution) {
+    return {
+      pid: attribution.pid,
+      mainArtistId: attribution.mainArtistId,
+      participants: attributionRepo.listParticipants(attribution.pid).map((p) => p.artist_id),
+    };
+  }
+  // 486：逐 P 行的争议位（展示/取件/预览共用 display-source#isUsableSource）。
+  function pLinkStateOf(pid) {
+    return attributionRepo.getAttribution(pid)?.pLinkState ?? null;
+  }
+  function factsOfCard(card) {
+    const attribution = authoritativeRowOf(card?.sources);
+    return attribution ? factsOfAttribution(attribution) : null;
+  }
+  // 479①：按作品身份解析唯一下载归档目标；无可信社团归属→null（沿用画师目录）。
+  function archiveFolderOfCard(card) {
+    const attribution = authoritativeRowOf(card?.sources);
+    if (!attribution) return null;
+    const target = resolveArchiveTarget(attributionRepo, identityRepo, attribution.pid);
+    return target.target === 'undecided' ? null : target.target;
+  }
+  // 479 独立社团视图：该社团名下的全部可信作品 pid（同一可信社团谓词，不另判一份）。
+  function societyPidsOf(societyId) {
+    return attributionRepo.listAttributionsBySociety(societyId)
+      .filter((attribution) => trustedSocietyAttribution(attributionRepo, attribution))
+      .map((attribution) => attribution.pid);
+  }
+  return { pLinkStateOf, factsOfCard, societyPidsOf, archiveFolderOfCard };
+}
+
 // 552 跨平台展示优先级（判定②）：P>Y>D 独立排序；清单外平台不进入优先判定。
 const PLATFORM_PRIORITY = Object.freeze(['p', 'y', 'd']);
 const priorityOf = (platform) => PLATFORM_PRIORITY.indexOf(platform);

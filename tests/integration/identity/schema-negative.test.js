@@ -113,6 +113,9 @@ const M3_CACHE_COVER_FILES = [
 
 // seq 503 补回卡片读作品缓存缩略图的端点；seq 105/810 相似完成轮的断线补读（re-covered）。
 const BENIGN_COVER_TOKENS = {
+  'src/server/db/migrations/046_failure_chain_index.sql': ["'recovery'"],
+  'src/web/dashboard/result-fields.js': ['recovery'],
+  'src/web/waterfall/PreviewImage.vue': ['preview-cover', 'coverUrlOf', 'cover-api.js', '"cover"', 'cover()'],
   'src/web/restore/RestoreCard.vue': ['/api/cover/'],
   'src/web/shell/similarity-notifications.js': ['recoverCompleted'],
 };
@@ -150,7 +153,10 @@ test('56无画师固定代表作品/指定封面，列表与身份管理仍在�
       'src/server/db/migrations',
       'src/server/identity',
       'src/web',
-    ]).filter((f) => !LOG_CATEGORY_FILES.includes(f)),
+    ], {
+      'src/web/shell/settings-extension/SourcePrioritySection.vue': ['分类站优先'],
+      'src/web/waterfall/PreviewToolbar.vue': ['分类标签'],
+    }).filter((f) => !LOG_CATEGORY_FILES.includes(f)),
     [],
   );
 });

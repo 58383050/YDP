@@ -21,7 +21,7 @@ test('795 无本地文件清单保留编号/来源链接并按实际情况标记
 
   assert.deepEqual(body.items.map((i) => i.workId), [8602, 8603]);
   assert.deepEqual(Object.keys(body.items[0]).sort(), [
-    'artistId', 'artistName', 'pageKey', 'recorded', 'sources', 'thumbnailAvailable', 'workId',
+    'artistId', 'artistName', 'pageKey', 'recorded', 'sources', 'thumbnailVariants', 'workId',
   ]);
   assert.deepEqual(body.items.map((i) => i.recorded), [false, true]);
   assert.deepEqual(Object.keys(body.items[0].sources[0]).sort(), ['originUrl', 'source', 'sourcePid']);

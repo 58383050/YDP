@@ -1,5 +1,5 @@
 // Pixiv 适配器（§11 行 5 目录与新鲜性取数面）：真实 ajax 协议——
-// GET /ajax/user/:uid/profile/all → { body: { illustIds: [...] } }（作品目录）；
+// GET /ajax/user/:uid/profile/all → 插画、漫画 PID 索引或 illustIds 列表（作品目录）；
 // GET /ajax/user/:uid/profile → { body: { ... 画师元数据 } }；
 // GET /ajax/illust/:id → { body: { id, userId, tags: { tags: [{ tag }] }, ... } }（元数据，604/609）；
 // GET /ajax/illust/:id/pages → { body: [{ urls: { original }, width, height }] }（页，§2.2(b) P 权威页号）。
@@ -8,12 +8,34 @@
 // 429 的 Retry-After 原样随观察结果携带（秒），由消费方交端口池登记 GM-196 冷却（不在此判定）。
 // egress 由调用方传入（refresh/记录获取面经端口池选定口；缺省直连）。
 
-import { httpGet } from '../http-get.js';
+import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
+import { galleryGet } from '../http-get.js';
+import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 import { pixivUserVerdict } from '../pixiv-user-verdict.js';
 import { outcomeFromResponse } from '../failure.js';
+import { toPostedAtMs } from './yandere.js';
 
 const PIXIV_ORIGIN = 'https://www.pixiv.net';
 const DISALLOWED_COVER_URL_RE = /(?:thumb_mini|square1200|custom-thumb)/i;
+
+// 空目录是有效结果，缺失或损坏的目录不能替换上次成功的查新基线。
+function profileIds(body) {
+  const indices = [body?.illusts, body?.manga].filter(index => index !== undefined);
+  if (indices.some(index => !index || typeof index !== 'object' || (Array.isArray(index) && index.length))) {
+    return null;
+  }
+  const list = body?.illustIds;
+  if (list === undefined ? !indices.length : !Array.isArray(list)) return null;
+  const ids = new Set();
+  for (const group of [list ?? [], ...indices.map(Object.keys)]) {
+    for (const id of group) {
+      if (typeof id !== 'string' && !Number.isSafeInteger(id)) return null;
+      if (!/^[1-9]\d*$/.test(id)) return null;
+      ids.add(String(id));
+    }
+  }
+  return [...ids];
+}
 
 // 2026-11-26 硬要求：P 站封面必须保持原图比例（优先 urls.small 即 c/540x540_70/img-master/..._master1200.jpg，
 // 回退 regular → original，绝不使用 square1200 / thumb_mini / custom-thumb 1:1 裁切图）。
@@ -27,11 +49,11 @@ function pickProportionalCoverUrl(urls) {
   return null;
 }
 
-export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
+export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery, request = galleryGet } = {}) {
   async function getJson(path, { cookies, egress } = {}) {
-    const res = await httpGet(`${origin}${path}`, {
+    const res = await request(`${origin}${path}`, {
       timeoutMs: 10000,
-      headers: cookies ? { ...headers, cookie: cookies } : headers,
+      headers: pixivRequestHeaders(origin, cookies, headers),
       egress,
     });
     const outcome = outcomeFromResponse(res);
@@ -78,9 +100,11 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
     origin,
     // 作品目录（90/594 补扫取数面）：返回 illustId 列表。
     async fetchProfileAll(uid, { cookies, egress } = {}) {
+      if (gallery && !cookies) return gallery(uid, egress);
       const res = await getJson(`/ajax/user/${uid}/profile/all`, { cookies, egress });
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, illustIds: [] };
-      const ids = Array.isArray(res.body?.illustIds) ? res.body.illustIds.map(String) : [];
+      const ids = res.error === true ? null : profileIds(res.body);
+      if (!ids) return { ok: false, outcome: 'read_failed', illustIds: [] };
       return { ok: true, outcome: res.outcome, illustIds: ids };
     },
     // 画师元数据（GET /ajax/user/:uid/profile，§11 行 5）——其消费面（画师元数据域）接线时落此方法
@@ -93,21 +117,28 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
       if (res.error === true || b?.id == null || String(b.id) !== String(illustId)) {
         return { ok: false, outcome: 'identity_mismatch', illust: null };
       }
+      const tags = b.tags?.tags;
+      const typed = Array.isArray(tags) ? tags.filter(t => t.tag && typeof t.type === 'string' && t.type) : [];
       return {
         ok: true,
         outcome: res.outcome,
         illust: {
           sourcePid: String(b.id),
+          postedAt: toPostedAtMs(b.uploadDate ?? b.createDate, 'iso'),
           pageCount: b.pageCount,
           sourceWorkId: String(b.userId ?? ''),
           artistName: String(b.userName ?? ''),
-          ...(Array.isArray(b.tags?.tags) ? { tags: b.tags.tags.map((t) => t.tag).filter(Boolean) } : {}),
+          ...(Array.isArray(tags) ? { tags: tags.map(t => t.tag).filter(Boolean) } : {}),
+          ...(typed.length ? { tagTypes: Object.fromEntries(typed.map(t => [t.tag, t.type])) } : {}),
         },
       };
     },
     // R-07：画师存在性只认 /ajax/user/<uid>?full=1；body.userId 精确匹配，专属 404 正文判查无。
     async fetchUser(uid, { cookies, egress } = {}) {
       const res = await getJson(`/ajax/user/${encodeURIComponent(uid)}?full=1`, { cookies, egress });
+      if (res.outcome === 'http_429') {
+        return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, user: null };
+      }
       if (res.status === 0 || res.outcome === 'read_failed') {
         return { ok: false, outcome: res.outcome, user: null };
       }
@@ -121,10 +152,13 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers } = {}) {
         headers: res.headers,
       });
       if (verdict.verdict === 'present') {
+        const { webpage, social, comment, commentHtml } = res.body;
+        const urls = recordUrlsOf([webpage, ...Object.values(social ?? {}),
+          ...externalLinksOfHtml(commentHtml), ...(comment?.match?.(/https?:\/\/[^\s<>"']+/gi) ?? [])]);
         return {
           ok: true,
           outcome: res.outcome,
-          user: { uid: String(uid), name: String(res.body?.name ?? '') },
+          user: { uid: String(uid), name: String(res.body?.name ?? ''), ...(urls.length && { urls }) },
         };
       }
       if (verdict.reason === 'pixiv_missing_user') return { ok: false, outcome: 'user_missing', user: null };

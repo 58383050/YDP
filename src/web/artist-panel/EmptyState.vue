@@ -6,21 +6,21 @@
     <button
       v-if="kind === 'no-match'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-clear"
       @click="$emit('clear')"
     >清空搜索</button>
     <button
       v-if="kind === 'error'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-retry"
       @click="$emit('retry')"
     >重试</button>
     <button
       v-if="kind === 'empty-library'"
       type="button"
-      class="empty-state__action"
+      class="yd-action empty-state__action"
       data-testid="empty-add"
       @click="$emit('focus-search')"
     >用搜索框添加</button>
@@ -92,14 +92,6 @@ export default {
   font-size: var(--ap-control-size);
 }
 .empty-state__action {
-  padding: 2px 8px;
-  font: inherit;
-  font-size: var(--es-control-size);
-  color: inherit;
-  border: 1px solid var(--es-border);
-  border-radius: var(--es-radius);
-  background: transparent;
-  cursor: pointer;
   pointer-events: auto;
 }
 </style>

@@ -2,29 +2,22 @@
   <!-- 一张通知卡（seq 1055—1058）：单对象直接显示；同类多对象折叠为分组，各对象状态独立（N10）。
        只有带处理入口的对象渲染为按钮（N11）；本组件只呈现并上抛动作，不改任何数据。 -->
   <article class="nfu" data-testid="notification-unit" :data-code="unit.key">
-    <div class="nfu__head" :data-visibility-key="unit.key">
+    <div class="nfu__head" :class="{ 'nfu__head--open': group && unit.open }" :data-visibility-key="unit.key">
       <component
-        :is="headAction ? 'button' : 'div'"
-        :type="headAction ? 'button' : null"
+        :is="clickable ? 'button' : 'div'"
+        :type="clickable ? 'button' : null"
+        :aria-expanded="group ? String(unit.open) : null"
         class="nfu__main"
-        :class="{ 'nfu__main--entry': headAction }"
+        :class="{ 'nfu__main--entry': clickable }"
         data-testid="notification-main"
-        @click="activate(headAction)"
+        @click="group ? $emit('toggle', unit.key) : activate(headAction)"
       >
         <span class="nfu__label">{{ unit.label }}</span>
         <span v-if="unit.unread" class="nf-badge" data-testid="notification-unread">未读</span>
         <span class="nfu__detail" data-testid="notification-detail">{{ headDetail }}</span>
       </component>
       <button
-        v-if="group"
-        type="button"
-        class="nf-btn"
-        data-testid="notification-group-toggle"
-        :aria-expanded="unit.open ? 'true' : 'false'"
-        @click="$emit('toggle', unit.key)"
-      >{{ unit.open ? '收起' : '展开' }}</button>
-      <button
-        v-else-if="unit.entries[0].solved"
+        v-if="!group && unit.entries[0].solved"
         type="button"
         class="nf-btn"
         data-testid="notification-clear"
@@ -57,11 +50,12 @@
 import { entryActionOf } from './notification-targets.js';
 import { subjectOf, detailOf } from './notification-text.js';
 
-const textOfEntry = (entry) => [subjectOf(entry), detailOf(entry)].filter(Boolean).join(' · ');
+const textOfEntry = (entry, artists) => [subjectOf(entry, artists), detailOf(entry)].filter(Boolean).join(' · ');
 
 export default {
   name: 'NotificationUnit',
   props: {
+    artists: Array,
     unit: { type: Object, required: true },
   },
   computed: {
@@ -71,9 +65,12 @@ export default {
     headAction() {
       return this.group ? null : entryActionOf(this.unit.entries[0]);
     },
+    clickable() {
+      return this.group || Boolean(this.headAction);
+    },
     // N16：分组显示当下仍未处理的数量，全部完成后原地显示已解决。
     headDetail() {
-      if (!this.group) return textOfEntry(this.unit.entries[0]);
+      if (!this.group) return textOfEntry(this.unit.entries[0], this.artists);
       const pending = this.unit.entries.filter((entry) => !entry.solved).length;
       return pending > 0 ? `待处理 ${pending} 项` : '已解决';
     },
@@ -82,7 +79,7 @@ export default {
         key: entry.key,
         solved: entry.solved,
         action: entryActionOf(entry),
-        text: textOfEntry(entry),
+        text: textOfEntry(entry, this.artists),
       }));
     },
   },

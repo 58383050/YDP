@@ -23,12 +23,12 @@ test('79 ui_pref 白名单、config 与 SettingsDrawer 均不含自定义缓存�
   assert.doesNotMatch(settings, /缓存目录|缓存路径|存放目录|cacheDir|previewDir|coverDir/i);
 });
 
-test('79 普通封面长期缓存默认落于 dataDir/cover 下，与正式图库及高清临时缓存分开', (t) => {
+test('79 普通封面长期缓存默认落于 dataDir/cover 下，与正式图库及高清临时缓存分开', async (t) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-79-'));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const dataDir = path.join(tmp, 'data');
   const cache = createCoverCache({ dataDir });
   cache.write({ workId: 1, pageKey: null, artistId: 10, contentType: 'image/png', bytes: Buffer.from([1, 2, 3, 4]) });
   assert.equal(fs.existsSync(path.join(dataDir, 'cover')), true);
-  assert.equal(cache.read(1, null).bytes.length, 4);
+  assert.equal((await cache.read(1, null)).bytes.length, 4);
 });

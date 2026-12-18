@@ -9,6 +9,7 @@
 
 import { badRequest, conflict, notFound } from '../errors.js';
 import { ACCOUNT_PORTS, accountSourceAtPort } from './egress-ports.js';
+import { sitePortKey } from '../../shared/site-egress.js';
 
 function portAccountUid(body, platform) {
   if (body?.platform !== platform || typeof body?.accountUid !== 'string' || !body.accountUid) {
@@ -17,7 +18,8 @@ function portAccountUid(body, platform) {
   return body.accountUid;
 }
 
-export function createPlatformRoutes({ repo, login, accountsReady, connection, lapseOf = () => null }) {
+export function createPlatformRoutes({ repo, login, accountsReady, connection, galleryAccounts, sitePorts, lapseOf = () => null }) {
+  const sourceOf = sitePorts?.accountSource ?? accountSourceAtPort;
   // 504：失效事实带账号时只认该账号；未带账号时仅当该平台只有一个账号才可归属（不跨账号猜测）。
   // 失效优先（与 A02 一致），其次本进程持有该账号会话为有效，否则暂无可信状态。
   function loginStateOf(account, accounts) {
@@ -28,6 +30,13 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
     return login.hasVerifiedAccount(account.platform, account.accountUid) ? 'valid' : 'unknown';
   }
 
+  function accountView(port, platform, listAccounts) {
+    const account = login.readPortAccount(port);
+    if (!account?.bound) return account;
+    const savedLoginState = loginStateOf({ platform, accountUid: account.accountUid }, listAccounts());
+    return { ...account, savedLoginState };
+  }
+
   const portAccount = '/api/platform/ports/:port/account';
   const logIn = (platform, body, port, proxyPort, flowId) => body?.cookie === undefined
     ? login.startLogin(platform, port, proxyPort)
@@ -35,35 +44,87 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
   const portRoute = (method, action) => ({
     method,
     path: portAccount,
-    handler: ({ params, res, body }) => {
+    handler: ({ params, res, body, query }) => {
       const port = Number(params.port);
-      const platform = accountSourceAtPort(port);
-      if (!platform) throw notFound('account_port_not_found');
+      const source = method === 'GET' ? query?.get('platform') : body?.platform;
       res.setHeader('Cache-Control', 'no-store');
+      const gallery = sitePorts && Object.hasOwn(galleryAccounts?.formats ?? {}, source);
+      if (method === 'PUT' && body?.create === true && sitePorts && (gallery || source === 'P' || source === 'D')) {
+        const uid = portAccountUid(body, source);
+        sitePorts.add({ source, port }, () => gallery ? sitePorts.link(source, port, uid, true)
+          : login.bindPort(port, source, uid, false));
+        return { bound: true };
+      }
+      if (gallery) {
+        if (!sitePorts.sources().includes(source) || !sitePorts.list(source).includes(port)) throw notFound('account_port_not_found');
+        if (method === 'GET' || method === 'PATCH') return action(port, source, body, galleryAccounts);
+        if (method === 'POST') throw badRequest('port_account_platform_mismatch');
+        return sitePorts.link(source, port, portAccountUid(body, source), method === 'PUT');
+      }
+      const platform = sourceOf(port);
+      if (!platform) throw notFound('account_port_not_found');
+      if (source != null && source !== platform) throw badRequest('port_account_platform_mismatch');
       return action(port, platform, body);
     },
   });
 
   return [
+    ...(sitePorts ? [
+      { method: 'POST', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.add(body ?? {}) },
+      { method: 'DELETE', path: '/api/platform/site-ports', handler: ({ body }) => sitePorts.remove(body ?? {}) },
+    ] : []),
+    ...(galleryAccounts ? galleryRoutes(galleryAccounts) : []),
     {
       method: 'GET',
       path: '/api/platform/ports',
       handler: ({ res }) => {
         res.setHeader('Cache-Control', 'no-store');
-        return ACCOUNT_PORTS.map((port) => ({
-          port, platform: accountSourceAtPort(port), savedAccountUid: login.savedPortAccountUid(port),
-        }));
+        if (!sitePorts) return ACCOUNT_PORTS.map(port => ({ port, platform: sourceOf(port), savedAccountUid: login.savedAccountUid(port) }));
+        return sitePorts.sources().filter(site => ['P', 'D', 'Y'].includes(site) || Object.hasOwn(galleryAccounts?.formats ?? {}, site))
+          .flatMap(platform => sitePorts.list(platform).map(port => ({ port, platform,
+            savedAccountUid: sourceOf(port) ? login.savedAccountUid(port) : sitePorts.savedUid(platform, port),
+          })));
       },
     },
-    portRoute('GET', (port) => login.readPortAccount(port)),
-    portRoute('PATCH', (port, _platform, body) => {
+    {
+      method: 'GET',
+      path: '/api/platform/port-accounts',
+      async handler({ res }) {
+        res.setHeader('Cache-Control', 'no-store');
+        await accountsReady;
+        let accounts;
+        const list = () => accounts ??= repo.listAccounts();
+        const ports = sitePorts ? ['P', 'D', 'Y'].flatMap(sitePorts.list) : ACCOUNT_PORTS;
+        const snapshot = {};
+        for (const port of ports) {
+          const platform = sourceOf(port);
+          snapshot[sitePortKey(platform, port)] = accountView(port, platform, list);
+        }
+        for (const { source, port, account } of galleryAccounts?.portAccounts() ?? []) {
+          snapshot[sitePortKey(source, port)] = account;
+        }
+        return snapshot;
+      },
+    },
+    portRoute('GET', async (port, platform, body, gallery) => {
+      await accountsReady;
+      if (gallery) return gallery.portAccounts(platform, port)[0]?.account ?? null;
+      return accountView(port, platform, () => repo.listAccounts());
+    }),
+    portRoute('PATCH', (port, platform, body, gallery) => {
       if (typeof body?.accountUid !== 'string' || typeof body.note !== 'string') {
         throw badRequest('invalid_account_note');
       }
-      if (!repo.savePortNote(port, body.accountUid, body.note)) throw conflict('port_account_changed');
+      const saved = gallery ? gallery.savePortNote(platform, port, body.accountUid, body.note)
+        : repo.savePortNote(port, body.accountUid, body.note);
+      if (!saved) throw conflict('port_account_changed');
       return { note: body.note };
     }),
-    portRoute('POST', (port, platform, body) => logIn(platform, body, port, port, body?.flowId)),
+    portRoute('POST', (port, platform, body) => {
+      const state = sitePorts?.status(port);
+      if (state && state !== 'ready') throw conflict('port_not_ready');
+      return logIn(platform, body, port, port, body?.flowId);
+    }),
     portRoute('PUT', (port, platform, body) => login.bindPort(port, platform, portAccountUid(body, platform))),
     portRoute('DELETE', async (port, platform, body) => {
       await login.logoutPort(port, platform, body === null ? undefined : portAccountUid(body, platform));
@@ -106,7 +167,6 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
           err.status = 404;
           throw err;
         }
-        login.cancelFlow(platform);
         login.disableAccount(platform, account);
         return { disabled: true, platform, accountUid };
       },
@@ -115,11 +175,10 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
       method: 'POST',
       path: '/api/platform/login',
       handler: ({ body, res }) => {
-        // 1044：只有 P/D 有登录入口；Y 及其他平台拒绝（系统边界上的可达校验）。
         res.setHeader('Cache-Control', 'no-store');
         const { platform, proxyPort, flowId } = body ?? {};
         const validPort = Number.isInteger(proxyPort) && proxyPort >= 1 && proxyPort <= 65535;
-        const registeredSource = validPort ? accountSourceAtPort(proxyPort) : undefined;
+        const registeredSource = validPort ? sourceOf(proxyPort) : undefined;
         if (proxyPort !== undefined && (!validPort || (registeredSource && registeredSource !== platform))) {
           throw badRequest('invalid_login_proxy_port');
         }
@@ -145,5 +204,23 @@ export function createPlatformRoutes({ repo, login, accountsReady, connection, l
           },
         ]
       : []),
+  ];
+}
+
+function galleryRoutes(accounts) {
+  const base = '/api/platform/gallery-accounts';
+  const route = (method, suffix, action) => ({
+    method, path: base + suffix,
+    handler: ({ params, body, res }) => {
+      res.setHeader('Cache-Control', 'no-store');
+      return action(Number(params?.id), body ?? {});
+    },
+  });
+  return [
+    route('GET', '', () => ({ formats: accounts.formats, accounts: accounts.list() })),
+    route('POST', '', (_, body) => accounts.save(body)),
+    route('PATCH', '/:id', (id, body) => accounts.enable(id, body.enabled)),
+    route('DELETE', '/:id', id => accounts.remove(id)),
+    route('POST', '/:id/verify', id => accounts.verify(id)),
   ];
 }

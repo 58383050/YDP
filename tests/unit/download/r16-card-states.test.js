@@ -1,4 +1,4 @@
-// R-16：卡片下载任务状态读面。同一卡后建任务覆盖先前任务，完成/中止清掉旧角标；
+// R-16：卡片下载任务状态读面。同一卡后建任务覆盖先前任务，完成清掉旧角标，中止标记已取消；
 // 暂缓请求只在没有在办任务时显示为 waiting。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,12 +15,13 @@ function statesOf(tasks, deferred = []) {
   ]);
 }
 
-test('R-16 只读在办任务，完成/中止不产出角标', () => {
+test('R-16 完成清角标，中止与断网分别标记取消和暂停', () => {
   const states = statesOf([
     { work_id: 7, page_key: null, status: 'completed' },
     { work_id: 8, page_key: 'p1', status: 'aborted' },
   ]);
-  assert.equal(states.size, 0);
+  assert.deepEqual([...states], [['8#p1', 'cancelled']]);
+  assert.equal(statesOf([], [{ workId: 7, offline: true }]).get('7#'), 'paused');
 });
 
 test('R-16 同一卡后建任务覆盖先前任务（旧 failed 不压新 running）', () => {

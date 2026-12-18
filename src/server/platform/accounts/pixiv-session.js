@@ -1,4 +1,5 @@
 import { readPixivBrowserHomepage } from './pixiv-browser-home.js';
+import { pixivRequestHeaders } from '../pixiv-request-headers.js';
 
 function readSelf(html) {
   const script = /<script\b[^>]*\bid=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i.exec(html);
@@ -33,14 +34,17 @@ export async function verifyPixivSession({
   baseUrl, cookies, uid, egress, request, timeoutMs = 5000, readBrowserHomepage = readPixivBrowserHomepage,
 }) {
   const homepage = new URL('/', baseUrl);
-  const headers = { cookie: cookies, referer: homepage.href, 'user-agent': 'Mozilla/5.0' };
-  let res = await request(homepage.href, { timeoutMs, headers, egress });
+  const deadline = performance.now() + timeoutMs;
+  const headers = pixivRequestHeaders(homepage, cookies);
+  let res = await request(homepage.href, { timeoutMs, headers, egress, readErrorBody: false });
   if (egress && egress.kind !== 'direct' && !res.redirectedOffDomain
     && res.status === 403 && res.headers?.cfMitigated === 'challenge') {
     try {
-      res = await readBrowserHomepage(homepage.href, { cookies, egress, timeoutMs });
+      const remaining = Math.ceil(deadline - performance.now());
+      if (remaining <= 0) return { ok: false, reason: 'browser_verification_timeout' };
+      res = await readBrowserHomepage(homepage.href, { cookies, egress, timeoutMs: remaining });
     } catch (error) {
-      return { ok: false, reason: error.name === 'TimeoutError' ? 'timeout' : 'browser_verification_failed' };
+      return { ok: false, reason: error.name === 'TimeoutError' ? 'browser_verification_timeout' : 'browser_verification_failed' };
     }
   }
   if (res.errorKind) return {

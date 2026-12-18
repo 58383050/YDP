@@ -137,7 +137,14 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
       const url = new URL(request.url());
       if (url.pathname === '/api/artist-panel' && url.searchParams.has('q')) searched.push(url.searchParams.get('q'));
     });
+    // D003：保留原标签页，先让新进程的通知快照到达，再退出异常筛选。
+    const snapshotRead = page.waitForResponse(r => r.url() === origin + '/api/notifications' && r.ok());
     run = start(root, port);
+    await snapshotRead;
+    await page.getByTestId('exception-exit').click();
+    await expect(search).toHaveValue('');
+    await expect(row(ids.exceptional)).toBeVisible();
+    await expect(row(ids.normal)).toBeVisible();
     await open();
     await expect(search).toHaveValue('');
     await expect(page.getByTestId('exception-bar')).toHaveCount(0);

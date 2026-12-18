@@ -12,25 +12,42 @@ function idOf(params) {
   return id;
 }
 
+// 503 / G-CAND-524：补回卡显示的既有缓存与瀑布流默认写入口径一致——优先默认缩略档 thumb，
+// 其次 sample。可用性＝实际读得出（与 /api/cover?localOnly=1 同一 cache.read），
+// 清单报告的顺序即卡片尝试的顺序；读不出的档不得挡住下一档。
+// 每档带缓存内容身份 revision：档位名不变而字节被修复时，卡片必须能重新尝试同一档。
+const COVER_VARIANTS = Object.freeze(['thumb', 'sample']);
+
+export function coverThumbnailVariantsOf(cache) {
+  return async ({ workId, pageKey }) => {
+    const variants = [];
+    for (const variant of COVER_VARIANTS) {
+      const hit = await cache.read(workId, pageKey, variant);
+      if (hit) variants.push({ variant, revision: hit.revision });
+    }
+    return variants;
+  };
+}
+
 export function createRestoreRoutes({
   missing,
   service,
   pending,
   artistNameOf = () => null,
-  thumbnailAvailableOf = () => false,
+  thumbnailVariantsOf = () => [],
   assertSaveOpen = () => {},
 }) {
-  // 503：清单事实之上补卡片展示字段（画师名、是否已有缓存封面）；二者不参与缺图判定。
-  function missingItems() {
-    return missing.items().map((item) => ({
-      ...item,
-      artistName: artistNameOf(item.artistId),
-      thumbnailAvailable: thumbnailAvailableOf(item),
-    }));
+  // 503：清单事实之上补卡片展示字段（画师名、可读缓存变体）；二者不参与缺图判定。
+  async function missingItems() {
+    const items = [];
+    for (const item of missing.items()) {
+      items.push({ ...item, artistName: artistNameOf(item.artistId), thumbnailVariants: await thumbnailVariantsOf(item) });
+    }
+    return items;
   }
 
   return [
-    { method: 'GET', path: '/api/restore/missing', handler: () => ({ items: missingItems() }) },
+    { method: 'GET', path: '/api/restore/missing', handler: async () => ({ items: await missingItems() }) },
     { method: 'POST', path: '/api/restore/download', handler: ({ body }) => service.download(body?.items) },
     { method: 'GET', path: '/api/restore/pending', handler: () => ({ items: pending.list() }) },
     {

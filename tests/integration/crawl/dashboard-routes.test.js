@@ -54,7 +54,7 @@ test('212/215/213 GET /api/dashboard/ports：候选口全集升序＋池隔离�
   // nodeStale＝节点映射过期门控（PortCardStatus.vue nodeText2 读点）。
   assert.equal(v.entryPort, v.port);
   assert.equal(typeof v.nodeStale, 'boolean');
-  assert.equal(v.queued, null, '池等待队列不可读＝null（不代 0）');
+  assert.equal(v.queued, 0, '空队列由池实时读取');
   assert.ok(Array.isArray(v.events), '221 详情事件列表在场');
 
   const observed = observer.taskRecorder({ kind: 'works', category: 'D' });

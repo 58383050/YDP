@@ -57,7 +57,7 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
     await expect(card).toContainText('pixiv-user');
     expect(nodeStatuses).toEqual([403, 200]);
     await card.screenshot({ path: info.outputPath('7911-browser-session-bound.png') });
-    await card.getByRole('button', { name: '退出', exact: true }).click();
+    await card.getByRole('button', { name: '解绑', exact: true }).click();
     await expect(card).toContainText('尚未登录');
     expect(errors).toEqual([]);
   } finally {

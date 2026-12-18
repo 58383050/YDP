@@ -8,6 +8,9 @@
 // 判定以 host 为准：路径里出现 Pixiv 域名不构成身份（假域名负例）。
 // 短链（/i/、/u/、pixiv.me）按可信跳转后的最终 URL 解析；本文件只处理路径/文件名形态。
 
+import { galleryBooruSite } from '../../shared/gallery-booru.js';
+import { firstPartyLink } from './firstparty.js';
+
 const LANG_SEG = /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i;
 const DIGITS = /^\d+$/;
 const IMAGE_EXT = /\.(?:jpe?g|png|gif|webp|zip)$/i;
@@ -37,6 +40,21 @@ function isYandeHost(host) {
 
 function isDanbooruHost(host) {
   return host === 'danbooru.donmai.us';
+}
+
+// 列表页只提供待查的单个标签，画师身份仍须由站点画师记录确认。
+export function artistTagLinkOf(url, instance) {
+  const path = url.pathname.replace(/\/$/, '');
+  let source;
+  const native = galleryBooruSite(url);
+  if (native && url.searchParams.get('s') === 'list') source = native;
+  else if (instance && path === '/post') source = instance;
+  else if (isYandeHost(url.hostname) && path === '/post') source = 'Y';
+  else if (isDanbooruHost(url.hostname) && path === '/posts') source = 'D';
+  else return null;
+  const tags = url.searchParams.getAll('tags');
+  const name = tags[0]?.trim();
+  return { source, name: tags.length === 1 && name && !/\s/.test(name) ? name : null };
 }
 
 // 带 scheme / 协议相对 / 无 scheme 的 host+path 都归一成 URL；裸文件名与相对路径返回 null，
@@ -162,17 +180,22 @@ function imageFromUrl(u) {
 // Y/D 帖子别名：Y /post/view/<id>、/post/show?id=<id>、/post/show/<id>/<尾段>；
 // D /post/show/<id>[/<标题>]、官方 /posts/<id>。safebooru 同 DID 未验证，不解析（待核）。
 // 数字 ID 的提取只用于识别该形态（Y/D 回链不是 Pixiv 归同证据，工程内也无按 yid/did 取数的入口）。
-function booruPostFromUrl(u) {
+function booruPostFromUrl(u, instance) {
+  const site = galleryBooruSite(u);
+  if (site && u.searchParams.get('s') === 'view') {
+    const ids = u.searchParams.getAll('id');
+    return ids.length === 1 && /^[1-9]\d*$/.test(ids[0]) ? { site, postId: ids[0] } : null;
+  }
   const segments = segmentsOf(u);
   const lower = segments.map((segment) => segment.toLowerCase());
-  if (isYandeHost(u.hostname)) {
+  if (instance || isYandeHost(u.hostname)) {
     if (lower[0] === 'post' && lower[1] === 'view' && DIGITS.test(segments[2] ?? '')) {
-      return { site: 'Y', postId: segments[2] };
+      return { site: instance ?? 'Y', postId: segments[2] };
     }
     if (lower[0] === 'post' && lower[1] === 'show') {
       const id = u.searchParams.get('id');
-      if (DIGITS.test(id ?? '')) return { site: 'Y', postId: id };
-      if (DIGITS.test(segments[2] ?? '')) return { site: 'Y', postId: segments[2] };
+      if (DIGITS.test(id ?? '')) return { site: instance ?? 'Y', postId: id };
+      if (DIGITS.test(segments[2] ?? '')) return { site: instance ?? 'Y', postId: segments[2] };
     }
     return null;
   }
@@ -208,6 +231,8 @@ function yandeMd5FromUrl(u) {
 export function sourceWorkOf(input) {
   const u = asUrl(input);
   if (u !== null) {
+    const link = firstPartyLink(u);
+    if (link?.workId) return { source: link.source, sourcePid: link.workId, page: null, lead: false };
     const artwork = artworkFromUrl(u);
     if (artwork) return { source: 'P', sourcePid: artwork.pid, page: null, lead: artwork.lead === true };
     const image = imageFromUrl(u);
@@ -226,14 +251,16 @@ export function sourceWorkOf(input) {
 // 作品链接 → 来源作品号（seq 835 添加入口用）。与 sourceWorkOf 共用同一内部解析，不另写路径规则；
 // 本面只回答「该链接指向哪个来源的哪件作品」，不作归同证据：待核形态（短链 /i/、Yande MD5 直链）
 // 不返回，由调用方按未识别处理（不得据此判作品或画师不存在）。
-export function workLinkOf(input) {
+export function workLinkOf(input, instance) {
   const u = asUrl(input);
   if (u === null) return null;
+  const link = firstPartyLink(u);
+  if (link?.workId) return { source: link.source, workId: link.workId };
   const artwork = artworkFromUrl(u);
   if (artwork && artwork.lead !== true) return { source: 'P', workId: artwork.pid };
   const image = imageFromUrl(u);
   if (image) return { source: 'P', workId: image.pid };
-  const post = booruPostFromUrl(u);
+  const post = booruPostFromUrl(u, instance);
   if (post) return { source: post.site, workId: post.postId };
   return null;
 }
@@ -244,5 +271,11 @@ export function pixivShortLinkOf(input) {
   if (!url || (url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null;
   const artwork = artworkFromUrl(url);
   return artwork?.lead ? { url: url.href, workId: artwork.pid } : null;
+}
+
+// 调用方先核验响应状态。作品短链只能由同一 PID 的 Pixiv 作品或图片终点确认。
+export function confirmedPixivWork(lead, finalUrl) {
+  const work = workLinkOf(finalUrl);
+  return work?.source === 'P' && work.workId === lead.workId ? work : null;
 }
 

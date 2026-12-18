@@ -9,6 +9,7 @@ export function createCoverConnection() {
   }
   return {
     connect(port) { generator = port; },
+    queueStats: () => generator.queueStats(),
     provider: {
       isConnected: () => generator != null,
       coverOf,

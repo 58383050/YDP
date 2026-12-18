@@ -204,7 +204,7 @@ export function createSearchSession(deps) {
         initialPending = false;
       }
       if (mode !== 'search' || draft === '') return undefined;
-      return run(null, (own) => local(trim(draft), null, own));
+      return run(null, (own) => local(trim(draft), null, own, initial));
     },
     // 取消/清空同样是一次归属宣告：在途响应与忙态一并失效。
     cancel() {

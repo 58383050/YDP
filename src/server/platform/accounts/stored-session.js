@@ -26,8 +26,11 @@ export function createStoredSessionVerifier({ repo, credentialKey, verify, isExi
   async function verifyStored(platform) {
     let result = { ok: false, reason: 'no_credential' };
     for (const account of repo.listStoredAccounts(platform)) {
-      result = await verifyStoredAccount(platform, account);
-      if (result.ok || result.reason === 'verification_interrupted') break;
+      // Pixiv 保留首个成功会话并继续核验其他账号。D/Y 沿用首个成功即结束的恢复规则。
+      const verdict = await verifyStoredAccount(platform, account, { preserveActive: result.ok });
+      if (verdict.reason === 'verification_interrupted') return verdict;
+      if (verdict.ok && platform !== 'P') return verdict;
+      if (!result.ok) result = verdict;
     }
     return result;
   }
@@ -78,5 +81,5 @@ export function createStoredSessionVerifier({ repo, credentialKey, verify, isExi
     if (failure) throw failure.reason;
   }
 
-  return { verifyStored, verifyStoredAccount, restorePlatformSessions, forgetVerified, hasVerifiedAccount };
+  return { verifyStored, verifyStoredAccount, restorePlatformSessions, recordVerified, forgetVerified, hasVerifiedAccount };
 }

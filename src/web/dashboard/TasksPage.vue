@@ -6,6 +6,7 @@
        618 负向：本页无弹窗。 -->
   <div
     ref="root"
+    @scroll.capture="rememberScroll"
     class="tp"
     data-testid="task-page"
     :data-ratio="ratioText"
@@ -39,7 +40,7 @@
         <TaskGroups ref="groups" :list="list" :selected-task-id="selectedTaskId" @select="selectTask" />
       </div>
       <div v-else class="tp__pane tp__pane--full" data-testid="task-narrow-detail">
-        <button type="button" class="tp__back" data-testid="task-back" @click="backToList">
+        <button type="button" class="yd-action tp__back" data-testid="task-back" @click="backToList">
           {{ NARROW_BACK }}
         </button>
         <TaskDetail ref="detail" :detail="detail" :unavailable="unavailable" :task-id="selectedTaskId" />
@@ -49,6 +50,8 @@
 </template>
 
 <script>
+import { createDashboardRefresh } from './refresh.js';
+import { localReadOptions } from '../shell/local-read.js';
 import TaskGroups from './TaskGroups.vue';
 import TaskDetail from './TaskDetail.vue';
 import { getTaskUi, setTaskSelection, onCrawlChanged, getPanelUi, setDashboardScroll } from '../shell/store.js';
@@ -79,6 +82,7 @@ export default {
       detailSeq: 0,
       // 274/277：本页两栏滚动位置的待恢复分量（应用一侧即清一侧，与另一侧是否到达无关）。
       restorePending: null,
+      offsets: new WeakMap(),
     };
   },
   computed: {
@@ -115,11 +119,13 @@ export default {
     this.loadList();
     this.loadRatio();
     // §5.2 / §11 P9：抓取侧唯一事件类 crawl-changed → 被动重取，不建第二套轮询/推送。
-    this.offCrawl = onCrawlChanged(() => this.loadIfVisible());
+    this.passive = createDashboardRefresh(this.refreshAll, () => document.visibilityState === 'visible');
+    this.offCrawl = onCrawlChanged(this.passive.changed);
     document.addEventListener('visibilitychange', this.onVisibility);
   },
   beforeDestroy() {
-    if (this.offCrawl != null) this.offCrawl();
+    this.passive.stop();
+    this.offCrawl();
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('resize', this.measure);
     window.removeEventListener('mousemove', this.onDrag);
@@ -158,7 +164,7 @@ export default {
       this.persistRatio();
     },
     loadList() {
-      return fetch('/api/dashboard/tasks')
+      return fetch('/api/dashboard/tasks', localReadOptions())
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -175,7 +181,7 @@ export default {
       this.detailSeq += 1;
       const seq = this.detailSeq;
       const current = () => this.detailSeq === seq;
-      return fetch(`/api/dashboard/tasks/${id}`)
+      return fetch(`/api/dashboard/tasks/${id}`, localReadOptions())
         .then((res) => {
           if (!current()) return null;
           if (res.status === 404) {
@@ -203,24 +209,39 @@ export default {
         });
     },
     // 274/277：任务页两栏各自独立滚动——左列表与右详情分别存取（唯一会话态仍在 store）。
+    // Vue 销毁整个仪表盘时节点可能已经离开文档，届时读取 scrollTop 会得到 0。
+    rememberScroll({ target }) {
+      this.offsets.set(target, target.scrollTop);
+    },
+    offsetOf(el) {
+      if (!el) return 0;
+      return el.isConnected ? el.scrollTop : this.offsets.get(el) ?? 0;
+    },
     saveScroll() {
       const left = this.$refs.groups?.getScrollContainer();
       const right = this.$refs.detail?.getScrollContainer();
       setDashboardScroll('tasks', {
-        left: left == null ? 0 : left.scrollTop,
-        right: right == null ? 0 : right.scrollTop,
+        left: this.offsetOf(left),
+        right: this.offsetOf(right),
+        taskId: this.selectedTaskId,
+        history: this.$refs.detail?.historyPosition(),
       });
     },
     restoreScroll() {
       const state = getPanelUi().dashboardScroll.tasks;
       if (state == null || typeof state !== 'object') return;
       // 复制成分量待恢复（不持有 store 对象本体，避免应用过程中改写会话态）。
-      this.restorePending = { left: state.left ?? 0, right: state.right ?? 0 };
+      this.restorePending = { left: state.left ?? 0, right: state.taskId === this.selectedTaskId ? state.right : 0 };
       this.$nextTick(() => this.settleScroll());
     },
     // 274/277/E09：两栏各自独立恢复——左栏一渲染出列表行就应用并结束左栏待恢复；
     // 右栏只在自身渲染完成时应用并结束，无选中任务/详情不可用（404）时清右栏待恢复并置 0。
     // 一侧结束不等待另一侧，避免「未选任务」或详情失败时永久停在待恢复、被后续刷新反复拉回。
+    applyOffset(el, value) {
+      if (!el) return;
+      el.scrollTop = value;
+      this.offsets.set(el, el.scrollTop);
+    },
     settleScroll() {
       const pending = this.restorePending;
       if (pending == null) return;
@@ -229,16 +250,16 @@ export default {
       const rendered = this.$refs.groups?.visibleTasks?.length ?? 0;
       if (pending.left != null && rendered > 0) {
         const left = this.$refs.groups?.getScrollContainer();
-        if (left != null) left.scrollTop = pending.left;
+        this.applyOffset(left, pending.left);
         pending.left = null;
       }
       if (pending.right != null) {
         const right = this.$refs.detail?.getScrollContainer();
         if (this.detail != null) {
-          if (right != null) right.scrollTop = pending.right;
+          this.applyOffset(right, pending.right);
           pending.right = null;
         } else if (this.selectedTaskId == null || this.unavailable) {
-          if (right != null) right.scrollTop = 0;
+          this.applyOffset(right, 0);
           pending.right = null;
         }
       }
@@ -246,7 +267,7 @@ export default {
     },
     // 282：分栏比例唯一持久化＝ui_pref（014），页码不入表；无记录时 clampRatio 取默认。
     loadRatio() {
-      return fetch('/api/ui-prefs/task_split_ratio')
+      return fetch('/api/ui-prefs/task_split_ratio', localReadOptions())
         .then((res) => {
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           return res.json();
@@ -262,15 +283,11 @@ export default {
       }).catch(() => {});
     },
     onVisibility() {
-      if (document.visibilityState === 'visible') this.refreshAll();
-    },
-    loadIfVisible() {
-      if (document.visibilityState === 'visible') this.refreshAll();
+      this.passive.now();
     },
     refreshAll() {
-      this.loadList();
       const id = this.taskUi.selectedTaskId;
-      if (id != null) this.loadDetail(id);
+      return Promise.all([this.loadList(), id == null ? null : this.loadDetail(id)]);
     },
   },
 };
@@ -318,14 +335,6 @@ export default {
 }
 .tp__back {
   align-self: flex-start;
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  padding: 2px 10px;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  background: transparent;
-  cursor: pointer;
   margin-bottom: var(--dash-gap);
 }
 </style>

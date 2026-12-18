@@ -93,7 +93,7 @@ test('708 卡片载荷直建任务，Y 站命名取 sourcePid 而非内部 workI
   assert.equal(body.created, true);
   assert.equal(body.task.work_id, 144510338);
   assert.equal(body.task.page_index, 0);
-  assert.equal(body.task.target_rel_path, '画师甲/yande.re 900.jpg');
+  assert.equal(body.task.target_rel_path, '画师甲/yande.re 900 画师甲.jpg');
   assert.notEqual(body.task.target_rel_path.startsWith('144510338 '), true);
   assert.deepEqual(f.calls[0], { workId: 144510338, pageKey: 'p0', tier: 'hd', angle: 0 });
 });
@@ -107,7 +107,7 @@ test('708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致',
   assert.equal(body.created, true);
   assert.equal(body.task.page_index, 2);
   assert.equal(body.task.ext, 'png');
-  assert.equal(body.task.target_rel_path, '画师甲/555 p2 画师甲.png');
+  assert.equal(body.task.target_rel_path, '画师甲/555_p2.png');
 });
 
 test('708 解析不到来源时如实 400，不落任务', async (t) => {

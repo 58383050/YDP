@@ -6,7 +6,7 @@
 // 判定沿用平台既有分类器（failure.classifyOutcome），本文件不另立一套故障表。
 // 946：workStatus 为可选注入——有它时把作品来源行的失败/恢复交给作品级状态机
 // （platform/works/work-status.js），无它时行为与 1066 完全一致（单次 404 只推迟）。
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { classifyOutcome } from '../platform/failure.js';
 import { pageIndexOf } from '../platform/page-key.js';
 
@@ -30,7 +30,7 @@ function failedAs(outcome) {
 }
 
 export function createCardResolver({
-  cardOf, priority, clients, session, artistNameOf,
+  cardOf, priority, clients, session, artistNameOf, creditOwner,
   versionIdOf = () => null, versionIdOfResponse = null, workStatus = null, withEgress = null,
 }) {
   // 946：取件失败交给状态机判定（确认缺失／暂时失败）；无注入时按 1066 原口径推迟。
@@ -88,7 +88,10 @@ export function createCardResolver({
         },
       };
     }
-    const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1 });
+    const fetchPost = egress => client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
+    const res = clients.runSite
+      ? await clients.runSite(row.source, fetchPost, 'detail', undefined, { tierOf: () => 'download' })
+      : await fetchPost();
     if (!res.ok) {
       const settled = await settleFailure(row, { outcome: res.outcome });
       if (settled === 'absent') return 'gone';
@@ -117,6 +120,8 @@ export function createCardResolver({
     return {
       choice: {
         url: original.url,
+        galleryName: work.galleryName,
+        extension: work.extension,
         originalSize: original.size,
         candidates: [original, ...(Array.isArray(work.variants) ? work.variants : [])],
         contentKey: original.contentKey,
@@ -128,11 +133,19 @@ export function createCardResolver({
   return async function resolveCard(card) {
     if (!Number.isInteger(card?.workId) || card.workId <= 0) return null;
     const key = card.pageKey == null || card.pageKey === '' ? null : String(card.pageKey);
-    const found = cardOf(card.workId, key);
+    let found = cardOf(card.workId, key);
     if (!found) return null;
+    if (creditOwner) {
+      const owner = await creditOwner(found);
+      if (owner?.deferred) return owner;
+      if (owner && owner !== found.artistId) {
+        found = cardOf(card.workId, key);
+        if (found?.artistId !== owner) return { deferred: true };
+      }
+    }
     const artistName = artistNameOf(found.artistId);
     if (artistName == null) return null;
-    const usable = found.sources.filter((row) => row.status !== 'unavailable_confirmed');
+    const usable = found.sources.filter((row) => isUsableSource(row));
     const ordered = [];
     const remaining = [...usable];
     while (remaining.length > 0) {
@@ -164,12 +177,16 @@ export function createCardResolver({
       const choice = outcome.choice;
       return {
         artistId: found.artistId,
+        // 覆盖只认服务端本页路径，不接收请求体的路径，也不借用跨站共享文件。
+        ...(card.force === true && found.relPath && { replacePath: found.relPath }),
         artistName,
         // 来源身份以版本行为准（G-CAND-94）：自定义实例的下载主机不必等于 API origin，
         // 不得在正式链里再按 URL 主机推断来源。
         source: row.source,
         sourcePid: row.sourcePid,
         url: choice.url,
+        ...(choice.galleryName && { galleryName: choice.galleryName }),
+        ...(choice.extension && { extension: choice.extension }),
         tags: choice.tags ?? found.tags,
         originalSize: choice.originalSize,
         candidates: choice.candidates,

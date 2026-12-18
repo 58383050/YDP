@@ -6,9 +6,10 @@
        seq 241（PT25=A）：卡内按 网络状态 / 抓取请求 / HTTP 错误与恢复 三信息区组织。
        seq 246（PT28=A）：HTTP 错误区主卡仅一行可信摘要（超长省略号截断），完整记录在展开详情。
        观测区只读（258/212/218/238），标题栏承载 R-24 端口账号。 -->
-  <div class="pc" data-testid="port-card" :data-port="port">
+  <div class="pc elevation-2" data-testid="port-card" :data-port="port">
     <header class="pc__head">
-      <button
+      <slot name="editor" />
+      <button v-if="!$slots.editor"
         type="button"
         class="pc__toggle"
         :data-testid="`port-card-head-${port}`"
@@ -17,9 +18,10 @@
       >
         <span class="pc__title" data-testid="port-card-title">{{ title }}</span>
       </button>
-      <PortAccount v-if="accountManaged" class="pc__account" :port="port" :source="view.source" />
+      <PortAccount v-if="accountSource" class="pc__account" :port="port" :source="accountSource" />
       <span class="pc__indicators">
-        <span class="pc__badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
+        <span v-if="view.selection">{{ selectionText }}</span>
+        <span class="nf-badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
         <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
         <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
         <span v-else-if="recoveredVisible" class="pc__freq pc__freq--ok" data-testid="port-card-frequency-recovered">{{ FREQUENCY_RECOVERED }}</span>
@@ -37,32 +39,52 @@
     <section class="pc__section" data-testid="port-card-section-requests">
       <h3 class="pc__section-title">{{ SECTION_REQUESTS }}</h3>
       <!-- seq 215：请求类型属于首层可信字段（无需展开详情即可读）。 -->
-      <div class="pc__line pcs-muted" data-testid="port-card-request-kind">
+      <div v-if="requestKindText" class="pc__line" data-testid="port-card-request-kind">
         {{ REQUEST_KIND_NOTE }} {{ requestKindText }}
       </div>
       <div class="pc__line" data-testid="port-card-window">
         <!-- seq 220（PT09=C）：主层统计按近5分钟窗口呈现并注明口径。
              seq 232（PT15=A）：窗口可证实且确无请求→直示 0 次；无覆盖证据→未知/未采集，
              未知不伪装 0（空闲 0 不是故障/异常）。 -->
-        <span v-if="zeroVisible" data-testid="port-card-zero-request">{{ ZERO_REQUEST }}</span>
-        <span v-else-if="!window.covered" data-testid="port-card-no-sample">{{ NO_SAMPLE }}</span>
-        <template v-else>
-          <span data-testid="port-card-ok">{{ WINDOW_STAT.ok }} {{ window.ok }}</span>
-          <span data-testid="port-card-client-error">{{ WINDOW_STAT.clientError }} {{ window.clientError }}</span>
-          <span data-testid="port-card-server-error">{{ WINDOW_STAT.serverError }} {{ window.serverError }}</span>
-          <span data-testid="port-card-rate-limited">{{ WINDOW_STAT.rateLimited }} {{ window.rateLimited }}</span>
-          <span data-testid="port-card-network-error">{{ WINDOW_STAT.networkError }} {{ window.networkError }}</span>
+        <span v-if="partialCounts" data-testid="port-card-partial">
+          {{ WINDOW_NOTE }}（窗口未满，已记录）{{ partialCounts }}
+        </span>
+        <template v-else-if="!window.covered">
+          <span data-testid="port-card-no-sample">{{ NO_SAMPLE }}</span>
+          <span class="pc__note">（{{ WINDOW_NOTE }}）</span>
         </template>
-        <span class="pc__note">（{{ WINDOW_NOTE }}）</span>
+        <div v-if="historicalWindow" class="pcs-muted" data-testid="port-card-window-history">
+          {{ historicalWindowNote(historicalWindow.asOf) }}
+        </div>
+        <span v-if="zeroVisible" data-testid="port-card-zero-request">{{ ZERO_REQUEST }}</span>
+        <template v-if="visibleWindow">
+          <span data-testid="port-card-ok">{{ WINDOW_STAT.ok }} {{ visibleWindow.ok }}</span>
+          <span data-testid="port-card-client-error">{{ WINDOW_STAT.clientError }} {{ visibleWindow.clientError }}</span>
+          <span data-testid="port-card-server-error">{{ WINDOW_STAT.serverError }} {{ visibleWindow.serverError }}</span>
+          <span data-testid="port-card-rate-limited">{{ WINDOW_STAT.rateLimited }} {{ visibleWindow.rateLimited }}</span>
+          <span data-testid="port-card-network-error">{{ WINDOW_STAT.networkError }} {{ visibleWindow.networkError }}</span>
+        </template>
+        <span v-if="window.covered && !zeroVisible" class="pc__note">（{{ WINDOW_NOTE }}）</span>
       </div>
-      <div class="pc__line pcs-muted" data-testid="port-card-inflight">
-        {{ INFLIGHT_NOTE }} {{ inflightText }} · {{ QUEUED_NOTE }} {{ queuedText }}
+      <div class="pc__line" data-testid="port-card-inflight">
+        <span v-if="view.inflight != null">{{ INFLIGHT_NOTE }} {{ view.inflight }}</span>
+        <span v-if="view.queued != null" title="可使用此端口的等待请求，同一请求可等待多个端口">
+          {{ QUEUED_NOTE }} {{ view.queued }}
+        </span>
+        <span v-if="latencyText" data-testid="port-card-latency" title="本次运行已完成的请求">
+          {{ latencyText }}
+        </span>
       </div>
     </section>
 
     <!-- 信息区三：HTTP 错误与恢复（241(3)：真实类别、近期异常、429 合规处理与切换/恢复状态） -->
     <section class="pc__section" data-testid="port-card-section-errors">
-      <h3 class="pc__section-title">{{ SECTION_ERRORS }}</h3>
+      <h3 class="pc__section-title">
+        {{ SECTION_ERRORS }}
+        <span v-if="!view.window.lastError && !view.cooldown && !view.last429 && !switchText" class="pc__note">
+          · {{ NO_SAMPLE }}
+        </span>
+      </h3>
       <!-- seq 246：一行摘要省略号截断；不泄露凭据（服务端写入侧已脱敏）。 -->
       <div v-if="view.window.lastError != null" class="pc__line pc__error" data-testid="port-card-last-error">
         {{ ERROR_SUMMARY_NOTE }}：{{ view.window.lastError.text }}
@@ -92,6 +114,7 @@
 </template>
 
 <script>
+import { portLabel } from '../../shared/site-egress.js';
 import PortCardStatus from './PortCardStatus.vue';
 import PortCardDetail from './PortCardDetail.vue';
 import PortAccount from './PortAccount.vue';
@@ -102,6 +125,7 @@ import {
   SECTION_REQUESTS,
   SECTION_ERRORS,
   WINDOW_NOTE,
+  historicalWindowNote,
   INFLIGHT_NOTE,
   QUEUED_NOTE,
   WINDOW_STAT,
@@ -128,7 +152,7 @@ export default {
   components: { PortCardStatus, PortCardDetail, PortAccount },
   props: {
     view: { type: Object, required: true },
-    accountManaged: { type: Boolean, required: true },
+    accountSource: String,
     // 展开状态由 PortMonitorPage 持有（跨内页记忆 seq 273 存 store；上限两张 seq 223/231）。
     expanded: { type: Boolean, default: false },
   },
@@ -140,6 +164,7 @@ export default {
       SECTION_REQUESTS,
       SECTION_ERRORS,
       WINDOW_NOTE,
+      historicalWindowNote,
       WINDOW_STAT,
       REQUEST_KIND_NOTE,
       ZERO_REQUEST,
@@ -157,8 +182,15 @@ export default {
     };
   },
   computed: {
+    latencyText() {
+      const { latency } = this.view;
+      return latency ? `平均 ${latency.averageMs} ms · 最长 ${latency.maxMs} ms` : '';
+    },
+    selectionText() {
+      return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
+    },
     title() {
-      return [this.view.source, ENTRY_NOTE, this.port].filter(Boolean).join(' ');
+      return [this.view.source, ENTRY_NOTE, portLabel(this.port)].filter(Boolean).join(' ');
     },
     port() {
       return this.view.port;
@@ -169,6 +201,19 @@ export default {
     window() {
       return this.view.window;
     },
+    partialCounts() {
+      if (this.window.covered) return '';
+      return Object.entries(WINDOW_STAT)
+        .filter(([key]) => this.window[key] > 0)
+        .map(([key, label]) => `${label} ${this.window[key]}`)
+        .join(' · ');
+    },
+    historicalWindow() {
+      return this.window.covered ? null : this.view.lastReliableWindow;
+    },
+    visibleWindow() {
+      return this.window.covered ? this.window : this.historicalWindow;
+    },
     // PT15=A：窗口覆盖可证且四类计数全 0 → 直示零请求短句。
     zeroVisible() {
       return this.window.covered
@@ -177,7 +222,7 @@ export default {
     },
     // 215：最近一条真实请求行的任务类别；无请求证据＝未知（不把端口号/空闲当请求类型）。
     requestKindText() {
-      return REQUEST_KIND[this.view.requestKind] ?? NO_SAMPLE;
+      return REQUEST_KIND[this.view.requestKind];
     },
     staleVisible() {
       return this.view.stale;
@@ -189,13 +234,6 @@ export default {
     },
     recoveredVisible() {
       return this.view.frequency.abnormal && this.view.frequency.recovered && !this.view.frequency.cleared;
-    },
-    inflightText() {
-      return this.view.inflight != null ? String(this.view.inflight) : NO_SAMPLE;
-    },
-    // 排队数池内不可读（P10）：如实未知，不代 0。
-    queuedText() {
-      return this.view.queued != null ? String(this.view.queued) : NO_SAMPLE;
     },
     cooldownText() {
       return cooldownRemainingText(this.view.cooldown.remainingMs);
@@ -216,6 +254,9 @@ export default {
 <style scoped>
 /* 434：独立边框与原位展开形态；配色/圆角/字号全部走 tokens 变量（251，组件零字面色值）。 */
 .pc {
+  min-width: 0;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
   gap: var(--dash-gap);
@@ -233,6 +274,7 @@ export default {
   gap: var(--dash-gap);
 }
 .pc__toggle {
+  overflow-wrap: anywhere;
   font: inherit;
   color: inherit;
   background: transparent;
@@ -250,20 +292,25 @@ export default {
   position: relative;
   grid-area: 1 / 2;
 }
+.pc__note {
+  font-weight: 400;
+}
 .pc__title {
   font-weight: 600;
 }
 .pc__indicators {
   grid-column: 3;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  font-size: var(--dash-control-size);
   align-items: center;
   gap: var(--dash-gap);
 }
-.pc__badge {
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  padding: 0 6px;
-  font-size: var(--dash-control-size);
+@container (max-width: 480px) {
+  .pc__head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pc__account { grid-area: 2 / 1 / auto / -1; }
+  .pc__indicators { grid-column: 2; }
 }
 .pc__stale,
 .pc__freq {
@@ -278,6 +325,8 @@ export default {
   opacity: 0.7;
 }
 .pc__section {
+  border-top: 1px solid var(--dash-border);
+  padding-top: var(--dash-gap);
   display: flex;
   flex-direction: column;
   gap: var(--dash-gap);
@@ -286,16 +335,14 @@ export default {
   margin: 0;
   font-size: var(--dash-control-size);
   font-weight: 600;
-  opacity: 0.8;
 }
 .pc__line {
   display: flex;
   flex-wrap: wrap;
   gap: var(--dash-gap);
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 .pcs-muted {
-  opacity: 0.72;
   font-size: var(--dash-control-size);
 }
 /* 246：主卡错误摘要单行截断。 */

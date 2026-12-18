@@ -5,6 +5,14 @@
   "project_root": "D:/program files/tools/codeg-YDP",
   "purpose": "登记本工程允许使用的全部需求与代码来源，及其身份校验方式；任何不在本记录内的来源不得作为需求或代码依据。",
 
+  "runtime_dependencies": {
+    "gallery-dl": {
+      "requested_at": "2026-12-15",
+      "source": "https://pypi.org/project/gallery-dl/",
+      "version_from": "requirements-gallery.txt",
+      "scope": "用户指定的外部提取器依赖，未复制其源码"
+    }
+  },
   "requirement_authority": {
     "release": "R275",
     "parent_release": "R274",

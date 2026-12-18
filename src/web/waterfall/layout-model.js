@@ -105,6 +105,7 @@ export function viewportGroups(items, spaces, { viewTop, viewHeight, renderedFla
   const rest = [];
   for (let i = 0; i < items.length; i += 1) {
     const card = items[i];
+    if (card.localOriginal) continue;
     const entry = { workId: card.workId, pageKey: card.pageKey ?? null };
     const space = spaces[i];
     if (space && space.bottom > viewTop && space.top < viewTop + viewHeight) {

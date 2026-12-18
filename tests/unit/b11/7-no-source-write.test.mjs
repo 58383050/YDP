@@ -24,10 +24,17 @@ test('B11-seq7 无源站收藏写入且保留本地下载与外链', () => {
   }
 
   const httpGet = scan.read('src/server/platform/http-get.js');
-  const signature = httpGet.match(/export async function httpGet\(([^)]*)\)/)?.[1] ?? '';
-  assert.equal(/method/.test(signature), false, '统一出网函数不提供 method 参数');
-  const functionBody = httpGet.slice(httpGet.indexOf('export async function httpGet'), httpGet.indexOf('export async function httpStream'));
+  const entry = /export (?:async )?function httpGet\(([^)]*)\)/.exec(httpGet);
+  assert.ok(entry);
+  assert.equal(/method/.test(entry[1]), false, '统一出网函数不提供 method 参数');
+  const end = httpGet.indexOf('export function httpPostForm', entry.index);
+  assert.ok(end > entry.index);
+  const functionBody = httpGet.slice(entry.index, end);
   assert.equal(/\bmethod\s*:/.test(scan.stripComments(functionBody)), false);
+  assert.match(functionBody, /await request\(url, options\)/);
+  // 反搜上传走独立表单入口，任何源站适配器都不能使用它。
+  assert.deepEqual(scan.sourceFiles('src/server').filter(file => file !== 'src/server/platform/http-get.js'
+    && /\bhttpPostForm\b/.test(scan.stripComments(scan.read(file)))), ['src/server/misc-search/iqdb.js']);
 
   const external = scan.read('src/web/waterfall/external-links.js');
   for (const name of ['postPageHref', 'sourceWorkHref', 'tagHref', 'openPostPage', 'openSourceWork', 'openTagPage']) {

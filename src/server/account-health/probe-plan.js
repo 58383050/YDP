@@ -32,6 +32,7 @@ export function cumulativeCheckDays(count = 5) {
 }
 
 // 154：首次 30 天从右键确认停用瞬间起算（不是写库成功时刻或后台首次扫描时刻）。
+// 153：disabledAt 是「停用以来总时长」的唯一持久事实，补检只读不改写。
 export function initialPlan(confirmMs) {
   return {
     version: 1,
@@ -41,6 +42,7 @@ export function initialPlan(confirmMs) {
     lastVerdict: '',
     normalSince: 0,
     pending: 0,
+    disabledAt: confirmMs,
   };
 }
 

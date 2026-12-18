@@ -72,11 +72,11 @@ test('1098 a port account with no email can save a note and reload it after rest
     assert.equal((await patch({ accountUid: 'previous', note: 'other account' })).status, 409);
     assert.equal((await patch({ accountUid: 'd1', note: '工作账号' })).status, 200);
     await first.close();
-    invalidateSession(7907);
+    invalidateSession('D');
     const second = await startPlatformEnv(t, { dataDir });
     try {
       assert.deepEqual((await call(second.origin, 'GET', portsLogin)).json, {
-        accountUid: 'd1', name: 'dan', email: null, note: '工作账号',
+        accountUid: 'd1', name: 'dan', email: null, note: '工作账号', bound: true, savedLoginState: 'unknown',
       });
     } finally {
       await second.close();

@@ -6,14 +6,27 @@
 // 聚合视图（port-observer-query.js）；S04 只读纪律（§5.3）——本文件 dashboard 端点全部
 // GET、无探活/重试/切换/清理任何写路径（集成断言枚举 0 命中）。
 // 路由只做解包与调用，不写判定（§3.2）；本文件不做任何出网与轮次/调度判定。
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+
 export function createCrawlRoutes({ queue, isManaged, observer = null }) {
+  const snapshots = new Map();
+  function readPorts({ req } = {}) {
+    const selected = req?.headers['x-event-ports'] ?? '';
+    if (!snapshots.has(selected)) {
+      const eventPorts = new Set(selected.split(',').filter(Boolean).map(Number));
+      snapshots.set(selected, yieldTurn().then(() => observer.portsView({ eventPorts }))
+        .finally(() => snapshots.delete(selected)));
+    }
+    return snapshots.get(selected);
+  }
   const dashboardRoutes = observer == null
     ? []
     : [
         {
           method: 'GET',
           path: '/api/dashboard/ports',
-          handler: () => observer.portsView(),
+          compress: true,
+          handler: readPorts,
         },
         {
           method: 'GET',

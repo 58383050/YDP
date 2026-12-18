@@ -4,35 +4,52 @@
 
 export function createPairExecutor({ repository, metricsOfPair, comparePair, factsOf }) {
   const listeners = new Set();
-  function emit(event) {
+  function emit({ artistId, workId, pageKey, peerWorkId, peerPageKey }) {
+    const event = { artistId, workId, pageKey, peerWorkId, peerPageKey };
     for (const listener of listeners) listener(event);
   }
+
+  async function evaluate(pair, { artistId, roundId = null, origin = 'new' }) {
+    const facts = await factsOf(pair);
+    const pending = facts.some((fact) => fact.coverState === 'pending');
+    if (pending) {
+      const err = new Error('cover_pending');
+      err.code = 'cover_pending';
+      const workIds = [pair.workId, pair.peerWorkId];
+      err.workIds = workIds.filter((_, index) => facts[index].coverState === 'pending');
+      throw err;
+    }
+    const unavailable = facts.find((fact) => fact.coverState === 'unavailable');
+    if (unavailable) {
+      repository.recordPairFailure({ artistId, roundId, ...pair, pairOrigin: origin, reason: 'cover_unavailable' });
+      const err = new Error('cover_unavailable');
+      err.code = 'cover_unavailable';
+      throw err;
+    }
+    const metrics = await metricsOfPair(facts[0].cover, facts[1].cover);
+    const result = comparePair(metrics);
+    return { artistId, roundId, ...pair, pairResult: result, pairState: 'completed', pairOrigin: origin };
+  }
+
   return {
-    async ensure(pair, { artistId, roundId = null, origin = 'new' } = {}) {
+    async ensure(pair, context = {}) {
       const existing = repository.getCompletedPairFact(pair);
       if (existing) return existing;
-      const facts = await factsOf(pair);
-      const pending = facts.some((fact) => fact.coverState === 'pending');
-      if (pending) {
-        const err = new Error('cover_pending');
-        err.code = 'cover_pending';
-        const workIds = [pair.workId, pair.peerWorkId];
-        err.workIds = workIds.filter((_, index) => facts[index].coverState === 'pending');
-        throw err;
-      }
-      const unavailable = facts.find((fact) => fact.coverState === 'unavailable');
-      if (unavailable) {
-        repository.recordPairFailure({ artistId, roundId, ...pair, pairOrigin: origin, reason: 'cover_unavailable' });
-        const err = new Error('cover_unavailable');
-        err.code = 'cover_unavailable';
-        throw err;
-      }
-      const metrics = await metricsOfPair(facts[0].cover, facts[1].cover);
-      const result = comparePair(metrics);
-      const fact = { artistId, roundId, ...pair, pairResult: result, pairState: 'completed', pairOrigin: origin };
+      const fact = await evaluate(pair, context);
       repository.savePairFact(fact);
-      emit({ artistId, workId: pair.workId, pageKey: pair.pageKey, peerWorkId: pair.peerWorkId, peerPageKey: pair.peerPageKey });
+      emit(fact);
       return fact;
+    },
+    async ensureBatch(pairs, context) {
+      const completed = [];
+      try {
+        for (const pair of repository.missingPairs(pairs)) completed.push(await evaluate(pair, context));
+      } finally {
+        if (completed.length) {
+          repository.savePairFacts(completed);
+          for (const fact of completed) emit(fact);
+        }
+      }
     },
     subscribePairCompleted(listener) {
       listeners.add(listener);

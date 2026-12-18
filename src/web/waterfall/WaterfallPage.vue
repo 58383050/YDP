@@ -25,18 +25,15 @@
       </div>
       <WaterfallMasonry
         :items="items"
-        :columns="columns"
+        :columns="displayEdits.values.columns ?? columns"
         v-bind="displayPrefs"
         @ctx="openCtx"
         @open="openPreview"
         @download="downloadCard"
         @viewport="scheduleCovers"
       />
-      <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
-        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
-          加载更多
-        </button>
-      </div>
+      <NextPage v-if="!isEmptyView && page < pageCount" :key="`${wf.viewId}:${wf.version}:${page}`"
+        :pending="pendingPage !== null" @next="loadMore" />
       <div v-else-if="isEmptyView" class="waterfall-page__state" data-testid="waterfall-empty">
         当前勾选画师暂无已发布作品
       </div>
@@ -63,6 +60,7 @@
 
 <script>
 import WaterfallMasonry from './WaterfallMasonry.vue';
+import NextPage from './NextPage.vue';
 import ViewFilterControl from './ViewFilterControl.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
@@ -88,7 +86,8 @@ const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallPage',
-  components: { WaterfallMasonry, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  inject: ['displayEdits'],
   props: { artists: { type: Array, required: true } },
   data() {
     return {
@@ -97,8 +96,7 @@ export default {
       refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
       items: [],
       columns: null, // null＝未设偏好（Masonry 走断点表）
-      displayPrefs: {},
-      preloadCount: 0,
+      savedDisplay: {},
       ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
       pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
       seekNotice: '', // 跳页被取消/不可执行的提示（非阻塞，不替代错误态）
@@ -108,11 +106,27 @@ export default {
     };
   },
   computed: {
+    displayPrefs() {
+      const { columns, fullImagePreload, preloadCount, ...layout } = this.currentDisplay;
+      return layout;
+    },
+    currentDisplay() {
+      return { ...this.savedDisplay, ...this.displayEdits.values };
+    },
+    preloadCount() {
+      return this.currentDisplay.fullImagePreload ? this.currentDisplay.preloadCount : 0;
+    },
     wf() {
       return getWaterfallUi();
     },
+    scopeKey() {
+      return this.viewingArtistId ? 'artist:' + this.viewingArtistId : 'society:' + this.viewingSocietyId;
+    },
     viewingArtistId() {
       return getPanelUi().viewingArtistId;
+    },
+    viewingSocietyId() {
+      return getWaterfallUi().societyId;
     },
     cssVars() {
       return {
@@ -145,12 +159,7 @@ export default {
     pendingPage(next, prev) {
       if (next === null && prev !== null) this.nav.consumeSeek();
     },
-    viewingArtistId() {
-      const epoch = this.viewEpoch + 1;
-      this.loadView().catch((err) => {
-        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
-      });
-    },
+    scopeKey: 'reloadScope',
   },
   created() {
     // 翻页通道（跳页意图＋加载更多）的唯一执行链在 page-navigation.js：本页只装配视图快照、
@@ -201,6 +210,7 @@ export default {
       visibleAnchor: () => this.visibleAnchorWorkId(),
       onIdle: () => this.nav.consumeSeek(),
       artistIdOf: () => this.viewingArtistId,
+      societyIdOf: () => this.viewingSocietyId,
       viewTokenOf: () => this.viewEpoch,
       isActive: () => !this._isDestroyed,
     });
@@ -211,8 +221,10 @@ export default {
   mounted() {
     this.$watch(getBlacklistRevision, () => this.refreshChannel.refresh());
     this.$watch(getDisplayPrefsRevision, this.fetchDisplayPrefs, { immediate: true });
-    // §5.6：设置面保存成功 → 无值信号 → 重读同一偏好（列数值不在信号里，也不在本页之外存第二份）。
-    this.offColumns = onColumnsChanged(() => this.fetchColumns());
+    // 已落库的列数仍经原有信号重读。
+    this.offColumns = onColumnsChanged(async () => {
+      if (await this.fetchColumns()) this.displayEdits.acknowledge(['columns']);
+    });
     this.offDownload = onDownloadChanged((detail) => this.syncDownloadStates(detail));
     // R2-B06：完成事实的应用走同一条刷新链；整轮完成一律不保位（GM-319、RUN-02）。
     // 回调返回真实 Promise 结果：会话按它决定是否写游标／发完成通知（失败会在正常入口重试）。
@@ -226,14 +238,20 @@ export default {
     if (this.offApplied) this.offApplied();
   },
   methods: {
+    reloadScope() {
+      const epoch = this.viewEpoch + 1;
+      this.loadView().catch((err) => {
+        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
+      });
+    },
     async fetchDisplayPrefs() {
       const request = {};
       this.displayRequest = request;
       try {
-        const { fullImagePreload, preloadCount, ...layout } = await readDisplayPrefs();
+        const saved = await readDisplayPrefs();
         if (this._isDestroyed || request !== this.displayRequest) return;
-        this.displayPrefs = layout;
-        this.preloadCount = fullImagePreload ? preloadCount : 0;
+        this.savedDisplay = saved;
+        this.displayEdits.acknowledge(Object.keys(saved));
       } catch {
         // 保留上次成功读取的显示配置。
       }
@@ -265,7 +283,7 @@ export default {
     },
     async loadView({ anchor = null } = {}) {
       const epoch = ++this.viewEpoch;
-      const qs = viewQuery(this.wf.strict, this.viewingArtistId);
+      const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId);
       if (anchor != null) qs.set('anchorWorkId', String(anchor));
       const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -295,6 +313,7 @@ export default {
         if (this._isDestroyed || seq !== this.columnsSeq) return;
         const n = Number(pref.value);
         this.columns = Number.isInteger(n) && n >= 1 ? n : null;
+        return true;
       } catch {
         if (!this._isDestroyed && seq === this.columnsSeq) this.columns = null; // 偏好缺失不是错误态：如实走断点表
       }
@@ -380,7 +399,11 @@ export default {
       this.seekNotice = outcome.notice;
     },
     scheduleCovers(groups) {
-      return this.coverSched.onViewport(groups);
+      // 预取与卡片实际请求同一显示资源：样本图开关关＝thumb，开＝sample（seq 532）。
+      return this.coverSched.onViewport({
+        ...groups,
+        variant: this.displayPrefs?.thumbSample === true ? 'sample' : 'thumb',
+      });
     },
     // R1：下载状态变更或 SSE 重连时按版本与单调请求序号合并状态，丢弃同版本迟到旧响应。
     async syncDownloadStates(detail) {

@@ -14,7 +14,7 @@
     <button
       v-if="value !== ''"
       type="button"
-      class="rsb__clear"
+      class="yd-action rsb__clear"
       data-testid="results-search-clear"
       @click="$emit('clear')"
     >{{ clearLabel }}</button>
@@ -55,13 +55,5 @@ export default {
 }
 .rsb__clear {
   flex: 0 0 auto;
-  font: inherit;
-  font-size: var(--dash-control-size);
-  color: inherit;
-  background: transparent;
-  border: 1px solid var(--dash-border);
-  border-radius: var(--dash-radius);
-  padding: 4px 8px;
-  cursor: pointer;
 }
 </style>

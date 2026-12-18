@@ -22,6 +22,7 @@ export function createNotificationRoutes({
   artistNameOf,
   accountsOf,
   candidateOf,
+  sourceHref,
   clock,
   publish,
 }) {
@@ -44,7 +45,10 @@ export function createNotificationRoutes({
       platform: row.platform,
       accountUid: row.account_uid,
       displayName: row.display_name,
-      evidence: row.evidence,
+      evidence: row.evidence.map((item) => ({
+        ...item,
+        workHref: sourceHref({ platform: item.source?.toLowerCase(), sourceWorkId: item.workId?.toString() }),
+      })),
       status: row.status,
     };
   }

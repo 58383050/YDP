@@ -8,7 +8,7 @@ test('492 导出：台账全量（items/decisions/proposals），重复提交刷
   const { routes, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '81001' } });
+  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '81001', evidence: [{ type: 'source', sourceId: 'y:81001' }] } });
   await call(base, `/api/review/items/${body.item.id}/decision`, { method: 'POST', body: { verdict: 'confirm', payload: { mainArtistId: artist } } });
   // 重复提交同一结论（网络故障/刷新场景）：追加新行、不无声去重也不丢证据
   const again = await call(base, `/api/review/items/${body.item.id}/decision`, { method: 'POST', body: { verdict: 'pause' } });
@@ -27,7 +27,7 @@ test('498 新记录重新核实；导入刷新不无声覆盖；旧作用域决�
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
   // 旧记录 + 旧结论（合法作用域内有效）
-  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '82001' } });
+  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '82001', evidence: [{ type: 'source', sourceId: 'y:82001' }] } });
   await call(base, `/api/review/items/${body.item.id}/decision`, { method: 'POST', body: { verdict: 'confirm', payload: { mainArtistId: artist } } });
   assert.equal(attributionRepo.getAttribution(82001).mainArtistId, artist);
   // 新发现同画师同 PID 的另一来源记录：按新记录证据范围重新核实（不标已人工核实）
@@ -120,7 +120,7 @@ test('492/498 同键合并保留被导入来源的原始证据与备注原文，
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '85001' } });
+  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '85001', evidence: [{ type: 'source', sourceId: 'y:85001' }] } });
   await call(base, `/api/review/items/${body.item.id}/decision`, { method: 'POST', body: { verdict: 'confirm', payload: { mainArtistId: artist } } });
   const noteBefore = attributionRepo.getItem(body.item.id).note;
   const imp = await call(base, '/api/review/records/import', {
@@ -158,7 +158,7 @@ test('492/493 真实导出再导入：导出文件可由导入控件原样导回
   const { routes, attributionRepo, identityRepo } = attributionServerFixture(t);
   const base = await startServer(t, routes);
   const artist = registerArtist(identityRepo);
-  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '83001' } });
+  const { body } = await call(base, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '83001', evidence: [{ type: 'source', sourceId: 'y:83001' }] } });
   await call(base, `/api/review/items/${body.item.id}/decision`, { method: 'POST', body: { verdict: 'confirm', payload: { mainArtistId: artist } } });
   // 导出（#8 只读面）→ 同一文件对象提交导入端点（#9）：契约一致，不得 invalid_records
   const exported = await call(base, '/api/review/records/export');

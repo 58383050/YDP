@@ -11,7 +11,7 @@
         <span class="dl-modal__badge" data-testid="download-panel-badge">
           运行 {{ panel.badge.running }} · 失败重试 {{ panel.badge.failed }} · 本次完成 {{ panel.badge.completed }}
         </span>
-        <button type="button" class="dl-modal__btn" data-testid="download-panel-close" @click="$emit('close')">关闭</button>
+        <button type="button" class="yd-action dl-modal__btn" data-testid="download-panel-close" @click="$emit('close')">关闭</button>
       </div>
       <div v-if="error" class="dl-modal__error" role="alert" data-testid="download-panel-error">{{ error }}</div>
       <div class="dl-modal__section">
@@ -30,7 +30,7 @@
       <div class="dl-modal__section">
         <button
           type="button"
-          class="dl-modal__btn"
+          class="yd-action dl-modal__btn"
           data-testid="download-history-toggle"
           @click="historyOpen = !historyOpen"
         >
@@ -168,15 +168,6 @@ export default {
 }
 .dl-modal__badge {
   opacity: 0.85;
-}
-.dl-modal__btn {
-  padding: 2px 8px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--dl-border);
-  border-radius: var(--dl-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .dl-modal__section {
   display: flex;

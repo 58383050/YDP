@@ -12,7 +12,7 @@ import { listBackups } from '../../../src/server/backup/list.js';
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 const scan = createSurfaceScan(ROOT);
 
-test('B11-seq82 无版本检查/自动升级，保留迁移前快照与回滚', (t) => {
+test('B11-seq82 无版本检查/自动升级，保留迁移前快照与回滚', async (t) => {
   const pkg = JSON.parse(scan.read('package.json'));
   const allDeps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
   assert.deepEqual(Object.keys(allDeps).filter((name) => /updater|auto-update|update-check/i.test(name)), []);
@@ -38,7 +38,7 @@ test('B11-seq82 无版本检查/自动升级，保留迁移前快照与回滚', 
     conn.close();
     return rows;
   })();
-  assert.throws(
+  await assert.rejects(
     () => bootstrapDatabase({
       config: { dataDir, dbFile, libraryRoot },
       now: () => 1_700_000_000_000,

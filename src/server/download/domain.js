@@ -10,6 +10,7 @@ import { createDeferredRequests } from './deferred-request.js';
 import { createHttpTransfer } from './transfer.js';
 import { createOriginalSink } from './writer.js';
 import { assertOriginalAdmission, assertOriginalFileAdmission } from './size-admission.js';
+import { archiveArtistName } from '../identity/names.js';
 import { createCardResolver } from './card-resolver.js';
 import { createRedownload } from './redownload.js';
 import { freeNameOf } from './occupancy.js';
@@ -17,6 +18,7 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
 import { createVersions } from '../platform/works/versions.js';
 import { downloadSourceOf } from './source-of.js';
+import { createAttributionFacts } from '../attribution/ownership.js';
 
 export function createDownloadDomain({
   db,
@@ -36,20 +38,18 @@ export function createDownloadDomain({
   isImportPending,
   registerImportActivity,
   pool = null,
+  attributionRepo = null,
+  creditOwner,
 }) {
   // 708：卡片身份 → 已发布卡片；只调瀑布流读面既有导出，不新开查询面。
   function releasedCardOf(workId, pageKey) {
-    for (const artist of identityRepo.listArtists()) {
-      const card = waterfallOf()
-        .cardsOf(artist.id)
-        .find((entry) => entry.workId === workId && entry.pageKey === pageKey);
-      if (card) return card;
-    }
-    return null;
+    return waterfallOf().cardsOf({ workId }).find(entry => entry.workId === workId && entry.pageKey === pageKey);
   }
 
   const runEpoch = clock();
   const repo = createDownloadRepository(db, publish);
+  // 479①：可信社团归属作品的归档目标（唯一实现在 attribution/ownership）；未注入仓储＝旧行为。
+  const attributionFacts = attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null;
   const versions = createVersions(db);
   const progress = createProgressBoard({ clock, notify: publish });
   const readModel = createDownloadReadModel({ repo, runEpoch, progressOf: progress.of });
@@ -70,10 +70,11 @@ export function createDownloadDomain({
     rootOf: () => library.pathConfig.root(),
     resolveCard: createCardResolver({
       cardOf: releasedCardOf,
+      creditOwner,
       priority: createPriorityResolver(db),
       clients,
       session: usableSession,
-      artistNameOf: (artistId) => identityRepo.currentName(artistId),
+      artistNameOf: (artistId) => archiveArtistName(identityRepo, artistId),
       versionIdOf: ({ workId, source, sourcePid, pageKey }) =>
       versions.versionIdBefore({ workId, source, sourcePid, pageKey }),
       versionIdOfResponse: ({ workId, source, sourcePid, pageKey, width, height }) =>
@@ -95,6 +96,7 @@ export function createDownloadDomain({
       },
       hold: (c) => deferred.hold(c),
     },
+    archiveFolderOf: (card) => attributionFacts?.archiveFolderOfCard(card) ?? null,
   });
   deferred = createDeferredRequests({
     repo,
@@ -109,10 +111,8 @@ export function createDownloadDomain({
     verifyStreamed: assertOriginalFileAdmission,
     onProgress: progress.report,
     pool,
-    // 只有 Pixiv 原图进共享图片池；Y/D 返回 undefined 维持既有直连路径。
-    accountUidOf: (task) => ((task.source ?? downloadSourceOf(task.url)) === 'p'
-      ? usableSession('P')?.accountUid ?? null
-      : undefined),
+    runSite: clients.runSite,
+    accountUidOf: task => (task.source ?? downloadSourceOf(task.url)) === 'p' ? null : undefined,
   });
   let runningDownloads;
   const runner = createDownloadWorker({

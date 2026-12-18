@@ -187,7 +187,7 @@ test('799 来源等待恢复后命中跨作品复用（task_exists）：回写�
     db: f.db,
     dataDir: f.dir,
     library: f.library,
-    identityRepo: { listArtists: () => [{ id: 1 }], currentName: () => '画师甲' },
+    identityRepo: { listArtists: () => [{ id: 1 }], currentSourceNames: () => ({}), currentName: () => '画师甲' },
     waterfallOf: () => ({ cardsOf: () => yCards }),
     clients: () => ({
       fetchPosts: async ({ tags }) => {

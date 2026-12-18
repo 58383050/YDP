@@ -6,8 +6,8 @@
       <span id="exit-title" class="exit__title">退出 Grill-me</span>
       <p class="exit__text">退出将停止本应用的前端会话与后端服务；已保存的数据与抓取任务不受影响。</p>
       <div class="exit__actions">
-        <button type="button" class="exit__btn" data-testid="exit-confirm" :disabled="busy" @click="$emit('confirm')">确认退出</button>
-        <button type="button" class="exit__btn" data-testid="exit-cancel" :disabled="busy" @click="$emit('cancel')">取消</button>
+        <button type="button" class="yd-action exit__btn" data-testid="exit-confirm" :disabled="busy" @click="$emit('confirm')">确认退出</button>
+        <button type="button" class="yd-action exit__btn" data-testid="exit-cancel" :disabled="busy" @click="$emit('cancel')">取消</button>
       </div>
       <span v-if="error !== ''" class="exit__error" data-testid="exit-error" role="alert">{{ error }}</span>
     </div>
@@ -77,15 +77,6 @@ export default {
 .exit__actions {
   display: flex;
   gap: var(--ex-gap);
-}
-.exit__btn {
-  padding: 2px 10px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--ex-border);
-  border-radius: var(--ex-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .exit__btn:disabled {
   opacity: 0.6;

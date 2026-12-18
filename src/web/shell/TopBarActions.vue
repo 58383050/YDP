@@ -1,6 +1,4 @@
 <template>
-  <!-- 右侧六项（seq 108/457/458/459/460/462/130/456/993/1014）：单行紧凑图标式文字按钮；
-       溢出时仅本区横向滚动，边缘渐隐提示按真实位置判定；滑动结束吸附到按钮边界。 -->
   <div class="topbar-actions" data-testid="topbar-actions">
     <div ref="strip" class="topbar-actions__strip" @scroll.passive="onScroll">
       <button
@@ -52,6 +50,7 @@ export default {
   computed: {
     icons() {
       return {
+        artists: 'M3 6H21V8H3ZM3 11H21V13H3ZM3 16H21V18H3Z',
         downloads: downloadIcon,
         s04: tableSplitIcon,
         theme: themeIcon,

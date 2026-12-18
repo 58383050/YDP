@@ -1,7 +1,7 @@
 <template>
-  <!-- F13 右侧通知边栏（seq 1055—1059）：视口右缘与把手均可展开，移开收起，不挤压图库。
+  <!-- F13 右侧通知边栏（seq 1055—1059）：右缘与把手均可展开，栏外点击或 Esc 收起。
        重要区与普通区在同一个滚动内容流里自然滚动。会话态在 store.notificationsUi（重启即空）。 -->
-  <div class="nf" data-testid="notification-sidebar" @mouseenter="cancelCollapse" @mouseleave="scheduleCollapse">
+  <div class="nf" data-testid="notification-sidebar">
     <button
       v-if="!ui.expanded"
       type="button"
@@ -35,13 +35,14 @@
         <button type="button" class="nf-btn" data-testid="notification-close" @click="collapse">关闭</button>
       </div>
       <div v-if="error" class="nf__error" role="alert" data-testid="notification-error">{{ error }}</div>
-      <div ref="scroller" class="nf__scroll" data-testid="notification-scroll">
+      <div ref="scroller" v-scroll-visibility="() => $refs.scroller" class="nf__scroll" data-testid="notification-scroll">
         <section v-for="zone in zones" :key="zone.name" class="nf__zone" data-testid="notification-zone" :data-zone="zone.name">
           <div class="nf__zone-title">{{ zone.title }}</div>
           <NotificationUnit
             v-for="unit in zone.units"
             :key="unit.key"
             :unit="unit"
+            :artists="panel.artists"
             @activate="activate"
             @toggle="toggleUnit"
             @clear="clear"
@@ -49,14 +50,32 @@
         </section>
         <div v-if="zones.length === 0" class="nf__empty" data-testid="notification-empty">暂无通知</div>
       </div>
+      <!-- seq 195：点击「新增 N 位待确认画师」后列出本批真实新进入的画师；选定才定位。 -->
+      <div v-if="pickBatch" class="nf__pick" data-testid="notification-new-pick">
+        <div class="nf__zone-title">本批新增的画师</div>
+        <div v-if="!pickRows.length && !pickError" role="status">当前无可定位画师</div>
+        <ul class="nf__pick-list">
+          <li v-for="row in pickRows" :key="row.id">
+            <button
+              type="button"
+              class="nf-btn"
+              data-testid="notification-new-pick-item"
+              @click="chooseNewArtist(row.id)"
+            >{{ row.name }}</button>
+          </li>
+        </ul>
+        <div v-if="pickError" class="nf__error" role="alert" data-testid="notification-new-pick-error">{{ pickError }}</div>
+        <button type="button" class="nf-btn" data-testid="notification-new-pick-cancel" @click="cancelPick">取消</button>
+      </div>
     </aside>
     <ViewportEdge side="right" @enter="expand" />
     <ArchivePendingDialog v-if="archivesOpen" @close="archivesOpen = false" @changed="load" />
     <BindingCandidateDialog
-      v-if="candidateId !== null"
-      :key="candidateId"
-      :candidate-id="candidateId"
-      @close="candidateId = null"
+      v-if="candidateAction !== null"
+      :key="candidateAction.id"
+      :candidate-id="candidateAction.id"
+      :preview="candidateAction.preview"
+      @close="candidateAction = null"
       @changed="load"
     />
   </div>
@@ -65,14 +84,18 @@
 <script>
 import tokens from './tokens.json';
 import './notification.css';
+import { scrollVisibility } from './scroll-visibility.js';
 import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
-import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi } from './store.js';
+import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, requestPanelLocate, setExceptionNewBatch } from './store.js';
+import { batchResolved, exceptionIdSet, todoSubjects } from '../artist-panel/panel-model.js';
+import { readOpenItems } from '../artist-panel/open-items-api.js';
 import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
 import { fetchCompletedRoundsSince, fetchSimilarityRound } from '../waterfall/similarity-api.js';
 import { createSimilarityNotifications } from './similarity-notifications.js';
 import { applyCards, markVisibleRead, clearSolved, toggleGroup, unreadCardCount } from './notification-model.js';
 import { createVisibilityTracker } from './notification-visibility.js';
+import { exceptionNewCard } from './exception-notice.js';
 import NotificationUnit from './NotificationUnit.vue';
 import ArchivePendingDialog from './ArchivePendingDialog.vue';
 import BindingCandidateDialog from './BindingCandidateDialog.vue';
@@ -86,13 +109,22 @@ const ZONES = [
 
 export default {
   name: 'NotificationSidebar',
+  directives: { scrollVisibility },
   components: { NotificationUnit, ArchivePendingDialog, BindingCandidateDialog, ViewportEdge },
   props: {
     panel: { type: Object, required: true },
     subscribeSimilarity: { type: Function, required: true },
   },
   data() {
-    return { ui: getNotificationsUi(), error: '', archivesOpen: false, candidateId: null, similarityBadge: null };
+    return {
+      ui: getNotificationsUi(),
+      error: '',
+      archivesOpen: false,
+      candidateAction: null,
+      similarityBadge: null,
+      pickBatch: null,
+      pickError: '',
+    };
   },
   computed: {
     selectedArtists() {
@@ -103,6 +135,17 @@ export default {
     },
     unread() {
       return unreadCardCount(this.ui.model);
+    },
+    // seq 188/191/195：画师侧栏会话态（提示批次与定位请求）。
+    panelUi() {
+      return getPanelUi();
+    },
+    pickRows() {
+      if (!this.panelUi.panelOpen || this.panelUi.panelMode !== 'exception') return [];
+      const current = new Set(this.panelUi.exceptionIds);
+      const rows = new Map(this.panel.artists.map(row => [row.artistId, row]));
+      return (this.pickBatch ?? []).filter(id => current.has(id) && rows.has(id))
+        .map(id => ({ id, name: rows.get(id).name }));
     },
     // 只有实际存在条目的区才出现，不为未发生事件预留空白。
     zones() {
@@ -125,18 +168,47 @@ export default {
     },
     // SSE 事件只作触发器：事实一律重取。
     'ui.revision'() {
-      return this.load();
+      // F-05：提示批次的完成不依赖可销毁的左侧组件——右侧常驻期间同样按普通区规则收口。
+      this.checkExceptionBatch();
+      // [选择] 首次修订起合并半秒，不随连续事件延后。快照在途时由 finally 补读。
+      if (!this.similarityConnection) return this.load();
+      if (this.similarityConnection.check || this.refreshTimer) return;
+      this.refreshTimer = setTimeout(() => this.load(), 500);
     },
     'ui.expanded'(expanded) {
       if (!expanded) this.tracker.stop();
+    },
+    // F-05：批次完成同时依赖「开放待办」与「画师读面」两份事实。通知修订号先到、待办 GET
+    // 先返回时，画师面板可能还是旧快照；面板每次真实更新后按同一判定复核，不用旧 pendingArchive 定论。
+    panel() {
+      return this.checkExceptionBatch();
+    },
+    'panelUi.exceptionNew'(batch) {
+      if (batch === null) {
+        this.resolveExceptionCard();
+        return;
+      }
+      this.applyExceptionCard(batch);
+    },
+    'panelUi.panelLocateResult'(result) {
+      if (!result || result.seq !== this.locateSeq) return;
+      if (result.ok) {
+        this.pickBatch = null;
+        this.pickError = '';
+        return;
+      }
+      this.pickError = '该画师已不在当前可定位结果';
     },
   },
   created() {
     this.requested = 0;
     this.applied = 0;
-    this.leaveTimer = null;
+    this.locateSeq = 0;
+    this.exceptionCheckSeq = 0;
   },
   mounted() {
+    document.addEventListener('click', this.onDocumentClick, true);
+    document.addEventListener('keydown', this.onDocumentKeydown);
     this.tracker = createVisibilityTracker({ Observer: window.IntersectionObserver, onChange: this.onVisible });
     this.similarity = createSimilarityNotifications({
       readRound: fetchSimilarityRound,
@@ -146,6 +218,7 @@ export default {
     });
     this.similarityConnection = { events: [], check: null };
     this.unsubscribeSimilarity = this.subscribeSimilarity(this.onSimilarityEvent);
+    this.applyExceptionCard(this.panelUi.exceptionNew);
     this.load();
   },
   updated() {
@@ -154,10 +227,12 @@ export default {
     }
   },
   beforeDestroy() {
+    clearTimeout(this.refreshTimer);
     this.unsubscribeSimilarity();
     this.similarityConnection = null;
     this.similarity.invalidateReads();
-    clearTimeout(this.leaveTimer);
+    document.removeEventListener('click', this.onDocumentClick, true);
+    document.removeEventListener('keydown', this.onDocumentKeydown);
     this.tracker.stop();
   },
   methods: {
@@ -185,13 +260,71 @@ export default {
         }),
       });
     },
+    // seq 188/191：把「本次新进入的画师」转成既有通知模型的一张卡（同键合并、未读、清理全部复用）。
+    applyExceptionCard(batch) {
+      const card = exceptionNewCard(batch);
+      if (card === null) return;
+      setNotificationsUi({
+        model: applyCards(this.ui.model, [card], {
+          visibleKeys: this.ui.visibleKeys,
+          ownsEntry: (entry) => entry.key === card.key,
+        }),
+      });
+    },
+    // F-05：本批对象全部解决后，提示卡按普通区既有完成规则进入已解决
+    //（N07/N08 只清已解决对象，不另设本提示专属清除规则）。
+    resolveExceptionCard() {
+      // 卡片键由同一卡片工厂给出（不在此另写一份键格式）。
+      const key = exceptionNewCard({ ids: [0] }).key;
+      if (!this.ui.model.units.some((unit) => unit.entries.some((entry) => entry.key === key && !entry.solved))) return;
+      setNotificationsUi({
+        model: applyCards(this.ui.model, [], {
+          visibleKeys: this.ui.visibleKeys,
+          ownsEntry: (entry) => entry.key === key,
+        }),
+      });
+    },
+    // F-05：左侧关闭时，提示批次的完成仍按普通区规则落地——同一份开放待办读面＋同一异常集合
+    // 判定（panel-model.batchResolved），不另设本卡专属清除规则。读取失败不清批次（不把没读到
+    // 当成已解决）；期间换了新批次则交给新批次自己的判定。
+    async checkExceptionBatch() {
+      const batch = this.panelUi.exceptionNew;
+      if (batch === null) return;
+      const seq = (this.exceptionCheckSeq += 1);
+      let items;
+      try {
+        items = await readOpenItems();
+      } catch {
+        return;
+      }
+      // F-05：同一批次可被面板刷新与通知修订并发触发多次读取；只认最新一次请求的结果，
+      // 先发的旧结果（即使更晚到达）不得把后发已确认仍开放的状态清成已解决。
+      if (seq !== this.exceptionCheckSeq) return;
+      if (this.panelUi.exceptionNew !== batch) return;
+      const ids = exceptionIdSet(this.panel.artists ?? [], todoSubjects(items));
+      if (batchResolved(batch.ids, ids)) setExceptionNewBatch(null);
+    },
+    // seq 195：选定后只发定位请求；侧栏已收起（无左侧列表）时直接如实提示不可定位。
+    chooseNewArtist(artistId) {
+      if (!this.pickRows.some(row => row.id === artistId)) {
+        this.pickError = '该画师已不在当前可定位结果';
+        return;
+      }
+      this.pickError = '';
+      this.locateSeq = requestPanelLocate(artistId);
+    },
+    cancelPick() {
+      this.pickBatch = null;
+      this.pickError = '';
+    },
     // 读取失败保留上一次模型（不能把「没读到」当成「已解决」）；晚到的旧响应丢弃。
     load() {
+      clearTimeout(this.refreshTimer);
+      this.refreshTimer = null;
       const connection = this.similarityConnection;
       if (connection?.check) return connection.check;
       const seq = ++this.requested;
       const revision = this.ui.revision;
-      const handshaking = Boolean(connection?.events);
       const snapshot = fetchNotifications()
         .then(({ runId, cards }) => {
           if (connection !== this.similarityConnection || seq < this.applied) return;
@@ -200,12 +333,13 @@ export default {
           const sameRun = this.ui.runId === runId;
           const restarted = this.ui.runId !== null && !sameRun;
           if (!sameRun && this.ui.expanded) this.tracker.stop();
+          if (restarted) this.cancelPick();
           const previous = restarted ? { units: [] } : this.ui.model;
           setNotificationsUi({
             runId,
             model: applyCards(previous, cards, {
               visibleKeys: this.ui.visibleKeys,
-              ownsEntry: (entry) => entry.code !== 'A01',
+              ownsEntry: (entry) => entry.code !== 'A01' && entry.code !== 'G199',
             }),
           });
           // 快照读取也可独立于已挂载的 A01 订阅运行。
@@ -217,7 +351,7 @@ export default {
           return { similarity: Promise.all([scope, ...replay.map(this.similarity.onEvent)]) };
         })
         .finally(() => {
-          if (!handshaking) return;
+          if (!connection) return;
           connection.check = null;
           if (connection === this.similarityConnection && this.ui.revision !== revision) this.load();
         })
@@ -227,7 +361,7 @@ export default {
           if (connection !== this.similarityConnection || seq < this.applied) return;
           this.error = `通知读取失败：${err.message}`;
         });
-      if (handshaking) connection.check = snapshot;
+      if (connection) connection.check = snapshot;
       return snapshot;
     },
     onVisible(visibleKeys) {
@@ -239,16 +373,18 @@ export default {
       this.load(); // [选择] 展开时补取一次：登录失效等事实没有对应的推送事件
     },
     collapse() {
-      this.cancelCollapse();
       setNotificationsUi({ expanded: false });
     },
-    cancelCollapse() {
-      clearTimeout(this.leaveTimer);
+    onDocumentClick(event) {
+      if (this.ui.expanded && !this.$el.contains(event.target)) this.collapse();
     },
-    scheduleCollapse() {
-      if (!this.ui.expanded) return;
-      this.cancelCollapse();
-      this.leaveTimer = setTimeout(this.collapse, L.autoCloseDelayMs);
+    onDocumentKeydown(event) {
+      if (!this.ui.expanded || event.key !== 'Escape' || event.defaultPrevented) return;
+      if (document.querySelector('[aria-modal="true"]')) return;
+      // document 冒泡早于仪表盘的 window 监听，一次按键只交给当前层。
+      event.preventDefault();
+      event.stopPropagation();
+      this.collapse();
     },
     toggleUnit(key) {
       setNotificationsUi({ model: toggleGroup(this.ui.model, key) });
@@ -264,8 +400,11 @@ export default {
         if (extension) this.$emit('open-extension', extension);
         else location.hash = action.hash;
       } else if (action.kind === 'pending-archives') this.archivesOpen = true;
-      else if (action.kind === 'binding-candidate') this.candidateId = action.id;
-      else setRestorePanelOpen(true);
+      else if (action.kind === 'binding-candidate') this.candidateAction = action;
+      else if (action.kind === 'exception-new') {
+        this.pickBatch = action.ids;
+        this.pickError = '';
+      } else setRestorePanelOpen(true);
     },
   },
 };
@@ -331,5 +470,25 @@ export default {
 .theme--dark .nf__zone-title,
 .theme--dark .nf__empty {
   color: inherit;
+}
+/* seq 195：选择名单沿用侧栏既有间距与文字规格，不引入新配色/新刻度。 */
+.nf__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.2);
+}
+.theme--dark .nf__pick {
+  border-top-color: rgba(255, 255, 255, 0.3);
+}
+.nf__pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
 }
 </style>

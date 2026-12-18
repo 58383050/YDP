@@ -86,9 +86,10 @@ export function sourceFieldText(key, value) {
   if (key === 'checkedAt') return formatVerifiedAt(value) ?? SOURCE_STATE_UNKNOWN;
   if (key === 'percent') return Number.isInteger(value) ? `${value}%` : SOURCE_STATE_UNKNOWN;
   if (key === 'pageInfo') {
-    return value != null && Number.isInteger(value.complete) && Number.isInteger(value.total)
+    if (!Number.isInteger(value?.complete) || value.complete < 0) return SOURCE_STATE_UNKNOWN;
+    return Number.isInteger(value.total)
       ? `${value.complete}/${value.total}`
-      : SOURCE_STATE_UNKNOWN;
+      : `已确认${value.complete}张／总数未知`;
   }
   if (value == null || value === '' || value === 'unknown') return SOURCE_STATE_UNKNOWN;
   return String(value);

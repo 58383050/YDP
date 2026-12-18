@@ -38,7 +38,7 @@ test('708 submitDownload 按真实 fetch 响应格式化回执（含 local_compl
 
   globalThis.fetch = async () => Response.json({ created: true, task: { id: 1 } });
   const ok = await submitDownload({ workId: 10, pageKey: null, tier: 3, angle: 90 });
-  assert.match(ok.notice, /已加入下载队列（档位 3）/);
+  assert.equal(ok.notice, '');
 
   globalThis.fetch = async () => Response.json({ created: false, reason: 'local_complete' });
   const done = await submitDownload({ workId: 10, pageKey: null, tier: 3, angle: 90 });

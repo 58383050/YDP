@@ -1,5 +1,5 @@
 // B05 M5 相似域组合根：把四个单一问题的持久化店装配成整体（本文件无 SQL、无判定）。
-// 生产组合根（wiring/similarity.js）按消费方窄面分别注入：executor 只拿页对事实三函数，
+// 生产组合根（wiring/similarity.js）按消费方窄面分别注入：executor 只拿页对事实读写，
 // read 只拿读面五函数，runner 拿推进一轮实际用到的十个函数。端口键即消费方调用面，
 // 不额外分发无人读的键（最高要求 4）。
 
@@ -21,8 +21,10 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
   const ports = {
     executor: {
       getCompletedPairFact: pairs.getCompletedPairFact,
+      missingPairs: pairs.missingPairs,
       recordPairFailure: pairs.recordPairFailure,
       savePairFact: pairs.savePairFact,
+      savePairFacts: pairs.savePairFacts,
     },
     read: createSimilarityRead({ rounds, clusters, view }),
     runner: {

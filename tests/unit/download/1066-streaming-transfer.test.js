@@ -110,12 +110,12 @@ test('1066 选定版本真实扩展名回写目标路径', async (t) => {
     }),
   );
   assert.equal(created.created, true, '扩展名对齐后正常建任务');
-  assert.equal(created.task.target_rel_path, '画师甲/yande.re 810200.jpg');
+  assert.equal(created.task.target_rel_path, '画师甲/yande.re 810200 画师甲.jpg');
   assert.equal(created.task.ext, 'jpg');
   await tick();
   await tick();
   assert.equal(f.repo.getTask(created.task.id).status, 'completed');
-  assert.deepEqual(fs.readFileSync(path.join(f.libraryRoot, '画师甲/yande.re 810200.jpg')), bytes);
+  assert.deepEqual(fs.readFileSync(path.join(f.libraryRoot, '画师甲/yande.re 810200 画师甲.jpg')), bytes);
 });
 
 test('1066 流式失败不留半份文件，按既有重试链恢复为成功', async (t) => {

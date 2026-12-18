@@ -27,7 +27,7 @@ test('907 显式人工重下载已在盘作品产生新任务并保全原图；�
     transfer: async () => ({ bytes: transferBytes }),
   });
   f.db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run();
-  const relPath = '画师甲/907 p0 画师甲.png';
+  const relPath = '画师甲/907_p0.png';
   fs.mkdirSync(path.join(f.libraryRoot, '画师甲'), { recursive: true });
   fs.writeFileSync(path.join(f.libraryRoot, relPath), original);
   f.library.repo.upsertFolder({ artistId: 1, relPath: '画师甲' });
@@ -50,7 +50,7 @@ test('907 显式人工重下载已在盘作品产生新任务并保全原图；�
   assert.notEqual(result.taskId, undefined);
   const task = f.repo.getTask(result.taskId);
   assert.equal(task.angle, 0);
-  assert.match(task.target_rel_path, /画师甲\/907 p0 画师甲.*\.png$/);
+  assert.equal(task.target_rel_path, '画师甲/907_p0-1.png');
 
   transferBytes = await sharp({ create: { width: 1000, height: 700, channels: 3, background: '#654321' } })
     .png()

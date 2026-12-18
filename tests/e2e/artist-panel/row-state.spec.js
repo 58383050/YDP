@@ -37,7 +37,8 @@ test.beforeAll(async () => {
   });
   if (r.status !== 200) throw new Error(`pending_archive seed failed: ${r.status}`);
   // 社团条目（474/512）：confirmed 且有证据，经仓储同一写路径建立
-  seeds.society = env.identityRepo.createSociety({
+  seeds.local = await seedArtist(env, { name: '社团甲' });
+  env.identityRepo.createSociety({
     name: '社团甲',
     sourceUrl: 'https://example.invalid/society/1',
     evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/society/1' }],
@@ -113,7 +114,7 @@ test('121/1006 多条真实状态全部直显；错误/进度文字可聚焦可�
   // (2)(4) 报错目标（notification，归 B08）未注册 → 行内如实提示，hash 不变
   const hash = await page.evaluate(() => location.hash);
   await failBtn.click();
-  await expect(row.getByTestId('row-status-notice')).toHaveText('该报错暂不可处理');
+  await expect(row.getByTestId('row-status-notice')).toHaveText('该报错已更新或暂不可处理');
   expect(await page.evaluate(() => location.hash)).toBe(hash);
   // B04 §5.4：task 目标已在 shell/routes.js 注册 → openTarget 真实落到任务深链，
   // 不再显示「任务详情暂不可用」；落点由 dashboard/task-page.spec.js 以确定性载荷验收。
@@ -165,12 +166,13 @@ test('74 最近一次成功抓取日期固定 YY.MM.DD；无可靠记录显示 -
   expect(await none.getAttribute('title')).toBe('无可靠成功记录');
 });
 
-test('480/512 社团行只标类型：标签在名称左侧，艺术画师行不标社团、不列成员/归属', async ({ page }) => {
+test('480/512 社团标签在名称左侧，勾选可保存和取消，不列成员或归属', async ({ page }) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);
   await openPanel(page, env);
-  const societyRow = page.getByTestId(`artist-row-s${seeds.society.id}`);
-  await expect(societyRow).toHaveAttribute('data-kind', 'society');
+  const key = rowKey(seeds.local.artistId);
+  const societyRow = page.getByTestId(`artist-row-${key}`);
+  await expect(page.locator('.artist-row__name', { hasText: '社团甲' })).toHaveCount(1);
   await expect(societyRow.locator('.artist-row__society')).toHaveText('社团');
   // (1) 先标签后名称（DOM 顺序）
   const order = await societyRow.evaluate((el) => {
@@ -179,10 +181,15 @@ test('480/512 社团行只标类型：标签在名称左侧，艺术画师行不
     return tag !== null && name !== null && (tag.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   });
   expect(order).toBe(true);
-  // 社团行无勾选、无账号、无「＋」；不展示成员/归属
-  await expect(societyRow.locator('input[type="checkbox"]')).toHaveCount(0);
-  await expect(societyRow.locator('.account-button')).toHaveCount(0);
-  await expect(societyRow.getByTestId(`manage-s${seeds.society.id}`)).toHaveCount(0);
+  await expect(societyRow.getByTestId(`manage-${key}`)).toBeVisible();
+  const box = societyRow.getByRole('checkbox');
+  await box.check();
+  await expect.poll(() => env.identityRepo.isSelected(seeds.local.artistId)).toBe(true);
+  await page.reload();
+  await openPanel(page, env);
+  await expect(box).toBeChecked();
+  await box.uncheck();
+  await expect.poll(() => env.identityRepo.isSelected(seeds.local.artistId)).toBe(false);
   expect(await page.getByText('成员', { exact: false }).count()).toBe(0);
   // 个人画师行不加「社团」标签
   await expect(page.getByTestId(`artist-row-${rowKey(seeds.scan.artistId)}`).locator('.artist-row__society')).toHaveCount(0);

@@ -7,7 +7,7 @@
 // settling → 相似度回执满足必要检索要求后 applySimilarity 翻转 released/partial_released。
 // 未过门槛（相似度失败）的行停留在 gate_pending 继续自动重试（637），不入流、不人工排除（635）。
 // 136：已成功配对的既有作品本轮只记 checked（真实检查事实），不进候选/待发布/发布集合。
-export function createGates({ repository, clock }) {
+export function createGates({ repository, clock, onArtistProgress }) {
   return {
     // 636(2)：扫描/检索期间仅保存候选——不提前成卡。同轮同源同作品唯一（repository 去重）。
     submitCandidate({ roundId, source, workId, artistId }) {
@@ -22,10 +22,8 @@ export function createGates({ repository, clock }) {
     // 636/CLOSING-27：该画师扫描完毕即入待发布集合（GM-138 不阻塞其他画师）；
     // 整轮空闲时再全体入待发布并置 settling（§8.1 状态机）。
     markScanComplete(roundId, { artistId } = {}) {
-      for (const work of repository.listWorksByState(roundId, ['candidate'])) {
-        if (artistId === undefined || work.artist_id === artistId) {
-          repository.setWorkReleaseState(work.id, 'gate_pending');
-        }
+      for (const work of repository.listWorksByState(roundId, ['candidate'], artistId)) {
+        repository.setWorkReleaseState(work.id, 'gate_pending');
       }
       if (artistId === undefined) repository.setRoundStatus(roundId, 'settling');
     },
@@ -36,32 +34,36 @@ export function createGates({ repository, clock }) {
     // gate_pending；未扫完的画师作品仍是 candidate，任何回执都不入流。失败项不入流、
     // 继续自动重试；同一画师仍有失败残留时，本批 released 行如实落 partial_released。
     applySimilarity(roundId) {
+      // 同轮按来源和作品唯一。成功后移出本次集合，后续回执不会重复发布。
+      const keyOf = (source, workId) => `${source}:${workId}`;
+      const pending = new Map(repository.listWorksByState(roundId, ['gate_pending'])
+        .map(work => [keyOf(work.source, work.work_id), work]));
       const released = [];
       for (const receipt of repository.listLatestPairReceipts()) {
-        const work = repository
-          .listWorksByState(roundId, ['gate_pending'])
-          .find((w) => w.source === receipt.source && w.work_id === receipt.workId);
-        if (!work || !receipt.similarityOk) continue; // 未过门槛不入流（620/636）
+        if (!receipt.similarityOk) continue;
+        const key = keyOf(receipt.source, receipt.workId);
+        const work = pending.get(key);
+        if (!work) continue;
         repository.setWorkReleaseState(work.id, 'released');
+        pending.delete(key);
         released.push(work);
       }
       // 637：只有同一画师自己的相似度失败残留才构成「部分发布」；
       // 其他画师仍在扫描不把已发布作品误标 partial（CLOSING-27）。
-      const blockedArtists = new Set(
-        repository.listWorksByState(roundId, ['gate_pending']).map((work) => work.artist_id),
-      );
+      const blockedArtists = new Set(Array.from(pending.values(), work => work.artist_id));
       for (const work of released) {
         if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released');
       }
+      for (const artistId of new Set(released.map(work => work.artist_id))) onArtistProgress?.(artistId);
       return { released: released.map((work) => work.id), pending: repository.countPendingWorks(roundId) };
     },
 
     // 636 读取面：已入流集合 / 待发布集合（消费方：本批测试与后续读取路由；B05 瀑布流消费 released）。
-    releaseSet(roundId) {
-      return repository.listWorksByState(roundId, ['released', 'partial_released']);
+    releaseSet(roundId, artistId) {
+      return repository.listWorksByState(roundId, ['released', 'partial_released'], artistId);
     },
-    pendingSet(roundId) {
-      return repository.listWorksByState(roundId, ['candidate', 'gate_pending']);
+    pendingSet(roundId, artistId) {
+      return repository.listWorksByState(roundId, ['candidate', 'gate_pending'], artistId);
     },
 
     // 623/638/639 归并分派唯一实现（方案 §8.1：分派判定只经 G 一处，R 只持轮次行）：

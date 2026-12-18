@@ -16,6 +16,12 @@ test('527 顶栏打开右侧临时抽屉，黑名单和日志入口实际可用'
     await expect(drawer).toHaveClass(/v-navigation-drawer--right/);
     await expect(drawer).toHaveClass(/v-navigation-drawer--temporary/);
     await expect(drawer.getByTestId('settings-columns')).toHaveText(/自动（随窗口宽度）/);
+    const selected = drawer.getByTestId('settings-columns').locator('.v-select__selection');
+    expect(await selected.evaluate((label) => {
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      return range.getClientRects().length;
+    })).toBe(1);
     await expect(drawer.getByTestId('binding-pageInput.prev')).toBeVisible();
     await shot(testInfo, page, 'drawer');
     await page.keyboard.press('Escape');

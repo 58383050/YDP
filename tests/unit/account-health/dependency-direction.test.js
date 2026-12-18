@@ -15,6 +15,8 @@ const STREAM = 'src/server/artist-panel/stream.js';
 const MAIN = 'src/server/main.js';
 // B05 M3：装配段下沉后的第二组合根（只接线，不承载域语义；与 main.js 同属装配点）。
 const ROUTES = 'src/server/http/routes.js';
+// CLOSING-32：main.js 按域拆出的装配层（只接线、不承载域语义；同属组合根，见 §3.1）。
+const WIRING = 'src/server/wiring/';
 
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/');
 
@@ -77,8 +79,9 @@ test('第 3 项 account-health 只依赖 db / platform / 域内，不反向依�
 
 test('第 3 项 无反向依赖：library / artist-panel / identity / web 均不 import account-health', () => {
   for (const [f, deps] of graph) {
-    // 组合根 main.js 是唯一允许接线各域的装配点（§3.1），不属于上层域的反向依赖。
-    if (f.startsWith(HEALTH) || f === MAIN || f === ROUTES) continue;
+    // 组合根（main.js、http/routes.js、按域拆出的 wiring/*）是唯一允许接线各域的装配点（§3.1），
+    // 不属于上层域的反向依赖。
+    if (f.startsWith(HEALTH) || f === MAIN || f === ROUTES || f.startsWith(WIRING)) continue;
     for (const dep of deps) {
       assert.equal(dep.startsWith(HEALTH), false, `${f} 不得反向依赖 ${dep}`);
     }

@@ -7,8 +7,8 @@ import { createPriorityResolver } from '../../../src/server/platform/priority.js
 import { startApp } from './_app-process.mjs';
 
 const SAVED = '/api/settings/source-priorities';
-const BASE = { image: ['P', 'Y', 'D', 'X'], name: ['Y', 'D', 'P', 'X'], tag: ['Y', 'D', 'P', 'X'] };
-const X_NAME_FIRST = { ...BASE, name: ['X', 'Y', 'D', 'P'] };
+const BASE = { image: ['Y', 'P', 'D', 'G', 'R34', 'X'], name: ['Y', 'D', 'P', 'G', 'R34', 'X'], tag: ['Y', 'D', 'G', 'R34', 'P', 'X'] };
+const X_NAME_FIRST = { ...BASE, name: ['X', 'Y', 'D', 'P', 'G', 'R34'] };
 
 // 订阅真实进程的单条 SSE 流，只收名称序引起的 panel-changed。
 async function watchRenames(baseUrl) {
@@ -40,7 +40,7 @@ test('515 a save that renames artists publishes one panel notice; no rename or a
   db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
   const artists = ['one', 'two'].map((label) => {
     const id = repo.createArtist({ status: 'confirmed' });
-    applyArtistNames(repo, id, { y: `Y-${label}` });
+    applyArtistNames(repo, id, { d: `D-${label}` });
     repo.setSourceName(id, 'X', `X-${label}`);
     return id;
   });
@@ -49,7 +49,7 @@ test('515 a save that renames artists publishes one panel notice; no rename or a
   const renames = await watchRenames(baseUrl);
 
   // 只动图片序：名称不变，不发。
-  assert.equal(await save({ ...BASE, image: ['X', 'P', 'Y', 'D'] }), 200);
+  assert.equal(await save({ image: ['X', 'Y', 'P', 'D', 'G', 'R34'] }), 200);
   assert.equal(await renames(0), 0);
 
   // 名称重算与三序写入同一事务：后续写入失败则名称不变、不发。
@@ -57,7 +57,7 @@ test('515 a save that renames artists publishes one panel notice; no rename or a
     BEGIN SELECT RAISE(ABORT, 'rename failed'); END`);
   assert.equal(await save(X_NAME_FIRST), 500);
   db.exec('DROP TRIGGER reject_name');
-  assert.deepEqual(names(), ['Y-one', 'Y-two']);
+  assert.deepEqual(names(), ['D-one', 'D-two']);
   assert.deepEqual((await request('GET', SAVED)).body.name, BASE.name);
   assert.equal(await renames(0), 0);
 
@@ -72,7 +72,7 @@ test('515 a save that renames artists publishes one panel notice; no rename or a
 
   // 换回原序再改名一次：计数恰为 2，同时证明上一步静默时订阅仍然在收。
   assert.equal(await save(BASE), 200);
-  assert.deepEqual(names(), ['Y-one', 'Y-two']);
+  assert.deepEqual(names(), ['D-one', 'D-two']);
   assert.equal(await renames(2), 2);
 });
 
@@ -81,10 +81,10 @@ test('515 a same-name source switch is no rename on either entry; a real rename 
   const repo = createIdentityRepository(db);
   createPriorityResolver(db).registerNewSource('X');
   db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-  const seed = (y, x) => {
+  const seed = (danbooru, extra) => {
     const id = repo.createArtist({ status: 'confirmed' });
-    applyArtistNames(repo, id, { y });
-    repo.setSourceName(id, 'X', x);
+    applyArtistNames(repo, id, { d: danbooru });
+    repo.setSourceName(id, 'X', extra);
     return id;
   };
   // 两个入口：设置保存、偏好包应用（只覆盖来源排序）。
@@ -108,11 +108,11 @@ test('515 a same-name source switch is no rename on either entry; a real rename 
   assert.equal(await renames(0), 0);
   assert.equal(repo.currentName(same), 'Same');
 
-  const other = seed('Y-other', 'X-other');
+  const other = seed('D-other', 'X-other');
   await save(X_NAME_FIRST);
   assert.equal(repo.currentName(other), 'X-other');
   assert.equal(await renames(1), 1);
   await apply(BASE);
-  assert.equal(repo.currentName(other), 'Y-other');
+  assert.equal(repo.currentName(other), 'D-other');
   assert.equal(await renames(2), 2);
 });

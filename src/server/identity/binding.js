@@ -3,8 +3,9 @@
 // 所有写表调用都经 identity/repository.js；本文件是唯一的绑定写入实现点。
 import { badRequest } from '../errors.js';
 import { requireAccount, requireArtist, requireCandidate } from './account-guard.js';
-import { initializeStandardName, renamePlatformAccount } from './names.js';
+import { initializeStandardName, renamePlatformAccount, syncBoundName } from './names.js';
 import { detectConflicts } from './conflicts.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 // [选择] 强/弱证据阈值取内置最小可观测证据集（fill.json notes[3](3)）：
 // 只有平台主页互链类证据视为强证据，其余（名称相似、同名等）一律弱证据。
@@ -13,7 +14,8 @@ export const LOCAL_WORK_EVIDENCE = Object.freeze({
   verified: 'local_work_author',
   candidate: 'local_work_candidate',
 });
-const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link', LOCAL_WORK_EVIDENCE.verified]);
+export const EXACT_FOLDER = 'empty_folder_exact';
+const STRONG_EVIDENCE_KINDS = Object.freeze(['homepage_link', 'cross_link', LOCAL_WORK_EVIDENCE.verified, EXACT_FOLDER]);
 
 function classifyEvidence(evidence = []) {
   return evidence.some((item) => STRONG_EVIDENCE_KINDS.includes(item.kind)) ? 'strong' : 'weak';
@@ -92,7 +94,7 @@ function normalizeBindingInput({ artistId, platform, accountUid, displayName }) 
     artistId,
     platform,
     accountUid,
-    displayName: displayName === null || displayName === undefined ? '' : String(displayName),
+    displayName: String(displayName ?? '').trim() || (firstPartyOrigin(platform) ? accountUid : ''),
   };
 }
 
@@ -102,7 +104,7 @@ export function writeBinding(repo, input) {
   return repo.transaction(() => {
     const { artistId, platform, accountUid, displayName } = normalizeBindingInput(input);
     const { evidence = [], origin = 'manual' } = input;
-    const verifiedLocalWork = evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.verified);
+    const verifiedLocal = evidence.some(item => item.kind === LOCAL_WORK_EVIDENCE.verified || item.kind === EXACT_FOLDER);
     const manualConfirmation = {
       confirm: true,
       enrollStartup: evidence.some((item) => item.kind === LOCAL_WORK_EVIDENCE.candidate),
@@ -126,7 +128,8 @@ export function writeBinding(repo, input) {
       const fromArtistId = manual.artist_id;
       repo.addEvent('binding_reassigned', `account:${manual.id}`, `from:${fromArtistId} to:${artistId}`);
       repo.reassignAccount(manual.id, artistId, 'manual');
-      repo.setSourceName(artistId, platform, manual.display_name);
+      syncBoundName(repo, fromArtistId, platform);
+      syncBoundName(repo, artistId, platform);
       rebalanceArtist(repo, fromArtistId);
       afterBind(repo, artistId, manualConfirmation);
       return {
@@ -147,7 +150,8 @@ export function writeBinding(repo, input) {
       // 538：仅人工操作可改写既有绑定（人工覆盖自动）。
       const fromArtistId = auto.artist_id;
       repo.reassignAccount(auto.id, artistId, 'manual');
-      repo.setSourceName(artistId, platform, auto.display_name);
+      if (fromArtistId !== artistId) syncBoundName(repo, fromArtistId, platform);
+      syncBoundName(repo, artistId, platform);
       rebalanceArtist(repo, fromArtistId);
       afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${auto.id}`, 'manual_override');
@@ -160,14 +164,17 @@ export function writeBinding(repo, input) {
     }
 
     const accountId = repo.addAccount({ artistId, platform, accountUid, displayName, origin, evidence });
-    repo.setSourceName(artistId, platform, displayName);
+    if (evidence.some(item => item.kind === EXACT_FOLDER && item.wiki)) {
+      repo.setSourceName(artistId, 'ywiki', displayName);
+    }
+    syncBoundName(repo, artistId, platform);
     // 裁定五：写入完成即按本次键判定（addAccount 后、afterBind 之前），随响应返回。
     const keyConflicts = detectConflicts(repo, { platform, accountUid });
     if (origin === 'manual') {
       afterBind(repo, artistId, manualConfirmation);
       repo.addEvent('binding_confirmed', `account:${accountId}`, 'manual');
     } else {
-      afterBind(repo, artistId, { confirm: verifiedLocalWork, enrollStartup: verifiedLocalWork });
+      afterBind(repo, artistId, { confirm: verifiedLocal, enrollStartup: verifiedLocal });
       repo.addEvent('binding_auto', `account:${accountId}`, 'strong_evidence');
     }
     return { skipped: false, account: repo.getAccount(accountId), created: true, conflicts: keyConflicts };
@@ -192,7 +199,10 @@ export function mergeEvidence(...lists) {
       if (!merged.some((entry) => evidenceIdentity(entry) === evidenceIdentity(item))) merged.push(item);
     }
   }
-  return merged;
+  // 缺来源的线索不能指认本地作品。相同编号和链接已有完整记录时只留完整项，
+  // 不从目标 URL 推断本地平台，也不合并来自不同已知平台的作品。
+  return merged.filter((item) => item.kind !== LOCAL_WORK_EVIDENCE.candidate || item.source
+    || !merged.some((other) => other.source && other.workId === item.workId && other.url === item.url));
 }
 
 export function queueCandidate(repo, { artistId, platform, accountUid, displayName = '', evidence = [] }) {
@@ -204,7 +214,8 @@ export function queueCandidate(repo, { artistId, platform, accountUid, displayNa
   }
   const merged = mergeEvidence(existing.evidence, evidence);
   const name = displayName || existing.display_name;
-  const changed = merged.length !== existing.evidence.length || name !== existing.display_name;
+  const changed = merged.length !== existing.evidence.length || name !== existing.display_name
+    || merged.some((item, index) => item !== existing.evidence[index]);
   if (changed) repo.updateCandidate(existing.id, { displayName: name, evidence: merged });
   return { strength: classifyEvidence(merged), queued: true, candidateId: existing.id, changed };
 }
@@ -257,14 +268,15 @@ export function confirmCandidate(repo, candidateId) {
 }
 
 // 549：否认只清候选、不自动建新画师；独立建档由用户显式选择才发生。
-export function denyCandidate(repo, candidateId, { createIndependentArtist = false } = {}) {
+export function denyCandidate(repo, candidateId, { createIndependentArtist = false, targetArtistId, assignFiles } = {}) {
   return repo.transaction(() => {
     const candidate = requireCandidate(repo, candidateId);
     if (candidate.status !== 'pending') throw badRequest('candidate_not_pending');
     repo.setCandidateStatus(candidateId, 'denied');
     repo.addEvent('candidate_denied', `binding_candidate:${candidateId}`, '');
     if (!createIndependentArtist) return { denied: true, artistId: null };
-    const artistId = repo.createArtist({ selected: true });
+    const artistId = targetArtistId ?? repo.createArtist({ selected: true });
+    assignFiles?.(artistId, candidate);
     writeBinding(repo, {
       artistId,
       platform: candidate.platform,
@@ -273,6 +285,7 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
       evidence: candidate.evidence,
       origin: 'manual',
     });
+    initializeStandardName(repo, artistId);
     return { denied: true, artistId };
   });
 }
@@ -283,6 +296,7 @@ export function unbindAccount(repo, accountId) {
     const account = repo.getAccount(accountId);
     if (!account) return { removed: false, artistId: null };
     repo.deleteAccount(accountId);
+    syncBoundName(repo, account.artist_id, account.platform);
     const remaining = rebalanceArtist(repo, account.artist_id);
     repo.recordBindingRemoval(accountId, account.artist_id, account.platform);
     return {
@@ -310,6 +324,7 @@ export function archiveAccount(repo, accountId, { confirmed = false } = {}) {
     const account = requireAccount(repo, accountId);
     if (!confirmed) throw badRequest('archive_requires_confirmation');
     repo.updateAccount(accountId, { status: 'archived' });
+    syncBoundName(repo, account.artist_id, account.platform);
     rebalanceArtist(repo, account.artist_id);
     repo.addEvent('archive_confirmed', `account:${accountId}`, `artist:${account.artist_id}`);
     return {
@@ -324,6 +339,7 @@ export function restoreAccount(repo, accountId) {
   return repo.transaction(() => {
     const account = requireAccount(repo, accountId);
     repo.updateAccount(accountId, { status: 'active' });
+    syncBoundName(repo, account.artist_id, account.platform);
     repo.setAccountFirstFullDone(accountId, 0);
     rebalanceArtist(repo, account.artist_id, { restored: true });
     repo.addEvent('archive_restored', `account:${accountId}`, `artist:${account.artist_id}`);

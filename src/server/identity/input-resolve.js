@@ -5,11 +5,13 @@
 // 唯一画师＝明确证据（binding.js 已登记的 cross_link：作品/画师记录 → 画师的站点正向链接）；
 // 多个画师＝全部弱证据候选（进人工确认，不自动绑定）；无结果/非 2xx/挑战/网络失败＝不产候选。
 // 本文件不 import platform/adapters/*：来源实现只经 clientFor 注入，依赖方向仍是身份域 → 平台公开面。
+import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { badRequest } from '../errors.js';
 import { httpGet } from '../platform/http-get.js';
-import { parseHomepageUrl } from '../platform/profile.js';
-import { isPixivHost, workLinkOf } from '../platform/source-url.js';
-import { artistNamesFromTagMap } from './work-artist.js';
+import { homepageUrl, parseHomepageUrl } from '../platform/profile.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
+import { artistTagLinkOf, confirmedPixivWork, isPixivHost, pixivShortLinkOf, workLinkOf } from '../platform/source-url.js';
+import { artistNamesFromTagMap, danbooruArtistNames } from './work-artist.js';
 import { IDENTIFY_ID_TYPES, parseIdentifyId } from '../../shared/identify-id.js';
 
 const TRANSPORT_OUTCOMES = new Set(['timeout', 'connection', 'read_failed', 'wrong_endpoint']);
@@ -57,14 +59,16 @@ function clientOf(source, clientFor) {
   return typeof clientFor === 'function' ? clientFor(source) : null;
 }
 
-// 作品链接（含短链跳转后的可信终点）→ 既有作品作者查询；P 与 Y/D 分派只此一处。
-// 平台过滤与显式 accountUid 的候选筛选都收口在这里，两个 URL 入口共用（F-08）。
-async function resolveWork(work, clientFor, input, verification) {
-  if (input.platform !== undefined && work.source !== input.platform) return UNCERTAIN;
-  const client = clientOf(work.source, clientFor);
-  const result = await (work.source === 'P'
-    ? resolvePixivWork(work.workId, client, verification)
-    : resolveNamedWork(work.source, work.workId, client, verification));
+// 作品与标签链接共用平台和显式 accountUid 约束（F-08）。
+async function resolveReference({ source, workId, name }, clientFor, input, verification) {
+  if (input.platform !== undefined && source !== input.platform) return UNCERTAIN;
+  if (name === null) return UNCERTAIN;
+  const client = clientOf(source, clientFor);
+  let result;
+  if (firstPartyOrigin(source)) result = await resolveGalleryArtist(source, `id:${workId}`, client);
+  else if (name !== undefined) result = await resolveNamedArtist(source, name, client);
+  else if (source === 'P') result = await resolvePixivWork(workId, client, verification);
+  else result = await resolveNamedWork(source, workId, client, verification);
   if (input.accountUid === undefined || result.outcome !== 'ok') return result;
   const matched = result.candidates.filter(
     (candidate) => candidate.accountUid === String(input.accountUid),
@@ -72,22 +76,42 @@ async function resolveWork(work, clientFor, input, verification) {
   return matched.length > 0 ? { outcome: 'ok', candidates: matched } : UNCERTAIN;
 }
 
+async function resolveGalleryArtist(platform, tags, client) {
+  if (!client) return UNCERTAIN;
+  const result = await client.fetchPosts({ tags });
+  if (!result.ok) return { outcome: failureOutcome(result.outcome), candidates: [] };
+  const work = result.works[0];
+  if (!work || result.works.some(item => item.accountUid !== work.accountUid)) return UNCERTAIN;
+  const home = homepageUrl(platform, work.accountUid, client.origin);
+  return { outcome: 'ok', candidates: [candidate({ platform, accountUid: work.accountUid,
+    displayName: work.artistName, homepageUrl: home,
+    evidence: crossLink(tags.startsWith('id:') ? work.originUrl : home) })] };
+}
+
 // 主页输入：一次提交一次取页（C12）；失败如实返回 unreachable，不重试。
 // ok 只表示读完响应：404/403/challenge 不是可信终点，不得据此取身份（F-01）。
-async function resolveHomepage(input, { baseUrl, url, clientFor, fetchGet }) {
-  const submitted = parseHomepageUrl(url.href, baseUrl || url.origin);
+async function resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet }) {
+  if (submitted && firstPartyOrigin(submitted.platform)) {
+    if (input.platform !== undefined && input.platform !== submitted.platform) return UNCERTAIN;
+    if (input.accountUid !== undefined && String(input.accountUid) !== submitted.stableUid) return UNCERTAIN;
+    return resolveGalleryArtist(submitted.platform, submitted.stableUid, clientOf(submitted.platform, clientFor));
+  }
   const res = await fetchGet(url.href);
   if (!res.ok) return { outcome: 'unreachable', candidates: [] };
   if (res.status < 200 || res.status >= 300) return UNCERTAIN;
   if (res.headers?.cfMitigated === 'challenge') return UNCERTAIN;
+  const lead = submitted === null && pixivShortLinkOf(url.href);
+  if (lead) {
+    const work = confirmedPixivWork(lead, res.finalUrl);
+    return work ? resolveReference(work, clientFor, input) : UNCERTAIN;
+  }
   const parsed = parseHomepageUrl(res.finalUrl, baseUrl || url.origin);
-  // 短链（/i/<PID>）的终点是作品页：可信 2xx 终点已取得，按作品链接转入作者查询（F-01）。
   // 主页输入跳到作品页不是短链形态：入口约束（含显式 accountUid）不得被终点覆盖（F-08）。
   if (parsed === null) {
     if (submitted !== null) return UNCERTAIN;
     const work = workLinkOf(res.finalUrl);
     if (work === null) return UNCERTAIN;
-    return resolveWork(work, clientFor, input);
+    return resolveReference(work, clientFor, input);
   }
   if (input.platform !== undefined && parsed.platform !== input.platform) return UNCERTAIN;
   if (input.accountUid !== undefined && parsed.stableUid !== String(input.accountUid)) return UNCERTAIN;
@@ -185,6 +209,10 @@ async function resolvePixivWork(pid, client, verification) {
 async function resolvePixivUser(uid, client) {
   const confirmed = await confirmPixivUser(uid, client);
   if (confirmed.outcome !== 'ok') return { outcome: confirmed.outcome, candidates: [] };
+  // UID 已由站点画师接口核实为同一主体：该账号主页就是本次核对取得的页面。
+  // 与主页 URL 输入共用同一主页构造（P 的 /users/<uid>，非 Pixiv 注入地址走通用测试形态），
+  // 以 homepage_link 证据写入，面板只消费这一种已核实主页语义（seq 5/8/461/463/464）。
+  const page = homepageUrl('P', String(uid), client.origin);
   return {
     outcome: 'ok',
     candidates: [
@@ -192,7 +220,8 @@ async function resolvePixivUser(uid, client) {
         platform: 'P',
         accountUid: String(uid),
         displayName: confirmed.name,
-        evidence: crossLink(`${client.origin}/users/${uid}`),
+        homepageUrl: page,
+        evidence: [{ kind: 'homepage_link', url: page }],
       }),
     ],
   };
@@ -200,19 +229,21 @@ async function resolvePixivUser(uid, client) {
 
 // 名字 → 站点画师记录：按名字精确匹配（适配器保证），任一名字查不到即整体不确定，
 // 不拿已查到的那条冒充「唯一画师」。多个不同画师＝全部弱证据候选（人工确认）。
-function requestMetadata(verification, operation) {
-  return verification ? verification(operation) : operation();
+function requestMetadata(verification, operation, artistName) {
+  return verification ? verification(operation, artistName) : operation();
 }
 
 async function resolveNames({ platform, names, client, evidenceUrl, verification }) {
   if (names.length === 0) return UNCERTAIN;
   const found = new Map();
   let incomplete = null;
+  let onlyEmptyListings = true;
   for (const name of names) {
-    const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options));
+    const res = await requestMetadata(verification, (options) => client.fetchArtist(name, options), name);
     if (!res?.ok || !res.artist || (verification && !/^[1-9][0-9]*$/.test(res.artist.id))) {
       incomplete = failureOutcome(res?.outcome);
       if (!verification) return { outcome: incomplete, candidates: [] };
+      onlyEmptyListings &&= res?.emptyListing === true;
       continue;
     }
     found.set(String(res.artist.id), { uid: String(res.artist.id), name: String(res.artist.name) });
@@ -220,6 +251,7 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
   const artists = [...found.values()];
   return {
     outcome: incomplete ?? 'ok',
+    ...(incomplete && onlyEmptyListings && { missingTagsOnly: true }),
     ...(verification && { workUrl: evidenceUrl }),
     candidates: artists.map((artist) =>
       candidate({
@@ -236,7 +268,7 @@ async function resolveNames({ platform, names, client, evidenceUrl, verification
 // Y/D 作品号：Y 取 include_tags 标签类型表里的 artist 条目；D 取 tag_string_artist。
 async function resolveNamedWork(platform, workId, client, verification) {
   if (!client) return UNCERTAIN;
-  if (platform === 'Y') {
+  if (platform !== 'D') {
     const res = await requestMetadata(verification, (options) =>
       client.fetchPostTags({ id: workId, ...options, ...(verification && { verifyId: true }) }));
     if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
@@ -244,15 +276,17 @@ async function resolveNamedWork(platform, workId, client, verification) {
       platform,
       names: artistNamesFromTagMap(res.tags),
       client,
-      evidenceUrl: `${client.origin}/post/show/${workId}`,
+      evidenceUrl: galleryBooruOrigin(platform) ? galleryBooruUrl(platform, `id:${workId}`) : `${client.origin}/post/show/${workId}`,
       verification,
     });
-    return verification ? { ...found, work: res.work } : found;
+    return verification ? { ...found, work: res.work, credits: {
+      tags: res.orderedTags ?? Object.keys(res.tags ?? {}), types: res.tags,
+    } } : found;
   }
   const res = await requestMetadata(verification, (options) =>
     client.fetchPost(workId, verification ? { ...options, verifyId: true } : options));
   if (!res?.ok) return { outcome: failureOutcome(res?.outcome), candidates: [] };
-  const names = String(res.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
+  const names = danbooruArtistNames(res.work?.artistTag);
   const found = await resolveNames({
     platform,
     names,
@@ -260,13 +294,15 @@ async function resolveNamedWork(platform, workId, client, verification) {
     evidenceUrl: `${client.origin}/posts/${workId}`,
     verification,
   });
-  return verification ? { ...found, work: res.work } : found;
+  return verification ? { ...found, work: res.work, credits: {
+    tags: names, types: Object.fromEntries(names.map(name => [name, 'artist'])),
+  } } : found;
 }
 
 // Y/D 作者标签：按名字精确匹配画师记录；标签页是该站点的画师归属面。
-async function resolveNamedArtist(platform, name, client) {
+export async function resolveNamedArtist(platform, name, client) {
   if (!client) return UNCERTAIN;
-  const evidenceUrl = platform === 'Y'
+  const evidenceUrl = galleryBooruOrigin(platform) ? galleryBooruUrl(platform, name) : platform !== 'D'
     ? `${client.origin}/post?tags=${encodeURIComponent(name)}`
     : `${client.origin}/posts?tags=${encodeURIComponent(name)}`;
   return resolveNames({ platform, names: [name], client, evidenceUrl });
@@ -275,9 +311,13 @@ async function resolveNamedArtist(platform, name, client) {
 export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor, fetchGet = httpGet, verifyWork } = {}) {
   if (input.url !== undefined) {
     const url = asCandidateUrl(input.url);
-    const work = parseHomepageUrl(url.href, baseUrl || url.origin) === null ? workLinkOf(url.href) : null;
-    if (work !== null) return resolveWork(work, clientFor, input);
-    return resolveHomepage(input, { baseUrl, url, clientFor, fetchGet });
+    const submitted = parseHomepageUrl(url.href, baseUrl || url.origin);
+    if (submitted === null) {
+      const instance = clientFor?.moeSourceOf?.(url.origin);
+      const reference = artistTagLinkOf(url, instance) ?? workLinkOf(url.href, instance);
+      if (reference !== null) return resolveReference(reference, clientFor, input);
+    }
+    return resolveHomepage(input, { baseUrl, url, submitted, clientFor, fetchGet });
   }
   if (input.text !== undefined) {
     const id = parseIdentifyId(singleString(input.text, 'identify_input_required'));
@@ -288,7 +328,7 @@ export async function resolveIdentifyInput(input = {}, { baseUrl = '', clientFor
     if (input[key] === undefined) continue;
     const id = singleString(input[key], `${key}_required`);
     if (kind === 'account') return resolvePixivUser(id, clientOf(source, clientFor));
-    return resolveWork({ source, workId: id }, clientFor, input, verifyWork);
+    return resolveReference({ source, workId: id }, clientFor, input, verifyWork);
   }
   if (input.yTag !== undefined) return resolveNamedArtist('Y', singleString(input.yTag, 'y_tag_required'), clientOf('Y', clientFor));
   if (input.dTag !== undefined) return resolveNamedArtist('D', singleString(input.dTag, 'd_tag_required'), clientOf('D', clientFor));

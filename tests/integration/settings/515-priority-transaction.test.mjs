@@ -4,7 +4,7 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { startPriorityServer } from './_priority-server.mjs';
 
-test('515 rejects before writing, rolls back a write failure, then commits all three independent orders', (t) => {
+test('515 rejects before writing, rolls back a write failure, then commits editable orders with derived tags', (t) => {
   const db = openDatabase(':memory:');
   t.after(() => db.close());
   migrate(db);
@@ -13,7 +13,7 @@ test('515 rejects before writing, rolls back a write failure, then commits all t
   priority.registerNewSource('Z');
   db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
   const draft = {
-    image: ['X', 'P', 'Y', 'D', 'Z'],
+    image: ['X', 'Y', 'P', 'D', 'Z'],
     name: ['Y', 'X', 'D', 'P', 'Z'],
     tag: ['Y', 'D', 'X', 'P', 'Z'],
   };
@@ -27,11 +27,11 @@ test('515 rejects before writing, rolls back a write failure, then commits all t
     assert.throws(() => priority.reorderAll(invalid), { status: 400 });
     assert.deepEqual(read(), before);
   }
-  db.exec(`CREATE TRIGGER reject_tag BEFORE UPDATE ON source_priority
-    WHEN NEW.dimension = 'tag' BEGIN SELECT RAISE(ABORT, 'tag write failed'); END`);
-  assert.throws(() => priority.reorderAll(draft), /tag write failed/);
+  db.exec(`CREATE TRIGGER reject_name BEFORE UPDATE ON source_priority
+    WHEN NEW.dimension = 'name' BEGIN SELECT RAISE(ABORT, 'name write failed'); END`);
+  assert.throws(() => priority.reorderAll(draft), /name write failed/);
   assert.deepEqual(read(), before);
-  db.exec('DROP TRIGGER reject_tag');
+  db.exec('DROP TRIGGER reject_name');
   assert.deepEqual(priority.reorderAll(draft), draft);
   assert.deepEqual(read(), draft);
 });

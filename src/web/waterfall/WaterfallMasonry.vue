@@ -21,6 +21,7 @@
         :angle="angleOf(entry.card)"
         :eager="entry.inViewport"
         :show-resolution="showResolution"
+        :thumb-sample="thumbSample"
         @ctx="$emit('ctx', $event, entry.card)"
         @open="$emit('open', entry.card)"
         @download="$emit('download', $event)"
@@ -47,6 +48,7 @@ export default {
     layoutMode: { type: String, default: 'masonry' },
     justifiedBaseWidth: Number,
     showResolution: Boolean,
+    thumbSample: Boolean,
   },
   data() {
     return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };
@@ -81,11 +83,12 @@ export default {
         '--wf-mask-light': WF.maskBackgroundLight,
         '--wf-mask-text': WF.maskTextColor,
         '--wf-status-success': WF.statusSuccess,
+        '--wf-status-exists': WF.statusExists,
+        '--wf-status-inactive': WF.statusInactive,
         '--wf-status-failure': WF.statusFailure,
         '--wf-status-pending': WF.statusPending,
         '--wf-status-text': WF.statusText,
         '--wf-pill-radius': `${tokens.layout.pillRadiusPx}px`,
-        '--wf-download-tier-text': tokens.colors.light.text,
       };
     },
     // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），

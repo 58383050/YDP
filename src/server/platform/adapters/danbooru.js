@@ -2,11 +2,13 @@
 // GET /artists.json?search[name]= → 画师。认证失败 401 与限流 429 同一路径注入与分类。
 // tag_string 单源落地不合并（611 口径由 metadata 域保证）；source 原文入 origin_url（含页形态不转写）。
 
-import { httpGet } from '../http-get.js';
+import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
-import { externalLinksOfHtml, recordUrlsOf } from '../artist-record-links.js';
-import { workIdOf } from './booru-work-id.js';
+import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
+import { postFamily, workIdOf } from './booru-work-id.js';
+import { artistLookup, artistRecord } from './booru-artist.js';
+import { booruArtistUrl } from '../profile.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
 
@@ -26,14 +28,15 @@ function postTagFacts(post) {
     ['character', splitTags(post.tag_string_character)],
     ['general', splitTags(post.tag_string_general)],
     ['general', splitTags(post.tag_string_meta)],
+    ['circle', splitTags(post.tag_string_circle)],
   ];
   const entries = categories.flatMap(([type, names]) => names.map((name) => [name, type]));
   return { artistTag, tags, ...(entries.length ? { tagTypes: Object.fromEntries(entries) } : {}) };
 }
 
-export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {}) {
+export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, gallery, request = galleryGet } = {}) {
   async function getJson(path, egress) {
-    const res = await httpGet(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
+    const res = await request(`${origin}${path}`, { timeoutMs: 10000, headers, egress });
     const outcome = outcomeFromResponse(res);
     if (outcome !== 'ok') return { ok: false, outcome, retryAfter: res.headers.retryAfter };
     try {
@@ -58,11 +61,13 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
       }
       if (tags) q.set('tags', tags);
       q.set('limit', String(limit));
+      const fromGallery = gallery && !/^pixiv:\d+$/.test(tags) && (fullCatalog || /^id:\d+$/.test(tags));
       const list = [];
       let boundary = Infinity;
       for (;;) {
-        const res = await getJson(`/posts.json?${q}`, egress);
-        if (!res.ok) return { ok: false, outcome: res.outcome, works: [] };
+        const res = fromGallery ? await gallery(tags, egress) : await getJson(`/posts.json?${q}`, egress);
+
+        if (!res.ok) return { ok: false, outcome: res.outcome, ...(res.retryAfter && { retryAfter: res.retryAfter }), works: [] };
         if (!Array.isArray(res.body)) return { ok: false, outcome: 'read_failed', works: [] };
         // 135：目录页任一条目没有正整数作品 id＝本轮无法证明目录已取全，不得写库或报遍历结束。
         for (const post of res.body) {
@@ -72,7 +77,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
           if (fullCatalog && sourcePid === null) return { ok: false, outcome: 'read_failed', works: [] };
           list.push({ post, sourcePid });
         }
-        if (!fullCatalog || res.body.length < limit) break;
+        if (fromGallery || !fullCatalog || res.body.length < limit) break;
         // Danbooru's before-ID cursor avoids the numbered-page limit.
         // 正整数身份已由上一段逐条保证，这里只判分页游标必须严格变小。
         const oldest = Number(list.at(-1).sourcePid);
@@ -85,10 +90,14 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         outcome: 'ok',
         works: list.map(({ post, sourcePid }) => ({
           sourcePid: sourcePid ?? '',
+          ...postFamily(post),
           ...postTagFacts(post),
           contentKey: post.md5 ?? null,
           originUrl: post.source ?? null,
+          previewUrl: post.preview_file_url ?? null,
+          sampleUrl: post.large_file_url ?? null,
           fileUrl: post.file_url ?? null,
+          galleryName: post.galleryName,
           fileSize: post.file_size ?? null,
           width: post.image_width ?? null,
           height: post.image_height ?? null,
@@ -106,17 +115,14 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         outcome: res.outcome,
         work: {
           artistTag: typeof post.tag_string_artist === 'string' ? post.tag_string_artist.trim() : '',
-          ...(verifyId && { originUrl: post.source ?? null }),
+          ...(verifyId && { originUrl: post.source ?? null, contentKey: post.md5 ?? null }),
         },
       };
     },
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);
       if (!res.ok) return { ...res, artist: null };
-      // R-07：按名字查询必须精确匹配，近似名不得取首条；查无＝ok:true + artist:null。
-      const rows = Array.isArray(res.body) ? res.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      return { ok: true, outcome: res.outcome, artist: row ? { id: String(row.id), name: row.name } : null };
+      return artistLookup(res, name);
     },
     // Artist record urls plus the artist wiki page links (artist page is the fallback when
     // the wiki entry is absent). Pixiv interpretation stays in identity/artist-links.js.
@@ -125,17 +131,16 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         return { ok: false, outcome: 'missing_name', urls: [], wikiUrls: [] };
       }
       const record = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);
-      const rows = record.ok && Array.isArray(record.body) ? record.body : [];
-      const row = rows.find((candidate) => candidate && String(candidate.name) === String(name));
-      // A same-name row with another id is a different artist: neither its record urls nor
-      // the wiki page keyed by that shared name belong to this record.
-      const own = !(row && id != null && String(row.id) !== String(id));
-      const urls = row && own ? recordUrlsOf(row.urls ?? row.url_string) : [];
+      const { row, recordId, own } = artistRecord(record, name, id);
+      if (!recordId) {
+        return { ok: record.ok, outcome: record.outcome, retryAfter: record.retryAfter, urls: [], wikiUrls: [] };
+      }
+      const links = row && own ? artistRecordUrls(row) : { urls: [] };
       let wikiUrls = [];
       let wikiOutcome = null;
       let pageOutcome = null;
       let wikiRetryAfter;
-      if (id == null || own) {
+      if (own) {
         const wiki = await httpGet(`${origin}/wiki_pages/${encodeURIComponent(name.replace(/ /g, '_'))}`, {
           timeoutMs: 10000, headers, egress,
         });
@@ -143,8 +148,8 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         wikiRetryAfter = wiki.headers?.retryAfter;
         if (wikiOutcome === 'ok') wikiUrls = externalLinksOfHtml(wiki.body);
       }
-      if (wikiOutcome !== 'ok' && id != null) {
-        const artistPage = await httpGet(`${origin}/artists/${encodeURIComponent(id)}`, {
+      if (wikiOutcome !== 'ok') {
+        const artistPage = await httpGet(booruArtistUrl('D', recordId, origin), {
           timeoutMs: 10000, headers, egress,
         });
         pageOutcome = outcomeFromResponse(artistPage);
@@ -156,7 +161,8 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers } = {})
         // The wiki failure stays a fact even when the artist page supplied the links.
         outcome: record.ok ? (wikiOutcome === 'ok' || pageOutcome === 'ok' ? 'ok' : wikiOutcome ?? pageOutcome) : record.outcome,
         retryAfter: record.retryAfter ?? wikiRetryAfter,
-        urls,
+        recordId,
+        ...links,
         wikiUrls,
         wikiOutcome,
         pageOutcome,

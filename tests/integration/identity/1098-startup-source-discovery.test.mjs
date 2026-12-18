@@ -133,7 +133,7 @@ test('1098 F-01 D/Y discover with their own ports and no Pixiv qualification', a
   }, { noPixiv: true, wait: async () => assert.fail('D/Y entered retry without Pixiv') });
   const { d, y } = await f.seed({ d: { 'D_51 d.jpg': A }, y: { 'yande.re 52 y.jpg': B } });
   await f.run();
-  assert.deepEqual(f.egress, [['D', 7907], ['D', 7907], ['Y', 8377], ['Y', 8377]]);
+  assert.deepEqual(f.egress.toSorted(), [['D', 7907], ['D', 7907], ['Y', 8377], ['Y', 8377]]);
   assert.equal(f.poolCalls.length, 0);
   assert.deepEqual([f.repo.getArtist(d).status, f.repo.getArtist(y).status], ['confirmed', 'confirmed']);
 });

@@ -39,10 +39,12 @@ export function createSimilarityDomain({
       factsOf: coverProvider.factsOf,
     });
     const admission = createSimilarityAdmission({
+      listSelection,
       executor,
       // 候选识别走已准入公开读面（瀑布流页身份模块导出）；作品归属直接取抓取域归属读面
       // （不经瀑布流转发）；封面字节与优先级仍归 @B06 供货。
       admittedPagesOf: waterfallFoundation.repository.admittedPagesOf,
+      scanAdmittedPages: waterfallFoundation.repository.scanAdmittedPages,
       artistOf: crawlRepo.artistOfWork,
       coverOf: coverProvider.coverOf,
     });

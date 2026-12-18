@@ -18,25 +18,12 @@
     <div class="other-sources__body" data-testid="other-sources-body">
       <div v-for="source in sources" :key="source.platform" class="other-sources__source" data-testid="other-source">
         <div class="other-sources__platform">{{ source.platform }}</div>
-        <div class="other-sources__accounts">
-          <template v-for="account in source.accounts">
-            <a
-              v-if="account.homepageUrl"
-              :key="account.id"
-              class="other-sources__account"
-              :href="account.homepageUrl"
-              :title="account.displayName || account.accountUid"
-              data-testid="other-source-account"
-            >{{ labelOf(source, account) }}</a>
-            <span
-              v-else
-              :key="account.id"
-              class="other-sources__account other-sources__account--plain"
-              :title="account.displayName || account.accountUid"
-              data-testid="other-source-account"
-            >{{ labelOf(source, account) }}</span>
-          </template>
-        </div>
+        <!-- G-CAND-486/487/521：浮层账号与主行共用同一账号按钮组件——停用隐藏（G152）、故障标记、
+             右键人工处理、真实主页链接与多账号编号全部同源，不在浮层另写一套显示规则。 -->
+        <SourceButtons
+          mode="row"
+          :accounts="source.accounts"
+        />
       </div>
     </div>
   </div>
@@ -44,27 +31,20 @@
 
 <script>
 import tokens from '../shell/tokens.json';
-import { sourceLabels } from './SourceButtons.vue';
+import SourceButtons from './SourceButtons.vue';
 
 const MARGIN = tokens.otherSources.maxHeightMarginPx;
 
 export default {
   name: 'OtherSourcesPopover',
+  components: { SourceButtons },
   props: {
-    // [{ platform, accounts: [{ id, accountUid, displayName, homepageUrl? }] }]——只来自本地记录。
+    // [{ platform, accounts: [{ id, accountUid, displayName, homepageUrl?, health }] }]——只来自本地记录。
     sources: { type: Array, default: () => [] },
     // 触发入口的实时视口矩形（ArtistPanel 在打开、列表滚动、窗口变化时重算）。
     anchor: { type: Object, required: true },
   },
   computed: {
-    labels() {
-      const all = [];
-      for (const source of this.sources) {
-        const map = sourceLabels(source.accounts.map((a) => ({ id: a.id, platform: source.platform })));
-        for (const account of source.accounts) all.push([`${source.platform}:${account.id}`, map.get(account.id)]);
-      }
-      return new Map(all);
-    },
     available() {
       const viewport = window.innerHeight;
       // [选择] 上限＝当前视口可用高度减必要可点击安全边距；不凭空指定固定 px 上限。
@@ -91,11 +71,6 @@ export default {
         '--os-bg': tokens.colors.light.background,
         '--os-radius': `${tokens.layout.radiusPx}px`,
       };
-    },
-  },
-  methods: {
-    labelOf(source, account) {
-      return this.labels.get(`${source.platform}:${account.id}`);
     },
   },
 };
@@ -145,20 +120,5 @@ export default {
 }
 .other-sources__platform {
   opacity: 0.7;
-}
-.other-sources__accounts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ap-gap);
-}
-.other-sources__account {
-  padding: 2px 8px;
-  color: inherit;
-  border: 1px solid var(--os-border);
-  border-radius: var(--os-radius);
-  text-decoration: none;
-}
-.other-sources__account--plain {
-  cursor: default;
 }
 </style>

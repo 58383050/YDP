@@ -1,10 +1,26 @@
 // B06 M3（740/743/746/748/750）：普通封面读取、视口排程与按画师清理的同源 /api/cover 封装。
 import { publishCoverEvent } from '../shell/cover-events.js';
+import { hdUrlOf } from './preview-model.js';
 
-export async function fetchCoverBlob(card) {
-  const qs = card?.pageKey ? `?pageKey=${encodeURIComponent(card.pageKey)}` : '';
+// @state-holder 只借用卡片持有的 URL，随卡片更换和销毁解除关联。
+const visibleCovers = new WeakMap();
+
+export function bindCover(card, url) {
+  if (url) visibleCovers.set(card, url);
+  else visibleCovers.delete(card);
+}
+
+export function coverUrlOf(card) {
+  return visibleCovers.get(card);
+}
+
+export async function fetchCoverBlob(card, { sample = true } = {}) {
+  const params = new URLSearchParams();
+  if (card?.pageKey) params.set('pageKey', card.pageKey);
+  if (!sample) params.set('variant', 'thumb');
+  const qs = params.toString();
   try {
-    const res = await fetch(`/api/cover/${card.workId}${qs}`);
+    const res = await fetch(card.localOriginal ? hdUrlOf(card) : `/api/cover/${card.workId}${qs === '' ? '' : `?${qs}`}`);
     if (!res.ok) return null;
     const blob = await res.blob();
     return blob.size > 0 ? blob : null;
@@ -31,7 +47,12 @@ export function createCoverScheduler({ viewIdOf, send = scheduleCovers }) {
         scheduledViewId = viewId;
         return send({ ...groups, viewId });
       }
-      return send({ visible: groups.visible, imminent: groups.imminent, rest: [] });
+      return send({
+        visible: groups.visible,
+        imminent: groups.imminent,
+        rest: [],
+        ...(groups.variant ? { variant: groups.variant } : {}),
+      });
     },
   };
 }

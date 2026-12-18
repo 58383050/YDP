@@ -33,19 +33,30 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   const presence = createPresence({ repo, pathConfig, fsOps });
   // Rescans requested during startup run in order and each observes the current root.
   let scanQueue = Promise.resolve();
-  function rescan() {
-    const pending = scanQueue.then(async () => ({
-      scan: await scanner.scan(),
-      presence: await presence.verifyPresence(),
-    }));
+  function enqueueScan({ onIndexed, startup = false } = {}) {
+    const pending = scanQueue.then(async () => {
+      const deferred = onIndexed && new Map();
+      const scan = await scanner.scan(deferred, startup);
+      if (deferred && !scan.frozen) {
+        console.log('library startup scan checking presence', deferred.size);
+        await presence.verifyPresence();
+        const imported = new Set(scan.updated);
+        await onIndexed(async (relPath, contentKey) => {
+          const verify = deferred.get(relPath);
+          if (!verify) return imported.has(relPath) ? contentKey : undefined;
+          deferred.delete(relPath);
+          return verify();
+        });
+      }
+      return { scan, presence: await presence.verifyPresence() };
+    });
     scanQueue = pending.catch(() => {});
     return pending;
   }
-  // 当前图库根下某原图的旋转记录角度（根随迁移切换，故每次现取）。
+  const rescan = () => enqueueScan();
   const rotationAngleOf = (relPath) => readRotationAngle(path.join(pathConfig.root(), relPath));
-  // R-27 / 585：启动后同步目录和文件，再核查存在性，供画师反查取样。
-  const verifyAtStartup = () =>
-    rescan().catch((err) => console.error('library startup scan failed', err));
+  const verifyAtStartup = (onIndexed) =>
+    enqueueScan({ onIndexed, startup: true }).catch((err) => console.error('library startup scan failed', err));
   return {
     repo, pathConfig, renamer, presence, removal, repairApproval, download, rescan,
     rotationAngleOf, verifyAtStartup,

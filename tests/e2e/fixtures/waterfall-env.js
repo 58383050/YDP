@@ -98,15 +98,14 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     fetchPosts: async () => ({ ok: false, outcome: 'connection', works: [] }),
     fetchIllustPages: async () => ({ ok: false, outcome: 'connection', pages: [] }),
   });
-  const previewCache = createPreviewCache({
-    fetchPreview: createHdFetcher({
+  const { fetchPreview } = createHdFetcher({
       factsOf: waterfallDomain.repository.previewFacts,
       priority: createPriorityResolver(db),
       clients: offlineClients,
       session: usableSession,
       readBytes: (relPath) => fs.readFileSync(path.join(libRoot, relPath)),
-    }).fetchPreview,
   });
+  const previewCache = createPreviewCache({ fetchPreview });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
     ...createLibraryRoutes({ services: library }),
@@ -115,13 +114,11 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     ...createIdentityRoutes({ repo: identityRepo }),
     ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
     ...createPanelRoutes({
-      repo: identityRepo, health: health.repo, stream,
-      societies: createSocietyServices(identityRepo), crawlOf: createArtistCrawlRead(db),
+      repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo),
+      readCrawl: () => createArtistCrawlRead(db),
       artistIdsForWork: libraryRepo.artistIdsForWork,
-      folderPathOf(artistId) {
-        const folder = libraryRepo.getFolder(artistId);
-        return folder === null ? null : reveal.absolutePathOf(folder.rel_path);
-      },
+      platformBaseUrl: identifyBaseUrl,
+      folderPaths: () => new Map(libraryRepo.listFolders().map(row => [row.artist_id, reveal.absolutePathOf(row.rel_path)])),
     }),
     ...createCrawlRoutes({
       observer: createPortObserver({ repository: crawlRepo, pool: createPortPool(), clock }),
@@ -138,7 +135,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       },
       viewItemsOf: () => [],
     }),
-    ...createPreviewRoutes({ cache: previewCache }),
+    ...createPreviewRoutes({ cache: previewCache, fetchPreview }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
   const port = await listenFree(server);

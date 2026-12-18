@@ -1,23 +1,59 @@
 // 画师命名与别名：标准名解析、平台名保留、改名、检索、证伪（541/550/562/563/564/72）。
 // 只经 identity/repository.js 写表；本文件不做绑定判定。
 import { requireAccount, requireName } from './account-guard.js';
-import { baseOrder } from '../platform/priority.js';
+import { nameKeys, defaultArtistSources } from './source-names.js';
+import { artistSites } from '../platform/artist-sites.js';
 
-const nameKeys = (order) => ['ywiki', ...order.map((source) => source.toLowerCase())];
+// 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
+const RENAME_EVENT = 'artist_renamed';
 
 // 562：YWiki 最新画师名第一优先；541/515：缺失时按名称来源序回退（未调序时即 Y>D>P）。
-export function resolveStandardName(names = {}, order = baseOrder('name')) {
+export function resolveStandardName(names = {}, order = defaultArtistSources) {
   for (const key of nameKeys(order)) {
     if (names[key]) return { name: names[key], source: key };
   }
   return { name: null, source: null };
 }
 
+export function folderChoice(names) {
+  return resolveStandardName(names, artistSites(Object.keys(names).map(key => key.toUpperCase())));
+}
+
+export function archiveArtistName(repo, artistId) {
+  return folderChoice(repo.currentSourceNames(artistId)).name ?? repo.currentName(artistId);
+}
+
+// 只补展示读值，不重算或写回 current。缺来源记录的历史绑定可从账号显示名补齐。
+export function artistDisplayName(repo, artistId, accounts) {
+  const current = repo.currentName(artistId);
+  if (current?.trim()) return current;
+  const names = repo.currentSourceNames(artistId);
+  for (const { platform, display_name } of accounts ?? repo.listAccounts(artistId)) {
+    if (display_name?.trim()) names[platform.toLowerCase()] ||= display_name;
+  }
+  return resolveStandardName(names, repo.nameSourceOrder()).name;
+}
+
 // R4SR-02：apply / rename 共用的唯一权威重算；读唯一权威 currentSourceNames()。
-function recomputeStandardName(repo, artistId) {
+export function recomputeStandardName(repo, artistId) {
   const standard = resolveStandardName(repo.currentSourceNames(artistId), repo.nameSourceOrder());
   if (standard.name) repo.setCurrentName(artistId, standard.name, standard.source);
   return standard;
+}
+
+export function syncBoundName(repo, artistId, platform) {
+  const accounts = repo.listAccounts(artistId).filter(account => account.platform === platform && account.status !== 'archived');
+  const next = accounts.findLast(account => account.display_name.trim());
+  const previous = platform === 'D' && repo.currentSourceNames(artistId);
+  repo.setSourceName(artistId, platform, next?.display_name ?? null);
+  if (platform === 'Y') {
+    if (!accounts.length) repo.setSourceName(artistId, 'ywiki', null);
+    recomputeStandardName(repo, artistId);
+  } else if (previous && !previous.y && [null, previous.p, previous.d].includes(repo.currentName(artistId))) {
+    recomputeStandardName(repo, artistId);
+  } else if (platform !== 'P' && platform !== 'D' && repo.nameSourceOrder().includes(platform)) {
+    initializeStandardName(repo, artistId);
+  }
 }
 
 export function initializeStandardName(repo, artistId) {
@@ -66,9 +102,15 @@ export function applyArtistNames(repo, artistId, sources = {}) {
 }
 
 // 563：改名后旧名转曾用名，仍可检索；不新建画师记录。
+// 26/72：改离的旧标准名同时落一条带时间的改名审计（既有 identity_event 表，不新建表、不建第二套历史）——
+// 名称历史的时间只来自持久审计，不由前端或展示层补时间。
 export function renameArtist(repo, artistId, newName, { source = 'manual' } = {}) {
   return repo.transaction(() => {
+    const before = repo.currentName(artistId);
     repo.setCurrentName(artistId, newName, source);
+    if (before !== null && before !== newName) {
+      repo.addEvent(RENAME_EVENT, `artist:${artistId}`, before);
+    }
     return repo.currentName(artistId);
   });
 }
@@ -120,16 +162,39 @@ export function restoreAlias(repo, nameId) {
 }
 
 // 564：悬停显示全部曾用名与其他平台名；曾用名取自别名表，平台名取自绑定表；空值不入结果。
-export function hoverNames(repo, artistId) {
-  const formerNames = repo
-    .listNames(artistId)
-    .filter((n) => n.kind === 'former' && !n.is_falsified)
-    .map((n) => n.name);
+export function hoverNames(repo, artistId, accounts = repo.listAccounts(artistId)) {
+  const active = repo.listNames(artistId).filter(n => !n.is_falsified);
+  const formerNames = active.filter(n => n.kind === 'former').map(n => n.name);
+  const aliases = active.filter(n => n.kind === 'alias').map(n => n.name);
   const platformNames = [];
-  for (const account of repo.listAccounts(artistId)) {
+  for (const account of accounts) {
     if (account.display_name && !platformNames.includes(account.display_name)) {
       platformNames.push(account.display_name);
     }
   }
-  return { formerNames, platformNames };
+  return { formerNames, aliases: aliases.filter(name => !platformNames.includes(name)), platformNames };
+}
+
+// 26/72：名称历史读面（曾用名＋别名），带持久改名时间与证伪状态。
+// 时间只来自 identity_event 的改名审计（同一事件行既记「改离的名字」又带 at）；
+// 没有改名审计的别名行时间为 null——未知就是未知，不补造。
+// 证伪状态只有一处事实（artist_name.is_falsified）：本读面按该列投影，供人工入口选择
+// 「证伪 / 撤销证伪」的准确目标；不在别处另存一份。
+// 悬停展示不使用本函数（G-CAND-31 限定悬停仅显示已知其他名称，不带时间）。
+export function nameHistory(repo, artistId) {
+  const renamedAt = new Map();
+  for (const event of repo.listEvents(RENAME_EVENT)) {
+    if (event.subject !== `artist:${artistId}`) continue;
+    if (!renamedAt.has(event.detail)) renamedAt.set(event.detail, event.at);
+  }
+  return repo
+    .listNames(artistId)
+    .filter((row) => row.kind !== 'current')
+    .map((row) => ({
+      id: row.id,
+      name: row.name,
+      kind: row.kind,
+      at: renamedAt.get(row.name) ?? null,
+      isFalsified: row.is_falsified === 1,
+    }));
 }

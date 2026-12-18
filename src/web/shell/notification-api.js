@@ -1,3 +1,4 @@
+import { localReadOptions } from './local-read.js';
 // F13 通知面请求封装（seq 1045/1046/1055）：读面在通知域；人工决定一律走身份域既有端点。
 // 失败一律 throw 明示，不排队、不重放；fetch 首参为 '/api/…' 字面量（同源出网守卫要求）。
 async function readOk(res) {
@@ -17,7 +18,7 @@ const jsonInit = (method, body) => ({
   body: JSON.stringify(body),
 });
 
-export const fetchNotifications = () => fetch('/api/notifications').then(readOk);
+export const fetchNotifications = () => fetch('/api/notifications', localReadOptions()).then(readOk);
 export const fetchPendingArchives = () => fetch('/api/notifications/pending-archives').then(readOk);
 
 // seq 1045：归档必须带显式确认；不归档＝既有「恢复」。

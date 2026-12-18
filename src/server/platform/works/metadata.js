@@ -8,27 +8,62 @@
 
 import { withTransaction } from '../../db.js';
 import { createAdmission } from './admission.js';
+import { createVersions } from './versions.js';
 import { createPriorityResolver } from '../priority.js';
 
-export function createVisitAdmission(db, { now } = {}) {
+// 与新访问使用同一证据入口。仅检查本地已有分类，不发起站点回访。
+export function indexStoredCircles(db, onTags) {
+  const metadata = createMetadata(db);
+  const rows = db.prepare(`SELECT m.work_id, s.source, s.source_pid AS sourcePid
+    FROM work_meta m JOIN work_source s ON s.work_id=m.work_id AND s.source=m.meta_source
+    WHERE instr(m.tags_json, '"circle"') > 0`).all();
+  withTransaction(db, () => {
+    for (const row of rows) {
+      const { tags, types } = metadata.tagFactsOf(row.work_id);
+      onTags({ ...row, tags, tagTypes: types });
+    }
+  });
+}
+
+export function createVisitAdmission(db, { now, onTags } = {}) {
+  const versions = createVersions(db);
   const { admitSourceRecord } = createAdmission(db);
   const { applyTagsFromVisit } = createMetadata(db, { priority: createPriorityResolver(db), now });
 
+  function visit(record, options) {
+    const result = admitSourceRecord(record, options);
+    if (record.tags !== undefined) {
+      onTags?.(record);
+      applyTagsFromVisit({ workId: result.workId, source: record.source, tags: record.tags, tagTypes: record.tagTypes });
+    }
+    return result;
+  }
+
   return {
     admitSourceRecord(record, options) {
-      if (record.tags === undefined) return admitSourceRecord(record, options);
       return withTransaction(db, () => {
-        const result = admitSourceRecord(record, options);
-        applyTagsFromVisit({
-          workId: result.workId,
-          source: record.source,
-          tags: record.tags,
-          tagTypes: record.tagTypes,
-        });
+        const result = visit(record, options);
+        for (const post of record.linkedPosts ?? []) visit(post, options);
+        if (record.source === 'Y' || record.source === 'D') {
+          const current = versions.versionRows(result.workId).findLast(row =>
+            row.source === record.source && row.sourcePid === record.sourcePid);
+          if (current.pageKey != null) result.pageKey = current.pageKey;
+        }
         return result;
       });
     },
   };
+}
+
+// 分档时按本站作品号读本站标签，连同原始回链供本地异站文件核对。
+export function taggedSources(db, source, tag) {
+  const metadata = createMetadata(db);
+  const rows = db.prepare(`SELECT s.source_pid, s.origin_url, s.work_id
+    FROM work_meta m JOIN work_source s USING(work_id)
+    WHERE m.meta_source = ? AND s.source = m.meta_source AND instr(m.tags_json, json_quote(?)) > 0`);
+  return rows.all(source, tag).map(row => ({
+    id: row.source_pid, origin: row.origin_url, ...metadata.tagFactsOf(row.work_id),
+  }));
 }
 
 export function createMetadata(db, { priority, now = Date.now } = {}) {
@@ -52,8 +87,10 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
   }
 
   // 标签与分类同源（work_meta 单一列），一次读取同时投影名字数组与名字→类型。
-  function tagFactsOf(workId) {
-    return parseTags(getMeta(workId)?.tags_json);
+  function tagFactsOf(workId, { withSource = false } = {}) {
+    const meta = getMeta(workId);
+    const facts = parseTags(meta?.tags_json);
+    return withSource ? { source: meta?.meta_source, ...facts } : facts;
   }
 
   // 对外投影：标签只以数组出料，存储列名与序列化方式留在本域内。
@@ -65,9 +102,10 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return withTransaction(db, () => {
       const existing = getMeta(workId);
       const types = {};
-      if (tags !== undefined && tagTypes && typeof tagTypes === 'object') {
+      const classes = tagTypes ?? (existing?.meta_source === source ? parseTags(existing.tags_json).types : null);
+      if (tags !== undefined && classes) {
         for (const tag of tags) {
-          if (typeof tagTypes[tag] === 'string' && tagTypes[tag] !== '') types[tag] = tagTypes[tag];
+          if (typeof classes[tag] === 'string' && classes[tag] !== '') types[tag] = classes[tag];
         }
       }
       const next = {
@@ -86,7 +124,7 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     });
   }
 
-  // 611 (1)(2)：只落当前最高优先级可用来源那一套标签（Y>P>D）。
+  // 611 (1)(2)：只落当前最高优先级可用来源那一套标签（分类站优先，组内按图源序）。
   // 非最高优先源（或该源 work 级已永久失效）的标签写入不生效；不产生跨源合并。
   // isValid(source)：标签维来源有效性＝该 work 下该 source 的 work_source.status 未永久失效（613 (3)）。
   function applyTagsFromVisit({ workId, source, tags, tagTypes }) {

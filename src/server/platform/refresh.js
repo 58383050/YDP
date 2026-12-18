@@ -18,6 +18,9 @@
 // - 新发现作品经 backfill/admission 唯一准入（594 (1) 同一判定；GM-324/325 门控将来在
 //   admission 上游拦截，B04，本批不建钩子）；不重下原图（页列表 JSON 除外，无字节传输）。
 
+import { runObserved } from './request-chain.js';
+import { takePreferred } from './artist-priority.js';
+
 const CACHE_KIND = 'pixiv-profile-all';
 
 function cacheKey(uid) {
@@ -47,7 +50,7 @@ export function createStartupRefresh({
   function managedAccounts() {
     return db
       .prepare(
-        `SELECT account_uid, display_name FROM account
+        `SELECT artist_id, account_uid, display_name FROM account
           WHERE platform = 'P' AND status = 'active' ORDER BY id`,
       )
       .all();
@@ -78,11 +81,8 @@ export function createStartupRefresh({
     if (!auth || !auth.cookies) return { ok: false, reason: 'no_credential', retryable: false }; // 交重新授权
     const previous = governor.readResponse(CACHE_KIND, cacheKey(uid)); // 差分基＝旧缓存（读取先于写入）
     const task = { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: auth.accountUid, batchCount: 0 };
-    const rec = observe?.taskRecorder?.(task) ?? null;
-    const r = await pool.run(task, async (egress, _port, cookies) => {
-      const token = rec != null ? rec.attempt(egress.port) : null; // 在途观测（B04 §3.3，不改请求行为）
+    const r = await runObserved(pool, observe, task, async ({ egress, cookies }) => {
       const res = await clients('P').fetchProfileAll(uid, { cookies, egress });
-      if (rec != null) rec.done(token, res);
       if (res.outcome === 'requires_login' && cookies === login.cookiesFor('P', auth.accountUid)) {
         login.markSessionInvalid('P', auth.accountUid);
       }
@@ -93,26 +93,39 @@ export function createStartupRefresh({
     }
     if (r.ok) {
       const illustIds = r.result.illustIds;
-      governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds });
       const prevIds = new Set(previous?.value?.illustIds ?? []);
-      const newIds = illustIds.filter((id) => !prevIds.has(id));
+      const pending = new Set(previous?.value?.pendingIds);
+      let newWorks = 0;
+      const toFetch = illustIds.filter(id => {
+        if (prevIds.has(id)) return pending.has(id);
+        newWorks++;
+        return true;
+      });
       let admitted = 0;
-      if (newIds.length > 0) {
+      const pendingIds = [];
+      if (toFetch.length > 0) {
         // 新发现作品经同一准入（594 (1)）；记录构建经记录获取面（页列表 JSON，无原图字节）。
-        const newRecords = await records.fetchIllustRecords('P', uid, newIds, auth.accountUid);
+        const newRecords = await records.fetchIllustRecords('P', uid, toFetch, auth.accountUid, undefined, r.result.galleryWorks);
         const result = await backfill.runBackfill('P', async () => newRecords);
         admitted = result.total;
+        for (const record of newRecords) {
+          if (!record.basicDetail || (record.pagesTotal != null && record.pagesComplete < record.pagesTotal)) {
+            pendingIds.push(record.sourcePid);
+          }
+        }
       }
+      // 目录已核验与逐件取数分开。下次在线目录仍含待补 PID 才重取，不在本轮绕过冷却。
+      governor.writeResponse(CACHE_KIND, cacheKey(uid), { illustIds, ...(pendingIds.length && { pendingIds }) });
       publish({
         type: 'refresh_check_completed',
         platform: 'P',
         accountUid: uid,
         total: illustIds.length,
-        newWorks: newIds.length,
+        newWorks,
         admitted,
         at: now(),
       });
-      return { ok: true, total: illustIds.length, newWorks: newIds.length };
+      return { ok: true, total: illustIds.length, newWorks };
     }
     if (r.outcome === 'requires_login') {
       return { ok: false, reason: 'requires_login', retryable: false };
@@ -134,9 +147,10 @@ export function createStartupRefresh({
   }
 
   async function drain(state) {
+    const selection = db.prepare('SELECT artist_id FROM artist_selection');
     for (;;) {
       while (state.queue.length > 0) {
-        const item = state.queue.shift();
+        const item = takePreferred(state.queue, job => job.account.artist_id, selection.all().map(row => row.artist_id));
         const outcome = await checkAccount(item.account);
         if (outcome.ok) {
           state.completed.push({ accountUid: item.account.account_uid, ...outcome });

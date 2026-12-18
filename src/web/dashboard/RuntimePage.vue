@@ -7,6 +7,7 @@
        seq 134：请求计数注明口径（请求次数≠作品数）。打开本页只读，不清理/重建缓存、
        不探活、不加缓存管理页（263(3) 负向）。 -->
   <div class="rt" data-testid="runtime-page">
+    <p v-if="failed && requests" role="status">更新失败，保留上次数据</p>
     <section class="rt__section" data-testid="runtime-requests">
       <h3 class="rt__title">{{ RUNTIME_REQUESTS }}</h3>
       <p class="rt__note" data-testid="runtime-requests-note">{{ RUNTIME_REQUESTS_NOTE }}</p>
@@ -19,7 +20,7 @@
         <span data-testid="runtime-run-net">{{ WINDOW_STAT.networkError }} {{ requests.network_error }}</span>
         <span class="rt__note">（{{ RUN_NOTE }}）</span>
       </div>
-      <p v-else class="rt__line" data-testid="runtime-run-unknown">{{ NO_SAMPLE }}</p>
+      <p v-else class="rt__line" data-testid="runtime-run-unknown">{{ statusText }}</p>
     </section>
 
     <section class="rt__section" data-testid="runtime-scheduling">
@@ -30,39 +31,43 @@
         <span data-testid="runtime-task-yielding">{{ RUNTIME_TASK_STATE.yielding }} {{ scheduling.yielding }}</span>
         <span data-testid="runtime-task-failed">{{ RUNTIME_TASK_STATE.failedRetryable }} {{ scheduling.failedRetryable }}</span>
       </div>
-      <p v-else class="rt__line" data-testid="runtime-scheduling-unknown">{{ NO_SAMPLE }}</p>
+      <p v-else class="rt__line" data-testid="runtime-scheduling-unknown">{{ statusText }}</p>
     </section>
 
     <section class="rt__section" data-testid="runtime-cache">
-      <h3 class="rt__title">{{ RUNTIME_CACHE_COVER }}</h3>
-      <!-- 134/263：封面缓存域未接入（B06），无采集——如实未知，不以 0 代（buildRuntimeView
-           cache.cover=null 即此判定；B06 接线后此处自然显示真实值，无需改判定）。 -->
-      <p class="rt__line" data-testid="runtime-cache-cover">{{ CACHE_UNKNOWN }}</p>
+      <template v-if="cover">
+        <h3 class="rt__title">{{ RUNTIME_CACHE_COVER }}</h3>
+        <div class="rt__line" data-testid="runtime-cache-cover">
+          <span>排队 {{ cover.queued }}</span>
+          <span>处理中 {{ cover.running }}</span>
+          <span>等待重试 {{ cover.retrying }}</span>
+        </div>
+      </template>
       <h3 class="rt__title" data-testid="runtime-cache-response-title">{{ RUNTIME_CACHE_RESPONSE }}</h3>
       <div v-if="cacheResponse != null" class="rt__line" data-testid="runtime-cache-response">
         <span>{{ CACHE_RESPONSE_ENTRIES }} {{ cacheResponse.entries }}</span>
         <span>{{ CACHE_RESPONSE_UNREADABLE }} {{ cacheResponse.unreadable }}</span>
       </div>
-      <p v-else class="rt__line" data-testid="runtime-cache-response-unknown">{{ CACHE_UNKNOWN }}</p>
+      <p v-else class="rt__line" data-testid="runtime-cache-response-unknown">{{ statusText }}</p>
     </section>
   </div>
 </template>
 
 <script>
 import {
+  NO_SAMPLE,
   RUNTIME_REQUESTS,
   RUNTIME_REQUESTS_NOTE,
   RUNTIME_SCHEDULING,
   RUNTIME_TASK_STATE,
   RUNTIME_CACHE_COVER,
   RUNTIME_CACHE_RESPONSE,
-  CACHE_UNKNOWN,
-  NO_SAMPLE,
   CACHE_RESPONSE_ENTRIES,
   CACHE_RESPONSE_UNREADABLE,
   RUN_NOTE,
   WINDOW_STAT,
 } from './labels.js';
+import { observeDashboard } from './refresh.js';
 import { onCrawlChanged } from '../shell/store.js';
 
 export default {
@@ -76,8 +81,6 @@ export default {
       RUNTIME_TASK_STATE,
       RUNTIME_CACHE_COVER,
       RUNTIME_CACHE_RESPONSE,
-      CACHE_UNKNOWN,
-      NO_SAMPLE,
       CACHE_RESPONSE_ENTRIES,
       CACHE_RESPONSE_UNREADABLE,
       RUN_NOTE,
@@ -85,44 +88,34 @@ export default {
       // E05：未加载＝null（未知），不用 0 冒充。
       requests: null,
       scheduling: null,
+      cover: null,
       cacheResponse: null,
-      loaded: false,
-      offCrawl: null,
+      statusText: '正在读取…',
+      failed: false,
     };
   },
   mounted() {
-    this.load();
-    // 218 同一口径：SSE 触发被动重取；不可见暂停、返回立即取（页面级监听与端口页同法）。
-    this.offCrawl = onCrawlChanged(() => {
-      if (document.visibilityState === 'visible') this.load();
-    });
-    document.addEventListener('visibilitychange', this.onVisibility);
+    this.refresh = observeDashboard(this.load, onCrawlChanged);
   },
   beforeDestroy() {
-    if (this.offCrawl != null) this.offCrawl();
-    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.refresh.stop();
   },
   methods: {
-    onVisibility() {
-      if (document.visibilityState === 'visible') this.load();
-    },
-    // 只读 GET /api/dashboard/runtime；失败保留旧值（无重试按钮，258 负向）。
-    load() {
-      return fetch('/api/dashboard/runtime')
-        .then((res) => {
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          return res.json();
-        })
-        .then((data) => {
-          this.requests = data.requests ?? null;
-          this.scheduling = data.scheduling ?? null;
-          this.cacheResponse = data.cache?.response ?? null;
-          this.loaded = true;
-        })
-        .catch(() => {
-          // 读取失败：保留上一次真实值；从未加载成功则维持 null＝未知（不代 0）。
-          this.loaded = true;
-        });
+    async load(signal) {
+      try {
+        const response = await fetch('/api/dashboard/runtime', { signal });
+        if (!response.ok) throw new Error(response.status);
+        const data = await response.json();
+        this.requests = data.requests;
+        this.scheduling = data.scheduling;
+        this.cacheResponse = data.cache?.response;
+        this.cover = data.cache?.cover;
+        this.statusText = NO_SAMPLE;
+        this.failed = false;
+      } catch {
+        this.failed = true;
+        this.statusText = '读取失败';
+      }
     },
   },
 };
@@ -148,7 +141,6 @@ export default {
   margin: 0;
   font-size: var(--dash-control-size);
   font-weight: 600;
-  opacity: 0.8;
 }
 .rt__line {
   display: flex;
@@ -157,7 +149,6 @@ export default {
 }
 .rt__note {
   margin: 0;
-  opacity: 0.72;
   font-size: var(--dash-control-size);
 }
 </style>

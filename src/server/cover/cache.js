@@ -11,9 +11,10 @@ function safeKey(key) {
   return String(key).replace(KEY_SAFE_RE, '_');
 }
 
-function coverId(workId, pageKey) {
+// 变体是缓存身份的一部分：缩略图与样本图来自不同远端资源，不得互相顶替命中。
+function coverId(workId, pageKey, variant = 'sample') {
   const pk = pageKey == null || pageKey === '' ? 'single' : `p_${safeKey(pageKey)}`;
-  return `${workId}_${pk}`;
+  return `${workId}_${pk}${variant === 'thumb' ? '_thumb' : ''}`;
 }
 
 function safeUnlink(file) {
@@ -43,9 +44,11 @@ export function createCoverCache({ dataDir }) {
     };
   }
 
-  for (const name of fs.readdirSync(dir)) {
+  const files = new Set(fs.readdirSync(dir));
+  for (const name of files) {
     if (!name.endsWith('.meta.json')) continue;
     const id = name.slice(0, -'.meta.json'.length);
+    if (!files.has(`${id}.bin`)) continue;
     try {
       const meta = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
       if (meta && Number.isInteger(meta.workId) && Number.isInteger(meta.artistId)) {
@@ -61,11 +64,11 @@ export function createCoverCache({ dataDir }) {
     }
   }
 
-  function write({ workId, pageKey = null, artistId, contentType, bytes }) {
+  function write({ workId, pageKey = null, artistId, contentType, bytes, variant = 'sample' }) {
     if (!(bytes instanceof Uint8Array) || bytes.byteLength === 0) {
       throw new Error('cover_bytes_required');
     }
-    const id = coverId(workId, pageKey);
+    const id = coverId(workId, pageKey, variant);
     const { binPath, metaPath } = pathsOf(id);
     const suffix = tempSuffix();
     const tmpBin = `${binPath}.part-${suffix}`;
@@ -75,6 +78,7 @@ export function createCoverCache({ dataDir }) {
       workId,
       pageKey: normPageKey,
       artistId,
+      variant,
       contentType: contentType || 'image/webp',
     };
     let binRenamed = false;
@@ -93,37 +97,36 @@ export function createCoverCache({ dataDir }) {
     } catch (err) {
       safeUnlink(tmpBin);
       safeUnlink(tmpMeta);
-      if (binRenamed) safeUnlink(binPath);
+      if (binRenamed) {
+        entries.delete(id);
+        safeUnlink(binPath);
+      }
       throw err;
     }
   }
 
-  function read(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
+  // 内容身份：同一档位名被重新写入（修复）后必须变。用文件 stat 而非摘要——read 在瀑布流热路径上，
+  // 不能为标识多算一遍哈希；重写即产生新的 size 或 mtime。
+  async function read(workId, pageKey = null, variant = 'sample') {
+    const id = coverId(workId, pageKey, variant);
+    const entry = entries.get(id);
+    if (!entry) return null;
     const { binPath, metaPath } = pathsOf(id);
     try {
-      const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-      const bytes = fs.readFileSync(binPath);
-      if (!meta || bytes.byteLength === 0) return null;
-      return {
-        bytes,
-        contentType: meta.contentType || 'image/webp',
-      };
+      const [metadata, bytes, stat] = await Promise.all([
+        fs.promises.readFile(metaPath, 'utf8'), fs.promises.readFile(binPath), fs.promises.stat(binPath),
+      ]);
+      const meta = JSON.parse(metadata);
+      if (entry !== entries.get(id) || !meta || !bytes.byteLength) return null;
+      return { bytes, contentType: meta.contentType || 'image/webp', revision: stat.size + '-' + stat.mtimeMs };
     } catch {
-      entries.delete(id);
+      if (entry === entries.get(id)) entries.delete(id);
       return null;
     }
   }
 
-  function has(workId, pageKey = null) {
-    const id = coverId(workId, pageKey);
-    if (!entries.has(id)) return false;
-    const { binPath } = pathsOf(id);
-    if (!fs.existsSync(binPath)) {
-      entries.delete(id);
-      return false;
-    }
-    return true;
+  function has(workId, pageKey = null, variant = 'sample') {
+    return entries.has(coverId(workId, pageKey, variant));
   }
 
   // 743：只清理指定画师的普通封面缓存，绝不提供全站清空入口。

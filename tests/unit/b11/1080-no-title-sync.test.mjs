@@ -35,7 +35,7 @@ test('B11-seq1080 真库无标题列/标题同步，标签与真实元数据正�
   assert.match(adapterText, /tags/);
 
   const card = scan.read('src/web/waterfall/WaterfallCard.vue');
-  assert.equal(/\btitle\s*=/i.test(card), false, '卡片不得以作品标题作为 tooltip');
+  assert.deepEqual(card.match(/:?\btitle\s*=\s*['"][^'"]*['"]/gi), [':title="card.displaySource"'], '卡片不得以作品标题作为 tooltip');
   assert.match(card, /data-testid="card-source"/);
 
   let upstreamTags = 'before';

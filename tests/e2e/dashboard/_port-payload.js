@@ -38,6 +38,7 @@ export function portView(port, patch = {}) {
 const PORTS = [
   // 7911：本口 429 后恢复并切换成功（234）；其余端口不得借用本口事实。
   portView(7911, {
+    queued: 4, latency: { averageMs: 50, maxMs: 80 },
     last429: { at: NOW - 120000, recovered: true, switchResult: 'switched' },
     switch: { stage: 'switched-ok', port: 7912 },
     events: [

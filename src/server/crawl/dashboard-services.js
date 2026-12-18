@@ -6,6 +6,25 @@ import { createResultsServices } from './results-routes.js';
 
 export function createDashboardServices({ db, repository, listVersions, identity, clock, onPrefUpdated }) {
   return [
+    {
+      method: 'GET',
+      path: '/api/dashboard/overview',
+      handler() {
+        const counts = repository.countTasksByStatus([
+          'queued', 'running', 'yielding', 'done', 'failed_retryable', 'failed_terminal',
+        ]);
+        return {
+          managed: identity.listFetchScope().length,
+          tasks: Object.values(counts).reduce((total, n) => total + n, 0),
+          queued: counts.queued,
+          running: counts.running,
+          yielding: counts.yielding,
+          done: counts.done,
+          failed: counts.failed_retryable + counts.failed_terminal,
+          asOf: clock(),
+        };
+      },
+    },
     // M4：GET /api/dashboard/tasks*（272/278—330）＋ 014 UI 偏好读写面。
     ...createTaskServices({
       db,

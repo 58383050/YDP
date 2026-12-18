@@ -15,7 +15,7 @@ import { createRedownload } from '../../../src/server/download/redownload.js';
 import { createHandler } from '../../../src/server/http.js';
 import { listenFree } from '../_listen.js';
 
-const REL = '画师甲/144510338 p0 画师甲.jpg';
+const REL = '画师甲/144510338_p0.jpg';
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b06-588-'));

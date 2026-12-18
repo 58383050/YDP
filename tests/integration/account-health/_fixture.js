@@ -40,7 +40,6 @@ export function fakePlatform(t) {
       res.writeHead(r.status ?? 200, {
         'x-account-uid': r.accountUid ?? '',
         'x-page-kind': r.pageKind ?? '',
-        'x-homepage': r.isHomepage ? '1' : '0',
         'x-requires-login': r.requiresLogin ? '1' : '0',
       });
       res.write(r.body ?? '');
@@ -53,7 +52,6 @@ export function fakePlatform(t) {
       res.writeHead(r.status ?? 200, {
         'x-account-uid': r.accountUid ?? '',
         'x-page-kind': r.pageKind ?? '',
-        'x-homepage': r.isHomepage ? '1' : '0',
         'x-requires-login': r.requiresLogin ? '1' : '0',
       });
       res.write(r.body ?? '', () => res.destroy());
@@ -62,7 +60,6 @@ export function fakePlatform(t) {
     res.writeHead(r.status ?? 200, {
       'x-account-uid': r.accountUid ?? '',
       'x-page-kind': r.pageKind ?? '',
-      'x-homepage': r.isHomepage ? '1' : '0',
       'x-requires-login': r.requiresLogin ? '1' : '0',
       ...(r.retryAfter === undefined ? {} : { 'retry-after': String(r.retryAfter) }),
     });

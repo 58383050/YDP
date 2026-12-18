@@ -17,15 +17,18 @@ export function createCrawlStartup({ rounds, identityRepo, scheduler, queue, pub
     enrolled.add(artistId);
     return created;
   }
+  function registerRound() {
+    round = rounds.ensureStartupRound();
+    for (const artistId of identityRepo.listFetchScope()) enroll(artistId);
+    publish({ kind: 'startup-recover' });
+    return round;
+  }
   return {
     // 614/616：启动轮登记——唯一开轮位，仅启动触发（组合根启动链调用）。
-    register() {
-      round = rounds.ensureStartupRound();
-      for (const artistId of identityRepo.listFetchScope()) enroll(artistId);
+    register(ready) {
       scheduler.recover();
       queue.recover();
-      publish({ kind: 'startup-recover' });
-      return round;
+      return ready ? ready.then(registerRound) : registerRound();
     },
     enroll(artistId) {
       if (!enroll(artistId)) return;

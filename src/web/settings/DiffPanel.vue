@@ -19,7 +19,7 @@
       </select>
       <button
         type="button"
-        class="dm__btn"
+        class="yd-action dm__btn"
         data-testid="diff-run-btn"
         :disabled="!leftFile || !rightFile || busy"
         @click="runDiff"

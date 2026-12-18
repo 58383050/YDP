@@ -229,7 +229,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     .replace('export default', 'return');
   const persisted = [];
   const page = Function(
-    'WaterfallMasonry', 'ViewFilterControl', 'BlacklistModal', 'CardContextMenu', 'PreviewDialog', 'DpyAction',
+    'NextPage', 'WaterfallMasonry', 'ViewFilterControl', 'BlacklistModal', 'CardContextMenu', 'PreviewDialog', 'DpyAction',
     'getWaterfallUi', 'getPanelUi', 'setWaterfallView', 'setWaterfallStrict', 'onColumnsChanged',
     'onDownloadChanged', 'tokens', 'viewQuery', 'visibleAnchorWorkId', 'persistAnchor',
     'buildSequence', 'indexOfCard', 'downloadRequest', 'rotationOf', 'submitDownload',
@@ -237,7 +237,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     'STRICT_MODE',
     script,
   )(
-    {}, {}, {}, {}, {}, {},
+    {}, {}, {}, {}, {}, {}, {},
     getWaterfallUi, () => ({ viewingArtistId: null }), setWaterfallView, () => {}, () => () => {},
     () => () => {},
     { waterfall: { cardRadiusPx: 4, cardBackground: '#111', actionButtonBackground: '#222', actionButtonText: '#fff' } },

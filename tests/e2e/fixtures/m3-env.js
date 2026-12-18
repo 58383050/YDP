@@ -64,8 +64,8 @@ export async function startM3Env() {
   const routes = [
     ...createIdentityRoutes({ repo: identityRepo }),
     // §5.1 画师侧栏只读取面（M3 首个消费面 = 前端来源按钮，SR-M3-B06）与 SSE 变更流（SR-M3-B13）
-    // r6（B12 已登记移交）：读取面不再接收/拼装主页 URL，不传平台 origin。
-    ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream, societies }),
+    // 读取面不拼装主页 URL；平台 origin 只供已存 cross_link 证据的主页核对，与 /api/identify 同源。
+    ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream, societies, platformBaseUrl: platform.baseUrl }),
     ...createAccountHealthRoutes({ services }),
     // §4 端点 #1—#11（M4）：工作台与深链定位的数据面
     ...createAttributionRoutes({ review, ai, societies }),

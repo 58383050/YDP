@@ -38,7 +38,8 @@ const TARGETS = {
   review: (id) => (id ? `#/review/?issue=${encodeURIComponent(id)}` : '#/review'),
   // B04 M4 §5.4：B03 RowStatus.vue 的 openTarget('task', task.id) 由此从 null 变为可达
   // （B03 账目 seq 123/1008 待依赖闭合）；id 为 S04 任务数值 id，不用 encodeURIComponent。
-  // notification 不注册（行内任务报错没有可定位的通知对象），其 null→「该报错暂不可处理」反馈保持不变。
+  // G-CAND-128：F13 的 B04「抓取失败」卡 target 指向同一任务（notifications/cards.js），
+  // 行内错误文字经 notification-targets 的 'crawl-failure' 入口打开同一 hash。
   task: (id) => id == null ? null : `#/dashboard/task/${id}`,
   // B08 M2 通知点击去向：按审核记录 id 定位（seq 1103）；登录失效进账号管理面板（G16）。
   'review-item': (id) => `#/review/${id}`,

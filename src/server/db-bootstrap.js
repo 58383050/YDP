@@ -46,7 +46,7 @@ function rollbackDbFileFromSnapshot(dbFile, snapFile, fsOps) {
   }
 }
 
-export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate }) {
+export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate }) {
   const fallbackDir = deriveBackupDir(config.libraryRoot);
   const backupDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
 
@@ -82,20 +82,17 @@ export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigra
   }
 
   const db = openDatabase(config.dbFile);
-  const pending = hasPendingMigrations(db);
-  const ver = getUserVersion(db);
-  if (ver > 0 && (pending || runMigrate !== migrate)) {
-    const snapDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
-    const snap = snapshotBeforeMigration({ db, backupDir: snapDir, now, fsOps });
-    try {
-      runMigrate(db);
-    } catch (err) {
-      try { db.close(); } catch { /* ignore */ }
-      rollbackDbFileFromSnapshot(config.dbFile, snap.file, fsOps);
-      throw err;
+  let snap;
+  try {
+    if (getUserVersion(db) > 0 && (hasPendingMigrations(db) || runMigrate !== migrate)) {
+      const snapDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
+      snap = await snapshotBeforeMigration({ db, backupDir: snapDir, now, fsOps });
     }
-  } else {
     runMigrate(db);
+  } catch (err) {
+    try { db.close(); } catch {}
+    if (snap) rollbackDbFileFromSnapshot(config.dbFile, snap.file, fsOps);
+    throw err;
   }
   return { mode: 'normal', db };
 }

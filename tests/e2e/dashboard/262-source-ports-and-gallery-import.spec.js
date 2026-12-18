@@ -23,16 +23,17 @@ testWithLibrary('262 / R-26：浏览器显示 D 7907 和 Y 8377', async ({ page,
   await page.goto(`${env.baseUrl}/#/dashboard`);
   const cards = page.getByTestId('port-monitor-other').getByTestId('port-card');
   await expect(cards.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
-  await expect(cards.getByTestId('port-card-status-dual')).toHaveText([/D 当前未知/, /Y 当前未知/]);
+  await expect(cards.getByTestId('port-card-status-dual')).toHaveText([/D 待核验/, /Y 待核验/]);
   await page.getByTestId('port-monitor-other').screenshot({ path: info.outputPath('source-ports.png') });
 });
 
 testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登录与退出', async ({ page, env }, info) => {
   const sessions = new Set();
   const requests = [];
-  await page.route('**/api/platform/login/port-7911', async (route) => {
-    sessions.add('7911');
-    await route.fulfill({ json: { status: 'success' } });
+  let batches = 0;
+  await page.route('**/api/platform/port-accounts', route => {
+    batches++;
+    return route.fulfill({ json: {} });
   });
   await page.route('**/api/platform/ports/*/account', async (route) => {
     const request = route.request();
@@ -40,16 +41,18 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     switch (request.method()) {
       case 'POST':
         requests.push(['login', port]);
-        if (port === '7911') return route.fulfill({ json: { status: 'awaiting', flowId: 'port-7911' } });
+        if (!request.postDataJSON().cookie) return route.fulfill({ json: { status: 'awaiting', flowId: 'port-' + port } });
         sessions.add(port);
         return route.fulfill({ json: { status: 'success' } });
       case 'DELETE':
+        if (port !== '8377') expect(request.postDataJSON()).toEqual({ platform: port === '7907' ? 'D' : 'P', accountUid: port });
         requests.push(['logout', port]);
         sessions.delete(port);
         return route.fulfill({ json: { loggedOut: true } });
       default:
         return route.fulfill({ contentType: 'application/json', body: JSON.stringify(sessions.has(port)
-          ? { name: `account-${port}`, email: `${port}@example.test` } : null) });
+          ? { accountUid: port, ...(port === '8377' ? {} : { bound: true, savedLoginState: 'valid' }),
+              name: `account-${port}`, email: `${port}@example.test` } : null) });
     }
   });
   await page.goto(`${env.baseUrl}/#/dashboard`);
@@ -59,7 +62,11 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     const head = portCard.getByTestId(`port-card-head-${port}`);
     const card = portCard.getByTestId('port-account');
     await expect(card).toBeVisible();
+    await expect(portCard.getByTestId('port-card-exit')).toContainText(`代理入口 ${port} · 出口 IP`);
     await card.getByRole('button', { name: '登录', exact: true }).click();
+    await expect(card.getByTestId('browser-login-message')).toContainText('无痕窗口');
+    await card.locator('input[type=password]').fill('sid=' + port);
+    await card.getByRole('button', { name: '导入并校验' }).click();
     await expect(card).toContainText(`${port}@example.test`);
     await expect(card).toContainText(`account-${port}`);
     await expect(head).toHaveAttribute('aria-expanded', 'false');
@@ -73,28 +80,33 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     if ([7911, 7907, 8377].includes(port)) {
       await portCard.screenshot({ path: info.outputPath(`account-${port}.png`) });
     }
-    await card.getByRole('button', { name: '重新登录', exact: true }).click();
-    await expect(card.getByRole('button', { name: '重新登录', exact: true })).toBeEnabled();
+    if (port === 8377) await expect(card.getByRole('button', { name: '重新登录' })).toBeEnabled();
+    else await expect(card).toContainText('平台绑定 · 登录有效');
     await expect(head).toHaveAttribute('aria-expanded', 'false');
-    await card.getByRole('button', { name: '退出', exact: true }).click();
+    await card.getByRole('button', { name: port === 8377 ? '退出' : '解绑', exact: true }).click();
     await expect(card).toContainText('尚未登录');
   }
+  expect(batches).toBe(1);
   expect(requests).toEqual(ports.flatMap((port) => [['login', String(port)], ['login', String(port)], ['logout', String(port)]]));
 });
 
 testWithLibrary('654 / R-24：首次读取失败后在 7911 卡内重试并登录', async ({ page, env }, info) => {
   const methods = [];
   let signedIn = false;
+  await page.route('**/api/platform/port-accounts', route => {
+    methods.push('GET');
+    return route.fulfill({ status: 503, json: { error: 'temporarily_unavailable' } });
+  });
   await page.route('**/api/platform/ports/7911/account', (route) => {
     const method = route.request().method();
     methods.push(method);
-    if (methods.length === 1) return route.fulfill({ status: 503, json: { error: 'temporarily_unavailable' } });
     if (method === 'POST') {
+      if (!route.request().postDataJSON().cookie) return route.fulfill({ json: { status: 'awaiting', flowId: 'retry' } });
       signedIn = true;
       return route.fulfill({ json: { status: 'success' } });
     }
     return route.fulfill({ contentType: 'application/json', body: JSON.stringify(signedIn
-      ? { accountUid: '9001', email: null, name: 'Pixiv Tester' } : null) });
+      ? { accountUid: '9001', bound: true, savedLoginState: 'valid', email: null, name: 'Pixiv Tester' } : null) });
   });
   await page.goto(`${env.baseUrl}/#/dashboard`);
   const port = page.locator('[data-port="7911"]');
@@ -105,10 +117,12 @@ testWithLibrary('654 / R-24：首次读取失败后在 7911 卡内重试并登�
   await card.getByRole('button', { name: '重试读取', exact: true }).click();
   await expect(card).toContainText('尚未登录');
   await card.getByRole('button', { name: '登录', exact: true }).click();
+  await card.getByLabel('Pixiv Cookie', { exact: true }).fill('PHPSESSID=9001_test');
+  await card.getByRole('button', { name: '导入并校验' }).click();
   await expect(card).toContainText('Pixiv Tester');
-  await expect(card.getByRole('button', { name: '重新登录', exact: true })).toBeEnabled();
+  await expect(card.getByRole('button', { name: '解绑', exact: true })).toBeEnabled();
   await expect(port.getByTestId('port-card-head-7911')).toHaveAttribute('aria-expanded', 'false');
-  expect(methods).toEqual(['GET', 'GET', 'POST', 'GET']);
+  expect(methods).toEqual(['GET', 'GET', 'POST', 'POST', 'GET']);
   await card.screenshot({ path: info.outputPath('account-read-recovered.png') });
 });
 

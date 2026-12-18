@@ -16,14 +16,15 @@ import { pageIndexOf } from '../platform/page-key.js';
 // 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
 // 验收能通过的下载 URL 必然也能被正式链命名与落盘。
 export function downloadPlanOf({
-  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null,
+  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null, extension, galleryName,
 }) {
   const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
-  const ext = extensionOfUrl(url);
+  const ext = extension ?? extensionOfUrl(url);
   if (site == null || ext == null) throw badRequest('card_source_unknown');
   const fileName = downloadFileName({
     source: site,
     host: downloadHostOf(url),
+    galleryName,
     sourcePid,
     pageIndex,
     artistName,
@@ -31,13 +32,15 @@ export function downloadPlanOf({
     ext,
   });
   if (fileName == null) throw badRequest('card_source_unknown');
-  const folder = toFolderName(artistName).localName;
+  // 479：可信社团归属作品的归档目标只有社团文件夹（由调用方按归属唯一谓词解析后传入）；
+  // 无可信社团归属（folder=null）沿用画师目录。文件命名不变。
+  const targetFolder = folder ?? toFolderName(artistName).localName;
   const hasNumTier = DOWNLOAD_TIERS.includes(tier);
   return {
     source: site,
     ext,
     pageIndex,
-    targetRelPath: hasNumTier ? rel(folder, String(tier), fileName) : rel(folder, fileName),
+    targetRelPath: hasNumTier ? rel(targetFolder, String(tier), fileName) : rel(targetFolder, fileName),
   };
 }
 
@@ -80,6 +83,7 @@ export function createDownloadUnitService({
   wake = () => {},
   onDeferredAdmitted = () => {},
   deferred,
+  archiveFolderOf = () => null,
 }) {
   const freeNameFor = (relPath) => freeNameOf({
     root: rootOf(),
@@ -135,8 +139,7 @@ export function createDownloadUnitService({
   }
 
   // 726/GM-207：目标路径的归属在准入后一次定下，任务行只存这一个路径，落盘方只按它写。
-  // 走到这里时路径上只可能停着别的版本（同版本的盘上文件已由本地完成拦下，同版本任务已由
-  // findActive 拦下），故盘上文件名与有效任务路径都按「占用」计；路径本就空闲时原名不变。
+  // [选择] 显式重下沿用同页已有路径。改档另存会留下两份图片，普通下载仍按占用事实避让。
   // 708 显式点击入口：请求体只带卡片身份（workId/pageKey/tier/angle）时，
   // 由注入的 resolveCard 定位作品并解析 url；命名与准入同源（downloadFileName）。
   async function resolveCardUnit(card, snapshotVersionId = null) {
@@ -145,14 +148,18 @@ export function createDownloadUnitService({
     if (resolved.deferred) return resolved;
     // 单页卡（pageKey 缺省）沿用页 0 口径；具名页由 page-key 唯一解释。
     const pageIndex = pageIndexOf(card.pageKey) ?? 0;
+    const artistFolder = libraryRepo.getFolder(resolved.artistId)?.rel_path;
     const plan = downloadPlanOf({
       url: resolved.url,
+      extension: resolved.extension,
       source: resolved.source ?? null,
       sourcePid: resolved.sourcePid,
-      artistName: resolved.artistName,
+      artistName: resolved.galleryName && artistFolder ? path.basename(artistFolder) : resolved.artistName,
+      galleryName: resolved.galleryName,
       tags: resolved.tags ?? [],
       pageIndex,
       tier: card.tier,
+      folder: archiveFolderOf(card) ?? artistFolder,
     });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,
@@ -168,6 +175,7 @@ export function createDownloadUnitService({
       workId: card.workId,
       sourcePid: resolved.sourcePid,
       pageKey: card.pageKey,
+      replacePath: resolved.replacePath,
       force: card.force === true,
       pageIndex,
       url: resolved.url,
@@ -187,7 +195,8 @@ export function createDownloadUnitService({
   function request(unitInput) {
     const unit = validate(unitInput);
     const version = selectDownloadVersion({
-      candidates: unit.candidates,
+      // 原位重下保留原图，不选取可能变更扩展名和回落路径的有损替代版。
+      candidates: unit.replacePath ? [] : unit.candidates,
       url: unit.url,
       ext: unit.ext,
       originalSize: unit.originalSize,
@@ -207,7 +216,7 @@ export function createDownloadUnitService({
     }
     const task = repo.createTask({
       ...selected,
-      targetRelPath: freeNameFor(selected.targetRelPath),
+      targetRelPath: selected.replacePath ?? freeNameFor(selected.targetRelPath),
       lossy: version.lossy ? 1 : 0,
       stream: version.stream ? 1 : 0,
       angle: selected.angle ?? 0,
@@ -234,6 +243,13 @@ export function createDownloadUnitService({
   const activeClicks = new Map();
   const intentKey = (card) => `${card.workId}#${card.pageKey ?? ''}`;
 
+  function holdClick(card, offline = false) {
+    return deferred.hold({
+      workId: card.workId, pageKey: card.pageKey ?? null, tier: card.tier ?? null,
+      angle: card.angle ?? 0, force: card.force === true, ...(offline && { offline: true }),
+    });
+  }
+
   async function runAdmission(card, isValidTurn, onSuperseded) {
     const snapshot = versionIdOf({
       workId: card.workId,
@@ -244,16 +260,7 @@ export function createDownloadUnitService({
     try {
       const unit = await resolveCardUnit(card, snapshot);
       if (!isValidTurn()) return onSuperseded();
-      if (unit.deferred) {
-        return deferred.hold({
-          workId: card.workId,
-          pageKey: card.pageKey ?? null,
-          tier: card.tier ?? null,
-          angle: card.angle ?? 0,
-          force: card.force === true,
-          ...(unit.offline && { offline: true }),
-        });
-      }
+      if (unit.deferred) return holdClick(card, unit.offline);
       const result = request(unit);
       if (result.task?.id != null) {
         onDeferredAdmitted({ workId: card.workId, pageKey: card.pageKey ?? null, taskId: result.task.id });
@@ -279,13 +286,22 @@ export function createDownloadUnitService({
     latestIntent.set(key, seq);
     activeClicks.set(key, (activeClicks.get(key) ?? 0) + 1);
     const isLatest = () => latestIntent.get(key) === seq;
-    try {
-      return await runAdmission(card, isLatest, () => ({ accepted: true, created: false, reason: 'source_deferred' }));
-    } finally {
+    const superseded = () => ({ accepted: true, created: false, reason: 'source_deferred' });
+    const receipt = Promise.withResolvers();
+    const timer = setTimeout(() => {
+      try {
+        receipt.resolve(isLatest() ? holdClick(card) : superseded());
+      } catch (error) {
+        receipt.reject(error);
+      }
+    }, 1500);
+    const admission = runAdmission(card, isLatest, superseded).finally(() => {
+      clearTimeout(timer);
       const remaining = (activeClicks.get(key) ?? 1) - 1;
       if (remaining <= 0) activeClicks.delete(key);
       else activeClicks.set(key, remaining);
-    }
+    });
+    return Promise.race([admission, receipt.promise]);
   }
 
   // 后台等待自动重试内部入口（仅供 domain.js 装配给 deferred-request.js，不暴露给 HTTP 路由）：

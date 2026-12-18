@@ -1,5 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
+
+const compress = promisify(gzip);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -30,8 +34,15 @@ function matchRoute(pattern, pathname) {
   return params;
 }
 
-function sendJson(res, status, payload) {
-  const body = JSON.stringify(payload);
+async function sendJson(res, status, payload, encoding) {
+  let body = JSON.stringify(payload);
+  if (encoding !== undefined && body.length >= 4096) {
+    res.setHeader('Vary', 'Accept-Encoding');
+    if (encoding.split(',').some(item => /^\s*gzip\s*(?:;\s*q=(?:1(?:\.0*)?|0?\.\d*[1-9]\d*))?\s*$/i.test(item))) {
+      body = await compress(body, { level: 1 });
+      res.setHeader('Content-Encoding', 'gzip');
+    }
+  }
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body),
@@ -117,7 +128,7 @@ export function createHandler({ routes, staticRoot }) {
             const value = await route.handler({ params, query: url.searchParams, req, res, body });
             // raw 路由（如 §5.1 SSE /artist-panel/stream）：响应由 handler 自管
             // （stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。
-            if (!route.raw) sendJson(res, 200, value);
+            if (!route.raw) await sendJson(res, 200, value, route.compress ? req.headers['accept-encoding'] ?? '' : undefined);
           } catch (err) {
             // err.payload＝错误体需带原因/分类字段时由抛出方给出（如预览端点 reason／outcome）；
             // 未给出时沿用既有「error＝message」形态。

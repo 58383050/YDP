@@ -19,7 +19,7 @@ test('815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动�
   const panel = page.getByTestId('account-panel');
   await expect(panel).toBeVisible();
   const emptyGroup = panel.getByRole('region', { name: 'Pixiv' });
-  await expect(emptyGroup.getByText('尚未登录')).toBeVisible();
+  await expect(emptyGroup.getByText('暂无已保存的平台账号')).toBeVisible();
 
   await page.route('**/api/platform/connection', (route) => route.abort());
   // 首个轮询周期失败 → 横幅出现
@@ -27,7 +27,7 @@ test('815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动�
   await expect(banner).toBeVisible({ timeout: 10000 });
   // 已渲染内容不被清空：面板与断链前同一文案仍在
   await expect(panel).toBeVisible();
-  await expect(emptyGroup.getByText('尚未登录')).toBeVisible();
+  await expect(emptyGroup.getByText('暂无已保存的平台账号')).toBeVisible();
 
   // 恢复（解除拦截）→ 自动消隐，无需用户操作
   await page.unroute('**/api/platform/connection');

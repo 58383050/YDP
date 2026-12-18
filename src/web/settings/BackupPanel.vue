@@ -2,7 +2,7 @@
   <section class="dm__section" data-testid="backup-panel">
     <div class="dm__section-head">
       <span class="dm__section-title">管理数据备份</span>
-      <button type="button" class="dm__btn" data-testid="backup-run-btn" :disabled="running" @click="runBackup">
+      <button type="button" class="yd-action dm__btn" data-testid="backup-run-btn" :disabled="running" @click="runBackup">
         {{ running ? '备份中…' : '立即备份' }}
       </button>
     </div>
@@ -18,8 +18,8 @@
         data-testid="backup-dir-input"
         placeholder="输入自定义备份目录绝对路径"
       />
-      <button type="button" class="dm__btn" data-testid="backup-dir-save" @click="saveBackupDir">设置目录</button>
-      <button type="button" class="dm__btn" data-testid="backup-dir-reset" @click="resetBackupDir">恢复默认目录</button>
+      <button type="button" class="yd-action dm__btn" data-testid="backup-dir-save" @click="saveBackupDir">设置目录</button>
+      <button type="button" class="yd-action dm__btn" data-testid="backup-dir-reset" @click="resetBackupDir">恢复默认目录</button>
     </div>
 
     <div class="dm__row">
@@ -33,7 +33,7 @@
         step="1"
         data-testid="backup-keep-input"
       />
-      <button type="button" class="dm__btn" data-testid="backup-keep-save" @click="saveKeepDaily">保存保留份数</button>
+      <button type="button" class="yd-action dm__btn" data-testid="backup-keep-save" @click="saveKeepDaily">保存保留份数</button>
     </div>
 
     <div v-if="message" class="dm__message" role="alert" data-testid="backup-message">{{ message }}</div>
@@ -52,7 +52,7 @@
           <button
             v-if="item.downloadable"
             type="button"
-            class="dm__btn"
+            class="yd-action dm__btn"
             data-testid="backup-export-btn"
             @click="downloadBackup(item)"
           >

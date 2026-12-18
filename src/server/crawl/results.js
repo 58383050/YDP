@@ -4,7 +4,8 @@
 // 客户端只发送 q/sources/page 并呈现载荷，不本地匹配、不本地切页（§11 P1）。
 // 依赖单向：只读注入的 repository / counters / 身份只读函数；不写任何表（S04 只读纪律）。
 import { matchesTerms, splitTerms } from '../search-match.js';
-import { orderSourceKeys, isMainSource } from './source-order.js';
+import { artistResults } from './artist-results.js';
+import { orderSourceKeys } from './source-order.js';
 
 // 366 D012=B：筛后集合每页 20 位（页码从 1 起；不存在页号钳到有效范围）。
 const PAGE_SIZE = 20;
@@ -27,28 +28,10 @@ export function createResults({ repository, counters, artistName, artistOrder, a
     };
   }
 
-  function groupOf(batchId, artistId, participated) {
+  function groupOf(batchId, roundId, artistId, participated, participation) {
     // 342—345：画师组内明细＝该画师在本批次的真实统计（counters 同一 metricsFor 口径）。
     const metrics = counters.batchMetrics(batchId, { artistId });
-    const sourceKeys = new Set(participated);
-    for (const key of Object.keys(metrics?.sources ?? {})) sourceKeys.add(key);
-    const sources = orderSourceKeys([...sourceKeys])
-      .map((key) => {
-        const row = metrics?.sources?.[key] ?? {};
-        return {
-          key,
-          // 332：主/其他判定由服务端唯一给出，UI 只按此标记分区（不再自带 Y/P/D 白名单）。
-          main: isMainSource(key),
-          ...(key === 'P' ? { validDetail: row.validDetail ?? null } : {}),
-          checked: row.checked ?? null,
-          retained: row.retained ?? null,
-          newPages: row.newPages ?? null,
-          completeWorks: row.completeWorks ?? null,
-          partialWorks: row.partialWorks ?? null,
-          pendingPages: row.pendingPages ?? null,
-          dupPages: row.dupPages ?? null,
-        };
-      });
+    const { sources, taskEvents } = artistResults(repository, roundId, artistId, metrics?.sources, participation);
     return {
       artistId,
       name: artistName(artistId),
@@ -60,14 +43,15 @@ export function createResults({ repository, counters, artistName, artistOrder, a
         completeWorks: metrics?.workCounts?.completeWorks ?? null,
         partialWorks: metrics?.workCounts?.partialWorks ?? null,
       },
-      sources,
+      sources: sources.map(({ fields, ...source }) => ({ ...source, ...fields })),
+      taskEvents,
     };
   }
 
   return {
     list({ sources = [], q = '', page = 1 } = {}) {
       const batchId = repository.latestBatchId();
-      // 362：来源筛选候选＝正式接入且已验收的真实来源登记（未验收 K 不入候选）。
+      // 362：来源筛选候选＝正式接入且已验收的真实来源登记。
       // 340：候选顺序的唯一权威＝source-order 的完整比较（登记序→来源键）；路由不再自带排序。
       const optionByKey = new Map(sourceOptions().map((option) => [option.key, option]));
       const available = orderSourceKeys([...optionByKey.keys()]).map((key) => optionByKey.get(key));
@@ -160,7 +144,7 @@ export function createResults({ repository, counters, artistName, artistOrder, a
           caliber: RESULTS_CALIBER,
           sources: overviewSources,
         },
-        groups: slice.map((id) => groupOf(batchId, id, byArtist.get(id))),
+        groups: slice.map((id) => groupOf(batchId, scope.roundId, id, byArtist.get(id), participation)),
       };
     },
   };

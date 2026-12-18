@@ -47,6 +47,7 @@ async function persistedTypeOf(injectedStage) {
   await engine.enqueueRescan();
   const task = crawl.db.prepare('SELECT * FROM crawl_task ORDER BY id LIMIT 1').get();
   const events = crawl.repository.listTaskEvents(task.id).filter((e) => e.kind === 'failure');
+  assert.equal(events[0].detail.source, 'Y', '330/342 真实账号执行失败须保留来源');
   const type = events[0]?.detail?.type ?? null;
   crawl.db.close();
   return type;

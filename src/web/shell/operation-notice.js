@@ -1,6 +1,6 @@
 // @state-holder operation-notice write=showOperationNotice read=currentOperationNotice
 // B12-920（R-04）：视口底部全局操作提示条的唯一状态与自动消失定时器；组件只读本模块，
-// 不在组件内另存副本。超时 2000ms 取冻结原件 10051 行 v-snackbar timeout: 2e3，不新增可配项。
+// 不在组件内另存副本。默认超时 2000ms 取冻结原件 10051 行 v-snackbar timeout: 2e3，不新增可配项。
 import Vue from 'vue';
 import { operationMessage } from './operation-labels.js';
 
@@ -20,5 +20,5 @@ export function showOperationNotice(key) {
   timer = setTimeout(() => {
     state.message = null;
     timer = null;
-  }, 2000);
+  }, message.duration ?? 2000);
 }

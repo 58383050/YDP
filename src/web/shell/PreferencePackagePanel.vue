@@ -4,7 +4,7 @@
   <div class="settings__section" role="group" aria-label="偏好设置包" data-testid="preference-package">
     <div class="settings__label">偏好设置包（不含管理数据、原图与登录凭据）</div>
     <div class="settings__actions">
-      <button type="button" class="settings__btn" :disabled="busy" @click="exportPackage">导出偏好设置</button>
+      <button type="button" class="yd-action settings__btn" :disabled="busy" @click="exportPackage">导出偏好设置</button>
     </div>
     <label class="settings__row">
       <span class="settings__name">偏好设置包文件</span>
@@ -24,8 +24,8 @@
       </div>
       <div v-if="preview.unsupported.length">不支持、不会写入：{{ names(preview.unsupported) }}</div>
       <div class="settings__actions">
-        <button type="button" class="settings__btn" :disabled="busy" @click="apply">应用所选</button>
-        <button type="button" class="settings__btn" :disabled="busy" @click="cancel">取消</button>
+        <button type="button" class="yd-action settings__btn" :disabled="busy" @click="apply">应用所选</button>
+        <button type="button" class="yd-action settings__btn" :disabled="busy" @click="cancel">取消</button>
       </div>
     </div>
     <div v-if="result" role="status">{{ result }}</div>

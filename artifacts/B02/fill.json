@@ -17,9 +17,9 @@
     },
     "49": {
       "id": "G-CAND-54",
-      "loc": "src/server/platform/network-health.js:15-41（isLineFault 分类；verifyLine 接受 {egress}/{url}；pickHealthyLine 遇非线路故障立即停止）；src/server/platform/accounts/login.js:73（S06-B 用真实会话核验在 [环境代理, 直连] 间自愈，不额外探测）",
+      "loc": "src/server/platform/network-health.js:15-40（isLineFault 分类；verifyLine 接受 {egress}/{url}；pickHealthyLine 遇非线路故障立即停止）；src/server/platform/accounts/login.js:73（S06-B 用真实会话核验在 [环境代理, 直连] 间自愈，不额外探测）",
       "plan": "验两点：线路故障才切下一线路且不额外探测；源站 403/429 停在当前线路，不切直连、不绕过授权；不新增单源手动只读连通性测试入口。",
-      "ev": "test:tests/integration/platform/49-network-self-heal.test.mjs:31；test:tests/integration/platform/49-network-self-heal.test.mjs:50；命令 node --test tests/integration/platform/49-network-self-heal.test.mjs → 2 pass 0 fail",
+      "ev": "test:tests/integration/platform/49-network-self-heal.test.mjs:31；test:tests/integration/platform/49-network-self-heal.test.mjs:50",
       "status": "已实现"
     },
     "60": {
@@ -38,23 +38,23 @@
     },
     "76": {
       "id": "G-CAND-82",
-      "loc": "src/server/platform/source-priority-defaults.js:3-11（image=P,Y,D；name/tag=Y,D,P）；src/server/platform/priority.js:32-75（registerNewSource 三序队尾登记；assertPreservesBaseSubsequence 拒绝旧三源逆序；availableSources 只含 active）",
-      "plan": "验三点：新源在图片/名称/标签三序默认队尾；两序可分别插位且旧 P/Y/D 子序列不可逆序；未验收源不进可选枚举，验收后才可移动。",
-      "ev": "test:tests/unit/platform/76-new-source-tail.test.mjs:22；test:tests/unit/platform/76-new-source-tail.test.mjs:29；test:tests/unit/platform/76-new-source-tail.test.mjs:47；命令 node --test tests/unit/platform/76-new-source-tail.test.mjs → 3 pass 0 fail",
+      "loc": "src/server/platform/source-priority-defaults.js:3-10（R-14 图片与标签 Y>P>D，名称 Y>D>P）；src/server/db.js:54；src/server/platform/priority.js:16-75",
+      "plan": "验三点：新源在图片/名称/标签三序默认队尾；三序可分别插位且旧 P/Y/D 子序列不可逆序；未验收源不进可选枚举，验收后才可移动。",
+      "ev": "test:tests/unit/platform/76-new-source-tail.test.mjs:22；test:tests/unit/platform/76-new-source-tail.test.mjs:29；test:tests/unit/platform/76-new-source-tail.test.mjs:47；tests/unit/platform/priority.test.js:22/41/51/69/81；tests/integration/waterfall/sort-key.test.js:5",
       "status": "已实现"
     },
     "88": {
       "id": "G-CAND-94",
       "loc": "src/server/platform/adapters/registry.js:107-227（runVerification 六阶段全过才 active；原图阶段经 download/service.js#downloadPlanOf 与正式卡片链同一站点/文件名/目标路径准入）；src/server/platform/source-routes.js:36-44（POST /api/sources/instances）",
       "plan": "验四点：六阶段（合法访问/协议兼容/身份隔离/认证权限/原图/作品与画师/抓取下载）全过才 active；非 Booru 与基础源码拒绝；协议不兼容/缺原图/缺 tag.json 不得 active；未通过不进枚举。",
-      "ev": "test:tests/integration/platform/88-instance-registration.test.mjs:66；test:tests/integration/platform/88-instance-registration.test.mjs:85；test:tests/integration/platform/88-instance-registration.test.mjs:94；test:tests/integration/closing29/1098-f01-instance-download-chain.test.mjs:78（正式卡片链接受同一来源）；:121（正式链无法命名的 URL 不得验收）；:131（适配器交付的相对地址验收拒绝）；:166（验收与正式链消费同一 URL 事实）；命令 node --test tests/integration/closing29/1098-f01-instance-download-chain.test.mjs → 5 pass 0 fail",
+      "ev": "test:tests/integration/platform/88-instance-registration.test.mjs:75；test:tests/integration/platform/88-instance-registration.test.mjs:103/122/132/142；test:tests/integration/platform/88-instance-registration.test.mjs:94；test:tests/integration/closing29/1098-f01-instance-download-chain.test.mjs:78（正式卡片链接受同一来源）；tests/integration/closing29/1098-f01-instance-download-chain.test.mjs:121（正式链无法命名的 URL 不得验收）；tests/integration/closing29/1098-f01-instance-download-chain.test.mjs:131（适配器交付的相对地址验收拒绝）；tests/integration/closing29/1098-f01-instance-download-chain.test.mjs:166（验收与正式链消费同一 URL 事实）",
       "status": "已实现"
     },
     "90": {
       "id": "G-CAND-96",
       "loc": "src/server/wiring/startup-jobs.js:7（启动编排唯一入口）；src/server/main.js:416（组合根调用 startStartupJobs）；src/server/main.js:153-161（重登成功先资格化端口再调 resumePending）；src/server/platform/refresh.js:207-282（startRound 缓存先行、逐管理账号核验、同轮去重；resumePending 在途时记恢复请求、收口后消费待办）",
       "plan": "验两点：启动先发缓存展示再逐账号在线核验，6h TTL 内也照常核验；只有启动编排调用 startRound，HTTP/页面刷新不触发新一轮。",
-      "ev": "test:tests/integration/platform/90-startup-refresh.test.mjs:22；test:tests/integration/platform/90-startup-refresh.test.mjs:54；test:tests/integration/closing29/1098-f02-reauth-resume.test.mjs:25（本进程重新获准后恢复链消费待办并完成核验）；:53（真实端口池：新凭据先登记资格，旧凭据在途失败后仍恢复）；:124（核验在途时重新获准，待办落盘后仍恢复）；命令 node --test tests/integration/closing29/1098-f02-reauth-resume.test.mjs → 3 pass 0 fail",
+      "ev": "test:tests/integration/platform/90-startup-refresh.test.mjs:22；test:tests/integration/platform/90-startup-refresh.test.mjs:54；test:tests/integration/closing29/1098-f02-reauth-resume.test.mjs:25（本进程重新获准后恢复链消费待办并完成核验）；tests/integration/closing29/1098-f02-reauth-resume.test.mjs:53（真实端口池：新凭据先登记资格，旧凭据在途失败后仍恢复）；tests/integration/closing29/1098-f02-reauth-resume.test.mjs:124（核验在途时重新获准，待办落盘后仍恢复）",
       "status": "已实现",
       "depends": [
         "B04",
@@ -73,7 +73,7 @@
       "id": "G-CAND-98",
       "loc": "src/server/preview/detail-channel.js:9-67（detailPorts 用尽全部 8 个合格口；429 冷却并停止；非线路故障停）；src/server/platform/port-pool.js:334-344（detailPorts）、:348-351（cooldownRemaining 只读同口剩余期限）；src/server/platform/request-chain.js:1-47（run 请求链执行器）；src/server/download/transfer.js:99-150（P 原图走共享池、429 只冷却不换口、最多 4 个备用口；:137-143 结算 429 并回传 retryAfterMs/retryPort）；src/server/cover/fetcher.js:33-78（封面经共享池入场、429 头进入池结算并回传获授口；:69-78 回传 retryAfterMs/retryPort）",
       "plan": "验一点（联合）：元数据/封面/高清/正式原图四类都经同一端口池；详情可用尽 8 口；单口合法故障最多 4 备用口；429 冷却、403/404 不换口。",
-      "ev": "test:tests/integration/platform/92-eight-ports-consumers.test.mjs:14；test:tests/integration/closing29/1098-f04-cooldown-authority.test.mjs:16（冷却只延长）；:31（HTTP 日期与秒数同一截止值）；:65（不暴露 test-only markRateLimited）；:70（到期唤醒排队者）；test:tests/integration/closing29/1098-f04-cooldown-consumers.test.mjs:45（封面冷却期不授槽）、:170（正式下载冷却期不改口重发）、:257（缓冲取件 429 同样登记冷却）；test:tests/integration/closing29/1098-f04-late-429-recheck.test.mjs:183（封面先失败、后到 429 延长同口冷却，原计划时点不重发）、:187（正式原图同序）；test:tests/integration/closing29/1098-f04-exhaustion-gate.test.mjs:38（全口暂冷却后正式原图重试仍受原口延长冷却约束）、:230（封面全口暂冷却时保留原口约束）；命令 node --test tests/integration/closing29/1098-f04-cooldown-authority.test.mjs tests/integration/closing29/1098-f04-cooldown-consumers.test.mjs tests/integration/closing29/1098-f04-late-429-recheck.test.mjs tests/integration/closing29/1098-f04-exhaustion-gate.test.mjs → 13 pass 0 fail",
+      "ev": "test:tests/integration/platform/92-eight-ports-consumers.test.mjs:14；test:tests/integration/closing29/1098-f04-cooldown-authority.test.mjs:16（冷却只延长）；tests/integration/closing29/1098-f04-cooldown-authority.test.mjs:31（HTTP 日期与秒数同一截止值）；tests/integration/closing29/1098-f04-cooldown-authority.test.mjs:65（不暴露 test-only markRateLimited）；tests/integration/closing29/1098-f04-cooldown-authority.test.mjs:70（到期唤醒排队者）；test:tests/integration/closing29/1098-f04-cooldown-consumers.test.mjs:45（封面冷却期不授槽）、tests/integration/closing29/1098-f04-cooldown-consumers.test.mjs:170（正式下载冷却期不改口重发）、tests/integration/closing29/1098-f04-cooldown-consumers.test.mjs:257（缓冲取件 429 同样登记冷却）；test:tests/integration/closing29/1098-f04-late-429-recheck.test.mjs:183（封面先失败、后到 429 延长同口冷却，原计划时点不重发）、tests/integration/closing29/1098-f04-late-429-recheck.test.mjs:187（正式原图同序）；test:tests/integration/closing29/1098-f04-exhaustion-gate.test.mjs:38（全口暂冷却后正式原图重试仍受原口延长冷却约束）、tests/integration/closing29/1098-f04-exhaustion-gate.test.mjs:230（封面全口暂冷却时保留原口约束）",
       "status": "已实现",
       "depends": [
         "B04",
@@ -96,7 +96,7 @@
       "id": "G-CAND-100",
       "loc": "src/server/platform/port-pool.js:231-237（rankOf：preview 优先、download 超 FAIRNESS_WAIT_MS 升到 0、background 最后）；:274-301（competingPorts/queuePosition 与仲裁共用 rankOf 与同一候选口关系）；src/server/download/transfer.js:105（tier=download）；src/server/preview/hd.js:149（tier=background 预取）",
       "plan": "验两点：前台预览先拿新释放槽，正式下载随后获得、不被无限期饿死；已开始传输不因新任务被抢占。",
-      "ev": "test:tests/integration/platform/94-preview-download-fairness-consumers.test.mjs:14；test:tests/integration/platform/94-preview-download-fairness-consumers.test.mjs:43；test:tests/integration/closing29/1098-f03-queue-projection.test.mjs:20（位置按 rankOf 投影）；:43（准入等待不计 running）；:70（排位只计能竞争同一准入槽的等待者）；命令 node --test tests/integration/closing29/1098-f03-queue-projection.test.mjs → 3 pass 0 fail",
+      "ev": "test:tests/integration/platform/94-preview-download-fairness-consumers.test.mjs:14；test:tests/integration/platform/94-preview-download-fairness-consumers.test.mjs:43；test:tests/integration/closing29/1098-f03-queue-projection.test.mjs:20（位置按 rankOf 投影）；tests/integration/closing29/1098-f03-queue-projection.test.mjs:43（准入等待不计 running）；tests/integration/closing29/1098-f03-queue-projection.test.mjs:70（排位只计能竞争同一准入槽的等待者）",
       "status": "已实现",
       "depends": [
         "B05",
@@ -107,7 +107,7 @@
       "id": "G-CAND-101",
       "loc": "src/server/preview/detail-queue.js:11-175（当前详情直通；离开未完成入 LIFO；全部合格口；status 投影）；src/server/preview/detail-channel.js:9（详情通道）；src/server/preview/routes.js:36-49（GET /api/preview/hd/:workId 走 detail.open）、:85（leave）",
       "plan": "验三点：当前详情不经普通池、先于离开队列启动；可用尽 8 口、不受普通 4 备口上限；429 冷却停止、403 不换口。",
-      "ev": "test:tests/integration/preview/95-detail-direct.test.mjs:11；test:tests/integration/preview/95-detail-direct.test.mjs:36；test:tests/integration/preview/95-detail-direct.test.mjs:49；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37（空作用域不重读会话）；命令 node --test tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs → 2 pass 0 fail",
+      "ev": "test:tests/integration/preview/95-detail-direct.test.mjs:11；test:tests/integration/preview/95-detail-direct.test.mjs:36；test:tests/integration/preview/95-detail-direct.test.mjs:49；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37（空作用域不重读会话）",
       "status": "已实现"
     },
     "96": {
@@ -135,7 +135,7 @@
       "id": "G-CAND-105",
       "loc": "src/server/preview/detail-key.js:3-5（key=scope#workId#pageKey，队列与缓存共用）；src/server/preview/detail-queue.js:85-118（只有 open 过的页入队，重复打开复用同一任务）；src/server/preview/routes.js:36-49（实际打开触发 open）",
       "plan": "验两点：只把实际打开且离开时未完的页入队，未打开的其他页不加入；预取不进详情队列，同一页重复打开不叠加任务。",
-      "ev": "test:tests/integration/preview/99-detail-multipage.test.mjs:11；test:tests/integration/preview/99-detail-multipage.test.mjs:38；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:47（非空作用域只按入队账号选口）；命令 node --test tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs → 2 pass 0 fail",
+      "ev": "test:tests/integration/preview/99-detail-multipage.test.mjs:11；test:tests/integration/preview/99-detail-multipage.test.mjs:38；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:47（非空作用域只按入队账号选口）",
       "status": "已实现"
     },
     "100": {
@@ -161,17 +161,17 @@
     },
     "103": {
       "id": "G-CAND-109",
-      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝退场清理钩子（未校验完成的临时字节丢弃）。跨批引用三列：源 seq 103 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "loc": "src/server/preview/cache.js:133-136（clear 丢弃内存条目与在途代际；已校验落盘条目保留）；src/server/preview/detail-queue.js:178-186（clear 丢在途跟踪）；src/server/preview/cache-store.js:98-141（启动盘点清 .part 与孤立 .bin）；src/server/http/routes.js:250-251（退出统一 clear）",
       "plan": "验四点：(1) 触发面唯一＝应用进程退出/崩溃，三种终止路径（正常/异常/强杀）覆盖，进程存活期间不触发本清理；(2) 处置＝对独立高清详情未校验完成的临时字节安全丢弃；下一次打开重新下载，断言无跨进程保留的片段或任务（重启后临时文件扫描=0、任务表无残留条目）；(3) 不受影响面：已完成缓存与持久正式下载断点原样可用（回归对照，与 seq 100 行 (5) 共用判据）；(4) 负边界：应用内仅切换页面不清理——切换场景断言当前进程在途/待处理详情临时文件未被删除。判未实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=103（id 行 :663）choice=A，topic 自标 R09-DETAIL-PARTIAL-01；ledger/rules.jsonl seq 103 textSha256=26cf82cf…；与 seq 1087（DOMAIN_LOCKED.json:1 list[21]，decision_ref=G-CAND-109、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界登记：本行裁『未完字节是否跨进程保留』；『半文件不得伪装为有效缓存』的命中判据在 seq 101、免验命中在 seq 104——同一清理钩子，判据互不吞并；同批：seq 100（队列清空）、102/1086；src/ 未建",
-      "status": "未实现"
+      "ev": "tests/integration/preview/1087-detail-exit-discard.test.mjs:9,26；tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:49,70,117；本轮实跑 12/12 pass（artifacts/closing-final/b02-evidence.log）",
+      "status": "已实现"
     },
     "104": {
       "id": "G-CAND-110",
-      "loc": "—（本批零实现；整簇移交 B05-03（seq 690—707 详情预览与导航，SR-B03 终局裁定）：机制本体与打开/离开/重开/直通执行/缓存写入/缓存命中全部触发消费面一并移交，本行原载侧面＝命中路径（四要件免额外联网复用）。跨批引用三列：源 seq 104 ｜ 目标 seq 690—707 ｜ 最终验收证据所在批 B05-03（随其收口取证）。本批负向断言：src/server/platform 无 detail-* 文件、无 detail 端点/组合根注入残留（tools/scan-no-detail-shell.mjs → PASS no-detail-shell hits=0））",
+      "loc": "src/server/preview/detail-key.js:3-5（key 含 scope）；src/server/preview/cache.js:54-57（keyOf 含 version）；:59-69（版本不一致安全失效）；src/server/preview/hd.js:37-55（授权键与凭据一次成形）；:159-187（详情取图）",
       "plan": "验四点：(1) 命中四要件并集：同账号作用域＋同 PID 页＋同版本＋24 小时内有效且完整可信——再次打开优先直接复用，断言图片本身的额外在线核验请求=0（请求日志判据）；(2) 要件不全走合法再取路径：过期命中断言不发生并回到网络或经验证正式文件路径（与 seq 101/102 判据衔接）；(3) 安全失效通道：其他正常流程已证实源变化/权限变化/损坏时，该缓存标记失效且不再免验（三类注入各断言一次），不得借免验例外续用坏缓存；(4) 元数据不受免验影响：GM-209/210 的正常访问元数据更新照常执行（同批 seq 604/605 回归断言）——免的是图片在线核验，不是全部请求。判未实现",
-      "ev": "G_CURRENT_EFFECTIVE_CLEAN.json index=104（id 行 :669）choice=A，topic 自标 R09-DETAIL-CACHE-VERIFY-01；ledger/rules.jsonl seq 104 textSha256=a1af7199…；与 seq 1088（DOMAIN_LOCKED.json:1 list[22]，decision_ref=G-CAND-110、status=LOCKED）逐字比对 0 差异 → 同一规则、同一实现，互认对方 seq＋原件位置；边界：与 seq 101 分界——101 裁窗口有效期与到期回收、本行裁命中时免额外联网；与 seq 98 分界——98 禁的是队列选择的防饿例外、本行给的是免验复用资格，两域不同；同批引用：GM-209 seq 604、GM-210 seq 605、seq 102/1086；src/ 未建",
-      "status": "未实现"
+      "ev": "tests/integration/preview/1088-detail-cache-scope-version.test.mjs:7,31；tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37；本轮实跑 12/12 pass（artifacts/closing-final/b02-evidence.log）",
+      "status": "已实现"
     },
     "594": {
       "id": "GM-012",
@@ -290,16 +290,16 @@
     },
     "610": {
       "id": "GM-310",
-      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64；src/server/platform/source-priority-defaults.js:3-10（R-14）",
       "plan": "核对固定原有相对次序、有效来源降级、图片和标签维度无串改。",
-      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57；tests/unit/platform/works-metadata.test.js:82",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57；tests/unit/platform/works-metadata.test.js:86；tests/unit/platform/priority.test.js:69",
       "status": "已实现"
     },
     "611": {
       "id": "GM-311",
-      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64",
+      "loc": "src/server/platform/works/metadata.js:13；src/server/platform/works/metadata.js:64；src/server/platform/source-priority-defaults.js:3-10（R-14）",
       "plan": "检查只持久化最高有效来源整组标签且不拼接，并保留来源关联和图片信息。",
-      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57",
+      "ev": "tests/integration/crawl/611-normal-visit-tags.test.mjs:20；tests/unit/platform/works-metadata.test.js:57；tests/unit/platform/priority.test.js:69",
       "status": "已实现"
     },
     "612": {
@@ -429,10 +429,10 @@
     },
     "1036": {
       "id": "G09",
-      "loc": "已交付：两套序表种子（009_platform.sql:55-58：image=P,Y,D；name=Y,D,P——两套优先级适用对象不同＝分维分表、同一 source_priority 表按 dimension 分行表示一次）与解析器（priority.js）。未交付（乙缺链）：解析器全仓 0 生产调用方（verify-readers TEST_ONLY）——图片维消费（瀑布流展示选源 B05）、名称维消费（画师名称解析 B05/B08）均未接线，「P>Y>D / Y>D>P」尚未在运行期约束任何选源。[选择] 保留（note 6）：优先级唯一实现的模块归属与 B10 设置入口分离。乙不成立 → 未实现。",
-      "plan": "验两套优先级适用对象不混用：(1) 造同一画师同作品在三源均有数据、且图片维与名称维首选源不同的模拟样例，断言图片展示取图片序列最高优先可用来源、画师名称取名称序列最高优先来源，两维结果互不污染；(2) 修改其一配置，另一维取源结果与落盘序表不变；(3) 序表内容方向判据：图片维 P>Y>D、名称维 Y>D>P（以更晚用户修订为准），以单元测试断言序号比较结果，不以文档比对冒充。判未实现（工程零代码）",
-      "ev": "ev：src/server/db/migrations/009_platform.sql:55-58（逐字同 seq 610 ev——image 维 P,Y,D 与 name 维 Y,D,P 分行）；node tools/verify-readers.mjs：「TEST_ONLY createPriorityResolver.orderFor … src=0 tests=12」（解析器 0 生产调用方）。",
-      "status": "未实现"
+      "loc": "src/server/platform/source-priority-defaults.js:3-10；src/server/db.js:54；src/server/platform/priority.js:16-29/65-75/101-140；src/server/waterfall/display-source.js:12-25",
+      "plan": "核图片与画师名称独立排序和消费，R-14 图片 Y>P>D、名称 Y>D>P。",
+      "ev": "tests/unit/platform/priority.test.js:22/41/51/63/69/81；tests/integration/settings/515-save-takes-effect.test.mjs:13；tests/unit/platform/76-new-source-tail.test.mjs:29/47；tests/integration/waterfall/sort-key.test.js:5；tests/e2e/settings/516-priority-input.spec.js:3",
+      "status": "已实现"
     },
     "1044": {
       "id": "G16",
@@ -446,9 +446,9 @@
     },
     "1072": {
       "id": "RUN-06",
-      "loc": "已交付：序表种子＋解析器（两套顺序的存储/解析面）＋预览回退许可判定（failure.js——「预览临时回退不改变正式图源/原字节/命名」＝正式面选源只经 priority.js、failure.js 不提供任何改变正式选源的入口，头注显式）。未交付（乙缺链）：正式原图选源消费（B06 下载链）、名称/标签维消费（B05/B08）均未接线（priority.pick 0 生产调用方）；「新站点须合法且通过验收才正式启用」的验收流水线运行面（registry.runVerification 0 调用方）；K403 未解决＝状态载体如实 pending_verification（009:71）✓。乙缺链 → 未实现（B05/B06 验收证据登记 notes 5/16/17）。",
-      "plan": "验四点：(1) 正式原图三源相对次序 P>Y>D、名称及标签 Y>D>P——与 seq 1036/1091 共用同一组用例，不重复建第二套判定；(2) 预览临时回退生效时（临时故障未确认下架场景允许低优先来源供预览，判据出处 GM-076=seq 598 同批），断言正式下载来源选择、原字节保全与命名均不因回退改变——回退前后落盘文件哈希与记录字段比对；(3) 新站点须合法且通过验收才正式启用——复用 seq 60/88 的验收门控用例；(4) K403 保持未解决事实，本表不据任何静态校验宣称 K 可用。判未实现",
-      "ev": "ev：src/server/platform/failure.js:8-9 头注（逐字：「// - 正式面不改（1072 (2)(4)）：本文件不提供任何改变正式选源的入口——正式面选源只经 priority.js。」「// - 恢复无粘滞（598 (5)）：许可按行状态即时计算，无粘滞状态存储。」）；src/server/db/migrations/009_platform.sql:67-71（逐字：「INSERT INTO source_adapter (source, state, target_domain) VALUES ('P', 'active', 'https://www.pixiv.net'), ('Y', 'active', 'https://yande.re'), ('D', 'active', 'https://danbooru.donmai.us'), ('K', 'pending_verification', 'https://konachan.com');」）。",
+      "loc": "src/server/platform/source-priority-defaults.js:3-10；src/server/db.js:54；src/server/platform/priority.js:16-29/65-75/101-140；src/server/waterfall/display-source.js:12-25；src/server/download/card-resolver.js:135-164",
+      "plan": "核正式取源不受临时预览回退影响，未验收来源不可用。K 实站 403 验收仍归 B12 842、958。",
+      "ev": "tests/unit/platform/priority.test.js:22/41/51/63/69/81；tests/integration/settings/515-save-takes-effect.test.mjs:13；tests/unit/platform/76-new-source-tail.test.mjs:29/47；tests/unit/download/71-source-priority-no-preview-fallback-state.test.js:11/49；tests/unit/platform/adapters-registry.test.js:22/49（临时等待与永久换源已测，未据此判定原字节与命名全链）",
       "status": "未实现"
     },
     "1081": {
@@ -511,14 +511,14 @@
       "id": "G-CAND-109",
       "loc": "src/server/preview/cache.js:133-136（clear 丢弃内存条目与在途代际；已校验落盘条目保留）；src/server/preview/detail-queue.js:178-186（clear 丢在途跟踪）；src/server/preview/cache-store.js:98-141（启动盘点清 .part 与孤立 .bin）；src/server/http/routes.js:250-251（退出统一 clear）",
       "plan": "验两点：退出/崩溃丢弃在途未完成字节，迟到结果不落缓存；应用内切换页面（leave）不清已完成缓存；已完成缓存与正式下载不受影响。",
-      "ev": "test:tests/integration/preview/1087-detail-exit-discard.test.mjs:9；test:tests/integration/preview/1087-detail-exit-discard.test.mjs:26；test:tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:49（未提交临时字节跨启动清理并计入容量）；:70（元数据提交前中断读回旧提交）；:117（.bin 改名后退出 79，新进程读回旧提交）；命令 node --test tests/integration/preview/1087-detail-exit-discard.test.mjs tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs → 8 pass 0 fail",
+      "ev": "test:tests/integration/preview/1087-detail-exit-discard.test.mjs:9；test:tests/integration/preview/1087-detail-exit-discard.test.mjs:26；test:tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:49（未提交临时字节跨启动清理并计入容量）；tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:70（元数据提交前中断读回旧提交）；tests/integration/closing29/1098-f06-integrity-and-temp-bytes.test.mjs:117（.bin 改名后退出 79，新进程读回旧提交）",
       "status": "已实现"
     },
     "1088": {
       "id": "G-CAND-110",
       "loc": "src/server/preview/detail-key.js:3-5（key 含 scope，队列与缓存共用）；src/server/preview/cache.js:54-57（keyOf 含 version）；:59-69（版本不一致安全失效）；src/server/preview/hd.js:37-55（授权键与凭据一次成形）；:159-187（详情取图）",
       "plan": "验两点：同作用域同版本命中不额外联网；作用域或版本变化即失效重取；失败不入缓存，下次重试。",
-      "ev": "test:tests/integration/preview/1088-detail-cache-scope-version.test.mjs:7；test:tests/integration/preview/1088-detail-cache-scope-version.test.mjs:31；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37（空作用域不重读会话、不冒用端口凭据）；命令 node --test tests/integration/preview/1088-detail-cache-scope-version.test.mjs tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs → 4 pass 0 fail",
+      "ev": "test:tests/integration/preview/1088-detail-cache-scope-version.test.mjs:7；test:tests/integration/preview/1088-detail-cache-scope-version.test.mjs:31；test:tests/integration/closing29/1098-f07-empty-scope-single-fact.test.mjs:37（空作用域不重读会话、不冒用端口凭据）",
       "status": "已实现"
     },
     "1090": {
@@ -530,10 +530,10 @@
     },
     "1091": {
       "id": "S03-2",
-      "loc": "已交付：三序表种子（三维分行互异，009:55-58）＋解析器（orderFor 三维独立、assertPreservesBaseSubsequence 不可破坏子序校验、registerNewSource 新源三维队尾插入、availableSources 仅 active 不冒充）。未交付（乙缺链）：解析器 0 生产调用方——「可配置」的调整运行面（设置入口 B10 未建，reorder 无调用方）、「K 及其他新增来源可分别插入任意允许位置」的登记运行面（registerNewSource 无调用方）、三维序表在选源中的运行消费（B05/B08）均未接线。(b) 不成立 → 未实现。",
-      "plan": "验四点：(1) 三序列独立：图片展示来源、画师名称来源、标签来源三张序表分别存在且可独立调整——仅改名称序表后断言图片与标签两张序表及取源结果不变；(2) 不可破坏子序列：图片序表含 P>Y>D、名称与标签序表含 Y>D>P，逆序配置注入被拒绝或规范化——判据=落盘生效序表的序号比较；(3) K 及其它新增来源可在每张序表各自任意允许位置插入、设置中调整（与 seq 76 的队尾默认互补：默认在尾、允许手动插入原来源之间）；(4) 尚未实现或未验收来源不得冒充可用——可选枚举中仅出现已验收源。判未实现",
-      "ev": "ev：src/server/platform/priority.js:49-60 assertPreservesBaseSubsequence（逐字：「function assertPreservesBaseSubsequence(dimension, nextOrder) { const base = dimension === 'image' ? ['P', 'Y', 'D'] : ['Y', 'D', 'P']; const positions = base.map((s) => nextOrder.indexOf(s)); if (positions.includes(-1)) { throw Object.assign(new Error('missing_base_source'), { status: 400 }); } …」）；node tools/verify-readers.mjs（createPriorityResolver 四符号均 TEST_ONLY src=0）。",
-      "status": "未实现"
+      "loc": "src/server/platform/source-priority-defaults.js:3-10；src/server/db.js:54；src/server/platform/priority.js:16-29/65-75/101-140；src/server/waterfall/display-source.js:12-25",
+      "plan": "三序独立，新来源默认队尾，已验收才可移动，固定子序列不得逆序。",
+      "ev": "tests/unit/platform/priority.test.js:22/41/51/63/69/81；tests/integration/settings/515-save-takes-effect.test.mjs:13；tests/unit/platform/76-new-source-tail.test.mjs:29/47；tests/integration/waterfall/sort-key.test.js:5；tests/e2e/settings/516-priority-input.spec.js:3",
+      "status": "已实现"
     },
     "1094": {
       "id": "S06",
@@ -602,6 +602,8 @@
     "一审 N-02…N-12 登记（不整改；用户 2026-11-03 裁定非阻断项只登记不整改）：N-02（seq 1036/1091）1036 loc 写「两张序表」与 1091/610 的「三张独立序表」口径不一致，该取舍未标 [选择]；N-03（seq 820）loc 写「与 seq 13 同一处」而 ev 写「互不替代」，13 为逐画师启停禁止面、主题不同；N-04（seq 602）原件「按原DPY新作品规则进入瀑布流」未落点，plan 只引 seq 594 的准入与去重，DPY 规则属 GM_F10 域（B05）未登记；N-05（seq 606）原件「覆盖此前AI专门规则」未验，plan 只验「不存在 AI 判别/筛选」，未处理被覆盖的旧规则；N-06（seq 813）loc/ev 把抓取与下载恢复整体挂 RUN-04（seq 1070，B06），RUN-04 只裁正式下载任务，抓取侧恢复在 GM-058（seq 616，B04）未登记；N-07（seq 1098）「失效时重新授权、稳定UID校验及账号隔离按既有 Locked」无目标 seq 与批；N-08（seq 612）plan 要求旧版实际 UI 逐项对照，而包内无旧项目（缺口 :9）、§3 禁止运行旧工程、visual-spec 快照不得作业务规则依据；N-09（seq 811、1072）跨批移交只写去向批次，未按 §6 三列登记目标 seq；N-10（seq 1095、1097）引 RUN-11 写 DOMAIN_LOCKED.json index=11，B00 同条为 index=12（list[11]）；N-11（seq 65、601、603、610、815、818 的 plan 指定项）轻量夹带：含作品与来源标识、来源侧作品 ID、不发起网络请求/四来源、不新增第四种维度、不引入断线队列、不丢失/不抢占等可测化断言超出原文用词；N-12（表尾缺件段）写「两个 MD 名及 16 项验收清单全包检索 0 命中」，实际缺的是对应文件，字符串本身见规则正文自引。",
     "回填轮新增跨批引用登记（§6 三列，均未收口）：源 seq 92/1083｜目标 seq 239（G-CAND-251 出口观测登记生产供给方，setExitMapping 唯一登记口，port-pool.js:86）｜B04；源 seq 813｜目标 seq 1070（RUN-04 未完成任务恢复执行面）｜B06。既存登记（本表 notes 4/11/15/16/17）继续有效。",
     "回填轮判定口径提示（分支 D 适用面，防「同一判据两套适用」）：乙类行（要发生的动作）以生产调用链为准——604/609/610/611/613/603/608/595/598 的符号面已交付但 0 生产调用方，判未实现（(b) 不成立不写待依赖）；甲/保留型行（13/65/599/605/606/607/820/823/1095 等）以缺席可证＋载体归属为准，不要求生产调用链（BATCH_PLAN.md §6 判定分支 D (甲) 原文）。乙类已判待依赖的行（90/92/93/94/602/811/812/813/818/1044 及双重登记 1081/1083/1084）均满足三条件 (a)(b)(c)。",
-    "CLOSING-29（2026-12-07）：本批补齐 9/49/60/76/88/90/92/93/94/95/96/97/98/99/100/101/1086/1087/1088 的生产实现与回归用例；来源优先序按 G-CAND-82/GM-019/RUN-06 校正为 image=P>Y>D、name/tag=Y>D>P。证据与逐项表态见 artifacts/closing-29/exec-report.md。"
+    "CLOSING-29（2026-12-07）：本批补齐 9/49/60/76/88/90/92/93/94/95/96/97/98/99/100/101/1086/1087/1088 的生产实现与回归用例；来源优先序按 G-CAND-82/GM-019/RUN-06 校正为 image=P>Y>D、name/tag=Y>D>P。证据与逐项表态见 artifacts/closing-29/exec-report.md。",
+    "CLOSING-FINAL（2026-12-11）：seq 103/104 终局复核——B05-03 详情预览已交付（tests/integration/preview/1087/1088 + closing29/1098-f06/f07，12/12 pass），原「本批零实现、src/ 未建」登记失效，按实际证据改判已实现并同步 CSV。",
+    "终局第二段 r1：来源顺序以 B12 R-14 为准，覆盖 CLOSING-29 旧口径。图片和标签共用 Y>P>D，画师名保留 Y>D>P。1036、1091 按当前运行链回填，1072 保留原状态，K 实站 403 未验。"
   ]
 }

@@ -15,7 +15,7 @@
       data-testid="topbar"
     >
       <div class="topbar__inner">
-        <TopBarInfo @toggle-artists="togglePanel" />
+        <TopBarInfo />
         <div class="topbar__search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="searchIcon" /></svg>
           <input type="search" aria-label="当前勾选画师" :value="selectedArtistName" readonly />
@@ -162,7 +162,6 @@ export default {
     clearTimeout(this.noticeTimer);
   },
   methods: {
-    togglePanel,
     openExtension(tab) {
       if (this.extensionTab === null) this.extensionTab = tab;
       else this.$refs.extension.selectTab(tab);
@@ -184,7 +183,8 @@ export default {
       this.pointerIn = false;
     },
     onAction(action) {
-      if (action === 'downloads') toggleDownloadPanel();
+      if (action === 'artists') togglePanel();
+      else if (action === 'downloads') toggleDownloadPanel();
       else if (action === 's04') this.toggleDashboard();
       else if (action === 'theme') this.toggleTheme();
       else if (action === 'fullscreen') this.toggleFullscreen();

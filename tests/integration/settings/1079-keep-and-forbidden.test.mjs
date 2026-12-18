@@ -24,8 +24,8 @@ test('1079 画师侧栏保留 Windows 多选习惯：全选、连选与单项切
   assert.deepEqual(resolveKey('list', ctrlA), { action: 'list.selectAll', handled: true });
   assert.deepEqual(FIXED_MOUSE_BINDINGS, { range: 'Shift+Click', toggle: 'Ctrl+Click' });
   const ids = selectableIds([
-    { type: 'artist', artistId: 1 }, { type: 'society' },
-    { type: 'artist', artistId: 2 }, { type: 'artist', artistId: 3 },
+    { type: 'artist', artistId: 1 },
+    { type: 'artist', artistId: 2, societyId: 9 }, { type: 'artist', artistId: 3 },
   ]);
   assert.deepEqual(rangeIds(ids, 3, 1), [1, 2, 3]);
 });

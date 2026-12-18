@@ -2,6 +2,8 @@
 // 并在渲染出的虚拟节点树上按 data-testid 取节点与文字。
 import fs from 'node:fs';
 import Vue from 'vue/dist/vue.common.js';
+import { scrollVisibility } from '../../../src/web/shell/scroll-visibility.js';
+import { candidateProfile } from '../../../src/shared/artist-profile.js';
 
 const SRC = new URL('../../../src/web/', import.meta.url);
 
@@ -18,6 +20,7 @@ function compile(template) {
 }
 
 export function loadSfc(relPath, deps = {}) {
+  deps = { scrollVisibility, candidateProfile, ...deps };
   const text = readWeb(relPath);
   const scriptAt = text.indexOf('<script>');
   const template = text
