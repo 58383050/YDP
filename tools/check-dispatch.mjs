@@ -1,15 +1,22 @@
 #!/usr/bin/env node
-// 派单五项原文机检：单一来源 = AGENTS.md「最高要求」段，派单必须逐字含全文。
+// 派单五项原文机检：单一来源 = 现行 AGENTS.md「最高要求」段，派单必须逐字含全文。
 // 用法：
 //   node tools/check-dispatch.mjs --emit [out.md]    输出可直接拼进派单的头（给路径则写文件）
 //   node tools/check-dispatch.mjs --scope-emit --batch B05 --seq 675-689 --mutate 'src/x/**'
-//                                                    产出可粘贴范围块（主控不必记格式，R7）
+//   node tools/check-dispatch.mjs --scope-emit --batch B03,B05 --mutate 'src/a/**,src/b/**'
+//                                                    产出可粘贴范围块（单批或显式多批）
 //   node tools/check-dispatch.mjs <派单.md> [...]     逐行核对，缺行即 FAIL 退出 1
 //   node tools/check-dispatch.mjs --strict <派单.md>  五项 + 范围块三判 + 非引用行改法词（R1/R2/R4）
+//   node tools/check-dispatch.mjs --history [--strict] <旧派单.md>
+//                                                    历史复验：只对指定归档旧原文比对五项头；
+//                                                    不用于新派单，--emit 不接受 --history
+//   node tools/check-dispatch.mjs --strict --approval-record <仓库内证据记录> <派单.md>
+//                                                    当前主控显式提供的结构化授权记录；历史九份继续保留复验
 // 只做结构比对，不解析散文含义（守 2026-11-03 裁定）。
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { requiredLines, dispatchHead, normLines } from './lib/highest.mjs';
+import { relative, resolve } from 'node:path';
+import { HISTORY_AGENTS_PATH, requiredLines, dispatchHead, normLines } from './lib/highest.mjs';
+import { loadApprovalRecords } from './lib/approval-record.mjs';
 import { ROOT, deriveSeq, emitScope, hasScope, judgeScope, parseScope } from './lib/scope.mjs';
 
 const APPROVAL_RECORDS = [
@@ -24,9 +31,29 @@ const APPROVAL_RECORDS = [
   'artifacts/B10/m3/baseline-name-event-declaration.md',
 ];
 
-const args = process.argv.slice(2);
+const rawArgs = process.argv.slice(2);
+const history = rawArgs.includes('--history');
+const strict = rawArgs.includes('--strict');
+const approvalRecordPaths = [];
+const args = [];
+for (let i = 0; i < rawArgs.length; i += 1) {
+  if (rawArgs[i] === '--history' || rawArgs[i] === '--strict') continue;
+  if (rawArgs[i] === '--approval-record') {
+    if (!rawArgs[i + 1]) {
+      console.error('FAIL --approval-record 缺少记录路径');
+      process.exit(2);
+    }
+    approvalRecordPaths.push(rawArgs[++i]);
+    continue;
+  }
+  args.push(rawArgs[i]);
+}
 if (args.length === 0) {
-  console.error('usage: check-dispatch.mjs --emit | --scope-emit | <file...> | --strict <file...>');
+  console.error('usage: check-dispatch.mjs --emit | --scope-emit | <file...> | --strict [--approval-record <path>] <file...> | --history [--strict] <file...>');
+  process.exit(2);
+}
+if (history && (args[0] === '--emit' || args[0] === '--scope-emit')) {
+  console.error('FAIL --history 只用于既有派单复验，不能用于生成新派单头或范围块');
   process.exit(2);
 }
 if (args[0] === '--emit') {
@@ -45,7 +72,7 @@ if (args[0] === '--scope-emit') {
   let seq = (get('--seq') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const mutate = (get('--mutate') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (!batch || mutate.length === 0) {
-    console.error('usage: check-dispatch.mjs --scope-emit --batch B05 --mutate "src/server/similarity/**" [--seq 675-689,751]');
+    console.error('usage: check-dispatch.mjs --scope-emit --batch B05|B03,B05 --mutate "src/server/similarity/**" [--seq 675-689,751]');
     process.exit(2);
   }
   // 不给 --seq 时从 MUTATE 路径的用例反推，主控不必记 seq 清单（R7）。
@@ -87,10 +114,19 @@ function strictScan(file, text, reqKeys) {
   return problems;
 }
 
-const req = requiredLines().map((l) => ({ line: l, key: normLines(l) }));
+if (history) {
+  console.log(`MODE 历史复验（归档旧原文 ${relative(ROOT, HISTORY_AGENTS_PATH).split('\\').join('/')}；仅比对旧派单五项头，不激活旧流程、不用于新派单）`);
+}
+const req = requiredLines({ source: history ? 'history' : 'current' }).map((l) => ({ line: l, key: normLines(l) }));
 const reqKeys = new Set(req.map((r) => r.key));
-const strict = args[0] === '--strict';
-const files = strict ? args.slice(1) : args;
+const files = args;
+let approvalRecords;
+try {
+  approvalRecords = loadApprovalRecords(approvalRecordPaths);
+} catch (error) {
+  console.error(`FAIL ${error.message}`);
+  process.exit(2);
+}
 let bad = 0;
 for (const file of files) {
   const text = readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
@@ -112,14 +148,20 @@ for (const file of files) {
     console.log(`FAIL ${file} 缺范围块（BATCH=／SEQ=／MUTATE=），无块即拒`);
   } else {
     const lines = text.split(/\r?\n/);
-    const approvals = APPROVAL_RECORDS
+    const declaredApprovals = new Set(lines
+      .filter((line) => line.startsWith('APPROVAL='))
+      .map((line) => line.slice('APPROVAL='.length).trim()));
+    const approvals = [
+      ...APPROVAL_RECORDS
       .filter((record) => lines.includes(`APPROVAL=${record}`))
-      .map((record) => ({ ...parseScope(readFileSync(resolve(ROOT, record), 'utf8')), record }));
+      .map((record) => ({ ...parseScope(readFileSync(resolve(ROOT, record), 'utf8')), record })),
+      ...approvalRecords.filter(({ record }) => declaredApprovals.has(record)),
+    ];
     const { problems, usedApprovals } = judgeScope(scope, approvals);
     if (problems.length === 0) {
       console.log(`PASS ${file} scope BATCH=${scope.BATCH} SEQ=${scope.SEQ.join(',')} MUTATE=${scope.MUTATE.length} 条`);
       for (const { path, record } of usedApprovals) {
-        console.log(`PASS ${file} approval ${path} — ${record}`);
+        console.log(`PASS ${file} approval ${record} — ${path}`);
       }
     } else {
       bad += 1;
