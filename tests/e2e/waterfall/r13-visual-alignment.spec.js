@@ -145,11 +145,13 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
       ['touhou', 'copyright', 'rgb(249, 213, 255)'],
       ['hakurei_reimu', 'character', 'rgb(196, 255, 199)'],
       ['artist_a', 'artist', 'rgb(255, 220, 176)'],
-      ['circle_tag', 'circle', 'rgb(194, 231, 255)'],
+      // 2026-12-19 用户裁决：原件社团标签圈色 #26C6DA、白字（旧断言浅蓝 c2e7ff 已按新裁决更正）。
+      ['circle_tag', 'circle', 'rgb(38, 198, 218)'],
     ]) {
       const chip = tags.getByTestId('preview-tag-' + tag);
       await expect(chip).toHaveClass(new RegExp('tag_type_' + type));
       await expect(chip).toHaveCSS('background-color', color);
+      if (type === 'circle') await expect(chip).toHaveCSS('color', 'rgb(255, 255, 255)');
     }
     for (const id of ['preview-prev', 'preview-next', 'preview-close', 'preview-rotate', 'preview-download']) {
       await expect(dialog.getByTestId(id)).toHaveCSS('border-radius', '50%');

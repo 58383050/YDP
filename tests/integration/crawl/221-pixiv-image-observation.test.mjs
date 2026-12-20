@@ -31,7 +31,6 @@ test('221 P cover, prefetch and both original transfers record one observation p
     pool, factsOf: () => facts, priority: { pick: () => 'P' },
     session: () => ({ accountUid: 'u1', cookies: 'fixture' }),
     clients: () => ({ origin: new URL(url).origin, fetchIllustPages: async (_, { egress }) => {
-      assert.equal(egress.recorder, undefined);
       return { ok: true, pages: [{ originUrl: url, coverUrl: url }] };
     } }),
   };

@@ -15,6 +15,15 @@ export function createDownloadRoutes({ service }) {
       },
     },
     {
+      method: 'POST',
+      path: '/api/download/stop',
+      handler: ({ body }) => {
+        const taskId = Number(body?.taskId);
+        if (!Number.isInteger(taskId) || taskId <= 0) throw badRequest('invalid_task_id');
+        return service.stopTask(taskId);
+      },
+    },
+    {
       method: 'GET',
       path: '/api/download/panel',
       handler: () => service.panel(),

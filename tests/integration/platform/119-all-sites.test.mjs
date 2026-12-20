@@ -44,7 +44,7 @@ test('1030 gallery names keep non-artist text and use legal folder segment', () 
   const plan = (source, galleryName) => downloadPlanOf({ source, galleryName, sourcePid: '42',
     artistName: 'A:B', url: 'https://cdn.test/file.jpg' });
   assert.equal(plan('TUMBLR', ['tumblr_', '_42_01.jpg']).targetRelPath, 'A_B/tumblr_A_B_42_01.jpg');
-  assert.equal(plan('Y', ['yandere_42_hash.jpg']).targetRelPath, 'A_B/yandere_42_hash.jpg');
+  assert.equal(plan('Y', ['yandere_42_hash.jpg']).targetRelPath, 'A_B/yande.re 42 A_B.jpg');
   assert.equal(plan('P').targetRelPath, 'A_B/42_p0.jpg');
   for (const [name, source] of [['42_p2.jpg','P'], ['yandere_42_hash.jpg','Y'], ['danbooru_42_hash.png','D']]) {
     assert.equal(parseFileIdentity(name).source, source);

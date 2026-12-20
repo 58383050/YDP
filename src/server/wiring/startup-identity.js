@@ -2,18 +2,14 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { discoverPendingIdentities } from '../identity/startup-discovery.js';
-import { resolveIdentifyInput } from '../identity/input-resolve.js';
+import { resolveDiscoveryWork } from '../identity/input-resolve.js';
 import { createDefaultSources } from '../misc-search/sources.js';
 import { httpGet, galleryGet } from '../platform/http-get.js';
 import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { isLineFault } from '../platform/network-health.js';
 import { outcomeFromResponse, parseRetryAfterMs } from '../platform/failure.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
-import { IDENTIFY_ID_TYPES } from '../../shared/identify-id.js';
 
-const WORK_FIELD = Object.freeze(Object.fromEntries(
-  Object.entries(IDENTIFY_ID_TYPES).filter(([, type]) => type.kind === 'work').map(([field, type]) => [type.source, field]),
-));
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
 
@@ -42,7 +38,7 @@ export function profileRequester(clientFor, fetchGet = galleryGet) {
   const origins = clientFor.profileOrigins?.();
   const request = async (site, path) => {
     if (galleryBooruOrigin(site)) {
-      const result = await clientFor(site).fetchArtist(path);
+      const result = await clientFor(site).fetchArtist(path, { profile: true });
       if (!result.ok) return { errorKind: result.outcome, status: 0 };
       return { status: 200, body: JSON.stringify(result.artist ? [result.artist] : []) };
     }
@@ -121,9 +117,8 @@ export function discoverPendingArtists({
       return UNAVAILABLE;
     }
     let retry = false;
-    const found = await resolveIdentifyInput({ [WORK_FIELD[source]]: id }, {
-      clientFor,
-      async verifyWork(request, artistName) {
+    const found = await resolveDiscoveryWork(source, id, clientFor,
+      async function verifyWork(request, artistName) {
         if (!isCurrent()) return CANCELLED;
         if (pausedSources.has(source)) return { ok: false, outcome: 'no_eligible_port' };
         const key = artistName && `${source}:${artistName}`;
@@ -147,8 +142,7 @@ export function discoverPendingArtists({
         if (shouldRetry(source, result, outcome)) retry = true;
         if (key && result.ok && result.artist) authors.set(key, result);
         return result ?? { ok: false, outcome };
-      },
-    });
+      });
     return { ...found, retry };
   }
 

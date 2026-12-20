@@ -24,9 +24,9 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
     const dashboard = await startWaterfallEnv();
     cleanups.push(dashboard.close);
     await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
-    await page.route(/\/api\/platform\/(?:ports\/\d+\/account|login\/[^/]+)$/, async (route) => {
-      const { pathname } = new URL(route.request().url());
-      await route.fulfill({ response: await route.fetch({ url: new URL(pathname, platform.origin).href }) });
+    await page.route((url) => /^\/api\/platform\/(?:port-accounts|ports|ports\/\d+\/account|login|login\/[^/]+)$/.test(url.pathname), async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, platform.origin).href }) });
     });
     await page.goto(`${dashboard.baseUrl}/#/dashboard`);
     const row = page.locator('[data-port="7911"]').getByTestId('port-account');
@@ -72,8 +72,9 @@ test('1098 7912 updates an unknown UID in place and follows settings unbind with
     platform.repo.bindPortAccount(7911, { id });
     const app = await startWaterfallEnv();
     cleanups.push(app.close);
-    await page.route(/\/api\/platform\/(?:accounts|ports(?:\/\d+\/account)?)$/, async route => {
-      const url = new URL(new URL(route.request().url()).pathname, platform.origin).href;
+    await page.route((url) => /^\/api\/platform\/(?:accounts|login|port-accounts|ports|ports\/\d+\/account)$/.test(url.pathname), async route => {
+      const { pathname, search } = new URL(route.request().url());
+      const url = new URL(pathname + search, platform.origin).href;
       await route.fulfill({ response: await route.fetch({ url }) });
     });
     await page.goto(app.baseUrl + '/#/dashboard');

@@ -19,7 +19,10 @@ export function reconcileFirstParty(repo, library, artistId, index) {
       const accountUid = lookup.slice(separator + 1);
       if (!groups.has(source)) groups.set(source, new Map());
       const candidates = groups.get(source);
-      if (!candidates.has(accountUid)) candidates.set(accountUid, { displayName: accountUid, works: [], evidence: [] });
+      if (!candidates.has(accountUid)) candidates.set(accountUid, {
+        displayName: source === 'BILIBILI' && /^\d+$/.test(accountUid) ? '' : accountUid,
+        works: [], evidence: [],
+      });
       const { evidence } = candidates.get(accountUid);
       if (!evidence.some(item => item.url === raw)) evidence.push({ kind: 'cross_link', url: raw });
     }

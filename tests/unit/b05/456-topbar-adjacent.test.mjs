@@ -10,7 +10,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..');
 
 test('456 下载与 S04 相邻（中间无其他项），七项入口全序唯一且运行时不可变', () => {
   const ids = ACTIONS.map((action) => action.id);
-  assert.equal(ids.length, 7);
+  assert.equal(ids.length, 8);
   const downloads = ids.indexOf('downloads');
   const s04 = ids.indexOf('s04');
   assert.equal(s04 - downloads, 1, `下载(${downloads}) 必须紧邻 S04(${s04}) 左侧`);

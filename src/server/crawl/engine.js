@@ -77,6 +77,7 @@ export function createEngine({
     // 事实只描述「本轮真实发生了什么」：取到多少条、处理到哪、是否走完、取数结果与观测时刻；
     // 不据此推算任何统计数（计数口径仍只在 counters.js）。
     const state = {
+      ...(progress.firstOnly && { firstOnly: true }),
       account: progress.account ?? 0,
       record: progress.record ?? 0,
       facts: { ...(progress.facts ?? {}) },
@@ -186,6 +187,13 @@ export function createEngine({
       }
 
       async function processCatalog(a, factKey, records, start) {
+        // Reuse one queue snapshot for this task's work loop so each record
+        // boundary does not enumerate every queued task again.
+        let boundaryQueuedRows = [];
+        let competingRows = new Set();
+        let boundaryQueueCount = null;
+        let boundaryChecked = false;
+        let boundaryYield = false;
         for (let r = start; r < records.length; r += 1) {
           // D019-3 插队点＝作品步进边界：先持久化进度，再问调度器是否让位；
           // 让位时当前进行中作品已抓完（上一轮步进已推进游标），本作品待接续后重跑。
@@ -194,12 +202,39 @@ export function createEngine({
           await persist();
           const current = repository.getTask(task.id);
           if (current.status === 'failed_terminal') return;
-          if (yielding || scheduler.atBoundary(current, {
-            competes: other => other.artist_id !== task.artist_id && !waitingForPort.has(other.id)
-              && pendingGroups(accountsOf(other.artist_id), JSON.parse(repository.getTask(other.id).progress_json ?? '{}'))
-                .has(accounts[a].platform),
-            defer: true,
-          })) {
+          if (yielding) {
+            yielding = true;
+            return;
+          }
+          const queuedCount = task.tier === 1
+            ? 0
+            : repository.countTasksByStatus(['queued']).queued;
+          if (!boundaryChecked || queuedCount !== boundaryQueueCount) {
+            boundaryQueuedRows = task.tier === 1
+              ? []
+              : repository.queuedPriorities(undefined, task.tier);
+            competingRows = new Set(boundaryQueuedRows
+              .filter(other => other.artist_id !== task.artist_id && !waitingForPort.has(other.id))
+              .filter(other => pendingGroups(
+                accountsOf(other.artist_id),
+                JSON.parse(other.progress_json ?? '{}'),
+              ).has(accounts[a].platform))
+              .map(other => other.id));
+            boundaryQueueCount = queuedCount;
+            boundaryChecked = true;
+            boundaryYield = scheduler.atBoundary(current, {
+              competes: other => competingRows.has(other.id),
+              defer: true,
+              queuedRows: boundaryQueuedRows,
+            });
+          } else {
+            boundaryYield = scheduler.atBoundary(current, {
+              cachedResult: boundaryYield,
+              defer: true,
+              queuedRows: boundaryQueuedRows,
+            });
+          }
+          if (boundaryYield) {
             yielding = true;
             return;
           }
@@ -215,7 +250,9 @@ export function createEngine({
         // 该账号本轮取数已走完（不是「整个任务完成」）：遍历结束只对这一来源成立。
         state.account = a;
         state.record = records.length;
-        state.facts[factKey] = exhaustedFact(state.facts[factKey], { processed: records.length });
+        const fact = exhaustedFact(state.facts[factKey], { processed: records.length });
+        if (records.some(record => record.pagesPending || record.onlineValidDetail === false)) fact.incomplete = true;
+        state.facts[factKey] = fact;
         await persist();
       }
       // R5-B01：complete（任务置 done）与 afterTask（发布/结算/关轮）同属确定落库写点，
@@ -224,6 +261,17 @@ export function createEngine({
       // 719：收尾写 done 前复核真实状态；已被终止的任务不得被完成写回 done。
       const finished = await stage('save', () => repository.transaction(() => {
         if (repository.getTask(task.id).status === 'failed_terminal') return false;
+        // 取数期间可能又绑定账号。保留已完成游标，回队后只领取尚未走完的账号。
+        if (rescanId == null && pendingGroups(accountsOf(task.artist_id), state).size) {
+          repository.updateTask(task.id, { status: 'queued' });
+          return false;
+        }
+        for (const account of accounts) {
+          const fact = state.facts[facts.keyOf(account)];
+          if (account.first_full_done === 0 && fact?.exhausted && !fact.incomplete && fact.outcome === 'ok') {
+            repository.setAccountFirstFullDone(account.id, true, account);
+          }
+        }
         scheduler.complete(task.id);
         if (rescanId != null) repository.updateRescan(rescanId, { status: 'done' });
         return true;

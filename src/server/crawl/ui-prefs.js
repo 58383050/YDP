@@ -14,5 +14,8 @@ export function createUiPrefs(db) {
       ).run(key, value);
       return value;
     },
+    delete(key) {
+      db.prepare('DELETE FROM ui_pref WHERE key = ?').run(key);
+    },
   };
 }

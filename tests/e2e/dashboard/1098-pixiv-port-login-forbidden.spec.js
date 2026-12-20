@@ -27,9 +27,9 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   try {
-    await page.route(/\/api\/platform\/(?:ports\/7911\/account|login\/[^/]+(?:\/reopen)?)$/, async (route) => {
-      const { pathname } = new URL(route.request().url());
-      const response = await route.fetch({ url: new URL(pathname, platform.origin).href });
+    await page.route((url) => /^\/api\/platform\/(?:port-accounts|ports\/7911\/account|login|login\/[^/]+(?:\/reopen)?)$/.test(url.pathname), async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      const response = await route.fetch({ url: new URL(pathname + search, platform.origin).href });
       await route.fulfill({ response });
     });
     platform.fakeP.state.homeForbidden = true;

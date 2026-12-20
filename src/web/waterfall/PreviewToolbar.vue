@@ -139,7 +139,8 @@ export default {
       const linked = new Set(this.profiles.map(profile => profile.name));
       const showArtist = !this.card.tagSource || this.card.tagSource === this.card.displaySource;
       return [...new Set(this.card.tags)]
-        .filter(tag => TAG_ORDER.includes(types[tag]) && !linked.has(tag) && (types[tag] !== 'artist' || showArtist))
+        .filter(tag => TAG_ORDER.includes(types[tag]) && !linked.has(tag)
+          && (types[tag] !== 'artist' || (showArtist && this.profiles.length === 0)))
         .map(tag => ({ tag, cn: translate(tag), type: types[tag], label: TAG_LABEL[types[tag]] }))
         .sort((a, b) => TAG_ORDER.indexOf(a.type) - TAG_ORDER.indexOf(b.type));
     },
@@ -207,6 +208,10 @@ export default {
   font-size: 12px;
   font-weight: 500;
   pointer-events: auto;
+}
+.img_detail_tag.tag_type_circle {
+  background: var(--pt-tag-circle-background);
+  color: var(--pt-tag-circle-text);
 }
 .pt_chip,
 .img_detail_tag {

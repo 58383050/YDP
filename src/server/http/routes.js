@@ -180,7 +180,7 @@ export function createRoutes(services, hooks) {
     // 作品/编号/标签类输入经平台客户端工厂取站点事实（与抓取域同一来源实现）。
     ...createIdentifyRoutes({
       repo, db, library, assignOwner: review.assignSplitOwner,
-      baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
+      publish: services.publishIdentity, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
       discoverArtist: services.discoverArtist,
     }),
     ...createLibraryRoutes({ services: library }),

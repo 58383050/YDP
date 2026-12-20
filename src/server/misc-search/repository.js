@@ -169,6 +169,11 @@ export function createMiscSearchRepository(db, { clock = Date.now, currentSha256
       return toImageRow(one('SELECT * FROM misc_search_image WHERE batch_id = ? AND id = ?', batchId, imageId));
     },
 
+    updateRelPath({ batchId, imageId, relPath, sessionGeneration = null }) {
+      requireWritable(batchId, sessionGeneration);
+      run('UPDATE misc_search_image SET rel_path = ?, updated_at = ? WHERE id = ?', relPath, clock(), imageId);
+    },
+
     countByStatus(batchId) {
       return countsOf(this.listImages(batchId));
     },

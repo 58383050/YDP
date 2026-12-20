@@ -7,7 +7,7 @@ import { outcomeFromResponse } from '../failure.js';
 import { toPostedAtMs } from './yandere.js';
 import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
 import { postFamily, workIdOf } from './booru-work-id.js';
-import { artistLookup, artistRecord } from './booru-artist.js';
+import { artistById, artistLookup, artistRecord } from './booru-artist.js';
 import { booruArtistUrl } from '../profile.js';
 
 const DANBOORU_ORIGIN = 'https://danbooru.donmai.us';
@@ -109,15 +109,19 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, galler
       const res = await getJson(`/posts/${encodeURIComponent(id)}.json`, egress);
       if (!res.ok) return { ...res, work: null };
       const post = res.body ?? {};
-      if (verifyId && String(post.id) !== String(id)) return { ok: false, outcome: 'identity_mismatch', work: null };
+      if ((verifyId || post.id !== undefined) && String(post.id) !== String(id)) return { ok: false, outcome: 'identity_mismatch', work: null };
       return {
         ok: true,
         outcome: res.outcome,
         work: {
-          artistTag: typeof post.tag_string_artist === 'string' ? post.tag_string_artist.trim() : '',
+          ...postTagFacts(post),
           ...(verifyId && { originUrl: post.source ?? null, contentKey: post.md5 ?? null }),
         },
       };
+    },
+    async fetchArtistById(id) {
+      const res = await getJson(`/artists/${id}.json`);
+      return artistById(res, id);
     },
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artists.json?search[name]=${encodeURIComponent(name)}`, egress);

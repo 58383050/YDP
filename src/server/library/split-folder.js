@@ -6,6 +6,11 @@ import { applyOperation, undoOperations } from './rename-undo.js';
 import { planSplitPackage } from './package-link.js';
 import { dedupeName, parseImageName, rel, replaceArtistName, rotationSidecarOf, toFolderName } from './naming.js';
 
+export function folderConflict(folder, ownerArtistId) {
+  const error = ownerArtistId ? '同名文件夹已有归属，请确认是否为同一画师' : '文件夹已占用，请另选目录名';
+  return Object.assign(conflict(error), { payload: { error, conflict: 'folder_owner', folder, ownerArtistId } });
+}
+
 // 操作日志跨越最外层事务，连提交失败也按相反顺序撤回。
 export function withSplitFolder({ repo, pathConfig }, commit) {
   pathConfig.gate.assertRenameAllowed();
@@ -15,13 +20,13 @@ export function withSplitFolder({ repo, pathConfig }, commit) {
   const apply = op => applyOperation(fs, operations, op);
   function assign(artistId, name, files) {
     const folder = repo.getFolder(artistId)?.rel_path ?? toFolderName(name).localName;
-    if (!folder || /[. ]$|[\\/:]/.test(folder)) throw conflict('artist_folder_conflict');
+    if (!folder || /[. ]$|[\\/:]/.test(folder)) throw conflict('画师文件夹名称无效');
     const dir = path.join(root, folder);
     const registered = repo.findFolderByRelPath(folder);
     const entry = fs.lstatSync(dir, { throwIfNoEntry:false });
     if ((registered && registered.artist_id !== artistId)
       || (entry && (!entry.isDirectory() || (!registered && fs.readdirSync(dir).length)))) {
-      throw conflict('artist_folder_conflict');
+      throw folderConflict(folder, registered?.artist_id);
     }
     if (!entry) apply({ kind:'mkdir', to:dir });
     if (!registered) repo.upsertFolder({ artistId, relPath:folder });

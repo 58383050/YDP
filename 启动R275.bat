@@ -11,8 +11,7 @@ if errorlevel 1 (
   goto :failed
 )
 
-echo [R275] Building web UI...
-call npm.cmd run build
+node.exe -e "const fs=require('node:fs'); const source=fs.readFileSync(process.argv[1],'ascii').split(/\r?\n:build_js\r?\n/)[1].split(/\r?\n:launcher_js\r?\n/)[0]; require('node:vm').compileFunction(source,['require'])(require);" "%~f0"
 if errorlevel 1 (
   echo [R275] Web build failed. See the npm output above.
   goto :failed
@@ -31,13 +30,36 @@ echo [R275] Startup or server failed with exit code %R275_EXIT%.
 pause
 exit /b %R275_EXIT%
 
+:build_js
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+function currentBuild() {
+  const index = 'dist/web/index.html';
+  if (!fs.existsSync(index)) return false;
+  const built = fs.statSync(index).mtimeMs;
+  const html = fs.readFileSync(index, 'utf8');
+  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)"/g)];
+  if (!assets.length || assets.some(match => !fs.existsSync('dist/web' + match[1]))) return false;
+  const inputs = ['vite.config.js', 'package.json', 'package-lock.json'];
+  for (const root of ['src/web', 'src/shared']) {
+    inputs.push(root, ...fs.readdirSync(root, { recursive: true }).map(file => path.join(root, file)));
+  }
+  return inputs.every(file => fs.statSync(file).mtimeMs <= built);
+}
+if (!currentBuild()) {
+  console.log('[R275] Building web UI...');
+  const build = spawnSync('npm.cmd run build', { shell: process.env.npm_config_script_shell || true, stdio: 'inherit' });
+  process.exitCode = build.status ?? 1;
+}
+
 :launcher_js
 const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { promisify } = require('node:util');
 const run = promisify(execFile);
 
-const server = spawn(process.execPath, ['src\\server\\main.js'], {
+const server = spawn(process.execPath, ['src\\server\\main.js', '--desktop'], {
   stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
 });
 const lifecycle = new AbortController();
@@ -58,11 +80,10 @@ server.once('exit', (code, signal) => {
 
 // The bound address comes from this child, including when the requested port is zero.
 async function openWhenReady() {
+  const [url] = await once(server, 'message', { signal: lifecycle.signal });
   const deadline = AbortSignal.timeout(30_000);
   const signal = AbortSignal.any([deadline, lifecycle.signal]);
-  let url;
   try {
-    [url] = await once(server, 'message', { signal });
     const response = await fetch(url, { redirect: 'manual', signal });
     if (response.status !== 200) throw new Error('The homepage returned HTTP ' + response.status + '.');
     await response.arrayBuffer();

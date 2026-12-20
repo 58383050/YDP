@@ -13,12 +13,14 @@ import { createPresence } from './presence.js';
 import { createRemoval } from './removal.js';
 import { applyRepairPlan } from './repair.js';
 import { createVersions } from '../platform/works/versions.js';
+import { createMetadata } from '../platform/works/metadata.js';
 
 // 库域唯一装配入口：每个模块只在此接线，域内依赖单向。
 export function createLibraryServices({ db, identityRepo, config, fsOps = fs, schedule, attributionRepo, repairApproval, download, crawl }) {
   const repo = createLibraryRepository(db);
   const pathConfig = createPathConfig({ repo, initialRoot: config.libraryRoot, fsOps });
-  const renamer = createRenamer({ repo, pathConfig, fsOps, schedule });
+  const metadata = createMetadata(db);
+  const renamer = createRenamer({ repo, pathConfig, fsOps, schedule, tagFactsForSource: metadata.tagFactsForSource });
   // §3.3 预留数组：移除画师须清归属/参与/待核；attributionRepo 经组合根注入（M4），不 import attribution。
   const removal = createRemoval({ repo, identityRepo, renamer, attributionRepo, download, crawl });
   const versions = createVersions(db);
@@ -36,19 +38,24 @@ export function createLibraryServices({ db, identityRepo, config, fsOps = fs, sc
   function enqueueScan({ onIndexed, startup = false } = {}) {
     const pending = scanQueue.then(async () => {
       const deferred = onIndexed && new Map();
+      let startupPresence = null;
       const scan = await scanner.scan(deferred, startup);
       if (deferred && !scan.frozen) {
         console.log('library startup scan checking presence', deferred.size);
-        await presence.verifyPresence();
+        startupPresence = await presence.verifyPresence();
         const imported = new Set(scan.updated);
         await onIndexed(async (relPath, contentKey) => {
-          const verify = deferred.get(relPath);
-          if (!verify) return imported.has(relPath) ? contentKey : undefined;
+          const entry = deferred.get(relPath);
+          if (!entry) return imported.has(relPath) ? contentKey : undefined;
           deferred.delete(relPath);
-          return verify();
+          return entry.verify();
         });
+        // 候选样本已按需核实，其他变动仍须在本轮扫描完成前更新内容键。
+        for (const entry of deferred.values()) {
+          if (entry.changed) await entry.verify();
+        }
       }
-      return { scan, presence: await presence.verifyPresence() };
+      return { scan, presence: startupPresence ?? await presence.verifyPresence() };
     });
     scanQueue = pending.catch(() => {});
     return pending;

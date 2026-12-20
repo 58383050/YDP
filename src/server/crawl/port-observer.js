@@ -25,13 +25,13 @@ import {
   buildPortView,
   buildRuntimeView,
   portWindowSnapshot,
-  reliableWindowBounds,
-  summarizeWindow,
 } from './port-observer-query.js';
+import { readPortWindows } from './port-history.js';
 
 const EXIT_CHECK_KIND = 'exit-check';
 
 export function createPortObserver({
+  priorRun,
   repository,
   pool,
   clock = () => Date.now(),
@@ -50,18 +50,13 @@ export function createPortObserver({
 }) {
   const cache = createExitCache(clock);
   const collectionId = randomUUID();
-  const run = createPortRun(repository, runStart);
+  const run = createPortRun(repository, runStart, priorRun);
   const observationDetail = (detail) => ({ ...detail, collectionId });
-  // Older collections are fixed for this run. At most one five-minute slice per covered port is read.
-  const history = new Map([...reliableWindowBounds(repository.portObservationCollections())].map(([port, bounds]) => {
-    if (bounds.checkpoint != null) return [port, bounds.checkpoint];
-    const { collectionId: oldCollection, since, firstAt, asOf } = bounds;
-    const rows = repository.listPortObservations({ port, collectionId: oldCollection, since, until: asOf, limit: null });
-    const window = summarizeWindow(rows, {
-      now: asOf, runStart: since, firstAt,
-    });
-    return [port, portWindowSnapshot(asOf, window)];
-  }));
+  let history = priorRun ? new Map() : readPortWindows(repository);
+  priorRun?.then(previous => {
+    history = previous.windows;
+    publish({ kind: 'port-history' });
+  });
   // @state-holder port-window-samples — latest proven GET projection per port, flushed by orderly exit.
   const sampledWindows = new Map();
   // @state-holder port-exit-observations — only the latest in-flight observation can register an exit per port.
@@ -93,7 +88,7 @@ export function createPortObserver({
   function completeObservation(id, patch) {
     const updated = repository.completePortObservation(id, {
       outcome: patch.outcome,
-      status: patch.status ?? null,
+      status: patch.status ?? (patch.outcome === 'network_error' ? 0 : null),
       detail: observationDetail(patch.detail),
     });
     if (updated != null) {
@@ -127,7 +122,7 @@ export function createPortObserver({
         starts.delete(token);
         completeObservation(token, {
           outcome,
-          status: res?.status ?? null,
+          status: res?.status ?? (res?.errorKind != null ? 0 : null),
           detail: {
             ...detail, elapsedMs,
             // 246 脱敏：只存错误类摘要，不透传任何凭据/密钥/完整代理 URL。

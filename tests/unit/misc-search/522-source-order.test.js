@@ -61,14 +61,17 @@ test('522 顺序是数据不是分支：换顺序只换调用次序，判定逻�
   assert.equal(record.status, 'verified');
 });
 
-test('522 默认来源按配置顺序，未接入和缺文件各报实际原因', async () => {
+test('522 默认来源按配置顺序，三站都是真实接入：缺文件时报实际读取失败而非占位未接入', async () => {
   const sources = createDefaultSources();
   assert.deepEqual(sources.map((source) => source.id), ['yande', 'iqdb', 'saucenao']);
+  // 2026-12-19 用户裁决：三站必须实际接入并按 Yande.re → IQDB → SauceNAO 顺序查询。
+  // 旧断言把 yande/saucenao 的 unavailable/not_connected 占位当合规，已按新裁决更正；
+  // 缺文件在读取阶段失败、不触网，三站都应报实际读取失败。
   const record = await searchImage({ image: { path: 'c.png' } });
   assert.deepEqual(record.attempts.map((attempt) => attempt.sourceId), ['yande', 'iqdb', 'saucenao']);
   for (const attempt of record.attempts) {
-    assert.equal(attempt.status, attempt.sourceId === 'iqdb' ? 'error' : 'unavailable');
-    assert.equal(attempt.reason, attempt.sourceId === 'iqdb' ? 'image_unreadable' : 'not_connected');
+    assert.equal(attempt.status, 'error', `${attempt.sourceId} 缺文件应报实际错误`);
+    assert.equal(attempt.reason, 'image_unreadable', `${attempt.sourceId} 不得以 not_connected 占位`);
     assert.deepEqual(attempt.candidates, []);
   }
   assert.equal(record.status, 'failed');

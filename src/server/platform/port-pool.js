@@ -205,7 +205,8 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
       port: s.port,
       accountUid: s.cookieAccountUid,
       cookies: s.cookies,
-      recorder: granted.kind === 'image' ? recorder?.({ ...granted, source: 'P' }) : undefined,
+      recorder: (granted.kind === 'image' || granted.category === 'detail')
+        ? recorder?.({ ...granted, source: 'P' }) : undefined,
       release(result) {
         if (released) return { outcome: null };
         released = true;

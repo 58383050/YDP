@@ -105,6 +105,8 @@ export default {
         '--pt-tag-character-background': tokens.waterfall.tagTypeCharacterBackground,
         '--pt-tag-copyright-text': tokens.waterfall.tagTypeCopyrightText,
         '--pt-tag-character-text': tokens.waterfall.tagTypeCharacterText,
+        '--pt-tag-circle-background': tokens.waterfall.tagTypeCircleBackground,
+        '--pt-tag-circle-text': tokens.waterfall.tagTypeCircleText,
         // 提示条复用原件遮罩构件取值（同一套暗底/白字，不新造第二组色值）
         '--pv-notice-text': tokens.waterfall.maskTextColor,
         '--pv-notice-bg': tokens.waterfall.maskBackground,

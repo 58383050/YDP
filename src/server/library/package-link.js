@@ -54,7 +54,7 @@ function walk(fsOps, base, rel = '') {
 }
 
 // exclusive＝改名：目标画师目录必须尚不存在（与图库改名同一安全口径）；合并允许并入既有目录。
-export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName, standardName, oldNames, exclusive }) {
+export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName, standardName, oldNames, exclusive, tagFactsForSource = () => null, renamePackageFiles = new Map() }) {
   const moves = [];
   const targetDirs = [];
   const sourceDirs = [];
@@ -73,8 +73,11 @@ export function planPackageLink(fsOps, { packageRoot, sourceFolders, targetName,
       const name = path.basename(file);
       // R-08：改名范围只到画师目录顶层；深层内容搬入新根但内部名不变。
       const topLevel = file === name;
-      const next = (topLevel && PACKAGE_FILE.test(name)
-        && replaceArtistName(name, { oldNames, standardName })) || name;
+      const normalizedFile = file.replace(/\\/g, '/');
+      const mappedName = renamePackageFiles.get(normalizedFile);
+      const next = (PACKAGE_FILE.test(name) && mappedName)
+        || ((topLevel && PACKAGE_FILE.test(name))
+          && replaceArtistName(name, { oldNames, standardName, tagFactsForSource })) || name;
       const target = path.join(to, path.dirname(file), next);
       if (taken.has(target) || fsOps.existsSync(target)) throw conflict('package_target_exists');
       taken.add(target);

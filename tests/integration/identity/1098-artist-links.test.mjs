@@ -221,7 +221,7 @@ test('1098 a retrying work backlink defers the artist-link auto bind to the next
   }, { wait: async () => {
     assert.equal(illustCalls, 1);
     assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
-    assert.deepEqual(f.candidates().filter(({ platform }) => platform === 'P')
+    assert.deepEqual(f.repo.listArtistCandidates(artist).filter(({ platform }) => platform === 'P')
       .map(({ account_uid }) => account_uid), ['610']);
   } });
   ({ artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } }));

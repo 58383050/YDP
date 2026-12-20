@@ -3,6 +3,7 @@
 // 缺提供方＝该参数不传＝该码零卡。移走本问题：卡片合并、真实计数与排序一起失效。
 import { zoneOf, labelOf, reviewCodeOf, notificationRank, ACCOUNT_FAULT_CODE } from './zone-registry.js';
 import { currentFailureTargets, failureKey, openFailures } from '../crawl/failure-target.js';
+import { miscSearchCards } from './misc-search-cards.js';
 
 // C04（G27「无网络时」）：只认下载面板错误码里的网络类——连接失败、超时、读正文中断
 //（缓冲取件读正文中断时错误码带 2xx 状态）。写盘、验图、尺寸与 HTTP 拒绝不属此类。
@@ -40,8 +41,9 @@ function put(cards, code, objectKey, { count = 1, lastAt = null, state = null, a
 function putCrawlFailure(cards, { artistId, status, events }, targets) {
   for (const failure of openFailures(events)) {
     const type = failure.detail.type;
-    const taskId = targets.get(failureKey(artistId, type));
-    put(cards, 'B04', failureKey(artistId, type), {
+    const key = failureKey(artistId, type, failure.detail.reason);
+    const taskId = targets.get(key);
+    put(cards, 'B04', key, {
       artistId,
       lastAt: failure.ts,
       state: status,
@@ -61,6 +63,7 @@ export function buildCards({
   crawlFailures = [],
   downloadRows = [],
   dpyFailures = [],
+  miscSearchFailures = [],
   corruptHealth,
 }) {
   const cards = new Map();
@@ -105,6 +108,8 @@ export function buildCards({
     });
   }
   // 重要卡带固定位次出料：前端会话序保位（N09）时仍按同一次序排重要区。
+  const miscCards = miscSearchCards({ failures: miscSearchFailures });
+  for (const card of miscCards) cards.set(`${card.code}:${card.imageId}`, card);
   return [...cards.values()]
     .sort((a, b) => notificationRank(a.code) - notificationRank(b.code) || (b.lastAt ?? 0) - (a.lastAt ?? 0))
     .map((card) => (card.zone === 'important' ? { ...card, rank: notificationRank(card.code) } : card));

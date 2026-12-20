@@ -3,7 +3,8 @@ import { progressFactKey } from './source-progress.js';
 
 export function pendingGroups(accounts, progress) {
   const pending = Array.from(accounts.keys()).filter(index => {
-    const { platform, accountUid } = accounts[index];
+    const { platform, accountUid, status, first_full_done } = accounts[index];
+    if (status === 'archived' || (progress.firstOnly && first_full_done)) return false;
     return !progress.facts?.[progressFactKey(platform, accountUid)]?.exhausted;
   });
   return Map.groupBy(pending, index => accounts[index].platform);

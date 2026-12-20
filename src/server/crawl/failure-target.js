@@ -24,15 +24,15 @@ export function currentFailure(events) {
 }
 
 // 报错分组键的唯一拼装点：同一画师同一错误类型＝同一张通知卡／同一行内入口。
-export function failureKey(artistId, type) {
-  return `${artistId}:${type}`;
+export function failureKey(artistId, type, reason = null) {
+  return type == null ? `${artistId}:${type}:${reason ?? ''}` : `${artistId}:${type}`;
 }
 
 export function currentFailureTargets(failures) {
   const targets = new Map();
   for (const { artistId, taskId, events } of failures) {
     for (const failure of openFailures(events)) {
-      const key = failureKey(artistId, failure.detail.type);
+      const key = failureKey(artistId, failure.detail.type, failure.detail.reason);
       const current = targets.get(key);
       // 最近一次失败决定目标；同一毫秒取较大的任务 id（任务 id 单调，与事件先后同向）。
       if (current === undefined

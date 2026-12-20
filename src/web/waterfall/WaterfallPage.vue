@@ -240,7 +240,7 @@ export default {
   methods: {
     reloadScope() {
       const epoch = this.viewEpoch + 1;
-      this.loadView().catch((err) => {
+      this.loadView({ fromTop: true }).catch((err) => {
         if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
       });
     },
@@ -281,7 +281,7 @@ export default {
         this.state = 'error';
       }
     },
-    async loadView({ anchor = null } = {}) {
+    async loadView({ anchor = null, fromTop = false } = {}) {
       const epoch = ++this.viewEpoch;
       const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId);
       if (anchor != null) qs.set('anchorWorkId', String(anchor));
@@ -292,6 +292,7 @@ export default {
       // 已销毁或已有更新切画师/首屏代次：丢弃迟到响应（不写视图、不回写旧锚点）。
       if (epoch !== this.viewEpoch || !this.applyView(payload)) return;
       this.state = 'ready';
+      if (fromTop) window.scrollTo(0, 0);
       // 同一组件生命周期内新文档 version 从 1 起：旧文档残留的跳页意图必须在这里清掉，
       // 否则会被 watch 以同号 version 重放（r7 O-05）。
       const leftover = this.wf.seekRequest;

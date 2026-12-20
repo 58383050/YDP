@@ -17,12 +17,13 @@ export function indexStoredCircles(db, onTags) {
   const rows = db.prepare(`SELECT m.work_id, s.source, s.source_pid AS sourcePid
     FROM work_meta m JOIN work_source s ON s.work_id=m.work_id AND s.source=m.meta_source
     WHERE instr(m.tags_json, '"circle"') > 0`).all();
-  withTransaction(db, () => {
-    for (const row of rows) {
-      const { tags, types } = metadata.tagFactsOf(row.work_id);
+  for (const row of rows) {
+    withTransaction(db, () => {
+      const { tags, types, source } = metadata.tagFactsOf(row.work_id, { withSource: true });
+      if (source !== row.source) return;
       onTags({ ...row, tags, tagTypes: types });
-    }
-  });
+    });
+  }
 }
 
 export function createVisitAdmission(db, { now, onTags } = {}) {
@@ -93,6 +94,13 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return withSource ? { source: meta?.meta_source, ...facts } : facts;
   }
 
+  function tagFactsForSource(source, sourcePid) {
+    const row = db.prepare(
+      `SELECT work_id FROM work_source WHERE source = ? AND source_pid = ? ORDER BY id DESC LIMIT 1`,
+    ).get(String(source).toUpperCase(), String(sourcePid));
+    return row ? tagFactsOf(row.work_id) : null;
+  }
+
   // 对外投影：标签只以数组出料，存储列名与序列化方式留在本域内。
   // 再访问覆盖（604 (1)）：标签或其它真实存在的元数据与库内不同 → 库内值更新为新值。
   // 604 (3)：平台未提供的字段不得被清空或凭空补齐——缺 tags 的访问不写 tags_json；
@@ -144,5 +152,5 @@ export function createMetadata(db, { priority, now = Date.now } = {}) {
     return { applied: true, topSource: top };
   }
 
-  return { tagFactsOf, applyVisit, applyTagsFromVisit };
+  return { tagFactsOf, tagFactsForSource, applyVisit, applyTagsFromVisit };
 }

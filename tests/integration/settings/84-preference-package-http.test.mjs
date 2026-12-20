@@ -38,6 +38,11 @@ const SAMPLES = {
   waterfall_show_reso: true,
   waterfall_full_img_preload: false,
   waterfall_preload_num: 3,
+  misc_search_root: 'D:/misc',
+  waterfall_resolution_filter: {
+    enabled: true,
+    root: { kind: 'cmp', axis: 'width', op: 'gte', value: 1024 },
+  },
 };
 // 浏览位置属历史；备份保留份数直接决定清理哪些本机备份。
 const NOT_PORTABLE = ['waterfall_anchor', MANAGED_BACKUP_KEEP_DAILY];
@@ -87,7 +92,10 @@ test('84 HTTP 导出覆盖全部可迁移偏好键，值经预览与应用后逐
   assert.equal(exported.status, 200);
   const portable = WATERFALL_PREF_KEYS.filter((key) => !NOT_PORTABLE.includes(key)).sort();
   assert.deepEqual(Object.keys(exported.body.preferences).sort(), portable);
-  assert.deepEqual(exported.body.preferences, SAMPLES);
+  assert.deepEqual(exported.body.preferences, {
+    ...SAMPLES,
+    waterfall_resolution_filter: JSON.stringify(SAMPLES.waterfall_resolution_filter),
+  });
 
   assert.deepEqual(await to('POST', `${BASE}/preview`, exported.body), {
     status: 200,

@@ -21,6 +21,7 @@
       <SearchCandidates
         v-if="identify"
         :result="identify"
+        :import-candidate="importCandidate"
         :targets="bindingTargets"
         @associate="$emit('associate', $event)"
         @close="$emit('close-candidates')"
@@ -92,6 +93,7 @@ export default {
     added: { type: Object, default: null },
     miss: { type: Boolean, default: false },
     identify: { type: Object, default: null },
+    importCandidate: Function,
     bindingTargets: { type: Array, required: true },
     emptyState: { type: String, default: 'ready' },
     hasArtists: { type: Boolean, default: false },

@@ -12,7 +12,7 @@ import {
 test('458/108 右侧七项全序固定：画师→下载→S04→主题→全屏→设置→退出，运行时不可变', () => {
   assert.deepEqual(
     ACTIONS.map((a) => a.id),
-    ['artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
+    ['misc-search', 'artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit'],
   );
   assert.equal(Object.isFrozen(ACTIONS), true);
   assert.equal(ACTIONS.every((a) => Object.isFrozen(a)), true);

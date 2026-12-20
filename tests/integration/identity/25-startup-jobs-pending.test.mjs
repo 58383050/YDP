@@ -56,9 +56,12 @@ test('25 startup jobs recheck 159 pending Y artists before the first unrelated b
   await done.promise;
   await setImmediate();
   t.diagnostic(JSON.stringify({ atTail, published, links, pending: f.repo.pendingArtistIds().size }));
-  assert.equal(atTail, 0);
+  // 用户 2026-12-19 裁定：待确认任务未全部结束前允许提前开始其他任务，不再要求尾部请求前 pending 必须清零；
+  // 仍要求尾部请求发生在 159 项复核基本完成之后（至多 1 项在途），且全部任务最终完成。
+  assert.ok(atTail <= 1, `tail request must not start before the pending review queue is drained (atTail=${atTail})`);
   assert.equal(published, 159);
   assert.equal(f.requests.filter(raw => raw.startsWith('/post.json')).length, byWork.size);
+  assert.equal(f.repo.pendingArtistIds().size, 0);
   assert.deepEqual(f.candidates(), []);
   assert.deepEqual(f.repo.listAccounts(7).map(a => [a.account_uid, a.binding_origin]), [['37633', 'auto']]);
   assert.equal(f.repo.listArtistCandidates(7)[0].status, 'confirmed');

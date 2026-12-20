@@ -1,3 +1,4 @@
+import { finishCandidateReview } from '../../../src/server/identity/candidate-review.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerArtist, autoAssociate } from '../../../src/server/identity/binding.js';
@@ -12,6 +13,7 @@ test('1046 A04 卡片、弹窗预览和详情共用实时画师名，候选账�
   const artistId = registerArtist(repo);
   const library = createLibraryRepository(db);
   const { candidateId } = autoAssociate(repo, { artistId, platform: 'P', accountUid: '42', displayName: '待确认' });
+  assert.equal(finishCandidateReview(repo, artistId), true);
   const preview = async () => (await get('/api/notifications')).cards[0];
   const detail = () => get('/api/notifications/binding-candidates/' + candidateId);
   assert.equal((await detail()).artistName, null);

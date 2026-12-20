@@ -27,17 +27,19 @@ export function createGalleryBooruClient(origin, gallery) {
     return { ok: true, outcome: 'ok', works };
   }
 
-  async function fetchArtist(name, { egress } = {}) {
+  async function fetchArtist(name, { egress, profile = false } = {}) {
     const result = await fetchPosts({ tags: name, egress });
     if (!result.ok) return result;
-    const work = result.works[0];
-    const artist = work?.artistTag === name && !/\s/.test(name) ? { id: name, name, urls: [work.originUrl, profileLink(work.originUrl)] } : null;
+    const work = result.works.find(item => item.artistTag === name && !/\s/.test(name))
+      ?? (!profile && result.works.find(item => item.tagTypes[name] === 'artist'));
+    const artist = work ? { id: name, name, urls: work.artistTag === name ? [work.originUrl, profileLink(work.originUrl)] : [] } : null;
     return { ok: true, artist };
   }
 
   async function fetchPostTags({ id, egress }) {
     const result = await fetchPosts({ tags: `id:${id}`, egress });
-    return { ok: result.ok, outcome: result.outcome, tags: result.works[0]?.tagTypes ?? {} };
+    const work = result.works.find(item => item.sourcePid === String(id));
+    return { ok: Boolean(work), outcome: result.outcome, work, orderedTags: work?.tags, tags: work?.tagTypes ?? {} };
   }
   return { origin, fetchPosts, fetchArtist, fetchPostTags };
 }

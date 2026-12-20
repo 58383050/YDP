@@ -7,9 +7,9 @@ import assert from 'node:assert/strict';
 import { restoreFixture, until, goodImage, NOT_IMAGE } from './_fixture.js';
 import { createHttpTransfer } from '../../../src/server/download/transfer.js';
 import { createOriginalSink } from '../../../src/server/download/writer.js';
-import { assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
+import { assertOriginalAdmission, assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
 
-test('801 待确认任务不再重试；720 尺寸不符与无法证明完整的截断仍按失败重试', async (t) => {
+test('801 待确认任务不再重试；合法小尺寸成功，无法证明完整的截断仍按失败重试', async (t) => {
   const small = await goodImage(100, 100);
   const full = await goodImage();
   const truncated = full.subarray(0, Math.floor(full.length / 2));
@@ -21,9 +21,9 @@ test('801 待确认任务不再重试；720 尺寸不符与无法证明完整的
 
   assert.equal(f.repo.getTask(ids[0]).status, 'aborted');
   assert.equal(f.repo.getTask(ids[0]).attempts, 0);
-  assert.equal(f.repo.getTask(ids[1]).status, 'failed', '720 尺寸不符走失败重试');
+  assert.equal(f.repo.getTask(ids[1]).status, 'completed', '合法小尺寸原图成功');
   assert.equal(f.repo.getTask(ids[2]).status, 'failed', '无法证明完整的解码失败走失败重试');
-  assert.equal(f.queue.length, 2, '只有两条失败任务排了重试，待确认任务没有');
+  assert.equal(f.queue.length, 1, '只有截断任务排了重试，待确认任务没有');
   assert.deepEqual(f.restore.pending.list().map((p) => p.workId), [8401]);
 });
 
@@ -64,4 +64,19 @@ test('801 流式分流：非图像移交待确认，未证明完整的解码失�
   assert.deepEqual(fs.readdirSync(path.join(root, 'a')), [], '截断（不可证明完整）：临时文件即弃');
   const err3 = await streamOf(trunc, trunc.length)({ url: 'https://yande.re/9.png', stream: 1, target_rel_path: dto.targetRelPath }).catch((e) => e);
   assert.equal(fs.existsSync(err3.unreadable.tempPath), true, '声明长度已收齐的解码失败可交人工判断');
+});
+
+test('720 并发大图完整性判定互不影响，截断 PNG 不能获准', async () => {
+  const png = await goodImage();
+  const half = png.subarray(0, Math.floor(png.length / 2));
+  const small = await goodImage(100, 100);
+  const rejectHalf = () => assert.rejects(assertOriginalAdmission(Buffer.from(half)), /download_integrity_rejected/);
+  await rejectHalf();
+  for (let round = 0; round < 10; round++) {
+    await Promise.all([
+      assertOriginalAdmission(small),
+      assertOriginalAdmission(png),
+      ...Array.from({ length: 3 }, rejectHalf),
+    ]);
+  }
 });

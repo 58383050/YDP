@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { libraryFixture } from '../library/_fixture.js';
@@ -9,14 +9,16 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 import { createSocietyServices, listForPanel, siteWorksOfSociety } from '../../../src/server/identity/societies.js';
 
 for (const source of ['Y', 'D', 'P']) {
-  test('472/474 ' + source + ' 仅本地画师有明确分类才建档，重复访问不重复，不猜成员', t => {
+  test('472/474 ' + source + ' 站点明确分类先登记社团，侧栏仅唯一同名本地档显示且重复访问幂等', t => {
     const { db, identityRepo } = libraryFixture(t);
     identityRepo.ensureArtistFromFolder('group');
     const admission = createVisitAdmission(db, { onTags: createSocietyServices(identityRepo).onTags });
     const record = {source, sourcePid:'21', resolution:'500x700', pages:[{resolution:'500x700'}],
       tags:['group','remote','person','circle'], tagTypes:{remote:'circle',group:'circle', person:'artist', missing:'circle'}};
     for (let i=0;i<2;i++) admission.admitSourceRecord(record,{now:1});
-    assert.deepEqual(identityRepo.listSocieties().map(s=>s.name), ['group']);
+    assert.deepEqual(identityRepo.listSocieties().map(s=>s.name), ['group','remote']);
+    assert.deepEqual(identityRepo.listEvents('site_circle').map(e=>[e.subject,e.detail]),
+      [['group',source+':21'],['remote',source+':21']]);
     assert.deepEqual(listForPanel(identityRepo).map(s=>[s.name,s.type]), [['group','society']]);
     const matches = siteWorksOfSociety(identityRepo, listForPanel(identityRepo)[0].id);
     assert.equal(matches([record]),true);
@@ -60,20 +62,22 @@ test('472 D/P 适配器与取数链传递明确分类，普通文字 circle 不�
   for (const row of [d,p]) assert.deepEqual(row.tagTypes,{group:'circle'});
 });
 
-test('472/474 远端标签不建档，历史孤立社团不显示，导入后重访可确认，移除后隐藏', t => {
+test('472/474 远端社团先登记，无同名本地档不显示，出现同名档后显示，移除后隐藏', t => {
   const { identityRepo: repo } = libraryFixture(t);
   const { onTags } = createSocietyServices(repo);
   const record = { source: 'Y', sourcePid: '42', tags: ['group'], tagTypes: { group: 'circle' } };
   repo.ensureArtistFromFolder('group_extra');
   onTags(record);
-  assert.deepEqual(repo.listSocieties(), []);
-  assert.deepEqual(repo.listEvents('site_circle'), []);
+  assert.deepEqual(repo.listSocieties().map(s=>s.name), ['group']);
+  assert.deepEqual(repo.listEvents('site_circle').map(e=>[e.subject,e.detail]), [['group','Y:42']]);
+  assert.deepEqual(listForPanel(repo), []);
   const old = repo.createSociety({ name: 'old', sourceUrl: null, status: 'confirmed' });
   repo.addEvent('site_circle', old.name, 'Y:42');
   assert.deepEqual(listForPanel(repo), []);
   const id = repo.createArtist();
   repo.setCurrentName(id, 'group', 'manual');
   onTags(record);
+  assert.equal(repo.listEvents('site_circle').length, 2);
   assert.deepEqual(listForPanel(repo).map(s => s.artistId), [id]);
   repo.clearForArtist(id);
   assert.deepEqual(listForPanel(repo), []);

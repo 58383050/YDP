@@ -105,7 +105,7 @@ test('613 (1)(2)(4) 标签侧永久失效：既有标签保留、不补抓；暂
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['y1'], '既有标签保留');
   // metadata 不提供批量回访/补抓入口（605 (1)/613 (2)）
   const meta = createMetadata(db, { priority: createPriorityResolver(db) });
-  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit', 'tagFactsOf']);
+  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit', 'tagFactsForSource', 'tagFactsOf']);
 });
 
 test('tagFactsOf.tags 对外投影：有标签返回数组、无记录返回 []', (t) => {

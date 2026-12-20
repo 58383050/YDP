@@ -15,16 +15,16 @@ test.beforeAll(async () => {
   multi = await seedArtist(env, {
     name: '甲乙 画师',
     accounts: [
-      { platform: 'y', accountUid: 'y-100' },
-      { platform: 'p', accountUid: 'p-100' },
-      { platform: 'd', accountUid: 'd-101' },
-      { platform: 'p', accountUid: 'p-101' },
+      { platform: 'Y', accountUid: 'y-100' },
+      { platform: 'P', accountUid: 'p-100' },
+      { platform: 'D', accountUid: 'd-101' },
+      { platform: 'P', accountUid: 'p-101' },
     ],
   });
-  plain = await seedArtist(env, { name: '丙', accounts: [{ platform: 'd', accountUid: 'd-100' }] });
+  plain = await seedArtist(env, { name: '丙', accounts: [{ platform: 'D', accountUid: 'd-100' }] });
   const seeds = [];
   for (let i = 0; i < 26; i += 1) {
-    seeds.push(seedArtist(env, { name: `批量画师 ${String(i + 1).padStart(2, '0')}`, accounts: [{ platform: 'p', accountUid: `bulk-${i}` }] }));
+    seeds.push(seedArtist(env, { name: `批量画师 ${String(i + 1).padStart(2, '0')}`, accounts: [{ platform: 'P', accountUid: `bulk-${i}` }] }));
   }
   many = await Promise.all(seeds);
 });

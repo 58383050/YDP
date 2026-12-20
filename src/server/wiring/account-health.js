@@ -2,6 +2,7 @@
 // 组合根只注入既有只读面（身份账号/归档事件/已核实主页），域内不 import 上层（§3.1 单向依赖）。
 import { createAccountHealthServices } from '../account-health/routes.js';
 import { verifiedHomepageUrl } from '../identity/account-homepage.js';
+import { httpGet } from '../platform/http-get.js';
 
 export function createAccountHealthWiring({ db, clock, publish, platformBaseUrl, repo }) {
   return createAccountHealthServices({
@@ -17,5 +18,6 @@ export function createAccountHealthWiring({ db, clock, publish, platformBaseUrl,
       .some((event) => event.subject === `account:${id}`),
     // 146/148/158：探活目标只取绑定证据里已核实的主页；无已核实主页时保持不确定链、不发请求。
     homepageOf: (account) => verifiedHomepageUrl(account, platformBaseUrl),
+    fetchGet: (url, options) => httpGet(url, { ...options, egress: { kind: 'direct' } }),
   });
 }

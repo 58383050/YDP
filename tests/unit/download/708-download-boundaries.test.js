@@ -20,10 +20,10 @@ test('708 下载准入与执行器装配分离，生产面不保留测试控制�
   const worker = createDownloadWorker({});
   const production = sources('src/server').map((file) => readFileSync(file, 'utf8')).join('\n');
   assert.deepEqual(Object.keys(service).sort(), ['requestCard', 'retryDeferred']);
-  assert.deepEqual(Object.keys(runner).sort(), ['start', 'wake']);
-  assert.deepEqual(Object.keys(worker).sort(), ['start', 'wake']);
+  assert.deepEqual(Object.keys(runner).sort(), ['start', 'stop', 'wake']);
+  assert.deepEqual(Object.keys(worker).sort(), ['start', 'stop', 'wake']);
   assert.equal(/\bservice\.start\b/.test(production), false);
-  assert.equal(/\brunner\.stop\b/.test(production), false);
+  assert.equal(/\brunner\.stop\b/.test(production), true);
   assert.equal(/\brequestCard\b/.test(production), true);
   assert.equal(/\bretryDeferred\b/.test(production), true);
   assert.equal(/\bcreateDownloadRoutes\b[\s\S]*\bretryDeferred\b/.test(readFileSync('src/server/download/routes.js', 'utf8')), false);

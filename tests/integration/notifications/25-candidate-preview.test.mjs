@@ -1,3 +1,4 @@
+import { finishCandidateReview } from '../../../src/server/identity/candidate-review.js';
 ﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { registerArtist, autoAssociate } from '../../../src/server/identity/binding.js';
@@ -16,7 +17,7 @@ async function renderEvidence(candidate) {
   return textOf(vm._render());
 }
 
-test('1046 A04 从通知打开详情时显示匹配的文件夹名，保留站点标签的过滤规则', async (context) => {
+test('1046 A04 从通知打开详情时显示匹配的文件夹名，展示真实站点标签', async (context) => {
   const { repo, get, db } = await notificationEnv(context).boot();
   const artistId = registerArtist(repo);
   createLibraryRepository(db).upsertFolder({ artistId, relPath: '画集_春' });
@@ -24,12 +25,15 @@ test('1046 A04 从通知打开详情时显示匹配的文件夹名，保留站�
   const { candidateId } = autoAssociate(repo, {
     artistId, platform: 'Y', accountUid: '37633', evidence,
   });
+  assert.equal((await get('/api/notifications')).cards.some(c => c.key === 'A04:' + candidateId), false);
+  assert.equal(finishCandidateReview(repo, artistId), true);
   const card = (await get('/api/notifications')).cards.find(entry => entry.key === 'A04:' + candidateId);
   const detail = await get('/api/notifications/binding-candidates/' + entryActionOf(card).id);
-  assert.deepEqual(detail.evidence.map(item => item.kind), ['folder_name']);
+  assert.deepEqual(detail.evidence, evidence);
   const text = await renderEvidence(detail);
   assert.match(text, /本地文件夹名匹配：画集_春/);
-  assert.doesNotMatch(text, /folder_name|catalog_tag|site_tag/);
+  assert.match(text, /站点标签匹配：site_tag/);
+  assert.doesNotMatch(text, /folder_name|catalog_tag/);
   assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
 });
 
@@ -109,6 +113,8 @@ test('25 A04 feed carries a compact candidate preview without the evidence paylo
   const artistId = registerArtist(repo);
   repo.setCurrentName(artistId, '2sham', 'manual');
   const { candidateId } = autoAssociate(repo, { artistId, platform: 'Y', accountUid: '37633', displayName: '2sham' });
+  assert.equal((await get('/api/notifications')).cards.some(c => c.key === 'A04:' + candidateId), false);
+  assert.equal(finishCandidateReview(repo, artistId), true);
   const card = (await get('/api/notifications')).cards.find((c) => c.key === 'A04:' + candidateId);
   assert.deepEqual(entryActionOf(card).preview, { artistId, artistName: '2sham', platform: 'Y', accountUid: '37633', displayName: '2sham' });
 });

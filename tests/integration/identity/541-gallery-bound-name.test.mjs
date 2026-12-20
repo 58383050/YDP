@@ -17,10 +17,10 @@ test('541 verified Y survives changes to other sources and leaves the election o
   bind('D', 'dan');
   assert.equal(archiveArtistName(repo, artistId), 'artist');
   archiveAccount(repo, account.id, { confirmed: true });
-  assert.equal(archiveArtistName(repo, artistId), 'pixiv');
+  assert.equal(archiveArtistName(repo, artistId), 'dan');
   restoreAccount(repo, account.id);
   assert.equal(archiveArtistName(repo, artistId), 'artist');
   unbindAccount(repo, account.id);
-  assert.equal(archiveArtistName(repo, artistId), 'pixiv');
+  assert.equal(archiveArtistName(repo, artistId), 'dan');
   assert.equal(repo.currentSourceNames(artistId).y, null);
 });

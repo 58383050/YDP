@@ -196,8 +196,8 @@ function gifFrameCount(src) {
   return frames;
 }
 
-// PNG 动画判定（APNG）：8 字节魔数后按 chunk 偏移跳读，IDAT/IEND 前出现 acTL 即为 APNG。
-function pngIsAnimated(src) {
+// APNG 在 IDAT 前声明 acTL。完整解码还须逐块跳到完整的空 IEND，不能以解码器统计成功代替。
+function pngIsAnimated(src, full) {
   let offset = 8;
   while (offset + 12 <= src.length) {
     const hdr = src.read(offset, 8);
@@ -205,11 +205,13 @@ function pngIsAnimated(src) {
     const len = readUInt32BE(hdr, 0);
     const type = ascii(hdr, 4, 4);
     if (type === 'acTL') return true;
-    if (type === 'IDAT' || type === 'IEND') return false;
+    if (!full && type === 'IDAT') return false;
+    if (type === 'IEND' && len === 0) return false;
     const next = offset + 12 + len;
     if (len > 0x7fffffff || next > src.length) break;
     offset = next;
   }
+  if (full) throw undecodable('download_integrity_rejected');
   return false;
 }
 
@@ -303,10 +305,10 @@ function jxlIsAnimated(src) {
 }
 
 // 动图判定消费已嗅探出的类型，不再重复嗅探同一字节源。
-function animatableOf(src, sniffed) {
+function animatableOf(src, sniffed, full = false) {
   if (sniffed === 'application/zip') return true;
   if (sniffed === 'image/gif') return gifFrameCount(src) > 1;
-  if (sniffed === 'image/png') return pngIsAnimated(src);
+  if (sniffed === 'image/png') return pngIsAnimated(src, full);
   if (sniffed === 'image/webp') return webpIsAnimated(src);
   if (sniffed === 'image/avif') return avifIsAnimated(src);
   if (sniffed === 'image/jxl') return jxlIsAnimated(src);
@@ -356,9 +358,9 @@ async function jxlAsPng(bytes) {
 // 图像准入的唯一分类：动图排除 → 非图拒绝 → 解码器能力（JXL 允许经运行期适配解码）。
 // 缓冲与文件入口共用本函数，只差传入的字节源；同一字节源只嗅探一次，能力也只查一次，
 // 结果同时携带类型与运行期解码路径，调用方不再按类型重查。
-function classifyImageSource(src) {
+function classifyImageSource(src, full) {
   const contentType = sniffSource(src);
-  if (animatableOf(src, contentType)) throw animatableError();
+  if (animatableOf(src, contentType, full)) throw animatableError();
   if (contentType === 'application/octet-stream') throw undecodable(NOT_IMAGE);
   const supported = isDecoderSupported(contentType);
   // 运行期解码器缺口只可能来自静态 JXL（sharp 未编入 libjxl）。
@@ -368,8 +370,8 @@ function classifyImageSource(src) {
 }
 
 // 交给 sharp 前的唯一准备入口：分类与运行期解码转换只在这里做一次。
-async function prepareInput(buf) {
-  const { contentType, runtimeDecode } = classifyImageSource(bufferSource(buf));
+async function prepareInput(buf, full) {
+  const { contentType, runtimeDecode } = classifyImageSource(bufferSource(buf), full);
   const input = runtimeDecode ? await jxlAsPng(buf) : buf;
   return { input, contentType };
 }
@@ -403,7 +405,7 @@ async function probeSharpImage(image, contentType, full) {
 // 封面、相似度等需要“解码 + 元数据”的消费方只调用本函数，避免同一输入重复转换。
 export async function decodeImage(bytes, { full = false } = {}) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array();
-  const { input, contentType } = await prepareInput(buf);
+  const { input, contentType } = await prepareInput(buf, full);
   const meta = await probeSharpImage(sharp(input, { sequentialRead: true, animated: true }), contentType, full);
   return { input, meta: metaOf(contentType, meta) };
 }
@@ -432,7 +434,7 @@ export async function classifyPartialImage(bytes) {
 // 统一静态图像解码探测（按文件偏移直读完整块/箱结构分类后流式送 sharp，避免 64 KiB 截断与句柄占用）。
 // 同一文件只打开、只分类一次：分类结果同时决定 JXL 是否整读适配与是否流式送 sharp。
 export async function decodeFileProbe(filePath) {
-  const { contentType, runtimeDecode } = withFileSource(filePath, classifyImageSource);
+  const { contentType, runtimeDecode } = withFileSource(filePath, src => classifyImageSource(src, true));
   // 静态 JXL 且 sharp 无 libjxl：整读后只做转换，不重走分类。
   if (runtimeDecode) {
     const png = await jxlAsPng(fs.readFileSync(filePath));

@@ -1,3 +1,4 @@
+import { onlyParticipation, PARTICIPANT } from './candidate-reads.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 import { autoAssociate, LOCAL_WORK_EVIDENCE, mergeEvidence, queueCandidate } from './binding.js';
 import { independentWorkCount } from './cross-source-evidence.js';
@@ -23,24 +24,28 @@ function corroboratesName(name, samples, results) {
     && results.every(({ candidates }) => candidates.length === 1 && key(candidates[0].displayName) === expected);
 }
 
-// 合绘只解释同一作品上的共同署名。独立冲突、缺失证据、人工否认均不能被消去。
-function sharedCredits(source, samples, results, existing) {
-  if (source === 'P' || !results.some(r => r.candidates.length > 1)) return null;
-  const solo = results.filter(r => r.candidates.length === 1);
-  const uid = solo[0]?.candidates[0].accountUid;
-  if (!uid || !results.every(r => !r.retry && r.outcome === 'ok'
-    && r.candidates.some(c => c.accountUid === uid))) return null;
-  const keys = new Set(samples.filter((w, i) => w.source === source && solo.includes(results[i])
-    && results[i].candidates[0].strength === 'strong').map(w => w.contentKey).filter(Boolean));
-  if (keys.size < 2) return null;
-  const explained = existing.every(row => {
-    if (row.status !== 'pending' || row.account_uid === uid) return true;
-    const facts = row.evidence.filter(e => e.kind !== 'catalog_tag');
-    return facts.length && facts.every(e => e.kind === LOCAL_WORK_EVIDENCE.candidate && e.source === source
-      && samples.some((w, i) => w.id === e.workId && results[i].workUrl === e.url
-        && results[i].candidates.some(c => c.accountUid === row.account_uid)));
-  });
-  return explained ? uid : null;
+// 旧待办只有在每条回链均被核实为参与署名时，才不构成另一条归属证据。
+function verifiedParticipation(row, samples, results) {
+  const facts = row.evidence.filter(e => e.kind !== 'catalog_tag');
+  return facts.length > 0 && facts.every(e => e.kind === LOCAL_WORK_EVIDENCE.candidate
+    && samples.some((work, i) => work.source === e.source && work.id === e.workId
+      && results[i].workUrl === e.url && results[i].participants?.some(c => c.accountUid === row.account_uid)));
+}
+
+// 同站目录反查和本地作品各自找到不同有效账号时，一并仲裁，不能按批次顺序抢先写入。
+export function includeFolderEvidence(batches, folders) {
+  for (const folder of folders) {
+    const local = batches.find(batch => batch.source === folder.source);
+    if (!local || !folder.results.length || !local.results.some(result => result.candidates.length)) {
+      batches.push(folder);
+      continue;
+    }
+    local.folder = folder.folder;
+    local.samples.push(...folder.samples);
+    local.results.push(...folder.results);
+    local.targets = [...(local.targets ?? []), ...folder.targets];
+    local.sufficient = false;
+  }
 }
 
 export function reconcileSource(
@@ -48,8 +53,6 @@ export function reconcileSource(
   { source, samples, targets = [], results, sufficient = true, directOnly, profile, folder, formerId },
   existing, link, retry, alreadyBound,
 ) {
-  const shared = sharedCredits(source, samples, results, existing);
-  if (shared) results = results.map(r => ({ ...r, candidates: r.candidates.filter(c => c.accountUid === shared) }));
   const candidates = new Map();
   const groups = new Map();
   const directCount = samples.length - targets.length;
@@ -97,18 +100,40 @@ export function reconcileSource(
       });
     }
   }
+  const catalog = repo.classifiedSources().has(source);
   const resolved = results.filter((result) => !result.retry && result.candidates.length === 1);
   const consensus = sufficient && resolved.length >= 2 && candidates.size === 1
+    && (!catalog || independentWorkCount(groups.values().next().value) >= 2)
     && results.every((result) => !result.retry && result.candidates.length <= 1
       && (result.outcome === 'ok' || result.missingTagsOnly))
     && (results.every((result) => result.outcome === 'ok')
       || corroboratesName(repo.currentName(artistId), samples, results));
   const linked = link != null && link.candidates.size > 0;
   const known = new Map(existing.map(row => [String(row.account_uid), row]));
-  const multiple = !firstPartyOrigin(source) && !shared && (candidates.size > 1 || existing.some(row =>
-    row.status === 'pending' && !candidates.has(String(row.account_uid))) || alreadyBound);
-  const removed = repo.hasBindingRemoval(artistId, source);
   let changed = false;
+  let unresolved = false;
+  for (const row of existing) {
+    if (row.status !== 'pending' || candidates.has(row.account_uid)) continue;
+    if (verifiedParticipation(row, samples, results)) {
+      const evidence = row.evidence.map(item => item.kind === LOCAL_WORK_EVIDENCE.candidate
+        ? { ...item, kind: PARTICIPANT } : item);
+      repo.updateCandidate(row.id, { displayName: row.display_name, evidence });
+      changed = true;
+    } else if (!onlyParticipation(row.evidence)) unresolved = true;
+  }
+  const multiple = !firstPartyOrigin(source) && (candidates.size > 1 || unresolved || alreadyBound);
+  const removed = repo.hasBindingRemoval(artistId, source);
+  const independentIds = new Set();
+  for (const [uid, pairs] of groups) {
+    if (independentWorkCount(pairs) >= 2 && pairs.every(({ result }) =>
+      !result.retry && result.outcome === 'ok' && result.candidates.length === 1)) independentIds.add(uid);
+  }
+  // 本站首位署名分歧可由后续独立作品消解。跨站矛盾和未核完的初查仍须保留。
+  const uniqueLocal = !directOnly && !targets.length && !folder && results.every(r => !r.retry);
+  const allowIndependent = !catalog || (!unresolved && independentIds.size === 1
+    && (candidates.size === 1 || uniqueLocal));
+  const pending = [];
+  let bound = false;
   for (const [accountUid, candidate] of candidates) {
     const row = known.get(accountUid);
     if (row && row.status !== 'pending') continue;
@@ -117,8 +142,7 @@ export function reconcileSource(
     const pairs = groups.get(accountUid) ?? [];
     // 每个 UID 独立核算本轮作品。无关请求缺失不撤销已核实的署名；
     // 单作、主页等依赖整批无冲突的证据仍须等回链和画师页查完。
-    const independent = independentWorkCount(pairs) >= 2
-      && pairs.every(({ result }) => !result.retry && result.outcome === 'ok' && result.candidates.length === 1);
+    const independent = allowIndependent && independentIds.has(accountUid);
     const unanimous = !multiple && !retry && !link?.retry && (verified || consensus || linked);
     if (!removed && (independent || unanimous) && !accounts.length && pairs.every(({ anchor, target }) => {
       if (anchor) {
@@ -131,10 +155,16 @@ export function reconcileSource(
     })) {
       if (corroborated && !multiple) candidate.evidence.push({ kind: 'cross_link', url: profile.url });
       const evidence = promoteEvidence(candidate.evidence, row?.evidence ?? []);
-      const { created } = autoAssociate(repo, { ...candidate, evidence });
+      const { created, changed: queued } = autoAssociate(repo, { ...candidate, evidence });
       if (created && row) repo.setCandidateStatus(row.id, 'confirmed');
-      changed ||= created;
+      bound ||= created;
+      changed ||= created || queued;
     } else if (!directOnly) {
+      pending.push(candidate);
+    }
+  }
+  if (!catalog || !bound) {
+    for (const candidate of pending) {
       const queued = queueCandidate(repo, candidate);
       changed ||= queued.changed;
     }

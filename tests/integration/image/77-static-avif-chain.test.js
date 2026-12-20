@@ -113,7 +113,7 @@ test('77 格式嗅探与动图排除权威：静态 AVIF 识别且放行，动�
   assert.equal(isAnimatable({ bytes: Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0]) }), true, 'ugoira ZIP 排除');
 });
 
-test('77 静态 AVIF 解码探测与 1700x770 尺寸准入（缓冲与文件流），动图 AVIF 被拒绝', async (t) => {
+test('77 静态 AVIF 解码探测与合法小尺寸准入（缓冲与文件流），动图 AVIF 被拒绝', async (t) => {
   const okAvif = await makeStaticAvif(1700, 770);
   const smallAvif = await makeStaticAvif(1699, 770);
 
@@ -123,7 +123,7 @@ test('77 静态 AVIF 解码探测与 1700x770 尺寸准入（缓冲与文件流�
   assert.equal(probe.height, 770);
 
   await assertOriginalAdmission(okAvif);
-  await assert.rejects(() => assertOriginalAdmission(smallAvif), /download_size_rejected/);
+  await assertOriginalAdmission(smallAvif);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avif-77-stream-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));

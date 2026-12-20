@@ -3,7 +3,7 @@
 // 必须投影成错误态，否则行内只有进度文字、与右侧同一条报错不同源。
 // errorEntry：该行报错是否仍是 F13 卡的目标——由 crawl/failure-target.js 与右侧卡同一解析决定，
 // 本读面不另立一套判定；失去对应（同画师同类型已有更新的失败任务）时行内入口走失效提示。
-import { currentFailure, currentFailureTargets, failureKey, OPEN_FAILURE_TASK_STATES } from './failure-target.js';
+import { currentFailure, currentFailureTargets, failureKey, openFailures, OPEN_FAILURE_TASK_STATES } from './failure-target.js';
 
 const TASK_STATES = Object.freeze({
   queued: 'queued',
@@ -82,6 +82,13 @@ export function createArtistCrawlRead(db) {
     const failures = failuresOf(artistId);
     const targets = currentFailureTargets(failures);
     const failureByTask = new Map(failures.map((task) => [task.taskId, currentFailure(task.events)]));
+    const failureCounts = new Map();
+    for (const task of failures) {
+      for (const failure of openFailures(task.events)) {
+        const key = failureKey(artistId, failure.detail.type, failure.detail.reason);
+        failureCounts.set(key, (failureCounts.get(key) ?? 0) + 1);
+      }
+    }
     const tasks = (queues.get(artistId) ?? []).flatMap(({ queueId, queueStatus, id, status, fail_count: failCount }) => {
       const state = status === 'failed_terminal' && failCount > 1
         ? 'retry_failed' : TASK_STATES[status ?? queueStatus];
@@ -90,7 +97,10 @@ export function createArtistCrawlRead(db) {
       if (ERROR_STATES.has(state)) {
         const failure = failureByTask.get(id) ?? null;
         task.errorEntry = failure !== null
-          && targets.get(failureKey(artistId, failure.detail.type)) === id;
+          && targets.get(failureKey(artistId, failure.detail.type, failure.detail.reason)) === id;
+        if (failure !== null) {
+          task.errorCount = failureCounts.get(failureKey(artistId, failure.detail.type, failure.detail.reason)) ?? 1;
+        }
       }
       return [task];
     });

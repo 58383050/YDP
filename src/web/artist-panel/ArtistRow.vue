@@ -125,11 +125,16 @@ export default {
     scanning() {
       return !this.exception && this.tasks.some((t) => t.state === 'scanning');
     },
-    // seq 26：悬停显示已知其他名称（曾用名＋其他平台名），不带改名时间/证据；完整名始终可读。
+    // seq 26：当前站点用户名与历史名称分组显示，不带改名时间/证据；完整名始终可读。
     nameTitle() {
-      const names = [...new Set([...(this.entry.formerNames ?? []), ...(this.entry.aliases ?? []), ...(this.entry.platformNames ?? [])])]
+      const platformNames = [...new Set(this.entry.platformNames ?? [])]
         .filter((name) => name && name !== this.entry.name);
-      return names.length === 0 ? this.entry.name : `${this.entry.name}\n其他名称：${names.join('、')}`;
+      const historicalNames = [...new Set([...(this.entry.formerNames ?? []), ...(this.entry.aliases ?? [])])]
+        .filter((name) => name && name !== this.entry.name && !platformNames.includes(name));
+      const lines = [this.entry.name];
+      if (platformNames.length > 0) lines.push(`各站点用户名：${platformNames.join('、')}`);
+      if (historicalNames.length > 0) lines.push(`其他名称：${historicalNames.join('、')}`);
+      return lines.join('\n');
     },
     hasOtherSources() {
       return (this.entry.otherSources ?? []).length > 0;

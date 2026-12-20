@@ -1,5 +1,5 @@
-// 1030（G02）：用户 2026-11-25 裁定 Y 站正式下载名为 yande.re <yid> <画师> <tags...>.<ext>。
-// P/D 保持现格式；无标签回退不留尾随空格；非法字符经既有 toFolderName 清洗。
+// 1030（G02）：用户 2026-12-19 裁定 Y 站正式下载名为 yande.re <yid> <排序后含画师的标签>.<ext>。
+// P 保留页码；无标签回退不留尾随空格；非法字符经既有 toFolderName 清洗。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { downloadFileName, withFreeName } from '../../../src/server/download/naming.js';
@@ -7,7 +7,7 @@ import {
   dedupeName, parseImageName, identityOf, replaceArtistName,
 } from '../../../src/server/library/naming.js';
 
-test('1030 Y 站命名输出 yande.re <yid> <画师> <tags...>.<ext>', () => {
+test('1030 Y 站命名输出 yande.re <yid> <排序后含画师的标签>.<ext>', () => {
   assert.equal(
     downloadFileName({
       source: 'y', sourcePid: '1063243',
@@ -26,18 +26,18 @@ test('1030 Y 站无标签回退不留尾随空格', () => {
 test('1030 Y 站标签非法字符经既有清洗', () => {
   assert.equal(
     downloadFileName({ source: 'y', sourcePid: '1063243', tags: ['blue?archive'], artistName: 'x', ext: 'png' }),
-    'yande.re 1063243 x blue_archive.png',
+    'yande.re 1063243 blue_archive x.png',
   );
 });
 
-test('1030 P 使用 gallery-dl 默认页名，原生 D 保留站点格式', () => {
+test('1030 P 使用 gallery-dl 默认页名，D 用正式站名', () => {
   assert.equal(
     downloadFileName({ source: 'p', sourcePid: '102141408', pageIndex: 0, artistName: 'banana_oekaki', ext: 'png' }),
     '102141408_p0.png',
   );
   assert.equal(
     downloadFileName({ source: 'd', sourcePid: '12195340', artistName: 'bakoko', ext: 'png' }),
-    'D_12195340 bakoko.png',
+    'danbooru 12195340 bakoko.png',
   );
 });
 
@@ -78,7 +78,7 @@ test('1030 replaceArtistName：新 Y 名替换匹配标签、保留前缀与其�
       'yande.re 1063243 old_name blue_archive halo.png',
       { oldNames: ['old_name'], standardName: '标准名' },
     ),
-    'yande.re 1063243 标准名 blue_archive halo.png',
+    'yande.re 1063243 blue_archive halo 标准名.png',
   );
 });
 

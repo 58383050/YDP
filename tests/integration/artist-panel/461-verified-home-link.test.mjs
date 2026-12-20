@@ -148,8 +148,13 @@ test('461/F-01 cross_link 主页证据只认可信主机与同一 UID', () => {
   );
   assert.equal(
     verifiedHomepageUrl(evidence('https://www.pixiv.net/users/12345'), null),
+    'https://www.pixiv.net/users/12345',
+    '没有运行时平台 origin 时，可信 Pixiv 主机上的同一 UID 主页仍可识别',
+  );
+  assert.equal(
+    verifiedHomepageUrl(evidence('https://not-pixiv.example/users/12345'), null),
     null,
-    '没有平台 origin 时不得仅凭路径形态认定主页',
+    '没有平台 origin 时也不得把任意主机的 /users/<uid> 当作 Pixiv 主页',
   );
 });
 
@@ -172,7 +177,8 @@ test('461/F-01 面板对错误主机的 cross_link 不产出链接', (t) => {
 test('5/8 SourceButtons 正常按钮渲染已核实主页 href；悬停/按下/无持续选中仍在同一模板', () => {
   const source = fs.readFileSync(path.join(ROOT, 'src/web/artist-panel/SourceButtons.vue'), 'utf8');
   assert.match(source, /:href="item\.homepageUrl/, '已核实主页必须成为真实 href');
-  assert.match(source, /@mouseenter="hoverId = item\.id"/);
+  assert.match(source, /@mouseenter="onAccountEnter\(item\)"/);
+  assert.match(source, /onAccountEnter\(item\)\s*\{/);
   assert.match(source, /@mouseleave="hoverId = null"/);
   assert.match(source, /\.account-button--normal:hover/);
   assert.match(source, /\.account-button--normal:active/);

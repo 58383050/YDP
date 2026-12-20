@@ -90,7 +90,9 @@ test('26 悬停当帧可见别名，移开即隐藏，主行无抓取日期和�
   const { vm, tree } = renderB03Sfc(options(), { entry: entry({ formerNames: ['旧名'], platformNames: ['别称'] }) });
   const [name] = byTestId(tree, 'artist-name-a1');
   name.data.on.mouseenter();
-  assert.match(textOf(byTestId(vm._render(), 'artist-name-full')[0]), /旧名、别称/);
+  const fullName = textOf(byTestId(vm._render(), 'artist-name-full')[0]);
+  assert.match(fullName, /各站点用户名：别称/);
+  assert.match(fullName, /其他名称：旧名/);
   name.data.on.mouseleave();
   assert.equal(byTestId(vm._render(), 'artist-name-full').length, 0);
   for (const id of ['fetch-date-a1', 'name-history-a1']) assert.equal(byTestId(tree, id).length, 0);

@@ -12,6 +12,7 @@ import { createOriginalSink } from './writer.js';
 import { assertOriginalAdmission, assertOriginalFileAdmission } from './size-admission.js';
 import { archiveArtistName } from '../identity/names.js';
 import { createCardResolver } from './card-resolver.js';
+import { createLocalPlacement } from './local-placement.js';
 import { createRedownload } from './redownload.js';
 import { freeNameOf } from './occupancy.js';
 import { createPriorityResolver } from '../platform/priority.js';
@@ -70,6 +71,8 @@ export function createDownloadDomain({
     rootOf: () => library.pathConfig.root(),
     resolveCard: createCardResolver({
       cardOf: releasedCardOf,
+      saveHeld: isImportPending,
+      placeLocal: createLocalPlacement({ library, versions, repo, publish }),
       creditOwner,
       priority: createPriorityResolver(db),
       clients,
@@ -154,6 +157,12 @@ export function createDownloadDomain({
       deferred.stop();
       for (const handle of timers) clearTimeout(handle);
       timers.clear();
+    },
+    stopTask: (taskId) => {
+      const stopped = repo.abortTask(Number(taskId), clock());
+      runner.stop(Number(taskId));
+      pending.onTaskSettled?.();
+      return { stopped };
     },
     abortForArtist: (artistId) => {
       pending.discardForArtist(artistId);

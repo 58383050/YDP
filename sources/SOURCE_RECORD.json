@@ -102,6 +102,17 @@
     "note": "三份信息量约等于一份（同一 CSS bundle、同一 40 张卡与比例序列）；列数差异不在 DOM 内，列数以 E0 Playwright 实测为准。"
   },
 
+  "current_ui_userscript": {
+    "kind": "USER_AUTHORIZED_READ_ONLY_UI_REFERENCE",
+    "userscript_version": "0.39.2",
+    "path": "sources/Yande.re 瀑布流浏览-0.39.2.user.js",
+    "bytes": 723781,
+    "sha256": "38f2eba1c310761f4782ef963fffa9f7e1de0dfe0f7ba917dbef24483dd4511e",
+    "recorded_at": "2026-12-19",
+    "authority": "用户已明确指定新版原件作为现行UI参考；使用prepareStyle/ydStyle/customStyle及已裁决标签显隐，原始Grill及后发用户裁决仍为业务依据。",
+    "handling": "原文件只读，不改字节；0.37.5冻结代码原件独立保留。依据AGENTS.md第2节。"
+  },
+
   "pinyin_dictionary": {
     "kind": "OPEN_SOURCE_DATA_FILE",
     "purpose": "354/355 拼音派生数据：汉字→标准读音（去声调、ü→v，多音字保留全部读音），供 src/server/search-match.js 单一消费；不引入 npm 运行时依赖。",

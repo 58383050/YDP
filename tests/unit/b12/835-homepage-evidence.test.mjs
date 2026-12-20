@@ -86,7 +86,7 @@ test('835 真实 Pixiv 主页四种形态无测试响应头时仍产出强证据
     const rows = repo.listAllAccounts();
     assert.equal(rows.length, 1, `${homepage}：直接写入绑定`);
     assert.equal(`${rows[0].platform}:${rows[0].account_uid}`, 'P:9001', homepage);
-    assert.equal(rows[0].binding_origin, 'auto', homepage);
+    assert.equal(rows[0].binding_origin, 'manual', homepage);
   }
 });
 

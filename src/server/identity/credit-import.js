@@ -1,13 +1,23 @@
 import path from 'node:path';
 import { parseFileWork, toFolderName } from '../library/naming.js';
 import { createMetadata } from '../platform/works/metadata.js';
+import { createPriorityResolver } from '../platform/priority.js';
+import { createSocietyServices } from './societies.js';
+import { readCredits } from './work-artist.js';
 import { creditIndex } from './coop-credits.js';
 import { resolveNamedArtist } from './input-resolve.js';
-import { importCredit } from './split-candidate.js';
+import { queueCandidate } from './binding.js';
+import { importCircle, importCredit, retainedAccount } from './split-candidate.js';
+
+function boundCandidate(person, tag) {
+  return { platform: person.platform, accountUid: person.account_uid, displayName: tag, evidence: person.bindingEvidence };
+}
 
 export function createCreditImport(options) {
   const { db, repo, library, clientFor, discoverArtist, publish } = options;
-  const metadata = createMetadata(db);
+  const priority = createPriorityResolver(db);
+  const metadata = createMetadata(db, { priority });
+  const societies = createSocietyServices(repo);
   const stored = db.prepare(`SELECT work_id FROM work_source WHERE source = ? AND source_pid = ?`);
   const pending = new Map();
 
@@ -17,75 +27,160 @@ export function createCreditImport(options) {
       pending.set(key, resolveNamedArtist(source, tag, clientFor(source)).finally(() => pending.delete(key)));
     }
     const result = await pending.get(key);
-    return result.candidates.find(candidate => candidate.displayName === tag && /^[1-9]\d*$/.test(candidate.accountUid));
+    return result.candidates.find(candidate => candidate.displayName === tag);
   }
 
-  function commit(candidate, matches) {
-    const result = importCredit(options, candidate, matches);
+  function requestSplit(person, home, matches) {
+    const { artist_id: artistId, platform, account_uid: accountUid } = person;
+    const decided = repo.listArtistCandidates(artistId).some(row => row.platform === platform
+      && row.account_uid === accountUid && row.status === 'confirmed'
+      && row.evidence.some(e => e.kind === 'manual_split' && e.accountId === person.id && e.homeId === home.id));
+    if (decided) return true;
+    const evidence = [{ kind: 'manual_split', accountId: person.id, homeId: home.id,
+      homeTag: home.catalogTag || home.display_name }];
+    for (const { file } of matches) {
+      const work = parseFileWork(path.basename(file.rel_path));
+      evidence.push({ kind: 'split_work', source: work.source, workId: work.sourcePid });
+    }
+    const result = queueCandidate(repo, { artistId, platform, accountUid,
+      displayName: person.catalogTag || person.display_name, evidence });
+    if (result.changed) publish({ kind: 'identity' });
+  }
+
+  function commit(candidate, matches, splitFrom) {
+    const result = importCredit(options, candidate, matches, splitFrom);
     const owner = result.account.artist_id;
-    if (result.created) discoverArtist(owner);
-    if (result.created || matches.length) publish({ kind: 'identity' });
+    if (result.created || splitFrom || matches.some(({ file }) => file.artist_id !== owner)) discoverArtist(owner);
+    if (result.created || splitFrom || matches.length) publish({ kind: 'identity' });
     return owner;
   }
 
-  async function creditOwner({ tags, tagTypes, tagSource }) {
-    if (!tagSource || tagSource === 'P' || !tagTypes) return;
-    const { first, personId } = creditIndex(repo)({ tags, types: tagTypes }, tagSource);
-    if (!first || personId != null) return personId;
+  async function creditOwner({ workId, tags, tagTypes, tagSource, sources }) {
+    const classified = repo.classifiedSources();
+    if (!classified.has(tagSource) || !tags.length || !Object.keys(tagTypes).length) {
+      tagSource = priority.pick('tag', site => classified.has(site) && sources.some(row => row.source === site));
+      if (!tagSource) return;
+      const { sourcePid } = sources.find(row => row.source === tagSource);
+      // 显式下载要先确认归属，与后续取原图地址共用下载优先级。
+      const read = egress => readCredits(clientFor(tagSource), tagSource, sourcePid, egress);
+      const facts = clientFor.runSite
+        ? await clientFor.runSite(tagSource, read, 'detail', undefined, { tierOf: () => 'download' })
+        : await read();
+      if (!facts?.ok) return { deferred: true };
+      tags = facts.tags;
+      tagTypes = facts.types;
+      const record = { workId, source: tagSource, sourcePid, tags, tagTypes };
+      societies.onTags(record);
+      metadata.applyTagsFromVisit(record);
+    }
+    const { first, personId, person, circleOnly } = creditIndex(repo)({ tags, types: tagTypes }, tagSource);
+    if (!first) return;
     if (personId === null) return { deferred: true };
+    if (circleOnly) {
+      if (personId != null) return personId;
+      const owner = importCircle(options, first);
+      publish({ kind: 'identity' });
+      return owner;
+    }
+    if (person) {
+      const anchor = retainedAccount(repo, library, person);
+      if (anchor === null) return { deferred: true };
+      if (!anchor) return personId;
+      if (person.binding_origin === 'manual') {
+        if (requestSplit(person, anchor, [])) return personId;
+        return { deferred: true };
+      }
+      return commit(boundCandidate(person, first), [], anchor);
+    }
     const candidate = await identify(tagSource, first);
     return candidate ? commit(candidate, []) : { deferred: true };
   }
 
   async function splitLocal(artistId, read, isCurrent = () => true) {
     const folder = library.repo.getFolder(artistId)?.rel_path;
-    const creditsOf = creditIndex(repo);
-    const groups = new Map();
-    const candidates = repo.listArtistCandidates(artistId).filter(row => row.status === 'pending');
-    const accounts = repo.listAccounts(artistId);
+    const classified = repo.classifiedSources();
+    const known = [];
+    const missing = [];
     for (const file of library.repo.listFiles(artistId)) {
       if (!file.present) continue;
       const work = parseFileWork(path.basename(file.rel_path));
-      if (!work || !['Y', 'D', 'P'].includes(work.source)) continue;
+      if (!work) continue;
       const record = stored.get(work.source, work.sourcePid);
-      let facts = record && metadata.tagFactsOf(record.work_id, { withSource: true });
-      let source = facts?.source ?? work.source;
-      let observed;
-      if (!facts?.tags.length || !Object.keys(facts.types).length) {
-        source = work.source;
-        if (source === 'P' || !read) continue;
-        observed = await read({ source, id: work.sourcePid, relPath: file.rel_path, contentKey: file.contentKey });
-        if (!isCurrent()) return false;
-        if (!observed.credits) continue;
-        facts = observed.credits;
-      }
-      if (source === 'P') continue;
+      const facts = record && metadata.tagFactsOf(record.work_id, { withSource: true });
+      if (classified.has(facts?.source) && facts.tags.length && Object.keys(facts.types).length) {
+        known.push({ file, work, facts, source: facts.source });
+      } else if (read && classified.has(work.source)) missing.push({ file, work, source: work.source });
+    }
+    // 缓存与现场核实必须同轮仲裁，避免看不到另一半的原档署名或 UID 冲突。
+    if (!isCurrent()) return false;
+    for (const { file, work, source } of missing) {
+      const observed = await read({ source, id: work.sourcePid, relPath: file.rel_path, contentKey: file.contentKey });
+      if (!isCurrent()) return false;
+      if (observed.credits) known.push({ file, work, source, facts: observed.credits, observed });
+    }
+    return known.length > 0 && splitBatch(artistId, folder, known, isCurrent);
+  }
+
+  async function splitBatch(artistId, folder, files, isCurrent) {
+    const creditsOf = creditIndex(repo);
+    const groups = new Map();
+    const homeTags = new Map();
+    const disputed = new Set();
+    const observedUids = new Map();
+    for (const { file, work, facts, source, observed } of files) {
       const credits = creditsOf(facts, source);
-      const { first, shared } = credits;
-      if (!first || accounts.some(item => item.platform === source && item.status !== 'archived'
-        && (item.catalogTag || item.display_name) === first)) continue;
-      const { personId, groupIds } = credits;
-      if (personId === null) continue;
+      const { first, person } = credits;
+      if (!first) continue;
       const key = source + ':' + first;
-      if (!groups.has(key)) groups.set(key, { source, first, shared, personId, matches: [],
-        candidate: observed?.candidates.find(item => item.displayName === first) });
+      const candidate = observed?.candidates.find(item => item.displayName === first);
+      const knownUid = person?.account_uid ?? observedUids.get(key);
+      if (candidate) observedUids.set(key, candidate.accountUid);
+      if (person === null || (candidate && knownUid && candidate.accountUid !== knownUid)) {
+        disputed.add(key);
+        continue;
+      }
+      if (toFolderName(first).localName === folder) {
+        homeTags.set(source, first);
+        continue;
+      }
+      if (!groups.has(key)) groups.set(key, { source, first, facts, matches: [] });
       const group = groups.get(key);
-      group.shared ||= shared;
-      group.matches.push({ file, group: groupIds.includes(artistId) ? artistId : null,
+      group.candidate ??= candidate;
+      group.matches.push({ file, group: credits.groupIds.includes(artistId) ? artistId : null,
         yid: work.source === 'Y' ? work.sourcePid : null, pid: work.source === 'P' ? Number(work.sourcePid) : null });
     }
+    for (const key of disputed) groups.delete(key);
+    for (const [source, tag] of homeTags) {
+      if (disputed.has(source + ':' + tag)) homeTags.delete(source);
+    }
+    const bound = new Set(repo.listAccounts(artistId).filter(row => row.status !== 'archived').map(row => row.platform));
+    const awaiting = repo.listArtistCandidates(artistId).filter(row => row.status === 'pending');
     let changed = false;
-    for (const { source, first, personId, shared, matches, candidate } of groups.values()) {
-      if (toFolderName(first).localName === folder) continue;
-      if (!shared && !personId && !accounts.some(item => item.platform === source)
-        && !candidates.some(item => item.platform === source) && groups.size === 1) continue;
-      const account = personId && repo.listAccounts(personId).find(item => item.platform === source
-        && (item.catalogTag || item.display_name) === first && item.status !== 'archived');
-      const resolved = account ? { platform: source, accountUid: account.account_uid, displayName: first,
-        evidence: account.bindingEvidence } : candidate ?? await identify(source, first);
-      if (!isCurrent()) break;
-      if (!resolved) continue;
-      commit(resolved, matches);
+    for (const { source, first, matches, candidate, facts } of groups.values()) {
+      if (!isCurrent() || library.repo.getFolder(artistId)?.rel_path !== folder) break;
+      const current = creditIndex(repo)(facts, source);
+      const { person, circleOnly, personId: owner } = current;
+      if (current.first !== first || owner === null || circleOnly) continue;
+      const splitFrom = person && retainedAccount(repo, library, person, owner === artistId ? homeTags.get(source) : undefined);
+      if (splitFrom === null || (owner === artistId && !splitFrom)) continue;
+      if (splitFrom && disputed.has(source + ':' + (splitFrom.catalogTag || splitFrom.display_name))) continue;
+      if (splitFrom && person.binding_origin === 'manual') {
+        requestSplit(person, splitFrom, matches);
+        continue;
+      }
+      // 普通未绑定目录先交建表仲裁，不能把两位首署作者提前各自建档。
+      const leads = awaiting.filter(row => row.platform === source && row.display_name === first);
+      if (!person && !creditsOf.isCircle(folder)) {
+        if (bound.has(source) && leads.length) continue;
+        // 有本档首署作品时，另一个人的社团作品还须有唯一、独立的站点标签线索。
+        if (!bound.has(source) && !(homeTags.has(source) && current.groups.length && leads.length === 1
+          && leads[0].evidence.some(e => e.kind === 'catalog_tag' && e.tag === first)
+          && leads[0].evidence.every(e => e.kind === 'catalog_tag'))) continue;
+      }
+      const resolved = person ? boundCandidate(person, first) : candidate ?? await identify(source, first);
+      if (!isCurrent() || library.repo.getFolder(artistId)?.rel_path !== folder) break;
+      if (!resolved || leads.some(row => row.account_uid !== resolved.accountUid)) continue;
+      commit(resolved, matches, splitFrom);
       changed = true;
     }
     return changed;

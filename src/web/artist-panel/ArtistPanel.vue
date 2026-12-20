@@ -39,6 +39,7 @@
       :added="added"
       :miss="addedMiss"
       :identify="search.identify"
+      :import-candidate="session.importCandidate"
       :binding-targets="artists"
       :empty-state="emptyState"
       :has-artists="(panel.artists ?? []).length > 0"
@@ -124,6 +125,7 @@ const RS = tokens.rowState;
 
 export default {
   name: 'ArtistPanel',
+  inject: ['applySoloSelection'],
   components: { PanelHeader, LocalLibraryImport, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
   props: {
     panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },
@@ -395,7 +397,10 @@ export default {
     async saveSelection(artistIds, selected, exclusive) {
       const result = await writeSelection(artistIds, selected, exclusive);
       this.selectionError = result.failed.length === 0 ? '' : '勾选未保存';
-      if (result.failed.length < artistIds.length) {
+      if (exclusive && result.ok) {
+        if (window.scrollY > 0) bumpSelectionRevision();
+        this.applySoloSelection(artistIds[0]);
+      } else if (result.failed.length < artistIds.length) {
         bumpSelectionRevision();
         await this.refresh();
       }
@@ -409,7 +414,6 @@ export default {
       return this.saveSelection(artistIds, selected);
     },
     onSolo({ artistId }) {
-      getWaterfallUi().societyId = null;
       setViewingArtist(artistId);
       return this.saveSelection([artistId], true, true);
     },
@@ -417,6 +421,7 @@ export default {
     onSociety({ societyId }) {
       setViewingArtist(null);
       getWaterfallUi().societyId = societyId;
+      bumpSelectionRevision();
     },
     // ---- 其他来源浮层（seq 465—471 / 500 / 501）----
     toggleOther({ entry, el }) {

@@ -13,12 +13,17 @@ export function baseOrder(dimension) {
 
 // onNameOrder(previous, next)：组合根注入的名称序消费方，在保存三序的同一事务内执行。
 export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
-  function tagOrder(image) {
+  function classifiedSources() {
     const classified = new Set(['Y', 'D', 'S', ...galleryBoorus]);
     for (const { source } of db.prepare(`SELECT source FROM source_adapter
       WHERE target_domain IN ('https://sakugabooru.com','https://www.sakugabooru.com','https://yande.re')`).all()) {
       classified.add(source);
     }
+    return classified;
+  }
+
+  function tagOrder(image) {
+    const classified = classifiedSources();
     return image.toSorted((a, b) => Number(classified.has(b)) - Number(classified.has(a)));
   }
 
@@ -165,5 +170,5 @@ export function createPriorityResolver(db, { onNameOrder = () => {} } = {}) {
     return null;
   }
 
-  return { orderFor, availableSources, movableSources, registerGalleryBoorus, registerNewSource, reorder, prepareReorder, reorderAll, pick };
+  return { classifiedSources, orderFor, availableSources, movableSources, registerGalleryBoorus, registerNewSource, reorder, prepareReorder, reorderAll, pick };
 }

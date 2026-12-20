@@ -30,6 +30,15 @@ test.beforeAll(async () => {
       { platform: 'y', accountUid: 'aka-2', displayName: '旧 名' },
     ],
   });
+  seeds.akaOrder = await seedArtist(env, {
+    name: '改名前主名',
+    accounts: [
+      { platform: 'P', accountUid: 'aka-order-p', displayName: 'P 站名' },
+      { platform: 'Y', accountUid: 'aka-order-y', displayName: 'Y 站名' },
+      { platform: 'D', accountUid: 'aka-order-d', displayName: 'D 站名' },
+    ],
+  });
+  env.identityRepo.addName({ artistId: seeds.akaOrder.artistId, name: '旧历史名', kind: 'former', source: 'manual' });
   // 账号待确认：走真实写端点置 pending_archive（558 行内显示，不落独立页）
   const r = await call(env.baseUrl, `/api/accounts/${seeds.pending.accounts[0].id}`, {
     method: 'PATCH',
@@ -153,17 +162,13 @@ test('123/1008 非错误状态只导航/查看：不启动重扫、不改任务�
   await expect(page.getByTestId('artist-panel')).toBeVisible();
 });
 
-test('74 最近一次成功抓取日期固定 YY.MM.DD；无可靠记录显示 --', async ({ page }) => {
+test('74 画师列表不显示 fetchDate 字段', async ({ page }) => {
   await useDesktop(page);
   await seamPanel(page, extras());
   await page.goto(env.baseUrl);
   await openPanel(page, env);
-  const dated = page.getByTestId(`fetch-date-${rowKey(seeds.dated.artistId)}`);
-  await expect(dated).toHaveText('26.11.09'); // 两位年 + 月日补零，无时分
-  expect(await dated.getAttribute('title')).toBe('最近一次成功抓取：26.11.09');
-  const none = page.getByTestId(`fetch-date-${rowKey(seeds.scan.artistId)}`);
-  await expect(none).toHaveText('--');
-  expect(await none.getAttribute('title')).toBe('无可靠成功记录');
+  await expect(page.getByTestId(`fetch-date-${rowKey(seeds.dated.artistId)}`)).toHaveCount(0);
+  await expect(page.getByTestId(`fetch-date-${rowKey(seeds.scan.artistId)}`)).toHaveCount(0);
 });
 
 test('480/512 社团标签在名称左侧，勾选可保存和取消，不列成员或归属', async ({ page }) => {
@@ -199,7 +204,7 @@ test('480/512 社团标签在名称左侧，勾选可保存和取消，不列成
   expect(buttons.some((t) => t.includes('根目录') || t.includes('目录'))).toBe(false);
 });
 
-test('507 名称单行省略：超宽尾部省略、完整名经 title/aria 可读，不压掉状态与来源按钮', async ({ page }) => {
+test('507 名称单行省略：超宽尾部省略、完整名经悬停浮层与 aria 可读，不压掉状态与来源按钮', async ({ page }) => {
   await useDesktop(page);
   await seamPanel(page, extras());
   await page.goto(env.baseUrl);
@@ -211,7 +216,8 @@ test('507 名称单行省略：超宽尾部省略、完整名经 title/aria 可�
   });
   expect(css).toMatchObject({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
   expect(css.clipped).toBe(true);
-  expect(await name.getAttribute('title')).toContain('庚'.repeat(60)); // 完整真实名称
+  await name.hover();
+  await expect(page.getByTestId('artist-name-full')).toContainText('庚'.repeat(60));
   expect(await name.getAttribute('aria-label')).toBe('庚'.repeat(60));
   await expect(page.getByTestId(`artist-row-${rowKey(seeds.long.artistId)}`).locator('.account-button')).toHaveCount(1);
 });
@@ -235,7 +241,7 @@ test('508 来源组两档布局：宽度足够与主行同行，真实溢出时�
   expect(wrapped.buttons).toBe(8); // 8 个按钮全在次行，未迁走个别按钮
   // 次行仍完整：名称与状态留在主行，按钮无省略
   await expect(page.getByTestId(`artist-row-${rowKey(seeds.wide.artistId)}`).locator('.account-button__label')).toHaveText([
-    'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8',
+    'PB1', 'PB2', 'PB3', 'PB4', 'PB5', 'PB6', 'PB7', 'PB8',
   ]);
 });
 
@@ -254,14 +260,41 @@ test('CLOSING-27 来源组（Y/D/P 与 ＋）贴行最右侧：同行与换行�
   }
 });
 
-test('26 悬停显示已知其他名称：title 列出曾用/其他平台名，当前名与省略文本不被改写', async ({ page }) => {
+test('26 悬停显示已知其他名称：完整名浮层按各站点用户名分组，当前名与省略文本不被改写', async ({ page }) => {
   await useDesktop(page);
   await page.goto(env.baseUrl);
   await openPanel(page, env);
   const name = page.getByTestId(`artist-name-${rowKey(seeds.aka.artistId)}`);
   await expect(name).toHaveText('当前 名');
-  const title = await name.getAttribute('title');
-  expect(title).toContain('其他名称：旧 名');
-  expect(title).not.toContain('改名时间');
+  await name.hover();
+  const full = page.getByTestId('artist-name-full');
+  await expect(full).toBeVisible();
+  const text = await full.innerText();
+  expect(text).toContain('各站点用户名：旧 名');
+  expect(text).not.toContain('改名时间');
   expect(await name.getAttribute('aria-label')).toBe('当前 名');
+});
+
+test('26 各站点用户名按名称平台优先级排序，历史名独立保留不与当前站点名混写', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  const name = page.getByTestId(`artist-name-${rowKey(seeds.akaOrder.artistId)}`);
+  await expect(name).toHaveText('Y 站名');
+  await name.hover();
+  const full = page.getByTestId('artist-name-full');
+  await expect(full).toBeVisible();
+  const text = await full.innerText();
+  const platformLine = text.split('\n').find((line) => line.startsWith('各站点用户名：')) ?? '';
+  expect(platformLine).not.toBe('');
+  const yIndex = platformLine.indexOf('Y 站名');
+  const dIndex = platformLine.indexOf('D 站名');
+  const pIndex = platformLine.indexOf('P 站名');
+  expect(dIndex).toBeGreaterThan(-1);
+  expect(pIndex).toBeGreaterThan(dIndex);
+  if (yIndex >= 0) expect(yIndex).toBeLessThan(dIndex);
+  expect(text).toContain('旧历史名');
+  expect(platformLine).not.toContain('旧历史名');
+  expect(text).not.toContain('改名时间');
+  expect(await name.getAttribute('aria-label')).toBe('Y 站名');
 });

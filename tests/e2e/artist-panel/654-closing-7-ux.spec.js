@@ -136,7 +136,7 @@ test('654 空库及已有库可导入配置目录，并从本地作品号反查�
         const jpeg = await sharp(PNG_2PX).jpeg().toBuffer();
         for (const fileName of [
           '555 p0 artist-2.jpg', '555 p0 artist-2-1.jpg', 'D_888 artist-2.jpg',
-          'D_1234 artist-2.jpg', 'D_890 artist-2-2.jpg', 'yande.re 1234.jpg',
+          'D_1234 artist-2.jpg', 'D_890 artist-2.jpg', 'yande.re 1234.jpg',
         ]) {
           fs.writeFileSync(path.join(folder, fileName), jpeg);
         }

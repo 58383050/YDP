@@ -218,7 +218,6 @@ export function createStartupArtistRename({
     if (absent) return { artistId, from: folder, reason: 'artist_absent' };
     const chosen = standardName(verdicts, identityRepo, artistId);
     if (!chosen.name) return { artistId, from: folder, reason: 'no_standard_name' };
-    if (folder === chosen.name) return { artistId, from: folder, reason: 'unchanged' };
     const previous = identityRepo.currentName(artistId) ?? folder;
     const applyIdentity = () => {
       identityRepo.setSourceName(artistId, chosen.source.toLowerCase(), chosen.name);

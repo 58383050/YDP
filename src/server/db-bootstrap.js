@@ -1,7 +1,9 @@
 // 数据库启动引导（seq 773/774）：待恢复替换、损坏检测（quick_check）、迁移前原始快照与失败整体回滚。
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { getUserVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
+import { Worker, parentPort, workerData } from 'node:worker_threads';
+import { once } from 'node:events';
+import { getUserVersion, latestSchemaVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
 import { deriveBackupDir } from './library/backup-dir.js';
 import { BACKUP_META_TABLE } from './backup/format.js';
 import { applyPendingRestore } from './backup/restore.js';
@@ -46,7 +48,30 @@ function rollbackDbFileFromSnapshot(dbFile, snapFile, fsOps) {
   }
 }
 
-export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate }) {
+if (workerData?.quickCheckFile) {
+  const reader = openDatabase(workerData.quickCheckFile);
+  try {
+    reader.exec('PRAGMA query_only = ON; BEGIN');
+    getUserVersion(reader);
+    parentPort.postMessage('snapshot');
+    if (!isQuickCheckOk(reader)) process.exitCode = 1;
+    reader.exec('ROLLBACK');
+  } finally {
+    reader.close();
+  }
+}
+
+async function verifySnapshot(dbFile) {
+  const worker = new Worker(new URL(import.meta.url), { workerData: { quickCheckFile: dbFile } });
+  const verified = once(worker, 'exit').then(([code]) => code === 0, error => {
+    console.error('Database check failed', error);
+    return false;
+  });
+  await once(worker, 'message');
+  return { verified };
+}
+
+export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate, desktop = false }) {
   const fallbackDir = deriveBackupDir(config.libraryRoot);
   const backupDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
 
@@ -55,6 +80,7 @@ export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, ru
   try {
     const restored = applyPendingRestore({ dataDir: config.dataDir, dbFile: config.dbFile, backupDir, now, fsOps });
     if (restored.restored) {
+      desktop = false;
       console.log(`R275 已恢复备份: ${restored.from}${restored.safetyFile ? ` (safety=${restored.safetyFile})` : ''}`);
     }
   } catch (err) {
@@ -66,6 +92,12 @@ export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, ru
     let probe = null;
     try {
       probe = openDatabase(config.dbFile);
+      if (desktop && !restoreFailed && runMigrate === migrate && getUserVersion(probe) === latestSchemaVersion()) {
+        const { verified } = await verifySnapshot(config.dbFile);
+        const checkpoint = probe.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint;
+        probe.exec('PRAGMA wal_autocheckpoint = 0');
+        return { mode: 'normal', db: probe, backupDir, verified, checkpoint };
+      }
       if (!isQuickCheckOk(probe)) {
         probe.close();
         return { mode: 'recovery', db: null, backupDir };

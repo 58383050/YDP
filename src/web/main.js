@@ -68,7 +68,7 @@ async function bootstrap() {
   // 失败判据在 ensureTags 内部（非 2xx/异常即返回）：页面照常可交互，只显原文。
   await ensureTags();
   // R2-B06：会话范围取自真实勾选记录（面板读取面派生，不存第二份），并经同一入口订阅变化。
-  // 勾选变化的唯一信号＝面板重取完成（勾选写成功 → refresh；panel-changed → refresh），
+  // 面板重取和独占勾选成功均从面板记录派生，
   // 两次派生的集合同即不重复推进。通知出口（R2-B11）归 @B08，无消费者即不注入。
   let selection = [];
   let selectionSubscribers = null;
@@ -94,7 +94,10 @@ async function bootstrap() {
   similaritySession.start();
   Vue.prototype.$similarity = similaritySession;
   const similarityEvents = createSimilarityEventChannel();
-  let panelRead = 0;
+  let panelRead = null;
+  function markSolo(panel, artistId) {
+    for (const row of panel.artists) row.selected = row.artistId === artistId;
+  }
 
   new Vue({
     vuetify: createVuetify(theme),
@@ -102,6 +105,9 @@ async function bootstrap() {
       panel: { artists: [], societies: [], counts: { total: 0 } },
       panelState: 'loading', // loading | ready | error（失败不伪装成空库）
       route: parseHash(location.hash),
+    },
+    provide() {
+      return { applySoloSelection: this.applySoloSelection };
     },
     created() {
       this.refresh(); // 成功分支内 syncSelection 建基线；失败不改动已加载记录
@@ -127,11 +133,18 @@ async function bootstrap() {
       similaritySession.stop();
     },
     methods: {
+      applySoloSelection(artistId) {
+        // 在途面板仍可交付账号等变化，勾选以随后成功的独占写为准。
+        if (panelRead) panelRead.solo = artistId;
+        markSolo(this.panel, artistId);
+        syncSelection(this.panel);
+      },
       onHash() {
         this.route = parseHash(location.hash);
       },
       refresh() {
-        const read = ++panelRead;
+        const read = {};
+        panelRead = read;
         return fetch('/api/artist-panel', localReadOptions())
           .then((res) => {
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -139,12 +152,16 @@ async function bootstrap() {
           })
           .then((panel) => {
             if (read !== panelRead) return;
+            panelRead = null;
+            if (read.solo) markSolo(panel, read.solo);
             this.panel = panel;
             this.panelState = 'ready';
             syncSelection(panel);
           })
           .catch(() => {
-            if (read === panelRead) this.panelState = 'error'; // 保留已加载记录
+            if (read !== panelRead) return;
+            panelRead = null;
+            this.panelState = 'error'; // 保留已加载记录
           });
       },
     },

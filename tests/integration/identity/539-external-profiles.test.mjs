@@ -18,7 +18,7 @@ test('539 verified Pixiv socials bind once and unknown links remain searchable a
   assert.deepEqual(links.map(row => row.raw), ['https://outside.example/me', 'https://portfolio.example/a,b']);
 });
 
-test('539 conflicting D links stay pending, inactive and denied links cannot bind', async context => {
+test('539 551 verified D links bind both Twitter accounts, inactive and denied links cannot bind', async context => {
   const app = await fixture(context, () => [404, {}], { records: {}, async fetchGet(raw) {
     const urls = ['https://x.com/one', 'https://twitter.com/two', { url: 'https://skeb.jp/@off', is_active: false }, 'https://a.lofter.com'];
     const rows = new URL(raw).pathname === '/artists.json' ? [{ id: 12, name: 'name', urls, url_string: 'https://outside.example/a,b' }] : [];
@@ -29,12 +29,15 @@ test('539 conflicting D links stay pending, inactive and denied links cannot bin
   app.repo.setCandidateStatus(app.repo.addCandidate({ artistId, platform: 'LOFTER', accountUid: 'a' }), 'denied');
   await app.run();
   await app.run();
-  assert.deepEqual(app.candidates().map(row => row.account_uid).sort(), ['one', 'two']);
-  assert.equal(app.repo.countAccounts(artistId), 1);
+  assert.deepEqual(app.candidates(), []);
+  assert.deepEqual(app.repo.listAccounts(artistId).map(row => [row.platform, row.account_uid]).sort(),
+    [['D', '12'], ['TWITTER', 'one'], ['TWITTER', 'two']]);
+  assert.deepEqual(app.repo.listArtistCandidates(artistId).map(row => [row.platform, row.account_uid, row.status]),
+    [['LOFTER', 'a', 'denied']]);
   assert.ok(app.db.prepare('SELECT 1 FROM artist_profile_key WHERE raw=?').get('https://outside.example/a,b'));
 });
 
-test('539 competing Y and Pixiv profiles enter one arbitration before either can bind', async context => {
+test('539 551 Y and Pixiv profiles independently verify two Twitter accounts', async context => {
   const app = await fixture(context, () => [200, { error: false, body: {
     userId: '710', name: 'artist', social: { twitter: { url: 'https://x.com/two' } },
   } }], { records: {}, async fetchGet(raw) {
@@ -46,6 +49,7 @@ test('539 competing Y and Pixiv profiles enter one arbitration before either can
   writeBinding(app.repo, { artistId, platform: 'P', accountUid: '710' });
   writeBinding(app.repo, { artistId, platform: 'Y', accountUid: '12', displayName: 'artist' });
   await app.run();
-  assert.deepEqual(app.candidates().map(row => row.account_uid).sort(), ['one', 'two']);
-  assert.equal(app.repo.countAccounts(artistId), 2);
+  assert.deepEqual(app.candidates(), []);
+  assert.deepEqual(app.repo.listAccounts(artistId).map(row => [row.platform, row.account_uid]).sort(),
+    [['P', '710'], ['TWITTER', 'one'], ['TWITTER', 'two'], ['Y', '12']]);
 });

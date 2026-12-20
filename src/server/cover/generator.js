@@ -14,6 +14,22 @@ function normPageKey(pageKey) {
   return pageKey == null || pageKey === '' ? null : String(pageKey);
 }
 
+// PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
+// metadata() 仍成功，必须做整像素解码才能识别；损坏即返回 null 走单次重建。
+function createCoverReader(cache) {
+  const validate = cacheImageComputation(bytes => decodeProbe(bytes, { full: true }));
+  return async function readUsableCache(workId, pageKey, variant) {
+    const cached = await cache.read(workId, pageKey, variant);
+    if (!cached) return null;
+    try {
+      await validate(cached.bytes);
+      return cached;
+    } catch {
+      return null;
+    }
+  };
+}
+
 export function createCoverGenerator({
   listSelection = () => [],
   cache,
@@ -53,9 +69,11 @@ export function createCoverGenerator({
   let visibleQueue = [];
   let imminentQueue = [];
   let restQueue = [];
+  const unchecked = new Map();
+  let continuation;
   const background = new Map();
   const failures = new Map();
-  const validate = cacheImageComputation(bytes => decodeProbe(bytes, { full: true }));
+  const readUsableCache = createCoverReader(cache);
   const foregroundBySite = new Map();
   // Classification belongs to this queue entry. Repeated pumps must not
   // query the entire waterfall again while a site's slots are occupied.
@@ -75,19 +93,6 @@ export function createCoverGenerator({
 
   function epochOf(artistId) {
     return artistEpoch.get(artistId) ?? 0;
-  }
-
-  // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
-  // metadata() 仍成功，必须做整像素解码才能识别；损坏即返回 null 走单次重建。
-  async function readUsableCache(workId, pageKey, variant) {
-    const cached = await cache.read(workId, pageKey, variant);
-    if (!cached) return null;
-    try {
-      await validate(cached.bytes);
-      return cached;
-    } catch {
-      return null;
-    }
   }
 
   function clearRetry(key) {
@@ -181,6 +186,7 @@ export function createCoverGenerator({
       visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
       imminentQueue = imminentQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
       restQueue = restQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
+      unchecked.delete(key);
     }
 
     const facts = factsOf(workId, pk);
@@ -276,18 +282,36 @@ export function createCoverGenerator({
     return runSingle(workId, pk, tier, variant, { foreground: tier === 'preview' });
   }
 
+  function admitRest() {
+    continuation = null;
+    let budget = 48;
+    for (const [key, item] of unchecked) {
+      unchecked.delete(key);
+      if (!cache.has(item.workId, item.pageKey, item.variant) && !retryEntries.has(key)) restQueue.push(item);
+      if (--budget === 0) break;
+    }
+    if (unchecked.size) continuation = setImmediate(() => {
+      admitRest();
+      pump();
+    });
+  }
+
   function schedule({ visible = [], imminent = [], rest = [], variant = 'sample' } = {}) {
     const seen = new Set();
-    const normalizeList = (list) => {
+    const normalizeList = (list, backgroundOnly = false) => {
       const out = [];
       for (const raw of list) {
         const workId = Number(raw?.workId);
         if (!Number.isInteger(workId) || workId <= 0) continue;
         const pageKey = normPageKey(raw?.pageKey);
         const key = keyOf(workId, pageKey, variant);
-        if (seen.has(key) || cache.has(workId, pageKey, variant) || retryEntries.has(key)) continue;
+        if (seen.has(key) || retryEntries.has(key)) continue;
         seen.add(key);
-        out.push({ workId, pageKey, variant });
+        if (backgroundOnly) unchecked.set(key, { workId, pageKey, variant });
+        else {
+          unchecked.delete(key);
+          if (!cache.has(workId, pageKey, variant)) out.push({ workId, pageKey, variant });
+        }
       }
       return out;
     };
@@ -302,7 +326,11 @@ export function createCoverGenerator({
       setEntryTier(entry, foregroundKeys.has(key) ? 'preview' : 'background');
     }
     if (rest.length > 0) {
-      restQueue = normalizeList(rest);
+      clearImmediate(continuation);
+      unchecked.clear();
+      restQueue = [];
+      normalizeList(rest, true);
+      admitRest();
     } else {
       const kept = [];
       for (const item of prevPending) {
@@ -313,7 +341,7 @@ export function createCoverGenerator({
       }
       restQueue = kept;
     }
-    const scheduled = visibleQueue.length + imminentQueue.length + (rest.length > 0 ? restQueue.length : 0);
+    const scheduled = visibleQueue.length + imminentQueue.length + (rest.length > 0 ? restQueue.length + unchecked.size : 0);
     pump();
     return { scheduled };
   }
@@ -330,6 +358,7 @@ export function createCoverGenerator({
     visibleQueue = visibleQueue.filter((item) => !belongsToArtist(item));
     imminentQueue = imminentQueue.filter((item) => !belongsToArtist(item));
     restQueue = restQueue.filter((item) => !belongsToArtist(item));
+    for (const [key, item] of unchecked) if (belongsToArtist(item)) unchecked.delete(key);
     for (const [key, entry] of [...retryEntries.entries()]) {
       if (entry.artistId === artistId) clearRetry(key);
     }
@@ -339,7 +368,7 @@ export function createCoverGenerator({
 
   function queueStats() {
     return {
-      queued: visibleQueue.length + imminentQueue.length + restQueue.length,
+      queued: visibleQueue.length + imminentQueue.length + restQueue.length + unchecked.size,
       running: inflight.size,
       retrying: retryEntries.size,
     };

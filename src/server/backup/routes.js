@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { badRequest, notFound } from '../errors.js';
-import { createBackup } from './create.js';
+import { createBackup, createBackupAsync } from './create.js';
 import { listBackups } from './list.js';
 import { checkBackup } from './check.js';
 import { diffBackups } from './diff.js';
@@ -21,7 +21,10 @@ export function createBackupRoutes({ db, dataDir, pathConfig, clock, publish, fs
     {
       method: 'POST',
       path: '/api/backup/run',
-      handler: () => createBackup({ db, backupDir: dirOf(), kind: 'manual', now: clock, fsOps }),
+      handler: () => {
+        const options = { db, backupDir: dirOf(), kind: 'manual', now: clock, fsOps };
+        return db.location?.() ? createBackupAsync(options) : createBackup(options);
+      },
     },
     {
       method: 'GET',

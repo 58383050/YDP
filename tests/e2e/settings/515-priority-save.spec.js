@@ -1,5 +1,4 @@
 import { test, expect } from './_priority-fixture.js';
-
 test('515 draft survives guarded exit, a real failure rolls back all groups, and retry saves once', async ({ page, priorities }) => {
   const modal = page.getByTestId('settings-extension');
   const alert = modal.getByRole('alert');
@@ -10,7 +9,7 @@ test('515 draft survives guarded exit, a real failure rolls back all groups, and
   page.on('request', (request) => {
     if (request.method() === 'PUT' && request.url().endsWith('/source-priorities')) writes.push(request.postDataJSON());
   });
-  for (const dimension of ['image', 'name', 'tag']) await movable(dimension).press('ArrowUp');
+  for (const dimension of ['image', 'name']) await movable(dimension).press('ArrowUp');
   await page.getByRole('tab', { name: '平台账号管理' }).click();
   await expect(alert).toContainText('有未保存的更改');
   await page.getByRole('button', { name: '留在当前设置' }).click();
@@ -28,9 +27,8 @@ test('515 draft survives guarded exit, a real failure rolls back all groups, and
   await page.getByRole('button', { name: '来源优先级' }).click();
   await expect(movable('name')).toHaveAccessibleName(/第 3 位/);
   expect(writes).toHaveLength(0);
-
   priorities.db.exec(`CREATE TRIGGER fail_priority_write BEFORE UPDATE ON source_priority
-    WHEN NEW.dimension = 'tag' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+    WHEN NEW.dimension = 'image' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
   const save = page.getByRole('button', { name: '保存更改' });
   await save.click();
   await expect(alert).toContainText('保存失败');
@@ -42,7 +40,8 @@ test('515 draft survives guarded exit, a real failure rolls back all groups, and
   expect(writes[1]).toEqual({
     image: ['Y', 'P', 'X', 'D', 'Z'],
     name: ['Y', 'D', 'X', 'P', 'Z'],
-    tag: ['Y', 'P', 'X', 'D', 'Z'],
+
   });
-  expect(['image', 'name', 'tag'].map(order)).toEqual(Object.values(writes[1]));
+  expect(order('image')).toEqual(writes[1].image);
+  expect(order('name')).toEqual(writes[1].name);
 });

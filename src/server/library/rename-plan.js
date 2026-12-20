@@ -20,7 +20,7 @@ export function groupDir(dir, group) {
 // 目录内改名计划：图片按 566 替换/追加画师名，其他文件保持原名（566(4)）；
 // .rot 旋转记录随主文件同步改名（566(3)）；同名冲突按 565/593 [选择](10) 去重。
 // 只处理文件：一层子目录由调用方按组逐文件规划（D019:42）。
-export function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
+export function filePlan(fsOps, dir, { standardName, oldNames, taken, tagFactsForSource }) {
   const entries = fsOps.readdirSync(dir, { withFileTypes: true });
   const present = new Set(entries.map((e) => e.name));
   const plan = [];
@@ -29,7 +29,7 @@ export function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
     if (isRotationSidecar(e.name)) continue;
     // 565/593 [选择](10)：同名冲突以原始编号＋页码＋格式构造唯一名（新名去重），
     // 保留画师名替换结果，不覆盖既有文件。
-    const to = dedupeName(replaceArtistName(e.name, { oldNames, standardName }) ?? e.name, taken);
+    const to = dedupeName(replaceArtistName(e.name, { oldNames, standardName, tagFactsForSource }) ?? e.name, taken);
     taken.add(to);
     plan.push({ from: e.name, to });
     if (present.has(rotationSidecarOf(e.name))) {
@@ -42,12 +42,12 @@ export function filePlan(fsOps, dir, { standardName, oldNames, taken }) {
 }
 
 // 单目录改名专用：源目录各组各自规划；新目标目录为空，占用名从空集起，按组独立。
-export function planSource(fsOps, srcDir, { standardName, oldNames }) {
+export function planSource(fsOps, srcDir, { standardName, oldNames, tagFactsForSource }) {
   const out = [];
   for (const group of groupsOf(fsOps, srcDir)) {
     const fromDir = groupDir(srcDir, group);
     const taken = new Set();
-    for (const p of filePlan(fsOps, fromDir, { standardName, oldNames, taken })) {
+    for (const p of filePlan(fsOps, fromDir, { standardName, oldNames, taken, tagFactsForSource })) {
       out.push({ group, ...p });
     }
   }

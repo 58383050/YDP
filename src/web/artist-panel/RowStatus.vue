@@ -50,7 +50,8 @@ export default {
   },
   methods: {
     label(task) {
-      return LABELS[task.state] ?? task.state;
+      const text = LABELS[task.state] ?? task.state;
+      return task.errorCount > 1 ? `${text} (${task.errorCount} 次)` : text;
     },
     open(task) {
       // G-CAND-130：非错误进度文字→S04 同一任务详情，目标标识只用该条任务自身的可信 id。

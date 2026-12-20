@@ -23,9 +23,9 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await page.route('**/api/platform/gallery-accounts', route =>
       route.fulfill({ json: { formats: gallery.formats, accounts: gallery.list() } }));
     await page.route('**/api/platform/connection', (route) => route.fulfill({ json: { status: 'ok' } }));
-    await page.route(/\/api\/platform\/(?:accounts|login(?:\/[^/]+)?|ports(?:\/\d+\/account)?)$/, async (route) => {
-      const { pathname } = new URL(route.request().url());
-      await route.fulfill({ response: await route.fetch({ url: new URL(pathname, platform.origin).href }) });
+    await page.route((url) => /^\/api\/platform\/(?:accounts|login|login\/[^/]+(?:\/reopen)?|ports|ports\/\d+\/account|port-accounts)$/.test(url.pathname), async (route) => {
+      const { pathname, search } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: new URL(pathname + search, platform.origin).href }) });
     });
 
     await page.goto(`${app.baseUrl}/#/settings/account`);

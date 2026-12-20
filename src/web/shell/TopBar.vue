@@ -183,7 +183,8 @@ export default {
       this.pointerIn = false;
     },
     onAction(action) {
-      if (action === 'artists') togglePanel();
+      if (action === 'misc-search') location.hash = '#/misc-search';
+      else if (action === 'artists') togglePanel();
       else if (action === 'downloads') toggleDownloadPanel();
       else if (action === 's04') this.toggleDashboard();
       else if (action === 'theme') this.toggleTheme();

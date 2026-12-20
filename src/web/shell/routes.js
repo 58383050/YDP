@@ -1,7 +1,7 @@
 // 前端路由解析与目标定位唯一实现（方案 §5：M5 只注册 review 目标；task/notification 由
 // B04/B08 各加一行，不在这里预置页面或成功态）。
 // 499：定位不猜测——只解析精确 hash 形态（#/review、#/review/:itemId、#/review/?issue=<id>、
-// #/settings/account、#/dashboard）；非精确形态一律回 home，不以猜测 PID 或显示名称匹配另一条记录
+// #/settings/account、#/dashboard、#/artist/:id）；非精确形态一律回 home，不以猜测 PID 或显示名称匹配另一条记录
 //（G-CAND-520(2)）。B04 M3：#/dashboard＝S04 抓取仪表盘唯一入口形态（§5.4；四内页切换是
 // S04 内容区顶部页签 seq 271，不进全局顶栏 seq 254；#/dashboard/task/:id 深链随 M4）。
 const ACCOUNT_SETTINGS = '/settings/account';
@@ -10,6 +10,11 @@ export function parseHash(hash) {
   const h = typeof hash === 'string' && hash.startsWith('#') ? hash.slice(1) : hash;
   if (h === '/review') return { page: 'review' };
   if (h === ACCOUNT_SETTINGS) return { extension: 'account' };
+  const artist = /^\/artist\/(\d+)$/.exec(h);
+  if (artist) {
+    const artistId = Number(artist[1]);
+    if (Number.isSafeInteger(artistId) && artistId > 0) return { page: 'home', artistId };
+  }
   // B04 M3 S04 抓取仪表盘：精确形态（无参数；无尾随路径/查询的猜测形态回 home）。
   if (h === '/dashboard') return { page: 'dashboard' };
   // B09 第三段（seq 524/525）：杂图反查结果页＝精确形态 #/misc-search，批次由页面内发起，

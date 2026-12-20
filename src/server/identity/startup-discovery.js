@@ -1,10 +1,11 @@
+import { finishCandidateReview } from './candidate-review.js';
 import { createDiscoveryRequests } from './discovery-requests.js';
 import { finishProfileLinks } from './firstparty-discovery.js';
 import { prepareProfiles } from './profile-discovery.js';
 import { createSiteQueue } from '../platform/site-queue.js';
 import { selectedFirst } from '../platform/artist-priority.js';
-import { directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
-import { reconcileSource } from './startup-arbitration.js';
+import { completeLocalSamples, directArtists, localWorks, WORKS_PER_SOURCE } from './startup-samples.js';
+import { reconcileSource, includeFolderEvidence } from './startup-arbitration.js';
 import { pixivBacklinks, yandeBacklinks, danbooruBacklinks } from './cross-source-evidence.js';
 import { artistRecords, pixivClues, folderBatches } from './artist-links.js';
 
@@ -124,45 +125,6 @@ function reconcile(repo, libraryRepo, artistId, completedSources, { link = null,
   });
 }
 
-function collectAuthors(results, authors = new Set()) {
-  for (const { candidates } of results) {
-    if (candidates.length === 1) authors.add(candidates[0].accountUid);
-  }
-  return authors;
-}
-
-// 等画师页和跨站回链都到齐，再决定哪些平台需要突破两件初样。已读作品由同轮缓存复用。
-async function completeLocalSamples(batch, local, pending, links, lookup, isCurrent) {
-  let position = batch.samples.length - (batch.targets?.length ?? 0);
-  const authors = collectAuthors(batch.results, new Set(links?.candidates.keys()));
-  const exhaustive = () => pending || authors.size > 1;
-  // 初次发现时，无法核实作者的 PID 不占有效样本名额。只补本站作品，回链仍在批次末尾。
-  const verified = new Set();
-  function record(work, result) {
-    if (!result.retry && result.outcome === 'ok' && result.candidates.length === 1) {
-      verified.add(work.contentKey ?? work.id);
-    }
-  }
-  if (!exhaustive()) {
-    if (batch.source !== 'P') return;
-    for (let i = 0; i < position; i++) record(batch.samples[i], batch.results[i]);
-  }
-  const sampled = new Set(batch.samples);
-  for (const work of local.all) {
-    if (!exhaustive() && verified.size >= WORKS_PER_SOURCE) break;
-    if (sampled.has(work)) continue;
-    if (!isCurrent()) return;
-    const result = await lookup(work);
-    batch.samples.splice(position, 0, work);
-    batch.results.splice(position++, 0, result);
-    if (result.retry) batch.retry = true;
-    if (!exhaustive()) {
-      record(work, result);
-      collectAuthors([result], authors);
-    }
-  }
-}
-
 async function collectBatches({
   works, bound, lookup, directOnly, pixivOnly, readPixivLink, findYande, searchYandeImages,
   readLocalImage, readYandeImage, isCurrent,
@@ -181,21 +143,19 @@ async function collectBatches({
     if (directOnly && !pixivOnly && source === 'P') return null;
     const readsLinks = !directOnly && (source === 'Y' || source === 'D') && !bound.has('P');
     if (bound.has(source) && !readsLinks) return null;
-    const samples = readsLinks ? local.all : local.samples;
+    // 待办快速阶段只读已核实的初样。还有未核实的同站作品时，留给完整轮仲裁。
+    if (directOnly && source !== 'P' && local.all.length > local.samples.length) return null;
+    const samples = source === 'P' ? local.samples : local.all;
     const results = await Promise.all(samples.map(lookup));
-    return { source, local, readsLinks, samples, results };
+    return { source, readsLinks, samples, results };
   }));
-  for (const { source, local, readsLinks, samples, results } of reads.filter(Boolean)) {
+  for (const { source, readsLinks, samples, results } of reads.filter(Boolean)) {
     const sourceRetry = results.some((result) => result.retry);
     retry ||= sourceRetry;
     if (source !== 'P') blockingRetry ||= sourceRetry;
     if (readsLinks) booru.push({ samples, results });
     if (!bound.has(source)) {
-      const direct = readsLinks && collectAuthors(results).size > 1 ? samples : local.samples;
-      batches.push({
-        source, directOnly, sufficient: !pixivOnly, samples: [...direct],
-        results: direct === samples ? results : direct.map(work => results[samples.indexOf(work)]),
-      });
+      batches.push({ source, directOnly, sufficient: !pixivOnly, samples: [...samples], results: [...results] });
     }
   }
   if (!isCurrent()) return null;
@@ -262,13 +222,13 @@ async function discover(options, releases) {
     const artists = artistId === undefined ? prioritize(identityRepo.listArtists()) : [{ id: artistId }];
     for (const { id } of artists) {
       const lifetime = identityRepo.getArtistLifetime(id);
-      const pendingRows = queued.has(id)
+      const pendingRows = artistId !== undefined || queued.has(id)
         ? identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending') : [];
       const files = libraryRepo.listFiles(id);
       const works = await localWorks(files, { pending: pendingRows });
       const emptyName = !files.some(file => file.present) && !identityRepo.countAccounts(id)
         && libraryRepo.getFolder(id)?.rel_path;
-      if (!works.size && !emptyName && !artistRecords(identityRepo, id, profiles?.sites).length
+      if (!pendingRows.length && !works.size && !emptyName && !artistRecords(identityRepo, id, profiles?.sites).length
         && !(profiles && identityRepo.countAccounts(id))) continue;
       // [选择] 待办之后先完成零绑定目录的跨站核验，尽早释放首次抓取登记。
       const priority = queued.has(id) ? 0 : identityRepo.countAccounts(id) ? 2 : 1;
@@ -295,6 +255,10 @@ async function discover(options, releases) {
   const refresh = profiles?.complete(pending);
   const rounds = await Promise.allSettled([...new Set(fronts.values()), full, refresh]);
   for (const round of rounds) if (round.status === 'rejected') throw round.reason;
+  for (const { id, lifetime, checked } of await pending) {
+    if (checked && identityRepo.getArtistLifetime(id) === lifetime
+      && finishCandidateReview(identityRepo, id)) publish({ kind: 'identity' });
+  }
 
   async function runRound(pending, phase, population) {
     const batchCount = new Set(population.flatMap(({ works }) => [...works].flatMap(([source, { samples }]) =>
@@ -362,13 +326,11 @@ async function discover(options, releases) {
         }
       }
       if (!directOnly) {
-        await Promise.all(result.batches.map(async batch => {
-          const local = works.get(batch.source);
-          if (!local) return;
-          await completeLocalSamples(batch, local, pendingSources.has(batch.source),
-            batch.source === 'P' ? links : null, read, isCurrent);
-          result.retry ||= batch.retry;
-        }));
+        const pixiv = result.batches.find(batch => batch.source === 'P');
+        if (pixiv && works.has('P')) {
+          await completeLocalSamples(pixiv, works.get('P'), pendingSources.has('P'), links, read, isCurrent);
+          result.retry ||= pixiv.retry;
+        }
         if (!isCurrent()) return;
       }
       if (!directOnly && (works.size || artist.emptyName)) {
@@ -380,7 +342,7 @@ async function discover(options, releases) {
         if (!isCurrent() || libraryRepo.getFolder(id)?.rel_path !== name) return;
         if (artist.emptyName && (identityRepo.countAccounts(id) || libraryRepo.listFiles(id).some(f => f.present))) return;
         result.retry ||= folders.retry;
-        result.batches.push(...folders.batches);
+        includeFolderEvidence(result.batches, folders.batches);
       }
       // 先发布待办结果，同一画师的首次抓取仍等完整仲裁后只登记一次。
       const release = directOnly && identityRepo.holdStartupEnrollment(id);
@@ -392,14 +354,18 @@ async function discover(options, releases) {
         releases.get(id)?.();
         releases.delete(id);
       }
-      if (changed) publish({ kind: 'identity' });
       if (!directOnly) await finishProfileLinks(options, artist, profiles, verifyPixivAccount);
+      const complete = !directOnly && !result.retry && !linkRetry && isCurrent();
+      // 全站资料索引仍在补齐时，等 complete(pending) 返回再判剩余候选。
+      const ready = complete && !profiles && finishCandidateReview(identityRepo, id);
+      if (changed || ready) publish({ kind: 'identity' });
       if (!directOnly) console.log(`startup identity full attempt=${attempt} position=${index + 1}/${pending.length} artist=${id} changed=${changed} retry=${Boolean(result.retry || linkRetry)}`);
       if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} artist=${id} phase=${pixivOnly ? 'P' : 'review'} changed=${changed} retry=${Boolean(result.retry)}`);
       if (!directOnly && (result.retry || linkRetry)) {
         await waitForRetry(attempt);
         return true;
       }
+      if (complete && profiles) artist.checked = true;
     }
     const results = await Promise.allSettled(pending.map(async (artist, index) => {
       const site = artist.works.keys().next().value;

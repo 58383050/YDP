@@ -73,7 +73,7 @@ test('M1 端点：GET /api/waterfall、GET /page、POST /refresh', async (t) => 
   assert.equal(head.status, 200);
   assert.deepEqual(
     Object.keys(head.json).sort(),
-    ['anchor', 'items', 'page', 'pageCount', 'pageCountConfirmed', 'pageCountKnown', 'pageSize', 'totalKnown', 'version', 'viewId'],
+    ['anchor', 'items', 'page', 'pageCount', 'pageCountConfirmed', 'pageCountKnown', 'pageSize', 'total', 'totalKnown', 'version', 'viewId'],
   );
   assert.equal(head.json.pageSize, 40);
   assert.equal(head.json.items.length, 40);

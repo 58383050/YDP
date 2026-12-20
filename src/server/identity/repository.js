@@ -1,10 +1,11 @@
+import { createFirstFullState } from './first-full.js';
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
 import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createSourceNames } from './source-names.js';
-import { createCandidateReads } from './candidate-reads.js';
+import { createCandidateReads, REVIEW_READY } from './candidate-reads.js';
 import { createProfileCache, createProfilePages } from './profile-cache.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
@@ -37,7 +38,16 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
   const { getCandidate, listArtistCandidates, managedFolderName, candidateEvidence } = createCandidateReads(db);
   const { recordArtistRemoval, artistRemovalBoundary, ...events } = createIdentityEvents(db);
 
+  function notifyBinding(id, artistId) {
+    if (!onAccountAdded) return;
+    const row = repository.getAccount(id);
+    if (row?.artist_id !== artistId) return;
+    const { platform, accountUid, catalogTag, display_name: displayName } = row;
+    onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
+  }
+
   const repository = {
+    classifiedSources: priority.classifiedSources,
     profiles: createProfileCache(db),
     profilePages: createProfilePages(db),
     ...createFetchScopeRepository(db, onFetchScopeAdded),
@@ -166,10 +176,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       // 绑定写入事实外泄位（二审 r4 D4：594 补捞触发＝identity 域真实绑定写入，不是登录 onBound）。
       // 组合根注入；绑定语义唯一实现点 identity/binding.js 的 writeBinding 是本函数唯一调用方，
       // 故触发面＝绑定写入面，无第二事实表示。回调只读事实、不得同步写库（事务内只调度异步作业）。
-      if (onAccountAdded) {
-        const catalogTag = catalogTagOf(evidence, platform, accountUid, displayName);
-        onAccountAdded({ platform, accountUid, artistId, displayName, ...(catalogTag ? { catalogTag } : {}) });
-      }
+      notifyBinding(Number(info.lastInsertRowid), artistId);
       return Number(info.lastInsertRowid);
     },
     getAccount(id) {
@@ -224,16 +231,16 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       if (status !== undefined) run('UPDATE account SET status = ? WHERE id = ?', status, id);
     },
     // 537 人工绑定优先：人工确认把已存在的自动绑定改判到人工指定的画师。
-    reassignAccount(id, artistId, origin) {
-      run('UPDATE account SET artist_id = ?, binding_origin = ? WHERE id = ?', artistId, origin, id);
+    reassignAccount(id, artistId, origin, evidence) {
+      run(`UPDATE account SET artist_id = ?, binding_origin = ?, binding_evidence = COALESCE(?, binding_evidence)
+        WHERE id = ?`, artistId, origin, evidence ? JSON.stringify(evidence) : null, id);
+      if (evidence) queueMicrotask(() => notifyBinding(id, artistId));
     },
     deleteAccount(id) {
       run('DELETE FROM account WHERE id = ?', id);
     },
 
-    setAccountFirstFullDone(id, done) {
-      run('UPDATE account SET first_full_done = ? WHERE id = ?', done ? 1 : 0, id);
-    },
+    ...createFirstFullState(db),
 
     // ---- artist_selection（543 勾选集合与抓取集合独立 / 12 单选与多选）----
     setSelection(artistId, selected) {
@@ -262,6 +269,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
       run('DELETE FROM identity_event WHERE kind = ? AND subject = ?', IDENTIFICATION_STARTED, `artist:${artistId}`);
       run('DELETE FROM artist_selection WHERE artist_id = ?', artistId);
       repository.removeFetchScope(artistId);
+      run('DELETE FROM identity_event WHERE kind = ? AND detail = ?', REVIEW_READY, String(artistId));
       run('DELETE FROM binding_candidate WHERE artist_id = ?', artistId);
       run('DELETE FROM account WHERE artist_id = ?', artistId);
       run('DELETE FROM artist_name WHERE artist_id = ?', artistId);

@@ -40,12 +40,15 @@ for (const conflict of [false, true]) {
     indexed.direct = await directArtists(f.repo, f.services.repo, new Set([tail, ready]));
     await f.run();
     const authors = f.requests.filter(raw => raw.startsWith('/artist.json')).length;
-    t.diagnostic(JSON.stringify({ requests: f.requests.length, authors, status: f.repo.getCandidate(target).status }));
-    assert.equal(f.repo.getCandidate(target).status, 'confirmed');
+    const status = f.repo.getCandidate(target).status;
+    t.diagnostic(JSON.stringify({ requests: f.requests.length, authors, status, events: f.events.length }));
+    assert.equal(status, conflict ? 'pending' : 'confirmed');
     assert.equal(f.repo.getCandidate(first).status, 'pending');
-    assert.equal(f.events.length, 1);
+    assert.equal(f.events.length, conflict ? 0 : 1);
     assert.equal(authors, conflict ? 2 : 1);
     assert.equal(f.requests.length, 7 + authors);
+    assert.deepEqual(f.repo.listAccounts(ready).filter(row => row.platform === 'Y')
+      .map(row => [row.account_uid, row.binding_origin]), conflict ? [] : [['710','auto']]);
     assert.match(f.requests.at(-1), /source%3A\*81\*/);
   });
 }

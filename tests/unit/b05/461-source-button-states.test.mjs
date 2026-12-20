@@ -22,7 +22,8 @@ test('461 正常按钮 hover 只改背景：不打开主页、不改尺寸/位�
   for (const property of ['width', 'height', 'margin', 'padding', 'border', 'box-shadow', 'transform']) {
     assert.doesNotMatch(hover, new RegExp(`(^|\\s)${property}\\s*:`), `hover 不得改 ${property}`);
   }
-  assert.match(template, /@mouseenter="hoverId = item\.id"/);
+  assert.match(template, /@mouseenter="onAccountEnter\(item\)"/);
+  assert.match(source, /onAccountEnter\(item\)\s*\{/);
   assert.match(template, /@mouseleave="hoverId = null"/);
   assert.doesNotMatch(template, /@mouseenter="[^"]*(open|click|toggle)/, 'hover 不得触发业务动作');
   const hoverBg = tokens.accountButtons.hover;

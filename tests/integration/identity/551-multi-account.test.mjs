@@ -74,7 +74,8 @@ test('551 reverse Y lookup continues when the first two matches have different a
     '61 p0 artist.jpg': A, '62 p0 artist.jpg': B, '63 p0 artist.jpg': C, '64 p0 artist.jpg': fourth,
   } });
   await f.run();
-  assert.deepEqual(f.repo.listAccounts(artist).filter(a => a.platform === 'Y').map(a => a.account_uid), ['710', '711']);
+  assert.deepEqual(f.repo.listAccounts(artist).filter(a => a.platform === 'Y'), []);
+  assert.deepEqual(f.candidates().filter(row => row.platform === 'Y').map(row => row.account_uid).sort(), ['710', '711']);
 });
 
 test('551 all already-read Y authors participate even when the first two agree', async t => {
@@ -93,5 +94,30 @@ test('551 all already-read Y authors participate even when the first two agree',
     'yande.re 73 artist.jpg': C, 'yande.re 74 artist.jpg': fourth,
   } });
   await f.run();
-  assert.deepEqual(f.repo.listAccounts(artist).map(a => a.account_uid), ['710', '711']);
+  assert.deepEqual(f.repo.listAccounts(artist), []);
+  assert.deepEqual(f.candidates().map(row => row.account_uid).sort(), ['710', '711']);
+});
+
+test('551 3A existing first Y binding is not overwritten by a second UID', async t => {
+  const f = await fixture(t, raw => {
+    const { pathname, searchParams } = new URL(raw, 'http://localhost');
+    if (pathname === '/artist.json') {
+      const name = searchParams.get('name');
+      return [200, [{ id: name === 'one' ? 710 : 711, name }]];
+    }
+    const id = Number(searchParams.get('tags').slice(3));
+    const tags = id <= 72 ? 'one' : 'two';
+    return [200, { posts: [{ id, tags }], tags: { [tags]: 'artist' } }];
+  });
+  const { artist } = await f.seed({ artist: {
+    'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B,
+  } });
+  await f.run();
+  assert.deepEqual(f.repo.listAccounts(artist).filter(a => a.platform === 'Y')
+    .map(a => [a.account_uid, a.binding_origin]), [['710', 'auto']]);
+  await f.seed({ artist: { 'yande.re 73 artist.jpg': C, 'yande.re 74 artist.jpg': fourth } });
+  await f.run();
+  assert.deepEqual(f.repo.listAccounts(artist).filter(a => a.platform === 'Y')
+    .map(a => [a.account_uid, a.binding_origin]), [['710', 'auto']]);
+  assert.deepEqual(f.repo.listAccountsByPlatformUid('Y', '711'), []);
 });

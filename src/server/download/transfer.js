@@ -57,7 +57,7 @@ export function createHttpTransfer({
     }, 'original');
   }
 
-  async function transferOnce(task, send) {
+  async function transferOnce(task, send, signal = null) {
     const headers = headersOf?.(task);
     let received = 0;
     let declared = null;
@@ -72,6 +72,7 @@ export function createHttpTransfer({
             idleTimeoutMs: streamIdleTimeoutMs,
             headers,
             egress,
+            signal,
             onChunk: (chunk, total) => {
               received += chunk.length;
               onProgress?.(task.id, received, total);
@@ -92,6 +93,10 @@ export function createHttpTransfer({
       } catch (err) {
         // 798：字节已完整落成临时文件但内容不可读——留住临时文件交执行循环决定去向（待确认或丢弃）。
         if (!sink) throw err;
+        if (signal?.aborted) {
+          await sink.discard();
+          throw err;
+        }
         if (markUnreadable(err, { tempPath: sink.tempPath }, { complete })) throw err;
         await sink.discard();
         throw err;
@@ -114,14 +119,14 @@ export function createHttpTransfer({
     return { bytes: Buffer.from(res.body), complete: declared != null && declared === received };
   }
 
-  return async (task, { gatePort = null } = {}) => {
-    if (pool == null) return transferOnce(task, request => request());
+  return async (task, { gatePort = null, signal = null } = {}) => {
+    if (pool == null) return transferOnce(task, request => request(null), signal);
     let accountUid = accountUidOf(task);
     if (accountUid === undefined) {
       const source = task.source ?? downloadSourceOf(task.url);
       return source && runSite
-        ? transferOnce(task, request => onSite(source.toUpperCase(), request))
-        : transferOnce(task, request => request());
+        ? transferOnce(task, request => onSite(source.toUpperCase(), request), signal)
+        : transferOnce(task, request => request(null), signal);
     }
     const tried = [];
     let onlyPort = null;
@@ -153,6 +158,7 @@ export function createHttpTransfer({
       try {
         const result = await transferOnce(task, request => request({
           kind: 'port', port: grant.port, source: 'P', recorder: grant.recorder,
+          signal,
         }));
         grant.release({ ok: true });
         return result;

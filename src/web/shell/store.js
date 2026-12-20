@@ -218,6 +218,7 @@ export function setPanelPopover(artistId) {
 }
 
 export function setViewingArtist(artistId) {
+  if (artistId !== null) uiState.waterfallUi.societyId = null;
   uiState.viewingArtistId = artistId;
 }
 

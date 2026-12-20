@@ -50,7 +50,7 @@ test('835 /i/<PID> 302 到 /en/artworks/<PID> 后提取 PID 并直接关联作�
   const rows = repo.listAllAccounts();
   assert.equal(rows.length, 1);
   assert.equal(`${rows[0].platform}:${rows[0].account_uid}`, 'P:9001');
-  assert.equal(rows[0].binding_origin, 'auto');
+  assert.equal(rows[0].binding_origin, 'manual');
 });
 
 test('835 短链作品与 input.platform 不符时保持未知且不查询作品', async (t) => {

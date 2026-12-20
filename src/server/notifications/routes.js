@@ -20,6 +20,7 @@ export function createNotificationRoutes({
   platforms,
   artistOf,
   artistNameOf,
+  pendingArchiveNameOf = artistNameOf,
   accountsOf,
   candidateOf,
   sourceHref,
@@ -77,7 +78,7 @@ export function createNotificationRoutes({
         items: pendingArchives().map((account) => ({
           accountId: account.id,
           artistId: account.artist_id,
-          artistName: artistNameOf(account.artist_id),
+          artistName: pendingArchiveNameOf(account.artist_id),
           platform: account.platform,
           accountUid: account.accountUid,
           displayName: account.display_name,

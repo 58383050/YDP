@@ -35,7 +35,9 @@ test('25 startup builds before library scan and reconciles live pending rows onc
   }
   hold.resolve();
   await context.waitFor(() => assert.equal(updates.length, 1));
-  assert.deepEqual(app.candidates().map(row => row.account_uid), ['78']);
+  assert.deepEqual(repo.listArtistCandidates(repo.listAccountsByPlatformUid('P', '222')[0].artist_id)
+    .filter(row => row.status === 'pending').map(row => row.account_uid), ['78']);
+  assert.deepEqual(app.candidates(), [], '仅刷新索引不提前通知');
   assert.equal(repo.listAccountsByPlatformUid('Y', '77').length, 1);
 });
 
@@ -72,7 +74,9 @@ test('25 failed refresh cannot auto-confirm from stale records, completed replac
   repo.addCandidate({ artistId, platform: 'Y', accountUid: '66' });
   const options = { identityRepo: repo, libraryRepo: app.services.repo, publish: () => {} };
   await refreshPendingProfiles({ ...options, profileRequest: () => ({ status: 429 }) });
-  assert.equal(app.candidates().length, 1);
+  assert.deepEqual(repo.listArtistCandidates(artistId).map(row => [row.account_uid, row.status]), [['66', 'pending']]);
+  assert.deepEqual(repo.listAccountsByPlatformUid('Y', '66'), []);
+  assert.deepEqual(app.candidates(), []);
   assert.equal(index.byName('old').length, 1);
   await refreshPendingProfiles({ ...options, profileRequest: () => ({ status: 200, body: '[]' }) });
   assert.equal(index.byAccount('P:984').length, 0);

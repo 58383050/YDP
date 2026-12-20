@@ -52,11 +52,19 @@ test('1098 Pixiv-only startup matches parsed source PIDs before searching images
   assert.ok(!f.requests.some((url) => new URL(url, 'http://localhost').searchParams.get('tags') === 'id:77'));
 });
 
-for (const bad of [null, 'different-image', 'ambiguous-author']) {
-  test(`1098 reverse-search hits require image and Y author verification (${bad ?? 'verified'})`, async (t) => {
+const reverseSearchCases = {
+  verified: { secondTags: 'y_artist', bindsY: true },
+  'different-image': { secondTags: 'y_artist', bindsY: false },
+  // 两件作品首署同为 y_artist，第二作者 other 只是参与署名，不构成第二账号候选。
+  'coauthor-second': { secondTags: 'y_artist other', bindsY: true },
+  // 两件作品首署不同：y_artist 与 other 各有一件，证据不足，均留待确认。
+  'first-author-different': { secondTags: 'other y_artist', bindsY: false, candidateUids: ['710', '711'] },
+};
+for (const [name, { secondTags, bindsY, candidateUids = ['710'] }] of Object.entries(reverseSearchCases)) {
+  test(`1098 reverse-search hits require image and Y author verification (${name})`, async (t) => {
     const posts = {
       71: yPost(71, null, { md5: contentKeyOfBytes(A) }),
-      72: yPost(72, null, { md5: contentKeyOfBytes(B), ...(bad === 'ambiguous-author' && { tags: 'y_artist other' }) }),
+      72: yPost(72, null, { md5: contentKeyOfBytes(B), ...(secondTags !== 'y_artist' && { tags: secondTags }) }),
       77: yPost(77, null, { md5: contentKeyOfBytes(Buffer.from('different')) }),
     };
     const submissions = [];
@@ -64,16 +72,38 @@ for (const bad of [null, 'different-image', 'ambiguous-author']) {
       crossSource: true,
       searchYandeImages: async ({ relPath }) => {
         submissions.push(relPath);
-        return [relPath.includes('61 p0') ? '71' : bad === 'different-image' ? '77' : '72'];
+        return [relPath.includes('61 p0') ? '71' : name === 'different-image' ? '77' : '72'];
       },
     });
     const { artist } = await f.seed({ artist: pixivFiles });
     await f.run();
     assert.equal(submissions.length, 2);
-    assert.deepEqual(accounts(f, artist), bad ? [['P', '610', 'auto']] : [['P', '610', 'auto'], ['Y', '710', 'auto']]);
-    assert.equal(f.candidates().some(({ platform }) => platform === 'Y'), Boolean(bad));
+    assert.deepEqual(accounts(f, artist),
+      bindsY ? [['P', '610', 'auto'], ['Y', '710', 'auto']] : [['P', '610', 'auto']]);
+    assert.deepEqual(f.candidates().filter(({ platform }) => platform === 'Y')
+      .map(({ account_uid }) => account_uid).sort(), bindsY ? [] : candidateUids);
+    // 非首位参与作者 other 在任何情况下都不得被自动绑定。
+    assert.deepEqual(f.repo.listAccountsByPlatformUid('Y', '711'), []);
+    if (bindsY) {
+      const y = f.repo.listAccounts(artist).find(({ platform }) => platform === 'Y');
+      assert.deepEqual(y.bindingEvidence.filter((item) => item.kind === 'local_work_author')
+        .map((item) => item.workId).sort(), ['61', '62']);
+    }
   });
 }
+
+test('1098 a single verified Y hit cannot auto-bind without a second independent work', async (t) => {
+  const posts = { 71: yPost(71, null, { md5: contentKeyOfBytes(A) }) };
+  const f = await fixture(t, (url) => station(url, { posts }), {
+    crossSource: true,
+    searchYandeImages: async () => ['71'],
+  });
+  const { artist } = await f.seed({ artist: pixivFiles });
+  await f.run();
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto']]);
+  assert.deepEqual(f.candidates().filter(({ platform }) => platform === 'Y')
+    .map(({ account_uid }) => account_uid), ['710']);
+});
 
 for (const [name, links] of Object.entries({ same: [61, 62], single: [61], duplicate: [61, 61], conflict: [61, 62, 63] })) {
   test(`1098 Y/D backlinks with ${name} Pixiv evidence`, async (t) => {

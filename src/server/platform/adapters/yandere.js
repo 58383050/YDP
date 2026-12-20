@@ -7,7 +7,7 @@ import { httpGet, galleryGet } from '../http-get.js';
 import { outcomeFromResponse } from '../failure.js';
 import { externalLinksOfHtml, artistRecordUrls } from '../artist-record-links.js';
 import { postFamily, workIdOf } from './booru-work-id.js';
-import { artistLookup, artistRecord } from './booru-artist.js';
+import { artistById, artistLookup, artistRecord } from './booru-artist.js';
 import { booruArtistUrl, isYandeArtistWiki } from '../profile.js';
 
 export function toPostedAtMs(raw, unit) {
@@ -178,7 +178,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
       const res = await getJson(`/post.json?${q}`, egress);
       if (!res.ok) return { ok: false, outcome: res.outcome, retryAfter: res.retryAfter, tags: {} };
       const { posts, tags = {} } = res.body ?? {};
-      if (!verifyId) return { ok: true, outcome: res.outcome, tags };
+      if (!verifyId && posts === undefined) return { ok: true, outcome: res.outcome, tags };
       const matches = Array.isArray(posts) ? posts.filter((post) => workIdOf(post?.id) === String(id)) : [];
       if (matches.length !== 1) return { ok: false, outcome: 'identity_mismatch', tags: {} };
       const [post] = matches;
@@ -187,6 +187,20 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
         ok: true, outcome: res.outcome, tags: tagTypes, orderedTags,
         work: { originUrl: post.source ?? null, contentKey: post.md5 ?? null, fileUrl: post.file_url ?? null },
       };
+    },
+    async fetchPostByMd5(md5) {
+      const res = await getJson('/post.json?api_version=2&include_tags=1&limit=2&tags=md5%3A' + md5);
+      if (!res.ok) return res;
+      const posts = res.body?.posts;
+      const post = Array.isArray(posts) && posts.length === 1 && posts[0];
+      const id = post && workIdOf(post.id);
+      if (!id || String(post.md5).toLowerCase() !== md5) return { ok: false, outcome: 'identity_mismatch' };
+      const { tags: orderedTags, tagTypes: tags } = tagFactsOf(post.tags, res.body.tags);
+      return { ok: true, id, tags, orderedTags };
+    },
+    async fetchArtistById(id) {
+      const res = await getJson(`/artist.json?id=${id}`);
+      return artistById(res, id);
     },
     async fetchArtist(name, { egress } = {}) {
       const res = await getJson(`/artist.json?name=${encodeURIComponent(name)}`, egress);

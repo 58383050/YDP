@@ -43,9 +43,9 @@ test('1098 startup discovers existing and new folders; verified work binds and w
 });
 
 test('1098 disputed authors stay candidates; manual confirmation enrolls once and existing manual ownership survives', async (t) => {
-  const f = await fixture(t, (url) => danbooru(url, { 41: 'one two', 42: 'one', 43: 'two' }));
+  const f = await fixture(t, (url) => danbooru(url, { 41: 'one two', 42: 'one', 43: 'two', 44: 'two' }));
   const { ambiguous, conflict, manual } = await f.seed({
-    ambiguous: { 'D_41 ambiguous.jpg': A },
+    ambiguous: { 'D_41 ambiguous.jpg': A, 'D_44 ambiguous.jpg': B },
     conflict: { 'D_42 conflict.jpg': A, 'D_43 conflict.jpg': B },
     manual: { 'manual.jpg': A },
   });
@@ -59,6 +59,8 @@ test('1098 disputed authors stay candidates; manual confirmation enrolls once an
     [ambiguous, '101'], [ambiguous, '102'], [conflict, '101'], [conflict, '102'],
   ]);
   assert.deepEqual(f.events, [{ kind: 'identity' }, { kind: 'identity' }]);
+  // 102 在两件作品中都是非首位参与作者，不能作为自动绑定证据；它必须以「人工确认第二账号」的
+  // 形式留在候选栏，而不是被静默丢弃。人工确认后只建一次抓取任务。
   const chosen = f.candidates().find((c) => c.artist_id === ambiguous && c.account_uid === '102');
   const route = createIdentityRoutes({ repo: f.repo }).find(({ path }) => path === '/api/binding-candidates/:id/confirm');
   route.handler({ params: { id: String(chosen.id) } });
@@ -147,7 +149,7 @@ test('1098 F-02 D candidates are visible while the P failure awaits retry', asyn
     }
     return danbooru(url, { 51: 'one two' });
   }, { wait: async () => {
-    assert.deepEqual(f.candidates().map(({ account_uid }) => account_uid), ['101', '102']);
+    assert.deepEqual(f.repo.listArtistCandidates(artist).map(({ account_uid }) => account_uid), ['101']);
     assert.deepEqual(f.events, [{ kind: 'identity' }]);
     assert.equal(f.repo.getArtist(artist).status, 'pending_identity');
     assert.equal(f.repo.getFetchScope(artist), null);
@@ -156,7 +158,7 @@ test('1098 F-02 D candidates are visible while the P failure awaits retry', asyn
   await f.run();
   assert.equal(attempts, 2);
   assert.equal(f.requests.filter((url) => url === '/posts/51.json').length, 1);
-  assert.deepEqual(f.candidates().map(({ account_uid }) => account_uid), ['101', '102']);
+  assert.deepEqual(f.candidates().map(({ account_uid }) => account_uid), ['101']);
   assert.deepEqual(f.repo.listAccounts(artist).map(({ platform, accountUid }) => [platform, accountUid]),
     [['P', '610']]);
   assert.equal(f.repo.getArtist(artist).status, 'confirmed');
@@ -239,7 +241,7 @@ test('1098 F-06 retry confirms a single strong identity after publishing a pendi
   }, { wait: async (ms) => {
     assert.equal(ms, 30_000);
     assert.equal(f.repo.getArtist(artist).status, 'pending_identity');
-    assert.deepEqual(f.candidates().map(({ platform, account_uid, status }) => [platform, account_uid, status]),
+    assert.deepEqual(f.repo.listArtistCandidates(artist).map(({ platform, account_uid, status }) => [platform, account_uid, status]),
       [['P', '777', 'pending']]);
     assert.equal(f.repo.getFetchScope(artist), null);
   } });
@@ -309,7 +311,7 @@ for (const otherPlatform of [false, true]) {
       : { '61 p0 artist.jpg': A, '62 p0 artist.jpg': B };
     const { artist } = await f.seed({ artist: initial });
     await f.run();
-    const before = otherPlatform ? [['D', '101'], ['D', '102']] : [['P', '777'], ['P', '888']];
+    const before = otherPlatform ? [['D', '101']] : [['P', '777'], ['P', '888']];
     const pending = () => f.candidates().map(({ platform, account_uid }) => [platform, account_uid]);
     assert.deepEqual(pending(), before);
 
@@ -350,7 +352,7 @@ test('1098 D multi-tag works converging on one account auto-bind; a single work 
     [[single, '237869']]);
 });
 
-test('1098 D multi-tag works pointing at different accounts stay candidates', async (t) => {
+test('1098 D multi-tag works sharing first personal author bind the first author only', async (t) => {
   const f = await fixture(t, (url) => {
     const post = /^\/posts\/(\d+)\.json$/.exec(url)?.[1];
     if (post) return [200, { id: Number(post), tag_string_artist: post === '61' ? 'one two' : 'one' }];
@@ -359,6 +361,9 @@ test('1098 D multi-tag works pointing at different accounts stay candidates', as
   });
   const { artist } = await f.seed({ artist: { 'D_61 artist.png': A, 'D_62 artist.png': B } });
   await f.run();
-  assert.equal(f.repo.getArtist(artist).status, 'pending_identity');
-  assert.deepEqual(f.candidates().map(({ account_uid }) => account_uid).sort(), ['101', '102']);
+  assert.equal(f.repo.getArtist(artist).status, 'confirmed');
+  assert.deepEqual(f.repo.listAccounts(artist).map(({ platform, accountUid, binding_origin }) => [platform, accountUid, binding_origin]),
+    [['D', '101', 'auto']]);
+  assert.deepEqual(f.repo.listAccountsByPlatformUid('D', '102'), []);
+  assert.deepEqual(f.candidates(), []);
 });

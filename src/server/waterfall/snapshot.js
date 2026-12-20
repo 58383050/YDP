@@ -25,6 +25,7 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
       version: snapshot.version,
       page,
       pageSize: PAGE_SIZE,
+      total: snapshot.total,
       pageCount: snapshot.pageCount, // 最终页数随载荷出料（seq 118/119：前端不按当前页长度猜末页）
       totalKnown: snapshot.totalKnown,
       pageCountKnown: snapshot.pageCountKnown,

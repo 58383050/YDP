@@ -16,7 +16,9 @@ export function resolveStandardName(names = {}, order = defaultArtistSources) {
 }
 
 export function folderChoice(names) {
-  return resolveStandardName(names, artistSites(Object.keys(names).map(key => key.toUpperCase())));
+  const dynamic = artistSites(Object.keys(names).map((key) => key.toUpperCase()))
+    .filter((key) => !['Y', 'D', 'P'].includes(key));
+  return resolveStandardName(names, ['Y', 'D', 'P', ...dynamic]);
 }
 
 export function archiveArtistName(repo, artistId) {
@@ -41,19 +43,14 @@ export function recomputeStandardName(repo, artistId) {
   return standard;
 }
 
-export function syncBoundName(repo, artistId, platform) {
+export function syncBoundName(repo, artistId, platform, preferredId) {
   const accounts = repo.listAccounts(artistId).filter(account => account.platform === platform && account.status !== 'archived');
-  const next = accounts.findLast(account => account.display_name.trim());
-  const previous = platform === 'D' && repo.currentSourceNames(artistId);
+  const next = accounts.find(account => account.id === preferredId) ?? accounts.findLast(account => account.display_name.trim());
   repo.setSourceName(artistId, platform, next?.display_name ?? null);
-  if (platform === 'Y') {
-    if (!accounts.length) repo.setSourceName(artistId, 'ywiki', null);
-    recomputeStandardName(repo, artistId);
-  } else if (previous && !previous.y && [null, previous.p, previous.d].includes(repo.currentName(artistId))) {
-    recomputeStandardName(repo, artistId);
-  } else if (platform !== 'P' && platform !== 'D' && repo.nameSourceOrder().includes(platform)) {
-    initializeStandardName(repo, artistId);
-  }
+  if (platform === 'Y' && !accounts.length) repo.setSourceName(artistId, 'ywiki', null);
+  // 没有 Y 来源名时，任一已登记来源的写入都按当前名称序唯一重算。
+  // Y 来源存在时，P/D/X 的账号改动不能降级现行 Y 名。
+  if (platform === 'Y' || !repo.currentSourceNames(artistId).y) recomputeStandardName(repo, artistId);
 }
 
 export function initializeStandardName(repo, artistId) {
@@ -166,8 +163,11 @@ export function hoverNames(repo, artistId, accounts = repo.listAccounts(artistId
   const active = repo.listNames(artistId).filter(n => !n.is_falsified);
   const formerNames = active.filter(n => n.kind === 'former').map(n => n.name);
   const aliases = active.filter(n => n.kind === 'alias').map(n => n.name);
+  const order = new Map(repo.nameSourceOrder().map((source, index) => [source.toLowerCase(), index]));
   const platformNames = [];
-  for (const account of accounts) {
+  for (const account of [...accounts].sort((left, right) =>
+    (order.get(left.platform.toLowerCase()) ?? Number.MAX_SAFE_INTEGER)
+      - (order.get(right.platform.toLowerCase()) ?? Number.MAX_SAFE_INTEGER))) {
     if (account.display_name && !platformNames.includes(account.display_name)) {
       platformNames.push(account.display_name);
     }

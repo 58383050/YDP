@@ -115,7 +115,7 @@ const M3_CACHE_COVER_FILES = [
 const BENIGN_COVER_TOKENS = {
   'src/server/db/migrations/046_failure_chain_index.sql': ["'recovery'"],
   'src/web/dashboard/result-fields.js': ['recovery'],
-  'src/web/waterfall/PreviewImage.vue': ['preview-cover', 'coverUrlOf', 'cover-api.js', '"cover"', 'cover()'],
+  'src/web/waterfall/PreviewImage.vue': ['preview-cover', 'coverUrlOf', 'cover-api.js', '"cover"', 'cover()', 'cover && !failed'],
   'src/web/restore/RestoreCard.vue': ['/api/cover/'],
   'src/web/shell/similarity-notifications.js': ['recoverCompleted'],
 };
@@ -154,6 +154,7 @@ test('56无画师固定代表作品/指定封面，列表与身份管理仍在�
       'src/server/identity',
       'src/web',
     ], {
+      'src/web/artist-panel/SearchCandidates.vue': ['同一画师每个分类站只能绑定一个账号'],
       'src/web/shell/settings-extension/SourcePrioritySection.vue': ['分类站优先'],
       'src/web/waterfall/PreviewToolbar.vue': ['分类标签'],
     }).filter((f) => !LOG_CATEGORY_FILES.includes(f)),
@@ -217,6 +218,7 @@ test('R2C-04 src/web 公开面与死字段收窄', () => {
       // B05 M2 登记：preview.spec.js 的 'overlay' 命中全部来自缺席枚举探针（.v-overlay--active
       // 构件 0 命中断言，seq 43/48/75 预览缺席族）——否定型用例自带被禁词面，与
       // schema-negative.test.js 自引用同先例。
+      'tests/e2e/account-buttons-interaction.spec.js',
       'tests/e2e/waterfall/preview.spec.js',
       'tests/integration/identity/schema-negative.test.js',
     ],

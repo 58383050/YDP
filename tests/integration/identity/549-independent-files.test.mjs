@@ -18,7 +18,7 @@ async function setup(t) {
     db.prepare('INSERT INTO work(id,created_at) VALUES(?,1)').run(id);
     db.prepare("INSERT INTO work_source(work_id,source,source_pid,status) VALUES(?,'Y',?,'available')").run(id, String(id));
     createMetadata(db).applyVisit({ workId:id, source:'Y', tags, tagTypes:{
-      haori_io:'artist', '2sham':'artist', hololive:'copyright', niliuchahui:'artist' } });
+      haori_io:'artist', '2sham':'artist', hololive:'copyright', niliuchahui:'circle' } });
   }
   attributionRepo.upsertAttribution(800, { yid:'1136181', mainArtistId:original });
   const id = repo.addCandidate({ artistId:original, platform:'Y', accountUid:'35115',

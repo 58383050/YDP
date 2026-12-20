@@ -30,11 +30,13 @@ test('737 无暂停取消入口；重启恢复未完成任务；失败自动重�
     routes.map((route) => `${route.method} ${route.path}`),
     [
       'POST /api/download/request',
+      'POST /api/download/stop',
       'GET /api/download/panel',
       'GET /api/download/history',
     ],
+    '单任务停止是新增入口',
   );
-  assert.equal(routes.some((route) => /pause|cancel|stop|abort/i.test(route.path)), false);
+  assert.equal(routes.some((route) => /pause|cancel|abort/i.test(route.path)), false);
   assert.equal(f.service.pause, undefined);
   assert.equal(f.service.cancel, undefined);
 

@@ -47,12 +47,16 @@ for (const initial of [null, { accountUid: 'unqualified' }]) {
       wait: async () => {
         assert.equal(++retries, 1);
         assert.equal(f.requests.length, 1, 'a later work should reach Pixiv before round backoff');
-        assert.deepEqual(f.candidates().map(c => c.account_uid), ['610']);
+        const pending = f.repo.listArtistCandidates(artist).filter(row => row.status === 'pending');
+        assert.deepEqual(pending.map(row => [row.platform, row.account_uid]), [['P', '610']]);
+        assert.ok(pending[0].evidence.some(item => item.kind === 'local_work_candidate'));
+        assert.deepEqual(f.candidates(), [], '查证未结束不提前通知');
       },
     });
     const { artist } = await f.seed(files);
     await f.run();
     assert.equal(retries, 1);
+    assert.deepEqual(f.candidates(), [], '自动确认后没有遗留通知');
     assert.deepEqual(f.requests.sort(), ['/ajax/illust/61', '/ajax/illust/62']);
     assert.deepEqual(f.repo.listAccounts(artist).map(a => a.accountUid), ['610']);
   });

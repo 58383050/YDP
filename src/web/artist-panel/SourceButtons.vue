@@ -23,7 +23,7 @@
         :target="item.homepageUrl ? '_blank' : undefined"
         :rel="item.homepageUrl ? 'noopener' : undefined"
         :style="buttonStyle(item)"
-        @mouseenter="hoverId = item.id"
+        @mouseenter="onAccountEnter(item)"
         @mouseleave="hoverId = null"
         @contextmenu.stop.prevent="openMenu(item)"
       >
@@ -122,6 +122,14 @@ export default {
   data() {
     return { hoverId: null, menu: null, actionError: null };
   },
+  mounted() {
+    document.addEventListener('mousedown', this.onDocumentDown);
+    document.addEventListener('mousemove', this.onDocumentMove);
+  },
+  beforeDestroy() {
+    document.removeEventListener('mousedown', this.onDocumentDown);
+    document.removeEventListener('mousemove', this.onDocumentMove);
+  },
   computed: {
     // 主题读取点唯一＝$vuetify.theme.dark（与 DashboardPage.vue:76 同一既有范式）；
     // list 模式的旧 theme-toggle 已退役，全 UI 不设第二宿主（seq 107/128/464）。
@@ -216,6 +224,18 @@ export default {
     openMenu(item) {
       this.menu = item;
       this.actionError = null;
+    },
+    onDocumentDown(event) {
+      if (this.menu && !this.$el.contains(event.target)) this.menu = null;
+    },
+    onDocumentMove(event) {
+      if (!this.menu) return;
+      const button = event.target.closest?.('[data-testid^="account-button-"]');
+      if (button && button.dataset.testid !== `account-button-${this.menu.id}`) this.menu = null;
+    },
+    onAccountEnter(item) {
+      this.hoverId = item.id;
+      if (this.menu && this.menu.id !== item.id) this.menu = null;
     },
     // seq 184 接收（方案卷 1 §141）：入口改为路由跳转，携带同一故障对象标识（sharedIssueId），
     // 打开审核工作台（#/review/?issue= 精确形态）；定位与未找到退路由工作台承担（499）。
@@ -332,6 +352,13 @@ export default {
   border-radius: var(--sb-radius);
   background: var(--sb-light-surface);
   color: var(--sb-light-text);
+  pointer-events: none;
+}
+.account-menu > * {
+  pointer-events: none;
+}
+.account-menu button {
+  pointer-events: auto;
 }
 .account-menu__action {
   margin: 4px 4px 0 0;

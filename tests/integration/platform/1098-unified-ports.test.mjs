@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { dropCrawlReadIndexes } from '../_pre-045.js';
+import { historicalSchema } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
@@ -85,16 +85,21 @@ test('212 direct catalog disables proxy inheritance and custom proxy stays expli
   assert.deepEqual(proxies, [null, null, 'http://127.0.0.1:18765']);
 });
 
-test('1098 v41 upgrade preserves sealed credentials and existing custom ports byte for byte', async context => {
-  const { db, gallery } = setup(context);
-  dropCrawlReadIndexes(db);
-  db.exec(`DROP INDEX idx_crawl_claim;
-    DROP INDEX idx_crawl_work_release;
-    DROP INDEX idx_pair_identity;
-    ALTER TABLE site_port DROP COLUMN gallery_note;
-    ALTER TABLE site_port DROP COLUMN gallery_account_id;
-    PRAGMA user_version=41;
-    INSERT INTO site_port VALUES('G', 18000, 1)`);
+test('1098 real v41 upgrade preserves sealed credentials and custom ports, then adds 042/049/050/051', async context => {
+  const db = openDatabase(':memory:');
+  context.after(() => db.close());
+  historicalSchema(db, 41);
+  createPriorityResolver(db).registerGalleryBoorus();
+  const columns = (table) =>
+    db.prepare('SELECT name FROM pragma_table_info(?)').all(table).map(({ name }) => name);
+  assert.deepEqual(columns('site_port'), ['source', 'port', 'enabled']);
+  assert.equal(columns('local_file').includes('scan_stamp'), false);
+  assert.deepEqual(
+    columns('work_source').filter((name) => ['parent_id', 'has_children', 'image_count'].includes(name)),
+    [],
+  );
+  db.exec("INSERT INTO site_port VALUES('G', 18000, 1)");
+  const gallery = createGalleryAccounts(db, 'fixture', async () => 'valid');
   gallery.save({ platform: 'G', accountUid: '9', credential: 'fixture' });
   gallery.save({ platform: 'R34', accountUid: '42', credential: 'sealed' });
   const saved = () => db.prepare('SELECT * FROM platform_credential ORDER BY account_id').all();
@@ -103,6 +108,13 @@ test('1098 v41 upgrade preserves sealed credentials and existing custom ports by
   assert.deepEqual(saved(), before);
   assert.deepEqual({ ...db.prepare('SELECT * FROM site_port').get() },
     { source: 'G', port: 18000, enabled: 1, gallery_account_id: null, gallery_note: '' });
+  assert.ok(columns('site_port').includes('gallery_account_id'));
+  assert.ok(columns('site_port').includes('gallery_note'));
+  assert.ok(columns('local_file').includes('scan_stamp'));
+  assert.deepEqual(
+    columns('work_source').filter((name) => ['parent_id', 'has_children', 'image_count'].includes(name)),
+    ['parent_id', 'has_children', 'image_count'],
+  );
   const restored = createGalleryAccounts(db, 'fixture', async () => 'valid');
   assert.equal(await restored.run('G', undefined, auth => auth['api-key']), 'fixture');
   assert.deepEqual(await restored.run('R34', undefined, auth => auth), { 'api-key': 'sealed', 'user-id': '42' });

@@ -26,9 +26,10 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰七项且全序
   await expect(page.getByTestId('topbar-actions')).toBeVisible();
 
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(8);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids).toEqual([
+    'misc-search-entry',
     'panel-toggle',
     'topbar-downloads',
     'dashboard-toggle',
@@ -45,7 +46,7 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰七项且全序
 test('456 下载与仪表盘相邻（中间无其他项），且各自独立可点', async ({ page }) => {
   await page.goto(env.baseUrl);
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(8);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids.indexOf('dashboard-toggle') - ids.indexOf('topbar-downloads')).toBe(1);
   // 下载目标面（717/724）：点击打开 DownloadPanel，不改路由。
@@ -127,7 +128,7 @@ test('457/459/460/462 窄屏七项单行、仅快捷区横滚、边缘渐隐、�
   await page.goto(env.baseUrl);
   const strip = page.getByTestId('topbar-actions').locator('div').first();
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(7);
+  await expect(buttons).toHaveCount(8);
 
   const top = await buttons.evaluateAll((els) => els.map((el) => el.offsetTop));
   expect(new Set(top).size).toBe(1, '窄屏七项必须单行，不拆两行');

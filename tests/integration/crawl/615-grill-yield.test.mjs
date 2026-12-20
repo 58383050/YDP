@@ -8,6 +8,7 @@ test('615 连续本地抓取也须在任务之间让出事件循环供 HTTP 读�
   for (const artistId of [1, 2, 3]) crawl.scheduler.ensureTask({ roundId: round.id, artistId, scope: 'incremental' });
   const events = [];
   const engine = createTestEngine(crawl, { accountsOf: id => {
+    if (events.includes(id)) return [];
     events.push(id);
     if (id === 1) setImmediate(() => events.push('io'));
     return [];

@@ -1,3 +1,4 @@
+import { finishCandidateReview } from '../../../src/server/identity/candidate-review.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -18,6 +19,7 @@ test('B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后
   let get = first.get;
   const artistId = registerArtist(first.repo);
   const { candidateId: oldCandidate } = autoAssociate(first.repo, { artistId, platform: 'P', accountUid: 'p1' });
+  assert.equal(finishCandidateReview(first.repo, artistId), true);
   const workId = Number(first.db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
   const addPending = (db, page) => Number(db.prepare(
     "INSERT INTO restore_pending (artist_id, work_id, page_key, target_rel_path, temp_path, reason) VALUES (?, ?, ?, 'a/1.jpg', ?, 'unreadable')",
@@ -68,6 +70,7 @@ test('B08-1046/1047 保持同一侧栏，同代际重连保留历史，重启后
   const second = await env.boot({ downloadOf });
   get = second.get;
   const { candidateId: activeCandidate } = autoAssociate(second.repo, { artistId, platform: 'P', accountUid: 'p2' });
+  assert.equal(finishCandidateReview(second.repo, artistId), true);
   sidebar.pickBatch = [artistId];
   await reconnect();
   assert.equal(sidebar.pickBatch, null);

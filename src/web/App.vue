@@ -74,7 +74,7 @@ import NotificationSidebar from './shell/NotificationSidebar.vue';
 import ViewportEdge from './shell/ViewportEdge.vue';
 import OperationNotice from './shell/OperationNotice.vue';
 import { positionOnPop, stampHistoryEntry } from './shell/settings-extension/history-position.js';
-import { clearExceptionNotice, getPanelUi, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
+import { clearExceptionNotice, getPanelUi, setViewingArtist, setPanelOpen, setLogsOpen, isDownloadPanelOpen, setDownloadPanelOpen, isRestorePanelOpen, setRestorePanelOpen } from './shell/store.js';
 
 export default {
   name: 'App',
@@ -141,6 +141,13 @@ export default {
   },
   watch: {
     route: 'applyRoute',
+    contentRoute: {
+      immediate: true,
+      handler(next, previous) {
+        if (next.artistId) setViewingArtist(next.artistId);
+        else if (previous?.artistId && getPanelUi().viewingArtistId === previous.artistId) setViewingArtist(null);
+      },
+    },
     exceptionNotice(notice) {
       clearTimeout(this.noticeTimer);
       if (notice) this.noticeTimer = setTimeout(() => clearExceptionNotice(notice.seq), tokens.notice.durationMs);

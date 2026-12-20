@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import { once } from 'node:events';
 import { spawnSync } from 'node:child_process';
-import { dropCrawlReadIndexes } from '../_pre-045.js';
+import { legacyBackup } from '../_pre-045.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +11,7 @@ import { createBackupEnv, seedManagedData, sha256File } from './_backup-fixture.
 import { createBackup } from '../../../src/server/backup/create.js';
 import { applyPendingRestore, requestRestore } from '../../../src/server/backup/restore.js';
 import { bootstrapDatabase } from '../../../src/server/db-bootstrap.js';
+import { latestSchemaVersion } from '../../../src/server/db.js';
 import { startRecoveryServer } from '../../../src/server/recovery/server.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -190,40 +191,72 @@ test('773 F06 pending-restore 指向失效备份或 staging 校验失败时，�
   assert.equal(leftoverStages.length, 0, '失败后不得残留 staging 文件');
 });
 
-test('773 F06 兼容旧版恢复在替换主库前完成迁移，保留原备份字节', (t) => {
+test('773 F06 真实 v31 恢复在替换主库前完成迁移，保留原备份/账号/端口记录并补齐 050/051 结构', (t) => {
   const { dataDir, backupDir, dbFile, db } = createBackupEnv(t);
-  seedManagedData(db);
+  const { artistId, workId } = seedManagedData(db, { suffix: 'restore_v31' });
+  const account = db.prepare('SELECT id, account_uid, first_full_done FROM account WHERE artist_id = ?').get(artistId);
+  const library = db.prepare('SELECT library_root, backup_dir FROM library_config WHERE id = 1').get();
+  const localFile = db.prepare('SELECT rel_path, content_key FROM local_file WHERE artist_id = ?').get(artistId);
+  const source = db.prepare('SELECT source, source_pid FROM work_source WHERE work_id = ?').get(workId);
   const backup = createBackup({ db, backupDir });
   db.close();
-  const older = new DatabaseSync(backup.file);
-  const schemaVersion = older.prepare('PRAGMA user_version').get().user_version;
-  dropCrawlReadIndexes(older);
-  older.exec(`DROP INDEX idx_crawl_claim;
-      DROP INDEX idx_crawl_work_release;
-      DROP INDEX idx_pair_identity;
-      DROP TABLE site_port;
-    DROP TABLE gallery_account_health;
-    DROP INDEX idx_work_source_work;
-    DROP TABLE port_account;
-    DROP TABLE source_reminder_snooze;
-    ALTER TABLE library_config DROP COLUMN backup_dir_source;
-    ALTER TABLE library_config DROP COLUMN package_root;
-    ALTER TABLE download_deferred DROP COLUMN force;
-    ALTER TABLE review_item DROP COLUMN note_version;
-    PRAGMA user_version = 31`);
-  older.prepare("UPDATE _backup_meta SET value = '31' WHERE key = 'schema_version'").run();
-  older.close();
-  const originalHash = sha256File(backup.file);
-  fs.writeFileSync(path.join(dataDir, 'pending-restore.json'), JSON.stringify({ file: backup.file }));
+  const file = legacyBackup(backup.file);
+  const originalHash = sha256File(file);
+
+  const legacy = new DatabaseSync(file, { readOnly: true });
+  try {
+    assert.equal(legacy.prepare('PRAGMA user_version').get().user_version, 31);
+    assert.equal(legacy.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='site_port'").get(), undefined);
+    assert.equal(legacy.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='port_account'").get(), undefined);
+    const localColumns = legacy.prepare('SELECT name FROM pragma_table_info(?)').all('local_file').map(({ name }) => name);
+    assert.equal(localColumns.includes('scan_stamp'), false, 'v31 真实结构尚无 050 列');
+    const sourceColumns = legacy.prepare('SELECT name FROM pragma_table_info(?)').all('work_source').map(({ name }) => name);
+    assert.deepEqual(
+      sourceColumns.filter((name) => ['parent_id', 'has_children', 'image_count'].includes(name)),
+      [],
+      'v31 真实结构尚无 051 列',
+    );
+  } finally {
+    legacy.close();
+  }
+
+  fs.writeFileSync(path.join(dataDir, 'pending-restore.json'), JSON.stringify({ file }));
 
   applyPendingRestore({ dataDir, backupDir, dbFile });
   const restored = new DatabaseSync(dbFile, { readOnly: true });
   try {
-    assert.equal(restored.prepare('PRAGMA user_version').get().user_version, schemaVersion);
+    assert.equal(restored.prepare('PRAGMA user_version').get().user_version, latestSchemaVersion());
     assert.equal(restored.prepare('SELECT COUNT(*) AS count FROM site_port').get().count, 0);
     assert.equal(restored.prepare("SELECT name FROM sqlite_master WHERE name = '_backup_meta'").get(), undefined);
     assert.ok(restored.prepare('SELECT 1 FROM source_adapter LIMIT 1').get());
-    assert.equal(sha256File(backup.file), originalHash);
+    assert.deepEqual(
+      { ...restored.prepare('SELECT id, account_uid, first_full_done FROM account WHERE artist_id = ?').get(artistId) },
+      { ...account },
+      '恢复保留真实账号 UID 与首次全量完成位',
+    );
+    assert.deepEqual(
+      { ...restored.prepare('SELECT library_root, backup_dir, backup_dir_source, package_root FROM library_config WHERE id = 1').get() },
+      { ...library, backup_dir_source: 'default', package_root: '' },
+      '旧版图库/备份路径保留，032 新列取迁移真实默认值',
+    );
+    assert.deepEqual(
+      { ...restored.prepare('SELECT rel_path, content_key FROM local_file WHERE artist_id = ?').get(artistId) },
+      { ...localFile },
+      '本地文件逻辑记录完整保留',
+    );
+    assert.deepEqual(
+      { ...restored.prepare('SELECT source, source_pid FROM work_source WHERE work_id = ?').get(workId) },
+      { ...source },
+      '作品来源记录完整保留',
+    );
+    assert.equal(restored.prepare('SELECT scan_stamp FROM local_file WHERE artist_id = ?').get(artistId).scan_stamp, null);
+    assert.deepEqual(
+      { ...restored.prepare('SELECT parent_id, has_children, image_count FROM work_source WHERE work_id = ?').get(workId) },
+      { parent_id: null, has_children: null, image_count: null },
+      '050/051 新列在旧数据上可为空，不伪造站点事实',
+    );
+    assert.equal(restored.prepare('SELECT COUNT(*) AS n FROM port_account').get().n, 0, 'v31 无端口账号表，升级后为空表');
+    assert.equal(sha256File(file), originalHash);
   } finally {
     restored.close();
   }

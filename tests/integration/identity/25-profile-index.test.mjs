@@ -13,7 +13,7 @@ test('592 clean device names and preserve multiword author on repeat rename', ()
   assert.equal(toFolderName('CONIN$').localName, '_CONIN$');
   const file = 'yande.re 7 Old Artist cat.png';
   const renamed = replaceArtistName(file, { oldNames: ['Old Artist'], standardName: 'New/ Artist' });
-  assert.equal(renamed, 'yande.re 7 New_ Artist cat.png');
+  assert.equal(renamed, 'yande.re 7 New__Artist cat.png');
   assert.equal(replaceArtistName(renamed, { standardName: 'New/ Artist' }), null);
   assert.ok(Buffer.byteLength(buildYandereFileName({ work: '7', tags: ['猫', '絵'.repeat(100)], ext: 'png' })) <= 240);
 });

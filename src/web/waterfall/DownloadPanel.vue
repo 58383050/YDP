@@ -23,6 +23,7 @@
             <span v-if="item.status === 'failed' && item.error" class="dl-modal__item-error" data-testid="download-item-error">{{ item.error }}</span>
             <span v-if="progressText(item)" class="dl-modal__progress" data-testid="download-item-progress">{{ progressText(item) }}</span>
             <span v-if="item.lossy" class="dl-modal__lossy" data-testid="download-lossy-badge">可能有损</span>
+            <button type="button" class="yd-action dl-modal__btn" data-testid="download-item-stop" @click="stop(item.id)">停止</button>
           </li>
           <li v-if="panel.running.length === 0" class="dl-modal__empty">暂无进行中任务</li>
         </ul>
@@ -118,6 +119,19 @@ export default {
       if (item.status === 'running') return '下载中';
       if (item.status === 'waiting') return '等待来源恢复';
       return '排队中';
+    },
+    async stop(taskId) {
+      try {
+        const res = await fetch('/api/download/stop', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ taskId }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        await this.load();
+      } catch (err) {
+        this.error = String(err?.message ?? err);
+      }
     },
     progressText(item) {
       if (item.status !== 'running') return '';

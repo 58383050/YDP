@@ -16,15 +16,15 @@ import { createWaterfallDomain } from '../../../src/server/waterfall/domain.js';
 import { createDownloadDomain } from '../../../src/server/download/domain.js';
 import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
 
-const circle = 'niliu_chahui';
+const circle = 'amber_studio';
 const tags = [circle, 'meion'];
-const image = 'yande.re 621 niliu_chahui meion.jpg';
+const image = `yande.re 621 ${circle} meion.jpg`;
 const pkg = image.replace('.jpg', '.mpkg');
 const files = root => fs.readdirSync(root, { recursive:true, withFileTypes:true })
   .filter(e => e.isFile()).map(e => path.relative(root, path.join(e.parentPath, e.name)).replaceAll('\\','/'));
 
 async function setup(t, { existing = false, downloaded = false, typed = true, groupType = 'circle',
-  releasedByPerson = false } = {}) {
+  releasedByPerson = false, source = 'Y' } = {}) {
   const { db, libraryRoot:root, dir, services:library, identityRepo:repo, review, attributionRepo } = libraryFixture(t);
   const packages = makeFolder(dir, 'packages', {});
   library.pathConfig.setPackageRoot(packages);
@@ -37,25 +37,26 @@ async function setup(t, { existing = false, downloaded = false, typed = true, gr
   await library.verifyAtStartup();
   function bind(name, uid) {
     const artistId = library.repo.findFolderByRelPath(name).artist_id;
-    repo.addAccount({artistId, platform:'Y', accountUid:uid, displayName:name,
+    repo.addAccount({artistId, platform:source, accountUid:uid, displayName:name,
       evidence:[{kind:'catalog_tag',tag:name}]});
     return artistId;
   }
   const group = bind(circle, '12');
   const artist = existing && bind('meion','34');
-  const { workId } = createAdmission(db).admitSourceRecord({source:'Y',sourcePid:'621',resolution:'800x600'}, {now:1});
-  createMetadata(db).applyVisit({workId,source:'Y',tags,tagTypes:{[circle]:groupType,meion:typed?'artist':'general'}});
+  const { workId } = createAdmission(db).admitSourceRecord({source,sourcePid:'621',resolution:'800x600'}, {now:1});
+  createMetadata(db).applyVisit({workId,source,tags,tagTypes:{[circle]:groupType,meion:typed?'artist':'general'}});
   const crawlRepo = createCrawlRepository(db);
   const round = crawlRepo.createRound({batchId:'coop',kind:'incremental',startedAt:2});
   const row = crawlRepo.recordWork({roundId:round.id,artistId:releasedByPerson ? artist : group,
-    workId,source:'Y',releaseState:'candidate',now:3});
+    workId,source,releaseState:'candidate',now:3});
   crawlRepo.setWorkReleaseState(row.id,'released');
   if (downloaded) library.repo.upsertFile({artistId:group,relPath:circle+'/old/'+image,owned:1,
     versionId:db.prepare('SELECT id FROM work_version WHERE work_id=?').get(workId).id});
   const domain = createWaterfallDomain({db,crawlRepo,identityRepo:repo,libraryRepo:library.repo,
     adapterRegistry:createAdapterRegistry(db),attributionRepo});
   const client = {origin:'https://yande.re', async fetchArtist() { return {ok:true,artist:{id:34,name:'meion'}}; },
-    async fetchPosts() { return {ok:true,works:[{fileUrl:'https://files.yande.re/image/621.jpg',tags}]}; }};
+    async fetchPosts() { return {ok:true,works:[{fileUrl:'https://files.yande.re/image/621.jpg',tags,
+      tagTypes:{[circle]:groupType,meion:typed?'artist':'general'}}]}; }};
   const discovered = [];
   const credits = createCreditImport({ db, library, repo, assignOwner:review.assignSplitOwner, clientFor:()=>client,
     discoverArtist: id => discovered.push(id), publish() {} });
@@ -70,14 +71,35 @@ async function setup(t, { existing = false, downloaded = false, typed = true, gr
   const cards = artistId => domain.view.itemsOf(domain.view.buildView({artistId}).viewId);
   return {db,view:domain.view,root,packages,group,artist,repo,library,workId,attributionRepo,post,cards,reads:domain.repository,
     start:download.start, discovered,
-    request:()=>download.requestCard({workId,pageKey:null})};
+    request:options=>download.requestCard({workId,pageKey:null,...options})};
 }
+
+for (const tier of [null,2,3,4,5]) {
+  test(`479 473 708 D artist-only credits use the same personal folder from society view, tier=${tier}`, async context => {
+    const fixture = await setup(context,{existing:true,source:'D',groupType:'artist'});
+    const { society } = createSocietyServices(fixture.repo).createSociety({name:circle,evidence:[{kind:'site_circle',key:'Y:80'}]});
+    const {task} = await fixture.request({tier});
+    assert.equal(task.artist_id,fixture.artist);
+    assert.equal(path.dirname(task.target_rel_path),tier ? `meion/${tier}` : 'meion');
+    assert.equal(path.basename(task.target_rel_path), `danbooru 621 ${circle} meion.jpg`);
+    const view = fixture.view.buildView({societyId:society.id});
+    assert.deepEqual(fixture.view.itemsOf(view.viewId).map(card=>[card.workId,card.artistId]),[[fixture.workId,fixture.artist]]);
+  });
+}
+
+test('479 708 ordered personal author supersedes legacy archive folder even for a card with sources', async context => {
+  const fixture = await setup(context,{existing:true});
+  const { society } = createSocietyServices(fixture.repo).createSociety({name:circle,evidence:[{kind:'site_circle'}]});
+  fixture.attributionRepo.upsertAttribution(800,{yid:'621',mainArtistId:fixture.group,archiveSocietyId:society.id});
+  const {task} = await fixture.request({sources:[{source:'Y',sourcePid:'621'}]});
+  assert.equal(path.dirname(task.target_rel_path),'meion');
+});
 
 for (const [existing,typed,target] of [[false,true,'meion'],[true,true,'meion'],[true,false,circle]]) {
   test('472 下载目录 ' + target + ' existing=' + existing + ' artistTag=' + typed, async t => {
     const f = await setup(t,{existing,typed});
     const {task} = await f.request();
-    const named = target === circle ? image : 'yande.re 621 meion niliu_chahui.jpg';
+    const named = typed ? image : `yande.re 621 ${circle}.jpg`;
     assert.equal(task.target_rel_path, target + '/' + named);
     const owner = target === circle ? f.group : f.repo.listAccountsByPlatformUid('Y', '34')[0].artist_id;
     assert.equal(task.artist_id, owner);
@@ -106,6 +128,7 @@ test('472 first artist controls a collaboration released by the second artist', 
 
 test('473 由个人首发且社团标作 artist 时，社团仍有参与卡', async t => {
   const f = await setup(t,{existing:true,releasedByPerson:true,groupType:'artist'});
+  createSocietyServices(f.repo).createSociety({name:circle,evidence:[{kind:'site_circle'}]});
   assert.deepEqual(f.cards(f.group).map(c=>[c.workId,c.artistId,c.association]),[[f.workId,f.artist,true]]);
 });
 

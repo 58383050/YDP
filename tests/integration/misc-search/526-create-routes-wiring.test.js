@@ -42,11 +42,14 @@ test('526 装配：杂图搜图端点经既有 createRoutes 暴露，不另开�
     .map((route) => `${route.method} ${route.path}`)
     .sort();
   assert.deepEqual(paths, [
+    'DELETE /api/misc-search/folder',
     'GET /api/misc-search/batches',
     'GET /api/misc-search/batches/:id',
     'GET /api/misc-search/batches/:id/images/:imageId/thumb',
+    'GET /api/misc-search/folder',
     'POST /api/misc-search/batches',
     'POST /api/misc-search/batches/:id/advance',
     'POST /api/misc-search/batches/:id/close',
+    'PUT /api/misc-search/folder',
   ]);
 });

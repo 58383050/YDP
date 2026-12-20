@@ -20,7 +20,7 @@ test('B08-1046 候选详情只读：返回待确认事实，不合并、不改�
   ]);
   const before = snapshot();
   assert.deepEqual(await get(`/api/notifications/binding-candidates/${candidateId}`), {
-    artistId, artistName: '甲', platform: 'Y', accountUid: 'u1', displayName: 'n1', evidence: [], status: 'pending',
+    artistId, artistName: '甲', platform: 'Y', accountUid: 'u1', displayName: 'n1', evidence: [{ kind: 'catalog_tag', tag: 'n1' }], status: 'pending',
   });
   assert.equal(snapshot(), before);
   assert.deepEqual(events, []);

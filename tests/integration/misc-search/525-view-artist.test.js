@@ -65,7 +65,7 @@ test('525 集成：同名不同稳定 ID 各自判定，重名不合并', async 
   });
   assert.equal(byId.get('stable-2').viewArtist.state, 'unregistered');
   assert.equal(byId.get('stable-2').viewArtist.artistId, undefined);
-  assert.deepEqual(read.unknown.map((image) => image.relPath), ['c.png']);
+  assert.deepEqual(read.unknown.map((image) => image.relPath), ['not found/c.png']);
 });
 
 test('525 集成：同一稳定身份被绑到两个画师 → disputed，不指认任何一个', async (t) => {

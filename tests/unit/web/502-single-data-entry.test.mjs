@@ -6,7 +6,7 @@ import { ACTIONS } from '../../../src/web/shell/topbar-model.js';
 
 test('502 数据管理只从设置进入，不占七项顶栏快捷入口', () => {
   assert.deepEqual(ACTIONS.map(({ id }) => id), [
-    'artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
+    'misc-search', 'artists', 'downloads', 's04', 'theme', 'fullscreen', 'settings', 'exit',
   ]);
 });
 

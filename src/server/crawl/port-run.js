@@ -1,9 +1,13 @@
 import { WINDOW_MS } from './port-observer-query.js';
 import { compareRows, createPortTimeline, createPortTotals } from './port-timeline.js';
 
-export function createPortRun(repository, runStart) {
-  const latest = repository.latestObservationPerPort();
-  const lastNodes = repository.latestNodeRefPerPort();
+export function createPortRun(repository, runStart, priorRun) {
+  const latest = priorRun ? new Map() : repository.latestObservationPerPort();
+  const lastNodes = priorRun ? new Map() : repository.latestNodeRefPerPort();
+  priorRun?.then(previous => {
+    for (const [port, row] of previous.latest) if (!latest.has(port)) latest.set(port, row);
+    for (const [port, name] of previous.lastNodes) if (!lastNodes.has(port)) lastNodes.set(port, name);
+  });
   const nodes = new Map();
   const exits = new Map();
   const conflicts = new Map();

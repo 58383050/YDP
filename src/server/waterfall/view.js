@@ -33,10 +33,15 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
       strict,
       societyId,
     }).map((entry) => entry.card);
+    const origins = new Map();
+    function originOf(source) {
+      if (!origins.has(source)) origins.set(source, siteOriginOf(source));
+      return origins.get(source);
+    }
     return ordered.map((card) => ({
       ...card,
-      ...(card.tagSource && card.tagSource !== card.displaySource && { tagOrigin: siteOriginOf(card.tagSource) }),
-      sources: card.sources.map((row) => ({ ...row, siteOrigin: siteOriginOf(row.source) })),
+      ...(card.tagSource && card.tagSource !== card.displaySource && { tagOrigin: originOf(card.tagSource) }),
+      sources: card.sources.map((row) => ({ ...row, siteOrigin: originOf(row.source) })),
     }));
   }
 

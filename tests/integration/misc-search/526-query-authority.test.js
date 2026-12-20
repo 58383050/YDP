@@ -52,14 +52,13 @@ function openDomain(dbPath, hit) {
 test('526 再查单一权威：内容漂移后读面与推进面同结论，重判后旧结论被替换', async (t) => {
   const dir = tempRoot(t, { 'a.png': 'v1' });
   const dbPath = path.join(dir, 'state.db');
-  let session = openDomain(dbPath, false);
+  let session = openDomain(dbPath, true);
   t.after(() => {
     try { session.db.close(); } catch { /* 已关闭 */ }
   });
 
   const { batchId } = session.domain.createBatch({ root: dir });
   assert.equal((await session.domain.advance({ batchId, limit: 10 })).processed, 1);
-  session.domain.close({ batchId });
   session.db.close();
 
   fs.writeFileSync(path.join(dir, 'a.png'), Buffer.from('v2'));
@@ -106,7 +105,7 @@ test('526 再查单一权威：failed(file_missing) 文件不在时不发查询�
 test('526 同根复用：内容漂移的 open 批次仍是未完成任务，重新开始沿用同一批次', async (t) => {
   const dir = tempRoot(t, { 'a.png': 'c1' });
   const dbPath = path.join(dir, 'state.db');
-  const session = openDomain(dbPath, false);
+  const session = openDomain(dbPath, true);
   t.after(() => {
     try { session.db.close(); } catch { /* 已关闭 */ }
   });

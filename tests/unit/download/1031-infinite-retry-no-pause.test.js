@@ -20,7 +20,12 @@ test('1031 失败无限自动重试，成功后不重下，且无暂停取消入
   });
 
   const routes = createDownloadRoutes({ service: f.service });
-  assert.equal(routes.some((route) => /pause|cancel|stop|abort/i.test(route.path)), false);
+  assert.equal(routes.some((route) => /pause|cancel|abort/i.test(route.path)), false);
+  assert.deepEqual(
+    routes.map((route) => `${route.method} ${route.path}`),
+    ['POST /api/download/request', 'POST /api/download/stop', 'GET /api/download/panel', 'GET /api/download/history'],
+    '单任务停止是新增入口，整队暂停/取消仍不存在',
+  );
   assert.equal(f.service.pause, undefined);
   assert.equal(f.service.cancel, undefined);
   assert.equal(f.service.stopOnFailure, undefined);

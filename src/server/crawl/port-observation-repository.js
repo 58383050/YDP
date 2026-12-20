@@ -14,11 +14,19 @@ export function createPortObservationRepository({ db, one, all, run }) {
     return `SELECT MAX(id) FROM port_observation ${where} GROUP BY port`;
   }
 
+  function observationBoundary() {
+    return one('SELECT coalesce(max(id), 0) AS boundary FROM port_observation').boundary;
+  }
+
   return {
-    interruptPendingRequests() {
+    observationBoundary,
+    interruptPendingRequests(boundary = observationBoundary()) {
+      const pending = all("SELECT id FROM port_observation WHERE id <= ? AND kind = 'request' AND outcome = 'pending'", boundary);
+      if (!pending.length) return 0;
       return run(`UPDATE port_observation SET outcome = 'network_error',
         detail_json = json_set(coalesce(detail_json, '{}'), '$.error', 'interrupted_by_restart')
-        WHERE kind = 'request' AND outcome = 'pending'`).changes;
+        WHERE id IN (SELECT value FROM json_each(?)) AND outcome = 'pending'`,
+        JSON.stringify(pending.map(row => row.id))).changes;
     },
     appendPortObservation({ port, ts, kind, outcome, status = null, nodeRef = null, exitIp = null, verified = 0, detail = null }) {
       const info = run(
@@ -69,38 +77,39 @@ export function createPortObservationRepository({ db, one, all, run }) {
       ).map(decodePortRow);
     },
     // Summarize the source boundaries without loading the historic event bodies.
-    portObservationCollections() {
+    portObservationCollections(boundary = observationBoundary()) {
       return all(`SELECT port, json_extract(detail_json, '$.collectionId') AS collectionId,
                          MIN(ts) AS firstAt, MAX(CASE WHEN outcome != 'pending' THEN ts END) AS observedAt,
                          MAX(json_extract(detail_json, '$.windowCheckpoint')) AS savedWindow
                   FROM port_observation
-                  WHERE json_type(detail_json, '$.collectionId') = 'text'
+                  WHERE id <= ? AND json_type(detail_json, '$.collectionId') = 'text'
                   GROUP BY port, collectionId
                   HAVING observedAt IS NOT NULL OR savedWindow IS NOT NULL
-                  ORDER BY MAX(id) DESC`).map(({ savedWindow, ...boundary }) => ({
-        ...boundary, checkpoint: savedWindow == null ? null : JSON.parse(savedWindow),
+                  ORDER BY MAX(id) DESC`, boundary).map(({ savedWindow, ...collection }) => ({
+        ...collection, checkpoint: savedWindow == null ? null : JSON.parse(savedWindow),
       }));
     },
     // 219/235：每口最近一条观测（本运行前历史只取这一行——过期标识、最后更新时间与
     // 「最后已知节点（数据已过期）」都建立在它之上；每口至多一行，规模有界）。
-    latestObservationPerPort() {
+    latestObservationPerPort(boundary = observationBoundary()) {
       const rows = all(
         `SELECT o.* FROM port_observation o
-          WHERE o.id IN (${latestIds()})
+          WHERE o.id IN (${latestIds('WHERE id <= ?')})
           ORDER BY o.port`,
+        boundary,
       ).map(decodePortRow);
       return new Map(rows.map((r) => [r.port, r]));
     },
     // 235：历史展示取最后已知名称。239：资格只认本运行最近一次出口检查，缺失显式撤销旧事实。
-    latestNodeRefPerPort({ since, collectionId } = {}) {
-      const selection = since == null ? 'WHERE node_ref IS NOT NULL' : `WHERE kind = 'exit-check' AND ts >= ?
+    latestNodeRefPerPort({ since, collectionId, boundary } = {}) {
+      const selection = since == null ? 'WHERE node_ref IS NOT NULL AND id <= ?' : `WHERE kind = 'exit-check' AND ts >= ?
         AND json_extract(detail_json, '$.collectionId') = ?`;
       const rows = all(
         `SELECT o.port, o.node_ref FROM port_observation o
           WHERE o.node_ref IS NOT NULL
             AND o.id IN (${latestIds(selection)})
           ORDER BY o.port`,
-        ...(since == null ? [] : [since, collectionId]),
+        ...(since == null ? [boundary ?? observationBoundary()] : [since, collectionId]),
       );
       return new Map(rows.map((r) => [r.port, r.node_ref]));
     },

@@ -54,8 +54,11 @@ export function sourceSiteName(href) {
 }
 
 export function artistProfiles(accounts, source) {
+  const seen = new Set();
   return accounts.flatMap(account => {
     if (account.platform !== source || account.health?.state === 'disabled' || !account.displayName) return [];
+    if (seen.has(account.displayName)) return [];
+    seen.add(account.displayName);
     const href = candidateProfile(account) ?? account.homepageUrl;
     return href ? [{ name: account.displayName, href, title: account.displayName + ' 的主页' }] : [];
   });

@@ -106,6 +106,11 @@ export function downloadFixture(t, options = {}) {
       ...service,
       abortForArtist: (artistId) => ({ aborted: repo.abortForArtist(artistId, clock()) }),
       start: runner.start,
+      stopTask: (taskId) => {
+        const stopped = repo.abortTask(Number(taskId), clock());
+        runner.stop(Number(taskId));
+        return { stopped };
+      },
       repo,
       panel: readModel.panel,
       history: readModel.history,
@@ -174,6 +179,9 @@ function cardOf(unit) {
   return {
     workId: unit.workId,
     pageKey,
+    force: unit.force === true,
+    tier: unit.tier ?? null,
+    angle: unit.angle ?? 0,
     __unit: {
       ...unit,
       artistId: unit.artistId,

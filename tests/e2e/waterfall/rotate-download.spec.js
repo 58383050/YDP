@@ -169,6 +169,7 @@ test('REQ-D019-1 预览内旋转：封面/预览同源，关闭不归零，退�
   // 重开 → 退出放大：唯一归零写入口生效，预览与封面同回 0°
   await cover.click();
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
+  await page.getByTestId('preview-scale-Original').click();
   await page.getByTestId('preview-zoom-out').click();
   expect(await page.getByTestId('preview-image').evaluate((el) => el.style.transform)).toContain('rotate(0deg)');
   await page.getByTestId('preview-close').click();

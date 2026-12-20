@@ -4,15 +4,18 @@ import { A, B } from '../library/_fixture.js';
 import { fixture } from './_startup-source-discovery-fixture.mjs';
 import { denyCandidate } from '../../../src/server/identity/binding.js';
 
-async function setup(t, { name = 'beanowl🔞', extra = () => [200, []], single = false, duplicate = false, platform = 'Y' } = {}) {
+async function setup(t, { name = 'beanowl🔞', extra = () => [200, []], single = false, duplicate = false,
+  platform = 'Y', tags = () => 'beanowl other' } = {}) {
   const f = await fixture(t, (raw) => {
     const { pathname, searchParams } = new URL(raw, 'http://localhost');
     if (pathname === '/post.json') {
       const id = Number(searchParams.get('tags').slice(3));
-      return [200, { posts: [{ id, tags: 'beanowl other' }], tags: { beanowl: 'artist', other: 'artist' } }];
+      const row = tags(id);
+      return [200, { posts: [{ id, tags: row }],
+        tags: Object.fromEntries(row.split(' ').map(tag => [tag, 'artist'])) }];
     }
     const post = /^\/posts\/(\d+)\.json$/.exec(pathname);
-    if (post) return [200, { id: Number(post[1]), tag_string_artist: 'beanowl other' }];
+    if (post) return [200, { id: Number(post[1]), tag_string_artist: tags(Number(post[1])) }];
     const tag = searchParams.get('name') ?? searchParams.get('search[name]');
     if (tag === 'beanowl') return [200, [{ id: 50519, name: tag }]];
     assert.equal(tag, 'other');
@@ -50,9 +53,13 @@ for (const [platform, name] of [['Y', 'beanowl🔞'], ['D', 'beanowl']]) {
 
 for (const [reason, options] of Object.entries({
   single: { single: true }, duplicate: { duplicate: true }, different: { name: 'bean_owl🔞' },
-  malformed: { extra: () => [200, {}] }, conflict: { extra: () => [200, [{ id: 7, name: 'other' }]] },
+  malformed: { extra: () => [200, {}] },
   invalid: { extra: () => [200, [{ id: 0, name: 'other' }]] },
   approximate: { extra: () => [200, [{ id: 8, name: 'other2' }]] },
+  // 真正首位不同：1080184 首署 other、1080187 首署 beanowl。两条作品各只有一件首署，
+  // 不能合并成同一账号的两件独立证据，必须保留人工确认。
+  conflict: { tags: (id) => id === 1080184 ? 'other beanowl' : 'beanowl other',
+    extra: () => [200, [{ id: 7, name: 'other' }]] },
 })) {
   test('25 / 540 preserve manual confirmation for ' + reason, async (t) => {
     const { f, id } = await setup(t, options);

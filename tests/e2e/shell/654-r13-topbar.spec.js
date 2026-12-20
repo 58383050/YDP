@@ -17,7 +17,7 @@ test('654/669/672 R-13 顶栏随画师勾选变更，搜索侧栏不改选中画
     await expect(bar).toHaveCSS('background-color', 'rgb(246, 248, 252)');
     await expect(bar.getByTestId('topbar-info')).toContainText('40 Posts - Page');
     await expect(bar.getByTestId('topbar-info').getByRole('button')).toHaveCount(0);
-    await expect(bar.getByTestId('topbar-actions').getByRole('button').first()).toHaveAccessibleName('画师列表');
+    await expect(bar.getByTestId('topbar-actions').getByRole('button').first()).toHaveAccessibleName('杂图反查');
     await shot(testInfo, page, 'topbar', { fullPage: false });
 
     await page.getByTestId('panel-toggle').click();

@@ -286,7 +286,7 @@ div.post-image-v,
   position: absolute;
   top: 4px;
   left: 4px;
-  z-index: 50;
+  z-index: 1;
   padding: 2px 8px;
   border-radius: 8px;
   font: 700 11px/1.4 system-ui;

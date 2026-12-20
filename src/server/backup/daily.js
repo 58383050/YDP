@@ -2,9 +2,10 @@
 // 每日有数据变化至多成功 1 次（跨目录切换不重复）；失败隔离日志并后台退避重试；忙时让位下载，不暂停下载。
 import fs from 'node:fs';
 import path from 'node:path';
-import { computeDataHashFromDb, dayKeyOf } from './format.js';
+import { DatabaseSync } from 'node:sqlite';
+import { dayKeyOf } from './format.js';
 import { listBackups } from './list.js';
-import { createBackup } from './create.js';
+import { backupSteps, createBackup } from './create.js';
 import { pruneBackups } from './retention.js';
 
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;
@@ -24,10 +25,11 @@ export function createDailyBackup({
   checkIntervalMs = DEFAULT_INTERVAL_MS,
   retryDelaysMs = DEFAULT_RETRY_DELAYS,
 }) {
-  // @state-holder 日备定时器、退避计数及 dataDir/daily-backup-state.json（发布日期预留、最近成功日与数据 hash）
+  // @state-holder 日备定时器、分批检查及续调句柄、退避计数及 dataDir/daily-backup-state.json（发布日期预留、最近成功日与数据 hash）
   let timer = null;
   let retryTimer = null;
-  let inProgress = false;
+  let activeCheck = null;
+  let continuation = null;
   let retryDayKey = null;
   let retryCountToday = 0;
 
@@ -127,8 +129,17 @@ export function createDailyBackup({
   }
 
   function runCheck() {
-    if (inProgress) return;
-    inProgress = true;
+    if (activeCheck) return;
+    activeCheck = check();
+    advance();
+  }
+
+  function advance() {
+    if (activeCheck.next().done) activeCheck = null;
+    else continuation = setImmediate(advance);
+  }
+
+  function* check() {
     const ts = now();
     const today = dayKeyOf(ts);
     try {
@@ -147,17 +158,28 @@ export function createDailyBackup({
 
       // 补登成功后，切换目录仍可使用这份已发布日备作为比较基线。
       const { lastSuccessDay, lastSuccessDataHash } = recordLatestSuccess(dailies, recorded);
-      const currentHash = computeDataHashFromDb(db);
-      if (lastSuccessDay === today || lastSuccessDataHash === currentHash) {
+      if (lastSuccessDay === today) {
         clearRetry();
         return;
       }
 
-      const { meta } = createBackup({
-        db, backupDir, kind: 'daily', now: () => ts, fsOps,
-        publish: (part, file) => publishDaily({ part, file, today, lastSuccessDay, lastSuccessDataHash }),
-      });
-      writeState({ lastSuccessDay: today, lastSuccessDataHash: meta.dataHash });
+      const location = db.location();
+      const reader = location ? new DatabaseSync(location, { readOnly: true }) : db;
+      let result;
+      try {
+        const options = {
+          db: reader, backupDir, kind: 'daily', now: ts, fsOps, previousHash: lastSuccessDataHash,
+          publish: (part, file) => publishDaily({ part, file, today, lastSuccessDay, lastSuccessDataHash }),
+        };
+        result = location ? yield* backupSteps(options) : createBackup(options);
+      } finally {
+        if (location) reader.close();
+      }
+      if (!result) {
+        clearRetry();
+        return;
+      }
+      writeState({ lastSuccessDay: today, lastSuccessDataHash: result.meta.dataHash });
       pruneBackups({ backupDir, dailyKeep, dataDir, fsOps });
       clearRetry();
       retryDayKey = today;
@@ -165,8 +187,6 @@ export function createDailyBackup({
     } catch (err) {
       scheduleRetry(today);
       reportFailure(err);
-    } finally {
-      inProgress = false;
     }
   }
 
@@ -178,6 +198,9 @@ export function createDailyBackup({
   }
 
   function stop() {
+    clearImmediate(continuation);
+    activeCheck?.return();
+    activeCheck = null;
     clearRetry();
     if (timer) {
       clearInterval(timer);

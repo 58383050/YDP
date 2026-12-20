@@ -3,6 +3,7 @@
 // 域内模块（rounds/scheduler/gates/queue/engine/counters/settlement/port-observer/routes）一律
 // 经本文件读写，不各自持 SQL 写路径；跨域只读走本文件导出的查询函数。
 // 011 的 log_entry 不归本文件（唯一写者＝logs/journal.js）。
+import { createFirstFullState } from '../identity/first-full.js';
 import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createTaskEventRepository } from './task-event-repository.js';
@@ -33,6 +34,7 @@ export function createCrawlRepository(db) {
   const { one, all, run } = createStatements(db);
 
   return {
+    ...createFirstFullState(db),
     transaction: (fn) => withTransaction(db, fn),
     recordRescanExecution(rescanId, roundId) {
       run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
@@ -165,7 +167,7 @@ export function createCrawlRepository(db) {
     },
     queuedPriorities(selected, boundaryTier) {
       const statuses = boundaryTier ? `status='queued'` : `status IN ('queued','yielding')`;
-      const query = `SELECT id, artist_id, tier FROM crawl_task WHERE ${statuses}`;
+      const query = `SELECT id, artist_id, tier, progress_json FROM crawl_task WHERE ${statuses}`;
       if (!selected) return all(`${query} ORDER BY id`);
       const chosen = `artist_id IN (SELECT value FROM json_each(?))`;
       const ids = JSON.stringify([...selected]);
@@ -207,10 +209,11 @@ export function createCrawlRepository(db) {
     countActiveCrawlTasks() {
       return one(`SELECT COUNT(*) AS n FROM crawl_task WHERE status IN ${ACTIVE_TASK_STATES}`).n;
     },
-    updateTask(id, { status, tier, progressJson, failCount, updatedAt }) {
+    updateTask(id, { status, scope, tier, progressJson, failCount, updatedAt }) {
       const fields = [];
       const args = [];
       if (status != null) { fields.push('status = ?'); args.push(status); }
+      if (scope != null) { fields.push('scope = ?'); args.push(scope); }
       if (tier != null) { fields.push('tier = ?'); args.push(tier); }
       if (progressJson !== undefined) { fields.push('progress_json = ?'); args.push(progressJson); }
       if (failCount != null) { fields.push('fail_count = ?'); args.push(failCount); }

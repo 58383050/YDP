@@ -100,8 +100,8 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
       const info = await stat(path.join(root, relPath)).catch(ignoreMissingEntry);
       if (!info?.isFile()) continue;
       const stamp = `${info.dev}:${info.ino}:${info.size}:${info.mtimeMs}:${info.ctimeMs}`;
-      const indexed = startup && before?.owned && before.present && before.contentKey &&
-        (before.stamp == null || before.stamp === stamp);
+      const registered = startup && before?.owned && before.present && before.contentKey;
+      const indexed = registered && (before.stamp == null || before.stamp === stamp);
       if (indexed && before.stamp == null) stamps.push({ id: before.id, contentKey: before.contentKey, stamp });
       if (indexed && !deferred) continue;
       const verify = async () => {
@@ -109,7 +109,7 @@ export function createScanner({ repo, identityRepo, pathConfig, removal, fsOps =
         if (key !== undefined) result.updated.push(relPath);
         return key;
       };
-      if (indexed) deferred.set(relPath, verify);
+      if (registered && deferred) deferred.set(relPath, { verify, changed: !indexed });
       else await verify();
     }
     assertRoot();

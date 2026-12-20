@@ -9,6 +9,7 @@ import { createDefaultSources } from '../misc-search/sources.js';
 import { createAdvance } from '../misc-search/advance.js';
 import { createImageReader, absoluteImagePath } from '../misc-search/image-bytes.js';
 import { badRequest, notFound } from '../errors.js';
+import { applyNotFoundMoves } from '../misc-search/not-found-move.js';
 
 function requireBatchId(value) {
   if (!Number.isInteger(value) || value <= 0) throw badRequest('invalid_batch_id');
@@ -39,6 +40,18 @@ export function createMiscSearchDomain({ db, identityRepo, sources = createDefau
     saveUndecided: (payload) => repository.saveUndecided(payload),
     resetForNewContent: (payload) => repository.resetForNewContent(payload),
     countsOf: (batchId) => repository.countByStatus(batchId),
+    onNoMatch: ({ batch, image }) => {
+      const [move] = applyNotFoundMoves({
+        rootPath: batch.rootPath,
+        moves: [{ imageId: image.imageId, from: image.relPath, to: `not found/${image.relPath}` }],
+      });
+      if (move?.moved) repository.updateRelPath({
+        batchId: batch.id,
+        imageId: image.imageId,
+        relPath: move.to,
+        sessionGeneration: batch.sessionGeneration,
+      });
+    },
   });
 
   const requireOpen = (batchId) => repository.requireOpenBatch(requireBatchId(batchId));

@@ -33,7 +33,10 @@ test('549 mixed local folder imports y1/y2/y3 from ordered work tags and reuses 
   const discovered = [];
   importer = createCreditImport({ db:env.db, repo:env.repo, library:env.services, clientFor:env.clientFor,
     assignOwner() {}, publish() {}, discoverArtist: id => discovered.push(id) });
+  env.startup.register();
   await env.run(studio);
+  await Promise.all(env.wakeups);
+  assert.deepEqual(env.fetched.sort(), [['Y','201'],['Y','202'],['Y','203']]);
   assert.equal(discovered.length, 3);
   for (const [index, name] of names.entries()) {
     const owner = env.services.repo.findFolderByRelPath(name).artist_id;

@@ -20,6 +20,7 @@ test('648 重启恢复筛选模式与白名单按键值校验', () => {
   assert.deepEqual([...WATERFALL_PREF_KEYS].sort(), [
     'hd_preview_cache_max_bytes',
     'managed_backup_keep_daily',
+    'misc_search_root',
     'waterfall_anchor',
     'waterfall_blacklist',
     'waterfall_columns',
@@ -28,6 +29,7 @@ test('648 重启恢复筛选模式与白名单按键值校验', () => {
     'waterfall_justified_base_width',
     'waterfall_masonry_layout',
     'waterfall_preload_num',
+    'waterfall_resolution_filter',
     'waterfall_show_reso',
     'waterfall_strict',
     'waterfall_theme',

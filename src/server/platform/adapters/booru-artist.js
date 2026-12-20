@@ -16,3 +16,10 @@ export function artistLookup({ body, outcome }, name) {
     ...(rows?.length === 0 && { emptyListing: true }),
   };
 }
+
+export function artistById(res, id) {
+  if (!res.ok) return res;
+  const rows = Array.isArray(res.body) ? res.body : [res.body];
+  const matches = rows.filter(row => String(row?.id) === id && typeof row.name === 'string' && row.name.trim());
+  return matches.length === 1 ? { ok: true, name: matches[0].name } : { ok: false, outcome: 'identity_mismatch' };
+}

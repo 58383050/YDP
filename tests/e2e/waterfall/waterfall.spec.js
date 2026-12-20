@@ -41,6 +41,16 @@ function countMatches(hay, words) {
   return words.filter((w) => lower.includes(w.toLowerCase())).length;
 }
 
+async function scanWaterfallContent(page) {
+  return page.locator('[data-testid="waterfall-page"]').evaluate((root) => {
+    const ids = [...root.querySelectorAll('[data-testid]')].map((el) => el.getAttribute('data-testid'));
+    const interactives = [...root.querySelectorAll('button, a, input, select, [role="button"]')].map(
+      (el) => `${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('placeholder') ?? ''} ${el.getAttribute('title') ?? ''} ${el.textContent ?? ''}`,
+    );
+    return `${root.innerText}\n${ids.join('|')}\n${interactives.join('|')}`;
+  });
+}
+
 async function openHome(page, seedOptions) {
   ids = await seedWaterfall(env, seedOptions);
   await page.goto(env.baseUrl);
@@ -51,7 +61,7 @@ async function openHome(page, seedOptions) {
 
 test('2 无新增搜索模块', async ({ page }) => {
   await openHome(page);
-  const hay = await scanPage(page);
+  const hay = await scanWaterfallContent(page);
   expect(countMatches(hay, ['搜索', 'search', '作品id', '标签搜索'])).toBe(0);
   // B05 M3：顶栏页码框是页码输入（seq 111），搜索判定只看瀑布流内容区。
   const inputs = await page.locator('[data-testid="waterfall-page"] input, [data-testid="waterfall-page"] [role="searchbox"]').count();

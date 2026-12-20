@@ -19,6 +19,8 @@ test('1030 tags 参数链端到端：card→service→admission→task 目标路
     }),
     transfer: async () => ({ bytes: Buffer.from('1030-tags-chain-bytes') }),
   });
+  f.db.exec("INSERT OR IGNORE INTO artist(id,status) VALUES(1,'confirmed')");
+  f.library.repo.upsertFolder({ artistId: 1, relPath: '画师甲' });
   const crawlRepo = createCrawlRepository(f.db);
   const round = crawlRepo.createRound({
     batchId: '1030-tags-chain', kind: 'incremental', startedAt: 1700000000000,
@@ -28,20 +30,20 @@ test('1030 tags 参数链端到端：card→service→admission→task 目标路
   );
   f.db.prepare(
     'INSERT INTO work_source (work_id, source, source_pid, status, posted_at) VALUES (?, ?, ?, ?, ?)',
-  ).run(workId, 'P', '1063243', 'available', 1700000000000);
+  ).run(workId, 'Y', '1063243', 'available', 1700000000000);
   f.db.prepare(
     'INSERT INTO work_version (work_id, source, source_pid, resolution, content_key, page_key, page_basis, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-  ).run(workId, 'P', '1063243', '2000x1000', null, 'p0', 'pages_response', 1700000000000);
+  ).run(workId, 'Y', '1063243', '2000x1000', null, null, null, 1700000000000);
   crawlRepo.recordWork({
-    roundId: round.id, source: 'P', workId, artistId: 1,
+    roundId: round.id, source: 'Y', workId, artistId: 1,
     releaseState: 'candidate', now: 1700000000000,
   });
 
-  const result = await f.service.requestCard({ workId, pageKey: 'p0' });
+  const result = await f.service.requestCard({ workId, pageKey: null });
   assert.equal(result.created, true, 'Y 站 tags 卡片应建任务');
   assert.equal(
     result.task.target_rel_path,
-    '画师甲/yande.re 1063243 画师甲 banana_oekaki blue_archive halo utazumi_sakurako wet.png',
+    '画师甲/yande.re 1063243 banana_oekaki blue_archive halo utazumi_sakurako wet 画师甲.png',
     '目标路径须含完整标签表',
   );
 });

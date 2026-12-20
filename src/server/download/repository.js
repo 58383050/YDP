@@ -250,6 +250,16 @@ export function createDownloadRepository(db, publish = () => {}) {
       if (changes > 0) publish({ kind: 'artist-aborted' });
       return changes;
     },
+    abortTask(id, now) {
+      const { changes } = run(
+        `UPDATE download_task SET status = 'aborted', updated_at = ?
+          WHERE id = ? AND status IN ${ACTIVE}`,
+        now,
+        id,
+      );
+      if (changes > 0) publish({ kind: 'task-aborted', taskId: id });
+      return changes > 0;
+    },
     // 来源暂不可达时保留的显式点击（029）；page_key 空串＝单页卡；revision 单调递增且释放后不复位。
     holdDeferred({ workId, pageKey, tier, angle, force = false, offline = false }) {
       if (offline) offlineWaits.add(waitKey(workId, pageKey));

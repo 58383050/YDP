@@ -15,12 +15,13 @@ import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createSocietyServices } from '../../../src/server/identity/societies.js';
 import { createLibraryRoutes, createLibraryServices } from '../../../src/server/library/routes.js';
+import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
 import { notificationFeed } from '../../../src/server/notifications/routes.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, IDENTITY_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
@@ -54,7 +55,7 @@ const STATIC_ROOT = path.resolve(
   process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl } = {}) {
+export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, identityEvents = false } = {}) {
   const clock = () => now;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-wf-e2e-'));
   const db = openDatabase(path.join(dir, 'e2e.db'));
@@ -110,8 +111,15 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
     ...createLibraryRoutes({ services: library }),
     ...migration.routes,
-    notificationFeed(() => []),
-    ...createIdentityRoutes({ repo: identityRepo }),
+    ...(identityEvents ? createNotificationWiring({
+      db, repo: identityRepo, crawlRepo, clock,
+      review: { listView: () => ({ items: [] }), sourceHref: () => null },
+      faultNotices: () => [],
+    }) : [notificationFeed(() => [])]),
+    ...createIdentityRoutes({
+      repo: identityRepo,
+      publish: identityEvents ? detail => stream.publish(IDENTITY_CHANGED, detail) : undefined,
+    }),
     ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
     ...createPanelRoutes({
       repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo),

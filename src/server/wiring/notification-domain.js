@@ -5,7 +5,7 @@ import { createNotificationRoutes } from '../notifications/routes.js';
 import { createSnoozeRepository } from '../notifications/repository.js';
 import { buildCards } from '../notifications/cards.js';
 import { MAIN_SOURCE_KEYS } from '../crawl/source-order.js';
-import { candidateView, createCandidateReads } from '../identity/candidate-reads.js';
+import { createCandidateReads } from '../identity/candidate-reads.js';
 import { createLoginLapses, platformFactsFile } from './login-facts.js';
 
 export function createNotificationWiring({
@@ -23,6 +23,7 @@ export function createNotificationWiring({
 }) {
   const library = createLibraryRepository(db);
   const artistNameOf = (id) => artistDisplayName(repo, id) ?? library.getFolder(id)?.rel_path ?? null;
+  const pendingArchiveNameOf = (id) => repo.listNames(id).findLast((row) => row.source === 'manual')?.name ?? artistNameOf(id);
   const pendingArchives = () => repo.listAllAccounts('pending_archive');
   const candidates = createCandidateReads(db);
   // 账号解绑不清故障记录：账号已不存在的故障没有可处理对象。
@@ -60,8 +61,9 @@ export function createNotificationWiring({
     platforms: MAIN_SOURCE_KEYS,
     artistOf: (artistId) => repo.getArtist(artistId),
     artistNameOf,
+    pendingArchiveNameOf,
     accountsOf: (artistId) => repo.listAccounts(artistId),
-    candidateOf: (candidateId) => candidateView(repo.getCandidate(candidateId)),
+    candidateOf: (candidateId) => repo.getCandidate(candidateId),
     sourceHref: review.sourceHref,
     clock,
     publish,

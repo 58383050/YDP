@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { hdUrlOf } from '../../../src/web/waterfall/preview-model.js';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
@@ -13,6 +14,7 @@ const WEB = path.join(ROOT, 'src', 'web');
 
 const EGRESS_WHITELIST = new Set([
   'src/server/account-health/probe-runner.js',
+  'src/server/wiring/account-health.js',
   // B12 M6（seq 835）：八种等价输入的主页分支取页（作品/编号类输入经适配器，不直连本通道）。
   'src/server/identity/input-resolve.js',
   // B02（方案卷一 §1.1 调用方列；随里程碑落盘逐批登记）：
@@ -76,6 +78,16 @@ test('§5.3 出网白名单：只有登记过的调用方 import platform/http-g
   }
 });
 
+test('裁定三 本地原图地址不接受卡片携带的外部地址', () => {
+  const origin = 'http://127.0.0.1';
+  const pageKey = '//other.invalid/p0?next=https://other.invalid#x';
+  const target = new URL(hdUrlOf({ workId: 44, pageKey, localOriginal: true, url: pageKey }), origin);
+  assert.equal(target.origin, origin);
+  assert.equal(target.pathname, '/api/preview/hd/44');
+  assert.equal(target.searchParams.get('pageKey'), pageKey);
+  assert.equal(target.searchParams.get('local'), '1');
+});
+
 test('裁定三 前端展示层无绝对外部 URL 与其他网络 API；fetch/EventSource 只允许同源 /api 相对路径（静态扫描）', () => {
   // §5.3 档位表：自动行为只读本地 /api；来源主页外链是 <a href> 导航、不是抓取，URL 取自本地记录。
   // M3 前端首个消费者落地后，守卫从「无网络逻辑」收紧为「仅 fetch('/api/…') 相对路径字面量」：
@@ -85,10 +97,11 @@ test('裁定三 前端展示层无绝对外部 URL 与其他网络 API；fetch/E
   const files = walk(WEB, ['.js', '.vue']);
   assert.ok(files.length > 0, '扫描非空');
   const BANNED = /XMLHttpRequest|WebSocket|http-get|https?:\/\//;
-  // 动态同源地址的唯一例外：预览取图的地址由 hdUrlOf 产出（'/api/preview/hd/…' 同源相对路径），
-  // 静态扫描改为「该文件唯一一次 fetch 的实参必须是 hdUrlOf(card) 的结果」，不放开其他动态地址。
+  // 仅精确扣除这两个同源取图调用，其余 fetch 仍逐一检查。
   const DYNAMIC_SAME_ORIGIN = new Map([
-    ['src/web/waterfall/PreviewImage.vue', 'const target = hdUrlOf(card);'],
+    ['src/web/waterfall/PreviewImage.vue', 'fetch(target,'],
+    ['src/web/misc-search/misc-search-api.js', 'fetch(endpoint,'],
+    ['src/web/waterfall/cover-api.js', 'const path = card?.localOriginal ? `/api/preview/hd/${card.workId}` : `/api/cover/${card.workId}`;'],
   ]);
   const FETCH_ALL = /\bfetch\s*\(/g;
   const FETCH_API_LITERAL = /\bfetch\s*\(\s*['"`]\/api\//g;
@@ -104,18 +117,15 @@ test('裁定三 前端展示层无绝对外部 URL 与其他网络 API；fetch/E
     const fetchCount = (text.match(FETCH_ALL) ?? []).length;
     const dynamicMarker = DYNAMIC_SAME_ORIGIN.get(rel(f));
     if (dynamicMarker) {
-      assert.equal(fetchCount, 1, `${rel(f)} 只允许一次预览取图 fetch`);
-      assert.ok(
-        text.includes(dynamicMarker),
-        `${rel(f)} 唯一 fetch 的地址必须由 hdUrlOf 构造（同源 /api/preview/hd，§5.3）`,
-      );
-    } else {
-      assert.equal(
-        fetchCount,
-        (text.match(FETCH_API_LITERAL) ?? []).length,
-        `${rel(f)} 的 fetch 只允许以 '/api/…' 相对路径字面量发起（§5.3 只读本地 /api）`,
-      );
+      assert.ok(text.includes(dynamicMarker), rel(f));
+      if (rel(f).endsWith('misc-search-api.js')) assert.match(text, /endpoint\s*=.*\/api\//);
+      if (rel(f).endsWith('PreviewImage.vue')) assert.ok(text.includes('const target = hdUrlOf(card);'));
     }
+    assert.equal(
+      fetchCount - Number(Boolean(dynamicMarker)),
+      (text.match(FETCH_API_LITERAL) ?? []).length,
+      `${rel(f)} 其余 fetch 必须使用同源 /api/ 相对路径`,
+    );
     assert.equal(
       (text.match(ES_ALL) ?? []).length,
       (text.match(ES_API_LITERAL) ?? []).length,

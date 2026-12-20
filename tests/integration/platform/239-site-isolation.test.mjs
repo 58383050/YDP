@@ -42,7 +42,9 @@ test('821 共享 7897 的 R34 与 G 分别计槽和冷却', async context => {
   await Promise.all([...active, first]);
   const waiting = start('R34');
   const second = start('G');
-  context.mock.timers.tick(100);
+  context.mock.timers.tick(299);
+  assert.deepEqual(started, [['G', 7897]]);
+  context.mock.timers.tick(1);
   assert.deepEqual(started, [['G', 7897], ['G', 7897]]);
   context.mock.timers.tick(7000);
   await Promise.all([waiting, second]);

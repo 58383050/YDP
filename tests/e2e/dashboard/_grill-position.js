@@ -8,7 +8,8 @@ export async function openLongHistory(page) {
   await page.getByTestId('task-history-page-2').click();
   for (const id of [80, 79, 78]) await page.getByTestId('task-history-head-' + id).click();
   const right = page.getByTestId('task-detail-scroll');
-  const y = await right.evaluate(el => { el.scrollTop = 650; return el.scrollTop; });
-  expect(y).toBeGreaterThan(300);
-  return { right, y };
+  const y = await right.evaluate((el) => { el.scrollTop = 650; });
+  const actualY = await right.evaluate((el) => el.scrollTop);
+  expect(actualY).toBeGreaterThan(300);
+  return { right, y: actualY };
 }

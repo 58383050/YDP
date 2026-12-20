@@ -16,7 +16,7 @@ import { pageIndexOf } from '../platform/page-key.js';
 // 正式下载准入的唯一实现：站点、扩展名、文件名与目标路径。卡片链与实例验收共用，
 // 验收能通过的下载 URL 必然也能被正式链命名与落盘。
 export function downloadPlanOf({
-  url, source = null, sourcePid, artistName, tags = [], pageIndex = 0, tier = null, folder = null, extension, galleryName,
+  url, source = null, sourcePid, artistName, tags = [], tagTypes = {}, pageIndex = 0, tier = null, folder = null, extension, galleryName,
 }) {
   const site = (source ?? downloadSourceOf(url))?.toLowerCase() ?? null;
   const ext = extension ?? extensionOfUrl(url);
@@ -29,6 +29,7 @@ export function downloadPlanOf({
     pageIndex,
     artistName,
     tags,
+    tagTypes,
     ext,
   });
   if (fileName == null) throw badRequest('card_source_unknown');
@@ -139,13 +140,12 @@ export function createDownloadUnitService({
   }
 
   // 726/GM-207：目标路径的归属在准入后一次定下，任务行只存这一个路径，落盘方只按它写。
-  // [选择] 显式重下沿用同页已有路径。改档另存会留下两份图片，普通下载仍按占用事实避让。
   // 708 显式点击入口：请求体只带卡片身份（workId/pageKey/tier/angle）时，
   // 由注入的 resolveCard 定位作品并解析 url；命名与准入同源（downloadFileName）。
-  async function resolveCardUnit(card, snapshotVersionId = null) {
-    const resolved = await resolveCard(card);
+  async function resolveCardUnit(card, snapshotVersionId, isCurrent) {
+    const resolved = await resolveCard(card, isCurrent);
     if (!resolved) throw badRequest('card_source_unavailable');
-    if (resolved.deferred) return resolved;
+    if (resolved.deferred || resolved.localComplete) return resolved;
     // 单页卡（pageKey 缺省）沿用页 0 口径；具名页由 page-key 唯一解释。
     const pageIndex = pageIndexOf(card.pageKey) ?? 0;
     const artistFolder = libraryRepo.getFolder(resolved.artistId)?.rel_path;
@@ -157,9 +157,10 @@ export function createDownloadUnitService({
       artistName: resolved.galleryName && artistFolder ? path.basename(artistFolder) : resolved.artistName,
       galleryName: resolved.galleryName,
       tags: resolved.tags ?? [],
+      tagTypes: resolved.tagTypes ?? {},
       pageIndex,
       tier: card.tier,
-      folder: archiveFolderOf(card) ?? artistFolder,
+      folder: resolved.credited ? artistFolder : archiveFolderOf(card) ?? artistFolder,
     });
     const versionId = resolved.versionId ?? snapshotVersionId ?? versionIdOf({
       workId: card.workId,
@@ -185,6 +186,7 @@ export function createDownloadUnitService({
       angle,
       tier: hasNumTier ? card.tier : null,
       tags: resolved.tags ?? [],
+       tagTypes: resolved.tagTypes ?? {},
       contentKey: resolved.contentKey,
       versionId,
       originalSize: resolved.originalSize,
@@ -193,6 +195,7 @@ export function createDownloadUnitService({
   }
 
   function request(unitInput) {
+    if (unitInput.localComplete) return { accepted: true, created: false, reason: 'local_complete' };
     const unit = validate(unitInput);
     const version = selectDownloadVersion({
       // 原位重下保留原图，不选取可能变更扩展名和回落路径的有损替代版。
@@ -258,7 +261,7 @@ export function createDownloadUnitService({
       pageKey: card.pageKey,
     });
     try {
-      const unit = await resolveCardUnit(card, snapshot);
+      const unit = await resolveCardUnit(card, snapshot, isValidTurn);
       if (!isValidTurn()) return onSuperseded();
       if (unit.deferred) return holdClick(card, unit.offline);
       const result = request(unit);

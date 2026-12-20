@@ -11,7 +11,7 @@
     @click.self="$emit('backdrop')"
   >
     <div v-if="!objectUrl" class="img_detail_loading">
-      <img v-if="cover" :src="cover" class="preview-cover" :style="imageStyle" alt="" data-testid="preview-cover" />
+      <img v-if="cover && !failed" :src="cover" class="preview-cover" :style="imageStyle" alt="" data-testid="preview-cover" />
       <div v-else class="img_detail_loading_box" data-testid="preview-placeholder"></div>
     </div>
     <img
@@ -42,7 +42,7 @@ export default {
     zoomed: { type: Boolean, default: false },
   },
   data() {
-    return { objectUrl: null, offsetX: 0, offsetY: 0, drag: null, reqSeq: 0 };
+    return { objectUrl: null, failed: false, offsetX: 0, offsetY: 0, drag: null, reqSeq: 0 };
   },
   computed: {
     cover() {
@@ -95,6 +95,7 @@ export default {
     // 失败代从未发布 objectUrl，占位保持、不挂破图（S-07）。
     fail(token, reason) {
       if (!this.isCurrent(token)) return;
+      this.failed = true;
       this.$emit('error', reason);
     },
     // 浏览器解码判定（S-07）：同一 blob 的临时 URL 先交浏览器解码，失败即抛；
@@ -109,6 +110,7 @@ export default {
     // HTTP 200 也不等于可解码，发布前须过浏览器解码判定（S-07）。
     async load() {
       this.release();
+      this.failed = false;
       this.resetOffset();
       const card = this.card; // 本次请求所针对的卡（地址构造入参）
       const token = ++this.reqSeq; // 本次请求领取的代号（切卡/关闭即作废）

@@ -43,13 +43,13 @@ test('835 八种等价输入各自解析到画师身份（作品 PID 不再被�
   assert.deepEqual(repo.listAllAccounts(), [], '无目标画师时不写绑定');
 });
 
-test('835 同一画师的多种等价输入重复提交只落一条自动绑定', async (t) => {
+test('835 同一画师的多种等价输入重复提交只落一条手动绑定', async (t) => {
   const { base, platform, repo } = await identifyApp(t);
   const artistId = registerArtist(repo);
 
   const byPid = await post(base, { pid: '555', artistId });
   assert.equal(byPid.body.candidates[0].skipped, false);
-  assert.equal(byPid.body.candidates[0].account.binding_origin, 'auto');
+  assert.equal(byPid.body.candidates[0].account.binding_origin, 'manual');
 
   for (const body of [{ uid: '9001' }, { url: 'https://www.pixiv.net/artworks/555' }, { url: `${platform.origin}/profile/P/9001` }]) {
     const again = await post(base, { ...body, artistId });

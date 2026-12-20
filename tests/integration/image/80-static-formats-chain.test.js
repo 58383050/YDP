@@ -369,8 +369,13 @@ test('80 唯一格式权威收敛：preview/download/restore/cover/similarity �
 test('80 图像准入分类与解码结果各只有一处表示', async () => {
   const formatSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/image/format.js'), 'utf8');
   assert.equal((formatSrc.match(/function classifyImageSource/g) ?? []).length, 1, '准入分类唯一实现');
-  assert.match(formatSrc, /classifyImageSource\(bufferSource\(buf\)\)/, '缓冲入口消费同一分类');
-  assert.match(formatSrc, /withFileSource\(filePath, classifyImageSource\)/, '文件入口消费同一分类');
+  // 完整读取必须把 full 传到同一分类入口：缓冲入口供正式下载完整校验，文件入口固定完整读取。
+  assert.match(formatSrc, /classifyImageSource\(bufferSource\(buf\),\s*full\)/, '缓冲入口消费同一分类并传完整读取意图');
+  assert.match(
+    formatSrc,
+    /withFileSource\(filePath,\s*src\s*=>\s*classifyImageSource\(src,\s*true\)\)/,
+    '文件入口消费同一分类并按完整文件读取',
+  );
   assert.equal(/function classifySource\b/.test(formatSrc), false, '文件入口不得另定义一套动图/非图取舍');
 
   const coverSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/cover/fetcher.js'), 'utf8');

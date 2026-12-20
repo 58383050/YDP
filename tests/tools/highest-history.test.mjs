@@ -15,11 +15,11 @@ const runCheck = (args) => spawnSync(process.execPath, ['tools/check-dispatch.mj
   encoding: 'utf8',
 });
 
-test('highest: 现行五项动态抽取仍为 11 行且带首尾标记', () => {
+test('highest: 现行五项动态抽取来自精简 AGENTS.md', () => {
   const lines = requiredLines();
-  assert.equal(lines.length, 11);
+  assert.equal(lines.length, 5);
   assert.ok(lines[0].startsWith('1. **功能完整**'));
-  assert.ok(lines[lines.length - 1].startsWith('功能完整与第 2—5 项并列'));
+  assert.ok(lines.every((line, index) => line.startsWith(`${index + 1}. **`)));
   const head = dispatchHead();
   assert.ok(head.startsWith('判据 = 项目最高要求（五项原文照抄，源 `AGENTS.md`「最高要求」）：'));
   for (const l of lines) assert.ok(head.includes(l));
@@ -39,11 +39,11 @@ test('highest: 历史复验只读指定归档旧原文，且与现行头不同',
 test('highest CLI: 旧头默认 FAIL，显式 --history 才复验通过', () => {
   const cur = runCheck([CURRENT_DISPATCH]);
   assert.equal(cur.status, 0, cur.stdout + cur.stderr);
-  assert.match(cur.stdout, /OK .*\(11 lines\)/);
+  assert.match(cur.stdout, /OK .*\(5 lines\)/);
 
   const oldDefault = runCheck([OLD_DISPATCH]);
   assert.equal(oldDefault.status, 1, oldDefault.stdout + oldDefault.stderr);
-  assert.match(oldDefault.stdout, /FAIL .*missing \d+\/11/);
+  assert.match(oldDefault.stdout, /FAIL .*missing \d+\/5/);
 
   const oldHistory = runCheck(['--history', OLD_DISPATCH]);
   assert.equal(oldHistory.status, 0, oldHistory.stdout + oldHistory.stderr);

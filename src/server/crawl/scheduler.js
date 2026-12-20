@@ -53,9 +53,16 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
     // 判定本体即上方 tierFor，单一实现）。
 
     // 619：抓取任务正在进行时连续触发不重复创建相同任务——该画师存在进行中任务即返回既有行。
-    ensureTask({ roundId, artistId, scope }) {
+    ensureTask({ roundId, artistId, scope, firstOnly = false }) {
       const active = repository.findActiveTaskByArtist(artistId, roundId);
-      if (active) return { task: active, created: false };
+      if (active) {
+        if (scope !== 'full_history' || active.scope === scope) return { task: active, created: false };
+        const patch = { scope };
+        if (firstOnly && active.status === 'queued' && !active.progress_json) {
+          patch.progressJson = JSON.stringify({ firstOnly });
+        }
+        return { task: repository.updateTask(active.id, patch), created: false };
+      }
       const task = repository.createTask({
         roundId,
         artistId,
@@ -63,7 +70,8 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
         scope,
         now: clock(),
       });
-      return { task, created: true };
+      const queued = firstOnly ? repository.updateTask(task.id, { progressJson: JSON.stringify({ firstOnly }) }) : task;
+      return { task: queued, created: true };
     },
 
     // 取下一个可执行任务：候选集合＝queued＋yielding，档位升序、同档按 id 升序（FIFO，
@@ -101,11 +109,17 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
 
     // D019-3 插队点＝作品（图片）步进边界：存在更高档排队任务时，当前任务落 yielding
     // （进度由 engine 在边界先行持久化），返回 true 表示本轮到此让位。
-    atBoundary(task, { competes = () => true, defer = false } = {}) {
+    atBoundary(task, {
+      competes = () => true, defer = false, queuedRows = null, cachedResult = undefined,
+    } = {}) {
       if (task.tier === 1) return false;
+      if (cachedResult !== undefined) {
+        if (cachedResult && !defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
+        return cachedResult;
+      }
       const snapshot = selectionSnapshot?.();
       const selected = snapshot ? id => snapshot.has(id) : isSelected;
-      const higher = repository.queuedPriorities(snapshot, task.tier)
+      const higher = (queuedRows ?? repository.queuedPriorities(snapshot, task.tier))
         .some(row => reTier(row, selected, write => stage('save', write)) < task.tier && competes(row));
       if (!higher) return false;
       if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));

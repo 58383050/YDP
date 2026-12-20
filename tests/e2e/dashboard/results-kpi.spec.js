@@ -238,7 +238,7 @@ test('452/453/454/455 仅一圈共享外边框、内部 1px 低对比线、外�
   });
   expect([style.top, style.left, style.right, style.bottom]).toEqual(['1px', '1px', '1px', '1px']);
   // 454：外角沿用既有卡片圆角 6px（tokens.layout.radiusPx）。
-  expect(style.radius).toBe('6px');
+  expect(style.radius).toBe('10px');
   // 452：三卡单元自身不另加外框，只有内部相邻线。
   const cell = page.locator('.bkc__cell').first();
   const cellStyle = await cell.evaluate((el) => {

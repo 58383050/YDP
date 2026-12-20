@@ -4,6 +4,21 @@
 export function createMiscSearchRoutes({ miscSearch }) {
   return [
     {
+      method: 'GET',
+      path: '/api/misc-search/folder',
+      handler: () => miscSearch.folderStatus(),
+    },
+    {
+      method: 'PUT',
+      path: '/api/misc-search/folder',
+      handler: ({ body }) => ({ root: miscSearch.setFolder(body?.root), ...miscSearch.folderStatus() }),
+    },
+    {
+      method: 'DELETE',
+      path: '/api/misc-search/folder',
+      handler: () => { miscSearch.resetFolder(); return miscSearch.folderStatus(); },
+    },
+    {
       // 批次发现（跨会话恢复）：只读列表，具体回读仍走 /batches/:id。
       method: 'GET',
       path: '/api/misc-search/batches',

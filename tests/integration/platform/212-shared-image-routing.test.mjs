@@ -12,6 +12,8 @@ import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 import { createCoopProjection } from '../../../src/server/identity/coop-credits.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
+import { httpGet } from '../../../src/server/platform/http-get.js';
+import { mockEgress } from '../b12/_identify-harness.js';
 import { createPortPool } from '../../../src/server/platform/port-pool.js';
 
 function setup(context) {
@@ -73,7 +75,8 @@ test('212 Y profiles use live lanes and S uses its own default', async context =
 test('742 ordinary credits skip account enumeration and a cover miss takes one ownership snapshot', async () => {
   let scans = 0, reads = 0;
   const repo = { listSocieties: () => [], listAccounts: () => [{ platform:'Y', catalogTag:'one' }],
-    listAllAccounts() { scans++; return []; } };
+    listAllAccounts() { scans++; return []; },
+    classifiedSources: () => new Set(['Y','D','S','G','R34']) };
   const generator = createCoverGenerator({
     factsOf() {
       reads++;
@@ -175,3 +178,29 @@ for (const stream of [false,true]) {
     await assert.rejects(transfer({source:'Y',stream}),{message:'download_http_429',retryAfterMs:11000});
   });
 }
+
+test('219 P 原图实际发起才落一条 image 观测，不能归到 Ajax', async t => {
+  const { db } = setup(t);
+  const repository = createCrawlRepository(db);
+  const pool = createPortPool({ candidates: () => [7911], recorder: task => observer.taskRecorder(task) });
+  const observer = createPortObserver({ repository, pool, candidates: [7911] });
+  pool.setQualification(7911, {
+    listener: true, cookieAccountUid: 'fixture', cookies: 'fixture',
+    resourceAccess: true, exitHealth: true, isolation: true, cooldownClear: true,
+  });
+  const agent = mockEgress(t);
+  agent.get('https://i.pximg.net').intercept({ path: '/img-original/219_p0.png' }).reply(200, 'bytes');
+  const transfer = createHttpTransfer({
+    pool, accountUidOf: () => 'fixture',
+    get(url, options) {
+      // 仅替换物理出口，保留授槽、请求时钟、HTTP 记录器和端口身份。
+      return httpGet(url, { ...options, egress: { ...options.egress, kind: 'direct' } });
+    },
+  });
+  assert.deepEqual(repository.listPortObservations({ limit: null }), []);
+  const result = await transfer({ source: 'P', url: 'https://i.pximg.net/img-original/219_p0.png' });
+  agent.assertNoPendingInterceptors();
+  assert.equal(result.bytes.toString(), 'bytes');
+  assert.deepEqual(repository.listPortObservations({ limit: null }).map(({ port, outcome, detail }) =>
+    [port, detail.source, detail.kind, detail.category, outcome]), [[7911, 'P', 'image', 'original', 'ok']]);
+});

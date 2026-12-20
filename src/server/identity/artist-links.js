@@ -3,6 +3,7 @@
 // stay in startup-discovery.js. No link is trusted as a binding by itself.
 import { parseHomepageUrl } from '../platform/profile.js';
 import { workLinkOf } from '../platform/source-url.js';
+import { onlyParticipation } from './candidate-reads.js';
 import { EXACT_FOLDER } from './binding.js';
 import { baseOrder } from '../platform/priority.js';
 
@@ -158,7 +159,7 @@ export function artistRecords(repo, artistId, sites = ['Y', 'D']) {
   }
   const pendingByPlatform = new Map();
   for (const candidate of repo.listArtistCandidates(artistId)) {
-    if (candidate.status !== 'pending') continue;
+    if (candidate.status !== 'pending' || onlyParticipation(candidate.evidence)) continue;
     // 纯同名线索不能在下一轮升级成可供 P 自动绑定的画师记录。
     if (candidate.evidence.every(e => ['folder_name', 'catalog_tag'].includes(e.kind))) continue;
     if (bound.has(candidate.platform)) continue;

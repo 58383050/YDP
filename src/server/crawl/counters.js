@@ -43,7 +43,7 @@ export function createCounters({ repository, settlement }) {
     return sources;
   }
 
-  function metricsFor(works, round, priorIds) {
+  function metricsFor(works, round, priorIds, context = null) {
     // per-source：检查＝本轮登记行去重；保留＝减先前已登记。
     const bySource = new Map();
     for (const w of works) {
@@ -104,7 +104,7 @@ export function createCounters({ repository, settlement }) {
     // 本身不单列——G-CAND-217/D013 禁止在来源成果区新增「总页数未知作品数」这类汇总指标。
     const unverifiableSources = new Set();
     for (const [workId, rows] of byWork) {
-      const facts = settlement.workFacts(rows, round);
+      const facts = settlement.workFacts(rows, round, context);
       const workSources = new Set(rows.map((r) => r.source));
       if (!facts.totalKnown) {
         unknown.push({ workId, what: 'pages', reason: 'pending_or_unverified' });
@@ -174,7 +174,7 @@ export function createCounters({ repository, settlement }) {
       const scopedWorks = (rows) => (artistId == null ? rows : rows.filter((w) => w.artist_id === artistId));
       const settled = scopedWorks(repository.listSettledWorks(roundId));
       const priorIds = new Set(repository.listPriorRecordedKeys(roundId).map((k) => k.work_id));
-      const { sources } = metricsFor(settled, round, priorIds);
+      const { sources } = metricsFor(settled, round, priorIds, settlement.contextForRound(roundId));
       const pendingBySource = {};
       const settledRowIds = new Set(settled.map((r) => r.id));
       for (const w of scopedWorks(repository.listWorksByRound(roundId))) {
@@ -202,7 +202,8 @@ export function createCounters({ repository, settlement }) {
       const allWorks = repository.listWorksByRound(roundId);
       const priorIds = new Set(repository.listPriorRecordedKeys(roundId).map((k) => k.work_id));
       const works = artistId == null ? allWorks : allWorks.filter((w) => w.artist_id === artistId);
-      const { sources, workCounts, newPageTotal, unknown } = metricsFor(works, round, priorIds);
+      const context = settlement.contextForRound(roundId);
+      const { sources, workCounts, newPageTotal, unknown } = metricsFor(works, round, priorIds, context);
       const artists = {};
       // 只有轮终落库需要全体切片，单任务读面只消费目标画师统计。
       if (artistId == null) {
@@ -215,7 +216,7 @@ export function createCounters({ repository, settlement }) {
           if (!byArtist.has(task.artist_id)) byArtist.set(task.artist_id, []);
         }
         for (const [id, rows] of byArtist) {
-          const slice = metricsFor(rows, round, priorIds);
+          const slice = metricsFor(rows, round, priorIds, context);
           artists[id] = {
             sources: withValidDetail(slice.sources, [roundId], id),
             workCounts: slice.workCounts,

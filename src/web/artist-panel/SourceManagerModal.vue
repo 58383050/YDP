@@ -239,7 +239,7 @@ export default {
         (body) => {
           if (body === null) return;
           this.form = { platform: this.form.platform, accountUid: '', displayName: '' };
-          this.$emit('added', { artistId: this.artistId, name: this.artistName });
+          this.$emit('added', { artistId: this.artistId, name: body.account?.display_name || body.account?.displayName || this.artistName });
         },
       );
     },

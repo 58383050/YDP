@@ -20,6 +20,21 @@ export function danbooruArtistNames(artistTag) {
   return [...new Set(String(artistTag ?? '').match(/\S+/g))];
 }
 
+export function danbooruCredits(work) {
+  if (work.tags && work.tagTypes) return { tags: work.tags, types: work.tagTypes };
+  const tags = danbooruArtistNames(work.artistTag);
+  return { tags, types: Object.fromEntries(tags.map(tag => [tag, 'artist'])) };
+}
+
+export async function readCredits(client, source, id, egress) {
+  if (!client) return;
+  const options = { verifyId: true, egress };
+  const result = source === 'D' ? await client.fetchPost(id, options) : await client.fetchPostTags({ id, ...options });
+  if (!result.ok) return result;
+  const facts = source === 'D' ? danbooruCredits(result.work) : { tags: result.orderedTags, types: result.tags };
+  return { ok: true, ...facts, origin: result.work.originUrl };
+}
+
 export async function resolveWorkArtist({ source, workId, clientFor, egress, observations }) {
   const client = clientFor?.(source);
   if (!client) return failed();

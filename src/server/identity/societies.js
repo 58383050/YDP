@@ -2,17 +2,26 @@
 // 表写经 identity/repository.js（identity 域表唯一写者纪律不变）；本文件不做绑定判定，
 // 不授予合并/拆分画师权限（472(4)：单项线索不自动视为同一身份或成员资格）。
 import { badRequest } from '../errors.js';
+import { creditIndex } from './coop-credits.js';
 
 // 472(2)：五类单项线索（同名、同别名、相似头像、同标签、署名、同账号出现）只是证据素材，
 // 不构成自动建档/自动关联路径。站点明确给出的社团标签类型只证明社团身份，不证明成员资格。
 export const RELATION_KINDS = Object.freeze(['verified_member', 'collaboration']); // 477(1)：仅两类
 
 const SITE_CIRCLE = 'site_circle';
+const SOCIETY_NAME = 'society';
 const workKey = ({ source, sourcePid }) => source + ':' + sourcePid;
 
-// 同名的有效名称与目录必须指向同一位本地画师，不能拿社团主键操作画师。
-function localArtistId(matches) {
-  return matches?.length === 1 ? matches[0].artist_id : null;
+// 目录需要本地 artist_id。用名称出处区分社团建档和同名个人，不推断账号或成员。
+export function createSocietyOwner(repo, name) {
+  const artistId = repo.createArtist({ selected: true });
+  repo.setCurrentName(artistId, name, SOCIETY_NAME);
+  return artistId;
+}
+
+export function isSocietyOwner(repo, artistId, name) {
+  return repo.listNames(artistId).some(row => row.source === SOCIETY_NAME && !row.is_falsified
+    && (name === undefined || row.name === name));
 }
 
 // 与展示用的最高优先级标签分开。证据使用站点作品号，备份导入重排本地 ID 后仍有效。
@@ -21,7 +30,6 @@ function recordSiteCircles(repo, record) {
   if (!tagTypes) return;
   for (const name of tags) {
     if (tagTypes[name] !== 'circle' || !name.trim()) continue;
-    if (localArtistId(repo.localArtistsNamed([name]).get(name)) === null) continue;
     const key = workKey(record);
     if (repo.hasEvent(SITE_CIRCLE, name, key)) continue;
     if (!repo.listSocieties({ status: 'confirmed' }).some(s => s.name === name)) {
@@ -33,10 +41,11 @@ function recordSiteCircles(repo, record) {
 
 export function siteWorksOfSociety(repo, societyId) {
   const society = repo.getSociety(societyId);
-  const keys = new Set(society && appearsInPanel(society)
-    ? repo.listEvents(SITE_CIRCLE).filter(e => e.subject === society.name).map(e => e.detail)
-    : []);
-  return sources => sources.some(source => keys.has(workKey(source)));
+  if (!society || !appearsInPanel(society)) return () => false;
+  const keys = new Set(repo.listEvents(SITE_CIRCLE).filter(e => e.subject === society.name).map(e => e.detail));
+  const credits = creditIndex(repo);
+  return (sources, tags) => sources.some(source => keys.has(workKey(source)))
+    || Boolean(tags && credits(tags, tags.source).groups.includes(society.name));
 }
 
 function requireEvidence(evidence) {
@@ -123,8 +132,9 @@ export function listForPanel(repo) {
   if (!societies.length) return rows;
   const matches = repo.localArtistsNamed(societies.map(society => society.name));
   for (const society of societies) {
-    const artistId = localArtistId(matches.get(society.name));
-    if (artistId === null) continue;
+    const local = matches.get(society.name);
+    if (local?.length !== 1) continue;
+    const artistId = local[0].artist_id;
     rows.push({ artistId, id: society.id, type: 'society', name: society.name, sourceUrl: society.sourceUrl });
   }
   return rows;

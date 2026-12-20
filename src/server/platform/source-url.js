@@ -210,8 +210,16 @@ function booruPostFromUrl(u, instance) {
   return null;
 }
 
-// Yande 图片直链：从可信路径取 MD5；工程内没有图片直链反查入口，MD5 只用于识别该形态，
-// 文件名里的数字只作线索（R-10 补充的「反查并核对」留给获授权出网的入口）。
+// 仅交给对应站点核实，图片文件名里的数字不作作品号。
+export function catalogLead(url, instance) {
+  const md5 = yandeMd5FromUrl(url);
+  if (md5) return { source: 'Y', md5 };
+  const y = (instance || isYandeHost(url.hostname)) && /^\/artist\/show\/([1-9]\d*)\/?$/.exec(url.pathname);
+  if (y) return { source: instance || 'Y', artistId: y[1] };
+  const d = isDanbooruHost(url.hostname) && /^\/artists\/([1-9]\d*)\/?$/.exec(url.pathname);
+  return d ? { source: 'D', artistId: d[1] } : null;
+}
+
 function yandeMd5FromUrl(u) {
   if (!isYandeHost(u.hostname)) return null;
   const segments = segmentsOf(u);

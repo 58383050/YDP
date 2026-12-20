@@ -86,25 +86,42 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   assert.equal(backfill.type, 'backfill_completed');
   assert.equal(backfill.total, 21);
 
+  const completed = () => db.prepare(`
+    SELECT t.round_id, t.scope, x.rescan_id FROM crawl_task t
+    LEFT JOIN rescan_execution_round x ON x.round_id = t.round_id
+    WHERE t.artist_id = ? AND t.status = 'done' ORDER BY t.id
+  `).all(artistId);
+  await waitFor(() => completed().length === 1);
+  const [first] = completed();
+  assert.equal(first.scope, 'full_history');
+  assert.equal(first.rescan_id, null);
+  assert.equal(db.prepare("SELECT first_full_done FROM account WHERE artist_id=? AND platform='D' AND account_uid='41'")
+    .get(artistId).first_full_done, 1);
   const queued = await request('POST', '/api/crawl/rescan', { artistId });
   assert.equal(queued.status, 200);
   assert.equal(queued.body.queued, true);
-  await waitFor(() => db.prepare("SELECT id FROM crawl_task WHERE artist_id = ? AND status = 'done'").get(artistId));
-  const work = db.prepare(`
-    SELECT ws.source_pid FROM crawl_work cw
-    JOIN work_source ws ON ws.work_id = cw.work_id AND ws.source = cw.source
-    WHERE cw.artist_id = ? AND cw.source = 'D'
-  `).all(artistId);
-  assert.equal(work.length, 21);
-  assert.ok(work.some(({ source_pid }) => source_pid === '121'));
+  await waitFor(() => completed().length === 2);
+  const [, rescan] = completed();
+  assert.ok(rescan.rescan_id > 0);
+  assert.equal(rescan.scope, 'full_history');
+  assert.notEqual(rescan.round_id, first.round_id);
+  for (const task of [first, rescan]) {
+    const work = db.prepare(`
+      SELECT ws.source_pid FROM crawl_work cw
+      JOIN work_source ws ON ws.work_id = cw.work_id AND ws.source = cw.source
+      WHERE cw.artist_id = ? AND cw.source = 'D' AND cw.round_id = ?
+    `).all(artistId, task.round_id);
+    assert.deepEqual(work.map(row => Number(row.source_pid)).sort((a, b) => b - a), posts.map(p => p.id));
+  }
   const after = (await request('GET', '/api/dashboard/tasks')).body;
-  assert.equal(after.allTasks.length, 1);
-  const catalog = requests.filter((url) => url.pathname === '/artists/41.json' || url.searchParams.get('tags') === 'fixture_artist');
-  assert.deepEqual(catalog.map((url) => [url.pathname, url.searchParams.get('page')]), [
-    ['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122'],
-    ['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122'],
-  ]);
-  t.diagnostic('D exit=7907, tasks 0 → 1 (done), backfill total=21, persisted works=21, oldest PID=121');
+  assert.equal(after.allTasks.length, 2);
+  const catalog = requests.filter(url => url.pathname === '/artists/41.json' || url.searchParams.get('tags') === 'fixture_artist')
+    .map(url => [url.pathname, url.searchParams.get('page')]);
+  const pages = [['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122']];
+  // 绑定补捞与首次全量可交错，显式重扫在两者完成后独立翻页。
+  assert.deepEqual(catalog.slice(0, -3).sort(), [...pages, ...pages].sort());
+  assert.deepEqual(catalog.slice(-3), pages);
+  t.diagnostic('D exit=7907, first full + rescan done, backfill total=21, each round includes PID=121');
 
   const lostArtistId = createIdentityRepository(db).createArtist({ status: 'pending_identity' });
   assert.equal((await request('POST', '/api/accounts', {

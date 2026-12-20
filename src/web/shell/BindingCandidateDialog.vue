@@ -5,7 +5,7 @@
     <template v-if="identity">
       <div v-if="identity.artistId" data-testid="binding-candidate-target">目标画师：<a :href="`#/artist/${identity.artistId}`" target="_blank" rel="noopener noreferrer">{{ identity.artistName }}（#{{ identity.artistId }}）</a></div>
       <div v-if="identity.accountUid" data-testid="binding-candidate-account">
-        疑似账号：<a v-if="profile" :href="profile" target="_blank" rel="noopener noreferrer">{{ accountLabel }}</a><template v-else>{{ accountLabel }}</template>
+        {{ manualSplit ? '手动绑定账号' : '疑似账号' }}：<a v-if="profile" :href="profile" target="_blank" rel="noopener noreferrer">{{ accountLabel }}</a><template v-else>{{ accountLabel }}</template>
       </div>
     </template>
     <div v-if="!candidate && !error" role="status">正在读取关联依据…</div>
@@ -21,13 +21,14 @@
         </li>
       </ul>
       <template v-if="candidate.status === 'pending'">
-        <label>
+        <p v-if="manualSplit">作品首位署名与当前目录不一致。保留手动绑定会维持原目录。确认拆分后，该账号和核实的作品将移到独立画师目录。</p>
+        <label v-else>
           <input v-model="independent" type="checkbox" data-testid="binding-candidate-independent" />
           否认时为该账号独立建立画师
         </label>
         <div class="bcd__actions">
-          <button type="button" class="nf-btn" data-testid="binding-candidate-accept" :disabled="busy" @click="accept">确认关联</button>
-          <button type="button" class="nf-btn" data-testid="binding-candidate-deny" :disabled="busy" @click="deny">否认关联</button>
+          <button type="button" class="nf-btn" data-testid="binding-candidate-accept" :disabled="busy" @click="accept">{{ manualSplit ? '保留手动绑定' : '确认关联' }}</button>
+          <button type="button" class="nf-btn" data-testid="binding-candidate-deny" :disabled="busy" @click="deny">{{ manualSplit ? '确认拆分' : '否认关联' }}</button>
         </div>
       </template>
       <div v-else data-testid="binding-candidate-settled">该候选已处理</div>
@@ -41,6 +42,10 @@ import { candidateProfile } from '../../shared/artist-profile.js';
 import { fetchBindingCandidate, confirmBindingCandidate, denyBindingCandidate } from './notification-api.js';
 
 const evidenceLabels = Object.freeze({
+  circle_tag: '作品社团署名',
+  work_credit: '作品作者署名',
+  manual_split: '手动绑定与作品归属冲突',
+  split_work: '待核实拆分作品',
   folder_name: '本地文件夹名匹配',
   empty_folder_exact: '本地空文件夹名完全匹配',
   catalog_tag: '站点标签匹配',
@@ -61,6 +66,9 @@ export default {
     return { candidate: null, independent: false, busy: false, error: '' };
   },
   computed: {
+    manualSplit() {
+      return this.candidate?.evidence.some(item => item.kind === 'manual_split');
+    },
     identity() {
       return this.candidate || this.preview;
     },
@@ -96,14 +104,14 @@ export default {
           this.candidate = candidate;
         })
         .catch((err) => {
-          this.error = `候选读取失败：${err.message}`;
+          this.error = err.message || '操作未生效?请稍后重试?';
         });
     },
     accept() {
       return this.decide(confirmBindingCandidate(this.candidateId));
     },
     deny() {
-      return this.decide(denyBindingCandidate(this.candidateId, this.independent));
+      return this.decide(denyBindingCandidate(this.candidateId, this.manualSplit || this.independent));
     },
     decide(request) {
       this.busy = true;
@@ -114,7 +122,7 @@ export default {
           this.$emit('close');
         })
         .catch((err) => {
-          this.error = `未生效：${err.message}`;
+          this.error = err.message || '操作未生效?请稍后重试?';
         })
         .then(() => {
           this.busy = false;

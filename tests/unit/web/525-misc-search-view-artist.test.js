@@ -81,11 +81,14 @@ test('525 点未登记入口：写三处既有会话态并清掉旧查看画师�
   assert.equal(ui.panelMode, 'search');
   assert.equal(ui.panelSearch, 'Y:777');
   assert.equal(ui.viewingArtistId, null, '入口只是检索，不得沿用上一位画师');
-  assert.deepEqual(
-    Object.keys(api).sort(),
-    ['advanceBatch', 'closeBatch', 'createBatch', 'listBatches', 'readBatch', 'thumbUrlOf'],
-    '无建画师端点，未引入第二套注册',
-  );
+  // 2026-12-19 用户裁决：检索所得画师需要「导入到画师列表」入口，但只能复用既有身份链，
+  // 不得在杂图域新增第二套注册。旧断言要求 api 面恒为 6 项，已按新裁决更正。
+  const keys = Object.keys(api).sort();
+  for (const required of ['advanceBatch', 'closeBatch', 'createBatch', 'listBatches', 'readBatch', 'thumbUrlOf']) {
+    assert.ok(keys.includes(required), `批次端点 ${required} 必须保留`);
+  }
+  assert.ok(keys.some((key) => /import/i.test(key)), '导入到画师列表入口必须存在');
+  assert.equal(keys.some((key) => /register|createArtist/i.test(key)), false, '不得新增第二套注册');
 });
 
 test('525 面板已开：定位请求不重挂载，按点击边界直接交付并替换检索词', async () => {
@@ -104,9 +107,14 @@ test('525 面板已开：定位请求不重挂载，按点击边界直接交付�
   setPanelOpen(false);
 });
 
-test('525 只读面：本域 api 只有五个读/推进端点与一个缩略图地址构造，无改名/移动/删除/导入/建画师入口', () => {
+test('525 面：批次读/推进端点保留，导入走既有身份链，无改名/移动/删除/建画师入口', () => {
   // thumbUrlOf 是缩略图地址构造（seq 524），不是第五个端点调用，也不写盘。
-  assert.deepEqual(Object.keys(api).sort(), [
-    'advanceBatch', 'closeBatch', 'createBatch', 'listBatches', 'readBatch', 'thumbUrlOf',
-  ]);
+  // 2026-12-19 用户裁决：新增「导入到画师列表」，复用既有核实/建联/导入流程。
+  const keys = Object.keys(api).sort();
+  for (const required of ['advanceBatch', 'closeBatch', 'createBatch', 'listBatches', 'readBatch', 'thumbUrlOf']) {
+    assert.ok(keys.includes(required), `批次端点 ${required} 必须保留`);
+  }
+  assert.ok(keys.some((key) => /import/i.test(key)), '导入入口必须存在');
+  assert.equal(keys.some((key) => /rename|move|delete|register|createArtist/i.test(key)), false,
+    '不得引入改名/移动/删除/建画师入口');
 });

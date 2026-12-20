@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { once } from 'node:events';
+import { EventEmitter, once } from 'node:events';
+import { createRequire } from 'node:module';
+import { runInNewContext } from 'node:vm';
+import { setImmediate as flushEvents } from 'node:timers/promises';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -56,6 +59,104 @@ function slowReadPreload() {
   `;
   return `--import=data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 }
+
+function desktopLauncher(request) {
+  const batch = fs.readFileSync(new URL('../../../启动R275.bat', import.meta.url), 'ascii');
+  const source = batch.split(/\r?\n:launcher_js\r?\n/)[1];
+  const require = createRequire(import.meta.url);
+  const server = new EventEmitter();
+  const runtime = { execPath: process.execPath, env: { ComSpec: 'cmd.exe' } };
+  const opened = [];
+  const errors = [];
+  const deadlines = [];
+  let elapsed = 0;
+  server.kill = () => { server.killed = true; };
+  const commands = {
+    spawn: () => server,
+    execFile(command, args, options, callback) {
+      opened.push(args.at(-1));
+      callback(null);
+    },
+  };
+  runInNewContext(source, {
+    require: name => name === 'node:child_process' ? commands : require(name),
+    process: runtime,
+    console: { log() {}, error: (...parts) => errors.push(parts.join(' ')) },
+    fetch: request,
+    AbortController,
+    AbortSignal: {
+      any: signals => AbortSignal.any(signals),
+      timeout(ms) {
+        const controller = new AbortController();
+        deadlines.push({ at: elapsed + ms, controller });
+        return controller.signal;
+      },
+    },
+  });
+  async function advance(ms) {
+    elapsed += ms;
+    for (const { at, controller } of deadlines) {
+      if (at <= elapsed) controller.abort(new DOMException('timeout', 'TimeoutError'));
+    }
+    await flushEvents();
+  }
+  return { server, runtime, opened, errors, advance };
+}
+
+test('640 desktop launcher waits through slow initialization and opens only after the homepage body', async () => {
+  const url = 'http://127.0.0.1:43210/';
+  const body = Promise.withResolvers();
+  const requests = [];
+  const { server, runtime, opened, errors, advance } = desktopLauncher(async (address, options) => {
+    requests.push([address, options.redirect]);
+    return { status: 200, arrayBuffer: () => body.promise };
+  });
+  await advance(95_000);
+  assert.ok(!server.killed, errors.join('\n'));
+  assert.deepEqual(requests, []);
+  server.emit('message', url);
+  await flushEvents();
+  assert.deepEqual(requests, [[url, 'manual']]);
+  assert.deepEqual(opened, []);
+  body.resolve(new ArrayBuffer(0));
+  await flushEvents();
+  assert.deepEqual(opened, [url]);
+  server.emit('exit', 0, null);
+  assert.equal(runtime.exitCode, 0);
+});
+
+test('640 desktop launcher gives HTTP its full 30 seconds after IPC', async () => {
+  const { server, runtime, opened, errors, advance } = desktopLauncher((url, { signal }) =>
+    new Promise((resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason))));
+  await advance(20_000);
+  server.emit('message', 'http://127.0.0.1:43210/');
+  await flushEvents();
+  await advance(29_999);
+  assert.ok(!server.killed, errors.join('\n'));
+  await advance(1);
+  assert.equal(server.killed, true);
+  assert.equal(runtime.exitCode, 1);
+  assert.match(errors.join('\n'), /30 seconds/);
+  assert.deepEqual(opened, []);
+});
+
+test('640 desktop launcher rejects non-200 and preserves child failures before IPC', async () => {
+  const failed = desktopLauncher(async () => ({ status: 503 }));
+  failed.server.emit('message', 'http://127.0.0.1:43210/');
+  await flushEvents();
+  assert.equal(failed.server.killed, true);
+  assert.equal(failed.runtime.exitCode, 1);
+  assert.match(failed.errors.join('\n'), /HTTP 503/);
+  assert.deepEqual(failed.opened, []);
+  for (const [event, value, expected] of [['exit', 7, 7], ['error', new Error('spawn failed'), 1]]) {
+    const child = desktopLauncher(assert.fail);
+    child.server.emit(event, value);
+    await child.advance(95_000);
+    assert.equal(child.runtime.exitCode, expected);
+    assert.ok(!child.server.killed);
+    assert.deepEqual(child.opened, []);
+  }
+});
 
 async function fetchPage(url) {
   const response = await fetch(url, { signal: AbortSignal.timeout(3000) });

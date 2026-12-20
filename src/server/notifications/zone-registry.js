@@ -20,7 +20,7 @@ export const IMPORTANT_ORDER = Object.freeze(['A02', 'A01', 'A15', 'A09']);
 //   G174  已可靠确认的账号故障主待办（G-CAND-174 复用既有 F13 路径）；
 //   G199  异常筛选本次新进入画师的提示（G-CAND-196/199/203；客户端产生，见 shell/exception-notice.js）。
 // 替代方案：借用某个原件未给出含义的 A 码——等于臆造语义。
-const RULE_ZONES = Object.freeze({ 'S10-2': 'normal', G499: 'important', G174: 'normal', G199: 'normal' });
+const RULE_ZONES = Object.freeze({ 'S10-2': 'normal', G499: 'important', G174: 'normal', G199: 'normal', misc_search_source_failed: 'normal', misc_search_no_evidence: 'normal' });
 export const ACCOUNT_FAULT_CODE = 'G174';
 
 const ATTRIBUTION_REVIEW_KINDS = Object.freeze(['work_owner_pending', 'source_conflict']);
@@ -45,6 +45,8 @@ const LABELS = Object.freeze({
   G499: '作品归属／来源冲突待核',
   G174: '账号主页故障待处理',
   G199: '新增待确认画师',
+  misc_search_source_failed: '杂图反查来源失败',
+  misc_search_no_evidence: '杂图反查无证据',
 });
 
 export function zoneOf(code) {

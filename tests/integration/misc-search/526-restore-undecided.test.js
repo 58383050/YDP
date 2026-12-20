@@ -87,7 +87,7 @@ test('526 恢复：只剩 no_match／conflict 的批次重开后进入可恢复�
   assert.deepEqual(calls, [], '推进时对 no_match／conflict 不再发查询');
   const after = session.domain.read({ batchId });
   assert.deepEqual(after.counts, { pending: 0, verified: 0, no_match: 1, conflict: 1, failed: 0 });
-  assert.deepEqual(after.unknown.map((image) => image.relPath), ['a.png'], '无命中结论原样保留');
+  assert.deepEqual(after.unknown.map((image) => image.relPath), ['not found/a.png'], '无命中结论原样保留');
   assert.deepEqual(after.conflict.map((image) => image.relPath), ['b.png'], '冲突结论原样保留');
 });
 

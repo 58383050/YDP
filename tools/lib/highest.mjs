@@ -18,11 +18,17 @@ export const HISTORY_AGENTS_SHA256 = 'ea7b3767d2705489fe5096954dabd7de558f8844d2
 
 const START_MARK = '1. **功能完整**';
 const END_MARK = '功能完整与第 2—5 项并列';
+const CURRENT_SECTION_END = '## 三层模型职责';
 
 function extractFive(text, label) {
   const lines = text.split(/\r?\n/);
   const start = lines.findIndex((l) => l.startsWith(START_MARK));
-  const end = lines.findIndex((l) => l.startsWith(END_MARK));
+  let end = lines.findIndex((l) => l.startsWith(END_MARK));
+  if (end < 0 && label === 'AGENTS.md') {
+    const sectionEnd = lines.findIndex((l, index) => index > start && l.startsWith(CURRENT_SECTION_END));
+    const numbered = lines.findIndex((l, index) => index > start && /^##\s/.test(l));
+    end = sectionEnd >= 0 ? sectionEnd - 1 : numbered >= 0 ? numbered - 1 : lines.length - 1;
+  }
   if (start < 0 || end < 0 || end <= start) throw new Error(`${label} 五项段落定位失败`);
   return lines.slice(start, end + 1).filter((l) => l.trim() !== '');
 }

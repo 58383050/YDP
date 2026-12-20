@@ -39,7 +39,7 @@ test('493 工作台功能清单：列表/计数/筛选/备注保存/结论即存
   const first = page.getByTestId('review-item').first();
   await first.getByTestId('review-note').fill('原始来源链接待核对');
   await first.getByTestId('review-note-save').click();
-  await expect(first.getByTestId('review-item-feedback')).toContainText('备注已保存');
+  await expect(first.getByTestId('review-note-feedback')).toContainText('备注已保存');
   // 结论下拉切换即存（492(1)，#4 确认，B01 携主作者参数）→ SSE review-changed → 列表重取为 resolved
   await first.getByTestId('review-param-main-artist').fill(String(ids.artistId));
   await first.getByTestId('review-verdict').selectOption('confirm');

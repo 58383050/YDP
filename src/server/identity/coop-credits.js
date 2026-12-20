@@ -1,7 +1,7 @@
 // 只解析来源署名与本地账号的对应关系，不建成员关系，不合并账号。
 export function creditIndex(repo) {
-  const circles = new Set(['niliuchahui', 'niliu_chahui',
-    ...repo.listSocieties({ status:'confirmed' }).map(s => s.name)]);
+  const circles = new Set(repo.listSocieties({ status:'confirmed' }).map(s => s.name));
+  const classified = repo.classifiedSources();
   let accounts;
   function lookup() {
     const index = new Map();
@@ -11,24 +11,46 @@ export function creditIndex(repo) {
       if (!tag) continue;
       const key = account.platform + ':' + tag;
       const previous = index.get(key);
-      index.set(key, previous === undefined || previous === account.artist_id ? account.artist_id : null);
+      index.set(key, previous === undefined ? account : null);
     }
     return index;
   }
 
+  const localGroups = new Map();
+  const isCircle = tag => circles.has(tag);
   function credits({ tags, types }, source) {
-    const people = tags.filter(tag => types[tag] === 'artist' && !circles.has(tag));
-    const groups = tags.filter(tag => types[tag] === 'circle' || (types[tag] === 'artist' && circles.has(tag)));
-    const bound = tag => (accounts ??= lookup()).get(source + ':' + tag);
+    const people = [];
+    const groups = [];
+    if (classified.has(source)) {
+      for (const tag of tags) {
+        if (types[tag] === 'circle' || isCircle(tag)) groups.push(tag);
+        else if (types[tag] === 'artist') people.push(tag);
+      }
+    }
+    const account = tag => (accounts ??= lookup()).get(source + ':' + tag);
+    const bound = tag => {
+      const row = account(tag);
+      if (row !== undefined) return row?.artist_id;
+      if (!groups.includes(tag)) return;
+      if (!localGroups.has(tag)) {
+        const local = repo.localArtistsNamed([tag]).get(tag);
+        localGroups.set(tag, local && (local.length === 1 ? local[0].artist_id : null));
+      }
+      return localGroups.get(tag);
+    };
+    const first = people[0] ?? groups[0];
     return {
-      first: people[0],
+      first,
+      circleOnly: !people.length && groups.length > 0,
+      groups,
       shared: groups.length > 0 || people.length > 1,
-      get personId() { return people.length ? bound(people[0]) : null; },
+      get person() { return first && account(first); },
+      get personId() { return first && (this.person === null ? null : bound(first)); },
       get collaborators() { return people.slice(1).map(bound).filter(id => id != null); },
       get groupIds() { return groups.map(bound).filter(id => id != null); },
     };
   }
-  return credits;
+  return Object.assign(credits, { isCircle });
 }
 
 // 仅有 YID/DID 时沿用原作品的标签类型和绑定记录，不制造 PID 或新作品。
@@ -40,10 +62,10 @@ export function createCoopProjection(repo) {
     read ??= creditIndex(repo);
     const credits = read(tags, tags.source);
     if (!credits.first) return facts;
-    if (!credits.shared) {
+    if (!credits.shared && (!facts?.mainArtistId || facts.mainArtistId === releasedArtist)) {
       if (!owners.has(releasedArtist)) owners.set(releasedArtist, repo.listAccounts(releasedArtist));
-      const own = owners.get(releasedArtist).filter(row => row.platform === tags.source && row.status !== 'archived');
-      if (own.some(row => (row.catalogTag || row.display_name) === credits.first)) return facts;
+      if (owners.get(releasedArtist).some(row => row.platform === tags.source && row.status !== 'archived'
+        && (row.catalogTag || row.display_name) === credits.first)) return facts;
     }
     const { personId, groupIds, collaborators } = credits;
     if (personId == null) return facts;

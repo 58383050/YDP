@@ -3,20 +3,31 @@ import {
   buildYandereFileName, dedupeName, toFolderName,
 } from '../library/naming.js';
 
-export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], ext, galleryName }) {
+export function downloadFileName({ source, host = null, sourcePid, pageIndex, artistName, tags = [], tagTypes = {}, ext, galleryName }) {
   const artist = toFolderName(String(artistName)).localName;
   const pid = String(sourcePid);
   const extension = String(ext).toLowerCase();
-  if (galleryName) return withExtension(toFolderName(galleryName.join(artist)).localName, extension);
-  if (source === 'p') return `${pid}_p${pageIndex}.${extension}`;
-  if (source === 'y') {
-    const labels = tags.filter(tag => toFolderName(tag).localName !== artist);
-    return buildYandereFileName({ work: pid, tags: [artist, ...labels], ext: extension });
+  if (galleryName && !['p', 'y', 'd', 'g', 'r34', 's'].includes(source)) {
+    return withExtension(toFolderName(galleryName.join(artist)).localName, extension);
   }
-  if (source === 'd') return `D_${pid} ${artist}.${extension}`;
-  if (firstPartyOrigin(source.toUpperCase())) return `${source.toUpperCase()}_${pid} ${artist}.${extension}`;
-  if (host) return `${toFolderName(host).localName} ${pid} ${artist}.${extension}`;
-  return null;
+  if (source === 'p') return `${pid}_p${pageIndex}.${extension}`;
+  if (firstPartyOrigin(source.toUpperCase())) {
+    return `${source.toUpperCase()}_${pid} ${artist}.${extension}`;
+  }
+  const site = source === 'y' ? 'yande.re'
+    : source === 'd' ? 'danbooru'
+      : source === 'g' ? 'gelbooru'
+        : source === 'r34' ? 'rule34'
+          : source === 's' ? 'sakugabooru'
+            : firstPartyOrigin(source.toUpperCase()) ? source.toUpperCase()
+              : host ? toFolderName(host).localName : null;
+  if (site == null) return null;
+  const visible = [...new Set([...tags, artist]
+    .filter(tag => tagTypes[tag] !== 'general')
+    .map(tag => toFolderName(tag).localName))]
+    .filter(Boolean)
+    .sort((left, right) => left < right ? -1 : left > right ? 1 : 0);
+  return buildYandereFileName({ work: pid, prefix: site, tags: visible, ext: extension, requiredTag: artist });
 }
 
 // 实例文件名的来源主机：URL 主机（含端口）是实例身份的既有事实，不另立映射表。

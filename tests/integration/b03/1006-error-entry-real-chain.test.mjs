@@ -52,7 +52,7 @@ test('1006 同一条抓取失败任务：行记录、F13 卡与打开动作指�
 
   // 左侧：行记录的真实任务状态。
   const row = createArtistCrawlRead(db)(1);
-  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true }]);
+  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true, errorCount: 1 }]);
 
   // 右侧：同一任务经通知聚合器出 B04 卡，target 指向该任务。
   const card = buildCards({
@@ -94,7 +94,7 @@ test('1006/F-01 终态失败任务经真实通知提供方出 B04 卡（左右�
 
   // 左侧同一任务仍是错误态，两处指向同一处理区。
   const row = createArtistCrawlRead(db)(1);
-  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true }]);
+  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true, errorCount: 1 }]);
   assert.deepEqual(entryActionOf(card), { kind: 'hash', hash: openTarget('task', task.id) });
 });
 
@@ -172,15 +172,35 @@ test('1006/F-01 同画师同类型更新的失败任务：左右同一目标，�
   });
   await engine.enqueueRescan();
   assert.equal(attempts, 2, '重扫首次失败后自动重试一次，持续失败');
+  assert.equal(
+    db.prepare("SELECT COUNT(*) AS n FROM crawl_task WHERE artist_id = 1 AND scope = 'full_history'").get().n,
+    2,
+    '一次重试确实新建了第二个全量任务，左行只取该队列最新任务',
+  );
   const [rescanRow] = createArtistCrawlRead(db)(1).tasks;
   assert.equal(rescanRow.state, 'failed');
   assert.equal(rescanRow.errorEntry, true, '唯一失败任务时该行就是当前报错目标');
 
   // 同画师增量任务随后真实失败：同一画师同一类型出现更新的失败。
+  // 导入闸在增量失败落账时暂停重扫认领，避免本用例再混入新的全量任务。
   const round = rounds.ensureStartupRound();
   const { task: incremental } = scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
-  await engine.executeTask(incremental);
+  const incrementalEngine = createTestEngine(crawl, {
+    accountsOf: () => [{ platform: 'Y', accountUid: 'artist' }],
+    isImportPending: () => true,
+    fetchRecords: async () => {
+      attempts += 1;
+      throw new Error('source_unreachable');
+    },
+  });
+  await incrementalEngine.executeTask(incremental);
+  assert.equal(attempts, 3);
   assert.equal(repository.getTask(incremental.id).status, 'failed_retryable');
+  assert.equal(
+    db.prepare("SELECT COUNT(*) AS n FROM crawl_task WHERE artist_id = 1 AND scope = 'full_history'").get().n,
+    2,
+    '增量任务失败不应在本用例内新增全量任务',
+  );
 
   const [oldRow] = createArtistCrawlRead(db)(1).tasks;
   assert.equal(oldRow.id, rescanRow.id);
@@ -203,6 +223,12 @@ test('1006/F-01 同画师同类型更新的失败任务：左右同一目标，�
   } finally {
     globalThis.location = before;
   }
+  await engine.enqueueRescan();
+  const [latest] = createArtistCrawlRead(db)(1).tasks;
+  assert.notEqual(latest.id, oldRow.id);
+  assert.equal(latest.errorEntry, true);
+  const current = cardsOver({ db, repo: identity, crawlRepo: repository }).find(entry => entry.code === 'B04');
+  assert.deepEqual(current.target, { kind: 'crawl-failure', taskId: latest.id });
 });
 
 // F-01（审核 r5 反例）：无阶段分类的意外错误以 detail.type=null 落账（未知类型是合法业务值，
@@ -227,7 +253,7 @@ test('1006/F-01 未知类型（detail.type=null）的真实失败：左右同一
 
   // 左侧：未知类型也是真实报错，且该行就是当前目标。
   const row = createArtistCrawlRead(db)(1);
-  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true }]);
+  assert.deepEqual(row.tasks, [{ id: task.id, queueId: queueRow.id, state: 'failed', errorEntry: true, errorCount: 1 }]);
 
   // 右侧：同一任务出 B04 卡，目标与行内入口同一条任务。
   const card = buildCards({

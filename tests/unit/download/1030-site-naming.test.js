@@ -5,7 +5,7 @@ import { downloadFileName } from '../../../src/server/download/naming.js';
 import { downloadSourceOf } from '../../../src/server/download/source-of.js';
 import { downloadFixture, request } from './_fixture.js';
 
-test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_ 前缀', async (t) => {
+test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 用 danbooru 前缀', async (t) => {
   const pixivUrl = 'https://i.pximg.net/img-original/img/2026/01/01/00/00/00/810001_p0.jpg';
   const yandereUrl = 'https://files.yande.re/image/abc.jpg';
   const danbooruUrl = 'https://cdn.donmai.us/original/ab/cd/abcd.jpg';
@@ -25,7 +25,7 @@ test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_
   );
   assert.equal(
     downloadFileName({ source: 'd', sourcePid: 810003, pageIndex: 0, artistName: '画师甲', ext: 'jpg' }),
-    'D_810003 画师甲.jpg',
+    'danbooru 810003 画师甲.jpg',
   );
 
   const f = downloadFixture(t);
@@ -33,7 +33,7 @@ test('1030 三站文件名独立规则：P 带页段、Y 无页段、D 保留 D_
   const cases = [
     { workId: 1, sourcePid: '810001', pageKey: 'p0', url: pixivUrl, targetRelPath: '画师甲/810001_p0.jpg' },
     { workId: 2, sourcePid: '810002', url: yandereUrl, targetRelPath: '画师甲/yande.re 810002 画师甲.jpg' },
-    { workId: 3, sourcePid: '810003', url: danbooruUrl, targetRelPath: '画师甲/D_810003 画师甲.jpg' },
+    { workId: 3, sourcePid: '810003', url: danbooruUrl, targetRelPath: '画师甲/danbooru 810003 画师甲.jpg' },
   ];
   for (const input of cases) {
     assert.equal((await requestAs(input)).created, true, input.url);

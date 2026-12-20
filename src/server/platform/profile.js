@@ -78,18 +78,19 @@ function pixivUidOf(u) {
 // finalUrl 是外部输入边界：res.url 的 pathname 可含任意百分号序列，new URL 可解析 ≠ 身份段
 // 可解码（decodeURIComponent 对畸形百分号抛 URIError），解析/解码失败统一并入 null 返回
 // （r10 恢复 r8 的 try/catch；r9 按「不可达」删除的依据被一审 FR-M3-01 实测推翻）。
-export function parseHomepageUrl(finalUrl, baseUrl) {
+export function parseHomepageUrl(finalUrl, baseUrl, { pixivOnly = false } = {}) {
   try {
     const u = new URL(finalUrl);
-    const link = firstPartyLink(u);
-    if (link || u.hostname === 'bsky.app') return link?.platform ? link : null;
-    const base = new URL(trimSlash(baseUrl));
-    const sameOrigin = u.origin === base.origin;
-    const parts = u.pathname.split('/').filter(Boolean);
-    // 通用测试形态 /profile/<platform>/<uid>；真实 P 主页 /users/<uid>（平台由请求方给定）。
-    if (parts.length >= 3 && parts[0] === 'profile') {
-      if (!sameOrigin) return null;
-      return { platform: decodeURIComponent(parts[1]), stableUid: decodeURIComponent(parts[2]) };
+    if (pixivOnly) {
+      if (!/^https?:$/.test(u.protocol) || u.hostname === 'pixiv.me' || u.port || u.username || u.password) return null;
+    } else {
+      const link = firstPartyLink(u);
+      if (link || u.hostname === 'bsky.app') return link?.platform ? link : null;
+      const parts = u.pathname.split('/').filter(Boolean);
+      if (parts.length >= 3 && parts[0] === 'profile') {
+        if (u.origin !== new URL(trimSlash(baseUrl)).origin) return null;
+        return { platform: decodeURIComponent(parts[1]), stableUid: decodeURIComponent(parts[2]) };
+      }
     }
     // 真实 Pixiv 形态只认可信 host（F-01）：同源例外只适用于上面的通用 /profile/<platform>/<uid>，
     // 否则注入 baseUrl 的非 Pixiv 终点也能把 /users/<uid> 变成身份。

@@ -97,7 +97,7 @@ test('564 悬停显示全部曾用名与其他平台名，无值时不显示空�
   assert.deepEqual(hoverNames(repo, artistId), {
     aliases: ['笔名'],
     formerNames: ['旧名一', '旧名二'],
-    platformNames: ['P站名', 'D站名'],
+    platformNames: ['D站名', 'P站名'],
   });
 
   const emptyArtist = repo.createArtist();
@@ -166,12 +166,12 @@ test('R2C-02 E02 三次改名序列后曾用标准名不被平台同名写入抹
   const y = writeBinding(repo, { artistId: a, platform: 'y', accountUid: 'y-1', displayName: 'Y_OLD' }).account.id;
   applyArtistNames(repo, a, { y: 'Y_OLD', p: 'P_OLD' });
   applyAccountChange(repo, y, { displayName: 'Y_NEW' });
-  assert.deepEqual(hoverNames(repo, a).formerNames, ['Y_OLD']);
+  assert.deepEqual(hoverNames(repo, a).formerNames, ['P_OLD', 'Y_OLD']);
   applyAccountChange(repo, p, { displayName: 'Y_OLD' });
   applyAccountChange(repo, p, { displayName: 'P_NEW' });
   assert.equal(repo.currentName(a), 'Y_NEW');
-  assert.deepEqual(hoverNames(repo, a).formerNames, ['Y_OLD']);
-  assert.deepEqual(hoverNames(repo, a).platformNames, ['P_NEW', 'Y_NEW']);
+  assert.deepEqual(hoverNames(repo, a).formerNames, ['P_OLD', 'Y_OLD']);
+  assert.deepEqual(hoverNames(repo, a).platformNames, ['Y_NEW', 'P_NEW']);
   assert.deepEqual(searchArtists(repo, 'Y_OLD').map((r) => r.artistId), [a]);
 });
 

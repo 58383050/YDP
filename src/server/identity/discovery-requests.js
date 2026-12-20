@@ -1,4 +1,6 @@
 import { createSiteQueue } from '../platform/site-queue.js';
+import { creditIndex } from './coop-credits.js';
+import { createSocietyServices } from './societies.js';
 
 // One discovery run shares verified work evidence. Each artist waits only for
 // its own failed sources. A source timer expires independently of the others.
@@ -7,6 +9,7 @@ export function createDiscoveryRequests(options) {
   const completed = new Map();
   const failures = new Map();
   const timers = new Map();
+  const societies = createSocietyServices(options.identityRepo);
 
   function resume(site, attempt) {
     if (!timers.has(site)) {
@@ -45,7 +48,15 @@ export function createDiscoveryRequests(options) {
       return request(site, async () => {
         const cached = completed.get(key) ?? failures.get(site)?.get(key);
         if (cached) return cached;
-        const result = await options.lookup(work, batchCount, isCurrent, authors);
+        let result = await options.lookup(work, batchCount, isCurrent, authors);
+        if (result.credits && isCurrent()) {
+          const { tags, types } = result.credits;
+          societies.onTags({ source: site, sourcePid: work.id, tags, tagTypes: types });
+          const { first, circleOnly } = creditIndex(options.identityRepo)(result.credits, site);
+          const candidates = result.candidates.filter(row => !circleOnly && row.displayName === first);
+          const participants = result.candidates.filter(row => row.displayName !== first);
+          result = { ...result, candidates, participants };
+        }
         if (isCurrent()) {
           if (!result.retry) completed.set(key, result);
           else {

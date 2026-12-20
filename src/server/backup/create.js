@@ -5,14 +5,15 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { getUserVersion } from '../db.js';
+import { finishSteps, finishStepsAsync, ROWS_PER_STEP } from './steps.js';
 import {
   BACKUP_FORMAT_VERSION,
   BACKUP_KINDS,
   BACKUP_META_TABLE,
   MANAGED_TABLES,
   formatBackupFilename,
-  selectManagedRows,
-  hashManagedData,
+  iterateManagedRows,
+  dataHashSteps,
 } from './format.js';
 
 function pickUniquePath(backupDir, baseName, fsOps) {
@@ -42,23 +43,63 @@ function assertDiskSpace(backupDir, neededBytes, fsOps) {
   }
 }
 
-function insertRows(targetDb, table, rows) {
-  if (rows.length === 0) return;
-  const cols = Object.keys(rows[0]);
-  const placeholders = cols.map(() => '?').join(', ');
-  const stmt = targetDb.prepare(`INSERT INTO ${table} (${cols.join(', ')}) VALUES (${placeholders})`);
-  for (const row of rows) {
-    stmt.run(...cols.map((c) => row[c]));
+function* copyRows(db, targetDb) {
+  let processed = 0;
+  for (const table of MANAGED_TABLES) {
+    let statement;
+    let columns;
+    for (const row of iterateManagedRows(db, table)) {
+      if (!statement) {
+        columns = Object.keys(row);
+        const placeholders = columns.map(() => '?').join(', ');
+        statement = targetDb.prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`);
+      }
+      statement.run(...columns.map(column => row[column]));
+      if (++processed % ROWS_PER_STEP === 0) yield;
+    }
   }
 }
 
-export function createBackup({
+function* fileDigest(file, fsOps) {
+  const hash = crypto.createHash('sha256');
+  const buffer = Buffer.allocUnsafe(1024 * 1024);
+  const descriptor = fsOps.openSync(file, 'r');
+  let bytes = 0;
+  try {
+    for (;;) {
+      const size = fsOps.readSync(descriptor, buffer);
+      if (!size) break;
+      hash.update(buffer.subarray(0, size));
+      bytes += size;
+      if (size === buffer.length) yield;
+    }
+    return { bytes, sha256: hash.digest('hex') };
+  } finally {
+    fsOps.closeSync(descriptor);
+  }
+}
+
+export function createBackup(options) {
+  return finishSteps(backupSteps(options));
+}
+
+export function createBackupAsync(options) {
+  const location = typeof options.db?.location === 'function' ? options.db.location() : null;
+  if (!location) return finishStepsAsync(backupSteps({ ...options, yieldAfterPrepare: true }));
+  const reader = new DatabaseSync(location, { readOnly: true });
+  return finishStepsAsync(backupSteps({ ...options, db: reader, yieldAfterPrepare: true }))
+    .finally(() => reader.close());
+}
+
+export function* backupSteps({
   db,
+  previousHash,
   backupDir,
   kind = 'manual',
   now = Date.now,
   fsOps = fs,
   publish = (part, file) => fsOps.renameSync(part, file),
+  yieldAfterPrepare = false,
 }) {
   if (!BACKUP_KINDS.includes(kind)) {
     throw Object.assign(new Error('invalid_backup_kind'), { status: 400, code: 'invalid_backup_kind' });
@@ -72,43 +113,34 @@ export function createBackup({
   let partDb = null;
 
   try {
-    fsOps.mkdirSync(resolvedDir, { recursive: true });
-    assertDiskSpace(resolvedDir, estimateRequiredBytes(db), fsOps);
-    const file = pickUniquePath(resolvedDir, formatBackupFilename({ kind, now: ts }), fsOps);
-    partFile = path.join(resolvedDir, `.part-${path.basename(file)}-${process.pid}`);
-
-    let schemaVersion = 0;
-    let ddlRows = [];
-    const rowsByTable = {};
+    let schemaVersion;
+    let dataHash;
+    let file;
 
     // 在同一 DEFERRED 读事务内先执行 SELECT 固定 WAL 快照，再复制表行，不阻塞并发写（seq 780）。
     const startedTx = !db.isTransaction;
     if (startedTx) db.exec('BEGIN');
     try {
       schemaVersion = getUserVersion(db);
-      ddlRows = db
+      dataHash = yield* dataHashSteps(db);
+      if (previousHash === dataHash) return null;
+      fsOps.mkdirSync(resolvedDir, { recursive: true });
+      assertDiskSpace(resolvedDir, estimateRequiredBytes(db), fsOps);
+      if (yieldAfterPrepare) yield;
+      file = pickUniquePath(resolvedDir, formatBackupFilename({ kind, now: ts }), fsOps);
+      partFile = path.join(resolvedDir, `.part-${path.basename(file)}-${process.pid}`);
+      const ddlRows = db
         .prepare(
           "SELECT type, name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'table' THEN 1 WHEN 'index' THEN 2 WHEN 'trigger' THEN 3 ELSE 4 END, rowid",
         )
         .all();
-      for (const table of MANAGED_TABLES) {
-        rowsByTable[table] = selectManagedRows(db, table);
-      }
-    } finally {
-      if (startedTx) db.exec('ROLLBACK');
-    }
-
-    const dataHash = hashManagedData(rowsByTable);
-    partDb = new DatabaseSync(partFile);
-    partDb.exec('BEGIN IMMEDIATE');
-    try {
+      partDb = new DatabaseSync(partFile);
+      partDb.exec('BEGIN IMMEDIATE');
       for (const ddl of ddlRows) {
         if (ddl.name === BACKUP_META_TABLE) continue;
         partDb.exec(ddl.sql);
       }
-      for (const table of MANAGED_TABLES) {
-        insertRows(partDb, table, rowsByTable[table]);
-      }
+      yield* copyRows(db, partDb);
       partDb.exec(`CREATE TABLE ${BACKUP_META_TABLE} (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
       const metaStmt = partDb.prepare(`INSERT INTO ${BACKUP_META_TABLE} (key, value) VALUES (?, ?)`);
       metaStmt.run('format_version', String(BACKUP_FORMAT_VERSION));
@@ -118,23 +150,20 @@ export function createBackup({
       metaStmt.run('data_hash', dataHash);
       partDb.exec(`PRAGMA user_version = ${schemaVersion}`);
       partDb.exec('COMMIT');
-    } catch (err) {
-      partDb.exec('ROLLBACK');
-      throw err;
+    } finally {
+      if (startedTx) db.exec('ROLLBACK');
     }
     partDb.exec('PRAGMA journal_mode = DELETE');
     partDb.close();
     partDb = null;
 
-    const raw = fsOps.readFileSync(partFile);
+    const digest = yield* fileDigest(partFile, fsOps);
     publish(partFile, file);
     partFile = null;
 
-    const sha256 = crypto.createHash('sha256').update(raw).digest('hex');
     return {
       file,
-      bytes: raw.length,
-      sha256,
+      ...digest,
       meta: {
         formatVersion: BACKUP_FORMAT_VERSION,
         kind,
@@ -144,17 +173,18 @@ export function createBackup({
       },
     };
   } catch (err) {
-    if (partDb) {
-      try { partDb.close(); } catch { /* ignore */ }
-    }
-    if (partFile) {
-      try { fsOps.rmSync(partFile, { force: true }); } catch { /* ignore */ }
-    }
     if (err.code === 'backup_no_space') throw err;
     throw Object.assign(new Error('backup_write_failed'), {
       status: 500,
       code: 'backup_write_failed',
       cause: err,
     });
+  } finally {
+    if (partDb) {
+      try { partDb.close(); } catch { /* ignore */ }
+    }
+    if (partFile) {
+      try { fsOps.rmSync(partFile, { force: true }); } catch { /* ignore */ }
+    }
   }
 }

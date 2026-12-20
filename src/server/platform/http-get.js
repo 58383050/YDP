@@ -23,6 +23,8 @@ import { requestClock } from './request-lanes.js';
 import { galleryResponse, retireGalleryProxy } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
+const NATIVE_FETCH = globalThis.fetch;
+
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
 const K_CAP = LIMITS.PORT_CANDIDATES.length + 4;
 // @state-holder proxy-agents — 共享代理连接池与 LRU 顺序。
@@ -131,16 +133,18 @@ export function httpPostForm(url, fields, { timeoutMs }) {
 }
 
 async function request(url, {
-  freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk,
+  freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk, signal: externalSignal,
   includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth,
 } = {}, fields) {
   const controller = new AbortController();
+  if (externalSignal?.aborted) controller.abort();
+  else externalSignal?.addEventListener('abort', () => controller.abort(), { once: true });
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const isolated = freshProxy ? new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: proxyClient }) : null;
+  let res;
   try {
-    let res;
     try {
       const dispatcher = !gallerySource && (isolated ?? dispatcherFor(url, egress));
       const options = { signal: controller.signal, headers, redirect: 'follow' };
@@ -257,12 +261,14 @@ export async function httpStream(
     let res;
     try {
       const dispatcher = dispatcherFor(url, egress);
-      if (dispatcher) {
+      if (fetchImpl !== NATIVE_FETCH) {
+        res = await fetchImpl(url, { signal: controller.signal, redirect: 'follow', headers });
+      } else if (dispatcher) {
         res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
       } else {
         res = await fetchImpl(url, { signal: controller.signal, redirect: 'follow', headers });
       }
-    } catch {
+    } catch (err) {
       throw new Error(totalExpired ? 'download_timeout' : 'download_connection');
     }
     if (!res.ok || res.status < 200 || res.status >= 300) {

@@ -29,25 +29,6 @@ async function heldListener(t) {
   throw new Error('no candidate port available');
 }
 
-// 已释放的候选口（保证 TCP 探测失败）；全部候选口被外部占用时返回 null（调用方跳过该用例）。
-async function freedCandidatePort() {
-  for (const port of LIMITS.PORT_CANDIDATES) {
-    const server = net.createServer(() => {});
-    try {
-      await new Promise((resolve, reject) => {
-        server.once('error', reject);
-        server.listen(port, '127.0.0.1', resolve);
-      });
-    } catch (err) {
-      if (err?.code === 'EADDRINUSE') continue; // 外部占用，无法释放
-      throw err;
-    }
-    await new Promise((r) => server.close(r));
-    return port;
-  }
-  return null;
-}
-
 function qualifierWith(verifyImpl) {
   const pool = createPortPool();
   const calls = [];
@@ -198,17 +179,27 @@ test('r5 B1 无凭据：不发起探测（不出网）、Cookie/资源/健康不
   assert.deepEqual(r.failedItems, ['cookie', 'resource_access', 'exit_health', 'isolation']);
 });
 
-test('r5 B1 监听不过：不发起探测、整口不合格（全部候选口被外部占用时环境不可构造，跳过）', async (t) => {
-  const port = await freedCandidatePort();
-  if (port == null) {
-    console.error('[r5 B1] 环境诊断：候选口全部被外部占用，监听不过分支跳过（集成退化分支覆盖）。');
-    t.skip();
-    return;
-  }
+test('r5 B1 监听不过：不发起探测、整口不合格', async t => {
+  const [port] = LIMITS.PORT_CANDIDATES;
+  const listener = net.createServer();
+  await new Promise((resolve, reject) => {
+    listener.once('error', reject);
+    listener.listen(0, '127.0.0.1', resolve);
+  });
+  const isolated = listener.address().port;
+  await new Promise(resolve => listener.close(resolve));
+  const connect = net.connect;
+  const dial = t.mock.method(net, 'connect', options => {
+    assert.equal(options.port, port);
+    assert.equal(options.host, '127.0.0.1');
+    return connect({ ...options, port: isolated });
+  });
   const { qualifier, calls } = qualifierWith(async () => {
     throw new Error('must not be called');
   });
   const r = await qualifier.qualifyPort({ port, accountUid: '777', cookies: 'PHPSESSID=sid-ok-1' });
+  assert.equal(dial.mock.callCount(), 1);
+  assert.ok(r.failedItems.includes('listener'));
   assert.equal(calls.length, 0);
   assert.equal(r.qualified, false);
 });

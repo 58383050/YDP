@@ -11,7 +11,7 @@ export { UNDECODABLE, NOT_IMAGE };
 
 // expected: 选择阶段承诺的同尺寸约束（仅替代小版带此承诺）；实得尺寸必须与之相等。
 function assertDimensions({ width, height }, expected) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1700 || height < 770) {
+  if (!Number.isInteger(width) || !Number.isInteger(height)) {
     throw new Error(`download_size_rejected_${width}x${height}`);
   }
   if (expected != null && (width !== expected.width || height !== expected.height)) {
