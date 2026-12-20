@@ -552,8 +552,9 @@
 - 保护事项：产品、测试、配置、矩阵未改动；未提交、未推送，未启动或重启生产服务，未修改 `.data/r275.db`。首次快照过滤预跑因误排 100 个 `tests/e2e/artifacts` 输入而废弃；构建首次包装因未切换目录误在主工作树写入既有忽略 `dist`，该结果已留档并弃用，正式构建在隔离快照重跑通过。
 
 ### 2026-12-21 Git 清账、选择性提交与推送（用户明确授权）
-- 状态：**执行中 / 产品与测试代码不改 / 未启停生产服务 / 未触碰 `.data/r275.db`**。依据终局 L3 r5 PASS 与用户本轮明确授权，仅选择性处理获准路径；不提交 `.data/`、凭据、私人数据或未授权证据目录。
+- 状态：**主提交已完成 / 待推送 / 产品与测试代码不改 / 未启停生产服务 / 未触碰 `.data/r275.db`**。依据终局 L3 r5 PASS 与用户本轮明确授权，仅选择性处理获准路径；不提交 `.data/`、凭据、私人数据或未授权证据目录。
 - 临时清理：仓库根 `59` 个 `.tmp-*` 日志/目录（`882` 个文件、`63,289,540` 字节）已移至外部本地归档 `D:\r275-history-archive-20261221\repo-root-tmp`，逐文件哈希清单为同目录 `manifest.csv`；误生成的根 `NUL` 临时文件已删除。`.data` 保持原位，未读取或修改生产库。
 - 暂存范围：`src/`、`tests/`、`docs/`、`tools/`（`package.json` 与文档验证入口依赖）、`AGENTS.md`、`.gitattributes`、`package.json`、`playwright.config.js`、`sources/SOURCE_RECORD.json`、`启动R275.bat`、当前维护台账及 `artifacts/acceptance/`。暂存区已核对无 `.data/`、数据库、密钥或凭据路径，`git diff --cached --check` 退出 `0`。
-- 证据：本轮提交与推送回执将在主提交完成后追加到本台账；`git status --short --branch`、`git log` 和远端 `origin/main` 为最终核对依据。
-- 下一步：正常执行提交（不使用 `--no-verify`），随后 `git push origin main`，并回填最终 commit hash、推送结果与剩余未跟踪证据摘要。
+- 主提交：`aa203ff`（`feat: finalize R275 product remediation and validation gates`），`368` 个文件、`22279` 行新增、`5467` 行删除；仓库钩子正常通过，未使用 `--no-verify`。
+- 证据：主提交 `aa203ff`、暂存区检查退出 `0`、仓库钩子回执及外部归档清单 `D:\r275-history-archive-20261221\repo-root-tmp\manifest.csv`；`git status --short --branch`、`git log` 和远端 `origin/main` 为最终核对依据。
+- 下一步：将主提交与本台账收口提交一并 `git push origin main`，完成后以远端最新 commit hash 和 `git status --short --branch` 摘要收口；未授权证据目录继续保留在本地未跟踪状态。
