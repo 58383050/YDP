@@ -48,6 +48,7 @@ export default {
       if (this.state === 'error') return 'error';
       if (!this.hasArtists) return 'empty-library';
       if (this.mode === 'exception') return 'exception-empty';
+      if (this.mode === 'new-site') return 'new-site-empty';
       return 'no-match';
     },
     text() {
@@ -60,6 +61,8 @@ export default {
           return '尚未添加画师';
         case 'exception-empty':
           return '当前没有需要人工确认的画师';
+        case 'new-site-empty':
+          return '当前没有未查看的新站图画师';
         default:
           return this.term ? '没有找到匹配的画师' : '没有可显示的画师';
       }

@@ -26,7 +26,7 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
       savePairFact: pairs.savePairFact,
       savePairFacts: pairs.savePairFacts,
     },
-    read: createSimilarityRead({ rounds, clusters, view }),
+    read: createSimilarityRead({ rounds, clusters, pairs, view }),
     runner: {
       startRound: rounds.startRound,
       listRunningRounds: rounds.listRunningRounds,

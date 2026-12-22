@@ -687,3 +687,18 @@
 - **实测**：隔离构建退出 `0`（796 modules，17.03s）；全仓 Node 退出 `0`（1226 文件，4287 tests / 4286 pass / 0 fail / 1 skipped，crawl 新回归 8/8 PASS）；全量 Playwright 退出 `0`（128 specs / 512 expected / 512 passed / 0 unexpected / 0 skipped / 0 flaky，端口 15262）；20 KB `2084` 文件无超限；需求包、冻结原件、当前 UI 用户脚本、批计划、有效排期（2313/1187）、B03 批表（196/196）、读者索引（2545 键）、决策台账和结构检查均通过；`export-contract` 仍报缺 seq 124,125。
 - **人工待审**：五项最高要求、2313 条有效矩阵逐条语义审查、真实桌面快捷方式启动、生产只读 T+0/T+5/T+10/T+15 采样均未完成；脚本列出的第 5 项确认不自动重启生产，不将隔离结果冒充完整 L3。
 - **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；门禁开始前后生产端口 3001 均由既有 PID 153368（`node src\server\main.js --desktop`）监听，本轮未启停服务；生产库由该进程并发正常写入而哈希变化，门禁只使用独立隔离数据目录。下一步由主控安排人工门与真实桌面/生产只读采样，完成前不得登记为完整 L3 通过、已验收或已发布。
+
+## 2026-12-23 · B03 新站发布候选最终 L3 门禁（Group）
+
+- **L3 自动阶段 FAIL；未验收、未发布、未提交**。[报告](report-group-final-l3-new-site-release.md) · [证据](final-l3-new-site-release/20261223-024707/)。`releaseCandidate=true` 清单校验通过；隔离快照 `D:\tmp\r275-final-l3-new-site-release-20261223-024707` 保留。
+- **实测**：隔离构建退出 `0`（800 modules，16.11s）；20 KB `2104` 文件无超限；需求包、冻结原件、当前 UI 用户脚本、批计划、有效排期（2313/1187）、B03 批表（196/196）、读者索引（2579 键）、决策台账和结构检查均通过；`export-contract` 仍报缺 seq 124,125。
+- **失败**：全仓 Node 在 `tests/unit/platform/821-start-rate.test.mjs` 出现失败后测试子进程不退出，无最终 Node 汇总；定向复核为 `7 tests / 5 pass / 1 fail / 1 cancelled`，`212/821 G and R34 share a proxy but have independent start clocks` 期望 G 时间点 `10300/10600/10900`，实际仅 `10600`，另一用例等待 `300 ms` 推进超时。本轮只终止隔离验证进程树并保留 `first-attempt-hang.json`、`diagnostic-821.log`。
+- **未进入**：全量 Playwright 未执行，仅发现 `129` 个 spec，无 Playwright 计数；脚本因 Node 失败退出 `1`，未返回 `manual-required`。五项人工待审均未完成。
+- **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；门禁前后生产端口 3001 均由既有 PID 43684（`node src\server\main.js --desktop`）监听，本轮未启停服务；生产库由既有进程继续运行而变化，本轮使用隔离数据目录。下一步由主控安排 Astra 处理失败事实并重建快照重跑完整 L3，当前不得登记为自动阶段 PASS、已验收或已发布。
+
+## 2026-12-23 · B03 新站发布候选最终 L3 门禁 r3（Group）
+
+- **L3 自动阶段全部 PASS，脚本返回 `manual-required`（退出码 3）；未验收、未发布、未提交**。[报告](report-group-final-l3-new-site-release-r3.md) · [证据](final-l3-new-site-release-r3/20261223-041425/)。`releaseCandidate=true` 清单校验通过；全新隔离快照 `D:\tmp\r275-final-l3-new-site-release-r3-20261223-041425` 保留；`2444` 个输入中 `2417` 个完全一致、`27` 个仅按脚本改写隔离端口、`0` 缺失、`0` 意外差异。
+- **实测**：隔离构建退出 `0`（800 modules，17.13s）；全仓 Node 退出 `0`（1233 文件，4316 tests / 4315 pass / 0 fail / 1 skipped）；全量 Playwright 退出 `0`（129 specs / 513 expected / 513 passed / 0 unexpected / 0 skipped / 0 flaky）；20 KB `2104` 文件无超限；需求包、冻结原件、当前 UI 用户脚本、批计划、有效排期（2313/1187）、B03 批表（196/196）、读者索引（2579 键）、决策台账和结构检查均通过；`export-contract` 仍报缺 seq 124,125。r2 的 12 项 Node 失败本轮均已消失。
+- **人工待审**：五项最高要求、2313 条有效矩阵逐条语义审查、真实桌面快捷方式启动、生产只读 T+0/T+5/T+10/T+15 采样均未完成；脚本列出的第 5 项确认不自动重启生产，不将隔离结果冒充完整 L3。
+- **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；门禁前后生产端口 3001 均由既有 PID 43684（`node src\server\main.js --desktop`）监听，本轮未启停服务；生产库由既有进程继续运行而变化，本轮只使用独立隔离数据目录；隔离 E2E 端口 15496 结束后无监听。下一步由主控安排人工门与真实桌面/生产只读采样，完成前不得登记为完整 L3 通过、已验收或已发布。

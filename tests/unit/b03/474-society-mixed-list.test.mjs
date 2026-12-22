@@ -64,6 +64,7 @@ test('474 社团使用画师勾选与管理，短标签保留独立作品入口'
       RowStatus: { name: 'RowStatus' },
       NameHistory: { name: 'NameHistory' },
       ERROR_STATES: ['failed', 'retry_failed'],
+      formatNewSiteBadge: () => '',
     });
   const { vm, tree } = renderB03Sfc(options(), {
     entry: { type: 'artist', artistId: 7, societyId: 3, rowKey: 'a7', name: '团甲', accounts: [] },

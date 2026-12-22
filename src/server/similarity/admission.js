@@ -39,10 +39,12 @@ export function createSimilarityAdmission({ executor, admittedPagesOf, scanAdmit
         await yieldTurn();
         return scanAdmittedPages(artistId, ref.crawlRoundId);
       }, artistId);
-      // 页身份不可得（读面未就绪）不得当成「空页集」跑出成功：沿用既有失败语义返回 false。
+      // 页身份不可得（读面未就绪或本作品自身无具名页身份）不得当成「空页集」跑出成功：沿用既有失败语义返回 false。
       if (pages == null) return { ok: false };
-      const pairs = iterateNecessaryPairs({ requiredPages: pages.filter((page) => page.workId === ref.workId), peerPages: pages });
-      return runNecessaryPairs(pairs, { artistId, roundId: null, origin: 'admission' });
+      const requiredPages = pages.filter((page) => page.workId === ref.workId);
+      if (requiredPages.length === 0) return { ok: false };
+      const pairs = iterateNecessaryPairs({ requiredPages, peerPages: pages });
+      return runNecessaryPairs(pairs, { artistId, roundId: null, origin: 'admission', continueOnPeerUnavailable: ref.workId });
     },
   };
 }

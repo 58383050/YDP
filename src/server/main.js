@@ -127,10 +127,12 @@ async function startServer(config, { db, verified, startVerification, backupDir,
   let library = null;
   const stream = createEventStream();
   const clock = () => Date.now();
-  const publishReview = (detail) => stream.publish(REVIEW_CHANGED, detail);
-  const publishCrawl = (detail) => stream.publish(CRAWL_CHANGED, detail);
-  const publishPanel = (detail) => stream.publish(PANEL_CHANGED, detail);
-  const publishIdentity = (detail) => stream.publish(IDENTITY_CHANGED, detail);
+  const pub = (ev) => (d) => stream.publish(ev, d);
+  const publishReview = pub(REVIEW_CHANGED);
+  const publishCrawl = pub(CRAWL_CHANGED);
+  const publishPanel = pub(PANEL_CHANGED);
+  const publishIdentity = pub(IDENTITY_CHANGED);
+  const publishWaterfall = pub(WATERFALL_CHANGED);
   const health = createAccountHealthWiring({
     db,
     clock,
@@ -300,7 +302,7 @@ async function startServer(config, { db, verified, startVerification, backupDir,
     },
     identityRepo: repo,
     coverProvider: coverConnection.provider,
-    publish: (detail) => stream.publish(WATERFALL_CHANGED, detail),
+    publish: publishWaterfall,
     clock,
   });
   similarityRead = similarityDomain.read;
@@ -358,6 +360,7 @@ async function startServer(config, { db, verified, startVerification, backupDir,
     onTags: societies.onTags,
     publishPanel,
     publishCrawl,
+    publishWaterfall,
     coverProvider: coverConnection.provider,
     similarity: similarityDomain.drive.admit,
     onArtistProgress: similarityDomain.drive.onArtistProgress,

@@ -37,6 +37,8 @@ const EXPECTED_TABLES = [
   'artist_fetch_scope',
   'artist_folder',
   'artist_name',
+  // 新站点入流已阅高水位（052_new_site_release；唯一写者 waterfall/new-site-ack.js）
+  'artist_new_site_ack',
   'artist_selection',
   'binding_candidate',
   // B04（015_crawl_participation）：批次参与身份（M5；唯一写者 crawl/repository.js）

@@ -51,6 +51,7 @@ export const MANAGED_TABLES = Object.freeze([
   'crawl_round_stat',
   'library_config',
   'source_reminder_snooze',
+  'artist_new_site_ack',
 ]);
 
 const RETAINED_CRAWL_ROUNDS = `SELECT id, batch_id FROM crawl_round WHERE status = 'closed' AND id IN (

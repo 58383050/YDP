@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import Vue from 'vue/dist/vue.common.js';
 import { byTestId, loadB03Named, loadB03Sfc, renderB03Sfc, styleRules } from './_sfc.mjs';
+import { formatNewSiteBadge } from '../../../src/web/waterfall/new-site-api.js';
 
 const tokens = JSON.parse(fs.readFileSync(new URL('../../../src/web/shell/tokens.json', import.meta.url), 'utf8'));
 
@@ -14,7 +15,7 @@ const ERROR_STATES = loadB03Named('artist-panel/RowStatus.vue', 'ERROR_STATES', 
 
 function artistRow(entry) {
   const options = loadB03Sfc('artist-panel/ArtistRow.vue', {
-    SourceButtons: stub, RowStatus: stub, NameHistory: stub, ERROR_STATES,
+    SourceButtons: stub, RowStatus: stub, NameHistory: stub, ERROR_STATES, formatNewSiteBadge,
   });
   const { vm, tree } = renderB03Sfc(options, { entry });
   return { vm, tree };

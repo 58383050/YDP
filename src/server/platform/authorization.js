@@ -1,7 +1,12 @@
 // 授权/补捞面（存量整改 2-1）：Pixiv 授权身份分辨、端口资格核验与绑定后历史补捞。
 // 组合根只注入既有权威依赖；本文件不 import main.js（依赖单向，无反向边）。
 import { LIMITS } from './limits.js';
-import { isLineFault } from './network-health.js';
+import {
+  EMPTY_POOL_REFRESH_MS,
+  STEADY_REFRESH_MS,
+  createPortStartupRetry,
+  isRetryablePortFailure,
+} from './port-startup-retry.js';
 
 export function createAuthorization({ db, login, journal, records, backfill, ports, candidates = () => LIMITS.PORT_CANDIDATES }) {
   // 授权身份分辨点（二审 r4 D4，唯一实现）：核验目标＝account 表管理记录；授权＝platform_account
@@ -46,14 +51,17 @@ export function createAuthorization({ db, login, journal, records, backfill, por
   // 会话校验经该口 egress 发起；隔离＝读池内出口登记事实（未登记→isolation=null 未核验，整口
   // 如实不合格并暂停该口请求，G-CAND-251）。
   let notifyAvailable;
-  const interrupted = new Set();
+  let startupRetry;
   async function qualifyBatch(targets, changedPort) {
+    const outcomes = new Map();
     const results = await Promise.all(targets.map(async port => {
-      interrupted.delete(port);
       const { accountUid, cookies } = login.portCredentials(port) ?? { accountUid: null, cookies: null };
       const result = await ports.qualifyPort({ port, accountUid, cookies }, port === changedPort);
-      if (result?.qualified) return true;
-      if (cookies && isLineFault(result?.probe)) interrupted.add(port);
+      outcomes.set(port, result);
+      if (result?.qualified) {
+        startupRetry?.markQualified(port);
+        return true;
+      }
       if (result?.failedItems?.length) journal?.append({
         type: 'port_qualification_failed', port, failedItems: result.failedItems, probe: result.probe,
       });
@@ -61,11 +69,15 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     }));
     const available = results.some(Boolean);
     if (available) notifyAvailable?.();
-    return available;
+    return { available, outcomes };
   }
 
-  function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
-    return qualifyBatch(candidates().filter(port => onlyPort === undefined || onlyPort === port), changedPort);
+  async function qualifyPixivPorts(onlyPort, changedPort = onlyPort) {
+    const { available } = await qualifyBatch(
+      candidates().filter(port => onlyPort === undefined || onlyPort === port),
+      changedPort,
+    );
+    return available;
   }
 
   // 594 绑定补捞（二审 r4 D4）：identity 域绑定写入事实 → 该画师账号历史回捞。P 走授权身份
@@ -108,11 +120,19 @@ export function createAuthorization({ db, login, journal, records, backfill, por
 
   function prepareStartupPorts(observeExits, signal, onAvailable) {
     let timer;
-    let retryTimer;
     notifyAvailable = onAvailable;
+    const retryController = createPortStartupRetry({
+      candidates,
+      hasCredentials: (port) => Boolean(login.portCredentials(port)?.cookies),
+      observeExits,
+      qualifyBatch,
+      signal,
+    });
+    startupRetry = retryController;
     signal.addEventListener('abort', () => {
       clearTimeout(timer);
-      clearTimeout(retryTimer);
+      retryController.cancel();
+      if (startupRetry === retryController) startupRetry = undefined;
       notifyAvailable = undefined;
     }, { once: true });
     function refresh() {
@@ -121,24 +141,34 @@ export function createAuthorization({ db, login, journal, records, backfill, por
     }
     async function refreshPorts() {
       if (signal.aborted) return;
+      retryController.beginRound();
       let retry = false;
       try {
         if (!hasPixivPortAccount()) return;
         retry = true;
-        await observeExits(undefined, signal);
+        const exitFaults = new Set();
+        await observeExits(undefined, signal, {
+          onLineFault: (port) => exitFaults.add(port),
+        });
         if (signal.aborted) return;
-        retry = !await qualifyPixivPorts();
-        if (!retry && !signal.aborted && interrupted.size) {
-          retryTimer = setTimeout(() => {
-            const targets = candidates().filter(port => interrupted.has(port) && login.portCredentials(port)?.cookies);
-            qualifyBatch(targets).catch(error => console.error('Pixiv port retry failed', error.message));
-          }, 60_000);
-          retryTimer.unref();
+        const { available, outcomes } = await qualifyBatch(candidates());
+        retry = !available;
+        if (!signal.aborted) {
+          const retryEntries = new Map();
+          for (const port of candidates()) {
+            if (!login.portCredentials(port)?.cookies) continue;
+            const exitLineFault = exitFaults.has(port);
+            const qualification = outcomes.get(port);
+            if (isRetryablePortFailure({ exitLineFault, qualification })) {
+              retryEntries.set(port, { needsExit: exitLineFault });
+            }
+          }
+          retryController.schedule(retryEntries);
         }
       } finally {
         if (!signal.aborted) {
           timer = setTimeout(() => refresh().catch(err =>
-            console.error('Pixiv port refresh failed', err.message)), retry ? 60_000 : 600_000);
+            console.error('Pixiv port refresh failed', err.message)), retry ? EMPTY_POOL_REFRESH_MS : STEADY_REFRESH_MS);
           timer.unref();
         }
       }

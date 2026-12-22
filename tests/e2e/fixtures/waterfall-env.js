@@ -23,6 +23,7 @@ import { createDashboardServices } from '../../../src/server/crawl/dashboard-ser
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
 import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, IDENTITY_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
+import { createArtistNewSiteRead } from '../../../src/server/waterfall/new-site-ack.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
@@ -124,6 +125,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, 
     ...createPanelRoutes({
       repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo),
       readCrawl: () => createArtistCrawlRead(db),
+      readNewSite: () => createArtistNewSiteRead(db),
       artistIdsForWork: libraryRepo.artistIdsForWork,
       platformBaseUrl: identifyBaseUrl,
       folderPaths: () => new Map(libraryRepo.listFolders().map(row => [row.artist_id, reveal.absolutePathOf(row.rel_path)])),
@@ -135,7 +137,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, 
     }),
     ...createAccountHealthRoutes({ services: health }),
     ...createDashboardServices({ db, repository: crawlRepo, listVersions: crawlVersions.listByWork, identity: identityRepo, clock }),
-    ...createWaterfallRoutes({ domain: waterfallDomain, reveal }),
+    ...createWaterfallRoutes({ domain: waterfallDomain, reveal, publishPanel: (detail) => stream.publish(PANEL_CHANGED, detail) }),
     ...createCoverRoutes({
       generator: {
         getCover: () => ({ contentType: 'image/png', bytes: PNG_2PX }),

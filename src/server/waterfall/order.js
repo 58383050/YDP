@@ -12,16 +12,17 @@ import { localDuplicateGroups, projectPublications } from './publications.js';
 import { STRICT_MODE } from '../../shared/display-prefs.js';
 import { admitCardsByVersionResolution } from './resolution-admission.js';
 import { matchesResolution } from './resolution-filter.js';
+import { applyNewSiteFilter } from './new-site-filter.js';
 
 function matchesVersion(version, filter) {
   return matchesResolution(filter, version.resolution);
 }
 
-export function createWaterfallOrder({ repository, prefs, priority, markers, postedAtOfSource, recoveryOf }) {
+export function createWaterfallOrder({ repository, prefs, priority, markers, postedAtOfSource, recoveryOf, ackAtOf = null }) {
   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
-  function orderKeys({ artistIds, clustersOf, snapshot, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null }) {
+  function orderKeys({ artistIds, clustersOf, snapshot, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null, newSiteOnly = false, maxReleasedAt = null }) {
     const cards = [];
     const seenPages = new Set();
     // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
@@ -56,14 +57,27 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       return { ...card, displaySource, postedAt: displayDate(card.sources, displaySource, imageOrder), displayRowIndex: displayRowIndex(card.sources, displaySource) };
     }) : admitted;
     const groups = artistIds.flatMap(id => clustersOf(id) ?? []);
-    if (strict != null) groups.push(...localDuplicateGroups(blacklist));
-    const download = applyDownloadFilter(sourceAdmitted, { strict, groups });
-    let filtered = download;
-    if (strict !== STRICT_MODE.lenient && download.length > 0) {
-      const rows = typeof markers === 'function' ? markers(artistIds) : markers;
-      const markerOf = (artistId, platform) =>
-        rows.find((marker) => marker.artistId === artistId && marker.platform === platform);
-      filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
+    if (strict != null || newSiteOnly) groups.push(...localDuplicateGroups(blacklist));
+    let filtered;
+    if (newSiteOnly && societyId == null) {
+      const acks = typeof ackAtOf === 'function' ? ackAtOf(artistIds) : null;
+      filtered = applyNewSiteFilter({
+        blacklist,
+        sourceAdmitted,
+        strict,
+        groups,
+        ackAtOf: (artistId) => (acks instanceof Map ? acks.get(artistId) ?? 0 : 0),
+        maxReleasedAt,
+      });
+    } else {
+      const download = applyDownloadFilter(sourceAdmitted, { strict, groups });
+      filtered = download;
+      if (strict !== STRICT_MODE.lenient && download.length > 0) {
+        const rows = typeof markers === 'function' ? markers(artistIds) : markers;
+        const markerOf = (artistId, platform) =>
+          rows.find((marker) => marker.artistId === artistId && marker.platform === platform);
+        filtered = applyBoundary(download, { markerOf, postedAtOfSource, recoveryOf });
+      }
     }
     const rankOf = sourceRankFor(imageOrder);
     const { visible, clusters } = projectPublications(filtered, groups);

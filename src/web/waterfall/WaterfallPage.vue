@@ -14,15 +14,23 @@
     </div>
     <div v-else-if="state === 'loading'" class="waterfall-page__state" data-testid="waterfall-loading">加载中…</div>
     <template v-else>
-      <!-- G122：刷新失败不用局部结果覆盖旧快照——旧已提交页面继续渲染可交互，失败以
-           非阻塞提示条给出（沿用本页既有 state 文本构件，不新造提示样式/色值）。 -->
       <div v-if="refreshError" class="waterfall-page__state" role="alert" data-testid="waterfall-refresh-error">
         刷新失败：{{ refreshError }}（继续显示上次的页面）
       </div>
-      <!-- 跳页意图被取消/不可执行时的如实提示（seq 114/118：不落页、不改数字、不发请求）。 -->
       <div v-if="seekNotice !== ''" class="waterfall-page__state" role="status" data-testid="waterfall-seek-notice">
         {{ seekNotice }}
       </div>
+      <NewSiteBanner
+        :summary="newSiteSummary"
+        :active="newSite.active"
+        :watermark="newSite.watermark"
+        :busy="ackBusy"
+        @enter="enterNewSiteMode"
+        @exit="exitNewSiteMode"
+        @refresh-all="refreshAll"
+        @ack="ackCurrentScope"
+        @ack-exit="ackAndExitNewSite"
+      />
       <WaterfallMasonry
         :items="items"
         :columns="displayEdits.values.columns ?? columns"
@@ -35,18 +43,16 @@
       <NextPage v-if="!isEmptyView && page < pageCount" :key="`${wf.viewId}:${wf.version}:${page}`"
         :pending="pendingPage !== null" @next="loadMore" />
       <div v-else-if="isEmptyView" class="waterfall-page__state" data-testid="waterfall-empty">
-        当前勾选画师暂无已发布作品
+        {{ newSite.active ? '当前范围暂无未查看的新站图' : '当前勾选画师暂无已发布作品' }}
       </div>
     </template>
     <ViewFilterControl
       :strict="wf.strict"
       @change="onStrictChange"
     />
-    <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
-         卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
     <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy"
       @reveal="reveal" @redownload="redownloadCard" />
-    <DpyAction ref="dpy" />
+    <DpyAction ref="dpy" :has-pending-new-site="hasPendingNewSite" />
     <PreviewDialog
       v-if="preview"
       :cards="preview.cards"
@@ -65,7 +71,10 @@ import ViewFilterControl from './ViewFilterControl.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
 import DpyAction from './DpyAction.vue';
+import NewSiteBanner from './NewSiteBanner.vue';
 import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
+import { getNewSiteState, setNewSiteOnly, setNewSiteWatermark } from './new-site-state.js';
+import { ackNewSite, hasPendingNewSiteForScope, summarizeScopeNewSite } from './new-site-api.js';
 import { onDownloadChanged } from '../shell/download-events.js';
 import tokens from '../shell/tokens.json';
 import { viewQuery } from './request-query.js';
@@ -86,23 +95,24 @@ const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallPage',
-  components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction, NewSiteBanner },
   inject: ['displayEdits'],
   props: { artists: { type: Array, required: true } },
   data() {
     return {
-      state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
+      state: 'loading',
       errorMessage: '',
-      refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
+      refreshError: '',
       items: [],
-      columns: null, // null＝未设偏好（Masonry 走断点表）
+      columns: null,
       savedDisplay: {},
-      ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
-      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
-      seekNotice: '', // 跳页被取消/不可执行的提示（非阻塞，不替代错误态）
-      preview: null, // { cards, start } | null（seq 707：打开时的序列快照与起点）
-      viewEpoch: 0, // 视图请求单调代次：丢弃已过时画师/首屏的迟到响应
-      columnsSeq: 0, // 列数偏好单调请求序号：防止迟到启动响应覆盖已保存的新列数
+      ctx: null,
+      pendingPage: null,
+      seekNotice: '',
+      preview: null,
+      viewEpoch: 0,
+      columnsSeq: 0,
+      ackBusy: false,
     };
   },
   computed: {
@@ -119,8 +129,22 @@ export default {
     wf() {
       return getWaterfallUi();
     },
+    newSite() {
+      return getNewSiteState();
+    },
+    newSiteSummary() {
+      return summarizeScopeNewSite({
+        artists: this.artists,
+        viewingArtistId: this.viewingArtistId,
+        viewingSocietyId: this.viewingSocietyId,
+      });
+    },
+    hasPendingNewSite() {
+      return hasPendingNewSiteForScope({ artists: this.artists, viewingArtistId: this.viewingArtistId });
+    },
     scopeKey() {
-      return this.viewingArtistId ? 'artist:' + this.viewingArtistId : 'society:' + this.viewingSocietyId;
+      const base = this.viewingArtistId ? 'artist:' + this.viewingArtistId : 'society:' + this.viewingSocietyId;
+      return `${base}|ns:${this.newSite.active ? 1 : 0}`;
     },
     viewingArtistId() {
       return getPanelUi().viewingArtistId;
@@ -166,8 +190,7 @@ export default {
     scopeKey: 'reloadScope',
   },
   created() {
-    // 翻页通道（跳页意图＋加载更多）的唯一执行链在 page-navigation.js：本页只装配视图快照、
-    // 在途槽、视图提交面与两处提示位；取页仍在本档直写 '/api/' 字面量（egress 逐文件守卫）。
+    // 翻页通道（跳页意图＋加载更多）与刷新通道各自独立装配。
     this.nav = createPageNavigator({
       view: () => this.wf,
       pendingOf: () => this.pendingPage,
@@ -215,6 +238,7 @@ export default {
       onIdle: () => this.nav.consumeSeek(),
       artistIdOf: () => this.viewingArtistId,
       societyIdOf: () => this.viewingSocietyId,
+      newSiteOnlyOf: () => this.newSite.active,
       viewTokenOf: () => this.viewEpoch,
       isActive: () => !this._isDestroyed,
     });
@@ -287,22 +311,17 @@ export default {
     },
     async loadView({ anchor = null, fromTop = false } = {}) {
       const epoch = ++this.viewEpoch;
-      const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId);
+      const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId, this.newSite.active);
       if (anchor != null) qs.set('anchorWorkId', String(anchor));
       const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         return r.json();
       });
-      // 已销毁或已有更新切画师/首屏代次：丢弃迟到响应（不写视图、不回写旧锚点）。
       if (epoch !== this.viewEpoch || !this.applyView(payload)) return;
       this.state = 'ready';
       if (fromTop) window.scrollTo(0, 0);
-      // 同一组件生命周期内新文档 version 从 1 起：旧文档残留的跳页意图必须在这里清掉，
-      // 否则会被 watch 以同号 version 重放（r7 O-05）。
       const leftover = this.wf.seekRequest;
       if (leftover !== null) this.nav.clearIntent(leftover.seq);
-      // seq 651：重启优先回到上次浏览作品附近——服务端已按锚点归属页出画面，这里把
-      // 锚点卡滚入视口；锚点不在当前视图（anchor=null 响应）时不强制定位。
       const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
       if (anchorWorkId != null) {
         this.$nextTick(() => {
@@ -323,18 +342,10 @@ export default {
         if (!this._isDestroyed && seq === this.columnsSeq) this.columns = null; // 偏好缺失不是错误态：如实走断点表
       }
     },
-    // 视图提交的唯一入口（首屏/刷新/跳页/加载更多都经此写共享视图）：实例已销毁＝这批响应
-    // 不属于当前浏览文档，整体不提交（items 与 store 锚点都不写），返回 false 让调用方连随后的
-    // 滚动、提示一并跳过；判活只看这一处，不另存视图副本、不在错提交后回滚清洗。
     applyView(payload, { append = false } = {}) {
       if (this._isDestroyed) return false;
-      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
-      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
       const pageItems = payload.items;
-      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
-      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
       this.items = append ? [...this.items, ...pageItems] : pageItems;
-      // 页码/页数/画面同源出自同一响应：唯一写入方写共享视图（不再维护局部 pageCount）。
       setWaterfallView({
         viewId: payload.viewId,
         version: payload.version,
@@ -342,8 +353,42 @@ export default {
         pageCount: payload.pageCount,
         pageSize: payload.pageSize,
       });
+      if (payload.newSiteOnly) setNewSiteWatermark(payload.newSiteWatermark);
       persistAnchor(this.items);
       return true;
+    },
+    enterNewSiteMode() {
+      setNewSiteOnly(true);
+    },
+    exitNewSiteMode() {
+      setNewSiteOnly(false);
+    },
+    refreshAll() {
+      return this.refreshChannel.refresh();
+    },
+    async ackScope(upToReleasedAt, exitAfter = false) {
+      const artistIds = this.viewingArtistId
+        ? [this.viewingArtistId]
+        : (this.newSiteSummary?.artistIds ?? this.artists.filter((a) => a.selected).map((a) => a.artistId));
+      if (!artistIds.length || upToReleasedAt == null) {
+        if (exitAfter) setNewSiteOnly(false);
+        return;
+      }
+      this.ackBusy = true;
+      try {
+        await ackNewSite({ artistIds, upToReleasedAt });
+        if (exitAfter) setNewSiteOnly(false);
+      } catch (err) {
+        this.refreshError = String(err?.message ?? err);
+      } finally {
+        this.ackBusy = false;
+      }
+    },
+    ackCurrentScope() {
+      return this.ackScope(this.newSiteSummary?.maxReleasedAt ?? null, false);
+    },
+    ackAndExitNewSite() {
+      return this.ackScope(this.newSite.watermark, true);
     },
     loadMore() {
       this.nav.loadMore();

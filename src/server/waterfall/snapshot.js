@@ -30,6 +30,7 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
       totalKnown: snapshot.totalKnown,
       pageCountKnown: snapshot.pageCountKnown,
       pageCountConfirmed: snapshot.pageCountConfirmed,
+      ...(snapshot.newSiteOnly ? { newSiteOnly: true, newSiteWatermark: snapshot.newSiteWatermark } : {}),
       items: slicePage(snapshot.items, page, snapshot.starts),
     };
   }
@@ -39,7 +40,7 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
   // 缺省＝首次加载，新建文档。initialPage：首屏页码——无锚点＝1；有锚点＝锚点归属页，页码与
   // 画面同源出自同一 head()（F1 整改：调用方不得另行覆写页码）。锚点页由锚点在序列中的索引推出，必 ≤ pageCount。
   // totalKnown/pageCountConfirmed＝已合法发布集合在本地（gates.releaseSet），如实为真、不冒充。
-  function freeze(sortedCards, initialPage = 1, { viewId = null, starts = pageStarts(sortedCards) } = {}) {
+  function freeze(sortedCards, initialPage = 1, { viewId = null, starts = pageStarts(sortedCards), newSiteOnly = false, newSiteWatermark = null } = {}) {
     const existing = viewId == null ? null : documents.get(viewId);
     if (viewId != null && !existing) return null; // 该浏览文档已不存在（过期/被替换）
     const docId = existing ? existing.viewId : `wf-${nextId}-${clock()}`; // 首次加载新文档
@@ -53,6 +54,8 @@ export function createSnapshotStore({ clock = Date.now } = {}) {
       pageCount: starts.length,
       pageCountKnown: true,
       pageCountConfirmed: true,
+      newSiteOnly: newSiteOnly === true,
+      newSiteWatermark: newSiteOnly === true ? newSiteWatermark : null,
       items: sortedCards, // 冻结成员与顺序（seq 115）；页画面 seek 时按页切片
       createdAt: clock(),
     };

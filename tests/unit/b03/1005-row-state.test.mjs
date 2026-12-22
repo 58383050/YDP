@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadB03Sfc, renderB03Sfc, styleRules } from './_sfc.mjs';
+import { formatNewSiteBadge } from '../../../src/web/waterfall/new-site-api.js';
 import { readWeb } from '../web/_notification-sfc.js';
 import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 
@@ -16,6 +17,7 @@ const rowOptions = () =>
     RowStatus: { name: 'RowStatus' },
     NameHistory: { name: 'NameHistory' },
     ERROR_STATES: ['failed', 'retry_failed'],
+    formatNewSiteBadge,
   });
 
 const entry = (tasks) => ({ type: 'artist', rowKey: 'a1', artistId: 1, name: '画师', selected: false, tasks });

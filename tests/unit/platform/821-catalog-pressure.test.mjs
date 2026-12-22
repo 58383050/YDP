@@ -7,17 +7,22 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 test('821 G leaves excess catalogs queued and permits images independently', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
   const db = openDatabase(':memory:');
-  context.after(() => db.close());
+  const held = Promise.withResolvers();
+  context.after(() => {
+    held.resolve({ ok: true });
+    db.close();
+  });
   migrate(db);
   const ports = createSitePorts({ db });
-  const held = Promise.withResolvers();
   const jobs = Array.from({ length: 20 }, () => ports.run('G', () => held.promise, { category: 'catalog' }));
-  for (let count = 0; count < 20; count++) context.mock.timers.tick(300);
-  assert.equal(ports.queued('G', 7897), 10);
+  for (let count = 0; count < 20; count++) context.mock.timers.tick(400);
+  assert.equal(ports.queued('G', 7897), 12);
   await ports.run('G', () => true, { category: 'cover' });
   held.resolve({ ok: true });
-  await Promise.resolve();
-  for (let count = 0; count < 10; count++) context.mock.timers.tick(300);
+  for (let count = 0; count < 12; count++) {
+    await new Promise(setImmediate);
+    context.mock.timers.tick(400);
+  }
   await Promise.all(jobs);
 });
 

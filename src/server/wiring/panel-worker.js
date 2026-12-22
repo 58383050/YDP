@@ -8,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { workerData } from 'node:worker_threads';
 import { createIdentityRepository } from '../identity/repository.js';
 import { createArtistCrawlRead } from '../crawl/artist-panel-read.js';
+import { createArtistNewSiteRead } from '../waterfall/new-site-ack.js';
 import { createCrawlRepository } from '../crawl/repository.js';
 import { crawlFailureCards } from '../notifications/cards.js';
 import { serveReads } from './read-snapshot.js';
@@ -24,5 +25,5 @@ const panel = {
 };
 serveReads(db, kind => {
   if (kind === 'failures') return crawlFailureCards(crawl.listFailureChains());
-  return listArtistPanel(identity, { ...panel, ...kind, crawlOf:createArtistCrawlRead(db) });
+  return listArtistPanel(identity, { ...panel, ...kind, crawlOf:createArtistCrawlRead(db), newSiteOf:createArtistNewSiteRead(db) });
 });

@@ -3,6 +3,8 @@ import { createPortPool } from '../platform/port-pool.js';
 import { createSitePorts } from '../platform/site-ports.js';
 import { createSiteLauncher } from '../platform/site-node.js';
 import { createClashListenerSync } from '../platform/clash-listener-sync.js';
+import { createNodeCooldown } from '../platform/node-cooldown.js';
+import { createNodeFailover } from '../platform/node-failover.js';
 import { createPixivPreference } from '../platform/pixiv-node-probe.js';
 import { createPlatformAccess } from './platform-clients.js';
 import { platformFactsFile, loginBoundFact, createLapseOf } from './login-facts.js';
@@ -27,23 +29,50 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
       return { ok: false, outcome: error.outcome, errorKind: error.outcome, status: 0, headers: {} };
     }
   }
-  const platformPool = createPortPool({ recorder, candidates: () => sitePorts.pixiv(), owner: ip => sitePorts.owner(ip) });
   const samples = new Map();
-  const preferNodes = createPixivPreference(config.platformBaseUrl, { samples });
+  const nodeCooldown = createNodeCooldown();
+  let pixivFailover;
+  const platformPool = createPortPool({
+    recorder,
+    candidates: () => sitePorts.pixiv(),
+    owner: ip => sitePorts.owner(ip),
+    onRateLimited: (event) => {
+      pixivFailover?.handleRateLimit(event).catch(console.error);
+    },
+  });
+  const preferNodes = createPixivPreference(config.platformBaseUrl, { samples, cooldown: nodeCooldown });
   const clashSync = createClashListenerSync({ db });
   const sitePorts = createSitePorts({
     db, pool: platformPool, wake, qualify, credentials: port => platformLogin.portCredentials(port),
     syncListeners: signal => clashSync.sync({ signal }),
+    onRateLimited: ({ source, exitKey, retryAfter, retryAfterMs, cooldownUntil }) => {
+      if (exitKey) nodeCooldown.markCooling({ scope: source, ip: exitKey, retryAfter, retryAfterMs, cooldownUntil });
+    },
+    onDispose: () => {
+      pixivFailover?.dispose();
+      nodeCooldown.dispose();
+    },
     unbind(port) {
       access.platformRepo.deletePortAccount(port);
       platformLogin.cancelPortLogin(port);
     },
     launch: createSiteLauncher({
-      samples, echoUrl,
+      samples, echoUrl, cooldown: nodeCooldown,
       ensureListener: (port, signal) => clashSync.ensurePort(port, signal),
       origin: source => source === 'P' ? config.platformBaseUrl : access.platformClient(source).origin,
     }),
   });
+  pixivFailover = createNodeFailover({
+    scope: 'P',
+    targetUrl: new URL('/favicon.ico', config.platformBaseUrl).href,
+    echoUrl,
+    cooldown: nodeCooldown,
+    samples,
+    pool: platformPool,
+    fixedPorts: () => sitePorts.original().slice(0, 1),
+    onNodeRecovered: () => wake?.(),
+  });
+  preferNodes.attachFailover = (hooks) => pixivFailover.attach(hooks);
   const platformLogin = createAccountLogin({
     db, repo: access.platformRepo, credentialKey: access.credentialKey, publish,
     lapseOf: createLapseOf(platformFactsFile(config.dataDir)),

@@ -7,11 +7,11 @@
 // settling → 相似度回执满足必要检索要求后 applySimilarity 翻转 released/partial_released。
 // 未过门槛（相似度失败）的行停留在 gate_pending 继续自动重试（637），不入流、不人工排除（635）。
 // 136：已成功配对的既有作品本轮只记 checked（真实检查事实），不进候选/待发布/发布集合。
-export function createGates({ repository, clock, onArtistProgress }) {
+export function createGates({ repository, clock, onArtistProgress, onNewSiteReleased, verifyNewSiteWorks = null }) {
   return {
     // 636(2)：扫描/检索期间仅保存候选——不提前成卡。同轮同源同作品唯一（repository 去重）。
-    submitCandidate({ roundId, source, workId, artistId }) {
-      return repository.recordWork({ roundId, source, workId, artistId, releaseState: 'candidate', now: clock() });
+    submitCandidate({ roundId, source, workId, artistId, initialSite = false }) {
+      return repository.recordWork({ roundId, source, workId, artistId, releaseState: 'candidate', now: clock(), initialSite });
     },
 
     // 136：本轮真实检查过的既有作品（已成功配对）——保留检查事实，不产生发布候选。
@@ -21,11 +21,15 @@ export function createGates({ repository, clock, onArtistProgress }) {
 
     // 636/CLOSING-27：该画师扫描完毕即入待发布集合（GM-138 不阻塞其他画师）；
     // 整轮空闲时再全体入待发布并置 settling（§8.1 状态机）。
-    markScanComplete(roundId, { artistId } = {}) {
-      for (const work of repository.listWorksByState(roundId, ['candidate'], artistId)) {
-        repository.setWorkReleaseState(work.id, 'gate_pending');
-      }
-      if (artistId === undefined) repository.setRoundStatus(roundId, 'settling');
+    markScanComplete(roundId, { artistId, sources } = {}) {
+      const apply = () => {
+        for (const work of repository.listWorksByState(roundId, ['candidate'], artistId, sources)) {
+          repository.setWorkReleaseState(work.id, 'gate_pending');
+        }
+        if (artistId === undefined && sources === undefined) repository.setRoundStatus(roundId, 'settling');
+      };
+      if (typeof repository.transaction === 'function') repository.transaction(apply);
+      else apply();
     },
 
     // 636/637 唯一入流判定：按逐对相似度回执（repository.listLatestPairReceipts，跨轮取最新——
@@ -39,22 +43,59 @@ export function createGates({ repository, clock, onArtistProgress }) {
       const pending = new Map(repository.listWorksByState(roundId, ['gate_pending'])
         .map(work => [keyOf(work.source, work.work_id), work]));
       const released = [];
-      for (const receipt of repository.listLatestPairReceipts()) {
-        if (!receipt.similarityOk) continue;
-        const key = keyOf(receipt.source, receipt.workId);
-        const work = pending.get(key);
-        if (!work) continue;
-        repository.setWorkReleaseState(work.id, 'released');
-        pending.delete(key);
-        released.push(work);
+      const receipts = repository.listLatestPairReceipts();
+      const okKeys = new Set(receipts.filter(r => r.similarityOk).map(r => keyOf(r.source, r.workId)));
+      // #83/#84/#85 硬约束：新站点(initial_site=1)必须等该画师该站点完全抓完(无429/未完页/first_full_done=0/candidate)
+      // 且全部新站作品均通过与该画师已有全部图的相似度检索后，才统一原子释放/计入新站图。
+      const blockedNewSite = new Set();
+      const newSitePending = [...pending.values()].filter(work => work.initial_site === 1);
+      if (newSitePending.length > 0) {
+        for (const row of repository.listIncompleteNewSiteSources?.() ?? []) {
+          blockedNewSite.add(`${row.artist_id}:${row.source}`);
+        }
+        const allPendingNew = repository.listPendingNewSiteWorks?.() ?? newSitePending;
+        const byArtistSource = new Map();
+        for (const row of allPendingNew) {
+          const groupKey = `${row.artist_id}:${row.source}`;
+          if (row.release_state !== 'gate_pending' || !okKeys.has(keyOf(row.source, row.work_id))) {
+            blockedNewSite.add(groupKey);
+            continue;
+          }
+          if (!byArtistSource.has(groupKey)) byArtistSource.set(groupKey, []);
+          byArtistSource.get(groupKey).push(row);
+        }
+        if (typeof verifyNewSiteWorks === 'function') {
+          for (const [groupKey, groupWorks] of byArtistSource) {
+            if (blockedNewSite.has(groupKey)) continue;
+            const incomplete = verifyNewSiteWorks({ artistId: groupWorks[0].artist_id, works: groupWorks });
+            if (incomplete && incomplete.size > 0) blockedNewSite.add(groupKey);
+          }
+        }
       }
-      // 637：只有同一画师自己的相似度失败残留才构成「部分发布」；
-      // 其他画师仍在扫描不把已发布作品误标 partial（CLOSING-27）。
-      const blockedArtists = new Set(Array.from(pending.values(), work => work.artist_id));
-      for (const work of released) {
-        if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released');
-      }
+      const now = clock();
+      const apply = () => {
+        for (const receipt of receipts) {
+          if (!receipt.similarityOk) continue;
+          const key = keyOf(receipt.source, receipt.workId);
+          const work = pending.get(key);
+          if (!work) continue;
+          if (work.initial_site === 1 && blockedNewSite.has(`${work.artist_id}:${work.source}`)) continue;
+          repository.setWorkReleaseState(work.id, 'released', now);
+          pending.delete(key);
+          released.push(work);
+        }
+        // 637：只有同一画师自己的相似度失败残留才构成「部分发布」；
+        // 其他画师仍在扫描不把已发布作品误标 partial（CLOSING-27）。
+        const blockedArtists = new Set(Array.from(pending.values(), work => work.artist_id));
+        for (const work of released) {
+          if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released', now);
+        }
+      };
+      if (typeof repository.transaction === 'function') repository.transaction(apply);
+      else apply();
       for (const artistId of new Set(released.map(work => work.artist_id))) onArtistProgress?.(artistId);
+      const newSiteArtistIds = [...new Set(released.filter(work => work.initial_site === 1).map(work => work.artist_id))];
+      if (newSiteArtistIds.length > 0) onNewSiteReleased?.({ artistIds: newSiteArtistIds, releasedAt: now });
       return { released: released.map((work) => work.id), pending: repository.countPendingWorks(roundId) };
     },
 

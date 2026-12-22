@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { retireGalleryProxy } from '../../../src/server/platform/gallery-process.js';
 import { httpGet } from '../../../src/server/platform/http-get.js';
 
-for (const [platform, interval] of [['D', 800], ['G', 300], ['R34', 1000]]) {
+for (const [platform, interval] of [['D', 800], ['G', 400], ['R34', 1000]]) {
   test('821 ' + platform + ' separate workers share the start clock before any response', async context => {
     const times = [];
     const held = [];

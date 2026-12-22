@@ -10,20 +10,23 @@ const native = createRequire(import.meta.url)('../native/projection.node');
 import { createSnapshotStore } from './snapshot.js';
 import { pageStarts } from './paging.js';
 
-export function createWaterfallView({ projectView, repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, clock = Date.now }) {
+export function createWaterfallView({ projectView, repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, latestNewSiteWatermarkOf = null, clock = Date.now }) {
   const store = createSnapshotStore({ clock });
 
   // 展示来源随卡片出料（M2 接线：seq 668 来源/ID 卡片展示与 seq 2 外链构造的唯一来源
   // 事实——前端不得自行复制图片来源优先级 判定，§3.2-2）：展示来源经 B02 priority.pick（image 维）。
   // B05 M4（§5.5）：每条来源行补 siteOrigin＝平台站点事实（source_adapter.target_domain，
   // 经组合根注入的 siteOriginOf 单一读取）；origin_url 仍是内容回链，不参与站点构造。
-  function sortedCards(strict, artistId = null, societyId = null) {
+  function sortedCards(strict, artistId = null, societyId = null, newSiteOnly = false, maxReleasedAt = null) {
     const selected = Number.isInteger(artistId) && artistId > 0 ? [artistId] : selectedArtistIds();
     const scopedArtists = societyId == null ? selected : [];
     const similarity = similarityOf?.() ?? null;
-    const clustersOf = (artistId) => {
+    const clustersOf = (id) => {
       if (!similarity) return [];
-      const round = similarity.getLatestCompletedRound?.(artistId);
+      if (newSiteOnly && typeof similarity.effectiveClustersOf === 'function') {
+        return similarity.effectiveClustersOf(id);
+      }
+      const round = similarity.getLatestCompletedRound?.(id);
       return round ? similarity.listClusters(round.roundId) : [];
     };
     // 可见全序唯一出口＝orderProjection.orderKeys（WF/ORDER）：view 只消费其输出，
@@ -34,6 +37,8 @@ export function createWaterfallView({ projectView, repository, siteOriginOf, ord
       clustersOf,
       strict,
       societyId,
+      newSiteOnly: newSiteOnly === true && societyId == null,
+      maxReleasedAt,
     });
     const origins = new Map();
     function originOf(source) {
@@ -50,17 +55,22 @@ export function createWaterfallView({ projectView, repository, siteOriginOf, ord
   // 身份、不静默新建）；缺省＝GET 首次加载，新建文档。anchorWorkId：后台更新/重启恢复的锚点
   //（seq 650/651 服务端事实）——有锚点时按锚点归属页切首屏，页码与画面同源出自同一 head()
   //（F1 整改：不在返回处覆写页码）。
-  function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null } = {}) {
-    const freeze = cards => freezeView(cards, anchorWorkId, viewId);
-    const args = [strict ?? null, artistId, societyId];
+  function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null, newSiteOnly = false } = {}) {
+    const activeNewSite = newSiteOnly === true && societyId == null;
+    const scopedArtists = activeNewSite
+      ? (Number.isInteger(artistId) && artistId > 0 ? [artistId] : selectedArtistIds())
+      : [];
+    const newSiteWatermark = activeNewSite ? (latestNewSiteWatermarkOf?.(scopedArtists) ?? null) : null;
+    const freeze = cards => freezeView(cards, anchorWorkId, viewId, { newSiteOnly: activeNewSite, newSiteWatermark });
+    const args = [strict ?? null, artistId, societyId, activeNewSite, newSiteWatermark];
     return projectView ? projectView(args).then(freeze) : freeze(sortedCards(...args));
   }
 
-  function freezeView(cards, anchorWorkId, viewId) {
+  function freezeView(cards, anchorWorkId, viewId, { newSiteOnly = false, newSiteWatermark = null } = {}) {
     const starts = pageStarts(cards);
     const anchor = store.anchorByCurrent(cards, anchorWorkId, starts);
     // 过滤模式只作用于本次排序，不存在实例级模式槽；是否重排不是本视图的事实（轮级归 runner）。
-    const result = store.freeze(cards, anchor?.page ?? 1, { viewId, starts });
+    const result = store.freeze(cards, anchor?.page ?? 1, { viewId, starts, newSiteOnly, newSiteWatermark });
     return result && { ...result, anchor };
   }
 

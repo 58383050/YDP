@@ -54,9 +54,17 @@ export function applyDownloadFilter(cards, { strict, groups = [] }) {
 // R-18：作品实际关联的每个平台都可提供已看依据，同一次比较使用该平台的日期。
 export function applyBoundary(cards, { markerOf, postedAtOfSource, recoveryOf }) {
   return cards.filter((card) => {
+    if (card.localOriginal === true) return true;
     const seen = card.sources.some(({ source }) => {
       const marker = markerOf(card.artistId, source);
       if (!marker || card.workId === marker.boundaryWorkId) return false;
+      // 标记点落盘后才入流的新站点老图不受既有标记点隐藏；重设标记点后（updatedAt >= firstReleasedAt）自然归入边界。
+      if (
+        card.initialSite === 1
+        && card.firstReleasedAt != null
+        && marker.updatedAt != null
+        && card.firstReleasedAt > marker.updatedAt
+      ) return false;
       const boundaryPostedAt = postedAtOfSource({ workId: marker.boundaryWorkId, source });
       const postedAt = postedAtOfSource({ workId: card.workId, source });
       return seenStateOf({ postedAt, boundaryPostedAt }) === 'seen';

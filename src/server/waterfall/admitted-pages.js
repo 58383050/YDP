@@ -24,14 +24,20 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
       const key = clusterKey(page);
       if (!identities.has(key)) identities.set(key, page);
     };
+    let hasUnresolvedPixiv = false;
+    let resolvedCandidates = 0;
     for (const candidate of candidates) {
       if (++processed % 32 === 0) yield;
       const row = crawlRowOf(candidate);
       // 页身份只取具名页（seq 646 一页一卡）：P 源待定行 page_key=NULL 不携带页身份，不拿它
-      // 冒充单页；P 源无任何具名页＝页事实未定，该轮身份不可得（不回落 null 页冒充成功）。
+      // 冒充单页；单条待定 P 作品跳过不毒化同画师其他已有页身份的候选作品，若本轮无任何已定候选才返回 null。
       // Y/D 单图帖本就 page_key=NULL，其单页身份就是 null（一页一卡，不压缩）。
       const named = pageKeysOf(versionRowsOf(row.workId)).filter((pageKey) => pageKey != null);
-      if (row.source === 'P' && named.length === 0) return null;
+      if (row.source === 'P' && named.length === 0) {
+        hasUnresolvedPixiv = true;
+        continue;
+      }
+      resolvedCandidates += 1;
       const postedAt = postedAtOf(sourcesOf(row.workId), row.source);
       for (const pageKey of named.length > 0 ? named : [null]) {
         add({ workId: row.workId, pageKey, postedAt, source: row.source });
@@ -48,6 +54,7 @@ export function createAdmittedPages({ released, gates, crawlRepo, priority, page
         add({ workId: row.workId, pageKey, postedAt, source: displaySource });
       }
     }
+    if (resolvedCandidates === 0 && hasUnresolvedPixiv) return null;
     return [...identities.values()];
   }
 

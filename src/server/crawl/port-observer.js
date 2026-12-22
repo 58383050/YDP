@@ -198,11 +198,21 @@ export function createPortObserver({
     return { port, registered: true, ip };
   }
 
+  preferNodes?.attachFailover?.({
+    probe,
+    readNode,
+    retireAgent: retirePortAgent,
+    onSwitched({ port, toIp, nodeRef }) {
+      decideExitRegistration(port, { res: { ok: true, status: 200 }, ip: toIp, nodeRef, cached: false });
+      publish({ kind: 'exit-observation' });
+    },
+  });
+
   // 逐候选口观测：并行探测（每口独立出网，最慢口决定窗口）＋按候选口序串行裁决登记。
   // 并行完成序不得影响登记/冲突判定（seq 239 同 IP 占用判定的确定性）。
   // 返回逐口结果（断言载体：登记/冲突/失败三类样本）。
-  async function observeExits(port, signal) {
-    const targets = port === undefined ? (sitePorts?.original() ?? candidates) : [port];
+  async function observeExits(port, signal, hooks) {
+    const targets = port === undefined ? (sitePorts?.original() ?? candidates) : Array.isArray(port) ? port : [port];
     if (!targets.length) return [];
     const observation = { assigning: false };
     const isCurrent = target => !signal?.aborted && pendingExits.get(target) === observation &&
@@ -286,7 +296,11 @@ export function createPortObserver({
       if (pendingExits.get(target) !== observation) return [];
       const current = isCurrent(target);
       pendingExits.delete(target);
-      return current ? [decideExitRegistration(target, probes[i])] : [];
+      if (!current) return [];
+      if (probes[i].ip == null && isLineFault(probes[i].res?.errorKind)) {
+        hooks?.onLineFault?.(target, probes[i].res.errorKind);
+      }
+      return [decideExitRegistration(target, probes[i])];
     });
     if (signal?.aborted) return [];
     publish({ kind: 'exit-observation' });

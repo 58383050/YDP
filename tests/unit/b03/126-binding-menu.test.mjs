@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 import { byTestId, loadB03Named, loadB03Sfc, renderB03Sfc, textOf } from './_sfc.mjs';
+import { formatNewSiteBadge } from '../../../src/web/waterfall/new-site-api.js';
 
 test('126 来源管理完整渲染服务端菜单，新增绑定提交原站点键', async context => {
   const options = loadB03Sfc('artist-panel/SourceManagerModal.vue', { tokens, SourceReminders: {} });
@@ -24,7 +25,7 @@ test('126 来源管理完整渲染服务端菜单，新增绑定提交原站点�
 test('126 画师行名称后显示文件夹来源，来源未知时不显示', () => {
   const { ERROR_STATES } = loadB03Named('artist-panel/RowStatus.vue', 'ERROR_STATES');
   const options = loadB03Sfc('artist-panel/ArtistRow.vue', {
-    SourceButtons: {}, RowStatus: {}, NameHistory: {}, ERROR_STATES,
+    SourceButtons: {}, RowStatus: {}, NameHistory: {}, ERROR_STATES, formatNewSiteBadge,
   });
   const entry = { type: 'artist', rowKey: 'a7', artistId: 7, name: 'Artist', accounts: [], tasks: [] };
   const render = folderSource => renderB03Sfc(options, { entry: { ...entry, folderSource } }).tree;

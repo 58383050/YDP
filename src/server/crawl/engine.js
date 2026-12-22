@@ -8,6 +8,7 @@ import { createFetchFacts } from './fetch-facts.js';
 import { pixivDetailFact } from './pixiv-detail-fact.js';
 import { abortArtist } from './abort-artist.js';
 import { createRescanRunner } from './rescan-runner.js';
+import { createGateRecovery } from './gate-recovery.js';
 import {
   DEFAULT_MAX_AUTO_RETRIES,
   DEFAULT_RETRY_BASE_MS,
@@ -37,6 +38,7 @@ export function createEngine({
   publishPanel,
   publishCrawl,
   onArtistProgress,
+  verifyNewSiteWorks = null,
   isImportPending = () => false,
   runningTimeoutMs = DEFAULT_RUNNING_TIMEOUT_MS,
   retryBaseBackoffMs = DEFAULT_RETRY_BASE_MS,
@@ -55,7 +57,7 @@ export function createEngine({
 
   // 发布/结算编排按功能边界拆入 publishing.js（CLOSING-27 F-05）：资格判定、逐画师发布、
   // 入流与关轮只有一个权威入口，启动补发与任务收尾共用；导入暂停随同一入口。
-  const publishing = createPublishing({ repository, gates, rounds, isImportPending });
+  const publishing = createPublishing({ repository, gates, rounds, isImportPending, accountsOf });
 
   // recordFetcher 为 P 走授权身份与端口池，为 D/Y 走各自的固定出口。
   // onCatalog：P 的候选 ID 列表一取得即回报（候选总数是独立于逐作品详情的真实事实）。
@@ -75,9 +77,19 @@ export function createEngine({
   }
 
   const waitingForPort = new Set();
-  const { processRecord, onCoverReady } = createRecordPairs({
+  const { processRecord, processPair, onCoverReady, wasRecentlyPaired, clearRecentlyPaired } = createRecordPairs({
     repository, gates, admission, pairs, clock, publishing,
   });
+  const recoverGatePending = createGateRecovery({
+    repository, processPair, publishing, isImportPending, wasRecentlyPaired, verifyNewSiteWorks,
+  });
+
+  function markFirstFullIfComplete(account, fact) {
+    if (account.first_full_done === 0 && fact?.exhausted && !fact.incomplete && fact.outcome === 'ok') {
+      repository.setAccountFirstFullDone(account.id, true, account);
+      account.first_full_done = 1;
+    }
+  }
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
@@ -88,8 +100,10 @@ export function createEngine({
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
     // 事实只描述「本轮真实发生了什么」：取到多少条、处理到哪、是否走完、取数结果与观测时刻；
     // 不据此推算任何统计数（计数口径仍只在 counters.js）。
+    const hasExisting = progress.hasExisting ?? (repository.artistHasPriorSiteOrWorks?.(task.artist_id) === true);
     const state = {
       ...(progress.firstOnly && { firstOnly: true }),
+      hasExisting,
       account: progress.account ?? 0,
       record: progress.record ?? 0,
       facts: { ...(progress.facts ?? {}) },
@@ -267,7 +281,7 @@ export function createEngine({
             yielding = true;
             return;
           }
-          await processRecord(task, records[r]);
+          await processRecord(task, records[r], { initialSite: hasExisting && accounts[a].first_full_done === 0 });
           state.account = a;
           state.record = r + 1;
           state.facts[factKey] = processedFact(state.facts[factKey], {
@@ -283,6 +297,7 @@ export function createEngine({
         if (records.some(record => record.pagesPending || record.onlineValidDetail === false)) fact.incomplete = true;
         state.facts[factKey] = fact;
         await persist();
+        await stage('save', () => markFirstFullIfComplete(accounts[a], fact));
       }
       // R5-B01：complete（任务置 done）与 afterTask（发布/结算/关轮）同属确定落库写点，
       // 纳入唯一 try；complete 整体标 save，afterTask 逐处核后仅把函数体内真实写各自标 save，
@@ -296,10 +311,7 @@ export function createEngine({
           return false;
         }
         for (const account of accounts) {
-          const fact = state.facts[facts.keyOf(account)];
-          if (account.first_full_done === 0 && fact?.exhausted && !fact.incomplete && fact.outcome === 'ok') {
-            repository.setAccountFirstFullDone(account.id, true, account);
-          }
+          markFirstFullIfComplete(account, state.facts[facts.keyOf(account)]);
         }
         scheduler.complete(task.id);
         if (rescanId != null) repository.updateRescan(rescanId, { status: 'done', now: clock() });
@@ -317,6 +329,11 @@ export function createEngine({
       // 无阶段（意外）错误不臆造类型，以 null 表示未知（failureLabel→「未知」），
       // 不把任意异常一律标 crawl、不按 reason 字符串判别。
       scheduler.failRetryable(task, String(err?.message ?? err), err?.failureStage ?? null, activeSource);
+      try {
+        publishing.afterTask(task);
+      } catch {
+        // 失败收尾阶段推进已完成来源不得掩盖或外抛异常。
+      }
     }
     if (!stale() && round.kind === 'incremental') await rescanRunner.enqueueRescan(task.artist_id);
   }
@@ -341,6 +358,8 @@ export function createEngine({
     maxAutoRetries,
     reapStaleRunning,
     waitingForPort,
+    recoverGatePending,
+    clearRecentlyPaired,
     repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
   });
 

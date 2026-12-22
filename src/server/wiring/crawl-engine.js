@@ -1,6 +1,7 @@
 import { createEngine } from '../crawl/engine.js';
 import { createGates } from '../crawl/gates.js';
 import { createVisitAdmission } from '../platform/works/metadata.js';
+import { createNewSiteSimilarityGate } from '../similarity/new-site-gate.js';
 
 // 唯一 engine（B04 欠账）：恢复＝register() 后 runTasks()，进页＝提交后 enqueueRescan()，
 // 结算＝runTasks 内 afterTask；pairs 属 @B06 接缝，未就位如实返回不可用。
@@ -23,13 +24,45 @@ export function createCrawlEngineWiring({
   onArtistProgress,
   publishPanel,
   publishCrawl,
+  publishWaterfall,
   perfDiagnostics = null,
 }) {
+  let panelNewSiteTimer = null;
+  let pendingNewSite = null;
+  function notifyNewSiteReleased({ artistIds, releasedAt }) {
+    publishWaterfall?.({ kind: 'new-site-released', artistIds, releasedAt });
+    if (!publishPanel) return;
+    if (!pendingNewSite) {
+      pendingNewSite = { artistIds: new Set(artistIds), releasedAt };
+    } else {
+      for (const id of artistIds) pendingNewSite.artistIds.add(id);
+      pendingNewSite.releasedAt = Math.max(pendingNewSite.releasedAt, releasedAt);
+    }
+    if (panelNewSiteTimer) return;
+    panelNewSiteTimer = setTimeout(() => {
+      panelNewSiteTimer = null;
+      const batch = pendingNewSite;
+      pendingNewSite = null;
+      if (batch) publishPanel({ kind: 'new-site-released', artistIds: [...batch.artistIds], releasedAt: batch.releasedAt });
+    }, 300);
+    panelNewSiteTimer.unref?.();
+  }
+
+  const newSiteGate = createNewSiteSimilarityGate({ db });
+  const verifyNewSiteWorks = newSiteGate.listIncompleteWorkIds;
+
   const engine = createEngine({
     repository: crawlRepo,
     rounds: crawlRounds,
     scheduler: crawlScheduler,
-    gates: createGates({ repository: crawlRepo, clock, onArtistProgress }),
+    gates: createGates({
+      repository: crawlRepo,
+      clock,
+      onArtistProgress,
+      onNewSiteReleased: notifyNewSiteReleased,
+      verifyNewSiteWorks,
+    }),
+    verifyNewSiteWorks,
     onArtistProgress,
     admission: createVisitAdmission(db, { now: clock, onTags }),
     fetchRecords: accountRecordsOf,

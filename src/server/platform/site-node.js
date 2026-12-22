@@ -5,11 +5,17 @@ import { preferPixivNodes } from './pixiv-node-ranking.js';
 import { parseExitIp } from './exit-ip.js';
 import { httpGet } from './http-get.js';
 
-export function createSiteLauncher({ origin, echoUrl, samples = new Map(), runtimeOf = clashRuntime, kernel = withProbeKernel,
+export function createSiteLauncher({ origin, echoUrl, samples = new Map(), cooldown, runtimeOf = clashRuntime, kernel = withProbeKernel,
   probe = httpGet, ensureListener, scan = (names, options, runtime) => kernel(runtime, (controller, lanes) =>
     scanPixivPool(names, { ...options, controller, lanes })) }) {
   return async function launch({ source, port, signal, ready, reserved, occupied }) {
-    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href };
+    const isCooling = cooldown
+      ? (node) => cooldown.isCooling({ scope: source, name: node?.name, ip: node?.ip })
+      : undefined;
+    const onRateLimited = cooldown
+      ? (info) => cooldown.markCooling({ scope: source, ...info })
+      : undefined;
+    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href, isCooling, onRateLimited };
     if (ensureListener && await ensureListener(port, signal)) {
       signal.throwIfAborted();
       const actual = await measure(source, port, options);
@@ -26,6 +32,7 @@ export function createSiteLauncher({ origin, echoUrl, samples = new Map(), runti
       const plan = await preferPixivNodes({
         controller, targets: [port], isCurrent: () => !signal.aborted,
         occupied: ip => taken.has(ip) || occupied(ip),
+        isCooling,
         async scan(names) {
           const results = await recentMeasurements(samples, options.targetUrl, names, () => scan(names, options, runtime));
           signal.throwIfAborted();

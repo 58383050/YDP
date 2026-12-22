@@ -32,20 +32,26 @@ for (const [task, interval] of [[ajax({ batchCount: 101 }), 1600], [image({ batc
 test('212/821 G and R34 share a proxy but have independent start clocks', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
   const db = openDatabase(':memory:');
-  context.after(() => db.close());
+  const held = Promise.withResolvers();
+  context.after(() => {
+    held.resolve({ ok: true });
+    db.close();
+  });
   migrate(db);
   const ports = createSitePorts({ db });
-  const held = Promise.withResolvers();
   const starts = [];
   const jobs = ['G','G','G','G','R34','R34'].map(site => ports.run(site, () => {
     starts.push([site, Date.now()]);
     return held.promise;
   }));
   assert.deepEqual(starts, [['G',10000],['R34',10000]]);
-  for (let count = 1; count <= 3; count++) context.mock.timers.tick(300);
-  assert.deepEqual(starts.slice(2), [['G',10300],['G',10600],['G',10900]]);
-  context.mock.timers.tick(100);
+  context.mock.timers.tick(400);
+  context.mock.timers.tick(400);
+  assert.deepEqual(starts.slice(2), [['G',10400],['G',10800]]);
+  context.mock.timers.tick(200);
   assert.deepEqual(starts.at(-1), ['R34',11000]);
+  context.mock.timers.tick(200);
+  assert.deepEqual(starts.at(-1), ['G',11200]);
   held.resolve({ ok: true });
   await Promise.all(jobs);
 });
@@ -89,13 +95,13 @@ test('821 a queued catalog can prepare during the interval after the last ready 
   let prepared = false;
   const ready = newcomer.prepare().then(() => { prepared = true; });
   assert.equal(prepared, false);
-  context.mock.timers.tick(300);
+  context.mock.timers.tick(400);
   await older;
   assert.equal(prepared, true);
   await ready;
   const allowed = newcomer.permit().then(() => Date.now());
-  context.mock.timers.tick(300);
-  assert.equal(await allowed, 700);
+  context.mock.timers.tick(400);
+  assert.equal(await allowed, 900);
 });
 
 test('819/821 every first-party source uses the fastest interval in its specified range', () => {
@@ -105,7 +111,7 @@ test('819/821 every first-party source uses the fastest interval in its specifie
     NEWGROUNDS: 1500, LOFTER: 1500,
   };
   assert.deepEqual(Object.fromEntries(firstPartySources.map(site => [site, requestInterval(site)])), expected);
-  assert.deepEqual(['D', 'Y', 'S'].map(site => requestInterval(site)), [800, 800, 800]);
+  assert.deepEqual(['D', 'Y', 'S', 'G', 'R34'].map(site => requestInterval(site)), [800, 800, 800, 400, 1000]);
   assert.deepEqual([requestInterval('P'), requestInterval('P', true)], [1600, 1000]);
 });
 
@@ -132,4 +138,47 @@ test('821 different proxies share R34 but have independent first-party grants an
   context.mock.timers.tick(2000);
   await Promise.all(jobs);
   assert.deepEqual(calls, [100, 100, 100, 1100, 3100]);
+});
+
+test('239/821 site-ports does not arm a dangling timer when backup port serves a request or on abort', async context => {
+  const db = openDatabase(':memory:');
+  migrate(db);
+  context.after(() => db.close());
+  const armed = new Set();
+  const realSetTimeout = globalThis.setTimeout;
+  const realClearTimeout = globalThis.clearTimeout;
+  context.mock.method(globalThis, 'setTimeout', (fn, delay, ...args) => {
+    const id = realSetTimeout(() => {
+      armed.delete(id);
+      fn(...args);
+    }, delay);
+    armed.add(id);
+    return id;
+  });
+  context.mock.method(globalThis, 'clearTimeout', id => {
+    armed.delete(id);
+    return realClearTimeout(id);
+  });
+  const ports = createSitePorts({
+    db,
+    pool: { exitOwner: () => null },
+    wake() {},
+    unbind() {},
+    launch: async lane => lane.ready(`8.8.8.${lane.port - 18000}`),
+  });
+  ports.add({ source: 'Y', port: 18120 });
+  ports.add({ source: 'Y', port: 18121 });
+  ports.remove({ source: 'Y', port: 8377 });
+  await ports.run('Y', () => ({ outcome: 'http_429', retryAfter: '71' }), { onlyPort: 18120 });
+  const served = await ports.run('Y', route => route.port);
+  assert.equal(served, 18121);
+  assert.equal(armed.size, 0, 'empty queue must not leave a 71s cooldown timer armed');
+
+  const stop = new AbortController();
+  ports.restore(stop.signal);
+  const waiting = ports.run('Y', route => route.port, { onlyPort: 18120 });
+  assert.equal(armed.size, 1, 'pending waiter on cooling port arms one wake timer');
+  stop.abort();
+  assert.equal(armed.size, 0, 'restore abort must clear pending site queue timers');
+  void waiting;
 });

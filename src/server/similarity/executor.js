@@ -26,6 +26,8 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
       repository.recordPairFailure({ artistId, roundId, ...pair, pairOrigin: origin, reason: 'cover_unavailable' });
       const err = new Error('cover_unavailable');
       err.code = 'cover_unavailable';
+      const workIds = [pair.workId, pair.peerWorkId];
+      err.workIds = workIds.filter((_, index) => facts[index].coverState === 'unavailable');
       throw err;
     }
     return [facts[0].cover, facts[1].cover];
@@ -52,6 +54,7 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
       const pending = [];
       const inputs = [];
       const continueOnCoverFailure = context?.continueOnCoverFailure === true;
+      const continueOnPeerUnavailable = context?.continueOnPeerUnavailable;
       try {
         for (const pair of repository.missingPairs(pairs)) {
           try {
@@ -63,8 +66,12 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
               completed.push(completedFact(pair, context, await metricsOfPair(...input)));
             }
           } catch (error) {
-            if (!continueOnCoverFailure
-              || !['cover_pending', 'cover_unavailable'].includes(error?.code)) throw error;
+            const peerUnavailable = continueOnPeerUnavailable != null
+              && error?.code === 'cover_unavailable'
+              && Array.isArray(error.workIds)
+              && !error.workIds.includes(continueOnPeerUnavailable);
+            if (!peerUnavailable && (!continueOnCoverFailure
+              || !['cover_pending', 'cover_unavailable'].includes(error?.code))) throw error;
             skipped.push({ pair, error });
           }
         }

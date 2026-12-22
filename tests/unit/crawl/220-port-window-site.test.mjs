@@ -14,7 +14,7 @@ test('213/220 only recent pending requests count as in flight and prevent idle',
 });
 
 test('226 site Ajax frequency uses the configured interval', () => {
-  for (const [source, interval] of [['D', 800], ['Y', 800], ['G', 300], ['R34', 1000]]) {
+  for (const [source, interval] of [['D', 800], ['Y', 800], ['G', 400], ['R34', 1000]]) {
     const rows = [0, interval].map(ts => ({ kind: 'request', ts, detail: { source, kind: 'ajax' } }));
     const frequency = () => deriveFrequency(rows, { runStart: 0, hasActiveWork: true });
     assert.equal(frequency().abnormal, false, source);

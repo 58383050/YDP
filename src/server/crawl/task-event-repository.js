@@ -146,6 +146,41 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
       const { latest, waiting } = pairIndex();
       return Array.from(waiting.get(workId) ?? [], key => latest.get(key));
     },
+    listGatePendingGroups() {
+      return all(
+        `SELECT DISTINCT w.round_id AS roundId, w.artist_id AS artistId,
+                (SELECT t.id FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS taskId,
+                (SELECT t.tier FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS tier
+           FROM crawl_work w
+           JOIN crawl_round r ON r.id = w.round_id
+          WHERE r.status != 'closed' AND w.release_state = 'gate_pending'
+          ORDER BY w.round_id, w.artist_id`,
+      ).filter((row) => row.taskId != null);
+    },
+    listGatePendingRecoveryPage({ roundId, artistId, afterId = 0, limit = 32, incompleteNewSiteWorkIds = null }) {
+      const { latest } = pairIndex();
+      const rows = all(
+        `SELECT w.id AS crawlWorkId, w.source, w.work_id AS workId, w.initial_site AS initialSite,
+                (SELECT ws.source_pid FROM work_source ws WHERE ws.work_id = w.work_id AND ws.source = w.source ORDER BY ws.id LIMIT 1) AS sourcePid,
+                (SELECT v.resolution FROM work_version v WHERE v.work_id = w.work_id AND v.resolution IS NOT NULL
+                   ORDER BY CASE WHEN v.source = w.source THEN 0 ELSE 1 END, v.page_key IS NULL, v.id LIMIT 1) AS resolution,
+                (SELECT v.page_key FROM work_version v WHERE v.work_id = w.work_id AND v.resolution IS NOT NULL
+                   ORDER BY CASE WHEN v.source = w.source THEN 0 ELSE 1 END, v.page_key IS NULL, v.id LIMIT 1) AS pageKey
+           FROM crawl_work w
+          WHERE w.round_id = ? AND w.artist_id = ? AND w.release_state = 'gate_pending' AND w.id > ?
+          ORDER BY w.id LIMIT ?`,
+        roundId, artistId, afterId, limit,
+      );
+      const lastId = rows.length ? rows.at(-1).crawlWorkId : afterId;
+      const items = rows.filter((row) => {
+        if (row.sourcePid == null || row.resolution == null) return false;
+        if (row.source === 'P' && row.pageKey == null) return false;
+        const receipt = latest.get(`${row.source}:${row.sourcePid}`)?.detail;
+        if (!receipt?.similarityOk) return true;
+        return row.initialSite === 1 && Boolean(incompleteNewSiteWorkIds?.has(row.workId));
+      });
+      return { items, lastId, more: rows.length === limit };
+    },
     // 637/GM-325（engine revisited 重试判定输入，只读无写路径）：该记录在任意轮是否已有
     // 成功相似度回执（同一 source:sourcePid 取最新一条判定）。
     hasSuccessfulPairReceipt({ source, sourcePid }) {

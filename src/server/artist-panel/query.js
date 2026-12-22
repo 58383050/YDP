@@ -36,7 +36,7 @@ function accountLink(account, platformBaseUrl, originOf) {
   return booruArtistUrl(account.platform, account.account_uid);
 }
 
-export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, otherSourceKeys, originOf, folders, artistIdsForWork, platformBaseUrl = null } = {}) {
+export function listArtistPanel(repo, { q = '', health = null, societies = null, crawlOf, newSiteOf, otherSourceKeys, originOf, folders, artistIdsForWork, platformBaseUrl = null } = {}) {
   const needle = q.trim();
   // 健康域一次读出：open 故障按账号归组；事件 detail 经 faultId → issue 归到共享故障
   // （fault_event 读回携带 faultId；voided 审计无归属故障行，不参与 detail），末条最新。
@@ -122,6 +122,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
       platformNames: names.platformNames,
       accounts,
       ...crawlOf?.(artist.id),
+      ...newSiteOf?.(artist.id),
       ...(enabledOtherSources && {
         // G152/F-11：停用账号在界面隐藏；一个来源组内没有可用账号时整组不出现，
         // 否则入口与浮层会保留无按钮的空壳（可见性事实只由 health.state 判定）。

@@ -4,7 +4,7 @@ import { createSiteQueue } from '../platform/site-queue.js';
 export function createRecordPairs({ repository, gates, admission, pairs, clock, publishing }) {
   // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
   // 确认真实尺寸（1038）→ 配对复用判定（1033）→ 逐对串行执行（封面→相似度，拿到回执才落账）。
-  async function processRecord(task, record) {
+  async function processRecord(task, record, { initialSite = false } = {}) {
     // 261-10 写盘/落库阶段（save）：统一准入事务内写 work/work_source/work_version 属确定落库写点，
     // 真实保存失败须标注 save，不得落成 type:null／「未知」（二审 r4 R4-B01）。
     const result = await stage('save', () =>
@@ -38,6 +38,7 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
       source: record.source,
       workId: result.workId,
       artistId: task.artist_id,
+      initialSite,
     }));
     if (alreadyPaired) return;
     // 1038：确认作品真实尺寸（响应自带逐作品/逐页尺寸事实）并通过统一准入后，
@@ -56,9 +57,13 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
 
   const serializePair = createSiteQueue();
   const processing = new Map();
+  // @state-holder crawl-recent-pairs — tracks works paired during the current drain to avoid immediate duplicate retries.
+  const recentlyPaired = new Set();
   const pairKey = (taskId, source) => `${taskId}/${source}`;
+  const workKey = (source, workId) => `${source}:${workId}`;
 
   async function processPair(task, ref) {
+    recentlyPaired.add(workKey(ref.source, ref.workId));
     const key = pairKey(task.id, ref.source);
     const receipt = {};
     processing.set(key, receipt);
@@ -109,5 +114,11 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
       })));
   }
 
-  return { processRecord, onCoverReady };
+  return {
+    processRecord,
+    processPair,
+    onCoverReady,
+    wasRecentlyPaired: (source, workId) => recentlyPaired.has(workKey(source, workId)),
+    clearRecentlyPaired: () => recentlyPaired.clear(),
+  };
 }

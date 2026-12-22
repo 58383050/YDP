@@ -17,8 +17,12 @@ export function createStreamHandlers({
     return handle(event);
   };
   return {
-    // panel-changed → 重取 GET /artist-panel（不建第二套轮询/推送）；review-changed → 工作台重取。
-    'panel-changed': withNotifications(() => refresh()),
+    // panel-changed → 重取 GET /artist-panel；新站入流/已阅不污染 F13 右侧通知栏（G27 / G-CAND-122）。
+    'panel-changed': (event) => {
+      const kind = event?.data ? JSON.parse(event.data).kind : null;
+      if (kind !== 'new-site-released' && kind !== 'new-site-ack') bumpNotificationsRevision();
+      return refresh();
+    },
     // review-changed 携带来源（manual/background）：来源是清零出口的唯一区分依据（G-CAND-204）。
     'review-changed': withNotifications((event) => bumpReviewRevision(JSON.parse(event.data).source)),
     // §5.2 / §11 P9：抓取侧唯一事件类 crawl-changed → store.crawlRevision 自增；S04 三内页
@@ -33,9 +37,10 @@ export function createStreamHandlers({
     'download-changed': withNotifications((event) => onDownload(JSON.parse(event.data))),
     // B06 M3：普通封面就绪事件 cover-ready → 通知匹配占位卡单次重取。
     'cover-ready': (event) => onCover({ kind: 'ready', ...JSON.parse(event.data) }),
-    // B05 M5 §2.3：waterfall-changed 事实由同一 SSE 转发；M5 消费 similarity-complete。
+    // B05 M5 §2.3：waterfall-changed 事实由同一 SSE 转发；新站入流只刷新面板提示，不自动重排视图也不进 F13 通知栏。
     'waterfall-changed': (event) => {
       const detail = JSON.parse(event.data);
+      if (detail?.kind === 'new-site-released') return refresh();
       const result = session.handleWaterfallEvent(detail);
       const notifications = onSimilarityEvent(detail);
       return notifications ? Promise.all([result, notifications]) : result;

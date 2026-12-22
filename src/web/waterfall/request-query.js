@@ -3,12 +3,13 @@
 // 页面装配与翻页通道都只消费本模块，不各自拼参数。移走该问题，两处请求地址同时失效。
 
 // 视图请求参数（§5.1 GET /api/waterfall）：strict 当前筛选快照、artistId 单画师单独查看、
-// societyId 独立社团作品视图（479；与 artistId 互斥，服务端拒绝同时给出）。
-export function viewQuery(strict, artistId = null, societyId = null) {
+// societyId 独立社团作品视图（479；与 artistId 互斥，服务端拒绝同时给出）、newSiteOnly 仅看新站图。
+export function viewQuery(strict, artistId = null, societyId = null, newSiteOnly = false) {
   const params = new URLSearchParams();
   if (strict) params.set('strict', strict);
   if (Number.isInteger(artistId) && artistId > 0) params.set('artistId', String(artistId));
   else if (Number.isInteger(societyId) && societyId > 0) params.set('societyId', String(societyId));
+  if (newSiteOnly === true && !(Number.isInteger(societyId) && societyId > 0)) params.set('newSiteOnly', '1');
   return params;
 }
 

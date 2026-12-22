@@ -10,6 +10,7 @@
       :mode="ui.panelMode"
       :selected-total="selectedTotal"
       :selected-in-filter="selectedInFilter"
+      :new-site-count="newSiteArtistCount"
       :filtering="filtering"
       :hidden="headerHidden"
       :busy="search.busy"
@@ -18,6 +19,7 @@
       @submit="onSubmit"
       @sort="onSort"
       @exception="enterException"
+      @new-site-filter="toggleNewSiteFilter"
       @close="$emit('close')"
     >
       <LocalLibraryImport :refresh="refresh" />
@@ -53,6 +55,7 @@
       @select="onSelect"
       @select-batch="onSelectBatch"
       @solo="onSolo"
+      @new-site="onNewSiteSolo"
       @society="onSociety"
       @manage="$emit('manage', $event)"
       @other="toggleOther"
@@ -118,6 +121,7 @@ import ArtistRescanMenu from './ArtistRescanMenu.vue';
 import { onArtistFocus } from '../misc-search/artist-focus.js';
 import * as search from '../misc-search/artist-search.js';
 import { createPanelFeed } from './panel-feed.js';
+import { setNewSiteOnly } from '../waterfall/new-site-state.js';
 
 const C = tokens.colors;
 const L = tokens.layout;
@@ -166,7 +170,10 @@ export default {
       return this.panel.artists ?? [];
     },
     filtering() {
-      return this.ui.panelMode === 'exception' || this.search.hits !== null || this.search.uidHits !== null;
+      return this.ui.panelMode !== 'search' || this.search.hits !== null || this.search.uidHits !== null;
+    },
+    newSiteArtistCount() {
+      return this.artists.filter((row) => (row.newSiteWorks?.count ?? 0) > 0).length;
     },
     searchIds() {
       return mergeSearchIds(this.search.hits, this.search.uidHits);
@@ -177,9 +184,8 @@ export default {
     filteredArtists() {
       return filterRows(this.artists, this.ui.panelMode, this.searchIds, this.exceptionIds);
     },
+    // 异常集合的显示序，供「下一位」定位使用。
     exceptionOrder() {
-      // 异常集合的显示序（当前筛选/排序后的真实顺序），供「下一位」定位使用；
-      // 不另建排序规则：定位只在眼前这份真实列表里按相邻关系前进/后退。
       return this.ui.panelMode === 'exception' ? this.entries.map((row) => row.artistId) : [];
     },
     entries() {
@@ -255,7 +261,7 @@ export default {
       this.openSubjects = [];
       this.fetchOpenItems();
     },
-    // seq 501/522：浮层只随可见结果集——仍可见则重定位；原画师离开结果或来源全消失则走同一个 closePopover。
+    // seq 501/522：浮层只随可见结果集。
     popoverRow(row) {
       if (this.ui.panelPopover === null) return;
       if (row === null || !popoverAfterRefresh(this.popoverSources)) {
@@ -267,8 +273,7 @@ export default {
     'entries.length'() {
       this.$nextTick(this.measure);
     },
-    // seq 186/190/194/202：显示序变化时只在「当前查看的画师退出真实集合」时定位相邻下一位
-    //（末尾退前一位、不循环）；只滚动画师列表，不改勾选/当前画师、不打开 F13。
+    // seq 186/190/194/202：当前查看画师退出异常集合时定位相邻下一位。
     exceptionOrder(next, before) {
       if (this.ui.panelMode !== 'exception') return;
       const viewing = this.ui.viewingArtistId;
@@ -280,8 +285,7 @@ export default {
     added() {
       this.addedMiss = false;
     },
-    // seq 195：右侧提示选定画师后的定位请求——只滚动到该行，不改勾选/当前画师；
-    // 已不在当前可定位结果时如实回报 false，由提示侧提示不可定位。
+    // seq 195：右侧提示选定画师后的定位请求，只滚动到该行。
     'ui.panelLocate'(request) {
       if (request === null) return;
       const ok = this.ui.panelMode === 'exception' && this.panelState === 'ready' && !this.openItemsError
@@ -336,7 +340,7 @@ export default {
       this.selectionError = '';
     },
     onSubmit(text) {
-      if (this.ui.panelMode === 'exception') setPanelMode('search');
+      if (this.ui.panelMode !== 'search') setPanelMode('search');
       this.selectionError = '';
       this.session.submit(text);
     },
@@ -376,17 +380,21 @@ export default {
       return this.feed.read(options);
     },
     enterException() {
-      // F-05：用户开始查看这份列表——把眼前真实集合记为比较基线（此后读取不再从已被替换的行反推前值）。
       this.feed.observe();
       setPanelMode('exception');
       this.session.cancel();
       this.$nextTick(this.measure);
     },
+    toggleNewSiteFilter() {
+      const next = this.ui.panelMode === 'new-site' ? 'search' : 'new-site';
+      setPanelMode(next);
+      if (next === 'new-site') this.session.cancel();
+      else this.restoreSearch(false);
+      this.$nextTick(this.measure);
+    },
     exitException() {
       this.leaveException(false);
     },
-    // seq 192/196：筛选集合真实归零 → 自动退出并回普通列表；后台清零给一次 3 秒说明
-    //（左侧结果区顶部，不放进右侧通知栏）。两种出口都按 D002 恢复并应用原搜索草稿。
     leaveException(notice) {
       setPanelMode('search');
       if (notice) showExceptionNotice('待确认事项已全部解决');
@@ -414,11 +422,17 @@ export default {
       return this.saveSelection(artistIds, selected);
     },
     onSolo({ artistId }) {
+      setNewSiteOnly(false);
       setViewingArtist(artistId);
       return this.saveSelection([artistId], true, true);
     },
-    // 479 独立社团作品视图：只切浏览范围，不改勾选、不触发抓取/下载。
+    onNewSiteSolo({ artistId }) {
+      setNewSiteOnly(true);
+      setViewingArtist(artistId);
+      return this.saveSelection([artistId], true, true);
+    },
     onSociety({ societyId }) {
+      setNewSiteOnly(false);
       setViewingArtist(null);
       getWaterfallUi().societyId = societyId;
       bumpSelectionRevision();

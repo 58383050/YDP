@@ -1,5 +1,5 @@
 // 第6阶段性能基线（B03）：站点调度与限流的可复现基准用例。
-// 覆盖裁决 16 之外的调度主线：G 每口独立 300 ms 口窗、R34 全站共享 1000 ms 起始时钟、
+// 覆盖裁决 16 之外的调度主线：G 每口独立 400 ms 口窗、R34 全站共享 1000 ms 起始时钟、
 // 多口不互阻、共口各自限流；封面/预览/详情/下载优先级与 visible>imminent>rest 由
 // tests/unit/platform/port-pool-dispatch.test.js、tests/integration/cover/746-*.test.js、
 // tests/integration/preview/95-*.test.mjs 已验证，本文件不重复同一事实。
@@ -49,7 +49,7 @@ test('phase6 R34 全站共享起始时钟，空闲第二口不得绕过 1000 ms'
   await Promise.all([first, second]);
 });
 
-test('phase6 G 每口独立 300 ms 口窗，两 G 口同批同时起发', async context => {
+test('phase6 G 每口独立 400 ms 口窗，两 G 口同批同时起发', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 5000 });
   const { ports, lanes } = setup(context);
   readyPort(ports, lanes, 'G', 7897, '9.9.9.9');
@@ -85,11 +85,11 @@ test('phase6 G 与 R34 共口不互阻，各自维持自身间隔与吞吐', asy
     await new Promise(resolve => setImmediate(resolve));
   }
   assert.equal(rStarts.length, 2, 'R34 全站合计每 1000 ms 一条');
-  assert.ok(gStarts.length >= 8, 'R34 不得拖慢 G：1000 ms 内两 G 口至少 8 条');
+  assert.ok(gStarts.length >= 6, 'R34 不得拖慢 G：1000 ms 内两 G 口至少 6 条');
   const gByPort = Map.groupBy(gStarts, ([port]) => port);
   for (const [, entries] of gByPort) {
     for (let index = 1; index < entries.length; index += 1) {
-      assert.ok(entries[index][1] - entries[index - 1][1] >= requestInterval('G') - 1, 'G 同口间隔不得低于 300 ms');
+      assert.ok(entries[index][1] - entries[index - 1][1] >= requestInterval('G') - 1, 'G 同口间隔不得低于 400 ms');
     }
   }
   const rTimes = rStarts.map(([, at]) => at);

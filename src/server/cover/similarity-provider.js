@@ -5,7 +5,7 @@ export function createCoverConnection() {
     if (!generator) return { coverState: 'pending' };
     const result = await generator.getCover({ ...page, tier: 'background' });
     if (result.ok) return { coverState: 'available', cover: result.bytes };
-    return { coverState: result.retryable === false ? 'unavailable' : 'pending' };
+    return { coverState: result.retryable === false || result.exhausted ? 'unavailable' : 'pending' };
   }
   return {
     connect(port) { generator = port; },

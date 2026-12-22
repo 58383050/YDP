@@ -37,6 +37,7 @@
           :popover-open="entry.artistId === ui.panelPopover"
           @select="onRowSelect"
           @solo="$emit('solo', $event)"
+          @new-site="$emit('new-site', $event)"
           @society="$emit('society', $event)"
           @manage="$emit('manage', $event)"
           @other="$emit('other', $event)"

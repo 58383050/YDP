@@ -3,12 +3,17 @@ import { withProbeKernel } from './clash-probe-kernel.js';
 import { pixivNodeTier, preferPixivNodes } from './pixiv-node-ranking.js';
 import { createExitCache, parseExitIp } from './exit-ip.js';
 import { LIMITS } from './limits.js';
+import { createNodeCooldown } from './node-cooldown.js';
 
-export async function measure(name, port, { probe, echoUrl, targetUrl, cache }) {
+export async function measure(name, port, { probe, echoUrl, targetUrl, cache, onRateLimited }) {
   const options = { egress: { kind: 'port', port }, freshProxy: true, timeoutMs: 8000 };
   const start = performance.now();
   const page = await probe(targetUrl, options);
   const delay = performance.now() - start;
+  if (page?.status === 429 || page?.outcome === 'http_429') {
+    onRateLimited?.({ name, ip: cache?.read(name) ?? null, retryAfter: page.headers?.retryAfter });
+    return null;
+  }
   if (!page.ok || page.status !== 200 || page.wrongEndpoint || page.headers.cfMitigated ||
       !page.body.trim()) return null;
   const cached = cache?.read(name);
@@ -25,8 +30,11 @@ export async function measureActiveNodes(initial, options) {
   const active = new Map();
   for (const port of options.targets ?? LIMITS.PORT_CANDIDATES.slice(1)) {
     const name = initial.get(port)?.now;
-    if (name && !active.has(name)) active.set(name, port);
+    if (!name || active.has(name)) continue;
+    if (options.isCooling?.({ name, ip: options.cache?.read(name) ?? null })) continue;
+    active.set(name, port);
   }
+  if (active.size === 0) return [];
   const samples = await Promise.all([...active].map(([name, port]) => measure(name, port, options)));
   const after = await options.controller.groups();
   return samples.filter(item => item && after.get(active.get(item.name))?.now === item.name);
@@ -34,7 +42,8 @@ export async function measureActiveNodes(initial, options) {
 
 export async function scanPixivPool(names, options) {
   const { controller, lanes } = options;
-  const pending = [...names.entries()].sort(([, left], [, right]) =>
+  const eligibleNames = names.filter((name) => !options.isCooling?.({ name, ip: options.cache?.read(name) ?? null }));
+  const pending = [...eligibleNames.entries()].sort(([, left], [, right]) =>
     pixivNodeTier(left) - pixivNodeTier(right)).values();
   const samples = [];
   async function worker({ port, listener }) {
@@ -53,10 +62,10 @@ export async function scanPixivPool(names, options) {
   return samples.filter(Boolean);
 }
 
-export function recentMeasurements(samples, url, names, scan, refresh = false) {
+export function recentMeasurements(samples, url, names, scan, refresh = false, now = Date.now) {
   const previous = samples.get(url);
-  if (!refresh && previous?.until > Date.now() && names.every(name => previous.names.has(name))) return previous.result;
-  const entry = { names: new Set(names), until: Date.now() + 30 * 60_000, result: scan() };
+  if (!refresh && previous?.until > now() && names.every(name => previous.names.has(name))) return previous.result;
+  const entry = { names: new Set(names), until: now() + 30 * 60_000, result: scan() };
   samples.set(url, entry);
   function discard() {
     if (samples.get(url) === entry) samples.delete(url);
@@ -65,17 +74,23 @@ export function recentMeasurements(samples, url, names, scan, refresh = false) {
   return entry.result;
 }
 
-export function createPixivPreference(baseUrl, { runtimeOf = clashRuntime, runKernel = withProbeKernel, samples = new Map() } = {}) {
+export function createPixivPreference(baseUrl, {
+  runtimeOf = clashRuntime, runKernel = withProbeKernel, samples = new Map(), cooldown = createNodeCooldown(),
+} = {}) {
   // A small, public same-site resource measures latency only. Login still verifies the account separately.
   const cache = createExitCache(Date.now);
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
+  const isCooling = (node) => cooldown.isCooling({ scope: 'P', name: node?.name, ip: node?.ip });
+  const onRateLimited = (info) => cooldown.markCooling({ scope: 'P', ...info });
   return async function preferNodes({ reservedIp, echoUrl, probe, isCurrent, beforeAssign, verify, signal, targets }) {
     try {
       const runtime = await retryClashRead(runtimeOf);
       if (!runtime) throw Error('runtime_unavailable');
-      const options = { probe, echoUrl, targetUrl, cache, signal, controller: runtime.controller, targets };
+      const options = {
+        probe, echoUrl, targetUrl, cache, signal, controller: runtime.controller, targets, isCooling, onRateLimited,
+      };
       const plan = await preferPixivNodes({
-        controller: runtime.controller, reservedIp, isCurrent, beforeAssign, verify, targets,
+        controller: runtime.controller, reservedIp, isCurrent, beforeAssign, verify, targets, isCooling,
         scan: (names, initial) => recentMeasurements(samples, targetUrl, names, async () => {
           const active = await measureActiveNodes(initial, options);
           const measured = new Set(active.map(item => item.name));

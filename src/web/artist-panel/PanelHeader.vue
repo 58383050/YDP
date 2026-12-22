@@ -23,6 +23,14 @@
       >异常筛选</button>
       <button
         type="button"
+        class="yd-action panel-header__action"
+        :class="{ 'panel-header__action--on': mode === 'new-site' }"
+        data-testid="new-site-entry"
+        :aria-pressed="mode === 'new-site' ? 'true' : 'false'"
+        @click="$emit('new-site-filter')"
+      >{{ newSiteCount > 0 ? `有新站图 (${newSiteCount})` : '有新站图' }}</button>
+      <button
+        type="button"
         class="yd-action panel-header__close"
         data-testid="panel-close"
         aria-label="关闭画师侧栏"
@@ -74,6 +82,7 @@ export default {
     mode: { type: String, default: 'search' },
     selectedTotal: { type: Number, default: 0 },
     selectedInFilter: { type: Number, default: 0 },
+    newSiteCount: { type: Number, default: 0 },
     filtering: { type: Boolean, default: false },
     hidden: { type: Boolean, default: false },
     busy: { type: Boolean, default: false },

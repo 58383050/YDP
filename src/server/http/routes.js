@@ -10,6 +10,7 @@ import { createLapseOf, platformFactsFile } from '../wiring/login-facts.js';
 import { createIdentifyRoutes } from '../identity/identify.js';
 import { createLibraryRoutes } from '../library/routes.js';
 import { createArtistCrawlRead } from '../crawl/artist-panel-read.js';
+import { createArtistNewSiteRead } from '../waterfall/new-site-ack.js';
 import { createPanelRoutes } from '../artist-panel/routes.js';
 import { createLogRoutes } from '../logs/routes.js';
 import { createCrawlRoutes } from '../crawl/routes.js';
@@ -214,7 +215,9 @@ export function createRoutes(services, hooks) {
       repo, health: health.repo, stream, societies,
       platformBaseUrl: services.identifyBaseUrl,
       readPanel: services.panelReader?.list,
-      readCrawl: () => createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      readCrawl: () => createArtistCrawlRead(db),
+      readNewSite: () => createArtistNewSiteRead(db),
+      otherSourceKeys: priority.availableSources,
       originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
       folderPaths: () => {
@@ -268,8 +271,9 @@ export function createRoutes(services, hooks) {
       reveal,
       drive: similarityDrive,
       cardStatesOf: download?.cardStatesOf,
+      publishPanel: services.publishPanel,
     }),
-    ...createDpyRoutes({ computation: dpyComputation }),
+    ...createDpyRoutes({ computation: dpyComputation, publishPanel: services.publishPanel }),
     // B05 M4 §5.1 预览端点（691/693/694/695/703）：/api/preview/hd（raw 字节）与 /api/preview/prefetch；
     // 插在瀑布流行后，取图/缓存语义在 preview/cache→hd，本层只做参数校验与响应写。
     ...createPreviewRoutes({

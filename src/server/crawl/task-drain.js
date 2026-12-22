@@ -29,6 +29,8 @@ export function createTaskDrain({
   retryMaxBackoffMs = DEFAULT_RETRY_MAX_MS,
   maxAutoRetries = DEFAULT_MAX_AUTO_RETRIES,
   reapStaleRunning = () => ({ tasks: [], rescans: [] }),
+  recoverGatePending = null,
+  clearRecentlyPaired = null,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const queuedPerPort = 3;
@@ -103,7 +105,9 @@ export function createTaskDrain({
 
   async function run() {
     const retried = new Set();
+    clearRecentlyPaired?.();
     if (!isImportPending()) publishing.promoteSettledArtists();
+    const recovery = !isImportPending() ? recoverGatePending?.() : null;
     for (;;) {
       reapStaleRunning();
       if (error && !active.size) throw error;
@@ -224,7 +228,10 @@ export function createTaskDrain({
         }
         if (requeued > 0) continue;
       }
-      if (!active.size) return;
+      if (!active.size) {
+        if (recovery) await recovery;
+        return;
+      }
       const runningWaitMs = nextRunningDeadlineMs(clock());
       const waitMs = runningWaitMs != null && nextRetryWaitMs != null
         ? Math.min(runningWaitMs, nextRetryWaitMs)

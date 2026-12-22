@@ -10,7 +10,7 @@ function compareNodes(left, right) {
 }
 
 export async function preferPixivNodes({
-  controller, reservedIp, scan, isCurrent = () => true, beforeAssign, verify, targets, occupied,
+  controller, reservedIp, scan, isCurrent = () => true, beforeAssign, verify, targets, occupied, isCooling,
 }) {
   const plan = new Map();
   if (!reservedIp && !occupied) return plan;
@@ -21,7 +21,8 @@ export async function preferPixivNodes({
   const names = [...new Set(ports.flatMap(port => initial.get(port).all))];
   if (!names.length) return plan;
   const samples = await scan(names, initial);
-  const ranked = samples.filter(sample => sample.ip !== reservedIp).sort(compareNodes);
+  const cooling = (node) => Boolean(isCooling?.(node));
+  const ranked = samples.filter(sample => sample.ip !== reservedIp && !cooling(sample)).sort(compareNodes);
   const assigned = new Set();
   const unique = new Set(ranked.map(sample => sample.ip)).size;
   console.info('节点优选', { candidates: names.length, measured: samples.length, unique });
@@ -31,7 +32,8 @@ export async function preferPixivNodes({
     while (ranked.length && isCurrent(port)) {
       const group = (await controller.groups().catch(() => null))?.get(port);
       if (!isCurrent(port) || group?.type !== 'Selector' || group.now !== previous) break;
-      const index = ranked.findIndex(({ name, ip }) => !assigned.has(ip) && !occupied?.(ip) && group.all.includes(name));
+      const index = ranked.findIndex(({ name, ip }) =>
+        !assigned.has(ip) && !occupied?.(ip) && !cooling({ name, ip }) && group.all.includes(name));
       if (index < 0) break;
       const [{ name, ip }] = ranked.splice(index, 1);
       async function rollback() {
@@ -41,7 +43,7 @@ export async function preferPixivNodes({
           await controller.select(port, previous);
         }
       }
-      const item = { ip, changed: name !== previous, rollback };
+      const item = { name, ip, changed: name !== previous, rollback };
       try {
         if (item.changed) await controller.select(port, name);
         if (isCurrent(port) && (!verify || await verify(port, item))) {

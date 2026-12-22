@@ -20,6 +20,7 @@ import { createRecovery } from './recovery.js';
 import { createWaterfallOrder } from './order.js';
 import { createWaterfallView } from './view.js';
 import { createAttributionFacts } from '../attribution/ownership.js';
+import { createNewSiteAck } from './new-site-ack.js';
 
 export function createWaterfallDomain(options) {
   const { attributionRepo, identityRepo } = options;
@@ -79,6 +80,7 @@ function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapt
   // 日期与补回各自独立出料（不因本地文件选择失效）：问题各归 posted-at／recovery。
   const postedAt = createPostedAt({ released, priority });
   const recovery = createRecovery({ released, crawlRepo });
+  const newSiteAck = createNewSiteAck(db);
   const orderProjection = createWaterfallOrder({
     repository,
     prefs,
@@ -86,6 +88,7 @@ function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapt
     markers,
     postedAtOfSource: postedAt.postedAtOfSource,
     recoveryOf: recovery.recoveryOf,
+    ackAtOf: newSiteAck.ackMap,
   });
   const view = createWaterfallView({
     projectView,
@@ -94,6 +97,7 @@ function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapt
     orderProjection,
     similarityOf,
     selectedArtistIds: () => identityRepo.listSelection(),
+    latestNewSiteWatermarkOf: newSiteAck.latestUnreadReleasedAt,
     clock,
   });
   return {
@@ -102,6 +106,7 @@ function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapt
     postedAt,
     orderProjection,
     view,
+    newSiteAck,
     // 读面唯一出口：取用时才解析（不受两域构造先后影响），未就位时如实为 null，端点据此 503。
     get similarity() {
       return similarityOf();

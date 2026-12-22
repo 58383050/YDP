@@ -15,7 +15,7 @@ function defaults(source) {
   return source === 'P' ? LIMITS.PORT_CANDIDATES : [auxiliaryEgressOf(source)?.port ?? 7897];
 }
 
-export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners }) {
+export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners, onRateLimited, onDispose }) {
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
@@ -83,15 +83,19 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       }
       if (job.rule34Catalog && rule34Catalogs >= 3) continue;
       const state = port => routeState(job.source, port);
+      let jobNext = Infinity;
       const available = ports.filter(port => {
         const route = state(port);
         if (job.catalogLimit && route.catalogs >= job.catalogLimit) return false;
         const ready = Math.max(route.cooldown, job.source === 'R34' ? rule34Start : route.nextStart);
         if (ready <= now) return true;
-        next = Math.min(next, ready);
+        jobNext = Math.min(jobNext, ready);
         return false;
       });
-      if (!available.length) continue;
+      if (!available.length) {
+        next = Math.min(next, jobNext);
+        continue;
+      }
       const port = available.sort((left, right) =>
         Number(state(left).slowUntil > now) - Number(state(right).slowUntil > now) ||
         state(left).busy - state(right).busy || state(left).lastUsed - state(right).lastUsed)[0];
@@ -233,7 +237,17 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         const delay = retryDelayFor429(result.retryAfter ?? result.headers?.retryAfter, at);
         const until = Math.max(state.cooldown, at + delay);
         state.cooldown = until;
-        return { ...result, retryAfterMs: until - at };
+        const retryAfterMs = until - at;
+        try {
+          onRateLimited?.({
+            source, port, exitKey: lanes.get(port)?.ip ?? null,
+            retryAfter: result.retryAfter ?? result.headers?.retryAfter ?? null,
+            retryAfterMs, cooldownUntil: until,
+          });
+        } catch (error) {
+          console.error('site-ports onRateLimited failed', error?.message ?? error);
+        }
+        return { ...result, retryAfterMs };
       }
       if (result?.outcome === 'timeout' || result?.errorKind === 'timeout') {
         // [选择] 一个实测超时周期内优先健康口，全部繁忙仍可用此口。
@@ -266,8 +280,10 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         if (enabled && !defaults(source).includes(port) && sources().includes(source)) start(source, port);
       }
       signal.addEventListener('abort', () => {
+        for (const queue of queues.values()) clearTimeout(queue.timer);
         for (const lane of lanes.values()) lane.abort.abort();
         lanes.clear();
+        onDispose?.();
       }, { once: true });
     },
   };

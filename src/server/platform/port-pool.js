@@ -33,7 +33,7 @@ import { nextGrant, rankOf, TIERS } from './port-arbitration.js';
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
 
-export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner, recorder } = {}) {
+export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner, recorder, onRateLimited } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
   const waiters = []; // 同档 FIFO
@@ -184,6 +184,7 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
   function settleGrant(task, s, result) {
     const outcome = result === undefined ? null : (result?.outcome ?? (result?.ok ? 'ok' : 'error'));
     let retryAfterMs = 0;
+    let rateLimited = null;
     if (outcome === 'http_429') {
       const waitMs = parseRetryAfterMs(result?.retryAfter, now()) || 60000;
       for (const peer of ports.values()) {
@@ -191,10 +192,25 @@ export function createPortPool({ now = () => Date.now(), candidates = () => LIMI
       }
       // 消费者拿到的重试期限＝本池冷却事实的剩余量（只延长语义下可能与本次 Retry-After 不同）。
       retryAfterMs = Math.max(0, s.cooldownUntil - now());
+      rateLimited = {
+        port: s.port,
+        exitKey: s.exitKey,
+        accountUid: s.cookieAccountUid,
+        retryAfter: result?.retryAfter ?? null,
+        retryAfterMs,
+        cooldownUntil: s.cooldownUntil,
+      };
     } else if (outcome === 'ok') {
       recordSuccess(s.port, task.accountUid);
     }
     releaseSlot(task, s);
+    if (rateLimited && onRateLimited) {
+      try {
+        onRateLimited(rateLimited);
+      } catch (error) {
+        console.error('port-pool onRateLimited failed', error?.message ?? error);
+      }
+    }
     return retryAfterMs > 0 ? { outcome, retryAfterMs } : { outcome };
   }
 

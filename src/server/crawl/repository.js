@@ -11,6 +11,7 @@ import { createArtistOfWorkRepository } from './artist-of-work-repository.js';
 import { createRoundReadRepository } from './round-read-repository.js';
 import { createPortObservationRepository } from './port-observation-repository.js';
 import { createRescanRepository } from './rescan-repository.js';
+import { createNewSiteRepository } from './new-site-repository.js';
 
 const ACTIVE_TASK_STATES = "('queued', 'running', 'yielding')";
 const PENDING_WORK_STATES = "('candidate', 'gate_pending')";
@@ -191,6 +192,9 @@ export function createCrawlRepository(db) {
     listTasksByRound(roundId) {
       return all('SELECT * FROM crawl_task WHERE round_id = ? ORDER BY id', roundId);
     },
+    listTasksForArtistInRound(roundId, artistId) {
+      return all('SELECT * FROM crawl_task WHERE round_id = ? AND artist_id = ? ORDER BY id', roundId, artistId);
+    },
 
     listAllTasks() {
       return all('SELECT * FROM crawl_task ORDER BY id');
@@ -229,37 +233,41 @@ export function createCrawlRepository(db) {
     ...createTaskEventRepository({ one, all, run, inTransaction: () => db.isTransaction }),
 
     // ---- crawl_work（136—142/636—639：候选与发布集合）----
+    ...createNewSiteRepository({ one, all }),
     // 同轮同源同作品唯一（UNIQUE 约束）：重复发现返回既有行，不重复登记。
-    recordWork({ roundId, source, workId, artistId, releaseState, now }) {
+    recordWork({ roundId, source, workId, artistId, releaseState, now, initialSite = false }) {
       const existing = one(
         'SELECT * FROM crawl_work WHERE round_id = ? AND source = ? AND work_id = ?',
         roundId, source, workId,
       );
       if (existing) return existing;
       const info = run(
-        `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at)
-          VALUES (?, ?, ?, ?, ?, ?)`,
-        roundId, source, workId, artistId, releaseState, now,
+        `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, initial_site)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        roundId, source, workId, artistId, releaseState, now, initialSite ? 1 : 0,
       );
       return this.getWork(Number(info.lastInsertRowid));
     },
     getWork(id) {
       return one('SELECT * FROM crawl_work WHERE id = ?', id) ?? null;
     },
-    listWorksByState(roundId, states, artistId) {
+    listWorksByState(roundId, states, artistId, sources) {
       const marks = states.map(() => '?').join(', ');
       const artist = artistId === undefined ? [] : [artistId];
+      const sourceList = Array.isArray(sources) && sources.length > 0 ? sources : null;
+      const sourceClause = sourceList ? `AND ${roundId === null ? 'w.' : ''}source IN (${sourceList.map(() => '?').join(', ')})` : '';
+      const sourceArgs = sourceList ?? [];
       if (roundId === null) {
         return all(
-          `SELECT w.round_id, w.work_id, w.artist_id, w.source
+          `SELECT w.round_id, w.work_id, w.artist_id, w.source, w.initial_site, w.released_at
            FROM crawl_round r CROSS JOIN crawl_work w ON w.round_id = r.id
-           WHERE w.release_state IN (${marks}) ${artist.length ? 'AND w.artist_id = ?' : ''}
-           ORDER BY r.id, w.id`, ...states, ...artist,
+           WHERE w.release_state IN (${marks}) ${artist.length ? 'AND w.artist_id = ?' : ''} ${sourceClause}
+           ORDER BY r.id, w.id`, ...states, ...artist, ...sourceArgs,
         );
       }
       return all(
         `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks})
-          ${artist.length ? 'AND artist_id = ?' : ''} ORDER BY id`, roundId, ...states, ...artist,
+          ${artist.length ? 'AND artist_id = ?' : ''} ${sourceClause} ORDER BY id`, roundId, ...states, ...artist, ...sourceArgs,
       );
     },
     // 197/198/199/200 本轮检查记录＝本轮登记的全部 crawl_work 行（检查与登记的唯一可测面）。
@@ -300,8 +308,12 @@ export function createCrawlRepository(db) {
         batchId, batchId, roundId, batchId,
       );
     },
-    setWorkReleaseState(id, releaseState) {
-      run('UPDATE crawl_work SET release_state = ? WHERE id = ?', releaseState, id);
+    setWorkReleaseState(id, releaseState, releasedAt) {
+      if (releasedAt != null) {
+        run('UPDATE crawl_work SET release_state = ?, released_at = COALESCE(released_at, ?) WHERE id = ?', releaseState, releasedAt, id);
+      } else {
+        run('UPDATE crawl_work SET release_state = ? WHERE id = ?', releaseState, id);
+      }
     },
     // 259 唯一结算翻转位：轮次可信终止（rounds.closeIfIdle 唯一调用链）→ 全部待结算行置 settled。
     // 无逐行写入口（结算以轮次为唯一粒度，210/259 的「本轮处理结束」）；reopen 无写者（M2）。

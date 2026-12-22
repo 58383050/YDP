@@ -55,6 +55,7 @@ export function createCoverGenerator({
   },
   clearScheduledTimer = (t) => clearTimeout(t),
   publish = () => {},
+  onBackgroundExhausted = null,
   maxCoverPx,
   concurrency,
   retryDelayMs = 5000,
@@ -147,10 +148,12 @@ export function createCoverGenerator({
     function failed(retryable) {
       const attempts = (failures.get(key)?.attempts ?? 0) + 1;
       const retry = Boolean(retryable);
-      failures.set(key, { artistId: facts.artistId, attempts, retry });
+      const exhausted = retry && attempts > 3;
+      failures.set(key, { artistId: facts.artistId, attempts, retry, exhausted });
       if (retry && attempts <= 3) scheduleRetry(workId, pk, facts.artistId, startEpoch, variant, produced.retryAfterMs, produced.retryPort);
       else if (!retry && attempts > 1) publish({ workId, pageKey: pk, unavailable: true });
-      return { ok: false, reason: 'cover_unavailable', retryable: retry };
+      else if (exhausted) onBackgroundExhausted?.({ workId, pageKey: pk, unavailable: true });
+      return { ok: false, reason: 'cover_unavailable', retryable: retry, ...(exhausted ? { exhausted: true } : {}) };
     }
     if (!produced.ok) return failed(produced.retryable);
     try {
@@ -181,7 +184,11 @@ export function createCoverGenerator({
     const pk = normPageKey(pageKey);
     const key = keyOf(workId, pk, variant);
     const existing = inflight.get(key);
-    if (failures.get(key)?.retry === false) return Promise.resolve({ ok: false, reason: 'cover_unavailable', retryable: false });
+    const priorFailure = failures.get(key);
+    if (priorFailure?.retry === false) return Promise.resolve({ ok: false, reason: 'cover_unavailable', retryable: false });
+    if (!foreground && priorFailure?.exhausted) {
+      return Promise.resolve({ ok: false, reason: 'cover_unavailable', retryable: true, exhausted: true });
+    }
     if (existing) {
       if (poolTier === 'preview') setEntryTier(existing, 'preview');
       return existing.promise;

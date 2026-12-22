@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadB03Sfc, renderB03Sfc, byTestId, textOf, styleRules } from './_sfc.mjs';
+import { formatNewSiteBadge } from '../../../src/web/waterfall/new-site-api.js';
 
 const LONG = '库'.repeat(60); // 真实超宽名称（与 e2e 长名用例同一取值）
 
@@ -14,6 +15,7 @@ const options = () =>
     RowStatus: { name: 'RowStatus' },
     NameHistory: { name: 'NameHistory' },
     ERROR_STATES: ['failed', 'retry_failed'],
+    formatNewSiteBadge,
   });
 
 const entry = (extra = {}) => ({

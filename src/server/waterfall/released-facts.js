@@ -23,7 +23,12 @@ export function createReleasedFacts({ db, gates, pLinkStateOf = () => null }) {
     for (const raw of gates.releaseSet(null, artistId)) {
       if (seen.has(raw.work_id)) continue;
       seen.add(raw.work_id);
-      rows.push({ ...crawlRowOf(raw), roundId: raw.round_id });
+      rows.push({
+        ...crawlRowOf(raw),
+        roundId: raw.round_id,
+        initialSite: raw.initial_site === 1 ? 1 : 0,
+        firstReleasedAt: raw.released_at ?? null,
+      });
     }
     return rows;
   }

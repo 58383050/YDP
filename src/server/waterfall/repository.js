@@ -117,6 +117,8 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
         owned: statusFile ? statusFile.owned : null,
         downloadState: downloadStateOf(statusFile),
         rotAngle: selection.localPath ? rotAngleOf(selection.localPath) : 0,
+        initialSite: row.initialSite ?? 0,
+        firstReleasedAt: row.firstReleasedAt ?? null,
         // 473：true＝参与关联入口（同一作品的非主作者参与画师视图），不冒充个人作品。
         association,
       };

@@ -1,4 +1,4 @@
-// B06 M3 seq 750 (GM-313): 清理画师封面时不立即重建；重开画师瀑布流触发 schedule 全部作品（可见→即将可见→后台），失败自动重试且不阻塞其他封面。
+// B06 M3 seq 750 (GM-313): 清理封面不立即重建，重开瀑布流排程全画师封面。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -228,22 +228,25 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     .replace(/^import .*$/gm, '')
     .replace('export default', 'return');
   const persisted = [];
+  const noop = () => {};
   const page = Function(
-    'NextPage', 'WaterfallMasonry', 'ViewFilterControl', 'BlacklistModal', 'CardContextMenu', 'PreviewDialog', 'DpyAction',
+    'NextPage', 'WaterfallMasonry', 'ViewFilterControl', 'BlacklistModal', 'CardContextMenu', 'PreviewDialog', 'DpyAction', 'NewSiteBanner',
     'getWaterfallUi', 'getPanelUi', 'setWaterfallView', 'setWaterfallStrict', 'onColumnsChanged',
+    'getNewSiteState', 'setNewSiteOnly', 'setNewSiteWatermark', 'ackNewSite', 'hasPendingNewSiteForScope', 'summarizeScopeNewSite',
     'onDownloadChanged', 'tokens', 'viewQuery', 'visibleAnchorWorkId', 'persistAnchor',
     'buildSequence', 'indexOfCard', 'downloadRequest', 'rotationOf', 'submitDownload',
     'createCoverScheduler', 'createDownloadStateSync', 'createPageNavigator', 'createRefreshChannel', 'revealWork',
     'STRICT_MODE',
     script,
   )(
-    {}, {}, {}, {}, {}, {}, {},
-    getWaterfallUi, () => ({ viewingArtistId: null }), setWaterfallView, () => {}, () => () => {},
-    () => () => {},
+    {}, {}, {}, {}, {}, {}, {}, {},
+    getWaterfallUi, () => ({ viewingArtistId: null }), setWaterfallView, noop, () => noop,
+    () => ({ active: false, watermark: null }), noop, noop, async () => ({}), () => false, () => null,
+    () => noop,
     { waterfall: { cardRadiusPx: 4, cardBackground: '#111', actionButtonBackground: '#222', actionButtonText: '#fff' } },
     viewQuery, () => null, (items) => { persisted.push(items.map((x) => String(x.workId)).join(',')); },
     () => [], () => 0, () => ({}), () => 0, async () => ({ notice: '' }),
-    () => ({ onViewport() {} }), () => async () => {}, () => ({ clearIntent() {}, consumeSeek() {}, loadMore() {} }),
+    () => ({ onViewport: noop }), () => async () => {}, () => ({ clearIntent: noop, consumeSeek: noop, loadMore: noop }),
     createRefreshChannel, async () => {},
     STRICT_MODE,
   );
@@ -262,6 +265,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     $nextTick: () => {},
     nav: { clearIntent() {} },
     get wf() { return getWaterfallUi(); },
+    get newSite() { return { active: false, watermark: null }; },
     get viewingArtistId() { return currentArtist; },
   };
   for (const [k, f] of Object.entries(page.methods)) vm[k] = f.bind(vm);

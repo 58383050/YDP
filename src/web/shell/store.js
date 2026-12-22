@@ -185,15 +185,12 @@ export function getPanelUi() {
   return uiState;
 }
 
-// 模式互斥（seq 185）：进入异常筛选先把名称搜索存为非生效草稿并清空生效词；返回搜索时恢复并应用。
+// 模式互斥（seq 185）：search / exception / new-site 三者互斥，离开搜索保存草稿、返回搜索恢复。
 export function setPanelMode(mode) {
   if (mode === uiState.panelMode) return;
-  if (mode === 'exception') {
-    uiState.panelDraft = uiState.panelSearch;
-    uiState.panelSearch = '';
-  } else {
-    uiState.panelSearch = uiState.panelDraft;
-  }
+  if (uiState.panelMode === 'search') uiState.panelDraft = uiState.panelSearch;
+  if (mode === 'search') uiState.panelSearch = uiState.panelDraft;
+  else uiState.panelSearch = '';
   uiState.panelMode = mode;
 }
 

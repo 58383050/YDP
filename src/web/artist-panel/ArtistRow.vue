@@ -56,6 +56,14 @@
         :tasks="tasks"
         :pending-archive="entry.pendingArchive === true"
       />
+      <button
+        v-if="newSiteBadge"
+        type="button"
+        class="artist-row__new-site"
+        data-testid="artist-new-site-badge"
+        title="只看该画师新站点刚入流的作品"
+        @click.stop="$emit('new-site', { artistId: entry.artistId })"
+      >{{ newSiteBadge }}</button>
     </div>
 
     <NameHistory
@@ -93,6 +101,7 @@
 import SourceButtons from './SourceButtons.vue';
 import RowStatus, { ERROR_STATES } from './RowStatus.vue';
 import NameHistory from './NameHistory.vue';
+import { formatNewSiteBadge } from '../waterfall/new-site-api.js';
 
 // [选择] G-CAND-528 只要求「触摸等无悬停环境应提供合法的查看全文方式」，未给时长；
 // 500ms 与系统长按习惯一致，短于此不触发，避免正常滑动/轻点闪出完整名。
@@ -114,6 +123,9 @@ export default {
   computed: {
     folderSource() {
       return this.entry.folderSource;
+    },
+    newSiteBadge() {
+      return formatNewSiteBadge(this.entry.newSiteWorks);
     },
     tasks() {
       return this.entry.tasks ?? [];
@@ -277,6 +289,17 @@ export default {
   font-size: var(--ap-control-size);
   opacity: 0.7;
   white-space: nowrap;
+}
+.artist-row__new-site {
+  padding: 0 5px;
+  font: inherit;
+  font-size: var(--ap-control-size);
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--ap-radius);
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
 }
 .artist-row__sources {
   display: flex;

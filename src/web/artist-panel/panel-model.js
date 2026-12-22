@@ -97,10 +97,13 @@ export function resolvedCauses(causes, artists) {
   );
 }
 
-// 异常模式只看异常集合；检索态只看命中集合；否则全量。
+// 异常模式只看异常集合；有新站图模式只看未看新站图画师；检索态只看命中集合；否则全量。
 export function filterRows(rows, panelMode, searchIds, exceptionIds) {
   if (panelMode === 'exception') {
     return rows.filter((row) => exceptionIds.has(row.artistId));
+  }
+  if (panelMode === 'new-site') {
+    return rows.filter((row) => (row.newSiteWorks?.count ?? 0) > 0);
   }
   if (searchIds === null) return rows;
   return rows.filter((row) => searchIds.has(row.artistId));
