@@ -14,14 +14,17 @@ function controllerSettings(text) {
 const MAX_PROXY_CHAIN_DEPTH = 16;
 const NON_UPSTREAM = /^(DIRECT|REJECT(?:-DROP)?|PASS|COMPATIBLE)$/i;
 
-function getControllerJson(controller, requestPath, secret, signal, selection) {
+function requestController(controller, requestPath, secret, signal, { method = 'GET', body, contentType } = {}) {
   const transport = controller.protocol === 'https:' ? https : http;
+  const headers = {};
+  if (secret) headers.Authorization = `Bearer ${secret}`;
+  if (contentType) headers['Content-Type'] = contentType;
   return new Promise((resolve, reject) => {
     const request = transport.request(controller, {
-      method: selection === undefined ? 'GET' : 'PUT',
+      method,
       path: requestPath,
       agent: false,
-      headers: secret ? { Authorization: `Bearer ${secret}` } : undefined,
+      headers: Object.keys(headers).length ? headers : undefined,
       signal,
     }, async (response) => {
       try {
@@ -31,16 +34,23 @@ function getControllerJson(controller, requestPath, secret, signal, selection) {
           resolve({ status, data: null });
           return;
         }
-        let body = '';
+        let text = '';
         response.setEncoding('utf8');
-        for await (const chunk of response) body += chunk;
-        resolve({ status, data: JSON.parse(body) });
+        for await (const chunk of response) text += chunk;
+        resolve({ status, data: text ? JSON.parse(text) : null });
       } catch (error) {
         reject(error);
       }
     });
     request.on('error', reject);
-    request.end(selection === undefined ? undefined : JSON.stringify({ name: selection }));
+    request.end(body);
+  });
+}
+
+function getControllerJson(controller, requestPath, secret, signal, selection) {
+  return requestController(controller, requestPath, secret, signal, {
+    method: selection === undefined ? 'GET' : 'PUT',
+    body: selection === undefined ? undefined : JSON.stringify({ name: selection }),
   });
 }
 
@@ -102,6 +112,18 @@ export function clashController(controller, secret, ports = LIMITS.PORT_CANDIDAT
     async readNode(port) {
       const leaf = await resolveLeaf(controller, port, secret);
       return leaf == null ? null : nodeAlias(leaf);
+    },
+    async reloadConfig({ path: configPath = '', payload = '' } = {}, externalSignal) {
+      const timeout = AbortSignal.timeout(4000);
+      const signal = externalSignal ? AbortSignal.any([timeout, externalSignal]) : timeout;
+      const result = await requestController(controller, '/configs?force=true', secret, signal, {
+        method: 'PUT',
+        contentType: 'application/json',
+        body: JSON.stringify({ path: configPath, payload }),
+      });
+      if (result.status !== 204 && result.status !== 200) {
+        throw new Error(`Clash reload failed (HTTP ${result.status})`);
+      }
     },
   };
 }

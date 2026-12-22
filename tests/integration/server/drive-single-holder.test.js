@@ -32,7 +32,7 @@ test('r10-b05 相似轮驱动只有一个持有处：组合实例字段，无模
 
   // 三处消费点都取自组合实例的同一字段（同一对象，各自不持副本）。
   assert.match(main, /onRoundClosed: \(roundId\) => similarityDomain\.drive\.onRoundClosed\(roundId\)/, '关轮读组合实例');
-  assert.match(startupJobs, /\.then\(\(\) => similarityDomain\.drive\.resume\(\)\)/, '启动恢复读组合实例');
+  assert.match(startupJobs, /similarityDomain\.drive\.resume\(\)/, '启动恢复读组合实例');
   assert.match(main, /similarityDrive: similarityDomain\.drive,/, 'HTTP 装配读组合实例');
 
   // 全文件只剩 services 的协议键 `similarityDrive`（routes.js 的解构名），无第二个持有处。

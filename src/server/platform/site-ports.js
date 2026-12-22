@@ -15,7 +15,7 @@ function defaults(source) {
   return source === 'P' ? LIMITS.PORT_CANDIDATES : [auxiliaryEgressOf(source)?.port ?? 7897];
 }
 
-export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind }) {
+export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners }) {
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
@@ -187,6 +187,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     if (previous) Object.assign(previous, row);
     else rows.push(row);
     if (enabled) {
+      if (port > 0 && syncListeners) Promise.resolve().then(() => syncListeners()).catch(console.error);
       if (!fixed) start(source, port);
       else changed(port).catch(console.error);
     } else {
@@ -260,6 +261,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       return lane?.ip ? { ip: lane.ip, at: lane.at } : null;
     },
     restore(signal) {
+      if (syncListeners) Promise.resolve().then(() => !signal.aborted && syncListeners(signal)).catch(console.error);
       for (const { source, port, enabled } of rows) {
         if (enabled && !defaults(source).includes(port) && sources().includes(source)) start(source, port);
       }

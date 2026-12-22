@@ -6,12 +6,21 @@ import { parseExitIp } from './exit-ip.js';
 import { httpGet } from './http-get.js';
 
 export function createSiteLauncher({ origin, echoUrl, samples = new Map(), runtimeOf = clashRuntime, kernel = withProbeKernel,
-  probe = httpGet, scan = (names, options, runtime) => kernel(runtime, (controller, lanes) =>
+  probe = httpGet, ensureListener, scan = (names, options, runtime) => kernel(runtime, (controller, lanes) =>
     scanPixivPool(names, { ...options, controller, lanes })) }) {
   return async function launch({ source, port, signal, ready, reserved, occupied }) {
+    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href };
+    if (ensureListener && await ensureListener(port, signal)) {
+      signal.throwIfAborted();
+      const actual = await measure(source, port, options);
+      if (signal.aborted) return;
+      if (!actual?.ip || !ready(actual.ip)) throw Error('no_unique_exit');
+      if (signal.aborted) return;
+      await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+      return;
+    }
     const runtime = await runtimeOf();
     if (!runtime) throw Error('runtime_unavailable');
-    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href };
     return kernel(runtime, async (controller, lanes, closed) => {
       const taken = new Set();
       const plan = await preferPixivNodes({
