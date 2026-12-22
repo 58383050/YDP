@@ -32,8 +32,14 @@ export function startStartupJobs({
   dpyFoundation,
   similarityDomain,
   health,
+  perfDiagnostics = null,
 }) {
-  const discover = (indexed, artistId) => discoverPendingArtists({
+  const track = (name, fn, detail = null) => (
+    perfDiagnostics?.runInContext
+      ? perfDiagnostics.runInContext({ kind: 'task', name, detail }, fn)
+      : fn()
+  );
+  const discover = (indexed, artistId) => track('startup.discover_pending', () => discoverPendingArtists({
     splitLocal,
     records,
     artistId,
@@ -42,25 +48,25 @@ export function startStartupJobs({
     identityRepo, libraryRepo: library.repo, clientFor: platformClient, pool: platformPool,
     pixivAuthorization: () => portsReady.catch(() => {}).then(authorization.pixivAuthorization),
     publish: publishIdentity,
-  }).catch((err) => console.error('startup identity discovery failed', err));
+  }), { artistId: artistId ?? null }).catch((err) => console.error('startup identity discovery failed', err));
   const libraryReady = migration.startupReady.then(async (ready) => {
     if (!ready) {
       console.warn('startup identity discovery skipped: migration not ready');
       return ready;
     }
     console.log('library startup scan started');
-    if (records) refreshPendingProfiles({
+    if (records) track('startup.profile_refresh', () => refreshPendingProfiles({
       identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal,
       profileRequest: profileRequester(platformClient, fetchGet),
       revisit: artistId => discover(undefined, artistId),
-    }).catch(err => console.error('startup profile refresh failed', err));
+    })).catch(err => console.error('startup profile refresh failed', err));
     const queued = identityRepo.pendingArtistIds();
     const onIndexed = async verify => {
       console.log('library startup scan verifying pending samples', queued.size);
       const direct = await directArtists(identityRepo, library.repo, queued, verify);
       discover({ direct, ready: libraryReady });
     };
-    const refreshed = await library.verifyAtStartup(queued.size ? onIndexed : undefined);
+    const refreshed = await track('startup.library_verify', () => library.verifyAtStartup(queued.size ? onIndexed : undefined));
     const scanned = Boolean(refreshed && !refreshed.scan.frozen);
     if (scanned) {
       console.log('library startup scan completed', refreshed.presence.checked);
@@ -90,18 +96,18 @@ export function startStartupJobs({
     logger: (line) => console.log(line),
   });
   libraryReady
-    .then((ready) => ready && artistRenameJob.run())
+    .then((ready) => ready && track('startup.artist_rename', () => artistRenameJob.run()))
     .catch((err) => console.error('artist rename startup failed', err));
   // 614/616：已绑定画师从持久化范围恢复，扫描中新确认的画师由 enroll 加入同轮。
   // 改名依赖完整图库，抓取无需等待全盘读图和逐目录反查。
   Promise.all([portsReady, migration.startupReady])
-    .then(() => startupRefresh.startRound())
+    .then(() => track('startup.refresh_round', () => startupRefresh.startRound()))
     .catch((err) => console.error('startup preparation failed', err));
-  const roundJob = Promise.resolve().then(() => crawlStartup.register(migration.startupReady));
+  const roundJob = Promise.resolve().then(() => track('startup.crawl_register', () => crawlStartup.register(migration.startupReady)));
   roundJob.then(crawlWiring.runTasks).catch(err => console.error('startup crawl failed', err));
   // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
   roundJob
-    .then(() => dpyFoundation.computation.resume())
-    .then(() => similarityDomain.drive.resume())
+    .then(() => track('startup.dpy_resume', () => dpyFoundation.computation.resume()))
+    .then(() => track('startup.similarity_resume', () => similarityDomain.drive.resume()))
     .catch((err) => console.error('startup refresh failed', err));
 }

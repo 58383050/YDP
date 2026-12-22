@@ -108,44 +108,49 @@ export function createHandler({ routes, staticRoot, diagnostics = null }) {
     try {
       const url = new URL(req.url, `http://${req.headers.host ?? '127.0.0.1'}`);
       finishDiagnostic = diagnostics?.requestStart(req.method, url.pathname);
-      res.setHeader('Content-Security-Policy', "connect-src 'self'");
-      if (url.pathname.startsWith('/api')) {
-        let body = null;
-        if (req.method !== 'GET' && req.method !== 'HEAD') {
-          const raw = await readBody(req);
-          if (raw) {
-            try {
-              body = JSON.parse(raw);
-            } catch (err) {
-              sendJson(res, 400, { error: 'invalid_json' });
-              return;
+      const execute = async () => {
+        res.setHeader('Content-Security-Policy', "connect-src 'self'");
+        if (url.pathname.startsWith('/api')) {
+          let body = null;
+          if (req.method !== 'GET' && req.method !== 'HEAD') {
+            const raw = await readBody(req);
+            if (raw) {
+              try {
+                body = JSON.parse(raw);
+              } catch (err) {
+                sendJson(res, 400, { error: 'invalid_json' });
+                return;
+              }
             }
           }
-        }
-        for (const route of routes) {
-          if (route.method !== req.method) continue;
-          const params = matchRoute(route.path, url.pathname);
-          if (params === null) continue;
-          try {
-            const value = await route.handler({ params, query: url.searchParams, req, res, body });
-            // raw 路由（如 §5.1 SSE /artist-panel/stream）：响应由 handler 自管
-            // （stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。
-            if (!route.raw) await sendJson(res, 200, value, route.compress ? req.headers['accept-encoding'] ?? '' : undefined);
-          } catch (err) {
-            // err.payload＝错误体需带原因/分类字段时由抛出方给出（如预览端点 reason／outcome）；
-            // 未给出时沿用既有「error＝message」形态。
-            sendJson(res, err.status ?? 500, err.payload ?? { error: err.message ?? 'internal' });
+          for (const route of routes) {
+            if (route.method !== req.method) continue;
+            const params = matchRoute(route.path, url.pathname);
+            if (params === null) continue;
+            try {
+              const value = await route.handler({ params, query: url.searchParams, req, res, body });
+              // raw 路由（如 §5.1 SSE /artist-panel/stream）：响应由 handler 自管
+              // （stream.subscribe 写头并保持长连），不走 sendJson，也不在此结束连接。
+              if (!route.raw) await sendJson(res, 200, value, route.compress ? req.headers['accept-encoding'] ?? '' : undefined);
+            } catch (err) {
+              // err.payload＝错误体需带原因/分类字段时由抛出方给出（如预览端点 reason／outcome）；
+              // 未给出时沿用既有「error＝message」形态。
+              sendJson(res, err.status ?? 500, err.payload ?? { error: err.message ?? 'internal' });
+            }
+            return;
           }
+          sendJson(res, 404, { error: 'not_found' });
           return;
         }
-        sendJson(res, 404, { error: 'not_found' });
-        return;
-      }
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        sendJson(res, 405, { error: 'method_not_allowed' });
-        return;
-      }
-      sendStatic(res, staticRoot, url.pathname);
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+          sendJson(res, 405, { error: 'method_not_allowed' });
+          return;
+        }
+        sendStatic(res, staticRoot, url.pathname);
+      };
+      await (diagnostics?.runInContext
+        ? diagnostics.runInContext({ kind: 'http', method: req.method, pathname: url.pathname }, execute)
+        : execute());
     } catch (err) {
       sendJson(res, err.status ?? 500, { error: err.message ?? 'internal' });
     } finally {

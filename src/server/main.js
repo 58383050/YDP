@@ -373,6 +373,7 @@ async function startServer(config, { db, verified, startVerification, backupDir,
     pixivCapacity: () => platformPool.detailPorts({ capacity: false }).length,
     siteCapacity: sitePorts.capacity,
     accountsOf: activeAccountsOf(repo, platformClient.isActive),
+    perfDiagnostics,
   });
 
   const services = {
@@ -464,6 +465,7 @@ async function startServer(config, { db, verified, startVerification, backupDir,
     dpyFoundation,
     similarityDomain,
     health,
+    perfDiagnostics,
   });
   if (verified) {
     preparePorts(portObserver.observeExits, lifetime.signal, () => {

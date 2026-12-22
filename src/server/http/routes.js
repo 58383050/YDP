@@ -42,6 +42,7 @@ import { createUiPrefs } from '../crawl/ui-prefs.js';
 import { createNotificationWiring } from '../wiring/notification-domain.js';
 import { createArbitrationRoutes } from '../arbitration/routes.js';
 import { createSourceRoutes } from '../platform/source-routes.js';
+import { attachServerContext } from '../perf/server-context.js';
 import { badRequest, notFound } from '../errors.js';
 import {
   HD_PREVIEW_CACHE_MAX_BYTES,
@@ -172,6 +173,14 @@ export function createRoutes(services, hooks) {
     const { busyCount, resume } = cover.generator;
     importDomain?.registerWorker({ busyCount, resume });
   }
+  attachServerContext(perfDiagnostics, {
+    crawlRepo,
+    coverConnection,
+    download,
+    importDomain,
+    migration,
+    detailQueue,
+  });
   return [
     {
       method: 'GET',

@@ -23,6 +23,7 @@ export function createCrawlEngineWiring({
   onArtistProgress,
   publishPanel,
   publishCrawl,
+  perfDiagnostics = null,
 }) {
   const engine = createEngine({
     repository: crawlRepo,
@@ -49,13 +50,25 @@ export function createCrawlEngineWiring({
     publishCrawl,
   });
 
+  perfDiagnostics?.registerContextProvider?.('crawlEngine', () => ({
+    hasPortWaiters: engine.hasPortWaiters(),
+  }));
+
+  const runWith = (name, detail, fn) => (
+    perfDiagnostics?.runInContext
+      ? perfDiagnostics.runInContext({ kind: 'task', name, detail }, fn)
+      : fn()
+  );
+
   // 认领同步落 running，后续提交可立即唤醒其他站点。
-  const pump = () => engine.enqueueRescan().catch(err => console.error('rescan run failed', err));
+  const pump = () => runWith('crawl.rescan_pump', null, () => engine.enqueueRescan())
+    .catch(err => console.error('rescan run failed', err));
 
   // 进页链：crawlQueue.submit 仍是唯一提交路径，提交后触发执行。
   const rescanQueue = {
     submit(artistId) {
       const result = crawlQueue.submit(artistId);
+      perfDiagnostics?.scheduleEvent?.('rescan', 'submit', { artistId, merged: result?.merged === true });
       publishPanel?.({ kind: 'crawl-status', artistId });
       pump();
       return result;
@@ -63,9 +76,13 @@ export function createCrawlEngineWiring({
   };
 
   function onCoverReady(detail) {
-    return engine.onCoverReady(detail).catch((error) => console.error('crawl cover recovery failed', error));
+    return runWith('crawl.cover_ready', { workId: detail?.workId ?? null }, () => engine.onCoverReady(detail))
+      .catch((error) => console.error('crawl cover recovery failed', error));
   }
 
-  const runTasks = () => Promise.all([engine.runTasks(), pump()]);
+  const runTasks = () => Promise.all([
+    runWith('crawl.run_tasks', null, () => engine.runTasks()),
+    pump(),
+  ]);
   return { engine, rescanQueue, runTasks, onCoverReady };
 }
