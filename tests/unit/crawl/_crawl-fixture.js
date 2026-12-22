@@ -33,6 +33,11 @@ export function setupCrawl(t, { isSelected = () => true, clock = crawlClock() } 
 // engine 缺省注入替身：取数/账号/被调方可逐项覆写（出网经注入链，engine 自身不出网）。
 export function createTestEngine(crawl, {
   pixivCapacity,
+  siteCapacity,
+  runningTimeoutMs,
+  retryBaseBackoffMs,
+  retryMaxBackoffMs,
+  maxAutoRetries,
   fetchRecords = async () => [],
   authorization = () => ({ accountUid: 'auth-1' }),
   accountsOf = () => [],
@@ -48,6 +53,11 @@ export function createTestEngine(crawl, {
     fetchRecords,
     authorization,
     pixivCapacity,
+    siteCapacity,
+    runningTimeoutMs,
+    retryBaseBackoffMs,
+    retryMaxBackoffMs,
+    maxAutoRetries,
     accountsOf,
     pairs,
     isImportPending,

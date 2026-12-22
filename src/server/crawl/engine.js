@@ -7,6 +7,13 @@ import { processedFact, exhaustedFact } from './source-progress.js';
 import { createFetchFacts } from './fetch-facts.js';
 import { pixivDetailFact } from './pixiv-detail-fact.js';
 import { abortArtist } from './abort-artist.js';
+import { createRescanRunner } from './rescan-runner.js';
+import {
+  DEFAULT_MAX_AUTO_RETRIES,
+  DEFAULT_RETRY_BASE_MS,
+  DEFAULT_RETRY_MAX_MS,
+  DEFAULT_RUNNING_TIMEOUT_MS,
+} from './retry-policy.js';
 // 执行编排（seq 615/621/626/632/1032/1033/1038 落点 E；方案 §8.2/§8.3）。
 // 职责：任务执行循环（取数→统一准入→候选→逐对配对→进度持久化）、任务调度 drain、
 // 重扫队列执行编排（626 等增量、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
@@ -26,11 +33,15 @@ export function createEngine({
   siteCapacity,
   accountsOf,
   pairs,
-  clock,
+  clock = Date.now,
   publishPanel,
   publishCrawl,
   onArtistProgress,
   isImportPending = () => false,
+  runningTimeoutMs = DEFAULT_RUNNING_TIMEOUT_MS,
+  retryBaseBackoffMs = DEFAULT_RETRY_BASE_MS,
+  retryMaxBackoffMs = DEFAULT_RETRY_MAX_MS,
+  maxAutoRetries = DEFAULT_MAX_AUTO_RETRIES,
 }) {
   // 261-09/261-10（SR-B02）：失败类型＝真实失败阶段，由「代码位置/阶段」在 stage() 包裹处
   // 显式标注，不按 reason 字符串猜（grep 证据见 artifacts/B04/m6-fix-r3.md）。可达生产写入方：
@@ -70,7 +81,8 @@ export function createEngine({
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferred, siteStarted) {
+  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferred, siteStarted, isStale = () => false) {
+    const stale = () => isStale?.() === true;
     const round = repository.getRound(task.round_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
@@ -82,9 +94,24 @@ export function createEngine({
       record: progress.record ?? 0,
       facts: { ...(progress.facts ?? {}) },
     };
-    const persist = (patch = {}) => stage('save', () => repository.updateTask(task.id, {
-      progressJson: JSON.stringify({ ...state, ...patch }),
-    }));
+    const touch = () => {
+      if (stale()) return;
+      const now = clock();
+      repository.touchTask?.(task.id, now);
+      if (rescanId != null) repository.touchRescan?.(rescanId, now);
+    };
+    const persist = (patch = {}) => {
+      if (stale()) return;
+      return stage('save', () => {
+        const now = clock();
+        const updated = repository.updateTask(task.id, {
+          progressJson: JSON.stringify({ ...state, ...patch }),
+          updatedAt: now,
+        });
+        if (rescanId != null) repository.touchRescan?.(rescanId, now);
+        return updated;
+      });
+    };
     let activeSource = null;
     const facts = createFetchFacts({ clock, persist, state });
     try {
@@ -128,19 +155,19 @@ export function createEngine({
         activeSource = [...groups.keys()][failed];
         throw results[failed].reason;
       }
-      if (repository.getTask(task.id).status === 'failed_terminal') return;
+      if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
       if (portUnavailable && !yielding) {
-        await stage('save', () => repository.updateTask(task.id, { status: 'queued' }));
+        await stage('save', () => repository.updateTask(task.id, { status: 'queued', updatedAt: clock() }));
         if (!deferred?.length || deferred.every(site => !(site === 'P' ? pixivCapacity() : siteCapacity(site)))) waitingForPort.add(task.id);
         return;
       }
       if (yielding) {
-        await stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
+        await stage('save', () => repository.updateTask(task.id, { status: 'yielding', updatedAt: clock() }));
         return;
       }
 
       async function readCatalog(a, factKey) {
-        if (yielding || repository.getTask(task.id).status === 'failed_terminal') return;
+        if (stale() || yielding || repository.getTask(task.id).status === 'failed_terminal') return;
         // 341—347/362—364/383：批次参与身份＝真实对该来源发起抓取（新增 0 仍算参与；
         // 未参与不入列）。只登记身份，不在此计新增（口径唯一权威＝counters.js）。
         if (round != null) {
@@ -158,6 +185,7 @@ export function createEngine({
         try {
           records = await stage('crawl', () => fetchRecordsFor(accounts[a], {
             onStart: () => siteStarted?.(accounts[a].platform),
+            onProgress: touch,
             // 137：候选 ID 列表一取得即是本轮真实事实（候选总数），不等逐作品详情全部返回；
             // 详情仍在途时如实显示「已取得候选、已处理 0」，而不是整段未知。
             onCatalog: (illustIds) => {
@@ -166,11 +194,12 @@ export function createEngine({
             },
           }));
         } catch (err) {
+          if (stale()) return;
           // 取数失败也是本轮真实事实：如实记录后按原路径失败（不改失败语义）。
           await facts.failed(factKey, accounts[a].platform, err, { catalogSeen });
           throw err;
         }
-        if (repository.getTask(task.id).status === 'failed_terminal') return;
+        if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
         await facts.fetched(factKey, accounts[a].platform, records);
         await stage('save', () => {
           repository.appendTaskEvent({
@@ -201,7 +230,7 @@ export function createEngine({
           state.record = r;
           await persist();
           const current = repository.getTask(task.id);
-          if (current.status === 'failed_terminal') return;
+          if (stale() || current.status === 'failed_terminal') return;
           if (yielding) {
             yielding = true;
             return;
@@ -260,10 +289,10 @@ export function createEngine({
       // 不整体包裹其查询决策（保留无阶段意外 → null／「未知」）。
       // 719：收尾写 done 前复核真实状态；已被终止的任务不得被完成写回 done。
       const finished = await stage('save', () => repository.transaction(() => {
-        if (repository.getTask(task.id).status === 'failed_terminal') return false;
+        if (stale() || repository.getTask(task.id).status === 'failed_terminal') return false;
         // 取数期间可能又绑定账号。保留已完成游标，回队后只领取尚未走完的账号。
         if (rescanId == null && pendingGroups(accountsOf(task.artist_id), state).size) {
-          repository.updateTask(task.id, { status: 'queued' });
+          repository.updateTask(task.id, { status: 'queued', updatedAt: clock() });
           return false;
         }
         for (const account of accounts) {
@@ -273,7 +302,7 @@ export function createEngine({
           }
         }
         scheduler.complete(task.id);
-        if (rescanId != null) repository.updateRescan(rescanId, { status: 'done' });
+        if (rescanId != null) repository.updateRescan(rescanId, { status: 'done', now: clock() });
         return true;
       }));
       if (!finished) return;
@@ -283,89 +312,59 @@ export function createEngine({
       // 615：单画师失败不卡其余画师——本任务置失败可重试，控制权交还调度 drain；
       // 且任何异常都不得逃出本函数（runTasks / enqueueRescan 的调用方正常返回）。
       // 719：已被终止（移除画师）的任务不得被失败写点复活为可重试或重排。
-      if (repository.getTask(task.id).status === 'failed_terminal') return;
+      if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
       // 261-09/10：有阶段错误按真实 failureStage 交唯一写者 scheduler.failRetryable 落库；
       // 无阶段（意外）错误不臆造类型，以 null 表示未知（failureLabel→「未知」），
       // 不把任意异常一律标 crawl、不按 reason 字符串判别。
       scheduler.failRetryable(task, String(err?.message ?? err), err?.failureStage ?? null, activeSource);
     }
-    if (round.kind === 'incremental') await enqueueRescan(task.artist_id);
+    if (!stale() && round.kind === 'incremental') await rescanRunner.enqueueRescan(task.artist_id);
+  }
+
+  let rescanRunner;
+  function reapStaleRunning() {
+    const reclaimed = scheduler.reclaimStaleRunning?.(runningTimeoutMs) ?? { tasks: [], rescans: [] };
+    if (reclaimed.tasks.length || reclaimed.rescans.length) {
+      runTasks.onReclaimed(reclaimed);
+      rescanRunner?.onReclaimed(reclaimed);
+    }
+    return reclaimed;
   }
 
   const runTasks = createTaskDrain({
     pixivCapacity,
     siteCapacity,
+    clock,
+    runningTimeoutMs,
+    retryBaseBackoffMs,
+    retryMaxBackoffMs,
+    maxAutoRetries,
+    reapStaleRunning,
     waitingForPort,
     repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
   });
 
-  // 626/631 FIFO 认领；不同站点直接进入各自的目录队列。每项结清后独立重试一次。
-  async function enqueueRescan(artistId) {
-    if (isImportPending()) return;
-    const jobs = [];
-    const claimed = Promise.withResolvers();
-    try {
-      while (!isImportPending()) {
-        const entry = repository.claimNextRescan(artistId);
-        if (!entry) break;
-        jobs.push(runEntry(entry, claimed.promise).then(() => null, reason => ({ reason })));
-        await new Promise(setImmediate);
-      }
-    } finally {
-      claimed.resolve();
-    }
-    const failed = (await Promise.all(jobs)).find(Boolean);
-    if (failed) throw failed.reason;
-  }
-
-  async function runEntry(entry, claimed) {
-    for (let attempt = 0; ; attempt++) {
-      await executeRescanEntry(entry);
-      if (repository.getRescan(entry.id).status !== 'failed_retryable') break;
-      if (attempt || isImportPending()) {
-        // A failed item must not be re-claimed by the same sweep during a yield.
-        await claimed;
-        repository.updateRescan(entry.id, { status: 'queued' });
-        break;
-      }
-      repository.updateRescan(entry.id, { status: 'running' });
-    }
-    publishPanel?.({ kind: 'crawl-status', artistId: entry.artist_id });
-  }
-
-  async function executeRescanEntry(entry) {
-    // 632 entry 级失败隔离：executeTask(task) 及其结算后续整体包进本 try——任一 entry
-    // 抛错都不逃逸、不残留 running、循环继续下一条（二审 r3 B01 的破坏点已恢复）。
-    // 失败事件已由 executeTask 经唯一写者 scheduler.failRetryable 按真实阶段落账，本处
-    // 只结清队列态、不重复落账（同一失败不写两条事件，守最高要求 3/5 的单一表示）。
-    let task = null;
-    try {
-      const round = rounds.openRescanRound();
-      repository.recordRescanExecution(entry.id, round.id);
-      task = scheduler.ensureTask({ roundId: round.id, artistId: entry.artist_id, scope: 'full_history' }).task;
-      // 630：executeTask 已按真实失败阶段把任务落为 failed_retryable 并返回（不抛出），
-      // 此处只按任务真实状态结算 rescan，不虚报队列完成；日志落账共用存储随 M2 接线。
-      const running = repository.updateTask(task.id, { status: 'running' });
-      publishPanel?.({ kind: 'crawl-status', artistId: task.artist_id });
-      await executeTask(running, entry.id);
-      const settled = repository.getTask(task.id);
-      // 成功已与任务一起结清。719 的终止也已结清队列项。
-      if (settled.status !== 'done' && settled.status !== 'failed_terminal') {
-        repository.updateRescan(entry.id, { status: 'failed_retryable' });
-      }
-    } catch {
-      // 仅编排/结算层的意外异常会到这里：任务失败事件已由 executeTask 落账，此处只把
-      // entry 从 running 结清为 failed_retryable，异常不外抛，enqueueRescan 继续下一条。
-      if (task && repository.getTask(task.id).status === 'failed_terminal') return;
-      repository.updateRescan(entry.id, { status: 'failed_retryable' });
-    }
-  }
+  rescanRunner = createRescanRunner({
+    repository,
+    rounds,
+    scheduler,
+    accountsOf,
+    executeTask,
+    isImportPending,
+    publishPanel,
+    clock,
+    pixivCapacity,
+    siteCapacity,
+    slots: runTasks.slots,
+    reapStaleRunning,
+    runningTimeoutMs,
+  });
 
   return {
     executeTask,
     runTasks,
     hasPortWaiters: () => waitingForPort.size > 0,
-    enqueueRescan,
+    enqueueRescan: (artistId) => rescanRunner.enqueueRescan(artistId),
     abortForArtist: (artistId) => abortArtist({ repository, artistId }),
     onCoverReady,
   };

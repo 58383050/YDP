@@ -57,7 +57,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ...(accountUids ? { accountUids } : { accountUid }) };
   }
 
-  async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids, galleryWorks) {
+  async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids, galleryWorks, onProgress) {
     if (platform !== 'P') throw new Error(`illust_records_only_for_P:${platform}`);
     const client = clients('P');
     const { origin } = client;
@@ -83,6 +83,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       const illust = captured ?? (detail?.ok ? detail.result.illust : null);
       const record = pRecord(id, r.ok ? r.result.pages : null, origin, !r.ok, illust);
       if (record.tags === undefined && r.ok && r.result.tags !== undefined) record.tags = r.result.tags;
+      onProgress?.();
       return record;
     }
 
@@ -140,7 +141,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
-  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids, onStart } = {}) {
+  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids, onStart, onProgress } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
         pool, observe,
@@ -158,7 +159,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       });
       // 137：候选 ID 列表取得即上报（候选总数是真实事实），不等逐作品详情全部返回。
       if (onCatalog) await onCatalog(r.result.illustIds);
-      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks);
+      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks, onProgress);
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);

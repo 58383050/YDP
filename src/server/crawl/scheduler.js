@@ -114,7 +114,7 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
     } = {}) {
       if (task.tier === 1) return false;
       if (cachedResult !== undefined) {
-        if (cachedResult && !defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
+        if (cachedResult && !defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding', updatedAt: clock() }));
         return cachedResult;
       }
       const snapshot = selectionSnapshot?.();
@@ -122,7 +122,7 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
       const higher = (queuedRows ?? repository.queuedPriorities(snapshot, task.tier))
         .some(row => reTier(row, selected, write => stage('save', write)) < task.tier && competes(row));
       if (!higher) return false;
-      if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding' }));
+      if (!defer) stage('save', () => repository.updateTask(task.id, { status: 'yielding', updatedAt: clock() }));
       return true;
     },
 
@@ -151,13 +151,31 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
       // 三类可区分），不由 reason 字符串猜；随 detail 落账，供时间线按类型选标签。
       // 本批无「原图下载」执行路径，不设第四类失败标签（F04 不留不可达分支）。
       const { chainId, closed } = openChain(task.id);
+      const now = clock();
       repository.appendTaskEvent({
         taskId: task.id,
-        ts: clock(),
+        ts: now,
         kind: 'failure',
         detail: { reason, type, source, chainId: chainId ?? `task-${task.id}-chain-${closed + 1}` },
       });
-      repository.updateTask(task.id, { status: 'failed_retryable', failCount: task.fail_count + 1 });
+      repository.updateTask(task.id, { status: 'failed_retryable', failCount: task.fail_count + 1, updatedAt: now });
+    },
+
+    // 超时僵尸回收：超过 runningTimeoutMs 无进展更新的 running 任务按唯一失败写者回收为
+    // failed_retryable（带 running_timeout 事件与退避/上限保护），同时清理孤立僵尸重扫条目。
+    reclaimStaleRunning(timeoutMs) {
+      if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) return { tasks: [], rescans: [] };
+      const now = clock();
+      const cutoff = now - timeoutMs;
+      const tasks = [];
+      for (const stale of repository.listStaleRunningTasks?.(cutoff) ?? []) {
+        const current = repository.getTask(stale.id);
+        if (!current || current.status !== 'running' || current.updated_at > cutoff) continue;
+        this.failRetryable(current, 'running_timeout', null);
+        tasks.push(current);
+      }
+      const rescans = repository.reclaimStaleRescans?.(cutoff, now) ?? [];
+      return { tasks, rescans };
     },
 
     // 616/621：重启恢复——running/yielding（进程中断残留）全部回队列，按已持久化进度续跑，

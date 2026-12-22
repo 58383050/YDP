@@ -1,5 +1,12 @@
 import { LIMITS } from '../platform/limits.js';
 import { progressFactKey } from './source-progress.js';
+import {
+  DEFAULT_MAX_AUTO_RETRIES,
+  DEFAULT_RETRY_BASE_MS,
+  DEFAULT_RETRY_MAX_MS,
+  DEFAULT_RUNNING_TIMEOUT_MS,
+  evaluateRetry,
+} from './retry-policy.js';
 
 export function pendingGroups(accounts, progress) {
   const pending = Array.from(accounts.keys()).filter(index => {
@@ -16,19 +23,89 @@ export function createTaskDrain({
   waitingForPort,
   pixivCapacity = () => LIMITS.PORT_CANDIDATES.length,
   siteCapacity = () => 1,
+  clock = Date.now,
+  runningTimeoutMs = DEFAULT_RUNNING_TIMEOUT_MS,
+  retryBaseBackoffMs = DEFAULT_RETRY_BASE_MS,
+  retryMaxBackoffMs = DEFAULT_RETRY_MAX_MS,
+  maxAutoRetries = DEFAULT_MAX_AUTO_RETRIES,
+  reapStaleRunning = () => ({ tasks: [], rescans: [] }),
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const queuedPerPort = 3;
+  // @state-holder crawl-task-drain — active incremental task leases, per-site block cache, and slot change listeners.
   const active = new Map();
   const blockedBy = new Map();
+  const listeners = new Set();
   let wake;
   let error;
   let drain;
+
+  function notifyChange() {
+    for (const listener of listeners) listener();
+  }
+
+  function incrementalActiveForSite(site) {
+    let count = 0;
+    for (const job of active.values()) {
+      if (job.sites.has(site)) count += 1;
+    }
+    return count;
+  }
+
+  function hasIncrementalBacklog(site) {
+    if (!drain) return false;
+    for (const sites of blockedBy.values()) {
+      if (sites.includes(site)) return true;
+    }
+    if (typeof repository.claimPage !== 'function') return false;
+    const activeArtists = new Set();
+    for (const job of active.values()) activeArtists.add(job.artistId);
+    for (let tier = 1; tier <= 3; tier++) {
+      const page = repository.claimPage(tier, 0, 16);
+      for (const row of page) {
+        if (waitingForPort.has(row.id) || activeArtists.has(row.artist_id)) continue;
+        const groups = pendingGroups(accountsOf(row.artist_id), JSON.parse(row.progress_json ?? '{}'));
+        if (groups.has(site)) return true;
+      }
+    }
+    return false;
+  }
+
+  function onReclaimed(reclaimed) {
+    let removed = false;
+    for (const task of reclaimed.tasks ?? []) {
+      const job = active.get(task.id);
+      if (job) {
+        job.token.stale = true;
+        active.delete(task.id);
+        removed = true;
+      }
+    }
+    if (removed) {
+      blockedBy.clear();
+      notifyChange();
+      wake?.();
+    }
+  }
+
+  function nextRunningDeadlineMs(now) {
+    if (!active.size || !Number.isFinite(runningTimeoutMs) || runningTimeoutMs <= 0) return null;
+    if (typeof repository.getTask !== 'function') return null;
+    let soonest = runningTimeoutMs;
+    for (const taskId of active.keys()) {
+      const row = repository.getTask(taskId);
+      if (!row || row.status !== 'running') continue;
+      const remaining = (row.updated_at + runningTimeoutMs) - now;
+      if (remaining < soonest) soonest = remaining;
+    }
+    return Math.max(1, soonest);
+  }
 
   async function run() {
     const retried = new Set();
     if (!isImportPending()) publishing.promoteSettledArtists();
     for (;;) {
+      reapStaleRunning();
       if (error && !active.size) throw error;
       const changed = Promise.withResolvers();
       let interrupted = false;
@@ -36,6 +113,7 @@ export function createTaskDrain({
         interrupted = true;
         changed.resolve();
       };
+      let nextRetryWaitMs = null;
       if (!error && !isImportPending()) {
         const occupied = new Map();
         const admitting = new Map();
@@ -97,38 +175,73 @@ export function createTaskDrain({
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
           const pending = new Set(sites);
-          active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id });
+          const token = { stale: false };
+          active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id, token });
           executeTask(task, undefined, accounts, site => {
+            if (token.stale) return;
             pending.delete(site);
             sites.delete(site);
+            notifyChange();
             wake();
           }, groups, selected.deferred, site => {
+            if (token.stale) return;
             if (pending.delete(site)) wake();
-          }).then(() => {
+          }, () => token.stale).then(() => {
+            if (token.stale) return;
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);
             publishPanel?.(detail);
-          }).catch(err => { error = err; }).finally(() => {
-            active.delete(task.id);
+          }).catch(err => {
+            if (!token.stale) error = err;
+          }).finally(() => {
+            if (active.get(task.id)?.token === token) active.delete(task.id);
+            notifyChange();
             wake();
           });
           await new Promise(setImmediate);
           continue;
         }
-        const failed = repository.listTasksByStatus(['failed_retryable'], { excludeRescans: true })
-          .filter(row => !retried.has(row.id) && !active.has(row.id));
-        for (const row of failed) {
-          retried.add(row.id);
-          repository.updateTask(row.id, { status: 'queued' });
+        notifyChange();
+        const now = clock();
+        const retryable = repository.listTasksByStatus(['failed_retryable'], { excludeRescans: true });
+        let requeued = 0;
+        for (const row of retryable) {
+          if (active.has(row.id)) continue;
+          const decision = evaluateRetry(row, {
+            now,
+            retriedInDrain: retried.has(row.id),
+            maxRetries: maxAutoRetries,
+            baseMs: retryBaseBackoffMs,
+            maxMs: retryMaxBackoffMs,
+          });
+          if (decision.eligible) {
+            retried.add(row.id);
+            repository.updateTask(row.id, { status: 'queued', updatedAt: now });
+            requeued += 1;
+          } else if (decision.waitMs != null) {
+            nextRetryWaitMs = nextRetryWaitMs == null ? decision.waitMs : Math.min(nextRetryWaitMs, decision.waitMs);
+          }
         }
-        if (failed.length) continue;
+        if (requeued > 0) continue;
       }
       if (!active.size) return;
-      await changed.promise;
+      const runningWaitMs = nextRunningDeadlineMs(clock());
+      const waitMs = runningWaitMs != null && nextRetryWaitMs != null
+        ? Math.min(runningWaitMs, nextRetryWaitMs)
+        : (runningWaitMs ?? nextRetryWaitMs);
+      const timer = waitMs != null && Number.isFinite(waitMs)
+        ? setTimeout(() => wake?.(), Math.max(1, waitMs))
+        : null;
+      timer?.unref?.();
+      try {
+        await changed.promise;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
   }
 
-  return () => {
+  const runTasks = () => {
     blockedBy.clear();
     waitingForPort.clear();
     if (drain) wake?.();
@@ -138,8 +251,24 @@ export function createTaskDrain({
       } finally {
         error = undefined;
         drain = undefined;
+        blockedBy.clear();
+        notifyChange();
       }
     });
     return drain;
   };
+
+  runTasks.slots = {
+    isDrainActive: () => Boolean(drain),
+    incrementalActiveForSite,
+    hasIncrementalBacklog,
+    notifyChange,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+  runTasks.onReclaimed = onReclaimed;
+
+  return runTasks;
 }
