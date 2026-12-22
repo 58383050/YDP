@@ -1,7 +1,6 @@
 // 010 迁移表（crawl_round / crawl_task / crawl_task_event / crawl_work / rescan_queue /
 // crawl_round_stat）与 013 迁移表（port_observation，M3）的唯一写者（方案 §3.2-1、§4）。
-// 域内模块（rounds/scheduler/gates/queue/engine/counters/settlement/port-observer/routes）一律
-// 经本文件读写，不各自持 SQL 写路径；跨域只读走本文件导出的查询函数。
+// 域内模块经本文件读写，跨域只读走导出的查询函数。
 // 011 的 log_entry 不归本文件（唯一写者＝logs/journal.js）。
 import { createFirstFullState } from '../identity/first-full.js';
 import { createStatements } from '../db/statements.js';
@@ -38,6 +37,9 @@ export function createCrawlRepository(db) {
     transaction: (fn) => withTransaction(db, fn),
     recordRescanExecution(rescanId, roundId) {
       run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
+    },
+    recoverRescans(now) {
+      run("UPDATE rescan_queue SET status='queued', updated_at=? WHERE status IN ('running','failed_retryable')", now);
     },
 
     // 015 crawl_participation（341—347/362—364/383）：按表边界独立成模块，读面仍合并在本对象。
@@ -98,14 +100,6 @@ export function createCrawlRepository(db) {
         roundId, artistId, roundId, artistId,
       ).complete === 1;
     },
-    // CLOSING-27：本轮登记过的画师（启动补发枚举输入，不含资格判定——资格唯一入口
-    // 仍是 artistScanComplete）。
-    listRoundArtistIds(roundId) {
-      return all(
-        'SELECT DISTINCT artist_id FROM crawl_task WHERE round_id = ? ORDER BY artist_id',
-        roundId,
-      ).map((row) => row.artist_id);
-    },
     // CLOSING-27：可结算轮次＝未关闭且（settling 或仍有待发布行）。
     listPublishableRounds() {
       return all(
@@ -116,7 +110,9 @@ export function createCrawlRepository(db) {
       );
     },
     listActiveRounds() {
-      return all("SELECT * FROM crawl_round WHERE status != 'closed' ORDER BY id");
+      return all(`SELECT DISTINCT r.id, t.artist_id FROM crawl_task t
+        JOIN crawl_round r ON r.id = t.round_id
+        WHERE r.status != 'closed' ORDER BY r.id, t.artist_id`);
     },
     hasRunningWork() {
       return one(`SELECT EXISTS(SELECT 1 FROM crawl_task WHERE status = 'running')
@@ -247,6 +243,14 @@ export function createCrawlRepository(db) {
     listWorksByState(roundId, states, artistId) {
       const marks = states.map(() => '?').join(', ');
       const artist = artistId === undefined ? [] : [artistId];
+      if (roundId === null) {
+        return all(
+          `SELECT w.round_id, w.work_id, w.artist_id, w.source
+           FROM crawl_round r CROSS JOIN crawl_work w ON w.round_id = r.id
+           WHERE w.release_state IN (${marks}) ${artist.length ? 'AND w.artist_id = ?' : ''}
+           ORDER BY r.id, w.id`, ...states, ...artist,
+        );
+      }
       return all(
         `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks})
           ${artist.length ? 'AND artist_id = ?' : ''} ORDER BY id`, roundId, ...states, ...artist,
@@ -256,8 +260,6 @@ export function createCrawlRepository(db) {
     listWorksByRound(roundId) {
       return all('SELECT * FROM crawl_work WHERE round_id = ? ORDER BY id', roundId);
     },
-    // B05 §3.3：瀑布流消费 released 集合需逐轮枚举（gates.releaseSet(roundId) 的入参序列）；
-    // 只读 id，不复制已发布判定（唯一入口仍是 gates.releaseSet）。
     listRoundIds() {
       return all('SELECT id FROM crawl_round ORDER BY id').map((r) => r.id);
     },
@@ -357,11 +359,14 @@ export function createCrawlRepository(db) {
     claimNextRescan(artistId) {
       return withTransaction(db, () => {
         const artist = artistId == null ? [] : [artistId];
-        const entry = one(`SELECT * FROM rescan_queue q WHERE q.status = 'queued'
-          ${artist.length ? 'AND q.artist_id = ?' : ''}
-          AND NOT EXISTS (SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
-            WHERE t.artist_id = q.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental')
-          ORDER BY q.artist_id IN artist_selection DESC, q.id LIMIT 1`, ...artist);
+        // Rank narrow keys first. Probe task history only until the first eligible artist.
+        const entry = one(`SELECT id FROM (
+          SELECT id, artist_id FROM rescan_queue WHERE status = 'queued'
+          ${artist.length ? 'AND artist_id = ?' : ''}
+          ORDER BY artist_id IN artist_selection DESC, id LIMIT -1
+        ) q WHERE NOT EXISTS (SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
+          WHERE t.artist_id = q.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental')
+          LIMIT 1`, ...artist);
         if (!entry) return null;
         run("UPDATE rescan_queue SET status = 'running', updated_at = ? WHERE id = ?", Date.now(), entry.id);
         return this.getRescan(entry.id);

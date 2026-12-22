@@ -13,7 +13,7 @@
         <DashboardPage v-else-if="contentRoute.page === 'dashboard'" :route="contentRoute" />
         <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->
         <MiscSearchPage v-else-if="contentRoute.page === 'misc-search'" />
-        <WaterfallPage v-else :artists="panel.artists" />
+        <WaterfallPage v-else :artists="panel.artists" @waterfall-ready.once="markWaterfall" />
       </div>
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />
@@ -163,6 +163,12 @@ export default {
     window.removeEventListener('popstate', this.onPopState);
   },
   methods: {
+    markWaterfall() {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        performance.mark('r275.waterfall');
+        fetch('/api/perf/waterfall-ready', { method: 'POST' }).catch(() => {});
+      }));
+    },
     openPanel() {
       setPanelOpen(true);
     },

@@ -13,7 +13,39 @@ export function coverUrlOf(card) {
   return visibleCovers.get(card);
 }
 
-export async function fetchCoverBlob(card, { sample = true } = {}) {
+// @state-holder coverReads — reserve same-origin HTTP/1.1 connections for SSE,
+// the next view and detail. A slot includes body consumption, not just headers.
+const coverReads = { active: 0, waiting: new Set() };
+
+export async function fetchCoverBlob(card, { sample = true, signal } = {}) {
+  if (signal?.aborted) return null;
+  if (coverReads.active < 3) coverReads.active++;
+  else {
+    const granted = await new Promise(resolve => {
+      function grant() {
+        coverReads.waiting.delete(grant);
+        signal?.removeEventListener('abort', cancel);
+        resolve(true);
+      }
+      function cancel() {
+        coverReads.waiting.delete(grant);
+        resolve(false);
+      }
+      coverReads.waiting.add(grant);
+      signal?.addEventListener('abort', cancel, { once: true });
+    });
+    if (!granted) return null;
+  }
+  try {
+    return signal?.aborted ? null : await readCover(card, sample, signal);
+  } finally {
+    const next = coverReads.waiting.values().next().value;
+    if (next) next();
+    else coverReads.active--;
+  }
+}
+
+async function readCover(card, sample, signal) {
   const params = new URLSearchParams();
   if (card?.pageKey) params.set('pageKey', card.pageKey);
   if (!sample) params.set('variant', 'thumb');
@@ -21,7 +53,7 @@ export async function fetchCoverBlob(card, { sample = true } = {}) {
   if (card?.localOriginal) params.set('local', '1');
   const qs = params.toString();
   try {
-    const res = await fetch(`${path}${qs === '' ? '' : `?${qs}`}`);
+    const res = await fetch(`${path}${qs === '' ? '' : `?${qs}`}`, { signal });
     if (!res.ok) return null;
     const blob = await res.blob();
     return blob.size > 0 ? blob : null;

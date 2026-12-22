@@ -20,7 +20,7 @@ async function folderModifiedAt(folderPath) {
 // stream = 既有 SSE 广播原语（artist-panel/stream.js，经组合根注入，本文件不 import 它）。
 // 144（B12 已登记移交）：读取面不再拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对
 // （与 /api/identify 同一平台 origin），组合根接线归 B02 接缝。
-export function createPanelRoutes({ repo, health, stream, societies, readCrawl, otherSourceKeys, originOf, folderPaths, artistIdsForWork, platformBaseUrl = null }) {
+export function createPanelRoutes({ repo, health, stream, societies, readPanel, readCrawl, otherSourceKeys, originOf, folderPaths, artistIdsForWork, platformBaseUrl = null }) {
   const nameOrder = createNameOrder();
   return [
     {
@@ -29,7 +29,7 @@ export function createPanelRoutes({ repo, health, stream, societies, readCrawl, 
       handler: async ({ query }) => {
         const q = (query.get('q') ?? '').trim();
         const folders = q ? null : folderPaths?.();
-        const panel = listArtistPanel(repo, {
+        const panel = readPanel ? await readPanel({ q, folders, platformBaseUrl }) : listArtistPanel(repo, {
           q,
           health,
           crawlOf: readCrawl?.(),

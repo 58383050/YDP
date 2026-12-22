@@ -68,8 +68,9 @@ export function taggedSources(db, source, tag) {
 }
 
 export function createMetadata(db, { priority, now = Date.now } = {}) {
+  const byWork = db.prepare('SELECT meta_source, tags_json FROM work_meta WHERE work_id = ?');
   function getMeta(workId) {
-    return db.prepare('SELECT * FROM work_meta WHERE work_id = ?').get(workId);
+    return byWork.get(workId);
   }
 
   // tags_json 是单一存储列（611：无辅助表/字段）。新写入为 {tags,types}；存量行是字符串数组，

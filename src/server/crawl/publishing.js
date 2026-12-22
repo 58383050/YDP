@@ -41,10 +41,8 @@ export function createPublishing({ repository, gates, rounds, isImportPending })
 
   // 启动补发：上一进程已完成但未发布的画师候选，逐轮逐画师经同一资格入口兑现。
   function promoteSettledArtists() {
-    for (const round of repository.listActiveRounds()) {
-      for (const artistId of repository.listRoundArtistIds(round.id)) {
-        publishArtist(round.id, artistId);
-      }
+    for (const { id, artist_id } of repository.listActiveRounds()) {
+      publishArtist(id, artist_id);
     }
     settle();
   }

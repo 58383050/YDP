@@ -207,8 +207,18 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       const catalogLimit = options.category === 'catalog' && !rule34Catalog && interval
         ? source === 'BILIBILI' ? 1 : Math.max(3, Math.ceil(3000 / interval)) : 0;
       if (!queues.has(source)) queues.set(source, { pending: new Set() });
-      queues.get(source).pending.add({ source, request, options, resolve, reject, rule34Catalog, catalogLimit });
-      signal(source);
+      const job = { source, request, options, resolve, reject, rule34Catalog, catalogLimit };
+      const { pending } = queues.get(source);
+      function enqueue() {
+        pending.add(job);
+        options.onQueued?.(() => {
+          // Deletion is the hand-off. Once granted the route owns completion.
+          if (!pending.delete(job)) return null;
+          return resume => resume ? enqueue() : resolve({ ok: false, outcome: 'cleared' });
+        });
+        signal(source);
+      }
+      enqueue();
     });
   }
   async function execute({ source, request, rule34Catalog, catalogLimit }, port, now) {

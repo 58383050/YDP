@@ -8,7 +8,9 @@ const worker = fileURLToPath(new URL('./gallery-worker.py', import.meta.url));
 
 // @state-holder gallery-transport — Python leases by route and credentials.
 const sessions = new Set();
-const idleCapacity = 24;
+// Keep a small warm set. The measured startup runs left 22-24 idle workers,
+// which consumed substantial memory while providing no foreground capacity.
+const idleCapacity = 4;
 const catalogDeadline = 420000;
 
 export function retireGalleryProxy(proxy) {
@@ -36,7 +38,10 @@ function openWorker(python, key, proxy) {
     child.once('error', () => resolve(-1));
     child.once('close', resolve);
   });
-  const session = { child, key, proxy, closed, retireAt: Date.now() + catalogDeadline, iterator: galleryFrames(child.stdout) };
+  const session = {
+    child, key, proxy, closed,
+    retireAt: Date.now() + catalogDeadline, iterator: galleryFrames(child.stdout),
+  };
   if (key) sessions.add(session);
   child.stdin.on('error', () => child.kill());
   closed.then(() => {
@@ -49,9 +54,11 @@ function openWorker(python, key, proxy) {
 function lease(query) {
   const python = process.env.R275_PYTHON || 'python';
   if (query.verify) return openWorker(python);
+  // The Python session rebuilds its extractor for each request. Keep
+  // credentials isolated, while allowing the same identity across origins,
+  // proxies, transports, and timeouts to reuse one process.
   const key = createHash('sha256').update(JSON.stringify([
-    python, process.env.R275_GALLERY_CONFIG, query.transport, query.platform, query.binary,
-    query.proxy === undefined ? 'environment' : query.proxy, query.headers, query.auth, new URL(query.url).origin,
+    python, process.env.R275_GALLERY_CONFIG, query.platform, query.headers ?? null,
   ])).digest('hex');
   for (const session of sessions) {
     if (!session.expiry || session.child.exitCode !== null) continue;
@@ -62,6 +69,7 @@ function lease(query) {
     }
     clearTimeout(session.expiry);
     session.expiry = null;
+    session.proxy = query.proxy;
     for (const handle of [session.child, session.child.stdin, session.child.stdout]) handle.ref();
     return session;
   }
@@ -125,6 +133,11 @@ export async function* extractGallery(query, route) {
       } else if (Object.hasOwn(row, '_retryAfter')) {
         if (query.platform === 'BILIBILI') clock.cool(row._retryAfter);
         throw Object.assign(new Error('gallery_incomplete'), { outcome: 'http_429', retryAfter: row._retryAfter });
+      } else if (row?._workerError) {
+        throw Object.assign(new Error(row._workerError.message || 'gallery_worker_error'), {
+          outcome: row._workerError.outcome, workerCode: row._workerError.code,
+          retryAfter: row._workerError.retryAfter,
+        });
       } else yield row;
     }
     const code = await closed;

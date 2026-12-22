@@ -11,7 +11,7 @@ const ITEMS = Object.freeze({
   waterfall_full_img_preload: { label: '详情页预加载', effect: 'displayPrefs' },
   waterfall_preload_num: { label: '预加载张数', effect: 'displayPrefs' },
   misc_search_root: { label: '杂图反查目录', effect: 'displayPrefs' },
-  waterfall_resolution_filter: { label: '宽高筛选', effect: 'displayPrefs' },
+  waterfall_resolution_filter: { label: '宽高筛选', effect: 'resolutionFilter' },
   hd_preview_cache_max_bytes: { label: '高清临时预览缓存上限', effect: 'hdCache' },
   waterfall_blacklist: { label: '标签黑名单', effect: 'blacklist' },
   waterfall_strict: { label: '严格／宽松筛选', effect: 'strict' },

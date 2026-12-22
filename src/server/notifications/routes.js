@@ -10,7 +10,14 @@ import { nextSnooze, isSnoozed, dueReminders } from './snooze.js';
 
 export function notificationFeed(cards) {
   const runId = randomUUID();
-  return { method: 'GET', path: '/api/notifications', handler: () => ({ runId, cards: cards() }) };
+  const feed = rows => ({ runId, cards: rows });
+  return {
+    method: 'GET', path: '/api/notifications',
+    handler: () => {
+      const rows = cards();
+      return rows instanceof Promise ? rows.then(feed) : feed(rows);
+    },
+  };
 }
 
 export function createNotificationRoutes({

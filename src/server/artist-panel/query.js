@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 // 画师侧栏读模型：跨域只读组装，不写表（方案 §3.3）。
 // 身份域可读部分：画师行、名称、账号、勾选与待确认状态（M1/M2 既有消费面，形状不变）。
 // 账号健康域可读部分（M3 新增消费面 = 前端 GET /api/artist-panel，§5.1 / SR-M3-B06）：调用方传入
@@ -68,7 +70,7 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   const records = health?.readRecords();
   const selected = new Set(repo.listSelection());
   const nameReads = repo.readArtistNames();
-  const accountsByArtist = Map.groupBy(repo.listAllAccounts(), account => account.artist_id);
+  const accountsByArtist = native.group(repo.listAllAccounts(), new Map());
   const artistsWithBindings = repo.listArtists().map(artist => ({
     artist, bindings: accountsByArtist.get(artist.id) ?? [],
   }));

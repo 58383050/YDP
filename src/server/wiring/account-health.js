@@ -14,8 +14,11 @@ export function createAccountHealthWiring({ db, clock, publish, platformBaseUrl,
     accountOf: (id) => repo.getAccount(id),
     identityAccounts: () => repo.listAllAccounts(),
     listSelection: repo.listSelection,
-    archiveConfirmedOf: (id) => repo.listEvents('archive_confirmed')
-      .some((event) => event.subject === `account:${id}`),
+    archiveConfirmedOf: (id, pass = {}) => {
+      // Share only during synchronous enumeration. Completion checks get fresh facts.
+      pass.subjects ??= new Set(repo.listEvents('archive_confirmed').map(event => event.subject));
+      return pass.subjects.has(`account:${id}`);
+    },
     // 146/148/158：探活目标只取绑定证据里已核实的主页；无已核实主页时保持不确定链、不发请求。
     homepageOf: (account) => verifiedHomepageUrl(account, platformBaseUrl),
     fetchGet: (url, options) => httpGet(url, { ...options, egress: { kind: 'direct' } }),

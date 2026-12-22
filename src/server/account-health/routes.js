@@ -26,7 +26,10 @@ export function createAccountHealthServices({
     listSelection,
     repo,
     runner,
-    accountsOf: () => identityAccounts().filter((account) => !archiveConfirmedOf(account.id)),
+    accountsOf: () => {
+      const pass = {};
+      return identityAccounts().filter(account => !archiveConfirmedOf(account.id, pass));
+    },
     homepageUrlOf: (account) => probeTarget(account, baseUrl, homepageOf),
     // 结算时再次复核：请求在途期间被确认归档的账号，结果作废（F-07）。
     isVoided: (accountId) => archiveConfirmedOf(accountId),

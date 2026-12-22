@@ -1,19 +1,12 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/projection.node');
 // 只解析来源署名与本地账号的对应关系，不建成员关系，不合并账号。
 export function creditIndex(repo) {
   const circles = new Set(repo.listSocieties({ status:'confirmed' }).map(s => s.name));
   const classified = repo.classifiedSources();
   let accounts;
   function lookup() {
-    const index = new Map();
-    for (const account of repo.listAllAccounts()) {
-      if (account.status === 'archived') continue;
-      const tag = account.catalogTag || account.display_name;
-      if (!tag) continue;
-      const key = account.platform + ':' + tag;
-      const previous = index.get(key);
-      index.set(key, previous === undefined ? account : null);
-    }
-    return index;
+    return native.bindings(repo.listAllAccounts(), new Map(), null);
   }
 
   const localGroups = new Map();
@@ -53,6 +46,20 @@ export function creditIndex(repo) {
   return Object.assign(credits, { isCircle });
 }
 
+// @state-holder 同一连接的归属索引。事务私有投影不能泄漏到回滚后的请求。
+export function cooperationReader(db, repo) {
+  const version = db.prepare('SELECT total_changes() AS local, data_version AS remote FROM pragma_data_version');
+  let last;
+  return () => {
+    if (db.isTransaction) return createCoopProjection(repo);
+    const { local, remote } = version.get();
+    if (last?.local !== local || last.remote !== remote) {
+      last = { local, remote, project: createCoopProjection(repo) };
+    }
+    return last.project;
+  };
+}
+
 // 仅有 YID/DID 时沿用原作品的标签类型和绑定记录，不制造 PID 或新作品。
 export function createCoopProjection(repo) {
   let read;
@@ -69,8 +76,7 @@ export function createCoopProjection(repo) {
     }
     const { personId, groupIds, collaborators } = credits;
     if (personId == null) return facts;
-    const participants = new Set([...(facts?.participants ?? []), ...groupIds, ...collaborators, releasedArtist]);
-    participants.delete(personId);
-    return { ...facts, mainArtistId:personId, participants:[...participants] };
+    const participants = native.participants(facts?.participants ?? [], groupIds, collaborators, releasedArtist, personId);
+    return { ...facts, mainArtistId:personId, participants };
   };
 }

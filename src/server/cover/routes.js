@@ -42,7 +42,9 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
         const workId = workIdOf(params.workId);
         const pageKey = pageKeyOf(query);
         const variant = variantOf(query);
-        if (publishedPage && !publishedPage(workId, pageKey)) fail(404, { error: 'cover_unavailable' });
+        if (publishedPage && !publishedPage(workId, pageKey, { admitted: true })) {
+          fail(404, { error: 'cover_unavailable' });
+        }
         const result = query.get('localOnly') === '1'
           ? await cache.read(workId, pageKey, variant)
           : await generator.getCover({ workId, pageKey, variant });
@@ -52,7 +54,7 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
           'Content-Length': result.bytes.byteLength,
           'Cache-Control': 'no-store',
         });
-        res.end(Buffer.from(result.bytes));
+        res.end(result.bytes);
       },
     },
     {

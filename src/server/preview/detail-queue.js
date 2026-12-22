@@ -6,7 +6,7 @@ import { detailKeyOf } from './detail-key.js';
 
 const ADMISSION_LOOKAHEAD = 2;
 
-export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
+export function createDetailQueue({ fetchDetail, readCached, now = () => Date.now(), diagnostics = null }) {
   const tasks = new Map(); // key -> task
   const background = []; // LIFO：末尾＝最近离开
   let currentWaiting = null;
@@ -16,29 +16,45 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
 
   function enqueueBackground(task) {
     if (!background.includes(task)) {
-      task.enqueuedAt = now();
       background.push(task);
     }
   }
 
-  function settle(task) {
-    return (result) => {
-      task.resolve(result);
-    };
+  function finish(task, result) {
+    if (!diagnostics) return;
+    const reason = result?.outcome ?? result?.reason;
+    diagnostics.scheduleEvent('detail', 'finish', {
+      workId: task.workId, current: task.current, source: task.source ?? result?.source ?? null,
+      waitMs: task.waitMs ?? null, totalMs: now() - task.enqueuedAt,
+      ok: result?.ok === true, attempts: task.attempts ?? 0,
+      outcome: result?.ok ? 'ok' : /^(http_\d{3}|timeout|read_failed|connection|invalid_image_bytes|no_source|no_eligible_port|cleared|animatable_excluded)$/.test(reason) ? reason : 'error',
+    });
   }
 
   function start(task) {
+    diagnostics?.scheduleEvent('detail', 'start', { workId: task.workId, current: task.current });
     task.state = 'running';
     task.phase = 'starting';
     task.admissionPosition = null;
     admitting += 1;
+    if (task.resume) {
+      const resume = task.resume;
+      task.resume = null;
+      resume(true);
+      return;
+    }
     let admitted = false;
     const gen = generation;
     const report = (patch) => {
       if (gen !== generation || patch == null) return;
+      task.park = !admitted && patch.phase === 'admission' ? patch.park : null;
       if (patch.phase != null) task.phase = patch.phase;
       if (patch.position !== undefined) task.admissionPosition = patch.position;
-      if (!admitted && patch.phase === 'fetching') {
+      if (patch.phase === 'fetching') {
+        task.source = patch.source ?? 'P';
+        task.attempts = (task.attempts ?? 0) + 1;
+        if (admitted) return;
+        task.waitMs = now() - task.enqueuedAt;
         admitted = true;
         admitting--;
         pump();
@@ -48,7 +64,13 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
       workId: task.workId, pageKey: task.pageKey, scope: task.scope, version: task.version,
       report, tierOf: () => task.current ? 'detail' : 'background',
     })
-      .then(settle(task), (error) => task.reject(error))
+      .then(result => {
+        if (gen === generation) finish(task, result);
+        task.resolve(result);
+      }, error => {
+        if (gen === generation) finish(task, null);
+        task.reject(error);
+      })
       .finally(() => {
         if (gen !== generation) return;
         if (tasks.get(task.key) === task) tasks.delete(task.key);
@@ -59,6 +81,22 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
   }
 
   function pump() {
+    if (currentWaiting && admitting >= ADMISSION_LOOKAHEAD) {
+      for (const old of tasks.values()) {
+        if (old.current || !old.park) continue;
+        const resume = old.park();
+        old.park = null;
+        if (!resume) continue;
+        diagnostics?.scheduleEvent('detail', 'park', { workId: old.workId });
+        old.resume = resume;
+        old.state = 'waiting_background';
+        old.phase = null;
+        old.admissionPosition = null;
+        enqueueBackground(old);
+        admitting--;
+        break;
+      }
+    }
     for (;;) {
       if (admitting >= ADMISSION_LOOKAHEAD) return;
       if (currentWaiting != null) {
@@ -77,6 +115,7 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
     const task = tasks.get(key);
     if (!task) return;
     task.current = false;
+    diagnostics?.scheduleEvent('detail', 'leave', { workId: task.workId });
     if (currentRunningKey === key) currentRunningKey = null;
     if (task.state === 'waiting_current') {
       currentWaiting = null;
@@ -106,6 +145,15 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
       }
       pump();
       return task.promise;
+    }
+
+    // Network admission is scarce. A completed local result needs no grant.
+    if (admitting >= ADMISSION_LOOKAHEAD && readCached) {
+      const cached = readCached({ workId, pageKey, scope, version });
+      if (cached) {
+        finish({ workId, current: true, enqueuedAt: now() }, cached);
+        return Promise.resolve(cached);
+      }
     }
 
     let resolve;
@@ -182,6 +230,8 @@ export function createDetailQueue({ fetchDetail, now = () => Date.now() }) {
   function clear() {
     generation += 1;
     for (const task of tasks.values()) {
+      const resume = task.resume ?? task.park?.();
+      resume?.(false);
       if (task.state !== 'running') task.resolve({ ok: false, reason: 'cleared' });
     }
     tasks.clear();

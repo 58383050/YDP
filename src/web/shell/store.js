@@ -78,11 +78,11 @@ const uiState = Vue.observable({
     pageSize: 0,
     // B05 M3：跳页意图 {target, seq, version}|null——PageInput 唯一写，WaterfallPage 唯一清
     seekRequest: null,
-    // B05 M4（§5.6）：列数变更信号——**无值**，只作「重读同一偏好」的触发（列数值本身只在
-    // ui_pref.waterfall_columns 与 WaterfallPage.columns，不在此存第二份、不落表）。
+    // 变更信号只通知重读，不存偏好值。
     columnsRevision: 0,
     displayPrefsRevision: 0,
     strictRevision: 0, // 偏好包写入筛选值后的重建信号（seq 84）
+    resolutionRevision: 0,
     selectionRevision: 0,
     blacklistRevision: 0,
   },
@@ -459,6 +459,10 @@ export function setWaterfallStrict(strict) {
 
 export function bumpStrictRevision() {
   uiState.waterfallUi.strictRevision += 1;
+}
+
+export function bumpResolutionRevision() {
+  uiState.waterfallUi.resolutionRevision += 1;
 }
 
 export function bumpSelectionRevision() {

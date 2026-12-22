@@ -3,7 +3,7 @@ import { artistDisplayName } from '../identity/names.js';
 import { createLibraryRepository } from '../library/repository.js';
 import { createNotificationRoutes } from '../notifications/routes.js';
 import { createSnoozeRepository } from '../notifications/repository.js';
-import { buildCards } from '../notifications/cards.js';
+import { buildCards, crawlFailureCards } from '../notifications/cards.js';
 import { MAIN_SOURCE_KEYS } from '../crawl/source-order.js';
 import { createCandidateReads } from '../identity/candidate-reads.js';
 import { createLoginLapses, platformFactsFile } from './login-facts.js';
@@ -12,7 +12,7 @@ export function createNotificationWiring({
   db,
   repo,
   review,
-  crawlRepo,
+  crawlRepo, readFailures,
   download,
   dpyRepository,
   platformRepo,
@@ -32,7 +32,7 @@ export function createNotificationWiring({
   const loginLapses = dataDir
     ? createLoginLapses({ file: platformFactsFile(dataDir), activeAccounts: () => platformRepo.listAccounts() })
     : undefined;
-  const cards = () => {
+  const cards = crawlCards => {
     // 同一次聚合内，同画师的多个候选或失败只查一次。下次刷新重读现名。
     const names = new Map();
     const nameOf = (id) => {
@@ -48,14 +48,14 @@ export function createNotificationWiring({
       reviewOpenItems: review.listView({ status: 'open' }).items.map((view) => view.item),
       restorePending: download?.restore.pending.list(),
       accountFaults: accountFaults(),
-      crawlFailures: crawlRepo.listFailureChains(),
+      crawlCards,
       downloadRows: download?.panel().running,
       // 画师移除不清 DPY 记录：已不存在的画师没有可处理的失败。
       dpyFailures: dpyRepository?.listUnresolvedTargets().filter((target) => repo.getArtist(target.artistId)),
     }).map((card) => card.artistId === undefined ? card : { ...card, artistName: nameOf(card.artistId) });
   };
   return createNotificationRoutes({
-    cards,
+    cards: readFailures ? async () => cards(await readFailures()) : () => cards(crawlFailureCards(crawlRepo.listFailureChains())),
     pendingArchives,
     snoozeRepo: createSnoozeRepository(db),
     platforms: MAIN_SOURCE_KEYS,

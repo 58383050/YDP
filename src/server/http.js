@@ -96,7 +96,7 @@ function readBody(req) {
   });
 }
 
-export function createHandler({ routes, staticRoot }) {
+export function createHandler({ routes, staticRoot, diagnostics = null }) {
   // 在途 /api 请求计数（B05 M3 seq 109）：入口 +1、finally −1，唯一读者＝POST /api/exit 的
   // 排空判定（只读 inflight()）。静态资源不计：sendStatic 的 pipe 在 handler 返回后仍在写，
   // 但退出时截断静态流不造成数据损失（本应用自带 bundle），把 pipe 纳入计数会牵动体积。
@@ -104,8 +104,10 @@ export function createHandler({ routes, staticRoot }) {
   async function handle(req, res) {
     const isApi = typeof req.url === 'string' && req.url.startsWith('/api');
     if (isApi) inflight += 1;
+    let finishDiagnostic = null;
     try {
       const url = new URL(req.url, `http://${req.headers.host ?? '127.0.0.1'}`);
+      finishDiagnostic = diagnostics?.requestStart(req.method, url.pathname);
       res.setHeader('Content-Security-Policy', "connect-src 'self'");
       if (url.pathname.startsWith('/api')) {
         let body = null;
@@ -147,6 +149,7 @@ export function createHandler({ routes, staticRoot }) {
     } catch (err) {
       sendJson(res, err.status ?? 500, { error: err.message ?? 'internal' });
     } finally {
+      finishDiagnostic?.(res.statusCode);
       if (isApi) inflight -= 1;
     }
   }

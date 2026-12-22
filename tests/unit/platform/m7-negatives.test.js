@@ -107,6 +107,8 @@ test('612：本批不新增标签展示位——B02 前端组件（platform 面�
 test('820 (1)：前端加载请求面封闭——启动只读展示数据与 ping，无抓取/查新触发调用', () => {
   // seq 625：仅画师行确认后 POST，625-rescan-context-menu.spec.js 覆盖加载、菜单和取消均无请求。
   const confirmedRescan = '/api/crawl/rescan';
+  // 640 首帧只记一次诊断。严格匹配这一条，其他 perf 路径仍需审核。
+  const frame = '/api/perf/waterfall-ready';
   // CLOSING-7：仅用户提交后扫描当前图库磁盘。654-closing-7-ux.spec.js 验证打开页面和导入面板均不触发。
   const manualLibraryScan = '/api/library/rescan';
   // 请求出口唯一（api.js + 挂载入口既有读取面）：枚举全部 '/api/…' 字面量与模板前缀
@@ -183,7 +185,7 @@ test('820 (1)：前端加载请求面封闭——启动只读展示数据与 pin
   const paths = calls.map((c) => c.split('?')[0]);
   for (const c of paths) {
     assert.ok(
-      c === confirmedRescan || allowed.some((a) => c === a || c.startsWith(a + '/')),
+      c === frame || c === confirmedRescan || allowed.some((a) => c === a || c.startsWith(a + '/')),
       `未登记的前端请求出口：${c}（加载零查新：新增触发型端点必须先入此清单并过审）`
     );
   }

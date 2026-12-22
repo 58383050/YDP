@@ -18,7 +18,7 @@ test('697 列数单一设置：全档可选、>8 档生效并刷新保持、自�
     await expect(page.getByTestId('settings-drawer')).toBeVisible();
     const columns = page.getByTestId('settings-columns');
     await columns.getByRole('button').click();
-    await expect(page.getByRole('option')).toHaveText(
+    await expect(page.locator('[role="listbox"]').getByRole('option')).toHaveText(
       COLUMN_VALUES.map((value) => value === 0 ? '自动（随窗口宽度）' : `${value} 列`),
     );
     await page.getByRole('option', { name: '12 列', exact: true }).click(); // >8 原有合法档

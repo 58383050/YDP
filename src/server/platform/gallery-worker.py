@@ -64,6 +64,9 @@ def configure(engine, query):
     if 'proxy' in query:
         config.set(scope, 'proxy-env', False)
         config.set(scope, 'proxy', query['proxy'])
+    else:
+        config.set(scope, 'proxy-env', True)
+        config.set(scope, 'proxy', None)
     if query.get('verify'):
         config.set(scope, 'timeout', 15)
         config.set(scope, 'retries', 0)
@@ -90,6 +93,10 @@ def configure(engine, query):
         for key in ('username', 'password', 'access-token', 'access-token-secret', 'api-key', 'user-id'):
             if key in auth:
                 config.set(scope, key, auth[key])
+    else:
+        config.set(scope, 'cookies-select', None)
+        config.set(scope, 'cookies', None)
+        config.set(scope, 'headers', {})
 
 
 def coordinate(**message):
@@ -356,6 +363,37 @@ def load_settings():
         config.load([settings], strict=True)
 
 
+def worker_error(error, query):
+    message = str(error)
+    retry_after = None
+    if query and query.get('auth') and rejected_credential(error):
+        code, outcome = 30, 'auth_invalid'
+    elif isinstance(error, exception.HttpError) and error.status == 429:
+        code, outcome = 29, 'http_429'
+        retry_after = error.response.headers.get('retry-after')
+    elif '429' in message:
+        code, outcome = 29, 'http_429'
+    elif 'Timeout' in type(error).__name__ or 'timed out' in message:
+        code, outcome = 28, 'timeout'
+    elif type(error).__name__ in ('HttpError', 'ConnectionError'):
+        code, outcome = 27, 'connection'
+    else:
+        code, outcome = 1, 'read_failed'
+    print(json.dumps({'_workerError': {
+        'code': code, 'outcome': outcome, 'retryAfter': retry_after, 'message': message[:400],
+    }}), flush=True)
+    print('null', flush=True)
+
+
+def run_session_query(query):
+    if query.get('transport'):
+        engine = transport_engine(query)
+        engine.session.cookies = engine.session.cookies.copy()
+        write_transport(request_data(query, engine))
+    else:
+        collect(query)
+
+
 def collect(query):
     if query.get('verify'):
         print(json.dumps({'loginState': verify(query)}))
@@ -388,17 +426,12 @@ if __name__ == '__main__':
     try:
         load_settings()
         if '--session' in sys.argv:
-            engine = None
             for line in sys.stdin.buffer:
                 query = json.loads(line)
-                if not query.get('transport'):
-                    collect(query)
-                    continue
-                if engine is None:
-                    engine = transport_engine(query)
-                    cookies = engine.session.cookies.copy()
-                engine.session.cookies = cookies.copy()
-                write_transport(request_data(query, engine))
+                try:
+                    run_session_query(query)
+                except Exception as error:
+                    worker_error(error, query)
         else:
             query = json.loads(sys.stdin.buffer.readline())
             collect(query)

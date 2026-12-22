@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 // 来源 URL 结构解析（R-10 / R-10 补充）：Y/D 的 source 回链、Pixiv 作品与图片、
 // Pixiv 画师主页、Y/D 帖子别名、Yande 图片直链 MD5。
 // 纯函数：只读输入字符串，不触网、不触库、不写状态；未识别一律 null（调用方保持未知，
@@ -91,16 +93,7 @@ function asUrl(input) {
 }
 
 export function segmentsOf(u) {
-  return u.pathname
-    .split('/')
-    .filter(Boolean)
-    .map((segment) => {
-      try {
-        return decodeURIComponent(segment);
-      } catch {
-        return segment;
-      }
-    });
+  return native.segments(u.pathname);
 }
 
 export function isLanguageSegment(segment) {

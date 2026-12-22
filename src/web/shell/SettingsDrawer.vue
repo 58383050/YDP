@@ -81,6 +81,7 @@
         </div>
       </div>
 
+      <ResolutionFilterEditor class="settings__section" />
       <BlacklistEditor ref="blacklist" class="settings__section" />
       <div class="settings__section">
         <div class="settings__label">高清临时预览缓存上限（MiB，按容量自动淘汰）</div>
@@ -145,6 +146,7 @@ import { getBindings, loadBindings, saveBindings, tokenOf } from './hotkeys.js';
 import { normalizeToken } from '../../shared/hotkey-bindings.js';
 import { bumpColumnsRevision, bumpDisplayPrefsRevision, setLogsOpen } from './store.js';
 import PreferencePackagePanel from './PreferencePackagePanel.vue';
+import ResolutionFilterEditor from './ResolutionFilterEditor.vue';
 import BlacklistEditor from '../waterfall/BlacklistEditor.vue';
 import { EXTENSION_TABS } from './settings-extension/ExtensionOverlay.vue';
 import { COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
@@ -199,7 +201,7 @@ async function prefValue(request) {
 
 export default {
   name: 'SettingsDrawer',
-  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel, BlacklistEditor },
+  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel, ResolutionFilterEditor, BlacklistEditor },
   inject: ['displayEdits'],
   props: { extensionOpen: Boolean },
   data() {
@@ -234,6 +236,7 @@ export default {
         '--st-surface': c.surface,
         '--st-field': c.appBar,
         '--st-text': c.text,
+        '--st-border': c.border,
         '--st-radius': `${tokens.layout.pillRadiusPx}px`,
         '--st-gap': `${tokens.layout.gapPx}px`,
         '--st-control-size': `${tokens.layout.controlFontSizePx}px`,
@@ -407,7 +410,7 @@ export default {
         return;
       }
       if (event.key !== 'Tab') return;
-      const focusable = this.$refs.content.querySelectorAll('button, input, [tabindex]');
+      const focusable = this.$refs.content.querySelectorAll('button, input, select, [tabindex]');
       const items = [...focusable].filter((el) => el.tabIndex >= 0 && !el.disabled);
       if (items.length === 0) return;
       const first = items[0];

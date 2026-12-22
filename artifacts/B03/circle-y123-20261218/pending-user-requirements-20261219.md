@@ -558,3 +558,109 @@
 - 主提交：`aa203ff`（`feat: finalize R275 product remediation and validation gates`），`368` 个文件、`22279` 行新增、`5467` 行删除；仓库钩子正常通过，未使用 `--no-verify`。
 - 证据：主提交 `aa203ff`、暂存区检查退出 `0`、仓库钩子回执及外部归档清单 `D:\r275-history-archive-20261221\repo-root-tmp\manifest.csv`；`git status --short --branch`、`git log` 和远端 `origin/main` 为最终核对依据。
 - 下一步：将主提交与本台账收口提交一并 `git push origin main`，完成后以远端最新 commit hash 和 `git status --short --branch` 摘要收口；未授权证据目录继续保留在本地未跟踪状态。
+
+### 2026-12-21 极限性能优化 Step 1 清单设计
+- 状态：**完成待验收**。已完成只读瓶颈采集清单设计，未启动或重启生产服务，未修改 `.data/r275.db`、`src/` 或 `tests/`。
+- 交付：`artifacts/B03/circle-y123-20261218/perf-step1-astra-collection-plan.md`。
+- 内容：启动链、100% CPU 待证实假设、首屏与缓存画师关键路径、Node/线程/内存/磁盘/网络、事件循环、SQLite 只读指标、Python worker、封面/详情/翻页、相似度、DPY、crawl/scheduler、S0-S8 实机场景，以及 Step 2.5 红态测试和 Step 3 优化切入方向。
+- 实测：本轮仅设计采集计划，未执行实机参数采集，未形成 CPU 根因结论，历史 PASS 未作为当前实测证据。
+- 剩余事项：Step 2 由 Group 按计划在隔离数据目录、端口和证据路径执行实机采样，回传纯事实报告。之后进入 Step 2.5 红态测试。
+
+### 2026-12-21 极限性能优化 Step 2 实机参数采集（Group）
+- 状态：**采集完成 / 待 Astra 分析 / 未验收 / 未发布**。S0–S8、SQLite 只读重放、Python churn、WPR 尝试和环境/源库哈希均已落盘；未修改 `src/`、`tests/`、`.data/r275.db`，未启动生产服务。
+- 交付：`artifacts/B03/circle-y123-20261218/report-group-perf-step2-facts.md`；原始证据与清单：`artifacts/B03/circle-y123-20261218/perf-step2-facts/`（`summary/aggregate.json`、`runs/`、`evidence-manifest.json`）。
+- 核心实测：双击到首个 health p50 `7266.797 ms` / p95 `7639.002 ms`；冷启动事件循环 p95 `16.118 ms` / max `4833.416 ms`，稳态 p95 `26.941 ms` / max `9790.487 ms`；S2 高缓存切换可交互 p50 `8117.305 ms` / p95 `106523.197 ms`；S3 后台状态下可交互 p50 `3505.055 ms` / p95 `30114.043 ms`；S4 快速详情 100/100 HTTP 200、p95 `25530.475 ms`；S5 cached/uncached 翻页 p95 `2736.778` / `6489.694 ms`；S6 512 图 130,816 pair compute p50 `21287.004 ms`；S7 每轮 87 spawn / 87 exit；S8 15 轮完成。
+- 完整性：源库 DB/WAL/SHM 采集前后 SHA-256 一致；3001 无监听；82 个隔离 run 的 `data` 副本已清理，证据归档 990 文件 / 1,339,746,478 bytes。
+- WARNING/缺测：S0 T+600 检查点缺失；WPR/ETW 因 `0xc5585011` 失败，无 `.etl` 栈样本；Node 线程无名称，无法唯一归属主线程；SQLite 仅只读重放，无真实逐事务锁等待计时；S2 为 hash 路由且保留 5 秒超时 null；S4 预热 16 项；S5 第 3 轮前提失败；S6 为合成 pair ID；S7 differentOrigin 的 `origin=null` 覆盖限制；Defender 状态缺测。
+- 剩余事项：交 Astra 基于纯事实报告做 Step 2.5 红态测试设计与 Step 3 归因/优化；Group 后续按授权执行隔离红态确认与前后对比复验。
+
+### 2026-12-21 极限性能优化 Step 4 r2 L2/L3 与性能复测（Group）
+- 状态：**P25/诊断日志通过；L2/L3 FAIL；补充全量 E2E PASS；性能部分改善但存在明确回退；未验收；未发布**。
+- 门禁：隔离快照 `D:\tmp\r275-step4-r2-snapshot-20261221-154500`；P25 `8/8 PASS`，diagnostics `2/2 PASS`；L2 全仓 Node `4236 tests / 4234 pass / 1 fail / 1 skipped`，唯一失败为 `tests/integration/image/80-desktop-entry-jxl.test.mjs:92`，堆栈为 `src/server/main.js:103` 读取 `jxl.available` 时 `jxl` 为 `null`；L3 同点失败，正式 L3 Playwright 未进入；补充全量 E2E `507 expected / 0 unexpected / 0 skipped / 0 flaky` 通过。
+- 性能：S0 启动到 health p50 `10146.345 ms`（Step 2 基线 `7266.797 ms`）、首个 waterfall p50 `4515.302 ms`（基线 `1864.433 ms`）回退；S2 高缓存 10 封面 wall p50 `114.260 ms`（基线 `1612.766 ms`）、S3 后台可交互 p95 `4471.408 ms`（基线 `30114.043 ms`）、S6 512 total p50 `20167.442 ms`（基线 `22958.914 ms`）改善；S4 rapid p50 `19230.251 ms`（基线 `118.277 ms`）回退；S7 spawn/exit `44/44`（基线 `87/87`），idle 存活 `1`（基线 `22–24`）。
+- 证据：`artifacts/B03/circle-y123-20261218/report-group-perf-step4-l2-l3-r2.md`、`artifacts/B03/circle-y123-20261218/perf-step4-r2-gates/`；前后对比见 `perf-step4-r2-gates/performance/after-vs-step2.json`。
+- 剩余：修复 `main.js:103` 恢复模式空值访问后重跑 L2/L3；处理 S0/S2/S3/S4 回退和尾部离群；发布前仍需正式 L3 浏览器阶段、真实桌面四轮采样、逐站点逐端口人工审查与最终人工验收。
+- 保护事项：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；未启动或重启生产服务；源库 DB/WAL/SHM 前后哈希一致，3001 无监听。
+
+### 2026-12-21 极限性能优化 Step 3 r3 Rust 局部重构（Astra）
+
+- **完成，未验收，未发布**。修复 80 恢复模式空值异常。Windows x64 已接入 Rust 原生相似度计算，分批预热回链索引，减少重复发布查询，缓存详情命中免排网络队，限制封面后台在途任务。
+- **验证**。JXL 3/3、P25 8/8、diagnostics 2/2，含新增测试和接口复验共 39/39。初次 L1 两项接口回归已修复。最终 L1 两组去重 449 文件，分别 1,166 通过、1 跳过和 510 全通过，0 失败。WARNING 为时长超 60 秒。L0 PASS，2,058 文件无超限，见 `perf-step3-r3-l0-final/validation.json`。
+- **证据**。本目录 `report-astra-perf-step3-r3-rust.md`、`perf-step3-r3-evidence/`、`perf-step3-r3-l1-fixed-a/`、`perf-step3-r3-l1-fixed-b/`。隔离探针各 3 轮，r2 → r3 到 health 中位数 9,658 → 1,212 ms，512 图配对耗时 17,915 → 8,289 ms，CPU 时间 25,906 → 10,031 ms，配对峰值 RSS 增加约 8.7 MiB。未修改生产库，未启动生产服务。
+- **剩余**。最终单轮瀑布流仍有约 1.28 秒主线程超期。需由 Group 复测完整 L2/L3、真实桌面、低缓存封面及快速切换长尾、满载和 S7。当前不宣称整体性能达标。
+
+### 2026-12-21 极限性能优化 下一轮调研与方法论升级要求（待 Step 4 r3 完成后派发 Astra）
+- **先调研、再实验、后整改**：Step 4 r3 结束后不直接改代码，先派发 Astra 调研与方案单。
+- **强制工具**：必须实际用上 `D:\program files\tools\fast-anything` 与 `D:\program files\tools\rust-anything`。
+- **成熟公开思路与测试方法论升级**：站在巨人的肩膀上更改测试手段与项目管理，广泛调研互联网/GitHub 上成熟的硬核优化线路（包括但不限于：profiler / `samply` 采样找热点并改完复采验证、拉平对比条件、流式处理与 `Vec` 预分配控峰值内存、`objdump` 砍多余分支、`byteseek` 等高速工具，以及其他高并发/低延迟/低 CPU/低内存成熟方案）。
+- **必须产出**：除优化方案外，还必须产出一套**新的性能测试与剖析流程**（含基准拉平、热点采样前后对比、峰值内存/CPU 测量规范）。
+- **Rust 重构深度要求（2026-12-21 追加）**：若 Step 4 r4 后仍有 `fast-anything` 扫出的 5% 热点未迁或性能未达标，下一轮必须一次性把剩余热点迁入 Rust，且**不只是简单翻译，必须对标 GitHub 上热门的成熟 Rust 重构项目**，学习并应用其架构、算法、流式/零拷贝与并发内存模式。
+- **第二次方法论更新任务（2026-12-22 追加，待 Step 4 r4 完成后派发 Astra）**：
+  - 结合用户提供的数十个 Rust 实战案例链接（Appwrite/Anthropic 迁 Rust、Tokio+Rayon、Thread-per-Core、无锁队列、Arena 与内存碎片控制、缓存友好布局、branchless 二分、table-driven、SQLx 查询优化、Python 嵌 Rust、Loom 并发验证等）及 **This Week in Rust / `r/rust` / Rust Users Forum** 一线实践；
+  - 产出可直接照搬落地的成熟工程方法论与执行规则（覆盖性能优化、实际代码更改维护、测试策略与测试编写规范）；
+  - **必须反思与固化**：分析为什么之前没有想到这些方面，并评估是否需要创建一个专门的 `Skill`，把这些顶端程序员的工程与优化能力固化注入后续流程。
+
+### 2026-12-21 性能方法论调研完成（Astra）
+
+- **已完成调研，未整改、未验收、未发布**。Group r3 的 L2 机械门、L3 自动阶段通过。已实际运行指定两仓的工具、V8 采样与 LLVM 反汇编。隔离分页回放原命令 5/5 正确，错误替身 5/5 被拒绝。未改 src、tests 或生产库。
+- 本目录 [报告](report-astra-perf-research-and-methodology.md) 与 [复算及工具证据](perf-research-methodology-evidence.json) 记录配对基准、复采、资源度量、门禁提案及五项实验。尚无新版本性能结论。
+- **下一步**。优先分离 S4 发起与观测、S2 首切与回访，随后独立核对 S0 真实绘制、S6 批处理峰值及 S7 超时回收。samply/ETW 系统采样与新实验均待执行。
+
+### 2026-12-21 性能 Step 3 r4（Astra）
+
+- **已整改，未验收、未发布**。完成详情未授予旧票让行、D JPEG 前缀检查、发布集合单次有序投影、Rust 32 对批处理与双路指纹。[报告](report-astra-perf-step3-r4.md) 和 [环境清单](perf-step3-r4/manifest.json) 保留对照、边界及回退证据。
+- 定向 41/41 含 P25 8/8、diagnostics 2/2、80 桌面入口 3/3。[隔离 L1](perf-step3-r4/coverage.json) 覆盖 459 文件，三组通过，1 跳过，均超时长目标。C 组首次缺隔离前端构建出现 404，补齐构建依赖后原断言通过。[L0](perf-step3-r4-l0-final/validation.json) 见最终门禁。
+- 隔离 HTTP 首页中位数 756 → 619 ms，512 图纯计算 8.33 → 5.27 秒，含 SQLite 提交 13.22 → 10.24 秒。**WARNING** 含库峰值中位数 +1.6%，S4 全冷包含离开项的 p95 +6.5%，部分 A/A 漂移超过 5%。未证明真实外网低缓存及快速切换故障率下降。
+- 下一步复测外网与真实桌面、S3 满载、完整写库内存及 L2/L3，核对 S7 超时强退。未启动生产服务，源库 DB/WAL/SHM 哈希与 Group r3 一致。
+
+### 2026-12-21 杂图反查顶栏图标（Astra）
+
+- **入口修复完成，未发布**。第四阶段最左入口已显示相框与放大镜。浅暗主题下图形、悬停、按压和跳转通过 Chrome 验证。见[整改报告](report-astra-misc-search-ui.md)。
+- **实测**。隔离构建通过，L1 121/121，E2E 14/14，[全量代码 L0](astra-misc-search-ui/l0-full/validation.json) 2,055 文件无超限。首次根目录扫描含 6 个超限只读参考文件，单独保留失败记录。原件哈希一致。构建保留 Sass 弃用和分块大小警告。
+- **剩余**。本次只核入口，未跑 L2/L3。第四阶段三站反查、文件处理及导入仍按原台账单独验收。
+
+### 2026-12-22 性能方法论 v2（Astra）
+
+- **调研完成，规则待试行，性能未验收、未发布**。[完整报告](report-astra-methodology-v2.md)、[61 条来源取舍](methodology-v2-sources.md)、[复算命令和测试规格](methodology-v2-evidence.md)。三个 Rust 社区均已检索。建议试点评审 Skill，未安装。
+- Group r4 隔离快照 L2 4,246 通过、0 失败、1 跳过。L3 首轮停滞，重跑自动阶段 508/508，人工门未完成。本轮只复算历史记录，未重跑产品门禁。四版 280 次翻页匹配，复算一致，4 个故意错配均被拒绝。
+- **WARNING**。r4 高缓存翻页客户端 p50 427.509 ms、服务端 request→finish 0.869 ms。S4 队列年龄仅 14/40 有数值，rapid 失败 10/40。S6 标准驱动未走批路径，含库降峰未证实。下一步依次验证共用计时区间、详情错误分段与真实批处理提交。未改 src、tests、生产库或历史证据，未启停生产服务。
+
+### 2026-12-22 · B03 Step 3 r5 · Astra
+
+- **实施与定向验证完成，整机性能未验收、未发布**。[报告](report-astra-perf-step3-r5.md) · [证据](perf-step3-r5/) · [变更清单](perf-step3-r5/manifest.json)。用户级 r275-perf-review 校验通过，1 个正控和 9 个变异符合预期。回链改为按主键预热、探活按轮读归档事实，Y/D 详情让位与进度时限，Rust 索引批处理和完整批提交后让行。
+- 定向 35/35，P25 8/8、日志 2/2、桌面 3/3。P25-04 禁用端口故障复用既有夹具修复。L1 三组 308/308 文件覆盖、0 失败，seq 504 跳过，均超 60 秒目标。全量 [L0](perf-step3-r5-l0-final/validation.json) PASS。生产 DB、WAL、SHM 哈希未变，未启停生产服务、未提交推送。
+- **WARNING**。受控翻页 637.435 → 3.328 ms，A/A 超线。合成 16 热慢体从 32/40 至 40/40，不替代外网。512 图含库峰值 205428 → 193096 KiB，降幅 6.0% 未达 10%。下一轮固定积压复查首视图、任务领取、主进程内存及外网 S4，再跑真实桌面与 L2/L3。
+
+## 2026-12-22 · B03 Step 3 r6 快捷方式和性能长尾
+
+- **实施与定向验证完成，整机性能未验收，未发布**。[报告](report-astra-perf-step3-r6.md) · [证据](perf-step3-r6/) · [清单](perf-step3-r6/manifest.json)。启动目标按内容复用构建，首帧诊断，封面取消与预留连接，重扫、身份、查新、回执分批让行，限制大库在线 VACUUM，历史配对使用稀疏位图。隔离快捷方式首封面 3.64 s，旧包无清单仍需构建一次。
+- 最终定向 28/28，含 P25 8/8、诊断 2/2、桌面 3/3。六组 [L1](perf-step3-r6/coverage-final.log) 并集 509/509 文件，无失败，504 真实凭据跳过。全量 [L0](perf-step3-r6-l0-final/validation.json) PASS。保留时间目标 WARNING。未修改生产 DB 或启停生产服务，未提交推送。DB/WAL/SHM 与凌晨历史哈希不同，最后写入早于本轮隔离目录创建，见[时间线](perf-step3-r6/db-timeline.json)。
+- **WARNING**。Chrome 受控切换 584.3 → 10.6 ms，旧页 20 张慢图总耗时增加 74%。大库曾因写锁退出，修正后 52/52 HTTP 200，60 秒最大停顿 6957 → 1462 ms，p99 16.060 → 28.249 ms 回退。S6 历史恢复 RSS 增量 23.25 → 4.85 MiB，流式采集 148.59 → 112.50 MiB，原标准结果未确认降峰。下一轮复核 S0、S2 外网首切和低缓存详情、标准 S6，执行完整 L2/L3。
+
+## 2026-12-22 · 第四阶段 04-01 瀑布流分辨率筛选 UI（Astra）
+
+- **前端接入和定向验证完成，未发布**。[报告](report-astra-resolution-filter-ui.md) · [证据](astra-resolution-filter-ui/)。设置抽屉支持宽高条件、与或非嵌套、组开关、保存及撤销。保存成功和偏好包应用均重建瀑布流，关闭筛选保留规则。
+- **实测**。隔离构建通过，浏览器 34/34、L1 374/374，全量 L0 2,063 个文件无超限，B00–B12 表和三项原件核对通过。未改生产库，未启停生产服务，未提交。
+- **WARNING**。L1、L0 超时间目标，构建有 Sass 和分块警告。后端[取非边界](astra-resolution-filter-ui/negation.json)实测未知宽度在「非（宽 ≥ 800）」下被排除。下一步单独核对后端未知尺寸暂放行，完整 04-01 和 L2/L3 尚未验收。
+
+## 2026-12-22 · B03 Step 3 r7 原生交互专项（Astra）
+
+- 已实施，未验收、未发布。[报告](report-astra-perf-step3-r7.md) · [原生回放](perf-step3-r7/replay5.json) 11/11，另核退出码和摘要。两次快扫 ≥5% 的产品函数及指定投影、缓存索引、调度已接 Rust。ResolutionFilterEditor 本地请求字面量修复，未放宽 egress。
+- 隔离大库最终实测。高缓存十图墙 p95 297 ms、翻页 56 ms，受控低缓存 30/30 正确、0 超时。满载 loop p99 156.813 ms，冷启动前 60 s p99 25.553、max 570.967 ms，**未过线**。切换至首张可见图 p95 1692 ms，离线真实低缓存 3 次均未出图，不能替代在线验收。满载进程峰值 RSS +13.83%，S6 生产批路径未证明降峰，未砍缓存。
+- [定向](perf-step3-r7/target2.log) 33/33 含 P25、diagnostics 和 80。[L1](perf-step3-r7/coverage.json) 三组通过，600 文件无遗漏，504 真实 X cookie 跳过 1 项。[L0](perf-step3-r7-l0-final/validation.json) 11 项通过，2088 文件无超限。L1 时间预算 WARNING 保留。未改生产数据库，未启停生产服务，未提交推送。
+- 下一步先对齐 54–63 s 后台启动与相似轮提交、跨线程传输占时，复查低缓存外网及标准 S6。未跑本轮 L2/L3，不建议按性能达标合并。
+
+## 2026-12-22 · B03 发布候选最终 L3 门禁（Group）
+
+- **L3 自动阶段 FAIL；未验收、未发布、未提交**。[报告](report-group-perf-final-l3.md) · [证据](final-l3-gates/20261222-152421/)。`releaseCandidate=true` 清单校验通过；隔离快照 `D:\tmp\r275-l3-Iq0uLd` 保留，3008 个输入中 2977 个比较输入哈希一致，其余为复制排除、端口改写和隔离视觉产物。
+- **实测**：隔离构建退出 0（796 modules）；全仓 Node 退出 0（4268 tests / 4267 pass / 0 fail / 1 skipped）；全量 Playwright 退出 1（512 项 / 510 pass / 2 fail / 0 skipped / 0 flaky）；20 KB `2070` 文件无超限；需求包、冻结原件、当前 UI 用户脚本、批计划、有效排期、B03 批表、读者索引和结构检查均通过；`export-contract` 仍报缺 seq 124,125。
+- **失败**：`1098-danbooru-cookie-import` 因 `POST /api/perf/waterfall-ready` 在隔离 E2E fixture 返回 404，最终控制台错误断言失败；`697-column-preference` 的全局 `option` 断言收到新增分辨率筛选的 `与 · 全部满足`、`或 · 任一满足` 两项。两条 spec 定向复跑仍为 2/2 失败。
+- **人工待审**：五项最高要求、2313 条有效矩阵逐条语义审查、真实桌面快捷方式启动、生产只读 T+0/T+5/T+10/T+15 采样均未完成；脚本因 Playwright 失败未返回 `manual-required`。
+- **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；数据库前后 SHA-256 一致，生产端口 3001 无监听。下一步由主控/Astra 处理两条 E2E 失败并重跑完整 L3。
+
+## 2026-12-22 · B03 发布候选最终 L3 门禁 r2（Group）
+
+- **L3 自动阶段 PASS，脚本返回 `manual-required`（退出码 3）；未验收、未发布、未提交**。[报告](report-group-perf-final-l3-r2.md) · [证据](final-l3-gates-r2/20261222-160431/)。`releaseCandidate=true` 清单校验通过；隔离快照 `D:\tmp\r275-final-l3-r2-20261222-160431` 保留，`3012` 个输入中 `2984` 个一致，`28` 个为预期端口改写/视觉输出，`0` 缺失；当前工作树 `3012/3012` 一致。
+- **实测**：隔离构建退出 `0`（796 modules）；全仓 Node 退出 `0`（4268 tests / 4267 pass / 0 fail / 1 skipped）；全量 Playwright 退出 `0`（512/512 pass，0 fail，0 skipped，0 flaky）；20 KB `2070` 文件无超限；需求包、冻结原件、当前 UI 用户脚本、批计划、有效排期（2313/1187）、B03 批表（196/196）、读者索引和结构检查均通过；`export-contract` 仍报缺 seq 124,125。
+- **人工待审**：五项最高要求、2313 条有效矩阵逐条语义审查、真实桌面快捷方式启动、生产只读 T+0/T+5/T+10/T+15 采样未完成。
+- **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；数据库前后 SHA-256 一致，生产端口 3001 无监听。下一步由主控安排人工门，自动阶段结果不替代人工验收。

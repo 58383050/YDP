@@ -16,9 +16,7 @@ export function createRescanQueue({ repository, clock }) {
     // 628：重启后等待中的全量重扫自动恢复排队执行且保持队列顺序——
     // running（进程中断残留）/failed_retryable 全部回 queued；id 序即原队列序，不重排。
     recover() {
-      for (const entry of repository.listRescanByStatus(['running', 'failed_retryable'])) {
-        repository.updateRescan(entry.id, { status: 'queued' });
-      }
+      repository.recoverRescans(clock());
     },
   };
 }

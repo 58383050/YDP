@@ -52,6 +52,16 @@ function putCrawlFailure(cards, { artistId, status, events }, targets) {
   }
 }
 
+export function crawlFailureCards(crawlFailures) {
+  const cards = new Map();
+  // N11/G-CAND-128：目标统一解析；没有可定位任务行的失败卡 target 为 null（不可点击）。
+  const crawlFailureTargets = currentFailureTargets(crawlFailures);
+  for (const failure of crawlFailures) {
+    putCrawlFailure(cards, failure, crawlFailureTargets);
+  }
+  return cards;
+}
+
 // G29：重要区按固定顺序排在普通区之前，专项待核排在固定四项之后；同位次按最近发生时间在前。
 export function buildCards({
   loginLapses = [],
@@ -61,6 +71,7 @@ export function buildCards({
   restorePending = [],
   accountFaults = [],
   crawlFailures = [],
+  crawlCards = crawlFailureCards(crawlFailures),
   downloadRows = [],
   dpyFailures = [],
   miscSearchFailures = [],
@@ -92,11 +103,7 @@ export function buildCards({
   for (const { issue, count, lastAt } of accountFaults) {
     put(cards, ACCOUNT_FAULT_CODE, issue, { count, lastAt, target: { kind: 'account-fault', issue } });
   }
-  // N11/G-CAND-128：目标统一解析；没有可定位任务行的失败卡 target 为 null（不可点击）。
-  const crawlFailureTargets = currentFailureTargets(crawlFailures);
-  for (const failure of crawlFailures) {
-    putCrawlFailure(cards, failure, crawlFailureTargets);
-  }
+  for (const [key, card] of crawlCards) cards.set(key, card);
   // 已受理下载的两种等待恢复态：任务失败待自动重试、取源阶段的来源等待项（后者无尝试次数）。
   for (const row of downloadRows) {
     if ((row.status !== 'failed' && row.status !== 'waiting') || !NETWORK_ERROR.test(row.error)) continue;

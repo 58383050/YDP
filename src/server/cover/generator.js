@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 import { displaySourceOf } from '../waterfall/display-source.js';
 // B06 M3 封面按需调度器（seq 742/745/746/747/748/750）：
 // 职责＝三组优先级队列（visible > imminent > rest）、在途共享、清理代次拦截、后台退避重试、写盘发布。
@@ -5,6 +7,11 @@ import { displaySourceOf } from '../waterfall/display-source.js';
 import { createCoverFetcher } from './fetcher.js';
 import { decodeProbe } from '../image/format.js';
 import { cacheImageComputation } from '../image/content-cache.js';
+import { LIMITS } from '../platform/limits.js';
+
+// Bound speculative preparation per site to one full 8-port, 3-slot wave.
+// Actual network grants remain with the site/port pool.
+const BACKGROUND_WINDOW = LIMITS.PORT_CANDIDATES.length * 3;
 
 function keyOf(workId, pageKey = null, variant = 'sample') {
   return `${workId}#${pageKey == null || pageKey === '' ? '' : String(pageKey)}#${variant}`;
@@ -85,10 +92,9 @@ export function createCoverGenerator({
     }
     return item.site;
   }
-  function available(item, low) {
-    const site = siteOf(item);
-    const width = concurrency ?? Infinity;
-    return (background.get(site) ?? 0) < width && !(low && foregroundBySite.get(site));
+  function slots(site, low) {
+    const width = concurrency ?? (low ? BACKGROUND_WINDOW : Infinity);
+    return low && foregroundBySite.get(site) ? 0 : width - (background.get(site) ?? 0);
   }
 
   function epochOf(artistId) {
@@ -202,7 +208,7 @@ export function createCoverGenerator({
     }, gatePort, variant, facts, epoch).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
       if (foreground) foregroundBySite.set(site, foregroundBySite.get(site) - 1);
-      pump();
+      if (!scheduled) pump();
     });
     inflight.set(key, entry);
     return entry.promise;
@@ -211,22 +217,20 @@ export function createCoverGenerator({
   function* scheduledItems(selected) {
     for (const queue of [visibleQueue, imminentQueue, restQueue]) {
       const low = queue === restQueue;
-      for (const preferred of selected.size ? [true, false] : [false]) {
-        for (let index = 0; index < queue.length;) {
-          const item = queue[index];
-          if (!available(item, low) || selected.has(item.artistId) !== preferred) {
-            index++;
-            continue;
-          }
-          queue.splice(index, 1);
-          yield { item, poolTier: low ? 'background' : 'preview' };
-        }
-      }
+      if (!queue.length) continue;
+      const [ready, waiting] = native.schedule(queue, selected, siteOf, site => slots(site, low), item => {
+        const key = keyOf(item.workId, item.pageKey, item.variant);
+        return inflight.has(key) || retryEntries.has(key);
+      });
+      if (low) restQueue = waiting;
+      else if (queue === visibleQueue) visibleQueue = waiting;
+      else imminentQueue = waiting;
+      for (const item of ready) yield { item, poolTier: low ? 'background' : 'preview' };
     }
     const retries = [...retryEntries].filter(([, entry]) => entry.ready);
     retries.sort(([, left], [, right]) => selected.has(right.artistId) - selected.has(left.artistId));
     for (const [key, entry] of retries) {
-      if (!available(entry, true)) continue;
+      if (slots(siteOf(entry), true) <= 0) continue;
       // F-04 r7：真正重发前核对同一口的最新冷却期限；被后到的 429 延长则继续等待。
       const remaining = pool != null && entry.port != null ? pool.cooldownRemaining(entry.port) : 0;
       if (remaining > 0) {
@@ -284,12 +288,7 @@ export function createCoverGenerator({
 
   function admitRest() {
     continuation = null;
-    let budget = 48;
-    for (const [key, item] of unchecked) {
-      unchecked.delete(key);
-      if (!cache.has(item.workId, item.pageKey, item.variant) && !retryEntries.has(key)) restQueue.push(item);
-      if (--budget === 0) break;
-    }
+    native.admit(unchecked, cache, retryEntries, restQueue, 48);
     if (unchecked.size) continuation = setImmediate(() => {
       admitRest();
       pump();

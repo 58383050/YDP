@@ -303,19 +303,28 @@ export function createEngine({
   async function enqueueRescan(artistId) {
     if (isImportPending()) return;
     const jobs = [];
-    for (;;) {
-      const entry = repository.claimNextRescan(artistId);
-      if (!entry) break;
-      jobs.push(runEntry(entry));
+    const claimed = Promise.withResolvers();
+    try {
+      while (!isImportPending()) {
+        const entry = repository.claimNextRescan(artistId);
+        if (!entry) break;
+        jobs.push(runEntry(entry, claimed.promise).then(() => null, reason => ({ reason })));
+        await new Promise(setImmediate);
+      }
+    } finally {
+      claimed.resolve();
     }
-    await Promise.all(jobs);
+    const failed = (await Promise.all(jobs)).find(Boolean);
+    if (failed) throw failed.reason;
   }
 
-  async function runEntry(entry) {
+  async function runEntry(entry, claimed) {
     for (let attempt = 0; ; attempt++) {
       await executeRescanEntry(entry);
       if (repository.getRescan(entry.id).status !== 'failed_retryable') break;
       if (attempt || isImportPending()) {
+        // A failed item must not be re-claimed by the same sweep during a yield.
+        await claimed;
         repository.updateRescan(entry.id, { status: 'queued' });
         break;
       }

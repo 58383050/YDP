@@ -67,16 +67,31 @@ function factOf(fact) {
 function* pendingBatches(cards, completed, skipped, size) {
   const requiredPages = cards.filter(card => card.qualifiedNew === 1);
   if (!requiredPages.length) return;
-  const completedKeys = new Set();
+  // Only membership is needed here. Index the smaller page ordinal first, then
+  // allocate a 32-bit word only where at least one historical pair exists.
+  const ids = new Map(cards.map((page, i) => [clusterKey(page), i]));
+  const rows = new Map();
+  function membership(pair, add) {
+    const a = ids.get(clusterKey(pair));
+    const b = ids.get(clusterKey({ workId: pair.peerWorkId, pageKey: pair.peerPageKey }));
+    if (a === undefined || b === undefined) return false;
+    const left = Math.min(a, b);
+    const right = Math.max(a, b);
+    const word = right >>> 5;
+    const mask = 1 << (right & 31);
+    let row = rows.get(left);
+    if (!add) return Boolean(row?.get(word) & mask);
+    if (!row) rows.set(left, row = new Map());
+    row.set(word, row.get(word) | mask);
+  }
   let checked = 0;
   for (const fact of completed) {
-    completedKeys.add(canonicalPairKey(fact));
+    membership(fact, true);
     if (++checked % size === 0) yield [];
   }
   let batch = [];
   for (const pair of iterateNecessaryPairs({ requiredPages, peerPages: cards })) {
-    const key = canonicalPairKey(pair);
-    if (!completedKeys.has(key) && !skipped?.has(key)) batch.push(pair);
+    if (!membership(pair, false) && !skipped?.has(canonicalPairKey(pair))) batch.push(pair);
     if (++checked % size === 0) {
       yield batch;
       batch = [];

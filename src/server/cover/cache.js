@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 // B06 M3 普通封面长期缓存（seq 741/743/745）：
 // 磁盘布局＝dataDir/cover/<workId>_<safePageKey>.bin + .meta.json（私有实现，不对外暴露路径）。
 // 原子写 .part- ＋ 写盘失败立即 safeUnlink，绝不残留半成品；仅提供按画师清理（无全站清空入口）；
@@ -52,12 +54,14 @@ export function createCoverCache({ dataDir }) {
   }
 
   function lookup(id) {
-    if (entries.has(id)) return entries.get(id);
+    return native.lookup(entries, id, loadMeta);
+  }
+
+  function loadMeta(id) {
     const { binPath, metaPath } = pathsOf(id);
     if (!fs.existsSync(binPath)) return null;
     try {
       const meta = parseMeta(id, fs.readFileSync(metaPath, 'utf8'));
-      if (meta) entries.set(id, meta);
       return meta;
     } catch {
       return null;

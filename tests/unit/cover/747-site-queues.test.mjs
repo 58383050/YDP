@@ -3,6 +3,37 @@ import assert from 'node:assert/strict';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 import { setImmediate as turn } from 'node:timers/promises';
 
+test('747 a cold view bounds speculative work and keeps newly visible covers runnable', async () => {
+  const hold = Promise.withResolvers();
+  const started = [];
+  const generator = createCoverGenerator({
+    cache: { has: () => false, read: () => null },
+    factsOf: workId => ({ workId, artistId: 1, versions: [{ source: 'Y', sourcePid: String(workId) }] }),
+    priority: { pick: () => 'Y' },
+    clients: () => ({ async fetchPosts({ tags }) {
+      started.push(tags);
+      await hold.promise;
+      return { ok: false, outcome: 'http_404' };
+    } }),
+  });
+  generator.schedule({ rest: Array.from({ length: 96 }, (_, i) => ({ workId: i + 1 })) });
+  try {
+    await turn();
+    await turn();
+    assert.equal(started.length, 24);
+    assert.equal(generator.queueStats().queued, 72);
+    generator.schedule({ visible: [{ workId: 96 }] });
+    await turn();
+    assert.equal(started.at(-1), 'id:96');
+  } finally {
+    hold.resolve();
+    await turn();
+  }
+  assert.equal(started.length, 96);
+  assert.equal(new Set(started).size, 96);
+  assert.equal(generator.busyCount(), 0);
+});
+
 test('747 blocked Y leaves D background cover runnable at concurrency one', async () => {
   const hold = Promise.withResolvers();
   const seen = [];

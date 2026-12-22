@@ -7,11 +7,18 @@
 import { OPEN_FAILURE_TASK_STATES } from './failure-target.js';
 
 export function createTaskEventRepository({ one, all, run, inTransaction }) {
+  // @state-holder committed pair receipts. A transaction always reads its own temporary projection.
   const committed = { cursor: 0, latest: new Map(), waiting: new Map() };
   function pairIndex() {
     const index = inTransaction() ? { cursor: 0, latest: new Map(), waiting: new Map() } : committed;
+    advance(index, -1);
+    return index;
+  }
+
+  function advance(index, limit) {
     const { latest, waiting } = index;
-    for (const row of all("SELECT id, task_id, detail_json FROM crawl_task_event WHERE id > ? AND kind = 'pair' ORDER BY id", index.cursor)) {
+    const rows = all("SELECT id, task_id, detail_json FROM crawl_task_event WHERE id > ? AND kind = 'pair' ORDER BY id LIMIT ?", index.cursor, limit);
+    for (const row of rows) {
       const detail = JSON.parse(row.detail_json);
       const key = `${detail.source}:${detail.sourcePid}`;
       for (const workId of latest.get(key)?.detail.pendingWorks ?? []) {
@@ -26,7 +33,7 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
       }
       index.cursor = row.id;
     }
-    return index;
+    return rows.length;
   }
 
   // 199/203（MP03=C）：本轮 P 详情事实。每个 PID 只取最新一条观测（一个 PID 只计一个基本详情）；
@@ -69,6 +76,11 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
     };
   }
   return {
+    async warmPairReceipts(signal) {
+      while (!signal.aborted && !inTransaction() && advance(committed, 256) === 256) {
+        await new Promise(setImmediate);
+      }
+    },
     appendTaskEvent({ taskId, ts, kind, detail }) {
       const info = run(
         'INSERT INTO crawl_task_event (task_id, ts, kind, detail_json) VALUES (?, ?, ?, ?)',

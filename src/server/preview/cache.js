@@ -67,8 +67,7 @@ export function createPreviewCache({
     return stored.result;
   }
 
-  function load(args, prefetching) {
-    const { key, version } = keyOf(args);
+  function read({ key, version }) {
     const hit = entries.get(key);
     if (hit) {
       if (hit.expiresAt <= now() || (versionOf && hit.version !== version)) {
@@ -77,22 +76,39 @@ export function createPreviewCache({
         entries.delete(key);
         entries.set(key, hit); // 只刷新 LRU 次序；expiresAt 不续期
         evict();
-        return Promise.resolve(hit.result);
+        return hit.result;
       }
     }
-    const stored = fromStore(key, version);
-    if (stored) return Promise.resolve(stored);
+    return fromStore(key, version);
+  }
+
+  function load(args, prefetching) {
+    const identity = keyOf(args);
+    const { key, version } = identity;
+    const cached = read(identity);
+    if (cached) return Promise.resolve(cached);
     // 真实打开提升同一条在途请求，后续重复预取不能降级它。
     const tierOf = args.tierOf ?? (() => prefetching ? 'prefetch' : 'detail');
     const pending = inflight.get(key);
     if (pending) {
-      if (!prefetching) pending.tierOf = tierOf;
+      if (!prefetching) {
+        pending.tierOf = tierOf;
+        if (args.report && args.report !== pending.report) {
+          pending.report = args.report;
+          if (pending.phase) pending.report(pending.phase);
+        }
+      }
       return pending.job;
     }
     const gen = generation;
     const fetcher = prefetching ? fetchPrefetch : fetchPreview;
-    const entry = { tierOf };
-    entry.job = fetcher(args, () => entry.tierOf())
+    const entry = { tierOf, report: args.report };
+    // A promoted prefetch keeps its original port ticket and transfer.
+    const report = phase => {
+      entry.phase = phase;
+      entry.report?.(phase);
+    };
+    entry.job = fetcher({ ...args, report }, () => entry.tierOf())
       .then((result) => {
         const currentVersion = versionOf ? versionOf(args) : (args.version ?? null);
         // 在途期间版本已变：旧结果不得写成新版本缓存。
@@ -117,7 +133,8 @@ export function createPreviewCache({
     return entry.job;
   }
 
-  function get(args) {
+  function get(args, { cachedOnly = false } = {}) {
+    if (cachedOnly) return read(keyOf(args));
     return load(args, false);
   }
 

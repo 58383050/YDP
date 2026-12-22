@@ -23,11 +23,21 @@ export function createDetailChannel({ pool } = {}) {
         Promise.resolve(handle.wait).catch(() => {});
         break;
       }
-      report?.({ phase: 'admission', position: () => handle.position?.() ?? null });
+      // Yield only a queued ticket. A granted request is never interrupted.
+      let parked;
+      report?.({
+        phase: 'admission', position: () => handle.position?.() ?? null,
+        park() {
+          if (!handle.cancel?.()) return null;
+          parked = Promise.withResolvers();
+          return parked.resolve;
+        },
+      });
       let grant;
       try {
         grant = await handle.wait;
       } catch {
+        if (parked && await parked.promise) continue;
         break;
       }
       report?.({ phase: 'fetching' });

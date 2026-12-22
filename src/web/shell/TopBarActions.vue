@@ -50,6 +50,11 @@ export default {
   computed: {
     icons() {
       return {
+        'misc-search':
+          'M10 4H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H4V6h6Z' +
+          'M5 17l3.5-4.5 2.5 3 2.5-3 3.5 4.5Z' +
+          'M16 2a4.5 4.5 0 1 0 2.4 8.3l3.2 3.2 1.4-1.4-3.2-3.2A4.5 4.5 0 0 0 16 2Z' +
+          'M16 4a2.5 2.5 0 1 1 0 5 2.5 2.5 0 1 1 0-5Z',
         artists: 'M3 6H21V8H3ZM3 11H21V13H3ZM3 16H21V18H3Z',
         downloads: downloadIcon,
         s04: tableSplitIcon,

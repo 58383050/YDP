@@ -16,6 +16,7 @@
 
 import { withTransaction } from '../../db.js';
 import { pixivBacklinkOf } from './pixiv-backlink.js';
+import { createBacklinkIndex } from './backlink-index.js';
 import { createVersions, latestVersionRows, versionFacts } from './versions.js';
 import { createAvailability } from './availability.js';
 
@@ -23,20 +24,7 @@ export function createAdmission(db) {
   const versions = createVersions(db);
   const availability = createAvailability(db);
   const updateFamily = db.prepare(`UPDATE work_source SET parent_id = ?, has_children = ?, image_count = ? WHERE id = ?`);
-  const insertLink = withTransaction(db, () => {
-    const indexed = db.prepare(`SELECT 1 FROM sqlite_temp_master WHERE name='pixiv_work'`).get();
-    if (!indexed) db.exec('CREATE TEMP TABLE pixiv_work (pid TEXT PRIMARY KEY, work_id INTEGER NOT NULL)');
-    const insert = db.prepare('INSERT OR IGNORE INTO temp.pixiv_work VALUES (?, ?)');
-    if (!indexed) {
-      const sources = db.prepare(`SELECT origin_url AS originUrl, work_id FROM work_source
-        WHERE source IN ('Y','D') AND origin_url IS NOT NULL ORDER BY id`);
-      for (const row of sources.iterate()) {
-        const link = pixivBacklinkOf(row);
-        if (link) insert.run(link.sourcePid, row.work_id);
-      }
-    }
-    return insert;
-  });
+  const links = createBacklinkIndex(db);
 
   // R-05 第 6 点／R-06 第 5 步：正常抓取再次完整识别同一来源行（revisited／versioned）即恢复可用。
   // 写侧仍只经 availability.markRecovered，不在本文件直接改 work_source.status。
@@ -46,9 +34,7 @@ export function createAdmission(db) {
 
   function register(record, pid, now) {
     const { source, sourcePid, originUrl, postedAt, contentKey } = record;
-    const linked = pid && (findWorkSource('P', pid) ?? db.prepare(
-      'SELECT work_id FROM temp.pixiv_work WHERE pid = ?',
-    ).get(pid));
+    const linked = pid && (findWorkSource('P', pid) ?? links.lookup(pid));
     const match = linked ?? findWorkByContentKey(contentKey, source);
     const workId = match?.work_id ?? db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
     const workSourceId = db.prepare(`INSERT INTO work_source
@@ -56,7 +42,7 @@ export function createAdmission(db) {
       VALUES (?, ?, ?, 'available', ?, ?)`).run(
       workId, source, sourcePid, originUrl ?? null, postedAt ?? null,
     ).lastInsertRowid;
-    if (pid && source !== 'P') insertLink.run(pid, workId);
+    if (pid && source !== 'P') links.remember(pid, workId);
     return { workId, workSourceId, independent: !match };
   }
 
@@ -135,7 +121,7 @@ export function createAdmission(db) {
           const priorLink = pixivBacklinkOf({ originUrl: existing.origin_url });
           if (!priorLink || (priorLink.sourcePid === pid && !priorLink.page && link.page)) {
             db.prepare('UPDATE work_source SET origin_url = ? WHERE id = ?').run(record.originUrl, existing.id);
-            insertLink.run(pid, workId);
+            links.remember(pid, workId);
           }
         }
         if (link?.page) {

@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/projection.node');
 // B05 M1 逻辑分页（方案 §8.5；seq 112/113/114 服务端唯一权威实现点，§3.2-2）。
 // 页容量固定 40、不可配置（G120）；常量只在此定义一次，前端不持有、不本地二次切页（§5.2）。
 // 筛除项不计入页号、不形成空洞页码（G119）；先筛后分页纪律沿用 crawl/results.js 口径、
@@ -16,17 +18,7 @@ export function pageBounds(page, total) {
 }
 
 export function pageStarts(items) {
-  if (!items.some(card => card.clusterSize > 1)) {
-    return Array.from({ length: pageCountOf(items.length) }, (_, index) => pageBounds(index + 1, items.length).start);
-  }
-  const starts = [0];
-  for (let index = 0; index < items.length;) {
-    const size = items[index].clusterSize ?? 1;
-    const used = index - starts.at(-1);
-    if (used && used + size > PAGE_SIZE) starts.push(index);
-    index += size;
-  }
-  return starts;
+  return native.pages(items, PAGE_SIZE);
 }
 
 export function slicePage(items, page, starts = pageStarts(items)) {

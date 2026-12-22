@@ -1,84 +1,80 @@
 import { once } from 'node:events';
-import { Worker, workerData, parentPort } from 'node:worker_threads';
-import { openDatabase } from './db.js';
+import { Worker } from 'node:worker_threads';
 import { createRecoveryRoutes } from './recovery/routes.js';
-import { readPortWindows } from './crawl/port-history.js';
-import { createLibraryRepository } from './library/repository.js';
-import { readRotationAngle } from './library/rotations.js';
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
 import { bootstrapDatabase } from './db-bootstrap.js';
 import { startRecoveryServer } from './recovery/server.js';
 import { createHandler } from './http.js';
-import { createRoutes } from './http/routes.js';
-import { createIdentityRepository } from './identity/repository.js';
-import { createAccountHealthWiring } from './wiring/account-health.js';
-import { createSocietyServices } from './identity/societies.js';
-import { indexStoredCircles } from './platform/works/metadata.js';
-
 import { createEventStream, PANEL_CHANGED, REVIEW_CHANGED, CRAWL_CHANGED, WATERFALL_CHANGED, DOWNLOAD_CHANGED, COVER_READY, IDENTITY_CHANGED, NOTIFICATIONS_CHANGED } from './artist-panel/stream.js';
-import { createLibraryServices } from './library/routes.js';
-import { createMigrationWiring } from './wiring/migration-domain.js';
-import { createAttributionRepository } from './attribution/repository.js';
-import { createReviewServices } from './attribution/review.js';
-import { createAiGate } from './attribution/ai-proposals.js';
-import { buildRepairPlan } from './library/repair.js';
-import { createSiteNetwork } from './wiring/site-network.js';
-import { setRecoveryConsumer } from './platform/sessions.js';
-import { createPortQualifier } from './platform/port-qualification.js';
-import { createFactJournal } from './platform/fact-journal.js';
-import { createCacheGovernor } from './platform/cache-governor.js';
-import { createStartupRefresh } from './platform/refresh.js';
-import { createBackfill } from './platform/works/backfill.js';
-import { createRecordFetcher } from './platform/works/record-fetcher.js';
-import { createVersions } from './platform/works/versions.js';
-import { createAuthorization } from './platform/authorization.js';
-import { createCrawlRepository } from './crawl/repository.js';
-import { createRounds } from './crawl/rounds.js';
-import { createScheduler } from './crawl/scheduler.js';
-import { createRescanQueue } from './crawl/queue.js';
-import { createPortObserver } from './crawl/port-observer.js';
-import { createClashNodeReader } from './platform/clash-node.js';
-import { createCrawlStartup } from './crawl/startup.js';
-import { createDpyFoundation } from './wiring/dpy.js';
-import { createSimilarityDomain } from './wiring/similarity.js';
-import { createCrawlEngineWiring } from './wiring/crawl-engine.js';
-import { createWaterfallDomain } from './waterfall/domain.js';
-import { createAdapterRegistry } from './platform/adapters/registry.js';
-import { createLogWiring } from './wiring/log-domain.js';
-import { platformFactsFile } from './wiring/login-facts.js';
-import { createMiscSearchDomain } from './wiring/misc-search.js';
-import { createDownloadWiring } from './wiring/download-domain.js';
-import { createBackupWiring } from './wiring/backup-domain.js';
-import { createImportWiring } from './wiring/import-domain.js';
-import { createCoverConnection } from './cover/similarity-provider.js';
-import { activeAccountsOf } from './wiring/platform-clients.js';
-import { createPendingArbitrationQueue } from './arbitration/pending-queue.js';
-import { startStartupJobs } from './wiring/startup-jobs.js';
-import { discoverPendingArtists } from './wiring/startup-identity.js';
-import { createCreditImport } from './identity/credit-import.js';
 import { admitJxlDecoder } from './image/jxl-decoder.js';
+import { createPerformanceDiagnostics } from './perf/diagnostics.js';
 
-if (workerData?.historyFile) {
-  const { historyFile, boundary } = workerData;
-  const db = openDatabase(historyFile);
-  try {
-    db.exec('PRAGMA wal_checkpoint(PASSIVE)');
-    const repo = createCrawlRepository(db);
-    repo.interruptPendingRequests(boundary);
-    parentPort.postMessage({
-      latest: repo.latestObservationPerPort(boundary),
-      lastNodes: repo.latestNodeRefPerPort({ boundary }),
-      windows: readPortWindows(repo, boundary),
-    });
-    indexStoredCircles(db, createSocietyServices(createIdentityRepository(db)).onTags);
-  } finally {
-    db.close();
-  }
-} else {
-  await start(loadConfig());
-}
+// Yield between synchronous module graphs.
+import { setImmediate as nextTurn } from 'node:timers/promises';
+const { createLibraryRepository } = await import('./library/repository.js');
+const { readRotationAngle } = await import('./library/rotations.js');
+await nextTurn();
+const { createIdentityRepository } = await import('./identity/repository.js');
+await nextTurn();
+const { createAccountHealthWiring } = await import('./wiring/account-health.js');
+const { createSocietyServices } = await import('./identity/societies.js');
+const { indexStoredCircles } = await import('./platform/works/metadata.js');
+const { createBacklinkIndex } = await import('./platform/works/backlink-index.js');
+await nextTurn();
+const { createLibraryServices } = await import('./library/routes.js');
+const { createMigrationWiring } = await import('./wiring/migration-domain.js');
+const { createAttributionRepository } = await import('./attribution/repository.js');
+const { createReviewServices } = await import('./attribution/review.js');
+const { createAiGate } = await import('./attribution/ai-proposals.js');
+const { buildRepairPlan } = await import('./library/repair.js');
+await nextTurn();
+const { createSiteNetwork } = await import('./wiring/site-network.js');
+const { setRecoveryConsumer } = await import('./platform/sessions.js');
+const { createPortQualifier } = await import('./platform/port-qualification.js');
+const { createFactJournal } = await import('./platform/fact-journal.js');
+const { createCacheGovernor } = await import('./platform/cache-governor.js');
+const { createStartupRefresh } = await import('./platform/refresh.js');
+const { createBackfill } = await import('./platform/works/backfill.js');
+const { createRecordFetcher } = await import('./platform/works/record-fetcher.js');
+const { createVersions } = await import('./platform/works/versions.js');
+const { createAuthorization } = await import('./platform/authorization.js');
+await nextTurn();
+const { createCrawlRepository } = await import('./crawl/repository.js');
+const { createRounds } = await import('./crawl/rounds.js');
+const { createScheduler } = await import('./crawl/scheduler.js');
+const { createRescanQueue } = await import('./crawl/queue.js');
+const { createPortObserver } = await import('./crawl/port-observer.js');
+const { createClashNodeReader } = await import('./platform/clash-node.js');
+const { createCrawlStartup } = await import('./crawl/startup.js');
+const { createDpyFoundation } = await import('./wiring/dpy.js');
+await nextTurn();
+const { createSimilarityDomain } = await import('./wiring/similarity.js');
+const { createCrawlEngineWiring } = await import('./wiring/crawl-engine.js');
+const { createViewReader, createPanelReader } = await import('./wiring/view-reader.js');
+await nextTurn();
+const { createWaterfallDomain } = await import('./waterfall/domain.js');
+const { createAdapterRegistry } = await import('./platform/adapters/registry.js');
+const { createLogWiring } = await import('./wiring/log-domain.js');
+const { platformFactsFile } = await import('./wiring/login-facts.js');
+const { createMiscSearchDomain } = await import('./wiring/misc-search.js');
+await nextTurn();
+const { createDownloadWiring } = await import('./wiring/download-domain.js');
+const { createBackupWiring } = await import('./wiring/backup-domain.js');
+const { createImportWiring } = await import('./wiring/import-domain.js');
+const { createCoverConnection } = await import('./cover/similarity-provider.js');
+const { activeAccountsOf } = await import('./wiring/platform-clients.js');
+const { createPendingArbitrationQueue } = await import('./arbitration/pending-queue.js');
+await nextTurn();
+const { startStartupJobs } = await import('./wiring/startup-jobs.js');
+const { discoverPendingArtists } = await import('./wiring/startup-identity.js');
+const { createCreditImport } = await import('./identity/credit-import.js');
+await nextTurn();
+const { createRoutes } = await import('./http/routes.js');
+
+await nextTurn();
+await start(loadConfig());
 
 function announce(server) {
   server.once('listening', () => {
@@ -90,11 +86,11 @@ function announce(server) {
 }
 
 async function start(config) {
-  const boot = await bootstrapDatabase({ config, desktop: process.argv.includes('--desktop') });
-  let corrupt = boot.mode === 'recovery';
-  boot.verified?.then(ok => { corrupt = !ok; });
-  const jxl = boot.mode === 'recovery' ? null : await admitJxlDecoder();
-  if (corrupt || (!jxl.available && boot.verified && !await boot.verified)) {
+  const [boot, jxl] = await Promise.all([
+    bootstrapDatabase({ config, desktop: process.argv.includes('--desktop') }),
+    admitJxlDecoder(),
+  ]);
+  if (boot.mode === 'recovery' || (!jxl.available && boot.verified && !await boot.startVerification())) {
     boot.db?.close();
     announce(startRecoveryServer({ config, backupDir: boot.backupDir }));
     return;
@@ -108,7 +104,7 @@ async function start(config) {
     await startServer(config, boot, server);
   } catch (error) {
     if (!boot.verified || server.listening) throw error;
-    if (!await boot.verified) {
+    if (!await boot.startVerification()) {
       boot.db.close();
       announce(startRecoveryServer({ config, backupDir: boot.backupDir }));
       return;
@@ -117,8 +113,10 @@ async function start(config) {
   }
 }
 
-async function startServer(config, { db, verified, backupDir, checkpoint }, server) {
+async function startServer(config, { db, verified, startVerification, backupDir, checkpoint }, server) {
   const factJournal = createFactJournal({ file: platformFactsFile(config.dataDir) });
+  const lifetime = new AbortController();
+  const perfDiagnostics = createPerformanceDiagnostics({ dataDir: config.dataDir });
 
   let authorization;
   const repo = createIdentityRepository(db, {
@@ -156,6 +154,7 @@ async function startServer(config, { db, verified, backupDir, checkpoint }, serv
   });
   const adapterRegistry = createAdapterRegistry(db);
   const waterfallDomain = createWaterfallDomain({
+    projectView: createViewReader(config, lifetime.signal),
     db,
     identityRepo: repo,
     crawlRepo,
@@ -377,6 +376,7 @@ async function startServer(config, { db, verified, backupDir, checkpoint }, serv
   });
 
   const services = {
+    panelReader: createPanelReader(config.dbFile, lifetime.signal),
     importDomain,
     coverConnection,
     dataDir: config.dataDir,
@@ -422,44 +422,25 @@ async function startServer(config, { db, verified, backupDir, checkpoint }, serv
     migration,
     pendingArbitration,
     adapterRegistry,
+    perfDiagnostics,
   };
   const routes = createRoutes(services, {
     getServer: () => server,
     getInflight: () => handle.inflight(),
   });
-  const handle = createHandler({ routes, staticRoot: config.staticRoot });
+  const handle = createHandler({ routes, staticRoot: config.staticRoot, diagnostics: perfDiagnostics });
   server.on('request', handle);
-  const lifetime = new AbortController();
-  server.once('close', () => lifetime.abort());
+  server.once('close', () => {
+    lifetime.abort();
+    perfDiagnostics.close().catch(() => {});
+  });
   announce(server);
   server.listen(config.port, config.host);
   await once(server, 'listening');
+  perfDiagnostics.desktop('listening');
   sitePorts.restore(lifetime.signal);
   const preparePorts = startOnce(authorization.prepareStartupPorts);
-  if (verified) {
-    preparePorts(portObserver.observeExits, lifetime.signal, () => {
-      if (crawlWiring.engine.hasPortWaiters()) crawlWiring.runTasks().catch(console.error);
-    }).catch(console.error);
-    if (!await verified) {
-      lifetime.abort();
-      stream.close();
-      server.off('request', handle);
-      server.on('request', createHandler({ routes: createRecoveryRoutes({ config, backupDir }), staticRoot: config.staticRoot }));
-      db.close();
-      console.error('R275 database check failed. Reload to recover.');
-      return;
-    }
-    awaitingCheck = false;
-    const worker = new Worker(new URL(import.meta.url), { workerData: { historyFile: config.dbFile, boundary } });
-    worker.once('message', history.resolve);
-    worker.on('error', error => console.error('Startup history failed', error));
-    worker.once('exit', code => {
-      if (lifetime.signal.aborted) return;
-      db.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
-      if (!code) publishPanel({ reason: 'startup' });
-    });
-  }
-  startStartupJobs({
+  const startJobs = () => startStartupJobs({
     splitLocal: credits.splitLocal,
     records: recordFetcher,
     signal: lifetime.signal,
@@ -484,6 +465,42 @@ async function startServer(config, { db, verified, backupDir, checkpoint }, serv
     similarityDomain,
     health,
   });
+  if (verified) {
+    preparePorts(portObserver.observeExits, lifetime.signal, () => {
+      if (crawlWiring.engine.hasPortWaiters()) crawlWiring.runTasks().catch(console.error);
+    }).catch(console.error);
+    const checked = startVerification().then(async ok => {
+      if (lifetime.signal.aborted) return false;
+      if (!ok) {
+        lifetime.abort();
+        stream.close();
+        server.off('request', handle);
+        server.on('request', createHandler({ routes: createRecoveryRoutes({ config, backupDir }), staticRoot: config.staticRoot }));
+        db.close();
+        console.error('R275 database check failed. Reload to recover.');
+        return false;
+      }
+      await createBacklinkIndex(db).warm(lifetime.signal);
+      await crawlRepo.warmPairReceipts(lifetime.signal);
+      if (lifetime.signal.aborted) return false;
+      awaitingCheck = false;
+      const worker = new Worker(new URL('./wiring/history-worker.js', import.meta.url), { workerData: { historyFile: config.dbFile, boundary } });
+      worker.once('message', history.resolve);
+      worker.on('error', error => console.error('Startup history failed', error));
+      worker.once('exit', code => {
+        if (lifetime.signal.aborted) return;
+        db.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
+        if (!code) publishPanel({ reason: 'startup' });
+      });
+      return true;
+    }).catch(error => {
+      console.error('Database check failed', error);
+      return false;
+    });
+    checked.then(ok => { if (ok) startJobs(); });
+    return;
+  }
+  startJobs();
 }
 
 function startOnce(start) {

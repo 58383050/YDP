@@ -1,25 +1,14 @@
 @echo off
 setlocal
+set "R275_LAUNCH_CLOCK=%TIME%"
 cd /d "%~dp0" || (
   echo [R275] Could not enter the project directory.
   goto :failed
 )
 
-where /q node.exe
-if errorlevel 1 (
-  echo [R275] Node.js is missing from PATH. Install Node.js 24 or later.
-  goto :failed
-)
-
-node.exe -e "const fs=require('node:fs'); const source=fs.readFileSync(process.argv[1],'ascii').split(/\r?\n:build_js\r?\n/)[1].split(/\r?\n:launcher_js\r?\n/)[0]; require('node:vm').compileFunction(source,['require'])(require);" "%~f0"
-if errorlevel 1 (
-  echo [R275] Web build failed. See the npm output above.
-  goto :failed
-)
-
-rem Keep this file ASCII with CRLF. Node owns the server and browser readiness.
-echo [R275] Starting server...
-node.exe -e "const fs = require('node:fs'); const source = fs.readFileSync(process.argv[1], 'ascii').split(/\r?\n:launcher_js\r?\n/)[1]; require('node:vm').compileFunction(source, ['require'], { filename: process.argv[1] })(require);" "%~f0"
+rem Keep this file ASCII with CRLF. One Node process checks assets and launches the server.
+node.exe -e "const fs=require('node:fs');const file=process.argv[1];const source=fs.readFileSync(file,'ascii').split(/\r?\n:build_js\r?\n/)[1].replace(/^:launcher_js\r?$/m,'');require('node:vm').compileFunction(source,['require'],{filename:file})(require);" "%~f0"
+if "%errorlevel%"=="9009" echo [R275] Node.js is missing from PATH. Install Node.js 24 or later.
 if not "%errorlevel%"=="0" goto :failed
 exit /b 0
 
@@ -31,27 +20,26 @@ pause
 exit /b %R275_EXIT%
 
 :build_js
-const fs = require('node:fs');
-const path = require('node:path');
-const { spawnSync } = require('node:child_process');
-function currentBuild() {
-  const index = 'dist/web/index.html';
-  if (!fs.existsSync(index)) return false;
-  const built = fs.statSync(index).mtimeMs;
-  const html = fs.readFileSync(index, 'utf8');
-  const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)"/g)];
-  if (!assets.length || assets.some(match => !fs.existsSync('dist/web' + match[1]))) return false;
-  const inputs = ['vite.config.js', 'package.json', 'package-lock.json'];
-  for (const root of ['src/web', 'src/shared']) {
-    inputs.push(root, ...fs.readdirSync(root, { recursive: true }).map(file => path.join(root, file)));
-  }
-  return inputs.every(file => fs.statSync(file).mtimeMs <= built);
-}
-if (!currentBuild()) {
+const { currentBuild } = require('./tools/desktop-build.cjs');
+const start = Date.now();
+const reuse = currentBuild();
+console.log('[R275] Build decision: ' + (reuse ? 'reuse' : 'rebuild') + ' in ' + (Date.now() - start) + ' ms');
+if (!reuse) {
   console.log('[R275] Building web UI...');
-  const build = spawnSync('npm.cmd run build', { shell: process.env.npm_config_script_shell || true, stdio: 'inherit' });
-  process.exitCode = build.status ?? 1;
+  const build = require('node:child_process').spawnSync('npm.cmd run build', {
+    shell: process.env.npm_config_script_shell || true, stdio: 'inherit',
+  });
+  if (build.status !== 0 || !currentBuild()) {
+    console.error('[R275] Web build failed. See the npm output above.');
+    process.exitCode = 1;
+    return;
+  }
 }
+process.env.R275_BUILD_ACTION = reuse ? 'reuse' : 'rebuild';
+const now = new Date();
+process.env.R275_BUILD_CLOCK = [now.getHours(), now.getMinutes(), now.getSeconds(),
+  Math.floor(now.getMilliseconds() / 10)].join(':');
+console.log('[R275] Starting server...');
 
 :launcher_js
 const { execFile, spawn } = require('node:child_process');

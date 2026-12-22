@@ -49,6 +49,8 @@ export function createAttributionRepository(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args);
   const all = (sql, ...args) => db.prepare(sql).all(...args);
   const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const byPid = db.prepare(`SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE pid = ?`);
+  const byYid = db.prepare(`SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE yid = ? ORDER BY pid LIMIT 1`);
 
   const repository = {
     transaction(fn) {
@@ -57,7 +59,7 @@ export function createAttributionRepository(db) {
 
     // ---- work_attribution（归属事实唯一存储；写入只经 ownership.js 结论应用路径）----
     getAttribution(pid) {
-      return one(`SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE pid = ?`, pid) ?? null;
+      return byPid.get(pid) ?? null;
     },
     // [选择] 结论应用面的合并写：pid 主键行不存在则建，存在则只覆盖本次给出的列；
     // 未给出的列保持不变（473 主作者与 479 社团归属可分步到达同一行）。
@@ -91,7 +93,7 @@ export function createAttributionRepository(db) {
     // 479：无 P 来源行的可信社团作品按 yid 定位归属行（Y 可独立入库；不要求同一 work 有 P 行）。
     getAttributionByYid(yid) {
       if (yid == null || yid === '') return null;
-      return one(`SELECT ${ATTRIBUTION_FIELDS} FROM work_attribution WHERE yid = ? ORDER BY pid LIMIT 1`, String(yid)) ?? null;
+      return byYid.get(String(yid)) ?? null;
     },
     // 479 独立社团作品视图：该社团名下的全部归属行（按 pid 稳定序）。
     listAttributionsBySociety(societyId) {

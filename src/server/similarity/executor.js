@@ -2,15 +2,17 @@
 //（GM-015）由调用方候选范围保证。确定性终点只有「封面不可得」一种，按 factsOf 的 coverState
 // 落账后原样重抛；其余（含比对抛错）属在途错误，不落账、原样重抛。
 
-export function createPairExecutor({ repository, metricsOfPair, comparePair, factsOf }) {
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+
+export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, comparePair, factsOf }) {
   const listeners = new Set();
   function emit({ artistId, workId, pageKey, peerWorkId, peerPageKey }) {
     const event = { artistId, workId, pageKey, peerWorkId, peerPageKey };
     for (const listener of listeners) listener(event);
   }
 
-  async function evaluate(pair, { artistId, roundId = null, origin = 'new' }) {
-    const facts = await factsOf(pair);
+  async function covers(pair, { artistId, roundId = null, origin = 'new' }, pages) {
+    const facts = await factsOf(pair, pages);
     const pending = facts.some((fact) => fact.coverState === 'pending');
     if (pending) {
       const err = new Error('cover_pending');
@@ -26,7 +28,10 @@ export function createPairExecutor({ repository, metricsOfPair, comparePair, fac
       err.code = 'cover_unavailable';
       throw err;
     }
-    const metrics = await metricsOfPair(facts[0].cover, facts[1].cover);
+    return [facts[0].cover, facts[1].cover];
+  }
+
+  function completedFact(pair, { artistId, roundId = null, origin = 'new' }, metrics) {
     const result = comparePair(metrics);
     return { artistId, roundId, ...pair, pairResult: result, pairState: 'completed', pairOrigin: origin };
   }
@@ -35,21 +40,51 @@ export function createPairExecutor({ repository, metricsOfPair, comparePair, fac
     async ensure(pair, context = {}) {
       const existing = repository.getCompletedPairFact(pair);
       if (existing) return existing;
-      const fact = await evaluate(pair, context);
+      const fact = completedFact(pair, context, await metricsOfPair(...await covers(pair, context)));
       repository.savePairFact(fact);
       emit(fact);
       return fact;
     },
-    async ensureBatch(pairs, context) {
+    async ensureBatch(pairs, context = {}) {
       const completed = [];
+      const skipped = [];
+      const pages = new Map();
+      const pending = [];
+      const inputs = [];
+      const continueOnCoverFailure = context?.continueOnCoverFailure === true;
       try {
-        for (const pair of repository.missingPairs(pairs)) completed.push(await evaluate(pair, context));
+        for (const pair of repository.missingPairs(pairs)) {
+          try {
+            const input = await covers(pair, context, pages);
+            if (metricsOfBatch) {
+              pending.push(pair);
+              inputs.push(input);
+            } else {
+              completed.push(completedFact(pair, context, await metricsOfPair(...input)));
+            }
+          } catch (error) {
+            if (!continueOnCoverFailure
+              || !['cover_pending', 'cover_unavailable'].includes(error?.code)) throw error;
+            skipped.push({ pair, error });
+          }
+        }
       } finally {
-        if (completed.length) {
-          repository.savePairFacts(completed);
-          for (const fact of completed) emit(fact);
+        try {
+          if (pending.length) {
+            const metrics = await metricsOfBatch(inputs);
+            pending.forEach((pair, i) => completed.push(completedFact(pair, context, metrics[i])));
+          }
+        } finally {
+          if (completed.length) {
+            repository.savePairFacts(completed);
+            for (const fact of completed) emit(fact);
+          }
         }
       }
+      // Cache hits can otherwise chain thousands of microtasks without polling I/O.
+      // Never yield inside the commit or before its completion notifications.
+      if (completed.length === 32) await yieldTurn();
+      return { completed, skipped };
     },
     subscribePairCompleted(listener) {
       listeners.add(listener);

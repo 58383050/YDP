@@ -97,7 +97,14 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
   // 数据库压缩（91 (3)）：VACUUM 原子执行；失败上抛由调用方记录，SQLite 自身保证无半态。
   async function compress() {
     const file = db.location();
-    if (!file || !db.prepare('PRAGMA freelist_count').get().freelist_count) return;
+    if (!file) return;
+    const free = db.prepare('PRAGMA freelist_count').get().freelist_count;
+    if (!free) return;
+    // VACUUM takes the writer lock even on another thread. Bound the live
+    // data rewritten online to 4 MiB. Larger databases reuse their free pages.
+    const pages = db.prepare('PRAGMA page_count').get().page_count;
+    const bytes = db.prepare('PRAGMA page_size').get().page_size;
+    if ((pages - free) * bytes > 4 * 1024 * 1024) return;
     const worker = new Worker(new URL('./cache-vacuum.js', import.meta.url), { workerData: file });
     const [code] = await once(worker, 'exit');
     if (code) throw new Error(`vacuum_exit_${code}`);

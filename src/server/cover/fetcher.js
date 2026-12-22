@@ -119,6 +119,7 @@ export function createCoverFetcher({
       onChunk: chunk => observed.push(chunk),
     } : options);
     const outcome = outcomeFromResponse(fetched);
+    if (options.headers?.range && fetched.status === 416) return { ok: false, rangeRejected: true, outcome };
     if (outcome === 'ok') return { ok: true, body: fetched.body, partial: fetched.status === 206 };
     if (fetched.status === 200 && outcome === 'timeout' && observed.length) {
       return { ok: false, outcome, observed };
@@ -128,6 +129,7 @@ export function createCoverFetcher({
 
   async function probeRemoteImage(transfer, url, phase, observeTimeout = false) {
     let fetched = await transfer(url, phase, observeTimeout);
+    if (fetched.rangeRejected) fetched = await transfer(url, phase, false);
     if (observeTimeout && fetched.partial) {
       const motion = await classifyPartialImage(fetched.body);
       if (motion === 'static') return { staticConfirmed: true };
@@ -252,7 +254,7 @@ export function createCoverFetcher({
           gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && url.startsWith('https:') ? row.source : null,
           timeoutMs: IMAGE_TIMEOUT_MS,
           // [选择] 有可用显示图才用 64 KiB 前缀判 JPEG，未知时重取完整原图。
-          headers: observeTimeout && row.source === 'Y' && /\.jpe?g(?:[?#]|$)/i.test(url)
+          headers: observeTimeout && (row.source === 'Y' || row.source === 'D') && /\.jpe?g(?:[?#]|$)/i.test(url)
             ? { range: 'bytes=0-65535' } : imageRequestHeaders({ platform: row.source, clients }),
           egress,
         }, observeTimeout);

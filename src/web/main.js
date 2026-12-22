@@ -6,7 +6,7 @@ import { createVuetify } from './shell/theme.js';
 import { loadTheme } from './shell/theme-state.js';
 import { initBindings } from './shell/hotkeys.js';
 import { stream, close as closeStream } from './shell/panel-stream.js';
-import { createStreamHandlers } from './shell/stream-wiring.js';
+import { createStreamHandlers, streamRefresh } from './shell/stream-wiring.js';
 import { parseHash } from './shell/routes.js';
 import { bumpReviewRevision, bumpCrawlRevision, bumpNotificationsRevision } from './shell/store.js';
 import { publishDownloadEvent } from './shell/download-events.js';
@@ -116,7 +116,7 @@ async function bootstrap() {
       stream(
         createStreamHandlers({
           session: similaritySession,
-          refresh: () => this.refresh(),
+          refresh: streamRefresh(() => this.refresh()),
           bumpReviewRevision,
           bumpCrawlRevision,
           bumpNotificationsRevision,

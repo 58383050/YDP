@@ -8,7 +8,7 @@ import { createPairExecutor } from '../similarity/executor.js';
 import { createSimilarityAdmission } from '../similarity/admission.js';
 import { createSimilarityRunner } from '../similarity/runner.js';
 import { createSimilarityDrive } from '../similarity/drive.js';
-import { metricsOfPair, comparePair } from '../similarity/comparator.js';
+import { metricsOfPair, metricsOfBatch, comparePair } from '../similarity/comparator.js';
 
 export function createSimilarityDomain({
   db,
@@ -35,6 +35,7 @@ export function createSimilarityDomain({
     const executor = createPairExecutor({
       repository: stores.ports.executor,
       metricsOfPair,
+      metricsOfBatch,
       comparePair,
       factsOf: coverProvider.factsOf,
     });

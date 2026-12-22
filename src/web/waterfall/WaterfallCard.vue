@@ -94,6 +94,7 @@ export default {
     this.offCover = onCoverChanged((detail) => this.onCoverEvent(detail));
   },
   beforeDestroy() {
+    this.coverRead?.abort();
     this.coverSeq += 1;
     this.coverRetryPending = false;
     this.revokeCover();
@@ -126,12 +127,15 @@ export default {
       }
     },
     async loadCover() {
+      // @state-holder coverRead — only this card owns its browser request.
+      this.coverRead?.abort();
+      this.coverRead = new AbortController();
       const seq = ++this.coverSeq;
       this.coverLoading = true;
       this.coverRetryPending = false;
       let needRefetch = false;
       try {
-        const blob = await fetchCoverBlob(this.card, { sample: this.thumbSample });
+        const blob = await fetchCoverBlob(this.card, { sample: this.thumbSample, signal: this.coverRead.signal });
         if (seq !== this.coverSeq || this._isDestroyed) return;
         this.coverFailed = !blob;
         if (!blob) {
@@ -166,6 +170,7 @@ export default {
         return;
       }
       if (detail?.kind === 'artist-purged' && detail.artistId === this.card.artistId) {
+        this.coverRead?.abort();
         this.coverSeq += 1;
         this.coverLoading = false;
         this.coverFailed = false;

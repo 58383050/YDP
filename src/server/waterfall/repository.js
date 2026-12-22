@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/projection.node');
 // B05 瀑布流卡片本地文件读模型（seq 696/726/736/738 的唯一出处）。
 // 问题＝「一张卡当前的本地文件是哪一份」及其派生的展示路径、下载态、预览事实与定位目标。
 // 页身份由 page-identity.js 唯一推导（seq 646 一页一卡／683 准入页），本文件只消费其导出；
@@ -178,12 +180,19 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   //   ③ 主作者未定时不改旧行为（作品仍归发布行画师），不凭空指定主作者。
   // 归属事实全由注入的 attributionOfCard 按作品身份（多条来源行取权威归属行）提供，
   // 本文件不判可信性、不读归属表。
-  function artistInventory() {
+  function artistInventory(workIds) {
     const project = cooperation();
-    const rows = listReleased().map(released => {
-      const sources = sourcesOf(released.workId);
-      return { row: ownershipOf(released, sources, project), sources };
-    });
+    // One deferred read snapshot avoids reopening WAL for every source, tag and credit.
+    const byArtist = new Map(), byPid = new Map();
+    db.exec('SAVEPOINT waterfall_inventory');
+    try {
+      native.inventory(listReleased(), workIds, (released, position) => {
+        const sources = sourcesOf(released.workId);
+        return { row: ownershipOf(released, sources, project), sources, position };
+      }, byArtist, byPid);
+    } finally {
+      db.exec('RELEASE waterfall_inventory');
+    }
     const societies = new Map();
     const filesCache = new Map();
     const filesOf = (id) => {
@@ -194,25 +203,19 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       if (!societies.has(id)) societies.set(id, new Set(societyWorksOfArtist(id)));
       return societies.get(id);
     };
-    return { rows, filesOf, pidsOf };
+    return { byArtist, byPid, filesOf, pidsOf };
   }
 
-  function viewCards(artistId, associationOnly, postPage, { rows, filesOf, pidsOf }) {
-    const societyPids = pidsOf(artistId);
-    const out = [];
-    for (const { row, sources } of rows) {
-      const association = !societyPids.has(row.facts?.pid) && row.artistId !== artistId;
-      if (association && (row.facts?.mainArtistId == null || !row.facts.participants.includes(artistId))) continue;
-      if (association !== associationOnly) continue;
-      out.push(...cardOf(row, filesOf(row.artistId), { sources, postPage, association }));
-    }
-    return out;
+  function viewCards(artistId, associationOnly, postPage, { byArtist, byPid, filesOf, pidsOf }) {
+    const entries = native.candidates(artistId, associationOnly, byArtist.get(artistId) ?? [], pidsOf(artistId), byPid);
+    return entries.flatMap(({ row, sources }) =>
+      cardOf(row, filesOf(row.artistId), { sources, postPage, association: associationOnly }));
   }
 
   // 479 独立社团作品视图与画师视图同属「某范围下已发布作品的卡片选档」（683 共灭）：
   // 同一导出按范围对象分派——数字＝画师范围，{ societyId }＝社团范围；
   // 移走本地选档时两种范围一起失效，范围可信性仍只由归属事实提供。
-  function cardsOf(scope, { association = false, snapshot = load => load() } = {}) {
+  function cardsOf(scope, { association = false, workIds, snapshot = load => load() } = {}) {
     const postPage = pagesForProjection();
     if (scope?.workId != null) {
       const releasedRow = listReleased().find(row => row.workId === scope.workId);
@@ -222,7 +225,7 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
       return cardOf(row, libraryRepo.listFiles(row.artistId), { sources, postPage });
     }
     if (scope != null && typeof scope === 'object') return societyCards(scope.societyId, postPage);
-    return viewCards(scope, association, postPage, snapshot(artistInventory));
+    return viewCards(scope, association, postPage, snapshot(() => artistInventory(workIds)));
   }
 
   // 479 社团范围：该社团名下可信作品（与参与画师视图同一作品身份、同一可信谓词），

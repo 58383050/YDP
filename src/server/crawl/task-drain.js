@@ -27,7 +27,7 @@ export function createTaskDrain({
 
   async function run() {
     const retried = new Set();
-    publishing.promoteSettledArtists();
+    if (!isImportPending()) publishing.promoteSettledArtists();
     for (;;) {
       if (error && !active.size) throw error;
       const changed = Promise.withResolvers();

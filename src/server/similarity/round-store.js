@@ -63,7 +63,8 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
   return {
     runningRoundOf,
 
-    startRound({ artistId, cards, relatedRoundId = null, reuseCompleted = false, admittedPages = cards }) {
+    startRound(input) {
+      const { artistId, relatedRoundId = null, reuseCompleted = false } = input;
       return withTransaction(db, () => {
         const existing = one(
           'SELECT * FROM similarity_round WHERE artist_id = ? AND related_round_id IS ? AND status = \'running\'',
@@ -77,6 +78,7 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
           artistId,
         );
         if (completed) {
+          const { admittedPages = input.cards } = input;
           // Unknown admission cannot invalidate a completed round. Recheck when page facts arrive.
           if (admittedPages === null) return { roundId: completed.id, status: 'completed', reused: true };
           const currentPages = new Set(admittedPages.map(clusterKey));
@@ -91,7 +93,7 @@ export function createRoundStore(db, { clock = Date.now } = {}) {
           artistId, relatedRoundId, clock(),
         );
         const roundId = Number(info.lastInsertRowid);
-        insertMissingPages(roundId, cards);
+        insertMissingPages(roundId, input.cards);
         return { roundId, status: 'running', reused: false };
       });
     },

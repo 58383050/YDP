@@ -148,8 +148,14 @@ export function createStartupRefresh({
 
   async function drain(state) {
     const selection = db.prepare('SELECT artist_id FROM artist_selection');
+    let deadline = performance.now() + 4;
     for (;;) {
       while (state.queue.length > 0) {
+        // Missing credentials can resolve synchronously across the entire account list.
+        if (performance.now() >= deadline) {
+          await new Promise(setImmediate);
+          deadline = performance.now() + 4;
+        }
         const item = takePreferred(state.queue, job => job.account.artist_id, selection.all().map(row => row.artist_id));
         const outcome = await checkAccount(item.account);
         if (outcome.ok) {

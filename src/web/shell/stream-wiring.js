@@ -53,3 +53,25 @@ export function createStreamHandlers({
     }),
   };
 }
+
+// @state-holder SSE 只提示失效。当前读取之后最多补读一次，补读期间的新事件仍有下一次机会。
+// 用户主动刷新单独直达，不与这条背景通道合并。
+export function streamRefresh(load) {
+  let current;
+  let trailing;
+  function start() {
+    const read = Promise.resolve(load());
+    current = read;
+    const finish = () => {
+      current = null;
+      if (trailing) {
+        const ticket = trailing;
+        trailing = null;
+        ticket.resolve(start());
+      }
+    };
+    read.then(finish, finish);
+    return read;
+  }
+  return () => current ? (trailing ??= Promise.withResolvers()).promise : start();
+}

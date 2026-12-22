@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { fork } from 'node:child_process';
+import { fork, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import { createRequire } from 'node:module';
-import { runInNewContext } from 'node:vm';
+
 import sharp from 'sharp';
 import { migrate, openDatabase } from '../../../src/server/db.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
@@ -37,36 +37,64 @@ test('640 restarting reads only requested cover metadata and purges untouched va
   assert.equal(cache.has(2), false);
 });
 
+test('640 desktop never starts after a failed build or missing manifest', { skip: process.platform !== 'win32' }, context => {
+  const dir = temporaryDir(context);
+  fs.mkdirSync(path.join(dir, 'tools'));
+  for (const name of ['启动R275.bat', 'tools/desktop-build.cjs']) {
+    fs.copyFileSync(new URL('../../../' + name, import.meta.url), path.join(dir, name));
+  }
+  for (const code of [1, 0]) {
+    fs.writeFileSync(path.join(dir, 'npm.cmd'), '@echo fixture-build\r\n@exit /b ' + code + '\r\n');
+    const result = spawnSync(process.env.ComSpec, ['/d', '/c', 'call', '启动R275.bat'], {
+      cwd: dir, windowsHide: true, timeout: 15000, input: '\n', encoding: 'utf8',
+      env: { ...process.env, R275_DATA_DIR: dir, npm_config_script_shell: process.env.ComSpec },
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1);
+    assert.match(result.stdout, /fixture-build/);
+    assert.match(result.stderr, /Web build failed/);
+    assert.doesNotMatch(result.stdout, /Starting server/);
+  }
+});
+
 test('640 desktop reuses current assets and rebuilds missing or stale output', context => {
   const dir = temporaryDir(context);
-  const source = fs.readFileSync(new URL('../../../启动R275.bat', import.meta.url), 'ascii')
-    .split(/\r?\n:build_js\r?\n/)[1].split(/\r?\n:launcher_js\r?\n/)[0];
-  const require = createRequire(import.meta.url);
-  const output = 'dist/web/index.html';
-  const asset = 'dist/web/assets/entry.js';
-  const input = 'src/web/main.js';
-  for (const folder of ['src/web', 'src/shared', 'dist/web/assets']) fs.mkdirSync(path.join(dir, folder), { recursive: true });
-  for (const file of [input, 'package.json', 'package-lock.json', 'vite.config.js', asset]) fs.writeFileSync(path.join(dir, file), '');
-  const builds = [];
-  const original = process.cwd();
-  try {
-    process.chdir(dir);
-    const run = () => runInNewContext(source, { process: { env: {} }, console,
-      require: name => name === 'node:child_process' ? { spawnSync(command) { builds.push(command); return { status: 0 }; } } : require(name),
-    });
-    run();
-    fs.writeFileSync(output, '<script src="/assets/entry.js"></script>');
-    run();
-    assert.equal(builds.length, 1);
-    fs.utimesSync(input, 1, Date.now() / 1000 + 60);
-    run();
-    fs.utimesSync(input, 1, 1);
-    fs.unlinkSync(asset);
-    run();
-    assert.deepEqual(builds, Array(3).fill('npm.cmd run build'));
-  } finally {
-    process.chdir(original);
+  const { currentBuild, stampPlugin } = createRequire(import.meta.url)('../../../tools/desktop-build.cjs');
+  for (const folder of ['tools', 'src/web', 'src/shared', 'src/server', 'dist/web/assets']) {
+    fs.mkdirSync(path.join(dir, folder), { recursive: true });
   }
+  const file = name => path.join(dir, name);
+  const input = file('src/web/main.js');
+  const asset = file('dist/web/assets/entry.js');
+  const dep = file('src/server/used.js');
+  for (const name of ['tools/desktop-build.cjs','src/web/main.js','package.json','package-lock.json','vite.config.js','src/server/used.js']) {
+    fs.writeFileSync(file(name), 'a');
+  }
+  assert.equal(currentBuild(dir), false);
+  fs.writeFileSync(file('dist/web/index.html'), '<script src="/assets/entry.js"></script>');
+  fs.writeFileSync(asset, 'ok');
+  const plugin = stampPlugin(dir);
+  plugin.buildStart();
+  plugin.writeBundle.call({ getModuleIds: () => [dep] });
+  assert.equal(currentBuild(dir), true);
+  fs.utimesSync(input, 1, Date.now()/1000 + 100);
+  fs.utimesSync(file('src/web'), 1, Date.now()/1000 + 100);
+  assert.equal(currentBuild(dir), true);
+  fs.writeFileSync(input, 'b');
+  fs.utimesSync(input, 1, 1);
+  assert.equal(currentBuild(dir), false);
+  fs.writeFileSync(input, 'a');
+  fs.writeFileSync(dep,'b');
+  assert.equal(currentBuild(dir), false);
+  fs.writeFileSync(dep,'a');
+  fs.writeFileSync(file('src/shared/new.js'),'');
+  assert.equal(currentBuild(dir),false);
+  fs.unlinkSync(file('src/shared/new.js'));
+  assert.equal(currentBuild(dir),true);
+  fs.writeFileSync(asset,'no');
+  assert.equal(currentBuild(dir), false);
+  fs.unlinkSync(asset);
+  assert.equal(currentBuild(dir), false);
 });
 
 test('640 background membership yields and a new view cancels unchecked pages', async () => {

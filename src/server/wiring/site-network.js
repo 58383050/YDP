@@ -10,10 +10,10 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   const access = createPlatformAccess(db, config, (port, source) =>
     sitePorts.accountSource(port) === source ? platformLogin.portCredentials(port) : null,
     port => sitePorts.accountSource(port), runSite);
-  async function runSite(site, request, category = 'catalog', onlyPort, { tierOf, ...observation } = {}) {
+  async function runSite(site, request, category = 'catalog', onlyPort, { tierOf, onQueued, ...observation } = {}) {
     try {
       const options = {
-        onlyPort, category,
+        onlyPort, category, onQueued,
         get tier() { return tierOf ? tierOf() : category === 'original' ? 'download' : 'background'; },
       };
       return await sitePorts.run(site, route => {

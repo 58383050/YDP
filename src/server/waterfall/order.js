@@ -21,14 +21,14 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
-  function orderKeys({ artistIds, clustersOf, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null }) {
+  function orderKeys({ artistIds, clustersOf, snapshot, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null }) {
     const cards = [];
     const seenPages = new Set();
     // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
     // 不走画师个人/关联两路合并（同一作品在社团视图只出一次）。
     // 本次同步排序共用一次已发布作品投影，下一次求值重新读取。
     let inventory;
-    const snapshot = load => inventory ??= load();
+    snapshot ??= load => inventory ??= load();
     const source = societyId == null
       ? [
         ...artistIds.flatMap(artistId => repository.cardsOf(artistId, { snapshot })),

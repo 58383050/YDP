@@ -13,10 +13,16 @@ export function createCoverConnection() {
     provider: {
       isConnected: () => generator != null,
       coverOf,
-      factsOf(pair) {
+      factsOf(pair, pages = new Map()) {
+        // The caller owns one batch. Never reuse a page across a yield or a later batch.
+        function read(workId, pageKey) {
+          const key = workId + '#' + (pageKey ?? '');
+          if (!pages.has(key)) pages.set(key, coverOf({ workId, pageKey }));
+          return pages.get(key);
+        }
         return Promise.all([
-          coverOf({ workId: pair.workId, pageKey: pair.pageKey }),
-          coverOf({ workId: pair.peerWorkId, pageKey: pair.peerPageKey }),
+          read(pair.workId, pair.pageKey),
+          read(pair.peerWorkId, pair.peerPageKey),
         ]);
       },
     },

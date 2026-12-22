@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/kernel.node');
 // G-CAND-128 / F-01：抓取报错「目标对象」的唯一解析点。
 // 一条报错的对象＝该画师该错误类型仍开放的失败链里最近一次失败的任务。
 // B04 通知卡的 target 与画师行错误文字的可用资格都只由本模块决定，左右两侧不各自决定；
@@ -12,8 +14,7 @@ export const OPEN_FAILURE_TASK_STATES = Object.freeze([
 
 // 仍开放的失败＝最后一次 recovery 之后的 failure 事件（通知卡聚合同一口径）。
 export function openFailures(events) {
-  const recovered = events.findLastIndex((event) => event.kind === 'recovery');
-  return events.slice(recovered + 1).filter((event) => event.kind === 'failure');
+  return native.failures(events);
 }
 
 // 该任务当前报错＝开放链里最后一条失败事件；无开放失败返回 null。

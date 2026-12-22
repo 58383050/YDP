@@ -88,6 +88,7 @@ export function createRoutes(services, hooks) {
     platformPool = null,
     pendingArbitration = null,
     adapterRegistry = null,
+    perfDiagnostics = null,
   } = services;
   // B05 M4 域装配（§4.1／§5.5；R2-B08）：瀑布流域由组合根构造一次后传入，本层不再自建
   // repository/view（否则第二套装配即第二套事实，且丢 marker 注入）。预览取图链
@@ -120,8 +121,10 @@ export function createRoutes(services, hooks) {
   });
   // seq 95/96：Pixiv 详情独立通道（全部合格口、不占普通 3 槽）与当前/离开调度。
   const detailChannel = createDetailChannel({ pool: platformPool });
+  const admittedPreviewFacts = (workId, pageKey) =>
+    waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true });
   const hdFetcher = createHdFetcher({
-    factsOf: waterfallDomain.repository.previewFacts,
+    factsOf: admittedPreviewFacts,
     priority,
     clients: platformClient,
     session: usableSession,
@@ -137,8 +140,7 @@ export function createRoutes(services, hooks) {
     const uid = usableSession('P')?.accountUid;
     return uid == null ? '' : `P:${uid}`;
   };
-  const versionOf = ({ workId, pageKey }) =>
-    previewVersionOf(waterfallDomain.repository.previewFacts(workId, pageKey));
+  const versionOf = ({ workId, pageKey }) => previewVersionOf(admittedPreviewFacts(workId, pageKey));
   const previewCache = createPreviewCache({
     fetchPreview: hdFetcher.fetchPreview,
     fetchPrefetch: hdFetcher.fetchPrefetch,
@@ -146,7 +148,11 @@ export function createRoutes(services, hooks) {
     versionOf,
     store: dataDir ? createFilePreviewStore({ dir: path.join(dataDir, 'preview-cache') }) : null,
   });
-  const detailQueue = createDetailQueue({ fetchDetail: previewCache.get });
+  const detailQueue = createDetailQueue({
+    fetchDetail: previewCache.get,
+    readCached: args => previewCache.get(args, { cachedOnly: true }),
+    diagnostics: perfDiagnostics,
+  });
   const cover = dataDir
     ? createCoverWiring({
         listSelection: repo.listSelection,
@@ -172,6 +178,14 @@ export function createRoutes(services, hooks) {
       path: '/api/health',
       handler: () => ({ status: 'ok' }),
     },
+    {
+      method: 'POST',
+      path: '/api/perf/waterfall-ready',
+      handler() {
+        perfDiagnostics?.desktop('frame');
+        return { ok: true };
+      },
+    },
     ...createIdentityRoutes({
       repo, db, library, platformClient, assignOwner: review.assignSplitOwner,
       publish: services.publishIdentity, discoverArtist: services.discoverArtist,
@@ -190,6 +204,7 @@ export function createRoutes(services, hooks) {
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
       platformBaseUrl: services.identifyBaseUrl,
+      readPanel: services.panelReader?.list,
       readCrawl: () => createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
       originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
@@ -288,7 +303,7 @@ export function createRoutes(services, hooks) {
           generator: cover.generator,
           viewItemsOf: waterfallDomain.view.itemsOf,
           cache: cover.cache,
-          publishedPage: waterfallDomain.repository.previewFacts,
+          publishedPage: admittedPreviewFacts,
         })
       : []),
     // B07 M1：备份生成、列表、导出、只读校验、双份只读比对与待恢复申请。
@@ -299,6 +314,7 @@ export function createRoutes(services, hooks) {
     ...(migration?.routes ?? []),
     // B08 M1：通知卡、待归档清单与补源提醒暂缓；提供方接线在 wiring/notification-domain.js。
     ...createNotificationWiring({
+      readFailures: services.panelReader?.failures,
       db, repo, review, crawlRepo, download, dpyRepository, platformRepo, dataDir, clock,
       faultNotices: health.faultNotices, publish: services.publishNotifications,
     }),

@@ -209,5 +209,5 @@ test('532 卡片默认请求 thumb，开启样本图后请求常规封面；页�
   assert.match(page, /variant: this\.displayPrefs\?\.thumbSample === true \? 'sample' : 'thumb'/,
     '页面排程按同一偏好下发 variant');
   assert.match(masonry, /:thumb-sample="thumbSample"/);
-  assert.match(card, /fetchCoverBlob\(this\.card, \{ sample: this\.thumbSample \}\)/);
+  assert.match(card, /fetchCoverBlob\(this\.card, \{ sample: this\.thumbSample, signal: this\.coverRead\.signal \}\)/);
 });

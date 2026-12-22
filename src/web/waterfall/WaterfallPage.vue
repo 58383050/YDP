@@ -149,7 +149,11 @@ export default {
     },
   },
   watch: {
+    state(value) {
+      if (value === 'ready') this.$emit('waterfall-ready');
+    },
     'wf.strictRevision': 'rebuildFromTop',
+    'wf.resolutionRevision': 'rebuildFromTop',
     'wf.selectionRevision': 'rebuildFromTop',
     // 非 immediate：只在 PageInput 写入新意图时触发（首屏残留由 init 清除）。
     'wf.seekRequest.seq'(seq) {

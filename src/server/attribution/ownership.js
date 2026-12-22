@@ -2,7 +2,8 @@
 // 归档目标解析与参与画师视图包含（479）、冲突闸门（495）。
 // 生效归属的写入只经本文件 applyOwnerDecision / restoreOwnershipSnapshot，调用方仅 review.js
 // 结论应用一处（HTTP 层无第二写入口）；绑定事实唯一出处＝identity account 表（[选择] S4）。
-// identityRepo / attributionRepo 均为组合根注入的仓储对象（本文件不 import identity 域）。
+// 主进程注入仓储。只读线程注入本线程的快照连接，仓储不跨线程、不向外暴露。
+import { createAttributionRepository } from './repository.js';
 import { conflict } from '../errors.js';
 import { toFolderName } from '../library/naming.js';
 
@@ -163,7 +164,7 @@ export function sourceProjection(attributionRepo, identityRepo, pid) {
 // 只读、无状态；可信社团谓词与归档目标复用本文件唯一实现，不另判一份。
 // 消费方＝waterfall/released-facts（逐行争议位）、waterfall/repository（473/479 视图与社团视图）、
 // download/domain（479 归档目标）。
-export function createAttributionFacts({ attributionRepo, identityRepo }) {
+export function createAttributionFacts({ db, attributionRepo = createAttributionRepository(db), identityRepo }) {
   function authoritativeRowOf(sources) {
     const rows = Array.isArray(sources) ? sources : [];
     for (const row of rows) {
@@ -206,7 +207,8 @@ export function createAttributionFacts({ attributionRepo, identityRepo }) {
       .filter((attribution) => trustedSocietyAttribution(attributionRepo, attribution))
       .map((attribution) => attribution.pid);
   }
-  return { pLinkStateOf, factsOfCard, societyPidsOf, archiveFolderOfCard };
+  const societyWorksOfArtist = artistId => societyWorksForArtist(attributionRepo, artistId).map(entry => entry.pid);
+  return { pLinkStateOf, factsOfCard, societyPidsOf, societyWorksOfArtist, archiveFolderOfCard };
 }
 
 // 552 跨平台展示优先级（判定②）：P>Y>D 独立排序；清单外平台不进入优先判定。

@@ -220,7 +220,8 @@ async function discover(options, releases) {
     if (indexed && !await indexed.ready) return [];
     const pending = [];
     const artists = artistId === undefined ? prioritize(identityRepo.listArtists()) : [{ id: artistId }];
-    for (const { id } of artists) {
+    for (const [index, { id }] of artists.entries()) {
+      if (index && index % 8 === 0) await new Promise(setImmediate);
       const lifetime = identityRepo.getArtistLifetime(id);
       const pendingRows = artistId !== undefined || queued.has(id)
         ? identityRepo.listArtistCandidates(id).filter(row => row.status === 'pending') : [];
@@ -367,7 +368,7 @@ async function discover(options, releases) {
       }
       if (complete && profiles) artist.checked = true;
     }
-    const results = await Promise.allSettled(pending.map(async (artist, index) => {
+    async function start(artist, index) {
       const site = artist.works.keys().next().value;
       if (artist.directOnly) return directQueue(site, () => visit(artist, index, phase), artist.id);
       if (artist.pixivFirst) {
@@ -377,8 +378,14 @@ async function discover(options, releases) {
       for (let attempt = 0; await visit(artist, index, attempt); attempt++) {
         // The failed site's timer has elapsed. Re-read binding and lifetime before retry.
       }
-    }));
-    const failed = results.find(r => r.status === 'rejected');
+    }
+    const jobs = [];
+    for (const [index, artist] of pending.entries()) {
+      if (index && index % 4 === 0) await new Promise(setImmediate);
+      // Attach rejection handling before yielding, without serializing site requests.
+      jobs.push(start(artist, index).then(() => null, reason => ({ reason })));
+    }
+    const failed = (await Promise.all(jobs)).find(Boolean);
     if (failed) throw failed.reason;
   }
 }

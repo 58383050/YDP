@@ -55,7 +55,7 @@ export function createPreviewRoutes({
           'Content-Length': result.body.byteLength,
           'Cache-Control': 'no-store',
         });
-        res.end(Buffer.from(result.body));
+        res.end(result.body);
       },
     },
     {

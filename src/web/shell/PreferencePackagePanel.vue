@@ -37,7 +37,7 @@
 import { preferenceLabel, refreshAppliedPreferences } from './preference-refresh.js';
 import {
   bumpBlacklistRevision, bumpColumnsRevision, bumpDisplayPrefsRevision, bumpSourcePriorityRevision,
-  bumpStrictRevision, setWaterfallStrict,
+  bumpResolutionRevision, bumpStrictRevision, setWaterfallStrict,
 } from './store.js';
 import { applyTheme, loadTheme } from './theme-state.js';
 
@@ -152,6 +152,7 @@ export default {
           return this.reread.displayPrefs();
         },
         hdCache: this.reread.hdCache,
+        resolutionFilter: bumpResolutionRevision,
         blacklist: () => {
           bumpBlacklistRevision();
           return this.reread.blacklist();

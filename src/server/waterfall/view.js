@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+const native = createRequire(import.meta.url)('../native/projection.node');
 // B05 M1 读模型编排（方案 §5.2/§8.2/§8.3；seq 649/667/112/114/115/650 服务端入口）。
 // 单向链（§3.2-3）：routes → view → orderProjection（WF/ORDER）／纯函数（sort-key/snapshot）→
 // repository → db；可见全序与筛选唯一权威＝order.js:orderKeys（本文件只编排不复制，
@@ -8,7 +10,7 @@
 import { createSnapshotStore } from './snapshot.js';
 import { pageStarts } from './paging.js';
 
-export function createWaterfallView({ repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, clock = Date.now }) {
+export function createWaterfallView({ projectView, repository, siteOriginOf, orderProjection, similarityOf, selectedArtistIds, clock = Date.now }) {
   const store = createSnapshotStore({ clock });
 
   // 展示来源随卡片出料（M2 接线：seq 668 来源/ID 卡片展示与 seq 2 外链构造的唯一来源
@@ -32,17 +34,15 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
       clustersOf,
       strict,
       societyId,
-    }).map((entry) => entry.card);
+    });
     const origins = new Map();
     function originOf(source) {
       if (!origins.has(source)) origins.set(source, siteOriginOf(source));
       return origins.get(source);
     }
-    return ordered.map((card) => ({
-      ...card,
-      ...(card.tagSource && card.tagSource !== card.displaySource && { tagOrigin: originOf(card.tagSource) }),
-      sources: card.sources.map((row) => ({ ...row, siteOrigin: originOf(row.source) })),
-    }));
+    return native.materialize(ordered, originOf,
+      (card, sources, show, tagOrigin) => ({ ...card, ...(show && { tagOrigin }), sources }),
+      (row, siteOrigin) => ({ ...row, siteOrigin }));
   }
 
   // 建立冻结视图（GET 首次加载与 POST /refresh 共用同一编排；GM-048 只读已有数据）。
@@ -51,7 +51,12 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
   //（seq 650/651 服务端事实）——有锚点时按锚点归属页切首屏，页码与画面同源出自同一 head()
   //（F1 整改：不在返回处覆写页码）。
   function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null } = {}) {
-    const cards = sortedCards(strict ?? null, artistId, societyId);
+    const freeze = cards => freezeView(cards, anchorWorkId, viewId);
+    const args = [strict ?? null, artistId, societyId];
+    return projectView ? projectView(args).then(freeze) : freeze(sortedCards(...args));
+  }
+
+  function freezeView(cards, anchorWorkId, viewId) {
     const starts = pageStarts(cards);
     const anchor = store.anchorByCurrent(cards, anchorWorkId, starts);
     // 过滤模式只作用于本次排序，不存在实例级模式槽；是否重排不是本视图的事实（轮级归 runner）。
@@ -74,5 +79,5 @@ export function createWaterfallView({ repository, siteOriginOf, orderProjection,
     return store.itemsOf(viewId);
   }
 
-  return { buildView, seekPage, locateRevealTarget, itemsOf };
+  return { sortedCards, buildView, seekPage, locateRevealTarget, itemsOf };
 }

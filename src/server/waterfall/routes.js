@@ -62,12 +62,12 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
     {
       method: 'POST',
       path: '/api/waterfall/refresh',
-      handler: ({ body }) => {
+      handler: async ({ body }) => {
         // 刷新必须指出所属浏览文档（协议入口的唯一判据；缺省＝GET 首次加载的语义，不适用于刷新）。
         // 缺失与「文档不存在」同一原因码：不静默新建文档——否则调用方被悄悄挪到另一份快照，
         // 还占掉文档配额。文档真假只由 store 判，本层不重复查。
         if (body?.viewId == null) fail(409, 'stale_view');
-        const result = view.buildView({
+        const result = await view.buildView({
           strict: body?.strict ?? null,
           anchorWorkId: body?.anchorWorkId == null ? null : Number(body.anchorWorkId),
           viewId: String(body.viewId),
@@ -98,9 +98,12 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         const items = Array.isArray(body?.items) ? body.items : [];
         const taskStates = cardStatesOf?.(items) ?? new Map();
         const artistIds = [...new Set(items.map((i) => Number(i?.artistId)).filter((id) => Number.isInteger(id) && id > 0))];
+        const workIds = new Set(items.map(i => Number(i?.workId)));
+        let inventory;
+        const snapshot = load => inventory ??= load();
         const byKey = new Map();
         for (const artistId of artistIds) {
-          for (const card of domain.repository.cardsOf(artistId)) {
+          for (const card of domain.repository.cardsOf(artistId, { workIds, snapshot })) {
             const key = `${card.workId}#${card.pageKey ?? ''}`;
             byKey.set(key, {
               workId: card.workId,

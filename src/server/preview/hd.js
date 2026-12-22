@@ -13,6 +13,8 @@ import { httpGet } from '../platform/http-get.js';
 import { decodeProbe, ANIMATABLE_EXCLUDED, DECODER_UNAVAILABLE } from '../image/format.js';
 
 const IMAGE_TIMEOUT_MS = 20000;
+// A progressing Y/D image may outlive one idle window. Share the budget across sources.
+const SITE_BUDGET_MS = 50000;
 
 // 非白名单/未知 outcome 固定在调用点语义：非临时、不回退、不 500（不复制 failure.js 的 TEMPORARY 集合）。
 function isTemporaryOutcome(outcome) {
@@ -110,7 +112,7 @@ export function createHdFetcher({
   }
 
   // 单候选行在给定出口上的完整取图（解析 URL + 取字节）。出口可为 undefined（Y/D 直连）。
-  async function fetchOnEgress(egress, row, pageKey, cookies, auth, imageRecorder) {
+  async function fetchOnEgress(egress, row, pageKey, { cookies, auth, imageRecorder, deadline }) {
     const resolved = await resolveUrl(row, pageKey, egress, cookies, auth);
     if (resolved.url == null) {
       return {
@@ -123,9 +125,12 @@ export function createHdFetcher({
     if (row.source === 'P' && egress) {
       egress = { ...egress, recorder: imageRecorder, ...(egress.tier === 'prefetch' && { source: 'P' }) };
     }
+    const remaining = deadline == null ? IMAGE_TIMEOUT_MS : deadline - Date.now();
+    if (remaining <= 0) return { ok: false, outcome: 'timeout' };
     const fetched = await httpGet(resolved.url, {
       binary: true,
-      timeoutMs: IMAGE_TIMEOUT_MS,
+      timeoutMs: remaining,
+      idleTimeoutMs: deadline == null ? undefined : IMAGE_TIMEOUT_MS,
       headers: imageRequestHeaders({ platform: row.source, clients }),
       egress,
     });
@@ -142,13 +147,13 @@ export function createHdFetcher({
   function pixivRequest(row, pageKey, ctx) {
     return (egress, _port, cookies, imageRecorder) => {
       const route = egress && { ...egress, get tier() { return ctx.tierOf(); } };
-      return fetchOnEgress(route, row, pageKey, cookies, ctx.auth, imageRecorder);
+      return fetchOnEgress(route, row, pageKey, { cookies, auth: ctx.auth, imageRecorder });
     };
   }
 
   async function fetchViaPool(row, pageKey, ctx) {
     if (!ctx.auth.authorized) return { ok: false, outcome: 'no_authorization', skipFailure: true };
-    if (pool == null) return fetchOnEgress(undefined, row, pageKey, undefined, ctx.auth);
+    if (pool == null) return fetchOnEgress(undefined, row, pageKey, ctx);
     const task = {
       kind: 'image', category: 'preview', get tier() { return ctx.tierOf(); },
       accountUid: ctx.auth.accountUid, batch: ctx.tierOf() === 'prefetch', batchCount: 0,
@@ -184,6 +189,7 @@ export function createHdFetcher({
   }
 
   async function fetchThrough(loader, tierOf, { workId, pageKey = null, scope = null, report = null, localOnly = false }) {
+    const deadline = Date.now() + SITE_BUDGET_MS;
     const facts = factsOf(workId, pageKey);
     if (!facts) return { ok: false, reason: 'not_found' };
     // ① 本地已有当前版可用原图（702）：直接读盘，不触上游。
@@ -215,7 +221,13 @@ export function createHdFetcher({
       }
       const attempt = row.source === 'P'
         ? await loader(row, facts.pageKey, { auth, report, tierOf })
-        : await runSite(row.source, route => fetchOnEgress(route, row, facts.pageKey), 'preview', undefined, { tierOf });
+        : await runSite(row.source, route => {
+          if (Date.now() >= deadline) return { ok: false, outcome: 'timeout' };
+          report?.({ phase: 'fetching', source: row.source });
+          return fetchOnEgress(route, row, facts.pageKey, { deadline });
+        }, 'preview', undefined, {
+          tierOf, onQueued: park => report?.({ phase: 'admission', park, position: null }),
+        });
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return {

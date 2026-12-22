@@ -134,7 +134,7 @@ export function httpPostForm(url, fields, { timeoutMs }) {
 
 async function request(url, {
   freshProxy = false, timeoutMs = 5000, headers, egress, binary = false, onChunk, signal: externalSignal,
-  includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth,
+  includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth, idleTimeoutMs,
 } = {}, fields) {
   const controller = new AbortController();
   if (externalSignal?.aborted) controller.abort();
@@ -142,6 +142,13 @@ async function request(url, {
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let idle, lastProgress = Date.now();
+  function checkIdle() {
+    const left = idleTimeoutMs - (Date.now() - lastProgress);
+    if (left <= 0) controller.abort();
+    else idle = setTimeout(checkIdle, left);
+  }
+  if (idleTimeoutMs) idle = setTimeout(checkIdle, idleTimeoutMs);
   const isolated = freshProxy ? new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: proxyClient }) : null;
   let res;
   try {
@@ -186,7 +193,7 @@ async function request(url, {
       // binary 路径按原始字节读（图像）；仅 2xx 成功响应传 onChunk 上报字节进度，非 2xx 错误正文不计入进度（R2）。
       if (!res.ok && !readErrorBody) {
         await res.body?.cancel();
-      } else if (binary && onChunk && res.ok && res.body) {
+      } else if (binary && (onChunk || idle) && res.ok && res.body) {
         const declared = res.headers.get('content-length');
         const expected = declared == null || declared === '' ? null : Number(declared);
         const total = Number.isFinite(expected) && expected >= 0 ? expected : null;
@@ -195,10 +202,11 @@ async function request(url, {
         for (;;) {
           const part = await reader.read();
           if (part.done) break;
+          if (idle && part.value.byteLength) lastProgress = Date.now();
           chunks.push(part.value);
-          await onChunk(part.value, total);
+          if (onChunk) await onChunk(part.value, total);
         }
-        body = new Uint8Array(Buffer.concat(chunks));
+        body = Buffer.concat(chunks);
       } else {
         body = binary ? new Uint8Array(await res.arrayBuffer()) : await res.text();
       }
@@ -232,6 +240,7 @@ async function request(url, {
     };
   } finally {
     clearTimeout(timer);
+    clearTimeout(idle);
     await isolated?.destroy();
   }
 }

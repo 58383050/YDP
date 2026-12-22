@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { Worker, parentPort, workerData } from 'node:worker_threads';
-import { once } from 'node:events';
 import { getUserVersion, latestSchemaVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
 import { deriveBackupDir } from './library/backup-dir.js';
 import { BACKUP_META_TABLE } from './backup/format.js';
@@ -61,14 +60,19 @@ if (workerData?.quickCheckFile) {
   }
 }
 
-async function verifySnapshot(dbFile) {
-  const worker = new Worker(new URL(import.meta.url), { workerData: { quickCheckFile: dbFile } });
-  const verified = once(worker, 'exit').then(([code]) => code === 0, error => {
-    console.error('Database check failed', error);
-    return false;
-  });
-  await once(worker, 'message');
-  return { verified };
+function createSnapshotVerification(dbFile) {
+  let started = false;
+  let resolveVerified;
+  const verified = new Promise(resolve => { resolveVerified = resolve; });
+  function start() {
+    if (started) return verified;
+    started = true;
+    const worker = new Worker(new URL(import.meta.url), { workerData: { quickCheckFile: dbFile } });
+    worker.on('error', error => console.error('Database check failed', error));
+    worker.once('exit', code => resolveVerified(code === 0));
+    return verified;
+  }
+  return { verified, start };
 }
 
 export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate, desktop = false }) {
@@ -93,10 +97,13 @@ export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, ru
     try {
       probe = openDatabase(config.dbFile);
       if (desktop && !restoreFailed && runMigrate === migrate && getUserVersion(probe) === latestSchemaVersion()) {
-        const { verified } = await verifySnapshot(config.dbFile);
+        const verification = createSnapshotVerification(config.dbFile);
         const checkpoint = probe.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint;
         probe.exec('PRAGMA wal_autocheckpoint = 0');
-        return { mode: 'normal', db: probe, backupDir, verified, checkpoint };
+        return {
+          mode: 'normal', db: probe, backupDir, verified: verification.verified,
+          startVerification: verification.start, checkpoint,
+        };
       }
       if (!isQuickCheckOk(probe)) {
         probe.close();
