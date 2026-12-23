@@ -38,6 +38,8 @@ import {
   EXIT_NOTE,
   ISOLATION_STATE,
   EXIT_UNKNOWN,
+  EXIT_DEFAULT_PROXY,
+  EXIT_DIRECT,
   LAST_OBSERVED,
   exitConflictText,
   formatTime,
@@ -72,7 +74,10 @@ export default {
       return this.view.nodeStale ? nodeLastKnown(this.view.nodeRef) : this.view.nodeRef;
     },
     exitText() {
-      return this.view.exit != null ? this.view.exit.ip : EXIT_UNKNOWN;
+      if (this.view.exit != null) return this.view.exit.ip;
+      if (this.view.defaultProxy) return EXIT_DEFAULT_PROXY;
+      if (this.view.port === 0) return EXIT_DIRECT;
+      return EXIT_UNKNOWN;
     },
     // seq 227/235：隔离三态原样（unique/shared/unknown），不推断。
     isolationText() {

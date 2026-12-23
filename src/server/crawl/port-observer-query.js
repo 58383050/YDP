@@ -194,7 +194,7 @@ export function deriveStates(rows, { runStart }) {
 // 待确认 > 无可信数据 > 未知。待确认＝出口未登记（239 可验证不足，既有资格链判整口待确认
 // 并暂停）；无可信数据＝本运行无任何观测；未知＝有观测但无定性证据。历史数据（本运行无
 // 观测）不声称运行中/空闲——随 stale 标记如实显示（219(3) 不得因缺观测断言故障/关闭）。
-export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfirmed, cooldown, window, queued = null }) {
+export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfirmed, cooldown, window, queued = null, defaultProxy = false, direct = false }) {
   if (routingConfirmed === false) return 'pending';
   if (cooldown != null) return 'cooldown';
   if (queued > 0) return 'running';
@@ -204,7 +204,7 @@ export function deriveStatus({ rows, runStart, now, exitRegistered, routingConfi
   }
   if (scoped.some(row => isRequestRow(row) && row.outcome === 'pending')) return 'unknown';
   if (window.covered) return 'idle';
-  if (!exitRegistered) return 'pending'; // 239 可验证不足＝待确认
+  if (!exitRegistered && !defaultProxy && !direct) return 'pending'; // 239 可验证不足＝待确认
   if (scoped.length === 0) return 'no-data';
   return 'unknown';
 }
@@ -269,6 +269,7 @@ export function portEvents(rows, { runStart }) {
 export function buildPortView({
   port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
   summary, history, chainById, lastRecordedAt = null, lastReliableWindow = null, includeEvents = true, queued = null,
+  defaultProxy = false, direct = false,
 }) {
   const window = summarizeWindow(rows, { now, runStart });
   const cooldown = deriveCooldown(rows, { now, runStart });
@@ -280,7 +281,8 @@ export function buildPortView({
   const lastUpdateAt = rows.reduce((latest, row) => Math.max(latest ?? row.ts, row.ts), lastRecordedAt);
   return {
     port,
-    status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, routingConfirmed, cooldown, window, queued }),
+    status: deriveStatus({ rows, runStart, now, exitRegistered: exit != null, routingConfirmed, cooldown, window, queued, defaultProxy, direct }),
+    defaultProxy: Boolean(defaultProxy),
     stale: scoped.length === 0 && lastUpdateAt != null,
     lastUpdateAt,
     // 235 代理入口与出口 IP 另列（两者是真实事实，不参与节点身份判定）。

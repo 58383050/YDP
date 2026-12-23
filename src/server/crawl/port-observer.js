@@ -42,6 +42,7 @@ export function createPortObserver({
   coverStats,
   candidates = LIMITS.PORT_CANDIDATES, // 候选口（缺省＝既有导出常量）
   readNode = async () => null,
+  nodeExitStore = null,
   preferNodes,
   sitePorts,
   runStart = clock(), // 本运行起点（219/224 过期判定、220/221「本次运行」口径的唯一边界）
@@ -166,6 +167,7 @@ export function createPortObserver({
   function decideExitRegistration(port, { res, nodeRef, ip, cached }) {
     if (!cached) cache.invalidate(port);
     if (ip == null) {
+      if (!cached && nodeRef != null) nodeExitStore?.invalidate(nodeRef);
       // 239：可验证不足 → 不登记（exitKey 保持 null → 既有资格链判待确认并暂停）＋观测行留痕。
       record({
         port,
@@ -177,6 +179,7 @@ export function createPortObserver({
       });
       return { port, registered: false, ip: null };
     }
+    if (!cached && nodeRef != null) nodeExitStore?.save(nodeRef, ip);
     const owner = pool.exitOwner(ip, port);
     if (owner != null) {
       // 239：同一出口 IP 已被他口占用 → 不登记＋冲突证据行（「保存冲突证据」）。
@@ -228,9 +231,15 @@ export function createPortObserver({
     }
     async function sample(target, expected) {
       const before = await readNode(target);
-      const cached = cache.read(target, before);
-      if (port === undefined && cached && (!expected || (!expected.changed && cached === expected.ip))) {
-        return { ip: cached, nodeRef: before, cached: true };
+      if (port === undefined) {
+        const persisted = before != null ? nodeExitStore?.get(before) : null;
+        if (persisted && (!expected || persisted === expected.ip)) {
+          return { ip: persisted, nodeRef: before, cached: true };
+        }
+        const cached = persisted == null ? cache.read(target, before) : null;
+        if (cached && (!expected || (!expected.changed && cached === expected.ip))) {
+          return { ip: cached, nodeRef: before, cached: true };
+        }
       }
       let res = await probeOneExit(target);
       if (target === fixed && port === undefined && preferNodes && isLineFault(res.errorKind) && isCurrent(target)) {
@@ -338,12 +347,16 @@ export function createPortObserver({
       const queued = candidateSet.has(port)
         ? pool.queued?.(port)
         : source && sitePorts?.queued(source, port);
+      const defaultProxy = Boolean(source && source !== 'P' && port > 0 &&
+        (sitePorts ? sitePorts.isDefault?.(source, port) : AUXILIARY_SOURCE_PORTS[port] === source));
       const view = buildPortView({
         queued,
         port,
         ...facts,
         runStart,
         now,
+        defaultProxy,
+        direct: port === 0,
         exit: pendingExits.get(port)?.assigning ? null : exit,
         conflict: conflicts.has(port)
           ? {
@@ -355,7 +368,7 @@ export function createPortObserver({
         isolation: selection && exit ? 'unique' : shared == null ? 'unknown' : shared ? 'shared' : 'unique',
         routingConfirmed: candidateSet.has(port) ? accountUid != null && shared === false : undefined,
         includeEvents: eventPorts == null || eventPorts.has(port),
-        currentNode: pendingExits.get(port)?.assigning ? null : nodes.get(port),
+        currentNode: pendingExits.get(port)?.assigning ? null : (nodes.get(port) ?? sitePorts?.node?.(port) ?? null),
         lastNode: lastNodes.get(port),
         hasActiveWork,
         lastRecordedAt: sharedRoute ? null : latest.get(port)?.ts ?? null,

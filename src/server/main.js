@@ -46,7 +46,6 @@ const { createRounds } = await import('./crawl/rounds.js');
 const { createScheduler } = await import('./crawl/scheduler.js');
 const { createRescanQueue } = await import('./crawl/queue.js');
 const { createPortObserver } = await import('./crawl/port-observer.js');
-const { createClashNodeReader } = await import('./platform/clash-node.js');
 const { createCrawlStartup } = await import('./crawl/startup.js');
 const { createDpyFoundation } = await import('./wiring/dpy.js');
 await nextTurn();
@@ -186,7 +185,7 @@ async function startServer(config, { db, verified, startVerification, backupDir,
   const ai = createAiGate({ attributionRepo, applyDecision: review.applyDecision, publish: publishReview });
 
   const EXIT_ECHO_URL = 'https://api.ipify.org';
-  const { platformRepo, platformClient, galleryAccounts, platformLogin, platformPool, sitePorts, preferNodes } = createSiteNetwork({
+  const { platformRepo, platformClient, galleryAccounts, platformLogin, platformPool, sitePorts, preferNodes, nodeExitStore, readNode } = createSiteNetwork({
     db, config, echoUrl: EXIT_ECHO_URL, journal: factJournal, publish: publishLoginFact,
     recorder: task => portObserver.taskRecorder(task),
     qualify: (...args) => authorization.qualifyPixivPorts(...args), resume: () => startupRefresh.resumePending(),
@@ -321,7 +320,8 @@ async function startServer(config, { db, verified, startVerification, backupDir,
     pool: platformPool,
     clock,
     echoUrl: EXIT_ECHO_URL,
-    readNode: createClashNodeReader(),
+    readNode,
+    nodeExitStore,
     preferNodes,
     publish: publishCrawl,
     isolationAccountUid: authorization.isolationAccountUid,

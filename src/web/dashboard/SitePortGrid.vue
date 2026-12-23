@@ -48,7 +48,7 @@ export default {
   beforeDestroy() { window.removeEventListener('keydown', this.dismiss, true); },
   methods: {
     toggle: togglePortExpanded,
-    keyOf(view) { return [0, 7897].includes(view.port) ? sitePortKey(view.source, view.port) : view.port; },
+    keyOf(view) { return view.source ? sitePortKey(view.source, view.port) : view.port; },
     add() {
       this.port = '';
       this.error = '';

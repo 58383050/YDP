@@ -4,7 +4,7 @@
 // - 候选口按既有优先级列表（pixiv-node-ranking）顺延到下一个可用且独立出口的最快节点；
 // - 绝不中断在途请求、绝不覆写外部手动选点、绝不清零或缩短 port-pool 的 GM-196 端口冷却；
 // - 冷却到期后由 node-cooldown 单一 unref 定时器唤醒等待端口，无轮询。
-import { clashRuntime, retryClashRead } from './clash-node.js';
+import { clashRuntime, nodeAlias, retryClashRead } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
 import { parseExitIp } from './exit-ip.js';
 import { LIMITS } from './limits.js';
@@ -27,6 +27,7 @@ export function createNodeFailover({
   readNode: initialReadNode,
   pool,
   fixedPorts = () => [LIMITS.PORT_CANDIDATES[0]],
+  nodeExitStore = null,
   retireAgent: initialRetireAgent = () => {},
   onSwitched: initialOnSwitched,
   onNodeRecovered,
@@ -128,6 +129,7 @@ export function createNodeFailover({
       probe,
       echoUrl,
       targetUrl,
+      cache: nodeExitStore?.asNameCache(nodeAlias),
       signal,
       controller: runtime.controller,
       targets: [port],

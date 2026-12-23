@@ -10,12 +10,16 @@ import { LIMITS } from './limits.js';
 import { retirePortAgent } from './http-get.js';
 import { createPriorityResolver } from './priority.js';
 
+const ACCOUNT_EXCLUSIVE_SOURCES = new Set(['P', 'D', 'Y']);
+const DEFAULT_RETRY_INTERVAL_MS = 60_000;
+
 function defaults(source) {
   if (defaultsToDirect(source)) return [0];
   return source === 'P' ? LIMITS.PORT_CANDIDATES : [auxiliaryEgressOf(source)?.port ?? 7897];
 }
 
-export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners, onRateLimited, onDispose }) {
+export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners, onRateLimited, onDispose,
+  retryIntervalMs = DEFAULT_RETRY_INTERVAL_MS }) {
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
@@ -120,35 +124,40 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   }
   function owner(source, ip, exceptPort) {
     for (const [port, lane] of lanes) {
-      if (port !== exceptPort && lane.source === source && lane.ip === ip) return port;
+      if (port !== exceptPort && lane.sources.has(source) && lane.ip === ip) return port;
     }
   }
-  function start(source, port, delay = 60000) {
-    const lane = { source, abort: new AbortController(), state: 'probing' };
+  function start(source, port, initialSources = [source], isRetry = false) {
+    const lane = { source, sources: new Set(initialSources), abort: new AbortController(), state: 'probing', nodeRef: null };
     lanes.set(port, lane);
     const current = () => lanes.get(port) === lane;
-    const occupied = ip => source === 'P' ? pool.exitOwner(ip, port) != null : owner(source, ip, port) != null;
-    launch({ source, port, signal: lane.abort.signal, occupied,
-      reserved: () => list(source).filter(value => value !== 0 && defaults(source).includes(value)),
-      ready(ip) {
+    const occupied = ip => {
+      for (const site of lane.sources) {
+        if (site === 'P' ? pool.exitOwner(ip, port) != null : owner(site, ip, port) != null) return true;
+      }
+      return false;
+    };
+    launch({ source: lane.source, port, signal: lane.abort.signal, occupied, isRetry,
+      reserved: () => list(lane.source).filter(value => value !== 0 && defaults(lane.source).includes(value)),
+      ready(ip, nodeRef = null) {
         if (!current() || occupied(ip)) return false;
         lane.ip = ip;
         lane.at = Date.now();
+        lane.nodeRef = nodeRef ?? lane.nodeRef;
         lane.state = 'ready';
-        delay = 60000;
         changed(port).catch(console.error);
         return true;
       },
     }).catch(error => {
       if (!current()) return;
-      console.warn('site listener unavailable', source, port, error.code ?? error.message);
+      console.warn('site listener unavailable', lane.source, port, error.code ?? error.message);
       retirePortAgent(port);
       lane.state = 'failed';
-      if (lane.ip && source === 'P') pool.setExitMapping(port, null);
+      if (lane.ip && lane.sources.has('P')) pool.setExitMapping(port, null);
       delete lane.ip;
       const retry = setTimeout(() => {
-        if (current()) start(source, port, Math.min(delay * 2, 30 * 60000));
-      }, delay);
+        if (current()) start(lane.source, port, [...lane.sources], true);
+      }, retryIntervalMs);
       retry.unref?.();
       lane.abort.signal.addEventListener('abort', () => clearTimeout(retry), { once: true });
       signal();
@@ -176,8 +185,9 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   function edit({ source, port } = {}, enabled, bind) {
     if (!sources().includes(source) || !Number.isInteger(port) || port < (defaultsToDirect(source) ? 0 : 1) || port > 65535) throw badRequest('invalid_site_port');
     const fixed = defaults(source).includes(port);
-    if (enabled && (list(source).includes(port) || (!fixed && (port === 7897 || accountSourceAtPort(port) ||
-        rows.some(row => row.enabled && row.port === port))))) {
+    const exclusiveConflict = rows.some(row => row.enabled && row.port === port &&
+      (ACCOUNT_EXCLUSIVE_SOURCES.has(source) || ACCOUNT_EXCLUSIVE_SOURCES.has(row.source)));
+    if (enabled && (list(source).includes(port) || (!fixed && (port === 7897 || accountSourceAtPort(port) || exclusiveConflict)))) {
       throw conflict('port_occupied');
     }
     if (!enabled && !list(source).includes(port)) throw notFound('site_port_not_found');
@@ -192,15 +202,34 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     else rows.push(row);
     if (enabled) {
       if (port > 0 && syncListeners) Promise.resolve().then(() => syncListeners()).catch(console.error);
-      if (!fixed) start(source, port);
-      else changed(port).catch(console.error);
+      if (!fixed) {
+        const existing = lanes.get(port);
+        if (existing) {
+          existing.sources.add(source);
+          if (existing.state === 'ready') changed(port).catch(console.error);
+        } else {
+          start(source, port, [source]);
+        }
+      } else changed(port).catch(console.error);
     } else {
       const lane = lanes.get(port);
-      lanes.delete(port);
-      lane?.abort.abort();
-      if (source === 'P') pool.setExitMapping(port, null);
-      if (port && port !== 7897) retirePortAgent(port);
-      signal();
+      if (lane) {
+        lane.sources.delete(source);
+        if (lane.sources.size > 0) {
+          if (lane.source === source) lane.source = [...lane.sources][0];
+          signal(source);
+        } else {
+          lanes.delete(port);
+          lane.abort.abort();
+          if (source === 'P') pool.setExitMapping(port, null);
+          if (port && port !== 7897) retirePortAgent(port);
+          signal();
+        }
+      } else {
+        if (source === 'P') pool.setExitMapping(port, null);
+        if (port && port !== 7897) retirePortAgent(port);
+        signal();
+      }
     }
     if (!enabled || !fixed) wake();
     return { source, port };
@@ -265,20 +294,26 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   return {
     list, accountSource, changed, run, queued, sources, savedUid, link,
     add: (body, bind) => edit(body, true, bind), remove: body => edit(body, false),
+    isDefault: (source, port) => Boolean(source && source !== 'P' && defaults(source).includes(port)),
     capacity: source => usable(source).length,
     pixiv: () => usable('P'),
     original: () => list('P').filter(port => defaults('P').includes(port)),
     owner: ip => owner('P', ip),
     status: port => lanes.get(port)?.state,
+    node: port => lanes.get(port)?.nodeRef ?? null,
     exit(port) {
       const lane = lanes.get(port);
       return lane?.ip ? { ip: lane.ip, at: lane.at } : null;
     },
     restore(signal) {
       if (syncListeners) Promise.resolve().then(() => !signal.aborted && syncListeners(signal)).catch(console.error);
+      const byPort = new Map();
       for (const { source, port, enabled } of rows) {
-        if (enabled && !defaults(source).includes(port) && sources().includes(source)) start(source, port);
+        if (!enabled || defaults(source).includes(port) || !sources().includes(source)) continue;
+        if (!byPort.has(port)) byPort.set(port, []);
+        byPort.get(port).push(source);
       }
+      for (const [port, portSources] of byPort) start(portSources[0], port, portSources);
       signal.addEventListener('abort', () => {
         for (const queue of queues.values()) clearTimeout(queue.timer);
         for (const lane of lanes.values()) lane.abort.abort();

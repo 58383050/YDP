@@ -1,4 +1,4 @@
-import { clashRuntime } from './clash-node.js';
+import { clashRuntime, nodeAlias } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
 import { measure, scanPixivPool, recentMeasurements } from './pixiv-node-probe.js';
 import { preferPixivNodes } from './pixiv-node-ranking.js';
@@ -6,21 +6,40 @@ import { parseExitIp } from './exit-ip.js';
 import { httpGet } from './http-get.js';
 
 export function createSiteLauncher({ origin, echoUrl, samples = new Map(), cooldown, runtimeOf = clashRuntime, kernel = withProbeKernel,
-  probe = httpGet, ensureListener, scan = (names, options, runtime) => kernel(runtime, (controller, lanes) =>
+  probe = httpGet, ensureListener, readNode = null, nodeExitStore = null, scan = (names, options, runtime) => kernel(runtime, (controller, lanes) =>
     scanPixivPool(names, { ...options, controller, lanes })) }) {
-  return async function launch({ source, port, signal, ready, reserved, occupied }) {
+  return async function launch({ source, port, signal, ready, reserved, occupied, isRetry = false }) {
     const isCooling = cooldown
       ? (node) => cooldown.isCooling({ scope: source, name: node?.name, ip: node?.ip })
       : undefined;
     const onRateLimited = cooldown
       ? (info) => cooldown.markCooling({ scope: source, ...info })
       : undefined;
-    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href, isCooling, onRateLimited };
+    const cache = nodeExitStore?.asNameCache(nodeAlias);
+    const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href, cache, isCooling, onRateLimited };
     if (ensureListener && await ensureListener(port, signal)) {
       signal.throwIfAborted();
-      const actual = await measure(source, port, options);
+      const before = readNode ? await readNode(port) : null;
       if (signal.aborted) return;
-      if (!actual?.ip || !ready(actual.ip)) throw Error('no_unique_exit');
+      const persisted = before && !isRetry ? nodeExitStore?.get(before) ?? null : null;
+      if (persisted) {
+        if (!ready(persisted, before)) throw Error('no_unique_exit');
+        if (signal.aborted) return;
+        await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+        return;
+      }
+      const res = await probe(echoUrl, { egress: { kind: 'port', port }, freshProxy: true, timeoutMs: 8000 });
+      if (signal.aborted) return;
+      const after = before == null ? null : await readNode(port);
+      if (signal.aborted) return;
+      if (before && after && before !== after) throw Error('selection_changed');
+      const ip = res?.ok && res.status === 200 && !res.wrongEndpoint ? parseExitIp(res.body) : null;
+      if (!ip) {
+        if (before && isRetry) nodeExitStore?.invalidate(before);
+        throw Error('no_unique_exit');
+      }
+      if (after) nodeExitStore?.save(after, ip);
+      if (!ready(ip, after)) throw Error('no_unique_exit');
       if (signal.aborted) return;
       await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
       return;
@@ -36,10 +55,12 @@ export function createSiteLauncher({ origin, echoUrl, samples = new Map(), coold
         async scan(names) {
           const results = await recentMeasurements(samples, options.targetUrl, names, () => scan(names, options, runtime));
           signal.throwIfAborted();
-          await Promise.all(reserved().map(async fixed => {
-            const result = await probe(echoUrl, { egress: { kind: 'port', port: fixed }, freshProxy: true, timeoutMs: 8000 });
-            if (result.ok && result.status === 200 && !result.wrongEndpoint) taken.add(parseExitIp(result.body));
-          }));
+          if (source === 'P') {
+            await Promise.all(reserved().map(async fixed => {
+              const result = await probe(echoUrl, { egress: { kind: 'port', port: fixed }, freshProxy: true, timeoutMs: 8000 });
+              if (result.ok && result.status === 200 && !result.wrongEndpoint) taken.add(parseExitIp(result.body));
+            }));
+          }
           return results;
         },
         async verify(target, expected) {

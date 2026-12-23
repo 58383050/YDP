@@ -20,7 +20,7 @@
       </button>
       <PortAccount v-if="accountSource" class="pc__account" :port="port" :source="accountSource" />
       <span class="pc__indicators">
-        <span v-if="view.selection">{{ selectionText }}</span>
+        <span v-if="selectionText">{{ selectionText }}</span>
         <span class="nf-badge" :data-testid="`port-card-status-${port}`">{{ statusText }}</span>
         <span v-if="staleVisible" class="pc__stale" data-testid="port-card-stale">{{ STALE }}</span>
         <span v-if="frequencyVisible" class="pc__freq" data-testid="port-card-frequency">{{ FREQUENCY_ABNORMAL }}</span>
@@ -120,6 +120,7 @@ import PortCardDetail from './PortCardDetail.vue';
 import PortAccount from './PortAccount.vue';
 import {
   PORT_STATUS,
+  EXIT_DEFAULT_PROXY,
   ENTRY_NOTE,
   SECTION_NETWORK,
   SECTION_REQUESTS,
@@ -187,7 +188,8 @@ export default {
       return latency ? `平均 ${latency.averageMs} ms · 最长 ${latency.maxMs} ms` : '';
     },
     selectionText() {
-      return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
+      if (this.view.selection) return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
+      return this.view.defaultProxy ? EXIT_DEFAULT_PROXY : '';
     },
     title() {
       return [this.view.source, ENTRY_NOTE, portLabel(this.port)].filter(Boolean).join(' ');

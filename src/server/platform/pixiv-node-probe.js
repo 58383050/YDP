@@ -1,4 +1,4 @@
-import { clashRuntime, retryClashRead } from './clash-node.js';
+import { clashRuntime, nodeAlias, retryClashRead } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
 import { pixivNodeTier, preferPixivNodes } from './pixiv-node-ranking.js';
 import { createExitCache, parseExitIp } from './exit-ip.js';
@@ -76,9 +76,10 @@ export function recentMeasurements(samples, url, names, scan, refresh = false, n
 
 export function createPixivPreference(baseUrl, {
   runtimeOf = clashRuntime, runKernel = withProbeKernel, samples = new Map(), cooldown = createNodeCooldown(),
+  nodeExitStore = null,
 } = {}) {
   // A small, public same-site resource measures latency only. Login still verifies the account separately.
-  const cache = createExitCache(Date.now);
+  const cache = nodeExitStore ? nodeExitStore.asNameCache(nodeAlias) : createExitCache(Date.now);
   const targetUrl = new URL('/favicon.ico', baseUrl).href;
   const isCooling = (node) => cooldown.isCooling({ scope: 'P', name: node?.name, ip: node?.ip });
   const onRateLimited = (info) => cooldown.markCooling({ scope: 'P', ...info });

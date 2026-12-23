@@ -3,7 +3,9 @@ import { createPortPool } from '../platform/port-pool.js';
 import { createSitePorts } from '../platform/site-ports.js';
 import { createSiteLauncher } from '../platform/site-node.js';
 import { createClashListenerSync } from '../platform/clash-listener-sync.js';
+import { createClashNodeReader } from '../platform/clash-node.js';
 import { createNodeCooldown } from '../platform/node-cooldown.js';
+import { createNodeExitStore } from '../platform/node-exit-store.js';
 import { createNodeFailover } from '../platform/node-failover.js';
 import { createPixivPreference } from '../platform/pixiv-node-probe.js';
 import { createPlatformAccess } from './platform-clients.js';
@@ -31,6 +33,8 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   }
   const samples = new Map();
   const nodeCooldown = createNodeCooldown();
+  const nodeExitStore = createNodeExitStore({ db });
+  const readNode = createClashNodeReader();
   let pixivFailover;
   const platformPool = createPortPool({
     recorder,
@@ -40,7 +44,7 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
       pixivFailover?.handleRateLimit(event).catch(console.error);
     },
   });
-  const preferNodes = createPixivPreference(config.platformBaseUrl, { samples, cooldown: nodeCooldown });
+  const preferNodes = createPixivPreference(config.platformBaseUrl, { samples, cooldown: nodeCooldown, nodeExitStore });
   const clashSync = createClashListenerSync({ db });
   const sitePorts = createSitePorts({
     db, pool: platformPool, wake, qualify, credentials: port => platformLogin.portCredentials(port),
@@ -57,7 +61,7 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
       platformLogin.cancelPortLogin(port);
     },
     launch: createSiteLauncher({
-      samples, echoUrl, cooldown: nodeCooldown,
+      samples, echoUrl, cooldown: nodeCooldown, readNode, nodeExitStore,
       ensureListener: (port, signal) => clashSync.ensurePort(port, signal),
       origin: source => source === 'P' ? config.platformBaseUrl : access.platformClient(source).origin,
     }),
@@ -67,6 +71,7 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
     targetUrl: new URL('/favicon.ico', config.platformBaseUrl).href,
     echoUrl,
     cooldown: nodeCooldown,
+    nodeExitStore,
     samples,
     pool: platformPool,
     fixedPorts: () => sitePorts.original().slice(0, 1),
@@ -86,5 +91,5 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
       })).then(resume);
     },
   });
-  return { ...access, platformPool, platformLogin, sitePorts, preferNodes };
+  return { ...access, platformPool, platformLogin, sitePorts, preferNodes, nodeExitStore, readNode };
 }

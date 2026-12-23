@@ -68,6 +68,8 @@ const EXPECTED_TABLES = [
   // B09 第二段（020_misc_search）：杂图搜图批次与逐图结果；唯一写者 misc-search/repository.js
   'misc_search_batch',
   'misc_search_image',
+  // 239（054_node_exit_ip）：节点出口 IP 持久复用缓存；唯一写者 platform/node-exit-store.js
+  'node_exit_ip',
   // B02（009_platform）：平台域 8 表（按字典序归位）
   'platform_account',
   'platform_credential',

@@ -157,6 +157,76 @@ export function extractConfiguredPorts(text) {
   return ports;
 }
 
+const LISTENER_PROXY_LINE_RE = /^[ \t]*(?:-[ \t]+)?proxy:[ \t]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^#\r\n]+))/;
+const INLINE_PROXY_RE = /\bproxy\s*:\s*(?:"([^"]+)"|'([^']+)'|([^,}\s]+))/;
+
+export function extractListenerProxies(text) {
+  const proxies = new Map();
+  const clean = stripBom(String(text ?? ''));
+  const jsonDoc = tryParseJsonConfig(clean);
+  if (jsonDoc) {
+    if (Array.isArray(jsonDoc.listeners)) {
+      for (const item of jsonDoc.listeners) {
+        const port = parsePortValue(item?.port);
+        const proxy = typeof item?.proxy === 'string' ? item.proxy.trim() : '';
+        if (port != null && proxy) proxies.set(port, proxy);
+      }
+    }
+    return proxies;
+  }
+
+  const lines = clean.split(/\r?\n/);
+  const section = findTopLevelSection(lines, 'listeners');
+  if (!section) return proxies;
+
+  if (section.inlineValue.startsWith('[')) {
+    try {
+      const items = JSON.parse(section.inlineValue);
+      if (Array.isArray(items)) {
+        for (const item of items) {
+          const port = parsePortValue(item?.port);
+          const proxy = typeof item?.proxy === 'string' ? item.proxy.trim() : '';
+          if (port != null && proxy) proxies.set(port, proxy);
+        }
+      }
+      return proxies;
+    } catch {
+      return proxies;
+    }
+  }
+
+  let itemPort = null;
+  let itemProxy = null;
+  const flush = () => {
+    if (itemPort != null && itemProxy) proxies.set(itemPort, itemProxy);
+    itemPort = null;
+    itemProxy = null;
+  };
+  for (let i = section.start + 1; i < section.end; i += 1) {
+    const line = lines[i];
+    if (ITEM_INDENT_RE.test(line)) flush();
+    if (line.includes('{') && line.includes('port')) {
+      const portMatch = /\bport\s*:\s*["']?(\d+)["']?/.exec(line);
+      const proxyMatch = INLINE_PROXY_RE.exec(line);
+      const port = parsePortValue(portMatch?.[1]);
+      const proxy = (proxyMatch?.[1] ?? proxyMatch?.[2] ?? proxyMatch?.[3])?.trim();
+      if (port != null && proxy) proxies.set(port, proxy);
+      continue;
+    }
+    const portMatch = LISTENER_PORT_LINE_RE.exec(line);
+    if (portMatch) {
+      itemPort = parsePortValue(portMatch[1]);
+      continue;
+    }
+    const proxyMatch = LISTENER_PROXY_LINE_RE.exec(line);
+    if (proxyMatch) {
+      itemProxy = (proxyMatch[1] ?? proxyMatch[2] ?? proxyMatch[3])?.trim() || null;
+    }
+  }
+  flush();
+  return proxies;
+}
+
 function buildListenerName(source, port, usedNames) {
   const tag = String(source ?? '').toLowerCase().replace(/[^a-z0-9_-]+/g, '') || 'port';
   const base = `r275-${tag}-${port}`;

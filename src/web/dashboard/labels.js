@@ -166,8 +166,10 @@ export const REQUEST_KIND = Object.freeze({
   detail: '作品详情',
 });
 
-// 239/235：出口未核验与最后可靠观测时间（S04 用词唯一出处）。
+// 239/235：出口未核验、默认代理、直连与最后可靠观测时间（S04 用词唯一出处）。
 export const EXIT_UNKNOWN = '待核验';
+export const EXIT_DEFAULT_PROXY = '默认代理';
+export const EXIT_DIRECT = '直连';
 export const LAST_OBSERVED = '最后可靠观测';
 
 // 239 冲突证据短句（exit ip 已被他口占用；本口未登记）。
