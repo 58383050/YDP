@@ -34,15 +34,21 @@ export function createTaskDrain({
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
   const queuedPerPort = 3;
-  // @state-holder crawl-task-drain — active incremental task leases, per-site block cache, and slot change listeners.
+  // @state-holder crawl-task-drain — active incremental task leases, per-site block cache, backlog snapshot cache, and slot change listeners.
   const active = new Map();
   const blockedBy = new Map();
   const listeners = new Set();
+  let backlogSitesCache = null;
   let wake;
   let error;
   let drain;
 
+  function invalidateBacklog() {
+    backlogSitesCache = null;
+  }
+
   function notifyChange() {
+    invalidateBacklog();
     for (const listener of listeners) listener();
   }
 
@@ -54,23 +60,40 @@ export function createTaskDrain({
     return count;
   }
 
-  function hasIncrementalBacklog(site) {
-    if (!drain) return false;
-    for (const sites of blockedBy.values()) {
-      if (sites.includes(site)) return true;
+  function computeBacklogSites() {
+    const sites = new Set();
+    for (const blocked of blockedBy.values()) {
+      for (const site of blocked) sites.add(site);
     }
-    if (typeof repository.claimPage !== 'function') return false;
-    const activeArtists = new Set();
-    for (const job of active.values()) activeArtists.add(job.artistId);
-    for (let tier = 1; tier <= 3; tier++) {
-      const page = repository.claimPage(tier, 0, 16);
-      for (const row of page) {
-        if (waitingForPort.has(row.id) || activeArtists.has(row.artist_id)) continue;
-        const groups = pendingGroups(accountsOf(row.artist_id), JSON.parse(row.progress_json ?? '{}'));
-        if (groups.has(site)) return true;
+    if (typeof repository.claimPage === 'function') {
+      const activeArtists = new Set();
+      for (const job of active.values()) activeArtists.add(job.artistId);
+      const accountCache = new Map();
+      for (let tier = 1; tier <= 3; tier++) {
+        const page = repository.claimPage(tier, 0, 16);
+        for (const row of page) {
+          if (waitingForPort.has(row.id) || activeArtists.has(row.artist_id)) continue;
+          let accounts = accountCache.get(row.artist_id);
+          if (!accounts) {
+            accounts = accountsOf(row.artist_id);
+            accountCache.set(row.artist_id, accounts);
+          }
+          const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
+          for (const site of groups.keys()) sites.add(site);
+        }
       }
     }
-    return false;
+    backlogSitesCache = sites;
+    return sites;
+  }
+
+  function hasIncrementalBacklog(site) {
+    if (!drain) return false;
+    if (backlogSitesCache) return backlogSitesCache.has(site);
+    for (const blocked of blockedBy.values()) {
+      if (blocked.includes(site)) return true;
+    }
+    return computeBacklogSites().has(site);
   }
 
   function onReclaimed(reclaimed) {
@@ -147,7 +170,7 @@ export function createTaskDrain({
           }
           const previous = blockedBy.get(row.id);
           if (previous && previous.every(site => portsFor(site) && busy(site))) return false;
-          blockedBy.delete(row.id);
+          if (blockedBy.delete(row.id)) invalidateBacklog();
           if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
           const accounts = byArtist.get(row.artist_id);
           const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
@@ -155,11 +178,13 @@ export function createTaskDrain({
           for (const site of deferred) groups.delete(site);
           if (deferred.length && !groups.size) {
             waitingForPort.add(row.id);
+            invalidateBacklog();
             return false;
           }
           const busySites = [...groups.keys()].filter(busy);
           if (busySites.length && busySites.length === groups.size) {
             blockedBy.set(row.id, busySites);
+            invalidateBacklog();
             return false;
           }
           for (const site of busySites) groups.delete(site);
@@ -181,6 +206,7 @@ export function createTaskDrain({
           const pending = new Set(sites);
           const token = { stale: false };
           active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id, token });
+          invalidateBacklog();
           executeTask(task, undefined, accounts, site => {
             if (token.stale) return;
             pending.delete(site);
@@ -226,7 +252,10 @@ export function createTaskDrain({
             nextRetryWaitMs = nextRetryWaitMs == null ? decision.waitMs : Math.min(nextRetryWaitMs, decision.waitMs);
           }
         }
-        if (requeued > 0) continue;
+        if (requeued > 0) {
+          invalidateBacklog();
+          continue;
+        }
       }
       if (!active.size) {
         if (recovery) await recovery;
@@ -251,6 +280,7 @@ export function createTaskDrain({
   const runTasks = () => {
     blockedBy.clear();
     waitingForPort.clear();
+    invalidateBacklog();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {
       try {

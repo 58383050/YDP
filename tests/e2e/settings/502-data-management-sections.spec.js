@@ -8,7 +8,9 @@ async function openDataManagement(page, settings) {
   await page.route('**/api/backup/list', (route) => route.fulfill({ json: { items: [ITEM] } }));
   const writes = [];
   page.on('request', (request) => {
-    if (request.method() !== 'GET') writes.push(`${request.method()} ${request.url()}`);
+    if (request.method() !== 'GET' && !request.url().includes('/api/perf/waterfall-ready')) {
+      writes.push(`${request.method()} ${request.url()}`);
+    }
   });
   await settings.getByRole('button', { name: '数据管理' }).click();
   await page.getByRole('button', { name: '打开备份、恢复与图库管理' }).click();

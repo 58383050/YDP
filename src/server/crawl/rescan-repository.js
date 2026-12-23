@@ -3,8 +3,77 @@
 import { withTransaction } from '../db.js';
 
 const ACTIVE_TASK_STATES = "('queued', 'running', 'yielding')";
+const NO_ACTIVE_INCREMENTAL = (alias) => `NOT EXISTS (
+  SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
+  WHERE t.artist_id = ${alias}.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental'
+)`;
+const DEFAULT_CLAIM_PAGE_SIZE = 24;
 
 export function createRescanRepository({ db, one, all, run }) {
+  const bucketSql = (selected) => `SELECT q.id, q.artist_id, q.status, q.origin_round_id, q.created_at, q.updated_at
+    FROM rescan_queue q
+    WHERE q.status = 'queued' AND q.id > ?
+      AND q.artist_id ${selected ? 'IN' : 'NOT IN'} artist_selection
+      AND ${NO_ACTIVE_INCREMENTAL('q')}
+    ORDER BY q.id LIMIT ?`;
+  const selectedBucketSql = bucketSql(true);
+  const unselectedBucketSql = bucketSql(false);
+  const artistSql = `SELECT q.id, q.artist_id, q.status, q.origin_round_id, q.created_at, q.updated_at
+    FROM rescan_queue q
+    WHERE q.status = 'queued' AND q.artist_id = ?
+      AND ${NO_ACTIVE_INCREMENTAL('q')}
+    ORDER BY q.id`;
+  const claimRowSql = `UPDATE rescan_queue SET status = 'running', updated_at = ?
+    WHERE id = ? AND status = 'queued' AND ${NO_ACTIVE_INCREMENTAL('rescan_queue')}`;
+
+  function tryClaimRow(id, now) {
+    const changed = run(claimRowSql, now, id);
+    return changed.changes ? one('SELECT * FROM rescan_queue WHERE id = ?', id) ?? null : null;
+  }
+
+  function scanPage(cursor, eligible, now, pageSize) {
+    cursor.bucket ??= 1;
+    cursor.afterId ??= 0;
+    cursor.hasMore = false;
+    let remaining = pageSize;
+
+    if (cursor.bucket === 1) {
+      const page = all(selectedBucketSql, cursor.afterId, remaining);
+      for (const candidate of page) {
+        cursor.afterId = candidate.id;
+        if (cursor.skipIds?.has(candidate.id)) continue;
+        if (eligible(candidate)) {
+          const claimed = tryClaimRow(candidate.id, now);
+          if (claimed) return claimed;
+        }
+      }
+      if (page.length === remaining) {
+        cursor.hasMore = true;
+        return null;
+      }
+      if (cursor.onlySelected) return null;
+      cursor.bucket = 0;
+      cursor.afterId = cursor.unselectedAfterId ?? 0;
+      remaining -= page.length;
+      if (remaining <= 0) {
+        cursor.hasMore = true;
+        return null;
+      }
+    }
+
+    const page = all(unselectedBucketSql, cursor.afterId, remaining);
+    for (const candidate of page) {
+      cursor.afterId = candidate.id;
+      cursor.unselectedAfterId = candidate.id;
+      if (eligible(candidate)) {
+        const claimed = tryClaimRow(candidate.id, now);
+        if (claimed) return claimed;
+      }
+    }
+    if (page.length === remaining) cursor.hasMore = true;
+    return null;
+  }
+
   return {
     recordRescanExecution(rescanId, roundId) {
       run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
@@ -33,35 +102,27 @@ export function createRescanRepository({ db, one, all, run }) {
       });
     },
 
-    claimNextRescan(artistId, { eligible = null, now = Date.now() } = {}) {
-      return withTransaction(db, () => {
-        const artist = artistId == null ? [] : [artistId];
-        const baseSql = `SELECT id, artist_id, status, origin_round_id, created_at, updated_at FROM (
-          SELECT id, artist_id, status, origin_round_id, created_at, updated_at
-          FROM rescan_queue WHERE status = 'queued'
-          ${artist.length ? 'AND artist_id = ?' : ''}
-          ORDER BY artist_id IN artist_selection DESC, id LIMIT -1
-        ) q WHERE NOT EXISTS (SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
-          WHERE t.artist_id = q.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental')`;
-        let chosen = null;
-        if (!eligible) {
-          chosen = one(`${baseSql} LIMIT 1`, ...artist) ?? null;
-        } else {
-          for (const candidate of all(baseSql, ...artist)) {
-            if (eligible(candidate)) {
-              chosen = candidate;
-              break;
-            }
-          }
+    // 候选扫描与 eligible 回调在事务外分页执行，仅对命中的单行执行原子条件 UPDATE，
+    // 避免大队列扫描长时间持有 BEGIN IMMEDIATE 写锁并支持按页让出事件循环。
+    claimNextRescan(artistId, { eligible = null, now = Date.now(), cursor = null, pageSize = DEFAULT_CLAIM_PAGE_SIZE } = {}) {
+      if (artistId != null) {
+        for (const candidate of all(artistSql, artistId)) {
+          if (eligible && !eligible(candidate)) continue;
+          const claimed = tryClaimRow(candidate.id, now);
+          if (claimed) return claimed;
         }
-        if (!chosen) return null;
-        const changed = run(
-          "UPDATE rescan_queue SET status = 'running', updated_at = ? WHERE id = ? AND status = 'queued'",
-          now, chosen.id,
-        );
-        if (!changed.changes) return null;
-        return this.getRescan(chosen.id);
-      });
+        return null;
+      }
+      if (!eligible) {
+        const chosen = one(selectedBucketSql, 0, 1) ?? one(unselectedBucketSql, 0, 1) ?? null;
+        return chosen ? tryClaimRow(chosen.id, now) : null;
+      }
+      if (cursor) return scanPage(cursor, eligible, now, pageSize);
+      const localCursor = { bucket: 1, afterId: 0, unselectedAfterId: 0, hasMore: false };
+      for (;;) {
+        const claimed = scanPage(localCursor, eligible, now, pageSize);
+        if (claimed || !localCursor.hasMore) return claimed;
+      }
     },
 
     getRescan(id) {

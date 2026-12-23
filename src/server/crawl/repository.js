@@ -177,7 +177,7 @@ export function createCrawlRepository(db) {
     listTasksByStatus(statuses, { excludeRescans = false } = {}) {
       const marks = statuses.map(() => '?').join(', ');
       const filter = excludeRescans
-        ? "AND NOT EXISTS (SELECT 1 FROM crawl_round r WHERE r.id = crawl_task.round_id AND r.kind = 'full-rescan') AND round_id NOT IN (SELECT round_id FROM rescan_execution_round)"
+        ? "AND NOT EXISTS (SELECT 1 FROM crawl_round r WHERE r.id = crawl_task.round_id AND r.kind = 'full-rescan') AND NOT EXISTS (SELECT 1 FROM rescan_execution_round rer WHERE rer.round_id = crawl_task.round_id)"
         : '';
       return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ${filter} ORDER BY id`, ...statuses);
     },
