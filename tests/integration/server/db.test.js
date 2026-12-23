@@ -39,6 +39,8 @@ const EXPECTED_TABLES = [
   'artist_name',
   // 新站点入流已阅高水位（052_new_site_release；唯一写者 waterfall/new-site-ack.js）
   'artist_new_site_ack',
+  // 539（055_artist_profile_external_link）：artist_profile 建表外部站点链接持久表；唯一写者 identity/profile-external-links.js
+  'artist_profile_external_link',
   'artist_selection',
   'binding_candidate',
   // B04（015_crawl_participation）：批次参与身份（M5；唯一写者 crawl/repository.js）

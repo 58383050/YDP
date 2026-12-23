@@ -1,4 +1,5 @@
 import { createProfileTags } from './profile-tags.js';
+import { createProfileExternalLinks } from './profile-external-links.js';
 import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
 import { withTransaction } from '../db.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
@@ -79,22 +80,26 @@ function ensureTables(db) {
     CREATE INDEX IF NOT EXISTS profile_lookup ON artist_profile_key(kind,lookup,site,generation,uid);`);
 }
 
+export { createProfileExternalLinks };
+
 export function createProfilePages(db) {
   ensureTables(db);
+  const externalLinks = createProfileExternalLinks(db);
   db.exec('CREATE TABLE IF NOT EXISTS artist_profile_page (site TEXT, uid TEXT, refreshed INTEGER, PRIMARY KEY(site,uid))');
   const stamp = db.prepare('INSERT OR REPLACE INTO artist_profile_page VALUES (?,?,?)');
   const fresh = db.prepare('SELECT refreshed FROM artist_profile_page WHERE site=? AND uid=?');
   const remove = db.prepare('DELETE FROM artist_profile_key WHERE site=? AND generation=0 AND uid=?');
-  const insert = db.prepare('INSERT INTO artist_profile_key VALUES (?,0,?,?,?,?)');
+  const insert = db.prepare('INSERT OR IGNORE INTO artist_profile_key VALUES (?,0,?,?,?,?)');
   const links = db.prepare('SELECT lookup,raw FROM artist_profile_key WHERE site=? AND generation=0 AND uid=?');
   return {
     read(site, uid) {
       if (fresh.get(site, uid)?.refreshed >= freshnessCutoff()) return links.all(site, uid);
     },
-    save(site, uid, urls) {
+    save(site, uid, urls, name = '') {
       withTransaction(db, () => {
         remove.run(site, uid);
         for (const key of keysOf({ urls })) insert.run(site, uid, ...key);
+        externalLinks.saveRecord(site, uid, name, { urls });
         stamp.run(site, uid, Date.now());
       });
     },
@@ -103,6 +108,7 @@ export function createProfilePages(db) {
 
 function openIndex(db) {
   ensureTables(db);
+  const externalLinks = createProfileExternalLinks(db);
   const state = db.prepare('SELECT * FROM artist_profile_sync WHERE site=?');
   const profile = db.prepare('INSERT OR IGNORE INTO artist_profile VALUES (?,?,?,?)');
   const insert = db.prepare('INSERT OR IGNORE INTO artist_profile_key VALUES (?,?,?,?,?,?)');
@@ -173,10 +179,12 @@ function openIndex(db) {
         const added = withTransaction(db, () => {
           let fresh = 0;
           for (const row of rows) {
-            const id = [site, generation + 1, String(row.alias_id || row.id)];
+            const uid = String(row.alias_id || row.id);
+            const id = [site, generation + 1, uid];
             if (row.is_deleted) continue;
             if (!row.alias_id) fresh += profile.run(...id, row.name).changes;
             for (const key of keysOf(row)) fresh += insert.run(...id, ...key).changes;
+            externalLinks.saveRecord(site, uid, row.alias_id ? '' : row.name, row);
           }
           if (!tags && !done && !fresh) return false;
           tags?.commit(candidate);

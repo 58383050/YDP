@@ -6,7 +6,7 @@ import { createPriorityResolver } from '../platform/priority.js';
 import { firstPartyOrigin } from '../platform/firstparty.js';
 import { createSourceNames } from './source-names.js';
 import { createCandidateReads, REVIEW_READY } from './candidate-reads.js';
-import { createProfileCache, createProfilePages } from './profile-cache.js';
+import { createProfileCache, createProfilePages, createProfileExternalLinks } from './profile-cache.js';
 import { createFetchScopeRepository } from './fetch-scope.js';
 import { createIdentityEvents } from './identity-events.js';
 
@@ -50,6 +50,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     classifiedSources: priority.classifiedSources,
     profiles: createProfileCache(db),
     profilePages: createProfilePages(db),
+    profileExternalLinks: createProfileExternalLinks(db),
     ...createFetchScopeRepository(db, onFetchScopeAdded),
     ...events,
     getCandidate,

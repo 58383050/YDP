@@ -130,9 +130,18 @@ export function recordUrlsOf(raw) {
     });
 }
 
+function inactiveStringUrlsOf(raw) {
+  if (typeof raw !== 'string') return [];
+  const tokens = raw.split(/,\s*(?=-?https?:\/\/)|\s+/i).filter(token => /^-\s*https?:\/\//i.test(token));
+  return recordUrlsOf(tokens.map(token => token.replace(/^-\s*/, '')));
+}
+
 export function artistRecordUrls(row) {
   const entries = Array.isArray(row.urls) ? row.urls : recordUrlsOf(row.urls);
-  const inactive = new Set(recordUrlsOf(entries.filter(entry => entry?.is_active === false)));
+  const inactive = new Set([
+    ...recordUrlsOf(entries.filter(entry => entry?.is_active === false)),
+    ...inactiveStringUrlsOf(row.url_string),
+  ]);
   const urls = new Set([...recordUrlsOf(entries), ...recordUrlsOf(row.url_string)]);
   return { urls: [...urls].filter(url => !inactive.has(url)), ...(inactive.size && { inactiveUrls: [...inactive] }) };
 }

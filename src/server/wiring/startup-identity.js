@@ -158,7 +158,7 @@ export function discoverPendingArtists({
       }));
       if (result.ok && result.recordId) {
         const inactive = (result.inactiveUrls ?? []).map(url => ({ url, is_active: false }));
-        identityRepo.profilePages.save(platform, String(result.recordId), [...result.urls, ...result.wikiUrls, ...inactive]);
+        identityRepo.profilePages.save(platform, String(result.recordId), [...result.urls, ...result.wikiUrls, ...inactive], name);
       }
       const outcomes = [result.outcome, result.wikiOutcome, result.pageOutcome]
         .filter((outcome) => typeof outcome === 'string' && outcome !== 'ok');
@@ -185,7 +185,7 @@ export function discoverPendingArtists({
     });
     if (shouldRetry('P', result, outcome)) return { ok: false, retry: true };
     if (!result?.ok) return { ok: false, retry: false };
-    identityRepo.profilePages.save('P', uid, result.user.urls ?? []);
+    identityRepo.profilePages.save('P', uid, result.user.urls ?? [], result.user.name ?? '');
     return {
       ok: true,
       retry: false,

@@ -30,9 +30,10 @@ export function createGalleryBooruClient(origin, gallery) {
   async function fetchArtist(name, { egress, profile = false } = {}) {
     const result = await fetchPosts({ tags: name, egress });
     if (!result.ok) return result;
-    const work = result.works.find(item => item.artistTag === name && !/\s/.test(name))
-      ?? (!profile && result.works.find(item => item.tagTypes[name] === 'artist'));
-    const artist = work ? { id: name, name, urls: work.artistTag === name ? [work.originUrl, profileLink(work.originUrl)] : [] } : null;
+    const own = !/\s/.test(name) ? result.works.filter(item => item.artistTag === name) : [];
+    const work = own[0] ?? (!profile && result.works.find(item => item.tagTypes[name] === 'artist'));
+    const urls = [...new Set(own.flatMap(item => [item.originUrl, profileLink(item.originUrl)]).filter(Boolean))];
+    const artist = work ? { id: name, name, urls } : null;
     return { ok: true, artist };
   }
 
