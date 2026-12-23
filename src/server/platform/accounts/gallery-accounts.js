@@ -12,6 +12,14 @@ async function checkSession(query) {
   return state;
 }
 
+function twitterUserId(auth) {
+  const raw = auth?.cookies?.twid;
+  if (typeof raw !== 'string') return null;
+  let value = raw;
+  try { value = decodeURIComponent(raw); } catch { return null; }
+  return value.match(/^u=(\d+)$/)?.[1] ?? null;
+}
+
 export function createGalleryAccounts(db, key, probe = checkSession) {
   const repo = createAccountRepository(db);
   const select = `SELECT a.id, a.platform, a.account_uid AS accountUid, a.status,
@@ -49,17 +57,36 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       .run(note, platform, port, platform, accountUid).changes > 0;
   }
 
+  function findDuplicateTwitter(twid, accountUid) {
+    const rows = db.prepare(`SELECT a.id, a.account_uid AS accountUid, c.cipher, c.iv
+      FROM gallery_account_health g
+      JOIN platform_account a ON a.id=g.account_id
+      JOIN platform_credential c ON c.account_id=a.id
+      WHERE a.platform='TWITTER' ORDER BY a.id`).all();
+    for (const row of rows) {
+      if (row.accountUid === accountUid) continue;
+      let stored;
+      try { stored = JSON.parse(decryptCredential(key, row)); } catch { continue; }
+      if (twitterUserId(stored) === twid) return row;
+    }
+    return null;
+  }
+
   function save({ platform, accountUid, credential } = {}) {
     const auth = galleryCredential(platform, accountUid, credential);
     accountUid = auth['user-id'] ?? accountUid;
+    const twid = platform === 'TWITTER' ? twitterUserId(auth) : null;
     const sealed = encryptCredential(key, JSON.stringify(auth));
     return withTransaction(db, () => {
       const now = Date.now();
-      const id = repo.upsertAccount({ platform, accountUid, platformUsername: accountUid, now });
+      const duplicate = twid ? findDuplicateTwitter(twid, accountUid) : null;
+      const id = duplicate
+        ? (db.prepare("UPDATE platform_account SET status='active' WHERE id=?").run(duplicate.id), duplicate.id)
+        : repo.upsertAccount({ platform, accountUid, platformUsername: accountUid, now });
       repo.saveCredential(id, { ...sealed, now });
       db.prepare(`INSERT INTO gallery_account_health(account_id) VALUES (?)
         ON CONFLICT(account_id) DO UPDATE SET login_state='unknown', checked_at=NULL`).run(id);
-      return { id };
+      return duplicate ? { id, accountUid: duplicate.accountUid, deduplicated: true } : { id };
     });
   }
 

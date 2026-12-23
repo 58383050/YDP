@@ -286,14 +286,14 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
 }
 
 // 542：解绑后按同一重算函数处理原画师；不触碰任何本地文件。
-export function unbindAccount(repo, accountId) {
+export function unbindAccount(repo, accountId, { recordRemoval = true, keepId } = {}) {
   return repo.transaction(() => {
     const account = repo.getAccount(accountId);
     if (!account) return { removed: false, artistId: null };
     repo.deleteAccount(accountId);
-    syncBoundName(repo, account.artist_id, account.platform);
+    syncBoundName(repo, account.artist_id, account.platform, keepId);
     const remaining = rebalanceArtist(repo, account.artist_id);
-    repo.recordBindingRemoval(accountId, account.artist_id, account.platform);
+    if (recordRemoval) repo.recordBindingRemoval(accountId, account.artist_id, account.platform);
     return {
       removed: true,
       artistId: account.artist_id,

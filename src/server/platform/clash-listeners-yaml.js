@@ -12,6 +12,116 @@ const SOURCE_PROXY_GROUPS = Object.freeze({
   Y: port => `YANDE-${port}`,
 });
 
+export function groupNameForPort(source, port) {
+  const custom = SOURCE_PROXY_GROUPS[source]?.(port);
+  if (custom) return custom;
+  const tag = String(source ?? '').toUpperCase().replace(/[^A-Z0-9_-]+/g, '') || 'PORT';
+  return `${tag}-${port}`;
+}
+
+export function extractProviderTemplate(text) {
+  const clean = stripBom(String(text ?? ''));
+  const jsonDoc = tryParseJsonConfig(clean);
+  if (jsonDoc) {
+    const groups = Array.isArray(jsonDoc['proxy-groups']) ? jsonDoc['proxy-groups'] : [];
+    const px = groups.find(g => /^PX-\d+$/.test(g?.name) && Array.isArray(g?.use) && g.use.length > 0);
+    if (px) return { use: [...px.use], ...(px['exclude-filter'] ? { excludeFilter: px['exclude-filter'] } : {}) };
+    const providerNames = Object.keys(jsonDoc['proxy-providers'] ?? {});
+    return providerNames.length ? { use: providerNames } : null;
+  }
+  const lines = clean.split(/\r?\n/);
+  const groupSection = findTopLevelSection(lines, 'proxy-groups');
+  if (groupSection) {
+    const items = [];
+    let current = null;
+    let baseIndent = null;
+    for (let i = groupSection.start + 1; i < groupSection.end; i += 1) {
+      const line = lines[i];
+      if (!line.trim() || /^\s*#/.test(line)) continue;
+      const m = ITEM_INDENT_RE.exec(line);
+      if (m && (baseIndent == null || m[1].length <= baseIndent.length)) {
+        baseIndent = m[1];
+        current = [line];
+        items.push(current);
+      } else if (current) {
+        current.push(line);
+      }
+    }
+    for (const item of items) {
+      const isPx = item.some(line => /^[ \t]*(?:-[ \t]+)?name:[ \t]*['"]?PX-\d+['"]?[ \t]*$/.test(line));
+      if (!isPx) continue;
+      const useIdx = item.findIndex(line => /^[ \t]*(?:-[ \t]+)?use:[ \t]*$/.test(line));
+      if (useIdx < 0) continue;
+      const use = [];
+      for (let i = useIdx + 1; i < item.length; i += 1) {
+        const m = /^[ \t]*-[ \t]+([\w-]+)[ \t]*$/.exec(item[i]);
+        if (!m) break;
+        use.push(m[1]);
+      }
+      if (!use.length) continue;
+      const filterLine = item.find(line => /^[ \t]*(?:-[ \t]+)?exclude-filter:[ \t]*/.test(line));
+      const excludeFilter = filterLine?.replace(/^[ \t]*(?:-[ \t]+)?exclude-filter:[ \t]*/, '').trim();
+      return { use, ...(excludeFilter ? { excludeFilter } : {}) };
+    }
+  }
+  const provSection = findTopLevelSection(lines, 'proxy-providers');
+  if (!provSection) return null;
+  const use = [];
+  for (let i = provSection.start + 1; i < provSection.end; i += 1) {
+    const m = /^  ([\w-]+):[ \t]*$/.exec(lines[i]);
+    if (m) use.push(m[1]);
+  }
+  return use.length ? { use } : null;
+}
+
+export function mergeProxyGroupsConfig(text, missingGroups, template) {
+  if (!Array.isArray(missingGroups) || missingGroups.length === 0 || !template?.use?.length) return text;
+  const hasBom = text.startsWith('\uFEFF');
+  const clean = hasBom ? text.slice(1) : text;
+  const jsonDoc = tryParseJsonConfig(clean);
+  if (jsonDoc) {
+    const existing = Array.isArray(jsonDoc['proxy-groups']) ? jsonDoc['proxy-groups'] : [];
+    const existingNames = new Set(existing.map(g => g?.name));
+    const added = missingGroups.filter(name => !existingNames.has(name)).map(name => ({
+      name,
+      type: 'select',
+      use: template.use,
+      ...(template.excludeFilter ? { 'exclude-filter': template.excludeFilter } : {}),
+    }));
+    if (!added.length) return text;
+    return (hasBom ? '\uFEFF' : '') + JSON.stringify({ ...jsonDoc, 'proxy-groups': [...existing, ...added] }, null, 2);
+  }
+  const eol = detectEol(clean);
+  const lines = clean.split(/\r?\n/);
+  const existingNames = collectNamesFromSection(lines, 'proxy-groups');
+  const toAdd = missingGroups.filter(name => !existingNames.has(name));
+  if (!toAdd.length) return text;
+  const section = findTopLevelSection(lines, 'proxy-groups');
+  const formatGroup = (name, itemIndent) => {
+    const f = `${itemIndent}  `;
+    const out = [];
+    if (template.excludeFilter) out.push(`${itemIndent}- exclude-filter: ${template.excludeFilter}`, `${f}name: ${name}`);
+    else out.push(`${itemIndent}- name: ${name}`);
+    out.push(`${f}type: select`, `${f}use:`, ...template.use.map(p => `${f}- ${p}`));
+    return out;
+  };
+  if (!section) {
+    const block = toAdd.flatMap(name => formatGroup(name, ''));
+    const hasTrailing = lines.length > 0 && lines.at(-1) === '';
+    lines.splice(hasTrailing ? lines.length - 1 : lines.length, 0, 'proxy-groups:', ...block);
+    return (hasBom ? '\uFEFF' : '') + lines.join(eol);
+  }
+  let itemIndent = '';
+  for (let i = section.start + 1; i < section.end; i += 1) {
+    const match = ITEM_INDENT_RE.exec(lines[i]);
+    if (match) { itemIndent = match[1]; break; }
+  }
+  let insertAt = section.end;
+  while (insertAt > section.start + 1 && lines[insertAt - 1].trim() === '') insertAt -= 1;
+  lines.splice(insertAt, 0, ...toAdd.flatMap(name => formatGroup(name, itemIndent)));
+  return (hasBom ? '\uFEFF' : '') + lines.join(eol);
+}
+
 const TOP_LEVEL_PORT_KEY_SET = new Set(TOP_LEVEL_PORT_KEYS);
 const TOP_LEVEL_KEY_RE = /^[A-Za-z0-9_-]+:/;
 const LISTENER_PORT_LINE_RE = /^[ \t]*(?:-[ \t]+)?port:[ \t]*([^\r\n#]*)/;

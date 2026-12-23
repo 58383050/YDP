@@ -48,6 +48,15 @@ function matches(index, accounts, names, eligible) {
   return unique();
 }
 
+function isFalsifiedFolderCandidate(index, item, owner) {
+  if (!owner || item.status !== 'pending'
+    || !item.evidence.some(fact => fact.kind === 'folder_name')
+    || item.evidence.some(fact => !['folder_name', 'catalog_tag'].includes(fact.kind))) return false;
+  const owners = index.links({ site: item.platform, uid: item.account_uid })
+    .filter(link => link.lookup?.startsWith('P:'));
+  return owners.length > 0 && !owners.some(link => link.lookup === 'P:' + owner.account_uid);
+}
+
 function discoverProfiles(index, repo, library, artistId, works) {
   const accounts = repo.listAccounts(artistId);
   const active = accounts.filter(row => row.status === 'active'
@@ -58,21 +67,23 @@ function discoverProfiles(index, repo, library, artistId, works) {
   const valid = names.filter(row => !row.is_falsified).map(row => row.name);
   const existing = repo.listArtistCandidates(artistId);
   const owner = active.find(account => account.platform === 'P');
+  let changed = false;
+  if (owner) {
+    for (const item of existing) {
+      if (!isFalsifiedFolderCandidate(index, item, owner)) continue;
+      repo.setCandidateStatus(item.id, 'denied');
+      repo.addEvent('candidate_denied', `binding_candidate:${item.id}`, 'profile_pixiv_conflict');
+      item.status = 'denied';
+      changed = true;
+    }
+  }
   function eligible({ site, uid, name }) {
     if (works.has(site) || rejected.has(name) || accounts.some(account => account.platform === site)) return;
-    const prior = existing.filter(item => {
-      if (item.platform !== site) return false;
-      if (!owner || item.status !== 'pending' || item.account_uid === uid
-        || !item.evidence.some(fact => fact.kind === 'folder_name')
-        || item.evidence.some(fact => !['folder_name', 'catalog_tag'].includes(fact.kind))) return true;
-      const owners = index.links({ site, uid: item.account_uid }).filter(link => link.lookup?.startsWith('P:'));
-      return !owners.length || owners.some(link => link.lookup === 'P:' + owner.account_uid);
-    });
+    const prior = existing.filter(item => item.platform === site);
     if (prior.some(item => item.status === 'pending' ? item.account_uid !== uid : item.account_uid === uid)
       || repo.listAccountsByPlatformUid(site, uid).length || repo.hasBindingRemoval(artistId, site)) return;
     return prior;
   }
-  let changed = false;
   for (const row of matches(index, active, valid, eligible)) {
     if (row.site === 'Y' && row.name && active.some(account => account.platform === 'Y' && account.account_uid === row.uid)) {
       const sources = repo.currentSourceNames(artistId);

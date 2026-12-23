@@ -298,7 +298,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     capacity: source => usable(source).length,
     pixiv: () => usable('P'),
     original: () => list('P').filter(port => defaults('P').includes(port)),
-    owner: ip => owner('P', ip),
+    owner: (ip, source = 'P', exceptPort) => owner(source, ip, exceptPort),
     status: port => lanes.get(port)?.state,
     node: port => lanes.get(port)?.nodeRef ?? null,
     exit(port) {

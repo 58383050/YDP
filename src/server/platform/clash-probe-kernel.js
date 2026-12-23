@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { clashController } from './clash-node.js';
+import { extractListenerProxies } from './clash-listeners-yaml.js';
 import { LIMITS } from './limits.js';
 
 async function binary() {
@@ -26,16 +27,44 @@ async function localPort(requested = 0) {
 
 // Clash Verge's generated block YAML. Copy only local provider caches and routing overrides.
 // Never load the live configuration into a second core (TUN, subscription refresh, controller).
-async function localProviders({ directory, text }, work) {
+async function localProviders({ directory, text }, work, ports = LIMITS.PORT_CANDIDATES.slice(1)) {
   const lines = text.split(/\r?\n/);
   const providers = new Set();
   const result = ['proxy-providers:'];
-  for (const port of LIMITS.PORT_CANDIDATES.slice(1)) {
-    const start = lines.indexOf('- name: PX-' + port);
-    if (start < 0) continue;
-    const use = lines.indexOf('  use:', start);
-    if (use < 0 || lines.slice(start + 1, use).some(line => /^\S/.test(line))) continue;
-    for (let i = use + 1; /^  - [\w-]+$/.test(lines[i]); i++) providers.add(lines[i].slice(4));
+  const listenerProxies = extractListenerProxies(text);
+  const targetNames = new Set(ports.map(port => listenerProxies.get(port) ?? ('PX-' + port)));
+  const groupsStart = lines.findIndex(line => /^proxy-groups:\s*$/.test(line));
+  if (groupsStart >= 0) {
+    const groupItems = [];
+    let current = null;
+    let itemPrefix = null;
+    for (let i = groupsStart + 1; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line.trim() || /^\s*#/.test(line)) continue;
+      if (/^[^\s-]/.test(line)) break;
+      const itemMatch = /^(\s*)- /.exec(line);
+      if (itemMatch && (itemPrefix == null || itemMatch[1].length <= itemPrefix.length)) {
+        itemPrefix = itemMatch[1];
+        current = [line];
+        groupItems.push(current);
+      } else if (current) {
+        current.push(line);
+      }
+    }
+    for (const item of groupItems) {
+      const hasTarget = item.some(line => {
+        const m = /^\s*(?:-\s+)?name:\s*['"]?([^'"#\r\n]+?)['"]?\s*$/.exec(line);
+        return m && targetNames.has(m[1]);
+      });
+      if (!hasTarget) continue;
+      const useIdx = item.findIndex(line => /^\s*(?:-\s+)?use:\s*$/.test(line));
+      if (useIdx < 0) continue;
+      for (let i = useIdx + 1; i < item.length; i++) {
+        const m = /^\s*-\s+([\w-]+)\s*$/.exec(item[i]);
+        if (!m) break;
+        providers.add(m[1]);
+      }
+    }
   }
   for (const id of providers) {
     const start = lines.indexOf('  ' + id + ':');
@@ -77,11 +106,11 @@ export async function withProbeKernel(runtime, run, { port: businessPort, signal
   const work = await mkdtemp(path.join(tmpdir(), 'r275-pixiv-'));
   let child, closed;
   try {
-    const { yaml, use } = await localProviders(runtime, work);
+    const ports = businessPort ? [businessPort] : LIMITS.PORT_CANDIDATES.slice(1);
+    const { yaml, use } = await localProviders(runtime, work, ports);
     const address = '127.0.0.1:' + await localPort();
     const secret = randomUUID();
     const lanes = [];
-    const ports = businessPort ? [businessPort] : LIMITS.PORT_CANDIDATES.slice(1);
     for (const port of ports) lanes.push({ port, listener: await localPort(businessPort) });
     const listeners = lanes.map(({ port, listener }) => ({
       name: 'probe-' + port, type: 'mixed', listen: '127.0.0.1', port: listener, proxy: 'PX-' + port,

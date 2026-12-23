@@ -93,7 +93,20 @@ export function nodeAlias(leaf) {
   return `node-${createHash('sha256').update(leaf).digest('hex').slice(0, 16)}`;
 }
 
+const LIVE_PORT_GROUP_RE = /^([A-Z][A-Z0-9]*)-(\d+)$/;
+
 export function clashController(controller, secret, ports = LIMITS.PORT_CANDIDATES, listenerProxies = null) {
+  const discovered = new Map();
+  const groupName = port => listenerProxies?.get(port) ?? discovered.get(port) ?? `PX-${port}`;
+  function indexLiveGroups(proxies = {}) {
+    for (const [name, proxy] of Object.entries(proxies)) {
+      if (proxy?.type !== 'Selector') continue;
+      const match = LIVE_PORT_GROUP_RE.exec(name);
+      if (!match) continue;
+      const port = Number(match[2]);
+      if (port >= 1 && port <= 65535 && !listenerProxies?.has(port)) discovered.set(port, name);
+    }
+  }
   return {
     async providersReady(ids) {
       const { data } = await getControllerJson(controller, '/providers/proxies', secret, AbortSignal.timeout(4000));
@@ -106,14 +119,16 @@ export function clashController(controller, secret, ports = LIMITS.PORT_CANDIDAT
         return response;
       });
       if (!data) throw Error('controller_access_denied');
-      return new Map(ports.map(port => [port, data.proxies[`PX-${port}`]]));
+      indexLiveGroups(data.proxies);
+      const allPorts = [...new Set([...ports, ...discovered.keys()])];
+      return new Map(allPorts.map(port => [port, data.proxies[groupName(port)]]));
     },
     async select(port, name) {
-      const result = await getControllerJson(controller, `/proxies/PX-${port}`, secret, AbortSignal.timeout(4000), name);
+      const result = await getControllerJson(controller, `/proxies/${encodeURIComponent(groupName(port))}`, secret, AbortSignal.timeout(4000), name);
       if (result.status !== 204) throw new Error('Clash selection failed');
     },
     async readNode(port) {
-      const leaf = await resolveLeaf(controller, port, secret, listenerProxies?.get(port));
+      const leaf = await resolveLeaf(controller, port, secret, listenerProxies?.get(port) ?? discovered.get(port));
       return leaf == null ? null : nodeAlias(leaf);
     },
     async reloadConfig({ path: configPath = '', payload = '' } = {}, externalSignal) {
@@ -143,7 +158,8 @@ export async function clashRuntime({ runtimeFile = process.env.R275_CLASH_RUNTIM
       !['127.0.0.1', 'localhost', '[::1]'].includes(controller.hostname) ||
       controller.username || controller.password) return null;
   const listenerProxies = extractListenerProxies(text);
-  return { controller: clashController(controller, settings.secret, LIMITS.PORT_CANDIDATES, listenerProxies), text, directory: path.dirname(runtimeFile) };
+  const allPorts = [...new Set([...LIMITS.PORT_CANDIDATES, ...listenerProxies.keys()])];
+  return { controller: clashController(controller, settings.secret, allPorts, listenerProxies), text, directory: path.dirname(runtimeFile) };
 }
 
 export async function retryClashRead(read) {

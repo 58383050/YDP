@@ -7,7 +7,7 @@ import { readCredits } from './work-artist.js';
 import { creditIndex } from './coop-credits.js';
 import { resolveNamedArtist } from './input-resolve.js';
 import { queueCandidate } from './binding.js';
-import { importCircle, importCredit, retainedAccount } from './split-candidate.js';
+import { detachCatalogAccount, hasProfile, importCircle, importCredit, retainedAccount } from './split-candidate.js';
 
 function boundCandidate(person, tag) {
   return { platform: person.platform, accountUid: person.account_uid, displayName: tag, evidence: person.bindingEvidence };
@@ -101,6 +101,7 @@ export function createCreditImport(options) {
     const classified = repo.classifiedSources();
     const known = [];
     const missing = [];
+    let incomplete = false;
     for (const file of library.repo.listFiles(artistId)) {
       if (!file.present) continue;
       const work = parseFileWork(path.basename(file.rel_path));
@@ -109,7 +110,10 @@ export function createCreditImport(options) {
       const facts = record && metadata.tagFactsOf(record.work_id, { withSource: true });
       if (classified.has(facts?.source) && facts.tags.length && Object.keys(facts.types).length) {
         known.push({ file, work, facts, source: facts.source });
-      } else if (read && classified.has(work.source)) missing.push({ file, work, source: work.source });
+      } else if (classified.has(work.source)) {
+        if (read) missing.push({ file, work, source: work.source });
+        else incomplete = true;
+      }
     }
     // 缓存与现场核实必须同轮仲裁，避免看不到另一半的原档署名或 UID 冲突。
     if (!isCurrent()) return false;
@@ -117,11 +121,14 @@ export function createCreditImport(options) {
       const observed = await read({ source, id: work.sourcePid, relPath: file.rel_path, contentKey: file.contentKey });
       if (!isCurrent()) return false;
       if (observed.credits) known.push({ file, work, source, facts: observed.credits, observed });
+      else incomplete = true;
     }
-    return known.length > 0 && splitBatch(artistId, folder, known, isCurrent);
+    const hasExtraCatalog = !incomplete && repo.listAccounts(artistId).some(row => classified.has(row.platform)
+      && row.status === 'active' && retainedAccount(repo, library, row));
+    return (known.length > 0 || hasExtraCatalog) && splitBatch(artistId, folder, known, isCurrent, incomplete);
   }
 
-  async function splitBatch(artistId, folder, files, isCurrent) {
+  async function splitBatch(artistId, folder, files, isCurrent, incomplete = false) {
     const creditsOf = creditIndex(repo);
     const groups = new Map();
     const homeTags = new Map();
@@ -182,6 +189,25 @@ export function createCreditImport(options) {
       if (!resolved || leads.some(row => row.account_uid !== resolved.accountUid)) continue;
       commit(resolved, matches, splitFrom);
       changed = true;
+    }
+    if (!incomplete && isCurrent() && library.repo.getFolder(artistId)?.rel_path === folder) {
+      const classified = repo.classifiedSources();
+      for (const row of repo.listAccounts(artistId)) {
+        if (!classified.has(row.platform) || row.status !== 'active') continue;
+        if (!hasProfile(db, row.platform, row.account_uid)) continue;
+        const splitFrom = retainedAccount(repo, library, row, homeTags.get(row.platform));
+        if (!splitFrom) continue;
+        if (disputed.has(row.platform + ':' + (row.catalogTag || row.display_name))
+          || disputed.has(row.platform + ':' + (splitFrom.catalogTag || splitFrom.display_name))) continue;
+        if (row.binding_origin === 'manual') {
+          requestSplit(row, splitFrom, []);
+          continue;
+        }
+        if (detachCatalogAccount(options, row, splitFrom)) {
+          publish({ kind: 'identity' });
+          changed = true;
+        }
+      }
     }
     return changed;
   }

@@ -159,7 +159,12 @@ function standardName(verdicts, identityRepo, artistId) {
   return folderChoice(snapshot);
 }
 
+export const RENAME_CHECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
 export function createStartupArtistRename({
+  db,
+  now = Date.now,
+  renameCheckTtlMs = RENAME_CHECK_TTL_MS,
   identityRepo,
   library,
   resolveNames,
@@ -168,6 +173,11 @@ export function createStartupArtistRename({
   markUnavailable,
   logger = () => {},
 }) {
+  const readCheck = db?.prepare('SELECT checked_at FROM artist_rename_check WHERE artist_id = ?');
+  const writeCheck = db?.prepare(
+    'INSERT INTO artist_rename_check (artist_id, checked_at) VALUES (?, ?) '
+    + 'ON CONFLICT(artist_id) DO UPDATE SET checked_at = excluded.checked_at',
+  );
   const enqueue = createSiteQueue(1, identityRepo.listSelection);
   const lookup = input => enqueue(input.source, () => resolveNames(input), input.artistId);
   const check = exists && (input => enqueue(input.platform, () => exists(input), input.artistId));
@@ -239,8 +249,14 @@ export function createStartupArtistRename({
     const summary = { renamed: 0, skipped: [] };
     async function processFolder(folder) {
       const artistId = folder.artist_id;
+      const checkedAt = readCheck?.get(artistId)?.checked_at;
+      if (checkedAt != null && now() - checkedAt < renameCheckTtlMs) {
+        return { artistId, from: folder.rel_path, reason: 'cached' };
+      }
       try {
-        return await renameOne(artistId, folder.rel_path);
+        const outcome = await renameOne(artistId, folder.rel_path);
+        if (outcome.renamed || outcome.reason === 'unchanged') writeCheck?.run(artistId, now());
+        return outcome;
       } catch (err) {
         return { artistId, from: folder.rel_path, reason: err?.message ?? 'rename_failed' };
       }
@@ -252,7 +268,7 @@ export function createStartupArtistRename({
     }
     for (const outcome of await Promise.all(jobs)) {
       if (outcome.renamed) summary.renamed += 1;
-      else if (outcome.reason !== 'unchanged') summary.skipped.push(outcome);
+      else if (outcome.reason !== 'unchanged' && outcome.reason !== 'cached') summary.skipped.push(outcome);
     }
     for (const skip of summary.skipped) logger(`artist rename skipped: ${skip.artistId} ${skip.reason}`);
     return summary;

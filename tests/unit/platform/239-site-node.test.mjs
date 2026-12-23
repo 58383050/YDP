@@ -59,3 +59,72 @@ test('239 new P reuses the latest full pool scan and rechecks the assigned liste
     ready(ip) { assert.equal(ip, '8.8.4.4'); stop.abort(); return true; } });
   assert.deepEqual(calls.slice(-2), [18766,18766]);
 });
+
+test('generic ensureListener path auto-switches node on duplicate exit IP for any site', async () => {
+  const used = new Set(['35.213.31.42']);
+  const names = ['dup-node', 'alt-node'];
+  let now = 'dup-node';
+  const controller = {
+    groups: async () => new Map([[8389, { type: 'Selector', all: names, now }]]),
+    select: async (port, name) => { assert.equal(port, 8389); now = name; },
+  };
+  const stop = new AbortController();
+  const launch = createSiteLauncher({
+    origin: () => 'https://yande.re',
+    echoUrl: 'https://echo.example',
+    ensureListener: async () => true,
+    runtimeOf: async () => ({ controller }),
+    readNode: async () => now,
+    scan: async all => all.map(name => ({ name, delay: 100, ip: name === 'dup-node' ? '35.213.31.42' : '1.2.3.4' })),
+    probe: async url => ({ ok: true, status: 200, headers: {}, body: url.includes('echo') ? (now === 'dup-node' ? '35.213.31.42' : '1.2.3.4') : 'ok' }),
+  });
+  let selectedIp = null;
+  let selectedNode = null;
+  await launch({
+    source: 'Y',
+    port: 8389,
+    signal: stop.signal,
+    reserved: () => [],
+    occupied: ip => used.has(ip),
+    ready(ip, node) {
+      if (used.has(ip)) return false;
+      used.add(ip);
+      selectedIp = ip;
+      selectedNode = node;
+      stop.abort();
+      return true;
+    },
+  });
+  assert.equal(now, 'alt-node');
+  assert.equal(selectedNode, 'alt-node');
+  assert.equal(selectedIp, '1.2.3.4');
+});
+
+test('generic ensureListener red case rejects with no_unique_exit when all candidate nodes collide', async () => {
+  const used = new Set(['35.213.31.42']);
+  const names = ['node-a', 'node-b'];
+  let now = 'node-a';
+  const controller = {
+    groups: async () => new Map([[8390, { type: 'Selector', all: names, now }]]),
+    select: async (port, name) => { now = name; },
+  };
+  const stop = new AbortController();
+  const launch = createSiteLauncher({
+    origin: () => 'https://generic.example',
+    echoUrl: 'https://echo.example',
+    ensureListener: async () => true,
+    runtimeOf: async () => ({ controller }),
+    readNode: async () => now,
+    scan: async all => all.map(name => ({ name, delay: 100, ip: '35.213.31.42' })),
+    probe: async url => ({ ok: true, status: 200, headers: {}, body: url.includes('echo') ? '35.213.31.42' : 'ok' }),
+  });
+  await assert.rejects(() => launch({
+    source: 'G',
+    port: 8390,
+    signal: stop.signal,
+    reserved: () => [],
+    occupied: ip => used.has(ip),
+    ready: ip => !used.has(ip),
+  }), { message: 'no_unique_exit' });
+});
+

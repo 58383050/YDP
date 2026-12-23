@@ -25,3 +25,18 @@ test('1098 persist encrypted, replace, pause, verify, resume and delete', async 
   assert.equal(db.prepare('SELECT count(*) AS n FROM platform_credential').get().n, 0);
 });
 
+test('1098 TWITTER deduplicates by twid across different labels and keeps distinct twid separate', async context => {
+  const { pool } = await fixture(context);
+  const first = pool.save({ platform: 'TWITTER', accountUid: 'alice_handle', credential: 'auth_token=tok1; twid=u%3D123456' });
+  const dup = pool.save({ platform: 'TWITTER', accountUid: 'alice@example.com', credential: 'auth_token=tok2; twid=u=123456' });
+  assert.equal(dup.id, first.id);
+  assert.equal(dup.accountUid, 'alice_handle');
+  assert.equal(dup.deduplicated, true);
+  assert.equal(pool.list().length, 1);
+  assert.equal(pool.list()[0].accountUid, 'alice_handle');
+  const other = pool.save({ platform: 'TWITTER', accountUid: 'bob@example.com', credential: 'auth_token=tok3; twid=u%3D999999' });
+  assert.notEqual(other.id, first.id);
+  assert.equal(other.deduplicated, undefined);
+  assert.equal(pool.list().length, 2);
+});
+

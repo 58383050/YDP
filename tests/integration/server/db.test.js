@@ -41,6 +41,7 @@ const EXPECTED_TABLES = [
   'artist_new_site_ack',
   // 539（055_artist_profile_external_link）：artist_profile 建表外部站点链接持久表；唯一写者 identity/profile-external-links.js
   'artist_profile_external_link',
+  'artist_rename_check',
   'artist_selection',
   'binding_candidate',
   // B04（015_crawl_participation）：批次参与身份（M5；唯一写者 crawl/repository.js）

@@ -7,6 +7,7 @@ import { confirmArtistAbsence } from '../identity/artist-existence.js';
 import { orderExistencePorts } from '../platform/port-existence.js';
 
 export function startArtistRenameAtStartup({
+  db,
   identityRepo,
   library,
   clients,
@@ -70,6 +71,7 @@ export function startArtistRenameAtStartup({
     }
   };
   const job = createStartupArtistRename({
+    db,
     identityRepo,
     library,
     resolveNames: resolveNamesForJob,

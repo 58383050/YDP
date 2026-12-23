@@ -55,6 +55,7 @@ export function createStartupArtistRenameWiring({
     listWorks: (artistId) => attributionRepo.listAttributionsByMainArtist(artistId),
   }).mark;
   return startArtistRenameAtStartup({
+    db,
     identityRepo,
     library,
     clients: clientFor,

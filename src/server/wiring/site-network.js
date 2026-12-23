@@ -35,6 +35,8 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   const nodeCooldown = createNodeCooldown();
   const nodeExitStore = createNodeExitStore({ db });
   const readNode = createClashNodeReader();
+  const PAUSE_ONLY_FAILOVER_SOURCES = new Set(['BILIBILI']);
+  const failovers = new Map();
   let pixivFailover;
   const platformPool = createPortPool({
     recorder,
@@ -46,14 +48,40 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   });
   const preferNodes = createPixivPreference(config.platformBaseUrl, { samples, cooldown: nodeCooldown, nodeExitStore });
   const clashSync = createClashListenerSync({ db });
+  function getFailover(source) {
+    if (source === 'P') return pixivFailover;
+    if (PAUSE_ONLY_FAILOVER_SOURCES.has(source)) return null;
+    if (!failovers.has(source)) {
+      const origin = access.platformClient(source)?.origin;
+      if (!origin) return null;
+      failovers.set(source, createNodeFailover({
+        scope: source,
+        targetUrl: new URL('/favicon.ico', origin).href,
+        echoUrl,
+        cooldown: nodeCooldown,
+        nodeExitStore,
+        samples,
+        pool: { exitOwner: (ip, exceptPort) => sitePorts.owner(ip, source, exceptPort) },
+        fixedPorts: () => [],
+        onNodeRecovered: () => wake?.(),
+      }));
+    }
+    return failovers.get(source);
+  }
   const sitePorts = createSitePorts({
     db, pool: platformPool, wake, qualify, credentials: port => platformLogin.portCredentials(port),
     syncListeners: signal => clashSync.sync({ signal }),
-    onRateLimited: ({ source, exitKey, retryAfter, retryAfterMs, cooldownUntil }) => {
+    onRateLimited: ({ source, port, exitKey, retryAfter, retryAfterMs, cooldownUntil }) => {
+      if (PAUSE_ONLY_FAILOVER_SOURCES.has(source)) return;
       if (exitKey) nodeCooldown.markCooling({ scope: source, ip: exitKey, retryAfter, retryAfterMs, cooldownUntil });
+      if (source !== 'P' && port > 0) {
+        getFailover(source)?.handleRateLimit({ port, exitKey, retryAfter, retryAfterMs, cooldownUntil }).catch(console.error);
+      }
     },
     onDispose: () => {
       pixivFailover?.dispose();
+      for (const failover of failovers.values()) failover.dispose();
+      failovers.clear();
       nodeCooldown.dispose();
     },
     unbind(port) {

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { requireCandidate } from './account-guard.js';
-import { autoAssociate, catalogConflict, createArtistFromIdentification, denyCandidate, LOCAL_WORK_EVIDENCE, writeBinding } from './binding.js';
+import { autoAssociate, catalogConflict, createArtistFromIdentification, denyCandidate, LOCAL_WORK_EVIDENCE, unbindAccount, writeBinding } from './binding.js';
 import { creditIndex } from './coop-credits.js';
 import { createSocietyOwner } from './societies.js';
 import { readCredits } from './work-artist.js';
@@ -23,6 +23,83 @@ export function retainedAccount(repo, library, person, homeTag) {
   const verified = home.catalogTag || home.binding_origin === 'manual' || home.display_name === homeTag
     || home.bindingEvidence.some(item => item.kind === 'folder_name' && item.name === folder);
   return verified ? home : null;
+}
+
+function profileGeneration(db, site) {
+  if (!db) return null;
+  try {
+    const row = db.prepare('SELECT generation FROM artist_profile_sync WHERE site=?').get(site);
+    return row ? (row.generation > 0 ? row.generation : 1) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasProfile(db, site, uid) {
+  const gen = profileGeneration(db, site);
+  if (gen == null) return false;
+  return Boolean(db.prepare('SELECT 1 FROM artist_profile WHERE site=? AND generation=? AND uid=?').get(site, gen, uid));
+}
+
+function profileLinkKeys(db, repo, site, uid) {
+  const keys = new Set();
+  const gen = profileGeneration(db, site);
+  if (gen != null) {
+    const rows = db.prepare(`SELECT lookup FROM artist_profile_key
+      WHERE site=? AND generation=? AND uid=? AND kind='url' AND lookup IS NOT NULL`).all(site, gen, uid);
+    for (const { lookup } of rows) keys.add(lookup.toLowerCase());
+  }
+  for (const { lookup } of repo.profilePages?.read(site, uid) ?? []) {
+    if (lookup) keys.add(lookup.toLowerCase());
+  }
+  return keys;
+}
+
+const LINK_EVIDENCE = new Set(['cross_link', 'homepage_link']);
+
+function reconcileSplitFirstParty({ db, repo }, oldArtistId, movedAccount, targetArtistId) {
+  const movedKeys = profileLinkKeys(db, repo, movedAccount.platform, movedAccount.account_uid);
+  if (!movedKeys.size) return false;
+  const classified = repo.classifiedSources();
+  const remaining = repo.listAccounts(oldArtistId).filter(row => row.status === 'active');
+  const keptKeys = new Set();
+  for (const row of remaining) {
+    if (row.id === movedAccount.id || (row.platform !== 'P' && !classified.has(row.platform))) continue;
+    for (const key of profileLinkKeys(db, repo, row.platform, row.account_uid)) keptKeys.add(key);
+  }
+  let changed = false;
+  for (const row of remaining) {
+    if (classified.has(row.platform) || row.binding_origin !== 'auto') continue;
+    if (!row.bindingEvidence.length || !row.bindingEvidence.every(e => LINK_EVIDENCE.has(e.kind))) continue;
+    const key = (row.platform + ':' + row.account_uid).toLowerCase();
+    if (!movedKeys.has(key) || keptKeys.has(key)) continue;
+    if (targetArtistId != null) {
+      writeBinding(repo, {
+        artistId: targetArtistId, platform: row.platform, accountUid: row.account_uid,
+        displayName: row.display_name, evidence: row.bindingEvidence, origin: 'auto', splitFrom: movedAccount,
+      });
+    } else {
+      unbindAccount(repo, row.id, { recordRemoval: false });
+    }
+    changed = true;
+  }
+  return changed;
+}
+
+export function detachCatalogAccount(options, account, splitFrom) {
+  const { repo } = options;
+  return repo.transaction(() => {
+    const current = repo.getAccount(account.id);
+    if (!current || current.artist_id !== splitFrom.artist_id || current.status !== 'active') return false;
+    unbindAccount(repo, current.id, { recordRemoval: false, keepId: splitFrom.id });
+    reconcileSplitFirstParty(options, splitFrom.artist_id, current, null);
+    for (const row of repo.listArtistCandidates(splitFrom.artist_id)) {
+      if (row.platform === current.platform && row.account_uid === current.account_uid && row.status === 'pending') {
+        repo.setCandidateStatus(row.id, 'denied');
+      }
+    }
+    return true;
+  });
 }
 
 async function creditedFiles({ db, repo, library, platformClient }, candidate) {
@@ -133,6 +210,7 @@ export function importCredit(options, candidate, matches, splitFrom) {
       throw catalogConflict(repo, folderId, platform, accountUid) ?? folderConflict(folder, folderId);
     }
     const artistId = result.account.artist_id;
+    if (splitFrom) reconcileSplitFirstParty(options, splitFrom.artist_id, result.account, artistId);
     const moving = matches.filter(({ file }) => file.artist_id !== artistId);
     if (moving.length || !library.repo.getFolder(artistId)) {
       transfer(options, assign, artistId, repo.currentName(artistId) ?? displayName, moving);

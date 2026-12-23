@@ -47,6 +47,12 @@ function uniqueProfile(links) {
   return clues.length === 1 && clues[0].kind === 'account' ? clues[0] : null;
 }
 
+function conflictsBoundPixiv(links, boundPixiv) {
+  if (!boundPixiv.size || links.retry) return false;
+  const pixivAccounts = pixivClues([...links.urls, ...links.wikiUrls]).filter(c => c.kind === 'account');
+  return pixivAccounts.length > 0 && !pixivAccounts.some(c => boundPixiv.has(c.uid));
+}
+
 async function formerRecord({ repo, artistId, platform, name, readLinks, isCurrent, isDenied }) {
   const matches = new Map();
   for (const row of repo.listNames(artistId)) {
@@ -75,6 +81,7 @@ export async function folderBatches({
   if (!name) return { batches, retry };
   if (!works.size) return emptyFolderMatch({ repo, artistId, name, readLinks, verifyPixivAccount, isCurrent });
   const accounts = repo.listAccounts(artistId);
+  const boundPixiv = new Set(accounts.filter(a => a.platform === 'P' && a.status === 'active').map(a => a.account_uid));
   const denied = repo.listArtistCandidates(artistId).filter(c => c.status === 'denied');
   const anchors = new Map();
   for (const { all } of works.values()) {
@@ -96,6 +103,7 @@ export async function folderBatches({
       return former.batch;
     }
     if (!isCurrent() || !links.recordId || isDenied(links.recordId) || candidates.some(c => c.accountUid === links.recordId)) return;
+    if (conflictsBoundPixiv(links, boundPixiv)) return;
     const profile = !links.retry && !batch?.retry && !candidates.length ? uniqueProfile(links) : null;
     const folder = { artistId, platform, accountUid: links.recordId, displayName: name,
       evidence: [{ kind: 'catalog_tag', tag: name }, { kind: 'folder_name', name }] };

@@ -1,7 +1,13 @@
 import net from 'node:net';
 import { setTimeout as delay } from 'node:timers/promises';
 import { clashRuntime } from './clash-node.js';
-import { findMissingListenerEntries, mergeListenersConfig } from './clash-listeners-yaml.js';
+import {
+  extractProviderTemplate,
+  findMissingListenerEntries,
+  groupNameForPort,
+  mergeListenersConfig,
+  mergeProxyGroupsConfig,
+} from './clash-listeners-yaml.js';
 
 function probeLoopbackPort(port, timeoutMs = 250) {
   return new Promise(resolve => {
@@ -63,7 +69,18 @@ export function createClashListenerSync({
 
     if (signal?.aborted) return { ok: false, synced: false, added: [], reason: 'aborted' };
 
-    const payload = mergeListenersConfig(runtime.text, missing);
+    const template = extractProviderTemplate(runtime.text);
+    const missingGroups = [];
+    const enriched = missing.map(item => {
+      if (item.proxy || !template) return item;
+      const source = enabledPorts.find(row => row.port === item.port)?.source ?? '';
+      if (!source || item.port === 7897) return item;
+      const proxy = groupNameForPort(source, item.port);
+      missingGroups.push(proxy);
+      return { ...item, proxy };
+    });
+    const withGroups = missingGroups.length ? mergeProxyGroupsConfig(runtime.text, missingGroups, template) : runtime.text;
+    const payload = mergeListenersConfig(withGroups, enriched);
     try {
       await runtime.controller.reloadConfig({ path: '', payload }, signal);
       return { ok: true, synced: true, added: unlistening.map(item => item.port) };

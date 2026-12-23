@@ -1,6 +1,6 @@
 import { clashRuntime, nodeAlias } from './clash-node.js';
 import { withProbeKernel } from './clash-probe-kernel.js';
-import { measure, scanPixivPool, recentMeasurements } from './pixiv-node-probe.js';
+import { measure, measureActiveNodes, scanPixivPool, recentMeasurements } from './pixiv-node-probe.js';
 import { preferPixivNodes } from './pixiv-node-ranking.js';
 import { parseExitIp } from './exit-ip.js';
 import { httpGet } from './http-get.js';
@@ -17,13 +17,48 @@ export function createSiteLauncher({ origin, echoUrl, samples = new Map(), coold
       : undefined;
     const cache = nodeExitStore?.asNameCache(nodeAlias);
     const options = { probe, echoUrl, targetUrl: new URL('/favicon.ico', origin(source)).href, cache, isCooling, onRateLimited };
+    async function assignUniqueOnListener() {
+      const runtime = await runtimeOf().catch(() => null);
+      if (!runtime?.controller) throw Error('no_unique_exit');
+      const liveOptions = { ...options, controller: runtime.controller, targets: [port], signal };
+      const plan = await preferPixivNodes({
+        controller: runtime.controller,
+        targets: [port],
+        isCurrent: () => !signal.aborted,
+        occupied,
+        isCooling,
+        scan: (names, initial) => recentMeasurements(samples, options.targetUrl, names, async () => {
+          const active = await measureActiveNodes(initial, liveOptions);
+          const measured = new Set(active.map(item => item.name));
+          const remaining = names.filter(name => !measured.has(name));
+          if (!remaining.length || signal.aborted) return active;
+          try {
+            const other = await scan(remaining, options, runtime);
+            return [...active, ...other];
+          } catch {
+            return active;
+          }
+        }),
+        async verify(target, expected) {
+          if (signal.aborted) return false;
+          const actual = await measure(expected.name, target, options);
+          if (signal.aborted || !actual || actual.ip !== expected.ip || occupied(actual.ip)) return false;
+          const after = readNode ? await readNode(target) : null;
+          if (signal.aborted) return false;
+          if (after) nodeExitStore?.save(after, actual.ip);
+          return ready(actual.ip, after);
+        },
+      });
+      if (signal.aborted) return;
+      if (!plan?.has(port)) throw Error('no_unique_exit');
+    }
     if (ensureListener && await ensureListener(port, signal)) {
       signal.throwIfAborted();
       const before = readNode ? await readNode(port) : null;
       if (signal.aborted) return;
       const persisted = before && !isRetry ? nodeExitStore?.get(before) ?? null : null;
       if (persisted) {
-        if (!ready(persisted, before)) throw Error('no_unique_exit');
+        if (!ready(persisted, before)) await assignUniqueOnListener();
         if (signal.aborted) return;
         await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
         return;
@@ -39,7 +74,7 @@ export function createSiteLauncher({ origin, echoUrl, samples = new Map(), coold
         throw Error('no_unique_exit');
       }
       if (after) nodeExitStore?.save(after, ip);
-      if (!ready(ip, after)) throw Error('no_unique_exit');
+      if (!ready(ip, after)) await assignUniqueOnListener();
       if (signal.aborted) return;
       await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
       return;
