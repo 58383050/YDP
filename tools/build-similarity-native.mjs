@@ -1,29 +1,62 @@
 // Windows x64, stock rustc with its bundled LLD. Build off-tree, publish only a tested module.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const native = fileURLToPath(new URL('../src/server/similarity/native/', import.meta.url));
+const rustc = process.env.R275_RUSTC || 'rustc';
+const targets = new Set(process.argv.slice(2));
 const stage = mkdtempSync(join(tmpdir(), 'r275-native-'));
-const output = join(stage, 'pair.node');
-try {
-  execFileSync('rustc', [
-    '--target', 'x86_64-pc-windows-msvc', '--crate-type', 'cdylib', 'pair.rs',
+
+function publish(srcPath, destPath) {
+  if (existsSync(destPath) && readFileSync(srcPath).equals(readFileSync(destPath))) return;
+  copyFileSync(srcPath, destPath);
+}
+
+function compile(src, out, extra = []) {
+  execFileSync(rustc, [
+    '--target', 'x86_64-pc-windows-msvc', '--crate-type', 'cdylib', src,
     '-C', 'panic=abort', '-C', 'opt-level=3', '-C', 'linker=rust-lld',
     '-C', 'lto=fat', '-C', 'codegen-units=1',
     '-C', 'link-arg=/NOENTRY', '-C', 'link-arg=/NODEFAULTLIB',
     '-C', 'link-arg=/timestamp:0', '-C', 'link-arg=/debug:none',
-    '-o', output,
+    ...extra,
+    '-o', out,
   ], { cwd: native, stdio: 'inherit' });
-  execFileSync(process.execPath, ['-e', `
-    const compare = require(process.argv[1]);
-    const white = Buffer.alloc(2072, 255);
-    const values = compare(white, white, new Uint32Array(4));
-    require('node:assert/strict').deepEqual([...values], [1024 * 255 ** 2, 0, 0, 0]);
-  `, output], { stdio: 'inherit' });
-  copyFileSync(output, join(native, 'pair.node'));
+  if (statSync(out).size > 20000) throw new Error(`${src} output exceeds 20KB`);
+}
+
+try {
+  if (targets.size === 0 || targets.has('pair')) {
+    const pairOut = join(stage, 'pair.node');
+    compile('pair.rs', pairOut);
+    execFileSync(process.execPath, ['-e', `
+      const compare = require(process.argv[1]);
+      const white = Buffer.alloc(2072, 255);
+      const values = compare(white, white, new Uint32Array(4));
+      require('node:assert/strict').deepEqual([...values], [1024 * 255 ** 2, 0, 0, 0]);
+    `, pairOut], { stdio: 'inherit' });
+    publish(pairOut, join(native, 'pair.node'));
+  }
+
+  if (targets.size === 0 || targets.has('gate')) {
+    const gateOut = join(stage, 'gate.node');
+    compile('gate.rs', gateOut, ['--edition', '2021']);
+    execFileSync(process.execPath, ['-e', `
+      const assert = require('node:assert/strict');
+      const gate = require(process.argv[1]);
+      const ew = new Float64Array([10, 20]), ep = new Uint32Array([0, 1]);
+      const nw = new Float64Array([30]), np = new Uint32Array([0]), ord = new Uint32Array([0]);
+      const bits = new Uint32Array(1);
+      gate.initSelf(ew, ep, nw, np, bits);
+      gate.markPairs(ew, ep, nw, np, new Float64Array([30]), new Uint32Array([0]), new Float64Array([10]), new Uint32Array([0]), bits);
+      assert.deepEqual([...gate.findIncomplete(bits, ord, 2, 1, 0)], [0]);
+      assert.deepEqual([...gate.firstMissing(bits, 2, 1)], [0, 1]);
+    `, gateOut], { stdio: 'inherit' });
+    publish(gateOut, join(native, 'gate.node'));
+  }
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

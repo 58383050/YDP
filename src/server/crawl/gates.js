@@ -37,37 +37,77 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
     // 翻转发布集合。前置（637/CLOSING-27）：只有已 markScanComplete 的画师候选才在
     // gate_pending；未扫完的画师作品仍是 candidate，任何回执都不入流。失败项不入流、
     // 继续自动重试；同一画师仍有失败残留时，本批 released 行如实落 partial_released。
-    applySimilarity(roundId) {
+    applySimilarity(roundId, settleContext = null) {
       // 同轮按来源和作品唯一。成功后移出本次集合，后续回执不会重复发布。
       const keyOf = (source, workId) => `${source}:${workId}`;
       const pending = new Map(repository.listWorksByState(roundId, ['gate_pending'])
         .map(work => [keyOf(work.source, work.work_id), work]));
+      if (pending.size === 0) {
+        return { released: [], pending: repository.countPendingWorks(roundId) };
+      }
       const released = [];
-      const receipts = repository.listLatestPairReceipts();
-      const okKeys = new Set(receipts.filter(r => r.similarityOk).map(r => keyOf(r.source, r.workId)));
+      const receipts = settleContext?.receipts ?? repository.listLatestPairReceipts();
+      const okKeys = settleContext?.okKeys
+        ?? new Set(receipts.filter(r => r.similarityOk).map(r => keyOf(r.source, r.workId)));
+      if (settleContext && !settleContext.receipts) {
+        settleContext.receipts = receipts;
+        settleContext.okKeys = okKeys;
+      }
       // #83/#84/#85 硬约束：新站点(initial_site=1)必须等该画师该站点完全抓完(无429/未完页/first_full_done=0/candidate)
       // 且全部新站作品均通过与该画师已有全部图的相似度检索后，才统一原子释放/计入新站图。
+      // 仅针对本轮实际存在 similarityOk 待释放新站作品的 (artistId, source) 分组做门控核验，避免无关画师跨轮重复全扫。
       const blockedNewSite = new Set();
-      const newSitePending = [...pending.values()].filter(work => work.initial_site === 1);
-      if (newSitePending.length > 0) {
-        for (const row of repository.listIncompleteNewSiteSources?.() ?? []) {
-          blockedNewSite.add(`${row.artist_id}:${row.source}`);
+      const releasableNewGroups = new Set();
+      const releasableArtists = new Set();
+      for (const work of pending.values()) {
+        if (work.initial_site !== 1) continue;
+        if (!okKeys.has(keyOf(work.source, work.work_id))) continue;
+        releasableNewGroups.add(`${work.artist_id}:${work.source}`);
+        releasableArtists.add(work.artist_id);
+      }
+      if (releasableNewGroups.size > 0) {
+        const incompleteSources = settleContext?.incompleteNewSiteSources
+          ?? new Set((repository.listIncompleteNewSiteSources?.() ?? []).map((row) => `${row.artist_id}:${row.source}`));
+        if (settleContext && !settleContext.incompleteNewSiteSources) {
+          settleContext.incompleteNewSiteSources = incompleteSources;
         }
-        const allPendingNew = repository.listPendingNewSiteWorks?.() ?? newSitePending;
+        for (const groupKey of releasableNewGroups) {
+          if (incompleteSources.has(groupKey)) blockedNewSite.add(groupKey);
+        }
         const byArtistSource = new Map();
-        for (const row of allPendingNew) {
-          const groupKey = `${row.artist_id}:${row.source}`;
-          if (row.release_state !== 'gate_pending' || !okKeys.has(keyOf(row.source, row.work_id))) {
-            blockedNewSite.add(groupKey);
-            continue;
+        const hasPendingRepo = typeof repository.listPendingNewSiteWorks === 'function';
+        for (const artistId of releasableArtists) {
+          let artistHasUnblockedGroup = false;
+          for (const groupKey of releasableNewGroups) {
+            if (groupKey.startsWith(`${artistId}:`) && !blockedNewSite.has(groupKey)) {
+              artistHasUnblockedGroup = true;
+              break;
+            }
           }
-          if (!byArtistSource.has(groupKey)) byArtistSource.set(groupKey, []);
-          byArtistSource.get(groupKey).push(row);
+          if (!artistHasUnblockedGroup) continue;
+          const artistPendingNew = hasPendingRepo
+            ? repository.listPendingNewSiteWorks(artistId)
+            : [...pending.values()].filter((w) => w.initial_site === 1 && w.artist_id === artistId);
+          for (const row of artistPendingNew) {
+            const groupKey = `${row.artist_id}:${row.source}`;
+            if (!releasableNewGroups.has(groupKey) || blockedNewSite.has(groupKey)) continue;
+            if (row.release_state !== 'gate_pending' || !okKeys.has(keyOf(row.source, row.work_id))) {
+              blockedNewSite.add(groupKey);
+              byArtistSource.delete(groupKey);
+              continue;
+            }
+            if (!byArtistSource.has(groupKey)) byArtistSource.set(groupKey, []);
+            byArtistSource.get(groupKey).push(row);
+          }
         }
         if (typeof verifyNewSiteWorks === 'function') {
           for (const [groupKey, groupWorks] of byArtistSource) {
             if (blockedNewSite.has(groupKey)) continue;
-            const incomplete = verifyNewSiteWorks({ artistId: groupWorks[0].artist_id, works: groupWorks });
+            const incomplete = verifyNewSiteWorks({
+              artistId: groupWorks[0].artist_id,
+              works: groupWorks,
+              stopAtFirst: true,
+            });
             if (incomplete && incomplete.size > 0) blockedNewSite.add(groupKey);
           }
         }

@@ -88,8 +88,9 @@ export function createPublishing({ repository, gates, rounds, isImportPending, a
   // 入流与关轮：可结算轮统一兑现相似度回执（637/638），导入期间同样暂停。
   function settle() {
     whenAllowed(() => {
+      const settleContext = {};
       for (const round of repository.listPublishableRounds()) {
-        stage('save', () => gates.applySimilarity(round.id));
+        stage('save', () => gates.applySimilarity(round.id, settleContext));
         stage('save', () => rounds.closeIfIdle(round.id));
       }
     });

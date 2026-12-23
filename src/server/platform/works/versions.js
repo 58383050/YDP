@@ -56,9 +56,8 @@ export function createVersions(db) {
     return result.lastInsertRowid;
   }
 
-  // 该作品全部页事实行（含 row id）；页身份与本地文件选择分属不同问题，共用本投影。
-  function versionRows(workId) {
-    const rows = listByWork(workId).map(versionFacts);
+  function resolveVersionRows(rawRows) {
+    const rows = rawRows.map(versionFacts);
     const pending = rows.filter(row => row.pageKey == null && (row.source === 'Y' || row.source === 'D'));
     if (pending.length < 2) return rows;
     const posts = Map.groupBy(pending, row => `${row.source}-${row.sourcePid}`);
@@ -71,6 +70,36 @@ export function createVersions(db) {
       }
     }
     return rows;
+  }
+
+  // 该作品全部页事实行（含 row id）；页身份与本地文件选择分属不同问题，共用本投影。
+  function versionRows(workId) {
+    return resolveVersionRows(listByWork(workId));
+  }
+
+  // 批量按 workId 读取页事实行，复用同一 resolveVersionRows 唯一权威推导规则，避免 N+1 查询。
+  function versionRowsByWorkIds(workIds) {
+    const unique = [...new Set(workIds)];
+    const grouped = new Map();
+    const CHUNK = 500;
+    for (let offset = 0; offset < unique.length; offset += CHUNK) {
+      const slice = unique.slice(offset, offset + CHUNK);
+      const marks = slice.map(() => '?').join(', ');
+      const raw = db.prepare(`SELECT * FROM work_version WHERE work_id IN (${marks}) ORDER BY work_id, id`).all(...slice);
+      for (const row of raw) {
+        let bucket = grouped.get(row.work_id);
+        if (!bucket) {
+          bucket = [];
+          grouped.set(row.work_id, bucket);
+        }
+        bucket.push(row);
+      }
+    }
+    const result = new Map();
+    for (const id of unique) {
+      result.set(id, resolveVersionRows(grouped.get(id) ?? []));
+    }
+    return result;
   }
 
   // 下载请求开始时的版本快照：异步选源期间新版本准入不改变这次响应的身份。
@@ -140,6 +169,6 @@ export function createVersions(db) {
 
   return {
     listByWork, listBySource, insertVersion, getVersion, pixivWorksOf,
-    versionRows, versionIdOfResponse, versionIdBefore, versionIdOfContent,
+    versionRows, versionRowsByWorkIds, versionIdOfResponse, versionIdBefore, versionIdOfContent,
   };
 }
