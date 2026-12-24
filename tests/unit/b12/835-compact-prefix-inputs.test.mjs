@@ -138,14 +138,15 @@ test('640/835 来源管理首次绑定默认勾选，取消勾选后绑定及重
   assert.deepEqual(repo.listSelection(), [artist.id]);
   repo.setSelection(artist.id, false);
   const secondResponse = await bind('502');
-  assert.equal(secondResponse.status, 409);
-  assert.equal((await secondResponse.json()).error,
-    '一个画师文件夹仅支持绑定一条类danbooru建表结果');
+  assert.equal(secondResponse.status, 200);
+  const second = (await secondResponse.json()).account;
+  assert.equal(second.account_uid, '502');
   assert.deepEqual(repo.listSelection(), []);
-  assert.deepEqual(repo.listAccounts(artist.id).map((row) => row.account_uid), ['501']);
+  assert.deepEqual(repo.listAccounts(artist.id).map((row) => row.account_uid).sort(), ['501', '502']);
   assert.equal(repo.getArtist(artist.id).status, 'confirmed');
 
   assert.equal((await fetch(`${base}/api/accounts/${first.id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`${base}/api/accounts/${second.id}`, { method: 'DELETE' })).status, 200);
   assert.equal(repo.getArtist(artist.id).status, 'pending_identity');
   await search.submit('yid777');
   assert.deepEqual(repo.listArtists().map((row) => row.id), [artist.id]);

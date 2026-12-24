@@ -1,5 +1,5 @@
 // 第6阶段性能基线（B03）：站点调度与限流的可复现基准用例。
-// 覆盖裁决 16 之外的调度主线：G 每口独立 400 ms 口窗、R34 全站共享 1000 ms 起始时钟、
+// 覆盖裁决 16 之外的调度主线：G 每口独立 400 ms 口窗、R34 每口独立 1000 ms 口窗、
 // 多口不互阻、共口各自限流；封面/预览/详情/下载优先级与 visible>imminent>rest 由
 // tests/unit/platform/port-pool-dispatch.test.js、tests/integration/cover/746-*.test.js、
 // tests/integration/preview/95-*.test.mjs 已验证，本文件不重复同一事实。
@@ -10,6 +10,7 @@ import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createSitePorts } from '../../../src/server/platform/site-ports.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { requestInterval } from '../../../src/server/platform/request-interval.js';
+import { requestClock } from '../../../src/server/platform/request-lanes.js';
 
 function setup(context) {
   const db = openDatabase(':memory:');
@@ -27,26 +28,30 @@ function readyPort(ports, lanes, source, port, ip) {
   lanes.get(port)?.ready(ip);
 }
 
-test('phase6 R34 全站共享起始时钟，空闲第二口不得绕过 1000 ms', async context => {
+test('phase6 R34 每口独立 1000 ms 口窗，两 R34 口同批同时起发且冷却互不阻塞', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 5000 });
   const { ports, lanes } = setup(context);
   readyPort(ports, lanes, 'R34', 7897, '9.9.9.9');
   readyPort(ports, lanes, 'R34', 8000, '9.9.9.8');
-  const hold = Promise.withResolvers();
   const started = [];
-  const first = ports.run('R34', () => hold.promise, { tier: 'background' });
-  const second = ports.run('R34', route => {
+  const jobs = Array.from({ length: 2 }, () => ports.run('R34', route => {
     started.push([route.port, Date.now()]);
     return { status: 200 };
-  }, { tier: 'background' });
-  context.mock.timers.tick(999);
-  await Promise.resolve();
-  assert.deepEqual(started, [], '第二口在同站全局时钟未满前不得起发');
-  context.mock.timers.tick(1);
-  await Promise.resolve();
-  assert.deepEqual(started, [[8000, 6000]], '满 1000 ms 后第二口才起发，且复用空闲口');
-  hold.resolve({ status: 200 });
-  await Promise.all([first, second]);
+  }, { tier: 'background' }));
+  await Promise.all(jobs);
+  assert.deepEqual(started.map(([port]) => port), [7897, 8000], '同批两口各自独立口窗，不得串行');
+  assert.deepEqual(started.map(([, at]) => at), [5000, 5000]);
+
+  const laneA = requestClock({ platform: 'R34', proxy: 'http://127.0.0.1:7897' });
+  const laneB = requestClock({ platform: 'R34', proxy: 'http://127.0.0.1:8500' });
+  assert.notEqual(laneA, laneB, '不同代理端口的 R34 时钟应独立');
+  const wA = laneA.worker();
+  const wB = laneB.worker();
+  await wA.permit();
+  await wB.permit();
+  assert.equal(await wA.lookup('shared_tag_phase6'), null);
+  wA.finish('artist');
+  assert.equal(await wB.lookup('shared_tag_phase6'), 'artist', '不同口仍共享 tag 分类缓存');
 });
 
 test('phase6 G 每口独立 400 ms 口窗，两 G 口同批同时起发', async context => {

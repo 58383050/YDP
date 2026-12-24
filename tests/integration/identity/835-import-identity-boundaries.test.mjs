@@ -34,20 +34,19 @@ test('835 538 选中检索结果期间同一账号已由自动发现写入，人
   assert.equal(autoAssociate(repo, { ...candidate, artistId }).reason, 'manual_binding_exists');
 });
 
-test('551 835 同站第二账号导入被拒保留人工归属、勾选和完成位', async t => {
+test('551 835 同站第二账号手动导入放行并保留原账号归属、勾选和完成位', async t => {
   const { base, repo } = await identifyApp(t, {
     data: { yArtists: { second: { id: 502, name: 'second' } } },
   });
   const artistId = registerArtist(repo, { selected: true });
   const { account } = writeBinding(repo, { artistId, platform: 'Y', accountUid: '501', displayName: 'first' });
   repo.setAccountFirstFullDone(account.id, true, account);
-  const before = repo.listAllAccounts();
   const result = await postJson(new URL(base).port, { yTag: 'second', artistId });
-  assert.equal(result.status, 409);
-  assert.equal(result.body.error, '一个画师文件夹仅支持绑定一条类danbooru建表结果');
-  assert.deepEqual(repo.listAllAccounts(), before);
+  assert.equal(result.status, 200);
+  assert.deepEqual(repo.listAccounts(artistId).map(a => [a.account_uid, a.binding_origin, a.first_full_done]), [
+    ['501', 'manual', 1], ['502', 'manual', 0],
+  ]);
   assert.deepEqual(repo.listSelection(), [artistId]);
-  assert.equal(repo.currentName(artistId), 'first');
   assert.deepEqual(repo.listArtistCandidates(artistId), []);
 });
 

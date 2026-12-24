@@ -46,11 +46,17 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
       return existing.job;
     }
     const routes = new Set([egress]);
-    const route = { ...egress, get tier() {
-      let best = 'background';
-      for (const item of routes) if (rankOf(item?.tier) < rankOf(best)) best = item.tier;
-      return best;
-    } };
+    const route = {
+      ...egress,
+      get tier() {
+        let best = 'background';
+        for (const item of routes) if (rankOf(item?.tier) < rankOf(best)) best = item.tier;
+        return best;
+      },
+      onProgress() {
+        for (const item of routes) item?.onProgress?.();
+      },
+    };
     const job = collect(target, url, proxy, route, sample).finally(() => pending.delete(key));
     pending.set(key, { routes, job });
     return job;

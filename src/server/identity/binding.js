@@ -117,12 +117,9 @@ export function writeBinding(repo, input) {
     requireArtist(repo, artistId);
 
     const rows = repo.listAccountsByPlatformUid(platform, accountUid);
-    if (!rows.some(row => row.artist_id === artistId)) {
+    if (origin === 'auto' && !input.splitFrom && !rows.some(row => row.artist_id === artistId)) {
       const limit = catalogConflict(repo, artistId, platform, accountUid);
-      if (limit) {
-        if (origin === 'manual' || input.splitFrom) throw limit;
-        return queueCandidate(repo, { artistId, platform, accountUid, displayName, evidence });
-      }
+      if (limit) return queueCandidate(repo, { artistId, platform, accountUid, displayName, evidence });
     }
     const manual = rows.find((row) => row.binding_origin === 'manual');
 
@@ -333,8 +330,6 @@ export function archiveAccount(repo, accountId, { confirmed = false } = {}) {
 export function restoreAccount(repo, accountId) {
   return repo.transaction(() => {
     const account = requireAccount(repo, accountId);
-    const limit = catalogConflict(repo, account.artist_id, account.platform, account.account_uid);
-    if (limit) throw limit;
     repo.updateAccount(accountId, { status: 'active' });
     syncBoundName(repo, account.artist_id, account.platform);
     repo.setAccountFirstFullDone(accountId, 0);

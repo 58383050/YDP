@@ -36,7 +36,7 @@ function batchImport(confirm, ids) {
   });
 }
 
-test('835 批量导入部分失败保留已成功项，同站第二账号按中文限制失败', (t) => {
+test('835 批量手动确认允许同站多账号全部成功并保留通知', (t) => {
   const { repo, artistId, published, confirm } = setup(t);
   const y1 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
   const d1 = candidateOf(repo, artistId, { platform: 'D', accountUid: '601', displayName: 'd1' });
@@ -47,31 +47,24 @@ test('835 批量导入部分失败保留已成功项，同站第二账号按中�
   const results = batchImport(confirm, [y1, d1, s1, p1, y2]);
   const ok = results.filter((row) => row.ok);
   const failed = results.filter((row) => !row.ok);
-  assert.equal(ok.length, 4, `4 项应成功，实际 ${ok.length}`);
-  assert.equal(failed.length, 1, '同站第二账号应失败');
-  assert.equal(failed[0].id, y2);
-  assert.equal(failed[0].error.status, 409);
-  assert.equal(failed[0].error.message, CATALOG_LIMIT, '同站限制须用用户指定中文');
+  assert.equal(ok.length, 5, `5 项手动确认应全部成功，实际 ${ok.length}`);
+  assert.equal(failed.length, 0, '手动确认同站第二账号不再被拦截');
 
   const accounts = repo.listAccounts(artistId);
-  assert.deepEqual(accounts.map((a) => a.platform).sort(), ['D', 'P', 'S', 'Y'], '成功项须全部保留');
-  assert.ok(published.length >= 4, '每次成功变更须发通知');
+  assert.deepEqual(accounts.map((a) => a.platform).sort(), ['D', 'P', 'S', 'Y', 'Y'], '全部成功项须保留');
+  assert.ok(published.length >= 5, '每次成功变更须发通知');
 });
 
-test('835 失败项可独立重试，重试成功后不影响已成功项', (t) => {
+test('835 批量导入部分失败保留已成功项，缺失项不影响其余项', (t) => {
   const { repo, artistId, confirm } = setup(t);
   const y1 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
   const y2 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '502', displayName: 'y2' });
-  batchImport(confirm, [y1, y2]);
-  assert.equal(repo.getCandidate(y2).status, 'pending', '失败项保持待确认，可独立重试');
-
-  // 用户取消同站限制的冲突项后重试：先移除第一账号再确认第二账号。
-  const [first] = repo.listAccounts(artistId);
-  repo.deleteAccount(first.id);
-  const retried = batchImport(confirm, [y2]);
-  assert.equal(retried[0].ok, true, '独立重试须成功');
-  assert.equal(repo.getCandidate(y2).status, 'confirmed');
-  assert.deepEqual(repo.listAccounts(artistId).map((a) => a.accountUid), ['502'], '重试只绑定目标账号');
+  const results = batchImport(confirm, [y1, 999999, y2]);
+  assert.equal(results[0].ok, true);
+  assert.equal(results[1].ok, false);
+  assert.equal(results[1].error.status, 404);
+  assert.equal(results[2].ok, true);
+  assert.deepEqual(repo.listAccounts(artistId).map((a) => a.accountUid).sort(), ['501', '502']);
 });
 
 test('835 重复导入幂等：已确认候选再次导入不产生重复账号', (t) => {

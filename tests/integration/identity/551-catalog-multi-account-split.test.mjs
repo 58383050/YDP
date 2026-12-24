@@ -170,16 +170,16 @@ test('551 preserves manual extra catalog bindings, blocks detach on incomplete s
     ['TWITTER:niliuchahui', 'Y:27459', 'Y:33499', 'Y:43532'],
   );
 
-  // 2) 核实完成后：auto 的 loran 解除挂靠；manual 的 laoan 保留并入 manual_split 候选；共享外链留在原画师名下
+  // 2) 核实完成后：auto 的 loran 解除挂靠；manual 的 laoan 保留且不再生成 manual_split 催拆候选；共享外链留在原画师名下
   const readOk = async () => ({ candidates: [], credits: { tags: ['niliu_chahui'], types: { niliu_chahui: 'circle' } } });
   assert.equal(await importer.splitLocal(owner, readOk), true);
   assert.deepEqual(
     repo.listAccounts(owner).map(row => `${row.platform}:${row.account_uid}`).sort(),
     ['TWITTER:niliuchahui', 'Y:27459', 'Y:33499'],
   );
-  assert.ok(repo.listArtistCandidates(owner).some(c =>
+  assert.equal(repo.listArtistCandidates(owner).some(c =>
     c.platform === 'Y' && c.account_uid === '33499' && c.status === 'pending'
-    && c.evidence.some(e => e.kind === 'manual_split')));
+    && c.evidence.some(e => e.kind === 'manual_split')), false);
 });
 
 test('551 split moves/detaches auto-linked non-catalog P accounts alongside social links while keeping owner/shared/manual P', async context => {

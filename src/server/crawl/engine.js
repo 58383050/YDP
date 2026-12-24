@@ -172,7 +172,9 @@ export function createEngine({
       if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
       if (portUnavailable && !yielding) {
         await stage('save', () => repository.updateTask(task.id, { status: 'queued', updatedAt: clock() }));
-        if (!deferred?.length || deferred.every(site => !(site === 'P' ? pixivCapacity() : siteCapacity(site)))) waitingForPort.add(task.id);
+        if (rescanId == null && (!deferred?.length || deferred.every(site => !(site === 'P' ? pixivCapacity() : siteCapacity(site))))) {
+          waitingForPort.add(task.id);
+        }
         return;
       }
       if (yielding) {

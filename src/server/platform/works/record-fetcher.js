@@ -103,9 +103,11 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return request(auxiliaryEgressOf?.(platform));
   }
 
-  function catalogEgress(route, source) {
-    const recorder = route && observe?.taskRecorder({ kind: 'ajax', category: 'catalog', source, batchCount: 0 });
-    return recorder ? { ...route, recorder } : route;
+  function catalogEgress(route, source, onProgress) {
+    if (!route) return route;
+    const recorder = observe?.taskRecorder({ kind: 'ajax', category: 'catalog', source, batchCount: 0 });
+    if (!recorder && !onProgress) return route;
+    return { ...route, ...(recorder && { recorder }), ...(onProgress && { onProgress }) };
   }
 
   function findDanbooru(pid) {
@@ -170,7 +172,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
     const res = await onPort(platform, route => {
       onStart?.();
-      return client.fetchPosts({ ...catalog, egress: catalogEgress(route, platform), fullCatalog: true });
+      return client.fetchPosts({ ...catalog, egress: catalogEgress(route, platform, onProgress), fullCatalog: true });
     });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));

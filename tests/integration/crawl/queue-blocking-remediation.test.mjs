@@ -92,6 +92,90 @@ test('1b. incremental tasks have priority over background full-rescan on the sam
   assert.equal(crawl.repository.listRescanByStatus(['done']).length, 4);
 });
 
+test('1c. multi-site rescan runs free sites immediately while another site is backlogged, then resumes only the deferred site', async (t) => {
+  const crawl = setupCrawl(t);
+  const round = crawl.rounds.ensureStartupRound();
+  for (let artistId = 1; artistId <= 4; artistId++) {
+    crawl.scheduler.ensureTask({ roundId: round.id, artistId, scope: 'incremental' });
+  }
+  const mixed = crawl.queue.submit(20).entry;
+
+  const holdInc = Promise.withResolvers();
+  const fetched = [];
+  const engine = createTestEngine(crawl, {
+    pixivCapacity: () => 1,
+    siteCapacity: () => 1,
+    accountsOf: (artistId) => artistId === 20
+      ? [
+        { platform: 'P', accountUid: 'p20', first_full_done: 1 },
+        { platform: 'D', accountUid: 'd20', first_full_done: 1 },
+        { platform: 'Y', accountUid: 'y20', first_full_done: 1 },
+      ]
+      : [{ platform: 'P', accountUid: `p${artistId}`, first_full_done: 1 }],
+    fetchRecords: async (site, uid) => {
+      fetched.push(`${site}:${uid}`);
+      if (site === 'P' && uid !== 'p20') await holdInc.promise;
+      return [];
+    },
+  });
+
+  const running = Promise.all([engine.runTasks(), engine.enqueueRescan()]);
+  try {
+    for (let i = 0; i < 15; i++) await turn();
+    assert.ok(fetched.includes('D:d20') && fetched.includes('Y:y20'),
+      `free sites D/Y of mixed rescan artist must run while P is backlogged: ${JSON.stringify(fetched)}`);
+    assert.ok(!fetched.includes('P:p20'),
+      `backlogged site P must remain deferred while P incremental backlog is active: ${JSON.stringify(fetched)}`);
+    assert.equal(crawl.repository.getRescan(mixed.id).status, 'queued',
+      'partial-site rescan must return to queued until deferred P finishes');
+  } finally {
+    holdInc.resolve();
+    await running;
+  }
+
+  assert.equal(crawl.repository.getRescan(mixed.id).status, 'done');
+  assert.equal(fetched.filter((item) => item === 'D:d20').length, 1, 'D must not be refetched on resume');
+  assert.equal(fetched.filter((item) => item === 'Y:y20').length, 1, 'Y must not be refetched on resume');
+  assert.equal(fetched.filter((item) => item === 'P:p20').length, 1, 'deferred P must run once unblocked');
+});
+
+test('1d. finishing a fast site on an active rescan releases that site slot immediately while slow sites continue', async (t) => {
+  const crawl = setupCrawl(t);
+  for (let artistId = 1; artistId <= 4; artistId++) crawl.queue.submit(artistId);
+
+  const holdP = Promise.withResolvers();
+  const fetchedD = [];
+  const engine = createTestEngine(crawl, {
+    pixivCapacity: () => 1,
+    siteCapacity: () => 1,
+    accountsOf: (artistId) => artistId <= 3
+      ? [
+        { platform: 'P', accountUid: `p${artistId}`, first_full_done: 1 },
+        { platform: 'D', accountUid: `d${artistId}`, first_full_done: 1 },
+      ]
+      : [{ platform: 'D', accountUid: `d${artistId}`, first_full_done: 1 }],
+    fetchRecords: async (site, uid) => {
+      if (site === 'P') await holdP.promise;
+      if (site === 'D') fetchedD.push(uid);
+      return [];
+    },
+  });
+
+  const run = engine.enqueueRescan();
+  try {
+    for (let i = 0; i < 20; i++) await turn();
+    assert.deepEqual(fetchedD.sort(), ['d1', 'd2', 'd3', 'd4'],
+      `artist 4 on D must run immediately after artists 1..3 finish D even while P stays in flight: ${JSON.stringify(fetchedD)}`);
+    assert.equal(crawl.repository.listRescanByStatus(['done']).length, 1,
+      'D-only artist 4 should complete while P-bearing artists 1..3 remain in flight');
+  } finally {
+    holdP.resolve();
+    await run;
+  }
+
+  assert.equal(crawl.repository.listRescanByStatus(['done']).length, 4);
+});
+
 test('2. claimPage excludes full-rescan tasks so normal task-drain does not steal rescan work', async (t) => {
   const crawl = setupCrawl(t);
   const rescanRound = crawl.rounds.openRescanRound();

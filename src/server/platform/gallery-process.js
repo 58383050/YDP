@@ -11,7 +11,8 @@ const sessions = new Set();
 // Keep a small warm set. The measured startup runs left 22-24 idle workers,
 // which consumed substantial memory while providing no foreground capacity.
 const idleCapacity = 4;
-const catalogDeadline = 420000;
+const workerMaxAge = 420000;
+const catalogIdleTimeout = 180000;
 
 export function retireGalleryProxy(proxy) {
   for (const session of sessions) {
@@ -40,7 +41,7 @@ function openWorker(python, key, proxy) {
   });
   const session = {
     child, key, proxy, closed,
-    retireAt: Date.now() + catalogDeadline, iterator: galleryFrames(child.stdout),
+    retireAt: Date.now() + workerMaxAge, iterator: galleryFrames(child.stdout),
   };
   if (key) sessions.add(session);
   child.stdin.on('error', () => child.kill());
@@ -97,13 +98,25 @@ export async function* extractGallery(query, route) {
   let session;
   let completed = false;
   let expired = false;
-  const timer = setTimeout(() => {
+  const timeoutMs = query.transport ? query.timeoutMs : catalogIdleTimeout;
+  let timer;
+  const onTimeout = () => {
     expired = true;
     coordinator.close();
     session?.child.kill();
-  }, query.transport ? query.timeoutMs : catalogDeadline);
+  };
+  const resetTimer = () => {
+    if (expired) return;
+    clearTimeout(timer);
+    timer = setTimeout(onTimeout, timeoutMs);
+  };
+  resetTimer();
   try {
-    if (!query.transport) await coordinator.prepare();
+    if (!query.transport) {
+      await coordinator.prepare();
+      if (expired) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
+      resetTimer();
+    }
     session = lease(query);
     const { child, key, closed, iterator } = session;
     const input = JSON.stringify(query) + '\n';
@@ -112,6 +125,7 @@ export async function* extractGallery(query, route) {
       const line = await iterator.next();
       if (expired) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
       if (line.done) break;
+      if (!query.transport) resetTimer();
       if (completed) throw new Error('gallery_trailing_data');
       const row = line.value;
       if (row === null) {
@@ -120,6 +134,8 @@ export async function* extractGallery(query, route) {
       } else if (row._requestStart) {
         finishRequest(null);
         await coordinator.permit();
+        if (expired) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
+        if (!query.transport) resetTimer();
         token = recorder?.attempt(port ?? 0);
         child.stdin.write('null\n');
       } else if (row._rule34Lookup !== undefined) {
@@ -129,6 +145,7 @@ export async function* extractGallery(query, route) {
         coordinator.finish(row._rule34Type);
       } else if (Object.hasOwn(row, '_requestStatus')) {
         finishRequest({ status: row._requestStatus, headers: { retryAfter: row.retryAfter } });
+        route?.onProgress?.();
         if (row._requestStatus === 429) clock.cool(row.retryAfter);
       } else if (Object.hasOwn(row, '_retryAfter')) {
         if (query.platform === 'BILIBILI') clock.cool(row._retryAfter);

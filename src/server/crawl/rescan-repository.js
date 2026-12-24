@@ -78,6 +78,15 @@ export function createRescanRepository({ db, one, all, run }) {
     recordRescanExecution(rescanId, roundId) {
       run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
     },
+    findPendingRescanTask(rescanId) {
+      return one(
+        `SELECT t.* FROM rescan_execution_round rer
+         JOIN crawl_task t ON t.round_id = rer.round_id
+         WHERE rer.rescan_id = ? AND t.status = 'queued'
+         ORDER BY t.id DESC LIMIT 1`,
+        rescanId,
+      ) ?? null;
+    },
     recoverRescans(now) {
       run("UPDATE rescan_queue SET status='queued', updated_at=? WHERE status IN ('running','failed_retryable')", now);
     },

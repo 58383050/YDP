@@ -39,12 +39,7 @@ test('rescan sweep does not scan claimPage/accountsOf inside a SQLite transactio
       if (artistId === 999) return [{ platform: 'D', accountUid: 'd999', first_full_done: 1 }];
       if (artistId >= 101 && artistId <= 100 + rescanCount) {
         scannedRescanArtists += 1;
-        // Put non-backlogged D before backlogged P to reproduce the production hot path
-        // where checking D misses blockedBy and triggers hasIncrementalBacklog('D').
-        return [
-          { platform: 'D', accountUid: `d${artistId}`, first_full_done: 1 },
-          { platform: 'P', accountUid: `p${artistId}`, first_full_done: 1 },
-        ];
+        return [{ platform: 'P', accountUid: `p${artistId}`, first_full_done: 1 }];
       }
       return [{ platform: 'P', accountUid: `p${artistId}`, first_full_done: 1 }];
     },

@@ -8,6 +8,8 @@ import {
   evaluateRetry,
 } from './retry-policy.js';
 
+export const QUEUED_PER_PORT = 3;
+
 export function pendingGroups(accounts, progress) {
   const pending = Array.from(accounts.keys()).filter(index => {
     const { platform, accountUid, status, first_full_done } = accounts[index];
@@ -15,6 +17,24 @@ export function pendingGroups(accounts, progress) {
     return !progress.facts?.[progressFactKey(platform, accountUid)]?.exhausted;
   });
   return Map.groupBy(pending, index => accounts[index].platform);
+}
+
+// 统一的按站拆组与准入判定（自动扫与全量重扫共用同一权威实现）：
+// 仅跳过无端口或当前繁忙的站点，其余空闲站点立即派发，避免单站阻塞拖住同画师其余站点。
+export function partitionSiteGroups(accounts, progress, { portsFor, isBusy }) {
+  const groups = pendingGroups(accounts, progress);
+  const noPort = [];
+  const busy = [];
+  for (const site of [...groups.keys()]) {
+    if (!portsFor(site)) {
+      groups.delete(site);
+      noPort.push(site);
+    } else if (isBusy(site)) {
+      groups.delete(site);
+      busy.push(site);
+    }
+  }
+  return { groups, noPort, busy, deferred: noPort.concat(busy) };
 }
 
 // A wake can arrive while all current requests are waiting on I/O. Keep the
@@ -33,7 +53,7 @@ export function createTaskDrain({
   clearRecentlyPaired = null,
   repository, scheduler, accountsOf, executeTask, isImportPending, publishing, publishCrawl, publishPanel,
 }) {
-  const queuedPerPort = 3;
+  const queuedPerPort = QUEUED_PER_PORT;
   // @state-holder crawl-task-drain — active incremental task leases, per-site block cache, backlog snapshot cache, and slot change listeners.
   const active = new Map();
   const blockedBy = new Map();
@@ -173,22 +193,22 @@ export function createTaskDrain({
           if (blockedBy.delete(row.id)) invalidateBacklog();
           if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
           const accounts = byArtist.get(row.artist_id);
-          const groups = pendingGroups(accounts, JSON.parse(row.progress_json ?? '{}'));
-          const deferred = [...groups.keys()].filter(site => !portsFor(site));
-          for (const site of deferred) groups.delete(site);
-          if (deferred.length && !groups.size) {
+          const { groups, noPort, busy: busySites, deferred } = partitionSiteGroups(
+            accounts,
+            JSON.parse(row.progress_json ?? '{}'),
+            { portsFor, isBusy: busy },
+          );
+          if (noPort.length && !groups.size && !busySites.length) {
             waitingForPort.add(row.id);
             invalidateBacklog();
             return false;
           }
-          const busySites = [...groups.keys()].filter(busy);
-          if (busySites.length && busySites.length === groups.size) {
+          if (busySites.length && !groups.size) {
             blockedBy.set(row.id, busySites);
             invalidateBacklog();
             return false;
           }
-          for (const site of busySites) groups.delete(site);
-          selected = { accounts, groups, deferred: deferred.concat(busySites) };
+          selected = { accounts, groups, deferred };
           return true;
         }
         const cursor = {};
@@ -299,7 +319,6 @@ export function createTaskDrain({
     isDrainActive: () => Boolean(drain),
     incrementalActiveForSite,
     hasIncrementalBacklog,
-    notifyChange,
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);

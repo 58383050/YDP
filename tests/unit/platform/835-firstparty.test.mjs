@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGalleryCatalog } from '../../../src/server/platform/gallery-catalog.js';
+import { artistUrl } from '../../../src/server/platform/firstparty.js';
 import { parseHomepageUrl } from '../../../src/server/platform/profile.js';
 import { workLinkOf } from '../../../src/server/platform/source-url.js';
 import { resolveStandardName } from '../../../src/server/identity/names.js';
@@ -52,4 +53,15 @@ test('835 malformed work keys never leave the site and a mismatched post is not 
   assert.equal(count,0);
   assert.equal((await catalog('id:31')).ok,false);
   assert.equal(count,1);
+});
+
+test('835 blocks non-personal danboorubot twitter handle', () => {
+  assert.equal(artistUrl('TWITTER', 'danboorubot'), null);
+  assert.equal(artistUrl('TWITTER', 'DanbooruBot'), null);
+  assert.equal(parseHomepageUrl('https://twitter.com/danboorubot', 'https://x.com'), null);
+  assert.equal(parseHomepageUrl('https://x.com/DanbooruBot/media', 'https://x.com'), null);
+  assert.deepEqual(parseHomepageUrl('https://x.com/lynnlansu40', 'https://x.com'), {
+    platform: 'TWITTER',
+    stableUid: 'lynnlansu40',
+  });
 });

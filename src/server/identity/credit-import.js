@@ -86,10 +86,7 @@ export function createCreditImport(options) {
       const anchor = retainedAccount(repo, library, person);
       if (anchor === null) return { deferred: true };
       if (!anchor) return personId;
-      if (person.binding_origin === 'manual') {
-        if (requestSplit(person, anchor, [])) return personId;
-        return { deferred: true };
-      }
+      if (person.binding_origin === 'manual') return personId;
       return commit(boundCandidate(person, first), [], anchor);
     }
     const candidate = await identify(tagSource, first);
@@ -199,10 +196,7 @@ export function createCreditImport(options) {
         if (!splitFrom) continue;
         if (disputed.has(row.platform + ':' + (row.catalogTag || row.display_name))
           || disputed.has(row.platform + ':' + (splitFrom.catalogTag || splitFrom.display_name))) continue;
-        if (row.binding_origin === 'manual') {
-          requestSplit(row, splitFrom, []);
-          continue;
-        }
+        if (row.binding_origin === 'manual') continue;
         if (detachCatalogAccount(options, row, splitFrom)) {
           publish({ kind: 'identity' });
           changed = true;

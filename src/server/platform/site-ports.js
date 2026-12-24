@@ -27,8 +27,6 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   // @state-holder site-route-health — per-site port usage, cooldown and slow-response deadlines.
   const routes = new Map();
   let turn = 0;
-  let rule34Start = 0;
-  let rule34Catalogs = 0;
   const binding = db.prepare(`SELECT a.account_uid FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
     WHERE p.source=? AND p.port=?`);
   function routeState(source, port) {
@@ -85,13 +83,12 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         job.reject(Object.assign(Error('no_eligible_port'), { outcome: 'no_eligible_port', listReached: false }));
         continue;
       }
-      if (job.rule34Catalog && rule34Catalogs >= 3) continue;
       const state = port => routeState(job.source, port);
       let jobNext = Infinity;
       const available = ports.filter(port => {
         const route = state(port);
         if (job.catalogLimit && route.catalogs >= job.catalogLimit) return false;
-        const ready = Math.max(route.cooldown, job.source === 'R34' ? rule34Start : route.nextStart);
+        const ready = Math.max(route.cooldown, route.nextStart);
         if (ready <= now) return true;
         jobNext = Math.min(jobNext, ready);
         return false;
@@ -105,11 +102,9 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         state(left).busy - state(right).busy || state(left).lastUsed - state(right).lastUsed)[0];
       pending.delete(job);
       const deadline = now + requestInterval(job.source);
-      if (job.source === 'R34') rule34Start = deadline;
-      else state(port).nextStart = deadline;
+      state(port).nextStart = deadline;
       state(port).lastUsed = ++turn;
       state(port).busy++;
-      if (job.rule34Catalog) rule34Catalogs++;
       if (job.catalogLimit) state(port).catalogs++;
       grants.push({ job, port });
     }
@@ -236,12 +231,11 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   }
   function run(source, request, options = {}) {
     return new Promise((resolve, reject) => {
-      const rule34Catalog = source === 'R34' && options.category === 'catalog';
       const interval = requestInterval(source);
-      const catalogLimit = options.category === 'catalog' && !rule34Catalog && interval
+      const catalogLimit = options.category === 'catalog' && interval
         ? source === 'BILIBILI' ? 1 : Math.max(3, Math.ceil(3000 / interval)) : 0;
       if (!queues.has(source)) queues.set(source, { pending: new Set() });
-      const job = { source, request, options, resolve, reject, rule34Catalog, catalogLimit };
+      const job = { source, request, options, resolve, reject, catalogLimit };
       const { pending } = queues.get(source);
       function enqueue() {
         pending.add(job);
@@ -255,7 +249,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       enqueue();
     });
   }
-  async function execute({ source, request, rule34Catalog, catalogLimit }, port, now) {
+  async function execute({ source, request, catalogLimit }, port, now) {
     const state = routeState(source, port);
     try {
       const accountUid = savedUid(source, port);
@@ -286,7 +280,6 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       return result;
     } finally {
       state.busy--;
-      if (rule34Catalog) rule34Catalogs--;
       if (catalogLimit) state.catalogs--;
       signal(source);
     }

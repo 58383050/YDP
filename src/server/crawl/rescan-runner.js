@@ -1,9 +1,10 @@
 import { LIMITS } from '../platform/limits.js';
 import { DEFAULT_RUNNING_TIMEOUT_MS } from './retry-policy.js';
+import { QUEUED_PER_PORT, partitionSiteGroups } from './task-drain.js';
 
 // 受控并发重扫执行器（626 等增量、631 FIFO、632 独立重试）。
-// 与 task-drain 共享站点并发上限与增量优先调度：增量有待排/占满时后台 full-rescan 让位，
-// 有空闲配额时按有界并发补位，不再一次性将全部 rescan_queue 置为 running。
+// 与 task-drain 共用按站拆组（partitionSiteGroups）与每端口并发上限：单站繁忙或增量有积压时
+// 仅暂缓该站，同画师其余空闲站点照常立即派发，且单站完成即经 siteDone 释放槽位。
 export function createRescanRunner({
   repository,
   rounds,
@@ -19,8 +20,7 @@ export function createRescanRunner({
   reapStaleRunning = () => ({ tasks: [], rescans: [] }),
   runningTimeoutMs = DEFAULT_RUNNING_TIMEOUT_MS,
 }) {
-  const queuedPerPort = 3;
-  const rescanPerPort = 2;
+  const queuedPerPort = QUEUED_PER_PORT;
   const maxNoSite = 3;
   const claimPageSize = 24;
   // @state-holder crawl-rescan-runner — bounded in-flight rescan slots, active task tokens, per-sweep retry guard, and site-block wake state.
@@ -30,6 +30,7 @@ export function createRescanRunner({
   const attemptedInCycle = new Set();
   let sweepPromise = null;
   let wake = null;
+  let capacityEpoch = 0;
   let dirty = true;
   let hasDeferred = false;
   let blockingSites = new Set();
@@ -38,19 +39,17 @@ export function createRescanRunner({
 
   function markDirty() {
     dirty = true;
+    capacityEpoch += 1;
+    wake?.();
+  }
+
+  function notifyCapacityFreed() {
+    capacityEpoch += 1;
     wake?.();
   }
 
   function portsFor(site) {
     return site === 'P' ? pixivCapacity() : siteCapacity(site);
-  }
-
-  function sitesOf(artistId) {
-    const sites = new Set();
-    for (const account of accountsOf(artistId)) {
-      if (account.status !== 'archived') sites.add(account.platform);
-    }
-    return sites;
   }
 
   function rescanCountForSite(site) {
@@ -78,9 +77,7 @@ export function createRescanRunner({
     } else {
       const incActive = slots.incrementalActiveForSite(site);
       const resActive = rescanCountForSite(site);
-      if (incActive + resActive >= ports * queuedPerPort || resActive >= ports * rescanPerPort) {
-        state = 'deferred';
-      } else if (slots.hasIncrementalBacklog(site)) {
+      if (incActive + resActive >= ports * queuedPerPort || slots.hasIncrementalBacklog(site)) {
         state = 'deferred';
       } else {
         state = 'available';
@@ -109,18 +106,25 @@ export function createRescanRunner({
   function assessCandidate(row, { respectAttempted = true, siteCache = null } = {}) {
     if (respectAttempted && attemptedInCycle.has(row.id)) return { ok: false, deferred: false };
     if (activeArtists.has(row.artist_id)) return { ok: false, deferred: true, reason: 'artist' };
-    const sites = sitesOf(row.artist_id);
-    if (sites.size === 0) {
+    const accounts = accountsOf(row.artist_id);
+    const pendingTask = repository.findPendingRescanTask?.(row.id) ?? null;
+    const progress = pendingTask?.progress_json ? JSON.parse(pendingTask.progress_json) : {};
+    const { groups, noPort, busy, deferred } = partitionSiteGroups(accounts, progress, {
+      portsFor,
+      isBusy: site => assessSite(site, siteCache) === 'deferred',
+    });
+    if (groups.size === 0 && noPort.length === 0 && busy.length === 0) {
       return noSiteCount() < maxNoSite
-        ? { ok: true, deferred: false, sites }
+        ? { ok: true, deferred: false, plan: { accounts, pendingTask, groups, deferred, busy } }
         : { ok: false, deferred: true, reason: 'no_site' };
     }
-    for (const site of sites) {
-      const state = assessSite(site, siteCache);
-      if (state === 'no_port') return { ok: false, deferred: false, site };
-      if (state === 'deferred') return { ok: false, deferred: true, site };
+    if (groups.size > 0) {
+      return { ok: true, deferred: false, plan: { accounts, pendingTask, groups, deferred, busy } };
     }
-    return { ok: true, deferred: false, sites };
+    if (busy.length > 0) {
+      return { ok: false, deferred: true, sites: busy };
+    }
+    return { ok: false, deferred: false, sites: noPort };
   }
 
   function onReclaimed(reclaimed) {
@@ -145,46 +149,81 @@ export function createRescanRunner({
     if (changed) markDirty();
   }
 
-  async function executeRescanEntry(entry, token) {
+  async function executeRescanEntry(entry, job, plan) {
+    const { token } = job;
     let task = null;
     try {
-      const round = rounds.openRescanRound();
-      repository.recordRescanExecution(entry.id, round.id);
-      task = scheduler.ensureTask({ roundId: round.id, artistId: entry.artist_id, scope: 'full_history' }).task;
-      if (token.stale) return;
+      if (plan?.pendingTask) {
+        task = plan.pendingTask;
+      } else {
+        const round = rounds.openRescanRound();
+        repository.recordRescanExecution(entry.id, round.id);
+        task = scheduler.ensureTask({ roundId: round.id, artistId: entry.artist_id, scope: 'full_history' }).task;
+      }
+      if (token.stale) return 'stale';
       const running = repository.updateTask(task.id, { status: 'running', updatedAt: clock() });
       activeTaskTokens.set(task.id, token);
       publishPanel?.({ kind: 'crawl-status', artistId: task.artist_id });
-      await executeTask(running, entry.id, undefined, undefined, undefined, undefined, undefined, () => token.stale);
-      if (token.stale) return;
+      const accounts = plan?.accounts ?? accountsOf(entry.artist_id);
+      const siteDone = (site) => {
+        if (token.stale) return;
+        if (job.sites.delete(site)) notifyCapacityFreed();
+      };
+      await executeTask(
+        running,
+        entry.id,
+        accounts,
+        siteDone,
+        plan?.groups,
+        plan?.deferred,
+        undefined,
+        () => token.stale,
+      );
+      if (token.stale) return 'stale';
       const settled = repository.getTask(task.id);
+      if (settled.status === 'queued') {
+        repository.updateRescan(entry.id, { status: 'queued', now: clock() });
+        return 'partial';
+      }
       if (settled.status !== 'done' && settled.status !== 'failed_terminal') {
         repository.updateRescan(entry.id, { status: 'failed_retryable', now: clock() });
       }
+      return settled.status;
     } catch {
-      if (token.stale) return;
-      if (task && repository.getTask(task.id).status === 'failed_terminal') return;
+      if (token.stale) return 'stale';
+      if (task && repository.getTask(task.id).status === 'failed_terminal') return 'failed_terminal';
       repository.updateRescan(entry.id, { status: 'failed_retryable', now: clock() });
+      return 'failed_retryable';
     } finally {
       if (task && activeTaskTokens.get(task.id) === token) activeTaskTokens.delete(task.id);
     }
   }
 
-  async function runEntry(entry, sites) {
+  async function runEntry(entry, plan) {
     const token = { stale: false };
+    const sites = new Set(plan?.groups?.keys() ?? []);
     const job = { artistId: entry.artist_id, sites, token };
     activeEntries.set(entry.id, job);
     activeArtists.add(entry.artist_id);
     try {
+      let currentPlan = plan;
       for (let attempt = 0; !token.stale; attempt++) {
-        await executeRescanEntry(entry, token);
+        const outcome = await executeRescanEntry(entry, job, currentPlan);
         if (token.stale) break;
+        if (outcome === 'partial') {
+          for (const site of currentPlan?.deferred ?? []) blockingSites.add(site);
+          if (currentPlan?.busy?.length) hasDeferred = true;
+          markDirty();
+          break;
+        }
         if (repository.getRescan(entry.id).status !== 'failed_retryable') break;
         if (attempt || isImportPending()) {
           attemptedInCycle.add(entry.id);
           repository.updateRescan(entry.id, { status: 'queued', now: clock() });
           break;
         }
+        job.sites = new Set(currentPlan?.groups?.keys() ?? []);
+        currentPlan = currentPlan ? { ...currentPlan, pendingTask: null } : null;
         repository.updateRescan(entry.id, { status: 'running', now: clock() });
       }
       if (!token.stale) publishPanel?.({ kind: 'crawl-status', artistId: entry.artist_id });
@@ -193,8 +232,7 @@ export function createRescanRunner({
         activeEntries.delete(entry.id);
         activeArtists.delete(entry.artist_id);
       }
-      slots.notifyChange();
-      wake?.();
+      notifyCapacityFreed();
     }
   }
 
@@ -212,11 +250,9 @@ export function createRescanRunner({
   }
 
   async function runSweep() {
-    let slotsEpoch = 0;
     const unsubscribe = slots.subscribe(() => {
       if (!slots.isDrainActive()) dirty = true;
-      slotsEpoch += 1;
-      wake?.();
+      notifyCapacityFreed();
     });
     try {
       for (;;) {
@@ -234,9 +270,9 @@ export function createRescanRunner({
           let scanInterrupted = false;
 
           while (!isImportPending()) {
-            const startEpoch = slotsEpoch;
+            const startEpoch = capacityEpoch;
             let claimedEntry = null;
-            let chosenSites = null;
+            let chosenPlan = null;
             let yieldedInUnselected = false;
             const cursor = {
               bucket: 1,
@@ -249,11 +285,11 @@ export function createRescanRunner({
             const checkRow = (siteCache, isSelectedBucket) => (row) => {
               const verdict = assessCandidate(row, { siteCache });
               if (verdict.ok) {
-                chosenSites = verdict.sites;
+                chosenPlan = verdict.plan;
                 return true;
               }
               if (verdict.deferred) deferredForCapacity = true;
-              if (verdict.site) nextBlockingSites.add(verdict.site);
+              if (verdict.sites) for (const site of verdict.sites) nextBlockingSites.add(site);
               if (verdict.reason === 'no_site') nextBlockedNoSite = true;
               if (verdict.reason === 'artist') nextBlockedArtists.add(row.artist_id);
               if (isSelectedBucket()) checkedSelectedIds.add(row.id);
@@ -263,7 +299,7 @@ export function createRescanRunner({
             const scanCapacityUnblocked = () =>
               dirty ||
               (nextBlockedNoSite && noSiteCount() < maxNoSite) ||
-              (slotsEpoch !== startEpoch && hasUnblockedSite(nextBlockingSites));
+              (capacityEpoch !== startEpoch && hasUnblockedSite(nextBlockingSites));
 
             for (;;) {
               const siteCache = new Map();
@@ -325,7 +361,7 @@ export function createRescanRunner({
               break;
             }
             if (!claimedEntry) break;
-            void runEntry(claimedEntry, chosenSites ?? sitesOf(claimedEntry.artist_id));
+            void runEntry(claimedEntry, chosenPlan);
             await new Promise(setImmediate);
             if (scanCapacityUnblocked()) {
               dirty = true;
@@ -367,10 +403,10 @@ export function createRescanRunner({
   async function enqueueRescan(artistId) {
     if (isImportPending()) return;
     if (artistId != null) {
-      let chosenSites = null;
+      let chosenPlan = null;
       let sawCandidate = false;
       let deferred = false;
-      let deferredSite = null;
+      let deferredSites = null;
       let deferredReason = null;
       const entry = repository.claimNextRescan(artistId, {
         now: clock(),
@@ -378,20 +414,20 @@ export function createRescanRunner({
           sawCandidate = true;
           const verdict = assessCandidate(row, { respectAttempted: false });
           if (verdict.ok) {
-            chosenSites = verdict.sites;
+            chosenPlan = verdict.plan;
             return true;
           }
           if (verdict.deferred) deferred = true;
-          if (verdict.site) deferredSite = verdict.site;
+          if (verdict.sites) deferredSites = verdict.sites;
           if (verdict.reason) deferredReason = verdict.reason;
           return false;
         },
       });
       if (entry) {
-        await runEntry(entry, chosenSites ?? sitesOf(entry.artist_id));
+        await runEntry(entry, chosenPlan);
       } else if (sawCandidate) {
         if (deferred) hasDeferred = true;
-        if (deferredSite) blockingSites.add(deferredSite);
+        if (deferredSites) for (const site of deferredSites) blockingSites.add(site);
         if (deferredReason === 'no_site') blockedByNoSite = true;
         if (deferredReason === 'artist') blockedArtists.add(artistId);
         wake?.();

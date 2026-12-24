@@ -115,16 +115,17 @@ test('819/821 every first-party source uses the fastest interval in its specifie
   assert.deepEqual([requestInterval('P'), requestInterval('P', true)], [1600, 1000]);
 });
 
-test('821 different proxies share R34 but have independent first-party grants and cooldowns', async context => {
+test('821 different proxies have independent R34 and first-party grants and cooldowns', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
   const lane = (platform, port) => requestClock({ platform, proxy: 'http://127.0.0.1:' + port });
   const primary = lane('TWITTER', 8010);
   const secondary = lane('TWITTER', 8011);
-  const global = lane('R34', 8010);
+  const r34A = lane('R34', 8010);
+  const r34B = lane('R34', 8011);
   const calls = [];
   const start = clock => clock.worker().permit().then(() => calls.push(Date.now()));
-  await Promise.all([start(primary), start(secondary), start(global)]);
-  const jobs = [start(lane('R34', 8011)), start(secondary)];
+  await Promise.all([start(primary), start(secondary), start(r34A), start(r34B)]);
+  const jobs = [start(r34A), start(secondary)];
   const cancelled = primary.worker().permit();
   const unopened = primary.worker().prepare();
   primary.cool('12');
@@ -132,12 +133,12 @@ test('821 different proxies share R34 but have independent first-party grants an
   await assert.rejects(unopened, { outcome: 'http_429' });
   context.mock.timers.tick(999);
   await Promise.resolve();
-  assert.deepEqual(calls, [100, 100, 100]);
+  assert.deepEqual(calls, [100, 100, 100, 100]);
   context.mock.timers.tick(1);
   await Promise.resolve();
   context.mock.timers.tick(2000);
   await Promise.all(jobs);
-  assert.deepEqual(calls, [100, 100, 100, 1100, 3100]);
+  assert.deepEqual(calls, [100, 100, 100, 100, 1100, 3100]);
 });
 
 test('239/821 site-ports does not arm a dangling timer when backup port serves a request or on abort', async context => {

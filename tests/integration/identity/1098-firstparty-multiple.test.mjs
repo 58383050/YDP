@@ -36,3 +36,21 @@ test('1098 pending refresh follows both Pixiv profiles to Bluesky', async contex
   assert.deepEqual(repo.listArtistCandidates(artistId).map(row => row.status), ['confirmed', 'confirmed']);
   assert.equal(repo.listAccounts(artistId).length, 4);
 });
+
+test('1098 reconcileFirstParty ignores blocked twitter bot handle even from cached profile index', async context => {
+  const { repo, services } = await fixture(context, () => [404, {}]);
+  const artistId = repo.createArtist();
+  writeBinding(repo, { artistId, platform: 'D', accountUid: '491930' });
+  const index = {
+    links: () => [
+      { lookup: 'TWITTER:danboorubot', raw: 'https://twitter.com/danboorubot' },
+      { lookup: 'TWITTER:realartist', raw: 'https://x.com/realartist' },
+    ],
+  };
+  assert.equal(reconcileFirstParty(repo, services.repo, artistId, index), true);
+  assert.deepEqual(
+    repo.listAccounts(artistId).filter(row => row.platform === 'TWITTER').map(row => row.account_uid),
+    ['realartist'],
+  );
+  assert.deepEqual(repo.listArtistCandidates(artistId), []);
+});

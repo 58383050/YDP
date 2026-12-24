@@ -32,3 +32,20 @@ for (const [source, client] of [['D', createDanbooruClient], ['Y', createMoeboor
     assert.deepEqual(observations(), ['429', 'ok']);
   });
 }
+
+test('236 catalogEgress attaches onProgress only when an explicit egress route exists', async () => {
+  const seen = [];
+  const clients = () => ({
+    async fetchPosts({ egress }) {
+      seen.push(egress);
+      return { ok: true, works: [] };
+    },
+  });
+  const onProgress = () => {};
+  const withoutRoute = createRecordFetcher({ clients });
+  await withoutRoute.fetchAccountRecords('Y', 'artist', undefined, { onProgress });
+  const withRoute = createRecordFetcher({ clients, auxiliaryEgressOf: () => ({ kind: 'port', port: 8377 }) });
+  await withRoute.fetchAccountRecords('Y', 'artist', undefined, { onProgress });
+  assert.equal(seen[0], undefined);
+  assert.deepEqual(seen[1], { kind: 'port', port: 8377, onProgress });
+});

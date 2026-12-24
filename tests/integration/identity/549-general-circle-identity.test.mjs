@@ -214,7 +214,7 @@ for (const [home, guest, circle, reversed] of [['ink','fern','cloud_press',false
   });
 }
 
-test('551 537 548 catalog sites reject a second personal UID, first-party sites remain independent', context => {
+test('551 537 548 catalog sites keep auto exclusive while allowing manual multiple UIDs, first-party sites remain independent', context => {
   const {identityRepo:repo} = libraryFixture(context);
   const artistId = repo.createArtist();
   for (const platform of ['Y','D','G','R34','S','P','TWITTER']) {
@@ -223,43 +223,31 @@ test('551 537 548 catalog sites reject a second personal UID, first-party sites 
     if (['P','TWITTER'].includes(platform)) assert.ok(autoAssociate(repo,other).created);
     else {
       assert.ok(autoAssociate(repo,other).queued);
-      assert.throws(()=>writeBinding(repo,other),err=>{
-        assert.equal(err.status,409);
-        assert.equal(err.message,'一个画师文件夹仅支持绑定一条类danbooru建表结果');
-        return true;
-      });
+      assert.equal(writeBinding(repo,{...other,origin:'manual'}).created,true);
     }
   }
 });
 
-test('551 537 548 restoring an archived second catalog UID is rejected while the first stays active', context => {
+test('551 537 548 restoring an archived second catalog UID succeeds manually while the first stays active', context => {
   const {identityRepo:repo} = libraryFixture(context);
   const artistId = repo.createArtist();
   const first = writeBinding(repo,{artistId,platform:'Y',accountUid:'10',displayName:'first'});
   const second = repo.addAccount({artistId,platform:'Y',accountUid:'11',displayName:'second',evidence:[]});
   repo.updateAccount(second,{status:'archived'});
-  assert.throws(()=>restoreAccount(repo,second),err=>{
-    assert.equal(err.status,409);
-    assert.equal(err.message,'一个画师文件夹仅支持绑定一条类danbooru建表结果');
-    return true;
-  });
+  restoreAccount(repo,second);
   assert.equal(repo.getAccount(first.account.id).status,'active');
-  assert.equal(repo.getAccount(second).status,'archived');
+  assert.equal(repo.getAccount(second).status,'active');
 });
 
-test('551 537 548 dynamic classified adapter source rejects a second personal UID', context => {
+test('551 537 548 dynamic classified adapter source keeps auto exclusive while allowing manual second UID', context => {
   const {db,identityRepo:repo} = libraryFixture(context);
   db.prepare("INSERT INTO source_adapter (source,target_domain,state) VALUES ('X','https://www.sakugabooru.com','active')").run();
   const artistId = repo.createArtist();
   writeBinding(repo,{artistId,platform:'X',accountUid:'10',displayName:'first'});
   const other = {artistId,platform:'X',accountUid:'11',displayName:'second',evidence:[{kind:'cross_link'}]};
   assert.ok(autoAssociate(repo,other).queued);
-  assert.throws(()=>writeBinding(repo,other),err=>{
-    assert.equal(err.status,409);
-    assert.equal(err.message,'一个画师文件夹仅支持绑定一条类danbooru建表结果');
-    return true;
-  });
-  assert.deepEqual(repo.listAccounts(artistId).map(row=>[row.platform,row.account_uid]),[['X','10']]);
+  assert.equal(writeBinding(repo,{...other,origin:'manual'}).created,true);
+  assert.deepEqual(repo.listAccounts(artistId).map(row=>[row.platform,row.account_uid]),[['X','10'],['X','11']]);
 });
 
 test('539 545 594 1098 a split D account imports its own verified Pixiv profile once', async context => {

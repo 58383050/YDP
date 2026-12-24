@@ -2,7 +2,7 @@ import { badRequest, conflict } from '../errors.js';
 import { folderConflict, withSplitFolder } from '../library/split-folder.js';
 import { toFolderName } from '../library/naming.js';
 import { requireArtist } from './account-guard.js';
-import { catalogConflict, writeBinding } from './binding.js';
+import { writeBinding } from './binding.js';
 import { initializeStandardName } from './names.js';
 import { createSociety, createSocietyOwner, isSocietyOwner } from './societies.js';
 import { prepareCreditTransfer } from './split-candidate.js';
@@ -48,8 +48,6 @@ export async function importSelected(options, candidate, input) {
     const prior = rows[0];
     if (rows.length > 1 || prior?.status === 'archived') throw conflict('账号已归档或存在多个归属，请先核对账号');
     if (prior && input.artistId && prior.artist_id !== input.artistId) {
-      const limit = catalogConflict(repo, input.artistId, platform, accountUid);
-      if (limit) throw limit;
       throw conflict('账号已属于其他画师，请在来源管理中确认归属');
     }
     let artistId = input.artistId ?? prior?.artist_id;

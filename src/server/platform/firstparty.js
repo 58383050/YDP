@@ -23,7 +23,7 @@ export function firstPartyOrigin(source) {
 export function artistUrl(source, uid, catalog = false) {
   const [host, home, , suffix, valid] = sites[source];
   if (!uid || !valid.test(uid) || uid === 'www') return null;
-  if (source === 'TWITTER' && /^(?:login|search|settings|explore|home|notifications|messages|i|intent|share|logout)$/i.test(uid)) return null;
+  if (source === 'TWITTER' && /^(?:login|search|settings|explore|home|notifications|messages|i|intent|share|logout|danboorubot)$/i.test(uid)) return null;
   return 'https://' + (host + home).replace('$', uid) + (catalog ? suffix : '');
 }
 

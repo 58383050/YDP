@@ -1,10 +1,11 @@
 import { createRequestClock } from './request-clock.js';
 import { requestInterval } from './request-interval.js';
 
-export function createRule34Requests() {
-  const types = new Map();
-  const pending = new Map();
-  const clock = createRequestClock(requestInterval('R34'));
+export function createRule34Requests({
+  clock = createRequestClock(requestInterval('R34')),
+  types = new Map(),
+  pending = new Map(),
+} = {}) {
 
   function worker(route) {
     const lease = clock.worker(route);

@@ -6,26 +6,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { libraryFixture, makeFolder } from '../library/_fixture.js';
-import { writeBinding } from '../../../src/server/identity/binding.js';
+import { autoAssociate, writeBinding } from '../../../src/server/identity/binding.js';
 import { importCredit } from '../../../src/server/identity/split-candidate.js';
 import { withSplitFolder } from '../../../src/server/library/split-folder.js';
 
-const CATALOG_LIMIT = '一个画师文件夹仅支持绑定一条类danbooru建表结果';
-
-test('549 同站第二账号人工绑定返回用户指定中文，不显示英文内部码', (t) => {
+test('549 同站第二账号人工绑定放行，自动关联仍保持排他进候选', (t) => {
   const { identityRepo } = libraryFixture(t);
   const artistId = identityRepo.createArtist({ status: 'confirmed' });
   writeBinding(identityRepo, {
     artistId, platform: 'Y', accountUid: '501', displayName: 'first', origin: 'manual',
   });
-  // 人工写入第二条同站账号：已实现拒绝码 + 中文 CATALOG_LIMIT，此处锁用户指定中文。
-  assert.throws(
-    () => writeBinding(identityRepo, {
-      artistId, platform: 'Y', accountUid: '502', displayName: 'second', origin: 'manual',
-    }),
-    (err) => err.status === 409 && err.message === CATALOG_LIMIT,
-    '同站第二账号必须返回用户指定中文，不能是英文内部码',
-  );
+  // 人工写入第二条同站账号：允许同一画师手动绑定多个 Y/D 账号。
+  const second = writeBinding(identityRepo, {
+    artistId, platform: 'Y', accountUid: '502', displayName: 'second', origin: 'manual',
+  });
+  assert.equal(second.created, true);
+  assert.deepEqual(identityRepo.listAccounts(artistId).map(row => row.account_uid).sort(), ['501', '502']);
+  // 自动关联仍保持同站排他：遇到第三条时进候选队列，不自动绑定。
+  const auto = autoAssociate(identityRepo, {
+    artistId, platform: 'Y', accountUid: '503', displayName: 'third',
+    evidence: [{ kind: 'cross_link', url: 'https://yande.re/post?tags=third' }],
+  });
+  assert.equal(auto.queued, true);
+  assert.deepEqual(identityRepo.listAccounts(artistId).map(row => row.account_uid).sort(), ['501', '502']);
 });
 
 test('549 split-candidate queued 分支不得显示英文内部码，须按实际原因中文提示并带确认信息', async (t) => {

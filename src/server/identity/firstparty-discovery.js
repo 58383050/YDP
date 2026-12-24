@@ -1,4 +1,4 @@
-import { firstPartyOrigin } from '../platform/firstparty.js';
+import { artistUrl, firstPartyOrigin } from '../platform/firstparty.js';
 import { reconcileSource } from './startup-arbitration.js';
 
 function anchors(repo, artistId) {
@@ -17,6 +17,7 @@ export function reconcileFirstParty(repo, library, artistId, index) {
       const source = lookup.slice(0, separator);
       if (!firstPartyOrigin(source)) continue;
       const accountUid = lookup.slice(separator + 1);
+      if (!artistUrl(source, accountUid)) continue;
       if (!groups.has(source)) groups.set(source, new Map());
       const candidates = groups.get(source);
       if (!candidates.has(accountUid)) candidates.set(accountUid, {
