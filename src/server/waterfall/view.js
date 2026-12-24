@@ -35,6 +35,7 @@ export function createWaterfallView({ projectView, repository, siteOriginOf, ord
     const ordered = orderProjection.orderKeys({
       artistIds: scopedArtists,
       clustersOf,
+      dedupLinksOf: (id) => similarity?.listDedupLinks?.(id) ?? [],
       strict,
       societyId,
       newSiteOnly: newSiteOnly === true && societyId == null,

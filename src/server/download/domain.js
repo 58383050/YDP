@@ -17,7 +17,11 @@ import { createRedownload } from './redownload.js';
 import { freeNameOf } from './occupancy.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { usableSession } from '../platform/sessions.js';
-import { createVersions } from '../platform/works/versions.js';
+import { createVersions, latestVersionRows } from '../platform/works/versions.js';
+import { createContentKeyBackfill } from '../platform/works/content-key-backfill.js';
+import { createDedupStore } from '../similarity/dedup-store.js';
+import { buildDedupComponents, usablePlatformsOf } from '../similarity/dedup-sets.js';
+import { clusterKey } from '../similarity/cluster.js';
 import { downloadSourceOf } from './source-of.js';
 import { createAttributionFacts } from '../attribution/ownership.js';
 
@@ -52,6 +56,64 @@ export function createDownloadDomain({
   // 479①：可信社团归属作品的归档目标（唯一实现在 attribution/ownership）；未注入仓储＝旧行为。
   const attributionFacts = attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null;
   const versions = createVersions(db);
+  const dedupStore = createDedupStore(db, { clock });
+  const contentKeyBackfill = createContentKeyBackfill(db, { clock, dedupStore });
+  const sourcesByWorkStmt = db.prepare('SELECT source, source_pid AS sourcePid, status FROM work_source WHERE work_id = ?');
+
+  function dedupPeersOf({ artistId, workId, pageKey }) {
+    const links = dedupStore.listActiveLinks(artistId);
+    if (!links.length) return [];
+    const normPage = pageKey == null || pageKey === '' ? null : String(pageKey);
+    const selfKey = clusterKey({ workId, pageKey: normPage });
+    const pageMeta = new Map([[selfKey, { workId, pageKey: normPage }]]);
+    let touched = false;
+    for (const link of links) {
+      const aKey = clusterKey({ workId: link.workId, pageKey: link.pageKey });
+      const bKey = clusterKey({ workId: link.peerWorkId, pageKey: link.peerPageKey });
+      pageMeta.set(aKey, { workId: link.workId, pageKey: link.pageKey ?? null });
+      pageMeta.set(bKey, { workId: link.peerWorkId, pageKey: link.peerPageKey ?? null });
+      if (aKey === selfKey || bKey === selfKey) touched = true;
+    }
+    if (!touched) return [];
+    const versionCache = new Map();
+    const sourceCache = new Map();
+    const versionsOf = (id) => {
+      if (!versionCache.has(id)) versionCache.set(id, versions.versionRows(id));
+      return versionCache.get(id);
+    };
+    const sourcesOf = (id) => {
+      if (!sourceCache.has(id)) sourceCache.set(id, sourcesByWorkStmt.all(id));
+      return sourceCache.get(id);
+    };
+    const { componentOf } = buildDedupComponents({
+      keys: [...pageMeta.keys()],
+      platformsOf: (key) => {
+        const meta = pageMeta.get(key);
+        const rows = versionsOf(meta.workId).filter((r) => (r.pageKey ?? null) === meta.pageKey);
+        const allSources = sourcesOf(meta.workId);
+        const scoped = rows.length
+          ? allSources.filter((s) => rows.some((r) => r.source === s.source && String(r.sourcePid) === String(s.sourcePid)))
+          : allSources;
+        return usablePlatformsOf(scoped.length ? scoped : allSources);
+      },
+      links,
+    });
+    const comp = componentOf(selfKey);
+    if (!comp || comp.size <= 1) return [];
+    const peers = [];
+    for (const key of comp) {
+      if (key === selfKey) continue;
+      const meta = pageMeta.get(key);
+      const current = latestVersionRows(versionsOf(meta.workId).filter((r) => (r.pageKey ?? null) === meta.pageKey));
+      peers.push({
+        workId: meta.workId,
+        pageKey: meta.pageKey,
+        versionIds: current.map((r) => r.id).filter((id) => id != null),
+        contentKeys: current.map((r) => r.contentKey).filter(Boolean),
+      });
+    }
+    return peers;
+  }
   const progress = createProgressBoard({ clock, notify: publish });
   const readModel = createDownloadReadModel({ repo, runEpoch, progressOf: progress.of });
   let wake = () => {};
@@ -91,6 +153,7 @@ export function createDownloadDomain({
     // 完成跳过、队列去重与本地文件归属都以它为准。
     versionIdOf: ({ workId, source, sourcePid, pageKey }) =>
       versions.versionIdBefore({ workId, source, sourcePid, pageKey }),
+    dedupPeersOf,
     wake: () => wake(),
     onDeferredAdmitted,
     deferred: {
@@ -131,6 +194,20 @@ export function createDownloadDomain({
     onProgressClear: progress.clear,
     onUnreadable: pending.intake,
     onTaskSettled: () => pending.onTaskSettled?.(),
+    onContentKeyBackfill: (task, written) => {
+      if (!task.lossy && written?.contentKey) {
+        contentKeyBackfill.backfill({
+          versionId: task.version_id,
+          workId: task.work_id,
+          source: task.source,
+          sourcePid: task.source_pid,
+          pageKey: task.page_key,
+          contentKey: written.contentKey,
+          artistId: task.artist_id,
+          lossy: task.lossy,
+        });
+      }
+    },
     isImportPending,
     observeActivity: count => { runningDownloads = count; },
     cooldownRemaining: (port) => (pool == null ? 0 : pool.cooldownRemaining(port)),

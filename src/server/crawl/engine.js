@@ -135,30 +135,40 @@ export function createEngine({
       let portUnavailable = deferred?.length > 0;
       const fetchBySite = createSiteQueue();
       const groups = assignedGroups ?? pendingGroups(accounts, progress);
-      const results = await Promise.allSettled([...groups].map(([site, indices]) =>
-        runSite(indices).finally(() => siteDone?.(site))));
+      const results = await Promise.allSettled([...groups].map(([site, indices]) => {
+        let released = false;
+        const releaseSite = () => { if (!released) { released = true; siteDone?.(site); } };
+        return runSite(site, indices, releaseSite).finally(releaseSite);
+      }));
 
-      async function runSite(indices) {
-        // 同站目录失败即停发本轮剩余 UID，已取回的目录仍须等配对结清。
+      async function runSite(site, indices, releaseSite) {
         let stopped = false;
+        let pendingCatalogs = indices.length;
+        const markCatalogDone = () => { if (--pendingCatalogs <= 0 && site === 'Y') releaseSite(); };
         const visits = await Promise.allSettled(indices.map(async a => {
           const factKey = facts.keyOf(accounts[a]);
           const prior = progress.facts?.[factKey];
-          if (a < progress.account && !progress.facts) return;
+          if (a < progress.account && !progress.facts) return markCatalogDone();
           const start = prior?.processed ?? (a === progress.account ? progress.record : 0);
-          const records = await fetchBySite(accounts[a].platform, async () => {
+          let catalogDone = false;
+          const finishCatalog = () => { if (!catalogDone) { catalogDone = true; markCatalogDone(); } };
+          let readPromise;
+          await fetchBySite(accounts[a].platform, () => {
             if (stopped) return;
-            try {
-              return await readCatalog(a, factKey);
-            } catch (error) {
+            const fetched = Promise.withResolvers();
+            const onCatalogFetched = () => { finishCatalog(); fetched.resolve(); };
+            readPromise = readCatalog(a, factKey, onCatalogFetched).catch((error) => {
               stopped = true;
+              fetched.resolve();
               if (rescanId == null && error.outcome === 'no_eligible_port' && error.listReached === false) {
                 portUnavailable = true;
-                return;
+                return undefined;
               }
               throw error;
-            }
+            }).then((rows) => { fetched.resolve(); return rows; });
+            return fetched.promise;
           });
+          const records = readPromise ? await readPromise : undefined;
           if (records) await processCatalog(a, factKey, records, start);
         }));
         const failure = visits.find(result => result.status === 'rejected');
@@ -182,7 +192,7 @@ export function createEngine({
         return;
       }
 
-      async function readCatalog(a, factKey) {
+      async function readCatalog(a, factKey, onCatalogFetched) {
         if (stale() || yielding || repository.getTask(task.id).status === 'failed_terminal') return;
         // 341—347/362—364/383：批次参与身份＝真实对该来源发起抓取（新增 0 仍算参与；
         // 未参与不入列）。只登记身份，不在此计新增（口径唯一权威＝counters.js）。
@@ -202,6 +212,7 @@ export function createEngine({
           records = await stage('crawl', () => fetchRecordsFor(accounts[a], {
             onStart: () => siteStarted?.(accounts[a].platform),
             onProgress: touch,
+            onCatalogFetched,
             // 137：候选 ID 列表一取得即是本轮真实事实（候选总数），不等逐作品详情全部返回；
             // 详情仍在途时如实显示「已取得候选、已处理 0」，而不是整段未知。
             onCatalog: (illustIds) => {

@@ -233,7 +233,15 @@ export function sourceWorkOf(input) {
   const u = asUrl(input);
   if (u !== null) {
     const link = firstPartyLink(u);
-    if (link?.workId) return { source: link.source, sourcePid: link.workId, page: null, lead: false };
+    if (link?.workId) {
+      return {
+        source: link.source,
+        sourcePid: link.workId,
+        page: link.photo != null ? `p${link.photo - 1}` : null,
+        ...(link.photo != null && { photo: link.photo }),
+        lead: false,
+      };
+    }
     const artwork = artworkFromUrl(u);
     if (artwork) return { source: 'P', sourcePid: artwork.pid, page: null, lead: artwork.lead === true };
     const image = imageFromUrl(u);

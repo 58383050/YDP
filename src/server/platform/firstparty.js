@@ -47,7 +47,10 @@ export function firstPartyLink(url) {
   const work = (source, id, uid) => firstPartyWork(source, uid?.toLowerCase(), id);
   let match;
   if (['x.com', 'twitter.com', 'mobile.twitter.com', 'mobile.x.com'].includes(host)) {
-    if ((match = /^\/(?:\w+|i\/web)\/status(?:es)?\/(\d+)(?:\/photo\/\d+)?$/.exec(path))) return work('TWITTER', match[1]);
+    if ((match = /^\/(?:\w+|i\/web)\/status(?:es)?\/(\d+)(?:\/photo\/(\d+))?$/.exec(path))) {
+      const item = work('TWITTER', match[1]);
+      return item && match[2] ? { ...item, photo: Number(match[2]) } : item;
+    }
     if ((match = /^\/(\w+)(?:\/media)?$/.exec(path))) return profile('TWITTER', match[1]);
   }
   if (host === 'bsky.app' && (match = /^\/profile\/([^/]+)(?:\/media|\/post\/([\w-]+))?$/.exec(path))) {
@@ -83,7 +86,7 @@ export function firstPartyLink(url) {
   if (host === 'newgrounds.com' && (match = /^\/art\/view\/([\w-]+)\/([\w-]+)$/.exec(path))) return work('NEWGROUNDS', match[2], match[1]);
   if (/^[\w-]+\.newgrounds\.com$/.test(host) && (!path || path === '/art')) return profile('NEWGROUNDS', host.split('.')[0]);
   if (host === 'space.bilibili.com' && (match = /^\/(\d+)(?:\/dynamic|\/upload\/opus)?$/.exec(path))) return profile('BILIBILI', match[1]);
-  if ((match = /^(?:t\.bilibili\.com|bilibili\.com\/opus)\/(\d+)$/.exec(host + path))) return work('BILIBILI', match[1]);
+  if ((match = /^(?:t\.bilibili\.com|(?:m\.)?bilibili\.com\/(?:opus|dynamic))\/(\d+)$/.exec(host + path))) return work('BILIBILI', match[1]);
   if (['weibo.com', 'm.weibo.cn'].includes(host)) {
     if ((match = /^\/(?:status|detail|\d+)\/(\w+)$/.exec(path))) return work('WEIBO', match[1]);
     if ((match = /^\/(?:u\/)?(\d+)$/.exec(path))) return profile('WEIBO', match[1]);

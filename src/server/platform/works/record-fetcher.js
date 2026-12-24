@@ -143,7 +143,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
-  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, detailAccountUids, onStart, onProgress } = {}) {
+  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, onCatalogFetched, detailAccountUids, onStart, onProgress } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
         pool, observe,
@@ -176,7 +176,12 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
-    return platform === 'Y' ? supplement(records) : records;
+    if (platform === 'Y') {
+      // Y 站目录拉取完成后即刻释放 Y 站并发槽位，保留后续 Y→D supplement 补查不阻塞其他画师拉取 Y。
+      onCatalogFetched?.();
+      return supplement(records);
+    }
+    return records;
   }
 
   function postRecord(platform, post) {

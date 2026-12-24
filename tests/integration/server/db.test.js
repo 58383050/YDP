@@ -105,6 +105,8 @@ const EXPECTED_TABLES = [
   'ui_pref',
   'work',
   'work_attribution',
+  // 跨站图片大集合页级去重事实（058_work_dedup；唯一写者 similarity/dedup-store.js）
+  'work_dedup_pair',
   'work_meta',
   'work_participant',
   'work_source',

@@ -9,6 +9,7 @@ import { createSimilarityAdmission } from '../similarity/admission.js';
 import { createSimilarityRunner } from '../similarity/runner.js';
 import { createSimilarityDrive } from '../similarity/drive.js';
 import { metricsOfPair, metricsOfBatch, comparePair } from '../similarity/comparator.js';
+import { createStrongDedupReconciler } from '../similarity/dedup-reconciler.js';
 
 export function createSimilarityDomain({
   db,
@@ -32,12 +33,18 @@ export function createSimilarityDomain({
   let runner = null;
   let admit;
   if (coverProvider) {
+    const reconciler = createStrongDedupReconciler({
+      db,
+      dedupStore: stores.dedup,
+      factsOf: coverProvider.factsOf,
+    });
     const executor = createPairExecutor({
       repository: stores.ports.executor,
       metricsOfPair,
       metricsOfBatch,
       comparePair,
       factsOf: coverProvider.factsOf,
+      onMatch: (fact, covers) => reconciler.verifyPair(fact, covers, { artistId: fact.artistId }),
     });
     const admission = createSimilarityAdmission({
       listSelection,
@@ -70,6 +77,8 @@ export function createSimilarityDomain({
       relatedRoundOf: (artistId) => crawlRepo.latestTaskRoundForArtist(artistId),
       roundSettledOf,
       warmAdmitted: admission.warmAdmitted,
+      reconcileStrongDuplicates: reconciler.reconcileArtist,
+      dedupLinksOf: read.listDedupLinks,
       isImportPending,
     });
     executor.subscribePairCompleted((event) => runner.runPending({ artistId: event.artistId }));

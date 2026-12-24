@@ -57,6 +57,30 @@ try {
     `, gateOut], { stdio: 'inherit' });
     publish(gateOut, join(native, 'gate.node'));
   }
+
+  if (targets.size === 0 || targets.has('strong')) {
+    const strongOut = join(stage, 'strong.node');
+    compile('strong.rs', strongOut, ['--edition', '2021']);
+    execFileSync(process.execPath, ['-e', `
+      const assert = require('node:assert/strict');
+      const compareStrong = require(process.argv[1]);
+      const a = Buffer.alloc(128 * 128 * 3, 120);
+      const b = Buffer.from(a);
+      const out = new Float64Array(8);
+      compareStrong(a, b, out);
+      assert.deepEqual([...out], [0, 0, 0, 1, 1, 0, 0, 0]);
+      for (let y = 32; y < 48; y++) {
+        for (let x = 32; x < 48; x++) {
+          const i = (y * 128 + x) * 3;
+          b[i] = 250; b[i + 1] = 20; b[i + 2] = 20;
+        }
+      }
+      compareStrong(a, b, out);
+      assert.ok(out[5] > 50, 'localized edit must spike maxTileTolRgb: ' + out[5]);
+      assert.ok(out[7] > 0.5, 'localized edit must spike maxTileOutlierRate: ' + out[7]);
+    `, strongOut], { stdio: 'inherit' });
+    publish(strongOut, join(native, 'strong.node'));
+  }
 } finally {
   rmSync(stage, { recursive: true, force: true });
 }

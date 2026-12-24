@@ -45,10 +45,10 @@ export function createVisitAdmission(db, { now, onTags } = {}) {
       return withTransaction(db, () => {
         const result = visit(record, options);
         for (const post of record.linkedPosts ?? []) visit(post, options);
-        if (record.source === 'Y' || record.source === 'D') {
+        if (record.source !== 'P') {
           const current = versions.versionRows(result.workId).findLast(row =>
             row.source === record.source && row.sourcePid === record.sourcePid);
-          if (current.pageKey != null) result.pageKey = current.pageKey;
+          if (current?.pageKey != null) result.pageKey = current.pageKey;
         }
         return result;
       });

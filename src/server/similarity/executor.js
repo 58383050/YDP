@@ -4,7 +4,7 @@
 
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 
-export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, comparePair, factsOf }) {
+export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, comparePair, factsOf, onMatch = null }) {
   const listeners = new Set();
   function emit({ artistId, workId, pageKey, peerWorkId, peerPageKey }) {
     const event = { artistId, workId, pageKey, peerWorkId, peerPageKey };
@@ -42,8 +42,12 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
     async ensure(pair, context = {}) {
       const existing = repository.getCompletedPairFact(pair);
       if (existing) return existing;
-      const fact = completedFact(pair, context, await metricsOfPair(...await covers(pair, context)));
+      const pairCovers = await covers(pair, context);
+      const fact = completedFact(pair, context, await metricsOfPair(...pairCovers));
       repository.savePairFact(fact);
+      if (onMatch && fact.pairResult === 'match') {
+        try { await onMatch(fact, pairCovers); } catch { /* 强同图复核异常不阻断粗筛落账 */ }
+      }
       emit(fact);
       return fact;
     },
@@ -55,6 +59,7 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
       const inputs = [];
       const continueOnCoverFailure = context?.continueOnCoverFailure === true;
       const continueOnPeerUnavailable = context?.continueOnPeerUnavailable;
+      const matchedCovers = [];
       try {
         for (const pair of repository.missingPairs(pairs)) {
           try {
@@ -63,7 +68,9 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
               pending.push(pair);
               inputs.push(input);
             } else {
-              completed.push(completedFact(pair, context, await metricsOfPair(...input)));
+              const fact = completedFact(pair, context, await metricsOfPair(...input));
+              completed.push(fact);
+              if (onMatch && fact.pairResult === 'match') matchedCovers.push([fact, input]);
             }
           } catch (error) {
             const peerUnavailable = continueOnPeerUnavailable != null
@@ -79,11 +86,18 @@ export function createPairExecutor({ repository, metricsOfPair, metricsOfBatch, 
         try {
           if (pending.length) {
             const metrics = await metricsOfBatch(inputs);
-            pending.forEach((pair, i) => completed.push(completedFact(pair, context, metrics[i])));
+            pending.forEach((pair, i) => {
+              const fact = completedFact(pair, context, metrics[i]);
+              completed.push(fact);
+              if (onMatch && fact.pairResult === 'match') matchedCovers.push([fact, inputs[i]]);
+            });
           }
         } finally {
           if (completed.length) {
             repository.savePairFacts(completed);
+            for (const [fact, pairCovers] of matchedCovers) {
+              try { await onMatch(fact, pairCovers); } catch { /* 强同图复核异常不阻断粗筛落账 */ }
+            }
             for (const fact of completed) emit(fact);
           }
         }

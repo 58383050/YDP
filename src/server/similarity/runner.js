@@ -20,6 +20,8 @@ export function createSimilarityRunner({
   relatedRoundOf,
   roundSettledOf,
   warmAdmitted,
+  reconcileStrongDuplicates = null,
+  dedupLinksOf = null,
   isImportPending = () => false,
 }) {
   // 逐轮在途标记：页对落账会同步回调本编排（组合根把 subscribePairCompleted 接到 runPending），
@@ -145,8 +147,9 @@ export function createSimilarityRunner({
     // Both orders belong to the same completion transaction. Only clusters change.
     let inventory;
     const snapshot = load => inventory ??= load();
-    const beforeKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: clustersOfProjection }));
-    const afterKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: afterClustersOf }));
+    const linksOf = dedupLinksOf ?? (() => []);
+    const beforeKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: clustersOfProjection, dedupLinksOf: linksOf }));
+    const afterKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: afterClustersOf, dedupLinksOf: linksOf }));
     return orderChanged(beforeKeys, afterKeys);
   }
 
@@ -193,6 +196,9 @@ export function createSimilarityRunner({
     if (await hasPending(finalState, skipped)) {
       materialize(finalState);
       return;
+    }
+    if (reconcileStrongDuplicates) {
+      try { await reconcileStrongDuplicates(finalState.artistId); } catch { /* 强同图复核异常不阻断轮次结算 */ }
     }
     // 最终簇与状态迁移同一事务：页集在该事务内一次读定，陈旧入口拿不到 running 即零变更。
     const done = repository.completeRound({

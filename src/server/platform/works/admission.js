@@ -15,10 +15,13 @@
 // 画师归属，本批 work.id 做作品聚合，两键并存互不引用改写。
 
 import { withTransaction } from '../../db.js';
-import { pixivBacklinkOf } from './pixiv-backlink.js';
+import { firstPartySources } from '../firstparty.js';
+import { pixivBacklinkOf, firstPartyBacklinkOf } from './pixiv-backlink.js';
 import { createBacklinkIndex } from './backlink-index.js';
 import { createVersions, latestVersionRows, versionFacts } from './versions.js';
 import { createAvailability } from './availability.js';
+
+const FIRST_PARTY_SET = new Set(firstPartySources);
 
 export function createAdmission(db) {
   const versions = createVersions(db);
@@ -32,9 +35,53 @@ export function createAdmission(db) {
     if (row?.status !== 'available') availability.markRecovered(row.id);
   }
 
-  function register(record, pid, now) {
+  function findFirstPartyPostRows(source, postId) {
+    return db
+      .prepare('SELECT work_id, source_pid, image_count FROM work_source WHERE source = ? AND source_pid >= ? AND source_pid < ?')
+      .all(source, `${postId}!0`, `${postId}!:`);
+  }
+
+  function hasSourceInWork(workId, source) {
+    return db
+      .prepare('SELECT 1 FROM work_source WHERE work_id = ? AND source = ? LIMIT 1')
+      .get(workId, source) != null;
+  }
+
+  function matchLinkedWork(record, pid, fpLink) {
+    if (pid) {
+      const hit = findWorkSource('P', pid) ?? links.lookup(pid);
+      return hit ? { work_id: hit.work_id, pageMatched: false } : null;
+    }
+    if (fpLink) {
+      if (fpLink.exactPid != null) {
+        const hit = findWorkSource(fpLink.source, fpLink.exactPid) ?? links.lookupOrigin(fpLink.exactKey);
+        return hit ? { work_id: hit.work_id, pageMatched: true } : null;
+      }
+      const fpRows = findFirstPartyPostRows(fpLink.source, fpLink.sourcePid);
+      if (fpRows.length === 1 && (fpRows[0].image_count == null || fpRows[0].image_count === 1)) {
+        return { work_id: fpRows[0].work_id, pageMatched: true };
+      }
+      return null;
+    }
+    if (FIRST_PARTY_SET.has(record.source) && record.sourcePid.includes('!')) {
+      const exact = links.lookupOrigin(`${record.source}:${record.sourcePid}`);
+      if (exact && !hasSourceInWork(exact.work_id, record.source)) {
+        return { work_id: exact.work_id, pageMatched: true };
+      }
+      if (record.imageCount === 1) {
+        const postId = record.sourcePid.split('!')[0];
+        const single = links.lookupOrigin(`${record.source}:${postId}`);
+        if (single && !hasSourceInWork(single.work_id, record.source)) {
+          return { work_id: single.work_id, pageMatched: true };
+        }
+      }
+    }
+    return null;
+  }
+
+  function register(record, pid, fpLink, now) {
     const { source, sourcePid, originUrl, postedAt, contentKey } = record;
-    const linked = pid && (findWorkSource('P', pid) ?? links.lookup(pid));
+    const linked = matchLinkedWork(record, pid, fpLink);
     const match = linked ?? findWorkByContentKey(contentKey, source);
     const workId = match?.work_id ?? db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
     const workSourceId = db.prepare(`INSERT INTO work_source
@@ -43,7 +90,8 @@ export function createAdmission(db) {
       workId, source, sourcePid, originUrl ?? null, postedAt ?? null,
     ).lastInsertRowid;
     if (pid && source !== 'P') links.remember(pid, workId);
-    return { workId, workSourceId, independent: !match };
+    if (fpLink) links.rememberOrigin(fpLink.exactKey ?? fpLink.postKey, workId);
+    return { workId, workSourceId, independent: !match, pageMatched: linked?.pageMatched === true };
   }
 
   function findWorkSource(source, sourcePid) {
@@ -100,10 +148,10 @@ export function createAdmission(db) {
         db.prepare('UPDATE work_source SET posted_at = ? WHERE id = ?').run(record.postedAt, existing.id);
       }
 
-      const booru = record.source === 'Y' || record.source === 'D';
-      const link = booru ? pixivBacklinkOf(record) : null;
+      const link = record.source !== 'P' ? pixivBacklinkOf(record) : null;
+      const fpLink = !link && record.source !== 'P' ? firstPartyBacklinkOf(record) : null;
       const pid = record.source === 'P' ? record.sourcePid : link?.sourcePid ?? null;
-      const entry = existing ? { workId: existing.work_id, workSourceId: existing.id } : register(record, pid, now);
+      const entry = existing ? { workId: existing.work_id, workSourceId: existing.id, pageMatched: false } : register(record, pid, fpLink, now);
       const { workId, workSourceId } = entry;
       const { parent_id: oldParent = null, has_children: oldChildren = null, image_count: oldCount = null } = existing ?? {};
       const { parentId: parent = oldParent, imageCount: count = oldCount } = record;
@@ -153,7 +201,7 @@ export function createAdmission(db) {
       }
 
       const versionIds = insertVersionRows(workId, record, now, [], facts);
-      const pending = record.source !== 'P' && !facts.pageBasis;
+      const pending = record.source !== 'P' && !facts.pageBasis && !entry.pageMatched;
       const result = entry.independent ? 'independent' : pending ? 'work_linked_page_pending' : 'merged_page';
       return { result, workId, workSourceId, versionIds };
     });

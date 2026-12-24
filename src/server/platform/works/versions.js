@@ -58,7 +58,7 @@ export function createVersions(db) {
 
   function resolveVersionRows(rawRows) {
     const rows = rawRows.map(versionFacts);
-    const pending = rows.filter(row => row.pageKey == null && (row.source === 'Y' || row.source === 'D'));
+    const pending = rows.filter(row => row.pageKey == null && row.source !== 'P');
     if (pending.length < 2) return rows;
     const posts = Map.groupBy(pending, row => `${row.source}-${row.sourcePid}`);
     const latest = [...posts.values()].map(history => history.at(-1));

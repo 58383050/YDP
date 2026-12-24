@@ -6,6 +6,7 @@
 import { createRoundStore } from './round-store.js';
 import { createClusterStore } from './cluster-store.js';
 import { createPairStore } from './pair-store.js';
+import { createDedupStore } from './dedup-store.js';
 import { createSimilarityCommit } from './commit.js';
 import { createRoundView } from './round-view.js';
 import { createSimilarityRead } from './read.js';
@@ -14,6 +15,7 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
   const rounds = createRoundStore(db, { clock });
   const clusters = createClusterStore(db);
   const pairs = createPairStore(db, { clock });
+  const dedup = createDedupStore(db, { clock });
   const commit = createSimilarityCommit({ db, rounds, clusters });
   const view = createRoundView({ rounds, clusters });
   // 每个消费方只拿到自己问题的面：executor 只有页对事实，读面只有轮＋簇，
@@ -26,7 +28,7 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
       savePairFact: pairs.savePairFact,
       savePairFacts: pairs.savePairFacts,
     },
-    read: createSimilarityRead({ rounds, clusters, pairs, view }),
+    read: createSimilarityRead({ rounds, clusters, pairs, dedup, view }),
     runner: {
       startRound: rounds.startRound,
       listRunningRounds: rounds.listRunningRounds,
@@ -40,6 +42,6 @@ export function createSimilarityStores(db, { clock = Date.now } = {}) {
       completeRound: commit.completeRound,
     },
   };
-  return { rounds, clusters, pairs, commit, view, ports };
+  return { rounds, clusters, pairs, dedup, commit, view, ports };
 }
 

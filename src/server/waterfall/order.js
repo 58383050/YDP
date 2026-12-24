@@ -22,7 +22,7 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
   // 未显式传 strict（如 SIM/RUN 完成判定）＝按当前浏览模式，与 view 的请求面同源：
   // 视图模式唯一持久事实是 ui_pref.waterfall_strict；这里不另立来源，也不把「未传」
   // 解释成「无筛选」——那会让完成事件的 reordered 与实际可见序分叉（GM-320）。
-  function orderKeys({ artistIds, clustersOf, snapshot, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null, newSiteOnly = false, maxReleasedAt = null }) {
+  function orderKeys({ artistIds, clustersOf, dedupLinksOf = () => [], snapshot, strict = prefs.get(WATERFALL_STRICT) ?? STRICT_MODE.lenient, societyId = null, newSiteOnly = false, maxReleasedAt = null }) {
     const cards = [];
     const seenPages = new Set();
     // 479 独立社团作品视图：集合来自该社团的可信作品（与参与画师视图同一作品身份），
@@ -57,6 +57,7 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       return { ...card, displaySource, postedAt: displayDate(card.sources, displaySource, imageOrder), displayRowIndex: displayRowIndex(card.sources, displaySource) };
     }) : admitted;
     const groups = artistIds.flatMap(id => clustersOf(id) ?? []);
+    const dedupLinks = artistIds.flatMap(id => dedupLinksOf(id) ?? []);
     if (strict != null || newSiteOnly) groups.push(...localDuplicateGroups(blacklist));
     let filtered;
     if (newSiteOnly && societyId == null) {
@@ -70,7 +71,7 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
         maxReleasedAt,
       });
     } else {
-      const download = applyDownloadFilter(sourceAdmitted, { strict, groups });
+      const download = applyDownloadFilter(sourceAdmitted, { strict, groups, dedupLinks });
       filtered = download;
       if (strict !== STRICT_MODE.lenient && download.length > 0) {
         const rows = typeof markers === 'function' ? markers(artistIds) : markers;
@@ -80,7 +81,7 @@ export function createWaterfallOrder({ repository, prefs, priority, markers, pos
       }
     }
     const rankOf = sourceRankFor(imageOrder);
-    const { visible, clusters } = projectPublications(filtered, groups);
+    const { visible, clusters } = projectPublications(filtered, groups, dedupLinks);
     const entries = visible
       .map((card) => ({
         card,

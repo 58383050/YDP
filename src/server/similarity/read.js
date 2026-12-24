@@ -2,7 +2,7 @@
 // 不拿域包裹对象去猜仓库方法、也不直接消费仓库对象本身。
 import { buildClusters, clusterKey } from './cluster.js';
 
-export function createSimilarityRead({ rounds, clusters, pairs = null, view }) {
+export function createSimilarityRead({ rounds, clusters, pairs = null, dedup = null, view }) {
   // 新站图刚通过准入匹配、但相似轮尚未 completed 时，基于 similarity_pair 已落盘 match 事实即时补齐完整连通簇。
   function effectiveClustersOf(artistId) {
     const latest = rounds.getLatestCompletedRound(artistId);
@@ -57,6 +57,7 @@ export function createSimilarityRead({ rounds, clusters, pairs = null, view }) {
     getLatestCompletedRound: (artistId) => rounds.getLatestCompletedRound(artistId),
     listClusters: (roundId) => clusters.listClusters(roundId),
     effectiveClustersOf,
+    listDedupLinks: (artistId) => dedup?.listActiveLinks(artistId) ?? [],
     listCompletedRoundsAfter: (artistId, options) => view.listCompletedRoundsAfter(artistId, options),
   };
 }

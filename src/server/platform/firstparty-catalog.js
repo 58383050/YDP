@@ -96,5 +96,14 @@ async function readWorks(source, request, rows) {
       postedAt: Number.isFinite(date) ? date : null,
       tags: Array.isArray(tags) ? tags.map(tag => tag?.name ?? tag).filter(tag => typeof tag === 'string') : undefined});
   }
+  if (request.page === undefined) {
+    for (const item of works.values()) {
+      if (item.imageCount == null) {
+        const key = item.sourcePid.split('!')[0];
+        const total = counts.get(key);
+        if (total != null && total > 0) item.imageCount = total;
+      }
+    }
+  }
   return {ok:true, outcome:'ok', works:[...works.values()]};
 }

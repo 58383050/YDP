@@ -81,6 +81,7 @@ export function createDownloadUnitService({
   clock,
   runEpoch,
   versionIdOf = () => null,
+  dedupPeersOf = () => [],
   wake = () => {},
   onDeferredAdmitted = () => {},
   deferred,
@@ -116,6 +117,23 @@ export function createDownloadUnitService({
   // 有内容键：只认实际字节全等（跨站共享）；无内容键：只认归属同一版本行的在盘文件
   // （版本行 id 是 P 站唯一版本事实，旧版文件不得冒充当前版）；
   // 两侧都没有版本事实的低层请求，才以目标路径非空文件为完成（721 旧请求形态）。
+  function peerLocalComplete(root, unit) {
+    const peers = dedupPeersOf(unit);
+    if (!peers.length) return false;
+    const files = libraryRepo.listFiles(unit.artistId).filter((file) => file.present);
+    if (!files.length) return false;
+    for (const peer of peers) {
+      const ids = new Set(peer.versionIds ?? []);
+      const keys = new Set((peer.contentKeys ?? []).filter(Boolean).map((k) => k.toLowerCase()));
+      for (const file of files) {
+        const matched = (file.versionId != null && ids.has(file.versionId))
+          || (file.contentKey != null && keys.has(String(file.contentKey).toLowerCase()));
+        if (matched && fileComplete(root, file.rel_path)) return true;
+      }
+    }
+    return false;
+  }
+
   function localCompleteOf(unit) {
     const root = rootOf();
     if (unit.contentKey != null) {
@@ -126,17 +144,21 @@ export function createDownloadUnitService({
         if (file.contentKey != null && !sameContent(file.contentKey, unit.contentKey)) continue;
         candidates.push(file.rel_path);
       }
-      return candidates.some(
+      if (candidates.some(
         (relPath) =>
           fileComplete(root, relPath) && sameContent(fileContentKey(root, relPath), unit.contentKey),
-      );
+      )) return true;
+      return peerLocalComplete(root, unit);
     }
     if (unit.versionId != null) {
-      return libraryRepo
+      if (libraryRepo
         .listFiles(unit.artistId)
-        .some((file) => file.versionId === unit.versionId && fileComplete(root, file.rel_path));
+        .some((file) => file.versionId === unit.versionId && fileComplete(root, file.rel_path))) {
+        return true;
+      }
+      return peerLocalComplete(root, unit);
     }
-    return fileComplete(root, unit.targetRelPath);
+    return fileComplete(root, unit.targetRelPath) || peerLocalComplete(root, unit);
   }
 
   // 726/GM-207：目标路径的归属在准入后一次定下，任务行只存这一个路径，落盘方只按它写。
@@ -214,6 +236,23 @@ export function createDownloadUnitService({
     };
     const existing = repo.findActive(selected);
     if (existing) return { accepted: true, created: false, reason: 'task_exists', task: existing };
+    for (const peer of dedupPeersOf(selected)) {
+      const peerIndex = pageIndexOf(peer.pageKey) ?? 0;
+      const peerVersions = peer.versionIds?.length ? peer.versionIds : [null];
+      const peerKeys = [null, ...(peer.contentKeys ?? [])];
+      for (const peerVersionId of peerVersions) {
+        for (const peerKey of peerKeys) {
+          const peerTask = repo.findActive({
+            artistId: selected.artistId,
+            workId: peer.workId,
+            pageIndex: peerIndex,
+            contentKey: peerKey,
+            versionId: peerVersionId,
+          });
+          if (peerTask) return { accepted: true, created: false, reason: 'task_exists', task: peerTask };
+        }
+      }
+    }
     if (!unit.force && localCompleteOf(selected)) {
       return { accepted: true, created: false, reason: 'local_complete' };
     }
