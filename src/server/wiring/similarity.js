@@ -10,6 +10,8 @@ import { createSimilarityRunner } from '../similarity/runner.js';
 import { createSimilarityDrive } from '../similarity/drive.js';
 import { metricsOfPair, metricsOfBatch, comparePair } from '../similarity/comparator.js';
 import { createStrongDedupReconciler } from '../similarity/dedup-reconciler.js';
+import { createContentKeyBackfill } from '../platform/works/content-key-backfill.js';
+import { createHistoricalDedupBackfill } from '../similarity/dedup-backfill.js';
 
 export function createSimilarityDomain({
   db,
@@ -32,11 +34,23 @@ export function createSimilarityDomain({
   // 两条分支只在 runner 是否存在分叉，出口由同一处组装（最高要求 5：单一表示）。
   let runner = null;
   let admit;
+  let dedupBackfill = null;
   if (coverProvider) {
     const reconciler = createStrongDedupReconciler({
       db,
       dedupStore: stores.dedup,
       factsOf: coverProvider.factsOf,
+    });
+    dedupBackfill = createHistoricalDedupBackfill({
+      db,
+      dedupStore: stores.dedup,
+      reconciler,
+      contentKeyBackfill: createContentKeyBackfill(db, { clock, dedupStore: stores.dedup }),
+      listSelection,
+      factsOf: coverProvider.factsOf,
+      isCoverConnected: coverProvider.isConnected,
+      isPaused: isImportPending,
+      clock,
     });
     const executor = createPairExecutor({
       repository: stores.ports.executor,
@@ -85,5 +99,5 @@ export function createSimilarityDomain({
   }
   const drive = createSimilarityDrive({ runner, listSelection, isImportPending });
   if (runner) registerImportActivity?.({ busyCount: runner.busyCount, resume: drive.resume });
-  return { read, drive: { ...drive, admit } };
+  return { read, drive: { ...drive, admit, runDedupBackfill: (options) => dedupBackfill?.run(options) } };
 }

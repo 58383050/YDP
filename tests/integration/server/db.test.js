@@ -106,6 +106,8 @@ const EXPECTED_TABLES = [
   'work',
   'work_attribution',
   // 跨站图片大集合页级去重事实（058_work_dedup；唯一写者 similarity/dedup-store.js）
+  // 历史存量去重一次性回补进度（059_work_dedup_backfill；唯一写者 similarity/dedup-backfill.js）
+  'work_dedup_backfill_state',
   'work_dedup_pair',
   'work_meta',
   'work_participant',

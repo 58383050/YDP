@@ -78,5 +78,5 @@ export function createStrongDedupReconciler({ db, dedupStore, factsOf, verify = 
     return verified;
   }
 
-  return { verifyPair, reconcileArtist };
+  return { verifyPair, reconcileArtist, platformsOfPage };
 }

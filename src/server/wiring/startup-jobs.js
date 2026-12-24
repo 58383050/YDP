@@ -105,9 +105,10 @@ export function startStartupJobs({
     .catch((err) => console.error('startup preparation failed', err));
   const roundJob = Promise.resolve().then(() => track('startup.crawl_register', () => crawlStartup.register(migration.startupReady)));
   roundJob.then(crawlWiring.runTasks).catch(err => console.error('startup crawl failed', err));
-  // GM-122 / GM-304：启动轮后续跑 DPY 和相似轮。
+  // GM-122 / GM-304：启动轮后续跑 DPY、相似轮与一次性历史去重回补（完成后 O(1) 跳过）。
   roundJob
     .then(() => track('startup.dpy_resume', () => dpyFoundation.computation.resume()))
     .then(() => track('startup.similarity_resume', () => similarityDomain.drive.resume()))
+    .then(() => track('startup.dedup_backfill', () => similarityDomain.drive.runDedupBackfill?.({ signal })))
     .catch((err) => console.error('startup refresh failed', err));
 }
