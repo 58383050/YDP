@@ -1,56 +1,44 @@
 // 152（G-CAND-159）经可信核对的主页 404/410 才算本轮有效「仍未恢复」；
-// 作品页/非主页目标的 404 不冒充主页 404（是否主页由请求目标给出，见本文件末例）。
+// 非主页目标（如跳转到作品页）的 404 不冒充主页 404。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { classifyObservation } from '../../../src/server/account-health/probe-verdict.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { m3Fixture, seedAccount, call } from '../account-health/_fixture.js';
+import {
+  startProbeEnv, seedAccount, actAccount, getRecord, patchPlan, countOpenFaults,
+  waitUntil, DAY_MS,
+} from './_probe-fixture.mjs';
 
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-  });
-}
-
-test('152 可信主页 404/410 判仍未恢复，非主页 404 只判不确定', async (t) => {
-  const fx = await m3Fixture(t);
-  const gone = await seedAccount(fx, { platform: 'p', accountUid: 'uid-404' });
-  const gone410 = await seedAccount(fx, { platform: 'y', accountUid: 'uid-410' });
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  for (const acc of [gone, gone410]) {
-    await call(fx.api, `/api/accounts/${acc.accountId}/action`, { method: 'POST', body: { action: 'disable' } });
+test('152 可信主页 404/410 判仍未恢复，跳转到作品页的 404 只判不确定不建故障', async (t) => {
+  const { srv, upstream } = await startProbeEnv(t);
+  const gone = await seedAccount(srv, { platform: 'p', accountUid: 'uid-404' });
+  const gone410 = await seedAccount(srv, { platform: 'y', accountUid: 'uid-410' });
+  const nonHome = await seedAccount(srv, { platform: 'p', accountUid: 'uid-artwork-404' });
+  for (const acc of [gone, gone410, nonHome]) {
+    await actAccount(srv, acc.accountId, 'disable');
   }
-  fx.platform.set(gone.homepagePath, { status: 404, isHomepage: true });
-  fx.platform.set(gone410.homepagePath, { status: 410, isHomepage: true });
+  upstream.set(gone.homepagePath, { status: 404, body: '<p>Page not found</p>' });
+  upstream.set(gone410.homepagePath, { status: 410, body: '<p>Gone</p>' });
+  upstream.set(nonHome.homepagePath, { status: 302, redirectTo: `${upstream.baseUrl}/artworks/1` });
+  upstream.set('/artworks/1', { status: 404, body: '<p>Artwork not found</p>' });
 
-  now.v = fx.START_MS + 30 * DAY_MS;
-  await health.runDueProbes();
-  assert.equal(health.repo.getRecord(gone.accountId).plan.lastVerdict, 'still_not_recovered');
-  assert.equal(health.repo.countOpenFaults(gone.accountId, 'homepage_404'), 1);
-  assert.equal(health.repo.getRecord(gone410.accountId).plan.lastVerdict, 'still_not_recovered');
-  assert.equal(health.repo.countOpenFaults(gone410.accountId, 'homepage_404'), 1);
-});
+  const db0 = srv.openDb();
+  const past = Date.now() - 1000;
+  for (const acc of [gone, gone410, nonHome]) {
+    patchPlan(db0, acc.accountId, { disabledAt: past - 30 * DAY_MS, anchorAt: past - 30 * DAY_MS, nextDueAt: past });
+  }
 
-test('152 请求目标不是该账号主页时，404 不冒充主页 404（分类器入参即请求目标事实）', async () => {
-  const baseUrl = 'http://fake.test';
-  const expected = { platform: 'p', accountUid: 'uid-1', baseUrl, isHomepage: false };
-  const obs = {
-    ok: true,
-    status: 404,
-    finalUrl: `${baseUrl}/artworks/1`,
-    redirectedOffDomain: false,
-    errorKind: null,
-    headers: { accountUid: '', pageKind: '', requiresLogin: false },
-    body: '',
-  };
-  const result = await classifyObservation(obs, expected);
-  assert.equal(result.verdict, 'uncertain');
-  assert.equal(result.reason, 'not_homepage_404');
+  await srv.restart();
+  const db1 = srv.openDb();
+  await waitUntil(
+    () => getRecord(db1, gone.accountId).plan.lastVerdict !== ''
+      && getRecord(db1, gone410.accountId).plan.lastVerdict !== ''
+      && getRecord(db1, nonHome.accountId).plan.lastVerdict !== '',
+    { message: '等待 404/410/非主页 404 结算' },
+  );
+
+  assert.equal(getRecord(db1, gone.accountId).plan.lastVerdict, 'still_not_recovered');
+  assert.equal(countOpenFaults(db1, gone.accountId, 'homepage_404'), 1);
+  assert.equal(getRecord(db1, gone410.accountId).plan.lastVerdict, 'still_not_recovered');
+  assert.equal(countOpenFaults(db1, gone410.accountId, 'homepage_404'), 1);
+  assert.equal(getRecord(db1, nonHome.accountId).plan.lastVerdict, 'uncertain');
+  assert.equal(countOpenFaults(db1, nonHome.accountId, 'homepage_404'), 0);
 });

@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { identityFixture } from '../identity/_fixture.js';
 import { mockEgress, postJson, startIdentifyApp } from './_identify-harness.js';
-import { registerArtist } from '../../../src/server/identity/binding.js';
 
 const PIXIV = 'https://www.pixiv.net';
 const UID = '18026';
@@ -29,7 +28,7 @@ test('835 旧式 member.php 终点自报身份冲突时 uncertain 且不发起 P
   });
   interceptApi(agent);
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, { url: `${PIXIV}/member.php?id=${UID}`, artistId });
   assert.equal(result.status, 200);
@@ -50,7 +49,7 @@ test('835 现代主页终点自报身份冲突时同样 uncertain 且零绑定',
   });
   interceptApi(agent);
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, { url: `${PIXIV}/en/users/${UID}`, artistId });
   assert.equal(result.body.outcome, 'uncertain');

@@ -3,7 +3,7 @@
 // 出现（不能凭示例「社团X」创建记录）；不合并成员或来源账号。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from '../attribution/_fixture.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 import { appearsInPanel, createSociety, listForPanel } from '../../../src/server/identity/societies.js';
 import { buildEntries } from '../../../src/web/artist-panel/panel-model.js';

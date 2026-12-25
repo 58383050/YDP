@@ -1,58 +1,69 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { applyNameOrder, renamePlatformAccount } from '../../../src/server/identity/names.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createPriorityResolver } from '../../../src/server/platform/priority.js';
+import { after, before, test } from 'node:test';
+import {
+  createSharedApp, restorePriorities, seedAccount, seedArtist, seedSource, snapshotPrefsAndOrders,
+} from './_app-process.mjs';
 
-// 按存量形状直接落库：来源名键大小写由调用方给定。
-function seed(db, repo, current, stored) {
-  const artistId = repo.createArtist({ status: 'confirmed' });
-  repo.setCurrentName(artistId, current, 'manual');
-  const ids = Object.fromEntries(Object.entries(stored)
-    .map(([key, name]) => [key, repo.ensureName(artistId, name, key)]));
-  db.prepare('UPDATE artist SET source_names = ? WHERE id = ?').run(JSON.stringify(ids), artistId);
-  return artistId;
-}
-
-function setup(t) {
-  const db = openDatabase(':memory:');
-  t.after(() => db.close());
-  migrate(db);
-  const repo = createIdentityRepository(db);
-  const priority = createPriorityResolver(db, {
-    onNameOrder: (previous, next) => applyNameOrder(repo, previous, next),
-  });
-  return { db, repo, priority };
-}
-
-test('515 stored upper and lower case source keys give the same standard name after reordering', (t) => {
-  const { db, repo, priority } = setup(t);
-  priority.registerNewSource('X');
-  db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-  const legacy = seed(db, repo, 'D-name', { d: 'D-name', X: 'X-name' });
-  const current = seed(db, repo, 'D-name', { d: 'D-name', x: 'X-name' });
-  priority.reorderAll({
-    image: ['X', 'Y', 'P', 'D'], name: ['X', 'Y', 'D', 'P'], tag: ['Y', 'D', 'X', 'P'],
-  });
-  assert.deepEqual([legacy, current].map((id) => repo.currentName(id)), ['X-name', 'X-name']);
+const SAVED = '/api/settings/source-priorities';
+let initialOrders;
+const getApp = createSharedApp(before, after, {
+  prefix: 'r275-515-legacy-',
+  setup: ({ db }) => {
+    seedSource(db, 'X', { state: 'active' });
+    initialOrders = snapshotPrefsAndOrders(db).orders;
+  },
 });
 
-test('515 renaming a D account keeps the higher-ranked name stored under an upper case key', (t) => {
-  const { db, repo } = setup(t);
-  const artistId = seed(db, repo, 'Y original', { Y: 'Y original', D: 'D original' });
-  const account = repo.addAccount({ artistId, platform: 'D', accountUid: 'd1', displayName: 'D original' });
-  renamePlatformAccount(repo, account, 'D renamed');
-  assert.equal(repo.currentName(artistId), 'Y original');
-  assert.equal(repo.currentSourceNames(artistId).d, 'D renamed');
+async function panelNameOf(request, artistId) {
+  const panel = await request('GET', '/api/artist-panel');
+  assert.equal(panel.status, 200);
+  return panel.body.artists.find((row) => row.artistId === artistId)?.name;
+}
+
+function sourceNameMap(db, artistId) {
+  const raw = JSON.parse(db.prepare('SELECT source_names FROM artist WHERE id = ?').get(artistId).source_names);
+  const nameById = db.prepare('SELECT name FROM artist_name WHERE id = ?');
+  return Object.fromEntries(Object.entries(raw).map(([key, id]) => [key, nameById.get(id).name]));
+}
+
+test('515 stored upper and lower case source keys give the same standard name after reordering', async () => {
+  const { db, request } = getApp();
+  restorePriorities(db, initialOrders);
+  const legacy = seedArtist(db, { currentName: 'D-name', sourceNames: { d: 'D-name', X: 'X-name' } });
+  const current = seedArtist(db, { currentName: 'D-name', sourceNames: { d: 'D-name', x: 'X-name' } });
+  const res = await request('PUT', SAVED, {
+    image: ['X', 'Y', 'P', 'D', 'G', 'R34'],
+    name: ['X', 'Y', 'D', 'P', 'G', 'R34'],
+    tag: ['Y', 'D', 'G', 'R34', 'X', 'P'],
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(
+    [await panelNameOf(request, legacy), await panelNameOf(request, current)],
+    ['X-name', 'X-name'],
+  );
+  restorePriorities(db, initialOrders);
 });
 
-test('515 coexisting cases read the lower case key and the next write leaves one key per source', (t) => {
-  const { db, repo } = setup(t);
-  const artistId = seed(db, repo, 'D current', { d: 'D current', D: 'D shadowed' });
-  assert.equal(repo.currentSourceNames(artistId).d, 'D current');
-  repo.setSourceName(artistId, 'D', 'D renamed');
-  assert.equal(repo.currentSourceNames(artistId).d, 'D renamed');
+test('515 renaming a D account keeps the higher-ranked name stored under an upper case key', async () => {
+  const { db, request } = getApp();
+  restorePriorities(db, initialOrders);
+  const artistId = seedArtist(db, { currentName: 'Y original', sourceNames: { Y: 'Y original', D: 'D original' } });
+  const accountId = seedAccount(db, { artistId, platform: 'D', accountUid: 'd1', displayName: 'D original' });
+  const res = await request('PATCH', `/api/accounts/${accountId}`, { displayName: 'D renamed' });
+  assert.equal(res.status, 200);
+  assert.equal(await panelNameOf(request, artistId), 'Y original');
+  assert.equal(sourceNameMap(db, artistId).d, 'D renamed');
+});
+
+test('515 coexisting cases read the lower case key and the next write leaves one key per source', async () => {
+  const { db, request } = getApp();
+  restorePriorities(db, initialOrders);
+  const artistId = seedArtist(db, { currentName: 'D current', sourceNames: { d: 'D current', D: 'D shadowed' } });
+  const accountId = seedAccount(db, { artistId, platform: 'D', accountUid: 'd2', displayName: 'D current' });
+  assert.equal(await panelNameOf(request, artistId), 'D current');
+  const res = await request('PATCH', `/api/accounts/${accountId}`, { displayName: 'D renamed' });
+  assert.equal(res.status, 200);
+  assert.equal(sourceNameMap(db, artistId).d, 'D renamed');
   const stored = db.prepare('SELECT source_names FROM artist WHERE id = ?').get(artistId).source_names;
   assert.deepEqual(Object.keys(JSON.parse(stored)), ['d']);
 });

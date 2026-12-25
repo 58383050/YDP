@@ -21,7 +21,11 @@ function wake(key, lane) {
     rankOf(item.route?.tier) < rankOf(best.route?.tier) ? item : best);
   lane.pending.splice(lane.pending.indexOf(first), 1);
   lane.next = nextAjaxStart(Date.now());
-  first.start();
+  try {
+    first.start();
+  } finally {
+    lane.next = Math.max(lane.next, nextAjaxStart(Date.now()));
+  }
   wake(key, lane);
 }
 

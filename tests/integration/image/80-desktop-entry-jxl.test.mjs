@@ -5,28 +5,28 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { admitJxlDecoder } from '../../../src/server/image/jxl-decoder.js';
-import { listenFree } from '../_listen.js';
+import { REPO_ROOT, findFreePort, resolveServerCommand } from '../../helpers/server-contract.mjs';
 
-const MAIN = fileURLToPath(new URL('../../../src/server/main.js', import.meta.url));
-const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-
-async function freePort() {
-  const probe = http.createServer();
-  const port = await listenFree(probe);
-  await new Promise((resolve) => probe.close(resolve));
-  return port;
+function detectJxlDecoder(env = process.env) {
+  const candidates = [];
+  if (env.R275_JXL_DECODER) candidates.push(env.R275_JXL_DECODER);
+  candidates.push('ffmpeg');
+  for (const cmd of candidates) {
+    const res = spawnSync(cmd, ['-hide_banner', '-decoders'], { encoding: 'utf8', env });
+    if (res.status === 0 && /jxl/i.test(res.stdout ?? '')) {
+      return { available: true, command: cmd };
+    }
+  }
+  return { available: false, reason: 'missing_jxl_decoder' };
 }
 
-// 起一个与桌面启动器同参数（临时库、回环基址、独立端口）的真实 main.js 进程；
-// 结束时先停进程再删临时目录，避免数据库文件仍被占用。
 async function launch(t, env) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-jxl-entry-'));
-  const child = spawn(process.execPath, [MAIN], {
-    env: { ...env, R275_DATA_DIR: dir, R275_LIBRARY_ROOT: path.join(dir, 'library'), R275_PORT: String(await freePort()) },
+  const cmd = resolveServerCommand();
+  const child = spawn(cmd.command, cmd.args, {
+    cwd: REPO_ROOT,
+    env: { ...env, R275_DATA_DIR: dir, R275_LIBRARY_ROOT: path.join(dir, 'library'), R275_PORT: String(await findFreePort()) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let stdout = '';
@@ -69,7 +69,7 @@ test('80 桌面入口在解码器缺失时拒绝进入正常运行态，不发�
 });
 
 test('80 桌面入口在解码器可用时进入正常运行态并返回可访问地址', async (t) => {
-  const capability = await admitJxlDecoder();
+  const capability = detectJxlDecoder();
   assert.equal(capability.available, true, `本机缺少 JXL 解码器（reason=${capability.reason}）`);
   const entry = await launch(t, process.env);
   const timer = setTimeout(() => entry.child.kill(), 30000);
@@ -92,7 +92,7 @@ test('80 桌面入口在解码器可用时进入正常运行态并返回可访�
 test('80 npm start 在解码器缺失时仍能进入数据库恢复模式', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-jxl-npm-'));
   fs.writeFileSync(path.join(dir, 'r275.db'), Buffer.from('this is not a sqlite database'));
-  const port = await freePort();
+  const port = await findFreePort();
   const nodeDir = path.dirname(process.execPath);
   const env = withoutKeys(['PATH', 'R275_JXL_DECODER', 'R275_DATA_DIR', 'R275_LIBRARY_ROOT', 'R275_PORT'], {
     PATH: `${nodeDir};C:\\Windows\\System32`,
@@ -101,7 +101,7 @@ test('80 npm start 在解码器缺失时仍能进入数据库恢复模式', asyn
     R275_PORT: String(port),
   });
   const child = spawn(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['start', '--silent'], {
-    cwd: ROOT,
+    cwd: REPO_ROOT,
     env,
     shell: process.platform === 'win32',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -113,7 +113,6 @@ test('80 npm start 在解码器缺失时仍能进入数据库恢复模式', asyn
   const exited = new Promise((resolve) => child.once('exit', (code) => resolve(code)));
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) {
-      // npm 经 shell 启动，脚本自身还会派生 main.js：整棵树一起收，避免残留进程持有管道让测试进程退不出。
       if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F']);
       else child.kill('SIGKILL');
       await exited;

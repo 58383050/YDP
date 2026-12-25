@@ -2,79 +2,130 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { test, expect, shot } from '../fixtures/proof.js';
+import { startMainServer } from '../fixtures/main-server.js';
 import { listenFree } from '../../integration/_listen.js';
-import { migrate, openDatabase } from '../../../src/server/db.js';
-import { writeBinding } from '../../../src/server/identity/binding.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
-import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
-import { persistentSnapshot, seedCrawlDownloadAndPrefs } from '../../integration/artist-panel/_persistent-snapshot.js';
+
+const PNG_2PX = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4YaNxwkaDAUIBACNeBLHVZQG1AAAAAElFTkSuQmCC',
+  'base64',
+);
+
+const libraryRoot = (root) => path.join(root, 'library');
+const dataDir = (root) => path.join(root, 'data');
 
 function withDb(root, read) {
-  const db = openDatabase(path.join(root, 'data', 'r275.db'));
+  const db = new DatabaseSync(path.join(dataDir(root), 'r275.db'));
   try {
+    db.exec('PRAGMA busy_timeout = 5000');
     return read(db);
   } finally {
     db.close();
   }
 }
 
-const libraryRoot = (root) => path.join(root, 'library');
-const snapshot = (root) => withDb(root, (db) => persistentSnapshot(db, libraryRoot(root)));
-
-async function stop(child) {
-  if (child.exitCode !== null || child.signalCode !== null) return;
-  const exited = new Promise((resolve) => child.once('exit', resolve));
-  child.kill();
-  await exited;
-}
-
-function start(root, port) {
-  const child = spawn(process.execPath, ['src/server/main.js'], {
-    cwd: root,
-    env: {
-      ...process.env,
-      R275_DATA_DIR: path.join(root, 'data'),
-      R275_LIBRARY_ROOT: libraryRoot(root),
-      R275_PLATFORM_BASE_URL: 'http://127.0.0.1:9',
-      R275_PORT: String(port),
+function persistentSnapshot(db, libRoot) {
+  const rows = (table) => db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all().map((row) => ({ ...row }));
+  const fileNames = fs.readdirSync(libRoot, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(libRoot, path.join(entry.parentPath, entry.name)))
+    .sort();
+  return {
+    selection: rows('artist_selection'),
+    review: { items: rows('review_item'), decisions: rows('review_decision') },
+    crawl: {
+      rounds: rows('crawl_round'),
+      tasks: rows('crawl_task'),
+      events: rows('crawl_task_event'),
+      works: rows('crawl_work'),
+      stats: rows('crawl_round_stat'),
+      rescans: rows('rescan_queue'),
+      participation: rows('crawl_participation'),
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
-    windowsHide: true,
-  });
-  let output = '';
-  child.stdout.on('data', (chunk) => { output += chunk; });
-  child.stderr.on('data', (chunk) => { output += chunk; });
-  return { child, output: () => output };
+    download: {
+      tasks: rows('download_task'),
+      deferred: rows('download_deferred'),
+      records: rows('local_file'),
+      files: fileNames.map((name) => ({ name, bytes: fs.readFileSync(path.join(libRoot, name)) })),
+    },
+    prefs: rows('ui_pref'),
+  };
 }
+
+const snapshot = (root) => withDb(root, (db) => persistentSnapshot(db, libraryRoot(root)));
 
 function seed(root) {
   return withDb(root, (db) => {
-    migrate(db);
-    const repo = createIdentityRepository(db);
-    const normal = repo.createArtist({ status: 'confirmed' });
-    const exceptional = repo.createArtist({ status: 'confirmed' });
-    repo.setCurrentName(normal, 'Previous keyword', 'manual');
-    repo.setCurrentName(exceptional, 'Another artist', 'manual');
-    const { account } = writeBinding(repo, {
-      artistId: exceptional, platform: 'P', accountUid: '12345', origin: 'manual',
-    });
-    repo.updateAccount(account.id, { status: 'pending_archive' });
-    // 历史轮与下载均已完成。异常筛选所需账号不参加抓取，启动只登记并续用空增量轮。
-    repo.removeFetchScope(exceptional);
-    repo.setSelection(normal, true);
-    const review = createAttributionRepository(db);
-    const item = review.createItem({ kind: 'source_conflict', subjectKey: 'resolved-before-restart' });
-    review.addDecision({ itemId: item.id, verdict: 'confirm' });
-    review.setItemStatus(item.id, 'resolved');
-    seedCrawlDownloadAndPrefs(db, libraryRoot(root), normal);
-    // The downloaded file already belongs to this artist before the startup scan.
-    const library = createLibraryRepository(db);
-    const [downloaded] = library.listFiles(normal);
-    library.upsertFolder({ artistId: normal, relPath: path.posix.dirname(downloaded.rel_path) });
+    db.exec('DELETE FROM crawl_round');
+    const createArtist = (name) => {
+      const id = Number(db.prepare(`INSERT INTO artist (status) VALUES ('confirmed')`).run().lastInsertRowid);
+      db.prepare(
+        `INSERT INTO artist_name (artist_id, name, kind, source, is_falsified) VALUES (?, ?, 'current', 'manual', 0)`,
+      ).run(id, name);
+      return id;
+    };
+    const normal = createArtist('Previous keyword');
+    const exceptional = createArtist('Another artist');
+    db.prepare(
+      `INSERT INTO account (artist_id, platform, account_uid, display_name, status, binding_origin, binding_evidence)
+       VALUES (?, 'P', '12345', '', 'pending_archive', 'manual', '[]')`,
+    ).run(exceptional);
+    db.prepare(`INSERT INTO artist_selection (artist_id) VALUES (?)`).run(normal);
+
+    const itemId = Number(
+      db.prepare(
+        `INSERT INTO review_item (kind, subject_key, evidence, status) VALUES ('source_conflict', 'resolved-before-restart', '[]', 'resolved')`,
+      ).run().lastInsertRowid,
+    );
+    db.prepare(
+      `INSERT INTO review_decision (item_id, verdict, payload) VALUES (?, 'confirm', '{}')`,
+    ).run(itemId);
+
+    const now = 1700000000000;
+    const roundId = Number(
+      db.prepare(
+        `INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('snapshot-batch', 'incremental', 'closed', ?, ?)`,
+      ).run(now, now).lastInsertRowid,
+    );
+    const taskId = Number(
+      db.prepare(
+        `INSERT INTO crawl_task (round_id, artist_id, tier, scope, status, fail_count, created_at, updated_at)
+         VALUES (?, ?, 1, 'incremental', 'done', 0, ?, ?)`,
+      ).run(roundId, normal, now, now).lastInsertRowid,
+    );
+    const workId = Number(db.prepare(`INSERT INTO work (created_at) VALUES (?)`).run(now).lastInsertRowid);
+    db.prepare(
+      `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at)
+       VALUES (?, 'Y', ?, ?, 'released', ?)`,
+    ).run(roundId, workId, normal, now);
+    db.prepare(
+      `INSERT INTO crawl_task_event (task_id, ts, kind, detail_json) VALUES (?, ?, 'released', ?)`,
+    ).run(taskId, now, JSON.stringify({ workId }));
+
+    const targetRelPath = 'artist/download.png';
+    const file = path.join(libraryRoot(root), targetRelPath);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, PNG_2PX);
+    db.prepare(
+      `INSERT INTO local_file (artist_id, rel_path, present, owned) VALUES (?, ?, 1, 1)`,
+    ).run(normal, targetRelPath);
+    db.prepare(
+      `INSERT INTO download_task
+         (artist_id, work_id, page_index, url, ext, target_rel_path, status, attempts, run_epoch, file_size, created_at, updated_at, completed_at)
+       VALUES (?, ?, 0, 'https://example.invalid/download.png', 'png', ?, 'completed', 1, 1, ?, ?, ?, ?)`,
+    ).run(normal, workId, targetRelPath, PNG_2PX.length, now, now, now);
+    db.prepare(
+      `INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, ?)`,
+    ).run(normal, path.posix.dirname(targetRelPath));
+
+    const setPref = db.prepare(
+      `INSERT INTO ui_pref (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    );
+    setPref.run('waterfall_strict', 'strict');
+    setPref.run('waterfall_columns', '3');
+    setPref.run('task_split_ratio', '0.8');
+    setPref.run('waterfall_theme', 'dark');
     return { normal, exceptional };
   });
 }
@@ -83,12 +134,11 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-sup13-app-'));
   let run;
   try {
-    fs.cpSync('src/server', path.join(root, 'src/server'), { recursive: true });
-    fs.cpSync('src/shared', path.join(root, 'src/shared'), { recursive: true });
-    fs.writeFileSync(path.join(root, 'package.json'), '{"type":"module"}');
-    fs.symlinkSync(path.resolve('node_modules'), path.join(root, 'node_modules'), 'junction');
-    fs.cpSync(process.env.R275_E2E_WEB_ROOT ?? 'dist/web', path.join(root, 'dist/web'), { recursive: true });
+    const serverOpts = (port) => ({ dataDir: dataDir(root), libraryRoot: libraryRoot(root), port });
+    const init = await startMainServer(root, serverOpts());
+    await init.close();
     const ids = seed(root);
+
     const reserve = http.createServer();
     const port = await listenFree(reserve);
     await new Promise((resolve) => reserve.close(resolve));
@@ -96,17 +146,19 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
     const search = page.getByTestId('panel-search');
     const row = (id) => page.getByTestId(`artist-row-a${id}`);
     async function open() {
-      await expect.poll(() => run.output(), { message: 'server startup' }).toContain(origin);
       await page.goto(origin);
+      const panelResponse = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/artist-panel' && r.ok());
       await page.getByTestId('panel-toggle').click();
+      await panelResponse;
       await expect(row(ids.normal)).toBeVisible();
       await expect(row(ids.exceptional)).toBeVisible();
     }
 
-    run = start(root, port);
+    run = await startMainServer(root, serverOpts(port));
     await open();
-    await expect.poll(() => withDb(root, (db) => createCrawlRepository(db).findResumableIncrementalRound()))
-      .toMatchObject({ kind: 'incremental' });
+    await expect.poll(() => withDb(root, (db) => db.prepare(
+      `SELECT * FROM crawl_round WHERE kind = 'incremental' AND status != 'closed' ORDER BY id DESC LIMIT 1`,
+    ).get() ?? null)).toMatchObject({ kind: 'incremental' });
     await search.fill('Previous keyword');
     await search.press('Enter');
     await expect(row(ids.exceptional)).toHaveCount(0);
@@ -118,7 +170,8 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
     await expect(row(ids.exceptional)).toHaveCount(0);
     await page.getByTestId('exception-entry').click();
     await expect(page.getByTestId('exception-bar')).toBeVisible();
-    await stop(run.child);
+    await run.close();
+    run = null;
     const before = snapshot(root);
     expect(before.selection).toHaveLength(1);
     expect(before.review.items).toHaveLength(1);
@@ -139,7 +192,7 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
     });
     // D003：保留原标签页，先让新进程的通知快照到达，再退出异常筛选。
     const snapshotRead = page.waitForResponse(r => r.url() === origin + '/api/notifications' && r.ok());
-    run = start(root, port);
+    run = await startMainServer(root, serverOpts(port));
     await snapshotRead;
     await page.getByTestId('exception-exit').click();
     await expect(search).toHaveValue('');
@@ -156,10 +209,11 @@ test('SUP-13 同源同库重启保留五类持久数据并清空搜索', async (
     await expect(row(ids.exceptional)).toBeVisible();
     expect(searched).toEqual([]);
     await shot(testInfo, page, 'empty-after-restart');
-    await stop(run.child);
+    await run.close();
+    run = null;
     expect(snapshot(root)).toEqual(before);
   } finally {
-    if (run) await stop(run.child);
+    await run?.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });

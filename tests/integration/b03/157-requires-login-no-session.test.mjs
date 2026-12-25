@@ -1,34 +1,27 @@
 // 157（G-CAND-164）需登录时只复用程序已有且合法授权的会话；无会话不因 200 判成功。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { m3Fixture, seedAccount, profileReply, call } from '../account-health/_fixture.js';
-
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-  });
-}
+import {
+  startProbeEnv, seedAccount, actAccount, getRecord, patchPlan, getFaultState,
+  profileReply, waitUntil, DAY_MS,
+} from './_probe-fixture.mjs';
 
 test('157 需登录且无合法会话：200 也不判恢复', async (t) => {
-  const fx = await m3Fixture(t);
-  const acc = await seedAccount(fx);
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  await call(fx.api, `/api/accounts/${acc.accountId}/action`, { method: 'POST', body: { action: 'disable' } });
-  fx.platform.set(acc.homepagePath, profileReply(acc.accountUid, { requiresLogin: true }));
+  const { srv, upstream } = await startProbeEnv(t);
+  const acc = await seedAccount(srv);
+  await actAccount(srv, acc.accountId, 'disable');
+  upstream.set(acc.homepagePath, profileReply(acc.accountUid, { requiresLogin: true }));
 
-  now.v = fx.START_MS + 30 * DAY_MS;
-  await health.runDueProbes();
-  const rec = health.repo.getRecord(acc.accountId);
+  const past = Date.now() - 1000;
+  patchPlan(srv.openDb(), acc.accountId, { disabledAt: past - 30 * DAY_MS, anchorAt: past - 30 * DAY_MS, nextDueAt: past });
+
+  await srv.restart();
+  const db = srv.openDb();
+  await waitUntil(() => getRecord(db, acc.accountId).plan.lastVerdict === 'uncertain', { message: '等待 157 探活结算' });
+
+  const rec = getRecord(db, acc.accountId);
   assert.equal(rec.plan.lastVerdict, 'uncertain');
   assert.equal(rec.plan.lastObservation.reason, 'no_usable_session');
   assert.equal(rec.state, 'disabled');
-  assert.equal(health.repo.getFaultState().faults.length, 0);
+  assert.equal(getFaultState(db).faults.length, 0);
 });

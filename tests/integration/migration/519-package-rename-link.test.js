@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { PACKAGE_HOLD } from '../../../src/server/library/path-config.js';
 import { A, B, C, hashSet, listTree, makeFolder, manualScheduler } from '../library/_fixture.js';
 import { composeJob, migrationFixture, settle } from './_fixture.js';
+
+const PACKAGE_HOLD = 'migration:package';
 
 async function migratedPackage(t) {
   const scheduler = manualScheduler();

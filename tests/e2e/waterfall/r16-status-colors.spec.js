@@ -1,14 +1,9 @@
 // R-16：下载状态角标三色——成功绿、失败红、过程中黄（入队中/排队中/下载中）。
 // 任务态由服务端 download-states 出料；本用例经同一端点注入确定值，走真实
 // SSE 订阅 → 状态同步 → 卡片角标渲染链，只替换服务端状态来源。
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
-import { createDownloadRepository } from '../../../src/server/download/repository.js';
-import { listenFree } from '../../integration/_listen.js';
 import { test, expect, shot } from '../fixtures/proof.js';
+import { startMainServer } from '../fixtures/main-server.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
 let env;
@@ -84,61 +79,23 @@ const mainTest = test.extend({ failedDownload });
 
 async function failedDownload({}, use) {
   const fixture = await startWaterfallEnv();
-  let child;
-  let baseUrl;
+  let server;
   try {
     const { artistId, workIds } = await seedWaterfall(fixture, { count: 3 });
     const workId = workIds[2];
-    const downloads = createDownloadRepository(fixture.db);
     const now = Date.now();
-    const task = downloads.createTask({
-      artistId, workId, pageIndex: 0, url: 'http://127.0.0.1:9/image.png',
-      ext: 'png', targetRelPath: 'artistA/102.png', runEpoch: 1, now,
-    });
-    downloads.recordFailure(task.id, now, 'fixture transfer failed');
+    fixture.db.prepare(
+      `INSERT INTO download_task
+         (artist_id, work_id, page_index, url, ext, target_rel_path, status, attempts, run_epoch, last_error, created_at, updated_at)
+       VALUES (?, ?, 0, 'http://127.0.0.1:9/image.png', 'png', 'artistA/102.png', 'failed', 1, 1, 'fixture transfer failed', ?, ?)`,
+    ).run(artistId, workId, now, now);
 
-    // 在临时根目录运行真实源码，独立使用本轮前端构建和临时库。
     const root = fixture.dir;
     fixture.db.prepare('VACUUM INTO ?').run(path.join(root, 'r275.db'));
-    fs.cpSync(path.resolve('src'), path.join(root, 'src'), { recursive: true });
-    fs.symlinkSync(path.resolve('node_modules'), path.join(root, 'node_modules'), 'junction');
-    fs.mkdirSync(path.join(root, 'dist'));
-    fs.symlinkSync(
-      path.resolve(process.env.R275_E2E_WEB_ROOT ?? 'dist/web'), path.join(root, 'dist/web'), 'junction',
-    );
-    const reserve = http.createServer();
-    const port = await listenFree(reserve);
-    await new Promise((resolve) => reserve.close(resolve));
-    baseUrl = `http://127.0.0.1:${port}`;
-    child = spawn(process.execPath, ['src/server/main.js'], {
-      cwd: root,
-      env: {
-        ...process.env,
-        R275_DATA_DIR: root,
-        R275_LIBRARY_ROOT: fixture.libRoot,
-        R275_PLATFORM_BASE_URL: 'http://127.0.0.1:9',
-        R275_PORT: String(port),
-      },
-      windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    let startup = '';
-    child.stdout.on('data', (chunk) => { startup += chunk; });
-    child.stderr.on('data', (chunk) => { startup += chunk; });
-    child.on('error', (error) => { startup += error.message; });
-    await expect.poll(() => startup, { timeout: 15000 }).toContain(`R275 访问地址: ${baseUrl}/`);
-
-    await use({ baseUrl, workId });
+    server = await startMainServer(root, { libraryRoot: fixture.libRoot });
+    await use({ baseUrl: server.baseUrl, workId });
   } finally {
-    if (child?.pid && child.exitCode === null && child.signalCode === null) {
-      const exited = once(child, 'exit');
-      if (baseUrl) await fetch(`${baseUrl}/api/exit`, { method: 'POST' }).catch(() => {});
-      const timer = setTimeout(() => {
-        if (child.exitCode === null && child.signalCode === null) child.kill();
-      }, 3000);
-      await exited;
-      clearTimeout(timer);
-    }
+    await server?.close();
     await fixture.close();
   }
 }

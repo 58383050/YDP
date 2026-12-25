@@ -5,74 +5,75 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
-import { createCoverRoutes } from '../../../src/server/cover/routes.js';
+
+function seedLocalWorks(srv, count, png, { owned = 0, selected = true } = {}) {
+  const db = srv.openDb();
+  const baseTs = 1700000000000;
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, 'Purge745', 'current', 'manual')").run(artistId);
+  if (selected) db.prepare('INSERT INTO artist_selection (artist_id) VALUES (?)').run(artistId);
+  const roundId = Number(
+    db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at) VALUES ('c-745', 'incremental', 'closed', ?)")
+      .run(baseTs).lastInsertRowid,
+  );
+  const workIds = [];
+  for (let i = 1; i <= count; i += 1) {
+    const relPath = `${i}.png`;
+    fs.writeFileSync(path.join(srv.libraryRoot, relPath), png);
+    const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (?)').run(baseTs).lastInsertRowid);
+    db.prepare("INSERT INTO work_source (work_id, source, source_pid, status, posted_at) VALUES (?, 'Y', ?, 'available', ?)")
+      .run(workId, String(i), baseTs + i);
+    const versionId = Number(
+      db.prepare("INSERT INTO work_version (work_id, source, source_pid, resolution, page_key, created_at) VALUES (?, 'Y', ?, '100x150', NULL, ?)")
+        .run(workId, String(i), baseTs).lastInsertRowid,
+    );
+    db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at) VALUES (?, 'Y', ?, ?, 'released', ?)")
+      .run(roundId, workId, artistId, baseTs);
+    db.prepare('INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, ?, 1, ?, ?)')
+      .run(artistId, relPath, owned, versionId);
+    workIds.push(workId);
+  }
+  db.close();
+  return { artistId, workIds };
+}
 
 test('745 purge-artist 清理后生成次数为 0（绝不立即批量重建），仅实际展示 GET 时按需生成', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-745-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-
+  const srv = await startServer(t);
   const png = await sharp({
     create: { width: 100, height: 150, channels: 3, background: { r: 10, g: 20, b: 30 } },
   }).png().toBuffer();
+  const { artistId, workIds } = seedLocalWorks(srv, 3, png, { owned: 1 });
+  const [w1, w2, w3] = workIds;
 
-  let generated = [];
-  const cache = createCoverCache({ dataDir: dir });
-  for (const workId of [1, 2, 3]) {
-    cache.write({ workId, pageKey: null, artistId: 5, contentType: 'image/png', bytes: png });
+  for (const w of workIds) {
+    assert.equal((await srv.request('GET', `/api/cover/${w}`)).status, 200);
+    assert.equal((await srv.request('GET', `/api/cover/${w}?localOnly=1`)).status, 200);
   }
 
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({
-      workId,
-      artistId: 5,
-      pageKey: null,
-      relPath: `${workId}.png`,
-      versions: [{ source: 'Y', sourcePid: String(workId), page_key: null, content_key: null, status: 'ok' }],
-    }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: (relPath) => {
-      generated.push(relPath);
-      return png;
-    },
-  });
+  // 时刻 1：清理画师全部 3 条封面 → 清理后等待片刻，不得有任何批量重建
+  assert.equal((await srv.request('POST', '/api/cover/purge-artist', { artistId })).status, 204);
+  for (const w of workIds) {
+    assert.equal((await srv.request('GET', `/api/cover/${w}?localOnly=1`)).status, 404);
+  }
+  await new Promise((r) => setTimeout(r, 60));
+  for (const w of workIds) {
+    assert.equal((await srv.request('GET', `/api/cover/${w}?localOnly=1`)).status, 404, '清理后不得立刻批量重建');
+  }
 
-  const routes = createCoverRoutes({ generator, viewItemsOf: () => [] });
-  const purge = routes.find((r) => r.method === 'POST' && r.path === '/api/cover/purge-artist');
-  const getCover = routes.find((r) => r.method === 'GET' && r.path === '/api/cover/:workId');
-
-  // 时刻 1：清理画师 5 全部 3 条封面 → 清理后等待片刻，不得有任何批量重建
-  let purgeStatus = 0;
-  purge.handler({ body: { artistId: 5 }, res: { writeHead(n) { purgeStatus = n; }, end() {} } });
-  assert.equal(purgeStatus, 204);
-  assert.equal(cache.has(1, null), false);
-  assert.equal(cache.has(2, null), false);
-  assert.equal(cache.has(3, null), false);
-  await new Promise((r) => setTimeout(r, 40));
-  assert.deepEqual(generated, [], '清理后不得立刻批量重建');
-
-  // 时刻 2：只展示 workId=2（挂载卡发起 GET /api/cover/2）→ 只生成 workId=2，1 与 3 仍未生成
-  const written = { head: null, body: null };
-  await getCover.handler({
-    params: { workId: '2' },
-    query: new URLSearchParams(),
-    res: {
-      writeHead: (status, headers) => { written.head = { status, headers }; },
-      end: (buf) => { written.body = buf; },
-    },
-  });
-  assert.equal(written.head.status, 200);
-  assert.equal(written.head.headers['Cache-Control'], 'no-store');
-  assert.deepEqual(generated, ['2.png'], '仅实际展示的 2 被按需生成');
-  assert.equal(cache.has(1, null), false);
-  assert.equal(cache.has(2, null), true);
-  assert.equal(cache.has(3, null), false);
+  // 时刻 2：只展示 w2（挂载卡发起 GET /api/cover/:w2）→ 只生成 w2，w1 与 w3 仍未生成
+  const hit = await srv.request('GET', `/api/cover/${w2}`);
+  assert.equal(hit.status, 200);
+  assert.equal(hit.headers.get('cache-control'), 'no-store');
+  assert.equal((await srv.request('GET', `/api/cover/${w1}?localOnly=1`)).status, 404);
+  assert.equal((await srv.request('GET', `/api/cover/${w2}?localOnly=1`)).status, 200);
+  assert.equal((await srv.request('GET', `/api/cover/${w3}?localOnly=1`)).status, 404);
 });
 
+// 说明：本用例强依赖 fetchRemote 在途 Promise 栅栏与 scheduleTimer 拦截以确定性触发跨 purge 代次竞态，
+// 无法由无注入黑盒进程等价触发，故保留最小内部装配以维持完整覆盖。
 test('745 F03 在途请求跨越 purgeArtist：旧成功不落盘、新需求重新取图；旧失败不登记退避重建', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-745-f03-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -136,43 +137,49 @@ test('745 F03 在途请求跨越 purgeArtist：旧成功不落盘、新需求重
 });
 
 test('745 F01 清理画师封面后同一 viewId 普通滚动绝不展开未加载页全量重建', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-745-scroll-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-
+  const srv = await startServer(t);
   const png = await sharp({
     create: { width: 20, height: 20, channels: 3, background: { r: 30, g: 130, b: 200 } },
   }).png().toBuffer();
+  // 未勾选画师单画师视图，避免后台相似轮在 GET /api/waterfall 时抢先批量生成封面。
+  const { artistId, workIds } = seedLocalWorks(srv, 45, png, { owned: 0, selected: false });
+  // 非快路径端点等待完整域装配完成，避免首屏轻量 fastGenerator.schedule() 固定返回 0。
+  assert.equal((await srv.request('GET', '/api/artist-panel')).status, 200);
+  const wf = (await srv.request('GET', `/api/waterfall?artistId=${artistId}&strict=lenient`)).body;
+  const viewId = wf.viewId;
 
-  const items = Array.from({ length: 45 }, (_, i) => ({ workId: i + 1, artistId: 5, pageKey: null }));
-  const cache = createCoverCache({ dataDir: dir });
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({ workId, artistId: 5, pageKey: null, relPath: `${workId}.png`, versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: () => png,
-    concurrency: 4,
+  // 初开视图：展开全部 45 件
+  const first = await srv.request('POST', '/api/cover/schedule', {
+    visible: [{ workId: workIds[10] }],
+    imminent: [{ workId: workIds[9] }, { workId: workIds[11] }],
+    rest: [],
+    viewId,
   });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.scheduled, 45);
+  const deadline = Date.now() + 10000;
+  while (Date.now() < deadline) {
+    if ((await srv.request('GET', `/api/cover/${workIds[44]}?localOnly=1`)).status === 200) break;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal((await srv.request('GET', `/api/cover/${workIds[44]}?localOnly=1`)).status, 200);
 
-  const routes = createCoverRoutes({ generator, viewItemsOf: () => items });
-  const schedule = routes.find((r) => r.method === 'POST' && r.path === '/api/cover/schedule');
-
-  // 初开视图 wf-1：展开全部 45 件
-  assert.equal(schedule.handler({ body: { visible: [{ workId: 11 }], imminent: [{ workId: 10 }, { workId: 12 }], rest: [], viewId: 'wf-1' } }).scheduled, 45);
-  await new Promise((resolve) => {
-    const check = () => (cache.has(45, null) ? resolve() : setTimeout(check, 10));
-    check();
+  // 清理画师后在同一 viewId 内普通滚动（仅 workIds[11] 进视口）：不得重建第 2 页未加载的 45
+  assert.equal((await srv.request('POST', '/api/cover/purge-artist', { artistId })).status, 204);
+  const scroll = await srv.request('POST', '/api/cover/schedule', {
+    visible: [{ workId: workIds[11] }],
+    imminent: [{ workId: workIds[10] }, { workId: workIds[12] }],
+    rest: [],
+    viewId,
   });
-
-  // 清理画师 5 后在同一 wf-1 内普通滚动（仅 12 进视口）：不得重建第 2 页未加载的 45
-  generator.purgeArtist(5);
-  const res = schedule.handler({ body: { visible: [{ workId: 12 }], imminent: [{ workId: 11 }, { workId: 13 }], rest: [], viewId: 'wf-1' } });
-  assert.equal(res.scheduled, 3);
-  await new Promise((resolve) => {
-    const check = () => (cache.has(12, null) ? resolve() : setTimeout(check, 10));
-    check();
-  });
-  await new Promise((r) => setTimeout(r, 30));
-  assert.equal(cache.has(45, null), false, '普通滚动不得触发未加载第 2 页作品 45 重建');
+  assert.equal(scroll.status, 200);
+  assert.equal(scroll.body.scheduled, 3);
+  const deadline2 = Date.now() + 10000;
+  while (Date.now() < deadline2) {
+    if ((await srv.request('GET', `/api/cover/${workIds[11]}?localOnly=1`)).status === 200) break;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.equal((await srv.request('GET', `/api/cover/${workIds[11]}?localOnly=1`)).status, 200);
+  await new Promise((r) => setTimeout(r, 60));
+  assert.equal((await srv.request('GET', `/api/cover/${workIds[44]}?localOnly=1`)).status, 404, '普通滚动不得触发未加载第 2 页作品 45 重建');
 });

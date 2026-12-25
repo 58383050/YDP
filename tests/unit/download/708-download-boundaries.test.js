@@ -1,30 +1,38 @@
-import test from 'node:test';
+// 708 下载准入与执行器边界：HTTP 公开面只暴露 request/stop/panel/history，不暴露内部控制面或批量入口。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createDownloadUnitService } from '../../../src/server/download/service.js';
-import { createDownloadWorker } from '../../../src/server/download/worker.js';
-import { createRunner } from '../../../src/server/download/runner.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-function sources(dir) {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) return sources(path);
-    return entry.name.endsWith('.js') ? [path] : [];
-  });
-}
+const getServer = createSharedServer(before, after, { prefix: 'r275-708-' });
 
-test('708 下载准入与执行器装配分离，生产面不保留测试控制或未消费成员', () => {
-  const service = createDownloadUnitService({});
-  const runner = createRunner({});
-  const worker = createDownloadWorker({});
-  const production = sources('src/server').map((file) => readFileSync(file, 'utf8')).join('\n');
-  assert.deepEqual(Object.keys(service).sort(), ['requestCard', 'retryDeferred']);
-  assert.deepEqual(Object.keys(runner).sort(), ['start', 'stop', 'wake']);
-  assert.deepEqual(Object.keys(worker).sort(), ['start', 'stop', 'wake']);
-  assert.equal(/\bservice\.start\b/.test(production), false);
-  assert.equal(/\brunner\.stop\b/.test(production), true);
-  assert.equal(/\brequestCard\b/.test(production), true);
-  assert.equal(/\bretryDeferred\b/.test(production), true);
-  assert.equal(/\bcreateDownloadRoutes\b[\s\S]*\bretryDeferred\b/.test(readFileSync('src/server/download/routes.js', 'utf8')), false);
+test('708 下载 HTTP 公开面不含 start/wake/retryDeferred 等内部执行器控制面', async () => {
+  const srv = getServer();
+
+  const panel = await srv.request('GET', '/api/download/panel');
+  assert.equal(panel.status, 200);
+  assert.deepEqual(Object.keys(panel.body).sort(), ['badge', 'history', 'running']);
+
+  const history = await srv.request('GET', '/api/download/history');
+  assert.equal(history.status, 200);
+  assert.ok(Array.isArray(history.body.items));
+
+  const badStop = await srv.request('POST', '/api/download/stop', { taskId: 0 });
+  assert.equal(badStop.status, 400);
+  assert.match(badStop.text, /invalid_task_id/);
+
+  const batchReq = await srv.request('POST', '/api/download/request', { items: [{ workId: 1 }] });
+  assert.equal(batchReq.status, 400);
+  assert.match(batchReq.text, /batch_not_supported/);
+
+  for (const [method, urlPath] of [
+    ['POST', '/api/download/start'],
+    ['POST', '/api/download/wake'],
+    ['POST', '/api/download/runner/start'],
+    ['POST', '/api/download/worker/start'],
+    ['POST', '/api/download/retry-deferred'],
+    ['POST', '/api/download/retryDeferred'],
+  ]) {
+    const res = await srv.request(method, urlPath, {});
+    assert.ok(res.status === 404 || res.status === 405, `禁止暴露内部执行器控制面：${method} ${urlPath}`);
+  }
 });

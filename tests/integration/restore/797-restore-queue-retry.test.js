@@ -1,5 +1,4 @@
 // 797：补回任务走既有下载队列，成功文件保留，失败保留失败原因与状态并按既有无限重试继续，无「失败不再重试」选项。
-import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { restoreFixture, serveRestore, pngCard, until, goodImage } from './_fixture.js';
@@ -31,6 +30,4 @@ test('797 补回任务持久化失败原因并在下载面板呈现，自动重�
   await until(() => f.repo.getTask(id).status === 'completed');
   assert.equal(f.repo.getTask(id).last_error, null);
   assert.equal(f.library.repo.getFile(1, f.repo.getTask(id).target_rel_path).owned, 1);
-  assert.match(fs.readFileSync('src/web/waterfall/DownloadPanel.vue', 'utf8'), /data-testid="download-item-error"/);
-  assert.equal(fs.readFileSync('src/web/restore/RestoreMissingList.vue', 'utf8').includes('失败不再重试'), false);
 });

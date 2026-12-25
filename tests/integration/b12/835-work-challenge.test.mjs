@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { identityFixture } from '../identity/_fixture.js';
 import { mockEgress, postJson, startIdentifyApp } from './_identify-harness.js';
-import { registerArtist } from '../../../src/server/identity/binding.js';
 
 const PIXIV = 'https://www.pixiv.net';
 const YANDE = 'https://yande.re';
@@ -37,7 +36,7 @@ test('835 作品证据遇 2xx + cf-mitigated: challenge 一律 uncertain 且零�
     { body: { did: '888' }, path: '/posts/888.json' },
   ];
   for (const item of cases) {
-    const artistId = registerArtist(repo);
+    const artistId = repo.createArtist({ status: 'confirmed' });
     const result = await postJson(port, { ...item.body, artistId });
     assert.equal(result.body.outcome, 'uncertain', JSON.stringify(item.body));
     assert.deepEqual(result.body.candidates, [], JSON.stringify(item.body));

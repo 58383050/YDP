@@ -3,15 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
-import { openDatabase } from '../../../src/server/db.js';
 import { createBackup } from '../../../src/server/backup/create.js';
 
-test('780 WAL 模式下手动导出期间并发写入成功且不阻塞，备份仅包含快照开始前已提交数据', (t) => {
-  const { backupDir, dbFile, db, trackCleanup } = createBackupEnv(t);
+test('780 WAL 模式下手动导出期间并发写入成功且不阻塞，备份仅包含快照开始前已提交数据', async (t) => {
+  const { backupDir, dbFile, db, trackCleanup } = await createBackupEnv(t);
   seedManagedData(db, { suffix: 'before' });
 
   // 第二连接模拟并发后台抓取/下载写入
-  const writerDb = openDatabase(dbFile);
+  const writerDb = new DatabaseSync(dbFile);
+  writerDb.exec('PRAGMA busy_timeout = 5000');
   trackCleanup(() => writerDb.close());
 
   let concurrentInserted = false;

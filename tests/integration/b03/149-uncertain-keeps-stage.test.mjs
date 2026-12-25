@@ -1,37 +1,31 @@
 // 149（G-CAND-156）不确定结果不消耗轮询阶段：403 不推进档位、只排 7 天安全复检、不建故障。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { m3Fixture, seedAccount, call } from '../account-health/_fixture.js';
-
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-  });
-}
+import {
+  startProbeEnv, seedAccount, actAccount, getRecord, patchPlan, getFaultState,
+  waitUntil, assertNear, DAY_MS, RECHECK_MS,
+} from './_probe-fixture.mjs';
 
 test('149 403 不消耗阶段：stage 不变、7 天后复检、无故障', async (t) => {
-  const fx = await m3Fixture(t);
-  const acc = await seedAccount(fx);
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  await call(fx.api, `/api/accounts/${acc.accountId}/action`, { method: 'POST', body: { action: 'disable' } });
-  fx.platform.set(acc.homepagePath, { status: 403 });
+  const { srv, upstream } = await startProbeEnv(t);
+  const acc = await seedAccount(srv);
+  await actAccount(srv, acc.accountId, 'disable');
+  upstream.set(acc.homepagePath, { status: 403, body: 'Forbidden' });
 
-  now.v = fx.START_MS + 30 * DAY_MS;
-  const traces = await health.runDueProbes();
-  assert.equal(traces.length, 1);
-  assert.equal(fx.platform.requests.length, 1);
-  const rec = health.repo.getRecord(acc.accountId);
+  const now = Date.now();
+  patchPlan(srv.openDb(), acc.accountId, { disabledAt: now - 30 * DAY_MS, anchorAt: now - 30 * DAY_MS, nextDueAt: now - 1000 });
+  await srv.restart();
+  const db = srv.openDb();
+  await waitUntil(() => getRecord(db, acc.accountId).plan.lastVerdict === 'uncertain', { message: '等待 403 探活结算' });
+
+  assert.equal(upstream.requests.length, 1);
+  const rec = getRecord(db, acc.accountId);
   assert.equal(rec.state, 'disabled', '不确定结果不改账号状态');
   assert.equal(rec.plan.stage, 0, '不消耗轮询阶段');
   assert.equal(rec.plan.lastVerdict, 'uncertain');
-  assert.equal(rec.plan.nextDueAt, now.v + 7 * DAY_MS, '7 天安全复检');
-  assert.equal(health.repo.getFaultState().faults.length, 0, '不确定不建故障、不进人工处理');
+  assertNear(rec.plan.nextDueAt, Date.now() + RECHECK_MS, 10_000, '7 天安全复检');
+  assert.equal(getFaultState(db).faults.length, 0, '不确定不建故障、不进人工处理');
+  const faultsRes = await srv.request('GET', `/api/accounts/${acc.accountId}/faults`);
+  assert.equal(faultsRes.status, 200);
+  assert.deepEqual(faultsRes.body.faults, []);
 });

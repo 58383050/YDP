@@ -163,15 +163,6 @@ export function createAccountHealthRepository(db) {
         accountId,
       );
     },
-
-    // 152/166 的「逐次有效 404 不重复建主待办」，供集成断言读取。
-    countOpenFaults(accountId, kind) {
-      return one(
-        `SELECT COUNT(*) AS n FROM account_fault WHERE account_id = ? AND kind = ? AND state = 'open'`,
-        accountId,
-        kind,
-      ).n;
-    },
   };
   return repo;
 }

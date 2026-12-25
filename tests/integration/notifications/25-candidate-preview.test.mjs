@@ -1,15 +1,17 @@
-import { finishCandidateReview } from '../../../src/server/identity/candidate-review.js';
-﻿import test from 'node:test';
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { registerArtist, autoAssociate } from '../../../src/server/identity/binding.js';
-import { notificationEnv } from './_fixture.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { loadSfc, renderSfc, textOf, byTestId } from '../../unit/web/_notification-sfc.js';
+import {
+  insertArtist, insertCandidate, finishCandidateReview, insertFolder, setCurrentName, getNotifications,
+} from './_blackbox.js';
+
+const getServer = createSharedServer(before, after, { prefix: 'r275-b08-25-' });
 
 async function renderEvidence(candidate) {
   const options = loadSfc('shell/BindingCandidateDialog.vue', {
-    NotificationDialog: { render: create => create('div') },
+    NotificationDialog: { render: (create) => create('div') },
     fetchBindingCandidate: async () => candidate,
   });
   const { vm } = renderSfc(options, { candidateId: 8 });
@@ -17,24 +19,23 @@ async function renderEvidence(candidate) {
   return textOf(vm._render());
 }
 
-test('1046 A04 从通知打开详情时显示匹配的文件夹名，展示真实站点标签', async (context) => {
-  const { repo, get, db } = await notificationEnv(context).boot();
-  const artistId = registerArtist(repo);
-  createLibraryRepository(db).upsertFolder({ artistId, relPath: '画集_春' });
+test('1046 A04 从通知打开详情时显示匹配的文件夹名，展示真实站点标签', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  insertFolder(db, artistId, '画集_春');
   const evidence = [{ kind: 'catalog_tag', tag: 'site_tag' }, { kind: 'folder_name', name: '画集_春' }];
-  const { candidateId } = autoAssociate(repo, {
-    artistId, platform: 'Y', accountUid: '37633', evidence,
-  });
-  assert.equal((await get('/api/notifications')).cards.some(c => c.key === 'A04:' + candidateId), false);
-  assert.equal(finishCandidateReview(repo, artistId), true);
-  const card = (await get('/api/notifications')).cards.find(entry => entry.key === 'A04:' + candidateId);
-  const detail = await get('/api/notifications/binding-candidates/' + entryActionOf(card).id);
+  const candidateId = insertCandidate(db, { artistId, platform: 'Y', accountUid: '37633', evidence });
+  assert.equal((await getNotifications(srv)).cards.some((c) => c.key === 'A04:' + candidateId), false);
+  finishCandidateReview(db, artistId);
+  const card = (await getNotifications(srv)).cards.find((entry) => entry.key === 'A04:' + candidateId);
+  const detail = (await srv.request('GET', '/api/notifications/binding-candidates/' + entryActionOf(card).id)).body;
   assert.deepEqual(detail.evidence, evidence);
   const text = await renderEvidence(detail);
   assert.match(text, /本地文件夹名匹配：画集_春/);
   assert.match(text, /站点标签匹配：site_tag/);
   assert.doesNotMatch(text, /folder_name|catalog_tag/);
-  assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
+  assert.deepEqual(JSON.parse(db.prepare('SELECT evidence FROM binding_candidate WHERE id = ?').get(candidateId).evidence), evidence);
 });
 
 test('1046 A04 弹窗逐条说明匹配依据，区分待核实回链和已核实作者', async () => {
@@ -56,16 +57,15 @@ test('1046 A04 弹窗逐条说明匹配依据，区分待核实回链和已核�
   }
 });
 
-test('25 A04 links the candidate and each distinct P/Y/D work from the detail response', async (t) => {
-  const { repo, get } = await notificationEnv(t).boot();
+test('25 A04 links the candidate and each distinct P/Y/D work from the detail response', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
   const url = 'https://yande.re/post/show/1240297';
   const evidence = [['P', '133614452'], ['Y', '1136180'], ['D', '12345'], ['P', '133614452']]
     .map(([source, workId]) => ({ kind: 'local_work_candidate', source, workId, url }));
   evidence.push({ kind: 'local_work_candidate', workId: '42', url: 'javascript:void(0)' });
-  const { candidateId } = autoAssociate(repo, {
-    artistId: registerArtist(repo), platform: 'Y', accountUid: '37633', evidence,
-  });
-  const detail = await get('/api/notifications/binding-candidates/' + candidateId);
+  const candidateId = insertCandidate(db, { artistId: insertArtist(db), platform: 'Y', accountUid: '37633', evidence });
+  const detail = (await srv.request('GET', '/api/notifications/binding-candidates/' + candidateId)).body;
   const options = loadSfc('shell/BindingCandidateDialog.vue', {
     NotificationDialog: { render: (h) => h('div') },
     fetchBindingCandidate: async () => detail,
@@ -88,7 +88,7 @@ test('25 A04 links the candidate and each distinct P/Y/D work from the detail re
     ['D 12345', 'https://danbooru.donmai.us/posts/12345'],
   ].map(([label, href]) => [label, { href, target: '_blank', rel: 'noopener noreferrer' }]));
   assert.ok(textOf(tree).includes(url + '（P 133614452、Y 1136180、D 12345）'));
-  assert.deepEqual(repo.getCandidate(candidateId).evidence, evidence);
+  assert.deepEqual(JSON.parse(db.prepare('SELECT evidence FROM binding_candidate WHERE id = ?').get(candidateId).evidence), evidence);
 });
 
 test('1046 preview links to local artist and D/P profiles before detail arrives', () => {
@@ -102,20 +102,21 @@ test('1046 preview links to local artist and D/P profiles before detail arrives'
     const preview = { artistId: 7, artistName: 'ano', platform, accountUid, displayName: 'akagi_koku' };
     const { tree } = renderSfc(options, { candidateId: 8, preview });
     for (const [field, url] of [['target', '#/artist/7'], ['account', href]]) {
-      const anchor = byTestId(tree, `binding-candidate-${field}`)[0].children.find(child => child.tag === 'a');
+      const anchor = byTestId(tree, `binding-candidate-${field}`)[0].children.find((child) => child.tag === 'a');
       assert.deepEqual(anchor?.data.attrs, { href: url, target: '_blank', rel: 'noopener noreferrer' });
     }
   }
 });
 
-test('25 A04 feed carries a compact candidate preview without the evidence payload', async (t) => {
-  const { repo, get } = await notificationEnv(t).boot();
-  const artistId = registerArtist(repo);
-  repo.setCurrentName(artistId, '2sham', 'manual');
-  const { candidateId } = autoAssociate(repo, { artistId, platform: 'Y', accountUid: '37633', displayName: '2sham' });
-  assert.equal((await get('/api/notifications')).cards.some(c => c.key === 'A04:' + candidateId), false);
-  assert.equal(finishCandidateReview(repo, artistId), true);
-  const card = (await get('/api/notifications')).cards.find((c) => c.key === 'A04:' + candidateId);
+test('25 A04 feed carries a compact candidate preview without the evidence payload', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  const artistId = insertArtist(db);
+  setCurrentName(db, artistId, '2sham', 'manual');
+  const candidateId = insertCandidate(db, { artistId, platform: 'Y', accountUid: '37633', displayName: '2sham' });
+  assert.equal((await getNotifications(srv)).cards.some((c) => c.key === 'A04:' + candidateId), false);
+  finishCandidateReview(db, artistId);
+  const card = (await getNotifications(srv)).cards.find((c) => c.key === 'A04:' + candidateId);
   assert.deepEqual(entryActionOf(card).preview, { artistId, artistName: '2sham', platform: 'Y', accountUid: '37633', displayName: '2sham' });
 });
 

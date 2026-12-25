@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { identityFixture } from '../identity/_fixture.js';
 import { mockEgress, postJson, startIdentifyApp } from './_identify-harness.js';
-import { registerArtist } from '../../../src/server/identity/binding.js';
 
 const PIXIV = 'https://www.pixiv.net';
 const DANBOORU = 'https://danbooru.donmai.us';
@@ -29,7 +28,7 @@ test('835 主页输入跳到作品页且 accountUid 不符时不得覆盖约束'
     headers: { location: `${PIXIV}/en/artworks/555` },
   });
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, {
     url: `${PIXIV}/member.php?id=18026`,
@@ -50,7 +49,7 @@ test('835 作品短链正例继续提取作品 PID 并关联作者', async (t) =
     headers: { location: `${PIXIV}/en/artworks/1107960` },
   });
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, { url: `${PIXIV}/i/1107960`, artistId });
   assert.equal(result.body.outcome, 'ok');
@@ -64,7 +63,7 @@ test('835 直接作品 URL 的 accountUid 约束不符时 uncertain 且零绑定
   const agent = mockEgress(t);
   interceptArtwork(agent, '555');
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, { url: `${PIXIV}/artworks/555`, accountUid: '18026', artistId });
   assert.equal(result.body.outcome, 'uncertain');
@@ -77,7 +76,7 @@ test('835 直接作品 URL 的 accountUid 约束相符时保持强证据', async
   const agent = mockEgress(t);
   interceptArtwork(agent, '555');
   const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-  const artistId = registerArtist(repo);
+  const artistId = repo.createArtist({ status: 'confirmed' });
 
   const result = await postJson(port, { url: `${PIXIV}/artworks/555`, accountUid: '9001', artistId });
   assert.equal(result.body.outcome, 'ok');
@@ -101,7 +100,7 @@ test('835 D 多作者作品按显式 accountUid 过滤候选且不随作者顺�
       ]), { headers: { 'content-type': 'application/json' } });
     }
     const port = await startIdentifyApp(t, { repo, db }, PIXIV);
-    const artistId = registerArtist(repo);
+    const artistId = repo.createArtist({ status: 'confirmed' });
 
     const result = await postJson(port, {
       url: `${DANBOORU}/posts/${postId}`,

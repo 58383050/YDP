@@ -1,55 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '../../../src/server/db.js';
-import { createRoutes } from '../../../src/server/http/routes.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
+import os from 'node:os';
+import path from 'node:path';
+import { startServer } from '../../helpers/server-contract.mjs';
 
-// 第二段「接进既有 createRoutes，不要另开监听」的证据：
-// 只断言装配面（三条以上端点由 createRoutes 暴露、且接线是 spread 同一工厂），
-// 域行为已由 526-batch-persist.test.js 的真实 HTTP 用例覆盖，这里不重复跑。
-test('526 装配：杂图搜图端点经既有 createRoutes 暴露，不另开监听', () => {
-  const main = fs.readFileSync(new URL('../../../src/server/main.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(main, /miscSearch[^\n]*createServer\(/);
-  assert.match(main, /const miscSearchDomain = createMiscSearchDomain\(\{ db, identityRepo: repo, clock \}\);/);
-  assert.match(main, /^\s+miscSearch: miscSearchDomain,$/m);
+// 526 装配（黑盒进程版）：全部 9 个杂图搜图端点经真实主服务进程暴露，不另开监听。
+test('526 装配：杂图搜图端点经主服务进程暴露并可端到端访问', async (t) => {
+  const srv = await startServer(t, { prefix: 'r275-misc-wiring-' });
+  const imgDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-misc-dir-'));
+  t.after(() => fs.rmSync(imgDir, { recursive: true, force: true }));
+  const png = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4YaNxwkaDAUIBACNeBLHVZQG1AAAAAElFTkSuQmCC',
+    'base64',
+  );
+  fs.writeFileSync(path.join(imgDir, 'sample.png'), png);
 
-  const db = new DatabaseSync(':memory:');
-  migrate(db);
-  const clock = () => 1000;
-  // 其余依赖只给 createRoutes 建立闭合路由所需的空壳；本用例只核对杂图端点是否被接线。
-  const routes = createRoutes({
-    repo: createIdentityRepository(db),
-    library: { repo: createLibraryRepository(db), pathConfig: { root: () => '/lib-root' }, scanner: {}, presence: {}, repairApproval: null },
-    health: { repo: {} },
-    stream: { publish() {}, subscribe() {} },
-    societies: null,
-    logJournal: {}, logQuery: {}, logDiagnostics: {},
-    crawlQueue: {}, portObserver: null,
-    crawlRepo: {}, crawlVersions: { listByWork: () => [] },
-    db, clock,
-    review: {}, ai: {},
-    platformRepo: {}, platformLogin: {}, platformClient: () => ({}),
-    dpyComputation: { mark: () => ({}) },
-    waterfallDomain: { repository: { previewFacts: () => null } },
-    similarityDrive: null,
-    miscSearch: { createBatch() {}, list() {}, advance() {}, read() {}, thumb() {}, close() {} },
-  }, { getServer: () => null, getInflight: () => 0 });
-  const paths = routes
-    .filter((route) => route.path.startsWith('/api/misc-search/'))
-    .map((route) => `${route.method} ${route.path}`)
-    .sort();
-  assert.deepEqual(paths, [
-    'DELETE /api/misc-search/folder',
-    'GET /api/misc-search/batches',
-    'GET /api/misc-search/batches/:id',
-    'GET /api/misc-search/batches/:id/images/:imageId/thumb',
-    'GET /api/misc-search/folder',
-    'POST /api/misc-search/batches',
-    'POST /api/misc-search/batches/:id/advance',
-    'POST /api/misc-search/batches/:id/close',
-    'PUT /api/misc-search/folder',
-  ]);
+  assert.equal((await srv.request('GET', '/api/misc-search/folder')).status, 200);
+  assert.equal((await srv.request('PUT', '/api/misc-search/folder', { root: imgDir })).status, 200);
+  assert.equal((await srv.request('GET', '/api/misc-search/batches')).status, 200);
+
+  const created = await srv.request('POST', '/api/misc-search/batches', { root: imgDir });
+  assert.equal(created.status, 200);
+  const batchId = created.body.batchId;
+  assert.ok(Number.isInteger(batchId));
+
+  const read = await srv.request('GET', `/api/misc-search/batches/${batchId}`);
+  assert.equal(read.status, 200);
+  const imageId = read.body.pending[0].imageId;
+
+  const thumb = await srv.request('GET', `/api/misc-search/batches/${batchId}/images/${imageId}/thumb`);
+  assert.equal(thumb.status, 200);
+  assert.equal(thumb.headers.get('content-type'), 'image/png');
+  assert.equal(thumb.buffer.equals(png), true);
+
+  // advance 路由存在且接受空 limit（未接外部源不发网时验证端点装配可达，这里用非法 batchId 验校验）
+  const badAdv = await srv.request('POST', '/api/misc-search/batches/999999/advance', { limit: 1 });
+  assert.ok(badAdv.status === 404 || badAdv.status === 400);
+
+  const closed = await srv.request('POST', `/api/misc-search/batches/${batchId}/close`);
+  assert.equal(closed.status, 200);
+  assert.equal(closed.body.batchId, batchId);
+
+  assert.equal((await srv.request('DELETE', '/api/misc-search/folder')).status, 200);
 });

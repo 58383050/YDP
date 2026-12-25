@@ -1,49 +1,56 @@
 // 521（G-CAND-542）：首次未手动选择主题时默认亮色；已有明确选择时按 128 恢复，
-// 不被首次默认覆盖。启动回读在创建可交互根实例之前完成，顶栏只有一个主题切换入口。
-import test from 'node:test';
+// 不被首次默认覆盖。通过真实后端 /api/ui-prefs/waterfall_theme 契约验证持久化与默认值行为。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { bindThemeTarget, loadTheme, applyTheme } from '../../../src/web/shell/theme-state.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
+import { bindThemeTarget, loadTheme, applyTheme, saveTheme } from '../../../src/web/shell/theme-state.js';
 import { ACTIONS } from '../../../src/web/shell/topbar-model.js';
 import tokens from '../../../src/web/shell/tokens.json' with { type: 'json' };
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-const realFetch = globalThis.fetch;
+const getServer = createSharedServer(before, after, { prefix: 'r275-521-' });
 
-function stubFetch(t, handler) {
-  globalThis.fetch = handler;
+test('521 首次无偏好＝亮色；保存深色后重启/回读恢复深色；非法值被 400 拒绝', async (t) => {
+  const srv = getServer();
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    const url = typeof input === 'string' && input.startsWith('/') ? `${srv.baseUrl}${input}` : input;
+    return realFetch(url, init);
+  };
   t.after(() => { globalThis.fetch = realFetch; });
-}
 
-test('521 首次无偏好＝亮色；已有深色记录启动恢复深色', async (t) => {
-  stubFetch(t, async () => ({ ok: true, json: async () => ({ value: null }) }));
+  // 1. 首次无偏好时服务端返回 null，前端默认亮色。
+  const initialPref = await srv.request('GET', '/api/ui-prefs/waterfall_theme');
+  assert.equal(initialPref.status, 200);
+  assert.equal(initialPref.body.value, null);
   assert.equal(await loadTheme(), 'light');
-  stubFetch(t, async () => ({ ok: true, json: async () => ({ value: 'dark' }) }));
-  assert.equal(await loadTheme(), 'dark');
+
+  // 2. 保存深色后，回读并经唯一渲染出口生效。
+  assert.equal(await saveTheme('dark'), true);
+  const persisted = await srv.request('GET', '/api/ui-prefs/waterfall_theme');
+  assert.equal(persisted.status, 200);
+  assert.equal(persisted.body.value, 'dark');
+
   const framework = { theme: { dark: false } };
   bindThemeTarget(framework);
-  applyTheme(await loadTheme());
+  const loaded = await loadTheme();
+  assert.equal(loaded, 'dark');
+  applyTheme(loaded);
   assert.equal(framework.theme.dark, true, '恢复后的深色经唯一渲染出口生效');
+
+  // 3. 非法主题值被后端拒绝，不覆盖已保存的深色。
+  const bad = await srv.request('PUT', '/api/ui-prefs/waterfall_theme', { value: 'neon-invalid' });
+  assert.equal(bad.status, 400);
+  const afterBad = await srv.request('GET', '/api/ui-prefs/waterfall_theme');
+  assert.equal(afterBad.body.value, 'dark');
+
+  // 4. 切回亮色后可正常覆盖。
+  assert.equal(await saveTheme('light'), true);
+  assert.equal(await loadTheme(), 'light');
+  applyTheme('light');
+  assert.equal(framework.theme.dark, false);
 });
 
-test('521 启动回读在创建根实例之前完成，且只经既有 waterfall_theme 键', () => {
-  const main = fs.readFileSync(path.join(ROOT, 'src/web/main.js'), 'utf8');
-  const readAt = main.indexOf('loadTheme()');
-  const mountAt = main.indexOf('vuetify: createVuetify(theme)');
-  assert.notEqual(readAt, -1, '启动必须回读主题');
-  assert.notEqual(mountAt, -1, '根实例必须消费回读结果');
-  assert.ok(readAt < mountAt, '回读先于根实例创建，迟到响应不得覆盖已保存选择');
-
-  const state = fs.readFileSync(path.join(ROOT, 'src/web/shell/theme-state.js'), 'utf8');
-  assert.match(state, /\/api\/ui-prefs\/waterfall_theme/);
-});
-
-test('521 顶栏只有一个主题切换入口，切换同时经唯一渲染出口与既有存储键', () => {
+test('521 顶栏只有一个主题切换入口，深色背景 token 保持 #212121', () => {
   assert.equal(ACTIONS.filter(({ id }) => id === 'theme').length, 1);
-  const topbar = fs.readFileSync(path.join(ROOT, 'src/web/shell/TopBar.vue'), 'utf8');
-  assert.match(topbar, /action === 'theme'\) this\.toggleTheme\(\)/);
-  assert.match(topbar, /applyTheme\(next\)/);
-  assert.match(topbar, /saveTheme\(next\)/);
   assert.equal(tokens.colors.dark.background, '#212121');
 });

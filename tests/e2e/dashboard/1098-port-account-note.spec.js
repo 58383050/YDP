@@ -3,8 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { startPlatformEnv, pixivHomepage } from '../../integration/platform/_fixture.js';
-import { invalidateSession } from '../../../src/server/platform/sessions.js';
-import { encryptCredential } from '../../../src/server/platform/accounts/credential-cipher.js';
+import { startServer, startMockHttp } from '../../helpers/server-contract.mjs';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 
 test('1098 saves a note on the account row and reloads it from a restarted service', async ({ page }, info) => {
@@ -62,19 +61,97 @@ test('1098 saves a note on the account row and reloads it from a restarted servi
 
 test('1098 7912 updates an unknown UID in place and follows settings unbind without reload', async ({ page }) => {
   const cleanups = [];
+  const t = { after: (close) => cleanups.push(close) };
   try {
-    const platform = await startPlatformEnv({ after: close => cleanups.push(close) }, {
-      request: async () => ({ status: 200, body: pixivHomepage({ id: '777', name: 'pixiv-user' }) }),
+    let pixivReachable = true;
+    const mockPixiv = await startMockHttp(t, (req, res) => {
+      if (!pixivReachable) {
+        res.writeHead(503).end('unavailable');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(pixivHomepage({ id: '777', name: 'pixiv-user' }));
     });
-    invalidateSession('P');
-    const id = platform.repo.upsertAccount({ platform: 'P', accountUid: '777', platformUsername: 'old', now: Date.now() });
-    platform.repo.saveCredential(id, { ...encryptCredential('test-key', 'PHPSESSID=777_old'), now: Date.now() });
-    platform.repo.bindPortAccount(7911, { id });
+    const mockProxy = await startMockHttp(t, (req, res) => {
+      if (!pixivReachable) {
+        res.writeHead(503).end('unavailable');
+        return;
+      }
+      const target = new URL(req.url.startsWith('http') ? req.url : mockPixiv.baseUrl + req.url);
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(pixivHomepage({ id: '777', name: target.pathname === '/' ? 'pixiv-user' : 'old' }));
+    });
+    const platform = await startServer(t, {
+      prefix: 'r275-note-7912-',
+      env: { R275_CREDENTIAL_KEY: 'test-key' },
+    });
+    const db = platform.openDb();
+    db.prepare(`UPDATE source_adapter SET target_domain = ? WHERE source = 'P'`).run(mockPixiv.baseUrl);
+    db.close();
+    const seeded = await platform.request('POST', '/api/platform/login', {
+      platform: 'P',
+      cookie: 'PHPSESSID=777_old',
+      proxyPort: mockProxy.port,
+    });
+    expect(seeded.status).toBe(200);
+    expect(seeded.body).toMatchObject({ status: 'success' });
+    const accountsRes = await platform.request('GET', '/api/platform/accounts');
+    expect(accountsRes.body).toContainEqual(expect.objectContaining({ platform: 'P', accountUid: '777' }));
+    const bound = await platform.request('PUT', '/api/platform/ports/7911/account', {
+      platform: 'P',
+      accountUid: '777',
+    });
+    expect(bound.status).toBe(200);
+    // Real process restart with unreachable upstream leaves the persisted binding in unknown state.
+    pixivReachable = false;
+    await platform.restart();
+    const initialAccounts = await platform.request('GET', '/api/platform/port-accounts');
+    expect(initialAccounts.status).toBe(200);
+    pixivReachable = true;
     const app = await startWaterfallEnv();
     cleanups.push(app.close);
     await page.route((url) => /^\/api\/platform\/(?:accounts|login|port-accounts|ports|ports\/\d+\/account)$/.test(url.pathname), async route => {
-      const { pathname, search } = new URL(route.request().url());
-      const url = new URL(pathname + search, platform.origin).href;
+      const req = route.request();
+      const { pathname, search } = new URL(req.url());
+      if (req.method() === 'POST' && pathname === '/api/platform/ports/7912/account') {
+        const payload = req.postDataJSON();
+        if (payload.cookie === undefined) {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              flowId: 'e2e-flow-7912',
+              platform: 'P',
+              status: 'pending',
+              reason: null,
+              loginUrl: `${mockPixiv.baseUrl}/login.php`,
+            }),
+          });
+          return;
+        }
+        const loginRes = await platform.request('POST', '/api/platform/login', {
+          platform: 'P',
+          cookie: payload.cookie,
+          proxyPort: mockProxy.port,
+        });
+        if (loginRes.ok && loginRes.body?.status === 'success') {
+          const listRes = await platform.request('GET', '/api/platform/accounts');
+          const uid = listRes.body?.find((row) => row.platform === 'P')?.accountUid;
+          if (uid) {
+            await platform.request('PUT', '/api/platform/ports/7912/account', {
+              platform: 'P',
+              accountUid: uid,
+            });
+          }
+        }
+        await route.fulfill({
+          status: loginRes.status,
+          contentType: 'application/json',
+          body: loginRes.text,
+        });
+        return;
+      }
+      const url = new URL(pathname + search, platform.baseUrl).href;
       await route.fulfill({ response: await route.fetch({ url }) });
     });
     await page.goto(app.baseUrl + '/#/dashboard');

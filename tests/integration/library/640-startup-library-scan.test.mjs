@@ -11,11 +11,9 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { openDatabase } from '../../../src/server/db.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { DatabaseSync } from 'node:sqlite';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
-import { startApp } from '../settings/_app-process.mjs';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { A, B, libraryFixture, makeFolder } from './_fixture.js';
 
 const cases = [
@@ -286,9 +284,9 @@ async function checkSlowStartup(t, batch) {
   assert.equal(finished, false, 'both responses must finish during the slow original read');
   t.diagnostic(`GET / HTTP 200 ${homepageMs} ms, GET ${asset} HTTP 200 ${assetMs} ms during original read`);
 
-  db = openDatabase(path.join(dir, 'r275.db'));
-  const library = createLibraryRepository(db);
-  assert.equal(library.countFiles(), 0);
+  db = new DatabaseSync(path.join(dir, 'r275.db'));
+  const countFiles = () => db.prepare('SELECT COUNT(*) AS cnt FROM local_file').get().cnt;
+  assert.equal(countFiles(), 0);
   const stream = await fetch(new URL('/api/artist-panel/stream', url), { signal: AbortSignal.timeout(35_000) });
   assert.equal(stream.status, 200);
   const reader = stream.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -300,7 +298,7 @@ async function checkSlowStartup(t, batch) {
       frames += value;
     }
     assert.equal(finished, true);
-    assert.equal(library.countFiles(), 1);
+    assert.equal(countFiles(), 1);
   } finally {
     await reader.cancel();
   }
@@ -312,22 +310,23 @@ async function checkSlowStartup(t, batch) {
 }
 
 test('640 real server startup imports disk artists and images without auto-selecting by default', async (t) => {
-  const { db } = await startApp(t, { prepare: seed });
-  const identity = createIdentityRepository(db);
-  const library = createLibraryRepository(db);
+  const srv = await startServer(t, {
+    prefix: 'r275-640-startup-',
+    prepare: ({ libraryRoot }) => seed(libraryRoot),
+  });
+  const db = srv.openDb();
   const deadline = Date.now() + 10_000;
-  while (library.countFiles() < cases.length * 2 && Date.now() < deadline) {
+  while (db.prepare('SELECT COUNT(*) AS cnt FROM local_file').get().cnt < cases.length * 2 && Date.now() < deadline) {
     await delay(20);
   }
-  assert.deepEqual(identity.listSelection(), []);
+  assert.deepEqual(db.prepare('SELECT artist_id FROM artist_selection').all(), []);
   for (const { folder, first, later } of cases) {
-    const artist = library.findFolderByRelPath(folder);
+    const artist = db.prepare('SELECT artist_id FROM artist_folder WHERE rel_path = ?').get(folder);
     assert.ok(artist, `startup must import ${folder}`);
-    assert.equal(identity.currentName(artist.artist_id), folder);
-    assert.deepEqual(library.listFiles(artist.artist_id).map(({ rel_path }) => rel_path), [
-      `${folder}/${first}`,
-      `${folder}/${later}`,
-    ]);
+    const current = db.prepare("SELECT name FROM artist_name WHERE artist_id = ? AND kind = 'current' AND is_falsified = 0 ORDER BY id DESC LIMIT 1").get(artist.artist_id)?.name;
+    assert.equal(current, folder);
+    const files = db.prepare('SELECT rel_path FROM local_file WHERE artist_id = ? ORDER BY rel_path').all(artist.artist_id).map(({ rel_path }) => rel_path);
+    assert.deepEqual(files, [`${folder}/${first}`, `${folder}/${later}`]);
   }
 });
 

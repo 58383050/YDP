@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
-import { openDatabase, getUserVersion } from '../../../src/server/db.js';
 import { bootstrapDatabase } from '../../../src/server/db-bootstrap.js';
-import { listBackups } from '../../../src/server/backup/list.js';
+
+function getUserVersion(db) {
+  return db.prepare('PRAGMA user_version').get().user_version;
+}
 
 test('774 存在待迁移版本时启动先生成 migration 原始快照，迁移抛错则整体回滚且库仍可开', async (t) => {
-  const { dataDir, libraryRoot, backupDir, dbFile, db, trackCleanup } = createBackupEnv(t);
+  const { dataDir, libraryRoot, backupDir, dbFile, db, trackCleanup } = await createBackupEnv(t);
   seedManagedData(db, { suffix: 'premig', libraryRoot, backupDir });
   const beforeVersion = getUserVersion(db);
   // 构造实际旧版布局，比较回滚前后的完整结构。
@@ -36,14 +38,15 @@ test('774 存在待迁移版本时启动先生成 migration 原始快照，迁�
   );
 
   // 已生成 kind=migration 原始快照
-  const migSnapshots = listBackups({ backupDir }).items.filter((i) => i.kind === 'migration');
-  assert.equal(migSnapshots.length, 1);
-  const snapshot = new DatabaseSync(migSnapshots[0].file, { readOnly: true });
+  const migFiles = fs.readdirSync(backupDir).filter((name) => name.endsWith('-migration.sqlite'));
+  assert.equal(migFiles.length, 1);
+  const snapshot = new DatabaseSync(`${backupDir}/${migFiles[0]}`, { readOnly: true });
   trackCleanup(() => snapshot.close());
   assert.equal(snapshot.prepare("SELECT value FROM _backup_meta WHERE key = 'kind'").get().value, 'migration');
 
   // 主库仍可打开，且 user_version 与表结构完整回滚到迁移前状态
-  const reopened = openDatabase(dbFile);
+  const reopened = new DatabaseSync(dbFile);
+  reopened.exec('PRAGMA busy_timeout = 5000');
   trackCleanup(() => reopened.close());
   assert.equal(getUserVersion(reopened), testVersion, '迁移失败后 user_version 必须回退到迁移前');
   assert.deepEqual(readSchema(reopened), beforeSchema);

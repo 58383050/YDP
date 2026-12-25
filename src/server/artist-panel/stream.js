@@ -47,9 +47,6 @@ export function createEventStream() {
       const frame = `event: ${type}\ndata: ${JSON.stringify(detail)}\n\n`;
       for (const res of clients) res.write(frame);
     },
-    get subscriberCount() {
-      return clients.size;
-    },
     close() {
       for (const res of clients) res.end();
       clients.clear();

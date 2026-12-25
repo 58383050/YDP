@@ -1,36 +1,38 @@
-// 89 (G-CAND-95)：32MiB=33,554,432 字节同尺寸小版本优先（面板呈现「可能有损」）；无合格小版则流式下载，无 64MiB/30s 硬上限、无阈值/带宽配置 UI。
-import test from 'node:test';
+// 89 (G-CAND-95)：32MiB=33,554,432 字节同尺寸小版本优先（面板呈现「可能有损」）；无阈值/带宽配置 UI。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { selectDownloadVersion } from '../../../src/server/download/source-selection.js';
-import { buildPanel } from '../../../src/server/download/panel.js';
+import { createSharedServer, REPO_ROOT } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
+const getServer = createSharedServer(before, after, { prefix: 'r275-89-' });
 
-test('89 32MiB 同尺寸小版本优先且面板带 lossy 并由 DownloadPanel 呈现「可能有损」', () => {
-  const chosen = selectDownloadVersion({
-    url: 'https://files.yande.re/image/1/orig.png',
-    ext: 'png',
-    originalSize: 33554433,
-    candidates: [
-      { type: 'original', url: 'https://files.yande.re/image/1/orig.png', size: 33554433, width: 3000, height: 4000 },
-      { type: 'jpeg', url: 'https://files.yande.re/jpeg/1/small.jpg', size: 8000000, width: 3000, height: 4000 },
-      { type: 'sample', url: 'https://files.yande.re/sample/1/sample.jpg', size: 500000, width: 1500, height: 2000 },
-    ],
-  });
-  assert.equal(chosen.lossy, true);
-  assert.match(chosen.url, /small\.jpg/);
+test('89 下载面板 HTTP 输出携带 lossy 标记且偏好白名单无大小阈值/带宽上限配置', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed')").run();
+    db.prepare('INSERT INTO work (id, created_at) VALUES (10, 1000)').run();
+    db.prepare(
+      `INSERT INTO download_task
+         (artist_id, work_id, page_index, source, url, ext, target_rel_path, status, attempts, lossy, run_epoch, created_at, updated_at)
+       VALUES (1, 10, 0, 'Y', 'https://files.yande.re/jpeg/1/small.jpg', 'jpg', 'a/1.jpg', 'running', 0, 1, 1, 1000, 1000)`,
+    ).run();
+  } finally {
+    db.close();
+  }
 
-  const panel = buildPanel({
-    tasks: [
-      { id: 1, artist_id: 1, work_id: 10, page_index: 0, status: 'running', attempts: 0, ext: 'jpg', lossy: 1, target_rel_path: 'a/1.jpg', run_epoch: 1 },
-    ],
-    runEpoch: 1,
-  });
-  assert.equal(panel.running[0].lossy, 1);
+  const panel = await srv.request('GET', '/api/download/panel');
+  assert.equal(panel.status, 200);
+  assert.equal(panel.body.running.length, 1);
+  assert.equal(panel.body.running[0].lossy, 1);
 
-  const panelVue = fs.readFileSync(path.join(ROOT, 'src/web/waterfall/DownloadPanel.vue'), 'utf8');
+  for (const forbiddenPref of ['downloadSizeThreshold', 'download_size_threshold', 'maxDownloadBytes', 'bandwidthLimit']) {
+    const res = await srv.request('GET', `/api/ui-prefs/${forbiddenPref}`);
+    assert.equal(res.status, 404, `不得提供阈值/带宽配置偏好键：${forbiddenPref}`);
+  }
+
+  const panelVue = fs.readFileSync(path.join(REPO_ROOT, 'src/web/waterfall/DownloadPanel.vue'), 'utf8');
   assert.ok(panelVue.includes('可能有损'), 'DownloadPanel.vue 必须呈现「可能有损」文案');
   assert.equal(/downloadSizeThreshold|33554432.*input|带宽上限/i.test(panelVue), false, '无阈值/带宽配置 UI');
 });

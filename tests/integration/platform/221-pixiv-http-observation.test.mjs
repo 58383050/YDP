@@ -23,7 +23,8 @@ test('221 same proxy spaces actual Pixiv Ajax starts across callers, without del
   const responses = await Promise.all([read('/ajax/illust/7', 'port'), read('/ajax/user/8', 'proxy'), read('/', 'port')]);
   assert.ok(responses.every(response => response.status === 200));
   assert.deepEqual(starts.map(([path]) => path), ['/ajax/illust/7', '/', '/ajax/user/8']);
-  assert.ok(starts[2][1] - starts[0][1] >= 1600);
+  const gapMs = starts[2][1] - starts[0][1];
+  assert.ok(gapMs >= 1600, `expected Pixiv Ajax start spacing >= 1600ms, got ${gapMs}ms`);
 });
 
 async function fixture(t, respond) {

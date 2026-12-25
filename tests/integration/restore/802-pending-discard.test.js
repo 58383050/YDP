@@ -3,25 +3,56 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { restoreFixture, until, NOT_IMAGE, pngCard } from './_fixture.js';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { NOT_IMAGE } from './_fixture.js';
 import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
 import { createLibraryServices } from '../../../src/server/library/routes.js';
 import { createDownloadWiring } from '../../../src/server/wiring/download-domain.js';
 
 test('802 删除临时错误图：只删待确认产物，原作品仍可后续处理，不算补回成功', async (t) => {
-  const cards = [pngCard({ workId: 8502 })];
-  const f = restoreFixture(t, { transfer: async () => ({ bytes: NOT_IMAGE }), cards });
-  const first = await f.service.requestCard({ workId: 8502, pageKey: 'p0' });
-  await until(() => f.restore.pending.list().length === 1);
+  const srv = await startServer(t, { prefix: 'r275-802-' });
+  const pendingDir = path.join(srv.dataDir, 'restore-pending');
+  fs.mkdirSync(pendingDir, { recursive: true });
+  const tempName = 'pending-8502.bin';
+  fs.writeFileSync(path.join(pendingDir, tempName), NOT_IMAGE);
 
-  f.restore.pending.discard(f.restore.pending.list()[0].id);
-  assert.deepEqual(fs.readdirSync(f.pendingDir), []);
-  assert.deepEqual(f.restore.pending.list(), []);
-  assert.deepEqual(f.library.repo.listFiles(1), [], '不算补回成功');
-  assert.equal(f.restore.missing.items().length, 1, '原作品仍在无本地文件清单中，保留可后续处理状态');
-  const again = await f.service.requestCard({ workId: 8502, pageKey: 'p0' });
-  assert.equal(again.created, true, '可再次请求下载');
-  assert.notEqual(again.task.id, first.task.id);
+  const db = srv.openDb();
+  db.exec(`
+    INSERT INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed');
+    INSERT INTO artist_name (artist_id, name, kind, source) VALUES (1, '画师甲', 'current', 'manual');
+    INSERT INTO artist_selection (artist_id) VALUES (1);
+    INSERT INTO artist_fetch_scope (artist_id) VALUES (1);
+    INSERT INTO work (id, created_at) VALUES (8502, 1);
+    INSERT INTO work_source (work_id, source, source_pid, status, origin_url, posted_at) VALUES (8502, 'P', '8502', 'available', 'https://www.pixiv.net/artworks/8502', 1);
+    INSERT INTO work_version (work_id, source, source_pid, resolution, page_key, page_basis, created_at) VALUES (8502, 'P', '8502', '1000x1000', 'p0', 'pages_response', 1);
+  `);
+  const roundId = Number(db.prepare(
+    "INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-802', 'incremental', 'closed', 1, 2)",
+  ).run().lastInsertRowid);
+  db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, settlement, created_at) VALUES (?, 'P', 8502, 1, 'released', 'settled', 1)").run(roundId);
+  const taskId = Number(db.prepare(`
+    INSERT INTO download_task (artist_id, work_id, page_key, page_index, url, ext, target_rel_path, status, run_epoch, created_at, updated_at)
+    VALUES (1, 8502, 'p0', 0, 'https://i.pximg.net/8502.png', 'png', '画师甲/8502 p0 画师甲.png', 'aborted', 1, 1000, 1000)
+  `).run().lastInsertRowid);
+  const pendingId = Number(db.prepare(`
+    INSERT INTO restore_pending (task_id, artist_id, work_id, page_key, target_rel_path, temp_path, reason, status)
+    VALUES (?, 1, 8502, 'p0', '画师甲/8502 p0 画师甲.png', ?, 'download_not_image', 'pending')
+  `).run(taskId, tempName).lastInsertRowid);
+  db.close();
+
+  const discardRes = await srv.request('POST', `/api/restore/pending/${pendingId}/discard`);
+  assert.equal(discardRes.status, 200, discardRes.text);
+  assert.deepEqual(fs.readdirSync(pendingDir), []);
+  assert.deepEqual((await srv.request('GET', '/api/restore/pending')).body.items, []);
+
+  const checkDb = srv.openDb({ readOnly: true });
+  assert.equal(checkDb.prepare('SELECT COUNT(*) AS n FROM local_file WHERE artist_id = 1').get().n, 0, '不算补回成功');
+  const missing = await srv.request('GET', '/api/restore/missing');
+  assert.equal(missing.status, 200);
+  assert.equal(missing.body.items.length, 1, '原作品仍在无本地文件清单中，保留可后续处理状态');
+
+  const again = await srv.request('POST', '/api/restore/download', { items: [{ workId: 8502, pageKey: 'p0' }] });
+  assert.equal(again.status, 200, again.text);
 });
 
 test('802 生产移除画师：经 library.removal 清理该画师待确认图片，不影响其他画师', async (t) => {

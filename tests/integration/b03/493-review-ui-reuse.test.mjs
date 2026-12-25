@@ -1,34 +1,52 @@
-// 493（G-CAND-514）：原有合作/图源错误人工审核界面低频使用，直接复用兼容的现行 UI；
-// ③「G513 的选择即存及可靠撤销」未完整成立（备注保存缺撤销/审计，细节单处表示见 seq 492）。
-// 本条核前端复用面：备注保存成功后提供可发现的撤销入口，且沿用现行审核页构件（不新建第二套 UI）。
-// 备注编辑与撤销自成一件（NoteEditor，492/493 的功能边界；ReviewItem 只持有当前备注原文），
-// 断言目标随之落在该组件＋卡片组合处，义务不变。
+// 493（G-CAND-514）：原有合作/图源错误人工审核界面直接复用现行审核契约——
+// 备注保存、备注撤销（含失败如实 409）、结论保存与结论撤销均经同一组服务端端点闭合（零源码文本扫描）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { startApp, call, registerArtist } from '../attribution/_fixture.js';
 
-const readNote = () => readFileSync('src/web/review/NoteEditor.vue', 'utf8');
-const readItem = () => readFileSync('src/web/review/ReviewItem.vue', 'utf8');
+test('493 审核备注与结论撤销共用现行服务端端点契约，失败原因如实返回', async (t) => {
+  const srv = await startApp(t);
+  const artist = registerArtist(srv.openDb());
 
-test('493 备注保存后提供可发现的撤销入口，且经服务端撤销端点恢复', () => {
-  const note = readNote();
-  assert.match(note, /data-testid="review-note-undo"/, '备注撤销入口必须可见');
-  assert.match(note, /\/api\/review\/items\/\$\{this\.item\.id\}\/note-undo/, '撤销必须走真实服务端端点');
-  // 撤销结果如实反馈（成功文案与失败原文分别呈现，不假装已撤销）
-  assert.match(note, /备注撤销未执行/);
-  assert.match(note, /已撤销备注修改并恢复原值/);
-  // 该组件由审核单卡片实际挂载（复用现行卡片，不新建第二套审核页）
-  assert.match(readItem(), /<NoteEditor\b/);
-});
+  const received = await call(srv, '/api/review/items', {
+    method: 'POST',
+    body: { kind: 'work_owner_pending', subjectKey: '59301', evidence: [{ type: 'source', sourceId: 'y:59301' }] },
+  });
+  assert.equal(received.status, 200);
+  const itemId = received.body.item.id;
 
-test('493 复用现行审核页构件：备注输入/结论下拉/证据面板/结论撤销入口仍在，不新建第二套 UI', () => {
-  const note = readNote();
-  const item = readItem();
-  assert.match(note, /data-testid="review-note"/);
-  assert.match(note, /data-testid="review-note-save"/);
-  assert.match(item, /data-testid="review-verdict"/);
-  assert.match(item, /data-testid="review-undo"/);
-  assert.match(item, /<EvidencePanel\b/);
-  // 结论选择即存（492(1)）不被改成「先选再点保存」
-  assert.match(item, /@change="apply"/);
+  // 备注保存与撤销
+  const saved = await call(srv, `/api/review/items/${itemId}`, { method: 'PATCH', body: { note: '核对说明' } });
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.changed, true);
+
+  const listAfterNote = await call(srv, '/api/review/items?kind=work_owner_pending&subject=59301');
+  assert.equal(listAfterNote.status, 200);
+  assert.equal(listAfterNote.body.items[0].item.note, '核对说明');
+
+  const noteUndone = await call(srv, `/api/review/items/${itemId}/note-undo`, { method: 'POST' });
+  assert.equal(noteUndone.status, 200);
+  assert.equal(noteUndone.body.restored, true);
+
+  const noteUndoAgain = await call(srv, `/api/review/items/${itemId}/note-undo`, { method: 'POST' });
+  assert.equal(noteUndoAgain.status, 409);
+  assert.equal(noteUndoAgain.body.error, 'not_undoable');
+
+  // 结论选择即存与撤销
+  const decided = await call(srv, `/api/review/items/${itemId}/decision`, {
+    method: 'POST',
+    body: { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } },
+  });
+  assert.equal(decided.status, 200);
+  const decisionId = decided.body.decision.id;
+
+  const ownership = await call(srv, '/api/attribution/works/59301/ownership');
+  assert.equal(ownership.status, 200);
+  assert.equal(ownership.body.mainArtist.artistId, artist);
+
+  const undone = await call(srv, `/api/review/decisions/${decisionId}/undo`, { method: 'POST' });
+  assert.equal(undone.status, 200);
+  const undoneAgain = await call(srv, `/api/review/decisions/${decisionId}/undo`, { method: 'POST' });
+  assert.equal(undoneAgain.status, 409);
+  assert.equal(undoneAgain.body.error, 'not_undoable');
 });

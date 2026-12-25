@@ -1,26 +1,40 @@
-import test from 'node:test';
+// 541：已核实 Y 名称在其他来源变更时保持稳定，归档或解绑后退出标准名选举。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { writeBinding, archiveAccount, restoreAccount, unbindAccount } from '../../../src/server/identity/binding.js';
-import { archiveArtistName } from '../../../src/server/identity/names.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('541 verified Y survives changes to other sources and leaves the election on archive', context => {
-  const db = openDatabase(':memory:');
-  context.after(() => db.close());
-  migrate(db);
-  const repo = createIdentityRepository(db);
-  const artistId = repo.createArtist();
-  const bind = (platform, displayName) => writeBinding(repo, { artistId, platform, displayName, accountUid: '1' }).account;
-  bind('P', 'pixiv');
-  const account = bind('Y', 'artist');
-  bind('D', 'dan');
-  assert.equal(archiveArtistName(repo, artistId), 'artist');
-  archiveAccount(repo, account.id, { confirmed: true });
-  assert.equal(archiveArtistName(repo, artistId), 'dan');
-  restoreAccount(repo, account.id);
-  assert.equal(archiveArtistName(repo, artistId), 'artist');
-  unbindAccount(repo, account.id);
-  assert.equal(archiveArtistName(repo, artistId), 'dan');
-  assert.equal(repo.currentSourceNames(artistId).y, null);
+const getApp = createSharedServer(before, after, { prefix: 'r275-541-gallery-name-' });
+
+test('541 verified Y survives changes to other sources and leaves the election on archive', async () => {
+  const app = getApp();
+  const db = app.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.close();
+
+  const bind = async (platform, displayName) => (await app.request('POST', '/api/accounts', {
+    artistId, platform, displayName, accountUid: '541-1',
+  })).body.account;
+
+  const currentName = async () => {
+    const res = await app.request('GET', '/api/artist-panel');
+    return res.body.artists.find((r) => r.artistId === artistId)?.name ?? null;
+  };
+
+  await bind('P', 'pixiv');
+  const yAcc = await bind('Y', 'artist');
+  await bind('D', 'dan');
+  assert.equal(await currentName(), 'artist');
+
+  assert.equal((await app.request('PATCH', `/api/accounts/${yAcc.id}`, { status: 'archived', confirmArchive: true })).status, 200);
+  assert.equal(await currentName(), 'dan');
+
+  assert.equal((await app.request('PATCH', `/api/accounts/${yAcc.id}`, { status: 'active' })).status, 200);
+  assert.equal(await currentName(), 'artist');
+
+  assert.equal((await app.request('DELETE', `/api/accounts/${yAcc.id}`)).status, 200);
+  assert.equal(await currentName(), 'dan');
+  const db2 = app.openDb({ readOnly: true });
+  const sn = JSON.parse(db2.prepare('SELECT source_names FROM artist WHERE id = ?').get(artistId).source_names || '{}');
+  db2.close();
+  assert.equal(sn.y ?? null, null);
 });

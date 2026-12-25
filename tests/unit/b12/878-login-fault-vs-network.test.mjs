@@ -167,7 +167,10 @@ test('878 真实登录失效／上游 403／连接不可达三类响应标签互
   await services.runner.runProbe({ accountId: ACCOUNT_ID, platform: 'P', accountUid: 'restricted' });
   await offlineServices.runner.runProbe({ accountId: ACCOUNT_ID, platform: 'P', accountUid: UID_404 });
   assert.deepEqual(openIssuesFor(services.repo.getFaultState(), ACCOUNT_ID), []);
-  assert.equal(services.repo.countOpenFaults(ACCOUNT_ID, 'homepage_404'), 0);
+  assert.equal(
+    app.db.prepare("SELECT COUNT(*) AS n FROM account_fault WHERE account_id = ? AND kind = ? AND state = 'open'").get(ACCOUNT_ID, 'homepage_404').n,
+    0,
+  );
   assert.deepEqual(await readFaultsViaApp(app), [], '真实进程读面：主待办为空');
 
   // 非可信结果交给唯一归并入口也不建主待办：输入状态取自真实库，trusted 取自真实响应的真实判定。

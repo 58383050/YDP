@@ -6,8 +6,8 @@ import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
 import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 
-test('772 当天失败 2 次后后台退避重试成功，且当日成功备份总数恰为 1 份', (t) => {
-  const { backupDir, dataDir, db } = createBackupEnv(t);
+test('772 当天失败 2 次后后台退避重试成功，且当日成功备份总数恰为 1 份', async (t) => {
+  const { backupDir, dataDir, db } = await createBackupEnv(t);
   seedManagedData(db);
 
   let failRemaining = 2;

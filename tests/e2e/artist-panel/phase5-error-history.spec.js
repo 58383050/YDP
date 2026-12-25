@@ -1,98 +1,87 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { test, expect } from '@playwright/test';
-import { startM3Env } from '../fixtures/m3-env.js';
-import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
-import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
-import { createRescanQueue } from '../../../src/server/crawl/queue.js';
-import { createScheduler } from '../../../src/server/crawl/scheduler.js';
-import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
+import { startMainServer } from '../fixtures/main-server.js';
 
 const NOW = 1_700_000_000_000;
 
-function seedErrorHistory(env) {
-  const { db, identityRepo } = env;
-  const artistId = identityRepo.createArtist({ status: 'confirmed' });
-  identityRepo.setCurrentName(artistId, '阶段五错误画师', 'manual');
+function seedErrorHistory(dbPath) {
+  const db = new DatabaseSync(dbPath);
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    const artistId = Number(
+      db.prepare(`INSERT INTO artist (status) VALUES ('confirmed')`).run().lastInsertRowid,
+    );
+    db.prepare(
+      `INSERT INTO artist_name (artist_id, name, kind, source, is_falsified) VALUES (?, ?, 'current', 'manual', 0)`,
+    ).run(artistId, '阶段五错误画师');
 
-  const repository = createCrawlRepository(db);
-  createRescanQueue({ repository, clock: () => NOW }).submit(artistId);
-  const queueRow = repository.listRescanByStatus(['queued'])[0];
-  let clockNow = NOW + 500;
-  const scheduler = createScheduler({
-    repository,
-    isSelected: () => true,
-    clock: () => clockNow,
-  });
+    const queueId = Number(
+      db.prepare(
+        `INSERT INTO rescan_queue (artist_id, status, created_at, updated_at) VALUES (?, 'queued', ?, ?)`,
+      ).run(artistId, NOW, NOW).lastInsertRowid,
+    );
 
-  const firstRound = repository.createRound({
-    batchId: 'phase5-error-history-1',
-    kind: 'full-rescan',
-    startedAt: NOW,
-  });
-  const firstTask = repository.createTask({
-    roundId: firstRound.id,
-    artistId,
-    tier: 1,
-    scope: 'full_history',
-    now: NOW,
-  });
-  repository.recordRescanExecution(queueRow.id, firstRound.id);
-  scheduler.failRetryable(firstTask, 'timeout', 'fetch');
+    const insertFailure = (batchId, startedAt, taskAt, failAt) => {
+      const roundId = Number(
+        db.prepare(
+          `INSERT INTO crawl_round (batch_id, kind, status, started_at) VALUES (?, 'full-rescan', 'open', ?)`,
+        ).run(batchId, startedAt).lastInsertRowid,
+      );
+      const taskId = Number(
+        db.prepare(
+          `INSERT INTO crawl_task (round_id, artist_id, tier, scope, status, fail_count, created_at, updated_at)
+           VALUES (?, ?, 1, 'full_history', 'queued', 0, ?, ?)`,
+        ).run(roundId, artistId, taskAt, taskAt).lastInsertRowid,
+      );
+      db.prepare(
+        `INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)`,
+      ).run(queueId, roundId);
+      db.prepare(
+        `INSERT INTO crawl_task_event (task_id, ts, kind, detail_json) VALUES (?, ?, 'failure', ?)`,
+      ).run(taskId, failAt, JSON.stringify({
+        reason: 'timeout', type: 'fetch', source: null, chainId: `task-${taskId}-chain-1`,
+      }));
+      db.prepare(
+        `UPDATE crawl_task SET status = 'failed_retryable', fail_count = 1, updated_at = ? WHERE id = ?`,
+      ).run(failAt, taskId);
+      return { roundId, taskId };
+    };
 
-  clockNow = NOW + 2_000;
-  const secondRound = repository.createRound({
-    batchId: 'phase5-error-history-2',
-    kind: 'full-rescan',
-    startedAt: NOW + 1_000,
-  });
-  const secondTask = repository.createTask({
-    roundId: secondRound.id,
-    artistId,
-    tier: 1,
-    scope: 'full_history',
-    now: NOW + 1_500,
-  });
-  repository.recordRescanExecution(queueRow.id, secondRound.id);
-  scheduler.failRetryable(secondTask, 'timeout', 'fetch');
+    const first = insertFailure('phase5-error-history-1', NOW, NOW, NOW + 500);
+    const second = insertFailure('phase5-error-history-2', NOW + 1_000, NOW + 1_500, NOW + 2_000);
 
-  return {
-    artistId,
-    firstRoundId: firstRound.id,
-    firstTaskId: firstTask.id,
-    secondTaskId: secondTask.id,
-  };
+    return {
+      artistId,
+      firstRoundId: first.roundId,
+      firstTaskId: first.taskId,
+      secondTaskId: second.taskId,
+    };
+  } finally {
+    db.close();
+  }
 }
 
 async function startErrorEnv() {
-  return startM3Env({
-    panelDeps: ({ db }) => ({
-      readCrawl: () => createArtistCrawlRead(db),
-    }),
-    extraRoutes: ({ db, dir, identityRepo, review }) => {
-      const crawlRepo = createCrawlRepository(db);
-      return createNotificationWiring({
-        db,
-        repo: identityRepo,
-        review,
-        crawlRepo,
-        download: {
-          restore: { pending: { list: () => [] } },
-          panel: () => ({ running: [] }),
-        },
-        dpyRepository: { listUnresolvedTargets: () => [] },
-        platformRepo: { listAccounts: () => [] },
-        dataDir: dir,
-        faultNotices: () => [],
-        publish: () => {},
-        clock: () => Date.now(),
-      });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-phase5-err-'));
+  const server = await startMainServer(root);
+  const ids = seedErrorHistory(path.join(root, 'r275.db'));
+  return {
+    baseUrl: server.baseUrl,
+    ids,
+    async close() {
+      await server.close();
+      fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
     },
-  });
+  };
 }
 
 test('1054/F-05 主行显示当前错误与合计次数，旧失败不出现在主行入口', async ({ page }) => {
   const env = await startErrorEnv();
   try {
-    const ids = seedErrorHistory(env);
+    const { ids } = env;
     await page.goto(env.baseUrl);
     await page.getByTestId('panel-toggle').click();
 
@@ -112,7 +101,7 @@ test('1054/F-05 主行显示当前错误与合计次数，旧失败不出现在�
 test('1054/F-05 任务详情路由已下线时点击当前错误按钮保留原地并如实提示不可用', async ({ page }) => {
   const env = await startErrorEnv();
   try {
-    const ids = seedErrorHistory(env);
+    const { ids } = env;
     await page.goto(env.baseUrl);
     await page.getByTestId('panel-toggle').click();
 
@@ -130,7 +119,6 @@ test('1054/F-05 任务详情路由已下线时点击当前错误按钮保留原�
 test('1054/B04 通知卡合并同一错误并显示合计次数', async ({ page }) => {
   const env = await startErrorEnv();
   try {
-    seedErrorHistory(env);
     await page.goto(env.baseUrl);
     await expect(page.getByTestId('notification-handle')).toBeVisible();
     await page.getByTestId('notification-handle').evaluate((button) => button.click());

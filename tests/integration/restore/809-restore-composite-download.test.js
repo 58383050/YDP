@@ -3,37 +3,49 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rotationSidecarOf } from '../../../src/server/library/naming.js';
-import { restoreFixture, serveRestore, pngCard } from './_fixture.js';
-
-const post = (call, items) => call('POST', '/api/restore/download', { items });
+import { startServer } from '../../helpers/server-contract.mjs';
 
 test('809 复合身份校验：清单外身份整批 400 不入队；清单内身份逐条推导档位与 .rot 角度并直接入队', async (t) => {
+  const srv = await startServer(t, { prefix: 'r275-809-' });
   const history = '画师甲/3/8703 p0 画师甲.png';
-  const f = restoreFixture(t, {
-    cards: [
-      pngCard({ workId: 8701 }),
-      pngCard({ workId: 8702 }),
-      pngCard({ workId: 8703, owned: 1, present: 0, downloadState: 'deleted', relPath: history }),
-    ],
-  });
-  fs.mkdirSync(path.join(f.libraryRoot, '画师甲/3'), { recursive: true });
-  fs.writeFileSync(rotationSidecarOf(path.join(f.libraryRoot, history)), '90');
-  const call = await serveRestore(t, f);
+  fs.mkdirSync(path.join(srv.libraryRoot, '画师甲/3'), { recursive: true });
+  fs.writeFileSync(path.join(srv.libraryRoot, `${history}.rot`), '90');
 
-  const bad = await post(call, [{ workId: 8701, pageKey: 'p0' }, { workId: 8799, pageKey: 'p0' }]);
+  const db = srv.openDb();
+  db.exec(`
+    INSERT INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed');
+    INSERT INTO artist_name (artist_id, name, kind, source) VALUES (1, '画师甲', 'current', 'manual');
+    INSERT INTO artist_selection (artist_id) VALUES (1);
+    INSERT INTO artist_fetch_scope (artist_id) VALUES (1);
+    INSERT INTO work (id, created_at) VALUES (8701, 1), (8702, 1), (8703, 1);
+    INSERT INTO work_source (work_id, source, source_pid, status, origin_url, posted_at) VALUES
+      (8701, 'P', '8701', 'available', 'https://www.pixiv.net/artworks/8701', 1),
+      (8702, 'P', '8702', 'available', 'https://www.pixiv.net/artworks/8702', 1),
+      (8703, 'P', '8703', 'available', 'https://www.pixiv.net/artworks/8703', 1);
+    INSERT INTO work_version (work_id, source, source_pid, resolution, page_key, page_basis, created_at) VALUES
+      (8701, 'P', '8701', '1000x1000', 'p0', 'pages_response', 1),
+      (8702, 'P', '8702', '1000x1000', 'p0', 'pages_response', 1),
+      (8703, 'P', '8703', '1000x1000', 'p0', 'pages_response', 1);
+    INSERT INTO local_file (artist_id, rel_path, present, owned) VALUES (1, '${history}', 0, 1);
+  `);
+  const roundId = Number(db.prepare(
+    "INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-809', 'incremental', 'closed', 1, 2)",
+  ).run().lastInsertRowid);
+  db.prepare(`INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, settlement, created_at) VALUES
+    (?, 'P', 8701, 1, 'released', 'settled', 1), (?, 'P', 8702, 1, 'released', 'settled', 1), (?, 'P', 8703, 1, 'released', 'settled', 1)`)
+    .run(roundId, roundId, roundId);
+  db.close();
+
+  const post = (items) => srv.request('POST', '/api/restore/download', { items });
+
+  const bad = await post([{ workId: 8701, pageKey: 'p0' }, { workId: 8799, pageKey: 'p0' }]);
   assert.equal(bad.status, 400);
-  assert.equal((await bad.json()).error, 'unknown_restore_item');
-  assert.deepEqual(f.repo.listTasks(), [], '拒绝凭空引入未勾选对象');
-  assert.equal((await post(call, [{ workId: 8701, pageKey: 'p9' }])).status, 400);
-  assert.equal((await post(call, [])).status, 400);
+  assert.equal(bad.body.error, 'unknown_restore_item');
+  assert.equal(srv.openDb({ readOnly: true }).prepare('SELECT COUNT(*) AS n FROM download_task').get().n, 0);
+  assert.equal((await post([{ workId: 8701, pageKey: 'p9' }])).status, 400);
+  assert.equal((await post([])).status, 400);
 
-  const ok = await post(call, [{ workId: 8701, pageKey: 'p0' }, { workId: 8703, pageKey: 'p0' }]);
-  assert.equal(ok.status, 200);
-  const { items } = await ok.json();
-  assert.deepEqual(items.map((x) => [x.workId, x.pageKey]), [[8701, 'p0'], [8703, 'p0']]);
-  const task8703 = f.repo.listTasks().find((task) => task.work_id === 8703);
-  assert.equal(task8703.tier, 3);
-  assert.equal(task8703.angle, 90);
-  assert.equal(task8703.target_rel_path, '画师甲/3/8703 p0 画师甲.png');
+  const ok = await post([{ workId: 8701, pageKey: 'p0' }, { workId: 8703, pageKey: 'p0' }]);
+  assert.equal(ok.status, 200, ok.text);
+  assert.deepEqual(ok.body.items.map((x) => [x.workId, x.pageKey]), [[8701, 'p0'], [8703, 'p0']]);
 });

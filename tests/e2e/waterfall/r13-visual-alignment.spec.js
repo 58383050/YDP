@@ -1,12 +1,13 @@
 import sharp from 'sharp';
-import { createServer } from 'node:http';
-import { listenFree } from '../../integration/_listen.js';
-import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
-import { createMoebooruClient } from '../../../src/server/platform/adapters/yandere.js';
-import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
-import { createVisitAdmission } from '../../../src/server/platform/works/metadata.js';
 import { test, expect, shot } from '../fixtures/proof.js';
 import { PNG_2PX, seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
+
+function upsertMeta(db, { workId, source, tags, types }) {
+  db.prepare(
+    `INSERT INTO work_meta (work_id, tags_json, meta_source, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(work_id) DO UPDATE SET tags_json = excluded.tags_json, meta_source = excluded.meta_source, updated_at = excluded.updated_at`,
+  ).run(workId, JSON.stringify({ tags, types }), source, 1700000000000);
+}
 
 test('R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1440, height: 960 });
@@ -91,29 +92,15 @@ test('24 R-13 detail shows source, time, artist and vertical tags around the ima
   const env = await startWaterfallEnv();
   try {
     const { artistId, workIds } = await seedWaterfall(env, { count: 3, linkLocalVersions: true, localOwned: 0 });
-    const origin = createServer((req, res) => {
-      const query = new URL(req.url, 'http://localhost').searchParams;
-      const posts = [{
-        id: 100, tags: 'touhou hakurei_reimu artist_a circle_tag fault_tag scenery', width: 800, height: 600,
-      }];
-      res.setHeader('content-type', 'application/json');
-      res.end(JSON.stringify(query.get('api_version') === '2' && query.get('include_tags') === '1'
-        ? { posts, tags: {
-          touhou: 'copyright', hakurei_reimu: 'character', artist_a: 'artist',
-          circle_tag: 'circle', fault_tag: 'faults', scenery: 'general',
-        } }
-        : posts));
+    upsertMeta(env.db, {
+      workId: workIds[0],
+      source: 'Y',
+      tags: ['touhou', 'hakurei_reimu', 'artist_a', 'circle_tag', 'fault_tag', 'scenery'],
+      types: {
+        touhou: 'copyright', hakurei_reimu: 'character', artist_a: 'artist',
+        circle_tag: 'circle', fault_tag: 'faults', scenery: 'general',
+      },
     });
-    const port = await listenFree(origin);
-    try {
-      const client = createMoebooruClient({ origin: 'http://127.0.0.1:' + port });
-      const fetcher = createRecordFetcher({ clients: () => client });
-      const [record] = await fetcher.fetchAccountRecords('Y', 'artist_a');
-      const admission = createVisitAdmission(env.db).admitSourceRecord(record, { artistId });
-      expect(admission.workId).toBe(workIds[0]);
-    } finally {
-      await new Promise((resolve) => origin.close(resolve));
-    }
     env.identityRepo.setCurrentName(artistId, 'Selected artist', 'manual');
     const previewBytes = await sharp({
       create: { width: 880, height: 620, channels: 3, background: '#a9bac9' },
@@ -170,34 +157,22 @@ test('41/668 R-13 Danbooru detail colors original tags and keeps the existing so
   try {
     const artistId = env.seed.artist();
     const round = env.seed.round();
-    const post = {
-      id: 501,
-      tag_string: 'artist_a touhou hakurei_reimu scenery highres',
-      tag_string_artist: 'artist_a',
-      tag_string_copyright: 'touhou',
-      tag_string_character: 'hakurei_reimu',
-      tag_string_general: 'scenery',
-      tag_string_meta: 'highres',
-      image_width: 800,
-      image_height: 600,
-    };
-    const origin = createServer((req, res) => {
-      if (!req.url.startsWith('/posts.json?')) {
-        res.writeHead(404).end();
-        return;
-      }
-      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([post]));
+    const workId = env.seed.work({
+      source: 'D',
+      sourcePid: 501,
+      resolution: '800x600',
+      tags: {
+        tags: ['artist_a', 'touhou', 'hakurei_reimu', 'scenery', 'highres'],
+        types: {
+          artist_a: 'artist',
+          touhou: 'copyright',
+          hakurei_reimu: 'character',
+          scenery: 'general',
+          highres: 'meta',
+        },
+      },
     });
-    const port = await listenFree(origin);
-    let admission;
-    try {
-      const client = createDanbooruClient({ origin: 'http://127.0.0.1:' + port });
-      const fetcher = createRecordFetcher({ clients: () => client });
-      const [record] = await fetcher.fetchAccountRecords('D', 'artist_a');
-      admission = createVisitAdmission(env.db).admitSourceRecord(record, { artistId, now: 1700000000000 });
-    } finally {
-      await new Promise((resolve) => origin.close(resolve));
-    }
+    const admission = { workId };
     env.seed.release({ roundId: round.id, artistId, source: 'D', workId: admission.workId });
     env.seed.localFile({
       artistId, relPath: 'artistA/501.png', bytes: PNG_2PX, versionId: env.seed.versionIdOf(admission.workId),

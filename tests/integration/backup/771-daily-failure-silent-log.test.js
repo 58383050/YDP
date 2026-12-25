@@ -6,8 +6,8 @@ import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
 import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 
-test('771 daily 自动备份失败仅写日志，不抛异常、不推通知或打扰提示', (t) => {
-  const { dataDir, backupDir, db } = createBackupEnv(t);
+test('771 daily 自动备份失败仅写日志，不抛异常、不推通知或打扰提示', async (t) => {
+  const { dataDir, backupDir, db } = await createBackupEnv(t);
   seedManagedData(db);
 
   const logs = [];
@@ -41,8 +41,8 @@ test('771 daily 自动备份失败仅写日志，不抛异常、不推通知或�
   assert.equal(listBackups({ backupDir }).items.length, 0);
 });
 
-test('771 F13 log 自身抛错时仍隔离失败并正常调度后续退避重试', (t) => {
-  const { dataDir, backupDir, db } = createBackupEnv(t);
+test('771 F13 log 自身抛错时仍隔离失败并正常调度后续退避重试', async (t) => {
+  const { dataDir, backupDir, db } = await createBackupEnv(t);
   seedManagedData(db);
 
   let failuresRemaining = 2;

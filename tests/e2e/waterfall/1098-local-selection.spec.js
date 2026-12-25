@@ -1,43 +1,55 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
-import { startApp } from '../../integration/settings/_app-process.mjs';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { PNG_2PX } from '../fixtures/waterfall-env.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { contentKeyOfBytes } from '../../../src/server/library/content-key.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+
+const md5Hex = (bytes) => crypto.createHash('md5').update(bytes).digest('hex');
 
 test('1098 local selection displays a verified on-disk cover with no errors before similarity has a round', async ({ page }, testInfo) => {
-  let close;
+  const cleanups = [];
+  const t = { after: (fn) => cleanups.push(fn) };
   try {
-    const { db, baseUrl, request } = await startApp({ after: (cleanup) => { close = cleanup; } }, {
-      async prepare(libraryRoot) {
+    const server = await startServer(t, {
+      prefix: 'r275-local-sel-',
+      async prepare({ libraryRoot }) {
         const folder = path.join(libraryRoot, 'sample');
         await fs.mkdir(folder, { recursive: true });
         await fs.writeFile(path.join(folder, '123 sample.png'), PNG_2PX);
       },
     });
+    const { baseUrl, request } = server;
     expect((await request('POST', '/api/library/rescan')).status).toBe(200);
-    const identity = createIdentityRepository(db);
-    const library = createLibraryRepository(db);
-    const artistId = library.findFolderByRelPath('sample').artist_id;
+    const db = server.openDb();
+    const artistId = db.prepare(`SELECT artist_id FROM artist_folder WHERE rel_path = 'sample'`).get().artist_id;
     const empty = await request('GET', `/api/waterfall?artistId=${artistId}`);
     expect(empty.body.items).toEqual([]);
     const now = Date.now();
-    const workId = db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
-    db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Y', '123', 'available')").run(workId);
-    createVersions(db).insertVersion({
-      workId, source: 'Y', sourcePid: '123', resolution: '2x2', contentKey: contentKeyOfBytes(PNG_2PX), now,
-    });
-    const crawl = createCrawlRepository(db);
-    const round = crawl.createRound({ batchId: 'local-verified', kind: 'incremental', startedAt: now });
-    crawl.recordWork({ roundId: round.id, source: 'Y', workId, artistId, releaseState: 'released', now });
+    const contentKey = md5Hex(PNG_2PX);
+    const workId = Number(db.prepare(`INSERT INTO work (created_at) VALUES (?)`).run(now).lastInsertRowid);
+    db.prepare(`INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Y', '123', 'available')`).run(workId);
+    db.prepare(
+      `INSERT INTO work_version (work_id, source, source_pid, resolution, content_key, page_key, page_basis, created_at)
+       VALUES (?, 'Y', '123', '2x2', ?, NULL, NULL, ?)`,
+    ).run(workId, contentKey, now);
+    const roundId = Number(
+      db.prepare(`INSERT INTO crawl_round (batch_id, kind, status, started_at) VALUES ('local-verified', 'incremental', 'open', ?)`)
+        .run(now).lastInsertRowid,
+    );
+    db.prepare(
+      `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at)
+       VALUES (?, 'Y', ?, ?, 'released', ?)`,
+    ).run(roundId, workId, artistId, now);
     // A locally available file with no acquired-state fact stays visible in lenient mode.
     // The initial scan marked its imported original owned; the test fixture models local cover reuse independently.
-    library.upsertFile({ artistId, relPath: 'sample/123 sample.png', contentKey: contentKeyOfBytes(PNG_2PX) });
-    identity.setSelection(artistId, false);
+    db.prepare(
+      `INSERT INTO local_file (artist_id, rel_path, present, owned, content_key)
+       VALUES (?, 'sample/123 sample.png', 1, 0, ?)
+       ON CONFLICT(artist_id, rel_path) DO UPDATE SET present = 1, owned = 0, content_key = excluded.content_key`,
+    ).run(artistId, contentKey);
+    db.prepare(`DELETE FROM artist_selection WHERE artist_id = ?`).run(artistId);
+    db.close();
 
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
@@ -56,6 +68,6 @@ test('1098 local selection displays a verified on-disk cover with no errors befo
     expect(errors).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath('verified-local-cover.png') });
   } finally {
-    await close?.();
+    for (const fn of cleanups.reverse()) await fn();
   }
 });

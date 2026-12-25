@@ -1,21 +1,18 @@
-// seq 88 HTTP 入口：POST /api/sources/instances 是实例登记的唯用户面；
-// 本文件从 HTTP 侧回归 G 固定域拒绝、验收通过后的 active 回执与 GET /api/sources。
-import test from 'node:test';
+// seq 88 HTTP 入口：POST /api/sources/instances 是实例登记的唯一用户面；
+// 本文件经真实服务进程从 HTTP 侧回归 G 固定域拒绝、验收通过后的 active 回执与 GET /api/sources。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import sharp from 'sharp';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createAdapterRegistry } from '../../../src/server/platform/adapters/registry.js';
-import { createSourceRoutes } from '../../../src/server/platform/source-routes.js';
-import { createHandler } from '../../../src/server/http.js';
-import { listenFree } from '../_listen.js';
+import { createSharedServer, startMockHttp } from '../../helpers/server-contract.mjs';
 
 const PNG = await sharp({
   create: { width: 1700, height: 770, channels: 3, background: { r: 255, g: 255, b: 255 } },
 }).png().toBuffer();
 
+const getApp = createSharedServer(before, after, { prefix: 'r275-88-src-routes-' });
+
 async function startBooru(t) {
-  const server = http.createServer((req, res) => {
+  const mock = await startMockHttp(t, (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if (url.pathname === '/data/1.jpg') {
       res.writeHead(200, { 'Content-Type': 'image/png' }).end(PNG);
@@ -36,53 +33,33 @@ async function startBooru(t) {
     }
     res.writeHead(404).end();
   });
-  const port = await listenFree(server);
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  return `http://127.0.0.1:${port}`;
-}
-
-async function boot(t) {
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => db.close());
-  const registry = createAdapterRegistry(db);
-  const server = http.createServer(createHandler({
-    routes: createSourceRoutes({ registry }),
-    staticRoot: null,
-  }));
-  const port = await listenFree(server);
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  return { base: `http://127.0.0.1:${port}`, registry };
-}
-
-async function post(base, path, body) {
-  const res = await fetch(base + path, {
-    method: 'POST',
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return { status: res.status, body: await res.json() };
+  return mock.baseUrl;
 }
 
 test('88 HTTP POST /api/sources/instances 拒绝 G 改写固定目标域', async (t) => {
-  const { base, registry } = await boot(t);
+  const app = getApp();
   const origin = await startBooru(t);
-  const res = await post(base, '/api/sources/instances', { source: 'G', origin });
+  const dbBefore = app.openDb({ readOnly: true });
+  const beforeRow = dbBefore.prepare("SELECT * FROM source_adapter WHERE source = 'G'").get();
+  dbBefore.close();
+  const res = await app.request('POST', '/api/sources/instances', { source: 'G', origin });
   assert.equal(res.status, 400);
   assert.equal(res.body.error, 'fixed_source_origin');
-  assert.equal(registry.getState('G'), undefined);
+  const dbAfter = app.openDb({ readOnly: true });
+  assert.deepEqual(dbAfter.prepare("SELECT * FROM source_adapter WHERE source = 'G'").get(), beforeRow);
+  dbAfter.close();
 });
 
 test('88 HTTP POST /api/sources/instances 验收通过后回执 active 适配器', async (t) => {
-  const { base, registry } = await boot(t);
+  const app = getApp();
   const origin = await startBooru(t);
-  const res = await post(base, '/api/sources/instances', { source: 'X', origin });
+  const res = await app.request('POST', '/api/sources/instances', { source: 'X', origin });
   assert.equal(res.status, 200);
   assert.equal(res.body.passed, true);
   assert.deepEqual(res.body.adapter, { source: 'X', state: 'active', targetDomain: origin });
-  assert.equal(registry.getState('X').state, 'active');
-  const listed = await (await fetch(`${base}/api/sources`)).json();
-  assert.deepEqual(listed.sources.find((row) => row.source === 'X'), {
+  const listed = await app.request('GET', '/api/sources');
+  assert.equal(listed.status, 200);
+  assert.deepEqual(listed.body.sources.find((row) => row.source === 'X'), {
     source: 'X', state: 'active', targetDomain: origin,
   });
 });

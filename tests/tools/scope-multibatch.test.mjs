@@ -135,17 +135,25 @@ test('multibatch: 多批范围批准记录须与声明批次和真实 seq 关联
   const r2Path = 'artifacts/B02/refresh-account-uid/shared-login-change-declaration.md';
   const s1 = parseScope(readFileSync(`${ROOT}/${r1Path}`, 'utf8'));
   const s2 = parseScope(readFileSync(`${ROOT}/${r2Path}`, 'utf8'));
-  const approvals = [{ ...s1, record: r1Path }, { ...s2, record: r2Path }];
+  // 两条批准记录分别锚定 B10 与 B02，且各自的目标路径均落在声明批次 B10,B02 之外（routes.js 与 B05 路径），
+  // 确保两条跨批批准记录在多批范围下均实际触发核验，而不受黑盒测试移除内部导入后 login.js 归属收敛的影响。
+  const a1 = { ...s1, record: r1Path };
+  const a2 = { ...s2, MUTATE: [b05.file], record: r2Path };
+  const approvals = [a1, a2];
   const scope = {
     BATCH: 'B10,B02',
     SEQ: [...s1.SEQ, ...s2.SEQ],
-    MUTATE: [...s1.MUTATE, ...s2.MUTATE],
+    MUTATE: [...a1.MUTATE, ...a2.MUTATE],
   };
   const ok = judgeScope(scope, approvals);
   assert.deepEqual(ok.problems, []);
   assert.equal(ok.usedApprovals.length, 2);
   const missingSeq = judgeScope({ ...scope, SEQ: s2.SEQ }, approvals);
   assert.ok(missingSeq.problems.length > 0);
+  const missingSecondSeq = judgeScope({ ...scope, SEQ: s1.SEQ }, approvals);
+  assert.ok(missingSecondSeq.problems.length > 0);
   const undeclared = judgeScope({ ...scope, BATCH: 'B02' }, approvals);
   assert.ok(undeclared.problems.some((p) => /B10/.test(p)));
+  const undeclaredSecond = judgeScope({ ...scope, BATCH: 'B10' }, approvals);
+  assert.ok(undeclaredSecond.problems.some((p) => /B02/.test(p)));
 });

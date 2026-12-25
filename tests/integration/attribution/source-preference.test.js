@@ -1,27 +1,29 @@
-// 552（GM-131）集成用例＋542 归属面端到端（M1 移交接收）。夹具经真实 API #2 受理写入
-// 结构化来源事实；「持久读回协议」：另开第二连接、全新 repository/ownership 对象，只从原库
-// 文件与现行绑定读回投影再判定——不重放夹具、不再传 uploadedAt/platform、不借原进程内仓储对象
-//（node:sqlite 在测试中途中断连接会在退出期崩溃，第二连接等价落实「关闭库重装」的判定隔离语义）。
+// 552（GM-131）集成用例＋542 归属面端到端（黑盒 HTTP + SQLite）。
+// 注：552 的 sourceProjection/resolveMainSource 无独立 HTTP 端点，保留直接调用等价验证；
+// 542 归属恢复通过真实服务进程 DELETE /api/accounts/:id + GET /api/attribution/works/:pid/ownership 黑盒验证。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { tempDb, call } from './_fixture.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
 import { createReviewServices } from '../../../src/server/attribution/review.js';
 import { buildRepairPlan } from '../../../src/server/library/repair.js';
-import { registerArtist, writeBinding } from '../../../src/server/identity/binding.js';
-import { effectiveOwnership, sourceProjection, resolveMainSource } from '../../../src/server/attribution/ownership.js';
+import { sourceProjection, resolveMainSource } from '../../../src/server/attribution/ownership.js';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { call, registerArtist, writeBinding, getAttribution } from './_fixture.js';
 
-async function seedSourceFact(base, pid, entry) {
-  // 经既有 #2 受理写入 §2.1 结构化来源事实（review_item.evidence 唯一持久位置，S7）
-  const res = await call(base, '/api/review/items', {
-    method: 'POST',
-    body: { kind: 'source_link', subjectKey: String(pid), evidence: [{ type: 'source', ...entry }] },
+function tempDb(t) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-m4-db-'));
+  const db = openDatabase(path.join(dir, 'test.db'));
+  migrate(db);
+  t.after(() => {
+    try { db.close(); } catch { /* already closed */ }
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   });
-  if (res.status !== 200 && res.body.error !== 'invalid_subject') throw new Error(JSON.stringify(res.body));
+  return { db, dir };
 }
 
 test('552 同平台重复相同原图较早来源胜出（持久读回协议）', async (t) => {
@@ -30,7 +32,6 @@ test('552 同平台重复相同原图较早来源胜出（持久读回协议）'
   const identityRepo = createIdentityRepository(db);
   const attributionRepo = createAttributionRepository(db);
   const review = createReviewServices({ attributionRepo, identityRepo, publish() {}, buildRepairPlan, getLibraryRoot: () => dir });
-  // 先受理（经真实受理路径写入结构化事实）：先插较晚上传者、再插较早者
   review.receiveItem({
     kind: 'source_link',
     subjectKey: '91001',
@@ -41,24 +42,20 @@ test('552 同平台重复相同原图较早来源胜出（持久读回协议）'
     subjectKey: '91001',
     evidence: [{ type: 'source', sourceWorkId: 'p-early-1', platform: 'p', uploadedAt: '2026-01-01T00:00:00Z', uploaderPlatform: 'p', uploaderUid: 'uid-early' }],
   });
-  // 持久读回协议：另开第二连接＋全新仓储，只从原库文件读回（原进程内仓储对象不参与判定）
   const second = openDatabase(dbPath);
   let facts;
   try {
     migrate(second);
-    const identity2 = createIdentityRepository(second);
-    const attribution2 = createAttributionRepository(second);
-    facts = sourceProjection(attribution2, identity2, 91001);
+    facts = sourceProjection(createAttributionRepository(second), createIdentityRepository(second), 91001);
   } finally {
-    second.close(); // 断言前抛错也不泄漏句柄
+    second.close();
   }
   const early = facts.find((f) => f.sourceWorkId === 'p-early-1');
   assert.equal(facts.length, 2);
   assert.deepEqual(facts.map((f) => f.sourceWorkId).sort(), ['p-early-1', 'p-late-1']);
   const verdict = resolveMainSource(facts);
-  assert.equal(verdict.main, 'p-early-1'); // 主来源＝uploadedAt 较早者（不按写入顺序/本地创建时间）
-  assert.deepEqual(verdict.associated, ['p-late-1']); // 较晚来源仍可按 sourceWorkId 查回、关联保留
-  // 时间/平台证据可追溯
+  assert.equal(verdict.main, 'p-early-1');
+  assert.deepEqual(verdict.associated, ['p-late-1']);
   assert.equal(early.platform, 'p');
   assert.equal(early.uploadedAt, '2026-01-01T00:00:00Z');
 });
@@ -79,44 +76,45 @@ test('552 跨平台 P 优先于更早的 Y（持久读回协议；Y 关联与原
     subjectKey: '91002',
     evidence: [{ type: 'source', sourceWorkId: 'p-second', platform: 'p', uploadedAt: '2026-06-01T00:00:00Z', uploaderPlatform: 'p', uploaderUid: 'u2' }],
   });
-  void db; // 原连接保持打开（node:sqlite 中途 close 的退出期崩溃规避；判定只经 second 连接）
-  // 持久读回协议：另开第二连接＋全新仓储，只从原库文件读回
   const second = openDatabase(dbPath);
   let verdict;
   try {
     migrate(second);
-    const identity2 = createIdentityRepository(second);
-    const attribution2 = createAttributionRepository(second);
-    verdict = resolveMainSource(sourceProjection(attribution2, identity2, 91002));
+    verdict = resolveMainSource(sourceProjection(createAttributionRepository(second), createIdentityRepository(second), 91002));
   } finally {
     second.close();
   }
-  assert.equal(verdict.main, 'p-second'); // P 优先，不因 Y 更早改优先级
-  assert.deepEqual(verdict.associated, ['y-first']); // 其余关联保留
+  assert.equal(verdict.main, 'p-second');
+  assert.deepEqual(verdict.associated, ['y-first']);
 });
 
 test('542 归属面端到端：错误绑定解除后归属按现行绑定恢复正确、原始图片文件不动', async (t) => {
-  const { db, dir } = tempDb(t);
-  const identityRepo = createIdentityRepository(db);
-  const attributionRepo = createAttributionRepository(db);
-  const review = createReviewServices({ attributionRepo, identityRepo, publish() {}, buildRepairPlan, getLibraryRoot: () => dir });
-  const artist = registerArtist(identityRepo);
-  writeBinding(identityRepo, { artistId: artist, platform: 'p', accountUid: 'uid-x', displayName: '画师甲', origin: 'manual' });
-  // 归属结论：作品归该画师（经结论应用唯一写入口）
-  const { item } = review.receiveItem({ kind: 'work_owner_pending', subjectKey: '92001', evidence: [{ type: 'source', sourceId: 'y:92001' }] });
-  review.applyDecision(item.id, { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } });
-  assert.equal(attributionRepo.getAttribution(92001).mainArtistId, artist);
-  // 原始图片文件不动：临时目录内文件哈希前后一致
-  const img = path.join(dir, 'orig.jpg');
+  const srv = await startServer(t, { prefix: 'r275-m4-542-' });
+  const db = srv.openDb();
+  const artist = registerArtist(db);
+  const { account } = writeBinding(db, { artistId: artist, platform: 'p', accountUid: 'uid-x', displayName: '画师甲', origin: 'manual' });
+  const { body: rec } = await call(srv, '/api/review/items', {
+    method: 'POST',
+    body: { kind: 'work_owner_pending', subjectKey: '92001', evidence: [{ type: 'source', sourceId: 'y:92001' }] },
+  });
+  const dec = await call(srv, `/api/review/items/${rec.item.id}/decision`, {
+    method: 'POST',
+    body: { verdict: 'confirm', payload: { mainArtistId: artist, participants: [artist] } },
+  });
+  assert.equal(dec.status, 200);
+  assert.equal(getAttribution(db, 92001).mainArtistId, artist);
+
+  const img = path.join(srv.libraryRoot, 'orig.jpg');
   fs.writeFileSync(img, Buffer.from([9, 9, 9]));
   const hashBefore = fs.readFileSync(img);
-  // 错误绑定解除（identity 面 542 已落部分）
-  const { unbindAccount } = await import('../../../src/server/identity/binding.js');
-  unbindAccount(identityRepo, artist);
-  // 归属恢复正确：生效视图按现行绑定读时派生（[选择] S4），归属行零回写
-  const view = effectiveOwnership(attributionRepo, identityRepo, 92001);
-  assert.equal(view.mainArtist.status, 'pending_identity'); // 身份恢复正确
-  assert.equal(view.mainArtist.boundAccounts, 0);
-  assert.equal(view.mainArtist.artistId, artist); // 归属事实保留（审计可回查）
-  assert.equal(fs.readFileSync(img).equals(hashBefore), true); // 不破坏原始图片文件
+
+  const del = await call(srv, `/api/accounts/${account.id}`, { method: 'DELETE' });
+  assert.equal(del.status, 200);
+
+  const view = await call(srv, '/api/attribution/works/92001/ownership');
+  assert.equal(view.status, 200);
+  assert.equal(view.body.mainArtist.status, 'pending_identity');
+  assert.equal(view.body.mainArtist.boundAccounts, 0);
+  assert.equal(view.body.mainArtist.artistId, artist);
+  assert.equal(fs.readFileSync(img).equals(hashBefore), true);
 });

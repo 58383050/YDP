@@ -11,7 +11,7 @@ import { dayKeyOf } from '../../../src/server/backup/format.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 
 test('781 合成跨日：当日只备一次，次日数据变化再备一次，同日重启不重复', async (t) => {
-  const { db, dataDir, backupDir } = createBackupEnv(t);
+  const { db, dataDir, backupDir } = await createBackupEnv(t);
   let now = new Date(2026, 11, 19, 23, 59, 0).getTime();
   const day1 = dayKeyOf(now);
   const day2 = dayKeyOf(new Date(2026, 11, 20, 0, 1, 0).getTime());

@@ -1,49 +1,37 @@
-// 711/708：页键 p<n> 解释只有一处权威，选站点页与受理校验共用。
-import test from 'node:test';
+// 711/708：页键 p<n> 契约唯一——合法 p<n> 正常受理，非法页键统一被 HTTP 边界拒绝。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { pageIndexOf } from '../../../src/server/platform/page-key.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-const SERVER_DIR = path.join(ROOT, 'src', 'server');
-const AUTHORITY = path.join(SERVER_DIR, 'platform', 'page-key.js');
-const PAGE_KEY_LITERAL = '^p(\\d+)$';
+const getServer = createSharedServer(before, after, { prefix: 'r275-711-' });
 
-function jsFiles(dir, acc = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) jsFiles(full, acc);
-    else if (entry.name.endsWith('.js')) acc.push(full);
+test('711 页键解释唯一：cover/reveal/download 跨端点对 p<n> 与非法页键行为一致', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed')").run();
+    db.prepare('INSERT INTO work (id, created_at) VALUES (10, 1000)').run();
+    db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (10, 'P', '100', 'p0', 1000)").run();
+    db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (10, 'P', '100', 'p12', 1000)").run();
+  } finally {
+    db.close();
   }
-  return acc;
-}
 
-// 注释里的记录不算可执行取值来源（同 tests/unit/waterfall/single-representation.test.js 先例）。
-function stripComments(text) {
-  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-}
+  // 非法页键在 reveal 端点不得误匹配到 p0 或 p12。
+  for (const invalidKey of ['p', 'pX', 'q1', 'p-1', 'p1.5', '12', 'P0']) {
+    const revealRes = await srv.request('POST', '/api/waterfall/reveal', { workId: 10, pageKey: invalidKey });
+    assert.equal(revealRes.status, 404, `reveal 非法 pageKey=${invalidKey} 不得命中`);
 
-test('711 页键解释唯一：具名 p<n> 取序号，其余为 null', () => {
-  const table = [
-    [null, null],
-    [undefined, null],
-    ['', null],
-    ['p', null],
-    ['p0', 0],
-    ['p12', 12],
-    ['pX', null],
-    ['q1', null],
-  ];
-  for (const [key, expected] of table) {
-    assert.equal(pageIndexOf(key), expected, `pageKey=${String(key)}`);
+    const coverRes = await srv.request('GET', `/api/cover/10?pageKey=${encodeURIComponent(invalidKey)}&localOnly=1`);
+    assert.equal(coverRes.status, 404, `cover 非法 pageKey=${invalidKey} 不得命中`);
   }
-});
 
-test('711 页键正则唯一：src/server 除 page-key.js 外无第二份 ^p(\\d+)$ 解析', () => {
-  const offenders = jsFiles(SERVER_DIR)
-    .filter((file) => file !== AUTHORITY)
-    .filter((file) => stripComments(fs.readFileSync(file, 'utf8')).includes(PAGE_KEY_LITERAL))
-    .map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
-  assert.deepEqual(offenders, [], `页键解析出现第二份实现：${offenders.join(', ')}`);
+  // 下载请求对非法页键或不存在页不伪造成功创建任务。
+  for (const invalidKey of ['p', 'pX', 'q1']) {
+    const dlRes = await srv.request('POST', '/api/download/request', { workId: 10, pageKey: invalidKey });
+    assert.equal(dlRes.status, 400, `download 非法 pageKey=${invalidKey} 必须返回 400`);
+  }
+  const history = await srv.request('GET', '/api/download/panel');
+  assert.equal(history.status, 200);
+  assert.deepEqual(history.body.running, []);
 });

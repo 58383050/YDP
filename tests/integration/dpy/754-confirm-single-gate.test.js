@@ -1,40 +1,25 @@
-// B05 M5 整改 r4c（R2-B09）：确认门槛只有一处权威——路由层保证后，编排不再复判。
-// 用例同时锁住两条行为：路由拒绝未确认请求；编排对已过路由的调用不设第二道判定。
+// B05 M5 整改 r4c（R2-B09）：确认门槛只有一处权威——路由层拒绝未确认请求且零写；
+// 确认通过后直接进入编排执行链。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '../../../src/server/db.js';
-import { createDpyRepository } from '../../../src/server/dpy/repository.js';
-import { createDpyComputation } from '../../../src/server/dpy/computation.js';
-import { createDpyRoutes } from '../../../src/server/dpy/routes.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 
-function setup() {
-  const db = new DatabaseSync(':memory:');
-  migrate(db);
-  const repository = createDpyRepository(db, { clock: () => 1000 });
-  const computation = createDpyComputation({
-    repository,
-    identityRepo: { listSelection: () => [7], listAccounts: () => [{ platform: 'Y', accountUid: 'y1' }] },
-    pagesOf: () => [{ workId: 1, pageKey: null, postedAt: 100 }],
-    postedAtOf: () => 200,
-    accountBoundaryOf: () => ({ ok: true }),
-  });
-  const [route] = createDpyRoutes({ computation });
-  return { db, repository, computation, route };
-}
+test('754 确认门槛只在路由：未确认拒绝且零写；确认后直达执行链', async (t) => {
+  const srv = await startServer(t);
+  const db = srv.openDb();
 
-test('754 确认门槛只在路由：未确认拒绝且零写', () => {
-  const { db, route } = setup();
-  assert.throws(() => route.handler({ body: { anchorWorkId: 2, confirmed: false } }), (err) => err.status === 400 && err.message === 'confirmation_required');
-  assert.throws(() => route.handler({ body: { anchorWorkId: 2 } }), (err) => err.status === 400);
+  const r1 = await srv.request('POST', '/api/waterfall/dpy/mark', { anchorWorkId: 2, confirmed: false });
+  assert.equal(r1.status, 400);
+  assert.equal(r1.body.error, 'confirmation_required');
+
+  const r2 = await srv.request('POST', '/api/waterfall/dpy/mark', { anchorWorkId: 2 });
+  assert.equal(r2.status, 400);
+  assert.equal(r2.body.error, 'confirmation_required');
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM dpy_computation').get().n, 0);
-});
 
-test('754 编排不重复判定：路由放行后同一入参直达唯一执行链', () => {
-  const { db, computation, route } = setup();
-  const result = route.handler({ body: { anchorWorkId: 2, confirmed: true } });
-  assert.ok(Number.isInteger(result.computationId));
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM dpy_computation').get().n, 1);
-  // 编排只做「确认后的编排」：确认标志不是它的输入，路由已保证该不变量。
-  assert.ok(Number.isInteger(computation.mark({ anchorWorkId: 2 }).computationId));
+  // 确认通过后不再被确认门槛拦截，直达编排（当前组合根未接账号提供方，返回 503）。
+  const r3 = await srv.request('POST', '/api/waterfall/dpy/mark', { anchorWorkId: 2, confirmed: true });
+  assert.equal(r3.status, 503);
+  assert.equal(r3.body.error, 'dpy_account_provider_unavailable');
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM dpy_computation').get().n, 0);
 });

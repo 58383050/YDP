@@ -35,6 +35,13 @@ const readVersion = (arg) => {
   return root != null && Number(root.dataset.wfVersion) === arg.version;
 };
 
+// 避免 click() 滚动触发 NextPage 的 IntersectionObserver 抢先加载末页并卸载按钮。
+async function clickLoadMore(page) {
+  const more = page.getByTestId('waterfall-load-more');
+  await expect(more).toBeVisible();
+  await more.dispatchEvent('click');
+}
+
 test('118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）', async ({ page }) => {
   const multi = await startWaterfallEnv();
   try {
@@ -82,14 +89,14 @@ test('121 跳页失败保留旧页并给出原因（与刷新失败同一提示�
     const items = page.locator('[data-testid^="waterfall-item-"]');
     await expect(items).toHaveCount(40);
     await page.route('**/api/waterfall/page?*', (route) => route.fulfill({ status: 500, body: 'seek-down' }));
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     const notice = page.getByTestId('waterfall-refresh-error');
     await expect(notice).toBeVisible();
     await expect(notice).toContainText('HTTP 500');
     await expect(items).toHaveCount(40); // 旧页原样保留、可继续浏览
     await expect(page.getByTestId('waterfall-error')).toHaveCount(0); // 不是整页错误块
     await page.unroute('**/api/waterfall/page?*');
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     await expect(notice).toHaveCount(0); // 恢复后提示消失
     await expect(items).toHaveCount(45);
   } finally {
@@ -198,7 +205,7 @@ test('121/122 旧视图在途页不得回滚新筛选（G-CAND-122）', async ({
       await held;
       await route.fulfill({ response });
     });
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     await gotPage;
     const refresh = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
     await page.getByTestId('filter-mode').click();
@@ -231,7 +238,7 @@ test('121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）',
       await held;
       await route.fulfill({ status: 500, body: 'stale-seek' });
     });
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     await gotPage;
     const refresh = page.waitForResponse((r) => r.url().endsWith('/api/waterfall/refresh'));
     await page.getByTestId('filter-mode').click();
@@ -285,7 +292,7 @@ test('118/119 乱序刷新不得回滚视图，加载更多仍可用', async ({ 
     expect(await page.evaluate(readPaged, SELS)).toEqual({ version: fresh.version, page: 1, items: 40 });
     // 宽松筛选排除两张已取得作品。旧响应若回滚版本，加载更多会返回 409。
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     expect((await next).status()).toBe(200);
     await expect(page.getByTestId('waterfall-load-more')).toHaveCount(0);
     await expect.poll(() => page.evaluate(readPaged, SELS))
@@ -346,7 +353,7 @@ test('118/119 已销毁首屏实例的迟到响应不回写共享视图，加载
     expect(after).toEqual({ viewId: fresh.viewId, version: fresh.version, page: 1, items: 40 });
     // 共享视图未被旧文档覆盖：正常「加载更多」200，且取回的是新文档的末页（6 张→46）
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     expect((await next).status()).toBe(200);
     await expect(page.locator('[data-testid^="waterfall-item-"]')).toHaveCount(46);
   } finally {
@@ -371,8 +378,9 @@ test('118/119 两页签各自冻结分页：第二页签首次加载不使第一
     const two = await read(second);
     expect(two.viewId).not.toBe(one.viewId); // 两个文档各有自己的视图身份
     // 第一页签没有刷新、没有改筛选：分页仍对它的冻结快照有效
+    await page.bringToFront();
     const next = page.waitForResponse((r) => r.url().includes('/api/waterfall/page?'));
-    await page.getByTestId('waterfall-load-more').click();
+    await clickLoadMore(page);
     expect((await next).status()).toBe(200);
     await expect(items).toHaveCount(45);
     expect((await read(page)).page).toBe(2); // 页码与画面同源提交（G121）

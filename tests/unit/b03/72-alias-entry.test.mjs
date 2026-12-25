@@ -3,7 +3,7 @@
 // 不自动合并或拆分画师。本用例走真实 HTTP 入口（此前领域函数 falsifyAlias/restoreAlias 无入口）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionServerFixture, startServer, call } from '../../integration/attribution/_fixture.js';
+import { attributionServerFixture, startServer, call } from '../attribution/_fixture.js';
 import { applyArtistNames, hoverNames, renameArtist, searchArtists } from '../../../src/server/identity/names.js';
 import { loadB03Sfc } from './_sfc.mjs';
 import { byTestId } from './_sfc.mjs';

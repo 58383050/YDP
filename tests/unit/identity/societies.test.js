@@ -1,7 +1,7 @@
 // 472/476/477 社团语义单元用例（域可脱离 UI 测试，判据对原件：G-CAND-493/497/498）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from '../attribution/_fixture.js';
 import {
   createSociety,
   createRelation,

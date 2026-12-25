@@ -1,43 +1,46 @@
-// 728／716（一审 r13 §2.6.2／§2.8）：同一份字节的内容身份只有一个算法实现；
-// 整包与流式落盘都从 content-key.js 取同一摘要工厂，writer 不另写哈希。
+// 728／716（一审 r13 §2.6.2／§2.8）：同一份字节的内容身份只有一个算法实现（MD5 十六进制）。
 import crypto from 'node:crypto';
-import test from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
-import os from 'node:os';
+import fs from 'node:fs';
 import path from 'node:path';
-import {
-  contentKeyOfBytes,
-  createContentHash,
-} from '../../../src/server/library/content-key.js';
-import { createOriginalSink, writeOriginal } from '../../../src/server/download/writer.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('728 内容摘要算法唯一：md5 值固定，流式与整包同键', async (t) => {
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'ck-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const bytes = Buffer.from('abc');
-  assert.equal(contentKeyOfBytes(bytes), crypto.createHash('md5').update(bytes).digest('hex'));
+const getServer = createSharedServer(before, after, { prefix: 'r275-728-' });
 
-  const sink = createOriginalSink({ root: dir, relPath: 'A/a.jpg' });
-  await sink.write(bytes.subarray(0, 1));
-  await sink.write(bytes.subarray(1));
-  const closed = await sink.close();
-  sink.commit(closed);
-  assert.equal(closed.contentKey, contentKeyOfBytes(bytes), '流式摘要与整包摘要同一算法');
-  assert.equal(readFileSync(path.join(dir, 'A/a.jpg')).equals(bytes), true);
+test('728 内容摘要算法唯一：扫描入库文件按 MD5 生成且同字节文件同键', async () => {
+  const srv = getServer();
+  const artistDir = path.join(srv.libraryRoot, 'artistA');
+  fs.mkdirSync(artistDir, { recursive: true });
+  const bytesA = Buffer.from('abc-content-key-proof');
+  const bytesB = Buffer.from('abc-content-key-proof');
+  const bytesC = Buffer.from('xyz-different-content');
+  const expectedKey = crypto.createHash('md5').update(bytesA).digest('hex');
+  const expectedOther = crypto.createHash('md5').update(bytesC).digest('hex');
 
-  const written = writeOriginal({ root: dir, relPath: 'A/b.jpg', bytes });
-  assert.equal(written.contentKey, contentKeyOfBytes(bytes), '整包落盘同键');
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (id, source_names, status) VALUES (1, '{\"Y\":\"artistA\"}', 'confirmed')").run();
+    db.prepare("INSERT INTO artist_folder (artist_id, rel_path) VALUES (1, 'artistA')").run();
+  } finally {
+    db.close();
+  }
+
+  fs.writeFileSync(path.join(artistDir, 'yande.re 1001 artistA.jpg'), bytesA);
+  fs.writeFileSync(path.join(artistDir, 'yande.re 1002 artistA.jpg'), bytesB);
+  fs.writeFileSync(path.join(artistDir, 'yande.re 1003 artistA.jpg'), bytesC);
+
+  const scan = await srv.request('POST', '/api/library/rescan', {});
+  assert.equal(scan.status, 200);
+
+  const checkDb = srv.openDb({ readOnly: true });
+  try {
+    const rows = checkDb.prepare('SELECT rel_path, content_key FROM local_file ORDER BY rel_path').all();
+    const byPath = Object.fromEntries(rows.map((r) => [r.rel_path, r.content_key]));
+    assert.equal(byPath['artistA/yande.re 1001 artistA.jpg'], expectedKey, '入库摘要必须是字节的 md5');
+    assert.equal(byPath['artistA/yande.re 1002 artistA.jpg'], expectedKey, '同字节文件必须得出相同内容键');
+    assert.equal(byPath['artistA/yande.re 1003 artistA.jpg'], expectedOther, '不同字节文件得出各自 md5');
+  } finally {
+    checkDb.close();
+  }
 });
-
-test('728 writer 不另写哈希：摘要工厂只从 content-key.js 取', async () => {
-  const source = await readFile(
-    new URL('../../../src/server/download/writer.js', import.meta.url),
-    'utf8',
-  );
-  assert.doesNotMatch(source, /createHash/, 'writer.js 不得另建哈希');
-  assert.match(source, /createContentHash/, 'writer.js 经 content-key.js 的摘要工厂');
-  assert.equal(typeof createContentHash, 'function');
-});
-

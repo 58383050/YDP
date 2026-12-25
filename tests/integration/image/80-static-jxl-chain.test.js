@@ -1,8 +1,7 @@
 // B06 M5 seq 80 (G-CAND-86): 静态 JXL 全链（尺寸准入、原字节保存、高清预览、封面缩放与相似度）。
-import { test, afterEach } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -15,21 +14,19 @@ import {
 } from '../../../src/server/image/format.js';
 import { assertOriginalAdmission } from '../../../src/server/download/size-admission.js';
 import { writeOriginal } from '../../../src/server/download/writer.js';
-import { createHdFetcher } from '../../../src/server/preview/hd.js';
-import { createPreviewCache } from '../../../src/server/preview/cache.js';
-import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
-import { createCoverCache } from '../../../src/server/cover/cache.js';
-import { createCoverGenerator } from '../../../src/server/cover/generator.js';
-import { createHandler } from '../../../src/server/http.js';
 import { metricsOfPair, comparePair } from '../../../src/server/similarity/comparator.js';
-import { listenFree } from '../_listen.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { admitJxlDecoder } from '../../../src/server/image/jxl-decoder.js';
-import { jxlEncoderAvailable, makeNoise, makeRealJxl, makeGradientJxl } from './_jxl-fixture.js';
+import { jxlEncoderAvailable, makeRealJxl, makeGradientJxl } from './_jxl-fixture.js';
 
-const servers = [];
-afterEach(async () => {
-  await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
-});
+function seedLocalWork(db, artistId, roundId, pid, relPath) {
+  const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
+  db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Y', ?, 'available')").run(workId, String(pid));
+  const versionId = Number(db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, 'Y', ?, NULL, 1)").run(workId, String(pid)).lastInsertRowid);
+  db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Y', ?, ?, 'released', 1, 'settled', 2)").run(roundId, workId, artistId);
+  db.prepare('INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, ?, 1, 1, ?)').run(artistId, relPath, versionId);
+  return workId;
+}
 
 test('80 静态 JXL 全链：尺寸准入、原字节保存、高清预览、封面缩放与相似度（运行期 libjxl 适配）', async (t) => {
   const capability = await admitJxlDecoder();
@@ -59,47 +56,29 @@ test('80 静态 JXL 全链：尺寸准入、原字节保存、高清预览、封
   assert.equal(path.extname(written.fileRelPath), '.jxl');
   assert.deepEqual(fs.readFileSync(path.join(root, written.fileRelPath)), jxl);
 
-  // 高清预览：真实 HTTP 返回 200、image/jxl 与原字节。
-  const hd = createHdFetcher({
-    factsOf: (workId) => ({ workId, pageKey: null, relPath: null, versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async ({ tags }) => ({ ok: true, works: [{ fileUrl: `http://127.0.0.1:${upPort}/${tags.slice(3)}` }] }) }),
-    session: () => null,
-    readBytes: () => jxl,
-  });
-  const upstream = http.createServer((_req, res) => {
-    res.writeHead(200, { 'Content-Type': 'image/jxl' });
-    res.end(jxl);
-  });
-  const upPort = await listenFree(upstream);
-  servers.push(upstream);
-  const api = http.createServer(
-    createHandler({ routes: createPreviewRoutes({ cache: createPreviewCache({ fetchPreview: hd.fetchPreview }) }), staticRoot: null }),
-  );
-  const apiPort = await listenFree(api);
-  servers.push(api);
-  const hdRes = await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/1`);
+  // 高清预览与封面：经真实服务进程 HTTP 返回 200 image/jxl 原字节与保比例缩放 webp 封面。
+  const srv = await startServer(t, { prefix: 'r275-jxl-chain-' });
+  const artistDir = path.join(srv.libraryRoot, 'a');
+  fs.mkdirSync(artistDir, { recursive: true });
+  fs.writeFileSync(path.join(artistDir, '1.jxl'), jxl);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, 'a', 'current', 'manual')").run(artistId);
+  db.prepare("INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, 'a')").run(artistId);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-80-jxl', 'incremental', 'closed', 1, 2)").run().lastInsertRowid);
+  const workId = seedLocalWork(db, artistId, roundId, 8001, 'a/1.jxl');
+  db.close();
+
+  const hdRes = await srv.request('GET', `/api/preview/hd/${workId}`);
   assert.equal(hdRes.status, 200);
   assert.equal(hdRes.headers.get('content-type'), 'image/jxl');
-  assert.deepEqual(Buffer.from(await hdRes.arrayBuffer()), jxl);
+  assert.deepEqual(hdRes.buffer, jxl);
 
-  // 封面：本地 JXL 经同一解码适配缩放为 400px 宽 webp。
-  const coverDir = fs.mkdtempSync(path.join(os.tmpdir(), 'jxl-80-cover-'));
-  t.after(() => fs.rmSync(coverDir, { recursive: true, force: true }));
-  const generator = createCoverGenerator({
-    cache: createCoverCache({ dataDir: coverDir }),
-    factsOf: (workId) => ({ workId, artistId: 1, pageKey: null, relPath: '1.jxl', versions: [{ source: 'Y', sourcePid: '1', status: 'ok' }] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: () => jxl,
-    maxCoverPx: 400,
-  });
-  const cover = await generator.getCover({ workId: 1 });
-  assert.equal(cover.ok, true);
-  const meta = await sharp(cover.bytes).metadata();
-  assert.equal(meta.width, 400);
-  assert.equal(meta.height, 181);
+  const coverRes = await srv.request('GET', `/api/cover/${workId}`);
+  assert.equal(coverRes.status, 200);
+  const meta = await sharp(coverRes.buffer).metadata();
+  assert.equal(meta.width, 800);
+  assert.equal(meta.height, 362);
 
   // 相似度：同一 JXL 与自身判 match，不再因缺少解码器被排除（用低频结构图，避免 32px 指纹被高频噪声抹平）。
   const gradient = await makeGradientJxl(t, 256, 256, capability.command);
@@ -121,27 +100,27 @@ test('80 解码器存在时坏字节归入不可解码：完整图 200，截断�
     '已有解码器时坏字节不得伪装成 decoder_unavailable',
   );
 
-  const byWork = new Map([[1, jxl], [2, truncated]]);
-  const hd = createHdFetcher({
-    factsOf: (workId) => ({ workId, pageKey: null, relPath: String(workId), versions: [] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: (rel) => byWork.get(Number(rel)),
-  });
-  const api = http.createServer(
-    createHandler({ routes: createPreviewRoutes({ cache: createPreviewCache({ fetchPreview: hd.fetchPreview }) }), staticRoot: null }),
-  );
-  const apiPort = await listenFree(api);
-  servers.push(api);
+  const srv = await startServer(t, { prefix: 'r275-jxl-trunc-' });
+  const artistDir = path.join(srv.libraryRoot, 'a');
+  fs.mkdirSync(artistDir, { recursive: true });
+  fs.writeFileSync(path.join(artistDir, 'ok.jxl'), jxl);
+  fs.writeFileSync(path.join(artistDir, 'bad.jxl'), truncated);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, 'a', 'current', 'manual')").run(artistId);
+  db.prepare("INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, 'a')").run(artistId);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-80-trunc', 'incremental', 'closed', 1, 2)").run().lastInsertRowid);
+  const okWorkId = seedLocalWork(db, artistId, roundId, 8002, 'a/ok.jxl');
+  const badWorkId = seedLocalWork(db, artistId, roundId, 8003, 'a/bad.jxl');
+  db.close();
 
-  const complete = await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/1`);
+  const complete = await srv.request('GET', `/api/preview/hd/${okWorkId}`);
   assert.equal(complete.status, 200);
-  assert.deepEqual(Buffer.from(await complete.arrayBuffer()), jxl);
+  assert.deepEqual(complete.buffer, jxl);
 
-  const broken = await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/2`);
+  const broken = await srv.request('GET', `/api/preview/hd/${badWorkId}`);
   assert.equal(broken.status, 502, '有解码器时截断图不得走 200 成功路径');
-  assert.equal((await broken.json()).error, 'preview_fetch_failed');
+  assert.equal(broken.body.error, 'preview_fetch_failed');
 });
 
 test('80 解码器缺失时明确报 decoder_unavailable（PATH 受限子进程）', () => {

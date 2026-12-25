@@ -1,7 +1,18 @@
 import { test, expect } from '../fixtures/proof.js';
 import { seedWaterfall, startWaterfallEnv } from '../fixtures/waterfall-env.js';
-import { queueCandidate } from '../../../src/server/identity/binding.js';
-import { finishCandidateReview } from '../../../src/server/identity/candidate-review.js';
+
+function seedReadyCandidate(db, { artistId, platform, accountUid, displayName, evidence }) {
+  const candidateId = Number(
+    db.prepare(
+      `INSERT INTO binding_candidate (artist_id, platform, account_uid, display_name, evidence, status)
+       VALUES (?, ?, ?, ?, ?, 'pending')`,
+    ).run(artistId, platform, accountUid, displayName, JSON.stringify(evidence)).lastInsertRowid,
+  );
+  db.prepare(
+    `INSERT INTO identity_event (kind, subject, detail) VALUES ('binding_review_ready', ?, ?)`,
+  ).run(`binding_candidate:${candidateId}`, String(artistId));
+  return { candidateId };
+}
 
 test('654 真实身份事件同步其他画师，独占查看只加载一次目标瀑布流', async ({ page }) => {
   const env = await startWaterfallEnv({ identityEvents: true });
@@ -49,11 +60,10 @@ test('1046 A04 点击只读，确认失败不泄漏内部码，原候选可重�
     const { artistId } = await seedWaterfall(env, { count: 1 });
     const repo = env.identityRepo;
     repo.setCurrentName(artistId, '目标甲', 'manual');
-    const { candidateId } = queueCandidate(repo, {
+    const { candidateId } = seedReadyCandidate(env.db, {
       artistId, platform: 'P', accountUid: '9012', displayName: '甲',
       evidence: [{ kind: 'catalog_tag', tag: '甲' }],
     });
-    finishCandidateReview(repo, artistId);
     const endpoint = '/api/binding-candidates/' + candidateId + '/confirm';
     const decisions = [];
     page.on('request', req => {

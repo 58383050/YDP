@@ -9,8 +9,8 @@ import { createBackup } from '../../../src/server/backup/create.js';
 import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { MANAGED_TABLES, selectManagedRows, computeDataHashFromDb, hashManagedData } from '../../../src/server/backup/format.js';
 
-test('781 v1 整表 JSON 哈希与流式数据、文件摘要一致，保留调用方事务', context => {
-  const { db, backupDir } = createBackupEnv(context);
+test('781 v1 整表 JSON 哈希与流式数据、文件摘要一致，保留调用方事务', async (context) => {
+  const { db, backupDir } = await createBackupEnv(context);
   db.exec('BEGIN');
   seedManagedData(db, { suffix: '换行\n"🌟\\' });
   seedManagedData(db, { suffix: '二' });
@@ -30,8 +30,8 @@ test('781 v1 整表 JSON 哈希与流式数据、文件摘要一致，保留调�
   db.exec('ROLLBACK');
 });
 
-test('781 previousHash 与当前摘要相同：直接跳过，不新增文件、不残留 .part 临时件', context => {
-  const { db, backupDir } = createBackupEnv(context);
+test('781 previousHash 与当前摘要相同：直接跳过，不新增文件、不残留 .part 临时件', async (context) => {
+  const { db, backupDir } = await createBackupEnv(context);
   seedManagedData(db, { suffix: 'unchanged' });
   const first = createBackup({ db, backupDir, kind: 'daily', now: () => 1_700_000_000_000 });
   const before = fs.readdirSync(backupDir).sort();
@@ -45,7 +45,7 @@ test('781 previousHash 与当前摘要相同：直接跳过，不新增文件、
 });
 
 test('781 日备让出主线程后主库可写，跨批快照和哈希排除新提交', async context => {
-  const { db, backupDir, dataDir } = createBackupEnv(context);
+  const { db, backupDir, dataDir } = await createBackupEnv(context);
   db.exec(`WITH RECURSIVE numbers(num) AS (VALUES(1) UNION ALL SELECT num+1 FROM numbers WHERE num<5000)
     INSERT INTO work(created_at) SELECT num FROM numbers`);
   const before = computeDataHashFromDb(db);
@@ -74,7 +74,7 @@ test('781 日备让出主线程后主库可写，跨批快照和哈希排除新�
 });
 
 test('781 日备写入中停止释放快照、撤销临时文件，不占发布日', async context => {
-  const { db, backupDir, dataDir } = createBackupEnv(context);
+  const { db, backupDir, dataDir } = await createBackupEnv(context);
   db.exec(`WITH RECURSIVE numbers(num) AS (VALUES(1) UNION ALL SELECT num+1 FROM numbers WHERE num<5000)
     INSERT INTO work(created_at) SELECT num FROM numbers`);
   const copying = Promise.withResolvers();

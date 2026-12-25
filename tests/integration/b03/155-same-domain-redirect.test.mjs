@@ -1,59 +1,49 @@
 // 155（G-CAND-162）同一官方域名内确认原账号的合法跳转允许；跨域迁移保持不确定。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { m3Fixture, seedAccount, profileReply, call, fakePlatform } from '../account-health/_fixture.js';
+import {
+  startProbeEnv, createMockUpstream, seedAccount, actAccount, getRecord, patchPlan,
+  getFaultState, profileReply, waitUntil, DAY_MS,
+} from './_probe-fixture.mjs';
 
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-  });
-}
+test('155 同域合法跳转判成功，跨域跳转保持不确定不建故障', async (t) => {
+  const { srv, upstream } = await startProbeEnv(t);
+  const other = await createMockUpstream(t);
 
-async function disable(fx, accountId) {
-  await call(fx.api, `/api/accounts/${accountId}/action`, { method: 'POST', body: { action: 'disable' } });
-}
+  const sameDomain = await seedAccount(srv, { platform: 'p', accountUid: 'uid-same' });
+  const crossDomain = await seedAccount(srv, { platform: 'p', accountUid: 'uid-cross' });
+  await actAccount(srv, sameDomain.accountId, 'disable');
+  await actAccount(srv, crossDomain.accountId, 'disable');
 
-test('155 同域合法跳转判成功', async (t) => {
-  const fx = await m3Fixture(t);
-  const acc = await seedAccount(fx);
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  await disable(fx, acc.accountId);
-  fx.platform.set(acc.homepagePath, {
+  upstream.set(sameDomain.homepagePath, {
     status: 302,
-    redirectTo: `${fx.platform.baseUrl}${acc.homepagePath}/home`,
+    redirectTo: `${upstream.baseUrl}${sameDomain.homepagePath}/home`,
   });
-  fx.platform.set(`${acc.homepagePath}/home`, profileReply(acc.accountUid));
+  upstream.set(`${sameDomain.homepagePath}/home`, profileReply('uid-same'));
 
-  now.v = fx.START_MS + 30 * DAY_MS;
-  await health.runDueProbes();
-  assert.equal(health.repo.getRecord(acc.accountId).plan.lastVerdict, 'success');
-});
-
-test('155 跨域跳转保持不确定、不建故障', async (t) => {
-  const fx = await m3Fixture(t);
-  const acc = await seedAccount(fx);
-  const other = await fakePlatform(t);
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  await disable(fx, acc.accountId);
-  fx.platform.set(acc.homepagePath, {
+  upstream.set(crossDomain.homepagePath, {
     status: 302,
-    redirectTo: `${other.baseUrl}${acc.homepagePath}`,
+    redirectTo: `${other.baseUrl}${crossDomain.homepagePath}`,
   });
-  other.set(acc.homepagePath, profileReply(acc.accountUid));
+  other.set(crossDomain.homepagePath, profileReply('uid-cross'));
 
-  now.v = fx.START_MS + 30 * DAY_MS;
-  await health.runDueProbes();
-  const rec = health.repo.getRecord(acc.accountId);
-  assert.equal(rec.plan.lastVerdict, 'uncertain');
-  assert.equal(rec.state, 'disabled');
-  assert.equal(health.repo.getFaultState().faults.length, 0);
+  const db0 = srv.openDb();
+  const past = Date.now() - 1000;
+  for (const acc of [sameDomain, crossDomain]) {
+    patchPlan(db0, acc.accountId, { disabledAt: past - 30 * DAY_MS, anchorAt: past - 30 * DAY_MS, nextDueAt: past });
+  }
+
+  await srv.restart();
+  const db1 = srv.openDb();
+  await waitUntil(
+    () => getRecord(db1, sameDomain.accountId).plan.lastVerdict !== ''
+      && getRecord(db1, crossDomain.accountId).plan.lastVerdict !== '',
+    { message: '等待同域/跨域跳转探活结算' },
+  );
+
+  assert.equal(getRecord(db1, sameDomain.accountId).plan.lastVerdict, 'success');
+  const crossRec = getRecord(db1, crossDomain.accountId);
+  assert.equal(crossRec.plan.lastVerdict, 'uncertain');
+  assert.equal(crossRec.state, 'disabled');
+  assert.equal(getFaultState(db1).faults.length, 0);
 });

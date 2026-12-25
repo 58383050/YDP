@@ -1,30 +1,19 @@
-// seq 84 的设置路由面：经真实 HTTP 处理器与真实组合根进程。领域判法见 84-preference-package。
+// seq 84 的设置路由面：经真实服务进程 HTTP 端点与 SQLite 快照。领域判法见 84-preference-package。
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { test } from 'node:test';
-import { createHandler } from '../../../src/server/http.js';
-import { applyArtistNames } from '../../../src/server/identity/names.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createPriorityResolver } from '../../../src/server/platform/priority.js';
-import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
-import {
-  MANAGED_BACKUP_KEEP_DAILY,
-  WATERFALL_PREF_KEYS,
-  validatePrefValue,
-} from '../../../src/server/platform/ui-pref-catalog.js';
+import { after, before, beforeEach, test } from 'node:test';
 import { DEFAULT_BINDINGS } from '../../../src/web/shell/hotkeys.js';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { listenFree } from '../_listen.js';
-import { startApp } from './_app-process.mjs';
+import {
+  clearPrefs, restorePriorities, seedArtist, seedSource,
+  snapshotPrefsAndOrders, startApp,
+} from './_app-process.mjs';
 
 const BASE = '/api/settings/preference-package';
 const REORDERED = {
-  image: ['X', 'Y', 'P', 'D'],
-  name: ['Y', 'X', 'D', 'P'],
-  tag: ['Y', 'D', 'X', 'P'],
+  image: ['X', 'Y', 'P', 'D', 'G', 'R34'],
+  name: ['Y', 'X', 'D', 'P', 'G', 'R34'],
+  tag: ['Y', 'D', 'G', 'R34', 'X', 'P'],
 };
-
-// 每个可迁移键一个取值；键表新增键而此处与排除清单都没有交代时，往返用例会失败。
+// 每个可迁移键一个取值；覆盖全部 15 个可迁移键。
 const SAMPLES = {
   waterfall_theme: 'dark',
   waterfall_strict: 'strict',
@@ -46,102 +35,99 @@ const SAMPLES = {
   },
 };
 // 浏览位置属历史；备份保留份数直接决定清理哪些本机备份。
-const NOT_PORTABLE = ['waterfall_anchor', MANAGED_BACKUP_KEEP_DAILY];
+const NOT_PORTABLE = ['waterfall_anchor', 'managed_backup_keep_daily'];
+const PORTABLE = Object.keys(SAMPLES).sort();
 
-function environment(t) {
-  const env = createWaterfallEnv(t);
-  env.priority.registerNewSource('X');
-  env.db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-  return env;
-}
+let sourceApp;
+let targetApp;
+let initialOrders;
+const getSource = () => sourceApp;
+const getTarget = () => targetApp;
 
-async function serve(t, env) {
-  const server = createServer(createHandler({
-    routes: createSettingsRoutes({ priority: env.priority, db: env.db, prefs: env.prefs }),
-  }));
-  const port = await listenFree(server);
-  t.after(() => new Promise((resolve) => server.close(resolve)));
-  return async (method, path, body) => {
-    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    return { status: response.status, body: await response.json() };
-  };
-}
-
-function save(env, key, value) {
-  env.prefs.set(key, validatePrefValue(key, value));
-}
-
-const snapshot = (env) => ({
-  prefs: env.db.prepare('SELECT key, value FROM ui_pref ORDER BY key').all(),
-  orders: env.db.prepare('SELECT * FROM source_priority ORDER BY dimension, position').all(),
+before(async () => {
+  [sourceApp, targetApp] = await Promise.all([
+    startApp(null, { prefix: 'r275-84-http-src-' }),
+    startApp(null, { prefix: 'r275-84-http-dst-' }),
+  ]);
+  seedSource(sourceApp.db, 'X', { state: 'active' });
+  seedSource(targetApp.db, 'X', { state: 'active' });
+  initialOrders = snapshotPrefsAndOrders(sourceApp.db).orders;
 });
 
-test('84 HTTP 导出覆盖全部可迁移偏好键，值经预览与应用后逐字到达新环境', async (t) => {
-  const source = environment(t);
-  const target = environment(t);
-  for (const [key, value] of Object.entries(SAMPLES)) save(source, key, value);
-  save(source, 'waterfall_anchor', '123456');
-  save(source, MANAGED_BACKUP_KEEP_DAILY, 3);
-  const from = await serve(t, source);
-  const to = await serve(t, target);
+after(async () => {
+  await Promise.all([sourceApp?.cleanup(), targetApp?.cleanup()]);
+});
 
-  const exported = await from('GET', BASE);
+beforeEach(() => {
+  for (const app of [getSource(), getTarget()]) {
+    clearPrefs(app.db);
+    restorePriorities(app.db, initialOrders);
+  }
+});
+
+const prefOf = (db, key) => db.prepare('SELECT value FROM ui_pref WHERE key = ?').get(key)?.value ?? null;
+async function save(app, key, value) {
+  const res = await app.request('PUT', `/api/ui-prefs/${key}`, { value });
+  assert.equal(res.status, 200, key);
+}
+
+test('84 HTTP 导出覆盖全部可迁移偏好键，值经预览与应用后逐字到达新环境', async () => {
+  const source = getSource();
+  const target = getTarget();
+  for (const [key, value] of Object.entries(SAMPLES)) await save(source, key, value);
+  await save(source, 'waterfall_anchor', '123456');
+  await save(source, 'managed_backup_keep_daily', 3);
+
+  const exported = await source.request('GET', BASE);
   assert.equal(exported.status, 200);
-  const portable = WATERFALL_PREF_KEYS.filter((key) => !NOT_PORTABLE.includes(key)).sort();
-  assert.deepEqual(Object.keys(exported.body.preferences).sort(), portable);
+  assert.deepEqual(Object.keys(exported.body.preferences).sort(), PORTABLE);
   assert.deepEqual(exported.body.preferences, {
     ...SAMPLES,
     waterfall_resolution_filter: JSON.stringify(SAMPLES.waterfall_resolution_filter),
   });
 
-  assert.deepEqual(await to('POST', `${BASE}/preview`, exported.body), {
-    status: 200,
-    body: { conflicts: [], unsupported: [] },
-  });
-  const applied = await to('POST', `${BASE}/apply`, { package: exported.body });
+  const preview = await target.request('POST', `${BASE}/preview`, exported.body);
+  assert.equal(preview.status, 200);
+  assert.deepEqual(preview.body, { conflicts: [], unsupported: [] });
+
+  const applied = await target.request('POST', `${BASE}/apply`, { package: exported.body });
   assert.equal(applied.status, 200);
-  assert.deepEqual([...applied.body.applied].sort(), portable);
-  for (const key of portable) assert.equal(target.prefs.get(key), source.prefs.get(key), key);
-  for (const key of NOT_PORTABLE) assert.equal(target.prefs.get(key), null, key);
+  assert.deepEqual([...applied.body.applied].sort(), PORTABLE);
+  for (const key of PORTABLE) assert.equal(prefOf(target.db, key), prefOf(source.db, key), key);
+  for (const key of NOT_PORTABLE) assert.equal(prefOf(target.db, key), null, key);
 });
 
-test('84 HTTP 只导出用户设置过的项，未设置项不以缺省值冒充', async (t) => {
-  const env = environment(t);
-  save(env, 'waterfall_show_reso', true);
-  const request = await serve(t, env);
-  const { body } = await request('GET', BASE);
+test('84 HTTP 只导出用户设置过的项，未设置项不以缺省值冒充', async () => {
+  const source = getSource();
+  await save(source, 'waterfall_show_reso', true);
+  const { body } = await source.request('GET', BASE);
   assert.deepEqual(body.preferences, { waterfall_show_reso: true });
 });
 
-test('84 HTTP 冲突逐项反馈，只覆盖明确选择的项', async (t) => {
-  const source = environment(t);
-  const target = environment(t);
-  save(source, 'waterfall_columns', 6);
-  save(source, 'waterfall_theme', 'dark');
-  source.priority.reorderAll(REORDERED);
-  save(target, 'waterfall_columns', 4);
-  const from = await serve(t, source);
-  const to = await serve(t, target);
-  const pack = (await from('GET', BASE)).body;
-  const before = snapshot(target);
+test('84 HTTP 冲突逐项反馈，只覆盖明确选择的项', async () => {
+  const source = getSource();
+  const target = getTarget();
+  await save(source, 'waterfall_columns', 6);
+  await save(source, 'waterfall_theme', 'dark');
+  assert.equal((await source.request('PUT', '/api/settings/source-priorities', REORDERED)).status, 200);
+  await save(target, 'waterfall_columns', 4);
 
-  const preview = await to('POST', `${BASE}/preview`, pack);
+  const pack = (await source.request('GET', BASE)).body;
+  const beforeSnap = snapshotPrefsAndOrders(target.db);
+
+  const preview = await target.request('POST', `${BASE}/preview`, pack);
   assert.deepEqual(preview.body, { conflicts: ['waterfall_columns', 'sourcePriorities'], unsupported: [] });
-  assert.deepEqual(snapshot(target), before);
+  assert.deepEqual(snapshotPrefsAndOrders(target.db), beforeSnap);
 
-  const kept = await to('POST', `${BASE}/apply`, { package: pack });
+  const kept = await target.request('POST', `${BASE}/apply`, { package: pack });
   assert.deepEqual(kept.body, {
     applied: ['waterfall_theme'],
     conflicts: ['waterfall_columns', 'sourcePriorities'],
     unsupported: [],
   });
-  assert.equal(target.prefs.get('waterfall_columns'), '4');
+  assert.equal(prefOf(target.db, 'waterfall_columns'), '4');
 
-  const chosen = await to('POST', `${BASE}/apply`, {
+  const chosen = await target.request('POST', `${BASE}/apply`, {
     package: pack,
     overwrite: ['waterfall_columns', 'sourcePriorities'],
   });
@@ -150,40 +136,39 @@ test('84 HTTP 冲突逐项反馈，只覆盖明确选择的项', async (t) => {
     conflicts: [],
     unsupported: [],
   });
-  assert.equal(target.prefs.get('waterfall_columns'), '6');
-  assert.deepEqual(target.priority.orderFor('image'), REORDERED.image);
+  assert.equal(prefOf(target.db, 'waterfall_columns'), '6');
+  assert.deepEqual((await target.request('GET', '/api/settings/source-priorities')).body.image, REORDERED.image);
 });
 
 test('84 HTTP 两端来源集合不同时来源排序列为不支持，其余偏好照常应用', async (t) => {
-  const source = environment(t);
-  const target = createWaterfallEnv(t);
-  source.priority.reorderAll(REORDERED);
-  save(source, 'waterfall_columns', 6);
-  const from = await serve(t, source);
-  const to = await serve(t, target);
-  const pack = (await from('GET', BASE)).body;
-  const orders = snapshot(target).orders;
+  const source = getSource();
+  const bareTarget = await startApp(t, { prefix: 'r275-84-bare-' });
+  assert.equal((await source.request('PUT', '/api/settings/source-priorities', REORDERED)).status, 200);
+  await save(source, 'waterfall_columns', 6);
+  const pack = (await source.request('GET', BASE)).body;
+  const orders = snapshotPrefsAndOrders(bareTarget.db).orders;
 
-  const preview = await to('POST', `${BASE}/preview`, pack);
+  const preview = await bareTarget.request('POST', `${BASE}/preview`, pack);
   assert.deepEqual(preview.body, { conflicts: [], unsupported: ['sourcePriorities'] });
-  const applied = await to('POST', `${BASE}/apply`, { package: pack, overwrite: ['sourcePriorities'] });
+  const applied = await bareTarget.request('POST', `${BASE}/apply`, {
+    package: pack,
+    overwrite: ['sourcePriorities'],
+  });
   assert.deepEqual(applied.body, {
     applied: ['waterfall_columns'],
     conflicts: [],
     unsupported: ['sourcePriorities'],
   });
-  assert.deepEqual(snapshot(target).orders, orders);
+  assert.deepEqual(snapshotPrefsAndOrders(bareTarget.db).orders, orders);
 });
 
-test('84 HTTP 不兼容的包、非法值、非法排序与非法选择清单返回 400 且零写入', async (t) => {
-  const source = environment(t);
-  const target = environment(t);
-  save(source, 'waterfall_theme', 'dark');
-  save(source, 'waterfall_preload_num', 3);
-  const from = await serve(t, source);
-  const to = await serve(t, target);
-  const pack = (await from('GET', BASE)).body;
-  const before = snapshot(target);
+test('84 HTTP 不兼容的包、非法值、非法排序与非法选择清单返回 400 且零写入', async () => {
+  const source = getSource();
+  const target = getTarget();
+  await save(source, 'waterfall_theme', 'dark');
+  await save(source, 'waterfall_preload_num', 3);
+  const pack = (await source.request('GET', BASE)).body;
+  const beforeSnap = snapshotPrefsAndOrders(target.db);
 
   const rejected = [
     {},
@@ -192,51 +177,51 @@ test('84 HTTP 不兼容的包、非法值、非法排序与非法选择清单返
     { ...pack, preferences: 'waterfall_theme' },
     { ...pack, preferences: { ...pack.preferences, waterfall_preload_num: 99 } },
     { ...pack, sourcePriorities: null },
-    { ...pack, sourcePriorities: { ...pack.sourcePriorities, tag: ['P', 'Y', 'D', 'X'] } },
+    { ...pack, sourcePriorities: { ...pack.sourcePriorities, tag: ['P', 'Y', 'D', 'G', 'R34', 'X'] } },
   ];
   for (const bad of rejected) {
-    assert.equal((await to('POST', `${BASE}/preview`, bad)).status, 400, JSON.stringify(bad));
-    assert.equal((await to('POST', `${BASE}/apply`, { package: bad })).status, 400, JSON.stringify(bad));
-    assert.deepEqual(snapshot(target), before);
+    assert.equal((await target.request('POST', `${BASE}/preview`, bad)).status, 400, JSON.stringify(bad));
+    assert.equal((await target.request('POST', `${BASE}/apply`, { package: bad })).status, 400, JSON.stringify(bad));
+    assert.deepEqual(snapshotPrefsAndOrders(target.db), beforeSnap);
   }
-  const badChoice = await to('POST', `${BASE}/apply`, { package: pack, overwrite: 'waterfall_theme' });
+  const badChoice = await target.request('POST', `${BASE}/apply`, { package: pack, overwrite: 'waterfall_theme' });
   assert.equal(badChoice.status, 400);
-  for (const path of [`${BASE}/preview`, `${BASE}/apply`]) {
-    assert.equal((await to('POST', path)).status, 400, path);
+  for (const urlPath of [`${BASE}/preview`, `${BASE}/apply`]) {
+    assert.equal((await target.request('POST', urlPath)).status, 400, urlPath);
   }
-  assert.deepEqual(snapshot(target), before);
+  assert.deepEqual(snapshotPrefsAndOrders(target.db), beforeSnap);
 });
 
-test('84 HTTP 应用中途写入失败时整次回滚', async (t) => {
-  const source = environment(t);
-  const target = environment(t);
-  save(source, 'waterfall_theme', 'dark');
-  save(source, 'waterfall_preload_num', 3);
-  const from = await serve(t, source);
-  const to = await serve(t, target);
-  const pack = (await from('GET', BASE)).body;
-  const before = snapshot(target);
+test('84 HTTP 应用中途写入失败时整次回滚', async () => {
+  const source = getSource();
+  const target = getTarget();
+  await save(source, 'waterfall_theme', 'dark');
+  await save(source, 'waterfall_preload_num', 3);
+  const pack = (await source.request('GET', BASE)).body;
+  const beforeSnap = snapshotPrefsAndOrders(target.db);
   // 主题先写成功，预加载张数写入时失败。
   target.db.exec(`CREATE TRIGGER reject_preload BEFORE INSERT ON ui_pref
     WHEN NEW.key = 'waterfall_preload_num' BEGIN SELECT RAISE(ABORT, 'preload write failed'); END`);
-  const failed = await to('POST', `${BASE}/apply`, { package: pack });
-  assert.equal(failed.status, 500);
-  assert.deepEqual(snapshot(target), before);
+  try {
+    const failed = await target.request('POST', `${BASE}/apply`, { package: pack });
+    assert.equal(failed.status, 500);
+  } finally {
+    target.db.exec('DROP TRIGGER IF EXISTS reject_preload');
+  }
+  assert.deepEqual(snapshotPrefsAndOrders(target.db), beforeSnap);
 });
 
-test('84 组合根接线：运行中的应用可导出与应用偏好包，导入来源排序走既有名称重算', async (t) => {
-  const { db, request } = await startApp(t);
-  const repo = createIdentityRepository(db);
-  createPriorityResolver(db).registerNewSource('X');
-  db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-  const artistId = repo.createArtist({ status: 'confirmed' });
-  applyArtistNames(repo, artistId, { d: 'D-name' });
-  repo.setSourceName(artistId, 'X', 'X-name');
-  const nameOf = async () => (await request('GET', '/api/artist-panel')).body.artists
+test('84 组合根接线：运行中的应用可导出与应用偏好包，导入来源排序走既有名称重算', async () => {
+  const target = getTarget();
+  const artistId = seedArtist(target.db, {
+    currentName: 'D-name',
+    sourceNames: { d: 'D-name', x: 'X-name' },
+  });
+  const nameOf = async () => (await target.request('GET', '/api/artist-panel')).body.artists
     .find((row) => row.artistId === artistId).name;
   assert.equal(await nameOf(), 'D-name');
 
-  const exported = await request('GET', BASE);
+  const exported = await target.request('GET', BASE);
   assert.equal(exported.status, 200);
   assert.deepEqual(exported.body.preferences, {});
   const pack = {
@@ -244,9 +229,12 @@ test('84 组合根接线：运行中的应用可导出与应用偏好包，导�
     preferences: { waterfall_columns: 6 },
     sourcePriorities: { ...exported.body.sourcePriorities, name: ['X', 'Y', 'D', 'P', 'G', 'R34'] },
   };
-  const applied = await request('POST', `${BASE}/apply`, { package: pack, overwrite: ['sourcePriorities'] });
+  const applied = await target.request('POST', `${BASE}/apply`, {
+    package: pack,
+    overwrite: ['sourcePriorities'],
+  });
   assert.equal(applied.status, 200);
   assert.deepEqual(applied.body.applied, ['waterfall_columns', 'sourcePriorities']);
-  assert.equal((await request('GET', '/api/ui-prefs/waterfall_columns')).body.value, '6');
+  assert.equal((await target.request('GET', '/api/ui-prefs/waterfall_columns')).body.value, '6');
   assert.equal(await nameOf(), 'X-name');
 });

@@ -10,7 +10,7 @@ import { createBackupRoutes } from '../../../src/server/backup/routes.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 
 test('781 手动大库备份分步让出事件循环，完成前页面仍可响应且结果一致', async (t) => {
-  const { db, dataDir, backupDir } = createBackupEnv(t);
+  const { db, dataDir, backupDir } = await createBackupEnv(t);
   seedManagedData(db, { suffix: 'manual-stepwise' });
   db.exec(`WITH RECURSIVE numbers(n) AS (VALUES(1) UNION ALL SELECT n + 1 FROM numbers WHERE n < 3000)
     INSERT INTO local_file (artist_id, rel_path, present, owned)

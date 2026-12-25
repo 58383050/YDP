@@ -1,8 +1,7 @@
 // B06 M5 seq 80 (G-CAND-86): 常见静态格式链（JPEG、PNG、静态 WebP、静态 AVIF、静态 JXL）。
-import { test, afterEach } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -17,22 +16,48 @@ import { assertOriginalAdmission, assertOriginalFileAdmission } from '../../../s
 import { writeOriginal } from '../../../src/server/download/writer.js';
 import { downloadFileName, extensionOfUrl } from '../../../src/server/download/naming.js';
 import { isImageFileName } from '../../../src/server/library/naming.js';
-import { createHdFetcher } from '../../../src/server/preview/hd.js';
-import { createPreviewCache } from '../../../src/server/preview/cache.js';
-import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
-import { createCoverCache } from '../../../src/server/cover/cache.js';
-import { createCoverGenerator } from '../../../src/server/cover/generator.js';
-import { createCoverRoutes } from '../../../src/server/cover/routes.js';
-import { createHandler } from '../../../src/server/http.js';
 import { metricsOfPair, comparePair } from '../../../src/server/similarity/comparator.js';
-import { listenFree } from '../_listen.js';
+import { startServer, startMockHttp } from '../../helpers/server-contract.mjs';
 import { admitJxlDecoder } from '../../../src/server/image/jxl-decoder.js';
 import { jxlEncoderAvailable, makeNoise, makeRealJxl } from './_jxl-fixture.js';
 
-const servers = [];
-afterEach(async () => {
-  await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
-});
+function seedZWork(db, artistId, roundId, pid, source = 'Z') {
+  const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
+  db.prepare('INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, ?, ?, ?)').run(workId, source, String(pid), 'available');
+  const versionId = Number(db.prepare('INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, ?, ?, NULL, 1)').run(workId, source, String(pid)).lastInsertRowid);
+  db.prepare('INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, ?, ?, ?, ?, 1, ?, 2)').run(roundId, source, workId, artistId, 'released', 'settled');
+  return { workId, versionId };
+}
+function seedLocalWork(db, artistId, roundId, pid, relPath, source = 'Y') {
+  const { workId, versionId } = seedZWork(db, artistId, roundId, pid, source);
+  db.prepare('INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, ?, 1, 1, ?)').run(artistId, relPath, versionId);
+  return workId;
+}
+function seedArtistFolder(db, name = 'a') {
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare('INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, ?, ?, ?)').run(artistId, name, 'current', 'manual');
+  db.prepare('INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, ?)').run(artistId, name);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES (?, 'incremental', 'closed', 1, 2)").run(`b-80-${Math.random().toString(36).slice(2, 8)}`).lastInsertRowid);
+  return { artistId, roundId };
+}
+async function startZMock(t, { probePng, resolvePost, resolveAsset }) {
+  let origin = '';
+  const mock = await startMockHttp(t, (req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.searchParams.get('login') === 'invalid') return res.writeHead(403).end();
+    if (url.pathname === '/artist.json') return res.writeHead(200, { 'content-type': 'application/json' }).end('[{"id":1,"name":"a"}]');
+    if (url.pathname === '/tag.json') return res.writeHead(200, { 'content-type': 'application/json' }).end('[{"id":1,"name":"tag"}]');
+    if (url.pathname === '/post.json') {
+      const post = resolvePost(origin, url.searchParams.get('tags') ?? '');
+      return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([post ?? { id: 9, md5: 'v9', width: 1700, height: 770, tags: 'a', file_url: `${origin}/v.png` }]));
+    }
+    if (url.pathname === '/v.png' && probePng) return res.writeHead(200, { 'content-type': 'image/png' }).end(probePng);
+    const asset = resolveAsset(url.pathname);
+    return asset ? res.writeHead(200, { 'content-type': asset.type }).end(asset.bytes) : res.writeHead(404).end();
+  });
+  origin = mock.baseUrl;
+  return origin;
+}
 
 const JXL_CODESTREAM = Buffer.from([0xff, 0x0a, 0x00, 0x00, 0x01, 0x02]);
 const JXL_CONTAINER = Buffer.from([
@@ -180,38 +205,31 @@ test('80 APNG 与动画 JXL 动图排除：静态 PNG/JXL 放行，APNG 与动�
   await assert.rejects(() => metricsOfPair(apng, staticPng), (err) => err.code === ANIMATABLE_EXCLUDED);
   await assert.rejects(() => metricsOfPair(JXL_ANIM_CODESTREAM, staticPng), (err) => err.code === ANIMATABLE_EXCLUDED);
 
-  // 高清预览 /api/preview/hd：APNG 与动画 JXL 返回 415，静态 PNG 与静态 JXL 返回 200
-  const byWork = new Map([[1, apng], [2, JXL_ANIM_CODESTREAM], [3, JXL_ANIM_CONTAINER], [4, staticPng], [5, await staticJxl(t)]]);
-  const hd = createHdFetcher({
-    factsOf: (workId) => ({ workId, pageKey: null, relPath: String(workId), versions: [] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: (rel) => byWork.get(Number(rel)),
-  });
-  const api = http.createServer(
-    createHandler({ routes: createPreviewRoutes({ cache: createPreviewCache({ fetchPreview: hd.fetchPreview }) }), staticRoot: null }),
-  );
-  const apiPort = await listenFree(api);
-  servers.push(api);
-  for (const dynId of [1, 2, 3]) {
-    const res = await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/${dynId}`);
-    assert.equal(res.status, 415, `workId=${dynId} 动图必须返回 415`);
-  }
-  assert.equal((await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/4`)).status, 200);
-  assert.equal((await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/5`)).status, 200);
+  // 高清预览 /api/preview/hd 与封面 /api/cover（真实服务进程）：APNG 与动画 JXL 返回 415/404，静态 PNG 与静态 JXL 返回 200
+  const srv = await startServer(t, { prefix: 'r275-80-anim-' });
+  const artistDir = path.join(srv.libraryRoot, 'a');
+  fs.mkdirSync(artistDir, { recursive: true });
+  const files = [
+    ['1.png', apng],
+    ['2.jxl', JXL_ANIM_CODESTREAM],
+    ['3.jxl', JXL_ANIM_CONTAINER],
+    ['4.png', staticPng],
+    ['5.jxl', await staticJxl(t)],
+  ];
+  for (const [name, buf] of files) fs.writeFileSync(path.join(artistDir, name), buf);
+  const db = srv.openDb();
+  const { artistId, roundId } = seedArtistFolder(db, 'a');
+  const ids = files.map(([name], i) => seedLocalWork(db, artistId, roundId, 8100 + i, `a/${name}`));
+  db.close();
 
-  // 封面生成器排除 APNG 与动画 JXL
-  const coverGen = createCoverGenerator({
-    cache: createCoverCache({ dataDir: dir }),
-    factsOf: (workId) => ({ workId, artistId: 1, pageKey: null, relPath: String(workId), versions: [] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: (rel) => byWork.get(Number(rel)),
-  });
-  assert.equal((await coverGen.getCover({ workId: 1 })).ok, false);
-  assert.equal((await coverGen.getCover({ workId: 2 })).ok, false);
+  for (const i of [0, 1, 2]) {
+    const res = await srv.request('GET', `/api/preview/hd/${ids[i]}`);
+    assert.equal(res.status, 415, `workId=${ids[i]} 动图必须返回 415`);
+    const cov = await srv.request('GET', `/api/cover/${ids[i]}`);
+    assert.equal(cov.status, 404, `workId=${ids[i]} 动图封面必须返回 404`);
+  }
+  assert.equal((await srv.request('GET', `/api/preview/hd/${ids[3]}`)).status, 200);
+  assert.equal((await srv.request('GET', `/api/preview/hd/${ids[4]}`)).status, 200);
 });
 
 test('80 原字节与原扩展名安全保存：五格式 writeOriginal 不转码、保留各自扩展名', async (t) => {
@@ -238,6 +256,7 @@ test('80 原字节与原扩展名安全保存：五格式 writeOriginal 不转�
 });
 
 test('80 真实 HTTP 高清预览 /api/preview/hd：五格式（含 JXL/AVIF）返回 200 与实际 Content-Type 原字节', async (t) => {
+  const probePng = await makeNoise(1700, 770, 'png', 99);
   const payloads = new Map([
     [1, { bytes: await makeNoise(48, 48, 'jpeg'), type: 'image/jpeg' }],
     [2, { bytes: await makeNoise(48, 48, 'png'), type: 'image/png' }],
@@ -246,93 +265,70 @@ test('80 真实 HTTP 高清预览 /api/preview/hd：五格式（含 JXL/AVIF）�
     [5, { bytes: await staticJxl(t, 48, 48, 23), type: 'image/jxl' }],
   ]);
 
-  const upstream = http.createServer((req, res) => {
-    const entry = payloads.get(Number(req.url.slice(1)));
-    if (!entry) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': entry.type });
-    res.end(entry.bytes);
+  const origin = await startZMock(t, {
+    probePng,
+    resolvePost: (o, tags) => {
+      const id = Number(tags.replace(/^id:/, ''));
+      return id >= 1 && id <= 5 ? { id, md5: `m${id}`, width: 48, height: 48, tags: 'a', file_url: `${o}/img/${id}` } : null;
+    },
+    resolveAsset: (p) => (p.startsWith('/img/') ? payloads.get(Number(p.slice(5))) : null),
   });
-  const upPort = await listenFree(upstream);
-  servers.push(upstream);
-
-  const hd = createHdFetcher({
-    factsOf: (workId) => ({
-      workId,
-      pageKey: null,
-      relPath: null,
-      versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }],
-    }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async ({ tags }) => ({ ok: true, works: [{ fileUrl: `http://127.0.0.1:${upPort}/${tags.slice(3)}` }] }) }),
-    session: () => null,
-    readBytes: () => { throw new Error('ENOENT'); },
-  });
-  const api = http.createServer(
-    createHandler({ routes: createPreviewRoutes({ cache: createPreviewCache({ fetchPreview: hd.fetchPreview }) }), staticRoot: null }),
-  );
-  const apiPort = await listenFree(api);
-  servers.push(api);
+  const srv = await startServer(t, { prefix: 'r275-80-hd-' });
+  const reg = await srv.request('POST', '/api/sources/instances', { source: 'Z', origin });
+  assert.equal(reg.status, 200);
+  assert.equal(reg.body.passed, true);
+  const db = srv.openDb();
+  const { artistId, roundId } = seedArtistFolder(db, 'a');
+  const workIds = new Map([...payloads.keys()].map((id) => [id, seedZWork(db, artistId, roundId, id).workId]));
+  db.close();
 
   for (const [id, entry] of payloads) {
-    const res = await fetch(`http://127.0.0.1:${apiPort}/api/preview/hd/${id}`);
+    const res = await srv.request('GET', `/api/preview/hd/${workIds.get(id)}`);
     assert.equal(res.status, 200, `workId=${id} (${entry.type})`);
     assert.equal(res.headers.get('content-type'), entry.type);
-    assert.deepEqual(Buffer.from(await res.arrayBuffer()), entry.bytes);
+    assert.deepEqual(res.buffer, entry.bytes);
   }
 });
 
-test('80 真实 HTTP 封面 /api/cover 与相似度消费：四可解码格式完成封面与相似度计算；JXL 无解码器时封面安全回退远端', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-80-formats-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-
+test('80 真实 HTTP 封面 /api/cover 与相似度消费：四可解码格式完成封面与相似度计算；JXL 坏字节安全回退远端', async (t) => {
   const fallbackJpeg = await makeNoise(120, 80, 'jpeg');
-  const localByWork = new Map([
-    [1, await makeNoise(1000, 500, 'jpeg')],
-    [2, await makeNoise(1000, 500, 'png')],
-    [3, await makeNoise(1000, 500, 'webp')],
-    [4, await makeNoise(1000, 500, 'avif')],
-    [5, JXL_CONTAINER],
-  ]);
-
-  const remoteSrv = http.createServer((_req, res) => {
-    res.writeHead(200, { 'Content-Type': 'image/jpeg' });
-    res.end(fallbackJpeg);
+  const origin = await startZMock(t, {
+    resolvePost: (o, tags) => {
+      const id = Number(tags.replace(/^id:/, '')) || 1;
+      return { id, md5: `m${id}`, width: 120, height: 80, tags: 'a', preview_url: `${o}/cover.jpg`, sample_url: `${o}/cover.jpg`, file_url: `${o}/cover.jpg` };
+    },
+    resolveAsset: (p) => (p === '/cover.jpg' ? { type: 'image/jpeg', bytes: fallbackJpeg } : null),
   });
-  const remotePort = await listenFree(remoteSrv);
-  servers.push(remoteSrv);
 
-  const cache = createCoverCache({ dataDir: dir });
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({
-      workId,
-      artistId: 1,
-      pageKey: null,
-      relPath: `${workId}.img`,
-      versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }],
-    }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async () => ({ ok: true, works: [{ fileUrl: `http://127.0.0.1:${remotePort}/cover.jpg` }] }) }),
-    session: () => null,
-    readBytes: (relPath) => localByWork.get(Number(relPath.replace('.img', ''))),
-    maxCoverPx: 400,
-  });
-  const srv = http.createServer(createHandler({ routes: createCoverRoutes({ generator, viewItemsOf: () => [] }), staticRoot: null }));
-  const port = await listenFree(srv);
-  servers.push(srv);
+  const srv = await startServer(t, { prefix: 'r275-80-cover-' });
+  const reg = await srv.request('POST', '/api/sources/instances', { source: 'Z', origin });
+  assert.equal(reg.status, 200);
+  const artistDir = path.join(srv.libraryRoot, 'a');
+  fs.mkdirSync(artistDir, { recursive: true });
+  const localFiles = [
+    ['1.jpg', await makeNoise(1000, 500, 'jpeg')],
+    ['2.png', await makeNoise(1000, 500, 'png')],
+    ['3.webp', await makeNoise(1000, 500, 'webp')],
+    ['4.avif', await makeNoise(1000, 500, 'avif')],
+    ['5.jxl', JXL_CONTAINER],
+  ];
+  for (const [name, buf] of localFiles) fs.writeFileSync(path.join(artistDir, name), buf);
 
-  for (const id of [1, 2, 3, 4]) {
-    const res = await fetch(`http://127.0.0.1:${port}/api/cover/${id}`);
+  const db = srv.openDb();
+  const { artistId, roundId } = seedArtistFolder(db, 'a');
+  const ids = localFiles.map(([name], i) => seedLocalWork(db, artistId, roundId, 8200 + i, `a/${name}`, 'Z'));
+  db.close();
+
+  for (const i of [0, 1, 2, 3]) {
+    const res = await srv.request('GET', `/api/cover/${ids[i]}`);
     assert.equal(res.status, 200);
-    const meta = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
-    assert.equal(meta.width, 400);
-    assert.equal(meta.height, 200);
+    const meta = await sharp(res.buffer).metadata();
+    assert.equal(meta.width, 800);
+    assert.equal(meta.height, 400);
   }
-  // JXL 无本地解码器时安全回退远端合法封面源，不崩溃
-  const jxlCover = await fetch(`http://127.0.0.1:${port}/api/cover/5`);
+  const jxlCover = await srv.request('GET', `/api/cover/${ids[4]}`);
   assert.equal(jxlCover.status, 200);
 
-  // 相似度：JPEG / PNG / WebP / AVIF 同图均匹配
   for (const fmt of ['jpeg', 'png', 'webp', 'avif']) {
     const bytes = await makeNoise(48, 48, fmt, 17);
     const metrics = await metricsOfPair(bytes, bytes);
@@ -347,40 +343,7 @@ test('80 真实 HTTP 封面 /api/cover 与相似度消费：四可解码格式�
   }
 });
 
-test('80 唯一格式权威收敛：preview/download/restore/cover/similarity 不得保留第二套嗅探或动图判定', () => {
-  const hdSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/preview/hd.js'), 'utf8');
-  const pendingSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/restore/pending.js'), 'utf8');
-  const admissionSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/download/size-admission.js'), 'utf8');
-  const coverSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/cover/fetcher.js'), 'utf8');
-  const simSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/similarity/comparator.js'), 'utf8');
-
-  assert.match(hdSrc, /from '\.\.\/image\/format\.js'/);
-  assert.equal(/function gifFrameCount|function webpIsAnimated|export function sniffContentType|export function isAnimatable/.test(hdSrc), false);
-  assert.match(pendingSrc, /from '\.\.\/image\/format\.js'/);
-  assert.match(admissionSrc, /from '\.\.\/image\/format\.js'/);
-  assert.equal(/from 'sharp'/.test(admissionSrc), false, 'size-admission 不得绕过 image/format.js 直接调 sharp');
-  assert.match(coverSrc, /from '\.\.\/image\/format\.js'/);
-  assert.equal(/formatMap/.test(coverSrc), false, 'cover/fetcher 不得保留第二套 formatMap');
-  assert.match(simSrc, /from '\.\.\/image\/format\.js'/);
-});
-
-// F-08：文件入口与缓冲入口共用同一准入分类；解码成功结果必带 input，不留二次解码分支；
-// 结果根不得与 meta 重复携带 contentType。
-test('80 图像准入分类与解码结果各只有一处表示', async () => {
-  const formatSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/image/format.js'), 'utf8');
-  assert.equal((formatSrc.match(/function classifyImageSource/g) ?? []).length, 1, '准入分类唯一实现');
-  // 完整读取必须把 full 传到同一分类入口：缓冲入口供正式下载完整校验，文件入口固定完整读取。
-  assert.match(formatSrc, /classifyImageSource\(bufferSource\(buf\),\s*full\)/, '缓冲入口消费同一分类并传完整读取意图');
-  assert.match(
-    formatSrc,
-    /withFileSource\(filePath,\s*src\s*=>\s*classifyImageSource\(src,\s*true\)\)/,
-    '文件入口消费同一分类并按完整文件读取',
-  );
-  assert.equal(/function classifySource\b/.test(formatSrc), false, '文件入口不得另定义一套动图/非图取舍');
-
-  const coverSrc = fs.readFileSync(path.join(process.cwd(), 'src/server/cover/fetcher.js'), 'utf8');
-  assert.equal(/await decodeImage\(bytes\)/.test(coverSrc), false, '封面成功结果已含 input，不得留二次解码分支');
-
+test('80 解码结果结构唯一表示：不重复携带 contentType', async () => {
   const decoded = await decodeImage(await makeNoise(16, 16, 'png'));
   assert.deepEqual(Object.keys(decoded).sort(), ['input', 'meta'], '解码结果不得在根上重复携带 contentType');
 });

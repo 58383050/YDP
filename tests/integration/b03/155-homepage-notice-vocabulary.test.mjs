@@ -1,32 +1,9 @@
-// 155（G-CAND-155/162—165，F-12）：已保存主页探活的页面告示判定。审核 r13 反例：接口请求
-// 告示（`Temporarily unavailable for API requests.`）说的是站点接口不可用，不得当作资料正文
-// 的接稿状态而误恢复；命名空白引用 `&Tab;`/`&NewLine;`/`&ThickSpace;` 与数值写法渲染相同。
-// 用户 2026-12-09 裁决：停用账号的定期探活中，页面只要出现维护/不可用提示一律判不确定
-//（不恢复），不再从这类提示里抠接稿例外——审核 r18 的两项反例（维护告示后续提到
-// `queued requests`、并列告知 `API, mobile, and browser requests` 暂不可用）都判不确定。
-// 账号本人作主语的句子（`I am currently unavailable for commissions`、
-// `My commission page is temporarily unavailable`）仍是资料内容，正常恢复。
-// 每例独立夹具：回环 HTTP、临时库、真实停用路由与 30 天推进；主页响应均为 HTTP 200。
+// 155（G-CAND-155/162—165，F-12）：已保存主页探活的页面告示判定（黑盒真实进程 + 批量回环上游 + 单次重启补检）。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { verifiedHomepageUrl } from '../../../src/server/identity/account-homepage.js';
-import { m3Fixture, seedAccount, call } from '../account-health/_fixture.js';
-
-const TITLE = '<title>db-3 - Danbooru</title>';
-
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-    homepageOf: (account) => verifiedHomepageUrl(account, fx.platform.baseUrl),
-  });
-}
+import {
+  startProbeEnv, seedAccount, actAccount, getRecord, patchPlan, waitUntil, DAY_MS,
+} from './_probe-fixture.mjs';
 
 test('155/F-12 维护/不可用提示一律不判恢复，账号本人的状态句仍可恢复', async (t) => {
   const cases = [
@@ -148,32 +125,46 @@ test('155/F-12 维护/不可用提示一律不判恢复，账号本人的状态�
       '<main><h1>db-3</h1><p>Artist profile. Uploads 42 · Comments 7</p></main>',
       'success'],
   ];
-  for (const [kind, content, expected] of cases) {
-    const fx = await m3Fixture(t);
-    const acc = await seedAccount(fx, { platform: 'd', accountUid: 'db-3' });
-    fx.db.prepare('UPDATE account SET binding_evidence = ? WHERE id = ?').run(
-      JSON.stringify([{ kind: 'homepage_link', url: `${fx.platform.baseUrl}/users/123` }]),
-      acc.accountId,
-    );
-    const now = { v: fx.START_MS };
-    const health = healthOver(fx, now);
-    const disabled = await call(fx.api, `/api/accounts/${acc.accountId}/action`, {
-      method: 'POST',
-      body: { action: 'disable' },
-    });
-    assert.equal(disabled.status, 200, kind);
 
-    fx.platform.set('/users/123', {
-      status: 200,
-      body: `<html><head>${TITLE}</head><body>${content}</body></html>`,
+  const { srv, upstream } = await startProbeEnv(t);
+  const seeded = [];
+  const past = Date.now() - 1000;
+  for (let i = 0; i < cases.length; i += 1) {
+    const [kind, content, expected] = cases[i];
+    const uid = `db-${1000 + i}`;
+    const savedPath = `/users/${1000 + i}`;
+    const acc = await seedAccount(srv, {
+      platform: 'd',
+      accountUid: uid,
+      bindingEvidence: [{ kind: 'homepage_link', url: `${upstream.baseUrl}${savedPath}` }],
     });
-    now.v = fx.START_MS + 30 * DAY_MS;
-    const traces = await health.runDueProbes();
-    assert.equal(traces.length, 1, kind);
-    assert.equal(fx.platform.requests.at(-1)?.path, '/users/123', `${kind}：探活请求落在已保存主页`);
-    assert.equal(traces[0].verdict, expected, kind);
-    const after = health.repo.getRecord(acc.accountId);
-    assert.equal(after.state, expected === 'success' ? 'active' : 'disabled', kind);
-    assert.equal(after.plan.nextDueAt === 0, expected === 'success', `${kind}：复检排程与判定一致`);
+    await actAccount(srv, acc.accountId, 'disable');
+    patchPlan(srv.openDb(), acc.accountId, {
+      disabledAt: past - 30 * DAY_MS,
+      anchorAt: past - 30 * DAY_MS,
+      nextDueAt: past,
+    });
+    upstream.set(savedPath, {
+      status: 200,
+      body: `<html><head><title>${uid} - Danbooru</title></head><body>${content.replaceAll('db-3', uid)}</body></html>`,
+    });
+    seeded.push({ kind, expected, savedPath, accountId: acc.accountId });
+  }
+  assert.equal(new Set(seeded.map((s) => s.accountId)).size, seeded.length, '每个样本必须拥有独立账号');
+
+  await srv.restart();
+  const db = srv.openDb();
+  await waitUntil(
+    () => seeded.every((item) => getRecord(db, item.accountId).plan.lastVerdict !== ''),
+    { timeoutMs: 12_000, message: '等待全部 36 例主页告示探活结算' },
+  );
+
+  const requestedPaths = new Set(upstream.requests.map((r) => r.path));
+  for (const item of seeded) {
+    assert.ok(requestedPaths.has(item.savedPath), `${item.kind}：探活请求落在已保存主页 ${item.savedPath}`);
+    const after = getRecord(db, item.accountId);
+    assert.equal(after.plan.lastVerdict, item.expected, item.kind);
+    assert.equal(after.state, item.expected === 'success' ? 'active' : 'disabled', item.kind);
+    assert.equal(after.plan.nextDueAt === 0, item.expected === 'success', `${item.kind}：复检排程与判定一致`);
   }
 });

@@ -2,7 +2,7 @@
 // 498 导入语义。判据对原件：G-CAND-513/515/516/519。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from './_fixture.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 import { KINDS, VERDICTS } from '../../../src/server/attribution/review.js';
 

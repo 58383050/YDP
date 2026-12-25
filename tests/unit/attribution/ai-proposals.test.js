@@ -2,7 +2,7 @@
 // 写入路径 0 命中的静态断言见 dependency-direction.test.js；此处验证运行时行为。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from './_fixture.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 import { createAiGate } from '../../../src/server/attribution/ai-proposals.js';
 

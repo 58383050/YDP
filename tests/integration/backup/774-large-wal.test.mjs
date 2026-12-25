@@ -7,7 +7,7 @@ import { snapshotBeforeMigration } from '../../../src/server/backup/pre-migratio
 import { bootstrapDatabase } from '../../../src/server/db-bootstrap.js';
 
 test('774 分页快照包含未 checkpoint 的 WAL 提交，保留 rowid 且独立可读', async (context) => {
-  const { db, dbFile, backupDir, trackCleanup } = createBackupEnv(context);
+  const { db, dbFile, backupDir, trackCleanup } = await createBackupEnv(context);
   const large = process.env.R275_TEST_LARGE_WAL === '1';
   const count = large ? 256 : 1;
   db.exec('CREATE TABLE payload(data BLOB); BEGIN');
@@ -31,7 +31,7 @@ test('774 分页快照包含未 checkpoint 的 WAL 提交，保留 rowid 且独�
 });
 
 test('774 快照发布失败时中止迁移并清除临时文件', async (context) => {
-  const { db, dataDir, libraryRoot, dbFile, backupDir } = createBackupEnv(context);
+  const { db, dataDir, libraryRoot, dbFile, backupDir } = await createBackupEnv(context);
   db.close();
   const runMigrate = context.mock.fn();
   const fsOps = { ...fs, renameSync() { throw new Error('publish_failed'); } };

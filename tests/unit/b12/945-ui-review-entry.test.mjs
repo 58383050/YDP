@@ -1,7 +1,9 @@
-import test from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 import { loadSfc, renderSfc, byTestId } from '../web/_notification-sfc.js';
+
+const getServer = createSharedServer(before, after, { prefix: 'r275-945-' });
 
 const SourceReminders = { name: 'SourceReminders', render: (h) => h('div') };
 const tokens = { colors: { light: {}, dark: {} }, layout: {} };
@@ -77,26 +79,25 @@ test('945 archiveConfirmed account has no review button even when health is disa
   assert.equal(byTestId(tree, 'source-manager-restore').length, 0);
 });
 
-test('945 归档复查裁决只由 isArchiveConfirmed 提供', () => {
-  const servicesSource = readFileSync(
-    new URL('../../../src/server/account-health/routes.js', import.meta.url),
-    'utf8',
-  );
-  const mainSource = readFileSync(
-    new URL('../../../src/server/main.js', import.meta.url),
-    'utf8',
-  );
-  const settle = servicesSource.match(/const isSettledDuringReview = [^\n]+/);
-  assert.ok(settle, 'isSettledDuringReview 应保留单一裁决入口');
-  assert.match(settle[0], /isArchiveConfirmed\(accountId\)/);
-  const spell = (codes) => String.fromCodePoint(...codes);
-  const deadNames = new RegExp([
-    spell([97, 114, 99, 104, 105, 118, 101, 67, 111, 110, 102, 105, 114, 109, 101, 100, 83, 105, 110, 99, 101]),
-    spell([99, 117, 114, 114, 101, 110, 116, 69, 118, 101, 110, 116, 73, 100]),
-    spell([115, 116, 97, 114, 116, 101, 100, 69, 118, 101, 110, 116, 73, 100]),
-    spell([97, 114, 99, 104, 105, 118, 101, 69, 118, 101, 110, 116, 115]),
-  ].join('|'));
-  const deadInjection = new RegExp(spell([97, 114, 99, 104, 105, 118, 101, 69, 118, 101, 110, 116, 115]));
-  assert.doesNotMatch(servicesSource, deadNames);
-  assert.doesNotMatch(mainSource, deadInjection);
+test('945 归档复查裁决以 archive_confirmed 事实为准：已确认归档账号被排除，未确认账号仍进入复查', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (id, source_names, status) VALUES (7, '{}', 'confirmed')").run();
+    db.prepare("INSERT INTO account (id, artist_id, platform, account_uid, status) VALUES (41, 7, 'P', 'u41', 'archived')").run();
+    db.prepare("INSERT INTO account (id, artist_id, platform, account_uid, status) VALUES (43, 7, 'P', 'u43', 'archived')").run();
+    db.prepare("INSERT INTO account_check (account_id, kind, state, version, plan) VALUES (41, 'homepage_probe', 'disabled', 1, '{}')").run();
+    db.prepare("INSERT INTO account_check (account_id, kind, state, version, plan) VALUES (43, 'homepage_probe', 'disabled', 1, '{}')").run();
+    db.prepare("INSERT INTO identity_event (kind, subject, detail) VALUES ('archive_confirmed', 'account:43', 'artist:7')").run();
+  } finally {
+    db.close();
+  }
+
+  const confirmedRes = await srv.request('POST', '/api/accounts/43/archived-review', {});
+  assert.equal(confirmedRes.status, 200);
+  assert.deepEqual(confirmedRes.body, { checked: 0, restored: 0 }, '已确认归档账号永久退出复查');
+
+  const unconfirmedRes = await srv.request('POST', '/api/accounts/41/archived-review', {});
+  assert.equal(unconfirmedRes.status, 200);
+  assert.equal(unconfirmedRes.body.checked, 1, '未确认归档账号仍可进入复查');
 });

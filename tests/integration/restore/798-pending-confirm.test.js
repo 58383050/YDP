@@ -3,11 +3,29 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { restoreFixture, until, NOT_IMAGE, goodImage, serveRestore } from './_fixture.js';
-import { rotationSidecarOf } from '../../../src/server/library/naming.js';
-import { buildPanel } from '../../../src/server/download/panel.js';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { restoreFixture, until, NOT_IMAGE, goodImage } from './_fixture.js';
 
 const asNotImage = async () => ({ bytes: NOT_IMAGE });
+
+function seedPending(srv, { workId, pageKey = 'p0', tier = null, angle = 0, targetRelPath, bytes, reason = 'download_not_image' }) {
+  const pendingDir = path.join(srv.dataDir, 'restore-pending');
+  fs.mkdirSync(pendingDir, { recursive: true });
+  const tempName = `pending-${workId}-${Date.now()}-${Math.random().toString(16).slice(2)}.bin`;
+  fs.writeFileSync(path.join(pendingDir, tempName), bytes);
+  const db = srv.openDb();
+  db.exec("INSERT OR IGNORE INTO artist (id, source_names, status) VALUES (1, '{}', 'confirmed')");
+  const taskId = Number(db.prepare(`
+    INSERT INTO download_task (artist_id, work_id, page_key, page_index, url, ext, target_rel_path, tier, angle, status, run_epoch, created_at, updated_at)
+    VALUES (1, ?, ?, 0, ?, 'png', ?, ?, ?, 'aborted', 1, 1000, 1000)
+  `).run(workId, pageKey, `https://i.pximg.net/${workId}.png`, targetRelPath, tier, angle).lastInsertRowid);
+  const id = Number(db.prepare(`
+    INSERT INTO restore_pending (task_id, artist_id, work_id, page_key, tier, angle, target_rel_path, temp_path, reason, status)
+    VALUES (?, 1, ?, ?, ?, ?, ?, ?, ?, 'pending')
+  `).run(taskId, workId, pageKey, tier, angle, targetRelPath, tempName, reason).lastInsertRowid);
+  db.close();
+  return { id, taskId, pendingDir };
+}
 
 test('798 非图像字节：登记待确认、任务终止、确认前库内无任何成功记录', async (t) => {
   const f = restoreFixture(t, { transfer: asNotImage });
@@ -22,83 +40,103 @@ test('798 非图像字节：登记待确认、任务终止、确认前库内无�
 });
 
 test('798 确认：临时字节按命名规则与 .rot 边车移入正式库，upsertFile 计成功且原任务转为 completed 计入历史', async (t) => {
-  const f = restoreFixture(t, { transfer: asNotImage });
-  const res = await f.service.requestCard({ workId: 8102, pageKey: 'p0', tier: 3, angle: 90 });
-  await until(() => f.restore.pending.list().length === 1);
+  const srv = await startServer(t, { prefix: 'r275-798-confirm-' });
+  const targetRelPath = '画师甲/3/8102 p0 画师甲.png';
+  const { id, taskId, pendingDir } = seedPending(srv, {
+    workId: 8102, tier: 3, angle: 90, targetRelPath, bytes: NOT_IMAGE,
+  });
 
-  const out = f.restore.pending.confirm(f.restore.pending.list()[0].id);
-  assert.equal(out.fileRelPath, res.task.target_rel_path);
-  const abs = path.join(f.libraryRoot, out.fileRelPath);
+  const res = await srv.request('POST', `/api/restore/pending/${id}/confirm`);
+  assert.equal(res.status, 200, res.text);
+  assert.equal(res.body.fileRelPath, targetRelPath);
+
+  const abs = path.join(srv.libraryRoot, targetRelPath);
   assert.equal(fs.readFileSync(abs).equals(NOT_IMAGE), true);
-  assert.equal(fs.readFileSync(rotationSidecarOf(abs), 'utf8').trim(), '90');
-  const row = f.library.repo.getFile(1, out.fileRelPath);
+  assert.equal(fs.readFileSync(`${abs}.rot`, 'utf8').trim(), '90');
+
+  const db = srv.openDb({ readOnly: true });
+  const row = db.prepare('SELECT owned, present FROM local_file WHERE artist_id = 1 AND rel_path = ?').get(targetRelPath);
   assert.equal(row.owned, 1);
   assert.equal(row.present, 1);
-  assert.equal(f.repo.getTask(res.task.id).status, 'completed', '人工确认后原任务计入完成');
-  assert.deepEqual(f.repo.listHistory().map((h) => h.workId), [8102]);
-  const panel = buildPanel({ tasks: f.repo.listTasks(), runEpoch: 1 });
-  assert.equal(panel.badge.completed, 1);
-  assert.deepEqual(f.restore.pending.list(), []);
-  assert.deepEqual(fs.readdirSync(f.pendingDir), [], '待确认临时字节随确认移走');
+  assert.equal(db.prepare('SELECT status FROM download_task WHERE id = ?').get(taskId).status, 'completed');
+
+  const panelRes = await srv.request('GET', '/api/download/panel');
+  assert.equal(panelRes.status, 200, panelRes.text);
+  assert.deepEqual(panelRes.body.history.map((h) => h.workId), [8102]);
+  assert.equal(panelRes.body.badge.completed, 1);
+
+  assert.deepEqual((await srv.request('GET', '/api/restore/pending')).body.items, []);
+  assert.deepEqual(fs.readdirSync(pendingDir), [], '待确认临时字节随确认移走');
 });
 
 test('798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id', async (t) => {
   const full = await goodImage();
   const truncated = full.subarray(0, Math.floor(full.length / 2));
-  const f = restoreFixture(t, {
-    transfer: async (task) => (task.work_id === 8103 ? { bytes: NOT_IMAGE } : { bytes: truncated, complete: true }),
+  const srv = await startServer(t, { prefix: 'r275-798-http-' });
+  const first = seedPending(srv, {
+    workId: 8103, targetRelPath: '画师甲/8103 p0 画师甲.png', bytes: NOT_IMAGE,
   });
-  const call = await serveRestore(t, f);
-  await f.service.requestCard({ workId: 8103, pageKey: 'p0' });
-  await f.service.requestCard({ workId: 8104, pageKey: 'p0' });
-  await until(() => f.restore.pending.list().length === 2);
+  const second = seedPending(srv, {
+    workId: 8104, targetRelPath: '画师甲/8104 p0 画师甲.png', bytes: truncated, reason: 'download_integrity_rejected',
+  });
 
-  const listed = await (await call('GET', '/api/restore/pending')).json();
-  assert.deepEqual(Object.keys(listed.items[0]).sort(), ['id', 'pageKey', 'reason', 'workId']);
+  const listed = await srv.request('GET', '/api/restore/pending');
+  assert.equal(listed.status, 200);
+  assert.deepEqual(Object.keys(listed.body.items[0]).sort(), ['id', 'pageKey', 'reason', 'workId']);
 
-  const textRes = await call('GET', `/api/restore/pending/${listed.items[0].id}/content`);
+  const textRes = await srv.request('GET', `/api/restore/pending/${first.id}/content`);
   assert.equal(textRes.status, 200);
   assert.match(textRes.headers.get('content-type'), /^text\/plain/);
   assert.equal(textRes.headers.get('x-content-type-options'), 'nosniff');
-  assert.equal(await textRes.text(), NOT_IMAGE.toString('utf8'));
+  assert.equal(textRes.text, NOT_IMAGE.toString('utf8'));
 
-  const imgRes = await call('GET', `/api/restore/pending/${listed.items[1].id}/content`);
+  const imgRes = await srv.request('GET', `/api/restore/pending/${second.id}/content`);
   assert.equal(imgRes.status, 200);
   assert.equal(imgRes.headers.get('content-type'), 'image/png');
-  assert.equal(Buffer.from(await imgRes.arrayBuffer()).equals(truncated), true);
+  assert.equal(imgRes.buffer.equals(truncated), true);
 
-  assert.equal((await call('GET', '/api/restore/pending/999/content')).status, 404);
-  assert.equal((await call('POST', '/api/restore/pending/999/confirm')).status, 404);
-  assert.equal((await call('POST', '/api/restore/pending/abc/discard')).status, 400);
-  const ok = await call('POST', `/api/restore/pending/${listed.items[0].id}/confirm`);
+  assert.equal((await srv.request('GET', '/api/restore/pending/999/content')).status, 404);
+  assert.equal((await srv.request('POST', '/api/restore/pending/999/confirm')).status, 404);
+  assert.equal((await srv.request('POST', '/api/restore/pending/abc/discard')).status, 400);
+  const ok = await srv.request('POST', `/api/restore/pending/${first.id}/confirm`);
   assert.equal(ok.status, 200);
-  assert.equal((await call('POST', `/api/restore/pending/${listed.items[0].id}/confirm`)).status, 404, '终态行不可重复确认');
+  assert.equal((await srv.request('POST', `/api/restore/pending/${first.id}/confirm`)).status, 404, '终态行不可重复确认');
 });
 
 test('798 同名碰撞改名确认：-1 落盘后下载历史与面板显示实际保存路径与字节数', async (t) => {
   const good = await goodImage();
-  let tries = 0;
-  const f = restoreFixture(t, { transfer: async () => ({ bytes: ++tries === 1 ? NOT_IMAGE : good }) });
-  const call = await serveRestore(t, f);
-  const identity = { workId: 9501, pageKey: 'p0' };
-  const first = await f.service.requestCard({ ...identity, angle: 90 });
-  await until(() => f.repo.getTask(first.task.id).status === 'aborted');
-  const [{ id }] = (await (await call('GET', '/api/restore/pending')).json()).items;
+  const srv = await startServer(t, { prefix: 'r275-798-collision-' });
+  const targetRelPath = '画师甲/9501 p0 画师甲.png';
+  const { id, taskId } = seedPending(srv, {
+    workId: 9501, angle: 90, targetRelPath, bytes: NOT_IMAGE,
+  });
 
-  const newer = await f.service.requestCard(identity);
-  assert.equal(newer.created, true);
-  await until(() => f.repo.getTask(newer.task.id).status === 'completed');
+  // Simulate an already-completed file occupying the original target path.
+  const absOriginal = path.join(srv.libraryRoot, targetRelPath);
+  fs.mkdirSync(path.dirname(absOriginal), { recursive: true });
+  fs.writeFileSync(absOriginal, good);
+  const db = srv.openDb();
+  db.prepare(`
+    INSERT INTO download_task (artist_id, work_id, page_key, page_index, url, ext, target_rel_path, file_size, status, run_epoch, created_at, updated_at, completed_at)
+    VALUES (1, 9501, 'p0', 0, 'https://i.pximg.net/9501.png', 'png', ?, ?, 'completed', 1, 2000, 2000, 2000)
+  `).run(targetRelPath, good.length);
+  db.prepare('INSERT INTO local_file (artist_id, rel_path, owned, present) VALUES (1, ?, 1, 1)').run(targetRelPath);
+  db.close();
 
-  const res = await call('POST', `/api/restore/pending/${id}/confirm`, {});
-  assert.equal(res.status, 200);
-  const { fileRelPath: saved } = await res.json();
-  assert.notEqual(saved, first.task.target_rel_path);
-  assert.equal(fs.readFileSync(path.join(f.libraryRoot, saved)).equals(NOT_IMAGE), true);
-  const hist = f.repo.listHistory().find((x) => x.id === first.task.id);
-  const panel = buildPanel({ tasks: f.repo.listTasks(), runEpoch: 1 });
-  const panelItem = panel.history.find((x) => x.id === first.task.id);
-  assert.equal(hist.fileRelPath, saved);
+  const res = await srv.request('POST', `/api/restore/pending/${id}/confirm`, {});
+  assert.equal(res.status, 200, res.text);
+  const saved = res.body.fileRelPath;
+  assert.notEqual(saved, targetRelPath);
+  assert.equal(fs.readFileSync(path.join(srv.libraryRoot, saved)).equals(NOT_IMAGE), true);
+
+  const panelRes = await srv.request('GET', '/api/download/panel');
+  assert.equal(panelRes.status, 200, panelRes.text);
+  const panelItem = panelRes.body.history.find((x) => x.id === taskId);
   assert.equal(panelItem.fileRelPath, saved);
-  assert.equal(hist.fileSize, NOT_IMAGE.length);
-  assert.equal(panel.badge.completed, 2);
+  assert.equal(panelRes.body.badge.completed, 1);
+
+  const checkDb = srv.openDb({ readOnly: true });
+  const row = checkDb.prepare('SELECT target_rel_path, file_size FROM download_task WHERE id = ?').get(taskId);
+  assert.equal(row.target_rel_path, saved);
+  assert.equal(row.file_size, NOT_IMAGE.length);
 });

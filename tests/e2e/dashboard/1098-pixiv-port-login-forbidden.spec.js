@@ -1,7 +1,36 @@
+import http from 'node:http';
 import { test, expect } from '@playwright/test';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 import { fakeProxyLine, startPlatformEnv } from '../../integration/platform/_fixture.js';
-import { httpGet } from '../../../src/server/platform/http-get.js';
+
+function proxyHttpGet(targetUrl, { headers = {}, proxyUrl } = {}) {
+  return new Promise((resolve, reject) => {
+    const target = new URL(targetUrl);
+    const proxy = new URL(proxyUrl);
+    const req = http.request({
+      host: proxy.hostname,
+      port: Number(proxy.port),
+      method: 'GET',
+      path: target.href,
+      headers: { host: target.host, ...headers },
+    }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        resolve({
+          status: res.statusCode ?? 0,
+          body: Buffer.concat(chunks).toString('utf8'),
+          headers: {
+            contentType: res.headers['content-type'],
+            'cf-mitigated': res.headers['cf-mitigated'],
+          },
+        });
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手动重试绑定', async ({ page, context }, info) => {
   const cleanup = [];
@@ -13,10 +42,10 @@ test('1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手�
     openBrowser: (url) => opened.push(url),
     async request(url, { egress, headers, ...options }) {
       expect(egress).toEqual({ kind: 'port', port: 7911 });
-      const response = await httpGet(url, {
+      const response = await proxyHttpGet(url, {
         ...options,
         headers: { ...headers, 'x-test-client': 'node' },
-        egress: { kind: 'proxy', url: proxy.url },
+        proxyUrl: proxy.url,
       });
       nodeStatuses.push(response.status);
       return response;

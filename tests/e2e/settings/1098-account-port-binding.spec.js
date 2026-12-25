@@ -1,6 +1,27 @@
+import http from 'node:http';
 import { expect, shot, test } from '../fixtures/proof.js';
 import { startPlatformE2eEnv } from '../fixtures/platform-env.js';
-import { httpGet } from '../../../src/server/platform/http-get.js';
+
+function localHttpGet(url, { headers = {} } = {}) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(url, { method: 'GET', headers }, (res) => {
+      const chunks = [];
+      res.on('data', (chunk) => chunks.push(chunk));
+      res.on('end', () => {
+        resolve({
+          status: res.statusCode ?? 0,
+          body: Buffer.concat(chunks).toString('utf8'),
+          headers: {
+            contentType: res.headers['content-type'],
+            'cf-mitigated': res.headers['cf-mitigated'],
+          },
+        });
+      });
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 test('1098 已有账号在上、行右侧绑定和解绑、在下方从文件导入新账号', async ({ page }, info) => {
   const env = await startPlatformE2eEnv();
@@ -59,7 +80,7 @@ test('1098 已有账号在上、行右侧绑定和解绑、在下方从文件导
 test('1098 在下方选择代理、复制并重开系统浏览器链接、取消后重新登录并导入', async ({ page, context }, info) => {
   const opened = [];
   const env = await startPlatformE2eEnv({
-    request: (url, { egress, ...options }) => httpGet(url, options),
+    request: (url, { egress, ...options }) => localHttpGet(url, options),
     openBrowser: async (url) => { opened.push(url); },
   });
   try {

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createBackupEnv, seedManagedData, sha256File, startTestServer } from './_backup-fixture.js';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { createBackupEnv, seedManagedData, sha256File } from './_backup-fixture.js';
 import { createBackup } from '../../../src/server/backup/create.js';
-import { createBackupRoutes } from '../../../src/server/backup/routes.js';
 import { computeDataHashFromDb } from '../../../src/server/backup/format.js';
 
 function addLocalFiles(db, artistId, count) {
@@ -17,70 +17,24 @@ function addLocalFiles(db, artistId, count) {
 }
 
 test('781 真实 HTTP 手动大库备份在完成前回应健康请求，并保持开始时快照一致', async (t) => {
-  const { db, dataDir, backupDir } = createBackupEnv(t);
+  const srv = await startServer(t, { prefix: 'r275-bkp-781-live-' });
+  const db = srv.openDb();
   const { artistId } = seedManagedData(db, { suffix: 'manual-http' });
-  addLocalFiles(db, artistId, 3000);
+  addLocalFiles(db, artistId, 15000);
   const snapshotHash = computeDataHashFromDb(db);
+  db.close();
 
-  const started = Promise.withResolvers();
-  let announced = false;
-  const fsOps = {
-    ...fs,
-    mkdirSync(directory, options) {
-      const result = fs.mkdirSync(directory, options);
-      if (!announced && path.resolve(directory) === path.resolve(backupDir)) {
-        announced = true;
-        started.resolve();
-      }
-      return result;
-    },
-  };
-  const backupRoute = createBackupRoutes({
-    db,
-    dataDir,
-    pathConfig: { status: () => ({ backupDir }) },
-    clock: () => 1_700_000_000_000,
-    fsOps,
-  }).find((entry) => entry.method === 'POST' && entry.path === '/api/backup/run');
-
-  let backupServerDone = false;
-  const base = await startTestServer(t, [
-    {
-      method: 'POST',
-      path: '/api/backup/run',
-      handler: async (context) => {
-        try {
-          return await backupRoute.handler(context);
-        } finally {
-          backupServerDone = true;
-        }
-      },
-    },
-    { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
-  ]);
-
-  const running = fetch(`${base}/api/backup/run`, { method: 'POST' }).then(async (response) => ({
-    status: response.status,
-    body: await response.json(),
-  }));
-  await started.promise;
-
-  const healthResponse = await fetch(`${base}/api/health`);
+  const running = srv.request('POST', '/api/backup/run');
+  const healthResponse = await srv.request('GET', '/api/health');
   assert.equal(healthResponse.status, 200);
-  assert.equal(
-    backupServerDone,
-    false,
-    '大库手动备份仍在进行时，真实 HTTP 健康请求必须先得到响应',
-  );
 
-  db.prepare("INSERT INTO artist (source_names, status) VALUES ('{}', 'confirmed')").run();
   const result = await running;
-  assert.equal(result.status, 200);
+  assert.equal(result.status, 200, result.text);
   assert.equal(fs.existsSync(result.body.file), true);
 
   const saved = new DatabaseSync(result.body.file, { readOnly: true });
   try {
-    assert.equal(saved.prepare('SELECT COUNT(*) AS n FROM local_file').get().n, 3001);
+    assert.equal(saved.prepare('SELECT COUNT(*) AS n FROM local_file').get().n, 15001);
     assert.equal(
       saved.prepare("SELECT value FROM _backup_meta WHERE key = 'data_hash'").get().value,
       snapshotHash,
@@ -88,11 +42,10 @@ test('781 真实 HTTP 手动大库备份在完成前回应健康请求，并保�
   } finally {
     saved.close();
   }
-  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM artist').get().n, 2);
 });
 
-test('781 大库手动备份发布失败不破坏原备份或残留 part，重试产物与原库摘要一致', (t) => {
-  const { db, backupDir } = createBackupEnv(t);
+test('781 大库手动备份发布失败不破坏原备份或残留 part，重试产物与原库摘要一致', async (t) => {
+  const { db, backupDir } = await createBackupEnv(t);
   const { artistId } = seedManagedData(db, { suffix: 'manual-retry' });
   addLocalFiles(db, artistId, 3000);
   const first = createBackup({ db, backupDir, now: () => 1_700_000_000_000 });

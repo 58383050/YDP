@@ -1,79 +1,92 @@
 // seq 835 / 补充裁决 1-4：勾选批量导入的服务端契约。
-// 裁定：批量导入按既有完整导入流程逐项处理；部分失败保留已成功项并可独立重试；
-// 重复导入幂等（不产生重复账号）；同站限制在导入时拦截；每次成功变更发一次通知。
-// 现状核对：无新增批量端点（正确——批量＝逐项走既有 confirm/绑定唯一写路径），
-// 本用例锁该组合行为：4 成功 / 1 同站限制失败，成功项保留、失败项可单独重试、重跑不重复。
-import test from 'node:test';
+// 逐项走既有 POST /api/binding-candidates/:id/confirm：
+// 手动确认允许同站多账号；部分失败保留已成功项；重复导入幂等拒绝；每次成功发通知。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { identityFixture } from './_fixture.js';
-import { registerArtist } from '../../../src/server/identity/binding.js';
-import { queueCandidate } from '../../../src/server/identity/binding.js';
-import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const CATALOG_LIMIT = '一个画师文件夹仅支持绑定一条类danbooru建表结果';
+const getApp = createSharedServer(before, after, { prefix: 'r275-835-coop-' });
 
-function setup(t) {
-  const { db, repo } = identityFixture(t);
-  const artistId = registerArtist(repo, { selected: true });
-  const published = [];
-  const routes = createIdentityRoutes({ repo, publish: (event) => published.push(event) });
-  const confirm = routes.find(({ path }) => path === '/api/binding-candidates/:id/confirm');
-  return { db, repo, artistId, published, confirm };
+function seedArtist(app) {
+  const db = app.openDb();
+  const id = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare('INSERT INTO artist_fetch_scope (artist_id) VALUES (?)').run(id);
+  db.close();
+  return id;
 }
 
-function candidateOf(repo, artistId, spec) {
-  return queueCandidate(repo, { artistId, ...spec }).candidateId;
+function seedCandidate(app, artistId, { platform, accountUid, displayName }) {
+  const db = app.openDb();
+  const id = Number(db.prepare(
+    "INSERT INTO binding_candidate (artist_id, platform, account_uid, display_name, evidence, status) VALUES (?, ?, ?, ?, '[]', 'pending')",
+  ).run(artistId, platform, accountUid, displayName).lastInsertRowid);
+  db.close();
+  return id;
 }
 
-// 用户勾选后逐项导入：返回每项结果，单项失败不中断其余项。
-function batchImport(confirm, ids) {
-  return ids.map((id) => {
-    try {
-      return { id, ok: true, result: confirm.handler({ params: { id: String(id) } }) };
-    } catch (error) {
-      return { id, ok: false, error };
-    }
-  });
+async function batchImport(app, ids) {
+  const out = [];
+  for (const id of ids) {
+    const res = await app.request('POST', `/api/binding-candidates/${id}/confirm`);
+    out.push({ id, ok: res.status === 200, status: res.status, body: res.body });
+  }
+  return out;
 }
 
-test('835 批量手动确认允许同站多账号全部成功并保留通知', (t) => {
-  const { repo, artistId, published, confirm } = setup(t);
-  const y1 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
-  const d1 = candidateOf(repo, artistId, { platform: 'D', accountUid: '601', displayName: 'd1' });
-  const s1 = candidateOf(repo, artistId, { platform: 'S', accountUid: '701', displayName: 's1' });
-  const p1 = candidateOf(repo, artistId, { platform: 'P', accountUid: '9001', displayName: 'p1' });
-  const y2 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '502', displayName: 'y2' });
+test('835 批量手动确认允许同站多账号全部成功并保留通知', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app);
+  const sse = await app.openSse();
+  const ids = [
+    seedCandidate(app, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' }),
+    seedCandidate(app, artistId, { platform: 'D', accountUid: '601', displayName: 'd1' }),
+    seedCandidate(app, artistId, { platform: 'S', accountUid: '701', displayName: 's1' }),
+    seedCandidate(app, artistId, { platform: 'P', accountUid: '9001', displayName: 'p1' }),
+    seedCandidate(app, artistId, { platform: 'Y', accountUid: '502', displayName: 'y2' }),
+  ];
 
-  const results = batchImport(confirm, [y1, d1, s1, p1, y2]);
-  const ok = results.filter((row) => row.ok);
-  const failed = results.filter((row) => !row.ok);
+  const results = await batchImport(app, ids);
+  const ok = results.filter((r) => r.ok);
   assert.equal(ok.length, 5, `5 项手动确认应全部成功，实际 ${ok.length}`);
-  assert.equal(failed.length, 0, '手动确认同站第二账号不再被拦截');
+  assert.equal(results.filter((r) => !r.ok).length, 0);
 
-  const accounts = repo.listAccounts(artistId);
-  assert.deepEqual(accounts.map((a) => a.platform).sort(), ['D', 'P', 'S', 'Y', 'Y'], '全部成功项须保留');
-  assert.ok(published.length >= 5, '每次成功变更须发通知');
+  const db = app.openDb({ readOnly: true });
+  const accounts = db.prepare('SELECT platform FROM account WHERE artist_id = ?').all(artistId);
+  db.close();
+  assert.deepEqual(accounts.map((a) => a.platform).sort(), ['D', 'P', 'S', 'Y', 'Y']);
+  const deadline = Date.now() + 3000;
+  while (Date.now() < deadline && sse.events.filter((e) => e.event === 'identity-changed').length < 5) {
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  assert.ok(sse.events.filter((e) => e.event === 'identity-changed').length >= 5, '每次成功变更须发出 identity-changed 通知');
+  sse.close();
 });
 
-test('835 批量导入部分失败保留已成功项，缺失项不影响其余项', (t) => {
-  const { repo, artistId, confirm } = setup(t);
-  const y1 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
-  const y2 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '502', displayName: 'y2' });
-  const results = batchImport(confirm, [y1, 999999, y2]);
+test('835 批量导入部分失败保留已成功项，缺失项不影响其余项', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app);
+  const y1 = seedCandidate(app, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
+  const y2 = seedCandidate(app, artistId, { platform: 'Y', accountUid: '502', displayName: 'y2' });
+  const results = await batchImport(app, [y1, 999999, y2]);
   assert.equal(results[0].ok, true);
   assert.equal(results[1].ok, false);
-  assert.equal(results[1].error.status, 404);
+  assert.equal(results[1].status, 404);
   assert.equal(results[2].ok, true);
-  assert.deepEqual(repo.listAccounts(artistId).map((a) => a.accountUid).sort(), ['501', '502']);
+  const db = app.openDb({ readOnly: true });
+  const uids = db.prepare('SELECT account_uid FROM account WHERE artist_id = ?').all(artistId).map((a) => a.account_uid).sort();
+  db.close();
+  assert.deepEqual(uids, ['501', '502']);
 });
 
-test('835 重复导入幂等：已确认候选再次导入不产生重复账号', (t) => {
-  const { repo, artistId, confirm } = setup(t);
-  const y1 = candidateOf(repo, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
-  batchImport(confirm, [y1]);
-  assert.equal(repo.listAccounts(artistId).length, 1);
-  const again = batchImport(confirm, [y1]);
-  assert.equal(again[0].ok, false, '已确认候选再次确认应如实拒绝而非重复写');
-  assert.equal(again[0].error.status, 400);
-  assert.equal(repo.listAccounts(artistId).length, 1, '重跑不得产生重复账号');
+test('835 重复导入幂等：已确认候选再次导入不产生重复账号', async () => {
+  const app = getApp();
+  const artistId = seedArtist(app);
+  const y1 = seedCandidate(app, artistId, { platform: 'Y', accountUid: '501', displayName: 'y1' });
+  await batchImport(app, [y1]);
+  const again = await batchImport(app, [y1]);
+  assert.equal(again[0].ok, false);
+  assert.equal(again[0].status, 400);
+  const db = app.openDb({ readOnly: true });
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM account WHERE artist_id = ?').get(artistId).n, 1);
+  db.close();
 });

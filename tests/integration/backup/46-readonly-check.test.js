@@ -4,56 +4,43 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createBackupEnv, seedManagedData, sha256File, startTestServer } from './_backup-fixture.js';
-import { createBackup } from '../../../src/server/backup/create.js';
-import { checkBackup } from '../../../src/server/backup/check.js';
-import { createBackupRoutes } from '../../../src/server/backup/routes.js';
-import { BACKUP_META_TABLE } from '../../../src/server/backup/format.js';
-
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-
-function buildOldSchemaBackup(file, targetVersion = 21) {
-  const migDir = path.join(ROOT, 'src/server/db/migrations');
-  const files = fs
-    .readdirSync(migDir)
-    .filter((f) => /^\d{3}_[a-z_]+\.sql$/.test(f))
-    .sort()
-    .filter((f) => Number(f.slice(0, 3)) <= targetVersion);
-  const db = new DatabaseSync(file);
-  try {
-    for (const f of files) {
-      db.exec(fs.readFileSync(path.join(migDir, f), 'utf8'));
-    }
-    db.exec(`PRAGMA user_version = ${targetVersion}`);
-    db.exec(`CREATE TABLE ${BACKUP_META_TABLE} (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
-    const st = db.prepare(`INSERT INTO ${BACKUP_META_TABLE} (key, value) VALUES (?, ?)`);
-    st.run('format_version', '1');
-    st.run('kind', 'manual');
-    st.run('created_at', '1700000000000');
-    st.run('schema_version', String(targetVersion));
-    st.run('data_hash', 'old_v21');
-  } finally {
-    db.close();
-  }
-}
+import { startServer } from '../../helpers/server-contract.mjs';
+import { buildOldSchemaBackup, seedManagedData, sha256File } from './_backup-fixture.js';
 
 test('46 单份只读检查：正常通过，损坏/缺表/缺真实读列/版本过新均报 problems，兼容旧版放行且主库不变', async (t) => {
-  const { backupDir, dbFile, db, dataDir } = createBackupEnv(t);
-  seedManagedData(db);
-  const valid = createBackup({ db, backupDir, kind: 'manual', now: () => 1_700_000_000_000 });
+  const srv = await startServer(t, { prefix: 'r275-bkp-46-' });
+  const db = srv.openDb();
+  seedManagedData(db, { libraryRoot: srv.libraryRoot, backupDir: path.join(srv.dir, 'library_backup') });
   db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-  const liveHashBefore = sha256File(dbFile);
+  db.close();
 
-  const okRes = checkBackup({ file: valid.file });
+  const statusRes = await srv.request('GET', '/api/library/status');
+  const backupDir = statusRes.body.status.backupDir;
+
+  const runRes = await srv.request('POST', '/api/backup/run');
+  assert.equal(runRes.status, 200, runRes.text);
+  const valid = runRes.body;
+
+  const checkDb = srv.openDb();
+  checkDb.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+  checkDb.close();
+  const liveHashBefore = sha256File(srv.dbFile);
+
+  const checkFile = async (fileName) => {
+    const res = await srv.request('POST', '/api/backup/check', { file: fileName });
+    assert.equal(res.status, 200, res.text);
+    return res.body;
+  };
+
+  const okRes = await checkFile(path.basename(valid.file));
   assert.equal(okRes.ok, true);
   assert.equal(okRes.readOnly, true);
   assert.equal(okRes.problems.length, 0);
   assert.ok(okRes.tables.artist >= 1);
 
   // 1) 损坏文件
-  const corruptFile = path.join(backupDir, 'corrupt.sqlite');
-  fs.writeFileSync(corruptFile, 'not-a-sqlite-file');
-  const corruptRes = checkBackup({ file: corruptFile });
+  fs.writeFileSync(path.join(backupDir, 'corrupt.sqlite'), 'not-a-sqlite-file');
+  const corruptRes = await checkFile('corrupt.sqlite');
   assert.equal(corruptRes.ok, false);
   assert.ok(corruptRes.problems.length > 0);
 
@@ -63,7 +50,7 @@ test('46 单份只读检查：正常通过，损坏/缺表/缺真实读列/版�
   const bkpMissing = new DatabaseSync(missingTblFile);
   bkpMissing.exec('DROP TABLE source_adapter');
   bkpMissing.close();
-  const missingRes = checkBackup({ file: missingTblFile });
+  const missingRes = await checkFile('missing-table.sqlite');
   assert.equal(missingRes.ok, false);
   assert.ok(missingRes.problems.some((p) => p.code === 'missing_table' && p.detail === 'source_adapter'));
 
@@ -73,7 +60,7 @@ test('46 单份只读检查：正常通过，损坏/缺表/缺真实读列/版�
   const bkpMissingCol = new DatabaseSync(missingColFile);
   bkpMissingCol.exec('CREATE TABLE artist_new (id INTEGER PRIMARY KEY, status TEXT NOT NULL); INSERT INTO artist_new SELECT id, status FROM artist; DROP TABLE artist; ALTER TABLE artist_new RENAME TO artist;');
   bkpMissingCol.close();
-  const missingColRes = checkBackup({ file: missingColFile });
+  const missingColRes = await checkFile('missing-col.sqlite');
   assert.equal(missingColRes.ok, false);
   assert.ok(missingColRes.problems.some((p) => p.code === 'missing_column' && p.detail === 'artist.source_names'));
 
@@ -84,7 +71,7 @@ test('46 单份只读检查：正常通过，损坏/缺表/缺真实读列/版�
   bkpNewer.exec('PRAGMA user_version = 9999');
   bkpNewer.prepare("UPDATE _backup_meta SET value = '9999' WHERE key = 'schema_version'").run();
   bkpNewer.close();
-  const newerRes = checkBackup({ file: newerFile });
+  const newerRes = await checkFile('newer-schema.sqlite');
   assert.equal(newerRes.ok, false);
   assert.ok(newerRes.problems.some((p) => p.code === 'schema_version_too_new'));
 
@@ -92,30 +79,9 @@ test('46 单份只读检查：正常通过，损坏/缺表/缺真实读列/版�
   const v21File = path.join(backupDir, 'v21-old.sqlite');
   buildOldSchemaBackup(v21File, 21);
   const v21HashBefore = sha256File(v21File);
-  const v21Res = checkBackup({ file: v21File });
+  const v21Res = await checkFile('v21-old.sqlite');
   assert.equal(v21Res.ok, true);
   assert.equal(sha256File(v21File), v21HashBefore);
 
-  // HTTP 端点检查
-  const routes = createBackupRoutes({
-    db,
-    dataDir,
-    pathConfig: { status: () => ({ backupDir }) },
-    clock: () => 1_700_000_005_000,
-  });
-  const base = await startTestServer(t, routes);
-  const httpRes = await fetch(`${base}/api/backup/check`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ file: path.basename(valid.file) }),
-  });
-  assert.equal(httpRes.status, 200);
-  const body = await httpRes.json();
-  assert.equal(body.ok, true);
-  assert.equal(body.readOnly, true);
-
-  assert.equal(sha256File(dbFile), liveHashBefore, '只读校验绝不改写当前数据库');
-
-  const checkVue = fs.readFileSync(path.join(ROOT, 'src/web/settings/CheckPanel.vue'), 'utf8');
-  assert.match(checkVue, /不保证.*恢复成功/, 'CheckPanel 必须明示检查通过不保证未来任意环境恢复成功');
+  assert.equal(sha256File(srv.dbFile), liveHashBefore, '只读校验绝不改写当前数据库');
 });

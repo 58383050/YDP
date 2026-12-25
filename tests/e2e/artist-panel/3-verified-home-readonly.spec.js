@@ -1,6 +1,16 @@
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
-import { writeBinding } from '../../../src/server/identity/binding.js';
+
+function seedVerifiedBinding(db, { artistId, platform, accountUid, displayName, evidence }) {
+  const id = Number(
+    db.prepare(
+      `INSERT INTO account (artist_id, platform, account_uid, display_name, status, binding_origin, binding_evidence)
+       VALUES (?, ?, ?, ?, 'active', 'manual', ?)`,
+    ).run(artistId, platform, accountUid, displayName, JSON.stringify(evidence)).lastInsertRowid,
+  );
+  db.prepare(`INSERT OR IGNORE INTO artist_fetch_scope (artist_id) VALUES (?)`).run(artistId);
+  return { account: { id } };
+}
 
 test('3 461 已核实主页只打开对应地址，不写身份、不切范围、不触发抓取', async ({ page, context }) => {
   const env = await startWaterfallEnv();
@@ -9,7 +19,7 @@ test('3 461 已核实主页只打开对应地址，不写身份、不切范围�
     const artistId = env.seed.artist();
     const url = 'https://www.pixiv.net/users/9001';
     const artworksUrl = 'https://www.pixiv.net/users/9001/artworks';
-    const { account } = writeBinding(repo, {
+    const { account } = seedVerifiedBinding(env.db, {
       artistId, platform: 'P', accountUid: '9001', displayName: '作者',
       evidence: [{ kind: 'homepage_link', url }],
     });

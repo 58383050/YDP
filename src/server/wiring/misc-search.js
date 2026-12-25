@@ -8,6 +8,8 @@ import { searchImage } from '../misc-search/search-image.js';
 import { createDefaultSources } from '../misc-search/sources.js';
 import { createAdvance } from '../misc-search/advance.js';
 import { createImageReader, absoluteImagePath } from '../misc-search/image-bytes.js';
+import { createMiscFolderPath } from '../misc-search/folder-path.js';
+import { createUiPrefs } from '../crawl/ui-prefs.js';
 import { badRequest, notFound } from '../errors.js';
 import { applyNotFoundMoves } from '../misc-search/not-found-move.js';
 
@@ -29,6 +31,7 @@ export function createMiscSearchDomain({ db, identityRepo, sources = createDefau
   });
   const view = createResultView({ identityRepo });
   const imageReader = createImageReader({ fsOps });
+  const folderPath = createMiscFolderPath({ prefs: createUiPrefs(db) });
   // 逐图推进的判定在 advance.js；本层只把仓库、指纹、来源、写回与计数接进去。
   const advanceBatch = createAdvance({
     // 继续查询＝在原批次上推进：closed 批次先回到进行中，未决行与检查点不动。
@@ -57,6 +60,10 @@ export function createMiscSearchDomain({ db, identityRepo, sources = createDefau
   const requireOpen = (batchId) => repository.requireOpenBatch(requireBatchId(batchId));
 
   return {
+    folderStatus: () => folderPath.status(),
+    setFolder: (folder) => folderPath.setFolder(folder),
+    resetFolder: () => folderPath.resetFolder(),
+
     // 入参是用户给的本地目录文本；只读枚举后落一次快照，不改动任何文件。
     createBatch({ root }) {
       const { root: resolved, images } = enumerateImages({ root, fsOps });

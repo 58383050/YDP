@@ -4,62 +4,64 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
-import { createBackup } from '../../../src/server/backup/create.js';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { createBackupEnv, seedManagedData, writeBackupMeta } from './_backup-fixture.js';
 import { pruneBackups } from '../../../src/server/backup/retention.js';
-import { listBackups } from '../../../src/server/backup/list.js';
-import { createDailyBackup } from '../../../src/server/backup/daily.js';
+import { createBackup } from '../../../src/server/backup/create.js';
 import { requestRestore } from '../../../src/server/backup/restore.js';
-import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
-import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
-import {
-  MANAGED_BACKUP_KEEP_DAILY,
-  parseManagedBackupKeepDaily,
-} from '../../../src/server/platform/ui-pref-catalog.js';
 
-test('53 managed_backup_keep_daily 默认 7，1..365 可配，非法值 400 不落库，调低上限触发清理现有超额日备', (t) => {
-  const { db, dataDir, backupDir } = createBackupEnv(t);
-  seedManagedData(db);
-  assert.equal(MANAGED_BACKUP_KEEP_DAILY, 'managed_backup_keep_daily');
-  assert.equal(parseManagedBackupKeepDaily(null), 7);
+const KEY = 'managed_backup_keep_daily';
 
-  for (let i = 0; i < 3; i += 1) {
-    createBackup({ db, backupDir, kind: 'daily', now: () => 1_700_000_000_000 + i * 1000 });
+function makeDailyFiles(srcFile, backupDir, count, baseTs = 1_700_000_000_000) {
+  const files = [];
+  for (let i = 0; i < count; i += 1) {
+    const name = `20260101-00000${i}-000-daily.sqlite`;
+    const file = path.join(backupDir, name);
+    fs.copyFileSync(srcFile, file);
+    writeBackupMeta(file, { kind: 'daily', createdAt: baseTs + i * 1000 });
+    files.push(file);
   }
+  return files;
+}
 
-  const prefs = createUiPrefs(db);
-  const daily = createDailyBackup({
-    db,
-    dataDir,
-    getBackupDir: () => backupDir,
-    getDailyKeep: () => parseManagedBackupKeepDaily(prefs.get(MANAGED_BACKUP_KEEP_DAILY)),
-  });
-  const routes = createTaskRoutes({
-    view: { listTasks: () => [], taskDetail: () => null },
-    prefs,
-    onPrefUpdated: (key) => {
-      if (key === MANAGED_BACKUP_KEEP_DAILY) daily.pruneExisting();
-    },
-  });
-  const get = routes.find((r) => r.method === 'GET' && r.path === '/api/ui-prefs/:key');
-  const put = routes.find((r) => r.method === 'PUT' && r.path === '/api/ui-prefs/:key');
+test('53 managed_backup_keep_daily 默认 7，1..365 可配，非法值 400 不落库，调低上限触发清理现有超额日备', async (t) => {
+  const srv = await startServer(t, { prefix: 'r275-bkp-53-' });
+  const backupDir = (await srv.request('GET', '/api/library/status')).body.status.backupDir;
+  fs.mkdirSync(backupDir, { recursive: true });
+  const db = srv.openDb();
+  seedManagedData(db);
+  db.close();
 
-  assert.equal(get.handler({ params: { key: MANAGED_BACKUP_KEEP_DAILY } }).value, '7');
-  assert.equal(put.handler({ params: { key: MANAGED_BACKUP_KEEP_DAILY }, body: { value: 2 } }).value, '2');
-  assert.equal(get.handler({ params: { key: MANAGED_BACKUP_KEEP_DAILY } }).value, '2');
-  assert.equal(listBackups({ backupDir }).items.filter((i) => i.kind === 'daily').length, 2, 'F04：调低保留份数后立即安全清理现有超额日备');
+  const baseRes = await srv.request('POST', '/api/backup/run');
+  assert.equal(baseRes.status, 200, baseRes.text);
+  const srcFile = path.join(srv.dir, 'seed.sqlite');
+  fs.copyFileSync(baseRes.body.file, srcFile);
+  fs.rmSync(baseRes.body.file);
+  makeDailyFiles(srcFile, backupDir, 3);
+
+  const initial = await srv.request('GET', `/api/ui-prefs/${KEY}`);
+  assert.equal(initial.status, 200);
+  assert.equal(initial.body.value, '7');
+
+  const putOk = await srv.request('PUT', `/api/ui-prefs/${KEY}`, { value: 2 });
+  assert.equal(putOk.status, 200, putOk.text);
+  assert.equal(putOk.body.value, '2');
+
+  const after = await srv.request('GET', `/api/ui-prefs/${KEY}`);
+  assert.equal(after.body.value, '2');
+
+  const listRes = await srv.request('GET', '/api/backup/list');
+  assert.equal(listRes.body.items.filter((i) => i.kind === 'daily').length, 2, 'F04：调低保留份数后立即安全清理现有超额日备');
 
   for (const bad of [0, -1, 366, 1.5, '7', null]) {
-    assert.throws(
-      () => put.handler({ params: { key: MANAGED_BACKUP_KEEP_DAILY }, body: { value: bad } }),
-      (e) => e.status === 400,
-    );
+    const res = await srv.request('PUT', `/api/ui-prefs/${KEY}`, { value: bad });
+    assert.equal(res.status, 400, `expected 400 for ${JSON.stringify(bad)}`);
   }
-  assert.equal(get.handler({ params: { key: MANAGED_BACKUP_KEEP_DAILY } }).value, '2');
+  assert.equal((await srv.request('GET', `/api/ui-prefs/${KEY}`)).body.value, '2');
 });
 
-test('53 校验最新日常备份通过才删超额，且不删 import/restore/migration/未完成/pending-restore/EBUSY 文件', (t) => {
-  const { backupDir, dataDir, db } = createBackupEnv(t);
+test('53 校验最新日常备份通过才删超额，且不删 import/restore/migration/未完成/pending-restore/EBUSY 文件', async (t) => {
+  const { backupDir, dataDir, db } = await createBackupEnv(t);
   seedManagedData(db);
 
   const dailies = [];
@@ -79,11 +81,7 @@ test('53 校验最新日常备份通过才删超额，且不删 import/restore/m
   malformed.exec('DROP TABLE source_adapter');
   malformed.close();
 
-  pruneBackups({
-    backupDir,
-    dailyKeep: 2,
-    dataDir,
-  });
+  pruneBackups({ backupDir, dailyKeep: 2, dataDir });
   for (const d of dailies) assert.equal(fs.existsSync(d.file), true, '校验失败时不得删除任何旧日常备份');
   fs.writeFileSync(latest, goodBytes);
 

@@ -8,8 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
+import { DatabaseSync } from 'node:sqlite';
 import sharp from 'sharp';
-import { openDatabase } from '../../../src/server/db.js';
 import { seedReading } from './640-scale-fixture.mjs';
 
 async function launch(context, corrupt) {
@@ -18,7 +18,7 @@ async function launch(context, corrupt) {
   const original = await sharp({ create: { width: 1700, height: 800, channels: 3, background: 'red' } }).png().toBuffer();
   fs.writeFileSync(path.join(dataDir, 'original.png'), original);
   if (corrupt) {
-    const db = openDatabase(path.join(dataDir, 'r275.db'));
+    const db = new DatabaseSync(path.join(dataDir, 'r275.db'));
     db.exec(`CREATE TABLE broken(value INTEGER CHECK(value > 0));
       PRAGMA ignore_check_constraints = ON; INSERT INTO broken VALUES(-1)`);
     db.close();
@@ -98,7 +98,7 @@ test('phase6 failed check reports failure and never completes the held click', {
   assert.equal(result.accepted, true, JSON.stringify(result));
   assert.equal(result.created, false, JSON.stringify(result));
   assert.equal(result.reason, 'source_deferred', JSON.stringify(result));
-  const writer = openDatabase(path.join(dataDir, 'r275.db'));
+  const writer = new DatabaseSync(path.join(dataDir, 'r275.db'));
   writer.exec('UPDATE broken SET value = 1');
   writer.close();
   await finish();

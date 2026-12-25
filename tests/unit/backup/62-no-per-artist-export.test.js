@@ -2,35 +2,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createBackupRoutes } from '../../../src/server/backup/routes.js';
+import { DatabaseSync } from 'node:sqlite';
+import { startServer } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-
-test('62 备份路由与前端无按画师导出参数/入口，完整备份照常生成', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-62-'));
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => {
+test('62 备份路由无按画师导出入口，传 artistId 仍生成完整管理库备份', async (t) => {
+  const srv = await startServer(t, { prefix: 'r275-62-' });
+  const db = srv.openDb();
+  try {
+    db.prepare("INSERT INTO artist (source_names, status) VALUES ('{\"Y\":\"A\"}', 'confirmed')").run();
+    db.prepare("INSERT INTO artist (source_names, status) VALUES ('{\"Y\":\"B\"}', 'confirmed')").run();
+  } finally {
     db.close();
-    fs.rmSync(dir, { recursive: true, force: true });
-  });
-
-  const routes = createBackupRoutes({
-    db,
-    dataDir: dir,
-    pathConfig: { status: () => ({ backupDir: dir }) },
-    clock: () => 1_700_000_000_000,
-  });
-  for (const r of routes) {
-    assert.equal(/artist/i.test(r.path), false, `备份路由不得按画师拆分：${r.path}`);
   }
-  const createSrc = fs.readFileSync(path.join(ROOT, 'src/server/backup/create.js'), 'utf8');
-  assert.equal(/artistId|artistScoped|artist_id/i.test(createSrc), false, 'create.js 不得按单画师过滤备份');
 
-  const runRoute = routes.find((r) => r.method === 'POST' && r.path === '/api/backup/run');
-  const out = runRoute.handler({ body: { artistId: 1 } });
-  assert.ok(fs.existsSync(out.file), '完整备份仍正常生成');
+  for (const [method, urlPath] of [
+    ['GET', '/api/backup/artist/1'],
+    ['POST', '/api/backup/artist/1'],
+    ['POST', '/api/backup/export-artist'],
+    ['GET', '/api/backup/artists/1/export'],
+  ]) {
+    const res = await srv.request(method, urlPath, method === 'POST' ? {} : undefined);
+    assert.ok(res.status === 404 || res.status === 405, `备份路由不得按画师拆分：${method} ${urlPath}`);
+  }
+
+  const run = await srv.request('POST', '/api/backup/run', { artistId: 1 });
+  assert.equal(run.status, 200);
+  assert.ok(fs.existsSync(run.body.file), '完整备份仍正常生成');
+
+  const bkp = new DatabaseSync(run.body.file, { readOnly: true });
+  try {
+    assert.equal(bkp.prepare('SELECT COUNT(*) AS n FROM artist').get().n, 2, '不得按单画师过滤备份内容');
+  } finally {
+    bkp.close();
+  }
 });

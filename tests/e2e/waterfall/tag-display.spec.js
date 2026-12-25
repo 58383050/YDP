@@ -4,7 +4,6 @@
 // 站点事实取 source_adapter.target_domain，内容回链取 origin_url——两个事实互不顶替。
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
-import { createMetadata } from '../../../src/server/platform/works/metadata.js';
 
 let env;
 let ids;
@@ -13,7 +12,10 @@ test.beforeAll(async () => {
   env = await startWaterfallEnv();
   ids = await seedWaterfall(env); // 标签：touhou（有译名）／hakurei_reimu（有译名）／tag_0（无译名）
   const tagTypes = { touhou: 'copyright', hakurei_reimu: 'character', tag_0: 'circle' };
-  createMetadata(env.db).applyVisit({ workId: ids.workIds[0], source: 'Y', tags: Object.keys(tagTypes), tagTypes });
+  env.db.prepare(
+    `INSERT INTO work_meta (work_id, tags_json, meta_source, updated_at) VALUES (?, ?, 'Y', ?)
+     ON CONFLICT(work_id) DO UPDATE SET tags_json = excluded.tags_json, meta_source = excluded.meta_source, updated_at = excluded.updated_at`,
+  ).run(ids.workIds[0], JSON.stringify({ tags: Object.keys(tagTypes), types: tagTypes }), Date.now());
 });
 
 test.afterAll(async () => {

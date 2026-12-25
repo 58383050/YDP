@@ -3,7 +3,7 @@
 // 本用例只经真实入口（createSociety/createRelation）建立事实，不直写 SQL。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from '../attribution/_fixture.js';
 import { createSociety, createRelation, membershipOf } from '../../../src/server/identity/societies.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 

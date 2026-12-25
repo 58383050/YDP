@@ -2,19 +2,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createIdentityRepository } from '../../../src/server/identity/repository.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
+import { DatabaseSync } from 'node:sqlite';
 import { test, expect, shot } from '../fixtures/proof.js';
 import { startMainServer } from '../fixtures/main-server.js';
 
+async function initSchema(root) {
+  const server = await startMainServer(root);
+  await server.close();
+}
+
 function seedArtists(root, libraryRoot, extraNames = []) {
-  const db = openDatabase(path.join(root, 'r275.db'));
+  const db = new DatabaseSync(path.join(root, 'r275.db'));
   try {
-    migrate(db);
-    const identity = createIdentityRepository(db);
-    const library = createLibraryRepository(db);
-    library.ensureConfig(libraryRoot, path.join(root, 'backup'));
+    db.exec('PRAGMA busy_timeout = 5000');
+    db.prepare(
+      `INSERT INTO library_config (id, library_root, backup_dir) VALUES (1, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET library_root = excluded.library_root, backup_dir = excluded.backup_dir`,
+    ).run(libraryRoot, path.join(root, 'backup'));
     const rows = [
       { name: 'Artist 10', date: new Date('2026-11-10T00:00:00Z') },
       { name: 'Artist 2', date: new Date('2026-11-02T00:00:00Z') },
@@ -27,15 +31,22 @@ function seedArtists(root, libraryRoot, extraNames = []) {
       ...extraNames.map((name) => ({ name })),
     ];
     for (const [index, row] of rows.entries()) {
-      const artistId = identity.createArtist({ status: 'confirmed' });
-      identity.setCurrentName(artistId, row.name, 'manual');
+      const artistId = Number(
+        db.prepare(`INSERT INTO artist (status) VALUES ('confirmed')`).run().lastInsertRowid,
+      );
+      db.prepare(
+        `INSERT INTO artist_name (artist_id, name, kind, source, is_falsified) VALUES (?, ?, 'current', 'manual', 0)`,
+      ).run(artistId, row.name);
       if (row.date) {
         // 实际目录名与显示名不同，以图库的登记路径为准。
         const relPath = `folder-${index}`;
         const dir = path.join(libraryRoot, relPath);
         fs.mkdirSync(dir, { recursive: true });
         fs.utimesSync(dir, row.date, row.date);
-        library.upsertFolder({ artistId, relPath });
+        db.prepare(
+          `INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, ?)
+           ON CONFLICT(artist_id) DO UPDATE SET rel_path = excluded.rel_path`,
+        ).run(artistId, relPath);
       }
     }
     return Object.fromEntries(rows.map(({ name, date }) => [name, date?.getTime() ?? null]));
@@ -56,10 +67,13 @@ test('654 文件名和同日期顺序使用 Windows 原生比较', async ({ page
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-shell-sort-'));
   let server;
   try {
+    await initSchema(root);
     seedArtists(root, path.join(root, 'library'), nativeNames);
     server = await startMainServer(root);
     await page.goto(server.baseUrl);
+    const panelResponse = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/artist-panel' && r.ok());
     await page.getByTestId('panel-toggle').click();
+    await panelResponse;
     const panel = page.getByTestId('artist-panel');
     const rows = panel.getByTestId(/^artist-name-a\d+$/).filter({ hasText: /^artist[-_ ]?0*(?:2|10)$/ });
     await expect(rows).toHaveText(expected);
@@ -77,6 +91,7 @@ test('669 R-20 同一输入框实时筛本地画师，右侧切换用户名与�
   const libraryRoot = path.join(root, 'library');
   let server;
   try {
+    await initSchema(root);
     const expectedDates = seedArtists(root, libraryRoot);
     server = await startMainServer(root);
     await page.goto(server.baseUrl);

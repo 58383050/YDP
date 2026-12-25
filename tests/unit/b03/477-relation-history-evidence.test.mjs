@@ -3,7 +3,7 @@
 // 并核退出不产生第三类、重加入后历史行与证据都完整。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from '../attribution/_fixture.js';
 import { createSociety, createRelation, membershipOf, RELATION_KINDS } from '../../../src/server/identity/societies.js';
 import { registerArtist } from '../../../src/server/identity/binding.js';
 

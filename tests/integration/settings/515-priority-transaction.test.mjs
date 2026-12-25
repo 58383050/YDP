@@ -1,59 +1,68 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createPriorityResolver } from '../../../src/server/platform/priority.js';
-import { startPriorityServer } from './_priority-server.mjs';
+import { after, before, test } from 'node:test';
+import { createSharedApp, restorePriorities, seedSource, snapshotPrefsAndOrders } from './_app-process.mjs';
 
-test('515 rejects before writing, rolls back a write failure, then commits editable orders with derived tags', (t) => {
-  const db = openDatabase(':memory:');
-  t.after(() => db.close());
-  migrate(db);
-  const priority = createPriorityResolver(db);
-  priority.registerNewSource('X');
-  priority.registerNewSource('Z');
-  db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
+const SAVED = '/api/settings/source-priorities';
+let initialOrders;
+const getApp = createSharedApp(before, after, {
+  prefix: 'r275-515-tx-',
+  setup: ({ db }) => {
+    seedSource(db, 'X', { state: 'active' });
+    seedSource(db, 'Z', { state: 'pending_verification' });
+    initialOrders = snapshotPrefsAndOrders(db).orders;
+  },
+});
+
+async function readOrders(request) {
+  const res = await request('GET', SAVED);
+  assert.equal(res.status, 200);
+  return { image: res.body.image, name: res.body.name, tag: res.body.tag };
+}
+
+test('515 rejects before writing, rolls back a write failure, then commits editable orders with derived tags', async () => {
+  const { db, request } = getApp();
+  restorePriorities(db, initialOrders);
   const draft = {
-    image: ['X', 'Y', 'P', 'D', 'Z'],
-    name: ['Y', 'X', 'D', 'P', 'Z'],
-    tag: ['Y', 'D', 'X', 'P', 'Z'],
+    image: ['X', 'Y', 'P', 'D', 'G', 'R34', 'Z'],
+    name: ['Y', 'X', 'D', 'P', 'G', 'R34', 'Z'],
+    tag: ['Y', 'D', 'G', 'R34', 'X', 'P', 'Z'],
   };
-  const read = () => Object.fromEntries(Object.keys(draft).map((key) => [key, priority.orderFor(key)]));
-  const before = read();
+  const beforeOrders = await readOrders(request);
   for (const invalid of [
-    null, { ...draft, tag: null }, { ...draft, tag: ['P', 'Y', 'D', 'X', 'Z'] },
-    { ...draft, tag: ['Y', 'P', 'D', 'X', 'X'] },
-    { ...draft, tag: ['Z', 'Y', 'P', 'D', 'X'] },
+    null,
+    { ...draft, tag: null },
+    { ...draft, tag: ['P', 'Y', 'D', 'G', 'R34', 'X', 'Z'] },
+    { ...draft, tag: ['Y', 'P', 'D', 'G', 'R34', 'X', 'X'] },
+    { ...draft, tag: ['Z', 'Y', 'P', 'D', 'G', 'R34', 'X'] },
+    { ...draft, image: ['Z', 'X', 'Y', 'P', 'D', 'G', 'R34'] },
   ]) {
-    assert.throws(() => priority.reorderAll(invalid), { status: 400 });
-    assert.deepEqual(read(), before);
+    const res = await request('PUT', SAVED, invalid);
+    assert.equal(res.status, 400, JSON.stringify(invalid));
+    assert.deepEqual(await readOrders(request), beforeOrders);
   }
   db.exec(`CREATE TRIGGER reject_name BEFORE UPDATE ON source_priority
     WHEN NEW.dimension = 'name' BEGIN SELECT RAISE(ABORT, 'name write failed'); END`);
-  assert.throws(() => priority.reorderAll(draft), /name write failed/);
-  assert.deepEqual(read(), before);
-  db.exec('DROP TRIGGER reject_name');
-  assert.deepEqual(priority.reorderAll(draft), draft);
-  assert.deepEqual(read(), draft);
+  try {
+    const failed = await request('PUT', SAVED, draft);
+    assert.equal(failed.status, 500);
+    assert.deepEqual(await readOrders(request), beforeOrders);
+  } finally {
+    db.exec('DROP TRIGGER IF EXISTS reject_name');
+  }
+  const saved = await request('PUT', SAVED, draft);
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.body, draft);
+  assert.deepEqual(await readOrders(request), draft);
 });
 
-test('515 PUT returns 400 for a malformed or illegal dimension and reads back the previous effective orders', async (t) => {
-  const db = openDatabase(':memory:');
-  migrate(db);
-  const priority = createPriorityResolver(db);
-  const server = await startPriorityServer(priority, db);
-  t.after(async () => {
-    await server.close();
-    db.close();
-  });
-  const get = async () => (await fetch(server.url)).json();
-  const { available, ...before } = await get();
-  for (const body of [null, { ...before, name: ['P', 'Y', 'D'] }]) {
-    const response = await fetch(server.url, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    assert.equal(response.status, 400);
-    assert.deepEqual(await get(), { ...before, available });
+test('515 PUT returns 400 for a malformed or illegal dimension and reads back the previous effective orders', async () => {
+  const { db, request } = getApp();
+  restorePriorities(db, initialOrders);
+  const current = (await request('GET', SAVED)).body;
+  const { available, movable, ...beforeOrders } = current;
+  for (const body of [null, { ...beforeOrders, name: ['P', 'Y', 'D', 'G', 'R34', 'X', 'Z'] }]) {
+    const res = await request('PUT', SAVED, body);
+    assert.equal(res.status, 400);
+    assert.deepEqual((await request('GET', SAVED)).body, { ...beforeOrders, available, movable });
   }
 });

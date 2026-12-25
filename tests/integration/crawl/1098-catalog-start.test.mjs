@@ -26,17 +26,6 @@ async function waitFor(read) {
   assert.fail('Timed out waiting for persisted crawl evidence');
 }
 
-function setFixtureEnv(t, values) {
-  for (const [key, value] of Object.entries(values)) {
-    const previous = process.env[key];
-    t.after(() => {
-      if (previous === undefined) delete process.env[key];
-      else process.env[key] = previous;
-    });
-    process.env[key] = value;
-  }
-}
-
 test('594/617/625 source binding and production rescan persist a multi-page Danbooru catalog', async (t) => {
   const requests = [];
   const posts = Array.from({ length: 21 }, (_, i) => ({
@@ -59,10 +48,11 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   const origin = `http://127.0.0.1:${await listenFree(fixture)}`;
   t.after(() => fixture.close());
 
-  const { db, dir, request } = await startApp(t, { prepare(_libraryRoot, dataDir) {
+  const env = { R275_CREDENTIAL_KEY: 'fixture-key' };
+  const { db, dir, request } = await startApp(t, { env, prepare(_libraryRoot, dataDir) {
     const preload = path.join(dataDir, 'transport.mjs');
     writeFileSync(preload, fixtureTransport(origin, { 7907: '192.0.2.7' }));
-    setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`, R275_CREDENTIAL_KEY: 'fixture-key' });
+    env.NODE_OPTIONS = `--import=${pathToFileURL(preload).href}`;
   } });
   await waitFor(() => db.prepare('SELECT id FROM crawl_round').get());
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM crawl_task').get().n, 0);
@@ -193,18 +183,15 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
   const controllerPort = await listenFree(controller);
   t.after(() => controller.close());
 
-  const { dir, db, request } = await startApp(t, { prepare(libraryRoot, dataDir) {
+  const env = { R275_CREDENTIAL_KEY: 'fixture-key' };
+  const { dir, db, request } = await startApp(t, { env, prepare(libraryRoot, dataDir) {
     if (libraryFiles) makeFolder(libraryRoot, 'Unidentified', libraryFiles);
     const preload = path.join(dataDir, 'transport.mjs');
     writeFileSync(preload, fixtureTransport(fake.origin, exits));
     const runtimeFile = path.join(dataDir, 'clash-verge.yaml');
     writeFileSync(runtimeFile, `external-controller: 127.0.0.1:${controllerPort}\n`);
-    const env = {
-      NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`,
-      R275_CREDENTIAL_KEY: 'fixture-key',
-      R275_CLASH_RUNTIME_FILE: runtimeFile,
-    };
-    setFixtureEnv(t, env);
+    env.NODE_OPTIONS = `--import=${pathToFileURL(preload).href}`;
+    env.R275_CLASH_RUNTIME_FILE = runtimeFile;
     const seed = openDatabase(path.join(dataDir, 'r275.db'));
     try {
       migrate(seed);

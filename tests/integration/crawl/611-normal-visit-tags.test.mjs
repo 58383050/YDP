@@ -5,7 +5,7 @@ import { createMoebooruClient } from '../../../src/server/platform/adapters/yand
 import { createDanbooruClient } from '../../../src/server/platform/adapters/danbooru.js';
 import assert from 'node:assert/strict';
 import { setupCrawl } from '../../unit/crawl/_crawl-fixture.js';
-import { startPriorityServer } from '../settings/_priority-server.mjs';
+import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 import { createCrawlEngineWiring } from '../../../src/server/wiring/crawl-engine.js';
@@ -22,8 +22,12 @@ test('611 classified sites keep priority on the next normal visit without duplic
   const priority = createPriorityResolver(db);
   db.prepare("INSERT INTO source_adapter (source, state) VALUES ('X', 'active')").run();
   priority.registerNewSource('X');
-  const server = await startPriorityServer(priority, db);
-  t.after(server.close);
+  const server = createServer(createHandler({ routes: createSettingsRoutes({ priority, db }) }));
+  const priorityUrl = `http://127.0.0.1:${await listenFree(server)}/api/settings/source-priorities`;
+  t.after(async () => {
+    server.closeAllConnections?.();
+    await new Promise((resolve) => server.close(resolve));
+  });
   let visit = 0;
   const fetcher = createRecordFetcher({ clients: (source) => ({
     fetchPosts: async () => ({ ok: true, works: [{
@@ -49,7 +53,7 @@ test('611 classified sites keep priority on the next normal visit without duplic
   const count = (table) => db.prepare('SELECT count(*) AS n FROM ' + table).get().n;
   await scan();
   assert.deepEqual(tags(), [['Y1']]);
-  const response = await fetch(server.url, {
+  const response = await fetch(priorityUrl, {
     method: 'POST', headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ image: ['X', 'Y', 'P', 'D'] }),
   });

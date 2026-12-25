@@ -1,89 +1,73 @@
 // seq 31 (G-CAND-36=A): 仅用户主动生成的脱敏诊断包——后台错误日志、请求诊断与相关任务状态；
-// 剔除凭据与敏感路径；不自动生成、不上传。经生产装配 createLogWiring 接线。
-import test from 'node:test';
+// 剔除凭据与敏感路径；不自动生成、不上传（进程/HTTP 黑盒契约测试）。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
-import { createLogWiring } from '../../../src/server/wiring/log-domain.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-const SRC = path.resolve(import.meta.dirname, '../../../src');
+const getServer = createSharedServer(before, after);
 
-function wired(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b08-31-'));
-  const db = openDatabase(path.join(dir, 'logs.db'));
-  migrate(db);
-  t.after(() => {
-    db.close();
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+test('B08-31 诊断包含错误日志、请求诊断与相关任务状态，且凭据与本机绝对路径 0 命中', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  const now = Date.now();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, '画师甲', 'current', 'manual')").run(artistId);
+
+  // 通过真实日志写入口 POST /api/logs/ui 写入含凭据与敏感路径的错误日志。
+  const postRes = await srv.request('POST', '/api/logs/ui', {
+    entries: [{
+      kind: 'error',
+      message: "ENOENT open 'C:\\Users\\SECRETUSER\\pics\\a.jpg' token=SECRETTOKEN Cookie: sid=SECRETCOOKIE",
+      location: {
+        password: 'SECRETPASS',
+        share: '\\\\SECRETHOST\\share\\x',
+        home: '/home/SECRETHOME/data',
+        slash: 'D:/SECRETDIR/lib',
+        url: 'https://example.invalid/home/artwork/1',
+      },
+      at: now,
+    }],
   });
-  const crawlRepo = createCrawlRepository(db);
-  const wiring = createLogWiring({
-    db,
-    clock: () => 1_700_000_000_000,
-    crawlRepo,
-    listVersions: () => [],
-    identityRepo: { currentName: () => '画师甲' },
-  });
-  return { crawlRepo, ...wiring };
-}
+  assert.equal(postRes.status, 200);
 
-test('B08-31 诊断包含错误日志、请求诊断与相关任务状态', (t) => {
-  const { crawlRepo, logJournal, logDiagnostics } = wired(t);
-  logJournal.append({ category: 'port', level: 'error', message: '请求诊断：端口 7913 超时' });
-  const round = crawlRepo.createRound({ batchId: 'b1', kind: 'incremental', startedAt: 1 });
-  const task = crawlRepo.createTask({
-    roundId: round.id, artistId: 3, tier: 1, scope: 'incremental', now: 1_699_999_000_000,
-  });
-  crawlRepo.updateTask(task.id, { status: 'failed_retryable', failCount: 1 });
+  // 写入端口诊断日志与带敏感 progress_json 的任务状态。
+  db.prepare('INSERT INTO log_entry (ts, category, level, message, detail_json) VALUES (?, ?, ?, ?, ?)')
+    .run(now, 'port', 'error', '请求诊断：端口 7913 超时', null);
 
-  const pkg = logDiagnostics.exportPackage();
+  // 写入带敏感 progress_json 的任务状态。
+  const roundId = Number(
+    db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at) VALUES ('b-diag-1', 'incremental', 'running', ?)")
+      .run(now - 5000).lastInsertRowid,
+  );
+  const taskId = Number(
+    db.prepare(
+      `INSERT INTO crawl_task (round_id, artist_id, tier, scope, status, progress_json, fail_count, created_at, updated_at)
+       VALUES (?, ?, 1, 'incremental', 'failed_retryable', ?, 1, ?, ?)`,
+    ).run(roundId, artistId, JSON.stringify({ at: 'E:\\SECRETPROGRESS\\x', token: 'SECRETPT' }), now - 4000, now - 1000).lastInsertRowid,
+  );
+  db.close();
+
+  // 启动阶段未自动导出（无提前写入的诊断包导出审计记录）。
+  const beforeExport = await srv.request('GET', '/api/logs');
+  assert.equal(beforeExport.status, 200);
+  assert.equal(beforeExport.body.some((row) => row.message === '诊断包导出'), false, '不得自动导出诊断包');
+
+  // 仅经用户主动调用 POST /api/logs/export 导出脱敏诊断包；不支持 GET 导出或自动上传端点。
+  assert.equal((await srv.request('GET', '/api/logs/export')).status, 404);
+  assert.equal((await srv.request('POST', '/api/logs/upload')).status, 404);
+
+  const res = await srv.request('POST', '/api/logs/export');
+  assert.equal(res.status, 200);
+  const pkg = res.body;
+
   assert.equal(pkg.entries.some((row) => row.message.includes('端口 7913 超时')), true);
-  assert.deepEqual(pkg.taskStatus.map((row) => [row.id, row.status, row.failCount]), [[task.id, 'failed_retryable', 1]]);
-});
+  assert.deepEqual(
+    pkg.taskStatus.filter((row) => row.id === taskId).map((row) => [row.id, row.status, row.failCount]),
+    [[taskId, 'failed_retryable', 1]],
+  );
 
-test('B08-31 凭据与本机绝对路径 0 命中；URL 路径与错误说明保留', (t) => {
-  const { crawlRepo, logJournal, logDiagnostics } = wired(t);
-  logJournal.append({
-    category: 'task',
-    level: 'error',
-    message: "ENOENT open 'C:\\Users\\SECRETUSER\\pics\\a.jpg' token=SECRETTOKEN Cookie: sid=SECRETCOOKIE",
-    detail: {
-      password: 'SECRETPASS',
-      share: '\\\\SECRETHOST\\share\\x',
-      home: '/home/SECRETHOME/data',
-      slash: 'D:/SECRETDIR/lib',
-      url: 'https://example.invalid/home/artwork/1',
-    },
-  });
-  const round = crawlRepo.createRound({ batchId: 'b1', kind: 'incremental', startedAt: 1 });
-  const task = crawlRepo.createTask({
-    roundId: round.id, artistId: 3, tier: 1, scope: 'incremental', now: 1_699_999_000_000,
-  });
-  crawlRepo.updateTask(task.id, { progressJson: JSON.stringify({ at: 'E:\\SECRETPROGRESS\\x', token: 'SECRETPT' }) });
-
-  const text = JSON.stringify(logDiagnostics.exportPackage());
-  assert.equal(/SECRET/.test(text), false, text);
-  assert.equal(text.includes('ENOENT open'), true);
-  assert.equal(text.includes('https://example.invalid/home/artwork/1'), true);
-});
-
-test('B08-31 唯一触发面是用户点击：无自动调用路径、无独立日志页', () => {
-  const hits = [];
-  const walk = (dir) => {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (/\.(js|vue)$/.test(entry.name) && /\/api\/logs\/export'|\.exportPackage\(\)/.test(fs.readFileSync(full, 'utf8'))) {
-        hits.push(path.relative(SRC, full).split(path.sep).join('/'));
-      }
-    }
-  };
-  walk(SRC);
-  assert.deepEqual(hits.sort(), ['server/logs/routes.js', 'web/dashboard/LogsModal.vue']);
-  const modal = fs.readFileSync(path.join(SRC, 'web/dashboard/LogsModal.vue'), 'utf8');
-  assert.match(modal, /data-testid="logs-export" @click="exportPackage"/);
-  assert.equal(modal.match(/this\.exportPackage|setInterval|setTimeout/g), null);
+  const text = JSON.stringify(pkg);
+  assert.equal(/SECRET/.test(text), false, `敏感凭据/路径 0 命中：${text}`);
+  assert.equal(text.includes('ENOENT open'), true, '错误说明保留');
+  assert.equal(text.includes('https://example.invalid/home/artwork/1'), true, 'URL 路径保留');
 });

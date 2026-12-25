@@ -2,36 +2,32 @@
 // 不从 30 天重启、不按已走档位重排。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAccountHealthServices } from '../../../src/server/account-health/routes.js';
-import { DAY_MS } from '../../../src/server/account-health/probe-plan.js';
-import { m3Fixture, seedAccount, call } from '../account-health/_fixture.js';
-
-function healthOver(fx, now) {
-  return createAccountHealthServices({
-    db: fx.db,
-    clock: () => now.v,
-    publish: (detail) => fx.published.push({ type: 'panel-changed', detail }),
-    baseUrl: fx.platform.baseUrl,
-    accountOf: (id) => fx.identityRepo.getAccount(id),
-    identityAccounts: () => fx.identityRepo.listAllAccounts(),
-  });
-}
+import {
+  startProbeEnv, seedAccount, actAccount, getRecord, patchPlan,
+  waitUntil, assertNear, DAY_MS,
+} from './_probe-fixture.mjs';
 
 test('153 停用 240 天后补检一次：档位 3、下次 120 天', async (t) => {
-  const fx = await m3Fixture(t);
-  const acc = await seedAccount(fx);
-  const now = { v: fx.START_MS };
-  const health = healthOver(fx, now);
-  await call(fx.api, `/api/accounts/${acc.accountId}/action`, { method: 'POST', body: { action: 'disable' } });
-  fx.platform.set(acc.homepagePath, { status: 404, isHomepage: true });
+  const { srv, upstream } = await startProbeEnv(t);
+  const acc = await seedAccount(srv);
+  await actAccount(srv, acc.accountId, 'disable');
+  upstream.set(acc.homepagePath, { status: 404, body: '<p>Page not found</p>' });
 
-  now.v = fx.START_MS + 240 * DAY_MS;
-  const traces = await health.runDueProbes();
-  assert.equal(traces[0].catchup, true);
-  assert.equal(fx.platform.requests.length, 1);
-  const rec = health.repo.getRecord(acc.accountId);
+  const now = Date.now();
+  const disabledAt = now - 240 * DAY_MS;
+  patchPlan(srv.openDb(), acc.accountId, {
+    disabledAt,
+    anchorAt: disabledAt,
+    nextDueAt: disabledAt + 30 * DAY_MS,
+  });
+
+  await srv.restart();
+  const db = srv.openDb();
+  await waitUntil(() => getRecord(db, acc.accountId).plan.stage === 3, { message: '等待 240 天补检结算' });
+  assert.equal(upstream.requests.length, 1);
+  const rec = getRecord(db, acc.accountId);
   assert.equal(rec.plan.stage, 3, '跨过 30/90/210 后落在第 4 档');
-  assert.equal(rec.plan.nextDueAt, now.v + 120 * DAY_MS);
-  assert.notEqual(rec.plan.nextDueAt, now.v + 30 * DAY_MS, '不从 30 天重启');
-  assert.equal(rec.plan.anchorAt, now.v);
+  assertNear(rec.plan.nextDueAt, now + 120 * DAY_MS, 10_000);
+  assert.ok(Math.abs(rec.plan.nextDueAt - (now + 30 * DAY_MS)) > 30 * DAY_MS, '不从 30 天重启');
+  assertNear(rec.plan.anchorAt, now, 10_000);
 });

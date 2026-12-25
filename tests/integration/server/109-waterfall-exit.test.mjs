@@ -1,19 +1,25 @@
+// seq 109：瀑布流来源查询走索引（不逐卡全表扫描），且服务在查询后可正常快速退出。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createAvailability } from '../../../src/server/platform/works/availability.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 
-test('109 waterfall source lookup must not scan all sources per card while exit waits', t => {
-  const db = openDatabase(':memory:');
-  t.after(() => db.close());
-  migrate(db);
-  const plans = [];
-  const availability = createAvailability({
-    prepare(sql) {
-      plans.push(...db.prepare('EXPLAIN QUERY PLAN ' + sql).all(7).map(row => row.detail));
-      return db.prepare(sql);
-    },
-  });
-  availability.listByWork(7);
-  assert.match(plans.join(' '), /SEARCH work_source .*work_id=/);
+test('109 waterfall source lookup uses work_id index and exits cleanly', async (t) => {
+  const srv = await startServer(t);
+  const db = srv.openDb({ readOnly: true });
+  const plan = db
+    .prepare('EXPLAIN QUERY PLAN SELECT source, source_pid, status, origin_url FROM work_source WHERE work_id = ?')
+    .all(7)
+    .map((row) => row.detail)
+    .join(' ');
+  assert.match(plan, /SEARCH work_source .*work_id=/);
+
+  const view = await srv.request('GET', '/api/waterfall');
+  assert.equal(view.status, 200);
+  assert.ok(view.body?.viewId);
+
+  const exitRes = await srv.request('POST', '/api/exit');
+  assert.equal(exitRes.status, 200);
+  assert.deepEqual(exitRes.body, { ok: true });
+  const { code } = await srv.exited;
+  assert.equal(code, 0);
 });

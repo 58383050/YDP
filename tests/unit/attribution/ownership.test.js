@@ -2,7 +2,7 @@
 // GM-131 / G-CAND-500 / G-CAND-507 / GM-009）。夹具经 repository 真实持久投影。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionFixture } from '../../integration/attribution/_fixture.js';
+import { attributionFixture } from './_fixture.js';
 import { registerArtist, writeBinding, unbindAccount } from '../../../src/server/identity/binding.js';
 import { renameArtist } from '../../../src/server/identity/names.js';
 import {
