@@ -8,7 +8,7 @@ import { openDatabase, migrate } from '../../../src/server/db.js';
 test('821 Bilibili actual sends resume slowly after risk and back off again on repeated 429', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100 });
   const lane = requestClock({ platform: 'BILIBILI', proxy: 'http://127.0.0.1:18444' });
-  for (const interval of [3000, 6000]) {
+  for (const interval of [6000, 12000]) {
     lane.cool('300');
     context.mock.timers.tick(300000);
     await lane.worker().permit();
@@ -40,7 +40,7 @@ with patch.object(BilibiliExtractor, 'request', return_value=SimpleNamespace(tex
   assert.deepEqual(JSON.parse(result.stdout), { _retryAfter: '300' });
 });
 
-test('821 only one recursive Bilibili catalog per port, detail still starts', async context => {
+test('821 at most two Bilibili catalogs per port, detail still starts', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 10000 });
   const db = openDatabase(':memory:');
   context.after(() => db.close());
@@ -52,14 +52,14 @@ test('821 only one recursive Bilibili catalog per port, detail still starts', as
     starts.push(Date.now());
     return held.promise;
   }, { category: 'catalog' }));
-  for (let count = 0; count < 4; count++) context.mock.timers.tick(1500);
-  assert.deepEqual(starts, [10000]);
+  for (let count = 0; count < 4; count++) context.mock.timers.tick(3000);
+  assert.deepEqual(starts, [10000, 13000]);
   await ports.run('BILIBILI', () => starts.push(Date.now()), { category: 'preview', tier: 'detail' });
-  assert.deepEqual(starts, [10000, 16000]);
+  assert.deepEqual(starts, [10000, 13000, 22000]);
   held.resolve({ ok: true });
   for (let count = 0; count < 4; count++) {
     await new Promise(resolve => setImmediate(resolve));
-    context.mock.timers.tick(1500);
+    context.mock.timers.tick(3000);
   }
   await Promise.all(jobs);
 });

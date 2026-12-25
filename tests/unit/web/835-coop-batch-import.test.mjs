@@ -18,7 +18,7 @@ const COOP = [
 ];
 
 function render(t, candidates = COOP) {
-  const options = loadSfc('artist-panel/SearchCandidates.vue', { tokens });
+  const options = loadSfc('artist-panel/SearchCandidates.vue', { tokens, SourceButtons: { name: 'SourceButtons', render: (h) => h('div') } });
   const { vm, tree } = renderSfc(options, { result: { outcome: 'ok', candidates }, targets: [] });
   t.after(() => vm.$destroy());
   return { vm, tree };
@@ -64,14 +64,12 @@ test('835 同站限制在批量导入前给出提示', (t) => {
   assert.equal(typeof vm.batchSiteLimit, 'function', '同站限制须在导入前校验');
 });
 
-test('835 待确认界面展示真实证据而非空占位', async (t) => {
-  const { vm } = render(t);
-  // 逐项展开依据后，界面须展示真实证据项与链接，不得只留空占位。
-  vm.result.candidates.forEach((_, index) => vm.toggle(index));
-  await vm.$nextTick();
-  const { tree } = { tree: vm._render() };
-  assert.ok(byTestId(tree, 'candidate-evidence').length > 0, '展开依据须存在');
-  const shown = textOf(tree);
-  assert.match(shown, /catalog_tag/, '须展示真实证据项');
-  assert.match(shown, /yande\.re\/post\/show\/777/, '须展示真实证据链接');
+test('835 待确认界面不再渲染查看依据按钮，存在只读冲突时直接提示', (t) => {
+  const withConflict = [
+    { ...COOP[0], conflicts: [{ platform: 'Y', accountUid: '502' }] },
+    ...COOP.slice(1),
+  ];
+  const { tree } = render(t, withConflict);
+  assert.equal(byTestId(tree, 'candidate-evidence-toggle').length, 0, '不应再渲染查看依据按钮');
+  assert.equal(byTestId(tree, 'candidate-conflict').length, 1, '存在只读冲突时应直接展示冲突提示');
 });

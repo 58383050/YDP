@@ -80,8 +80,8 @@ test('1005 普通行不设独立底色：行本体透明，透出侧栏背景', 
 
 test('1005 行状态只消费变量：异常/扫描底色均取自 --ap-* 变量，组件零字面色值', () => {
   const rules = new Map(styleRules('artist-panel/ArtistRow.vue'));
-  assert.match(rules.get('.artist-row--exception'), /background:\s*var\(--ap-exception-bg\)/);
-  assert.match(rules.get('.artist-row--scanning'), /background:\s*var\(--ap-scanning-bg\)/);
+  assert.match(rules.get('.artist-row--exception'), /background:.*var\(--ap-exception-bg\)/);
+  assert.match(rules.get('.artist-row--scanning'), /background:.*var\(--ap-scanning-bg\)/);
   const css = readWeb('artist-panel/ArtistRow.vue').match(/<style[^>]*>([\s\S]*?)<\/style>/)[1];
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /#[0-9a-fA-F]{3,8}\b/);
 });

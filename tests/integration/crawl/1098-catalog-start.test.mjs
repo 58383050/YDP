@@ -65,8 +65,7 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
     setFixtureEnv(t, { NODE_OPTIONS: `--import=${pathToFileURL(preload).href}`, R275_CREDENTIAL_KEY: 'fixture-key' });
   } });
   await waitFor(() => db.prepare('SELECT id FROM crawl_round').get());
-  const before = (await request('GET', '/api/dashboard/tasks')).body;
-  assert.deepEqual([before.tasks.length, before.allTasks.length], [0, 0]);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM crawl_task').get().n, 0);
   db.prepare("UPDATE source_adapter SET target_domain = ? WHERE source = 'D'").run(origin);
   const accounts = createAccountRepository(db);
   const id = accounts.upsertAccount({ platform: 'D', accountUid: '77', platformUsername: 'fixture', now: 1 });
@@ -113,8 +112,7 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
     `).all(artistId, task.round_id);
     assert.deepEqual(work.map(row => Number(row.source_pid)).sort((a, b) => b - a), posts.map(p => p.id));
   }
-  const after = (await request('GET', '/api/dashboard/tasks')).body;
-  assert.equal(after.allTasks.length, 2);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM crawl_task').get().n, 2);
   const catalog = requests.filter(url => url.pathname === '/artists/41.json' || url.searchParams.get('tags') === 'fixture_artist')
     .map(url => [url.pathname, url.searchParams.get('page')]);
   const pages = [['/artists/41.json', null], ['/posts.json', null], ['/posts.json', 'b122']];
@@ -234,15 +232,13 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
   const facts = path.join(dir, 'platform-facts.jsonl');
   const round = await waitFor(() => existsSync(facts) && readFileSync(facts, 'utf8').trim().split('\n').filter(Boolean)
     .map(JSON.parse).find(({ type }) => type === 'refresh_round_completed'));
-  const observations = db.prepare(`SELECT port, node_ref, exit_ip, verified FROM port_observation
-    WHERE kind = 'exit-check' AND port IN (7911, 7912) ORDER BY port, id`).all();
   const ports = await request('GET', '/api/dashboard/ports');
   assert.equal(ports.status, 200);
   const [first, second] = ports.body.pixiv.filter(({ port }) => port === 7911 || port === 7912);
   const catalogRequests = fake.requests.filter(({ path }) => path === '/ajax/user/123/profile/all');
   t.diagnostic(JSON.stringify({ completed: round.completed, pending: round.pending,
     catalogRequests: catalogRequests.length, statuses: [first.status, second.status] }));
-  return { round, first, second, observations, catalogRequests, db, facts };
+  return { round, first, second, catalogRequests, db, facts };
 }
 
 test('1098 production startup discovers the Pixiv author of a new library folder', async (t) => {
@@ -268,7 +264,7 @@ test('1098 production startup discovers the Pixiv author of a new library folder
 });
 
 test('239 distinct exits sharing a leaf qualify at startup and appear on S04', async (t) => {
-  const { round, first, second, observations, catalogRequests } = await startPixiv(t, {
+  const { round, first, second, catalogRequests } = await startPixiv(t, {
     exits: { 7911: '8.8.8.8', 7912: '1.1.1.1' },
     choices: { 'PX-7911': 'GROUP-A', 'PX-7912': 'GROUP-B', 'GROUP-A': 'same-leaf', 'GROUP-B': 'same-leaf' },
     boundPorts: [7911, 7912],
@@ -276,13 +272,13 @@ test('239 distinct exits sharing a leaf qualify at startup and appear on S04', a
   assert.deepEqual([first.status, second.status], ['running', 'running']);
   assert.deepEqual([round.completed, round.pending], [1, 0]);
   assert.ok(catalogRequests.length > 0);
-  assert.deepEqual(observations.map(({ exit_ip, verified }) => [exit_ip, verified]), [['8.8.8.8', 1], ['1.1.1.1', 1]]);
-  assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
-  assert.equal(observations[0].node_ref, observations[1].node_ref);
+  assert.deepEqual([first.exit?.ip, second.exit?.ip], ['8.8.8.8', '1.1.1.1']);
+  assert.match(first.nodeRef, /^node-[0-9a-f]{16}$/);
+  assert.equal(first.nodeRef, second.nodeRef);
 });
 
 test('239 provider-only Pixiv leaf is recorded and qualifies startup', async (t) => {
-  const { round, first, observations, catalogRequests } = await startPixiv(t, {
+  const { round, first, catalogRequests } = await startPixiv(t, {
     exits: { 7911: '8.8.8.8' },
     choices: { 'PX-7911': 'GROUP-A', 'GROUP-A': 'provider-leaf' },
     boundPorts: [7911],
@@ -290,43 +286,39 @@ test('239 provider-only Pixiv leaf is recorded and qualifies startup', async (t)
   });
   assert.deepEqual([round.completed, round.pending], [1, 0]);
   assert.ok(catalogRequests.length > 0);
-  assert.deepEqual([observations[0].exit_ip, observations[0].verified], ['8.8.8.8', 1]);
-  assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
-  assert.equal(first.nodeRef, observations[0].node_ref);
+  assert.equal(first.exit?.ip, '8.8.8.8');
+  assert.match(first.nodeRef, /^node-[0-9a-f]{16}$/);
   assert.equal(first.status, 'running');
 });
 
 for (const [label, exitIp] of [['no verified exit', null], ['a verified exit', '1.1.1.1']]) {
   test(`239 unbound Pixiv port with ${label} does not block startup on a shared leaf`, async (t) => {
-    const { round, first, second, observations, catalogRequests } = await startPixiv(t, {
+    const { round, first, second, catalogRequests } = await startPixiv(t, {
       exits: { 7911: '8.8.8.8', 7912: exitIp },
       choices: { 'PX-7911': 'same-leaf', 'PX-7912': 'same-leaf' },
       boundPorts: [7911],
     });
-    assert.deepEqual(observations.map(({ exit_ip, verified }) => [exit_ip, verified]), [
-      ['8.8.8.8', 1], [exitIp, Number(exitIp !== null)],
-    ]);
-    assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
-    assert.equal(observations[0].node_ref, observations[1].node_ref);
+    assert.deepEqual([first.exit?.ip ?? null, second.exit?.ip ?? null], ['8.8.8.8', exitIp]);
+    assert.match(first.nodeRef, /^node-[0-9a-f]{16}$/);
+    assert.equal(first.nodeRef, second.nodeRef);
     assert.deepEqual([round.completed, round.pending], [1, 0]);
     assert.ok(catalogRequests.length > 0);
     assert.equal(first.status, 'running');
     assert.equal(second.status, 'pending');
-    assert.equal(second.nodeRef, observations[1].node_ref);
     assert.equal(second.nodeStale, false);
   });
 }
 
 test('239 Pixiv port with previous-key credentials does not block startup on a shared leaf', async (t) => {
-  const { round, first, second, observations, catalogRequests } = await startPixiv(t, {
+  const { round, first, second, catalogRequests } = await startPixiv(t, {
     exits: { 7911: '8.8.8.8', 7912: '1.1.1.1' },
     choices: { 'PX-7911': 'same-leaf', 'PX-7912': 'same-leaf' },
     boundPorts: [7911],
     previousKeyPort: 7912,
   });
-  assert.deepEqual(observations.map(({ exit_ip, verified }) => [exit_ip, verified]), [['8.8.8.8', 1], ['1.1.1.1', 1]]);
-  assert.match(observations[0].node_ref, /^node-[0-9a-f]{16}$/);
-  assert.equal(observations[0].node_ref, observations[1].node_ref);
+  assert.deepEqual([first.exit?.ip, second.exit?.ip], ['8.8.8.8', '1.1.1.1']);
+  assert.match(first.nodeRef, /^node-[0-9a-f]{16}$/);
+  assert.equal(first.nodeRef, second.nodeRef);
   assert.deepEqual([round.completed, round.pending], [1, 0]);
   assert.ok(catalogRequests.length > 0);
   assert.deepEqual([first.status, second.status], ['running', 'pending']);

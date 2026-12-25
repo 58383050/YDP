@@ -19,7 +19,7 @@ import { createNotificationWiring } from '../../../src/server/wiring/notificatio
 import { notificationFeed } from '../../../src/server/notifications/routes.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
+import { createUiPrefRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
 import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, IDENTITY_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
@@ -136,7 +136,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, 
       isManaged: (artistId) => isManaged(identityRepo.getFetchScope(artistId)),
     }),
     ...createAccountHealthRoutes({ services: health }),
-    ...createDashboardServices({ db, repository: crawlRepo, listVersions: crawlVersions.listByWork, identity: identityRepo, clock }),
+    ...createUiPrefRoutes({ db }),
     ...createWaterfallRoutes({ domain: waterfallDomain, reveal, publishPanel: (detail) => stream.publish(PANEL_CHANGED, detail) }),
     ...createCoverRoutes({
       generator: {
@@ -247,7 +247,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, 
         server.closeAllConnections?.();
       });
       db.close();
-      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     },
   };
 }

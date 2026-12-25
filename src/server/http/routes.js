@@ -14,7 +14,7 @@ import { createArtistNewSiteRead } from '../waterfall/new-site-ack.js';
 import { createPanelRoutes } from '../artist-panel/routes.js';
 import { createLogRoutes } from '../logs/routes.js';
 import { createCrawlRoutes } from '../crawl/routes.js';
-import { createDashboardServices } from '../crawl/dashboard-services.js';
+import { createUiPrefRoutes } from '../crawl/ui-pref-routes.js';
 import { createAccountHealthRoutes } from '../account-health/routes.js';
 import { createAttributionRoutes } from '../attribution/routes.js';
 import { createPlatformRoutes } from '../platform/routes.js';
@@ -86,6 +86,7 @@ export function createRoutes(services, hooks) {
     importDomain = null,
     migration = null,
     coverConnection,
+    coverCache = null,
     publishCover = () => {},
     platformPool = null,
     pendingArbitration = null,
@@ -159,6 +160,7 @@ export function createRoutes(services, hooks) {
     ? createCoverWiring({
         listSelection: repo.listSelection,
         dataDir,
+        cache: coverCache,
         db,
         waterfallDomain,
         reveal,
@@ -171,6 +173,7 @@ export function createRoutes(services, hooks) {
     : null;
   if (cover) {
     coverConnection?.connect(cover.generator);
+    services.onCoverGenerator?.(cover.generator);
     const { busyCount, resume } = cover.generator;
     importDomain?.registerWorker({ busyCount, resume });
   }
@@ -236,13 +239,8 @@ export function createRoutes(services, hooks) {
       isManaged: (artistId) => isManaged(repo.getFetchScope(artistId)),
       observer: portObserver,
     }),
-    // B04 M4/M5 S04 只读面（任务内页 + 成果内页）：装配在 createDashboardServices 内，组合根只接线。
-    ...createDashboardServices({
+    ...createUiPrefRoutes({
       db,
-      repository: crawlRepo,
-      listVersions: crawlVersions.listByWork,
-      identity: repo,
-      clock,
       onPrefUpdated: (key) => {
         if (key === MANAGED_BACKUP_KEEP_DAILY) backupDomain?.daily?.pruneExisting();
       },
@@ -285,7 +283,6 @@ export function createRoutes(services, hooks) {
       stream,
       registerWorker: importDomain?.registerWorker,
       onExit: async () => {
-        portObserver?.checkpointLastReliableWindows();
         // Keep login available if an exit cleanup step fails before the server stops.
         await importDomain?.shutdown();
         backupDomain?.daily?.stop();
@@ -316,7 +313,7 @@ export function createRoutes(services, hooks) {
           generator: cover.generator,
           viewItemsOf: waterfallDomain.view.itemsOf,
           cache: cover.cache,
-          publishedPage: admittedPreviewFacts,
+          publishedPage: waterfallDomain.repository.previewFacts,
         })
       : []),
     // B07 M1：备份生成、列表、导出、只读校验、双份只读比对与待恢复申请。

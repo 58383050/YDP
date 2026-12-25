@@ -97,6 +97,7 @@ export function createDanbooruClient({ origin = DANBOORU_ORIGIN, headers, galler
           previewUrl: post.preview_file_url ?? null,
           sampleUrl: post.large_file_url ?? null,
           fileUrl: post.file_url ?? null,
+          fileExt: post.file_ext ?? null,
           galleryName: post.galleryName,
           fileSize: post.file_size ?? null,
           width: post.image_width ?? null,

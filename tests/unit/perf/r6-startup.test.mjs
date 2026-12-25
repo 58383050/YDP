@@ -52,11 +52,10 @@ test('640 pending identity enumeration and dispatch both yield before draining t
       await release.promise;
       throw Error('fixture stop');
     }});
-  job.catch(()=>{});
   for(let i=0;i<500&&started.length<rows.length;i++)await turn();
   await turn();
   release.resolve();
-  await assert.rejects(job,/fixture stop/);
+  await job;
   assert.equal(seen[0],120);
   assert.deepEqual(started,seen);
   assert.equal(new Set(started).size,120);

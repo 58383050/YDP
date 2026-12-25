@@ -5,6 +5,7 @@
 // 状态与文案口径：本文件只产出**状态键与数值**，一切中文短句由 web/dashboard/labels.js
 // 唯一承载（§3.2-2），不得在此重复表示文案。
 import { createPortTotals } from './port-timeline.js';
+import { requestInterval } from '../platform/request-interval.js';
 
 // PT09=C 锁定的近 5 分钟滚动窗口（唯一窗口常量表示；220「近5分钟」/232 覆盖判定共用）。
 export const WINDOW_MS = 5 * 60 * 1000;
@@ -71,6 +72,17 @@ export function summarizeWindow(rows, { now, runStart, firstAt }) {
     // 246 一行摘要取窗口内最近一条非 ok 行的错误摘要（detail.error 已在写入侧脱敏）。
     lastError: pickLastError(requests),
   };
+}
+
+export function deriveThroughput(window, source) {
+  if (!window?.covered || !source) return null;
+  const intervalMs = requestInterval(source);
+  if (!intervalMs || intervalMs <= 0) return null;
+  const max = Math.floor(WINDOW_MS / intervalMs);
+  if (max <= 0) return null;
+  const actual = (window.ok ?? 0) + (window.clientError ?? 0) + (window.serverError ?? 0)
+    + (window.rateLimited ?? 0) + (window.networkError ?? 0);
+  return { actual, max, intervalMs, percent: Math.round((actual / max) * 1000) / 10 };
 }
 
 function pickLastError(requests) {
@@ -225,7 +237,7 @@ export function deriveLast429({ port, rows, allRows, runStart, chainById }) {
   const chainId = last429.detail?.chainId ?? null;
   const chainRows = chainId == null
     ? []
-    : chainById ? chainById.get(chainId) : runScoped(allRows, runStart).filter((r) => r.detail?.chainId === chainId);
+    : chainById ? (chainById.get(chainId) ?? []) : runScoped(allRows, runStart).filter((r) => r.detail?.chainId === chainId);
   // 切换证据＝同链内 429 之后的他口行（发生时序取末行判结果；链行输入为倒序，升序重排）。
   const others = chainRows
     .filter((r) => r.port !== port && r.ts > last429.ts)
@@ -267,7 +279,7 @@ export function portEvents(rows, { runStart }) {
 // rows＝该端口可见观测行（倒序；含本运行行与一条本运行前最近行，用于 219 过期呈现）；
 // allRows＝全端口观测行（切换链跨端口判定用）。
 export function buildPortView({
-  port, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
+  port, source = null, rows, allRows, chains, runStart, now, exit, conflict, isolation, routingConfirmed, currentNode, lastNode, hasActiveWork,
   summary, history, chainById, lastRecordedAt = null, lastReliableWindow = null, includeEvents = true, queued = null,
   defaultProxy = false, direct = false,
 }) {
@@ -285,8 +297,6 @@ export function buildPortView({
     defaultProxy: Boolean(defaultProxy),
     stale: scoped.length === 0 && lastUpdateAt != null,
     lastUpdateAt,
-    // 235 代理入口与出口 IP 另列（两者是真实事实，不参与节点身份判定）。
-    entryPort: port,
     exit,
     exitConflict: conflict,
     isolation, // 'unique' | 'shared' | 'unknown'（池 exitSharedWithOtherAccount 三态原样）
@@ -297,6 +307,7 @@ export function buildPortView({
     queued,
     latency,
     window,
+    throughput: deriveThroughput(window, source),
     lastReliableWindow,
     run,
     cooldown,

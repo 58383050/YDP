@@ -113,20 +113,23 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
   // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。
   // 不删除、不改写：entries＝可解析条目数，unreadable＝不可解析条目数（失效候选的证据计数）。
   async function scan() {
-    for (const name of await fs.promises.readdir(dir)) {
-      if (!name.endsWith('.json')) continue;
-      const file = path.join(dir, name);
-      if (health.has(file)) continue;
-      let readable;
-      try {
-        const entry = JSON.parse(await fs.promises.readFile(file, 'utf8'));
-        readable = entry?.kind != null && entry?.key != null;
-      } catch (error) {
-        if (error.code === 'ENOENT') continue;
-        readable = false;
-      }
-      // An atomic write during this read has newer evidence.
-      if (!health.has(file)) health.set(file, readable);
+    const names = (await fs.promises.readdir(dir)).filter((name) => name.endsWith('.json'));
+    const BATCH = 16;
+    for (let i = 0; i < names.length; i += BATCH) {
+      await Promise.all(names.slice(i, i + BATCH).map(async (name) => {
+        const file = path.join(dir, name);
+        if (health.has(file)) return;
+        let readable;
+        try {
+          const entry = JSON.parse(await fs.promises.readFile(file, 'utf8'));
+          readable = entry?.kind != null && entry?.key != null;
+        } catch (error) {
+          if (error.code === 'ENOENT') return;
+          readable = false;
+        }
+        // An atomic write during this read has newer evidence.
+        if (!health.has(file)) health.set(file, readable);
+      }));
     }
   }
 

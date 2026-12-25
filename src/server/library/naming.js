@@ -170,6 +170,21 @@ export function parseImageName(fileName, knownArtists) {
     const source = { 'yande.re': 'Y', danbooru: 'D', gelbooru: 'G', rule34: 'R34', sakugabooru: 'S' }[named[1].toLowerCase()];
     return { source, work: `${source}_${named[2]}`, page: null, artist: null, ext: named[3], gallery: true };
   }
+  const firstNew = /^([a-z]+) ([\w.~-]+) p(\d+) (.+)\.([A-Za-z0-9]+)$/.exec(fileName);
+  if (firstNew && firstPartyOrigin(firstNew[1].toUpperCase())) {
+    const [, site, basePid, page, artist, ext] = firstNew;
+    const source = site.toUpperCase();
+    return {
+      source,
+      site,
+      work: `${source}_${basePid}!${Number(page) + 1}`,
+      basePid,
+      page: Number(page),
+      artist: artistNameOf(artist, knownArtists),
+      ext,
+      stem: fileName.slice(0, -(ext.length + 1)),
+    };
+  }
   const first = /^([A-Z]+)_([\w.~-]+!\d+) (.+)\.([A-Za-z0-9]+)$/.exec(fileName);
   if (first && firstPartyOrigin(first[1])) {
     const [, source, pid, artist, ext] = first;
@@ -272,7 +287,9 @@ export function replaceArtistName(fileName, { oldNames = [], standardName, tagFa
     return next;
   }
 
-  const head = `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;
+  const head = parsed.site
+    ? `${parsed.site} ${parsed.basePid} p${parsed.page}`
+    : `${parsed.work}${parsed.page !== null ? ` p${parsed.page}` : ''}`;
   if (parsed.artist === null) {
     return `${parsed.stem} ${localName}.${parsed.ext}`;
   }

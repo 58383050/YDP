@@ -40,26 +40,49 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
     const direct = egress?.kind === 'direct' || (!egress && defaultsToDirect(source));
     const proxy = direct ? null : egress?.kind === 'port' || egress?.kind === 'proxy' ? proxyUrlOf(egress) : undefined;
     const key = JSON.stringify([url, proxy, sample, egress?.accountUid]);
-    const existing = pending.get(key);
-    if (existing) {
-      existing.routes.add(egress);
-      return existing.job;
+    let entry = pending.get(key);
+    if (!entry) {
+      const controller = new AbortController();
+      const routes = new Set();
+      const route = {
+        ...egress,
+        signal: controller.signal,
+        get tier() {
+          let best = 'background';
+          for (const item of routes) if (rankOf(item?.tier) < rankOf(best)) best = item.tier;
+          return best;
+        },
+        onProgress() {
+          for (const item of routes) item?.onProgress?.();
+        },
+      };
+      const job = collect(target, url, proxy, route, sample).finally(() => pending.delete(key));
+      entry = { routes, job, controller };
+      pending.set(key, entry);
     }
-    const routes = new Set([egress]);
-    const route = {
-      ...egress,
-      get tier() {
-        let best = 'background';
-        for (const item of routes) if (rankOf(item?.tier) < rankOf(best)) best = item.tier;
-        return best;
-      },
-      onProgress() {
-        for (const item of routes) item?.onProgress?.();
-      },
-    };
-    const job = collect(target, url, proxy, route, sample).finally(() => pending.delete(key));
-    pending.set(key, { routes, job });
-    return job;
+    const callerSignal = egress?.signal;
+    if (callerSignal?.aborted) {
+      if (entry.routes.size === 0) entry.controller.abort();
+      return Promise.resolve({ ok: false, outcome: 'timeout' });
+    }
+    entry.routes.add(egress);
+    if (!callerSignal) return entry.job;
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        callerSignal.removeEventListener('abort', onAbort);
+        entry.routes.delete(egress);
+      };
+      const onAbort = () => {
+        cleanup();
+        if (entry.routes.size === 0) entry.controller.abort();
+        resolve({ ok: false, outcome: 'timeout' });
+      };
+      callerSignal.addEventListener('abort', onAbort, { once: true });
+      entry.job.then(
+        (res) => { cleanup(); resolve(res); },
+        (err) => { cleanup(); reject(err); },
+      );
+    });
   };
 
   async function collect(target, url, proxy, egress, sample) {

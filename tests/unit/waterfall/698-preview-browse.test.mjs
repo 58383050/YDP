@@ -32,7 +32,7 @@ test('609 circle suppresses matching profile but preserves other artists', () =>
 test('41 详情只出当前平台画师主页，Pixiv 图片域显示站名', () => {
   const { vm } = toolbar(false);
   assert.equal(vm.siteName, 'Pixiv');
-  assert.deepEqual(vm.profiles.map(p => [p.name,p.href]), [['name','https://www.pixiv.net/users/27']]);
+  assert.deepEqual(vm.profiles.map(p => [p.name,p.href]), [['name','https://www.pixiv.net/users/27/artworks']]);
 });
 test('609 默认展示社团、画师、版权和角色，隐藏普通和缺陷标签', () => {
   assert.deepEqual(toolbar(false).vm.tagRows.map(r => r.tag), ['circle','series','hero']);

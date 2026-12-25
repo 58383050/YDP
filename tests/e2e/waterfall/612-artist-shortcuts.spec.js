@@ -24,7 +24,7 @@ test('612 仅显示本图源画师主页，站名使用实际回链', async ({ p
       await expect(link).toHaveCount(1);
       await expect(link).toHaveText(id === post ? '[ 画师 ] P name' : '[ 画师 ] y_artist');
       await expect(link).toHaveAttribute('href', id === post
-        ? 'https://www.pixiv.net/users/456' : 'https://yande.re/artist/show/123');
+        ? 'https://www.pixiv.net/users/456/artworks' : 'https://yande.re/artist/show/123');
       await expect(link).toHaveAttribute('target', '_blank');
       await page.getByTestId('preview-close').click();
     }

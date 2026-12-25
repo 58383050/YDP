@@ -1,10 +1,10 @@
+import importlib.util
 import json
 import os
 import re
 import sys
 from functools import partial
 from types import SimpleNamespace
-from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
 try:
@@ -12,6 +12,21 @@ try:
     from gallery_dl.extractor.message import Message
 except ModuleNotFoundError:
     sys.exit(26)
+
+
+def _load_verify_module():
+    spec = importlib.util.spec_from_file_location(
+        'r275_gallery_verify',
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gallery-verify.py'),
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_verify_mod = _load_verify_module()
+BOORU_TARGETS = _verify_mod.BOORU_TARGETS
+rejected_credential = _verify_mod.rejected_credential
 
 
 def json_value(value):
@@ -126,93 +141,12 @@ def initialize(engine, query):
     engine.initialize()
 
 
-def check_probe_response(platform, response, **kwargs):
-    if response.status_code in (401, 403, 429) or response.status_code >= 500:
-        raise exception.HttpError(response=response)
-    if response.status_code != 200:
-        return
-    if platform == 'BILIBILI' and response.json().get('code') == -101:
-        raise exception.AuthenticationError()
-    if platform in ('MISSKEY', 'PAWOO', 'SKEB') and not isinstance(response.json(), list):
-        raise exception.AbortExtraction('Unexpected account response')
-
-
-def has_logout_control(engine):
-    response = engine.request(engine.root + '/', allow_redirects=False)
-    if response.status_code != 200:
-        return False
-    origin = urlsplit(engine.root)
-    controls = []
-
-    def read_control(tag, attributes):
-        if tag in ('a', 'form'):
-            url = dict(attributes).get('href' if tag == 'a' else 'action')
-            if url:
-                target = urlsplit(urljoin(engine.root, url))
-                if target.scheme == origin.scheme and target.netloc == origin.netloc:
-                    controls.append(target.path)
-
-    parser = HTMLParser()
-    parser.handle_starttag = read_control
-    parser.feed(response.text)
-    parser.close()
-    return any(re.search(r'/(?:log[-_]?out|sign[-_]?out)/?$', path, re.I) for path in controls)
-
-
-BOORU_TARGETS = {
-    'G': 'https://gelbooru.com/index.php?page=post&s=list&tags=all',
-    'R34': 'https://rule34.xxx/index.php?page=post&s=list&tags=all',
-}
+def verify_result(query):
+    return _verify_mod.verify_result(query, configure, initialize)
 
 
 def verify(query):
-    platform = query['platform']
-    targets = {
-        **BOORU_TARGETS,
-        'TWITTER': 'https://x.com/i/bookmarks',
-        'BLUESKY': 'https://bsky.app/profile/artist.test/media',
-        'MISSKEY': 'https://misskey.io/my/favorites',
-        'PAWOO': 'https://pawoo.net/bookmarks',
-        'TUMBLR': 'https://staff.tumblr.com/',
-        'BILIBILI': 'https://space.bilibili.com/1/dynamic',
-        'SKEB': 'https://skeb.jp/following_users',
-        'WEIBO': 'https://weibo.com/u/1',
-        'ARTSTATION': 'https://www.artstation.com/artist',
-        'DEVIANTART': 'https://www.deviantart.com/artist/gallery/all',
-        'NEWGROUNDS': 'https://artist.newgrounds.com/art',
-        'LOFTER': 'https://artist.lofter.com/',
-    }
-    engine = extractor.find(targets[platform])
-    configure(engine, query)
-    try:
-        initialize(engine, query)
-        engine.session.hooks['response'].append(partial(check_probe_response, platform))
-        if platform in BOORU_TARGETS:
-            if next(iter(engine.posts()), None) is None:
-                return 'unknown'
-        elif platform == 'TWITTER':
-            if not engine.cookies_check(engine.cookies_names):
-                return 'lapsed'
-            next(engine.tweets(), None)
-        elif platform == 'BLUESKY':
-            engine.api.authenticate()
-        elif platform == 'BILIBILI':
-            if not engine.api.login_user_id():
-                return 'unknown'
-        elif platform == 'TUMBLR':
-            blog = engine.api.info('staff')
-            if engine.api.api_key or 'followed' not in blog:
-                return 'unknown'
-        elif platform in ('MISSKEY', 'PAWOO', 'SKEB'):
-            stream = {'MISSKEY': 'notes', 'PAWOO': 'statuses', 'SKEB': 'users'}[platform]
-            item = next(getattr(engine, stream)(), None)
-            if item is not None and not isinstance(item, dict):
-                return 'unknown'
-        elif not has_logout_control(engine):
-            return 'unknown'
-        return 'valid'
-    except (exception.GalleryDLException, ValueError) as error:
-        return 'lapsed' if rejected_credential(error) else 'unknown'
+    return verify_result(query)['loginState']
 
 
 def gallery_name(engine, metadata):
@@ -396,7 +330,7 @@ def run_session_query(query):
 
 def collect(query):
     if query.get('verify'):
-        print(json.dumps({'loginState': verify(query)}))
+        print(json.dumps(verify_result(query)))
         print('null')
         return
     engine = extractor.find(query['url'])
@@ -404,21 +338,6 @@ def collect(query):
         raise ValueError('unsupported extractor')
     emit(engine, query)
     print('null')
-
-
-def rejected_credential(error):
-    if isinstance(error, (exception.AuthRequired, exception.AbortExtraction)) and 'missing authentication' in str(error).lower():
-        return True
-    if isinstance(error, exception.AuthRequired):
-        error = error.__context__
-    if isinstance(error, exception.AuthenticationError):
-        return True
-    if isinstance(error, exception.HttpError):
-        return error.status == 401
-    if isinstance(error, exception.AbortExtraction):
-        return any(reason in str(error).lower() for reason in (
-            'invalid api key', 'invalid user id', 'invalid or missing access token', 'could not authenticate you'))
-    return False
 
 
 if __name__ == '__main__':

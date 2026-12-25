@@ -264,6 +264,7 @@ test('750 F01 快速切画师并发竞态下丢弃旧画师迟到响应，不覆
     _isDestroyed: false,
     $nextTick: () => {},
     nav: { clearIntent() {} },
+    stateSync: async () => {},
     get wf() { return getWaterfallUi(); },
     get newSite() { return { active: false, watermark: null }; },
     get viewingArtistId() { return currentArtist; },

@@ -1,4 +1,5 @@
 import { createFirstFullState } from './first-full.js';
+import { createImportSelection } from './import-selection.js';
 // 身份域仓储入口。画师、名称、账号、候选与勾选在此写入，事件读写由 identity-events 装配。
 import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
@@ -242,6 +243,7 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     },
 
     ...createFirstFullState(db),
+    ...createImportSelection(db),
 
     // ---- artist_selection（543 勾选集合与抓取集合独立 / 12 单选与多选）----
     setSelection(artistId, selected) {
@@ -259,7 +261,8 @@ export function createIdentityRepository(db, { onAccountAdded, onFetchScopeAdded
     // 571：新文件夹收录 → 待识别（不抓取）、初始勾选；546：重新添加生成新画师记录。
     ensureArtistFromFolder(folderName) {
       return repository.transaction(() => {
-        const artistId = repository.createArtist({ selected: true });
+        const artistId = repository.createArtist();
+        repository.applyImportSelection(artistId);
         repository.setCurrentName(artistId, folderName, 'manual');
         return artistId;
       });

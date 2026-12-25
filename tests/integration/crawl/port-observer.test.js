@@ -105,7 +105,7 @@ test('1098 a previously qualified port cannot be granted after account change di
   assert.equal((await ports.qualifyPort(input)).qualified, true);
   secondExit = shared.origin;
   const verdict = await ports.qualifyPort({ ...input, accountUid: 'after', cookies: 'sid=after' }, true);
-  assert.equal(repository.latestConflictPerPort()[0].port, 7912);
+  assert.equal(observer.portsView().pixiv.find((row) => row.port === 7912).exitConflict.conflictWith, 7911);
   const result = await pool.run({ kind: 'ajax', category: 'catalog', tier: 'background', accountUid: 'after' }, async () => ({ outcome: 'ok' }));
   assert.deepEqual([verdict.qualified, result.port, result.outcome], [false, null, 'no_eligible_port']);
   thirdExit = unique.origin;
@@ -144,7 +144,7 @@ test('239 current upstream node is recorded with the exit as optional metadata',
     pool, observeExit: observer.observeExits, verifySession: async () => ({ ok: true }),
   });
   await observer.observeExits();
-  assert.match(repository.listPortObservations({ port: 7911 })[0].node_ref, /^node-[0-9a-f]{16}$/);
+  assert.match(observer.portsView().pixiv[0].nodeRef, /^node-[0-9a-f]{16}$/);
   assert.deepEqual(controllerCalls, ['PX-7911', 'test-node', 'PX-7911', 'test-node']
     .map((name) => ['GET', `/proxies/${name}`, 'Bearer fixture-key']));
   assert.equal((await qualifier.qualifyPort(input)).qualified, true);
@@ -217,10 +217,6 @@ test('239 登记链①：可验证且无冲突＝setExitMapping 唯一登记口�
   assert.deepEqual(results, [{ port: 7911, registered: true, ip: '8.8.8.8' }]);
   // 池唯一登记口：出口事实已登记（exitKey=IP）
   assert.equal(pool.exitSharedWithOtherAccount(7911, 'acct-1'), false, '已登记且无他口共享＝独立');
-  // verified=1 行落表
-  const verified = repository.latestVerifiedExitPerPort();
-  assert.deepEqual(verified.map((r) => r.port), [7911]);
-  assert.equal(verified[0].exit_ip, '8.8.8.8');
   // 视图：exit 事实＋隔离三态 unique
   const view = observer.portsView();
   assert.equal(view.pixiv[0].exit.ip, '8.8.8.8');
@@ -251,10 +247,6 @@ test('239 登记链②：同一出口 IP 已被他口占用＝不登记＋冲突
   assert.equal(conflict.conflictWith, 7911);
   // 7912 无池登记（不假装满足两口）
   assert.equal(pool.exitSharedWithOtherAccount(7912, 'acct-1'), null, '冲突口不登记＝事实未知');
-  // 冲突证据行落表
-  const conflicts = repository.latestConflictPerPort();
-  assert.deepEqual(conflicts.map((r) => r.port), [7912]);
-  assert.equal(JSON.parse(conflicts[0].detail_json).conflictWith, 7911);
   // 视图：冲突证据＋隔离未知
   const view = observer.portsView();
   const v7912 = view.pixiv.find((v) => v.port === 7912);
@@ -283,15 +275,12 @@ test('239 登记链③：观测失败＝不登记＋network_error 行；回显�
     { port: 7911, registered: false, ip: null },
     { port: 7913, registered: false, ip: null },
   ]);
-  // 观测行留痕：7911=4xx（echo 200 但不可解析）、7913=network_error（连接断开）
-  const rows = repository.listPortObservations({ kind: null });
-  const kinds = new Map(rows.map((r) => [r.port, r.outcome]));
-  assert.equal(kinds.get(7911), '4xx');
-  assert.equal(kinds.get(7913), 'network_error');
-  assert.equal(repository.latestVerifiedExitPerPort().length, 0, '无任何登记');
-  assert.equal(pool.exitSharedWithOtherAccount(7913, 'acct-1'), null);
-  // 视图：两口均待确认（exitKey null → 既有资格链判待确认，不建第二套资格判定）
+  // 视图：两口均无登记且均待确认；事件留痕 7911=4xx、7913=network_error
   const view = observer.portsView();
+  assert.equal(view.pixiv.find((v) => v.port === 7911).events[0].outcome, '4xx');
+  assert.equal(view.pixiv.find((v) => v.port === 7913).events[0].outcome, 'network_error');
+  assert.deepEqual(view.pixiv.map((v) => v.exit), [null, null]);
+  assert.equal(pool.exitSharedWithOtherAccount(7913, 'acct-1'), null);
   assert.deepEqual(view.pixiv.map((v) => v.status), ['pending', 'pending']);
 });
 

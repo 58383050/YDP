@@ -8,12 +8,14 @@
            画师侧栏行内来源按钮面）；review＝M4 审核工作台（#/review 三形态，parseHash 唯一解析）；
            dashboard＝B04 S04 抓取仪表盘（#/dashboard，四内页页签在组件内部 seq 271）。 -->
       <div data-testid="content-slot">
+        <keep-alive include="WaterfallPage">
+          <WaterfallPage v-if="contentRoute.page === 'home'" :artists="panel.artists" @waterfall-ready.once="markWaterfall" />
+        </keep-alive>
         <ReviewWorkbench v-if="contentRoute.page === 'review'" :route="contentRoute" />
         <!-- B04 M4 §5.4：任务深链 view:'task'+taskId 经 route 下发，TasksPage 左栏选中该任务。 -->
         <DashboardPage v-else-if="contentRoute.page === 'dashboard'" :route="contentRoute" />
         <!-- B09 第三段：杂图反查结果页（#/misc-search，parseHash 唯一解析）。 -->
         <MiscSearchPage v-else-if="contentRoute.page === 'misc-search'" />
-        <WaterfallPage v-else :artists="panel.artists" @waterfall-ready.once="markWaterfall" />
       </div>
       <!-- 815：连接状态通道（M7）——覆盖层，不影响内容槽渲染 -->
       <ConnectionBanner />

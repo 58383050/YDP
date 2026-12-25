@@ -2,6 +2,7 @@ import path from 'node:path';
 import { parseFileWork, toFolderName } from '../library/naming.js';
 import { createMetadata } from '../platform/works/metadata.js';
 import { createPriorityResolver } from '../platform/priority.js';
+import { selectedFirst } from '../platform/artist-priority.js';
 import { createSocietyServices } from './societies.js';
 import { readCredits } from './work-artist.js';
 import { creditIndex } from './coop-credits.js';
@@ -93,7 +94,7 @@ export function createCreditImport(options) {
     return candidate ? commit(candidate, []) : { deferred: true };
   }
 
-  async function splitLocal(artistId, read, isCurrent = () => true) {
+  async function splitLocal(artistId, read, isCurrent = () => true, { localOnly = false } = {}) {
     const folder = library.repo.getFolder(artistId)?.rel_path;
     const classified = repo.classifiedSources();
     const known = [];
@@ -108,7 +109,7 @@ export function createCreditImport(options) {
       if (classified.has(facts?.source) && facts.tags.length && Object.keys(facts.types).length) {
         known.push({ file, work, facts, source: facts.source });
       } else if (classified.has(work.source)) {
-        if (read) missing.push({ file, work, source: work.source });
+        if (read && !localOnly) missing.push({ file, work, source: work.source });
         else incomplete = true;
       }
     }
@@ -122,10 +123,11 @@ export function createCreditImport(options) {
     }
     const hasExtraCatalog = !incomplete && repo.listAccounts(artistId).some(row => classified.has(row.platform)
       && row.status === 'active' && retainedAccount(repo, library, row));
-    return (known.length > 0 || hasExtraCatalog) && splitBatch(artistId, folder, known, isCurrent, incomplete);
+    if (localOnly && !hasExtraCatalog) return false;
+    return (known.length > 0 || hasExtraCatalog) && splitBatch(artistId, folder, known, isCurrent, incomplete, { localOnly });
   }
 
-  async function splitBatch(artistId, folder, files, isCurrent, incomplete = false) {
+  async function splitBatch(artistId, folder, files, isCurrent, incomplete = false, { localOnly = false } = {}) {
     const creditsOf = creditIndex(repo);
     const groups = new Map();
     const homeTags = new Map();
@@ -167,9 +169,10 @@ export function createCreditImport(options) {
       if (current.first !== first || owner === null || circleOnly) continue;
       const splitFrom = person && retainedAccount(repo, library, person, owner === artistId ? homeTags.get(source) : undefined);
       if (splitFrom === null || (owner === artistId && !splitFrom)) continue;
+      if (localOnly && (!person || !splitFrom)) continue;
       if (splitFrom && disputed.has(source + ':' + (splitFrom.catalogTag || splitFrom.display_name))) continue;
       if (splitFrom && person.binding_origin === 'manual') {
-        requestSplit(person, splitFrom, matches);
+        if (!localOnly) requestSplit(person, splitFrom, matches);
         continue;
       }
       // 普通未绑定目录先交建表仲裁，不能把两位首署作者提前各自建档。
@@ -184,8 +187,12 @@ export function createCreditImport(options) {
       const resolved = person ? boundCandidate(person, first) : candidate ?? await identify(source, first);
       if (!isCurrent() || library.repo.getFolder(artistId)?.rel_path !== folder) break;
       if (!resolved || leads.some(row => row.account_uid !== resolved.accountUid)) continue;
-      commit(resolved, matches, splitFrom);
-      changed = true;
+      try {
+        commit(resolved, matches, splitFrom);
+        changed = true;
+      } catch (err) {
+        console.warn(`splitBatch commit skipped artist=${artistId} tag=${first}:`, err?.message ?? err);
+      }
     }
     if (!incomplete && isCurrent() && library.repo.getFolder(artistId)?.rel_path === folder) {
       const classified = repo.classifiedSources();
@@ -197,14 +204,47 @@ export function createCreditImport(options) {
         if (disputed.has(row.platform + ':' + (row.catalogTag || row.display_name))
           || disputed.has(row.platform + ':' + (splitFrom.catalogTag || splitFrom.display_name))) continue;
         if (row.binding_origin === 'manual') continue;
-        if (detachCatalogAccount(options, row, splitFrom)) {
-          publish({ kind: 'identity' });
-          changed = true;
+        try {
+          if (detachCatalogAccount(options, row, splitFrom)) {
+            publish({ kind: 'identity' });
+            changed = true;
+          }
+        } catch (err) {
+          console.warn(`detachCatalogAccount skipped artist=${artistId} account=${row.id}:`, err?.message ?? err);
         }
       }
     }
     return changed;
   }
 
-  return { splitLocal, creditOwner };
+  // 启动早期零网络剥离通道：仅处理存在多条同图站活跃账号的画师，与 library_verify 全库扫描解耦。
+  async function detachLocal(signal) {
+    const classifiedList = [...repo.classifiedSources()];
+    if (!classifiedList.length) return false;
+    const marks = classifiedList.map(() => '?').join(', ');
+    const candidateIds = db.prepare(
+      `SELECT DISTINCT artist_id FROM account
+        WHERE status = 'active' AND platform IN (${marks})
+        GROUP BY artist_id, platform
+       HAVING COUNT(*) >= 2`,
+    ).all(...classifiedList).map((row) => row.artist_id);
+    if (!candidateIds.length) return false;
+    const ordered = selectedFirst(candidateIds, (id) => id, repo.listSelection());
+    let anyChanged = false;
+    for (const [index, artistId] of ordered.entries()) {
+      if (signal?.aborted) break;
+      if (index && index % 4 === 0) await new Promise(setImmediate);
+      const lifetime = repo.getArtistLifetime(artistId);
+      const isCurrent = () => !signal?.aborted && repo.getArtistLifetime(artistId) === lifetime;
+      if (!isCurrent()) continue;
+      try {
+        if (await splitLocal(artistId, null, isCurrent, { localOnly: true })) anyChanged = true;
+      } catch (err) {
+        console.warn(`local catalog detach skipped artist=${artistId}:`, err?.message ?? err);
+      }
+    }
+    return anyChanged;
+  }
+
+  return { splitLocal, detachLocal, creditOwner };
 }

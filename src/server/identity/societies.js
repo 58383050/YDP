@@ -14,7 +14,8 @@ const workKey = ({ source, sourcePid }) => source + ':' + sourcePid;
 
 // 目录需要本地 artist_id。用名称出处区分社团建档和同名个人，不推断账号或成员。
 export function createSocietyOwner(repo, name) {
-  const artistId = repo.createArtist({ selected: true });
+  const artistId = repo.createArtist();
+  repo.applyImportSelection(artistId);
   repo.setCurrentName(artistId, name, SOCIETY_NAME);
   return artistId;
 }

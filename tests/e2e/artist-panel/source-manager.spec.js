@@ -195,31 +195,18 @@ test('505 候选摘要与依据展开：只显示基本信息、缺主页写未�
   await expect(page.getByTestId('candidates-title')).toHaveText('识别结果（2）');
   const items = page.getByTestId('candidate-item');
   await expect(items).toHaveCount(2);
-  // (1) 默认摘要：名称/平台/UID/主页；缺主页如实写「未核实」，无显示名不编造
+  // (1) 默认摘要：画师行样式（新画师徽章 + 名称 + 右侧站点图标按钮）；缺主页图标无 href 且提示待核实，无显示名不编造
+  await expect(items.nth(0).getByTestId('candidate-new-badge')).toHaveText('新');
   await expect(items.nth(0).getByTestId('candidate-name')).toHaveText('候选甲');
-  await expect(items.nth(0).getByTestId('candidate-platform')).toHaveText('p');
-  await expect(items.nth(0).getByTestId('candidate-uid')).toHaveText('55501');
-  await expect(items.nth(0).getByTestId('candidate-home')).toHaveText('https://example.invalid/profile/p/55501');
-  await expect(items.nth(1).getByTestId('candidate-home')).toHaveText('主页未核实');
+  await expect(items.nth(0).getByTestId('account-button-p:55501')).toHaveAttribute('href', 'https://example.invalid/profile/p/55501');
+  await expect(items.nth(1).getByTestId('candidate-new-badge')).toHaveText('新');
   await expect(items.nth(1).getByTestId('candidate-name')).toHaveText('（无显示名）');
-  // 依据默认收起；展开后给出真实已有依据与冲突说明
-  await expect(page.getByTestId('candidate-evidence')).toHaveCount(0);
-  await items.nth(0).getByTestId('candidate-evidence-toggle').click();
-  await expect(items.nth(0).getByTestId('candidate-evidence')).toContainText('强证据');
-  const evidenceText = (await items.nth(0).getByTestId('candidate-evidence-item').innerText())
-    .replace(/\s+/g, ' ')
-    .replace(/：\s+/g, '：')
-    .trim();
-  expect(evidenceText).toBe('homepage_link：https://example.invalid/profile/p/55501');
+  await expect(items.nth(1).getByTestId('account-button-y:55502')).not.toHaveAttribute('href');
+  await expect(items.nth(1).getByTestId('account-button-y:55502')).toHaveAttribute('title', /主页地址待平台核实/);
+  // 不再渲染「查看依据」按钮；存在只读冲突时直接提示，无 candidateId 不提供确认按钮
+  await expect(page.getByTestId('candidate-evidence-toggle')).toHaveCount(0);
   await expect(items.nth(0).getByTestId('candidate-conflict')).toContainText('只读冲突');
-  // 收起不影响候选选择（按钮仍在）
-  await items.nth(0).getByTestId('candidate-evidence-toggle').click();
-  await expect(page.getByTestId('candidate-evidence')).toHaveCount(0);
   await expect(items.nth(0).getByTestId('candidate-confirm')).toBeVisible();
-  // 弱证据且无依据 → 如实说明；无 candidateId → 不提供确认按钮
-  await items.nth(1).getByTestId('candidate-evidence-toggle').click();
-  await expect(items.nth(1).getByTestId('candidate-evidence')).toContainText('弱证据');
-  await expect(items.nth(1).getByTestId('candidate-evidence-empty')).toHaveText('未获得可核实的匹配依据');
   // 多候选走合作作品批量导入：没有单条确认按钮，但该候选仍在批量选择面内。
   await expect(items.nth(1).getByTestId('candidate-checkbox')).toBeVisible();
   await expect(items.nth(1).getByTestId('candidate-confirm')).toHaveCount(0);

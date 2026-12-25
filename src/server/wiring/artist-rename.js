@@ -156,7 +156,10 @@ function standardName(verdicts, identityRepo, artistId) {
   }
   const wiki = identityRepo.currentSourceNames?.(artistId)?.ywiki;
   if (wiki) snapshot.ywiki = wiki;
-  return folderChoice(snapshot);
+  return folderChoice(snapshot, {
+    order: identityRepo.nameSourceOrder?.(),
+    classified: identityRepo.classifiedSources?.(),
+  });
 }
 
 export const RENAME_CHECK_TTL_MS = 7 * 24 * 60 * 60 * 1000;

@@ -9,7 +9,7 @@ import { listArtistPanel } from '../../../src/server/artist-panel/query.js';
 
 const IMG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
-test('571 新建画师文件夹被扫描发现并收录，初始勾选，身份未确认保持待识别不抓取', async (t) => {
+test('571 新建画师文件夹被扫描发现并收录，默认保持勾选不变，身份未确认保持待识别不抓取', async (t) => {
   const { libraryRoot, identityRepo, services } = libraryFixture(t);
   makeFolder(libraryRoot, '画师甲', { '144510338 p0 画师甲.jpg': IMG });
   const r = await services.scanner.scan();
@@ -17,8 +17,8 @@ test('571 新建画师文件夹被扫描发现并收录，初始勾选，身份�
   const folders = services.repo.listFolders();
   assert.equal(folders.length, 1);
   const artistId = folders[0].artist_id;
-  // (1) 收录为画师 + (2) 初始勾选
-  assert.equal(identityRepo.isSelected(artistId), true);
+  // (1) 收录为画师 + (2) 默认关闭「导入时仅勾选新画师」时不自动叠加勾选
+  assert.equal(identityRepo.isSelected(artistId), false);
   assert.equal(listArtistPanel(identityRepo).artists.some((a) => a.artistId === artistId), true);
   // (3) 身份未确认 → 待识别，不抓取（不在抓取集合）
   assert.equal(identityRepo.getArtist(artistId).status, 'pending_identity');

@@ -93,8 +93,28 @@ export function createCrawlEngineWiring({
       : fn()
   );
 
+  // @state-holder crawl-engine-tracked-loops — deduplicates singleton drain/rescan promises in perfDiagnostics.
+  let activeDrain = null;
+  let activePump = null;
+  const trackSingleton = (name, start, getActive, setActive) => {
+    const existing = getActive();
+    if (existing) {
+      Promise.resolve(start()).catch(() => {});
+      return existing;
+    }
+    const promise = start();
+    setActive(promise);
+    const tracked = runWith(name, null, () => promise);
+    if (promise && typeof promise.finally === 'function') {
+      promise.finally(() => { if (getActive() === promise) setActive(null); });
+    } else {
+      setActive(null);
+    }
+    return tracked;
+  };
+
   // 认领同步落 running，后续提交可立即唤醒其他站点。
-  const pump = () => runWith('crawl.rescan_pump', null, () => engine.enqueueRescan())
+  const pump = () => trackSingleton('crawl.rescan_pump', () => engine.enqueueRescan(), () => activePump, (p) => { activePump = p; })
     .catch(err => console.error('rescan run failed', err));
 
   // 进页链：crawlQueue.submit 仍是唯一提交路径，提交后触发执行。
@@ -114,7 +134,7 @@ export function createCrawlEngineWiring({
   }
 
   const runTasks = () => Promise.all([
-    runWith('crawl.run_tasks', null, () => engine.runTasks()),
+    trackSingleton('crawl.run_tasks', () => engine.runTasks(), () => activeDrain, (p) => { activeDrain = p; }),
     pump(),
   ]);
   return { engine, rescanQueue, runTasks, onCoverReady };

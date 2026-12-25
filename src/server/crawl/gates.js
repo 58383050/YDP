@@ -37,20 +37,32 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
     // 翻转发布集合。前置（637/CLOSING-27）：只有已 markScanComplete 的画师候选才在
     // gate_pending；未扫完的画师作品仍是 candidate，任何回执都不入流。失败项不入流、
     // 继续自动重试；同一画师仍有失败残留时，本批 released 行如实落 partial_released。
-    applySimilarity(roundId, settleContext = null) {
+    applySimilarity(roundId, settleContext = null, { artistIds = null } = {}) {
       // 同轮按来源和作品唯一。成功后移出本次集合，后续回执不会重复发布。
       const keyOf = (source, workId) => `${source}:${workId}`;
-      const pending = new Map(repository.listWorksByState(roundId, ['gate_pending'])
-        .map(work => [keyOf(work.source, work.work_id), work]));
+      const pendingRows = artistIds
+        ? [...new Set(artistIds)].flatMap((artistId) => repository.listWorksByState(roundId, ['gate_pending'], artistId))
+        : repository.listWorksByState(roundId, ['gate_pending']);
+      const pending = new Map(pendingRows.map(work => [keyOf(work.source, work.work_id), work]));
       if (pending.size === 0) {
         return { released: [], pending: repository.countPendingWorks(roundId) };
       }
       const released = [];
       const receipts = settleContext?.receipts ?? repository.listLatestPairReceipts();
-      const okKeys = settleContext?.okKeys
-        ?? new Set(receipts.filter(r => r.similarityOk).map(r => keyOf(r.source, r.workId)));
+      let okOrder = settleContext?.okOrder;
+      if (!okOrder) {
+        okOrder = new Map();
+        for (let i = 0; i < receipts.length; i += 1) {
+          const r = receipts[i];
+          if (!r.similarityOk) continue;
+          const k = keyOf(r.source, r.workId);
+          if (!okOrder.has(k)) okOrder.set(k, i);
+        }
+      }
+      const okKeys = okOrder;
       if (settleContext && !settleContext.receipts) {
         settleContext.receipts = receipts;
+        settleContext.okOrder = okOrder;
         settleContext.okKeys = okKeys;
       }
       // #83/#84/#85 硬约束：新站点(initial_site=1)必须等该画师该站点完全抓完(无429/未完页/first_full_done=0/candidate)
@@ -112,14 +124,20 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
           }
         }
       }
+      const toRelease = [];
+      for (const [key, work] of pending) {
+        const order = okOrder.get(key);
+        if (order === undefined) continue;
+        if (work.initial_site === 1 && blockedNewSite.has(`${work.artist_id}:${work.source}`)) continue;
+        toRelease.push([order, key, work]);
+      }
+      if (toRelease.length === 0) {
+        return { released: [], pending: repository.countPendingWorks(roundId) };
+      }
+      if (toRelease.length > 1) toRelease.sort((a, b) => a[0] - b[0]);
       const now = clock();
       const apply = () => {
-        for (const receipt of receipts) {
-          if (!receipt.similarityOk) continue;
-          const key = keyOf(receipt.source, receipt.workId);
-          const work = pending.get(key);
-          if (!work) continue;
-          if (work.initial_site === 1 && blockedNewSite.has(`${work.artist_id}:${work.source}`)) continue;
+        for (const [, key, work] of toRelease) {
           repository.setWorkReleaseState(work.id, 'released', now);
           pending.delete(key);
           released.push(work);

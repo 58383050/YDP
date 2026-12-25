@@ -67,14 +67,27 @@ server.once('exit', (code, signal) => {
 });
 
 // The bound address comes from this child, including when the requested port is zero.
+const http = require('node:http');
+function probeHomepage(url, signal) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, { signal }, res => {
+      res.resume();
+      res.once('end', () => {
+        if (res.statusCode !== 200) reject(new Error('The homepage returned HTTP ' + res.statusCode + '.'));
+        else resolve();
+      });
+      res.once('error', reject);
+    });
+    req.once('error', reject);
+  });
+}
+
 async function openWhenReady() {
   const [url] = await once(server, 'message', { signal: lifecycle.signal });
   const deadline = AbortSignal.timeout(30_000);
   const signal = AbortSignal.any([deadline, lifecycle.signal]);
   try {
-    const response = await fetch(url, { redirect: 'manual', signal });
-    if (response.status !== 200) throw new Error('The homepage returned HTTP ' + response.status + '.');
-    await response.arrayBuffer();
+    await probeHomepage(url, signal);
   } catch (error) {
     if (deadline.aborted) throw new Error('The server did not return HTTP 200 within 30 seconds.');
     throw error;

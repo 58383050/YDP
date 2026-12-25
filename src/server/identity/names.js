@@ -3,6 +3,9 @@
 import { requireAccount, requireName } from './account-guard.js';
 import { nameKeys, defaultArtistSources } from './source-names.js';
 import { artistSites } from '../platform/artist-sites.js';
+import { galleryBoorus } from '../../shared/gallery-booru.js';
+
+const SECONDARY_GALLERIES = new Set(['Y', 'D', 'S', ...galleryBoorus]);
 
 // 26/72：改名审计的事件种类（唯一出处；写入在 renameArtist，读回在 nameHistory）。
 const RENAME_EVENT = 'artist_renamed';
@@ -15,14 +18,24 @@ export function resolveStandardName(names = {}, order = defaultArtistSources) {
   return { name: null, source: null };
 }
 
-export function folderChoice(names) {
-  const dynamic = artistSites(Object.keys(names).map((key) => key.toUpperCase()))
-    .filter((key) => !['Y', 'D', 'P'].includes(key));
-  return resolveStandardName(names, ['Y', 'D', 'P', ...dynamic]);
+export function folderChoice(names, { order = null, classified = null } = {}) {
+  const isSecondary = (source) => {
+    const upper = source.toUpperCase();
+    return classified ? classified.has(upper) : SECONDARY_GALLERIES.has(upper);
+  };
+  const present = Object.keys(names).map((key) => key.toUpperCase()).filter((key) => key !== 'YWIKI');
+  const base = [...new Set([...(order ?? defaultArtistSources), ...artistSites(present)])];
+  const ordered = [
+    ...base.filter((source) => isSecondary(source)),
+    ...base.filter((source) => !isSecondary(source)),
+  ];
+  return resolveStandardName(names, ordered);
 }
 
 export function archiveArtistName(repo, artistId) {
-  return folderChoice(repo.currentSourceNames(artistId)).name ?? repo.currentName(artistId);
+  const order = typeof repo.nameSourceOrder === 'function' ? repo.nameSourceOrder() : null;
+  const classified = typeof repo.classifiedSources === 'function' ? repo.classifiedSources() : null;
+  return folderChoice(repo.currentSourceNames(artistId), { order, classified }).name ?? repo.currentName(artistId);
 }
 
 // 只补展示读值，不重算或写回 current。缺来源记录的历史绑定可从账号显示名补齐。

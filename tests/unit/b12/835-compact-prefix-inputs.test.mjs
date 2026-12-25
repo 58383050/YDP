@@ -33,7 +33,7 @@ test('835 空库直接收录六种输入，重复识别已绑定账号不再建�
     assert.equal(search.state.identify.candidates[0].account?.account_uid, uid, term);
     const [artist] = repo.listArtists();
     assert.equal(artist.status, 'confirmed');
-    assert.deepEqual(repo.listSelection(), [artist.id]);
+    assert.deepEqual(repo.listSelection(), []);
     assert.ok(repo.getFetchScope(artist.id));
     assert.deepEqual(repo.listAllAccounts().map((row) => [row.artist_id, row.platform, row.account_uid, row.binding_origin]),
       [[artist.id, source, uid, 'manual']]);
@@ -135,7 +135,7 @@ test('640/835 来源管理首次绑定默认勾选，取消勾选后绑定及重
   const first = (await firstResponse.json()).account;
   assert.equal(first.account_uid, '501');
   assert.equal(repo.getArtist(artist.id).status, 'confirmed');
-  assert.deepEqual(repo.listSelection(), [artist.id]);
+  assert.deepEqual(repo.listSelection(), []);
   repo.setSelection(artist.id, false);
   const secondResponse = await bind('502');
   assert.equal(secondResponse.status, 200);

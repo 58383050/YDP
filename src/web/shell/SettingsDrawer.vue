@@ -83,6 +83,7 @@
 
       <ResolutionFilterEditor class="settings__section" />
       <BlacklistEditor ref="blacklist" class="settings__section" />
+      <ImportSelectionSetting ref="importSelection" class="settings__section" />
       <div class="settings__section">
         <div class="settings__label">高清临时预览缓存上限（MiB，按容量自动淘汰）</div>
         <label class="settings__row">
@@ -123,7 +124,7 @@
         </div>
       </div>
       <PreferencePackagePanel :reread="{
-        blacklist: reloadBlacklist, hotkeys: reloadHotkeys, columns: loadColumns, displayPrefs: loadDisplayPrefs, hdCache: loadHdCacheLimit,
+        blacklist: reloadBlacklist, hotkeys: reloadHotkeys, columns: loadColumns, displayPrefs: loadDisplayPrefs, hdCache: loadHdCacheLimit, importSelection: reloadImportSelection,
       }" />
       <div class="settings__section" role="group" aria-label="扩展设置">
         <div class="settings__label">扩展设置</div>
@@ -148,6 +149,7 @@ import { bumpColumnsRevision, bumpDisplayPrefsRevision, setLogsOpen } from './st
 import PreferencePackagePanel from './PreferencePackagePanel.vue';
 import ResolutionFilterEditor from './ResolutionFilterEditor.vue';
 import BlacklistEditor from '../waterfall/BlacklistEditor.vue';
+import ImportSelectionSetting from './ImportSelectionSetting.vue';
 import { EXTENSION_TABS } from './settings-extension/ExtensionOverlay.vue';
 import { COLUMN_VALUES, JUSTIFIED_WIDTH_RANGE, PRELOAD_COUNT_RANGE } from '../../shared/display-prefs.js';
 import { readDisplayPrefs } from '../waterfall/display-prefs-api.js';
@@ -201,7 +203,7 @@ async function prefValue(request) {
 
 export default {
   name: 'SettingsDrawer',
-  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel, ResolutionFilterEditor, BlacklistEditor },
+  components: { VNavigationDrawer, VSelect, VSlider, VSwitch, PreferencePackagePanel, ResolutionFilterEditor, BlacklistEditor, ImportSelectionSetting },
   inject: ['displayEdits'],
   props: { extensionOpen: Boolean },
   data() {
@@ -328,6 +330,9 @@ export default {
     },
     reloadBlacklist() {
       return this.$refs.blacklist?.reload();
+    },
+    reloadImportSelection() {
+      return this.$refs.importSelection?.reload();
     },
     openLogs() {
       this.$emit('close');

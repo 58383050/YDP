@@ -28,31 +28,25 @@ export function formatNewSiteBadge(newSiteWorks) {
   return `${label} +${newSiteWorks.count}`;
 }
 
+function currentViewingArtistRow(artists, viewingArtistId) {
+  const list = artists ?? [];
+  if (Number.isInteger(viewingArtistId) && viewingArtistId > 0) {
+    return list.find((row) => row.artistId === viewingArtistId) ?? null;
+  }
+  const selected = list.filter((row) => row.selected === true);
+  return selected.length === 1 ? selected[0] : null;
+}
+
 export function summarizeScopeNewSite({ artists, viewingArtistId, viewingSocietyId }) {
   if (viewingSocietyId != null) return null;
-  const scoped = Number.isInteger(viewingArtistId) && viewingArtistId > 0
-    ? (artists ?? []).filter((row) => row.artistId === viewingArtistId)
-    : (artists ?? []).filter((row) => row.selected === true);
-  let count = 0;
-  let maxReleasedAt = 0;
-  const artistIds = [];
-  const sources = new Set();
-  for (const row of scoped) {
-    const info = row?.newSiteWorks;
-    if (!info || !(info.count > 0)) continue;
-    count += info.count;
-    artistIds.push(row.artistId);
-    if (Number.isFinite(info.maxReleasedAt) && info.maxReleasedAt > maxReleasedAt) {
-      maxReleasedAt = info.maxReleasedAt;
-    }
-    for (const source of info.sources ?? []) sources.add(source);
-  }
-  if (count === 0 || artistIds.length === 0) return null;
+  const row = currentViewingArtistRow(artists, viewingArtistId);
+  const info = row?.newSiteWorks;
+  if (!info || !(info.count > 0)) return null;
   return {
-    count,
-    artistIds,
-    maxReleasedAt,
-    sources: [...sources].sort(),
+    count: info.count,
+    artistIds: [row.artistId],
+    maxReleasedAt: Number.isFinite(info.maxReleasedAt) ? info.maxReleasedAt : 0,
+    sources: [...new Set(info.sources ?? [])].sort(),
   };
 }
 
@@ -71,4 +65,16 @@ export async function ackNewSite({ artistIds, upToReleasedAt }) {
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
+}
+
+export function visibleNewSiteBanner({ summary, page, ackedByArtist }) {
+  if (!summary || page <= 1) return null;
+  const artistId = summary.artistIds[0];
+  return (ackedByArtist?.[artistId] ?? 0) >= summary.maxReleasedAt ? null : summary;
+}
+
+export function ackNewSiteQuietly({ artistIds, upToReleasedAt, markAcked }) {
+  if (!artistIds?.length || upToReleasedAt == null) return;
+  markAcked(artistIds, upToReleasedAt);
+  ackNewSite({ artistIds, upToReleasedAt }).catch(() => {});
 }

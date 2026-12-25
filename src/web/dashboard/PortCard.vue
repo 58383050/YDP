@@ -64,6 +64,7 @@
           <span data-testid="port-card-rate-limited">{{ WINDOW_STAT.rateLimited }} {{ visibleWindow.rateLimited }}</span>
           <span data-testid="port-card-network-error">{{ WINDOW_STAT.networkError }} {{ visibleWindow.networkError }}</span>
         </template>
+        <span v-if="throughputLabel" class="pc__rate" data-testid="port-card-throughput" :title="throughputHint">{{ throughputLabel }}</span>
         <span v-if="window.covered && !zeroVisible" class="pc__note">（{{ WINDOW_NOTE }}）</span>
       </div>
       <div class="pc__line" data-testid="port-card-inflight">
@@ -145,6 +146,8 @@ import {
   FREQUENCY_ABNORMAL,
   FREQUENCY_RECOVERED,
   cooldownRemainingText,
+  throughputText,
+  throughputTitle,
   formatTime,
 } from './labels.js';
 
@@ -186,6 +189,12 @@ export default {
     latencyText() {
       const { latency } = this.view;
       return latency ? `平均 ${latency.averageMs} ms · 最长 ${latency.maxMs} ms` : '';
+    },
+    throughputLabel() {
+      return throughputText(this.view.throughput);
+    },
+    throughputHint() {
+      return throughputTitle(this.view.throughput);
     },
     selectionText() {
       if (this.view.selection) return { probing: '测速中', ready: '出口已核验', failed: '无可用出口' }[this.view.selection];
@@ -296,6 +305,9 @@ export default {
 }
 .pc__note {
   font-weight: 400;
+}
+.pc__rate {
+  font-weight: 600;
 }
 .pc__title {
   font-weight: 600;

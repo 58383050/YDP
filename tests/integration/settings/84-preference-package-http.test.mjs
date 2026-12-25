@@ -32,6 +32,7 @@ const SAMPLES = {
   waterfall_blacklist: ['tag_a', 'tag_b'],
   waterfall_hotkeys: { ...DEFAULT_BINDINGS, 'pageInput.submit': 'Space' },
   hd_preview_cache_max_bytes: 2 * 1024 * 1024,
+  import_select_only_new_artist: true,
   waterfall_masonry_layout: 'justified',
   waterfall_justified_base_width: 500,
   waterfall_thumb_sample: true,

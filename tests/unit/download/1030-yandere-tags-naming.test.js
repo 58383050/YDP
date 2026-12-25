@@ -30,10 +30,10 @@ test('1030 Y 站标签非法字符经既有清洗', () => {
   );
 });
 
-test('1030 P 使用 gallery-dl 默认页名，D 用正式站名', () => {
+test('1030 P 使用标准页名与画师名，D 用正式站名', () => {
   assert.equal(
     downloadFileName({ source: 'p', sourcePid: '102141408', pageIndex: 0, artistName: 'banana_oekaki', ext: 'png' }),
-    '102141408_p0.png',
+    '102141408 p0 banana_oekaki.png',
   );
   assert.equal(
     downloadFileName({ source: 'd', sourcePid: '12195340', artistName: 'bakoko', ext: 'png' }),

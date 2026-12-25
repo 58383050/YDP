@@ -13,6 +13,8 @@ import { publishDownloadEvent } from './shell/download-events.js';
 import { publishCoverEvent } from './shell/cover-events.js';
 import { createErrorReport } from './shell/error-report.js';
 import { ensureTags } from './waterfall/tag-cn.js';
+import { STRICT_MODE } from '../shared/display-prefs.js';
+import { viewQuery } from './waterfall/request-query.js';
 import { createSimilaritySession } from './waterfall/similarity-session.js';
 import { createSimilarityEventChannel } from './waterfall/similarity-subscribe.js';
 import { selectedArtistIdsOf } from './waterfall/similarity-model.js';
@@ -46,27 +48,45 @@ errorReport.install(window, Vue);
 // B05 M3 启动合同（seq 85/128/521）：先 await 主题读取与键位载入，再创建可交互根实例。
 // 不得 fire-and-forget——首次 GET 迟到返回会覆盖已成功保存的绑定/主题（v30 M3S5-01）。
 async function bootstrap() {
-  try {
-    const healthRes = await fetch('/api/health', localReadOptions());
-    if (healthRes.ok) {
-      const health = await healthRes.json();
-      if (health && health.status === 'db_corrupt') {
-        new Vue({
-          vuetify: createVuetify('light'),
-          render: (h) => h(RecoveryGate, { props: { initialHealth: health } }),
-        }).$mount('#app');
-        return;
-      }
-    }
-  } catch {
-    /* 健康探针异常时不阻断后续正常启动流程 */
+  const initialRoute = parseHash(location.hash);
+  const prefetchHome = initialRoute.page === 'home' && !initialRoute.artistId;
+  const healthPromise = fetch('/api/health', localReadOptions())
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null);
+  const anchorPromise = prefetchHome
+    ? fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })).catch(() => ({ value: null }))
+    : null;
+  const strictPromise = prefetchHome
+    ? fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })).catch(() => ({ value: null }))
+    : null;
+  const [health, theme, , , anchorPref, strictPref] = await Promise.all([
+    healthPromise,
+    loadTheme(),
+    initBindings(),
+    ensureTags(),
+    anchorPromise,
+    strictPromise,
+  ]);
+  if (health && health.status === 'db_corrupt') {
+    new Vue({
+      vuetify: createVuetify('light'),
+      render: (h) => h(RecoveryGate, { props: { initialHealth: health } }),
+    }).$mount('#app');
+    return;
   }
-  const theme = await loadTheme(); // 无记录/失败 → 亮色（首次默认）；有记录 → 上次明确选择
-  await initBindings(); // 成功载入或失败保持默认后才创建根实例
-  // B05 M4（B05-R3）：标签中文映射预热——取表完成（成功或失败）后才创建可交互根实例。
-  // 启动期唯一一次换表先于挂载，已渲染的标签文本不会被迟到译表改写（seq 41 选文不跳变）。
-  // 失败判据在 ensureTags 内部（非 2xx/异常即返回）：页面照常可交互，只显原文。
-  await ensureTags();
+  let initialWaterfall = null;
+  if (prefetchHome) {
+    const strict = strictPref?.value ?? STRICT_MODE.lenient;
+    const anchor = anchorPref?.value ? Number(anchorPref.value) : null;
+    const qs = viewQuery(strict, null, null, false);
+    if (anchor != null) qs.set('anchorWorkId', String(anchor));
+    const payload = fetch(`/api/waterfall?${qs}`).then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    });
+    payload.catch(() => {});
+    initialWaterfall = { strict, anchor, payload, used: false };
+  }
   // R2-B06：会话范围取自真实勾选记录（面板读取面派生，不存第二份），并经同一入口订阅变化。
   // 面板重取和独占勾选成功均从面板记录派生，
   // 两次派生的集合同即不重复推进。通知出口（R2-B11）归 @B08，无消费者即不注入。
@@ -104,10 +124,10 @@ async function bootstrap() {
     data: {
       panel: { artists: [], societies: [], counts: { total: 0 } },
       panelState: 'loading', // loading | ready | error（失败不伪装成空库）
-      route: parseHash(location.hash),
+      route: initialRoute,
     },
     provide() {
-      return { applySoloSelection: this.applySoloSelection };
+      return { applySoloSelection: this.applySoloSelection, initialWaterfall };
     },
     created() {
       this.refresh(); // 成功分支内 syncSelection 建基线；失败不改动已加载记录

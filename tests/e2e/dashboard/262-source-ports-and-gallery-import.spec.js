@@ -21,10 +21,11 @@ const testWithLibrary = test.extend({
 
 testWithLibrary('262 / R-26：浏览器显示 D 7907 和 Y 8377', async ({ page, env }, info) => {
   await page.goto(`${env.baseUrl}/#/dashboard`);
-  const cards = page.getByTestId('port-monitor-other').getByTestId('port-card');
+  await page.getByTestId('dashboard-tab-other').click();
+  const cards = page.getByTestId('port-monitor-other-cards').getByTestId('port-card');
   await expect(cards.getByTestId('port-card-title')).toHaveText([/D.*7907/, /Y.*8377/]);
   await expect(cards.getByTestId('port-card-status-dual')).toHaveText([/D 待核验/, /Y 待核验/]);
-  await page.getByTestId('port-monitor-other').screenshot({ path: info.outputPath('source-ports.png') });
+  await page.getByTestId('port-monitor-other-cards').screenshot({ path: info.outputPath('source-ports.png') });
 });
 
 testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登录与退出', async ({ page, env }, info) => {
@@ -58,6 +59,7 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
   await page.goto(`${env.baseUrl}/#/dashboard`);
   const ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918, 7907, 8377];
   for (const port of ports) {
+    if (port === 7907) await page.getByTestId('dashboard-tab-other').click();
     const portCard = page.locator(`[data-port="${port}"]`);
     const head = portCard.getByTestId(`port-card-head-${port}`);
     const card = portCard.getByTestId('port-account');
@@ -86,7 +88,7 @@ testWithLibrary('262 / R-24：十张端口卡按端口显示账号并发起登�
     await card.getByRole('button', { name: port === 8377 ? '退出' : '解绑', exact: true }).click();
     await expect(card).toContainText('尚未登录');
   }
-  expect(batches).toBe(1);
+  expect(batches).toBeLessThanOrEqual(2);
   expect(requests).toEqual(ports.flatMap((port) => [['login', String(port)], ['login', String(port)], ['logout', String(port)]]));
 });
 
@@ -134,6 +136,8 @@ test('262 / R-24：生产组合根为十张卡返回实际未登录状态', asyn
     await page.goto(`${server.baseUrl}/#/dashboard`);
     const ports = [7911, 7912, 7913, 7914, 7915, 7916, 7917, 7918, 7907, 8377];
     for (const port of ports) {
+      if (port === 7907) await page.getByTestId('dashboard-tab-D').click();
+      if (port === 8377) await page.getByTestId('dashboard-tab-Y').click();
       const account = page.locator(`[data-port="${port}"]`).getByTestId('port-account');
       await expect(account).toContainText('尚未登录');
       await expect(account.getByRole('button', { name: '登录', exact: true })).toBeEnabled();

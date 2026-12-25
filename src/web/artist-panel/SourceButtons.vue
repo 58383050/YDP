@@ -65,6 +65,7 @@
 
 <script>
 import tokens from '../shell/tokens.json';
+import { pixivArtworksUrl } from '../../shared/artist-profile.js';
 
 const AB = tokens.accountButtons;
 const C = tokens.colors;
@@ -185,7 +186,7 @@ export default {
         kind: isFault ? 'homepage_fault' : isIdentity ? KIND.identityPending : 'normal',
         // 行内标签只有字母/编号，可核实文字（显示名、待核实说明）进悬停提示。
         label,
-        homepageUrl: a.homepageUrl ?? null,
+        homepageUrl: pixivArtworksUrl(a.homepageUrl ?? null),
         title: a.homepageUrl
           ? (a.displayName ? `${a.displayName} · 主页` : '主页')
           : (this.mode === 'row' && a.displayName ? `${a.displayName} · ${HOME_TITLE}` : HOME_TITLE),

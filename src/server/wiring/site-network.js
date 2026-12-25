@@ -38,6 +38,14 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   const PAUSE_ONLY_FAILOVER_SOURCES = new Set(['BILIBILI']);
   const failovers = new Map();
   let pixivFailover;
+  let siteFailoverHooks = { readNode };
+  function onSiteSwitched(source, info) {
+    if (info?.toIp) {
+      if (info.nodeRef) nodeExitStore?.save(info.nodeRef, info.toIp);
+      sitePorts.updateExit(info.port, info.toIp, info.nodeRef);
+    }
+    siteFailoverHooks.onSiteSwitched?.(source, info);
+  }
   const platformPool = createPortPool({
     recorder,
     candidates: () => sitePorts.pixiv(),
@@ -61,6 +69,10 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
         cooldown: nodeCooldown,
         nodeExitStore,
         samples,
+        probe: siteFailoverHooks.probe,
+        readNode: siteFailoverHooks.readNode,
+        retireAgent: siteFailoverHooks.retireAgent,
+        onSwitched: (info) => onSiteSwitched(source, info),
         pool: { exitOwner: (ip, exceptPort) => sitePorts.owner(ip, source, exceptPort) },
         fixedPorts: () => [],
         onNodeRecovered: () => wake?.(),
@@ -71,12 +83,21 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
   const sitePorts = createSitePorts({
     db, pool: platformPool, wake, qualify, credentials: port => platformLogin.portCredentials(port),
     syncListeners: signal => clashSync.sync({ signal }),
+    recoverListener: (port, signal) => clashSync.recoverPort(port, signal),
     onRateLimited: ({ source, port, exitKey, retryAfter, retryAfterMs, cooldownUntil }) => {
       if (PAUSE_ONLY_FAILOVER_SOURCES.has(source)) return;
       if (exitKey) nodeCooldown.markCooling({ scope: source, ip: exitKey, retryAfter, retryAfterMs, cooldownUntil });
       if (source !== 'P' && port > 0) {
         getFailover(source)?.handleRateLimit({ port, exitKey, retryAfter, retryAfterMs, cooldownUntil }).catch(console.error);
       }
+    },
+    onTransportFault: ({ source, port, exitKey }) => {
+      if (PAUSE_ONLY_FAILOVER_SOURCES.has(source) || !(port > 0)) return;
+      if (source === 'P') {
+        pixivFailover?.handleTransportFault({ port, exitKey }).catch(console.error);
+        return;
+      }
+      getFailover(source)?.handleTransportFault({ port, exitKey }).catch(console.error);
     },
     onDispose: () => {
       pixivFailover?.dispose();
@@ -105,7 +126,23 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
     fixedPorts: () => sitePorts.original().slice(0, 1),
     onNodeRecovered: () => wake?.(),
   });
-  preferNodes.attachFailover = (hooks) => pixivFailover.attach(hooks);
+  preferNodes.attachFailover = (hooks) => {
+    pixivFailover.attach(hooks);
+    siteFailoverHooks = {
+      probe: hooks.probe,
+      readNode: hooks.readNode ?? readNode,
+      retireAgent: hooks.retireAgent,
+      onSiteSwitched: hooks.onSiteSwitched,
+    };
+    for (const [source, failover] of failovers) {
+      failover.attach({
+        probe: siteFailoverHooks.probe,
+        readNode: siteFailoverHooks.readNode,
+        retireAgent: siteFailoverHooks.retireAgent,
+        onSwitched: (info) => onSiteSwitched(source, info),
+      });
+    }
+  };
   const platformLogin = createAccountLogin({
     db, repo: access.platformRepo, credentialKey: access.credentialKey, publish,
     lapseOf: createLapseOf(platformFactsFile(config.dataDir)),

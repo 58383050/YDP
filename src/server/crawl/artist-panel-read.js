@@ -15,7 +15,7 @@ const TASK_STATES = Object.freeze({
 
 const ERROR_STATES = new Set(['failed', 'retry_failed']);
 
-export function createArtistCrawlRead(db) {
+export function createArtistCrawlRead(db, failureIndex = null) {
   const rescans = db.prepare(
     `SELECT q.artist_id, q.id AS queueId, q.status AS queueStatus, t.id, t.status, t.fail_count
        FROM rescan_queue q
@@ -28,7 +28,7 @@ export function createArtistCrawlRead(db) {
       WHERE q.status != 'done' ORDER BY q.id`,
   );
   // 该画师仍开放故障链上的全部任务事件（与通知提供方同一状态集合与同一 openFailures 口径）。
-  const failureEvents = db.prepare(
+  const failureEvents = failureIndex ? null : db.prepare(
     `SELECT t.artist_id, t.id AS taskId, t.status, e.kind, e.ts, e.detail_json
        FROM crawl_task t JOIN crawl_task_event e ON e.task_id = t.id
       WHERE t.status IN (${OPEN_FAILURE_TASK_STATES.map(() => '?').join(', ')})
@@ -60,11 +60,13 @@ export function createArtistCrawlRead(db) {
 
   const byArtist = row => row.artist_id;
   const queues = Map.groupBy(rescans.all(), byArtist);
-  const events = queues.size ? Map.groupBy(failureEvents.all(...OPEN_FAILURE_TASK_STATES), byArtist) : new Map();
+  const prebuiltFailures = failureIndex && queues.size ? failureIndex.byArtist() : null;
+  const events = !failureIndex && queues.size ? Map.groupBy(failureEvents.all(...OPEN_FAILURE_TASK_STATES), byArtist) : new Map();
   const lastSuccess = new Map(success.all().map(row => [row.artist_id, row.lastSuccessAt]));
 
   // 按任务归组失败/恢复事件，供统一解析（不另存第二份失败事实）。
   function failuresOf(artistId) {
+    if (prebuiltFailures) return prebuiltFailures.get(artistId) ?? [];
     const byTask = new Map();
     for (const row of events.get(artistId) ?? []) {
       const task = byTask.get(row.taskId) ?? { artistId, taskId: row.taskId, status: row.status, events: [] };
@@ -79,31 +81,32 @@ export function createArtistCrawlRead(db) {
   }
 
   return (artistId) => {
-    const failures = failuresOf(artistId);
-    const targets = currentFailureTargets(failures);
-    const failureByTask = new Map(failures.map((task) => [task.taskId, currentFailure(task.events)]));
-    const failureCounts = new Map();
-    for (const task of failures) {
-      for (const failure of openFailures(task.events)) {
-        const key = failureKey(artistId, failure.detail.type, failure.detail.reason);
-        failureCounts.set(key, (failureCounts.get(key) ?? 0) + 1);
-      }
-    }
-    const tasks = (queues.get(artistId) ?? []).flatMap(({ queueId, queueStatus, id, status, fail_count: failCount }) => {
+    const rawTasks = (queues.get(artistId) ?? []).flatMap(({ queueId, queueStatus, id, status, fail_count: failCount }) => {
       const state = status === 'failed_terminal' && failCount > 1
         ? 'retry_failed' : TASK_STATES[status ?? queueStatus];
-      if (!state) return [];
-      const task = { id, queueId, state };
-      if (ERROR_STATES.has(state)) {
-        const failure = failureByTask.get(id) ?? null;
+      return state ? [{ id, queueId, state }] : [];
+    });
+    if (rawTasks.some((task) => ERROR_STATES.has(task.state))) {
+      const failures = failuresOf(artistId);
+      const targets = currentFailureTargets(failures);
+      const failureByTask = new Map(failures.map((task) => [task.taskId, currentFailure(task.events)]));
+      const failureCounts = new Map();
+      for (const task of failures) {
+        for (const failure of openFailures(task.events)) {
+          const key = failureKey(artistId, failure.detail.type, failure.detail.reason);
+          failureCounts.set(key, (failureCounts.get(key) ?? 0) + 1);
+        }
+      }
+      for (const task of rawTasks) {
+        if (!ERROR_STATES.has(task.state)) continue;
+        const failure = failureByTask.get(task.id) ?? null;
         task.errorEntry = failure !== null
-          && targets.get(failureKey(artistId, failure.detail.type, failure.detail.reason)) === id;
+          && targets.get(failureKey(artistId, failure.detail.type, failure.detail.reason)) === task.id;
         if (failure !== null) {
           task.errorCount = failureCounts.get(failureKey(artistId, failure.detail.type, failure.detail.reason)) ?? 1;
         }
       }
-      return [task];
-    });
-    return { tasks, lastSuccessAt: lastSuccess.get(artistId) ?? null };
+    }
+    return { tasks: rawTasks, lastSuccessAt: lastSuccess.get(artistId) ?? null };
   };
 }

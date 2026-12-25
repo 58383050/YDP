@@ -168,7 +168,7 @@ test('B11-seq16 无图库规模统计入口且保留抓取计数', async (t) => 
   assert.deepEqual(Object.keys(KPI_LABELS), ['newPages', 'completeWorks', 'partialWorks'], 'S04 KPI 只承载本轮抓取口径');
 
   const namedRoutes = new Set(routes.map((route) => `${route.method} ${route.path}`));
-  for (const retained of ['GET /api/dashboard/tasks', 'GET /api/dashboard/results', 'POST /api/crawl/rescan']) {
+  for (const retained of ['GET /api/dashboard/ports', 'POST /api/crawl/rescan']) {
     assert.equal(namedRoutes.has(retained), true, `保留抓取进度／状态端点 ${retained}`);
   }
   const health = seen.find((entry) => entry.path === '/api/health');

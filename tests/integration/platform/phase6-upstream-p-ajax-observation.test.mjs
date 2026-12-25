@@ -64,9 +64,9 @@ test('phase6 upstream: a P cover metadata Ajax request must be observed separate
   assert.equal(result.ok, true);
   assert.deepEqual(hits, { ajax: 1, image: 1 }, 'the real metadata Ajax and image request must both be sent');
 
-  const rows = repository.listPortObservations({ port, limit: null }).reverse();
+  const events = observer.portsView().pixiv[0].events.slice().reverse();
   assert.deepEqual(
-    rows.map(row => [row.detail?.kind, row.detail?.category, row.outcome]),
+    events.map(row => [row.reqKind, row.category, row.outcome]),
     [
       ['ajax', 'detail', 'ok'],
       ['image', 'cover', 'ok'],

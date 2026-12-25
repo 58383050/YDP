@@ -21,9 +21,7 @@
       @exception="enterException"
       @new-site-filter="toggleNewSiteFilter"
       @close="$emit('close')"
-    >
-      <LocalLibraryImport :refresh="refresh" />
-    </PanelHeader>
+    />
 
     <ExceptionFilterBar
       v-if="ui.panelMode === 'exception'"
@@ -87,6 +85,7 @@ import {
   setExceptionIds,
   clearPanelLocate,
   getPanelUi,
+  getShell,
   getWaterfallUi,
   onReviewChanged,
   setExceptionNewBatch,
@@ -112,7 +111,6 @@ import {
   uidMatchIds,
 } from './panel-model.js';
 import PanelHeader from './PanelHeader.vue';
-import LocalLibraryImport from './LocalLibraryImport.vue';
 import ExceptionFilterBar from './ExceptionFilterBar.vue';
 import PanelList from './PanelList.vue';
 import { writeSelection } from './panel-selection.js';
@@ -130,7 +128,7 @@ const RS = tokens.rowState;
 export default {
   name: 'ArtistPanel',
   inject: ['applySoloSelection'],
-  components: { PanelHeader, LocalLibraryImport, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
+  components: { PanelHeader, ExceptionFilterBar, PanelList, OtherSourcesPopover, ArtistRescanMenu },
   props: {
     panel: { type: Object, default: () => ({ artists: [], societies: [], counts: { total: 0 } }) },
     panelState: { type: String, default: 'ready' },
@@ -229,13 +227,14 @@ export default {
       const palette = dark ? C.dark : C.light;
       return {
         '--ap-width': '50vw',
-        '--ap-top': `${L.appBarHeightPx}px`,
+        '--ap-top': `${getShell().topbarHidden ? 0 : L.appBarHeightPx}px`,
         '--ap-gap': `${L.gapPx}px`,
         '--ap-radius': `${L.radiusPx}px`,
         '--ap-motion': `${L.motionMs}ms`,
         '--ap-border': palette.border,
         '--ap-bg': palette.background,
-        '--ap-surface': palette.surface,
+        '--ap-surface': dark ? 'rgba(30,30,30,.82)' : 'rgba(233,238,246,.82)',
+        '--ap-field': dark ? palette.border : C.light.field,
         '--ap-text': palette.text,
         '--ap-exception-bg': dark ? RS.exceptionBackgroundDark : RS.exceptionBackgroundLight,
         '--ap-scanning-bg': dark ? RS.scanningBackgroundDark : RS.scanningBackgroundLight,
@@ -427,7 +426,8 @@ export default {
       return this.saveSelection([artistId], true, true);
     },
     onNewSiteSolo({ artistId }) {
-      setNewSiteOnly(true);
+      const row = this.artists.find((a) => a.artistId === artistId);
+      setNewSiteOnly(true, { returnPage: 1, sources: row?.newSiteWorks?.sources ?? [], artistId });
       setViewingArtist(artistId);
       return this.saveSelection([artistId], true, true);
     },
@@ -532,6 +532,7 @@ export default {
   position: fixed;
   left: 0;
   top: var(--ap-top);
+  transition: top 0.3s ease;
   bottom: 0;
   z-index: 5;
   display: flex;
@@ -540,6 +541,8 @@ export default {
   max-width: 100vw;
   color: var(--ap-text);
   background: var(--ap-surface);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
   border-right: 1px solid var(--ap-border);
   font-size: var(--ap-body-size);
 }

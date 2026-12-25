@@ -79,7 +79,7 @@ test('1031 停止在途流式任务：立即终止、清临时文件、保留原
     openSink: (task) => testSink({ root: f.libraryRoot, relPath: task.target_rel_path }),
   });
 
-  const originalRel = '画师甲/9001_p0.jpg';
+  const originalRel = '画师甲/9001 p0 画师甲.jpg';
   const originalAbs = path.join(f.libraryRoot, originalRel);
   fs.mkdirSync(path.dirname(originalAbs), { recursive: true });
   fs.writeFileSync(originalAbs, 'ORIGINAL');
@@ -110,7 +110,7 @@ test('1031 停止在途流式任务：立即终止、清临时文件、保留原
     '停止后清理未完成临时文件',
   );
   assert.equal(fs.readFileSync(originalAbs, 'utf8'), 'ORIGINAL', '原有完整图片不被破坏');
-  assert.equal(fs.readFileSync(path.join(f.libraryRoot, '画师甲/9002_p0.jpg'), 'utf8'), 'B', '其他任务文件正常落盘');
+  assert.equal(fs.readFileSync(path.join(f.libraryRoot, '画师甲/9002 p0 画师甲.jpg'), 'utf8'), 'B', '其他任务文件正常落盘');
   assert.equal(f.repo.getTask(second.task.id).status, 'completed', '其他任务未被停止');
 
   // 停止接口约定：执行器须把任务级 AbortSignal 传给传输层（当前 transfer.getStream 尚无该参数，

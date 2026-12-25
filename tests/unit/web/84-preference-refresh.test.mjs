@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { preferenceLabel, refreshAppliedPreferences } from '../../../src/web/shell/preference-refresh.js';
 import { WATERFALL_PREF_KEYS } from '../../../src/server/platform/ui-pref-catalog.js';
 
-const EFFECTS = ['theme', 'hotkeys', 'columns', 'displayPrefs', 'hdCache', 'blacklist', 'strict', 'resolutionFilter', 'sourcePriorities'];
+const EFFECTS = ['theme', 'hotkeys', 'columns', 'displayPrefs', 'hdCache', 'importSelection', 'blacklist', 'strict', 'resolutionFilter', 'sourcePriorities'];
 
 async function calledFor(applied) {
   const called = [];
@@ -24,6 +24,7 @@ test('84 每个已应用项只刷新它自己的消费面', async () => {
     waterfall_full_img_preload: 'displayPrefs',
     waterfall_preload_num: 'displayPrefs',
     hd_preview_cache_max_bytes: 'hdCache',
+    import_select_only_new_artist: 'importSelection',
     waterfall_blacklist: 'blacklist',
     waterfall_strict: 'strict',
     sourcePriorities: 'sourcePriorities',

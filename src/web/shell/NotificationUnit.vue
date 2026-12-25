@@ -95,10 +95,12 @@ export default {
 .nfu {
   padding: 6px 10px; /* 原件 63 行 `#enter-masonry{padding:6px 10px}` */
   border-radius: 4px; /* 原件 66 行 `.virtual-waterfall .posts-image-card{border-radius:4px!important}` */
-  background: #eaf1fb; /* 原件 66 行 `.app-bar-tag-input .v-input input{background-color:#eaf1fb}` */
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(0, 0, 0, 0.06);
 }
 .theme--dark .nfu {
-  background: #1e1e1e; /* 与审核工作台暗色反馈条底同值 */
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 .nfu__head,
 .nfu__row {

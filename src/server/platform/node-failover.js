@@ -14,6 +14,7 @@ import { preferPixivNodes } from './pixiv-node-ranking.js';
 
 const INFLIGHT_DRAIN_MS = 8000;
 const INFLIGHT_POLL_MS = 50;
+const DEFAULT_FAULT_COOLDOWN_MS = 180_000;
 
 export function createNodeFailover({
   scope = 'P',
@@ -73,7 +74,7 @@ export function createNodeFailover({
     return !signal?.aborted && !disposed && !pool.hasInFlight(port);
   }
 
-  async function runFailover(port, { exitKey, retryAfter, retryAfterMs, cooldownUntil }) {
+  async function runFailover(port, { exitKey, retryAfter, retryAfterMs, cooldownUntil, invalidateExit = false }) {
     if (disposed || signal?.aborted) return { switched: false, reason: 'aborted' };
 
     let runtime;
@@ -97,7 +98,10 @@ export function createNodeFailover({
 
     const group = groups.get(port);
     const currentNode = group?.now ?? null;
-    if (currentNode) inFlightNodes.set(port, currentNode);
+    if (currentNode) {
+      inFlightNodes.set(port, currentNode);
+      if (invalidateExit) nodeExitStore?.invalidate(nodeAlias(currentNode));
+    }
 
     const cooled = cooldown.markCooling({
       scope,
@@ -220,6 +224,29 @@ export function createNodeFailover({
     return { switched: false, reason: 'all_nodes_cooling', waitMs, cooledNode: currentNode };
   }
 
+  function startSwitch(port, options) {
+    if (disposed || signal?.aborted) return Promise.resolve({ switched: false, reason: 'aborted' });
+    const knownNode = inFlightNodes.get(port) ?? null;
+    if (options.exitKey || knownNode) {
+      cooldown.markCooling({
+        scope,
+        name: knownNode,
+        ip: options.exitKey,
+        retryAfter: options.retryAfter,
+        retryAfterMs: options.retryAfterMs,
+        cooldownUntil: options.cooldownUntil,
+      });
+    }
+    const existing = inFlight.get(port);
+    if (existing) return existing;
+    const task = runFailover(port, options).finally(() => {
+      if (inFlight.get(port) === task) inFlight.delete(port);
+      inFlightNodes.delete(port);
+    });
+    inFlight.set(port, task);
+    return task;
+  }
+
   function handleRateLimit({
     port,
     exitKey = null,
@@ -227,19 +254,15 @@ export function createNodeFailover({
     retryAfterMs = 0,
     cooldownUntil = 0,
   } = {}) {
-    if (disposed || signal?.aborted) return Promise.resolve({ switched: false, reason: 'aborted' });
-    const knownNode = inFlightNodes.get(port) ?? null;
-    if (exitKey || knownNode) {
-      cooldown.markCooling({ scope, name: knownNode, ip: exitKey, retryAfter, retryAfterMs, cooldownUntil });
-    }
-    const existing = inFlight.get(port);
-    if (existing) return existing;
-    const task = runFailover(port, { exitKey, retryAfter, retryAfterMs, cooldownUntil }).finally(() => {
-      if (inFlight.get(port) === task) inFlight.delete(port);
-      inFlightNodes.delete(port);
-    });
-    inFlight.set(port, task);
-    return task;
+    return startSwitch(port, { exitKey, retryAfter, retryAfterMs, cooldownUntil, invalidateExit: false });
+  }
+
+  function handleTransportFault({
+    port,
+    exitKey = null,
+    cooldownMs = DEFAULT_FAULT_COOLDOWN_MS,
+  } = {}) {
+    return startSwitch(port, { exitKey, retryAfter: null, retryAfterMs: cooldownMs, cooldownUntil: 0, invalidateExit: true });
   }
 
   function dispose() {
@@ -252,5 +275,5 @@ export function createNodeFailover({
 
   signal?.addEventListener('abort', dispose, { once: true });
 
-  return { handleRateLimit, attach, dispose };
+  return { handleRateLimit, handleTransportFault, attach, dispose };
 }

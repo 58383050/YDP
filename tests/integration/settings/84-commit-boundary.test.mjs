@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
 import { DEFAULT_BINDINGS } from '../../../src/web/shell/hotkeys.js';

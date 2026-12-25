@@ -9,6 +9,7 @@ import { refreshPendingProfiles } from '../identity/profile-discovery.js';
 
 export function startStartupJobs({
   splitLocal,
+  detachLocal,
   signal,
   db,
   library,
@@ -55,6 +56,10 @@ export function startStartupJobs({
       return ready;
     }
     console.log('library startup scan started');
+    if (detachLocal) {
+      track('startup.local_catalog_detach', () => detachLocal(signal))
+        .catch((err) => console.error('startup local catalog detach failed', err));
+    }
     if (records) track('startup.profile_refresh', () => refreshPendingProfiles({
       identityRepo, libraryRepo: library.repo, publish: publishIdentity, signal,
       profileRequest: profileRequester(platformClient, fetchGet),

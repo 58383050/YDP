@@ -9,6 +9,8 @@ import { performance } from 'node:perf_hooks';
 import { createPerformanceDiagnostics } from '../../../src/server/perf/diagnostics.js';
 import { attachServerContext } from '../../../src/server/perf/server-context.js';
 import { createHandler } from '../../../src/server/http.js';
+import { createCrawlEngineWiring } from '../../../src/server/wiring/crawl-engine.js';
+import { setupCrawl } from '../crawl/_crawl-fixture.js';
 
 async function readRows(dir) {
   let names = [];
@@ -294,4 +296,56 @@ test('attachServerContext registers live rescan, crawl, cover, detail, download 
   assert.deepEqual(snap.detail.queues.detailQueue, { running: 1, waiting: 3 });
   assert.deepEqual(snap.detail.queues.download, { running: 1, queued: 2 });
   assert.deepEqual(snap.detail.queues.gates, { importPending: false, saveHeld: true });
+});
+
+test('repeated crawl wakeups and rescan submissions keep tracked active tasks deduplicated', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'r275-perf-crawl-dedup-'));
+  const diagnostics = createPerformanceDiagnostics({ dataDir: dir, observe: false });
+  t.after(async () => {
+    await diagnostics.close();
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+
+  const c = setupCrawl(t);
+  const hold = Promise.withResolvers();
+  const started = Promise.withResolvers();
+  const wiring = createCrawlEngineWiring({
+    db: c.db,
+    crawlRepo: c.repository,
+    crawlRounds: c.rounds,
+    crawlScheduler: c.scheduler,
+    crawlQueue: c.queue,
+    clock: c.clock,
+    accountsOf: id => [{ platform: 'Y', accountUid: String(id) }],
+    accountRecordsOf: async () => {
+      started.resolve();
+      await hold.promise;
+      return [];
+    },
+    perfDiagnostics: diagnostics,
+  });
+
+  wiring.rescanQueue.submit(1);
+  await started.promise;
+  // Trigger multiple overlapping wakeups while the first rescan is still in flight.
+  wiring.rescanQueue.submit(2);
+  wiring.rescanQueue.submit(3);
+  const runs = [wiring.runTasks(), wiring.runTasks(), wiring.runTasks()];
+
+  diagnostics.snapshot('during-overlapping-wakeups');
+  hold.resolve();
+  await Promise.all(runs);
+  diagnostics.snapshot('after-wakeups-complete');
+  await diagnostics.flush();
+
+  const rows = await readRows(dir);
+  const during = rows.find(row => row.event === 'stall.snapshot' && row.detail.reason === 'during-overlapping-wakeups');
+  const after = rows.find(row => row.event === 'stall.snapshot' && row.detail.reason === 'after-wakeups-complete');
+  assert.ok(during);
+  assert.ok(after);
+  const pumpCount = during.detail.activeTasks.filter(task => task.name === 'crawl.rescan_pump').length;
+  const drainCount = during.detail.activeTasks.filter(task => task.name === 'crawl.run_tasks').length;
+  assert.equal(pumpCount, 1, 'overlapping rescan submissions must keep at most one active crawl.rescan_pump');
+  assert.ok(drainCount <= 1, 'overlapping runTasks calls must keep at most one active crawl.run_tasks');
+  assert.equal(after.detail.activeTasks.length, 0, 'tracked crawl tasks must clear after completion');
 });

@@ -111,7 +111,6 @@ export function createArtistPanel({
       if (ui.panelLocate !== null && ui.panelLocate.seq === seq) ui.panelLocate = null;
     },
     PanelHeader: { name: 'PanelHeader' },
-    LocalLibraryImport: { name: 'LocalLibraryImport' },
     ExceptionFilterBar: { name: 'ExceptionFilterBar' },
     PanelList: { name: 'PanelList' },
     OtherSourcesPopover: { name: 'OtherSourcesPopover' },

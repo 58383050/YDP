@@ -29,9 +29,11 @@ test('232 covered idle port keeps zero counts visible alongside active ports', a
   }));
   await page.goto('/#/dashboard');
   const line = page.getByTestId('port-card-window');
-  await expect(line).toHaveCount(2);
+  await expect(line).toHaveCount(1);
   expect(await line.first().innerText()).toMatch(/近5分钟0次抓取请求.*成功 0.*网络错误 0/s);
-  await expect(line.last()).toContainText('成功 3');
+  await page.getByTestId('dashboard-tab-other').click();
+  await expect(line).toHaveCount(1);
+  await expect(line.first()).toContainText('成功 3');
 });
 
 test('224 keeps the last reliable historical counts visible while the current window is unverified', async ({ page }) => {

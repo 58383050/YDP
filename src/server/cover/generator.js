@@ -21,20 +21,44 @@ function normPageKey(pageKey) {
   return pageKey == null || pageKey === '' ? null : String(pageKey);
 }
 
+const MAX_VALIDATED_REVISIONS = 16384;
+
 // PF-056：缓存可用性唯一判定。只读到文件头/元数据不够——IDAT 坏而 IHDR 正常时
 // metadata() 仍成功，必须做整像素解码才能识别；损坏即返回 null 走单次重建。
 function createCoverReader(cache) {
   const validate = cacheImageComputation(bytes => decodeProbe(bytes, { full: true }));
-  return async function readUsableCache(workId, pageKey, variant) {
+  const validated = new Map();
+  async function readUsableCache(workId, pageKey, variant) {
     const cached = await cache.read(workId, pageKey, variant);
     if (!cached) return null;
+    const id = keyOf(workId, pageKey, variant);
+    const known = validated.get(id);
+    if (cached.revision != null && known?.revision === cached.revision) {
+      validated.delete(id);
+      validated.set(id, known);
+      return cached;
+    }
     try {
       await validate(cached.bytes);
+      if (cached.revision != null) {
+        validated.set(id, { revision: cached.revision, artistId: cached.artistId });
+        if (validated.size > MAX_VALIDATED_REVISIONS) {
+          validated.delete(validated.keys().next().value);
+        }
+      }
       return cached;
     } catch {
+      validated.delete(id);
       return null;
     }
+  }
+  readUsableCache.invalidate = (id) => validated.delete(id);
+  readUsableCache.invalidateArtist = (artistId) => {
+    for (const [id, entry] of validated) {
+      if (entry.artistId === artistId) validated.delete(id);
+    }
   };
+  return readUsableCache;
 }
 
 export function createCoverGenerator({
@@ -80,6 +104,7 @@ export function createCoverGenerator({
   const unchecked = new Map();
   let continuation;
   const background = new Map();
+  const bgWaiters = new Map();
   const failures = new Map();
   const readUsableCache = createCoverReader(cache);
   const foregroundBySite = new Map();
@@ -134,7 +159,7 @@ export function createCoverGenerator({
     const pk = normPageKey(pageKey);
     const cached = await readUsableCache(workId, pk, variant);
     if (cached) {
-      return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+      return { ok: true, bytes: cached.bytes, contentType: cached.contentType, revision: cached.revision };
     }
 
     if (!facts) return { ok: false, reason: 'cover_unavailable', retryable: true };
@@ -156,8 +181,10 @@ export function createCoverGenerator({
       return { ok: false, reason: 'cover_unavailable', retryable: retry, ...(exhausted ? { exhausted: true } : {}) };
     }
     if (!produced.ok) return failed(produced.retryable);
+    readUsableCache.invalidate(key);
+    let written;
     try {
-      cache.write({
+      written = cache.write({
         workId: facts.workId,
         pageKey: pk,
         artistId: facts.artistId,
@@ -171,7 +198,7 @@ export function createCoverGenerator({
     failures.delete(key);
     clearRetry(key);
     publish({ workId: facts.workId, pageKey: pk });
-    return { ok: true, bytes: produced.bytes, contentType: produced.contentType };
+    return { ok: true, bytes: produced.bytes, contentType: produced.contentType, revision: written?.revision ?? null };
   }
 
   function setEntryTier(entry, nextTier) {
@@ -180,7 +207,7 @@ export function createCoverGenerator({
     entry.setTier?.(nextTier);
   }
 
-  function runSingle(workId, pageKey, poolTier, variant, { foreground = false, gatePort = null, scheduled = false } = {}) {
+  function runSingle(workId, pageKey, poolTier, variant, { foreground = false, gatePort = null, scheduled = false, prefetchedFacts } = {}) {
     const pk = normPageKey(pageKey);
     const key = keyOf(workId, pk, variant);
     const existing = inflight.get(key);
@@ -202,7 +229,7 @@ export function createCoverGenerator({
       unchecked.delete(key);
     }
 
-    const facts = factsOf(workId, pk);
+    const facts = prefetchedFacts !== undefined ? prefetchedFacts : factsOf(workId, pk);
     const artistId = facts?.artistId ?? null;
     const epoch = artistId != null ? epochOf(artistId) : 0;
 
@@ -215,6 +242,7 @@ export function createCoverGenerator({
     }, gatePort, variant, facts, epoch).finally(() => {
       if (inflight.get(key) === entry) inflight.delete(key);
       if (foreground) foregroundBySite.set(site, foregroundBySite.get(site) - 1);
+      drainBgWaiters();
       if (!scheduled) pump();
     });
     inflight.set(key, entry);
@@ -253,7 +281,26 @@ export function createCoverGenerator({
     }
   }
 
+  function launchBg(workId, pageKey, variant, site, prefetchedFacts) {
+    background.set(site, (background.get(site) ?? 0) + 1);
+    return runSingle(workId, pageKey, 'background', variant, { foreground: false, prefetchedFacts })
+      .finally(() => {
+        background.set(site, background.get(site) - 1);
+        drainBgWaiters();
+      });
+  }
+
+  function drainBgWaiters() {
+    if (!bgWaiters.size || isImportPending()) return;
+    for (const [key, waiter] of [...bgWaiters.entries()]) {
+      if (slots(waiter.site, true) <= 0) continue;
+      bgWaiters.delete(key);
+      waiter.start();
+    }
+  }
+
   function pump() {
+    drainBgWaiters();
     if (isImportPending() || !(visibleQueue.length || imminentQueue.length || restQueue.length || retryEntries.size)) return;
     for (const { item, poolTier, gatePort } of scheduledItems(new Set(listSelection()))) {
       const key = keyOf(item.workId, item.pageKey, item.variant);
@@ -264,6 +311,7 @@ export function createCoverGenerator({
         .catch(() => {})
         .finally(() => {
           background.set(site, background.get(site) - 1);
+          drainBgWaiters();
           pump();
         });
     }
@@ -271,10 +319,11 @@ export function createCoverGenerator({
 
   async function getCover({ workId, pageKey = null, tier = 'preview', variant = 'sample' }) {
     const pk = normPageKey(pageKey);
-    const running = inflight.get(keyOf(workId, pk, variant));
-    if (!running && tier === 'background' && cache.has(workId, pk, variant)) {
+    const key = keyOf(workId, pk, variant);
+    const running = inflight.get(key);
+    if (!running && !retryEntries.has(key) && (typeof cache.has !== 'function' || cache.has(workId, pk, variant))) {
       const cached = await readUsableCache(workId, pk, variant);
-      if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+      if (cached) return { ok: true, bytes: cached.bytes, contentType: cached.contentType, revision: cached.revision };
     }
     if (!running && isImportPending()) {
       // PF-056：等待期先同步占位，避免缓存解码期间重复入队；命中后撤销占位。
@@ -285,11 +334,38 @@ export function createCoverGenerator({
       const cached = await readUsableCache(workId, pk, variant);
       if (cached) {
         visibleQueue = visibleQueue.filter((item) => keyOf(item.workId, item.pageKey, item.variant) !== key);
-        return { ok: true, bytes: cached.bytes, contentType: cached.contentType };
+        return { ok: true, bytes: cached.bytes, contentType: cached.contentType, revision: cached.revision };
       }
       return { ok: false, reason: 'cover_unavailable' };
     }
     if (retryEntries.has(keyOf(workId, pk, variant))) return { ok: false, reason: 'cover_unavailable' };
+    if (tier !== 'preview' && !running) {
+      const existingWaiter = bgWaiters.get(key);
+      if (existingWaiter) return existingWaiter.promise;
+      const prefetchedFacts = factsOf(workId, pk);
+      const site = prefetchedFacts && displaySourceOf(prefetchedFacts.versions, priority.pick);
+      if (slots(site, true) > 0) return launchBg(workId, pk, variant, site, prefetchedFacts);
+      const { promise, resolve } = Promise.withResolvers();
+      const waiter = {
+        workId, pageKey: pk, site,
+        promise,
+        start() {
+          resolve(launchBg(workId, pk, variant, site, prefetchedFacts));
+        },
+        promote() {
+          resolve(runSingle(workId, pk, 'preview', variant, { foreground: true, prefetchedFacts }));
+        },
+        resolve,
+      };
+      bgWaiters.set(key, waiter);
+      return promise;
+    }
+    const waiting = bgWaiters.get(key);
+    if (waiting) {
+      bgWaiters.delete(key);
+      waiting.promote();
+      return waiting.promise;
+    }
     return runSingle(workId, pk, tier, variant, { foreground: tier === 'preview' });
   }
 
@@ -368,13 +444,20 @@ export function createCoverGenerator({
     for (const [key, entry] of [...retryEntries.entries()]) {
       if (entry.artistId === artistId) clearRetry(key);
     }
+    for (const [key, entry] of [...bgWaiters.entries()]) {
+      if (belongsToArtist(entry)) {
+        bgWaiters.delete(key);
+        entry.resolve?.({ ok: false, reason: 'cover_unavailable' });
+      }
+    }
     cache.purgeArtist(artistId);
+    readUsableCache.invalidateArtist(artistId);
     for (const [key, failure] of failures) if (failure.artistId === artistId) failures.delete(key);
   }
 
   function queueStats() {
     return {
-      queued: visibleQueue.length + imminentQueue.length + restQueue.length + unchecked.size,
+      queued: visibleQueue.length + imminentQueue.length + restQueue.length + unchecked.size + bgWaiters.size,
       running: inflight.size,
       retrying: retryEntries.size,
     };

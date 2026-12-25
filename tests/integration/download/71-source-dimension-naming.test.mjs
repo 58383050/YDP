@@ -81,7 +81,7 @@ const scenarios = [
     imageTags: dTags,
     names: allNames,
     artistName: 'YArtist',
-    expected: 'YArtist/700_p0.jpg',
+    expected: 'YArtist/700 p0 YArtist.jpg',
   },
   {
     name: 'Y/P 缺失、D 可用，Y 名缺失：图片和标签取 D，标准名回退 D',
@@ -101,7 +101,7 @@ const scenarios = [
     imageTags: pTags,
     names: { p: 'PArtist' },
     artistName: 'PArtist',
-    expected: 'PArtist/700_p0.jpg',
+    expected: 'PArtist/700 p0 PArtist.jpg',
   },
 ];
 

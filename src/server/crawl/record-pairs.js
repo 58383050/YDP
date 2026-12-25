@@ -1,10 +1,12 @@
 import { stage } from './scheduler.js';
 import { createSiteQueue } from '../platform/site-queue.js';
 
+const MAX_COVER_CONCURRENCY = 6;
+
 export function createRecordPairs({ repository, gates, admission, pairs, clock, publishing }) {
-  // 1033/1038 单作品处理：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
-  // 确认真实尺寸（1038）→ 配对复用判定（1033）→ 逐对串行执行（封面→相似度，拿到回执才落账）。
-  async function processRecord(task, record, { initialSite = false } = {}) {
+  // 1033/1038 单作品准入：统一准入（唯一权威）→ 候选登记（636(2) 只存候选）→
+  // 确认真实尺寸（1038）→ 配对复用判定（1033），返回待配对引用（跳过或无尺寸返回 null）。
+  async function admitRecord(task, record, { initialSite = false } = {}) {
     // 261-10 写盘/落库阶段（save）：统一准入事务内写 work/work_source/work_version 属确定落库写点，
     // 真实保存失败须标注 save，不得落成 type:null／「未知」（二审 r4 R4-B01）。
     const result = await stage('save', () =>
@@ -40,78 +42,187 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
       artistId: task.artist_id,
       initialSite,
     }));
-    if (alreadyPaired) return;
+    if (alreadyPaired) return null;
     // 1038：确认作品真实尺寸（响应自带逐作品/逐页尺寸事实）并通过统一准入后，
     // 才处理封面候选与相似度配对；无任何尺寸事实的记录不进配对。
     const firstSizedPage = record.pages?.findIndex((page) => page.resolution != null) ?? -1;
-    if (record.resolution == null && firstSizedPage < 0) return;
-    const ref = {
+    if (record.resolution == null && firstSizedPage < 0) return null;
+    return {
       workId: result.workId,
       source: record.source,
       sourcePid: record.sourcePid,
       resolution: record.resolution,
       pageKey: firstSizedPage < 0 ? result.pageKey ?? null : `p${firstSizedPage}`,
     };
+  }
+
+  async function processRecord(task, record, options = {}) {
+    const ref = await admitRecord(task, record, options);
+    if (!ref) return;
     await serializePair(pairKey(task.id, ref.source), () => processPair(task, ref));
   }
 
+  // 多端口下按受控滑动窗口并发预取同画师封面，相似度与游标落账仍按原序串行提交。
+  processRecord.batch = async function processCatalogRecords({
+    task,
+    records,
+    start = 0,
+    initialSite = false,
+    concurrency = 1,
+    beforeRecord,
+    onProcessed,
+  }) {
+    const width = Math.min(MAX_COVER_CONCURRENCY, Math.max(1, Number(concurrency) || 1));
+    const inFlight = [];
+    let next = start;
+    let stopped = false;
+
+    async function fill() {
+      while (inFlight.length < width && next < records.length && !stopped) {
+        if (beforeRecord && !(await beforeRecord(next))) {
+          stopped = true;
+          break;
+        }
+        const index = next;
+        const record = records[index];
+        next += 1;
+        const ref = await admitRecord(task, record, { initialSite });
+        let coverPromise = null;
+        if (ref) {
+          coverPromise = stage('cover', () => pairs.cover(ref));
+          coverPromise.catch(() => {});
+        }
+        inFlight.push({ index, record, ref, coverPromise });
+      }
+    }
+
+    try {
+      await fill();
+      while (inFlight.length > 0) {
+        const item = inFlight.shift();
+        if (item.ref) {
+          const cover = await item.coverPromise;
+          await serializePair(pairKey(task.id, item.ref.source), () => processPair(task, item.ref, cover));
+        }
+        await onProcessed(item.index, item.record);
+        await new Promise(setImmediate);
+        await fill();
+      }
+      return !stopped;
+    } catch (error) {
+      if (inFlight.length > 0) {
+        await Promise.allSettled(inFlight.map((item) => item.coverPromise).filter(Boolean));
+      }
+      throw error;
+    }
+  };
+
   const serializePair = createSiteQueue();
   const processing = new Map();
+  // @state-holder crawl-cover-recovery-queue — coalesces concurrent onCoverReady signals per task/source key.
+  const queuedRecovery = new Map();
   // @state-holder crawl-recent-pairs — tracks works paired during the current drain to avoid immediate duplicate retries.
   const recentlyPaired = new Set();
   const pairKey = (taskId, source) => `${taskId}/${source}`;
   const workKey = (source, workId) => `${source}:${workId}`;
 
-  async function processPair(task, ref) {
+  async function processPair(task, ref, prefetchedCover = null) {
     recentlyPaired.add(workKey(ref.source, ref.workId));
     const key = pairKey(task.id, ref.source);
-    const receipt = {};
+    const receipt = { artistId: task.artist_id, readyCovers: new Set() };
     processing.set(key, receipt);
+    let initialCover = prefetchedCover;
     try {
-      receipt.pendingWorks = await recordPair(task, ref);
+      while (true) {
+        const outcome = await recordPair(task, ref, initialCover);
+        initialCover = null;
+        if (outcome.similarityOk) return true;
+        let matched = false;
+        for (const id of outcome.pendingWorks) {
+          if (receipt.readyCovers.delete(id)) matched = true;
+        }
+        if (!matched) return false;
+      }
     } finally {
       processing.delete(key);
     }
   }
 
-  async function recordPair(task, ref) {
-    const cover = await stage('cover', () => pairs.cover(ref));
+  async function recordPair(task, ref, prefetchedCover = null) {
+    const cover = prefetchedCover ?? await stage('cover', () => pairs.cover(ref));
     // An empty set of pairs can only complete admission after the work's own cover passes.
     const similarity = cover?.ok
       ? await stage('crawl', () => pairs.similarity({ ...ref, crawlRoundId: task.round_id }))
       : null;
     const pendingWorks = new Set(similarity?.pendingWorks);
     if (cover?.pending) pendingWorks.add(ref.workId);
+    const similarityOk = Boolean(similarity?.ok) && pendingWorks.size === 0;
     await stage('save', () => repository.appendTaskEvent({
       taskId: task.id, ts: clock(), kind: 'pair',
       detail: {
         ...ref,
         coverOk: Boolean(cover?.ok),
-        similarityOk: Boolean(similarity?.ok) && pendingWorks.size === 0,
+        similarityOk,
         pendingWorks: [...pendingWorks],
       },
     }));
-    return pendingWorks;
+    return { pendingWorks, similarityOk };
   }
 
-  async function onCoverReady({ workId }) {
-    const pending = repository.listPairReceiptsAwaitingCover(workId);
-    // A cover can finish while similarity is still computing its pendingWorks.
+  function scheduleKeyRecovery(key, workId) {
+    const existing = queuedRecovery.get(key);
+    if (existing) {
+      existing.workIds.add(workId);
+      return existing.promise;
+    }
+    const entry = { workIds: new Set([workId]), promise: null };
     const keyOf = row => pairKey(row.taskId, row.detail.source);
-    const known = new Set(pending.map(keyOf));
-    const active = new Map(processing);
-    const keys = new Set([...active.keys(), ...known]);
-    await Promise.all([...keys].map(key =>
-      serializePair(key, async () => {
-        if (!known.has(key) && !active.get(key).pendingWorks?.has(workId)) return;
-        const rows = repository.listPairReceiptsAwaitingCover(workId).filter(row => keyOf(row) === key);
-        if (!rows.length) return;
-        for (const { taskId, detail } of rows) {
-          const { workId, source, sourcePid, resolution, pageKey } = detail;
-          await processPair(repository.getTask(taskId), { workId, source, sourcePid, resolution, pageKey });
+    const promise = serializePair(key, async () => {
+      try {
+        while (entry.workIds.size > 0) {
+          const batchWorkIds = [...entry.workIds];
+          entry.workIds.clear();
+          const uniqueRows = new Map();
+          for (const awaitedWorkId of batchWorkIds) {
+            for (const row of repository.listPairReceiptsAwaitingCover(awaitedWorkId)) {
+              if (keyOf(row) !== key) continue;
+              const dedupKey = `${row.taskId}:${row.detail.source}:${row.detail.sourcePid}`;
+              uniqueRows.set(dedupKey, row);
+            }
+          }
+          if (!uniqueRows.size) continue;
+          const settledWorkIds = new Set();
+          for (const { taskId, detail } of uniqueRows.values()) {
+            const { workId: targetWorkId, source, sourcePid, resolution, pageKey } = detail;
+            if (await processPair(repository.getTask(taskId), { workId: targetWorkId, source, sourcePid, resolution, pageKey })) {
+              settledWorkIds.add(targetWorkId);
+            }
+          }
+          if (settledWorkIds.size > 0) publishing.settle({ workIds: settledWorkIds });
         }
-        publishing.settle();
-      })));
+      } finally {
+        if (queuedRecovery.get(key) === entry) queuedRecovery.delete(key);
+      }
+    });
+    entry.promise = promise;
+    queuedRecovery.set(key, entry);
+    return promise;
+  }
+
+  async function onCoverReady({ workId, artistId = null }) {
+    // A cover can finish while similarity is still computing its pendingWorks;
+    // record it on matching in-flight receipts instead of queueing behind serializePair.
+    const targetArtistId = artistId ?? repository.workArtistId?.(workId) ?? null;
+    for (const receipt of processing.values()) {
+      if (targetArtistId === null || receipt.artistId === targetArtistId) {
+        receipt.readyCovers.add(workId);
+      }
+    }
+    const pending = repository.listPairReceiptsAwaitingCover(workId);
+    if (pending.length === 0) return;
+    const keyOf = row => pairKey(row.taskId, row.detail.source);
+    const keys = new Set(pending.map(keyOf));
+    await Promise.all([...keys].map(key => scheduleKeyRecovery(key, workId)));
   }
 
   return {

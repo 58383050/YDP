@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../../../src/server/db.js';
 import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { readDisplayPrefs, writeDisplayPref } from '../../../src/web/waterfall/display-prefs-api.js';
 import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
 

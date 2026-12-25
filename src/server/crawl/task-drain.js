@@ -122,6 +122,7 @@ export function createTaskDrain({
       const job = active.get(task.id);
       if (job) {
         job.token.stale = true;
+        job.token.abort.abort();
         active.delete(task.id);
         removed = true;
       }
@@ -224,7 +225,7 @@ export function createTaskDrain({
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
           const pending = new Set(sites);
-          const token = { stale: false };
+          const token = { stale: false, abort: new AbortController() };
           active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id, token });
           invalidateBacklog();
           executeTask(task, undefined, accounts, site => {
@@ -236,7 +237,7 @@ export function createTaskDrain({
           }, groups, selected.deferred, site => {
             if (token.stale) return;
             if (pending.delete(site)) wake();
-          }, () => token.stale).then(() => {
+          }, () => token.stale, token.abort.signal).then(() => {
             if (token.stale) return;
             const detail = { kind: 'crawl-status', artistId: task.artist_id };
             publishCrawl?.(detail);

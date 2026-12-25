@@ -139,12 +139,26 @@ test('前端辅助函数: viewQuery、面板 new-site 筛选、作用域统计�
   assert.deepEqual(filterRows(artists, 'new-site', null, new Set()).map((r) => r.artistId), [1, 3]);
   assert.equal(formatNewSiteBadge(artists[0].newSiteWorks), 'TW +3');
   assert.equal(formatNewSiteBadge(artists[2].newSiteWorks), '新站 +2');
-  assert.deepEqual(summarizeScopeNewSite({ artists, viewingArtistId: null, viewingSocietyId: null }), {
+  assert.equal(
+    summarizeScopeNewSite({ artists, viewingArtistId: null, viewingSocietyId: null }),
+    null,
+    '多画师勾选且无单画师视图时不将后台画师新站计数混入当前页横幅',
+  );
+  assert.deepEqual(summarizeScopeNewSite({ artists, viewingArtistId: 1, viewingSocietyId: null }), {
     count: 3,
     artistIds: [1],
     maxReleasedAt: 2000,
     sources: ['TWITTER'],
   });
+  assert.deepEqual(
+    summarizeScopeNewSite({ artists: [artists[0], artists[2]], viewingArtistId: null, viewingSocietyId: null }),
+    {
+      count: 3,
+      artistIds: [1],
+      maxReleasedAt: 2000,
+      sources: ['TWITTER'],
+    },
+  );
   assert.equal(summarizeScopeNewSite({ artists, viewingArtistId: null, viewingSocietyId: 9 }), null);
   assert.equal(hasPendingNewSiteForScope({ artists, viewingArtistId: null }), true);
   assert.equal(hasPendingNewSiteForScope({ artists, viewingArtistId: 2 }), false);

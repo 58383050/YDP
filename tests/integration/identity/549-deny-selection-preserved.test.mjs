@@ -11,6 +11,8 @@ async function setup(t) {
   await library.verifyAtStartup();
   const owner = library.repo.findFolderByRelPath('home').artist_id;
   const other = repo.ensureArtistFromFolder('other');
+  repo.setSelection(owner, true);
+  repo.setSelection(other, true);
   // 桩返回不匹配的首位作者，使拆分匹配为空、不迁图，聚焦勾选保持本身。
   const platformClient = () => ({ async fetchPostTags() {
     return { ok: true, tags: { other: 'artist' }, orderedTags: ['other'], work: {} };
@@ -31,7 +33,7 @@ test('549 plain deny clears only the candidate and keeps every selection', async
   assert.deepEqual(repo.listSelection(), [owner, other].sort((a, b) => a - b));
 });
 
-test('549 split deny adds the new artist without dropping prior selections', async t => {
+test('549 split deny preserves prior selections without stacking the new artist when default pref is off', async t => {
   const { repo, base, owner, other } = await setup(t);
   const before = [...repo.listSelection()].sort((a, b) => a - b);
   const id = repo.addCandidate({ artistId: owner, platform: 'Y', accountUid: '83',
@@ -42,7 +44,7 @@ test('549 split deny adds the new artist without dropping prior selections', asy
   assert.equal(result.status, 200);
   const created = result.body.artistId;
   assert.notEqual(created, owner);
-  assert.deepEqual(repo.listSelection(), [...before, created].sort((a, b) => a - b));
+  assert.deepEqual(repo.listSelection(), before);
   assert.ok(repo.listSelection().includes(owner));
   assert.ok(repo.listSelection().includes(other));
 });

@@ -5,12 +5,13 @@
        放在栏内的 position:fixed 会被裁到 48px 高，弹层落到视口外。 -->
   <div class="topbar-root">
     <v-app-bar
-      v-scroll-visibility="scrollBinding"
+      ref="barRef"
       app
       flat
       :height="barHeight"
-      color="appBar"
-      class="topbar"
+      color="transparent"
+      class="topbar app-bar-glass"
+      :class="{ 'sv-hidden': autoHidden, 'app-bar--auto-hidden': autoHidden }"
       :style="cssVars"
       data-testid="topbar"
     >
@@ -49,7 +50,6 @@ import TopBarActions from './TopBarActions.vue';
 import SettingsDrawer from './SettingsDrawer.vue';
 import ExtensionOverlay from './settings-extension/ExtensionOverlay.vue';
 import ExitConfirmDialog from './ExitConfirmDialog.vue';
-import { scrollVisibility } from './scroll-visibility.js';
 import {
   getShell, setTopbarHidden, togglePanel, toggleDownloadPanel,
 } from './store.js';
@@ -60,26 +60,15 @@ import tokens from './tokens.json';
 
 const T = tokens.topbar;
 const C = tokens.colors;
-
-// 页面滚动适配器：视口滚动事件派发在 window/document 上，元素形态适配为指令认得的容器
-// （scrollTop/scrollSource/addEventListener）——不构成第二套滚动监听，方向判定仍只在指令内。
-const PAGE_SCROLL = {
-  get scrollTop() {
-    return window.scrollY;
-  },
-  scrollSource: window,
-  addEventListener(type, cb) {
-    window.addEventListener(type, cb, { passive: true });
-  },
-  removeEventListener(type, cb) {
-    window.removeEventListener(type, cb);
-  },
-};
+// 拷贝自新版原件 Yande.re 瀑布流浏览-0.39.2.user.js（顶栏自动显隐参数）
+const HIDE_AFTER = 80;
+const NEAR_TOP = 24;
+const DIRECTION_DELTA = 8;
+const REVEAL_ZONE = 12;
 
 export default {
   name: 'TopBar',
   components: { TopBarInfo, TopBarActions, SettingsDrawer, ExtensionOverlay, ExitConfirmDialog },
-  directives: { scrollVisibility },
   props: {
     artists: { type: Array, required: true },
     page: { type: String, default: 'home' },
@@ -93,6 +82,10 @@ export default {
       notice: '',
       fullscreen: false,
       pointerIn: false,
+      autoHidden: false,
+      lastScrollY: 0,
+      scrollDelta: 0,
+      scrollTicking: false,
     };
   },
   computed: {
@@ -101,14 +94,6 @@ export default {
     },
     dark() {
       return this.$vuetify.theme.dark === true;
-    },
-    // 指令值：容器＋「聚焦/按压期间不收起」守卫＋显隐反转通知（写入 store 唯一显隐位）。
-    scrollBinding() {
-      return {
-        getContainer: () => PAGE_SCROLL,
-        shouldHold: () => this.pointerIn || this.$el.contains(document.activeElement),
-        onToggle: (hidden) => setTopbarHidden(hidden),
-      };
     },
     barHeight() {
       return tokens.layout.appBarHeightPx;
@@ -144,7 +129,11 @@ export default {
     },
   },
   mounted() {
+    this.lastScrollY = window.scrollY;
     window.addEventListener('keydown', this.onKeydown);
+    window.addEventListener('scroll', this.onWindowScroll, { passive: true });
+    window.addEventListener('mousemove', this.onPointerMove, { passive: true });
+    document.addEventListener('focusin', this.onFocusIn);
     this.$el.addEventListener('pointerdown', this.onPointerDown);
     window.addEventListener('pointerup', this.onPointerUp);
     window.addEventListener('pointercancel', this.onPointerUp);
@@ -154,6 +143,9 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener('keydown', this.onKeydown);
+    window.removeEventListener('scroll', this.onWindowScroll);
+    window.removeEventListener('mousemove', this.onPointerMove);
+    document.removeEventListener('focusin', this.onFocusIn);
     this.$el.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('pointercancel', this.onPointerUp);
@@ -162,6 +154,51 @@ export default {
     clearTimeout(this.noticeTimer);
   },
   methods: {
+    setAutoHidden(hidden) {
+      this.scrollDelta = 0;
+      if (this.autoHidden !== hidden) {
+        this.autoHidden = hidden;
+        setTopbarHidden(hidden);
+      }
+    },
+    isPointerOverBar() {
+      const el = this.$refs.barRef?.$el;
+      return Boolean(el && (el.matches(':hover') || this.pointerIn || this.$el.contains(document.activeElement)));
+    },
+    onWindowScroll() {
+      if (this.scrollTicking) return;
+      this.scrollTicking = true;
+      window.requestAnimationFrame(() => {
+        this.scrollTicking = false;
+        const y = window.scrollY;
+        const delta = y - this.lastScrollY;
+        this.lastScrollY = y;
+        if (y <= NEAR_TOP) {
+          if (this.autoHidden) this.setAutoHidden(false);
+          else this.scrollDelta = 0;
+          return;
+        }
+        if (delta !== 0 && (this.scrollDelta > 0) !== (delta > 0)) this.scrollDelta = 0;
+        this.scrollDelta += delta;
+        if (this.scrollDelta > DIRECTION_DELTA && y > HIDE_AFTER) {
+          if (this.isPointerOverBar()) {
+            this.scrollDelta = 0;
+            return;
+          }
+          this.setAutoHidden(true);
+        } else if (this.scrollDelta < -DIRECTION_DELTA) {
+          this.setAutoHidden(false);
+        }
+      });
+    },
+    onPointerMove(ev) {
+      if (!this.autoHidden || ev.clientY > REVEAL_ZONE) return;
+      this.setAutoHidden(false);
+    },
+    onFocusIn(ev) {
+      if (!this.autoHidden) return;
+      if (ev.target?.closest?.('.v-app-bar')) this.setAutoHidden(false);
+    },
     openExtension(tab) {
       if (this.extensionTab === null) this.extensionTab = tab;
       else this.$refs.extension.selectTab(tab);
@@ -240,17 +277,28 @@ export default {
 </script>
 
 <style scoped>
-.topbar {
-  /* 显隐只位移、不改文档流：作品位置与页面锚点不动（seq 106）。
-     v-app-bar 以行内 style 固定 transform/margin，故本类必须带 !important 才生效。 */
-  transition: transform 150ms ease-out;
+/* 拷贝自新版原件 Yande.re 瀑布流浏览-0.39.2.user.js（.app-bar-glass） */
+.topbar.app-bar-glass.v-sheet.v-app-bar {
+  background: rgba(246, 248, 252, 0.82) !important;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  transition: transform 0.3s ease;
+  will-change: transform;
 }
+.theme--dark .topbar.app-bar-glass.v-sheet.v-app-bar {
+  background: rgba(30, 30, 30, 0.82) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+}
+.topbar.app-bar-glass.app-bar--auto-hidden,
 .topbar.sv-hidden {
   transform: translateY(-100%) !important;
+  pointer-events: none;
 }
 /* 正在聚焦/输入时不收起（键盘可达）。 */
 .topbar.sv-hidden:focus-within {
   transform: none !important;
+  pointer-events: auto;
 }
 .topbar__inner {
   display: flex;

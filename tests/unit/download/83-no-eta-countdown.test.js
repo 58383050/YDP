@@ -19,8 +19,8 @@ test('83 下载面板出料与 UI 不含 ETA 或倒计时字段', () => {
 
   const uiFiles = [
     'src/web/waterfall/DownloadPanel.vue',
-    'src/web/dashboard/TasksPage.vue',
-    'src/web/dashboard/TaskDetail.vue',
+    'src/web/dashboard/PortCard.vue',
+    'src/web/dashboard/PortMonitorPage.vue',
   ];
   for (const rel of uiFiles) {
     const raw = fs.readFileSync(path.join(ROOT, rel), 'utf8');

@@ -42,7 +42,7 @@ test('739 面板历史仅本次运行；重启恢复任务成功后计入本次�
   assert.deepEqual(before.running.map((row) => row.id), [resumed.task.id], '未完成任务继续显示为当前任务');
   assert.equal(restarted.history().length, 1, '持久下载记录保留');
   assert.equal(
-    fs.existsSync(path.join(f.libraryRoot, '画师甲/9001_p0.jpg')),
+    fs.existsSync(path.join(f.libraryRoot, '画师甲/9001 p0 画师甲.jpg')),
     true,
     '本地已保存原图保留',
   );

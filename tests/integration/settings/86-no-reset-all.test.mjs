@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
 import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
 

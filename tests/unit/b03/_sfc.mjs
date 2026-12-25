@@ -3,6 +3,7 @@
 // 只供 tests/unit/b03 使用，不改共享 helper。
 import fs from 'node:fs';
 import Vue from 'vue/dist/vue.common.js';
+import { pixivArtworksUrl } from '../../../src/shared/artist-profile.js';
 
 const SRC = new URL('../../../src/web/', import.meta.url);
 
@@ -17,6 +18,7 @@ function compile(template) {
 }
 
 export function loadB03Sfc(relPath, deps = {}) {
+  deps = { pixivArtworksUrl, getShell: () => ({ topbarHidden: false }), ...deps };
   const text = fs.readFileSync(new URL(relPath, SRC), 'utf8');
   const scriptAt = text.indexOf('<script>');
   const template = text

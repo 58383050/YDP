@@ -87,7 +87,7 @@ import './notification.css';
 import { scrollVisibility } from './scroll-visibility.js';
 import { parseHash } from './routes.js';
 import { fetchNotifications } from './notification-api.js';
-import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, requestPanelLocate, setExceptionNewBatch } from './store.js';
+import { getNotificationsUi, setNotificationsUi, setRestorePanelOpen, getPanelUi, getShell, requestPanelLocate, setExceptionNewBatch } from './store.js';
 import { batchResolved, exceptionIdSet, todoSubjects } from '../artist-panel/panel-model.js';
 import { readOpenItems } from '../artist-panel/open-items-api.js';
 import { selectedArtistIdsOf } from '../waterfall/similarity-model.js';
@@ -156,7 +156,7 @@ export default {
       return this.ui.model.units.some((unit) => unit.entries.some((entry) => entry.solved));
     },
     cssVars() {
-      return { '--nf-width': `${L.panelWidthPx}px`, '--nf-top': `${L.appBarHeightPx}px` };
+      return { '--nf-width': `${L.panelWidthPx}px`, '--nf-top': `${getShell().topbarHidden ? 0 : L.appBarHeightPx}px` };
     },
   },
   watch: {
@@ -422,6 +422,7 @@ export default {
 .nf__panel {
   position: fixed;
   top: var(--nf-top);
+  transition: top 0.3s ease;
   right: 0;
   bottom: 0;
   z-index: 8;
@@ -430,11 +431,13 @@ export default {
   width: var(--nf-width);
   max-width: 100vw;
   font-size: 14px; /* 原件 66 行 `.posts-image-wh{font-size:14px}` */
-  background: #e9eef6; /* 原件 66 行 `.theme--light.v-list{background:#e9eef6!important}` */
+  background: rgba(233, 238, 246, 0.82);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
   border-left: 1px solid rgba(0, 0, 0, 0.2); /* 与审核工作台输入边框同值 */
 }
 .theme--dark .nf__panel {
-  background: #121212; /* 与审核工作台暗色容器底同值 */
+  background: rgba(30, 30, 30, 0.82);
   border-left-color: rgba(255, 255, 255, 0.3);
 }
 .nf__head {

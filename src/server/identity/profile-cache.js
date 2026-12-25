@@ -121,8 +121,9 @@ function openIndex(db) {
     WHERE site=? AND uid=? AND kind='url' AND generation=?`);
   return {
     reader(since, sites) {
+      const allowed = sites ? new Set(sites) : null;
       function generationOf(row) {
-        if (!row || !sites.includes(row.site)) return;
+        if (!row || (allowed && !allowed.has(row.site))) return;
         if (row.generation === 0 && partial(row.site)) return 1;
         if (row.refreshed >= since) return row.generation;
       }
@@ -133,7 +134,7 @@ function openIndex(db) {
         });
       }
       return {
-        sites,
+        sites: sites ?? visible.all().map(row => row.site),
         byName: name => lookup('name', normalize(name)),
         byAccount: key => lookup('url', key),
         links(row) {
@@ -211,7 +212,7 @@ export function createProfileCache(db) {
   let index;
   const running = new Map();
   const remaining = new Set();
-  return async function load(request, pages, onReady, options = {}) {
+  async function load(request, pages, onReady, options = {}) {
     const { signal, currentOnly, wait = signal && delay, onSite } = options;
     index ??= openIndex(db);
     const sources = request.sites ?? ['Y', 'D'];
@@ -239,4 +240,9 @@ export function createProfileCache(db) {
     }));
     return reader;
   };
+  load.readLocal = (sites) => {
+    index ??= openIndex(db);
+    return index.reader(0, sites);
+  };
+  return load;
 }

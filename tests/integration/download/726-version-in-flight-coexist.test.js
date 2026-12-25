@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { downloadIntegrationFixture, tick } from './_fixture.js';
 
 const md5 = (bytes) => crypto.createHash('md5').update(bytes).digest('hex');
-const REL = '画师甲/144510338_p0.jpg';
+const REL = '画师甲/144510338 p0 画师甲.jpg';
 const URL = 'https://i.pximg.net/img-original/144510338_p0.jpg';
 
 async function until(done) {

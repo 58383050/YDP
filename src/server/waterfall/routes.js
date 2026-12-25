@@ -37,12 +37,16 @@ export function createWaterfallRoutes({ domain, reveal, drive = null, cardStates
         if (societyId != null && (!Number.isInteger(societyId) || societyId <= 0)) fail(400, 'invalid_society');
         if (societyId != null && artistId != null) fail(400, 'ambiguous_scope');
         const newSiteOnly = query.get('newSiteOnly') === '1' || query.get('newSiteOnly') === 'true';
+        const rawPage = query.get('page');
+        const page = rawPage == null ? null : Number(rawPage);
+        if (page != null && (!Number.isInteger(page) || page < 1)) fail(400, 'invalid_page');
         return view.buildView({
           strict: query.get('strict'),
           anchorWorkId: query.get('anchorWorkId') == null ? null : Number(query.get('anchorWorkId')),
           artistId,
           societyId,
           newSiteOnly,
+          page,
         });
       },
     },

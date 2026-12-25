@@ -20,6 +20,7 @@ export function createGalleryBooruClient(origin, gallery) {
       ...postFamily(post),
       tags: post.tags?.split(/\s+/).filter(Boolean) ?? [], tagTypes: galleryTagTypes(post),
       contentKey: post.md5, originUrl: post.source, fileUrl: post.file_url,
+      fileExt: post.file_ext ?? post.extension ?? null,
       previewUrl: post.preview_url, sampleUrl: post.sample_url, galleryName: post.galleryName,
       width: post.width, height: post.height, fileSize: post.file_size,
       postedAt: toPostedAtMs(post.date, 'date'),

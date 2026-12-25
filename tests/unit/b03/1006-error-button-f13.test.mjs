@@ -42,11 +42,11 @@ const failureCard = (taskId) => buildCards({
   }],
 })[0];
 
-test('1006 F13 抓取失败卡带同一任务目标，点击入口直达该任务', () => {
+test('1006 F13 抓取失败卡带同一任务目标，任务详情路由下线后解析为空目标不假跳转', () => {
   const card = failureCard(9102);
   assert.equal(card.code, 'B04');
   assert.deepEqual(card.target, { kind: 'crawl-failure', taskId: 9102 });
-  assert.deepEqual(entryActionOf(card), { kind: 'hash', hash: '#/dashboard/task/9102' });
+  assert.deepEqual(entryActionOf(card), { kind: 'hash', hash: null });
 });
 
 test('1006/F-01 同画师同类型多任务合并：目标指向最近一次失败的任务，不沿用首目标', () => {
@@ -71,19 +71,18 @@ test('1006/F-01 同画师同类型多任务合并：目标指向最近一次失�
   assert.deepEqual(cards[0].target, { kind: 'crawl-failure', taskId: 12 }, '点击目标是最近失败的任务');
 });
 
-test('1006 错误文字与 F13 卡片打开同一目标（同一报错对象、同一路由）', () => {
+test('1006 错误文字与 F13 卡片共用同一入口；任务路由下线时如实提示且不跳泛化审核页', () => {
   const { location, restore } = withLocation();
   try {
     const card = failureCard(9102);
     const viaCard = entryActionOf(card);
+    assert.deepEqual(viaCard, { kind: 'hash', hash: null });
     const notice = openOn({ id: 9102, state: 'failed', errorEntry: true });
-    assert.equal(notice, '');
-    assert.equal(location.hash, viaCard.hash, '左右入口落到同一个处理区');
-    assert.deepEqual(parseHash(location.hash), { page: 'dashboard', view: 'task', taskId: 9102 });
+    assert.equal(notice, '该报错已更新或暂不可处理');
+    assert.equal(location.hash, '#/home', '目标不可达时停留在当前页');
     // retry_failed 同样是错误态，走同一入口。
-    location.hash = '#/home';
-    assert.equal(openOn({ id: 9102, state: 'retry_failed', errorEntry: true }), '');
-    assert.equal(location.hash, viaCard.hash);
+    assert.equal(openOn({ id: 9102, state: 'retry_failed', errorEntry: true }), '该报错已更新或暂不可处理');
+    assert.equal(location.hash, '#/home');
     // 反例证据：泛化审核列表目标确实存在，正因如此才必须显式不跳它（G-CAND-128 禁止全导到一条泛化错误）。
     assert.equal(openTarget('review', undefined), '#/review');
   } finally {
@@ -108,15 +107,15 @@ test('1006 失效分支：任务标识缺失或已不是当前报错目标时如
   }
 });
 
-test('1006 非错误态：进度文字进入 S04 同一任务详情，解析出同一 taskId', () => {
+test('1006 非错误态：任务详情路由下线时如实提示暂不可用，不假跳转', () => {
   const { location, restore } = withLocation();
   try {
     for (const state of ['queued', 'scanning']) {
       location.hash = '#/home';
       const notice = openOn({ id: 9103, state });
-      assert.equal(notice, '');
-      assert.equal(location.hash, '#/dashboard/task/9103');
-      assert.deepEqual(parseHash(location.hash), { page: 'dashboard', view: 'task', taskId: 9103 });
+      assert.equal(notice, '任务详情暂不可用');
+      assert.equal(location.hash, '#/home');
+      assert.deepEqual(parseHash(location.hash), { page: 'home' });
     }
   } finally {
     restore();

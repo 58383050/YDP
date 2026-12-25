@@ -35,6 +35,7 @@ function matchRoute(pattern, pathname) {
 }
 
 async function sendJson(res, status, payload, encoding) {
+  if (res.destroyed || res.writableEnded) return;
   let body = JSON.stringify(payload);
   if (encoding !== undefined && body.length >= 4096) {
     res.setHeader('Vary', 'Accept-Encoding');
@@ -77,22 +78,32 @@ function sendStatic(res, staticRoot, pathname) {
 }
 
 function readBody(req) {
+  if (req.destroyed) return Promise.reject(Object.assign(new Error('request_aborted'), { status: 400 }));
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
+    let settled = false;
+    const done = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      fn(value);
+    };
     req.on('data', (chunk) => {
       size += chunk.length;
       if (size > 1_000_000) {
         const err = new Error('payload_too_large');
         err.status = 413;
         req.destroy();
-        reject(err);
+        done(reject, err);
         return;
       }
       chunks.push(chunk);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
-    req.on('error', reject);
+    req.on('end', () => done(resolve, Buffer.concat(chunks).toString('utf8')));
+    req.on('error', (err) => done(reject, err));
+    req.on('close', () => {
+      if (!req.complete) done(reject, Object.assign(new Error('request_aborted'), { status: 400 }));
+    });
   });
 }
 

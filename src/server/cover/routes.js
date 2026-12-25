@@ -38,21 +38,28 @@ export function createCoverRoutes({ generator, viewItemsOf, cache, publishedPage
       method: 'GET',
       path: '/api/cover/:workId',
       raw: true,
-      handler: async ({ params, query, res }) => {
+      handler: async ({ req, params, query, res }) => {
         const workId = workIdOf(params.workId);
         const pageKey = pageKeyOf(query);
         const variant = variantOf(query);
-        if (publishedPage && !publishedPage(workId, pageKey, { admitted: true })) {
+        if (publishedPage && !publishedPage(workId, pageKey, { admitted: true, checkOnly: true })) {
           fail(404, { error: 'cover_unavailable' });
         }
         const result = query.get('localOnly') === '1'
           ? await cache.read(workId, pageKey, variant)
           : await generator.getCover({ workId, pageKey, variant });
         if (!result || result.ok === false) fail(404, { error: result?.reason ?? 'cover_unavailable' });
+        const etag = result.revision ? `"${result.revision}"` : null;
+        if (etag && req?.headers?.['if-none-match'] === etag) {
+          res.writeHead(304, { ETag: etag, 'Cache-Control': 'no-store' });
+          res.end();
+          return;
+        }
         res.writeHead(200, {
           'Content-Type': result.contentType,
           'Content-Length': result.bytes.byteLength,
           'Cache-Control': 'no-store',
+          ...(etag && { ETag: etag }),
         });
         res.end(result.bytes);
       },

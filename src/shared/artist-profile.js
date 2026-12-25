@@ -4,6 +4,11 @@ export function booruArtistUrl(platform, id, origin) {
   return null;
 }
 
+export function pixivArtworksUrl(url) {
+  if (typeof url !== 'string' || !url) return url ?? null;
+  return url.replace(/^(https?:\/\/(?:www\.)?pixiv\.net\/(?:[a-z]{2}\/)?users\/\d+)\/?$/i, '$1/artworks');
+}
+
 export function candidateProfile({ platform, accountUid }) {
   if (!/^[1-9]\d*$/.test(accountUid)) return null;
   return platform === 'P' ? `https://www.pixiv.net/users/${accountUid}` : booruArtistUrl(platform, accountUid);

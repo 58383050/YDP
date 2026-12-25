@@ -3,10 +3,10 @@
 import { test, expect } from '../fixtures/proof.js';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
-const LIGHT_BAR = 'rgb(246, 248, 252)'; // tokens.colors.light.appBar
-const DARK_BAR = 'rgb(37, 37, 37)';     // tokens.colors.dark.appBar
-const DARK_BG = 'rgb(33, 33, 33)';      // tokens.colors.dark.background
-const DARK_SURFACE = 'rgb(37, 37, 37)'; // tokens.colors.dark.surface（侧栏/弹窗面）
+const LIGHT_BAR = 'rgba(246, 248, 252, 0.82)'; // TopBar.vue .app-bar-glass 亮色毛玻璃底
+const DARK_BAR = 'rgba(30, 30, 30, 0.82)';     // TopBar.vue .app-bar-glass 暗色毛玻璃底
+const DARK_BG = 'rgb(33, 33, 33)';             // tokens.colors.dark.background
+const DARK_SURFACE = 'rgba(30, 30, 30, 0.82)'; // ArtistPanel.vue 暗色毛玻璃面（与顶栏同色）
 
 let env;
 let artistId;

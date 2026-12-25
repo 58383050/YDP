@@ -152,6 +152,7 @@ export default {
           return this.reread.displayPrefs();
         },
         hdCache: this.reread.hdCache,
+        importSelection: this.reread.importSelection,
         resolutionFilter: bumpResolutionRevision,
         blacklist: () => {
           bumpBlacklistRevision();

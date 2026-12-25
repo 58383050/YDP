@@ -198,7 +198,8 @@ export function importCredit(options, candidate, matches, splitFrom) {
   return withSplitFolder(library, assign => repo.transaction(() => {
     let result;
     if (splitFrom) {
-      const artistId = folderId ?? repo.createArtist({ selected: true });
+      const artistId = folderId ?? repo.createArtist();
+      if (!folderId) repo.applyImportSelection(artistId);
       result = writeBinding(repo, { ...candidate, artistId, origin: accounts[0].binding_origin, splitFrom });
     } else if (!accounts.length && folderId) {
       result = autoAssociate(repo, { ...candidate, artistId: folderId });

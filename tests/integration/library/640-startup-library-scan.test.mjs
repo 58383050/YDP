@@ -50,7 +50,7 @@ function slowReadPreload() {
     fs.promises.readFile = async function (file, ...args) {
       if (!matches(file)) return asyncRead.call(this, file, ...args);
       console.log('[slow-read] started');
-      await delay(31_000);
+      await delay(5_000);
       const bytes = await asyncRead.call(this, file, ...args);
       console.log('[slow-read] finished');
       return bytes;
@@ -78,11 +78,50 @@ function desktopLauncher(request) {
       callback(null);
     },
   };
+  const httpStub = {
+    get(address, options, callback) {
+      if (typeof options === 'function') {
+        callback = options;
+        options = {};
+      }
+      const req = new EventEmitter();
+      const signal = options?.signal;
+      let settled = false;
+      const fail = (err) => {
+        if (settled) return;
+        settled = true;
+        req.emit('error', err);
+      };
+      if (signal?.aborted) {
+        queueMicrotask(() => fail(signal.reason));
+        return req;
+      }
+      signal?.addEventListener('abort', () => fail(signal.reason), { once: true });
+      Promise.resolve()
+        .then(() => request(address, { redirect: 'manual', signal }))
+        .then((response) => {
+          if (settled) return;
+          const res = new EventEmitter();
+          res.statusCode = response.status;
+          res.resume = () => {};
+          callback(res);
+          return Promise.resolve(response.arrayBuffer ? response.arrayBuffer() : undefined).then(() => {
+            if (!settled) {
+              settled = true;
+              res.emit('end');
+            }
+          });
+        })
+        .catch(fail);
+      return req;
+    },
+  };
   runInNewContext(source, {
-    require: name => name === 'node:child_process' ? commands : require(name),
+    require: name => name === 'node:child_process' ? commands : name === 'node:http' ? httpStub : require(name),
     process: runtime,
     console: { log() {}, error: (...parts) => errors.push(parts.join(' ')) },
     fetch: request,
+    queueMicrotask,
     AbortController,
     AbortSignal: {
       any: signals => AbortSignal.any(signals),
@@ -272,19 +311,19 @@ async function checkSlowStartup(t, batch) {
   assert.deepEqual(await exited, [0, null]);
 }
 
-test('640 real server startup imports disk artists and images and selects new artists', async (t) => {
+test('640 real server startup imports disk artists and images without auto-selecting by default', async (t) => {
   const { db } = await startApp(t, { prepare: seed });
   const identity = createIdentityRepository(db);
   const library = createLibraryRepository(db);
-  const deadline = Date.now() + 2000;
+  const deadline = Date.now() + 10_000;
   while (library.countFiles() < cases.length * 2 && Date.now() < deadline) {
     await delay(20);
   }
+  assert.deepEqual(identity.listSelection(), []);
   for (const { folder, first, later } of cases) {
     const artist = library.findFolderByRelPath(folder);
     assert.ok(artist, `startup must import ${folder}`);
     assert.equal(identity.currentName(artist.artist_id), folder);
-    assert.ok(identity.listSelection().includes(artist.artist_id));
     assert.deepEqual(library.listFiles(artist.artist_id).map(({ rel_path }) => rel_path), [
       `${folder}/${first}`,
       `${folder}/${later}`,

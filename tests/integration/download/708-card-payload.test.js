@@ -107,7 +107,7 @@ test('708 卡片载荷按 pageKey 定页，P 站扩展名与目标路径一致',
   assert.equal(body.created, true);
   assert.equal(body.task.page_index, 2);
   assert.equal(body.task.ext, 'png');
-  assert.equal(body.task.target_rel_path, '画师甲/555_p2.png');
+  assert.equal(body.task.target_rel_path, '画师甲/555 p2 画师甲.png');
 });
 
 test('708 解析不到来源时如实 400，不落任务', async (t) => {

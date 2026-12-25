@@ -173,7 +173,7 @@ async function reconcilePending(index, options, verify) {
 export async function prepareProfiles(options) {
   const { identityRepo, profileRequest, artistId } = options;
   if (!profileRequest) return null;
-  const index = await identityRepo.profiles(profileRequest, 2, null, { currentOnly: true });
+  const index = await identityRepo.profiles(profileRequest, 2, null, { currentOnly: artistId === undefined });
   const match = matcher(index, options);
   async function complete(pending) {
     if (artistId !== undefined) return;

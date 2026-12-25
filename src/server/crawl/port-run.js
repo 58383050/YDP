@@ -1,13 +1,9 @@
 import { WINDOW_MS } from './port-observer-query.js';
 import { compareRows, createPortTimeline, createPortTotals } from './port-timeline.js';
 
-export function createPortRun(repository, runStart, priorRun) {
-  const latest = priorRun ? new Map() : repository.latestObservationPerPort();
-  const lastNodes = priorRun ? new Map() : repository.latestNodeRefPerPort();
-  priorRun?.then(previous => {
-    for (const [port, row] of previous.latest) if (!latest.has(port)) latest.set(port, row);
-    for (const [port, name] of previous.lastNodes) if (!lastNodes.has(port)) lastNodes.set(port, name);
-  });
+export function createPortRun(runStart) {
+  const latest = new Map();
+  const lastNodes = new Map();
   const nodes = new Map();
   const exits = new Map();
   const conflicts = new Map();
@@ -27,6 +23,20 @@ export function createPortRun(repository, runStart, priorRun) {
     });
   }
 
+  const MAX_CHAINS = 4096;
+  const MAX_SWITCHES_PER_PORT = 200;
+
+  function pruneChains() {
+    if (chainById.size <= MAX_CHAINS) return;
+    for (const [k, c] of chainById) {
+      if (chainById.size <= MAX_CHAINS) return;
+      if (!failedChains.has(c)) chainById.delete(k);
+    }
+    while (chainById.size > MAX_CHAINS) {
+      chainById.delete(chainById.keys().next().value);
+    }
+  }
+
   function trackChain(row, append) {
     const key = row.detail.chainId;
     if (key == null) return;
@@ -37,6 +47,7 @@ export function createPortRun(repository, runStart, priorRun) {
       if (chain.length > 1 && compareRows(row, chain[1]) < 0) chain.sort(compareRows).reverse();
     }
     if (!['ok', 'pending'].includes(row.outcome)) failedChains.add(chain);
+    pruneChains();
     if (!failedChains.has(chain)) return;
     for (const port of new Set(chain.map(item => item.port))) {
       if (!switches.has(port)) switches.set(port, []);
@@ -45,6 +56,7 @@ export function createPortRun(repository, runStart, priorRun) {
       if (prior >= 0) ordered.splice(prior, 1);
       const position = ordered.findIndex(other => compareRows(other[0], chain[0]) < 0);
       ordered.splice(position < 0 ? ordered.length : position, 0, chain);
+      if (ordered.length > MAX_SWITCHES_PER_PORT) ordered.length = MAX_SWITCHES_PER_PORT;
     }
   }
 
@@ -74,18 +86,18 @@ export function createPortRun(repository, runStart, priorRun) {
     pending.delete(id);
     row.outcome = result.outcome;
     row.status = result.status;
-    row.detail = JSON.parse(result.detail_json);
+    row.detail = typeof result.detail_json === 'string' ? JSON.parse(result.detail_json) : (result.detail ?? row.detail);
     for (const timeline of timelines(row)) timeline.finish(row);
     totals.finish(row);
     trackChain(row, false);
   }
 
-  function select(port, source, now) {
+  function select(port, source, now, options) {
     const timeline = ports.get(port)?.get(source);
-    const facts = timeline ? timeline.select(now - WINDOW_MS) : { rows: [] };
+    const facts = timeline ? timeline.select(now - WINDOW_MS, options) : { rows: [] };
     return { chains: switches, chainById, ...facts };
   }
 
   return { append, complete, select, portNumbers: () => ports.keys(), requests: () => totals.summary(false).run,
-    latest, nodes, exits, lastNodes, conflicts };
+    pending, latest, nodes, exits, lastNodes, conflicts };
 }

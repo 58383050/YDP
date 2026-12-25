@@ -32,9 +32,10 @@ test('239 missing aliases still allow the fixed exit and reject a duplicate IP',
     preferNodes: async () => { throw Error('offline'); },
   });
   await observer.observeExits();
-  assert.equal(repository.listPortObservations({ port: 7911 })[0].node_ref, null);
+  const [p7911, p7912] = observer.portsView().pixiv;
+  assert.equal(p7911.nodeRef, null);
   assert.equal(reads, 1);
-  assert.equal(repository.listPortObservations({ port: 7912 })[0].detail.conflictWith, 7911);
+  assert.equal(p7912.exitConflict.conflictWith, 7911);
 });
 
 test('239 controller scan failure can only recover a stable current node and distinct exit', async context => {

@@ -36,19 +36,19 @@ test('1008 排队未建任务（task.id 为 null）：不拼假目标，如实�
   }
 });
 
-test('1008 有真实任务 id：精确进入 #/dashboard/task/<id>（与 629 的 parseHash 断言同一形态）', () => {
+test('1008 有真实任务 id：任务详情路由下线后如实提示不可用且不跳转', () => {
   const { location, restore } = withLocation();
   try {
-    assert.equal(openOn({ id: 2, queueId: 7, state: 'scanning' }), '');
-    assert.equal(location.hash, '#/dashboard/task/2');
-    assert.equal(parseHash(location.hash).taskId, 2);
-    assert.deepEqual(parseHash(location.hash), { page: 'dashboard', view: 'task', taskId: 2 });
+    assert.equal(openOn({ id: 2, queueId: 7, state: 'scanning' }), '任务详情暂不可用');
+    assert.equal(location.hash, '#/home');
+    assert.equal(openTarget('task', 2), null);
+    assert.deepEqual(parseHash('#/dashboard/task/2'), { page: 'home' });
   } finally {
     restore();
   }
 });
 
-test('1008 多候选只按被点击的那一条 task.id 定位，不按画师/名称猜', () => {
+test('1008 多候选按条目自身状态区分未建任务与详情暂不可用，不按画师/名称猜', () => {
   const { location, restore } = withLocation();
   try {
     const tasks = [
@@ -56,15 +56,14 @@ test('1008 多候选只按被点击的那一条 task.id 定位，不按画师/�
       { id: 9104, queueId: 2, state: 'queued' },
       { id: null, queueId: 3, state: 'queued' },
     ];
-    // 逐条点击：每次只落到该条自己的 id；null 那条只给提示
     const targets = tasks.map((task) => {
       location.hash = '#/home';
       const notice = openOn(task);
       return { notice, hash: location.hash };
     });
     assert.deepEqual(targets, [
-      { notice: '', hash: '#/dashboard/task/9101' },
-      { notice: '', hash: '#/dashboard/task/9104' },
+      { notice: '任务详情暂不可用', hash: '#/home' },
+      { notice: '任务详情暂不可用', hash: '#/home' },
       { notice: '任务尚未建立，暂不可进入详情', hash: '#/home' },
     ]);
   } finally {
@@ -72,14 +71,14 @@ test('1008 多候选只按被点击的那一条 task.id 定位，不按画师/�
   }
 });
 
-test('1008 错误态的目标来自 F13 同报错入口，不另建第二个处理页（与 1006 同一判据）', () => {
+test('1008 错误态的目标来自 F13 同报错入口，路由下线时走同一失效提示（与 1006 同一判据）', () => {
   const { location, restore } = withLocation();
   try {
     const notice = openOn({ id: 9102, queueId: 1, state: 'failed', errorEntry: true });
-    assert.equal(notice, '');
+    assert.equal(notice, '该报错已更新或暂不可处理');
     const action = entryActionOf({ target: { kind: 'crawl-failure', taskId: 9102 } });
-    assert.deepEqual(action, { kind: 'hash', hash: '#/dashboard/task/9102' });
-    assert.equal(location.hash, action.hash, '行内错误文字落到 F13 卡片的同一目标');
+    assert.deepEqual(action, { kind: 'hash', hash: null });
+    assert.equal(location.hash, '#/home');
   } finally {
     restore();
   }

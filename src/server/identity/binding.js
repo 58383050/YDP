@@ -39,7 +39,7 @@ export function setArtistSelection(repo, artistId, selected, exclusive = false) 
 // R07：绑定后置处理唯一函数。confirm 为真时置 confirmed；仅当 status === 'confirmed' 时入集合。
 function afterBind(repo, artistId, { confirm = false, enrollStartup = false } = {}) {
   if (confirm) {
-    if (repo.finishIdentification(artistId)) repo.setSelection(artistId, true);
+    if (repo.finishIdentification(artistId)) repo.applyImportSelection(artistId);
     repo.setArtistStatus(artistId, 'confirmed');
   }
   if (repo.getArtist(artistId).status === 'confirmed') repo.addFetchScope(artistId, { enrollStartup });
@@ -227,8 +227,9 @@ export function createArtistFromIdentification(repo, candidates) {
     const [first] = candidates;
     if (candidates.length === 1 && classifyEvidence(first.evidence) === 'strong') {
       // 命中已绑定账号时，由原自动绑定路径记录跳过，无需新建画师。
-      const artistId = repo.listAccountsByPlatformUid(first.platform, first.accountUid)[0]?.artist_id
-        ?? registerArtist(repo, { selected: true, enrollStartup: true });
+      const existingId = repo.listAccountsByPlatformUid(first.platform, first.accountUid)[0]?.artist_id;
+      const artistId = existingId ?? registerArtist(repo, { enrollStartup: true });
+      if (!existingId) repo.applyImportSelection(artistId);
       const result = autoAssociate(repo, { ...first, artistId });
       initializeStandardName(repo, artistId);
       return [result];
@@ -267,7 +268,8 @@ export function denyCandidate(repo, candidateId, { createIndependentArtist = fal
     repo.setCandidateStatus(candidateId, 'denied');
     repo.addEvent('candidate_denied', `binding_candidate:${candidateId}`, '');
     if (!createIndependentArtist) return { denied: true, artistId: null };
-    const artistId = targetArtistId ?? repo.createArtist({ selected: true });
+    const artistId = targetArtistId ?? repo.createArtist();
+    if (!targetArtistId) repo.applyImportSelection(artistId);
     assignFiles?.(artistId, candidate);
     writeBinding(repo, {
       artistId,

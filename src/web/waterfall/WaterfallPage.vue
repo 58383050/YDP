@@ -21,17 +21,15 @@
         {{ seekNotice }}
       </div>
       <NewSiteBanner
-        :summary="newSiteSummary"
+        :summary="visibleNewSiteSummary"
+        :sources="newSiteBannerSources"
         :active="newSite.active"
-        :watermark="newSite.watermark"
-        :busy="ackBusy"
         @enter="enterNewSiteMode"
-        @exit="exitNewSiteMode"
-        @refresh-all="refreshAll"
-        @ack="ackCurrentScope"
-        @ack-exit="ackAndExitNewSite"
+        @show-all="showAllFromBanner"
+        @return-all="returnToAllFromNewSite"
       />
       <WaterfallMasonry
+        ref="masonry"
         :items="items"
         :columns="displayEdits.values.columns ?? columns"
         v-bind="displayPrefs"
@@ -73,8 +71,8 @@ import PreviewDialog from './PreviewDialog.vue';
 import DpyAction from './DpyAction.vue';
 import NewSiteBanner from './NewSiteBanner.vue';
 import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
-import { getNewSiteState, setNewSiteOnly, setNewSiteWatermark } from './new-site-state.js';
-import { ackNewSite, hasPendingNewSiteForScope, summarizeScopeNewSite } from './new-site-api.js';
+import { getNewSiteState, setNewSiteOnly, setNewSiteWatermark, markNewSiteAcked } from './new-site-state.js';
+import { ackNewSiteQuietly, hasPendingNewSiteForScope, summarizeScopeNewSite, visibleNewSiteBanner } from './new-site-api.js';
 import { onDownloadChanged } from '../shell/download-events.js';
 import tokens from '../shell/tokens.json';
 import { viewQuery } from './request-query.js';
@@ -96,7 +94,10 @@ const WF = tokens.waterfall;
 export default {
   name: 'WaterfallPage',
   components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction, NewSiteBanner },
-  inject: ['displayEdits'],
+  inject: {
+    displayEdits: { default: null },
+    initialWaterfall: { default: null },
+  },
   props: { artists: { type: Array, required: true } },
   data() {
     return {
@@ -112,7 +113,7 @@ export default {
       preview: null,
       viewEpoch: 0,
       columnsSeq: 0,
-      ackBusy: false,
+      pendingReturnPage: null,
     };
   },
   computed: {
@@ -138,6 +139,16 @@ export default {
         viewingArtistId: this.viewingArtistId,
         viewingSocietyId: this.viewingSocietyId,
       });
+    },
+    visibleNewSiteSummary() {
+      return visibleNewSiteBanner({
+        summary: this.newSiteSummary,
+        page: this.page,
+        ackedByArtist: this.newSite.ackedByArtist,
+      });
+    },
+    newSiteBannerSources() {
+      return this.newSite.sources?.length ? this.newSite.sources : (this.newSiteSummary?.sources ?? []);
     },
     hasPendingNewSite() {
       return hasPendingNewSiteForScope({ artists: this.artists, viewingArtistId: this.viewingArtistId });
@@ -166,8 +177,7 @@ export default {
     pageCount() {
       return this.wf.pageCount;
     },
-    // 空集合视图的单一谓词：watch 与模板同读这一处（不各写一遍）。pageCountOf(0)=1 使协议
-    // 无法区分「0 项」与「1—40 项」，故空集合只能由唯一持有 items 的本组件判定（seq 114/118）。
+    // 空集合视图的单一谓词：watch 与模板同读这一处。
     isEmptyView() {
       return this.state === 'ready' && this.wf.page === 1 && this.items.length === 0;
     },
@@ -218,8 +228,7 @@ export default {
           return r.json();
         }),
     });
-    // 刷新通道（请求体构造、版本归属、提交结果）的唯一实现在 refresh-channel.js：
-    // 本页只装配视图快照、提交面、提示位与视口锚，三个入口共用这一份。
+    // 刷新通道的唯一实现在 refresh-channel.js。
     this.refreshChannel = createRefreshChannel({
       view: () => this.wf,
       applyView: (payload) => {
@@ -260,6 +269,31 @@ export default {
     // §2.6 第 684 行：回页（挂载）也是补取入口——断线或离页期间完成的轮只由这次 flush 交付。
     this.$similarity?.flush();
   },
+  activated() {
+    this.activePage = true;
+    if (this.needsReloadOnActivate) {
+      this.needsReloadOnActivate = false;
+      this.init();
+      return;
+    }
+    if (this.savedScrollY == null) return;
+    const targetY = this.savedScrollY;
+    window.scrollTo(0, targetY);
+    this.$nextTick(() => {
+      window.scrollTo(0, targetY);
+      this.$refs.masonry?.resumeAfterActivate?.();
+    });
+    this.$similarity?.flush();
+    this.syncDownloadStates();
+  },
+  deactivated() {
+    this.activePage = false;
+    if (this.state !== 'ready') {
+      this.viewEpoch += 1;
+      this.needsReloadOnActivate = true;
+    }
+    this.savedScrollY = this.$refs.masonry?.scrollTop ?? window.scrollY;
+  },
   beforeDestroy() {
     if (this.offColumns) this.offColumns();
     if (this.offDownload) this.offDownload();
@@ -267,8 +301,10 @@ export default {
   },
   methods: {
     reloadScope() {
+      const targetPage = !this.newSite.active ? this.pendingReturnPage : null;
+      this.pendingReturnPage = null;
       const epoch = this.viewEpoch + 1;
-      this.loadView({ fromTop: true }).catch((err) => {
+      this.loadView({ fromTop: true, page: targetPage }).catch((err) => {
         if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
       });
     },
@@ -284,42 +320,58 @@ export default {
         // 保留上次成功读取的显示配置。
       }
     },
-    // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
     async init() {
       let expectEpoch = this.viewEpoch;
       this.state = 'loading';
-      // 列数偏好属页面实例，不随旧首屏被取代跳过（init-columns）。
       this.fetchColumns();
       try {
-        // GM-043（seq 648/653）：启动恢复上次选择的筛选模式——经既有 setter 写入会话快照，
-        // 值原样使用（不猜模式→谓词映射，§18-1），随后同一请求链用它取首屏。
+        const pre = this.initialWaterfall && !this.initialWaterfall.used
+          && !this.viewingArtistId && !this.viewingSocietyId && !this.newSite.active
+          ? this.initialWaterfall
+          : null;
+        if (pre) {
+          pre.used = true;
+          setWaterfallStrict(pre.strict);
+          expectEpoch += 1;
+          await this.loadView({ anchor: pre.anchor, prefetched: pre.payload });
+          return;
+        }
         const [anchorPref, strictPref] = await Promise.all([
           fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })),
           fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
         ]);
-        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return; // 已销毁或已切画师：连会话筛选快照也不写
+        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return;
         setWaterfallStrict(strictPref.value ?? STRICT_MODE.lenient);
         const anchor = anchorPref.value ? Number(anchorPref.value) : null;
         expectEpoch += 1;
         await this.loadView({ anchor });
       } catch (err) {
-        // 启动请求在途期间若已切到其他画师视图，过期首屏失败绝不覆盖已就绪画面（F01 init-race）。
         if (this._isDestroyed || this.viewEpoch !== expectEpoch) return;
         this.errorMessage = String(err?.message ?? err);
         this.state = 'error';
       }
     },
-    async loadView({ anchor = null, fromTop = false } = {}) {
+    async loadView({ anchor = null, fromTop = false, page = null, prefetched = null } = {}) {
       const epoch = ++this.viewEpoch;
-      const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId, this.newSite.active);
-      if (anchor != null) qs.set('anchorWorkId', String(anchor));
-      const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      });
+      let payload;
+      if (prefetched) {
+        payload = await prefetched;
+      } else {
+        const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId, this.newSite.active);
+        if (anchor != null) qs.set('anchorWorkId', String(anchor));
+        if (page != null && page > 1) qs.set('page', String(page));
+        payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+      }
       if (epoch !== this.viewEpoch || !this.applyView(payload)) return;
       this.state = 'ready';
-      if (fromTop) window.scrollTo(0, 0);
+      this.syncDownloadStates();
+      if (fromTop) {
+        if (this.activePage !== false) window.scrollTo(0, 0);
+        else this.savedScrollY = 0;
+      }
       const leftover = this.wf.seekRequest;
       if (leftover !== null) this.nav.clearIntent(leftover.seq);
       const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
@@ -358,37 +410,20 @@ export default {
       return true;
     },
     enterNewSiteMode() {
-      setNewSiteOnly(true);
+      const s = this.newSiteSummary;
+      setNewSiteOnly(true, { returnPage: this.wf.page, sources: s?.sources ?? [], artistId: s?.artistIds?.[0] ?? this.viewingArtistId });
     },
-    exitNewSiteMode() {
+    showAllFromBanner() {
+      const s = this.newSiteSummary;
+      if (s) ackNewSiteQuietly({ artistIds: s.artistIds, upToReleasedAt: s.maxReleasedAt, markAcked: markNewSiteAcked });
+    },
+    returnToAllFromNewSite() {
+      const { returnPage, artistId, watermark } = this.newSite;
+      const s = this.newSiteSummary;
+      const id = artistId ?? s?.artistIds?.[0] ?? this.viewingArtistId;
+      ackNewSiteQuietly({ artistIds: id ? [id] : s?.artistIds, upToReleasedAt: watermark ?? s?.maxReleasedAt ?? null, markAcked: markNewSiteAcked });
+      this.pendingReturnPage = Number.isInteger(returnPage) && returnPage > 1 ? returnPage : null;
       setNewSiteOnly(false);
-    },
-    refreshAll() {
-      return this.refreshChannel.refresh();
-    },
-    async ackScope(upToReleasedAt, exitAfter = false) {
-      const artistIds = this.viewingArtistId
-        ? [this.viewingArtistId]
-        : (this.newSiteSummary?.artistIds ?? this.artists.filter((a) => a.selected).map((a) => a.artistId));
-      if (!artistIds.length || upToReleasedAt == null) {
-        if (exitAfter) setNewSiteOnly(false);
-        return;
-      }
-      this.ackBusy = true;
-      try {
-        await ackNewSite({ artistIds, upToReleasedAt });
-        if (exitAfter) setNewSiteOnly(false);
-      } catch (err) {
-        this.refreshError = String(err?.message ?? err);
-      } finally {
-        this.ackBusy = false;
-      }
-    },
-    ackCurrentScope() {
-      return this.ackScope(this.newSiteSummary?.maxReleasedAt ?? null, false);
-    },
-    ackAndExitNewSite() {
-      return this.ackScope(this.newSite.watermark, true);
     },
     loadMore() {
       this.nav.loadMore();
@@ -409,15 +444,16 @@ export default {
     },
     // 勾选、严格切换与相似整轮完成共用无锚重建，提交后回顶。
     rebuildFromTop() {
-      return this.refreshChannel.rebuildFromTop(() => window.scrollTo(0, 0));
+      return this.refreshChannel.rebuildFromTop(() => {
+        if (this.activePage !== false) window.scrollTo(0, 0);
+        else this.savedScrollY = 0;
+      });
     },
-    // 保位刷新（名单变更／后台更新）不滚动，位置由浏览器与既有 651 锚点路径保持。
-    // seq 650/651：视口锚点求取见 view-anchor.js（纯 DOM 读），此处只转调。
+    // seq 650/651：视口锚点求取转调 view-anchor.js。
     visibleAnchorWorkId() {
       return visibleAnchorWorkId(this.$el);
     },
-    // 右键菜单锚点（seq 2 右键「打开原站页面」；冻结原件 onCtxMenu 同型：先清锚再换坐标）。
-    // DPY 确认框由本页持有的单一实例（ref="dpy"）承载，菜单只上报锚点，不自行开框。
+    // seq 2 右键菜单与 DPY 确认框入口。
     openCtx(ev, card) {
       this.ctx = { card, x: ev.clientX, y: ev.clientY };
     },
@@ -427,14 +463,12 @@ export default {
     reveal(card) {
       return revealWork(card);
     },
-    // seq 690/707：封面单击 → 软件内预览。序列＝当次 items 的浅拷贝（不复用 items 本体、
-    // 不改写卡片），起点＝被点卡的实例身份；关闭后重新打开取最新 items。
+    // seq 690/707：封面单击打开软件内预览。
     openPreview(card) {
       const cards = buildSequence(this.items);
       this.preview = { cards, start: indexOfCard(cards, card) };
     },
-    // seq 700：关闭只置 null（不 scrollTo／不 scrollIntoView／不写 scrollTop）——滚动位置与
-    // 锚点由浏览器与既有 651 路径自行保持，不新增任何定位策略。
+    // seq 700：关闭只置 null，由浏览器保持滚动位置。
     closePreview() {
       this.preview = null;
     },

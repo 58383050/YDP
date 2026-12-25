@@ -1,7 +1,7 @@
 // 静态 JXL 运行期解码适配（seq 80）：sharp/libvips 未编入 libjxl 时，用本机 ffmpeg 的
 // libjxl 解码器把 JXL 字节转成 PNG，交给既有 sharp 链路做尺寸/缩放/相似度。
 // 单一职责：只做「能力核验 + JXL 字节 → PNG 字节」；嗅探、动图判定、尺寸准入仍只在 image/format.js。
-import { spawn, spawnSync } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 
 const COMMAND = process.env.R275_JXL_DECODER || 'ffmpeg';
 const TIMEOUT_MS = 20000;
@@ -22,25 +22,34 @@ function invalid(message) {
 
 // 运行依赖核验：可执行程序存在且列出 JXL 解码器。只供本模块的准入调用，不另开公开面。
 function probeJxlDecoder(command = COMMAND) {
-  const res = spawnSync(command, ['-hide_banner', '-decoders'], { encoding: 'utf8', timeout: 10000 });
-  if (res.error || res.status !== 0) {
-    return { available: false, command, reason: res.error?.code ?? `exit_${res.status}` };
-  }
-  const listing = `${res.stdout ?? ''}${res.stderr ?? ''}`;
-  const available = /\blibjxl\b|\bjxl\b/i.test(listing);
-  return { available, command, reason: available ? null : 'jxl_decoder_missing' };
+  return new Promise((resolve) => {
+    execFile(command, ['-hide_banner', '-decoders'], { encoding: 'utf8', timeout: 10000 }, (error, stdout, stderr) => {
+      if (error) {
+        const reason = typeof error.code === 'string' ? error.code : `exit_${error.code ?? 'error'}`;
+        resolve({ available: false, command, reason });
+        return;
+      }
+      const listing = `${stdout ?? ''}${stderr ?? ''}`;
+      const available = /\blibjxl\b|\bjxl\b/i.test(listing);
+      resolve({ available, command, reason: available ? null : 'jxl_decoder_missing' });
+    });
+  });
 }
 
-// 启动装配与 tools/check-jxl-decoder.mjs 共用的真实解码准入：能力核验 + 一次实际转换。
-// 任一环节失败都返回 available=false，调用方据此决定是否进入支持 JXL 的正常运行态。
+// 启动装配与 tools/check-jxl-decoder.mjs 共用的真实解码准入：先直接做一次真实 JXL→PNG 转换
+// （成功即可同时证明可执行程序与 libjxl 解码能力完备，仅在失败时补查 -decoders 细分原因）。
 export async function admitJxlDecoder(command = COMMAND) {
-  const capability = probeJxlDecoder(command);
-  if (!capability.available) return capability;
   try {
     const png = await decodeJxlToPng(PROBE_BYTES, command);
-    if (Buffer.isBuffer(png) && png.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') return capability;
+    if (Buffer.isBuffer(png) && png.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') {
+      return { available: true, command, reason: null };
+    }
+    const capability = await probeJxlDecoder(command);
+    if (!capability.available) return capability;
     return { ...capability, available: false, reason: 'jxl_decoder_invalid_output' };
   } catch (error) {
+    const capability = await probeJxlDecoder(command);
+    if (!capability.available) return capability;
     return { ...capability, available: false, reason: error?.code ?? 'jxl_decoder_invalid_output' };
   }
 }
@@ -57,7 +66,7 @@ export function decodeJxlToPng(bytes, command = COMMAND) {
     };
 
     const child = spawn(command, [
-      '-v', 'error', '-i', 'pipe:0', '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', 'pipe:1',
+      '-v', 'error', '-xerror', '-i', 'pipe:0', '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', 'pipe:1',
     ], { stdio: ['pipe', 'pipe', 'pipe'] });
     const chunks = [];
     let size = 0;

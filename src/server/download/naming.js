@@ -7,20 +7,22 @@ export function downloadFileName({ source, host = null, sourcePid, pageIndex, ar
   const artist = toFolderName(String(artistName)).localName;
   const pid = String(sourcePid);
   const extension = String(ext).toLowerCase();
-  if (galleryName && !['p', 'y', 'd', 'g', 'r34', 's'].includes(source)) {
-    return withExtension(toFolderName(galleryName.join(artist)).localName, extension);
-  }
-  if (source === 'p') return `${pid}_p${pageIndex}.${extension}`;
+  if (source === 'p') return `${pid} p${pageIndex ?? 0} ${artist}.${extension}`;
   if (firstPartyOrigin(source.toUpperCase())) {
-    return `${source.toUpperCase()}_${pid} ${artist}.${extension}`;
+    const bang = /^(.+)!(\d+)$/.exec(pid);
+    const basePid = toFolderName(bang ? bang[1] : pid).localName;
+    const page = bang ? Math.max(0, Number(bang[2]) - 1) : (pageIndex ?? 0);
+    return `${source.toLowerCase()} ${basePid} p${page} ${artist}.${extension}`;
+  }
+  if (galleryName && !['y', 'd', 'g', 'r34', 's'].includes(source)) {
+    return withExtension(toFolderName(galleryName.join(artist)).localName, extension);
   }
   const site = source === 'y' ? 'yande.re'
     : source === 'd' ? 'danbooru'
       : source === 'g' ? 'gelbooru'
         : source === 'r34' ? 'rule34'
           : source === 's' ? 'sakugabooru'
-            : firstPartyOrigin(source.toUpperCase()) ? source.toUpperCase()
-              : host ? toFolderName(host).localName : null;
+            : host ? toFolderName(host).localName : null;
   if (site == null) return null;
   const visible = [...new Set([...tags, artist]
     .filter(tag => tagTypes[tag] !== 'general')

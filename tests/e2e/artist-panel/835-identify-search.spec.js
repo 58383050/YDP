@@ -86,11 +86,10 @@ for (const term of ['pid555', 'yid777']) {
           term === 'pid555' ? (hasTarget ? 2 : 1) : (hasTarget ? 3 : 2),
         );
         const selected = env.identityRepo.listSelection().sort((left, right) => left - right);
-        const expectedSelected = [...accounts.map((account) => account.artist_id), ...(hasTarget ? [existing] : [])]
-          .sort((left, right) => left - right);
+        const expectedSelected = hasTarget ? [existing] : [];
         expect(selected).toEqual(expectedSelected);
         for (const account of accounts) {
-          await expect(page.getByTestId(`artist-select-a${account.artist_id}`)).toBeChecked();
+          await expect(page.getByTestId(`artist-select-a${account.artist_id}`)).not.toBeChecked();
         }
         await shot(testInfo, page, 'artist-collected');
       } finally {
@@ -140,8 +139,8 @@ test('640/835 搜索待识别画师经来源管理首次绑定后默认勾选', 
     await shot(testInfo, page, 'source-bound');
     await page.getByTestId('source-manager-close').click();
     expect(env.identityRepo.getArtist(pendingArtistId).status).toBe('confirmed');
-    expect(env.identityRepo.listSelection()).toEqual([pendingArtistId]);
-    await expect(page.getByTestId(`artist-select-a${pendingArtistId}`)).toBeChecked();
+    expect(env.identityRepo.listSelection()).toEqual([]);
+    await expect(page.getByTestId(`artist-select-a${pendingArtistId}`)).not.toBeChecked();
     await shot(testInfo, page, 'artist-selected');
   } finally {
     for (const close of cleanup.reverse()) await close();
@@ -172,8 +171,11 @@ test('835 搜索框识别后关联唯一结果并提交多候选人工确认', a
       await search.press('Enter');
       await expect(target).toBeVisible();
       if (term === 'pid555') {
-        await expect(associate).toBeDisabled();
+        await expect(target).toHaveValue('new');
+        await expect(associate).toBeEnabled();
+        await expect(associate).toHaveText('新建画师');
         await target.selectOption(String(artistId));
+        await expect(associate).toHaveText('关联至画师');
         await associate.click();
         await expect(page.getByTestId('candidate-associated')).toBeVisible();
         expect(env.identityRepo.listAllAccounts()).toMatchObject([

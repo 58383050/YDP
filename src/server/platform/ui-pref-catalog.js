@@ -19,6 +19,7 @@ export const HD_PREVIEW_CACHE_MAX_BYTES = 'hd_preview_cache_max_bytes'; // seq 6
 const DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES = 128 * 1024 * 1024;
 export const MANAGED_BACKUP_KEEP_DAILY = 'managed_backup_keep_daily'; // seq 53：每日自动备份保留份数（1–365，默认 7）
 const DEFAULT_MANAGED_BACKUP_KEEP_DAILY = 7;
+export const IMPORT_SELECT_ONLY_NEW_ARTIST = 'import_select_only_new_artist';
 
 function integerPref(defaultValue, { min, max }) {
   return {
@@ -61,6 +62,7 @@ export const WATERFALL_PREF_KEYS = Object.freeze([
   WATERFALL_RESOLUTION_FILTER,
   HD_PREVIEW_CACHE_MAX_BYTES,
   MANAGED_BACKUP_KEEP_DAILY,
+  IMPORT_SELECT_ONLY_NEW_ARTIST,
   ...Object.keys(DISPLAY_PREFS),
 ]);
 
@@ -130,6 +132,9 @@ export function validatePrefValue(key, value) {
     case MANAGED_BACKUP_KEEP_DAILY:
       if (!Number.isInteger(value) || value < 1 || value > 365) throw invalid('invalid_pref_value');
       return String(value);
+    case IMPORT_SELECT_ONLY_NEW_ARTIST:
+      if (!BOOLEAN_PREF.accepts(value)) throw invalid('invalid_pref_value');
+      return String(value);
     // 无 default 分支（R04）：键域由调用链上游 checkKey 白名单唯一保证（未知键已拦为 404），
     // 此处不再重复键域判定、不为未来键预建回退。
   }
@@ -179,6 +184,9 @@ export function parseBlacklistPref(stored) {
 
 export function readPrefValue(key, stored) {
   if (DISPLAY_PREFS[key]) return parseDisplayPrefValue(key, stored);
+  if (key === IMPORT_SELECT_ONLY_NEW_ARTIST) {
+    return stored == null ? BOOLEAN_PREF.defaultValue : BOOLEAN_PREF.decode(stored);
+  }
   if (key === HD_PREVIEW_CACHE_MAX_BYTES && stored == null) {
     return String(DEFAULT_HD_PREVIEW_CACHE_MAX_BYTES);
   }

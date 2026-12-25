@@ -9,7 +9,6 @@ import { createTaskEventRepository } from './task-event-repository.js';
 import { createParticipation } from './participation.js';
 import { createArtistOfWorkRepository } from './artist-of-work-repository.js';
 import { createRoundReadRepository } from './round-read-repository.js';
-import { createPortObservationRepository } from './port-observation-repository.js';
 import { createRescanRepository } from './rescan-repository.js';
 import { createNewSiteRepository } from './new-site-repository.js';
 
@@ -105,6 +104,21 @@ export function createCrawlRepository(db) {
             SELECT 1 FROM crawl_work w WHERE w.round_id = r.id AND w.release_state = 'gate_pending'))
           ORDER BY r.id`,
       );
+    },
+    listPublishableRoundsForWorks(workIds) {
+      const ids = [...workIds];
+      if (!ids.length) return [];
+      const marks = ids.map(() => '?').join(',');
+      return all(
+        `SELECT DISTINCT w.round_id AS id, w.artist_id FROM crawl_work w
+          JOIN crawl_round r ON r.id = w.round_id
+          WHERE w.work_id IN (${marks}) AND w.release_state = 'gate_pending' AND r.status != 'closed'
+          ORDER BY w.round_id, w.artist_id`,
+        ...ids,
+      );
+    },
+    workArtistId(workId) {
+      return one('SELECT artist_id FROM crawl_work WHERE work_id = ? LIMIT 1', workId)?.artist_id ?? null;
     },
     listActiveRounds() {
       return all(`SELECT DISTINCT r.id, t.artist_id FROM crawl_task t
@@ -321,21 +335,6 @@ export function createCrawlRepository(db) {
       run("UPDATE crawl_work SET settlement = 'settled' WHERE round_id = ? AND settlement = 'pending_settle'", roundId);
     },
 
-    // 341/347 当前批次＝最近一次真实轮次的 batch_id（批次身份只取 crawl_round.batch_id，不凭空生成）。
-    latestBatchId() {
-      const row = one('SELECT batch_id FROM crawl_round ORDER BY id DESC LIMIT 1');
-      return row ? row.batch_id : null;
-    },
-    // 445：批次内最近一次可信统计核实时刻＝轮次快照 taken_at 最大值（只读既有快照，不取本机时钟）。
-    latestStatTakenAt(batchId) {
-      const row = one(
-        `SELECT MAX(s.taken_at) AS at FROM crawl_round_stat s
-           JOIN crawl_round r ON r.id = s.round_id WHERE r.batch_id = ?`,
-        batchId,
-      );
-      return row && row.at != null ? row.at : null;
-    },
-
     // ---- crawl_round_stat（207/244/249：轮次历史快照，只追加不改写）----
     appendRoundStat({ roundId, snapshot, now }) {
       const info = run(
@@ -351,9 +350,6 @@ export function createCrawlRepository(db) {
         snapshot: JSON.parse(row.snapshot_json),
       }));
     },
-    // ---- port_observation（port-observation-repository.js 组合进本读面，调用面不变）----
-    ...createPortObservationRepository({ db, one, all, run }),
-
     // ---- M5 跨域只读面：作品归属与轮次查询按功能边界分属两个模块，各自只回答一个问题 ----
     ...createArtistOfWorkRepository({ one }),
     ...createRoundReadRepository({ one, all }),

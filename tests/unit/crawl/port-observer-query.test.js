@@ -14,6 +14,7 @@ import {
   deriveStates,
   deriveStatus,
   deriveLast429,
+  deriveThroughput,
   portEvents,
   buildPortView,
   buildRuntimeView,
@@ -322,4 +323,11 @@ test('134/263/268 运行状态视图：请求计数＋调度状态＋缓存健�
   assert.deepEqual(view.scheduling, { queued: 1, running: 2, yielding: 0, failedRetryable: 3 });
   assert.equal(view.cache.cover, null, '封面缓存域未接入：无采集，不以 0 代');
   assert.deepEqual(view.cache.response, { entries: 7, unreadable: 1 });
+});
+
+test('5 分钟端口速率百分比：满窗按限速理论上限计算，未满窗或未知来源返回 null', () => {
+  const full = deriveThroughput({ covered: true, ok: 180, clientError: 4, serverError: 0, rateLimited: 0, networkError: 5 }, 'SKEB');
+  assert.deepEqual(full, { actual: 189, max: 200, intervalMs: 1500, percent: 94.5 });
+  assert.equal(deriveThroughput({ covered: false, ok: 180 }, 'SKEB'), null);
+  assert.equal(deriveThroughput({ covered: true, ok: 10 }, 'UNKNOWN_SITE'), null);
 });

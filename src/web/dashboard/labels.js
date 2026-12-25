@@ -141,6 +141,14 @@ export const WINDOW_STAT = {
   networkError: '网络错误',
 };
 
+export function throughputText(t) {
+  return t ? `速率 ${t.percent.toFixed(1)}%（${t.actual}/${t.max}）` : '';
+}
+
+export function throughputTitle(t) {
+  return t ? `近 5 分钟实际抓取 ${t.actual} 次 / 限速 ${t.intervalMs}ms 理论上限 ${t.max} 次` : '';
+}
+
 // 221/233（PT10/PT16）：详情事件列表用词（筛选只改界面呈现；事件结果四态＋出口观测行）。
 export const EVENT_TIME = '时间';
 export const EVENT_FILTER = '状态筛选';

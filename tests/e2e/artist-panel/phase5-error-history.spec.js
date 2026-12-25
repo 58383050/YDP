@@ -4,8 +4,6 @@ import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createScheduler } from '../../../src/server/crawl/scheduler.js';
-import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createTaskServices } from '../../../src/server/crawl/task-routes.js';
 import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
 
 const NOW = 1_700_000_000_000;
@@ -71,14 +69,7 @@ async function startErrorEnv() {
     }),
     extraRoutes: ({ db, dir, identityRepo, review }) => {
       const crawlRepo = createCrawlRepository(db);
-      const taskRoutes = createTaskServices({
-        db,
-        repository: crawlRepo,
-        listVersions: createVersions(db).listByWork,
-        artistName: (id) => identityRepo.currentName(id),
-        clock: () => Date.now(),
-      });
-      const notificationRoutes = createNotificationWiring({
+      return createNotificationWiring({
         db,
         repo: identityRepo,
         review,
@@ -94,7 +85,6 @@ async function startErrorEnv() {
         publish: () => {},
         clock: () => Date.now(),
       });
-      return [...taskRoutes, ...notificationRoutes];
     },
   });
 }
@@ -119,7 +109,7 @@ test('1054/F-05 主行显示当前错误与合计次数，旧失败不出现在�
   }
 });
 
-test('1054/F-05 当前错误进入最新任务，旧失败保留在任务历史详情', async ({ page }) => {
+test('1054/F-05 任务详情路由已下线时点击当前错误按钮保留原地并如实提示不可用', async ({ page }) => {
   const env = await startErrorEnv();
   try {
     const ids = seedErrorHistory(env);
@@ -127,24 +117,20 @@ test('1054/F-05 当前错误进入最新任务，旧失败保留在任务历史�
     await page.getByTestId('panel-toggle').click();
 
     const row = page.getByTestId(`artist-row-a${ids.artistId}`);
+    const beforeUrl = page.url();
     await row.getByTestId(`row-status-${ids.secondTaskId}`).click();
-    await expect(page).toHaveURL(new RegExp(`#/dashboard/task/${ids.secondTaskId}$`));
-    await expect(page.getByTestId('task-detail-id')).toContainText(`#${ids.secondTaskId}`);
-
-    await page.getByTestId('task-group-head-history').click();
-    await expect(page.getByTestId('task-history')).toBeVisible();
-    await page.getByTestId(`task-history-head-${ids.firstRoundId}`).click();
-    await expect(page.getByTestId(`task-history-detail-${ids.firstRoundId}`)).toContainText(`任务 #${ids.firstTaskId}`);
+    await expect(page).toHaveURL(beforeUrl);
+    await expect(row.getByTestId('row-status-notice')).toHaveText('该报错已更新或暂不可处理');
   } finally {
     await page.close();
     await env.close();
   }
 });
 
-test('1054/B04 通知卡合合同一错误并指向最新任务', async ({ page }) => {
+test('1054/B04 通知卡合并同一错误并显示合计次数', async ({ page }) => {
   const env = await startErrorEnv();
   try {
-    const ids = seedErrorHistory(env);
+    seedErrorHistory(env);
     await page.goto(env.baseUrl);
     await expect(page.getByTestId('notification-handle')).toBeVisible();
     await page.getByTestId('notification-handle').evaluate((button) => button.click());
@@ -152,8 +138,6 @@ test('1054/B04 通知卡合合同一错误并指向最新任务', async ({ page 
     const card = page.locator('[data-code="B04"]');
     await expect(card).toBeVisible();
     await expect(card.getByTestId('notification-detail')).toContainText('2 次');
-    await card.getByTestId('notification-main').click();
-    await expect(page).toHaveURL(new RegExp(`#/dashboard/task/${ids.secondTaskId}$`));
   } finally {
     await page.close();
     await env.close();

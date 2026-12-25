@@ -12,14 +12,27 @@ import { createPriorityResolver } from './priority.js';
 
 const ACCOUNT_EXCLUSIVE_SOURCES = new Set(['P', 'D', 'Y']);
 const DEFAULT_RETRY_INTERVAL_MS = 60_000;
+const DEFAULT_FAULT_FAILOVER_THRESHOLD = 2;
+const DEFAULT_FAULT_ROUTE_COOLDOWN_MS = 15_000;
+const TRANSPORT_FAULT_OUTCOMES = new Set(['network_error', 'connection', 'timeout']);
+
+function isTransportFault(result) {
+  if (!result || result.ok === true) return false;
+  if (TRANSPORT_FAULT_OUTCOMES.has(result.outcome) || TRANSPORT_FAULT_OUTCOMES.has(result.errorKind)) return true;
+  if (result.status === 502 || result.status === 503 || result.status === 504) return true;
+  return Number.isInteger(result.proxyConnectStatus) && result.proxyConnectStatus >= 500;
+}
 
 function defaults(source) {
   if (defaultsToDirect(source)) return [0];
   return source === 'P' ? LIMITS.PORT_CANDIDATES : [auxiliaryEgressOf(source)?.port ?? 7897];
 }
 
-export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners, onRateLimited, onDispose,
-  retryIntervalMs = DEFAULT_RETRY_INTERVAL_MS }) {
+export function createSitePorts({ db, credentials, wake, qualify, pool, launch, unbind, syncListeners, recoverListener,
+  onRateLimited, onTransportFault, onDispose,
+  retryIntervalMs = DEFAULT_RETRY_INTERVAL_MS,
+  faultFailoverThreshold = DEFAULT_FAULT_FAILOVER_THRESHOLD,
+  faultRouteCooldownMs = DEFAULT_FAULT_ROUTE_COOLDOWN_MS }) {
   const rows = db.prepare('SELECT * FROM site_port').all();
   const { availableSources } = createPriorityResolver(db);
   const lanes = new Map();
@@ -31,7 +44,7 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     WHERE p.source=? AND p.port=?`);
   function routeState(source, port) {
     const key = sitePortKey(source, port);
-    if (!routes.has(key)) routes.set(key, { busy: 0, catalogs: 0, nextStart: 0, lastUsed: 0, cooldown: 0, slowUntil: 0 });
+    if (!routes.has(key)) routes.set(key, { busy: 0, catalogs: 0, nextStart: 0, lastUsed: 0, cooldown: 0, consecutiveFaults: 0 });
     return routes.get(key);
   }
   function sources() {
@@ -68,9 +81,10 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       return;
     }
     const queue = queues.get(source);
-    if (!queue?.pending.size) return;
-    const { pending } = queue;
+    if (!queue) return;
     clearTimeout(queue.timer);
+    if (!queue.pending.size) return;
+    const { pending } = queue;
     let next = Infinity;
     const now = Date.now();
     const grants = [];
@@ -98,7 +112,6 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         continue;
       }
       const port = available.sort((left, right) =>
-        Number(state(left).slowUntil > now) - Number(state(right).slowUntil > now) ||
         state(left).busy - state(right).busy || state(left).lastUsed - state(right).lastUsed)[0];
       pending.delete(job);
       const deadline = now + requestInterval(job.source);
@@ -230,18 +243,39 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     return { source, port };
   }
   function run(source, request, options = {}) {
+    if (options.signal?.aborted) {
+      return Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError', code: 'ABORT_ERR' }));
+    }
     return new Promise((resolve, reject) => {
       const interval = requestInterval(source);
       const catalogLimit = options.category === 'catalog' && interval
-        ? source === 'BILIBILI' ? 1 : Math.max(3, Math.ceil(3000 / interval)) : 0;
+        ? source === 'BILIBILI' ? 2 : Math.max(3, Math.ceil(3000 / interval)) : 0;
       if (!queues.has(source)) queues.set(source, { pending: new Set() });
-      const job = { source, request, options, resolve, reject, catalogLimit };
+      const onAbort = () => {
+        if (!pending.delete(job)) return;
+        signal(source);
+        reject(Object.assign(new Error('aborted'), { name: 'AbortError', code: 'ABORT_ERR' }));
+      };
+      const job = {
+        source, request, options, catalogLimit,
+        resolve(value) {
+          options.signal?.removeEventListener('abort', onAbort);
+          resolve(value);
+        },
+        reject(err) {
+          options.signal?.removeEventListener('abort', onAbort);
+          reject(err);
+        },
+      };
       const { pending } = queues.get(source);
       function enqueue() {
+        if (options.signal?.aborted) return onAbort();
+        options.signal?.addEventListener('abort', onAbort, { once: true });
         pending.add(job);
         options.onQueued?.(() => {
           // Deletion is the hand-off. Once granted the route owns completion.
           if (!pending.delete(job)) return null;
+          options.signal?.removeEventListener('abort', onAbort);
           return resume => resume ? enqueue() : resolve({ ok: false, outcome: 'cleared' });
         });
         signal(source);
@@ -249,11 +283,12 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       enqueue();
     });
   }
-  async function execute({ source, request, catalogLimit }, port, now) {
+  async function execute({ source, request, catalogLimit, options }, port, now) {
     const state = routeState(source, port);
     try {
       const accountUid = savedUid(source, port);
       const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
+      if (options?.signal) route.signal = options.signal;
       const result = await request(accountUid ? { ...route, accountUid } : route);
       if (result?.outcome === 'http_429' || result?.status === 429) {
         const at = Date.now();
@@ -272,10 +307,30 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         }
         return { ...result, retryAfterMs };
       }
-      if (result?.outcome === 'timeout' || result?.errorKind === 'timeout') {
-        // [选择] 一个实测超时周期内优先健康口，全部繁忙仍可用此口。
-        const end = Date.now();
-        state.slowUntil = end + (end - now);
+      if (port > 0 && isTransportFault(result)) {
+        const immediate = result?.status === 502 || (Number.isInteger(result?.proxyConnectStatus) && result.proxyConnectStatus >= 500);
+        state.consecutiveFaults += 1;
+        const shouldFailover = Boolean(onTransportFault) && (immediate || state.consecutiveFaults >= faultFailoverThreshold);
+        if (shouldFailover) {
+          state.consecutiveFaults = 0;
+          state.cooldown = Math.max(state.cooldown, Date.now() + faultRouteCooldownMs);
+        }
+        Promise.resolve()
+          .then(async () => {
+            const recovered = recoverListener ? await recoverListener(port) : false;
+            if (shouldFailover && !recovered) {
+              await onTransportFault({
+                source,
+                port,
+                exitKey: lanes.get(port)?.ip ?? null,
+                outcome: result?.outcome ?? result?.errorKind ?? 'network_error',
+                status: result?.status ?? 0,
+              });
+            }
+          })
+          .catch(error => console.error('site-ports transport fault handling failed', error?.message ?? error));
+      } else {
+        state.consecutiveFaults = 0;
       }
       return result;
     } finally {
@@ -298,15 +353,52 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       const lane = lanes.get(port);
       return lane?.ip ? { ip: lane.ip, at: lane.at } : null;
     },
-    restore(signal) {
-      if (syncListeners) Promise.resolve().then(() => !signal.aborted && syncListeners(signal)).catch(console.error);
-      const byPort = new Map();
-      for (const { source, port, enabled } of rows) {
-        if (!enabled || defaults(source).includes(port) || !sources().includes(source)) continue;
-        if (!byPort.has(port)) byPort.set(port, []);
-        byPort.get(port).push(source);
+    updateExit(port, ip, nodeRef = null) {
+      const lane = lanes.get(port);
+      if (!lane || !ip) return false;
+      lane.ip = ip;
+      lane.at = Date.now();
+      lane.nodeRef = nodeRef ?? lane.nodeRef;
+      lane.state = 'ready';
+      for (const site of lane.sources) {
+        const route = routeState(site, port);
+        route.consecutiveFaults = 0;
+        route.cooldown = 0;
       }
-      for (const [port, portSources] of byPort) start(portSources[0], port, portSources);
+      changed(port).catch(console.error);
+      return true;
+    },
+    restore(signal) {
+      const startAll = () => {
+        if (signal.aborted) return;
+        const byPort = new Map();
+        for (const { source, port, enabled } of rows) {
+          if (!enabled || defaults(source).includes(port) || !sources().includes(source)) continue;
+          if (!byPort.has(port)) byPort.set(port, []);
+          byPort.get(port).push(source);
+        }
+        for (const [port, portSources] of byPort) start(portSources[0], port, portSources);
+      };
+      if (syncListeners) {
+        Promise.resolve()
+          .then(async () => {
+            if (signal.aborted) return;
+            const first = await syncListeners(signal).catch(error => {
+              console.error(error);
+              return { ok: false };
+            });
+            if (first?.ok === false && !signal.aborted) {
+              await new Promise(resolve => {
+                const timer = setTimeout(resolve, 1000);
+                signal.addEventListener('abort', () => { clearTimeout(timer); resolve(); }, { once: true });
+              });
+              if (!signal.aborted) await syncListeners(signal).catch(console.error);
+            }
+          })
+          .finally(startAll);
+      } else {
+        startAll();
+      }
       signal.addEventListener('abort', () => {
         for (const queue of queues.values()) clearTimeout(queue.timer);
         for (const lane of lanes.values()) lane.abort.abort();

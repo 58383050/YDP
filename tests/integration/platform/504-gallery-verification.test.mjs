@@ -82,7 +82,16 @@ for site in ('SKEB', 'MISSKEY', 'PAWOO'):
     assert check(site, token, {}) == 'unknown'
     assert check(site, token, [], 403) == 'unknown'
     assert check(site, token, [], 429) == 'unknown'
-for site in ('DEVIANTART','NEWGROUNDS','LOFTER','ARTSTATION','WEIBO'):
+assert check('WEIBO', cookie, dict(ok=1, data=dict(login=True, uid='1'))) == 'valid'
+assert check('WEIBO', cookie, dict(ok=-100)) == 'lapsed'
+assert check('WEIBO', cookie, dict(ok=1, data=dict(login=False))) == 'lapsed'
+assert check('WEIBO', cookie, 'blocked', 403) == 'unknown'
+assert check('WEIBO', cookie, 'bad gateway', 502) == 'unknown'
+assert check('DEVIANTART', cookie, '<script>window.__CSRF_TOKEN__="t";</script>') == 'valid'
+assert check('DEVIANTART', cookie, 'Unauthorized', 401) == 'lapsed'
+assert check('DEVIANTART', cookie, 'Request blocked.', 403) == 'unknown'
+assert check('DEVIANTART', cookie, 'bad gateway', 502) == 'unknown'
+for site in ('NEWGROUNDS','LOFTER','ARTSTATION'):
     assert check(site, cookie, 'login') == 'unknown'
     assert check(site, cookie, '<script>const route = "/logout"</script>') == 'unknown'
     assert check(site, cookie, '<a data-href="/logout" href="/login">Login</a>') == 'unknown'

@@ -24,14 +24,11 @@ import { isLineFault } from '../platform/network-health.js';
 import {
   buildPortView,
   buildRuntimeView,
-  portWindowSnapshot,
 } from './port-observer-query.js';
-import { readPortWindows } from './port-history.js';
 
 const EXIT_CHECK_KIND = 'exit-check';
 
 export function createPortObserver({
-  priorRun,
   repository,
   pool,
   clock = () => Date.now(),
@@ -51,15 +48,10 @@ export function createPortObserver({
 }) {
   const cache = createExitCache(clock);
   const collectionId = randomUUID();
-  const run = createPortRun(repository, runStart, priorRun);
+  const run = createPortRun(runStart);
   const observationDetail = (detail) => ({ ...detail, collectionId });
-  let history = priorRun ? new Map() : readPortWindows(repository);
-  priorRun?.then(previous => {
-    history = previous.windows;
-    publish({ kind: 'port-history' });
-  });
-  // @state-holder port-window-samples — latest proven GET projection per port, flushed by orderly exit.
-  const sampledWindows = new Map();
+  // @state-holder port-observation-seq — in-memory monotonic ID for live port observations (port_observation table dropped).
+  let nextObservationId = 1;
   // @state-holder port-exit-observations — only the latest in-flight observation can register an exit per port.
   const pendingExits = new Map();
   // ---- 记录面（唯一写者＝repository）----
@@ -78,7 +70,7 @@ export function createPortObserver({
       verified: entry.verified ?? 0,
       detail: observationDetail(entry.detail),
     };
-    const id = repository.appendPortObservation(observation);
+    const id = nextObservationId++;
     run.append(id, observation);
     publish({ kind: 'port-observation', port: entry.port });
     return id;
@@ -87,16 +79,14 @@ export function createPortObserver({
   // 236 L1→L2/L3：pending 行翻转最终结果（同一观测的完成步；226 一行错误摘要在此脱敏收口——
   // 写入侧只存去敏摘要，不含 Cookie/代理认证/令牌/完整代理 URL，246 断言对象）。
   function completeObservation(id, patch) {
-    const updated = repository.completePortObservation(id, {
-      outcome: patch.outcome,
-      status: patch.status ?? (patch.outcome === 'network_error' ? 0 : null),
-      detail: observationDetail(patch.detail),
-    });
-    if (updated != null) {
-      run.complete(id, updated);
-      publish({ kind: 'port-observation', port: updated.port });
-    }
-    return updated;
+    const existing = run.pending?.get(id);
+    const port = existing?.port;
+    const outcome = patch.outcome;
+    const status = patch.status ?? (outcome === 'network_error' ? 0 : null);
+    const detail = observationDetail(patch.detail);
+    run.complete(id, { outcome, status, detail });
+    if (port != null) publish({ kind: 'port-observation', port });
+    return { id, port, outcome, status, detail };
   }
 
   // 请求链记录器：组合根注入 refresh/backfill（§3.3 可选记录回调，不改其判定与退避分支）。
@@ -209,6 +199,10 @@ export function createPortObserver({
       decideExitRegistration(port, { res: { ok: true, status: 200 }, ip: toIp, nodeRef, cached: false });
       publish({ kind: 'exit-observation' });
     },
+    onSiteSwitched(_source, { port, toIp, nodeRef }) {
+      record({ port, kind: EXIT_CHECK_KIND, outcome: 'ok', exitIp: toIp, verified: 1, nodeRef });
+      publish({ kind: 'exit-observation' });
+    },
   });
 
   // 逐候选口观测：并行探测（每口独立出网，最慢口决定窗口）＋按候选口序串行裁决登记。
@@ -316,21 +310,12 @@ export function createPortObserver({
     return results;
   }
 
-  function checkpointLastReliableWindows() {
-    if (sampledWindows.size === 0) return;
-    repository.transaction(() => {
-      for (const { rowId, window } of sampledWindows.values()) {
-        repository.savePortWindowCheckpoint(collectionId, rowId, window);
-      }
-    });
-  }
-
   // GET /api/dashboard/ports（212—247 只读视图）：池可读事实（隔离三态）＋观测聚合。
-  function portsView({ now = clock(), eventPorts } = {}) {
+  function portsView({ now = clock(), eventPorts, eventLimit = null } = {}) {
     const { conflicts, exits, lastNodes, nodes, latest } = run;
     const candidateSet = new Set(sitePorts?.list('P') ?? candidates);
     const otherPorts = new Set([
-      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...run.portNumbers(), ...history.keys(),
+      ...Object.keys(AUXILIARY_SOURCE_PORTS).map(Number), ...run.portNumbers(),
     ]);
     const hasActiveWork = repository.countActiveCrawlTasks() > 0;
     const sources = sitePorts?.sources();
@@ -339,19 +324,21 @@ export function createPortObserver({
     const byPort = routes && Map.groupBy(routes, route => route.port);
     const build = (port, source) => {
       const sharedRoute = byPort?.get(port)?.length > 1;
-      const facts = run.select(port, sharedRoute ? source : undefined, now);
+      const facts = run.select(port, sharedRoute ? source : undefined, now, { eventLimit });
       const accountUid = candidateSet.has(port) ? isolationAccountUid(port) : null;
       const selection = sitePorts?.status(port);
       const exit = selection ? sitePorts.exit(port) : exits.get(port) ?? null;
-      const shared = pool.exitSharedWithOtherAccount(port, accountUid);
+      const shared = pool?.exitSharedWithOtherAccount(port, accountUid) ?? null;
       const queued = candidateSet.has(port)
-        ? pool.queued?.(port)
+        ? pool?.queued?.(port)
         : source && sitePorts?.queued(source, port);
       const defaultProxy = Boolean(source && source !== 'P' && port > 0 &&
         (sitePorts ? sitePorts.isDefault?.(source, port) : AUXILIARY_SOURCE_PORTS[port] === source));
+      const rateSource = source ?? (candidateSet.has(port) ? 'P' : AUXILIARY_SOURCE_PORTS[port] ?? null);
       const view = buildPortView({
         queued,
         port,
+        source: rateSource,
         ...facts,
         runStart,
         now,
@@ -372,12 +359,8 @@ export function createPortObserver({
         lastNode: lastNodes.get(port),
         hasActiveWork,
         lastRecordedAt: sharedRoute ? null : latest.get(port)?.ts ?? null,
-        lastReliableWindow: sharedRoute ? null : history.get(port) ?? null,
+        lastReliableWindow: null,
       });
-      const previous = sampledWindows.get(port);
-      if (!sharedRoute && view.window.covered && (previous == null || now >= previous.window.asOf)) {
-        sampledWindows.set(port, { rowId: previous?.rowId ?? facts.rows[0].id, window: portWindowSnapshot(now, view.window) });
-      }
       return { ...view, source: AUXILIARY_SOURCE_PORTS[port] ?? null, selection };
     };
     return {
@@ -409,6 +392,5 @@ export function createPortObserver({
     observeExits,
     portsView,
     runtimeView,
-    checkpointLastReliableWindows,
   };
 }

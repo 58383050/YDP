@@ -1,7 +1,7 @@
 // B06 M3 封面取图与原比例缩放转换（F07 单一职责拆分：只负责来源选择、本地保比例缩放与远端按需取图）。
 import sharp from 'sharp';
 import {
-  classifyPartialImage, isAnimatable, decodeImage, ANIMATABLE_EXCLUDED,
+  classifyImageMetadata, classifyPartialImage, isAnimatable, decodeImage, ANIMATABLE_EXCLUDED,
 } from '../image/format.js';
 import { httpGet } from '../platform/http-get.js';
 import { pageIndexOf } from '../platform/page-key.js';
@@ -11,6 +11,7 @@ import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js'
 import { isLineFault } from '../platform/network-health.js';
 
 const IMAGE_TIMEOUT_MS = 20000;
+const PREFIX_BYTES = 65536;
 const DEFAULT_MAX_COVER_PX = 800;
 const THUMB_COVER_PX = 320;
 
@@ -112,43 +113,62 @@ export function createCoverFetcher({
     }
   }
 
-  async function transferImage(url, options, observeTimeout) {
+  async function transferImage(url, options, prefixOnly) {
     const observed = [];
-    const fetched = await fetchRemote(url, observeTimeout ? {
+    let received = 0;
+    let capped = false;
+    const ac = prefixOnly ? new AbortController() : null;
+    const fetched = await fetchRemote(url, prefixOnly ? {
       ...options,
-      onChunk: chunk => observed.push(chunk),
+      signal: ac.signal,
+      onChunk: (chunk) => {
+        observed.push(chunk);
+        received += chunk.byteLength;
+        if (received >= PREFIX_BYTES && !capped) {
+          capped = true;
+          ac.abort();
+        }
+      },
     } : options);
+    if (capped) {
+      return { ok: true, body: Buffer.concat(observed).subarray(0, PREFIX_BYTES), partial: true };
+    }
     const outcome = outcomeFromResponse(fetched);
     if (options.headers?.range && fetched.status === 416) return { ok: false, rangeRejected: true, outcome };
     if (outcome === 'ok') return { ok: true, body: fetched.body, partial: fetched.status === 206 };
-    if (fetched.status === 200 && outcome === 'timeout' && observed.length) {
+    if ((fetched.status === 200 || fetched.status === 206) && outcome === 'timeout' && observed.length) {
       return { ok: false, outcome, observed };
     }
     return { ok: false, outcome, retryAfter: fetched.headers?.retryAfter };
   }
 
-  async function probeRemoteImage(transfer, url, phase, observeTimeout = false) {
-    let fetched = await transfer(url, phase, observeTimeout);
-    if (fetched.rangeRejected) fetched = await transfer(url, phase, false);
-    if (observeTimeout && fetched.partial) {
-      const motion = await classifyPartialImage(fetched.body);
-      if (motion === 'static') return { staticConfirmed: true };
-      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
-      fetched = await transfer(url, phase, false);
-    }
+  async function probeOriginalPrefix(transfer, url) {
+    const fetched = await transfer(url, 'original', true);
     if (fetched.ok) {
-      try {
-        const decoded = await decodeImage(fetched.body);
-        return { ok: true, meta: decoded.meta, input: decoded.input };
-      } catch (error) {
-        if (error.code !== ANIMATABLE_EXCLUDED) return { ok: false, outcome: 'read_failed' };
-      }
-    } else {
-      if (!fetched.observed) return fetched;
-      const motion = await classifyPartialImage(Buffer.concat(fetched.observed));
-      if (motion !== 'animated') return { ok: false, outcome: fetched.outcome, staticConfirmed: motion === 'static' };
+      const motion = await classifyPartialImage(fetched.body);
+      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+      return { ok: true };
     }
-    return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+    if (fetched.observed?.length) {
+      const motion = await classifyPartialImage(Buffer.concat(fetched.observed));
+      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+    }
+    // 硬约束：已有可用显示图时，即使接口与 64 KiB 前缀均无法识别，也绝不回退全量下载原图。
+    return { ok: true };
+  }
+
+  async function probeRemoteImage(transfer, url, phase) {
+    const fetched = await transfer(url, phase, false);
+    if (!fetched.ok) return fetched;
+    try {
+      const decoded = await decodeImage(fetched.body);
+      return { ok: true, meta: decoded.meta, input: decoded.input };
+    } catch (error) {
+      if (error.code === ANIMATABLE_EXCLUDED) {
+        return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+      }
+      return { ok: false, outcome: 'read_failed' };
+    }
   }
 
   async function renderCover(image, variant) {
@@ -166,17 +186,23 @@ export function createCoverFetcher({
     }
   }
 
-  // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；原图只作动画门与最终回退。
-  // 原图必须先判动画（695/1098）：静态样图不得让动图作品绕过排除。显示资源按 variant 只取一路。
-  async function supplyRemoteCover({ url, previewUrl, sampleUrl }, transfer, variant) {
+  // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；
+  // 优先消费抓取接口元数据判动静（普通 .jpg 零原图请求，明显动图零图片请求）；
+  // PNG/未知格式在已有显示图时仅发 64 KiB Range 前缀探测，绝不回退全量下载原图。
+  async function supplyRemoteCover({ url, previewUrl, sampleUrl, fileExt, tags, illustType }, transfer, variant) {
+    const metaMotion = classifyImageMetadata({ url, fileExt, tags, illustType });
+    if (metaMotion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
     const displayUrl = variant === 'thumb' ? (previewUrl ?? sampleUrl) : sampleUrl;
     const display = displayUrl != null && displayUrl !== url
       ? await renderCover(await probeRemoteImage(transfer, displayUrl, 'display'), variant)
       : null;
-    if (display?.outcome === 'http_429') return display;
-    const original = await probeRemoteImage(transfer, url, 'original', display?.ok === true);
-    if (display?.ok && (original.ok || original.staticConfirmed)) return display;
-    return renderCover(original, variant);
+    if (display?.outcome === 'http_429' || display?.reason === ANIMATABLE_EXCLUDED) return display;
+    if (display?.ok) {
+      if (metaMotion === 'static') return display;
+      const checked = await probeOriginalPrefix(transfer, url);
+      return checked.ok ? display : checked;
+    }
+    return renderCover(await probeRemoteImage(transfer, url, 'original'), variant);
   }
 
   async function resolveRemoteCoverUrl(row, pageKey, egress, identity) {
@@ -195,6 +221,7 @@ export function createCoverFetcher({
         url: page?.coverUrl ?? null,
         previewUrl: page?.coverUrl ?? null,
         sampleUrl: page?.coverUrl ?? null,
+        illustType: page?.illustType ?? res.illustType ?? null,
         accountUid: identity.accountUid ?? null,
       };
     }
@@ -205,6 +232,9 @@ export function createCoverFetcher({
       url: work?.fileUrl ?? null,
       previewUrl: work?.previewUrl ?? null,
       sampleUrl: work?.sampleUrl ?? null,
+      fileExt: work?.fileExt ?? work?.file_ext ?? null,
+      tags: work?.tags ?? null,
+      illustType: work?.illustType ?? null,
       accountUid: null,
     };
   }
@@ -248,16 +278,15 @@ export function createCoverFetcher({
       const resolved = pSession
         ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
         : await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
-      const transfer = (url, phase, observeTimeout) => {
+      const transfer = (url, phase, prefixOnly) => {
+        const baseHeaders = imageRequestHeaders({ platform: row.source, clients });
         const send = egress => transferImage(url, {
           binary: true,
           gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && url.startsWith('https:') ? row.source : null,
           timeoutMs: IMAGE_TIMEOUT_MS,
-          // [选择] 有可用显示图才用 64 KiB 前缀判 JPEG，未知时重取完整原图。
-          headers: observeTimeout && (row.source === 'Y' || row.source === 'D') && /\.jpe?g(?:[?#]|$)/i.test(url)
-            ? { range: 'bytes=0-65535' } : imageRequestHeaders({ platform: row.source, clients }),
+          headers: prefixOnly ? { ...baseHeaders, range: 'bytes=0-65535' } : baseHeaders,
           egress,
-        }, observeTimeout);
+        }, prefixOnly);
         return pSession
           ? withPool(poolTier, resolved, send, onWaiter, gatePort, false)
           : runSite(row.source, send, 'cover', undefined, { phase, variant, tierOf });

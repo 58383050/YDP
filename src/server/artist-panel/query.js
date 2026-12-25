@@ -70,6 +70,8 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   const records = health?.readRecords();
   const selected = new Set(repo.listSelection());
   const nameReads = repo.readArtistNames();
+  const nameOrder = nameReads.nameSourceOrder();
+  const classified = repo.classifiedSources?.();
   const accountsByArtist = native.group(repo.listAllAccounts(), new Map());
   const artistsWithBindings = repo.listArtists().map(artist => ({
     artist, bindings: accountsByArtist.get(artist.id) ?? [],
@@ -86,7 +88,10 @@ export function listArtistPanel(repo, { q = '', health = null, societies = null,
   }
   const rows = artistsWithBindings.map(({ artist, bindings }) => {
     const names = hoverNames(nameReads, artist.id, bindings);
-    const choice = folderChoice(nameReads.currentSourceNames(artist.id));
+    const choice = folderChoice(nameReads.currentSourceNames(artist.id), {
+      order: nameOrder,
+      classified,
+    });
     const source = choice.source === 'ywiki' ? 'y' : choice.source;
     const folder = folders?.get(artist.id);
     let accounts = bindings.map((account) => ({

@@ -16,7 +16,6 @@
 // 调用方白名单见 tests/unit/platform/egress-whitelist.test.js（每批登记）。
 // egress 的隧道实现用 undici ProxyAgent（HTTP CONNECT，支持 https 目标）——传输层选型属
 // 方案 §9.2 工程实现细节，不含业务判定；direct 路径维持全局 fetch（行为不变）。
-import { FormData as UndiciFormData, Pool, ProxyAgent, fetch as undiciFetch } from 'undici';
 import { LIMITS } from './limits.js';
 import { schedulePixivAjax } from './pixiv-ajax.js';
 import { requestClock } from './request-lanes.js';
@@ -24,15 +23,19 @@ import { galleryResponse, retireGalleryProxy } from './gallery-process.js';
 import { environmentEgress, proxyUrlOf } from './proxy-egress.js';
 
 const NATIVE_FETCH = globalThis.fetch;
+let undiciPromise = null;
+function loadUndici() {
+  return (undiciPromise ??= import('undici'));
+}
 
 // 4-1：LRU 上限＝候选端口数＋4 个 proxy 余量 [选择]。
 const K_CAP = LIMITS.PORT_CANDIDATES.length + 4;
 // @state-holder proxy-agents — 共享代理连接池与 LRU 顺序。
 const proxyAgents = new Map(); // egress 标识 -> ProxyAgent（同一出口复用同一 Agent，避免每次建连开销）
 
-function proxyClient(origin, options) {
+function createProxyClient(Pool) {
   // Capture the status in the CONNECT dispatcher before ProxyAgent turns refusals into aborts.
-  return new Pool(origin, options).compose((dispatch) => (request, handler) => dispatch(request, {
+  return (origin, options) => new Pool(origin, options).compose((dispatch) => (request, handler) => dispatch(request, {
     onRequestStart: handler.onRequestStart.bind(handler),
     onResponseStart: handler.onResponseStart.bind(handler),
     onResponseError: handler.onResponseError.bind(handler),
@@ -53,7 +56,7 @@ export function retirePortAgent(port) {
   agent?.close();
 }
 
-function agentFor(egress) {
+async function agentFor(egress) {
   const key = egress.kind === 'proxy' ? `p:${egress.url}` : `port:${egress.port}`;
   const hit = proxyAgents.get(key);
   if (hit) {
@@ -62,8 +65,9 @@ function agentFor(egress) {
     proxyAgents.set(key, hit);
     return hit;
   }
+  const { Pool, ProxyAgent } = await loadUndici();
   const uri = proxyUrlOf(egress);
-  const agent = new ProxyAgent({ uri, clientFactory: proxyClient });
+  const agent = new ProxyAgent({ uri, clientFactory: createProxyClient(Pool) });
   proxyAgents.set(key, agent);
   if (proxyAgents.size > K_CAP) {
     // 淘汰最早键；close() 等在途请求完成后再释放连接（不是 destroy）。
@@ -75,7 +79,7 @@ function agentFor(egress) {
   return agent;
 }
 
-function dispatcherFor(url, egress) {
+async function dispatcherFor(url, egress) {
   const route = egress == null ? environmentEgress(new URL(url)) : { egress };
   if (route?.configurationError) throw Object.assign(new Error('invalid proxy'), { code: 'INVALID_PROXY' });
   const selected = route?.egress;
@@ -137,8 +141,12 @@ async function request(url, {
   includeSessionAccountUid = false, readErrorBody = true, gallerySource, auth, idleTimeoutMs,
 } = {}, fields) {
   const controller = new AbortController();
-  if (externalSignal?.aborted) controller.abort();
-  else externalSignal?.addEventListener('abort', () => controller.abort(), { once: true });
+  const abortSignals = [externalSignal, egress?.signal].filter(Boolean);
+  const onAbort = () => controller.abort();
+  for (const sig of abortSignals) {
+    if (sig.aborted) controller.abort();
+    else sig.addEventListener('abort', onAbort, { once: true });
+  }
   // 149/151（SR-M3-B19）：计时覆盖到正文读取完成/失败——响应头先到、正文停滞时仍按 timeoutMs
   // 收口；完成后统一在 finally 清理，不在响应头返回处提前取消。
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -149,15 +157,19 @@ async function request(url, {
     else idle = setTimeout(checkIdle, left);
   }
   if (idleTimeoutMs) idle = setTimeout(checkIdle, idleTimeoutMs);
-  const isolated = freshProxy ? new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: proxyClient }) : null;
+  let isolated = null;
   let res;
   try {
     try {
-      const dispatcher = !gallerySource && (isolated ?? dispatcherFor(url, egress));
+      if (freshProxy) {
+        const { Pool, ProxyAgent } = await loadUndici();
+        isolated = new ProxyAgent({ uri: proxyUrlOf(egress), clientFactory: createProxyClient(Pool) });
+      }
+      const dispatcher = !gallerySource && (isolated ?? await dispatcherFor(url, egress));
       const options = { signal: controller.signal, headers, redirect: 'follow' };
       if (fields) {
         // Each fetch implementation recognizes only its own FormData objects.
-        const form = dispatcher ? new UndiciFormData() : new FormData();
+        const form = dispatcher ? new (await loadUndici()).FormData() : new FormData();
         for (const field of fields) form.append(...field);
         Object.assign(options, { method: 'POST', body: form, redirect: 'error' });
       }
@@ -167,6 +179,7 @@ async function request(url, {
         const proxy = route?.egress && route.egress.kind !== 'direct' ? proxyUrlOf(route.egress) : undefined;
         res = await galleryResponse(gallerySource, url, { proxy, headers, binary, timeoutMs, includeSessionAccountUid, auth }, egress);
       } else if (dispatcher) {
+        const { fetch: undiciFetch } = await loadUndici();
         res = await undiciFetch(url, { ...options, dispatcher });
       } else {
         res = await fetch(url, options);
@@ -239,6 +252,7 @@ async function request(url, {
       body,
     };
   } finally {
+    for (const sig of abortSignals) sig.removeEventListener('abort', onAbort);
     clearTimeout(timer);
     clearTimeout(idle);
     await isolated?.destroy();
@@ -269,10 +283,11 @@ export async function httpStream(
   try {
     let res;
     try {
-      const dispatcher = dispatcherFor(url, egress);
+      const dispatcher = await dispatcherFor(url, egress);
       if (fetchImpl !== NATIVE_FETCH) {
         res = await fetchImpl(url, { signal: controller.signal, redirect: 'follow', headers });
       } else if (dispatcher) {
+        const { fetch: undiciFetch } = await loadUndici();
         res = await undiciFetch(url, { signal: controller.signal, redirect: 'follow', headers, dispatcher });
       } else {
         res = await fetchImpl(url, { signal: controller.signal, redirect: 'follow', headers });

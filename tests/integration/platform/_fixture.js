@@ -316,7 +316,10 @@ export function fakeProxyLine(t, { mode = 'health', loopbackOnly = false } = {})
     socket.on('error', () => target.destroy());
   });
   return listenFree(server).then((port) => {
-    t.after(() => new Promise((r) => server.close(r)));
+    t.after(() => new Promise((r) => {
+      server.closeAllConnections?.();
+      server.close(r);
+    }));
     return { url: `http://127.0.0.1:${port}`, state, port };
   });
 }

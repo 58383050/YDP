@@ -20,7 +20,7 @@ test('803 单图重试：默认跳过不自动重入，主动重试从持久行�
     { workId: task.work_id, pageKey: task.page_key, tier: task.tier, angle: task.angle },
     { workId: 8503, pageKey: 'p1', tier: 4, angle: 270 },
   );
-  assert.equal(task.target_rel_path, '画师甲/4/8503_p1.png');
+  assert.equal(task.target_rel_path, '画师甲/4/8503 p1 画师甲.png');
   await until(() => f.repo.getTask(task.id).status === 'completed');
   assert.equal(f.library.repo.getFile(1, task.target_rel_path).owned, 1);
   assert.deepEqual(f.restore.pending.list(), []);

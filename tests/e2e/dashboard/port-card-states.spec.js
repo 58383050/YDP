@@ -19,6 +19,8 @@ test('215 请求类型在主卡首层直接可读：有请求证据显真实类�
   await expect(card(page, 7916).getByTestId('port-card-request-kind')).toHaveCount(0);
   await expect(card(page, 7911).getByTestId('port-card-inflight')).toContainText('排队 4');
   await expect(card(page, 7911).getByTestId('port-card-latency')).toContainText('平均 50 ms · 最长 80 ms');
+  await expect(card(page, 7911).getByTestId('port-card-throughput')).toHaveText('速率 86.1%（161/187）');
+  await expect(card(page, 7916).getByTestId('port-card-throughput')).toHaveCount(0);
   // 首层即可读：未展开详情
   await expect(card(page, 7911).getByTestId('port-card-detail')).toHaveCount(0);
 });

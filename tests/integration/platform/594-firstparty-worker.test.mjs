@@ -100,7 +100,7 @@ test('594 Bluesky blob carries image extension and verified name through card re
     artistNameOf:id=>archiveArtistName(repo,id),priority:createPriorityResolver(db)});
   const image = await resolve({workId:1});
   assert.equal(image.url,url);
-  assert.equal(downloadPlanOf(image).targetRelPath,'Wiki_Artist/2026-12-01T00_00_00_3abc_1.jpeg');
+  assert.equal(downloadPlanOf(image).targetRelPath,'Wiki_Artist/bluesky art.test~3abc p0 Wiki_Artist.jpeg');
   db.prepare(`UPDATE source_adapter SET state='disabled' WHERE source='BLUESKY'`).run();
   assert.deepEqual(await resolve({workId:1}),{deferred:true});
   assert.equal(calls,1);

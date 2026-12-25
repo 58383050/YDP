@@ -45,7 +45,7 @@ test('549 startup splits by first personal tag, enrolls once and moves package',
   const owner = repo.listAccountsByPlatformUid('Y', '35115')[0].artist_id;
   assert.notEqual(owner, original);
   assert.equal(repo.getCandidate(id).status, 'denied');
-  assert.ok(repo.listSelection().includes(owner));
+  assert.equal(repo.isSelected(owner), false);
   assert.deepEqual(discovered, [owner]);
   assert.deepEqual(fs.readFileSync(path.join(dir, 'haori_io/old', pkg)), B);
   assert.deepEqual(fs.readFileSync(path.join(root, 'haori_io/old', move)), B);

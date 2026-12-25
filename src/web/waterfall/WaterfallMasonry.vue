@@ -131,15 +131,34 @@ export default {
     this.lastViewportSig = '';
     this.measure();
     this.emitViewport();
-    window.addEventListener('resize', this.measure);
-    window.addEventListener('scroll', this.measure, { passive: true });
+    this.bindListeners();
+  },
+  deactivated() {
+    this.inactive = true;
+    this.unbindListeners();
   },
   beforeDestroy() {
-    window.removeEventListener('resize', this.measure);
-    window.removeEventListener('scroll', this.measure);
+    this.unbindListeners();
   },
   methods: {
     cardInstanceKey,
+    resumeAfterActivate() {
+      this.inactive = false;
+      this.measure();
+      this.bindListeners();
+    },
+    bindListeners() {
+      if (this.listening) return;
+      this.listening = true;
+      window.addEventListener('resize', this.measure);
+      window.addEventListener('scroll', this.measure, { passive: true });
+    },
+    unbindListeners() {
+      if (!this.listening) return;
+      this.listening = false;
+      window.removeEventListener('resize', this.measure);
+      window.removeEventListener('scroll', this.measure);
+    },
     keepViewportAnchor() {
       if (window.scrollY === 0) return;
       let anchor;
@@ -163,6 +182,7 @@ export default {
       });
     },
     measure() {
+      if (this.inactive) return;
       this.viewportWidth = window.innerWidth;
       this.viewportHeight = window.innerHeight;
       this.scrollTop = window.scrollY;

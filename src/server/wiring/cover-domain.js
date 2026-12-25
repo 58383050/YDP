@@ -8,6 +8,7 @@ import { usableSession } from '../platform/sessions.js';
 export function createCoverWiring({
   listSelection,
   dataDir,
+  cache: existingCache = null,
   db,
   waterfallDomain,
   reveal,
@@ -17,7 +18,7 @@ export function createCoverWiring({
   pool = null,
   isImportPending,
 }) {
-  const cache = createCoverCache({ dataDir });
+  const cache = existingCache ?? createCoverCache({ dataDir });
   const generator = createCoverGenerator({
     listSelection,
     cache,

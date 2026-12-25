@@ -78,7 +78,7 @@ test('737 无暂停取消入口；重启恢复未完成任务；失败自动重�
     '已完成任务重启后不重复下载',
   );
   assert.equal(
-    fs.existsSync(path.join(f.libraryRoot, '画师甲/7001_p0.jpg')),
+    fs.existsSync(path.join(f.libraryRoot, '画师甲/7001 p0 画师甲.jpg')),
     true,
     '已完成文件保留',
   );

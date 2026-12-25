@@ -11,7 +11,7 @@ import { normalizePair } from './pairing.js';
 const nativeGate = createRequire(import.meta.url)('./native/gate.node');
 
 const POINT_PROBE_LIMIT = 2048;
-const PAIR_CHUNK_SIZE = 32768;
+const PAIR_CHUNK_SIZE = 65536;
 
 export function createNewSiteSimilarityGate({ db }) {
   const { all } = createStatements(db);
@@ -33,6 +33,39 @@ export function createNewSiteSimilarityGate({ db }) {
       LIMIT ?`,
   );
   artistPairsChunkStmt.setReturnArrays(true);
+  const artistNullPageGroupRightStmt = db.prepare(
+    `SELECT peer_work_id, COUNT(*) AS cnt
+       FROM similarity_pair
+      WHERE artist_id = ?
+        AND page_key IS NULL AND peer_page_key IS NULL
+        AND (pair_state = 'completed' OR (pair_state = 'failed' AND reason = 'cover_unavailable'))
+        AND work_id BETWEEN ? AND ?
+        AND peer_work_id BETWEEN ? AND ?
+      GROUP BY peer_work_id`,
+  );
+  artistNullPageGroupRightStmt.setReturnArrays(true);
+  const artistNullPageGroupLeftStmt = db.prepare(
+    `SELECT work_id, COUNT(*) AS cnt
+       FROM similarity_pair
+      WHERE artist_id = ?
+        AND page_key IS NULL AND peer_page_key IS NULL
+        AND (pair_state = 'completed' OR (pair_state = 'failed' AND reason = 'cover_unavailable'))
+        AND work_id BETWEEN ? AND ?
+        AND peer_work_id BETWEEN ? AND ?
+      GROUP BY work_id`,
+  );
+  artistNullPageGroupLeftStmt.setReturnArrays(true);
+
+  let chunkBuf = null;
+  function getChunkBuffers() {
+    chunkBuf ??= {
+      pLW: new Float64Array(PAIR_CHUNK_SIZE),
+      pLP: new Uint32Array(PAIR_CHUNK_SIZE),
+      pRW: new Float64Array(PAIR_CHUNK_SIZE),
+      pRP: new Uint32Array(PAIR_CHUNK_SIZE),
+    };
+    return chunkBuf;
+  }
 
   // @state-holder new-site-gate-hints — per-artist non-authoritative probe-order hint; always verified live against SQLite.
   const missingHints = new Map();
@@ -141,6 +174,40 @@ export function createNewSiteSimilarityGate({ db }) {
     return incomplete;
   }
 
+  function checkContiguousNullPages({ artistId, workIds, existingPages, stopAtFirst, incomplete }) {
+    const m = existingPages.length;
+    let minE = Infinity;
+    let maxE = -Infinity;
+    for (let i = 0; i < m; i += 1) {
+      const w = existingPages[i].workId;
+      if (w < minE) minE = w;
+      if (w > maxE) maxE = w;
+    }
+    if (maxE - minE + 1 !== m) return null;
+    let minN = Infinity;
+    let maxN = -Infinity;
+    for (let i = 0; i < workIds.length; i += 1) {
+      const w = workIds[i];
+      if (w < minN) minN = w;
+      if (w > maxN) maxN = w;
+    }
+    if (!(maxE < minN || maxN < minE)) return null;
+    const rows = maxE < minN
+      ? artistNullPageGroupRightStmt.all(artistId, minE, maxE, minN, maxN)
+      : artistNullPageGroupLeftStmt.all(artistId, minN, maxN, minE, maxE);
+    const counts = new Map();
+    for (let i = 0; i < rows.length; i += 1) counts.set(rows[i][0], rows[i][1]);
+    for (let i = 0; i < workIds.length; i += 1) {
+      const wid = workIds[i];
+      if ((counts.get(wid) ?? 0) < m) {
+        incomplete.add(wid);
+        if (stopAtFirst) return incomplete;
+      }
+    }
+    if (incomplete.size === 0) missingHints.delete(artistId);
+    return incomplete;
+  }
+
   function checkWithRustBitset({ artistId, workIds, newPages, newWorkOrdinals, existingPages, stopAtFirst, incomplete }) {
     const pageKeyToId = new Map([['', 0]]);
     const pageIdOf = (pageKey) => {
@@ -166,22 +233,33 @@ export function createNewSiteSimilarityGate({ db }) {
     const nPage = new Uint32Array(k);
     const nOrd = new Uint32Array(k);
     const newWorkIdSet = new Set();
+    let minNew = Infinity;
+    let maxNew = -Infinity;
     for (let i = 0; i < k; i += 1) {
-      nWork[i] = newPages[i].workId;
+      const wid = newPages[i].workId;
+      nWork[i] = wid;
       nPage[i] = pageIdOf(newPages[i].pageKey);
       nOrd[i] = newWorkOrdinals[i];
-      newWorkIdSet.add(newPages[i].workId);
+      newWorkIdSet.add(wid);
+      if (wid < minNew) minNew = wid;
+      if (wid > maxNew) maxNew = wid;
+    }
+
+    const onlyNullPages = pageKeyToId.size === 1;
+    if (onlyNullPages && k === workIds.length) {
+      const fast = checkContiguousNullPages({ artistId, workIds, existingPages, stopAtFirst, incomplete });
+      if (fast !== null) return fast;
     }
 
     const wordsPerRow = (m + 31) >>> 5;
     const bitset = new Uint32Array(k * wordsPerRow);
     nativeGate.initSelf(eWork, ePage, nWork, nPage, bitset);
 
-    const pLW = new Float64Array(PAIR_CHUNK_SIZE);
-    const pLP = new Uint32Array(PAIR_CHUNK_SIZE);
-    const pRW = new Float64Array(PAIR_CHUNK_SIZE);
-    const pRP = new Uint32Array(PAIR_CHUNK_SIZE);
-    const onlyNullPages = pageKeyToId.size === 1;
+    const { pLW, pLP, pRW, pRP } = getChunkBuffers();
+    if (onlyNullPages) {
+      pLP.fill(0);
+      pRP.fill(0);
+    }
     let cursor = 0;
 
     for (;;) {
@@ -196,11 +274,12 @@ export function createNewSiteSimilarityGate({ db }) {
           const lw = row[1];
           const rw = row[3];
           if (row[2] != null || row[4] != null) continue;
-          if (!newWorkIdSet.has(lw) && !newWorkIdSet.has(rw)) continue;
+          if (
+            !(lw >= minNew && lw <= maxNew && newWorkIdSet.has(lw))
+            && !(rw >= minNew && rw <= maxNew && newWorkIdSet.has(rw))
+          ) continue;
           pLW[buffered] = lw;
-          pLP[buffered] = 0;
           pRW[buffered] = rw;
-          pRP[buffered] = 0;
           buffered += 1;
         }
       } else {
@@ -208,7 +287,10 @@ export function createNewSiteSimilarityGate({ db }) {
           const row = rows[i];
           const lw = row[1];
           const rw = row[3];
-          if (!newWorkIdSet.has(lw) && !newWorkIdSet.has(rw)) continue;
+          if (
+            !(lw >= minNew && lw <= maxNew && newWorkIdSet.has(lw))
+            && !(rw >= minNew && rw <= maxNew && newWorkIdSet.has(rw))
+          ) continue;
           const lp = row[2] == null ? 0 : pageKeyToId.get(row[2]);
           if (lp === undefined) continue;
           const rp = row[4] == null ? 0 : pageKeyToId.get(row[4]);

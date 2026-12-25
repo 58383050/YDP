@@ -14,7 +14,7 @@ test('654/669/672 R-13 顶栏随画师勾选变更，搜索侧栏不改选中画
     const search = bar.getByRole('searchbox', { name: '当前勾选画师' });
     await expect(search).toHaveValue('Selected artist');
     await expect(search).toHaveCSS('border-radius', '24px');
-    await expect(bar).toHaveCSS('background-color', 'rgb(246, 248, 252)');
+    await expect(bar).toHaveCSS('background-color', 'rgba(246, 248, 252, 0.82)');
     await expect(bar.getByTestId('topbar-info')).toContainText('40 Posts - Page');
     await expect(bar.getByTestId('topbar-info').getByRole('button')).toHaveCount(0);
     await expect(bar.getByTestId('topbar-actions').getByRole('button').first()).toHaveAccessibleName('杂图反查');

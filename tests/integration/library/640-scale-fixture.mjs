@@ -29,10 +29,7 @@ export async function seedReading(dataDir, large = false) {
     db.exec(`PRAGMA wal_autocheckpoint=0;
       WITH RECURSIVE ids(id) AS (VALUES(1) UNION ALL SELECT id+1 FROM ids WHERE id<6760000)
       INSERT INTO similarity_pair(artist_id,work_id,peer_work_id,pair_result,pair_state,pair_origin,created_at)
-      SELECT 1,id,id+1,'no_match','completed','new',1 FROM ids;
-      WITH RECURSIVE ids(id) AS (VALUES(1) UNION ALL SELECT id+1 FROM ids WHERE id<100000)
-      INSERT INTO port_observation(port,ts,kind,outcome,detail_json)
-      SELECT 7900+id%10,id,'request','ok','{"collectionId":"fixture"}' FROM ids;`);
+      SELECT 1,id,id+1,'no_match','completed','new',1 FROM ids;`);
     console.log(db.prepare('SELECT COUNT(*) AS pairs FROM similarity_pair').get());
   }
   db.close();

@@ -93,8 +93,8 @@ export function createEngine({
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferred, siteStarted, isStale = () => false) {
-    const stale = () => isStale?.() === true;
+  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferred, siteStarted, isStale = () => false, signal) {
+    const stale = () => isStale?.() === true || signal?.aborted === true;
     const round = repository.getRound(task.round_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
     // 135—142/203：逐账号取数事实随进度同一条记录持久化（progress_json 是唯一载体）。
@@ -210,6 +210,7 @@ export function createEngine({
         let catalogSeen = false;
         try {
           records = await stage('crawl', () => fetchRecordsFor(accounts[a], {
+            signal,
             onStart: () => siteStarted?.(accounts[a].platform),
             onProgress: touch,
             onCatalogFetched,
@@ -243,66 +244,72 @@ export function createEngine({
       }
 
       async function processCatalog(a, factKey, records, start) {
-        // Reuse one queue snapshot for this task's work loop so each record
-        // boundary does not enumerate every queued task again.
         let boundaryQueuedRows = [];
         let competingRows = new Set();
         let boundaryQueueCount = null;
         let boundaryChecked = false;
         let boundaryYield = false;
-        for (let r = start; r < records.length; r += 1) {
-          // D019-3 插队点＝作品步进边界：先持久化进度，再问调度器是否让位；
-          // 让位时当前进行中作品已抓完（上一轮步进已推进游标），本作品待接续后重跑。
-          state.account = a;
-          state.record = r;
-          await persist();
-          const current = repository.getTask(task.id);
-          if (stale() || current.status === 'failed_terminal') return;
-          if (yielding) {
-            yielding = true;
-            return;
-          }
-          const queuedCount = task.tier === 1
-            ? 0
-            : repository.countTasksByStatus(['queued']).queued;
-          if (!boundaryChecked || queuedCount !== boundaryQueueCount) {
-            boundaryQueuedRows = task.tier === 1
-              ? []
-              : repository.queuedPriorities(undefined, task.tier);
-            competingRows = new Set(boundaryQueuedRows
-              .filter(other => other.artist_id !== task.artist_id && !waitingForPort.has(other.id))
-              .filter(other => pendingGroups(
-                accountsOf(other.artist_id),
-                JSON.parse(other.progress_json ?? '{}'),
-              ).has(accounts[a].platform))
-              .map(other => other.id));
-            boundaryQueueCount = queuedCount;
-            boundaryChecked = true;
-            boundaryYield = scheduler.atBoundary(current, {
-              competes: other => competingRows.has(other.id),
-              defer: true,
-              queuedRows: boundaryQueuedRows,
+        const platform = accounts[a].platform;
+        const ports = platform === 'P' ? pixivCapacity?.() : siteCapacity?.(platform);
+        const completed = await processRecord.batch({
+          task,
+          records,
+          start,
+          initialSite: hasExisting && accounts[a].first_full_done === 0,
+          concurrency: ports,
+          async beforeRecord(r) {
+            if (r === start) {
+              state.account = a;
+              state.record = start;
+              await persist();
+            }
+            const current = repository.getTask(task.id);
+            if (stale() || current.status === 'failed_terminal') return false;
+            if (yielding) return false;
+            const queuedCount = task.tier === 1
+              ? 0
+              : repository.countTasksByStatus(['queued']).queued;
+            if (!boundaryChecked || queuedCount !== boundaryQueueCount) {
+              boundaryQueuedRows = task.tier === 1
+                ? []
+                : repository.queuedPriorities(undefined, task.tier);
+              competingRows = new Set(boundaryQueuedRows
+                .filter(other => other.artist_id !== task.artist_id && !waitingForPort.has(other.id))
+                .filter(other => pendingGroups(
+                  accountsOf(other.artist_id),
+                  JSON.parse(other.progress_json ?? '{}'),
+                ).has(platform))
+                .map(other => other.id));
+              boundaryQueueCount = queuedCount;
+              boundaryChecked = true;
+              boundaryYield = scheduler.atBoundary(current, {
+                competes: other => competingRows.has(other.id),
+                defer: true,
+                queuedRows: boundaryQueuedRows,
+              });
+            } else {
+              boundaryYield = scheduler.atBoundary(current, {
+                cachedResult: boundaryYield,
+                defer: true,
+                queuedRows: boundaryQueuedRows,
+              });
+            }
+            if (boundaryYield) {
+              yielding = true;
+              return false;
+            }
+            return true;
+          },
+          async onProcessed(r, record) {
+            state.account = a;
+            state.record = r + 1;
+            state.facts[factKey] = processedFact(state.facts[factKey], {
+              processed: r + 1, cursor: record.sourcePid,
             });
-          } else {
-            boundaryYield = scheduler.atBoundary(current, {
-              cachedResult: boundaryYield,
-              defer: true,
-              queuedRows: boundaryQueuedRows,
-            });
-          }
-          if (boundaryYield) {
-            yielding = true;
-            return;
-          }
-          await processRecord(task, records[r], { initialSite: hasExisting && accounts[a].first_full_done === 0 });
-          state.account = a;
-          state.record = r + 1;
-          state.facts[factKey] = processedFact(state.facts[factKey], {
-            processed: r + 1, cursor: records[r].sourcePid,
-          });
-          await persist();
-          await new Promise(setImmediate);
-        }
+            await persist();
+          },
+        });
+        if (!completed) return;
         // 该账号本轮取数已走完（不是「整个任务完成」）：遍历结束只对这一来源成立。
         state.account = a;
         state.record = records.length;

@@ -95,7 +95,16 @@ export function createSimilarityDomain({
       dedupLinksOf: read.listDedupLinks,
       isImportPending,
     });
-    executor.subscribePairCompleted((event) => runner.runPending({ artistId: event.artistId }));
+    // @state-holder similarity-run-pending-coalesce — deduplicates burst pair-completed wakes per artist in the same turn.
+    const pendingArtists = new Set();
+    executor.subscribePairCompleted((event) => {
+      if (pendingArtists.has(event.artistId)) return;
+      pendingArtists.add(event.artistId);
+      queueMicrotask(() => {
+        pendingArtists.delete(event.artistId);
+        runner.runPending({ artistId: event.artistId }).catch(() => {});
+      });
+    });
   }
   const drive = createSimilarityDrive({ runner, listSelection, isImportPending });
   if (runner) registerImportActivity?.({ busyCount: runner.busyCount, resume: drive.resume });

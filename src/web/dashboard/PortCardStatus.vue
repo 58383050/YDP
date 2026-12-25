@@ -16,7 +16,7 @@
       {{ LAST_OBSERVED }} {{ formatTime(view.states.observedAt) }}
     </div>
     <div class="pcs__line pcs__line--muted" data-testid="port-card-exit">
-      {{ ENTRY_NOTE }} {{ view.entryPort }} · {{ EXIT_NOTE }} {{ exitText }}
+      {{ ENTRY_NOTE }} {{ view.port }} · {{ EXIT_NOTE }} {{ exitText }}
     </div>
     <div v-if="view.exit || view.isolation !== 'unknown'" class="pcs__line pcs__line--muted" data-testid="port-card-isolation">
       {{ isolationText }}

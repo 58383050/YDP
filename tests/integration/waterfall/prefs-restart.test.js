@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { openDatabase } from '../../../src/server/db.js';
 import { createWaterfallEnv } from './_waterfall-fixture.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { validatePrefValue, WATERFALL_PREF_KEYS, importBlacklist } from '../../../src/server/platform/ui-pref-catalog.js';
 
 test('648 重启恢复筛选模式与白名单按键值校验', () => {
@@ -19,6 +19,7 @@ test('648 重启恢复筛选模式与白名单按键值校验', () => {
   // 白名单只增方案列出的键：B05 六键、B06 高清预览缓存上限键与 B07 每日备份保留份数键可写，未知键 404（第 4 项：不预置成功态）
   assert.deepEqual([...WATERFALL_PREF_KEYS].sort(), [
     'hd_preview_cache_max_bytes',
+    'import_select_only_new_artist',
     'managed_backup_keep_daily',
     'misc_search_root',
     'waterfall_anchor',
@@ -37,8 +38,6 @@ test('648 重启恢复筛选模式与白名单按键值校验', () => {
   ].sort());
   const saved = put.handler({ params: { key: 'waterfall_strict' }, body: { value: 'strict' } });
   assert.deepEqual(saved, { key: 'waterfall_strict', value: 'strict' });
-  // task_split_ratio 既有 Number+(0,1) 校验分派保留（§2.4 不迁移）
-  assert.throws(() => put.handler({ params: { key: 'task_split_ratio' }, body: { value: 'dark' } }), (e) => e.status === 400);
   // B05 键按键值各自校验：非法值 400 不落库（Number('dark') 不再一律 400/NaN 落库路径）
   assert.throws(() => put.handler({ params: { key: 'waterfall_strict' }, body: { value: 3 } }), (e) => e.status === 400);
   assert.throws(() => put.handler({ params: { key: 'waterfall_columns' }, body: { value: 'wide' } }), (e) => e.status === 400);

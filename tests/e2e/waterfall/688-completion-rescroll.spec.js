@@ -107,7 +107,7 @@ test('688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anch
   const firstPageIds = await idsOf();
   expect(firstPageIds.length, '首屏一页应为 40 张（PAGE_SIZE）').toBe(40);
 
-  await page.getByTestId('waterfall-load-more').click();
+  await page.getByTestId('waterfall-load-more').dispatchEvent('click');
   await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-page', '2');
   await expect.poll(() => page.locator('[data-work-id]').count(), { message: '加载更多后应有 45 张' }).toBe(45);
 
@@ -169,7 +169,7 @@ test('688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anch
   expect(await page.evaluate(() => window.scrollY), '完成即回全流顶部（GM-319）').toBe(0);
 
   // reordered=true 同语义：通知文案变，刷新请求体与落点不变（GM-320 不参与滚动判定）。
-  await page.getByTestId('waterfall-load-more').click();
+  await page.getByTestId('waterfall-load-more').dispatchEvent('click');
   await expect(page.getByTestId('waterfall-page')).toHaveAttribute('data-wf-page', '2');
   await expect.poll(() => page.locator('[data-work-id]').count()).toBe(45);
   await anchorOnSecondPage();

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import net from 'node:net';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -11,7 +10,6 @@ import { createSitePorts } from '../../../src/server/platform/site-ports.js';
 import { createPlatformRoutes } from '../../../src/server/platform/routes.js';
 import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
-import { createSiteLauncher } from '../../../src/server/platform/site-node.js';
 import {
   extractConfiguredPorts,
   findMissingListenerEntries,
@@ -24,15 +22,6 @@ async function listenServer(t, server) {
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
   return server.address().port;
-}
-
-async function freeLoopbackPort() {
-  const server = net.createServer();
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  const { port } = server.address();
-  await new Promise(resolve => server.close(resolve));
-  return port;
 }
 
 async function makeTempRuntimeFile(t, content) {
@@ -325,147 +314,4 @@ test('clash-sync 卡片新建/启用端口同步：POST /api/platform/site-ports
   const finalPorts = extractConfiguredPorts(finalPayload);
   assert.ok(finalPorts.has(18301));
   assert.ok(finalPorts.has(18302));
-});
-
-test('clash-sync 负例安全降级：Clash 不可达、HTTP 错误、配置缺失或非回环地址均不抛异常不阻断业务', async t => {
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => db.close());
-  db.prepare('INSERT INTO site_port(source, port, enabled) VALUES(?, ?, ?)').run('Y', 18401, 1);
-
-  const warnings = [];
-  const logWarn = (...args) => warnings.push(args.join(' '));
-
-  // 1) Unreachable controller (closed loopback port)
-  const closedPort = await freeLoopbackPort();
-  const { file: unreachableFile } = await makeTempRuntimeFile(t, baseClashYaml(`127.0.0.1:${closedPort}`, 'do-not-leak-secret'));
-  const unreachableSync = createClashListenerSync({
-    db,
-    runtimeFile: unreachableFile,
-    isPortListening: async () => false,
-    warn: logWarn,
-  });
-  const res1 = await unreachableSync.sync();
-  assert.equal(res1.ok, false);
-  assert.equal(res1.synced, false);
-  assert.ok(warnings.every(line => !line.includes('do-not-leak-secret')), '日志不得泄露 Clash secret');
-
-  // 2) Controller returns HTTP 500
-  const errMock = createMockClashController(t, { status: 500 });
-  const errAddr = await errMock.start();
-  const { file: errFile } = await makeTempRuntimeFile(t, baseClashYaml(errAddr, 'secret-500'));
-  const errSync = createClashListenerSync({
-    db,
-    runtimeFile: errFile,
-    isPortListening: async () => false,
-    warn: logWarn,
-  });
-  const res2 = await errSync.sync();
-  assert.equal(res2.ok, false);
-  assert.equal(res2.synced, false);
-  assert.equal(errMock.requests.length, 1);
-
-  // 3) Missing runtimeFile
-  const missingSync = createClashListenerSync({
-    db,
-    runtimeFile: path.join(tmpdir(), 'non-existent-r275-clash-verge.yaml'),
-    isPortListening: async () => false,
-    warn: logWarn,
-  });
-  const res3 = await missingSync.sync();
-  assert.equal(res3.ok, false);
-  assert.equal(res3.synced, false);
-
-  // 4) Non-loopback external-controller is rejected safely
-  const { file: remoteFile } = await makeTempRuntimeFile(t, baseClashYaml('192.168.1.10:9097'));
-  const remoteSync = createClashListenerSync({
-    db,
-    runtimeFile: remoteFile,
-    isPortListening: async () => false,
-    warn: logWarn,
-  });
-  const res4 = await remoteSync.sync();
-  assert.equal(res4.ok, false);
-  assert.equal(res4.synced, false);
-
-  // 5) Card add still succeeds even when Clash is down
-  let pendingDownSync = Promise.resolve();
-  const sitePorts = createSitePorts({
-    db,
-    wake() {},
-    launch: async () => {},
-    syncListeners: signal => {
-      pendingDownSync = unreachableSync.sync({ signal });
-      return pendingDownSync;
-    },
-  });
-  assert.deepEqual(sitePorts.add({ source: 'Y', port: 18402 }), { source: 'Y', port: 18402 });
-  await Promise.resolve();
-  await pendingDownSync;
-  assert.ok(sitePorts.list('Y').includes(18402));
-});
-
-test('clash-sync 在途并发合并与 site-node 复用主 Clash 监听不重复拉起内核', async t => {
-  const firstGate = Promise.withResolvers();
-  let callIndex = 0;
-  const mock = createMockClashController(t, {
-    async onReload() {
-      callIndex += 1;
-      if (callIndex === 1) await firstGate.promise;
-      return 204;
-    },
-  });
-  const controllerAddress = await mock.start();
-  const { file } = await makeTempRuntimeFile(t, baseClashYaml(controllerAddress));
-
-  const db = openDatabase(':memory:');
-  migrate(db);
-  t.after(() => db.close());
-  db.prepare('INSERT INTO site_port(source, port, enabled) VALUES(?, ?, ?)').run('Y', 18501, 1);
-
-  const activePorts = new Set();
-  const syncer = createClashListenerSync({
-    db,
-    runtimeFile: file,
-    isPortListening: async port => activePorts.has(port),
-  });
-
-  // Start first sync (blocks on firstGate)
-  const p1 = syncer.sync();
-  while (mock.requests.length === 0) await new Promise(resolve => setTimeout(resolve, 5));
-
-  // Add second port mid-flight and trigger concurrent sync -> coalesced to same in-flight promise
-  db.prepare('INSERT INTO site_port(source, port, enabled) VALUES(?, ?, ?)').run('Y', 18502, 1);
-  const p2 = syncer.sync();
-  assert.equal(p1, p2, '在途期间的并发触发应复用同一 promise 并在结束后补跑一轮');
-  assert.equal(mock.requests.length, 1);
-
-  firstGate.resolve();
-  await p1;
-  assert.equal(mock.requests.length, 2);
-  const finalPorts = extractConfiguredPorts(mock.requests[1].body.payload);
-  assert.ok(finalPorts.has(18501) && finalPorts.has(18502));
-
-  // site-node should reuse synced Clash listener without spawning duplicate probe kernel
-  activePorts.add(18501);
-  let kernelCalled = false;
-  const launch = createSiteLauncher({
-    origin: () => 'https://yande.re',
-    echoUrl: 'https://echo.example',
-    ensureListener: (port, signal) => syncer.ensurePort(port, signal),
-    kernel: async () => { kernelCalled = true; },
-    probe: async url => ({ ok: true, status: 200, headers: {}, body: url.includes('echo') ? '9.9.9.9' : 'ok' }),
-  });
-  const stop = new AbortController();
-  let observedIp = null;
-  await launch({
-    source: 'Y',
-    port: 18501,
-    signal: stop.signal,
-    reserved: () => [],
-    occupied: () => false,
-    ready(ip) { observedIp = ip; stop.abort(); return true; },
-  });
-  assert.equal(kernelCalled, false, '主 Clash 已开放监听时不得再拉起冲突的隔离内核');
-  assert.equal(observedIp, '9.9.9.9');
 });

@@ -21,7 +21,8 @@ test('1098 local selection displays a verified on-disk cover with no errors befo
     });
     expect((await request('POST', '/api/library/rescan')).status).toBe(200);
     const identity = createIdentityRepository(db);
-    const [artistId] = identity.listSelection();
+    const library = createLibraryRepository(db);
+    const artistId = library.findFolderByRelPath('sample').artist_id;
     const empty = await request('GET', `/api/waterfall?artistId=${artistId}`);
     expect(empty.body.items).toEqual([]);
     const now = Date.now();
@@ -35,7 +36,6 @@ test('1098 local selection displays a verified on-disk cover with no errors befo
     crawl.recordWork({ roundId: round.id, source: 'Y', workId, artistId, releaseState: 'released', now });
     // A locally available file with no acquired-state fact stays visible in lenient mode.
     // The initial scan marked its imported original owned; the test fixture models local cover reuse independently.
-    const library = createLibraryRepository(db);
     library.upsertFile({ artistId, relPath: 'sample/123 sample.png', contentKey: contentKeyOfBytes(PNG_2PX) });
     identity.setSelection(artistId, false);
 

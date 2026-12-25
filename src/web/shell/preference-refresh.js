@@ -13,6 +13,7 @@ const ITEMS = Object.freeze({
   misc_search_root: { label: '杂图反查目录', effect: 'displayPrefs' },
   waterfall_resolution_filter: { label: '宽高筛选', effect: 'resolutionFilter' },
   hd_preview_cache_max_bytes: { label: '高清临时预览缓存上限', effect: 'hdCache' },
+  import_select_only_new_artist: { label: '导入时仅勾选新画师', effect: 'importSelection' },
   waterfall_blacklist: { label: '标签黑名单', effect: 'blacklist' },
   waterfall_strict: { label: '严格／宽松筛选', effect: 'strict' },
   sourcePriorities: { label: '来源优先级', effect: 'sourcePriorities' },

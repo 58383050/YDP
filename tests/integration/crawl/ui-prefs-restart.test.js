@@ -19,7 +19,7 @@ import { listenFree } from '../_listen.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const MAIN = path.join(ROOT, 'src', 'server', 'main.js');
-const KEY = 'task_split_ratio';
+const KEY = 'waterfall_columns';
 
 async function freePort() {
   const probe = http.createServer();
@@ -86,51 +86,48 @@ test('282 退出再启动程序：分栏比例跨进程恢复（同一 data dir�
   db.close();
 
   async function readBusiness(base) {
-    const paths = ['/dashboard/tasks', '/dashboard/tasks/' + task.id, '/dashboard/results',
-      '/ui-prefs/task_split_ratio', '/artist-panel', '/review/items?status=open', '/notifications'];
+    const paths = ['/dashboard/ports', `/ui-prefs/${KEY}`, '/artist-panel', '/review/items?status=open', '/notifications'];
     const responses = await Promise.all(paths.map(async endpoint => {
       const response = await fetch(base + '/api' + endpoint, { signal: AbortSignal.timeout(5000) });
       assert.equal(response.status, 200, endpoint);
       return response.json();
     }));
-    const [list, detail] = responses;
-    assert.equal(list.allTasks.find(row => row.id === task.id).status, 'done');
-    assert.deepEqual(detail.events.map(e => e.kind), ['recovery', 'failure']);
-    assert.deepEqual(detail.sourceProgress.find(s => s.key === 'P').pidPages,
-      [{ pid: '91', complete: 3, total: null }]);
-    return { task: detail.task, events: detail.events };
+    const [ports, pref, panel] = responses;
+    assert.ok(Array.isArray(ports.pixiv));
+    assert.ok(panel.artists.some(row => row.artistId === artistId));
+    return { prefKey: pref.key, artistCount: panel.artists.length };
   }
   let persisted;
-  // 第一次启动：写入用户拖动后的比例。
+  // 第一次启动：写入偏好值。
   const firstPort = await freePort();
   const first = await startServer({ dataDir, port: firstPort });
   let firstPid;
   try {
     firstPid = first.child.pid;
     persisted = await readBusiness(first.base);
-    // 对照：全新数据目录下未设置＝null——证明后面读回的 0.42 不是默认值或硬编码。
+    // 对照：全新数据目录下未设置＝null——证明后面读回的值不是默认值或硬编码。
     assert.equal((await (await fetch(`${first.base}/api/ui-prefs/${KEY}`)).json()).value, null, '未设置＝null');
     const put = await fetch(`${first.base}/api/ui-prefs/${KEY}`, {
       method: 'PUT',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ value: '0.42' }),
+      body: JSON.stringify({ value: 5 }),
     });
-    assert.equal(put.status, 200, 'PUT 分栏比例');
-    assert.equal((await (await fetch(`${first.base}/api/ui-prefs/${KEY}`)).json()).value, '0.42');
+    assert.equal(put.status, 200, 'PUT 偏好值');
+    assert.equal((await (await fetch(`${first.base}/api/ui-prefs/${KEY}`)).json()).value, '5');
   } finally {
     await stopServer(first.child);
   }
   // 第一次进程必须真的结束（不是页面重载）：POSIX 下被信号结束时 exitCode 为 null、signalCode 有值。
   assert.ok(first.child.exitCode != null || first.child.signalCode != null, '第一次进程必须真的结束（不是页面重载）');
 
-  // 第二次启动：全新进程、同一 data dir；只读 GET 必须仍是上次保存的比例。
+  // 第二次启动：全新进程、同一 data dir；只读 GET 必须仍是上次保存的值。
   const secondPort = await freePort();
   const second = await startServer({ dataDir, port: secondPort });
   try {
     assert.notEqual(second.child.pid, firstPid, '必须是另一个进程');
     assert.deepEqual(await readBusiness(second.base), persisted);
     const got = await (await fetch(`${second.base}/api/ui-prefs/${KEY}`)).json();
-    assert.equal(got.value, '0.42', '退出再启动程序后仍恢复上次保存的分栏比例');
+    assert.equal(got.value, '5', '退出再启动程序后仍恢复上次保存的偏好值');
   } finally {
     await stopServer(second.child);
   }

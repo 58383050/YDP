@@ -98,8 +98,8 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return supplement(await Promise.all(pending));
   }
 
-  function onPort(platform, request) {
-    if (sitePorts) return sitePorts.run(platform, request, { category: 'catalog' });
+  function onPort(platform, request, options) {
+    if (sitePorts) return sitePorts.run(platform, request, { category: 'catalog', ...options });
     return request(auxiliaryEgressOf?.(platform));
   }
 
@@ -110,27 +110,35 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     return { ...route, ...(recorder && { recorder }), ...(onProgress && { onProgress }) };
   }
 
-  function findDanbooru(pid) {
+  async function findDanbooru(pid, signal) {
+    if (signal?.aborted) return { ok: false, outcome: 'aborted' };
     if (sitePorts?.capacity('D') === 0) return { ok: false, outcome: 'unavailable' };
-    return onPort('D', async route => {
-      const client = clients('D');
-      if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
-      try {
-        return await danbooruByPixiv(client, pid, catalogEgress(route, 'D'));
-      } catch (error) {
-        console.warn('Danbooru Pixiv lookup failed', pid, error.message);
-        return { ok: false, outcome: 'connection' };
-      }
-    });
+    try {
+      return await onPort('D', async route => {
+        const client = clients('D');
+        if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
+        try {
+          return await danbooruByPixiv(client, pid, catalogEgress(route, 'D'));
+        } catch (error) {
+          if (error?.name === 'AbortError' || error?.code === 'ABORT_ERR') return { ok: false, outcome: 'aborted' };
+          console.warn('Danbooru Pixiv lookup failed', pid, error.message);
+          return { ok: false, outcome: 'connection' };
+        }
+      }, { signal });
+    } catch (error) {
+      if (error?.name === 'AbortError' || error?.code === 'ABORT_ERR') return { ok: false, outcome: 'aborted' };
+      throw error;
+    }
   }
 
-  async function supplement(records) {
+  async function supplement(records, signal) {
     const visited = new Set();
     for (const record of records) {
+      if (signal?.aborted) break;
       const pid = record.source === 'P' ? record.sourcePid : pixivBacklinkOf(record)?.sourcePid;
       if (!pid || visited.has(pid)) continue;
       visited.add(pid);
-      const found = await findDanbooru(pid);
+      const found = await findDanbooru(pid, signal);
       if (!found.ok) {
         if (found.outcome === 'read_failed' || found.outcome === 'http_404') continue;
         break;
@@ -143,7 +151,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
-  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, onCatalogFetched, detailAccountUids, onStart, onProgress } = {}) {
+  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, onCatalogFetched, detailAccountUids, onStart, onProgress, signal } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
         pool, observe,
@@ -173,13 +181,13 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const res = await onPort(platform, route => {
       onStart?.();
       return client.fetchPosts({ ...catalog, egress: catalogEgress(route, platform, onProgress), fullCatalog: true });
-    });
+    }, { signal });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
     const records = res.works.map(post => postRecord(platform, post));
     if (platform === 'Y') {
       // Y 站目录拉取完成后即刻释放 Y 站并发槽位，保留后续 Y→D supplement 补查不阻塞其他画师拉取 Y。
       onCatalogFetched?.();
-      return supplement(records);
+      return supplement(records, signal);
     }
     return records;
   }

@@ -148,7 +148,7 @@ export function request(overrides = {}) {
     pageIndex: 0,
     ext: 'jpg',
     url: 'https://example.test/144510338.jpg',
-    targetRelPath: '画师甲/144510338_p0.jpg',
+    targetRelPath: '画师甲/144510338 p0 画师甲.jpg',
     ...overrides,
   };
 }
@@ -162,7 +162,7 @@ function normalizeUnit(input) {
     ...input,
     url: `https://i.pximg.net/img-original/img/2024/01/01/00/00/00/${input.workId}_p${input.pageIndex ?? 0}.${ext}`,
     ext,
-    targetRelPath: `画师甲/${input.workId}_${page}.${ext}`,
+    targetRelPath: `画师甲/${input.workId} ${page} 画师甲.${ext}`,
   };
 }
 

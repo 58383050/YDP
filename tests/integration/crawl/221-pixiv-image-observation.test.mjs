@@ -39,10 +39,10 @@ test('221 P cover, prefetch and both original transfers record one observation p
   const transfer = createHttpTransfer({ pool, openSink: () => ({ write() {}, close() {}, discard() {} }) });
   await transfer({ url, stream: false });
   await transfer({ url, stream: true });
-  const rows = repository.listPortObservations({ port, limit: null }).reverse();
-  assert.deepEqual(rows.map(row => row.detail.category), ['cover', 'preview', 'original', 'original']);
-  for (const row of rows) {
-    assert.deepEqual([row.detail.source, row.detail.kind, row.outcome, row.status], ['P', 'image', 'ok', 200]);
-    assert.ok(row.detail.elapsedMs >= 0);
+  const events = observer.portsView().pixiv[0].events.slice().reverse();
+  assert.deepEqual(events.map(row => row.category), ['cover', 'preview', 'original', 'original']);
+  for (const row of events) {
+    assert.deepEqual([row.source, row.reqKind, row.outcome, row.status], ['P', 'image', 'ok', 200]);
+    assert.ok(row.elapsedMs >= 0);
   }
 });

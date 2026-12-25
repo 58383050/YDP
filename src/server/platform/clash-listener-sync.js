@@ -37,10 +37,13 @@ export function createClashListenerSync({
   runtimeOf,
   isPortListening = probeLoopbackPort,
   warn = console.warn,
+  recoverCooldownMs = 30_000,
+  now = Date.now,
 }) {
   // @state-holder clash-listener-sync — single-flight coalescer for startup & port-card sync triggers.
   let inFlight = null;
   let dirty = false;
+  let lastRecoverAt = -Infinity;
   let lastResult = { ok: true, synced: false, added: [] };
 
   async function syncOnce(signal) {
@@ -119,5 +122,14 @@ export function createClashListenerSync({
     return false;
   }
 
-  return { sync, ensurePort };
+  async function recoverPort(port, signal) {
+    if (!(port > 0) || signal?.aborted) return false;
+    if (await isPortListening(port).catch(() => false)) return false;
+    const current = now();
+    if (current - lastRecoverAt < recoverCooldownMs) return false;
+    lastRecoverAt = current;
+    return ensurePort(port, signal);
+  }
+
+  return { sync, ensurePort, recoverPort };
 }

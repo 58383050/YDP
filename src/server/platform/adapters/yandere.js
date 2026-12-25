@@ -152,6 +152,7 @@ export function createMoebooruClient({ origin, headers, gallery, request = galle
             previewUrl: post.preview_url || null,
             sampleUrl: post.sample_url || null,
             fileUrl: post.file_url ?? null,
+            fileExt: post.file_ext ?? null,
             galleryName: post.galleryName,
             fileSize: post.file_size ?? null,
             variants: [

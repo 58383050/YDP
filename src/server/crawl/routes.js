@@ -14,7 +14,7 @@ export function createCrawlRoutes({ queue, isManaged, observer = null }) {
     const selected = req?.headers['x-event-ports'] ?? '';
     if (!snapshots.has(selected)) {
       const eventPorts = new Set(selected.split(',').filter(Boolean).map(Number));
-      snapshots.set(selected, yieldTurn().then(() => observer.portsView({ eventPorts }))
+      snapshots.set(selected, yieldTurn().then(() => observer.portsView({ eventPorts, eventLimit: 500 }))
         .finally(() => snapshots.delete(selected)));
     }
     return snapshots.get(selected);
@@ -27,11 +27,6 @@ export function createCrawlRoutes({ queue, isManaged, observer = null }) {
           path: '/api/dashboard/ports',
           compress: true,
           handler: readPorts,
-        },
-        {
-          method: 'GET',
-          path: '/api/dashboard/runtime',
-          handler: () => observer.runtimeView(),
         },
       ];
   return [

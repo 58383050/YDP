@@ -11,6 +11,47 @@ export const ANIMATABLE_EXCLUDED = 'animatable_excluded';
 
 export const DECODER_UNAVAILABLE = 'decoder_unavailable';
 
+const ANIMATED_TAGS = new Set([
+  'animated',
+  'animated_png',
+  'animated_gif',
+  'animated_webp',
+  'apng',
+  'ugoira',
+]);
+const ANIMATED_EXTS = new Set(['gif', 'zip', 'mp4', 'webm', 'mov', 'avi', 'mkv', 'm4v', 'swf', 'ogv']);
+const STATIC_EXTS = new Set(['jpg', 'jpeg', 'jpe', 'jfif', 'bmp']);
+
+function normalizedExtOf({ fileExt, url } = {}) {
+  if (typeof fileExt === 'string' && fileExt.trim() !== '') {
+    return fileExt.trim().replace(/^\./, '').toLowerCase();
+  }
+  if (typeof url === 'string' && url !== '') {
+    const pathname = URL.parse(url)?.pathname ?? url.split(/[?#]/, 1)[0];
+    const match = /\.([a-z0-9]+)$/i.exec(pathname);
+    if (match) return match[1].toLowerCase();
+  }
+  return '';
+}
+
+// 抓取接口元数据动静判定唯一权威：优先消费 illustType、动图标签与原图扩展名。
+export function classifyImageMetadata({ url, fileExt, tags, illustType } = {}) {
+  if (illustType != null) {
+    if (Number(illustType) === 2 || String(illustType).toLowerCase() === 'ugoira') return 'animated';
+  }
+  const tagList = Array.isArray(tags)
+    ? tags
+    : (typeof tags === 'string' ? tags.split(/\s+/) : []);
+  for (const raw of tagList) {
+    if (typeof raw === 'string' && ANIMATED_TAGS.has(raw.trim().toLowerCase())) return 'animated';
+  }
+  const ext = normalizedExtOf({ fileExt, url });
+  if (ANIMATED_EXTS.has(ext)) return 'animated';
+  if (STATIC_EXTS.has(ext)) return 'static';
+  if (ext === 'png') return 'png';
+  return 'unknown';
+}
+
 const SHARP_KEY_BY_MIME = Object.freeze({
   'image/jpeg': 'jpeg',
   'image/png': 'png',
@@ -415,10 +456,38 @@ export async function decodeProbe(bytes, options) {
   return (await decodeImage(bytes, options)).meta;
 }
 
+// PNG/APNG 前缀扫描：按规范 acTL 必须位于首个 IDAT 之前；未在前缀内到达 IDAT 则返回 unknown。
+function classifyPartialPng(src) {
+  let offset = 8;
+  let sawIhdr = false;
+  while (offset + 8 <= src.length) {
+    const hdr = src.read(offset, 8);
+    if (hdr.length < 8) break;
+    const len = readUInt32BE(hdr, 0);
+    const type = ascii(hdr, 4, 4);
+    if (len > 0x7fffffff) return 'unknown';
+    if (type === 'IHDR') {
+      if (len !== 13 || offset + 12 + len > src.length) return 'unknown';
+      sawIhdr = true;
+    } else if (type === 'acTL') {
+      return 'animated';
+    } else if (type === 'IDAT') {
+      return sawIhdr ? 'static' : 'unknown';
+    } else if (type === 'IEND' && len === 0) {
+      return sawIhdr ? 'static' : 'unknown';
+    }
+    const next = offset + 12 + len;
+    if (next > src.length) return 'unknown';
+    offset = next;
+  }
+  return 'unknown';
+}
+
 // Incomplete input only proves what its bytes already establish.
 export async function classifyPartialImage(bytes) {
   const source = bufferSource(bytes);
   const sniffed = sniffSource(source);
+  if (sniffed === 'image/png') return classifyPartialPng(source);
   if (animatableOf(source, sniffed)) return 'animated';
   // The decoder must see a valid JPEG frame header. Other formats can carry
   // animation evidence beyond the bytes observed so far.

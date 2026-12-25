@@ -114,6 +114,7 @@ const M3_CACHE_COVER_FILES = [
 // seq 503 补回卡片读作品缓存缩略图的端点；seq 105/810 相似完成轮的断线补读（re-covered）。
 const BENIGN_COVER_TOKENS = {
   'src/server/db/migrations/046_failure_chain_index.sql': ["'recovery'"],
+  'src/server/db/migrations/060_failure_event_id_index.sql': ["'recovery'"],
   'src/web/dashboard/result-fields.js': ['recovery'],
   'src/web/waterfall/PreviewImage.vue': ['preview-cover', 'coverUrlOf', 'cover-api.js', '"cover"', 'cover()', 'cover && !failed'],
   'src/web/restore/RestoreCard.vue': ['/api/cover/'],

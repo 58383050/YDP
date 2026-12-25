@@ -44,7 +44,8 @@
         data-testid="panel-search"
         type="search"
         v-model="query"
-        placeholder="画师名称 / UID / 作品 ID / URL"
+        placeholder="画师名 / UID / 作品号 / 链接"
+        title="支持画师名、别名、拼音、站点前缀（如 P:123）、uid/pid/yid/did 编号，以及各站主页、作品、标签或图片链接"
         aria-label="画师检索"
         @keydown.enter="submit"
         @compositionstart="composing = true"
@@ -68,7 +69,6 @@
         <option value="date">文件夹修改日期</option>
       </select>
     </div>
-    <slot />
     <div v-if="message" class="panel-header__message" data-testid="panel-search-message" role="status">{{ message }}</div>
   </div>
 </template>
@@ -132,7 +132,7 @@ export default {
   overflow: hidden;
   max-height: 200px;
   border-bottom: 1px solid var(--ap-border);
-  background: var(--ap-surface);
+  background: transparent;
   transition: max-height var(--ap-motion) ease-out;
 }
 .panel-header--hidden {
@@ -157,29 +157,34 @@ export default {
   opacity: 0.8;
   white-space: nowrap;
 }
-.panel-header__close {
+.panel-header__action {
+  padding: 0 12px 2px;
   white-space: nowrap;
+}
+.panel-header__close {
+  padding: 0 12px 2px;
+  white-space: nowrap;
+  margin-left: auto;
 }
 .panel-header__action--on {
   border-color: currentColor;
 }
-.panel-header__close {
-  margin-left: auto;
-}
 .panel-header__input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 4px 8px;
+  min-height: 36px;
+  padding: 0 10px;
   font: inherit;
   font-size: var(--ap-control-size);
   color: inherit;
   border: 1px solid var(--ap-border);
   border-radius: var(--ap-radius);
-  background: var(--ap-bg);
+  background: var(--ap-field, var(--ap-bg));
 }
 .panel-header__sort {
   appearance: auto;
-  padding: 4px;
+  min-height: 36px;
+  padding: 0 8px;
   font: inherit;
   font-size: var(--ap-control-size);
   border: 1px solid var(--ap-border);

@@ -58,7 +58,9 @@ export async function importSelected(options, candidate, input) {
     const folder = toFolderName(name).localName;
     const owner = library?.repo.findFolderByRelPath(folder)?.artist_id;
     if (owner && owner !== artistId) throw folderConflict(folder, owner);
-    artistId ??= repo.createArtist({ selected: true });
+    const createdArtist = !artistId;
+    artistId ??= repo.createArtist();
+    if (createdArtist) repo.applyImportSelection(artistId);
     if (assign) transfer(assign, artistId, name);
     const result = writeBinding(repo, { ...candidate, artistId, origin: 'manual' });
     initializeStandardName(repo, artistId);

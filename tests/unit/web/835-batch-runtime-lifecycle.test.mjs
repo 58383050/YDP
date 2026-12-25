@@ -32,7 +32,7 @@ function manyCandidates(count) {
 }
 
 function render(t, { targets = [], importCandidate, rows = candidates() } = {}) {
-  const options = loadSfc('artist-panel/SearchCandidates.vue', { tokens });
+  const options = loadSfc('artist-panel/SearchCandidates.vue', { tokens, SourceButtons: { name: 'SourceButtons', render: (h) => h('div') } });
   const { vm } = renderSfc(options, {
     result: { outcome: 'ok', candidates: rows },
     targets,

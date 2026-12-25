@@ -217,10 +217,12 @@ export default {
   background: transparent;
 }
 .artist-row--exception {
-  background: var(--ap-exception-bg);
+  background: color-mix(in srgb, var(--ap-exception-bg) 42%, transparent);
+  box-shadow: inset 3px 0 0 rgba(217, 48, 37, 0.55);
 }
 .artist-row--scanning {
-  background: var(--ap-scanning-bg);
+  background: color-mix(in srgb, var(--ap-scanning-bg) 42%, transparent);
+  box-shadow: inset 3px 0 0 rgba(26, 115, 232, 0.45);
 }
 /* seq 511：中性焦点语义的轻薄轮廓（currentColor＝行文字色，不用红/蓝表达故障/扫描）。 */
 .artist-row--solo {

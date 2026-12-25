@@ -5,6 +5,19 @@ import { withTransaction } from '../db.js';
 const ADVANCE_ACK_SQL = `INSERT INTO artist_new_site_ack (artist_id, ack_released_at) VALUES (?, ?)
   ON CONFLICT(artist_id) DO UPDATE SET ack_released_at = MAX(artist_new_site_ack.ack_released_at, excluded.ack_released_at)`;
 
+// 与 released-facts.js#listReleased 保持唯一同一口径：仅统计由新站首次引入的新作品（老站已发布过的重复作品不计入）。
+const FIRST_NEW_SITE_WHERE = `w.initial_site = 1
+  AND w.release_state IN ('released', 'partial_released')
+  AND w.released_at IS NOT NULL
+  AND w.released_at > COALESCE(a.ack_released_at, 0)
+  AND NOT EXISTS (
+    SELECT 1 FROM crawl_work prior
+     WHERE prior.work_id = w.work_id
+       AND prior.artist_id = w.artist_id
+       AND prior.release_state IN ('released', 'partial_released')
+       AND (prior.round_id < w.round_id OR (prior.round_id = w.round_id AND prior.id < w.id))
+  )`;
+
 export function advanceArtistNewSiteAck(db, artistId, releasedAt) {
   if (!Number.isInteger(artistId) || artistId <= 0 || !Number.isFinite(releasedAt)) return;
   db.prepare(ADVANCE_ACK_SQL).run(artistId, Math.trunc(releasedAt));
@@ -37,10 +50,7 @@ export function createNewSiteAck(db) {
          FROM crawl_work w
          LEFT JOIN artist_new_site_ack a ON a.artist_id = w.artist_id
         WHERE w.artist_id IN (${marks})
-          AND w.initial_site = 1
-          AND w.release_state IN ('released', 'partial_released')
-          AND w.released_at IS NOT NULL
-          AND w.released_at > COALESCE(a.ack_released_at, 0)`,
+          AND ${FIRST_NEW_SITE_WHERE}`,
       ...artistIds,
     );
     return row?.max_at ?? null;
@@ -57,7 +67,7 @@ export function createNewSiteAck(db) {
   return { ackMap, latestUnreadReleasedAt, advanceAck };
 }
 
-// 画师面板单次聚合读面（走部分索引 idx_crawl_work_new_site / idx_crawl_work_new_site_pending，零 N+1）。
+// 画师面板单次聚合读面（走部分索引 idx_crawl_work_new_site / idx_crawl_work_owner，零 N+1）。
 export function createArtistNewSiteRead(db) {
   const summaryRows = db.prepare(
     `SELECT w.artist_id AS artistId,
@@ -66,10 +76,7 @@ export function createArtistNewSiteRead(db) {
             GROUP_CONCAT(DISTINCT w.source) AS sourcesCsv
        FROM crawl_work w
        LEFT JOIN artist_new_site_ack a ON a.artist_id = w.artist_id
-      WHERE w.initial_site = 1
-        AND w.release_state IN ('released', 'partial_released')
-        AND w.released_at IS NOT NULL
-        AND w.released_at > COALESCE(a.ack_released_at, 0)
+      WHERE ${FIRST_NEW_SITE_WHERE}
       GROUP BY w.artist_id`,
   ).all();
 

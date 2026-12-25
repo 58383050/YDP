@@ -132,17 +132,18 @@ export function createWaterfallRepository({ db, released, libraryRepo, priority,
   // 可用文件就如实返回 relPath=null（远端取图）——不回退同作品其他页、也不回退旧版。
   // 空串与 null 同指单页卡（请求边界传空值不得被当成另一页，方案观察 O-15），归一在入口一处完成。
   // versions 行键名即 failure.js#samePage 的入参契约（page_key／content_key 直取，消费方不二次映射）。
-  function previewFacts(workId, pageKey = null, { admitted = false } = {}) {
+  function previewFacts(workId, pageKey = null, { admitted = false, checkOnly = false } = {}) {
     const releasedArtist = admitted
       ? artistOfAdmittedWork(workId)
       : listReleased().find((row) => row.workId === workId)?.artistId;
     if (releasedArtist == null) return null;
     const key = pageKey == null || pageKey === '' ? null : String(pageKey);
+    const versionRows = versionRowsOf(workId);
+    const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
+    if (checkOnly) return pageVersions.length > 0;
     const sources = sourcesOf(workId);
     const { artistId } = ownershipOf({ workId, artistId:releasedArtist }, sources);
     const files = libraryRepo.listFiles(artistId);
-    const versionRows = versionRowsOf(workId);
-    const pageVersions = versionRows.filter((v) => (key === null ? v.pageKey == null : v.pageKey === key));
     if (pageVersions.length === 0) return null; // 该页不属于此作品的已发布页集合：页身份不存在，不猜页
     const selection = selectCardFile(files, pageIndexOf(key), pageVersions);
     const projectedVersions = pageVersions.map((v) => {

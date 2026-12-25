@@ -106,7 +106,7 @@ test('821 a queued catalog can prepare during the interval after the last ready 
 
 test('819/821 every first-party source uses the fastest interval in its specified range', () => {
   const expected = {
-    TWITTER: 3000, DEVIANTART: 3000, WEIBO: 2000, TUMBLR: 2000, BILIBILI: 1500,
+    TWITTER: 3000, DEVIANTART: 3000, WEIBO: 2000, TUMBLR: 2000, BILIBILI: 3000,
     BLUESKY: 1500, SKEB: 1500, MISSKEY: 1500, PAWOO: 1500, ARTSTATION: 1500,
     NEWGROUNDS: 1500, LOFTER: 1500,
   };

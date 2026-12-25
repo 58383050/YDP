@@ -8,6 +8,7 @@ test('3 461 已核实主页只打开对应地址，不写身份、不切范围�
     const repo = env.identityRepo;
     const artistId = env.seed.artist();
     const url = 'https://www.pixiv.net/users/9001';
+    const artworksUrl = 'https://www.pixiv.net/users/9001/artworks';
     const { account } = writeBinding(repo, {
       artistId, platform: 'P', accountUid: '9001', displayName: '作者',
       evidence: [{ kind: 'homepage_link', url }],
@@ -20,7 +21,7 @@ test('3 461 已核实主页只打开对应地址，不写身份、不切范围�
     await page.goto(env.baseUrl);
     await page.getByTestId('panel-toggle').click();
     const button = page.getByTestId('account-button-' + account.id);
-    await expect(button).toHaveAttribute('href', url);
+    await expect(button).toHaveAttribute('href', artworksUrl);
     const snapshot = () => ({
       accounts: repo.listAllAccounts(), artists: repo.listArtists(), selected: repo.listSelection(),
       candidates: repo.listArtistCandidates(artistId), tasks: env.crawlRepo.listAllTasks(),
@@ -35,9 +36,9 @@ test('3 461 已核实主页只打开对应地址，不写身份、不切范围�
     const opened = context.waitForEvent('page');
     await button.click();
     const profile = await opened;
-    await expect(profile).toHaveURL(url);
+    await expect(profile).toHaveURL(artworksUrl);
     await profile.close();
-    expect(visits.filter(value => value === url)).toHaveLength(1);
+    expect(visits.filter(value => value === artworksUrl)).toHaveLength(1);
     expect(writes).toEqual([]);
     expect(snapshot()).toEqual(before);
     expect(new URL(page.url()).origin).toBe(env.baseUrl);

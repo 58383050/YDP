@@ -94,6 +94,8 @@ export function createCoverCache({ dataDir }) {
       binRenamed = true;
       fs.renameSync(tmpMeta, metaPath);
       entries.set(id, meta);
+      const stat = fs.statSync(binPath);
+      return { revision: stat.size + '-' + stat.mtimeMs };
     } catch (err) {
       safeUnlink(tmpBin);
       safeUnlink(tmpMeta);
@@ -125,7 +127,12 @@ export function createCoverCache({ dataDir }) {
         return null;
       }
       entries.set(id, meta);
-      return { bytes, contentType: meta.contentType || 'image/webp', revision: stat.size + '-' + stat.mtimeMs };
+      return {
+        bytes,
+        contentType: meta.contentType || 'image/webp',
+        revision: stat.size + '-' + stat.mtimeMs,
+        artistId: meta.artistId,
+      };
     } catch {
       if (reads.get(id) === pending) entries.delete(id);
       return null;

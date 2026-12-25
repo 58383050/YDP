@@ -20,11 +20,15 @@ export function legacyBackup(file) {
     historicalSchema(db, 31);
     db.prepare('ATTACH DATABASE ? AS current_backup').run(file);
     db.exec('BEGIN; PRAGMA defer_foreign_keys = ON;');
+    const sourceTables = new Set(
+      db.prepare("SELECT name FROM current_backup.sqlite_master WHERE type='table'").all().map((r) => r.name),
+    );
     const tables = db.prepare("SELECT name FROM main.sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").all();
     for (const { name } of tables) {
+      db.exec(`DELETE FROM main."${name}"`);
+      if (!sourceTables.has(name)) continue;
       const columns = db.prepare('PRAGMA main.table_info(' + name + ')').all().map(c => '"' + c.name + '"').join(',');
-      db.exec(`DELETE FROM main."${name}";
-        INSERT INTO main."${name}" (${columns}) SELECT ${columns} FROM current_backup."${name}"`);
+      db.exec(`INSERT INTO main."${name}" (${columns}) SELECT ${columns} FROM current_backup."${name}"`);
     }
     db.exec(`CREATE TABLE _backup_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       INSERT INTO main._backup_meta SELECT * FROM current_backup._backup_meta;

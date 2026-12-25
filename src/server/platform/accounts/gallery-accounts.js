@@ -7,9 +7,9 @@ import { extractGallery } from '../gallery-process.js';
 import { defaultsToDirect } from '../../../shared/site-egress.js';
 
 async function checkSession(query) {
-  let state = 'unknown';
-  for await (const result of extractGallery({ ...query, verify: true })) state = result.loginState;
-  return state;
+  let detail = { loginState: 'unknown' };
+  for await (const result of extractGallery({ ...query, verify: true })) detail = result;
+  return detail;
 }
 
 function twitterUserId(auth) {
@@ -118,11 +118,23 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       : process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897';
     const sealed = repo.loadCredential(id);
     let loginState;
+    let detail = null;
     try {
       const auth = JSON.parse(decryptCredential(key, sealed));
-      loginState = await probe({ platform, auth, proxy });
-    } catch {
+      const probed = await probe({ platform, auth, proxy });
+      if (typeof probed === 'string') {
+        loginState = probed;
+      } else {
+        loginState = probed?.loginState ?? 'unknown';
+        detail = probed;
+      }
+    } catch (error) {
       loginState = 'unknown';
+      detail = { reason: error?.outcome ?? error?.code ?? 'probe_error' };
+    }
+    if (loginState === 'unknown' && (detail?.reason || detail?.httpStatus)) {
+      const statusPart = detail.httpStatus ? ` status=${detail.httpStatus}` : '';
+      console.warn(`gallery account verify unknown platform=${platform} id=${id} reason=${detail.reason ?? 'unknown'}${statusPart}`);
     }
     if (!record(id, sealed.iv, loginState)) throw conflict('gallery_account_changed');
     return { loginState };

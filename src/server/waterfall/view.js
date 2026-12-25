@@ -56,22 +56,23 @@ export function createWaterfallView({ projectView, repository, siteOriginOf, ord
   // 身份、不静默新建）；缺省＝GET 首次加载，新建文档。anchorWorkId：后台更新/重启恢复的锚点
   //（seq 650/651 服务端事实）——有锚点时按锚点归属页切首屏，页码与画面同源出自同一 head()
   //（F1 整改：不在返回处覆写页码）。
-  function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null, newSiteOnly = false } = {}) {
+  function buildView({ strict, anchorWorkId, viewId = null, artistId = null, societyId = null, newSiteOnly = false, page = null } = {}) {
     const activeNewSite = newSiteOnly === true && societyId == null;
     const scopedArtists = activeNewSite
       ? (Number.isInteger(artistId) && artistId > 0 ? [artistId] : selectedArtistIds())
       : [];
     const newSiteWatermark = activeNewSite ? (latestNewSiteWatermarkOf?.(scopedArtists) ?? null) : null;
-    const freeze = cards => freezeView(cards, anchorWorkId, viewId, { newSiteOnly: activeNewSite, newSiteWatermark });
+    const freeze = cards => freezeView(cards, anchorWorkId, viewId, { newSiteOnly: activeNewSite, newSiteWatermark, page });
     const args = [strict ?? null, artistId, societyId, activeNewSite, newSiteWatermark];
     return projectView ? projectView(args).then(freeze) : freeze(sortedCards(...args));
   }
 
-  function freezeView(cards, anchorWorkId, viewId, { newSiteOnly = false, newSiteWatermark = null } = {}) {
+  function freezeView(cards, anchorWorkId, viewId, { newSiteOnly = false, newSiteWatermark = null, page = null } = {}) {
     const starts = pageStarts(cards);
     const anchor = store.anchorByCurrent(cards, anchorWorkId, starts);
+    const initialPage = anchor?.page ?? (Number.isInteger(page) && page >= 1 ? Math.min(page, starts.length) : 1);
     // 过滤模式只作用于本次排序，不存在实例级模式槽；是否重排不是本视图的事实（轮级归 runner）。
-    const result = store.freeze(cards, anchor?.page ?? 1, { viewId, starts, newSiteOnly, newSiteWatermark });
+    const result = store.freeze(cards, initialPage, { viewId, starts, newSiteOnly, newSiteWatermark });
     return result && { ...result, anchor };
   }
 

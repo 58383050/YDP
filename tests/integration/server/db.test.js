@@ -77,8 +77,6 @@ const EXPECTED_TABLES = [
   'platform_account',
   'platform_credential',
   'port_account',
-  // B04（013_port_observation）：端口观测表（M3；唯一写者 crawl/repository.js）
-  'port_observation',
   // B05 M5 019_rescan_origin：重扫执行轮次（origin_round_id 归属，runner 恢复用）
   'rescan_execution_round',
   'rescan_queue',

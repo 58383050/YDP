@@ -142,6 +142,8 @@ for (const split of [true,false]) {
       : await f.post('/api/identify',{createArtist:true,yTag:'meion'});
     assert.equal(result.status,200,JSON.stringify(result.body));
     const owner = f.repo.listAccountsByPlatformUid('Y','34')[0].artist_id;
+    f.repo.setSelection(f.group, true);
+    f.repo.setSelection(owner, true);
     const dest = 'meion/old/'+image;
     assert.deepEqual(files(f.root),[dest]);
     assert.deepEqual(files(f.packages),['meion/old/'+pkg]);

@@ -6,6 +6,7 @@ import { requireArtist } from './account-guard.js';
 import { autoAssociate, createArtistFromIdentification } from './binding.js';
 import { importSelected, isCircleCredit } from './link-import.js';
 import { resolveIdentifyInput } from './input-resolve.js';
+import { enrichCandidateAccounts, resolveCandidateDisplayName } from './profile-preview.js';
 
 async function identify(repo, input = {}, deps = {}) {
   const resolved = await resolveIdentifyInput(input, { ...deps, repo });
@@ -19,7 +20,7 @@ async function identify(repo, input = {}, deps = {}) {
   }
   const selection = input.selection;
   const selected = !selection ? candidates[0] : candidates.find(c => c.platform === selection.platform
-    && c.displayName === selection.tag && (!selection.uid || c.accountUid === selection.uid));
+    && (selection.uid ? c.accountUid === selection.uid : c.displayName === selection.tag));
   if (!selected || (selection && !selected.accountUid)) return { outcome: 'uncertain', candidates: [] };
   const explicit = selection && selected.rank !== undefined;
   if (createArtist === true && isCircleCredit(selected, repo)) {
@@ -96,6 +97,16 @@ export function createIdentifyRoutes({ repo, baseUrl = '', clientFor, fetchGet, 
       async handler({ body }) {
         const result = await identify(repo, body ?? {}, { baseUrl, clientFor, fetchGet, db, library, assignOwner });
         for (const bound of result.candidates) {
+          if (!bound.accounts && bound.accountUid && !bound.account?.societyId) {
+            const accounts = enrichCandidateAccounts(repo, bound, clientFor);
+            if (accounts?.length) {
+              bound.accounts = accounts;
+              if (!bound.account) {
+                const resolvedName = resolveCandidateDisplayName(repo, bound, accounts);
+                if (resolvedName) bound.displayName = resolvedName;
+              }
+            }
+          }
           if (bound.account && !bound.skipped && !bound.account.societyId) {
             discoverArtist?.(bound.account.artist_id);
           }

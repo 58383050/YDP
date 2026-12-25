@@ -62,7 +62,8 @@ function lease(query) {
     python, process.env.R275_GALLERY_CONFIG, query.platform, query.headers ?? null,
   ])).digest('hex');
   for (const session of sessions) {
-    if (!session.expiry || session.child.exitCode !== null) continue;
+    const alive = session.child.exitCode === null && session.child.signalCode == null && !session.child.killed;
+    if (!session.expiry || !alive) continue;
     if (session.key !== key) continue;
     if (session.retireAt <= Date.now()) {
       retire(session);
@@ -86,7 +87,7 @@ function retire(session) {
 }
 
 export async function* extractGallery(query, route) {
-  const { recorder, port } = route ?? {};
+  const { recorder, port, signal } = route ?? {};
   let token;
   function finishRequest(response) {
     if (token == null) return;
@@ -98,13 +99,15 @@ export async function* extractGallery(query, route) {
   let session;
   let completed = false;
   let expired = false;
-  const timeoutMs = query.transport ? query.timeoutMs : catalogIdleTimeout;
+  const timeoutMs = query.transport ? (query.timeoutMs ?? catalogIdleTimeout) : catalogIdleTimeout;
   let timer;
   const onTimeout = () => {
     expired = true;
     coordinator.close();
     session?.child.kill();
   };
+  if (signal?.aborted) throw Object.assign(Error('gallery_incomplete'), { outcome: 'timeout' });
+  signal?.addEventListener('abort', onTimeout, { once: true });
   const resetTimer = () => {
     if (expired) return;
     clearTimeout(timer);
@@ -166,6 +169,7 @@ export async function* extractGallery(query, route) {
       throw Object.assign(new Error('gallery_incomplete'), { outcome: outcome ?? 'read_failed' });
     }
   } finally {
+    signal?.removeEventListener('abort', onTimeout);
     finishRequest(null);
     coordinator.close();
     clearTimeout(timer);
@@ -176,7 +180,8 @@ export async function* extractGallery(query, route) {
 async function releaseWorker(session, reusable) {
   const { child, closed } = session;
   const remaining = session.retireAt - Date.now();
-  if (reusable && remaining > 0 && sessions.has(session) && child.exitCode === null) {
+  const alive = child.exitCode === null && child.signalCode == null && !child.killed;
+  if (reusable && remaining > 0 && sessions.has(session) && alive) {
     // [选择] 仅空闲会话按归还顺序淘汰，活跃请求不消耗空闲预算。
     const idle = [...sessions].filter(item => item.expiry);
     if (idle.length >= idleCapacity) retire(idle[0]);
@@ -186,7 +191,7 @@ async function releaseWorker(session, reusable) {
     for (const handle of [child, child.stdin, child.stdout]) handle.unref();
   } else {
     sessions.delete(session);
-    if (child.exitCode === null) child.kill();
+    if (alive) child.kill();
     await closed;
   }
 }

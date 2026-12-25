@@ -203,8 +203,12 @@ export async function discoverPendingIdentities(options) {
   }
 }
 
+const DEFAULT_MAX_RETRIES = 4;
+const WAIT_ABORT = Symbol('waitAbort');
+
 async function discover(options, releases) {
   const { identityRepo, libraryRepo, searchYandeImages, indexed, artistId, readLocalImage, publish } = options;
+  const maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
   const directQueue = createSiteQueue(1, identityRepo.listSelection);
   const prioritize = rows => selectedFirst(rows, row => row.id, identityRepo.listSelection());
   const profiles = await prepareProfiles(options);
@@ -270,9 +274,15 @@ async function discover(options, releases) {
       if (!isCurrent()) return;
       const { read, readArtistLinks, folderPosts, verifyPixivAccount, readPixivLink,
         findYande, findDanbooru, readYandeImage, waitForRetry } = requests(batchCount, isCurrent, id);
-      if (!directOnly && options.splitLocal && await options.splitLocal(id, read, isCurrent)) {
-        artist.works = await localWorks(libraryRepo.listFiles(id), { pending: identityRepo.listArtistCandidates(id) });
-        if (!isCurrent()) return;
+      if (!directOnly && options.splitLocal) {
+        try {
+          if (await options.splitLocal(id, read, isCurrent)) {
+            artist.works = await localWorks(libraryRepo.listFiles(id), { pending: identityRepo.listArtistCandidates(id) });
+            if (!isCurrent()) return;
+          }
+        } catch (err) {
+          console.warn(`startup identity splitLocal skipped artist=${id}:`, err?.message ?? err);
+        }
       }
       const { works } = artist;
       profiles?.match(artist);
@@ -362,8 +372,12 @@ async function discover(options, releases) {
       if (changed || ready) publish({ kind: 'identity' });
       if (!directOnly) console.log(`startup identity full attempt=${attempt} position=${index + 1}/${pending.length} artist=${id} changed=${changed} retry=${Boolean(result.retry || linkRetry)}`);
       if (directOnly) console.log(`startup identity position=${index + 1}/${pending.length} artist=${id} phase=${pixivOnly ? 'P' : 'review'} changed=${changed} retry=${Boolean(result.retry)}`);
-      if (!directOnly && (result.retry || linkRetry)) {
-        await waitForRetry(attempt);
+      if (!directOnly && (result.retry || linkRetry) && attempt < maxRetries) {
+        try {
+          await waitForRetry(attempt);
+        } catch (err) {
+          throw { [WAIT_ABORT]: true, cause: err };
+        }
         return true;
       }
       if (complete && profiles) artist.checked = true;
@@ -383,7 +397,14 @@ async function discover(options, releases) {
     for (const [index, artist] of pending.entries()) {
       if (index && index % 4 === 0) await new Promise(setImmediate);
       // Attach rejection handling before yielding, without serializing site requests.
-      jobs.push(start(artist, index).then(() => null, reason => ({ reason })));
+      jobs.push(start(artist, index).then(
+        () => null,
+        (reason) => {
+          if (reason?.[WAIT_ABORT]) return { reason: reason.cause };
+          console.warn(`startup identity artist skipped artist=${artist.id}:`, reason?.message ?? reason);
+          return null;
+        },
+      ));
     }
     const failed = (await Promise.all(jobs)).find(Boolean);
     if (failed) throw failed.reason;

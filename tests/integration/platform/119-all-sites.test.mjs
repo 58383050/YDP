@@ -23,11 +23,18 @@ test('119 full binding menu, distinct badges and folder election independent of 
   const panel = () => listArtistPanel(repo, { otherSourceKeys: () => ['S','K','SKY','SKETCH'] });
   const sites = panel().bindingSources;
   assert.deepEqual(sites.slice(0, 15), ['P','Y','D',...firstPartySources]);
+  const secondary = new Set(['Y', 'D', 'S']);
+  let expectedPlatform = null;
   for (const platform of sites.toReversed()) {
     writeBinding(repo, { artistId, platform, accountUid: '31', displayName: `${platform} artist` });
-    assert.equal(archiveArtistName(repo, artistId), `${platform === 'P' ? 'Y' : platform} artist`);
+    if (!expectedPlatform || (secondary.has(platform) && (!secondary.has(expectedPlatform) || ['Y', 'D', 'S'].indexOf(platform) < ['Y', 'D', 'S'].indexOf(expectedPlatform)))
+      || (!secondary.has(expectedPlatform) && !secondary.has(platform))) {
+      expectedPlatform = platform;
+    }
+    assert.equal(archiveArtistName(repo, artistId), `${expectedPlatform} artist`);
     const row = panel().artists[0];
-    assert.equal(row.folderSource, platform === 'P' ? 'Y' : row.accounts.at(-1).badge);
+    const expectedBadge = row.accounts.find(a => a.platform === expectedPlatform).badge;
+    assert.equal(row.folderSource, expectedBadge);
   }
   assert.equal(panel().artists[0].accounts.length, sites.length);
   const badges = panel().artists[0].accounts.map(account => account.badge);
@@ -40,12 +47,12 @@ test('119 full binding menu, distinct badges and folder election independent of 
   assert.deepEqual(priority.orderFor('tag'), ['Y','D','P',...firstPartySources]);
 });
 
-test('1030 gallery names keep non-artist text and use legal folder segment', () => {
+test('1030 unified site names use legal folder segment and keep legacy parse compat', () => {
   const plan = (source, galleryName) => downloadPlanOf({ source, galleryName, sourcePid: '42',
     artistName: 'A:B', url: 'https://cdn.test/file.jpg' });
-  assert.equal(plan('TUMBLR', ['tumblr_', '_42_01.jpg']).targetRelPath, 'A_B/tumblr_A_B_42_01.jpg');
+  assert.equal(plan('TUMBLR', ['tumblr_', '_42_01.jpg']).targetRelPath, 'A_B/tumblr 42 p0 A_B.jpg');
   assert.equal(plan('Y', ['yandere_42_hash.jpg']).targetRelPath, 'A_B/yande.re 42 A_B.jpg');
-  assert.equal(plan('P').targetRelPath, 'A_B/42_p0.jpg');
+  assert.equal(plan('P').targetRelPath, 'A_B/42 p0 A_B.jpg');
   for (const [name, source] of [['42_p2.jpg','P'], ['yandere_42_hash.jpg','Y'], ['danbooru_42_hash.png','D']]) {
     assert.equal(parseFileIdentity(name).source, source);
     assert.equal(replaceArtistName(name, { standardName: 'new' }), null);

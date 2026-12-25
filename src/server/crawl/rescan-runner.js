@@ -22,6 +22,9 @@ export function createRescanRunner({
 }) {
   const queuedPerPort = QUEUED_PER_PORT;
   const maxNoSite = 3;
+  const postCatalogPerPort = 8;
+  const maxPostCatalogCap = 48;
+  const maxPostCatalogFor = (ports) => Math.min(maxPostCatalogCap, Math.max(postCatalogPerPort, ports * postCatalogPerPort));
   const claimPageSize = 24;
   // @state-holder crawl-rescan-runner — bounded in-flight rescan slots, active task tokens, per-sweep retry guard, and site-block wake state.
   const activeEntries = new Map();
@@ -60,10 +63,18 @@ export function createRescanRunner({
     return count;
   }
 
+  function postCatalogCountForSite(site) {
+    let count = 0;
+    for (const job of activeEntries.values()) {
+      if (job.postCatalog.has(site)) count += 1;
+    }
+    return count;
+  }
+
   function noSiteCount() {
     let count = 0;
     for (const job of activeEntries.values()) {
-      if (job.sites.size === 0) count += 1;
+      if (job.sites.size === 0 && job.postCatalog.size === 0) count += 1;
     }
     return count;
   }
@@ -77,7 +88,11 @@ export function createRescanRunner({
     } else {
       const incActive = slots.incrementalActiveForSite(site);
       const resActive = rescanCountForSite(site);
-      if (incActive + resActive >= ports * queuedPerPort || slots.hasIncrementalBacklog(site)) {
+      if (
+        incActive + resActive >= ports * queuedPerPort ||
+        postCatalogCountForSite(site) >= maxPostCatalogFor(ports) ||
+        slots.hasIncrementalBacklog(site)
+      ) {
         state = 'deferred';
       } else {
         state = 'available';
@@ -133,6 +148,7 @@ export function createRescanRunner({
       const token = activeTaskTokens.get(task.id);
       if (token) {
         token.stale = true;
+        token.abort.abort();
         activeTaskTokens.delete(task.id);
         changed = true;
       }
@@ -141,6 +157,7 @@ export function createRescanRunner({
       const job = activeEntries.get(row.id);
       if (job) {
         job.token.stale = true;
+        job.token.abort.abort();
         activeEntries.delete(row.id);
         activeArtists.delete(job.artistId);
         changed = true;
@@ -167,7 +184,10 @@ export function createRescanRunner({
       const accounts = plan?.accounts ?? accountsOf(entry.artist_id);
       const siteDone = (site) => {
         if (token.stale) return;
-        if (job.sites.delete(site)) notifyCapacityFreed();
+        if (job.sites.delete(site)) {
+          job.postCatalog.add(site);
+          notifyCapacityFreed();
+        }
       };
       await executeTask(
         running,
@@ -178,6 +198,7 @@ export function createRescanRunner({
         plan?.deferred,
         undefined,
         () => token.stale,
+        token.abort.signal,
       );
       if (token.stale) return 'stale';
       const settled = repository.getTask(task.id);
@@ -200,9 +221,9 @@ export function createRescanRunner({
   }
 
   async function runEntry(entry, plan) {
-    const token = { stale: false };
+    const token = { stale: false, abort: new AbortController() };
     const sites = new Set(plan?.groups?.keys() ?? []);
-    const job = { artistId: entry.artist_id, sites, token };
+    const job = { artistId: entry.artist_id, sites, postCatalog: new Set(), token };
     activeEntries.set(entry.id, job);
     activeArtists.add(entry.artist_id);
     try {
@@ -223,6 +244,7 @@ export function createRescanRunner({
           break;
         }
         job.sites = new Set(currentPlan?.groups?.keys() ?? []);
+        job.postCatalog = new Set();
         currentPlan = currentPlan ? { ...currentPlan, pendingTask: null } : null;
         repository.updateRescan(entry.id, { status: 'running', now: clock() });
       }

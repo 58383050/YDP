@@ -211,17 +211,23 @@ export function createAttributionFacts({ db, attributionRepo = createAttribution
   return { pLinkStateOf, factsOfCard, societyPidsOf, societyWorksOfArtist, archiveFolderOfCard };
 }
 
-// 552 跨平台展示优先级（判定②）：P>Y>D 独立排序；清单外平台不进入优先判定。
-const PLATFORM_PRIORITY = Object.freeze(['p', 'y', 'd']);
-const priorityOf = (platform) => PLATFORM_PRIORITY.indexOf(platform);
+const DEFAULT_PLATFORM_ORDER = Object.freeze([
+  'p', 'y', 'd',
+  'twitter', 'bluesky', 'skeb', 'misskey', 'pawoo', 'artstation',
+  'deviantart', 'tumblr', 'newgrounds', 'bilibili', 'weibo', 'lofter',
+  'g', 'r34',
+]);
 
 // 552 主来源判定（判定①+②唯一实现）：输入＝repository 读回的持久来源事实投影
 //（sourceWorkId/platform/uploadedAt，uploadedAt＝来源侧原始上传时间，不以本地入库时间代替）。
 // ①同平台重复相同原图→主来源＝uploadedAt 较早者（只认来源侧 uploadedAt，写入顺序不作依据）；
-// ②跨平台 P>Y>D 独立排序；③返回＝主来源标识＋保留关联标识集合（其余来源保留，选择非删除）。
+// ②跨平台按通用来源顺序（默认 P>Y>D→一手站→图站，也可传入外部优先序）排序；
+// ③返回＝主来源标识＋保留关联标识集合（其余来源保留，选择非删除）。
 // 同平台组内有条目缺 uploadedAt 且不止一条时主来源不判定（不猜测），全部关联保留。
-export function resolveMainSource(facts) {
+export function resolveMainSource(facts, order = null) {
   if (facts.length === 0) return { main: null, mainPlatform: null, associated: [] };
+  const effectiveOrder = (order ?? DEFAULT_PLATFORM_ORDER).map((source) => String(source).toLowerCase());
+  const priorityOf = (platform) => effectiveOrder.indexOf(String(platform ?? '').toLowerCase());
   const ranked = [...facts].sort((a, b) => {
     const pa = priorityOf(a.platform);
     const pb = priorityOf(b.platform);

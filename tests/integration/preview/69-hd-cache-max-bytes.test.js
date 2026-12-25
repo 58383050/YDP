@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { openDatabase } from '../../../src/server/db.js';
 import { createPreviewCache } from '../../../src/server/preview/cache.js';
 import {

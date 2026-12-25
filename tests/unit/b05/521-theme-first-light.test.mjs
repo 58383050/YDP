@@ -29,7 +29,7 @@ test('521 首次无偏好＝亮色；已有深色记录启动恢复深色', asyn
 
 test('521 启动回读在创建根实例之前完成，且只经既有 waterfall_theme 键', () => {
   const main = fs.readFileSync(path.join(ROOT, 'src/web/main.js'), 'utf8');
-  const readAt = main.indexOf('const theme = await loadTheme()');
+  const readAt = main.indexOf('loadTheme()');
   const mountAt = main.indexOf('vuetify: createVuetify(theme)');
   assert.notEqual(readAt, -1, '启动必须回读主题');
   assert.notEqual(mountAt, -1, '根实例必须消费回读结果');

@@ -120,14 +120,14 @@ test('821 Y display 429 stops original, schedules Retry-After and cools the phys
   for (let i=0;i<2;i++) assert.equal(await ports.run('Y', route => route.port),18101);
 });
 
-test('212 Y timeout deprioritizes the affected route while healthy capacity remains', async t => {
+test('212 timeout keeps normal fair rotation without penalizing the route', async t => {
   const { ports } = setup(t);
   ports.add({source:'Y',port:18101});
   t.mock.timers.enable({apis:['Date','setTimeout'], now:100});
   await ports.run('Y', () => { t.mock.timers.tick(20000); return {outcome:'timeout'}; }, {onlyPort:18100});
   assert.equal(await ports.run('Y', route => route.port),18101);
   t.mock.timers.tick(800);
-  assert.equal(await ports.run('Y', route => route.port),18101);
+  assert.equal(await ports.run('Y', route => route.port),18100);
 });
 
 test('219 shared physical counters are attributable to source and timed cover phase', t => {
@@ -140,8 +140,8 @@ test('219 shared physical counters are attributable to source and timed cover ph
   recorder.done(token,{status:200});
   const rows = observer.portsView().other.filter(row => row.port===7897);
   assert.equal(rows.reduce((sum,row)=>sum+row.window.ok,0),1);
-  const detail = JSON.parse(db.prepare('SELECT detail_json FROM port_observation').get().detail_json);
-  assert.deepEqual([detail.source, detail.phase, detail.variant, detail.elapsedMs],['TWITTER','original','thumb',31]);
+  const event = rows.flatMap(row => row.events ?? [])[0];
+  assert.deepEqual([event.source, event.phase, event.variant, event.elapsedMs],['TWITTER','original','thumb',31]);
 });
 
 test('821 a free cooling lane wakes waiters even when every healthy lane stays full', async t => {
@@ -197,10 +197,10 @@ test('219 P 原图实际发起才落一条 image 观测，不能归到 Ajax', as
       return httpGet(url, { ...options, egress: { ...options.egress, kind: 'direct' } });
     },
   });
-  assert.deepEqual(repository.listPortObservations({ limit: null }), []);
+  assert.deepEqual(observer.portsView().pixiv[0].events, []);
   const result = await transfer({ source: 'P', url: 'https://i.pximg.net/img-original/219_p0.png' });
   agent.assertNoPendingInterceptors();
   assert.equal(result.bytes.toString(), 'bytes');
-  assert.deepEqual(repository.listPortObservations({ limit: null }).map(({ port, outcome, detail }) =>
-    [port, detail.source, detail.kind, detail.category, outcome]), [[7911, 'P', 'image', 'original', 'ok']]);
+  assert.deepEqual(observer.portsView().pixiv[0].events.map(({ source, reqKind, category, outcome }) =>
+    [source, reqKind, category, outcome]), [['P', 'image', 'original', 'ok']]);
 });

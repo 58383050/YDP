@@ -12,6 +12,9 @@ import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 
 const UNAVAILABLE = Object.freeze({ outcome: 'uncertain', candidates: Object.freeze([]), retry: true });
 const CANCELLED = Object.freeze({ ok: false, outcome: 'cancelled' });
+const YANDE_IMAGE_TIMEOUT_MS = 45_000;
+const YANDE_IMAGE_IDLE_TIMEOUT_MS = 15_000;
+const MAX_YANDE_IMAGE_RETRIES = 2;
 
 // [选择] 同一出口只重读一次线路故障。限流、授权和持续失败仍交给整轮退避。
 async function readYande(request, isCurrent) {
@@ -30,8 +33,10 @@ function createYandeImageSearch(libraryRepo, searchSources, matches) {
   };
 }
 
-function onSite(clientFor, source, request, category) {
-  return clientFor.runSite ? clientFor.runSite(source, request, category) : request(auxiliaryEgressOf(source === 'D' ? 'D' : 'Y'));
+function onSite(clientFor, source, request, category, options) {
+  return clientFor.runSite
+    ? clientFor.runSite(source, request, category, undefined, options)
+    : request(auxiliaryEgressOf(source === 'D' ? 'D' : 'Y'));
 }
 
 export function profileRequester(clientFor, fetchGet = galleryGet) {
@@ -60,6 +65,7 @@ export function discoverPendingArtists({
   const matches = new Map();
   const reported = new Set();
   const retryAfter = new Map();
+  const yandeImageFailures = new Map();
   function shouldRetry(source, result, outcome) {
     const key = source + ':' + outcome;
     if (outcome !== 'ok' && !reported.has(key)) {
@@ -209,15 +215,33 @@ export function discoverPendingArtists({
   }
 
   async function readYandeImage(fileUrl) {
-    if (pausedSources.has('Y')) return { bytes: null, retry: true };
     const url = fileUrl.startsWith('//') ? `https:${fileUrl}` : fileUrl;
-    const res = await onSite(clientFor, 'Y', egress => fetchGet(url, { timeoutMs: 15000, binary: true, egress }), 'cover');
+    if ((yandeImageFailures.get(url) ?? 0) > MAX_YANDE_IMAGE_RETRIES) return { bytes: null, retry: false };
+    if (pausedSources.has('Y')) return { bytes: null, retry: true };
+    const res = await onSite(
+      clientFor,
+      'Y',
+      egress => fetchGet(url, {
+        timeoutMs: YANDE_IMAGE_TIMEOUT_MS,
+        idleTimeoutMs: YANDE_IMAGE_IDLE_TIMEOUT_MS,
+        binary: true,
+        egress,
+      }),
+      'identity',
+      { tierOf: () => 'identity', phase: 'yande-image' },
+    );
     // The decoded pixels are the evidence; a CDN redirect is not a wrong endpoint.
     const outcome = outcomeFromResponse(res, { verifyEndpoint: false });
-    return {
-      bytes: outcome === 'ok' ? res.body : null,
-      retry: shouldRetry('Y', { retryAfter: res.headers.retryAfter }, outcome),
-    };
+    if (outcome === 'ok') {
+      yandeImageFailures.delete(url);
+      return { bytes: res.body, retry: false };
+    }
+    const retryable = shouldRetry('Y', { retryAfter: res.headers.retryAfter }, outcome);
+    if (!retryable) return { bytes: null, retry: false };
+    if (outcome === 'no_eligible_port' || pausedSources.has('Y')) return { bytes: null, retry: true };
+    const failures = (yandeImageFailures.get(url) ?? 0) + 1;
+    yandeImageFailures.set(url, failures);
+    return { bytes: null, retry: failures <= MAX_YANDE_IMAGE_RETRIES };
   }
 
   async function waitForRetry(attempt, site) {

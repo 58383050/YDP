@@ -10,7 +10,7 @@ import { pruneBackups } from '../../../src/server/backup/retention.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { requestRestore } from '../../../src/server/backup/restore.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
 import {
   MANAGED_BACKUP_KEEP_DAILY,

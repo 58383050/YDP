@@ -4,7 +4,7 @@ import { createPortRun } from '../../../src/server/crawl/port-run.js';
 import { buildPortView } from '../../../src/server/crawl/port-observer-query.js';
 
 test('221 incremental views preserve history, late completion, expired window and cross-port switches', () => {
-  const run = createPortRun({ latestObservationPerPort: () => new Map(), latestNodeRefPerPort: () => new Map() }, 1);
+  const run = createPortRun(1);
   const rows = [];
   function append(port, ts, outcome, chainId, source = 'G') {
     const id = rows.length + 1;

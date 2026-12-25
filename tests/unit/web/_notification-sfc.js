@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import Vue from 'vue/dist/vue.common.js';
 import { scrollVisibility } from '../../../src/web/shell/scroll-visibility.js';
-import { candidateProfile } from '../../../src/shared/artist-profile.js';
+import { candidateProfile, pixivArtworksUrl } from '../../../src/shared/artist-profile.js';
 
 const SRC = new URL('../../../src/web/', import.meta.url);
 
@@ -20,7 +20,7 @@ function compile(template) {
 }
 
 export function loadSfc(relPath, deps = {}) {
-  deps = { scrollVisibility, candidateProfile, ...deps };
+  deps = { scrollVisibility, candidateProfile, pixivArtworksUrl, getShell: () => ({ topbarHidden: false }), ...deps };
   const text = readWeb(relPath);
   const scriptAt = text.indexOf('<script>');
   const template = text
@@ -29,6 +29,7 @@ export function loadSfc(relPath, deps = {}) {
   const script = text
     .slice(scriptAt + '<script>'.length, text.indexOf('</script>'))
     .replace(/^import\s[\s\S]*?;\s*$/gm, '')
+    .replace(/^export\s+(?=function|const|let|var)/gm, '')
     .replace('export default', 'return');
   const options = Function(...Object.keys(deps), script)(...Object.values(deps));
   const { render, staticRenderFns } = compile(template.trim());

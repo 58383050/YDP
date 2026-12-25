@@ -30,7 +30,7 @@ const uiState = Vue.observable({
   // 激活页不在此存：seq 276 规定每次重开激活页归位端口监控，DashboardPage 以本地 data 承载
   // （组件卸载即销毁＝重开自然归位），无需会话态第二份表示。
   // seq 274：四内页各自独立滚动位置记忆（切走保存、切回恢复；互不串用；重启清空）。
-  dashboardScroll: { ports: 0, tasks: 0, results: 0, runtime: 0 },
+  dashboardScroll: {},
   // seq 273/223/231：端口卡展开记忆（跨内页保留；上限两张，第三张自动收起最早展开者——
   // 单一实现在 togglePortExpanded）。元素按展开先后排列（逐出取最早＝数组首）。
   portExpanded: [],
@@ -284,7 +284,7 @@ export function getReviewFilter() {
 // 值＝该页真实滚动位置：单栏页为数字（NaN 归 0）；任务页两栏各自滚动，存 { left, right }，
 // 仍是同一份会话记忆，不另建第二套滚动状态。
 export function setDashboardScroll(tab, value) {
-  if (!(tab in uiState.dashboardScroll)) return;
+  if (typeof tab !== 'string' || !tab) return;
   if (value != null && typeof value === 'object') {
     uiState.dashboardScroll[tab] = value;
     return;

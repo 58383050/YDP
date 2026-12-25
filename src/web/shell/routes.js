@@ -20,10 +20,6 @@ export function parseHash(hash) {
   // B09 第三段（seq 524/525）：杂图反查结果页＝精确形态 #/misc-search，批次由页面内发起，
   // 不把批次号写进 hash（不为未定的深链写猜测形态）。
   if (h === '/misc-search') return { page: 'misc-search' };
-  // B04 M4 §5.4：任务深链唯一精确形态（499 纪律：尾随路径/查询尾/非数字一律回 home，
-  // 不猜测、不做 decode、无 URIError 路径）。消费链＝App.vue → TasksPage 左栏选中 → TaskDetail 右栏。
-  const task = /^\/dashboard\/task\/(\d+)$/.exec(h);
-  if (task) return { page: 'dashboard', view: 'task', taskId: Number(task[1]) };
   const item = /^\/review\/(\d+)$/.exec(h);
   if (item) return { page: 'review', itemId: Number(item[1]) };
   const issue = /^\/review\/\?issue=([^&]+)$/.exec(h);
@@ -41,11 +37,6 @@ export function parseHash(hash) {
 // 既有失败反馈如实提示，不假跳转、不预置成功态。
 const TARGETS = {
   review: (id) => (id ? `#/review/?issue=${encodeURIComponent(id)}` : '#/review'),
-  // B04 M4 §5.4：B03 RowStatus.vue 的 openTarget('task', task.id) 由此从 null 变为可达
-  // （B03 账目 seq 123/1008 待依赖闭合）；id 为 S04 任务数值 id，不用 encodeURIComponent。
-  // G-CAND-128：F13 的 B04「抓取失败」卡 target 指向同一任务（notifications/cards.js），
-  // 行内错误文字经 notification-targets 的 'crawl-failure' 入口打开同一 hash。
-  task: (id) => id == null ? null : `#/dashboard/task/${id}`,
   // B08 M2 通知点击去向：按审核记录 id 定位（seq 1103）；登录失效进账号管理面板（G16）。
   'review-item': (id) => `#/review/${id}`,
   'platform-login': () => `#${ACCOUNT_SETTINGS}`,

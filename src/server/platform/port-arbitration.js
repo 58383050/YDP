@@ -1,5 +1,5 @@
-// preview 是瀑布流可见封面。仲裁仅影响未启动请求，同档保留入队顺序。
-export const TIERS = Object.freeze(['detail', 'prefetch', 'preview', 'download', 'background']);
+// preview 是瀑布流可见封面，identity 低于常规后台抓取。仲裁仅影响未启动请求，同档保留入队顺序。
+export const TIERS = Object.freeze(['detail', 'prefetch', 'preview', 'download', 'background', 'identity']);
 
 export function rankOf(tier = 'background') {
   return TIERS.indexOf(tier);

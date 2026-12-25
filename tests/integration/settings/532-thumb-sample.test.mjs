@@ -13,7 +13,7 @@ import { createCoverCache } from '../../../src/server/cover/cache.js';
 import { createCoverGenerator } from '../../../src/server/cover/generator.js';
 import { createCoverScheduler, fetchCoverBlob } from '../../../src/web/waterfall/cover-api.js';
 import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
+import { createUiPrefRoutes as createTaskRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { listenFree } from '../_listen.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');

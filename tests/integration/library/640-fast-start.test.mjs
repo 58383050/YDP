@@ -165,12 +165,12 @@ test('640 desktop serves writes, events and paged covers while quick_check is pe
   const write = (route, body, method = 'POST') => fetch(new URL(route, url), {
     method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
-  const pref = 'api/ui-prefs/task_split_ratio';
-  const saved = await write(pref, { value: 0.37 }, 'PUT');
+  const pref = 'api/ui-prefs/waterfall_columns';
+  const saved = await write(pref, { value: 5 }, 'PUT');
   assert.equal(saved.status, 200);
   assert.equal(health.status, 'ok');
   assert.deepEqual(await get('api/platform/connection'), { connected: true });
-  assert.equal(Number((await get(pref)).value), 0.37);
+  assert.equal(Number((await get(pref)).value), 5);
   assert.ok(Array.isArray((await get('api/notifications')).cards));
   assert.ok(Array.isArray((await get('api/download/panel')).running));
   context.diagnostic('连接画师事件流');
@@ -260,28 +260,15 @@ test('640 failed desktop quick_check takes business routes offline on the same p
   assert.equal((await fetch(new URL('api/cover/purge-artist', url), { method: 'POST' })).status, 404);
 });
 
-test('640 history restart does not interrupt or replace live requests', async context => {
-  const dataDir = temporaryDir(context);
-  const db = openDatabase(path.join(dataDir, 'history.db'));
-  migrate(db);
-  const repo = createCrawlRepository(db);
-  const pending = { port: 7911, ts: 1, kind: 'request', outcome: 'pending', nodeRef: 'old', detail: { collectionId: 'old' } };
-  repo.appendPortObservation(pending);
-  const boundary = repo.observationBoundary();
-  const prior = Promise.withResolvers();
-  const run = createPortRun(repo, 2, prior.promise);
-  const current = { ...pending, ts: 2, nodeRef: 'new', detail: { collectionId: 'new' } };
-  const id = repo.appendPortObservation(current);
-  run.append(id, current);
-  assert.equal(repo.interruptPendingRequests(boundary), 1);
-  assert.equal(repo.getPortObservation(id).outcome, 'pending');
-  const latest = repo.latestObservationPerPort(boundary);
-  assert.equal(latest.get(7911).id, boundary);
-  prior.resolve({ latest, lastNodes: repo.latestNodeRefPerPort({ boundary }) });
-  await prior.promise;
-  assert.equal(run.latest.get(7911).id, id);
+test('640 in-memory port run tracks pending and live updates cleanly', () => {
+  const run = createPortRun(2);
+  const current = { port: 7911, ts: 2, kind: 'request', outcome: 'pending', nodeRef: 'new', detail: { collectionId: 'new' } };
+  run.append(1, current);
+  assert.equal(run.pending.has(1), true);
   assert.equal(run.lastNodes.get(7911), 'new');
-  db.close();
+  run.complete(1, { outcome: 'ok', status: 200, detail: { elapsedMs: 12 } });
+  assert.equal(run.pending.has(1), false);
+  assert.equal(run.latest.get(7911).outcome, 'ok');
 });
 
 test('640 startup registration yields between batches and publishes once after all artists', async () => {

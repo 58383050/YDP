@@ -102,6 +102,8 @@ export async function startM3Env({ panelDeps = () => ({}), extraRoutes = () => [
     review, // 工作台用例经真实服务面断言（不直写库）
     attributionRepo,
     async close() {
+      stream.close();
+      server.closeAllConnections?.();
       await new Promise((resolve) => server.close(resolve));
       db.close();
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });

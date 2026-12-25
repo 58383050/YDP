@@ -128,6 +128,7 @@ export function createPixivClient({ origin = PIXIV_ORIGIN, headers, gallery, req
           pageCount: b.pageCount,
           sourceWorkId: String(b.userId ?? ''),
           artistName: String(b.userName ?? ''),
+          ...(b.illustType !== undefined ? { illustType: b.illustType } : {}),
           ...(Array.isArray(tags) ? { tags: tags.map(t => t.tag).filter(Boolean) } : {}),
           ...(typed.length ? { tagTypes: Object.fromEntries(typed.map(t => [t.tag, t.type])) } : {}),
         },

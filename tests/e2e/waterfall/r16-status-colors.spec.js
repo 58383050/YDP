@@ -85,6 +85,7 @@ const mainTest = test.extend({ failedDownload });
 async function failedDownload({}, use) {
   const fixture = await startWaterfallEnv();
   let child;
+  let baseUrl;
   try {
     const { artistId, workIds } = await seedWaterfall(fixture, { count: 3 });
     const workId = workIds[2];
@@ -108,7 +109,7 @@ async function failedDownload({}, use) {
     const reserve = http.createServer();
     const port = await listenFree(reserve);
     await new Promise((resolve) => reserve.close(resolve));
-    const baseUrl = `http://127.0.0.1:${port}`;
+    baseUrl = `http://127.0.0.1:${port}`;
     child = spawn(process.execPath, ['src/server/main.js'], {
       cwd: root,
       env: {
@@ -131,8 +132,12 @@ async function failedDownload({}, use) {
   } finally {
     if (child?.pid && child.exitCode === null && child.signalCode === null) {
       const exited = once(child, 'exit');
-      child.kill();
+      if (baseUrl) await fetch(`${baseUrl}/api/exit`, { method: 'POST' }).catch(() => {});
+      const timer = setTimeout(() => {
+        if (child.exitCode === null && child.signalCode === null) child.kill();
+      }, 3000);
       await exited;
+      clearTimeout(timer);
     }
     await fixture.close();
   }

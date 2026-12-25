@@ -6,14 +6,22 @@ import assert from 'node:assert/strict';
 import { loadSfc, renderSfc, byTestId, textOf } from '../web/_notification-sfc.js';
 import { bindingFailureMessage } from '../../../src/web/artist-panel/binding-error.js';
 
-const tokens = { colors: { light: { border: '#000', background: '#fff' } }, layout: { radiusPx: 4 } };
+const tokens = {
+  colors: { light: { border: '#000', background: '#fff' } },
+  layout: { radiusPx: 4 },
+  rowState: { newArtistAccentLight: '#2e7d32', newArtistAccentDark: '#66bb6a', newArtistBadgeBgLight: '#e8f5e9', newArtistBadgeBgDark: '#1b3a24' },
+};
 const candidates = [
   { candidateId: 11, platform: 'Y', accountUid: '501', displayName: 'first', evidence: [], queued: undefined },
   { candidateId: 22, platform: 'Y', accountUid: '502', displayName: 'second', evidence: [], queued: undefined },
 ];
 
 function component(result) {
-  const options = loadSfc('artist-panel/SearchCandidates.vue', { tokens, bindingFailureMessage });
+  const options = loadSfc('artist-panel/SearchCandidates.vue', {
+    tokens,
+    bindingFailureMessage,
+    SourceButtons: { name: 'SourceButtons', render: (h) => h('div') },
+  });
   const base = options.data;
   options.data = function () {
     return { ...base.call(this), expanded: {}, busy: false, error: '', targetId: null };

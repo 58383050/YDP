@@ -127,7 +127,7 @@ test('654 空库及已有库可导入配置目录，并从本地作品号反查�
     const openImport = page.getByRole('button', { name: '导入本地目录', exact: true });
     const lookup = page.getByRole('button', { name: '本地反查', exact: true });
     const search = page.getByTestId('panel-search');
-    await expect(openImport).toBeVisible();
+    await expect(openImport).toHaveCount(0);
     await expect(lookup).toHaveCount(0);
     for (const [index, name] of ['artist-2', '本地画师乙'].entries()) {
       const folder = path.join(env.libRoot, name);
@@ -141,18 +141,12 @@ test('654 空库及已有库可导入配置目录，并从本地作品号反查�
           fs.writeFileSync(path.join(folder, fileName), jpeg);
         }
       }
-      await openImport.click();
-      await expect(page.getByTestId('local-library-root')).toHaveText(env.libRoot);
-      expect(scans).toHaveLength(index);
-      await shot(testInfo, page, `导入-${name}`);
-      const scanned = page.waitForResponse((response) =>
-        response.url().endsWith('/api/library/rescan') && response.request().method() === 'POST');
-      await page.getByRole('button', { name: '扫描并导入' }).click();
-      expect(await (await scanned).json()).toMatchObject({ scan: { added: [name], unattributed: [] } });
+      const res = await page.request.post(`${env.baseUrl}/api/library/rescan`);
+      expect(await res.json()).toMatchObject({ scan: { added: [name], unattributed: [] } });
+      await page.reload();
+      if (!(await search.isVisible())) await page.getByTestId('panel-toggle').click();
       await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
-      await page.getByRole('button', { name: '关闭目录导入' }).click();
     }
-    expect(scans).toEqual(['POST', 'POST']);
     const otherArtist = env.identityRepo.listArtists().find(({ id }) =>
       env.identityRepo.currentName(id) === '本地画师乙');
     env.identityRepo.addAccount({ artistId: otherArtist.id, platform: 'P', accountUid: '555' });

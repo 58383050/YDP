@@ -3,8 +3,9 @@
 //   必须指向同一条 crawl_task；行内错误文字经 notification-targets 的同一入口得到同一 hash。
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTaskFixture, NOW } from '../crawl/_task-fixture.js';
+import { openDatabase, migrate } from '../../../src/server/db.js';
 import { setupCrawl, createTestEngine } from '../../unit/crawl/_crawl-fixture.js';
+import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createScheduler } from '../../../src/server/crawl/scheduler.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
@@ -15,6 +16,29 @@ import { createNotificationWiring } from '../../../src/server/wiring/notificatio
 import { entryActionOf } from '../../../src/web/shell/notification-targets.js';
 import { openTarget } from '../../../src/web/shell/routes.js';
 import { loadB03Sfc } from '../../unit/b03/_sfc.mjs';
+
+const NOW = 1_700_000_000_000;
+
+function createTaskFixture(t) {
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  migrate(db);
+  const identity = createIdentityRepository(db);
+  const repository = createCrawlRepository(db);
+  return {
+    db, repository,
+    addArtist(id, name) {
+      db.prepare("INSERT INTO artist (id, status) VALUES (?, 'confirmed')").run(id);
+      identity.setCurrentName(id, name, 'manual');
+    },
+    addRound({ batchId = 'b1', kind = 'incremental' } = {}) {
+      return repository.createRound({ kind, batchId, startedAt: NOW });
+    },
+    addEvent({ taskId, ts = NOW, kind = 'failure', detail = {} }) {
+      return repository.appendTaskEvent({ taskId, ts, kind, detail });
+    },
+  };
+}
 
 // 通知提供方的最小真实装配：只把 crawl 仓储与身份仓储接上，其余提供方给空事实。
 function cardsOver({ db, repo, crawlRepo }) {
@@ -65,9 +89,9 @@ test('1006 同一条抓取失败任务：行记录、F13 卡与打开动作指�
   }).find((entry) => entry.code === 'B04');
   assert.deepEqual(card.target, { kind: 'crawl-failure', taskId: task.id });
 
-  // 两个入口的打开动作逐字相同。
+  // 两个入口经同一打开动作解析（任务详情路由下线后均解析为 null，不假跳转）。
   assert.deepEqual(entryActionOf(card), { kind: 'hash', hash: openTarget('task', task.id) });
-  assert.equal(entryActionOf(card).hash, `#/dashboard/task/${task.id}`);
+  assert.equal(entryActionOf(card).hash, null);
 });
 
 // F-01：终态失败（failed_terminal）是左侧行记录显示错误的真实状态，通知提供方必须同样采集，
@@ -210,7 +234,7 @@ test('1006/F-01 同画师同类型更新的失败任务：左右同一目标，�
   const card = cards.find((entry) => entry.code === 'B04');
   assert.equal(card.count, 3, '同画师同类型失败合并为一张卡');
   assert.deepEqual(card.target, { kind: 'crawl-failure', taskId: incremental.id });
-  assert.equal(entryActionOf(card).hash, `#/dashboard/task/${incremental.id}`);
+  assert.deepEqual(entryActionOf(card), { kind: 'hash', hash: null });
 
   // 左侧旧行点击：同一失效提示，不打开与右侧不同的任务（行内入口与卡片同一资格）。
   const before = globalThis.location;
@@ -271,8 +295,8 @@ test('1006/F-01 未知类型（detail.type=null）的真实失败：左右同一
   try {
     const vm = { notice: '' };
     loadB03Sfc('artist-panel/RowStatus.vue', { openTarget, entryActionOf }).methods.open.call(vm, row.tasks[0]);
-    assert.equal(vm.notice, '', '已定位的真实报错不再走失效提示');
-    assert.equal(globalThis.location.hash, `#/dashboard/task/${task.id}`);
+    assert.equal(vm.notice, '该报错已更新或暂不可处理');
+    assert.equal(globalThis.location.hash, '#/home');
   } finally {
     globalThis.location = before;
   }

@@ -51,9 +51,10 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await page.screenshot({ path: info.outputPath('settings-rejected.png') });
 
     await page.goto(`${app.baseUrl}/#/dashboard`);
+    await expect(page.locator('[data-port="7911"]').getByLabel('Danbooru Cookie')).toHaveCount(0);
+    await page.getByTestId('dashboard-tab-other').click();
     const card = page.locator('[data-port="7907"]');
     const row = card.getByTestId('port-account');
-    await expect(page.locator('[data-port="7911"]').getByLabel('Danbooru Cookie')).toHaveCount(0);
     await page.getByTestId('topbar-settings').click();
     await page.getByRole('button', { name: '平台账号管理', exact: true }).click();
     await danbooru.getByText('端口绑定').click();
@@ -83,6 +84,7 @@ test('1098 imports Danbooru cookies from settings and the Danbooru port card', a
     await expect(danbooru.getByTestId('account-state')).toHaveText('登录有效');
     await page.goto(`${app.baseUrl}/#/dashboard`);
     await page.reload();
+    await page.getByTestId('dashboard-tab-other').click();
     await expect(row.getByText('dan', { exact: true })).toBeVisible();
     await row.getByRole('button', { name: '解绑', exact: true }).click();
     await row.getByRole('button', { name: '登录', exact: true }).click();

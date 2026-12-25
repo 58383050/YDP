@@ -71,7 +71,10 @@ for (const [source, uid, home, post, data] of sites) {
     assert.ok(file.endsWith(` ${toFolderName('A:B').localName}.png`));
     assert.deepEqual(parseFileIdentity(file),{source,sourcePid,pageIndex:null});
     const pack = file.replace(/\.png$/,'.mpkg');
-    assert.equal(replaceArtistName(pack,{oldNames:['A:B'],standardName:'New'}),`${source}_${sourcePid} New.mpkg`);
+    const [basePid, num] = sourcePid.split('!');
+    const renamedPack = `${source.toLowerCase()} ${basePid} p${Number(num) - 1} New.mpkg`;
+    assert.equal(replaceArtistName(pack,{oldNames:['A:B'],standardName:'New'}),renamedPack);
+    assert.deepEqual(parseFileIdentity(renamedPack),{source,sourcePid,pageIndex:null});
     const lookup = createArtistRenameLookup({clientFor,observations:new Map()});
     const author = await lookup.resolveNames({source,workId:sourcePid});
     assert.deepEqual(author.names,[{source,name:uid}]);

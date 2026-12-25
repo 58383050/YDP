@@ -86,20 +86,33 @@ export function createPublishing({ repository, gates, rounds, isImportPending, a
   }
 
   // 入流与关轮：可结算轮统一兑现相似度回执（637/638），导入期间同样暂停。
-  function settle() {
+  function settle({ workIds = null, artistIds = null } = {}) {
     whenAllowed(() => {
       const settleContext = {};
+      if (workIds && typeof repository.listPublishableRoundsForWorks === 'function') {
+        const byRound = new Map();
+        for (const row of repository.listPublishableRoundsForWorks(workIds)) {
+          if (!byRound.has(row.id)) byRound.set(row.id, []);
+          byRound.get(row.id).push(row.artist_id);
+        }
+        for (const [roundId, roundArtists] of byRound) {
+          stage('save', () => gates.applySimilarity(roundId, settleContext, { artistIds: roundArtists }));
+          stage('save', () => rounds.closeIfIdle(roundId));
+        }
+        return;
+      }
+      const scope = artistIds ? { artistIds } : undefined;
       for (const round of repository.listPublishableRounds()) {
-        stage('save', () => gates.applySimilarity(round.id, settleContext));
+        stage('save', () => gates.applySimilarity(round.id, settleContext, scope));
         stage('save', () => rounds.closeIfIdle(round.id));
       }
     });
   }
 
-  // 任务收尾：该画师完成即发布（GM-138 不等同轮其他画师），随后兑现可结算轮。
+  // 任务收尾：该画师完成即发布（GM-138 不等同轮其他画师），随后兑现该画师可结算轮。
   function afterTask(task) {
     publishArtist(task.round_id, task.artist_id);
-    settle();
+    settle({ artistIds: [task.artist_id] });
   }
 
   // 启动补发：上一进程已完成但未发布的画师候选，逐轮逐画师经同一资格入口兑现。

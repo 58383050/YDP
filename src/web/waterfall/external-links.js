@@ -3,7 +3,7 @@
 //   siteOrigin      ＝卡片来源行的 siteOrigin（服务端由 source_adapter.target_domain 出料）——
 //                     标签列表页与平台作品页的站点事实；
 //   contentBacklink ＝该行 origin_url（内容回链，Y/D 常指 Pixiv，也可能为空）——只喂「原站链接」。
-import { candidateProfile } from '../../shared/artist-profile.js';
+import { candidateProfile, pixivArtworksUrl } from '../../shared/artist-profile.js';
 import { galleryBooruOrigin, galleryBooruUrl } from '../../shared/gallery-booru.js';
 import { displaySourceRow } from './source-display.js';
 
@@ -59,7 +59,7 @@ export function artistProfiles(accounts, source) {
     if (account.platform !== source || account.health?.state === 'disabled' || !account.displayName) return [];
     if (seen.has(account.displayName)) return [];
     seen.add(account.displayName);
-    const href = candidateProfile(account) ?? account.homepageUrl;
+    const href = pixivArtworksUrl(candidateProfile(account) ?? account.homepageUrl);
     return href ? [{ name: account.displayName, href, title: account.displayName + ' 的主页' }] : [];
   });
 }

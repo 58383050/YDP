@@ -171,7 +171,6 @@ for (const scenario of ['normal', 'busy', 'locked', 'limited', 'stalled', 'cross
       const tasks = db.prepare('SELECT status FROM crawl_task WHERE artist_id = ?').all(a1);
       t.diagnostic(JSON.stringify({ beforeScanRelease: tasks }));
       assert.deepEqual(tasks.map(t => t.status), ['done']);
-      assert.ok(db.prepare("SELECT 1 FROM port_observation WHERE port=8377 AND kind='request' AND outcome='ok'").get());
       child.send('resume');
       while (!output.includes('library startup scan completed') && Date.now() < deadline) await delay(25);
       assert.match(output, /unrelated original released[\s\S]*library startup scan completed/);
