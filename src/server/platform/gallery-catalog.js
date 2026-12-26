@@ -90,11 +90,11 @@ export function createGalleryCatalog(extract, source, origin, galleryAccounts, p
       if (firstParty) return await firstPartyCatalog(source, target, extract, proxy, galleryAccounts, egress);
       const attempt = auth => readCatalog(target, { platform: source, url, proxy, ...(sample && { range: '1' }), ...(auth && { auth }) },
         egress);
-      if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : await attempt();
+      if (galleryBooruOrigin(source)) return galleryAccounts ? await galleryAccounts.run(source, proxy, attempt, egress?.accountUid, egress) : await attempt();
       const cookie = (source === 'D' || source === 'Y') && egress?.port && portCredentials?.(egress.port, source)?.cookies;
       return await attempt(cookie && { cookie, domain: new URL(origin).hostname });
     } catch (error) {
-      return { ok: false, outcome: error.outcome ?? 'read_failed', ...(error.retryAfter && { retryAfter: error.retryAfter }) };
+      return { ok: false, outcome: error.outcome ?? 'read_failed', ...(error.status && { status: error.status }), ...(error.retryAfter && { retryAfter: error.retryAfter }) };
     }
   }
 

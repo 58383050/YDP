@@ -53,8 +53,13 @@ export function createNodeFailover({
 
   const unsubscribe = cooldown.onExpire(({ scopes, entries, at }) => {
     if (disposed || signal?.aborted || !scopes.has(scope) || waitingPorts.size === 0) return;
-    const readyPorts = [...waitingPorts.keys()];
-    waitingPorts.clear();
+    const readyPorts = [];
+    for (const [port, until] of waitingPorts) {
+      if (until > at) continue;
+      waitingPorts.delete(port);
+      readyPorts.push(port);
+    }
+    if (!readyPorts.length) return;
     onNodeRecovered?.({ scope, ports: readyPorts, expired: entries.filter((e) => e.scope === scope), at });
   });
 

@@ -18,6 +18,8 @@ const TRANSPORT_FAULT_OUTCOMES = new Set(['network_error', 'connection', 'timeou
 
 function isTransportFault(result) {
   if (!result || result.ok === true) return false;
+  if (['ETIMEDOUT', 'ECONNRESET', 'ECONNREFUSED', 'EPIPE', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT']
+    .includes(result.code ?? result.cause?.code)) return true;
   if (TRANSPORT_FAULT_OUTCOMES.has(result.outcome) || TRANSPORT_FAULT_OUTCOMES.has(result.errorKind)) return true;
   if (result.status === 502 || result.status === 503 || result.status === 504) return true;
   return Number.isInteger(result.proxyConnectStatus) && result.proxyConnectStatus >= 500;
@@ -40,7 +42,8 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
   // @state-holder site-route-health — per-site port usage, cooldown and slow-response deadlines.
   const routes = new Map();
   let turn = 0;
-  const binding = db.prepare(`SELECT a.account_uid FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
+  const binding = db.prepare(`SELECT a.account_uid, a.status, g.login_state FROM site_port p JOIN platform_account a ON a.id=p.gallery_account_id
+    JOIN gallery_account_health g ON g.account_id=a.id
     WHERE p.source=? AND p.port=?`);
   function routeState(source, port) {
     const key = sitePortKey(source, port);
@@ -88,7 +91,10 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
     let next = Infinity;
     const now = Date.now();
     const grants = [];
-    const candidates = usable(source);
+    const candidates = usable(source).filter(port => {
+      const account = binding.get(source, port);
+      return !account || (account.status === 'active' && account.login_state !== 'lapsed');
+    });
     const tiers = Map.groupBy(pending, job => rankOf(job.options.tier));
     for (const job of [...tiers.keys()].sort((left, right) => left - right).flatMap(rank => tiers.get(rank))) {
       const ports = job.options.onlyPort == null ? candidates : candidates.filter(port => port === job.options.onlyPort);
@@ -289,8 +295,23 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
       const accountUid = savedUid(source, port);
       const route = port === 0 ? { kind: 'direct' } : { kind: 'port', port };
       if (options?.signal) route.signal = options.signal;
-      const result = await request(accountUid ? { ...route, accountUid } : route);
+      const lane = lanes.get(port);
+      const exitKey = lane?.ip ?? null;
+      const current = () => lane === lanes.get(port) && exitKey === (lane?.ip ?? null);
+      let result;
+      let thrown;
+      try {
+        result = await request(accountUid ? { ...route, accountUid } : route);
+      } catch (error) {
+        if (!isTransportFault(error)) throw error;
+        thrown = result = error;
+      }
+      if (!current() || options.signal?.aborted) {
+        if (thrown) throw thrown;
+        return result;
+      }
       if (result?.outcome === 'http_429' || result?.status === 429) {
+        state.consecutiveFaults = 0;
         const at = Date.now();
         const delay = retryDelayFor429(result.retryAfter ?? result.headers?.retryAfter, at);
         const until = Math.max(state.cooldown, at + delay);
@@ -317,21 +338,31 @@ export function createSitePorts({ db, credentials, wake, qualify, pool, launch, 
         }
         Promise.resolve()
           .then(async () => {
-            const recovered = recoverListener ? await recoverListener(port) : false;
-            if (shouldFailover && !recovered) {
-              await onTransportFault({
+            const recovered = recoverListener && await recoverListener(port);
+            if (!current()) return;
+            if (recovered) {
+              state.consecutiveFaults = 0;
+              state.cooldown = 0;
+              signal(source);
+            } else if (shouldFailover) {
+              const change = await onTransportFault({
                 source,
                 port,
-                exitKey: lanes.get(port)?.ip ?? null,
+                exitKey,
                 outcome: result?.outcome ?? result?.errorKind ?? 'network_error',
                 status: result?.status ?? 0,
               });
+              if (current() && change?.waitMs > 0) {
+                state.cooldown = Math.max(state.cooldown, Date.now() + change.waitMs);
+                signal(source);
+              }
             }
           })
           .catch(error => console.error('site-ports transport fault handling failed', error?.message ?? error));
       } else {
         state.consecutiveFaults = 0;
       }
+      if (thrown) throw thrown;
       return result;
     } finally {
       state.busy--;

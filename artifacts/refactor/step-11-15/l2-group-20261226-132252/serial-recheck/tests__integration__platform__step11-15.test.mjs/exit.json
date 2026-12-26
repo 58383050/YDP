@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/platform/step11-15.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/platform/step11-15.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252",
+  "port": 16553,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__step11-15.test.mjs\\data",
+  "durationMs": 17914,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__step11-15.test.mjs\\test.log"
+}

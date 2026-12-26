@@ -91,14 +91,8 @@ export function createSiteNetwork({ db, config, echoUrl, publish, journal, quali
         getFailover(source)?.handleRateLimit({ port, exitKey, retryAfter, retryAfterMs, cooldownUntil }).catch(console.error);
       }
     },
-    onTransportFault: ({ source, port, exitKey }) => {
-      if (PAUSE_ONLY_FAILOVER_SOURCES.has(source) || !(port > 0)) return;
-      if (source === 'P') {
-        pixivFailover?.handleTransportFault({ port, exitKey }).catch(console.error);
-        return;
-      }
-      getFailover(source)?.handleTransportFault({ port, exitKey }).catch(console.error);
-    },
+    onTransportFault: ({ source, port, exitKey }) =>
+      getFailover(source)?.handleTransportFault({ port, exitKey }),
     onDispose: () => {
       pixivFailover?.dispose();
       for (const failover of failovers.values()) failover.dispose();

@@ -69,13 +69,9 @@ def image_options(engine):
 
 def configure(engine, query):
     scope = ('extractor', engine.category, engine.subcategory)
-    timing = {'sleep-request': 0, 'sleep-429': 60.0}
-    if engine.category == 'twitter':
-        timing['sleep-429'] = 'exp:2:0:300=30'
-    elif engine.category == 'pixiv':
-        timing['sleep-429'] = 0
-    for key, value in timing.items():
-        config.set(scope, key, value)
+    config.set(scope, 'sleep-request', 0)
+    config.set(scope, 'sleep-429', 0)
+    config.set(scope, 'retries', 0)
     if 'proxy' in query:
         config.set(scope, 'proxy-env', False)
         config.set(scope, 'proxy', query['proxy'])
@@ -83,14 +79,12 @@ def configure(engine, query):
         config.set(scope, 'proxy-env', True)
         config.set(scope, 'proxy', None)
     if query.get('verify'):
-        config.set(scope, 'timeout', 15)
-        config.set(scope, 'retries', 0)
+        config.set(scope, 'timeout', 10)
         config.set(scope, 'retries-api', 0)
         config.set(scope, 'ratelimit', 'abort')
         config.set(scope, 'limit', 1)
     else:
         config.set(scope, 'timeout', 25)
-        config.set(scope, 'retries', 0 if engine.category == 'pixiv' else 2)
     for key, value in image_options(engine).items():
         config.set(scope, key, value)
     auth = query.get('auth')
@@ -128,6 +122,10 @@ def initialize(engine, query):
         response = adapter.send(request, **options)
         print(json.dumps({'_requestStatus': response.status_code,
                           'retryAfter': response.headers.get('retry-after')}), flush=True)
+        if query.get('verify'):
+            _verify_mod.check_probe_response(query['platform'], response)
+        elif not query.get('transport') and response.status_code in (429, 502, 503, 504):
+            raise exception.HttpError(response=response)
         return response
 
     init_session = engine._init_session
@@ -305,18 +303,41 @@ def worker_error(error, query):
     elif isinstance(error, exception.HttpError) and error.status == 429:
         code, outcome = 29, 'http_429'
         retry_after = error.response.headers.get('retry-after')
-    elif '429' in message:
+    elif isinstance(error, exception.HttpError) and error.status in (401, 403, 404):
+        code, outcome = 1, f'http_{error.status}'
+    elif re.search(r'\b429\b', message):
         code, outcome = 29, 'http_429'
     elif 'Timeout' in type(error).__name__ or 'timed out' in message:
         code, outcome = 28, 'timeout'
-    elif type(error).__name__ in ('HttpError', 'ConnectionError'):
+    elif type(error).__name__ in ('HttpError', 'ConnectionError', 'ProxyError', 'SSLError'):
         code, outcome = 27, 'connection'
     else:
         code, outcome = 1, 'read_failed'
     print(json.dumps({'_workerError': {
-        'code': code, 'outcome': outcome, 'retryAfter': retry_after, 'message': message[:400],
+        'code': code, 'status': getattr(error, 'status', None), 'outcome': outcome, 'retryAfter': retry_after, 'message': type(error).__name__,
     }}), flush=True)
     print('null', flush=True)
+
+
+def watch_parent(pid):
+    import threading
+    import time
+
+    def monitor():
+        if os.name == 'nt':
+            import ctypes
+            from ctypes import wintypes
+            api = ctypes.WinDLL('kernel32')
+            api.OpenProcess.restype = wintypes.HANDLE
+            handle = api.OpenProcess(0x100000, False, pid)
+            if handle:
+                api.WaitForSingleObject(wintypes.HANDLE(handle), wintypes.DWORD(0xffffffff))
+        else:
+            while os.getppid() == pid:
+                time.sleep(1)
+        os._exit(1)
+
+    threading.Thread(target=monitor, daemon=True).start()
 
 
 def run_session_query(query):
@@ -341,30 +362,14 @@ def collect(query):
 
 
 if __name__ == '__main__':
-    query = None
-    try:
-        load_settings()
-        if '--session' in sys.argv:
-            for line in sys.stdin.buffer:
-                query = json.loads(line)
-                try:
-                    run_session_query(query)
-                except Exception as error:
-                    worker_error(error, query)
-        else:
-            query = json.loads(sys.stdin.buffer.readline())
-            collect(query)
-    except Exception as error:
-        message = str(error)
-        if query and query.get('auth') and rejected_credential(error):
-            sys.exit(30)
-        if isinstance(error, exception.HttpError) and error.status == 429:
-            print(json.dumps({'_retryAfter': error.response.headers.get('retry-after')}))
-            sys.exit(29)
-        if '429' in message:
-            sys.exit(29)
-        if 'Timeout' in type(error).__name__ or 'timed out' in message:
-            sys.exit(28)
-        if type(error).__name__ in ('HttpError', 'ConnectionError'):
-            sys.exit(27)
-        sys.exit(1)
+    if '--session' in sys.argv and len(sys.argv) > 2:
+        watch_parent(int(sys.argv[2]))
+    load_settings()
+    for line in sys.stdin.buffer:
+        query = json.loads(line)
+        try:
+            run_session_query(query)
+        except Exception as error:
+            worker_error(error, query)
+        if '--session' not in sys.argv:
+            break

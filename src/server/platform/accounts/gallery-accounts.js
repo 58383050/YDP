@@ -6,10 +6,21 @@ import { galleryFormats, galleryCredential } from './gallery-credential.js';
 import { extractGallery } from '../gallery-process.js';
 import { defaultsToDirect } from '../../../shared/site-egress.js';
 
-async function checkSession(query) {
+async function checkSession(query, route) {
   let detail = { loginState: 'unknown' };
-  for await (const result of extractGallery({ ...query, verify: true })) detail = result;
+  for await (const result of extractGallery({ ...query, verify: true }, route)) detail = result;
   return detail;
+}
+
+function probeFailure({ httpStatus: status, reason, retryAfter } = {}) {
+  let outcome = 'read_failed';
+  if (status === 429 || reason === 'http_429') outcome = 'http_429';
+  else if (status === 202 || status === 403 || reason === 'cloudfront_blocked') outcome = 'http_403';
+  else if (status >= 500) outcome = [502, 503, 504].includes(status) ? 'connection' : 'http_' + status;
+  else if (/timeout/i.test(reason)) outcome = 'timeout';
+  else if (!status && ['connection', 'ConnectionError', 'ProxyError', 'SSLError', 'HttpError'].includes(reason)) outcome = 'connection';
+  else if (reason === 'gallery_unavailable') outcome = reason;
+  return Object.assign(Error(outcome), { outcome, status, retryAfter });
 }
 
 function twitterUserId(auth) {
@@ -112,7 +123,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       AND EXISTS (SELECT 1 FROM platform_credential WHERE account_id=? AND iv=?)`).run(state, id, id, iv).changes;
   }
 
-  async function verify(id, proxy) {
+  async function verify(id, proxy, route) {
     const { platform } = read(id);
     if (proxy === undefined) proxy = defaultsToDirect(platform) ? null
       : process.env.HTTPS_PROXY || process.env.HTTP_PROXY || 'http://127.0.0.1:7897';
@@ -121,7 +132,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
     let detail = null;
     try {
       const auth = JSON.parse(decryptCredential(key, sealed));
-      const probed = await probe({ platform, auth, proxy });
+      const probed = await probe({ platform, auth, proxy }, route);
       if (typeof probed === 'string') {
         loginState = probed;
       } else {
@@ -130,29 +141,33 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
       }
     } catch (error) {
       loginState = 'unknown';
-      detail = { reason: error?.outcome ?? error?.code ?? 'probe_error' };
+      detail = { httpStatus: error?.status, retryAfter: error?.retryAfter, reason: error?.outcome ?? error?.code ?? 'probe_error' };
     }
+    if (detail?.httpStatus === 401) loginState = 'lapsed';
     if (loginState === 'unknown' && (detail?.reason || detail?.httpStatus)) {
       const statusPart = detail.httpStatus ? ` status=${detail.httpStatus}` : '';
       console.warn(`gallery account verify unknown platform=${platform} id=${id} reason=${detail.reason ?? 'unknown'}${statusPart}`);
     }
     if (!record(id, sealed.iv, loginState)) throw conflict('gallery_account_changed');
-    return { loginState };
+    return loginState === 'unknown' && detail ? { ...detail, loginState } : { loginState };
   }
 
-  async function run(platform, proxy, collect, accountUid = null) {
+  async function run(platform, proxy, collect, accountUid = null, route) {
     const candidates = db.prepare(`${select} WHERE a.platform=? AND a.status='active'
       AND (? IS NULL OR a.account_uid=?) ORDER BY g.last_used, a.id`).all(platform, accountUid, accountUid);
     if (!candidates.length && accountUid === null && platform !== 'R34') return collect();
-    let outcome = 'auth_invalid';
+    let failure = Object.assign(Error('auth_invalid'), { outcome: 'auth_invalid' });
     for (const { id } of candidates) {
       const current = db.prepare(`${select} WHERE a.id=? AND a.status='active'`).get(id);
       if (!current || current.loginState === 'lapsed') continue;
       db.prepare(`UPDATE gallery_account_health SET last_used=(SELECT max(last_used)+1 FROM gallery_account_health)
         WHERE account_id=?`).run(id);
       if (current.loginState === 'unknown') {
-        const result = await verify(id, proxy);
-        if (result.loginState === 'unknown') outcome = 'connection';
+        const result = await verify(id, proxy, route);
+        if (result.loginState === 'unknown') {
+          failure = probeFailure(result);
+          if (failure.outcome !== 'read_failed') throw failure;
+        }
         if (result.loginState !== 'valid') continue;
       }
       const ready = db.prepare(`${select} WHERE a.id=? AND a.status='active' AND g.login_state='valid'`).get(id);
@@ -165,7 +180,7 @@ export function createGalleryAccounts(db, key, probe = checkSession) {
         record(id, sealed.iv, 'lapsed');
       }
     }
-    throw Object.assign(new Error(outcome), { outcome });
+    throw failure;
   }
 
   return { formats: galleryFormats, list, portAccounts, savePortNote, save, enable, remove, verify, run };

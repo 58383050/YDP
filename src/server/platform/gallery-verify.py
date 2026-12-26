@@ -1,5 +1,4 @@
 import re
-from functools import partial
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlsplit
 
@@ -27,7 +26,7 @@ def rejected_credential(error):
 
 
 def check_probe_response(platform, response, **kwargs):
-    if response.status_code in (401, 403, 429) or response.status_code >= 500:
+    if response.status_code == 202 or response.status_code >= 400:
         raise exception.HttpError(response=response)
     if response.status_code != 200:
         return
@@ -37,8 +36,9 @@ def check_probe_response(platform, response, **kwargs):
         raise exception.AbortExtraction('Unexpected account response')
 
 
-def has_logout_control(engine):
-    response = engine.request(engine.root + '/', allow_redirects=False)
+def has_logout_control(engine, response=None):
+    if response is None:
+        response = engine.request(engine.root + '/', allow_redirects=False)
     if response.status_code != 200:
         return False
     origin = urlsplit(engine.root)
@@ -69,7 +69,7 @@ def verify_weibo(engine):
         engine.root + '/ajax/config/get_config',
         headers=headers,
         allow_redirects=False,
-        timeout=15,
+        timeout=8,
     )
     if response.status_code in (301, 302, 303, 307, 308):
         location = (response.headers.get('location') or '').lower()
@@ -90,16 +90,27 @@ def verify_weibo(engine):
     data = payload.get('data') if isinstance(payload.get('data'), dict) else {}
     if data.get('login') is False:
         return 'lapsed', 'weibo_login_false', response.status_code
-    if ok == 1 and (data.get('login') is True or data.get('uid')):
+    user = data.get('user') if isinstance(data.get('user'), dict) else {}
+    ids = (data.get('uid'), user.get('id'), user.get('idstr'))
+    if ok == 1 and (data.get('login') is True or any(re.fullmatch('[1-9][0-9]*', str(uid)) for uid in ids)):
         return 'valid', None, response.status_code
-    return 'unknown', f'weibo_ok_{ok}', response.status_code
+    if ok == 1:
+        timeline = engine.session.get(
+            engine.root + '/ajax/feed/friendstimeline', params={'count': 1},
+            headers=headers, allow_redirects=False, timeout=8)
+        if timeline.status_code != 200:
+            return 'unknown', 'timeline_unavailable', timeline.status_code
+        feed = timeline.json()
+        if isinstance(feed, dict) and feed.get('ok') == 1 and isinstance(feed.get('statuses'), list):
+            return 'valid', None, timeline.status_code
+    return 'unknown', 'weibo_unverified', response.status_code
 
 
 def verify_deviantart(engine):
     response = engine.session.get(
         engine.root + '/settings',
         allow_redirects=False,
-        timeout=15,
+        timeout=8,
     )
     if response.status_code in (301, 302, 303, 307, 308):
         location = (response.headers.get('location') or '').lower()
@@ -126,11 +137,9 @@ def verify_deviantart(engine):
         return 'unknown', 'da_unexpected_json', response.status_code
     if re.search(r'action=["\'][^"\']*(?:/_sisu/do/signin|/users/login)', body, re.I):
         return 'lapsed', 'da_login_form', response.status_code
-    if (
-        re.search(r'"(?:is)?[Ll]oggedIn"\s*:\s*true', body)
-        or 'window.__CSRF_TOKEN__' in body
-        or re.search(r'/(?:log[-_]?out|sign[-_]?out)/?["\']', body, re.I)
-    ):
+    if re.search(r'"(?:is)?[Ll]oggedIn"\s*:\s*false\b', body):
+        return 'lapsed', 'da_logged_out', response.status_code
+    if re.search(r'"(?:is)?[Ll]oggedIn"\s*:\s*true\b', body) or has_logout_control(engine, response):
         return 'valid', None, response.status_code
     return 'unknown', 'da_unverified_html', response.status_code
 
@@ -156,7 +165,6 @@ def verify_result(query, configure, initialize):
     configure(engine, query)
     try:
         initialize(engine, query)
-        engine.session.hooks['response'].append(partial(check_probe_response, platform))
         if platform in BOORU_TARGETS:
             if next(iter(engine.posts()), None) is None:
                 return {'loginState': 'unknown', 'reason': 'empty_booru_probe'}
@@ -191,8 +199,11 @@ def verify_result(query, configure, initialize):
         if rejected_credential(error):
             return {'loginState': 'lapsed', 'reason': type(error).__name__}
         status = getattr(error, 'status', None)
+        response = getattr(error, 'response', None)
+        retry = response.headers.get('retry-after') if status == 429 else None
         return {
             'loginState': 'unknown',
             'reason': type(error).__name__,
-            **({'httpStatus': status} if isinstance(status, int) else {}),
+            **({'httpStatus': status} if status else {}),
+            **({'retryAfter': retry} if retry else {}),
         }

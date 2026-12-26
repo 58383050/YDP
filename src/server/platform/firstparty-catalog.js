@@ -61,7 +61,7 @@ export function firstPartyCatalog(source, target, extract, proxy, galleryAccount
   if (!request) throw new Error('invalid_gallery_target');
   const query = { platform: source, url: request.url, proxy };
   const attempt = auth => readWorks(source, request, extract(auth ? { ...query, auth } : query, egress));
-  return galleryAccounts ? galleryAccounts.run(source, proxy, attempt, egress?.accountUid) : attempt();
+  return galleryAccounts ? galleryAccounts.run(source, proxy, attempt, egress?.accountUid, egress) : attempt();
 }
 
 async function readWorks(source, request, rows) {

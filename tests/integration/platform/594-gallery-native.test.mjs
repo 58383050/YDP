@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { extractGallery, galleryResponse } from '../../../src/server/platform/gallery-process.js';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createGalleryAccounts } from '../../../src/server/platform/accounts/gallery-accounts.js';
 import { bindingSources } from '../../../src/server/platform/artist-sites.js';
@@ -8,34 +10,28 @@ import { createPlatformAccess, createPlatformClientFactory } from '../../../src/
 import { profileRequester } from '../../../src/server/wiring/startup-identity.js';
 import { createProfileCache } from '../../../src/server/identity/profile-cache.js';
 
-test('594 real extractor timing and authenticated transport preserve response facts', () => {
-  const script = `
-import runpy
-from gallery_dl import extractor
-from unittest.mock import patch
-from requests import Response
-worker = runpy.run_path('src/server/platform/gallery-worker.py')
-for url in ['https://gelbooru.com/index.php?page=post&s=list&tags=a', 'https://rule34.xxx/index.php?page=post&s=list&tags=a', 'https://danbooru.donmai.us/posts?tags=a', 'https://www.pixiv.net/artworks/1', 'https://www.artstation.com/artist', 'https://x.com/artist/media']:
-    engine = extractor.find(url)
-    worker['configure'](engine, {})
-    assert engine.config('sleep-request') == 0, engine.category
-    engine.initialize()
-    if engine.category == 'twitter':
-        assert [engine._interval_429(n) for n in range(1,6)] == [30,60,120,240,300]
-    elif engine.category != 'pixiv': assert engine._interval_429(1) == 60
-response = Response()
-response.status_code = 429
-response.url = 'https://www.pixiv.net/ajax/illust/5/pages'
-response.headers['Retry-After'] = '92'
-response._content = b'{}'
-with patch('requests.Session.request', return_value=response) as send:
-    result = worker['request_data']({'url': response.url, 'platform':'P', 'headers':{'cookie':'PHPSESSID=fixture'}, 'timeoutMs':5000})
-    assert result['status'] == 429 and result['headers']['retry-after'] == '92'
-    assert send.call_count == 1 and send.call_args.kwargs['headers']['cookie'] == 'PHPSESSID=fixture'
-`;
-  const result = spawnSync(process.env.R275_PYTHON || 'python', ['-B', '-c', script], { encoding:'utf8', windowsHide:true });
-  assert.equal(result.status, 0, result.stderr);
-});
+test('594 real extractor and authenticated transport surface 429 once and respect cooldown',
+  { timeout: 15000 }, async t => {
+    const requests = [];
+    const server = createServer((req, res) => {
+      requests.push([new URL(req.url, 'http://localhost').pathname, req.headers.cookie]);
+      res.writeHead(429, { 'Retry-After': '92' }).end('{}');
+    });
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => { server.closeAllConnections(); server.close(); });
+    const origin = 'http://127.0.0.1:' + server.address().port;
+    const query = { platform: 'Y', url: 'moebooru:' + origin + '/post?tags=cat' };
+    const extract = () => Array.fromAsync(extractGallery(query, { signal: t.signal }));
+    await assert.rejects(extract(), { outcome: 'http_429', retryAfter: '92' });
+    await assert.rejects(extract(), error => error.outcome === 'http_429' && Number(error.retryAfter) > 0);
+    const response = await galleryResponse('P', origin + '/ajax/illust/5/pages', {
+      headers: { cookie: 'PHPSESSID=fixture' }, timeoutMs: 5000,
+    });
+    assert.equal(response.status, 429);
+    assert.equal(response.headers.get('retry-after'), '92');
+    assert.deepEqual(requests, [['/post.json', undefined], ['/ajax/illust/5/pages', 'PHPSESSID=fixture']]);
+  });
 
 function setup(context) {
   const db = openDatabase(':memory:');

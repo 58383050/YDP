@@ -193,7 +193,7 @@ async function request(url, {
         finalUrl: url,
         redirectedOffDomain: false,
         wrongEndpoint: false,
-        errorKind: err?.outcome === 'http_429' ? 'http_429'
+        errorKind: ['http_429', 'gallery_unavailable', 'read_failed', 'auth_invalid'].includes(err?.outcome) ? err.outcome
           : err?.name === 'AbortError' || err?.outcome === 'timeout' ? 'timeout' : 'connection',
         ...(/^[A-Z][A-Z_0-9]+$/.test(connectionCode ?? '') ? { connectionCode } : {}),
         ...(proxyConnectStatus === undefined ? {} : { proxyConnectStatus }),

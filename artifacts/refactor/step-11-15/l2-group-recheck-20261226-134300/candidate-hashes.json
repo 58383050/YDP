@@ -1,0 +1,132 @@
+{
+  "files": [
+    {
+      "path": "docs/validation.md",
+      "sourceSha256": "DD0F63931B9F72A34B1BD0436DD479B0935AE2E90E56966441B70A9EE1097D9C",
+      "isolatedSha256": "DD0F63931B9F72A34B1BD0436DD479B0935AE2E90E56966441B70A9EE1097D9C",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/accounts/gallery-accounts.js",
+      "sourceSha256": "7D73E1A0270921ED5BE2532CD980DCE4C831596849E7B79E0933EBB2A46EAEAB",
+      "isolatedSha256": "7D73E1A0270921ED5BE2532CD980DCE4C831596849E7B79E0933EBB2A46EAEAB",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/firstparty-catalog.js",
+      "sourceSha256": "0E244DB6160803A18A5D36DF43BE3CFAA8DBA4153F7FEC3A399648AC6C4A2DF0",
+      "isolatedSha256": "0E244DB6160803A18A5D36DF43BE3CFAA8DBA4153F7FEC3A399648AC6C4A2DF0",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/gallery-catalog.js",
+      "sourceSha256": "15770DE4F8EBAB609693BBBFB0E1C426DF3E34B6D169E7FAA8799CE1999161CA",
+      "isolatedSha256": "15770DE4F8EBAB609693BBBFB0E1C426DF3E34B6D169E7FAA8799CE1999161CA",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/gallery-process.js",
+      "sourceSha256": "A199DEA48B9DA7A321138A3DD24B5F3CC5B04CC17EC9071BF8746ABCD93DE8F7",
+      "isolatedSha256": "A199DEA48B9DA7A321138A3DD24B5F3CC5B04CC17EC9071BF8746ABCD93DE8F7",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/gallery-verify.py",
+      "sourceSha256": "66D2CF714D1DA82A702949FBA8E237EC460CBA199DAA96B15E1AE43D9490D1E1",
+      "isolatedSha256": "66D2CF714D1DA82A702949FBA8E237EC460CBA199DAA96B15E1AE43D9490D1E1",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/gallery-worker.py",
+      "sourceSha256": "F76F2B7FC0C14959CE18FD9A33A3A1FCE5D198E5F5DF19DD0DF38D0D44BCB5D8",
+      "isolatedSha256": "F76F2B7FC0C14959CE18FD9A33A3A1FCE5D198E5F5DF19DD0DF38D0D44BCB5D8",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/http-get.js",
+      "sourceSha256": "7F9362C02E6811E3AC72D63726E4CE9BD504781490FC9AF26300BEA8AC12A284",
+      "isolatedSha256": "7F9362C02E6811E3AC72D63726E4CE9BD504781490FC9AF26300BEA8AC12A284",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/node-failover.js",
+      "sourceSha256": "F48E500075B1AC5A6945857979AB32BC89D147B3BC8BCB0601F00F5901BA0703",
+      "isolatedSha256": "F48E500075B1AC5A6945857979AB32BC89D147B3BC8BCB0601F00F5901BA0703",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/site-ports.js",
+      "sourceSha256": "8DE13AF57AE785E34139DFA5BB2F836072A820F457ABD44A535E90B02E64F289",
+      "isolatedSha256": "8DE13AF57AE785E34139DFA5BB2F836072A820F457ABD44A535E90B02E64F289",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/site-network.js",
+      "sourceSha256": "940E3BD6B110846A52C1845AB002E0A363EEDCBE2C1D70B0DC6CC39005B7F13D",
+      "isolatedSha256": "940E3BD6B110846A52C1845AB002E0A363EEDCBE2C1D70B0DC6CC39005B7F13D",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/platform/504-gallery-verification.test.mjs",
+      "sourceSha256": "524F128D2FCBFC4897B56A4C8B533561EBDCB1ED98CA4453D49E28072F00C2E3",
+      "isolatedSha256": "524F128D2FCBFC4897B56A4C8B533561EBDCB1ED98CA4453D49E28072F00C2E3",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/platform/594-gallery-native.test.mjs",
+      "sourceSha256": "BE9B6C6D1697EA6007AE152522A2B15EEC7EC424B98A0C1CADFABC7DE06FE98B",
+      "isolatedSha256": "BE9B6C6D1697EA6007AE152522A2B15EEC7EC424B98A0C1CADFABC7DE06FE98B",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/platform/594-worker-idle.test.mjs",
+      "sourceSha256": "1D2D181C70B4D93F804A0E9F91FA64D7209DAD322633A117AB92369302EFEA25",
+      "isolatedSha256": "1D2D181C70B4D93F804A0E9F91FA64D7209DAD322633A117AB92369302EFEA25",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/platform/step11-15.test.mjs",
+      "sourceSha256": "24FD1BAFE6E4CDAA835A13AC8464591090F2890EAACE891CDC9D5353FE6E1447",
+      "isolatedSha256": "24FD1BAFE6E4CDAA835A13AC8464591090F2890EAACE891CDC9D5353FE6E1447",
+      "equal": true
+    }
+  ],
+  "trees": [
+    {
+      "path": "src",
+      "source": {
+        "files": 704,
+        "sha256": "294D47A012D312D6D958163BE2CE2AF72ED476E6187C4B9605D051B27F3BD758"
+      },
+      "isolated": {
+        "files": 704,
+        "sha256": "294D47A012D312D6D958163BE2CE2AF72ED476E6187C4B9605D051B27F3BD758"
+      },
+      "equal": true
+    },
+    {
+      "path": "tests",
+      "source": {
+        "files": 1533,
+        "sha256": "A95E1A286FFF1327CCB98B7041B2807526A84FFD847E9F9E9A2299D4107A80D8"
+      },
+      "isolated": {
+        "files": 1533,
+        "sha256": "A95E1A286FFF1327CCB98B7041B2807526A84FFD847E9F9E9A2299D4107A80D8"
+      },
+      "equal": true
+    },
+    {
+      "path": "tools",
+      "source": {
+        "files": 28,
+        "sha256": "59B8564D8C76480B7EF23DE3AF8606B53CD2AFB1ADEAC40A1F7CBE1E762F5A68"
+      },
+      "isolated": {
+        "files": 28,
+        "sha256": "59B8564D8C76480B7EF23DE3AF8606B53CD2AFB1ADEAC40A1F7CBE1E762F5A68"
+      },
+      "equal": true
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "gate": "L2",
+  "scope": "Step 11-15",
+  "seat": "group/group",
+  "verdict": "FAIL",
+  "candidate": {
+    "head": "13ce379fb605cdd1acd21f4c4469dc639ac09405",
+    "worktree": "current uncommitted Step 11-15 workspace"
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252",
+    "port": 16488,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-step-11-15-group-20261226-132252\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ]
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2069,
+      "limit": 20000,
+      "violations": []
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2649",
+    "build": {
+      "exitCode": 0,
+      "durationText": "16.69s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16488,
+    "tests": 4266,
+    "pass": 4253,
+    "fail": 12,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 453326.1421,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/backup/6-managed-tags-evidence.test.mjs",
+        "tests/integration/download/723-duplicate-request-route.test.js",
+        "tests/integration/library/scanner.test.js",
+        "tests/integration/platform/594-gallery-native.test.mjs",
+        "tests/integration/platform/594-worker-idle.test.mjs",
+        "tests/integration/platform/821-worker-rate.test.mjs",
+        "tests/unit/perf/new-site-gate-stall.test.mjs",
+        "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "6 日备与手动备份完整保留 work_meta 标签及分类证据",
+        "723 重复 POST 返回同一任务且只落一行，不同页各自建任务",
+        "571 新建画师文件夹被扫描发现并收录，默认保持勾选不变，身份未确认保持待识别不抓取",
+        "594 real extractor timing and authenticated transport preserve response facts",
+        "594 busy workers do not evict a warm independent route",
+        "594 serial gallery requests reuse one worker across account and origin changes",
+        "821 R34 worker settles each actual HTTP attempt including an interrupted send",
+        "821 G separate workers share the start clock before any response",
+        "perf/stall red-green: existingRows 走覆盖索引 + listIncompleteWorkIds 不阻塞事件循环",
+        "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 11,
+    "tests": 54,
+    "pass": 50,
+    "fail": 4,
+    "skipped": 0,
+    "failedFiles": [
+      "tests/integration/platform/594-gallery-native.test.mjs",
+      "tests/integration/platform/594-worker-idle.test.mjs"
+    ],
+    "passedFiles": [
+      "tests/integration/platform/step11-15.test.mjs",
+      "tests/integration/platform/821-worker-rate.test.mjs",
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/backup/6-managed-tags-evidence.test.mjs",
+      "tests/integration/download/723-duplicate-request-route.test.js",
+      "tests/integration/library/scanner.test.js",
+      "tests/unit/perf/new-site-gate-stall.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "records": [
+      {
+        "file": "tests/integration/platform/step11-15.test.mjs",
+        "exitCode": 0,
+        "port": 16553,
+        "durationMs": 17914,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__step11-15.test.mjs\\test.log",
+        "summary": {
+          "tests": 19,
+          "pass": 19,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 17810.9506
+        }
+      },
+      {
+        "file": "tests/integration/platform/594-gallery-native.test.mjs",
+        "exitCode": 1,
+        "port": 16577,
+        "durationMs": 1400,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__594-gallery-native.test.mjs\\test.log",
+        "summary": {
+          "tests": 6,
+          "pass": 5,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1299.9957
+        }
+      },
+      {
+        "file": "tests/integration/platform/594-worker-idle.test.mjs",
+        "exitCode": 1,
+        "port": 16333,
+        "durationMs": 181315,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__594-worker-idle.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 0,
+          "fail": 3,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 181200.6784
+        }
+      },
+      {
+        "file": "tests/integration/platform/821-worker-rate.test.mjs",
+        "exitCode": 0,
+        "port": 16690,
+        "durationMs": 10069,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__platform__821-worker-rate.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 9922.584
+        }
+      },
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16163,
+        "durationMs": 8573,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 8451.2354
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16584,
+        "durationMs": 2355,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2203.0672
+        }
+      },
+      {
+        "file": "tests/integration/backup/6-managed-tags-evidence.test.mjs",
+        "exitCode": 0,
+        "port": 16265,
+        "durationMs": 6075,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__backup__6-managed-tags-evidence.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 5959.0199
+        }
+      },
+      {
+        "file": "tests/integration/download/723-duplicate-request-route.test.js",
+        "exitCode": 0,
+        "port": 16358,
+        "durationMs": 3321,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__download__723-duplicate-request-route.test.js\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3222.19
+        }
+      },
+      {
+        "file": "tests/integration/library/scanner.test.js",
+        "exitCode": 0,
+        "port": 16017,
+        "durationMs": 3505,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__integration__library__scanner.test.js\\test.log",
+        "summary": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3397.1928
+        }
+      },
+      {
+        "file": "tests/unit/perf/new-site-gate-stall.test.mjs",
+        "exitCode": 0,
+        "port": 16160,
+        "durationMs": 1259,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__unit__perf__new-site-gate-stall.test.mjs\\test.log",
+        "summary": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1164.7894
+        }
+      },
+      {
+        "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "exitCode": 0,
+        "port": 16285,
+        "durationMs": 1432,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-11-15\\l2-group-20261226-132252\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1347.6279
+        }
+      }
+    ]
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 11-15 changes are platform probes, failover and worker-pool contracts; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productCodeModified": false,
+  "productPathsUnchanged": true
+}
