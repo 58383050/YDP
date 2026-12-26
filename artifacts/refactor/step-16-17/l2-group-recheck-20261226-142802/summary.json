@@ -1,0 +1,509 @@
+{
+  "gate": "L2",
+  "scope": "Step 16-17",
+  "seat": "group/group",
+  "verdict": "PASS",
+  "verdictBasis": "Step 16-17 stage L2 gates pass; all full-Node concurrency failures pass isolated serial recheck.",
+  "warnings": [
+    "Full Node all-core run exited non-zero; only the failing files plus the new Step 16-17 contract were serially rechecked."
+  ],
+  "candidate": {
+    "head": "5a95e2839d77b8bd553973fabedd09b49a0c77ba",
+    "worktree": "current uncommitted Step 16-17 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 21,
+    "copiedFiles": 3,
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16446,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2073,
+      "limit": 20000,
+      "violations": []
+    },
+    "candidateSizes": {
+      "limitBytes": 20000,
+      "checked": 21,
+      "maxBytes": 19881,
+      "violations": [],
+      "files": [
+        {
+          "path": "src/server/crawl/engine.js",
+          "bytes": 17460,
+          "pass": true
+        },
+        {
+          "path": "src/server/crawl/repository.js",
+          "bytes": 19881,
+          "pass": true
+        },
+        {
+          "path": "src/server/db-bootstrap.js",
+          "bytes": 5276,
+          "pass": true
+        },
+        {
+          "path": "src/server/db.js",
+          "bytes": 7435,
+          "pass": true
+        },
+        {
+          "path": "src/server/http/routes.js",
+          "bytes": 15702,
+          "pass": true
+        },
+        {
+          "path": "src/server/main.js",
+          "bytes": 16680,
+          "pass": true
+        },
+        {
+          "path": "src/server/platform/cache-governor.js",
+          "bytes": 7108,
+          "pass": true
+        },
+        {
+          "path": "src/server/platform/cache-vacuum.js",
+          "bytes": 269,
+          "pass": true
+        },
+        {
+          "path": "src/server/platform/works/metadata.js",
+          "bytes": 7663,
+          "pass": true
+        },
+        {
+          "path": "src/server/waterfall/domain.js",
+          "bytes": 5962,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/crawl-engine.js",
+          "bytes": 4981,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/domain-modules.js",
+          "bytes": 3474,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/history-worker.js",
+          "bytes": 687,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/panel-worker.js",
+          "bytes": 4511,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/read-snapshot.js",
+          "bytes": 341,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/view-worker.js",
+          "bytes": 348,
+          "pass": true
+        },
+        {
+          "path": "src/server/crawl/task-writes.js",
+          "bytes": 1818,
+          "pass": true
+        },
+        {
+          "path": "src/server/db/migrations/064_foreground_reads.sql",
+          "bytes": 337,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/history.js",
+          "bytes": 1213,
+          "pass": true
+        },
+        {
+          "path": "src/server/wiring/view-snapshot.js",
+          "bytes": 1667,
+          "pass": true
+        },
+        {
+          "path": "tests/integration/db/step16-17.test.mjs",
+          "bytes": 10732,
+          "pass": true
+        }
+      ]
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2659",
+    "build": {
+      "exitCode": 0,
+      "durationText": "17.13s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16446,
+    "tests": 4278,
+    "pass": 4273,
+    "fail": 4,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 465345.0163,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 12,
+    "tests": 69,
+    "pass": 69,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "failedFiles": [],
+    "passedFiles": [
+      "tests/integration/db/step16-17.test.mjs",
+      "tests/integration/crawl/independent-sites.test.mjs",
+      "tests/unit/crawl/615-independent-queues.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/crawl/engine.test.js",
+      "tests/unit/crawl/615-priority-capacity.test.mjs",
+      "tests/integration/library/640-fast-start.test.mjs",
+      "tests/integration/library/phase6-checking-period-execution.test.mjs",
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "allCoreFailureFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "allCoreFailureFilesSerialPass": true,
+    "records": [
+      {
+        "file": "tests/integration/db/step16-17.test.mjs",
+        "exitCode": 0,
+        "port": 16536,
+        "durationMs": 4061,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__db__step16-17.test.mjs\\test.log",
+        "summary": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3935.7991
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/crawl/independent-sites.test.mjs",
+        "exitCode": 0,
+        "port": 16606,
+        "durationMs": 1250,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__crawl__independent-sites.test.mjs\\test.log",
+        "summary": {
+          "tests": 11,
+          "pass": 11,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1140.0614
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/615-independent-queues.test.mjs",
+        "exitCode": 0,
+        "port": 16331,
+        "durationMs": 989,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__unit__crawl__615-independent-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 870.1129
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "exitCode": 0,
+        "port": 16680,
+        "durationMs": 411,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 302.077
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/engine.test.js",
+        "exitCode": 0,
+        "port": 16282,
+        "durationMs": 1008,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__unit__crawl__engine.test.js\\test.log",
+        "summary": {
+          "tests": 10,
+          "pass": 10,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 888.6702
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/crawl/615-priority-capacity.test.mjs",
+        "exitCode": 0,
+        "port": 16398,
+        "durationMs": 291,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__unit__crawl__615-priority-capacity.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 169.9614
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/library/640-fast-start.test.mjs",
+        "exitCode": 0,
+        "port": 16195,
+        "durationMs": 22409,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__library__640-fast-start.test.mjs\\test.log",
+        "summary": {
+          "tests": 9,
+          "pass": 9,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 22299.2325
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/library/phase6-checking-period-execution.test.mjs",
+        "exitCode": 0,
+        "port": 16263,
+        "durationMs": 12795,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__library__phase6-checking-period-execution.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 12671.4606
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16236,
+        "durationMs": 7631,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7503.5327
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16396,
+        "durationMs": 2290,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2174.6078
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16057,
+        "durationMs": 7956,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7827.1155
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "exitCode": 0,
+        "port": 16365,
+        "durationMs": 1481,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1376.7752
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      }
+    ]
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 16-17 changes SQLite read snapshots, single-writer batching and maintenance wiring; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productPathsUnchanged": true
+}

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { Worker, parentPort, workerData } from 'node:worker_threads';
-import { getUserVersion, latestSchemaVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
+import { getUserVersion, latestSchemaVersion, hasPendingMigrations, migrate, openDatabase, withReadSnapshot } from './db.js';
 import { deriveBackupDir } from './library/backup-dir.js';
 import { BACKUP_META_TABLE } from './backup/format.js';
 import { applyPendingRestore } from './backup/restore.js';
@@ -48,13 +48,16 @@ function rollbackDbFileFromSnapshot(dbFile, snapFile, fsOps) {
 }
 
 if (workerData?.quickCheckFile) {
+  // SQLite skips CHECK constraints on a read-only database handle.
+  // Keep the verification transaction query-only on a normal connection.
   const reader = openDatabase(workerData.quickCheckFile);
   try {
-    reader.exec('PRAGMA query_only = ON; BEGIN');
-    getUserVersion(reader);
-    parentPort.postMessage('snapshot');
-    if (!isQuickCheckOk(reader)) process.exitCode = 1;
-    reader.exec('ROLLBACK');
+    reader.exec('PRAGMA query_only = ON');
+    withReadSnapshot(reader, () => {
+      getUserVersion(reader);
+      parentPort.postMessage('snapshot');
+      if (!isQuickCheckOk(reader)) process.exitCode = 1;
+    });
   } finally {
     reader.close();
   }

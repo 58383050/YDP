@@ -124,8 +124,8 @@ export function createRoutes(services, hooks) {
   });
   // seq 95/96：Pixiv 详情独立通道（全部合格口、不占普通 3 槽）与当前/离开调度。
   const detailChannel = createDetailChannel({ pool: platformPool });
-  const admittedPreviewFacts = (workId, pageKey) =>
-    waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true });
+  const { admittedPreviewFacts = (workId, pageKey) =>
+    waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true }) } = services;
   const hdFetcher = createHdFetcher({
     factsOf: admittedPreviewFacts,
     priority,

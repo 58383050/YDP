@@ -15,6 +15,7 @@
 //   无配置读取、无定时器（由组合根在启动时调用一次，1094 同型无守护进程）。
 
 import fs from 'node:fs';
+import { enqueueMaintenance } from '../db.js';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
 import { setImmediate as yieldTurn } from 'node:timers/promises';
@@ -105,9 +106,11 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
     const pages = db.prepare('PRAGMA page_count').get().page_count;
     const bytes = db.prepare('PRAGMA page_size').get().page_size;
     if ((pages - free) * bytes > 4 * 1024 * 1024) return;
-    const worker = new Worker(new URL('./cache-vacuum.js', import.meta.url), { workerData: file });
-    const [code] = await once(worker, 'exit');
-    if (code) throw new Error(`vacuum_exit_${code}`);
+    await enqueueMaintenance(db, async () => {
+      const worker = new Worker(new URL('./cache-vacuum.js', import.meta.url), { workerData: file });
+      const [code] = await once(worker, 'exit');
+      if (code) throw new Error(`vacuum_exit_${code}`);
+    });
   }
 
   // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。

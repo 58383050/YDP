@@ -1,0 +1,260 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const [rootArg, evidenceArg] = process.argv.slice(2);
+if (!rootArg || !evidenceArg) {
+  throw new Error('usage: node finalize-gate.mjs <source-root> <evidence>');
+}
+
+const root = path.resolve(rootArg);
+const evidence = path.resolve(evidenceArg);
+const readJson = (name) => JSON.parse(fs.readFileSync(path.join(evidence, name), 'utf8'));
+const writeJson = (name, value) => fs.writeFileSync(
+  path.join(evidence, name),
+  `${JSON.stringify(value, null, 2)}\n`,
+  'utf8',
+);
+const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
+
+function meta(file) {
+  if (!fs.existsSync(file)) return null;
+  const stat = fs.statSync(file);
+  return {
+    path: file,
+    bytes: stat.size,
+    mtimeUtc: stat.mtime.toISOString(),
+    isDirectory: stat.isDirectory(),
+  };
+}
+
+function runGit(args) {
+  return execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+}
+
+function psJson(script) {
+  const text = execFileSync('powershell.exe', ['-NoProfile', '-Command', script], {
+    cwd: root,
+    encoding: 'utf8',
+  }).trim().replace(/^\uFEFF/, '');
+  return text ? JSON.parse(text) : null;
+}
+
+function productionState() {
+  return psJson([
+    "$listener = Get-NetTCPConnection -State Listen -LocalPort 3001 -ErrorAction SilentlyContinue | Select-Object -First 1 LocalAddress,LocalPort,OwningProcess;",
+    "$process = if ($listener) { Get-CimInstance Win32_Process -Filter ('ProcessId = ' + $listener.OwningProcess) | Select-Object ProcessId,Name,CommandLine } else { $null };",
+    "@{ listener = $listener; process = $process } | ConvertTo-Json -Depth 4 -Compress",
+  ].join(' '));
+}
+
+function listenerState(ports) {
+  const unique = [...new Set(ports.filter((port) => Number.isInteger(port)))];
+  const script = [
+    `$ports = @(${unique.join(',')});`,
+    "$listeners = Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | Where-Object { $ports -contains $_.LocalPort } | Select-Object LocalAddress,LocalPort,OwningProcess;",
+    "@{ ports = $ports; listeners = $listeners } | ConvertTo-Json -Depth 4 -Compress",
+  ].join(' ');
+  const result = psJson(script);
+  const raw = result?.listeners;
+  const listeners = (Array.isArray(raw) ? raw : raw ? [raw] : [])
+    .filter((row) => row && Object.keys(row).length > 0);
+  return { ...result, listeners };
+}
+
+function nodeSummary(logPath) {
+  const text = fs.readFileSync(logPath, 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+  const pick = (key) => {
+    const match = [...text.matchAll(new RegExp(`^[^\\n]*?\\b${key}\\s+(\\d+(?:\\.\\d+)?)\\s*$`, 'gm'))].at(-1);
+    return match ? Number(match[1]) : null;
+  };
+  return {
+    tests: pick('tests'),
+    pass: pick('pass'),
+    fail: pick('fail'),
+    skipped: pick('skipped'),
+    cancelled: pick('cancelled'),
+    durationMs: pick('duration_ms'),
+  };
+}
+
+function failureDetails(logPath) {
+  const text = fs.readFileSync(logPath, 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+  const failing = text.split(/\u2716 failing tests:/).slice(1).join('\u2716 failing tests:');
+  return {
+    files: [...new Set([...failing.matchAll(/^test at (.+?):\d+:\d+$/gm)]
+      .map((match) => match[1].replace(/\\/g, '/')))],
+    tests: [...new Set([...failing.matchAll(/^\u2716 (.+?) \([\d.]+ms\)$/gm)].map((match) => match[1]))],
+  };
+}
+
+const prestate = readJson('prestate.json');
+const isolation = readJson('isolation.json');
+const preloaded = readJson('preloaded-rules.json');
+const sync = readJson('sync.json');
+const structure = readJson('structure-results.json');
+const fullExit = readJson('node-test-exit.json');
+const candidateSizes = readJson('candidate-sizes.json');
+const serialRecords = readJson('serial-recheck/summary.json');
+const serial = serialRecords.map((record) => ({
+  ...record,
+  summary: nodeSummary(record.log),
+  failures: failureDetails(record.log),
+}));
+const serialTotals = serial.reduce((total, record) => ({
+  tests: total.tests + (record.summary.tests ?? 0),
+  pass: total.pass + (record.summary.pass ?? 0),
+  fail: total.fail + (record.summary.fail ?? 0),
+  skipped: total.skipped + (record.summary.skipped ?? 0),
+  cancelled: total.cancelled + (record.summary.cancelled ?? 0),
+}), { tests: 0, pass: 0, fail: 0, skipped: 0, cancelled: 0 });
+
+const ports = [
+  isolation.port,
+  fullExit.port,
+  ...serial.map((record) => record.port),
+];
+const production = productionState();
+const poststate = {
+  timestampUtc: new Date().toISOString(),
+  production,
+  isolatedListeners: listenerState(ports),
+  productionDbMetadata: meta(path.join(root, '.data/r275.db')),
+  sourceDistMetadata: meta(path.join(root, 'dist')),
+  gitHead: runGit(['rev-parse', 'HEAD']),
+  gitStatus: runGit(['status', '--short', '--branch']).split(/\r?\n/),
+};
+writeJson('poststate.json', poststate);
+
+const ruleChecks = preloaded.map((row) => {
+  const exists = fs.existsSync(row.path);
+  const stat = exists ? fs.statSync(row.path) : null;
+  return {
+    path: row.path,
+    exists,
+    readOnly: stat ? (stat.mode & 0o222) === 0 : false,
+    sha256: exists ? sha256(row.path) : null,
+    unchanged: exists && sha256(row.path) === row.sha256,
+  };
+});
+
+const codeSize = JSON.parse(fs.readFileSync(path.join(evidence, 'logs/code-size.log'), 'utf8').trim());
+const verifyReaders = fs.readFileSync(path.join(evidence, 'logs/verify-readers.log'), 'utf8').trim().split(/\r?\n/).at(-1);
+const buildText = fs.readFileSync(path.join(evidence, 'logs/build.log'), 'utf8');
+const buildDuration = /built in ([\d.]+s)/.exec(buildText)?.[1] ?? null;
+const fullSummary = nodeSummary(fullExit.log);
+const fullFailures = failureDetails(fullExit.log);
+const productionPidBefore = prestate.production?.listener?.OwningProcess
+  ?? prestate.production?.listener?.owningProcess ?? null;
+const productionPidAfter = poststate.production?.listener?.OwningProcess
+  ?? poststate.production?.listener?.owningProcess ?? null;
+const stableFailures = serial.filter((record) => record.exitCode !== 0);
+const transientFailures = serial.filter((record) => record.exitCode === 0);
+const serialByFile = new Map(serial.map((record) => [record.file.replace(/\\/g, '/'), record]));
+const allCoreFailureFiles = fullFailures.files.map((file) => file.replace(/\\/g, '/'));
+const allCoreFailureFilesSerialPass = allCoreFailureFiles.every(
+  (file) => serialByFile.get(file)?.exitCode === 0,
+);
+const step1617 = serialByFile.get('tests/integration/db/step16-17.test.mjs');
+const buildResult = structure.results.find((row) => row.id === 'build');
+const rulesAllReadOnly = ruleChecks.every((row) => row.exists && row.readOnly);
+const rulesAllUnchanged = ruleChecks.every((row) => row.unchanged);
+const productPrefixes = ['src/', 'tests/', 'tools/', 'package.json', 'vite.config.js', 'playwright.config.js', 'docs/'];
+const productStatus = (status) => status.filter((line) => {
+  const clean = line.replace(/^[ ?*MADRCU!]{2}\s+/, '').replace(/^##\s+/, '');
+  return productPrefixes.some((prefix) => clean.startsWith(prefix));
+});
+const productPathsUnchanged = JSON.stringify(productStatus(prestate.gitStatus))
+  === JSON.stringify(productStatus(poststate.gitStatus));
+const stageGatePass = structure.exitCode === 0
+  && step1617?.exitCode === 0
+  && stableFailures.length === 0;
+const verdict = stageGatePass ? 'PASS' : 'FAIL';
+
+const summary = {
+  gate: 'L2',
+  scope: 'Step 16-17',
+  seat: 'group/group',
+  verdict,
+  verdictBasis: stageGatePass
+    ? 'Step 16-17 stage L2 gates pass; all full-Node concurrency failures pass isolated serial recheck.'
+    : 'Mechanical structure gates and the new Step 16-17 contract pass, but stable isolated serial failures remain in crawl scheduling and quick_check/startup tests.',
+  warnings: fullExit.exitCode === 0
+    ? []
+    : ['Full Node all-core run exited non-zero; only the failing files plus the new Step 16-17 contract were serially rechecked.'],
+  candidate: {
+    head: prestate.gitHead,
+    worktree: 'current uncommitted Step 16-17 workspace',
+  },
+  fixedRunner: {
+    workdir: sync.fixedWorkdir,
+    initializedThisRun: sync.initializedThisRun,
+    reusedExistingDirectory: sync.reusedExistingDirectory,
+    checkedFiles: sync.incremental.checked,
+    copiedFiles: sync.incremental.copiedCount,
+    fullCopyPerformedThisRun: sync.incremental.fullCopyPerformedThisRun,
+  },
+  isolation: {
+    workdir: isolation.destination,
+    port: isolation.port,
+    dataDir: isolation.dataDir,
+    preloadedRuleInputs: preloaded.map((row) => row.sourcePath),
+    ruleChecks,
+    rulesAllReadOnly,
+    rulesAllUnchanged,
+  },
+  structure: {
+    exitCode: structure.exitCode,
+    checks: structure.results.length,
+    failed: structure.failed,
+    codeSize,
+    candidateSizes,
+    verifyReaders,
+    build: { exitCode: buildResult?.exitCode ?? null, durationText: buildDuration },
+  },
+  fullNode: {
+    exitCode: fullExit.exitCode,
+    concurrency: fullExit.concurrency,
+    availableParallelism: fullExit.availableParallelism,
+    port: fullExit.port,
+    ...fullSummary,
+    failures: fullFailures,
+  },
+  serialRechecks: {
+    files: serial.length,
+    ...serialTotals,
+    failedFiles: stableFailures.map((record) => record.file),
+    passedFiles: transientFailures.map((record) => record.file),
+    allCoreFailureFiles,
+    allCoreFailureFilesSerialPass,
+    records: serial.map((record) => ({
+      file: record.file,
+      exitCode: record.exitCode,
+      port: record.port,
+      durationMs: record.durationMs,
+      log: record.log,
+      summary: record.summary,
+      failures: record.failures,
+    })),
+  },
+  e2e: {
+    status: 'none',
+    reason: 'Step 16-17 changes SQLite read snapshots, single-writer batching and maintenance wiring; no affected browser spec.',
+  },
+  production: {
+    port: 3001,
+    pidBefore: productionPidBefore,
+    pidAfter: productionPidAfter,
+    sameProductionPid: productionPidBefore === productionPidAfter,
+    isolatedListenersAfter: poststate.isolatedListeners.listeners,
+    sourceDistUnchanged: JSON.stringify(prestate.sourceDistMetadata)
+      === JSON.stringify(poststate.sourceDistMetadata),
+    productionDbMetadataChangedByExistingProcess:
+      JSON.stringify(prestate.productionDbMetadata) !== JSON.stringify(poststate.productionDbMetadata),
+  },
+  productPathsUnchanged,
+};
+
+writeJson('summary.json', summary);
+console.log(JSON.stringify(summary, null, 2));

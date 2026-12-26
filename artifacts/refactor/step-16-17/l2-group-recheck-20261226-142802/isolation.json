@@ -1,0 +1,22 @@
+{
+  "sourceRoot": "D:\\program files\\tools\\codeg-YDP",
+  "destination": "D:\\tmp\\r275-l2-runner",
+  "nodeModules": "D:\\tmp\\r275-l2-runner\\node_modules",
+  "port": 16446,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\node-data",
+  "libraryRoot": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\node-data\\library",
+  "screenshots": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\l2-group-recheck-20261226-142802\\screenshots",
+  "dist": "D:\\tmp\\r275-l2-runner\\dist",
+  "sourceDistUntouched": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\dist",
+    "bytes": 0,
+    "mtimeUtc": "2026-12-25T10:50:20.940Z",
+    "isDirectory": true
+  },
+  "excludedSensitiveTopLevel": [
+    "config.json",
+    ".data",
+    ".env*",
+    "credential.key"
+  ]
+}

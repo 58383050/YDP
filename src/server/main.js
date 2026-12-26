@@ -1,6 +1,5 @@
 import { trackForeground } from './wiring/foreground.js';
 import { once } from 'node:events';
-import { Worker } from 'node:worker_threads';
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
@@ -84,7 +83,7 @@ async function startServer(
     createBackfill, createRecordFetcher, createVersions, createAuthorization,
     createRounds, createScheduler, createRescanQueue,
     createPortObserver, createCrawlStartup, createSimilarityDomain,
-    createCrawlEngineWiring,
+    createCrawlEngineWiring, createDetailReader, restoreCircleIndex,
     createLogWiring, platformFactsFile, createMiscSearchDomain,
     createDownloadWiring, createBackupWiring, createImportWiring, createCoverConnection,
     activeAccountsOf, createPendingArbitrationQueue, createCreditImport, createRoutes,
@@ -112,8 +111,7 @@ async function startServer(
     repo,
   });
 
-  const history = verified && Promise.withResolvers();
-  if (!history) {
+  if (!verified) {
     indexStoredCircles(db, societies.onTags);
   }
 
@@ -324,6 +322,7 @@ async function startServer(
   });
 
   const services = {
+    admittedPreviewFacts: createDetailReader(config, lifetime.signal),
     panelReader: core.panelReader,
     panelRoutes: core.panelRoutes,
     importDomain,
@@ -425,14 +424,14 @@ async function startServer(
       await crawlRepo.warmPairReceipts(lifetime.signal, yieldBackground);
       if (lifetime.signal.aborted) return false;
       awaitingCheck = false;
-      const worker = new Worker(new URL('./wiring/history-worker.js', import.meta.url), { workerData: { historyFile: config.dbFile } });
-      worker.once('message', history.resolve);
-      worker.on('error', error => console.error('Startup history failed', error));
-      worker.once('exit', code => {
-        if (lifetime.signal.aborted) return;
-        db.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
-        if (!code) publishPanel({ reason: 'startup' });
-      });
+      restoreCircleIndex(db, societies.onTags, lifetime.signal, yieldBackground)
+        .then(() => {
+          if (!lifetime.signal.aborted) publishPanel({ reason: 'startup' });
+        })
+        .finally(() => {
+          if (!lifetime.signal.aborted) db.exec(`PRAGMA wal_autocheckpoint = ${checkpoint}`);
+        })
+        .catch(error => console.error('Startup history failed', error));
       return true;
     }).catch(error => {
       console.error('Database check failed', error);

@@ -1,0 +1,168 @@
+{
+  "files": [
+    {
+      "path": "src/server/crawl/engine.js",
+      "sourceSha256": "7C2EC91D3E1CD534CF85A615ED73832BD9DAD0F9D1CC5BE586BA6D4FE967FE78",
+      "isolatedSha256": "7C2EC91D3E1CD534CF85A615ED73832BD9DAD0F9D1CC5BE586BA6D4FE967FE78",
+      "equal": true
+    },
+    {
+      "path": "src/server/crawl/repository.js",
+      "sourceSha256": "19FFE57C0C8BCBE37AEAE5648A988A3B777691717D92DB4C02CBF8203E6FE5E0",
+      "isolatedSha256": "19FFE57C0C8BCBE37AEAE5648A988A3B777691717D92DB4C02CBF8203E6FE5E0",
+      "equal": true
+    },
+    {
+      "path": "src/server/db-bootstrap.js",
+      "sourceSha256": "C0C522A1BE07FE98A6971D975E3BBBE615BB19AA89AEC0E59A961ED948A9AF3A",
+      "isolatedSha256": "C0C522A1BE07FE98A6971D975E3BBBE615BB19AA89AEC0E59A961ED948A9AF3A",
+      "equal": true
+    },
+    {
+      "path": "src/server/db.js",
+      "sourceSha256": "A1EFED8A09AC679197B5FE453D525939B0ECD34FFBA7EF7D73281C164C2BF61D",
+      "isolatedSha256": "A1EFED8A09AC679197B5FE453D525939B0ECD34FFBA7EF7D73281C164C2BF61D",
+      "equal": true
+    },
+    {
+      "path": "src/server/http/routes.js",
+      "sourceSha256": "3285B05728A76DBED17AD58B77C33FC37A04A1FD4895C776B8E756470538DD31",
+      "isolatedSha256": "3285B05728A76DBED17AD58B77C33FC37A04A1FD4895C776B8E756470538DD31",
+      "equal": true
+    },
+    {
+      "path": "src/server/main.js",
+      "sourceSha256": "989D93B1D09CED5C723560AD135BE5DB37524DD16625B65E5B889B03AB908F3E",
+      "isolatedSha256": "989D93B1D09CED5C723560AD135BE5DB37524DD16625B65E5B889B03AB908F3E",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/cache-governor.js",
+      "sourceSha256": "3A1990D5D88FD057611CD6158636D6FB94D81E4D3DB554968028DF069690E3F7",
+      "isolatedSha256": "3A1990D5D88FD057611CD6158636D6FB94D81E4D3DB554968028DF069690E3F7",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/cache-vacuum.js",
+      "sourceSha256": "9C9C515E53017556E871314A55A4C29E657DC7481CEC86EA4B50E220949ACF80",
+      "isolatedSha256": "9C9C515E53017556E871314A55A4C29E657DC7481CEC86EA4B50E220949ACF80",
+      "equal": true
+    },
+    {
+      "path": "src/server/platform/works/metadata.js",
+      "sourceSha256": "240B59D0227184AE00CC8D6232A3A25099FAC685C5FAEBEF6E49C4086254DA81",
+      "isolatedSha256": "240B59D0227184AE00CC8D6232A3A25099FAC685C5FAEBEF6E49C4086254DA81",
+      "equal": true
+    },
+    {
+      "path": "src/server/waterfall/domain.js",
+      "sourceSha256": "BC677B8A9217E3260B14846DA11BFE8FC9C7FB8FB8FE447FE5226907AF89AD58",
+      "isolatedSha256": "BC677B8A9217E3260B14846DA11BFE8FC9C7FB8FB8FE447FE5226907AF89AD58",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/crawl-engine.js",
+      "sourceSha256": "3227ED82B533D6BF373AC2D591829DA3D370DDA5C4BA0E835DC9D15510D18B11",
+      "isolatedSha256": "3227ED82B533D6BF373AC2D591829DA3D370DDA5C4BA0E835DC9D15510D18B11",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/domain-modules.js",
+      "sourceSha256": "AD03B2D74F250DD8DD6D0736713FCE90E27742DFB371EA13E22D98F9E352EDBE",
+      "isolatedSha256": "AD03B2D74F250DD8DD6D0736713FCE90E27742DFB371EA13E22D98F9E352EDBE",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/history-worker.js",
+      "sourceSha256": "7970A1C44666F0261EBBCA36A7FCAB16E3397A01A93C1D40C78EF2E625AC5B75",
+      "isolatedSha256": "7970A1C44666F0261EBBCA36A7FCAB16E3397A01A93C1D40C78EF2E625AC5B75",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/panel-worker.js",
+      "sourceSha256": "74AFA1F940EEF645D7D73761E7106C4DFDBC1F9422B7DDFACEDD1BD610D9B5F1",
+      "isolatedSha256": "74AFA1F940EEF645D7D73761E7106C4DFDBC1F9422B7DDFACEDD1BD610D9B5F1",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/read-snapshot.js",
+      "sourceSha256": "D1AC9E3CB545E1580F4066282749834ECBE0F1896A7CA3880CDCD7446D70BA55",
+      "isolatedSha256": "D1AC9E3CB545E1580F4066282749834ECBE0F1896A7CA3880CDCD7446D70BA55",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/view-worker.js",
+      "sourceSha256": "E56EBA1D8F819E4ADF54FBF4DF60F0120FFF3B2050C6CD0D3BA307BBCE25B52F",
+      "isolatedSha256": "E56EBA1D8F819E4ADF54FBF4DF60F0120FFF3B2050C6CD0D3BA307BBCE25B52F",
+      "equal": true
+    },
+    {
+      "path": "src/server/crawl/task-writes.js",
+      "sourceSha256": "3ED92D3E4F34E02F618C60D9255EA074156FB80224BA2969EC31EFA53DAD7559",
+      "isolatedSha256": "3ED92D3E4F34E02F618C60D9255EA074156FB80224BA2969EC31EFA53DAD7559",
+      "equal": true
+    },
+    {
+      "path": "src/server/db/migrations/064_foreground_reads.sql",
+      "sourceSha256": "472949ECC718570413037D03D38163EDDB473462AE3AF33A90B2147A547A37E6",
+      "isolatedSha256": "472949ECC718570413037D03D38163EDDB473462AE3AF33A90B2147A547A37E6",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/history.js",
+      "sourceSha256": "E9D26E472D8316229D8941AC6B55949A3442AA15D831F4EA1CD4E9B84A8D5A06",
+      "isolatedSha256": "E9D26E472D8316229D8941AC6B55949A3442AA15D831F4EA1CD4E9B84A8D5A06",
+      "equal": true
+    },
+    {
+      "path": "src/server/wiring/view-snapshot.js",
+      "sourceSha256": "DBB41DF6863D14C4CF05CA3D1667A0D4FEE44E9FE207D2B286B887B8CFF14AEB",
+      "isolatedSha256": "DBB41DF6863D14C4CF05CA3D1667A0D4FEE44E9FE207D2B286B887B8CFF14AEB",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/db/step16-17.test.mjs",
+      "sourceSha256": "779E6D44B4BA449DEC84FCCE942F56DE22FAA9940F05C4294C25C08EBEF4A8C2",
+      "isolatedSha256": "779E6D44B4BA449DEC84FCCE942F56DE22FAA9940F05C4294C25C08EBEF4A8C2",
+      "equal": true
+    }
+  ],
+  "trees": [
+    {
+      "path": "src",
+      "source": {
+        "files": 708,
+        "sha256": "90E2818D1CB1661338FB1E2E38A1675B840405E52FC2C8925E490DACF2F9544B"
+      },
+      "isolated": {
+        "files": 708,
+        "sha256": "90E2818D1CB1661338FB1E2E38A1675B840405E52FC2C8925E490DACF2F9544B"
+      },
+      "equal": true
+    },
+    {
+      "path": "tests",
+      "source": {
+        "files": 1534,
+        "sha256": "5C74388DE0E07C9E9A3406F1256B37D904A002FA97E06408507382DAFBE08B7E"
+      },
+      "isolated": {
+        "files": 1534,
+        "sha256": "5C74388DE0E07C9E9A3406F1256B37D904A002FA97E06408507382DAFBE08B7E"
+      },
+      "equal": true
+    },
+    {
+      "path": "tools",
+      "source": {
+        "files": 28,
+        "sha256": "59B8564D8C76480B7EF23DE3AF8606B53CD2AFB1ADEAC40A1F7CBE1E762F5A68"
+      },
+      "isolated": {
+        "files": 28,
+        "sha256": "59B8564D8C76480B7EF23DE3AF8606B53CD2AFB1ADEAC40A1F7CBE1E762F5A68"
+      },
+      "equal": true
+    }
+  ]
+}

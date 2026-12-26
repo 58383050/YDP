@@ -12,11 +12,14 @@ import { createVersions } from './versions.js';
 import { createPriorityResolver } from '../priority.js';
 
 // 与新访问使用同一证据入口。仅检查本地已有分类，不发起站点回访。
-export function indexStoredCircles(db, onTags) {
-  const metadata = createMetadata(db);
-  const rows = db.prepare(`SELECT m.work_id, s.source, s.source_pid AS sourcePid
+export function storedCircleRows(db) {
+  return db.prepare(`SELECT m.work_id, s.source, s.source_pid AS sourcePid
     FROM work_meta m JOIN work_source s ON s.work_id=m.work_id AND s.source=m.meta_source
     WHERE instr(m.tags_json, '"circle"') > 0`).all();
+}
+
+export function indexStoredCircles(db, onTags, rows = storedCircleRows(db)) {
+  const metadata = createMetadata(db);
   for (const row of rows) {
     withTransaction(db, () => {
       const { tags, types, source } = metadata.tagFactsOf(row.work_id, { withSource: true });

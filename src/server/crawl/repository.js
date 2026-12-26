@@ -4,7 +4,7 @@
 // 011 的 log_entry 不归本文件（唯一写者＝logs/journal.js）。
 import { createFirstFullState } from '../identity/first-full.js';
 import { createStatements } from '../db/statements.js';
-import { withTransaction } from '../db.js';
+import { enqueueWrite, withTransaction } from '../db.js';
 import { createTaskEventRepository } from './task-event-repository.js';
 import { createParticipation } from './participation.js';
 import { createArtistOfWorkRepository } from './artist-of-work-repository.js';
@@ -35,6 +35,7 @@ export function createCrawlRepository(db) {
 
   return {
     ...createFirstFullState(db),
+    enqueueWrite: (fn) => enqueueWrite(db, fn),
     transaction: (fn) => withTransaction(db, fn),
     ...createRescanRepository({ db, one, all, run }),
 

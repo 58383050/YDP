@@ -4,7 +4,7 @@ import { createLibraryRepository } from '../library/repository.js';
 import { createSocietyServices } from '../identity/societies.js';
 import { createPlatformClientFactory } from './platform-clients.js';
 import { listArtistPanel } from '../artist-panel/query.js';
-import { DatabaseSync } from 'node:sqlite';
+import { openReader } from '../db.js';
 import { workerData } from 'node:worker_threads';
 import { createIdentityRepository } from '../identity/repository.js';
 import { createArtistCrawlRead } from '../crawl/artist-panel-read.js';
@@ -12,7 +12,7 @@ import { createArtistNewSiteRead } from '../waterfall/new-site-ack.js';
 import { createOpenFailureIndex } from '../crawl/open-failure-index.js';
 import { serveReads } from './read-snapshot.js';
 
-const db = new DatabaseSync(workerData.dbFile, { readOnly:true, timeout:5000 });
+const db = openReader(workerData.dbFile);
 const identity = createIdentityRepository(db);
 const failureIndex = createOpenFailureIndex(db);
 const panel = {

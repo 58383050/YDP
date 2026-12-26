@@ -27,10 +27,11 @@ export function createWaterfallDomain(options) {
   return assemble(options, attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null);
 }
 
-// 只读线程与主进程共用同一投影装配。跨域只取得归属事实，线程只持有排序读口。
+// 只读线程与详情预览共用同一投影装配。
 export function createWaterfallSnapshotReader(options) {
   const { db, identityRepo } = options;
-  return assemble(options, createAttributionFacts({ db, identityRepo })).view.sortedCards;
+  const { view, repository } = assemble(options, createAttributionFacts({ db, identityRepo }));
+  return { sortedCards: view.sortedCards, previewFacts: repository.previewFacts };
 }
 
 function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapterRegistry, similarityRead = null, markers = [], rotAngleOf = () => 0, clock = Date.now }, attributionFacts) {

@@ -1,0 +1,139 @@
+{
+  "layer": "l0",
+  "startedAt": "2026-12-26T06:26:06.527Z",
+  "endedAt": "2026-12-26T06:26:09.125Z",
+  "durationMs": 2597,
+  "status": "pass",
+  "scope": {
+    "layer": "l0",
+    "paths": [
+      "src/server/crawl/engine.js",
+      "src/server/crawl/repository.js",
+      "src/server/db-bootstrap.js",
+      "src/server/db.js",
+      "src/server/http/routes.js",
+      "src/server/main.js",
+      "src/server/platform/cache-governor.js",
+      "src/server/platform/cache-vacuum.js",
+      "src/server/platform/works/metadata.js",
+      "src/server/waterfall/domain.js",
+      "src/server/wiring/crawl-engine.js",
+      "src/server/wiring/domain-modules.js",
+      "src/server/wiring/history-worker.js",
+      "src/server/wiring/panel-worker.js",
+      "src/server/wiring/read-snapshot.js",
+      "src/server/wiring/view-worker.js",
+      "src/server/crawl/task-writes.js",
+      "src/server/db/migrations/064_foreground_reads.sql",
+      "src/server/wiring/history.js",
+      "src/server/wiring/view-snapshot.js",
+      "tests/integration/db/step16-17.test.mjs"
+    ],
+    "tests": [],
+    "negatives": [],
+    "batches": [],
+    "e2e": [],
+    "e2eNone": false,
+    "snapshot": null,
+    "workdir": null,
+    "manualEvidence": null
+  },
+  "commands": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 176,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\astra-fix\\l0\\logs\\git-diff-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 90,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\astra-fix\\l0\\logs\\git-diff-cached-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-readers",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-readers.mjs"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 2183,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\astra-fix\\l0\\logs\\verify-readers.log",
+      "parsed": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null,
+        "durationMs": null
+      },
+      "summary": "",
+      "stdoutTail": "  TEST_ONLY  createStreamHandlers.review-changed  (src/web/shell/stream-wiring.js:27)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.crawl-changed  (src/web/shell/stream-wiring.js:31)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.download-changed  (src/web/shell/stream-wiring.js:37)  src=0 tests=2\n  TEST_ONLY  createStreamHandlers.cover-ready  (src/web/shell/stream-wiring.js:39)  src=0 tests=2\n  TEST_ONLY  createStreamHandlers.waterfall-changed  (src/web/shell/stream-wiring.js:41)  src=0 tests=3\n  TEST_ONLY  createStreamHandlers.identity-changed  (src/web/shell/stream-wiring.js:49)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.notifications-changed  (src/web/shell/stream-wiring.js:50)  src=0 tests=3\nPASS ZERO-READER keys=2659",
+      "stderrTail": ""
+    },
+    {
+      "id": "scan-no-detail-shell",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/scan-no-detail-shell.mjs"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 133,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-16-17\\astra-fix\\l0\\logs\\scan-no-detail-shell.log",
+      "parsed": {
+        "tests": null,
+        "pass": null,
+        "fail": null,
+        "skipped": null,
+        "todo": null,
+        "durationMs": null
+      },
+      "summary": "",
+      "stdoutTail": "PASS no-detail-shell hits=0（platform 无 detail-* 文件、无 detail 端点/注入残留）",
+      "stderrTail": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "code-size",
+      "status": 0,
+      "checked": 20,
+      "violations": []
+    }
+  ],
+  "manual": [
+    "五项最高要求逐项独立核查：功能完整、模块化四子条与 20 KB、单一规则、无空判、修改空间。",
+    "阶段有效义务逐条审阅：seq、条件、禁止事项、例外与负例均可运行，不以结构 PASS 代替。"
+  ],
+  "manualEvidence": null,
+  "workdir": null,
+  "error": null
+}

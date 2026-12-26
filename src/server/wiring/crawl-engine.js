@@ -51,6 +51,7 @@ export function createCrawlEngineWiring({
   const newSiteGate = createNewSiteSimilarityGate({ db });
   const verifyNewSiteWorks = newSiteGate.listIncompleteWorkIds;
 
+  const admission = createVisitAdmission(db, { now: clock, onTags });
   const engine = createEngine({
     repository: crawlRepo,
     rounds: crawlRounds,
@@ -64,7 +65,10 @@ export function createCrawlEngineWiring({
     }),
     verifyNewSiteWorks,
     onArtistProgress,
-    admission: createVisitAdmission(db, { now: clock, onTags }),
+    admission: {
+      admitSourceRecord: (record, options) => crawlRepo.enqueueWrite(() =>
+        admission.admitSourceRecord(record, options)),
+    },
     fetchRecords: accountRecordsOf,
     authorization: () => authorizationOf(),
     pixivCapacity,

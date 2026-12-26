@@ -5,7 +5,7 @@ import { stage } from './scheduler.js';
 import { createPublishing } from './publishing.js';
 import { processedFact, exhaustedFact } from './source-progress.js';
 import { createFetchFacts } from './fetch-facts.js';
-import { pixivDetailFact } from './pixiv-detail-fact.js';
+import { taskWrites } from './task-writes.js';
 import { abortArtist } from './abort-artist.js';
 import { createRescanRunner } from './rescan-runner.js';
 import { createGateRecovery } from './gate-recovery.js';
@@ -108,24 +108,7 @@ export function createEngine({
       record: progress.record ?? 0,
       facts: { ...(progress.facts ?? {}) },
     };
-    const touch = () => {
-      if (stale()) return;
-      const now = clock();
-      repository.touchTask?.(task.id, now);
-      if (rescanId != null) repository.touchRescan?.(rescanId, now);
-    };
-    const persist = (patch = {}) => {
-      if (stale()) return;
-      return stage('save', () => {
-        const now = clock();
-        const updated = repository.updateTask(task.id, {
-          progressJson: JSON.stringify({ ...state, ...patch }),
-          updatedAt: now,
-        });
-        if (rescanId != null) repository.touchRescan?.(rescanId, now);
-        return updated;
-      });
-    };
+    const { touch, persist, finishHeartbeat, fetched, save } = taskWrites(repository, task.id, rescanId, state, clock, stale);
     let activeSource = null;
     const facts = createFetchFacts({ clock, persist, state });
     try {
@@ -189,7 +172,7 @@ export function createEngine({
               catalogSeen = true;
               return facts.catalog(factKey, illustIds);
             },
-          }));
+          }).finally(finishHeartbeat));
         } catch (err) {
           if (stale()) return;
           // 取数失败也是本轮真实事实：如实记录后按原路径失败（不改失败语义）。
@@ -198,17 +181,7 @@ export function createEngine({
         }
         if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
         await facts.fetched(factKey, accounts[a].platform, records);
-        await stage('save', () => {
-          repository.appendTaskEvent({
-            taskId: task.id, ts: clock(), kind: 'source_fetched', detail: { source: accounts[a].platform },
-          });
-          for (const record of records) {
-            if (record.onlineValidDetail !== undefined) repository.appendTaskEvent({
-              taskId: task.id, ts: clock(), kind: 'p_valid_detail',
-              detail: pixivDetailFact(record),
-            });
-          }
-        });
+        await fetched(accounts[a].platform, records);
         return records;
       }
 
@@ -220,6 +193,17 @@ export function createEngine({
         let boundaryYield = false;
         const platform = accounts[a].platform;
         const ports = platform === 'P' ? pixivCapacity?.() : siteCapacity?.(platform);
+        // Catalog capacity is already free. Protect the next priority decision
+        // across cursor commits, including the first one, never across cover I/O.
+        async function persistBoundary(betweenRecords) {
+          job?.boundaries?.set(factKey, platform);
+          try {
+            await persist();
+            if (betweenRecords) await new Promise(setImmediate);
+          } finally {
+            job?.boundaries?.delete(factKey);
+          }
+        }
         const completed = await processRecord.batch({
           task,
           records,
@@ -230,7 +214,7 @@ export function createEngine({
             if (r === start) {
               state.account = a;
               state.record = start;
-              await persist();
+              await persistBoundary(false);
             }
             const current = repository.getTask(task.id);
             if (stale() || current.status === 'failed_terminal') return false;
@@ -275,12 +259,7 @@ export function createEngine({
             state.facts[factKey] = processedFact(state.facts[factKey], {
               processed: r + 1, cursor: record.sourcePid,
             });
-            await persist();
-            // Keep the next priority check ahead of competing claims across
-            // the cooperative yield, without reserving a slot during cover I/O.
-            if (hasNext) job?.boundaries?.set(factKey, platform);
-            await new Promise(setImmediate);
-            if (hasNext) job?.boundaries?.delete(factKey);
+            await (hasNext ? persistBoundary(true) : persist());
           },
         });
         if (!completed) return;
@@ -297,8 +276,8 @@ export function createEngine({
       // 纳入唯一 try；complete 整体标 save，afterTask 逐处核后仅把函数体内真实写各自标 save，
       // 不整体包裹其查询决策（保留无阶段意外 → null／「未知」）。
       // 719：收尾写 done 前复核真实状态；已被终止的任务不得被完成写回 done。
-      const finished = await stage('save', () => repository.transaction(() => {
-        if (stale() || repository.getTask(task.id).status === 'failed_terminal') return false;
+      const finished = await save(() => {
+        if (repository.getTask(task.id).status === 'failed_terminal') return false;
         // 取数期间可能又绑定账号。保留已完成游标，回队后只领取尚未走完的账号。
         if (rescanId == null && pendingGroups(accountsOf(task.artist_id), state).size) {
           repository.updateTask(task.id, { status: 'queued', updatedAt: clock() });
@@ -310,7 +289,7 @@ export function createEngine({
         scheduler.complete(task.id);
         if (rescanId != null) repository.updateRescan(rescanId, { status: 'done', now: clock() });
         return true;
-      }));
+      });
       if (!finished) return;
       publishing.afterTask(task);
       onArtistProgress?.(task.artist_id);
