@@ -14,42 +14,43 @@
     </div>
     <div v-else-if="state === 'loading'" class="waterfall-page__state" data-testid="waterfall-loading">加载中…</div>
     <template v-else>
-      <!-- G122：刷新失败不用局部结果覆盖旧快照——旧已提交页面继续渲染可交互，失败以
-           非阻塞提示条给出（沿用本页既有 state 文本构件，不新造提示样式/色值）。 -->
       <div v-if="refreshError" class="waterfall-page__state" role="alert" data-testid="waterfall-refresh-error">
         刷新失败：{{ refreshError }}（继续显示上次的页面）
       </div>
-      <!-- 跳页意图被取消/不可执行时的如实提示（seq 114/118：不落页、不改数字、不发请求）。 -->
       <div v-if="seekNotice !== ''" class="waterfall-page__state" role="status" data-testid="waterfall-seek-notice">
         {{ seekNotice }}
       </div>
+      <NewSiteBanner
+        :summary="visibleNewSiteSummary"
+        :sources="newSiteBannerSources"
+        :active="newSite.active"
+        @enter="enterNewSiteMode"
+        @show-all="showAllFromBanner"
+        @return-all="returnToAllFromNewSite"
+      />
       <WaterfallMasonry
+        ref="masonry"
         :items="items"
-        :columns="columns"
+        :columns="displayEdits.values.columns ?? columns"
         v-bind="displayPrefs"
         @ctx="openCtx"
         @open="openPreview"
         @download="downloadCard"
         @viewport="scheduleCovers"
       />
-      <div v-if="!isEmptyView && page < pageCount" class="waterfall-page__more">
-        <button type="button" class="waterfall-page__more-btn" data-testid="waterfall-load-more" @click="loadMore">
-          加载更多
-        </button>
-      </div>
+      <NextPage v-if="!isEmptyView && page < pageCount" :key="`${wf.viewId}:${wf.version}:${page}`"
+        :pending="pendingPage !== null" @next="loadMore" />
       <div v-else-if="isEmptyView" class="waterfall-page__state" data-testid="waterfall-empty">
-        当前勾选画师暂无已发布作品
+        {{ newSite.active ? '当前范围暂无未查看的新站图' : '当前勾选画师暂无已发布作品' }}
       </div>
     </template>
     <ViewFilterControl
       :strict="wf.strict"
       @change="onStrictChange"
     />
-    <!-- 右键菜单：页面级单实例（冻结原件 L9752—9763 同构：一张菜单按坐标开合，
-         卡片只上报被点的卡与坐标），不随卡片复制多份。 -->
     <CardContextMenu v-if="ctx" :card="ctx.card" :x="ctx.x" :y="ctx.y" @close="ctx = null" @mark-dpy="openDpy"
       @reveal="reveal" @redownload="redownloadCard" />
-    <DpyAction ref="dpy" />
+    <DpyAction ref="dpy" :has-pending-new-site="hasPendingNewSite" />
     <PreviewDialog
       v-if="preview"
       :cards="preview.cards"
@@ -63,11 +64,15 @@
 
 <script>
 import WaterfallMasonry from './WaterfallMasonry.vue';
+import NextPage from './NextPage.vue';
 import ViewFilterControl from './ViewFilterControl.vue';
 import CardContextMenu from './CardContextMenu.vue';
 import PreviewDialog from './PreviewDialog.vue';
 import DpyAction from './DpyAction.vue';
+import NewSiteBanner from './NewSiteBanner.vue';
 import { getWaterfallUi, getPanelUi, setWaterfallView, setWaterfallStrict, onColumnsChanged, getBlacklistRevision, getDisplayPrefsRevision } from '../shell/store.js';
+import { getNewSiteState, setNewSiteOnly, setNewSiteWatermark, markNewSiteAcked } from './new-site-state.js';
+import { ackNewSiteQuietly, hasPendingNewSiteForScope, summarizeScopeNewSite, visibleNewSiteBanner } from './new-site-api.js';
 import { onDownloadChanged } from '../shell/download-events.js';
 import tokens from '../shell/tokens.json';
 import { viewQuery } from './request-query.js';
@@ -88,31 +93,75 @@ const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallPage',
-  components: { WaterfallMasonry, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction },
+  components: { WaterfallMasonry, NextPage, ViewFilterControl, CardContextMenu, PreviewDialog, DpyAction, NewSiteBanner },
+  inject: {
+    displayEdits: { default: null },
+    initialWaterfall: { default: null },
+  },
   props: { artists: { type: Array, required: true } },
   data() {
     return {
-      state: 'loading', // loading | ready | error（error 只在首屏无已提交数据时成立）
+      state: 'loading',
       errorMessage: '',
-      refreshError: '', // 已有页面时刷新/跳页失败的原因（非阻塞提示，不清旧画面）
+      refreshError: '',
       items: [],
-      columns: null, // null＝未设偏好（Masonry 走断点表）
-      displayPrefs: {},
-      preloadCount: 0,
-      ctx: null, // 右键菜单锚点：{ card, x, y }（null＝菜单不渲染）
-      pendingPage: null, // 在途分页请求的目标页（同一时刻至多一个，非第二份分页状态）
-      seekNotice: '', // 跳页被取消/不可执行的提示（非阻塞，不替代错误态）
-      preview: null, // { cards, start } | null（seq 707：打开时的序列快照与起点）
-      viewEpoch: 0, // 视图请求单调代次：丢弃已过时画师/首屏的迟到响应
-      columnsSeq: 0, // 列数偏好单调请求序号：防止迟到启动响应覆盖已保存的新列数
+      columns: null,
+      savedDisplay: {},
+      ctx: null,
+      pendingPage: null,
+      seekNotice: '',
+      preview: null,
+      viewEpoch: 0,
+      columnsSeq: 0,
+      pendingReturnPage: null,
     };
   },
   computed: {
+    displayPrefs() {
+      const { columns, fullImagePreload, preloadCount, ...layout } = this.currentDisplay;
+      return layout;
+    },
+    currentDisplay() {
+      return { ...this.savedDisplay, ...this.displayEdits.values };
+    },
+    preloadCount() {
+      return this.currentDisplay.fullImagePreload ? this.currentDisplay.preloadCount : 0;
+    },
     wf() {
       return getWaterfallUi();
     },
+    newSite() {
+      return getNewSiteState();
+    },
+    newSiteSummary() {
+      return summarizeScopeNewSite({
+        artists: this.artists,
+        viewingArtistId: this.viewingArtistId,
+        viewingSocietyId: this.viewingSocietyId,
+      });
+    },
+    visibleNewSiteSummary() {
+      return visibleNewSiteBanner({
+        summary: this.newSiteSummary,
+        page: this.page,
+        ackedByArtist: this.newSite.ackedByArtist,
+      });
+    },
+    newSiteBannerSources() {
+      return this.newSite.sources?.length ? this.newSite.sources : (this.newSiteSummary?.sources ?? []);
+    },
+    hasPendingNewSite() {
+      return hasPendingNewSiteForScope({ artists: this.artists, viewingArtistId: this.viewingArtistId });
+    },
+    scopeKey() {
+      const base = this.viewingArtistId ? 'artist:' + this.viewingArtistId : 'society:' + this.viewingSocietyId;
+      return `${base}|ns:${this.newSite.active ? 1 : 0}`;
+    },
     viewingArtistId() {
       return getPanelUi().viewingArtistId;
+    },
+    viewingSocietyId() {
+      return getWaterfallUi().societyId;
     },
     cssVars() {
       return {
@@ -128,14 +177,17 @@ export default {
     pageCount() {
       return this.wf.pageCount;
     },
-    // 空集合视图的单一谓词：watch 与模板同读这一处（不各写一遍）。pageCountOf(0)=1 使协议
-    // 无法区分「0 项」与「1—40 项」，故空集合只能由唯一持有 items 的本组件判定（seq 114/118）。
+    // 空集合视图的单一谓词：watch 与模板同读这一处。
     isEmptyView() {
       return this.state === 'ready' && this.wf.page === 1 && this.items.length === 0;
     },
   },
   watch: {
+    state(value) {
+      if (value === 'ready') this.$emit('waterfall-ready');
+    },
     'wf.strictRevision': 'rebuildFromTop',
+    'wf.resolutionRevision': 'rebuildFromTop',
     'wf.selectionRevision': 'rebuildFromTop',
     // 非 immediate：只在 PageInput 写入新意图时触发（首屏残留由 init 清除）。
     'wf.seekRequest.seq'(seq) {
@@ -145,16 +197,10 @@ export default {
     pendingPage(next, prev) {
       if (next === null && prev !== null) this.nav.consumeSeek();
     },
-    viewingArtistId() {
-      const epoch = this.viewEpoch + 1;
-      this.loadView().catch((err) => {
-        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
-      });
-    },
+    scopeKey: 'reloadScope',
   },
   created() {
-    // 翻页通道（跳页意图＋加载更多）的唯一执行链在 page-navigation.js：本页只装配视图快照、
-    // 在途槽、视图提交面与两处提示位；取页仍在本档直写 '/api/' 字面量（egress 逐文件守卫）。
+    // 翻页通道（跳页意图＋加载更多）与刷新通道各自独立装配。
     this.nav = createPageNavigator({
       view: () => this.wf,
       pendingOf: () => this.pendingPage,
@@ -182,8 +228,7 @@ export default {
           return r.json();
         }),
     });
-    // 刷新通道（请求体构造、版本归属、提交结果）的唯一实现在 refresh-channel.js：
-    // 本页只装配视图快照、提交面、提示位与视口锚，三个入口共用这一份。
+    // 刷新通道的唯一实现在 refresh-channel.js。
     this.refreshChannel = createRefreshChannel({
       view: () => this.wf,
       applyView: (payload) => {
@@ -201,6 +246,8 @@ export default {
       visibleAnchor: () => this.visibleAnchorWorkId(),
       onIdle: () => this.nav.consumeSeek(),
       artistIdOf: () => this.viewingArtistId,
+      societyIdOf: () => this.viewingSocietyId,
+      newSiteOnlyOf: () => this.newSite.active,
       viewTokenOf: () => this.viewEpoch,
       isActive: () => !this._isDestroyed,
     });
@@ -211,8 +258,10 @@ export default {
   mounted() {
     this.$watch(getBlacklistRevision, () => this.refreshChannel.refresh());
     this.$watch(getDisplayPrefsRevision, this.fetchDisplayPrefs, { immediate: true });
-    // §5.6：设置面保存成功 → 无值信号 → 重读同一偏好（列数值不在信号里，也不在本页之外存第二份）。
-    this.offColumns = onColumnsChanged(() => this.fetchColumns());
+    // 已落库的列数仍经原有信号重读。
+    this.offColumns = onColumnsChanged(async () => {
+      if (await this.fetchColumns()) this.displayEdits.acknowledge(['columns']);
+    });
     this.offDownload = onDownloadChanged((detail) => this.syncDownloadStates(detail));
     // R2-B06：完成事实的应用走同一条刷新链；整轮完成一律不保位（GM-319、RUN-02）。
     // 回调返回真实 Promise 结果：会话按它决定是否写游标／发完成通知（失败会在正常入口重试）。
@@ -220,66 +269,111 @@ export default {
     // §2.6 第 684 行：回页（挂载）也是补取入口——断线或离页期间完成的轮只由这次 flush 交付。
     this.$similarity?.flush();
   },
+  activated() {
+    this.activePage = true;
+    if (this.needsReloadOnActivate) {
+      this.needsReloadOnActivate = false;
+      this.init();
+      return;
+    }
+    if (this.savedScrollY == null) return;
+    const targetY = this.savedScrollY;
+    window.scrollTo(0, targetY);
+    this.$nextTick(() => {
+      window.scrollTo(0, targetY);
+      this.$refs.masonry?.resumeAfterActivate?.();
+    });
+    this.$similarity?.flush();
+    this.syncDownloadStates();
+  },
+  deactivated() {
+    this.activePage = false;
+    if (this.state !== 'ready') {
+      this.viewEpoch += 1;
+      this.needsReloadOnActivate = true;
+    }
+    this.savedScrollY = this.$refs.masonry?.scrollTop ?? window.scrollY;
+  },
   beforeDestroy() {
     if (this.offColumns) this.offColumns();
     if (this.offDownload) this.offDownload();
     if (this.offApplied) this.offApplied();
   },
   methods: {
+    reloadScope() {
+      const targetPage = !this.newSite.active ? this.pendingReturnPage : null;
+      this.pendingReturnPage = null;
+      const epoch = this.viewEpoch + 1;
+      this.loadView({ fromTop: true, page: targetPage }).catch((err) => {
+        if (this.viewEpoch === epoch) this.refreshError = String(err?.message ?? err);
+      });
+    },
     async fetchDisplayPrefs() {
       const request = {};
       this.displayRequest = request;
       try {
-        const { fullImagePreload, preloadCount, ...layout } = await readDisplayPrefs();
+        const saved = await readDisplayPrefs();
         if (this._isDestroyed || request !== this.displayRequest) return;
-        this.displayPrefs = layout;
-        this.preloadCount = fullImagePreload ? preloadCount : 0;
+        this.savedDisplay = saved;
+        this.displayEdits.acknowledge(Object.keys(saved));
       } catch {
         // 保留上次成功读取的显示配置。
       }
     },
-    // fetch 首参一律 '/api/…' 字面量（egress 守卫口径）；失败明示进入错误态，不静默。
     async init() {
       let expectEpoch = this.viewEpoch;
       this.state = 'loading';
-      // 列数偏好属页面实例，不随旧首屏被取代跳过（init-columns）。
       this.fetchColumns();
       try {
-        // GM-043（seq 648/653）：启动恢复上次选择的筛选模式——经既有 setter 写入会话快照，
-        // 值原样使用（不猜模式→谓词映射，§18-1），随后同一请求链用它取首屏。
+        const pre = this.initialWaterfall && !this.initialWaterfall.used
+          && !this.viewingArtistId && !this.viewingSocietyId && !this.newSite.active
+          ? this.initialWaterfall
+          : null;
+        if (pre) {
+          pre.used = true;
+          setWaterfallStrict(pre.strict);
+          expectEpoch += 1;
+          await this.loadView({ anchor: pre.anchor, prefetched: pre.payload });
+          return;
+        }
         const [anchorPref, strictPref] = await Promise.all([
           fetch('/api/ui-prefs/waterfall_anchor').then((r) => (r.ok ? r.json() : { value: null })),
           fetch('/api/ui-prefs/waterfall_strict').then((r) => (r.ok ? r.json() : { value: null })),
         ]);
-        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return; // 已销毁或已切画师：连会话筛选快照也不写
+        if (this._isDestroyed || this.viewEpoch !== expectEpoch) return;
         setWaterfallStrict(strictPref.value ?? STRICT_MODE.lenient);
         const anchor = anchorPref.value ? Number(anchorPref.value) : null;
         expectEpoch += 1;
         await this.loadView({ anchor });
       } catch (err) {
-        // 启动请求在途期间若已切到其他画师视图，过期首屏失败绝不覆盖已就绪画面（F01 init-race）。
         if (this._isDestroyed || this.viewEpoch !== expectEpoch) return;
         this.errorMessage = String(err?.message ?? err);
         this.state = 'error';
       }
     },
-    async loadView({ anchor = null } = {}) {
+    async loadView({ anchor = null, fromTop = false, page = null, prefetched = null } = {}) {
       const epoch = ++this.viewEpoch;
-      const qs = viewQuery(this.wf.strict, this.viewingArtistId);
-      if (anchor != null) qs.set('anchorWorkId', String(anchor));
-      const payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      });
-      // 已销毁或已有更新切画师/首屏代次：丢弃迟到响应（不写视图、不回写旧锚点）。
+      let payload;
+      if (prefetched) {
+        payload = await prefetched;
+      } else {
+        const qs = viewQuery(this.wf.strict, this.viewingArtistId, this.viewingSocietyId, this.newSite.active);
+        if (anchor != null) qs.set('anchorWorkId', String(anchor));
+        if (page != null && page > 1) qs.set('page', String(page));
+        payload = await fetch(`/api/waterfall?${qs}`).then((r) => {
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return r.json();
+        });
+      }
       if (epoch !== this.viewEpoch || !this.applyView(payload)) return;
       this.state = 'ready';
-      // 同一组件生命周期内新文档 version 从 1 起：旧文档残留的跳页意图必须在这里清掉，
-      // 否则会被 watch 以同号 version 重放（r7 O-05）。
+      this.syncDownloadStates();
+      if (fromTop) {
+        if (this.activePage !== false) window.scrollTo(0, 0);
+        else this.savedScrollY = 0;
+      }
       const leftover = this.wf.seekRequest;
       if (leftover !== null) this.nav.clearIntent(leftover.seq);
-      // seq 651：重启优先回到上次浏览作品附近——服务端已按锚点归属页出画面，这里把
-      // 锚点卡滚入视口；锚点不在当前视图（anchor=null 响应）时不强制定位。
       const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
       if (anchorWorkId != null) {
         this.$nextTick(() => {
@@ -295,22 +389,15 @@ export default {
         if (this._isDestroyed || seq !== this.columnsSeq) return;
         const n = Number(pref.value);
         this.columns = Number.isInteger(n) && n >= 1 ? n : null;
+        return true;
       } catch {
         if (!this._isDestroyed && seq === this.columnsSeq) this.columns = null; // 偏好缺失不是错误态：如实走断点表
       }
     },
-    // 视图提交的唯一入口（首屏/刷新/跳页/加载更多都经此写共享视图）：实例已销毁＝这批响应
-    // 不属于当前浏览文档，整体不提交（items 与 store 锚点都不写），返回 false 让调用方连随后的
-    // 滚动、提示一并跳过；判活只看这一处，不另存视图副本、不在错提交后回滚清洗。
     applyView(payload, { append = false } = {}) {
       if (this._isDestroyed) return false;
-      // 页码与画面同源出自同一响应（G121 原子提交；F1：不另行覆写页码）；
-      // 成功载荷由服务端 head 统一出料，items/pageCount 恒在——不做缺省修补。
       const pageItems = payload.items;
-      // 「加载更多」＝把下一页接在当前画面之后（G-CAND-118/119 的连续浏览）；
-      // 跳页/首屏/刷新＝整页替换。两种操作共用一个 items 事实，不存第二份分页状态。
       this.items = append ? [...this.items, ...pageItems] : pageItems;
-      // 页码/页数/画面同源出自同一响应：唯一写入方写共享视图（不再维护局部 pageCount）。
       setWaterfallView({
         viewId: payload.viewId,
         version: payload.version,
@@ -318,8 +405,25 @@ export default {
         pageCount: payload.pageCount,
         pageSize: payload.pageSize,
       });
+      if (payload.newSiteOnly) setNewSiteWatermark(payload.newSiteWatermark);
       persistAnchor(this.items);
       return true;
+    },
+    enterNewSiteMode() {
+      const s = this.newSiteSummary;
+      setNewSiteOnly(true, { returnPage: this.wf.page, sources: s?.sources ?? [], artistId: s?.artistIds?.[0] ?? this.viewingArtistId });
+    },
+    showAllFromBanner() {
+      const s = this.newSiteSummary;
+      if (s) ackNewSiteQuietly({ artistIds: s.artistIds, upToReleasedAt: s.maxReleasedAt, markAcked: markNewSiteAcked });
+    },
+    returnToAllFromNewSite() {
+      const { returnPage, artistId, watermark } = this.newSite;
+      const s = this.newSiteSummary;
+      const id = artistId ?? s?.artistIds?.[0] ?? this.viewingArtistId;
+      ackNewSiteQuietly({ artistIds: id ? [id] : s?.artistIds, upToReleasedAt: watermark ?? s?.maxReleasedAt ?? null, markAcked: markNewSiteAcked });
+      this.pendingReturnPage = Number.isInteger(returnPage) && returnPage > 1 ? returnPage : null;
+      setNewSiteOnly(false);
     },
     loadMore() {
       this.nav.loadMore();
@@ -340,15 +444,16 @@ export default {
     },
     // 勾选、严格切换与相似整轮完成共用无锚重建，提交后回顶。
     rebuildFromTop() {
-      return this.refreshChannel.rebuildFromTop(() => window.scrollTo(0, 0));
+      return this.refreshChannel.rebuildFromTop(() => {
+        if (this.activePage !== false) window.scrollTo(0, 0);
+        else this.savedScrollY = 0;
+      });
     },
-    // 保位刷新（名单变更／后台更新）不滚动，位置由浏览器与既有 651 锚点路径保持。
-    // seq 650/651：视口锚点求取见 view-anchor.js（纯 DOM 读），此处只转调。
+    // seq 650/651：视口锚点求取转调 view-anchor.js。
     visibleAnchorWorkId() {
       return visibleAnchorWorkId(this.$el);
     },
-    // 右键菜单锚点（seq 2 右键「打开原站页面」；冻结原件 onCtxMenu 同型：先清锚再换坐标）。
-    // DPY 确认框由本页持有的单一实例（ref="dpy"）承载，菜单只上报锚点，不自行开框。
+    // seq 2 右键菜单与 DPY 确认框入口。
     openCtx(ev, card) {
       this.ctx = { card, x: ev.clientX, y: ev.clientY };
     },
@@ -358,14 +463,12 @@ export default {
     reveal(card) {
       return revealWork(card);
     },
-    // seq 690/707：封面单击 → 软件内预览。序列＝当次 items 的浅拷贝（不复用 items 本体、
-    // 不改写卡片），起点＝被点卡的实例身份；关闭后重新打开取最新 items。
+    // seq 690/707：封面单击打开软件内预览。
     openPreview(card) {
       const cards = buildSequence(this.items);
       this.preview = { cards, start: indexOfCard(cards, card) };
     },
-    // seq 700：关闭只置 null（不 scrollTo／不 scrollIntoView／不写 scrollTop）——滚动位置与
-    // 锚点由浏览器与既有 651 路径自行保持，不新增任何定位策略。
+    // seq 700：关闭只置 null，由浏览器保持滚动位置。
     closePreview() {
       this.preview = null;
     },
@@ -380,7 +483,11 @@ export default {
       this.seekNotice = outcome.notice;
     },
     scheduleCovers(groups) {
-      return this.coverSched.onViewport(groups);
+      // 预取与卡片实际请求同一显示资源：样本图开关关＝thumb，开＝sample（seq 532）。
+      return this.coverSched.onViewport({
+        ...groups,
+        variant: this.displayPrefs?.thumbSample === true ? 'sample' : 'thumb',
+      });
     },
     // R1：下载状态变更或 SSE 重连时按版本与单调请求序号合并状态，丢弃同版本迟到旧响应。
     async syncDownloadStates(detail) {

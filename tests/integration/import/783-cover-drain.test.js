@@ -15,8 +15,11 @@ test('an active cover can finish while a new cover waits for import to release t
       has: workId => generated.has(workId),
       write: entry => generated.set(entry.workId, { ...entry, bytes: entry.bytes ?? image }),
     },
-    factsOf: workId => ({ workId, pageKey: null, artistId: 1, relPath: 'image' }),
-    priority: {},
+    factsOf: workId => ({
+      workId, pageKey: null, artistId: 1, relPath: 'image',
+      versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }],
+    }),
+    priority: { pick: (_kind, usable) => ['Y'].find(usable) },
     readBytes: () => image,
     publish: ({ workId }) => { if (workId === 2) notifySecond(); },
     isImportPending: () => pending,

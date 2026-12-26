@@ -33,10 +33,10 @@ test('835 空库直接收录六种输入，重复识别已绑定账号不再建�
     assert.equal(search.state.identify.candidates[0].account?.account_uid, uid, term);
     const [artist] = repo.listArtists();
     assert.equal(artist.status, 'confirmed');
-    assert.deepEqual(repo.listSelection(), [artist.id]);
+    assert.deepEqual(repo.listSelection(), []);
     assert.ok(repo.getFetchScope(artist.id));
     assert.deepEqual(repo.listAllAccounts().map((row) => [row.artist_id, row.platform, row.account_uid, row.binding_origin]),
-      [[artist.id, source, uid, 'auto']]);
+      [[artist.id, source, uid, 'manual']]);
     await search.submit(input);
     assert.deepEqual(repo.listArtists(), [artist]);
     assert.equal(repo.listAllAccounts().length, 1);
@@ -46,7 +46,7 @@ test('835 空库直接收录六种输入，重复识别已绑定账号不再建�
   }
 });
 
-test('835 空库或显式新建时，多候选待人工确认，未知结果不建画师', async (t) => {
+test('835 空库多候选只展示证据，按勾选逐项建档为人工绑定', async (t) => {
   const { base, repo } = await identifyApp(t, {
     data: {
       yTags: { 777: { first: 'artist', second: 'artist' } },
@@ -63,12 +63,24 @@ test('835 空库或显式新建时，多候选待人工确认，未知结果不�
   await search.submit('did999');
   assert.deepEqual(repo.listArtists(), []);
   await search.submit('yid777');
-  const [artist] = repo.listArtists();
-  assert.equal(artist.status, 'pending_identity');
-  assert.equal(repo.getFetchScope(artist.id), null);
+  const result = search.state.identify;
+  assert.equal(result.outcome, 'ok');
+  assert.deepEqual(result.candidates.map((candidate) => [candidate.accountUid, candidate.rank]),
+    [['501', 0], ['502', 1]]);
+  assert.ok(result.candidates.every((candidate) => candidate.evidence.some((item) => item.kind === 'work_credit')));
+  assert.ok(result.candidates.every((candidate) => candidate.candidateId === undefined), '未勾选前不建待识别档');
+  assert.deepEqual(repo.listArtists(), []);
   assert.deepEqual(repo.listAllAccounts(), []);
-  const ids = search.state.identify.candidates.map((candidate) => candidate.candidateId);
-  assert.deepEqual(ids.map((id) => repo.getCandidate(id)?.status), ['pending', 'pending']);
+
+  const first = await search.importCandidate(result, result.candidates[0], null);
+  assert.equal(first.binding_origin, 'manual');
+  assert.equal(repo.getArtist(first.artist_id).status, 'confirmed');
+  const second = await search.importCandidate(result, result.candidates[1], null);
+  assert.equal(second.binding_origin, 'manual');
+  assert.notEqual(second.artist_id, first.artist_id);
+  assert.deepEqual(repo.listAllAccounts().map((row) => [row.platform, row.account_uid, row.binding_origin]).sort(),
+    [['Y', '501', 'manual'], ['Y', '502', 'manual']]);
+  assert.equal(repo.listArtists().length, 2);
 
   const existingId = registerArtist(repo);
   const populatedSearch = createSearchSession({
@@ -80,29 +92,14 @@ test('835 空库或显式新建时，多候选待人工确认，未知结果不�
   });
   await populatedSearch.submit('yid777');
   assert.ok(populatedSearch.state.identify.candidates.every((candidate) => candidate.candidateId === undefined));
-  await populatedSearch.associate(null);
-  assert.deepEqual(populatedSearch.state.identify.candidates.map((candidate) => candidate.candidateId), ids);
-  assert.deepEqual(repo.listArtists().map((row) => row.id), [artist.id, existingId]);
-  assert.deepEqual(repo.listAllAccounts(), []);
-
-  const selectionBeforeConfirm = repo.listSelection();
-  assert.ok(!selectionBeforeConfirm.includes(artist.id));
-  const confirmation = await fetch(`${base}/api/binding-candidates/${ids[0]}/confirm`, { method: 'POST' });
-  assert.equal(confirmation.status, 200);
-  assert.equal(repo.getArtist(artist.id).status, 'confirmed');
-  assert.deepEqual(repo.listSelection(), [artist.id, ...selectionBeforeConfirm]);
-  repo.setSelection(artist.id, false);
-  const secondConfirmation = await fetch(`${base}/api/binding-candidates/${ids[1]}/confirm`, { method: 'POST' });
-  assert.equal(secondConfirmation.status, 200);
-  assert.deepEqual(repo.listSelection(), selectionBeforeConfirm);
-
-  await populatedSearch.submit('pid555');
-  await populatedSearch.associate(null);
-  const account = repo.listAllAccounts().find((row) => row.account_uid === '9001');
-  assert.equal(account.account_uid, '9001');
-  assert.equal(account.binding_origin, 'auto');
-  assert.ok(![artist.id, existingId].includes(account.artist_id));
-  assert.deepEqual(repo.listSelection(), [...selectionBeforeConfirm, account.artist_id]);
+  assert.equal(repo.listAllAccounts().length, 2, '已有画师时搜索不得自动绑定');
+  const third = await populatedSearch.importCandidate(populatedSearch.state.identify,
+    populatedSearch.state.identify.candidates[0], null);
+  assert.equal(third.binding_origin, 'manual');
+  assert.equal(third.artist_id, first.artist_id, '重复导入同一账号须复用原画师，不重复建档');
+  assert.deepEqual(repo.listArtists().map((row) => row.id).sort((a, b) => a - b),
+    [first.artist_id, second.artist_id, existingId].sort((a, b) => a - b));
+  assert.equal(repo.listAllAccounts().length, 2);
 });
 
 test('640/835 来源管理首次绑定默认勾选，取消勾选后绑定及重新绑定保留选择', async (t) => {
@@ -120,39 +117,47 @@ test('640/835 来源管理首次绑定默认勾选，取消勾选后绑定及重
     fetch: (path, options) => fetch(base + path, options),
   });
   await search.submit('yid777');
-  const [artist] = repo.listArtists();
+  const artistId = repo.startIdentification();
+  const artist = repo.getArtist(artistId);
   assert.equal(artist.status, 'pending_identity');
   assert.equal(search.state.identify.candidates.length, 2);
   assert.deepEqual(repo.listSelection(), []);
 
   async function bind(accountUid) {
-    const response = await fetch(`${base}/api/accounts`, {
+    return fetch(`${base}/api/accounts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ artistId: artist.id, platform: 'Y', accountUid }),
     });
-    assert.equal(response.status, 200);
-    return (await response.json()).account;
   }
-  const first = await bind('501');
+  const firstResponse = await bind('501');
+  assert.equal(firstResponse.status, 200);
+  const first = (await firstResponse.json()).account;
+  assert.equal(first.account_uid, '501');
   assert.equal(repo.getArtist(artist.id).status, 'confirmed');
-  assert.deepEqual(repo.listSelection(), [artist.id]);
-  repo.setSelection(artist.id, false);
-  const second = await bind('502');
   assert.deepEqual(repo.listSelection(), []);
+  repo.setSelection(artist.id, false);
+  const secondResponse = await bind('502');
+  assert.equal(secondResponse.status, 200);
+  const second = (await secondResponse.json()).account;
+  assert.equal(second.account_uid, '502');
+  assert.deepEqual(repo.listSelection(), []);
+  assert.deepEqual(repo.listAccounts(artist.id).map((row) => row.account_uid).sort(), ['501', '502']);
+  assert.equal(repo.getArtist(artist.id).status, 'confirmed');
 
-  for (const account of [first, second]) {
-    assert.equal((await fetch(`${base}/api/accounts/${account.id}`, { method: 'DELETE' })).status, 200);
-  }
+  assert.equal((await fetch(`${base}/api/accounts/${first.id}`, { method: 'DELETE' })).status, 200);
+  assert.equal((await fetch(`${base}/api/accounts/${second.id}`, { method: 'DELETE' })).status, 200);
   assert.equal(repo.getArtist(artist.id).status, 'pending_identity');
   await search.submit('yid777');
   assert.deepEqual(repo.listArtists().map((row) => row.id), [artist.id]);
-  await bind('501');
+  const rebind = await bind('501');
+  assert.equal(rebind.status, 200);
+  assert.equal((await rebind.json()).account.account_uid, '501');
   assert.equal(repo.getArtist(artist.id).status, 'confirmed');
   assert.deepEqual(repo.listSelection(), []);
 });
 
-test('640 已移除搜索建档的编号复用后，确认文件夹画师的来源保留取消勾选', async (t) => {
+test('640 已移除待识别画师的编号复用后，确认文件夹画师的来源保留取消勾选', async (t) => {
   const { base, repo } = await identifyApp(t, {
     data: {
       yTags: { 777: { first: 'artist', second: 'artist' } },
@@ -167,10 +172,10 @@ test('640 已移除搜索建档的编号复用后，确认文件夹画师的来�
     fetch: (path, options) => fetch(base + path, options),
   });
   await search.submit('yid777');
-  const [removed] = repo.listArtists();
-  repo.transaction(() => repo.clearForArtist(removed.id));
+  const removed = repo.startIdentification();
+  repo.transaction(() => repo.clearForArtist(removed));
   const folderArtist = repo.ensureArtistFromFolder('Folder artist');
-  assert.equal(folderArtist, removed.id);
+  assert.equal(folderArtist, removed);
   repo.setSelection(folderArtist, false);
   const candidateId = repo.addCandidate({ artistId: folderArtist, platform: 'Y', accountUid: '501' });
   const confirmation = await fetch(`${base}/api/binding-candidates/${candidateId}/confirm`, { method: 'POST' });
@@ -246,7 +251,7 @@ test('835 紧凑文本保持唯一自动关联、多候选待确认、未识别�
     await session.associate(artistId);
     assert.deepEqual(requests.at(-1).body, { ...body, artistId });
     const { account } = session.state.identify.candidates[0];
-    assert.equal(account.binding_origin, 'auto');
+    assert.equal(account.binding_origin, 'manual');
     assert.equal(account.account_uid, uid);
     assert.equal(account.artist_id, artistId);
     assert.equal(repo.listAllAccounts().length, before + 1);

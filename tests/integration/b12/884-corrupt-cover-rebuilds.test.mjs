@@ -1,20 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
-import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
 import zlib from 'node:zlib';
-import { createHandler } from '../../../src/server/http.js';
-import { listenFree } from '../_listen.js';
-import { createCoverCache } from '../../../src/server/cover/cache.js';
-import { createCoverGenerator } from '../../../src/server/cover/generator.js';
-import { createCoverRoutes } from '../../../src/server/cover/routes.js';
+import { startServer, startMockHttp } from '../../helpers/server-contract.mjs';
 
-async function coverGet(base, workId) {
-  const res = await fetch(`${base}/api/cover/${workId}`);
-  const bytes = Buffer.from(await res.arrayBuffer());
+async function coverGet(srv, workId) {
+  const res = await srv.request('GET', `/api/cover/${workId}`);
+  const bytes = res.buffer;
   let decoded = false;
   let fullyDecodes = false;
   try {
@@ -71,98 +65,118 @@ function corruptIdat(png) {
   return Buffer.concat(out);
 }
 
-test('884 普通封面缓存损坏后请求自动重建，未损坏时命中缓存不重复抓取', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-884-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
-  const png = await sharp({ create: { width: 24, height: 24, channels: 3, background: '#ff0000' } }).png().toBuffer();
-  let sourceFetches = 0;
-  const cache = createCoverCache({ dataDir: dir });
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({ workId, artistId: 7, pageKey: null, relPath: null, versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async () => ({ ok: true, works: [{ fileUrl: 'http://example.test/cover' }] }) }),
-    session: () => null,
-    readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => {
-      sourceFetches += 1;
-      return {
-        ok: true,
-        status: 200,
-        errorKind: null,
-        headers: { contentType: 'image/png' },
-        body: png,
-      };
-    },
+async function setupCoverEnv(t, png, prefix) {
+  let sampleFetches = 0;
+  let origin = '';
+  const mock = await startMockHttp(t, (req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.searchParams.get('login') === 'invalid') {
+      res.writeHead(403).end();
+      return;
+    }
+    if (url.pathname === '/artist.json') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{ id: 7, name: 'a' }]));
+      return;
+    }
+    if (url.pathname === '/tag.json') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'tag' }]));
+      return;
+    }
+    if (url.pathname === '/post.json') {
+      const tags = url.searchParams.get('tags') ?? '';
+      const id = tags === 'id:884' ? 884 : 9;
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{
+        id,
+        md5: `m${id}`,
+        width: 32,
+        height: 32,
+        tags: 'a',
+        preview_url: `${origin}/z/sample.png`,
+        sample_url: `${origin}/z/sample.png`,
+        file_url: `${origin}/z/original.png`,
+      }]));
+      return;
+    }
+    if (url.pathname === '/z/sample.png') {
+      sampleFetches += 1;
+      res.writeHead(200, { 'content-type': 'image/png' }).end(png);
+      return;
+    }
+    if (url.pathname === '/z/original.png') {
+      res.writeHead(200, { 'content-type': 'image/png' }).end(png);
+      return;
+    }
+    res.writeHead(404).end();
   });
-  const server = http.createServer(createHandler({ routes: createCoverRoutes({ generator, cache, viewItemsOf: () => [] }), staticRoot: null }));
-  const port = await listenFree(server);
-  t.after(() => server.closeAllConnections() ?? server.close());
-  const base = `http://127.0.0.1:${port}`;
+  origin = mock.baseUrl;
 
-  const first = await coverGet(base, 884);
+  const srv = await startServer(t, { prefix });
+  const reg = await srv.request('POST', '/api/sources/instances', { source: 'Z', origin });
+  assert.equal(reg.status, 200);
+  assert.equal(reg.body.passed, true);
+
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (source_names, status) VALUES ('{}', 'confirmed')").run().lastInsertRowid);
+  const nameId = Number(db.prepare("INSERT INTO artist_name (artist_id, name, kind, source, is_falsified) VALUES (?, 'a', 'current', 'z', 0)").run(artistId).lastInsertRowid);
+  db.prepare('UPDATE artist SET source_names = ? WHERE id = ?').run(JSON.stringify({ z: nameId }), artistId);
+  const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-884', 'incremental', 'closed', 1, 2)").run().lastInsertRowid);
+  db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Z', '884', 'available')").run(workId);
+  db.prepare('INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, ?, ?, NULL, 1)').run(workId, 'Z', '884');
+  db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Z', ?, ?, 'released', 1, 'settled', 2)").run(roundId, workId, artistId);
+  db.close();
+  sampleFetches = 0;
+
+  return {
+    srv,
+    workId,
+    coverBinPath: path.join(srv.dataDir, 'cover', `${workId}_single.bin`),
+    getSampleFetches: () => sampleFetches,
+  };
+}
+
+test('884 普通封面缓存损坏后请求自动重建，未损坏时命中缓存不重复抓取', async (t) => {
+  const png = await sharp({ create: { width: 24, height: 24, channels: 3, background: '#ff0000' } }).png().toBuffer();
+  const env = await setupCoverEnv(t, png, 'r275-b12-884-');
+
+  const first = await coverGet(env.srv, env.workId);
   assert.equal(first.status, 200);
   assert.equal(first.decoded, true);
-  assert.equal(sourceFetches, 1);
-  const second = await coverGet(base, 884);
+  assert.equal(env.getSampleFetches(), 1);
+  const second = await coverGet(env.srv, env.workId);
   assert.equal(second.decoded, true);
-  assert.equal(sourceFetches, 1, '未损坏封面必须命中缓存');
+  assert.equal(env.getSampleFetches(), 1, '未损坏封面必须命中缓存');
 
-  fs.writeFileSync(path.join(dir, 'cover', '884_single.bin'), Buffer.from('not-an-image'));
-  const repaired = await coverGet(base, 884);
+  fs.writeFileSync(env.coverBinPath, Buffer.from('not-an-image'));
+  const repaired = await coverGet(env.srv, env.workId);
   assert.equal(repaired.status, 200);
   assert.equal(repaired.decoded, true, '损坏缓存后 GET 必须返回可解码封面');
-  assert.equal(sourceFetches, 2, '损坏缓存只重建一次');
-  const cached = await coverGet(base, 884);
+  assert.equal(env.getSampleFetches(), 2, '损坏缓存只重建一次');
+  const cached = await coverGet(env.srv, env.workId);
   assert.equal(cached.decoded, true);
-  assert.equal(sourceFetches, 2, '修复后继续命中缓存');
+  assert.equal(env.getSampleFetches(), 2, '修复后继续命中缓存');
 });
 
 test('884 IDAT 损坏但元数据可解析：整像素解码识别并单次重建', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-884-idat-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   const png = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#00ff00' } }).png().toBuffer();
-  let sourceFetches = 0;
-  const cache = createCoverCache({ dataDir: dir });
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({ workId, artistId: 8, pageKey: null, relPath: null, versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }] }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async () => ({ ok: true, works: [{ fileUrl: 'http://example.test/cover' }] }) }),
-    session: () => null,
-    readBytes: () => { throw new Error('ENOENT'); },
-    fetchRemote: async () => {
-      sourceFetches += 1;
-      return {
-        ok: true,
-        status: 200,
-        errorKind: null,
-        headers: { contentType: 'image/png' },
-        body: png,
-      };
-    },
-  });
-  const server = http.createServer(createHandler({ routes: createCoverRoutes({ generator, cache, viewItemsOf: () => [] }), staticRoot: null }));
-  const port = await listenFree(server);
-  t.after(() => server.closeAllConnections() ?? server.close());
-  const base = `http://127.0.0.1:${port}`;
+  const env = await setupCoverEnv(t, png, 'r275-b12-884-idat-');
 
-  const first = await coverGet(base, 884);
+  const first = await coverGet(env.srv, env.workId);
   assert.equal(first.fullyDecodes, true);
-  assert.equal(sourceFetches, 1);
+  assert.equal(env.getSampleFetches(), 1);
 
   const corrupt = corruptIdat(png);
   const metadata = await sharp(corrupt).metadata();
   assert.equal(metadata.width, 32, '反例前提：容器与元数据仍可解析');
   await assert.rejects(sharp(corrupt).stats(), '反例前提：像素解码失败');
-  fs.writeFileSync(path.join(dir, 'cover', '884_single.bin'), corrupt);
+  fs.writeFileSync(env.coverBinPath, corrupt);
 
-  const repaired = await coverGet(base, 884);
+  const repaired = await coverGet(env.srv, env.workId);
   assert.equal(repaired.status, 200);
   assert.equal(repaired.fullyDecodes, true, '坏像素缓存必须重建为可完整解码的封面');
-  assert.equal(sourceFetches, 2, '损坏缓存只重建一次');
+  assert.equal(env.getSampleFetches(), 2, '损坏缓存只重建一次');
 
-  const cached = await coverGet(base, 884);
+  const cached = await coverGet(env.srv, env.workId);
   assert.equal(cached.fullyDecodes, true);
-  assert.equal(sourceFetches, 2, '健康命中不重复抓取');
+  assert.equal(env.getSampleFetches(), 2, '健康命中不重复抓取');
 });

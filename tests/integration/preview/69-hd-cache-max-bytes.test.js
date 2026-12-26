@@ -3,57 +3,54 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { createTaskRoutes } from '../../../src/server/crawl/task-routes.js';
-import { openDatabase } from '../../../src/server/db.js';
+import { startServer } from '../../helpers/server-contract.mjs';
 import { createPreviewCache } from '../../../src/server/preview/cache.js';
-import {
-  HD_PREVIEW_CACHE_MAX_BYTES,
-  parseHdPreviewCacheMaxBytes,
-} from '../../../src/server/platform/ui-pref-catalog.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../../..');
+const HD_PREF_KEY = 'hd_preview_cache_max_bytes';
+const EXPECTED_DEFAULT = 128 * 1024 * 1024;
 
-test('69 hd_preview_cache_max_bytes 支持正整数持久化与重启恢复，非法值 400 不落库', () => {
-  assert.equal(HD_PREVIEW_CACHE_MAX_BYTES, 'hd_preview_cache_max_bytes');
-  const expectedDefault = 128 * 1024 * 1024;
-  assert.equal(parseHdPreviewCacheMaxBytes(null), expectedDefault);
+test('69 hd_preview_cache_max_bytes 支持正整数持久化与重启恢复，非法值 400 不落库', async (t) => {
+  const srv = await startServer(t);
 
-  const env = createWaterfallEnv(test);
-  const routes = createTaskRoutes({ view: { listTasks: () => [], taskDetail: () => null }, prefs: env.prefs });
-  const get = routes.find((r) => r.method === 'GET' && r.path === '/api/ui-prefs/:key');
-  const put = routes.find((r) => r.method === 'PUT' && r.path === '/api/ui-prefs/:key');
-
-  assert.deepEqual(get.handler({ params: { key: HD_PREVIEW_CACHE_MAX_BYTES } }), {
-    key: HD_PREVIEW_CACHE_MAX_BYTES,
-    value: String(expectedDefault),
-  });
+  assert.deepEqual(
+    (await srv.request('GET', `/api/ui-prefs/${HD_PREF_KEY}`)).body,
+    { key: HD_PREF_KEY, value: String(EXPECTED_DEFAULT) },
+  );
 
   const limit = 64 * 1024 * 1024;
-  assert.deepEqual(put.handler({ params: { key: HD_PREVIEW_CACHE_MAX_BYTES }, body: { value: limit } }), {
-    key: HD_PREVIEW_CACHE_MAX_BYTES,
-    value: String(limit),
-  });
-  assert.deepEqual(get.handler({ params: { key: HD_PREVIEW_CACHE_MAX_BYTES } }), {
-    key: HD_PREVIEW_CACHE_MAX_BYTES,
-    value: String(limit),
-  });
+  const saved = await srv.request('PUT', `/api/ui-prefs/${HD_PREF_KEY}`, { value: limit });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.body, { key: HD_PREF_KEY, value: String(limit) });
+  assert.deepEqual(
+    (await srv.request('GET', `/api/ui-prefs/${HD_PREF_KEY}`)).body,
+    { key: HD_PREF_KEY, value: String(limit) },
+  );
 
   for (const bad of [0, -1024, 1.5, '64MB', null, true]) {
-    assert.throws(
-      () => put.handler({ params: { key: HD_PREVIEW_CACHE_MAX_BYTES }, body: { value: bad } }),
-      (err) => err.status === 400,
+    assert.equal(
+      (await srv.request('PUT', `/api/ui-prefs/${HD_PREF_KEY}`, { value: bad })).status,
+      400,
     );
   }
-  assert.equal(get.handler({ params: { key: HD_PREVIEW_CACHE_MAX_BYTES } }).value, String(limit));
+  assert.equal((await srv.request('GET', `/api/ui-prefs/${HD_PREF_KEY}`)).body.value, String(limit));
 
-  const reopened = openDatabase(`${env.dir}/wf.db`);
-  const row = reopened.prepare('SELECT value FROM ui_pref WHERE key = ?').get(HD_PREVIEW_CACHE_MAX_BYTES);
-  reopened.close();
+  // 真重启验证持久化恢复与落库事实。
+  await srv.restart();
+  assert.equal((await srv.request('GET', `/api/ui-prefs/${HD_PREF_KEY}`)).body.value, String(limit));
+  const db = srv.openDb({ readOnly: true });
+  const row = db.prepare('SELECT value FROM ui_pref WHERE key = ?').get(HD_PREF_KEY);
+  db.close();
   assert.equal(row.value, String(limit));
-  assert.equal(parseHdPreviewCacheMaxBytes(row.value), limit);
+
+  // 确认无手动清空高清预览缓存路由。
+  assert.equal((await srv.request('POST', '/api/preview/clear', {})).status, 404);
+  assert.equal((await srv.request('POST', '/api/preview/purge', {})).status, 404);
+  assert.equal((await srv.request('DELETE', '/api/preview/cache')).status, 404);
 });
 
+// 说明：本用例强依赖动态切换 limitBytes 与在途 Promise 栅栏以验证缩小容量不中断在途请求，
+// 无法由无注入黑盒进程等价触发，故保留内部缓存模块验证。
 test('69 容量缩小时安全淘汰最久未用条目，且不中止在途预览或强制关闭已打开结果', async () => {
   let limitBytes = 30;
   let calls = 0;
@@ -75,7 +72,6 @@ test('69 容量缩小时安全淘汰最久未用条目，且不中止在途预�
   await cache.get({ workId: 2 });
   const inflight3 = cache.get({ workId: 3 });
 
-  // 缩小容量上限至 15 字节（仅容 1 条 10B）：在途不中断、已取得结果不变
   limitBytes = 15;
   releaseInflight();
   const res3 = await inflight3;
@@ -83,7 +79,6 @@ test('69 容量缩小时安全淘汰最久未用条目，且不中止在途预�
   assert.equal(res3.ok, true);
   assert.equal(calls, 3);
 
-  // 3 为最新保留；1 与 2 已被淘汰，重取 1 需重新上游
   await cache.get({ workId: 3 });
   assert.equal(calls, 3, '3 仍在缓存');
   await cache.get({ workId: 1 });

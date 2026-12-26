@@ -14,6 +14,7 @@ import {
   deriveStates,
   deriveStatus,
   deriveLast429,
+  deriveThroughput,
   portEvents,
   buildPortView,
   buildRuntimeView,
@@ -117,20 +118,17 @@ test('236（PT19=C）切换 L 级四级互斥：链证据分类；无链证据�
   assert.equal(classifySwitch([req(7912, 100, 'ok', null, { status: 200 })], 7912, { runStart: 0 }).stage, 'none');
 });
 
-test('226/229/230（NH01/NH03/NH04）频率异常：仅违反 1.8s 最短间隔＋有可处理工作才异常；恢复与清除', () => {
-  const big = { batchCount: 150 };
+test('226/229/230（NH01/NH03/NH04）频率异常：违反 1.6s 最短间隔且有可处理工作才异常；恢复与清除', () => {
+  const big = { kind: 'ajax', batchCount: 150 };
   const mk = (port, ts, outcome, detail = big) => req(port, ts, outcome, detail);
-  // 间隔 1s < 1.8s ⇒ 异常
   const abnormal = [mk(7911, 1000, 'ok'), mk(7911, 2000, 'ok')];
   assert.deepEqual(deriveFrequency(abnormal, { runStart: 0, hasActiveWork: true }), {
     abnormal: true, recovered: false, cleared: false,
   });
   // NH04=B 清除时机：PortCard.vue 以 frequency.cleared 门控「已恢复」残留短句（合同读点）。
   assert.equal(deriveFrequency(abnormal, { runStart: 0, hasActiveWork: true }).cleared, false);
-  // 无可处理工作不误报；合规间隔（>=1.8s）不异常
   assert.equal(deriveFrequency(abnormal, { runStart: 0, hasActiveWork: false }).abnormal, false);
   assert.equal(deriveFrequency([mk(7911, 1000, 'ok'), mk(7911, 3000, 'ok')], { runStart: 0, hasActiveWork: true }).abnormal, false);
-  // 恢复：异常后出现合规间隔慢批行 → recovered；其后 ok 行 → cleared
   const recovered = [
     mk(7911, 1000, 'ok'), mk(7911, 2000, 'ok'),
     mk(7911, 2000 + 2000, 'ok'), // 合规间隔（2s）
@@ -238,7 +236,7 @@ test('E01 429 恢复历史只取本口事实：他口 429 不得串入（allRows
 });
 
 test('E04 恢复后再次异常：旧恢复点作废，当前异常不被历史恢复遮住', () => {
-  const big = { batchCount: 150 };
+  const big = { kind: 'ajax', batchCount: 150 };
   const rows = [
     req(7911, 1000, 'ok', big), req(7911, 2000, 'ok', big), // 违规：间隔 1s
     req(7911, 4000, 'ok', big), // 合规恢复点
@@ -325,4 +323,11 @@ test('134/263/268 运行状态视图：请求计数＋调度状态＋缓存健�
   assert.deepEqual(view.scheduling, { queued: 1, running: 2, yielding: 0, failedRetryable: 3 });
   assert.equal(view.cache.cover, null, '封面缓存域未接入：无采集，不以 0 代');
   assert.deepEqual(view.cache.response, { entries: 7, unreadable: 1 });
+});
+
+test('5 分钟端口速率百分比：满窗按限速理论上限计算，未满窗或未知来源返回 null', () => {
+  const full = deriveThroughput({ covered: true, ok: 180, clientError: 4, serverError: 0, rateLimited: 0, networkError: 5 }, 'SKEB');
+  assert.deepEqual(full, { actual: 189, max: 200, intervalMs: 1500, percent: 94.5 });
+  assert.equal(deriveThroughput({ covered: false, ok: 180 }, 'SKEB'), null);
+  assert.equal(deriveThroughput({ covered: true, ok: 10 }, 'UNKNOWN_SITE'), null);
 });

@@ -1,3 +1,4 @@
+import { prioritySeedForRename } from './_832-rename-priority.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -42,10 +43,7 @@ test('832 生产调度下批内改名失败回滚后不得由后台重试破坏�
   identityRepo.setSourceName(second, 'd', 'other-old');
   identityRepo.setCurrentName(second, 'other-old', 'd');
   identityRepo.setSourceName(second, 'k', 'free-target');
-  db.prepare("UPDATE source_adapter SET state = 'active' WHERE source = 'K'").run();
-  for (const dimension of ['image', 'name', 'tag']) {
-    db.prepare('INSERT INTO source_priority (dimension, source, position) VALUES (?, ?, ?)').run(dimension, 'K', 3);
-  }
+  const seeded = prioritySeedForRename(db);
 
   const routes = createRoutes({
     repo: identityRepo,
@@ -72,9 +70,9 @@ test('832 生产调度下批内改名失败回滚后不得由后台重试破坏�
   try {
     await save.handler({
       body: {
-        image: ['P', 'Y', 'D', 'K'],
+        image: seeded.image,
         name: ['K', 'Y', 'D', 'P'],
-        tag: ['Y', 'D', 'P', 'K'],
+        tag: seeded.tag,
       },
     });
   } catch (err) {

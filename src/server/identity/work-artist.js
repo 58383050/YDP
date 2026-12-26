@@ -2,6 +2,7 @@
 // 只按作品号查正确端点，不按旧名搜索；网络失败如实返回 temporary，调用方保留原状态。
 // 依赖只经 clientFor(source) 注入适配器公开面，本文件不 import platform/adapters/*。
 import { observationKey } from './artist-observation.js';
+import { firstPartyOrigin } from '../platform/firstparty.js';
 
 function failed() {
   return { ok: false, reason: 'temporary' };
@@ -14,10 +15,35 @@ export function artistNamesFromTagMap(tags) {
   return Object.entries(tags).filter(([, kind]) => kind === 'artist').map(([name]) => name);
 }
 
+// D 的 tag_string_artist 按首次出现顺序保留原始拼写，重复署名不增加作者数。
+export function danbooruArtistNames(artistTag) {
+  return [...new Set(String(artistTag ?? '').match(/\S+/g))];
+}
+
+export function danbooruCredits(work) {
+  if (work.tags && work.tagTypes) return { tags: work.tags, types: work.tagTypes };
+  const tags = danbooruArtistNames(work.artistTag);
+  return { tags, types: Object.fromEntries(tags.map(tag => [tag, 'artist'])) };
+}
+
+export async function readCredits(client, source, id, egress) {
+  if (!client) return;
+  const options = { verifyId: true, egress };
+  const result = source === 'D' ? await client.fetchPost(id, options) : await client.fetchPostTags({ id, ...options });
+  if (!result.ok) return result;
+  const facts = source === 'D' ? danbooruCredits(result.work) : { tags: result.orderedTags, types: result.tags };
+  return { ok: true, ...facts, origin: result.work.originUrl };
+}
+
 export async function resolveWorkArtist({ source, workId, clientFor, egress, observations }) {
   const client = clientFor?.(source);
   if (!client) return failed();
   const options = egress ? { egress } : {};
+  if (firstPartyOrigin(source)) {
+    const response = await client.fetchPosts({ tags: `id:${workId}`, ...options });
+    const work = response.ok && response.works[0];
+    return work ? { ok: true, name: work.artistName, accountUid: work.accountUid } : failed();
+  }
   let result;
   if (source === 'P') {
     result = await client.fetchIllust(workId, options);
@@ -65,7 +91,7 @@ export async function resolveWorkArtist({ source, workId, clientFor, egress, obs
     if (!result?.ok) return failed();
     // Danbooru 的 tag_string_artist 是空白分隔的标签表；两个及以上画师标签＝无法唯一确定，
     // 与 Y 的 artist 标签表同一条判定，不取首条。
-    const names = String(result.work?.artistTag ?? '').split(/\s+/).filter(Boolean);
+    const names = danbooruArtistNames(result.work?.artistTag);
     if (names.length > 1) return { ok: false, reason: 'artist_uncertain' };
     if (names.length === 0) return failed();
     return { ok: true, name: names[0] };

@@ -82,3 +82,23 @@ test('94 取图层把准入/传输进度报告交给详情队列', async () => {
   assert.equal(result.ok, true);
   assert.deepEqual(reports.map((patch) => patch.phase), ['admission', 'fetching']);
 });
+
+test('95 newest detail can claim the first free grant even after two abandoned admissions', async () => {
+  const pool = qualifiedPool();
+  const held = [];
+  for (let i = 0; i < 3; i++) held.push(await granted(pool.acquire(ajax())));
+  const channel = createDetailChannel({ pool });
+  const order = [];
+  const queue = createDetailQueue({
+    fetchDetail: args => channel.run({ accountUid: 'u1', get tier() { return args.tierOf(); } },
+      async () => { order.push(args.workId); return { ok: true }; }, args.report),
+  });
+  const jobs = [1,2,3,4].map(workId => queue.open({ workId }));
+  held[0].release();
+  const results = await Promise.all(jobs);
+  held[1].release();
+  held[2].release();
+  assert.ok(results.every(row => row.ok));
+  assert.equal(order[0], 4);
+  assert.deepEqual(order.toSorted(), [1,2,3,4]);
+});

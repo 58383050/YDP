@@ -1,28 +1,28 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
-import { createUiPrefs } from '../../../src/server/crawl/ui-prefs.js';
-import { createDownloadRepository } from '../../../src/server/download/repository.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
 
 export function seedCrawlDownloadAndPrefs(db, root, artistId) {
   const now = 1700000000000;
-  const crawl = createCrawlRepository(db);
-  const round = crawl.createRound({ batchId: 'snapshot-batch', kind: 'incremental', startedAt: now });
-  const task = crawl.createTask({ roundId: round.id, artistId, tier: 1, scope: 'incremental', now });
+  const roundId = Number(
+    db.prepare(
+      "INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('snapshot-batch', 'incremental', 'closed', ?, ?)",
+    ).run(now, now).lastInsertRowid,
+  );
+  const taskId = Number(
+    db.prepare(
+      "INSERT INTO crawl_task (round_id, artist_id, tier, scope, status, created_at, updated_at) VALUES (?, ?, 1, 'incremental', 'done', ?, ?)",
+    ).run(roundId, artistId, now, now).lastInsertRowid,
+  );
   const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid);
-  crawl.recordWork({ roundId: round.id, source: 'Y', workId, artistId, releaseState: 'released', now });
-  crawl.appendTaskEvent({ taskId: task.id, ts: now, kind: 'released', detail: { workId } });
-  crawl.updateTask(task.id, { status: 'done', updatedAt: now });
-  crawl.setRoundStatus(round.id, 'closed', { endedAt: now });
+  db.prepare(
+    "INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, released_at) VALUES (?, 'Y', ?, ?, 'released', ?, ?)",
+  ).run(roundId, workId, artistId, now, now);
+  db.prepare(
+    "INSERT INTO crawl_task_event (task_id, ts, kind, detail_json) VALUES (?, ?, 'released', ?)",
+  ).run(taskId, now, JSON.stringify({ workId }));
 
-  const downloads = createDownloadRepository(db);
   const targetRelPath = 'artist/download.png';
-  const downloaded = downloads.createTask({
-    artistId, workId, pageIndex: 0, url: 'https://example.invalid/download.png',
-    ext: 'png', targetRelPath, runEpoch: 1, now,
-  });
   const bytes = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGM4YaNxwkaDAUIBACNeBLHVZQG1AAAAAElFTkSuQmCC',
     'base64',
@@ -30,15 +30,24 @@ export function seedCrawlDownloadAndPrefs(db, root, artistId) {
   const file = path.join(root, targetRelPath);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, bytes);
-  createLibraryRepository(db).upsertFile({ artistId, relPath: targetRelPath, present: 1, owned: 1 });
-  assert.equal(downloads.markRunning(downloaded.id, now), true);
-  assert.equal(downloads.complete(downloaded.id, { fileSize: bytes.length, now }), true);
 
-  const prefs = createUiPrefs(db);
-  prefs.set('waterfall_strict', 'strict');
-  prefs.set('waterfall_columns', '3');
-  prefs.set('task_split_ratio', '0.8');
-  prefs.set('waterfall_theme', 'dark');
+  db.prepare(
+    `INSERT INTO download_task
+      (artist_id, work_id, page_index, url, ext, target_rel_path, status, attempts, run_epoch, file_size, created_at, updated_at, completed_at)
+     VALUES (?, ?, 0, 'https://example.invalid/download.png', 'png', ?, 'completed', 1, 1, ?, ?, ?, ?)`,
+  ).run(artistId, workId, targetRelPath, bytes.length, now, now, now);
+  db.prepare(
+    'INSERT INTO local_file (artist_id, rel_path, present, owned) VALUES (?, ?, 1, 1)',
+  ).run(artistId, targetRelPath);
+
+  const setPref = db.prepare(
+    'INSERT INTO ui_pref (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+  );
+  setPref.run('waterfall_strict', 'strict');
+  setPref.run('waterfall_columns', '3');
+  setPref.run('task_split_ratio', '0.8');
+  setPref.run('waterfall_theme', 'dark');
+  assert.equal(fs.existsSync(file), true);
 }
 
 export function persistentSnapshot(db, root) {

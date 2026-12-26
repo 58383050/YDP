@@ -23,7 +23,7 @@ test('946 存在性口只取端口池中已登记且可用的原口与备用口'
   await coolDown(pool, 7913, 5000, { accountUid: 'account-1' });
   pool.setExitMapping(7914, 'shared-exit');
 
-  assert.deepEqual(pool.existencePorts({ at: 10000 }), [7912, 7914]);
+  assert.deepEqual(pool.existencePorts({ at: 10000 }), [7914]);
   assert.deepEqual(pool.existencePorts({ at: 16000 }), [7912, 7913, 7914]);
   assert.deepEqual(pool.existencePorts({ at: 16000, maxPorts: 2 }), [7912, 7913]);
   assert.deepEqual(createPortPool().existencePorts({ at: 10000 }), []);

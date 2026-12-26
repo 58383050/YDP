@@ -5,6 +5,14 @@
   "project_root": "D:/program files/tools/codeg-YDP",
   "purpose": "登记本工程允许使用的全部需求与代码来源，及其身份校验方式；任何不在本记录内的来源不得作为需求或代码依据。",
 
+  "runtime_dependencies": {
+    "gallery-dl": {
+      "requested_at": "2026-12-15",
+      "source": "https://pypi.org/project/gallery-dl/",
+      "version_from": "requirements-gallery.txt",
+      "scope": "用户指定的外部提取器依赖，未复制其源码"
+    }
+  },
   "requirement_authority": {
     "release": "R275",
     "parent_release": "R274",
@@ -92,6 +100,17 @@
       {"path": "_intake/visual-spec/main-1920x1080.html", "bytes": 1229015, "sha256": "e8c2076fe175a69ba407073b349ed8914c6512df326687a4e6f0d89b030392f3"}
     ],
     "note": "三份信息量约等于一份（同一 CSS bundle、同一 40 张卡与比例序列）；列数差异不在 DOM 内，列数以 E0 Playwright 实测为准。"
+  },
+
+  "current_ui_userscript": {
+    "kind": "USER_AUTHORIZED_READ_ONLY_UI_REFERENCE",
+    "userscript_version": "0.39.2",
+    "path": "sources/Yande.re 瀑布流浏览-0.39.2.user.js",
+    "bytes": 723781,
+    "sha256": "38f2eba1c310761f4782ef963fffa9f7e1de0dfe0f7ba917dbef24483dd4511e",
+    "recorded_at": "2026-12-19",
+    "authority": "用户已明确指定新版原件作为现行UI参考；使用prepareStyle/ydStyle/customStyle及已裁决标签显隐，原始Grill及后发用户裁决仍为业务依据。",
+    "handling": "原文件只读，不改字节；0.37.5冻结代码原件独立保留。依据AGENTS.md第2节。"
   },
 
   "pinyin_dictionary": {

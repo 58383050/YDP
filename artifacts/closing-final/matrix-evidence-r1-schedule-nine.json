@@ -1,0 +1,1011 @@
+[
+  {
+    "id": "SUP-01",
+    "record": 538,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D004 第 3 句后半",
+    "authority_index": "ledger/DECISION_LEDGER.md §2 SUP-01",
+    "assertion_plan": "取消勾选只重算当前徽标范围，原后台任务和完成事件继续运行。",
+    "declared_implementation": "src/server/identity/routes.js:9；src/server/similarity/round-store.js:2",
+    "declared_evidence": "tests/unit/web/sup-01-deselection-badge.test.mjs:5；tests/integration/similarity/sup-01-background-completion.test.mjs:9",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/server/identity/routes.js",
+          "start": 9,
+          "end": 9,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/server/similarity/round-store.js",
+          "start": 2,
+          "end": 2,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/unit/web/sup-01-deselection-badge.test.mjs",
+          "start": 5,
+          "end": 5,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/integration/similarity/sup-01-background-completion.test.mjs",
+          "start": 9,
+          "end": 9,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/unit/web/sup-01-deselection-badge.test.mjs",
+        "match": "anchored_case",
+        "reference_line": 5,
+        "name": "SUP-01 deselection updates the badge immediately and a later completion still updates the card",
+        "line": 5,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 1532
+      },
+      {
+        "path": "tests/integration/similarity/sup-01-background-completion.test.mjs",
+        "match": "anchored_case",
+        "reference_line": 9,
+        "name": "SUP-01 persisted deselection publishes a refresh while an existing similarity round completes",
+        "line": 9,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 723
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/similarity/sup-01-background-completion.test.mjs",
+        "tests/unit/web/sup-01-deselection-badge.test.mjs"
+      ],
+      "playwright": []
+    }
+  },
+  {
+    "id": "SUP-02",
+    "record": 539,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D004 第 4 句",
+    "authority_index": "ledger/DECISION_LEDGER.md §2 SUP-02",
+    "assertion_plan": "核对重选与重启后的完成轮复用，无额外计算或抓取。",
+    "declared_implementation": "src/server/similarity/runner.js:165；src/server/similarity/round-store.js:2",
+    "declared_evidence": "tests/integration/similarity/sup-02-reselection-completed.test.mjs:17",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/server/similarity/runner.js",
+          "start": 165,
+          "end": 165,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/server/similarity/round-store.js",
+          "start": 2,
+          "end": 2,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/similarity/sup-02-reselection-completed.test.mjs",
+          "start": 17,
+          "end": 17,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/integration/similarity/sup-02-reselection-completed.test.mjs",
+        "match": "anchored_case",
+        "reference_line": 17,
+        "name": "SUP-02 reentry keeps the completed round while a new Pixiv work has unknown pages",
+        "line": 17,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 725
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/similarity/sup-02-reselection-completed.test.mjs"
+      ],
+      "playwright": []
+    }
+  },
+  {
+    "id": "SUP-06",
+    "record": 543,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D015 第 2 句",
+    "authority_index": "ledger/DECISION_LEDGER.md §2 SUP-06",
+    "assertion_plan": "在真实数据库重复受理同一合作作品，只保留一条待核，验证写失败回滚。",
+    "declared_implementation": "src/server/attribution/routes.js:18；src/server/attribution/review.js:52",
+    "declared_evidence": "tests/integration/attribution/sup-06-coop-review-unique.test.js:9",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/server/attribution/routes.js",
+          "start": 18,
+          "end": 18,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/server/attribution/review.js",
+          "start": 52,
+          "end": 52,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/attribution/sup-06-coop-review-unique.test.js",
+          "start": 9,
+          "end": 9,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/integration/attribution/sup-06-coop-review-unique.test.js",
+        "match": "anchored_case",
+        "reference_line": 9,
+        "name": "SUP-06 同一合作作品受理两次仍一条：参与者并入不建第二条，读面计数不含参与画师、account_fault 0 行",
+        "line": 9,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 96
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/attribution/sup-06-coop-review-unique.test.js"
+      ],
+      "playwright": []
+    }
+  },
+  {
+    "id": "SUP-11",
+    "record": 548,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D020-4 后发裁决（2026-11-04）",
+    "authority_index": "ledger/DECISION_LEDGER.md §2 SUP-11",
+    "assertion_plan": "真实待办清零触发自动退出，核对草稿恢复、三秒提示及五类持久快照等值。",
+    "declared_implementation": "src/web/artist-panel/ArtistPanel.vue:241",
+    "declared_evidence": "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js:32；tests/e2e/artist-panel/exception-filter.spec.js:169",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "start": 241,
+          "end": 241,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js",
+          "start": 32,
+          "end": 32,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/artist-panel/exception-filter.spec.js",
+          "start": 169,
+          "end": 169,
+          "runner": "playwright",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js",
+        "match": "anchored_case",
+        "reference_line": 32,
+        "name": "SUP-11 归零自动退出触发前后五类持久快照零变更（仅排除主动结项）",
+        "line": 32,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 37
+      },
+      {
+        "path": "tests/e2e/artist-panel/exception-filter.spec.js",
+        "match": "anchored_case",
+        "reference_line": 169,
+        "name": "192/196 集合真实归零：自动退出筛选并在结果区顶部给一次 3 秒说明，不滚动不抢焦点",
+        "line": 167,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "7dafcea04e60f64fe121-44ceade844ac9a7ca4ea",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/artist-panel/sup-11-exception-exit-snapshot.test.js"
+      ],
+      "playwright": [
+        "tests/e2e/artist-panel/exception-filter.spec.js:169"
+      ]
+    }
+  },
+  {
+    "id": "SUP-13",
+    "record": 550,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D003 第 4 句",
+    "authority_index": "ledger/DECISION_LEDGER.md §2 SUP-13",
+    "assertion_plan": "重启同一数据库和图库后核对五类快照及普通列表空输入，无搜索草稿恢复或带 q 请求。",
+    "declared_implementation": "src/web/artist-panel/ArtistPanel.vue:137；src/web/shell/store.js:11",
+    "declared_evidence": "tests/integration/artist-panel/sup-13-restart-snapshot.test.js:16；tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js:77",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/web/artist-panel/ArtistPanel.vue",
+          "start": 137,
+          "end": 137,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/web/shell/store.js",
+          "start": 11,
+          "end": 11,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/artist-panel/sup-13-restart-snapshot.test.js",
+          "start": 16,
+          "end": 16,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js",
+          "start": 77,
+          "end": 77,
+          "runner": "playwright",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "evidence_gap",
+    "runs": [
+      {
+        "path": "tests/integration/artist-panel/sup-13-restart-snapshot.test.js",
+        "match": "anchored_case",
+        "reference_line": 16,
+        "name": "SUP-13 重开同一数据库与图库后五类持久快照完全相同",
+        "line": 16,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 39
+      }
+    ],
+    "gaps": [
+      {
+        "kind": "no_local_test_assertion_link",
+        "reference": {
+          "path": "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js",
+          "start": 77,
+          "end": 77,
+          "runner": "playwright",
+          "anchor_check": "available"
+        }
+      }
+    ],
+    "files_only": [
+      {
+        "ref": {
+          "path": "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js",
+          "start": 77,
+          "end": 77,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        "outcomes": {
+          "pass": 1
+        },
+        "run_log": "matrix-evidence-r1-playwright.json",
+        "candidates": [
+          {
+            "name": "SUP-13 同源同库重启保留五类持久数据并清空搜索",
+            "line": 82,
+            "status": "pass",
+            "error": null,
+            "runner": "playwright",
+            "run_exit_code": 1,
+            "log": "matrix-evidence-r1-playwright.json",
+            "spec_id": "519d2d19f9eb92c24f4b-d7becc30b6131c661bbe",
+            "project": "chromium",
+            "test_index": 0,
+            "result_index": 0
+          }
+        ]
+      }
+    ],
+    "schedule_unchecked": true,
+    "manual": {
+      "disposition": "anchor_followup",
+      "finding": "Current browser test declares on line 82, not 77. It passed in the initial Playwright run; combine with the named Node five-snapshot result.",
+      "log": "matrix-evidence-r1-playwright.json",
+      "replay": "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js:82"
+    },
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/artist-panel/sup-13-restart-snapshot.test.js"
+      ],
+      "playwright": [
+        "tests/e2e/artist-panel/sup-13-restart-search-empty.spec.js:77"
+      ]
+    }
+  },
+  {
+    "id": "REQ-D019-1",
+    "record": 553,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D019-1 下载入口与旋转",
+    "authority_index": "artifacts/requirements/R275-GRILL-D019.md",
+    "assertion_plan": "核对封面和详情旋转与档位入口、前景适应、实时角度、自动选档和数字目录落盘。",
+    "declared_implementation": "src/web/waterfall/CardActions.vue:7-13；src/web/waterfall/PreviewToolbar.vue:49；src/server/download/writer.js:27",
+    "declared_evidence": "tests/e2e/waterfall/rotate-download.spec.js:19；tests/e2e/waterfall/rotate-download.spec.js:47；tests/e2e/waterfall/rotate-download.spec.js:67；tests/e2e/waterfall/rotate-download.spec.js:146；tests/e2e/waterfall/r13-visual-alignment.spec.js:11；tests/e2e/waterfall/preview.spec.js:188；tests/unit/download/708-frontend-download-wiring.test.js:17；tests/integration/download/738-redownload-tier-angle-rot.test.js:13；tests/unit/download/89-large-static-32mib-lossy-notice.test.js:11；tests/unit/download/1066-static-version-selection.test.js",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/web/waterfall/CardActions.vue",
+          "start": 7,
+          "end": 13,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/web/waterfall/PreviewToolbar.vue",
+          "start": 49,
+          "end": 49,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/server/download/writer.js",
+          "start": 27,
+          "end": 27,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/e2e/waterfall/rotate-download.spec.js",
+          "start": 19,
+          "end": 19,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/waterfall/rotate-download.spec.js",
+          "start": 47,
+          "end": 47,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/waterfall/rotate-download.spec.js",
+          "start": 67,
+          "end": 67,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/waterfall/rotate-download.spec.js",
+          "start": 146,
+          "end": 146,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/waterfall/r13-visual-alignment.spec.js",
+          "start": 11,
+          "end": 11,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/e2e/waterfall/preview.spec.js",
+          "start": 188,
+          "end": 188,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/unit/download/708-frontend-download-wiring.test.js",
+          "start": 17,
+          "end": 17,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/integration/download/738-redownload-tier-angle-rot.test.js",
+          "start": 13,
+          "end": 13,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/unit/download/89-large-static-32mib-lossy-notice.test.js",
+          "start": 11,
+          "end": 11,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/unit/download/1066-static-version-selection.test.js",
+          "start": null,
+          "end": null,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "evidence_gap",
+    "runs": [
+      {
+        "path": "tests/e2e/waterfall/rotate-download.spec.js",
+        "match": "anchored_case",
+        "reference_line": 19,
+        "name": "REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘",
+        "line": 19,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "263a9eb6f4d88acff92d-7229033abe8e4822bbb7",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/e2e/waterfall/rotate-download.spec.js",
+        "match": "anchored_case",
+        "reference_line": 47,
+        "name": "REQ-D019-1 断言7：全白与全黑封面使用不同旋转图标前景及原件遮罩",
+        "line": 47,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "263a9eb6f4d88acff92d-576922c9d89cb2b43dc8",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/e2e/waterfall/rotate-download.spec.js",
+        "match": "anchored_case",
+        "reference_line": 67,
+        "name": "REQ-D019-1 多页：p0 旋转后 p0 为 90°、p1 仍 0°（角度按卡片身份）",
+        "line": 67,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "263a9eb6f4d88acff92d-1d0be33f635ea7f3abc7",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/e2e/waterfall/rotate-download.spec.js",
+        "match": "anchored_case",
+        "reference_line": 146,
+        "name": "REQ-D019-1 预览内旋转：封面/预览同源，关闭不归零，退出放大归零",
+        "line": 146,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "263a9eb6f4d88acff92d-391cf671dde8cf5baf3e",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/e2e/waterfall/r13-visual-alignment.spec.js",
+        "match": "anchored_case",
+        "reference_line": 11,
+        "name": "R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件",
+        "line": 11,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "0e0f2351e687e343549c-ef9ef3471be5ddfbfa2c",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/e2e/waterfall/preview.spec.js",
+        "match": "anchored_case",
+        "reference_line": 188,
+        "name": "699 下载只作用于当前所看图片：不前进、不关闭、如实回执",
+        "line": 188,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "9504f6a307321734e5b2-757df4ed186b4ffdee23",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/unit/download/708-frontend-download-wiring.test.js",
+        "match": "anchored_case",
+        "reference_line": 17,
+        "name": "708 CardActions 与 PreviewToolbar 共用 DownloadTierMenu 2/3/4，WaterfallPage 与 PreviewDialog 接实下载",
+        "line": 17,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 1252
+      },
+      {
+        "path": "tests/integration/download/738-redownload-tier-angle-rot.test.js",
+        "match": "anchored_case",
+        "reference_line": 13,
+        "name": "REQ-D019-1/4 + 738 带 tier 与 angle 请求落盘至画师/<tier>/ 并写 .rot 边车，原图字节不变",
+        "line": 13,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 385
+      },
+      {
+        "path": "tests/unit/download/89-large-static-32mib-lossy-notice.test.js",
+        "match": "anchored_case",
+        "reference_line": 11,
+        "name": "89 32MiB 同尺寸小版本优先且面板带 lossy 并由 DownloadPanel 呈现「可能有损」",
+        "line": 11,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 1268
+      }
+    ],
+    "gaps": [
+      {
+        "kind": "no_local_test_assertion_link",
+        "reference": {
+          "path": "tests/unit/download/1066-static-version-selection.test.js",
+          "start": null,
+          "end": null,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      }
+    ],
+    "files_only": [
+      {
+        "ref": {
+          "path": "tests/unit/download/1066-static-version-selection.test.js",
+          "start": null,
+          "end": null,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        "outcomes": {
+          "pass": 4
+        },
+        "run_log": "matrix-evidence-r1-node.ndjson",
+        "candidates": [
+          {
+            "name": "1066 32MiB 是同尺寸小版触发阈值，不是下载上限",
+            "line": 11,
+            "status": "pass",
+            "error": null,
+            "runner": "node",
+            "run_exit_code": 0,
+            "log": "matrix-evidence-r1-node.ndjson",
+            "log_line": 1237
+          },
+          {
+            "name": "1066 大原始文件优先合格同尺寸更小静态版，拒绝 sample/缩略图",
+            "line": 23,
+            "status": "pass",
+            "error": null,
+            "runner": "node",
+            "run_exit_code": 0,
+            "log": "matrix-evidence-r1-node.ndjson",
+            "log_line": 1238
+          },
+          {
+            "name": "1066 无合格同尺寸小版时走流式取件，总时限与块间时限分别设定",
+            "line": 42,
+            "status": "pass",
+            "error": null,
+            "runner": "node",
+            "run_exit_code": 0,
+            "log": "matrix-evidence-r1-node.ndjson",
+            "log_line": 1239
+          },
+          {
+            "name": "1066 选中版本经服务落任务、保留原字节与扩展名",
+            "line": 73,
+            "status": "pass",
+            "error": null,
+            "runner": "node",
+            "run_exit_code": 0,
+            "log": "matrix-evidence-r1-node.ndjson",
+            "log_line": 1240
+          }
+        ]
+      }
+    ],
+    "schedule_unchecked": true,
+    "manual": {
+      "disposition": "anchor_followup",
+      "finding": "The file-only 1066 reference has four actual passes at :11, :23, :42, :73. :11 and :23 directly cover threshold and same-size selection. :42 and :73 cover the fallback and byte/extension preservation where that obligation is included. Record the specific intended obligation and narrow the anchor.",
+      "log": "matrix-evidence-r1-node.ndjson:1237–1240"
+    },
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/download/738-redownload-tier-angle-rot.test.js",
+        "tests/unit/download/1066-static-version-selection.test.js",
+        "tests/unit/download/708-frontend-download-wiring.test.js",
+        "tests/unit/download/89-large-static-32mib-lossy-notice.test.js"
+      ],
+      "playwright": [
+        "tests/e2e/waterfall/preview.spec.js:188",
+        "tests/e2e/waterfall/r13-visual-alignment.spec.js:11",
+        "tests/e2e/waterfall/rotate-download.spec.js:146",
+        "tests/e2e/waterfall/rotate-download.spec.js:19",
+        "tests/e2e/waterfall/rotate-download.spec.js:47",
+        "tests/e2e/waterfall/rotate-download.spec.js:67"
+      ]
+    }
+  },
+  {
+    "id": "REQ-D019-2",
+    "record": 554,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D019-2 一层子目录入库",
+    "authority_index": "artifacts/requirements/R275-GRILL-D019.md",
+    "assertion_plan": "验证一层数字目录及独立比对的拥有状态。",
+    "declared_implementation": "src/server/library/scanner.js:66",
+    "declared_evidence": "tests/integration/library/renamer-subdir.test.js:9",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/server/library/scanner.js",
+          "start": 66,
+          "end": 66,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/library/renamer-subdir.test.js",
+          "start": 9,
+          "end": 9,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/integration/library/renamer-subdir.test.js",
+        "match": "anchored_case",
+        "reference_line": 9,
+        "name": "D019:36 一层子目录本身不产生记录，其内文件按画师目录名入库",
+        "line": 9,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 450
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/library/renamer-subdir.test.js"
+      ],
+      "playwright": []
+    }
+  },
+  {
+    "id": "REQ-D019-3",
+    "record": 555,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D019-3 合并与改名",
+    "authority_index": "artifacts/requirements/R275-GRILL-D019.md",
+    "assertion_plan": "验证改名保留组、合并同名目录且同名文件全部保留。",
+    "declared_implementation": "src/server/library/renamer.js:52",
+    "declared_evidence": "tests/integration/library/renamer-subdir.test.js:29；tests/integration/library/renamer-subdir.test.js:112",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/server/library/renamer.js",
+          "start": 52,
+          "end": 52,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/integration/library/renamer-subdir.test.js",
+          "start": 29,
+          "end": 29,
+          "runner": "node",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/integration/library/renamer-subdir.test.js",
+          "start": 112,
+          "end": 112,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/integration/library/renamer-subdir.test.js",
+        "match": "anchored_case",
+        "reference_line": 29,
+        "name": "D019:42 合并时只在一侧存在的一层子目录保留结构、内部文件改标准名，空目录也保留",
+        "line": 29,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 451
+      },
+      {
+        "path": "tests/integration/library/renamer-subdir.test.js",
+        "match": "anchored_case",
+        "reference_line": 112,
+        "name": "D019:43 多来源同名子目录同名文件各保留一份，规划期占用可见、无字节覆盖",
+        "line": 112,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 454
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/library/renamer-subdir.test.js"
+      ],
+      "playwright": []
+    }
+  },
+  {
+    "id": "REQ-D019-4",
+    "record": 556,
+    "seq": null,
+    "batch": null,
+    "matrix_status": "已实现",
+    "anchor_issues": [],
+    "structure_issues": [],
+    "topic": "D019-4 旋转记录的写入时机",
+    "authority_index": "artifacts/requirements/R275-GRILL-D019.md",
+    "assertion_plan": "旋转时只更新显示角度，真实下载按即时角度写入 .rot，原图字节保持。",
+    "declared_implementation": "src/web/waterfall/rotation-model.js:24；src/server/download/writer.js:39",
+    "declared_evidence": "tests/e2e/waterfall/rotate-download.spec.js:19；tests/integration/download/738-redownload-tier-angle-rot.test.js:13",
+    "references": {
+      "implementation": [
+        {
+          "path": "src/web/waterfall/rotation-model.js",
+          "start": 24,
+          "end": 24,
+          "runner": null,
+          "anchor_check": "available"
+        },
+        {
+          "path": "src/server/download/writer.js",
+          "start": 39,
+          "end": 39,
+          "runner": null,
+          "anchor_check": "available"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "tests/e2e/waterfall/rotate-download.spec.js",
+          "start": 19,
+          "end": 19,
+          "runner": "playwright",
+          "anchor_check": "available"
+        },
+        {
+          "path": "tests/integration/download/738-redownload-tier-angle-rot.test.js",
+          "start": 13,
+          "end": 13,
+          "runner": "node",
+          "anchor_check": "available"
+        }
+      ]
+    },
+    "decision": "runtime_anchor_verified",
+    "runs": [
+      {
+        "path": "tests/e2e/waterfall/rotate-download.spec.js",
+        "match": "anchored_case",
+        "reference_line": 19,
+        "name": "REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘",
+        "line": 19,
+        "status": "pass",
+        "error": null,
+        "runner": "playwright",
+        "run_exit_code": 1,
+        "log": "matrix-evidence-r1-playwright.json",
+        "spec_id": "263a9eb6f4d88acff92d-7229033abe8e4822bbb7",
+        "project": "chromium",
+        "test_index": 0,
+        "result_index": 0
+      },
+      {
+        "path": "tests/integration/download/738-redownload-tier-angle-rot.test.js",
+        "match": "anchored_case",
+        "reference_line": 13,
+        "name": "REQ-D019-1/4 + 738 带 tier 与 angle 请求落盘至画师/<tier>/ 并写 .rot 边车，原图字节不变",
+        "line": 13,
+        "status": "pass",
+        "error": null,
+        "runner": "node",
+        "run_exit_code": 0,
+        "log": "matrix-evidence-r1-node.ndjson",
+        "log_line": 385
+      }
+    ],
+    "gaps": [],
+    "files_only": [],
+    "schedule_unchecked": true,
+    "manual": {},
+    "source_corrections": [],
+    "replay_inputs": {
+      "node": [
+        "tests/integration/download/738-redownload-tier-angle-rot.test.js"
+      ],
+      "playwright": [
+        "tests/e2e/waterfall/rotate-download.spec.js:19"
+      ]
+    }
+  }
+]

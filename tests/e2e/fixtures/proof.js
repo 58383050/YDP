@@ -4,11 +4,12 @@
 //    失败信息逐条列出原文与所在 URL。三份 spec（visual/interaction/smoke）统一从本文件导入
 //    test/expect（SR-TIDY-P14-B02：单一实现、三处调用）；禁止在各 spec 里另写一份监听。
 // 2. 截图（预置单 §1 P2）：每例结束后按 testInfo.title slug 落
-//    artifacts/B03/screenshots/<spec 名>/；交互步骤经导出的 shot(testInfo, page, tag, { fullPage = true } = {})
+//    R275_E2E_SCREENSHOTS/<spec 名>/；交互步骤经导出的 shot(testInfo, page, tag, { fullPage = true } = {})
 //    落同一目录（slug、序号、目录推导只此一处实现）。只观测，不改断言/等待/交互顺序。
 //    落图与守卫同为 auto fixture：ESM 模块在 worker 内只求值一次，顶层 test.afterEach
 //    只对触发求值的 spec 生效（一审 PVR-E01），故随 base.extend 全局生效，不在各 spec 另写。
 import { test as base, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
 export { expect };
@@ -17,12 +18,18 @@ export { expect };
 const SN = new Map();
 
 const specName = (testInfo) => path.basename(testInfo.file).replace(/\.spec\.js$/, '');
+const screenshotRoot = process.env.R275_E2E_SCREENSHOTS;
+if (!screenshotRoot) {
+  throw new Error('R275_E2E_SCREENSHOTS 未设置；请经 npm run test:e2e 或 tools/validate.mjs e2e 运行，禁止写共享历史截图目录');
+}
 
 export function shot(testInfo, page, tag, { fullPage = true } = {}) {
   const sn = (SN.get(testInfo.file) ?? 0) + 1;
   SN.set(testInfo.file, sn);
+  const dir = path.join(screenshotRoot, specName(testInfo));
+  mkdirSync(dir, { recursive: true });
   return page.screenshot({
-    path: `${process.env.R275_E2E_SCREENSHOTS ?? 'artifacts/B03/screenshots'}/${specName(testInfo)}/${String(sn).padStart(2, '0')}-${testInfo.title.replace(/[\\/:*?"<>|\s]+/g, '-')}${tag ? `-${tag}` : ''}.png`,
+    path: path.join(dir, `${String(sn).padStart(2, '0')}-${testInfo.title.replace(/[\\/:*?"<>|\s]+/g, '-')}${tag ? `-${tag}` : ''}.png`),
     fullPage,
     animations: 'disabled',
   });

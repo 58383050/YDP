@@ -1,35 +1,36 @@
-// 736/GM-299：服务端读面对每张卡片给出确定「已下载／未下载」值，不用 null 兼表多义。
-import test from 'node:test';
+// 736/GM-299：真实服务瀑布流读面对每张卡片给出确定「已下载／已删除／未下载」值，不用 null 兼表多义。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { downloadStateOf } from '../../../src/server/library/download-state.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('736 单卡下载态只由本地文件事实推出，三态互斥且无 null', () => {
-  assert.equal(downloadStateOf({ present: 1, owned: 1 }), 'downloaded');
-  assert.equal(downloadStateOf({ present: 0, owned: 1 }), 'deleted');
-  assert.equal(downloadStateOf(null), 'not_downloaded');
-  for (const input of [{ present: 1, owned: 1 }, { present: 0, owned: 1 }, null]) {
-    assert.notEqual(downloadStateOf(input), null, '不得以 null 表示下载态');
-  }
-});
+const getApp = createSharedServer(before, after, { prefix: 'r275-736-dlstate-' });
 
-test('736 同作品各页卡各自出下载态，未下载卡不得继承已下载卡', (t) => {
-  const env = createWaterfallEnv(t);
-  const artistId = env.seed.artist({});
-  const round = env.seed.round();
-  const workId = env.seed.work({ source: 'P', sourcePid: '900', postedAt: 500, pages: 2 });
-  env.seed.release({ roundId: round.id, artistId, source: 'P', workId });
-  env.seed.localFile({
-    artistId,
-    relPath: '画师甲/900 p0 画师甲.jpg',
-    present: 1,
-    owned: 1,
-    versionId: env.seed.versionIdOf(workId, 'p0'),
-  });
+test('736 同作品各页卡各自出确定下载态（三态互斥且无 null），未下载卡不得继承已下载卡', async () => {
+  const app = getApp();
+  const db = app.openDb();
+  const now = Date.now();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare('INSERT INTO artist_selection (artist_id) VALUES (?)').run(artistId);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b736', 'incremental', 'closed', ?, ?)").run(now, now + 1).lastInsertRowid);
+  const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid);
+  db.prepare("INSERT INTO work_source (work_id, source, source_pid, status, posted_at, image_count) VALUES (?, 'P', '900', 'available', 500, 3)").run(workId);
+  const v0 = Number(db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, page_basis, created_at) VALUES (?, 'P', '900', 'p0', 'pages_response', ?)").run(workId, now).lastInsertRowid);
+  db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, page_basis, created_at) VALUES (?, 'P', '900', 'p1', 'pages_response', ?)").run(workId, now);
+  const v2 = Number(db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, page_basis, created_at) VALUES (?, 'P', '900', 'p2', 'pages_response', ?)").run(workId, now).lastInsertRowid);
+  db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'P', ?, ?, 'released', ?, 'settled', ?)").run(roundId, workId, artistId, now, now);
+  db.prepare("INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, '画师甲/900 p0 画师甲.jpg', 1, 1, ?)").run(artistId, v0);
+  db.prepare("INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, '画师甲/900 p2 画师甲.jpg', 0, 1, ?)").run(artistId, v2);
+  db.close();
 
-  const cards = env.view.buildView({}).items.filter((card) => card.workId === workId);
+  const wf = await app.request('GET', `/api/waterfall?artistId=${artistId}`);
+  assert.equal(wf.status, 200);
+  const cards = wf.body.items.filter((card) => card.workId === workId);
   const byPage = Object.fromEntries(cards.map((card) => [card.pageKey, card]));
   assert.equal(byPage.p0.downloadState, 'downloaded');
   assert.equal(byPage.p1.downloadState, 'not_downloaded', '未下载卡有确定值');
-  assert.notEqual(byPage.p1.downloadState, byPage.p0.downloadState, '两卡状态可区分');
+  assert.equal(byPage.p2.downloadState, 'deleted', '已删除卡有确定值');
+  for (const key of ['p0', 'p1', 'p2']) {
+    assert.notEqual(byPage[key].downloadState, null, `${key} 不得以 null 表示下载态`);
+  }
+  assert.equal(new Set(['p0', 'p1', 'p2'].map((k) => byPage[k].downloadState)).size, 3, '三态互斥');
 });

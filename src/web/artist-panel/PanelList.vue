@@ -21,6 +21,7 @@
       <SearchCandidates
         v-if="identify"
         :result="identify"
+        :import-candidate="importCandidate"
         :targets="bindingTargets"
         @associate="$emit('associate', $event)"
         @close="$emit('close-candidates')"
@@ -32,10 +33,12 @@
           :key="entry.rowKey"
           :entry="entry"
           :selected="entry.selected === true"
-          :solo="entry.type === 'artist' && entry.artistId === ui.viewingArtistId"
-          :popover-open="entry.type === 'artist' && entry.artistId === ui.panelPopover"
+          :solo="entry.artistId === ui.viewingArtistId"
+          :popover-open="entry.artistId === ui.panelPopover"
           @select="onRowSelect"
           @solo="$emit('solo', $event)"
+          @new-site="$emit('new-site', $event)"
+          @society="$emit('society', $event)"
           @manage="$emit('manage', $event)"
           @other="$emit('other', $event)"
           @rescan-menu="$emit('rescan-menu', $event)"
@@ -91,6 +94,7 @@ export default {
     added: { type: Object, default: null },
     miss: { type: Boolean, default: false },
     identify: { type: Object, default: null },
+    importCandidate: Function,
     bindingTargets: { type: Array, required: true },
     emptyState: { type: String, default: 'ready' },
     hasArtists: { type: Boolean, default: false },
@@ -143,7 +147,7 @@ export default {
         return;
       }
       if (payload.ctrlKey) {
-        const entry = this.entries.find((row) => row.type === 'artist' && row.artistId === payload.artistId);
+        const entry = this.entries.find((row) => row.artistId === payload.artistId);
         this.anchorId = payload.artistId;
         if (entry === undefined) return;
         this.$emit('select', { ...payload, selected: entry.selected !== true });

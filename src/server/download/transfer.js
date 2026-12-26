@@ -1,5 +1,6 @@
 // 正式原图取件（716/R2）：经服务端唯一出网点取原始字节，不做任何格式转换；流式与缓冲统一上报字节进度。
 import { httpGet, httpStream } from '../platform/http-get.js';
+import { downloadSourceOf } from './source-of.js';
 import { markUnreadable } from './unreadable.js';
 import { isLineFault } from '../platform/network-health.js';
 
@@ -33,32 +34,53 @@ export function createHttpTransfer({
   streamIdleTimeoutMs = STREAM_IDLE_TIMEOUT_MS,
   pool = null,
   accountUidOf = () => null,
+  runSite,
 } = {}) {
-  // 正式原图属共享图片池 original 类（seq 92/93/94）：每口合计 3 槽、最多 4 个备用口；
   // 429 只登记冷却不换口，403/404 等非线路故障不换口。流式临时文件在换口前丢弃。
 
-  async function transferOnce(task, egress) {
+  function checkResponse(res) {
+    if (res.ok && res.status >= 200 && res.status < 300) return;
+    const error = new Error(`download_http_${res.errorKind || res.status || 'failed'}`);
+    if (res.headers?.retryAfter) error.retryAfter = res.headers.retryAfter;
+    if (res.retryAfterMs) error.retryAfterMs = res.retryAfterMs;
+    throw error;
+  }
+
+  function onSite(source, request) {
+    return runSite(source, async route => {
+      try {
+        return await request(route);
+      } catch (error) {
+        if (outcomeOfDownloadError(error) !== 'http_429') throw error;
+        return { ok: false, status: 429, headers: { retryAfter: error.retryAfter } };
+      }
+    }, 'original');
+  }
+
+  async function transferOnce(task, send, signal = null) {
     const headers = headersOf?.(task);
     let received = 0;
     let declared = null;
     if (task.stream) {
-      const sink = openSink(task);
+      let sink;
       let complete = false;
       try {
-        const res = await getStream(task.url, {
-          timeoutMs: streamTimeoutMs,
-          idleTimeoutMs: streamIdleTimeoutMs,
-          headers,
-          egress,
-          onChunk: (chunk, total) => {
-            received += chunk.length;
-            onProgress?.(task.id, received, total);
-            return sink.write(chunk);
-          },
+        const res = await send(egress => {
+          sink = openSink(task);
+          return getStream(task.url, {
+            timeoutMs: streamTimeoutMs,
+            idleTimeoutMs: streamIdleTimeoutMs,
+            headers,
+            egress,
+            signal,
+            onChunk: (chunk, total) => {
+              received += chunk.length;
+              onProgress?.(task.id, received, total);
+              return sink.write(chunk);
+            },
+          });
         });
-        if (!res.ok || res.status < 200 || res.status >= 300) {
-          throw new Error(`download_http_${res.status || res.errorKind || 'failed'}`);
-        }
+        checkResponse(res);
         const meta = await sink.close();
         complete = res.contentLength != null;
         if (verifyStreamed) await verifyStreamed(sink.tempPath);
@@ -70,13 +92,19 @@ export function createHttpTransfer({
         };
       } catch (err) {
         // 798：字节已完整落成临时文件但内容不可读——留住临时文件交执行循环决定去向（待确认或丢弃）。
+        if (!sink) throw err;
+        if (signal?.aborted) {
+          await sink.discard();
+          throw err;
+        }
         if (markUnreadable(err, { tempPath: sink.tempPath }, { complete })) throw err;
         await sink.discard();
         throw err;
       }
     }
-    const res = await get(task.url, {
+    const res = await send(egress => get(task.url, {
       binary: true,
+      readErrorBody: false,
       timeoutMs,
       headers,
       egress,
@@ -85,29 +113,28 @@ export function createHttpTransfer({
         declared = total;
         onProgress?.(task.id, received, total);
       },
-    });
-    if (!res.ok || res.status < 200 || res.status >= 300) {
-      const error = new Error(`download_http_${res.status || res.errorKind || 'failed'}`);
-      const retryAfter = res.headers?.retryAfter;
-      if (retryAfter) error.retryAfter = retryAfter;
-      throw error;
-    }
+    }));
+    checkResponse(res);
     // complete＝响应声明了长度且已收齐（798：解码失败只有在字节被证明完整时才可交人工判断）。
     return { bytes: Buffer.from(res.body), complete: declared != null && declared === received };
   }
 
-  return async (task, { gatePort = null } = {}) => {
-    if (pool == null) return transferOnce(task, undefined);
-    const accountUid = accountUidOf(task);
-    // 端口池只承载 Pixiv（G-CAND-98）；Y/D 正式下载维持既有直连/辅助出口路径。
-    if (accountUid === undefined) return transferOnce(task, undefined);
+  return async (task, { gatePort = null, signal = null } = {}) => {
+    if (pool == null) return transferOnce(task, request => request(null), signal);
+    let accountUid = accountUidOf(task);
+    if (accountUid === undefined) {
+      const source = task.source ?? downloadSourceOf(task.url);
+      return source && runSite
+        ? transferOnce(task, request => onSite(source.toUpperCase(), request), signal)
+        : transferOnce(task, request => request(null), signal);
+    }
     const tried = [];
     let onlyPort = null;
     for (;;) {
       const options = onlyPort != null ? { onlyPort } : {};
       if (tried.length === 0 && gatePort != null) options.gatePort = gatePort;
       const handle = pool.acquire({
-        kind: 'image', category: 'original', tier: 'download', accountUid, batchCount: 0,
+        kind: 'image', category: 'original', tier: 'download', accountUid, batch: true, batchCount: 0,
       }, options);
       handle.wait.catch(() => {});
       if (handle.hasEligible === false) {
@@ -126,9 +153,13 @@ export function createHttpTransfer({
         throw Object.assign(new Error('download_no_eligible_port'), { code: 'download_no_eligible_port' });
       }
       tried.push(grant.port);
+      accountUid ??= grant.accountUid;
       let failure = null;
       try {
-        const result = await transferOnce(task, { kind: 'port', port: grant.port });
+        const result = await transferOnce(task, request => request({
+          kind: 'port', port: grant.port, source: 'P', recorder: grant.recorder,
+          signal,
+        }));
         grant.release({ ok: true });
         return result;
       } catch (err) {

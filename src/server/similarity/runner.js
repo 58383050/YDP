@@ -5,7 +5,8 @@
 // 完成是终态：runPending 只推进 running 轮，已完成轮不再重算、不再发事件（GM-301/320）。
 // 服务器侧无自有定时器／轮询；推进入口全部汇入 runPending。
 
-import { planPairs } from './pairing.js';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { canonicalPairKey, planPairs } from './pairing.js';
 import { buildClusters, changedClusterOf, clusterKey, orderChanged } from './cluster.js';
 
 export function createSimilarityRunner({
@@ -19,6 +20,8 @@ export function createSimilarityRunner({
   relatedRoundOf,
   roundSettledOf,
   warmAdmitted,
+  reconcileStrongDuplicates = null,
+  dedupLinksOf = null,
   isImportPending = () => false,
 }) {
   // 逐轮在途标记：页对落账会同步回调本编排（组合根把 subscribePairCompleted 接到 runPending），
@@ -35,16 +38,38 @@ export function createSimilarityRunner({
     return round ? repository.listClusters(round.roundId) : [];
   }
 
+  function plan(artistId, cards, skipped, batchSize) {
+    const previousFacts = cards.length < 2 ? [] : repository.listCompletedPairFacts(artistId,
+      batchSize ? { batchSize } : { matchesOnly: true });
+    return planPairs({ cards, previousFacts, skipped, batchSize });
+  }
+
   function clustersOf(artistId, pages, roundId) {
     const facts = [
-      ...repository.listPairFacts(roundId),
-      ...planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId) }).reused,
+      ...repository.listPairFacts(roundId, { matchesOnly: true }),
+      ...plan(artistId, pages).reused,
     ];
     return buildClusters({ artistId, pages, pairFacts: facts });
   }
 
-  function pendingOf({ artistId, pages }) {
-    return planPairs({ cards: pages, previousFacts: repository.listCompletedPairFacts(artistId) }).pending;
+  async function* pendingOf({ artistId, pages }, skipped) {
+    if (!pages.some(page => page.qualifiedNew === 1)) return;
+    const batches = plan(artistId, pages, skipped, 256).pending;
+    let count = 0;
+    for (const batch of batches) {
+      if (count++ || !batch.length) await yieldTurn();
+      yield* batch;
+    }
+  }
+
+  async function hasPending(state, skipped) {
+    const result = !(await pendingOf(state, skipped).next()).done;
+    return result;
+  }
+
+  async function* pendingBatchesOf({ artistId, pages }, skipped) {
+    if (!pages.some(page => page.qualifiedNew === 1)) return;
+    for (const batch of plan(artistId, pages, skipped, 256).pending) yield batch;
   }
 
   // 物化只写 running 轮：陈旧入口的事务内条件读失败即零变更。
@@ -67,18 +92,45 @@ export function createSimilarityRunner({
     });
   }
 
-  async function ensurePairs(state, pairs) {
-    const failed = [];
-    for (const pair of pairs) {
-      // 每次 await 之后持久层状态可能已被他入口推进：写入前重读 running。
-      if (!repository.readRunningRound({ roundId: state.roundId })) return failed;
-      try {
-        await executor.ensure(pair, { artistId: state.artistId, roundId: state.roundId, origin: 'new' });
-      } catch (err) {
-        if (err?.code === 'cover_pending') failed.push(pair);
+  async function ensurePairs(state, skipped) {
+    let batchCount = 0;
+    for await (const batch of pendingBatchesOf(state, skipped)) {
+      if (batchCount++ > 0) await yieldTurn();
+      if (!repository.readRunningRound({ roundId: state.roundId, statusOnly: true })) return false;
+      for (let offset = 0; offset < batch.length; offset += 32) {
+        const pairs = batch.slice(offset, offset + 32);
+        let result;
+        try {
+          result = await ensureBatch(pairs, {
+            artistId: state.artistId, roundId: state.roundId, origin: 'new',
+            continueOnCoverFailure: true,
+          });
+        } catch {
+          return false;
+        }
+        for (const item of result.skipped) skipped.add(canonicalPairKey(item.pair));
+        if (!repository.readRunningRound({ roundId: state.roundId, statusOnly: true })) return false;
       }
     }
-    return failed;
+    return true;
+  }
+
+  async function ensureBatch(pairs, context) {
+    if (typeof executor.ensureBatch === 'function') return executor.ensureBatch(pairs, context);
+    const completed = [];
+    const skipped = [];
+    let count = 0;
+    for (const pair of pairs) {
+      try {
+        const fact = await executor.ensure(pair, context);
+        if (fact) completed.push(fact);
+      } catch (error) {
+        if (!['cover_pending', 'cover_unavailable'].includes(error?.code)) throw error;
+        skipped.push({ pair, error });
+      }
+      if (++count % 32 === 0) await yieldTurn();
+    }
+    return { completed, skipped };
   }
 
   // 完成判定（纯）：完成前生效簇投影 vs 完成后的簇投影，只比可见序列。
@@ -92,8 +144,12 @@ export function createSimilarityRunner({
     const scope = selected.includes(ownerArtistId) ? selected : [...selected, ownerArtistId];
     const keysOf = (entries) => entries.map((entry) => clusterKey(entry.card));
     const afterClustersOf = (artistId) => (artistId === ownerArtistId ? finalClusters : clustersOfProjection(artistId));
-    const beforeKeys = keysOf(orderOf({ artistIds: scope, clustersOf: clustersOfProjection }));
-    const afterKeys = keysOf(orderOf({ artistIds: scope, clustersOf: afterClustersOf }));
+    // Both orders belong to the same completion transaction. Only clusters change.
+    let inventory;
+    const snapshot = load => inventory ??= load();
+    const linksOf = dedupLinksOf ?? (() => []);
+    const beforeKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: clustersOfProjection, dedupLinksOf: linksOf }));
+    const afterKeys = keysOf(orderOf({ artistIds: scope, snapshot, clustersOf: afterClustersOf, dedupLinksOf: linksOf }));
     return orderChanged(beforeKeys, afterKeys);
   }
 
@@ -121,26 +177,28 @@ export function createSimilarityRunner({
     // 入口行只是身份；推进一律先做持久层事务内条件读（status='running' ＋ 当前页集）。
     const start = repository.readRunningRound({ roundId: round.id });
     if (!start) return;
-    const failed = await ensurePairs(start, pendingOf(start));
+    const skipped = new Set();
+    if (!await ensurePairs(start, skipped)) return;
     const state = repository.readRunningRound({ roundId: round.id });
     if (!state) return;
-    const pending = pendingOf(state);
-    materialize(state);
+    if (state.pages.length) materialize(state);
     const settle = state.relatedRoundId == null
       ? true
       : roundSettledOf({ artistId: state.artistId, crawlRoundId: state.relatedRoundId });
-    if (!settle || pending.length > 0 || failed.length > 0) return;
+    if (!settle || await hasPending(state, skipped)) return;
     const finalPages = repository.expandRunningRound({ roundId: round.id, pages: cardsOf(state.artistId) });
     if (!finalPages) return;
     // 扩展成员后先把新增的必要对跑完，再以最新页集重算待配对；仍有余对不得结算。
     const expanded = { artistId: state.artistId, roundId: round.id, pages: finalPages };
-    const expandedFailed = await ensurePairs(expanded, pendingOf(expanded));
+    if (!await ensurePairs(expanded, skipped)) return;
     const finalState = repository.readRunningRound({ roundId: round.id });
     if (!finalState) return;
-    const finalPending = pendingOf(finalState);
-    if (expandedFailed.length > 0 || finalPending.length > 0) {
+    if (await hasPending(finalState, skipped)) {
       materialize(finalState);
       return;
+    }
+    if (reconcileStrongDuplicates) {
+      try { await reconcileStrongDuplicates(finalState.artistId); } catch { /* 强同图复核异常不阻断轮次结算 */ }
     }
     // 最终簇与状态迁移同一事务：页集在该事务内一次读定，陈旧入口拿不到 running 即零变更。
     const done = repository.completeRound({
@@ -160,15 +218,17 @@ export function createSimilarityRunner({
       const relatedRoundId = relatedRoundOf(artistId);
       if (crawlRoundId !== undefined &&
           (relatedRoundId !== crawlRoundId || !repository.getLatestCompletedRound(artistId))) continue;
-      const cards = cardsOf(artistId);
+      const admittedPages = admittedPagesOf(artistId, relatedRoundId);
       const result = repository.startRound({
-        artistId, cards, relatedRoundId, reuseCompleted: true,
-        admittedPages: admittedPagesOf(artistId, relatedRoundId),
+        artistId, relatedRoundId, reuseCompleted: true,
+        // Reusing a running/completed round never materializes a full artist view.
+        get cards() { return cardsOf(artistId); },
+        admittedPages,
       });
       roundIdByArtist[artistId] = result.roundId;
       if (!result.reused) {
         notify({ kind: 'similarity-started', artistId, roundId: result.roundId, clusterCount: 0 });
-        if (warmAdmitted) warmAdmitted(artistId);
+        if (warmAdmitted) warmAdmitted(artistId, admittedPages);
       }
     }
     return roundIdByArtist;

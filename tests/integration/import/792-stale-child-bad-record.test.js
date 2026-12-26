@@ -1,29 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createSimilarityStores } from '../../../src/server/similarity/repository.js';
 import { createSimilarityRunner } from '../../../src/server/similarity/runner.js';
-import { savedBackup } from './_backup-import.js';
+import { admitWork, savedBackup } from './_backup-import.js';
 import { migrated } from './_database.js';
 
 const childTables = ['similarity_round_page', 'similarity_pair', 'similarity_cluster', 'similarity_cluster_member'];
 
 // Imports a running similarity round, then optionally lets the target finish it.
 async function importedRound(t, { targetCompleted }) {
-  const source = migrated(t);
-  const target = migrated(t);
+  const source = await migrated(t);
+  const target = await migrated(t);
   source.exec(`INSERT INTO artist(id, status) VALUES (1, 'confirmed');
     INSERT INTO account(artist_id, platform, account_uid) VALUES (1, 'Y', '101');
     INSERT INTO crawl_round(id,batch_id,kind,status,started_at,ended_at)
       VALUES (1,'closed-792','incremental','closed',1,2);
     INSERT INTO similarity_round(id,artist_id,related_round_id,status,created_at)
       VALUES (1,1,1,'running',3);`);
-  const { admitSourceRecord } = createAdmission(source);
-  const admit = pid => admitSourceRecord({ source: 'Y', sourcePid: pid, resolution: '1000x1000' }, { now: 10 }).workId;
+  const admit = (pid) => admitWork(source, { source: 'Y', sourcePid: pid, resolution: '1000x1000', now: 10 }).workId;
   const first = admit('810');
   const second = admit('820');
   source.exec(`INSERT INTO similarity_round_page(round_id,work_id) VALUES (1,${first})`);
-  assert.equal((await savedBackup(t, source, target).importFile()).status.state, 'done');
+  assert.equal((await (await savedBackup(t, source, target)).importFile()).status.state, 'done');
   if (targetCompleted) {
     const cards = target.prepare("SELECT work_id AS workId, NULL AS pageKey FROM work_source WHERE source_pid = '810'").all();
     await createSimilarityRunner({
@@ -40,7 +38,7 @@ async function importedRound(t, { targetCompleted }) {
     // The next backup also carries an unrelated, valid work.
     async importWithUnrelatedWork() {
       admit('901');
-      const result = await savedBackup(t, source, target).importFile();
+      const result = await (await savedBackup(t, source, target)).importFile();
       const unrelated = target.prepare("SELECT count(*) AS n FROM work_source WHERE source_pid = '901'").get().n;
       return { ...result, unrelated };
     },

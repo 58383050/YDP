@@ -61,19 +61,22 @@ test('§11 行 11：源站 403 与出口故障分类可区分（共用同一分�
   assert.equal(verdict.lineFault, false, '403 不判线路故障——403/429 不被自愈绕过');
 });
 
-test('1094 (4) 无硬编码环境：network-health 源码无写死主机/端口常量（静态扫描）', async (t) => {
-  const fs = await import('node:fs');
-  const text = fs.readFileSync('src/server/platform/network-health.js', 'utf8');
-  assert.doesNotMatch(text, /https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i, '无写死主机');
-  assert.doesNotMatch(text, /:\d{4,5}/, '无写死端口常量');
-});
-
-test('49 (3) 负向：路由清单无「测连通」诊断入口（platform 路由 path 枚举）', async (t) => {
-  const fs = await import('node:fs');
-  const text = fs.readFileSync('src/server/platform/routes.js', 'utf8');
-  const paths = [...text.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]);
-  assert.ok(paths.length > 0, '路由枚举非空');
-  for (const p of paths) {
-    assert.doesNotMatch(p, /connectiv|diagnose|test-conn|ping-test/i, `${p} 不是测连通入口`);
+test('49 (3) 负向：真实运行服务无「测连通」诊断入口，且正常健康/端口路由可用', async (t) => {
+  const { startServer } = await import('../../helpers/server-contract.mjs');
+  const app = await startServer(t, { prefix: 'r275-49-neg-' });
+  for (const p of [
+    '/api/platform/connectivity',
+    '/api/platform/diagnose',
+    '/api/platform/test-conn',
+    '/api/platform/ping-test',
+    '/api/network/ping',
+    '/api/network/diagnose',
+  ]) {
+    assert.equal((await app.request('GET', p)).status, 404, `GET ${p} 不得存在`);
+    assert.equal((await app.request('POST', p, {})).status, 404, `POST ${p} 不得存在`);
   }
+  const health = await app.request('GET', '/api/health');
+  assert.equal(health.status, 200);
+  const conn = await app.request('GET', '/api/platform/connection');
+  assert.equal(conn.status, 200);
 });

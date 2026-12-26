@@ -11,7 +11,7 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 import { createSettlement } from '../../../src/server/crawl/settlement.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 import { createCounters } from '../../../src/server/crawl/counters.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 
 test('203 基本详情 5 页、逐页只回 4 条：pageInfo 为 4/5，基本详情 1、有效详情 0', async (t) => {
   const fake = await fakePixiv(t);
@@ -42,22 +42,7 @@ test('203 基本详情 5 页、逐页只回 4 条：pageInfo 为 4/5，基本详
   });
   await engine.executeTask(task);
 
-  const counters = createCounters({
-    repository: crawl.repository,
-    settlement: createSettlement({
-      repository: crawl.repository,
-      listVersions: createVersions(crawl.db).listByWork,
-    }),
-  });
-  const detail = createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  }).taskDetail(task.id);
-  const p = detail.sourceProgress.find((row) => row.key === 'P');
+  const p = taskSourceProgress(crawl, task.id, accounts).find((row) => row.key === 'P');
   assert.equal(p.basicDetail, 1);
   assert.deepEqual(p.pageInfo, { complete: 4, total: 5 }, '页面显示 4/5，不是 4/4');
   assert.equal(p.validDetail, 0);
@@ -100,16 +85,10 @@ test('203 基本详情缺页总数：不得用本次响应条数充当已知总�
       listVersions: createVersions(crawl.db).listByWork,
     }),
   });
-  const detail = createTaskView({
-    db: crawl.db,
-    repository: crawl.repository,
-    counters,
-    artistName: () => 'Artist',
-    clock: crawl.clock,
-    accountsOf: () => accounts,
-  }).taskDetail(task.id);
-  const p = detail.sourceProgress.find((row) => row.key === 'P');
+  const p = taskSourceProgress(crawl, task.id, accounts).find((row) => row.key === 'P');
   assert.equal(p.basicDetail, 1);
+  assert.equal(counters.roundSnapshot(round.id, { now: crawl.clock() }).sources.P.pidPages, undefined);
+  assert.deepEqual(p.pidPages, [{ pid: '77', complete: 4, total: null }]);
   assert.equal(p.pageInfo, null, '总页数未知时逐页完成度整体未知，不写成 4/4');
   assert.equal(p.validDetail, 0);
 });

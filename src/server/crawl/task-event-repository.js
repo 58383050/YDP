@@ -4,14 +4,36 @@
 // 20 KB 机检要求单文件 ≤20000 B，r10 的 E04 需新增一条按任务列举读面，而 repository.js
 // 改前已 19946 B（仅 54 B 余量），新增任何读面都超限，故按功能边界拆分而非压缩或造新层。
 // 调用面不变：仍经 createCrawlRepository 组合出的 repository.<method> 消费。
-export function createTaskEventRepository({ one, all, run }) {
-  function latestPairEvents() {
-    const latest = new Map();
-    for (const row of all("SELECT task_id, detail_json FROM crawl_task_event WHERE kind = 'pair' ORDER BY id")) {
+import { OPEN_FAILURE_TASK_STATES } from './failure-target.js';
+
+export function createTaskEventRepository({ one, all, run, inTransaction }) {
+  // @state-holder committed pair receipts. A transaction always reads its own temporary projection.
+  const committed = { cursor: 0, latest: new Map(), waiting: new Map() };
+  function pairIndex() {
+    const index = inTransaction() ? { cursor: 0, latest: new Map(), waiting: new Map() } : committed;
+    advance(index, -1);
+    return index;
+  }
+
+  function advance(index, limit) {
+    const { latest, waiting } = index;
+    const rows = all("SELECT id, task_id, detail_json FROM crawl_task_event WHERE id > ? AND kind = 'pair' ORDER BY id LIMIT ?", index.cursor, limit);
+    for (const row of rows) {
       const detail = JSON.parse(row.detail_json);
-      latest.set(`${detail.source}:${detail.sourcePid}`, { taskId: row.task_id, detail });
+      const key = `${detail.source}:${detail.sourcePid}`;
+      for (const workId of latest.get(key)?.detail.pendingWorks ?? []) {
+        const keys = waiting.get(workId);
+        keys.delete(key);
+        if (!keys.size) waiting.delete(workId);
+      }
+      latest.set(key, { taskId: row.task_id, detail });
+      for (const workId of detail.pendingWorks ?? []) {
+        if (!waiting.has(workId)) waiting.set(workId, new Set());
+        waiting.get(workId).add(key);
+      }
+      index.cursor = row.id;
     }
-    return [...latest.values()];
+    return rows.length;
   }
 
   // 199/203（MP03=C）：本轮 P 详情事实。每个 PID 只取最新一条观测（一个 PID 只计一个基本详情）；
@@ -37,20 +59,28 @@ export function createTaskEventRepository({ one, all, run }) {
     const completePids = new Set(rows.filter((detail) => detail.sourcePid != null).map((detail) => detail.sourcePid));
     const basicKnown = rows.some((detail) => detail.basic !== undefined);
     const basicPids = [...latest.values()].filter((detail) => detail.basic === true);
+    const pidPages = basicPids.map(detail => ({
+      pid: pidOf(detail), complete: detail.pagesComplete ?? null, total: detail.pagesTotal ?? null,
+    }));
     let pageInfo = null;
-    if (basicPids.length > 0 && basicPids.every((detail) => Number.isInteger(detail.pagesTotal))) {
+    if (basicPids.length > 0 && basicPids.every((detail) => Number.isInteger(detail.pagesTotal) && Number.isInteger(detail.pagesComplete))) {
       pageInfo = {
-        complete: basicPids.reduce((sum, detail) => sum + (detail.pagesComplete ?? 0), 0),
+        complete: basicPids.reduce((sum, detail) => sum + detail.pagesComplete, 0),
         total: basicPids.reduce((sum, detail) => sum + detail.pagesTotal, 0),
       };
     }
     return {
       validDetail: completePids.size,
       basicDetail: basicKnown ? basicPids.length : null,
-      pageInfo,
+      pageInfo, pidPages,
     };
   }
   return {
+    async warmPairReceipts(signal) {
+      while (!signal.aborted && !inTransaction() && advance(committed, 256) === 256) {
+        await new Promise(setImmediate);
+      }
+    },
     appendTaskEvent({ taskId, ts, kind, detail }) {
       const info = run(
         'INSERT INTO crawl_task_event (task_id, ts, kind, detail_json) VALUES (?, ?, ?, ?)',
@@ -86,6 +116,21 @@ export function createTaskEventRepository({ one, all, run }) {
       return ids;
     },
     pixivDetailFacts,
+    listFailureChains() {
+      const states = OPEN_FAILURE_TASK_STATES.map(() => '?').join(',');
+      const rows = all(
+        `SELECT task.id AS taskId, task.artist_id AS artistId, task.status,
+                event.ts, event.kind, event.detail_json
+         FROM crawl_task_event event JOIN crawl_task task ON task.id = event.task_id
+         JOIN artist ON artist.id = task.artist_id
+         WHERE event.kind IN ('failure','recovery') AND task.status IN (${states})
+         ORDER BY event.task_id, event.id`, ...OPEN_FAILURE_TASK_STATES,
+      );
+      return Array.from(Map.groupBy(rows, row => row.taskId), ([taskId, chain]) => ({
+        taskId, artistId: chain[0].artistId, status: chain[0].status,
+        events: chain.map(({ ts, kind, detail_json }) => ({ ts, kind, detail: JSON.parse(detail_json) })),
+      }));
+    },
     listTaskEvents(taskId) {
       return all('SELECT * FROM crawl_task_event WHERE task_id = ? ORDER BY id', taskId).map((e) => ({
         ...e,
@@ -95,10 +140,46 @@ export function createTaskEventRepository({ one, all, run }) {
     // 636 入流门槛输入＝engine 复用判定的同一口径（跨轮最新一条）：全部逐对回执按
     // source:sourcePid 取最新，不限轮次——他轮重试成功也兑现本轮发布（GM-325 同口径）。
     listLatestPairReceipts() {
-      return latestPairEvents().map(({ detail }) => detail);
+      return Array.from(pairIndex().latest.values(), ({ detail }) => detail);
     },
     listPairReceiptsAwaitingCover(workId) {
-      return latestPairEvents().filter(({ detail }) => detail.pendingWorks?.includes(workId));
+      const { latest, waiting } = pairIndex();
+      return Array.from(waiting.get(workId) ?? [], key => latest.get(key));
+    },
+    listGatePendingGroups() {
+      return all(
+        `SELECT DISTINCT w.round_id AS roundId, w.artist_id AS artistId,
+                (SELECT t.id FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS taskId,
+                (SELECT t.tier FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS tier
+           FROM crawl_work w
+           JOIN crawl_round r ON r.id = w.round_id
+          WHERE r.status != 'closed' AND w.release_state = 'gate_pending'
+          ORDER BY w.round_id, w.artist_id`,
+      ).filter((row) => row.taskId != null);
+    },
+    listGatePendingRecoveryPage({ roundId, artistId, afterId = 0, limit = 32, incompleteNewSiteWorkIds = null }) {
+      const { latest } = pairIndex();
+      const rows = all(
+        `SELECT w.id AS crawlWorkId, w.source, w.work_id AS workId, w.initial_site AS initialSite,
+                (SELECT ws.source_pid FROM work_source ws WHERE ws.work_id = w.work_id AND ws.source = w.source ORDER BY ws.id LIMIT 1) AS sourcePid,
+                (SELECT v.resolution FROM work_version v WHERE v.work_id = w.work_id AND v.resolution IS NOT NULL
+                   ORDER BY CASE WHEN v.source = w.source THEN 0 ELSE 1 END, v.page_key IS NULL, v.id LIMIT 1) AS resolution,
+                (SELECT v.page_key FROM work_version v WHERE v.work_id = w.work_id AND v.resolution IS NOT NULL
+                   ORDER BY CASE WHEN v.source = w.source THEN 0 ELSE 1 END, v.page_key IS NULL, v.id LIMIT 1) AS pageKey
+           FROM crawl_work w
+          WHERE w.round_id = ? AND w.artist_id = ? AND w.release_state = 'gate_pending' AND w.id > ?
+          ORDER BY w.id LIMIT ?`,
+        roundId, artistId, afterId, limit,
+      );
+      const lastId = rows.length ? rows.at(-1).crawlWorkId : afterId;
+      const items = rows.filter((row) => {
+        if (row.sourcePid == null || row.resolution == null) return false;
+        if (row.source === 'P' && row.pageKey == null) return false;
+        const receipt = latest.get(`${row.source}:${row.sourcePid}`)?.detail;
+        if (!receipt?.similarityOk) return true;
+        return row.initialSite === 1 && Boolean(incompleteNewSiteWorkIds?.has(row.workId));
+      });
+      return { items, lastId, more: rows.length === limit };
     },
     // 637/GM-325（engine revisited 重试判定输入，只读无写路径）：该记录在任意轮是否已有
     // 成功相似度回执（同一 source:sourcePid 取最新一条判定）。

@@ -52,6 +52,7 @@ test('688 整轮完成、筛选和勾选共用同一无锚刷新入口', () => {
   assert.match(pageSource, /subscribeApplied\(\(\) => this\.rebuildFromTop\(\)\)/);
   assert.match(pageSource, /async onStrictChange\(value\)(?:(?!\n    async )[\s\S])*await this\.rebuildFromTop\(\);/);
   assert.match(pageSource, /'wf\.strictRevision': 'rebuildFromTop'/);
+  assert.match(pageSource, /'wf\.resolutionRevision': 'rebuildFromTop'/);
   assert.match(pageSource, /'wf\.selectionRevision': 'rebuildFromTop'/);
   assert.match(pageSource, /\$watch\(getBlacklistRevision, \(\) => this\.refreshChannel\.refresh\(\)\)/);
 });

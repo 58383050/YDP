@@ -1,7 +1,8 @@
 // 数据库启动引导（seq 773/774）：待恢复替换、损坏检测（quick_check）、迁移前原始快照与失败整体回滚。
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import { getUserVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
+import { Worker, parentPort, workerData } from 'node:worker_threads';
+import { getUserVersion, latestSchemaVersion, hasPendingMigrations, migrate, openDatabase } from './db.js';
 import { deriveBackupDir } from './library/backup-dir.js';
 import { BACKUP_META_TABLE } from './backup/format.js';
 import { applyPendingRestore } from './backup/restore.js';
@@ -46,7 +47,35 @@ function rollbackDbFileFromSnapshot(dbFile, snapFile, fsOps) {
   }
 }
 
-export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate }) {
+if (workerData?.quickCheckFile) {
+  const reader = openDatabase(workerData.quickCheckFile);
+  try {
+    reader.exec('PRAGMA query_only = ON; BEGIN');
+    getUserVersion(reader);
+    parentPort.postMessage('snapshot');
+    if (!isQuickCheckOk(reader)) process.exitCode = 1;
+    reader.exec('ROLLBACK');
+  } finally {
+    reader.close();
+  }
+}
+
+function createSnapshotVerification(dbFile) {
+  let started = false;
+  let resolveVerified;
+  const verified = new Promise(resolve => { resolveVerified = resolve; });
+  function start() {
+    if (started) return verified;
+    started = true;
+    const worker = new Worker(new URL(import.meta.url), { workerData: { quickCheckFile: dbFile } });
+    worker.on('error', error => console.error('Database check failed', error));
+    worker.once('exit', code => resolveVerified(code === 0));
+    return verified;
+  }
+  return { verified, start };
+}
+
+export async function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigrate = migrate, desktop = false }) {
   const fallbackDir = deriveBackupDir(config.libraryRoot);
   const backupDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
 
@@ -55,6 +84,7 @@ export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigra
   try {
     const restored = applyPendingRestore({ dataDir: config.dataDir, dbFile: config.dbFile, backupDir, now, fsOps });
     if (restored.restored) {
+      desktop = false;
       console.log(`R275 已恢复备份: ${restored.from}${restored.safetyFile ? ` (safety=${restored.safetyFile})` : ''}`);
     }
   } catch (err) {
@@ -66,6 +96,15 @@ export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigra
     let probe = null;
     try {
       probe = openDatabase(config.dbFile);
+      if (desktop && !restoreFailed && runMigrate === migrate && getUserVersion(probe) === latestSchemaVersion()) {
+        const verification = createSnapshotVerification(config.dbFile);
+        const checkpoint = probe.prepare('PRAGMA wal_autocheckpoint').get().wal_autocheckpoint;
+        probe.exec('PRAGMA wal_autocheckpoint = 0');
+        return {
+          mode: 'normal', db: probe, backupDir, verified: verification.verified,
+          startVerification: verification.start, checkpoint,
+        };
+      }
       if (!isQuickCheckOk(probe)) {
         probe.close();
         return { mode: 'recovery', db: null, backupDir };
@@ -82,20 +121,17 @@ export function bootstrapDatabase({ config, now = Date.now, fsOps = fs, runMigra
   }
 
   const db = openDatabase(config.dbFile);
-  const pending = hasPendingMigrations(db);
-  const ver = getUserVersion(db);
-  if (ver > 0 && (pending || runMigrate !== migrate)) {
-    const snapDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
-    const snap = snapshotBeforeMigration({ db, backupDir: snapDir, now, fsOps });
-    try {
-      runMigrate(db);
-    } catch (err) {
-      try { db.close(); } catch { /* ignore */ }
-      rollbackDbFileFromSnapshot(config.dbFile, snap.file, fsOps);
-      throw err;
+  let snap;
+  try {
+    if (getUserVersion(db) > 0 && (hasPendingMigrations(db) || runMigrate !== migrate)) {
+      const snapDir = peekConfiguredBackupDir(config.dbFile, fallbackDir, fsOps);
+      snap = await snapshotBeforeMigration({ db, backupDir: snapDir, now, fsOps });
     }
-  } else {
     runMigrate(db);
+  } catch (err) {
+    try { db.close(); } catch {}
+    if (snap) rollbackDbFileFromSnapshot(config.dbFile, snap.file, fsOps);
+    throw err;
   }
   return { mode: 'normal', db };
 }

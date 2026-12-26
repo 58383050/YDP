@@ -15,13 +15,15 @@ import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
 import { createPlatformClientFactory } from '../../../src/server/wiring/platform-clients.js';
 import { createSocietyServices } from '../../../src/server/identity/societies.js';
 import { createLibraryRoutes, createLibraryServices } from '../../../src/server/library/routes.js';
+import { createNotificationWiring } from '../../../src/server/wiring/notification-domain.js';
 import { notificationFeed } from '../../../src/server/notifications/routes.js';
 import { createCrawlRepository } from '../../../src/server/crawl/repository.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createDashboardServices } from '../../../src/server/crawl/dashboard-services.js';
+import { createUiPrefRoutes } from '../../../src/server/crawl/ui-pref-routes.js';
 import { createPanelRoutes } from '../../../src/server/artist-panel/routes.js';
-import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
+import { createEventStream, COVER_READY, DOWNLOAD_CHANGED, IDENTITY_CHANGED, PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createArtistCrawlRead } from '../../../src/server/crawl/artist-panel-read.js';
+import { createArtistNewSiteRead } from '../../../src/server/waterfall/new-site-ack.js';
 import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { createCrawlRoutes } from '../../../src/server/crawl/routes.js';
 import { createPortObserver } from '../../../src/server/crawl/port-observer.js';
@@ -54,7 +56,7 @@ const STATIC_ROOT = path.resolve(
   process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl } = {}) {
+export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl, identityEvents = false } = {}) {
   const clock = () => now;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-wf-e2e-'));
   const db = openDatabase(path.join(dir, 'e2e.db'));
@@ -98,30 +100,35 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
     fetchPosts: async () => ({ ok: false, outcome: 'connection', works: [] }),
     fetchIllustPages: async () => ({ ok: false, outcome: 'connection', pages: [] }),
   });
-  const previewCache = createPreviewCache({
-    fetchPreview: createHdFetcher({
+  const { fetchPreview } = createHdFetcher({
       factsOf: waterfallDomain.repository.previewFacts,
       priority: createPriorityResolver(db),
       clients: offlineClients,
       session: usableSession,
       readBytes: (relPath) => fs.readFileSync(path.join(libRoot, relPath)),
-    }).fetchPreview,
   });
+  const previewCache = createPreviewCache({ fetchPreview });
   const routes = [
     { method: 'GET', path: '/api/health', handler: () => ({ status: 'ok' }) },
     ...createLibraryRoutes({ services: library }),
     ...migration.routes,
-    notificationFeed(() => []),
-    ...createIdentityRoutes({ repo: identityRepo }),
+    ...(identityEvents ? createNotificationWiring({
+      db, repo: identityRepo, crawlRepo, clock,
+      review: { listView: () => ({ items: [] }), sourceHref: () => null },
+      faultNotices: () => [],
+    }) : [notificationFeed(() => [])]),
+    ...createIdentityRoutes({
+      repo: identityRepo,
+      publish: identityEvents ? detail => stream.publish(IDENTITY_CHANGED, detail) : undefined,
+    }),
     ...createIdentifyRoutes({ repo: identityRepo, baseUrl: identifyBaseUrl, clientFor: createPlatformClientFactory(db) }),
     ...createPanelRoutes({
-      repo: identityRepo, health: health.repo, stream,
-      societies: createSocietyServices(identityRepo), crawlOf: createArtistCrawlRead(db),
+      repo: identityRepo, health: health.repo, stream, societies: createSocietyServices(identityRepo),
+      readCrawl: () => createArtistCrawlRead(db),
+      readNewSite: () => createArtistNewSiteRead(db),
       artistIdsForWork: libraryRepo.artistIdsForWork,
-      folderPathOf(artistId) {
-        const folder = libraryRepo.getFolder(artistId);
-        return folder === null ? null : reveal.absolutePathOf(folder.rel_path);
-      },
+      platformBaseUrl: identifyBaseUrl,
+      folderPaths: () => new Map(libraryRepo.listFolders().map(row => [row.artist_id, reveal.absolutePathOf(row.rel_path)])),
     }),
     ...createCrawlRoutes({
       observer: createPortObserver({ repository: crawlRepo, pool: createPortPool(), clock }),
@@ -129,8 +136,8 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       isManaged: (artistId) => isManaged(identityRepo.getFetchScope(artistId)),
     }),
     ...createAccountHealthRoutes({ services: health }),
-    ...createDashboardServices({ db, repository: crawlRepo, listVersions: crawlVersions.listByWork, identity: identityRepo, clock }),
-    ...createWaterfallRoutes({ domain: waterfallDomain, reveal }),
+    ...createUiPrefRoutes({ db }),
+    ...createWaterfallRoutes({ domain: waterfallDomain, reveal, publishPanel: (detail) => stream.publish(PANEL_CHANGED, detail) }),
     ...createCoverRoutes({
       generator: {
         getCover: () => ({ contentType: 'image/png', bytes: PNG_2PX }),
@@ -138,7 +145,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
       },
       viewItemsOf: () => [],
     }),
-    ...createPreviewRoutes({ cache: previewCache }),
+    ...createPreviewRoutes({ cache: previewCache, fetchPreview }),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
   const port = await listenFree(server);
@@ -240,7 +247,7 @@ export async function startWaterfallEnv({ now = 1700000000000, identifyBaseUrl }
         server.closeAllConnections?.();
       });
       db.close();
-      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     },
   };
 }

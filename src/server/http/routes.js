@@ -10,10 +10,11 @@ import { createLapseOf, platformFactsFile } from '../wiring/login-facts.js';
 import { createIdentifyRoutes } from '../identity/identify.js';
 import { createLibraryRoutes } from '../library/routes.js';
 import { createArtistCrawlRead } from '../crawl/artist-panel-read.js';
+import { createArtistNewSiteRead } from '../waterfall/new-site-ack.js';
 import { createPanelRoutes } from '../artist-panel/routes.js';
 import { createLogRoutes } from '../logs/routes.js';
 import { createCrawlRoutes } from '../crawl/routes.js';
-import { createDashboardServices } from '../crawl/dashboard-services.js';
+import { createUiPrefRoutes } from '../crawl/ui-pref-routes.js';
 import { createAccountHealthRoutes } from '../account-health/routes.js';
 import { createAttributionRoutes } from '../attribution/routes.js';
 import { createPlatformRoutes } from '../platform/routes.js';
@@ -35,13 +36,14 @@ import { previewVersionOf } from '../preview/version.js';
 import { createLifecycleRoutes } from '../lifecycle/routes.js';
 import { createMiscSearchRoutes } from '../misc-search/routes.js';
 import { createDownloadRoutes } from '../download/routes.js';
-import { createRestoreRoutes } from '../restore/routes.js';
+import { createRestoreRoutes, coverThumbnailVariantsOf } from '../restore/routes.js';
 import { createCoverRoutes } from '../cover/routes.js';
 import { createCoverWiring } from '../wiring/cover-domain.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
 import { createNotificationWiring } from '../wiring/notification-domain.js';
 import { createArbitrationRoutes } from '../arbitration/routes.js';
 import { createSourceRoutes } from '../platform/source-routes.js';
+import { attachServerContext } from '../perf/server-context.js';
 import { badRequest, notFound } from '../errors.js';
 import {
   HD_PREVIEW_CACHE_MAX_BYTES,
@@ -84,10 +86,12 @@ export function createRoutes(services, hooks) {
     importDomain = null,
     migration = null,
     coverConnection,
+    coverCache = null,
     publishCover = () => {},
     platformPool = null,
     pendingArbitration = null,
     adapterRegistry = null,
+    perfDiagnostics = null,
   } = services;
   // B05 M4 域装配（§4.1／§5.5；R2-B08）：瀑布流域由组合根构造一次后传入，本层不再自建
   // repository/view（否则第二套装配即第二套事实，且丢 marker 注入）。预览取图链
@@ -120,16 +124,18 @@ export function createRoutes(services, hooks) {
   });
   // seq 95/96：Pixiv 详情独立通道（全部合格口、不占普通 3 槽）与当前/离开调度。
   const detailChannel = createDetailChannel({ pool: platformPool });
+  const admittedPreviewFacts = (workId, pageKey) =>
+    waterfallDomain.repository.previewFacts(workId, pageKey, { admitted: true });
   const hdFetcher = createHdFetcher({
-    factsOf: waterfallDomain.repository.previewFacts,
+    factsOf: admittedPreviewFacts,
     priority,
     clients: platformClient,
     session: usableSession,
     // 本地原图字节经 reveal.absolutePathOf 唯一路径构造点读盘（不另写 path.resolve）。
-    readBytes: (relPath) => fs.readFileSync(reveal.absolutePathOf(relPath)),
+    readBytes: (relPath) => fs.promises.readFile(reveal.absolutePathOf(relPath)),
     pool: platformPool,
     detailChannel,
-    auxiliaryEgressOf: services.auxiliaryEgressOf,
+    runSite: platformClient.runSite,
   });
   const uiPrefs = createUiPrefs(db);
   // seq 104/1088：同账号作用域＋同 PID 页＋版本变化即失效；图片本身命中不再联网。
@@ -137,8 +143,7 @@ export function createRoutes(services, hooks) {
     const uid = usableSession('P')?.accountUid;
     return uid == null ? '' : `P:${uid}`;
   };
-  const versionOf = ({ workId, pageKey }) =>
-    previewVersionOf(waterfallDomain.repository.previewFacts(workId, pageKey));
+  const versionOf = ({ workId, pageKey }) => previewVersionOf(admittedPreviewFacts(workId, pageKey));
   const previewCache = createPreviewCache({
     fetchPreview: hdFetcher.fetchPreview,
     fetchPrefetch: hdFetcher.fetchPrefetch,
@@ -146,45 +151,82 @@ export function createRoutes(services, hooks) {
     versionOf,
     store: dataDir ? createFilePreviewStore({ dir: path.join(dataDir, 'preview-cache') }) : null,
   });
-  const detailQueue = createDetailQueue({ fetchDetail: previewCache.get });
+  const detailQueue = createDetailQueue({
+    fetchDetail: previewCache.get,
+    readCached: args => previewCache.get(args, { cachedOnly: true }),
+    diagnostics: perfDiagnostics,
+  });
   const cover = dataDir
     ? createCoverWiring({
+        listSelection: repo.listSelection,
         dataDir,
+        cache: coverCache,
         db,
         waterfallDomain,
         reveal,
         clients: platformClient,
-        auxiliaryEgressOf: services.auxiliaryEgressOf,
+        runSite: platformClient.runSite,
         publishCover,
         pool: platformPool,
         isImportPending: importDomain?.isImportPending,
       })
     : null;
   if (cover) {
-    coverConnection?.connect({ getCover: cover.generator.getCover });
+    coverConnection?.connect(cover.generator);
+    services.onCoverGenerator?.(cover.generator);
     const { busyCount, resume } = cover.generator;
     importDomain?.registerWorker({ busyCount, resume });
   }
+  attachServerContext(perfDiagnostics, {
+    crawlRepo,
+    coverConnection,
+    download,
+    importDomain,
+    migration,
+    detailQueue,
+  });
   return [
     {
       method: 'GET',
       path: '/api/health',
       handler: () => ({ status: 'ok' }),
     },
-    ...createIdentityRoutes({ repo, publish: services.publishIdentity }),
+    {
+      method: 'POST',
+      path: '/api/perf/waterfall-ready',
+      handler() {
+        perfDiagnostics?.desktop('frame');
+        return { ok: true };
+      },
+    },
+    ...createIdentityRoutes({
+      repo, db, library, platformClient, assignOwner: review.assignSplitOwner,
+      publish: services.publishIdentity, discoverArtist: services.discoverArtist,
+    }),
     // §5.1 POST /api/identify（seq 10 / seq 835）：单条输入同步一次检索，返回候选（C12）；
     // 作品/编号/标签类输入经平台客户端工厂取站点事实（与抓取域同一来源实现）。
-    ...createIdentifyRoutes({ repo, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient }),
+    ...createIdentifyRoutes({
+      repo, db, library, assignOwner: review.assignSplitOwner,
+      publish: services.publishIdentity, baseUrl: services.identifyBaseUrl, clientFor: services.platformClient,
+      discoverArtist: services.discoverArtist,
+    }),
     ...createLibraryRoutes({ services: library }),
     // §5.1：画师侧栏只读取面（含账号健康状态归并、M4 社团混排）与 SSE 变更流。
-    // 144（B12 已登记移交）：读取面不再拼装主页 URL，组合根不再向其传平台 origin。
+    // 144（B12 已登记移交）：读取面不拼装主页 URL；platformBaseUrl 只供已存 cross_link 证据的主页核对，
+    // 与 /api/identify 取同一平台 origin（config.platformBaseUrl）。
     ...createPanelRoutes({
       repo, health: health.repo, stream, societies,
-      crawlOf: createArtistCrawlRead(db), otherSourceKeys: priority.availableSources,
+      platformBaseUrl: services.identifyBaseUrl,
+      readPanel: services.panelReader?.list,
+      readCrawl: () => createArtistCrawlRead(db),
+      readNewSite: () => createArtistNewSiteRead(db),
+      otherSourceKeys: priority.availableSources,
+      originOf: platformClient?.originOf,
       artistIdsForWork: library.repo.artistIdsForWork,
-      folderPathOf: (artistId) => {
-        const folder = library.repo.getFolder(artistId);
-        return folder ? reveal.absolutePathOf(folder.rel_path) : null;
+      folderPaths: () => {
+        const root = library.pathConfig.root();
+        const paths = createReveal({ libraryRoot: () => root });
+        return new Map(library.repo.listFolders().map(row => [row.artist_id, paths.absolutePathOf(row.rel_path)]));
       },
     }),
     // B04 §5.1 日志端点（827/828/1104）：插于 createPanelRoutes 行后（§2.4）。
@@ -197,13 +239,8 @@ export function createRoutes(services, hooks) {
       isManaged: (artistId) => isManaged(repo.getFetchScope(artistId)),
       observer: portObserver,
     }),
-    // B04 M4/M5 S04 只读面（任务内页 + 成果内页）：装配在 createDashboardServices 内，组合根只接线。
-    ...createDashboardServices({
+    ...createUiPrefRoutes({
       db,
-      repository: crawlRepo,
-      listVersions: crawlVersions.listByWork,
-      identity: repo,
-      clock,
       onPrefUpdated: (key) => {
         if (key === MANAGED_BACKUP_KEEP_DAILY) backupDomain?.daily?.pruneExisting();
       },
@@ -214,7 +251,9 @@ export function createRoutes(services, hooks) {
     // B02 平台域（§1.3 跨域调用点）：credentialKey 与 publish 注入 login.js（§2.4 / 812）；
     // connection＝815/816 ping 语义（M7，connection-state.js 唯一实现）。
     ...createPlatformRoutes({
+      sitePorts: services.sitePorts,
       repo: platformRepo,
+      galleryAccounts: services.galleryAccounts,
       login: platformLogin,
       accountsReady,
       connection: createConnectionState(),
@@ -230,12 +269,14 @@ export function createRoutes(services, hooks) {
       reveal,
       drive: similarityDrive,
       cardStatesOf: download?.cardStatesOf,
+      publishPanel: services.publishPanel,
     }),
-    ...createDpyRoutes({ computation: dpyComputation }),
+    ...createDpyRoutes({ computation: dpyComputation, publishPanel: services.publishPanel }),
     // B05 M4 §5.1 预览端点（691/693/694/695/703）：/api/preview/hd（raw 字节）与 /api/preview/prefetch；
     // 插在瀑布流行后，取图/缓存语义在 preview/cache→hd，本层只做参数校验与响应写。
     ...createPreviewRoutes({
       cache: previewCache, detail: detailQueue, scopeOf: previewScope, versionOf,
+      fetchPreview: hdFetcher.fetchPreview,
     }),
     // B05 §5.1 POST /api/exit（seq 109）：raw 路由，响应由生命周期路由自写。
     ...createLifecycleRoutes({
@@ -261,8 +302,8 @@ export function createRoutes(services, hooks) {
       ? createRestoreRoutes({
           ...download.restore,
           artistNameOf: (artistId) => repo.currentName(artistId),
-          // 503：只问既有缓存有没有，不触发生成或远程取图。
-          thumbnailAvailableOf: ({ workId, pageKey }) => cover?.cache.has(workId, pageKey) ?? false,
+          // 503：只问既有缓存读不读得出，不触发生成或远程取图；清单顺序即卡片尝试顺序。
+          ...(cover && { thumbnailVariantsOf: coverThumbnailVariantsOf(cover.cache) }),
           assertSaveOpen: () => library.pathConfig.gate.assertNotMigrating(),
         })
       : []),
@@ -283,6 +324,7 @@ export function createRoutes(services, hooks) {
     ...(migration?.routes ?? []),
     // B08 M1：通知卡、待归档清单与补源提醒暂缓；提供方接线在 wiring/notification-domain.js。
     ...createNotificationWiring({
+      readFailures: services.panelReader?.failures,
       db, repo, review, crawlRepo, download, dpyRepository, platformRepo, dataDir, clock,
       faultNotices: health.faultNotices, publish: services.publishNotifications,
     }),

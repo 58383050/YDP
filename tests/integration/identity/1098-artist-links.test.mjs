@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { listArtistPanel } from '../../../src/server/artist-panel/query.js';
 import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
 import { writeBinding } from '../../../src/server/identity/binding.js';
 import { A, B } from '../library/_fixture.js';
@@ -72,7 +73,7 @@ test('1098 Y artist.json urls and wiki links bind the unique Pixiv account', asy
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['TWITTER', 'elsewhere', 'auto'], ['Y', '710', 'auto']]);
   assert.deepEqual(f.candidates(), []);
   assert.ok(f.requests.includes('/artist/show/710'));
   assert.ok(f.requests.includes('/ajax/user/610?full=1'));
@@ -196,7 +197,7 @@ test('1098 a Pixiv work link in the wiki resolves the account owner', async (t) 
   }));
   const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
   await f.run();
-  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['TWITTER', 'elsewhere', 'auto'], ['Y', '710', 'auto']]);
 });
 
 test('1098 a retrying work backlink defers the artist-link auto bind to the next round', async (t) => {
@@ -220,7 +221,7 @@ test('1098 a retrying work backlink defers the artist-link auto bind to the next
   }, { wait: async () => {
     assert.equal(illustCalls, 1);
     assert.deepEqual(accounts(f, artist), [['Y', '710', 'auto']]);
-    assert.deepEqual(f.candidates().filter(({ platform }) => platform === 'P')
+    assert.deepEqual(f.repo.listArtistCandidates(artist).filter(({ platform }) => platform === 'P')
       .map(({ account_uid }) => account_uid), ['610']);
   } });
   ({ artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } }));
@@ -248,4 +249,37 @@ test('1098 conflicting artist-record and wiki links keep their extracted evidenc
     ['610', [['homepage_link', 'https://www.pixiv.net/users/610']]],
     ['611', [['cross_link', 'https://www.pixiv.net/artworks/61']]],
   ]);
+});
+
+test('1098 verified Wiki artworks count per UID, duplicate backlink PID counts once', async t => {
+  const f = await fixture(t, station({
+    posts: { 71: { tag: 'y_artist', source: 'https://www.pixiv.net/artworks/63' }, 72: { tag: 'y_artist' } },
+    records: { y_artist: [{ id: 710, name: 'y_artist' }] },
+    wikis: { 710: html(...[61, 62, 63].map(id => 'https://www.pixiv.net/artworks/' + id)) },
+    pixivWorks: { 61: 610, 62: 610, 63: 611 },
+  }));
+  const { artist } = await f.seed({ artist: { 'yande.re 71 artist.jpg': A, 'yande.re 72 artist.jpg': B } });
+  await f.run();
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['Y', '710', 'auto']]);
+  const panel = listArtistPanel(f.repo, { platformBaseUrl: 'https://www.pixiv.net' });
+  assert.equal(panel.artists[0].accounts.find(a => a.platform === 'P').homepageUrl,
+    'https://www.pixiv.net/users/610');
+  assert.deepEqual(f.candidates().map(row => row.account_uid), ['611']);
+});
+
+test('1098 two profile leads and four local works bind both UIDs on first discovery', async t => {
+  const f = await fixture(t, station({
+    records: { y_artist: [{ id: 710, name: 'y_artist' }] },
+    wikis: { 710: html('https://www.pixiv.net/users/610', 'https://www.pixiv.net/users/611') },
+    pixivWorks: { 61: 610, 62: 610, 63: 611, 64: 611 },
+    pixivUsers: { 610: 'p_one', 611: 'p_two' },
+  }));
+  const { artist } = await f.seed({ artist: {
+    '61 p0 artist.jpg': A, '62 p0 artist.jpg': B,
+    '63 p0 artist.jpg': Buffer.concat([A, B]), '64 p0 artist.jpg': Buffer.concat([B, A]),
+  } });
+  writeBinding(f.repo, { artistId: artist, platform: 'Y', accountUid: '710', displayName: 'y_artist' });
+  await f.run();
+  assert.deepEqual(accounts(f, artist), [['P', '610', 'auto'], ['P', '611', 'auto'], ['Y', '710', 'manual']]);
+  assert.deepEqual(f.candidates(), []);
 });

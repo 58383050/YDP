@@ -1,15 +1,30 @@
 // B06 M3 封面取图与原比例缩放转换（F07 单一职责拆分：只负责来源选择、本地保比例缩放与远端按需取图）。
 import sharp from 'sharp';
-import { classifyPartialImage, isAnimatable, decodeProbe, ANIMATABLE_EXCLUDED } from '../image/format.js';
+import {
+  classifyImageMetadata, classifyPartialImage, isAnimatable, decodeImage, ANIMATABLE_EXCLUDED,
+} from '../image/format.js';
 import { httpGet } from '../platform/http-get.js';
 import { pageIndexOf } from '../platform/page-key.js';
 import { classifyOutcome, outcomeFromResponse, previewFallbackPermitted } from '../platform/failure.js';
 import { imageRequestHeaders } from '../platform/image-headers.js';
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { isLineFault } from '../platform/network-health.js';
 
 const IMAGE_TIMEOUT_MS = 20000;
+const PREFIX_BYTES = 65536;
 const DEFAULT_MAX_COVER_PX = 800;
+const THUMB_COVER_PX = 320;
+
+// 封面缩放的唯一实现：样本图＝常规封面尺寸；缩略图＝更小尺寸。
+// 取哪一路远端资源由调用方按 variant 选择（缩略图＝preview，样本图＝sample）。
+async function resizeCover(bytes, maxPx) {
+  const out = await sharp(bytes)
+    .rotate()
+    .resize(maxPx, maxPx, { fit: 'inside', withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toBuffer();
+  return { bytes: out, contentType: 'image/webp' };
+}
 
 function isTemporaryOutcome(outcome) {
   if (outcome == null) return true;
@@ -27,22 +42,23 @@ export function createCoverFetcher({
   readBytes,
   pool = null,
   fetchRemote = httpGet,
-  auxiliaryEgressOf,
+  runSite = (source, request) => request(),
   maxCoverPx = DEFAULT_MAX_COVER_PX,
 }) {
-  async function withPool(poolTier, accountUid, fn, onWaiter, gatePort = null) {
-    if (!pool) return fn(undefined);
+  async function withPool(poolTier, identity, fn, onWaiter, gatePort, metadata) {
+    if (!pool) return fn(undefined, identity);
+    let accountUid = identity.accountUid ?? null;
     const tried = [];
     let onlyPort = null;
     for (;;) {
-      const options = onlyPort != null ? { onlyPort } : {};
+      const options = onlyPort != null ? { onlyPort } : { usePortIdentity: metadata };
       if (tried.length === 0 && gatePort != null) options.gatePort = gatePort;
       const handle = pool.acquire({
-        kind: 'image',
-        category: 'cover',
+        kind: metadata ? 'ajax' : 'image',
+        category: metadata ? 'detail' : 'cover',
         tier: poolTier,
-        accountUid: accountUid ?? null,
-        batchCount: 0,
+        accountUid,
+        batch: !metadata, batchCount: 0,
       }, options);
       // 无合格端口（或无匹配账号可用端口）时立即取消排队转退避，绝不占死调度槽阻塞本地封面；
       // 有合格端口但短时满槽时保留在端口池原生高优先级排队，不把可见任务降级退避（F02）。
@@ -57,12 +73,25 @@ export function createCoverFetcher({
           ...(options.gatePort != null ? { retryPort: options.gatePort } : {}),
         };
       }
-      onWaiter?.((tier) => handle.setTier?.(tier));
-      const grant = await handle.wait;
+      onWaiter?.((tier) => {
+        poolTier = tier;
+        handle.setTier?.(tier);
+      });
+      let grant;
+      try {
+        grant = await handle.wait;
+      } catch (error) {
+        if (error.code !== 'no_eligible_port') throw error;
+        return { ok: false, outcome: error.code, retryPort: options.gatePort };
+      }
       tried.push(grant.port);
       let result;
       try {
-        result = await fn({ kind: 'port', port: grant.port });
+        accountUid = grant.accountUid ?? accountUid;
+        const credentials = grant.cookies || accountUid !== identity.accountUid ? { cookies: grant.cookies, accountUid } : identity;
+        result = await fn({
+          kind: 'port', port: grant.port, source: 'P', recorder: grant.recorder, get tier() { return poolTier; },
+        }, credentials);
       } catch (error) {
         result = { ok: false, outcome: 'error', error };
       }
@@ -78,101 +107,152 @@ export function createCoverFetcher({
         };
       }
       if (result?.ok || !isLineFault(outcome)) return result;
-      const sw = pool.switchPort({ port: grant.port, outcome, tried, accountUid: accountUid ?? null });
+      const sw = pool.switchPort({ port: grant.port, outcome, tried, accountUid });
       if (!sw.allowed || sw.next == null) return result;
       onlyPort = sw.next;
     }
   }
 
-  async function resizeInside(bytes) {
-    const out = await sharp(bytes)
-      .rotate()
-      .resize(maxCoverPx, maxCoverPx, { fit: 'inside', withoutEnlargement: true })
-      .webp({ quality: 82 })
-      .toBuffer();
-    return { bytes: out, contentType: 'image/webp' };
-  }
-
-  async function probeRemoteImage(url, options, observeTimeout) {
+  async function transferImage(url, options, prefixOnly) {
     const observed = [];
-    const fetched = await fetchRemote(url, observeTimeout ? {
+    let received = 0;
+    let capped = false;
+    const ac = prefixOnly ? new AbortController() : null;
+    const fetched = await fetchRemote(url, prefixOnly ? {
       ...options,
-      onChunk: (chunk) => { observed.push(chunk); },
+      signal: ac.signal,
+      onChunk: (chunk) => {
+        observed.push(chunk);
+        received += chunk.byteLength;
+        if (received >= PREFIX_BYTES && !capped) {
+          capped = true;
+          ac.abort();
+        }
+      },
     } : options);
-    const outcome = outcomeFromResponse(fetched);
-    if (outcome === 'ok') {
-      try {
-        return { ok: true, bytes: fetched.body, meta: await decodeProbe(fetched.body) };
-      } catch (error) {
-        if (error.code !== ANIMATABLE_EXCLUDED) return { ok: false, outcome: 'read_failed' };
-      }
-    } else {
-      if (fetched.status !== 200 || outcome !== 'timeout' || observed.length === 0) {
-        const retryAfter = fetched.headers?.retryAfter;
-        return { ok: false, outcome, ...(retryAfter ? { retryAfter } : {}) };
-      }
-      const motion = await classifyPartialImage(Buffer.concat(observed));
-      if (motion !== 'animated') return { ok: false, outcome, staticConfirmed: motion === 'static' };
+    if (capped) {
+      return { ok: true, body: Buffer.concat(observed).subarray(0, PREFIX_BYTES), partial: true };
     }
-    return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+    const outcome = outcomeFromResponse(fetched);
+    if (options.headers?.range && fetched.status === 416) return { ok: false, rangeRejected: true, outcome };
+    if (outcome === 'ok') return { ok: true, body: fetched.body, partial: fetched.status === 206 };
+    if ((fetched.status === 200 || fetched.status === 206) && outcome === 'timeout' && observed.length) {
+      return { ok: false, outcome, observed };
+    }
+    return { ok: false, outcome, retryAfter: fetched.headers?.retryAfter };
   }
 
-  async function renderCover(image) {
-    if (!image.ok) return image;
-    const { bytes, meta } = image;
+  async function probeOriginalPrefix(transfer, url) {
+    const fetched = await transfer(url, 'original', true);
+    if (fetched.ok) {
+      const motion = await classifyPartialImage(fetched.body);
+      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+      return { ok: true };
+    }
+    if (fetched.observed?.length) {
+      const motion = await classifyPartialImage(Buffer.concat(fetched.observed));
+      if (motion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+    }
+    // 硬约束：已有可用显示图时，即使接口与 64 KiB 前缀均无法识别，也绝不回退全量下载原图。
+    return { ok: true };
+  }
+
+  async function probeRemoteImage(transfer, url, phase) {
+    const fetched = await transfer(url, phase, false);
+    if (!fetched.ok) return fetched;
     try {
-      if (meta.width > maxCoverPx || meta.height > maxCoverPx) {
-        return { ok: true, ...(await resizeInside(bytes)) };
+      const decoded = await decodeImage(fetched.body);
+      return { ok: true, meta: decoded.meta, input: decoded.input };
+    } catch (error) {
+      if (error.code === ANIMATABLE_EXCLUDED) {
+        return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
       }
-      return { ok: true, bytes: Buffer.from(bytes), contentType: meta.contentType };
+      return { ok: false, outcome: 'read_failed' };
+    }
+  }
+
+  async function renderCover(image, variant) {
+    if (!image.ok) return image;
+    const { meta, input } = image;
+    try {
+      const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
+      // JXL 无本地编码器：封面统一转 webp，避免把 PNG 字节标成 image/jxl。
+      if (meta.contentType === 'image/jxl' || meta.width > maxPx || meta.height > maxPx) {
+        return { ok: true, ...(await resizeCover(input, maxPx)) };
+      }
+      return { ok: true, bytes: Buffer.from(input), contentType: meta.contentType };
     } catch {
       return { ok: false, outcome: 'read_failed' };
     }
   }
 
-  async function supplyRemoteCover({ url, sampleUrl }, options) {
-    const sample = sampleUrl != null && sampleUrl !== url
-      ? await renderCover(await probeRemoteImage(sampleUrl, options))
+  // 同一作品的两路显示资源：缩略图取 preview，样本图取 sample；
+  // 优先消费抓取接口元数据判动静（普通 .jpg 零原图请求，明显动图零图片请求）；
+  // PNG/未知格式在已有显示图时仅发 64 KiB Range 前缀探测，绝不回退全量下载原图。
+  async function supplyRemoteCover({ url, previewUrl, sampleUrl, fileExt, tags, illustType }, transfer, variant) {
+    const metaMotion = classifyImageMetadata({ url, fileExt, tags, illustType });
+    if (metaMotion === 'animated') return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
+    const displayUrl = variant === 'thumb' ? (previewUrl ?? sampleUrl) : sampleUrl;
+    const display = displayUrl != null && displayUrl !== url
+      ? await renderCover(await probeRemoteImage(transfer, displayUrl, 'display'), variant)
       : null;
-    const original = await probeRemoteImage(url, options, sample?.ok);
-    if (sample?.ok && (original.ok || original.staticConfirmed)) return sample;
-    return renderCover(original);
+    if (display?.outcome === 'http_429' || display?.reason === ANIMATABLE_EXCLUDED) return display;
+    if (display?.ok) {
+      if (metaMotion === 'static') return display;
+      const checked = await probeOriginalPrefix(transfer, url);
+      return checked.ok ? display : checked;
+    }
+    return renderCover(await probeRemoteImage(transfer, url, 'original'), variant);
   }
 
-  async function resolveRemoteCoverUrl(row, pageKey, egress) {
+  async function resolveRemoteCoverUrl(row, pageKey, egress, identity) {
     const client = clients(row.source);
     if (row.source === 'P') {
-      const s = session('P');
-      if (!s?.cookies) return { url: null, accountUid: null };
-      const res = await client.fetchIllustPages(row.sourcePid, { cookies: s.cookies, egress });
+      const res = await client.fetchIllustPages(row.sourcePid, { cookies: identity.cookies, egress });
       if (!res.ok) {
         return {
-          url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: s.accountUid ?? null,
+          url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: identity.accountUid ?? null,
         };
       }
       const page = res.pages[pageIndexOf(pageKey) ?? 0];
       // F05：P 站封面单一权威＝pixiv.js 产出的 coverUrl；绝不回退到可能包含禁用 1:1 裁切图的 originUrl。
-      return { url: page?.coverUrl ?? null, accountUid: s.accountUid ?? null };
+      // P 站只提供这一路原比例封面；缩略图与样本图都消费它，不另造裁切资源。
+      return {
+        url: page?.coverUrl ?? null,
+        previewUrl: page?.coverUrl ?? null,
+        sampleUrl: page?.coverUrl ?? null,
+        illustType: page?.illustType ?? res.illustType ?? null,
+        accountUid: identity.accountUid ?? null,
+      };
     }
     const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
     if (!res.ok) return { url: null, outcome: res.outcome, retryAfter: res.retryAfter, accountUid: null };
     const work = res.works[0];
-    return { url: work?.fileUrl ?? null, sampleUrl: work?.coverUrl ?? null, accountUid: null };
+    return {
+      url: work?.fileUrl ?? null,
+      previewUrl: work?.previewUrl ?? null,
+      sampleUrl: work?.sampleUrl ?? null,
+      fileExt: work?.fileExt ?? work?.file_ext ?? null,
+      tags: work?.tags ?? null,
+      illustType: work?.illustType ?? null,
+      accountUid: null,
+    };
   }
 
-  async function fetchFromRemote(facts, poolTier, onWaiter, gatePort = null) {
+  async function fetchFromRemote(facts, poolTier, onWaiter, gatePort = null, variant = 'sample') {
     const display = displaySourceOf(facts.versions, priority.pick);
     const seen = new Set();
     const candidates = [];
     for (const row of facts.versions) {
-      if (row.status === 'unavailable_confirmed' || seen.has(row.source)) continue;
+      if (!isUsableSource(row) || seen.has(row.source)) continue;
       seen.add(row.source);
       candidates.push(row);
     }
     const ordered = candidates.filter((r) => r.source === display).concat(candidates.filter((r) => r.source !== display));
-    if (ordered.length === 0) return { ok: false, reason: 'no_source', retryable: false };
+    if (ordered.length === 0) return { ok: false, reason: 'no_source', retryable: true };
 
     let failure = null;
+    let allMissing = true;
     let retryAfterMs = 0;
     let retryPort = null;
     for (const row of ordered) {
@@ -181,50 +261,60 @@ export function createCoverFetcher({
         if (!previewFallbackPermitted(failure.row, row)) continue;
       }
       const pSession = row.source === 'P' ? session('P') : null;
-      if (row.source === 'P' && !pSession?.cookies) continue;
-      const attemptFn = async (egress) => {
-        const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress);
-        if (resolved.url == null) {
-          return {
-            ok: false,
-            outcome: resolved.outcome ?? 'no_source',
-            ...(resolved.retryAfter ? { retryAfter: resolved.retryAfter } : {}),
-            skipFailure: resolved.outcome == null,
-          };
-        }
-        const options = {
-          binary: true,
-          timeoutMs: IMAGE_TIMEOUT_MS,
-          headers: imageRequestHeaders({ platform: row.source, clients }),
-          egress,
+      if (row.source === 'P' && !pSession?.cookies) {
+        allMissing = false;
+        continue;
+      }
+      const resolve = async (egress, identity) => {
+        const resolved = await resolveRemoteCoverUrl(row, facts.pageKey, egress, identity);
+        if (resolved.url) return { ok: true, ...resolved };
+        return {
+          ok: false, outcome: resolved.outcome ?? 'no_source',
+          retryAfter: resolved.retryAfter, skipFailure: resolved.outcome == null,
         };
-        return supplyRemoteCover(resolved, options);
       };
-      const attempt = row.source === 'P'
-        ? await withPool(poolTier, pSession.accountUid ?? null, attemptFn, onWaiter, gatePort)
-        : await attemptFn(auxiliaryEgressOf?.(row.source));
+      if (!pSession) onWaiter?.(tier => { poolTier = tier; });
+      const tierOf = () => poolTier;
+      const resolved = pSession
+        ? await withPool(poolTier, pSession, resolve, onWaiter, gatePort, true)
+        : await runSite(row.source, resolve, 'detail', undefined, { phase: 'metadata', variant, tierOf });
+      const transfer = (url, phase, prefixOnly) => {
+        const baseHeaders = imageRequestHeaders({ platform: row.source, clients });
+        const send = egress => transferImage(url, {
+          binary: true,
+          gallerySource: ['P', 'D', 'Y', 'G', 'R34'].includes(row.source) && url.startsWith('https:') ? row.source : null,
+          timeoutMs: IMAGE_TIMEOUT_MS,
+          headers: prefixOnly ? { ...baseHeaders, range: 'bytes=0-65535' } : baseHeaders,
+          egress,
+        }, prefixOnly);
+        return pSession
+          ? withPool(poolTier, resolved, send, onWaiter, gatePort, false)
+          : runSite(row.source, send, 'cover', undefined, { phase, variant, tierOf });
+      };
+      const attempt = resolved.ok ? await supplyRemoteCover(resolved, transfer, variant) : resolved;
       retryAfterMs = Math.max(retryAfterMs, attempt.retryAfterMs ?? 0);
       if (attempt.retryPort != null) retryPort = attempt.retryPort;
       if (attempt.ok) return attempt;
       if (attempt.retryable === false) {
         return { ok: false, reason: attempt.reason ?? 'cover_unavailable', retryable: false };
       }
+      if (!['http_404', 'http_410'].includes(attempt.outcome)) allMissing = false;
       if (!attempt.skipFailure) failure = { row, outcome: attempt.outcome };
     }
     return {
       ok: false,
       reason: 'cover_unavailable',
-      retryable: failure == null || isTemporaryOutcome(failure.outcome),
+      retryable: !allMissing,
       ...(retryAfterMs ? { retryAfterMs } : {}),
       ...(retryPort != null ? { retryPort } : {}),
     };
   }
 
-  async function fetchCover(facts, poolTier, onWaiter, gatePort = null) {
+  async function fetchCover(facts, poolTier, onWaiter, gatePort = null, variant = 'sample') {
     if (facts.relPath != null) {
       let localBytes = null;
       try {
-        localBytes = readBytes(facts.relPath);
+        localBytes = await readBytes(facts.relPath);
       } catch {
         localBytes = null;
       }
@@ -233,14 +323,15 @@ export function createCoverFetcher({
           return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
         }
         try {
-          await decodeProbe(localBytes);
-          return { ok: true, ...(await resizeInside(localBytes)) };
+          const decoded = await decodeImage(localBytes);
+          const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
+          return { ok: true, ...(await resizeCover(decoded.input, maxPx)) };
         } catch {
           // 本地原图缺失、不可解码或损坏：回退远端获取（742）
         }
       }
     }
-    return fetchFromRemote(facts, poolTier, onWaiter, gatePort);
+    return fetchFromRemote(facts, poolTier, onWaiter, gatePort, variant);
   }
 
   return { fetchCover };

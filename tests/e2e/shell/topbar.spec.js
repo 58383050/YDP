@@ -17,7 +17,7 @@ test.afterAll(async () => {
 
 const actionButtons = (page) => page.getByTestId('topbar-actions').locator('button');
 
-test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰六项且全序固定', async ({ page }) => {
+test('108/110/458/993/995 单条顶栏：左信息区＋右侧八项全序固定', async ({ page }) => {
   await page.goto(env.baseUrl);
   await expect(page.getByTestId('waterfall-page')).toBeVisible();
   expect(await page.locator('header.v-toolbar').count()).toBe(1); // 单条工具栏
@@ -26,9 +26,11 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰六项且全序
   await expect(page.getByTestId('topbar-actions')).toBeVisible();
 
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(8);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids).toEqual([
+    'misc-search-entry',
+    'panel-toggle',
     'topbar-downloads',
     'dashboard-toggle',
     'topbar-theme',
@@ -41,10 +43,37 @@ test('108/110/458/993/995 单条顶栏：左信息区＋右侧恰六项且全序
   await expect(page.getByTestId('topbar-actions').getByText('严格')).toHaveCount(0);
 });
 
+test('128/457 杂图反查图标随主题切换，按下后直达反查页', async ({ page }, testInfo) => {
+  await page.goto(env.baseUrl);
+  const entry = page.getByTestId('misc-search-entry');
+  const icon = entry.locator('svg path');
+  const theme = page.getByTestId('topbar-theme');
+  await expect(entry).toHaveAccessibleName('杂图反查');
+  for (const [mode, fill, hover, active] of [
+    ['light', 'rgb(95, 99, 104)', 'rgb(240, 243, 248)', 'rgb(226, 232, 242)'],
+    ['dark', 'rgb(255, 255, 255)', 'rgb(46, 46, 46)', 'rgb(58, 58, 58)'],
+  ]) {
+    if (mode === 'dark') await theme.click();
+    await expect(icon).toBeVisible();
+    await expect(icon).toHaveCSS('fill', fill);
+    await entry.hover();
+    await expect(entry).toHaveCSS('background-color', hover);
+    await shot(testInfo, page, mode, { fullPage: false });
+    await page.mouse.down();
+    await expect(entry).toHaveCSS('background-color', active);
+    await page.mouse.up();
+    await expect(page.getByTestId('misc-search-page')).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('#/misc-search');
+    await page.goBack();
+    await expect(page.getByTestId('waterfall-page')).toBeVisible();
+  }
+  await theme.click();
+});
+
 test('456 下载与仪表盘相邻（中间无其他项），且各自独立可点', async ({ page }) => {
   await page.goto(env.baseUrl);
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(8);
   const ids = await buttons.evaluateAll((els) => els.map((el) => el.getAttribute('data-testid')));
   expect(ids.indexOf('dashboard-toggle') - ids.indexOf('topbar-downloads')).toBe(1);
   // 下载目标面（717/724）：点击打开 DownloadPanel，不改路由。
@@ -121,15 +150,15 @@ test('106/991 滚动显隐：下滚收起、上滑恢复、回顶恢复；聚焦
   await expect(page.getByTestId('topbar-page-state')).toHaveAttribute('data-page', '1');
 });
 
-test('457/459/460/462 窄屏六项单行、仅快捷区横滚、边缘渐隐、滑动吸附、重进回首位', async ({ page }) => {
+test('457/459/460/462 窄屏八项单行、仅快捷区横滚、边缘渐隐、滑动吸附、重进回首位', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 700 });
   await page.goto(env.baseUrl);
   const strip = page.getByTestId('topbar-actions').locator('div').first();
   const buttons = actionButtons(page);
-  await expect(buttons).toHaveCount(6);
+  await expect(buttons).toHaveCount(8);
 
   const top = await buttons.evaluateAll((els) => els.map((el) => el.offsetTop));
-  expect(new Set(top).size).toBe(1, '窄屏六项必须单行，不拆两行');
+  expect(new Set(top).size).toBe(1, '窄屏快捷入口必须单行，不拆两行');
   const metrics = await strip.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, left: el.scrollLeft }));
   expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
   expect(metrics.left).toBe(0);

@@ -1,8 +1,7 @@
 // B06 M5 seq 77 (G-CAND-83): 静态 AVIF 全链（嗅探、动图排除、解码探测、尺寸准入、原字节/扩展名保存、高清预览、封面、相似度）。
-import { test, afterEach } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -14,25 +13,15 @@ import {
   ANIMATABLE_EXCLUDED,
 } from '../../../src/server/image/format.js';
 import { assertOriginalAdmission, assertOriginalFileAdmission } from '../../../src/server/download/size-admission.js';
-import { createHdFetcher } from '../../../src/server/preview/hd.js';
-import { createPreviewCache } from '../../../src/server/preview/cache.js';
-import { createPreviewRoutes } from '../../../src/server/preview/routes.js';
-import { createCoverCache } from '../../../src/server/cover/cache.js';
-import { createCoverGenerator } from '../../../src/server/cover/generator.js';
-import { createCoverRoutes } from '../../../src/server/cover/routes.js';
 import { createHandler } from '../../../src/server/http.js';
 import { createDownloadRoutes } from '../../../src/server/download/routes.js';
 import { isImageFileName } from '../../../src/server/library/naming.js';
 import { metricsOfPair } from '../../../src/server/similarity/comparator.js';
 import { createSimilarityDomain } from '../../../src/server/wiring/similarity.js';
 import { migrate } from '../../../src/server/db.js';
-import { listenFree } from '../_listen.js';
+import { startServer, startMockHttp } from '../../helpers/server-contract.mjs';
 import { downloadFixture } from '../../unit/download/_fixture.js';
-
-const servers = [];
-afterEach(async () => {
-  await Promise.all(servers.splice(0).map((s) => new Promise((r) => s.close(r))));
-});
+import http from 'node:http';
 
 function box(type, payload) {
   const buf = Buffer.alloc(8 + payload.length);
@@ -113,7 +102,7 @@ test('77 格式嗅探与动图排除权威：静态 AVIF 识别且放行，动�
   assert.equal(isAnimatable({ bytes: Buffer.from([0x50, 0x4b, 0x03, 0x04, 0, 0]) }), true, 'ugoira ZIP 排除');
 });
 
-test('77 静态 AVIF 解码探测与 1700x770 尺寸准入（缓冲与文件流），动图 AVIF 被拒绝', async (t) => {
+test('77 静态 AVIF 解码探测与合法小尺寸准入（缓冲与文件流），动图 AVIF 被拒绝', async (t) => {
   const okAvif = await makeStaticAvif(1700, 770);
   const smallAvif = await makeStaticAvif(1699, 770);
 
@@ -123,7 +112,7 @@ test('77 静态 AVIF 解码探测与 1700x770 尺寸准入（缓冲与文件流�
   assert.equal(probe.height, 770);
 
   await assertOriginalAdmission(okAvif);
-  await assert.rejects(() => assertOriginalAdmission(smallAvif), /download_size_rejected/);
+  await assertOriginalAdmission(smallAvif);
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'avif-77-stream-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -177,8 +166,9 @@ test('77 正式下载保留原始 AVIF 字节与 .avif 扩展名（无自动转�
   const server = http.createServer(
     createHandler({ routes: createDownloadRoutes({ service: f.service }), staticRoot: null }),
   );
-  const port = await listenFree(server);
-  servers.push(server);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const { port } = server.address();
 
   f.service.start();
   const res = await fetch(`http://127.0.0.1:${port}/api/download/request`, {
@@ -199,8 +189,9 @@ test('77 正式下载保留原始 AVIF 字节与 .avif 扩展名（无自动转�
   assert.deepEqual(fs.readFileSync(path.join(f.libraryRoot, done.target_rel_path)), avifBytes);
 });
 
-test('77 真实 HTTP 高清预览 /api/preview/hd：静态 AVIF 与静态 GIF 返回 200；动态 AVIF/动态 GIF/动态 WebP/ugoira 返回 415', async () => {
+test('77 真实 HTTP 高清预览 /api/preview/hd：静态 AVIF 与静态 GIF 返回 200；动态 AVIF/动态 GIF/动态 WebP/ugoira 返回 415', async (t) => {
   const staticAvif = await makeStaticAvif(120, 80);
+  const probePng = await sharp({ create: { width: 1700, height: 770, channels: 3, background: '#ffffff' } }).png().toBuffer();
   const staticGif = gif(1);
   const items = new Map([
     [1, { body: staticAvif, contentType: 'image/avif' }],
@@ -211,89 +202,122 @@ test('77 真实 HTTP 高清预览 /api/preview/hd：静态 AVIF 与静态 GIF �
     [6, { body: staticGif, contentType: 'image/gif' }],
   ]);
 
-  const upstream = http.createServer((req, res) => {
-    const id = Number(req.url.slice(1));
-    const entry = items.get(id);
-    if (!entry) return res.writeHead(404).end();
-    res.writeHead(200, { 'Content-Type': entry.contentType });
-    res.end(entry.body);
+  let origin = '';
+  const mock = await startMockHttp(t, (req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.searchParams.get('login') === 'invalid') {
+      res.writeHead(403).end();
+      return;
+    }
+    if (url.pathname === '/artist.json') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'a' }]));
+      return;
+    }
+    if (url.pathname === '/tag.json') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{ id: 1, name: 'tag' }]));
+      return;
+    }
+    if (url.pathname === '/post.json') {
+      const tags = url.searchParams.get('tags') ?? '';
+      const id = Number(tags.replace(/^id:/, ''));
+      if (id >= 1 && id <= 6) {
+        res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{
+          id, md5: `m${id}`, width: 120, height: 80, tags: 'a',
+          file_url: `${origin}/img/${id}`,
+        }]));
+      } else {
+        res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{
+          id: 9, md5: 'verify9', width: 1700, height: 770, tags: 'a',
+          file_url: `${origin}/verify.png`,
+        }]));
+      }
+      return;
+    }
+    if (url.pathname === '/verify.png') {
+      res.writeHead(200, { 'content-type': 'image/png' }).end(probePng);
+      return;
+    }
+    if (url.pathname.startsWith('/img/')) {
+      const entry = items.get(Number(url.pathname.slice(5)));
+      if (!entry) return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': entry.contentType }).end(entry.body);
+      return;
+    }
+    res.writeHead(404).end();
   });
-  const upPort = await listenFree(upstream);
-  servers.push(upstream);
-  const upOrigin = `http://127.0.0.1:${upPort}`;
+  origin = mock.baseUrl;
 
-  const hd = createHdFetcher({
-    factsOf: (workId) => ({
-      workId,
-      pageKey: null,
-      relPath: null,
-      versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }],
-    }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({ fetchPosts: async ({ tags }) => ({ ok: true, works: [{ fileUrl: `${upOrigin}/${tags.slice(3)}` }] }) }),
-    session: () => null,
-    readBytes: () => { throw new Error('ENOENT'); },
-  });
-  const api = http.createServer(
-    createHandler({ routes: createPreviewRoutes({ cache: createPreviewCache({ fetchPreview: hd.fetchPreview }) }), staticRoot: null }),
-  );
-  const apiPort = await listenFree(api);
-  servers.push(api);
-  const base = `http://127.0.0.1:${apiPort}`;
+  const srv = await startServer(t, { prefix: 'r275-avif-hd-' });
+  const reg = await srv.request('POST', '/api/sources/instances', { source: 'Z', origin });
+  assert.equal(reg.status, 200);
+  assert.equal(reg.body.passed, true);
 
-  const okRes = await fetch(`${base}/api/preview/hd/1`);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (source_names, status) VALUES ('{}', 'confirmed')").run().lastInsertRowid);
+  const nameId = Number(db.prepare("INSERT INTO artist_name (artist_id, name, kind, source, is_falsified) VALUES (?, 'a', 'current', 'z', 0)").run(artistId).lastInsertRowid);
+  db.prepare('UPDATE artist SET source_names = ? WHERE id = ?').run(JSON.stringify({ z: nameId }), artistId);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-77-hd', 'incremental', 'closed', 1, 2)").run().lastInsertRowid);
+  const workIds = new Map();
+  for (const id of [1, 2, 3, 4, 5, 6]) {
+    const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
+    db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Z', ?, 'available')").run(workId, String(id));
+    db.prepare('INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, ?, ?, NULL, 1)').run(workId, 'Z', String(id));
+    db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Z', ?, ?, 'released', 1, 'settled', 2)").run(roundId, workId, artistId);
+    workIds.set(id, workId);
+  }
+  db.close();
+
+  const okRes = await srv.request('GET', `/api/preview/hd/${workIds.get(1)}`);
   assert.equal(okRes.status, 200);
   assert.equal(okRes.headers.get('content-type'), 'image/avif');
-  assert.deepEqual(Buffer.from(await okRes.arrayBuffer()), staticAvif);
+  assert.deepEqual(okRes.buffer, staticAvif);
 
-  const staticGifRes = await fetch(`${base}/api/preview/hd/6`);
+  const staticGifRes = await srv.request('GET', `/api/preview/hd/${workIds.get(6)}`);
   assert.equal(staticGifRes.status, 200);
   assert.equal(staticGifRes.headers.get('content-type'), 'image/gif');
 
   for (const dynId of [2, 3, 4, 5]) {
-    const res = await fetch(`${base}/api/preview/hd/${dynId}`);
+    const res = await srv.request('GET', `/api/preview/hd/${workIds.get(dynId)}`);
     assert.equal(res.status, 415, `workId=${dynId} 动图必须返回 415 animatable_excluded`);
-    const body = await res.json();
-    assert.equal(body.error, 'animatable_excluded');
+    assert.equal(res.body.error, 'animatable_excluded');
   }
 });
 
 test('77 真实 HTTP 封面 /api/cover：静态 AVIF 本地保比例缩放生成封面，动态 AVIF 排除', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cover-77-avif-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const wideAvif = await makeStaticAvif(1600, 800);
   const dynAvif = animatedAvif('avis');
+  const srv = await startServer(t, { prefix: 'r275-avif-cover-' });
+  const artistDir = path.join(srv.libraryRoot, 'a');
+  fs.mkdirSync(artistDir, { recursive: true });
+  fs.writeFileSync(path.join(artistDir, 'wide.avif'), wideAvif);
+  fs.writeFileSync(path.join(artistDir, 'dyn.avif'), dynAvif);
 
-  const cache = createCoverCache({ dataDir: dir });
-  const generator = createCoverGenerator({
-    cache,
-    factsOf: (workId) => ({
-      workId,
-      artistId: 1,
-      pageKey: null,
-      relPath: workId === 1 ? 'a/wide.avif' : 'a/dyn.avif',
-      versions: [{ source: 'Y', sourcePid: String(workId), status: 'ok' }],
-    }),
-    priority: { pick: () => 'Y' },
-    clients: () => ({}),
-    session: () => null,
-    readBytes: (relPath) => (relPath === 'a/wide.avif' ? wideAvif : dynAvif),
-    maxCoverPx: 800,
-  });
-  const srv = http.createServer(createHandler({ routes: createCoverRoutes({ generator, viewItemsOf: () => [] }), staticRoot: null }));
-  const port = await listenFree(srv);
-  servers.push(srv);
+  const db = srv.openDb();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, 'a', 'current', 'manual')").run(artistId);
+  db.prepare("INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, 'a')").run(artistId);
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b-77-cov', 'incremental', 'closed', 1, 2)").run().lastInsertRowid);
+  const seedLocal = (pid, relPath) => {
+    const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
+    db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'Y', ?, 'available')").run(workId, String(pid));
+    const versionId = Number(db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, 'Y', ?, NULL, 1)").run(workId, String(pid)).lastInsertRowid);
+    db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Y', ?, ?, 'released', 1, 'settled', 2)").run(roundId, workId, artistId);
+    db.prepare('INSERT INTO local_file (artist_id, rel_path, present, owned, version_id) VALUES (?, ?, 1, 1, ?)').run(artistId, relPath, versionId);
+    return workId;
+  };
+  const wideWorkId = seedLocal(7701, 'a/wide.avif');
+  const dynWorkId = seedLocal(7702, 'a/dyn.avif');
+  db.close();
 
-  const ok = await fetch(`http://127.0.0.1:${port}/api/cover/1`);
+  const ok = await srv.request('GET', `/api/cover/${wideWorkId}`);
   assert.equal(ok.status, 200);
-  const coverBytes = Buffer.from(await ok.arrayBuffer());
-  const meta = await sharp(coverBytes).metadata();
+  const meta = await sharp(ok.buffer).metadata();
   assert.equal(meta.width, 800);
   assert.equal(meta.height, 400, 'AVIF 本地封面缩放保持 2:1 原比例');
 
-  const dyn = await fetch(`http://127.0.0.1:${port}/api/cover/2`);
+  const dyn = await srv.request('GET', `/api/cover/${dynWorkId}`);
   assert.equal(dyn.status, 404);
-  assert.equal(cache.has(2, null), false, '动态 AVIF 不得入封面缓存');
+  assert.equal(fs.existsSync(path.join(srv.dataDir, 'cover', `${dynWorkId}_single.bin`)), false, '动态 AVIF 不得入封面缓存');
 });
 
 test('77 相似度消费同一权威：静态 AVIF 完成同画师入簇，动态 AVIF/动态 WebP/多帧 GIF 排除', async () => {

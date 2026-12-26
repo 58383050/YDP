@@ -1,5 +1,5 @@
 // B12 M1 F-03：PF-085 图片跨图切换与返回位置。真浏览器滚到可见卡→开预览→切下一张
-// →关闭，断言详情索引真的前进且关闭后回到瀑布流、滚动位置保持。
+// →关闭，断言详情作品 ID真的前进且关闭后回到瀑布流、滚动位置保持。
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -39,14 +39,14 @@ test('913 预览跨图切换后关闭，仍回到瀑布流原滚动位置', asyn
   await page.mouse.click(point.x, point.y);
 
   await page.getByTestId('preview-dialog').waitFor({ state: 'visible' });
-  const before = (await page.getByTestId('preview-index').textContent()).trim();
+  const before = (await page.getByTestId('preview-post-id').textContent()).trim();
   await page.getByTestId('preview-next').click();
   await page.waitForFunction((prior) => {
-    const el = document.querySelector('[data-testid="preview-index"]');
+    const el = document.querySelector('[data-testid="preview-post-id"]');
     return el && el.textContent.trim() !== prior;
   }, before);
-  const after = (await page.getByTestId('preview-index').textContent()).trim();
-  assert.notEqual(after, before, '下一张必须真实改变详情索引');
+  const after = (await page.getByTestId('preview-post-id').textContent()).trim();
+  assert.notEqual(after, before, '下一张必须真实改变详情作品 ID');
 
   await page.getByTestId('preview-close').click();
   await page.getByTestId('preview-dialog').waitFor({ state: 'detached' });

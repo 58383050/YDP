@@ -4,7 +4,7 @@
 
 export function createRoundView({ rounds, clusters }) {
   function withClusters(round) {
-    return round ? { ...round, clusters: clusters.listClusters(round.roundId) } : null;
+    return round ? { ...round, residual: round.status === 'running', clusters: clusters.listClusters(round.roundId) } : null;
   }
 
   return {
@@ -13,7 +13,12 @@ export function createRoundView({ rounds, clusters }) {
     },
 
     getLatestRound(artistId) {
-      return withClusters(rounds.getLatestRound(artistId));
+      const latest = withClusters(rounds.getLatestRound(artistId));
+      if (!latest) return null;
+      const earlierActive = rounds.listRunningRounds({ artistId })
+        .filter(({ id }) => id !== latest.roundId)
+        .map(({ id }) => withClusters(rounds.getRoundById({ artistId, roundId: id })));
+      return { ...latest, earlierActive };
     },
 
     listCompletedRoundsAfter(artistId, options) {

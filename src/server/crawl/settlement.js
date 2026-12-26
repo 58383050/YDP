@@ -20,7 +20,8 @@
 // 以事件 id（非 ts）定序——同一时钟刻度内的 pending→成功先后不可判时（E02 时序），
 // id 仍严格单调，不受 ts 精度影响。只读既有 repository 读面（listAllTasks／listTaskEvents），
 // 不新建查询实现、不另立台账（第 3/4 项）。判「最新页事实」只在本函数族内一处。
-function latestPageFactEvent(repository, workId, roundIds) {
+function latestPageFactEvent(repository, workId, roundIds, factsByWork = null) {
+  if (factsByWork) return factsByWork.get(workId) ?? null;
   let latest = null; // { kind, id }
   for (const task of repository.listAllTasks()) {
     if (!roundIds.has(task.round_id)) continue;
@@ -91,6 +92,19 @@ function pageStatesFromRows(rows, windowStartedAt) {
 }
 
 export function createSettlement({ repository, listVersions }) {
+  function contextForRound(roundId) {
+    const factsByWork = new Map();
+    for (const task of repository.listTasksByRound(roundId)) {
+      for (const event of repository.listTaskEvents(task.id)) {
+        if (event.kind !== 'page_facts_pending' && event.kind !== 'page_facts_known') continue;
+        const workId = event.detail?.workId;
+        if (workId == null) continue;
+        const current = factsByWork.get(workId);
+        if (current == null || event.id > current.id) factsByWork.set(workId, { kind: event.kind, id: event.id });
+      }
+    }
+    return { factsByWork };
+  }
   // 页事实测量（205「应收录页齐全」的唯一实测来源）。rows＝同一 work 的全部 crawl_work 行
   // （跨来源归并后同 work 多来源行共用一套页事实）；round 提供窗口起点 started_at。
   // 返回契约：{ pages, totalKnown }——实测与否由「页行在册与否 + totalKnown」单一表示，
@@ -106,7 +120,7 @@ export function createSettlement({ repository, listVersions }) {
     // - 259：未收录/待确认不计为新增；Y/D 单图帖无任何版本行＝真实事实（页身份＝作品登记
     //   本身，单页；009 对 Y·D 单图帖 page_key 为 NULL 不建页行）——该作品在更早轮次已登记
     //   →previous，否则本轮真实新增→new。
-  function workFacts(rows, round) {
+  function workFacts(rows, round, context = null) {
     const workId = rows[0].work_id;
     const sources = new Set(rows.map((r) => r.source));
     const versionRows = listVersions(workId);
@@ -115,7 +129,7 @@ export function createSettlement({ repository, listVersions }) {
       // N：来源含 P 而无任何 P 版本行 → 页全集不可核实（既有事实分支）。
       if (pVersionRows.length === 0) return { pages: [], totalKnown: false };
       const roundIds = new Set(rows.map((r) => r.round_id));
-      const latest = latestPageFactEvent(repository, workId, roundIds);
+      const latest = latestPageFactEvent(repository, workId, roundIds, context?.factsByWork);
       // 本轮该 work 只按事实流最新一条（事件 id，单一序）判定：最新为 pending → 取页失败、
       // 页全集待定 → 不可核实；最新为 known 或无页事实事件 → 可核实。成功事实只由生产侧
       // （engine.processRecord／补捞回调）写 page_facts_known，结算层不读版本行、不猜时间戳。
@@ -141,5 +155,5 @@ export function createSettlement({ repository, listVersions }) {
     repository.settleRoundWorks(roundId);
   }
 
-  return { workFacts, settleRound };
+  return { workFacts, settleRound, contextForRound };
 }

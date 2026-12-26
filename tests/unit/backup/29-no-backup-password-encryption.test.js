@@ -1,72 +1,68 @@
 // B07 M1 seq 29 (G-CAND-34): 不新增单独的管理数据备份密码/口令加密功能，且备份排除凭据表。
-import { test } from 'node:test';
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { openDatabase, migrate } from '../../../src/server/db.js';
-import { createBackup } from '../../../src/server/backup/create.js';
-import * as backupFormat from '../../../src/server/backup/format.js';
-import * as restore from '../../../src/server/backup/restore.js';
-import { createDailyBackup } from '../../../src/server/backup/daily.js';
-import { createLibraryRepository } from '../../../src/server/library/repository.js';
-import { createPathConfig } from '../../../src/server/library/path-config.js';
-import { BACKUP_META_TABLE, MANAGED_TABLES } from '../../../src/server/backup/format.js';
+import { createSharedServer, REPO_ROOT } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
+const getServer = createSharedServer(before, after, { prefix: 'r275-29-' });
 
-test('29 F08 备份格式、待恢复标记和每日调度只暴露有生产消费者的接口', () => {
-  assert.equal('EXCLUDED_TABLES' in backupFormat, false);
-  assert.equal('pendingMarkerPath' in restore, false);
-  const db = openDatabase(':memory:');
+test('29 包目录经 library status 公开暴露，备份列表不含密码/口令字段', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
   try {
-    migrate(db);
-    const daily = createDailyBackup({ db, dataDir: 'data', getBackupDir: () => 'library_backup', getDailyKeep: () => 7 });
-    assert.deepEqual(Object.keys(daily).sort(), ['pruneExisting', 'start', 'stop']);
-    const repository = createLibraryRepository(db);
-    repository.ensureConfig('library', 'library_backup');
-    // 包目录有生产消费者：GET /api/library/status 经 pathConfig.status() 出料。
-    repository.setConfig({ package_root: 'packages' });
-    const pathConfig = createPathConfig({ repo: repository, initialRoot: 'library' });
-    assert.equal(pathConfig.status().packageRoot, 'packages');
+    db.prepare('UPDATE library_config SET package_root = ?').run('packages');
   } finally {
     db.close();
   }
+  const status = await srv.request('GET', '/api/library/status');
+  assert.equal(status.status, 200);
+  assert.equal(status.body.status.packageRoot, 'packages');
+
+  const list = await srv.request('GET', '/api/backup/list');
+  assert.equal(list.status, 200);
+  assert.equal(/password|passphrase|encrypt|cipher/i.test(JSON.stringify(list.body)), false);
 });
 
-test('29 备份格式、生成文件与 UI 均无密码/口令加密字段，平台和端口凭据均排除', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-29-'));
-  const db = openDatabase(':memory:');
-  migrate(db);
-  let bkp = null;
-  t.after(() => {
-    try { bkp?.close(); } catch { /* ignore */ }
-    try { db.close(); } catch { /* ignore */ }
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
-  });
-
-  db.prepare(
-    "INSERT INTO platform_account (platform, account_uid, platform_username, status, created_at) VALUES ('P', 'u1', 'user1', 'active', 1000)",
-  ).run();
-  db.prepare(
-    "INSERT INTO platform_credential (account_id, cipher, iv, updated_at) VALUES (1, 'secret-cipher', 'iv-1', 1000)",
-  ).run();
-  db.prepare(
-    "INSERT INTO port_account (port, account_uid, username, cipher, iv) VALUES (7911, 'u1', 'user1', 'port-cipher', 'iv-2')",
-  ).run();
-
-  const res = createBackup({ db, backupDir: dir, kind: 'manual', now: () => 1_700_000_000_000 });
-  bkp = new DatabaseSync(res.file, { readOnly: true });
-
-  for (const table of ['platform_credential', 'port_account']) {
-    assert.equal(MANAGED_TABLES.includes(table), false);
-    assert.equal(bkp.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0);
+test('29 备份生成文件与 UI 均无密码/口令加密字段，平台和端口凭据均排除', async (t) => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    db.prepare(
+      "INSERT INTO platform_account (platform, account_uid, platform_username, status, created_at) VALUES ('P', 'u1', 'user1', 'active', 1000)",
+    ).run();
+    db.prepare(
+      "INSERT INTO platform_credential (account_id, cipher, iv, updated_at) VALUES (1, 'secret-cipher', 'iv-1', 1000)",
+    ).run();
+    db.prepare(
+      "INSERT INTO port_account (port, account_uid, username, cipher, iv) VALUES (7911, 'u1', 'user1', 'port-cipher', 'iv-2')",
+    ).run();
+  } finally {
+    db.close();
   }
 
-  const metaKeys = bkp.prepare(`SELECT key FROM ${BACKUP_META_TABLE}`).all().map((r) => r.key);
-  for (const k of metaKeys) {
-    assert.equal(/password|passphrase|encrypt|cipher/i.test(k), false, `_backup_meta 不得含加密键：${k}`);
+  // 即使请求体传入密码/加密参数，后端仍生成无加密标准 SQLite 备份并排除凭据表。
+  const run = await srv.request('POST', '/api/backup/run', {
+    password: 'secret-password',
+    passphrase: 'secret-passphrase',
+    encrypt: true,
+  });
+  assert.equal(run.status, 200);
+  assert.ok(fs.existsSync(run.body.file));
+
+  const bkp = new DatabaseSync(run.body.file, { readOnly: true });
+  try {
+    for (const table of ['platform_credential', 'port_account']) {
+      assert.equal(bkp.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n, 0, `${table} 不得进入备份`);
+    }
+
+    const metaKeys = bkp.prepare('SELECT key FROM _backup_meta').all().map((r) => r.key);
+    for (const k of metaKeys) {
+      assert.equal(/password|passphrase|encrypt|cipher/i.test(k), false, `_backup_meta 不得含加密键：${k}`);
+    }
+  } finally {
+    bkp.close();
   }
 
   for (const uiFile of [
@@ -76,7 +72,7 @@ test('29 备份格式、生成文件与 UI 均无密码/口令加密字段，平
     'src/web/settings/DataManagementPage.vue',
     'src/web/recovery/RecoveryGate.vue',
   ]) {
-    const text = fs.readFileSync(path.join(ROOT, uiFile), 'utf8');
+    const text = fs.readFileSync(path.join(REPO_ROOT, uiFile), 'utf8');
     assert.equal(/password|passphrase|encrypt|口令|密码加密/i.test(text), false, `${uiFile} 不得含备份口令/加密控件`);
   }
 });

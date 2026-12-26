@@ -10,7 +10,14 @@ import { nextSnooze, isSnoozed, dueReminders } from './snooze.js';
 
 export function notificationFeed(cards) {
   const runId = randomUUID();
-  return { method: 'GET', path: '/api/notifications', handler: () => ({ runId, cards: cards() }) };
+  const feed = rows => ({ runId, cards: rows });
+  return {
+    method: 'GET', path: '/api/notifications',
+    handler: () => {
+      const rows = cards();
+      return rows instanceof Promise ? rows.then(feed) : feed(rows);
+    },
+  };
 }
 
 export function createNotificationRoutes({
@@ -20,8 +27,10 @@ export function createNotificationRoutes({
   platforms,
   artistOf,
   artistNameOf,
+  pendingArchiveNameOf = artistNameOf,
   accountsOf,
   candidateOf,
+  sourceHref,
   clock,
   publish,
 }) {
@@ -44,7 +53,10 @@ export function createNotificationRoutes({
       platform: row.platform,
       accountUid: row.account_uid,
       displayName: row.display_name,
-      evidence: row.evidence,
+      evidence: row.evidence.map((item) => ({
+        ...item,
+        workHref: sourceHref({ platform: item.source?.toLowerCase(), sourceWorkId: item.workId?.toString() }),
+      })),
       status: row.status,
     };
   }
@@ -73,7 +85,7 @@ export function createNotificationRoutes({
         items: pendingArchives().map((account) => ({
           accountId: account.id,
           artistId: account.artist_id,
-          artistName: artistNameOf(account.artist_id),
+          artistName: pendingArchiveNameOf(account.artist_id),
           platform: account.platform,
           accountUid: account.accountUid,
           displayName: account.display_name,

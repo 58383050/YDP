@@ -17,20 +17,30 @@ export function createStreamHandlers({
     return handle(event);
   };
   return {
-    // panel-changed → 重取 GET /artist-panel（不建第二套轮询/推送）；review-changed → 工作台重取。
-    'panel-changed': withNotifications(() => refresh()),
-    'review-changed': withNotifications(() => bumpReviewRevision()),
+    // panel-changed → 重取 GET /artist-panel；新站入流/已阅不污染 F13 右侧通知栏（G27 / G-CAND-122）。
+    'panel-changed': (event) => {
+      const kind = event?.data ? JSON.parse(event.data).kind : null;
+      if (kind !== 'new-site-released' && kind !== 'new-site-ack') bumpNotificationsRevision();
+      return refresh();
+    },
+    // review-changed 携带来源（manual/background）：来源是清零出口的唯一区分依据（G-CAND-204）。
+    'review-changed': withNotifications((event) => bumpReviewRevision(JSON.parse(event.data).source)),
     // §5.2 / §11 P9：抓取侧唯一事件类 crawl-changed → store.crawlRevision 自增；S04 三内页
     // （端口监控／运行状态／抓取任务）共用，重取哪一个 GET 由当前激活内页决定，不建第二套
     // 轮询／推送，也不按内页拆成多个事件类（seq 218 端口页、seq 272 任务页自动刷新同源）。
-    'crawl-changed': withNotifications(() => bumpCrawlRevision()),
+    'crawl-changed': event => {
+      const kind = event?.data && JSON.parse(event.data).kind;
+      if (kind !== 'port-observation' && kind !== 'exit-observation') bumpNotificationsRevision();
+      bumpCrawlRevision();
+    },
     // B06 M2：下载侧唯一事件类 download-changed → 传递事件事实（面板与瀑布流角标各自按事实重取）。
     'download-changed': withNotifications((event) => onDownload(JSON.parse(event.data))),
     // B06 M3：普通封面就绪事件 cover-ready → 通知匹配占位卡单次重取。
     'cover-ready': (event) => onCover({ kind: 'ready', ...JSON.parse(event.data) }),
-    // B05 M5 §2.3：waterfall-changed 事实由同一 SSE 转发；M5 消费 similarity-complete。
+    // B05 M5 §2.3：waterfall-changed 事实由同一 SSE 转发；新站入流只刷新面板提示，不自动重排视图也不进 F13 通知栏。
     'waterfall-changed': (event) => {
       const detail = JSON.parse(event.data);
+      if (detail?.kind === 'new-site-released') return refresh();
       const result = session.handleWaterfallEvent(detail);
       const notifications = onSimilarityEvent(detail);
       return notifications ? Promise.all([result, notifications]) : result;
@@ -47,4 +57,26 @@ export function createStreamHandlers({
       return notifications ? Promise.all([result, notifications]) : result;
     }),
   };
+}
+
+// @state-holder SSE 只提示失效。当前读取之后最多补读一次，补读期间的新事件仍有下一次机会。
+// 用户主动刷新单独直达，不与这条背景通道合并。
+export function streamRefresh(load) {
+  let current;
+  let trailing;
+  function start() {
+    const read = Promise.resolve(load());
+    current = read;
+    const finish = () => {
+      current = null;
+      if (trailing) {
+        const ticket = trailing;
+        trailing = null;
+        ticket.resolve(start());
+      }
+    };
+    read.then(finish, finish);
+    return read;
+  }
+  return () => current ? (trailing ??= Promise.withResolvers()).promise : start();
 }

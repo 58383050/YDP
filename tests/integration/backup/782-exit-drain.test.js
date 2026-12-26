@@ -10,7 +10,7 @@ import { createBackupEnv, seedManagedData } from './_backup-fixture.js';
 import { listenFree } from '../_listen.js';
 
 test('782 R2-N01 退出排空 503 后继续服务，并在空闲时生成日备', async (t) => {
-  const { db, dataDir, backupDir } = createBackupEnv(t);
+  const { db, dataDir, backupDir } = await createBackupEnv(t);
   seedManagedData(db);
   let busy = true;
   const daily = createDailyBackup({

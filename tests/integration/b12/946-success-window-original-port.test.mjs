@@ -31,7 +31,11 @@ const missing = { statusCode: 404, data: P_MISSING };
 const present = { statusCode: 200, data: P_PRESENT };
 const forbidden = { statusCode: 403, data: '{}' };
 
-async function harness(t, { blockFirstPort = false, probeReply = () => missing } = {}) {
+async function harness(t, {
+  blockFirstPort = false,
+  probeReply = () => missing,
+  holdAdmission = false,
+} = {}) {
   const db = openDatabase(':memory:');
   migrate(db);
   db.prepare("UPDATE source_adapter SET target_domain=? WHERE source='P'").run(ORIGIN);
@@ -54,11 +58,6 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
   }
   const task = { kind: 'ajax', category: 'catalog', tier: 'download', batchCount: 0, accountUid: ACCOUNT };
   const blockers = [];
-  if (blockFirstPort) {
-    for (let i = 0; i < LIMITS.AJAX_CONCURRENCY_PER_PORT; i += 1) {
-      blockers.push(await acquireBlocking(pool, task, FIRST));
-    }
-  }
 
   const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (1)').run().lastInsertRowid);
   const rowId = Number(
@@ -81,6 +80,7 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
   };
 
   const acquires = [];
+  let retryPaused = false;
   const acquire = pool.acquire.bind(pool);
   pool.acquire = (spec, opts) => {
     const record = { onlyPort: opts?.onlyPort ?? null, port: null };
@@ -98,6 +98,10 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     ? {
       fetchIllustPages: async (_pid, { egress }) => {
         pages.push({ port: egress?.port ?? null });
+        // 本文件考察的是闸门放行后的成功窗口与确认口序；取件已开始后暂停 3 秒自动重试，
+        // 避免与本用例无关的持久等待行再次改状态，不改变本次解析路径。
+        retryPaused = true;
+        now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
         for (const slot of blockers.splice(0)) slot.release();
         return { ok: false, outcome: 'http_404', pages: [] };
       },
@@ -116,15 +120,15 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     db,
     dataDir: dir,
     library: {
-      repo: { listFiles: () => [], listAllFiles: () => [] },
+      repo: { getFolder: () => null, listFiles: () => [], listAllFiles: () => [] },
       pathConfig: { root: () => dir },
     },
-    identityRepo: { listArtists: () => [{ id: 1 }], currentName: () => '画师甲' },
+    identityRepo: { listArtists: () => [{ id: 1 }], currentSourceNames: () => ({}), currentName: () => '画师甲' },
     waterfallOf: () => waterfall,
     clients,
     clock,
     pool,
-    isImportPending: () => true,
+    isImportPending: () => holdAdmission || retryPaused,
   });
 
   t.after(async () => {
@@ -141,20 +145,36 @@ async function harness(t, { blockFirstPort = false, probeReply = () => missing }
     acquires,
     pages,
     setNow: (value) => { now = value; },
-    recordSuccess: () => pool.run(
-      { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
-      async () => ({ outcome: 'ok' }),
-    ),
+    async recordSuccess() {
+      await pool.run(
+        { kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid: ACCOUNT },
+        async () => ({ outcome: 'ok' }),
+      );
+      now += LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS;
+      if (blockFirstPort) blockers.push(await acquireBlocking(acquire, task, FIRST));
+    },
     request: () => wiring.requestCard({ workId, pageKey: 'p0' }),
     probes: () => acquires.filter((entry) => entry.onlyPort != null).map((entry) => entry.onlyPort),
   };
 }
 
-async function acquireBlocking(pool, task, port) {
-  const handle = pool.acquire(task, { onlyPort: port });
+async function acquireBlocking(acquire, task, port) {
+  const handle = acquire(task, { onlyPort: port });
   handle.wait.catch(() => {});
   return handle.wait;
 }
+
+test('946 导入/检查挂起时整个解析保持等待：不发原图请求、不探测、不改来源状态', async (t) => {
+  const h = await harness(t, { holdAdmission: true });
+
+  const result = await h.request();
+
+  assert.equal(result.reason, 'source_deferred');
+  assert.equal(h.status(), 'available');
+  assert.deepEqual(h.pages, []);
+  assert.deepEqual(h.probes(), []);
+  assert.deepEqual(h.wire, []);
+});
 
 test('946 陈旧成功不构成同批证据：隔日成功仍保持 failed_temporary，不发确认探测', async (t) => {
   const h = await harness(t);

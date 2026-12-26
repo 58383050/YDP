@@ -22,7 +22,7 @@
         <v-list-item-title>重下</v-list-item-title>
       </v-list-item>
       <v-list-item data-testid="menu-mark-dpy" @click="markDpy">
-        <v-list-item-title>设置 DPY 历史标记点</v-list-item-title>
+        <v-list-item-title>设置记录标记点</v-list-item-title>
       </v-list-item>
       <v-list-item data-testid="ctx-purge-artist-cover" @click="purgeArtistCovers">
         <v-list-item-title>清理该画师封面缓存</v-list-item-title>

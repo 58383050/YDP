@@ -11,7 +11,8 @@
     @click.self="$emit('backdrop')"
   >
     <div v-if="!objectUrl" class="img_detail_loading">
-      <div class="img_detail_loading_box" data-testid="preview-placeholder"></div>
+      <img v-if="cover && !failed" :src="cover" class="preview-cover" :style="imageStyle" alt="" data-testid="preview-cover" />
+      <div v-else class="img_detail_loading_box" data-testid="preview-placeholder"></div>
     </div>
     <img
       v-if="objectUrl"
@@ -28,6 +29,7 @@
 </template>
 
 <script>
+import { coverUrlOf } from './cover-api.js';
 import { hdUrlOf, scaleStyleOf } from './preview-model.js';
 
 export default {
@@ -40,9 +42,12 @@ export default {
     zoomed: { type: Boolean, default: false },
   },
   data() {
-    return { objectUrl: null, offsetX: 0, offsetY: 0, drag: null, reqSeq: 0 };
+    return { objectUrl: null, failed: false, offsetX: 0, offsetY: 0, drag: null, reqSeq: 0 };
   },
   computed: {
+    cover() {
+      return coverUrlOf(this.card);
+    },
     imageStyle() {
       return {
         ...scaleStyleOf(this.mode),
@@ -60,6 +65,7 @@ export default {
     this.load();
   },
   beforeDestroy() {
+    this.request?.abort();
     this.reqSeq += 1; // 在途请求自此无提交资格（迟到结果不建 URL、不报错）
     this.release();
     this.endDrag();
@@ -89,6 +95,7 @@ export default {
     // 失败代从未发布 objectUrl，占位保持、不挂破图（S-07）。
     fail(token, reason) {
       if (!this.isCurrent(token)) return;
+      this.failed = true;
       this.$emit('error', reason);
     },
     // 浏览器解码判定（S-07）：同一 blob 的临时 URL 先交浏览器解码，失败即抛；
@@ -103,13 +110,18 @@ export default {
     // HTTP 200 也不等于可解码，发布前须过浏览器解码判定（S-07）。
     async load() {
       this.release();
+      this.failed = false;
       this.resetOffset();
       const card = this.card; // 本次请求所针对的卡（地址构造入参）
       const token = ++this.reqSeq; // 本次请求领取的代号（切卡/关闭即作废）
+      this.request?.abort();
+      const request = new AbortController();
+      this.request = request;
+      const signal = AbortSignal.any([request.signal, AbortSignal.timeout(30000)]);
       const target = hdUrlOf(card); // 同源 /api/preview/hd/…（唯一地址构造点）
       let probeUrl = null; // 尚未通过解码判定的临时 URL：过期代／解码失败一律回收，不发布
       try {
-        const res = await fetch(target);
+        const res = await fetch(target, { signal, priority: 'high' });
         if (!this.isCurrent(token)) return; // 已被后发请求取代/销毁：迟到结果不落到当前视图
         if (!res.ok) {
           this.fail(token, res.status === 415 ? 'animatable_excluded' : 'preview_fetch_failed');
@@ -125,6 +137,7 @@ export default {
       } catch {
         this.fail(token, 'preview_fetch_failed'); // 旧代请求的失败不得污染当前图（S-01）
       } finally {
+        if (this.request === request) this.request = null;
         this.revoke(probeUrl); // 只有已发布的 URL 移交 objectUrl，此处只回收未发布 URL
       }
     },
@@ -194,6 +207,11 @@ export default {
   width: 100%;
   height: 100%;
   margin: 0;
+}
+.preview-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .img_detail_loading:after {
   content: '';

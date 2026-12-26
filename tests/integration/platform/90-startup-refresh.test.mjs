@@ -51,10 +51,20 @@ test('90 缓存先行、逐管理账号核验、同轮去重；缓存仍在 TTL 
   ], '逐账号分别请求，不合并成一次跨账号请求');
 });
 
-test('90 启动查新只由启动编排触发：HTTP/页面刷新路径不调用 startRound', () => {
-  const callers = walk(path.join(ROOT, 'src/server'))
-    .filter((file) => !file.endsWith(path.join('platform', 'refresh.js')))
-    .filter((file) => fs.readFileSync(file, 'utf8').includes('startupRefresh.startRound('))
-    .map((file) => path.relative(ROOT, file).replaceAll('\\', '/'));
-  assert.deepEqual(callers, ['src/server/wiring/startup-jobs.js']);
+test('90 启动查新只由启动编排触发：HTTP/页面刷新路径不触发新轮，且无手动查新路由', async (t) => {
+  const { startServer } = await import('../../helpers/server-contract.mjs');
+  const app = await startServer(t, { prefix: 'r275-90-no-manual-' });
+  const factsFile = path.join(app.dataDir, 'platform-facts.jsonl');
+  const roundsCount = () => (fs.existsSync(factsFile)
+    ? fs.readFileSync(factsFile, 'utf8').split('\n').filter(Boolean)
+      .map((line) => JSON.parse(line)).filter((e) => e.type === 'refresh_round_started').length
+    : 0);
+  const before = roundsCount();
+  for (const endpoint of ['/api/artist-panel', '/api/waterfall', '/api/dashboard/ports', '/api/platform/accounts']) {
+    assert.equal((await app.request('GET', endpoint)).status, 200, endpoint);
+  }
+  for (const manual of ['/api/platform/refresh', '/api/refresh', '/api/crawl/refresh']) {
+    assert.equal((await app.request('POST', manual, {})).status, 404, manual);
+  }
+  assert.equal(roundsCount(), before, 'HTTP 刷新与探测不得触发新查新轮');
 });

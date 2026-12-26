@@ -20,6 +20,10 @@ export function openDatabase(dbPath) {
     db.exec('PRAGMA busy_timeout = 5000');
     if (dbPath !== ':memory:') {
       db.exec('PRAGMA journal_mode = WAL');
+      db.exec('PRAGMA journal_size_limit = 67108864');
+      db.exec('PRAGMA synchronous = NORMAL');
+      db.exec('PRAGMA cache_size = -65536');
+      db.exec('PRAGMA temp_store = MEMORY');
     }
     return db;
   } catch (err) {

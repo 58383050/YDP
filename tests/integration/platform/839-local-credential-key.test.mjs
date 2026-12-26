@@ -120,7 +120,7 @@ test('1098 main.js revalidates the stored platform login and reads the port acco
     facts.append({ type: 'login_invalidated', platform: 'D', accountUid: 'd1' });
     await withMain(dataDir, async (base) => {
       assert.deepEqual((await call(base, 'GET', portAccount)).json, {
-        accountUid: 'd1', name: 'dan', email: null,
+        accountUid: 'd1', name: 'dan', email: null, bound: true, savedLoginState: 'valid',
       });
       let list;
       for (let attempt = 0; attempt < 100; attempt += 1) {

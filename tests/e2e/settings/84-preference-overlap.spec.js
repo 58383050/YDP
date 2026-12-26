@@ -48,7 +48,7 @@ test('84 键位保存在途时导入落库，后到的保存只改用户动过�
   const next = prefs.drawer.getByTestId('binding-preview.next');
   await expect(next).toHaveValue('ArrowRight');
   await previewAll(prefs, prefs.pack({ waterfall_hotkeys: IMPORTED }));
-  await close.fill('Q');
+  await close.press('q');
   await prefs.drawer.getByTestId('settings-save').click();
   await expect.poll(() => patch.sent.length).toBe(1);
   await clickApply(prefs);
@@ -69,7 +69,7 @@ test('84 导入在途时先保存键位：随后到达的导入按所选整项�
   const close = prefs.drawer.getByTestId('binding-preview.close');
   await previewAll(prefs, prefs.pack({ waterfall_hotkeys: IMPORTED }));
   await clickApply(prefs);
-  await close.fill('Q');
+  await close.press('q');
   await prefs.drawer.getByTestId('settings-save').click();
   await expect(prefs.drawer.getByTestId('settings-message')).toHaveText('键位已保存');
   await apply.release();
@@ -86,10 +86,10 @@ test('84 键位保存在途时继续编辑另一动作，返回后该草稿仍�
   await prefs.open();
   const next = prefs.drawer.getByTestId('binding-preview.next');
   await expect(next).toHaveValue('ArrowRight');
-  await prefs.drawer.getByTestId('binding-preview.close').fill('Q');
+  await prefs.drawer.getByTestId('binding-preview.close').press('q');
   await prefs.drawer.getByTestId('settings-save').click();
   await expect.poll(() => patch.sent.length).toBe(1);
-  await next.fill('M');
+  await next.press('m');
   await patch.release();
 
   await expect(prefs.drawer.getByTestId('settings-message')).toHaveText('键位已保存');
@@ -118,7 +118,7 @@ test('84 键位重读失败一次后，服务端当前值允许的改动可以�
   await clickApply(prefs);
   await failed;
   await expect(next).toHaveValue('ArrowRight');
-  await close.fill('ArrowRight');
+  await close.press('ArrowRight');
   await prefs.drawer.getByTestId('settings-save').click();
 
   await expect(prefs.drawer.getByTestId('settings-message')).toHaveText('键位已保存');
@@ -132,7 +132,7 @@ test('84 真实重键仍被拒绝，草稿保留、库不变', async ({ prefs })
   await prefs.open();
   const close = prefs.drawer.getByTestId('binding-preview.close');
   await expect(close).toHaveValue('Escape');
-  await close.fill('ArrowRight');
+  await close.press('ArrowRight');
   await prefs.drawer.getByTestId('settings-save').click();
   await expect(prefs.drawer.getByTestId('settings-message')).toHaveText('与同作用域其他动作冲突');
   await expect(close).toHaveValue('ArrowRight');
@@ -200,7 +200,7 @@ test('84 来源排序保存在途时导入落库，未编辑组保持导入值',
   expect(await order('image')).toEqual(image);
 });
 
-test('84 导入在途时点保存未改过的列数与缓存上限：不发请求，导入值保留', async ({ page, prefs }) => {
+test('84 导入在途时未改列数、点保存未改过的缓存上限：不发请求，导入值保留', async ({ page, prefs }) => {
   const apply = await hold(page, APPLY, 'POST');
   prefs.setLocal({ waterfall_columns: 4, hd_preview_cache_max_bytes: 134217728 });
   await prefs.open();
@@ -209,9 +209,8 @@ test('84 导入在途时点保存未改过的列数与缓存上限：不发请�
   await expect(prefs.drawer.getByTestId('settings-columns')).toContainText('4 列');
   await previewAll(prefs, prefs.pack({ waterfall_columns: 6, hd_preview_cache_max_bytes: 67108864 }));
   await clickApply(prefs);
-  await prefs.drawer.getByTestId('columns-save').click();
+  await expect(prefs.drawer.getByTestId('columns-save')).toHaveCount(0);
   await prefs.drawer.getByTestId('hd-cache-save').click();
-  await expect(prefs.drawer.getByTestId('columns-message')).toHaveText('没有需要保存的改动');
   await expect(prefs.drawer.getByTestId('hd-cache-message')).toHaveText('没有需要保存的改动');
   await apply.release();
   await applied(prefs);

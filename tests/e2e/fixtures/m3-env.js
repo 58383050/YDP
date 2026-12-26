@@ -32,7 +32,7 @@ const STATIC_ROOT = path.resolve(
   process.env.R275_E2E_WEB_ROOT ?? fileURLToPath(new URL('../../../dist/web', import.meta.url)),
 );
 
-export async function startM3Env() {
+export async function startM3Env({ panelDeps = () => ({}), extraRoutes = () => [] } = {}) {
   const cleanups = [];
   const after = (fn) => cleanups.push(fn); // fakePlatform(t) 的 t.after 同形垫片
   const platform = await fakePlatform({ after });
@@ -61,14 +61,32 @@ export async function startM3Env() {
     baseUrl: platform.baseUrl,
     accountOf: (id) => identityRepo.getAccount(id),
   });
+  const context = {
+    db,
+    dir,
+    identityRepo,
+    stream,
+    review,
+    attributionRepo,
+    services,
+    platform,
+  };
   const routes = [
     ...createIdentityRoutes({ repo: identityRepo }),
     // §5.1 画师侧栏只读取面（M3 首个消费面 = 前端来源按钮，SR-M3-B06）与 SSE 变更流（SR-M3-B13）
-    // r6（B12 已登记移交）：读取面不再接收/拼装主页 URL，不传平台 origin。
-    ...createPanelRoutes({ repo: identityRepo, health: services.repo, stream, societies }),
+    // 读取面不拼装主页 URL；平台 origin 只供已存 cross_link 证据的主页核对，与 /api/identify 同源。
+    ...createPanelRoutes({
+      repo: identityRepo,
+      health: services.repo,
+      stream,
+      societies,
+      platformBaseUrl: platform.baseUrl,
+      ...panelDeps(context),
+    }),
     ...createAccountHealthRoutes({ services }),
     // §4 端点 #1—#11（M4）：工作台与深链定位的数据面
     ...createAttributionRoutes({ review, ai, societies }),
+    ...extraRoutes(context),
   ];
   const server = http.createServer(createHandler({ routes, staticRoot: STATIC_ROOT }));
   const port = await listenFree(server); // 浏览器侧同理拒绝 unsafe port，命中换口
@@ -84,6 +102,8 @@ export async function startM3Env() {
     review, // 工作台用例经真实服务面断言（不直写库）
     attributionRepo,
     async close() {
+      stream.close();
+      server.closeAllConnections?.();
       await new Promise((resolve) => server.close(resolve));
       db.close();
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });

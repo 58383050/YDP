@@ -12,46 +12,37 @@
 // - 冷却（GM-196 seq 821）：429/服务端限流→markRateLimited（时长＝平台 Retry-After）；
 //   冷却期内该口不参与分配；不得靠换口绕过——switchPort 拒绝 429，其余权限/可见性/真实性
 //   核验失败不伪装成换口可解故障。
-// - 槽语义（R09-IMAGE-SHARED-03）：每口图片传输合计 3 槽（封面+预览+原图共争总额，非各类各3；
-//   seq 93 (3) 例外：用户当前/已离开未完的高清详情专属通道不归本池——随详情簇移交 B05-03，
-//   卷三 §7，故本池图片类别仅 cover/preview/original，image kind 收 detail 即抛错）。
-//   Ajax 与图片池分账，各自满足（常规 3 在途；>100 慢批 2 重叠、起始间隔 1.8 秒）。
 // - 批次间隔（R09-PORT-01）：>150 项图片大批次同口起始间隔至少 1 秒。
 // - 仲裁（seq 94/818 GM-188）：只仲裁「下一次真正可授权的新释放槽」，绝不中止在途（无抢占 API）；
-//   前台两类（高清预览/正式下载）高于后台（封面/预读/缓存整理），后台被压后不丢失不改判失败；
-//   新释放槽优先当前等待的高清预览；正式下载以队列等待观测收敛防无限期饿死
-//   （[选择]3：FAIRNESS_WAIT_MS 内置常数，原文明禁此刻规定秒数，不进 limits、不设配置项）。
+//   当前详情 > 预取 > 可见封面 > 下载 > 后台，顺序统一由 port-arbitration 提供。
 // - 耗尽/全冷却（seq 92 (7)）：任务留队列不虚报完成、不无限同轮齐射；cancel 交既有退避/重试。
 //   换口链上限 4 备用口（LIMITS.MAX_ALTERNATE_PORTS），耗尽返回 null，调用方上抛失败。
 // - 请求链执行器 run()（seq 92 (4)(5) 换口纪律的唯一实现）：分配→传输→分类→仅出口侧线路
 //   故障按核验且当前可用依次换口→429 冷却登记（不重发他口）。消费方：refresh、记录获取面；
-//   B06 下载将来只调分配/释放（§7）。run 只在当前有可授予容量时执行——无可用容量立即返回
-//   no_eligible_port（等待型容量由 acquire 的队列语义承载，消费者据 outcome 交既有退避）；
+//   无合资格端口返回 no_eligible_port；有资格但未到起始间隔时由 acquire 排队。
 //   冷却到期用一次性唤醒定时器，只推动既有仲裁，不改请求行为。
 import { LIMITS } from './limits.js';
+import { nextAjaxStart } from './pixiv-ajax.js';
 import { isLineFault } from './network-health.js';
 import { parseRetryAfterMs } from './failure.js';
 import { EXISTENCE_PORT_COUNT } from './port-existence.js';
 import { createSuccessLog } from './port-success-log.js';
 import { createRequestChain } from './request-chain.js';
 
-// [选择]3（seq 94 (5)，fill.json 已登记）：饥饿恢复阈值。原文不定秒数/预留口数/抢占阈值，
-// 采内置常数＋队列等待观测收敛；不进 limits.js、不设用户配置。
-const FAIRNESS_WAIT_MS = 30000;
+import { nextGrant, rankOf, TIERS } from './port-arbitration.js';
 const IMAGE_CATEGORIES = new Set(['cover', 'preview', 'original']);
 const AJAX_CATEGORIES = new Set(['catalog', 'detail']);
-const TIERS = new Set(['preview', 'download', 'background']);
 
-export function createPortPool({ now = () => Date.now() } = {}) {
+export function createPortPool({ now = () => Date.now(), candidates = () => LIMITS.PORT_CANDIDATES, owner, recorder, onRateLimited } = {}) {
   // @state-holder pixiv-port-pool — current exits, qualified credentials, occupied slots and queued grants.
   const ports = new Map();
-  const waiters = []; // 追加序＝FIFO（enqueuedAt 单调由注入 now 保证；同刻按插入序）
+  const waiters = []; // 同档 FIFO
   const successLog = createSuccessLog();
 
   function portState(port) {
     let s = ports.get(port);
     if (!s) {
-      if (!LIMITS.PORT_CANDIDATES.includes(port)) throw new Error(`port_not_candidate:${port}`);
+      if (!candidates().includes(port)) throw new Error(`port_not_candidate:${port}`);
       s = {
         port,
         exitKey: null,
@@ -61,9 +52,8 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         cooldownUntil: 0,
         imageSlots: 0,
         ajaxInFlight: 0,
-        ajaxSlowInFlight: 0,
-        lastLargeImageStart: 0,
-        lastSlowAjaxStart: 0,
+        lastLargeImageStart: -Infinity,
+        nextAjaxStart: 0,
       };
       ports.set(port, s);
     }
@@ -79,20 +69,28 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (!evidence.exitHealth) failedItems.push('exit_health');
     if (!evidence.isolation) failedItems.push('isolation');
     if (evidence.cooldownClear === false) failedItems.push('cooldown');
-    if (evidence.nodeIsolation !== true) failedItems.push('node_isolation');
-    s.qualified = failedItems.length === 0;
+    s.qualified = failedItems.length === 0 && candidates().includes(port);
     s.cookieAccountUid = s.qualified ? evidence.cookieAccountUid : null;
     s.cookies = s.qualified ? evidence.cookies : null;
+    for (const waiter of [...waiters]) {
+      if (waiter.task.category === 'original') continue;
+      if (hasEligiblePort(waiter.task, waiter.onlyPort, Infinity)) continue;
+      waiters.splice(waiters.indexOf(waiter), 1);
+      waiter.reject(Object.assign(new Error('no_eligible_port'), { code: 'no_eligible_port' }));
+    }
     arbitrate();
     return { qualified: s.qualified, failedItems };
   }
 
   function setExitMapping(port, exitKey) {
+    if (exitKey === null && !ports.has(port)) return;
     portState(port).exitKey = exitKey;
     if (exitKey === null) setQualification(port, {});
   }
 
   function exitOwner(exitKey, exceptPort) {
+    const other = owner?.(exitKey);
+    if (other != null && other !== exceptPort) return other;
     for (const state of ports.values()) {
       if (state.port !== exceptPort && state.exitKey === exitKey) return state.port;
     }
@@ -115,34 +113,41 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     // 冷却截止值唯一写入点：只允许延长，后到的较短 Retry-After 不得缩短已生效冷却。
     if (until > s.cooldownUntil) {
       s.cooldownUntil = until;
-      scheduleCooldownWake();
     }
     return s.cooldownUntil;
   }
 
   let cooldownTimer = null;
-  // 冷却到期唤醒：仅在仍有排队者且有未来冷却时挂一次性定时器，触发后重新仲裁。
+  // 冷却和批次间隔共用一次性唤醒。
   function scheduleCooldownWake() {
     if (cooldownTimer != null) clearTimeout(cooldownTimer);
     cooldownTimer = null;
     if (waiters.length === 0) return;
     let next = Infinity;
-    for (const s of ports.values()) {
-      if (s.cooldownUntil > now() && s.cooldownUntil < next) next = s.cooldownUntil;
+    const at = now();
+    const ajax = waiters.some(({ task }) => task.kind === 'ajax');
+    const batch = waiters.some(({ task }) => task.kind === 'image' && batchImage(task));
+    for (const state of ports.values()) {
+      if (state.cooldownUntil > at) next = Math.min(next, state.cooldownUntil);
+      if (ajax && state.nextAjaxStart > at) next = Math.min(next, state.nextAjaxStart);
+      const imageStart = nextBatchStart(state);
+      if (batch && imageStart > at) next = Math.min(next, imageStart);
     }
     if (!Number.isFinite(next)) return;
     cooldownTimer = setTimeout(() => {
       cooldownTimer = null;
       arbitrate();
-      scheduleCooldownWake();
     }, Math.max(0, next - now()));
-    cooldownTimer?.unref?.();
+    if (!ajax) cooldownTimer.unref?.();
   }
 
   function portAvailableForTask(s, task, at = now()) {
-    if (!s.qualified) return false;
+    if (!s.qualified || task.excludePorts?.includes(s.port)) return false;
     if (at < s.cooldownUntil) return false;
-    if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) return false;
+    if (task.accountUids && !task.accountUids.includes(s.cookieAccountUid)) return false;
+    if (task.accountUid != null && s.cookieAccountUid !== task.accountUid) {
+      return task.usePortIdentity && Boolean(s.cookies);
+    }
     return true;
   }
 
@@ -151,40 +156,26 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   }
 
   function eligible(s, task, at = now()) {
-    if (!portAvailableForTask(s, task, at)) return false;
-    if (task.kind === 'image') {
-      if (s.imageSlots >= LIMITS.IMAGE_SLOTS_PER_PORT) return false;
-      if (task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE
-        && at - s.lastLargeImageStart < LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS) return false;
-      return true;
-    }
-    if (s.ajaxInFlight >= LIMITS.AJAX_CONCURRENCY_PER_PORT) return false;
-    if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
-      if (s.ajaxSlowInFlight >= LIMITS.AJAX_SLOW_BATCH_MAX_OVERLAP) return false;
-      if (at - s.lastSlowAjaxStart < LIMITS.AJAX_SLOW_BATCH_MIN_INTERVAL_MS) return false;
-    }
-    return true;
+    return portAvailableForTask(s, task, at) && at >= earliestStart(s, task);
+  }
+
+  function batchImage(task) {
+    return task.batch || task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE;
   }
 
   function grant(task, s) {
     if (task.kind === 'image') {
       s.imageSlots += 1;
-      if (task.batchCount > LIMITS.IMAGE_LARGE_BATCH_MIN_SIZE) s.lastLargeImageStart = now();
+      if (batchImage(task)) s.lastLargeImageStart = now();
       return;
     }
     s.ajaxInFlight += 1;
-    if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) {
-      s.ajaxSlowInFlight += 1;
-      s.lastSlowAjaxStart = now();
-    }
+    s.nextAjaxStart = nextAjaxStart(now());
   }
 
   function releaseSlot(task, s) {
     if (task.kind === 'image') s.imageSlots -= 1;
-    else {
-      s.ajaxInFlight -= 1;
-      if (task.batchCount > LIMITS.AJAX_SLOW_BATCH_MIN_SIZE) s.ajaxSlowInFlight -= 1;
-    }
+    else s.ajaxInFlight -= 1;
     arbitrate();
   }
 
@@ -193,48 +184,61 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function settleGrant(task, s, result) {
     const outcome = result === undefined ? null : (result?.outcome ?? (result?.ok ? 'ok' : 'error'));
     let retryAfterMs = 0;
+    let rateLimited = null;
     if (outcome === 'http_429') {
-      // 限流头解析只认 failure.parseRetryAfterMs（秒数与 HTTP 日期同一权威）；
-      // 本文件不另用 Number 收窄，也不自定时长。
-      const waitMs = parseRetryAfterMs(result?.retryAfter, now());
-      if (waitMs > 0) markRateLimited(s.port, waitMs);
+      const waitMs = parseRetryAfterMs(result?.retryAfter, now()) || 60000;
+      for (const peer of ports.values()) {
+        if (peer === s || peer.cookieAccountUid === task.accountUid) markRateLimited(peer.port, waitMs);
+      }
       // 消费者拿到的重试期限＝本池冷却事实的剩余量（只延长语义下可能与本次 Retry-After 不同）。
       retryAfterMs = Math.max(0, s.cooldownUntil - now());
+      rateLimited = {
+        port: s.port,
+        exitKey: s.exitKey,
+        accountUid: s.cookieAccountUid,
+        retryAfter: result?.retryAfter ?? null,
+        retryAfterMs,
+        cooldownUntil: s.cooldownUntil,
+      };
     } else if (outcome === 'ok') {
       recordSuccess(s.port, task.accountUid);
     }
     releaseSlot(task, s);
+    if (rateLimited && onRateLimited) {
+      try {
+        onRateLimited(rateLimited);
+      } catch (error) {
+        console.error('port-pool onRateLimited failed', error?.message ?? error);
+      }
+    }
     return retryAfterMs > 0 ? { outcome, retryAfterMs } : { outcome };
   }
 
   function makeGrant(waiter, s) {
     let released = false;
+    const granted = { ...waiter.task, accountUid: s.cookieAccountUid };
     return {
       port: s.port,
+      accountUid: s.cookieAccountUid,
       cookies: s.cookies,
+      recorder: (granted.kind === 'image' || granted.category === 'detail')
+        ? recorder?.({ ...granted, source: 'P' }) : undefined,
       release(result) {
         if (released) return { outcome: null };
         released = true;
-        return settleGrant(waiter.task, s, result);
+        return settleGrant(granted, s, result);
       },
     };
   }
 
-  function pickPort(task, onlyPort) {
-    for (const p of LIMITS.PORT_CANDIDATES) {
-      if (onlyPort != null && p !== onlyPort) continue;
-      const s = ports.get(p);
-      if (s && eligible(s, task)) return s;
-    }
-    return null;
+  function nextBatchStart(state) {
+    return state.lastLargeImageStart + LIMITS.IMAGE_LARGE_BATCH_MIN_INTERVAL_MS;
   }
 
-  function rankOf(waiter, at) {
-    const { tier } = waiter.task;
-    if (tier === 'download' && at - waiter.enqueuedAt >= FAIRNESS_WAIT_MS) return 0;
-    if (tier === 'preview') return 1;
-    if (tier === 'download') return 2;
-    return 3;
+  function earliestStart(s, task) {
+    if (task.kind === 'image') return batchImage(task)
+      ? nextBatchStart(s) : 0;
+    return s.nextAjaxStart;
   }
 
   let arbitrateQueued = false;
@@ -249,25 +253,13 @@ export function createPortPool({ now = () => Date.now() } = {}) {
 
   function arbitrate() {
     for (;;) {
-      if (waiters.length === 0) return;
-      const at = now();
-      let best = null;
-      for (const w of waiters) {
-        if (!gateOpen(w, at)) continue;
-        const rank = rankOf(w, at);
-        if (best && rank > best.rank) continue;
-        for (const p of LIMITS.PORT_CANDIDATES) {
-          if (w.onlyPort != null && p !== w.onlyPort) continue;
-          const s = ports.get(p);
-          if (!s || !eligible(s, w.task)) continue;
-          if (!best || rank < best.rank) best = { waiter: w, s, rank };
-          break;
-        }
-      }
-      if (!best) return;
+      if (waiters.length === 0) return scheduleCooldownWake();
+      const states = candidates().map(port => ports.get(port)).filter(Boolean);
+      const best = nextGrant(waiters, states, now(), gateOpen, eligible);
+      if (!best) return scheduleCooldownWake();
       waiters.splice(waiters.indexOf(best.waiter), 1);
-      grant(best.waiter.task, best.s);
-      best.waiter.resolve(makeGrant(best.waiter, best.s));
+      grant(best.waiter.task, best.state);
+      best.waiter.resolve(makeGrant(best.waiter, best.state));
     }
   }
 
@@ -276,7 +268,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   function competingPorts(waiter, at) {
     if (!gateOpen(waiter, at)) return [];
     const list = [];
-    for (const p of LIMITS.PORT_CANDIDATES) {
+    for (const p of candidates()) {
       if (waiter.onlyPort != null && p !== waiter.onlyPort) continue;
       const s = ports.get(p);
       if (s && portAvailableForTask(s, waiter.task, at)) list.push(p);
@@ -291,20 +283,19 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     if (index === -1) return null;
     const mine = competingPorts(waiter, at);
     if (mine.length === 0) return null;
-    const myRank = rankOf(waiter, at);
+    const myRank = rankOf(waiter.task.tier);
     let ahead = 0;
     for (let i = 0; i < waiters.length; i += 1) {
       const other = waiters[i];
       if (other === waiter || other.task.kind !== waiter.task.kind) continue;
-      const rank = rankOf(other, at);
+      const rank = rankOf(other.task.tier);
       if (rank > myRank || (rank === myRank && i > index)) continue;
       if (competingPorts(other, at).some((port) => mine.includes(port))) ahead += 1;
     }
     return ahead;
   }
 
-  function hasEligiblePort(task, onlyPort) {
-    const at = now();
+  function hasEligiblePort(task, onlyPort, at = now()) {
     for (const s of ports.values()) {
       if (onlyPort != null && s.port !== onlyPort) continue;
       if (portAvailableForTask(s, task, at)) return true;
@@ -320,28 +311,22 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     const task = {
       kind: 'ajax', category: 'catalog', tier: 'background', batchCount: 0, accountUid,
     };
-    const candidates = LIMITS.PORT_CANDIDATES.filter((port) => {
+    const available = candidates().filter((port) => {
       const state = ports.get(port);
       return state && eligible(state, task, at);
     });
-    const first = candidates[0];
-    if (first === undefined) return [];
-    const alternates = candidates.filter((port) => port !== first).slice(0, Math.max(0, maxPorts - 1));
-    return [first, ...alternates];
+    return available.slice(0, Math.max(1, maxPorts));
   }
 
   // 详情专属通道的端口清单（seq 96）：合格、未冷却、账号匹配的全部候选口；
-  // 不计普通 3 槽（G102 例外），但默认只给仍有 Ajax 容量的口（F-04：不得绕过 Ajax 槽）；
   // 不在这里做换口次数上限（G101 允许用尽 8 口）。
-  function detailPorts({ accountUid = null, at = now(), capacity = true } = {}) {
+  function detailPorts({ accountUid = null, accountUids, at = now(), capacity = true } = {}) {
     const task = {
-      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, batchCount: 0,
+      kind: 'ajax', category: 'detail', tier: 'preview', accountUid, accountUids, batchCount: 0,
     };
-    return LIMITS.PORT_CANDIDATES
+    return candidates()
       .map((port) => ports.get(port))
-      .filter((state) => state && state.qualified && at >= state.cooldownUntil
-        && (accountUid == null || state.cookieAccountUid === accountUid)
-        && (!capacity || eligible(state, task, at)))
+      .filter((state) => state && (capacity ? eligible : portAvailableForTask)(state, task, at))
       .map((state) => ({ port: state.port, cookies: state.cookies }));
   }
 
@@ -360,15 +345,16 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return at >= ports.get(waiter.gatePort).cooldownUntil;
   }
 
-  function acquire(task, { onlyPort = null, gatePort = null } = {}) {
+  function acquire(task, { onlyPort = null, gatePort = null, usePortIdentity = false } = {}) {
+    if (usePortIdentity) task = { ...task, usePortIdentity };
     if (task.kind === 'image' && !IMAGE_CATEGORIES.has(task.category)) {
       throw new Error(`image_category_not_in_pool:${task.category}`);
     }
     if (task.kind === 'ajax' && !AJAX_CATEGORIES.has(task.category)) {
       throw new Error(`ajax_category_not_in_pool:${task.category}`);
     }
-    if (!TIERS.has(task.tier)) throw new Error(`unknown_tier:${task.tier}`);
-    const waiter = { task, onlyPort, gatePort, enqueuedAt: now(), resolve: null, reject: null };
+    if (!TIERS.includes(task.tier)) throw new Error(`unknown_tier:${task.tier}`);
+    const waiter = { task, onlyPort, gatePort, resolve: null, reject: null };
     const wait = new Promise((resolve, reject) => {
       waiter.resolve = resolve;
       waiter.reject = reject;
@@ -380,7 +366,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         return queuePosition(waiter);
       },
       setTier(tier) {
-        if (!TIERS.has(tier) || !waiters.includes(waiter)) return false;
+        if (!TIERS.includes(tier) || !waiters.includes(waiter)) return false;
         if (waiter.task.tier === tier) return false;
         waiter.task = { ...waiter.task, tier };
         scheduleArbitrate();
@@ -390,6 +376,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
         const i = waiters.indexOf(waiter);
         if (i === -1) return false;
         waiters.splice(i, 1);
+        scheduleCooldownWake();
         const err = new Error('cancelled');
         err.code = 'cancelled';
         waiter.reject(err);
@@ -398,7 +385,6 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     };
     waiters.push(waiter);
     arbitrate();
-    scheduleCooldownWake();
     return handle;
   }
 
@@ -411,7 +397,7 @@ export function createPortPool({ now = () => Date.now() } = {}) {
     return successLog.hasSince(since, options);
   }
 
-  function switchPort({ port, outcome, tried, accountUid }) {
+  function switchPort({ task, port, outcome, tried, accountUid }) {
     if (outcome === 'http_429') return { allowed: false, reason: 'rate_limit_cooldown_gm196' };
     if (!isLineFault(outcome)) return { allowed: false, reason: 'not_a_switchable_failure' };
     const used = tried ?? [port];
@@ -419,21 +405,24 @@ export function createPortPool({ now = () => Date.now() } = {}) {
       return { allowed: true, next: null, reason: 'alternates_exhausted' };
     }
     const triedExits = new Set(used.map((p) => ports.get(p)?.exitKey).filter((k) => k != null));
-    for (const p of LIMITS.PORT_CANDIDATES) {
+    let waiting = null;
+    for (const p of candidates()) {
       if (used.includes(p)) continue;
       const s = ports.get(p);
       if (!s || !s.qualified || now() < s.cooldownUntil) continue;
       if (accountUid != null && s.cookieAccountUid !== accountUid) continue;
       if (triedExits.has(s.exitKey)) continue;
-      return { allowed: true, next: p, alternatesUsed: used.length - 1 };
+      const alternate = { allowed: true, next: p, alternatesUsed: used.length - 1 };
+      if (!task || eligible(s, task)) return alternate;
+      waiting ??= alternate;
     }
-    return { allowed: true, next: null, reason: 'no_qualified_alternate' };
+    return waiting ?? { allowed: true, next: null, reason: 'no_qualified_alternate' };
   }
 
   const run = createRequestChain({
     acquire,
     switchPort,
-    hasPort: (task) => pickPort(task, null) != null,
+    hasPort: hasEligiblePort,
     sameCredential: (port, cookies) => {
       const s = ports.get(port);
       return s != null && s.qualified && s.cookies === cookies;
@@ -443,6 +432,15 @@ export function createPortPool({ now = () => Date.now() } = {}) {
   });
 
   return {
+    // Shared waiters count on each eligible port, regardless of available slots.
+    queued(port) {
+      const at = now();
+      return waiters.filter(waiter => competingPorts(waiter, at).includes(port)).length;
+    },
+    hasInFlight(port) {
+      const state = portState(port);
+      return state.ajaxInFlight + state.imageSlots > 0;
+    },
     setQualification, setExitMapping, exitOwner, exitSharedWithOtherAccount,
     existencePorts, detailPorts, cooldownRemaining, acquire, switchPort, run,
     hasSuccessSince, hasQualifiedPort,

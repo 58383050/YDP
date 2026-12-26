@@ -13,8 +13,6 @@ import { createRescanQueue } from '../../../src/server/crawl/queue.js';
 import { decideFetchMode } from '../../../src/server/crawl/scope.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
 
-const CRAWL_SRC = fileURLToPath(new URL('../../../src/server/crawl', import.meta.url));
-
 function boot(db, clock) {
   const repository = createCrawlRepository(db);
   return {
@@ -38,7 +36,7 @@ function tempDb(t) {
   return { db, dir, file };
 }
 
-test('614 已收录画师的新作品自动检查仅在应用启动时按既有调度触发：启动登记创建增量轮；无定时器注册（S09/1100）', (t) => {
+test('614 已收录画师的新作品自动检查仅在应用启动时按既有调度触发：启动登记创建增量轮；无手动新轮入口（S09/1100）', async (t) => {
   let n = 1700000000000;
   const clock = () => (n += 1);
   const { db } = tempDb(t);
@@ -46,11 +44,10 @@ test('614 已收录画师的新作品自动检查仅在应用启动时按既有�
   const round = rounds.ensureStartupRound();
   assert.equal(round.kind, 'incremental');
   assert.equal(round.status, 'open');
-  // 负向：无 06:00 定时、无手动新轮入口——rounds/scheduler/queue/engine 源面无任何定时器注册
-  const BANNED = /setInterval|setTimeout|cron|node-schedule/;
-  for (const f of ['rounds.js', 'scheduler.js', 'queue.js', 'engine.js']) {
-    const text = fs.readFileSync(path.join(CRAWL_SRC, f), 'utf8');
-    assert.equal(BANNED.test(text), false, `crawl/${f} 无定时器注册（唯一触发位＝启动链）`);
+  const { startServer } = await import('../../helpers/server-contract.mjs');
+  const app = await startServer(t, { prefix: 'r275-614-no-manual-' });
+  for (const p of ['/api/crawl/rounds', '/api/crawl/start', '/api/crawl/new-round', '/api/crawl/schedule']) {
+    assert.equal((await app.request('POST', p, {})).status, 404, `不得存在手动新轮/定时入口: ${p}`);
   }
 });
 

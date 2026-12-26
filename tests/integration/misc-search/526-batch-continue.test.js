@@ -101,7 +101,7 @@ test('526 继续：真实 SQLite 重开后，从被恢复的 closed 批次推进
 
   const after = second.domain.read({ batchId });
   assert.equal(after.status, 'open', '继续查询时批次重新进入进行中');
-  assert.deepEqual(after.unknown.map((image) => image.relPath), ['b.png'], '既有无命中结论原样留在本批次');
+  assert.deepEqual(after.unknown.map((image) => image.relPath), ['not found/b.png'], '既有无命中结论原样留在本批次');
   assert.deepEqual(
     after.unknown[0].attempts.map((attempt) => attempt.sourceId),
     ['yande', 'iqdb', 'saucenao'],

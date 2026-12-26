@@ -4,6 +4,7 @@
 // 行数据投影在 artist-panel/panel-model.js，本模块不反向依赖组件。
 
 import { parseIdentifyId } from '../../shared/identify-id.js';
+import { bindingFailureMessage } from '../artist-panel/binding-error.js';
 
 export function asHttpUrl(text) {
   try {
@@ -115,6 +116,25 @@ export function createSearchSession(deps) {
       });
   }
 
+  async function requestIdentification(input, own) {
+    const res = await fetch('/api/identify', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    });
+    const body = await res.json();
+    if (!fresh(own) || res.ok || body.conflict !== 'folder_owner') return { ok: res.ok, body };
+    const { folder, ownerArtistId } = body;
+    if (ownerArtistId && !input.artistId && window.confirm(
+      `「${folder}」已属于画师 #${ownerArtistId}。同一人请确认复用，不同人请取消后另选目录。`
+    )) {
+      return requestIdentification({ ...input, artistId: ownerArtistId, createArtist: false }, own);
+    }
+    const folderName = window.prompt(`「${folder}」已被占用。输入其他目录名，或取消本项导入。`);
+    if (!folderName?.trim()) return { ok: false, body: { error: '已取消本项导入' } };
+    return requestIdentification({ ...input, folderName }, own);
+  }
+
   function identify(term, body, own) {
     state.error = '';
     state.note = '';
@@ -124,12 +144,7 @@ export function createSearchSession(deps) {
     state.term = term;
     state.identify = null;
     state.busy = true;
-    return fetch('/api/identify', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-      .then((res) => res.json().then((body) => ({ ok: res.ok, body })))
+    return requestIdentification(body, own)
       .then(({ ok, body }) => {
         if (!fresh(own)) return;
         if (!ok) {
@@ -187,6 +202,16 @@ export function createSearchSession(deps) {
     },
     // 用户显式提交：形态判定只在此处产生一次，并随该次请求保存供重试沿用。
     submit,
+    async importCandidate(result, candidate, artistId) {
+      if (state.identify !== result) throw new Error('搜索结果已变化，请重新选择');
+      const selection = { uid: candidate.accountUid, platform: candidate.platform, tag: candidate.displayName };
+      const request = { ...form, selection, artistId, createArtist: artistId == null };
+      const { ok, body } = await requestIdentification(request, seq);
+      const account = body.candidates?.[0]?.account;
+      if (!ok || !account) throw new Error(bindingFailureMessage(body.error, '导入'));
+      refresh();
+      return account;
+    },
     associate(artistId) {
       const target = artistId === null ? { createArtist: true } : { artistId };
       return remote(state.term, { ...form, ...target });
@@ -204,7 +229,7 @@ export function createSearchSession(deps) {
         initialPending = false;
       }
       if (mode !== 'search' || draft === '') return undefined;
-      return run(null, (own) => local(trim(draft), null, own));
+      return run(null, (own) => local(trim(draft), null, own, initial));
     },
     // 取消/清空同样是一次归属宣告：在途响应与忙态一并失效。
     cancel() {

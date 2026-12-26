@@ -1,11 +1,25 @@
 import { test, expect } from '@playwright/test';
-import { buildCards } from '../../../src/server/notifications/cards.js';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
+
+function loginLapseCard(platform, at) {
+  return {
+    code: 'A02',
+    zone: 'important',
+    label: '登录已失效，需要重新登录',
+    key: `A02:${platform}`,
+    count: 1,
+    lastAt: at,
+    state: null,
+    target: { kind: 'platform-login', platform },
+    aggregate: false,
+    rank: 0,
+  };
+}
 
 test('504 opening A02 twice adds no history entry', async ({ page }) => {
   const env = await startWaterfallEnv();
   try {
-    const cards = buildCards({ loginLapses: [{ platform: 'P', at: 1 }] });
+    const cards = [loginLapseCard('P', 1)];
     await page.route('**/api/notifications', (route) => route.fulfill({ json: { runId: 'history-test', cards } }));
     await page.goto(env.baseUrl);
     for (const hash of ['/misc-search', '/review']) {

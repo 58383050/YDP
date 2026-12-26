@@ -6,9 +6,10 @@
 // 判定沿用平台既有分类器（failure.classifyOutcome），本文件不另立一套故障表。
 // 946：workStatus 为可选注入——有它时把作品来源行的失败/恢复交给作品级状态机
 // （platform/works/work-status.js），无它时行为与 1066 完全一致（单次 404 只推迟）。
-import { displaySourceOf } from '../waterfall/display-source.js';
+import { displaySourceOf, isUsableSource } from '../waterfall/display-source.js';
 import { classifyOutcome } from '../platform/failure.js';
 import { pageIndexOf } from '../platform/page-key.js';
+import { DOWNLOAD_TIERS } from '../../shared/download-tiers.js';
 
 // 适配器失败的观测名 → 是否只是「暂时取不到」。未知观测名按暂时处理：宁可不换站，
 // 也不在证据不足时改写归属（换源不可逆，等待可逆）。
@@ -29,8 +30,13 @@ function failedAs(outcome) {
   return OFFLINE_OUTCOMES.has(outcome) ? 'offline' : 'deferred';
 }
 
+function sameTags(left, right) {
+  return Array.isArray(left) && Array.isArray(right)
+    && left.length === right.length && left.every((tag, index) => tag === right[index]);
+}
+
 export function createCardResolver({
-  cardOf, priority, clients, session, artistNameOf,
+  cardOf, priority, clients, session, artistNameOf, creditOwner, placeLocal, saveHeld,
   versionIdOf = () => null, versionIdOfResponse = null, workStatus = null, withEgress = null,
 }) {
   // 946：取件失败交给状态机判定（确认缺失／暂时失败）；无注入时按 1066 原口径推迟。
@@ -88,7 +94,10 @@ export function createCardResolver({
         },
       };
     }
-    const res = await client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1 });
+    const fetchPost = egress => client.fetchPosts({ tags: `id:${row.sourcePid}`, limit: 1, egress });
+    const res = clients.runSite
+      ? await clients.runSite(row.source, fetchPost, 'detail', undefined, { tierOf: () => 'download' })
+      : await fetchPost();
     if (!res.ok) {
       const settled = await settleFailure(row, { outcome: res.outcome });
       if (settled === 'absent') return 'gone';
@@ -106,6 +115,7 @@ export function createCardResolver({
     const officialTags = Array.isArray(work.tags)
       ? work.tags.filter((tag) => typeof tag === 'string' && tag.trim() !== '')
       : null;
+    const officialTagTypes = work.tagTypes && typeof work.tagTypes === 'object' ? work.tagTypes : null;
     const original = {
       type: 'original',
       url: work.fileUrl,
@@ -117,22 +127,32 @@ export function createCardResolver({
     return {
       choice: {
         url: original.url,
+        galleryName: work.galleryName,
+        extension: work.extension,
         originalSize: original.size,
         candidates: [original, ...(Array.isArray(work.variants) ? work.variants : [])],
         contentKey: original.contentKey,
         tags: officialTags,
+        tagTypes: officialTagTypes,
       },
     };
   }
 
-  return async function resolveCard(card) {
+  return async function resolveCard(card, isCurrent = () => true) {
     if (!Number.isInteger(card?.workId) || card.workId <= 0) return null;
     const key = card.pageKey == null || card.pageKey === '' ? null : String(card.pageKey);
     const found = cardOf(card.workId, key);
     if (!found) return null;
-    const artistName = artistNameOf(found.artistId);
+    if (saveHeld?.()) return { deferred: true };
+    const usable = found.sources.filter(isUsableSource);
+    const owner = await creditOwner?.({ ...found, sources: usable });
+    if (owner?.deferred) return owner;
+    const artistId = owner ?? found.artistId;
+    const artistName = artistNameOf(artistId);
     if (artistName == null) return null;
-    const usable = found.sources.filter((row) => row.status !== 'unavailable_confirmed');
+    const tier = DOWNLOAD_TIERS.includes(card.tier) ? card.tier : null;
+    const place = () => isCurrent() && placeLocal?.({ workId: card.workId, pageKey: key, artistId, artistName, tier });
+    if ((tier || !card.force) && place()) return { localComplete: true };
     const ordered = [];
     const remaining = [...usable];
     while (remaining.length > 0) {
@@ -163,14 +183,22 @@ export function createCardResolver({
       if (outcome === 'gone') continue;
       const choice = outcome.choice;
       return {
-        artistId: found.artistId,
+        artistId,
+        credited: Boolean(owner),
+        // 覆盖只认服务端本页路径，不接收请求体的路径，也不借用跨站共享文件。
+        ...(card.force === true && !tier && { replacePath: found.relPath }),
         artistName,
         // 来源身份以版本行为准（G-CAND-94）：自定义实例的下载主机不必等于 API origin，
         // 不得在正式链里再按 URL 主机推断来源。
         source: row.source,
         sourcePid: row.sourcePid,
         url: choice.url,
+        ...(choice.galleryName && { galleryName: choice.galleryName }),
+        ...(choice.extension && { extension: choice.extension }),
         tags: choice.tags ?? found.tags,
+        tagTypes: choice.tagTypes ?? (
+          choice.tags == null || sameTags(choice.tags, found.tags) ? found.tagTypes ?? {} : {}
+        ),
         originalSize: choice.originalSize,
         candidates: choice.candidates,
         contentKey: choice.contentKey ?? null,

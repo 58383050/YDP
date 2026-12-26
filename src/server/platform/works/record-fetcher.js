@@ -3,7 +3,10 @@
 // P 经端口池，D/Y 按组合根注入的专用出口抓取目录。
 // P 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」——下游准入
 // 能区分「取到 0 页」与「没取到」；命名随既有 work_linked_page_pending 待定语义，不中断整批。
-export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf }) {
+import { runObserved } from '../request-chain.js';
+import { danbooruByPixiv, pixivBacklinkOf } from './pixiv-backlink.js';
+
+export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEgressOf, sitePorts }) {
   // observe：可选观测回调（B04 §3.3 接缝：crawl/port-observer.js#taskRecorder）；
   // 只记录逐次尝试的观测事实，不改取数行为与失败语义（§14.1）。
   // 页记录构造：pagesPending（r6 R3-B03）＝取页失败，页事实待定（pages=null）；仅此时携带标记
@@ -14,14 +17,17 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     && Number.isInteger(page.height) && page.height > 0;
 
   function pRecord(illustId, pages, origin, pagesPending, detail) {
+    let complete = 0;
     const record = {
       source: 'P',
       sourcePid: String(illustId),
+      postedAt: detail?.postedAt ?? null,
       // work_source.origin_url＝作品链接（P 权威页号由 pages 响应逐页建行承载，§2.2(b)）。
       originUrl: `${origin}/artworks/${illustId}`,
-      pages: pagesPending ? null : pages.map((p) => ({
-        resolution: p.width != null && p.height != null ? `${p.width}x${p.height}` : null,
-      })),
+      pages: pagesPending ? null : pages.map((p) => {
+        if (pageComplete(p)) complete++;
+        return { resolution: p.width != null && p.height != null ? `${p.width}x${p.height}` : null };
+      }),
     };
     if (pagesPending) record.pagesPending = true;
     // 203（MP03=C）：基本详情与逐页必要信息分开计数——基本详情成立不等于图片页完整，
@@ -33,46 +39,111 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       ? detail.pageCount
       : null;
     record.basicDetail = detail != null;
-    record.pagesComplete = pagesPending ? null : pages.filter(pageComplete).length;
+    record.pagesComplete = pagesPending ? null : complete;
     record.pagesTotal = pagesPending ? null : declaredPages;
     record.onlineValidDetail = record.basicDetail && !pagesPending
       && declaredPages != null && declaredPages === pages.length && pages.length > 0
       && record.pagesComplete === pages.length;
     if (detail?.tags !== undefined) record.tags = detail.tags;
+    if (detail?.tagTypes !== undefined) record.tagTypes = detail.tagTypes;
     return record;
-  }
-
-  // 池链单次尝试（观测回调接缝的唯一封装点；两取数路径共用，不复制）。
-  function runObserved(task, fn) {
-    const rec = observe?.taskRecorder?.(task) ?? null;
-    return pool.run(task, async (egress, _port, cookies) => {
-      const token = rec != null ? rec.attempt(egress.port) : null;
-      const res = await fn({ egress, cookies });
-      if (rec != null) rec.done(token, res);
-      return res;
-    });
   }
 
   // P 取数双身份（二审 r4 D4）：targetUid＝画师目标（profile/pages 的请求对象，来自 account 表
   // 管理记录）；authUid＝授权身份（platform_account，凭据仅用于授权与池账号隔离）。二者由
   // 调用方显式给出，不互推、不默认相等——授权身份≠画师目标是常态（登录账号≠被管理的画师）。
-  async function fetchIllustRecords(platform, targetUid, illustIds, authUid) {
+  function pixivTask(category, accountUid, accountUids, batchCount) {
+    return { kind: 'ajax', category, tier: 'background', batchCount,
+      ...(accountUids ? { accountUids } : { accountUid }) };
+  }
+
+  async function fetchIllustRecords(platform, targetUid, illustIds, authUid, detailAccountUids, galleryWorks, onProgress) {
     if (platform !== 'P') throw new Error(`illust_records_only_for_P:${platform}`);
     const client = clients('P');
     const { origin } = client;
-    const records = [];
+    const unique = new Map();
     for (const id of illustIds) {
-      const request = { kind: 'ajax', category: 'detail', tier: 'background', accountUid: authUid, batchCount: 0 };
-      const r = await runObserved(request, (options) => client.fetchIllustPages(id, options));
-      const detail = r.ok && client.fetchIllust
-        ? await runObserved(request, (options) => client.fetchIllust(id, options))
+      const key = String(id);
+      if (!unique.has(key)) unique.set(key, id);
+    }
+    async function fetchOne(id, started) {
+      const captured = galleryWorks?.get(String(id));
+      if (captured?.pageCount === 1) return pRecord(id, captured.pages, origin, false, captured);
+      const request = pixivTask('detail', authUid, detailAccountUids, unique.size);
+      const r = await runObserved(pool, observe, request, options => {
+        started();
+        return client.fetchIllustPages(id, options);
+      });
+      const detail = !captured && r.ok && client.fetchIllust
+        ? await runObserved(pool, observe, pixivTask('detail', r.accountUid ?? authUid, null, unique.size),
+          (options) => client.fetchIllust(id, options))
         : null;
       // 页列表取数失败→页事实待定（pagesPending，r6 R3-B03）：不冒充「成功空页」，不中断整批；
       // 准入侧据此区分「取到 0 页」与「没取到」（待定不参与版本比较、不插版本行）。
-      const illust = detail?.ok ? detail.result.illust : null;
+      const illust = captured ?? (detail?.ok ? detail.result.illust : null);
       const record = pRecord(id, r.ok ? r.result.pages : null, origin, !r.ok, illust);
       if (record.tags === undefined && r.ok && r.result.tags !== undefined) record.tags = r.result.tags;
-      records.push(record);
+      onProgress?.();
+      return record;
+    }
+
+    const ids = [...unique.values()];
+    const pending = [];
+    for (const id of ids) {
+      const started = Promise.withResolvers();
+      const result = fetchOne(id, started.resolve);
+      pending.push(result);
+      await Promise.race([started.promise, result]);
+    }
+    return supplement(await Promise.all(pending));
+  }
+
+  function onPort(platform, request, options) {
+    if (sitePorts) return sitePorts.run(platform, request, { category: 'catalog', ...options });
+    return request(auxiliaryEgressOf?.(platform));
+  }
+
+  function catalogEgress(route, source, onProgress) {
+    if (!route) return route;
+    const recorder = observe?.taskRecorder({ kind: 'ajax', category: 'catalog', source, batchCount: 0 });
+    if (!recorder && !onProgress) return route;
+    return { ...route, ...(recorder && { recorder }), ...(onProgress && { onProgress }) };
+  }
+
+  async function findDanbooru(pid, signal) {
+    if (signal?.aborted) return { ok: false, outcome: 'aborted' };
+    if (sitePorts?.capacity('D') === 0) return { ok: false, outcome: 'unavailable' };
+    try {
+      return await onPort('D', async route => {
+        const client = clients('D');
+        if (!client?.fetchPosts || clients.isActive?.('D') === false) return { ok: false, outcome: 'unavailable' };
+        try {
+          return await danbooruByPixiv(client, pid, catalogEgress(route, 'D'));
+        } catch (error) {
+          if (error?.name === 'AbortError' || error?.code === 'ABORT_ERR') return { ok: false, outcome: 'aborted' };
+          console.warn('Danbooru Pixiv lookup failed', pid, error.message);
+          return { ok: false, outcome: 'connection' };
+        }
+      }, { signal });
+    } catch (error) {
+      if (error?.name === 'AbortError' || error?.code === 'ABORT_ERR') return { ok: false, outcome: 'aborted' };
+      throw error;
+    }
+  }
+
+  async function supplement(records, signal) {
+    const visited = new Set();
+    for (const record of records) {
+      if (signal?.aborted) break;
+      const pid = record.source === 'P' ? record.sourcePid : pixivBacklinkOf(record)?.sourcePid;
+      if (!pid || visited.has(pid)) continue;
+      visited.add(pid);
+      const found = await findDanbooru(pid, signal);
+      if (!found.ok) {
+        if (found.outcome === 'read_failed' || found.outcome === 'http_404') continue;
+        break;
+      }
+      if (found.works.length) record.linkedPosts = found.works.map(post => postRecord('D', post));
     }
     return records;
   }
@@ -80,11 +151,15 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
   // 绑定完成/启动查新的整账号目录回捞：P＝profile/all 全量 id → 逐 id 页记录
   //（目录目标＝targetUid 画师账号，Cookie＝authUid 授权身份，二审 r4 D4）；
   // D/Y 使用平台专用出口，posts 原生字段直接转为记录。
-  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog } = {}) {
+  async function fetchAccountRecords(platform, targetUid, authUid, { catalogTag, onCatalog, onCatalogFetched, detailAccountUids, onStart, onProgress, signal } = {}) {
     if (platform === 'P') {
       const r = await runObserved(
-        { kind: 'ajax', category: 'catalog', tier: 'background', accountUid: authUid, batchCount: 0 },
-        (options) => clients('P').fetchProfileAll(targetUid, options),
+        pool, observe,
+        pixivTask('catalog', authUid, detailAccountUids, 0),
+        options => {
+          onStart?.();
+          return clients('P').fetchProfileAll(targetUid, options);
+        },
       );
       // 137：listReached 只由本次真实尝试的出口记录得出——端口分配失败（tried 为空）未发请求，
       // 不是列表接口观测；取数事实据此决定证据，不按 outcome 字符串推断。
@@ -94,7 +169,7 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
       });
       // 137：候选 ID 列表取得即上报（候选总数是真实事实），不等逐作品详情全部返回。
       if (onCatalog) await onCatalog(r.result.illustIds);
-      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid);
+      return fetchIllustRecords('P', targetUid, r.result.illustIds, authUid, detailAccountUids, r.result.galleryWorks, onProgress);
     }
     const client = clients(platform);
     if (!client) throw new Error(`no_client_for_platform:${platform}`);
@@ -102,25 +177,39 @@ export function createRecordFetcher({ clients, pool, observe = null, auxiliaryEg
     const catalog = platform === 'D' && catalogTag == null && /^\d+$/.test(targetUid)
       ? { artistUid: String(targetUid) }
       : { tags: catalogTag ?? targetUid };
-    const options = { ...catalog, egress: auxiliaryEgressOf?.(platform) };
     // 135：D/Y 的整账号目录必须取全（分页直到短页），「遍历结束」才有真实依据。
-    if (platform === 'D' || platform === 'Y') options.fullCatalog = true;
-    const res = await client.fetchPosts(options);
+    const res = await onPort(platform, route => {
+      onStart?.();
+      return client.fetchPosts({ ...catalog, egress: catalogEgress(route, platform, onProgress), fullCatalog: true });
+    }, { signal });
     if (!res.ok) throw Object.assign(new Error(`posts_failed:${res.outcome}`), { outcome: res.outcome });
-    return res.works.map((w) => ({
-      source: platform,
-      sourcePid: w.sourcePid,
-      contentKey: w.contentKey ?? null,
-      ...(w.tags === undefined ? {} : { tags: w.tags }),
-      ...(w.tagTypes === undefined ? {} : { tagTypes: w.tagTypes }),
-      originUrl: w.originUrl ?? null,
-      resolution: w.width != null && w.height != null ? `${w.width}x${w.height}` : null,
-      // 原站上传日期透传（B05 §2.4 完整增量链：适配器输出 → recordFetcher → admission 唯一写库点）；
-      // 缺失为 null，不用 created_at 替代（GM-018/020）。
-      postedAt: w.postedAt ?? null,
-    }));
+    const records = res.works.map(post => postRecord(platform, post));
+    if (platform === 'Y') {
+      // Y 站目录拉取完成后即刻释放 Y 站并发槽位，保留后续 Y→D supplement 补查不阻塞其他画师拉取 Y。
+      onCatalogFetched?.();
+      return supplement(records, signal);
+    }
+    return records;
   }
 
-  return { fetchAccountRecords, fetchIllustRecords };
+  function postRecord(platform, post) {
+    return {
+      source: platform,
+      sourcePid: post.sourcePid,
+      ...(post.parentId !== undefined && { parentId: post.parentId }),
+      ...(post.hasChildren !== undefined && { hasChildren: post.hasChildren }),
+      ...(post.imageCount !== undefined && { imageCount: post.imageCount }),
+      contentKey: post.contentKey ?? null,
+      ...(post.tags === undefined ? {} : { tags: post.tags }),
+      ...(post.tagTypes === undefined ? {} : { tagTypes: post.tagTypes }),
+      originUrl: post.originUrl ?? null,
+      resolution: post.width != null && post.height != null ? `${post.width}x${post.height}` : null,
+      // 原站上传日期透传（B05 §2.4 完整增量链：适配器输出 → recordFetcher → admission 唯一写库点）；
+      // 缺失为 null，不用 created_at 替代（GM-018/020）。
+      postedAt: post.postedAt ?? null,
+    };
+  }
+
+  return { fetchAccountRecords, fetchIllustRecords, findDanbooru };
 }
 

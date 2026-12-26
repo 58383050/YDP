@@ -1,13 +1,16 @@
-import { createServer } from 'node:http';
-import { createHandler } from '../../../src/server/http.js';
-import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
-import { listenFree } from '../_listen.js';
+// 通用黑盒优先级端点夹具（零 src/server/*.js 内部导入）。
+import { startServer } from '../../helpers/server-contract.mjs';
 
-export async function startPriorityServer(priority, db) {
-  const server = createServer(createHandler({ routes: createSettingsRoutes({ priority, db }) }));
-  const port = await listenFree(server);
+export const PRIORITIES_PATH = '/api/settings/source-priorities';
+
+export async function startPriorityServer(t, options = {}) {
+  const ctx = await startServer(t, { prefix: 'r275-priority-', ...options });
   return {
-    url: `http://127.0.0.1:${port}/api/settings/source-priorities`,
-    close: () => new Promise((resolve) => server.close(resolve)),
+    url: `${ctx.baseUrl}${PRIORITIES_PATH}`,
+    baseUrl: ctx.baseUrl,
+    request: ctx.request,
+    openDb: ctx.openDb,
+    restart: ctx.restart,
+    close: () => ctx.cleanup(),
   };
 }

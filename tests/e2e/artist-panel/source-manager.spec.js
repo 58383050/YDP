@@ -14,6 +14,7 @@ test.beforeAll(async () => {
   env = await startM3Env();
   seeds.main = await seedArtist(env, { name: '甲 来源管理', accounts: [{ platform: 'p', accountUid: 'sm-1' }] });
   seeds.named = await seedArtist(env, { name: '乙 待改名', accounts: [{ platform: 'y', accountUid: 'sm-2' }] });
+  seeds.refreshFail = await seedArtist(env, { name: '丙 回执失败', accounts: [{ platform: 'p', accountUid: 'sm-3' }] });
   await Promise.all(
     Array.from({ length: 24 }, (_, i) =>
       seedArtist(env, { name: `填充 ${String(i + 1).padStart(2, '0')}`, accounts: [{ platform: 'p', accountUid: `sm-fill-${i}` }] }),
@@ -89,7 +90,7 @@ test('126(5)/513 添加来源：真实写端点入库、回执不遮挡不滚动
   await page.getByTestId('source-manager-close').click(); // 关模态看回执（回执在侧栏列表内）
   // 回执：非弹窗、非二次确认；列表位置不变（不自动滚动/置顶）
   const receipt = page.getByTestId('added-receipt');
-  await expect(receipt).toContainText('已添加 甲 来源管理');
+  await expect(receipt).toContainText('已添加 新增来源');
   // 不置顶、不滚到新增行：仍在原浏览位置（浏览器滚动锚定会随回执插入做像素级补偿）
   const after = await list.evaluate((el) => el.scrollTop);
   expect(after).toBeGreaterThan(0);
@@ -103,6 +104,34 @@ test('126(5)/513 添加来源：真实写端点入库、回执不遮挡不滚动
   await expect(page.getByTestId(`artist-row-${rowKey(seeds.main.artistId)}`)).toHaveCount(0);
   await page.getByTestId('added-view').click();
   await expect(page.getByTestId('added-miss')).toHaveText('该画师不在当前筛选结果中');
+});
+
+test('513 写成功但面板重取失败：回执不得用写前旧名冒充新主名', async ({ page }) => {
+  await useDesktop(page);
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  let failPanel = false;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/accounts') failPanel = true;
+  });
+  await page.route(
+    (url) => url.pathname === '/api/artist-panel',
+    (route) => failPanel
+      ? route.fulfill({ status: 500, json: { error: 'panel_read_failed' } })
+      : route.continue(),
+  );
+  await page.getByTestId(`manage-${rowKey(seeds.refreshFail.artistId)}`).click();
+  await page.getByTestId('source-manager-new-platform').selectOption('D');
+  await page.getByTestId('source-manager-new-uid').fill('sm-refresh-fail');
+  await page.getByTestId('source-manager-new-name').fill('新主名不可丢');
+  await page.getByTestId('source-manager-add').click();
+  await page.getByTestId('source-manager-close').click();
+
+  const receipt = page.getByTestId('added-receipt');
+  await expect(receipt).toBeVisible();
+  const text = await receipt.innerText();
+  expect(text).not.toContain('已添加 丙 回执失败');
+  expect(text).toMatch(/新主名不可丢|刷新失败|读取失败/);
 });
 
 test('126(5) 改名/标无效/恢复/删除：全部经真实 PATCH/DELETE 生效，失败不假成功', async ({ page }) => {
@@ -166,28 +195,20 @@ test('505 候选摘要与依据展开：只显示基本信息、缺主页写未�
   await expect(page.getByTestId('candidates-title')).toHaveText('识别结果（2）');
   const items = page.getByTestId('candidate-item');
   await expect(items).toHaveCount(2);
-  // (1) 默认摘要：名称/平台/UID/主页；缺主页如实写「未核实」，无显示名不编造
+  // (1) 默认摘要：画师行样式（新画师徽章 + 名称 + 右侧站点图标按钮）；缺主页图标无 href 且提示待核实，无显示名不编造
+  await expect(items.nth(0).getByTestId('candidate-new-badge')).toHaveText('新');
   await expect(items.nth(0).getByTestId('candidate-name')).toHaveText('候选甲');
-  await expect(items.nth(0).getByTestId('candidate-platform')).toHaveText('p');
-  await expect(items.nth(0).getByTestId('candidate-uid')).toHaveText('55501');
-  await expect(items.nth(0).getByTestId('candidate-home')).toHaveText('https://example.invalid/profile/p/55501');
-  await expect(items.nth(1).getByTestId('candidate-home')).toHaveText('主页未核实');
+  await expect(items.nth(0).getByTestId('account-button-p:55501')).toHaveAttribute('href', 'https://example.invalid/profile/p/55501');
+  await expect(items.nth(1).getByTestId('candidate-new-badge')).toHaveText('新');
   await expect(items.nth(1).getByTestId('candidate-name')).toHaveText('（无显示名）');
-  // 依据默认收起；展开后给出真实已有依据与冲突说明
-  await expect(page.getByTestId('candidate-evidence')).toHaveCount(0);
-  await items.nth(0).getByTestId('candidate-evidence-toggle').click();
-  await expect(items.nth(0).getByTestId('candidate-evidence')).toContainText('强证据');
-  await expect(items.nth(0).getByTestId('candidate-evidence-item')).toHaveText('homepage_link：https://example.invalid/profile/p/55501');
+  await expect(items.nth(1).getByTestId('account-button-y:55502')).not.toHaveAttribute('href');
+  await expect(items.nth(1).getByTestId('account-button-y:55502')).toHaveAttribute('title', /主页地址待平台核实/);
+  // 不再渲染「查看依据」按钮；存在只读冲突时直接提示，无 candidateId 不提供确认按钮
+  await expect(page.getByTestId('candidate-evidence-toggle')).toHaveCount(0);
   await expect(items.nth(0).getByTestId('candidate-conflict')).toContainText('只读冲突');
-  // 收起不影响候选选择（按钮仍在）
-  await items.nth(0).getByTestId('candidate-evidence-toggle').click();
-  await expect(page.getByTestId('candidate-evidence')).toHaveCount(0);
   await expect(items.nth(0).getByTestId('candidate-confirm')).toBeVisible();
-  // 弱证据且无依据 → 如实说明；无 candidateId → 不提供确认按钮
-  await items.nth(1).getByTestId('candidate-evidence-toggle').click();
-  await expect(items.nth(1).getByTestId('candidate-evidence')).toContainText('弱证据');
-  await expect(items.nth(1).getByTestId('candidate-evidence-empty')).toHaveText('未获得可核实的匹配依据');
-  await expect(items.nth(1).getByTestId('candidate-no-queue')).toHaveText('未产生待确认候选（无目标画师）');
+  // 多候选走合作作品批量导入：没有单条确认按钮，但该候选仍在批量选择面内。
+  await expect(items.nth(1).getByTestId('candidate-checkbox')).toBeVisible();
   await expect(items.nth(1).getByTestId('candidate-confirm')).toHaveCount(0);
   // 确认走固定写路径；本环境无该候选 → 如实失败，不假成功、不重试
   const confirmCalls = [];
@@ -218,4 +239,120 @@ test('505 识别不确定/不可达：如实说明未产生候选，不伪造结
   outcome = 'unreachable';
   await page.getByTestId('panel-search').press('Enter');
   await expect(page.getByTestId('candidates-outcome')).toHaveText('该地址当前不可访问，未产生候选。');
+});
+
+const CONFIRM_CANDIDATE = {
+  platform: 'p',
+  accountUid: '55501',
+  displayName: '候选甲',
+  homepageUrl: 'https://example.invalid/profile/p/55501',
+  strength: 'strong',
+  evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/profile/p/55501' }],
+  queued: true,
+  candidateId: 42,
+};
+
+const CONFIRM_FAILURES = [
+  { name: '404 候选不存在', status: 404, error: 'candidate_not_found' },
+  { name: '409 候选已处理', status: 409, error: 'candidate_not_pending' },
+  { name: '500 服务端错误', status: 500, error: 'database_locked' },
+  { name: '网络中断', abort: true },
+];
+
+for (const scenario of CONFIRM_FAILURES) {
+  test(`505 候选确认失败中文：${scenario.name}`, async ({ page }) => {
+    await useDesktop(page);
+    await page.route(
+      (url) => url.pathname === '/api/identify',
+      (route) => route.fulfill({ json: { outcome: 'ok', candidates: [CONFIRM_CANDIDATE] } }),
+    );
+    await page.route(
+      '**/api/binding-candidates/42/confirm',
+      (route) => scenario.abort
+        ? route.abort('failed')
+        : route.fulfill({ status: scenario.status, json: { error: scenario.error } }),
+    );
+    await page.goto(env.baseUrl);
+    await openPanel(page, env);
+    await page.getByTestId('panel-search').fill('https://example.invalid/profile/p/55501');
+    await page.getByTestId('panel-search').press('Enter');
+    const confirm = page.getByTestId('candidate-confirm');
+    await expect(confirm).toBeVisible();
+    const calls = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/api/binding-candidates/42/confirm')) calls.push(request.url());
+    });
+    await confirm.click();
+    const error = page.getByTestId('candidate-error');
+    await expect(error).toBeVisible();
+    await expect(error).toContainText(/确认/);
+    const text = await error.innerText();
+    expect(text).not.toMatch(/candidate_not_found|candidate_not_pending|database_locked/);
+    expect(text).not.toMatch(/[a-z]+_[a-z]+/);
+    expect(calls).toHaveLength(1);
+    await expect(page.getByTestId('search-candidates')).toBeVisible();
+    await expect(confirm).toBeEnabled();
+  });
+}
+
+test('505 批量部分失败：成功项保留、失败项中文并可单项重试，不重复写', async ({ page }) => {
+  await useDesktop(page);
+  const candidates = [
+    {
+      platform: 'p',
+      accountUid: 'batch-1',
+      displayName: '批量甲',
+      homepageUrl: 'https://example.invalid/profile/p/batch-1',
+      strength: 'strong',
+      evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/profile/p/batch-1' }],
+      queued: true,
+    },
+    {
+      platform: 'y',
+      accountUid: 'batch-2',
+      displayName: '批量乙',
+      homepageUrl: 'https://example.invalid/profile/y/batch-2',
+      strength: 'strong',
+      evidence: [{ kind: 'homepage_link', url: 'https://example.invalid/profile/y/batch-2' }],
+      queued: true,
+    },
+  ];
+  const imports = [];
+  await page.route(
+    (url) => url.pathname === '/api/identify',
+    (route) => {
+      const body = route.request().postDataJSON();
+      if (!body.selection) return route.fulfill({ json: { outcome: 'ok', candidates } });
+      imports.push(body.selection.uid);
+      if (body.selection.uid === 'batch-1') {
+        return route.fulfill({ json: { candidates: [{ account: { id: 9001, artist_id: 777 } }] } });
+      }
+      if (imports.filter((uid) => uid === 'batch-2').length === 1) {
+        return route.fulfill({ json: { error: 'candidate_not_found' } });
+      }
+      return route.fulfill({ json: { candidates: [{ account: { id: 9002, artist_id: 778 } }] } });
+    },
+  );
+  await page.goto(env.baseUrl);
+  await openPanel(page, env);
+  await page.getByTestId('panel-search').fill('https://example.invalid/profile/p/batch-search');
+  await page.getByTestId('panel-search').press('Enter');
+  const items = page.getByTestId('candidate-item');
+  await expect(items).toHaveCount(2);
+  await items.nth(0).getByTestId('candidate-checkbox').check();
+  await items.nth(1).getByTestId('candidate-checkbox').check();
+  await page.getByTestId('candidate-batch-import').click();
+
+  await expect(items.nth(0).getByTestId('candidate-associated')).toHaveText('已导入画师 #777');
+  const failure = items.nth(1).getByRole('alert');
+  await expect(failure).toBeVisible();
+  const failureText = await failure.innerText();
+  expect(failureText).not.toMatch(/[a-z]+_[a-z]+/);
+  expect(failureText).toMatch(/[\u4e00-\u9fff]/);
+  await expect(items.nth(0).getByTestId('candidate-associated')).toHaveText('已导入画师 #777');
+
+  await items.nth(1).getByTestId('candidate-retry').click();
+  await expect(items.nth(1).getByTestId('candidate-associated')).toHaveText('已导入画师 #778');
+  expect(imports.filter((uid) => uid === 'batch-1')).toHaveLength(1);
+  expect(imports.filter((uid) => uid === 'batch-2')).toHaveLength(2);
 });

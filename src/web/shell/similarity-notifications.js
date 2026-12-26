@@ -92,6 +92,7 @@ export function createSimilarityNotifications({ readRound, readCompleted, onBadg
     if (startedIn !== generation) return false;
     if (fact === null && roundId == null) return true;
     if (fact.artistId !== artistId || (roundId != null && fact.roundId !== roundId)) return false;
+    for (const active of fact.earlierActive ?? []) accept(artistId, artist, active, revision, false);
     accept(artistId, artist, fact, revision, announce);
     return true;
   }

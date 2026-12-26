@@ -14,7 +14,7 @@
       <span class="dm__mono" data-testid="migration-current-package">{{ current.package || '未配置' }}</span>
       <input v-model="packageDraft" class="dm__input dm__input--wide" data-testid="migration-package-input"
         placeholder="包目录绝对路径，留空表示未配置" />
-      <button type="button" class="dm__btn" data-testid="migration-package-save" :disabled="running"
+      <button type="button" class="yd-action dm__btn" data-testid="migration-package-save" :disabled="running"
         @click="savePackageRoot">保存包目录</button>
     </div>
 
@@ -45,8 +45,8 @@
       跨磁盘复制没有整体原子回滚：未全部通过核验的目录不会切换。
     </p>
     <div class="dm__row">
-      <button type="button" class="dm__btn" data-testid="migration-check" :disabled="!ready" @click="check">预检核验</button>
-      <button type="button" class="dm__btn" data-testid="migration-start" :disabled="!ready" @click="start">开始迁移</button>
+      <button type="button" class="yd-action dm__btn" data-testid="migration-check" :disabled="!ready" @click="check">预检核验</button>
+      <button type="button" class="yd-action dm__btn" data-testid="migration-start" :disabled="!ready" @click="start">开始迁移</button>
     </div>
 
     <div data-testid="migration-check-result">

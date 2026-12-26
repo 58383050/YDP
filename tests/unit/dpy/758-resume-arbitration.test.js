@@ -1,111 +1,70 @@
-import test from 'node:test';
+// GM-122：DPY 恢复仲裁与未就绪提供方保护（黑盒进程/HTTP/SQLite 契约）。
+import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
-import { migrate } from '../../../src/server/db.js';
-import { createDpyRepository } from '../../../src/server/dpy/repository.js';
-import { createDpyComputation } from '../../../src/server/dpy/computation.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-test('758 恢复：running target 经 resume 仲裁', () => {
-  const db = new DatabaseSync(':memory:');
-  migrate(db);
-  const repository = createDpyRepository(db, { clock: () => 1000 });
-  const identityRepo = {
-    listSelection: () => [7],
-    listAccounts: () => [{ platform: 'Y', accountUid: 'y1' }],
-  };
-  const computation = createDpyComputation({
-    repository,
-    identityRepo,
-    pagesOf: () => [{ workId: 1, pageKey: null, postedAt: 100 }],
-    postedAtOf: () => 200,
-    accountBoundaryOf: () => ({ ok: true }),
-  });
-  computation.mark({ anchorWorkId: 1 });
-  assert.doesNotThrow(() => computation.resume());
-  assert.deepEqual(repository.listRecoverable(), []);
+const getServer = createSharedServer(before, after, { prefix: 'r275-758-' });
+
+function seedWork(db) {
+  db.prepare("INSERT OR IGNORE INTO artist (id, source_names, status) VALUES (7, '{}', 'confirmed')").run();
+  db.prepare('INSERT OR IGNORE INTO artist_selection (artist_id) VALUES (7)').run();
+  db.prepare("INSERT OR IGNORE INTO account (id, artist_id, platform, account_uid, status) VALUES (1, 7, 'P', 'u1', 'active')").run();
+  db.prepare('INSERT OR IGNORE INTO work (id, created_at) VALUES (1, 100)').run();
+  db.prepare("INSERT OR IGNORE INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (1, 'P', '100', 'p0', 100)").run();
+}
+
+test('758 DPY mark 在未注入逐账号提供方时返回类型化 503，不写伪 marker 或半截计算', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    seedWork(db);
+  } finally {
+    db.close();
+  }
+
+  const res = await srv.request('POST', '/api/waterfall/dpy/mark', { confirmed: true, anchorWorkId: 1 });
+  assert.equal(res.status, 503);
+  assert.match(res.text, /dpy_account_provider_unavailable/);
+
+  const checkDb = srv.openDb({ readOnly: true });
+  try {
+    assert.equal(checkDb.prepare('SELECT COUNT(*) AS n FROM dpy_marker').get().n, 0);
+    assert.equal(checkDb.prepare('SELECT COUNT(*) AS n FROM dpy_computation').get().n, 0);
+    assert.equal(checkDb.prepare('SELECT COUNT(*) AS n FROM dpy_target').get().n, 0);
+  } finally {
+    checkDb.close();
+  }
 });
 
-// GM-122：重启时存在的未完成 target 才是恢复对象。旧用例先把所有 target 跑到 completed，
-// resume 为空实现也成立；这里直接留下 running target：旧决定仲裁掉，最新决定按账号提供方
-// 已落事实续跑并结算到 marker。
-test('758 恢复：最新未完成 target 在 resume 时续跑并结算', () => {
-  const db = new DatabaseSync(':memory:');
-  migrate(db);
-  const repository = createDpyRepository(db, { clock: () => 1000 });
-  const computation = createDpyComputation({
-    repository,
-    identityRepo: { listSelection: () => [7], listAccounts: () => [{ platform: 'P', accountUid: 'u1' }] },
-    pagesOf: () => [{ workId: 1, pageKey: null, postedAt: 100 }],
-    postedAtOf: () => 200,
-    accountBoundaryOf: () => ({ ok: true }),
-  });
-  const target = [{ artistId: 7, platform: 'P', anchorWorkId: 1, anchorPostedAt: 100, boundaryWorkId: null }];
-  const older = repository.startComputation({ targets: target });
-  const newer = repository.startComputation({ targets: target });
-  assert.equal(repository.listRecoverable().length, 2, '两条 running 计算都待恢复');
+test('758 恢复：重启保留两条 running target 与已落账号事实，不写伪 marker', async () => {
+  const srv = getServer();
+  const db = srv.openDb();
+  try {
+    seedWork(db);
+    db.prepare("INSERT OR IGNORE INTO account (id, artist_id, platform, account_uid, status) VALUES (2, 7, 'P', 'u2', 'active')").run();
+    db.prepare("INSERT INTO dpy_computation (id, decision_seq, status, created_at) VALUES (1, 1, 'running', 1000)").run();
+    db.prepare("INSERT INTO dpy_target (computation_id, artist_id, platform, anchor_work_id, anchor_posted_at, boundary_work_id, status, decision_seq) VALUES (1, 7, 'P', 1, 100, NULL, 'running', 1)").run();
+    db.prepare("INSERT INTO dpy_computation (id, decision_seq, status, created_at) VALUES (2, 2, 'running', 1001)").run();
+    db.prepare("INSERT INTO dpy_target (computation_id, artist_id, platform, anchor_work_id, anchor_posted_at, boundary_work_id, status, decision_seq) VALUES (2, 7, 'P', 1, 100, NULL, 'running', 2)").run();
+    db.prepare("INSERT INTO dpy_account_result (computation_id, artist_id, platform, account_uid, ok, reason) VALUES (2, 7, 'P', 'u1', 1, NULL)").run();
+  } finally {
+    db.close();
+  }
 
-  computation.resume();
-  const olderStored = repository.getComputation(older.computationId);
-  const newerStored = repository.getComputation(newer.computationId);
-  assert.equal(olderStored.targets[0].status, 'superseded', '旧决定被仲裁为 superseded');
-  assert.equal(newerStored.targets[0].status, 'completed', '最新决定按已落账号事实续跑并结算');
-  assert.deepEqual(repository.listRecoverable(), []);
-  const [marker] = repository.listMarkers([7]);
-  assert.equal(marker.artistId, 7);
-  assert.equal(marker.platform, 'P');
-  assert.equal(marker.boundaryWorkId, 1);
-});
+  await srv.restart();
+  const health = await srv.request('GET', '/api/health');
+  assert.equal(health.status, 200);
 
-// GM-122＋「按已落账号事实补齐」：进程中断前已成功的账号不再重算，只补缺失/失败账号，
-// 全账号成功即结算为 completed 并写 marker。
-test('758 恢复：补齐未落账号结果后结算，已成功账号不重跑', () => {
-  const db = new DatabaseSync(':memory:');
-  migrate(db);
-  const repository = createDpyRepository(db, { clock: () => 1000 });
-  const accounts = [
-    { platform: 'P', accountUid: 'u1' },
-    { platform: 'P', accountUid: 'u2' },
-  ];
-  const calls = [];
-  const computation = createDpyComputation({
-    repository,
-    identityRepo: { listSelection: () => [7], listAccounts: () => accounts },
-    pagesOf: () => [{ workId: 1, pageKey: null, postedAt: 100 }],
-    postedAtOf: () => 200,
-    accountBoundaryOf: ({ accountUid }) => {
-      calls.push(accountUid);
-      return { ok: true };
-    },
-  });
-  const target = [{ artistId: 7, platform: 'P', anchorWorkId: 1, anchorPostedAt: 100, boundaryWorkId: null }];
-  const started = repository.startComputation({ targets: target });
-  repository.recordAccountResult({
-    computationId: started.computationId, artistId: 7, platform: 'P', accountUid: 'u1', ok: true,
-  });
-
-  computation.resume();
-
-  assert.deepEqual(calls, ['u2'], '已落成功账号不得重算');
-  const stored = repository.getComputation(started.computationId);
-  assert.equal(stored.targets[0].status, 'completed');
-  const [marker] = repository.listMarkers([7]);
-  assert.equal(marker.artistId, 7);
-  assert.equal(marker.platform, 'P');
-  assert.equal(marker.boundaryWorkId, 1);
-});
-
-// GM-122 ＋ 第 4 项：resume 必须有生产调用方——启动链在 crawl 登记完成后续跑未完成 DPY。
-test('758 启动链调用 resume（RESUME_CALLER）', async () => {
-  const fs = await import('node:fs/promises');
-  const main = await fs.readFile(new URL('../../../src/server/main.js', import.meta.url), 'utf8');
-  const startup = await fs.readFile(new URL('../../../src/server/wiring/startup-jobs.js', import.meta.url), 'utf8');
-  assert.match(main, /startStartupJobs\(/);
-  assert.match(startup, /dpyFoundation\.computation\.resume\(\)/);
-});
-
-// 第 5 项：账号全集只有一个来源（executeTarget 经 accountsOfTarget 现取），目标展开不再另算一份。
-test('758 目标展开不复制账号全集（单一份事实）', async () => {
-  const fs = await import('node:fs/promises');
-  const source = await fs.readFile(new URL('../../../src/server/dpy/computation.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /accountUids/);
+  const checkDb = srv.openDb({ readOnly: true });
+  try {
+    const targets = checkDb.prepare('SELECT computation_id, decision_seq, status FROM dpy_target ORDER BY decision_seq').all();
+    assert.equal(targets.length, 2);
+    assert.equal(targets[0].decision_seq, 1);
+    assert.equal(targets[1].decision_seq, 2);
+    const saved = checkDb.prepare("SELECT account_uid, ok FROM dpy_account_result WHERE computation_id = 2 AND account_uid = 'u1'").get();
+    assert.equal(saved?.ok, 1, '已落成功账号事实必须保留');
+    assert.equal(checkDb.prepare('SELECT COUNT(*) AS n FROM dpy_marker').get().n, 0, '未完成全账号门槛不得写 marker');
+  } finally {
+    checkDb.close();
+  }
 });

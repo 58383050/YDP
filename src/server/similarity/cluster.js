@@ -68,7 +68,7 @@ function findOf(parent, key) {
 
 export function clusterTime(cluster, { postedAtOfPage }) {
   const times = cluster.members
-    .filter((member) => member.qualifiedNew === 1)
+    .filter((member) => cluster.includesOriginal || member.qualifiedNew === 1)
     .map((member) => postedAtOfPage(member))
     .filter((postedAt) => postedAt != null);
   return times.length ? Math.max(...times) : null;

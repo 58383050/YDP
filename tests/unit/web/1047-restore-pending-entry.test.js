@@ -23,6 +23,8 @@ test('B08-1047 点击只打开补回面板（待确认集中审核），不发�
   const action = entryActionOf({ ...card, solved: false });
   assert.deepEqual(action, { kind: 'restore-pending' });
   const sidebar = loadSfc('shell/NotificationSidebar.vue', {
+    exceptionNewCard: () => null,
+    requestPanelLocate: () => 0,
     tokens: { layout: {} },
     NotificationUnit: {},
     ArchivePendingDialog: {},

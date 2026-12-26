@@ -4,6 +4,7 @@
   <div class="detail" data-testid="misc-search-detail" role="dialog" aria-modal="true">
     <div class="detail__head">
       <MiscThumb :batch-id="batchId" :image-id="image.imageId" />
+      <img data-testid="misc-search-detail-original" :src="image.originalUrl || localPath" alt="原图" />
       <span class="detail__title" data-testid="misc-search-detail-path">{{ image.relPath }}</span>
       <button type="button" class="detail__close" data-testid="misc-search-detail-close" @click="$emit('close')">关闭</button>
     </div>
@@ -13,6 +14,8 @@
       <span v-if="image.trustedUrl" data-testid="misc-search-detail-url">可信链接：{{ image.trustedUrl }}</span>
       <span v-if="image.failureLabel" data-testid="misc-search-detail-failure">失败原因：{{ image.failureLabel }}</span>
       <span data-testid="misc-search-detail-hash">文件标识：{{ image.sha256 }}</span>
+      <a v-if="image.artistUrl" data-testid="misc-search-detail-artist" :href="image.artistUrl" target="_blank" rel="noreferrer">查看画师主页</a>
+      <button v-if="image.artistId" type="button" data-testid="misc-search-import-artist" @click="$emit('import-artist', image)">导入到画师列表</button>
     </div>
     <ul class="detail__sources">
       <li

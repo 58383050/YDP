@@ -20,7 +20,7 @@ function themeOptions(palette) {
   return {
     primary: palette.primary,
     secondary: palette.primary,
-    accent: palette.primary,
+    accent: palette.accent,
     background: palette.background,
     surface: palette.surface,
     appBar: palette.appBar,

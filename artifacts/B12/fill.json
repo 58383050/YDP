@@ -10,10 +10,10 @@
     },
     "830": {
       "id": "PF-002",
-      "loc": "src/web/artist-panel/SourceButtons.vue:9、src/server/platform/profile.js:1 线索解析；账号记录无权威主页字段，当前按钮无 href 绑定（工作副本 G-CAND-03 已登记待依赖）",
+      "loc": "src/server/identity/account-homepage.js:5-17（主页证据唯一判定）；src/server/platform/profile.js:10/:55/:91（P→/users/<uid>、反解、isAccountHomepage）；src/server/artist-panel/query.js:59（homepageUrl=verifiedHomepageUrl）；src/web/artist-panel/SourceButtons.vue:15-25（只有 homepageUrl 才成 href）",
       "plan": "feature: Y主页证据提供画师主页链接 status: LOCKED refs: Q3/Q74/Q5 note: 旧 web/artist-list.js:144 画师列表的P/Y/D主页链接确有点击直接打开行为；Q3/Q74仅规定身份证据可信度与核验，未明确要求保留画师列表中的“主页一键打开",
-      "ev": "tests/unit/web/artist-panel-model.test.js:1；tests/unit/web/panel-selection.test.js:1（仅渲染与选择，不覆盖真实主页跳转）",
-      "status": "待依赖",
+      "ev": "tests/integration/artist-panel/461-verified-home-link.test.mjs；tests/unit/b05/461-source-button-states.test.mjs:19；本轮实跑 29 tests / 28 pass / 1 skip / 0 fail（artifacts/closing-final/b12-evidence.log）",
+      "status": "已实现",
       "depends": [
         "@B02"
       ],
@@ -30,7 +30,7 @@
       "id": "PF-004",
       "loc": "src/server/library/renamer.js:86-126 正向搬移与操作日志；src/server/library/rename-undo.js:1-119 唯一逆序回滚执行器；src/server/library/package-link.js:59-72 包根移动规划；src/server/http/routes.js:97-111 批事务",
       "plan": "feature: 作者自动更名与原图同目录一致 status: LOCKED refs: Q213/Q289/Q291/Q293;F08-PATH-01 note: 用户已有路径保护决定，重建数据库阶段不搬旧图",
-      "ev": "场景矩阵 artifacts/B12/m2-832-matrix.md（27 格逐格对应用例）；tests/unit/b12/832-name-order-atomic.test.mjs、832-missing-source.test.mjs、832-production-retry-consistency.test.mjs、832-review-file-path.test.mjs、832-empty-first-directory-rollback.test.mjs、832-package-root-rollback.test.mjs、832-preexisting-package-target-root.test.mjs、832-empty-package-root-ignores-cwd.test.mjs、832-nested-package-target-cleanup.test.mjs、832-middle-same-local-name-rollback.test.mjs、832-name-order-duplicate-target.test.mjs、832-rmdir-source-target.test.mjs；二审 artifacts/B12/review/m2-r22-second.md 四条 closed=4/4",
+      "ev": "场景矩阵 artifacts/B12/m2-832-matrix.md（27 格逐格对应用例）；tests/unit/b12/832-name-order-atomic.test.mjs、832-missing-source.test.mjs、832-production-retry-consistency.test.mjs、832-review-file-path.test.mjs、832-empty-first-directory-rollback.test.mjs、832-package-root-rollback.test.mjs、832-preexisting-package-target-root.test.mjs、832-empty-package-root-ignores-cwd.test.mjs、832-nested-package-target-cleanup.test.mjs、832-middle-same-local-name-rollback.test.mjs、832-name-order-duplicate-target.test.mjs、832-rmdir-source-target.test.mjs；二审 artifacts/B12/review/m2-r22-second.md 四条 closed=4/4；tests/unit/b12/_832-rename-priority.mjs:4-13（临时库登记与三序取值）",
       "status": "已实现"
     },
     "833": {
@@ -98,9 +98,9 @@
     },
     "842": {
       "id": "PF-014",
-      "loc": "src/server/platform/adapters/konachan.js:10；tools/scan-konachan-net.mjs 负向扫描入口",
+      "loc": "src/server/platform/adapters/konachan.js:10；src/server/platform/adapters/registry.js:81-82",
       "plan": "feature: K源独立账号与403诊断 status: LOCKED refs: S02-C;K 403实际阻碍 note: 不伪报K成功接入或403已解决",
-      "ev": "tests/unit/platform/egress-whitelist.test.js:1；tests/unit/platform/adapters-registry.test.js:1",
+      "ev": "tests/unit/platform/adapters-registry.test.js:22/49；tests/unit/platform/port-qualification.test.js:106",
       "status": "待依赖",
       "depends": [
         "@B02"
@@ -916,14 +916,14 @@
     },
     "958": {
       "id": "FS010",
-      "loc": "src/server/platform/adapters/konachan.js:10；src/server/platform/adapters/registry.js:57",
+      "loc": "src/server/platform/adapters/konachan.js:10；src/server/platform/adapters/registry.js:81-82",
       "plan": "name: Konachan(K)账号会话与作品来源 decision: S02-C Locked：正式启用K（实现前需403可用性验收） links: S02-C (2026-10-25最新)：正式纳入K；P/Y/D优先级保留，K待单独确立",
-      "ev": "tests/unit/platform/adapters-registry.test.js:22；tests/unit/platform/port-qualification.test.js:106",
+      "ev": "tests/unit/platform/adapters-registry.test.js:22/49；tests/unit/platform/port-qualification.test.js:106",
       "status": "待依赖",
       "depends": [
         "@B02"
       ],
-      "gap": "K 正式接入仍为待验：迁移后真库输出 {\"source\":\"K\",\"state\":\"pending_verification\",\"target_domain\":\"https://konachan.com\"}，src/server/platform/adapters/registry.js:57-59 保留待验状态；adapters-registry.test.js:22 与 port-qualification.test.js:106 均无 K 实际 403 验收。与 842 同一依赖事实，去向 @B02（403 可用性验收）。"
+      "gap": "K 正式接入仍为待验：迁移后真库输出 {\"source\":\"K\",\"state\":\"pending_verification\",\"target_domain\":\"https://konachan.com\"}，src/server/platform/adapters/registry.js:81-82 保留待验状态；adapters-registry.test.js:22 与 port-qualification.test.js:106 均无 K 实际 403 验收。与 842 同一依赖事实，去向 @B02（403 可用性验收）。"
     },
     "959": {
       "id": "FS011",
@@ -936,7 +936,7 @@
       "id": "FS012",
       "loc": "src/server/wiring/platform-clients.js:11-26",
       "plan": "name: 曾存在的G等其他补充来源入口 decision: 仅历史证据，非待保留功能 links: 现行不以G作为来源",
-      "ev": "tests/unit/b12/960-g-source-absent.test.mjs（三序/可用源/注册表/设置路由/工厂白名单零 G，B12 M5 二审通过，m5-closeout.md）",
+      "ev": "tests/unit/b12/960-g-source-absent.test.mjs:26/33/40/50（三序/可用源/注册表/设置路由/工厂白名单零 G，B12 M5 二审通过，m5-closeout.md）",
       "status": "已实现"
     },
     "961": {
@@ -1149,5 +1149,8 @@
       "ev": "tests/integration/backup/773-corrupt-recovery-mode.test.js:76；tests/integration/backup/768-daily-at-most-once.test.js:1",
       "status": "已实现"
     }
-  }
+  },
+  "notes": [
+    "CLOSING-FINAL（2026-12-11）：seq 830 依赖 B02 主页证据已交付（account-homepage.js + query.js:59 + 461 用例实跑），改判已实现；seq 842/958 维持待依赖——其依赖不是批次，而是 K 源真实 403 可用性验收（外部条件），按 §6.1 不属「依赖批次已交付」情形，单列报告待用户裁决。"
+  ]
 }

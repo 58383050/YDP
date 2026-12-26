@@ -8,8 +8,8 @@ import { createDailyBackup } from '../../../src/server/backup/daily.js';
 import { listBackups } from '../../../src/server/backup/list.js';
 import { computeDataHashFromDb, dayKeyOf } from '../../../src/server/backup/format.js';
 
-test('768 同日多次数据变化至多 1 份 daily，无变化不备份，跨 9 天变化后保留最近 7 份', (t) => {
-  const { backupDir, dataDir, db } = createBackupEnv(t);
+test('768 同日多次数据变化至多 1 份 daily，无变化不备份，跨 9 天变化后保留最近 7 份', async (t) => {
+  const { backupDir, dataDir, db } = await createBackupEnv(t);
   seedManagedData(db, { now: 1_700_000_000_000, suffix: 'init' });
 
   let clock = 1_700_006_400_000; // Day 0
@@ -57,8 +57,8 @@ test('768 同日多次数据变化至多 1 份 daily，无变化不备份，跨 
   assert.equal(dailies.length, 7, '默认保留最近 7 份 daily');
 });
 
-test('768 F05 切换备份目录后同日不重复生成 daily 备份', (t) => {
-  const { dir, backupDir, dataDir, db } = createBackupEnv(t);
+test('768 F05 切换备份目录后同日不重复生成 daily 备份', async (t) => {
+  const { dir, backupDir, dataDir, db } = await createBackupEnv(t);
   seedManagedData(db, { now: 1_700_000_000_000, suffix: 'init' });
   const altDir = path.join(dir, 'alt-backups');
 
@@ -103,8 +103,8 @@ test('768 F05 切换备份目录后同日不重复生成 daily 备份', (t) => {
 });
 
 for (const revertData of [false, true]) {
-  test(`768 R4-N01 成功摘要登记失败后按最新日备判断第三天数据（${revertData ? '恢复到第一天' : '保持第二天'}）`, (t) => {
-    const { dataDir, backupDir, db } = createBackupEnv(t);
+  test(`768 R4-N01 成功摘要登记失败后按最新日备判断第三天数据（${revertData ? '恢复到第一天' : '保持第二天'}）`, async (t) => {
+    const { dataDir, backupDir, db } = await createBackupEnv(t);
     seedManagedData(db);
     const stateFile = path.join(dataDir, 'daily-backup-state.json');
     let clock = 1_700_006_400_000;
@@ -153,8 +153,8 @@ for (const revertData of [false, true]) {
 }
 
 for (const failedWrites of [0, 1, 2]) {
-  test(`768 R5_SWITCH_BACK_AFTER_VISIBLE_SUCCESS：发布后及补登共失败 ${failedWrites} 次仍与无故障组一致`, (t) => {
-    const { dir, dataDir, backupDir, db } = createBackupEnv(t);
+  test(`768 R5_SWITCH_BACK_AFTER_VISIBLE_SUCCESS：发布后及补登共失败 ${failedWrites} 次仍与无故障组一致`, async (t) => {
+    const { dir, dataDir, backupDir, db } = await createBackupEnv(t);
     seedManagedData(db);
     const secondDir = path.join(dir, 'backup-b');
     const stateFile = path.join(dataDir, 'daily-backup-state.json');
@@ -231,8 +231,8 @@ for (const failedWrites of [0, 1, 2]) {
 }
 
 for (const formerDirectory of ['在线', '离线', '拒绝访问']) {
-  test(`768 F05 日备已落盘、成功记录写入失败，切目录重启同日不重复（旧目录${formerDirectory}）`, (t) => {
-    const { dir, dataDir, backupDir, db } = createBackupEnv(t);
+  test(`768 F05 日备已落盘、成功记录写入失败，切目录重启同日不重复（旧目录${formerDirectory}）`, async (t) => {
+    const { dir, dataDir, backupDir, db } = await createBackupEnv(t);
     seedManagedData(db);
     const stateFile = path.join(dataDir, 'daily-backup-state.json');
     const fsOps = {
@@ -283,8 +283,8 @@ for (const formerDirectory of ['在线', '离线', '拒绝访问']) {
 }
 
 for (const phase of ['mkdir', 'publish']) {
-  test(`772 默认目录的 ${phase} 遇到 EACCES 后，当日重试可以完成发布`, (t) => {
-    const { backupDir, dataDir, db } = createBackupEnv(t);
+  test(`772 默认目录的 ${phase} 遇到 EACCES 后，当日重试可以完成发布`, async (t) => {
+    const { backupDir, dataDir, db } = await createBackupEnv(t);
     fs.rmdirSync(backupDir);
     let retry;
     let deny = true;

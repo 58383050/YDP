@@ -6,31 +6,22 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
 import { spawn } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { pathToFileURL } from 'node:url';
-import { openDatabase } from '../../../src/server/db.js';
-import { listenFree } from '../_listen.js';
+import { REPO_ROOT, findFreePort } from '../../helpers/server-contract.mjs';
 
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-const MAIN = path.join(ROOT, 'src', 'server', 'main.js');
+const MAIN = path.join(REPO_ROOT, 'src', 'server', 'main.js');
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-async function freePort() {
-  const probe = http.createServer();
-  const port = await listenFree(probe);
-  await new Promise((resolve) => probe.close(resolve));
-  return port;
-}
 
 test('862 启动只登记一次增量轮，不注册每日全局新一轮定时器', async (t) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-b12-862-'));
-  const port = await freePort();
+  const port = await findFreePort();
   const child = spawn(process.execPath, ['--input-type=module', '-e', `
     const nativeInterval = globalThis.setInterval.bind(globalThis);
     const intervals = [];
     globalThis.setInterval = (fn, ms, ...args) => {
-      intervals.push({ ms, stack: new Error().stack });
+      intervals.push({ ms, name: fn.name, stack: new Error().stack });
       return nativeInterval(fn, ms, ...args);
     };
     await import(${JSON.stringify(pathToFileURL(MAIN).href)});
@@ -38,7 +29,7 @@ test('862 启动只登记一次增量轮，不注册每日全局新一轮定时�
     process.stdout.write('INTERVALS=' + JSON.stringify(intervals) + '\\n');
     process.exit(0);
   `], {
-    cwd: ROOT,
+    cwd: REPO_ROOT,
     env: {
       ...process.env,
       R275_DATA_DIR: dir,
@@ -61,12 +52,15 @@ test('862 启动只登记一次增量轮，不注册每日全局新一轮定时�
   assert.ok(marker, `启动探针未输出定时器清单：${output}`);
   const intervals = JSON.parse(marker[1]);
   assert.equal(intervals.some((entry) => entry.ms >= DAY_MS), false, '启动链没有每日 24h 新一轮定时器');
+  const ALLOWED = [/backup\/daily\.js/, /account-health\/scheduler\.js/];
   assert.equal(
-    intervals.every((entry) => /backup\/daily\.js/.test(entry.stack)),
+    intervals.every((entry) => ALLOWED.some((pattern) => pattern.test(entry.stack))
+      || (entry.name === 'onHttp2SendPing' && entry.ms === 60000
+        && /undici[\\/]lib[\\/]dispatcher[\\/]client-h2\.js/.test(entry.stack))),
     true,
-    '启动链仅保留备份的 15 分钟周期（与本义务无关）',
+    '启动链的周期只来自备份维护、停用探活与 HTTP/2 连接保活',
   );
-  const db = openDatabase(path.join(dir, 'r275.db'));
+  const db = new DatabaseSync(path.join(dir, 'r275.db'), { readOnly: true });
   const rounds = db.prepare('SELECT kind, COUNT(*) AS n FROM crawl_round GROUP BY kind').all()
     .map((row) => ({ kind: row.kind, n: row.n }));
   db.close();

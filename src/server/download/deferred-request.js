@@ -10,7 +10,7 @@ export function createDeferredRequests({ repo, schedule, request, isImportPendin
   let active = 0;
   const keyOf = (card) => `${card.workId}#${card.pageKey ?? ''}`;
 
-  function arm(card) {
+  function arm(card, delay = RETRY_DELAY_MS) {
     const key = keyOf(card);
     if (armed.has(key)) return;
     armed.add(key);
@@ -37,7 +37,7 @@ export function createDeferredRequests({ repo, schedule, request, isImportPendin
       } finally {
         active -= 1;
       }
-    }, RETRY_DELAY_MS);
+    }, delay);
     if (handle != null) timers.set(key, handle);
   }
 
@@ -54,12 +54,12 @@ export function createDeferredRequests({ repo, schedule, request, isImportPendin
     },
     hold(card) {
       repo.holdDeferred(card);
-      arm(card);
+      if (!isImportPending()) arm(card);
       return { accepted: true, created: false, reason: 'source_deferred' };
     },
     resume() {
       stopped = false;
-      for (const row of repo.listDeferred()) arm(row);
+      for (const row of repo.listDeferred()) arm(row, 0);
     },
   };
 }

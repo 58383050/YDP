@@ -198,6 +198,28 @@ test('946⑤ NBSP 不是 HTML 空白：标签名、属性名与无引号属性�
   }
 });
 
+// 审核 r7 回归：自闭合 SVG 不产生内容，其后的真实 preload-data 必须照常读到（否则 P 站主页
+// 证据整段失效）；显式结束标签同样越过；未闭合 SVG 内的 meta 属外来内容，不作主页证据。
+test('946⑤ 自闭合 SVG 不得吞掉其后的真实 preload-data', async (t) => {
+  const meta = '<meta name="preload-data" content=\'{"user":{"18026":{"userId":"18026"}}}\'>';
+  const bodies = {
+    selfClosing: `<html><body><svg viewBox="0 0 1 1"/>${meta}</body></html>`,
+    explicitClose: `<html><body><svg viewBox="0 0 1 1"></svg>${meta}</body></html>`,
+  };
+  for (const [kind, body] of Object.entries(bodies)) {
+    const { result, requests } = await classify(body);
+    assert.deepEqual(result, { verdict: 'success', reason: 'same_account_homepage' }, kind);
+    assert.deepEqual(requests, [`https://www.pixiv.net/ajax/user/${UID}?full=1`], kind);
+    const archived = await reviewArchivedBody(t, body);
+    assert.deepEqual(archived.result, { checked: 1, restored: 1 }, kind);
+    assert.equal(archived.state, 'active', kind);
+  }
+  const unclosed = `<html><body><svg viewBox="0 0 1 1">${meta}</body></html>`;
+  const { result, requests } = await classify(unclosed);
+  assert.deepEqual(result, { verdict: 'uncertain', reason: 'not_normal_homepage' });
+  assert.deepEqual(requests, [], '未闭合 SVG 内的 meta 属外来内容，不得发起画师核验');
+});
+
 test('946⑤ ASCII Tab 终止结束标签与常见主页正例仍恢复账号', async (t) => {
   const meta = '<meta name="preload-data" content=\'{"user":{"18026":{"userId":"18026"}}}\'>';
   const bodies = {

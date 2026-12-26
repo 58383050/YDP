@@ -47,7 +47,7 @@ test('485/491/492 网络失败反馈（UI）：写请求网络拒绝 → 真实�
 });
 
 test('485/492 坏响应反馈（UI）：服务端已提交但响应无法解析 → 结果未知需核对，提供刷新核对入口', async ({ page }, testInfo) => {
-  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70008' } });
+  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70008', evidence: [{ type: 'coop', authorUid: 'u-8' }, { type: 'source', platform: 'y', sourceWorkId: '70008' }] } });
   if (d.status !== 200) throw new Error(`seed failed: ${JSON.stringify(d.body)}`);
   await page.goto(`${env.baseUrl}#/review`);
   const card = page.locator(`[data-item-id="${d.body.item.id}"]`);

@@ -8,7 +8,7 @@ import { createPixivClient } from '../../../src/server/platform/adapters/pixiv.j
 import { createCounters } from '../../../src/server/crawl/counters.js';
 import { createSettlement } from '../../../src/server/crawl/settlement.js';
 import { createVersions } from '../../../src/server/platform/works/versions.js';
-import { createTaskView } from '../../../src/server/crawl/task-view.js';
+import { taskSourceProgress } from './_source-progress-helper.mjs';
 
 test('199 counts complete online P details once per PID, excluding cached and incomplete records', async (t) => {
   const fake = await fakePixiv(t);
@@ -73,7 +73,8 @@ test('199 cached-only P round reports a known zero while the re-checked work sta
 });
 
 test('199 legacy known page facts leave the historical valid detail count unknown', (t) => {
-  const { db, repository, rounds, scheduler, clock } = setupCrawl(t);
+  const crawl = setupCrawl(t);
+  const { db, repository, rounds, scheduler, clock } = crawl;
   const round = rounds.ensureStartupRound();
   const { task } = scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
   repository.appendTaskEvent({ taskId: task.id, ts: clock(), kind: 'source_fetched', detail: { source: 'P' } });
@@ -83,8 +84,7 @@ test('199 legacy known page facts leave the historical valid detail count unknow
   const counters = createCounters({
     repository, settlement: createSettlement({ repository, listVersions: createVersions(db).listByWork }),
   });
-  const detail = createTaskView({ db, repository, counters, artistName: () => 'Artist', clock }).taskDetail(task.id);
-  assert.equal(detail.sourceProgress.find(({ key }) => key === 'P').validDetail, null);
-  assert.equal(detail.lastRound.sources.find(({ key }) => key === 'P').validDetail, null);
+  assert.equal(taskSourceProgress(crawl, task.id).find(({ key }) => key === 'P').validDetail, null);
+  assert.equal(counters.roundMetrics(round.id, { artistId: 1 }).sources.P?.validDetail ?? null, null);
   assert.equal(repository.listRoundStats(round.id)[0].snapshot.artists[1].sources.P?.validDetail ?? null, null);
 });

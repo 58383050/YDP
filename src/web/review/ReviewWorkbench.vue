@@ -349,7 +349,7 @@ export default {
 .review-workbench__btn {
   display: inline-flex;
   align-items: center;
-  min-height: 32px; /* 原件 66 行 `.sel_menu_btn{min-height:32px}`（控件高度） */
+  min-height: 36px;
   padding: 6px 10px; /* 原件 63 行 prepareStyle `#enter-masonry{padding:6px 10px}`（按钮构件） */
   font: inherit;
   border: 0;

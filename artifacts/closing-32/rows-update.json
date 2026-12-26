@@ -1,0 +1,478 @@
+{
+  "3": {
+    "id": "G-CAND-03",
+    "status": "已实现",
+    "loc": "src/server/artist-panel/query.js:59（homepageUrl＝verifiedHomepageUrl(account, platformBaseUrl)，只取绑定证据中真实主页）；src/server/identity/account-homepage.js:5-14（主页证据唯一判定）；src/web/artist-panel/SourceButtons.vue:15-25（只有 homepageUrl 才成 href）",
+    "plan": "B02 seq 76 已实现（真实主页字段与来源结构已交付）。本行复核：只对已核实并保存的来源身份给快捷外链；Y/D 无证据不拼装模板，作品回链不当主页，不新增识别/绑定权限。",
+    "ev": "tests/integration/artist-panel/461-verified-home-link.test.mjs:14（本轮 7 例全通过）；tests/unit/b05/461-source-button-states.test.mjs:19"
+  },
+  "10": {
+    "id": "G-CAND-14",
+    "status": "已实现",
+    "loc": "`src/server/platform/profile.js:10`（P→`/users/<uid>`）、`:12`（Y/D 注入形态）、`:55`（反解）、`:91`（`isAccountHomepage` 同一判定）；读面 `src/server/identity/account-homepage.js:16`",
+    "plan": "复核义务（G-CAND-14）：rule: 不新增一次粘贴多个不同画师的主页链接并批量识别、预览或入库的专门功能，维持旧版单次输入一位画师的主页/作品URL或编号，经核验后识别、人工处理歧义并入库的既有能力。。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/10-homepage-locate.test.mjs"
+  },
+  "26": {
+    "id": "G-CAND-31",
+    "status": "已实现",
+    "loc": "`src/server/identity/names.js:9`（`RENAME_EVENT` 唯一出处）、`:74-83`（改名同时落旧名审计，`addEvent` 在 `:79`）、`:152`（`nameHistory` 读面带持久 `at`）；悬停保持 `:132`（只有名称）",
+    "plan": "复核义务（G-CAND-31）：rule: 保留原项目各平台画师已知名/历史别名收集、改名记录及现有前端悬停展示能力：web/artist-list.js:144 名称按钮 title 中显示“其他名称”别名列表；app/artist_names.py:remember、seed_aliases、write_records 及名称历史状态；_name_history.md 记录确认的改名时间线。悬停仅显示已知其他名称，不断言悬停展示每次改名的时间/证据。此选择确认既有功能，不新建前端专页，也不进入F17 UI讨论。。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/26-rename-timeline.test.mjs"
+  },
+  "72": {
+    "id": "G-CAND-78",
+    "status": "已实现",
+    "loc": "`src/server/identity/routes.js:88`（falsify）、`:93`（restore）、`:103`（`aliasDecision`，存在性复用 `account-guard.js#requireName`）；领域函数 `names.js:112/122` 不变；证伪状态只有一处事实（返回行 `is_falsified`）",
+    "plan": "复核义务（G-CAND-78）：rule: 增加对某位画师单条明确被人工确认错误的历史别名作“已证伪”处理：此别名不再参与该画师名称搜索及自动身份辅助判断，但原始来源、错误别名记录及人工证伪操作留存可追溯；保留正确别名及历史名、稳定平台UID、人工绑定及画师标准名的原定规则。撤销误标也应能在安全人工核对后纠正，不得因证伪自动删除原始历史、不自动合并或拆分画师、不恢复被撤销的跨画师错误关联，也不引入G73被否决的自由备注。新增的是对旧FS003-DETAIL-01的证伪状态及搜索/身份判断排除扩展；未在当前静态证据发现旧项目已有此完整入口，不能声称已实现或已验收。。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/72-alias-entry.test.mjs"
+  },
+  "144": {
+    "id": "G-CAND-151",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/SourceButtons.vue:160-206（toViewModel/mainColor/background：单账号级故障色与恢复）；src/server/account-health/routes.js:98-143（POST /api/accounts/:id/action 仅正常/停用）",
+    "plan": "B02/B12 已收口。本行复核：故障只染具体账号按钮、同画师其它账号不受累；左键只开已核实主页；右键只「正常/停用」；标记正常只恢复该账号色，不清其它异常。",
+    "ev": "tests/unit/b05/461-source-button-states.test.mjs:19；tests/integration/account-health/actions.test.js:9"
+  },
+  "145": {
+    "id": "G-CAND-152",
+    "status": "已实现",
+    "loc": "`scheduler.js:39`（真实定时入口）＋`startup-jobs.js:41`（生产启动）＋`probe-plan.js:36-45`（1/2/4 月节点）；按钮隐藏数据面 `routes.js:116`（record.state）＋`src/web/artist-panel/SourceButtons.vue:152-154`",
+    "plan": "复核义务（G-CAND-152）：人工停用账号隐藏来源按钮并进入1/2/4个月主页探活；恢复无额外提醒。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/145-disable-hide-and-restore.test.mjs:24"
+  },
+  "146": {
+    "id": "G-CAND-153",
+    "status": "已实现",
+    "loc": "`scheduler.js:13-25`（到点只探一次）、`probe-plan.js:74-89`（档位推进）、`routes.js:92-97`（触发面）",
+    "plan": "复核义务（G-CAND-153）：人工停用来源账号主页探活节奏：1个月→2个月→4个月→之后每隔4个月。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/146-probe-cadence.test.mjs:38"
+  },
+  "148": {
+    "id": "G-CAND-155",
+    "status": "已实现",
+    "loc": "`probe-runner.js:84`（url 由已保存 platform/accountUid 构造）、`scheduler.js:22-25`（只传已保存身份三字段）",
+    "plan": "复核义务（G-CAND-155）：停用账号主页探活成功：必须确认回到相同原账号的真实主页。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/148-same-saved-homepage.test.mjs:20"
+  },
+  "149": {
+    "id": "G-CAND-156",
+    "status": "已实现",
+    "loc": "`probe-verdict.js:13`（403/429→uncertain）、`probe-plan.js:74-77`（不推进阶段、7 天）、`probe-runner.js:65`（不确定不建故障）",
+    "plan": "复核义务（G-CAND-156）：停用账号探活结果不确定时不消耗轮询阶段。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/149-uncertain-keeps-stage.test.mjs:19"
+  },
+  "150": {
+    "id": "G-CAND-157",
+    "status": "已实现",
+    "loc": "`scheduler.js:21`（补检判定）、`probe-runner.js:46-56`（按总时长重排）、`probe-plan.js:61-70`",
+    "plan": "复核义务（G-CAND-157）：软件离线错过多个主页探活日期后只补检一次并以实际补检时点重排。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/150-offline-single-catchup.test.mjs:20"
+  },
+  "151": {
+    "id": "G-CAND-158",
+    "status": "已实现",
+    "loc": "`probe-plan.js:76`（`max(Retry-After, 7d)`）、`probe-runner.js:84`（`parseRetryAfterMs`）",
+    "plan": "复核义务（G-CAND-158）：停用来源账号主页探活不确定结果每隔7天复检。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/151-retry-after-weekly.test.mjs:23"
+  },
+  "152": {
+    "id": "G-CAND-159",
+    "status": "已实现",
+    "loc": "`probe-verdict.js:19-22`（可信主页 404/410）、`probe-runner.js:61-63`（recordTrusted404）",
+    "plan": "复核义务（G-CAND-159）：经可信核对的账号主页404/410可算本轮有效“仍未恢复”。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/152-trusted-homepage-404.test.mjs:20"
+  },
+  "153": {
+    "id": "G-CAND-160",
+    "status": "已实现",
+    "loc": "`probe-plan.js:49-57`（`stageForElapsed`）、`:61-70`（`planAfterCatchup`）、`probe-runner.js:46-56`",
+    "plan": "复核义务（G-CAND-160）：长时间离线补检一次后根据停用以来经过时间决定正式等待档位。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/153-catchup-stage-by-total.test.mjs:20"
+  },
+  "155": {
+    "id": "G-CAND-162",
+    "status": "已实现",
+    "loc": "`probe-verdict.js:15`（跨域→uncertain）、`platform/profile.js:55-77`（同源解析）",
+    "plan": "复核义务（G-CAND-162）：停用账号主页探活：允许同一官方域名内确认原账号的合法跳转。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/155-same-domain-redirect.test.mjs:23"
+  },
+  "156": {
+    "id": "G-CAND-163",
+    "status": "已实现",
+    "loc": "`probe-verdict.js:33-41`（最终 URL 账号标识＋主页结构）",
+    "plan": "复核义务（G-CAND-163）：停用账号主页探活：官方最终URL中的既存账号标识与正常主页结构共同核验。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/156-final-url-identity.test.mjs:20"
+  },
+  "157": {
+    "id": "G-CAND-164",
+    "status": "已实现",
+    "loc": "`probe-verdict.js:56-58`（`usableSession`）",
+    "plan": "复核义务（G-CAND-164）：主页探活遇登录需求：允许复用程序已有且合法授权的会话核实。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/157-requires-login-no-session.test.mjs:19"
+  },
+  "158": {
+    "id": "G-CAND-165",
+    "status": "已实现",
+    "loc": "`platform/profile.js:10-16`（P→`/users/<uid>`，Y/D 用自身通用形态）、`probe-verdict.js:45`、`scheduler.js:22-25`",
+    "plan": "复核义务（G-CAND-165）：Pixiv/Yande/Danbooru等不同来源采用独立的原平台同账号主页核验规则。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/158-platform-homepage-url.test.mjs:32"
+  },
+  "159": {
+    "id": "G-CAND-166",
+    "status": "已实现",
+    "loc": "`human-actions.js:54-69`（版本不一致作废）、`probe-runner.js:37-43`（只留审计）、`scheduler.js:13`（生产发起在途请求）",
+    "plan": "复核义务（G-CAND-166）：人工标记正常时已在途的旧停用探活请求可自然结束，但不得影响账号。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/159-inflight-natural-end.test.mjs:59"
+  },
+  "160": {
+    "id": "G-CAND-167",
+    "status": "已实现",
+    "loc": "`faults.js:53-66`（审计 detail：账号关联＋原因＋版本）、`probe-runner.js:37-43`",
+    "plan": "复核义务（G-CAND-167）：人工状态改变后过期的旧探活响应需保留作废审计记录。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/160-voided-audit-record.test.mjs:41"
+  },
+  "163": {
+    "id": "G-CAND-170",
+    "status": "已实现",
+    "loc": "`routes.js:130-133`（人工正常只解决本次主页故障）、`repository.js:98-111`（resolved→open 复发）、`probe-runner.js:61-63`",
+    "plan": "复核义务（G-CAND-170）：人工标记正常或探活确认恢复不构成永久豁免；此后再次可信404仍进入原处理区。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/163-reopen-after-resolve.test.mjs:24"
+  },
+  "164": {
+    "id": "G-CAND-172",
+    "status": "已实现",
+    "loc": "`human-actions.js:7-19`（新停用推进版本、重置计划）、`:54-69`（旧恢复结果作废）、`probe-runner.js:37-43`",
+    "plan": "复核义务（G-CAND-172）：人工停用与后台自动探活恢复同时发生时，人工状态变更优先。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/164-new-disable-wins.test.mjs:41"
+  },
+  "165": {
+    "id": "G-CAND-173",
+    "status": "已实现",
+    "loc": "`probe-runner.js:58-60`（`recoverByProbe`＋只 `resolveIssue` 本次主页故障）、`human-actions.js:85-89`",
+    "plan": "复核义务（G-CAND-173）：自动探活成功恢复账号后，仅关闭被证明确已解决的主页故障。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/165-success-restores-button.test.mjs:20"
+  },
+  "166": {
+    "id": "G-CAND-174",
+    "status": "已实现",
+    "loc": "`faults.js:24-38`（同一共享 ID 归并＋逐次事件）、`repository.js:74-128`（落账）、`probe-runner.js:61-63`",
+    "plan": "复核义务（G-CAND-174）：同账号同类未解决404故障归并为一个主待办，逐次有效404留事件历史。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/166-merge-single-todo.test.mjs:20"
+  },
+  "167": {
+    "id": "G-CAND-175",
+    "status": "已实现",
+    "loc": "`human-actions.js:94-96`（`autoCheckPaused`）、`probe-plan.js:93-95`（`withinCooldown`）、`probe-runner.js:80`",
+    "plan": "复核义务（G-CAND-175）：人工确认账号正常后的自动可用性检测暂停改为滚动24小时，覆盖G171的UTC+8每日日期门控。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/167-cooldown-gate.test.mjs:21"
+  },
+  "168": {
+    "id": "G-CAND-176",
+    "status": "已实现",
+    "loc": "`probe-runner.js:37-43`（作废即返回，只落审计）、`human-actions.js:55-69`",
+    "plan": "复核义务（G-CAND-176）：人工标注正常前在途的非停用探活自动账号可用性检查可结束但结果作废审计。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/168-late-result-voided.test.mjs:41"
+  },
+  "169": {
+    "id": "G-CAND-177",
+    "status": "已实现",
+    "loc": "`probe-plan.js:91-95`（系统时间差）、`probe-runner.js:80`",
+    "plan": "复核义务（G-CAND-177）：滚动24小时保护直接使用电脑系统时间与持久保存的人工确认时间差，不做额外时间校验。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/169-cooldown-system-time.test.mjs:22"
+  },
+  "171": {
+    "id": "G-CAND-179",
+    "status": "已实现",
+    "loc": "`probe-runner.js:130-135`（归档复查同一道门）、`scheduler.js:19`（只探停用账号，不扩散）",
+    "plan": "复核义务（G-CAND-179）：人工正常后的滚动24小时内暂停同账号全部专门自动可用性核验，不阻断正常抓取下载。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/171-cooldown-all-checks.test.mjs:21"
+  },
+  "172": {
+    "id": "G-CAND-180",
+    "status": "已实现",
+    "loc": "src/server/account-health/faults.js:6-8（sharedIssueId 唯一共享标识）；src/server/account-health/routes.js:87-92（按同一 issue 读主待办）；src/server/notifications/zone-registry.js:23（G174 账号故障卡）",
+    "plan": "B08 已收口（1103 S10-2 已实现）。本行复核：两侧入口指向同一 issue；一侧合法处置后另一侧读同一状态即消失；其它账号/来源/故障与未解决 F13 事项保留。",
+    "ev": "tests/unit/account-health/faults.test.js:151；tests/unit/account-health/faults.test.js:156；tests/integration/account-health/actions.test.js:90；tests/integration/notifications/1103-account-fault-evidence.test.js"
+  },
+  "173": {
+    "id": "G-CAND-181",
+    "status": "已实现",
+    "loc": "src/server/account-health/probe-verdict.js:9-23（暂态/403/429/跨域/非主页 404 一律 uncertain）；src/server/account-health/faults.js:20-38（只有 trusted 才建主待办）",
+    "plan": "B04 已收口。本行复核：未达既有可信 404/账号故障条件时不建故障、不标红、不进 F13；不新增次数/端口阈值，不把作品 404 当账号故障。",
+    "ev": "tests/unit/account-health/probe-verdict.test.js:216；tests/unit/account-health/probe-verdict.test.js:225；tests/integration/account-health/runner-core.test.js:150"
+  },
+  "184": {
+    "id": "G-CAND-192",
+    "status": "已实现",
+    "loc": "已有 tooltip 三行 `src/web/artist-panel/SourceButtons.vue:40-44`、视图模型 `:179-189`；贯通证据＝`ReviewWorkbench.vue:190-200`（按 issue 先查 `GET /api/accounts/faults/:issue`）＋`src/server/account-health/routes.js:156`",
+    "plan": "复核义务（G-CAND-192）：账号按钮悬停显示故障类别、简要原因和人工处理必要性。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/184-account-fault-tooltip.test.mjs"
+  },
+  "186": {
+    "id": "G-CAND-194",
+    "status": "已实现",
+    "loc": "`src/web/artist-panel/ArtistPanel.vue:260-268`（只有当前查看画师退出真实集合才定位）；`panel-model.js:176-190`（锚点：viewing 在 before 用其位置，否则用刚离开的那一行；无相邻成员返回 undefined）",
+    "plan": "复核义务（G-CAND-194）：解决画师最后人工待办后自动定位下一位待办画师。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/186-exception-next-target.test.mjs"
+  },
+  "187": {
+    "id": "G-CAND-195",
+    "status": "已实现",
+    "loc": "`ExceptionFilterBar.vue:8,29-36`（三档文案）；`ArtistPanel.vue:26-32`（`:error`/`:loaded` 下发）",
+    "plan": "复核义务（G-CAND-195）：异常筛选入口不常显数量，筛选结果区域显示真实画师数。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/187-exception-count-error.test.mjs"
+  },
+  "188": {
+    "id": "G-CAND-196",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/panel-model.js:108-147（异常模式 L02=B 最近新建待办优先排序）；src/web/artist-panel/exception-feed.js:57-75（成功读取后实时替换并上报真正新进入的画师）；src/web/shell/NotificationSidebar.vue:170-171,240-250（右侧普通区提示卡）",
+    "plan": "异常筛选开启时，后台新人工待办经 review-changed 触发重取，画师实时进入集合并按 L02=B 排序；不强制滚动、不切换当前画师。新增人数提示按 D017 放右侧通知栏普通区（G199 卡），左侧只更新真实列表/筛选/行内状态，不另弹提示。",
+    "ev": "tests/unit/b03/188-exception-insert-notice.test.mjs（6 例：排序、实时插入、基线不报新增、只报真正新进入、非异常模式不提示、左侧无提示）"
+  },
+  "190": {
+    "id": "G-CAND-198",
+    "status": "已实现",
+    "loc": "`ArtistPanel.vue:260-268`（左侧独立前进，不写 `viewingArtistId`、不碰浮层）",
+    "plan": "复核义务（G-CAND-198）：左右两侧下一待办独立前进、不强行统一当前画师。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/190-left-right-independent.test.mjs"
+  },
+  "191": {
+    "id": "G-CAND-199",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/panel-model.js:74-80（newlyEnteredArtists：集合差去重）；src/web/artist-panel/exception-feed.js:65-71（建立基线后只报真正新进入）；src/web/shell/exception-notice.js:1-27（G199 卡：数字＝本批不同画师数）；src/server/notifications/zone-registry.js:22（普通区）",
+    "plan": "计数＝本次更新真正新进入异常集合的不同画师数：集合差天然去重；已在集合内的画师新增待办不计；同一新画师多条待办只算 1 人；同一主待办追加 404 历史不改变集合。该数不等于筛选内总人数或未读卡片数。",
+    "ev": "tests/unit/b03/191-new-artist-count.test.mjs（6 例：差集去重、404 历史不计、卡在普通区、新批次替换并重新未读、重启不伪造、清理只清已解决）"
+  },
+  "192": {
+    "id": "G-CAND-200",
+    "status": "已实现",
+    "loc": "`exception-feed.js:37-55`（请求序号/失败保持）、`:57-68`（成功且归零才退出）；`ArtistPanel.vue:365-370`（`leaveException`）",
+    "plan": "复核义务（G-CAND-200）：异常筛选最后一位待办画师处理完后自动回普通画师列表。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/192-auto-exit-on-empty.test.mjs"
+  },
+  "193": {
+    "id": "G-CAND-201",
+    "status": "已实现",
+    "loc": "`panel-model.js:101-138`（排序只随最近新建待办前移）；`exception-feed.js:57-68`（不产生任何左侧提示）",
+    "plan": "复核义务（G-CAND-201）：异常筛选已有画师新增待办仅更新状态排序，不弹新增人数提示。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/193-existing-artist-no-notice.test.mjs"
+  },
+  "194": {
+    "id": "G-CAND-202",
+    "status": "已实现",
+    "loc": "`ArtistPanel.vue:260-268` + `panel-model.js:176-190`",
+    "plan": "复核义务（G-CAND-202）：当前画师最后待办解决后自动定位相邻下一位；末尾定位前一位。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/194-locate-adjacent.test.mjs"
+  },
+  "195": {
+    "id": "G-CAND-203",
+    "status": "已实现",
+    "loc": "src/web/shell/NotificationSidebar.vue:53-67,137-145,240-262,343-347（提示卡→名单→选定定位）；src/web/shell/notification-targets.js:12（exception-new 入口）；src/web/shell/store.js:21-23,228-250（批次与定位请求/回报）；src/web/artist-panel/ArtistPanel.vue:276-281（只滚动到选定画师并回报）",
+    "plan": "提示出现不自动跳转；点击后列出本批真实新进入的各画师供选择，选定才定位；不自动首位、不轮换；名单与该次新增事件绑定；已离开筛选或侧栏已收起时如实提示不可定位；取消只关闭选择过程，不改勾选/当前画师、不打开 F13。",
+    "ev": "tests/unit/b03/195-click-locate-new.test.mjs（8 例：普通区、只展开不定位、选定才定位、不可定位提示、侧栏收起、取消、渲染、左侧只消费请求）"
+  },
+  "196": {
+    "id": "G-CAND-204",
+    "status": "已实现",
+    "loc": "`exception-feed.js:57-68`（失败/迟到不进入退出分支）+ `ArtistPanel.vue:365-370`（一次性 3 秒说明复用既有 `showExceptionNotice`）",
+    "plan": "复核义务（G-CAND-204）：后台自动解决最后异常画师待办，自动退出筛选并一次性简短提示。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/196-background-clear-exit-notice.test.mjs"
+  },
+  "465": {
+    "id": "G-CAND-486",
+    "status": "已实现",
+    "loc": "src/server/artist-panel/query.js:50,85-89（otherSources 只取真实 active 非主来源，一源一组）；src/web/artist-panel/ArtistRow.vue:50-58（紧凑入口）；src/server/http/routes.js:185（otherSourceKeys＝priority.availableSources 生产注入）",
+    "plan": "B02 seq 76 已实现、B04 已收口。本行复核：入口只在有真实其他来源记录时出现；点击只发 other 事件，不自行跳转；主来源不进浮层。",
+    "ev": "tests/unit/b03/465-other-sources-entry.test.mjs:23；tests/integration/b03/466-other-sources-read.test.mjs:10"
+  },
+  "466": {
+    "id": "G-CAND-487",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:19-40（一源一条，同源多账号同条目）；同文件 .other-sources__accounts（flex-wrap:wrap）",
+    "plan": "本行复核：每来源只渲染一条；同一来源多个独立账号在同一来源条目内自然换行，不拆成多条来源、不合并账号。",
+    "ev": "tests/unit/b03/465-other-sources-entry.test.mjs:51；tests/integration/b03/466-other-sources-read.test.mjs:10"
+  },
+  "467": {
+    "id": "G-CAND-488",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:68-94（available/boxStyle 按视口限高）；同文件 .other-sources__body（overflow-y:auto）",
+    "plan": "本行复核：整体超高时按当前视口可用高度限高，滚动发生在浮层内部，不与侧栏列表滚动混用；上限不写死像素。",
+    "ev": "tests/unit/b03/467-other-sources-height.test.mjs:23"
+  },
+  "468": {
+    "id": "G-CAND-489",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/OtherSourcesPopover.vue:73-89（spaceBelow/spaceAbove/flipUp 与 boxStyle）",
+    "plan": "本行复核：下方空间不足且上方更大时向上浮出；position:fixed 不挤压瀑布流画布，maxHeight 同步取上方空间。",
+    "ev": "tests/unit/b03/467-other-sources-height.test.mjs:35"
+  },
+  "469": {
+    "id": "G-CAND-490",
+    "status": "已实现",
+    "loc": "`panel-model.js:154-163`；`ArtistPanel.vue:393-415`（`toggleOther` / `onDocumentDown`）",
+    "plan": "复核义务（G-CAND-490）：F17其他来源非模态浮层：同入口再次点击及合法外部空白点击关闭。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/469-popover-toggle-outside.test.mjs"
+  },
+  "470": {
+    "id": "G-CAND-491",
+    "status": "已实现",
+    "loc": "`panel-model.js:148-152`（`popoverEntry` 只认可见结果集）+ `store.js` 单值 `panelPopover`（既有）",
+    "plan": "复核义务（G-CAND-491）：F17其他来源非模态浮层：跨真实画师切换时最多单开并正确替换账号。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/470-popover-single-open.test.mjs"
+  },
+  "471": {
+    "id": "G-CAND-492",
+    "status": "已实现",
+    "loc": "`panel-model.js:165-168`；`ArtistPanel.vue:416-430`（`reanchor` 用真实 rect 与 `scrollerRect()`）",
+    "plan": "复核义务（G-CAND-492）：F17“其他来源”浮层随画师列表滚动保持锚定、画师行滚出可见区后关闭。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/471-popover-anchor-scroll.test.mjs"
+  },
+  "473": {
+    "id": "G-CAND-494",
+    "status": "已实现",
+    "loc": "src/server/waterfall/repository.js:169-204（viewCards：主作者个人视图 vs 参与关联 association）；src/server/attribution/ownership.js:162-173（factsOf 读回主作者/参与者）；src/server/waterfall/domain.js:26-54（组合根注入）",
+    "plan": "可信主作者已定时作品只归主作者个人视图；其他已核实参与者只出指向同一作品的关联卡（association=true），不并入其个人作品列表；主作者不可信时不指定、旧行为不回归；同一作品身份只出一张、不重复计数。",
+    "ev": "tests/integration/b03/473-main-author-view.test.mjs（4 例）"
+  },
+  "474": {
+    "id": "G-CAND-495",
+    "status": "已实现",
+    "loc": "`src/server/identity/societies.js:86`（`appearsInPanel` 唯一谓词）、`:90-96`（`listForPanel`）；混排 `src/web/artist-panel/panel-model.js:78`；社团类型标识 `ArtistRow.vue:28`",
+    "plan": "复核义务（G-CAND-495）：F17独立社团与个人画师在同一画师列表混排且持续显示社团身份类型。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/474-society-mixed-list.test.mjs"
+  },
+  "476": {
+    "id": "G-CAND-497",
+    "status": "已实现",
+    "loc": "`src/server/identity/societies.js:66-76`（leave 分支：`exitEvidence = [...active.evidence, { type:'relation_exit', at: startedAt, evidence }]`）；`src/server/identity/repository.js:419-431`（`setRelationEnded(id, endedAt, evidence)` 写 status/ended_at/evidence）",
+    "plan": "复核义务（G-CAND-497）：F17同一画师允许多个社团关联且成员加入退出历史按证据留存。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/476-society-exit-evidence.test.mjs"
+  },
+  "477": {
+    "id": "G-CAND-498",
+    "status": "已实现",
+    "loc": "同 476（同一实现承载退出证据；477 另核「退出＝成员关系历史状态、非第三类」）：`src/server/identity/societies.js:66-76`、`src/server/identity/repository.js:419-431`、`membershipOf` 判定未改（`societies.js:97-105`）",
+    "plan": "复核义务（G-CAND-498）：F17社团画师关系只分已核实成员与合作关联两类，历史成员属于成员关系状态。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/477-relation-history-evidence.test.mjs"
+  },
+  "478": {
+    "id": "G-CAND-499",
+    "status": "已实现",
+    "loc": "src/server/notifications/zone-registry.js:22（G499 归重要区）；src/web/review/ReviewWorkbench.vue:190（locateByIssue 按同一 issue 定位）；src/web/shell/routes.js:24-31（精确 issue 深链）",
+    "plan": "B08 已收口（1103）。本行复核：归属待核实作品入口在右侧重要区，不新增第八按钮/新侧栏；点开定位同一审核记录，无记录呈未找到并留列表退路。",
+    "ev": "tests/integration/notifications/1103-review-open-provider.test.js:7；tests/unit/web/routes.test.js:7"
+  },
+  "479": {
+    "id": "G-CAND-500",
+    "status": "已实现",
+    "loc": "src/server/attribution/ownership.js:105-137（trustedSocietyAttribution/resolveArchiveTarget/societyWorksForArtist 同一谓词）；:162-184（createAttributionFacts）；src/server/download/domain.js:56,102（archiveFolderOf 生产注入）；src/server/waterfall/domain.js:26-54（societyPidsOf 注入）",
+    "plan": "可信社团归属作品只下载到唯一社团文件夹（不可信/未命名不猜测，沿用画师目录）；同一作品在参与画师视图仍可展示，两处引用同一作品身份，不在画师目录制造第二份。",
+    "ev": "tests/integration/b03/479-society-archive.test.mjs（4 例）"
+  },
+  "484": {
+    "id": "G-CAND-505",
+    "status": "已实现",
+    "loc": "`src/server/attribution/review.js:262-266`（`ownershipOf(pid)`＝`ownership.effectiveOwnership` 唯一派生，只读）；`src/server/attribution/routes.js:44-49`（`GET /api/attribution/works/:pid/ownership`）；`src/web/review/EvidencePanel.vue:15-25, 99-137`（展示作品归属时实际调用该读面，无 pid 不请求）",
+    "plan": "复核义务（G-CAND-505）：画师另一账号：独立核实UID身份后才允许画师级关联及合法继承。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/484-ownership-read-face.test.mjs"
+  },
+  "485": {
+    "id": "G-CAND-506",
+    "status": "已实现",
+    "loc": "`src/server/attribution/review.js:118-145`（other_note decision payload 增 `taskText`/`aiSuggestion`/`evidenceRefs`/`result`，`before` 保留旧 note/taskId）",
+    "plan": "复核义务（G-CAND-506）：其他见备注：强制非空具体说明并保留待人工核验，备注不批准操作。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/485-other-note-audit.test.mjs"
+  },
+  "486": {
+    "id": "G-CAND-507",
+    "status": "已实现",
+    "loc": "src/server/waterfall/released-facts.js:36-50（争议 P 行标 disputed）；src/server/waterfall/display-source.js:8-21（isUsableSource 排除 disputed，展示/取件/预览同一谓词）；src/server/waterfall/repository.js:146",
+    "plan": "争议 P 关联不作为可信来源参与展示/取件：展示行回落到可用来源，争议 P 行与证据仍保留；真正纠正后同一读面恢复；不删除原 Y 作品、不误清其它独立来源。",
+    "ev": "tests/integration/b03/486-disputed-p-source.test.mjs（3 例）"
+  },
+  "491": {
+    "id": "G-CAND-512",
+    "status": "已实现",
+    "loc": "`src/server/attribution/review.js:118-145`（同一 decision 审计链：T 入 decision、AI 建议取 `latestProposal().proposal`、证据结构化引用、`result='task_created'`）；AI 闸门写入仍只在 `ai-proposals.js:54-65`（未改，单一写入路径）",
+    "plan": "复核义务（G-CAND-512）：SRC-05-AI-SCOPE：AI读取其他见备注分析并提出纠错方案，人工批准后才允许写入。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/491-ai-note-proposal-gate.test.mjs"
+  },
+  "492": {
+    "id": "G-CAND-513",
+    "status": "已实现",
+    "loc": "`src/server/attribution/repository.js:164-197`（`setItemNoteAudited` 前值＋新值＋操作者入 evidence 同一事务；`undoNoteEdit` 恢复最近一次 `before` 并追加 `note_edit_undo`）；`src/server/attribution/review.js:243-261`（`editNote` 改走审计写入、`undoNoteEdit` 409 真实反馈）；`src/server/attribution/routes.js:38-43`（`POST /api/review/items/:id/note-undo`）",
+    "plan": "复核义务（G-CAND-513）：SRC-08：审核结论下拉选择即保存，但必须可可靠撤销及追溯。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/492-note-edit-undo.test.mjs"
+  },
+  "493": {
+    "id": "G-CAND-514",
+    "status": "已实现",
+    "loc": "`src/web/review/NoteEditor.vue:13-22`（保存后可发现的「撤销备注修改」入口）、`NoteEditor.vue:75-92`（走 `note-undo`，成功/失败分别如实反馈）；`src/web/review/ReviewItem.vue:17-18`（复用现行卡片组合该组件，结论下拉/证据面板/结论撤销入口原样保留）",
+    "plan": "复核义务（G-CAND-514）：原有合作／图源错误人工审核界面低频使用：直接复用兼容的现行UI决定，不开展重复微型美学Grill。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/integration/b03/493-review-ui-reuse.test.mjs"
+  },
+  "499": {
+    "id": "G-CAND-520",
+    "status": "已实现",
+    "loc": "src/web/shell/routes.js:24-31（#/review/?issue=<id> 精确解析，不猜 PID/名称）；src/web/review/ReviewWorkbench.vue:190-206（定位与未找到退路）",
+    "plan": "B08 已收口。本行复核：重要区待核提醒直接打开原审核页并定位对应记录；记录不存在/失效显示未找到并保留返回列表；跳转不改结论、不改身份。",
+    "ev": "tests/unit/web/routes.test.js:7；tests/unit/web/routes.test.js:16；tests/integration/notifications/1103-review-open-provider.test.js:7"
+  },
+  "500": {
+    "id": "G-CAND-521",
+    "status": "已实现",
+    "loc": "`panel-model.js:170-173`；`ArtistPanel.vue:247-256`（`popoverRow` watcher：来源为空即关闭）",
+    "plan": "复核义务（G-CAND-521）：F17其他来源浮层账号数据变更：原位安全刷新，最后一个真实来源消失则关闭。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/500-popover-live-refresh.test.mjs"
+  },
+  "501": {
+    "id": "G-CAND-522",
+    "status": "已实现",
+    "loc": "`panel-model.js:148-152`；`ArtistPanel.vue:247-256`（离开结果集→关闭；仍可见→重定位）",
+    "plan": "复核义务（G-CAND-522）：F17搜索排序异常筛选变化：原画师入口仍合法可见则跟随，离开结果则关闭。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/501-popover-follow-filter.test.mjs"
+  },
+  "507": {
+    "id": "G-CAND-528",
+    "status": "已实现",
+    "loc": "`ArtistRow.vue:33`（`tabindex=\"0\"`）、`:39-43`（focus/blur/touch）、`:54-60`（`artist-name-full` 气泡）、`:101`（[选择] 500ms）、`:150`（`showFullName`）、`:156-166`（长按入口/出口）、`:254`（气泡样式）",
+    "plan": "复核义务（G-CAND-528）：F17-LIST-02 第1题：500px画师列表的长名称单行省略、完整真实名字按需可查看。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/507-long-name-reveal.test.mjs"
+  },
+  "513": {
+    "id": "G-CAND-534",
+    "status": "已实现",
+    "loc": "`ArtistPanel.vue:449-452`（`viewAdded` 按稳定 ID 定位、失败如实置 `addedMiss`）；`PanelList.vue:16-19`（回执＋「查看画师」＋不可定位提示，既有实现）",
+    "plan": "复核义务（G-CAND-534）：F17-LIST-12 第1题：画师成功添加后保持当前列表滚动位置，用户主动点击查看新画师才跳转。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/513-add-artist-keep-scroll.test.mjs"
+  },
+  "1005": {
+    "id": "G-CAND-127",
+    "status": "已实现",
+    "loc": "异常优先 `ArtistRow.vue:127-132`（已有，本席只补证）；只消费变量 `ArtistRow.vue:208`（异常）/`:211`（扫描）/`:206`（普通行透明）；明暗下发 `ArtistPanel.vue:227-228`；取值 `tokens.json:37-42`",
+    "plan": "复核义务（G-CAND-127）：F17 UI-04-ROW-STATUS-01：状态与画师名称同行；异常整行淡红、扫描中柔蓝；普通沿用原背景；颜色不再Grill。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/1005-row-state.test.mjs"
+  },
+  "1006": {
+    "id": "G-CAND-128",
+    "status": "已实现",
+    "loc": "src/web/artist-panel/RowStatus.vue:7-20（主行状态按钮）；:36-38（ERROR_STATES 唯一出处）；:54-70（错误文字入口：无同报错可复用目标时如实提示，不跳泛化错误页）",
+    "plan": "F13 的 B04「抓取失败」卡 target 恒为 null（notifications/cards.js N11：原件未要求处理入口的卡不可点击），行记录任务只带 crawl_task id、不带 F13 报错标识——不存在可复用的同一处理区。按 G-CAND-128 失效分支：错误文字仍是键盘可聚焦按钮，点击如实提示「该报错暂不可处理」，不拼猜 URL、不新增第二处理中心；非错误进度仍进 S04 同一任务详情；状态按钮颜色全部取主题变量，深色可读。",
+    "ev": "tests/unit/b03/1006-error-button-f13.test.mjs（4 例：同报错无目标、无授权反例、进度深链、深色可读）"
+  },
+  "1007": {
+    "id": "G-CAND-129",
+    "status": "已实现",
+    "loc": "`FastScroll.vue:57`（`dark` 读 `$vuetify.theme.dark`）、`:85`（轨道底色＝`colors.*.surface`）、`:86-87`（两套滑块 token）、`:162/172/179`（样式只消费变量）",
+    "plan": "复核义务（G-CAND-129）：F17 UI-04新增右边缘快速定位滑块，名称排序拖动数字/字母浮窗；全量重扫状态文案规范。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/1007-fast-scroll-dark.test.mjs"
+  },
+  "1008": {
+    "id": "G-CAND-130",
+    "status": "已实现",
+    "loc": "`RowStatus.vue:61`（`openTarget('task', task.id)`，非错误唯一映射）、`:65`（null id 专属提示「任务尚未建立，暂不可进入详情」）",
+    "plan": "复核义务（G-CAND-130）：F17 UI-04画师行非错误全量重扫状态文字可点击进入S04对应画师对应任务详情。以 tests/ 内 seq 命名用例与真实运行输出为准；实现位置见 loc。",
+    "ev": "tests/unit/b03/1008-task-target.test.mjs"
+  }
+}

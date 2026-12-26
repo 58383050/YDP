@@ -49,23 +49,42 @@ function makeObserver(repository, overrides = {}) {
   };
 }
 
-test('221/236 记录面：attempt 落 pending 行；done 翻转结果并保留同链 chainId（L1→L2 证据）', (t) => {
+test('221 refresh tracks inflight and completed requests in memory', async context => {
+  const repository = setup(context);
+  const { observer } = makeObserver(repository);
+  const recorder = observer.taskRecorder({ kind: 'ajax' });
+  const token = recorder.attempt(7911);
+  assert.equal(observer.portsView().pixiv[0].inflight, 1);
+  const collapsed = observer.portsView({ eventPorts: new Set() }).pixiv[0];
+  assert.deepEqual(collapsed.events, []);
+  assert.equal(collapsed.inflight, 1);
+  recorder.done(token, { status: 200 });
+  assert.equal(observer.portsView().pixiv[0].run.ok, 1);
+  assert.equal((await observer.runtimeView()).requests.ok, 1);
+});
+
+test('221/236 记录面：attempt 计入 inflight；done 翻转结果并保留同链 chainId（L1→L2 证据）', (t) => {
   const repository = setup(t);
   const { observer } = makeObserver(repository);
   const rec = observer.taskRecorder({ kind: 'works', category: 'P', batchCount: 120 });
   const token = rec.attempt(7911);
   assert.notEqual(token, null);
-  const pending = repository.getPortObservation(token);
-  assert.equal(pending.outcome, 'pending');
-  assert.equal(pending.port, 7911);
-  const chainId = JSON.parse(pending.detail_json).chainId;
-  assert.equal(JSON.parse(pending.detail_json).kind, 'works');
+  assert.equal(observer.portsView().pixiv.find((v) => v.port === 7911).inflight, 1);
   rec.done(token, { status: 200, headers: {} });
-  const done = repository.getPortObservation(token);
+  const v7911 = observer.portsView().pixiv.find((v) => v.port === 7911);
+  assert.equal(v7911.inflight, null);
+  assert.equal(v7911.window.inFlight, 0);
+  const done = v7911.events[0];
   assert.equal(done.outcome, 'ok');
   assert.equal(done.status, 200);
-  assert.equal(JSON.parse(done.detail_json).chainId, chainId, '同一次请求链逐次尝试共享 chainId');
-  assert.equal(JSON.parse(done.detail_json).error, null, 'ok 行不携带错误摘要');
+  assert.equal(done.reqKind, 'works');
+  assert.equal(done.error, null, 'ok 行不携带错误摘要');
+  // 同链跨口重试共享同一 chainId：7911 失败后同 recorder 在 7912 成功 → 7912 呈现 switched-ok。
+  const failToken = rec.attempt(7911);
+  rec.done(failToken, { status: 429, headers: {} });
+  const retryToken = rec.attempt(7912);
+  rec.done(retryToken, { status: 200, headers: {} });
+  assert.equal(observer.portsView().pixiv.find((v) => v.port === 7912).switch.stage, 'switched-ok');
 });
 
 test('246 脱敏收口：失败行只存错误类摘要，不含 Cookie/代理认证/令牌/完整代理 URL', (t) => {
@@ -74,10 +93,9 @@ test('246 脱敏收口：失败行只存错误类摘要，不含 Cookie/代理�
   const rec = observer.taskRecorder({ kind: 'works', category: 'P' });
   const token = rec.attempt(7911);
   rec.done(token, { status: 429, headers: { retryAfter: '30' } });
-  const row = repository.getPortObservation(token);
+  const row = observer.portsView().pixiv.find((v) => v.port === 7911).events[0];
   assert.equal(row.outcome, '429');
-  assert.equal(JSON.parse(row.detail_json).retryAfter, '30');
-  assert.equal(JSON.parse(row.detail_json).error, 'HTTP 429');
+  assert.equal(row.error, 'HTTP 429');
   const text = JSON.stringify(row);
   for (const banned of ['cookie', 'token', 'password', 'proxy-auth', 'Basic ']) {
     assert.equal(text.toLowerCase().includes(banned.toLowerCase()), false, `不得包含 ${banned}`);
@@ -90,7 +108,7 @@ test('236 L1→L3 翻转：网络错误也翻转为终态；done(null/无 token)
   const rec = observer.taskRecorder({ kind: 'works', category: 'P' });
   const token = rec.attempt(7912);
   rec.done(token, null); // 适配器异常路径：network_error
-  assert.equal(repository.getPortObservation(token).outcome, 'network_error');
+  assert.equal(observer.portsView().pixiv.find((v) => v.port === 7912).events[0].outcome, 'network_error');
   rec.done(null, { status: 200 }); // 无 token 安全
   assert.equal(events.some((e) => e.kind === 'port-observation'), true, '记录/翻转发布 crawl-changed');
 });
@@ -117,7 +135,7 @@ test('221/233 portsView：事件列表本次运行倒序；publish 经 record �
   assert.deepEqual(view.other.map((item) => item.source), ['D', 'Y']);
 });
 
-test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面', (t) => {
+test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存统计经注入读面', async (t) => {
   const repository = setup(t);
   // 真实落两条任务行（queued/running）验计数来源（round_id 非空：任务必属一轮）
   const round = repository.createRound({ batchId: 'batch-rt-1', kind: 'incremental', startedAt: 1700000000000 });
@@ -128,7 +146,7 @@ test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存�
   const { observer } = makeObserver(repository, {
     cacheStats: () => { cacheCalls += 1; return { entries: 3, unreadable: 0 }; },
   });
-  const view = observer.runtimeView();
+  const view = (await observer.runtimeView());
   assert.equal(view.scheduling.queued, 1);
   assert.equal(view.scheduling.running, 1);
   assert.equal(view.scheduling.failedRetryable, 0);
@@ -136,25 +154,19 @@ test('134 runtimeView：调度状态计数来自 crawl_task 真实行；缓存�
   assert.equal(cacheCalls, 1, '缓存统计经组合根注入读面取一次');
 });
 
-test('239 冲突证据读面：latestVerifiedExitPerPort/latestConflictPerPort 与观测行对账', (t) => {
+test('239 冲突证据读面：portsView 如实反映已登记出口与冲突并在新出口登记后清除冲突', (t) => {
   const repository = setup(t);
   const { observer } = makeObserver(repository);
-  // 记录面直写：7911 verified=1 出口登记行；7912 冲突行（verified=0 + conflictWith）
   observer.record({ port: 7911, kind: 'exit-check', outcome: 'ok', exitIp: '8.8.8.8', verified: 1 });
   observer.record({
     port: 7912, kind: 'exit-check', outcome: 'ok', exitIp: '8.8.8.8', verified: 0,
     detail: { conflictWith: 7911, error: 'exit ip already owned by port 7911' },
   });
-  const verified = repository.latestVerifiedExitPerPort();
-  assert.deepEqual(verified.map((r) => r.port), [7911]);
-  assert.equal(verified[0].exit_ip, '8.8.8.8');
-  const conflicts = repository.latestConflictPerPort();
-  assert.deepEqual(conflicts.map((r) => r.port), [7912]);
-  assert.equal(JSON.parse(conflicts[0].detail_json).conflictWith, 7911);
-  // 视图隔离三态：exitSharedWithOtherAccount 桩基于登记事实
   const view = observer.portsView();
   assert.equal(view.pixiv.find((v) => v.port === 7911).exit.ip, '8.8.8.8');
   assert.equal(view.pixiv.find((v) => v.port === 7912).exitConflict.conflictWith, 7911);
+  observer.record({ port: 7912, kind: 'exit-check', outcome: 'ok', exitIp: '9.9.9.9', verified: 1 });
+  assert.equal(observer.portsView().pixiv.find(row => row.port === 7912).exitConflict, null);
 });
 
 test('E13 HTTP 分类：5xx 独立于 4xx；429/网络错误各自归类（分类与统计口径一致）', (t) => {
@@ -165,7 +177,7 @@ test('E13 HTTP 分类：5xx 独立于 4xx；429/网络错误各自归类（分�
   for (const status of [200, 404, 503, 429]) {
     const token = rec.attempt(7911);
     rec.done(token, { status, headers: {} });
-    outcomes.set(status, repository.getPortObservation(token).outcome);
+    outcomes.set(status, observer.portsView().pixiv.find((v) => v.port === 7911).events[0].outcome);
   }
   assert.equal(outcomes.get(200), 'ok');
   assert.equal(outcomes.get(404), '4xx');
@@ -215,18 +227,18 @@ test('E11 出口登记：非法段值/IANA 特殊用途段全表都不登记（�
       ? { port, registered: true, ip: '8.8.8.8' }
       : { port, registered: false, ip: null }
   )), '特殊用途段内的地址一律不是可验证出口公网 IP');
-  assert.deepEqual(repository.latestVerifiedExitPerPort().map((r) => r.port), [7927]);
   const view = observer.portsView();
+  assert.deepEqual(view.pixiv.filter((v) => v.exit?.ip).map((v) => v.port), [7927]);
   assert.deepEqual(view.pixiv.map((v) => v.status), candidates.map(() => 'pending'));
 });
 
-test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限）', (t) => {
+test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件列表（无 5000/200 上限）', async (t) => {
   const repository = setup(t);
   const runStart = 1700000000000;
   const now = runStart + 600000;
   const { observer } = makeObserver(repository, { runStart, clock: () => now });
   for (let i = 0; i < 5001; i += 1) {
-    repository.appendPortObservation({
+    observer.record({
       port: 7911, ts: runStart + i, kind: 'request', outcome: 'ok', status: 200, detail: null,
     });
   }
@@ -234,5 +246,5 @@ test('E03 查询不截断：本运行 5001 条请求全部进入统计与事件�
   const v = view.pixiv.find((p) => p.port === 7911);
   assert.equal(v.run.ok, 5001, '本次运行累计不得被截断');
   assert.equal(v.events.length, 5001, '已记录且可读取的本运行事件全部可查');
-  assert.equal(observer.runtimeView({ now }).requests.ok, 5001, '运行状态全局计数同口径');
+  assert.equal((await observer.runtimeView({ now })).requests.ok, 5001, '运行状态全局计数同口径');
 });

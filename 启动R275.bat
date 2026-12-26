@@ -1,26 +1,14 @@
 @echo off
 setlocal
+set "R275_LAUNCH_CLOCK=%TIME%"
 cd /d "%~dp0" || (
   echo [R275] Could not enter the project directory.
   goto :failed
 )
 
-where /q node.exe
-if errorlevel 1 (
-  echo [R275] Node.js is missing from PATH. Install Node.js 24 or later.
-  goto :failed
-)
-
-echo [R275] Building web UI...
-call npm.cmd run build
-if errorlevel 1 (
-  echo [R275] Web build failed. See the npm output above.
-  goto :failed
-)
-
-rem Keep this file ASCII with CRLF. Node owns the server and browser readiness.
-echo [R275] Starting server...
-node.exe -e "const fs = require('node:fs'); const source = fs.readFileSync(process.argv[1], 'ascii').split(/\r?\n:launcher_js\r?\n/)[1]; require('node:vm').compileFunction(source, ['require'], { filename: process.argv[1] })(require);" "%~f0"
+rem Keep this file ASCII with CRLF. One Node process checks assets and launches the server.
+node.exe -e "const fs=require('node:fs');const file=process.argv[1];const source=fs.readFileSync(file,'ascii').split(/\r?\n:build_js\r?\n/)[1].replace(/^:launcher_js\r?$/m,'');require('node:vm').compileFunction(source,['require'],{filename:file})(require);" "%~f0"
+if "%errorlevel%"=="9009" echo [R275] Node.js is missing from PATH. Install Node.js 24 or later.
 if not "%errorlevel%"=="0" goto :failed
 exit /b 0
 
@@ -31,13 +19,35 @@ echo [R275] Startup or server failed with exit code %R275_EXIT%.
 pause
 exit /b %R275_EXIT%
 
+:build_js
+const { currentBuild } = require('./tools/desktop-build.cjs');
+const start = Date.now();
+const reuse = currentBuild();
+console.log('[R275] Build decision: ' + (reuse ? 'reuse' : 'rebuild') + ' in ' + (Date.now() - start) + ' ms');
+if (!reuse) {
+  console.log('[R275] Building web UI...');
+  const build = require('node:child_process').spawnSync('npm.cmd run build', {
+    shell: process.env.npm_config_script_shell || true, stdio: 'inherit',
+  });
+  if (build.status !== 0 || !currentBuild()) {
+    console.error('[R275] Web build failed. See the npm output above.');
+    process.exitCode = 1;
+    return;
+  }
+}
+process.env.R275_BUILD_ACTION = reuse ? 'reuse' : 'rebuild';
+const now = new Date();
+process.env.R275_BUILD_CLOCK = [now.getHours(), now.getMinutes(), now.getSeconds(),
+  Math.floor(now.getMilliseconds() / 10)].join(':');
+console.log('[R275] Starting server...');
+
 :launcher_js
 const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { promisify } = require('node:util');
 const run = promisify(execFile);
 
-const server = spawn(process.execPath, ['src\\server\\main.js'], {
+const server = spawn(process.execPath, ['src\\server\\main.js', '--desktop'], {
   stdio: ['inherit', 'inherit', 'inherit', 'ipc'],
 });
 const lifecycle = new AbortController();
@@ -57,15 +67,27 @@ server.once('exit', (code, signal) => {
 });
 
 // The bound address comes from this child, including when the requested port is zero.
+const http = require('node:http');
+function probeHomepage(url, signal) {
+  return new Promise((resolve, reject) => {
+    const req = http.get(url, { signal }, res => {
+      res.resume();
+      res.once('end', () => {
+        if (res.statusCode !== 200) reject(new Error('The homepage returned HTTP ' + res.statusCode + '.'));
+        else resolve();
+      });
+      res.once('error', reject);
+    });
+    req.once('error', reject);
+  });
+}
+
 async function openWhenReady() {
+  const [url] = await once(server, 'message', { signal: lifecycle.signal });
   const deadline = AbortSignal.timeout(30_000);
   const signal = AbortSignal.any([deadline, lifecycle.signal]);
-  let url;
   try {
-    [url] = await once(server, 'message', { signal });
-    const response = await fetch(url, { redirect: 'manual', signal });
-    if (response.status !== 200) throw new Error('The homepage returned HTTP ' + response.status + '.');
-    await response.arrayBuffer();
+    await probeHomepage(url, signal);
   } catch (error) {
     if (deadline.aborted) throw new Error('The server did not return HTTP 200 within 30 seconds.');
     throw error;

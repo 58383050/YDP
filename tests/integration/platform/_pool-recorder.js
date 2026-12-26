@@ -8,10 +8,10 @@ export function recordingPool({ ports = [7911, 7912, 7913, 7914, 7915, 7916, 791
     runs,
     acquire(task, options = {}) {
       tasks.push({ ...task, onlyPort: options.onlyPort ?? null });
-      const port = options.onlyPort ?? ports[0];
+      const port = options.onlyPort ?? ports.find(p => !task.excludePorts?.includes(p));
       return {
         wait: Promise.resolve(grant(port)),
-        hasEligible: true,
+        hasEligible: port != null,
         cancel() {},
         setTier(tier) {
           tasks.at(-1).tier = tier;

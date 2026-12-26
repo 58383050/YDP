@@ -27,9 +27,12 @@ test('491 AI 闸门 UI：任务原文呈现、建议待闸门、批准/驳回动
     method: 'POST',
     body: { verdict: 'other_note', note: '帮核对该作者其他作品' },
   });
+  // F-13：建议按「具体任务标识」写回该任务行（任务原文保持建立时的事实）。
+  const list = await call(env.baseUrl, '/api/review/items');
+  const taskId = list.body.items.find((entry) => entry.item.id === ids.owner).ai.id;
   await call(env.baseUrl, '/api/ai-proposals', {
     method: 'POST',
-    body: { itemId: ids.owner, proposal: { suggestion: '解除 70001 错误关联', scope: '仅该 PID', evidence: '任务原文', uncertainty: '低' } },
+    body: { taskId, proposal: { suggestion: '解除 70001 错误关联', scope: '仅该 PID', evidence: '任务原文', uncertainty: '低' } },
   });
   await page.goto(`${env.baseUrl}#/review`);
   const first = page.getByTestId('review-item').first();
@@ -83,7 +86,7 @@ test('473/496 空确认拒绝（UI）：缺主作者的确认 → 服务端 400 
 });
 
 test('473/496 真实参数提交（UI）：主作者+参与者确认 → resolved、归属建立', async ({ page }, testInfo) => {
-  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70006' } });
+  const d = await call(env.baseUrl, '/api/review/items', { method: 'POST', body: { kind: 'work_owner_pending', subjectKey: '70006', evidence: [{ type: 'source', sourceId: 'y:70006' }] } });
   if (d.status !== 200) throw new Error(`seed failed: ${JSON.stringify(d.body)}`);
   const other = env.identityRepo.createArtist({ status: 'confirmed' });
   await page.goto(`${env.baseUrl}#/review`);

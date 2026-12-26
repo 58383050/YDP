@@ -16,6 +16,9 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { Worker } from 'node:worker_threads';
+import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { once } from 'node:events';
 
 const KEY_SAFE_RE = /[^A-Za-z0-9._-]/g;
 
@@ -28,6 +31,10 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
   const dir = path.join(dataDir, 'cache', 'responses');
   fs.mkdirSync(dir, { recursive: true });
 
+  // @state-holder response-health — lazy disk inventory, kept current by this owner's writes and removals.
+  const health = new Map();
+  let inventory;
+
   function entryPath(key) {
     return path.join(dir, `${safeKey(key)}.json`);
   }
@@ -38,6 +45,7 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
     const tmp = `${entryPath(key)}.tmp-${process.pid}-${Math.random().toString(36).slice(2)}`;
     fs.writeFileSync(tmp, JSON.stringify(entry), 'utf8');
     fs.renameSync(tmp, entryPath(key));
+    health.set(entryPath(key), true);
     return entry.storedAt;
   }
 
@@ -60,14 +68,15 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
 
   // 三前置逐项回收（91 (2)）：managedUids＝托管 P 账号 uid 列表（组合根注入）；
   // inFlightKeys＝在途/恢复任务依赖的键集合（组合根注入函数，缺省空）。返回移除键列表。
-  function sweep({ managedUids = [], inFlightKeys = () => [] } = {}) {
-    const inFlight = new Set(inFlightKeys());
+  async function sweep({ managedUids = [], inFlightKeys = () => [] } = {}) {
     const managed = new Set(managedUids.map((uid) => safeKey(`pixiv-profile-all-${uid}`)));
     const removed = [];
-    for (const name of fs.readdirSync(dir)) {
+    for (const name of await fs.promises.readdir(dir)) {
       if (!name.endsWith('.json')) continue; // 临时文件等非条目一律不动
       const full = path.join(dir, name);
       const key = name.slice(0, -'.json'.length);
+      if (!managed.has(key)) continue;
+      await yieldTurn();
       let entry = null;
       try {
         entry = JSON.parse(fs.readFileSync(full, 'utf8'));
@@ -77,37 +86,62 @@ export function createCacheGovernor({ db, dataDir, now = () => Date.now() }) {
       // (a) 失效已证实：仅不可解析条目成为候选；一切可解析条目（无论多旧多大）全保。
       if (entry) continue;
       // (b) 无在途/恢复依赖。
-      if (inFlight.has(key)) continue;
-      // (c) 可重建且不引发全量重抓：仅托管账号的 profile/all 条目（经合法授权请求重建）；
-      //     未托管账号不可可靠重建——保留。
-      if (!managed.has(key)) continue;
+      if (new Set(inFlightKeys()).has(key)) continue;
       fs.unlinkSync(full);
+      health.delete(full);
       removed.push(key);
     }
-    return { removed, kept: fs.readdirSync(dir).filter((n) => n.endsWith('.json')).length };
+    return { removed, kept: (await fs.promises.readdir(dir)).filter((n) => n.endsWith('.json')).length };
   }
 
   // 数据库压缩（91 (3)）：VACUUM 原子执行；失败上抛由调用方记录，SQLite 自身保证无半态。
-  function compress() {
-    db.exec('VACUUM');
+  async function compress() {
+    const file = db.location();
+    if (!file) return;
+    const free = db.prepare('PRAGMA freelist_count').get().freelist_count;
+    if (!free) return;
+    // VACUUM takes the writer lock even on another thread. Bound the live
+    // data rewritten online to 4 MiB. Larger databases reuse their free pages.
+    const pages = db.prepare('PRAGMA page_count').get().page_count;
+    const bytes = db.prepare('PRAGMA page_size').get().page_size;
+    if ((pages - free) * bytes > 4 * 1024 * 1024) return;
+    const worker = new Worker(new URL('./cache-vacuum.js', import.meta.url), { workerData: file });
+    const [code] = await once(worker, 'exit');
+    if (code) throw new Error(`vacuum_exit_${code}`);
   }
 
   // 只读健康统计（B04 seq 263/134：S04 运行状态页缓存健康摘要的唯一取数出处）。
   // 不删除、不改写：entries＝可解析条目数，unreadable＝不可解析条目数（失效候选的证据计数）。
-  function stats() {
-    let entries = 0;
-    let unreadable = 0;
-    for (const name of fs.readdirSync(dir)) {
-      if (!name.endsWith('.json')) continue; // 临时文件等非条目不计
-      try {
-        const entry = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
-        if (entry?.kind == null || entry?.key == null) throw new Error('bad_entry');
-        entries += 1;
-      } catch {
-        unreadable += 1;
-      }
+  async function scan() {
+    const names = (await fs.promises.readdir(dir)).filter((name) => name.endsWith('.json'));
+    const BATCH = 16;
+    for (let i = 0; i < names.length; i += BATCH) {
+      await Promise.all(names.slice(i, i + BATCH).map(async (name) => {
+        const file = path.join(dir, name);
+        if (health.has(file)) return;
+        let readable;
+        try {
+          const entry = JSON.parse(await fs.promises.readFile(file, 'utf8'));
+          readable = entry?.kind != null && entry?.key != null;
+        } catch (error) {
+          if (error.code === 'ENOENT') return;
+          readable = false;
+        }
+        // An atomic write during this read has newer evidence.
+        if (!health.has(file)) health.set(file, readable);
+      }));
     }
-    return { entries, unreadable };
+  }
+
+  async function stats() {
+    inventory ??= scan().catch(error => {
+      inventory = null;
+      throw error;
+    });
+    await inventory;
+    let entries = 0;
+    for (const readable of health.values()) if (readable) entries++;
+    return { entries, unreadable: health.size - entries };
   }
 
   return { writeResponse, readResponse, sweep, compress, stats };

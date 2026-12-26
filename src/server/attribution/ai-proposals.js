@@ -13,28 +13,28 @@ export function createTask(attributionRepo, { itemId, taskText }) {
 
 // applyDecision 由组合根注入（review.js 的结论应用唯一路径）；publish 由组合根注入。
 export function createAiGate({ attributionRepo, applyDecision, publish }) {
-  const changed = () => publish({ kind: 'review', at: new Date().toISOString() });
+  const changed = (source = 'manual') => publish({ kind: 'review', at: new Date().toISOString(), source });
 
   // 491(1)：外部 AI 唯一写入面（端点 #6）。输出结构＝纠错建议/作用范围/证据/不确定性；
   // 仅持久化建议文本，不产生任何归属/绑定副作用。
-  function submit({ itemId, proposal, evidence = [] }) {
-    if (!Number.isInteger(itemId) || itemId <= 0) throw badRequest('invalid_id');
-    const item = attributionRepo.getItem(itemId);
-    if (!item) throw badRequest('item_not_found');
+  // F-13：建议按「具体任务标识」写回该任务行——任务原文保持建立时的事实，事项备注后续编辑
+  // 不会改写建议所针对的对象（同一审计链：任务原文＋建议＋证据＋人工确认结果）。
+  function submit({ taskId, proposal, evidence = [] }) {
+    if (!Number.isInteger(taskId) || taskId <= 0) throw badRequest('invalid_id');
+    // 输入形状先判：坏建议一律 400，与任务当下状态无关（不把输入错误报成状态冲突）。
     if (proposal === null || typeof proposal !== 'object' || Array.isArray(proposal)) {
       throw badRequest('empty_proposal');
     }
     if (typeof proposal.suggestion !== 'string' || proposal.suggestion.trim() === '') {
       throw badRequest('empty_proposal');
     }
-    const created = attributionRepo.addProposal({
-      itemId,
-      taskText: item.note,
-      proposal,
-      evidence,
-      status: 'proposed',
-    });
-    changed();
+    const task = attributionRepo.getProposal(taskId);
+    if (!task) throw badRequest('task_not_found');
+    // F-13：所属结论已撤销的任务只作历史，不再接受新建议（如实拒绝，不复活）。
+    if (task.withdrawn) throw conflict('task_withdrawn');
+    if (task.status !== 'pending_ai') throw conflict('task_not_pending');
+    const created = attributionRepo.attachProposal(taskId, { proposal, evidence, status: 'proposed' });
+    changed('background');
     return { proposal: created };
   }
 
@@ -44,6 +44,8 @@ export function createAiGate({ attributionRepo, applyDecision, publish }) {
     if (verdict !== 'approve' && verdict !== 'reject') throw badRequest('invalid_verdict');
     const proposal = attributionRepo.getProposal(proposalId);
     if (!proposal) throw badRequest('proposal_not_found');
+    // F-13：建立该任务的结论已撤销——历史行可回读，但不再具备当前建议资格（如实拒绝，不执行）。
+    if (proposal.withdrawn) throw conflict('task_withdrawn');
     if (proposal.status !== 'proposed') throw conflict('already_decided');
     if (verdict === 'reject') {
       attributionRepo.setProposalStatus(proposalId, 'rejected');

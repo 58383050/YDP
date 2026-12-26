@@ -39,7 +39,7 @@
         <div class="rg__actions">
           <button
             type="button"
-            class="rg__btn"
+            class="yd-action rg__btn"
             data-testid="recovery-submit"
             :disabled="!targetFile || submitting"
             @click="submitRestore"
@@ -180,15 +180,6 @@ export default {
   border: 1px solid var(--rg-border);
   border-radius: var(--rg-radius);
   background: transparent;
-}
-.rg__btn {
-  padding: 4px 12px;
-  font: inherit;
-  color: inherit;
-  border: 1px solid var(--rg-border);
-  border-radius: var(--rg-radius);
-  background: transparent;
-  cursor: pointer;
 }
 .rg__mono {
   font-family: monospace;

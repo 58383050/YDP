@@ -1,15 +1,14 @@
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import { createAdmission } from '../../../src/server/platform/works/admission.js';
 import { createSimilarityStores } from '../../../src/server/similarity/repository.js';
 import { createSimilarityRunner } from '../../../src/server/similarity/runner.js';
 import { orderWithClusters } from '../../../src/server/similarity/cluster.js';
-import { savedBackup } from './_backup-import.js';
+import { admitWork, savedBackup } from './_backup-import.js';
 import { migrated } from './_database.js';
 
-function backup(t, source, target) {
-  const saved = savedBackup(t, source, target);
+async function backup(t, source, target) {
+  const saved = await savedBackup(t, source, target);
   return {
     file: saved.file,
     async importFile() {
@@ -28,18 +27,17 @@ function addArtist(db) {
 
 for (const versionCount of [1, 2]) {
   test(`R2_REIMPORT_IDENTICAL_BACKUP preserves ${versionCount} keyless file-backed versions`, async t => {
-    const source = migrated(t);
-    const target = migrated(t);
+    const source = await migrated(t);
+    const target = await migrated(t);
     addArtist(source);
     // Force destination version IDs to differ from source IDs.
-    createAdmission(target).admitSourceRecord({ source: 'Y', sourcePid: '99' }, { now: 1 });
-    const { admitSourceRecord } = createAdmission(source);
+    admitWork(target, { source: 'Y', sourcePid: '99', now: 1 });
     for (let i = 1; i <= versionCount; i++) {
-      const { versionIds: [versionId] } = admitSourceRecord({ source: 'Y', sourcePid: '88' }, { now: 20 });
+      const { versionIds: [versionId] } = admitWork(source, { source: 'Y', sourcePid: '88', now: 20 });
       source.prepare('INSERT INTO local_file(artist_id, rel_path, version_id, owned) VALUES (1, ?, ?, 1)')
         .run(`artist/file-${i}.png`, versionId);
     }
-    const saved = backup(t, source, target);
+    const saved = await backup(t, source, target);
     assert.deepEqual((await saved.importFile()).work_version, { added: versionCount, merged: 0 });
     const files = () => target.prepare('SELECT rel_path, version_id FROM local_file ORDER BY rel_path').all();
     const first = files();
@@ -51,14 +49,14 @@ for (const versionCount of [1, 2]) {
 }
 
 test('R3_ACTIVE_CRAWL_BACKUP archives similarity without its transient crawl dependency', async t => {
-  const source = migrated(t);
-  const target = migrated(t);
+  const source = await migrated(t);
+  const target = await migrated(t);
   addArtist(source);
   source.exec(`INSERT INTO crawl_round(id,batch_id,kind,status,started_at)
       VALUES (1,'active','incremental','running',1);
     INSERT INTO similarity_round(artist_id,related_round_id,status,created_at)
       VALUES (1,1,'running',2);`);
-  const saved = backup(t, source, target);
+  const saved = await backup(t, source, target);
   await saved.importFile();
   const exported = new DatabaseSync(saved.file, { readOnly: true });
   try {
@@ -75,19 +73,18 @@ test('R3_ACTIVE_CRAWL_BACKUP archives similarity without its transient crawl dep
 
 for (const createdAt of [400, 100]) {
   test(`R3_DISTINCT_ROUNDS_COLLAPSE preserves independent rounds and deduplicates a repeat import (second timestamp ${createdAt})`, async t => {
-    const source = migrated(t);
-    const target = migrated(t);
+    const source = await migrated(t);
+    const target = await migrated(t);
     addArtist(source);
-    const { admitSourceRecord } = createAdmission(source);
-    const first = admitSourceRecord({ source: 'Y', sourcePid: '810' }, { now: 10 });
-    const second = admitSourceRecord({ source: 'Y', sourcePid: '820' }, { now: 20 });
+    const first = admitWork(source, { source: 'Y', sourcePid: '810', now: 10 });
+    const second = admitWork(source, { source: 'Y', sourcePid: '820', now: 20 });
     source.exec(`INSERT INTO crawl_round(id,batch_id,kind,status,started_at)
         VALUES (1,'active','incremental','running',300);
       INSERT INTO similarity_round(id,artist_id,related_round_id,status,created_at,completed_at)
         VALUES (1,1,NULL,'completed',100,200), (2,1,1,'running',${createdAt},NULL);
       INSERT INTO similarity_round_page(round_id,work_id)
         VALUES (1,${first.workId}), (2,${second.workId});`);
-    const saved = backup(t, source, target);
+    const saved = await backup(t, source, target);
     const readRounds = () => target.prepare(`SELECT r.id, r.related_round_id, r.created_at, r.status, s.source_pid
       FROM similarity_round r JOIN similarity_round_page p ON p.round_id = r.id
       JOIN work_source s ON s.work_id = p.work_id ORDER BY s.source_pid`).all();
@@ -103,19 +100,18 @@ for (const createdAt of [400, 100]) {
 }
 
 test('R4_REIMPORT_AFTER_PRODUCTION_RESUME keeps the completed round and expanded membership', async t => {
-  const source = migrated(t);
-  const target = migrated(t);
+  const source = await migrated(t);
+  const target = await migrated(t);
   addArtist(source);
-  const { admitSourceRecord } = createAdmission(source);
-  const first = admitSourceRecord({ source: 'Y', sourcePid: '810', resolution: '1000x1000' }, { now: 10 });
-  const second = admitSourceRecord({ source: 'Y', sourcePid: '820', resolution: '1000x1000' }, { now: 20 });
+  const first = admitWork(source, { source: 'Y', sourcePid: '810', resolution: '1000x1000', now: 10 });
+  const second = admitWork(source, { source: 'Y', sourcePid: '820', resolution: '1000x1000', now: 20 });
   source.exec(`INSERT INTO crawl_round(id,batch_id,kind,status,started_at)
       VALUES (1,'active','incremental','running',300);
     INSERT INTO similarity_round(id,artist_id,related_round_id,status,created_at,completed_at)
       VALUES (1,1,NULL,'completed',100,200), (2,1,1,'running',100,NULL);
     INSERT INTO similarity_round_page(round_id,work_id)
       VALUES (1,${first.workId}), (2,${second.workId});`);
-  const saved = backup(t, source, target);
+  const saved = await backup(t, source, target);
   assert.deepEqual((await saved.importFile()).similarity_round, { added: 2, merged: 0 });
   const stores = createSimilarityStores(target, { clock: () => 500 });
   const cards = target.prepare('SELECT work_id AS workId, NULL AS pageKey FROM work_source ORDER BY work_id').all();
@@ -151,14 +147,14 @@ test('R4_REIMPORT_AFTER_PRODUCTION_RESUME keeps the completed round and expanded
 });
 
 test('reimport retains the same similarity round and its closed crawl association', async t => {
-  const source = migrated(t);
-  const target = migrated(t);
+  const source = await migrated(t);
+  const target = await migrated(t);
   addArtist(source);
   source.exec(`INSERT INTO crawl_round(id,batch_id,kind,status,started_at,ended_at)
       VALUES (1,'closed-empty','incremental','closed',1,2);
     INSERT INTO similarity_round(artist_id,related_round_id,status,created_at)
       VALUES (1,1,'completed',2);`);
-  const saved = backup(t, source, target);
+  const saved = await backup(t, source, target);
   assert.deepEqual((await saved.importFile()).similarity_round, { added: 1, merged: 0 });
   assert.deepEqual((await saved.importFile()).similarity_round, { added: 0, merged: 1 });
   assert.deepEqual(target.prepare(`SELECT c.batch_id FROM similarity_round s
@@ -167,12 +163,11 @@ test('reimport retains the same similarity round and its closed crawl associatio
 
 for (const crawlStatus of ['running', 'closed']) {
   test(`R5_OLD_CLUSTERS_ENTER_COMPLETED_ROUND keeps the final order (${crawlStatus} crawl)`, async t => {
-    const source = migrated(t);
-    const target = migrated(t);
+    const source = await migrated(t);
+    const target = await migrated(t);
     addArtist(source);
-    const { admitSourceRecord } = createAdmission(source);
     const cards = [810, 820, 830, 840, 850].map(pid => ({
-      workId: admitSourceRecord({ source: 'Y', sourcePid: String(pid), resolution: '1000x1000' }, { now: pid }).workId,
+      workId: admitWork(source, { source: 'Y', sourcePid: String(pid), resolution: '1000x1000', now: pid }).workId,
       pageKey: null,
     }));
     source.exec(`INSERT INTO crawl_round(id,batch_id,kind,status,started_at)
@@ -197,7 +192,7 @@ for (const crawlStatus of ['running', 'closed']) {
     assert.deepEqual(clusterMembers(sourceStore, roundId), [[1, 2], [3, 4]]);
     if (crawlStatus === 'closed') source.exec("UPDATE crawl_round SET status = 'closed', ended_at = 300");
 
-    const saved = backup(t, source, target);
+    const saved = await backup(t, source, target);
     const targetStore = createSimilarityStores(target, { clock: () => 400 });
     assert.deepEqual((await saved.importFile()).similarity_cluster, { added: 2, merged: 0 });
     assert.deepEqual((await saved.importFile()).similarity_cluster, { added: 0, merged: 2 });

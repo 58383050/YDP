@@ -28,35 +28,35 @@ async function openPreview(page, workId = ids.workIds[0]) {
   await expect(page.getByTestId('preview-dialog')).toBeVisible();
 }
 
-async function indexText(page) {
-  return (await page.getByTestId('preview-index').textContent()).trim();
+async function postIdText(page) {
+  return (await page.getByTestId('preview-post-id').textContent()).trim();
 }
 
 test('692 上一张/下一张严格按当前瀑布流顺序：首尾停住，不循环', async ({ page }) => {
   await openHome(page);
   const total = ids.workIds.length;
   await openPreview(page, ids.workIds[0]);
-  expect(await indexText(page)).toBe(`1 / ${total}`);
+  expect(await postIdText(page)).toBe('Y 100');
   await page.waitForTimeout(550); // 键通道前导门
 
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 101');
 
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowLeft');
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
 
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowLeft'); // 首张再向前：停住
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
 
   // 直达末张再向后：停住
   await page.getByTestId('preview-close').click();
   await openPreview(page, ids.workIds[total - 1]);
-  expect(await indexText(page)).toBe(`${total} / ${total}`);
+  expect(await postIdText(page)).toBe(`Y ${99 + total}`);
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`${total} / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText(`Y ${99 + total}`);
 });
 test('698 固定别名 a/A/d/D 与可改键并存；未登记键不动作', async ({ page }) => {
   await openHome(page);
@@ -64,17 +64,17 @@ test('698 固定别名 a/A/d/D 与可改键并存；未登记键不动作', asyn
 
   await page.waitForTimeout(550);
   await page.keyboard.press('d'); // 固定别名：下一个
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 101');
 
   await page.waitForTimeout(550);
   await page.keyboard.press('a'); // 固定别名：上一个
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
 
   // 原件负向清单：f/F 收藏不实现；q 等未登记键不动作（不新增按键）
   for (const key of ['f', 'F', 'q']) {
     await page.waitForTimeout(550);
     await page.keyboard.press(key);
-    await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${ids.workIds.length}`);
+    await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
   }
 
   // Escape 关闭（preview.close 默认绑定）
@@ -86,7 +86,7 @@ test('698 键/轮各持 500 ms 前导门：窗口内连按只走一步', async (
   await openPreview(page, ids.workIds[0]);
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight'); // 同一 500 ms 窗口内：被门挡下
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 101');
 });
 test('698/701 放大态（非 FitToPage）不换图；退出放大归零角度', async ({ page }) => {
   await openHome(page);
@@ -100,9 +100,9 @@ test('698/701 放大态（非 FitToPage）不换图；退出放大归零角度',
 
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowRight'); // 放大非 FitToPage：不换图
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
   await page.mouse.wheel(0, 300); // 滚轮通道同样被守卫拦下
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
 
   await page.getByTestId('preview-zoom-out').click();
   await expect(page.getByTestId('preview-canvas')).toHaveClass(/img_scale_normal/);
@@ -110,7 +110,7 @@ test('698/701 放大态（非 FitToPage）不换图；退出放大归零角度',
 
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowRight'); // 退出放大后恢复导航
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${ids.workIds.length}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 101');
 });
 test('701 四档缩放按原件 scaleImgStyleMap 取值', async ({ page }) => {
   await openHome(page);
@@ -129,6 +129,7 @@ test('701 四档缩放按原件 scaleImgStyleMap 取值', async ({ page }) => {
     mh: '100vh',
   });
 
+  await page.getByTestId('preview-zoom-out').click();
   await page.getByTestId('preview-scale-Original').click();
   expect(await img.evaluate((el) => ({ w: el.style.width, h: el.style.height, mw: el.style.maxWidth }))).toEqual({
     w: '',
@@ -142,7 +143,6 @@ test('701 四档缩放按原件 scaleImgStyleMap 取值', async ({ page }) => {
 test('701-a FitToPage 放大态切图不改缩放态：键/轮仍可继续导航', async ({ page }) => {
   await openHome(page);
   await openPreview(page, ids.workIds[0]);
-  const total = ids.workIds.length;
   const img = page.getByTestId('preview-image');
   await expect(img).toBeVisible();
 
@@ -151,21 +151,20 @@ test('701-a FitToPage 放大态切图不改缩放态：键/轮仍可继续导航
 
   await page.waitForTimeout(550); // 键通道前导门
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`2 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 101');
   // 切图后仍是 FitToPage 放大态（档位未被重置为 Original，放大也未退出）
   await expect(page.getByTestId('preview-scale-FitToPage')).toHaveClass(/pt_btn--active/);
   await expect(page.getByTestId('preview-canvas')).toHaveClass(/img_scale_scroll/);
 
   // 滚轮通道（独立前导门）同样放行
   await page.mouse.wheel(0, 300);
-  await expect(page.getByTestId('preview-index')).toHaveText(`3 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 102');
 });
 // S-01（整改 r2）：请求生命周期闭合——切图后旧请求的迟到失败不得污染当前图；
 // 关闭销毁后迟到的成功不得新建无人 revoke 的 blob URL。706 的服务端继续获取不受影响（不 abort）。
 test('701-b 退出放大归零位移与角度；Original 放大态仍禁止换图', async ({ page }) => {
   await openHome(page);
   await openPreview(page, ids.workIds[0]);
-  const total = ids.workIds.length;
   const img = page.getByTestId('preview-image');
   await expect(img).toBeVisible();
 
@@ -197,7 +196,7 @@ test('701-b 退出放大归零位移与角度；Original 放大态仍禁止换�
   await page.getByTestId('preview-scale-Original').click();
   await page.waitForTimeout(550);
   await page.keyboard.press('ArrowRight');
-  await expect(page.getByTestId('preview-index')).toHaveText(`1 / ${total}`);
+  await expect(page.getByTestId('preview-post-id')).toHaveText('Y 100');
 });
 // S-01（整改 r3）：资格按「请求代号」而非「card 身份」——A→B→A 回到同一张卡不是同一代请求，
 // 旧代的迟到失败／成功都不得提交（不改提示、不替换当前图、不新建未回收 URL）。
@@ -208,23 +207,22 @@ for (const [key, label] of [
   test(`698 ${label}，静默 500 ms 后恢复导航`, async ({ page }) => {
     await openHome(page);
     await openPreview(page, ids.workIds[0]);
-    const total = ids.workIds.length;
-    const index = page.getByTestId('preview-index');
+    const postId = page.getByTestId('preview-post-id');
     const now = new Date();
     await page.clock.install({ time: now });
     await page.clock.pauseAt(new Date(now.getTime() + 1000));
     try {
       await page.keyboard.press('ArrowRight');
-      await expect(index).toHaveText(`2 / ${total}`);
+      await expect(postId).toHaveText('Y 101');
       await page.clock.runFor(400);
       await page.keyboard.press(key);
       await page.clock.runFor(200);
       await page.keyboard.press('ArrowRight');
-      await expect(index).toHaveText(`2 / ${total}`);
+      await expect(postId).toHaveText('Y 101');
 
       await page.clock.runFor(500);
       await page.keyboard.press('ArrowRight');
-      await expect(index).toHaveText(`3 / ${total}`);
+      await expect(postId).toHaveText('Y 102');
     } finally {
       await page.clock.resume();
     }

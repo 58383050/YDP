@@ -156,7 +156,7 @@ export default {
 .settings-extension .extension-warning { padding: 8px; }
 .settings-extension .extension-warning button { margin-inline-end: 8px; }
 .settings-extension .extension-button {
-  min-height: 32px;
+  min-height: 36px;
   padding: 6px 10px;
   border-radius: 10px;
   background-color: #c2e7ff;

@@ -64,6 +64,7 @@ test('B08-1103 原审核卡提供拒绝并提交原裁决端点', async () => {
   let submit;
   const options = loadSfc('review/ReviewItem.vue', {
     EvidencePanel: {},
+    NoteEditor: {},
     kindBadgeClass: model.badgeClass,
     paramGroupOf: model.paramGroupOf,
     statusLabelOf: model.statusLabelOf,

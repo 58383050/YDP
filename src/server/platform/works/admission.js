@@ -1,10 +1,7 @@
 // 作品候选准入、work 身份创建、去重与跨源两级（work／页）归同的唯一权威
 // （GM-012 seq 594 准入/去重面、GM-087 seq 602、GM-086 seq 601 载体；方案卷一 §2.2(b)）。
 //
-// 归同判据（准入函数 admitSourceRecord 事内判定顺序，返回枚举五值，无模糊分支）：
-//   (0) 同 (source, source_pid) 再发现 → 内容不变 'revisited'／变则新版本行 'versioned'，不进跨源步。
-//   (1) work 级：①content_key（Y/D 原生 md5）与他源行相等，或 ②Y/D 原生 source 指回 P
-//       （illust_id＝P 记录 source_pid）→ 入该 work；无 → 新建独立 work＝'independent'，不猜（D015）。
+//   (1) 作品按明确的 Pixiv 身份或跨源内容命中。P、Y、D 任一来源均可先到。
 //   (2) 页级（P 多页源定权威页号，GM-028 seq 711 每页独立单位）：
 //       a. 原生 source 为 pximg img-original/…/<pid>_p<N> 形态（冻结原件 L6368—6374：artworks 转写仅展示层）
 //          → page_key=p<N>、basis=pximg_p_url → 'merged_page'；
@@ -18,23 +15,19 @@
 // 画师归属，本批 work.id 做作品聚合，两键并存互不引用改写。
 
 import { withTransaction } from '../../db.js';
-import { sourceWorkOf } from '../source-url.js';
+import { firstPartySources } from '../firstparty.js';
+import { pixivBacklinkOf, firstPartyBacklinkOf } from './pixiv-backlink.js';
+import { createBacklinkIndex } from './backlink-index.js';
 import { createVersions, latestVersionRows, versionFacts } from './versions.js';
 import { createAvailability } from './availability.js';
 
-// Y/D 原生 source 指回 Pixiv 作品（work 级依据 ②）：作品页/旧式 member_illust/旧图片域名/
-// CDN 带哈希/缩略图与尺寸变体统一由 source-url.js 按 URL 结构解析（R-10 / R-10 补充）。
-// 只有可信全路径（lead=false）是归同证据；/i/<PID> 短链与裸文件名只是待核线索（F-03），
-// 工程内没有允许出网的短链解析入口，线索不参与归同——短链记录始终为独立 work。
-function pixivBacklinkOf(record) {
-  const work = sourceWorkOf(record.originUrl);
-  if (work === null || work.lead === true) return null;
-  return work.source === 'P' ? work : null;
-}
+const FIRST_PARTY_SET = new Set(firstPartySources);
 
 export function createAdmission(db) {
   const versions = createVersions(db);
   const availability = createAvailability(db);
+  const updateFamily = db.prepare(`UPDATE work_source SET parent_id = ?, has_children = ?, image_count = ? WHERE id = ?`);
+  const links = createBacklinkIndex(db);
 
   // R-05 第 6 点／R-06 第 5 步：正常抓取再次完整识别同一来源行（revisited／versioned）即恢复可用。
   // 写侧仍只经 availability.markRecovered，不在本文件直接改 work_source.status。
@@ -42,13 +35,63 @@ export function createAdmission(db) {
     if (row?.status !== 'available') availability.markRecovered(row.id);
   }
 
-  function insertWorkSource({ workId, source, sourcePid, originUrl, postedAt, now }) {
-    const result = db
-      .prepare(
-        'INSERT INTO work_source (work_id, source, source_pid, status, origin_url, posted_at) VALUES (?, ?, ?, ?, ?, ?)',
-      )
-      .run(workId, source, sourcePid, 'available', originUrl ?? null, postedAt ?? null);
-    return result.lastInsertRowid;
+  function findFirstPartyPostRows(source, postId) {
+    return db
+      .prepare('SELECT work_id, source_pid, image_count FROM work_source WHERE source = ? AND source_pid >= ? AND source_pid < ?')
+      .all(source, `${postId}!0`, `${postId}!:`);
+  }
+
+  function hasSourceInWork(workId, source) {
+    return db
+      .prepare('SELECT 1 FROM work_source WHERE work_id = ? AND source = ? LIMIT 1')
+      .get(workId, source) != null;
+  }
+
+  function matchLinkedWork(record, pid, fpLink) {
+    if (pid) {
+      const hit = findWorkSource('P', pid) ?? links.lookup(pid);
+      return hit ? { work_id: hit.work_id, pageMatched: false } : null;
+    }
+    if (fpLink) {
+      if (fpLink.exactPid != null) {
+        const hit = findWorkSource(fpLink.source, fpLink.exactPid) ?? links.lookupOrigin(fpLink.exactKey);
+        return hit ? { work_id: hit.work_id, pageMatched: true } : null;
+      }
+      const fpRows = findFirstPartyPostRows(fpLink.source, fpLink.sourcePid);
+      if (fpRows.length === 1 && (fpRows[0].image_count == null || fpRows[0].image_count === 1)) {
+        return { work_id: fpRows[0].work_id, pageMatched: true };
+      }
+      return null;
+    }
+    if (FIRST_PARTY_SET.has(record.source) && record.sourcePid.includes('!')) {
+      const exact = links.lookupOrigin(`${record.source}:${record.sourcePid}`);
+      if (exact && !hasSourceInWork(exact.work_id, record.source)) {
+        return { work_id: exact.work_id, pageMatched: true };
+      }
+      if (record.imageCount === 1) {
+        const postId = record.sourcePid.split('!')[0];
+        const single = links.lookupOrigin(`${record.source}:${postId}`);
+        if (single && !hasSourceInWork(single.work_id, record.source)) {
+          return { work_id: single.work_id, pageMatched: true };
+        }
+      }
+    }
+    return null;
+  }
+
+  function register(record, pid, fpLink, now) {
+    const { source, sourcePid, originUrl, postedAt, contentKey } = record;
+    const linked = matchLinkedWork(record, pid, fpLink);
+    const match = linked ?? findWorkByContentKey(contentKey, source);
+    const workId = match?.work_id ?? db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
+    const workSourceId = db.prepare(`INSERT INTO work_source
+      (work_id, source, source_pid, status, origin_url, posted_at)
+      VALUES (?, ?, ?, 'available', ?, ?)`).run(
+      workId, source, sourcePid, originUrl ?? null, postedAt ?? null,
+    ).lastInsertRowid;
+    if (pid && source !== 'P') links.remember(pid, workId);
+    if (fpLink) links.rememberOrigin(fpLink.exactKey ?? fpLink.postKey, workId);
+    return { workId, workSourceId, independent: !match, pageMatched: linked?.pageMatched === true };
   }
 
   function findWorkSource(source, sourcePid) {
@@ -68,35 +111,22 @@ export function createAdmission(db) {
       .get(contentKey, excludeSource);
   }
 
-  // (1)② Y/D 原生 source 指回 P：illust_id 与某 P work_source.source_pid 相等。
-  function findWorkByPixivBacklink(record) {
-    const illustId = pixivBacklinkOf(record)?.sourcePid ?? null;
-    if (!illustId) return null;
-    return db
-      .prepare('SELECT work_id FROM work_source WHERE source = ? AND source_pid = ? ORDER BY id LIMIT 1')
-      .get('P', illustId);
+  function pageFacts(workId, record, page) {
+    if (page) return { pageKey: page, pageBasis: 'pximg_p_url' };
+    if (record.contentKey) {
+      const match = db.prepare(`SELECT page_key FROM work_version WHERE work_id = ? AND content_key = ?
+        AND source != ? ORDER BY page_key IS NULL, id LIMIT 1`).get(workId, record.contentKey, record.source);
+      if (match) return { pageKey: match.page_key, pageBasis: 'md5_equal' };
+    }
+    return { pageKey: null, pageBasis: null };
   }
 
-  // (2)b 页级 md5 对碰：在该 work 内找 content_key 相等的行（取其页号；行自身页号可能为 NULL）。
-  function findSamePageRowByContentKey(workId, contentKey, excludeSource) {
-    if (!contentKey) return null;
-    return db
-      .prepare(
-        `SELECT * FROM work_version
-          WHERE work_id = ? AND content_key = ? AND source != ? ORDER BY id LIMIT 1`,
-      )
-      .get(workId, contentKey, excludeSource);
+  function resolvePending(workId, contentKey, pageKey) {
+    if (!contentKey || !pageKey) return;
+    db.prepare(`UPDATE work_version SET page_key = ?, page_basis = 'md5_equal'
+      WHERE work_id = ? AND content_key = ? AND page_key IS NULL`).run(pageKey, workId, contentKey);
   }
 
-  // 准入单一入口（594 (1)：补扫与增量共用本判定，无第二套）。
-  // record：来源响应自带字段——{ source, sourcePid, contentKey?, resolution?, sourceWorkId?,
-  //          originUrl?, pages?: [{ contentKey?, resolution? }], pagesPending? }
-  //          （pages 仅 P 多页源；originUrl 是来源原串，也是唯一的归同解析输入；
-  //          pagesPending（r6 R3-B03）＝页取数失败待定，与「取到 0 页」（pages=[]）严格区分）。
-  // 返回 { result, workId, workSourceId, versionIds }；result ∈ 五值枚举。
-  // unchanged 必须由实际取得的版本事实证明（602；二审 r4 D6、r5 B5）：content_key 与/或
-  // resolution 逐项比对；记录未提供任何区分事实（两者皆 null）时不得证明「未变化」，
-  // contentKey == null 不自动成立 unchanged——按新版本处理（旧行不吞并、不改）。
   const provenByFacts = (row, facts) => {
     if (facts.contentKey != null && row?.contentKey !== facts.contentKey) return false;
     if (facts.resolution != null && row?.resolution !== facts.resolution) return false;
@@ -118,28 +148,35 @@ export function createAdmission(db) {
         db.prepare('UPDATE work_source SET posted_at = ? WHERE id = ?').run(record.postedAt, existing.id);
       }
 
-      // 页事实待定（r6 R3-B03）：取页失败的记录不参与版本比较、不插版本行、不计 versioned——
-      // 「没取到」不是「取到 0 页」，更不是「内容变化」。既有登记事实（work 在册）保留。
+      const link = record.source !== 'P' ? pixivBacklinkOf(record) : null;
+      const fpLink = !link && record.source !== 'P' ? firstPartyBacklinkOf(record) : null;
+      const pid = record.source === 'P' ? record.sourcePid : link?.sourcePid ?? null;
+      const entry = existing ? { workId: existing.work_id, workSourceId: existing.id, pageMatched: false } : register(record, pid, fpLink, now);
+      const { workId, workSourceId } = entry;
+      const { parent_id: oldParent = null, has_children: oldChildren = null, image_count: oldCount = null } = existing ?? {};
+      const { parentId: parent = oldParent, imageCount: count = oldCount } = record;
+      const children = record.hasChildren === undefined ? oldChildren : Number(record.hasChildren);
+      if (parent !== oldParent || children !== oldChildren || count !== oldCount) {
+        updateFamily.run(parent, children, count, workSourceId);
+      }
       if (record.pagesPending) {
-        if (existing) {
-          return { result: 'work_linked_page_pending', workId: existing.work_id, workSourceId: existing.id, versionIds: [] };
-        }
-        // 新发现：work 级事实为真（目录在册）→ 建 work 与 work_source 行；页事实待定 → 无版本行，
-        // 待后续成功取页经再发现路径补齐（同一准入职责内，无去重旁路）。
-        const pendingWorkId = db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
-        const pendingSourceId = insertWorkSource({
-          workId: pendingWorkId,
-          source: record.source,
-          sourcePid: record.sourcePid,
-          originUrl: record.originUrl,
-          postedAt: record.postedAt,
-          now,
-        });
-        return { result: 'work_linked_page_pending', workId: pendingWorkId, workSourceId: pendingSourceId, versionIds: [] };
+        return { result: 'work_linked_page_pending', workId, workSourceId, versionIds: [] };
       }
 
-      // (0) 同 (source, source_pid) 再发现：602 路径，不进跨源步。
+      const facts = pageFacts(workId, record, link?.page);
       if (existing) {
+        if (link && existing.origin_url !== record.originUrl) {
+          const priorLink = pixivBacklinkOf({ originUrl: existing.origin_url });
+          if (!priorLink || (priorLink.sourcePid === pid && !priorLink.page && link.page)) {
+            db.prepare('UPDATE work_source SET origin_url = ? WHERE id = ?').run(record.originUrl, existing.id);
+            links.remember(pid, workId);
+          }
+        }
+        if (link?.page) {
+          db.prepare(`UPDATE work_version SET page_key = ?, page_basis = 'pximg_p_url'
+            WHERE source = ? AND source_pid = ? AND page_key IS NULL`).run(link.page, record.source, record.sourcePid);
+          resolvePending(workId, record.contentKey, link.page);
+        }
         const prior = versions.listBySource(record.source, record.sourcePid);
         // 多页源（二审 r5 B5）：按「对应页的版本事实」比较。页集合规模一致且每页都被其
         // 对应行的实际事实证明未变，才是「未变化」；任一页有实际差异 → 整条按 602 新版本处理。
@@ -154,7 +191,7 @@ export function createAdmission(db) {
         // 旧 PID 新内容（602）：同一 work 下新版本行，各自保留分辨率与来源关联，不吞并、不改旧行。
         // r6 R3-B03：versioned ⟺ 实际新增了版本事实（versionIds 非空）——零插行不得虚报 versioned
         //（如提交页均为已证未变页），此时按再发现未变化处理（不触旧行）。
-        const versionIds = insertVersionRows(existing.work_id, existing.id, record, now, prior);
+        const versionIds = insertVersionRows(workId, record, now, prior, facts);
         if (versionIds.length === 0) {
           recoverIfNeeded(existing);
           return { result: 'revisited', workId: existing.work_id, workSourceId: existing.id };
@@ -163,67 +200,10 @@ export function createAdmission(db) {
         return { result: 'versioned', workId: existing.work_id, workSourceId: existing.id, versionIds };
       }
 
-      // (1) work 级：①md5 对碰 ②P 反向指认。
-      let workId = findWorkByContentKey(record.contentKey, record.source)?.work_id ?? null;
-      if (workId == null && (record.source === 'Y' || record.source === 'D')) {
-        workId = findWorkByPixivBacklink(record)?.work_id ?? null;
-      }
-
-      if (workId == null) {
-        // 无 work 级证据：新建独立 work，不猜（D015）。work 行与首个 work_source 同事务创建。
-        workId = db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid;
-        const workSourceId = insertWorkSource({
-          workId,
-          source: record.source,
-          sourcePid: record.sourcePid,
-          originUrl: record.originUrl,
-          postedAt: record.postedAt,
-          now,
-        });
-        const versionIds = insertVersionRows(workId, workSourceId, record, now, []);
-        return { result: 'independent', workId, workSourceId, versionIds };
-      }
-
-      // (2) 页级（仅对入已有 work 的行；P 多页源在新建分支已逐页建行）。
-      const workSourceId = insertWorkSource({
-        workId,
-        source: record.source,
-        sourcePid: record.sourcePid,
-        originUrl: record.originUrl,
-        postedAt: record.postedAt,
-        now,
-      });
-      let pageKey = null;
-      let pageBasis = null;
-      if (record.source === 'Y' || record.source === 'D') {
-        // a. pximg <pid>_p<N> 页形态 → 权威页号（P 多页源定页号，GM-028 seq 711）。
-        const px = pixivBacklinkOf(record);
-        if (px?.page) {
-          pageKey = px.page;
-          pageBasis = 'pximg_p_url';
-        } else {
-          // b. content_key 与他源行相等 → 同页（md5_equal），页号取对碰行。
-          const same = findSamePageRowByContentKey(workId, record.contentKey, record.source);
-          if (same) {
-            pageKey = same.page_key;
-            pageBasis = 'md5_equal';
-          }
-          // c. 皆无 → page_key=NULL，不并入不猜（待定行仍入 work——(1) 已核 work 级事实）。
-        }
-      }
-      const versionId = versions.insertVersion({
-        workId,
-        source: record.source,
-        sourcePid: record.sourcePid,
-        resolution: record.resolution,
-        contentKey: record.contentKey,
-        sourceWorkId: record.sourceWorkId,
-        pageKey,
-        pageBasis,
-        now,
-      });
-      const result = pageBasis == null ? 'work_linked_page_pending' : 'merged_page';
-      return { result, workId, workSourceId, versionIds: [versionId] };
+      const versionIds = insertVersionRows(workId, record, now, [], facts);
+      const pending = record.source !== 'P' && !facts.pageBasis && !entry.pageMatched;
+      const result = entry.independent ? 'independent' : pending ? 'work_linked_page_pending' : 'merged_page';
+      return { result, workId, workSourceId, versionIds };
     });
   }
 
@@ -231,8 +211,9 @@ export function createAdmission(db) {
   // r5 B5：再发现（602）路径只对「有新版本事实的页」插行——对应页最新行与本次事实一致
   // （provenByFacts 成立）的页不重现（GM-028 seq 711 每页独立单位；同版本重复入库即本阻断）。
   // 新建路径（independent）prior 为空 → 全部页均无对应行 → 逐页全建，语义不变。
-  function insertVersionRows(workId, workSourceId, record, now, prior = []) {
+  function insertVersionRows(workId, record, now, prior, facts) {
     if (record.source === 'P' && record.pages) {
+      for (const [index, page] of record.pages.entries()) resolvePending(workId, page.contentKey, `p${index}`);
       return record.pages
         .map((page, index) => ({ page, index, latest: latestPageRow(prior, index) }))
         .filter(({ page, latest }) => latest == null || !provenByFacts(latest, page))
@@ -250,6 +231,7 @@ export function createAdmission(db) {
           }),
         );
     }
+    resolvePending(workId, record.contentKey, facts.pageKey);
     return [
       versions.insertVersion({
         workId,
@@ -258,8 +240,7 @@ export function createAdmission(db) {
         resolution: record.resolution,
         contentKey: record.contentKey,
         sourceWorkId: record.sourceWorkId,
-        pageKey: null,
-        pageBasis: null,
+        ...facts,
         now,
       }),
     ];

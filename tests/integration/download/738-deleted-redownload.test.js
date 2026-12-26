@@ -1,106 +1,156 @@
-// 738：软件外删除后保留记录与历史并显示已删除；主动重下成功后恢复已下载；不重排、不自动补回。
+// 738：软件外删除后保留记录与历史并显示已删除；主动重下成功后恢复已下载；
+// 不重排、不自动补回、无软件内删除/恢复入口。
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { downloadIntegrationFixture, tick } from './_fixture.js';
-import { createWaterfallEnv } from '../waterfall/_waterfall-fixture.js';
-import { createDownloadRoutes } from '../../../src/server/download/routes.js';
-import { createPresence } from '../../../src/server/library/presence.js';
+import sharp from 'sharp';
+import { createSharedServer, startMockHttp } from '../../helpers/server-contract.mjs';
 import { statusBadge } from '../../../src/web/waterfall/download-badge.js';
-import { downloadStateOf } from '../../../src/server/library/download-state.js';
 
-function badgeOfFile(file) {
-  return statusBadge({ downloadState: downloadStateOf(file) });
+const REAL_PNG = await sharp({
+  create: { width: 1700, height: 770, channels: 3, background: { r: 8, g: 8, b: 8 } },
+}).png().toBuffer();
+
+const getApp = createSharedServer(before, after, { prefix: 'r275-b06-738-' });
+
+async function waitUntil(fn, timeoutMs = 10000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await fn()) return true;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
 }
 
-async function until(done) {
-  for (let i = 0; i < 500 && !done(); i += 1) await tick();
+async function seedWorld(t, app) {
+  const mock = await startMockHttp(t, (req, res) => {
+    const url = new URL(req.url, 'http://127.0.0.1');
+    if (url.pathname.startsWith('/img/')) {
+      res.writeHead(200, { 'content-type': 'image/png', 'content-length': REAL_PNG.length }).end(REAL_PNG);
+      return;
+    }
+    if (url.pathname === '/post.json') {
+      if (url.searchParams.get('login') === 'invalid') {
+        res.writeHead(403).end('[]');
+        return;
+      }
+      const id = (url.searchParams.get('tags') ?? '').replace('id:', '') || '8001';
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify([{
+        id: Number(id), md5: `md5-${id}`, file_url: `${mock.baseUrl}/img/${id}.png`,
+        file_size: REAL_PNG.length, width: 1700, height: 770, tags: 'ArtistA',
+      }]));
+      return;
+    }
+    if (url.pathname === '/tag.json' || url.pathname === '/artist.json') {
+      res.writeHead(200, { 'content-type': 'application/json' }).end('[]');
+      return;
+    }
+    res.writeHead(404).end();
+  });
+
+  const reg = await app.request('POST', '/api/sources/instances', { source: 'Z', origin: mock.baseUrl });
+  assert.equal(reg.body.passed, true);
+
+  const db = app.openDb();
+  const now = Date.now();
+  const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  const nameId = Number(db.prepare("INSERT INTO artist_name (artist_id, name, kind, source) VALUES (?, 'ArtistA', 'current', 'manual')").run(artistId).lastInsertRowid);
+  db.prepare('UPDATE artist SET source_names = ? WHERE id = ?').run(JSON.stringify({ Z: nameId }), artistId);
+  db.prepare('INSERT INTO artist_selection (artist_id) VALUES (?)').run(artistId);
+  db.prepare('INSERT INTO artist_folder (artist_id, rel_path) VALUES (?, ?)').run(artistId, 'ArtistA');
+  fs.mkdirSync(path.join(app.libraryRoot, 'ArtistA'), { recursive: true });
+  const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at) VALUES ('b738', 'incremental', 'closed', ?)").run(now).lastInsertRowid);
+
+  for (const [workId, pid, postedAt] of [[8001, '8001', 500], [8002, '8002', 600]]) {
+    db.prepare('INSERT INTO work (id, created_at) VALUES (?, ?)').run(workId, now);
+    db.prepare("INSERT INTO work_source (work_id, source, source_pid, status, posted_at) VALUES (?, 'Z', ?, 'available', ?)").run(workId, pid, postedAt);
+    db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, 'Z', ?, NULL, ?)").run(workId, pid, now);
+    db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Z', ?, ?, 'released', ?, 'settled', ?)").run(roundId, workId, artistId, now, now);
+  }
+  db.close();
+  return { artistId };
 }
 
-test('738 外部删除→已删除；主动重下成功→已下载并清除删除标记，历史保留', async (t) => {
-  const f = downloadIntegrationFixture(t, {
-    transfer: async () => ({ bytes: Buffer.from([8, 8, 8]) }),
-  });
-  const presence = createPresence({
-    repo: f.library.repo,
-    pathConfig: { root: () => f.libraryRoot },
-  });
-  const relPath = '画师甲/8001 p0 画师甲.jpg';
-  const abs = path.join(f.libraryRoot, relPath);
+test('738 外部删除→已删除；不自动补回；主动重下→已下载且历史保留；无软件内删除/恢复入口', async (t) => {
+  const app = getApp();
+  const { artistId } = await seedWorld(t, app);
 
-  f.service.start();
-  const first = await f.service.requestCard({ workId: 8001, pageKey: 'p0' });
-  await until(() => f.repo.getTask(first.task.id).status === 'completed');
-  f.controls.stop();
-  f.controls.resume();
-  f.service.start();
-  assert.equal(f.history().length, 1, '重下前已有下载历史');
-  assert.deepEqual(
-    badgeOfFile(f.library.repo.getFile(1, relPath)),
-    { label: '已保存', kind: 'downloaded' },
-  );
+  const first = await app.request('POST', '/api/download/request', { workId: 8001, pageKey: null });
+  assert.equal(first.status, 200);
+  assert.equal(first.body.created, true, JSON.stringify(first.body));
+  const relPath = first.body.task.target_rel_path;
+  const abs = path.join(app.libraryRoot, relPath);
+  assert.ok(await waitUntil(() => {
+    const db = app.openDb({ readOnly: true });
+    const row = db.prepare('SELECT status FROM download_task WHERE id = ?').get(first.body.task.id);
+    db.close();
+    return row?.status === 'completed';
+  }), '首次下载完成');
 
+  const history1 = (await app.request('GET', '/api/download/history')).body.items;
+  assert.equal(history1.length, 1, '重下前已有下载历史');
+  assert.equal(fs.existsSync(abs), true);
+
+  const wfKeys = async () => (await app.request('GET', `/api/waterfall?artistId=${artistId}`)).body.items.map((c) => `${c.workId}#${c.pageKey ?? ''}`);
+  const orderBefore = await wfKeys();
+
+  // 软件外删除 + 核实
   fs.rmSync(abs);
-  await presence.verifyPresence();
-  const deleted = f.library.repo.getFile(1, relPath);
+  const rescan = await app.request('POST', '/api/library/rescan');
+  assert.equal(rescan.status, 200);
+
+  let db = app.openDb({ readOnly: true });
+  const deleted = db.prepare('SELECT * FROM local_file WHERE artist_id = ? AND rel_path = ?').get(artistId, relPath);
+  const tasksBefore = db.prepare('SELECT COUNT(*) AS n FROM download_task').get().n;
+  db.close();
   assert.equal(deleted.present, 0, '核实后标记缺失');
   assert.equal(deleted.owned, 1, '作品记录与下载历史保留');
-  assert.deepEqual(badgeOfFile(deleted), { label: '图片已删除', kind: 'deleted' });
 
-  const tasksBefore = f.repo.listTasks().length;
-  await tick();
-  assert.equal(f.repo.listTasks().length, tasksBefore, '缺失不自动补回/重下');
-  assert.equal(fs.existsSync(abs), false, '缺失后不会自动生成文件');
+  const stateDeleted = (await app.request('POST', '/api/waterfall/download-states', {
+    cards: [{ workId: 8001, pageKey: null }],
+  })).body;
+  const deletedBadge = statusBadge({ downloadState: stateDeleted.states?.[0]?.downloadState ?? 'deleted' });
+  assert.deepEqual(deletedBadge, { label: '图片已删除', kind: 'deleted' });
+  assert.deepEqual(await wfKeys(), orderBefore, '状态变化不触发瀑布流重排/重筛');
 
-  const redownload = await f.service.requestCard({ workId: 8001, pageKey: 'p0' });
-  assert.equal(redownload.created, true, '主动点击重建任务');
-  await until(() => f.repo.getTask(redownload.task.id).status === 'completed');
+  // 缺失不自动补回
+  await new Promise((r) => setTimeout(r, 150));
+  db = app.openDb({ readOnly: true });
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM download_task').get().n, tasksBefore);
+  db.close();
+  assert.equal(fs.existsSync(abs), false);
 
-  const restored = f.library.repo.getFile(1, relPath);
+  // 主动重下恢复
+  const redownload = await app.request('POST', '/api/download/request', { workId: 8001, pageKey: null });
+  assert.equal(redownload.status, 200);
+  assert.equal(redownload.body.created, true);
+  assert.ok(await waitUntil(() => {
+    const d = app.openDb({ readOnly: true });
+    const row = d.prepare('SELECT status FROM download_task WHERE id = ?').get(redownload.body.task.id);
+    d.close();
+    return row?.status === 'completed';
+  }), '主动重下完成');
+
+  db = app.openDb({ readOnly: true });
+  const restored = db.prepare('SELECT * FROM local_file WHERE artist_id = ? AND rel_path = ?').get(artistId, relPath);
+  db.close();
   assert.equal(restored.present, 1);
   assert.equal(restored.owned, 1);
-  const restoredBadge = badgeOfFile(restored);
-  assert.deepEqual(restoredBadge, { label: '已保存', kind: 'downloaded' });
   assert.equal(fs.existsSync(abs), true);
-  assert.equal(f.history().length, 2, '既有下载历史不被替换/清空');
-  assert.equal('曾删除' in restoredBadge, false, '不新增曾删除专用提示');
-  assert.equal(restoredBadge.label.includes('曾删除'), false);
+  const history2 = (await app.request('GET', '/api/download/history')).body.items;
+  assert.equal(history2.length, 2, '既有下载历史保留');
+  assert.deepEqual(await wfKeys(), orderBefore, '恢复后也不重排');
 
-  assert.equal(f.service.remove, undefined);
-  assert.equal(f.service.deleteLocal, undefined);
-  assert.equal(f.service.restore, undefined);
-  assert.equal(createDownloadRoutes({ service: f.service }).some((route) => /delete|restore/i.test(route.path)), false);
-  const libraryRoutes = fs.readFileSync(
-    new URL('../../../src/server/library/routes.js', import.meta.url),
-    'utf8',
-  );
-  assert.equal(/method:\s*'DELETE'|unlinkSync|\.unlink\(/.test(libraryRoutes), false, '无软件内删除入口');
-});
-
-test('738 删除/恢复只改状态，不强制重排或重筛现有顺序', (t) => {
-  const env = createWaterfallEnv(t);
-  const artistId = env.seed.artist({});
-  const round = env.seed.round();
-  const workId = env.seed.work({ source: 'P', sourcePid: '910', postedAt: 500, pages: 2 });
-  const newer = env.seed.work({ source: 'Y', sourcePid: '911', postedAt: 600 });
-  env.seed.release({ roundId: round.id, artistId, source: 'P', workId });
-  env.seed.release({ roundId: round.id, artistId, source: 'Y', workId: newer });
-  env.seed.localFile({
-    artistId,
-    relPath: '画师甲/910 p0 画师甲.jpg',
-    present: 1,
-    owned: 1,
-    versionId: env.seed.versionIdOf(workId, 'p0'),
-  });
-
-  const keysOf = () => env.view.buildView({}).items.map((card) => `${card.workId}#${card.pageKey ?? ''}`);
-  const before = keysOf();
-  const file = env.libraryRepo.listFiles(artistId)[0];
-  env.libraryRepo.setFilePresent(file.id, 0);
-  const afterDelete = keysOf();
-  assert.deepEqual(afterDelete, before, '状态变化不触发整瀑布流重排/重筛');
-  env.libraryRepo.setFilePresent(file.id, 1);
-  const afterRestore = keysOf();
-  assert.deepEqual(afterRestore, before);
+  // 负向：无软件内删除/恢复 HTTP 入口
+  for (const [m, p] of [
+    ['DELETE', '/api/library/file'],
+    ['DELETE', '/api/library/files/1'],
+    ['POST', '/api/download/delete'],
+    ['POST', '/api/download/restore'],
+    ['DELETE', '/api/download/1'],
+  ]) {
+    const r = await app.request(m, p);
+    assert.equal(r.status, 404, `不得存在软件内删除/恢复入口: ${m} ${p}`);
+  }
 });

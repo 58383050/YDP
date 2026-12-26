@@ -4,9 +4,9 @@
       type="password" autocomplete="off" dense hide-details :disabled="disabled || pending" />
     <input ref="file" type="file" accept=".txt,text/plain" :aria-label="`${platformName} Cookie 文件`"
       hidden :disabled="disabled || pending" @change="selectFile" />
-    <v-btn text small type="button" :disabled="disabled || pending" @click="$refs.file.click()">选择 Cookie 文件</v-btn>
+    <v-btn text type="button" :disabled="disabled || pending" @click="$refs.file.click()">选择 Cookie 文件</v-btn>
     <span v-if="file">{{ file.name }}</span>
-    <v-btn text small type="submit" :disabled="disabled || pending || (!file && !cookie.trim())">导入并校验</v-btn>
+    <v-btn text type="submit" :disabled="disabled || pending || (!file && !cookie.trim())">导入并校验</v-btn>
     <span v-if="message" class="cookie-import__status" role="status">{{ message }}</span>
   </form>
 </template>

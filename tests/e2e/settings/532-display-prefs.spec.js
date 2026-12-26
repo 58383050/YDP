@@ -1,7 +1,46 @@
 import { test, expect } from '@playwright/test';
 import { startWaterfallEnv, seedWaterfall } from '../fixtures/waterfall-env.js';
 
-test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数量预取', async ({ page }) => {
+test('532 首次偏好读取失败仍显示两种卡片形式，重试恢复选择', async ({ page }) => {
+  const env = await startWaterfallEnv();
+  try {
+    await seedWaterfall(env);
+    await page.goto(env.baseUrl);
+    await expect(page.getByTestId('waterfall-masonry').locator('[data-work-id]').first()).toBeVisible();
+    await page.route('**/api/ui-prefs/waterfall_masonry_layout', route => route.fulfill({ status: 500 }), { times: 1 });
+    await page.getByTestId('topbar-settings').click();
+    const drawer = page.getByTestId('settings-drawer');
+    const layout = drawer.getByTestId('waterfall_masonry_layout');
+    const retry = drawer.getByRole('button', { name: '重新读取显示偏好' });
+    await expect(retry).toBeVisible();
+    await expect(layout).toContainText('等宽不等高 / 等高不等宽');
+    await retry.click();
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/api/ui-prefs/waterfall_masonry_layout', async route => {
+      if (route.request().method() === 'PUT') await held;
+      await route.continue();
+    });
+    await expect(retry).toHaveCount(0);
+    await layout.getByRole('button').click();
+    await page.getByRole('option', { name: '等高不等宽', exact: true }).click();
+    try {
+      await expect(page.getByTestId('waterfall-masonry')).toHaveClass(/justified-container/);
+    } finally {
+      release();
+    }
+    await expect(drawer.locator('.settings__width-slider .v-slider__track-container')).toBeVisible();
+    const width = drawer.getByRole('slider', { name: '横向排版基准宽度' });
+    await width.press('ArrowRight');
+    await expect(width).toHaveAttribute('aria-valuenow', '341');
+    await expect(drawer.getByText('基准宽度 341 px')).toBeVisible();
+  } finally {
+    await page.close();
+    await env.close();
+  }
+});
+
+test('532 修改显示偏好时同一图库即时重排、显示尺寸并按数量预取', async ({ page }) => {
   const env = await startWaterfallEnv();
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -28,8 +67,11 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(drawer.getByTestId('waterfall_preload_num')).toHaveCount(0);
     const layout = drawer.getByTestId('waterfall_masonry_layout');
     await expect(layout.locator('.v-select')).toBeVisible();
+    await expect(layout).toContainText('等宽不等高 / 等高不等宽');
+    await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/columns.png' });
     await layout.getByRole('button').click();
-    await page.getByRole('option', { name: '横向排版', exact: true }).click();
+    await expect(page.getByRole('option', { name: '等宽不等高', exact: true })).toBeVisible();
+    await page.getByRole('option', { name: '等高不等宽', exact: true }).click();
     await expect(drawer.getByTestId('settings-columns')).toHaveCount(0);
     const width = drawer.getByRole('slider', { name: '横向排版基准宽度' });
     await expect(width).toHaveAttribute('aria-valuemin', '100');
@@ -40,8 +82,8 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(resolution.locator('.v-input--switch--inset')).toBeVisible();
     await resolution.getByText('显示图片尺寸').click();
     const sample = drawer.getByTestId('waterfall_thumb_sample');
-    await expect(sample).toHaveText('样本图：待封面样本变体供货接入');
-    await expect(sample.locator('input, button')).toHaveCount(0);
+    await expect(sample.locator('.v-input--switch--inset')).toBeVisible();
+    await expect(sample.getByText('缩略图使用样本大图')).toBeVisible();
     const preload = drawer.getByTestId('waterfall_full_img_preload');
     await expect(preload.locator('.v-input--switch--inset')).toBeVisible();
     await preload.getByText('详情页预加载').click();
@@ -49,9 +91,11 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(count).toHaveAttribute('min', '0');
     await expect(count).toHaveAttribute('max', '5');
     await count.fill('2');
-    await drawer.getByTestId('display-prefs-save').click();
+    await expect(grid).toHaveClass(/justified-container/);
+    await expect(grid).toHaveCSS('--jstf-w', '341');
+    await expect(cards.first().getByTestId('card-resolution')).toHaveText('800x600');
     await expect(drawer.getByTestId('display-prefs-message')).toHaveText('显示偏好已保存');
-    await page.screenshot({ path: 'artifacts/B10/m1/532-r1-preferences.png' });
+    await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/size.png' });
     await drawer.getByTestId('settings-close').click();
     await expect(grid).toHaveClass(/justified-container/);
     await expect(grid).toHaveCSS('--jstf-w', '341');
@@ -62,7 +106,7 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(waterfall).toHaveAttribute('data-wf-view', view);
     expect(await cards.evaluateAll((nodes) => nodes.map((node) => node.dataset.workId))).toEqual(order);
-    await page.screenshot({ path: 'artifacts/B10/m1/532-r1-justified.png' });
+    await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/justified.png' });
 
     const requested = [];
     page.on('request', (request) => {
@@ -71,7 +115,7 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await cards.first().getByTestId('card-cover').click();
     await expect(page.getByTestId('preview-dialog')).toBeVisible();
     await expect.poll(() => requested).toEqual(workIds.slice(1, 3));
-    await page.screenshot({ path: 'artifacts/B10/m1/532-r1-preview.png' });
+    await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/preview.png' });
     await page.keyboard.press('Escape');
 
     await page.reload();
@@ -79,19 +123,20 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(cards.first().getByTestId('card-resolution')).toBeVisible();
     await page.evaluate(() => window.scrollTo(0, 0));
     await toggle.click();
-    await expect(sample).toHaveText('样本图：待封面样本变体供货接入');
+    await expect(sample.locator('.v-input--switch--inset')).toBeVisible();
     await expect(count).toHaveValue('2');
+    await expect(layout.locator('.v-select__selection')).toHaveText('等高不等宽');
+    await page.screenshot({ path: 'artifacts/closing-final/astra-1345-ui/reloaded.png' });
 
-    const save = drawer.getByTestId('display-prefs-save');
     const message = drawer.getByTestId('display-prefs-message');
     const widthUrl = '**/api/ui-prefs/waterfall_justified_base_width';
     await page.route(widthUrl, (route) => route.request().method() === 'PUT'
       ? route.fulfill({ status: 400, json: { error: 'invalid_pref_value' } }) : route.continue());
     await width.press('Home');
-    await expect(width).toHaveAttribute('aria-valuenow', '100');
+    await expect(message).toContainText('保存失败');
+    await expect(width).toHaveAttribute('aria-valuenow', '341');
     await count.fill('0');
-    await save.click();
-    await expect(message).toHaveText('已保存 1 项，其余保存失败');
+    await expect(message).toHaveText('显示偏好已保存');
     await expect(grid).toHaveCSS('--jstf-w', '341');
     await page.unroute(widthUrl);
     await drawer.getByTestId('settings-close').click();
@@ -111,9 +156,8 @@ test('532 保存显示偏好后同一图库即时重排、显示尺寸并按数�
     await expect(count).toHaveCount(0);
     await resolution.getByText('显示图片尺寸').click();
     await layout.getByRole('button').click();
-    await page.getByRole('option', { name: '瀑布流', exact: true }).click();
+    await page.getByRole('option', { name: '等宽不等高', exact: true }).click();
     await expect(drawer.getByTestId('settings-columns').locator('.v-select')).toBeVisible();
-    await save.click();
     await expect(message).toHaveText('显示偏好已保存');
     await drawer.getByTestId('settings-close').click();
     await expect(grid).not.toHaveClass(/justified-container/);

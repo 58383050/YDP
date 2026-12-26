@@ -10,8 +10,15 @@
     "dev": "node -e \"const{spawn}=require('child_process');const a=spawn('vite',['build','--watch'],{shell:true,stdio:'inherit'});const b=spawn(process.execPath,['--watch','src/server/main.js'],{stdio:'inherit'});const stop=()=>{a.kill();b.kill();};process.on('SIGINT',stop);process.on('SIGTERM',stop);\"",
     "build": "vite build",
     "start": "node src/server/main.js",
-    "test": "node --test \"tests/unit/**/*.test.js\" \"tests/integration/**/*.test.js\"",
-    "test:e2e": "playwright test"
+    "gallery:install": "python -m pip install -r requirements-gallery.txt",
+    "gallery:check": "python -m gallery_dl --version",
+    "preflight:jxl": "node tools/check-jxl-decoder.mjs",
+    "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\" \"tests/**/*.test.mjs\"",
+    "test:e2e": "node tools/validate.mjs e2e",
+    "validate:l0": "node tools/validate.mjs l0",
+    "validate:l1": "node tools/validate.mjs l1",
+    "validate:l2": "node tools/validate.mjs l2",
+    "validate:l3": "node tools/validate.mjs l3"
   },
   "dependencies": {
     "puppeteer-core": "^25.16.0",

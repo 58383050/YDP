@@ -7,7 +7,6 @@ import path from 'node:path';
 import { openDatabase, migrate } from '../../../src/server/db.js';
 import { createIdentityRepository } from '../../../src/server/identity/repository.js';
 import { createLibraryWithScanner } from '../library/_library-with-scanner.js';
-import { PANEL_CHANGED } from '../../../src/server/artist-panel/stream.js';
 import { createStartupArtistRename } from '../../../src/server/wiring/artist-rename.js';
 
 function fixture(t) {

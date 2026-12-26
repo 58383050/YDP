@@ -1,6 +1,9 @@
+import { createServer } from 'node:http';
 import { test as base, expect } from '@playwright/test';
+import { createHandler } from '../../../src/server/http.js';
+import { createSettingsRoutes } from '../../../src/server/settings/routes.js';
 import { createPriorityResolver } from '../../../src/server/platform/priority.js';
-import { startPriorityServer } from '../../integration/settings/_priority-server.mjs';
+import { listenFree } from '../../integration/_listen.js';
 import { startWaterfallEnv } from '../fixtures/waterfall-env.js';
 
 export const test = base.extend({
@@ -10,7 +13,11 @@ export const test = base.extend({
     priority.registerNewSource('X');
     priority.registerNewSource('Z');
     env.db.exec("UPDATE source_adapter SET state = 'active' WHERE source = 'X'");
-    const server = await startPriorityServer(priority, env.db);
+    const server = createServer(createHandler({
+      routes: createSettingsRoutes({ priority, db: env.db }),
+    }));
+    const port = await listenFree(server);
+    const priorityUrl = `http://127.0.0.1:${port}/api/settings/source-priorities`;
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => {
@@ -18,7 +25,7 @@ export const test = base.extend({
     });
     try {
       await page.route('**/api/settings/source-priorities', async (route) => {
-        const response = await route.fetch({ url: server.url });
+        const response = await route.fetch({ url: priorityUrl });
         await route.fulfill({ response });
       });
       await page.goto(env.baseUrl);
@@ -29,7 +36,10 @@ export const test = base.extend({
       expect(errors).toEqual([]);
     } finally {
       await page.close({ runBeforeUnload: false });
-      await server.close();
+      await new Promise((resolve) => {
+        server.close(resolve);
+        server.closeAllConnections?.();
+      });
       await env.close();
     }
   },

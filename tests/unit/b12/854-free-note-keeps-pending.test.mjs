@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { attributionServerFixture, call, startServer } from '../../integration/attribution/_fixture.js';
+import { attributionServerFixture, call, startServer } from '../attribution/_fixture.js';
 
 test('854 “其他，见备注”只存文字并保持待核，不直接批准', async (t) => {
   const f = attributionServerFixture(t);

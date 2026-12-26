@@ -1,14 +1,16 @@
 // 010 迁移表（crawl_round / crawl_task / crawl_task_event / crawl_work / rescan_queue /
 // crawl_round_stat）与 013 迁移表（port_observation，M3）的唯一写者（方案 §3.2-1、§4）。
-// 域内模块（rounds/scheduler/gates/queue/engine/counters/settlement/port-observer/routes）一律
-// 经本文件读写，不各自持 SQL 写路径；跨域只读走本文件导出的查询函数。
+// 域内模块经本文件读写，跨域只读走导出的查询函数。
 // 011 的 log_entry 不归本文件（唯一写者＝logs/journal.js）。
+import { createFirstFullState } from '../identity/first-full.js';
+import { createStatements } from '../db/statements.js';
 import { withTransaction } from '../db.js';
 import { createTaskEventRepository } from './task-event-repository.js';
 import { createParticipation } from './participation.js';
 import { createArtistOfWorkRepository } from './artist-of-work-repository.js';
 import { createRoundReadRepository } from './round-read-repository.js';
-import { createPortObservationRepository } from './port-observation-repository.js';
+import { createRescanRepository } from './rescan-repository.js';
+import { createNewSiteRepository } from './new-site-repository.js';
 
 const ACTIVE_TASK_STATES = "('queued', 'running', 'yielding')";
 const PENDING_WORK_STATES = "('candidate', 'gate_pending')";
@@ -29,15 +31,12 @@ const ARTIST_PUBLISH_BLOCKING_SQL = `(
 )`;
 
 export function createCrawlRepository(db) {
-  const one = (sql, ...args) => db.prepare(sql).get(...args);
-  const all = (sql, ...args) => db.prepare(sql).all(...args);
-  const run = (sql, ...args) => db.prepare(sql).run(...args);
+  const { one, all, run } = createStatements(db);
 
   return {
+    ...createFirstFullState(db),
     transaction: (fn) => withTransaction(db, fn),
-    recordRescanExecution(rescanId, roundId) {
-      run('INSERT OR IGNORE INTO rescan_execution_round (rescan_id, round_id) VALUES (?, ?)', rescanId, roundId);
-    },
+    ...createRescanRepository({ db, one, all, run }),
 
     // 015 crawl_participation（341—347/362—364/383）：按表边界独立成模块，读面仍合并在本对象。
     ...createParticipation(db),
@@ -97,14 +96,6 @@ export function createCrawlRepository(db) {
         roundId, artistId, roundId, artistId,
       ).complete === 1;
     },
-    // CLOSING-27：本轮登记过的画师（启动补发枚举输入，不含资格判定——资格唯一入口
-    // 仍是 artistScanComplete）。
-    listRoundArtistIds(roundId) {
-      return all(
-        'SELECT DISTINCT artist_id FROM crawl_task WHERE round_id = ? ORDER BY artist_id',
-        roundId,
-      ).map((row) => row.artist_id);
-    },
     // CLOSING-27：可结算轮次＝未关闭且（settling 或仍有待发布行）。
     listPublishableRounds() {
       return all(
@@ -114,18 +105,29 @@ export function createCrawlRepository(db) {
           ORDER BY r.id`,
       );
     },
+    listPublishableRoundsForWorks(workIds) {
+      const ids = [...workIds];
+      if (!ids.length) return [];
+      const marks = ids.map(() => '?').join(',');
+      return all(
+        `SELECT DISTINCT w.round_id AS id, w.artist_id FROM crawl_work w
+          JOIN crawl_round r ON r.id = w.round_id
+          WHERE w.work_id IN (${marks}) AND w.release_state = 'gate_pending' AND r.status != 'closed'
+          ORDER BY w.round_id, w.artist_id`,
+        ...ids,
+      );
+    },
+    workArtistId(workId) {
+      return one('SELECT artist_id FROM crawl_work WHERE work_id = ? LIMIT 1', workId)?.artist_id ?? null;
+    },
     listActiveRounds() {
-      return all("SELECT * FROM crawl_round WHERE status != 'closed' ORDER BY id");
+      return all(`SELECT DISTINCT r.id, t.artist_id FROM crawl_task t
+        JOIN crawl_round r ON r.id = t.round_id
+        WHERE r.status != 'closed' ORDER BY r.id, t.artist_id`);
     },
     hasRunningWork() {
       return one(`SELECT EXISTS(SELECT 1 FROM crawl_task WHERE status = 'running')
         OR EXISTS(SELECT 1 FROM rescan_queue WHERE status = 'running') AS busy`).busy === 1;
-    },
-    countActiveIncrementalTasks() {
-      return one(
-        `SELECT COUNT(*) AS n FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
-          WHERE t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental' AND r.status != 'closed'`,
-      ).n;
     },
     // 638：旧轮有失败残留（待发布/候选未清）时不关闭——不谎报整轮完成。
     countPendingWorks(roundId) {
@@ -160,20 +162,52 @@ export function createCrawlRepository(db) {
       return one('SELECT * FROM crawl_task WHERE id = ?', id) ?? null;
     },
     // 619：抓取任务正在进行时重复触发不新建同任务。
-    findActiveTaskByArtist(artistId) {
+    findActiveTaskByArtist(artistId, retryRound = null) {
       return one(
-        `SELECT * FROM crawl_task WHERE artist_id = ? AND status IN ${ACTIVE_TASK_STATES} ORDER BY id LIMIT 1`,
-        artistId,
+        `SELECT * FROM crawl_task WHERE artist_id = ? AND (status IN ${ACTIVE_TASK_STATES}
+          OR (round_id = ? AND status = 'failed_retryable')) ORDER BY id LIMIT 1`,
+        artistId, retryRound,
       ) ?? null;
     },
-    listTasksByStatus(statuses) {
+    requeueInterrupted(now) {
+      run("UPDATE crawl_task SET status='queued', updated_at=? WHERE status IN ('running','yielding')", now);
+    },
+    queuedPriorities(selected, boundaryTier) {
+      const statuses = boundaryTier ? `status='queued'` : `status IN ('queued','yielding')`;
+      const query = `SELECT id, artist_id, tier, progress_json FROM crawl_task WHERE ${statuses}`;
+      if (!selected) return all(`${query} ORDER BY id`);
+      const chosen = `artist_id IN (SELECT value FROM json_each(?))`;
+      const ids = JSON.stringify([...selected]);
+      return boundaryTier
+        ? all(`${query} AND (tier < ? OR ${chosen}) ORDER BY id`, boundaryTier, ids)
+        : all(`${query} AND (tier = 1) != (${chosen}) ORDER BY id`, ids);
+    },
+    claimPage(tier, after, limit) {
+      return all(`SELECT id, artist_id, tier, scope, progress_json FROM crawl_task
+        WHERE id > ? AND tier = ? AND status IN ('queued','yielding')
+          AND NOT EXISTS (SELECT 1 FROM crawl_round r WHERE r.id = crawl_task.round_id AND r.kind = 'full-rescan')
+        ORDER BY id LIMIT ?`, after, tier, limit);
+    },
+    listTasksByStatus(statuses, { excludeRescans = false } = {}) {
       const marks = statuses.map(() => '?').join(', ');
-      return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ORDER BY id`, ...statuses);
+      const filter = excludeRescans
+        ? "AND NOT EXISTS (SELECT 1 FROM crawl_round r WHERE r.id = crawl_task.round_id AND r.kind = 'full-rescan') AND NOT EXISTS (SELECT 1 FROM rescan_execution_round rer WHERE rer.round_id = crawl_task.round_id)"
+        : '';
+      return all(`SELECT * FROM crawl_task WHERE status IN (${marks}) ${filter} ORDER BY id`, ...statuses);
+    },
+    listStaleRunningTasks(cutoffTs) {
+      return all("SELECT * FROM crawl_task WHERE status = 'running' AND updated_at <= ? ORDER BY id", cutoffTs);
+    },
+    touchTask(id, now) {
+      run("UPDATE crawl_task SET updated_at = ? WHERE id = ? AND status = 'running'", now, id);
     },
     // 131/132/260 默认任务清单 + 259 页事实时序：按任务列举全部任务，不按状态全集枚举
     // （status 全集只在 010_crawl.sql 的 CHECK 约束一处维护，第 5 项单一表示）。
     listTasksByRound(roundId) {
       return all('SELECT * FROM crawl_task WHERE round_id = ? ORDER BY id', roundId);
+    },
+    listTasksForArtistInRound(roundId, artistId) {
+      return all('SELECT * FROM crawl_task WHERE round_id = ? AND artist_id = ? ORDER BY id', roundId, artistId);
     },
 
     listAllTasks() {
@@ -195,10 +229,11 @@ export function createCrawlRepository(db) {
     countActiveCrawlTasks() {
       return one(`SELECT COUNT(*) AS n FROM crawl_task WHERE status IN ${ACTIVE_TASK_STATES}`).n;
     },
-    updateTask(id, { status, tier, progressJson, failCount, updatedAt }) {
+    updateTask(id, { status, scope, tier, progressJson, failCount, updatedAt }) {
       const fields = [];
       const args = [];
       if (status != null) { fields.push('status = ?'); args.push(status); }
+      if (scope != null) { fields.push('scope = ?'); args.push(scope); }
       if (tier != null) { fields.push('tier = ?'); args.push(tier); }
       if (progressJson !== undefined) { fields.push('progress_json = ?'); args.push(progressJson); }
       if (failCount != null) { fields.push('fail_count = ?'); args.push(failCount); }
@@ -209,39 +244,50 @@ export function createCrawlRepository(db) {
       return this.getTask(id);
     },
     // ---- crawl_task_event（按功能边界拆入 task-event-repository.js，组合进本读面）----
-    ...createTaskEventRepository({ one, all, run }),
+    ...createTaskEventRepository({ one, all, run, inTransaction: () => db.isTransaction }),
 
     // ---- crawl_work（136—142/636—639：候选与发布集合）----
+    ...createNewSiteRepository({ one, all }),
     // 同轮同源同作品唯一（UNIQUE 约束）：重复发现返回既有行，不重复登记。
-    recordWork({ roundId, source, workId, artistId, releaseState, now }) {
+    recordWork({ roundId, source, workId, artistId, releaseState, now, initialSite = false }) {
       const existing = one(
         'SELECT * FROM crawl_work WHERE round_id = ? AND source = ? AND work_id = ?',
         roundId, source, workId,
       );
       if (existing) return existing;
       const info = run(
-        `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at)
-          VALUES (?, ?, ?, ?, ?, ?)`,
-        roundId, source, workId, artistId, releaseState, now,
+        `INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, initial_site)
+          VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        roundId, source, workId, artistId, releaseState, now, initialSite ? 1 : 0,
       );
       return this.getWork(Number(info.lastInsertRowid));
     },
     getWork(id) {
       return one('SELECT * FROM crawl_work WHERE id = ?', id) ?? null;
     },
-    listWorksByState(roundId, states) {
+    listWorksByState(roundId, states, artistId, sources) {
       const marks = states.map(() => '?').join(', ');
+      const artist = artistId === undefined ? [] : [artistId];
+      const sourceList = Array.isArray(sources) && sources.length > 0 ? sources : null;
+      const sourceClause = sourceList ? `AND ${roundId === null ? 'w.' : ''}source IN (${sourceList.map(() => '?').join(', ')})` : '';
+      const sourceArgs = sourceList ?? [];
+      if (roundId === null) {
+        return all(
+          `SELECT w.round_id, w.work_id, w.artist_id, w.source, w.initial_site, w.released_at
+           FROM crawl_round r CROSS JOIN crawl_work w ON w.round_id = r.id
+           WHERE w.release_state IN (${marks}) ${artist.length ? 'AND w.artist_id = ?' : ''} ${sourceClause}
+           ORDER BY r.id, w.id`, ...states, ...artist, ...sourceArgs,
+        );
+      }
       return all(
-        `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks}) ORDER BY id`,
-        roundId, ...states,
+        `SELECT * FROM crawl_work WHERE round_id = ? AND release_state IN (${marks})
+          ${artist.length ? 'AND artist_id = ?' : ''} ${sourceClause} ORDER BY id`, roundId, ...states, ...artist, ...sourceArgs,
       );
     },
     // 197/198/199/200 本轮检查记录＝本轮登记的全部 crawl_work 行（检查与登记的唯一可测面）。
     listWorksByRound(roundId) {
       return all('SELECT * FROM crawl_work WHERE round_id = ? ORDER BY id', roundId);
     },
-    // B05 §3.3：瀑布流消费 released 集合需逐轮枚举（gates.releaseSet(roundId) 的入参序列）；
-    // 只读 id，不复制已发布判定（唯一入口仍是 gates.releaseSet）。
     listRoundIds() {
       return all('SELECT id FROM crawl_round ORDER BY id').map((r) => r.id);
     },
@@ -276,28 +322,17 @@ export function createCrawlRepository(db) {
         batchId, batchId, roundId, batchId,
       );
     },
-    setWorkReleaseState(id, releaseState) {
-      run('UPDATE crawl_work SET release_state = ? WHERE id = ?', releaseState, id);
+    setWorkReleaseState(id, releaseState, releasedAt) {
+      if (releasedAt != null) {
+        run('UPDATE crawl_work SET release_state = ?, released_at = COALESCE(released_at, ?) WHERE id = ?', releaseState, releasedAt, id);
+      } else {
+        run('UPDATE crawl_work SET release_state = ? WHERE id = ?', releaseState, id);
+      }
     },
     // 259 唯一结算翻转位：轮次可信终止（rounds.closeIfIdle 唯一调用链）→ 全部待结算行置 settled。
     // 无逐行写入口（结算以轮次为唯一粒度，210/259 的「本轮处理结束」）；reopen 无写者（M2）。
     settleRoundWorks(roundId) {
       run("UPDATE crawl_work SET settlement = 'settled' WHERE round_id = ? AND settlement = 'pending_settle'", roundId);
-    },
-
-    // 341/347 当前批次＝最近一次真实轮次的 batch_id（批次身份只取 crawl_round.batch_id，不凭空生成）。
-    latestBatchId() {
-      const row = one('SELECT batch_id FROM crawl_round ORDER BY id DESC LIMIT 1');
-      return row ? row.batch_id : null;
-    },
-    // 445：批次内最近一次可信统计核实时刻＝轮次快照 taken_at 最大值（只读既有快照，不取本机时钟）。
-    latestStatTakenAt(batchId) {
-      const row = one(
-        `SELECT MAX(s.taken_at) AS at FROM crawl_round_stat s
-           JOIN crawl_round r ON r.id = s.round_id WHERE r.batch_id = ?`,
-        batchId,
-      );
-      return row && row.at != null ? row.at : null;
     },
 
     // ---- crawl_round_stat（207/244/249：轮次历史快照，只追加不改写）----
@@ -315,61 +350,6 @@ export function createCrawlRepository(db) {
         snapshot: JSON.parse(row.snapshot_json),
       }));
     },
-    // ---- port_observation（port-observation-repository.js 组合进本读面，调用面不变）----
-    ...createPortObservationRepository({ db, one, all, run }),
-
-    // ---- rescan_queue（624—634）----
-    // 626/634：同画师重复提交合并为一项、保留最早排队位（queued/running 在队即合并）。
-    enqueueRescan({ artistId, now }) {
-      return withTransaction(db, () => {
-        const existing = one(
-          "SELECT * FROM rescan_queue WHERE artist_id = ? AND status IN ('queued', 'running') ORDER BY id LIMIT 1",
-          artistId,
-        );
-        if (existing) return { entry: existing, merged: true };
-        const originRow = one(
-          'SELECT round_id FROM crawl_task WHERE artist_id = ? ORDER BY id DESC LIMIT 1',
-          artistId,
-        );
-        const info = run(
-          'INSERT INTO rescan_queue (artist_id, status, origin_round_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-          artistId, 'queued', originRow?.round_id ?? null, now, now,
-        );
-        return { entry: this.getRescan(Number(info.lastInsertRowid)), merged: false };
-      });
-    },
-    // 631：FIFO——id 序＝确认提交先后；认领即置 running（627 防重复执行：running 不再被认领）。
-    claimNextRescan() {
-      return withTransaction(db, () => {
-        const entry = one("SELECT * FROM rescan_queue WHERE status = 'queued' ORDER BY id LIMIT 1");
-        if (!entry) return null;
-        run("UPDATE rescan_queue SET status = 'running', updated_at = ? WHERE id = ?", Date.now(), entry.id);
-        return this.getRescan(entry.id);
-      });
-    },
-    // 632：队列耗尽后失败项独立自动重试——failed_retryable 按 id 序回队一条。
-    promoteFailedRescan() {
-      return withTransaction(db, () => {
-        const entry = one(
-          "SELECT * FROM rescan_queue WHERE status = 'failed_retryable' ORDER BY id LIMIT 1",
-        );
-        if (!entry) return null;
-        run("UPDATE rescan_queue SET status = 'queued', updated_at = ? WHERE id = ?", Date.now(), entry.id);
-        return this.getRescan(entry.id);
-      });
-    },
-    getRescan(id) {
-      return one('SELECT * FROM rescan_queue WHERE id = ?', id) ?? null;
-    },
-    updateRescan(id, { status }) {
-      run('UPDATE rescan_queue SET status = ?, updated_at = ? WHERE id = ?', status, Date.now(), id);
-      return this.getRescan(id);
-    },
-    listRescanByStatus(statuses) {
-      const marks = statuses.map(() => '?').join(', ');
-      return all(`SELECT * FROM rescan_queue WHERE status IN (${marks}) ORDER BY id`, ...statuses);
-    },
-
     // ---- M5 跨域只读面：作品归属与轮次查询按功能边界分属两个模块，各自只回答一个问题 ----
     ...createArtistOfWorkRepository({ one }),
     ...createRoundReadRepository({ one, all }),

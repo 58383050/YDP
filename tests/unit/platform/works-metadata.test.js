@@ -68,15 +68,13 @@ test('611 (1)(2)/610 标签只落最高优先源：Y>D>P；非最高源写入不
   r = metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] });
   assert.equal(r.applied, false, 'D 非最高优先源，不落');
   assert.equal(r.topSource, 'Y');
-  // 缺 Y：D 成为最高
   db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'Y' AND work_id = ?").run(workId);
-  r = metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] });
-  assert.deepEqual(r, { applied: true, topSource: 'D' });
-  assert.equal(metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] }).applied, false, 'P 非最高优先源，不落');
+  r = metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] });
+  assert.deepEqual(r, { applied: false, topSource: 'D' });
+  assert.equal(metadata.applyTagsFromVisit({ workId, source: 'D', tags: ['d1'] }).applied, true);
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['d1']);
-  // 缺 Y 与 D：P 成为最高
   db.prepare("UPDATE work_source SET status = 'unavailable_confirmed' WHERE source = 'D' AND work_id = ?").run(workId);
-  assert.equal(metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] }).applied, true);
+  assert.deepEqual(metadata.applyTagsFromVisit({ workId, source: 'P', tags: ['p1'] }), { applied: true, topSource: 'P' });
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['p1'], '整体替换为单一来源集合，非并集');
   // 模式枚举：标签只有 work_meta 一处（无辅助表/字段）
   const cols = db.prepare("PRAGMA table_info('work_meta')").all().map((c) => c.name);
@@ -107,7 +105,7 @@ test('613 (1)(2)(4) 标签侧永久失效：既有标签保留、不补抓；暂
   assert.deepEqual(metadata.tagFactsOf(workId).tags, ['y1'], '既有标签保留');
   // metadata 不提供批量回访/补抓入口（605 (1)/613 (2)）
   const meta = createMetadata(db, { priority: createPriorityResolver(db) });
-  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit', 'tagFactsOf']);
+  assert.deepEqual(Object.keys(meta).sort(), ['applyTagsFromVisit', 'applyVisit', 'tagFactsForSource', 'tagFactsOf']);
 });
 
 test('tagFactsOf.tags 对外投影：有标签返回数组、无记录返回 []', (t) => {

@@ -4,8 +4,10 @@
 // 无用户阈值入口：阈值是本文件固定字面常量（CONSTANTS 与常量 JSON 逐键相等）。
 // metricsOfPair 是唯一解码/重采样点（sharp 仅此处 import）；解码失败原样上抛（在途错误，不落账）。
 
+import { createRequire } from 'node:module';
 import sharp from 'sharp';
-import { decodeProbe } from '../image/format.js';
+import { cacheImageComputation } from '../image/content-cache.js';
+import { decodeImage } from '../image/format.js';
 
 // R2-B11：固定算法参数是进程共享的决策输入，必须实际不可变（浅拷贝导出即可被外部改写，
 // 而比较器直接读这些属性）。冻结在定义处一次完成，不另建只读投影或二次拷贝。
@@ -54,62 +56,30 @@ export const CONSTANTS = deepFreeze({
 
 const F = CONSTANTS.fingerprint;
 
-function hamming(a, b) {
-  let distance = 0;
-  let x = a ^ b;
-  while (x) {
-    x &= x - 1n;
-    distance += 1;
-  }
-  return distance;
-}
+const comparePixels = createRequire(import.meta.url)('./native/pair.node');
 
-function meanAbsDiff(a, b) {
-  let sum = 0;
-  for (let i = 0; i < a.length; i += 1) sum += Math.abs(a[i] - b[i]);
-  return sum;
-}
+// @state-holder cover-fingerprints — bounded content-addressed promises shared by concurrent comparisons.
+const fingerprint = cacheImageComputation(computeFingerprint);
 
-function pearson(a, b) {
-  const n = a.length;
-  let sa = 0;
-  let sb = 0;
-  for (let i = 0; i < n; i += 1) {
-    sa += a[i];
-    sb += b[i];
-  }
-  const ma = sa / n;
-  const mb = sb / n;
-  let num = 0;
-  let da = 0;
-  let db = 0;
-  for (let i = 0; i < n; i += 1) {
-    const va = a[i] - ma;
-    const vb = b[i] - mb;
-    num += va * vb;
-    da += va * va;
-    db += vb * vb;
-  }
-  const den = Math.sqrt(da * db);
-  return den === 0 ? 0 : num / den;
-}
-
-async function fingerprint(bytes) {
-  await decodeProbe(bytes);
-  const grey = await sharp(bytes).grayscale().resize(F.greySize, F.greySize, { kernel: 'lanczos3' }).raw().toBuffer();
-  const pixels = [...grey];
-  const variance = pixels.reduce((acc, v) => acc + (v - pixels.reduce((s, x) => s + x, 0) / pixels.length) ** 2, 0) / pixels.length;
-  const dhash = await sharp(bytes)
+async function computeFingerprint(bytes) {
+  const { input: source } = await decodeImage(bytes);
+  const grey = await sharp(source).grayscale().resize(F.greySize, F.greySize, { kernel: 'lanczos3' }).raw().toBuffer();
+  const pixels = grey;
+  const mean = pixels.reduce((sum, value) => sum + value, 0) / pixels.length;
+  const variance = pixels.reduce((sum, value) => sum + (value - mean) ** 2, 0) / pixels.length;
+  const dhash = await sharp(source)
     .grayscale()
     .resize(F.dhashWidth, F.dhashHeight, { kernel: 'lanczos3' })
     .raw()
     .toBuffer();
-  const colors = await sharp(bytes)
+  const colors = await sharp(source)
     .removeAlpha()
     .resize(F.colorSize, F.colorSize, { kernel: 'lanczos3' })
     .raw()
     .toBuffer();
-  return { pixels, variance, dhash, colors };
+  const phash = Buffer.allocUnsafe(8);
+  phash.writeBigUInt64LE(phashOf(pixels));
+  return { data: Buffer.concat([grey, dhash, colors, phash]), mean, variance };
 }
 
 function phashOf(pixels) {
@@ -145,31 +115,46 @@ function phashOf(pixels) {
   return phash;
 }
 
-function metricsFrom(fpA, fpB, phashA, phashB) {
-  const ph = Number(hamming(phashA, phashB));
-  let bits = 0;
-  for (let y = 0; y < F.dhashHeight; y += 1) {
-    for (let x = 0; x < F.dhashWidth - 1; x += 1) {
-      const left = fpA.dhash[y * F.dhashWidth + x];
-      const right = fpA.dhash[y * F.dhashWidth + x + 1];
-      const leftB = fpB.dhash[y * F.dhashWidth + x];
-      const rightB = fpB.dhash[y * F.dhashWidth + x + 1];
-      // 256 位 dHash 距离＝两张图各自「左>右」梯度位之间的汉明距离（spec §3 第 3 条）。
-      if ((left > right) !== (leftB > rightB)) bits += 1;
-    }
-  }
-  return { ph, bits, total: F.dhashHeight * (F.dhashWidth - 1) };
-}
-
 export async function metricsOfPair(coverA, coverB) {
   const fpA = await fingerprint(coverA);
   const fpB = await fingerprint(coverB);
-  const phashA = phashOf(fpA.pixels);
-  const phashB = phashOf(fpB.pixels);
-  const { ph, bits, total } = metricsFrom(fpA, fpB, phashA, phashB);
-  const dh = bits / total;
-  const corr = pearson(fpA.pixels, fpB.pixels);
-  const color = meanAbsDiff(fpA.colors, fpB.colors) / (768 * 255);
+  return measured(fpA, fpB, comparePixels(fpA.data, fpB.data, new Uint32Array(4)), 0);
+}
+
+// @state-holder pair-scratch — used synchronously after all async reads. No views escape.
+const width = F.greySize ** 2 + F.dhashWidth * F.dhashHeight + F.colorBytes + 8;
+const table = Buffer.alloc(64 * width);
+const indices = new Uint16Array(64);
+const output = new Uint32Array(32 * 4);
+
+export async function metricsOfBatch(pairs) {
+  if (pairs.length > 32) throw new RangeError('pair_batch_limit');
+  if (!pairs.length) return [];
+  const slots = new Map();
+  for (const pair of pairs) {
+    for (const image of pair) if (!slots.has(image)) slots.set(image, slots.size);
+  }
+  const images = [...slots.keys()];
+  const ready = [];
+  for (let i = 0; i < images.length; i += 2) {
+    ready.push(...await Promise.all(images.slice(i, i + 2).map(fingerprint)));
+  }
+  for (let i = 0; i < ready.length; i++) table.set(ready[i].data, i * width);
+  for (let i = 0; i < pairs.length; i++) {
+    indices[2 * i] = slots.get(pairs[i][0]);
+    indices[2 * i + 1] = slots.get(pairs[i][1]);
+  }
+  comparePixels(table.subarray(0, ready.length * width), indices.subarray(0, pairs.length * 2),
+    output.subarray(0, pairs.length * 4));
+  return pairs.map((_, i) => measured(ready[indices[2*i]], ready[indices[2*i+1]], output, 4*i));
+}
+
+function measured(fpA, fpB, words, offset) {
+  const dot = words[offset], bits = words[offset + 1], diff = words[offset + 2], ph = words[offset + 3];
+  const dh = bits / F.dhashBits;
+  const scale = Math.sqrt(fpA.variance * fpB.variance);
+  const corr = scale === 0 ? 0 : (dot / (F.greySize ** 2) - fpA.mean * fpB.mean) / scale;
+  const color = diff / (F.colorBytes * 255);
   return {
     varianceMin: Math.min(fpA.variance, fpB.variance),
     direct: { phashDistance: ph, dhashRate: dh, correlation: corr, colorDifference: color },

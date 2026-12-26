@@ -1,67 +1,50 @@
 // B07 M1 seq 50 (G-CAND-55): 用户主动选择两份兼容管理数据备份的只读差异比较（不改主库、不自动合并/恢复、不比原图；兼容旧版且按站点 PID 比较归属）。
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { createBackupEnv, seedManagedData, sha256File, startTestServer } from './_backup-fixture.js';
-import { createBackup } from '../../../src/server/backup/create.js';
-import { diffBackups } from '../../../src/server/backup/diff.js';
-import { createBackupRoutes } from '../../../src/server/backup/routes.js';
-import { createAttributionRepository } from '../../../src/server/attribution/repository.js';
-import { BACKUP_META_TABLE } from '../../../src/server/backup/format.js';
-
-const ROOT = path.resolve(import.meta.dirname, '../../..');
-
-function makeV21Backup(file) {
-  const migDir = path.join(ROOT, 'src/server/db/migrations');
-  const files = fs
-    .readdirSync(migDir)
-    .filter((f) => /^\d{3}_[a-z_]+\.sql$/.test(f))
-    .sort()
-    .filter((f) => Number(f.slice(0, 3)) <= 21);
-  const bkp = new DatabaseSync(file);
-  try {
-    for (const f of files) bkp.exec(fs.readFileSync(path.join(migDir, f), 'utf8'));
-    bkp.exec('PRAGMA user_version = 21');
-    bkp.exec(`CREATE TABLE ${BACKUP_META_TABLE} (key TEXT PRIMARY KEY, value TEXT NOT NULL)`);
-    const st = bkp.prepare(`INSERT INTO ${BACKUP_META_TABLE} (key, value) VALUES (?, ?)`);
-    st.run('format_version', '1');
-    st.run('kind', 'manual');
-    st.run('created_at', '1700000000000');
-    st.run('schema_version', '21');
-    st.run('data_hash', 'v21');
-  } finally {
-    bkp.close();
-  }
-}
+import { startServer } from '../../helpers/server-contract.mjs';
+import { buildOldSchemaBackup, seedManagedData, sha256File } from './_backup-fixture.js';
 
 test('50 双份只读差异比较：画师/来源关联/DPY/作品/文件增删改、按站点 PID 归属变更与兼容旧版比较，主库不变', async (t) => {
-  const { backupDir, dbFile, db, dataDir } = createBackupEnv(t);
+  const srv = await startServer(t, { prefix: 'r275-bkp-50-' });
+  const backupDir = (await srv.request('GET', '/api/library/status')).body.status.backupDir;
+  const db = srv.openDb();
+
   const first = seedManagedData(db, { now: 1_700_000_000_000, suffix: 'a' });
-  // F02：通过真实归属仓储按站点 PID（非 work.id）写入初始归属
-  const attrRepo = createAttributionRepository(db);
-  // 确保有一条纯数字站点 PID 作品用于精确核验 F02
   const wPid = Number(db.prepare('INSERT INTO work (created_at) VALUES (1700000000001)').run().lastInsertRowid);
   db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, 'P', '12345', 'available')").run(wPid);
   const addSource = db.prepare("INSERT INTO work_source (work_id, source, source_pid, status) VALUES (?, ?, ?, 'available')");
   const addWork = db.prepare('INSERT INTO work (created_at) VALUES (1700000000001)');
   addSource.run(addWork.run().lastInsertRowid, 'D', '12345');
   addSource.run(addWork.run().lastInsertRowid, 'Y', '23456');
-  attrRepo.upsertAttribution(12345, { yid: '23456', mainArtistId: first.artistId, pLinkState: 'linked' });
+  db.prepare(
+    "INSERT INTO work_attribution (pid, yid, main_artist_id, archive_society_id, p_link_state) VALUES (12345, '23456', ?, NULL, 'linked')",
+  ).run(first.artistId);
 
-  const left = createBackup({ db, backupDir, kind: 'manual', now: () => 1_700_000_001_000 });
+  const leftRes = await srv.request('POST', '/api/backup/run');
+  assert.equal(leftRes.status, 200, leftRes.text);
+  const left = leftRes.body;
 
   // 修改管理数据：新增 1 位画师/作品/DPY/本地文件，推进第一位画师 DPY 标记，并更改 PID 12345 的主画师归属
+  await new Promise((resolve) => setTimeout(resolve, 10));
   const second = seedManagedData(db, { now: 1_700_000_010_000, suffix: 'b' });
   db.prepare('UPDATE dpy_marker SET boundary_work_id = ? WHERE artist_id = ?').run(second.workId, first.artistId);
-  attrRepo.upsertAttribution(12345, { mainArtistId: second.artistId, pLinkState: 'linked' });
-  const right = createBackup({ db, backupDir, kind: 'manual', now: () => 1_700_000_020_000 });
+  db.prepare('UPDATE work_attribution SET main_artist_id = ? WHERE pid = 12345').run(second.artistId);
+
+  const rightRes = await srv.request('POST', '/api/backup/run');
+  assert.equal(rightRes.status, 200, rightRes.text);
+  const right = rightRes.body;
 
   db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
-  const liveHashBefore = sha256File(dbFile);
+  db.close();
+  const liveHashBefore = sha256File(srv.dbFile);
 
-  const diff = diffBackups({ left: left.file, right: right.file });
+  const diffRes = await srv.request('POST', '/api/backup/diff', {
+    left: path.basename(left.file),
+    right: path.basename(right.file),
+  });
+  assert.equal(diffRes.status, 200, diffRes.text);
+  const diff = diffRes.body;
   assert.equal(diff.compatible, true);
   assert.equal(diff.summary.artists.added, 1);
   assert.equal(diff.summary.sourceLinks.added, 1);
@@ -79,28 +62,17 @@ test('50 双份只读差异比较：画师/来源关联/DPY/作品/文件增删�
 
   // F01：兼容旧版（v21 缺 content_key 列）与当前版比较不报 no such column 且原文件 sha256 不变
   const v21File = path.join(backupDir, 'v21-left.sqlite');
-  makeV21Backup(v21File);
+  buildOldSchemaBackup(v21File, 21);
   const v21HashBefore = sha256File(v21File);
-  const compatDiff = diffBackups({ left: v21File, right: right.file });
+
+  const compatRes = await srv.request('POST', '/api/backup/diff', {
+    left: 'v21-left.sqlite',
+    right: path.basename(right.file),
+  });
+  assert.equal(compatRes.status, 200, compatRes.text);
+  const compatDiff = compatRes.body;
   assert.equal(compatDiff.compatible, true);
   assert.ok(compatDiff.summary.artists.added >= 2);
   assert.equal(sha256File(v21File), v21HashBefore, '兼容旧版比较不得修改原备份文件');
-
-  const routes = createBackupRoutes({
-    db,
-    dataDir,
-    pathConfig: { status: () => ({ backupDir }) },
-    clock: () => 1_700_000_030_000,
-  });
-  const base = await startTestServer(t, routes);
-  const res = await fetch(`${base}/api/backup/diff`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ left: path.basename(v21File), right: path.basename(right.file) }),
-  });
-  assert.equal(res.status, 200);
-  const body = await res.json();
-  assert.equal(body.compatible, true);
-
-  assert.equal(sha256File(dbFile), liveHashBefore, '双份只读比较绝不改写当前数据库');
+  assert.equal(sha256File(srv.dbFile), liveHashBefore, '双份只读比较绝不改写当前数据库');
 });

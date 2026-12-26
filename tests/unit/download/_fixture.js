@@ -106,6 +106,11 @@ export function downloadFixture(t, options = {}) {
       ...service,
       abortForArtist: (artistId) => ({ aborted: repo.abortForArtist(artistId, clock()) }),
       start: runner.start,
+      stopTask: (taskId) => {
+        const stopped = repo.abortTask(Number(taskId), clock());
+        runner.stop(Number(taskId));
+        return { stopped };
+      },
       repo,
       panel: readModel.panel,
       history: readModel.history,
@@ -152,12 +157,12 @@ function normalizeUnit(input) {
   const source = downloadSourceOf(input.url);
   const ext = input.ext ?? 'jpg';
   if (source != null) return input;
-  const page = input.pageKey ? ` ${input.pageKey}` : '';
+  const page = input.pageKey || `p${input.pageIndex ?? 0}`;
   return {
     ...input,
     url: `https://i.pximg.net/img-original/img/2024/01/01/00/00/00/${input.workId}_p${input.pageIndex ?? 0}.${ext}`,
     ext,
-    targetRelPath: `画师甲/${input.workId}${page} p0 画师甲.jpg`,
+    targetRelPath: `画师甲/${input.workId} ${page} 画师甲.${ext}`,
   };
 }
 
@@ -166,7 +171,7 @@ function cardOf(unit) {
   const fileName = slash >= 0 ? String(unit.targetRelPath).slice(slash + 1) : String(unit.targetRelPath ?? '');
   const yande = /^yande\.re\s+(\S+)/.exec(fileName);
   const danbooru = /^D_(\S+)/.exec(fileName);
-  const pixiv = /^(\d+)\s+p(\d+)\s+/.exec(fileName);
+  const pixiv = /^(\d+)[_ ]p(\d+)[. ]/.exec(fileName);
   const sourcePid = String(
     unit.sourcePid ?? (yande ? yande[1] : danbooru ? danbooru[1] : pixiv ? pixiv[1] : unit.workId),
   );
@@ -174,6 +179,9 @@ function cardOf(unit) {
   return {
     workId: unit.workId,
     pageKey,
+    force: unit.force === true,
+    tier: unit.tier ?? null,
+    angle: unit.angle ?? 0,
     __unit: {
       ...unit,
       artistId: unit.artistId,

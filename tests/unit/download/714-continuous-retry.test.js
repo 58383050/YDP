@@ -2,11 +2,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { downloadFixture, request, tick } from './_fixture.js';
+import { createDownloadRoutes } from '../../../src/server/download/routes.js';
 
 test('714 失败自动重试且无暂停/取消公开面', async (t) => {
   const f = downloadFixture(t, { transfer: async () => Promise.reject(new Error('boom')) });
   assert.equal(f.service.pause, undefined);
   assert.equal(f.service.cancel, undefined);
+  const routes = createDownloadRoutes({ service: f.service });
+  assert.deepEqual(
+    routes.map((route) => `${route.method} ${route.path}`),
+    ['POST /api/download/request', 'POST /api/download/stop', 'GET /api/download/panel', 'GET /api/download/history'],
+    '仅新增单任务停止入口，仍无整队暂停/取消',
+  );
+  assert.equal(routes.some((route) => /pause|cancel|abort/i.test(route.path)), false, '无整队暂停/取消/中止路由');
   f.service.start();
   const { task } = await f.controls.request(request());
   await tick();

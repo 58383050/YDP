@@ -1,8 +1,8 @@
 import Vue from 'vue';
 
 // 会话内 UI 状态：开合开关（持久数据一律在 sqlite，不在此）。
-// §6.4 会话态归属：reviewFilter（列表筛选，会话内不持久）、reviewRevision（review-changed
-// 自增计数，工作台重取触发器）也在此——与 panelOpen 同一事实源，不建第二套会话态。
+// §6.4 会话态归属：reviewFilter（列表筛选，会话内不持久）在此；review-changed 的
+// 自增计数与订阅者归 review-revision.js（同一问题一处持有）。
 // R2C-04：uiState 不公开——对外只暴露函数（取筛选对象/订阅 revision），消费方零直读。
 // M5：画师侧栏的会话态也归此处（§6.4）：筛选模式、搜索草稿、排序、滚动位置、当前查看画师、
 // 清零提示。侧栏组件关闭即销毁，这些状态仍保留在同一 observable 内，重开按原样恢复。
@@ -16,15 +16,21 @@ const uiState = Vue.observable({
   panelPopover: null, // 其他来源浮层的锚定画师 id（null＝无浮层；单开＝只有一个值，seq 470）
   viewingArtistId: null,
   exceptionNotice: null, // { text, seq } 一次性提示（seq 196）
+  // seq 188/191/195：异常筛选本次真正新进入的画师批次 { ids, seq }。只在本次运行内有意义：
+  // 重启后进程重建即清空，不把重建的既有待办伪装成「本次新增」。
+  exceptionNew: null,
+  exceptionIds: null,
+  runGeneration: 0,
+  panelLocate: null, // { artistId, seq } 右侧提示选定的画师定位请求（ArtistPanel 消费）
+  panelLocateResult: null, // { seq, ok } 左侧回报：该画师是否仍在当前可定位结果内
   reviewFilter: { status: '', kind: '', subject: '' },
-  reviewRevision: 0,
   sourcePriorityRevision: 0, // 偏好包写入来源排序后的无值重读信号（seq 84）
   logsOpen: false, // seq 827：日志模态开合（顶栏按钮开，Esc/关闭钮收）；模态宿主在 App.vue
   // ---- S04 抓取仪表盘会话态（B04 M3；§6.2：会话内不持久，重启清空）----
   // 激活页不在此存：seq 276 规定每次重开激活页归位端口监控，DashboardPage 以本地 data 承载
   // （组件卸载即销毁＝重开自然归位），无需会话态第二份表示。
   // seq 274：四内页各自独立滚动位置记忆（切走保存、切回恢复；互不串用；重启清空）。
-  dashboardScroll: { ports: 0, tasks: 0, results: 0, runtime: 0 },
+  dashboardScroll: {},
   // seq 273/223/231：端口卡展开记忆（跨内页保留；上限两张，第三张自动收起最早展开者——
   // 单一实现在 togglePortExpanded）。元素按展开先后排列（逐出取最早＝数组首）。
   portExpanded: [],
@@ -35,14 +41,12 @@ const uiState = Vue.observable({
   // 分栏比例不在此存（282：跨刷新/重启持久化由 014 ui_pref 唯一承载，不在会话态重复表示）。
   taskUi: {
     selectedTaskId: null,
+    openGroup: null,
     search: '',
     statusFilter: 'default', // 'default' | 'all' | 具体状态键
     // 339：各任务面「其他来源」父组开合——会话值，按面各持一份；切换任务或组件重挂载不清。
     otherOpen: { progress: false, lastRound: false },
-    // 338/339：当前展开的「主来源键」——会话值，按面各持一份。切任务时 TasksPage 先
-    //   detail=null（272/278）销毁来源子组件，组件 data 必丢；键存此处，重建后由
-    //   createMainSourceOpen 读会话初值，再交 task-state.js 统一判定（异常优先→同类继承→
-    //   低频清空）。与 otherOpen/historyOtherOpen 同属 taskUi 单一会话态，不新建第二套。
+    // 338/339：各任务面独立记忆主来源展开键。
     mainSourceOpen: { progress: null, lastRound: null },
     // 339：更早历史面按轮次的「其他来源」父组开合（轮次 ID 数组）。与 otherOpen 同一会话态，
     // 组件随任务切换重建后仍保留；外层轮次收起（327）不改写内层父组设定。
@@ -65,6 +69,7 @@ const uiState = Vue.observable({
   // /api/ui-prefs waterfall_anchor，§2.4 复用——SUP-09/10 页码回第 1 页由进程重建保证）。
   waterfallUi: {
     viewId: null,
+    societyId: null, // 479 独立社团作品视图
     version: 0,
     page: 1,
     strict: '', // 筛选快照（严格/宽松值；枚举映射不预置，§18-1）
@@ -73,11 +78,11 @@ const uiState = Vue.observable({
     pageSize: 0,
     // B05 M3：跳页意图 {target, seq, version}|null——PageInput 唯一写，WaterfallPage 唯一清
     seekRequest: null,
-    // B05 M4（§5.6）：列数变更信号——**无值**，只作「重读同一偏好」的触发（列数值本身只在
-    // ui_pref.waterfall_columns 与 WaterfallPage.columns，不在此存第二份、不落表）。
+    // 变更信号只通知重读，不存偏好值。
     columnsRevision: 0,
     displayPrefsRevision: 0,
     strictRevision: 0, // 偏好包写入筛选值后的重建信号（seq 84）
+    resolutionRevision: 0,
     selectionRevision: 0,
     blacklistRevision: 0,
   },
@@ -88,7 +93,6 @@ const uiState = Vue.observable({
 });
 
 let noticeSeq = 0;
-const reviewListeners = new Set();
 const crawlListeners = new Set();
 
 export function togglePanel() {
@@ -155,6 +159,20 @@ export function getNotificationsUi() {
 }
 
 export function setNotificationsUi(patch) {
+  if (patch.runId != null && notificationsUi.runId != null && patch.runId !== notificationsUi.runId) {
+    uiState.panelSearch = '';
+    uiState.panelDraft = '';
+    setTaskOpenGroup(null);
+    setTaskSelection(null);
+    uiState.dashboardScroll.tasks = 0;
+    setTaskHistoryOtherOpen([]);
+    setExceptionNewBatch(null);
+    uiState.exceptionNotice = null;
+    uiState.exceptionIds = null;
+    uiState.panelLocate = null;
+    uiState.panelLocateResult = null;
+    uiState.runGeneration += 1;
+  }
   Object.assign(notificationsUi, patch);
 }
 
@@ -167,15 +185,12 @@ export function getPanelUi() {
   return uiState;
 }
 
-// 模式互斥（seq 185）：进入异常筛选先把名称搜索存为非生效草稿并清空生效词；返回搜索时恢复并应用。
+// 模式互斥（seq 185）：search / exception / new-site 三者互斥，离开搜索保存草稿、返回搜索恢复。
 export function setPanelMode(mode) {
   if (mode === uiState.panelMode) return;
-  if (mode === 'exception') {
-    uiState.panelDraft = uiState.panelSearch;
-    uiState.panelSearch = '';
-  } else {
-    uiState.panelSearch = uiState.panelDraft;
-  }
+  if (uiState.panelMode === 'search') uiState.panelDraft = uiState.panelSearch;
+  if (mode === 'search') uiState.panelSearch = uiState.panelDraft;
+  else uiState.panelSearch = '';
   uiState.panelMode = mode;
 }
 
@@ -200,6 +215,7 @@ export function setPanelPopover(artistId) {
 }
 
 export function setViewingArtist(artistId) {
+  if (artistId !== null) uiState.waterfallUi.societyId = null;
   uiState.viewingArtistId = artistId;
 }
 
@@ -217,18 +233,45 @@ export function clearExceptionNotice(seq) {
   }
 }
 
-// web/main.js 唯一调用方（SSE review-changed 订阅）：自增计数并通知订阅者（工作台重取），
-// 不携带业务载荷（变更数据一律由消费方经既有只读取面重取）。
-export function bumpReviewRevision() {
-  uiState.reviewRevision += 1;
-  for (const cb of reviewListeners) cb(uiState.reviewRevision);
+// ---- seq 188/191/195：异常筛选新增画师提示（右侧通知栏普通区）----
+// 只保留「本次更新新进入」的那一批，替换而不累积；同一画师多条待办在源头已去重。
+// ids=null＝本批对象全部解决，右侧据此把提示卡标为已解决（F-05）。
+export function setExceptionIds(ids) {
+  uiState.exceptionIds = ids;
 }
 
-// 工作台唯一订阅入口（R2C-04 单消费方）；返回退订函数。
-export function onReviewChanged(cb) {
-  reviewListeners.add(cb);
-  return () => reviewListeners.delete(cb);
+let exceptionBatchSeq = 0;
+export function setExceptionNewBatch(ids) {
+  if (ids === null) {
+    uiState.exceptionNew = null;
+    return;
+  }
+  if (!Array.isArray(ids) || ids.length === 0) return;
+  exceptionBatchSeq += 1;
+  uiState.exceptionNew = { ids: [...new Set(ids)], seq: exceptionBatchSeq };
 }
+
+// 点击提示选定画师后的定位请求：右侧写入，左侧 ArtistPanel 消费并回报结果。
+let panelLocateSeq = 0;
+export function requestPanelLocate(artistId) {
+  panelLocateSeq += 1;
+  uiState.panelLocate = { artistId, seq: panelLocateSeq };
+  return panelLocateSeq;
+}
+
+export function setPanelLocateResult(seq, ok) {
+  uiState.panelLocateResult = { seq, ok: ok === true };
+}
+
+export function clearPanelLocate(seq) {
+  if (uiState.panelLocate !== null && uiState.panelLocate.seq === seq) {
+    uiState.panelLocate = null;
+  }
+}
+
+// review-changed 的会话内计数与订阅拆至 review-revision.js（同一问题一处持有）；
+// 本文件保留既有导出名，消费方 import 面不变。
+export { bumpReviewRevision, onReviewChanged } from './review-revision.js';
 
 // 会话内筛选态：返回 observable 内嵌对象本体（v-model 直改即响应式），跨页面切换保留。
 export function getReviewFilter() {
@@ -241,7 +284,7 @@ export function getReviewFilter() {
 // 值＝该页真实滚动位置：单栏页为数字（NaN 归 0）；任务页两栏各自滚动，存 { left, right }，
 // 仍是同一份会话记忆，不另建第二套滚动状态。
 export function setDashboardScroll(tab, value) {
-  if (!(tab in uiState.dashboardScroll)) return;
+  if (typeof tab !== 'string' || !tab) return;
   if (value != null && typeof value === 'object') {
     uiState.dashboardScroll[tab] = value;
     return;
@@ -285,6 +328,10 @@ export function getTaskUi() {
 
 export function setTaskSelection(taskId) {
   uiState.taskUi.selectedTaskId = taskId;
+}
+
+export function setTaskOpenGroup(group) {
+  uiState.taskUi.openGroup = group;
 }
 
 export function setTaskSearch(term) {
@@ -409,6 +456,10 @@ export function setWaterfallStrict(strict) {
 
 export function bumpStrictRevision() {
   uiState.waterfallUi.strictRevision += 1;
+}
+
+export function bumpResolutionRevision() {
+  uiState.waterfallUi.resolutionRevision += 1;
 }
 
 export function bumpSelectionRevision() {

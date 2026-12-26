@@ -4,10 +4,11 @@
 // 历史记录的获取（fetchRecords）由来源适配层提供（M3 接线）；本文件只负责作业循环：
 // 逐条经 admission 准入、汇总结果。门控（GM-324/325）将来在 admission 上游拦截（B04），本批不建钩子。
 
+import { setImmediate } from 'node:timers/promises';
 import { createVisitAdmission } from './metadata.js';
 
-export function createBackfill(db, { now = Date.now, recordPageFacts } = {}) {
-  const admission = createVisitAdmission(db, { now });
+export function createBackfill(db, { now = Date.now, onTags, recordPageFacts } = {}) {
+  const admission = createVisitAdmission(db, { now, onTags });
 
   // runBackfill(platform, fetchRecords)：fetchRecords() 返回来源记录数组（响应自带字段）。
   // 返回逐条准入结果；任何一条失败即上抛（不静默丢弃，不产生部分不可见状态——准入逐条事务）。
@@ -15,7 +16,12 @@ export function createBackfill(db, { now = Date.now, recordPageFacts } = {}) {
   // crawl 侧；本文件不 import crawl、不改准入判定分支，只在成功取得 P 页全集后登记既成事实。
   async function runBackfill(platform, fetchRecords) {
     const records = await fetchRecords(platform);
-    const results = records.map((record) => admission.admitSourceRecord(record, { now: now() }));
+    const results = [];
+    for (const record of records) {
+      // Yield only between committed visits, retaining the order of cross-source matches.
+      if (results.length && results.length % 16 === 0) await setImmediate();
+      results.push(admission.admitSourceRecord(record, { now: now() }));
+    }
     // 259/E02：成功取得 P 页全集（record.pages 为数组，与 engine.processRecord 的 known 判定
     // 同一条件；versioned／revisited／independent 都算，pagesPending／pages=null 不算）→ 经回调
     // 落 page_facts_known 事实。真实页事实已由 admission 落库，回调只收 { workId, source }。

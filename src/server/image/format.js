@@ -3,12 +3,54 @@
 // 运行期 sharp 解码器能力探测及统一解码探测（缓冲与流式文件共用同一块/箱结构读取抽象）。
 import fs from 'node:fs';
 import sharp from 'sharp';
+import { decodeJxlToPng } from './jxl-decoder.js';
 
 export const UNDECODABLE = 'download_undecodable';
 export const NOT_IMAGE = 'download_not_image';
 export const ANIMATABLE_EXCLUDED = 'animatable_excluded';
 
 export const DECODER_UNAVAILABLE = 'decoder_unavailable';
+
+const ANIMATED_TAGS = new Set([
+  'animated',
+  'animated_png',
+  'animated_gif',
+  'animated_webp',
+  'apng',
+  'ugoira',
+]);
+const ANIMATED_EXTS = new Set(['gif', 'zip', 'mp4', 'webm', 'mov', 'avi', 'mkv', 'm4v', 'swf', 'ogv']);
+const STATIC_EXTS = new Set(['jpg', 'jpeg', 'jpe', 'jfif', 'bmp']);
+
+function normalizedExtOf({ fileExt, url } = {}) {
+  if (typeof fileExt === 'string' && fileExt.trim() !== '') {
+    return fileExt.trim().replace(/^\./, '').toLowerCase();
+  }
+  if (typeof url === 'string' && url !== '') {
+    const pathname = URL.parse(url)?.pathname ?? url.split(/[?#]/, 1)[0];
+    const match = /\.([a-z0-9]+)$/i.exec(pathname);
+    if (match) return match[1].toLowerCase();
+  }
+  return '';
+}
+
+// 抓取接口元数据动静判定唯一权威：优先消费 illustType、动图标签与原图扩展名。
+export function classifyImageMetadata({ url, fileExt, tags, illustType } = {}) {
+  if (illustType != null) {
+    if (Number(illustType) === 2 || String(illustType).toLowerCase() === 'ugoira') return 'animated';
+  }
+  const tagList = Array.isArray(tags)
+    ? tags
+    : (typeof tags === 'string' ? tags.split(/\s+/) : []);
+  for (const raw of tagList) {
+    if (typeof raw === 'string' && ANIMATED_TAGS.has(raw.trim().toLowerCase())) return 'animated';
+  }
+  const ext = normalizedExtOf({ fileExt, url });
+  if (ANIMATED_EXTS.has(ext)) return 'animated';
+  if (STATIC_EXTS.has(ext)) return 'static';
+  if (ext === 'png') return 'png';
+  return 'unknown';
+}
 
 const SHARP_KEY_BY_MIME = Object.freeze({
   'image/jpeg': 'jpeg',
@@ -195,8 +237,8 @@ function gifFrameCount(src) {
   return frames;
 }
 
-// PNG 动画判定（APNG）：8 字节魔数后按 chunk 偏移跳读，IDAT/IEND 前出现 acTL 即为 APNG。
-function pngIsAnimated(src) {
+// APNG 在 IDAT 前声明 acTL。完整解码还须逐块跳到完整的空 IEND，不能以解码器统计成功代替。
+function pngIsAnimated(src, full) {
   let offset = 8;
   while (offset + 12 <= src.length) {
     const hdr = src.read(offset, 8);
@@ -204,11 +246,13 @@ function pngIsAnimated(src) {
     const len = readUInt32BE(hdr, 0);
     const type = ascii(hdr, 4, 4);
     if (type === 'acTL') return true;
-    if (type === 'IDAT' || type === 'IEND') return false;
+    if (!full && type === 'IDAT') return false;
+    if (type === 'IEND' && len === 0) return false;
     const next = offset + 12 + len;
     if (len > 0x7fffffff || next > src.length) break;
     offset = next;
   }
+  if (full) throw undecodable('download_integrity_rejected');
   return false;
 }
 
@@ -301,15 +345,19 @@ function jxlIsAnimated(src) {
   }
 }
 
-function isAnimatableSource(src) {
-  const sniffed = sniffSource(src);
+// 动图判定消费已嗅探出的类型，不再重复嗅探同一字节源。
+function animatableOf(src, sniffed, full = false) {
   if (sniffed === 'application/zip') return true;
   if (sniffed === 'image/gif') return gifFrameCount(src) > 1;
-  if (sniffed === 'image/png') return pngIsAnimated(src);
+  if (sniffed === 'image/png') return pngIsAnimated(src, full);
   if (sniffed === 'image/webp') return webpIsAnimated(src);
   if (sniffed === 'image/avif') return avifIsAnimated(src);
   if (sniffed === 'image/jxl') return jxlIsAnimated(src);
   return false;
+}
+
+function isAnimatableSource(src) {
+  return animatableOf(src, sniffSource(src));
 }
 
 // 动画作品排除唯一权威（695/77/80）：ugoira(.zip)、多帧 GIF、APNG、ANIM/ANMF WebP、avis/moov AVIF、动画 JXL。
@@ -337,12 +385,41 @@ function decoderUnavailable(contentType) {
   });
 }
 
-function classifySource(src) {
-  if (isAnimatableSource(src)) throw animatableError();
+async function jxlAsPng(bytes) {
+  try {
+    return await decodeJxlToPng(bytes);
+  } catch (error) {
+    // 能力缺失与坏字节是两种契约：缺解码器仍报 decoder_unavailable；
+    // 解码器存在但输入无效（截断/损坏）归入不可解码，不得包装成成功。
+    if (error?.code === DECODER_UNAVAILABLE) throw decoderUnavailable('image/jxl');
+    throw undecodable(UNDECODABLE);
+  }
+}
+
+// 图像准入的唯一分类：动图排除 → 非图拒绝 → 解码器能力（JXL 允许经运行期适配解码）。
+// 缓冲与文件入口共用本函数，只差传入的字节源；同一字节源只嗅探一次，能力也只查一次，
+// 结果同时携带类型与运行期解码路径，调用方不再按类型重查。
+function classifyImageSource(src, full) {
   const contentType = sniffSource(src);
+  if (animatableOf(src, contentType, full)) throw animatableError();
   if (contentType === 'application/octet-stream') throw undecodable(NOT_IMAGE);
-  if (!isDecoderSupported(contentType)) throw decoderUnavailable(contentType);
-  return contentType;
+  const supported = isDecoderSupported(contentType);
+  // 运行期解码器缺口只可能来自静态 JXL（sharp 未编入 libjxl）。
+  const runtimeDecode = contentType === 'image/jxl' && !supported;
+  if (!supported && !runtimeDecode) throw decoderUnavailable(contentType);
+  return { contentType, runtimeDecode };
+}
+
+// 交给 sharp 前的唯一准备入口：分类与运行期解码转换只在这里做一次。
+async function prepareInput(buf, full) {
+  const { contentType, runtimeDecode } = classifyImageSource(bufferSource(buf), full);
+  const input = runtimeDecode ? await jxlAsPng(buf) : buf;
+  return { input, contentType };
+}
+
+// 解码结果的元数据形状：JXL 经运行期转换后 sharp 看到的是 PNG，对外仍报 jxl。
+function metaOf(contentType, meta) {
+  return contentType === 'image/jxl' ? { ...meta, format: 'jxl' } : meta;
 }
 
 // 统一完整性探测与错误映射（内存与流式文件共用，避免行为分叉）。
@@ -356,7 +433,8 @@ async function probeSharpImage(image, contentType, full) {
   if (meta.pages != null && meta.pages > 1) throw animatableError();
   if (full) {
     try {
-      await image.stats();
+      if (meta.width * meta.height <= 1024 * 1024) await image.raw().toBuffer();
+      else await image.stats();
     } catch {
       throw undecodable('download_integrity_rejected');
     }
@@ -364,20 +442,56 @@ async function probeSharpImage(image, contentType, full) {
   return { contentType, format: meta.format, width: meta.width, height: meta.height };
 }
 
-// 统一静态图像解码探测（内存字节）。
-export async function decodeProbe(bytes, { full = false } = {}) {
+// 统一静态图像解码（内存字节）：一次得到可交给 sharp 的字节与元数据。
+// 封面、相似度等需要“解码 + 元数据”的消费方只调用本函数，避免同一输入重复转换。
+export async function decodeImage(bytes, { full = false } = {}) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array();
-  const contentType = classifySource(bufferSource(buf));
-  return probeSharpImage(sharp(buf, { sequentialRead: true, animated: true }), contentType, full);
+  const { input, contentType } = await prepareInput(buf, full);
+  const meta = await probeSharpImage(sharp(input, { sequentialRead: true, animated: true }), contentType, full);
+  return { input, meta: metaOf(contentType, meta) };
+}
+
+// 统一静态图像解码探测（内存字节）。
+export async function decodeProbe(bytes, options) {
+  return (await decodeImage(bytes, options)).meta;
+}
+
+// PNG/APNG 前缀扫描：按规范 acTL 必须位于首个 IDAT 之前；未在前缀内到达 IDAT 则返回 unknown。
+function classifyPartialPng(src) {
+  let offset = 8;
+  let sawIhdr = false;
+  while (offset + 8 <= src.length) {
+    const hdr = src.read(offset, 8);
+    if (hdr.length < 8) break;
+    const len = readUInt32BE(hdr, 0);
+    const type = ascii(hdr, 4, 4);
+    if (len > 0x7fffffff) return 'unknown';
+    if (type === 'IHDR') {
+      if (len !== 13 || offset + 12 + len > src.length) return 'unknown';
+      sawIhdr = true;
+    } else if (type === 'acTL') {
+      return 'animated';
+    } else if (type === 'IDAT') {
+      return sawIhdr ? 'static' : 'unknown';
+    } else if (type === 'IEND' && len === 0) {
+      return sawIhdr ? 'static' : 'unknown';
+    }
+    const next = offset + 12 + len;
+    if (next > src.length) return 'unknown';
+    offset = next;
+  }
+  return 'unknown';
 }
 
 // Incomplete input only proves what its bytes already establish.
 export async function classifyPartialImage(bytes) {
   const source = bufferSource(bytes);
-  if (isAnimatableSource(source)) return 'animated';
+  const sniffed = sniffSource(source);
+  if (sniffed === 'image/png') return classifyPartialPng(source);
+  if (animatableOf(source, sniffed)) return 'animated';
   // The decoder must see a valid JPEG frame header. Other formats can carry
   // animation evidence beyond the bytes observed so far.
-  if (sniffSource(source) !== 'image/jpeg') return 'unknown';
+  if (sniffed !== 'image/jpeg') return 'unknown';
   try {
     await decodeProbe(bytes);
     return 'static';
@@ -387,8 +501,15 @@ export async function classifyPartialImage(bytes) {
 }
 
 // 统一静态图像解码探测（按文件偏移直读完整块/箱结构分类后流式送 sharp，避免 64 KiB 截断与句柄占用）。
+// 同一文件只打开、只分类一次：分类结果同时决定 JXL 是否整读适配与是否流式送 sharp。
 export async function decodeFileProbe(filePath) {
-  const contentType = withFileSource(filePath, classifySource);
+  const { contentType, runtimeDecode } = withFileSource(filePath, src => classifyImageSource(src, true));
+  // 静态 JXL 且 sharp 无 libjxl：整读后只做转换，不重走分类。
+  if (runtimeDecode) {
+    const png = await jxlAsPng(fs.readFileSync(filePath));
+    const meta = await probeSharpImage(sharp(png, { sequentialRead: true, animated: true }), contentType, true);
+    return metaOf(contentType, meta);
+  }
   const image = sharp({ sequentialRead: true, animated: true });
   const source = fs.createReadStream(filePath);
   const readFailed = new Promise((_, reject) => source.once('error', reject));

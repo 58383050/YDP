@@ -25,7 +25,7 @@ test('60 单源关闭/启用：只改状态，不删三序与管理数据', (t) 
   assert.equal(registry.getState('X').state, 'disabled');
   assert.equal(clientFor.isActive('X'), false);
   assert.deepEqual(db.prepare('SELECT * FROM source_priority ORDER BY dimension, position').all(), before);
-  assert.deepEqual(priority.orderFor('image'), ['P', 'Y', 'D', 'X']);
+  assert.deepEqual(priority.orderFor('image'), ['Y', 'P', 'D', 'X']);
   registry.enable('X');
   assert.equal(registry.getState('X').state, 'active');
   assert.equal(clientFor.isActive('X'), true);
@@ -38,7 +38,7 @@ test('60 基础 P/Y/D 不可逐站关闭；未验收源不能直接启用', (t) 
     assert.throws(() => registry.enable(base), /base_source_not_closable/);
   }
   assert.throws(() => registry.disable('missing'), /unknown_source/);
-  db.prepare("UPDATE source_adapter SET state = 'pending_verification' WHERE source = 'K'").run();
+  db.prepare("INSERT INTO source_adapter(source,state) VALUES ('K','pending_verification')").run();
   registry.enable('K');
   assert.equal(registry.getState('K').state, 'pending_verification', '未验收源不得借启用绕过验收');
   db.prepare("UPDATE source_adapter SET state = 'disabled' WHERE source = 'X'").run();

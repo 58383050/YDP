@@ -5,6 +5,8 @@
 // 平台站点事实＝source_adapter.target_domain，以 siteOriginOf 注入（唯一读取面＝适配器注册表
 // 既有导出 getState）；origin_url 只作内容回链，不在此读。
 
+import { cooperationReader } from '../identity/coop-credits.js';
+import { siteWorksOfSociety } from '../identity/societies.js';
 import { createGates } from '../crawl/gates.js';
 import { createPriorityResolver } from '../platform/priority.js';
 import { createUiPrefs } from '../crawl/ui-prefs.js';
@@ -17,16 +19,35 @@ import { createPostedAt } from './posted-at.js';
 import { createRecovery } from './recovery.js';
 import { createWaterfallOrder } from './order.js';
 import { createWaterfallView } from './view.js';
+import { createAttributionFacts } from '../attribution/ownership.js';
+import { createNewSiteAck } from './new-site-ack.js';
 
-export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo, adapterRegistry, similarityRead = null, markers = [], rotAngleOf = () => 0, clock = Date.now }) {
+export function createWaterfallDomain(options) {
+  const { attributionRepo, identityRepo } = options;
+  return assemble(options, attributionRepo ? createAttributionFacts({ attributionRepo, identityRepo }) : null);
+}
+
+// 只读线程与主进程共用同一投影装配。跨域只取得归属事实，线程只持有排序读口。
+export function createWaterfallSnapshotReader(options) {
+  const { db, identityRepo } = options;
+  return assemble(options, createAttributionFacts({ db, identityRepo })).view.sortedCards;
+}
+
+function assemble({ db, projectView, identityRepo, crawlRepo, libraryRepo, adapterRegistry, similarityRead = null, markers = [], rotAngleOf = () => 0, clock = Date.now }, attributionFacts) {
   const priority = createPriorityResolver(db);
   const prefs = createUiPrefs(db);
+  const pLinkStateOf = (pid) => attributionFacts?.pLinkStateOf(pid) ?? null;
+  const attributionOfCard = (sources) => attributionFacts?.factsOfCard({ sources }) ?? null;
+  // 479：两套 ID 空间分开——参与画师范围用 societyWorksOfArtist（画师参与的作品），
+  // 独立社团范围用 attributionFacts.societyPidsOf（按社团归属查作品），不得互相代入。
+  const societyWorksOfArtist = artistId => attributionFacts?.societyWorksOfArtist(artistId) ?? [];
+  const societyPidsOf = (societyId) => attributionFacts?.societyPidsOf(societyId) ?? [];
   const siteOriginOf = (source) => adapterRegistry.getState(source)?.target_domain ?? null;
   // 相似读面只认一种形状：取值 → 读面对象或 null。组合根因构造顺序（本域先于相似域）注入
   // 取值函数；其余注入方（e2e 夹具／集成用例）直接给读面对象，此处归一。
   const similarityOf = typeof similarityRead === 'function' ? similarityRead : () => similarityRead;
   const gates = createGates({ repository: crawlRepo, clock });
-  const released = createReleasedFacts({ db, gates, roundIds: () => crawlRepo.listRoundIds() });
+  const released = createReleasedFacts({ db, gates, pLinkStateOf });
   // 页身份（646）与准入页并集（683）各成一模块，且都与「卡片当前本地文件」分属不同问题：
   // 移走本地选档不影响前两者；准入页只消费页身份导出，卡片也只消费同一 versionRowsOf／pageKeysOf。
   const pageIdentity = createPageIdentity({ db });
@@ -45,15 +66,21 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     pageIdentity,
     rotAngleOf,
     artistOfAdmittedWork: crawlRepo.artistOfWork,
+    attributionOfCard,
+    cooperation: cooperationReader(db, identityRepo),
+    societyWorksOfArtist,
+    societyPidsOf,
+    siteWorksOf: id => siteWorksOfSociety(identityRepo, id),
   });
   // 已准入页发布日期（756/DPY）自成一模块：移走卡片本地选档，本模块照常出料。
   const pageDates = createPageDates({ released, pageIdentity });
   // 组合根装配（组合优先于继承）：卡片模块（repository.js 三输出）与准入页模块（admitted-pages.js
-  // 一输出）在此合成一个读面，二者实现与存亡互不牵连；消费者只取所需函数。
-  const repository = { ...cards, admittedPagesOf: admittedPages.admittedPagesOf };
+  // 同步与分段读取）在此合成一个读面，二者实现与存亡互不牵连；消费者只取所需函数。
+  const repository = { ...cards, ...admittedPages };
   // 日期与补回各自独立出料（不因本地文件选择失效）：问题各归 posted-at／recovery。
   const postedAt = createPostedAt({ released, priority });
   const recovery = createRecovery({ released, crawlRepo });
+  const newSiteAck = createNewSiteAck(db);
   const orderProjection = createWaterfallOrder({
     repository,
     prefs,
@@ -61,13 +88,16 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     markers,
     postedAtOfSource: postedAt.postedAtOfSource,
     recoveryOf: recovery.recoveryOf,
+    ackAtOf: newSiteAck.ackMap,
   });
   const view = createWaterfallView({
+    projectView,
     repository,
     siteOriginOf,
     orderProjection,
     similarityOf,
     selectedArtistIds: () => identityRepo.listSelection(),
+    latestNewSiteWatermarkOf: newSiteAck.latestUnreadReleasedAt,
     clock,
   });
   return {
@@ -76,6 +106,7 @@ export function createWaterfallDomain({ db, identityRepo, crawlRepo, libraryRepo
     postedAt,
     orderProjection,
     view,
+    newSiteAck,
     // 读面唯一出口：取用时才解析（不受两域构造先后影响），未就位时如实为 null，端点据此 503。
     get similarity() {
       return similarityOf();

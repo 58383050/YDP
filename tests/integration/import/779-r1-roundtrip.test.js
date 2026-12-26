@@ -1,41 +1,49 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { createBackup } from '../../../src/server/backup/create.js';
-import { mergeImport } from '../../../src/server/import/merge.js';
-import { planImport } from '../../../src/server/import/plan.js';
+import test from 'node:test';
+import { startServer } from '../../helpers/server-contract.mjs';
+import { exportDbToBackup, runImportViaHttp } from './_backup-import.js';
 import { migrated } from './_database.js';
 
-function roundtrip(t, source, target) {
-  const backupDir = fs.mkdtempSync(path.join(os.tmpdir(), 'r275-import-r1-'));
-  t.after(() => fs.rmSync(backupDir, { recursive: true, force: true }));
-  const { file } = createBackup({ db: source, backupDir, kind: 'manual' });
-  const { rows, preview } = planImport({ db: target, file });
+async function roundtrip(t, source, target, { files = [] } = {}) {
+  const file = await exportDbToBackup(t, source);
+  const srv = await startServer(t, {
+    prefix: 'r275-779-r1-',
+    prepare({ dbFile, libraryRoot }) {
+      target.exec('PRAGMA wal_checkpoint(TRUNCATE)');
+      fs.copyFileSync(target.location(), dbFile);
+      for (const rel of files) {
+        const abs = path.join(libraryRoot, rel);
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, Buffer.from([1, 2, 3]));
+      }
+    },
+  });
+  const { preview, status } = await runImportViaHttp(srv, file);
+  assert.equal(status.state, 'done', JSON.stringify({ preview, status }));
   assert.deepEqual(preview.conflicts, []);
-  mergeImport(target, rows);
-  return preview.counts;
+  return { counts: preview.counts, db: srv.openDb({ readOnly: true }) };
 }
 
-test('same current name does not merge confirmed artists with distinct account IDs', t => {
-  const source = migrated(t);
-  const target = migrated(t);
+test('same current name does not merge confirmed artists with distinct account IDs', async (t) => {
+  const source = await migrated(t);
+  const target = await migrated(t);
   for (const [db, uid] of [[source, '202'], [target, '101']]) {
     db.exec(`INSERT INTO artist(id, status) VALUES (1, 'confirmed');
       INSERT INTO artist_name(artist_id, kind, name) VALUES (1, 'current', 'Shared');
       INSERT INTO account(artist_id, platform, account_uid) VALUES (1, 'P', '${uid}');`);
   }
-  const counts = roundtrip(t, source, target);
+  const { counts, db } = await roundtrip(t, source, target, { files: ['artist/existing.png'] });
   assert.deepEqual(counts.artist, { added: 1, merged: 0 });
-  const accounts = target.prepare('SELECT artist_id, account_uid FROM account ORDER BY account_uid').all();
-  assert.deepEqual(accounts.map(account => account.account_uid), ['101', '202']);
+  const accounts = db.prepare('SELECT artist_id, account_uid FROM account ORDER BY account_uid').all();
+  assert.deepEqual(accounts.map((account) => account.account_uid), ['101', '202']);
   assert.notEqual(accounts[0].artist_id, accounts[1].artist_id);
 });
 
-test('imports indistinguishable source versions as separate rows and preserves all file mappings', t => {
-  const source = migrated(t);
-  const target = migrated(t);
+test('imports indistinguishable source versions as separate rows and preserves all file mappings', async (t) => {
+  const source = await migrated(t);
+  const target = await migrated(t);
   for (const db of [source, target]) {
     db.exec(`INSERT INTO artist(id, status) VALUES (1, 'confirmed');
       INSERT INTO account(artist_id, platform, account_uid) VALUES (1, 'Y', '101');
@@ -50,24 +58,26 @@ test('imports indistinguishable source versions as separate rows and preserves a
       VALUES (1, 1, 'Y', '88', 10);
     INSERT INTO local_file(artist_id, rel_path, version_id, owned)
       VALUES (1, 'artist/existing.png', 1, 1);`);
-  const counts = roundtrip(t, source, target);
+  const { counts, db } = await roundtrip(t, source, target, { files: ['artist/existing.png'] });
   assert.deepEqual(counts.work_version, { added: 2, merged: 0 });
-  const files = target.prepare('SELECT rel_path, version_id FROM local_file ORDER BY rel_path').all();
-  assert.deepEqual(files.map(file => [file.rel_path, file.version_id]),
-    [['artist/existing.png', 1], ['artist/first.png', 2], ['artist/second.png', 3]]);
+  const files = db.prepare('SELECT rel_path, version_id FROM local_file ORDER BY rel_path').all();
+  assert.deepEqual(
+    files.map((file) => [file.rel_path, file.version_id]),
+    [['artist/existing.png', 1], ['artist/first.png', 2], ['artist/second.png', 3]],
+  );
 });
 
-test('a closed round with no released works survives when referenced by similarity', t => {
-  const source = migrated(t);
-  const target = migrated(t);
+test('a closed round with no released works survives when referenced by similarity', async (t) => {
+  const source = await migrated(t);
+  const target = await migrated(t);
   source.exec(`INSERT INTO artist(id, status) VALUES (1, 'confirmed');
     INSERT INTO crawl_round(id, batch_id, kind, status, started_at, ended_at)
       VALUES (1, 'empty', 'incremental', 'closed', 1, 2);
     INSERT INTO similarity_round(artist_id, related_round_id, status, created_at)
       VALUES (1, 1, 'completed', 2);`);
-  roundtrip(t, source, target);
-  const link = target.prepare(`SELECT c.batch_id FROM similarity_round s
+  const { db } = await roundtrip(t, source, target);
+  const link = db.prepare(`SELECT c.batch_id FROM similarity_round s
     JOIN crawl_round c ON c.id = s.related_round_id`).get();
   assert.equal(link.batch_id, 'empty');
-  assert.equal(target.prepare('SELECT count(*) AS n FROM crawl_work').get().n, 0);
+  assert.equal(db.prepare('SELECT count(*) AS n FROM crawl_work').get().n, 0);
 });

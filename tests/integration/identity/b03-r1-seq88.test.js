@@ -1,57 +1,37 @@
-// B03-R1（seq 88，归属 B02）：只验 B02 该行 loc 中指向本批的两项（construction-plan §9.3）——
-// (1) 画师人工确认路径：弱证据候选不经确认就不产生 account 记录，确认只走 §5.5 两入口
-//     （入口① POST /binding-candidates/:id/confirm、入口② POST /accounts）；
-// (2) 禁错跨源关联：同平台同账号 ID 挂两个画师只产生只读冲突，不自动合并/拆分/改身份；
-//     跨平台无证据不合并。
-// 不验实例登记流水线本身（归 B02）。种子一律经真实路径（registerArtist/writeBinding/HTTP 端点）。
-import test from 'node:test';
+// B03-R1（seq 88，归属 B02）：
+// (1) 弱证据候选不经确认不产生 account 记录，确认只走两处正式入口；
+// (2) 同平台同账号 ID 挂两个画师只产生只读冲突，不自动合并/拆分/改身份；跨平台无证据不合并。
+import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import { CONFLICT_EVIDENCE, identityFixture, syntheticSameUidFixture } from './_fixture.js';
-import { listenFree } from '../_listen.js';
-import { createIdentityRoutes } from '../../../src/server/identity/routes.js';
-import { createIdentifyRoutes } from '../../../src/server/identity/identify.js';
-import { createHandler } from '../../../src/server/http.js';
-import { autoAssociate, registerArtist } from '../../../src/server/identity/binding.js';
-import { detectConflicts } from '../../../src/server/identity/conflicts.js';
+import { createSharedServer } from '../../helpers/server-contract.mjs';
 
-function startServer(t, routes) {
-  const server = http.createServer(createHandler({ routes, staticRoot: null }));
-  return listenFree(server).then((port) => {
-    t.after(() => server.close());
-    return `http://127.0.0.1:${port}`;
-  });
+const CONFLICT_EVIDENCE = [{ kind: 'homepage_link', url: 'https://example.test/1' }];
+const getApp = createSharedServer(before, after, { prefix: 'r275-b03-seq88-' });
+
+function seedConfirmedArtist(app) {
+  const db = app.openDb();
+  const id = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
+  db.prepare('INSERT INTO artist_fetch_scope (artist_id) VALUES (?)').run(id);
+  db.close();
+  return id;
 }
 
-async function call(base, path, { method = 'GET', body } = {}) {
-  const res = await fetch(base + path, {
-    method,
-    headers: body === undefined ? {} : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return { status: res.status, body: await res.json() };
-}
-
-// 账号快照（只读断言助手，与夹具 bindingSnapshot 同纪律：经仓储公开面，不直写 SQL）。
-function accountSnapshot(repo) {
-  return repo
-    .listAllAccounts()
+function accountSnapshot(app, artistIds = null) {
+  const db = app.openDb({ readOnly: true });
+  const rows = db.prepare('SELECT * FROM account').all();
+  db.close();
+  return rows
+    .filter((a) => !artistIds || artistIds.includes(a.artist_id))
     .map((a) => `${a.id}:${a.artist_id}:${a.platform}:${a.account_uid}:${a.binding_origin}:${a.status}`)
     .sort();
 }
 
-test('B03-R1 弱证据候选不经确认不产生 account 记录；确认只经入口①写绑定', async (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-  const base = await startServer(t, [
-    ...createIdentityRoutes({ repo }),
-    ...createIdentifyRoutes({ repo }),
-  ]);
+test('B03-R1 弱证据候选不经确认不产生 account 记录；确认只经入口①写绑定', async () => {
+  const app = getApp();
+  const artistId = seedConfirmedArtist(app);
 
-  // 弱证据识别（只有平台+UID，无可核实 URL 结构）→ 只入候选队列
-  const res = await call(base, '/api/identify', {
-    method: 'POST',
-    body: { platform: 'p', accountUid: 'u-1', artistId, displayName: '候选甲' },
+  const res = await app.request('POST', '/api/identify', {
+    platform: 'p', accountUid: 'u-weak-1', artistId, displayName: '候选甲',
   });
   assert.equal(res.status, 200);
   assert.equal(res.body.outcome, 'ok');
@@ -60,107 +40,93 @@ test('B03-R1 弱证据候选不经确认不产生 account 记录；确认只经�
   assert.equal(res.body.candidates[0].queued, true);
   const candidateId = res.body.candidates[0].candidateId;
 
-  // 未确认：account 表 0 行，候选保持 pending
-  assert.deepEqual(accountSnapshot(repo), []);
-  assert.equal(repo.getCandidate(candidateId).status, 'pending');
+  assert.deepEqual(accountSnapshot(app, [artistId]), []);
+  const db0 = app.openDb({ readOnly: true });
+  assert.equal(db0.prepare('SELECT status FROM binding_candidate WHERE id = ?').get(candidateId).status, 'pending');
+  db0.close();
 
-  // 确认走入口①：写绑定（origin manual）+ 画师转 confirmed
-  const confirmed = await call(base, `/api/binding-candidates/${candidateId}/confirm`, { method: 'POST' });
+  const confirmed = await app.request('POST', `/api/binding-candidates/${candidateId}/confirm`);
   assert.equal(confirmed.status, 200);
   assert.equal(confirmed.body.created, true);
   assert.equal(confirmed.body.account.binding_origin, 'manual');
-  assert.deepEqual(accountSnapshot(repo), [
-    `${confirmed.body.account.id}:${artistId}:p:u-1:manual:active`,
+  assert.deepEqual(accountSnapshot(app, [artistId]), [
+    `${confirmed.body.account.id}:${artistId}:p:u-weak-1:manual:active`,
   ]);
-  assert.equal(repo.getCandidate(candidateId).status, 'confirmed');
+  const db1 = app.openDb({ readOnly: true });
+  assert.equal(db1.prepare('SELECT status FROM binding_candidate WHERE id = ?').get(candidateId).status, 'confirmed');
+  db1.close();
 });
 
-test('B03-R1 入口② POST /accounts 人工建档；跨平台同 UID 无证据不合并', async (t) => {
-  const { repo } = identityFixture(t);
-  const a = registerArtist(repo);
-  const b = registerArtist(repo);
-  const base = await startServer(t, createIdentityRoutes({ repo }));
+test('B03-R1 入口② POST /accounts 人工建档；跨平台同 UID 无证据不合并', async () => {
+  const app = getApp();
+  const a = seedConfirmedArtist(app);
+  const b = seedConfirmedArtist(app);
 
-  // 入口②：A 建平台 p 账号
-  const first = await call(base, '/api/accounts', {
-    method: 'POST',
-    body: { artistId: a, platform: 'p', accountUid: 'u-1', displayName: '甲' },
+  const first = await app.request('POST', '/api/accounts', {
+    artistId: a, platform: 'p', accountUid: 'u-cross-1', displayName: '甲',
   });
   assert.equal(first.status, 200);
   assert.equal(first.body.account.binding_origin, 'manual');
 
-  // 跨平台同 UID（y/u-1）挂 B：无证据不合并——独立账号行，两画师各自持有
-  const second = await call(base, '/api/accounts', {
-    method: 'POST',
-    body: { artistId: b, platform: 'y', accountUid: 'u-1', displayName: '乙' },
+  const second = await app.request('POST', '/api/accounts', {
+    artistId: b, platform: 'y', accountUid: 'u-cross-1', displayName: '乙',
   });
   assert.equal(second.status, 200);
   assert.notEqual(second.body.account.id, first.body.account.id);
   assert.equal(second.body.account.artist_id, b);
 
-  const accounts = repo.listAllAccounts();
+  const db = app.openDb({ readOnly: true });
+  const accounts = db.prepare('SELECT * FROM account WHERE account_uid = ?').all('u-cross-1');
+  db.close();
   assert.equal(accounts.length, 2);
   assert.deepEqual(
     accounts.map((r) => `${r.platform}:${r.account_uid}:${r.artist_id}`).sort(),
-    ['p:u-1:' + a, 'y:u-1:' + b].sort(),
+    [`p:u-cross-1:${a}`, `y:u-cross-1:${b}`].sort(),
   );
-  // 无跨源冲突（判定键含平台，跨平台同 UID 不成组）
-  assert.deepEqual(detectConflicts(repo), []);
+  const conflicts = await app.request('GET', '/api/identity/conflicts');
+  assert.equal(conflicts.body.conflicts.some((c) => c.accountUid === 'u-cross-1'), false);
 });
 
-test('B03-R1 同平台同账号 ID 挂两个画师：只产生只读冲突，自动路径不改写人工绑定', async (t) => {
-  const { repo, first, second } = syntheticSameUidFixture(t);
-  const base = await startServer(t, [
-    ...createIdentityRoutes({ repo }),
-    ...createIdentifyRoutes({ repo }),
-  ]);
-  const before = accountSnapshot(repo);
-  const conflictsBefore = detectConflicts(repo);
-  assert.equal(conflictsBefore.length, 1);
+test('B03-R1 同平台同账号 ID 挂两个画师：只产生只读冲突，自动路径不改写人工绑定', async () => {
+  const app = getApp();
+  const first = seedConfirmedArtist(app);
+  const second = seedConfirmedArtist(app);
+  // 人工 POST /api/accounts 对同键会改判归属；以存量双绑定行构造只读冲突契约。
+  const db = app.openDb();
+  db.prepare("INSERT INTO account (artist_id, platform, account_uid, display_name, status, binding_origin, binding_evidence) VALUES (?, 'p', 'u-dup-1', 'A', 'active', 'manual', ?)").run(first, JSON.stringify(CONFLICT_EVIDENCE));
+  db.prepare("INSERT INTO account (artist_id, platform, account_uid, display_name, status, binding_origin, binding_evidence) VALUES (?, 'p', 'u-dup-1', 'B', 'active', 'manual', ?)").run(second, JSON.stringify(CONFLICT_EVIDENCE));
+  db.close();
+
+  const beforeSnap = accountSnapshot(app, [first, second]);
+  const viaHttp = await app.request('GET', '/api/identity/conflicts');
+  assert.equal(viaHttp.status, 200);
+  const conflict = viaHttp.body.conflicts.find((c) => c.platform === 'p' && c.accountUid === 'u-dup-1');
+  assert.ok(conflict, '同平台同 UID 挂两画师必须检出冲突');
   assert.deepEqual(
-    conflictsBefore[0].artists.map((a) => a.artistId).sort((x, y) => x - y),
+    conflict.artists.map((a) => a.artistId).sort((x, y) => x - y),
     [first, second].sort((x, y) => x - y),
   );
+  assert.deepEqual(accountSnapshot(app, [first, second]), beforeSnap);
 
-  // 冲突只读：HTTP 检测端点前后账号快照与冲突输出完全相同（不合并/不拆分/不改身份）
-  const viaHttp = await call(base, '/api/identity/conflicts');
-  assert.equal(viaHttp.status, 200);
-  assert.equal(viaHttp.body.conflicts.length, 1);
-  assert.deepEqual(viaHttp.body.conflicts[0].artists.map((a) => a.artistId).sort((x, y) => x - y),
-    conflictsBefore[0].artists.map((a) => a.artistId).sort((x, y) => x - y));
-  assert.deepEqual(accountSnapshot(repo), before);
-  assert.deepEqual(detectConflicts(repo), conflictsBefore);
-
-  // 自动路径遇人工绑定：跳过留痕，不改写（538(3)）——强证据也不得动人工行
-  const auto = autoAssociate(repo, {
-    artistId: first,
-    platform: 'p',
-    accountUid: 'u-1',
-    displayName: '',
-    evidence: CONFLICT_EVIDENCE,
+  // 自动识别遇人工绑定不得改写任何已有绑定行
+  const auto = await app.request('POST', '/api/identify', {
+    artistId: first, platform: 'p', accountUid: 'u-dup-1', displayName: 'X',
   });
-  assert.equal(auto.skipped, true);
-  assert.equal(auto.reason, 'manual_binding_exists');
-  assert.deepEqual(accountSnapshot(repo), before);
+  assert.equal(auto.status, 200);
+  assert.deepEqual(accountSnapshot(app, [first, second]), beforeSnap);
 });
 
-test('B03-R1 强证据自动关联只经 autoAssociate → writeBinding 同一写路径落库（seq 539，非第三入口）', (t) => {
-  const { repo } = identityFixture(t);
-  const artistId = registerArtist(repo);
-
-  // 强证据（homepage_link）→ autoAssociate 内部直接走 writeBinding（origin auto），不落候选队列
-  const result = autoAssociate(repo, {
-    artistId,
-    platform: 'p',
-    accountUid: 'u-2',
-    displayName: '强证甲',
-    evidence: CONFLICT_EVIDENCE,
+test('B03-R1 客户端伪造 evidence 不得冒充强证据绕过候选确认队列', async () => {
+  const app = getApp();
+  const artistId = seedConfirmedArtist(app);
+  const res = await app.request('POST', '/api/identify', {
+    artistId, platform: 'p', accountUid: 'u-forged-2', displayName: '伪造强证', evidence: CONFLICT_EVIDENCE,
   });
-  assert.equal(result.strength, 'strong');
-  assert.equal(result.queued, undefined);
-  assert.equal(result.created, true);
-  const row = repo.listAllAccounts().find((r) => r.account_uid === 'u-2');
-  assert.ok(row, '强证据账号应落库');
-  assert.equal(row.binding_origin, 'auto');
-  assert.equal(row.artist_id, artistId);
+  assert.equal(res.status, 200);
+  const c = res.body.candidates[0];
+  assert.equal(c.strength, 'weak');
+  assert.equal(c.queued, true);
+  const db = app.openDb({ readOnly: true });
+  assert.equal(db.prepare("SELECT * FROM account WHERE platform = 'p' AND account_uid = 'u-forged-2'").get(), undefined);
+  db.close();
 });
