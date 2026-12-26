@@ -1,0 +1,29 @@
+﻿✔ 664/746 masonry · 海量作品双向滚动，卡片和占位节点总量有界 (16860.5915ms)
+ℹ {"children":11,"descendants":132,"height":240900,"jsHeapBytes":5287112}
+ℹ 16 scroll frames (ms) 493.7000000476837
+ℹ {"children":14,"descendants":168,"height":240900,"jsHeapBytes":6391704}
+✔ 664/746 justified · 海量作品双向滚动，卡片和占位节点总量有界 (662.4377ms)
+ℹ {"children":16,"descendants":192,"height":239928,"jsHeapBytes":5754948}
+ℹ 16 scroll frames (ms) 114.79999995231628
+ℹ {"children":14,"descendants":168,"height":239928,"jsHeapBytes":6500412}
+✔ 85/122/506 画师轨道、跨窗口 Shift 连选和勾选回显 (963.0106ms)
+ℹ {"children":22,"descendants":220,"height":106000,"jsHeapBytes":6500124}
+ℹ {"children":23,"descendants":230,"height":106000,"jsHeapBytes":7230560}
+✔ 650/651 屏外锚点恢复，调整窗口后仍能浏览同一件作品 (520.3571ms)
+✔ 646/690/707/750 单独查看画师、封面、详情和连续翻页 (1136.3474ms)
+ℹ {"coverMs":87.92379999999685,"detailMs":51.197299999999814,"appendMs":182.20839999999953}
+✔ 72/508 变高行展开、滚出、返回和收起均保留正确高度和状态 (556.0147ms)
+✔ 646/701/746 同作品不同页独立旋转，滚回后恢复，缓冲卡不抢读 (575.7609ms)
+ℹ {"reads":["/api/cover/1?variant=thumb","/api/cover/2?pageKey=p0&variant=thumb","/api/cover/2?pageKey=p1&variant=thumb","/api/cover/4?variant=thumb","/api/cover/5?variant=thumb","/api/cover/6?variant=thumb","/api/cover/7?variant=thumb"],"groups":[[7,4]]}
+✔ 122/1007 快速定位轨道仅改变列表位置，回到顶部仍是原顺序 (469.6859ms)
+✔ 746/750 前一个画师的封面请求挂起时仍可切换、出图和打开详情 (477.232ms)
+✔ 532/656 masonry · 分页追加与整批输入的末行尺寸、间距和总高度一致 (851.9565ms)
+✔ 532/656 justified · 分页追加与整批输入的末行尺寸、间距和总高度一致 (905.5044ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25376.5122

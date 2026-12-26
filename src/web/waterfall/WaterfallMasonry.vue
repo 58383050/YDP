@@ -1,39 +1,24 @@
 <template>
-  <!-- B05 M2 多列布局（方案 §6.1/§8.1 [选择] P2：CSS Grid 比例跨度——L64 .mm-masonry 同式，
-       间距唯一权威 tokens.waterfall.cardGapPx=8（P12），列数单一设置（seq 697）。
-       GM-197：只渲染可见附近卡片——窗口外条目以同跨度占位元素保持滚动高度（不假窗口）。
-       放置与可见判定按列内实际累计偏移（layout-model:placeColumns/visibleFlags，L1197—1260 同口径）。 -->
-  <div ref="grid" class="wf-grid" :class="{ 'justified-container': justified }" :style="gridStyle" data-testid="waterfall-masonry">
-    <div
-      v-for="entry in layout"
-      :key="cardInstanceKey(entry.card)"
-      class="wf-grid__item"
-      :style="itemStyle(entry)"
-      :data-work-id="entry.card.workId"
-      :data-page-key="entry.card.pageKey ?? 'single'"
-      :data-resolution="entry.card.resolution ?? ''"
-      :data-cluster="entry.card.clusterId == null ? null : 'true'"
-      :data-testid="'waterfall-item-' + entry.card.workId"
-    >
-      <WaterfallCard
-        v-if="entry.rendered"
-        :card="entry.card"
-        :angle="angleOf(entry.card)"
-        :eager="entry.inViewport"
-        :show-resolution="showResolution"
-        :thumb-sample="thumbSample"
-        @ctx="$emit('ctx', $event, entry.card)"
-        @open="$emit('open', entry.card)"
-        @download="$emit('download', $event)"
-      />
-    </div>
-  </div>
+  <CardPlane ref="plane" v-slot="entry" class="wf-grid" :class="{ 'justified-container': justified }"
+    :style="gridStyle" data-testid="waterfall-masonry">
+    <WaterfallCard
+      :card="entry.card"
+      :angle="rotationOf(entry.card)"
+      :eager="entry.inViewport"
+      :show-resolution="showResolution"
+      :thumb-sample="thumbSample"
+      @ctx="$emit('ctx', $event, entry.card)"
+      @open="$emit('open', entry.card)"
+      @download="$emit('download', $event)"
+    />
+  </CardPlane>
 </template>
 
 <script>
+import CardPlane from './card-plane.js';
 import WaterfallCard from './WaterfallCard.vue';
-import { cardInstanceKey } from './card-identity.js';
-import { columnCount, columnWidth, cardSpan, placeColumns, placeJustified, visibleFlags, viewportGroups } from './layout-model.js';
+import { columnCount, visibleFlags, viewportGroups } from './layout-model.js';
+import { gridWindow } from './grid-window.js';
 import { rotationOf } from './rotation-model.js';
 import tokens from '../shell/tokens.json';
 
@@ -41,8 +26,9 @@ const WF = tokens.waterfall;
 
 export default {
   name: 'WaterfallMasonry',
-  components: { WaterfallCard },
+  components: { WaterfallCard, CardPlane },
   props: {
+    viewId: String,
     items: { type: Array, required: true },
     columns: { type: Number, default: null }, // null＝未设列数偏好（走断点表）
     layoutMode: { type: String, default: 'masonry' },
@@ -51,7 +37,7 @@ export default {
     thumbSample: Boolean,
   },
   data() {
-    return { viewportWidth: 0, viewportHeight: 0, gridWidth: 0, scrollTop: 0, gridTop: 0 };
+    return { viewportWidth: window.innerWidth };
   },
   computed: {
     gapPx() {
@@ -63,8 +49,8 @@ export default {
     justified() {
       return this.layoutMode === 'justified';
     },
-    layoutPreference() {
-      return this.justified ? `justified:${this.justifiedBaseWidth}` : `masonry:${this.columns}`;
+    layoutInput() {
+      return { items: this.items, columns: this.cols, base: this.justified ? this.justifiedBaseWidth : null };
     },
     gridStyle() {
       const geometry = this.justified
@@ -73,7 +59,6 @@ export default {
             display: 'grid',
             gridTemplateColumns: `repeat(${this.cols}, 1fr)`,
             columnGap: `${this.gapPx}px`,
-            gridAutoRows: '1px',
           };
       return {
         ...geometry,
@@ -91,137 +76,109 @@ export default {
         '--wf-pill-radius': `${tokens.layout.pillRadiusPx}px`,
       };
     },
-    // 比例基准＝实测卡宽：网格宽已在 measure() 里取元素实宽（页面左右内边距、滚动条都已扣除），
-    // 1fr 分配后按列间距均分即真实列宽；首帧（mounted 前无元素可测）按窗口宽同式求，挂载后纠正。
-    colWidth() {
-      return columnWidth(this.gridWidth || window.innerWidth, this.cols, this.gapPx);
-    },
-    spans() {
-      return this.items.map((card) => cardSpan(card.resolution, this.colWidth, this.gapPx, WF.placeholderSpanPx));
-    },
-    // 每张卡的列号与列内实际上下沿（不按平均高度估算——长图跨屏也不会被误删）。
-    spaces() {
-      if (this.justified) {
-        return placeJustified(this.items.map(({ resolution }) => resolution),
-          this.gridWidth || window.innerWidth, this.justifiedBaseWidth, this.gapPx, WF.placeholderSpanPx);
-      }
-      return placeColumns(this.spans, this.cols);
-    },
-    layout() {
-      const viewTop = this.scrollTop - this.gridTop;
-      const viewHeight = this.viewportHeight || window.innerHeight;
-      const flags = visibleFlags(this.spaces, { viewTop, viewHeight });
-      return this.items.map((card, i) => ({
-        card,
-        box: this.spaces[i],
-        rendered: flags[i],
-        inViewport: this.spaces[i].bottom > viewTop && this.spaces[i].top < viewTop + viewHeight,
-      }));
-    },
   },
   watch: {
-    layoutPreference() {
-      this.keepViewportAnchor();
-    },
-    layout() {
-      this.emitViewport();
+    layoutInput: 'measure',
+    thumbSample() {
+      this.signature = null;
+      this.paint();
     },
   },
   mounted() {
-    this.lastViewportSig = '';
-    this.measure();
-    this.emitViewport();
-    this.bindListeners();
+    // @state-holder 当前实例持有布局、窗口和排程签名，随页面销毁释放。
+    this.resize = new ResizeObserver(this.measure);
+    this.resumeAfterActivate();
   },
   deactivated() {
-    this.inactive = true;
-    this.unbindListeners();
+    this.unbind();
   },
   beforeDestroy() {
-    this.unbindListeners();
+    this.unbind();
   },
   methods: {
-    cardInstanceKey,
+    rotationOf,
     resumeAfterActivate() {
       this.inactive = false;
-      this.measure();
-      this.bindListeners();
-    },
-    bindListeners() {
-      if (this.listening) return;
-      this.listening = true;
+      this.resize.observe(this.$el);
       window.addEventListener('resize', this.measure);
-      window.addEventListener('scroll', this.measure, { passive: true });
+      window.addEventListener('scroll', this.paint, { passive: true });
+      this.measure();
     },
-    unbindListeners() {
-      if (!this.listening) return;
-      this.listening = false;
+    unbind() {
+      this.inactive = true;
+      this.resize.disconnect();
       window.removeEventListener('resize', this.measure);
-      window.removeEventListener('scroll', this.measure);
+      window.removeEventListener('scroll', this.paint);
     },
-    keepViewportAnchor() {
-      if (window.scrollY === 0) return;
-      let anchor;
-      let previous;
-      for (const child of this.$refs.grid.children) {
-        const box = child.getBoundingClientRect();
-        if (box.bottom <= 0 || box.top >= window.innerHeight || (previous && box.top >= previous.top)) continue;
-        anchor = child;
-        previous = box;
-        if (box.top <= 0) break;
-      }
-      if (!anchor) return;
-      this.$nextTick(() => {
-        if (!anchor.isConnected) return;
-        const current = anchor.getBoundingClientRect();
-        // 跨过视口顶边时保留卡片内的相对位置，避免缩短后的卡片被完全滚出。
-        const targetTop = previous.top < 0
-          ? Math.max(1 - current.height, previous.top * current.height / previous.height)
-          : Math.min(previous.top, window.innerHeight - 1);
-        window.scrollBy(0, current.top - targetTop);
-      });
+    // 重排前记录跨顶边卡片内的相对位置。新位置可能完全落在旧窗口之外。
+    anchor() {
+      if (!window.scrollY) return null;
+      const top = this.scrollTop - this.gridTop;
+      const [index] = this.layout.intersect(top, top + window.innerHeight);
+      if (index == null) return null;
+      const box = this.layout.boxes[index];
+      return { index, offset: (top - box.top) / box.height };
+    },
+    canExtend(input, width) {
+      const prev = this.input;
+      return prev && this.width === width && prev.base === input.base && prev.columns === input.columns
+        && prev.items.length <= input.items.length
+        && prev.items.every((card, i) => card.resolution === input.items[i].resolution);
     },
     measure() {
       if (this.inactive) return;
       this.viewportWidth = window.innerWidth;
-      this.viewportHeight = window.innerHeight;
+      const input = this.layoutInput;
+      const rect = this.$el.getBoundingClientRect();
+      this.gridTop = rect.top + window.scrollY;
+      if (this.input !== input || this.width !== rect.width) {
+        const anchor = this.input?.items === input.items ? this.anchor() : null;
+        if (!this.canExtend(input, rect.width)) {
+          this.layout = gridWindow({
+            columns: input.columns, base: input.base, width: rect.width,
+            gap: this.gapPx, placeholder: WF.placeholderSpanPx,
+          });
+        }
+        this.input = input;
+        this.width = rect.width;
+        this.$el.style.height = this.layout.append(input.items) + 'px';
+        this.signature = null;
+        if (anchor) {
+          const box = this.layout.boxes[anchor.index];
+          const dy = Math.min(box.height - 1, anchor.offset * box.height);
+          window.scrollTo(0, this.gridTop + box.top + dy);
+        }
+      }
+      this.paint();
+    },
+    centerWork(workId) {
+      if (this.inactive) return;
+      const index = this.items.findIndex(card => card.workId === workId);
+      if (index < 0) return;
+      const box = this.layout.boxes[index];
+      window.scrollTo(0, this.gridTop + box.top + (box.height - window.innerHeight) / 2);
+      this.paint();
+    },
+    paint() {
+      if (this.inactive) return;
       this.scrollTop = window.scrollY;
-      // 网格实宽＝比例基准（不含页面内边距）；网格顶在文档中的位置供可见判定用（同量纲）。
-      if (this.$refs.grid) {
-        const rect = this.$refs.grid.getBoundingClientRect();
-        this.gridWidth = rect.width;
-        this.gridTop = rect.top + window.scrollY;
-      }
-    },
-    // 显式放置：列＝placeColumns 的最短列，行起点＝列内累计偏移（1px 行高，偏移即行号）。
-    itemStyle(entry) {
-      const { width, height, column, top, bottom } = entry.box;
-      if (this.justified) {
-        return {
-          '--jstf-width-ratio': (Math.floor(width * 64) / 64) / this.justifiedBaseWidth,
-          '--jstf-height-ratio': height / this.justifiedBaseWidth,
-        };
-      }
-      return {
-        gridColumn: column + 1,
-        gridRowStart: top + 1,
-        gridRowEnd: `span ${bottom - top}`,
-        marginBottom: this.gapPx + 'px',
-      };
-    },
-    angleOf(card) {
-      return rotationOf(card);
-    },
-    emitViewport() {
-      if (this.items.length === 0 || this.viewportHeight <= 0) return;
-      const groups = viewportGroups(this.items, this.spaces, {
-        viewTop: this.scrollTop - this.gridTop,
-        viewHeight: this.viewportHeight,
-        renderedFlags: this.layout.map((e) => e.rendered),
-      });
-      const sig = JSON.stringify(groups);
-      if (sig === this.lastViewportSig) return;
-      this.lastViewportSig = sig;
+      // 提示条显隐可能只改变网格的文档位置，不改变宽高。
+      const viewTop = -this.$el.getBoundingClientRect().top;
+      this.gridTop = this.scrollTop - viewTop;
+      const viewHeight = window.innerHeight;
+      const { boxes, intersect } = this.layout;
+      const indices = intersect(viewTop - viewHeight, viewTop + 2 * viewHeight);
+      const spaces = indices.map(i => boxes[i]);
+      const visible = visibleFlags(spaces, { viewTop, viewHeight, bufferScreens: 0 });
+      const signature = indices.map((n, i) => visible[i] ? n + 1 : -n - 1).join(',');
+      if (this.signature === signature) return;
+      this.signature = signature;
+      this.$refs.plane.show(this.items, boxes, indices, visible, this.layoutInput.base);
+      if (!this.items.length) return;
+      const groups = viewportGroups(this.items, boxes, { viewTop, viewHeight, indices });
+      const schedule = JSON.stringify([this.viewId, this.thumbSample, groups.visible, groups.imminent]);
+      if (schedule === this.lastSchedule) return;
+      this.lastSchedule = schedule;
       this.$emit('viewport', groups);
     },
   },
@@ -229,12 +186,14 @@ export default {
 </script>
 
 <style scoped>
-.justified-container {
-  display: flex;
-  flex-wrap: wrap;
+.wf-grid {
+  position: relative;
+  overflow-anchor: none;
 }
-.justified-container > .wf-grid__item {
-  flex: none;
+.wf-grid ::v-deep .wf-grid__item {
+  position: absolute;
+}
+.justified-container ::v-deep .wf-grid__item {
   width: calc(1px * var(--jstf-w) * var(--jstf-width-ratio));
   height: calc(1px * var(--jstf-w) * var(--jstf-height-ratio));
 }

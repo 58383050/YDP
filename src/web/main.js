@@ -116,7 +116,10 @@ async function bootstrap() {
   const similarityEvents = createSimilarityEventChannel();
   let panelRead = null;
   function markSolo(panel, artistId) {
-    for (const row of panel.artists) row.selected = row.artistId === artistId;
+    panel.artists = Object.freeze(panel.artists.map(row => {
+      const selected = row.artistId === artistId;
+      return row.selected === selected ? row : { ...row, selected };
+    }));
   }
 
   new Vue({
@@ -174,6 +177,7 @@ async function bootstrap() {
             if (read !== panelRead) return;
             panelRead = null;
             if (read.solo) markSolo(panel, read.solo);
+            else Object.freeze(panel.artists);
             this.panel = panel;
             this.panelState = 'ready';
             syncSelection(panel);

@@ -1,0 +1,12 @@
+src/web/artist-panel/ArtistRow.vue 10696
+src/web/artist-panel/PanelList.vue 9902
+src/web/main.js 8991
+src/web/waterfall/WaterfallCard.vue 10349
+src/web/waterfall/WaterfallMasonry.vue 7172
+src/web/waterfall/WaterfallPage.vue 19711
+src/web/waterfall/layout-model.js 6306
+src/web/artist-panel/row-window.js 5156
+src/web/shell/dom-window.js 1576
+src/web/waterfall/card-plane.js 1648
+src/web/waterfall/grid-window.js 2075
+tests/integration/web/step23-virtual-scroll.test.mjs 15533

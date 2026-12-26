@@ -39,7 +39,7 @@
         tabindex="0"
         @mouseenter="hovered = true"
         @mouseleave="hovered = false"
-        @keydown.f2.prevent="namesOpen = !namesOpen"
+        @keydown.f2.prevent="$emit('history', !namesOpen)"
         aria-keyshortcuts="F2"
         :aria-label="entry.name"
         :data-testid="'artist-name-' + entry.rowKey"
@@ -70,7 +70,7 @@
       v-if="namesOpen"
       class="artist-row__names-panel"
       :artist-id="entry.artistId"
-      @close="namesOpen = false"
+      @close="$emit('history', false)"
     />
 
     <!-- G-CAND-528：无悬停环境（键盘聚焦 / 触摸长按）下的完整真实名称。
@@ -114,11 +114,12 @@ export default {
     // 读取面行记录（query.js）＋ B04 接缝字段（tasks / lastSuccessAt / otherSources 本批不产出）。
     entry: { type: Object, required: true },
     selected: { type: Boolean, default: false },
+    namesOpen: Boolean,
     solo: { type: Boolean, default: false },
     popoverOpen: { type: Boolean, default: false },
   },
   data() {
-    return { hovered: false, nameFocus: false, longPressReveal: false, namesOpen: false };
+    return { hovered: false, nameFocus: false, longPressReveal: false };
   },
   computed: {
     folderSource() {

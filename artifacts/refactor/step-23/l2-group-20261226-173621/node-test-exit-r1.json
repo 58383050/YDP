@@ -1,0 +1,53 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test tests/**/*.test.js tests/**/*.test.mjs",
+  "args": [
+    "--test",
+    "tests/**/*.test.js",
+    "tests/**/*.test.mjs"
+  ],
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "startedAt": "2026-12-26T09:37:26.462Z",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "timeoutMs": 1200000,
+  "durationMs": 424406,
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "port": 15303,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-23\\l2-group-20261226-173621\\node-run-r1\\node-data",
+  "summary": {
+    "tests": 4308,
+    "pass": 4301,
+    "fail": 6,
+    "skipped": 1,
+    "todo": 0,
+    "durationMs": 424255.562,
+    "cancelled": 0
+  },
+  "failures": {
+    "files": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/crawl/1098-catalog-start.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/notifications/1054-unclassified-causes.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "tests": [
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "594/617/625 source binding and production rescan persist a multi-page Danbooru catalog",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "1054 同画师未分类失败：相同原因合并，不同原因分卡且目标各取最新",
+      "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately",
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "594/617/625 source binding and production rescan persist a multi-page Danbooru catalog",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "1054 同画师未分类失败：相同原因合并，不同原因分卡且目标各取最新",
+      "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+    ]
+  },
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-23\\l2-group-20261226-173621\\node-test-full-r1.log"
+}

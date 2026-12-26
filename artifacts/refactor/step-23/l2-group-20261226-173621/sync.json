@@ -1,0 +1,107 @@
+{
+  "fixedWorkdir": "D:\\tmp\\r275-l2-runner",
+  "reusedExistingDirectory": true,
+  "initializedThisRun": false,
+  "scopeFile": "artifacts/refactor/step-23/scope.txt",
+  "scopeOnlySync": true,
+  "outsideScopeSynced": false,
+  "incremental": {
+    "checked": 12,
+    "copiedCount": 12,
+    "copied": [
+      "src/web/artist-panel/ArtistRow.vue",
+      "src/web/artist-panel/PanelList.vue",
+      "src/web/main.js",
+      "src/web/waterfall/WaterfallCard.vue",
+      "src/web/waterfall/WaterfallMasonry.vue",
+      "src/web/waterfall/WaterfallPage.vue",
+      "src/web/waterfall/layout-model.js",
+      "src/web/artist-panel/row-window.js",
+      "src/web/shell/dom-window.js",
+      "src/web/waterfall/card-plane.js",
+      "src/web/waterfall/grid-window.js",
+      "tests/integration/web/step23-virtual-scroll.test.mjs"
+    ],
+    "unchanged": [],
+    "fullCopyPerformedThisRun": false
+  },
+  "nodeModules": {
+    "path": "D:\\tmp\\r275-l2-runner\\node_modules",
+    "linkType": "symbolic-link-or-junction",
+    "linkTarget": "D:\\program files\\tools\\codeg-YDP\\node_modules"
+  },
+  "candidates": [
+    {
+      "path": "src/web/artist-panel/ArtistRow.vue",
+      "sourceSha256": "262F03382FEE2319831FBCC744804B2DA763EFD7AD6350BA485B3BEBDB1C6295",
+      "runnerSha256": "262F03382FEE2319831FBCC744804B2DA763EFD7AD6350BA485B3BEBDB1C6295",
+      "matched": true
+    },
+    {
+      "path": "src/web/artist-panel/PanelList.vue",
+      "sourceSha256": "A906CE99C6F271BE3D6D8112C39B44B6564387F141B301DECC1B47978F1142E5",
+      "runnerSha256": "A906CE99C6F271BE3D6D8112C39B44B6564387F141B301DECC1B47978F1142E5",
+      "matched": true
+    },
+    {
+      "path": "src/web/main.js",
+      "sourceSha256": "AA6345C8D53619ACC0AA3F12747F13C5CF32D6BC50414461D3039A631EB7A13A",
+      "runnerSha256": "AA6345C8D53619ACC0AA3F12747F13C5CF32D6BC50414461D3039A631EB7A13A",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/WaterfallCard.vue",
+      "sourceSha256": "2E0D17191D6B9D9C55050B41639A7643ECF56B551D2466E0B5ECA433E05A72A0",
+      "runnerSha256": "2E0D17191D6B9D9C55050B41639A7643ECF56B551D2466E0B5ECA433E05A72A0",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/WaterfallMasonry.vue",
+      "sourceSha256": "CED8919DC9DCEDB1E11AC8E5D302C8291223B79F63190DA419059D7E71D71F09",
+      "runnerSha256": "CED8919DC9DCEDB1E11AC8E5D302C8291223B79F63190DA419059D7E71D71F09",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/WaterfallPage.vue",
+      "sourceSha256": "D9AAD684059D5DC356D9ACBC432229F7757B052593A1E0F34A7AC75EC9A1FE20",
+      "runnerSha256": "D9AAD684059D5DC356D9ACBC432229F7757B052593A1E0F34A7AC75EC9A1FE20",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/layout-model.js",
+      "sourceSha256": "2183BB3FBAD9074043A360BF41EAE258C590547D22ADC45AF2E51E37111FED27",
+      "runnerSha256": "2183BB3FBAD9074043A360BF41EAE258C590547D22ADC45AF2E51E37111FED27",
+      "matched": true
+    },
+    {
+      "path": "src/web/artist-panel/row-window.js",
+      "sourceSha256": "82E491710D91AA304D0EA8C11CB68B92115BE935031E68D0D9233F48B0E2BADE",
+      "runnerSha256": "82E491710D91AA304D0EA8C11CB68B92115BE935031E68D0D9233F48B0E2BADE",
+      "matched": true
+    },
+    {
+      "path": "src/web/shell/dom-window.js",
+      "sourceSha256": "ADF69AA16907894311D5245EFFFAA11AB35EC44E9BAAE5814C4DA14307AB5D11",
+      "runnerSha256": "ADF69AA16907894311D5245EFFFAA11AB35EC44E9BAAE5814C4DA14307AB5D11",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/card-plane.js",
+      "sourceSha256": "899BB45A11826DE77ACFF26AFEE701FFAF52F259C32B9400C89092FFD9707F81",
+      "runnerSha256": "899BB45A11826DE77ACFF26AFEE701FFAF52F259C32B9400C89092FFD9707F81",
+      "matched": true
+    },
+    {
+      "path": "src/web/waterfall/grid-window.js",
+      "sourceSha256": "F0C36D17EA426A9AB3BE4F8777BA86AFC7CB72958818BE462DF1B75DA0966870",
+      "runnerSha256": "F0C36D17EA426A9AB3BE4F8777BA86AFC7CB72958818BE462DF1B75DA0966870",
+      "matched": true
+    },
+    {
+      "path": "tests/integration/web/step23-virtual-scroll.test.mjs",
+      "sourceSha256": "3C16BD9380EA30D24949E0B8EC3A549000B1351AA7401DA45E34A229BF299A74",
+      "runnerSha256": "3C16BD9380EA30D24949E0B8EC3A549000B1351AA7401DA45E34A229BF299A74",
+      "matched": true
+    }
+  ]
+}

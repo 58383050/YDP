@@ -81,22 +81,20 @@ export default {
       }
     },
     eager(next) {
-      if (next && !this.coverUrl && !this.coverLoading && !this._isDestroyed) {
-        this.loadCover();
-      }
+      if (!next && this.coverLoading) this.cancelRead();
+      if (next && !this.coverUrl && !this.coverLoading) this.loadCover();
     },
     thumbSample() {
-      if (!this._isDestroyed) this.loadCover();
+      this.revokeCover();
+      this.loadCover();
     },
   },
   mounted() {
-    if (this.eager !== false) this.loadCover();
+    this.loadCover();
     this.offCover = onCoverChanged((detail) => this.onCoverEvent(detail));
   },
   beforeDestroy() {
-    this.coverRead?.abort();
-    this.coverSeq += 1;
-    this.coverRetryPending = false;
+    this.cancelRead();
     this.revokeCover();
     if (this.offCover) this.offCover();
   },
@@ -126,7 +124,15 @@ export default {
         this.coverUrl = null;
       }
     },
+    cancelRead() {
+      this.coverRead?.abort();
+      this.coverSeq += 1;
+      this.coverLoading = false;
+      this.coverRetryPending = false;
+    },
     async loadCover() {
+      // 首连、重连、就绪通知和偏好更新共用同一准入。缓冲区只参与排程。
+      if (this.eager === false || this._isDestroyed) return;
       // @state-holder coverRead — only this card owns its browser request.
       this.coverRead?.abort();
       this.coverRead = new AbortController();
@@ -155,30 +161,17 @@ export default {
       }
     },
     onCoverEvent(detail) {
-      if (detail?.kind === 'ready') {
-        if (detail.workId === this.card.workId && (detail.pageKey ?? null) === (this.card.pageKey ?? null) && !this.coverUrl) {
-          if (this.coverLoading) this.coverRetryPending = true;
-          else if (!this._isDestroyed) this.loadCover();
-        }
-        return;
-      }
-      if (detail?.kind === 'reconnect') {
-        if (!this.coverUrl) {
-          if (this.coverLoading) this.coverRetryPending = true;
-          else if (!this._isDestroyed) this.loadCover();
-        }
-        return;
+      const ready = detail?.kind === 'ready' && detail.workId === this.card.workId
+        && (detail.pageKey ?? null) === (this.card.pageKey ?? null);
+      if ((ready || detail?.kind === 'reconnect') && !this.coverUrl) {
+        if (this.coverLoading) this.coverRetryPending = true;
+        else this.loadCover();
       }
       if (detail?.kind === 'artist-purged' && detail.artistId === this.card.artistId) {
-        this.coverRead?.abort();
-        this.coverSeq += 1;
-        this.coverLoading = false;
+        this.cancelRead();
         this.coverFailed = false;
-        this.coverRetryPending = false;
         this.revokeCover();
-        this.$nextTick(() => {
-          if (!this._isDestroyed && this.eager !== false) this.loadCover();
-        });
+        this.$nextTick(this.loadCover);
       }
     },
   },

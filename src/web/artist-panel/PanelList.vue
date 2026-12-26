@@ -27,23 +27,7 @@
         @close="$emit('close-candidates')"
         @confirmed="$emit('confirmed')"
       />
-      <div class="artist-panel__rows" data-testid="artist-rows">
-        <ArtistRow
-          v-for="entry in entries"
-          :key="entry.rowKey"
-          :entry="entry"
-          :selected="pending[entry.artistId]?.selected ?? (entry.selected === true)"
-          :solo="entry.artistId === ui.viewingArtistId"
-          :popover-open="entry.artistId === ui.panelPopover"
-          @select="onRowSelect"
-          @solo="$emit('solo', $event)"
-          @new-site="$emit('new-site', $event)"
-          @society="$emit('society', $event)"
-          @manage="$emit('manage', $event)"
-          @other="$emit('other', $event)"
-          @rescan-menu="$emit('rescan-menu', $event)"
-        />
-      </div>
+      <div ref="rows" class="artist-panel__rows" data-testid="artist-rows"></div>
     </div>
     <EmptyState
       v-if="entries.length === 0"
@@ -74,9 +58,10 @@
 // （seq 513）、会话态滚动位置恢复（§6.4）。检索/异常/浮层宿主语义在 ArtistPanel，
 // 行数据派生在 panel-model.js；本组件只持有滚动几何这一项职责。
 import tokens from '../shell/tokens.json';
-import { getPanelUi, setPanelScroll } from '../shell/store.js';
+import { setPanelScroll } from '../shell/store.js';
 import { resolveKey } from '../shell/hotkeys.js';
 import { rangeIds, selectableIds } from './panel-selection.js';
+import { createRowWindow } from './row-window.js';
 import ArtistRow from './ArtistRow.vue';
 import EmptyState from './EmptyState.vue';
 import FastScroll from './FastScroll.vue';
@@ -86,7 +71,7 @@ const L = tokens.layout;
 
 export default {
   name: 'PanelList',
-  components: { ArtistRow, EmptyState, FastScroll, SearchCandidates },
+  components: { EmptyState, FastScroll, SearchCandidates },
   props: {
     entries: { type: Array, default: () => [] },
     ui: { type: Object, required: true },
@@ -105,6 +90,8 @@ export default {
     return {
       // @state-holder 只在写入及刷新期间保护本次点击，旧面板响应不能改回勾选框。
       pending: {},
+      // @state-holder 名称历史属于本次列表会话，离开渲染窗口不等于用户关闭。
+      histories: {},
       scrollTop: 0,
       scrollHeight: 0,
       clientHeight: 0,
@@ -120,15 +107,48 @@ export default {
     // 连选锚点在本组件内唯一持有（不放进 store：只有本列表消费）。
     this.anchorId = null;
   },
-  mounted() {
-    this.$nextTick(() => {
+  watch: {
+    entries(entries) {
+      for (const key of Object.keys(this.histories)) {
+        if (!entries.some(row => row.rowKey === key)) this.$delete(this.histories, key);
+      }
       this.measure();
+    },
+  },
+  mounted() {
+    this.rowWindow = createRowWindow(this, this.$refs.scroller, this.$refs.rows, this.renderRow, this.measure);
+    this.measure();
+    this.$nextTick(() => {
       // §6.4 滚动位置是会话态：重开面板按上次位置恢复（不新建持久化恢复功能）。
       this.$refs.scroller.scrollTop = this.ui.panelScroll;
       this.onScroll();
     });
   },
+  beforeDestroy() {
+    this.rowWindow.dispose();
+  },
   methods: {
+    renderRow(h, { entry }) {
+      const forward = event => payload => this.$emit(event, payload);
+      return h(ArtistRow, {
+        props: {
+          entry,
+          namesOpen: this.histories[entry.rowKey] === true,
+          selected: this.pending[entry.artistId]?.selected ?? (entry.selected === true),
+          solo: entry.artistId === this.ui.viewingArtistId,
+          popoverOpen: entry.artistId === this.ui.panelPopover,
+        },
+        on: {
+          history: open => {
+            if (open) this.$set(this.histories, entry.rowKey, true);
+            else this.$delete(this.histories, entry.rowKey);
+          },
+          select: this.onRowSelect, solo: forward('solo'), 'new-site': forward('new-site'),
+          society: forward('society'), manage: forward('manage'), other: forward('other'),
+          'rescan-menu': forward('rescan-menu'),
+        },
+      });
+    },
     // Ctrl+A 全选当前筛选结果（entries 中全部可选画师行，不限视口内已渲染行）。
     onKeydown(event) {
       const { action, handled } = resolveKey('list', event);
@@ -162,24 +182,21 @@ export default {
     measure() {
       const el = this.$refs.scroller;
       if (!el) return;
+      this.firstVisibleName = this.rowWindow.show(this.entries);
       this.scrollHeight = el.scrollHeight;
       this.clientHeight = el.clientHeight;
       this.scrollTop = el.scrollTop;
-      this.updateFirstVisibleName();
     },
     onScroll() {
       const el = this.$refs.scroller;
       if (!el) return;
       const top = el.scrollTop;
       const delta = top - this.scrollTop;
-      this.scrollTop = top;
-      this.scrollHeight = el.scrollHeight;
-      this.clientHeight = el.clientHeight;
+      this.measure();
       setPanelScroll(top);
       // seq 506：只处理本列表真实方向；向下超过 1 个间距收起、向上即刻显露，顶部始终显露。
       // 方向判定所需的前值仍以本组件 scrollTop 为准，显隐结果经 scrolled 交给宿主应用。
       this.$emit('scrolled', { top, delta });
-      this.updateFirstVisibleName();
     },
     scrollTo(top) {
       const el = this.$refs.scroller;
@@ -188,25 +205,14 @@ export default {
       this.onScroll();
     },
     focusArtist(artistId) {
-      const el = this.$refs.scroller.querySelector(`[data-testid="artist-row-a${artistId}"]`);
-      if (!el) return false;
-      this.$refs.scroller.scrollTop = Math.max(0, el.offsetTop - L.gapPx);
-      this.onScroll();
+      this.measure();
+      const top = this.rowWindow.offsetOf(artistId);
+      if (top === null) return false;
+      this.scrollTo(Math.max(0, top - L.gapPx));
       return true;
     },
     scrollerRect() {
       return this.$refs.scroller.getBoundingClientRect();
-    },
-    updateFirstVisibleName() {
-      const body = this.$refs.scroller.getBoundingClientRect();
-      const rows = this.$refs.scroller.querySelectorAll('[data-name]');
-      this.firstVisibleName = '';
-      for (const row of rows) {
-        if (row.getBoundingClientRect().bottom > body.top + 1) {
-          this.firstVisibleName = row.dataset.name;
-          break;
-        }
-      }
     },
   },
 };
@@ -221,6 +227,7 @@ export default {
 .artist-panel__body {
   position: absolute;
   inset: 0;
+  overflow-anchor: none;
   overflow-y: auto;
   overflow-x: hidden;
   /* 与冻结原件全局「::-webkit-scrollbar{width:0}」一致：可见滚动条由右缘快速定位轨道承担。 */
@@ -228,6 +235,14 @@ export default {
 }
 .artist-panel__body::-webkit-scrollbar {
   width: 0;
+}
+.artist-panel__rows {
+  position: relative;
+}
+.artist-panel__rows ::v-deep .artist-row {
+  position: absolute;
+  left: 0;
+  right: 0;
 }
 .artist-panel__notice {
   position: sticky;

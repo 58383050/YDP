@@ -31,6 +31,7 @@
       <WaterfallMasonry
         ref="masonry"
         :items="items"
+        :view-id="wf.viewId"
         :columns="displayEdits.values.columns ?? columns"
         v-bind="displayPrefs"
         @ctx="openCtx"
@@ -377,8 +378,7 @@ export default {
       const anchorWorkId = payload.anchor ? payload.anchor.workId : null;
       if (anchorWorkId != null) {
         this.$nextTick(() => {
-          const el = document.querySelector(`[data-work-id="${anchorWorkId}"]`);
-          if (el) el.scrollIntoView({ block: 'center' });
+          this.$refs.masonry?.centerWork(anchorWorkId);
         });
       }
     },
@@ -397,7 +397,7 @@ export default {
     applyView(payload, { append = false } = {}) {
       if (this._isDestroyed) return false;
       const pageItems = payload.items;
-      this.items = append ? [...this.items, ...pageItems] : pageItems;
+      this.items = Object.freeze(append ? [...this.items, ...pageItems] : pageItems);
       setWaterfallView({
         viewId: payload.viewId,
         version: payload.version,
@@ -465,7 +465,7 @@ export default {
     },
     // seq 690/707：封面单击打开软件内预览。
     openPreview(card) {
-      const cards = buildSequence(this.items);
+      const cards = Object.freeze(buildSequence(this.items));
       this.preview = { cards, start: indexOfCard(cards, card) };
     },
     // seq 700：关闭只置 null，由浏览器保持滚动位置。
@@ -485,7 +485,8 @@ export default {
     scheduleCovers(groups) {
       // 预取与卡片实际请求同一显示资源：样本图开关关＝thumb，开＝sample（seq 532）。
       return this.coverSched.onViewport({
-        ...groups,
+        visible: groups.visible, imminent: groups.imminent,
+        get rest() { return groups.rest; },
         variant: this.displayPrefs?.thumbSample === true ? 'sample' : 'thumb',
       });
     },
@@ -496,7 +497,7 @@ export default {
         getItems: () => this.items,
         getVersion: () => this.wf.version,
         isDestroyed: () => this._isDestroyed,
-        applyItems: (items) => { this.items = items; },
+        applyItems: (items) => { this.items = Object.freeze(items); },
       });
     },
   },
