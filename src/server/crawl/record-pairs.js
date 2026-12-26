@@ -104,8 +104,7 @@ export function createRecordPairs({ repository, gates, admission, pairs, clock, 
           const cover = await item.coverPromise;
           await serializePair(pairKey(task.id, item.ref.source), () => processPair(task, item.ref, cover));
         }
-        await onProcessed(item.index, item.record);
-        await new Promise(setImmediate);
+        await onProcessed(item.index, item.record, !stopped && next < records.length);
         await fill();
       }
       return !stopped;

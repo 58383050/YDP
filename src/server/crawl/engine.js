@@ -1,5 +1,5 @@
 import { createRecordPairs } from './record-pairs.js';
-import { createSiteQueue } from '../platform/site-queue.js';
+import { runSiteGroups } from './site-dispatch.js';
 import { createTaskDrain, pendingGroups } from './task-drain.js';
 import { stage } from './scheduler.js';
 import { createPublishing } from './publishing.js';
@@ -17,7 +17,7 @@ import {
 } from './retry-policy.js';
 // 执行编排（seq 615/621/626/632/1032/1033/1038 落点 E；方案 §8.2/§8.3）。
 // 职责：任务执行循环（取数→统一准入→候选→逐对配对→进度持久化）、任务调度 drain、
-// 重扫队列执行编排（626 等增量、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
+// 重扫队列执行编排（626 独立轮次、631 FIFO、632 独立重试）。本文件不发起任何网络请求、
 // 不开 socket：出网只经注入的取数链（platform/works/record-fetcher → 平台适配器 →
 // platform/http-get.js 唯一出网点；P 路径经端口池 tier:'background'，方案 §11 P2）；
 // 相似检索与封面缓存的被调方（B05/B06）经组合根注入 pairs，本文件只编排次序与回执落账，
@@ -93,7 +93,7 @@ export function createEngine({
 
   // 单任务执行。进度游标 {account, record} 先行持久化再步进（621/D019-3）：
   // 异常中断与插队让位都从合法持久化进度恢复，不重抓已完成作品、不重算已完成相似度。
-  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, deferred, siteStarted, isStale = () => false, signal) {
+  async function executeTask(task, rescanId, accounts = accountsOf(task.artist_id), siteDone, assignedGroups, job, siteStarted, isStale = () => false, signal) {
     const stale = () => isStale?.() === true || signal?.aborted === true;
     const round = repository.getRound(task.round_id);
     const progress = task.progress_json ? JSON.parse(task.progress_json) : { account: 0, record: 0 };
@@ -131,69 +131,38 @@ export function createEngine({
     try {
       // 轮次置 running 是确定落库写点，纳入唯一 try 并标 save（R5-B01）。
       if (round && round.status === 'open') await stage('save', () => repository.setRoundStatus(round.id, 'running'));
-      let yielding = false;
-      let portUnavailable = deferred?.length > 0;
-      const fetchBySite = createSiteQueue();
+      const yielding = new Set();
+      let portUnavailable = false;
       const groups = assignedGroups ?? pendingGroups(accounts, progress);
-      const results = await Promise.allSettled([...groups].map(([site, indices]) => {
-        let released = false;
-        const releaseSite = () => { if (!released) { released = true; siteDone?.(site); } };
-        return runSite(site, indices, releaseSite).finally(releaseSite);
-      }));
-
-      async function runSite(site, indices, releaseSite) {
-        let stopped = false;
-        let pendingCatalogs = indices.length;
-        const markCatalogDone = () => { if (--pendingCatalogs <= 0 && site === 'Y') releaseSite(); };
-        const visits = await Promise.allSettled(indices.map(async a => {
-          const factKey = facts.keyOf(accounts[a]);
-          const prior = progress.facts?.[factKey];
-          if (a < progress.account && !progress.facts) return markCatalogDone();
-          const start = prior?.processed ?? (a === progress.account ? progress.record : 0);
-          let catalogDone = false;
-          const finishCatalog = () => { if (!catalogDone) { catalogDone = true; markCatalogDone(); } };
-          let readPromise;
-          await fetchBySite(accounts[a].platform, () => {
-            if (stopped) return;
-            const fetched = Promise.withResolvers();
-            const onCatalogFetched = () => { finishCatalog(); fetched.resolve(); };
-            readPromise = readCatalog(a, factKey, onCatalogFetched).catch((error) => {
-              stopped = true;
-              fetched.resolve();
-              if (rescanId == null && error.outcome === 'no_eligible_port' && error.listReached === false) {
-                portUnavailable = true;
-                return undefined;
-              }
-              throw error;
-            }).then((rows) => { fetched.resolve(); return rows; });
-            return fetched.promise;
-          });
-          const records = readPromise ? await readPromise : undefined;
-          if (records) await processCatalog(a, factKey, records, start);
-        }));
-        const failure = visits.find(result => result.status === 'rejected');
-        if (failure) throw failure.reason;
-      }
-      const failed = results.findIndex(result => result.status === 'rejected');
-      if (failed !== -1) {
-        activeSource = [...groups.keys()][failed];
-        throw results[failed].reason;
+      const failure = await runSiteGroups(groups, job, siteDone, {
+        accounts, progress, state, facts, stale, readCatalog, processCatalog,
+        onPortUnavailable: () => { portUnavailable = true; },
+      });
+      if (failure) {
+        activeSource = failure.site;
+        throw failure.reason;
       }
       if (stale() || repository.getTask(task.id).status === 'failed_terminal') return;
-      if (portUnavailable && !yielding) {
+      if (job?.failedAt != null) {
+        await stage('save', () => repository.updateTask(task.id, {
+          status: 'failed_retryable', updatedAt: job.failedAt,
+        }));
+        return;
+      }
+      if ((portUnavailable || job?.deferred.size) && !yielding.size) {
         await stage('save', () => repository.updateTask(task.id, { status: 'queued', updatedAt: clock() }));
-        if (rescanId == null && (!deferred?.length || deferred.every(site => !(site === 'P' ? pixivCapacity() : siteCapacity(site))))) {
+        if (rescanId == null && portUnavailable) {
           waitingForPort.add(task.id);
         }
         return;
       }
-      if (yielding) {
-        await stage('save', () => repository.updateTask(task.id, { status: 'yielding', updatedAt: clock() }));
+      if (yielding.size) {
+        await stage('save', () => repository.updateTask(task.id, { status: rescanId == null ? 'yielding' : 'queued', updatedAt: clock() }));
         return;
       }
 
       async function readCatalog(a, factKey, onCatalogFetched) {
-        if (stale() || yielding || repository.getTask(task.id).status === 'failed_terminal') return;
+        if (stale() || yielding.has(accounts[a].platform) || repository.getTask(task.id).status === 'failed_terminal') return;
         // 341—347/362—364/383：批次参与身份＝真实对该来源发起抓取（新增 0 仍算参与；
         // 未参与不入列）。只登记身份，不在此计新增（口径唯一权威＝counters.js）。
         if (round != null) {
@@ -265,7 +234,7 @@ export function createEngine({
             }
             const current = repository.getTask(task.id);
             if (stale() || current.status === 'failed_terminal') return false;
-            if (yielding) return false;
+            if (yielding.has(platform)) return false;
             const queuedCount = task.tier === 1
               ? 0
               : repository.countTasksByStatus(['queued']).queued;
@@ -295,18 +264,23 @@ export function createEngine({
               });
             }
             if (boundaryYield) {
-              yielding = true;
+              yielding.add(platform);
               return false;
             }
             return true;
           },
-          async onProcessed(r, record) {
+          async onProcessed(r, record, hasNext) {
             state.account = a;
             state.record = r + 1;
             state.facts[factKey] = processedFact(state.facts[factKey], {
               processed: r + 1, cursor: record.sourcePid,
             });
             await persist();
+            // Keep the next priority check ahead of competing claims across
+            // the cooperative yield, without reserving a slot during cover I/O.
+            if (hasNext) job?.boundaries?.set(factKey, platform);
+            await new Promise(setImmediate);
+            if (hasNext) job?.boundaries?.delete(factKey);
           },
         });
         if (!completed) return;
@@ -355,7 +329,6 @@ export function createEngine({
         // 失败收尾阶段推进已完成来源不得掩盖或外抛异常。
       }
     }
-    if (!stale() && round.kind === 'incremental') await rescanRunner.enqueueRescan(task.artist_id);
   }
 
   let rescanRunner;
@@ -402,8 +375,8 @@ export function createEngine({
   return {
     executeTask,
     runTasks,
-    hasPortWaiters: () => waitingForPort.size > 0,
-    enqueueRescan: (artistId) => rescanRunner.enqueueRescan(artistId),
+    hasPortWaiters: () => runTasks.slots.hasPortWaiters() || rescanRunner.hasPortWaiters(),
+    enqueueRescan: rescanRunner.enqueueRescan,
     abortForArtist: (artistId) => abortArtist({ repository, artistId }),
     onCoverReady,
   };

@@ -73,17 +73,21 @@ test('629 panel HTTP reads real rescan queue and latest successful crawl', async
 });
 
 
-test('629 real rescan retries expose the linked task and retire earlier failed attempts', async (t) => {
+test('629 rescan retries keep one linked task visible until success', async (t) => {
   const crawl = setupCrawl(t);
   const { db, queue } = crawl;
   const read = id => createArtistCrawlRead(db)(id);
   let attempts = 0;
   let duringRetry;
+  let firstId;
   const engine = createTestEngine(crawl, {
     accountsOf: () => [{ platform: 'Y', accountUid: 'artist' }],
     fetchRecords: async () => {
       attempts += 1;
-      if (attempts === 1) throw new Error('temporary_failure');
+      if (attempts === 1) {
+        firstId = read(1).tasks[0].id;
+        throw new Error('temporary_failure');
+      }
       duringRetry = read(1).tasks;
       return [];
     },
@@ -92,7 +96,8 @@ test('629 real rescan retries expose the linked task and retire earlier failed a
   assert.deepEqual(read(1).tasks.map(({ id, state }) => ({ id, state })), [{ id: null, state: 'queued' }]);
   await engine.enqueueRescan();
   assert.equal(attempts, 2);
-  assert.deepEqual(duringRetry.map(({ id, state }) => ({ id, state })), [{ id: 2, state: 'scanning' }]);
+  assert.ok(firstId > 0);
+  assert.deepEqual(duringRetry.map(({ id, state }) => ({ id, state })), [{ id: firstId, state: 'scanning' }]);
   assert.deepEqual(read(1).tasks, []);
 });
 

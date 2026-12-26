@@ -2,11 +2,6 @@
 // 组合回 repository 保持调用面不变）。
 import { withTransaction } from '../db.js';
 
-const ACTIVE_TASK_STATES = "('queued', 'running', 'yielding')";
-const NO_ACTIVE_INCREMENTAL = (alias) => `NOT EXISTS (
-  SELECT 1 FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
-  WHERE t.artist_id = ${alias}.artist_id AND t.status IN ${ACTIVE_TASK_STATES} AND r.kind = 'incremental'
-)`;
 const DEFAULT_CLAIM_PAGE_SIZE = 24;
 
 export function createRescanRepository({ db, one, all, run }) {
@@ -14,17 +9,11 @@ export function createRescanRepository({ db, one, all, run }) {
     FROM rescan_queue q
     WHERE q.status = 'queued' AND q.id > ?
       AND q.artist_id ${selected ? 'IN' : 'NOT IN'} artist_selection
-      AND ${NO_ACTIVE_INCREMENTAL('q')}
     ORDER BY q.id LIMIT ?`;
   const selectedBucketSql = bucketSql(true);
   const unselectedBucketSql = bucketSql(false);
-  const artistSql = `SELECT q.id, q.artist_id, q.status, q.origin_round_id, q.created_at, q.updated_at
-    FROM rescan_queue q
-    WHERE q.status = 'queued' AND q.artist_id = ?
-      AND ${NO_ACTIVE_INCREMENTAL('q')}
-    ORDER BY q.id`;
   const claimRowSql = `UPDATE rescan_queue SET status = 'running', updated_at = ?
-    WHERE id = ? AND status = 'queued' AND ${NO_ACTIVE_INCREMENTAL('rescan_queue')}`;
+    WHERE id = ? AND status = 'queued'`;
 
   function tryClaimRow(id, now) {
     const changed = run(claimRowSql, now, id);
@@ -82,7 +71,7 @@ export function createRescanRepository({ db, one, all, run }) {
       return one(
         `SELECT t.* FROM rescan_execution_round rer
          JOIN crawl_task t ON t.round_id = rer.round_id
-         WHERE rer.rescan_id = ? AND t.status = 'queued'
+         WHERE rer.rescan_id = ? AND t.status IN ('queued', 'failed_retryable')
          ORDER BY t.id DESC LIMIT 1`,
         rescanId,
       ) ?? null;
@@ -113,15 +102,7 @@ export function createRescanRepository({ db, one, all, run }) {
 
     // 候选扫描与 eligible 回调在事务外分页执行，仅对命中的单行执行原子条件 UPDATE，
     // 避免大队列扫描长时间持有 BEGIN IMMEDIATE 写锁并支持按页让出事件循环。
-    claimNextRescan(artistId, { eligible = null, now = Date.now(), cursor = null, pageSize = DEFAULT_CLAIM_PAGE_SIZE } = {}) {
-      if (artistId != null) {
-        for (const candidate of all(artistSql, artistId)) {
-          if (eligible && !eligible(candidate)) continue;
-          const claimed = tryClaimRow(candidate.id, now);
-          if (claimed) return claimed;
-        }
-        return null;
-      }
+    claimNextRescan({ eligible = null, now = Date.now(), cursor = null, pageSize = DEFAULT_CLAIM_PAGE_SIZE } = {}) {
       if (!eligible) {
         const chosen = one(selectedBucketSql, 0, 1) ?? one(unselectedBucketSql, 0, 1) ?? null;
         return chosen ? tryClaimRow(chosen.id, now) : null;

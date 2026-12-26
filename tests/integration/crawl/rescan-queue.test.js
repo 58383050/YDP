@@ -93,7 +93,7 @@ test('627 负向：已确认排队无取消入口——路由枚举 0 命中，c
   assert.equal(queue.submit(7).entry.status, 'queued');
 });
 
-test('626 同画师增量结束后才建立独立全量重扫轮', async (t) => {
+test('626 同画师增量排队时可建立独立全量重扫轮', async (t) => {
   const crawl = setupCrawl(t);
   const engine = createTestEngine(crawl, {
     accountsOf: (artistId) => [{ platform: 'Y', accountUid: `u${artistId}`, firstFullDone: 1 }],
@@ -103,15 +103,13 @@ test('626 同画师增量结束后才建立独立全量重扫轮', async (t) => 
   crawl.scheduler.ensureTask({ roundId: round.id, artistId: 9, scope: 'incremental' });
   const { entry } = crawl.queue.submit(9);
   await engine.enqueueRescan();
-  assert.equal(crawl.repository.getRescan(entry.id).status, 'queued', '增量完成前重扫不启动');
-  assert.equal(crawl.repository.listRescanByStatus(['running', 'done']).length, 0);
-  // 常规增量完成 → 重扫按队列执行
-  const task = crawl.repository.findActiveTaskByArtist(9);
-  crawl.scheduler.complete(task.id);
-  crawl.rounds.closeIfIdle(round.id);
-  await engine.enqueueRescan();
-  assert.equal(crawl.repository.getRescan(entry.id).status, 'done', '增量完成后执行');
-  const rescanRounds = crawl.db.prepare("SELECT * FROM crawl_round WHERE kind = 'full-rescan'").all();
+  assert.equal(crawl.repository.getRescan(entry.id).status, 'done');
+  const [incremental] = crawl.repository.listTasksByRound(round.id);
+  assert.equal(incremental.status, 'queued');
+  assert.equal(incremental.scope, 'incremental');
+  const rescanRounds = crawl.repository.listRoundIds()
+    .map(id => crawl.repository.getRound(id))
+    .filter(row => row.kind === 'full-rescan');
   assert.equal(rescanRounds.length, 1);
   assert.equal(crawl.repository.listTasksByRound(rescanRounds[0].id)[0].scope, 'full_history');
 });
@@ -233,13 +231,11 @@ test('632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（
     result = String(err);
   }
 
-  const queue = crawl.db.prepare('SELECT artist_id, status FROM rescan_queue ORDER BY id').all();
-  const running = crawl.db.prepare("SELECT COUNT(*) AS n FROM rescan_queue WHERE status = 'running'").get().n;
-  const tasks = crawl.db.prepare('SELECT artist_id, status, fail_count FROM crawl_task ORDER BY id').all();
-  const events = crawl.db
-    .prepare("SELECT detail_json FROM crawl_task_event WHERE kind = 'failure' ORDER BY id")
-    .all()
-    .map((r) => JSON.parse(r.detail_json).type ?? null);
+  const queue = crawl.repository.listRescanByStatus(['queued', 'running', 'done']);
+  const running = queue.filter(row => row.status === 'running').length;
+  const tasks = crawl.repository.listAllTasks();
+  const events = tasks.flatMap(task => crawl.repository.listTaskEvents(task.id))
+    .filter(event => event.kind === 'failure').map(event => event.detail.type);
   t.diagnostic(`STATE ${JSON.stringify({ result, visited, queue, running, events, tasks })}`);
 
   assert.equal(result, 'fulfilled', '任何异常都不逃出 enqueueRescan，调用方正常返回');
@@ -250,9 +246,7 @@ test('632 失败隔离：相似度取数真 fetch 失败不中断重扫队列（
   const a2 = queue.find((r) => r.artist_id === 2);
   assert.equal(a1.status, 'queued', '画师 1 失败可重试回队（非 done、非 running）');
   assert.equal(a2.status, 'done', '画师 2 照常完成');
-  for (const task of tasks.filter((x) => x.artist_id === 1)) {
-    assert.equal(task.status, 'failed_retryable', '失败任务置 failed_retryable');
-    assert.equal(task.fail_count, 1, '失败计数 +1（615）');
-  }
+  assert.deepEqual(tasks.filter(x => x.artist_id === 1).map(({ status, fail_count }) => ({ status, fail_count })),
+    [{ status: 'failed_retryable', fail_count: 2 }], '同一重扫任务每次失败各计一次（615）');
   assert.equal(tasks.find((x) => x.artist_id === 2).status, 'done', '画师 2 任务 done');
 });

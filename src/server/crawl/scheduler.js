@@ -67,7 +67,7 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
     // 三档判定不单独导出（无独立调用方——SUP-05 断言经 claimNext/atBoundary 的行为承载，
     // 判定本体即上方 tierFor，单一实现）。
 
-    // 619：抓取任务正在进行时连续触发不重复创建相同任务——该画师存在进行中任务即返回既有行。
+    // 619：抓取任务正在进行时连续触发不重复创建相同任务——同轮同画师复用已有任务，独立轮次各自推进。
     ensureTask({ roundId, artistId, scope, firstOnly = false }) {
       const active = repository.findActiveTaskByArtist(artistId, roundId);
       if (active) {

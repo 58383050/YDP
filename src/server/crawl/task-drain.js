@@ -21,20 +21,25 @@ export function pendingGroups(accounts, progress) {
 
 // 统一的按站拆组与准入判定（自动扫与全量重扫共用同一权威实现）：
 // 仅跳过无端口或当前繁忙的站点，其余空闲站点立即派发，避免单站阻塞拖住同画师其余站点。
-export function partitionSiteGroups(accounts, progress, { portsFor, isBusy }) {
+export function partitionSiteGroups(accounts, progress, { portsFor, isBusy, parked, exclude }) {
   const groups = pendingGroups(accounts, progress);
+  const deferred = new Map();
   const noPort = [];
   const busy = [];
-  for (const site of [...groups.keys()]) {
-    if (!portsFor(site)) {
+  for (const [site, indices] of groups) {
+    if (exclude?.has(site)) {
+      groups.delete(site);
+    } else if (parked?.has(site) || !portsFor(site)) {
+      deferred.set(site, indices);
       groups.delete(site);
       noPort.push(site);
     } else if (isBusy(site)) {
+      deferred.set(site, indices);
       groups.delete(site);
       busy.push(site);
     }
   }
-  return { groups, noPort, busy, deferred: noPort.concat(busy) };
+  return { groups, noPort, busy, deferred };
 }
 
 // A wake can arrive while all current requests are waiting on I/O. Keep the
@@ -57,6 +62,7 @@ export function createTaskDrain({
   // @state-holder crawl-task-drain — active incremental task leases, per-site block cache, backlog snapshot cache, and slot change listeners.
   const active = new Map();
   const blockedBy = new Map();
+  const parked = new Map();
   const listeners = new Set();
   let backlogSitesCache = null;
   let wake;
@@ -86,13 +92,11 @@ export function createTaskDrain({
       for (const site of blocked) sites.add(site);
     }
     if (typeof repository.claimPage === 'function') {
-      const activeArtists = new Set();
-      for (const job of active.values()) activeArtists.add(job.artistId);
       const accountCache = new Map();
       for (let tier = 1; tier <= 3; tier++) {
         const page = repository.claimPage(tier, 0, 16);
         for (const row of page) {
-          if (waitingForPort.has(row.id) || activeArtists.has(row.artist_id)) continue;
+          if (waitingForPort.has(row.id) || active.has(row.id)) continue;
           let accounts = accountCache.get(row.artist_id);
           if (!accounts) {
             accounts = accountsOf(row.artist_id);
@@ -151,25 +155,33 @@ export function createTaskDrain({
     const retried = new Set();
     clearRecentlyPaired?.();
     if (!isImportPending()) await publishing.promoteSettledArtists();
-    const recovery = !isImportPending() ? recoverGatePending?.() : null;
+    // Recovery can outlive the last active catalog. Keep accepting wakes until
+    // both queues are idle, including while a recovered cover is still pending.
+    let recovering = !isImportPending() && Boolean(recoverGatePending);
+    if (recovering) {
+      Promise.resolve(recoverGatePending()).catch(err => { error = err; }).finally(() => {
+        recovering = false;
+        if (!active.size) wake?.(false);
+      });
+    }
     for (;;) {
       reapStaleRunning();
       if (error && !active.size) throw error;
       const changed = Promise.withResolvers();
       let interrupted = false;
-      wake = () => {
-        interrupted = true;
+      wake = (workChanged = true) => {
+        interrupted ||= workChanged;
         changed.resolve();
       };
       let nextRetryWaitMs = null;
       if (!error && !isImportPending()) {
         const occupied = new Map();
         const admitting = new Map();
-        const artists = new Set();
         for (const job of active.values()) {
-          artists.add(job.artistId);
           for (const site of job.admitting) admitting.set(site, (admitting.get(site) ?? 0) + 1);
-          for (const site of job.sites) {
+          // A released catalog can still have a pending priority decision
+          // between records. Unrelated sites and same-tier work remain free.
+          for (const site of [...job.sites, ...job.boundaries.values()]) {
             const tiers = occupied.get(site) ?? [];
             tiers.push(job.tier);
             occupied.set(site, tiers);
@@ -182,22 +194,33 @@ export function createTaskDrain({
           if (!capacities.has(site)) capacities.set(site, siteCapacity(site));
           return capacities.get(site);
         }
-        function canStart(row, tier) {
-          if (artists.has(row.artist_id) || waitingForPort.has(row.id)) return false;
-          function busy(site) {
-            const tiers = occupied.get(site) ?? [];
-            return (admitting.get(site) ?? 0) >= portsFor(site) * queuedPerPort ||
-              (row.scope !== 'full_history' && tiers.some(current => current !== tier));
-          }
+        function busy(site, row, tier) {
+          const tiers = occupied.get(site) ?? [];
+          return (admitting.get(site) ?? 0) >= portsFor(site) * queuedPerPort ||
+            (row.scope !== 'full_history' && tiers.some(current => current !== tier));
+        }
+        for (const job of active.values()) {
+          job.resume?.(site => {
+            if (!portsFor(site) || busy(site, job, job.tier)) return false;
+            admitting.set(site, (admitting.get(site) ?? 0) + 1);
+            occupied.set(site, [...(occupied.get(site) ?? []), job.tier]);
+            job.sites.add(site);
+            job.admitting.add(site);
+            return true;
+          });
+        }
+        function canStart(row, tier, exclude) {
+          if (active.has(row.id) || waitingForPort.has(row.id)) return false;
+          const isBusy = site => busy(site, row, tier);
           const previous = blockedBy.get(row.id);
-          if (previous && previous.every(site => portsFor(site) && busy(site))) return false;
+          if (previous && previous.every(site => portsFor(site) && isBusy(site))) return false;
           if (blockedBy.delete(row.id)) invalidateBacklog();
           if (!byArtist.has(row.artist_id)) byArtist.set(row.artist_id, accountsOf(row.artist_id));
           const accounts = byArtist.get(row.artist_id);
           const { groups, noPort, busy: busySites, deferred } = partitionSiteGroups(
             accounts,
             JSON.parse(row.progress_json ?? '{}'),
-            { portsFor, isBusy: busy },
+            { portsFor, isBusy, parked: parked.get(row.id), exclude },
           );
           if (noPort.length && !groups.size && !busySites.length) {
             waitingForPort.add(row.id);
@@ -205,10 +228,11 @@ export function createTaskDrain({
             return false;
           }
           if (busySites.length && !groups.size) {
-            blockedBy.set(row.id, busySites);
+            blockedBy.set(row.id, [...deferred.keys()]);
             invalidateBacklog();
             return false;
           }
+          if (exclude && !groups.size) return false;
           selected = { accounts, groups, deferred };
           return true;
         }
@@ -221,12 +245,17 @@ export function createTaskDrain({
           if (interrupted || isImportPending()) break;
         }
         if (!task && (interrupted || isImportPending())) continue;
-        if (task) {
+        function launch(task, failedAt) {
           const { accounts, groups } = selected;
           const sites = new Set(groups.keys());
           const pending = new Set(sites);
           const token = { stale: false, abort: new AbortController() };
-          active.set(task.id, { sites, admitting: pending, tier: task.tier, artistId: task.artist_id, token });
+          const job = {
+            sites, admitting: pending, tier: task.tier, scope: task.scope, token,
+            boundaries: new Map(),
+            deferred: selected.deferred, parked, id: task.id, failedAt,
+          };
+          active.set(task.id, job);
           invalidateBacklog();
           executeTask(task, undefined, accounts, site => {
             if (token.stale) return;
@@ -234,7 +263,7 @@ export function createTaskDrain({
             sites.delete(site);
             notifyChange();
             wake();
-          }, groups, selected.deferred, site => {
+          }, groups, job, site => {
             if (token.stale) return;
             if (pending.delete(site)) wake();
           }, () => token.stale, token.abort.signal).then(() => {
@@ -245,10 +274,14 @@ export function createTaskDrain({
           }).catch(err => {
             if (!token.stale) error = err;
           }).finally(() => {
-            if (active.get(task.id)?.token === token) active.delete(task.id);
+            if (active.get(task.id)?.token !== token) return;
+            active.delete(task.id);
             notifyChange();
             wake();
           });
+        }
+        if (task) {
+          launch(task);
           await new Promise(setImmediate);
           continue;
         }
@@ -266,10 +299,26 @@ export function createTaskDrain({
             maxMs: retryMaxBackoffMs,
           });
           if (decision.eligible) {
+            waitingForPort.delete(row.id);
+            blockedBy.delete(row.id);
             retried.add(row.id);
             repository.updateTask(row.id, { status: 'queued', updatedAt: now });
             requeued += 1;
-          } else if (decision.waitMs != null) {
+          } else if (row.progress_json && !waitingForPort.has(row.id)) {
+            // A failed source keeps its retry deadline. An untouched source can
+            // still take a free port without consuming that retry budget.
+            const facts = JSON.parse(row.progress_json).facts ?? {};
+            const attempted = new Set(Object.entries(facts)
+              .filter(([, fact]) => fact.outcome !== 'no_eligible_port')
+              .map(([key]) => key.split(':', 1)[0]));
+            if (attempted.size && canStart(row, row.tier, attempted)) {
+              launch(repository.updateTask(row.id, { status: 'running', updatedAt: now }), row.updated_at);
+              requeued++;
+              await new Promise(setImmediate);
+              break;
+            }
+          }
+          if (!decision.eligible && decision.waitMs != null) {
             nextRetryWaitMs = nextRetryWaitMs == null ? decision.waitMs : Math.min(nextRetryWaitMs, decision.waitMs);
           }
         }
@@ -279,8 +328,10 @@ export function createTaskDrain({
         }
       }
       if (!active.size) {
-        if (recovery) await recovery;
-        return;
+        if (!recovering) return;
+        await changed.promise;
+        if (!interrupted && !error) return;
+        continue;
       }
       const runningWaitMs = nextRunningDeadlineMs(clock());
       const waitMs = runningWaitMs != null && nextRetryWaitMs != null
@@ -301,6 +352,7 @@ export function createTaskDrain({
   const runTasks = () => {
     blockedBy.clear();
     waitingForPort.clear();
+    parked.clear();
     invalidateBacklog();
     if (drain) wake?.();
     else drain = Promise.resolve().then(async () => {
@@ -309,6 +361,7 @@ export function createTaskDrain({
       } finally {
         error = undefined;
         drain = undefined;
+        wake = undefined;
         blockedBy.clear();
         notifyChange();
       }
@@ -318,6 +371,8 @@ export function createTaskDrain({
 
   runTasks.slots = {
     isDrainActive: () => Boolean(drain),
+    hasPortWaiters: () => waitingForPort.size > 0 || parked.size > 0 ||
+      blockedBy.size > 0 || active.values().some(job => job.deferred.size),
     incrementalActiveForSite,
     hasIncrementalBacklog,
     subscribe(fn) {

@@ -5,7 +5,7 @@ import { createPortPool } from '../../../src/server/platform/port-pool.js';
 import { createAuthorization } from '../../../src/server/platform/authorization.js';
 import { createRecordFetcher } from '../../../src/server/platform/works/record-fetcher.js';
 
-function fixture(context, sites) {
+function fixture(context, sites, maxAutoRetries) {
   const crawl = setupCrawl(context);
   const pool = createPortPool();
   const requests = [];
@@ -20,28 +20,30 @@ function fixture(context, sites) {
     },
   }) });
   const engine = createTestEngine(crawl, {
+    maxAutoRetries,
     accountsOf: () => sites.map(platform => ({ platform, accountUid: '42' })),
     fetchRecords: fetcher.fetchAccountRecords,
   });
   const round = crawl.rounds.ensureStartupRound();
   const { task } = crawl.scheduler.ensureTask({ roundId: round.id, artistId: 1, scope: 'incremental' });
-  const failures = () => crawl.db.prepare(`SELECT detail_json FROM crawl_task_event WHERE kind='failure'`)
-    .all().map(row => JSON.parse(row.detail_json).source);
-  return { engine, pool, requests, failures, read: () => crawl.repository.getTask(task.id) };
+  const failures = () => crawl.repository.listTaskEvents(task.id)
+    .filter(event => event.kind === 'failure').map(event => event.detail.source);
+  const qualify = () => pool.setQualification(7911, {
+    listener: true, cookieAccountUid: 'auth-1', cookies: 'session', resourceAccess: true,
+    exitHealth: true, isolation: true, nodeIsolation: true, cooldownClear: true,
+  });
+  return { engine, qualify, requests, failures, read: () => crawl.repository.getTask(task.id) };
 }
 
 test('221 未获出口保留待调度任务，资格恢复后仅请求一次', async context => {
-  const { engine, pool, requests, read, failures } = fixture(context, ['P']);
+  const { engine, qualify, requests, read, failures } = fixture(context, ['P']);
   await engine.runTasks();
   assert.equal(engine.hasPortWaiters(), true);
   assert.deepEqual(failures(), []);
   assert.equal(read().fail_count, 0);
   assert.equal(read().status, 'queued');
   assert.deepEqual(requests, []);
-  pool.setQualification(7911, {
-    listener: true, cookieAccountUid: 'auth-1', cookies: 'session', resourceAccess: true,
-    exitHealth: true, isolation: true, nodeIsolation: true, cooldownClear: true,
-  });
+  qualify();
   await engine.runTasks();
   assert.equal(engine.hasPortWaiters(), false);
   assert.deepEqual(requests, ['P']);
@@ -49,10 +51,18 @@ test('221 未获出口保留待调度任务，资格恢复后仅请求一次', a
 });
 
 test('221 P 未获出口不掩盖同一任务的 Y 真实超时', async context => {
-  const { engine, requests, failures } = fixture(context, ['P', 'Y']);
+  const { engine, qualify, requests, failures, read } = fixture(context, ['P', 'Y'], 2);
   await engine.runTasks();
   assert.deepEqual(requests, ['Y', 'Y']);
   assert.deepEqual(failures(), ['Y', 'Y']);
+  assert.equal(read().status, 'failed_retryable');
+  assert.equal(engine.hasPortWaiters(), true);
+  qualify();
+  await engine.runTasks();
+  assert.deepEqual(requests, ['Y', 'Y', 'P']);
+  assert.deepEqual(failures(), ['Y', 'Y']);
+  assert.equal(read().fail_count, 2);
+  assert.equal(read().status, 'failed_retryable');
   assert.equal(engine.hasPortWaiters(), false);
 });
 

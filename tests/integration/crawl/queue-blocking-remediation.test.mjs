@@ -11,6 +11,39 @@ function manualClock(start = 1700000000000) {
   return clock;
 }
 
+test('SUP-05 a selected artist can start during the next slow cover after a record boundary', async t => {
+  const crawl = setupCrawl(t, { isSelected: id => id === 2 });
+  const roundId = crawl.rounds.ensureStartupRound().id;
+  const submit = artistId => crawl.scheduler.ensureTask({ roundId, artistId, scope: 'incremental' }).task;
+  submit(1);
+  const hold = Promise.withResolvers();
+  const covers = [];
+  const engine = createTestEngine(crawl, {
+    accountsOf: id => [{ platform: 'Y', accountUid: String(id) }],
+    fetchRecords: async (_, uid) => uid === '1' ? [yRecord(10), yRecord(11)] : [yRecord(20)],
+    pairs: {
+      findRecord: () => null,
+      async cover(ref) {
+        covers.push(ref.sourcePid);
+        if (ref.sourcePid === '11') await hold.promise;
+        return { ok: true };
+      },
+      similarity: async () => ({ ok: true }),
+    },
+  });
+  const drain = engine.runTasks();
+  try {
+    await t.waitFor(() => assert.deepEqual(covers, ['10', '11']));
+    const selected = submit(2);
+    engine.runTasks();
+    await t.waitFor(() => assert.equal(crawl.repository.getTask(selected.id).status, 'done'));
+  } finally {
+    hold.resolve();
+    await drain;
+  }
+  assert.deepEqual(covers, ['10', '11', '20']);
+});
+
 test('1a. enqueueRescan bounds concurrent running rescans instead of claiming all queued rows at once', async (t) => {
   const crawl = setupCrawl(t);
   for (let artistId = 1; artistId <= 10; artistId++) crawl.queue.submit(artistId);
@@ -234,7 +267,7 @@ test('3a. running task progress writes refresh updated_at heartbeat', async (t) 
     `expected updated_at to advance on each progress persist: ${JSON.stringify(observedUpdatedAt)}`);
 });
 
-test('3b. stale zombie running task is reaped after timeout, unblocking same-artist queued task and rescan', async (t) => {
+test('3b. same-artist task advances before zombie timeout and orphan rescan recovery', async (t) => {
   const clock = manualClock();
   const crawl = setupCrawl(t, { clock });
   const round = crawl.rounds.ensureStartupRound();
@@ -266,7 +299,7 @@ test('3b. stale zombie running task is reaped after timeout, unblocking same-art
   try {
     for (let i = 0; i < 6; i++) await turn();
     assert.equal(crawl.repository.getTask(hungTask.id).status, 'running');
-    assert.equal(crawl.repository.getTask(blockedTask.id).status, 'queued');
+    assert.equal(crawl.repository.getTask(blockedTask.id).status, 'done');
 
     // Advance past runningTimeoutMs and wake drain to trigger zombie reclamation.
     clock.advance(61_000);
@@ -278,7 +311,7 @@ test('3b. stale zombie running task is reaped after timeout, unblocking same-art
       .find((e) => e.kind === 'failure' && e.detail?.reason === 'running_timeout');
     assert.ok(timeoutEvent, 'zombie reclamation must record a running_timeout failure event');
     assert.equal(crawl.repository.getTask(blockedTask.id).status, 'done',
-      'reaping zombie task must unblock queued same-artist task');
+      'reaping zombie task must preserve completed sibling');
     assert.equal(crawl.repository.getRescan(orphanRescan.id).status, 'queued',
       'stale orphaned running rescan_queue row must be reclaimed back to queued');
   } finally {

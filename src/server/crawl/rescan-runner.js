@@ -2,7 +2,7 @@ import { LIMITS } from '../platform/limits.js';
 import { DEFAULT_RUNNING_TIMEOUT_MS } from './retry-policy.js';
 import { QUEUED_PER_PORT, partitionSiteGroups } from './task-drain.js';
 
-// 受控并发重扫执行器（626 等增量、631 FIFO、632 独立重试）。
+// 受控并发重扫执行器（626 独立轮次、631 FIFO、632 独立重试）。
 // 与 task-drain 共用按站拆组（partitionSiteGroups）与每端口并发上限：单站繁忙或增量有积压时
 // 仅暂缓该站，同画师其余空闲站点照常立即派发，且单站完成即经 siteDone 释放槽位。
 export function createRescanRunner({
@@ -28,9 +28,9 @@ export function createRescanRunner({
   const claimPageSize = 24;
   // @state-holder crawl-rescan-runner — bounded in-flight rescan slots, active task tokens, per-sweep retry guard, and site-block wake state.
   const activeEntries = new Map();
-  const activeArtists = new Set();
   const activeTaskTokens = new Map();
   const attemptedInCycle = new Set();
+  const parked = new Map();
   let sweepPromise = null;
   let wake = null;
   let capacityEpoch = 0;
@@ -38,7 +38,6 @@ export function createRescanRunner({
   let hasDeferred = false;
   let blockingSites = new Set();
   let blockedByNoSite = false;
-  let blockedArtists = new Set();
 
   function markDirty() {
     dirty = true;
@@ -112,20 +111,16 @@ export function createRescanRunner({
   function shouldScanNow() {
     if (dirty) return true;
     if (blockedByNoSite && noSiteCount() < maxNoSite) return true;
-    for (const artistId of blockedArtists) {
-      if (!activeArtists.has(artistId)) return true;
-    }
     return hasUnblockedSite(blockingSites);
   }
 
-  function assessCandidate(row, { respectAttempted = true, siteCache = null } = {}) {
-    if (respectAttempted && attemptedInCycle.has(row.id)) return { ok: false, deferred: false };
-    if (activeArtists.has(row.artist_id)) return { ok: false, deferred: true, reason: 'artist' };
+  function assessCandidate(row, { siteCache = null } = {}) {
+    if (attemptedInCycle.has(row.id)) return { ok: false, deferred: false };
     const accounts = accountsOf(row.artist_id);
     const pendingTask = repository.findPendingRescanTask?.(row.id) ?? null;
     const progress = pendingTask?.progress_json ? JSON.parse(pendingTask.progress_json) : {};
     const { groups, noPort, busy, deferred } = partitionSiteGroups(accounts, progress, {
-      portsFor,
+      portsFor, parked: parked.get(row.id),
       isBusy: site => assessSite(site, siteCache) === 'deferred',
     });
     if (groups.size === 0 && noPort.length === 0 && busy.length === 0) {
@@ -139,7 +134,7 @@ export function createRescanRunner({
     if (busy.length > 0) {
       return { ok: false, deferred: true, sites: busy };
     }
-    return { ok: false, deferred: false, sites: noPort };
+    return { ok: false, deferred: false, sites: noPort.filter(site => !parked.get(row.id)?.has(site)) };
   }
 
   function onReclaimed(reclaimed) {
@@ -159,7 +154,6 @@ export function createRescanRunner({
         job.token.stale = true;
         job.token.abort.abort();
         activeEntries.delete(row.id);
-        activeArtists.delete(job.artistId);
         changed = true;
       }
     }
@@ -195,7 +189,7 @@ export function createRescanRunner({
         accounts,
         siteDone,
         plan?.groups,
-        plan?.deferred,
+        job,
         undefined,
         () => token.stale,
         token.abort.signal,
@@ -223,16 +217,20 @@ export function createRescanRunner({
   async function runEntry(entry, plan) {
     const token = { stale: false, abort: new AbortController() };
     const sites = new Set(plan?.groups?.keys() ?? []);
-    const job = { artistId: entry.artist_id, sites, postCatalog: new Set(), token };
+    const job = {
+      deferred: plan.deferred, sites, postCatalog: new Set(), token, parked, id: entry.id,
+      siteSettled(site) {
+        if (this.postCatalog.delete(site)) notifyCapacityFreed();
+      },
+    };
     activeEntries.set(entry.id, job);
-    activeArtists.add(entry.artist_id);
     try {
       let currentPlan = plan;
       for (let attempt = 0; !token.stale; attempt++) {
         const outcome = await executeRescanEntry(entry, job, currentPlan);
         if (token.stale) break;
         if (outcome === 'partial') {
-          for (const site of currentPlan?.deferred ?? []) blockingSites.add(site);
+          for (const site of job.deferred.keys()) blockingSites.add(site);
           if (currentPlan?.busy?.length) hasDeferred = true;
           markDirty();
           break;
@@ -243,16 +241,23 @@ export function createRescanRunner({
           repository.updateRescan(entry.id, { status: 'queued', now: clock() });
           break;
         }
-        job.sites = new Set(currentPlan?.groups?.keys() ?? []);
-        job.postCatalog = new Set();
-        currentPlan = currentPlan ? { ...currentPlan, pendingTask: null } : null;
+        job.postCatalog.clear();
+        job.sites.clear();
+        const retry = assessCandidate(entry);
+        if (!retry.ok) {
+          repository.updateRescan(entry.id, { status: 'queued', now: clock() });
+          markDirty();
+          break;
+        }
+        currentPlan = retry.plan;
+        job.deferred = currentPlan.deferred;
+        job.sites = new Set(currentPlan.groups.keys());
         repository.updateRescan(entry.id, { status: 'running', now: clock() });
       }
       if (!token.stale) publishPanel?.({ kind: 'crawl-status', artistId: entry.artist_id });
     } finally {
       if (activeEntries.get(entry.id) === job) {
         activeEntries.delete(entry.id);
-        activeArtists.delete(entry.artist_id);
       }
       notifyCapacityFreed();
     }
@@ -281,12 +286,21 @@ export function createRescanRunner({
         const reclaimed = reapStaleRunning();
         if (reclaimed?.tasks?.length || reclaimed?.rescans?.length) dirty = true;
 
+        const beforeScan = capacityEpoch;
+        if (!isImportPending()) {
+          for (const job of activeEntries.values()) {
+            job.resume?.(site => {
+              if (assessSite(site) !== 'available') return false;
+              job.sites.add(site);
+              return true;
+            });
+          }
+        }
         if (!isImportPending() && shouldScanNow()) {
           dirty = false;
           let deferredForCapacity = false;
           const nextBlockingSites = new Set();
           let nextBlockedNoSite = false;
-          const nextBlockedArtists = new Set();
           let unselectedAfterId = 0;
           const checkedSelectedIds = new Set();
           let scanInterrupted = false;
@@ -313,7 +327,6 @@ export function createRescanRunner({
               if (verdict.deferred) deferredForCapacity = true;
               if (verdict.sites) for (const site of verdict.sites) nextBlockingSites.add(site);
               if (verdict.reason === 'no_site') nextBlockedNoSite = true;
-              if (verdict.reason === 'artist') nextBlockedArtists.add(row.artist_id);
               if (isSelectedBucket()) checkedSelectedIds.add(row.id);
               return false;
             };
@@ -325,7 +338,7 @@ export function createRescanRunner({
 
             for (;;) {
               const siteCache = new Map();
-              const entry = repository.claimNextRescan(undefined, {
+              const entry = repository.claimNextRescan({
                 now: clock(),
                 cursor,
                 pageSize: claimPageSize,
@@ -346,7 +359,7 @@ export function createRescanRunner({
                     hasMore: false,
                   };
                   for (;;) {
-                    const lateEntry = repository.claimNextRescan(undefined, {
+                    const lateEntry = repository.claimNextRescan({
                       now: clock(),
                       cursor: lateCursor,
                       pageSize: claimPageSize,
@@ -395,13 +408,15 @@ export function createRescanRunner({
           if (!scanInterrupted && !isImportPending()) {
             blockingSites = nextBlockingSites;
             blockedByNoSite = nextBlockedNoSite;
-            blockedArtists = nextBlockedArtists;
             hasDeferred = deferredForCapacity;
           } else if (scanInterrupted && !isImportPending()) {
             continue;
           }
         }
 
+        // A slot can open while the paged claim loop yields to the event loop.
+        if (beforeScan !== capacityEpoch && !isImportPending() &&
+            activeEntries.values().some(job => job.deferred.size)) continue;
         const waitForDrain = hasDeferred && slots.isDrainActive() && !isImportPending();
         if (!activeEntries.size && !waitForDrain) return;
         const changed = Promise.withResolvers();
@@ -422,40 +437,9 @@ export function createRescanRunner({
     }
   }
 
-  async function enqueueRescan(artistId) {
+  async function enqueueRescan() {
     if (isImportPending()) return;
-    if (artistId != null) {
-      let chosenPlan = null;
-      let sawCandidate = false;
-      let deferred = false;
-      let deferredSites = null;
-      let deferredReason = null;
-      const entry = repository.claimNextRescan(artistId, {
-        now: clock(),
-        eligible: (row) => {
-          sawCandidate = true;
-          const verdict = assessCandidate(row, { respectAttempted: false });
-          if (verdict.ok) {
-            chosenPlan = verdict.plan;
-            return true;
-          }
-          if (verdict.deferred) deferred = true;
-          if (verdict.sites) deferredSites = verdict.sites;
-          if (verdict.reason) deferredReason = verdict.reason;
-          return false;
-        },
-      });
-      if (entry) {
-        await runEntry(entry, chosenPlan);
-      } else if (sawCandidate) {
-        if (deferred) hasDeferred = true;
-        if (deferredSites) for (const site of deferredSites) blockingSites.add(site);
-        if (deferredReason === 'no_site') blockedByNoSite = true;
-        if (deferredReason === 'artist') blockedArtists.add(artistId);
-        wake?.();
-      }
-      return;
-    }
+    parked.clear();
     if (sweepPromise) {
       markDirty();
       return sweepPromise;
@@ -475,6 +459,8 @@ export function createRescanRunner({
   }
 
   return {
+    hasPortWaiters: () => activeEntries.values().some(job => job.deferred.size) ||
+      parked.size > 0 || blockingSites.size > 0,
     enqueueRescan,
     onReclaimed,
   };
