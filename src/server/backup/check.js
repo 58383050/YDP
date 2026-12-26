@@ -1,5 +1,6 @@
 // 用户主动发起的单份备份只读完整性、结构与读取兼容性检查（seq 46/64/773）。
 // 绝不写入或修改当前正式数据库，也不修改备份文件本身；结构基准直接取当前迁移后的真实 schema。
+import { countDensePairs } from '../similarity/matrix.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -152,6 +153,7 @@ export function checkBackup({ file, fsOps = fs }) {
       if (!tableNames.has(tbl)) continue;
       try {
         tables[tbl] = Number(db.prepare(`SELECT COUNT(*) AS n FROM ${tbl}`).get().n);
+        if (tbl === 'similarity_pair' && tableNames.has('similarity_tile')) tables[tbl] += countDensePairs(db);
       } catch (err) {
         problems.push({ code: 'table_read_failed', detail: `${tbl}: ${err.message}` });
       }

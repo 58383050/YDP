@@ -1,3 +1,5 @@
+import { enqueueWrite } from '../db.js';
+import { migrateMatrix } from '../similarity/matrix.js';
 import { auxiliaryEgressOf } from '../platform/egress-ports.js';
 // 启动编排（从 main.js 按功能边界拆出）：图库启动校验、下载/备份/缓存维护启动、
 // 画师改名、端口准备、启动查新、抓取轮登记与 DPY/相似轮续跑。组合根只调用一次。
@@ -45,6 +47,12 @@ export function startStartupJobs({
         : fn()
     );
   };
+  track('startup.similarity_matrix', async () => {
+    if (!db.prepare('SELECT 1 FROM similarity_conversion').get()) return;
+    while (!signal?.aborted && await enqueueWrite(db, () => migrateMatrix(db))) {
+      await yieldBackground();
+    }
+  }).catch(error => console.error('Similarity conversion paused', error));
   const discover = (indexed, artistId) => track('startup.discover_pending', () => discoverPendingArtists({
     splitLocal,
     records,

@@ -1,6 +1,7 @@
 // GM-300/303：进页即真实启动（不只是预热）。真实 GET /api/waterfall 请求驱动开轮并推进到完成。
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { assertSingleCompletedPair } from '../../helpers/completed-pairs.mjs';
 import sharp from 'sharp';
 import { createSharedServer, startMockHttp } from '../../helpers/server-contract.mjs';
 
@@ -47,8 +48,10 @@ test('683 进页驱动：真实 GET /api/waterfall 请求即开轮并推进到�
   const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
   db.prepare('INSERT INTO artist_selection (artist_id) VALUES (?)').run(artistId);
   const roundId = Number(db.prepare("INSERT INTO crawl_round (batch_id, kind, status, started_at, ended_at) VALUES ('b683', 'incremental', 'closed', ?, ?)").run(now, now + 1).lastInsertRowid);
+  const workIds = [];
   for (const pid of ['1', '2']) {
     const workId = Number(db.prepare('INSERT INTO work (created_at) VALUES (?)').run(now).lastInsertRowid);
+    workIds.push(workId);
     db.prepare("INSERT INTO work_source (work_id, source, source_pid, status, posted_at) VALUES (?, 'Z', ?, 'available', ?)").run(workId, pid, now);
     db.prepare("INSERT INTO work_version (work_id, source, source_pid, page_key, created_at) VALUES (?, 'Z', ?, NULL, ?)").run(workId, pid, now);
     db.prepare("INSERT INTO crawl_work (round_id, source, work_id, artist_id, release_state, created_at, settlement, released_at) VALUES (?, 'Z', ?, ?, 'released', ?, 'settled', ?)").run(roundId, workId, artistId, now, now);
@@ -68,6 +71,6 @@ test('683 进页驱动：真实 GET /api/waterfall 请求即开轮并推进到�
   assert.equal(round?.status, 'completed', '进页必须真实推进到完成，不只预热');
   assert.equal(round.completedSeq, 1);
   const dbCheck = app.openDb({ readOnly: true });
-  assert.equal(dbCheck.prepare("SELECT COUNT(*) AS n FROM similarity_pair WHERE artist_id = ? AND pair_state = 'completed'").get(artistId).n, 1);
+  assertSingleCompletedPair(dbCheck, artistId, workIds);
   dbCheck.close();
 });

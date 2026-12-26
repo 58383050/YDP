@@ -32,14 +32,37 @@ export function normalizePair({ workId, pageKey, peerWorkId, peerPageKey }) {
   return { leftPage: right, rightPage: left };
 }
 
-export function* iterateNecessaryPairs({ requiredPages, peerPages }) {
+export function* iterateNecessaryPairs(input) {
+  yield* candidates(input);
+}
+
+function* candidates({ requiredPages, peerPages }, matrix) {
   const unique = pages => new Map(pages.map(page => [clusterKey(page), page]));
   const peers = unique([...peerPages, ...requiredPages]);
   const done = new Set();
-  for (const [leftKey, left] of unique(requiredPages)) {
-    done.add(leftKey);
-    for (const [rightKey, right] of peers) {
-      if (done.has(rightKey)) continue;
+  const rights = [...peers.values()];
+  const keys = [...peers.keys()];
+  const lefts = [...unique(requiredPages).values()];
+  const stride = Math.ceil(rights.length / 32);
+  const band = Math.max(1, Math.floor(65536 / rights.length));
+  let resolved;
+  for (const [i, left] of lefts.entries()) {
+    if (matrix && i % band === 0) {
+      if (i) yield null;
+      resolved = matrix.project(lefts.slice(i, i + band), rights);
+    }
+    done.add(clusterKey(left));
+    for (let j = 0; j < rights.length; j++) {
+      if (resolved) {
+        const word = resolved[(i % band) * stride + (j >>> 5)];
+        if (word === 0xffffffff) {
+          j |= 31;
+          continue;
+        }
+        if (word & (1 << (j & 31))) continue;
+      }
+      if (done.has(keys[j])) continue;
+      const right = rights[j];
       const { leftPage, rightPage } = normalizePair({ workId: left.workId, pageKey: left.pageKey,
         peerWorkId: right.workId, peerPageKey: right.pageKey });
       yield { workId: leftPage.workId, pageKey: leftPage.pageKey,
@@ -64,7 +87,7 @@ function factOf(fact) {
   };
 }
 
-function* pendingBatches(cards, completed, skipped, size) {
+function* pendingBatches(cards, completed, skipped, size, matrix) {
   const requiredPages = cards.filter(card => card.qualifiedNew === 1);
   if (!requiredPages.length) return;
   // Only membership is needed here. Index the smaller page ordinal first, then
@@ -90,7 +113,12 @@ function* pendingBatches(cards, completed, skipped, size) {
     if (++checked % size === 0) yield [];
   }
   let batch = [];
-  for (const pair of iterateNecessaryPairs({ requiredPages, peerPages: cards })) {
+  for (const pair of candidates({ requiredPages, peerPages: cards }, matrix)) {
+    if (!pair) {
+      yield batch;
+      batch = [];
+      continue;
+    }
     if (!membership(pair, false) && !skipped?.has(canonicalPairKey(pair))) batch.push(pair);
     if (++checked % size === 0) {
       yield batch;
@@ -101,11 +129,11 @@ function* pendingBatches(cards, completed, skipped, size) {
 }
 
 export function planPairs({ cards, previousFacts, skipped, batchSize }) {
-  const completed = previousFacts.filter(fact => fact.pairState === 'completed');
+  const completed = (previousFacts.rows ?? previousFacts).filter(fact => fact.pairState === 'completed');
 
   return {
     get pending() {
-      const batches = pendingBatches(cards, completed, skipped, batchSize ?? Infinity);
+      const batches = pendingBatches(cards, completed, skipped, batchSize ?? Infinity, previousFacts.matrix);
       return batchSize ? batches : Array.from(batches).flat();
     },
     get reused() {

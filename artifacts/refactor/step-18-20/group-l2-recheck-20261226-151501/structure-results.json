@@ -1,0 +1,266 @@
+{
+  "results": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 166,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\git-diff-check.log",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 61,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\git-diff-cached-check.log",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-batch-plan",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-batch-plan.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 123,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-batch-plan.log",
+      "stdoutTail": "  B11  S13                                取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的\n  B04  S14                                取消旧持久任务队列的独立用户导航/页面，将逐任务运行、排队、失败、重试、恢复的真实状态和详情\n\nPASS V1–V7",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-schedule",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-schedule.mjs",
+        "--effective",
+        "artifacts/acceptance/effective-acceptance.csv",
+        "--coverage",
+        "artifacts/acceptance/source-coverage.csv"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 304,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-schedule.log",
+      "stdoutTail": "PASS E7 条款引用有效且无孤立条款\nPASS E8 重复/元数据/全部覆盖处置约束\nSTATS 有效条款 2313 / 来源覆盖 1187 行 / 原始 1120/1120 / 历史后发 19/19 / 最新裁决 48 行\nPASS SCHEDULE（55 项 / 1120 条；候选模式 + 有效矩阵结构校验通过，非语义审核）",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-readers",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-readers.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 2337,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-readers.log",
+      "stdoutTail": "  TEST_ONLY  createStreamHandlers.waterfall-changed  (src/web/shell/stream-wiring.js:41)  src=0 tests=3\n  TEST_ONLY  createStreamHandlers.identity-changed  (src/web/shell/stream-wiring.js:49)  src=0 tests=1\n  TEST_ONLY  createStreamHandlers.notifications-changed  (src/web/shell/stream-wiring.js:50)  src=0 tests=3\nPASS ZERO-READER keys=2662",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-decision-ledger",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-decision-ledger.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 140,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-decision-ledger.log",
+      "stdoutTail": "PASS D4 载体批次存在 — B08-02,B08-02,B04-01,B04-01,B04-01,B03-01,B04-01,B04-01,B04-01,B04-01,B03-01,B04-01,B03-01,B04-01,B04-01\nPASS D5 未写入 1120 条 — rules.jsonl / BATCH_PLAN.json/.csv 无 SUP- 编号\nPASS D0 输入存在于工作区\nPASS DECISION-LEDGER（15 项）",
+      "stderrTail": ""
+    },
+    {
+      "id": "scan-no-detail-shell",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/scan-no-detail-shell.mjs"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 114,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\scan-no-detail-shell.log",
+      "stdoutTail": "PASS no-detail-shell hits=0（platform 无 detail-* 文件、无 detail 端点/注入残留）",
+      "stderrTail": ""
+    },
+    {
+      "id": "preflight-jxl",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "preflight:jxl"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 701,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\preflight-jxl.log",
+      "stdoutTail": "> r275-browse@0.1.0 preflight:jxl\n> node tools/check-jxl-decoder.mjs\n\nJXL_DECODER_READY command=ffmpeg",
+      "stderrTail": ""
+    },
+    {
+      "id": "gallery-check",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "gallery:check"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 729,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\gallery-check.log",
+      "stdoutTail": "> r275-browse@0.1.0 gallery:check\n> python -m gallery_dl --version\n\n1.32.22",
+      "stderrTail": ""
+    },
+    {
+      "id": "package-check",
+      "command": "python",
+      "args": [
+        "-B",
+        "_intake\\extracted\\R275_D018\\核查R275.py",
+        "--zip",
+        "_intake/R275_D018_package.zip"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 342,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\package-check.log",
+      "stdoutTail": "{\"status\": \"PASS_PACKAGE_CHECKS_ONLY\", \"files\": 102, \"G\": 536, \"nonG\": 572, \"do_not_reask\": 123, \"byte_preserved_entries\": 38, \"module_G_coverage\": 536, \"business_code_files\": 1, \"utility_scripts\": 1, \"old_implementation_payloads\": 0, \"source_archive_compared\": false, \"zip_compared\": true, \"functional_tests_executed\": false}",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-batch-table-B02",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-batch-table.mjs",
+        "B02"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 115,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-batch-table-B02.log",
+      "stdoutTail": "PASS T6 fill 键集合 — 75 键全部命中\nPASS T7 fill 行对齐 — 已填行 id 全部对齐\n统计：已实现 50 / 未实现 14 / 不涉及 4 / 待依赖 7\nPASS BATCH-TABLE B02",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-batch-table-B04",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-batch-table.mjs",
+        "B04"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 117,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-batch-table-B04.log",
+      "stdoutTail": "PASS T6 fill 键集合 — 315 键全部命中\nPASS T7 fill 行对齐 — 已填行 id 全部对齐\n统计：已实现 291 / 待依赖 24\nPASS BATCH-TABLE B04",
+      "stderrTail": ""
+    },
+    {
+      "id": "verify-batch-table-B07",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/verify-batch-table.mjs",
+        "B07"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 117,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\verify-batch-table-B07.log",
+      "stdoutTail": "PASS T6 fill 键集合 — 52 键全部命中\nPASS T7 fill 行对齐 — 已填行 id 全部对齐\n统计：已实现 51 / 不涉及 1\nPASS BATCH-TABLE B07",
+      "stderrTail": ""
+    },
+    {
+      "id": "code-size",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "--input-type=module",
+        "-e",
+        "import { scanCodeSizes } from './tools/lib/validation-runner.mjs'; const s = scanCodeSizes(process.cwd()); console.log(JSON.stringify({checked:s.checked.length,limit:s.limit,violations:s.violations})); process.exitCode = s.violations.length ? 1 : 0;"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 447,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\code-size.log",
+      "stdoutTail": "{\"checked\":2077,\"limit\":20000,\"violations\":[]}",
+      "stderrTail": ""
+    },
+    {
+      "id": "export-contract",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "tools/export-contract.mjs",
+        "--out",
+        "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\contract.json"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 473,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\export-contract.log",
+      "stdoutTail": "SNAPSHOT modules=620 seq=421/30 missing=2 state=79 out=../../program files/tools/codeg-YDP/artifacts/refactor/step-18-20/group-l2-recheck-20261226-151501/contract.json\n  missing seq: 124,125",
+      "stderrTail": ""
+    },
+    {
+      "id": "build",
+      "command": "npm.cmd",
+      "args": [
+        "run",
+        "build"
+      ],
+      "cwd": "D:\\tmp\\r275-l2-runner",
+      "exitCode": 0,
+      "signal": null,
+      "spawnError": null,
+      "durationMs": 19361,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\logs\\build.log",
+      "stdoutTail": "../../dist/web/index.html                   0.44 kB │ gzip:   0.32 kB\n../../dist/web/assets/index-B3pZ_AU9.css  815.95 kB │ gzip: 102.03 kB\n../../dist/web/assets/index-DOpNjyKf.js   660.14 kB │ gzip: 200.07 kB\n✓ built in 18.06s",
+      "stderrTail": "(!) Some chunks are larger than 500 kB after minification. Consider:\n- Using dynamic import() to code-split the application\n- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks\n- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit."
+    }
+  ],
+  "failed": [],
+  "exitCode": 0
+}

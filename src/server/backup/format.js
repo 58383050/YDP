@@ -1,4 +1,5 @@
 // 备份文件格式、版本、受管表清单、一致数据 hash 与文件命名（seq 29/35/70/762/767/779/781）。
+import { matrixTables } from '../similarity/matrix.js';
 import crypto from 'node:crypto';
 import { finishSteps, ROWS_PER_STEP } from './steps.js';
 
@@ -90,8 +91,12 @@ export function selectManagedRows(db, table) {
   return Array.from(iterateManagedRows(db, table));
 }
 
-export function iterateManagedRows(db, table) {
+export function iterateManagedRows(db, table, preserveRowids = false) {
   if (!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table)) return [];
+  // A pending conversion uses source rowids as its resume cursor.
+  if (preserveRowids && table === 'similarity_pair') {
+    return db.prepare('SELECT rowid,* FROM similarity_pair ORDER BY rowid').iterate();
+  }
   switch (table) {
     case 'crawl_work':
       return db
@@ -131,6 +136,8 @@ export function iterateManagedRows(db, table) {
   }
 }
 
+export const storageTables = Object.freeze([...MANAGED_TABLES, ...matrixTables]);
+
 export function hashManagedData(rowsByTable) {
   return finishSteps(hashRows(table => rowsByTable[table] ?? []));
 }
@@ -138,7 +145,17 @@ export function hashManagedData(rowsByTable) {
 function* hashRows(rowsFor) {
   const hash = crypto.createHash('sha256');
   let processed = 0;
-  for (const table of [...MANAGED_TABLES].sort()) {
+  for (const table of [...storageTables].sort()) {
+    if (matrixTables.includes(table)) {
+      // Empty extensions contribute nothing to an existing v1 digest.
+      for (const row of rowsFor(table)) {
+        const { bits, history, ...fields } = row;
+        hash.update(`${table}\0${JSON.stringify(fields)}\n`);
+        if (bits) hash.update(bits).update(history);
+        if (++processed % ROWS_PER_STEP === 0) yield;
+      }
+      continue;
+    }
     hash.update(`${table}\0[`);
     let first = true;
     for (const row of rowsFor(table)) {

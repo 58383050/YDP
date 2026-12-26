@@ -1,3 +1,4 @@
+import { migrateMatrix } from './similarity/matrix.js';
 import fs from 'node:fs';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { sourcePriorityDefaults } from './platform/source-priority-defaults.js';
 
-const readerSettings = 'PRAGMA cache_size = -65536; PRAGMA temp_store = MEMORY';
+const readerSettings = 'PRAGMA mmap_size = 2147418112; PRAGMA cache_size = -65536; PRAGMA temp_store = MEMORY';
 
 const migrationsDir = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -233,6 +234,7 @@ export function migrate(db) {
     const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
     withTransaction(db, () => {
       db.exec(sql);
+      if (file === '065_similarity_matrix.sql') migrateMatrix(db);
       if (file === '009_platform.sql') seedSourcePriorities(db);
       db.exec(`PRAGMA user_version = ${version}`);
     });

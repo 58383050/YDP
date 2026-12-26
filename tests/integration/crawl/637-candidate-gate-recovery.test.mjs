@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createServer } from 'node:http';
 import { setTimeout as delay } from 'node:timers/promises';
+import { assertSingleCompletedPair } from '../../helpers/completed-pairs.mjs';
 import sharp from 'sharp';
 import { listenFree } from '../_listen.js';
 import { setupCrawl, createTestEngine, yRecord } from '../../unit/crawl/_crawl-fixture.js';
@@ -203,11 +204,7 @@ test('2. one permanently cover_unavailable (animated) peer must not block health
   const pending = env.crawl.gates.pendingSet(round.id);
   assert.equal(released.length, 2, 'both healthy static works must enter release set despite one animated peer');
   assert.equal(pending.length, 1, 'excluded animated work stays in gate_pending');
-  assert.equal(
-    env.crawl.db.prepare("SELECT COUNT(*) AS n FROM similarity_pair WHERE pair_state = 'completed'").get().n,
-    1,
-    'healthy peers must still compute real similarity pair between themselves',
-  );
+  assertSingleCompletedPair(env.crawl.db, 1, released.map(w => w.work_id));
 });
 
 test('3. peer cover exhausting background retries wakes waiting healthy peers while foreground preview still retries', async (t) => {

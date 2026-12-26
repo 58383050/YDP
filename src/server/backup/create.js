@@ -10,7 +10,7 @@ import {
   BACKUP_FORMAT_VERSION,
   BACKUP_KINDS,
   BACKUP_META_TABLE,
-  MANAGED_TABLES,
+  storageTables,
   formatBackupFilename,
   iterateManagedRows,
   dataHashSteps,
@@ -45,10 +45,10 @@ function assertDiskSpace(backupDir, neededBytes, fsOps) {
 
 function* copyRows(db, targetDb) {
   let processed = 0;
-  for (const table of MANAGED_TABLES) {
+  for (const table of storageTables) {
     let statement;
     let columns;
-    for (const row of iterateManagedRows(db, table)) {
+    for (const row of iterateManagedRows(db, table, true)) {
       if (!statement) {
         columns = Object.keys(row);
         const placeholders = columns.map(() => '?').join(', ');

@@ -16,111 +16,34 @@ function expectedVersion() {
   return versions.length ? Math.max(...versions) : null;
 }
 
-const EXPECTED_TABLES = [
-  'account',
-  'account_action',
-  'account_check',
-  'account_fault',
-  'ai_proposal',
-  'artist',
-  'artist_fetch_scope',
-  'artist_folder',
-  'artist_name',
-  'artist_new_site_ack',
-  'artist_profile',
-  'artist_profile_error',
-  'artist_profile_external_link',
-  'artist_profile_key',
-  'artist_profile_page',
-  'artist_profile_sync',
-  'artist_rename_check',
-  'artist_selection',
-  'binding_candidate',
-  'crawl_participation',
-  'crawl_round',
-  'crawl_round_stat',
-  'crawl_task',
-  'crawl_task_event',
-  'crawl_work',
-  'download_deferred',
-  'download_task',
-  'dpy_account_result',
-  'dpy_computation',
-  'dpy_marker',
-  'dpy_target',
-  'fault_event',
-  'gallery_account_health',
-  'identity_event',
-  'library_config',
-  'library_repair',
-  'local_file',
-  'log_entry',
-  'misc_search_batch',
-  'misc_search_image',
-  'node_exit_ip',
-  'platform_account',
-  'platform_credential',
-  'port_account',
-  'rescan_execution_round',
-  'rescan_queue',
-  'restore_batch_member',
-  'restore_pending',
-  'review_decision',
-  'review_item',
-  'similarity_cluster',
-  'similarity_cluster_member',
-  'similarity_pair',
-  'similarity_round',
-  'similarity_round_page',
-  'site_port',
-  'society',
-  'society_account',
-  'society_relation',
-  'source_adapter',
-  'source_priority',
-  'source_reminder_snooze',
-  'ui_pref',
-  'work',
-  'work_attribution',
-  'work_dedup_backfill_state',
-  'work_dedup_pair',
-  'work_meta',
-  'work_participant',
-  'work_source',
-  'work_version',
-];
+function schema(db) {
+  return db.prepare(`
+    SELECT type, name, sql FROM sqlite_schema
+    WHERE name NOT GLOB 'sqlite_*' ORDER BY type, name
+  `).all();
+}
 
 test('m0-db-migrate-applies-all-is-repeatable-and-enforces-unique-constraints', async (t) => {
   const srv = await startServer(t);
   const want = expectedVersion();
 
-  {
-    const db = srv.openDb({ readOnly: true });
-    const version = Number(db.prepare('PRAGMA user_version').get().user_version);
-    assert.ok(version > 0, `expected positive schema user_version, got ${version}`);
-    if (want !== null) assert.equal(version, want);
+  const initial = srv.openDb();
+  const version = initial.prepare('PRAGMA user_version').get().user_version;
+  assert.ok(version > 0);
+  if (want !== null) assert.equal(version, want);
+  const before = schema(initial);
+  const artistId = initial.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid;
+  const insert = 'INSERT INTO account (artist_id, platform, account_uid) VALUES (?, ?, ?)';
+  initial.prepare(insert).run(artistId, 'pixiv', 'u1');
 
-    const names = db
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
-      .all()
-      .map((r) => r.name)
-      .filter((n) => !n.startsWith('sqlite_'));
-    assert.deepEqual(names, EXPECTED_TABLES);
-  }
-
-  // 重启后端：迁移必须幂等，版本与表结构不变。
   await srv.restart();
-  {
-    const db = srv.openDb();
-    const versionAfterRestart = Number(db.prepare('PRAGMA user_version').get().user_version);
-    if (want !== null) assert.equal(versionAfterRestart, want);
-
-    // 唯一约束与单行约束契约。
-    const artistId = Number(db.prepare("INSERT INTO artist (status) VALUES ('confirmed')").run().lastInsertRowid);
-    db.prepare('INSERT INTO account (artist_id, platform, account_uid) VALUES (?, ?, ?)').run(artistId, 'pixiv', 'u1');
-    assert.throws(() =>
-      db.prepare('INSERT INTO account (artist_id, platform, account_uid) VALUES (?, ?, ?)').run(artistId, 'pixiv', 'u1'),
-    );
-    assert.throws(() => db.prepare('INSERT INTO library_config (id) VALUES (?)').run(2));
-  }
+  const db = srv.openDb();
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, version);
+  assert.deepEqual(schema(db), before);
+  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  assert.equal(db.prepare('SELECT artist_id FROM account WHERE platform=? AND account_uid=?')
+    .get('pixiv', 'u1').artist_id, artistId);
+  assert.throws(() => db.prepare(insert).run(artistId, 'pixiv', 'u1'), /UNIQUE constraint failed/);
+  assert.throws(() => db.prepare('INSERT INTO library_config (id) VALUES (?)').run(2), /CHECK constraint failed/);
 });

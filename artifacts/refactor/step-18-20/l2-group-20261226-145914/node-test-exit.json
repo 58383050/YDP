@@ -1,0 +1,14 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test \"tests/**/*.test.js\" \"tests/**/*.test.mjs\"",
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16171,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\node-data",
+  "startedAt": "2026-12-26T07:00:27.973Z",
+  "durationMs": 496152,
+  "exitCode": 1,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\node-test-full.log"
+}

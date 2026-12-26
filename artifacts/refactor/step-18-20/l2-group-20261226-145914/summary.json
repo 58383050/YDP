@@ -1,0 +1,468 @@
+{
+  "gate": "L2",
+  "scope": "Step 18-20",
+  "seat": "group/group",
+  "verdict": "FAIL",
+  "verdictBasis": "Mechanical gates, build and the Step 18-20 contract pass, but the all-core full Node suite exits 1 and five files remain stable serial failures.",
+  "candidate": {
+    "head": "74485f3edf9e22e945e4436238be0b4569f67f89",
+    "worktree": "current uncommitted Step 18-20 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 18,
+    "copiedFiles": 18,
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16171,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2076,
+      "limit": 20000,
+      "violations": []
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2662",
+    "build": {
+      "exitCode": 0,
+      "durationText": "18.09s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16171,
+    "tests": 4285,
+    "pass": 4270,
+    "fail": 14,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 496017.2679,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/backup/53-daily-retention-config.test.js",
+        "tests/integration/crawl/1033-connected-pairs.test.mjs",
+        "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/integration/server/db.test.js",
+        "tests/integration/similarity/683-entry-drive.test.js",
+        "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "tests/unit/perf/new-site-gate-stall.test.mjs",
+        "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "tests/unit/similarity/685-paged-history.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "53 校验最新日常备份通过才删超额，且不删 import/restore/migration/未完成/pending-restore/EBUSY 文件",
+        "1033 connected cover and real similarity admission advance a crawl receipt",
+        "1033 connected cover and real similarity admission resume on background cover recovery",
+        "1033 connected cover and real similarity admission recover within the original round during rescan",
+        "2. one permanently cover_unavailable (animated) peer must not block healthy peers from releasing",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "m0-db-migrate-applies-all-is-repeatable-and-enforces-unique-constraints",
+        "683 进页驱动：真实 GET /api/waterfall 请求即开轮并推进到完成",
+        "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan",
+        "perf/stall red-green: existingRows 走覆盖索引 + listIncompleteWorkIds 不阻塞事件循环",
+        "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately",
+        "685 pair writes reuse statements, allow failed recovery and preserve completed facts"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 13,
+    "tests": 41,
+    "pass": 34,
+    "fail": 7,
+    "skipped": 0,
+    "cancelled": 0,
+    "passedFiles": [
+      "tests/integration/similarity/step18-20.test.mjs",
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/backup/53-daily-retention-config.test.js",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/perf/new-site-gate-stall.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "failedFiles": [
+      "tests/integration/crawl/1033-connected-pairs.test.mjs",
+      "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+      "tests/integration/server/db.test.js",
+      "tests/integration/similarity/683-entry-drive.test.js",
+      "tests/unit/similarity/685-paged-history.test.mjs"
+    ],
+    "concurrencyResolvedFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/backup/53-daily-retention-config.test.js",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/perf/new-site-gate-stall.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "stageContract": {
+      "exitCode": 0,
+      "summary": {
+        "tests": 7,
+        "pass": 7,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 2352.7031
+      }
+    },
+    "records": [
+      {
+        "file": "tests/integration/similarity/step18-20.test.mjs",
+        "exitCode": 0,
+        "port": 16331,
+        "durationMs": 2455,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__similarity__step18-20.test.mjs\\test.log",
+        "summary": {
+          "tests": 7,
+          "pass": 7,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2352.7031
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16044,
+        "durationMs": 7605,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7498.7667
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16085,
+        "durationMs": 2234,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2116.7215
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/backup/53-daily-retention-config.test.js",
+        "exitCode": 0,
+        "port": 16174,
+        "durationMs": 5298,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__backup__53-daily-retention-config.test.js\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 5196.5572
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/crawl/1033-connected-pairs.test.mjs",
+        "exitCode": 1,
+        "port": 16356,
+        "durationMs": 11309,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__crawl__1033-connected-pairs.test.mjs\\test.log",
+        "summary": {
+          "tests": 4,
+          "pass": 1,
+          "fail": 3,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 11200.2781
+        },
+        "failures": {
+          "files": [
+            "tests/integration/crawl/1033-connected-pairs.test.mjs"
+          ],
+          "tests": [
+            "1033 connected cover and real similarity admission advance a crawl receipt",
+            "1033 connected cover and real similarity admission resume on background cover recovery",
+            "1033 connected cover and real similarity admission recover within the original round during rescan"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+        "exitCode": 1,
+        "port": 16390,
+        "durationMs": 1320,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__crawl__637-candidate-gate-recovery.test.mjs\\test.log",
+        "summary": {
+          "tests": 5,
+          "pass": 4,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1219.8949
+        },
+        "failures": {
+          "files": [
+            "tests/integration/crawl/637-candidate-gate-recovery.test.mjs"
+          ],
+          "tests": [
+            "2. one permanently cover_unavailable (animated) peer must not block healthy peers from releasing"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16317,
+        "durationMs": 7112,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7018.3623
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/server/db.test.js",
+        "exitCode": 1,
+        "port": 16198,
+        "durationMs": 2649,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__server__db.test.js\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2547.7634
+        },
+        "failures": {
+          "files": [
+            "tests/integration/server/db.test.js"
+          ],
+          "tests": [
+            "m0-db-migrate-applies-all-is-repeatable-and-enforces-unique-constraints"
+          ]
+        }
+      },
+      {
+        "file": "tests/integration/similarity/683-entry-drive.test.js",
+        "exitCode": 1,
+        "port": 16694,
+        "durationMs": 3834,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__integration__similarity__683-entry-drive.test.js\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 0,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3706.7574
+        },
+        "failures": {
+          "files": [
+            "tests/integration/similarity/683-entry-drive.test.js"
+          ],
+          "tests": [
+            "683 进页驱动：真实 GET /api/waterfall 请求即开轮并推进到完成"
+          ]
+        }
+      },
+      {
+        "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+        "exitCode": 0,
+        "port": 16542,
+        "durationMs": 402,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__crawl__631-rescan-queues.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 312.253
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/perf/new-site-gate-stall.test.mjs",
+        "exitCode": 0,
+        "port": 16167,
+        "durationMs": 1334,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__perf__new-site-gate-stall.test.mjs\\test.log",
+        "summary": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1229.4467
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "exitCode": 0,
+        "port": 16520,
+        "durationMs": 1602,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1485.56
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/similarity/685-paged-history.test.mjs",
+        "exitCode": 1,
+        "port": 16430,
+        "durationMs": 427,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\l2-group-20261226-145914\\serial-recheck\\tests__unit__similarity__685-paged-history.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 1,
+          "fail": 1,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 304.1488
+        },
+        "failures": {
+          "files": [
+            "tests/unit/similarity/685-paged-history.test.mjs"
+          ],
+          "tests": [
+            "685 pair writes reuse statements, allow failed recovery and preserve completed facts"
+          ]
+        }
+      }
+    ]
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 18-20 changes backend similarity persistence, migration, backup/import and native matrix reads; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productPathsUnchanged": true,
+  "candidateFilesUnchanged": true
+}

@@ -41,6 +41,19 @@ try {
     publish(pairOut, join(native, 'pair.node'));
   }
 
+  if (targets.size === 0 || targets.has('matrix')) {
+    const out = join(stage, 'matrix.node');
+    compile('matrix.rs', out, ['--edition', '2021']);
+    execFileSync(process.execPath, ['-e', `
+      const matrix = require(process.argv[1]);
+      const bits = new Uint8Array(matrix(1024));
+      bits[0] = 1;
+      const projection = matrix(Float64Array.of(0), bits, Uint32Array.of(1), Uint32Array.of(0));
+      require('node:assert/strict').deepEqual([...projection], [1]);
+    `, out], { stdio: 'inherit' });
+    publish(out, join(native, 'matrix.node'));
+  }
+
   if (targets.size === 0 || targets.has('gate')) {
     const gateOut = join(stage, 'gate.node');
     compile('gate.rs', gateOut, ['--edition', '2021']);

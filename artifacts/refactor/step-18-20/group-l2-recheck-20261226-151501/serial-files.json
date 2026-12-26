@@ -1,0 +1,7 @@
+[
+  "tests/integration/b03/perf-step25-red.test.js",
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/image/80-static-jxl-chain.test.js",
+  "tests/integration/library/scanner.test.js",
+  "tests/unit/b11/28-no-auto-hibernate.test.mjs"
+]

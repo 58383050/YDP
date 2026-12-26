@@ -1,0 +1,17 @@
+id	exit_code
+git-diff-check	0
+git-diff-cached-check	0
+verify-batch-plan	0
+verify-schedule	0
+verify-readers	0
+verify-decision-ledger	0
+scan-no-detail-shell	0
+preflight-jxl	0
+gallery-check	0
+package-check	0
+verify-batch-table-B02	0
+verify-batch-table-B04	0
+verify-batch-table-B07	0
+code-size	0
+export-contract	0
+build	0

@@ -1,0 +1,15 @@
+[
+  "tests/integration/similarity/step18-20.test.mjs",
+  "tests/integration/b03/perf-step25-red.test.js",
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/backup/53-daily-retention-config.test.js",
+  "tests/integration/crawl/1033-connected-pairs.test.mjs",
+  "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+  "tests/integration/image/80-static-jxl-chain.test.js",
+  "tests/integration/server/db.test.js",
+  "tests/integration/similarity/683-entry-drive.test.js",
+  "tests/unit/crawl/631-rescan-queues.test.mjs",
+  "tests/unit/perf/new-site-gate-stall.test.mjs",
+  "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+  "tests/unit/similarity/685-paged-history.test.mjs"
+]

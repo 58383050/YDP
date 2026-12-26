@@ -40,7 +40,7 @@ export function createSimilarityRunner({
 
   function plan(artistId, cards, skipped, batchSize) {
     const previousFacts = cards.length < 2 ? [] : repository.listCompletedPairFacts(artistId,
-      batchSize ? { batchSize } : { matchesOnly: true });
+      batchSize ? { membership: true, batchSize } : { matchesOnly: true });
     return planPairs({ cards, previousFacts, skipped, batchSize });
   }
 

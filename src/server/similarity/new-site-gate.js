@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import { createStatements } from '../db/statements.js';
 import { createPageIdentity } from '../waterfall/page-identity.js';
+import { createMatrix } from './matrix.js';
 import { normalizePair } from './pairing.js';
 
 const nativeGate = createRequire(import.meta.url)('./native/gate.node');
@@ -14,6 +15,7 @@ const POINT_PROBE_LIMIT = 2048;
 const PAIR_CHUNK_SIZE = 65536;
 
 export function createNewSiteSimilarityGate({ db }) {
+  const matrix = createMatrix(db);
   const { all } = createStatements(db);
   const { versionRowsByWorkIds, pageKeysOf } = createPageIdentity({ db });
 
@@ -86,7 +88,7 @@ export function createNewSiteSimilarityGate({ db }) {
       peerPageKey: right.pageKey,
     });
     if (!n) return true;
-    return pointLookupStmt.get(
+    return matrix.batch().get(n, artistId) != null || pointLookupStmt.get(
       n.leftPage.workId,
       n.leftPage.pageKey ?? '',
       n.rightPage.workId,
@@ -246,13 +248,14 @@ export function createNewSiteSimilarityGate({ db }) {
     }
 
     const onlyNullPages = pageKeyToId.size === 1;
-    if (onlyNullPages && k === workIds.length) {
+    const dense = matrix.snapshot(artistId);
+    if (!dense && onlyNullPages && k === workIds.length) {
       const fast = checkContiguousNullPages({ artistId, workIds, existingPages, stopAtFirst, incomplete });
       if (fast !== null) return fast;
     }
 
     const wordsPerRow = (m + 31) >>> 5;
-    const bitset = new Uint32Array(k * wordsPerRow);
+    const bitset = dense?.project(newPages, existingPages) ?? new Uint32Array(k * wordsPerRow);
     nativeGate.initSelf(eWork, ePage, nWork, nPage, bitset);
 
     const { pLW, pLP, pRW, pRP } = getChunkBuffers();

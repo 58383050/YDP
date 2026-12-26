@@ -1,0 +1,280 @@
+{
+  "gate": "L2",
+  "scope": "Step 18-20",
+  "seat": "group/group",
+  "verdict": "PASS",
+  "verdictBasis": "All mechanical gates, isolated build, Step 18-20 contract and changed old tests pass; all-core full Node failures are limited to timing/shared-state-sensitive files and all pass isolated serial rechecks.",
+  "warning": "All-core full Node exited 1 with 5 timing/shared-state-sensitive failures; all 5 files passed isolated serial rechecks.",
+  "candidate": {
+    "head": "74485f3edf9e22e945e4436238be0b4569f67f89",
+    "worktree": "current uncommitted Step 18-20 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 24,
+    "copiedFiles": 6,
+    "copiedPaths": [
+      "tests/integration/crawl/1033-connected-pairs.test.mjs",
+      "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+      "tests/integration/server/db.test.js",
+      "tests/integration/similarity/683-entry-drive.test.js",
+      "tests/unit/similarity/685-paged-history.test.mjs",
+      "tests/helpers/completed-pairs.mjs"
+    ],
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16504,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2077,
+      "limit": 20000,
+      "violations": []
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2662",
+    "build": {
+      "exitCode": 0,
+      "durationText": "18.06s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16504,
+    "tests": 4285,
+    "pass": 4279,
+    "fail": 5,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 484538.1227,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/integration/library/scanner.test.js",
+        "tests/unit/b11/28-no-auto-hibernate.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "571 新建画师文件夹被扫描发现并收录，默认保持勾选不变，身份未确认保持待识别不抓取",
+        "B11-seq28 保留显式安全退出端点 /api/exit 并正常退出进程"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 5,
+    "tests": 20,
+    "pass": 20,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "passedFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/library/scanner.test.js",
+      "tests/unit/b11/28-no-auto-hibernate.test.mjs"
+    ],
+    "failedFiles": [],
+    "concurrencyResolvedFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/library/scanner.test.js",
+      "tests/unit/b11/28-no-auto-hibernate.test.mjs"
+    ],
+    "unclassifiedFullFailures": [],
+    "stageContract": {
+      "file": "tests/integration/similarity/step18-20.test.mjs",
+      "passedInFullRun": true
+    },
+    "records": [
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16584,
+        "durationMs": 7334,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7214.3685
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16351,
+        "durationMs": 1924,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1829.643
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16110,
+        "durationMs": 7786,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 7694.5865
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/library/scanner.test.js",
+        "exitCode": 0,
+        "port": 16005,
+        "durationMs": 3679,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\serial-recheck\\tests__integration__library__scanner.test.js\\test.log",
+        "summary": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3563.9403
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/b11/28-no-auto-hibernate.test.mjs",
+        "exitCode": 0,
+        "port": 16226,
+        "durationMs": 4099,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\group-l2-recheck-20261226-151501\\serial-recheck\\tests__unit__b11__28-no-auto-hibernate.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3993.2133
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      }
+    ]
+  },
+  "changedOldTests": {
+    "files": [
+      "tests/integration/crawl/1033-connected-pairs.test.mjs",
+      "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+      "tests/integration/server/db.test.js",
+      "tests/integration/similarity/683-entry-drive.test.js",
+      "tests/unit/similarity/685-paged-history.test.mjs"
+    ],
+    "passedInFullRun": true
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 18-20 changes backend similarity persistence, migration, backup/import and native matrix reads; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productPathsUnchanged": true,
+  "candidateFilesUnchanged": true
+}

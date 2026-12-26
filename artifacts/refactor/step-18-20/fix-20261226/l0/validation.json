@@ -1,0 +1,78 @@
+{
+  "layer": "l0",
+  "startedAt": "2026-12-26T07:13:30.748Z",
+  "endedAt": "2026-12-26T07:13:31.047Z",
+  "durationMs": 298,
+  "status": "pass",
+  "scope": {
+    "layer": "l0",
+    "paths": [
+      "tests/integration/crawl/1033-connected-pairs.test.mjs",
+      "tests/integration/crawl/637-candidate-gate-recovery.test.mjs",
+      "tests/integration/server/db.test.js",
+      "tests/integration/similarity/683-entry-drive.test.js",
+      "tests/unit/similarity/685-paged-history.test.mjs",
+      "tests/helpers/completed-pairs.mjs"
+    ],
+    "tests": [],
+    "negatives": [],
+    "batches": [],
+    "e2e": [],
+    "e2eNone": false,
+    "snapshot": null,
+    "workdir": null,
+    "manualEvidence": null
+  },
+  "commands": [
+    {
+      "id": "git-diff-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 203,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\fix-20261226\\l0\\logs\\git-diff-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    },
+    {
+      "id": "git-diff-cached-check",
+      "command": "git",
+      "args": [
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "D:\\program files\\tools\\codeg-YDP",
+      "status": 0,
+      "signal": null,
+      "durationMs": 88,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-18-20\\fix-20261226\\l0\\logs\\git-diff-cached-check.log",
+      "parsed": null,
+      "summary": "",
+      "stdoutTail": "",
+      "stderrTail": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "code-size",
+      "status": 0,
+      "checked": 6,
+      "violations": []
+    }
+  ],
+  "manual": [
+    "五项最高要求逐项独立核查：功能完整、模块化四子条与 20 KB、单一规则、无空判、修改空间。",
+    "阶段有效义务逐条审阅：seq、条件、禁止事项、例外与负例均可运行，不以结构 PASS 代替。"
+  ],
+  "manualEvidence": null,
+  "workdir": null,
+  "error": null
+}
