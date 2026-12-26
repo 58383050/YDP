@@ -423,7 +423,7 @@ function metaOf(contentType, meta) {
 }
 
 // 统一完整性探测与错误映射（内存与流式文件共用，避免行为分叉）。
-async function probeSharpImage(image, contentType, full) {
+async function probeSharpImage(image, contentType, full, raster = false) {
   let meta;
   try {
     meta = await image.metadata();
@@ -439,15 +439,20 @@ async function probeSharpImage(image, contentType, full) {
       throw undecodable('download_integrity_rejected');
     }
   }
-  return { contentType, format: meta.format, width: meta.width, height: meta.height };
+  const result = { contentType, format: meta.format, width: meta.width, height: meta.height };
+  if (raster && meta.space === 'srgb' && meta.channels === 3 && meta.depth === 'uchar'
+      && !meta.hasProfile && !(meta.orientation > 1)) {
+    result.codec = { jpeg: 1, png: 2, webp: 3 }[meta.format];
+  }
+  return result;
 }
 
 // 统一静态图像解码（内存字节）：一次得到可交给 sharp 的字节与元数据。
 // 封面、相似度等需要“解码 + 元数据”的消费方只调用本函数，避免同一输入重复转换。
-export async function decodeImage(bytes, { full = false } = {}) {
+export async function decodeImage(bytes, { full = false, raster = false } = {}) {
   const buf = bytes instanceof Uint8Array ? bytes : new Uint8Array();
   const { input, contentType } = await prepareInput(buf, full);
-  const meta = await probeSharpImage(sharp(input, { sequentialRead: true, animated: true }), contentType, full);
+  const meta = await probeSharpImage(sharp(input, { sequentialRead: true, animated: true }), contentType, full, raster);
   return { input, meta: metaOf(contentType, meta) };
 }
 

@@ -1,5 +1,5 @@
 // B06 M3 封面取图与原比例缩放转换（F07 单一职责拆分：只负责来源选择、本地保比例缩放与远端按需取图）。
-import sharp from 'sharp';
+import { resizeCover } from '../image/raster.js';
 import {
   classifyImageMetadata, classifyPartialImage, isAnimatable, decodeImage, ANIMATABLE_EXCLUDED,
 } from '../image/format.js';
@@ -14,17 +14,6 @@ const IMAGE_TIMEOUT_MS = 20000;
 const PREFIX_BYTES = 65536;
 const DEFAULT_MAX_COVER_PX = 800;
 const THUMB_COVER_PX = 320;
-
-// 封面缩放的唯一实现：样本图＝常规封面尺寸；缩略图＝更小尺寸。
-// 取哪一路远端资源由调用方按 variant 选择（缩略图＝preview，样本图＝sample）。
-async function resizeCover(bytes, maxPx) {
-  const out = await sharp(bytes)
-    .rotate()
-    .resize(maxPx, maxPx, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 82 })
-    .toBuffer();
-  return { bytes: out, contentType: 'image/webp' };
-}
 
 function isTemporaryOutcome(outcome) {
   if (outcome == null) return true;
@@ -161,7 +150,7 @@ export function createCoverFetcher({
     const fetched = await transfer(url, phase, false);
     if (!fetched.ok) return fetched;
     try {
-      const decoded = await decodeImage(fetched.body);
+      const decoded = await decodeImage(fetched.body, { raster: true });
       return { ok: true, meta: decoded.meta, input: decoded.input };
     } catch (error) {
       if (error.code === ANIMATABLE_EXCLUDED) {
@@ -178,7 +167,7 @@ export function createCoverFetcher({
       const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
       // JXL 无本地编码器：封面统一转 webp，避免把 PNG 字节标成 image/jxl。
       if (meta.contentType === 'image/jxl' || meta.width > maxPx || meta.height > maxPx) {
-        return { ok: true, ...(await resizeCover(input, maxPx)) };
+        return { ok: true, ...(await resizeCover(image, maxPx)) };
       }
       return { ok: true, bytes: Buffer.from(input), contentType: meta.contentType };
     } catch {
@@ -323,9 +312,9 @@ export function createCoverFetcher({
           return { ok: false, reason: ANIMATABLE_EXCLUDED, retryable: false };
         }
         try {
-          const decoded = await decodeImage(localBytes);
+          const decoded = await decodeImage(localBytes, { raster: true });
           const maxPx = variant === 'thumb' ? THUMB_COVER_PX : maxCoverPx;
-          return { ok: true, ...(await resizeCover(decoded.input, maxPx)) };
+          return { ok: true, ...(await resizeCover(decoded, maxPx)) };
         } catch {
           // 本地原图缺失、不可解码或损坏：回退远端获取（742）
         }

@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/image/80-static-jxl-chain.test.js",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/image/80-static-jxl-chain.test.js",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16357,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\data",
+  "durationMs": 6965,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log"
+}

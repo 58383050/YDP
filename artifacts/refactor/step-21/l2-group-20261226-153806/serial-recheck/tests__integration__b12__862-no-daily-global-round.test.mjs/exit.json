@@ -1,0 +1,12 @@
+{
+  "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "port": 16653,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\data",
+  "durationMs": 2285,
+  "exitCode": 0,
+  "signal": null,
+  "spawnError": null,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log"
+}

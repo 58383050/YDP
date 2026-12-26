@@ -29,6 +29,25 @@ function compile(src, out, extra = []) {
 }
 
 try {
+  if (targets.size === 0 || targets.has('raster')) {
+    const out = join(stage, 'raster.node');
+    compile('raster.rs', out, ['--edition', '2021']);
+    execFileSync(process.execPath, ['-e', `
+      const sharp = require('sharp');
+      const raster = require(process.argv[1]);
+      const assert = require('node:assert/strict');
+      (async () => {
+        const input = await sharp({create:{width:64,height:48,channels:3,background:'red'}}).png().toBuffer();
+        const cos = new Float64Array(256);
+        const preview = await raster(input, 2, 64, 48, 32, 82);
+        const meta = await sharp(preview).metadata();
+        assert.deepEqual([meta.format,meta.width,meta.height], ['webp',32,24]);
+        assert.equal((await raster(input, 2, 64, 48, 0, cos)).length, 2088);
+      })();
+    `, out], { stdio: 'inherit', cwd: join(native, '../../../..') });
+    publish(out, join(native, 'raster.node'));
+  }
+
   if (targets.size === 0 || targets.has('pair')) {
     const pairOut = join(stage, 'pair.node');
     compile('pair.rs', pairOut);

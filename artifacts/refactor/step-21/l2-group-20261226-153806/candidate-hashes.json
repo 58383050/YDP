@@ -1,0 +1,108 @@
+{
+  "files": [
+    {
+      "path": "src/server/cover/fetcher.js",
+      "sourceSha256": "0AD5F6182DB88D689DE1C125D33B9D9BD5B9D5ECCE7CA37158C2A23C6ACA1FE0",
+      "isolatedSha256": "0AD5F6182DB88D689DE1C125D33B9D9BD5B9D5ECCE7CA37158C2A23C6ACA1FE0",
+      "equal": true
+    },
+    {
+      "path": "src/server/image/format.js",
+      "sourceSha256": "6854F3033BC36C3311CB99FB77DEC6253161242B38F49A77AB74B066802C5036",
+      "isolatedSha256": "6854F3033BC36C3311CB99FB77DEC6253161242B38F49A77AB74B066802C5036",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/comparator.js",
+      "sourceSha256": "BE78CE48BFD9E8388DE4A72270715A7B78849CD84FB9674A1297DC920801344E",
+      "isolatedSha256": "BE78CE48BFD9E8388DE4A72270715A7B78849CD84FB9674A1297DC920801344E",
+      "equal": true
+    },
+    {
+      "path": "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+      "sourceSha256": "5E0B44BB67025CF278A70A9690C422CC2A530E8D94397506D8971D09A6BEDAEF",
+      "isolatedSha256": "5E0B44BB67025CF278A70A9690C422CC2A530E8D94397506D8971D09A6BEDAEF",
+      "equal": true
+    },
+    {
+      "path": "tools/build-similarity-native.mjs",
+      "sourceSha256": "8421BC1EA16040A77D3829B9C9BF761B68E79233E0C9BE30ED912C788FEBEAA5",
+      "isolatedSha256": "8421BC1EA16040A77D3829B9C9BF761B68E79233E0C9BE30ED912C788FEBEAA5",
+      "equal": true
+    },
+    {
+      "path": "src/server/image/raster.js",
+      "sourceSha256": "ACBCFACCFF66456F5545C98D47F4F7DF72CF9A5E1ECAB13B5C8507575A38E2A9",
+      "isolatedSha256": "ACBCFACCFF66456F5545C98D47F4F7DF72CF9A5E1ECAB13B5C8507575A38E2A9",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/dct.rs",
+      "sourceSha256": "8CD6D145EFFC9DEC9EF9D385C62F68625FDECF166304C0A7CFE6F14DB7CFB936",
+      "isolatedSha256": "8CD6D145EFFC9DEC9EF9D385C62F68625FDECF166304C0A7CFE6F14DB7CFB936",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/raster.node",
+      "sourceSha256": "1D83A96B794F8413569B63C5E1BDDFBA2F629CFD7BF237331FD53C1D23880595",
+      "isolatedSha256": "1D83A96B794F8413569B63C5E1BDDFBA2F629CFD7BF237331FD53C1D23880595",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/raster.rs",
+      "sourceSha256": "CF0AC2337F7C3169DC6FB56E19C0A2AC3EF90DB49BE6F902025B3D2E507BBDBE",
+      "isolatedSha256": "CF0AC2337F7C3169DC6FB56E19C0A2AC3EF90DB49BE6F902025B3D2E507BBDBE",
+      "equal": true
+    },
+    {
+      "path": "src/server/similarity/native/sampling.rs",
+      "sourceSha256": "008550AAC552BBF34DFFADCEF5B25DBEA6759E3F6969DFFAE69BB87C090A0715",
+      "isolatedSha256": "008550AAC552BBF34DFFADCEF5B25DBEA6759E3F6969DFFAE69BB87C090A0715",
+      "equal": true
+    },
+    {
+      "path": "tests/integration/image/step21.test.mjs",
+      "sourceSha256": "6A9013CA42EDB13312C700A1304F1DB6518CB65803827C459C075048FBC29C07",
+      "isolatedSha256": "6A9013CA42EDB13312C700A1304F1DB6518CB65803827C459C075048FBC29C07",
+      "equal": true
+    }
+  ],
+  "trees": [
+    {
+      "path": "src",
+      "source": {
+        "files": 718,
+        "sha256": "08EBF37517622234DB9D702CBFCB29C29B7DD29F2999F46E42825FC5EDC133CB"
+      },
+      "isolated": {
+        "files": 718,
+        "sha256": "08EBF37517622234DB9D702CBFCB29C29B7DD29F2999F46E42825FC5EDC133CB"
+      },
+      "equal": true
+    },
+    {
+      "path": "tests",
+      "source": {
+        "files": 1537,
+        "sha256": "7D6C160E8B433E1FE0816BFCAF0E89E5C28C564371251BEE1DAD6ECB2DBBB515"
+      },
+      "isolated": {
+        "files": 1537,
+        "sha256": "7D6C160E8B433E1FE0816BFCAF0E89E5C28C564371251BEE1DAD6ECB2DBBB515"
+      },
+      "equal": true
+    },
+    {
+      "path": "tools",
+      "source": {
+        "files": 28,
+        "sha256": "3F5D35C0DA53F8E75477CA782BCB52620237B6280AC43483CDFE52EB0B03BAA2"
+      },
+      "isolated": {
+        "files": 28,
+        "sha256": "3F5D35C0DA53F8E75477CA782BCB52620237B6280AC43483CDFE52EB0B03BAA2"
+      },
+      "equal": true
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "gate": "L2",
+  "scope": "Step 21",
+  "seat": "group/group",
+  "verdict": "PASS",
+  "verdictBasis": "All mechanical gates and build pass; every all-core full Node failure file and the Step 21 contracts pass isolated serial rechecks.",
+  "candidate": {
+    "head": "552557f3e026f524a7c7cc1647b8237569ad3868",
+    "worktree": "current uncommitted Step 21 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 11,
+    "copiedFiles": 11,
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "port": 16343,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\node-data",
+    "preloadedRuleInputs": [
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B02\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B04\\fill.json",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\rule-table.md",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\B07\\fill.json"
+    ],
+    "ruleChecks": [
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "161E6F362457C7346725F45B852E88022A63D7D92E9D3FC30411326FFADF05D8",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B02\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E44C7500F9F259C262DCF172450B71FB529D34CA377E09A230BFC70B4A35CC1D",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "B27EEBC6FEB21D28D3BBE2E8B11DFE7C1036BEB73AC0455845078991D1E55249",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B04\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "9428FB96366391D95654EB5B35756082ED0A6F465297414F3FB87267DE1DA053",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\rule-table.md",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "91CADB4EB9C4A41EF63D2521F66A9EA9C2575B49F6A20C3016AA0BDA6D4ED08B",
+        "unchanged": true
+      },
+      {
+        "path": "D:\\tmp\\r275-l2-runner\\artifacts\\B07\\fill.json",
+        "exists": true,
+        "readOnly": true,
+        "sha256": "E1008C1F31DBB8093FB1908E274F87C9856710F4364964058E52617ABD021384",
+        "unchanged": true
+      }
+    ],
+    "rulesAllReadOnly": true,
+    "rulesAllUnchanged": true
+  },
+  "structure": {
+    "exitCode": 0,
+    "checks": 16,
+    "failed": [],
+    "codeSize": {
+      "checked": 2079,
+      "limit": 20000,
+      "violations": []
+    },
+    "verifyReaders": "PASS ZERO-READER keys=2667",
+    "build": {
+      "exitCode": 0,
+      "durationText": "18.55s"
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "port": 16343,
+    "tests": 4291,
+    "pass": 4274,
+    "fail": 16,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 524157.1317,
+    "failures": {
+      "files": [
+        "tests/integration/b03/perf-step25-red.test.js",
+        "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "tests/integration/image/80-static-jxl-chain.test.js",
+        "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "tests/integration/settings/532-display-prefs.test.mjs",
+        "tests/integration/settings/532-thumb-sample.test.mjs",
+        "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+        "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+      ],
+      "tests": [
+        "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+        "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+        "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+        "239 隔离内核兼容 Clash Verge 按字母排序的 proxy-groups（exclude-filter 在 name 之前）",
+        "239 隔离内核按 listeners 绑定的通用组名解析 provider（不限于 PX-*）",
+        "532 六项偏好默认、边界、拒绝非法值及重启服务恢复",
+        "532 F06 前端共享读面读取六个现役键，写后通过同一读面回读真实服务",
+        "532 连续调宽立即预览，只串行提交当前值和最后值，失败回到已保存值",
+        "532 样本图偏好默认关、可持久化为开，并经同一 ui-prefs 读面回读",
+        "532 封面路由明确拒绝未知变体",
+        "532 缩略图取 preview、样本图取 sample，两路资源各来源成立且缓存互不顶替",
+        "532 卡片默认请求 thumb，开启样本图后请求常规封面；页面/布局/卡片同一偏好链",
+        "84 应用与直接保存均在校验后一次提交并可回读",
+        "84 非法排序在任何偏好写入前整批拒绝",
+        "84 排序写入失败时同批偏好一并回滚",
+        "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+      ]
+    }
+  },
+  "serialRechecks": {
+    "files": 10,
+    "tests": 34,
+    "pass": 34,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "passedFiles": [
+      "tests/integration/image/step21.test.mjs",
+      "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/integration/settings/532-display-prefs.test.mjs",
+      "tests/integration/settings/532-thumb-sample.test.mjs",
+      "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "failedFiles": [],
+    "concurrencyResolvedFiles": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/integration/settings/532-display-prefs.test.mjs",
+      "tests/integration/settings/532-thumb-sample.test.mjs",
+      "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "stageContract": {
+      "exitCode": 0,
+      "summary": {
+        "tests": 6,
+        "pass": 6,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 1929.1249
+      }
+    },
+    "modifiedCacheContract": {
+      "exitCode": 0,
+      "summary": {
+        "tests": 1,
+        "pass": 1,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "durationMs": 259.2359
+      }
+    },
+    "records": [
+      {
+        "file": "tests/integration/image/step21.test.mjs",
+        "exitCode": 0,
+        "port": 16408,
+        "durationMs": 2032,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__step21.test.mjs\\test.log",
+        "summary": {
+          "tests": 6,
+          "pass": 6,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1929.1249
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+        "exitCode": 0,
+        "port": 16556,
+        "durationMs": 354,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__similarity__681-fingerprint-reuse.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 259.2359
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b03/perf-step25-red.test.js",
+        "exitCode": 0,
+        "port": 16614,
+        "durationMs": 8319,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log",
+        "summary": {
+          "tests": 8,
+          "pass": 8,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 8227.5637
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+        "exitCode": 0,
+        "port": 16653,
+        "durationMs": 2285,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log",
+        "summary": {
+          "tests": 1,
+          "pass": 1,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2159.3682
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/image/80-static-jxl-chain.test.js",
+        "exitCode": 0,
+        "port": 16357,
+        "durationMs": 6965,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 6856.5027
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+        "exitCode": 0,
+        "port": 16510,
+        "durationMs": 1230,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1129.4236
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/settings/532-display-prefs.test.mjs",
+        "exitCode": 0,
+        "port": 16463,
+        "durationMs": 4904,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-display-prefs.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 4786.7196
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/settings/532-thumb-sample.test.mjs",
+        "exitCode": 0,
+        "port": 16156,
+        "durationMs": 3738,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-thumb-sample.test.mjs\\test.log",
+        "summary": {
+          "tests": 4,
+          "pass": 4,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 3618.0081
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+        "exitCode": 0,
+        "port": 16579,
+        "durationMs": 2637,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__84-preference-apply-validates-once.test.mjs\\test.log",
+        "summary": {
+          "tests": 3,
+          "pass": 3,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 2540.6062
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      },
+      {
+        "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+        "exitCode": 0,
+        "port": 16327,
+        "durationMs": 1499,
+        "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log",
+        "summary": {
+          "tests": 2,
+          "pass": 2,
+          "fail": 0,
+          "skipped": 0,
+          "cancelled": 0,
+          "durationMs": 1395.715
+        },
+        "failures": {
+          "files": [],
+          "tests": []
+        }
+      }
+    ]
+  },
+  "e2e": {
+    "status": "none",
+    "reason": "Step 21 changes native image decoding, cover resizing and fingerprint computation without changing browser routes or UI contracts; no affected browser spec."
+  },
+  "production": {
+    "port": 3001,
+    "pidBefore": 33508,
+    "pidAfter": 33508,
+    "sameProductionPid": true,
+    "isolatedListenersAfter": [],
+    "sourceDistUnchanged": true,
+    "productionDbMetadataChangedByExistingProcess": true
+  },
+  "productPathsUnchanged": true,
+  "candidateFilesUnchanged": true
+}

@@ -1,0 +1,12 @@
+[
+  "tests/integration/image/step21.test.mjs",
+  "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+  "tests/integration/b03/perf-step25-red.test.js",
+  "tests/integration/b12/862-no-daily-global-round.test.mjs",
+  "tests/integration/image/80-static-jxl-chain.test.js",
+  "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+  "tests/integration/settings/532-display-prefs.test.mjs",
+  "tests/integration/settings/532-thumb-sample.test.mjs",
+  "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+  "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+]

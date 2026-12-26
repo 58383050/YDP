@@ -2,12 +2,10 @@
 // ＋legacy-similarity-constants.json；实现独立落码，不复制旧工程代码。
 // 综合质量＝direct／aligned 级联 AND 门（无加权总分）；覆盖＝对齐窗口面积占比 (s/32)^2。
 // 无用户阈值入口：阈值是本文件固定字面常量（CONSTANTS 与常量 JSON 逐键相等）。
-// metricsOfPair 是唯一解码/重采样点（sharp 仅此处 import）；解码失败原样上抛（在途错误，不落账）。
 
 import { createRequire } from 'node:module';
-import sharp from 'sharp';
 import { cacheImageComputation } from '../image/content-cache.js';
-import { decodeImage } from '../image/format.js';
+import { computeFingerprint } from '../image/raster.js';
 
 // R2-B11：固定算法参数是进程共享的决策输入，必须实际不可变（浅拷贝导出即可被外部改写，
 // 而比较器直接读这些属性）。冻结在定义处一次完成，不另建只读投影或二次拷贝。
@@ -60,60 +58,6 @@ const comparePixels = createRequire(import.meta.url)('./native/pair.node');
 
 // @state-holder cover-fingerprints — bounded content-addressed promises shared by concurrent comparisons.
 const fingerprint = cacheImageComputation(computeFingerprint);
-
-async function computeFingerprint(bytes) {
-  const { input: source } = await decodeImage(bytes);
-  const grey = await sharp(source).grayscale().resize(F.greySize, F.greySize, { kernel: 'lanczos3' }).raw().toBuffer();
-  const pixels = grey;
-  const mean = pixels.reduce((sum, value) => sum + value, 0) / pixels.length;
-  const variance = pixels.reduce((sum, value) => sum + (value - mean) ** 2, 0) / pixels.length;
-  const dhash = await sharp(source)
-    .grayscale()
-    .resize(F.dhashWidth, F.dhashHeight, { kernel: 'lanczos3' })
-    .raw()
-    .toBuffer();
-  const colors = await sharp(source)
-    .removeAlpha()
-    .resize(F.colorSize, F.colorSize, { kernel: 'lanczos3' })
-    .raw()
-    .toBuffer();
-  const phash = Buffer.allocUnsafe(8);
-  phash.writeBigUInt64LE(phashOf(pixels));
-  return { data: Buffer.concat([grey, dhash, colors, phash]), mean, variance };
-}
-
-function phashOf(pixels) {
-  const N = 32;
-  const cos = [];
-  for (let u = 0; u < 8; u += 1) {
-    const row = [];
-    for (let x = 0; x < N; x += 1) row.push(Math.cos(((2 * x + 1) * u * Math.PI) / (2 * N)));
-    cos.push(row);
-  }
-  const rows = new Float64Array(N * 8);
-  for (let y = 0; y < N; y += 1) {
-    for (let u = 0; u < 8; u += 1) {
-      let sum = 0;
-      for (let x = 0; x < N; x += 1) sum += pixels[y * N + x] * cos[u][x];
-      rows[y * 8 + u] = sum;
-    }
-  }
-  const coeffs = [];
-  for (let u = 1; u < 8; u += 1) {
-    for (let v = 0; v < 8; v += 1) {
-      let sum = 0;
-      for (let y = 0; y < N; y += 1) sum += rows[y * 8 + v] * cos[u][y];
-      coeffs.push(sum);
-    }
-  }
-  const sorted = [...coeffs].sort((a, b) => a - b);
-  const median = sorted[F.phashMedianIndex];
-  let phash = 0n;
-  coeffs.forEach((value, index) => {
-    if (value > median) phash |= 1n << BigInt(index);
-  });
-  return phash;
-}
 
 export async function metricsOfPair(coverA, coverB) {
   const fpA = await fingerprint(coverA);

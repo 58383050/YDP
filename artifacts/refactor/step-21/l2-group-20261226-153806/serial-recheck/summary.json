@@ -1,0 +1,122 @@
+[
+  {
+    "file": "tests/integration/image/step21.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/image/step21.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16408,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__step21.test.mjs\\data",
+    "durationMs": 2032,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__step21.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/similarity/681-fingerprint-reuse.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16556,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__similarity__681-fingerprint-reuse.test.mjs\\data",
+    "durationMs": 354,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__similarity__681-fingerprint-reuse.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/b03/perf-step25-red.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b03/perf-step25-red.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16614,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\data",
+    "durationMs": 8319,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b03__perf-step25-red.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16653,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\data",
+    "durationMs": 2285,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__b12__862-no-daily-global-round.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/image/80-static-jxl-chain.test.js",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/image/80-static-jxl-chain.test.js",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16357,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\data",
+    "durationMs": 6965,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__image__80-static-jxl-chain.test.js\\test.log"
+  },
+  {
+    "file": "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/platform/239-clash-probe-kernel.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16510,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\data",
+    "durationMs": 1230,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__platform__239-clash-probe-kernel.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/settings/532-display-prefs.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/settings/532-display-prefs.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16463,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-display-prefs.test.mjs\\data",
+    "durationMs": 4904,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-display-prefs.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/settings/532-thumb-sample.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/settings/532-thumb-sample.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16156,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-thumb-sample.test.mjs\\data",
+    "durationMs": 3738,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__532-thumb-sample.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/integration/settings/84-preference-apply-validates-once.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16579,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__84-preference-apply-validates-once.test.mjs\\data",
+    "durationMs": 2637,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__integration__settings__84-preference-apply-validates-once.test.mjs\\test.log"
+  },
+  {
+    "file": "tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+    "command": "C:\\Program Files\\nodejs\\node.exe --test --test-concurrency=1 tests/unit/perf/panel-and-notifications-read-perf.test.mjs",
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "port": 16327,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\data",
+    "durationMs": 1499,
+    "exitCode": 0,
+    "signal": null,
+    "spawnError": null,
+    "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-21\\l2-group-20261226-153806\\serial-recheck\\tests__unit__perf__panel-and-notifications-read-perf.test.mjs\\test.log"
+  }
+]
