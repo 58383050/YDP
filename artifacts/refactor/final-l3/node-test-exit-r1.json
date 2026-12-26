@@ -1,0 +1,65 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test tests/**/*.test.js tests/**/*.test.mjs",
+  "args": [
+    "--test",
+    "tests/**/*.test.js",
+    "tests/**/*.test.mjs"
+  ],
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "startedAt": "2026-12-26T10:31:04.101Z",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "timeoutMs": 1500000,
+  "durationMs": 472198,
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "port": 15456,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\node-run-r1\\node-data",
+  "summary": {
+    "tests": 4313,
+    "pass": 4302,
+    "fail": 10,
+    "skipped": 1,
+    "todo": 0,
+    "durationMs": 472050.4159,
+    "cancelled": 0
+  },
+  "failures": {
+    "files": [
+      "tests/integration/b03/perf-step25-red.test.js",
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/db/step16-17.test.mjs",
+      "tests/integration/download/1066-alternate-full-chain.test.js",
+      "tests/integration/image/80-desktop-entry-jxl.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/239-clash-probe-kernel.test.mjs",
+      "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "tests/unit/perf/new-site-gate-stall.test.mjs",
+      "tests/unit/perf/panel-and-notifications-read-perf.test.mjs"
+    ],
+    "tests": [
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "concurrent submissions share commit, preserve order and isolate failed units",
+      "1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘",
+      "80 桌面入口在解码器可用时进入正常运行态并返回可访问地址",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "239 隔离内核兼容 Clash Verge 按字母排序的 proxy-groups（exclude-filter 在 name 之前）",
+      "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan",
+      "perf/stall red-green: existingRows 走覆盖索引 + listIncompleteWorkIds 不阻塞事件循环",
+      "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately",
+      "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "concurrent submissions share commit, preserve order and isolate failed units",
+      "1066 替代被证伪：重新排队转走原件流式，按真实扩展名落盘",
+      "80 桌面入口在解码器可用时进入正常运行态并返回可访问地址",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "239 隔离内核兼容 Clash Verge 按字母排序的 proxy-groups（exclude-filter 在 name 之前）",
+      "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan",
+      "perf/stall red-green: existingRows 走覆盖索引 + listIncompleteWorkIds 不阻塞事件循环",
+      "guardrail: panel and notification polling stay fast across unchanged and unrelated-write polls while reflecting mutations immediately"
+    ]
+  },
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\node-test-full-r1.log"
+}

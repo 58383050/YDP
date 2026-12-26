@@ -1,0 +1,35 @@
+﻿TAP version 13
+# Subtest: 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+not ok 1 - 594/617/625 source binding and production rescan persist a multi-page Danbooru catalog
+  ---
+  duration_ms: 1978.602
+  type: 'test'
+  location: 'D:\\program files\\tools\\codeg-YDP\\tmp\\step24-astra\\run\\tests\\integration\\crawl\\1098-catalog-start.test.mjs:29:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///D:/program%20files/tools/codeg-YDP/tmp/step24-astra/run/tests/integration/crawl/1098-catalog-start.test.mjs:66:42)
+    process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# GET /artists.json?only=id,name,other_names,urls,url_string&search[is_deleted]=false&limit=200&page=1
+# before binding
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2293.1104

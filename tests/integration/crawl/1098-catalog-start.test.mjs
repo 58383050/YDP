@@ -17,10 +17,12 @@ import { fakePixiv } from '../platform/_fixture.js';
 import { startApp } from '../settings/_app-process.mjs';
 import { A, makeFolder } from '../library/_fixture.js';
 
-async function waitFor(read) {
-  for (let attempt = 0; attempt < 200; attempt += 1) {
+async function waitFor(read, timeoutMs = 5000) {
+  const deadline = performance.now() + timeoutMs;
+  for (;;) {
     const result = read();
     if (result) return result;
+    if (performance.now() >= deadline) break;
     await delay(25);
   }
   assert.fail('Timed out waiting for persisted crawl evidence');
@@ -33,8 +35,17 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   }));
   const fixture = createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
-    requests.push(url);
     res.setHeader('Content-Type', 'application/json');
+    // Startup can page the public artist directory before or during a rescan.
+    // Keep name lookups, individual artists and all post requests observable.
+    if (req.method === 'GET' && url.pathname === '/artists.json'
+      && url.searchParams.get('search[is_deleted]') === 'false'
+      && url.searchParams.has('page')
+      && [...url.searchParams.keys()].every(key => ['only', 'search[is_deleted]', 'limit', 'page'].includes(key))) {
+      t.diagnostic('background artist directory page=' + url.searchParams.get('page'));
+      return res.end('[]');
+    }
+    requests.push(url);
     if (url.pathname === '/artists/41.json') {
       res.end(JSON.stringify({ id: 41, name: 'fixture_artist' }));
     } else if (url.pathname === '/posts.json' && url.searchParams.get('tags') === 'fixture_artist') {
@@ -62,8 +73,12 @@ test('594/617/625 source binding and production rescan persist a multi-page Danb
   accounts.saveCredential(id, { ...encryptCredential('fixture-key', 'session=fixture'), now: 1 });
   assert.equal((await request('PUT', '/api/platform/ports/7907/account', { platform: 'D', accountUid: '77' })).status, 200);
   const artistId = createIdentityRepository(db).createArtist({ status: 'pending_identity' });
-  assert.equal((await request('POST', '/api/crawl/rescan', { artistId })).status, 400);
-  assert.equal(requests.length, 0);
+  const rejected = await request('POST', '/api/crawl/rescan', { artistId });
+  assert.equal(rejected.status, 400);
+  assert.equal(rejected.body.error, 'artist_not_managed');
+  assert.equal(db.prepare('SELECT 1 FROM rescan_queue WHERE artist_id = ?').get(artistId), undefined);
+  assert.equal(db.prepare('SELECT 1 FROM crawl_task WHERE artist_id = ?').get(artistId), undefined);
+  assert.deepEqual(requests.map(url => url.pathname + url.search), []);
 
   const bound = await request('POST', '/api/accounts', {
     artistId, platform: 'D', accountUid: '41', displayName: 'Local display name',
@@ -217,8 +232,10 @@ async function startPixiv(t, { exits, choices, boundPorts, providerProxies = [],
     }
   } });
   const facts = path.join(dir, 'platform-facts.jsonl');
+  // On one qualified exit, startup and catalog jobs share rate-limited requests.
+  // Wait for the completed round itself, allowing the server readiness budget.
   const round = await waitFor(() => existsSync(facts) && readFileSync(facts, 'utf8').trim().split('\n').filter(Boolean)
-    .map(JSON.parse).find(({ type }) => type === 'refresh_round_completed'));
+    .map(JSON.parse).find(({ type }) => type === 'refresh_round_completed'), 15000);
   const ports = await request('GET', '/api/dashboard/ports');
   assert.equal(ports.status, 200);
   const [first, second] = ports.body.pixiv.filter(({ port }) => port === 7911 || port === 7912);

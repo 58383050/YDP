@@ -10,6 +10,8 @@
     "dev": "node -e \"const{spawn}=require('child_process');const a=spawn('vite',['build','--watch'],{shell:true,stdio:'inherit'});const b=spawn(process.execPath,['--watch','src/server/main.js'],{stdio:'inherit'});const stop=()=>{a.kill();b.kill();};process.on('SIGINT',stop);process.on('SIGTERM',stop);\"",
     "build": "node tools/build-backend.mjs --if-needed && vite build",
     "build:backend": "node tools/build-backend.mjs",
+    "build:desktop": "npm run build && node tools/build-desktop.mjs",
+    "test:desktop": "set R275_REQUIRE_DESKTOP=1&& node --test tests/integration/desktop/step24-tauri-shell.test.mjs",
     "start": "node src/server/main.js",
     "gallery:install": "python -m pip install -r requirements-gallery.txt",
     "gallery:check": "python -m gallery_dl --version",

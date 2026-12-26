@@ -27,7 +27,7 @@ if (process.argv.includes('--await-assets')) {
 const { Listener } = backend();
 const startupBoot = bootstrapDatabase({ config: startupConfig, desktop });
 
-await start(startupConfig);
+export const listeningUrl = await start(startupConfig);
 
 async function listen(server, config) {
   const pipe = `\\\\.\\pipe\\r275-${randomUUID()}`;
@@ -42,6 +42,7 @@ function announce(config, listener) {
   const url = `http://${config.host}:${listener.port}/`;
   console.log(`R275 访问地址: ${url}`);
   process.send?.(url);
+  return url;
 }
 
 async function start(config) {
@@ -51,8 +52,7 @@ async function start(config) {
     const { createRecoveryServer } = await import('./recovery/server.js');
     const listener = await listen(createRecoveryServer({ config, backupDir: boot.backupDir }), config);
     console.log(`R275 恢复模式访问地址: http://${config.host}:${listener.port}/`);
-    announce(config, listener);
-    return;
+    return announce(config, listener);
   }
   if (!jxl.available) {
     console.error(`JXL_DECODER_UNAVAILABLE command=${jxl.command} reason=${jxl.reason}`);
@@ -77,9 +77,10 @@ async function start(config) {
   });
   const listener = await listen(server, config);
   const yieldBackground = trackForeground(listener);
-  announce(config, listener);
+  const url = announce(config, listener);
   perfDiagnostics.desktop('listening');
   startup.onListening();
+  return url;
 }
 
 async function startServer(

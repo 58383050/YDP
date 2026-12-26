@@ -1,0 +1,43 @@
+{
+  "head": "a5e706b58972b18de9dd07e4a28d441f4753f77d",
+  "databaseUnchanged": true,
+  "databaseBefore": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeMs": 1798272503137.7493,
+    "ctimeMs": 1798272503137.7493
+  },
+  "databaseAfter": {
+    "path": "D:\\program files\\tools\\codeg-YDP\\.data\\r275.db",
+    "bytes": 8773267456,
+    "mtimeMs": 1798272503137.7493,
+    "ctimeMs": 1798272503137.7493
+  },
+  "sourceDistEqual": true,
+  "sourceRulesUnchanged": true,
+  "rulesUnchanged": true,
+  "candidateFilesUnchanged": true,
+  "runnerFilesUnchanged": true,
+  "backendModule": {
+    "path": "D:\\tmp\\r275-l2-runner\\dist\\backend\\r275_backend.node",
+    "bytes": 4419584,
+    "sha256": "78C7F842BC5C4F257ACD01ABE3AD2B17971071B2EE3CFFBC4DC6E7AC1AE64FBF"
+  },
+  "desktopFiles": [
+    {
+      "name": "WebView2Loader.dll",
+      "bytes": 160880,
+      "sha256": "86545B66CDB0603BC26B626FB9AD610CB6E71F28D468F5EA66DF23B03DDA96D5"
+    },
+    {
+      "name": "r275-desktop.exe",
+      "bytes": 9964032,
+      "sha256": "30030D45032A8EEA8A0EC50B19A3B1852E63459272E59BD80DD751354CFDB42D"
+    }
+  ],
+  "productionPortBefore": [],
+  "productionPortAfter": [],
+  "productionPortUnchanged": true,
+  "isolatedPortAfter": [],
+  "runnerProcessesAfter": []
+}

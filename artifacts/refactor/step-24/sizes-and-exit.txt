@@ -1,0 +1,22 @@
+﻿optimized r275-desktop.exe 9964032 SHA256 E4245FE39BD2BF8334D09C4235423A9F414CE721FC0041FBEC2CB4911057AAC4
+optimized WebView2Loader.dll 160880 SHA256 86545B66CDB0603BC26B626FB9AD610CB6E71F28D468F5EA66DF23B03DDA96D5
+desktop-sample-unoptimized.txt fresh profile
+node.exe x1 184.15
+r275-desktop.exe x1 72.83
+msedgewebview2.exe x6 384.29
+still running after exit by captured PID count=0
+desktop-sample-unoptimized.txt repeat profile
+node.exe x1 184.34
+r275-desktop.exe x1 72.56
+msedgewebview2.exe x6 385.12
+still running after exit by captured PID count=0
+desktop-sample.txt fresh profile
+node.exe x1 183.65
+r275-desktop.exe x1 69.04
+msedgewebview2.exe x6 385.82
+still running after exit by captured PID count=0
+desktop-sample.txt repeat profile
+node.exe x1 178.3
+r275-desktop.exe x1 68.95
+msedgewebview2.exe x6 392.76
+still running after exit by captured PID count=0

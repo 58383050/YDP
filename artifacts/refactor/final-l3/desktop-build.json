@@ -1,0 +1,36 @@
+{
+  "command": "npm.cmd run build:desktop",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "exitCode": 0,
+  "signal": null,
+  "durationMs": 591414,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\final-l3\\desktop-build.log",
+  "stdoutTail": [
+    "Reusing current Rust backend",
+    "vite v5.4.21 building for production...",
+    "transforming...",
+    "✓ 756 modules transformed.",
+    "rendering chunks...",
+    "computing gzip size...",
+    "../../dist/web/index.html                   0.44 kB │ gzip:   0.32 kB",
+    "../../dist/web/assets/index-DIDdOaUQ.css  816.15 kB │ gzip: 102.06 kB",
+    "../../dist/web/assets/index-Q225RUo9.js   664.40 kB │ gzip: 202.36 kB",
+    "✓ built in 15.64s",
+    "D:\\tmp\\r275-l2-runner\\dist\\desktop\\WebView2Loader.dll",
+    "D:\\tmp\\r275-l2-runner\\dist\\desktop\\r275-desktop.exe"
+  ],
+  "stderrTail": [
+    "   Compiling tauri-codegen v2.8.1",
+    "   Compiling keyboard-types v0.8.3",
+    "   Compiling serialize-to-javascript-impl v0.1.2",
+    "   Compiling pin-project-lite v0.2.19",
+    "   Compiling tokio v1.55.0",
+    "   Compiling serialize-to-javascript v0.1.2",
+    "   Compiling tauri-macros v2.8.1",
+    "   Compiling r275-desktop v0.1.0 (D:\\tmp\\r275-l2-runner\\src\\desktop)",
+    "   Compiling window-vibrancy v0.8.1",
+    "   Compiling serde_repr v0.1.21",
+    "   Compiling mime v0.3.18",
+    "    Finished `release` profile [optimized] target(s) in 9m 33s"
+  ]
+}

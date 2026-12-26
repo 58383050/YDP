@@ -7,7 +7,7 @@ cd /d "%~dp0" || (
 )
 
 rem Keep this file ASCII with CRLF. One Node process checks assets and launches the server.
-node.exe -e "const fs=require('node:fs');const file=process.argv[1];const source=fs.readFileSync(file,'ascii').split(/\r?\n:build_js\r?\n/)[1].replace(/^:launcher_js\r?$/m,'');require('node:vm').compileFunction(source,['require'],{filename:file})(require);" "%~f0"
+node.exe -e "const fs=require('node:fs');const file=process.argv[1];const source=fs.readFileSync(file,'ascii').split(/\r?\n:build_js\r?\n/)[1].replace(/^:launcher_js\r?$/m,'');require('node:vm').compileFunction(source,['require'],{filename:file})(require);" "%~f0" --desktop
 if "%errorlevel%"=="9009" echo [R275] Node.js is missing from PATH. Install Node.js 24 or later.
 if not "%errorlevel%"=="0" goto :failed
 exit /b 0
@@ -45,6 +45,17 @@ function checkAssets() {
   return true;
 }
 
+const shell = require('node:path').resolve('dist/desktop/r275-desktop.exe');
+if (require('node:fs').existsSync(shell)) {
+  if (checkAssets()) {
+    require('./tools/desktop-window.cjs')(shell, probeHomepage).catch(error => {
+      console.error('[R275] Desktop startup failed:', error);
+      process.exit(1);
+    });
+  }
+  return;
+}
+
 :launcher_js
 const { execFile, spawn } = require('node:child_process');
 const { once } = require('node:events');
@@ -79,10 +90,10 @@ server.once('exit', (code, signal) => {
 });
 
 // The bound address comes from this child, including when the requested port is zero.
-const http = require('node:http');
+
 function probeHomepage(url, signal) {
   return new Promise((resolve, reject) => {
-    const req = http.get(url, { signal }, res => {
+    const req = require('node:http').get(url, { signal }, res => {
       res.resume();
       res.once('end', () => {
         if (res.statusCode !== 200) reject(new Error('The homepage returned HTTP ' + res.statusCode + '.'));

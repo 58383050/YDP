@@ -1,0 +1,6 @@
+﻿   Compiling tokio v1.55.0
+   Compiling serialize-to-javascript v0.1.2
+error: failed to run custom build command for `tauri v2.13.1`
+System.Management.Automation.RemoteException
+Caused by:
+  process didn't exit successfully: `D:\program files\tools\codeg-YDP\tmp\step24-astra\target\debug\build\tauri/aad9ffcc7a22818e\out\build_script_build` (exit code: 0xc0000005, STATUS_ACCESS_VIOLATION)
