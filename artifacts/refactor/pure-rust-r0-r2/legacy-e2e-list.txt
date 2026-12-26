@@ -1,0 +1,378 @@
+﻿Listing tests:
+  [chromium] › 25-artist-buttons.spec.js:4:1 › 25 已绑定 P 在画师行显示，Y/D 左键各打开对应画师页
+  [chromium] › account-buttons-interaction.spec.js:54:1 › 裁定三 界面操作零出网、只读本地记录
+  [chromium] › account-buttons-interaction.spec.js:72:1 › 144 真实记录输入：按钮渲染自本地读取面、左键面不可跳转（主页待平台核实）、右键动作仅「正常」「停用」两项（r4 / SR-M3-B06；r6 / B12 已登记移交）
+  [chromium] › account-buttons-interaction.spec.js:101:1 › 144/145 右键「停用」保存成功后按钮隐藏、刷新后仍隐藏（真实持久化）（r4 / SR-M3-B06）
+  [chromium] › account-buttons-interaction.spec.js:117:1 › 162 保存失败如实反馈：动作请求失败时按钮状态不变、错误可见（r4 / SR-M3-B06）
+  [chromium] › account-buttons-interaction.spec.js:135:1 › 162 真实 DB 写失败反馈真实原因：SQLite RAISE 注入后旧状态与按钮保留、失败原因可见（r5 / SR-M3-B15）
+  [chromium] › account-buttons-interaction.spec.js:169:1 › 145 恢复后按钮变化：停用隐藏的账号经后台核验恢复后按钮重现，不刷新页面即生效（r5 / SR-M3-B13）
+  [chromium] › account-buttons-interaction.spec.js:200:1 › 184 详细记录入口为真实可点控件、点击进入审核工作台（r4 控件性断言保留；行为随 M4 接收改造）
+  [chromium] › account-buttons-interaction.spec.js:219:1 › 144 账号记录无权威主页字段时左键面不产生任何链接、不输出本机伪造主页 URL（r6 / B12 已登记移交）
+  [chromium] › account-buttons-interaction.spec.js:232:1 › 184 详细记录打开同一持久故障证据并经工作台完成处置
+  [chromium] › account-buttons-interaction.spec.js:258:1 › 184 未找到的共享标识显示精确反馈并可回审核列表
+  [chromium] › account-buttons-interaction.spec.js:269:1 › 184 菜单点击外部关闭：不跳转、不改账号状态、不误发写请求
+  [chromium] › account-buttons-interaction.spec.js:295:1 › 184 真实鼠标悬停另一账号即关闭菜单，随后该账号可正常右键打开
+  [chromium] › account-buttons-states.spec.js:51:1 › 461 正常按钮悬停轻高亮；不改尺寸/位置/边框；不打开主页、不产生跳转
+  [chromium] › account-buttons-states.spec.js:70:1 › 463 按住背景比悬停再深一档；布局不位移；松开恢复；不自动确认/切换
+  [chromium] › account-buttons-states.spec.js:97:1 › 464 无持续选中态；故障红/身份紫的边框与底色不被悬停覆盖
+  [chromium] › account-buttons-visual.spec.js:68:1 › 174 三态与停用隐藏、文字不只靠颜色、主色与淡红整行明显分离（G-CAND-182）
+  [chromium] › account-buttons-visual.spec.js:99:1 › 175 已确认主页故障按钮主色 #A54438、未核验阶段不提前标色（G-CAND-183）
+  [chromium] › account-buttons-visual.spec.js:111:1 › 176 身份/归属待确认按钮主色 #66509B 且与主页故障色独立（G-CAND-184）
+  [chromium] › account-buttons-visual.spec.js:121:1 › 177 两类按钮浅底＋彩色边框＋同色文字，不回退灰边框/实心填充（G-CAND-185）
+  [chromium] › account-buttons-visual.spec.js:134:1 › 178 双问题并存时主页故障为主体＋独立紫色次标记、右键保留两项真实问题（G-CAND-186）
+  [chromium] › account-buttons-visual.spec.js:149:1 › 179 状态边框固定 2px、solid、对应状态色；键盘焦点框呈现 PENDING 不作验收（G-CAND-187）
+  [chromium] › account-buttons-visual.spec.js:163:1 › 180 深色主题保持 #A54438 与 #66509B 两主色不变（G-CAND-188）
+  [chromium] › account-buttons-visual.spec.js:179:1 › 181 双问题按钮右上角紫色小圆点、右键保留两项真实待办（G-CAND-189）
+  [chromium] › account-buttons-visual.spec.js:201:1 › 182 紫点直径 6px 且位于按钮边框内侧、不外溢（G-CAND-190）
+  [chromium] › account-buttons-visual.spec.js:224:1 › 183 深色主题低饱和暗底且保留主色/2px 边框/对应色文字（G-CAND-191）
+  [chromium] › account-buttons-visual.spec.js:243:1 › 184 悬停提示含故障类型/原因/是否需人工、详细记录走右键、原因缺失不编造（G-CAND-192）
+  [chromium] › account-buttons-visual.spec.js:271:1 › 184 菜单打开后不遮挡下一账号按钮的真实指针路径（第四阶段基准）
+  [chromium] › artist-panel\1046-live-identity.spec.js:17:1 › 654 真实身份事件同步其他画师，独占查看只加载一次目标瀑布流
+  [chromium] › artist-panel\1046-live-identity.spec.js:57:1 › 1046 A04 点击只读，确认失败不泄漏内部码，原候选可重试一次
+  [chromium] › artist-panel\105-grill-badge.spec.js:42:1 › 105 D004 冷启动提醒框按当前画师全部活动轮显示红色，完成后重读为绿色
+  [chromium] › artist-panel\191-grill-new.spec.js:3:1 › 143/191/195 侧栏重挂保留基线，独立身份待办按批去重，处理后名单实时缩减
+  [chromium] › artist-panel\3-verified-home-readonly.spec.js:15:1 › 3 461 已核实主页只打开对应地址，不写身份、不切范围、不触发抓取
+  [chromium] › artist-panel\510-filtered-selection.spec.js:4:1 › 510 85 筛选后的 Ctrl+A 仅选结果，保留隐藏勾选，双计数不写回
+  [chromium] › artist-panel\625-rescan-context-menu.spec.js:8:1 › 625 画师行全量重扫经确认提交，取消不写入，行内状态来自真实队列
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:12:5 › 654 左缘画师触发后直接回到内容区，400ms 后收起
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:12:5 › 654 左缘画师触发后直接上移离开触发区，400ms 后收起
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:32:3 › 654 左缘画师悬停展开，进入栏内保持，移出后收起
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:66:3 › 654 右缘通知 › 顶栏、中段和底角贴边均可呼出，Esc 后可再次呼出
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:77:3 › 654 右缘通知 › 移出、失焦、栏内点击保持展开，点击外部收起
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:91:3 › 654 右缘通知 › 第一次 Esc 只收通知，第二次退出仪表盘
+  [chromium] › artist-panel\654-closing-7-ux.spec.js:106:1 › 654 空库及已有库可导入配置目录，并从本地作品号反查画师
+  [chromium] › artist-panel\669-search-sort.spec.js:58:1 › 654 文件名和同日期顺序使用 Windows 原生比较
+  [chromium] › artist-panel\669-search-sort.spec.js:89:1 › 669 R-20 同一输入框实时筛本地画师，右侧切换用户名与真实文件夹日期排序
+  [chromium] › artist-panel\835-identify-search.spec.js:7:5 › 835 从空库添加 · pid555
+  [chromium] › artist-panel\835-identify-search.spec.js:7:5 › 835 选择新建画师 · pid555
+  [chromium] › artist-panel\835-identify-search.spec.js:7:5 › 835 从空库添加 · yid777
+  [chromium] › artist-panel\835-identify-search.spec.js:7:5 › 835 选择新建画师 · yid777
+  [chromium] › artist-panel\835-identify-search.spec.js:102:1 › 640/835 搜索待识别画师经来源管理首次绑定后默认勾选
+  [chromium] › artist-panel\835-identify-search.spec.js:150:1 › 835 搜索框识别后关联唯一结果并提交多候选人工确认
+  [chromium] › artist-panel\exception-filter.spec.js:60:1 › 143/187 异常筛选只列真实待办画师：入口无计数、筛选内给人数、同画师多条只出现一次、无副作用
+  [chromium] › artist-panel\exception-filter.spec.js:84:1 › 185/189 与名称搜索互斥：进入异常筛选即退出名称搜索并保留草稿；退出恢复并应用；新搜索自动退出筛选
+  [chromium] › artist-panel\exception-filter.spec.js:117:1 › 193 反例：筛选内更新不出现「新增 N 位画师」类提示，明细不在左侧复制
+  [chromium] › artist-panel\exception-filter.spec.js:128:1 › 186/194 待办集合未归零时：自动定位下一位相邻画师（无后继退前一位），不循环回顶、不触发处理
+  [chromium] › artist-panel\exception-filter.spec.js:168:1 › 192/196 集合真实归零：自动退出筛选并在结果区顶部给一次 3 秒说明，不滚动不抢焦点
+  [chromium] › artist-panel\exception-filter.spec.js:246:1 › 196 手工正常仅退出，不冒充后台恢复
+  [chromium] › artist-panel\fast-scroll.spec.js:36:1 › 122/1007 滑块几何：轨道命中区 14px、可视宽 8px、悬停 12px、长度按下限与比例计算
+  [chromium] › artist-panel\fast-scroll.spec.js:74:1 › 122/1007 拖动滑块连续移动列表；拖动时名称排序显示首位字符浮窗，非名称排序不显示
+  [chromium] › artist-panel\fast-scroll.spec.js:106:1 › 122/1007 点击轨道空白按比例定位；定位不改勾选、不重排、不触发抓取
+  [chromium] › artist-panel\fast-scroll.spec.js:130:1 › 122 无溢出时不渲染滑块（不保留不可交互控件）
+  [chromium] › artist-panel\fast-scroll.spec.js:148:1 › 122 拖动取消与销毁：pointercancel 结束拖动并注销监听；组件销毁后 window 无残留回调
+  [chromium] › artist-panel\other-sources.spec.js:19:1 › 其他来源与别名入口按现行裁决从画师列表移除
+  [chromium] › artist-panel\other-sources.spec.js:35:1 › 悬停、勾选与列表操作不会重新生成其他来源浮层
+  [chromium] › artist-panel\panel-shell.spec.js:36:1 › 119/1004 半屏覆盖式侧栏：展开不改 #app/顶栏宽度，P1/P2/Y 按稳定顺序，关闭不重置勾选与页面
+  [chromium] › artist-panel\panel-shell.spec.js:83:1 › 127 离栏收起：指针真正离开经短延迟收起；延迟内回到侧栏取消；有焦点/编辑中不收起；Esc 明确关闭
+  [chromium] › artist-panel\panel-shell.spec.js:111:1 › 129 否定项：不存在独立左主导航（无抽屉容器/无 252px 展开层），左侧唯一侧栏为 半屏覆盖式
+  [chromium] › artist-panel\panel-shell.spec.js:121:1 › 506 头部随列表真实滚动方向显隐：下滑收起、上滑显露、回顶显露，聚焦输入时不收起
+  [chromium] › artist-panel\panel-shell.spec.js:158:1 › 506 输入法组合中的回车不提交；上屏后才实时过滤
+  [chromium] › artist-panel\panel-shell.spec.js:185:1 › 509 空态五类互不冒充：无匹配居中提示+清空搜索；读取失败显示真实原因与重试
+  [chromium] › artist-panel\panel-shell.spec.js:209:1 › 509 空库与加载中：零数据给「用搜索框添加」，不冒充无匹配
+  [chromium] › artist-panel\panel-shell.spec.js:227:1 › 510 双计数：筛选生效显示「已选总数 N · 当前筛选内已选 M」，无筛选只显示总数
+  [chromium] › artist-panel\panel-shell.spec.js:251:1 › 511 单独查看：点名称给中性细轮廓，随查看对象转移
+  [chromium] › artist-panel\panel-shell.spec.js:280:1 › 66 平台+稳定账号 UID 精确检索并定位：命中项与记录一致、无副作用（不写绑定/不建画师/不发任务）
+  [chromium] › artist-panel\phase5-error-history.spec.js:81:1 › 1054/F-05 主行显示当前错误与合计次数，旧失败不出现在主行入口
+  [chromium] › artist-panel\phase5-error-history.spec.js:101:1 › 1054/F-05 任务详情路由已下线时点击当前错误按钮保留原地并如实提示不可用
+  [chromium] › artist-panel\phase5-error-history.spec.js:119:1 › 1054/B04 通知卡合并同一错误并显示合计次数
+  [chromium] › artist-panel\row-state.spec.js:87:1 › 120/1005 状态与名称同行、整行底色三态；异常优先于扫描中；排队中不显示为扫描中
+  [chromium] › artist-panel\row-state.spec.js:127:1 › 121/1006 多条真实状态全部直显；错误/进度文字可聚焦可点，报错未注册如实提示、任务目标（B04 §5.4）真实导航、不假跳转
+  [chromium] › artist-panel\row-state.spec.js:162:1 › 123/1008 非错误状态目标未注册时如实提示且不发写请求、不改勾选
+  [chromium] › artist-panel\row-state.spec.js:179:1 › 74 画师列表不显示 fetchDate 字段
+  [chromium] › artist-panel\row-state.spec.js:188:1 › 480/512 社团标签在名称左侧，勾选可保存和取消，不列成员或归属
+  [chromium] › artist-panel\row-state.spec.js:221:1 › 507 名称单行省略：超宽尾部省略、完整名经悬停浮层与 aria 可读，不压掉状态与来源按钮
+  [chromium] › artist-panel\row-state.spec.js:239:1 › 508 来源组两档布局：宽度足够与主行同行，真实溢出时整组换到次行（不迁走个别按钮）
+  [chromium] › artist-panel\row-state.spec.js:262:1 › CLOSING-27 来源组（Y/D/P 与 ＋）贴行最右侧：同行与换行两档
+  [chromium] › artist-panel\row-state.spec.js:277:1 › 26 悬停显示已知其他名称：完整名浮层按各站点用户名分组，当前名与省略文本不被改写
+  [chromium] › artist-panel\row-state.spec.js:292:1 › 26 各站点用户名按名称平台优先级排序，历史名独立保留不与当前站点名混写
+  [chromium] › artist-panel\selection.spec.js:65:1 › 85 Ctrl+A 选中当前结果全部可选条目（含视口外行）并逐条回写
+  [chromium] › artist-panel\selection.spec.js:84:1 › 85 Shift+点击以锚点连选闭区间（两个方向）；锚点随每次动作前移
+  [chromium] › artist-panel\selection.spec.js:101:1 › 85 Ctrl+点击单项切换/取消；Space 单项勾选只发一次事件
+  [chromium] › artist-panel\selection.spec.js:123:1 › 85 写回失败如实提示「勾选未保存」，持久态与控件都不改
+  [chromium] › artist-panel\selection.spec.js:137:1 › 654 solo loads one scoped view without a second refresh
+  [chromium] › artist-panel\selection.spec.js:155:1 › 1046 target opens the artist without saving selection
+  [chromium] › artist-panel\selection.spec.js:166:1 › 654 / R-22 单点画师名保存失败时保留单独查看并提示
+  [chromium] › artist-panel\selection.spec.js:180:1 › 85 改键生效：保存后两消费端立即按新键响应、旧键失效、重启恢复
+  [chromium] › artist-panel\selection.spec.js:221:1 › 85 启动竞态④：首次 GET 未返回前无可交互根实例；释放后按已存绑定启动
+  [chromium] › artist-panel\selection.spec.js:266:1 › 85 瀑布流内三种组合键均不产生多选/批量下载；预览键只在预览作用域生效
+  [chromium] › artist-panel\source-manager.spec.js:29:1 › 126 叠加式模态：居中、侧栏保持、Esc 只关模态、焦点圈定在模态内、背景点击不生效
+  [chromium] › artist-panel\source-manager.spec.js:70:1 › 126(5)/513 添加来源：真实写端点入库、回执不遮挡不滚动；仅「查看画师」定位，不可见如实提示
+  [chromium] › artist-panel\source-manager.spec.js:109:1 › 513 写成功但面板重取失败：回执不得用写前旧名冒充新主名
+  [chromium] › artist-panel\source-manager.spec.js:137:1 › 126(5) 改名/标无效/恢复/删除：全部经真实 PATCH/DELETE 生效，失败不假成功
+  [chromium] › artist-panel\source-manager.spec.js:162:1 › 505 候选摘要与依据展开：只显示基本信息、缺主页写未核实、弱证据空依据如实说明、无候选编号不假确认
+  [chromium] › artist-panel\source-manager.spec.js:227:1 › 505 识别不确定/不可达：如实说明未产生候选，不伪造结论
+  [chromium] › artist-panel\source-manager.spec.js:263:3 › 505 候选确认失败中文：404 候选不存在
+  [chromium] › artist-panel\source-manager.spec.js:263:3 › 505 候选确认失败中文：409 候选已处理
+  [chromium] › artist-panel\source-manager.spec.js:263:3 › 505 候选确认失败中文：500 服务端错误
+  [chromium] › artist-panel\source-manager.spec.js:263:3 › 505 候选确认失败中文：网络中断
+  [chromium] › artist-panel\source-manager.spec.js:298:1 › 505 批量部分失败：成功项保留、失败项中文并可单项重试，不重复写
+  [chromium] › artist-panel\sup-13-restart-search-empty.spec.js:133:1 › SUP-13 同源同库重启保留五类持久数据并清空搜索
+  [chromium] › dashboard\1098-danbooru-cookie-import.spec.js:27:1 › 1098 imports Danbooru cookies from settings and the Danbooru port card
+  [chromium] › dashboard\1098-pixiv-port-login-forbidden.spec.js:35:1 › 1098 / CLOSING-12: 7911 系统浏览器登录、复制重开、403 后手动重试绑定
+  [chromium] › dashboard\1098-port-account-note.spec.js:9:1 › 1098 saves a note on the account row and reloads it from a restarted service
+  [chromium] › dashboard\1098-port-account-note.spec.js:62:1 › 1098 7912 updates an unknown UID in place and follows settings unbind without reload
+  [chromium] › dashboard\212-dynamic-site-ports.spec.js:4:1 › 212 add, persist, and right-click delete a site port
+  [chromium] › dashboard\224-port-window-evidence.spec.js:4:1 › 218 slow port reads coalesce visibility changes and still show the latest counts
+  [chromium] › dashboard\224-port-window-evidence.spec.js:24:1 › 232 covered idle port keeps zero counts visible alongside active ports
+  [chromium] › dashboard\224-port-window-evidence.spec.js:39:1 › 224 keeps the last reliable historical counts visible while the current window is unverified
+  [chromium] › dashboard\262-source-ports-and-gallery-import.spec.js:22:1 › 262 / R-26：浏览器显示 D 7907 和 Y 8377
+  [chromium] › dashboard\262-source-ports-and-gallery-import.spec.js:31:1 › 262 / R-24：十张端口卡按端口显示账号并发起登录与退出
+  [chromium] › dashboard\262-source-ports-and-gallery-import.spec.js:95:1 › 654 / R-24：首次读取失败后在 7911 卡内重试并登录
+  [chromium] › dashboard\262-source-ports-and-gallery-import.spec.js:131:1 › 262 / R-24：生产组合根为十张卡返回实际未登录状态
+  [chromium] › dashboard\262-source-ports-and-gallery-import.spec.js:151:1 › 262：核验切换后刷新已打开的画师列表
+  [chromium] › dashboard\654-dashboard-exit.spec.js:4:1 › 654 仪表盘可用同一顶栏图标与 Esc 退出
+  [chromium] › dashboard\logs-modal.spec.js:31:1 › 827 顶栏「日志」按钮打开居中可搜索模态（非独立页面）
+  [chromium] › dashboard\logs-modal.spec.js:54:1 › 828 模态内手动导出脱敏诊断包可用（导出动作落审计记录）
+  [chromium] › dashboard\logs-modal.spec.js:71:1 › 828/1104 无独立运行错误日志/技术诊断页面：路由与导航枚举 0 命中
+  [chromium] › dashboard\port-card-states.spec.js:17:1 › 215 请求类型在主卡首层直接可读：有请求证据显真实类别，无证据显未知（不猜端口/空闲）
+  [chromium] › dashboard\port-card-states.spec.js:28:1 › 219/227 最后更新时间与最后可靠观测时间各自呈现：无观测不显示时间、不代 0
+  [chromium] › dashboard\port-card-states.spec.js:39:1 › 226/227/228 双事实并列：无观测＝节点与 Pixiv 访问均未知，不用端口号或空闲臆断
+  [chromium] › dashboard\port-card-states.spec.js:46:1 › 229/230 频率异常只在受影响卡显示，恢复后转「已恢复」
+  [chromium] › dashboard\port-card-states.spec.js:56:1 › 235 节点身份三态：当前未知 / 最后已知（数据已过期）互不冒充
+  [chromium] › dashboard\port-card-states.spec.js:63:1 › 234 429 恢复只依据本口事实：7911 显示已恢复＋切换成功，7912 无恢复历史
+  [chromium] › dashboard\port-card-states.spec.js:72:1 › 221/233 事件默认倒序：相邻两行时间后者不得晚于前者（注入 2 条同形事件，不设空态兜底）
+  [chromium] › dashboard\port-card-states.spec.js:92:1 › 215/220/241 HTTP 5xx 独立成类：窗口、运行累计、筛选三处同一口径
+  [chromium] › dashboard\port-card-states.spec.js:108:1 › 222/246 冷却剩余与最近错误摘要：主卡单行截断、详情保留完整原文，不泄露凭据
+  [chromium] › dashboard\port-live.spec.js:44:1 › 218 页面可见时 crawl-changed 触发重取：只读 GET 重取并渲染最新观测
+  [chromium] › dashboard\port-live.spec.js:65:1 › 218/272 不可见时暂停重取、恢复可见时取最新：变更不丢也不重复请求
+  [chromium] › dashboard\port-monitor.spec.js:13:1 › 213/216/240 八张 Pixiv 候选口独立卡按 7911—7918 固定升序；宽屏两列四行
+  [chromium] › dashboard\port-monitor.spec.js:44:1 › 434 端口卡保留各自独立边框与卡间距（非零间距连续卡/无边界大框）
+  [chromium] › dashboard\port-monitor.spec.js:57:1 › 241/215 卡片三信息区与首层字段：状态、双事实短句、窗口口径注明近5分钟
+  [chromium] › dashboard\port-monitor.spec.js:74:1 › 232 窗口口径三态直示：零请求短句 / 暂无记录 / 分类计数，未知不伪装 0
+  [chromium] › dashboard\port-monitor.spec.js:88:1 › 217/223/231/255 标题栏原位展开：上限两张，第三张自动收起最早展开者，无底部展开按钮
+  [chromium] › dashboard\port-monitor.spec.js:109:1 › 273 跨站点页签展开记忆：切走再回保留展开卡；上限跨页签同样适用
+  [chromium] › dashboard\port-monitor.spec.js:123:1 › 221/233 详情（真实服务）：详情在场＋本次运行口径＋事件容器内部滚动＋类别筛选控件齐备
+  [chromium] › dashboard\port-monitor.spec.js:156:1 › 247 G-CAND-259 首读 HTTP 503 显示读取失败
+  [chromium] › dashboard\port-monitor.spec.js:168:1 › 262 / R-26 端口监控按站点页签同步显示 D 7907 与 Y 8377
+  [chromium] › dashboard\port-monitor.spec.js:177:1 › 246/238 脱敏与负向：错误摘要一行截断；页面无凭据/令牌/诊断复制按钮
+  [chromium] › dashboard\site-port-tabs.spec.js:4:1 › 仪表盘顶部页签按现有站点顺序拆开端口卡片，且移除非卡片视图与接口
+  [chromium] › phase4\phase4-card-badge-geometry.spec.js:4:1 › 04-05 卡片状态角标位于左上，来源简称位于右上
+  [chromium] › platform-accounts.spec.js:16:1 › 1096/1044：面板渲染——P/D 登录入口恰两处、Y 无入口、无备注/改名控件、无新增导航项
+  [chromium] › platform-accounts.spec.js:35:1 › 1098：Pixiv 登录链接及导入会话后账号显示平台、UID 和用户名
+  [chromium] › platform-accounts.spec.js:49:1 › 1097 (1)：停用需二次确认——取消不动、确认后行隐藏且服务端凭据移除、不触远端
+  [chromium] › platform-connection.spec.js:17:1 › 815 (1)(2)：断链横幅可见、已渲染内容保留；恢复后自动消隐
+  [chromium] › platform-connection.spec.js:37:1 › 816 (1)(2)：断链时按钮不置灰仍可点；点击失败必须明示（非静默）
+  [chromium] › review-workbench-decide.spec.js:23:1 › 491 AI 闸门 UI：任务原文呈现、建议待闸门、批准/驳回动作与处理结果
+  [chromium] › review-workbench-decide.spec.js:49:1 › 493 Y/P 来源链接与作者 UID：真实来源域可点击链接、UID 逐条字段、缺失不可用不拼假链接
+  [chromium] › review-workbench-decide.spec.js:77:1 › 473/496 空确认拒绝（UI）：缺主作者的确认 → 服务端 400 missing_main_artist 如实反馈，不虚假结项
+  [chromium] › review-workbench-decide.spec.js:88:1 › 473/496 真实参数提交（UI）：主作者+参与者确认 → resolved、归属建立
+  [chromium] › review-workbench-decide.spec.js:105:1 › 497/G518 批准预览（UI）：源/目标路径、身份、依据、风险与批准范围可见
+  [chromium] › review-workbench-failure.spec.js:30:1 › 485/491/492 网络失败反馈（UI）：写请求网络拒绝 → 真实反馈，未完成编辑保留，不自动重放
+  [chromium] › review-workbench-failure.spec.js:49:1 › 485/492 坏响应反馈（UI）：服务端已提交但响应无法解析 → 结果未知需核对，提供刷新核对入口
+  [chromium] › review-workbench-failure.spec.js:71:1 › 493/514 明暗成对（UI）：dark 主题下卡片底/文字成对适配，白底白字不复现
+  [chromium] › review-workbench-failure.spec.js:86:1 › 492/498 导出导入 round-trip（UI）：导出文件经导入控件原样导回 → 导入完成
+  [chromium] › review-workbench-failure.spec.js:100:1 › 492/513 坏响应导入（UI）：导入事务已提交但响应无法解析 → 结果未知需核对，刷新核对后可见已导入
+  [chromium] › review-workbench-list.spec.js:23:1 › 493 工作台功能清单：列表/计数/筛选/备注保存/结论即存/撤销/不可撤销真实反馈
+  [chromium] › review-workbench-list.spec.js:63:1 › 493 主题复用：卡片圆角 4px、按钮 #c2e7ff、列表底 #e9eef6；反例不复用局部规则
+  [chromium] › review-workbench-list.spec.js:85:1 › 499 深链定位：#/review/:itemId 精确选中该记录，不弹二次摘要页
+  [chromium] › review-workbench-list.spec.js:94:1 › 499 深链定位：#/review/?issue=<sharedIssueId> 精确匹配同一事项
+  [chromium] › review-workbench-list.spec.js:101:1 › 499 未找到退路：issue 无对应事项 → 未找到态＋列表退路，不猜测定位
+  [chromium] › review-workbench-list.spec.js:112:1 › 493 review-changed 重取：另一客户端写入后列表无刷新更新
+  [chromium] › review-workbench-list.spec.js:127:1 › 499/520 深链定位与筛选协调：目标被筛选隐藏时清筛选显出目标卡，不误报不存在
+  [chromium] › settings\1098-account-port-binding.spec.js:26:1 › 1098 已有账号在上、行右侧绑定和解绑、在下方从文件导入新账号
+  [chromium] › settings\1098-account-port-binding.spec.js:80:1 › 1098 在下方选择代理、复制并重开系统浏览器链接、取消后重新登录并导入
+  [chromium] › settings\1098-gallery-accounts.spec.js:15:1 › 1098 sorted sites, login recommendations and private opener follow selection
+  [chromium] › settings\1098-gallery-accounts.spec.js:35:1 › 1098 domestic account binds and releases the displayed direct route
+  [chromium] › settings\1098-gallery-accounts.spec.js:53:1 › 1098 save and verify multiple native Booru accounts
+  [chromium] › settings\1098-gallery-accounts.spec.js:86:1 › 1098 import a scoped Netscape file, pause, resume and remove
+  [chromium] › settings\1098-live-candidate-notice.spec.js:18:1 › 1098 an identity change shows A04 while the similarity reconnect read is still in flight
+  [chromium] › settings\1098-pixiv-home-login.spec.js:4:1 › 1098 Pixiv 与 Danbooru 可分别等待导入，Pixiv 在线核验失败后可重试
+  [chromium] › settings\502-data-management-entry.spec.js:8:1 › 502 设置内单一数据管理入口、四业务分区、打开零写入
+  [chromium] › settings\502-data-management-entry.spec.js:44:1 › 502 导入与恢复分区的恢复动作沿用待恢复接口，成功与失败如实反馈
+  [chromium] › settings\502-data-management-sections.spec.js:22:1 › 502 进入数据管理只打开页面，备份、导入、检查、比较均可达且零写请求
+  [chromium] › settings\502-data-management-sections.spec.js:33:1 › 502 页面清晰分为备份管理、导入与恢复、备份检查、备份比较四区，恢复动作归导入与恢复
+  [chromium] › settings\504-notification-account-tab.spec.js:19:1 › 504 A02 opens the account tab above the current gallery and can be opened again
+  [chromium] › settings\504-notification-history.spec.js:19:1 › 504 opening A02 twice adds no history entry
+  [chromium] › settings\515-guarded-history.spec.js:3:1 › 504/515 guarding browser back keeps every history entry
+  [chromium] › settings\515-priority-save.spec.js:2:1 › 515 draft survives guarded exit, a real failure rolls back all groups, and retry saves once
+  [chromium] › settings\515-same-url-history.spec.js:3:1 › 504/515 the guard returns to the real entry among adjacent same-address entries
+  [chromium] › settings\515-stale-confirm.spec.js:3:1 › 515/533 cancelling or saving the draft drops the pending leave confirmation
+  [chromium] › settings\516-priority-input.spec.js:3:1 › 514/516 three orders stack vertically, dragging and keyboard move only accepted new sources
+  [chromium] › settings\52-account-fields.spec.js:8:1 › 52 accounts show identity and port binding without a preferred-account or identity editor
+  [chromium] › settings\527-settings-drawer.spec.js:4:1 › 527 顶栏打开右侧临时抽屉，黑名单和日志入口实际可用
+  [chromium] › settings\529-extension-overlay.spec.js:3:1 › 529 extension covers the still-mounted drawer and waterfall
+  [chromium] › settings\530-modal-restore.spec.js:3:1 › 530 keyboard, backdrop and close preserve drawer draft, scroll and focus on a narrow window
+  [chromium] › settings\530-nested-escape.spec.js:3:1 › 530/533 the first Escape closes only data management, however it was opened
+  [chromium] › settings\532-display-prefs.spec.js:4:1 › 532 首次偏好读取失败仍显示两种卡片形式，重试恢复选择
+  [chromium] › settings\532-display-prefs.spec.js:43:1 › 532 修改显示偏好时同一图库即时重排、显示尺寸并按数量预取
+  [chromium] › settings\532-layout-remediation.spec.js:4:1 › 532 F03 切到六列后原滚动锚点仍与视口相交
+  [chromium] › settings\532-layout-remediation.spec.js:43:1 › 532 F04 样式变量直接驱动末行卡片的实测大小
+  [chromium] › settings\533-extension-tabs.spec.js:3:1 › 533 three top-level tabs switch locally without producing writes
+  [chromium] › settings\534-explicit-tab.spec.js:3:1 › 534 each explicit entry overrides the last viewed tab
+  [chromium] › settings\535-drawer-entry-order.spec.js:3:1 › 535 exactly three entries form the bottom settings group
+  [chromium] › settings\84-preference-overlap.spec.js:43:1 › 84 键位保存在途时导入落库，后到的保存只改用户动过的动作
+  [chromium] › settings\84-preference-overlap.spec.js:65:1 › 84 导入在途时先保存键位：随后到达的导入按所选整项覆盖，界面一致
+  [chromium] › settings\84-preference-overlap.spec.js:83:1 › 84 键位保存在途时继续编辑另一动作，返回后该草稿仍在
+  [chromium] › settings\84-preference-overlap.spec.js:100:1 › 84 键位重读失败一次后，服务端当前值允许的改动可以保存
+  [chromium] › settings\84-preference-overlap.spec.js:130:1 › 84 真实重键仍被拒绝，草稿保留、库不变
+  [chromium] › settings\84-preference-overlap.spec.js:161:3 › 84 设置抽屉载入旧名单后导入落库，添加只作用于该词
+  [chromium] › settings\84-preference-overlap.spec.js:161:3 › 84 设置抽屉载入旧名单后导入落库，删除只作用于该词
+  [chromium] › settings\84-preference-overlap.spec.js:177:1 › 84 来源排序保存在途时导入落库，未编辑组保持导入值
+  [chromium] › settings\84-preference-overlap.spec.js:203:1 › 84 导入在途时未改列数、点保存未改过的缓存上限：不发请求，导入值保留
+  [chromium] › settings\84-preference-package.spec.js:20:1 › 84 唯一偏好包分组在扩展设置组之前，打开零写入
+  [chromium] › settings\84-preference-package.spec.js:34:1 › 84 导出下载只含可迁移偏好与来源排序
+  [chromium] › settings\84-preference-package.spec.js:46:1 › 84 选文件只做预览：列出冲突与不支持项，冲突默认不选，库不变
+  [chromium] › settings\84-preference-package.spec.js:62:1 › 84 取消与关闭抽屉都丢弃预览，不写入
+  [chromium] › settings\84-preference-package.spec.js:83:1 › 84 应用只覆盖明确勾选的冲突，如实报告保留项
+  [chromium] › settings\84-preference-package.spec.js:102:1 › 84 不可识别、版本不兼容、非 JSON 与非法值都不能应用，新选文件替换旧预览
+  [chromium] › settings\84-preference-package.spec.js:127:1 › 84 不完整键位表不可应用，已生效的自定义键位与库值不动
+  [chromium] › settings\84-preference-package.spec.js:139:1 › 84 应用失败保留预览与勾选，不报成功
+  [chromium] › settings\84-preference-refresh.spec.js:26:1 › 84 应用后主题、抽屉字段、键位、图库与已打开过的来源优先级就地刷新
+  [chromium] › settings\84-preference-refresh.spec.js:75:1 › 84 刷新只触及已应用项：未保存的抽屉字段与来源优先级草稿保留
+  [chromium] › settings\84-preference-refresh.spec.js:101:1 › 84 导入后保存单组草稿，未编辑组保持导入值
+  [chromium] › settings\84-preference-refresh.spec.js:115:1 › 84 导入后重读来源排序失败时，保存只交改过的组，导入组保持
+  [chromium] › settings\84-preference-refresh.spec.js:142:1 › 84 导入一条键位变化保留另一条未保存草稿，保存后两者都在
+  [chromium] › settings\84-preference-refresh.spec.js:159:1 › 84 导入保留未保存的缓存草稿，已自动保存的预加载张数按导入值刷新
+  [chromium] › settings\84-preference-refresh.spec.js:217:1 › 84 连续两次导入时迟到的旧读取不回写，保存后保持最新导入值
+  [chromium] › settings\84-preference-refresh.spec.js:243:1 › 84 键位重读失败后保存另一动作：只交改过的动作，导入值保持
+  [chromium] › settings\84-preference-refresh.spec.js:275:1 › 84 缓存上限：迟到旧读取不回写，重读失败时保存不把旧值写回
+  [chromium] › settings\84-preference-refresh.spec.js:312:1 › 84 应用在途关闭抽屉，已写入项仍然生效
+  [chromium] › settings\85-ui-restore.spec.js:4:1 › 85 聚焦录入组合键、方向键和 Escape，Tab 离开，保存后重开
+  [chromium] › settings\85-ui-restore.spec.js:35:1 › 646/697/708 紧凑首行有三级阴影、焦点框，右键下载五分可达
+  [chromium] › settings\resolution-filter.spec.js:17:1 › 04-01 嵌套与或非、回填、开关和删除
+  [chromium] › settings\resolution-filter.spec.js:80:1 › 04-01 偏好包刷新视图和单条件根，保留未保存的草稿
+  [chromium] › settings\resolution-filter.spec.js:102:1 › 04-01 抽屉关闭后收到保存回执仍刷新，重开可读
+  [chromium] › settings\resolution-filter.spec.js:128:1 › 04-01 读取失败可重试，非法像素不提交，保存失败不刷新
+  [chromium] › shell\38-page-input.spec.js:48:1 › 112/113/997/998 每页固定 40、末页不足照常显示、页数恒已知且末页无「加载更多」
+  [chromium] › shell\38-page-input.spec.js:67:1 › 111/996 输入页码提交跳转；不改筛选模式、不跨页串项
+  [chromium] › shell\38-page-input.spec.js:86:1 › 111/114 加载更多在途时提交跳页不被丢弃；连发 2→3 只落最新意图
+  [chromium] › shell\38-page-input.spec.js:107:1 › 114/999 8 位与 16 位大页码走同一夹取；等待期草稿不改写且显示准备提示
+  [chromium] › shell\38-page-input.spec.js:132:1 › 114 空结果视图提交：不发请求、不清已提交页、如实提示无可跳转页
+  [chromium] › shell\38-page-input.spec.js:154:1 › 116/1001 方向键翻页、光标键只移光标、首页不造第 0 页、IME/按住不重复发请求
+  [chromium] › shell\38-page-input.spec.js:183:1 › 117/1002 非法文本整段拒绝有提示；长前导零有效；overflow 不报格式非法
+  [chromium] › shell\38-page-input.spec.js:211:1 › 118/1003 Esc 只丢草稿不冒泡、不触发退出确认；失焦丢草稿；编辑期滚动不失焦
+  [chromium] › shell\654-r13-topbar.spec.js:4:1 › 654/669/672 R-13 顶栏随画师勾选变更，搜索侧栏不改选中画师
+  [chromium] › shell\theme.spec.js:38:1 › 128/1012 首次亮色 → 切换暗色后顶栏/侧栏/来源管理/日志同色 → 重启仍暗色
+  [chromium] › shell\theme.spec.js:73:1 › 521 已有深色不被覆盖；不增首次选择向导、不恢复语言入口
+  [chromium] › shell\theme.spec.js:89:1 › 128 暗色侧栏不残留亮色块：面板与账号按钮行同为暗色取值
+  [chromium] › shell\topbar.spec.js:20:1 › 108/110/458/993/995 单条顶栏：左信息区＋右侧八项全序固定
+  [chromium] › shell\topbar.spec.js:46:1 › 128/457 杂图反查图标随主题切换，按下后直达反查页
+  [chromium] › shell\topbar.spec.js:73:1 › 456 下载与仪表盘相邻（中间无其他项），且各自独立可点
+  [chromium] › shell\topbar.spec.js:85:1 › 130/1014 仪表盘顶栏直达：点击只导航不触发抓取，0 任务也可进
+  [chromium] › shell\topbar.spec.js:100:1 › R-25 仪表盘支持 Esc 与再次点击返回瀑布流
+  [chromium] › shell\topbar.spec.js:124:1 › 106/991 滚动显隐：下滚收起、上滑恢复、回顶恢复；聚焦输入时不收起
+  [chromium] › shell\topbar.spec.js:153:1 › 457/459/460/462 窄屏八项单行、仅快捷区横滚、边缘渐隐、滑动吸附、重进回首位
+  [chromium] › shell\topbar.spec.js:215:1 › 109/994 退出入口一次点击进确认；取消不动任何状态；失败如实提示且不判成功
+  [chromium] › shell\topbar.spec.js:241:1 › 107/992 无界面语言切换入口；全屏入口存在且失败/退出如实反馈
+  [chromium] › shell\topbar.spec.js:267:1 › 85 顶栏设置面：只有日志入口与键位配置，不含主题/语言第二入口
+  [chromium] › smoke.spec.js:5:1 › m0-smoke-empty-shell
+  [chromium] › waterfall\1068-keep-position.spec.js:28:1 › 1068 普通后台刷新保位：内容变化跨页后仍回到当前作品（删掉锚点即红）
+  [chromium] › waterfall\1098-local-selection.spec.js:10:1 › 1098 local selection displays a verified on-disk cover with no errors before similarity has a round
+  [chromium] › waterfall\1098-pixiv-chrome-session.spec.js:5:1 › 1098 a real Chrome profile verifies the Pixiv session through the selected proxy after a challenge
+  [chromium] › waterfall\24-paging.spec.js:45:1 › 118/119 首屏 40 张＋加载更多取回 45 张（最终页数由服务端快照出料）
+  [chromium] › waterfall\24-paging.spec.js:84:1 › 121 跳页失败保留旧页并给出原因（与刷新失败同一提示位）
+  [chromium] › waterfall\24-paging.spec.js:107:1 › 664 长图跨屏仍渲染：滚动进图内时卡片元素存在且尺寸>0
+  [chromium] › waterfall\24-paging.spec.js:135:1 › 24 多页卡片定位：p1 卡定位到 p1 自己的文件（不取同作品 p0）
+  [chromium] › waterfall\24-paging.spec.js:190:1 › 121/122 旧视图在途页不得回滚新筛选（G-CAND-122）
+  [chromium] › waterfall\24-paging.spec.js:225:1 › 121/122 旧视图在途页失败不写入新视图提示（G-CAND-122）
+  [chromium] › waterfall\24-paging.spec.js:259:1 › 118/119 乱序刷新不得回滚视图，加载更多仍可用
+  [chromium] › waterfall\24-paging.spec.js:311:1 › 118/119 已销毁首屏实例的迟到响应不回写共享视图，加载更多仍可用
+  [chromium] › waterfall\24-paging.spec.js:366:1 › 118/119 两页签各自冻结分页：第二页签首次加载不使第一页签分页过期
+  [chromium] › waterfall\612-artist-shortcuts.spec.js:4:1 › 612 仅显示本图源画师主页，站名使用实际回链
+  [chromium] › waterfall\622-cover-failure-placeholder.spec.js:13:1 › 622 / 749 失败占位区仍打开作品详情
+  [chromium] › waterfall\622-cover-failure-placeholder.spec.js:24:3 › 622 封面失败在卡内提示，经点击重试原位补齐
+  [chromium] › waterfall\622-cover-failure-placeholder.spec.js:24:3 › 622 封面失败在卡内提示，经cover-ready原位补齐
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:15:1 › 654 / R-22 单点画师名独占勾选，回顶后可用复选框追加其他画师
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:65:1 › 654/672 手动勾选重建瀑布流并回顶，669 名称搜索只筛选侧栏
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:99:1 › 653 / R-21 右下角只有一个筛选胶囊，双向切换各重建一次并回顶
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:189:3 › 654/672 旧视口响应先到，勾选重建保持第 1 页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:189:3 › 654/672 无锚响应先到，勾选重建保持第 1 页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:194:1 › 654/672 逆序回顶后对账成功仍可跳页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:198:1 › 654/672 对账在途已排队的跳页在断线后自动收尾并保留冻结页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:204:5 › 654/672 对账断线后跳页遇到 409 保持冻结页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:204:5 › 654/672 对账断线后跳页遇到 503 保持冻结页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:204:5 › 654/672 对账断线后加载更多遇到 409 保持冻结页
+  [chromium] › waterfall\654-selection-rebuild-top.spec.js:204:5 › 654/672 对账断线后加载更多遇到 503 保持冻结页
+  [chromium] › waterfall\688-completion-rescroll.spec.js:34:1 › 688 整轮完成一律回顶：reordered 为 false 与 true 都不保位（GM-319、RUN-02）
+  [chromium] › waterfall\688-completion-rescroll.spec.js:92:1 › 688 完成刷新不带视口锚：第 2 页触发完成 → 请求无 anchorWorkId、响应第 1 页无锚、回顶
+  [chromium] › waterfall\697-column-preference.spec.js:6:1 › 697 列数单一设置：全档可选、>8 档生效并刷新保持、自动回断点表
+  [chromium] › waterfall\699-preview-tier-menu.spec.js:4:1 › 699 详情下载四档均与触发器同尺寸，选档后收起并保留详情
+  [chromium] › waterfall\admission.spec.js:17:1 › 683 封面未就位：瀑布流照常渲染，不启动相似轮
+  [chromium] › waterfall\blacklist.spec.js:20:1 › 4 黑名单UI段：名单读取/添加/删除/复制/剪贴板导入规范化与视图重建联动
+  [chromium] › waterfall\blacklist.spec.js:87:1 › 4 黑名单保存响应在途时关闭设置抽屉，响应到达后视图仍重建（M2S13-02）
+  [chromium] › waterfall\blacklist.spec.js:135:1 › 4 黑名单交错编辑终态三者一致（旧保存在途不覆盖后发的删除）
+  [chromium] › waterfall\blacklist.spec.js:229:1 › 4 黑名单排队的添加跨剪贴板替换：先后语义保持，替换后的添加不丢
+  [chromium] › waterfall\blacklist.spec.js:246:1 › 4 黑名单排队的删除跨剪贴板替换：替换后的删除作用于替换结果
+  [chromium] › waterfall\blacklist.spec.js:260:1 › 4 黑名单添加失败后整份替换成功：失败的添加作废，不随后续重发
+  [chromium] › waterfall\blacklist.spec.js:273:1 › 4 黑名单整份替换失败：此前失败的添加仍随下一次重发
+  [chromium] › waterfall\blacklist.spec.js:287:1 › 4 黑名单剪贴板读取失败只作废那次导入，后续编辑照常保存
+  [chromium] › waterfall\blacklist.spec.js:301:1 › 4 黑名单单次网络失败后仍可继续保存
+  [chromium] › waterfall\cluster.spec.js:19:1 › 677/682 R-16 簇默认展开且连续，封面右上只显示本组数量
+  [chromium] › waterfall\dashboard-switch-cover-keepalive.spec.js:4:1 › 切换仪表盘再关闭返回图库时保持瀑布流与封面存活，不重拉 /api/waterfall 与 /api/cover
+  [chromium] › waterfall\dashboard-switch-cover-keepalive.spec.js:49:1 › 滚动后切仪表盘再返回图库，保持滚动位置且不销毁/重拉当前视口封面
+  [chromium] › waterfall\dpy.spec.js:17:1 › 752/754 右键设置 DPY 历史标记点，确认后才生效
+  [chromium] › waterfall\new-site-release.spec.js:76:1 › 新站两段式横幅流转（page=1 静默 / page>1 弹出 / 只看新站不 ack / 返回全部恢复原页并静默 ack / 显示全部乐观关闭）与设置项
+  [chromium] › waterfall\preview-keys.spec.js:35:1 › 692 上一张/下一张严格按当前瀑布流顺序：首尾停住，不循环
+  [chromium] › waterfall\preview-keys.spec.js:61:1 › 698 固定别名 a/A/d/D 与可改键并存；未登记键不动作
+  [chromium] › waterfall\preview-keys.spec.js:84:1 › 698 键/轮各持 500 ms 前导门：窗口内连按只走一步
+  [chromium] › waterfall\preview-keys.spec.js:91:1 › 698/701 放大态（非 FitToPage）不换图；退出放大归零角度
+  [chromium] › waterfall\preview-keys.spec.js:115:1 › 701 四档缩放按原件 scaleImgStyleMap 取值
+  [chromium] › waterfall\preview-keys.spec.js:143:1 › 701-a FitToPage 放大态切图不改缩放态：键/轮仍可继续导航
+  [chromium] › waterfall\preview-keys.spec.js:165:1 › 701-b 退出放大归零位移与角度；Original 放大态仍禁止换图
+  [chromium] › waterfall\preview-keys.spec.js:207:3 › 698 持续输入只放行首发，静默 500 ms 后恢复导航
+  [chromium] › waterfall\preview-keys.spec.js:207:3 › 698 无动作键同样重设静默窗口，静默 500 ms 后恢复导航
+  [chromium] › waterfall\preview.spec.js:42:1 › 690 点击封面在软件内部打开大图预览（不离开瀑布流页面）
+  [chromium] › waterfall\preview.spec.js:53:1 › 691 后台取到原图后替换预览：占位消失、真实图像出现（本地已有原图优先）
+  [chromium] › waterfall\preview.spec.js:61:1 › 691 取图失败保持占位并给出如实原因（不渲染破图、不伪造成功）
+  [chromium] › waterfall\preview.spec.js:70:1 › 691 解码失败保持占位并给出如实原因（HTTP 200 但字节不可解码）
+  [chromium] › waterfall\preview.spec.js:101:1 › 691 解码失败后切到有效图：恢复显示并清空提示
+  [chromium] › waterfall\preview.spec.js:117:1 › 691 A→B→A 之后迟到的解码失败不提交（不写提示、不换图）
+  [chromium] › waterfall\preview.spec.js:144:1 › 691 关闭后迟到的解码失败不污染下一次打开
+  [chromium] › waterfall\preview.spec.js:168:1 › 694 开启预取后打开预览即预取下一张（末张不预取）
+  [chromium] › waterfall\preview.spec.js:189:1 › 699 下载只作用于当前所看图片：不前进、不关闭、如实回执
+  [chromium] › waterfall\preview.spec.js:206:1 › 700 关闭后回到原浏览位置（不强制回顶、不强制定位最后预览图）
+  [chromium] › waterfall\preview.spec.js:235:1 › 43 无独立多页模式：预览内只有一张图，无连续浏览面
+  [chromium] › waterfall\preview.spec.js:244:1 › 48 无自动轮播：预览静置不自行换图
+  [chromium] › waterfall\preview.spec.js:255:1 › 57 无图像复制：工具条不提供复制像素/剪贴板入口
+  [chromium] › waterfall\preview.spec.js:265:1 › 75 重启不恢复未关闭预览；位置锚点仍按生产链回写
+  [chromium] › waterfall\preview.spec.js:274:1 › 691 旧请求失败不改变新图提示（切图后迟到拒绝被丢弃）
+  [chromium] › waterfall\preview.spec.js:299:1 › 691 关闭后迟到的成功不新建 blob URL
+  [chromium] › waterfall\preview.spec.js:328:1 › 691 A→B→A 往返：旧代请求的迟到结果被丢弃（不改提示、不替换图、不多建 URL）
+  [chromium] › waterfall\r13-visual-alignment.spec.js:12:1 › R-13 横向排版和封面悬停档位，设置抽屉沿用胶囊控件
+  [chromium] › waterfall\r13-visual-alignment.spec.js:90:1 › 24 R-13 detail shows source, time, artist and vertical tags around the image
+  [chromium] › waterfall\r13-visual-alignment.spec.js:155:1 › 41/668 R-13 Danbooru detail colors original tags and keeps the existing source label
+  [chromium] › waterfall\r13-visual-alignment.spec.js:204:1 › 24 R-13 opens Y 4100 in a new tab without a content backlink
+  [chromium] › waterfall\r16-status-colors.spec.js:33:1 › R-16 失败红/下载中与入队中黄：任务态角标按 data-status 取色
+  [chromium] › waterfall\r16-status-colors.spec.js:103:1 › R-16 真实 main.js 将库内失败任务投影为红色角标
+  [chromium] › waterfall\r16-status-colors.spec.js:115:1 › 653 R-16 真实 main.js 切换宽松筛选重建后保留失败角标
+  [chromium] › waterfall\restart-strict.spec.js:12:1 › 648/653 真实重启后恢复上次筛选模式并用于首屏取数
+  [chromium] › waterfall\rotate-download.spec.js:19:1 › REQ-D019-1 断言7：卡片旋转按钮实时 +90°，只改显示不写盘
+  [chromium] › waterfall\rotate-download.spec.js:47:1 › REQ-D019-1 全白与全黑封面均使用白色旋转图标及原件遮罩
+  [chromium] › waterfall\rotate-download.spec.js:67:1 › REQ-D019-1 多页：p0 旋转后 p0 为 90°、p1 仍 0°（角度按卡片身份）
+  [chromium] › waterfall\rotate-download.spec.js:110:1 › 32 旋转后来源信息与动作条仍可见（覆盖层不随封面旋转）
+  [chromium] › waterfall\rotate-download.spec.js:146:1 › REQ-D019-1 预览内旋转：封面/预览同源，关闭不归零，退出放大归零
+  [chromium] › waterfall\similarity-subscription.spec.js:25:1 › 688/1041 真实装配下页面订阅成立，完成事件驱动一次真实刷新
+  [chromium] › waterfall\tag-display.spec.js:39:1 › 41 保留原文：原文恒显，译名并列在同一展示位（不被译名覆盖）
+  [chromium] › waterfall\tag-display.spec.js:48:1 › 41/B05-R3 未映射或取表失败只显原文：不伪造译名
+  [chromium] › waterfall\tag-display.spec.js:53:1 › 41/B05-R3 选文不跳变：选中标签文本不被重渲染替换
+  [chromium] › waterfall\tag-display.spec.js:71:1 › 41/B05-R3 迟到译表不改写已选文本：挂起取表→交互边界→释放响应
+  [chromium] › waterfall\tag-display.spec.js:111:1 › 41/B05-R3 取表失败不永久等待：可交互、原文如实显示、标签入口可用
+  [chromium] › waterfall\tag-display.spec.js:134:1 › 51 无纠错词典：页面与接口都不提供纠错/自定义翻译写入面
+  [chromium] › waterfall\tag-display.spec.js:153:1 › 1040 标签展示位只在详情面：沿用原有位置/构件，卡片信息区仍不新增标签
+  [chromium] › waterfall\tag-display.spec.js:165:1 › B05-R3/seq 5 标签外链：点击标签走平台标签列表页（站点事实来自适配器登记）
+  [chromium] › waterfall\tag-display.spec.js:179:1 › seq 2 乙段/B05-R3 作品 ID 外链：Y 行走 /post/show/＋平台作品 ID
+  [chromium] › waterfall\tag-display.spec.js:189:1 › seq 2 甲段 原站链接：内容回链原样打开（不按站点事实改写）
+  [chromium] › waterfall\tag-display.spec.js:198:1 › seq 6 无标签文本导出：详情标签区无导出/复制标签入口
+  [chromium] › waterfall\tag-display.spec.js:206:1 › 5 R-15 opens a Pixiv tag in a new tab with an encoded path
+  [chromium] › waterfall\waterfall.spec.js:62:1 › 2 无新增搜索模块
+  [chromium] › waterfall\waterfall.spec.js:118:1 › 5 无多图URL导出
+  [chromium] › waterfall\waterfall.spec.js:123:1 › 6 无标签文本导出
+  [chromium] › waterfall\waterfall.spec.js:132:1 › 14 无收藏星标
+  [chromium] › waterfall\waterfall.spec.js:137:1 › 15 无随机入口
+  [chromium] › waterfall\waterfall.spec.js:142:1 › 17 无构图筛选
+  [chromium] › waterfall\waterfall.spec.js:147:1 › 18 无时间区间筛选
+  [chromium] › waterfall\waterfall.spec.js:155:1 › 19 无格式筛选
+  [chromium] › waterfall\waterfall.spec.js:160:1 › 20 无大小筛选
+  [chromium] › waterfall\waterfall.spec.js:165:1 › 21 无分辨率筛选
+  [chromium] › waterfall\waterfall.spec.js:170:1 › 22 无评分筛选
+  [chromium] › waterfall\waterfall.spec.js:175:1 › 25 无EXIF模块
+  [chromium] › waterfall\waterfall.spec.js:180:1 › 32 无来源URL复制
+  [chromium] › waterfall\waterfall.spec.js:189:1 › 36 无外部程序打开
+  [chromium] › waterfall\waterfall.spec.js:198:1 › 38 无路径复制
+  [chromium] › waterfall\waterfall.spec.js:203:1 › 42 无低资源模式
+  [chromium] › waterfall\waterfall.spec.js:208:1 › 47 无最近浏览历史
+  [chromium] › waterfall\waterfall.spec.js:213:1 › 24 卡片定位动作直达既有 reveal 端点（随 696 证据，spawn 注入桩）
+  [chromium] › waterfall\waterfall.spec.js:231:1 › B05-R5 视觉基线：多列原始比例＋8px 间距＋4px 圆角＋gainsboro 卡底＋遮罩按主题分支取原件值（计算样式）
+  [chromium] › waterfall\waterfall.spec.js:308:1 › 122 刷新失败保留旧已提交页面可用并给出错误提示
+  [chromium] › waterfall\waterfall.spec.js:339:1 › 663 F5 位置恢复沿用锚点路径（history.scrollRestoration 未被改写）
+Total: 376 tests in 98 files

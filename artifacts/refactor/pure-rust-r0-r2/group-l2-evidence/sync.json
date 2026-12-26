@@ -1,0 +1,132 @@
+{
+  "sourceRoot": "D:\\program files\\tools\\codeg-YDP",
+  "runnerRoot": "D:\\tmp\\r275-l2-runner",
+  "scopeFile": "artifacts/refactor/pure-rust-r0-r2/scope.txt",
+  "checked": 17,
+  "copied": 17,
+  "unchanged": 0,
+  "allSourceSizesMatchScope": true,
+  "allDestinationHashesMatchSource": true,
+  "runnerNativeFiles": 17,
+  "files": [
+    {
+      "path": "native/Cargo.lock",
+      "bytes": 79269,
+      "sourceSha256": "8467bde443b5fd56a0ef16053462234ab3fe43ebd4b49b90c5ea16dc651f978c",
+      "destinationSha256": "8467bde443b5fd56a0ef16053462234ab3fe43ebd4b49b90c5ea16dc651f978c",
+      "copied": true
+    },
+    {
+      "path": "native/Cargo.toml",
+      "bytes": 619,
+      "sourceSha256": "d0f80f323324e17b78b9c23befbfc92b2eb7699dc27b4a8d7b813526bb1e2f78",
+      "destinationSha256": "d0f80f323324e17b78b9c23befbfc92b2eb7699dc27b4a8d7b813526bb1e2f78",
+      "copied": true
+    },
+    {
+      "path": "native/examples/observe.rs",
+      "bytes": 4906,
+      "sourceSha256": "95a7e709b659e87ebb9506ab51ee529e7c9e95df9f6c7c65605357e078f13401",
+      "destinationSha256": "95a7e709b659e87ebb9506ab51ee529e7c9e95df9f6c7c65605357e078f13401",
+      "copied": true
+    },
+    {
+      "path": "native/sites.tsv",
+      "bytes": 1373,
+      "sourceSha256": "96910b754fcfa03ad65bbe6a5b3f82c3fd9d4039bcf66c4892b2199997e4f0e6",
+      "destinationSha256": "96910b754fcfa03ad65bbe6a5b3f82c3fd9d4039bcf66c4892b2199997e4f0e6",
+      "copied": true
+    },
+    {
+      "path": "native/src/bin/native-l0.rs",
+      "bytes": 3738,
+      "sourceSha256": "cf8841e66ddbdba820b7cf6fded4ed2b22c18e7a07e0642e3db2101f7bf28b33",
+      "destinationSha256": "cf8841e66ddbdba820b7cf6fded4ed2b22c18e7a07e0642e3db2101f7bf28b33",
+      "copied": true
+    },
+    {
+      "path": "native/src/cache.rs",
+      "bytes": 3843,
+      "sourceSha256": "40cb860527bed1ccbe2c6f977ebb36179024e0e3f3d39c3e74e0e80d5d421c50",
+      "destinationSha256": "40cb860527bed1ccbe2c6f977ebb36179024e0e3f3d39c3e74e0e80d5d421c50",
+      "copied": true
+    },
+    {
+      "path": "native/src/desktop.rs",
+      "bytes": 6215,
+      "sourceSha256": "e66ef4b488181f8f56e921d612130ab06eaf536b3acd0cd0ad19bc1e1f34d05f",
+      "destinationSha256": "e66ef4b488181f8f56e921d612130ab06eaf536b3acd0cd0ad19bc1e1f34d05f",
+      "copied": true
+    },
+    {
+      "path": "native/src/gallery.rs",
+      "bytes": 10289,
+      "sourceSha256": "f99b8e262c5d6502a25a1ea5d0be8172a2cb7f848e6434f53f32e9d771a4720d",
+      "destinationSha256": "f99b8e262c5d6502a25a1ea5d0be8172a2cb7f848e6434f53f32e9d771a4720d",
+      "copied": true
+    },
+    {
+      "path": "native/src/lib.rs",
+      "bytes": 3859,
+      "sourceSha256": "679d0a5e3e4ff5ef5994c861613fb1b939b4ab4482c51a3c60ace1c55b3ffc6e",
+      "destinationSha256": "679d0a5e3e4ff5ef5994c861613fb1b939b4ab4482c51a3c60ace1c55b3ffc6e",
+      "copied": true
+    },
+    {
+      "path": "native/src/main.rs",
+      "bytes": 868,
+      "sourceSha256": "eef51a039229f0b54276e2a3049155d4b38907af6af059f41a689a810e723c5f",
+      "destinationSha256": "eef51a039229f0b54276e2a3049155d4b38907af6af059f41a689a810e723c5f",
+      "copied": true
+    },
+    {
+      "path": "native/src/sample.rs",
+      "bytes": 5296,
+      "sourceSha256": "fa51853cfb2b6b726d8e9f850b5b11a51d611f80b2ec5b2acfbd0dba47d6a878",
+      "destinationSha256": "fa51853cfb2b6b726d8e9f850b5b11a51d611f80b2ec5b2acfbd0dba47d6a878",
+      "copied": true
+    },
+    {
+      "path": "native/src/simulation.rs",
+      "bytes": 2088,
+      "sourceSha256": "220eb5a468bc9e91029de68aad8315a4f1016003edb899b72aa567a76805c9b5",
+      "destinationSha256": "220eb5a468bc9e91029de68aad8315a4f1016003edb899b72aa567a76805c9b5",
+      "copied": true
+    },
+    {
+      "path": "native/src/vault.rs",
+      "bytes": 2719,
+      "sourceSha256": "995ddfa4b677134d6a19de6f856e52f09073e1d8e9e1553b7c63832e2532593a",
+      "destinationSha256": "995ddfa4b677134d6a19de6f856e52f09073e1d8e9e1553b7c63832e2532593a",
+      "copied": true
+    },
+    {
+      "path": "native/src/windows.rs",
+      "bytes": 6277,
+      "sourceSha256": "4fbac460e2e97f915b4ab32f3bf78a164a6959a58748ae251873349e41ca3e7c",
+      "destinationSha256": "4fbac460e2e97f915b4ab32f3bf78a164a6959a58748ae251873349e41ca3e7c",
+      "copied": true
+    },
+    {
+      "path": "native/tests/authorization.rs",
+      "bytes": 5295,
+      "sourceSha256": "d7f4572e0f6582048a12831f1d423ea79a11fa1f8599e85b8d5df08efa6cc9b5",
+      "destinationSha256": "d7f4572e0f6582048a12831f1d423ea79a11fa1f8599e85b8d5df08efa6cc9b5",
+      "copied": true
+    },
+    {
+      "path": "native/tests/desktop.rs",
+      "bytes": 6434,
+      "sourceSha256": "3a103f2cda3fc276e2140665584654674794c169daeadb96c8a04788a14e6484",
+      "destinationSha256": "3a103f2cda3fc276e2140665584654674794c169daeadb96c8a04788a14e6484",
+      "copied": true
+    },
+    {
+      "path": "native/tests/gate.rs",
+      "bytes": 1226,
+      "sourceSha256": "98afb45e0d58873671b2aac1ff0541b35bd10f45c7e82bd2d97e417acacc3f5a",
+      "destinationSha256": "98afb45e0d58873671b2aac1ff0541b35bd10f45c7e82bd2d97e417acacc3f5a",
+      "copied": true
+    }
+  ]
+}

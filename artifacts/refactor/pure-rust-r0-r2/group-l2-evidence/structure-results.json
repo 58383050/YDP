@@ -1,0 +1,243 @@
+[
+  {
+    "id": "verify-batch-plan",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-batch-plan.mjs"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 165,
+    "tail": [
+      "  B02  S08-3                              登录/重新授权入口整合到相应平台账号管理；取消多余的独立“登录浏览器”导航/管理入口。Pix",
+      "  B04  S09                                取消旧每日北京时间06:00可选新作品检查调度；取消用户手动触发新一轮增量查新及重新计算轮次",
+      "  B00  S10                                将“多来源核对进度/覆盖统计展示”和“必要人工核对、确认操作入口”分成 S10-1、S10-",
+      "  B04  S10-1                              撤销原来源核对页面中面向用户的独立进度/覆盖统计展示与单独统计导航；多来源检查与覆盖判定继续",
+      "  B08  S10-2                              将系统检测到、需要用户人工审核/裁决的待办统一汇入已有F13右侧通知边栏；通知为集中入口，点",
+      "  B04  S11                                不保留独立运行错误日志/技术诊断页面。完整错误日志、结构化抓取结果与排除原因、请求诊断、前端",
+      "  B10  S12                                新版须提供明确的「退出 Grill-me」操作。用户确认主动退出后，安全停止属于该应用的前端",
+      "  B11  S12-A                              新版取消旧“重启当前瀑布流”的手动重启按钮和独立操作入口。保留已Locked的「退出 Gri",
+      "  B11  S13                                取消“检查此画师的补充源”单画师手动触发按钮及其手动排队入口；不再通过旧web/ui.js的",
+      "  B04  S14                                取消旧持久任务队列的独立用户导航/页面，将逐任务运行、排队、失败、重试、恢复的真实状态和详情",
+      "",
+      "PASS V1–V7"
+    ]
+  },
+  {
+    "id": "verify-schedule",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-schedule.mjs",
+      "--effective",
+      "artifacts/acceptance/effective-acceptance.csv",
+      "--coverage",
+      "artifacts/acceptance/source-coverage.csv"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 305,
+    "tail": [
+      "SKIP S6 后发需求对应（历史过渡） — 候选模式改用有效矩阵 source-coverage 校验；旧 555 行仅历史",
+      "PASS E0 原始规则账",
+      "PASS E1 有效矩阵 CSV/表头",
+      "PASS E2 有效条款独立ID/状态/必填",
+      "PASS E3 原始规则序号引用有效",
+      "PASS E4 来源覆盖 CSV/类别/处置",
+      "PASS E5 1120 源记录完整覆盖",
+      "PASS E6 19 历史后发覆盖",
+      "PASS E7 条款引用有效且无孤立条款",
+      "PASS E8 重复/元数据/全部覆盖处置约束",
+      "STATS 有效条款 2313 / 来源覆盖 1187 行 / 原始 1120/1120 / 历史后发 19/19 / 最新裁决 48 行",
+      "PASS SCHEDULE（55 项 / 1120 条；候选模式 + 有效矩阵结构校验通过，非语义审核）"
+    ]
+  },
+  {
+    "id": "verify-readers",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-readers.mjs"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 2048,
+    "tail": [
+      "  TEST_ONLY  imageRowOf.statusLabel  (src/web/misc-search/result-model.js:94)  src=0 tests=3",
+      "  TEST_ONLY  imageRowOf.trustedUrl  (src/web/misc-search/result-model.js:95)  src=0 tests=1",
+      "  TEST_ONLY  imageRowOf.failureLabel  (src/web/misc-search/result-model.js:96)  src=0 tests=1",
+      "  TEST_ONLY  createStreamHandlers.panel-changed  (src/web/shell/stream-wiring.js:21)  src=0 tests=3",
+      "  TEST_ONLY  createStreamHandlers.review-changed  (src/web/shell/stream-wiring.js:27)  src=0 tests=1",
+      "  TEST_ONLY  createStreamHandlers.crawl-changed  (src/web/shell/stream-wiring.js:31)  src=0 tests=1",
+      "  TEST_ONLY  createStreamHandlers.download-changed  (src/web/shell/stream-wiring.js:37)  src=0 tests=2",
+      "  TEST_ONLY  createStreamHandlers.cover-ready  (src/web/shell/stream-wiring.js:39)  src=0 tests=2",
+      "  TEST_ONLY  createStreamHandlers.waterfall-changed  (src/web/shell/stream-wiring.js:41)  src=0 tests=3",
+      "  TEST_ONLY  createStreamHandlers.identity-changed  (src/web/shell/stream-wiring.js:49)  src=0 tests=1",
+      "  TEST_ONLY  createStreamHandlers.notifications-changed  (src/web/shell/stream-wiring.js:50)  src=0 tests=3",
+      "PASS ZERO-READER keys=2678"
+    ]
+  },
+  {
+    "id": "verify-decision-ledger",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-decision-ledger.mjs"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 145,
+    "tail": [
+      "PASS D1 编号结构 — 实得 SUP-01,SUP-02,SUP-03,SUP-04,SUP-05,SUP-06,SUP-07,SUP-08,SUP-09,SUP-10,SUP-11,SUP-12,SUP-13,SUP-14,SUP-15",
+      "PASS D2 原文逐字一致 — SUP-01…04/06/07/12…15 与 10 个原件句逐字相等",
+      "PASS D3 SUP-05 三句齐备有序 — 3 行",
+      "PASS D3b SUP-08…11 四句齐备有序 — D020-1…4 各 1 行",
+      "PASS D4 载体批次存在 — B08-02,B08-02,B04-01,B04-01,B04-01,B03-01,B04-01,B04-01,B04-01,B04-01,B03-01,B04-01,B03-01,B04-01,B04-01",
+      "PASS D5 未写入 1120 条 — rules.jsonl / BATCH_PLAN.json/.csv 无 SUP- 编号",
+      "PASS D0 输入存在于工作区",
+      "PASS DECISION-LEDGER（15 项）"
+    ]
+  },
+  {
+    "id": "scan-no-detail-shell",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/scan-no-detail-shell.mjs"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 133,
+    "tail": [
+      "PASS no-detail-shell hits=0（platform 无 detail-* 文件、无 detail 端点/注入残留）"
+    ]
+  },
+  {
+    "id": "preflight-jxl",
+    "command": [
+      "npm.cmd",
+      "run",
+      "preflight:jxl"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 679,
+    "tail": [
+      "> r275-browse@0.1.0 preflight:jxl",
+      "> node tools/check-jxl-decoder.mjs",
+      "",
+      "JXL_DECODER_READY command=ffmpeg"
+    ]
+  },
+  {
+    "id": "gallery-check",
+    "command": [
+      "npm.cmd",
+      "run",
+      "gallery:check"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 712,
+    "tail": [
+      "> r275-browse@0.1.0 gallery:check",
+      "> python -m gallery_dl --version",
+      "",
+      "1.32.22"
+    ]
+  },
+  {
+    "id": "package-check",
+    "command": [
+      "python",
+      "-B",
+      "_intake/extracted/R275_D018/核查R275.py",
+      "--zip",
+      "_intake/R275_D018_package.zip"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 330,
+    "tail": [
+      "{\"status\": \"PASS_PACKAGE_CHECKS_ONLY\", \"files\": 102, \"G\": 536, \"nonG\": 572, \"do_not_reask\": 123, \"byte_preserved_entries\": 38, \"module_G_coverage\": 536, \"business_code_files\": 1, \"utility_scripts\": 1, \"old_implementation_payloads\": 0, \"source_archive_compared\": false, \"zip_compared\": true, \"functional_tests_executed\": false}"
+    ]
+  },
+  {
+    "id": "verify-batch-table-B02",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-batch-table.mjs",
+      "B02"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 137,
+    "tail": [
+      "PASS T1 行数 — 表 75 / 计划 75",
+      "PASS T2 seq 序列 — 75 条顺序一致",
+      "PASS T3 id/原件/条目",
+      "PASS T4 原文逐字",
+      "PASS T5 状态与证据",
+      "PASS T6 fill 键集合 — 75 键全部命中",
+      "PASS T7 fill 行对齐 — 已填行 id 全部对齐",
+      "统计：已实现 50 / 未实现 14 / 不涉及 4 / 待依赖 7",
+      "PASS BATCH-TABLE B02"
+    ]
+  },
+  {
+    "id": "verify-batch-table-B04",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-batch-table.mjs",
+      "B04"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 145,
+    "tail": [
+      "PASS T1 行数 — 表 315 / 计划 315",
+      "PASS T2 seq 序列 — 315 条顺序一致",
+      "PASS T3 id/原件/条目",
+      "PASS T4 原文逐字",
+      "PASS T5 状态与证据",
+      "PASS T6 fill 键集合 — 315 键全部命中",
+      "PASS T7 fill 行对齐 — 已填行 id 全部对齐",
+      "统计：已实现 291 / 待依赖 24",
+      "PASS BATCH-TABLE B04"
+    ]
+  },
+  {
+    "id": "verify-batch-table-B07",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/verify-batch-table.mjs",
+      "B07"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 140,
+    "tail": [
+      "PASS T1 行数 — 表 52 / 计划 52",
+      "PASS T2 seq 序列 — 52 条顺序一致",
+      "PASS T3 id/原件/条目",
+      "PASS T4 原文逐字",
+      "PASS T5 状态与证据",
+      "PASS T6 fill 键集合 — 52 键全部命中",
+      "PASS T7 fill 行对齐 — 已填行 id 全部对齐",
+      "统计：已实现 51 / 不涉及 1",
+      "PASS BATCH-TABLE B07"
+    ]
+  },
+  {
+    "id": "export-contract",
+    "command": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "tools/export-contract.mjs",
+      "--out",
+      "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\export-contract.json"
+    ],
+    "cwd": "D:\\tmp\\r275-l2-runner",
+    "status": 0,
+    "durationMs": 429,
+    "tail": [
+      "SNAPSHOT modules=626 seq=421/30 missing=2 state=85 out=../../program files/tools/codeg-YDP/artifacts/refactor/pure-rust-r0-r2/group-l2-evidence/export-contract.json",
+      "  missing seq: 124,125"
+    ]
+  }
+]

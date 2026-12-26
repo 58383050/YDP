@@ -1,0 +1,40 @@
+﻿cargo :    Compiling r275-lab v0.1.0 (D:\tmp\r275-native\astra-r02-1226\replay\native)
+所在位置 行:16 字符: 61
++ ... ot/replay"; cargo test --release --offline --locked --manifest-path n ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (   Compiling r2...\replay\native):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    Finished `release` profile [optimized] target(s) in 2.10s
+     Running tests\authorization.rs (D:\tmp\r275-native\astra-r02-1226\target\release\build\r275-lab/02cd1599c7ce2e31\o
+ut\authorization-02cd1599c7ce2e31.exe)
+
+running 3 tests
+test cookies_cannot_substitute_for_a_key_or_delegated_grant ... ok
+test anonymous_or_wrong_identity_offline_and_commit_failure_preserve_old_binding ... ok
+test every_adapter_rejects_crossed_sessions_replays_and_late_results ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests\desktop.rs (D:\tmp\r275-native\astra-r02-1226\target\release\build\r275-lab/8eedb7591cafea7a\out\des
+ktop-8eedb7591cafea7a.exe)
+
+running 6 tests
+test site_contracts_are_explicit_and_fail_closed ... ok
+test missing_snapshot_is_never_created ... ok
+test all_supported_shapes_survive_a_process_restart ... ok
+test headless_navigation_paints_real_textures_and_keeps_clusters_together ... ok
+test a_cluster_straddling_the_boundary_moves_as_one_unit ... ok
+traversal idle=464.9851ms pressure=446.691ms blocks=594
+test full_traversal_and_reverse_stay_bounded_during_background_io ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.39s
+
+     Running tests\gate.rs (D:\tmp\r275-native\astra-r02-1226\target\release\build\r275-lab/ab342526d13d77ae\out\gate-a
+b342526d13d77ae.exe)
+
+running 1 test
+test manifest_rejects_overflow_unknown_owner_and_escapes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+

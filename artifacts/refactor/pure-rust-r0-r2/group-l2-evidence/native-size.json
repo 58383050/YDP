@@ -1,0 +1,29 @@
+﻿{
+    "files":  16,
+    "maxBytes":  10289,
+    "maxPath":  "native/src/gallery.rs",
+    "limit":  20000,
+    "violations":  0,
+    "largest":  [
+                    {
+                        "path":  "native/src/gallery.rs",
+                        "bytes":  10289
+                    },
+                    {
+                        "path":  "native/tests/desktop.rs",
+                        "bytes":  6434
+                    },
+                    {
+                        "path":  "native/src/windows.rs",
+                        "bytes":  6277
+                    },
+                    {
+                        "path":  "native/src/desktop.rs",
+                        "bytes":  6215
+                    },
+                    {
+                        "path":  "native/src/sample.rs",
+                        "bytes":  5296
+                    }
+                ]
+}

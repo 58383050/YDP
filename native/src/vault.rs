@@ -1,0 +1,80 @@
+use crate::Result;
+use rusqlite::{Connection, OptionalExtension, params};
+use std::ptr::{null, null_mut};
+use windows_sys::Win32::{Foundation::LocalFree, Security::Cryptography::*};
+
+fn protect(input: &[u8], binding: &str, seal: bool) -> Result<Vec<u8>> {
+    fn blob(data: &[u8]) -> CRYPT_INTEGER_BLOB {
+        CRYPT_INTEGER_BLOB {
+            cbData: data.len() as u32,
+            pbData: data.as_ptr().cast_mut(),
+        }
+    }
+    let mut out = CRYPT_INTEGER_BLOB::default();
+    let entropy = blob(binding.as_bytes());
+    // DPAPI reads the two borrowed buffers synchronously and allocates output with LocalAlloc.
+    unsafe {
+        let ok = if seal {
+            CryptProtectData(
+                &blob(input),
+                null(),
+                &entropy,
+                null(),
+                null(),
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut out,
+            )
+        } else {
+            CryptUnprotectData(
+                &blob(input),
+                null_mut(),
+                &entropy,
+                null(),
+                null(),
+                CRYPTPROTECT_UI_FORBIDDEN,
+                &mut out,
+            )
+        };
+        if ok == 0 {
+            return Err(std::io::Error::last_os_error().into());
+        }
+        let result = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
+        LocalFree(out.pbData.cast());
+        Ok(result)
+    }
+}
+
+// @state-holder Dedicated simulation vault. Only commit() writes a binding.
+// Connections end at each operation, with no access to production credentials.
+pub struct Vault(pub std::path::PathBuf);
+
+impl Vault {
+    pub(crate) fn commit(&self, binding: &str, grant: &[u8]) -> Result<()> {
+        let sealed = protect(grant, binding, true)?;
+        let db = Connection::open(&self.0)?;
+        db.execute_batch(
+            "CREATE TABLE IF NOT EXISTS simulation(binding TEXT PRIMARY KEY,sealed BLOB NOT NULL)",
+        )?;
+        db.execute(
+            "INSERT INTO simulation VALUES(?1,?2)
+            ON CONFLICT(binding) DO UPDATE SET sealed=excluded.sealed",
+            params![binding, sealed],
+        )?;
+        Ok(())
+    }
+
+    pub fn matches(&self, binding: &str, expected: &[u8]) -> Result<bool> {
+        let db = Connection::open_with_flags(&self.0, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let row: Option<Vec<u8>> = db
+            .query_row(
+                "SELECT sealed FROM simulation WHERE binding=?1",
+                [binding],
+                |r| r.get(0),
+            )
+            .optional()?;
+        match row {
+            Some(bytes) => Ok(protect(&bytes, binding, false)? == expected),
+            None => Ok(false),
+        }
+    }
+}

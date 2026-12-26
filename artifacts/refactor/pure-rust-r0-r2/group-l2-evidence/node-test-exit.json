@@ -1,0 +1,78 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/**/*.test.js",
+    "tests/**/*.test.mjs"
+  ],
+  "concurrencyOption": null,
+  "availableParallelism": 14,
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "isolationPort": 15358,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\node-data",
+  "startedAt": "2026-12-26T11:50:27.669Z",
+  "durationMs": 395973,
+  "status": 1,
+  "summary": {
+    "tests": 4313,
+    "pass": 4307,
+    "fail": 5,
+    "cancelled": 0,
+    "skipped": 1,
+    "todo": 0,
+    "duration_ms": 395830.2239
+  },
+  "failedFiles": [
+    "tests/integration/b03/146-probe-cadence.test.mjs",
+    "tests/integration/b03/perf-step25-red.test.js",
+    "tests/integration/b12/862-no-daily-global-round.test.mjs",
+    "tests/integration/image/80-static-jxl-chain.test.js",
+    "tests/unit/crawl/631-rescan-queues.test.mjs"
+  ],
+  "stdoutBytes": 536093,
+  "stderrBytes": 0,
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\pure-rust-r0-r2\\group-l2-evidence\\node-test-full.log",
+  "failedTests": [
+    {
+      "file": "tests/integration/b03/146-probe-cadence.test.mjs",
+      "line": 79,
+      "column": 1,
+      "name": "146/F-07 请求在途期间确认归档：结果作废，不推进计划、不建故障",
+      "durationMs": 24476.4297
+    },
+    {
+      "file": "tests/integration/b03/perf-step25-red.test.js",
+      "line": 29,
+      "column": 1,
+      "name": "P25-01 desktop target to rendered waterfall and concurrent startup probes",
+      "durationMs": 14138.4622
+    },
+    {
+      "file": "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "line": 17,
+      "column": 1,
+      "name": "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "durationMs": 3820.902
+    },
+    {
+      "file": "tests/integration/image/80-static-jxl-chain.test.js",
+      "line": 89,
+      "column": 1,
+      "name": "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "durationMs": 22923.8093
+    },
+    {
+      "file": "tests/unit/crawl/631-rescan-queues.test.mjs",
+      "line": 6,
+      "column": 1,
+      "name": "631 P rescan in flight does not delay a queued Y rescan or a newly submitted D rescan",
+      "durationMs": 173.6795
+    }
+  ],
+  "skippedTests": [
+    {
+      "name": "504 real X cookie through encrypted storage and native worker",
+      "durationMs": 1.6299
+    }
+  ]
+}

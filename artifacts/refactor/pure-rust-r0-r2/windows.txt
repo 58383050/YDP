@@ -1,0 +1,35 @@
+device_us=404426 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+Y simulated hwnd=29368514 verified committed_ms=362
+Y destroyed_us=9940
+P simulated hwnd=45687330 verified committed_ms=361
+P destroyed_us=13191
+D simulated hwnd=45752866 verified committed_ms=373
+D destroyed_us=12597
+G simulated hwnd=45818402 verified committed_ms=356
+G destroyed_us=11301
+R34 simulated hwnd=45883938 verified committed_ms=363
+R34 destroyed_us=13739
+TWITTER simulated hwnd=45949474 verified committed_ms=358
+TWITTER destroyed_us=12262
+ARTSTATION simulated hwnd=46015010 verified committed_ms=366
+ARTSTATION destroyed_us=12387
+DEVIANTART simulated hwnd=46080546 verified committed_ms=356
+DEVIANTART destroyed_us=11553
+NEWGROUNDS simulated hwnd=46146082 verified committed_ms=359
+NEWGROUNDS destroyed_us=14426
+BILIBILI simulated hwnd=46211618 verified committed_ms=362
+BILIBILI destroyed_us=12512
+WEIBO simulated hwnd=46277154 verified committed_ms=372
+WEIBO destroyed_us=11591
+LOFTER simulated hwnd=46342690 verified committed_ms=357
+LOFTER destroyed_us=14275
+TUMBLR simulated hwnd=46408226 verified committed_ms=358
+TUMBLR destroyed_us=10003
+MISSKEY simulated hwnd=46473762 verified committed_ms=361
+MISSKEY destroyed_us=10104
+PAWOO simulated hwnd=46539298 verified committed_ms=360
+PAWOO destroyed_us=12488
+SKEB simulated hwnd=46604834 verified committed_ms=360
+SKEB destroyed_us=13510
+BLUESKY simulated hwnd=46670370 verified committed_ms=360
+BLUESKY destroyed_us=13413

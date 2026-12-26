@@ -1,0 +1,100 @@
+run=1
+pid=208888
+device_us=400063 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+client_us=520662
+layout_us=500252 visible=24 page=1/4 count=40 first=1 painted=true
+gpu_readback_us=529925 size=[1438, 893] cover_pixels=1004561
+mem 1011 135991296 205815808 141107200
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=2
+pid=195836
+device_us=424540 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=520061 visible=24 page=1/4 count=40 first=1 painted=true
+client_us=547706
+gpu_readback_us=552965 size=[1438, 893] cover_pixels=1004561
+mem 1020 137883648 206692352 142995456
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=3
+pid=205052
+device_us=412723 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+client_us=530309
+layout_us=509500 visible=24 page=1/4 count=40 first=1 painted=true
+gpu_readback_us=537000 size=[1438, 893] cover_pixels=1004561
+mem 1006 136130560 204832768 141131776
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=4
+pid=207536
+device_us=421435 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=507937 visible=24 page=1/4 count=40 first=1 painted=true
+gpu_readback_us=538997 size=[1438, 893] cover_pixels=1004561
+client_us=578351
+mem 1011 135700480 205377536 140828672
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=5
+pid=171128
+device_us=409037 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=505630 visible=24 page=1/4 count=40 first=1 painted=true
+client_us=529384
+gpu_readback_us=531536 size=[1438, 893] cover_pixels=1004561
+mem 1004 135471104 205897728 140595200
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=6
+pid=203312
+device_us=406732 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=498302 visible=24 page=1/4 count=40 first=1 painted=true
+client_us=539091
+gpu_readback_us=531779 size=[1438, 893] cover_pixels=1004561
+mem 1013 138022912 209387520 143151104
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=7
+pid=202724
+device_us=405216 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=497564 visible=24 page=1/4 count=40 first=1 painted=true
+client_us=533664
+gpu_readback_us=527569 size=[1438, 893] cover_pixels=1004561
+mem 1003 137965568 208576512 143093760
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=8
+pid=189656
+device_us=423421 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+client_us=565038
+layout_us=540945 visible=24 page=1/4 count=40 first=1 painted=true
+gpu_readback_us=568785 size=[1438, 893] cover_pixels=1004561
+mem 1016 136130560 205381632 141111296
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=9
+pid=200084
+device_us=398293 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+layout_us=493497 visible=24 page=1/4 count=40 first=1 painted=true
+client_us=526344
+gpu_readback_us=525577 size=[1438, 893] cover_pixels=1004561
+mem 1017 138174464 209870848 143294464
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0
+run=10
+pid=198936
+device_us=394655 backend=Dx12 adapter=NVIDIA GeForce RTX 2060
+client_us=531831
+layout_us=511003 visible=24 page=1/4 count=40 first=1 painted=true
+gpu_readback_us=539634 size=[1438, 893] cover_pixels=1004561
+mem 1002 135802880 205537280 140931072
+uploads=40 peak_bytes=5898240 scroll_frames=0
+exit=exit code: 0 visible=true
+code=0

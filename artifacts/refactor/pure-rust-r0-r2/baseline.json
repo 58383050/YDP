@@ -1,0 +1,22 @@
+{
+  "rules": 1120,
+  "sources": 1187,
+  "ea": 2313,
+  "union": 2313,
+  "impact": 27,
+  "history": {
+    "✔": 4302,
+    "✖": 10,
+    "﹣": 1
+  },
+  "snapshotMatched": 2337,
+  "absentFromHead": [
+    "src/server/image/raster.js",
+    "src/server/similarity/native/dct.rs",
+    "src/server/similarity/native/raster.node",
+    "src/server/similarity/native/raster.rs",
+    "src/server/similarity/native/sampling.rs",
+    "tools/build-desktop.mjs",
+    "tools/desktop-window.cjs"
+  ]
+}
