@@ -103,7 +103,8 @@ export function createSettlement({ repository, listVersions }) {
         if (current == null || event.id > current.id) factsByWork.set(workId, { kind: event.kind, id: event.id });
       }
     }
-    return { factsByWork };
+    const priorIds = new Set(repository.listPriorRecordedKeys(roundId).map(row => row.work_id));
+    return { factsByWork, priorIds };
   }
   // 页事实测量（205「应收录页齐全」的唯一实测来源）。rows＝同一 work 的全部 crawl_work 行
   // （跨来源归并后同 work 多来源行共用一套页事实）；round 提供窗口起点 started_at。
@@ -139,7 +140,7 @@ export function createSettlement({ repository, listVersions }) {
     }
     if (versionRows.length === 0) {
       // Y/D 单图帖真事实分支：无版本行＝单页（见上注），页取态按先前登记判定。
-      const prior = repository
+      const prior = context ? context.priorIds.has(workId) : repository
         .listPriorRecordedKeys(rows[0].round_id)
         .some((k) => k.work_id === workId);
       return {

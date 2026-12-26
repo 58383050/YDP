@@ -7,10 +7,11 @@
 import { OPEN_FAILURE_TASK_STATES } from './failure-target.js';
 
 export function createTaskEventRepository({ one, all, run, inTransaction }) {
+  const emptyIndex = () => ({ cursor: 0, latest: new Map(), waiting: new Map(), byWork: new Map() });
   // @state-holder committed pair receipts. A transaction always reads its own temporary projection.
-  const committed = { cursor: 0, latest: new Map(), waiting: new Map() };
+  const committed = emptyIndex();
   function pairIndex() {
-    const index = inTransaction() ? { cursor: 0, latest: new Map(), waiting: new Map() } : committed;
+    const index = inTransaction() ? emptyIndex() : committed;
     advance(index, -1);
     return index;
   }
@@ -26,7 +27,15 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
         keys.delete(key);
         if (!keys.size) waiting.delete(workId);
       }
-      latest.set(key, { taskId: row.task_id, detail });
+      const previous = latest.get(key);
+      if (previous && previous.detail.workId !== detail.workId) {
+        const keys = index.byWork.get(previous.detail.workId);
+        keys.delete(key);
+        if (!keys.size) index.byWork.delete(previous.detail.workId);
+      }
+      if (!index.byWork.has(detail.workId)) index.byWork.set(detail.workId, new Set());
+      index.byWork.get(detail.workId).add(key);
+      latest.set(key, { taskId: row.task_id, detail, order: previous?.order ?? row.id });
       for (const workId of detail.pendingWorks ?? []) {
         if (!waiting.has(workId)) waiting.set(workId, new Set());
         waiting.get(workId).add(key);
@@ -139,8 +148,14 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
     },
     // 636 入流门槛输入＝engine 复用判定的同一口径（跨轮最新一条）：全部逐对回执按
     // source:sourcePid 取最新，不限轮次——他轮重试成功也兑现本轮发布（GM-325 同口径）。
-    listLatestPairReceipts() {
-      return Array.from(pairIndex().latest.values(), ({ detail }) => detail);
+    listLatestPairReceipts(workIds) {
+      const { latest, byWork } = pairIndex();
+      if (!workIds) return Array.from(latest.values(), ({ detail }) => detail);
+      const rows = [];
+      for (const id of workIds) {
+        for (const key of byWork.get(id) ?? []) rows.push(latest.get(key));
+      }
+      return rows.sort((a, b) => a.order - b.order).map(row => row.detail);
     },
     listPairReceiptsAwaitingCover(workId) {
       const { latest, waiting } = pairIndex();
@@ -149,10 +164,8 @@ export function createTaskEventRepository({ one, all, run, inTransaction }) {
     listGatePendingGroups() {
       return all(
         `SELECT DISTINCT w.round_id AS roundId, w.artist_id AS artistId,
-                (SELECT t.id FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS taskId,
-                (SELECT t.tier FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS tier
-           FROM crawl_work w
-           JOIN crawl_round r ON r.id = w.round_id
+                (SELECT t.id FROM crawl_task t WHERE t.round_id = w.round_id AND t.artist_id = w.artist_id ORDER BY t.id DESC LIMIT 1) AS taskId
+           FROM crawl_round r CROSS JOIN crawl_work w ON r.id = w.round_id
           WHERE r.status != 'closed' AND w.release_state = 'gate_pending'
           ORDER BY w.round_id, w.artist_id`,
       ).filter((row) => row.taskId != null);

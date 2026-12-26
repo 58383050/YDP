@@ -57,7 +57,7 @@ export function createEngine({
 
   // 发布/结算编排按功能边界拆入 publishing.js（CLOSING-27 F-05）：资格判定、逐画师发布、
   // 入流与关轮只有一个权威入口，启动补发与任务收尾共用；导入暂停随同一入口。
-  const publishing = createPublishing({ repository, gates, rounds, isImportPending, accountsOf });
+  const publishing = createPublishing({ prioritizeArtists: scheduler.prioritizeArtists, repository, gates, rounds, isImportPending, accountsOf });
 
   // recordFetcher 为 P 走授权身份与端口池，为 D/Y 走各自的固定出口。
   // onCatalog：P 的候选 ID 列表一取得即回报（候选总数是独立于逐作品详情的真实事实）。
@@ -81,7 +81,7 @@ export function createEngine({
     repository, gates, admission, pairs, clock, publishing,
   });
   const recoverGatePending = createGateRecovery({
-    repository, processPair, publishing, isImportPending, wasRecentlyPaired, verifyNewSiteWorks,
+    prioritizeArtists: scheduler.prioritizeArtists, repository, processPair, publishing, isImportPending, wasRecentlyPaired, verifyNewSiteWorks,
   });
 
   function markFirstFullIfComplete(account, fact) {

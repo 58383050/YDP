@@ -27,9 +27,10 @@ export function createNewSiteRepository({ one, all }) {
           WHERE initial_site = 1 AND release_state IN ('candidate', 'gate_pending')`,
       );
     },
-    listIncompleteNewSiteSources() {
+    listIncompleteNewSiteSources(artistIds) {
       return all(
-        "SELECT DISTINCT artist_id, platform AS source FROM account WHERE status != 'archived' AND first_full_done = 0",
+        "SELECT DISTINCT artist_id, platform AS source FROM account WHERE status != 'archived' AND first_full_done = 0 AND artist_id IN (SELECT value FROM json_each(?))",
+        JSON.stringify(artistIds),
       );
     },
   };

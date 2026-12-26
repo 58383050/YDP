@@ -156,7 +156,7 @@ test('perf/stall red-green: existingRows 走覆盖索引 + listIncompleteWorkIds
   assert.ok(fullCompleteMs < 60, `全量核验(48k全过)应 < 60ms，实测 ${fullCompleteMs.toFixed(2)}ms`);
 });
 
-test('perf/stall red-green: publishing.settle 多轮不重复扫描无关画师且低延迟', (t) => {
+test('perf/stall red-green: 启动补发多轮不重复扫描无关画师且低延迟', async (t) => {
   const db = openMigratedMemoryDb(t);
   const now = 200000;
   const { newRoundId, newWorks } = seedArtistScale(db, {
@@ -219,12 +219,12 @@ test('perf/stall red-green: publishing.settle 多轮不重复扫描无关画师�
   });
 
   const t0 = performance.now();
-  publishing.settle();
+  await publishing.promoteSettledArtists();
   const settleMs = performance.now() - t0;
 
   // 原实现会在 11 个轮次中对 artist 1 重复调用 11 次 verifyNewSiteWorks！
   assert.equal(verifyCallsByArtist.get(1), 1, `artist 1 仅在包含其待发布作品的轮次核验 1 次，实测 ${verifyCallsByArtist.get(1)} 次`);
-  assert.ok(settleMs < 80, `11 轮 publishing.settle() 应 < 80ms，实测 ${settleMs.toFixed(2)}ms`);
+  assert.ok(settleMs < 80, `11 轮启动补发 应 < 80ms，实测 ${settleMs.toFixed(2)}ms`);
 });
 
 test('#83/#84/#85 语义边界与负例: 多页P、cover_unavailable、无页作品、自配对与实时变更', (t) => {

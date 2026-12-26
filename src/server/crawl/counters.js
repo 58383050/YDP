@@ -173,8 +173,8 @@ export function createCounters({ repository, settlement }) {
       if (!round) return null;
       const scopedWorks = (rows) => (artistId == null ? rows : rows.filter((w) => w.artist_id === artistId));
       const settled = scopedWorks(repository.listSettledWorks(roundId));
-      const priorIds = new Set(repository.listPriorRecordedKeys(roundId).map((k) => k.work_id));
-      const { sources } = metricsFor(settled, round, priorIds, settlement.contextForRound(roundId));
+      const context = settlement.contextForRound(roundId);
+      const { sources } = metricsFor(settled, round, context.priorIds, context);
       const pendingBySource = {};
       const settledRowIds = new Set(settled.map((r) => r.id));
       for (const w of scopedWorks(repository.listWorksByRound(roundId))) {
@@ -200,9 +200,9 @@ export function createCounters({ repository, settlement }) {
       const round = repository.getRound(roundId);
       if (!round) return null;
       const allWorks = repository.listWorksByRound(roundId);
-      const priorIds = new Set(repository.listPriorRecordedKeys(roundId).map((k) => k.work_id));
       const works = artistId == null ? allWorks : allWorks.filter((w) => w.artist_id === artistId);
       const context = settlement.contextForRound(roundId);
+      const { priorIds } = context;
       const { sources, workCounts, newPageTotal, unknown } = metricsFor(works, round, priorIds, context);
       const artists = {};
       // 只有轮终落库需要全体切片，单任务读面只消费目标画师统计。

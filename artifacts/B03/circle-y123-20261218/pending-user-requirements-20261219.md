@@ -710,3 +710,8 @@
 - **失败**：全量 Playwright 退出 `1`（`129` specs，`512 expected / 1 unexpected / 0 skipped / 0 flaky`，`234591 ms`）；失败为 `tests/e2e/settings/502-data-management-sections.spec.js` 的零写请求断言，实际观察到 `POST http://127.0.0.1:2502/api/perf/waterfall-ready`。相关 `502` 与 `533` 定向隔离复跑为 `3/3 PASS`，但不替代完整 L3。
 - **过程事实**：快照补齐测试夹具后，一次全量 Node 运行在 `1098-cross-source-discovery.test.mjs` 瞬时挂起并被终止，保存 `l3-r3/hang-facts.json`；该文件定向复跑 `21/21 PASS`。最终结论只取修正后完整运行 `l3-r4/`。
 - **边界**：未修改 `src/`、`tests/`、`.data/r275.db` 或业务代码；未启动或重启生产服务。脚本未返回 `manual-required`，未进入人工门。下一步由主控/Astra 处理全量 Playwright 下数据管理页仍触发后台写请求的问题，修复后在新快照重跑完整 L3。
+
+## 2026-12-26 · Astra · 全局重构 Step 01–02
+
+- **完成**：B03/B04 结算范围、动态勾选优先和关轮统计整改，5 个红例转绿。L0 14 路径通过，最终隔离 L1 513/513，零跳过。详见[报告与原始证据](../../refactor/step-01-02/astra-report.md)。
+- **WARNING / 未验收 / 未发布**：L1 用时 200 秒。16,000 件积压下 100 次勾选反馈 P95 6.7 ms，空闲 7.2 ms。并行运行有一次 102.1 ms。独立浏览器预算脚本 FAIL，20 次冷启动均超过 1.5 秒。下一步拆分冷启动与勾选长帧，补齐全业务满载及实机验收。未启停生产、未写生产库、未提交。

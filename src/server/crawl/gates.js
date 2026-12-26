@@ -23,9 +23,7 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
     // 整轮空闲时再全体入待发布并置 settling（§8.1 状态机）。
     markScanComplete(roundId, { artistId, sources } = {}) {
       const apply = () => {
-        for (const work of repository.listWorksByState(roundId, ['candidate'], artistId, sources)) {
-          repository.setWorkReleaseState(work.id, 'gate_pending');
-        }
+        repository.promoteCandidates(roundId, artistId, sources);
         if (artistId === undefined && sources === undefined) repository.setRoundStatus(roundId, 'settling');
       };
       if (typeof repository.transaction === 'function') repository.transaction(apply);
@@ -37,33 +35,26 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
     // 翻转发布集合。前置（637/CLOSING-27）：只有已 markScanComplete 的画师候选才在
     // gate_pending；未扫完的画师作品仍是 candidate，任何回执都不入流。失败项不入流、
     // 继续自动重试；同一画师仍有失败残留时，本批 released 行如实落 partial_released。
-    applySimilarity(roundId, settleContext = null, { artistIds = null } = {}) {
-      // 同轮按来源和作品唯一。成功后移出本次集合，后续回执不会重复发布。
+    applySimilarity(roundId, artistId) {
       const keyOf = (source, workId) => `${source}:${workId}`;
-      const pendingRows = artistIds
-        ? [...new Set(artistIds)].flatMap((artistId) => repository.listWorksByState(roundId, ['gate_pending'], artistId))
-        : repository.listWorksByState(roundId, ['gate_pending']);
+      const pendingRows = repository.listWorksByState(roundId, ['gate_pending'], artistId);
       const pending = new Map(pendingRows.map(work => [keyOf(work.source, work.work_id), work]));
       if (pending.size === 0) {
         return { released: [], pending: repository.countPendingWorks(roundId) };
       }
       const released = [];
-      const receipts = settleContext?.receipts ?? repository.listLatestPairReceipts();
-      let okOrder = settleContext?.okOrder;
-      if (!okOrder) {
-        okOrder = new Map();
-        for (let i = 0; i < receipts.length; i += 1) {
-          const r = receipts[i];
-          if (!r.similarityOk) continue;
-          const k = keyOf(r.source, r.workId);
-          if (!okOrder.has(k)) okOrder.set(k, i);
-        }
+      const workIds = new Set(pendingRows.map(row => row.work_id));
+      const newByArtist = new Map();
+      for (const row of pendingRows) {
+        if (!row.initial_site || newByArtist.has(row.artist_id)) continue;
+        const group = repository.listPendingNewSiteWorks(row.artist_id);
+        newByArtist.set(row.artist_id, group);
+        for (const member of group) workIds.add(member.work_id);
       }
-      const okKeys = okOrder;
-      if (settleContext && !settleContext.receipts) {
-        settleContext.receipts = receipts;
-        settleContext.okOrder = okOrder;
-        settleContext.okKeys = okKeys;
+      const okOrder = new Map();
+      for (const receipt of repository.listLatestPairReceipts(workIds)) {
+        const key = keyOf(receipt.source, receipt.workId);
+        if (receipt.similarityOk && !okOrder.has(key)) okOrder.set(key, okOrder.size);
       }
       // #83/#84/#85 硬约束：新站点(initial_site=1)必须等该画师该站点完全抓完(无429/未完页/first_full_done=0/candidate)
       // 且全部新站作品均通过与该画师已有全部图的相似度检索后，才统一原子释放/计入新站图。
@@ -73,21 +64,17 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
       const releasableArtists = new Set();
       for (const work of pending.values()) {
         if (work.initial_site !== 1) continue;
-        if (!okKeys.has(keyOf(work.source, work.work_id))) continue;
+        if (!okOrder.has(keyOf(work.source, work.work_id))) continue;
         releasableNewGroups.add(`${work.artist_id}:${work.source}`);
         releasableArtists.add(work.artist_id);
       }
       if (releasableNewGroups.size > 0) {
-        const incompleteSources = settleContext?.incompleteNewSiteSources
-          ?? new Set((repository.listIncompleteNewSiteSources?.() ?? []).map((row) => `${row.artist_id}:${row.source}`));
-        if (settleContext && !settleContext.incompleteNewSiteSources) {
-          settleContext.incompleteNewSiteSources = incompleteSources;
-        }
+        const incompleteSources = new Set(repository.listIncompleteNewSiteSources([...releasableArtists])
+          .map(row => `${row.artist_id}:${row.source}`));
         for (const groupKey of releasableNewGroups) {
           if (incompleteSources.has(groupKey)) blockedNewSite.add(groupKey);
         }
         const byArtistSource = new Map();
-        const hasPendingRepo = typeof repository.listPendingNewSiteWorks === 'function';
         for (const artistId of releasableArtists) {
           let artistHasUnblockedGroup = false;
           for (const groupKey of releasableNewGroups) {
@@ -97,13 +84,11 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
             }
           }
           if (!artistHasUnblockedGroup) continue;
-          const artistPendingNew = hasPendingRepo
-            ? repository.listPendingNewSiteWorks(artistId)
-            : [...pending.values()].filter((w) => w.initial_site === 1 && w.artist_id === artistId);
+          const artistPendingNew = newByArtist.get(artistId);
           for (const row of artistPendingNew) {
             const groupKey = `${row.artist_id}:${row.source}`;
             if (!releasableNewGroups.has(groupKey) || blockedNewSite.has(groupKey)) continue;
-            if (row.release_state !== 'gate_pending' || !okKeys.has(keyOf(row.source, row.work_id))) {
+            if (row.release_state !== 'gate_pending' || !okOrder.has(keyOf(row.source, row.work_id))) {
               blockedNewSite.add(groupKey);
               byArtistSource.delete(groupKey);
               continue;
@@ -136,21 +121,15 @@ export function createGates({ repository, clock, onArtistProgress, onNewSiteRele
       }
       if (toRelease.length > 1) toRelease.sort((a, b) => a[0] - b[0]);
       const now = clock();
-      const apply = () => {
-        for (const [, key, work] of toRelease) {
-          repository.setWorkReleaseState(work.id, 'released', now);
-          pending.delete(key);
-          released.push(work);
-        }
-        // 637：只有同一画师自己的相似度失败残留才构成「部分发布」；
-        // 其他画师仍在扫描不把已发布作品误标 partial（CLOSING-27）。
-        const blockedArtists = new Set(Array.from(pending.values(), work => work.artist_id));
-        for (const work of released) {
-          if (blockedArtists.has(work.artist_id)) repository.setWorkReleaseState(work.id, 'partial_released', now);
-        }
-      };
-      if (typeof repository.transaction === 'function') repository.transaction(apply);
-      else apply();
+      for (const [, key, work] of toRelease) {
+        pending.delete(key);
+        released.push(work);
+      }
+      const blocked = new Set(Array.from(pending.values(), row => row.artist_id));
+      const groups = Map.groupBy(released, row => blocked.has(row.artist_id) ? 'partial_released' : 'released');
+      repository.transaction(() => {
+        for (const [state, rows] of groups) repository.releaseWorks(rows.map(row => row.id), state, now);
+      });
       for (const artistId of new Set(released.map(work => work.artist_id))) onArtistProgress?.(artistId);
       const newSiteArtistIds = [...new Set(released.filter(work => work.initial_site === 1).map(work => work.artist_id))];
       if (newSiteArtistIds.length > 0) onNewSiteReleased?.({ artistIds: newSiteArtistIds, releasedAt: now });

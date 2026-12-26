@@ -76,8 +76,8 @@ export function createCrawlRepository(db) {
     // 638 轮次关闭前置复用同一判定（rounds.closeIfIdle）——「轮能否关闭」只有一个口径。
     roundHasUnsettledTasks(roundId) {
       return one(
-        `SELECT COUNT(*) AS n FROM crawl_task
-          WHERE round_id = ? AND status IN ${UNSETTLED_TASK_STATES_SQL}`,
+        `SELECT EXISTS(SELECT 1 FROM crawl_task
+          WHERE round_id = ? AND status IN ${UNSETTLED_TASK_STATES_SQL}) AS n`,
         roundId,
       ).n > 0;
     },
@@ -96,13 +96,17 @@ export function createCrawlRepository(db) {
         roundId, artistId, roundId, artistId,
       ).complete === 1;
     },
-    // CLOSING-27：可结算轮次＝未关闭且（settling 或仍有待发布行）。
-    listPublishableRounds() {
+    listPublishableRounds(artistId) {
+      if (artistId === undefined) return all(
+        `SELECT id FROM crawl_round r WHERE status = 'settling' AND NOT EXISTS (
+          SELECT 1 FROM crawl_work w WHERE w.round_id = r.id AND w.release_state IN ${PENDING_WORK_STATES})`,
+      );
       return all(
-        `SELECT r.* FROM crawl_round r
-          WHERE r.status != 'closed' AND (r.status = 'settling' OR EXISTS (
-            SELECT 1 FROM crawl_work w WHERE w.round_id = r.id AND w.release_state = 'gate_pending'))
-          ORDER BY r.id`,
+        `SELECT DISTINCT t.round_id AS id FROM crawl_task t JOIN crawl_round r ON r.id = t.round_id
+          WHERE t.artist_id = ? AND r.status != 'closed' AND EXISTS (
+            SELECT 1 FROM crawl_work w WHERE w.round_id = t.round_id
+              AND w.artist_id = t.artist_id AND w.release_state = 'gate_pending')`,
+        artistId,
       );
     },
     listPublishableRoundsForWorks(workIds) {
@@ -120,7 +124,16 @@ export function createCrawlRepository(db) {
     workArtistId(workId) {
       return one('SELECT artist_id FROM crawl_work WHERE work_id = ? LIMIT 1', workId)?.artist_id ?? null;
     },
-    listActiveRounds() {
+    listActiveRounds({ recovery = false } = {}) {
+      if (recovery) return all(
+        `SELECT r.id, w.artist_id FROM crawl_round r
+           CROSS JOIN crawl_work w ON w.round_id = r.id
+          WHERE r.status != 'closed' AND w.release_state IN ${PENDING_WORK_STATES}
+          UNION
+         SELECT r.id, MIN(t.artist_id) FROM crawl_round r JOIN crawl_task t ON t.round_id = r.id
+          WHERE r.status IN ('running','open') AND t.status = 'done'
+            AND NOT EXISTS (SELECT 1 FROM crawl_work w WHERE w.round_id = r.id AND w.release_state IN ${PENDING_WORK_STATES})
+          GROUP BY r.id`);
       return all(`SELECT DISTINCT r.id, t.artist_id FROM crawl_task t
         JOIN crawl_round r ON r.id = t.round_id
         WHERE r.status != 'closed' ORDER BY r.id, t.artist_id`);
@@ -299,9 +312,9 @@ export function createCrawlRepository(db) {
     // 轮次 id 序＝创建序（先旧后新），故「更早」＝round_id 更小。
     listPriorRecordedKeys(roundId) {
       return all(
-        `SELECT DISTINCT w.source, w.work_id FROM crawl_work w
-          WHERE w.round_id < ? AND EXISTS (
-            SELECT 1 FROM crawl_work cur WHERE cur.round_id = ? AND cur.source = w.source AND cur.work_id = w.work_id
+        `SELECT cur.source, cur.work_id FROM crawl_work cur
+          WHERE cur.round_id = ? AND EXISTS (
+            SELECT 1 FROM crawl_work w WHERE w.work_id = cur.work_id AND w.source = cur.source AND w.round_id < ?
           )`,
         roundId, roundId,
       );
@@ -322,12 +335,20 @@ export function createCrawlRepository(db) {
         batchId, batchId, roundId, batchId,
       );
     },
+    promoteCandidates(roundId, artistId, sources) {
+      const artist = artistId === undefined ? [] : [artistId];
+      run(`UPDATE crawl_work SET release_state = 'gate_pending'
+        WHERE round_id = ? AND release_state = 'candidate'
+        ${artist.length ? 'AND artist_id = ?' : ''}
+        ${sources?.length ? 'AND source IN (SELECT value FROM json_each(?))' : ''}`,
+        roundId, ...artist, ...(sources?.length ? [JSON.stringify(sources)] : []));
+    },
+    releaseWorks(ids, state, now) {
+      run(`UPDATE crawl_work SET release_state = ?, released_at = COALESCE(released_at, ?)
+        WHERE id IN (SELECT value FROM json_each(?))`, state, now, JSON.stringify(ids));
+    },
     setWorkReleaseState(id, releaseState, releasedAt) {
-      if (releasedAt != null) {
-        run('UPDATE crawl_work SET release_state = ?, released_at = COALESCE(released_at, ?) WHERE id = ?', releaseState, releasedAt, id);
-      } else {
-        run('UPDATE crawl_work SET release_state = ? WHERE id = ?', releaseState, id);
-      }
+      this.releaseWorks([id], releaseState, releasedAt ?? null);
     },
     // 259 唯一结算翻转位：轮次可信终止（rounds.closeIfIdle 唯一调用链）→ 全部待结算行置 settled。
     // 无逐行写入口（结算以轮次为唯一粒度，210/259 的「本轮处理结束」）；reopen 无写者（M2）。

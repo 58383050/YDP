@@ -49,6 +49,21 @@ export function createScheduler({ repository, isSelected, selectionSnapshot, clo
   }
 
   return {
+    // Read the current selection at each artist boundary, retaining FIFO within an artist.
+    *prioritizeArtists(rows, artistOf) {
+      const waiting = Map.groupBy(rows, artistOf);
+      for (const queue of waiting.values()) queue.reverse();
+      while (waiting.size) {
+        const snapshot = selectionSnapshot?.();
+        const preferred = snapshot
+          ? snapshot.values().find(id => waiting.has(id))
+          : waiting.keys().find(id => isSelected(id));
+        const id = preferred ?? waiting.keys().next().value;
+        const queue = waiting.get(id);
+        yield queue.pop();
+        if (!queue.length) waiting.delete(id);
+      }
+    },
     // 三档判定不单独导出（无独立调用方——SUP-05 断言经 claimNext/atBoundary 的行为承载，
     // 判定本体即上方 tierFor，单一实现）。
 

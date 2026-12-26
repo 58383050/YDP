@@ -150,7 +150,7 @@ export function createTaskDrain({
   async function run() {
     const retried = new Set();
     clearRecentlyPaired?.();
-    if (!isImportPending()) publishing.promoteSettledArtists();
+    if (!isImportPending()) await publishing.promoteSettledArtists();
     const recovery = !isImportPending() ? recoverGatePending?.() : null;
     for (;;) {
       reapStaleRunning();

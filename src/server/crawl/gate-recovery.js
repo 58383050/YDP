@@ -11,7 +11,7 @@ export function createGateRecovery({
   processPair,
   publishing,
   isImportPending = () => false,
-  isSelected = null,
+  prioritizeArtists,
   wasRecentlyPaired = () => false,
   verifyNewSiteWorks = null,
 }) {
@@ -22,11 +22,12 @@ export function createGateRecovery({
     if (isImportPending() || typeof repository.listGatePendingGroups !== 'function') return;
     const groups = repository.listGatePendingGroups();
     if (!groups.length) return;
-    const prioritized = (group) => (isSelected ? Boolean(isSelected(group.artistId)) : group.tier === 1);
-    groups.sort((left, right) => Number(prioritized(right)) - Number(prioritized(left)));
-    let processed = 0;
-    let settled = false;
-    for (const group of groups) {
+    const ready = new Set();
+    function flush() {
+      if (ready.size && !isImportPending()) publishing.settle({ workIds: ready });
+      ready.clear();
+    }
+    for (const group of prioritizeArtists(groups, row => row.artistId)) {
       if (isImportPending()) break;
       const task = repository.getTask(group.taskId);
       if (!task) continue;
@@ -50,35 +51,27 @@ export function createGateRecovery({
           if (isImportPending()) break;
           if (wasRecentlyPaired(row.source, row.workId)) continue;
           try {
-            await processPair(task, {
+            const ok = await processPair(task, {
               workId: row.workId,
               source: row.source,
               sourcePid: row.sourcePid,
               resolution: row.resolution,
               pageKey: row.pageKey,
             });
-            settled = true;
+            if (ok) ready.add(row.workId);
           } catch {
             // 单项恢复失败不阻断同批其余滞留作品，留待后续继续自动重试。
           }
-          processed += 1;
-          if (processed % 16 === 0 && !isImportPending()) {
-            publishing.settle();
-            settled = false;
-          }
+          if (ready.size >= 16) flush();
           await yieldTurn();
         }
         afterId = page.lastId;
         if (!page.more) break;
         await yieldTurn();
       }
-      if (settled && !isImportPending()) {
-        publishing.settle();
-        settled = false;
-      }
+      flush();
       await yieldTurn();
     }
-    if (settled && !isImportPending()) publishing.settle();
   }
 
   return function recoverGatePending() {
