@@ -1,0 +1,22 @@
+﻿CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CFLAGS=-O1
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-pc-windows-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+v24.21.0
+rustfmt PASS
+name = "axum"
+version = "0.8.9"
+name = "napi"
+version = "2.16.17"
+name = "rusqlite"
+version = "0.37.0"
+name = "tokio"
+version = "1.55.0"
+Native binary 4419584 bytes SHA256=90C2E496D33DF54530DB2CEF01FDA346144468474D911808D8572861EE3AFF58
+[ 'Reader', 'Listener' ]
+PASS size 21 files and all JS syntax

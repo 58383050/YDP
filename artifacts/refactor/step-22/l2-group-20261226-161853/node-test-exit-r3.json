@@ -1,0 +1,45 @@
+{
+  "command": "C:\\Program Files\\nodejs\\node.exe --test tests/**/*.test.js tests/**/*.test.mjs",
+  "cwd": "D:\\tmp\\r275-l2-runner",
+  "startedAt": "2026-12-26T08:46:16.586Z",
+  "exitCode": 1,
+  "signal": null,
+  "timedOut": false,
+  "timeoutMs": 1200000,
+  "durationMs": 386267,
+  "concurrency": "node-default",
+  "availableParallelism": 14,
+  "port": 15238,
+  "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\node-run-r3\\node-data",
+  "summary": {
+    "tests": 4296,
+    "pass": 4290,
+    "fail": 5,
+    "skipped": 1,
+    "todo": 0,
+    "durationMs": 386126.89,
+    "cancelled": 0
+  },
+  "failures": {
+    "files": [
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/clash-listener-sync-mihomo.test.mjs",
+      "tests/integration/restore/798-pending-confirm.test.js",
+      "tests/integration/waterfall/689-local-cluster.test.mjs"
+    ],
+    "tests": [
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "clash-sync 真实 Mihomo 隔离热重载冒烟：补齐缺失端口后 127.0.0.1:<port> 立即开放监听",
+      "798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id",
+      "689 strict restores only clustered originals at the latest member, including same-byte peers",
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "clash-sync 真实 Mihomo 隔离热重载冒烟：补齐缺失端口后 127.0.0.1:<port> 立即开放监听",
+      "798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id",
+      "689 strict restores only clustered originals at the latest member, including same-byte peers"
+    ]
+  },
+  "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\node-test-full-r3.log"
+}

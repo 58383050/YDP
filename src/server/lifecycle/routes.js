@@ -58,10 +58,14 @@ export function createLifecycleRoutes(services, hooks) {
           writeJson(res, 500, { ok: false, error: err.message });
           return;
         }
-        hooks.getServer().close();
+        const server = hooks.getServer();
+        server.close();
         // 4. 报完成 → 5. 响应写完后退出进程（退出由 finish 触发，不由响应内容承担）。
         writeJson(res, 200, { ok: true });
-        res.on('finish', () => process.exit(0));
+        res.on('finish', () => {
+          server.drain?.();
+          process.exit(0);
+        });
       },
     },
   ];

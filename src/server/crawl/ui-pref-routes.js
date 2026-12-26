@@ -1,5 +1,5 @@
 import { createUiPrefs } from './ui-prefs.js';
-import { withTransaction } from '../db.js';
+import { enqueueWrite } from '../db.js';
 import {
   WATERFALL_BLACKLIST, WATERFALL_HOTKEYS, isWaterfallPref, mergeBlacklist, mergeHotkeys,
   validatePrefValue, readPrefValue,
@@ -30,9 +30,10 @@ export function createUiPrefRoutes({ db, prefs = createUiPrefs(db), onPrefUpdate
     {
       method: 'PUT',
       path: '/api/ui-prefs/:key',
-      handler: ({ params, body }) => {
+      handler: async ({ params, body }) => {
         checkKey(params.key);
-        const saved = prefs.set(params.key, validatePrefValue(params.key, body?.value));
+        const value = validatePrefValue(params.key, body?.value);
+        const saved = await enqueueWrite(db, () => prefs.set(params.key, value));
         onPrefUpdated(params.key, saved);
         return { key: params.key, value: readPrefValue(params.key, saved) };
       },
@@ -40,8 +41,8 @@ export function createUiPrefRoutes({ db, prefs = createUiPrefs(db), onPrefUpdate
     ...Object.entries(MERGES).map(([key, merge]) => ({
       method: 'PATCH',
       path: `/api/ui-prefs/${key}`,
-      handler: ({ body }) => {
-        const saved = withTransaction(db, () => prefs.set(key, merge(prefs.get(key), body?.changes)));
+      handler: async ({ body }) => {
+        const saved = await enqueueWrite(db, () => prefs.set(key, merge(prefs.get(key), body?.changes)));
         return { key, value: readPrefValue(key, saved) };
       },
     })),

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { openSnapshot } from './backend/index.js';
 import { fileURLToPath } from 'node:url';
 import { sourcePriorityDefaults } from './platform/source-priority-defaults.js';
 
@@ -36,14 +37,7 @@ export function openDatabase(dbPath) {
 }
 
 export function openReader(file) {
-  const db = new DatabaseSync(file, { readOnly: true, timeout: 5000 });
-  try {
-    db.exec(readerSettings);
-    return db;
-  } catch (error) {
-    db.close();
-    throw error;
-  }
+  return openSnapshot(file, readerSettings);
 }
 
 export function withReadSnapshot(db, read) {

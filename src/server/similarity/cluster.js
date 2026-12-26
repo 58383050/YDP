@@ -133,12 +133,13 @@ export function orderChanged(beforeKeys, afterKeys) {
   return false;
 }
 
-// 逐组事件唯一判据（GM-301）：物化前后同一读面的簇投影是否变化。
-// 持久层簇 id 每次整体替换都会重发，跨物化身份只能取成员页集合；成员集合只允许单调
-// （并簇/扩容），故「after 中出现 before 没有的签名」即本次投影变化，返回当前集合里
-// 第一个这样的簇（纯重入无变化返回 null）。纯移除不在契约内，不另造不可解析的 clusterId。
+// 同一画师的同一组页跨轮保持身份。锚点、逐轮新旧资格和配对顺序均不参与。
+export function clusterSignature({ artistId, members }) {
+  return JSON.stringify([artistId, members.map(clusterKey).sort()]);
+}
+
+// GM-301：并簇或扩容产生新签名。纯重入不发事件。
 export function changedClusterOf(before, after) {
-  const signatureOf = (cluster) => cluster.members.map(clusterKey).sort().join('\n');
-  const beforeSignatures = new Set(before.map(signatureOf));
-  return after.find((cluster) => !beforeSignatures.has(signatureOf(cluster))) ?? null;
+  const beforeSignatures = new Set(before.map(clusterSignature));
+  return after.find((cluster) => !beforeSignatures.has(clusterSignature(cluster))) ?? null;
 }

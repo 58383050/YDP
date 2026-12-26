@@ -1,0 +1,105 @@
+{
+  "gate": "L2",
+  "scope": "Step 22",
+  "seat": "group/group",
+  "verdict": "FAIL",
+  "verdictBasis": "All mechanical gates and isolated build pass; one stable serial failure remains in 689-local-cluster.",
+  "candidate": {
+    "head": "2deda9851b68f3ac5664b41b3735921f42b6d7c9",
+    "worktree": "current uncommitted Step 22 workspace"
+  },
+  "fixedRunner": {
+    "workdir": "D:\\tmp\\r275-l2-runner",
+    "initializedThisRun": false,
+    "reusedExistingDirectory": true,
+    "checkedFiles": 21,
+    "copiedFiles": 21,
+    "fullCopyPerformedThisRun": false
+  },
+  "isolation": {
+    "port": 15238,
+    "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\node-run-r3\\node-data",
+    "buildOutput": "D:\\tmp\\r275-l2-runner\\dist\\backend\\r275_backend.node",
+    "rulesReadOnly": true,
+    "rulesUnchanged": true
+  },
+  "structure": {
+    "checks": 16,
+    "failed": [],
+    "verifyReaders": "PASS ZERO-READER keys=2672",
+    "codeSize": {
+      "checked": 2082,
+      "limit": 20000,
+      "violations": 0
+    },
+    "build": {
+      "exitCode": 0,
+      "durationMs": 146648
+    }
+  },
+  "fullNode": {
+    "exitCode": 1,
+    "concurrency": "node-default",
+    "availableParallelism": 14,
+    "tests": 4296,
+    "pass": 4290,
+    "fail": 5,
+    "skipped": 1,
+    "cancelled": 0,
+    "durationMs": 386267,
+    "failureFiles": [
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/clash-listener-sync-mihomo.test.mjs",
+      "tests/integration/restore/798-pending-confirm.test.js",
+      "tests/integration/waterfall/689-local-cluster.test.mjs"
+    ],
+    "failureTests": [
+      "862 启动只登记一次增量轮，不注册每日全局新一轮定时器",
+      "80 解码器存在时坏字节归入不可解码：完整图 200，截断图 502",
+      "clash-sync 真实 Mihomo 隔离热重载冒烟：补齐缺失端口后 127.0.0.1:<port> 立即开放监听",
+      "798 HTTP：候选内容端点按内容返回纯文本或图像字节，确认/删除/重试端点作用于 id",
+      "689 strict restores only clustered originals at the latest member, including same-byte peers"
+    ]
+  },
+  "serialRechecks": {
+    "files": 6,
+    "totals": {
+      "tests": 17,
+      "pass": 16,
+      "fail": 1,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "passedFiles": [
+      "tests/integration/b12/862-no-daily-global-round.test.mjs",
+      "tests/integration/image/80-static-jxl-chain.test.js",
+      "tests/integration/platform/clash-listener-sync-mihomo.test.mjs",
+      "tests/integration/restore/798-pending-confirm.test.js",
+      "tests/integration/server/step22-rust-backend.test.mjs"
+    ],
+    "failedFiles": [
+      "tests/integration/waterfall/689-local-cluster.test.mjs"
+    ],
+    "stableFailure": "tests/integration/waterfall/689-local-cluster.test.mjs",
+    "stableFailureRecheck": {
+      "tests": 3,
+      "pass": 2,
+      "fail": 1,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "boundaries": {
+    "databaseUnchanged": true,
+    "sourceDistEqual": true,
+    "productionPortUnchanged": true,
+    "isolatedPortAfter": [],
+    "runnerProcessesAfter": [],
+    "backendModule": {
+      "path": "D:\\tmp\\r275-l2-runner\\dist\\backend\\r275_backend.node",
+      "bytes": 4419584,
+      "sha256": "78C7F842BC5C4F257ACD01ABE3AD2B17971071B2EE3CFFBC4DC6E7AC1AE64FBF"
+    }
+  }
+}

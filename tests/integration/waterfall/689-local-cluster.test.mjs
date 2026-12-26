@@ -36,11 +36,11 @@ function resetDb(srv) {
     ).run(roundId, source, workId, artistId, baseTs);
     return { workId, versionId };
   };
-  const addCluster = (seq, members) => {
+  const addCluster = (seq, members, relatedRoundId = roundId) => {
     const simRoundId = Number(
       db.prepare(
         "INSERT INTO similarity_round (artist_id, status, related_round_id, created_at, completed_at, completed_seq, reordered) VALUES (?, 'completed', ?, ?, ?, ?, 0)",
-      ).run(artistId, roundId, baseTs, baseTs, seq).lastInsertRowid,
+      ).run(artistId, relatedRoundId, baseTs, baseTs, seq).lastInsertRowid,
     );
     const clusterId = Number(
       db.prepare('INSERT INTO similarity_cluster (round_id, artist_id, anchor_work_id, anchor_page_key) VALUES (?, ?, ?, NULL)')
@@ -98,6 +98,26 @@ test('689 strict restores only clustered originals at the latest member, includi
     }
   }
   db.close();
+});
+
+test('689 completed rounds keep the same cluster identity only for the same member pages', async () => {
+  const srv = getServer();
+  const { db, artistId, seedWork, addCluster } = resetDb(srv);
+  const [a, b, c] = [10, 20, 30].map(pid => ({
+    workId: seedWork('D', pid, pid).workId, qualifiedNew: 0,
+  }));
+  addCluster(1, [{ ...a, qualifiedNew: 1 }, b]);
+  addCluster(2, [b, a], null);
+  addCluster(3, [b, c], null);
+  db.close();
+
+  const res = await srv.request('GET', `/api/waterfall/similarity/rounds?artistId=${artistId}&afterCompletedSeq=0`);
+  assert.equal(res.status, 200);
+  const ids = res.body.rounds.map(round => round.clusters[0].id);
+  assert.equal(ids.length, 3);
+  assert.ok(ids[0]);
+  assert.equal(ids[1], ids[0], 'anchor and newness may change between rounds');
+  assert.notEqual(ids[2], ids[1], 'the anchor alone does not identify a group');
 });
 
 test('112 page boundary keeps a local group together and anchor seeks the same page', async () => {

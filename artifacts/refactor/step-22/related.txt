@@ -1,0 +1,502 @@
+﻿TAP version 13
+# Subtest: 221 dashboard history is opt-in
+ok 1 - 221 dashboard history is opt-in
+  ---
+  duration_ms: 1125.3236
+  type: 'test'
+  ...
+# Subtest: 221 port dashboard transfers full event history with negotiated compression
+ok 2 - 221 port dashboard transfers full event history with negotiated compression
+  ---
+  duration_ms: 319.9662
+  type: 'test'
+  ...
+# Subtest: 221 concurrent dashboard reads coalesce and stay consistent
+ok 3 - 221 concurrent dashboard reads coalesce and stay consistent
+  ---
+  duration_ms: 33.697
+  type: 'test'
+  ...
+# Subtest: artist, waterfall and detail read the last commit during a live write
+ok 4 - artist, waterfall and detail read the last commit during a live write
+  ---
+  duration_ms: 1963.7969
+  type: 'test'
+  ...
+# Subtest: foreground snapshot excludes dirty writes, pins one commit and rejects DML
+ok 5 - foreground snapshot excludes dirty writes, pins one commit and rejects DML
+  ---
+  duration_ms: 82.426
+  type: 'test'
+  ...
+# Subtest: hot panel, card owner and album reads use covering plans
+ok 6 - hot panel, card owner and album reads use covering plans
+  ---
+  duration_ms: 77.5536
+  type: 'test'
+  ...
+# Subtest: concurrent submissions share commit, preserve order and isolate failed units
+ok 7 - concurrent submissions share commit, preserve order and isolate failed units
+  ---
+  duration_ms: 78.56
+  type: 'test'
+  ...
+# Subtest: lock waits yield to foreground reads, retry once available and drain a burst
+ok 8 - lock waits yield to foreground reads, retry once available and drain a burst
+  ---
+  duration_ms: 156.2217
+  type: 'test'
+  ...
+# Subtest: a failed deferred constraint rejects all receipts and leaves the writer usable
+ok 9 - a failed deferred constraint rejects all receipts and leaves the writer usable
+  ---
+  duration_ms: 85.3366
+  type: 'test'
+  ...
+# Subtest: crawl heartbeat bursts coalesce without losing cursor, release or completion
+ok 10 - crawl heartbeat bursts coalesce without losing cursor, release or completion
+  ---
+  duration_ms: 67.6507
+  type: 'test'
+  ...
+# Subtest: startup history rechecks current metadata and commits multiple slices through the live writer
+ok 11 - startup history rechecks current metadata and commits multiple slices through the live writer
+  ---
+  duration_ms: 165.1045
+  type: 'test'
+  ...
+# Subtest: space reclamation separates successive batches without losing writes
+ok 12 - space reclamation separates successive batches without losing writes
+  ---
+  duration_ms: 140.4324
+  type: 'test'
+  ...
+# Subtest: an exhausted external lock budget rejects unstarted work and releases the queue
+ok 13 - an exhausted external lock budget rejects unstarted work and releases the queue
+  ---
+  duration_ms: 115.797
+  type: 'test'
+  ...
+# Subtest: concurrent visits keep metadata, source events and progress attached to the right artist
+ok 14 - concurrent visits keep metadata, source events and progress attached to the right artist
+  ---
+  duration_ms: 59.6785
+  type: 'test'
+  ...
+# Subtest: 25 D G R34 first committed page is searchable by name and account before completion
+ok 15 - 25 D G R34 first committed page is searchable by name and account before completion
+  ---
+  duration_ms: 11.5684
+  type: 'test'
+  ...
+# artist profile refresh failed D b1 http_429
+# Subtest: 25 D pending binding resolves from a committed page while the next page fails
+ok 16 - 25 D pending binding resolves from a committed page while the next page fails
+  ---
+  duration_ms: 130.0003
+  type: 'test'
+  ...
+# artist profile refresh failed G 2 read_failed
+# artist profile refresh failed R34 2 read_failed
+# Subtest: 25 native artist tags bind through a shared verified first-party account
+ok 17 - 25 native artist tags bind through a shared verified first-party account
+  ---
+  duration_ms: 147.2723
+  type: 'test'
+  ...
+# Subtest: 25 joined discovery receives completed generations without waiting for offline peers
+# artist profile refresh failed D 1 timeout
+ok 18 - 25 joined discovery receives completed generations without waiting for offline peers
+  ---
+  duration_ms: 2.8267
+  type: 'test'
+  ...
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# artist profile refresh failed D 1 timeout
+# Subtest: 25 resume beyond three failures while ready sites reconcile independently
+ok 19 - 25 resume beyond three failures while ready sites reconcile independently
+  ---
+  duration_ms: 99.588
+  type: 'test'
+  ...
+# Subtest: 25 production fleet links S and custom Moebooru via one common first party
+ok 20 - 25 production fleet links S and custom Moebooru via one common first party
+  ---
+  duration_ms: 80.8177
+  type: 'test'
+  ...
+# artist profile refresh failed D 1 http_429
+# startup identity discovery started pending=0
+# Subtest: 592 clean device names and preserve multiword author on repeat rename
+ok 21 - 592 clean device names and preserve multiword author on repeat rename
+  ---
+  duration_ms: 2.5328
+  type: 'test'
+  ...
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 25 denied Y cannot bridge to D and failed pagination waits for another run
+ok 22 - 25 denied Y cannot bridge to D and failed pagination waits for another run
+  ---
+  duration_ms: 1739.7831
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 562 rediscovery re-elects an already bound Y profile over a stale P current name, links=0
+ok 23 - 562 rediscovery re-elects an already bound Y profile over a stale P current name, links=0
+  ---
+  duration_ms: 122.9267
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 562 rediscovery re-elects an already bound Y profile over a stale P current name, links=1
+ok 24 - 562 rediscovery re-elects an already bound Y profile over a stale P current name, links=1
+  ---
+  duration_ms: 99.6422
+  type: 'test'
+  ...
+# Subtest: 25 managed ano elects confirmed Y and restores P
+ok 25 - 25 managed ano elects confirmed Y and restores P
+  ---
+  duration_ms: 90.6607
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity full attempt=0 position=1/1 artist=1 changed=true retry=false
+# Subtest: 25 exact empty folder uses local canonical name without a second HTTP lookup
+ok 26 - 25 exact empty folder uses local canonical name without a second HTTP lookup
+  ---
+  duration_ms: 86.7302
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 25 completed background pages revisit artists missed during cold startup
+ok 27 - 25 completed background pages revisit artists missed during cold startup
+  ---
+  duration_ms: 173.9746
+  type: 'test'
+  ...
+# artist profile refresh failed Y 2 http_429
+# Subtest: 25 incomplete refresh retains last complete generation and resumes at the failed page
+# startup identity discovery started pending=0
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+ok 28 - 25 incomplete refresh retains last complete generation and resumes at the failed page
+  ---
+  duration_ms: 4.8784
+  type: 'test'
+  ...
+# Subtest: 25 bound Y profile supplies the unique D link without requiring a Pixiv account
+ok 29 - 25 bound Y profile supplies the unique D link without requiring a Pixiv account
+  ---
+  duration_ms: 85.9456
+  type: 'test'
+  ...
+# Subtest: 25 historical \#457 is filtered on both reads without rewriting storage
+ok 30 - 25 historical \#457 is filtered on both reads without rewriting storage
+  ---
+  duration_ms: 83.2867
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 25 paged Y alias links D through X, shared=false
+ok 31 - 25 paged Y alias links D through X, shared=false
+  ---
+  duration_ms: 103.5217
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 25 paged Y alias links D through X, shared=true
+ok 32 - 25 paged Y alias links D through X, shared=true
+  ---
+  duration_ms: 95.9959
+  type: 'test'
+  ...
+# startup identity discovery started pending=1
+# startup identity request failed source=Y outcome=undefined
+# startup identity position=1/1 artist=1 phase=review changed=false retry=false
+# startup identity request failed source=P outcome=identity_mismatch
+# startup identity full attempt=0 position=1/1 artist=1 changed=false retry=false
+# Subtest: 25 \#50 conflicting names cannot hide a verified former D profile or force Y
+ok 33 - 25 \#50 conflicting names cannot hide a verified former D profile or force Y
+  ---
+  duration_ms: 102.66
+  type: 'test'
+  ...
+# artist profile refresh failed Y 1 http_503
+# artist profile refresh failed Y 1 request_failed
+# artist profile refresh failed D 1 invalid_rows
+# artist profile refresh failed Y 1 http_503
+# artist profile refresh failed Y 1 http_429
+# Subtest: 25 startup joining a failed bounded request resumes the failed site
+ok 34 - 25 startup joining a failed bounded request resumes the failed site
+  ---
+  duration_ms: 7.2709
+  type: 'test'
+  ...
+# Subtest: 25 retry failed page and retain malformed response error until recovery
+ok 35 - 25 retry failed page and retain malformed response error until recovery
+  ---
+  duration_ms: 2.7956
+  type: 'test'
+  ...
+# Subtest: 25 shutdown during rate limit backoff stops retries and retains error
+ok 36 - 25 shutdown during rate limit backoff stops retries and retains error
+  ---
+  duration_ms: 2.596
+  type: 'test'
+  ...
+# Subtest: 25 G selected tags resume without skipping earlier names or repeating misses
+ok 37 - 25 G selected tags resume without skipping earlier names or repeating misses
+  ---
+  duration_ms: 70.271
+  type: 'test'
+  ...
+# Subtest: 25 R34 selected tags resume without skipping earlier names or repeating misses
+ok 38 - 25 R34 selected tags resume without skipping earlier names or repeating misses
+  ---
+  duration_ms: 56.6836
+  type: 'test'
+  ...
+# artist profile refresh failed G 3 http_403
+# Subtest: 25 failed selected name reports its own id and keeps the earlier cursor recoverable
+ok 39 - 25 failed selected name reports its own id and keeps the earlier cursor recoverable
+  ---
+  duration_ms: 62.577
+  type: 'test'
+  ...
+# Subtest: 25 pending bindings and queued site requests follow current selection
+ok 40 - 25 pending bindings and queued site requests follow current selection
+  ---
+  duration_ms: 61.2253
+  type: 'test'
+  ...
+# library startup scan started
+# Subtest: 25 startup builds before library scan and reconciles live pending rows once
+ok 41 - 25 startup builds before library scan and reconciles live pending rows once
+  ---
+  duration_ms: 239.9343
+  type: 'test'
+  ...
+# Subtest: 25 full refresh joins a bounded scan, stops at shutdown and resumes from the committed page
+# artist profile refresh failed Y 1 http_429
+# artist profile refresh failed D 1 http_429
+ok 42 - 25 full refresh joins a bounded scan, stops at shutdown and resumes from the committed page
+  ---
+  duration_ms: 5.2993
+  type: 'test'
+  ...
+# Subtest: 25 failed refresh cannot auto-confirm from stale records, completed replacement removes old links
+ok 43 - 25 failed refresh cannot auto-confirm from stale records, completed replacement removes old links
+  ---
+  duration_ms: 102.7225
+  type: 'test'
+  ...
+# startup identity discovery started pending=0
+# startup identity full attempt=0 position=1/1 artist=1 changed=true retry=false
+# Subtest: 25 pending Pixiv owner uses the indexed Y link and live account verification
+ok 44 - 25 pending Pixiv owner uses the indexed Y link and live account verification
+  ---
+  duration_ms: 154.5464
+  type: 'test'
+  ...
+# Subtest: 640 restarting reads only requested cover metadata and purges untouched variants
+ok 45 - 640 restarting reads only requested cover metadata and purges untouched variants
+  ---
+  duration_ms: 18.4132
+  type: 'test'
+  ...
+# Subtest: 640 desktop never starts after a failed build or missing manifest
+ok 46 - 640 desktop never starts after a failed build or missing manifest
+  ---
+  duration_ms: 551.3525
+  type: 'test'
+  ...
+# Subtest: 640 desktop reuses current assets and rebuilds missing or stale output
+ok 47 - 640 desktop reuses current assets and rebuilds missing or stale output
+  ---
+  duration_ms: 53.522
+  type: 'test'
+  ...
+# Subtest: 640 background membership yields and a new view cancels unchecked pages
+ok 48 - 640 background membership yields and a new view cancels unchecked pages
+  ---
+  duration_ms: 5.4933
+  type: 'test'
+  ...
+# Subtest: 640 desktop serves writes, events and paged covers while quick_check is pending
+ok 49 - 640 desktop serves writes, events and paged covers while quick_check is pending
+  ---
+  duration_ms: 13300.2863
+  type: 'test'
+  ...
+# 启动桌面服务并等待 quick_check 暂停
+# 读取健康状态、写入并回读偏好与面板
+# 连接画师事件流
+# 取消勾选并等待 identity-changed
+# 恢复勾选后读取瀑布流、封面与第二页
+# 清除并重新生成封面
+# 提交下载 tier=2
+# 检查放行前的等待队列
+# 放行 quick_check 并等待启动扫描
+# 等待原图写盘事件 tier=2
+# 提交下载 tier=3
+# 等待原图写盘事件 tier=3
+# 提交下载 tier=4
+# 等待原图写盘事件 tier=4
+# 提交下载 tier=5
+# 等待原图写盘事件 tier=5
+# 提交下载 tier=null
+# 等待原图写盘事件 tier=null
+# 复查健康状态与第三页
+# Subtest: 640 归属已知时也必须等 quick_check 放行才写原图
+ok 50 - 640 归属已知时也必须等 quick_check 放行才写原图
+  ---
+  duration_ms: 3477.4675
+  type: 'test'
+  ...
+# Subtest: 640 failed desktop quick_check takes business routes offline on the same port
+ok 51 - 640 failed desktop quick_check takes business routes offline on the same port
+  ---
+  duration_ms: 2633.944
+  type: 'test'
+  ...
+# Subtest: 640 in-memory port run tracks pending and live updates cleanly
+ok 52 - 640 in-memory port run tracks pending and live updates cleanly
+  ---
+  duration_ms: 1.1912
+  type: 'test'
+  ...
+# Subtest: 640 startup registration yields between batches and publishes once after all artists
+ok 53 - 640 startup registration yields between batches and publishes once after all artists
+  ---
+  duration_ms: 1.8858
+  type: 'test'
+  ...
+# Subtest: 109 waterfall source lookup uses work_id index and exits cleanly
+ok 54 - 109 waterfall source lookup uses work_id index and exits cleanly
+  ---
+  duration_ms: 1239.9526
+  type: 'test'
+  ...
+# Subtest: r10-b05 主进程真跑：启动→读瀑布流与相似轮→退出进程自行正常结束→重启仍一致
+ok 55 - r10-b05 主进程真跑：启动→读瀑布流与相似轮→退出进程自行正常结束→重启仍一致
+  ---
+  duration_ms: 2737.1758
+  type: 'test'
+  ...
+# Subtest: m0-http-json-route-404-and-csp
+ok 56 - m0-http-json-route-404-and-csp
+  ---
+  duration_ms: 1302.2809
+  type: 'test'
+  ...
+# Subtest: m0-http-static-serves-index-and-404s-unknown
+ok 57 - m0-http-static-serves-index-and-404s-unknown
+  ---
+  duration_ms: 24.5667
+  type: 'test'
+  ...
+# Subtest: m0-http-static-parent-is-file-returns-404
+ok 58 - m0-http-static-parent-is-file-returns-404
+  ---
+  duration_ms: 2.5712
+  type: 'test'
+  ...
+# Subtest: 109 常驻 SSE 关闭后无在途请求：POST /api/exit 关 SSE → 回 {ok:true} → 进程以 0 退出
+ok 59 - 109 常驻 SSE 关闭后无在途请求：POST /api/exit 关 SSE → 回 {ok:true} → 进程以 0 退出
+  ---
+  duration_ms: 1295.2104
+  type: 'test'
+  ...
+# Subtest: 109 长在途 /api 请求：排空 3s 超时回 503 且存活；排空期间重入回 409；释放后正常退出
+ok 60 - 109 长在途 /api 请求：排空 3s 超时回 503 且存活；排空期间重入回 409；释放后正常退出
+  ---
+  duration_ms: 4520.1849
+  type: 'test'
+  ...
+# Subtest: 302/319 dense persistent history, incremental match and detail projection
+ok 61 - 302/319 dense persistent history, incremental match and detail projection
+  ---
+  duration_ms: 850.6916
+  type: 'test'
+  ...
+# {"count":101025,"bytes":532480,"writeMs":682.7820999999999,"openMs":6.903300000000058,"detailMs":2.0466999999998734}
+# {"stage":"first projection","comparisons":50625,"ms":10.790099999999939,"files":[["fixture.sqlite",1224704],["fixture.sqlite-shm",32768],["fixture.sqlite-wal",0],["fixture.sqlite.similarity-7.mmap",25600]]}
+# {"stage":"reopened projection","comparisons":50625,"ms":4.493600000000015,"files":[["fixture.sqlite",1224704],["fixture.sqlite-shm",32768],["fixture.sqlite-wal",0],["fixture.sqlite.similarity-7.mmap",25600]]}
+# Subtest: 302/320 rollback, terminal reuse, failed retry and page identity survive restart
+ok 62 - 302/320 rollback, terminal reuse, failed retry and page identity survive restart
+  ---
+  duration_ms: 138.3718
+  type: 'test'
+  ...
+# Subtest: 83–85 an interior hole blocks only that work until retry or permanent absence
+ok 63 - 83–85 an interior hole blocks only that work until retry or permanent absence
+  ---
+  duration_ms: 185.8853
+  type: 'test'
+  ...
+# Subtest: 773/781 backup, preview and import remap both page identities
+ok 64 - 773/781 backup, preview and import remap both page identities
+  ---
+  duration_ms: 699.6946
+  type: 'test'
+  ...
+# Subtest: 064 upgrade preserves historical facts and failed row ownership
+ok 65 - 064 upgrade preserves historical facts and failed row ownership
+  ---
+  duration_ms: 30.9038
+  type: 'test'
+  ...
+# Subtest: 300/302/320 a restored round only compares the missing pair across projection bands
+ok 66 - 300/302/320 a restored round only compares the missing pair across projection bands
+  ---
+  duration_ms: 1332.0262
+  type: 'test'
+  ...
+# Subtest: 085 threshold boundaries survive persistence and match filtering
+ok 67 - 085 threshold boundaries survive persistence and match filtering
+  ---
+  duration_ms: 97.2174
+  type: 'test'
+  ...
+# Subtest: hist-backfill-3 历史已完成 similarity_pair 强同图补算：勾选画师优先、同平台零解码、断点续跑与 O(1) 跳过
+ok 68 - hist-backfill-3 历史已完成 similarity_pair 强同图补算：勾选画师优先、同平台零解码、断点续跑与 O(1) 跳过
+  ---
+  duration_ms: 175.1237
+  type: 'test'
+  ...
+# Subtest: hist-backfill-4 封面暂 pending 不误标完成、勾选画师同轮不重复取图且下次启动幂等补齐
+ok 69 - hist-backfill-4 封面暂 pending 不误标完成、勾选画师同轮不重复取图且下次启动幂等补齐
+  ---
+  duration_ms: 101.3911
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 62370.711

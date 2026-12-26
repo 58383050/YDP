@@ -5,6 +5,7 @@
 //   Phase 3 (strong_dup_backfill) ：历史已完成 similarity_pair 跨平台强同图补算（dedup-reconciler.js）
 // 调度铁律：低优先级分批让出事件循环，支持断点续跑与勾选画师优先；三阶段完成后启动 O(1) 跳过。
 import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { enqueueWrite } from '../db.js';
 import { platformsDisjoint } from './dedup-sets.js';
 import { createBacklinkBackfiller } from './dedup-backfill-backlinks.js';
 
@@ -120,7 +121,7 @@ export function createHistoricalDedupBackfill({
   }
 
   function savePhase(phase, { status, cursorId, subCursorId = 0, processed }) {
-    savePhaseStmt.run(phase, status, cursorId, subCursorId, processed, clock());
+    return enqueueWrite(db, () => savePhaseStmt.run(phase, status, cursorId, subCursorId, processed, clock()));
   }
 
   function stopped(signal) {
@@ -143,12 +144,12 @@ export function createHistoricalDedupBackfill({
       if (stopped(signal)) return false;
       const batch = md5BatchStmt.all(cursorId, MD5_BATCH);
       if (batch.length === 0) {
-        savePhase('md5_backfill', { status: 'done', cursorId, processed });
+        await savePhase('md5_backfill', { status: 'done', cursorId, processed });
         return true;
       }
       for (const row of batch) {
         if (stopped(signal)) {
-          savePhase('md5_backfill', { status: 'running', cursorId, processed });
+          await savePhase('md5_backfill', { status: 'running', cursorId, processed });
           return false;
         }
         contentKeyBackfill.backfill({
@@ -164,7 +165,7 @@ export function createHistoricalDedupBackfill({
         cursorId = row.fileId;
         processed += 1;
       }
-      savePhase('md5_backfill', { status: 'running', cursorId, processed });
+      await savePhase('md5_backfill', { status: 'running', cursorId, processed });
       await yieldLowPriority(signal, yieldMs);
     }
   }
@@ -179,20 +180,20 @@ export function createHistoricalDedupBackfill({
       if (stopped(signal)) return false;
       const batch = backlinkBatchStmt.all(cursorId, BACKLINK_BATCH);
       if (batch.length === 0) {
-        savePhase('backlink_backfill', { status: 'done', cursorId, processed });
+        await savePhase('backlink_backfill', { status: 'done', cursorId, processed });
         return true;
       }
       pass.trimCaches();
       for (const row of batch) {
         if (stopped(signal)) {
-          savePhase('backlink_backfill', { status: 'running', cursorId, processed });
+          await savePhase('backlink_backfill', { status: 'running', cursorId, processed });
           return false;
         }
         pass.processRow(row);
         cursorId = row.id;
         processed += 1;
       }
-      savePhase('backlink_backfill', { status: 'running', cursorId, processed });
+      await savePhase('backlink_backfill', { status: 'running', cursorId, processed });
       await yieldLowPriority(signal, yieldMs);
     }
   }
@@ -208,7 +209,7 @@ export function createHistoricalDedupBackfill({
       for (const row of chunk) {
         if (stopped(signal)) {
           if (persistCursor) {
-            savePhase('strong_dup_backfill', {
+            await savePhase('strong_dup_backfill', {
               status: 'running', cursorId: artistId, subCursorId: afterRowId, processed: stateRef.processed,
             });
           }
@@ -250,7 +251,7 @@ export function createHistoricalDedupBackfill({
         afterRowId = row.rowId;
         stateRef.processed += 1;
         if (persistCursor) {
-          savePhase('strong_dup_backfill', {
+          await savePhase('strong_dup_backfill', {
             status: 'running', cursorId: artistId, subCursorId: afterRowId, processed: stateRef.processed,
           });
         }
@@ -258,7 +259,7 @@ export function createHistoricalDedupBackfill({
       }
       afterRowId = chunk.at(-1).rowId;
       if (persistCursor) {
-        savePhase('strong_dup_backfill', {
+        await savePhase('strong_dup_backfill', {
           status: 'running', cursorId: artistId, subCursorId: afterRowId, processed: stateRef.processed,
         });
       }
@@ -279,7 +280,7 @@ export function createHistoricalDedupBackfill({
       const startRowId = artistId === state.cursorId ? state.subCursorId : 0;
       const ok = await sweepArtistStrongDup(artistId, startRowId, { signal, persistCursor: false, stateRef });
       if (!ok) {
-        savePhase('strong_dup_backfill', {
+        await savePhase('strong_dup_backfill', {
           status: 'running', cursorId: state.cursorId, subCursorId: state.subCursorId, processed: stateRef.processed,
         });
         return false;
@@ -294,18 +295,18 @@ export function createHistoricalDedupBackfill({
         const ok = await sweepArtistStrongDup(artistId, startRowId, { signal, persistCursor: true, stateRef });
         if (!ok) return false;
       }
-      savePhase('strong_dup_backfill', {
+      await savePhase('strong_dup_backfill', {
         status: 'running', cursorId: artistId + 1, subCursorId: 0, processed: stateRef.processed,
       });
     }
 
     if (stateRef.hadDeferred) {
-      savePhase('strong_dup_backfill', {
+      await savePhase('strong_dup_backfill', {
         status: 'running', cursorId: 0, subCursorId: 0, processed: stateRef.processed,
       });
       return false;
     }
-    savePhase('strong_dup_backfill', {
+    await savePhase('strong_dup_backfill', {
       status: 'done', cursorId: (artists.at(-1)?.id ?? state.cursorId) + 1, subCursorId: 0, processed: stateRef.processed,
     });
     return true;

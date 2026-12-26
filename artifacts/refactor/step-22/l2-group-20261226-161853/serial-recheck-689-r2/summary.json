@@ -1,0 +1,35 @@
+{
+  "files": 1,
+  "totals": {
+    "tests": 3,
+    "pass": 2,
+    "fail": 1,
+    "skipped": 0,
+    "cancelled": 0
+  },
+  "passedFiles": [],
+  "failedFiles": [
+    "tests/integration/waterfall/689-local-cluster.test.mjs"
+  ],
+  "records": [
+    {
+      "file": "tests/integration/waterfall/689-local-cluster.test.mjs",
+      "exitCode": 1,
+      "signal": null,
+      "timedOut": false,
+      "port": 15330,
+      "dataDir": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck-689-r2\\tests__integration__waterfall__689-local-cluster.test.mjs\\node-data",
+      "durationMs": 2346,
+      "log": "D:\\program files\\tools\\codeg-YDP\\artifacts\\refactor\\step-22\\l2-group-20261226-161853\\serial-recheck-689-r2\\tests__integration__waterfall__689-local-cluster.test.mjs\\test.log",
+      "summary": {
+        "tests": 3,
+        "pass": 2,
+        "fail": 1,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 2211.2524,
+        "cancelled": 0
+      }
+    }
+  ]
+}

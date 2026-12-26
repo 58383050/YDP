@@ -1,5 +1,7 @@
 import { trackForeground } from './wiring/foreground.js';
 import { once } from 'node:events';
+import { randomUUID } from 'node:crypto';
+import { backend } from './backend/index.js';
 import http from 'node:http';
 import path from 'node:path';
 import { loadConfig } from './config.js';
@@ -22,25 +24,34 @@ if (process.argv.includes('--await-assets')) {
   process.env.R275_BUILD_ACTION = assets.action;
   process.env.R275_BUILD_CLOCK = assets.clock;
 }
+const { Listener } = backend();
 const startupBoot = bootstrapDatabase({ config: startupConfig, desktop });
 
 await start(startupConfig);
 
-function announce(server) {
-  server.once('listening', () => {
-    const { address, port } = server.address();
-    const url = `http://${address}:${port}/`;
-    console.log(`R275 访问地址: ${url}`);
-    process.send?.(url);
-  });
+async function listen(server, config) {
+  const pipe = `\\\\.\\pipe\\r275-${randomUUID()}`;
+  server.listen(pipe);
+  await once(server, 'listening');
+  const listener = new Listener(config.port, pipe);
+  server.once('close', () => listener.stop());
+  return listener;
+}
+
+function announce(config, listener) {
+  const url = `http://${config.host}:${listener.port}/`;
+  console.log(`R275 访问地址: ${url}`);
+  process.send?.(url);
 }
 
 async function start(config) {
   const [boot, jxl] = await Promise.all([startupBoot, startupJxl]);
   if (boot.mode === 'recovery' || (!jxl.available && boot.verified && !await boot.startVerification())) {
     boot.db?.close();
-    const { startRecoveryServer } = await import('./recovery/server.js');
-    announce(startRecoveryServer({ config, backupDir: boot.backupDir }));
+    const { createRecoveryServer } = await import('./recovery/server.js');
+    const listener = await listen(createRecoveryServer({ config, backupDir: boot.backupDir }), config);
+    console.log(`R275 恢复模式访问地址: http://${config.host}:${listener.port}/`);
+    announce(config, listener);
     return;
   }
   if (!jxl.available) {
@@ -48,7 +59,6 @@ async function start(config) {
     process.exit(1);
   }
   const server = http.createServer();
-  const yieldBackground = trackForeground(server);
   const perfDiagnostics = createPerformanceDiagnostics({ dataDir: config.dataDir });
   const lifetime = new AbortController();
   const stream = createEventStream();
@@ -58,13 +68,16 @@ async function start(config) {
   const startup = attachStartupDispatch({
     server, config, boot, desktop, stream, clock, perfDiagnostics, lifetime, publishPanel, publishIdentity,
     createViewReader, loadDomainModules,
-    startFullServer: (args) => startServer(config, boot, server, {
+    startFullServer: (args) => startServer(config, boot, {
+      close() { listener.stop(); server.close(); },
+      drain() { listener.drain(); },
+    }, {
       ...args, publishIdentity, yieldBackground, stream, clock, perfDiagnostics, lifetime,
     }),
   });
-  announce(server);
-  server.listen(config.port, config.host);
-  await once(server, 'listening');
+  const listener = await listen(server, config);
+  const yieldBackground = trackForeground(listener);
+  announce(config, listener);
   perfDiagnostics.desktop('listening');
   startup.onListening();
 }

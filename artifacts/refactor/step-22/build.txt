@@ -1,0 +1,7 @@
+﻿
+> r275-browse@0.1.0 build:backend
+> node tools/build-backend.mjs
+
+   Compiling r275-backend v0.1.0 (D:\program files\tools\codeg-YDP\src\server\backend)
+    Finished `release` profile [optimized] target(s) in 7.97s
+D:\program files\tools\codeg-YDP\tmp\step22-astra\target\release\r275_backend.node

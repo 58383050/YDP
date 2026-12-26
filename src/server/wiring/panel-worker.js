@@ -68,7 +68,7 @@ function panelFingerprint() {
   ].join('\0');
 }
 
-serveReads(db, kind => {
+function read(kind) {
   if (kind === 'failures') return failureIndex.failureCards();
   const version = failureIndex.dataVersion();
   const key = listKey(kind);
@@ -87,4 +87,6 @@ serveReads(db, kind => {
   });
   cachedList = { version, fp, key, result };
   return result;
-});
+}
+
+serveReads(() => ({ db, read }));

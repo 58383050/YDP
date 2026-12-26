@@ -1,0 +1,192 @@
+{
+  "fixedWorkdir": "D:\\tmp\\r275-l2-runner",
+  "reusedExistingDirectory": true,
+  "initializedThisRun": false,
+  "scopeFile": "artifacts/refactor/step-22/astra-fix-20261226/scope.txt",
+  "scopeOnlySync": true,
+  "outsideScopeSynced": false,
+  "incremental": {
+    "checked": 24,
+    "copiedCount": 3,
+    "copied": [
+      "src/server/similarity/cluster-store.js",
+      "src/server/similarity/cluster.js",
+      "tests/integration/waterfall/689-local-cluster.test.mjs"
+    ],
+    "unchanged": [
+      "package.json",
+      "tools/build-backend.mjs",
+      "src/server/backend/Cargo.toml",
+      "src/server/backend/Cargo.lock",
+      "src/server/backend/index.js",
+      "src/server/backend/src/lib.rs",
+      "src/server/backend/src/reader.rs",
+      "src/server/backend/src/bridge.rs",
+      "src/server/backend/src/foreground.rs",
+      "src/server/crawl/ui-pref-routes.js",
+      "src/server/db.js",
+      "src/server/identity/profile-cache.js",
+      "src/server/lifecycle/routes.js",
+      "src/server/main.js",
+      "src/server/recovery/server.js",
+      "src/server/similarity/dedup-backfill.js",
+      "src/server/wiring/foreground.js",
+      "src/server/wiring/read-snapshot.js",
+      "src/server/wiring/panel-worker.js",
+      "src/server/wiring/view-worker.js",
+      "tests/integration/server/step22-rust-backend.test.mjs"
+    ],
+    "fullCopyPerformedThisRun": false
+  },
+  "nodeModules": {
+    "path": "D:\\tmp\\r275-l2-runner\\node_modules",
+    "linkType": "symbolic-link-or-junction",
+    "linkTarget": "D:\\program files\\tools\\codeg-YDP\\node_modules"
+  },
+  "candidates": [
+    {
+      "path": "package.json",
+      "sourceSha256": "586BB6966CBFEABFFD6650028697DA06D0A871BC15F9EA7EB4AB680C26DA11BC",
+      "runnerSha256": "586BB6966CBFEABFFD6650028697DA06D0A871BC15F9EA7EB4AB680C26DA11BC",
+      "matched": true
+    },
+    {
+      "path": "tools/build-backend.mjs",
+      "sourceSha256": "9A5D144E66B138BC06D1D2C7D97FDDEF4FCF8072964197A3B55930BE5BA8232C",
+      "runnerSha256": "9A5D144E66B138BC06D1D2C7D97FDDEF4FCF8072964197A3B55930BE5BA8232C",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/Cargo.toml",
+      "sourceSha256": "D7928A60672CC0D1752BBD83608CAC606460B018586C54047957156420D53D4F",
+      "runnerSha256": "D7928A60672CC0D1752BBD83608CAC606460B018586C54047957156420D53D4F",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/Cargo.lock",
+      "sourceSha256": "ACF6F72F9E8EC5ACF139A051A377FBDB00454BDFF875DFF1968A0EF688C2A5FF",
+      "runnerSha256": "ACF6F72F9E8EC5ACF139A051A377FBDB00454BDFF875DFF1968A0EF688C2A5FF",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/index.js",
+      "sourceSha256": "33C2BF98A77CFCFA6B9E0A357514D4084F5674037D58CE94870C9F5EA0F0AFBA",
+      "runnerSha256": "33C2BF98A77CFCFA6B9E0A357514D4084F5674037D58CE94870C9F5EA0F0AFBA",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/src/lib.rs",
+      "sourceSha256": "8D6651A1F2BF78D7880BBC5C4B78D8C53A7336D426C1CC873E35BC18DD715C65",
+      "runnerSha256": "8D6651A1F2BF78D7880BBC5C4B78D8C53A7336D426C1CC873E35BC18DD715C65",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/src/reader.rs",
+      "sourceSha256": "900CA21DC045FA6A94DDE11425B8E35A28BBF39E238703FA432DF046D9969D61",
+      "runnerSha256": "900CA21DC045FA6A94DDE11425B8E35A28BBF39E238703FA432DF046D9969D61",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/src/bridge.rs",
+      "sourceSha256": "060F7CEA5F3BBF606E0F526BBC8ADE21BC146D18199CA6EDF686ADC42F40314C",
+      "runnerSha256": "060F7CEA5F3BBF606E0F526BBC8ADE21BC146D18199CA6EDF686ADC42F40314C",
+      "matched": true
+    },
+    {
+      "path": "src/server/backend/src/foreground.rs",
+      "sourceSha256": "7E1AF0E9BDC9EF5D7E387A03AB4C0BF7F369C502063B8A864F2D117D56A025F1",
+      "runnerSha256": "7E1AF0E9BDC9EF5D7E387A03AB4C0BF7F369C502063B8A864F2D117D56A025F1",
+      "matched": true
+    },
+    {
+      "path": "src/server/crawl/ui-pref-routes.js",
+      "sourceSha256": "FA3C382226159BCC9E22096C56E172061700377935721AB53A99D42779DAC1AE",
+      "runnerSha256": "FA3C382226159BCC9E22096C56E172061700377935721AB53A99D42779DAC1AE",
+      "matched": true
+    },
+    {
+      "path": "src/server/db.js",
+      "sourceSha256": "D13C81B113F602693444D7CB3612D213B03E46A52C3172160FDC61F729319B65",
+      "runnerSha256": "D13C81B113F602693444D7CB3612D213B03E46A52C3172160FDC61F729319B65",
+      "matched": true
+    },
+    {
+      "path": "src/server/identity/profile-cache.js",
+      "sourceSha256": "95D8CD41618FC49255F3345A65C9DF139242370634E93C3BFF41306EACD78DEF",
+      "runnerSha256": "95D8CD41618FC49255F3345A65C9DF139242370634E93C3BFF41306EACD78DEF",
+      "matched": true
+    },
+    {
+      "path": "src/server/lifecycle/routes.js",
+      "sourceSha256": "E660402EC7EDD6E59BB0E8B71815914497201D89120887C48D9955A82032E41C",
+      "runnerSha256": "E660402EC7EDD6E59BB0E8B71815914497201D89120887C48D9955A82032E41C",
+      "matched": true
+    },
+    {
+      "path": "src/server/main.js",
+      "sourceSha256": "B2A6A7DA78BC80FD04D6DDF7E9C60941C04889E81BFF6DA8FEBB2E30585DDCEB",
+      "runnerSha256": "B2A6A7DA78BC80FD04D6DDF7E9C60941C04889E81BFF6DA8FEBB2E30585DDCEB",
+      "matched": true
+    },
+    {
+      "path": "src/server/recovery/server.js",
+      "sourceSha256": "95982064C80EF7A59B1DFF8239D90C9B49F60094BFC580CAB235BAF0DF04946A",
+      "runnerSha256": "95982064C80EF7A59B1DFF8239D90C9B49F60094BFC580CAB235BAF0DF04946A",
+      "matched": true
+    },
+    {
+      "path": "src/server/similarity/dedup-backfill.js",
+      "sourceSha256": "F7CC3F52659CD9320285030953D0A1C6DD6A462FE49DCD8A5A6CCC7B35EF1434",
+      "runnerSha256": "F7CC3F52659CD9320285030953D0A1C6DD6A462FE49DCD8A5A6CCC7B35EF1434",
+      "matched": true
+    },
+    {
+      "path": "src/server/wiring/foreground.js",
+      "sourceSha256": "1C52ED2E5195A7122994F264145487A352DDF7DAFC1C689894DA6B9E7E31C54E",
+      "runnerSha256": "1C52ED2E5195A7122994F264145487A352DDF7DAFC1C689894DA6B9E7E31C54E",
+      "matched": true
+    },
+    {
+      "path": "src/server/wiring/read-snapshot.js",
+      "sourceSha256": "FD7A79EB789A1D28B3D710359064889357282E0E2FCF36CDA0F156AB63D04AA8",
+      "runnerSha256": "FD7A79EB789A1D28B3D710359064889357282E0E2FCF36CDA0F156AB63D04AA8",
+      "matched": true
+    },
+    {
+      "path": "src/server/wiring/panel-worker.js",
+      "sourceSha256": "5AFEFA8FAF67C5CF0FB92AB14EF152307F3D6324166ADD9664C08FEA1CA7AD30",
+      "runnerSha256": "5AFEFA8FAF67C5CF0FB92AB14EF152307F3D6324166ADD9664C08FEA1CA7AD30",
+      "matched": true
+    },
+    {
+      "path": "src/server/wiring/view-worker.js",
+      "sourceSha256": "9C425592AC990539C5A5594BA12D6327360726D3D67E8CF997C695E193F69F71",
+      "runnerSha256": "9C425592AC990539C5A5594BA12D6327360726D3D67E8CF997C695E193F69F71",
+      "matched": true
+    },
+    {
+      "path": "tests/integration/server/step22-rust-backend.test.mjs",
+      "sourceSha256": "53CCFF9CF75B683C39831A8B9BA7DC8A14E6B0B2D0E7550DE99C64C560C0D737",
+      "runnerSha256": "53CCFF9CF75B683C39831A8B9BA7DC8A14E6B0B2D0E7550DE99C64C560C0D737",
+      "matched": true
+    },
+    {
+      "path": "src/server/similarity/cluster-store.js",
+      "sourceSha256": "54956A12864C464F40F8FB652EE5840A1146F3AB971D2B189A3778E4686C5F98",
+      "runnerSha256": "54956A12864C464F40F8FB652EE5840A1146F3AB971D2B189A3778E4686C5F98",
+      "matched": true
+    },
+    {
+      "path": "src/server/similarity/cluster.js",
+      "sourceSha256": "902EA9392769ABF60D418C1340EA49119550C0BD87A1DE0C787DB939FA4C6D11",
+      "runnerSha256": "902EA9392769ABF60D418C1340EA49119550C0BD87A1DE0C787DB939FA4C6D11",
+      "matched": true
+    },
+    {
+      "path": "tests/integration/waterfall/689-local-cluster.test.mjs",
+      "sourceSha256": "015F5CB38CDDD19B8332F526C05E2B14267DFD7B544EC4732736636F2345D224",
+      "runnerSha256": "015F5CB38CDDD19B8332F526C05E2B14267DFD7B544EC4732736636F2345D224",
+      "matched": true
+    }
+  ]
+}

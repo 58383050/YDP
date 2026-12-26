@@ -1,7 +1,8 @@
 // B05 M5 相似域簇持久化（similarity_cluster＋similarity_cluster_member 的唯一写者）。
 // 只回答一个问题：一轮的簇与成员——整体替换（含跨物化保号）与按轮读回。
 
-import { clusterKey } from './cluster.js';
+import { hash } from 'node:crypto';
+import { clusterKey, clusterSignature } from './cluster.js';
 
 export function createClusterStore(db) {
   const all = (sql, ...args) => db.prepare(sql).all(...args);
@@ -9,7 +10,7 @@ export function createClusterStore(db) {
 
   return {
     replaceClusters(roundId, artistId, clusters) {
-      // 簇身份跨物化稳定：整体替换前按**成员**记住本轮旧行 id，重插时成员命中原样带回。
+      // 保留本轮行号和读回顺序：整体替换前按成员记住旧行 id，重插时成员命中原样带回。
       // 锚点随并入成员变化（扩员换锚点），不能作保号键；成员重叠才是同一簇的证据。
       const oldIdByMember = new Map();
       for (const row of all(
@@ -63,16 +64,20 @@ export function createClusterStore(db) {
 
     listClusters(roundId) {
       const rows = all('SELECT * FROM similarity_cluster WHERE round_id = ? ORDER BY id', roundId);
-      return rows.map((row) => ({
-        id: `c${row.id}`,
-        artistId: row.artist_id,
-        anchor: { workId: row.anchor_work_id, pageKey: row.anchor_page_key },
-        members: all(
+      return rows.map((row) => {
+        const artistId = row.artist_id;
+        const members = all(
           `SELECT work_id AS workId, page_key AS pageKey, qualified_new AS qualifiedNew
              FROM similarity_cluster_member WHERE cluster_id = ?`,
           row.id,
-        ),
-      }));
+        );
+        // 行号只在本轮有效。卡片、轮次和 SSE 共用定长标识，避免每张卡重复携带整组页键。
+        const id = 'c' + hash('sha256', clusterSignature({ artistId, members }), 'base64url');
+        return {
+          id, artistId, members,
+          anchor: { workId: row.anchor_work_id, pageKey: row.anchor_page_key },
+        };
+      });
     },
   };
 }

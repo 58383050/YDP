@@ -1,7 +1,7 @@
 import { createProfileTags } from './profile-tags.js';
 import { createProfileExternalLinks } from './profile-external-links.js';
 import { galleryBooruOrigin } from '../../shared/gallery-booru.js';
-import { withTransaction } from '../db.js';
+import { enqueueWrite, withTransaction } from '../db.js';
 import { setImmediate as yieldTurn, setTimeout as delay } from 'node:timers/promises';
 import { parseHomepageUrl } from '../platform/profile.js';
 import { artistRecordUrls } from '../platform/artist-record-links.js';
@@ -31,7 +31,7 @@ async function requestPage(request, site, path, signal, wait, failed) {
       if (signal?.aborted) return;
       reason = error instanceof SyntaxError ? 'invalid_json' : 'request_failed';
     }
-    failed(reason);
+    await failed(reason);
     const temporary = isLineFault(reason) || reason === 'request_failed' || reason === 'http_429' || /^http_5\d\d$/.test(reason);
     if (!wait || (!signal && attempt >= 2) || !temporary) return;
     const retryAfter = parseRetryAfterMs(response?.headers?.retryAfter, Date.now());
@@ -48,7 +48,11 @@ async function retireGenerations(db, site, generation, signal) {
   for (const table of ['artist_profile_key', 'artist_profile']) {
     const remove = db.prepare(`DELETE FROM ${table} WHERE rowid IN (
       SELECT rowid FROM ${table} WHERE site=? AND generation>0 AND generation<? LIMIT ?)`);
-    while (!signal?.aborted && remove.run(site, generation, RETIRE_BATCH).changes === RETIRE_BATCH) await yieldTurn();
+    while (!signal?.aborted) {
+      const removed = await enqueueWrite(db, () => remove.run(site, generation, RETIRE_BATCH));
+      if (removed.changes < RETIRE_BATCH) break;
+      await yieldTurn();
+    }
     if (signal?.aborted) return;
   }
 }
@@ -164,9 +168,11 @@ function openIndex(db) {
         if (signal?.aborted) return;
         const endpoint = danbooru ? '/artists.json?only=id,name,other_names,urls,url_string&search[is_deleted]=false&' : '/artist.json?';
         const candidate = tags?.next(cursor);
-        const failed = reason => {
+        const failed = async reason => {
           const position = candidate ? String(candidate.id) : cursor;
-          db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, position, reason, Date.now());
+          await enqueueWrite(db, () => {
+            db.prepare('INSERT OR REPLACE INTO artist_profile_error VALUES (?,?,?,?)').run(site, position, reason, Date.now());
+          });
           console.warn('artist profile refresh failed', site, position, reason);
         };
         const path = tags ? candidate && normalize(candidate.name)
@@ -177,7 +183,7 @@ function openIndex(db) {
         const next = done ? null : tags ? candidate.next : danbooru ? 'b' + Math.min(...rows.map(row => Number(row.id)))
           : String(Number(cursor) + 1);
         if (!done && cursor.startsWith('b') && Number(next.slice(1)) >= Number(cursor.slice(1))) return failed('stalled_cursor');
-        const added = withTransaction(db, () => {
+        const added = await enqueueWrite(db, () => {
           let fresh = 0;
           for (const row of rows) {
             const uid = String(row.alias_id || row.id);

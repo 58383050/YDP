@@ -1,0 +1,15 @@
+﻿tests/integration/crawl/221-port-compression.test.mjs
+tests/integration/similarity/step18-20.test.mjs
+tests/integration/db/step16-17.test.mjs
+tests/integration/server/http.test.js
+tests/integration/server/lifecycle.test.js
+tests/integration/server/109-waterfall-exit.test.mjs
+tests/integration/server/drive-single-holder.test.js
+tests/integration/similarity/work-dedup-backfill-strong.test.mjs
+tests/integration/identity/25-profile-index.test.mjs
+tests/integration/identity/25-profile-retry.test.mjs
+tests/integration/identity/25-profile-fleet.test.mjs
+tests/integration/identity/25-partial-profiles.test.mjs
+tests/integration/identity/25-selected-profiles.test.mjs
+tests/integration/identity/25-startup-profile-sync.test.mjs
+tests/integration/library/640-fast-start.test.mjs

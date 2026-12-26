@@ -1,0 +1,14 @@
+﻿
+> r275-browse@0.1.0 build:backend
+> node tools/build-backend.mjs
+
+    Finished `release` profile [optimized] target(s) in 0.18s
+D:\program files\tools\codeg-YDP\tmp\step22-astra\target\release\r275_backend.node
+
+> r275-browse@0.1.0 build:backend
+> node tools/build-backend.mjs
+
+    Finished `release` profile [optimized] target(s) in 0.17s
+D:\program files\tools\codeg-YDP\dist\backend\r275_backend.node
+90C2E496D33DF54530DB2CEF01FDA346144468474D911808D8572861EE3AFF58
+Reusing current Rust backend
